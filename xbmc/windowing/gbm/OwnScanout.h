@@ -323,11 +323,15 @@ public:
   static bool RowHolds(
       const uint8_t* row, uint32_t format, bool probe, const char* where, std::string& failed);
 
-  //! The format is one these buffers can be made of (8-bit, 10-bit or half-float RGB)
+  //! The format is one these buffers can be made of (8-bit, 10-bit, 16-bit or half-float RGB)
   static bool Supported(uint32_t format);
-  //! Bits of each component of the format (8, 10, or 16 for half floats; 0 when not Supported())
+  //! Bits of each component of the format (8, 10, or 16 for half floats and for 16-bit unsigned
+  //! normalized components; 0 when not Supported())
   static int Bits(uint32_t format);
   static bool IsFloat(uint32_t format);
+  //! Hades (2.0): 16-bit unsigned normalized components (XBGR16161616, ABGR16161616), for RGB at
+  //! 12 bits on amdgpu (DeepRgb.h): checked with 12-bit codes, the depth of the link
+  static bool IsUnorm16(uint32_t format);
 
   // Steps of Create(), on their own for the test of the host (and for nothing else)
   //! \brief An EGL image of the buffer that the descriptor names (the fds are not taken)

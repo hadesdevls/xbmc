@@ -139,7 +139,14 @@ protected:
   //! advancedsettings.xml says so, or nvidia-drm has planes and no EGL window of that depth
   bool OwnScanoutWanted(int bitDepth);
   //! \brief Kodi's own buffers made, checked and put in place of the window's
-  bool OwnScanoutStart(int bitDepth);
+  //! \param deepRgb Hades (2.0): those of 16-bit components alone, for RGB at 12 bits on amdgpu
+  //!        (DeepRgb.h, DeepRgbFollow())
+  bool OwnScanoutStart(int bitDepth, bool deepRgb = false);
+  //! \brief Hades (2.0): HDR as RGB at 12 bits from Kodi's own buffers of 16-bit components where
+  //! DeepRgb.h says so (asked by the GLES window system once the depth of HDR on the link is
+  //! known); back to the window's buffers where it says so no more
+  //! \param why what changed, for the log, when \p wanted is false
+  void DeepRgbFollow(bool wanted, const char* why);
   //! \brief Back to the window's buffers (which stayed, unswapped); a failure keeps Kodi's own
   //! from this video, as a half-float output that failed
   void OwnScanoutStop(const std::string& why, bool failed);
@@ -196,6 +203,14 @@ protected:
   //! The depth of the video that Kodi's own buffers were made for (0: none in use): a window made
   //! anew for another mode during that video has them made again for it (CreateNewWindow())
   int m_ownDepth{0};
+  //! Hades (2.0): Kodi's own buffers in use are those of 16-bit components (DeepRgbFollow()): a
+  //! window made anew takes them away, and they are asked again once the link of its mode is known
+  bool m_ownDeepRgb{false};
+  //! Hades (2.0): the depth of the video, as SetVideoOutput() was last told it
+  std::atomic<int> m_videoBits{0};
+  //! Hades (2.0): DeepRgb.h asked for this answer of the depth question and this video (asked
+  //! again after ResetOutputDepth() and SetVideoOutput())
+  std::atomic<bool> m_deepRgbAsked{false};
   //! Hades: Kodi's own buffers in use are those of a frame-packed mode (FramePackedOwnStart()), of
   //! 8 bits, or of 10 (1.3, FramePackedDeepStart()): they stay with that mode and go with its window
   bool m_ownFramePacked{false};

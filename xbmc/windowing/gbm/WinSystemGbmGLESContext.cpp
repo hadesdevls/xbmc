@@ -9,11 +9,13 @@
 #include "WinSystemGbmGLESContext.h"
 
 #include "DVPeak.h"
+#include "DeepRgb.h"
 #include "GPUPowerProfile.h"
 #include "GPUSensors.h"
 #include "HDR10Tunnel.h"
 #include "LangInfo.h"
 #include "OptionalsReg.h"
+#include "OutputCheckVerdict.h"
 #include "ServiceBroker.h"
 #include "StereoGap.h"
 #include "WholeBuffer.h"
@@ -1340,18 +1342,26 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
       m_outDepthEotf = eotf;
       ResetOutputDepth();
     }
-    if ((eotf == KODI::UTILS::Eotf::PQ || eotf == KODI::UTILS::Eotf::HLG) &&
-        !m_outputHandover.HoldsOutput() && !m_dvSignalling)
+    const bool hdrOut = (eotf == KODI::UTILS::Eotf::PQ || eotf == KODI::UTILS::Eotf::HLG) &&
+                        !m_outputHandover.HoldsOutput() && !m_dvSignalling;
+    if (hdrOut)
     {
       if (DVDepth expected = DVDepth::UNKNOWN;
           m_outDepth.compare_exchange_strong(expected, DVDepth::PENDING))
         m_outDepthWaits = 0;
       if (m_outDepth == DVDepth::PENDING)
         ProbeOutputDepth();
+      // Hades (2.0): ... and once it has its answer, RGB at 12 bits from buffers of 16-bit
+      // components where DeepRgb.h says so (once for each answer: ResetOutputDepth())
+      else if (!m_deepRgbAsked)
+        DeepRgbAsk();
     }
     else if (eotf == KODI::UTILS::Eotf::TRADITIONAL_SDR && !m_outputHandover.HoldsOutput() &&
              !m_dvSignalling)
       ProbeHdr10DepthAhead();
+    // Hades (2.0): ... given up where HDR is not what goes out (asked again with the next answer)
+    if (!hdrOut)
+      DeepRgbFollow(false, "no HDR goes out");
 #endif
   }
   else
@@ -5206,8 +5216,58 @@ std::string HDRShallowWhy()
 }
 } // namespace
 
+void CWinSystemGbmGLESContext::DeepRgbAsk()
+{
+  namespace DR = KODI::WINDOWING::GBM::DEEP_RGB;
+  m_deepRgbAsked = true;
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  DR::Facts facts;
+  facts.setting = settings && settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESHDRRGB12);
+  // (nothing to say, and nothing asked of the kernel, while the setting is off)
+  if (!facts.setting)
+  {
+    DeepRgbFollow(false, DR::WhyText(DR::Why::SETTING));
+    return;
+  }
+  const std::string driver = m_DRM ? m_DRM->DriverName() : std::string();
+  facts.driver = driver;
+  facts.reviewedCore = SupportsHdr10TunnelChoice();
+  // (a parameter that cannot be read counts as on: the display core is then not known)
+  const auto dce = KODI::WINDOWING::GBM::OUTPUT_CHECK::ParameterNow("amdgpu.dvbridge_dce");
+  facts.dceRequested = !dce || (*dce != "N" && *dce != "0");
+  facts.gles = m_renderableType != EGL_OPENGL_BIT;
+  facts.hdr = true;
+  facts.dv = NativeDVOutputInUse() || m_dvSignalling;
+  facts.tunnel = Hdr10TunnelOwnsOutput();
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  const drmModeModeInfo* mode = drm ? drm->GetSelectedMode() : nullptr;
+  facts.framePacked = m_ownFramePacked || (mode && (mode->flags & DRM_MODE_FLAG_3D_MASK) ==
+                                                       DRM_MODE_FLAG_3D_FRAME_PACKING);
+  facts.videoBits = m_videoBits;
+  std::string linkFormat;
+  {
+    std::unique_lock lock(m_outLinkLock);
+    linkFormat = m_outLink.format;
+    facts.linkBpc = m_outLink.bpc;
+  }
+  facts.linkFormat = linkFormat;
+  const DR::Why why = DR::Decide(facts);
+  if (why == DR::Why::USE)
+  {
+    DeepRgbFollow(true, "");
+    return;
+  }
+  CLog::Log(LOGINFO,
+            "HDR output: \"HDR as RGB at 12 bits\" is on, and not used for this video: {} "
+            "(the window's buffer of 10 bits stays)",
+            DR::WhyText(why));
+  DeepRgbFollow(false, DR::WhyText(why));
+}
+
 void CWinSystemGbmGLESContext::ResetOutputDepth()
 {
+  m_deepRgbAsked = false;
   m_outDepth = DVDepth::UNKNOWN;
   m_outNvidiaBpc = 0;
   // (Hades: nothing made by the parameters is known on the output until it is asked again)

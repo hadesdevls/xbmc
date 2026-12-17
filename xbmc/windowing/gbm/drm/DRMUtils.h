@@ -592,7 +592,12 @@ private:
                                                 // Half-float components (bpp 16), for a driver
                                                 // whose EGL has a window of them and none of 10
                                                 // bits: CWinSystemGbmEGLContext::ChooseEGLConfig().
-                                                {DRM_FORMAT_ABGR16161616F, 16, 16, false, {}}};
+                                                {DRM_FORMAT_ABGR16161616F, 16, 16, false, {}},
+                                                // Hades (2.0): 16-bit unsigned normalized
+                                                // components (bpp 16), for Kodi's own buffers on
+                                                // amdgpu only (DeepRgb.h), never for a window
+                                                {DRM_FORMAT_XBGR16161616, 16, 0, false, {}},
+                                                {DRM_FORMAT_ABGR16161616, 16, 16, false, {}}};
 };
 
 } // namespace GBM

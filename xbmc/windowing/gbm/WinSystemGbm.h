@@ -332,6 +332,10 @@ public:
   bool SupportsHDRDepthChoice() const override { return m_hdrDepthChoice; }
   bool SupportsOutputFormatChoice() const override { return m_outputFormatChoice; }
   bool SupportsHdr10TunnelChoice() const override { return m_hdr10TunnelProperty; }
+  bool SupportsDeepRgbChoice() const override
+  {
+    return m_hdr10TunnelProperty && m_DRM && m_DRM->DriverName() == "amdgpu";
+  }
   bool SupportsMaxBitsChoice() const override { return m_maxBitsChoice; }
   bool SupportsHdmiVrrChoice() const override { return m_hdmiVrrChoice; }
   bool SupportsVrrVideoChoice() const override { return m_vrrVideoChoice; }

@@ -512,6 +512,9 @@ public:
   //! Hades (2.0): ... and in every mode, also where the ordinary output is RGB at 10 bits or more:
   //! HDR10Tunnel.h, Input::everyMode
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDR10TUNNELALL = "videoscreen.hadeshdr10tunnelall";
+  //! Hades (2.0): HDR as RGB at 12 bits from buffers of 16-bit components, on amdgpu:
+  //! windowing/gbm/DeepRgb.h
+  static constexpr auto SETTING_VIDEOSCREEN_HADESHDRRGB12 = "videoscreen.hadeshdrrgb12";
   //! Hades: the depth of the link by the user's choice: 0 automatic, 8, 10 or 12 ("max bpc")
   static constexpr auto SETTING_VIDEOSCREEN_HADESMAXBPC = "videoscreen.hadesmaxbpc";
   //! Hades: native output through the DisplayPort to HDMI converter of a board (i915 and xe): 0
