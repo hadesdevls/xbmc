@@ -730,6 +730,10 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
     if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
     {
       window->SetDVBridgeOverlays(m_renderDebug || m_overlays.HasVisibleOverlay(m_presentsource));
+      // Hades: ... and whether the debug information is, which changes without marking the GUI
+      // dirty: the GUI pass is not left out under it (CDVGuiReuse; the subtitles mark it where they
+      // change, OVERLAY::CRenderer::PrepareOverlays())
+      window->SetGuiPassDebug(m_renderDebug);
       // Hades: the GUI pass was left out (CWinSystemGbmGLESContext::GuiPassReusable()): it is the
       // one that updates the renderer's areas (a change of view mode, of the window), so it is
       // done here

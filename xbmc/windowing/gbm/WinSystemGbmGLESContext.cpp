@@ -6849,7 +6849,8 @@ CDVGuiReuse::Facts CWinSystemGbmGLESContext::GuiReuseFacts() const
   f.partial = DVMenusPartialRedraws();
   f.stereo = const_cast<CWinSystemGbmGLESContext*>(this)->GetGfxContext().GetStereoMode() !=
              RenderStereoMode::OFF;
-  f.overlays = m_dvOverlays;
+  // (Hades: the debug information; the subtitles mark the GUI dirty where they change)
+  f.overlays = m_guiPassDebug;
   f.seen = m_guiSeen;
   f.video = m_guiVideoLast;
   return f;
