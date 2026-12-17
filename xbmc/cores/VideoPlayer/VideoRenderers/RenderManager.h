@@ -10,6 +10,7 @@
 
 #include "DVDClock.h"
 #include "DebugRenderer.h"
+#include "cores/VideoPlayer/BufferWait.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h"
 #include "cores/VideoPlayer/SeekTrace.h"
 #include "cores/VideoPlayer/VideoRenderers/ActiveAreaZoom.h"
@@ -136,6 +137,10 @@ public:
   void UnInit();
   bool Flush(bool wait, bool saveBuffers);
   bool IsConfigured() const;
+  //! Hades: what the thread that presents the pictures was doing, for a wait in vain of the thread
+  //! of the video for a buffer (BufferWait.h; facts.waitedMs set by the caller). Never waits for a
+  //! configure in progress (that is told as not configured).
+  void PresenterFacts(KODI::VIDEOPLAYER::BufferWaitFacts& facts);
   void ToggleDebug();
   void ToggleDebugVideo();
 
@@ -222,6 +227,12 @@ protected:
   //! Hades: ... and it changed since the GUI was last marked dirty for it: marked by FrameMove(),
   //! on the thread of the interface (the window manager's dirty regions are that thread's alone)
   std::atomic<bool> m_menuWithoutPictureChanged{false};
+  //! Hades: when (steady milliseconds) the thread that presents began its last pass (FrameMove()),
+  //! and the last pass of it that took PRESENTER_HELD_MS or more and when it ended:
+  //! PresenterFacts()
+  std::atomic<int64_t> m_passBeganMs{-1};
+  std::atomic<int64_t> m_longPassMs{-1};
+  std::atomic<int64_t> m_longPassEndedMs{-1};
 
   void PresentSingle(bool clear, DWORD flags, DWORD alpha);
   void PresentFields(bool clear, DWORD flags, DWORD alpha);
