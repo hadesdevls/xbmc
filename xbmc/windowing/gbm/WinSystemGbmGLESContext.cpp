@@ -8076,6 +8076,7 @@ void CWinSystemGbmGLESContext::DVEngineRead()
   read.levelOrder = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVLEVELORDER, false);
   read.l254Zero = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVL254ZERO, false);
   read.l3Neutral = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVL3NEUTRAL, false);
+  read.blackStep = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVBLACKSTEP);
   read.aviBt2020 = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVAVIBT2020, false);
   CDVEngineSettings::Advanced fromFile;
   if (advanced)
@@ -8104,6 +8105,7 @@ void CWinSystemGbmGLESContext::DVEngineRead()
     m_dvBridge->UseGamutTable(m_dvEngine.fineGamut);
     m_dvBridge->SetMetadataForm(static_cast<int>(m_dvEngine.l5Form), m_dvEngine.levelOrder,
                                 m_dvEngine.l254Zero, m_dvEngine.l3Neutral);
+    m_dvBridge->SetBlackStep(m_dvEngine.blackStep);
   }
   // in the log the first time, and when they change
   if (!m_dvEngineTold || !(m_dvEngine == m_dvEngineLogged))

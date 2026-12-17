@@ -382,6 +382,7 @@ constexpr std::string_view HADES_RESET[] = {
     "videoscreen.hadesdvlevelorder",
     "videoscreen.hadesdvl254zero",
     "videoscreen.hadesdvl3neutral",
+    "videoscreen.hadesdvblackstep",
     "videoscreen.hadesdvavibt2020",
     "videoscreen.hadesdvkeeprepeats",
     "videoscreen.hadesdvgamutfine",

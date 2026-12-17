@@ -119,6 +119,8 @@ struct CDVEngineSettings
     bool l254Zero = false;
     bool l3Neutral = false;
     bool aviBt2020 = false;
+    //! videoscreen.hadesdvblackstep
+    int blackStep = 0;
   };
   //! What advancedsettings.xml says (its defaults: nothing)
   struct Advanced
@@ -156,6 +158,8 @@ struct CDVEngineSettings
   bool l254Zero = false;
   bool l3Neutral = false;
   bool aviBt2020 = false;
+  //! the black adjustment of standard output, in codes of the trim offset (CDVBridgeGLES::SetBlackStep())
+  int blackStep = 0;
   // what advancedsettings.xml decided, for the log
   bool aheadByAdvanced = false;
   bool stepByAdvanced = false;
@@ -202,6 +206,7 @@ struct CDVEngineSettings
     s.levelOrder = read.levelOrder;
     s.l254Zero = read.l254Zero;
     s.l3Neutral = read.l3Neutral;
+    s.blackStep = read.blackStep < -256 ? -256 : read.blackStep > 256 ? 256 : read.blackStep;
     s.aviBt2020 = read.aviBt2020;
     return s;
   }
@@ -267,6 +272,9 @@ struct CDVEngineSettings
       text += ", level 254 with version 0";
     if (l3Neutral)
       text += ", a neutral level 3 for content mapping v2.9";
+    if (blackStep)
+      text += ", the black adjusted by " + std::string(blackStep > 0 ? "+" : "") +
+              std::to_string(blackStep) + " codes of the trim offset";
     if (aviBt2020)
       text += "; the AVI InfoFrame of the tunnel says BT.2020";
     if (!PathKept() || !StepKept())
