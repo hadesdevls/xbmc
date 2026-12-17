@@ -772,6 +772,7 @@ void CDVDDemuxFFmpeg::Dispose()
 #ifdef HAVE_DVBRIDGE
   ReportDVLayers();
   m_dvMerge.Restart();
+  m_dvOffsetLines = 0;
   m_dvBaseIndex = -1;
   m_dvEnhancementIndex = -1;
   m_dvVerified = true;
@@ -1185,6 +1186,7 @@ void CDVDDemuxFFmpeg::FindDVLayers()
 
   ReportDVLayers();
   m_dvMerge.Restart();
+  m_dvOffsetLines = 0;
   m_dvBaseIndex = base;
   m_dvEnhancementIndex = enhancement;
   m_dvRecord = layers.record;
@@ -1571,14 +1573,44 @@ void CDVDDemuxFFmpeg::ReportDVLayers()
     return;
 
   m_dvReported = counts.joined + counts.alone;
+  // (Hades: the offset of the decoding times of the two tracks, where one was learned or tried)
+  std::string offset;
+  if ((counts.offsets || counts.unconfirmed) && m_pFormatContext && m_dvBaseIndex >= 0 &&
+      static_cast<unsigned int>(m_dvBaseIndex) < m_pFormatContext->nb_streams)
+    offset = StringUtils::Format(
+        "; the decoding times of the enhancement track are paired {:.3f} ms off those of the base "
+        "track ({} offsets learned; {} random-access pictures of both layers at the same time "
+        "were followed by pictures in another order, and taught nothing)",
+        counts.offset * av_q2d(m_pFormatContext->streams[m_dvBaseIndex]->time_base) * 1000,
+        counts.offsets, counts.unconfirmed);
   CLog::Log(LOGINFO,
             "CDVDDemuxFFmpeg: Dolby Vision in two tracks so far: {} access units joined and {} "
-            "without their enhancement layer; {} enhancement packets had no base packet and {} "
-            "were not unit streams; at most {} base and {} enhancement packets waited for the "
-            "other layer; the time of {} enhancement access units could not be used (they are "
-            "presented before the start time of the file)",
-            counts.joined, counts.alone, counts.dropped, counts.malformed, counts.waited,
-            counts.queued, counts.unusable);
+            "without their enhancement layer; {} enhancement packets had no base packet and {} were "
+            "not unit streams; at most {} base and {} enhancement packets waited for the other "
+            "layer; the time of {} enhancement access units could not be used (they are presented "
+            "before the start time of the file){}",
+            counts.joined, counts.alone, counts.dropped, counts.malformed,
+            counts.waited, counts.queued, counts.unusable, offset);
+}
+
+void CDVDDemuxFFmpeg::TellDVOffset()
+{
+  const CDVLayerMerge::Counts& counts = m_dvMerge.GetCounts();
+  m_dvOffsetsTold = counts.offsets;
+  if (m_dvOffsetLines >= 4 || (counts.offset == 0 && m_dvOffsetLines == 0) ||
+      m_dvBaseIndex < 0 || static_cast<unsigned int>(m_dvBaseIndex) >= m_pFormatContext->nb_streams)
+    return;
+  ++m_dvOffsetLines;
+  const double ms =
+      counts.offset * av_q2d(m_pFormatContext->streams[m_dvBaseIndex]->time_base) * 1000;
+  CLog::Log(LOGINFO,
+            "CDVDDemuxFFmpeg: Dolby Vision in two tracks: the decoding times of the enhancement "
+            "track (stream {}) are {:.3f} ms {} those of the base track (stream {}), with the "
+            "same pictures in the same order (a random-access picture of both layers presented "
+            "at the same time, and the {} access units after it): its packets pair by their "
+            "decoding time less that{}",
+            m_dvEnhancementIndex, ms < 0 ? -ms : ms, ms < 0 ? "before" : "after", m_dvBaseIndex,
+            CDVLayerMerge::CONFIRM, m_dvOffsetLines == 4 ? " (not told again for this pair)" : "");
 }
 #endif
 
@@ -1595,6 +1627,8 @@ int CDVDDemuxFFmpeg::ReadFrame(AVPacket* packet)
     const CDVLayerMerge::Counts& counts = m_dvMerge.GetCounts();
     if (!m_dvReported && counts.joined + counts.alone >= FIRST_REPORT)
       ReportDVLayers();
+    if (counts.offsets != m_dvOffsetsTold)
+      TellDVOffset();
     CheckDVLayers();
     return result;
   }

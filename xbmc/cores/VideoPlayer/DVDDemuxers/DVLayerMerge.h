@@ -17,6 +17,7 @@
 extern "C"
 {
 #include <libavcodec/packet.h>
+#include <libavutil/avutil.h>
 #include <libavutil/dovi_meta.h>
 #include <libavutil/rational.h>
 }
@@ -47,6 +48,15 @@ struct dvbridge_rpu_probe;
  * plus that duration. Matroska gives no decoding times at all; there the time by which two packets
  * pair is made from the presentation times of each track (see REORDER). The times of the
  * enhancement track are taken to the time base of the base track.
+ *
+ * (Hades) Where the container gives decoding times, the two tracks may also have them a constant
+ * apart: the same pictures in the same order, each layer with a decoding delay of its own (an
+ * MP4 file gives each track its own decoding times; a disc may be so, see the case CroqueMr found
+ * after a seek). Paired by equal decoding times, every base packet would then get the
+ * enhancement access unit of another picture, and the first ones of the enhancement layer after
+ * the start or a seek, with its random-access picture, would be dropped. The difference is
+ * learned (see CONFIRM) and the packets of the enhancement track pair by their decoding time less
+ * it; until it is learned, and in a stream whose layers are not in the same order, it is 0.
  *
  * A base packet waits for the enhancement packet of its decoding time and goes out alone when the
  * enhancement layer has none for it:
@@ -209,6 +219,14 @@ public:
     uint64_t unusable = 0; //!< joined packets whose LAYER_TIME the reader could not use
     size_t waited = 0; //!< the most base packets that waited when one was joined
     size_t queued = 0; //!< the most enhancement packets that waited when one was joined
+    //! Hades: the decoding times of the enhancement track less those of the base track, in the
+    //! time base of the base track, as last learned (0: none, or not learned; see CONFIRM)
+    int64_t offset = 0;
+    uint64_t offsets = 0; //!< Hades: offsets learned that differ from the one before
+    //! Hades: random-access pictures of both layers presented at the same time, at another offset
+    //! than the one in use, whose access units after them were not presented at the same times:
+    //! nothing learned (layers coded in different orders)
+    uint64_t unconfirmed = 0;
   };
 
   /*!
@@ -302,6 +320,28 @@ public:
   static constexpr size_t REORDER = 16;
 
   /*!
+   * \brief (Hades) For the times of a container that gives decoding times: how the difference
+   *        between the decoding times of the two tracks is learned
+   *
+   * At a base packet of a random-access picture, when the enhancement track has a packet of a
+   * random-access picture presented at the same time: that is the access unit of the base packet
+   * where the two layers have their pictures in the same order, and then so are the CONFIRM
+   * access units after it in each track, pairwise presented at the same times. Only then is the
+   * difference between the decoding times of the two packets taken (at most MAX_OFFSET seconds);
+   * the base packet waits for those packets where it is not the difference in use. Where the
+   * enhancement packet that it pairs with by the difference in use is no random-access one, the
+   * one of its picture may come later (an enhancement layer behind): the base packet waits for
+   * the enhancement packets of up to MAX_OFFSET seconds after it. Two layers
+   * coded in different orders (the two-track test stream of Hades: the same decoding times, and
+   * random-access pictures of the two layers at other access units, one of them presented at the
+   * time of one of the other layer) give no run of times, and nothing is learned. The difference
+   * stays after a seek (Clear(); it is checked again at the next such picture) and goes with
+   * Restart().
+   */
+  static constexpr size_t CONFIRM = 4;
+  static constexpr int MAX_OFFSET = 1;
+
+  /*!
    * \brief After how many base packets without any enhancement packet the enhancement layer is
    *        silent
    *
@@ -357,6 +397,11 @@ private:
     //! a packet of the enhancement track before its first random-access packet, where the times
     //! are made from presentation times: its time comes from the base track (Backfill())
     bool early = false;
+    //! Hades: its presentation time, in the time base of the base track (AV_NOPTS_VALUE when not
+    //! known), and for a base packet whether it was looked at for the offset (CONFIRM)
+    int64_t pts = AV_NOPTS_VALUE;
+    bool checked = false;
+    int random = -1; //!< Hades: it holds a random-access picture (1) or not (0); -1: not looked at
   };
 
   //! The packets of a track that wait, and what gives the next one its time when it has none
@@ -385,6 +430,11 @@ private:
   static bool SameUnit(const Waiting& a, const Waiting& b);
   static bool After(const Waiting& enhancement, const Waiting& base);
   bool Passed() const;
+  static Waiting ShiftedBy(const Waiting& enhancement, int64_t offset);
+  Waiting Shifted(const Waiting& enhancement) const { return ShiftedBy(enhancement, m_offset); }
+  bool SamePresentation(int64_t base, int64_t enhancement) const;
+  static bool IsRandomAccess(Waiting& waiting, int lengthSize);
+  bool LearnOffset(bool end);
 
   Track m_base;
   Track m_enhancement;
@@ -401,5 +451,6 @@ private:
   unsigned int m_verifyBase = 0; //!< packets of the first track probed without one
   bool m_layerRpu = false; //!< a packet of the second track had the RPU of a dual-layer stream
   bool m_verifyDone = false; //!< the packets said it (VERIFIED or REFUSED)
+  int64_t m_offset = 0; //!< Hades: see CONFIRM
   Counts m_counts;
 };
