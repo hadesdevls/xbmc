@@ -16,7 +16,9 @@
 #include "threads/Event.h"
 
 #include <atomic>
+#include <chrono>
 #include <deque>
+#include <optional>
 
 namespace ActiveAE
 {
@@ -264,6 +266,13 @@ protected:
   std::chrono::steady_clock::time_point m_rawAdjustSince{};
   double m_rawPauseMs{0};
   unsigned int m_rawDropped{0};
+  //! Hades: in such a correction, every pause of the silence pool was in the sink: the stream waits
+  //! for one to come back, and CActiveAE::RunStages() does not put its packet out; since when it
+  //! waits, how many times it waited in the correction, and whether it stopped waiting
+  bool m_rawSilenceWait{false};
+  std::optional<std::chrono::steady_clock::time_point> m_rawSilenceWaitSince;
+  unsigned int m_rawSilenceWaits{0};
+  bool m_rawSilenceGaveUp{false};
 };
 }
 
