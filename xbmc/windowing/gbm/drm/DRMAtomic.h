@@ -146,6 +146,9 @@ public:
    *        a modeset allowed. Nothing is changed.
    */
   PropertyTest TestConnectorProperty(const char* name, uint64_t value);
+  //! Hades: the same, for several properties of the connector in one TEST_ONLY commit
+  PropertyTest TestConnectorProperties(
+      const std::vector<std::pair<const char*, uint64_t>>& properties);
 
   /*!
    * \brief Hades: whether the driver would take a move to another output of the device

@@ -101,6 +101,11 @@ public:
     m_nativeDVRate = nativeDV;
     m_nativeDVIntent = nativeDV ? 1 : 0;
   }
+  //! Hades: what the video of the current file is, for the whole-number multiples of its frame
+  //! rate in the whitelist (WholeMultiple.h): told by VideoPlayer for each video stream that opens,
+  //! and only made worse within the file (WholeMultipleVideoNext()); not known from NewFile() on
+  void SetWholeMultipleVideo(KODI::WINDOWING::WholeMultipleVideo video);
+  KODI::WINDOWING::WholeMultipleVideo GetWholeMultipleVideo() const { return m_wholeVideo; }
   //! A new file starts (VideoPlayer, before its streams open; a file that is opened while another
   //! still plays reuses the video stream): its first stream or picture sets whether it is
   //! progressive again, and its first
@@ -229,6 +234,12 @@ protected:
   //! reopened in the middle of the file (whose extradata arrived late, or whose decoder forgot a
   //! picture marked interlaced) must not switch the display mode again. Returns whether it changed.
   bool UpdateProgressive(bool progressive);
+  //! Hades: see SetWholeMultipleVideo()
+  std::atomic<KODI::WINDOWING::WholeMultipleVideo> m_wholeVideo{
+      KODI::WINDOWING::WholeMultipleVideo::UNKNOWN};
+  //! ... and what a picture says (Dolby Vision, HDR10+ or HLG found in it). Returns whether the
+  //! mode is to be chosen again: the setting is on, and the video no longer takes the multiples.
+  bool UpdateWholeMultipleVideo(const VideoPicture& picture);
   bool m_bRenderGUI = true;
   bool m_renderedDebugOverlay = false;
   bool m_renderDebug = false;

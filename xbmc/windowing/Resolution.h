@@ -8,8 +8,13 @@
 
 #pragma once
 
+#include "windowing/WholeMultiple.h"
+
 #include <stdint.h>
 #include <string>
+#include <vector>
+
+class CVariant;
 
 typedef int DisplayMode;
 #define DM_WINDOWED     -1
@@ -124,8 +129,18 @@ public:
   //! progressive: the decoder never marks a picture of the stream as interlaced
   //! (CDVDStreamInfo::progressive): without a whitelist, the half refresh rates (25, 29.97 and
   //! 30 Hz) are allowed for it, so that it plays at its own frame rate.
-  static RESOLUTION ChooseBestResolution(float fps, int width, int height, bool is3D,
-                                        bool nativeDV = false, bool progressive = false);
+  //! video: Hades, what the video is (SDR, HDR10, Dolby Vision...): with a whitelist and the
+  //! setting of whole-number multiples, an SDR or HDR10 video may keep the mode the display is in
+  //! where its refresh rate is a whole-number multiple of the frame rate (WholeMultiple.h).
+  //! UNKNOWN, the default, never does.
+  static RESOLUTION ChooseBestResolution(
+      float fps,
+      int width,
+      int height,
+      bool is3D,
+      bool nativeDV = false,
+      bool progressive = false,
+      KODI::WINDOWING::WholeMultipleVideo video = KODI::WINDOWING::WholeMultipleVideo::UNKNOWN);
 #ifdef HAVE_DVBRIDGE
   //! A Dolby Vision transport mode: 3840x2160 progressive at 23.976 to 60 Hz, not 3D.
   static bool IsDVTransportResolution(RESOLUTION resolution);
@@ -139,6 +154,10 @@ public:
   static RESOLUTION ChooseDVResolutionWithoutAdjustment(bool nativeDV);
 #endif
   static bool HasWhitelist();
+  //! Hades: the resolution that the last choice kept as a whole-number multiple of the frame
+  //! rate (WholeMultiple.h), or RES_INVALID; ForgetWholeMultipleKept() clears it
+  static RESOLUTION WholeMultipleKept();
+  static void ForgetWholeMultipleKept();
   static void PrintWhitelist();
 
   /*!
@@ -149,8 +168,26 @@ public:
   static void GetMaxAllowedScreenResolution(unsigned int& width, unsigned int& height);
 
 protected:
-  static void FindResolutionFromWhitelist(float fps, int width, int height, bool is3D,
-                                          bool progressive, RESOLUTION& resolution);
+  static void FindResolutionFromWhitelist(float fps,
+                                          int width,
+                                          int height,
+                                          bool is3D,
+                                          bool progressive,
+                                          bool nativeDV,
+                                          KODI::WINDOWING::WholeMultipleVideo video,
+                                          RESOLUTION& resolution);
+  //! Hades: the mode the display is in (resolution) is kept as a whole-number multiple of the
+  //! frame rate (WholeMultiple.h), and why it is not, in the log
+  static bool KeepWholeMultiple(float fps,
+                                int width,
+                                int height,
+                                bool is3D,
+                                bool progressive,
+                                bool nativeDV,
+                                KODI::WINDOWING::WholeMultipleVideo video,
+                                bool noWhiteList,
+                                const std::vector<CVariant>& indexList,
+                                RESOLUTION resolution);
   static bool FindResolutionFromOverride(float fps, int width, bool is3D, RESOLUTION &resolution, float& weight, bool fallback);
   static float RefreshWeight(float refresh, float fps);
 };

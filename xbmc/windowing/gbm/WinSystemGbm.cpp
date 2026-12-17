@@ -696,12 +696,84 @@ constexpr const char* SETTING_VIDEOSCREEN_WHITELIST_DOUBLEREFRESHRATE =
 
 bool CWinSystemGbm::SetStereoEdid(std::span<const uint8_t> edid)
 {
+  // (Hades: the display, for the depth of HDR10 that its modes are known to carry: HdrDepthKey())
+  m_edidHash = KODI::WINDOWING::WholeMultipleEdidHash(edid.data(), edid.size());
   STEREO::Edid3D read = STEREO::Parse(edid);
 
   std::unique_lock lock(m_infoLock);
   m_stereoEdid = std::move(read);
   const bool takes = STEREO::TakesStereo(m_stereoModes, m_stereoEdid);
   return m_stereoDisplay.exchange(takes) != takes;
+}
+
+KODI::WINDOWING::WholeMultipleDepthKey CWinSystemGbm::HdrDepthKey(uint32_t clock,
+                                                                 uint32_t hdisplay,
+                                                                 uint32_t vdisplay,
+                                                                 uint32_t htotal,
+                                                                 uint32_t vtotal,
+                                                                 uint32_t flags) const
+{
+  KODI::WINDOWING::WholeMultipleDepthKey key;
+  key.edid = m_edidHash;
+  key.clock = clock;
+  key.hdisplay = hdisplay;
+  key.vdisplay = vdisplay;
+  key.htotal = htotal;
+  key.vtotal = vtotal;
+  key.flags = flags & ~static_cast<uint32_t>(DRM_MODE_FLAG_3D_MASK);
+  // (the settings that change what the driver chooses for HDR: SetHDR(), QueueLinkDepth())
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  if (settings)
+  {
+    key.hdr420 = settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDR420);
+    key.hdrDepth =
+        m_hdrDepthChoice ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDRDEPTH) : 0;
+  }
+  return key;
+}
+
+void CWinSystemGbm::RememberHdrDepth(const drmModeModeInfo& mode,
+                                     unsigned int bpc,
+                                     const char* how)
+{
+  const auto key =
+      HdrDepthKey(mode.clock, mode.hdisplay, mode.vdisplay, mode.htotal, mode.vtotal, mode.flags);
+  if (key.edid == 0)
+    return;
+  std::unique_lock lock(m_hdrDepthLock);
+  m_hdrDepthMemory.Remember(key, bpc, how);
+}
+
+bool CWinSystemGbm::HdrDepthRemembered(const drmModeModeInfo& mode) const
+{
+  const auto key =
+      HdrDepthKey(mode.clock, mode.hdisplay, mode.vdisplay, mode.htotal, mode.vtotal, mode.flags);
+  std::unique_lock lock(m_hdrDepthLock);
+  return m_hdrDepthMemory.Has(key);
+}
+
+KODI::WINDOWING::WholeMultipleDepthFact CWinSystemGbm::HdrDepthInMode(
+    const RESOLUTION_INFO& info) const
+{
+  // The mode of the resolution: its place among the modes of the connector is its strId, as the
+  // modes are kept for any thread (m_stereoModes)
+  if (info.strId.empty())
+    return {};
+  const int index = std::atoi(info.strId.c_str());
+  STEREO::Mode mode;
+  {
+    std::unique_lock lock(m_infoLock);
+    if (index < 0 || static_cast<size_t>(index) >= m_stereoModes.size())
+      return {};
+    mode = m_stereoModes[static_cast<size_t>(index)];
+  }
+  if (mode.hdisplay != info.iScreenWidth || mode.vdisplay != info.iScreenHeight)
+    return {};
+  const auto key =
+      HdrDepthKey(mode.clock, mode.hdisplay, mode.vdisplay, mode.htotal, mode.vtotal, mode.flags);
+  std::unique_lock lock(m_hdrDepthLock);
+  return m_hdrDepthMemory.Find(key);
 }
 
 bool CWinSystemGbm::GetStereoOffers(std::vector<STEREO::Offer>& offers,

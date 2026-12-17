@@ -611,6 +611,15 @@ private:
   DVBRIDGE::LINK::Format m_outLink;
   mutable std::mutex m_outLinkLock;
   void ProbeOutputDepth();
+  //! Hades: the depth of HDR10 in the mode in use, asked of i915 and amdgpu in a TEST_ONLY commit
+  //! of HDR10 while the GUI is shown alone, for the whole-number multiples of the frame rate
+  //! (WholeMultiple.h): only with that setting on and a whitelist; once per mode and display
+  void ProbeHdr10DepthAhead();
+  //! ... and what ProbeOutputDepth() measured with HDR10 on: kept for the mode, and where the
+  //! mode was kept as a whole-number multiple and carries fewer than 10 bits, chosen again
+  void WholeMultipleMeasured(const drmModeModeInfo* mode, unsigned int bpc, const char* how);
+  int64_t m_hdrAheadCheckedNs{0};
+  std::optional<KODI::WINDOWING::WholeMultipleDepthKey> m_hdrAheadTried;
   //! not asked, and nothing known of the link (a change of mode, another video, other signalling)
   void ResetOutputDepth();
   //! Hades: one more transport frame, black, that marks the end of the signal (video/dveos;
