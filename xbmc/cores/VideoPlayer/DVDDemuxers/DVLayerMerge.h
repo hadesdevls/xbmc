@@ -236,8 +236,12 @@ public:
    * access unit pair. It is known once REORDER more packets of the track came. HEVC allows 15
    * (sps_max_num_reorder_pics); one more changes nothing but how long a packet waits for its
    * time. The packets of a track before its first random-access picture (after a seek) have no
-   * time, and base packets do not wait for an enhancement layer that brought as many packets as
-   * SetSilent() says without one (no layer starts that late).
+   * time of their own. For the enhancement track those are the access units just before its
+   * first random-access one, in order: they get the times of the base packets just before the
+   * base packet of that one, and with them the base pictures their RPUs, as in a transport stream
+   * (their pictures cannot be decoded, their RPUs are the metadata of the pictures). Base packets
+   * wait for that, but not for an enhancement layer that brought as many packets as SetSilent()
+   * says without a random-access picture (no layer starts that late).
    */
   static constexpr size_t REORDER = 16;
 
@@ -294,6 +298,9 @@ private:
     int64_t time = 0; //!< in the time base of the base track; AV_NOPTS_VALUE when not known
     int64_t slack = 0; //!< 0 for a time of its own; half a duration for one that follows
     bool pending = false; //!< its time is made from presentation times and not known yet
+    //! a packet of the enhancement track before its first random-access packet, where the times
+    //! are made from presentation times: its time comes from the base track (Backfill())
+    bool early = false;
   };
 
   //! The packets of a track that wait, and what gives the next one its time when it has none
@@ -311,6 +318,7 @@ private:
   };
 
   bool Queue(Track& track, AVPacket* packet, bool enhancement);
+  bool Backfill();
   void GiveTimes(Track& track, size_t keep);
   int64_t ToBase(int64_t time) const;
   void AttachLayerTime(AVPacket* base, int64_t enhancementPts) const;
