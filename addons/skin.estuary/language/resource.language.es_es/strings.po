@@ -1873,6 +1873,18 @@ msgctxt "#31870"
 msgid "use not known"
 msgstr "uso: no se sabe"
 
+#: /xml/DialogPlayerProcessInfo.xml
+#. Dolby Vision page, row: Kodi's video scaling method of the video settings (as #16300 names it)
+msgctxt "#31871"
+msgid "Video scaling method"
+msgstr "Método de escalado de vídeo"
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Dolby Vision page, value of #31871: a picture that the Dolby Vision engine draws (natively, or rebuilt as HDR10) is not scaled with it
+msgctxt "#31872"
+msgid "not used for Dolby Vision"
+msgstr "no se usa en Dolby Vision"
+
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information: the TV is on a DisplayPort output (an LSPCON on the board, or a DisplayPort or USB-C adapter), not a native HDMI one
 msgctxt "#31890"
