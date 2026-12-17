@@ -193,6 +193,11 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   m_sourceHeight = picture.iHeight;
   m_renderOrientation = orientation;
 
+  // The stereo mode is what makes ManageRenderArea() take one half of a stereoscopic frame for
+  // each eye. The OpenGL renderer sets the same flags.
+  m_iFlags =
+      GetFlagsChromaPosition(picture.chroma_position) | GetFlagsStereoMode(picture.stereoMode);
+
   m_srcPrimaries = picture.color_primaries;
   m_srcColorBits = picture.colorBits;
   m_srcFullRange = picture.color_range == 1;
@@ -1300,6 +1305,9 @@ bool CLinuxRendererGLES::UploadTexture(int index)
 
   if (m_buffers[index].loaded)
   {
+    // ManageRenderArea() moves the source rectangle between the two eyes of a stereoscopic
+    // source, which are drawn from the same buffer: the rectangles of its planes follow
+    CalculateTextureSourceRects(index, 3);
     return true;
   }
 
