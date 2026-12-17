@@ -7,7 +7,8 @@ DEPS = ../../Makefile.include LIBDVDREAD-VERSION Makefile ../../download-files.i
                                   05-win-remove_stat.patch \
                                   06-win-remove_config_h.patch \
                                   07-emscripten-bswap.patch \
-                                  08-win-ssize_t.patch
+                                  08-win-ssize_t.patch \
+                                  09-all-disableprobe.patch
 
 MESON_BUILD_TYPE=release
 
@@ -44,6 +45,7 @@ all: .installed-$(PLATFORM)
 	cd $(PLATFORM); $(ARCHIVE_TOOL) $(ARCHIVE_TOOL_FLAGS) $(TARBALLS_LOCATION)/$(ARCHIVE)
 	cd $(PLATFORM); patch -p1 -i ../01-all-disableopendir.patch
 	cd $(PLATFORM); patch -p1 -i ../02-all-disablesymlink.patch
+	cd $(PLATFORM); patch -p1 -i ../09-all-disableprobe.patch
 ifeq ($(TARGET_PLATFORM),windows)
 	cd $(PLATFORM); patch -p1 -i ../03-win-add_defines.patch
 	cd $(PLATFORM); patch -p1 -i ../04-win-uwp_compat.patch
