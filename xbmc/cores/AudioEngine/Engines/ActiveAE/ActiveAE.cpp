@@ -2084,8 +2084,9 @@ void CActiveAE::PauseWithOutput(CActiveAEStream* stream)
 {
   if (!stream->m_paused && m_streams.size() == 1)
   {
-    // (Hades: a passthrough stream keeps what the sink had not played, PassthroughPause.h)
-    if (!HoldRawStream(stream))
+    // (Hades: a passthrough stream keeps what the sink had not played, PassthroughPause.h, and a
+    // PCM stream of the video player, also what the device had not, PcmPause.h)
+    if (!HoldRawStream(stream) && !HoldPcmStream(stream))
     {
       // A RAW AudioTrack would otherwise play its queued audio on resume, ahead of the sync
       // correction. Discarding it makes resume start on an empty sink, as after a seek. As
@@ -2467,6 +2468,8 @@ bool CActiveAE::ResumeRawStream(CActiveAEStream* stream)
 {
   if (!stream->m_rawHold)
     return false;
+  if (stream->m_rawHold->pcm) // (Hades: PcmPause.h)
+    return ResumePcmStream(stream);
 
   CActiveAEStream::RawHold hold = std::move(*stream->m_rawHold);
   stream->m_rawHold.reset();
@@ -2608,15 +2611,331 @@ void CActiveAE::DropRawHold(CActiveAEStream* stream, const char* why)
     return;
 
   const size_t packets = stream->m_rawHold->packets.size();
+  const bool pcm = stream->m_rawHold->pcm;
+  double pcmMs = 0;
   for (CSampleBuffer* buffer : stream->m_rawHold->packets)
+  {
+    if (pcm && buffer->pkt->config.sample_rate > 0)
+      pcmMs += 1000.0 * buffer->pkt->nb_samples / buffer->pkt->config.sample_rate;
     buffer->Return();
+  }
   stream->m_rawHold.reset();
   // the sink sends its silence as after a pause that keeps nothing
   m_sink.m_controlPort.SendOutMessage(CSinkControlProtocol::HOLDDROPPED);
+  if (pcm)
+    CLog::Log(LOGINFO,
+              "ActiveAE - the {:.1f} ms of the PCM stream kept at its pause are let go: {}", pcmMs,
+              why);
+  else
+    CLog::Log(LOGINFO,
+              "ActiveAE - the {} packets of the passthrough stream ({}) kept at its pause are "
+              "let go: {}",
+              packets, CAEUtil::StreamTypeToStr(stream->m_format.m_streamInfo.m_type), why);
+}
+
+// Hades: a PCM stream of the video player paused with its sound kept (PcmPause.h)
+bool CActiveAE::SinkHoldPcm(SinkHeldPcm& held,
+                            std::vector<uint8_t>& frames,
+                            std::deque<CSampleBuffer*>& unwritten)
+{
+  Message* reply;
+  bool ok = false;
+  // (the sink stops waiting for room in the device, and writes nothing more of the engine's)
+  m_sink.WantHold();
+  if (m_sink.m_controlPort.SendOutMessageSync(CSinkControlProtocol::HOLDPCM, &reply, 2s))
+  {
+    ok = reply->signal == CSinkControlProtocol::ACC && reply->data;
+    if (ok)
+    {
+      memcpy(&held, reply->data, sizeof(held));
+      const uint8_t* data = reply->data + sizeof(held);
+      frames.assign(data, data + static_cast<size_t>(held.frames) * held.frameSize);
+    }
+    reply->Release();
+  }
+  else
+  {
+    CLog::Log(LOGERROR, "ActiveAE::{} - failed to hold", __FUNCTION__);
+    m_extError = true;
+  }
+
+  // (as SinkHold(): what came back before the answer is in the queue, in order)
+  Message* msg;
+  while (m_sink.m_dataPort.ReceiveInMessage(&msg))
+  {
+    if (msg->signal == CSinkDataProtocol::OPENFAILED)
+    {
+      m_sinkInitFailed = true;
+      m_extError = true;
+    }
+    CSampleBuffer* buffer = msg->data ? *reinterpret_cast<CSampleBuffer**>(msg->data) : nullptr;
+    if (buffer && ok && msg->signal == CSinkDataProtocol::RETURNUNWRITTEN)
+      unwritten.push_back(buffer);
+    else if (buffer)
+      buffer->Return();
+    msg->Release();
+  }
+  return ok;
+}
+
+bool CActiveAE::HoldPcmStream(CActiveAEStream* stream)
+{
+  // (a stream without a clock is not the video player's: the music player fades its sound out
+  // before it pauses and in when it resumes, and the fade that the engine mixed would come back)
+  if (m_mode != MODE_PCM || !stream->m_pClock)
+    return false;
+
+  const auto state = stream->m_syncState;
+  const auto now = std::chrono::steady_clock::now();
+  const double clockMs = stream->m_pClock->GetClock();
+  const std::optional<double> frozen = PTPAUSE::FrozenFor(stream->m_rawClockRead, now, clockMs);
+  const char* refused = nullptr;
+  if (m_state != AE_TOP_CONFIGURED_PLAY && m_state != AE_TOP_CONFIGURED_IDLE)
+    refused = "the output is not open";
+  else if (!stream->m_started || stream->m_drain || !stream->m_processingBuffers ||
+           !stream->m_inputBuffers || stream->m_placingPcm)
+    refused = "the stream is not playing";
+  else if (state != CAESyncInfo::AESyncState::SYNC_INSYNC &&
+           state != CAESyncInfo::AESyncState::SYNC_ADJUST &&
+           state != CAESyncInfo::AESyncState::SYNC_MUTE)
+    refused = "its sync is not measured yet";
+  else if (!m_sinkBuffers || m_sinkFormat.m_sampleRate == 0 || m_sinkFormat.m_frameSize == 0 ||
+           m_sinkFormat.m_frames * 1000 < m_sinkFormat.m_sampleRate)
+    refused = "the output has no format to keep it in";
+  else if (!frozen)
+    refused = "the engine has no recent reading of the video clock";
+  if (refused)
+  {
+    CLog::Log(LOGINFO,
+              "ActiveAE - the PCM stream is paused as before, what the output had not played let "
+              "go: {}",
+              refused);
+    return false;
+  }
+
+  // the averages of the sync, as they are at the pause
+  const auto averageLeft = stream->m_syncError.GetTimeLeft();
+  unsigned int before;
+  const double lastError = stream->m_syncError.GetLastError(before);
+  double soFar;
+  const bool measured =
+      state == CAESyncInfo::AESyncState::SYNC_MUTE && stream->m_syncError.GetSoFar(soFar);
+  // when the clock of the picture stopped
+  const auto stoppedAt = now - std::chrono::duration_cast<std::chrono::steady_clock::duration>(
+                                   std::chrono::duration<double, std::milli>(*frozen));
+
+  // what the device gave back and the sink had not written, then what the engine had for it after
+  // that, in this order and in the format of the sink
+  SinkHeldPcm held;
+  std::vector<uint8_t> frames;
+  std::deque<CSampleBuffer*> unwritten;
+  const bool sinkHeld = SinkHoldPcm(held, frames, unwritten);
+  const unsigned int frameSize = m_sinkFormat.m_frameSize;
+  bool unknown = sinkHeld && held.frameSize != frameSize;
+  const auto keep = [&](CSampleBuffer* buffer)
+  {
+    const CSoundPacket& pkt = *buffer->pkt;
+    if (sinkHeld)
+    {
+      if (pkt.planes != 1 ||
+          pkt.config.channels != static_cast<int>(m_sinkFormat.m_channelLayout.Count()) ||
+          pkt.config.sample_rate != static_cast<int>(m_sinkFormat.m_sampleRate))
+        unknown = true;
+      else if (pkt.nb_samples > 0)
+        frames.insert(frames.end(), pkt.data[0],
+                      pkt.data[0] + static_cast<size_t>(pkt.nb_samples) * frameSize);
+    }
+    buffer->Return();
+  };
+  for (CSampleBuffer* buffer : unwritten)
+    keep(buffer);
+  for (CSampleBuffer* buffer : m_sinkBuffers->m_outputSamples)
+    keep(buffer);
+  m_sinkBuffers->m_outputSamples.clear();
+  // (what is still in the format of the engine is made into that of the sink first)
+  for (int i = 0; sinkHeld && !m_sinkBuffers->m_inputSamples.empty() && i < 1000; ++i)
+  {
+    m_sinkBuffers->ResampleBuffers();
+    for (CSampleBuffer* buffer : m_sinkBuffers->m_outputSamples)
+      keep(buffer);
+    m_sinkBuffers->m_outputSamples.clear();
+  }
+  if (sinkHeld && !m_sinkBuffers->m_inputSamples.empty())
+    unknown = true;
+  m_sinkBuffers->Flush();
+  if (m_vizBuffers)
+    m_vizBuffers->Flush();
+  m_stats.Reset(m_sinkFormat.m_sampleRate, true);
+
+  if (!sinkHeld || unknown)
+  {
+    m_sink.m_controlPort.SendOutMessage(CSinkControlProtocol::HOLDDROPPED);
+    CLog::Log(LOGWARNING, "ActiveAE - the PCM stream is paused as before: {}",
+              !sinkHeld ? "the output did not give back what it had not played"
+                        : "the output gave back sound that is not in its format");
+    return true;
+  }
+
+  // copies of it, in the format of the sink, in a pool of their own: the pools of the engine go
+  // back to work (the sounds of the interface, the stream that the player feeds)
+  CActiveAEStream::RawHold hold;
+  hold.pcm = true;
+  hold.format = m_sinkFormat;
+  const unsigned int total = static_cast<unsigned int>(frames.size() / frameSize);
+  if (total > 0)
+  {
+    const unsigned int per = m_sinkFormat.m_frames;
+    const unsigned int count = (total + per - 1) / per;
+    auto copies = std::make_unique<CActiveAEBufferPool>(m_sinkFormat);
+    copies->Create(count * (per * 1000 / m_sinkFormat.m_sampleRate));
+    for (unsigned int done = 0; done < total;)
+    {
+      CSampleBuffer* copy = copies->GetFreeBuffer();
+      const unsigned int n = std::min(total - done, per);
+      memcpy(copy->pkt->data[0], frames.data() + static_cast<size_t>(done) * frameSize,
+             static_cast<size_t>(n) * frameSize);
+      copy->pkt->nb_samples = static_cast<int>(n);
+      copy->timestamp.reset();
+      hold.packets.push_back(copy);
+      done += n;
+    }
+    stream->m_rawCopyPools.push_back(std::move(copies));
+  }
+  // (the pools of copies that all came back are let go)
+  std::erase_if(stream->m_rawCopyPools, [](const auto& copies)
+                { return copies->m_allSamples.size() == copies->m_freeSamples.size(); });
+
+  // what the device played after the picture stopped: until the sink stopped it, and what it
+  // could not give back (it plays out)
+  const double stoppingMs =
+      std::max(0.0, std::chrono::duration<double, std::milli>(held.at - stoppedAt).count());
+  const double deviceMs = held.device.delay * 1000;
+  hold.clockMs = clockMs;
+  hold.heardMs = stoppingMs + deviceMs;
+  hold.syncState = state;
+  hold.averageLeft = averageLeft;
+  if (measured)
+    hold.averageSoFar = soFar;
+  hold.at = std::chrono::steady_clock::now();
+  stream->m_rawHold = std::move(hold);
+  stream->m_rawResumeCheck = false;
+  stream->m_rawLandedAt.reset();
+
   CLog::Log(LOGINFO,
-            "ActiveAE - the {} packets of the passthrough stream ({}) kept at its pause are "
-            "let go: {}",
-            packets, CAEUtil::StreamTypeToStr(stream->m_format.m_streamInfo.m_type), why);
+            "ActiveAE - the PCM stream is paused: {:.1f} ms of its sound that the output had not "
+            "played are kept for the resume ({:.1f} ms of them given back by the device); "
+            "{:.1f} ms play with the picture stopped ({:.1f} until the output stopped{}); its sync "
+            "was {} ({:+.1f} ms)",
+            1000.0 * total / m_sinkFormat.m_sampleRate,
+            1000.0 * held.tookBack / m_sinkFormat.m_sampleRate, stoppingMs + deviceMs, stoppingMs,
+            held.canTakeBack ? std::string()
+                             : StringUtils::Format(
+                                   ", {:.1f} that the device holds and cannot give back", deviceMs),
+            state == CAESyncInfo::AESyncState::SYNC_INSYNC   ? "in sync"
+            : state == CAESyncInfo::AESyncState::SYNC_ADJUST ? "being corrected"
+                                                             : "being measured",
+            lastError);
+  return true;
+}
+
+bool CActiveAE::ResumePcmStream(CActiveAEStream* stream)
+{
+  CActiveAEStream::RawHold hold = std::move(*stream->m_rawHold);
+  stream->m_rawHold.reset();
+  const auto now = std::chrono::steady_clock::now();
+  const auto paused = std::chrono::duration_cast<std::chrono::milliseconds>(now - hold.at);
+  double keptMs = 0;
+  for (const CSampleBuffer* buffer : hold.packets)
+    keptMs += 1000.0 * buffer->pkt->nb_samples / hold.format.m_sampleRate;
+  const auto letGoFreePools = [stream]()
+  {
+    std::erase_if(stream->m_rawCopyPools, [](const auto& copies)
+                  { return copies->m_allSamples.size() == copies->m_freeSamples.size(); });
+  };
+
+  const char* again = nullptr;
+  if (m_mode != MODE_PCM || !m_sinkBuffers)
+    again = "the output is no longer PCM";
+  else if (m_sinkFormat.m_sampleRate != hold.format.m_sampleRate ||
+           m_sinkFormat.m_dataFormat != hold.format.m_dataFormat ||
+           m_sinkFormat.m_frameSize != hold.format.m_frameSize ||
+           m_sinkFormat.m_channelLayout.Count() != hold.format.m_channelLayout.Count())
+    again = "the output was opened in another format";
+  else if (m_streams.size() != 1)
+    again = "another stream plays";
+  else if (m_state != AE_TOP_CONFIGURED_PLAY && m_state != AE_TOP_CONFIGURED_IDLE)
+    again = "the output is not open";
+  else if (!stream->m_processingBuffers || !stream->m_pClock)
+    again = "the stream is not playing";
+  if (again)
+  {
+    for (CSampleBuffer* buffer : hold.packets)
+      buffer->Return();
+    letGoFreePools();
+    m_sink.m_controlPort.SendOutMessage(CSinkControlProtocol::HOLDDROPPED);
+    CLog::Log(LOGINFO,
+              "ActiveAE - the PCM stream resumes after {} ms without the {:.1f} ms kept at the "
+              "pause, and its sync starts again as at a start: {}",
+              paused.count(), keptMs, again);
+    return false;
+  }
+
+  // The picture moved this much before the engine heard of the resume: the sound that the device
+  // played after it stopped is what it is ahead now. The sink puts what is left of it, less what
+  // the device holds, as silence before the first copy, to the frame (PcmPause.h).
+  const double clockMs = stream->m_pClock->GetClock();
+  const double movedMs = clockMs - hold.clockMs;
+  SinkResumeGap gap;
+  gap.aheadMs = hold.heardMs - movedMs;
+  gap.at = now;
+  m_sink.WakeForOrder();
+  m_sink.m_controlPort.SendOutMessage(CSinkControlProtocol::RESUMEGAP, &gap, sizeof(gap));
+  // The engine counts the device to hold that silence until the sink says what it holds (it takes
+  // back what it holds of its own silence beyond it), and the copies to be in the sink.
+  AEDelayStatus sinkDelay;
+  sinkDelay.SetDelay(std::max(0.0, gap.aheadMs) / 1000);
+  m_stats.UpdateSinkDelay(sinkDelay, 0);
+  const size_t copies = hold.packets.size();
+  for (CSampleBuffer* buffer : hold.packets)
+  {
+    m_stats.AddSamples(buffer->pkt->nb_samples, m_streams);
+    m_sink.m_dataPort.SendOutMessage(CSinkDataProtocol::SAMPLE, &buffer, sizeof(CSampleBuffer*));
+  }
+  hold.packets.clear();
+  letGoFreePools();
+
+  // the sync goes on as it was, on averages taken from now (as ResumeRawStream())
+  stream->m_syncState = hold.syncState;
+  switch (hold.syncState)
+  {
+    case CAESyncInfo::AESyncState::SYNC_INSYNC:
+      stream->m_syncError.Flush(stream->GetErrorInterval());
+      stream->m_lateStartHandedOver = false;
+      break;
+    case CAESyncInfo::AESyncState::SYNC_ADJUST:
+      stream->m_syncError.SetErrorInterval(100ms);
+      break;
+    default:
+      if (hold.averageSoFar)
+      {
+        stream->m_syncError.Flush(0ms);
+        stream->m_syncError.Add(*hold.averageSoFar);
+      }
+      else
+        stream->m_syncError.SetErrorInterval(
+            std::max<std::chrono::milliseconds>(hold.averageLeft, std::chrono::milliseconds(100)));
+      break;
+  }
+  stream->m_rawClockRead = PTPAUSE::ClockRead{now, clockMs};
+
+  CLog::Log(
+      LOGINFO,
+      "ActiveAE - the PCM stream resumes after {} ms where it stopped: the {:.1f} ms of sound "
+      "kept at the pause ({} packets) go first, where the picture reaches them ({:.2f} ms "
+      "played with the picture stopped, the picture moved {:.2f} ms before the engine heard "
+      "of the resume), and its sync goes on as it was",
+      paused.count(), keptMs, copies, hold.heardMs, movedMs);
+  return true;
 }
 
 void CActiveAE::ClearDiscardedBuffers()
@@ -3163,8 +3482,9 @@ bool CActiveAE::RunStages()
         double maxError = ((*it)->m_syncState == CAESyncInfo::SYNC_INSYNC) ? 1000 : 5000;
         const double clock = (*it)->m_pClock->GetClock();
         double error = playingPts - clock;
-        // Hades: when the video clock last ran, for a pause of passthrough (HoldRawStream())
-        if (m_mode == MODE_RAW)
+        // Hades: when the video clock last ran, for a pause of passthrough (HoldRawStream()) and of
+        // PCM (HoldPcmStream())
+        if (m_mode == MODE_RAW || m_mode == MODE_PCM)
           PTPAUSE::NoteClock((*it)->m_rawClockRead, std::chrono::steady_clock::now(), clock);
 
         // underestimate error for TrueHD passthrough
