@@ -1405,6 +1405,24 @@ static void keep_state(struct dvbridge_renderer *r, struct kept_state *k)
     k->geometry = r->geometry;
 }
 
+/* Hades: what a render of the warm-up left (libplacebo's errors and hooks turned off, OpenGL errors)
+ * into the report, before it is cleared: it was cleared without a record. libplacebo logged its own
+ * when they happened (within the bridge's limit on its messages); the OpenGL errors were never
+ * logged, and the window system's look for errors after the warm-up found none left. */
+static void take_warm_errors(struct dvbridge_renderer *r, struct dvbridge_warm_report *done)
+{
+    const struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
+    done->placebo_errors |= (unsigned)errors.errors;
+    done->disabled_hooks += (unsigned)errors.num_disabled_hooks;
+    for (int i = 0; i < 16; ++i) {
+        const GLenum error = glGetError();
+        if (error == GL_NO_ERROR)
+            break;
+        if (!done->gl_errors++)
+            done->gl_first = (unsigned)error;
+    }
+}
+
 static void give_back_state(struct dvbridge_renderer *r, const struct kept_state *k)
 {
     dvbridge_candidate_destroy(r->pending);
@@ -1536,6 +1554,7 @@ int dvbridge_render_warm(struct dvbridge_renderer *r, const struct pl_frame *sou
                 glFinish();
                 done.made += ok;
                 done.failed += !ok;
+                take_warm_errors(r, &done);
                 pl_renderer_reset_errors(r->renderer, NULL);
                 if (ok && !transport_known) {
                     transport_known = true;
@@ -1547,6 +1566,8 @@ int dvbridge_render_warm(struct dvbridge_renderer *r, const struct pl_frame *sou
             }
         }
     }
+    /* (what the packing of the composed picture left, after the last render) */
+    take_warm_errors(r, &done);
     give_back_state(r, &kept);
     done.ms = now_ms() - start;
     if (report)
