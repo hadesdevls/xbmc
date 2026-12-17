@@ -9,6 +9,7 @@
 #pragma once
 
 #include "DVDVideoCodec.h"
+#include "VAAPIStreamFormat.h"
 #include "cores/VideoPlayer/Buffers/VideoBuffer.h"
 #include "cores/VideoSettings.h"
 #include "threads/CriticalSection.h"
@@ -638,6 +639,9 @@ private:
   std::unique_ptr<AVBufferRef, AVBufferRefDeleter> m_deviceRef;
   std::unique_ptr<AVBufferRef, AVBufferRefDeleter> m_framesRef;
   AVPixelFormat m_swFormat{AV_PIX_FMT_NONE};
+  //! Hades: the depth and the chroma of what the stream decoded to when the decoder was opened
+  //! (Reuse())
+  VAAPI::SurfaceKind m_streamKind;
   int m_profile{AV_PROFILE_UNKNOWN};
   int m_refs{0};
 };
