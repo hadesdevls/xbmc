@@ -25869,10 +25869,10 @@ msgctxt "#39879"
 msgid "Some TVs from 2016 (LG OLED among them) and a few later ones ask for an older way of signalling Dolby Vision. With this on, Hades sends Dolby Vision to this TV that way instead of HDR10. Whether your TV accepts it cannot be checked from here: if the colours look wrong, turn this off. Shown only for a TV that asks for that signalling. Off by default. Takes effect from the next video."
 msgstr ""
 
-#. Hades: label of setting "audiooutput.hadespcmlimit"; translated in Estuary (#32110)
+#. Hades: label of setting "audiooutput.hadespcmlimit" (its channels and bits); translated in Estuary (#32110)
 #: system/settings/settings.xml
 msgctxt "#39880"
-msgid "Limit PCM channels to what the display declares"
+msgid "Limit PCM to what the display declares"
 msgstr ""
 
 #. Hades: help of setting "audiooutput.hadespcmlimit"; translated in Estuary (#32111)
