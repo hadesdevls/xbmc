@@ -99,4 +99,38 @@ constexpr int LimitLayout(int layout, unsigned int maxChannels)
   }
   return 0;
 }
+
+//! What the engine takes from the audio data of the display of an output
+struct DisplayAudio
+{
+  //! the most channels of linear PCM (MaxChannelsOfEld()); 0, not known
+  unsigned int pcm{0};
+
+  constexpr bool operator==(const DisplayAudio&) const = default;
+};
+
+/*!
+ * \brief The audio data that the engine takes for an output, at one listing of the outputs
+ *
+ * A change of display mode takes the audio of an HDMI output away and brings it back: amdgpu
+ * tells the HDA HDMI codec that the audio of the output is gone, and that it is back, in a commit
+ * that sets a mode (amdgpu_dm_commit_audio()), and in between the codec has no valid ELD. A
+ * listing of the outputs that falls there finds no audio data, and the channels of PCM were then
+ * not limited: a TV that takes PCM in 2 channels was sent 5.1 for the rest of a film (2026-10-21,
+ * a DTS track decoded to 5.1 PCM, an LG C5 on the HDMI output of the integrated graphics). While
+ * the display of an output is away, its audio data are the last ones read from a display of that
+ * output in this run.
+ *
+ * \param read what this listing read of the output
+ * \param displayThere the driver says that a display is there, with audio data (a valid ELD)
+ * \param kept what is kept of this output; updated to read where the display is there
+ * \return read where the display is there; else what is kept (nothing when no display of this
+ *         output had audio data in this run, as before)
+ */
+inline DisplayAudio KeepWhileAway(const DisplayAudio& read, bool displayThere, DisplayAudio& kept)
+{
+  if (displayThere)
+    kept = read;
+  return kept;
+}
 } // namespace AE::PCM
