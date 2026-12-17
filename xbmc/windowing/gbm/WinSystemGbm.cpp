@@ -386,8 +386,9 @@ void CWinSystemGbm::UpdateResolutions()
     std::unique_lock lock(m_infoLock);
     m_stereoModes = std::move(modes);
     stereoDisplay = STEREO::TakesStereo(m_stereoModes, m_stereoEdid);
+    // (under the lock, as SetStereoEdid() stores it from the thread of the player)
+    m_stereoDisplay = stereoDisplay;
   }
-  m_stereoDisplay = stereoDisplay;
   CLog::Log(LOGINFO, "3D output: the display {} that it takes stereoscopic 3D",
             stereoDisplay ? "says" : "does not say");
 }
