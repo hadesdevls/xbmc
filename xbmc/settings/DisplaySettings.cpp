@@ -402,6 +402,8 @@ constexpr std::string_view HADES_RESET[] = {
     "videoscreen.hadesdvblackstep",
     "videoscreen.hadesdvblacklift",
     "videoscreen.hadesdvbrighter",
+    "videoscreen.hadesdvbrighterstart",
+    "videoscreen.hadesdvbrighteramount",
     // (the picture profiles are turned off; the profiles themselves are kept, below)
     "videoscreen.hadesprofiles",
     "videoscreen.hadesdvavibt2020",

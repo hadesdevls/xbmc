@@ -16,6 +16,7 @@
 #include <libplacebo/shaders/colorspace.h>
 #include "dvbridge_core.h"
 #include "dvbridge_trims.h"
+#include "dvbridge_gl_pack.h" /* (Hades: dvbridge_brighter_start_step(); no GL in it) */
 
 struct dvbridge_color {
     struct pl_color_space color;
@@ -233,6 +234,12 @@ struct dvbridge_hdr10_mapping {
      * brightest is below the display's peak is taken up towards it (dvbridge_display_mapping()), for an HDR10
      * target. DVBRIDGE_EXPAND_OFF where nothing sets it: as before, bit for bit; another value counts as it. */
     int expand;
+    /* Hades: ... where it starts and how much of its rise it gives (videoscreen.hadesdvbrighterstart and
+     * videoscreen.hadesdvbrighteramount): expand_start in cd/m2 and expand_held, the percent of the rise held back, the
+     * shape of dvbridge_brighter_curve_shaped() of dvbridge_gl_pack.h, never a curve above the default's. 0, 0 where
+     * nothing sets them: the curve as before, bit for bit. */
+    int expand_start;
+    int expand_held;
     /* Hades: of a plain PQ picture (HDR10, HDR10+), a trade of its brightness that the user asked for, none of
      * them the most faithful (DVBRIDGE_HDR10_BRIGHTNESS_*, map_trades() in dvbridge_render.c). 0, as mastered,
      * where nothing sets it: as before, bit for bit. */
@@ -289,6 +296,11 @@ static inline bool dvbridge_hdr10_mapping_same(const struct dvbridge_hdr10_mappi
         a->gamma22 != b->gamma22 || a->gamma != b->gamma || a->trims != b->trims ||
         a->trims_off != b->trims_off || a->expand != b->expand || a->brightness != b->brightness ||
         a->highlight_detail != b->highlight_detail)
+        return false;
+    /* (the shape of brighter than mastered, by its steps, where it is on) */
+    if ((a->expand == DVBRIDGE_EXPAND_HIGHLIGHTS || a->expand == DVBRIDGE_EXPAND_MIDTONES) &&
+        (dvbridge_brighter_start_step(a->expand_start) != dvbridge_brighter_start_step(b->expand_start) ||
+         dvbridge_brighter_held_step(a->expand_held) != dvbridge_brighter_held_step(b->expand_held)))
         return false;
     for (int i = 0; i < 8; ++i)
         if ((a->source_known && a->source_xy[i] != b->source_xy[i]) ||

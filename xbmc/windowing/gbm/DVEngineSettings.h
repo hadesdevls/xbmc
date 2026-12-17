@@ -10,6 +10,7 @@
 
 #include "settings/SettingTakeOver.h"
 
+#include <algorithm>
 #include <array>
 #include <string>
 
@@ -125,6 +126,10 @@ struct CDVEngineSettings
     int blackLift = 0;
     //! videoscreen.hadesdvbrighter
     int brighter = 0;
+    //! videoscreen.hadesdvbrighterstart and videoscreen.hadesdvbrighteramount, as DVBrighterShape() reads them: where
+    //! it starts (cd/m2; 0 at the default) and the percent of its rise held back (0 at the default)
+    int brighterStart = 0;
+    int brighterHeld = 0;
   };
   //! What advancedsettings.xml says (its defaults: nothing)
   struct Advanced
@@ -170,6 +175,10 @@ struct CDVEngineSettings
   //! brighter than mastered in standard output, in the pixels and the level 1 metadata, not the most faithful
   //! (CDVBridgeGLES::SetBrighter(): DVBRIDGE_BRIGHTER_*)
   int brighter = 0;
+  //! ... where it starts (cd/m2) and the percent of its rise held back (CDVBridgeGLES::SetBrighterShape()); 0, 0 at
+  //! their defaults, and where it is off
+  int brighterStart = 0;
+  int brighterHeld = 0;
   // what advancedsettings.xml decided, for the log
   bool aheadByAdvanced = false;
   bool stepByAdvanced = false;
@@ -219,6 +228,8 @@ struct CDVEngineSettings
     s.blackStep = read.blackStep < -256 ? -256 : read.blackStep > 256 ? 256 : read.blackStep;
     s.blackLift = read.blackLift < 0 ? 0 : read.blackLift > 256 ? 256 : read.blackLift;
     s.brighter = read.brighter == 1 || read.brighter == 2 ? read.brighter : 0;
+    s.brighterStart = s.brighter && read.brighterStart > 100 ? std::min(read.brighterStart, 1000) : 0;
+    s.brighterHeld = s.brighter ? std::clamp(read.brighterHeld, 0, 100) : 0;
     s.aviBt2020 = read.aviBt2020;
     return s;
   }
@@ -292,7 +303,9 @@ struct CDVEngineSettings
               " codes (not the most faithful)";
     if (brighter)
       text += std::string(", brighter than mastered in the pixels and the level 1 metadata, ") +
-              (brighter == 2 ? "highlights and mid-tones" : "highlights") + " (not the most faithful)";
+              (brighter == 2 ? "highlights and mid-tones" : "highlights") + " (not the most faithful)" +
+              (brighterStart ? ", from " + std::to_string(brighterStart) + " cd/m2" : std::string()) +
+              (brighterHeld ? ", " + std::to_string(100 - brighterHeld) + " % of its rise" : std::string());
     if (aviBt2020)
       text += "; the AVI InfoFrame of the tunnel says BT.2020";
     if (!PathKept() || !StepKept())

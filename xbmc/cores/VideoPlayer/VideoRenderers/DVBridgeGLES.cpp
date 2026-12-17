@@ -703,8 +703,9 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
   dvbridge_render_set_black_step(m_renderer, m_blackStep);
   // ... and the black lifted in the pixels (SetBlackLift())
   dvbridge_render_set_black_lift(m_renderer, m_blackLift);
-  // ... and brighter than mastered in standard output (SetBrighter())
+  // ... and brighter than mastered in standard output (SetBrighter()), with its shape (SetBrighterShape())
   dvbridge_render_set_brighter(m_renderer, m_brighter);
+  dvbridge_render_set_brighter_shape(m_renderer, m_brighterStart, m_brighterHeld);
   pl_opengl_wrap_params output{};
   output.width = 3840;
   output.height = 2160;
@@ -1955,7 +1956,8 @@ void CDVBridgeGLES::StartSignalPresented(bool presented)
   m_direct = false;
 }
 
-bool CDVBridgeGLES::PrepareGraphics(int whitePercent, bool newScene, int expand)
+bool CDVBridgeGLES::PrepareGraphics(int whitePercent, bool newScene, int expand, int expandStart,
+                                    int expandHeld)
 {
   m_prepared = m_packed = false;
   m_direct = false;
@@ -1974,7 +1976,8 @@ bool CDVBridgeGLES::PrepareGraphics(int whitePercent, bool newScene, int expand)
   // of a white starts a scene. Hades: with an SDR video under the GUI expanded to HDR, those of the expanded
   // picture (dvbridge_graphics_range_expanded()), with the display's peak of UseContentMapping()
   if (!m_graphicsMade || m_graphicsWhite != whitePercent || m_graphicsScene != newScene ||
-      m_graphicsExpand != expand || m_graphicsPeak != peak || m_graphicsLowLatency != m_lowLatencyOn)
+      m_graphicsExpand != expand || m_graphicsStart != expandStart || m_graphicsHeld != expandHeld ||
+      m_graphicsPeak != peak || m_graphicsLowLatency != m_lowLatencyOn)
   {
     av_free(m_graphics);
     m_graphics = nullptr;
@@ -1982,8 +1985,8 @@ bool CDVBridgeGLES::PrepareGraphics(int whitePercent, bool newScene, int expand)
     dvbridge_graphics_range range{};
     m_graphicsWhy = nullptr;
     const bool ranged =
-        expand ? dvbridge_graphics_range_expanded(white, expand == DVBRIDGE_BRIGHTER_MIDTONES, peak, &range,
-                                                  &m_graphicsWhy)
+        expand ? dvbridge_graphics_range_expanded_shaped(white, expand == DVBRIDGE_BRIGHTER_MIDTONES, expandStart,
+                                                         expandHeld, peak, &range, &m_graphicsWhy)
                : dvbridge_graphics_range_of(white, &range);
     if (ranged && !m_lowLatencyOn)
       m_graphics = dvbridge_graphics_metadata_of(&range, white, newScene, &m_graphicsSize);
@@ -1992,6 +1995,8 @@ bool CDVBridgeGLES::PrepareGraphics(int whitePercent, bool newScene, int expand)
     m_graphicsWhite = m_graphicsMade ? whitePercent : 0;
     m_graphicsScene = newScene;
     m_graphicsExpand = expand;
+    m_graphicsStart = expandStart;
+    m_graphicsHeld = expandHeld;
     m_graphicsPeak = peak;
     m_graphicsLowLatency = m_lowLatencyOn;
     if (!m_graphicsMade)
@@ -2297,6 +2302,13 @@ void CDVBridgeGLES::SetBrighter(int mode)
 {
   m_brighter = mode;
   dvbridge_render_set_brighter(m_renderer, mode);
+}
+
+void CDVBridgeGLES::SetBrighterShape(int start, int held)
+{
+  m_brighterStart = start;
+  m_brighterHeld = held;
+  dvbridge_render_set_brighter_shape(m_renderer, start, held);
 }
 
 unsigned int CDVBridgeGLES::TakeL1Changes()

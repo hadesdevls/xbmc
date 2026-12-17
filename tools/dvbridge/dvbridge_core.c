@@ -137,6 +137,14 @@ void dvbridge_set_brighter(struct dvbridge_context *context, int mode)
                                       : DVBRIDGE_DV_BRIGHTER_OFF;
 }
 
+void dvbridge_set_brighter_shape(struct dvbridge_context *context, int start, int held)
+{
+    if (context) {
+        context->state.brighter_start = start;
+        context->state.brighter_held = held;
+    }
+}
+
 bool dvbridge_brighter_curve(const struct dvbridge_candidate *candidate, unsigned curve[3])
 {
     if (!curve)

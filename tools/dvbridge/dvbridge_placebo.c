@@ -727,7 +727,10 @@ bool dvbridge_trim_select(const void *metadata, size_t bytes, float peak, struct
  * scene's brightest S (level 1 with level 3, as the mapping reads it; libplacebo takes 100 cd/m2 at least) goes to
  * T = S + s (P - S) in cd/m2, P the display's peak and s the smoothstep of S from 100 to 400 cd/m2 (expand_strength():
  * a scene whose brightest is under 100 cd/m2, a night or a dark room, is left as it is, and one from 400 on goes to
- * the peak). Below a knee K a value is left as it is; from K to S it goes to x + (T - S) ((x - K) / (S - K))^2, which
+ * the peak). The user can set where it starts and how much of the rise it gives (dvbridge_hdr10_mapping::expand_start
+ * and expand_held, the shape of dvbridge_brighter_curve_shaped() of dvbridge_gl_pack.h): s is then the smoothstep from
+ * the start L to 4 L, times the share of the rise given, never more than the default's. Below a knee K a value is
+ * left as it is; from K to S it goes to x + (T - S) ((x - K) / (S - K))^2, which
  * joins the identity at K with its slope and reaches T at S; what is above S (beyond the scene's level 1 maximum)
  * comes out at T, as libplacebo's table of the curve ends at S. K is halfway between the scene's average (10 cd/m2 at
  * least, and that where it has none) and S for DVBRIDGE_EXPAND_HIGHLIGHTS, or 10 cd/m2 for DVBRIDGE_EXPAND_MIDTONES,
@@ -739,13 +742,17 @@ bool dvbridge_trim_select(const void *metadata, size_t bytes, float peak, struct
 struct expand_curve {
     const struct pl_tone_map_function *under;
     int mode;
+    float from;  /* where it starts, cd/m2 (L) */
+    float share; /* the share of the rise given (1 - h) */
 };
 
-static float expand_strength(float s_nits)
+/* (with the default shape, L 100.0f and 1 - h 1.0f: 3 L is 300.0f, and the strength that of the curve before the
+ * shape, bit for bit) */
+static float expand_strength(const struct expand_curve *c, float s_nits)
 {
-    float t = (s_nits - 100.0f) / 300.0f;
+    float t = (s_nits - c->from) / (3.0f * c->from);
     t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
-    return t * t * (3.0f - 2.0f * t);
+    return c->share * (t * t * (3.0f - 2.0f * t));
 }
 
 static void expand_forward(float *lut, const struct pl_tone_map_params *params)
@@ -761,7 +768,7 @@ static void expand_inverse(float *lut, const struct pl_tone_map_params *params)
     const float s_nits = pl_hdr_rescale(sc, PL_HDR_NITS, params->input_max);
     const float p_nits = pl_hdr_rescale(sc, PL_HDR_NITS, params->output_max);
     const float s = pl_hdr_rescale(sc, PL_HDR_PQ, params->input_max);
-    const float top = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, s_nits + expand_strength(s_nits) * (p_nits - s_nits));
+    const float top = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, s_nits + expand_strength(c, s_nits) * (p_nits - s_nits));
     const float floor10 = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, 10.0f);
     float a = params->input_avg > 0.0f ? pl_hdr_rescale(sc, PL_HDR_PQ, params->input_avg) : floor10;
     a = a < floor10 ? floor10 : a > s ? s : a;
@@ -784,15 +791,15 @@ static void expand_inverse(float *lut, const struct pl_tone_map_params *params)
         c->under->map(lut, &q);
 }
 
-#define EXPAND_FUNCTION(id, fun, scale, m)                         \
-    static const struct expand_curve id##_curve = {&fun, m};       \
-    static const struct pl_tone_map_function id = {                \
-        .name = "hades-brighter-than-mastered",                    \
-        .description = "Brighter than mastered (LibreELEC Hades)", \
-        .scaling = scale,                                          \
-        .map = expand_forward,                                     \
-        .map_inverse = expand_inverse,                             \
-        .priv = (void *)&id##_curve,                               \
+#define EXPAND_FUNCTION(id, fun, scale, m)                                 \
+    static const struct expand_curve id##_curve = {&fun, m, 100.0f, 1.0f}; \
+    static const struct pl_tone_map_function id = {                        \
+        .name = "hades-brighter-than-mastered",                            \
+        .description = "Brighter than mastered (LibreELEC Hades)",         \
+        .scaling = scale,                                                  \
+        .map = expand_forward,                                             \
+        .map_inverse = expand_inverse,                                     \
+        .priv = (void *)&id##_curve,                                       \
     };
 EXPAND_FUNCTION(expand_bt2390_h, pl_tone_map_bt2390, PL_HDR_PQ, DVBRIDGE_EXPAND_HIGHLIGHTS)
 EXPAND_FUNCTION(expand_bt2390_m, pl_tone_map_bt2390, PL_HDR_PQ, DVBRIDGE_EXPAND_MIDTONES)
@@ -802,16 +809,42 @@ EXPAND_FUNCTION(expand_spline_h, pl_tone_map_spline, PL_HDR_PQ, DVBRIDGE_EXPAND_
 EXPAND_FUNCTION(expand_spline_m, pl_tone_map_spline, PL_HDR_PQ, DVBRIDGE_EXPAND_MIDTONES)
 #undef EXPAND_FUNCTION
 
-/* the function of brighter than mastered over the curve of a mapping (NULL: none, or one whose scaling is not that
- * of its curve) */
-static const struct pl_tone_map_function *expand_function(const struct pl_tone_map_function *under, int mode)
+#define EXPAND_FUNCTIONS 6
+static const struct pl_tone_map_function *const expand_all[EXPAND_FUNCTIONS] = {
+    &expand_bt2390_h, &expand_bt2390_m, &expand_st2094_h, &expand_st2094_m, &expand_spline_h, &expand_spline_m};
+
+/* the functions of the other shapes, one for each step of where it starts and of what is held back (as
+ * minimum_functions: libplacebo makes the curve's table again only where the function or its parameters change,
+ * pl_tone_map_params_equal(), so the shape is in which function it is), each made the first time it is asked for */
+static struct expand_shaped {
+    struct pl_tone_map_function function;
+    struct expand_curve curve;
+} expand_shaped[EXPAND_FUNCTIONS][DVBRIDGE_BRIGHTER_START_STEPS][DVBRIDGE_BRIGHTER_HELD_STEPS];
+static pthread_mutex_t expand_shaped_lock = PTHREAD_MUTEX_INITIALIZER;
+
+/* the function of brighter than mastered over the curve of a mapping, with the shape start, held (NULL: none, or one
+ * whose scaling is not that of its curve); the default shape's is the function of before the shape itself */
+static const struct pl_tone_map_function *expand_function(const struct pl_tone_map_function *under, int mode,
+                                                          int start, int held)
 {
-    static const struct pl_tone_map_function *const all[] = {&expand_bt2390_h, &expand_bt2390_m, &expand_st2094_h,
-                                                             &expand_st2094_m, &expand_spline_h, &expand_spline_m};
-    for (size_t i = 0; i < sizeof(all) / sizeof(*all); ++i) {
-        const struct expand_curve *c = all[i]->priv;
-        if (c->under == under && c->mode == mode && all[i]->scaling == under->scaling)
-            return all[i];
+    for (size_t i = 0; i < EXPAND_FUNCTIONS; ++i) {
+        const struct expand_curve *c = expand_all[i]->priv;
+        if (c->under != under || c->mode != mode || expand_all[i]->scaling != under->scaling)
+            continue;
+        const unsigned from = dvbridge_brighter_start_step(start), kept = dvbridge_brighter_held_step(held);
+        if (!from && !kept)
+            return expand_all[i];
+        struct expand_shaped *e = &expand_shaped[i][from][kept];
+        pthread_mutex_lock(&expand_shaped_lock);
+        if (!e->function.map) {
+            e->curve = *c;
+            e->curve.from = (float)(DVBRIDGE_BRIGHTER_START_MIN + (int)from * DVBRIDGE_BRIGHTER_START_STEP);
+            e->curve.share = (float)(100 - (int)kept * DVBRIDGE_BRIGHTER_HELD_STEP) / 100.0f;
+            e->function = *expand_all[i];
+            e->function.priv = &e->curve;
+        }
+        pthread_mutex_unlock(&expand_shaped_lock);
+        return &e->function;
     }
     return NULL;
 }
@@ -1000,15 +1033,17 @@ void dvbridge_display_mapping(const struct dvbridge_hdr10_mapping *m, const int 
             params->tone_mapping_function = f;
     }
     /* Hades: brighter than mastered (expand_inverse()), for a scene that it takes up: its brightest (as libplacebo
-     * reads it, 100 cd/m2 at least) below the display's peak and at more than 100 cd/m2 */
+     * reads it, 100 cd/m2 at least) below the display's peak and above where the curve starts (100 cd/m2 by default),
+     * and some of the rise given */
     if ((m->expand == DVBRIDGE_EXPAND_HIGHLIGHTS || m->expand == DVBRIDGE_EXPAND_MIDTONES) && !sdr) {
         float s_nits = 0.0f;
         pl_color_space_nominal_luma_ex(pl_nominal_luma_params(.color = source, .metadata = params->metadata,
                                                                .scaling = PL_HDR_NITS, .out_max = &s_nits));
         const float least = m->peak < 100.0f ? m->peak : 100.0f;
         s_nits = s_nits > least ? s_nits : least;
-        const struct pl_tone_map_function *f = expand_function(params->tone_mapping_function, m->expand);
-        if (f && s_nits < m->peak - 0.01f && expand_strength(s_nits) > 0.0f) {
+        const struct pl_tone_map_function *f =
+            expand_function(params->tone_mapping_function, m->expand, m->expand_start, m->expand_held);
+        if (f && s_nits < m->peak - 0.01f && expand_strength(f->priv, s_nits) > 0.0f) {
             params->tone_mapping_function = f;
             params->inverse_tone_mapping = true;
         }
