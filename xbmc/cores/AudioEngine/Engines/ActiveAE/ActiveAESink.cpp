@@ -16,6 +16,7 @@
 #include "cores/AudioEngine/Utils/AEBitstreamPacker.h"
 #include "cores/AudioEngine/Utils/AEStreamInfo.h"
 #include "cores/AudioEngine/Utils/AEUtil.h"
+#include "cores/AudioEngine/Utils/PassthroughPause.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "utils/EndianSwap.h"
@@ -23,6 +24,8 @@
 #include "utils/log.h"
 
 #include <algorithm>
+#include <cmath>
+#include <cstring>
 #include <new> // for std::bad_alloc
 #include <sstream>
 
@@ -322,6 +325,8 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
           m_extError = false;
           m_extSilenceTimer.Set(0ms);
           m_extStreaming = false;
+          m_extHeldPause = false; // (Hades)
+          m_resumeGap.reset();
           ReturnBuffers();
           OpenSink();
 
@@ -354,6 +359,8 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
           return;
 
         case CSinkControlProtocol::UNCONFIGURE:
+          m_extHeldPause = false; // (Hades)
+          m_resumeGap.reset();
           ReturnBuffers();
           CloseSink();
           m_state = S_TOP_UNCONFIGURED;
@@ -361,11 +368,57 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
           return;
 
         case CSinkControlProtocol::FLUSH:
+          m_extHeldPause = false; // (Hades)
+          m_resumeGap.reset();
           ReturnBuffers();
           // Only discards device audio when asked to, as on a stream flush or pause.
           if (m_sink && *reinterpret_cast<const bool*>(msg->data))
             m_sink->Flush();
           msg->Reply(CSinkControlProtocol::ACC);
+          return;
+
+        // Hades: a passthrough stream is paused with its sound kept (CActiveAE::HoldRawStream()).
+        // What was not written goes back as a flush has it, but marked so (RETURNUNWRITTEN), in
+        // order; the answer says what the device holds, which plays out. Until the stream streams
+        // again, the silence that keeps the device alive goes out as pause bursts
+        // (PassthroughPause.h).
+        case CSinkControlProtocol::HOLD:
+        {
+          m_resumeGap.reset();
+          ReturnBuffers(true);
+          if (!m_sink || m_requestedFormat.m_dataFormat != AE_FMT_RAW || !m_needIecPack)
+          {
+            msg->Reply(CSinkControlProtocol::ERR);
+            return;
+          }
+          AEDelayStatus status;
+          m_sink->GetDelay(status);
+          m_extHeldPause = true;
+          msg->Reply(CSinkControlProtocol::ACC, &status, sizeof(status));
+          return;
+        }
+
+        // Hades: it resumes: the pause that goes before the next packet written
+        case CSinkControlProtocol::RESUMEGAP:
+        {
+          SinkResumeGap gap;
+          if (msg->data)
+          {
+            memcpy(&gap, msg->data, sizeof(gap));
+            m_resumeGap = gap;
+          }
+          return;
+        }
+
+        // Hades: what the engine kept at the pause was let go (a seek, a stop, the output opened
+        // again): the silence goes out as after a pause that keeps nothing. The packer re-uses its
+        // last pause of the same length whatever it is asked for (CAEBitstreamPacker::PackPause()):
+        // the pause bursts of the pause are not sent on for that silence
+        case CSinkControlProtocol::HOLDDROPPED:
+          if (m_extHeldPause && m_packer)
+            m_packer->Reset();
+          m_extHeldPause = false;
+          m_resumeGap.reset();
           return;
 
         case CSinkControlProtocol::APPFOCUSED:
@@ -393,7 +446,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
         }
 
         case CSinkControlProtocol::STREAMING:
-          m_extStreaming = *(bool*)msg->data;
+          SetStreaming(*(bool*)msg->data); // (Hades)
           return;
 
         case CSinkControlProtocol::SETSILENCETIMEOUT:
@@ -465,7 +518,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
         switch (signal)
         {
         case CSinkControlProtocol::STREAMING:
-          m_extStreaming = *(bool*)msg->data;
+          SetStreaming(*(bool*)msg->data); // (Hades)
           SetSilenceTimer();
           if (!m_extSilenceTimer.IsTimePast())
           {
@@ -506,6 +559,10 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
           CSampleBuffer *samples;
           unsigned int delay;
           samples = *((CSampleBuffer**)msg->data);
+          // Hades: the first packet after a passthrough stream resumed from a pause that kept its
+          // sound: the pause before it that puts it where the picture is
+          if (m_resumeGap)
+            OutputResumeGap();
           delay = OutputSamples(samples);
           msg->Reply(CSinkDataProtocol::RETURNSAMPLE, &samples, sizeof(CSampleBuffer*));
           if (m_extError)
@@ -535,7 +592,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
         switch (signal)
         {
         case CSinkControlProtocol::STREAMING:
-          m_extStreaming = *(bool*)msg->data;
+          SetStreaming(*(bool*)msg->data); // (Hades)
           SetSilenceTimer();
           m_extTimeout = 0ms;
           return;
@@ -650,6 +707,14 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
         switch (signal)
         {
         case CSinkControlProtocol::TIMEOUT:
+          // Hades: while a pause keeps the sound of a passthrough stream, its silence keeps the
+          // device under what it held of sound (PassthroughPause.h, HeldSilenceWaitMs())
+          if (const auto wait = HeldSilenceWait())
+          {
+            m_state = S_TOP_CONFIGURED_PLAY;
+            m_extTimeout = *wait;
+            return;
+          }
           OutputSamples(&m_sampleOfSilence);
           if (m_extError)
           {
@@ -1420,7 +1485,7 @@ void CActiveAESink::UpdateGpuHold(bool passthrough)
     m_gpuHold->Set(gpu.value_or(std::string()), wanted);
 }
 
-void CActiveAESink::ReturnBuffers()
+void CActiveAESink::ReturnBuffers(bool unwritten)
 {
   Message *msg = nullptr;
   CSampleBuffer *samples;
@@ -1429,10 +1494,67 @@ void CActiveAESink::ReturnBuffers()
     if (msg->signal == CSinkDataProtocol::SAMPLE)
     {
       samples = *((CSampleBuffer**)msg->data);
-      msg->Reply(CSinkDataProtocol::RETURNSAMPLE, &samples, sizeof(CSampleBuffer*));
+      msg->Reply(unwritten ? CSinkDataProtocol::RETURNUNWRITTEN : CSinkDataProtocol::RETURNSAMPLE,
+                 &samples, sizeof(CSampleBuffer*));
     }
     msg->Release();
   }
+}
+
+void CActiveAESink::SetStreaming(bool streaming)
+{
+  m_extStreaming = streaming;
+  // (Hades: a pause that kept its sound ends when the stream streams again)
+  if (streaming)
+    m_extHeldPause = false;
+}
+
+std::optional<std::chrono::milliseconds> CActiveAESink::HeldSilenceWait()
+{
+  if (!m_extHeldPause || !m_sink || m_requestedFormat.m_dataFormat != AE_FMT_RAW || !m_needIecPack)
+    return std::nullopt;
+  AEDelayStatus status;
+  m_sink->GetDelay(status);
+  const auto wait =
+      AE::PTPAUSE::HeldSilenceWaitMs(status.GetDelay() * 1000, m_sink->GetCacheTotal() * 1000,
+                                     m_sinkFormat.m_streamInfo.GetDuration());
+  if (!wait)
+    return std::nullopt;
+  return std::chrono::milliseconds(static_cast<int>(std::ceil(*wait)));
+}
+
+void CActiveAESink::OutputResumeGap()
+{
+  const SinkResumeGap gap = *m_resumeGap;
+  m_resumeGap.reset();
+  if (!m_sink || m_requestedFormat.m_dataFormat != AE_FMT_RAW || !m_needIecPack)
+    return;
+
+  // what the device holds now plays before the packet; the picture has moved since the engine
+  // reckoned the gap
+  AEDelayStatus status;
+  m_sink->GetDelay(status);
+  const double deviceMs = status.GetDelay() * 1000;
+  const double sinceMs =
+      std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - gap.at).count();
+  double leftMs = AE::PTPAUSE::GapMs(gap.aheadMs, sinceMs, deviceMs);
+  CLog::LogF(LOGINFO,
+             "the passthrough stream resumes after a pause of {:.0f} ms (the sound played with the "
+             "picture stopped less what the picture moved, {:.0f} ms; {:.0f} ms since; the device "
+             "holds {:.0f} ms)",
+             leftMs, gap.aheadMs, sinceMs, deviceMs);
+
+  // in pauses of a frame of the stream at most, as a correction of the sync has them
+  const int silence = m_sampleOfSilence.pkt->pause_burst_ms;
+  const int frameMs = static_cast<int>(m_sinkFormat.m_streamInfo.GetDuration());
+  for (int piece = AE::PTPAUSE::GapPiece(leftMs, frameMs); piece > 0 && !m_extError;
+       piece = AE::PTPAUSE::GapPiece(leftMs, frameMs))
+  {
+    m_sampleOfSilence.pkt->pause_burst_ms = piece;
+    OutputSamples(&m_sampleOfSilence);
+    leftMs -= piece;
+  }
+  m_sampleOfSilence.pkt->pause_burst_ms = silence;
 }
 
 unsigned int CActiveAESink::OutputSamples(CSampleBuffer* samples)
@@ -1459,7 +1581,9 @@ unsigned int CActiveAESink::OutputSamples(CSampleBuffer* samples)
       else if (samples->pkt->pause_burst_ms > 0)
       {
         // construct a pause burst if we have already output valid audio
-        bool burst = m_extStreaming && (m_packer->GetBuffer()[0] != 0);
+        // (Hades: also while a pause keeps the sound of the stream, PassthroughPause.h)
+        bool burst =
+            AE::PTPAUSE::AsBursts(m_extStreaming, m_extHeldPause, m_packer->GetBuffer()[0]);
         if (!m_packer->PackPause(m_sinkFormat.m_streamInfo, samples->pkt->pause_burst_ms, burst))
           skipSwap = true;
       }
