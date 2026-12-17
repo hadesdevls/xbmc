@@ -9,7 +9,6 @@
 #include "PeripheralCecAdapter.h"
 
 #include "PeripheralCecKeys.h"
-
 #include "ServiceBroker.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationEnums.h"
@@ -2182,9 +2181,8 @@ std::optional<std::pair<int, std::string>> CPeripheralCecAdapter::GetSettingsNot
   std::unique_lock lock(m_noteLock);
   if (m_noteAdapter.empty())
     return std::nullopt;
-  return std::make_pair(
-      62340, StringUtils::Format(CGUIUtils::GetHadesString(62341, 54341), m_noteAdapter,
-                                 m_notePicture));
+  return std::make_pair(62340, StringUtils::Format(CGUIUtils::GetHadesString(62341, 54341),
+                                                   m_noteAdapter, m_notePicture));
 }
 
 void CPeripheralCecAdapter::ProcessPictureChange(void)

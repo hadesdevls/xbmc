@@ -33,10 +33,10 @@ TEST(TestPeripheralCecKeys, TheOtherCommandsOnceTheTvIsOn)
 {
   // a TV that is off, or being switched off, while Kodi starts does not suspend the PC; its
   // menu language and the audio state of an amplifier wait as they did
-  for (const auto opcode : {CEC::CEC_OPCODE_STANDBY, CEC::CEC_OPCODE_SET_MENU_LANGUAGE,
-                            CEC::CEC_OPCODE_SET_SYSTEM_AUDIO_MODE,
-                            CEC::CEC_OPCODE_SYSTEM_AUDIO_MODE_STATUS,
-                            CEC::CEC_OPCODE_REPORT_AUDIO_STATUS})
+  for (const auto opcode :
+       {CEC::CEC_OPCODE_STANDBY, CEC::CEC_OPCODE_SET_MENU_LANGUAGE,
+        CEC::CEC_OPCODE_SET_SYSTEM_AUDIO_MODE, CEC::CEC_OPCODE_SYSTEM_AUDIO_MODE_STATUS,
+        CEC::CEC_OPCODE_REPORT_AUDIO_STATUS})
   {
     EXPECT_FALSE(CommandTaken(opcode, true, false)) << opcode;
     EXPECT_FALSE(CommandTaken(opcode, false, false)) << opcode;
@@ -46,7 +46,7 @@ TEST(TestPeripheralCecKeys, TheOtherCommandsOnceTheTvIsOn)
 
 TEST(TestPeripheralCecKeys, EverythingOnceTheTvIsOn)
 {
-  for (const auto opcode : {CEC::CEC_OPCODE_PLAY, CEC::CEC_OPCODE_DECK_CONTROL,
-                            CEC::CEC_OPCODE_STANDBY})
+  for (const auto opcode :
+       {CEC::CEC_OPCODE_PLAY, CEC::CEC_OPCODE_DECK_CONTROL, CEC::CEC_OPCODE_STANDBY})
     EXPECT_TRUE(CommandTaken(opcode, true, true)) << opcode;
 }
