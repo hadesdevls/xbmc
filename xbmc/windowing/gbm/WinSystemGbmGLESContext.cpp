@@ -8215,6 +8215,9 @@ bool CWinSystemGbmGLESContext::Hdr10TunnelWanted(const VideoPicture& picture)
   const auto settings = SettingsNow();
   T::Input in;
   in.setting = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESHDR10TUNNEL, true);
+  // Hades (2.0): ... and in every mode, where the ordinary output is RGB at 10 bits or more too
+  // (HDR10Tunnel.h, Input::everyMode): off without the setting
+  in.everyMode = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESHDR10TUNNELALL, false);
   in.disabled = Hdr10TunnelDisabled();
   // (the modes where the frames of the tunnel did not keep up: not again in this session)
   if (m_DRM && m_DRM->GetSelectedMode())
@@ -8292,7 +8295,10 @@ bool CWinSystemGbmGLESContext::Hdr10TunnelWanted(const VideoPicture& picture)
             "HDR over the tunnel: used for this {} video in {}x{} @ {:.3f} Hz: the display takes "
             "YCbCr 4:2:2, and the ordinary output would send {}",
             hlg ? "HLG" : "HDR10", in.width, in.height, in.refresh,
-            in.ordinary == T::Link::RGB8 ? "RGB at 8 bits" : "YCbCr 4:2:0");
+            in.ordinary == T::Link::RGB8 ? "RGB at 8 bits"
+            : in.ordinary == T::Link::YCBCR420
+                ? "YCbCr 4:2:0"
+                : "RGB at 10 bits or more (HDR at 12 bits in every mode)");
       else if (why == T::Why::CHECK)
         CLog::Log(
             LOGINFO,
