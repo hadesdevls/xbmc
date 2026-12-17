@@ -239,6 +239,16 @@ bool dvbridge_gl_pack_no_metadata_gui(struct dvbridge_gl_packer *packer, unsigne
                                       int width, int height, bool flip_y);
 bool dvbridge_gl_packer_gui(const struct dvbridge_gl_packer *packer);
 bool dvbridge_gl_pack_gui_curve(float peak, float gamma);
+/* Hades: standard (TV-led) Dolby Vision: dvbridge_gl_pack() with Kodi's GUI composited over the
+ * picture as it is packed, as dvbridge_gl_pack_no_metadata_gui() composites it, before the black is
+ * lifted, more brightness and the metadata bits, as dvbridge_gl_pack() takes them from a picture with
+ * the GUI composited into it. Where the GUI covers nothing (the alpha of its sample is 0), the bytes
+ * of dvbridge_gl_pack(); under it, the composite's arithmetic in 32-bit floats (a GPU may round its
+ * blend unit apart from the shader by a code here and there). false, and never again, as that call. */
+#define DVBRIDGE_GL_PACK_GUI 1
+bool dvbridge_gl_pack_gui(struct dvbridge_gl_packer *packer, unsigned pq_texture, unsigned gui,
+                          float peak, float gamma, unsigned framebuffer, int width, int height,
+                          const uint32_t packets[512], unsigned count, bool flip_y);
 /* Hades: copies a picture from a float texture (first row at the top) into a framebuffer of the
  * same size, sample for sample, for output as HDR10. A fixed-point framebuffer gets the nearest
  * of its levels of every value: the shader picks the level, since a framebuffer may also cut a

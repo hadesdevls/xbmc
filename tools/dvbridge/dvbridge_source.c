@@ -1483,6 +1483,69 @@ static const char COVER_BLOCKS[] =
     "    color = edges;\n"
     "}\n";
 
+/* Hades: 5 for a frame whose GUI the packer of the converted transport composites as it packs
+ * (dvbridge_source_cover_gui()): nothing of the GUI is in the picture, so a pixel of the bars is drawn
+ * over where its alpha is not 2 (as COVER reads it) or where Kodi's composite of the GUI texture would
+ * leave it so. That composite (CompositeGui()) samples the texture at the pixel's centre, its last row
+ * on the first row of the raster, with the texture's own filter (as gui_at() of pack_gles300.frag),
+ * discards a sample whose alpha g is 0, and blends a = g g into the picture's alpha of 2 with GL_ONE,
+ * GL_ONE_MINUS_SRC_ALPHA: a + 2 (1 - a). In 32-bit floats, 1 - a rounded and then the sum, that is 2
+ * again where a is at most 2^-25 (1 - a rounds to 1) and where 2^-24 <= a < 1.5 2^-24 (the sum rounds
+ * up to 2): the far bilinear tail of a faint texel, an opacity under 2.5e-4. Such a pixel is not drawn
+ * over in that picture, and is not here: the edges are those that COVER measures on the picture with
+ * the GUI composited into it. The bounds are compared as exact values (their bits), so that no
+ * contraction of the shader's arithmetic moves them. OpenGL ES leaves the rounding of a blend to the
+ * GPU: the pass is made only where this GPU's blend leaves 2 exactly where the bounds say
+ * (cover_gui_blends()). One fragment for each 4 x 4 of the raster, as COVER (without the tiles of what
+ * is drawn over, which a converted picture does not make), then COVER_BLOCKS. */
+static const char COVER_GUI[] =
+    "#version 300 es\n"
+    "precision highp float;\n"
+    "precision highp int;\n"
+    "uniform highp sampler2D drawn;\n"
+    "uniform highp sampler2D gui;\n"
+    "uniform ivec4 active_rect;\n" /* x0, y0, x1, y1 */
+    "out vec4 color;\n"
+    "bool gui_over(int x, int y)\n"
+    "{\n"
+    "    float g = textureLod(gui, vec2((float(x) + 0.5) / 3840.0, 1.0 - (float(y) + 0.5) / 2160.0), 0.0).a;\n"
+    "    float a = g * g;\n"
+    "    return g != 0.0 && a > uintBitsToFloat(0x33000000u) &&\n"
+    "           !(a >= uintBitsToFloat(0x33800000u) && a < uintBitsToFloat(0x33C00000u));\n"
+    "}\n"
+    "void main()\n"
+    "{\n"
+    "    ivec2 b0 = ivec2(gl_FragCoord.xy) * 4;\n"
+    "    vec4 edges = vec4(0.0);\n"
+    "    bool inside = b0.x >= active_rect.x && b0.x + 4 <= active_rect.z && b0.y >= active_rect.y &&\n"
+    "                  b0.y + 4 <= active_rect.w;\n"
+    "    if (!inside)\n"
+    "        for (int y = b0.y; y < b0.y + 4; ++y)\n"
+    "            for (int x = b0.x; x < b0.x + 4; ++x)\n"
+    "                if ((x < active_rect.x || x >= active_rect.z || y < active_rect.y || y >= active_rect.w) &&\n"
+    "                    (texelFetch(drawn, ivec2(x, y), 0).a != 2.0 || gui_over(x, y)))\n"
+    "                    edges = max(edges, vec4(x < active_rect.x, x >= active_rect.z, y < active_rect.y,\n"
+    "                                            y >= active_rect.w));\n"
+    "    color = edges;\n"
+    "}\n";
+
+/* Hades: Kodi's composite of a GUI sample of alpha g into the picture, its fragment's alpha a = g g
+ * (discarded where g is 0), here for the alphas g of a table, one a pixel (cover_gui_blends()) */
+#define GUI_BLEND_ALPHAS 32
+static const char COVER_GUI_BLEND[] =
+    "#version 300 es\n"
+    "precision highp float;\n"
+    "precision highp int;\n"
+    "uniform highp uint alphas[32];\n"
+    "out vec4 color;\n"
+    "void main()\n"
+    "{\n"
+    "    float g = uintBitsToFloat(alphas[int(gl_FragCoord.x)]);\n"
+    "    if (g == 0.0)\n"
+    "        discard;\n"
+    "    color = vec4(1.0, 1.0, 1.0, g * g);\n"
+    "}\n";
+
 /* Hades: 6. The tiles of the GUI texture (DRAWN_TILE x DRAWN_TILE texels of it) that hold anything
  * drawn (an alpha above 0), in two draws that each take 4 x 4 texels of what they read for a
  * fragment: from the GUI texture (its alpha) to a quarter of its size, and from that (its red) to
@@ -2038,6 +2101,10 @@ struct dvbridge_source_packer {
     /* Hades: the second draw of pass 5, and what the first leaves it */
     GLuint cover_blocks;
     GLint cover_quads;
+    /* Hades: pass 5 for a frame whose GUI the packer of the converted transport composites (COVER_GUI,
+     * dvbridge_source_cover_gui()); 0 where it was not made */
+    GLuint cover_gui;
+    GLint cg_drawn, cg_gui, cg_active;
     struct texture cover_quarter;
     /* Hades: the texels of the edges that dvbridge_source_cover() reads back */
     uint8_t cover_read[COVER_COLUMNS * COVER_ROWS * 4];
@@ -2353,6 +2420,7 @@ static GLuint link_quad(const char *vertex, const char *fragment)
 #define COUNT(a) (sizeof(a) / sizeof(*(a)))
 
 static struct dvbridge_source_packer *create_packer(bool allow_quad);
+static bool cover_gui_blends(void);
 
 struct dvbridge_source_packer *dvbridge_source_packer_create(void)
 {
@@ -2417,6 +2485,17 @@ static struct dvbridge_source_packer *create_packer(bool allow_quad)
     p->cover_active = p->cover ? glGetUniformLocation(p->cover, "active_rect") : -1;
     p->cover_blocks = link(COVER_BLOCKS);
     p->cover_quads = p->cover_blocks ? glGetUniformLocation(p->cover_blocks, "quads") : -1;
+    /* Hades: (nothing else needs it: without it the packer of the converted transport does not
+     * composite the GUI of standard Dolby Vision as it packs where the level 5 block is measured,
+     * dvbridge_source_can_cover_gui(); nor where this GPU's blend does not round as its bounds say) */
+    p->cover_gui = link(COVER_GUI);
+    p->cg_drawn = p->cover_gui ? glGetUniformLocation(p->cover_gui, "drawn") : -1;
+    p->cg_gui = p->cover_gui ? glGetUniformLocation(p->cover_gui, "gui") : -1;
+    p->cg_active = p->cover_gui ? glGetUniformLocation(p->cover_gui, "active_rect") : -1;
+    if (p->cg_drawn < 0 || p->cg_gui < 0 || p->cg_active < 0 || !cover_gui_blends()) {
+        glDeleteProgram(p->cover_gui);
+        p->cover_gui = 0;
+    }
     /* Hades: passes 6 and 7, and how 3, 4 and 5 take their tiles */
     p->gui_tiles_program = link(GUI_TILES);
     p->drawn_program = link(DRAWN);
@@ -2707,6 +2786,7 @@ void dvbridge_source_packer_destroy(struct dvbridge_source_packer *p)
     glDeleteProgram(p->rows_compute);
     glDeleteProgram(p->cover);
     glDeleteProgram(p->cover_blocks);
+    glDeleteProgram(p->cover_gui);
     glDeleteProgram(p->gui_tiles_program);
     glDeleteProgram(p->drawn_program);
     glDeleteProgram(p->pairs_program);
@@ -2817,6 +2897,107 @@ static bool end(const struct dvbridge_gl_state *state, bool ok)
     ok = ok && glGetError() == GL_NO_ERROR;
     dvbridge_gl_state_restore(state);
     return ok && glGetError() == GL_NO_ERROR;
+}
+
+/* Hades: the bounds of COVER_GUI: Kodi's composite of a GUI sample of alpha g leaves the picture's
+ * alpha of 2 other than 2 */
+static bool gui_alpha_draws(float g)
+{
+    const float a = g * g;
+    return g != 0.0f && a > 0x1p-25f && !(a >= 0x1p-24f && a < 0x1.8p-24f);
+}
+
+/* Hades: whether this GPU's blend rounds as the bounds of COVER_GUI say, checked once: Kodi's composite
+ * (COVER_GUI_BLEND, blended as CompositeGui() blends, GL_ONE and GL_ONE_MINUS_SRC_ALPHA on the alpha)
+ * of alphas g at each bound of a = g g and two floats either side of it, between and beyond the
+ * bounds, the far tail of a texel of 1/255 under a GUI drawn at half the raster's size (1/255 times
+ * 1/16), 1/255, a half, 1 and 0, over an alpha of 2 in 32-bit floats, read back: every pixel drawn
+ * over (its alpha not 2) where the bounds say, and no other. The GL state is put back. */
+static bool cover_gui_blends(void)
+{
+    float alphas[GUI_BLEND_ALPHAS];
+    GLuint bits[GUI_BLEND_ALPHAS];
+    unsigned n = 0;
+    static const float bounds[3] = {0x1p-25f, 0x1p-24f, 0x1.8p-24f};
+    for (unsigned b = 0; b < COUNT(bounds); ++b) {
+        float g = nextafterf(nextafterf(sqrtf(bounds[b]), 0.0f), 0.0f);
+        for (unsigned i = 0; i < 5; ++i, g = nextafterf(g, 1.0f))
+            alphas[n++] = g;
+    }
+    static const float squares[5] = {0x1p-27f, 0x1.8p-25f, 0x1.4p-24f, 0x1p-23f, 0x1p-20f};
+    for (unsigned i = 0; i < COUNT(squares); ++i)
+        alphas[n++] = sqrtf(squares[i]);
+    static const float others[5] = {1.0f / 255.0f / 16.0f, 1.0f / 255.0f, 0.5f, 1.0f, 0.0f};
+    for (unsigned i = 0; i < COUNT(others); ++i)
+        alphas[n++] = others[i];
+    for (unsigned i = 0; i < n; ++i)
+        memcpy(&bits[i], &alphas[i], sizeof(bits[i]));
+    GLuint program = link(COVER_GUI_BLEND);
+    const GLint location = program ? glGetUniformLocation(program, "alphas") : -1;
+    if (location < 0) {
+        glDeleteProgram(program);
+        return false;
+    }
+    struct dvbridge_gl_state state;
+    dvbridge_gl_drain_errors();
+    dvbridge_gl_state_save(&state);
+    GLint alignment = 4, row_length = 0, skip_rows = 0, skip_pixels = 0, pack_buffer = 0;
+    glGetIntegerv(GL_PACK_ALIGNMENT, &alignment);
+    glGetIntegerv(GL_PACK_ROW_LENGTH, &row_length);
+    glGetIntegerv(GL_PACK_SKIP_ROWS, &skip_rows);
+    glGetIntegerv(GL_PACK_SKIP_PIXELS, &skip_pixels);
+    glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &pack_buffer);
+    for (unsigned i = 0; i < COUNT(CAPS); ++i)
+        glDisable(CAPS[i]);
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    GLuint texture = 0, framebuffer = 0, vao = 0;
+    glGenTextures(1, &texture);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    glTexStorage2D(GL_TEXTURE_2D, 1, GL_RGBA32F, (GLsizei)n, 1);
+    glGenFramebuffers(1, &framebuffer);
+    glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0);
+    bool same = glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
+    float read[GUI_BLEND_ALPHAS * 4];
+    if (same) {
+        static const GLfloat two[4] = {0.0f, 0.0f, 0.0f, 2.0f};
+        glClearBufferfv(GL_COLOR, 0, two);
+        glViewport(0, 0, (GLsizei)n, 1);
+        glGenVertexArrays(1, &vao);
+        glBindVertexArray(vao);
+        glUseProgram(program);
+        glUniform1uiv(location, (GLsizei)n, bits);
+        glEnable(GL_BLEND);
+        glBlendEquation(GL_FUNC_ADD);
+        glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+        glDisable(GL_BLEND);
+        glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+        glPixelStorei(GL_PACK_ALIGNMENT, 4);
+        glPixelStorei(GL_PACK_ROW_LENGTH, 0);
+        glPixelStorei(GL_PACK_SKIP_ROWS, 0);
+        glPixelStorei(GL_PACK_SKIP_PIXELS, 0);
+        glReadPixels(0, 0, (GLsizei)n, 1, GL_RGBA, GL_FLOAT, read);
+        same = glGetError() == GL_NO_ERROR;
+        for (unsigned i = 0; same && i < n; ++i)
+            same = (read[i * 4 + 3] != 2.0f) == gui_alpha_draws(alphas[i]);
+    }
+    glPixelStorei(GL_PACK_ALIGNMENT, alignment);
+    glPixelStorei(GL_PACK_ROW_LENGTH, row_length);
+    glPixelStorei(GL_PACK_SKIP_ROWS, skip_rows);
+    glPixelStorei(GL_PACK_SKIP_PIXELS, skip_pixels);
+    glBindBuffer(GL_PIXEL_PACK_BUFFER, (GLuint)pack_buffer);
+    dvbridge_gl_state_restore(&state);
+    glDeleteVertexArrays(1, &vao);
+    glDeleteFramebuffers(1, &framebuffer);
+    glDeleteTextures(1, &texture);
+    glDeleteProgram(program);
+    if (!same)
+        fprintf(stderr, "DV transport: this GPU's blend does not leave the alpha of 2 as the measure of "
+                        "what a GUI composited by the packer draws over the bars supposes; Kodi "
+                        "composites that GUI, as before\n");
+    return same && glGetError() == GL_NO_ERROR;
 }
 
 bool dvbridge_source_rows(struct dvbridge_source_packer *p,
@@ -4366,14 +4547,16 @@ void dvbridge_source_gui_targets(const struct dvbridge_source_packer *p, unsigne
     names[1] = p ? p->flags.texture : 0;
 }
 
-bool dvbridge_source_cover(struct dvbridge_source_packer *p, unsigned layer,
-                           const unsigned margins[4], unsigned *edges)
+/* Hades: gui: the GUI texture that the packer of the converted transport composites (COVER_GUI);
+ * 0: the picture has what was drawn over it (COVER) */
+static bool cover(struct dvbridge_source_packer *p, unsigned layer, unsigned gui,
+                  const unsigned margins[4], unsigned *edges)
 {
     /* Hades: (the GUI read in place: there is no picture with the GUI composited over it to read) */
     if (p && p->inplace)
         return false;
     if (!p || !layer || !margins || !edges || margins[0] + margins[1] >= 3840 ||
-        margins[2] + margins[3] >= 2160)
+        margins[2] + margins[3] >= 2160 || (gui && !p->cover_gui))
         return false;
     *edges = 0;
     const int x0 = (int)margins[0], x1 = 3840 - (int)margins[1];
@@ -4394,11 +4577,24 @@ bool dvbridge_source_cover(struct dvbridge_source_packer *p, unsigned layer,
     if (!target(&p->cover_quarter, GL_RGBA8, 3840 / 4, 2160 / 4))
         return end(&state, false);
     /* every texel is written, in both draws: nothing to clear, nothing blended */
-    glUseProgram(p->cover);
-    bind(p, 0, layer);
-    glUniform1i(p->cover_drawn, 0);
-    glUniform4i(p->cover_active, x0, y0, x1, y1);
-    set_tiles(p, p->cv_tiles, p->cv_mode, p->tiles_mode);
+    if (gui) {
+        glUseProgram(p->cover_gui);
+        bind(p, 0, layer);
+        glUniform1i(p->cg_drawn, 0);
+        glUniform4i(p->cg_active, x0, y0, x1, y1);
+        /* (the texture's own filter, as Kodi's composite samples it: no sampler object) */
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, gui);
+        glBindSampler(1, 0);
+        glUniform1i(p->cg_gui, 1);
+        glActiveTexture(GL_TEXTURE0);
+    } else {
+        glUseProgram(p->cover);
+        bind(p, 0, layer);
+        glUniform1i(p->cover_drawn, 0);
+        glUniform4i(p->cover_active, x0, y0, x1, y1);
+        set_tiles(p, p->cv_tiles, p->cv_mode, p->tiles_mode);
+    }
     glDrawArrays(GL_TRIANGLES, 0, 3);
     if (!target(&p->edges, GL_RGBA8, COVER_COLUMNS, COVER_ROWS))
         return end(&state, false);
@@ -4421,4 +4617,21 @@ bool dvbridge_source_cover(struct dvbridge_source_packer *p, unsigned layer,
     glPixelStorei(GL_PACK_SKIP_PIXELS, skip_pixels);
     glBindBuffer(GL_PIXEL_PACK_BUFFER, (GLuint)pack_buffer);
     return end(&state, true);
+}
+
+bool dvbridge_source_cover(struct dvbridge_source_packer *p, unsigned layer,
+                           const unsigned margins[4], unsigned *edges)
+{
+    return cover(p, layer, 0, margins, edges);
+}
+
+bool dvbridge_source_cover_gui(struct dvbridge_source_packer *p, unsigned layer, unsigned gui,
+                               const unsigned margins[4], unsigned *edges)
+{
+    return gui && cover(p, layer, gui, margins, edges);
+}
+
+bool dvbridge_source_can_cover_gui(const struct dvbridge_source_packer *p)
+{
+    return p && p->cover_gui;
 }

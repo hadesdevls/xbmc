@@ -740,13 +740,21 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
               dvbridge_gl_packer_quad(m_packer)
                   ? "one fetch a pixel (the even pixel of a pair taken from its quad)"
                   : "two fetches a pixel (the form with quad operations is not made here)");
-  // Hades: ... and whether it can composite the GUI as it packs, for Low-Latency (SetDrawnOver()):
-  // only in the form with quad operations
+  // Hades: ... and whether it can composite the GUI as it packs, for Low-Latency and for the frames
+  // of standard Dolby Vision that go out converted (SetDrawnOver()): only in the form with quad
+  // operations
   if (m_packer && !dvbridge_gl_packer_gui(m_packer))
-    CLog::Log(LOGINFO, "DVBridge: Low-Latency: the GUI is composited over the picture first, as "
-                       "before: the packing that composites it as it packs is made only where "
-                       "fragment shaders have quad operations, and was not made on this GPU "
-                       "(video/dvguiinplace)");
+    CLog::Log(LOGINFO, "DVBridge: Low-Latency, and frames of standard Dolby Vision that go out "
+                       "converted: the GUI is composited over the picture first, as before: the "
+                       "packing that composites it as it packs is made only where fragment shaders "
+                       "have quad operations, and was not made on this GPU (video/dvguiinplace)");
+  // Hades: ... and, for standard Dolby Vision, whether the level 5 block can be measured from the GUI
+  // texture (the blend of this GPU rounds as that measure supposes)
+  else if (m_packer && m_renderer && !dvbridge_render_can_cover_gui(m_renderer))
+    CLog::Log(LOGINFO, "DVBridge: frames of standard Dolby Vision that go out converted: the GUI is "
+                       "composited over the picture first, as before: the blend of this GPU does not "
+                       "round as the measure of what the GUI draws over the bars from its texture "
+                       "supposes (video/dvguiinplace)");
   if (!m_renderer || !m_packer)
     return Fail("renderer-or-packer-initialization");
   return m_renderer && m_packer;
@@ -1559,7 +1567,8 @@ void CDVBridgeGLES::SetDrawnOver(unsigned int guiTexture,
                                  int height,
                                  uint64_t composite,
                                  float inPlacePeak,
-                                 float inPlaceGamma)
+                                 float inPlaceGamma,
+                                 float standardPeak)
 {
   dvbridge_render_set_drawn_key(m_renderer, guiTexture ? composite : 0);
   dvbridge_render_set_drawn(m_renderer, guiTexture, width, height);
@@ -1568,6 +1577,12 @@ void CDVBridgeGLES::SetDrawnOver(unsigned int guiTexture,
   if (m_lowLatencyOn && !dvbridge_gl_packer_gui(m_packer))
     inPlacePeak = 0.0f;
   dvbridge_render_set_gui_in_place(m_renderer, guiTexture ? inPlacePeak : 0.0f, inPlaceGamma);
+  // Hades: and so with standard Dolby Vision, in a frame that goes out converted
+  // (dvbridge_render_set_gui_in_place_standard())
+  if (m_lowLatencyOn || !dvbridge_gl_packer_gui(m_packer))
+    standardPeak = 0.0f;
+  dvbridge_render_set_gui_in_place_standard(m_renderer, guiTexture ? standardPeak : 0.0f,
+                                            inPlaceGamma);
 }
 
 bool CDVBridgeGLES::GuiInPlace() const
@@ -2043,20 +2058,25 @@ bool CDVBridgeGLES::Pack(unsigned int framebuffer, int width, int height, bool f
     return Fail("pack-without-prepared-frame");
   if (m_direct)
     return m_packed = framebuffer == 0 && width == 3840 && height == 2160 && flipY;
-  // Hades: in the transport of the frame (dvbridge_render_pack())
-  const bool lowLatencyGui = m_lowLatencyOn && dvbridge_render_gui_in_place(m_renderer);
+  // Hades: in the transport of the frame (dvbridge_render_pack()); with the GUI composited by the
+  // packer of the converted transport as it packs (Low-Latency, or a frame of standard Dolby Vision
+  // that goes out converted: SetDrawnOver())
+  const bool packerGui = dvbridge_render_gui_in_place(m_renderer) &&
+                         (m_lowLatencyOn || !dvbridge_render_source(m_renderer, nullptr));
   m_packed = dvbridge_render_pack(m_renderer, m_packer, framebuffer, width, height, flipY,
                                   cover == Cover::MEASURE ? DVBRIDGE_COVER_MEASURE
                                   : cover == Cover::BARS  ? DVBRIDGE_COVER_BARS
                                   : cover == Cover::BOX   ? DVBRIDGE_COVER_BOX
                                                           : DVBRIDGE_COVER_NONE);
-  // Hades: a pack that composites the GUI that failed (Low-Latency): this frame is not shown, and
-  // the packer never packs so again (SetDrawnOver())
-  if (!m_packed && lowLatencyGui && !dvbridge_gl_packer_gui(m_packer) &&
-      !std::exchange(m_lowLatencyGuiFailedSaid, true))
-    CLog::Log(LOGWARNING, "DVBridge: the packing that composites the GUI as it packs (Low-Latency) "
-                          "failed on this GPU: that frame was not shown, and the GUI is composited "
-                          "over the picture first from the next frame on");
+  // Hades: a pack that composites the GUI that failed: this frame is not shown, and the packer
+  // never packs so again (SetDrawnOver())
+  if (!m_packed && packerGui && !dvbridge_gl_packer_gui(m_packer) &&
+      !std::exchange(m_packerGuiFailedSaid, true))
+    CLog::Log(LOGWARNING,
+              "DVBridge: the packing that composites the GUI as it packs ({}) failed on this GPU: "
+              "that frame was not shown, and the GUI is composited over the picture first from the "
+              "next frame on",
+              m_lowLatencyOn ? "Low-Latency" : "standard Dolby Vision");
   if (!m_packed)
     return Fail("transport-packing");
   // Hades: a bar held in the level 5 area for subtitles that keep coming over it (issue #40): a line

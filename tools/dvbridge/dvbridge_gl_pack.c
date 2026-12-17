@@ -34,7 +34,7 @@ struct dvbridge_gl_packer {
     GLuint vao, sampler;
     bool quad;
     /* Hades: the program that composites Kodi's GUI as it packs
-     * (dvbridge_gl_pack_no_metadata_gui()); gui_failed: a pack with it failed on this GPU (never
+     * (dvbridge_gl_pack_no_metadata_gui(), dvbridge_gl_pack_gui()); gui_failed: a pack with it failed on this GPU (never
      * used again) */
     struct pack_program gui;
     bool gui_failed;
@@ -714,6 +714,18 @@ bool dvbridge_gl_pack_gui_curve(float peak, float gamma)
            (gamma == 0.0f || (gamma >= 1.0f && gamma <= 3.0f));
 }
 
+/* Hades: (a GPU that cannot pack so once is not asked again: the GUI is composited over the picture
+ * first, as before, from the next frame on) */
+static bool gui_packed(struct dvbridge_gl_packer *p, bool ok)
+{
+    if (!ok) {
+        p->gui_failed = true;
+        fprintf(stderr, "DV transport: the packing that composites the GUI failed; the GUI is "
+                        "composited over the picture from the next frame on\n");
+    }
+    return ok;
+}
+
 bool dvbridge_gl_pack_no_metadata_gui(struct dvbridge_gl_packer *p, unsigned texture, unsigned gui,
                                       float peak, float gamma, unsigned framebuffer, int width,
                                       int height, bool flip)
@@ -722,16 +734,22 @@ bool dvbridge_gl_pack_no_metadata_gui(struct dvbridge_gl_packer *p, unsigned tex
     if (!dvbridge_gl_packer_gui(p) || !texture || !gui || width != 3840 || height != 2160 ||
         !dvbridge_gl_pack_gui_curve(peak, gamma))
         return false;
-    const bool ok = pack(p, texture, framebuffer, width, height, none, 0, flip, &p->gui, gui, peak,
-                         gamma, 0u, NULL);
-    /* (a GPU that cannot draw it once is not asked again: the GUI is composited over the picture
-     * first, as before, from the next frame on) */
-    if (!ok) {
-        p->gui_failed = true;
-        fprintf(stderr, "DV transport: the packing that composites the GUI failed; the GUI is "
-                        "composited over the picture from the next frame on\n");
-    }
-    return ok;
+    return gui_packed(p, pack(p, texture, framebuffer, width, height, none, 0, flip, &p->gui, gui,
+                              peak, gamma, 0u, NULL));
+}
+
+bool dvbridge_gl_pack_gui(struct dvbridge_gl_packer *p, unsigned texture, unsigned gui, float peak,
+                          float gamma, unsigned framebuffer, int width, int height,
+                          const uint32_t packets[512], unsigned count, bool flip)
+{
+    /* (16 packets of 32 words, as dvbridge_gl_pack(); the black lifted and more brightness as it
+     * takes them, after the composite, as it takes them from a picture with the GUI composited into
+     * it) */
+    if (!dvbridge_gl_packer_gui(p) || !texture || !gui || !packets || !count || count > 16 ||
+        width != 3840 || height != 2160 || !dvbridge_gl_pack_gui_curve(peak, gamma))
+        return false;
+    return gui_packed(p, pack(p, texture, framebuffer, width, height, packets, count, flip, &p->gui,
+                              gui, peak, gamma, p->lift, p->bright));
 }
 
 /* Hades: program: the main one, or the one that composites Kodi's GUI from its texture gui (unit
