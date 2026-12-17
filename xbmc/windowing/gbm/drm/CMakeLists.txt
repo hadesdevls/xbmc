@@ -1,6 +1,7 @@
 set(SOURCES DRMAtomic.cpp
             DRMConnector.cpp
             DRMCrtc.cpp
+            DRMDisplayWatch.cpp
             DRMEncoder.cpp
             DRMLegacy.cpp
             DRMObject.cpp
@@ -11,6 +12,7 @@ set(SOURCES DRMAtomic.cpp
 set(HEADERS DRMAtomic.h
             DRMConnector.h
             DRMCrtc.h
+            DRMDisplayWatch.h
             DRMEncoder.h
             DRMLegacy.h
             DRMObject.h
