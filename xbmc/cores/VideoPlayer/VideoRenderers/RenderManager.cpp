@@ -13,6 +13,7 @@
 #include "FileModeChoice.h"
 #include "RenderFactory.h"
 #include "RenderFlags.h"
+#include "RenderQueueOrder.h"
 #include "ServiceBroker.h"
 #include "application/Application.h"
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
@@ -32,6 +33,7 @@
 
 #include <memory>
 #include <mutex>
+#include <vector>
 #ifdef HAVE_DVBRIDGE
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "windowing/gbm/WinSystemGbmGLESContext.h"
@@ -1361,6 +1363,27 @@ void CRenderManager::PrepareNextRender()
   double renderPts = frameOnScreen;
   if (!isPaused)
     renderPts += m_displayLatency;
+
+  // Hades: a picture timed later than one queued after it that is already due (a damaged
+  // timestamp far ahead) would hold the whole queue until the clock reached it: it goes
+  // (RenderQueueOrder.h). Not in reverse, where the queue runs backwards.
+  if (!m_forceNext && m_dvdClock.GetClockSpeed() > 0 && m_queued.size() > 1)
+  {
+    std::vector<double> queuedPts;
+    queuedPts.reserve(m_queued.size());
+    for (const int idx : m_queued)
+      queuedPts.push_back(m_Queue[idx].pts);
+    for (size_t drop = KODI::RENDERQUEUE::OutOfOrderHead(queuedPts, renderPts); drop > 0; --drop)
+    {
+      CLog::Log(LOGWARNING,
+                "CRenderManager::PrepareNextRender - a picture timed {:.3f} s, later than the ones "
+                "queued behind it that are due at {:.3f} s (a damaged timestamp), is left out",
+                m_Queue[m_queued.front()].pts / DVD_TIME_BASE, renderPts / DVD_TIME_BASE);
+      m_discard.push_back(m_queued.front());
+      m_queued.pop_front();
+      m_QueueSkip++;
+    }
+  }
 
   const double nextFramePts =
       m_dvdClock.GetClockSpeed() < 0 ? renderPts : m_Queue[m_queued.front()].pts;

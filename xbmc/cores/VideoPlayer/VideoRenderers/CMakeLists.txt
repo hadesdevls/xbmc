@@ -14,6 +14,7 @@ set(HEADERS BaseRenderer.h
             OverlayRendererUtil.h
             RenderFactory.h
             RenderFlags.h
+            RenderQueueOrder.h
             RenderInfo.h
             RenderManager.h
             DebugRenderer.h)
