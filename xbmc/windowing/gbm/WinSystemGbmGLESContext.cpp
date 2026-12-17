@@ -685,7 +685,13 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
       FlipOutputOn();
     CWinSystemGbm::FlipPage(rendered, videoLayer, async);
 #ifdef HAVE_DVBRIDGE
-    HeldModeChangeCommitted(true, false);
+    // (Hades: a commit that the driver refused went out as the one before it, without the change
+    // of mode that it may carry)
+    {
+      const auto atomic = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+      const bool fellBack = atomic && atomic->LastCommitRefused();
+      HeldModeChangeCommitted(!fellBack, false, fellBack);
+    }
     // Hades: the depth and the format at which HDR leaves (and a Dolby Vision picture rebuilt
     // as HDR10 with it), once its signalling has gone out (the commit above carried it, or one
     // before it did); asked again when the signalling changes. Not during native Dolby Vision:
