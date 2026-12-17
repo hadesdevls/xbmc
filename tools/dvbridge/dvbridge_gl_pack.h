@@ -21,6 +21,11 @@ struct dvbridge_gl_packer *dvbridge_gl_packer_create_plain(const char *vertex, c
 bool dvbridge_gl_pack(struct dvbridge_gl_packer *packer, unsigned pq_texture,
                      unsigned framebuffer, int width, int height,
                      const uint32_t packets[512], unsigned count, bool flip_y);
+/* Hades: Dolby Vision Low-Latency: the same packing, with no metadata in the chroma LSBs (no packet:
+ * the picture's own bits), for a picture that is already mapped to the display */
+#define DVBRIDGE_GL_PACK_NO_METADATA 1
+bool dvbridge_gl_pack_no_metadata(struct dvbridge_gl_packer *packer, unsigned pq_texture,
+                                  unsigned framebuffer, int width, int height, bool flip_y);
 /* Hades: copies a picture from a float texture (first row at the top) into a framebuffer of the
  * same size, sample for sample, for output as HDR10. A fixed-point framebuffer gets the nearest
  * of its levels of every value: the shader picks the level, since a framebuffer may also cut a

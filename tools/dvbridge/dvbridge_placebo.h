@@ -38,6 +38,9 @@ enum dvbridge_hdr10_gamut {
     DVBRIDGE_HDR10_GAMUT_BT2020 = 0,
     DVBRIDGE_HDR10_GAMUT_P3_D65 = 1,
     DVBRIDGE_HDR10_GAMUT_BT709 = 2,
+    /* Hades: the gamut that dvbridge_hdr10_mapping::target_xy gives: a display's own primaries, as
+     * Dolby Vision Low-Latency maps a picture to (the Dolby VSVDB's), inside BT.2020 */
+    DVBRIDGE_HDR10_GAMUT_CUSTOM = 3,
 };
 enum dvbridge_hdr10_curve {
     DVBRIDGE_HDR10_CURVE_SPLINE = 0, /* libplacebo's default tone mapping */
@@ -73,14 +76,26 @@ struct dvbridge_hdr10_mapping {
     float source_xy[8];
     /* Hades: the signal of the mapped picture (0, HDR10, where nothing sets it) */
     enum dvbridge_hdr10_target target;
+    /* Hades: with DVBRIDGE_HDR10_GAMUT_CUSTOM, the gamut of the display: CIE 1931 xy of red,
+     * green, blue and white, inside BT.2020 (of an HDR10 target only; see dvbridge_hdr10_custom_xy()) */
+    float target_xy[8];
 };
 /* A mapping that dvbridge_render_hdr10_mapping() takes: off, or on with values it can use (an SDR
- * one in the gamut BT.709 only). */
+ * one in the gamut BT.709 only; Hades: one of DVBRIDGE_HDR10_GAMUT_CUSTOM to HDR10 only, with a
+ * target_xy that is a gamut inside BT.2020). */
 bool dvbridge_hdr10_mapping_valid(const struct dvbridge_hdr10_mapping *m);
 /* Hades: the mapping of a picture to an SDR output: on, to DVBRIDGE_SDR_WHITE, in BT.709, with the
  * BT.2390 curve. source_xy as for any mapping (NULL: not known). */
 struct dvbridge_hdr10_mapping dvbridge_sdr_mapping(const float *source_xy);
-/* The primaries and white (CIE 1931 xy: red, green, blue, white) of a display gamut. */
+/* The primaries and white (CIE 1931 xy: red, green, blue, white) of a display gamut (Hades: not
+ * of DVBRIDGE_HDR10_GAMUT_CUSTOM, which has none of its own: false). */
+/* Hades: the gamut that a mapping of DVBRIDGE_HDR10_GAMUT_CUSTOM maps to: its target_xy, with a primary that
+ * is outside BT.2020 by at most DVBRIDGE_CUSTOM_SLACK in xy taken onto the nearest point of BT.2020's edge (a
+ * Dolby VSVDB gives the primaries in steps of 1/256, which can put one of a display that covers nearly all of
+ * BT.2020's red or green just past it: the Sony of 2020 gives red at 0.6797, 0.3203). False for another gamut,
+ * a primary farther out, a white outside BT.2020, or primaries that are no gamut. */
+#define DVBRIDGE_CUSTOM_SLACK 0.006f
+bool dvbridge_hdr10_custom_xy(const struct dvbridge_hdr10_mapping *m, float xy[8]);
 bool dvbridge_hdr10_gamut_xy(enum dvbridge_hdr10_gamut gamut, float xy[8]);
 /* What an HDR10 output is told of a picture mapped to the display (m on): the display's peak as
  * the maximum of the mastering display and as MaxCLL (nothing brighter is sent), the black of the
