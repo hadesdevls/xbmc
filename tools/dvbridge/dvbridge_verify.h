@@ -1,4 +1,10 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ *  Copyright (C) 2026 Hades
+ *  This file is part of LibreELEC Hades. It is not in Kodi as Team Kodi publishes it.
+ *
+ *  SPDX-License-Identifier: GPL-3.0-or-later
+ *  See LICENSES/README.md for more information.
+ */
 /* Hades: a check, for a test on a GPU, that what native Dolby Vision output does to save GPU time
  * sends the bytes it says it sends (<video><dvverify>N</dvverify></video>, CDVBridgeGLES).
  *
