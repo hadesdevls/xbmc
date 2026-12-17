@@ -12,6 +12,7 @@
 #include "DebugRenderer.h"
 #include "cores/VideoPlayer/BufferWait.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h"
+#include "cores/VideoPlayer/OverlaySelection.h"
 #include "cores/VideoPlayer/SeekTrace.h"
 #include "cores/VideoPlayer/VideoRenderers/ActiveAreaZoom.h"
 #include "cores/VideoPlayer/VideoRenderers/BaseRenderer.h"
@@ -32,6 +33,7 @@
 #include <list>
 #include <memory>
 #include <optional>
+#include <vector>
 
 #include "PlatformDefs.h"
 
@@ -172,6 +174,21 @@ public:
                  int lookAhead = 0);
   bool AddVideoPicture(const VideoPicture& picture, volatile std::atomic_bool& bStop, EINTERLACEMETHOD deintMethod, bool wait);
   void AddOverlay(std::shared_ptr<CDVDOverlay> o, double pts);
+  /*!
+   * \brief Hades: the overlays of the next picture as picked (OverlaySelection.h): those it shows
+   *        are added as AddOverlay() adds each, and the pick is kept with the picture, which picks
+   *        again while it is held for the screen and the clock stands (RefreshOverlaysInPause())
+   */
+  void AddOverlays(KODI::VIDEOPLAYER::OverlayPick pick);
+  /*!
+   * \brief Hades: the overlays of the player, and whether subtitles are shown and their delay, as
+   *        it sets them (any thread): a picture held for the screen while the clock stands shows
+   *        what they say now (OverlaySelection.h)
+   */
+  void SetOverlayContainer(CDVDOverlayContainer* container);
+  void SetSubtitlesShown(bool on);
+  void SetSubtitleDelay(double delay);
+  KODI::VIDEOPLAYER::SubtitleChoice SubtitleChoiceNow() const;
   /*!
    * \brief Hades: a disc's menu composition (a group) to draw while no video is configured - a
    *        BD-J screen with no playlist, which a player shows over black - or nullptr. Drawn
@@ -369,7 +386,20 @@ protected:
     int l5Height = 0;
     int l5Bottom = 0;
     int l5Top = 0; //!< (Hades: the rows above it)
+    //! Hades: the overlays the picture may show and what they were picked with
+    //! (OverlaySelection.h); none for a slot that is free
+    KODI::VIDEOPLAYER::OverlayPick overlays;
   } m_Queue[NUM_BUFFERS]{};
+  //! Hades: SetOverlayContainer(), SetSubtitlesShown() and SetSubtitleDelay()
+  std::atomic<CDVDOverlayContainer*> m_overlayContainer{nullptr};
+  mutable CCriticalSection m_subtitleChoiceLock;
+  KODI::VIDEOPLAYER::SubtitleChoice m_subtitleChoice;
+  //! Hades: while the clock stands (a pause), the pictures held for the screen whose overlays
+  //! changed since they picked them pick again (OverlaySelection.h), on the thread of the
+  //! interface, before the overlays are prepared (FrameMove())
+  void RefreshOverlaysInPause();
+  //! Hades: the slots of the picture on screen and of those queued after it (m_presentlock)
+  std::vector<int> HeldPictures() const;
   //! Hades: the zoom to the active area of the pictures as they are added (m_presentlock), and what
   //! a picture is zoomed to (AddVideoPicture())
   ACTIVEAREA::CAreaHysteresis m_activeArea;

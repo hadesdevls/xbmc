@@ -347,6 +347,8 @@ bool CRenderManager::Configure()
       dvWindow->VideoLatencyCommit(true);
 #endif
     m_overlays.Reset();
+    for (SPresent& present : m_Queue)
+      present.overlays = {}; // (Hades: OverlaySelection.h)
     OVERLAY::MarkDirty();
     m_overlays.SetStereoMode(m_picture.stereoMode);
 
@@ -510,6 +512,7 @@ void CRenderManager::FrameMove()
       {
         m_pRenderer->ReleaseBuffer(*it);
         m_overlays.Release(*it);
+        m_Queue[*it].overlays = {}; // (Hades: OverlaySelection.h)
         m_free.push_back(*it);
         it = m_discard.erase(it);
       }
@@ -523,6 +526,10 @@ void CRenderManager::FrameMove()
 
   m_playerPort->UpdateGuiRender(IsGuiLayer() || !m_pRenderer->VideoBypassesFramebuffer() ||
                                 firstFrame);
+
+  // Hades: subtitles turned off or on, moved in time or another track chosen while the clock
+  // stands: the picture on screen and those queued after it show it now (OverlaySelection.h)
+  RefreshOverlaysInPause();
 
   // Run libass for the current PTS and cache the output for ConvertLibass
   // to use during the render pass. PrepareOverlays MarkDirty's on libass
@@ -687,6 +694,8 @@ bool CRenderManager::Flush(bool wait, bool saveBuffers)
     if (m_pRenderer)
     {
       m_overlays.Flush();
+      for (SPresent& present : m_Queue)
+        present.overlays = {}; // (Hades: OverlaySelection.h)
       m_debugRenderer.Flush();
       // Hades: what was measured of the depth of a 3D video is of pictures no longer shown
       m_stereoDepth.Flush();
@@ -1803,6 +1812,9 @@ bool CRenderManager::AddVideoPicture(const VideoPicture& picture, volatile std::
   m.sideData = picture.sideData;
   m.zoom = ActiveAreaOf(picture); // (Hades: ActiveAreaZoom.h)
   L5BarsOf(picture, m.l5Height, m.l5Bottom, m.l5Top); // (Hades: SubtitleBars.h)
+  // (Hades: overlays picked for another picture are not this one's: OverlaySelection.h)
+  if (m.overlays.valid && m.overlays.pts != picture.pts)
+    m.overlays = {};
   m_queued.push_back(m_free.front());
   m_free.pop_front();
   m_playerPort->UpdateRenderBuffers(m_queued.size(), m_discard.size(), m_free.size());
@@ -1847,6 +1859,114 @@ void CRenderManager::AddOverlay(std::shared_ptr<CDVDOverlay> o, double pts)
   }
   std::unique_lock lock(m_datalock);
   m_overlays.AddOverlay(std::move(o), pts, idx);
+}
+
+void CRenderManager::AddOverlays(KODI::VIDEOPLAYER::OverlayPick pick)
+{
+  const KODI::VIDEOPLAYER::ShownOverlays shown{KODI::VIDEOPLAYER::Shown(pick)};
+  int idx;
+  {
+    std::unique_lock lock(m_presentlock);
+    if (m_free.empty())
+      return;
+    idx = m_free.front();
+    m_Queue[idx].overlays = std::move(pick);
+  }
+  std::unique_lock lock(m_datalock);
+  for (const auto& [overlay, pts] : shown)
+    m_overlays.AddOverlay(overlay, pts, idx);
+}
+
+void CRenderManager::SetOverlayContainer(CDVDOverlayContainer* container)
+{
+  m_overlayContainer = container;
+}
+
+void CRenderManager::SetSubtitlesShown(bool on)
+{
+  std::unique_lock lock(m_subtitleChoiceLock);
+  if (m_subtitleChoice.on == on)
+    return;
+  m_subtitleChoice.on = on;
+  ++m_subtitleChoice.stamp;
+}
+
+void CRenderManager::SetSubtitleDelay(double delay)
+{
+  std::unique_lock lock(m_subtitleChoiceLock);
+  if (m_subtitleChoice.delay == delay)
+    return;
+  m_subtitleChoice.delay = delay;
+  ++m_subtitleChoice.stamp;
+}
+
+KODI::VIDEOPLAYER::SubtitleChoice CRenderManager::SubtitleChoiceNow() const
+{
+  std::unique_lock lock(m_subtitleChoiceLock);
+  return m_subtitleChoice;
+}
+
+std::vector<int> CRenderManager::HeldPictures() const
+{
+  const auto in = [](const std::deque<int>& slots, int idx)
+  { return std::find(slots.begin(), slots.end(), idx) != slots.end(); };
+
+  std::vector<int> held;
+  if (!in(m_free, m_presentsource) && !in(m_discard, m_presentsource) &&
+      !in(m_queued, m_presentsource))
+    held.push_back(m_presentsource);
+  held.insert(held.end(), m_queued.begin(), m_queued.end());
+  return held;
+}
+
+void CRenderManager::RefreshOverlaysInPause()
+{
+  CDVDOverlayContainer* const container{m_overlayContainer};
+  if (!container || !m_dvdClock.IsPaused())
+    return;
+
+  const KODI::VIDEOPLAYER::SubtitleChoice choice{SubtitleChoiceNow()};
+  const uint64_t changes{container->Changes()};
+  struct Held
+  {
+    int idx;
+    uint64_t serial;
+    KODI::VIDEOPLAYER::OverlayPick pick;
+  };
+  std::vector<Held> again;
+  {
+    std::unique_lock lock(m_presentlock);
+    for (const int idx : HeldPictures())
+    {
+      if (KODI::VIDEOPLAYER::PicksAgain(m_Queue[idx].overlays, choice, changes))
+        again.push_back({idx, m_Queue[idx].serial, m_Queue[idx].overlays});
+    }
+  }
+  if (again.empty())
+    return;
+
+  // (the lock of the container is not taken under those of this manager)
+  for (Held& held : again)
+    held.pick = KODI::VIDEOPLAYER::PickAgain(*container, held.pick, choice);
+
+  bool changed{false};
+  {
+    std::unique_lock lock(m_presentlock);
+    std::unique_lock lock2(m_datalock);
+    const std::vector<int> stillHeld{HeldPictures()};
+    for (Held& held : again)
+    {
+      // (a picture let go meanwhile, or another in its slot, which picked on its own)
+      if (std::find(stillHeld.begin(), stillHeld.end(), held.idx) == stillHeld.end() ||
+          m_Queue[held.idx].serial != held.serial || !m_Queue[held.idx].overlays.valid)
+        continue;
+      if (m_overlays.SetOverlays(held.idx, KODI::VIDEOPLAYER::Shown(held.pick)))
+        changed = true;
+      m_Queue[held.idx].overlays = std::move(held.pick);
+    }
+  }
+  if (changed)
+    OVERLAY::MarkDirty();
 }
 
 bool CRenderManager::Supports(ERENDERFEATURE feature) const
@@ -1908,6 +2028,7 @@ int CRenderManager::WaitForBuffer(volatile std::atomic_bool& bStop,
 
   // make sure overlay buffer is released, this won't happen on AddOverlay
   m_overlays.Release(m_free.front());
+  m_Queue[m_free.front()].overlays = {}; // (Hades: OverlaySelection.h)
 
   // return buffer level
   return m_queued.size() + m_discard.size();
