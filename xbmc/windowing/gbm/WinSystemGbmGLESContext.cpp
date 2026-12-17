@@ -4278,8 +4278,11 @@ void CWinSystemGbmGLESContext::KeepDVBridgeFrame()
       paced = false;
       why = CDVRepeatKeep::Reason::COMMIT;
       m_dvKeep.CommitFailed();
-      CLog::Log(LOGWARNING, "DVBridge: the commit that kept a picture on the screen was refused; "
-                            "the vblanks pace the pictures kept in the rest of this native output");
+      CLog::Log(LOGWARNING,
+                "DVBridge: the commit that kept a picture on the screen was refused; {}",
+                m_dvKeep.DeviceHasNoVBlank()
+                    ? "pictures that repeat are drawn again in the rest of this native output"
+                    : "the vblanks pace the pictures kept in the rest of this native output");
     }
   }
   else
@@ -4305,12 +4308,15 @@ void CWinSystemGbmGLESContext::KeepDVBridgeFrame()
     // pass late (nvidia-drm has no vblank with its defaults)
     why = CDVRepeatKeep::Reason::NO_VBLANK;
     if (m_dvKeep.VBlankFailed(vblankError))
-      CLog::Log(LOGINFO,
-                "DVBridge: the vblanks of the output cannot be waited for ({}): a picture that "
-                "repeats is drawn again every refresh, {}",
+      CLog::Log(LOGINFO, "DVBridge: the vblanks of the output cannot be waited for ({}): {}",
                 strerror(vblankError),
-                m_dvKeep.DeviceHasNoVBlank() ? "until Kodi is started again (the driver has none)"
-                                             : "for the rest of this native output");
+                m_dvKeep.DeviceHasNoVBlank()
+                    ? "the driver has none (until Kodi is started again); a picture that repeats "
+                      "after a frame presented the way that waits is kept by committing it again, "
+                      "its commit waiting for its flip, and one after a frame presented a frame "
+                      "ahead is drawn again every refresh"
+                    : "a picture that repeats is drawn again every refresh, for the rest of this "
+                      "native output");
   }
   if (!paced)
   {
@@ -4333,6 +4339,15 @@ void CWinSystemGbmGLESContext::KeepDVBridgeFrame()
     if (DVPresentStalled(true, presentMs, false))
       return;
     m_dvStats.keptByCommit++;
+    // Hades: a commit of the same picture that comes back long before a refresh paced nothing
+    // (CDVRepeatKeep::CommitTook())
+    if (const double periodMs = DVRefreshPeriodMs(); m_dvKeep.CommitTook(presentMs, periodMs))
+      CLog::Log(LOGWARNING,
+                "DVBridge: commits that kept a picture on the screen came back without waiting for "
+                "a refresh ({:.1f} ms of {:.1f}); pictures that repeat are {} in the rest of this "
+                "native output",
+                presentMs, periodMs,
+                m_dvKeep.DeviceHasNoVBlank() ? "drawn again" : "paced by the vblanks");
   }
   m_dvStats.presentSumMs += presentMs;
   m_dvStats.presentMaxMs = std::max(m_dvStats.presentMaxMs, presentMs);
