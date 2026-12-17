@@ -362,13 +362,14 @@ protected:
     //! subtitles in the black bars (SubtitleBars.h); 0 where it has none
     int l5Height = 0;
     int l5Bottom = 0;
+    int l5Top = 0; //!< (Hades: the rows above it)
   } m_Queue[NUM_BUFFERS]{};
   //! Hades: the zoom to the active area of the pictures as they are added (m_presentlock), and what
   //! a picture is zoomed to (AddVideoPicture())
   ACTIVEAREA::CAreaHysteresis m_activeArea;
   ACTIVEAREA::Decision ActiveAreaOf(const VideoPicture& picture);
   //! Hades: the bar under the active area of a picture, for subtitles in the black bars
-  void L5BarsOf(const VideoPicture& picture, int& height, int& bottom) const;
+  void L5BarsOf(const VideoPicture& picture, int& height, int& bottom, int& top) const;
   //! Hades: the bar of the picture presented to the subtitles (render thread)
   void SubtitleBarsToOverlays();
   //! Hades: the frames added so far, and the seeks whose first frame is to come (m_presentlock)

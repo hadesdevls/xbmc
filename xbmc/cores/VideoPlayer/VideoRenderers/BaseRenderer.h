@@ -160,12 +160,18 @@ public:
   //! of a projector (network/ProjectorFeed.h)
   bool BarsMeasured() const { return m_barsMeasured; }
   const KODI::SUBTITLES::BARS::Bar& SubtitleBars() const { return m_subtitleBars.Now(); }
+  //! Hades: ... and the bar above the picture (its rows at the top), for subtitles inside the picture
+  const KODI::SUBTITLES::BARS::Bar& SubtitleBarsTop() const { return m_subtitleBarsTop.Now(); }
   //! Hades: ... the active area of the Dolby Vision picture about to be presented (level 5) leaves
   //! bottom rows of its height rows under it (0: none, or no area of its own: SetPictureL5Bars(0, 0))
-  void SetPictureL5Bars(int height, int bottom)
+  void SetPictureL5Bars(int height, int bottom, int top = 0)
   {
     if (m_barsMeasured && height > 0)
+    {
       m_subtitleBars.L5(height, bottom);
+      // (Hades: and the top rows above it, for subtitles inside the picture)
+      m_subtitleBarsTop.L5(height, top);
+    }
   }
 
   /*!
@@ -238,6 +244,7 @@ protected:
   //! Hades: the bars are measured (BarsMeasured())
   bool m_barsMeasured = false;
   KODI::SUBTITLES::BARS::CBarsHysteresis m_subtitleBars;
+  KODI::SUBTITLES::BARS::CBarsHysteresis m_subtitleBarsTop; //!< Hades: the bar above the picture
 
 private:
   bool m_alwaysClip = false;
