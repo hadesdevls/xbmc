@@ -1292,7 +1292,8 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   int l5[4];
   bool residual = false;
   uint64_t foreseen = 0;
-  if (CDVBridgeGLES::Foresee(metadata, layered, l5, residual))
+  const bool foresaw = CDVBridgeGLES::Foresee(metadata, layered, l5, residual);
+  if (foresaw)
     foreseen = CDVFrameLoad::Residual(m_dvPathLoad[layered].Take(layer.width, layer.height, l5[0],
                                                                  l5[1], l5[2], l5[3], residual),
                                       residual && !m_dvResidualLost);
@@ -1314,8 +1315,13 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   const bool direct = m_dvPath[layered].Direct(foreseen);
   // (the two ways of drawing its load are being compared: its time says nothing of its level)
   const bool comparing = m_dvPath[layered].Comparing(foreseen);
-  m_dvFrame = m_dvBridge->PrepareHardware(layer, enhancement, metadata, geometry,
-                                          overlayFree && direct);
+  // Hades: an enhancement picture whose residual the metadata does not reconstruct (MEL, or NLQ
+  // that changes nothing) is not imported. libplacebo leaves such a layer out before it draws
+  // anything (pass_init()), so the frame is the same without it, to the bit.
+  const bool layerWithoutResidual = layered && foresaw && !residual;
+  m_dvFrame = m_dvBridge->PrepareHardware(layer, layerWithoutResidual ? nullptr : enhancement,
+                                          metadata, geometry, overlayFree && direct,
+                                          layerWithoutResidual);
   if (m_dvFrame && overlayFree)
     m_dvPlainDirect = m_dvBridge->Direct() ? 1 : 0;
   // The load it turned out to be of: the same frame, with or without its residual.
