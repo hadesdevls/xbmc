@@ -320,8 +320,10 @@ protected:
   void LoadSettings();
   //! \brief The device to use for a configured one (CActiveAESink::FollowDisplay()), logged when
   //! it changes.
+  //! \param followedBefore the output that this setting was following, empty when none; set to
+  //!        what it follows now
   std::string FollowDisplay(const std::string& device,
-                            const std::string& inUse,
+                            std::string& followedBefore,
                             bool passthrough) const;
   void ValidateOutputDevices(bool saveChanges);
   void HandleDeviceCountChange(const std::string& driver, bool defaultDeviceChanged);
@@ -359,6 +361,14 @@ protected:
   CActiveAEDataProtocol m_dataPort;
   int m_state;
   std::atomic<bool> m_noSink{false}; //!< m_state for other threads, see HasNoSink()
+  //! The outputs that the two device settings follow (see FollowDisplay()), empty while the
+  //! configured output is the one in use.
+  std::string m_followedDevice;
+  std::string m_followedPassthroughDevice;
+  //! The passthrough device that LoadSettings() took, for SupportsRaw(), which other threads
+  //! call.
+  std::string m_passthroughInUse;
+  mutable CCriticalSection m_passthroughInUseLock;
   bool m_bStateMachineSelfTrigger;
   std::chrono::milliseconds m_extTimeout;
   bool m_extError;

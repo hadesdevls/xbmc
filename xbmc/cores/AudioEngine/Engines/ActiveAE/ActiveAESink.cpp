@@ -766,6 +766,25 @@ bool IsUsableFor(const CAEDeviceInfo& d, bool passthrough)
   return passthrough || !d.m_onlyPassthrough;
 }
 
+// The outputs of a driver that have a display and can be used for this kind of output: how many,
+// and the first of them.
+unsigned int DisplayOutputs(const AE::AESinkInfo& sink,
+                            bool passthrough,
+                            const CAEDeviceInfo*& first)
+{
+  unsigned int count = 0;
+  first = nullptr;
+  for (const auto& other : sink.m_deviceInfoList)
+  {
+    if (other.m_display != CAEDeviceInfo::Display::PRESENT || !IsUsableFor(other, passthrough))
+      continue;
+
+    if (count++ == 0)
+      first = &other;
+  }
+  return count;
+}
+
 // An HDMI or DisplayPort output without a display plays to nothing, and with some drivers cannot
 // even be opened, which leaves the engine without a sink. When the driver says that the output
 // has no display, and exactly one other output of the same driver has one, that one is used in
@@ -780,17 +799,29 @@ const CAEDeviceInfo* DisplayOutputInstead(const AE::AESinkInfo& sink,
     return nullptr;
 
   const CAEDeviceInfo* found = nullptr;
+  // several displays: the choice stays with the user
+  return DisplayOutputs(sink, passthrough, found) == 1 ? found : nullptr;
+}
+
+// The output that was followed to, when it is another output of the same driver that reports
+// displays and, like every other one, has none right now.
+const CAEDeviceInfo* FollowedOutput(const AE::AESinkInfo& sink,
+                                    const CAEDeviceInfo& configured,
+                                    const std::string& followed,
+                                    bool passthrough)
+{
+  const AESinkDevice dev = CAESinkFactory::ParseDevice(followed);
+  if (dev.driver != sink.m_sinkName || dev.name.empty() || dev.name == configured.m_deviceName)
+    return nullptr;
+
   for (const auto& other : sink.m_deviceInfoList)
   {
-    if (other.m_display != CAEDeviceInfo::Display::PRESENT || !IsUsableFor(other, passthrough))
-      continue;
-
-    if (found)
-      return nullptr; // several displays: the choice stays with the user
-
-    found = &other;
+    if (other.m_deviceName == dev.name)
+      return other.m_display == CAEDeviceInfo::Display::ABSENT && IsUsableFor(other, passthrough)
+                 ? &other
+                 : nullptr;
   }
-  return found;
+  return nullptr;
 }
 } // unnamed namespace
 
@@ -798,7 +829,16 @@ const CAEDeviceInfo* DisplayOutputInstead(const AE::AESinkInfo& sink,
 // formats it may pass through, the sink it opens) is about the output in use. The setting itself
 // is not touched: when the configured output has a display again, it is the one in use again
 // (a change of the display's audio data is a device change, which reloads the settings).
-std::string CActiveAESink::FollowDisplay(const std::string& device, bool passthrough) const
+//
+// While no output has a display, the output that was followed to stays in use. That is the state
+// of a TV that is switched off, and for an instant of every change of the display mode: going
+// back to the configured output, which has no display either, made the engine fail to open its
+// sink (two times of 0.65 s in a session of 2026-10-03, when the output returned from HDR to
+// SDR). Only an output that was followed to is kept: the configured output is never left for one
+// without a display.
+std::string CActiveAESink::FollowDisplay(const std::string& device,
+                                         const std::string& followed,
+                                         bool passthrough) const
 {
   const AESinkDevice dev = CAESinkFactory::ParseDevice(device);
   if (dev.driver.empty() || dev.name.empty())
@@ -814,7 +854,16 @@ std::string CActiveAESink::FollowDisplay(const std::string& device, bool passthr
       if (d.m_deviceName != dev.name)
         continue;
 
-      const CAEDeviceInfo* other = DisplayOutputInstead(sink, d, passthrough);
+      if (d.m_display != CAEDeviceInfo::Display::ABSENT)
+        return device;
+
+      const CAEDeviceInfo* other = nullptr;
+      const unsigned int displays = DisplayOutputs(sink, passthrough, other);
+      if (displays == 0)
+        other = FollowedOutput(sink, d, followed, passthrough);
+      else if (displays > 1)
+        other = nullptr; // several displays: the choice stays with the user
+
       return other ? other->ToDeviceString(sink.m_sinkName) : device;
     }
   }
