@@ -1,0 +1,40 @@
+# The translations of Kodi's core strings that LibreELEC Hades brings for this language, used only where the language
+# add-on has none made from the English of this build (system/language-overlay/README.txt)
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: cs_cz\n"
+
+msgctxt "#19196"
+msgid "PVR client specific actions"
+msgstr "Akce specifické pro klienta PVR"
+
+msgctxt "#19280"
+msgid "Client specific settings"
+msgstr "Nastavení specifická pro klienta"
+
+msgctxt "#19347"
+msgid "None of the active PVR clients provide client-specific settings."
+msgstr "Žádný z aktivních klientů PVR neposkytuje nastavení specifická pro klienta."
+
+msgctxt "#34008"
+msgid "When you need to enter some text, Kodi virtual keyboard will show up instead of the built-in tvOS keyboard"
+msgstr "Když potřebujete zadat text, zobrazí se virtuální klávesnice Kodi místo vestavěné klávesnice tvOS"
+
+msgctxt "#35217"
+msgid "The savestate can only be loaded with \"{0:s}\". Erase savestate and continue?"
+msgstr "Uložený stav lze načíst pouze pomocí „{0:s}“. Vymazat uložený stav a pokračovat?"
+
+msgctxt "#35218"
+msgid "Erase savestate"
+msgstr "Vymazat uložený stav"
+
+msgctxt "#36252"
+msgid "This option will bring you to any specific settings for your PVR backend, if supported by the PVR add-on and backend."
+msgstr "Tato volba vás přenese k případným specifickým nastavením vašeho backendu PVR, pokud je podporuje doplněk PVR a backend."
+
+msgctxt "#40205"
+msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Vyberte, jakou akci má skener provést u bonusových videí ve složce „extras“.[CR][Povoleno] Prohledá bonusová videa jako běžná videa.[CR][Zakázáno] Přidá bonusová videa do knihovny k příslušnému videu."
