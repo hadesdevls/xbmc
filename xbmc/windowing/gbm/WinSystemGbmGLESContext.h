@@ -51,6 +51,7 @@
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h"
 #include "cores/VideoPlayer/VideoRenderers/UpscalerChoice.h"
+#include "dvbridge_scene_map.h"
 #include "drm/DVBridgeLink.h"
 #include "drm/OutputHandover.h"
 #include "utils/DVBridgeDiagnosticState.h"
@@ -356,6 +357,14 @@ public:
   void DisableUpscaler(const char* reason, bool tellOnScreen = false);
   //! Hades: ... not in this video (any thread)
   bool UpscalerUsable() const { return !m_upscaleDisabled.load(std::memory_order_relaxed); }
+  //! Hades: HDR10 mapped by its own scene, measured (videoscreen.hadeshdr10scenes,
+  //! dvbridge_scene_map.h), as the setting was when the video started (any thread)
+  bool SceneMappingWanted() const { return m_sceneWanted.load(std::memory_order_relaxed); }
+  //! Hades: ... a picture queued for presentation measured ahead of it (render thread)
+  void SceneMeasurePicture(const CDVBridgeGLES::Layer& layer);
+  //! Hades: ... and, as it is presented, its scene into plain.scene (render thread): nothing where
+  //! nothing is measured yet, and the picture is mapped by its static metadata
+  void SceneOf(const CDVBridgeGLES::Layer& layer, dvbridge_plain& plain);
   //! No renderer draws that way any more: what it took is given back (render thread)
   void EndDVConversion();
   //! It failed: not used again in this video (any thread)
@@ -825,6 +834,22 @@ private:
   //! turned off for the video)
   bool BridgeUpscaler();
   void UpscaleStatsLog(bool end);
+  // Hades: HDR10 mapped by its own scene (SceneMeasurePicture(), SceneOf()): the setting as it was
+  // when the video started, a measurement of its own (as that of HDR10 measured as Dolby Vision, the
+  // average without dovi_tool's floor), what decides from it, the epoch of the stream as it plays,
+  // the pictures queued since, and for the log
+  std::atomic<bool> m_sceneWanted{false};
+  std::atomic<bool> m_sceneRestart{false};
+  std::unique_ptr<dvbridge_measure, DVMeasureFree> m_sceneMeasure;
+  std::unique_ptr<dvbridge_measured, DVMeasuredFree> m_sceneMeasured;
+  bool m_sceneMeasureFailed = false;
+  uint64_t m_sceneEpoch = 0;
+  std::deque<double> m_sceneSubmitted;
+  double m_scenePts = DVD_NOPTS_VALUE;
+  dvbridge_scene_map m_sceneMap{};
+  unsigned int m_sceneFrames = 0, m_sceneLate = 0;
+  bool m_sceneTold = false;
+  bool SceneMeasureReady();
   //! Hades: Dolby Vision sent as HDR10+ (DVConversionHDR10Plus()): what decides and what samples,
   //! the picture being taken into the decisions, whether it is on in this video (-1: not decided
   //! yet), the time of the last picture measured, frames for the log (render thread); a new video

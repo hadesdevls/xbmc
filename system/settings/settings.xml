@@ -4183,6 +4183,20 @@
         <default>false</default>
         <control type="toggle" />
       </setting>
+      <!-- Hades: HDR10 mapped by its own scene, measured (dvbridge_scene_map.h): where Hades maps an HDR10
+           video itself (to SDR, or adapted to the display), by the brightest and the average of each scene
+           instead of the static metadata of the film; off by default -->
+      <setting id="videoscreen.hadeshdr10scenes" type="boolean" label="42074" help="42075">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>false</default>
+        <control type="toggle" />
+      </setting>
       <!-- Hades: HDR10 and HDR10+ adapted to the display by the player (a projector): off by default,
            the display maps the video as it was mastered -->
       <setting id="videoscreen.hadeshdr10adapt" type="integer" label="40984" help="40985">
