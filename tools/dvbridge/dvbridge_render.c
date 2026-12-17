@@ -2757,6 +2757,16 @@ bool dvbridge_render_can_gui_in_place(const struct dvbridge_renderer *r)
     return r && dvbridge_source_can_gui_in_place(r->source_packer);
 }
 
+bool dvbridge_render_tiles_request(struct dvbridge_renderer *r, unsigned serial)
+{
+    return r && r->ready && r->source && dvbridge_source_tiles_request(r->source_packer, serial);
+}
+
+int dvbridge_render_tiles_poll(struct dvbridge_renderer *r, uint8_t *mask, unsigned *serial)
+{
+    return r && r->source_packer ? dvbridge_source_tiles_poll(r->source_packer, mask, serial) : -1;
+}
+
 void dvbridge_render_use_gui_cache(struct dvbridge_renderer *r, bool use)
 {
     if (r)
