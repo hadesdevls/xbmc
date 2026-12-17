@@ -168,9 +168,10 @@ void CSettingsBase::RegisterCallback(ISettingCallback* callback,
   m_settingsManager->RegisterCallback(callback, settingList);
 }
 
-void CSettingsBase::UnregisterCallback(ISettingCallback* callback)
+void CSettingsBase::UnregisterCallback(ISettingCallback* callback,
+                                       bool waitForCallsInProgress /* = false */)
 {
-  m_settingsManager->UnregisterCallback(callback);
+  m_settingsManager->UnregisterCallback(callback, waitForCallsInProgress);
 }
 
 SettingPtr CSettingsBase::GetSetting(const std::string& id) const

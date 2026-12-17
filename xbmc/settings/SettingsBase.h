@@ -96,8 +96,10 @@ public:
    \brief Unregisters the given ISettingCallback implementation.
 
    \param callback ISettingCallback implementation
+   \param waitForCallsInProgress Wait for the calls of the callback that other threads have under
+   way (see CSettingsManager::UnregisterCallback())
    */
-  void UnregisterCallback(ISettingCallback* callback);
+  void UnregisterCallback(ISettingCallback* callback, bool waitForCallsInProgress = false);
 
   /*!
    \brief Gets the setting with the given identifier.
