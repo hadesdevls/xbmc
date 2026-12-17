@@ -163,6 +163,9 @@ private:
   CEC_PICTURE::Verdict JudgePicture(void);
   //! Hades: the configuration made again when Kodi's picture moves to another output
   void ProcessPictureChange(void);
+  //! Hades: libCEC told whether a route to Kodi takes the TV's input through this adapter
+  //! (CECSetTakesNoTvInput() of libcec-9015): not through an adapter of another output
+  void TellTakesNoTvInput(void);
 
   void PushCecKeypress(const CEC::cec_keypress& key);
   void PushCecKeypress(const CecButtonPress& key);
