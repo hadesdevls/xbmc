@@ -3572,6 +3572,18 @@ msgid "Sync playback to display is on"
 msgstr "«Sincronizar reproducción con la pantalla» está activado"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, why the sound is decoded
+msgctxt "#32727"
+msgid "Passthrough is turned off in the audio settings"
+msgstr "El paso directo está desactivado en los ajustes de audio"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, why the sound is decoded
+msgctxt "#32728"
+msgid "Passthrough of this format is turned off in the audio settings"
+msgstr "El paso directo de este formato está desactivado en los ajustes de audio"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, what to do
 msgctxt "#32730"
 msgid "Check this TV input: its game mode and its Dolby Vision setting."
@@ -3618,6 +3630,18 @@ msgstr "Mira la página Sistema."
 msgctxt "#32737"
 msgid "more notes: see the pages"
 msgstr "notas más: mira las páginas"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, what to do
+msgctxt "#32738"
+msgid "Turn on Allow passthrough in the audio settings to send the sound untouched."
+msgstr "Activa «Permitir paso directo» en los ajustes de audio para enviar el sonido sin tocar."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, what to do
+msgctxt "#32739"
+msgid "Turn on passthrough for this format in the audio settings to send the sound untouched."
+msgstr "Activa el paso directo de este formato en los ajustes de audio para enviar el sonido sin tocar."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, kicker of the first column
@@ -3692,6 +3716,12 @@ msgid "Change output for this video…"
 msgstr "Cambiar la salida de este video…"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, footer: the cache of the player
+msgctxt "#32755"
+msgid "Cache"
+msgstr "Caché"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row: the part of the picture that is not bars
 msgctxt "#32760"
 msgid "Picture area"
@@ -3710,12 +3740,6 @@ msgid "Matrix"
 msgstr "Matriz"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, row: peak of the mastering display
-msgctxt "#32763"
-msgid "Mastered at"
-msgstr "Masterizado a"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row
 msgctxt "#32764"
 msgid "MaxCLL / MaxFALL (file)"
@@ -3726,12 +3750,6 @@ msgstr "MaxCLL / MaxFALL (archivo)"
 msgctxt "#32765"
 msgid "Decoding"
 msgstr "Decodificación"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, row: layers of Dolby Vision
-msgctxt "#32767"
-msgid "Enhancement layer"
-msgstr "Capa de mejora"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row: blocks of Dolby Vision metadata sent
@@ -3791,19 +3809,19 @@ msgstr "Nativo, TV-led"
 #. Hades, value
 msgctxt "#32781"
 msgid "Rebuilt, sent as HDR10"
-msgstr "Reconstruido, enviado como HDR10"
+msgstr "Reconstruido a HDR10"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value
 msgctxt "#32782"
 msgid "Rebuilt, sent as HDR10+"
-msgstr "Reconstruido, enviado como HDR10+"
+msgstr "Reconstruido a HDR10+"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value
 msgctxt "#32783"
 msgid "Rebuilt, mapped to SDR"
-msgstr "Reconstruido, adaptado a SDR"
+msgstr "Reconstruido a SDR"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value
@@ -3916,50 +3934,50 @@ msgstr "+ el nivel está, - no está. Que usa: Hades lee sus valores y actúa se
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row
 msgctxt "#32803"
-msgid "L3 offsets (min / avg / max)"
-msgstr "L3 desfases (mín / media / máx)"
+msgid "L3 min / avg / max"
+msgstr "L3 mín / media / máx"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row
 msgctxt "#32804"
-msgid "L4 anchor (nits) / power"
-msgstr "L4 ancla (nits) / potencia"
+msgid "L4 anchor / power"
+msgstr "L4 ancla / potencia"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row
 msgctxt "#32805"
-msgid "L8 trims, target display ids"
-msgstr "L8 ajustes, id de pantalla"
+msgid "L8 target ids"
+msgstr "L8 id de destino"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row
 msgctxt "#32806"
-msgid "L9 source primaries"
-msgstr "L9 primarios de origen"
+msgid "L9 primaries"
+msgstr "L9 primarios"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row
 msgctxt "#32807"
-msgid "L10 targets (id: nits)"
-msgstr "L10 destinos (id: nits)"
+msgid "L10 id: nits"
+msgstr "L10 id: nits"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row
 msgctxt "#32808"
-msgid "L11 type / white point / reference"
-msgstr "L11 tipo / punto blanco / referencia"
+msgid "L11 type / white / ref"
+msgstr "L11 tipo / blanco / ref"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row
 msgctxt "#32809"
-msgid "L254 DM mode / version"
-msgstr "L254 modo DM / versión"
+msgid "L254 mode / version"
+msgstr "L254 modo / versión"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row
 msgctxt "#32810"
-msgid "L255 run mode / version"
-msgstr "L255 modo de ejecución / versión"
+msgid "L255 mode / version"
+msgstr "L255 modo / versión"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value: primaries that are none of the usual ones
@@ -3978,3 +3996,9 @@ msgstr "Altavoces"
 msgctxt "#32815"
 msgid "The levels are shown while a Dolby Vision video plays."
 msgstr "Los niveles se ven mientras se reproduce un video Dolby Vision."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row of the Dolby Vision page
+msgctxt "#32816"
+msgid "Composer (bits BL/EL/result, maps Y/Cb/Cr)"
+msgstr "Compositor (bits BL/EL/res., mapas Y/Cb/Cr)"
