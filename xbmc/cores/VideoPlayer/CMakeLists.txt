@@ -38,6 +38,7 @@ set(HEADERS AudioSinkAE.h
             DVDMessageQueue.h
             DVDOverlayContainer.h
             DVDResource.h
+            ContainerCrop.h
             DVDStreamInfo.h
             DeclaredFrameRate.h
             DecoderDrain.h

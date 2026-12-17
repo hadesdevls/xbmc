@@ -24,6 +24,7 @@
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "utils/MathUtils.h"
+#include "utils/Stereo3DVideo.h"
 #include "utils/log.h"
 #include "windowing/GraphicContext.h"
 #include "windowing/WinSystem.h"
@@ -235,6 +236,7 @@ void CVideoPlayerVideo::OpenStream(CDVDStreamInfo& hint, std::unique_ptr<CDVDVid
   else
     m_fForcedAspectRatio = 0.0f;
   m_fullFrameEyeSaid = false;
+  m_cropSaid = false;
 
   if (m_pVideoCodec && m_pVideoCodec->Reconfigure(hint))
   {
@@ -974,6 +976,69 @@ bool CVideoPlayerVideo::ProcessDecoderOutput(double &frametime, double &pts)
                 "CVideoPlayerVideo: a full frame of {} given the size of the whole frame: each eye "
                 "shown at {}x{}",
                 m_picture.stereoMode, m_picture.iDisplayWidth, m_picture.iDisplayHeight);
+    }
+
+    // Hades: the part of the picture that the file says is shown (ContainerCrop.h), in 2D: the
+    // display size is that of the part (at the forced aspect ratio, which the demuxer gave for
+    // the part), and the renderer draws the part
+    m_picture.crop = {};
+    if (m_hints.crop.Any())
+    {
+      const int width{static_cast<int>(m_picture.iWidth)};
+      const int height{static_cast<int>(m_picture.iHeight)};
+      // (a picture of another size than the stream said: the crop is of the stream's pictures)
+      const bool sameSize{width == m_hints.width && height == m_hints.height};
+      const KODI::CONTAINER_CROP::Crop crop{
+          sameSize ? KODI::CONTAINER_CROP::For(m_hints.crop, width, height)
+                   : KODI::CONTAINER_CROP::Crop{}};
+      const bool stereo{KODI::UTILS::STEREO3D::IsStereo(m_picture.stereoMode)};
+      if (crop.Any() && !stereo)
+      {
+        const KODI::CONTAINER_CROP::Size size{
+            m_fForcedAspectRatio != 0.0f
+                ? KODI::CONTAINER_CROP::ShownSizeAt(crop, width, height, m_fForcedAspectRatio)
+                : KODI::CONTAINER_CROP::ShownDisplaySize(
+                      crop, width, height, static_cast<int>(m_picture.iDisplayWidth),
+                      static_cast<int>(m_picture.iDisplayHeight))};
+        m_picture.iDisplayWidth = static_cast<unsigned int>(size.width);
+        m_picture.iDisplayHeight = static_cast<unsigned int>(size.height);
+        m_picture.crop = crop;
+      }
+      if (!m_cropSaid)
+      {
+        m_cropSaid = true;
+        if (m_picture.crop.Any())
+          CLog::Log(LOGINFO,
+                    "CVideoPlayerVideo: the part of the picture that the file says is shown: "
+                    "{}x{} of {}x{}, displayed at {}x{}",
+                    KODI::CONTAINER_CROP::ShownWidth(crop, width),
+                    KODI::CONTAINER_CROP::ShownHeight(crop, height), width, height,
+                    m_picture.iDisplayWidth, m_picture.iDisplayHeight);
+        else
+          CLog::Log(LOGINFO,
+                    "CVideoPlayerVideo: the part of the picture that the file says is shown is "
+                    "not taken, the picture is shown whole: {}",
+                    stereo ? "the video is in 3D" : "the picture is not of the size of the stream");
+      }
+    }
+
+    // The aspect ratio of the player's information (VideoPlayer.VideoAspect,
+    // Player.Process(videodar)) is that of the part shown: the decoder gives it of the whole
+    // picture, and again only when it changes. The size there stays the decoded picture's.
+    if (m_picture.crop.Any() && m_picture.iDisplayHeight > 0)
+    {
+      const float aspect{static_cast<float>(m_picture.iDisplayWidth) /
+                         static_cast<float>(m_picture.iDisplayHeight)};
+      if (m_processInfo.GetVideoDAR() != aspect)
+        m_processInfo.SetVideoDAR(aspect);
+      m_cropAspectSet = true;
+    }
+    else if (m_cropAspectSet && m_picture.iDisplayHeight > 0)
+    {
+      // shown whole again: the aspect ratio of the whole picture
+      m_cropAspectSet = false;
+      m_processInfo.SetVideoDAR(static_cast<float>(m_picture.iDisplayWidth) /
+                                static_cast<float>(m_picture.iDisplayHeight));
     }
 
     // if frame has a pts (usually originating from demux packet), use that

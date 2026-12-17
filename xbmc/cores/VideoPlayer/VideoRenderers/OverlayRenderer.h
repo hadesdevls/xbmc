@@ -231,6 +231,12 @@ namespace OVERLAY {
      *        (RepositionBitmapSubtitles())
      */
     void SetBitmapsKeptInView(bool keep) { m_bitmapsInView = keep; }
+    /*!
+     * \brief Hades: the part of the picture that the file says is shown and the renderer draws
+     *        (ContainerCrop.h, CBaseRenderer::ContainerCropShown()): an overlay placed in the whole
+     *        coded picture is moved with it
+     */
+    void SetContainerCrop(const KODI::CONTAINER_CROP::Crop& crop) { m_crop = crop; }
     //! Hades: subtitles in the black bars (SubtitleBars.h): the setting, the bar under the picture,
     //! and whether a menu of the disc is shown (nothing moves then); inPicture: they go inside the
     //! picture, just above the bar (subtitles.hadesinpicture), not into it
@@ -412,6 +418,8 @@ namespace OVERLAY {
     bool m_bitmapPosition{false};
     // Hades: bitmap subtitles are kept on the screen (SetBitmapsKeptInView())
     bool m_bitmapsInView{false};
+    // Hades: SetContainerCrop()
+    KODI::CONTAINER_CROP::Crop m_crop;
     // Hades: subtitles in the black bars (SetSubtitleBars()); the tallest group of lines of picture
     // subtitles placed in the bar (the room of two lines: one line sits where the lower of two would);
     // what kodi.log said last (a line where it changes)

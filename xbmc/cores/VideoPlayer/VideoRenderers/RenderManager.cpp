@@ -272,6 +272,7 @@ bool CRenderManager::Configure()
   }
 
   m_pRenderer->SetVideoSettings(m_playerPort->GetVideoSettings());
+  m_pRenderer->SetContainerCrop(m_pConfigPicture->crop); // (Hades: ContainerCrop.h)
   bool result = m_pRenderer->Configure(*m_pConfigPicture, m_fps, m_orientation);
 #ifdef HAVE_DVBRIDGE
   // Hades: the output of the video is set up, or could not be: a change of mode that waited for
@@ -1025,6 +1026,7 @@ void CRenderManager::RenderWithoutPicture()
     return;
 
   CRect view(0, 0, static_cast<float>(gfx.GetWidth()), static_cast<float>(gfx.GetHeight()));
+  m_overlays.SetContainerCrop({});
   m_overlays.SetVideoRect(view, view, view);
   m_overlays.SetSubtitlePlaneOffset(std::nullopt);
   m_overlays.Render(OVERLAY::CRenderer::NO_PICTURE);
@@ -1156,6 +1158,7 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
     m_pRenderer->GetVideoRect(src, dst, view);
     // Hades: ... and inside the band of a scope picture, where the projector shows one (SubtitleBand())
     const bool band = SubtitleBand(view);
+    m_overlays.SetContainerCrop(m_pRenderer->ContainerCropShown()); // (Hades: ContainerCrop.h)
     m_overlays.SetVideoRect(src, dst, view);
     // Hades: subtitles in pictures stay on the screen while the picture is zoomed to its area
     m_overlays.SetBitmapsKeptInView(m_pRenderer->ActiveAreaZoomed() || band);
@@ -1211,6 +1214,7 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
     CRect src, dst, view;
     m_pRenderer->GetVideoRect(src, dst, view);
     const bool band = SubtitleBand(view);
+    m_overlays.SetContainerCrop(m_pRenderer->ContainerCropShown()); // (Hades: ContainerCrop.h)
     m_overlays.SetVideoRect(src, dst, view);
     m_overlays.SetBitmapsKeptInView(m_pRenderer->ActiveAreaZoomed() || band);
     SubtitleBarsToOverlays();
