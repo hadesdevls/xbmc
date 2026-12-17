@@ -47,10 +47,31 @@ CActiveAEStream::CActiveAEStream(AEAudioFormat* format, unsigned int streamid, C
   m_profile = 0;
   m_matrixEncoding = AV_MATRIX_ENCODING_NONE;
   m_audioServiceType = AV_AUDIO_SERVICE_TYPE_MAIN;
-  m_pClock = NULL;
   m_lastPts = 0;
   m_lastPtsJump = 0;
   m_clockSpeed = 1.0;
+}
+
+double CActiveAEStreamClock::GetClock()
+{
+  std::unique_lock lock(m_lock);
+  if (m_clock)
+    m_lastClock = m_clock->GetClock();
+  return m_lastClock;
+}
+
+double CActiveAEStreamClock::GetClockSpeed()
+{
+  std::unique_lock lock(m_lock);
+  if (m_clock)
+    m_lastSpeed = m_clock->GetClockSpeed();
+  return m_lastSpeed;
+}
+
+void CActiveAEStreamClock::Release()
+{
+  std::unique_lock lock(m_lock);
+  m_clock = nullptr;
 }
 
 void CActiveAEStream::IncFreeBuffers()
