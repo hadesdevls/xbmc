@@ -167,6 +167,13 @@ namespace XFILE
 
     protected:
       void ParseAndCorrectUrl(CURL &url);
+      //! Hades: whether the credentials of the address (user, password, the headers Authorization
+      //! and Cookie) go to m_url: only on the server of the address they came with
+      //! (CREDENTIALS)
+      bool CredentialsGoToUrl();
+      //! Hades: the credentials kept for the server of this address (CHttpSourceMemory), taken for
+      //! the request that asks it again
+      void TakeCredentialsFor(const std::string& url);
       void SetCommonOptions(CReadState* state, bool failOnError = true);
       void SetRequestHeaders(CReadState* state);
       void SetCorrectHeaders(CReadState* state);
@@ -186,6 +193,8 @@ namespace XFILE
       std::string m_url;
       //! Hades: the address a redirect came from, to ask again when the one it sent to is refused
       std::string m_origUrl;
+      std::string m_credentialsOrigin; //!< Hades: CredentialsGoToUrl()
+      bool m_credentialsHeldLogged{false};
       std::string m_userAgent;
       ProxyType m_proxytype = ProxyType::HTTP;
       std::string m_proxyhost;

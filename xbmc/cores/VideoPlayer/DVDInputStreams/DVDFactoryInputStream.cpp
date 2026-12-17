@@ -27,6 +27,7 @@
 #include "addons/AddonManager.h"
 #include "addons/addoninfo/AddonType.h"
 #include "cores/VideoPlayer/Interface/InputStreamConstants.h"
+#include "filesystem/CredentialOrigin.h"
 #include "filesystem/CurlFile.h"
 #include "filesystem/HttpSourceMemory.h"
 #include "filesystem/IFileTypes.h"
@@ -156,9 +157,8 @@ std::shared_ptr<CDVDInputStream> CDVDFactoryInputStream::CreateInputStream(IVide
           resolved.has_value())
       {
         CURL finalUrl(resolved->target);
-        finalUrl.SetProtocolOptions(origUrl.GetProtocolOptions());
-        finalUrl.SetUserName(origUrl.GetUserName());
-        finalUrl.SetPassword(origUrl.GetPassWord());
+        // (its credentials only on the same server)
+        XFILE::CREDENTIALS::CarryOver(origUrl, finalUrl);
         finalFileitem.SetDynPath(finalUrl.Get());
         if (finalFileitem.GetMimeType().empty() && !resolved->mimeType.empty())
           finalFileitem.SetMimeType(resolved->mimeType);
@@ -183,9 +183,9 @@ std::shared_ptr<CDVDInputStream> CDVDFactoryInputStream::CreateInputStream(IVide
           if (curlFile.Open(finalFileitem.GetDynURL()))
           {
             CURL finalUrl(curlFile.GetURL());
-            finalUrl.SetProtocolOptions(origUrl.GetProtocolOptions());
-            finalUrl.SetUserName(origUrl.GetUserName());
-            finalUrl.SetPassword(origUrl.GetPassWord());
+            // Hades: the options of the address; its credentials only on the same server, as
+            // libcurl sent them following the redirect (XFILE::CREDENTIALS)
+            XFILE::CREDENTIALS::CarryOver(origUrl, finalUrl);
             finalFileitem.SetDynPath(finalUrl.Get());
             // Hades: an image that only its type says is one (XFILE::CHttpSourceMemory)
             if (XFILE::CHttpSourceMemory::IsDiscImageMimeType(

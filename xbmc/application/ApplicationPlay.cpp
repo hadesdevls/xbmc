@@ -16,6 +16,7 @@
 #include "cores/AudioEngine/Interfaces/AE.h"
 #include "cores/playercorefactory/PlayerCoreFactory.h"
 #include "dialogs/GUIDialogBusy.h"
+#include "filesystem/CredentialOrigin.h"
 #include "filesystem/CurlFile.h"
 #include "filesystem/DirectoryFactory.h"
 #include "filesystem/DiscDirectoryHelper.h"
@@ -556,7 +557,8 @@ public:
  * An address of a web server whose extension says nothing of a video, sound or playlist, and whose
  * type is not known (or is the generic one), is asked once where it leads and what it is (a HEAD,
  * CCurlFile::ProbeTarget()). A disc image is played as a disc from the address it leads to (with
- * the options of the add-on's address): the choices for a disc (its menu, the main title, the list
+ * the options of the add-on's address, its credentials only on the same server,
+ * XFILE::CREDENTIALS::CarryOver()): the choices for a disc (its menu, the main title, the list
  * of titles) then apply as for any other image. An address that leads to anything else is played as
  * before; the stream factory takes what was asked here instead of asking again
  * (CDVDFactoryInputStream).
@@ -611,7 +613,7 @@ void DetectDiscImage(CFileItem& item)
   }
 
   CURL target{probe.m_target};
-  target.SetProtocolOptions(CURL(path).GetProtocolOptions());
+  XFILE::CREDENTIALS::CarryOver(CURL(path), target);
   if (!byAddress)
     XFILE::CHttpSourceMemory::RememberDiscImage(target.Get());
   item.SetDynPath(target.Get());

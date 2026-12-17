@@ -8,6 +8,7 @@
 
 #include "CurlFile.h"
 
+#include "CredentialOrigin.h"
 #include "File.h"
 #include "HttpSourceMemory.h"
 #include "ServiceBroker.h"
@@ -629,8 +630,12 @@ void CCurlFile::SetCommonOptions(CReadState* state, bool failOnError /* = true *
   // Enable cookie engine for current handle
   g_curlInterface.easy_setopt(h, CURLOPT_COOKIEFILE, "");
 
+  // Hades: the credentials of the address to its own server only, as libcurl does on a redirect it
+  // follows (CREDENTIALS): m_url is where a redirect led, after the first request
+  const bool credentials = CredentialsGoToUrl();
+
   // Set custom cookie if requested
-  if (!m_cookie.empty())
+  if (!m_cookie.empty() && credentials)
     g_curlInterface.easy_setopt(h, CURLOPT_COOKIE, m_cookie.c_str());
 
   g_curlInterface.easy_setopt(h, CURLOPT_COOKIELIST, "FLUSH");
@@ -717,7 +722,7 @@ void CCurlFile::SetCommonOptions(CReadState* state, bool failOnError /* = true *
   }
 
   // set username and password for current handle
-  if (!m_username.empty())
+  if (!m_username.empty() && credentials)
   {
     g_curlInterface.easy_setopt(h, CURLOPT_USERNAME, m_username.c_str());
     if (!m_password.empty())
@@ -830,6 +835,47 @@ void CCurlFile::SetCommonOptions(CReadState* state, bool failOnError /* = true *
   }
 }
 
+bool CCurlFile::CredentialsGoToUrl()
+{
+  if (m_credentialsOrigin.empty() || CREDENTIALS::OriginOf(CURL(m_url)) == m_credentialsOrigin)
+    return true;
+  const bool held = !m_cookie.empty() || !m_username.empty() ||
+                    std::ranges::any_of(m_requestheaders, [](const auto& header)
+                                        { return CREDENTIALS::IsCredential(header.first); });
+  if (held && !m_credentialsHeldLogged)
+  {
+    m_credentialsHeldLogged = true;
+    CLog::Log(LOGINFO,
+              "CCurlFile - {} is not on the server of the address it came from: the credentials "
+              "of the address are not sent there",
+              CHttpSourceMemory::ShortForLog(m_url));
+  }
+  return false;
+}
+
+void CCurlFile::TakeCredentialsFor(const std::string& url)
+{
+  const std::string origin = CREDENTIALS::OriginOf(CURL(url));
+  const auto kept = CHttpSourceMemory::FindCredentials(origin);
+  if (!kept.has_value())
+    return;
+  const CURL from(*kept);
+  m_username = from.GetUserName();
+  m_password = from.GetPassWord();
+  std::map<std::string, std::string> options;
+  from.GetProtocolOptions(options);
+  for (const auto& [name, value] : options)
+  {
+    if (!CREDENTIALS::IsCredential(name))
+      continue;
+    if (StringUtils::EqualsNoCase(name, "cookie"))
+      SetCookie(value);
+    else
+      SetRequestHeader(name.front() == '!' ? name.substr(1) : name, value);
+  }
+  m_credentialsOrigin = origin;
+}
+
 void CCurlFile::SetRequestHeaders(CReadState* state)
 {
   if(state->m_curlHeaderList)
@@ -838,8 +884,12 @@ void CCurlFile::SetRequestHeaders(CReadState* state)
     state->m_curlHeaderList = NULL;
   }
 
+  const bool credentials = CredentialsGoToUrl();
   for (const auto& it : m_requestheaders)
   {
+    // Hades: (CREDENTIALS) Authorization and Cookie to the server of the address only
+    if (!credentials && CREDENTIALS::IsCredential(it.first))
+      continue;
     std::string buffer = it.first + ": " + it.second;
     state->m_curlHeaderList = g_curlInterface.slist_append(state->m_curlHeaderList, buffer.c_str());
   }
@@ -904,6 +954,9 @@ void CCurlFile::ParseAndCorrectUrl(CURL &url2)
     if (tempCache)
       m_dnsCacheList = tempCache;
   }
+
+  // Hades: the server the credentials of the address go to (CredentialsGoToUrl())
+  m_credentialsOrigin = CREDENTIALS::OriginOf(url2);
 
   // The user and password of every protocol go to curl as options (SetCommonOptions()). Open()
   // replaces m_url with CURLINFO_EFFECTIVE_URL, which since curl 8.23.0 carries no credentials:
@@ -1264,6 +1317,7 @@ bool CCurlFile::Open(const CURL& url)
       m_state->Disconnect();
       m_url = from->origin;
       m_origUrl = from->origin;
+      TakeCredentialsFor(m_url);
       SetCommonOptions(m_state,
                        m_failOnError && !CServiceBroker::GetLogging().CanLogComponent(LOGCURL));
       SetRequestHeaders(m_state);
@@ -1461,6 +1515,7 @@ long CCurlFile::AfterRefusal(long response, int64_t position, int64_t knownSize)
       askedOrigin = true;
       m_url = origin;
       m_origUrl = origin;
+      TakeCredentialsFor(m_url);
       response = Reconnect(position, knownSize);
       if (const std::string efurl = GetInfoString(CURLINFO_EFFECTIVE_URL); !efurl.empty())
         m_url = efurl;
