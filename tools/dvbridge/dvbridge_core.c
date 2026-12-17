@@ -273,6 +273,12 @@ void dvbridge_subtitles_gone(struct dvbridge_context *context)
         dvbridge_dv_subtitles_let_go(&context->state, "the subtitles were turned off or changed");
 }
 
+void dvbridge_seeked(struct dvbridge_context *context)
+{
+    if (context)
+        context->state.sub_seek = true;
+}
+
 unsigned dvbridge_candidate_subtitle_held(const struct dvbridge_candidate *candidate, const char **why)
 {
     if (why)
@@ -291,7 +297,10 @@ bool dvbridge_commit(struct dvbridge_context *context, const struct dvbridge_can
 {
     if (!context || !candidate || candidate->owner != context ||
         candidate->revision != context->revision) return false;
+    /* Hades: a seek told after the candidate was prepared (dvbridge_seeked()) stays for the frames after it */
+    const bool seek = context->state.sub_seek && !candidate->before.sub_seek;
     context->state = candidate->state;
+    context->state.sub_seek = context->state.sub_seek || seek;
     ++context->revision;
     return true;
 }
