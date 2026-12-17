@@ -64,6 +64,12 @@ AVDOVIMetadata *dvbridge_hdr10plus_metadata(const struct dvbridge_hdr10plus_l1 *
                                             const AVContentLightMetadata *light, bool scene_refresh,
                                             size_t *size);
 
+/* The same with a level 1 block given (12-bit PQ codes) and, with area, a level 5 block (the offsets left, right, top,
+ * bottom, in pixels of the picture): for HDR10 measured as Dolby Vision (dvbridge_measured.h) */
+AVDOVIMetadata *dvbridge_profile81_metadata(unsigned min_pq, unsigned max_pq, unsigned avg_pq, const unsigned area[4],
+                                            const AVMasteringDisplayMetadata *mastering,
+                                            const AVContentLightMetadata *light, bool scene_refresh, size_t *size);
+
 /* What a decoder keeps of a stream from one picture to the next, to make the metadata of each
  * (dvbridge_hdr10plus_next()): made once a scene. */
 struct dvbridge_hdr10plus_scene;

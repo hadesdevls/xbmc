@@ -227,7 +227,16 @@ AVDOVIMetadata *dvbridge_hdr10plus_metadata(const struct dvbridge_hdr10plus_l1 *
                                             const AVContentLightMetadata *light, bool scene_refresh,
                                             size_t *size)
 {
-    if (!l1 || !mastering || !mastering->has_luminance || !size || mastering->max_luminance.den <= 0 ||
+    return l1 ? dvbridge_profile81_metadata(l1->min_pq, l1->max_pq, l1->avg_pq, NULL, mastering, light, scene_refresh,
+                                            size)
+              : NULL;
+}
+
+AVDOVIMetadata *dvbridge_profile81_metadata(unsigned min_pq, unsigned max_pq, unsigned avg_pq, const unsigned area[4],
+                                            const AVMasteringDisplayMetadata *mastering,
+                                            const AVContentLightMetadata *light, bool scene_refresh, size_t *size)
+{
+    if (min_pq > max_pq || max_pq > 4095 || avg_pq > 4095 || !mastering || !mastering->has_luminance || !size || mastering->max_luminance.den <= 0 ||
         mastering->min_luminance.den <= 0)
         return NULL;
     const double max_nits = av_q2d(mastering->max_luminance), min_nits = av_q2d(mastering->min_luminance);
@@ -301,9 +310,17 @@ AVDOVIMetadata *dvbridge_hdr10plus_metadata(const struct dvbridge_hdr10plus_l1 *
     m->num_ext_blocks = 0;
     AVDOVIDmData *e = av_dovi_get_ext(m, m->num_ext_blocks++);
     e->level = 1;
-    e->l1.min_pq = l1->min_pq;
-    e->l1.max_pq = l1->max_pq;
-    e->l1.avg_pq = l1->avg_pq;
+    e->l1.min_pq = min_pq;
+    e->l1.max_pq = max_pq;
+    e->l1.avg_pq = avg_pq;
+    if (area) {
+        e = av_dovi_get_ext(m, m->num_ext_blocks++);
+        e->level = 5;
+        e->l5.left_offset = area[0];
+        e->l5.right_offset = area[1];
+        e->l5.top_offset = area[2];
+        e->l5.bottom_offset = area[3];
+    }
     e = av_dovi_get_ext(m, m->num_ext_blocks++);
     e->level = 6;
     e->l6.max_luminance = (uint16_t)floor(max_nits + 0.5);
