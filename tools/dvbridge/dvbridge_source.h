@@ -141,6 +141,11 @@ void dvbridge_source_filter_a(double phase, int a, int weights[DVBRIDGE_SOURCE_T
  * position is not finite. */
 bool dvbridge_source_axis(int *table, int n, double start, double step, int stride, double centre,
                           int sub, int a);
+/* Hades: the same, the window widened where step / sub is more than 1 (a plane made smaller: Lanczos a at
+ * d / (step / sub), as libplacebo widens a filter that scales down), at most DVBRIDGE_SOURCE_TAPS samples a
+ * position (false beyond) */
+bool dvbridge_source_axis_wide(int *table, int n, double start, double step, int stride, double centre,
+                               int sub, int a);
 /* Whether the source transport scales the part view (x0, y0, x1, y1 of the picture, in luma
  * samples; NULL: the whole picture) of a source_width x source_height picture to width x height:
  * not scaling down on either axis, within 3840x2160. *why: why not. */
@@ -186,6 +191,29 @@ bool dvbridge_source_scale(struct dvbridge_source_packer *packer,
                            unsigned chroma, int source_width, int source_height,
                            const float view[4], int width, int height, int x, int y,
                            const unsigned margins[4], unsigned *scaled_luma);
+/* Hades (V11): a luma that the upscaler's shaders drew from the composed one (dvbridge_render_set_upscaler()):
+ * texture, a GL texture of width x height whose first component holds values as the composed luma holds them
+ * (code / 2^bits), and rect, where the part of the picture that is shown lies in it (x0, y0, x1, y1, in its
+ * samples). */
+struct dvbridge_source_luma {
+    unsigned texture;
+    int width, height;
+    float rect[4];
+};
+/* Whether drawn (NULL: none) can be scaled to width x height: within 8192x8192, its rect within it, and not
+ * made smaller than half (the widened filter's reach) */
+bool dvbridge_source_drawn_luma_fits(const struct dvbridge_source_luma *drawn, int width, int height);
+/* dvbridge_source_scale() with the luma taken from drawn (NULL: the composed luma, the same bytes as
+ * dvbridge_source_scale()): each of its values within [0, code_max] codes, and one that is not a number taken as
+ * 0, rounded to a code, then scaled to width x height by Lanczos 3 (dvbridge_source_axis_wide(): widened where
+ * drawn is larger than that). The chroma as dvbridge_source_scale() scales it. False where
+ * dvbridge_source_drawn_luma_fits() or dvbridge_source_scale_covers() (for the composed picture) does not hold. */
+bool dvbridge_source_scale_from(struct dvbridge_source_packer *packer,
+                                const struct dvbridge_source_params *params, unsigned luma,
+                                unsigned chroma, int source_width, int source_height,
+                                const float view[4], int width, int height, int x, int y,
+                                const unsigned margins[4], const struct dvbridge_source_luma *drawn,
+                                unsigned *scaled_luma);
 
 /* The picture that Kodi draws over, into a 3840x2160 RGBA32F framebuffer: the transport decoded
  * with the chain of its DM header, PQ BT.2020 RGB within [0, 1] (the chroma of an odd pixel halfway
