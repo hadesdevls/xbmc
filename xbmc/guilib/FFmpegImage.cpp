@@ -9,6 +9,7 @@
 
 #include "ServiceBroker.h"
 #include "cores/FFmpeg.h"
+#include "cores/VideoPlayer/DVDDemuxers/StreamGroupStreams.h"
 #include "guilib/ImageHdrMetadata.h"
 #include "guilib/Texture.h"
 #include "pictures/HdrGainMapHeif.h"
@@ -675,12 +676,14 @@ AVFrame* CFFmpegImage::ExtractTileGridFrame()
   }
 
   // FFmpeg 7.x gives a tile's number here, not its stream's, so a tile used twice runs past them
+  // (Hades: the group's streams read from its entries, as FFmpeg 9.1 lists them: an entry that is a
+  // group of its own is no tile)
   for (unsigned int i = 0; i < grid->nb_tiles; ++i)
   {
-    if (grid->offsets[i].idx >= m_tileGrid->nb_streams)
+    if (!KODI::STREAMGROUP::Stream(m_tileGrid, grid->offsets[i].idx))
     {
       CLog::LogF(LOGERROR, "Tile {} refers to stream {} of {}", i, grid->offsets[i].idx,
-                 m_tileGrid->nb_streams);
+                 KODI::STREAMGROUP::Size(m_tileGrid));
       return nullptr;
     }
   }
@@ -697,7 +700,7 @@ AVFrame* CFFmpegImage::ExtractTileGridFrame()
     // a tile may be placed more than once
     for (unsigned int i = 0; !failed && i < grid->nb_tiles; ++i)
     {
-      const AVStream* stream = m_tileGrid->streams[grid->offsets[i].idx];
+      const AVStream* stream = KODI::STREAMGROUP::Stream(m_tileGrid, grid->offsets[i].idx);
       if (stream->index != pkt->stream_index)
         continue;
 
@@ -739,9 +742,15 @@ AVFrame* CFFmpegImage::ExtractTileGridFrame()
   }
 
 #if LIBAVFORMAT_VERSION_INT >= AV_VERSION_INT(61, 9, 100)
-  // irot/imir of a grid apply to the grid, not its tiles
+  // irot/imir of a grid apply to the grid, not its tiles (Hades: FFmpeg 9.1 gives them to the
+  // group, and to the grid only as a deprecated copy)
+#if LIBAVFORMAT_VERSION_INT >= AV_VERSION_INT(63, 10, 100)
+  const AVPacketSideData* sideData{av_packet_side_data_get(
+      m_tileGrid->coded_side_data, m_tileGrid->nb_coded_side_data, AV_PKT_DATA_DISPLAYMATRIX)};
+#else
   const AVPacketSideData* sideData{av_packet_side_data_get(
       grid->coded_side_data, grid->nb_coded_side_data, AV_PKT_DATA_DISPLAYMATRIX)};
+#endif
   AVFrameSideData* matrix{
       sideData ? av_frame_new_side_data(canvas, AV_FRAME_DATA_DISPLAYMATRIX, sideData->size)
                : nullptr};
