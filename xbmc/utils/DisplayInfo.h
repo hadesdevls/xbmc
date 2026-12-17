@@ -63,7 +63,36 @@ struct DolbyVideoBlock
   unsigned int dmVersion = 0; //!< display management version (version 1 and 2 blocks)
   bool standard = false; //!< Dolby Vision Standard with the Dolby vendor InfoFrame
   bool at2160p60 = false;
+
+  //! Hades: Dolby Vision Low-Latency (source-led), read for information only (nothing decides by
+  //! it). The source maps the picture to the display described below and sends it as YCbCr 4:2:2
+  //! 12-bit with the low-latency bit of the Dolby vendor InfoFrame. A version 2 block of 12 bytes
+  //! or more always has it (its interface field adds the Standard mode and LL-HDMI to it); a
+  //! 12-byte version 1 block has it with the low-latency field 1, the value that also means the
+  //! Dolby vendor InfoFrame for the Standard mode.
+  bool lowLatency = false;
+  //! Version 2, interface 1 or 3: also LL-HDMI, low latency as RGB or YCbCr 4:4:4 at the depth of
+  //! lowLatency444Bits (libdisplay-info names the two fields mode_low_latency_hdmi and yuv444)
+  bool lowLatencyHdmi = false;
+  unsigned int lowLatency444Bits = 0; //!< version 2: 0 (none, or the reserved value), 10 or 12
+  bool yuv422At12Bits = false; //!< versions 1 and 2: the YUV 4:2:2 12-bit bit of the block
+  bool globalDimming = false; //!< versions 1 and 2
+  bool backlightControl = false; //!< version 2: the source may send backlight metadata
+  unsigned int backlightMinNits = 0; //!< version 2: 25, 50, 75 or 100 cd/m2
+  //! The display the source maps to: its black and its peak. Version 2 gives them as 12-bit PQ
+  //! signal levels (targetMinPq, targetMaxPq); version 1 in cd/m2 (targetMinPq and targetMaxPq 0).
+  unsigned int targetMinPq = 0;
+  unsigned int targetMaxPq = 0;
+  double targetMinNits = 0; //!< version 1 only; for version 2, PqLevelToNits(targetMinPq)
+  double targetMaxNits = 0; //!< version 1 only; for version 2, PqLevelToNits(targetMaxPq)
+  //! Its primaries, CIE 1931 xy of red, green and blue (version 2, and version 1 in its 12-byte
+  //! form), all 0 when not read
+  double redX = 0, redY = 0, greenX = 0, greenY = 0, blueX = 0, blueY = 0;
 };
+
+//! Hades: cd/m2 of a 12-bit PQ signal level (SMPTE ST 2084 EOTF of level / 4095), as the Dolby
+//! VSVDB gives the black and the peak of its target display
+double PqLevelToNits(unsigned int level);
 
 class CDisplayInfo
 {
@@ -105,6 +134,12 @@ public:
   {
     return m_dolbyVideo.valid && !m_dolbyVideo.standard && m_dolbyVideo.version < 2;
   }
+  //! Hades: the display takes Dolby Vision Low-Latency (DolbyVideoBlock::lowLatency), with or
+  //! without the Standard mode. Read for information only.
+  bool SupportsLowLatencyDolbyVision() const
+  {
+    return m_dolbyVideo.valid && m_dolbyVideo.lowLatency;
+  }
   //! Dolby Vision Low-Latency only: a version 2 block of 12 bytes or more without the Standard
   //! interface, what a TV input in its game mode advertises.
   bool SupportsLowLatencyDolbyVisionOnly() const
@@ -112,6 +147,8 @@ public:
     return m_dolbyVideo.valid && !m_dolbyVideo.standard && m_dolbyVideo.version == 2 &&
            m_dolbyVideo.length >= 11;
   }
+  //! Hades: the Dolby VSVDB as it was read (valid false without exactly one in valid EDID blocks)
+  const DolbyVideoBlock& GetDolbyVideoBlock() const { return m_dolbyVideo; }
   //! An HDR TV input in its HDMI 1.4 compatibility mode (LG "HDMI Deep Colour" off, and the like
   //! of other makers): the EDID offers 2160p at 50 and 60 Hz only as YCbCr 4:2:0 and has no HDMI
   //! Forum block, although an HDR TV has inputs for the full HDMI 2.0 rate.
