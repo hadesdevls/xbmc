@@ -29,7 +29,8 @@
  * Here the new list is made apart, whole (the entries before firstCustom as they were, then the
  * resolutions of the display, the desktop entry a copy of one of them), and then takes the place
  * of the one before, which is kept, not freed: a reference into it stays valid, of the list
- * before. The caller holds the lock of the list around this.
+ * before. The caller holds the lock of the list around this, and lets a list before go once it
+ * can no longer be read (utils/RetiredKept.h).
  *
  * Only what is done is here, with nothing of Kodi in it, so that it can be tested by itself.
  */
