@@ -6396,3 +6396,15 @@ msgstr "Como dicen los ajustes (sin Dolby Vision nativo en 3D)"
 msgctxt "#54927"
 msgid "Dolby Vision is not sent in 3D: each view is rebuilt"
 msgstr "en 3D no se envía Dolby Vision: cada vista se reconstruye"
+
+#: xbmc/cores/VideoPlayer/VideoPlayer.cpp
+#. Hades: heading of a notification while a video buffers: its network source sends less than the video takes (core #62869)
+msgctxt "#54928"
+msgid "The source is slower than this video"
+msgstr "La fuente es más lenta que este video"
+
+#: xbmc/cores/VideoPlayer/VideoPlayer.cpp
+#. Hades: notification while a video buffers: what the source sends and what the video takes on average, in Mbit/s (core #62870)
+msgctxt "#54929"
+msgid "It sends {} Mbit/s; this video takes {} Mbit/s. Playback stops now and then to wait for it."
+msgstr "Envía {} Mbit/s y este video necesita {} Mbit/s. La reproducción se detiene a ratos para esperarla."
