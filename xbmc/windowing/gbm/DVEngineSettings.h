@@ -86,6 +86,8 @@ struct CDVEngineSettings
     int composer = 0;
     int transport = 0;
     bool keepRepeats = true;
+    //! videoscreen.hadesdvnotrims, the other way round
+    bool trims = true;
   };
   //! What advancedsettings.xml says (its defaults: nothing)
   struct Advanced
@@ -106,6 +108,10 @@ struct CDVEngineSettings
   //! the pictures that the source transport covers go out so (else all converted)
   bool sourceTransport = true;
   bool keepRepeats = true;
+  //! the display is sent the trims of the metadata (levels 2 and 8, and 10, the targets of level
+  //! 8): a setting of the Dolby Vision group (videoscreen.hadesdvnotrims), not of the engine, that
+  //! a native output takes with them when it starts
+  bool trims = true;
   // what advancedsettings.xml decided, for the log
   bool aheadByAdvanced = false;
   bool stepByAdvanced = false;
@@ -142,6 +148,7 @@ struct CDVEngineSettings
     s.sourceTransport = read.transport != static_cast<int>(Transport::BT2020);
     s.keepRepeats = read.keepRepeats && advanced.keepRepeats;
     s.keepRepeatsByAdvanced = !advanced.keepRepeats;
+    s.trims = read.trims;
     return s;
   }
 
@@ -188,6 +195,8 @@ struct CDVEngineSettings
     text += keepRepeats ? "kept on the screen" : "drawn again";
     if (keepRepeatsByAdvanced)
       text += " (advancedsettings.xml: dvkeeprepeats)";
+    if (!trims)
+      text += "; the display is sent no trims (levels 2, 8 and 10 of the metadata left out)";
     if (!PathKept() || !StepKept())
       text += "; nothing that is measured in this video is kept";
     return text;
