@@ -29,6 +29,7 @@ extern "C"
 #include <libavutil/dict.h>
 #include <libavutil/mathematics.h>
 #include <libavutil/mem.h>
+#include <libavutil/pixdesc.h>
 }
 
 namespace
@@ -166,6 +167,17 @@ int CDVLayerMerge::LengthSize(const AVCodecParameters* parameters)
 bool CDVLayerMerge::IsConfigurationRecord(const uint8_t* data, int size)
 {
   return data && size >= 23 && size <= RECORD_MAX && data[0] == 1;
+}
+
+int CDVLayerMerge::Depth(const AVCodecParameters* parameters)
+{
+  if (!parameters)
+    return 0;
+  // (the format of its pictures, as libavformat found it in their parameter sets)
+  if (const AVPixFmtDescriptor* format =
+          av_pix_fmt_desc_get(static_cast<AVPixelFormat>(parameters->format)))
+    return format->comp[0].depth;
+  return parameters->bits_per_raw_sample > 0 ? parameters->bits_per_raw_sample : 0;
 }
 
 uint8_t CDVLayerMerge::Level(int width, int height, AVRational rate)
@@ -519,6 +531,19 @@ CDVLayerMerge::Layers CDVLayerMerge::Find(AVFormatContext* context, unsigned int
   layers.record.bl_present_flag = 1;
   layers.record.dv_bl_signal_compatibility_id = 6;
   layers.record.dv_md_compression = AV_DOVI_COMPRESSION_NONE;
+  // Hades: what the RPUs of the second track are held to (Verification)
+  layers.baseDepth = Depth(b);
+  // ... and the record of the first track with the RPUs alone: profile 8.1, the one of an HDR10
+  // base (where the first track says another colour, HLG or SDR, the pair is joined with its
+  // layer, as the record above has it: that is what it was before, and how it was drawn)
+  const bool hdr10 = b->color_primaries == AVCOL_PRI_BT2020 && b->color_trc == AVCOL_TRC_SMPTE2084;
+  const bool unsaid =
+      b->color_primaries == AVCOL_PRI_UNSPECIFIED && b->color_trc == AVCOL_TRC_UNSPECIFIED;
+  layers.rpuJoin = hdr10 || unsaid;
+  layers.rpuRecord = layers.record;
+  layers.rpuRecord.dv_profile = 8;
+  layers.rpuRecord.el_present_flag = 0;
+  layers.rpuRecord.dv_bl_signal_compatibility_id = 1;
   layers.result = Layers::Result::JOINED;
   return layers;
 }
@@ -609,6 +634,11 @@ void CDVLayerMerge::Configure(const Layers& layers)
   m_base.lengthSize = layers.baseLengthSize;
   m_enhancement.lengthSize = layers.enhancementLengthSize;
   m_fromPresentation = !layers.decodingTimes;
+  // Hades: what the RPUs of the second track are held to, and the records of the pair
+  m_baseDepth = layers.baseDepth;
+  m_record = layers.record;
+  m_rpuRecord = layers.rpuRecord;
+  m_rpuJoin = layers.rpuJoin;
   // (decided once for the pair: the same pair found again keeps what its packets said)
   if (layers.verified)
     m_verification = Verification::VERIFIED;
@@ -627,12 +657,16 @@ void CDVLayerMerge::Restart()
   m_verifyLayer = 0;
   m_verifyBase = 0;
   m_layerRpu = false;
+  m_layerResidual = false;
+  m_rpuOnly = false;
+  m_refusal = "";
 }
 
 // For an unverified pair (Layers::verified): the first packets of the first track must have no
 // RPU and no units of an enhancement layer (it would be a Dolby Vision stream of its own), and one
 // of the first VERIFY_PACKETS of the second track must have the RPU of a dual-layer stream, and
-// no units of type 63.
+// no units of type 63. Hades: an RPU for a base of another bit depth refuses the pair, and one
+// that uses no enhancement layer can make it a pair of the RPUs alone (Verification).
 void CDVLayerMerge::Verify(const AVPacket* packet, bool enhancement)
 {
   if (m_verification != Verification::PENDING)
@@ -643,17 +677,41 @@ void CDVLayerMerge::Verify(const AVPacket* packet, bool enhancement)
   if (!enhancement)
   {
     if (probe.rpu || probe.layer)
+    {
       m_verification = Verification::REFUSED;
+      m_refusal = "the first packets of the first track have an RPU or units of an enhancement "
+                  "layer of their own";
+    }
     else if (m_verifyBase < VERIFY_PACKETS)
       ++m_verifyBase;
   }
   else if (probe.rpu && !probe.layer && probe.rpu_profile == 1)
-    m_layerRpu = true;
+  {
+    if (m_baseDepth > 0 && probe.bl_bit_depth != static_cast<unsigned int>(m_baseDepth))
+    {
+      m_verification = Verification::REFUSED;
+      m_refusal = "the RPUs of the second track are made for a base layer of another bit depth "
+                  "than the first track has, and no picture would be drawn from them";
+    }
+    else
+    {
+      m_layerRpu = true;
+      m_layerResidual |= !probe.residual_disabled;
+    }
+  }
   else if (++m_verifyLayer >= VERIFY_PACKETS && !m_layerRpu)
+  {
     m_verification = Verification::REFUSED;
+    m_refusal = "no RPU in the first packets of the second track";
+  }
 
   if (m_verification == Verification::PENDING && m_layerRpu && m_verifyBase > 0)
+  {
+    // (RPUs that use no enhancement layer, over a base in the colour of HDR10 or in none: their
+    // pictures are no enhancement layer of the first track, the RPUs are joined alone)
     m_verification = Verification::VERIFIED;
+    m_rpuOnly = !m_layerResidual && m_rpuJoin;
+  }
   m_verifyDone = m_verification != Verification::PENDING;
 }
 
@@ -887,7 +945,8 @@ bool CDVLayerMerge::Append(AVPacket* base,
                            const uint8_t* enhancement,
                            size_t size,
                            int baseLengthSize,
-                           int enhancementLengthSize)
+                           int enhancementLengthSize,
+                           bool rpuOnly)
 {
   if (!base || base->size < 0 || !enhancement || size == 0 || baseLengthSize < 0 ||
       baseLengthSize > 4 || enhancementLengthSize < 0 || enhancementLengthSize > 4)
@@ -904,6 +963,8 @@ bool CDVLayerMerge::Append(AVPacket* base,
                    {
                      const unsigned int type = (unit[0] >> 1) & 0x3f;
                      wrapped |= type == NAL_WRAPPED;
+                     if (rpuOnly && type != NAL_RPU)
+                       return;
                      const size_t body = (type == NAL_RPU ? 0 : sizeof(WRAP)) + length;
                      fits &= body <= most;
                      extra += prefix + body;
@@ -911,6 +972,9 @@ bool CDVLayerMerge::Append(AVPacket* base,
       wrapped || !fits)
     return false;
 
+  // (Hades: RPUs alone, an access unit without one: the base packet goes as it is)
+  if (rpuOnly && extra == 0)
+    return true;
   if (extra == 0 ||
       extra > static_cast<size_t>(std::numeric_limits<int>::max() - AV_INPUT_BUFFER_PADDING_SIZE) -
                   static_cast<size_t>(base->size))
@@ -922,9 +986,11 @@ bool CDVLayerMerge::Append(AVPacket* base,
 
   uint8_t* out = base->data + before;
   ForEachUnit(enhancement, size, enhancementLengthSize,
-              [&out, baseLengthSize](const uint8_t* unit, size_t length)
+              [&out, baseLengthSize, rpuOnly](const uint8_t* unit, size_t length)
               {
                 const unsigned int type = (unit[0] >> 1) & 0x3f;
+                if (rpuOnly && type != NAL_RPU)
+                  return;
                 const size_t body = (type == NAL_RPU ? 0 : sizeof(WRAP)) + length;
                 if (baseLengthSize)
                 {
@@ -1293,6 +1359,7 @@ bool CDVLayerMerge::Pop(AVPacket* packet, bool end)
     // what the first packets would say did not come: no pair
     m_verification = Verification::REFUSED;
     m_verifyDone = true;
+    m_refusal = "what the first packets of the two tracks would say did not come";
   }
   if (m_verification == Verification::REFUSED)
     return PopRefused(packet);
@@ -1358,10 +1425,12 @@ bool CDVLayerMerge::Pop(AVPacket* packet, bool end)
     m_enhancement.waiting.erase(m_enhancement.waiting.begin(), match + 1);
 
     if (Append(base.packet, enhancement->data, static_cast<size_t>(std::max(enhancement->size, 0)),
-               m_base.lengthSize, m_enhancement.lengthSize))
+               m_base.lengthSize, m_enhancement.lengthSize, m_rpuOnly))
     {
       m_counts.joined++;
-      AttachLayerTime(base.packet, enhancement->pts);
+      // (Hades: RPUs alone have no enhancement picture to be paired with)
+      if (!m_rpuOnly)
+        AttachLayerTime(base.packet, enhancement->pts);
     }
     else
     {

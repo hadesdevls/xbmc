@@ -74,6 +74,7 @@ static void probe_rpu_header(const uint8_t *rpu, size_t n, bool layer,
     out->bl_full_range = full_range;
     out->el_resampling = el_resampling;
     out->residual_disabled = disabled;
+    out->bl_bit_depth = (unsigned)bl + 8;
     /* ff_dovi_guess_profile_hevc() */
     if (rpu_profile == 0 && full_range)
         out->profile = 5;
