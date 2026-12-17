@@ -62,6 +62,7 @@
 #include "settings/lib/Setting.h"
 #endif
 #ifdef HAVE_DVBRIDGE
+#include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "windowing/gbm/DVEngineSettings.h"
 #endif
 #ifdef HAVE_GBM
@@ -78,7 +79,8 @@ namespace
 {
 // Hades: settings that were booleans, taken over by settings with more values
 // (settings/SettingTakeOver.h), whose booleans stay, hidden, as earlier builds read them: two of
-// native Dolby Vision output, and "Video at its own rate with VRR"
+// native Dolby Vision output, "Play HDR10+ videos as Dolby Vision" and "Video at its own rate with
+// VRR"
 struct HadesTakeOver
 {
   const char* mode;
@@ -97,6 +99,10 @@ std::vector<HadesTakeOver> HadesTakeOvers()
   takeOvers.push_back({CSettings::SETTING_VIDEOSCREEN_HADESDVSTEPMODE,
                        CSettings::SETTING_VIDEOSCREEN_HADESDVSTEPDOWN,
                        CDVEngineSettings::StepFromOld, CDVEngineSettings::StepToOld});
+  // (1.2.3: the boolean of earlier builds, on: "where the display has no HDR10+", as it did)
+  takeOvers.push_back({CSettings::SETTING_VIDEOSCREEN_HADESDVFROMHDR10PLUSMODE,
+                       CSettings::SETTING_VIDEOSCREEN_HADESDVFROMHDR10PLUS,
+                       DVBRIDGE::Hdr10PlusModeFromOld, DVBRIDGE::Hdr10PlusModeToOld});
 #endif
 #ifdef HAVE_GBM
   // (the boolean of the 1.1 test builds: on was "Always", off was off)

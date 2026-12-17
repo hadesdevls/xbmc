@@ -26976,16 +26976,16 @@ msgctxt "#60921"
 msgid "Dolby Vision films carry the colourist's trims: small corrections that say how each scene should look on a display of a few given peak brightnesses (100, 600 or 1000 nits, for instance). When your TV does Dolby Vision itself (native output), the TV applies the trims on its own, and this decides whether they are sent to it. Off (the usual): they are sent. On: they are not; turn it on only if the TV shows washed-out blacks or wrong colours because of them, as some projectors do. Where LibreELEC Hades adjusts Dolby Vision to your display itself (shown as HDR10 adjusted to the display, as SDR, or in Low-Latency), it applies the trims only if \"Dolby Vision: apply the trims when adjusting to your display\" is on, and never while this is on. Applies from the next video."
 msgstr ""
 
-#. Hades: label of setting "videoscreen.hadesdvfromhdr10plus" (group "Dolby Vision")
+#. Hades: label of setting "videoscreen.hadesdvfromhdr10plusmode" (group "Dolby Vision")
 #: system/settings/settings.xml
 msgctxt "#60922"
 msgid "Play HDR10+ videos as Dolby Vision"
 msgstr ""
 
-#. Hades: help of setting "videoscreen.hadesdvfromhdr10plus"
+#. Hades: help of setting "videoscreen.hadesdvfromhdr10plusmode"
 #: system/settings/settings.xml
 msgctxt "#60923"
-msgid "For a TV that supports Dolby Vision but not HDR10+. An HDR10+ video is sent as Dolby Vision, with metadata made from its own HDR10+ data, scene by scene (the peak and the average brightness of each scene). The picture is the same HDR10 picture. What does not carry over from HDR10+: the tone curve and the target display that the studio chose, its saturation weight and its windows; in Dolby Vision Low-Latency (game mode), where Hades adapts each picture to the TV itself, the studio's tone curve is applied. Dolby Vision videos, HDR10 videos without HDR10+ and displays that take HDR10+ are not affected. Off by default. Takes effect from the next video."
+msgid "Sends HDR10+ videos as Dolby Vision to a TV that supports Dolby Vision, with metadata made from their own HDR10+ data, scene by scene (the peak and the average brightness of each scene). The picture is the same HDR10 picture. What does not carry over from HDR10+: the tone curve and the target display that the studio chose, its saturation weight and its windows; in Dolby Vision Low-Latency (game mode), where Hades adapts each picture to the TV itself, the studio's tone curve is applied. Off (the default): HDR10+ videos go out as HDR10+, or as HDR10 to a TV without HDR10+. Where the display has no HDR10+: only to a TV that supports Dolby Vision but not HDR10+, which would otherwise get plain HDR10. Always: also to a TV that supports both, if you prefer Dolby Vision. On such a TV the video's own HDR10+ is the more faithful picture, because the studio's tone curve, target display and windows do not carry over to Dolby Vision, so \"Where the display has no HDR10+\" is the recommended choice. Dolby Vision videos and HDR10 videos without HDR10+ are not affected. Takes effect from the next video."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesdvfromhdr10" (group "Dolby Vision")
@@ -29045,4 +29045,10 @@ msgstr ""
 #: system/settings/settings.xml
 msgctxt "#62876"
 msgid "Where the processor does not keep up"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvfromhdr10plusmode": only where the display has no HDR10+ (Off and Always are Kodi's #351 and #20422); translated in Estuary (#54968)
+#: system/settings/settings.xml
+msgctxt "#62877"
+msgid "Where the display has no HDR10+"
 msgstr ""

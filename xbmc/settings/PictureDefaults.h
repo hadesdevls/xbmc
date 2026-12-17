@@ -51,7 +51,9 @@ enum Scope : unsigned
   //! as Kodi plays it, as SDR...) or the video does not go out as Dolby Vision, it changes nothing,
   //! and putting it back would change nothing either.
   MADE_DV_HDR10 = 16, //!< measured from an HDR10 picture (videoscreen.hadesdvfromhdr10)
-  MADE_DV_HDR10PLUS = 32, //!< made from the video's HDR10+ (videoscreen.hadesdvfromhdr10plus)
+  //! made from the video's HDR10+ (videoscreen.hadesdvfromhdr10plusmode: where the display has no
+  //! HDR10+, and always, which changes the picture from the film the same way)
+  MADE_DV_HDR10PLUS = 32,
   MADE_DV_HLG = 64, //!< an HLG picture converted to PQ and measured (videoscreen.hadeshlgasdv)
 };
 
@@ -111,7 +113,7 @@ inline const std::vector<Entry>& Entries()
       {"videoscreen.hadeshdr10scenes", HDR10, 1, 54441, "mapped scene by scene"},
       {"videoscreen.hadeshdr10limiton", HDR10, 1, 54442, "peak told limited"},
       {"videoscreen.hadesdvfromhdr10", MADE_DV_HDR10, 1, 54443, "made Dolby Vision"},
-      {"videoscreen.hadesdvfromhdr10plus", MADE_DV_HDR10PLUS, 1, 54443, "made Dolby Vision"},
+      {"videoscreen.hadesdvfromhdr10plusmode", MADE_DV_HDR10PLUS, ANY_VALUE, 54443, "made Dolby Vision"},
       {"videoscreen.hadeshlgasdv", MADE_DV_HLG, 1, 54443, "made Dolby Vision"},
   };
   return entries;

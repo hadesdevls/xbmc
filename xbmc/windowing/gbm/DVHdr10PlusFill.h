@@ -18,7 +18,7 @@ namespace GBM
 {
 
 /*!
- * \brief Hades: HDR10+ sent as Dolby Vision (videoscreen.hadesdvfromhdr10plus) where the stream's
+ * \brief Hades: HDR10+ sent as Dolby Vision (videoscreen.hadesdvfromhdr10plusmode) where the stream's
  *        own statistics are missing: the scenes without them get a level 1 block measured from the
  *        picture, as HDR10 measured as Dolby Vision (videoscreen.hadesdvfromhdr10,
  *        dvbridge_measured.h) makes one, and the display stays in Dolby Vision

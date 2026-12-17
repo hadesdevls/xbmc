@@ -1806,7 +1806,7 @@ std::string CDVDDemuxFFmpeg::FindHdr10Plus(int index, bool& seen)
 
 // Hades: a HEVC stream that no Dolby Vision record declares, whose packets bring no RPU, and whose HDR10+
 // metadata are to be sent as Dolby Vision (DVBRIDGE::Hdr10PlusAsDolbyVision(),
-// videoscreen.hadesdvfromhdr10plus): the first access unit that can make it so (CDVHdr10Plus) makes it Dolby
+// videoscreen.hadesdvfromhdr10plusmode): the first access unit that can make it so (CDVHdr10Plus) makes it Dolby
 // Vision of profile 8.1 from here on, and the decoder makes the metadata of each of its pictures from that
 // picture's own HDR10+ metadata. Anything else stays as it is.
 void CDVDDemuxFFmpeg::ProbeHdr10Plus(CDemuxStream* stream,
