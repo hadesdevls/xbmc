@@ -694,6 +694,14 @@ private:
   //! A GUI white setting whose LUTs could not be created: not tried again until the setting returns
   //! to the value in use
   int m_compositeWhiteFailed{0};
+  //! Hades: ... with this tone curve (videoscreen.hadesguicurve; -1: none failed)
+  float m_compositeGammaFailed{-1.0f};
+  //! Hades: what the GUI goes out as in HDR (PQ or HLG, its white, its tone curve), told in the log when
+  //! it is not what was told last (TellGuiComposite(), from SetGuiCompositing() and BeginGuiComposite())
+  void TellGuiComposite();
+  int m_compositeToldPQ{-1};
+  int m_compositeToldWhite{-1};
+  float m_compositeToldGamma{-1.0f};
   //! Hades: publish what the display and the audio output are sent, and the load of the
   //! system, as hades.out.*, hades.audio.*, hades.video.* and hades.sys.* properties of the Home
   //! window, for the overview page of the player information. Only while that dialog is visible,

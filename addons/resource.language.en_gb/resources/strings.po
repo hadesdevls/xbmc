@@ -27940,3 +27940,33 @@ msgstr ""
 msgctxt "#42241"
 msgid "The PC could not be set to start Windows next, so it was not restarted. Nothing was changed. To go to Windows, restart and choose it in the boot menu of the PC."
 msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadesguicurve"; translated in Estuary (#34190)
+msgctxt "#42190"
+msgid "GUI and subtitle gamma in HDR"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadesguicurve"; translated in Estuary (#34191)
+msgctxt "#42191"
+msgid "How the dark and middle greys of the menus, the on-screen controls and the subtitles (except image subtitles made for HDR) look while the TV is in HDR or Dolby Vision. BT.1886 shows them as a TV shows the same menus in SDR, the way ITU-R BT.2408 puts SDR into HDR. 2.2 matches a TV or monitor set to gamma 2.2. sRGB is Kodi's own curve: the darkest greys look lighter than in SDR. White, full colours and the video itself never change."
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: option of setting "videoscreen.hadesguicurve" (the default); translated in Estuary (#34192)
+msgctxt "#42192"
+msgid "BT.1886 (as a TV shows SDR)"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: option of setting "videoscreen.hadesguicurve"; translated in Estuary (#34193)
+msgctxt "#42193"
+msgid "2.2"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: option of setting "videoscreen.hadesguicurve"; translated in Estuary (#34194)
+msgctxt "#42194"
+msgid "sRGB (Kodi)"
+msgstr ""

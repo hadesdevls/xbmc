@@ -699,6 +699,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // Hades: a video at its own rate with VRR (System > Display): label, help
   if (labelId == 42142 || labelId == 42143)
     return CGUIUtils::GetHadesString(labelId, 34142 + (labelId - 42142));
+  // Hades: the tone curve of the GUI in HDR (System > Display): label, help, options
+  if (labelId >= 42190 && labelId <= 42194)
+    return CGUIUtils::GetHadesString(labelId, 34190 + (labelId - 42190));
   // Hades: the graphics card kept at full speed while HD audio plays through: label, help
   if (labelId == 41850 || labelId == 41851)
     return CGUIUtils::GetHadesString(labelId, 32950 + (labelId - 41850));

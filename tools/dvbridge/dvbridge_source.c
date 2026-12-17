@@ -969,8 +969,9 @@ static const char PACK[] =
 /* Hades: 4 with Kodi's GUI read in place (dvbridge_source_gui_in_place()). What CompositeGui()
  * would composite over the picture of pass 3 is composited here, at each pixel, with the arithmetic
  * of Kodi's composite where fragment shaders have highp (gles_gui_composite.frag, KODI_GUI_EXACT: the
- * sRGB EOTF of IEC 61966-2-1, BT.709 to BT.2020 in linear light, the PQ signal of the GUI white, the
- * coverage squared) and then the blend of its factors (colour a + picture (1 - a); alpha a + 2 (1 -
+ * GUI's tone curve (Hades: gui_gamma, its u_guiGamma: a pure power, or 0 for the sRGB EOTF of IEC
+ * 61966-2-1), BT.709 to BT.2020 in linear light, the PQ signal of the GUI white, the coverage squared)
+ * and then the blend of its factors (colour a + picture (1 - a); alpha a + 2 (1 -
  * a)), from the GUI texture sampled where the composite samples it: the pixel centre of the raster,
  * its last row on the first row of the raster, with the texture's own (bilinear, clamped) filter.
  * Nothing is written into a picture of 32-bit floats: pass 3 (16 bytes a pixel), the composite's
@@ -983,12 +984,17 @@ static const char PACK[] =
 #define GUI_COMPOSITE                                                                             \
     "uniform highp sampler2D gui;\n"                                                              \
     "uniform float gui_peak;\n" /* the GUI white in units of 10000 cd/m2 (Kodi's u_pqPeak) */      \
+    "uniform float gui_gamma;\n" /* Hades: the GUI's tone curve (Kodi's u_guiGamma) */             \
     "const mat3 bt709_to_bt2020 = mat3(0.627403896, 0.069097289, 0.016391439,\n"                  \
     "                                  0.329283038, 0.919540395, 0.088013308,\n"                  \
     "                                  0.043313066, 0.011362316, 0.895595253);\n"                 \
     "vec3 srgb_to_linear(vec3 c)\n"                                                               \
     "{\n"                                                                                         \
     "    return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));\n"   \
+    "}\n"                                                                                         \
+    "vec3 gui_to_linear(vec3 c)\n"                                                                \
+    "{\n"                                                                                         \
+    "    return gui_gamma > 0.0 ? pow(c, vec3(gui_gamma)) : srgb_to_linear(c);\n"                  \
     "}\n"                                                                                         \
     "vec3 gui_pq(vec3 l)\n"                                                                       \
     "{\n"                                                                                         \
@@ -1004,13 +1010,14 @@ static const char PACK[] =
     "    if (g.a == 0.0)\n"                                                                       \
     "        return vec4(0.0, 0.0, 0.0, 2.0);\n"                                                  \
     /* (Hades: a black texel (the shade behind a panel, the border of a subtitle) is light 0, which \
-     * the sRGB EOTF, the matrix and the GUI white leave exactly +0: its PQ signal is gui_pq() of   \
-     * that 0, taken from the texel itself (its red, +0: a value no compiler can fold) and made once \
-     * for the three components: the same function of the same values, without the sRGB EOTF and   \
-     * with two powers of the nine. CroqueMr's composite skips that work for black GUI pixels too.) */ \
+     * the tone curve (any of them), the matrix and the GUI white leave exactly +0: its PQ signal is \
+     * gui_pq() of that 0, taken from the texel itself (its red, +0: a value no compiler can fold)  \
+     * and made once for the three components: the same function of the same values, without the   \
+     * curve and with two powers of the nine. CroqueMr's composite skips that work for black GUI    \
+     * pixels too.) */                                                                            \
     "    vec3 colour = all(equal(g.rgb, vec3(0.0)))\n"                                             \
     "        ? vec3(gui_pq(vec3(g.r)).x)\n"                                                        \
-    "        : gui_pq((bt709_to_bt2020 * srgb_to_linear(clamp(g.rgb, 0.0, 1.0))) * gui_peak);\n"   \
+    "        : gui_pq((bt709_to_bt2020 * gui_to_linear(clamp(g.rgb, 0.0, 1.0))) * gui_peak);\n"    \
     "    float a = g.a * g.a;\n"                                                                  \
     /* (Hades: opaque, a = 1: the picture under it times 1 - a = 0 is nothing; not read) */       \
     "    if (a == 1.0)\n"                                                                          \
@@ -1031,7 +1038,7 @@ static const char PACK[] =
     "        if (black)\n"                                                                        \
     "            colour = vec3(gui_pq(vec3(g.r)).x);\n"                                           \
     "        else\n"                                                                              \
-    "            colour = gui_pq((bt709_to_bt2020 * srgb_to_linear(clamp(g.rgb, 0.0, 1.0))) * gui_peak);\n" \
+    "            colour = gui_pq((bt709_to_bt2020 * gui_to_linear(clamp(g.rgb, 0.0, 1.0))) * gui_peak);\n" \
     "        float a = g.a * g.a;\n"                                                              \
     "        bool opaque = quad_all(a == 1.0);\n"                                                 \
     "        vec4 mixed;\n"                                                                       \
@@ -1880,10 +1887,11 @@ struct dvbridge_source_packer {
     /* Hades: PACK_GUI was made with quad operations (PAIR_CODES, dvbridge_source_quad()) */
     bool quad_gui;
     struct {
-        GLint has_layer, code_max, ycc_inverse, lms_inverse, words, count, flip, gui, peak, tiles,
-            mode, tflip;
+        GLint has_layer, code_max, ycc_inverse, lms_inverse, words, count, flip, gui, peak, gamma,
+            tiles, mode, tflip;
     } g;
-    float inplace_asked, inplace_peak;
+    /* Hades: (and the GUI's tone curve, asked with its white) */
+    float inplace_asked, inplace_peak, inplace_gamma_asked, inplace_gamma;
     bool inplace, inplace_failed;
     unsigned inplace_gui;
     /* Hades: pass 8, its uniforms, the codes that it writes, and the form of pass 4 that takes them
@@ -2389,7 +2397,7 @@ static struct dvbridge_source_packer *create_packer(bool allow_quad)
      * of pass 3, as before */
     {
         static const char *const pack_gui[] = {"has_layer", "code_max", "ycc_inverse",
-            "lms_inverse", "metadata_words", "packet_count", "flip_y", "gui", "gui_peak",
+            "lms_inverse", "metadata_words", "packet_count", "flip_y", "gui", "gui_peak", "gui_gamma",
             "drawn_tiles", "tiles_mode", "tiles_flip"};
         _Static_assert(sizeof(p->g) == COUNT(pack_gui) * sizeof(GLint), "pack_gui uniforms");
         /* (Hades: with quad operations where they are made, else as it is written: PAIR_CODES) */
@@ -3067,10 +3075,15 @@ void dvbridge_source_drawn(struct dvbridge_source_packer *p, unsigned gui, int w
     p->gui_h = known ? height : 0;
 }
 
-void dvbridge_source_gui_in_place(struct dvbridge_source_packer *p, float peak)
+void dvbridge_source_gui_in_place(struct dvbridge_source_packer *p, float peak, float gamma)
 {
-    if (p)
-        p->inplace_asked = isfinite(peak) && peak > 0.0f && peak <= 1.0f ? peak : 0.0f;
+    if (!p)
+        return;
+    /* Hades: a tone curve that Kodi's composite does not take is not composited here: the caller
+     * composites the GUI (as for any peak that is not asked) */
+    const bool curve = gamma == 0.0f || (gamma >= 1.0f && gamma <= 3.0f);
+    p->inplace_asked = curve && isfinite(peak) && peak > 0.0f && peak <= 1.0f ? peak : 0.0f;
+    p->inplace_gamma_asked = curve ? gamma : 0.0f;
 }
 
 bool dvbridge_source_can_gui_in_place(const struct dvbridge_source_packer *p)
@@ -3488,6 +3501,7 @@ bool dvbridge_source_picture(struct dvbridge_source_packer *p,
 {
     /* Hades: (the GUI read in place is asked for this picture only) */
     const float inplace = p ? p->inplace_asked : 0.0f;
+    const float inplace_gamma = p ? p->inplace_gamma_asked : 0.0f;
     if (p) {
         p->tiles_mode = 0;
         p->picture_level = 0;
@@ -3525,6 +3539,7 @@ bool dvbridge_source_picture(struct dvbridge_source_packer *p,
         p->inplace = true;
         p->inplace_gui = gui;
         p->inplace_peak = inplace;
+        p->inplace_gamma = inplace_gamma;
         p->tiles_mode = how;
         return true;
     }
@@ -3703,6 +3718,7 @@ bool dvbridge_source_pack(struct dvbridge_source_packer *p,
         glBindSampler(2, 0);
         glUniform1i(p->g.gui, 2);
         glUniform1f(p->g.peak, p->inplace_peak);
+        glUniform1f(p->g.gamma, p->inplace_gamma);
         glUniform1i(p->g.has_layer, 1);
         const int how = p->tiles_mode ? 3 : 0;
         set_tiles(p, p->g.tiles, p->g.mode, how);
