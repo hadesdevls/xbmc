@@ -30,6 +30,7 @@ extern "C" {
 }
 
 #ifdef HAVE_DVBRIDGE
+#include "UpscalerChoice.h"
 #include "utils/DVBridgeDiagnosticState.h"
 
 struct dvbridge_geometry;
@@ -264,6 +265,47 @@ protected:
   //! pictures in a row that could not be mapped, and the last of them
   unsigned int m_plainFailures = 0;
   unsigned int m_plainFailedSerial = 0;
+
+  // Hades: the upscalers (videoplayer.hadesupscaler*, UpscalerChoice.h, dvbridge_upscale.h). Off by
+  // default: then none of this draws anything, and every picture is drawn as before.
+  //! The upscaler that the settings give this picture (by its size, and whether the file is
+  //! animation), and which setting gave it; KODI::UPSCALER::OFF: Kodi's own scaling
+  int UpscaleMethod(const VideoPicture& picture, KODI::UPSCALER::From* from = nullptr) const;
+  //! The picture is drawn as it is by the bridge, with the upscaler: nothing else of the bridge draws
+  //! it (native Dolby Vision, a reconstruction, a mapping), the settings give it one, it is drawn large
+  //! enough for its shaders to run (KODI::UPSCALER::ShadersRun()), it is progressive and 2D, Kodi's
+  //! brightness and contrast are as they come, and this renderer can give the bridge its planes
+  //! (CanUpscale()). Whether its HDR goes out as HDR (the last condition: a picture that Kodi tone maps
+  //! itself keeps Kodi's way) is decided in Configure(). why: what keeps it from it where a setting
+  //! asks for an upscaler (for the log); nullptr where none does.
+  bool WantsUpscale(const VideoPicture& picture, const char** why = nullptr) const;
+  //! A picture that the bridge maps (to SDR, or adapted to the display) is mapped with the upscaler:
+  //! the settings give it one, and it is drawn large enough for its shaders to run. why: as above.
+  bool WantsMappedUpscale(const VideoPicture& picture, const char** why = nullptr) const;
+  //! Whether this renderer can give the bridge the planes of the picture: a 10-bit 4:2:0 picture of
+  //! the processor, three planes (as for Dolby Vision of the processor); CRendererVAAPIGLES, a VAAPI
+  //! surface of 4:2:0 (NV12, P010, P012, P016)
+  virtual bool CanUpscale(const VideoPicture& picture) const;
+  //! Draw the picture of buffer idx as it is, with the upscaler, by the bridge
+  //! \return as RenderPlainMapping(): 1 this picture, 0 the one before it, -1 nothing
+  virtual int RenderUpscaled(int idx);
+  //! The colour of the picture of buffer idx as the bridge takes it for that: an SDR picture by its
+  //! matrix and primaries (those that Kodi's shaders take for it), an HDR one by its transfer and its
+  //! static metadata (as RenderPlainMapping()), into plain
+  void UpscaleColourOf(int idx, dvbridge_plain& plain) const;
+  //! The pictures of this video are drawn so (Configure())
+  std::atomic<bool> m_upscaled{false};
+  //! WantsUpscale(), WantsMappedUpscale() and UpscaleMethod() when the renderer was configured: a
+  //! change of one of them (the settings, the place on the screen, a failure) configures it again
+  std::atomic<bool> m_upscaleAsked{false};
+  std::atomic<bool> m_upscaleMappedAsked{false};
+  std::atomic<int> m_upscaleMethodAsked{0};
+  //! The size the picture is drawn at (ManageRenderArea(), render thread), for ShadersRun()
+  std::atomic<float> m_upscaleDestWidth{0.0f};
+  std::atomic<float> m_upscaleDestHeight{0.0f};
+  //! pictures in a row that could not be drawn so, and the last of them
+  unsigned int m_upscaleFailures = 0;
+  unsigned int m_upscaleFailedSerial = 0;
 #endif
   virtual void AfterRenderHook(int idx) {}
 

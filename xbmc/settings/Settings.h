@@ -124,6 +124,10 @@ public:
   static constexpr auto SETTING_VIDEOPLAYER_RENDERMETHOD = "videoplayer.rendermethod";
   static constexpr auto SETTING_VIDEOPLAYER_HQSCALERS = "videoplayer.hqscalers";
   static constexpr auto SETTING_VIDEOPLAYER_HQSCALERPRECISION = "videoplayer.hqscalerprecision";
+  //! Hades: the upscalers (UpscalerChoice.h): for videos of 1080p and above, smaller ones, animation
+  static constexpr auto SETTING_VIDEOPLAYER_HADESUPSCALERHD = "videoplayer.hadesupscalerhd";
+  static constexpr auto SETTING_VIDEOPLAYER_HADESUPSCALERSD = "videoplayer.hadesupscalersd";
+  static constexpr auto SETTING_VIDEOPLAYER_HADESUPSCALERANIME = "videoplayer.hadesupscaleranime";
   static constexpr auto SETTING_VIDEOPLAYER_USESUPERRESOLUTION = "videoplayer.usesuperresolution";
   static constexpr auto SETTING_VIDEOPLAYER_HIGHPRECISIONPROCESSING = "videoplayer.highprecision";
   static constexpr auto SETTING_VIDEOPLAYER_USEMEDIACODEC = "videoplayer.usemediacodec";

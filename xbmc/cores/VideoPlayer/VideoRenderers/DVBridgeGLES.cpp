@@ -377,6 +377,8 @@ CDVBridgeGLES::~CDVBridgeGLES()
   dvbridge_gl_copier_destroy(m_copier);
   dvbridge_gl_eos_destroy(m_eos);
   dvbridge_renderer_destroy(m_renderer);
+  // Hades: the upscaler's shaders, of this GPU (after the renderer that drew with them)
+  dvbridge_upscale_free(&m_upscaler);
   av_free(m_graphics);
   if (m_gl)
     pl_tex_destroy(m_gl->gpu, &m_scanout);
@@ -2334,6 +2336,11 @@ bool CDVBridgeGLES::InitializeConversion(bool allowSoftware)
   params.egl_display = eglGetCurrentDisplay();
   params.egl_context = eglGetCurrentContext();
   params.allow_software = allowSoftware;
+  // Hades: the GPU time of each pass, as for native output (Initialize()), where advancedsettings.xml
+  // asks for it (dvpasstimes): for the line of the pictures drawn with an upscaler
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const bool passTimes = component && component->GetAdvancedSettings()->m_videoDVPassTimes;
+  params.gles_timer_queries = passTimes;
   if (params.egl_context == EGL_NO_CONTEXT)
     return Fail("egl-context");
   // Kodi goes on drawing its frame after this, and libplacebo changes the GL state when it
@@ -2354,6 +2361,11 @@ bool CDVBridgeGLES::InitializeConversion(bool allowSoftware)
   UseShaderCache();
   m_conversion = true;
   m_renderer = dvbridge_renderer_create_hdr10(m_gl->gpu, m_log);
+  if (passTimes && m_renderer)
+  {
+    dvbridge_render_time_passes(m_renderer, true);
+    m_passTimes = true;
+  }
   UseGamutAheadSetting();
   UseComposerSetting();
   UseGamutSetting();
@@ -2592,6 +2604,39 @@ bool CDVBridgeGLES::PreparePlain(const Layer& base,
   if (m_failures.Count())
     m_failures.Reset();
   m_convertDrawn = true;
+  return true;
+}
+
+bool CDVBridgeGLES::SetUpscaler(int method, std::string& why)
+{
+  why.clear();
+  if (method == m_upscaler.method)
+    return true; // (loaded, or none asked for and none set)
+  if (!m_conversion || !m_renderer || !m_gl)
+  {
+    why = "the bridge that draws the pictures is not set up";
+    return method == DVBRIDGE_UPSCALE_OFF;
+  }
+  // (libplacebo makes the textures of the shaders, the look-up table of RAVU among them, while it
+  // reads them: the GL state of Kodi's frame is kept)
+  const CKeptGLState kept;
+  dvbridge_render_set_upscaler(m_renderer, nullptr);
+  dvbridge_upscale_free(&m_upscaler);
+  if (method == DVBRIDGE_UPSCALE_OFF)
+    return true;
+  const std::string folder = CSpecialProtocol::TranslatePath("special://xbmc/system/hades/upscalers");
+  char text[512] = {};
+  TakeStaleGLErrors("the upscaler is loaded");
+  if (!dvbridge_upscale_load(&m_upscaler, m_gl->gpu, method, folder.c_str(), text, sizeof(text)))
+  {
+    why = text;
+    return false;
+  }
+  dvbridge_render_set_upscaler(m_renderer, &m_upscaler);
+  CLog::Log(LOGINFO, "DVBridge: upscaler {} loaded from {} ({} shader file(s))",
+            dvbridge_upscale_name(method), folder, m_upscaler.num_hooks);
+  // a picture that is asked for again is drawn again, with it
+  m_convertSerial = 0;
   return true;
 }
 
