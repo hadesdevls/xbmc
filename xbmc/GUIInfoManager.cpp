@@ -21,6 +21,7 @@
 #include "guilib/guiinfo/GUIInfo.h"
 #include "guilib/guiinfo/GUIInfoHelper.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
+#include "guilib/guiinfo/GUIInfoWindowsLock.h"
 #include "input/WindowTranslator.h"
 #include "interfaces/AnnouncementManager.h"
 #include "interfaces/info/InfoExpression.h"
@@ -12317,6 +12318,8 @@ std::string CGUIInfoManager::GetLabel(int info, int contextWindow, std::string* 
   }
   else if (info >= LISTITEM_START && info <= LISTITEM_END)
   {
+    // Hades: on another thread, the windows are held while the focused item is found and read
+    const GUIINFO::CGUIInfoWindowsLock windowsLock;
     const std::shared_ptr<CGUIListItem> item = GUIINFO::GetCurrentListItem(contextWindow);
     if (item && item->IsFileItem())
       return GetItemLabel(static_cast<CFileItem*>(item.get()), contextWindow, info, fallback);
@@ -12342,6 +12345,8 @@ bool CGUIInfoManager::GetInt(int& value,
   }
   else if (info >= LISTITEM_START && info <= LISTITEM_END)
   {
+    // Hades: on another thread, the windows are held while the focused item is found and read
+    const GUIINFO::CGUIInfoWindowsLock windowsLock(item == nullptr);
     std::shared_ptr<CGUIListItem> itemPtr;
     if (!item)
     {
@@ -12402,6 +12407,8 @@ bool CGUIInfoManager::GetBool(int condition1, int contextWindow, const CGUIListI
 
   if (condition >= LISTITEM_START && condition < LISTITEM_END)
   {
+    // Hades: on another thread, the windows are held while the focused item is found and read
+    const GUIINFO::CGUIInfoWindowsLock windowsLock(item == nullptr);
     std::shared_ptr<CGUIListItem> itemPtr;
     if (!item)
     {
@@ -12438,6 +12445,8 @@ bool CGUIInfoManager::GetMultiInfoBool(const CGUIInfo& info,
 
   if (condition >= LISTITEM_START && condition <= LISTITEM_END)
   {
+    // Hades: on another thread, the windows are held while the focused item is found and read
+    const GUIINFO::CGUIInfoWindowsLock windowsLock(item == nullptr);
     std::shared_ptr<CGUIListItem> itemPtr;
     if (!item)
     {
@@ -12482,6 +12491,9 @@ bool CGUIInfoManager::GetMultiInfoBool(const CGUIInfo& info,
         if (info.GetData2() < 0) // info labels are stored with negative numbers
         {
           int info2 = -info.GetData2();
+          // Hades: on another thread, the windows are held while the focused item of a container is
+          // found and read
+          std::optional<GUIINFO::CGUIInfoWindowsLock> windowsLock;
           std::shared_ptr<CGUIListItem> item2;
 
           if (IsListItemInfo(info2))
@@ -12491,8 +12503,11 @@ bool CGUIInfoManager::GetMultiInfoBool(const CGUIInfo& info,
             {
               const GUIINFO::CGUIInfo resolvedInfo2 = GetMultiInfo(iResolvedInfo2);
               if (resolvedInfo2.GetInfoFlag() & INFOFLAG_LISTITEM_CONTAINER)
+              {
+                windowsLock.emplace();
                 item2 = GUIINFO::GetCurrentListItem(
                     contextWindow, resolvedInfo2.GetData1()); // data1 contains the container id
+              }
             }
           }
 
@@ -12594,6 +12609,8 @@ bool CGUIInfoManager::GetMultiInfoInt(int& value,
   }
   else if (info.GetInfo() >= LISTITEM_START && info.GetInfo() <= LISTITEM_END)
   {
+    // Hades: on another thread, the windows are held while the focused item is found and read
+    const GUIINFO::CGUIInfoWindowsLock windowsLock(item == nullptr);
     std::shared_ptr<CGUIListItem> itemPtr;
     if (!item)
     {
@@ -12634,6 +12651,8 @@ std::string CGUIInfoManager::GetMultiInfoLabel(const CGUIInfo& constinfo,
 
   if (info.GetInfo() >= LISTITEM_START && info.GetInfo() <= LISTITEM_END)
   {
+    // Hades: on another thread, the windows are held while the focused item is found and read
+    const GUIINFO::CGUIInfoWindowsLock windowsLock;
     const std::shared_ptr<CGUIListItem> item = GUIINFO::GetCurrentListItem(
         contextWindow, info.GetData1(), info.GetData2(), info.GetInfoFlag());
     if (item)
@@ -12679,6 +12698,8 @@ std::string CGUIInfoManager::GetImage(int info, int contextWindow, std::string* 
   else if (info == LISTITEM_THUMB || info == LISTITEM_ICON || info == LISTITEM_ACTUAL_ICON ||
            info == LISTITEM_OVERLAY || info == LISTITEM_ART)
   {
+    // Hades: on another thread, the windows are held while the focused item is found and read
+    const GUIINFO::CGUIInfoWindowsLock windowsLock;
     const std::shared_ptr<CGUIListItem> item = GUIINFO::GetCurrentListItem(contextWindow);
     if (item && item->IsFileItem())
       return GetItemImage(item.get(), contextWindow, info, fallback);
