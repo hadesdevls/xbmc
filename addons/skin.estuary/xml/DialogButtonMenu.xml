@@ -56,7 +56,7 @@
 						<visible>System.CanReboot</visible>
 					</item>
 					<item>
-						<label>$LOCALIZE[32501]</label>
+						<label>$ADDON[skin.estuary 32501]</label>
 						<onclick>RestartApp()</onclick>
 						<visible>System.Platform.Linux</visible>
 					</item>
