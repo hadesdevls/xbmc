@@ -22,6 +22,8 @@ CAEDeviceInfo::operator std::string()
   if (m_display != Display::UNKNOWN)
     ss << "m_display         : " << (m_display == Display::PRESENT ? "attached" : "none") << '\n';
   ss << "m_channels        : " << (std::string)m_channels << '\n';
+  if (m_maxPcmChannels > 0)
+    ss << "m_maxPcmChannels  : " << m_maxPcmChannels << " (the display's audio data)" << '\n';
 
   ss << "m_sampleRates     : ";
   for (AESampleRateList::iterator itt = m_sampleRates.begin(); itt != m_sampleRates.end(); ++itt)
