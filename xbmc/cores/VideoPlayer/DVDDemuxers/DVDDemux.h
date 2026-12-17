@@ -157,6 +157,10 @@ public:
   int iFpsScale = 0; // scale of 1000 and a rate of 29970 will result in 29.97 fps
   int iFpsRate = 0;
   bool interlaced = false; // unknown or progressive => false, otherwise true.
+  //! Hades: a film with soft telecine, which the demuxer found out from the flags of its pictures
+  //! (KODI::MPEG2::CSoftTelecineDetector): each picture is shown once, at the pace of the film
+  //! (VideoPlayerVideo, FilmTimer.h). iFpsRate and iFpsScale say 24000/1001 and interlaced is false.
+  bool softTelecine = false;
   int iHeight = 0; // height of the stream reported by the demuxer
   int iWidth = 0; // width of the stream reported by the demuxer
   double fAspect = 0; // display aspect of stream

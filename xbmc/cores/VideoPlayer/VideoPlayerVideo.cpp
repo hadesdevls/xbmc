@@ -192,6 +192,8 @@ void CVideoPlayerVideo::OpenStream(CDVDStreamInfo& hint, std::unique_ptr<CDVDVid
 
   m_ptsTracker.ResetVFRDetection();
   ResetFrameRateCalc();
+  m_softTelecine = hint.softTelecine;
+  m_filmTimer.Reset();
 
   m_iDroppedRequest = 0;
   m_iLateFrames = 0;
@@ -484,6 +486,7 @@ void CVideoPlayerVideo::Process()
       ResetSeekDrop();
 
       m_ptsTracker.Flush();
+      m_filmTimer.Reset();
       //we need to recalculate the framerate
       //! @todo this needs to be set on a streamchange instead
       ResetFrameRateCalc();
@@ -841,11 +844,24 @@ bool CVideoPlayerVideo::ProcessDecoderOutput(double &frametime, double &pts)
       }
     }
 
-    // Hades: the repeated field of a picture lengthens it; it does not move its start
-    const auto timing = KODI::VIDEOPLAYER::RepeatedFieldTiming(pts, m_picture.iDuration,
-                                                               m_picture.iRepeatPicture);
-    m_picture.iDuration = timing.duration;
-    m_picture.pts = timing.pts;
+    if (m_softTelecine && m_speed == DVD_PLAYSPEED_NORMAL &&
+        !(m_picture.iFlags & DVP_FLAG_INTERLACED))
+    {
+      // Hades: a picture of a film with soft telecine is shown once, at the pace of the film,
+      // whatever its repeated field says (the stream is at 23.976 Hz, see CFilmTimer). A picture
+      // that is interlaced (credits in video) goes as it was.
+      m_picture.pts = m_filmTimer.Next(pts, hasTimestamp);
+      m_picture.iDuration = KODI::VIDEOPLAYER::CFilmTimer::DURATION;
+      pts = m_picture.pts;
+    }
+    else
+    {
+      // Hades: the repeated field of a picture lengthens it; it does not move its start
+      const auto timing = KODI::VIDEOPLAYER::RepeatedFieldTiming(pts, m_picture.iDuration,
+                                                                 m_picture.iRepeatPicture);
+      m_picture.iDuration = timing.duration;
+      m_picture.pts = timing.pts;
+    }
     // guess next frame pts. iDuration is always valid
     if (m_speed != 0)
       pts += m_picture.iDuration * m_speed / abs(m_speed);
