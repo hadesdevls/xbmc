@@ -210,6 +210,15 @@ public:
       \return True if bitmap subtitles must be repositioned, otherwise false */
   bool IsBitmapPositionEnabled() const;
 
+  /*! \brief Hades (2.0): whether a move of subtitles by the user is kept for the next videos and every
+      display mode (subtitles.hadeskeepposition; VideoRenderers/SubtitleKeptPosition.h) */
+  bool IsKeepPositionEnabled() const;
+
+  /*! \brief Hades (2.0): the move kept, from where Kodi puts subtitles, in ten-thousandths of the height
+      (subtitles.hadeskeptposition) */
+  int GetKeptPosition() const;
+  void SetKeptPosition(int parts) const;
+
   /*! \brief Hades (2.0): how far from the black bars subtitles inside the picture sit
       (subtitles.hadesbarsmargin), in the units of the vertical margin
       \return The margin in % */

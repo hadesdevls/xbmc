@@ -3962,6 +3962,18 @@ msgctxt "#57866"
 msgid "YCbCr, also through a DisplayPort converter"
 msgstr "YCbCr, también por un conversor DisplayPort"
 
+#: system/settings/settings.xml
+#. Hades (2.0): Setting label: subtitles.hadeskeepposition (core #64000)
+msgctxt "#57900"
+msgid "Keep subtitles where you move them"
+msgstr "Mantener los subtítulos donde los mueves"
+
+#: system/settings/settings.xml
+#. Hades (2.0): Setting help: subtitles.hadeskeepposition (core #64001)
+msgctxt "#57901"
+msgid "Subtitles that you move up or down while a video plays (Ctrl+Up and Ctrl+Down on a keyboard, or the actions SubtitleShiftUp and SubtitleShiftDown on a remote) stay where you moved them in the next videos, after a seek and in every display mode, until you move them again. Off (as in Kodi): subtitles go back to where Position on screen puts them at each video, seek and change of display mode. It applies where subtitles can be moved: Position on screen set to Bottom of screen (the default) or Manual. Only the lines at the bottom move, and picture subtitles (Blu-ray PGS) only with Apply position to bitmap subtitles. Where Subtitles in films with black bars places them, they go where it says. Turning this setting on or off forgets where you moved them."
+msgstr "Los subtítulos que mueves hacia arriba o hacia abajo mientras se reproduce un vídeo (Ctrl+Arriba y Ctrl+Abajo en un teclado, o las acciones SubtitleShiftUp y SubtitleShiftDown en un mando) se quedan donde los moviste en los vídeos siguientes, después de un salto y en todos los modos de pantalla, hasta que los vuelves a mover. Desactivado (como en Kodi): los subtítulos vuelven a donde los pone Posición en pantalla en cada vídeo, cada salto y cada cambio de modo de pantalla. Vale donde los subtítulos se pueden mover: con Posición en pantalla en su valor predeterminado (abajo de la pantalla) o en Manual. Solo se mueven las líneas de abajo, y los subtítulos de imagen (PGS de Blu-ray) solo con Aplicar la posición a los subtítulos de imagen. Donde los coloca Subtítulos en películas con barras negras, van donde dice ese ajuste. Al activar o desactivar este ajuste se olvida dónde los moviste."
+
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information (converteroff)
 msgctxt "#52905"

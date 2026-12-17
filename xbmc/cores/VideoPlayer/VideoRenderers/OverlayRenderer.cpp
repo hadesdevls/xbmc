@@ -205,12 +205,20 @@ void CRenderer::Release(std::vector<SElement>& list)
 
 void CRenderer::UnInit()
 {
+  // Hades: a move of subtitles kept (subtitles.hadeskeepposition) is saved with the settings, as the calibration is
+  bool saveKept{false};
+  {
+    std::unique_lock lock(m_section);
+    saveKept = m_keptPosition.TakeSave();
+  }
   if (m_saveSubtitlePosition)
   {
     m_saveSubtitlePosition = false;
     CDisplaySettings::GetInstance().UpdateCalibrations();
     CServiceBroker::GetSettingsComponent()->GetSettings()->Save();
   }
+  else if (saveKept)
+    CServiceBroker::GetSettingsComponent()->GetSettings()->Save();
 
   Flush();
 }
@@ -233,6 +241,7 @@ void CRenderer::Reset()
   m_bitmapSubtitleStream = 0;
   m_subtitlePosition = 0;
   m_subtitlePosResInfo = -1;
+  m_keptPosition.Clear(); // (Hades)
 }
 
 void CRenderer::Release(int idx)
@@ -966,16 +975,47 @@ void CRenderer::SetStereoMode(const std::string &stereomode)
 
 void CRenderer::SetSubtitleVerticalPosition(const int value, bool save)
 {
-  std::unique_lock lock(m_section);
-  m_subtitlePosition = value;
-
-  if (save && m_subtitleAlign == SUBTITLES::Align::MANUAL)
+  std::optional<int> kept;
   {
-    m_subtitlePosResInfo = POSRESINFO_SAVE_CHANGES;
-    // We save the value to XML file settings when playback is stopped
-    // to avoid saving to disk too many times
-    m_saveSubtitlePosition = true;
+    std::unique_lock lock(m_section);
+    m_subtitlePosition = value;
+
+    if (save && m_subtitleAlign == SUBTITLES::Align::MANUAL)
+    {
+      m_subtitlePosResInfo = POSRESINFO_SAVE_CHANGES;
+      // We save the value to XML file settings when playback is stopped
+      // to avoid saving to disk too many times
+      m_saveSubtitlePosition = true;
+    }
+
+    // Hades: a move of the user, kept where subtitles.hadeskeepposition is on (SubtitleKeptPosition.h): not the
+    // position that ResetSubtitlePosition() gives the player, which gives it back
+    if (m_positionIsPlayers)
+      kept = m_keptPosition.Moved(value, save && m_subtitleAlign == SUBTITLES::Align::MANUAL,
+                                  KeepsPosition());
   }
+  // (outside the lock of the renderer; saved to the file when the playback stops, UnInit())
+  if (kept)
+    CServiceBroker::GetSettingsComponent()->GetSubtitlesSettings()->SetKeptPosition(*kept);
+}
+
+bool CRenderer::KeepsPosition() const
+{
+  // (only where the actions move subtitles, CPlayerController: Manual and Bottom of screen)
+  return (m_subtitleAlign == SUBTITLES::Align::MANUAL ||
+          m_subtitleAlign == SUBTITLES::Align::BOTTOM_OUTSIDE) &&
+         CServiceBroker::GetSettingsComponent()->GetSubtitlesSettings()->IsKeepPositionEnabled();
+}
+
+int CRenderer::KeptPositionBottom(int overscanBottom, int guiHeight) const
+{
+  // (as CPlayerController: in Bottom of screen the position does not include the vertical margin)
+  if (m_subtitleAlign != SUBTITLES::Align::BOTTOM_OUTSIDE)
+    return overscanBottom;
+  return overscanBottom +
+         static_cast<int>(
+             static_cast<float>(guiHeight) / 100 *
+             CServiceBroker::GetSettingsComponent()->GetSubtitlesSettings()->GetVerticalMarginPerc());
 }
 
 void CRenderer::ResetSubtitlePosition()
@@ -1013,10 +1053,22 @@ void CRenderer::ResetSubtitlePosition()
   if (!m_positionIsPlayers)
     return;
 
+  // Hades: "Keep subtitles where you move them" (subtitles.hadeskeepposition, off by default: Kodi's position as it
+  // is): a move of the user, kept as an offset from Kodi's position in parts of the height that it is measured on,
+  // in every video and every display mode (SubtitleKeptPosition.h)
+  const int height{m_subtitleAlign == SUBTITLES::Align::MANUAL ? resInfo.iHeight
+                                                               : static_cast<int>(m_rv.Height())};
+  pos = m_keptPosition.Reset(
+      pos, height, KeepsPosition(),
+      CServiceBroker::GetSettingsComponent()->GetSubtitlesSettings()->GetKeptPosition(),
+      resInfo.Overscan.top, KeptPositionBottom(resInfo.Overscan.bottom, resInfo.iHeight));
+
   // Update player value (and callback to CRenderer::SetSubtitleVerticalPosition)
   auto& components = CServiceBroker::GetAppComponents();
   const auto appPlayer = components.GetComponent<CApplicationPlayer>();
+  m_keptPosition.SetResetting(true);
   appPlayer->SetSubtitleVerticalPosition(pos, false);
+  m_keptPosition.SetResetting(false);
 }
 
 void CRenderer::CreateSubtitlesStyle()
