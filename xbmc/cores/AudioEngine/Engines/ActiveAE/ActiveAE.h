@@ -209,6 +209,8 @@ public:
   void SetSinkCacheTotal(float time) { m_sinkCacheTotal = time; }
   void SetSinkLatency(float time) { m_sinkLatency = time; }
   void SetSinkNeedIec(bool needIEC) { m_sinkNeedIecPack = needIEC; }
+  //! Hades: the sink packs passthrough into IEC 61937 itself (set and read on the engine's thread)
+  bool SinkNeedsIecPack() const { return m_sinkNeedIecPack; }
   bool IsSuspended();
   AEAudioFormat GetCurrentSinkFormat();
 protected:
@@ -384,6 +386,17 @@ protected:
   void DiscardStream(CActiveAEStream *stream);
   void SFlushStream(CActiveAEStream *stream);
   void FlushEngine(bool discardOutput = false);
+  //! Hades: pauses a passthrough stream keeping what the sink had not played (PassthroughPause.h);
+  //! false when it does not apply, and nothing was done: the engine is flushed as before
+  bool HoldRawStream(CActiveAEStream* stream);
+  //! Hades: resumes a stream paused by HoldRawStream(): its kept packets go first, and its sync
+  //! goes on where it was; false when it was not held, or when its sync starts again (SYNC_START)
+  bool ResumeRawStream(CActiveAEStream* stream);
+  //! Hades: lets the packets kept by HoldRawStream() go, saying why
+  void DropRawHold(CActiveAEStream* stream, const char* why);
+  //! Hades: the sink gives back the packets it has not written (HOLD), in order, and says what the
+  //! device holds; false when it did not
+  bool SinkHold(AEDelayStatus& device, std::deque<CSampleBuffer*>& unwritten);
   void ClearDiscardedBuffers();
   void SStopSound(CActiveAESound *sound);
   void DiscardSound(CActiveAESound *sound);
