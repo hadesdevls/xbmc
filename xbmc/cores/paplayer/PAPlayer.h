@@ -123,6 +123,9 @@ private:
   bool m_signalSpeedChange = false; /* true if OnPlaybackSpeedChange needs to be called */
   bool m_signalStarted = true;
   std::atomic_int m_playbackSpeed;           /* the playback speed (1 = normal) */
+  /* Hades: a pause fades the streams out (SetSpeed(), SoftStop()): until they are paused, the
+     thread feeds them as at normal speed, so that the fade has the sound that it fades */
+  std::atomic<bool> m_fadingToPause{false};
   bool m_isPlaying = false;
   bool m_isPaused = false;
   bool m_isFinished = false; /* if there are no more songs in the queue */
