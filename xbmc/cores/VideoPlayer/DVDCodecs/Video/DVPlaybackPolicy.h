@@ -14,10 +14,28 @@ namespace DVBRIDGE
 {
 // Keep software metadata probes and ordinary HDR/SDR playback on Kodi's path.
 constexpr bool Eligible(bool standardDVDisplay, bool transportAvailable,
-                        bool dolbySource, bool softwareProbe, bool interlaced, bool stereo)
+                        bool dolbySource, bool softwareProbe, bool interlaced, bool stereo,
+                        bool fitsRaster = true)
 {
   return standardDVDisplay && transportAvailable && dolbySource &&
-         !softwareProbe && !interlaced && !stereo;
+         !softwareProbe && !interlaced && !stereo && fitsRaster;
+}
+
+/*!
+ * \brief Hades: whether a picture of this size can go out natively: the transport is the
+ *        3840x2160 raster, and the bridge imports a picture only up to that size
+ *        (dvbridge_prepare_why(), dvbridge_gl_frame_import(), the import of the layers)
+ *
+ * A picture wider or taller than that (a 4096x2160 cinema video) was taken as eligible, since the
+ * size was not looked at: the display entered Dolby Vision, the bridge refused every picture, and
+ * Kodi gave native output up after two seconds of them, with a second change of the display mode,
+ * and a profile 5 picture then came out as its base layer, in the wrong colours. This is decided
+ * when the video opens, as it must be, with the size the stream says (0: not said yet, which is
+ * not a reason). The pictures themselves are checked again (VideoPicture).
+ */
+constexpr bool SourceFitsRaster(int width, int height)
+{
+  return width <= 3840 && height <= 2160;
 }
 
 /*!
