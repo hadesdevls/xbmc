@@ -184,6 +184,10 @@ public:
     return m_outputHandover.HoldsOutput() && !m_dvEndDeferred && !m_dvHandOver && !m_dvStartWaits;
   }
   unsigned int GetCaptureFramebuffer(int& width, int& height) override;
+  //! Hades: with native Dolby Vision, the metadata of the picture of that framebuffer: the one
+  //! composed as the RPU says (its source display and its L6), or in Low-Latency the one mapped to
+  //! the display (its peak); HDR over the tunnel and the ordinary output: the window system's
+  bool FillCaptureHdrMetadata(KODI::RENDERING::CAPTURE::CaptureResult& result) override;
   //! Route the HDR overlays that Kodi draws right after the video into the Dolby Vision PQ
   //! picture. Returns false (nothing changed) when there is no such picture this frame.
   bool BeginDVBridgeHDROverlays();

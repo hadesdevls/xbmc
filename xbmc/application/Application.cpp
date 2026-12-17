@@ -935,6 +935,8 @@ void ServiceCaptureTaps(CApplicationPlayer& player)
   result.stride = surface->GetStride();
   result.format = surface->GetFormat();
   result.color = GetOutputColorMetadata(*winSystem);
+  // Hades: and, where the output is PQ, the metadata of its picture (for a copy mapped to SDR)
+  FillOutputHdrMetadata(*winSystem, result);
   result.content = CaptureContent::COMPOSITE; // this tap is the composite half
 
   if (!player.CompositeVideoCapture(result))
