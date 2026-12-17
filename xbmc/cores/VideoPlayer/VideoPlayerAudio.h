@@ -50,6 +50,7 @@ public:
 
   bool OpenStream(CDVDStreamInfo hints) override;
   void CloseStream(bool bWaitForBuffers) override;
+  void CloseStreamForNext(bool bWaitForBuffers) override; // (Hades)
 
   void SetSpeed(int speed) override;
   void Flush(bool sync) override;
@@ -81,6 +82,8 @@ public:
   bool IsPassthrough() const override;
 
 protected:
+  // Hades: CloseStream() (end) and CloseStreamForNext()
+  void Close(bool bWaitForBuffers, bool end);
 
   void OnStartup() override;
   void OnExit() override;

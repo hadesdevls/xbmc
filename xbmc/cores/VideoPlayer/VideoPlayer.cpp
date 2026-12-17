@@ -1956,7 +1956,7 @@ void CVideoPlayer::CheckBetterStream(CCurrentStream& current, CDemuxStream* stre
 {
   IDVDStreamPlayer* player = GetStreamPlayer(current.player);
   if (!IsValidStream(current) && (player == NULL || player->IsStalled()))
-    CloseStream(current, true);
+    CloseStream(current, true, true); // (Hades: the stream that replaces it, as at a join of a disc)
 
   if (IsBetterStream(current, stream))
     OpenStream(current, stream->demuxerId, stream->uniqueId, stream->source);
@@ -2670,7 +2670,7 @@ void CVideoPlayer::PlayLoop()
 
         SetCaching(CACHESTATE_DONE);
         CLog::Log(LOGINFO, "VideoPlayer: next stream, wait for old streams to be finished");
-        CloseStream(m_CurrentAudio, true);
+        CloseStream(m_CurrentAudio, true, true); // (Hades: nextFollows)
         CloseStream(m_CurrentVideo, true);
 
         m_syncStartPtsWait.reset();
@@ -5132,7 +5132,7 @@ void CVideoPlayer::HandleMessages()
           if(pStream->SetActiveAudioStream(st.id))
           {
             m_dvd.iSelectedAudioStream = -1;
-            CloseStream(m_CurrentAudio, false);
+            CloseStream(m_CurrentAudio, false, true); // (Hades: nextFollows)
             CDVDMsgPlayerSeek::CMode mode;
             mode.time = (int)GetUpdatedTime();
             mode.backward = true;
@@ -5146,7 +5146,7 @@ void CVideoPlayer::HandleMessages()
         {
           // Hades: (on a Blu-ray, the disc's choice gives way to this one, and the disc is told)
           TellDiscStreamChoice(StreamType::AUDIO, st.demuxerId, st.id, st.source, true);
-          CloseStream(m_CurrentAudio, false);
+          CloseStream(m_CurrentAudio, false, true); // (Hades: nextFollows)
           OpenStream(m_CurrentAudio, st.demuxerId, st.id, st.source);
           AdaptForcedSubtitles();
 
@@ -7292,7 +7292,7 @@ bool CVideoPlayer::OpenAudioID3Stream(CDVDStreamInfo& hint)
   return true;
 }
 
-bool CVideoPlayer::CloseStream(CCurrentStream& current, bool bWaitForBuffers)
+bool CVideoPlayer::CloseStream(CCurrentStream& current, bool bWaitForBuffers, bool nextFollows)
 {
   if (current.id < 0)
     return false;
@@ -7319,7 +7319,12 @@ bool CVideoPlayer::CloseStream(CCurrentStream& current, bool bWaitForBuffers)
         (current.type == StreamType::VIDEO && current.syncState != IDVDStreamPlayer::SYNC_INSYNC) ||
         m_bAbortRequest)
       bWaitForBuffers = false;
-    player->CloseStream(bWaitForBuffers);
+    // Hades: the audio closed for another stream keeps its output for it, unless the playback is
+    // being stopped
+    if (nextFollows && current.player == VideoPlayer_AUDIO && !m_bAbortRequest)
+      static_cast<IDVDStreamPlayerAudio*>(player)->CloseStreamForNext(bWaitForBuffers);
+    else
+      player->CloseStream(bWaitForBuffers);
 
     // the audio player is stopped: what it reported about its output is void
     if (current.type == StreamType::AUDIO)

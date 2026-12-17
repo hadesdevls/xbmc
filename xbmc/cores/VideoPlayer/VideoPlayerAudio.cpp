@@ -393,6 +393,16 @@ void CVideoPlayerAudio::OpenStream(CDVDStreamInfo& hints,
 
 void CVideoPlayerAudio::CloseStream(bool bWaitForBuffers)
 {
+  Close(bWaitForBuffers, true);
+}
+
+void CVideoPlayerAudio::CloseStreamForNext(bool bWaitForBuffers)
+{
+  Close(bWaitForBuffers, false);
+}
+
+void CVideoPlayerAudio::Close(bool bWaitForBuffers, bool end)
+{
   bool bWait = bWaitForBuffers && m_speed > 0 && !CServiceBroker::GetActiveAE()->IsSuspended();
 
   // wait until buffers are empty
@@ -428,7 +438,11 @@ void CVideoPlayerAudio::CloseStream(bool bWaitForBuffers)
     m_audioSink.Flush();
   }
 
-  m_audioSink.Destroy(true);
+  // Hades: the engine waits for what the device still has before it gives the output back to the
+  // sounds of the interface (PCM 2.0); a stream that is not the end waits 1 s more, for the one
+  // that follows: of the same format, it plays on the output as it is (a receiver locks on to
+  // nothing new); of another, the output is opened once, for it
+  m_audioSink.Destroy(end);
   m_outputWorks = false;
   m_outputFailed = false;
   m_outputAccepted = false;
