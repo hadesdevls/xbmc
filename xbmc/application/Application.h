@@ -287,7 +287,7 @@ protected:
     unsigned int addonEntries = 0; //!< times FrameMove() let calls of add-ons in
     long long addonMs = 0; //!< the time the interface waited for them there
     long long addonLongestMs = 0;
-    //! Hades: with a video playing, the passes over two refresh periods (VideoPasses.h)
+    //! Hades: with a video playing, the passes over 1.5 refresh periods (VideoPasses.h)
     CVideoPasses video;
   };
   Fluency m_fluency;
