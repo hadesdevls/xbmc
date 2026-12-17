@@ -48,6 +48,7 @@
 #include "drm/DVBridgeLink.h"
 #include "drm/DVBridgeState.h"
 #include "utils/DVBridgeDiagnosticState.h"
+#include "utils/PlaybackMode.h"
 
 #include <deque>
 // (Hades: level 5 offsets that say bars where the picture has content)
@@ -1254,6 +1255,10 @@ private:
   std::string OutputHDRType(bool nativeDV, bool convertedPlus) const;
   std::chrono::steady_clock::time_point m_dvPublishTime;
   std::map<std::string, std::string> m_dvPublished;
+  //! Hades: tells the mode of a video once, a little after it has started
+  //! (videoscreen.hadesplaybackmode, KODI::UTILS::CPlaybackModeAnnouncer)
+  KODI::UTILS::CPlaybackModeAnnouncer m_modeAnnouncer;
+  void AnnouncePlaybackMode(const std::map<std::string, std::string>& info);
 #endif
 };
 
