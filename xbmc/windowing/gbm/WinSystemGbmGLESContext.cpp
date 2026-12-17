@@ -3942,8 +3942,7 @@ DVBRIDGE::ConversionTarget DVBRIDGE::ConversionTargetOf(const CDVDStreamInfo& st
   if (stereo)
   {
     namespace S = KODI::UTILS::STEREO3D;
-    if (choice == OutputChoice::AUTOMATIC && S::ChoosesSdr(window->Stereo3DChoice()) &&
-        window->HdrAsSdrChoosable())
+    if (choice == OutputChoice::AUTOMATIC && window->Stereo3DAsSdr() && window->HdrAsSdrChoosable())
       choice = OutputChoice::SDR;
     const S::Packing packing = S::PackingOf(stream.stereo_mode);
     const S::Size view = stream.multiview ? S::Size{stream.width, stream.height}
@@ -4111,15 +4110,14 @@ bool DVBRIDGE::WantsConversion(const VideoPicture* picture, int toneMapMethod)
          !(picture->iFlags & DVP_FLAG_INTERLACED) &&
          (!KODI::UTILS::STEREO3D::IsStereo(picture->stereoMode) ||
           window->StereoPictureTaken(*picture, !picture->doviBaseIsPicture)) &&
-         (picture->doviConvertSdr
-              ? (window->SupportsDVConversionToSdr() ||
-                 ((picture->hdrAsSdrChosen ||
-                   (KODI::UTILS::STEREO3D::IsStereo(picture->stereoMode) &&
-                    KODI::UTILS::STEREO3D::ChoosesSdr(window->Stereo3DChoice()))) &&
-                  window->DVConversionToSdrChosen())) &&
-                    SdrConversionHolds(picture->doviBaseIsPicture,
-                                       IsReferenceToneMapMethod(toneMapMethod))
-              : window->SupportsDVConversion());
+         (picture->doviConvertSdr ? (window->SupportsDVConversionToSdr() ||
+                                     ((picture->hdrAsSdrChosen ||
+                                       (KODI::UTILS::STEREO3D::IsStereo(picture->stereoMode) &&
+                                        window->Stereo3DAsSdr())) &&
+                                      window->DVConversionToSdrChosen())) &&
+                                        SdrConversionHolds(picture->doviBaseIsPicture,
+                                                           IsReferenceToneMapMethod(toneMapMethod))
+                                  : window->SupportsDVConversion());
 }
 
 void DVBRIDGE::ConversionFailed(const char* reason)
@@ -4197,25 +4195,48 @@ bool CWinSystemGbmGLESContext::HdrAsSdr(const VideoPicture& picture) const
   }
   const int setting = m_hdrAsSdr.load(std::memory_order_relaxed);
   // Hades: a picture of a 3D video, on an output that takes its HDR: as the choice for 3D video says
-  // (videoscreen.hades3dcolour), over "Play HDR videos as SDR"; Automatic is SDR (Stereo3DVideo.h:
-  // 3D displays take no HDR in 3D)
+  // (videoscreen.hades3dcolour), over "Play HDR videos as SDR"; Automatic by what Check this setup
+  // found of HDR in 3D on this display, SDR until it has (Stereo3DVideo.h)
   if ((pq || hlg) && KODI::UTILS::STEREO3D::IsStereo(picture.stereoMode) && HdrAsSdrChoosable())
   {
     namespace S = KODI::UTILS::STEREO3D;
     const S::Choice choice = Stereo3DChoice();
+    const S::HdrIn3D display = Stereo3DHdr();
     const bool dolbyVision = picture.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION;
     const bool bySetting = setting != static_cast<int>(DVBRIDGE::HdrAsSdr::NEVER) &&
                            DVBRIDGE::HdrAsSdrFor(setting, dolbyVision, pq, hlg);
-    const bool sdr = S::AsSdr(choice);
+    const bool sdr = S::AsSdr(choice, display);
     if (!m_stereo3dChoiceTold.exchange(true))
+    {
+      std::string key;
+      {
+        std::unique_lock lock(m_stereo3dHdrLock);
+        key = m_stereo3dHdrKey;
+      }
       CLog::Log(LOGINFO,
                 "3D video: this {} 3D video goes out {}, as chosen for 3D video "
-                "(videoscreen.hades3dcolour: {}){}",
+                "(videoscreen.hades3dcolour: {}{}){}",
                 dolbyVision ? "Dolby Vision"
                 : hlg       ? "HLG"
                             : "PQ (HDR10 or HDR10+)",
                 sdr ? "as SDR, without HDR signalling" : "as HDR", S::ChoiceName(choice),
+                choice == S::Choice::AUTOMATIC
+                    ? StringUtils::Format(
+                          ", on the display {}: {}", key.empty() ? std::string("not known") : key,
+                          S::AutomaticWhy(key.empty() ? S::HdrIn3D::NOT_CHECKED : display))
+                    : std::string(),
                 sdr != bySetting ? ", not as \"Play HDR videos as SDR\" says" : "");
+      // (once a display, where the check has not been made there: how to make it)
+      if (sdr && S::TellsOfCheck(choice, display, m_stereo3dHdrTold.load()) && !key.empty())
+      {
+        m_stereo3dHdrTold = true;
+        CLog::Log(LOGINFO, "3D video: the user is told once of the check of HDR in 3D for {}", key);
+        CGUIDialogKaiToast::QueueNotification(
+            CGUIDialogKaiToast::Info, CGUIUtils::GetHadesString(62871, 54930),
+            CGUIUtils::GetHadesString(62872, 54931), 12000, false);
+        KeepStereo3DHdrTold();
+      }
+    }
     return sdr;
   }
   if (setting == static_cast<int>(DVBRIDGE::HdrAsSdr::NEVER))
@@ -4569,6 +4590,8 @@ void CWinSystemGbmGLESContext::DVConversionNewVideo()
     // Hades: ... and the choice for 3D video, as it is now, for this video (KODI::UTILS::STEREO3D)
     m_stereo3dChoice = Stereo3DChoiceSetting();
     m_stereo3dChoiceTold = false;
+    // Hades: ... and what Check this setup found of HDR in 3D on this display (STEREO3D::HdrIn3D)
+    LoadStereo3DHdr();
     NoteStereoVideo("", "");
   }
   // Hades: HDR10 adapted to the display is decided again for each video
@@ -13048,6 +13071,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
   // dialog closes.
   std::map<std::string, std::string> info{
       {"hades.out.display", ""},
+      {"hades.out.displaykey", ""},
       {"hades.out.connector", ""},
       {"hades.out.driver", ""},
       {"hades.out.mode", ""},
@@ -13164,6 +13188,9 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     const int fd = m_DRM ? m_DRM->GetFileDescriptor() : -1;
 #ifdef HAVE_DVBRIDGE
     info["hades.out.display"] = DisplayModel();
+    // (Hades: ... and its key, by which Check this setup keeps what it found of HDR in 3D there:
+    // KODI::UTILS::STEREO3D::HdrIn3D)
+    info["hades.out.displaykey"] = DisplayModeKey();
     // (Hades: HDR over the tunnel is the HDR10 or HLG it carries, not Dolby Vision)
     const bool tunnel = m_dvSignalling && m_outputHandover.HeldHdr10Tunnel();
     const bool native =
