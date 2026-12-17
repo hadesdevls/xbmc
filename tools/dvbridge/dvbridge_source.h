@@ -147,6 +147,10 @@ bool dvbridge_source_pack(struct dvbridge_source_packer *packer,
                           int height, int x, int y, unsigned layer, const unsigned margins[4],
                           unsigned framebuffer, const uint32_t packets[512], unsigned count,
                           bool flip_y);
+/* Hades: the last dvbridge_source_pack() was of a picture whose decoding is not affine, with
+ * something drawn over it, and its pixels drawn over were not converted by the pass of their own
+ * (it could not be made on this GPU, or not drawn): the transport converted them as before. */
+bool dvbridge_source_pairs_missed(const struct dvbridge_source_packer *packer);
 
 /* The edges of the active picture beyond which something was drawn over a picture of the composed
  * way (layer: its alpha is 2 where nothing was), as a mask: 1 left, 2 right, 4 top, 8 bottom (the
