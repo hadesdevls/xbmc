@@ -846,7 +846,8 @@ static void rank_base(struct dvbridge_fel *f, int type, int64_t identity)
  * each in every packet, the picture j is presented at the place
  *     (j - b) + leading(j) - leading(b)
  * among the base pictures presented from b on, counted from 0. Where the base layer does not reorder its pictures
- * and j is an IDR picture, that is the base picture of the packet of j (el_idr in dvbridge_fel_submit()).
+ * and j is an IDR picture without leading pictures, that is the base picture of the packet of j (which the fork took
+ * as such where the stream's parameters said that the base layer does not reorder: dvbridge_fel_submit()).
  *
  * The base pictures are known by their picture order, which is the order they are presented in. The place is
  * read as an identity only when every identity from the one of b to it has come, in the step that the identities
@@ -1541,13 +1542,20 @@ bool dvbridge_fel_submit(struct dvbridge_fel *f, const AVPacket *packet)
         else if (f->synchronizing) {
             const AVCodecParserContext *bp = f->base_order.parser;
             const AVCodecParserContext *ep = f->enhancement_order.parser;
-            bool common_key = bp->key_frame == 1 && ep->key_frame == 1 &&
-                              bp->output_picture_number == ep->output_picture_number;
-            /* A non-reordered BL gives the IDR packet an unambiguous display
-             * time. Never use this shortcut for a BL with reordered pictures. */
-            bool el_idr = ep->key_frame == 1 && ep->output_picture_number == 0 &&
-                          f->base_order.context->has_b_frames == 0;
-            if (common_key || el_idr) {
+            /* A random-access picture of both layers, with the same picture order count, in the same packet: the
+             * same picture.
+             * Hades: and nothing else starts the layer here. The fork also took an IDR picture of the layer alone
+             * for the base picture of its packet where the base layer "does not reorder", which it knew from the
+             * has_b_frames of the stream's parameters: a number read once, from the configuration the stream was
+             * opened with (0 without one, where the parameter sets come in the packets) and never again, and that
+             * placement is right only for an IDR picture of the layer without leading pictures. With a base layer
+             * that reorders and that number read as 0, the layer started at the base picture of the packet, another
+             * picture than its own, and every picture after it was paired with a neighbour's. That start is the place
+             * that rank_try() counts, below: from the identities the base pictures have, whatever the stream says of
+             * its reordering, with the leading pictures of both layers, and given up when it cannot be known. */
+            const bool common_key = bp->key_frame == 1 && ep->key_frame == 1 &&
+                                    bp->output_picture_number == ep->output_picture_number;
+            if (common_key) {
                 /* Hades: a random-access picture of the layer whose place was being counted gives way
                  * to this one; the access units passed over since the last IDR picture of the layer
                  * take the identities of their base pictures from here, for their RPUs. */
