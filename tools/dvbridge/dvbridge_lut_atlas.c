@@ -112,6 +112,25 @@ bool dvbridge_lut_atlas_layout(const struct dvbridge_lut *lut, int max_texture_s
         atlas->shaper[2] = (float)steps;
         atlas->shaper[3] = (float)(1.0 / (1.0 - knee));
     }
+    /* Hades: its 1D LUT (points of 3 floats in rows of DVBRIDGE_LUT_CURVE_ROW at most, straight from lut->curve) */
+    if (lut->curve && lut->curve_size >= 2) {
+        const int c = lut->curve_size, w = c < DVBRIDGE_LUT_CURVE_ROW ? c : DVBRIDGE_LUT_CURVE_ROW;
+        const int h = (c + w - 1) / w;
+        if (w > max_texture_size || h > max_texture_size) {
+            if (why)
+                snprintf(why, why_size, "its 1D LUT of %d points needs a texture of %dx%d, and this GPU takes at most %d "
+                                        "a side", c, w, h, max_texture_size);
+            memset(atlas, 0, sizeof(*atlas));
+            return false;
+        }
+        atlas->curve_size = c;
+        atlas->curve_width = w;
+        atlas->curve_height = h;
+        atlas->curve[0] = (float)(c - 1);
+        atlas->curve[1] = (float)w;
+        atlas->curve[2] = (float)(1.0 / w);
+        atlas->curve[3] = (float)(1.0 / h);
+    }
     /* the output: (v 255 - lo) / (hi - lo), held within [0, 1] by the shader */
     if (full(lut->out)) {
         atlas->out[0] = 1.0f;
