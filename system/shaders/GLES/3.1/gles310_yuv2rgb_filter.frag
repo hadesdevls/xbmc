@@ -9,11 +9,9 @@
 #version 310 es
 
 precision highp float;
-#if defined(KODI_CHROMA)
-// Hades: the samples that the chroma filter weighs, at full precision (a lowp sample may be a 16-bit
-// float, and the filter adds up to 36 of them, some with negative weights)
+// Hades: the samples at full precision too (a lowp sample may be a 16-bit float; the filters add up to 36
+// of them, some with negative weights)
 precision highp sampler2D;
-#endif
 
 uniform sampler2D m_sampY;
 uniform sampler2D m_sampU;
