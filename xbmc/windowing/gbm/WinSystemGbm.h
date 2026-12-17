@@ -781,6 +781,15 @@ protected:
   //! ... an output of amdgpu on a DisplayPort connector with DVBRIDGE_DUAL_MODE: whether a passive
   //! adaptor is behind it is read again with each request (QueueLinkDepth())
   bool m_linkAmdgpuDualMode = false;
+  //! Hades: whether the last check of the Dolby Vision output said that the card of this output
+  //! changes the pixels of the tunnel, with this kernel and these parameters of its driver
+  //! (OutputCheckVerdict.h): kept for the file of the report and the output, as it is asked with
+  //! each picture of a Dolby Vision video (SupportsNativeDVOutput())
+  bool OutputCheckNotExact(CDRMConnector& connector) const;
+  mutable std::mutex m_outputCheckLock;
+  mutable std::string m_outputCheckKey;
+  mutable bool m_outputCheckNotExact = false;
+  mutable int m_outputCheckTold = -1;
   //! ... what Kodi asked for "max bpc" last (QueueLinkDepth()): queued again with what a request
   //! that is made again carries (RequeueOutputProperties())
   std::optional<uint64_t> m_linkBpc;

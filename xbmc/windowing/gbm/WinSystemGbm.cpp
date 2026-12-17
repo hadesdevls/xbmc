@@ -30,6 +30,7 @@
 #include "drm/DetectedProperty.h"
 #ifdef HAVE_DVBRIDGE
 #include "DVEndOfStream.h"
+#include "OutputCheckVerdict.h"
 #include "OutputFormat.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "drm/DVBridgeRefused.h"
@@ -72,6 +73,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <string.h>
+#include <sys/stat.h>
 #include <time.h>
 #include <tuple>
 #include <utility>
@@ -1535,6 +1537,42 @@ const char* DVDisplayReasonText(std::string_view code)
 }
 } // namespace
 
+// Hades: whether the last check of the Dolby Vision output (hades-output-check) said that the card of
+// this output changes the pixels of the tunnel, with this kernel and these parameters of its driver
+// (OutputCheckVerdict.h); kodi.log says what the report holds for when that changes
+bool CWinSystemGbm::OutputCheckNotExact(CDRMConnector& connector) const
+{
+  namespace OC = KODI::WINDOWING::GBM::OUTPUT_CHECK;
+  struct stat st{};
+  const bool there = stat(OC::RESULT_FILE, &st) == 0;
+  const std::string key =
+      there ? OC::CacheKey(static_cast<long long>(st.st_mtim.tv_sec) * 1000000000LL +
+                               st.st_mtim.tv_nsec,
+                           static_cast<long long>(st.st_size), connector.GetName())
+            : std::string("none:") + connector.GetName();
+  std::unique_lock lock(m_outputCheckLock);
+  if (key == m_outputCheckKey)
+    return m_outputCheckNotExact;
+  std::optional<OC::Report> report;
+  if (there)
+    if (const auto text = OC::ReadFile(OC::RESULT_FILE))
+      report = OC::Parse(*text);
+  OC::Now now;
+  now.driver = m_DRM ? std::string(m_DRM->DriverName()) : std::string();
+  now.output = connector.GetName();
+  if (report && report->result == "not-exact")
+    now.system = OC::SystemNow();
+  const OC::Verdict verdict =
+      OC::Judge(report, now, [](const std::string& name) { return OC::ParameterNow(name); });
+  m_outputCheckKey = key;
+  m_outputCheckNotExact = verdict == OC::Verdict::NOT_EXACT;
+  if (std::exchange(m_outputCheckTold, static_cast<int>(verdict)) != static_cast<int>(verdict) &&
+      verdict != OC::Verdict::NONE && verdict != OC::Verdict::NOT_NOT_EXACT)
+    CLog::Log(LOGINFO, "Output check: the last check of the Dolby Vision output ({}) {}",
+              OC::RESULT_FILE, OC::Says(verdict));
+  return m_outputCheckNotExact;
+}
+
 bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
 {
   const auto info = DVDisplayInfo();
@@ -1649,6 +1687,19 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
                "display cores of Polaris and Vega (DCE) it is not offered unless the kernel is "
                "told so (amdgpu.dvbridge_dce=1), because it has not been seen to show a picture "
                "there (the kernel log says so); Dolby Vision plays converted to HDR10";
+  }
+  // Hades: ... or the last check of the output found that this card changes the pixels of the
+  // tunnel on this output (OutputCheckVerdict.h, RefusesNative(); the reason code stays "output", as
+  // for the cards where the tunnel is not offered)
+  else if (KODI::WINDOWING::GBM::OUTPUT_CHECK::RefusesNative(
+               backend == COutputHandover::Driver::KMS_PROPERTIES && OutputCheckNotExact(*connector),
+               backend == COutputHandover::Driver::KMS_PROPERTIES))
+  {
+    code = "output";
+    reason = "the last \"Check the Dolby Vision output\" found that this graphics card changes the "
+             "pixels of the tunnel on this output, with this kernel and these parameters of its "
+             "driver: a Dolby Vision display could not read its metadata, and Dolby Vision plays "
+             "converted to HDR10. A new check after a change of the system decides again";
   }
   else if (lowLatency && !COutputHandover::SupportsLowLatency(*connector))
   {
