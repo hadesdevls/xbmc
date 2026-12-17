@@ -3007,6 +3007,9 @@ void CWinSystemGbm::FlipPage(bool rendered, bool videoLayer, bool async)
 {
   // Hades: what the commits before this one did with a change of the HDR signalling
   SettleHDR();
+  // Hades: ... and the end of it that the driver refused, asked for again with this frame
+  // (CHDRSignal::EndRetry)
+  AskHDREndAgain();
 
   if (m_videoLayerBridge && !videoLayer)
   {
@@ -4334,6 +4337,10 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
   const CHDRSignal::Outcome outcome =
       CHDRSignal::Request(m_eotf, m_hdrBlob, m_queuedHdrMetadata, want, display, !videoPicture,
                           request, &m_hdrBefore, drm->RequestGeneration());
+  // Hades: the end of the HDR signalling is followed until the kernel has it; a video that starts
+  // stops that (CHDRSignal::EndRetry). Not for the request that asks for it again.
+  if (!m_hdrEndAgain)
+    m_hdrEndRetry.Requested(videoPicture != nullptr, outcome.cleared);
   if (CHDRSignal::Tell(want, outcome, m_hdrTold))
     CLog::Log(LOGINFO, "HDR output: no HDR signalling for this {} video: {}",
               eotf == KODI::UTILS::Eotf::HLG ? "HLG" : "PQ", CHDRSignal::Why(outcome.reason));
@@ -4563,6 +4570,8 @@ void CWinSystemGbm::SettleHDR()
     return;
   const auto* connector = drm->GetConnector();
   const KODI::UTILS::Eotf asked = m_eotf;
+  // (Hades: what the request asked for, for CHDRSignal::EndRetry)
+  const std::optional<uint64_t> askedValue = m_queuedHdrMetadata;
   const auto settled =
       CHDRSignal::Settle(m_eotf, m_hdrBlob, m_queuedHdrMetadata, m_hdrBefore,
                          drm->RequestGeneration(),
@@ -4588,6 +4597,53 @@ void CWinSystemGbm::SettleHDR()
               "HDR output: the connector has other HDR metadata than Kodi asked for ({}): the state "
               "of Kodi is what it has ({})",
               name(asked), name(m_eotf));
+  // Hades: the end of the HDR signalling, refused, is asked for again (AskHDREndAgain())
+  switch (m_hdrEndRetry.Found(settled, askedValue, m_queuedHdrMetadata,
+                              CHDRSignal::EndRetry::Clock::now()))
+  {
+    case CHDRSignal::EndRetry::Then::AGAIN:
+      if (m_hdrEndRetry.Refusals() == 1)
+        CLog::Log(LOGWARNING,
+                  "HDR output: the end of the HDR signalling was refused, and the display still "
+                  "signals HDR: it is asked for again with the next frames, then every {} s, {} "
+                  "times in all (after a change of mode that waits, if one does)",
+                  CModesetRetry::SPACING.count() / 1000, CModesetRetry::ATTEMPTS);
+      break;
+    case CHDRSignal::EndRetry::Then::GIVEN_UP:
+      CLog::Log(LOGERROR,
+                "HDR output: the end of the HDR signalling was refused {} times: given up, the "
+                "display signals HDR until the next video or the next change of the output",
+                m_hdrEndRetry.Refusals());
+      break;
+    case CHDRSignal::EndRetry::Then::TAKEN:
+      if (m_hdrEndRetry.Refusals())
+        CLog::Log(LOGINFO,
+                  "HDR output: the end of the HDR signalling went out after {} refusal(s): the "
+                  "display signals no HDR",
+                  m_hdrEndRetry.Refusals());
+      break;
+    case CHDRSignal::EndRetry::Then::NOTHING:
+      break;
+  }
+}
+
+void CWinSystemGbm::AskHDREndAgain()
+{
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  if (!drm || !m_hdrEndRetry.AsksAgain(CHDRSignal::EndRetry::Clock::now(), NativeDVOutputInUse(),
+                                       drm->IsActive(), drm->ModesetRetryPending()))
+    return;
+  CLog::Log(LOGINFO, "HDR output: the end of the HDR signalling is asked for again ({} refused)",
+            m_hdrEndRetry.Refusals());
+  // As at the end of a video: no HDR metadata, no HDR10+ InfoFrame, the depth of the link for the
+  // GUI (SetHDR()), and the colorimetry that Kodi asked for last, which the refused request
+  // carried too (RequeueOutputProperties(), with a modeset)
+  m_hdrEndAgain = true;
+  SetHDR(nullptr);
+  m_hdrEndAgain = false;
+  if (m_hdrBefore)
+    RequeueOutputProperties();
+  m_hdrEndRetry.AskedAgain(m_hdrBefore.has_value());
 }
 
 std::shared_ptr<const KODI::UTILS::CDisplayInfo> CWinSystemGbm::DisplayInfo() const
