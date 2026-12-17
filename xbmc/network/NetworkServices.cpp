@@ -199,28 +199,31 @@ bool CNetworkServices::OnSettingChanging(const std::shared_ptr<const CSetting>& 
       settingId == CSettings::SETTING_SERVICES_WEBSERVERUSERNAME ||
       settingId == CSettings::SETTING_SERVICES_WEBSERVERPASSWORD)
   {
+    // Hades: a request of the web server that changes its settings (JSON-RPC
+    // Settings.SetSettingValue over HTTP) runs on a thread of the server, where it cannot be
+    // stopped: MHD_stop_daemon() would wait for that thread, through the daemon's own thread, and
+    // the server, the request and the setting would stay stuck for good. The change is checked
+    // here as below; the server is stopped and started again on the application thread once the
+    // request has been answered.
+    if (m_webserver.IsAnsweringRequest())
+    {
+      if (m_settings->GetBool(CSettings::SETTING_SERVICES_WEBSERVER) &&
+          !WebserverSettingsValid(settingId))
+        return false;
+
+      m_webserver.AfterThisRequest(
+          [] { CServiceBroker::GetNetwork().GetServices().ApplyWebserverSettings(); });
+      return true;
+    }
+
     if (IsWebserverRunning() && !StopWebserver())
       return false;
 
     if (m_settings->GetBool(CSettings::SETTING_SERVICES_WEBSERVER))
     {
       // Prevent changing to an invalid configuration
-      if ((settingId == CSettings::SETTING_SERVICES_WEBSERVER ||
-           settingId == CSettings::SETTING_SERVICES_WEBSERVERAUTHENTICATION ||
-           settingId == CSettings::SETTING_SERVICES_WEBSERVERPASSWORD) &&
-          m_settings->GetBool(CSettings::SETTING_SERVICES_WEBSERVERAUTHENTICATION) &&
-          m_settings->GetString(CSettings::SETTING_SERVICES_WEBSERVERPASSWORD).empty())
-      {
-        if (settingId == CSettings::SETTING_SERVICES_WEBSERVERAUTHENTICATION)
-        {
-          HELPERS::ShowOKDialogText(CVariant{257}, CVariant{36636});
-        }
-        else
-        {
-          HELPERS::ShowOKDialogText(CVariant{257}, CVariant{36635});
-        }
+      if (!WebserverSettingsValid(settingId))
         return false;
-      }
 
       // Ask for confirmation when enabling the web server
       if (settingId == CSettings::SETTING_SERVICES_WEBSERVER &&
@@ -700,6 +703,7 @@ bool CNetworkServices::StartWebserver()
 
   if (!m_webserver.Start(webPort, username, password))
     return false;
+  m_webserverConfig = WebserverConfigOfSettings();
 
 #ifdef HAS_ZEROCONF
   std::vector<std::pair<std::string, std::string> > txt;
@@ -752,6 +756,70 @@ bool CNetworkServices::StopWebserver()
   return true;
 #endif // HAS_WEB_SERVER
   return false;
+}
+
+bool CNetworkServices::WebserverSettingsValid(const std::string& settingId)
+{
+  // Prevent changing to an invalid configuration
+  if ((settingId == CSettings::SETTING_SERVICES_WEBSERVER ||
+       settingId == CSettings::SETTING_SERVICES_WEBSERVERAUTHENTICATION ||
+       settingId == CSettings::SETTING_SERVICES_WEBSERVERPASSWORD) &&
+      m_settings->GetBool(CSettings::SETTING_SERVICES_WEBSERVERAUTHENTICATION) &&
+      m_settings->GetString(CSettings::SETTING_SERVICES_WEBSERVERPASSWORD).empty())
+  {
+    if (settingId == CSettings::SETTING_SERVICES_WEBSERVERAUTHENTICATION)
+    {
+      HELPERS::ShowOKDialogText(CVariant{257}, CVariant{36636});
+    }
+    else
+    {
+      HELPERS::ShowOKDialogText(CVariant{257}, CVariant{36635});
+    }
+    return false;
+  }
+  return true;
+}
+
+CNetworkServices::WebserverConfig CNetworkServices::WebserverConfigOfSettings() const
+{
+  WebserverConfig config;
+  config.port = m_settings->GetInt(CSettings::SETTING_SERVICES_WEBSERVERPORT);
+  config.ssl = m_settings->GetBool(CSettings::SETTING_SERVICES_WEBSERVERSSL);
+  if (m_settings->GetBool(CSettings::SETTING_SERVICES_WEBSERVERAUTHENTICATION))
+  {
+    config.username = m_settings->GetString(CSettings::SETTING_SERVICES_WEBSERVERUSERNAME);
+    config.password = m_settings->GetString(CSettings::SETTING_SERVICES_WEBSERVERPASSWORD);
+  }
+  return config;
+}
+
+void CNetworkServices::ApplyWebserverSettings()
+{
+#ifdef HAS_WEB_SERVER
+  // on the application thread, once the request that changed the settings has been answered
+  const bool enabled = m_settings->GetBool(CSettings::SETTING_SERVICES_WEBSERVER);
+  if (IsWebserverRunning())
+  {
+    // nothing to do for a change that was refused and put back, or already applied
+    if (enabled && WebserverConfigOfSettings() == m_webserverConfig)
+      return;
+    if (!StopWebserver())
+      return;
+  }
+
+  if (!enabled)
+    return;
+
+  if (!StartWebserver())
+  {
+    // as when the web server cannot start with Kodi (Start()): said, the setting left as it is
+    CLog::Log(LOGERROR, "Webserver: cannot start with its new settings");
+    CGUIDialogKaiToast::QueueNotification(
+        CGUIDialogKaiToast::Warning,
+        CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(33101),
+        CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(33100));
+  }
+#endif // HAS_WEB_SERVER
 }
 
 bool CNetworkServices::StartAirPlayServer()

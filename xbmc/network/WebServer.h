@@ -13,6 +13,7 @@
 #include "threads/Event.h"
 #include "utils/logtypes.h"
 
+#include <functional>
 #include <memory>
 #include <vector>
 
@@ -48,6 +49,20 @@ public:
 
   void RegisterRequestHandler(IHTTPRequestHandler *handler);
   void UnregisterRequestHandler(IHTTPRequestHandler *handler);
+
+  /*!
+   \brief Hades: whether this thread answers a request of this server (a request handler runs on
+          it). Stop() cannot run on such a thread: MHD_stop_daemon() would wait for it, through the
+          daemon's own thread, for ever (a change of the web server's settings made by JSON-RPC over
+          HTTP).
+   */
+  bool IsAnsweringRequest() const;
+
+  /*!
+   \brief Hades: runs \p action on the application thread once the request that this thread answers
+          has been answered (its response sent) or has ended. Only where IsAnsweringRequest().
+   */
+  void AfterThisRequest(std::function<void()> action);
 
 protected:
   typedef struct ConnectionHandler
@@ -111,6 +126,11 @@ private:
                         const char *url, const char *method,
                         const char *version, const char *upload_data,
                         size_t *upload_data_size, void **con_cls);
+  //! Hades: MHD_OPTION_NOTIFY_COMPLETED, on the connection's thread: what AfterThisRequest() left
+  static void RequestCompleted(void* cls,
+                               struct MHD_Connection* connection,
+                               void** con_cls,
+                               enum MHD_RequestTerminationCode toe);
   static MHD_RESULT HandlePostField(void *cls, enum MHD_ValueKind kind, const char *key,
                              const char *filename, const char *content_type,
                              const char *transfer_encoding, const char *data, uint64_t off,
