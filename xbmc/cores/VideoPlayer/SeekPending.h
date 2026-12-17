@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <memory>
 #include <mutex>
+#include <optional>
 
 /*!
  * \brief Hades: the seeks asked for that the player has not handled yet
@@ -51,6 +52,18 @@ public:
   {
     std::lock_guard lock(m_mutex);
     return m_done < m_asked ? m_target : timeMs;
+  }
+  //! Hades: where a relative seek of deltaMs asked for now goes, as an absolute seek, while a
+  //! seek is on its way: from that seek's target. The player takes a relative step from its clock,
+  //! the time from before the seek on its way, and leaves that seek out for the newer one: the step
+  //! would land from where the playback was (the bar dragged to 1:00:00, then +30 s: the old time
+  //! plus 30 s). No value while nothing is on its way: the step is relative, as Kodi has it.
+  std::optional<double> RelativeTarget(double deltaMs) const
+  {
+    std::lock_guard lock(m_mutex);
+    if (m_done < m_asked)
+      return m_target + deltaMs;
+    return std::nullopt;
   }
   //! A seek is on its way
   bool Pending() const
