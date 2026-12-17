@@ -126,6 +126,14 @@ inline unsigned int FrlRateOf(std::optional<uint64_t> value)
 {
   return value ? static_cast<unsigned int>((*value >> 8) & 0xff) : 0;
 }
+//! The lanes of an FRL rate (FrlRateOf(): 1 to 6, HDMI 2.1) and the Gb/s of each: 3 at 3, 3 at 6,
+//! 4 at 6, 4 at 8, 4 at 10, 4 at 12; {0, 0} for another
+inline std::pair<unsigned int, unsigned int> FrlLanesAndGbps(unsigned int rate)
+{
+  static const std::pair<unsigned int, unsigned int> rates[] = {{3, 3},  {3, 6},  {4, 6},
+                                                                {4, 8},  {4, 10}, {4, 12}};
+  return rate >= 1 && rate <= 6 ? rates[rate - 1] : std::pair<unsigned int, unsigned int>{0, 0};
+}
 inline std::optional<Format> FormatOf(std::optional<uint64_t> value)
 {
   if (!value || LinkOf(value) == Link::UNKNOWN)
