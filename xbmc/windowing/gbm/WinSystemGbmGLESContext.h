@@ -17,6 +17,7 @@
 #include "cores/VideoPlayer/VideoRenderers/FrameBufferObject.h"
 #include "rendering/gles/RenderSystemGLES.h"
 #include "utils/EGLUtils.h"
+#include "utils/PlaybackSummary.h"
 #include "utils/PlayerInfoPublishing.h"
 #include "utils/SdrWide.h"
 #include "utils/Stereo3DVideo.h"
@@ -954,8 +955,18 @@ private:
   //! window, for the overview page of the player information. Only while that dialog is visible,
   //! or while "Check this setup" of the LibreELEC settings plays one of its clips (nothing else
   //! reads them), at most twice a second, and every one empty once neither reads them, so that
-  //! they never show what was true at an earlier moment.
-  void PublishPlayerInfo();
+  //! they never show what was true at an earlier moment. Hades: but for the keys of the playback
+  //! summary while a video plays (utils/PlaybackSummary.h), which \a summary publishes once, the
+  //! page closed or not (PublishPlaybackSummary()).
+  void PublishPlayerInfo(bool summary = false);
+  //! Hades: the playback summary: decided on with what is published of Dolby Vision (PublishDVInfo(),
+  //! at most twice a second, not at every frame), its keys emptied when a video ends or another
+  //! begins, published once its facts have settled, and its state and video published after them
+  void PublishPlaybackSummary(const std::map<std::string, std::string>& info,
+                              std::chrono::steady_clock::time_point now);
+  KODI::UTILS::PLAYBACK_SUMMARY::CSummary m_playSummary;
+  std::string m_playStatePublished; //!< hades.play.state as published
+  std::string m_playIdPublished; //!< hades.play.id as published
   bool m_playerInfoShown{false}; //!< the values are published (the page, or the check)
   bool m_playerInfoPage{false}; //!< the page itself is shown (what changes on it is lit)
   //! Hades: whether "Check this setup" plays one of its clips (the property of the Home window that
