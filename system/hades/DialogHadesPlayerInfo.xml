@@ -1686,10 +1686,10 @@
 					<scrollspeed>40</scrollspeed>
 				</control>
 				<control type="button" id="5561">
-					<left>1328</left>
-					<top>808</top>
-					<width>424</width>
-					<height>56</height>
+					<left>1308</left>
+					<top>788</top>
+					<width>464</width>
+					<height>96</height>
 					<font>font10</font>
 					<align>center</align>
 					<textcolor>FF061015</textcolor>
@@ -5766,10 +5766,10 @@
 					<scrollspeed>40</scrollspeed>
 				</control>
 				<control type="button" id="5560">
-					<left>1328</left>
-					<top>808</top>
-					<width>424</width>
-					<height>56</height>
+					<left>1308</left>
+					<top>788</top>
+					<width>464</width>
+					<height>96</height>
 					<font>font10</font>
 					<align>center</align>
 					<textcolor>FF061015</textcolor>
@@ -8611,21 +8611,21 @@
 				</control>
 			</control>
 			<control type="grouplist" id="5550">
-				<right>48</right>
-				<top>24</top>
-				<width>900</width>
-				<height>56</height>
+				<right>28</right>
+				<top>4</top>
+				<width>1000</width>
+				<height>96</height>
 				<align>right</align>
 				<orientation>horizontal</orientation>
-				<itemgap>6</itemgap>
+				<itemgap>-34</itemgap>
 				<onup>Close</onup>
 				<ondown condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5556) + Control.IsVisible(5561)">5561</ondown>
 				<ondown condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5555) + Control.IsVisible(5560)">5560</ondown>
 				<ondown>Close</ondown>
 				<usecontrolcoords>true</usecontrolcoords>
 				<control type="button" id="5556">
-					<width>150</width>
-					<height>56</height>
+					<width>190</width>
+					<height>96</height>
 					<font>font10</font>
 					<align>center</align>
 					<label>$ADDON[skin.estuary 31800]</label>
@@ -8643,8 +8643,8 @@
 					<pulseonselect>no</pulseonselect>
 				</control>
 				<control type="button" id="5557">
-					<width>120</width>
-					<height>56</height>
+					<width>160</width>
+					<height>96</height>
 					<font>font10</font>
 					<align>center</align>
 					<label>$ADDON[skin.estuary 31862]</label>
@@ -8662,8 +8662,8 @@
 					<pulseonselect>no</pulseonselect>
 				</control>
 				<control type="button" id="5555">
-					<width>190</width>
-					<height>56</height>
+					<width>230</width>
+					<height>96</height>
 					<font>font10</font>
 					<align>center</align>
 					<label>$ADDON[skin.estuary 31650]</label>
@@ -8681,8 +8681,8 @@
 					<pulseonselect>no</pulseonselect>
 				</control>
 				<control type="button" id="5558">
-					<width>120</width>
-					<height>56</height>
+					<width>160</width>
+					<height>96</height>
 					<font>font10</font>
 					<align>center</align>
 					<label>$ADDON[skin.estuary 31863]</label>
@@ -8699,8 +8699,8 @@
 					<pulseonselect>no</pulseonselect>
 				</control>
 				<control type="button" id="5559">
-					<width>130</width>
-					<height>56</height>
+					<width>170</width>
+					<height>96</height>
 					<font>font10</font>
 					<align>center</align>
 					<label>$ADDON[skin.estuary 31611]</label>

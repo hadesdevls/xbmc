@@ -790,7 +790,7 @@
 	</variable>
 	<variable name="HadesDVOutputVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),native)">$LOCALIZE[31652]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) + String.IsEqual(Window(Home).Property(hades.dv.hdr10plus),yes)">$LOCALIZE[32102]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) + String.IsEqual(Window(Home).Property(hades.dv.hdr10plus),yes)">$ADDON[skin.estuary 32102]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),hdr10)">$LOCALIZE[31700]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),sdr)">$LOCALIZE[31713]</value>
 		<value>$LOCALIZE[31653]</value>
@@ -798,7 +798,7 @@
 	<variable name="HadesDVReasonVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),settings)">$LOCALIZE[31760]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),choice)">$LOCALIZE[31761]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),dualhdr)">$LOCALIZE[32426]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),dualhdr)">$ADDON[skin.estuary 32426]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),failed)">$LOCALIZE[31654]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),edid)">$LOCALIZE[31688]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),display)">$LOCALIZE[31655]</value>
@@ -858,13 +858,13 @@
 	</variable>
 	<variable name="HadesDVTransportVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),lowlatency)">$LOCALIZE[31925]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),source) + String.IsEqual(Window(Home).Property(hades.dv.signal),ipt)">$LOCALIZE[32006]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),source) + String.IsEqual(Window(Home).Property(hades.dv.signal),ictcp)">$LOCALIZE[32002] (ICtCp)</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),source)">$LOCALIZE[32002] (YCbCr)</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),fallback) + String.IsEqual(Window(Home).Property(hades.dv.composer),reshaping)">$LOCALIZE[32003] ($LOCALIZE[31912])</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),fallback)">$LOCALIZE[32003] ($LOCALIZE[32004])</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),bt2020) + String.IsEqual(Window(Home).Property(hades.dv.composer),reshaping)">$LOCALIZE[32003] ($LOCALIZE[31912])</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),bt2020)">$LOCALIZE[32003]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),source) + String.IsEqual(Window(Home).Property(hades.dv.signal),ipt)">$ADDON[skin.estuary 32006]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),source) + String.IsEqual(Window(Home).Property(hades.dv.signal),ictcp)">$ADDON[skin.estuary 32002] (ICtCp)</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),source)">$ADDON[skin.estuary 32002] (YCbCr)</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),fallback) + String.IsEqual(Window(Home).Property(hades.dv.composer),reshaping)">$ADDON[skin.estuary 32003] ($LOCALIZE[31912])</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),fallback)">$ADDON[skin.estuary 32003] ($ADDON[skin.estuary 32004])</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),bt2020) + String.IsEqual(Window(Home).Property(hades.dv.composer),reshaping)">$ADDON[skin.estuary 32003] ($LOCALIZE[31912])</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),bt2020)">$ADDON[skin.estuary 32003]</value>
 	</variable>
 	<variable name="HadesDVDisplayVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.display),standard)">$LOCALIZE[31668]</value>
@@ -883,10 +883,10 @@
 	</variable>
 	<!-- (Hades: HDR10 adapted to the display, hades.out.adapt, and the two peaks, hades.out.adaptpeaks) -->
 	<variable name="HadesOutAdaptVar">
-		<value condition="String.IsEqual(Window(Home).Property(hades.out.adapt),brighter)">$LOCALIZE[32282]$INFO[Window(Home).Property(hades.out.adaptpeaks), (, nits)]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.out.adapt),always)">$LOCALIZE[32283]$INFO[Window(Home).Property(hades.out.adaptpeaks), (, nits)]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.out.adapt),notbrighter)">$LOCALIZE[32284]</value>
-		<value>$LOCALIZE[32285]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.adapt),brighter)">$ADDON[skin.estuary 32282]$INFO[Window(Home).Property(hades.out.adaptpeaks), (, nits)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.adapt),always)">$ADDON[skin.estuary 32283]$INFO[Window(Home).Property(hades.out.adaptpeaks), (, nits)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.adapt),notbrighter)">$ADDON[skin.estuary 32284]</value>
+		<value>$ADDON[skin.estuary 32285]</value>
 	</variable>
 	<variable name="HadesOutSignalVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),dv)">$LOCALIZE[31652]</value>
@@ -904,7 +904,7 @@
 	</variable>
 	<variable name="HadesOutHdr10PlusCurveVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.hdr10plus.anchors),0)">$LOCALIZE[31838]</value>
-		<value>$INFO[Window(Home).Property(hades.out.hdr10plus.anchors)] $LOCALIZE[32063]</value>
+		<value>$INFO[Window(Home).Property(hades.out.hdr10plus.anchors)] $ADDON[skin.estuary 32063]</value>
 	</variable>
 	<variable name="HadesOutDisplayVar">
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.out.display))">$INFO[Window(Home).Property(hades.out.display)]</value>
@@ -930,7 +930,7 @@
 	     exactly that many in that format, as i915 and amdgpu said of HDR output, and at 8 bits why) -->
 	<variable name="HadesOutDepthVar">
 		<!-- Hades: native Dolby Vision, 8-bit RGB that carries its 12-bit picture (the Transport row) -->
-		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),dv)">$LOCALIZE[32428]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),dv)">$ADDON[skin.estuary 32428]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),link) + String.IsEqual(Window(Home).Property(hades.out.depthwhy),setting)">$INFO[Window(Home).Property(hades.out.depth)] bits, $INFO[Window(Home).Property(hades.out.linkformat)] ($LOCALIZE[31985])</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),link) + String.IsEqual(Window(Home).Property(hades.out.depthwhy),link)">$INFO[Window(Home).Property(hades.out.depth)] bits, $INFO[Window(Home).Property(hades.out.linkformat)] ($LOCALIZE[31984])</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),link)">$INFO[Window(Home).Property(hades.out.depth)] bits, $INFO[Window(Home).Property(hades.out.linkformat)] ($LOCALIZE[31986])</value>
@@ -980,7 +980,7 @@
 	</variable>
 	<variable name="HadesAudioObjectsVar">
 		<!-- the beds and the dynamic objects of Dolby Atmos: "bed 7.1.2 + 9 objects" -->
-		<value>$INFO[Player.Process(audiobedlayout),$LOCALIZE[32242] , + ]$INFO[Player.Process(audio.object.count),, $LOCALIZE[32243]]</value>
+		<value>$INFO[Player.Process(audiobedlayout),$ADDON[skin.estuary 32242] , + ]$INFO[Player.Process(audio.object.count),, $ADDON[skin.estuary 32243]]</value>
 	</variable>
 	<variable name="HadesAudioOutVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),none)">$LOCALIZE[31822]</value>
@@ -988,8 +988,8 @@
 		     that is passed through cannot follow the display's clock) -->
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),pcm) + String.IsEqual(Window(Home).Property(hades.audio.why),syncdisplay)">$LOCALIZE[31821] ($LOCALIZE[13510]: $LOCALIZE[305])</value>
 		<!-- (Hades: decoded because passthrough is off in the settings, or for this format) -->
-		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),pcm) + String.IsEqual(Window(Home).Property(hades.audio.why),passthroughoff)">$LOCALIZE[31821] ($LOCALIZE[32727])</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),pcm) + String.IsEqual(Window(Home).Property(hades.audio.why),codecoff)">$LOCALIZE[31821] ($LOCALIZE[32728])</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),pcm) + String.IsEqual(Window(Home).Property(hades.audio.why),passthroughoff)">$LOCALIZE[31821] ($ADDON[skin.estuary 32727])</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),pcm) + String.IsEqual(Window(Home).Property(hades.audio.why),codecoff)">$LOCALIZE[31821] ($ADDON[skin.estuary 32728])</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),pcm)">$LOCALIZE[31821]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),bitstream)">$VAR[HadesAudioBitstreamVar]$VAR[HadesAudioBitstreamHowVar, (,)]</value>
 		<value>$LOCALIZE[31853]</value>
@@ -1019,13 +1019,13 @@
 	<!-- (Hades: the content mapping sent, where the v4.0 part is left out for a TV of display
 	     management 2 or 3: hades.dv.cmsent is that version) -->
 	<variable name="HadesDVCmSentVar">
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),2)">$LOCALIZE[32051]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),3)">$LOCALIZE[32052]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),v29)">$LOCALIZE[32053]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),v40added)">$LOCALIZE[32270]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),v40auto)">$LOCALIZE[32271]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),v40auto2)">$LOCALIZE[32275]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),v29set)">$LOCALIZE[32272]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),2)">$ADDON[skin.estuary 32051]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),3)">$ADDON[skin.estuary 32052]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),v29)">$ADDON[skin.estuary 32053]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),v40added)">$ADDON[skin.estuary 32270]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),v40auto)">$ADDON[skin.estuary 32271]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),v40auto2)">$ADDON[skin.estuary 32275]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),v29set)">$ADDON[skin.estuary 32272]</value>
 	</variable>
 	<!-- (the fidelity step-down level of native Dolby Vision frames, hades.dv.step: 0 is the
 	     faithful picture; and, while the frames with GUI elements of a profile 5 picture convert
@@ -1036,9 +1036,9 @@
 	     Dolby Vision (dv), they were in it and this video goes out in its own format (own), or they were not
 	     (sdr); nothing while the setting is off -->
 	<variable name="HadesInfoDVMenusVar">
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),dv)">$LOCALIZE[32193]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),own)">$LOCALIZE[32194]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),sdr)">$LOCALIZE[32195]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),dv)">$ADDON[skin.estuary 32193]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),own)">$ADDON[skin.estuary 32194]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),sdr)">$ADDON[skin.estuary 32195]</value>
 	</variable>
 	<variable name="HadesInfoDVStepVar">
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.step)) + !String.IsEmpty(Window(Home).Property(hades.dv.guistep))">$LOCALIZE[31866] $INFO[Window(Home).Property(hades.dv.step)] · $INFO[Window(Home).Property(hades.dv.guistep)] $LOCALIZE[31788]</value>
@@ -1261,55 +1261,55 @@
 	<!-- Hades: the player information, key O. What its overview page says is decided by the window system
 	     (hades.sum.*: the sentence, hades.sum.vbadge and abadge: the badges of the formats) and drawn here -->
 	<variable name="HadesSumHeadVar">
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),dv)">$LOCALIZE[32700]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),dv_hdr10)">$LOCALIZE[32701]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),dv_sdr)">$LOCALIZE[32702]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),hdr10plus)">$LOCALIZE[32703]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),hdr10)">$LOCALIZE[32704]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),hlg)">$LOCALIZE[32705]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),sdr)">$LOCALIZE[32706]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),hdr_lost)">$LOCALIZE[32707]</value>
-		<value>$LOCALIZE[32708]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),dv)">$ADDON[skin.estuary 32700]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),dv_hdr10)">$ADDON[skin.estuary 32701]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),dv_sdr)">$ADDON[skin.estuary 32702]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),hdr10plus)">$ADDON[skin.estuary 32703]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),hdr10)">$ADDON[skin.estuary 32704]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),hlg)">$ADDON[skin.estuary 32705]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),sdr)">$ADDON[skin.estuary 32706]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),hdr_lost)">$ADDON[skin.estuary 32707]</value>
+		<value>$ADDON[skin.estuary 32708]</value>
 	</variable>
 	<variable name="HadesHdrWhyVar">
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),noprop)">$LOCALIZE[32720]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),noedid)">$LOCALIZE[32721]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),nostatic)">$LOCALIZE[32722]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),noeotf)">$LOCALIZE[32723]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),noblob) | String.IsEqual(Window(Home).Property(hades.sum.arg),notqueued)">$LOCALIZE[32724]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),setting)">$LOCALIZE[32725]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),noprop)">$ADDON[skin.estuary 32720]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),noedid)">$ADDON[skin.estuary 32721]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),nostatic)">$ADDON[skin.estuary 32722]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),noeotf)">$ADDON[skin.estuary 32723]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),noblob) | String.IsEqual(Window(Home).Property(hades.sum.arg),notqueued)">$ADDON[skin.estuary 32724]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),setting)">$ADDON[skin.estuary 32725]</value>
 	</variable>
 	<variable name="HadesAudioWhyVar">
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),syncdisplay)">$LOCALIZE[32726]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),passthroughoff)">$LOCALIZE[32727]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),codecoff)">$LOCALIZE[32728]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),syncdisplay)">$ADDON[skin.estuary 32726]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),passthroughoff)">$ADDON[skin.estuary 32727]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),codecoff)">$ADDON[skin.estuary 32728]</value>
 	</variable>
 	<variable name="HadesSumSubVar">
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),ok)">$LOCALIZE[32710]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),dv_not_native)">$LOCALIZE[32711]$VAR[HadesDVReasonVar].</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),hdr_to_sdr)">$LOCALIZE[32712]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),hdr_not_sent)">$LOCALIZE[32713]$VAR[HadesHdrWhyVar].</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),frames_failed)">$INFO[Window(Home).Property(hades.sum.arg)] $LOCALIZE[32714]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),step_down)">$LOCALIZE[32715]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),fel_resync)">$LOCALIZE[32716]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),rate_mismatch)">$LOCALIZE[32717]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),audio_decoded)">$LOCALIZE[32718]$VAR[HadesAudioWhyVar].</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),unknown_output)">$LOCALIZE[32719]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),ok)">$ADDON[skin.estuary 32710]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),dv_not_native)">$ADDON[skin.estuary 32711]$VAR[HadesDVReasonVar].</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),hdr_to_sdr)">$ADDON[skin.estuary 32712]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),hdr_not_sent)">$ADDON[skin.estuary 32713]$VAR[HadesHdrWhyVar].</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),frames_failed)">$INFO[Window(Home).Property(hades.sum.arg)] $ADDON[skin.estuary 32714]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),step_down)">$ADDON[skin.estuary 32715]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),fel_resync)">$ADDON[skin.estuary 32716]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),rate_mismatch)">$ADDON[skin.estuary 32717]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),audio_decoded)">$ADDON[skin.estuary 32718]$VAR[HadesAudioWhyVar].</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),unknown_output)">$ADDON[skin.estuary 32719]</value>
 	</variable>
 	<variable name="HadesSumTodoVar">
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),tv)">$LOCALIZE[32730]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),mode)">$LOCALIZE[32731]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),choice)">$LOCALIZE[32732]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),rate)">$LOCALIZE[32733]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),hdr)">$LOCALIZE[32734]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),sync)">$LOCALIZE[32735]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),passthrough)">$LOCALIZE[32738]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),codec)">$LOCALIZE[32739]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),system)">$LOCALIZE[32736]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),tv)">$ADDON[skin.estuary 32730]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),mode)">$ADDON[skin.estuary 32731]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),choice)">$ADDON[skin.estuary 32732]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),rate)">$ADDON[skin.estuary 32733]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),hdr)">$ADDON[skin.estuary 32734]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),sync)">$ADDON[skin.estuary 32735]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),passthrough)">$ADDON[skin.estuary 32738]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),codec)">$ADDON[skin.estuary 32739]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),system)">$ADDON[skin.estuary 32736]</value>
 	</variable>
 	<variable name="HadesOvDecodingVar">
-		<value condition="String.IsEqual(Window(Home).Property(hades.video.decoding),hw)">$LOCALIZE[32817]$INFO[Window(Home).Property(hades.video.api), (,)]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.video.decoding),sw)">$LOCALIZE[32818]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.video.decoding),hw)">$ADDON[skin.estuary 32817]$INFO[Window(Home).Property(hades.video.api), (,)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.video.decoding),sw)">$ADDON[skin.estuary 32818]</value>
 	</variable>
 	<variable name="HadesOvFilmFormatVar">
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.sum.vbadge))">$INFO[Window(Home).Property(hades.sum.vbadge)]</value>
@@ -1320,45 +1320,45 @@
 		<value>$VAR[AudioCodecVar]</value>
 	</variable>
 	<variable name="HadesOvDVOutVar">
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),native)">$LOCALIZE[32780]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) + String.IsEqual(Window(Home).Property(hades.dv.hdr10plus),yes)">$LOCALIZE[32782]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),hdr10)">$LOCALIZE[32781]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),sdr)">$LOCALIZE[32783]</value>
-		<value>$LOCALIZE[32784]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),native)">$ADDON[skin.estuary 32780]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) + String.IsEqual(Window(Home).Property(hades.dv.hdr10plus),yes)">$ADDON[skin.estuary 32782]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),hdr10)">$ADDON[skin.estuary 32781]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),sdr)">$ADDON[skin.estuary 32783]</value>
+		<value>$ADDON[skin.estuary 32784]</value>
 	</variable>
 	<variable name="HadesOvSubtitlesVar">
 		<value condition="VideoPlayer.HasSubtitles + VideoPlayer.SubtitlesEnabled">$INFO[VideoPlayer.SubtitlesLanguage]$VAR[SubtitleCodecVar, &#183; ,]</value>
-		<value>$LOCALIZE[32796]</value>
+		<value>$ADDON[skin.estuary 32796]</value>
 	</variable>
 	<variable name="HadesOvSignalVar">
-		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),dv)">$LOCALIZE[32785]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hdr10plus)">$LOCALIZE[32787]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),pq)">$LOCALIZE[32786]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hlg)">$LOCALIZE[32788]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hdrgamma)">$LOCALIZE[32790]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),sdr)">$LOCALIZE[32789]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),dv)">$ADDON[skin.estuary 32785]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hdr10plus)">$ADDON[skin.estuary 32787]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),pq)">$ADDON[skin.estuary 32786]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hlg)">$ADDON[skin.estuary 32788]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hdrgamma)">$ADDON[skin.estuary 32790]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),sdr)">$ADDON[skin.estuary 32789]</value>
 		<value>$LOCALIZE[31853]</value>
 	</variable>
 	<!-- (the EOTF that the display is told: none while it is Dolby Vision; otherwise what the driver
 	     says, Player.Process(videooutputeotf), where the build has that label) -->
 	<variable name="HadesOvEotfVar">
-		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),dv)">$LOCALIZE[32791]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),dv)">$ADDON[skin.estuary 32791]</value>
 		<value condition="String.IsEqual(Player.Process(videooutputeotf),pq)">PQ</value>
 		<value condition="String.IsEqual(Player.Process(videooutputeotf),hlg)">HLG</value>
-		<value condition="String.IsEqual(Player.Process(videooutputeotf),sdr)">$LOCALIZE[32789]</value>
-		<value condition="String.IsEqual(Player.Process(videooutputeotf),hdrgamma)">$LOCALIZE[32790]</value>
+		<value condition="String.IsEqual(Player.Process(videooutputeotf),sdr)">$ADDON[skin.estuary 32789]</value>
+		<value condition="String.IsEqual(Player.Process(videooutputeotf),hdrgamma)">$ADDON[skin.estuary 32790]</value>
 		<value>$INFO[Player.Process(videooutputeotf)]</value>
 	</variable>
 	<variable name="HadesOvLinkVar">
-		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),dv)">$LOCALIZE[32792]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),dv)">$ADDON[skin.estuary 32792]</value>
 		<value>$VAR[HadesOutDepthVar]</value>
 	</variable>
 	<variable name="HadesOvSignallingVar">
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.vsif),hdmi14b)">$LOCALIZE[32794]</value>
-		<value>$LOCALIZE[32793]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.vsif),hdmi14b)">$ADDON[skin.estuary 32794]</value>
+		<value>$ADDON[skin.estuary 32793]</value>
 	</variable>
 	<variable name="HadesDVL9Var">
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.l9),custom)">$LOCALIZE[32811]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.l9),custom)">$ADDON[skin.estuary 32811]</value>
 		<value>$INFO[Window(Home).Property(hades.dv.l9)]</value>
 	</variable>
 </includes>
