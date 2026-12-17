@@ -166,11 +166,15 @@ inline std::optional<double> HeldSilenceWaitMs(double deviceMs, double cacheMs, 
 
 //! Whether the sink packs a pause as IEC 61937 pause bursts (else as zeros, which the receiver
 //! takes for the end of the stream): while a stream plays, and while a stream is paused with its
-//! sound kept (held), once the sink has packed something of the stream (firstByte, the first byte
-//! of the last packet the packer made, is not 0)
-inline bool AsBursts(bool streaming, bool held, uint8_t firstByte)
+//! sound kept (held), once the sink has packed a frame of the stream (packedAudio,
+//! CAEBitstreamPacker::HasPackedAudio()). Kodi read that from the first byte of the last thing the
+//! packer made, which a pause of zeros sets to 0: after a seek, or a pause that kept nothing, with
+//! the device kept alive (the sink sends zeros while nothing streams), every pause went out as
+//! zeros until the first frame, half a second and more of them (the packets that the sync turns
+//! into pauses while it measures): the receiver lost the stream before its first sound.
+inline bool AsBursts(bool streaming, bool held, bool packedAudio)
 {
-  return (streaming || held) && firstByte != 0;
+  return (streaming || held) && packedAudio;
 }
 } // namespace PTPAUSE
 } // namespace AE
