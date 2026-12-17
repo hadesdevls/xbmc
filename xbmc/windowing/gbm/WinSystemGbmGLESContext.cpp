@@ -5067,6 +5067,12 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::DVLowLatencyTarget(const UTILS:
     const double xy[8] = {dv.redX, dv.redY, dv.greenX, dv.greenY, dv.blueX, dv.blueY, 0.3127, 0.3290};
     for (int i = 0; i < 8; ++i)
       mapping.target_xy[i] = static_cast<float>(xy[i]);
+    // Hades: primaries past BT.2020, which the signal cannot carry, made a target that the display can show of what it
+    // carries; those of no display left as they are, which the mapping refuses (dvbridge_ll_gamut_of(), and
+    // DVLowLatencyTargetUsable() for the log)
+    float made[6];
+    if (dvbridge_ll_gamut_of(mapping.target_xy, made, nullptr) == DVBRIDGE_LL_GAMUT_EDGE)
+      std::copy(std::begin(made), std::end(made), mapping.target_xy);
     // Hades: the peak and the gamut set by hand (videoscreen.hadesdvllmanual), for a display that
     // says more or less than it does (a projector, a display measured)
     const auto settings = SettingsNow();
@@ -5131,6 +5137,27 @@ bool CWinSystemGbmGLESContext::DVLowLatencyTargetUsable() const
   m_dvLlTargetUsable = dvbridge_hdr10_mapping_valid(&mapping);
   m_dvLlTargetKnown = true;
   m_dvLlTargetKey = key;
+  // Hades: the primaries that the block gives and those that the mapping takes, where they are not the same, and why
+  // (dvbridge_ll_gamut_of()), once
+  const float given[6] = {static_cast<float>(dv.redX),   static_cast<float>(dv.redY),
+                          static_cast<float>(dv.greenX), static_cast<float>(dv.greenY),
+                          static_cast<float>(dv.blueX),  static_cast<float>(dv.blueY)};
+  float made[6];
+  const char* how = nullptr;
+  const dvbridge_ll_gamut way = dvbridge_ll_gamut_of(given, made, &how);
+  if (!manual && way == DVBRIDGE_LL_GAMUT_EDGE)
+    CLog::Log(LOGINFO,
+              "DVBridge: the display's Dolby Vision block gives Low-Latency primaries past BT.2020, which the "
+              "signal cannot carry ({:.4f},{:.4f} {:.4f},{:.4f} {:.4f},{:.4f}): mapped to {:.4f},{:.4f} "
+              "{:.4f},{:.4f} {:.4f},{:.4f}, {} (what measured closest to the display's own gamut within the "
+              "signal: dvbridge_ll_gamut_of())",
+              given[0], given[1], given[2], given[3], given[4], given[5], made[0], made[1], made[2], made[3],
+              made[4], made[5], how ? how : "");
+  else if (!manual && way == DVBRIDGE_LL_GAMUT_REFUSED)
+    CLog::Log(LOGWARNING,
+              "DVBridge: the display's Dolby Vision block gives Low-Latency primaries that no display can have "
+              "({:.4f},{:.4f} {:.4f},{:.4f} {:.4f},{:.4f}): {}",
+              given[0], given[1], given[2], given[3], given[4], given[5], how ? how : "");
   if (!m_dvLlTargetUsable)
     CLog::Log(LOGWARNING,
               "DVBridge: the display's Dolby Vision block gives a Low-Latency target that cannot be "
@@ -5139,8 +5166,10 @@ bool CWinSystemGbmGLESContext::DVLowLatencyTargetUsable() const
               mapping.peak, dv.redX, dv.redY, dv.greenX, dv.greenY, dv.blueX, dv.blueY,
               !(mapping.peak >= DVBRIDGE_HDR10_PEAK_MIN && mapping.peak <= DVBRIDGE_HDR10_PEAK_MAX)
                   ? "a peak that the mapping does not take"
-                  : "a primary or the white outside BT.2020 by more than the rounding of the block "
-                    "(DVBRIDGE_CUSTOM_SLACK), which the signal cannot carry");
+                  : way == DVBRIDGE_LL_GAMUT_REFUSED
+                        ? "primaries that no display can have (dvbridge_ll_gamut_of(): the warning before "
+                          "this says why)"
+                        : "primaries that make no triangle with the white (D65) inside it");
   return m_dvLlTargetUsable;
 }
 
