@@ -326,6 +326,9 @@ protected:
   void OverlayClose();
   static void OverlayClear(SPlane& plane, int x, int y, int w, int h);
   static void OverlayInit (SPlane& plane, int w, int h);
+  //! Hades: whether a plane shows anything: an image with a palette (HDMV) always, an ARGB one
+  //! (BD-J) only with a pixel that is not fully transparent
+  static bool PlaneShows(const SPlane& plane);
 
   IVideoPlayer* m_player = nullptr;
   BLURAY* m_bd = nullptr;
@@ -343,6 +346,8 @@ protected:
   // Hades: written by the overlay callbacks (BD-J's on the JVM's graphics thread), read by the
   // player and the GUI
   std::atomic<bool> m_hasOverlay{false};
+  //! Hades: the IG plane shows something (PlaneShows()): what IsInMenu() goes by
+  std::atomic<bool> m_menuShows{false};
   //! Hades: the HAVi background plane is shown (no playlist open); read by OverlayFlush()
   std::atomic<bool> m_bgVisible{true};
   //! Hades: BD-J presentation timing is on for this disc (navigation mode)
