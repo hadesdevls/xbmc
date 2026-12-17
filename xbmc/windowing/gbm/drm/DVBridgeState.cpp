@@ -199,6 +199,8 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif)
   m_saved = std::move(saved);
   m_owner = &drm;
   m_backend = backend;
+  // Hades: what the driver said of an earlier native output is not about this one
+  drm.ClearDVRefused();
   for (const auto& property : m_saved)
     CLog::Log(LOGDEBUG, "DVBridge: capture object={} property={} original={} transport={}",
               property.object->GetId(), property.name, property.original, property.transport);

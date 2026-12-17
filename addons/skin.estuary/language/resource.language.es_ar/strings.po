@@ -1846,3 +1846,45 @@ msgstr "hasta"
 msgctxt "#31869"
 msgid "the driver chooses"
 msgstr "elige el controlador"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page of the player information: the TV is on a DisplayPort output (an LSPCON on the board, or a DisplayPort or USB-C adapter), not a native HDMI one
+msgctxt "#31890"
+msgid "the TV is on a DisplayPort output or converter"
+msgstr "la TV está en una salida DisplayPort o conversor"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page: the graphics driver drives the TV as DVI or the TV takes no HDMI InfoFrames
+msgctxt "#31891"
+msgid "the TV is driven as DVI (no HDMI InfoFrames)"
+msgstr "la TV se trata como DVI (sin InfoFrames HDMI)"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page: the HDMI link runs in FRL mode, and native Dolby Vision needs TMDS
+msgctxt "#31892"
+msgid "the HDMI link runs in FRL mode; it needs TMDS"
+msgstr "el enlace HDMI va en modo FRL; hace falta TMDS"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page: the HDMI link (port, cable, adapter or TV input) cannot carry the mode in RGB at 8 bits
+msgctxt "#31893"
+msgid "the link cannot carry this mode in 8-bit RGB"
+msgstr "el enlace no lleva este modo en RGB de 8 bits"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page: the graphics driver does not take the Dolby Vision block of the TV's EDID
+msgctxt "#31894"
+msgid "the graphics driver rejects this TV's DV block"
+msgstr "el controlador rechaza el bloque DV de esta TV"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page: the graphics driver refused native output for what Kodi asked; the kernel log says why
+msgctxt "#31895"
+msgid "refused by the driver (see the kernel log)"
+msgstr "el controlador lo rechazó (registro del kernel)"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page: the output offers no 3840x2160 mode at 24 to 60 Hz
+msgctxt "#31896"
+msgid "this output has no 3840x2160 mode at 24–60 Hz"
+msgstr "esta salida no tiene modo 3840x2160 a 24–60 Hz"

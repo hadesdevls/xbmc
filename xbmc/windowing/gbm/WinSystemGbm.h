@@ -127,7 +127,11 @@ public:
   void DVStreamWithoutNativeOutput();
   //! Short code of the reason why native Dolby Vision output is unavailable, from the last
   //! SupportsNativeDVOutput() verdict: settings (turned off by the user), failed, edid, invalid,
-  //! legacy, display, output, range, rate or mode; empty if available.
+  //! legacy, display, output, range, rate or mode; empty if available. Hades: also converter (the
+  //! display is on a DisplayPort output, or the driver found a converter in the path), driveredid
+  //! (the driver does not take the display's Dolby Vision block), nomode (no 3840x2160 mode at 24
+  //! to 60 Hz on this output), and, in place of failed when the driver said why it refused
+  //! (DVBRIDGE::REFUSED::Code()): sink, frl, link, rate, output or refused.
   std::string NativeDVOutputReason() const;
   //! The Dolby Vision support the display advertises: standard, invalid (a Dolby Vision block that
   //! is not read: an EDID block that is not valid, or several), legacy (Dolby Vision Standard in an
@@ -246,6 +250,15 @@ protected:
   mutable std::mutex m_dvOutputStatusLock;
   mutable std::string m_dvOutputStatus;
   mutable std::string m_dvOutputReason;
+  //! Hades: the reason code of the failure that disabled native output, from what the driver
+  //! said of its refusal (DisableNativeDVOutput()); empty when it said nothing (under
+  //! m_dvOutputStatusLock)
+  std::string m_dvFailedCode;
+  std::string DVFailedCode() const
+  {
+    std::unique_lock lock(m_dvOutputStatusLock);
+    return m_dvFailedCode.empty() ? "failed" : m_dvFailedCode;
+  }
   //! A display that offers Dolby Vision was seen in this session (at init, or by a later look): it
   //! is looked at again with each video even while its EDID offers no Dolby Vision (an input
   //! setting, a failed read), so that what it offers again is seen.

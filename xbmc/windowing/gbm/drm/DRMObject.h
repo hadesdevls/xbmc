@@ -53,6 +53,13 @@ public:
   bool CachePropertyValue(uint32_t propertyId, uint64_t value);
   std::optional<bool> IsPropertyImmutable(std::string_view name) const;
   std::optional<std::pair<uint64_t, uint64_t>> GetRangePropertyLimits(std::string_view name) const;
+  //! Hades: the value of a property as the kernel has it now (GetPropertyValue() gives the one
+  //! read at start or committed by Kodi since): for a property that the driver sets itself.
+  //! The value that is kept is left as it is.
+  std::optional<uint64_t> ReadPropertyValue(std::string_view name) const;
+  //! Hades: the names of the bits of a value of a bitmask property, as the driver names them,
+  //! in the order of the bits; bits without a name are left out
+  std::vector<std::string> GetPropertyBitmaskNames(std::string_view name, uint64_t value) const;
 
 protected:
   explicit CDRMObject(int fd);
