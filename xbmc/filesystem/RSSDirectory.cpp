@@ -582,22 +582,28 @@ static void ParseItem(CFileItem* item, tinyxml2::XMLElement* root, const std::st
   }
 }
 
+bool CRSSDirectory::GetCachedDirectory(const CURL& url, CFileItemList& items)
+{
+  std::string strPath(url.Get());
+  URIUtils::RemoveSlashAtEnd(strPath);
+  items.SetPath(strPath);
+  std::unique_lock lock(m_section);
+  const auto it = m_cache.find(strPath);
+  if (it == m_cache.end())
+    return false;
+  if (it->second > CDateTime::GetCurrentDateTime() && items.Load())
+    return true;
+  m_cache.erase(it);
+  return false;
+}
+
 bool CRSSDirectory::GetDirectory(const CURL& url, CFileItemList &items)
 {
   const std::string pathToUrl(url.Get());
   std::string strPath(pathToUrl);
   URIUtils::RemoveSlashAtEnd(strPath);
-  std::map<std::string,CDateTime>::iterator it;
-  items.SetPath(strPath);
-  std::unique_lock lock(m_section);
-  if ((it=m_cache.find(strPath)) != m_cache.end())
-  {
-    if (it->second > CDateTime::GetCurrentDateTime() &&
-        items.Load())
-      return true;
-    m_cache.erase(it);
-  }
-  lock.unlock();
+  if (GetCachedDirectory(url, items))
+    return true;
 
   CXBMCTinyXML2 xmlDoc;
   if (!xmlDoc.LoadFile(strPath))
