@@ -3407,19 +3407,6 @@
         <default>false</default>
         <control type="toggle" />
       </setting>
-      <!-- Hades: HDR at more than 8 bits on NVIDIA graphics that send RGB at 8 bits at most over HDMI
-           (HdrMoreBits.h): off until it is confirmed on those cards -->
-      <!-- Hades: the luminance that the HDR10 InfoFrame tells the display, limited (a projector that maps less
-           with smaller values): off by default; the picture is not changed -->
-      <!-- Hades: HDR10 and HDR10+ adapted to the display by the player (a projector): off by default,
-           the display maps the video as it was mastered -->
-      <!-- Hades: Low-Latency also where the display takes Standard, and the target of its mapping set by
-           hand (a projector, a display measured): off by default, as they change the picture -->
-      <!-- Hades: the black of the display for Low-Latency, set by hand with its peak and colours: 0 keeps the
-           black of the source, as before -->
-      <!-- Hades: shown only where the display asks for the HDMI 1.4b signalling -->
-      <!-- Hades: the content mapping v4.0 of native output: as the video has it by default (the master);
-           the others change what the TV does, and are the user's choice -->
       <!-- Hades: taken over by videoscreen.hadesdvaheadmode; kept, hidden, as earlier builds read it -->
       <setting id="videoscreen.hadesdvahead" type="boolean">
         <requirement>
@@ -3507,6 +3494,7 @@
         </dependencies>
         <control type="toggle" />
       </setting>
+      <!-- Hades: shown only where the display asks for the HDMI 1.4b signalling -->
       <setting id="videoscreen.hadesdvhdmi14b" type="boolean" label="39878" help="39879">
         <requirement>
           <and>
@@ -3561,6 +3549,8 @@
         </dependencies>
         <control type="toggle" />
       </setting>
+      <!-- Hades: Low-Latency also where the display takes Standard, and the target of its mapping set by
+           hand (a projector, a display measured): off by default, as they change the picture -->
       <setting id="videoscreen.hadesdvllalways" type="boolean" parent="videoscreen.hadesdvlowlatency" label="40966" help="40967">
         <requirement>
           <and>
@@ -3651,6 +3641,8 @@
         </dependencies>
         <control type="spinner" format="string" />
       </setting>
+      <!-- Hades: the black of the display for Low-Latency, set by hand with its peak and colours: 0 keeps the
+           black of the source, as before -->
       <setting id="videoscreen.hadesdvllblack" type="number" parent="videoscreen.hadesdvllmanual" label="40980" help="40981">
         <requirement>
           <and>
@@ -3766,6 +3758,8 @@
         <default>false</default>
         <control type="toggle" />
       </setting>
+      <!-- Hades: the content mapping v4.0 of native output: as the video has it by default (the master);
+           the others change what the TV does, and are the user's choice -->
       <setting id="videoscreen.hadesdvcm40" type="integer" label="40960" help="40961">
         <requirement>
           <and>
@@ -3790,8 +3784,6 @@
         </constraints>
         <control type="spinner" format="string" />
       </setting>
-      <!-- Hades: the peak that the automatic choices of the content mapping v4.0 are decided against,
-           where the TV's Dolby block declares a wrong one -->
       <!-- Hades: the display that Dolby Vision mapped to SDR is made for: the white it shows and its gamma -->
       <setting id="videoscreen.hadesdvsdrtarget" type="integer" label="41130" help="41131">
         <requirement>
@@ -3811,6 +3803,8 @@
         </constraints>
         <control type="spinner" format="string" />
       </setting>
+      <!-- Hades: the peak that the automatic choices of the content mapping v4.0 are decided against,
+           where the TV's Dolby block declares a wrong one -->
       <setting id="videoscreen.hadesdvcm40manual" type="boolean" parent="videoscreen.hadesdvcm40" label="41120" help="41121">
         <requirement>
           <and>
@@ -3910,6 +3904,8 @@
         <default>false</default>
         <control type="toggle" />
       </setting>
+      <!-- Hades: HDR10 and HDR10+ adapted to the display by the player (a projector): off by default,
+           the display maps the video as it was mastered -->
       <setting id="videoscreen.hadeshdr10adapt" type="integer" label="40984" help="40985">
         <requirement>
           <and>
@@ -3931,6 +3927,8 @@
         </constraints>
         <control type="spinner" format="string" />
       </setting>
+      <!-- Hades: the luminance that the HDR10 InfoFrame tells the display, limited (a projector that maps less
+           with smaller values): off by default; the picture is not changed -->
       <setting id="videoscreen.hadeshdr10limiton" type="boolean" label="40974" help="40975">
         <requirement>
           <and>
@@ -4088,6 +4086,8 @@
         </constraints>
         <control type="spinner" format="string" />
       </setting>
+      <!-- Hades: HDR at more than 8 bits on NVIDIA graphics that send RGB at 8 bits at most over HDMI
+           (HdrMoreBits.h): off until it is confirmed on those cards -->
       <setting id="videoscreen.hadeshdrmorebits" type="boolean" label="41011" help="41012">
         <requirement>
           <and>
