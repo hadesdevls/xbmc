@@ -193,7 +193,7 @@ void CPVRGUIInfo::Process()
 
   CGUIComponent* gui{CServiceBroker::GetGUI()};
   if (gui)
-    gui->GetInfoManager().RegisterInfoProvider(this);
+    gui->GetInfoManager().RegisterInfoProvider(shared_from_this());
 
   while (!g_application.m_bStop && !m_bStop)
   {
