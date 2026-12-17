@@ -735,6 +735,10 @@ void CVideoPlayerAudio::Process()
         continue;
       }
 
+      // Hades: after a pause, a seek or a wait for data, the bitrate "now" starts its window again
+      // (LiveBitrateGap.h)
+      if (m_liveBitrateGap.Restart(std::chrono::steady_clock::now()))
+        m_audioStats.Start();
       m_audioStats.AddSampleBytes(pPacket->iSize);
       if (m_presentation.Feed(pPacket->pData, pPacket->iSize > 0 ? pPacket->iSize : 0))
         PublishPresentation(m_presentation.Get());

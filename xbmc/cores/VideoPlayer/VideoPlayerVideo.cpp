@@ -12,6 +12,7 @@
 #include "DVDCodecs/DVDFactoryCodec.h"
 #include "DVDCodecs/Overlay/DVDOverlay.h"
 #include "DVDCodecs/Video/DVDVideoCodecFFmpeg.h"
+#include "LiveBitrateGap.h"
 #include "OverlayFrameMatch.h"
 #include "RepeatedField.h"
 #include "ServiceBroker.h"
@@ -727,6 +728,10 @@ void CVideoPlayerVideo::Process()
         else if (!m_packets.empty())
           m_packets.clear();
 
+        // Hades: after a pause, a seek or a wait for data, the bitrate "now" starts its window again
+        // (LiveBitrateGap.h)
+        if (m_liveBitrateGap.Restart(std::chrono::steady_clock::now(), frametime / DVD_TIME_BASE))
+          m_videoStats.Start();
         m_videoStats.AddSampleBytes(pPacket->iSize);
         UpdatePlayerInfo();
 
