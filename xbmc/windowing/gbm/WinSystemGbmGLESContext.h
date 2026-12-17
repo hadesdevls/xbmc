@@ -439,6 +439,10 @@ private:
   //! (CGBMSurface::MostHeld()), said once for each window once it is known
   void TellWindowBuffers();
   const void* m_windowBuffersTold{nullptr};
+  //! Hades: the lines between the two eyes of a frame drawn for 3D frame packing, which no eye is
+  //! drawn on, made black before the frame is swapped (StereoGap.h); said once for each layout
+  void ClearStereoGap();
+  std::array<int, 6> m_stereoGapTold{};
   bool m_flipOutputOff{false};
   std::chrono::steady_clock::time_point m_flipOutputTry{};
   std::chrono::steady_clock::duration m_flipOutputWait{};
