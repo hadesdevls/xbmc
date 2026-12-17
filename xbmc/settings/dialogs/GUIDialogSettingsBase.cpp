@@ -676,6 +676,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
     return CGUIUtils::GetHadesString(labelId, 31923 + (labelId - 39878));
   if (labelId >= 39848 && labelId <= 39851)
     return CGUIUtils::GetHadesString(labelId, 31980 + (labelId - 39848));
+  // Hades: HDR over the tunnel as YCbCr 4:2:2 at 12 bits: label, help
+  if (labelId >= 41400 && labelId <= 41419)
+    return CGUIUtils::GetHadesString(labelId, 33000 + (labelId - 41400));
   // Hades: the colour format and the bits of the link: labels, helps, values
   if (labelId >= 41310 && labelId <= 41322)
     return CGUIUtils::GetHadesString(labelId, 32910 + (labelId - 41310));

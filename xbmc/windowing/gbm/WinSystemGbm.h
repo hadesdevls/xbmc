@@ -262,6 +262,7 @@ public:
   bool SupportsHDRYCbCr420Choice() const override { return m_hdrYCbCr420Choice; }
   bool SupportsHDRDepthChoice() const override { return m_hdrDepthChoice; }
   bool SupportsOutputFormatChoice() const override { return m_outputFormatChoice; }
+  bool SupportsHdr10TunnelChoice() const override { return m_hdr10TunnelProperty; }
   bool SupportsMaxBitsChoice() const override { return m_maxBitsChoice; }
   bool SupportsHDRMoreBits() const override; // (Hades: HdrMoreBits.h)
   //! Hades: what is known with certainty of the depth of the link with HDR10 on in the mode of
@@ -384,6 +385,8 @@ protected:
   //! (OutputFormatCommitted()). The keys name a mode and a value: a choice that the driver refused for
   //! a mode is not asked again for it.
   bool m_outputFormatChoice = false;
+  //! Hades: the connector has DVBRIDGE_HDR10_TUNNEL_LAB (ReadOutputFormat())
+  bool m_hdr10TunnelProperty = false;
   std::string m_formatProperty; //!< "color format" (Linux 7.3) or NV_CONNECTOR_COLOR_FORMAT (NVIDIA 620)
   bool m_formatNvidia = false;
   std::string m_formatNoValueTold; //!< the choice that has no value on this driver, told once
