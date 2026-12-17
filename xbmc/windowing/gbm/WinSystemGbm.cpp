@@ -2033,20 +2033,9 @@ bool CWinSystemGbm::DVNewVideo()
   }
   if (!changed)
     return another;
-  // Hades: and a tunnel for HDR that failed on the display before is tried again with the new one
-  if (m_hdr10TunnelDisabled.exchange(false))
-    CLog::Log(LOGINFO, "DVBridge: HDR over the tunnel is tried again, after the display changed");
-  std::unique_lock lock(m_dvRetryLock);
-  m_dvRetryBackoff = 0;
-  m_dvRetryWait = 0;
-  if (!m_dvDisabled.exchange(false))
-    return true;
-  if (m_dvEdidUnread)
-    CLog::Log(LOGINFO, "DVBridge: native Dolby Vision output is allowed again after the display "
-                       "changed, from the next video whose EDID can be read");
-  else
-    CLog::Log(LOGINFO, "DVBridge: native Dolby Vision output is tried again with this video, "
-                       "after the display changed");
+  // Hades: and a tunnel for HDR that failed on the display before is tried again with the new one,
+  // as native output is
+  ForgetDisplayFailures("this video");
   return true;
 }
 
@@ -2122,7 +2111,6 @@ bool CWinSystemGbm::CheckDisplayChange(bool& another)
   // Vision used not to be looked at again: one that had none when Kodi started (the TV was off or
   // on another setting) stayed without it, and with the HDR of that EDID, until Kodi started again.
   const auto info = DVDisplayInfo();
-  const auto hdrInfo = DisplayInfo();
   const unsigned int hotplugs = m_displayWatch ? m_displayWatch->Hotplugs() : 0;
   const bool hotplug = hotplugs != m_lookHotplugs;
   m_lookHotplugs = hotplugs;
@@ -2205,8 +2193,23 @@ bool CWinSystemGbm::CheckDisplayChange(bool& another)
     m_dvEdidUnread = false;
   if (!outcome.adopt)
     return back;
-  m_displayEdid = edid;
   another = true;
+  const bool dvChanged = AdoptDisplayEdid(
+      edid, changed,
+      std::string(how == CDisplayLook::Read::PROBE ? "probed" : "read from the kernel") +
+          " when this video started");
+  return back || dvChanged;
+}
+
+bool CWinSystemGbm::AdoptDisplayEdid(const std::vector<uint8_t>& edid,
+                                     const std::shared_ptr<const UTILS::CDisplayInfo>& changed,
+                                     const std::string& when)
+{
+  CDRMConnector* const connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+  // What was known of the display, against which the log tells what it takes now
+  const auto info = DVDisplayInfo();
+  const auto hdrInfo = DisplayInfo();
+  m_displayEdid = edid;
   {
     // Hades: of the decisions of HDR too: both are of the display that is there now
     std::unique_lock lock(m_infoLock);
@@ -2217,6 +2220,15 @@ bool CWinSystemGbm::CheckDisplayChange(bool& another)
   if (SetStereoEdid(edid))
     CLog::Log(LOGINFO, "3D output: the display now {} that it takes stereoscopic 3D",
               m_stereoDisplay ? "says" : "does not say");
+  // Hades: ... and who it is, for the audio engine (as InitWindowSystem() says it): the audio output
+  // of this display is the one used while the user has chosen none, the next time the engine
+  // chooses (ActiveAE::INTERNAL::OutputOfTheDisplay())
+  {
+    UTILS::DisplayIdentity driven = UTILS::IdentityOfEdid(edid);
+    driven.model = EdidDisplayName(edid);
+    driven.output = connector ? connector->GetName() : std::string();
+    UTILS::CDrivenDisplay::Set(driven);
+  }
   // Only a change of what native output depends on counts (not, for example, the audio formats of
   // a sound bar behind the TV); it also allows the Low-Latency notification again.
   const bool hdmi14bOn = DVHdmi14bOn();
@@ -2235,22 +2247,75 @@ bool CWinSystemGbm::CheckDisplayChange(bool& another)
   const bool hdrChanged = hdr10(hdrInfo.get()) != hdr10(changed.get()) ||
                           hlg(hdrInfo.get()) != hlg(changed.get());
   CLog::Log(LOGINFO,
-            "DVBridge: the display's EDID changed ({} when this video started){}: Dolby Vision "
-            "Standard {} -> {}, HDR10 {} -> {}, HLG {} -> {}",
-            how == CDisplayLook::Read::PROBE ? "probed" : "read from the kernel",
-            dvChanged || hdrChanged ? ", and what it takes" : "",
+            "DVBridge: the display's EDID changed ({}){}: Dolby Vision Standard {} -> {}, HDR10 {} "
+            "-> {}, HLG {} -> {}",
+            when, dvChanged || hdrChanged ? ", and what it takes" : "",
             yes(info && info->SupportsStandardDolbyVision()),
             yes(changed->SupportsStandardDolbyVision()), yes(hdr10(hdrInfo.get())),
             yes(hdr10(changed.get())), yes(hlg(hdrInfo.get())), yes(hlg(changed.get())));
   // ... and the following of displays ranks the output in use by what it has now
-  if (m_displayWatch)
+  if (m_displayWatch && connector)
     m_displayWatch->SetInUseDolbyVision(connector->GetType() == "HDMI-A" &&
                                         changed->SupportsStandardDolbyVision());
   // told again only when the display enters that state (not for another change of its EDID, such
   // as the audio formats of a sound bar that wakes up)
   if (changed->UhdLimitedToHdmi14() && !(info && info->UhdLimitedToHdmi14()))
     m_limitedInputPending = true;
-  return back || dvChanged;
+  return dvChanged;
+}
+
+void CWinSystemGbm::AdoptDisplayAfterHotplug(const std::vector<uint8_t>& edid)
+{
+  bool back = false;
+  bool dvChanged = false;
+  {
+    std::unique_lock lookLock(m_displayLookLock);
+    // (the bytes are compared: the kernel can give a new EDID the id of an earlier one. The display
+    // that is known, connected again, is left to the look of the next video, as before.)
+    if (edid.empty() || edid == m_displayEdid)
+      return;
+    const std::shared_ptr<const UTILS::CDisplayInfo> changed = UTILS::CDisplayInfo::Create(edid);
+    // One that cannot be read replaces nothing, as when a video starts (CDisplayLook::Of())
+    if (!changed)
+    {
+      CLog::Log(LOGINFO, "Display: after a hot-plug event the display has an EDID that cannot be "
+                         "read: what is known of the display stays until it can be read");
+      return;
+    }
+    back = m_displayGone.exchange(false);
+    m_dvEdidUnread = false;
+    CLog::Log(LOGINFO,
+              "Display: after a hot-plug event the display on {} is another one ({}): what Kodi "
+              "knows of it (HDR, Dolby Vision, 3D, its sound) is of this one from now on",
+              m_DRM && m_DRM->GetConnector() ? m_DRM->GetConnector()->GetName() : "the output",
+              EdidDisplayName(edid).empty() ? std::string("no name in its EDID")
+                                            : EdidDisplayName(edid));
+    dvChanged = AdoptDisplayEdid(edid, changed, "probed after a hot-plug event");
+  }
+  // As DVNewVideo() does after a look that found another display, and as a move to another output
+  // does (OnOutputMoved()): what failed on the display before counts no more
+  if (back || dvChanged)
+    ForgetDisplayFailures("the next video");
+  OnOutputMoved();
+}
+
+void CWinSystemGbm::ForgetDisplayFailures(const char* video)
+{
+  if (m_hdr10TunnelDisabled.exchange(false))
+    CLog::Log(LOGINFO, "DVBridge: HDR over the tunnel is tried again, after the display changed");
+  std::unique_lock lock(m_dvRetryLock);
+  m_dvRetryBackoff = 0;
+  m_dvRetryWait = 0;
+  if (!m_dvDisabled.exchange(false))
+    return;
+  if (m_dvEdidUnread)
+    CLog::Log(LOGINFO, "DVBridge: native Dolby Vision output is allowed again after the display "
+                       "changed, from the next video whose EDID can be read");
+  else
+    CLog::Log(LOGINFO,
+              "DVBridge: native Dolby Vision output is tried again with {}, after the display "
+              "changed",
+              video);
 }
 
 const char* CWinSystemGbm::DVEndOfStreamUnfit() const
@@ -3041,6 +3106,13 @@ void CWinSystemGbm::RefreshModes()
       EdidOfProbed(drm->GetFileDescriptor(), *probed, connector->GetPropertyId("EDID"));
   const std::vector<drmModeModeInfo> now(probed->modes, probed->modes + probed->count_modes);
   const bool connected = probed->connection == DRM_MODE_CONNECTED;
+#ifdef HAVE_DVBRIDGE
+  // Hades: another display on this output (another monitor in the same socket, a TV whose EDID
+  // changed): what Kodi knows of it is of that one from now on, not only from the next video; its
+  // modes follow below
+  if (connected)
+    AdoptDisplayAfterHotplug(edid);
+#endif
   const std::vector<drmModeModeInfo> before = drm->GetConnectorModes();
   // (the bytes are compared: the kernel can give a new EDID the id of an earlier one)
   const bool sameEdid = !edid.empty() && edid == m_modesEdid;
