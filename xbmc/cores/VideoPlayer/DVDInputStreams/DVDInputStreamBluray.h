@@ -532,9 +532,6 @@ protected:
     //! m_connectionsPlaylist: the events of the disc are also processed by the thread of the
     //! application (UserInput())
     mutable CCriticalSection m_navTimelineLock;
-    //! Hades: navigation mode, what the timeline adds to the clock of the clip being read, 90 kHz:
-    //! for the times of the disc's own graphics (OverlayCallback())
-    std::atomic<int64_t> m_navOverlayOffset{0};
     //! Hades: whether the demuxer reading puts its packets on the timeline (SetTimelineReader())
     std::atomic<bool> m_timelineReader{false};
     //! Hades: navigation mode, the connection condition of each play item of m_connectionsPlaylist
