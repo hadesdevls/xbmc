@@ -17,26 +17,43 @@
  * made smaller and drawn back at their size, PSNR and SSIM of the luma against the original, and Delta E ITP for
  * HDR10, when the upscalers were chosen for 1.1):
  * - RAVU lite, radius 4 (bjin/mpv-prescalers): nearer to the original than Lanczos 3 at its edges (+0.1 to
- *   +1.3 dB of PSNR), about the same elsewhere, at 2 to 3 times its cost;
+ *   +1.3 dB of PSNR), about the same elsewhere, at 2 to 3 times its cost; over the whole picture (2.0, below) a
+ *   little further than Lanczos 3 on film, nearer on pictures with little fine detail;
  * - FSRCNNX x2 8-0-4-1 (igv/FSRCNN-TensorFlow): much nearer at the edges (+0.3 to +3.4 dB), at 5 to 13 times the
- *   cost of Lanczos 3 (it lifts very smooth dark gradients by a fifth of a code: a synthetic test picture showed
- *   it). In Delta E ITP on film in HDR10 it measured the same as Lanczos 3 for 1.1; measured again in 2.0 over the
- *   whole picture (the base layer of a profile 8.1 picture drawn as HDR10, made half as large and drawn back), it
- *   came further than Lanczos 3 on average (0.41 against 0.25);
+ *   cost of Lanczos 3, but it lifts flat areas (very smooth dark gradients by a fifth of a code: a synthetic test
+ *   picture showed it): over the whole picture (2.0, below) nearer than Lanczos 3 on film in SDR, further on
+ *   most film frames in HDR10 and on HDR10 pictures with little fine detail, where FSRCNNX 16 is not;
  * - FSRCNNX x2 16-0-4-1: the nearest of all, on film, on animation and on HDR10 (+0.4 to +4.7 dB, and the lowest
- *   Delta E ITP), at 14 to 38 times the cost of Lanczos 3 (a graphics card, not a small integrated one).
+ *   Delta E ITP), at 14 to 38 times the cost of Lanczos 3 (a graphics card, not a small integrated one); over the
+ *   whole picture (2.0, below) nearer than Lanczos 3 on film, as near on pictures with little fine detail.
  * - AiUpscale Fast 2x, Photo and LineArt (Alexkral/AviSynthAiUpscale), added in the next version after 1.1 (measured
  *   the same way on other pictures: three anime, six film in SDR and in PQ, and pictures of subtitles, lines and
  *   outlines): nearer than FSRCNNX 16 on animation (+1.1 dB against +0.9 over Lanczos 3) and on film in SDR (+3.9 to
  *   +4.1 dB against +3.75, and a higher SSIM), on film in PQ a little less near (+3.3 to +3.4 dB against +3.9) with a
  *   lower Delta E ITP on average (1.53 against 1.59); about 20 times the cost of Lanczos 3, FSRCNNX 16 about 28.
- *   More overshoot at hard edges than FSRCNNX 16, about that of FSRCNNX 8. LineArt is made for animation.
+ *   More overshoot at hard edges than FSRCNNX 16, about that of FSRCNNX 8. LineArt is made for animation. Over
+ *   the whole picture (2.0, below) both nearer than Lanczos 3 on film made smaller with a bicubic filter, about as
+ *   near with blocks of 2x2 averaged, further on HDR10 pictures with little fine detail.
  * - ArtCNN C4F16 (Artoriuz/ArtCNN), added in 2.0 for animation alone (it is made for it): its compute passes
  *   redrawn as fragment passes (tools/dvbridge/artcnn), the same to less than a code of 10 bits. On animation
  *   +0.6 dB over Lanczos 3 where the picture was made smaller with a bicubic filter (AiUpscale LineArt +1.1), +0.5
  *   dB with a box filter (the nearest of all: FSRCNNX 16 +0.3, AiUpscale LineArt +0.0), with the least overshoot
  *   at hard edges of the three (a sixth of AiUpscale LineArt's on animation, half on subtitles and lines), at
  *   about the cost of AiUpscale.
+ * Over the whole picture (2.0): Delta E ITP (ITU-R BT.2124) on average over every pixel, over the tenth of them
+ * where the intensity I of the original changes most (the edges) and over the rest, on two sets of pictures made
+ * half as large and drawn back. Six film frames with grain and fine detail, made smaller by a bicubic filter as an
+ * encoder's: Lanczos 3 1.50 in SDR and 1.72 in PQ; RAVU 1.51 and 1.77; FSRCNNX 8 1.42 and 1.68 (in PQ further in
+ * four frames of six); FSRCNNX 16 1.36 and 1.59; AiUpscale Photo 1.32 and 1.53; AiUpscale LineArt 1.35 and
+ * 1.58. Away from the edges RAVU and FSRCNNX 8 were further than Lanczos 3 in every frame, FSRCNNX 8 lifting I.
+ * The pictures of profiles 7 FEL, 8.1 and 5 of the Dolby Vision tests, drawn as plain HDR10, with little fine
+ * detail and made smaller by averaging blocks of 2x2 (upscaledv_test.c; 8.1 in PQ): Lanczos 3 0.25, RAVU 0.23,
+ * FSRCNNX 8 0.41, FSRCNNX 16 0.25, AiUpscale Photo 0.28, AiUpscale LineArt 0.30, ArtCNN 0.22. In the film frames
+ * the average is made at edges and in texture, where the shaders gain; in those pictures it is made in flat areas,
+ * where FSRCNNX 8 and AiUpscale lose. How a picture is made smaller counts as well: the film frames with blocks of
+ * 2x2 averaged give AiUpscale Photo 1.69 in PQ, as Lanczos 3, and FSRCNNX 8 1.74, further in five frames of six.
+ * FSRCNNX 16 was nearer than Lanczos 3 on average in every set, and further in single pictures by 0.015 at most.
+ * Every difference over the whole picture is far below what can be seen.
  * Not taken, by the same measurements: FSR 1 with or without RCAS (farther than Lanczos 3 on animation, about the
  * same on film), Anime4K (farther than Lanczos 3 on animation at 2x, and it changes flat areas of film), NNEDI3
  * (its picture lands a pixel away at 2x), the EWA filters of libplacebo (no nearer than Lanczos 3 but at 2x on
