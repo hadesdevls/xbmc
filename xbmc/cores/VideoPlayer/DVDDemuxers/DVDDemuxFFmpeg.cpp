@@ -38,6 +38,7 @@
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "threads/SystemClock.h"
+#include "utils/Av1Obu.h"
 #include "utils/FontUtils.h"
 #include "utils/HdrColour.h"
 #include "utils/LanguageTag.h"
@@ -1589,8 +1590,8 @@ void CDVDDemuxFFmpeg::LogDVNotJoined(const char* reason)
 
 // A HEVC stream that no Dolby Vision record declares, and whose first packets bring an RPU: the
 // RPU says what it is (CDVLayerMerge::RecordFromRpu()), and only what can be told for sure makes
-// it Dolby Vision. A stream without one stays as it is: nothing of it changes. (Hades: an AV1 stream,
-// which no RPU makes Dolby Vision here, is looked at for its HDR10, HDR10+ and HLG: ProbeHdr10Plus())
+// it Dolby Vision. A stream without one stays as it is: nothing of it changes. (Hades: an AV1 stream
+// the same, from the RPU of its ITU-T T.35 metadata of Dolby: profile 10, RecordFromAv1Rpu())
 void CDVDDemuxFFmpeg::ProbeDolbyVision(CDemuxStream* stream,
                                        int streamIdx,
                                        const uint8_t* data,
@@ -1618,12 +1619,19 @@ void CDVDDemuxFFmpeg::ProbeDolbyVision(CDemuxStream* stream,
   ++probed;
 
   const AVStream* avStream = m_pFormatContext->streams[streamIdx];
-  // Hades: the RPUs of an AV1 stream (ITU-T T.35 metadata of Dolby) are not read for a record here:
-  // without one such a stream plays as it is, as before; they keep it from being measured or made
-  // Dolby Vision from its HDR10+ metadata, and give it back where it was made so
+  // Hades: of an AV1 stream, the RPU of its ITU-T T.35 metadata of Dolby, in the EMDF container in
+  // which FFmpeg's AV1 decoders read it. One that cannot be read leaves the stream as it is: it is
+  // then neither measured nor made Dolby Vision from its HDR10+ metadata
   // (CDVHdr10Plus::AccessUnit::dolbyVision)
+  const bool av1 = stream->codec == AV_CODEC_ID_AV1;
   dvbridge_rpu_probe probe{};
-  if (stream->codec == AV_CODEC_ID_HEVC)
+  if (av1)
+  {
+    const KODI::UTILS::AV1::Payload rpu =
+        KODI::UTILS::AV1::DolbyVisionRpuPayload(data, static_cast<size_t>(size));
+    dvbridge_rpu_probe_av1(rpu.data, rpu.size, &probe);
+  }
+  else
     dvbridge_rpu_probe_packet(data, static_cast<size_t>(size),
                               CDVLayerMerge::LengthSize(avStream->codecpar), &probe);
   if (!probe.rpu)
@@ -1638,13 +1646,15 @@ void CDVDDemuxFFmpeg::ProbeDolbyVision(CDemuxStream* stream,
 
   AVRational rate = av_guess_frame_rate(m_pFormatContext, const_cast<AVStream*>(avStream), nullptr);
   AVDOVIDecoderConfigurationRecord record{};
-  if (!CDVLayerMerge::RecordFromRpu(probe, avStream->codecpar, rate, record))
+  if (!(av1 ? CDVLayerMerge::RecordFromAv1Rpu(probe, avStream->codecpar, rate, record)
+            : CDVLayerMerge::RecordFromRpu(probe, avStream->codecpar, rate, record)))
   {
     CLog::Log(LOGINFO,
               "CDVDDemuxFFmpeg: stream {} has Dolby Vision RPUs but no Dolby Vision record, and "
               "they do not say for sure what it is (RPU profile {}, {} enhancement layer, a "
-              "guess of profile {}): it plays as it is",
-              streamIdx, probe.rpu_profile, probe.layer ? "with an" : "no", probe.profile);
+              "guess of profile {}{}): it plays as it is",
+              streamIdx, probe.rpu_profile, probe.layer ? "with an" : "no", probe.profile,
+              av1 ? " of HEVC, in AV1" : "");
     return;
   }
   CLog::Log(LOGINFO,
