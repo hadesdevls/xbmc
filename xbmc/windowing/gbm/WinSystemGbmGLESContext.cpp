@@ -627,8 +627,23 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
   // Hades: a change of the output that waits for the next one (CModeChangeHold): nothing is
   // committed meanwhile, and the display keeps the picture it has. VideoPlayer is told that the
   // display is back all the same: the picture whose output the change waits for comes from it.
+  // (Hades: but a frame of the GUI that was drawn while a change of mode waits for the video that
+  // opens, which goes out alone in the mode on the screen: FlipHeldGui())
   if (!ModeHoldCommits())
   {
+    if (rendered && !videoLayer && m_heldGuiFlips && m_modeHold.GuiGoesOn())
+    {
+      if (!m_eglContext.TrySwapBuffers())
+      {
+        CEGLUtils::Log(LOGERROR, "eglSwapBuffers failed");
+        throw std::runtime_error("eglSwapBuffers failed");
+      }
+      if (FlipHeldGui())
+      {
+        SendDisplayReset();
+        return;
+      }
+    }
     KODI::TIME::Sleep(10ms);
     SendDisplayReset();
     return;

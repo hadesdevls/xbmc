@@ -1801,6 +1801,8 @@ bool CWinSystemGbm::HoldModeChange(RESOLUTION_INFO& res)
   m_DRM->SetVideoMode(res, nullptr);
   m_modeHeldFrom = before;
   m_modeAnnounce.Held();
+  m_heldGuiFlips = true;
+  m_heldGuiShown = 0;
   m_modeHold.Start(std::chrono::duration_cast<std::chrono::milliseconds>(
                        std::chrono::steady_clock::now().time_since_epoch())
                        .count());
@@ -1809,6 +1811,26 @@ bool CWinSystemGbm::HoldModeChange(RESOLUTION_INFO& res)
             "(at most {} ms), to go out in one commit with it",
             res.iScreenWidth, res.iScreenHeight, res.fRefreshRate, CModeChangeHold::START_MS);
   return true;
+}
+
+bool CWinSystemGbm::FlipHeldGui()
+{
+  auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  if (!drm || !m_GBM || !m_heldGuiFlips || !m_modeHold.GuiGoesOn())
+    return false;
+  // The buffer that was drawn, as FlipPage() takes it; committed alone, its flip waited for, in
+  // the mode on the screen: the mode and what Kodi has queued wait for the commit that ends the
+  // hold. The window keeps its size in a hold, and so does what a frame sets on the plane.
+  struct gbm_bo* bo = m_GBM->GetDevice().GetSurface().LockFrontBuffer().Get();
+  if (bo && drm->FlipPageAlone(bo))
+  {
+    ++m_heldGuiShown;
+    return true;
+  }
+  m_heldGuiFlips = false;
+  CLog::Log(LOGWARNING, "A frame of the GUI could not be shown while the change of mode waits: the "
+                        "display keeps the picture it has until then");
+  return false;
 }
 
 void CWinSystemGbm::AnnounceHeldModeChange(bool transport)
@@ -1874,7 +1896,13 @@ void CWinSystemGbm::TellModeHoldEnd()
   using End = CModeChangeHold::End;
   const bool start = kind == CModeChangeHold::Kind::START;
   if (start)
+  {
     m_modeHeldFrom = nullptr;
+    // (Hades: what the display showed meanwhile)
+    CLog::Log(LOGINFO, "{} frames of the GUI were shown in the mode on the screen while the change "
+                       "of mode waited",
+              std::exchange(m_heldGuiShown, 0));
+  }
   switch (end)
   {
     case End::CONFIGURED:
