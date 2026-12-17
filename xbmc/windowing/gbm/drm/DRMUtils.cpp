@@ -331,6 +331,18 @@ bool CDRMUtils::SetMode(const RESOLUTION_INFO& res)
   return true;
 }
 
+void CDRMUtils::ReselectMode(const drmModeModeInfo* mode)
+{
+  for (int i = 0; m_connector && mode && i < m_connector->GetModesCount(); i++)
+  {
+    if (m_connector->GetModeForIndex(i) == mode)
+    {
+      m_mode = m_connector->GetModeForIndex(i);
+      return;
+    }
+  }
+}
+
 drm_fb* CDRMUtils::DrmFbGetFromBo(struct gbm_bo* bo)
 {
   {

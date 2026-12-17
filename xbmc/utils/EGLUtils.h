@@ -233,6 +233,8 @@ public:
   {
     return m_eglConfig;
   }
+  //! Hades: put back a config that GetEGLConfig() gave, after ChooseConfig() was only asked
+  void SetEGLConfig(EGLConfig config) { m_eglConfig = config; }
 
   bool BindTextureUploadContext();
   bool UnbindTextureUploadContext();

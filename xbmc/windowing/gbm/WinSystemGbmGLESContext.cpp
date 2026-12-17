@@ -100,6 +100,10 @@ constexpr unsigned int FLIP_RESETS_MAX = 3;
 // How long the flip of a commit is waited for: it comes with the next refresh once the GPU has
 // finished the frame, and a commit that waits is made in its place when it does not come.
 constexpr int DV_FLIP_WAIT_MS = 1000;
+// Hades: how long the end of native Dolby Vision output waits for the change of mode that follows
+// a video (EndDVBridgeAfterVideo()). Kodi sets it within a second of the end of the video
+// (0.8 s in the tests of 2026-10-14).
+constexpr auto DV_END_WAIT = std::chrono::milliseconds(2000);
 
 // Wait for a fence that the kernel gave as a file (the out-fence of a commit), and close it.
 // Returns whether it signalled; signalledNs gets when it did, by the kernel's monotonic clock,
@@ -204,8 +208,42 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
                                              bool blankOtherDisplays)
 {
 #ifdef HAVE_DVBRIDGE
+  // Hades: a video whose native Dolby Vision output ended waiting for this change of mode
+  // (EndDVBridgeAfterVideo()): the ordinary output comes back in the new mode, in one commit
+  // (FlipDVBridgePage()). The other subsystems are told first, as the change of mode below
+  // does. Where that commit is refused, the restoration after it turns the output off and on,
+  // in the new mode.
+  // If no restoration goes through at all, the mode of the video is selected again: Kodi keeps
+  // its resolution when the change of it fails.
+  const drmModeModeInfo* before = nullptr;
+  if (m_dvEndDeferred && DVModeChangeJoins(m_dvState, res))
+  {
+    OnLostDevice();
+    m_displayLostSent = true;
+    before = m_DRM->GetSelectedMode();
+    if (m_DRM->SetMode(res))
+    {
+      m_dvRestoreWithMode = true;
+      const bool restored = EndDVBridge();
+      m_dvRestoreWithMode = false;
+      if (restored)
+        CLog::Log(LOGINFO,
+                  "DVBridge: native Dolby Vision output left with the change of mode to "
+                  "{}x{} @ {:.3f} Hz, in one commit",
+                  res.iScreenWidth, res.iScreenHeight, res.fRefreshRate);
+      else
+        CLog::Log(LOGWARNING, "DVBridge: leaving native Dolby Vision with the change of mode did "
+                              "not go through; the output is turned off and on again in the new "
+                              "mode");
+    }
+  }
   if (!EndDVBridge())
+  {
+    m_displayLostSent = false;
+    if (before)
+      m_DRM->ReselectMode(before);
     return false;
+  }
   m_dvBridge.reset();
   EndDVConversion();
 #endif
@@ -365,7 +403,27 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
       if (!m_dvRendererNative)
       {
         const auto now = std::chrono::steady_clock::now();
-        if (now - m_dvRestoreRetry >= std::chrono::seconds(1))
+        // The end of a video whose restoration waits for the change of mode that follows
+        // (EndDVBridgeAfterVideo()): nothing is shown meanwhile, and the display keeps the last
+        // frame. If no change of mode comes, the ordinary output is restored in the mode of the
+        // video, as at the end of any other video.
+        if (m_dvEndDeferred)
+        {
+          if (now >= m_dvEndDeferredUntil)
+          {
+            CLog::Log(LOGINFO,
+                      "DVBridge: no change of mode came within {} ms of the end of the video; "
+                      "the ordinary output is restored in its mode",
+                      DV_END_WAIT.count());
+            if (EndDVBridge())
+            {
+              SendDisplayReset();
+              return;
+            }
+            m_dvRestoreRetry = now;
+          }
+        }
+        else if (now - m_dvRestoreRetry >= std::chrono::seconds(1))
         {
           m_dvRestoreRetry = now;
           const unsigned int failures = m_dvRestoreFailures;
@@ -1155,8 +1213,11 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
 {
   CLog::Log(LOGDEBUG, "DVBridge: output transition picture={} dv_requested={} state_captured={}",
             picture != nullptr, DVBridgeRequested(picture), m_dvState.Captured());
-  // Restore with the current surface before EGL replaces its buffers.
-  if (m_dvState.Captured() && !EndDVBridge())
+  // Restore with the current surface before EGL replaces its buffers. (Hades: not when a video has
+  // stopped and its restoration waits for the change of mode that follows, while the window keeps
+  // its surface: see EndDVBridgeAfterVideo().)
+  if (m_dvState.Captured() &&
+      !(m_dvEndDeferred && !picture && VideoOutputKeepsSurface(picture)) && !EndDVBridge())
     return false;
   return CWinSystemGbmEGLContext::SetVideoOutput(picture);
 }
@@ -1282,8 +1343,40 @@ void CWinSystemGbmGLESContext::EndDVBridgeHDROverlays()
     glEnable(GL_SCISSOR_TEST);
 }
 
+bool CWinSystemGbmGLESContext::EndDVBridgeAfterVideo()
+{
+  if (m_dvState.Captured() && DVEndWaitsForMode(m_dvState))
+  {
+    m_dvEndDeferredUntil = std::chrono::steady_clock::now() + DV_END_WAIT;
+    m_dvEndDeferred = true;
+    CLog::Log(LOGINFO,
+              "DVBridge: the video ended; the ordinary output comes back with the change of mode "
+              "that follows, in one commit (within {} ms)",
+              DV_END_WAIT.count());
+    return true;
+  }
+  return EndDVBridge();
+}
+
+bool CWinSystemGbmGLESContext::DestroyWindow()
+{
+#ifdef HAVE_DVBRIDGE
+  // A restoration that waits for the change of mode after a video, or that has failed so far, is
+  // made while the window is still there: Kodi can stop (quit, restart, power off) without a
+  // change of mode, and its window goes before its window system, whose end restores too late.
+  if (m_dvState.Captured())
+    EndDVBridge();
+#endif
+  return CWinSystemGbmEGLContext::DestroyWindow();
+}
+
 bool CWinSystemGbmGLESContext::EndDVBridge()
 {
+  // (Any restoration ends the wait of EndDVBridgeAfterVideo(). One that ends it puts back, after the
+  // output state of before the video, what Kodi has asked for since: the renderer that went cleared
+  // the HDR metadata and the colorimetry while it waited.)
+  if (m_dvEndDeferred.exchange(false))
+    m_dvRestoreRequeue = true;
   m_dvFrame = false;
   m_dvFailedFrames = 0;
   m_dvShownTime = {};
@@ -1291,7 +1384,10 @@ bool CWinSystemGbmGLESContext::EndDVBridge()
   m_dvWorked = false;
   // Never reset Kodi's ordinary HDR GUI compositor unless we owned DV output.
   if (!m_dvState.Captured())
+  {
+    m_dvRestoreRequeue = false;
     return true;
+  }
   // (the output is put back, which turns it off and on with some drivers: the outputs are not
   // looked at for a while, also when this has to be tried again)
   VideoSeen();
@@ -1320,6 +1416,7 @@ bool CWinSystemGbmGLESContext::EndDVBridge()
       return false;
     }
     m_dvRestoreFailures = 0;
+    m_dvRestoreRequeue = false;
     // The next back buffer can still hold a packed transport frame: the ordinary output starts
     // from black, never from tunnel pixels. Kodi's GUI relies on the scissor test staying on
     // (only ResetRenderSystem() and ApplyStateBlock() turn it on again).
