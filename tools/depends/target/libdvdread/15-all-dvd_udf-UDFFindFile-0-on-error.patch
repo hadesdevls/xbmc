@@ -1,0 +1,38 @@
+From 172ca84cfcc6b1e4ce88ac36a3abcd954fd34f55 Mon Sep 17 00:00:00 2001
+From: Steve Lhomme <slhomme@matroska.org>
+Date: Mon, 11 Aug 2025 07:51:32 +0200
+Subject: [PATCH] dvd_udf: return 0 on error or a start block number in
+ UDFFindFile()
+
+Turning a negative return value from DVDReadLBUDF() (error) into a uint32_t
+will pretend there was no error.
+---
+ src/dvd_udf.c | 7 +++----
+ 1 file changed, 3 insertions(+), 4 deletions(-)
+
+diff --git a/src/dvd_udf.c b/src/dvd_udf.c
+index 940089be2b6b..62ac5cd06b43 100644
+--- a/src/dvd_udf.c
++++ b/src/dvd_udf.c
+@@ -844,9 +844,9 @@ uint32_t UDFFindFile( dvd_reader_t *ctx, const char *filename,
+     do {
+       ret = DVDReadLBUDF( ctx, lbnum++, 1, LogBlock, 0 );
+       if( ret < 0 ) {
+-        return ret;
++        return 0;
+       }
+-      else if( ret == 0 ) {
++      if( ret == 0 ) {
+         TagID = 0;
+       }
+       else {
+@@ -896,8 +896,7 @@ uint32_t UDFFindFile( dvd_reader_t *ctx, const char *filename,
+   /* Hack to not return partition.Start for empty files. */
+   if( !File.Location )
+     return 0;
+-  else
+-    return partition.Start + File.Location;
++  return partition.Start + File.Location;
+ }
+ 
+ 
