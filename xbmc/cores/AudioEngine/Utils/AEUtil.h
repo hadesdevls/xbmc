@@ -174,6 +174,17 @@ public:
 
   static uint64_t GetAVChannelLayout(const CAEChannelInfo &info);
   static CAEChannelInfo GetAEChannelLayout(uint64_t layout);
+  //! \brief Hades: the channels of a layout as a mask, or 0: only a layout in FFmpeg's own order has
+  //! one
+  static uint64_t GetAVLayoutMask(const AVChannelLayout& layout);
+  /*!
+   * \brief Hades: the channels of decoded samples, with the names that their container gives them
+   *
+   * \param decoded the channels that the samples have
+   * \param mask the names (a mask of FFmpeg's)
+   * \return the names where they are for as many channels, all of them known, and else \p decoded
+   */
+  static CAEChannelInfo NameChannels(const CAEChannelInfo& decoded, uint64_t mask);
   static AVSampleFormat GetAVSampleFormat(AEDataFormat format);
   static uint64_t GetAVChannelMask(enum AEChannel aechannel);
   static enum AVChannel GetAVChannel(enum AEChannel aechannel);
