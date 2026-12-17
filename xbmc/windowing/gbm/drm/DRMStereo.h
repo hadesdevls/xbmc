@@ -299,7 +299,21 @@ struct Allowed
   //! where it allows double refresh rates. With a whitelist, only the timing of a 2D mode that
   //! the whitelist has (Offer::whitelisted).
   bool doubleRate{true};
+  //! Hades: a half layout at a timing of fewer lines than Kodi's mode (1080p from a 2160p mode) may
+  //! be taken where the display takes none at the size of Kodi's mode, so that the display is told
+  //! and switches to 3D by itself ("Switch the display to 3D (HDMI)": Automatic, the default; most
+  //! 3D TVs declare 3D only up to 1080p). Each eye then has half the lines and half the width or
+  //! height of the 1080p frame. Off ("Automatic, keep 2160p"): the half layout keeps the lines of
+  //! Kodi's mode, each eye 1920x2160 or 3840x1080 of a 2160p one, untold where the display has no
+  //! 3D at that size, and the display is switched to 3D by hand. Never fewer lines than a 3D film
+  //! has (1080), unless Kodi's mode has fewer itself.
+  bool fewerLines{true};
 };
+
+//! Hades: the values of "Switch the display to 3D (HDMI)" (videoscreen.hades3doutput)
+inline constexpr int OUTPUT_OFF = 0;
+inline constexpr int OUTPUT_AUTOMATIC = 1;
+inline constexpr int OUTPUT_AUTOMATIC_KEEP_LINES = 2;
 
 /*!
  * \brief The output for what Kodi draws
@@ -400,8 +414,8 @@ inline Choice ChooseAtRate(std::span<const Offer> offers,
   for (const Offer& offer : offers)
   {
     if (otherSize(offer) && sameRate(offer) && area(offer) <= area(own) &&
-        offer.height >= own.height && half(offer).layout != Layout::NONE &&
-        (!best || area(offer) > area(*best)))
+        (allowed.fewerLines || offer.height >= own.height) && enoughLines(offer) &&
+        half(offer).layout != Layout::NONE && (!best || area(offer) > area(*best)))
       best = &offer;
   }
   if (best)
@@ -427,15 +441,17 @@ inline Choice ChooseAtRate(std::span<const Offer> offers,
  *   3D films at 1080p).
  * - Else the half layout that is drawn, with the timing that Kodi chose or, where another size
  *   may be taken, with the largest timing of that refresh rate, not larger than the one Kodi
- *   chose and of as many lines, that the display takes in that layout. By a mode where the
- *   driver has one, else by the InfoFrame. (Hades: a half layout of fewer lines would halve the
- *   picture of each eye again, both ways: side by side or top and bottom of a 2160p mode goes
- *   out at 2160p, told to the display where it declares that layout there, else not told.)
+ *   chose, that the display takes in that layout. By a mode where the driver has one, else by
+ *   the InfoFrame. (Hades: where the display takes that layout only at fewer lines, 1080p from a
+ *   2160p mode, as most 3D TVs declare it, that timing is taken by default so that the display is
+ *   told and switches to 3D by itself, although each eye has half the lines; with
+ *   Allowed::fewerLines off, the layout keeps the lines of Kodi's mode, each eye at 1920x2160 of
+ *   a 2160p one, untold, and the display is switched to 3D by hand.)
  * - Else nothing: the 2D mode, in which the display shows the two halves as they are and is
  *   switched to 3D by hand, as it always was.
  *
- * A frame-packed timing of another size is never one of fewer lines than a 3D film has (1080),
- * unless the mode that Kodi chose has fewer itself: the 720p that HDMI has at 50 and 60 Hz would take
+ * A timing of another size is never one of fewer lines than a 3D film has (1080), unless the
+ * mode that Kodi chose has fewer itself: the 720p that HDMI has at 50 and 60 Hz would take
  * lines from a picture that is shown at 1080p or 2160p, where sending the two halves as they
  * are takes none. (What the picture itself has is not known here.)
  *
