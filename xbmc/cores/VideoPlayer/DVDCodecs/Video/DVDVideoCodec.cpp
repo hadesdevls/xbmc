@@ -142,5 +142,10 @@ bool VideoPicture::IsSameParams(const VideoPicture& pic) const
          this->crop == pic.crop && this->stereoMode == pic.stereoMode &&
          this->color_primaries == pic.color_primaries &&
          this->color_transfer == pic.color_transfer && this->hdrType == pic.hdrType &&
+#ifdef HAVE_DVBRIDGE
+         // A new choice for the same stream can change HDR signaling even
+         // when neither picture needs a mapping pass in the renderer.
+         this->hdrAsSdrChosen == pic.hdrAsSdrChosen &&
+#endif
          CompareDisplayMetadata(pic);
 }
