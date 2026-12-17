@@ -43,7 +43,7 @@ namespace KODI::SETTINGS::PROFILES
 constexpr std::string_view VERSION = "v1";
 //! At most this many profiles, settings in a profile, bytes of a name and bytes of the text
 constexpr size_t MAX_PROFILES = 16;
-constexpr size_t MAX_SETTINGS = 10;
+constexpr size_t MAX_SETTINGS = 13; // (every one of Settings(), once)
 constexpr size_t MAX_NAME = 40;
 constexpr size_t MAX_TEXT = 16384;
 //! Decide(): no profile for the video, chosen for it by hand ("None" in the video settings of the
@@ -54,18 +54,24 @@ constexpr int NO_PROFILE = -2;
  * \brief The settings that a profile can set, in the order the editor offers them: each is read after
  *        the first picture of a video, so that a profile reaches the whole video
  *
- * Content mapping v4.0, the studio's trims, the black lifted and "Brighter than mastered" of Dolby
- * Vision; the curves of Low-Latency and of Dolby Vision as HDR10 (also of HDR10 adapted to the display);
- * and the three trades of HDR10 adapted to the display, none of them the most faithful.
+ * Content mapping v4.0, the studio's trims (sent, and applied where Hades maps the picture: to SDR and,
+ * 2.0, to an HDR display), the black lifted and "Brighter than mastered" of Dolby Vision (2.0: also of
+ * standard Dolby Vision, which the TV maps); the curves of Low-Latency, of Dolby Vision as HDR10 (also
+ * of HDR10 adapted to the display) and (2.0) of Dolby Vision as SDR; and the three trades of HDR10
+ * adapted to the display, none of them the most faithful. What carries the picture is not of a profile
+ * (the transport of HDR, its depth, the menus and SDR videos in Dolby Vision): it changes how a video
+ * goes out, not how it looks; nor is what SDR videos alone take, as no profile is for an SDR video.
  */
 inline const std::vector<std::string>& Settings()
 {
   static const std::vector<std::string> settings{
       "videoscreen.hadesdvcm40",           "videoscreen.hadesdvnotrims",
-      "videoscreen.hadesdvtrimpass",       "videoscreen.hadesdvblacklift",
+      "videoscreen.hadesdvtrimpass",       "videoscreen.hadesdvtrimpasshdr",
+      "videoscreen.hadesdvblacklift",      "videoscreen.hadesdvbrighter",
       "videoscreen.hadesdvexpand",         "videoscreen.hadesdvllcurve",
-      "videoscreen.hadesdvhdr10curve",     "videoscreen.hadeshdr10brightness",
-      "videoscreen.hadeshdr10highlights",  "videoscreen.hadeshdr10specks",
+      "videoscreen.hadesdvhdr10curve",     "videoscreen.hadesdvsdrcurve",
+      "videoscreen.hadeshdr10brightness",  "videoscreen.hadeshdr10highlights",
+      "videoscreen.hadeshdr10specks",
   };
   return settings;
 }
