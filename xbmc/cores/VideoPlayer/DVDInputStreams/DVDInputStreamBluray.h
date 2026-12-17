@@ -460,6 +460,9 @@ protected:
   //! Hades: tell the disc the streams the player chose, by their numbers in the stream number table
   //! of the play item being played (m_eventLock held; m_clip is that play item)
   void TellUserChoice();
+  //! Hades: with the subtitles set to "None", the subtitle language given to the disc is the
+  //! language of the audio it will play (BlurayPgLanguage.h); before the title starts
+  void SubtitleLanguageForNone();
 
   //! The clip information of the play item being played, ie. every stream its m2ts carries (see
   //! GetStreamInfo). Owned, and only valid while m_clip refers to the same play item.
