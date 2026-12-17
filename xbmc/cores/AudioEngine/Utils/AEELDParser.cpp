@@ -171,8 +171,12 @@ void CAEELDParser::Parse(const uint8_t *data, size_t length, CAEDeviceInfo& info
       info.m_channels += AE_CH_BROC;
   }
 
-  // Hades: how many channels of linear PCM the display takes (see AEPcmChannels.h)
-  info.m_maxPcmChannels = AE::PCM::MaxChannelsOfEld(data, length);
+  // Hades: how many channels of linear PCM, Dolby Digital and Dolby Digital Plus the display takes
+  // (see AEPcmChannels.h)
+  const AE::PCM::DisplayAudio audio = AE::PCM::DisplayAudioOfEld(data, length);
+  info.m_maxPcmChannels = audio.pcm;
+  info.m_maxAc3Channels = audio.ac3;
+  info.m_maxEac3Channels = audio.eac3;
 
   const uint8_t *sad = data + 20 + header.monitor_name_length;
   for(uint8_t i = 0; i < header.sad_count; ++i)
