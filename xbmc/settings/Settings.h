@@ -497,6 +497,9 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVHDMI14B = "videoscreen.hadesdvhdmi14b";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVMENUS = "videoscreen.hadesdvmenus";
   //! Hades: a short notice with the mode a video plays in, when it has started; off by default
+  //! Hades: Kodi's own player information (DialogPlayerProcessInfoKodi.xml) in place of the pages of
+  //! Hades (CGUIDialogPlayerProcessInfo::AllocResources())
+  static constexpr auto SETTING_VIDEOSCREEN_HADESKODIPLAYERINFO = "videoscreen.hadeskodiplayerinfo";
   static constexpr auto SETTING_VIDEOSCREEN_HADESPLAYBACKMODE = "videoscreen.hadesplaybackmode";
   //! Hades: native Dolby Vision is sent without the trims of its metadata (levels 2 and 8, and
   //! 10, the targets of level 8), for displays that map it better without them (some

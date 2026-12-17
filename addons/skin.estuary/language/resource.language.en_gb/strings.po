@@ -5017,3 +5017,15 @@ msgstr ""
 msgctxt "#34194"
 msgid "sRGB (Kodi)"
 msgstr ""
+
+#: system/settings/settings.xml
+#. Setting label: Kodi's own player information (core #42200)
+msgctxt "#34200"
+msgid "Kodi's original player information"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting help: Kodi's own player information (core #42201)
+msgctxt "#34201"
+msgid "Shows the player information (the O key on a keyboard, Info on a remote) as Kodi shows it: one short panel with the decoders, the picture, the sound and the system. The pages of LibreELEC Hades then open with a second press. Off: the pages of LibreELEC Hades open first."
+msgstr ""

@@ -17,6 +17,10 @@ public:
   ~CGUIDialogPlayerProcessInfo(void) override;
 
   bool OnAction(const CAction &action) override;
+  //! Hades: Kodi's own dialog (DialogPlayerProcessInfoKodi.xml of the skin) where the setting
+  //! videoscreen.hadeskodiplayerinfo asks for it and the skin has it, the skin's
+  //! DialogPlayerProcessInfo.xml otherwise; a change of the file loads it again
+  void AllocResources(bool forceLoad = false) override;
 
 protected:
   void OnWindowLoaded() override;
