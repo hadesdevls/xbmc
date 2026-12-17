@@ -5,8 +5,10 @@
  *  SPDX-License-Identifier: GPL-3.0-or-later
  *  See LICENSES/README.md for more information.
  */
-/* Hades: the Dolby Vision signal as a certified source device sends it (see dvbridge_source.h). */
+/* Hades: the Dolby Vision signal of the composer's picture, as composed or in IPT-PQ-c2 (see
+ * dvbridge_source.h). */
 #include "dvbridge_source.h"
+#include "dvbridge_ipt.h"
 #include "dvbridge_gl_pack.h"
 #include <GLES3/gl3.h>
 #include <libavutil/dovi_meta.h>
@@ -1285,6 +1287,97 @@ struct texture {
 struct common_uniforms {
     GLint luma, rows, picture, active, black, code_scale, ycc_forward, lms_forward, offset, affine;
 };
+/* 9. Hades: the IPT tunnel (dvbridge_source_to_ipt()): the codes of a pixel of the composer's YCbCr
+ * picture in IPT-PQ-c2, in floats; the luma of the picture (9a, a float a pixel) and its rows of
+ * 4:2:2 (9b, as pass 2 lays them out). The chroma between the pairs is Lanczos 6 in integers, the
+ * filter of pass 2. Outside the active picture nothing is read: the transport is black there. */
+#define IPT_HEAD                                                                                  \
+    "#version 300 es\n"                                                                           \
+    "precision highp float;\n"                                                                    \
+    "precision highp int;\n"                                                                      \
+    "uniform highp sampler2D luma_plane;\n"                                                       \
+    "uniform highp usampler2D chroma_rows;\n" /* pass 2: the YCbCr rows of 4:2:2 */               \
+    "uniform float code_scale;\n"                                                                 \
+    "uniform mat3 ycc_src, to_lms, to_ipt;\n"                                                     \
+    "uniform vec3 off_src;\n"                                                                     \
+    "uniform ivec4 active_box;\n" /* x0, y0, x1, y1 of the active picture, in the picture */          \
+    "uniform ivec2 pairs;\n"  /* the first and the last pair of the active picture */             \
+    "uniform int hweights[12];\n"                                                                 \
+    "const float m1 = 2610.0 / 16384.0, m2 = 2523.0 / 4096.0 * 128.0;\n"                          \
+    "const float c1 = 3424.0 / 4096.0, c2 = 2413.0 / 4096.0 * 32.0, c3 = 2392.0 / 4096.0 * 32.0;\n" \
+    "vec3 eotf(vec3 e)\n"                                                                         \
+    "{\n"                                                                                         \
+    "    vec3 p = pow(clamp(e, 0.0, 1.0), vec3(1.0 / m2));\n"                                     \
+    "    return pow(max(p - vec3(c1), 0.0) / (vec3(c2) - vec3(c3) * p), vec3(1.0 / m1));\n"       \
+    "}\n"                                                                                         \
+    "vec3 oetf(vec3 l)\n"                                                                         \
+    "{\n"                                                                                         \
+    "    vec3 t = pow(max(l, 0.0), vec3(m1));\n"                                                  \
+    "    return pow((vec3(c1) + vec3(c2) * t) / (vec3(1.0) + vec3(c3) * t), vec3(m2));\n"          \
+    "}\n"                                                                                         \
+    "uvec2 pair(int n, int r)\n"                                                                  \
+    "{\n"                                                                                         \
+    "    uvec4 t = texelFetch(chroma_rows, ivec2(clamp(n, pairs.x, pairs.y), r >> 1), 0);\n"      \
+    "    return (r & 1) != 0 ? t.ba : t.rg;\n"                                                    \
+    "}\n"                                                                                         \
+    "float luma_at(ivec2 q)\n"                                                                    \
+    "{\n"                                                                                         \
+    "    return floor(texelFetch(luma_plane, q, 0).r * code_scale + 0.5);\n"                      \
+    "}\n"                                                                                         \
+    "uvec3 ipt_codes(float y, vec2 c)\n"                                                          \
+    "{\n"                                                                                         \
+    "    vec3 rgb = clamp(ycc_src * (vec3(y, c) / code_scale - off_src), 0.0, 1.0);\n"            \
+    "    vec3 v = to_ipt * oetf(to_lms * eotf(rgb)) + vec3(0.0, 0.5, 0.5);\n"                     \
+    "    return uvec3(clamp(floor(v * 4096.0 + 0.5), 0.0, 4095.0));\n"                            \
+    "}\n"                                                                                         \
+    "bool active_at(int x, int y)\n"                                                              \
+    "{\n"                                                                                         \
+    "    return x >= active_box.x && x < active_box.z && y >= active_box.y && y < active_box.w;\n"                \
+    "}\n"
+
+/* 9a. I of each pixel; the chroma of an odd one from the pairs around it */
+static const char IPT_LUMA[] =
+    IPT_HEAD
+    "out vec4 color;\n"
+    "void main()\n"
+    "{\n"
+    "    ivec2 q = ivec2(gl_FragCoord.xy);\n"
+    "    if (!active_at(q.x, q.y)) {\n"
+    "        color = vec4(0.0, 0.0, 0.0, 1.0);\n"
+    "        return;\n"
+    "    }\n"
+    "    int n = q.x >> 1;\n"
+    "    vec2 c;\n"
+    "    if ((q.x & 1) == 0) {\n"
+    "        c = vec2(pair(n, q.y));\n"
+    "    } else {\n"
+    "        ivec2 acc = ivec2(0);\n"
+    "        for (int k = 0; k < 12; k++)\n"
+    "            acc += hweights[k] * ivec2(pair(n - 5 + k, q.y));\n"
+    "        c = vec2(clamp((acc + (1 << 13)) >> 14, ivec2(0), ivec2(4095)));\n"
+    "    }\n"
+    "    color = vec4(float(ipt_codes(luma_at(q), c).x) / code_scale, 0.0, 0.0, 1.0);\n"
+    "}\n";
+
+/* 9b. P and T of each pair, from its even pixel; fragment (n, i): rows 2 i (rg) and 2 i + 1 (ba) */
+static const char IPT_ROWS[] =
+    IPT_HEAD
+    "uniform int rows;\n"
+    "out uvec4 color;\n"
+    "void main()\n"
+    "{\n"
+    "    ivec2 q = ivec2(gl_FragCoord.xy);\n"
+    "    uvec4 out_ = uvec4(0u);\n"
+    "    for (int k = 0; k < 2; k++) {\n"
+    "        int r = 2 * q.y + k, x = 2 * q.x;\n"
+    "        if (r < rows && active_at(x, r)) {\n"
+    "            uvec2 pt = ipt_codes(luma_at(ivec2(x, r)), vec2(pair(q.x, r))).yz;\n"
+    "            if (k == 0) out_.rg = pt; else out_.ba = pt;\n"
+    "        }\n"
+    "    }\n"
+    "    color = out_;\n"
+    "}\n";
+
 static const char *const COMMON_NAMES[] = {"luma_plane", "chroma_rows", "picture_rect",
     "active_rect", "black", "code_scale", "ycc_forward", "lms_forward", "ycc_offset", "affine"};
 
@@ -1421,6 +1514,16 @@ struct dvbridge_source_packer {
     int state_now, cache_level;
     struct cache_key key;
     unsigned stats[4];
+    /* Hades: the IPT tunnel (pass 9, dvbridge_source_to_ipt()): its programs and their uniforms (both
+     * or neither), the luma and the rows it writes, and whether the rows of the passes after it are
+     * those (rows_ipt: set by it, cleared by dvbridge_source_rows() and dvbridge_source_scale()) */
+    GLuint ipt_luma_program, ipt_rows_program;
+    struct ipt_uniforms {
+        GLint luma, rows, code_scale, ycc_src, to_lms, to_ipt, off_src, active, pairs, hweights;
+    } il, ir;
+    GLint ir_rows;
+    struct texture ipt_luma, ipt_rows;
+    bool rows_ipt;
 };
 
 static GLuint compile(GLenum type, const char *source)
@@ -1692,6 +1795,27 @@ struct dvbridge_source_packer *dvbridge_source_packer_create(void)
         }
         p->cache_usable = made && p->drawn_usable;
     }
+    /* Hades: pass 9; without it the pictures go out as composed */
+    {
+        static const char *const ipt[] = {"luma_plane", "chroma_rows", "code_scale", "ycc_src",
+                                          "to_lms", "to_ipt", "off_src", "active_box", "pairs",
+                                          "hweights"};
+        _Static_assert(sizeof(p->il) == COUNT(ipt) * sizeof(GLint), "ipt uniforms");
+        p->ipt_luma_program = link(IPT_LUMA);
+        p->ipt_rows_program = link(IPT_ROWS);
+        p->ir_rows = p->ipt_rows_program ? glGetUniformLocation(p->ipt_rows_program, "rows") : -1;
+        p->ir.hweights = -1;
+        if (!p->ipt_luma_program || !p->ipt_rows_program || p->ir_rows < 0 ||
+            !locate(p->ipt_luma_program, &p->il.luma, ipt, COUNT(ipt)) ||
+            /* (pass 9b reads no weights: the last name, which GL gives -1 for, is not looked for) */
+            !locate(p->ipt_rows_program, &p->ir.luma, ipt, COUNT(ipt) - 1)) {
+            glDeleteProgram(p->ipt_luma_program);
+            glDeleteProgram(p->ipt_rows_program);
+            p->ipt_luma_program = p->ipt_rows_program = 0;
+            fprintf(stderr, "DV source transport: the passes of the IPT tunnel could not be made; "
+                            "the pictures go out as composed\n");
+        }
+    }
     glGenVertexArrays(1, &p->vao);
     glGenSamplers(1, &p->sampler);
     glSamplerParameteri(p->sampler, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
@@ -1761,6 +1885,11 @@ void dvbridge_source_packer_destroy(struct dvbridge_source_packer *p)
     glDeleteProgram(p->scale_columns);
     glDeleteProgram(p->scale_luma_rows);
     glDeleteProgram(p->scale_chroma_rows);
+    /* Hades: those of the IPT tunnel */
+    texture_destroy(&p->ipt_luma);
+    texture_destroy(&p->ipt_rows);
+    glDeleteProgram(p->ipt_luma_program);
+    glDeleteProgram(p->ipt_rows_program);
     free(p);
 }
 
@@ -1841,6 +1970,7 @@ bool dvbridge_source_rows(struct dvbridge_source_packer *p,
     if (!picture_fits(p, params, width, height, x, y, margins) || !chroma)
         return false;
     p->rows_made = false;
+    p->rows_ipt = false;
     struct dvbridge_gl_state state;
     begin(p, &state);
     bool ok = false;
@@ -2015,6 +2145,7 @@ bool dvbridge_source_scale(struct dvbridge_source_packer *p,
         !dvbridge_source_scale_covers(sw, sh, view, width, height, NULL))
         return false;
     p->rows_made = false;
+    p->rows_ipt = false;
     const float v[4] = {view ? view[0] : 0.0f, view ? view[1] : 0.0f,
                         view ? view[2] : (float)sw, view ? view[3] : (float)sh};
     const int scw = (sw + 1) / 2, sch = (sh + 1) / 2;
@@ -2078,7 +2209,7 @@ static void set_common(struct dvbridge_source_packer *p, const struct common_uni
                        int height, int x, int y, const unsigned margins[4])
 {
     bind(p, 0, luma);
-    bind(p, 1, p->chroma.texture);
+    bind(p, 1, p->rows_ipt ? p->ipt_rows.texture : p->chroma.texture);
     glUniform1i(u->luma, 0);
     glUniform1i(u->rows, 1);
     glUniform4i(u->picture, x, y, width, height);
@@ -2116,6 +2247,120 @@ static void set_inverse(GLint ycc, GLint lms, GLint code_max,
     set_matrix(ycc, params->ycc_inverse);
     set_matrix(lms, params->lms_inverse);
     glUniform1i(code_max, params->code_max);
+}
+
+/* Hades: the IPT tunnel (dvbridge_source.h, dvbridge_ipt.h) */
+bool dvbridge_source_ipt_setup(struct dvbridge_source_params *ipt,
+                               const struct dvbridge_source_params *src)
+{
+    if (!ipt || !src || !src->affine || src->bits != 12)
+        return false;
+    static const int ycc[9] = DVBRIDGE_IPT_YCC, lms[9] = DVBRIDGE_IPT_LMS,
+                     lms2020[9] = DVBRIDGE_LMS_2020;
+    static const unsigned offsets[3] = DVBRIDGE_IPT_OFFSETS;
+    double yccm[9], yccinv[9], l[9], linv[9], l2020[9], l2020inv[9], forward[9], inverse[9];
+    for (int i = 0; i < 9; ++i) {
+        yccm[i] = ycc[i] / 8192.0;
+        l[i] = lms[i] / 16384.0;
+        l2020[i] = lms2020[i] / 16384.0;
+    }
+    if (!invert3(yccm, yccinv) || !invert3(l, linv) || !invert3(l2020, l2020inv))
+        return false;
+    /* as dvbridge_source_setup() makes them for an RPU of profile 5 */
+    *ipt = *src;
+    multiply3(l2020inv, l, forward);
+    multiply3(linv, l2020, inverse);
+    for (int i = 0; i < 9; ++i) {
+        ipt->ycc_forward[i] = (float)yccm[i];
+        ipt->ycc_inverse[i] = (float)yccinv[i];
+        ipt->lms_forward[i] = (float)forward[i];
+        ipt->lms_inverse[i] = (float)inverse[i];
+    }
+    for (int i = 0; i < 3; ++i) {
+        ipt->offset[i] = (float)(offsets[i] / (double)(1 << 28));
+        ipt->black[i] = (int)((((int64_t)offsets[i] << 12) + (1 << 27)) >> 28);
+    }
+    ipt->affine = 0;
+    return true;
+}
+
+bool dvbridge_source_can_ipt(const struct dvbridge_source_packer *p)
+{
+    return p && p->ipt_luma_program && p->ipt_rows_program;
+}
+
+bool dvbridge_source_to_ipt(struct dvbridge_source_packer *p,
+                            const struct dvbridge_source_params *src, unsigned luma, int width,
+                            int height, int x, int y, const unsigned margins[4],
+                            unsigned *ipt_luma)
+{
+    if (ipt_luma)
+        *ipt_luma = 0;
+    if (!picture_fits(p, src, width, height, x, y, margins) || !luma || !ipt_luma ||
+        !src->affine || !dvbridge_source_can_ipt(p) || !rows_of(p, width, height, x, y, margins) ||
+        p->rows_ipt)
+        return false;
+    /* the active picture in the picture, and its pairs (those whose even pixel is in it, as pass 2) */
+    const int x0 = (int)margins[0], x1 = 3840 - (int)margins[1];
+    const int y0 = (int)margins[2], y1 = 2160 - (int)margins[3];
+    const int a = (x0 > x ? x0 : x) - x, b = (x1 < x + width ? x1 : x + width) - x;
+    const int c = (y0 > y ? y0 : y) - y, d = (y1 < y + height ? y1 : y + height) - y;
+    const int first_pair = (a + 1) / 2, last_pair = (b + 1) / 2 - 1;
+    if (a >= b || c >= d || first_pair > last_pair)
+        return false;
+    int weights[DVBRIDGE_SOURCE_TAPS], first = 0, taps = 0;
+    dvbridge_source_filter(0.5, weights, &first, &taps);
+    if (taps != 12 || first != -5)
+        return false;
+    /* YCCtoRGB of the RPU; the linear BT.2020 RGB to the LMS of profile 5 without its crosstalk; and
+     * the inverse of YCCtoRGB of profile 5 (row-major here, set_matrix() transposes) */
+    static const int ycc[9] = DVBRIDGE_IPT_YCC, lms[9] = DVBRIDGE_IPT_LMS,
+                     lms2020[9] = DVBRIDGE_LMS_2020;
+    double yccm[9], yccinv[9], l[9], linv[9], l2020[9], to_lms[9];
+    for (int i = 0; i < 9; ++i) {
+        yccm[i] = ycc[i] / 8192.0;
+        l[i] = lms[i] / 16384.0;
+        l2020[i] = lms2020[i] / 16384.0;
+    }
+    if (!invert3(yccm, yccinv) || !invert3(l, linv))
+        return false;
+    multiply3(linv, l2020, to_lms);
+    float to_lmsf[9], to_iptf[9];
+    for (int i = 0; i < 9; ++i) {
+        to_lmsf[i] = (float)to_lms[i];
+        to_iptf[i] = (float)yccinv[i];
+    }
+    struct dvbridge_gl_state state;
+    begin(p, &state);
+    const int cw = (width + 1) / 2, half = (height + 1) / 2;
+    for (int k = 0; k < 2; ++k) {
+        const struct ipt_uniforms *u = k ? &p->ir : &p->il;
+        struct texture *into = k ? &p->ipt_rows : &p->ipt_luma;
+        if (!target(into, k ? GL_RGBA16UI : GL_R32F, k ? cw : width, k ? half : height))
+            return end(&state, false);
+        glUseProgram(k ? p->ipt_rows_program : p->ipt_luma_program);
+        bind(p, 0, luma);
+        bind(p, 1, p->chroma.texture);
+        glUniform1i(u->luma, 0);
+        glUniform1i(u->rows, 1);
+        glUniform1f(u->code_scale, (float)(1 << src->bits));
+        set_matrix(u->ycc_src, src->ycc_forward);
+        set_matrix(u->to_lms, to_lmsf);
+        set_matrix(u->to_ipt, to_iptf);
+        glUniform3fv(u->off_src, 1, src->offset);
+        glUniform4i(u->active, a, c, b, d);
+        glUniform2i(u->pairs, first_pair, last_pair);
+        glUniform1iv(u->hweights, DVBRIDGE_SOURCE_TAPS, weights);
+        if (k)
+            glUniform1i(p->ir_rows, height);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+    }
+    const bool ok = end(&state, true);
+    if (ok) {
+        p->rows_ipt = true;
+        *ipt_luma = p->ipt_luma.texture;
+    }
+    return ok;
 }
 
 /* Hades: the tiles of what is drawn over, on unit 3, and how a pass takes them (tiles_mode) */
