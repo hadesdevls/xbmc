@@ -163,6 +163,19 @@ constexpr Why Decide(const Input& in)
   return Why::USE;
 }
 
+//! Whether the output is native Dolby Vision for the player information (what the display is
+//! sent, the Dolby Vision page, the badge, the notice of the playback mode): the transport of
+//! native output is on (transportOn: its first frame went out) and it is not HDR over the tunnel,
+//! which carries an HDR10 or HLG picture as it is, told as such by the static metadata InfoFrame
+constexpr bool InfoNativeDolbyVision(bool transportOn, bool tunnel)
+{
+  return transportOn && !tunnel;
+}
+
+//! What the display takes over the tunnel (the AVI InfoFrame says so), for the player information
+constexpr unsigned LINK_DEPTH = 12;
+constexpr const char* LINK_FORMAT = "ycbcr422";
+
 //! The short form of a verdict, for the log and the player information
 constexpr const char* Code(Why why)
 {
