@@ -74,13 +74,14 @@ bool CDVDInputStreamFile::Open()
   }
 
 #if defined(TARGET_POSIX)
-  // Hades: a read of a file on a drive of this machine that fails with an I/O error is tried
-  // again for a bounded time, as a drive that the kernel has reset answers again (issue #16);
-  // CFileStreamBuffer would take the error for the end of the file
-  if (auto* posix = dynamic_cast<CPosixFile*>(m_pFile->GetImplementation()))
+  // Hades: for a player (RetryFailedReads()), a read of a file on a drive of this machine that
+  // fails with an I/O error is tried again for a bounded time, as a drive that the kernel has
+  // reset answers again (issue #16); CFileStreamBuffer would take the error for the end of the file
+  auto* posix = m_retryReads ? dynamic_cast<CPosixFile*>(m_pFile->GetImplementation()) : nullptr;
+  if (posix)
   {
     CPosixFile::ReadRetry retry;
-    retry.abort = &m_aborted;
+    retry.abort = m_retryAbort ? m_retryAbort : &m_aborted;
     retry.name = CURL::GetRedacted(m_item.GetDynPath());
     posix->SetReadRetry(std::move(retry));
   }

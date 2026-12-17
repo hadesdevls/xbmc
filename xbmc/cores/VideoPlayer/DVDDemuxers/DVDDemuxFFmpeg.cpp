@@ -316,7 +316,10 @@ bool CDVDDemuxFFmpeg::Open(const std::shared_ptr<CDVDInputStream>& pInput, bool 
 
   // Hades: a read of a local file that waits for its drive (DemuxReadStall.h)
   m_abortRequested = false;
-  m_inputLocalFile = m_pInput->IsStreamType(DVDSTREAM_TYPE_FILE) && URIUtils::IsHD(strFile);
+  m_inputLocalFile = CDemuxReadStall::LocalInput(m_pInput->IsStreamType(DVDSTREAM_TYPE_FILE),
+                                                 m_pInput->IsStreamType(DVDSTREAM_TYPE_BLURAY) ||
+                                                     m_pInput->IsStreamType(DVDSTREAM_TYPE_DVD),
+                                                 URIUtils::IsHD(strFile));
   m_readStallToldAt.reset();
   m_readStallsUntold = 0;
 

@@ -20,6 +20,7 @@
 #include "utils/Geometry.h"
 #include "video/VideoInfoTag.h"
 
+#include <atomic>
 #include <chrono>
 #include <string>
 #include <vector>
@@ -51,6 +52,8 @@ class CDVDInputStreamNavigator
 {
 public:
   CDVDInputStreamNavigator(IVideoPlayer* player, const CFileItem& fileitem);
+  //! Hades: stops the tries of a read of the image (CDVDInputStreamFile::RetryFailedReads())
+  void Abort() override;
   ~CDVDInputStreamNavigator() override;
 
   bool Open() override;
