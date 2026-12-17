@@ -8,20 +8,69 @@
 
 #version 100
 
+// Hades: where fragment shaders have highp (every OpenGL ES 3 GPU), the GUI is converted exactly, as
+// the OpenGL composite shader does (gl_gui_composite.frag): the sRGB EOTF of IEC 61966-2-1, BT.709 to
+// BT.2020 in linear light, and the PQ or HLG signal of that light, all in highp. The LUTs of 256
+// entries, linear in light and sampled off the centres of their texels, darkened the dark tones of the
+// GUI by up to a third of the PQ range (a grey of sRGB code 13 at 12-bit luma 494 where it is 746,
+// code 1 black), and the more the brighter the GUI white. Without highp the LUTs stay, as before, now
+// sampled at the centres of their texels.
+#if defined(GL_FRAGMENT_PRECISION_HIGH)
+#define KODI_GUI_EXACT 1
+precision highp float;
+uniform highp sampler2D u_samp; // GUI FBO texture (sRGB, rendered by GUI shaders)
+#else
 precision mediump float;
-varying vec2 v_tex;
 uniform sampler2D u_samp;       // GUI FBO texture (sRGB, rendered by GUI shaders)
+#endif
+varying vec2 v_tex;
 uniform sampler2D u_lutDegamma; // sRGB -> linear LUT (IEC 61966-2-1)
 uniform sampler2D u_lutTF;      // linear -> PQ LUT (256 entries, sdrPeak baked in)
 uniform float u_ootfGamma;      // HLG: OOTF gamma (1.2 for BT.2100 1000-nit ref)
                                 // PQ: 0.0 (use LUT path instead)
+#if defined(KODI_GUI_EXACT)
+// Hades: PQ: the GUI white in units of 10000 cd/m2 (what the PQ LUT has baked in); HLG: the GUI white
+// against the reference white (what the degamma LUT has baked in)
+uniform float u_pqPeak;
+uniform float u_hlgWhite;
+#endif
 
 // BT.709 -> BT.2020 color space conversion matrix (applied in linear light)
+#if defined(KODI_GUI_EXACT)
+// Hades: as ITU-R BT.2087 gives it: rounded to 4 decimals, the green of a BT.709 blue was 0.33 % off, a code
+// of 4095 in PQ at the reference white
+const mat3 bt709_to_bt2020 = mat3(
+  0.627403896, 0.069097289, 0.016391439,
+  0.329283038, 0.919540395, 0.088013308,
+  0.043313066, 0.011362316, 0.895595253
+);
+#else
 const mat3 bt709_to_bt2020 = mat3(
   0.6274,  0.0691,  0.0164,
   0.3293,  0.9195,  0.0880,
   0.0433,  0.0114,  0.8956
 );
+#endif
+
+#if defined(KODI_GUI_EXACT)
+// IEC 61966-2-1 sRGB EOTF (as GuiCompositeShaderGLES::SRGBToLinear() and gl_gui_composite.frag)
+vec3 srgbToLinear(vec3 c)
+{
+  return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
+}
+
+// SMPTE ST 2084 inverse EOTF of linear light in units of 10000 cd/m2
+vec3 forwardPQ(vec3 L)
+{
+  const float m1 = 0.1593017578125; // 2610/16384
+  const float m2 = 78.84375;        // 2523/4096 * 128
+  const float c1 = 0.8359375;       // 3424/4096
+  const float c2 = 18.8515625;      // 2413/4096 * 32
+  const float c3 = 18.6875;         // 2392/4096 * 32
+  vec3 Lm1 = pow(max(L, vec3(0.0)), vec3(m1));
+  return pow((c1 + c2 * Lm1) / (1.0 + c3 * Lm1), vec3(m2));
+}
+#endif
 
 void main()
 {
@@ -33,6 +82,11 @@ void main()
   if (gui.a == 0.0)
     discard;
 
+#if defined(KODI_GUI_EXACT)
+  vec3 linear = srgbToLinear(clamp(gui.rgb, 0.0, 1.0));
+  if (u_ootfGamma > 0.0)
+    linear *= u_hlgWhite;
+#else
   // sRGB -> linear via LUT (IEC 61966-2-1 EOTF, replaces inline pow)
   vec3 lutCoord = (clamp(gui.rgb, 0.0, 1.0) * 255.0 + 0.5) / 256.0;
   vec3 linear = vec3(
@@ -40,6 +94,7 @@ void main()
     texture2D(u_lutDegamma, vec2(lutCoord.g, 0.5)).r,
     texture2D(u_lutDegamma, vec2(lutCoord.b, 0.5)).r
   );
+#endif
 
   // BT.709 -> BT.2020 gamut mapping
   linear = bt709_to_bt2020 * linear;
@@ -71,6 +126,9 @@ void main()
   }
   else
   {
+#if defined(KODI_GUI_EXACT)
+    result = forwardPQ(linear * u_pqPeak);
+#else
     // PQ path: LUT lookup (sdrPeak baked into LUT range)
     lutCoord = (clamp(linear, 0.0, 1.0) * 255.0 + 0.5) / 256.0;
     result = vec3(
@@ -78,6 +136,7 @@ void main()
       texture2D(u_lutTF, vec2(lutCoord.g, 0.5)).r,
       texture2D(u_lutTF, vec2(lutCoord.b, 0.5)).r
     );
+#endif
   }
 
   // Limited-range encoding at the BO write boundary. Canonical normalized
