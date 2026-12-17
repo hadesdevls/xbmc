@@ -334,8 +334,8 @@ inline std::string Describe(const Shape& base,
     text += "; enhancement layer not decoded: its RPUs say that it carries no residual";
   else if (without == Without::SET_ASIDE)
     text += "; enhancement layer set aside: its RPU says that it carries no residual";
-  // (profiles 5 and 8 have one layer)
-  else if (profile == 5 || profile == 8)
+  // (profiles 5, 8 and 20 have one layer: the second view of 20 is no enhancement layer)
+  else if (profile == 5 || profile == 8 || profile == 20)
     text += "; a single layer";
   else if (residual == Residual::FEL)
     text += "; no enhancement picture with it, though its RPU has a residual";

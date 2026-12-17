@@ -14,11 +14,11 @@
 namespace KODI::SUBTITLES
 {
 //! (Hades) Whether a Dolby Vision video is a PQ video in BT.2020 whose base layer says nothing of
-//! its colours: profile 5, and 10 with a base layer of no other kind (IPT-PQ-c2). The other
+//! its colours: profile 5, and 10 and 20 with a base layer of no other kind (IPT-PQ-c2). The other
 //! profiles say what they are themselves (HDR10, SDR, HLG).
 constexpr bool IptPQVideo(int dvProfile, int blCompatibility)
 {
-  return dvProfile == 5 || (dvProfile == 10 && blCompatibility == 0);
+  return dvProfile == 5 || ((dvProfile == 10 || dvProfile == 20) && blCompatibility == 0);
 }
 
 /*!
