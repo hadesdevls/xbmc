@@ -8,6 +8,8 @@
 
 #include "BlurayCallback.h"
 
+#include "BlurayLog.h"
+
 #include "FileItem.h"
 #include "FileItemList.h"
 #include "filesystem/Directory.h"
@@ -80,17 +82,10 @@ bool InsideDisc(const std::string& root, const std::string& path, std::string& o
 
 void CBlurayCallback::bluray_logger(const char* msg)
 {
-  // Hades: libbluray says whether Blu-ray Java (BD-J) menus can run, and why not, only in lines
-  // of bdj.c, and with the mask that Kodi sets (DBG_CRIT | DBG_BLURAY | DBG_NAV) only the
-  // critical ones of that file reach here: a few per disc. They answer "why is there no menu",
-  // so they go to the log without debug logging.
-  // BD-Live: each name and connection, allowed or refused (libbluray and the BD-J service).
-  // The BD-J service: its lines (bdj-host:) are libbluray's critical ones there (the service takes
-  // Kodi's debug mask), at most 100 a second (its client in libbluray drops the rest and says how
-  // many); they are what says why the Java of a disc stopped or waits, and nothing else does.
-  const bool bdj = msg && (std::string_view(msg).starts_with("bdj.c:") ||
-                           std::string_view(msg).starts_with("bdj-host:") ||
-                           std::string_view(msg).find("BD-Live: ") != std::string_view::npos);
+  // Hades: what says whether the Java (BD-J) menus of a disc run, and why not, in Kodi's process
+  // and in the BD-J service, and BD-Live, goes to the log without debug logging; libbluray's other
+  // lines stay debug (KODI::BLURAYLOG::IsInfoLine())
+  const bool bdj = msg && KODI::BLURAYLOG::IsInfoLine(msg);
   CLog::Log(bdj ? LOGINFO : LOGDEBUG, "CBlurayCallback::Logger - {}", msg);
 }
 
