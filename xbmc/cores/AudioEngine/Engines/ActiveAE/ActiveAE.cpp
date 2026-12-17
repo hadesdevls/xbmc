@@ -2419,6 +2419,7 @@ bool CActiveAE::HoldRawStream(CActiveAEStream* stream)
     copy->timestamp = ofStream(buffer) ? buffer->timestamp : std::nullopt;
     copy->pkt_start_offset = buffer->pkt_start_offset;
     copy->centerMixLevel = buffer->centerMixLevel;
+    copy->surroundMixLevel = buffer->surroundMixLevel;
     hold.packets.push_back(copy);
     if (buffer->pkt->nb_samples > 0)
     {
@@ -6736,10 +6737,9 @@ bool CActiveAE::ResampleSound(CActiveAESound *sound)
 
   // Hades: a sound whose resampler does not open is converted to no samples: it stays silent,
   // once, instead of being mixed with a count of -1 (and converted again at each mix)
-  const bool opened =
-      resampler->Init(dst_config, orig_config, false, true, M_SQRT1_2,
-                      outChannels.Count() > 0 ? &outChannels : nullptr, m_settings.resampleQuality,
-                      false, 0.0f);
+  const bool opened = resampler->Init(dst_config, orig_config, false, true, M_SQRT1_2, M_SQRT1_2,
+                                      outChannels.Count() > 0 ? &outChannels : nullptr,
+                                      m_settings.resampleQuality, false, 0.0f);
   if (!opened)
     CLog::Log(LOGERROR, "CActiveAE::{} - the resampler of a GUI sound did not open: it stays silent",
               __FUNCTION__);

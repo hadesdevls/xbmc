@@ -969,7 +969,11 @@ bool PAPlayer::QueueData(StreamInfo *si)
     }
 
     unsigned int frames = samples/si->m_audioFormat.m_channelLayout.Count();
-    unsigned int added = si->m_stream->AddData(&data, 0, frames, nullptr);
+    // Hades: the levels of a downmix of the track (ICodec::GetDownmixLevels()); none: the engine's own
+    IAEStream::ExtData ext;
+    const ICodec* codec = si->m_decoder.GetCodec();
+    ext.hasDownmix = codec && codec->GetDownmixLevels(ext.centerMixLevel, ext.surroundMixLevel);
+    unsigned int added = si->m_stream->AddData(&data, 0, frames, ext.hasDownmix ? &ext : nullptr);
     si->m_framesSent += added;
   }
   else

@@ -34,6 +34,7 @@ bool CActiveAEResampleFFMPEG::Init(SampleConfig dstConfig,
                                    bool upmix,
                                    bool normalize,
                                    double centerMix,
+                                   double surroundMix,
                                    CAEChannelInfo* remapLayout,
                                    AEQuality quality,
                                    bool force_resample,
@@ -187,6 +188,8 @@ bool CActiveAEResampleFFMPEG::Init(SampleConfig dstConfig,
   }
 
   av_opt_set_double(m_pContext, "center_mix_level", centerMix, 0);
+  // Hades: and the level of the surround channels (DownmixLevels.h); -3 dB, swresample's own, by default
+  av_opt_set_double(m_pContext, "surround_mix_level", surroundMix, 0);
 
   if(swr_init(m_pContext) < 0)
   {

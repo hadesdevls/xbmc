@@ -11,6 +11,7 @@
 #include "ServiceBroker.h"
 #include "cores/AudioEngine/Interfaces/AE.h"
 #include "cores/AudioEngine/Utils/AEUtil.h"
+#include "cores/AudioEngine/Utils/DownmixLevels.h"
 #include "cores/VideoPlayer/DVDCodecs/DVDFactoryCodec.h"
 #include "cores/VideoPlayer/DVDDemuxers/DVDDemuxUtils.h"
 #include "cores/VideoPlayer/DVDDemuxers/DVDFactoryDemuxer.h"
@@ -464,6 +465,33 @@ int VideoPlayerCodec::ReadPCM(uint8_t* pBuffer, size_t size, size_t* actualsize)
       return READ_SUCCESS;
     }
 
+    // Hades: the levels of a downmix of this frame (DownmixLevels.h), for the converter and the
+    // engine (GetDownmixLevels())
+    {
+      const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+      m_hasDownmixLevels = KODI::AE::DOWNMIX::MusicLevels(
+          m_audioFrame.hasDownmix, m_audioFrame.centerMixLevel, m_audioFrame.surroundMixLevel,
+          settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_HADESDOWNMIXLEVELS),
+          settings->GetNumber(CSettings::SETTING_AUDIOOUTPUT_HADESCENTRELEVEL), m_downmixCentre,
+          m_downmixSurround);
+      if (!m_hasDownmixLevels)
+        m_downmixCentre = m_downmixSurround = M_SQRT1_2;
+      if (m_hasDownmixLevels &&
+          (m_downmixCentre != m_downmixCentreSaid || m_downmixSurround != m_downmixSurroundSaid))
+      {
+        m_downmixCentreSaid = m_downmixCentre;
+        m_downmixSurroundSaid = m_downmixSurround;
+        CLog::Log(LOGINFO,
+                  "VideoPlayerCodec: in a downmix of this track, the centre is mixed at {:.1f} dB "
+                  "and the surround channels at {:.1f} dB ({})",
+                  20 * std::log10(m_downmixCentre),
+                  m_downmixSurround > 0 ? 20 * std::log10(m_downmixSurround)
+                                        : -std::numeric_limits<double>::infinity(),
+                  m_audioFrame.hasDownmix ? "the levels of the track, and the setting of the centre"
+                                          : "the setting of the centre");
+      }
+      m_converter.SetDownmixLevels(m_downmixCentre, m_downmixSurround);
+    }
     // Hades: the whole frame, by its own format, as samples of m_format
     m_converter.Convert(m_audioFrame, m_decoded, m_nDecodedLen);
   }
@@ -635,6 +663,15 @@ std::vector<CDemuxStreamAudio*> VideoPlayerCodec::GetAudioStreams() const
 int VideoPlayerCodec::GetStreamCount() const
 {
   return static_cast<int>(GetAudioStreams().size());
+}
+
+bool VideoPlayerCodec::GetDownmixLevels(double& centre, double& surround) const
+{
+  if (!m_hasDownmixLevels)
+    return false;
+  centre = m_downmixCentre;
+  surround = m_downmixSurround;
+  return true;
 }
 
 void VideoPlayerCodec::GetStreamInfo(int index, AudioStreamInfo& info) const

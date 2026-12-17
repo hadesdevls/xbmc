@@ -10,6 +10,7 @@
 
 #include "cores/AudioEngine/Utils/AEAudioFormat.h"
 
+#include <cmath>
 #include <optional>
 #include <stdint.h>
 
@@ -65,6 +66,8 @@ public:
     std::optional<double> pts;
     bool hasDownmix = false;
     double centerMixLevel = 1;
+    //! Hades: the level of the surround channels in a downmix (with hasDownmix)
+    double surroundMixLevel = M_SQRT1_2;
   };
 
 public:
