@@ -19,6 +19,7 @@
 
 #include <algorithm>
 #include <cstring>
+#include <limits>
 
 extern "C"
 {
@@ -177,24 +178,16 @@ bool CDVDAudioCodecPassthrough::AddData(const DemuxPacket &packet)
     m_bufferSize = std::max(m_bufferSize, m_dataSize);
     m_trueHDParsed += used;
 
-    if (used != iSize)
+    // Hades: kept where the buffer can hold it (ReserveBacklog())
+    if (used != iSize && ReserveBacklog(static_cast<std::size_t>(iSize - used)))
     {
-      if (m_backlogBufferSize < static_cast<unsigned int>(iSize - used))
-      {
-        m_backlogBufferSize = std::max(TRUEHD_BUF_SIZE, iSize - used);
-        m_backlogBuffer = static_cast<uint8_t*>(realloc(m_backlogBuffer, m_backlogBufferSize));
-      }
       m_backlogSize = iSize - used;
       memcpy(m_backlogBuffer, pData + used, m_backlogSize);
     }
   }
-  else if (pData)
+  else if (pData && iSize > 0 &&
+           ReserveBacklog(static_cast<std::size_t>(m_backlogSize) + static_cast<std::size_t>(iSize)))
   {
-    if (m_backlogBufferSize < (m_backlogSize + iSize))
-    {
-      m_backlogBufferSize = std::max(TRUEHD_BUF_SIZE, static_cast<int>(m_backlogSize + iSize));
-      m_backlogBuffer = static_cast<uint8_t*>(realloc(m_backlogBuffer, m_backlogBufferSize));
-    }
     memcpy(m_backlogBuffer + m_backlogSize, pData, iSize);
     m_backlogSize += iSize;
   }
@@ -371,12 +364,47 @@ void CDVDAudioCodecPassthrough::SetTrueHDPts(int64_t unit,
     m_trueHDPts = DVD_NOPTS_VALUE;
 }
 
+bool CDVDAudioCodecPassthrough::ReserveBacklog(std::size_t size)
+{
+  // Hades: the buffer of the bytes that the parser has not taken grows to hold size where its new
+  // block is there; otherwise it stays as it was, with what it held, and the bytes that do not fit
+  // are not kept (the parser finds its way at the next frame). realloc()'s answer went into the
+  // pointer unchecked, and was then copied to; the sizes were added as an int.
+  if (size <= m_backlogBufferSize)
+    return true;
+  const std::size_t grown = std::max(static_cast<std::size_t>(TRUEHD_BUF_SIZE), size);
+  auto* buffer = grown <= std::numeric_limits<unsigned int>::max()
+                     ? static_cast<uint8_t*>(realloc(m_backlogBuffer, grown))
+                     : nullptr;
+  if (!buffer)
+  {
+    CLog::Log(LOGERROR, "CDVDAudioCodecPassthrough: no room for {} bytes of the stream: not kept",
+              size);
+    return false;
+  }
+  m_backlogBuffer = buffer;
+  m_backlogBufferSize = static_cast<unsigned int>(grown);
+  return true;
+}
+
 unsigned int CDVDAudioCodecPassthrough::PackTrueHD()
 {
   unsigned int dataSize{0};
 
   if (m_trueHDoffset == 0)
     m_trueHDframes = 0;
+
+  // Hades: 24 units of a stream out of TrueHD's limits do not fit in the frame of a RAW device:
+  // they are not sent (each unit was copied in after the one before, past the end of the frame)
+  if (m_dataSize > m_trueHDBuffer.size() - m_trueHDoffset)
+  {
+    CLog::Log(LOGWARNING,
+              "CDVDAudioCodecPassthrough: TrueHD units larger than a frame of {} bytes: not sent",
+              m_trueHDBuffer.size());
+    m_trueHDoffset = 0;
+    m_trueHDframes = 0;
+    return 0;
+  }
 
   memcpy(m_trueHDBuffer.data() + m_trueHDoffset, m_buffer, m_dataSize);
 

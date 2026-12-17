@@ -42,6 +42,8 @@ public:
 
 private:
   int GetData(uint8_t** dst);
+  //! Hades: room for size bytes not taken by the parser, false (and the buffer as it was) if none
+  bool ReserveBacklog(std::size_t size);
   unsigned int PackTrueHD();
   //! Hades: the time of what comes out: that of this unit, less this much
   void SetTrueHDPts(int64_t unit, double secondsBefore, double frameSeconds);
