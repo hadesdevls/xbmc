@@ -4703,3 +4703,93 @@ msgstr "Controlador gráfico"
 msgctxt "#41908"
 msgid "Kernel"
 msgstr "Núcleo"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information, what the TV declares in its EDID: the heading of the block
+msgctxt "#41909"
+msgid "What your TV declares"
+msgstr "Lo que declara tu tele"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information, what the TV declares in its EDID: the HDR formats it lists (HDR10, HLG, HDR10+)
+msgctxt "#41910"
+msgid "HDR formats"
+msgstr "Formatos HDR"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information, what the TV declares in its EDID: the range of HDMI VRR of its HDMI Forum block (40 to 120 Hz)
+msgctxt "#41911"
+msgid "VRR range"
+msgstr "Rango de VRR"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information, what the TV declares in its EDID: the fastest FRL link of its HDMI Forum block (4 lanes at 12 Gb/s)
+msgctxt "#41912"
+msgid "Maximum FRL"
+msgstr "FRL máximo"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information, what the TV declares in its EDID: what the EDID does not declare (the same words in every row: HDR formats, Dolby Vision, VRR, FRL, ALLM, QMS, FreeSync)
+msgctxt "#41913"
+msgid "Not declared"
+msgstr "No lo declara"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information, what the TV declares in its EDID: a feature the EDID declares (ALLM, QMS, FreeSync)
+msgctxt "#41914"
+msgid "Declared"
+msgstr "Lo declara"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information, what the TV declares in its EDID: an HDMI Forum block without FRL (TMDS only, up to 600 MHz)
+msgctxt "#41915"
+msgid "TMDS only"
+msgstr "Solo TMDS"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information, what the TV declares in its EDID: before the fastest TMDS rate (TMDS only, up to 600 MHz)
+msgctxt "#41916"
+msgid "up to"
+msgstr "hasta"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information, what the TV declares in its EDID: between the lowest and the highest rate of VRR (40 to 120 Hz)
+msgctxt "#41917"
+msgid "to"
+msgstr "a"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information, what the TV declares in its EDID: a VRR range without its highest rate (from 40 Hz)
+msgctxt "#41918"
+msgid "from"
+msgstr "desde"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information, what the TV declares in its EDID: the Dolby Vision modes of its block (Standard and Low-Latency (v2); the names of the modes are not translated)
+msgctxt "#41919"
+msgid "Standard and Low-Latency"
+msgstr "Standard y Low-Latency"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information, what the TV declares in its EDID: a Dolby Vision block of the Low-Latency mode only (a TV input in its game mode)
+msgctxt "#41920"
+msgid "Low-Latency only"
+msgstr "Solo Low-Latency"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information, what the TV declares in its EDID: a Dolby Vision block that asks for the older signalling, the HDMI 1.4b vendor InfoFrame
+msgctxt "#41921"
+msgid "HDMI 1.4b signalling"
+msgstr "Señalización HDMI 1.4b"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information, what the TV declares in its EDID: a Dolby Vision block that is not taken (in an EDID block that is not valid, several different ones, or one too short; the log says which)
+msgctxt "#41922"
+msgid "A block that Hades cannot use"
+msgstr "Un bloque que Hades no puede usar"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information, what the TV declares in its EDID: no EDID could be read from the display
+msgctxt "#41923"
+msgid "Not read from the TV"
+msgstr "No se pudo leer de la tele"
