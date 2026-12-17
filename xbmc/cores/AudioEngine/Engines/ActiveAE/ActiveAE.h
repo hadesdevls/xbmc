@@ -332,13 +332,14 @@ protected:
   //! without logging or keeping anything
   //! \param followedOut set, when not null, to what CActiveAESink::FollowDisplay() gave
   //! \param missingOut set, when not null, to whether the configured output is not listed
-  //! \param sameCardOut set, when not null, to whether the output in its place has its card name
+  //! \param familyListedOut set, when not null, to whether other outputs of its kind on its card
+  //!        are listed while it is not (it is then kept)
   std::string ResolveOutput(const std::string& device,
                             const std::string& followedBefore,
                             bool passthrough,
                             std::string* followedOut = nullptr,
                             bool* missingOut = nullptr,
-                            bool* sameCardOut = nullptr) const;
+                            bool* familyListedOut = nullptr) const;
   void ValidateOutputDevices(bool saveChanges);
   //! Hades: m_settings.channels limited to the channels of PCM that the display of the device takes
   //! (see the definition)

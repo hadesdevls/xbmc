@@ -3047,30 +3047,28 @@ std::string CActiveAE::ResolveOutput(const std::string& device,
                                      bool passthrough,
                                      std::string* followedOut,
                                      bool* missingOut,
-                                     bool* sameCardOut) const
+                                     bool* familyListedOut) const
 {
   bool missing = false;
-  const std::string followed = m_sink.FollowDisplay(device, followedBefore, passthrough, &missing);
+  bool familyListed = false;
+  const std::string followed =
+      m_sink.FollowDisplay(device, followedBefore, passthrough, &missing, &familyListed);
 
   // Hades: a configured output that is not there, and that is not followed away from: the output
-  // in its place is chosen before the formats are asked (INTERNAL::OutputForSetting())
-  std::string sameDevice;
+  // in its place is chosen before the formats are asked (INTERNAL::OutputForSetting()), unless the
+  // other outputs of its family are there
   std::string fallback;
-  if (followed == device && missing)
-  {
-    sameDevice = m_sink.ValidateOuputDevice(device, passthrough);
-    if (!CAESinkFactory::ParseDevice(sameDevice).IsSameDeviceAs(CAESinkFactory::ParseDevice(device)))
-      sameDevice.clear();
+  if (followed == device && missing && !familyListed)
     fallback = m_sink.FallbackOutput(passthrough);
-  }
-  std::string used = INTERNAL::OutputForSetting(device, followed, missing, sameDevice, fallback);
+  std::string used =
+      INTERNAL::OutputForSetting(device, followed, missing, familyListed, fallback);
 
   if (followedOut)
     *followedOut = followed;
   if (missingOut)
     *missingOut = missing;
-  if (sameCardOut)
-    *sameCardOut = !sameDevice.empty() && used == sameDevice;
+  if (familyListedOut)
+    *familyListedOut = familyListed;
   return used;
 }
 
@@ -3081,9 +3079,9 @@ std::string CActiveAE::FollowDisplay(const std::string& device,
 {
   std::string followed;
   bool missing = false;
-  bool sameCard = false;
+  bool familyListed = false;
   const std::string used =
-      ResolveOutput(device, followedBefore, passthrough, &followed, &missing, &sameCard);
+      ResolveOutput(device, followedBefore, passthrough, &followed, &missing, &familyListed);
   if (followed != device && followed != followedBefore)
     CLog::Log(LOGINFO,
               "ActiveAE - the configured {} output '{}' {}: using '{}', the only output with a "
@@ -3096,24 +3094,39 @@ std::string CActiveAE::FollowDisplay(const std::string& device,
   // kept against a change of the setting while no output has a display.
   followedBefore = followed != device ? followed : std::string();
 
-  if (used != followed)
+  // What was logged of a configured output that is not there: the output in its place, or the
+  // configured output itself while the other outputs of its family are there
+  const std::string told = used != followed                                   ? used
+                           : missing && familyListed && followed == device ? device
+                                                                             : std::string();
+  if (told != inPlaceBefore && !told.empty())
   {
-    if (used != inPlaceBefore)
+    if (used != followed)
       CLog::Log(LOGINFO,
-                "ActiveAE - the configured {} output '{}' is not there in this start: using '{}' "
-                "in its place{} (the setting is not changed)",
-                passthrough ? "passthrough" : "audio", device, used,
-                sameCard ? ", the same card" : ", the first output");
-    inPlaceBefore = used;
+                "ActiveAE - the configured {} output '{}' is not there in this start, nor any "
+                "output of its kind on its card: using '{}' in its place, the first output (the "
+                "setting is not changed)",
+                passthrough ? "passthrough" : "audio", device, used);
+    else
+      CLog::Log(LOGINFO,
+                "ActiveAE - the configured {} output '{}' was not listed with the other outputs "
+                "of its card (it could not be opened then): it stays the output, and no other "
+                "output of that card is taken for it",
+                passthrough ? "passthrough" : "audio", device);
   }
-  else
-    inPlaceBefore.clear();
+  inPlaceBefore = told;
   return used;
 }
 
 void CActiveAE::ValidateOutputDevices(bool saveChanges)
 {
-  std::string device = m_sink.ValidateOuputDevice(m_settings.device, false);
+  // Hades: an output that is not listed while the other outputs of its kind on its card are (one
+  // that could not be opened when they were listed) is not validated to another output of that
+  // card, which Kodi took for the same device by the name of the card, nor saved so: that is
+  // another display. FollowDisplay() keeps it, and the sink tries it.
+  std::string device = m_sink.IsMissingBesideItsFamily(m_settings.device)
+                           ? std::string()
+                           : m_sink.ValidateOuputDevice(m_settings.device, false);
 
   if (!device.empty() && device != m_settings.device)
   {
@@ -3137,7 +3150,9 @@ void CActiveAE::ValidateOutputDevices(bool saveChanges)
     }
   }
 
-  device = m_sink.ValidateOuputDevice(m_settings.passthroughdevice, true);
+  device = m_sink.IsMissingBesideItsFamily(m_settings.passthroughdevice)
+               ? std::string()
+               : m_sink.ValidateOuputDevice(m_settings.passthroughdevice, true);
 
   if (!device.empty() && device != m_settings.passthroughdevice)
   {
