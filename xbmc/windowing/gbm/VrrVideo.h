@@ -236,6 +236,22 @@ inline bool Automatic(bool setting, bool kodiStays, double menusRefresh, double 
 }
 
 /*!
+ * \brief Whether Kodi's choice counts as staying in the mode of the menus for Automatic() (kodiStays):
+ *        it is the mode of the menus, or the video goes at its own rate in the mode of its size
+ *        ("Adjust display resolution", VIDEO_SIZE::ChooseForVrr()) and the output is in that mode now.
+ *        Kodi asks again once the first picture comes (CRenderManager::GetResolution()), from the mode
+ *        on the output: from 1920x1080 at 359.986 Hz, on a monitor without modes at the rate of films
+ *        (a Samsung Odyssey G60SD), its whitelist takes the 3:2 pulldown of 1920x1080 at 59.940 Hz,
+ *        which is not the mode of the menus. Asked from the menus, the answer was VRR in the mode of
+ *        the video's size; asked again, it was 1920x1080 at 59.940 Hz with a fixed refresh, a second
+ *        change of mode, and 3:2 pulldown. Now the second answer is the first one.
+ */
+constexpr bool KodiStays(bool choiceIsMenus, bool sizedMode, bool outputInSizedMode)
+{
+  return choiceIsMenus || (sizedMode && outputInSizedMode);
+}
+
+/*!
  * \brief Whether CResolutionUtils::ChooseBestResolution() asks again after Kodi's choice (Automatic()):
  *        never for native Dolby Vision, whose mode is its transport mode at the rate Kodi chose
  *        (FindDVTransportResolution()), nor for 3D. With "Always" asked first and refused
