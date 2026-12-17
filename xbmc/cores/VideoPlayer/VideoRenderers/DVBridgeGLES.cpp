@@ -135,6 +135,8 @@ CDVBridgeGLES::~CDVBridgeGLES()
   CDVPlaybackInfo::presented.store(0);
   if (m_gl)
     TakeStaleGLErrors("the bridge is destroyed");
+  LogLayerCache();
+  dvbridge_dmabuf_cache_destroy(m_layerCache);
   glDeleteFramebuffers(1, &m_framebuffer);
   dvbridge_gl_packer_destroy(m_packer);
   dvbridge_gl_copier_destroy(m_copier);
@@ -143,6 +145,20 @@ CDVBridgeGLES::~CDVBridgeGLES()
     pl_tex_destroy(m_gl->gpu, &m_scanout);
   pl_opengl_destroy(&m_gl);
   pl_log_destroy(&m_log);
+}
+
+void CDVBridgeGLES::LogLayerCache()
+{
+  unsigned long reused = 0, made = 0;
+  dvbridge_dmabuf_cache_counts(m_layerCache, &reused, &made);
+  if (reused == m_layerCacheLogged[0] && made == m_layerCacheLogged[1])
+    return;
+  CLog::Log(LOGINFO,
+            "DVBridge: enhancement pictures imported: {} with the images of their surface kept "
+            "from an earlier one, {} with new images",
+            reused - m_layerCacheLogged[0], made - m_layerCacheLogged[1]);
+  m_layerCacheLogged[0] = reused;
+  m_layerCacheLogged[1] = made;
 }
 
 void CDVBridgeGLES::TakeStaleGLErrors(const char* before)
@@ -266,6 +282,9 @@ void CDVBridgeGLES::Reset()
   if (m_gl)
     TakeStaleGLErrors("the renderer is reset");
   dvbridge_renderer_reset(m_renderer);
+  // The end of native output: the surfaces of the enhancement layer of this video are let go.
+  LogLayerCache();
+  dvbridge_dmabuf_cache_clear(m_layerCache);
 }
 
 bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
@@ -530,8 +549,11 @@ bool CDVBridgeGLES::PrepareHardware(const Layer& base, const AVFrame* enhancemen
   }
   // (the import of the layer clears them too, without a word)
   TakeStaleGLErrors("a picture is prepared");
+  // Hades: the images of a surface of the layer are made once and kept (see dvbridge_dmabuf.h)
+  if (!m_layerCache)
+    m_layerCache = dvbridge_dmabuf_cache_create();
   dvbridge_dmabuf imported{};
-  if (!dvbridge_dmabuf_import(&imported, enhancement))
+  if (!dvbridge_dmabuf_import_cached(m_layerCache, &imported, enhancement))
   {
     // Drawn without the layer (a FEL residual is then omitted and counted) instead of lost.
     const std::string stage =
@@ -675,7 +697,9 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
   double elPts = std::numeric_limits<double>::quiet_NaN();
   if (enhancement)
   {
-    mapped = dvbridge_dmabuf_import(&imported, enhancement);
+    if (!m_layerCache)
+      m_layerCache = dvbridge_dmabuf_cache_create();
+    mapped = dvbridge_dmabuf_import_cached(m_layerCache, &imported, enhancement);
     if (mapped)
       layered = dvbridge_gl_frame_import(&el, m_gl->gpu, imported.layout, enhancement->width,
                                          enhancement->height, imported.planes);

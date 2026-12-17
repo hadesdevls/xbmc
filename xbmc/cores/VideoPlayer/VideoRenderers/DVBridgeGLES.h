@@ -166,6 +166,11 @@ private:
   //! Take the OpenGL errors that earlier drawing left in the context, before libplacebo runs
   //! \param before what runs next, for the log
   void TakeStaleGLErrors(const char* before);
+  //! Hades: the enhancement surfaces imported so far, kept (see dvbridge_dmabuf.h); and how
+  //! many imports reused one and made one, when that was last logged
+  dvbridge_dmabuf_cache* m_layerCache = nullptr;
+  unsigned long m_layerCacheLogged[2] = {0, 0};
+  void LogLayerCache();
   //! Hades: see PrepareHardware()
   bool m_layerWithoutResidual = false;
   DVBRIDGE::DiagnosticFailures m_failures;
