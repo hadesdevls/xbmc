@@ -589,15 +589,43 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
         {
         case CSinkControlProtocol::STREAMING:
         case CSinkControlProtocol::STREAMPAUSED: // (Hades)
+        {
+          // The delay read while waiting at a seek includes the idle
+          // device's first IEC period. Keep that promise even when the
+          // streaming message overtakes the first TrueHD packet. Otherwise
+          // the clock can add a pause for that period and the sink can
+          // still send a second one before the packet reaches it.
+          const bool prime = m_extPlaceWait && m_state == S_TOP_CONFIGURED_IDLE && m_needIecPack &&
+                             m_requestedFormat.m_dataFormat == AE_FMT_RAW &&
+                             m_requestedFormat.m_streamInfo.m_type == CAEStreamInfo::STREAM_TYPE_TRUEHD;
           SetStreaming(signal == CSinkControlProtocol::STREAMING && *reinterpret_cast<bool*>(msg->data),
                        signal == CSinkControlProtocol::STREAMPAUSED); // (Hades)
           SetSilenceTimer();
+          if (prime && m_extStreaming && !m_extSilenceTimer.IsTimePast())
+          {
+            const auto delay = OutputSamples(&m_sampleOfSilence);
+            if (m_extError)
+            {
+              m_sink->Deinitialize();
+              m_sink.reset();
+              ReleaseGpuHold();
+              m_state = S_TOP_CONFIGURED_SUSPEND;
+              m_extTimeout = 0ms;
+            }
+            else
+            {
+              m_state = S_TOP_CONFIGURED_PLAY;
+              m_extTimeout = std::chrono::milliseconds(delay / 2);
+            }
+            return;
+          }
           if (!m_extSilenceTimer.IsTimePast())
           {
             m_state = S_TOP_CONFIGURED_SILENCE;
           }
           m_extTimeout = 0ms;
           return;
+        }
         case CSinkControlProtocol::VOLUME:
           m_volume = *(float*)msg->data;
           m_sink->SetVolume(m_volume);
