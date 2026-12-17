@@ -63,4 +63,22 @@ constexpr bool RemakeCodecWhenRealtime(bool livePassthrough)
 {
   return !livePassthrough;
 }
+
+/*!
+ * \brief Hades: whether "Sync playback to display" is what keeps the audio of a stream from
+ *        passing through: it is on, and the audio engine would pass that stream through
+ *        (CAudioSinkAE::GetPassthroughStreamType() names a type: passthrough is on for its codec and
+ *        the output takes it). As in Kodi: with that setting the speed of decoded sound is adjusted
+ *        to the display's clock, which cannot be done with sound that is passed through (issue #71
+ *        of CroqueMr's build: everything came out as PCM, and nothing said why).
+ */
+constexpr bool SyncToDisplayKeepsPassthrough(bool syncToDisplay, bool wouldPassThrough)
+{
+  return syncToDisplay && wouldPassThrough;
+}
+
+//! ... for the audio stream that plays (CVideoPlayerAudio, when its codec is made), for the player
+//! information (hades.audio.why)
+void SetSyncToDisplayKeepsPassthrough(bool keeps);
+bool SyncToDisplayKeepsPassthroughNow();
 } // namespace LIVEAUDIO
