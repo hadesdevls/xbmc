@@ -303,15 +303,19 @@ bool dvbridge_render_source(const struct dvbridge_renderer *renderer, const char
 /* The GL textures of the composed planes of the last picture, where it goes out in the source
  * transport: the luma and the chroma (Cb, Cr at 4:2:0), h / 2^12 (for the host test) */
 bool dvbridge_render_source_planes(const struct dvbridge_renderer *renderer, unsigned textures[2]);
-/* Hades: the simplified rounding under the GUI (dvbridge_source_simplify()), asked for from the
- * next frame on: only the pixels drawn over a picture of profile 5 that goes out in the source
- * transport are drawn another way (a code apart in values close to a half). simplifiable: the last
- * picture prepared is one that it would be drawn for (in the source transport, its decoding not
- * affine, its programs made); simplified: the last frame packed was drawn with it. */
-#define DVBRIDGE_RENDER_SIMPLIFY 1
-void dvbridge_render_simplify_gui(struct dvbridge_renderer *renderer, bool simplify);
-bool dvbridge_render_gui_simplifiable(const struct dvbridge_renderer *renderer);
-bool dvbridge_render_gui_simplified(const struct dvbridge_renderer *renderer);
+/* Hades: the level of the conversion of the pixels drawn over a picture of profile 5 that goes
+ * out in the source transport (dvbridge_source_gui_level()), asked for from the next frame on: 0,
+ * the default; 1, the same bytes another way; 2, the simplified rounding (a code apart in values
+ * close to a half, under what is drawn over only). top: the highest level the last picture
+ * prepared can be drawn at (0 where it is not one of those, or nothing above 0 was made); drawn:
+ * the level the last frame packed was drawn at (0 for a frame not packed in the source transport,
+ * or not packed); release: the targets of levels 1 and 2 freed; targets: their texture names. */
+#define DVBRIDGE_RENDER_GUI_LEVELS 1
+void dvbridge_render_gui_level(struct dvbridge_renderer *renderer, int level);
+int dvbridge_render_gui_top(const struct dvbridge_renderer *renderer);
+int dvbridge_render_gui_drawn(const struct dvbridge_renderer *renderer);
+void dvbridge_render_gui_release(struct dvbridge_renderer *renderer);
+void dvbridge_render_gui_targets(const struct dvbridge_renderer *renderer, unsigned names[2]);
 /* Hades: the target of dvbridge_render_packed() that wraps the window: the default framebuffer
  * (pl_opengl_wrap() without a texture or a framebuffer), which the packer of the source transport
  * draws into as framebuffer 0. Any other target is a texture, which is packed into through the

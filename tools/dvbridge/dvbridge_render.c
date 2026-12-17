@@ -76,6 +76,9 @@ struct dvbridge_renderer {
     pl_tex planes[2];
     struct dvbridge_source_packer *source_packer;
     struct dvbridge_source_params source_params;
+    /* Hades: the level of the conversion under the GUI that the last frame packed was drawn at
+     * (dvbridge_render_gui_drawn()) */
+    int gui_drawn;
     /* the reference of a check of the bytes: the packer makes every chroma row and column, also
      * those that the transport does not read (dvbridge_render_reference()) */
     bool all_rows;
@@ -683,6 +686,8 @@ static bool source_pack(struct dvbridge_renderer *r, unsigned layer, unsigned fr
     /* Hades: the pixels drawn over a profile 5 picture converted by the transport itself */
     if (packed && dvbridge_source_pairs_missed(r->source_packer))
         note(r, NOTE_PAIRS_MISSED);
+    /* Hades: the level pass 8 drew this frame at (dvbridge_render_gui_drawn()) */
+    r->gui_drawn = packed ? dvbridge_source_gui_drawn(r->source_packer) : 0;
     return packed;
 }
 
@@ -802,6 +807,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     r->residual_omitted = false;
     r->residual_drawn = false;
     r->packed = packed != NULL;
+    r->gui_drawn = 0;
     dvbridge_candidate_destroy(r->pending);
     r->pending = NULL;
     /* Hades: the picture that a composed render of the source transport made in the tiles of what
@@ -1840,21 +1846,33 @@ bool dvbridge_render_source_planes(const struct dvbridge_renderer *r, unsigned t
     return textures[0] && textures[1];
 }
 
-void dvbridge_render_simplify_gui(struct dvbridge_renderer *r, bool simplify)
+void dvbridge_render_gui_level(struct dvbridge_renderer *r, int level)
 {
     if (r)
-        dvbridge_source_simplify(r->source_packer, simplify);
+        dvbridge_source_gui_level(r->source_packer, level);
 }
 
-bool dvbridge_render_gui_simplifiable(const struct dvbridge_renderer *r)
+int dvbridge_render_gui_top(const struct dvbridge_renderer *r)
 {
-    return r && r->ready && r->source && !r->source_params.affine &&
-           dvbridge_source_can_simplify(r->source_packer);
+    return r && r->ready && r->source && !r->source_params.affine
+               ? dvbridge_source_gui_top(r->source_packer)
+               : 0;
 }
 
-bool dvbridge_render_gui_simplified(const struct dvbridge_renderer *r)
+int dvbridge_render_gui_drawn(const struct dvbridge_renderer *r)
 {
-    return r && r->source_packer && dvbridge_source_simplified(r->source_packer);
+    return r ? r->gui_drawn : 0;
+}
+
+void dvbridge_render_gui_release(struct dvbridge_renderer *r)
+{
+    if (r)
+        dvbridge_source_gui_release(r->source_packer);
+}
+
+void dvbridge_render_gui_targets(const struct dvbridge_renderer *r, unsigned names[2])
+{
+    dvbridge_source_gui_targets(r ? r->source_packer : NULL, names);
 }
 
 bool dvbridge_render_direct_fits(const struct dvbridge_renderer *r, struct dvbridge_geometry g)
@@ -1872,6 +1890,8 @@ bool dvbridge_render_direct_fits(const struct dvbridge_renderer *r, struct dvbri
 bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer *packer,
                           unsigned framebuffer, int width, int height, bool flip, int cover)
 {
+    if (r)
+        r->gui_drawn = 0; /* (Hades: until a pack in the source transport says otherwise) */
     if (!r || !r->ready || r->packed || !r->pending)
         return false;
     const unsigned rgb = pl_opengl_unwrap(r->gpu, r->rgb, NULL, NULL, NULL);
