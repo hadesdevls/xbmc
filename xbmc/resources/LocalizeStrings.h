@@ -35,6 +35,10 @@ struct LocStr
 inline const std::string LANGUAGE_DEFAULT = "resource.language.en_gb";
 inline const std::string LANGUAGE_OLD_DEFAULT = "English";
 
+// Hades: the translations that the build brings, which fill what a language add-on leaves
+// untranslated (system/language-overlay/README.txt)
+inline const std::string LANGUAGE_OVERLAY_FOLDER = "special://xbmc/system/language-overlay/";
+
 class CLocalizeStrings : public ILocalizer
 {
 public:
