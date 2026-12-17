@@ -213,7 +213,7 @@
 				<aligny>center</aligny>
 				<font>font10</font>
 				<textcolor>FFA9B6CC</textcolor>
-				<label>[COLOR FFFFDEB3]&#8594;[/COLOR]  $VAR[HadesSumTodoVar]</label>
+				<label>$VAR[HadesSumTodoVar]</label>
 				<visible>!String.IsEmpty(Window(Home).Property(hades.sum.todo))</visible>
 			</control>
 			<control type="label">
@@ -5160,7 +5160,7 @@
 					</include>
 					<include content="HadesPanelRow">
 						<param name="name" value="$ADDON[skin.estuary 41884]"/>
-						<param name="value" value="$INFO[Window(Home).Property(hades.dv.composebits)]"/>
+						<param name="value" value="$INFO[Window(Home).Property(hades.dv.composebits)]$INFO[Window(Home).Property(hades.dv.composeout),$COMMA $ADDON[skin.estuary 41893] ,]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.composebits))"/>
 						<param name="namewidth" value="245"/>
 						<param name="valuewidth" value="285"/>

@@ -772,7 +772,7 @@ inline std::string PrimariesName(double rx, double ry, double gx, double gy, dou
 }
 
 /*!
- * \brief "3840 × 1606 (2.39:1)": the part of a picture that is not bars, from the offsets of the
+ * \brief "3840x1606 (2.39:1)": the part of a picture that is not bars, from the offsets of the
  *        level 5 block of its RPU (pixels of the picture, as the RPU gives them); empty where they
  *        do not fit the picture
  */
@@ -785,7 +785,7 @@ inline std::string PictureArea(int width, int height, int left, int right, int t
   if (w <= 0 || h <= 0)
     return "";
   char text[64];
-  std::snprintf(text, sizeof(text), "%d \xc3\x97 %d (%.2f:1)", w, h,
+  std::snprintf(text, sizeof(text), "%dx%d (%.2f:1)", w, h,
                 static_cast<double>(w) / static_cast<double>(h));
   return text;
 }
