@@ -212,8 +212,7 @@ bool dvbridge_dvplus_gl_submit(struct dvbridge_dvplus_gl *g, unsigned texture, i
     GLint pack = 0, pack_alignment = 4;
     glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &pack);
     glGetIntegerv(GL_PACK_ALIGNMENT, &pack_alignment);
-    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i) {
-    }
+    dvbridge_gl_drain_errors();
     bool ok = slot_make(s, columns, rows);
     if (ok) {
         glDisable(GL_BLEND);
