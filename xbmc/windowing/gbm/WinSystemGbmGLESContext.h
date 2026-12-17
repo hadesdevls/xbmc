@@ -18,6 +18,7 @@
 #include <atomic>
 #include <map>
 #include <memory>
+#include <string>
 #ifdef HAVE_DVBRIDGE
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "DVAhead.h"
@@ -201,6 +202,16 @@ private:
   //! A GUI white setting whose LUTs could not be created: not tried again until the setting returns
   //! to the value in use
   int m_compositeWhiteFailed{0};
+  //! Hades: publish what the display and the audio output are sent, and the load of the
+  //! system, as hades.out.*, hades.audio.*, hades.video.* and hades.sys.* properties of the Home
+  //! window, for the overview page of the player information. Only while that dialog is visible
+  //! (nothing else reads them), at most twice a second, and every one empty once it closes, so
+  //! that it never shows what was true at an earlier moment.
+  void PublishPlayerInfo();
+  bool m_playerInfoShown{false};
+  std::chrono::steady_clock::time_point m_playerInfoTime{};
+  std::map<std::string, std::string> m_playerInfoPublished;
+  std::string m_playerInfoDriver; //!< the name of the DRM driver, asked once
 #ifdef HAVE_DVBRIDGE
   std::unique_ptr<CDVBridgeGLES> m_dvBridge;
   //! Hades: the bridge that reconstructs for output as HDR10. Apart from the one of native
