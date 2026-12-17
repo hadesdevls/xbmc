@@ -164,10 +164,12 @@ struct active_mask {
     const uint32_t *packets;
     uint32_t count, flip;
     bool early_mask, early_called;
-    /* Hades: Low-Latency (mask_low_latency()): the display's peak in PQ, and the test pattern */
+    /* Hades: Low-Latency (mask_low_latency()): the display's peak in PQ, and the test pattern; and the display's
+     * black as a share of that peak in PQ (0: none, the black of the source kept) */
     bool low_latency;
     float peak;
     uint32_t pattern;
+    float black;
 };
 
 /* Hades: the area outside the active picture is written at the start of the shader, which a
@@ -328,22 +330,41 @@ static const char ll_pattern_header[] =
  * the active picture black, as mask_active_area() writes it; the test pattern in place of the picture
  * where it is asked for; and nothing above the peak of the display (in PQ), as the picture that goes out
  * as HDR10 mapped to a display is held (clamp_to_display()). A hook of its own, with its own
- * signatures: the shader of the other renders does not change. */
+ * signatures: the shader of the other renders does not change.
+ * Where the mapping has the display's black (dvbridge_hdr10_mapping::black), the black level lift of the
+ * EETF of ITU-R BT.2390 (5.4.1: E3 = E2 + b (1 - E2)^4, b the display's minimum on the scale of the
+ * range) on each of R', G' and B' of the mapped picture, in PQ over [0, the peak]: the black of the
+ * source goes to the display's black, what is above it rises less the brighter it is, and the peak
+ * stays (at a quarter of the peak in PQ the lift is a third of b; at the peak, 0); inside the active
+ * picture (and over the test pattern), the bars staying at code 0 as they do where they are written at
+ * the start of the shader and leave it before this hook (the bars written first: on the software bridge
+ * every pixel of the bars of four pictures stays at 0, and the black pixels inside the picture rise). It
+ * is applied here,
+ * after libplacebo's mapping, not as its target's black: that turns its whole tone mapping on for a
+ * scene that fits the display, which with a black of 0.0005 cd/m2 changed saturated highlights (a
+ * magenta of R' and B' 2979, G' 36 of 4095 came out with G' 2255: measured on the software bridge).
+ * Without a black the stage is as before. */
 static struct pl_hook_res mask_low_latency(struct active_mask *mask, const struct pl_hook_params *p)
 {
     struct pl_shader_var vars[] = {
         {.var = pl_var_vec4("dvbridge_active"), .data = mask->rect, .dynamic = true},
         {.var = pl_var_float("dvbridge_peak"), .data = &mask->peak, .dynamic = true},
-        {.var = pl_var_uint("dvbridge_pattern"), .data = &mask->pattern, .dynamic = true}};
+        {.var = pl_var_uint("dvbridge_pattern"), .data = &mask->pattern, .dynamic = true},
+        {.var = pl_var_float("dvbridge_black"), .data = &mask->black, .dynamic = true}};
     struct pl_custom_shader shader = {
         .input = PL_SHADER_SIG_COLOR, .output = PL_SHADER_SIG_COLOR,
         .header = ll_pattern_header,
-        .body = "if(gl_FragCoord.x < dvbridge_active.x || gl_FragCoord.x >= dvbridge_active.z || "
-                "gl_FragCoord.y < dvbridge_active.y || gl_FragCoord.y >= dvbridge_active.w) "
-                "color = vec4(0.0, 0.0, 0.0, 1.0);\n"
+        .body = "bool dvbridge_bar = gl_FragCoord.x < dvbridge_active.x || gl_FragCoord.x >= dvbridge_active.z || "
+                "gl_FragCoord.y < dvbridge_active.y || gl_FragCoord.y >= dvbridge_active.w;\n"
+                "if(dvbridge_bar) color = vec4(0.0, 0.0, 0.0, 1.0);\n"
                 "if(dvbridge_pattern != 0u) color.rgb = dvbridge_ll_pattern(gl_FragCoord.xy, dvbridge_peak);\n"
+                "if(dvbridge_black > 0.0 && (!dvbridge_bar || dvbridge_pattern != 0u)) {\n"
+                "    vec3 e = clamp(color.rgb / dvbridge_peak, 0.0, 1.0);\n"
+                "    vec3 f = 1.0 - e;\n"
+                "    color.rgb = (e + dvbridge_black * f * f * f * f) * dvbridge_peak;\n"
+                "}\n"
                 "color = vec4(min(clamp(color.rgb, 0.0, 1.0), vec3(dvbridge_peak)), " PICTURE_ALPHA ");",
-        .variables = vars, .num_variables = 3,
+        .variables = vars, .num_variables = 4,
         .description = "DV Low-Latency picture within the display's peak"};
     mask->failed = mask->failed || p->stage != PL_HOOK_OUTPUT ||
                    !bars_written_in_this_shader(mask, p) || !pl_shader_custom(p->sh, &shader);
@@ -1210,6 +1231,10 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
         params.color_map_params = &ll_color;
         mask.low_latency = true;
         mask.peak = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, r->ll_mapping.peak);
+        /* (the display's black on the scale of [0, its peak] in PQ, mask_low_latency()) */
+        mask.black = r->ll_mapping.black > 0.0f
+                         ? pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, r->ll_mapping.black) / mask.peak
+                         : 0.0f;
         mask.pattern = r->ll_pattern;
     }
     /* Only a picture that is not scaled is one shader from its planes to the target. */

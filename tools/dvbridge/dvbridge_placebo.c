@@ -145,6 +145,11 @@ bool dvbridge_hdr10_mapping_valid(const struct dvbridge_hdr10_mapping *m)
     }
     if (m->curve != DVBRIDGE_HDR10_CURVE_SPLINE && m->curve != DVBRIDGE_HDR10_CURVE_BT2390)
         return false;
+    /* Hades: a black of the display, of an HDR10 target only, at most DVBRIDGE_HDR10_BLACK_MAX (and so
+     * far below the lowest peak); an SDR target keeps the black of BT.1886 */
+    if (!(m->black >= 0.0f && m->black <= DVBRIDGE_HDR10_BLACK_MAX) ||
+        (m->black > 0.0f && m->target != DVBRIDGE_HDR10_TARGET_HDR10))
+        return false;
     /* Hades: an SDR output is BT.709 (Kodi signals no other gamut there) */
     if (m->target != DVBRIDGE_HDR10_TARGET_HDR10 &&
         (m->target != DVBRIDGE_HDR10_TARGET_SDR || m->gamut != DVBRIDGE_HDR10_GAMUT_BT709))
