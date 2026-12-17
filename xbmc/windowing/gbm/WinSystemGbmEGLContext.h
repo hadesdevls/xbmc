@@ -135,6 +135,9 @@ protected:
   //! \brief Back to the window's buffers (which stayed, unswapped); a failure keeps Kodi's own
   //! from this video, as a half-float output that failed
   void OwnScanoutStop(const std::string& why, bool failed);
+  //! \brief Kodi's own buffers made again for a window made anew during the video they were made
+  //! for (CreateNewWindow()); the window's buffers otherwise
+  void OwnScanoutFollow(int bitDepth);
   //! \brief Once in every presentation pass: Kodi's own buffers that went are destroyed once they
   //! are off the screen
   void OwnScanoutRetire(bool rendered, bool refused);
@@ -162,6 +165,9 @@ protected:
   //! The format and the modifier of the plane with the window's buffers, put back with them
   uint32_t m_ownWindowFormat{0};
   uint64_t m_ownWindowModifier{0};
+  //! The depth of the video that Kodi's own buffers were made for (0: none in use): a window made
+  //! anew for another mode during that video has them made again for it (CreateNewWindow())
+  int m_ownDepth{0};
 
   EGLint m_renderableType{0};
   bool m_highBitDepthReported{false};
