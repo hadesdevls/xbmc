@@ -46,6 +46,9 @@ namespace
 // back within this time: longer than its own first retries (after 0.5, 1 and 2 seconds).
 constexpr auto OUTPUT_GRACE = 5s;
 constexpr auto OUTPUT_RETRY = 500ms;
+// Hades: ... while the audio engine is suspended, setting its outputs up again: a stream is refused
+// at once (CActiveAE::MakeStream()), and the stream is made as soon as the engine is back
+constexpr auto OUTPUT_RETRY_SUSPENDED = 25ms;
 // An engine that is without its sink for less than this (it opens it again after a change of
 // the display mode) serves the stream when it has it back: nothing is dropped for it.
 constexpr auto NO_SINK_SETTLE = 1500ms;
@@ -1033,9 +1036,31 @@ void CVideoPlayerAudio::SetupOutput(const DVDAudioFrame& audioframe)
 
   if (!m_audioSink.Create(audioframe, m_streaminfo.codec, m_synctype == SYNC_RESAMPLE))
   {
+    // Hades: an engine that is suspended sets its outputs up again (after a reset of the display,
+    // as every change of mode makes, it lists them again and opens its sink: half a second): no
+    // stream can be made meanwhile, and it is made as soon as the engine is back, tried again every
+    // OUTPUT_RETRY_SUSPENDED. Not a fault: said once as what it is. Any other failure as before.
+    const bool suspended = CServiceBroker::GetActiveAE()->IsSuspended();
     if (!m_outputFailingSince)
-      CLog::Log(LOGERROR, "ProcessDecoderOutput - failed to create audio renderer");
+    {
+      if (suspended)
+        CLog::Log(LOGINFO, "CVideoPlayerAudio: the audio engine is setting its outputs up again "
+                           "(after a reset of the display): the audio stream is made as soon as it "
+                           "is back");
+      else
+        CLog::Log(LOGERROR, "ProcessDecoderOutput - failed to create audio renderer");
+    }
+    m_outputSuspendedWait = suspended;
     OutputNotWorking();
+  }
+  else if (m_outputFailingSince)
+  {
+    CLog::Log(LOGINFO, "CVideoPlayerAudio: the audio stream was made {} ms after the first try{}",
+              std::chrono::duration_cast<std::chrono::milliseconds>(
+                  std::chrono::steady_clock::now() - *m_outputFailingSince)
+                  .count(),
+              m_outputSuspendedWait ? " (the audio engine was setting its outputs up again)" : "");
+    m_outputSuspendedWait = false;
   }
 
   m_prevsynctype = -1;
@@ -1057,7 +1082,7 @@ void CVideoPlayerAudio::OutputNotWorking()
   const auto now = std::chrono::steady_clock::now();
   if (!m_outputFailingSince)
     m_outputFailingSince = now;
-  m_outputRetry = now + OUTPUT_RETRY;
+  m_outputRetry = now + (m_outputSuspendedWait ? OUTPUT_RETRY_SUSPENDED : OUTPUT_RETRY);
 
   // An engine that is suspended, or busy, gets its output in the end. Only one without a sink
   // leaves nothing to wait for.
