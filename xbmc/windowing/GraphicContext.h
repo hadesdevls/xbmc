@@ -178,6 +178,25 @@ public:
   void RestoreCameraPosition();
   void SetStereoFactor(float factor);
   void RestoreStereoFactor();
+
+  /*!
+   * rief Hades: the depth of the interface drawn over a 3D video in full screen: a shift of each
+   *        eye's picture of it, in pixels of the screen, added to the depth the skin gives each
+   *        control. Set once a frame by the render manager (KODI::STEREODEPTH::CStereoDepthMeter),
+   *        0 where nothing is measured.
+   */
+  void SetGuiDepthOverVideo(float pixels) { m_guiDepthOverVideo = pixels; }
+  /*!
+   * rief Hades: whether what is drawn from now on is over the video (the controls of the
+   *        full-screen video window, after the video and its subtitles, and the dialogs over it):
+   *        it then takes SetGuiDepthOverVideo(). Off at each SetStereoView(), and while the video
+   *        and its subtitles are drawn (CGUIWindowFullScreen::Render()).
+   */
+  void ApplyGuiDepthOverVideo(bool apply);
+  //! Hades: whether the interface was drawn over the video in the last frame, for its depth to be
+  //! chosen as it opens and kept while it is open
+  void NoteGuiOverVideo(bool shown) { m_guiOverVideo = shown; }
+  bool GuiOverVideo() const { return m_guiOverVideo; }
   /*! \brief Gets the depth information of the current transform matrix
    \param depthOffset adds an offset to the current depth
    \returns float normalized -1 to 1
@@ -306,6 +325,11 @@ protected:
   RenderStereoView m_stereoView = RenderStereoView::OFF;
   RenderStereoMode m_stereoMode = RenderStereoMode::OFF;
   RenderStereoMode m_nextStereoMode = RenderStereoMode::OFF;
+  //! Hades: SetGuiDepthOverVideo(), ApplyGuiDepthOverVideo() and NoteGuiOverVideo(), all on the
+  //! render thread
+  float m_guiDepthOverVideo{0.0f};
+  bool m_guiDepthApplied{false};
+  bool m_guiOverVideo{false};
   //! Written by the thread that sets resolutions; read by any, m_stereoOutput under its lock
   std::atomic<bool> m_stereoOutputSet{false};
   mutable std::mutex m_stereoOutputLock;

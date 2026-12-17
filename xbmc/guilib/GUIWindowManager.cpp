@@ -1448,6 +1448,12 @@ void CGUIWindowManager::RenderPassDual() const
   auto renderList = m_activeDialogs;
   stable_sort(renderList.begin(), renderList.end(), RenderOrderSortFunction);
 
+  // Hades: over the full-screen video, the dialogs of the opaque pass are placed in depth as those
+  // of the other (CGraphicContext::ApplyGuiDepthOverVideo(); the video window turns it off for the
+  // video, and on again after it)
+  if (pWindow && pWindow->GetID() == WINDOW_FULLSCREEN_VIDEO)
+    CServiceBroker::GetWinSystem()->GetGfxContext().ApplyGuiDepthOverVideo(true);
+
   // first the opaque pass, rendering from front to back
   CServiceBroker::GetWinSystem()->GetGfxContext().SetRenderOrder(RENDER_ORDER_FRONT_TO_BACK);
   for (auto it = renderList.rbegin(); it != renderList.rend(); ++it)
