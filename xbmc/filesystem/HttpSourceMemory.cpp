@@ -143,6 +143,16 @@ std::optional<CHttpSourceMemory::Redirect> CHttpSourceMemory::FindByOrigin(
   return *latest;
 }
 
+std::optional<CHttpSourceMemory::Redirect> CHttpSourceMemory::FindRecentRedirect(
+    const std::string& origin, std::chrono::steady_clock::duration maxAge)
+{
+  auto latest = FindByOrigin(origin, maxAge);
+  // (an address reached as it is has itself as its target)
+  if (latest.has_value() && latest->target == latest->origin)
+    return std::nullopt;
+  return latest;
+}
+
 void CHttpSourceMemory::RememberDiscImage(const std::string& url)
 {
   const std::string key = Key(url);
