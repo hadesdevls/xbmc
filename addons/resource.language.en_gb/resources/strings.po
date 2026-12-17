@@ -25546,7 +25546,7 @@ msgstr ""
 #. Hades: help of setting "audiooutput.hadessurroundtodolby"; translated in Estuary (#32113)
 #: system/settings/settings.xml
 msgctxt "#39883"
-msgid "When the display declares PCM in 2 channels only, and Dolby Digital Plus or Dolby Digital in more, a multichannel track that Kodi decodes (DTS where the display does not take it, or any track whose passthrough is off) is encoded to Dolby Digital Plus 5.1, or to Dolby Digital 5.1 where the display does not declare Dolby Digital Plus or its passthrough is off, and passed through: the sound stays surround. The encoding is lossy (768 kb/s; 640 kb/s for Dolby Digital), and 7.1 is mixed to 5.1. Off: it is mixed down to stereo PCM. Needs passthrough and Dolby Digital passthrough on."
+msgid "When the display declares PCM in 2 channels only, and Dolby Digital Plus or Dolby Digital in more, a multichannel track that Kodi decodes (DTS where the display does not take it, or any track whose passthrough is off) is encoded to Dolby Digital Plus 5.1, or to Dolby Digital 5.1 where the display does not declare Dolby Digital Plus, its passthrough is off or the output does not take its rate (192 kHz), and passed through: the sound stays surround. The encoding is lossy (768 kb/s; 640 kb/s for Dolby Digital), and 7.1 is mixed to 5.1. Off, or where neither can be sent: it is mixed down to stereo PCM. Needs passthrough and Dolby Digital passthrough on."
 msgstr ""
 
 #empty strings from id 39884 to 39889

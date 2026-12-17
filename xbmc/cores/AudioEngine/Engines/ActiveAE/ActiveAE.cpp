@@ -3065,6 +3065,19 @@ CAEStreamInfo::DataType CActiveAE::DolbyForDisplay()
   c.ac3Passthrough = m_settings.ac3passthrough;
   c.eac3Passthrough = m_settings.eac3passthrough;
   c.display = DisplayAudioOf(m_settings.passthroughdevice);
+  // what the output takes, as the transcode sends it (ApplySettingsToFormat() asks the same of
+  // E-AC-3 for Kodi's own transcode): an HDMI output whose rates the driver limits to those of the
+  // display may not take E-AC-3, packed at 192 kHz, and would not open
+  AEAudioFormat sent;
+  sent.m_dataFormat = AE_FMT_RAW;
+  sent.m_sampleRate = 48000;
+  sent.m_channelLayout = AE_CH_LAYOUT_2_0;
+  sent.m_streamInfo.m_channels = 2;
+  sent.m_streamInfo.m_sampleRate = 48000;
+  sent.m_streamInfo.m_type = CAEStreamInfo::STREAM_TYPE_EAC3;
+  c.eac3OutputTakes = m_sink.SupportsFormat(m_settings.passthroughdevice, sent);
+  sent.m_streamInfo.m_type = CAEStreamInfo::STREAM_TYPE_AC3;
+  c.ac3OutputTakes = m_sink.SupportsFormat(m_settings.passthroughdevice, sent);
 
   // the encoders are tried only where one would be used
   bool eac3Opens = true;
@@ -3088,7 +3101,8 @@ CAEStreamInfo::DataType CActiveAE::DolbyForDisplay()
           ? std::string()
           : m_settings.passthroughdevice + '|' + std::to_string(static_cast<int>(choice.why)) + '|' +
                 std::to_string(static_cast<int>(type)) + '|' + std::to_string(c.display.ac3) + '|' +
-                std::to_string(c.display.eac3);
+                std::to_string(c.display.eac3) + '|' + std::to_string(c.eac3OutputTakes) +
+                std::to_string(c.ac3OutputTakes);
   if (told != m_dolbyForDisplayTold)
   {
     m_dolbyForDisplayTold = told;
@@ -3099,9 +3113,19 @@ CAEStreamInfo::DataType CActiveAE::DolbyForDisplay()
         CLog::Log(LOGINFO,
                   "ActiveAE - the display of '{}' takes stereo PCM, Dolby Digital in {} channels "
                   "and Dolby Digital Plus in {}: multichannel tracks that Kodi decodes go out "
-                  "encoded to {} 5.1 and passed through, not mixed down to stereo",
+                  "encoded to {} 5.1 and passed through, not mixed down to stereo{}",
                   m_settings.passthroughdevice, c.display.ac3, c.display.eac3,
-                  type == CAEStreamInfo::STREAM_TYPE_EAC3 ? "Dolby Digital Plus" : "Dolby Digital");
+                  type == CAEStreamInfo::STREAM_TYPE_EAC3 ? "Dolby Digital Plus" : "Dolby Digital",
+                  type == CAEStreamInfo::STREAM_TYPE_AC3 && c.display.eac3 > 2 &&
+                          m_settings.eac3passthrough && !c.eac3OutputTakes
+                      ? " (the output does not take Dolby Digital Plus, packed at 192 kHz)"
+                      : "");
+        break;
+      case AE::PCM::DolbyWhy::NO_OUTPUT:
+        CLog::Log(LOGINFO,
+                  "ActiveAE - the display of '{}' takes stereo PCM and Dolby in more channels, but "
+                  "its output takes neither Dolby Digital nor Dolby Digital Plus as they go out: {}",
+                  m_settings.passthroughdevice, stereo);
         break;
       case AE::PCM::DolbyWhy::SETTING_OFF:
         CLog::Log(LOGINFO,
