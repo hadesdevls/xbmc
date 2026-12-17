@@ -43,6 +43,7 @@ public:
 
 #include "PeripheralCecLine.h"
 #include "PeripheralCecPicture.h"
+#include "PeripheralCecState.h"
 #include "PeripheralHID.h"
 #include "XBDateTime.h"
 #include "input/cec/ICecInputProvider.h"
@@ -172,6 +173,10 @@ private:
   void WaitUnlessStopped(std::chrono::milliseconds duration);
   //! Hades: the configuration made again when Kodi's picture moves to another output
   void ProcessPictureChange(void);
+  //! Hades: the adapter of the kernel looked at once a second while libCEC uses it: a claim of its
+  //! logical address that failed is asked again, and its losses are said in the log (CEC_STATE,
+  //! issue #24)
+  void ProcessAdapterState(void);
   //! Hades: libCEC told whether a route to Kodi takes the TV's input through this adapter
   //! (CECSetTakesNoTvInput() of libcec-9015): not through an adapter of another output
   void TellTakesNoTvInput(void);
@@ -266,6 +271,9 @@ private:
   mutable std::mutex m_noteLock;
   std::string m_noteAdapter;
   std::string m_notePicture;
+  //! Hades: ProcessAdapterState(): what the adapter was found to be, and when it is looked at next
+  CEC_STATE::CWatch m_stateWatch;
+  std::chrono::steady_clock::time_point m_stateNext{};
 };
 
 class CPeripheralCecAdapterUpdateThread : public CThread
