@@ -86,6 +86,14 @@ public:
   {
     return dvbridge_render_step_levels(m_renderer, residual);
   }
+  //! Hades: the simplified rounding under the GUI for the frames prepared from now on (see
+  //! dvbridge_render_simplify_gui()): only the pixels drawn over a profile 5 picture are drawn
+  //! another way, a code apart in values close to a half
+  void SimplifyGui(bool simplify) { dvbridge_render_simplify_gui(m_renderer, simplify); }
+  //! ... the prepared frame is one that it draws (profile 5 in the source transport, its programs
+  //! made), and the last frame packed was drawn with it
+  bool GuiSimplifiable() const { return dvbridge_render_gui_simplifiable(m_renderer); }
+  bool GuiSimplified() const { return dvbridge_render_gui_simplified(m_renderer); }
   //! Hades: the renderer composes the picture as ETSI GS CCM 001 does (its step-down levels are
   //! those of that composer: see dvbridge_render_set_step())
   bool CCMComposer() const { return dvbridge_render_ccm_composer(m_renderer); }
