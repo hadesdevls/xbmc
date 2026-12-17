@@ -695,18 +695,19 @@ bool CVideoGUIInfo::GetLabel(std::string& value,
       value = CServiceBroker::GetDataCacheCore().GetVideoStereoMode();
       return true;
     case VIDEOPLAYER_SUBTITLES_LANG:
-      value = m_subtitleInfo.language.AsIso6392B();
+      value = ReadAVInfo([](const AVStreamsInfo& av) { return av.subtitle.language.AsIso6392B(); });
       return true;
     case VIDEOPLAYER_SUBTITLE_CODEC:
-      value = m_subtitleInfo.codecName;
+      ReadAVInfo([&value](const AVStreamsInfo& av) { value = av.subtitle.codecName; });
       return true;
     case VIDEOPLAYER_SUBTITLE_LANG_EX:
     {
-      value = CGUIInfoUtils::FormatLanguage(m_subtitleInfo.language);
+      value = ReadAVInfo([](const AVStreamsInfo& av)
+                         { return CGUIInfoUtils::FormatLanguage(av.subtitle.language); });
       return true;
     }
     case VIDEOPLAYER_SUBTITLE_NAME:
-      value = m_subtitleInfo.name;
+      ReadAVInfo([&value](const AVStreamsInfo& av) { value = av.subtitle.name; });
       return true;
     case VIDEOPLAYER_COVER:
       if (m_appPlayer->IsPlayingVideo())
@@ -732,33 +733,42 @@ bool CVideoGUIInfo::GetLabel(std::string& value,
     // VIDEOPLAYER_*
     ///////////////////////////////////////////////////////////////////////////////////////////////
     case VIDEOPLAYER_VIDEO_CODEC:
-      value = m_videoInfo.codecName;
+      ReadAVInfo([&value](const AVStreamsInfo& av) { value = av.video.codecName; });
       return true;
     case VIDEOPLAYER_VIDEO_RESOLUTION:
-      value =
-          CStreamDetails::VideoDimsToResolutionDescription(m_videoInfo.width, m_videoInfo.height);
+      value = ReadAVInfo(
+          [](const AVStreamsInfo& av)
+          {
+            return CStreamDetails::VideoDimsToResolutionDescription(av.video.width,
+                                                                    av.video.height);
+          });
       return true;
     case VIDEOPLAYER_HDR_TYPE:
-      value = CStreamDetails::HdrTypeToString(m_videoInfo.hdrType);
+      value = ReadAVInfo([](const AVStreamsInfo& av)
+                         { return CStreamDetails::HdrTypeToString(av.video.hdrType); });
       return true;
     case VIDEOPLAYER_HDR_DETAIL:
-      value = m_videoInfo.hdrDetail;
+      ReadAVInfo(
+          [&value](const AVStreamsInfo& av)
+          {
+            value = av.video.hdrDetail;
 #ifdef HAVE_DVBRIDGE
-      if (m_videoInfo.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION)
-      {
-        const unsigned output = CDVPlaybackInfo::presented.load();
-        // Do not turn source-format metadata into a claim of active HDMI DV.
-        value = CDVPlaybackInfo::Detail(value, output);
-      }
+            if (av.video.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION)
+            {
+              const unsigned output = CDVPlaybackInfo::presented.load();
+              // Do not turn source-format metadata into a claim of active HDMI DV.
+              value = CDVPlaybackInfo::Detail(value, output);
+            }
 #endif
+          });
       return true;
     case VIDEOPLAYER_AUDIO_CODEC:
-      value = m_audioInfo.codecName;
+      ReadAVInfo([&value](const AVStreamsInfo& av) { value = av.audio.codecName; });
       return true;
     case VIDEOPLAYER_AUDIO_CHANNELS:
     {
-      const auto formatted{
-          CGUIInfoUtils::FormatAudioChannels(info.GetData3(), m_audioInfo.channels)};
+      const auto formatted{CGUIInfoUtils::FormatAudioChannels(
+          info.GetData3(), ReadAVInfo([](const AVStreamsInfo& av) { return av.audio.channels; }))};
 
       if (formatted.has_value())
       {
@@ -769,7 +779,7 @@ bool CVideoGUIInfo::GetLabel(std::string& value,
     }
     case VIDEOPLAYER_AUDIO_BITRATE:
     {
-      int iBitrate = m_audioInfo.bitrate;
+      int iBitrate = ReadAVInfo([](const AVStreamsInfo& av) { return av.audio.bitrate; });
       if (iBitrate > 0)
       {
         value = std::to_string(std::lrint(static_cast<double>(iBitrate) / 1000.0));
@@ -779,7 +789,7 @@ bool CVideoGUIInfo::GetLabel(std::string& value,
     }
     case VIDEOPLAYER_VIDEO_BITRATE:
     {
-      int iBitrate = m_videoInfo.bitrate;
+      int iBitrate = ReadAVInfo([](const AVStreamsInfo& av) { return av.video.bitrate; });
       if (iBitrate > 0)
       {
         value = std::to_string(std::lrint(static_cast<double>(iBitrate) / 1000.0));
@@ -788,15 +798,16 @@ bool CVideoGUIInfo::GetLabel(std::string& value,
       break;
     }
     case VIDEOPLAYER_AUDIO_LANG:
-      value = m_audioInfo.language.AsIso6392B();
+      value = ReadAVInfo([](const AVStreamsInfo& av) { return av.audio.language.AsIso6392B(); });
       return true;
     case VIDEOPLAYER_AUDIO_LANG_EX:
     {
-      value = CGUIInfoUtils::FormatLanguage(m_audioInfo.language);
+      value = ReadAVInfo([](const AVStreamsInfo& av)
+                         { return CGUIInfoUtils::FormatLanguage(av.audio.language); });
       return true;
     }
     case VIDEOPLAYER_AUDIO_NAME:
-      value = m_audioInfo.name;
+      ReadAVInfo([&value](const AVStreamsInfo& av) { value = av.audio.name; });
       return true;
     default:
       break;
