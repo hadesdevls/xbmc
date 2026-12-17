@@ -1963,6 +1963,24 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
     pVideoPicture->hasLightMetadata = true;
   }
 
+  pVideoPicture->doviMetadata.Reset();
+#ifdef HAVE_DVBRIDGE
+  // The frame's own pts pairs it with its enhancement picture, which takes the pts of the
+  // base-layer packet; best_effort_timestamp can switch to the dts on timestamp faults.
+  pVideoPicture->doviSourcePts = m_pFrame->pts != AV_NOPTS_VALUE
+                                     ? m_pFrame->pts
+                                     : m_pFrame->best_effort_timestamp;
+  pVideoPicture->doviSourceTimed = m_pFrame->pts != AV_NOPTS_VALUE;
+  pVideoPicture->doviSourceEpoch = reinterpret_cast<uintptr_t>(m_pFrame->opaque);
+  pVideoPicture->doviConvert = m_dvConvert;
+  pVideoPicture->doviBaseIsPicture = DVBRIDGE::BaseLayerIsKnownPicture(
+      m_hints.dovi.dv_profile, m_hints.dovi.dv_bl_signal_compatibility_id);
+  pVideoPicture->doviNoNative = m_dvNoNative;
+  pVideoPicture->doviRpuRepeated = false;
+  pVideoPicture->doviRpu.Reset();
+#else
+  pVideoPicture->doviSourcePts = m_pFrame->best_effort_timestamp;
+#endif
   pVideoPicture->doviRpuNal.reset();
   if (m_exportDoviRpu)
   {
@@ -1988,22 +2006,6 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
           m_hints.dovi.dv_profile, m_hints.dovi.dv_bl_signal_compatibility_id, std::move(rpu)});
   }
 
-  pVideoPicture->doviMetadata.Reset();
-#ifdef HAVE_DVBRIDGE
-  // The frame's own pts pairs it with its enhancement picture, which takes the pts of the
-  // base-layer packet; best_effort_timestamp can switch to the dts on timestamp faults.
-  pVideoPicture->doviSourcePts = m_pFrame->pts != AV_NOPTS_VALUE
-                                     ? m_pFrame->pts
-                                     : m_pFrame->best_effort_timestamp;
-  pVideoPicture->doviSourceTimed = m_pFrame->pts != AV_NOPTS_VALUE;
-  pVideoPicture->doviSourceEpoch = reinterpret_cast<uintptr_t>(m_pFrame->opaque);
-  pVideoPicture->doviConvert = m_dvConvert;
-  pVideoPicture->doviNoNative = m_dvNoNative;
-  pVideoPicture->doviRpuRepeated = false;
-  pVideoPicture->doviRpu.Reset();
-#else
-  pVideoPicture->doviSourcePts = m_pFrame->best_effort_timestamp;
-#endif
   if (pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION)
   {
     sd = av_frame_get_side_data(m_pFrame, AV_FRAME_DATA_DOVI_METADATA);

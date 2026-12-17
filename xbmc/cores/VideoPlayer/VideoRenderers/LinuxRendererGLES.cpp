@@ -231,12 +231,14 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   // the picture); from there on it is Kodi's ordinary HDR10 output.
   VideoPicture hdr10;
   bool convert = WantsDVConversion(picture);
+  m_dvConvertMapped = false;
   if (convert)
   {
     // Hades: mapped to the display where the settings say so; taken here, for what the output is
     // told and for how the pictures are drawn until the renderer is configured again
     const dvbridge_hdr10_mapping mapping = dvWindow->TakeDVConversionMapping(picture);
     m_dvConvertDescribed = CDVBridgeGLES::ConversionOutput(picture, hdr10, &mapping);
+    m_dvConvertMapped = mapping.enabled;
   }
   const VideoPicture& output = convert ? hdr10 : picture;
 #else
@@ -394,6 +396,14 @@ bool CLinuxRendererGLES::WantsDVConversion(const VideoPicture& picture) const
   return window && !(window->SupportsNativeDVOutput() && !picture.doviNoNative &&
                      CanRenderDVBridge(picture));
 }
+
+bool CLinuxRendererGLES::DVConversionShowsBase(int idx) const
+{
+  const CPictureBuffer& buf = m_buffers[idx];
+  return DVBRIDGE::ConversionShowsBase(buf.doviBaseIsPicture,
+                                       buf.m_srcColTransfer == AVCOL_TRC_SMPTE2084,
+                                       buf.m_srcPrimaries == AVCOL_PRI_BT2020, m_dvConvertMapped);
+}
 #endif
 
 int CLinuxRendererGLES::NextYUVTexture()
@@ -417,6 +427,8 @@ void CLinuxRendererGLES::AddVideoPicture(const VideoPicture &picture, int index)
   buf.doviEnhancement = picture.doviEnhancement;
   buf.doviLayerNotDecoded = picture.doviLayerNotDecoded;
   buf.doviChroma = picture.chroma_position;
+  buf.doviEpoch = picture.doviSourceEpoch;
+  buf.doviBaseIsPicture = picture.doviBaseIsPicture;
 #endif
   buf.doviPts = picture.doviSourcePts == AV_NOPTS_VALUE ? DVD_NOPTS_VALUE :
                   static_cast<double>(picture.doviSourcePts);
@@ -1394,10 +1406,12 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
   if (m_dvConvert)
   {
     // Hades: reconstructed, for output as HDR10. A picture that cannot be reconstructed shows
-    // the one before it, or no video when there is none or the reconstruction failed halfway;
-    // after two seconds of film of those, this video plays as Kodi plays it (ConfigChanged()
-    // then has the renderer configured for that). The same picture drawn again (paused) is
-    // tried again, and counts once.
+    // the last one that was, whole, in the same run of the stream (DVBRIDGE::ConversionRepeats());
+    // where none can stand in for it, its base layer by Kodi's own way below, where that is the
+    // picture that the output is set up for (DVConversionShowsBase(): not profile 5), else no
+    // video. After two seconds of film of those, this video plays as Kodi plays it
+    // (ConfigChanged() then has the renderer configured for that). The same picture drawn again
+    // (paused) is tried again, and counts once.
     constexpr unsigned int FAILURES = 48;
     const int drawn = m_currentField == FIELD_FULL ? RenderDVConversion(index) : -1;
     const unsigned int serial = m_buffers[index].doviSerial;
@@ -1412,8 +1426,11 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
       if (++m_dvConvertFailures == FAILURES)
         DVBRIDGE::ConversionFailed("its pictures could not be reconstructed");
     }
-    AfterRenderHook(index);
-    return drawn >= 0;
+    if (drawn >= 0 || !DVConversionShowsBase(index))
+    {
+      AfterRenderHook(index);
+      return drawn >= 0;
+    }
   }
   if (m_dvRequested)
   {
