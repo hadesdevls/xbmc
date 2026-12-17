@@ -3011,6 +3011,28 @@ void CWinSystemGbmGLESContext::DVNativeOutputBegins()
   DVEngineRead();
   // Hades: what of the metadata the display reads, from its Dolby Vision block
   m_dvBridge->UseDisplayManagement(DisplayDolbyVisionDmVersion());
+  // Hades: ... and the content mapping v4.0 setting, with the peak of the display that its automatic
+  // choice is made against (videoscreen.hadesdvcm40)
+  {
+    const auto settings = SettingsNow();
+    const int mode = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVCM40)
+                         ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVCM40)
+                         : 0;
+    const UTILS::DolbyVideoBlock dv = DVDolbyVideoBlock();
+    unsigned int peak = 0;
+    if (dv.valid && dv.version == 2)
+      peak = dv.targetMaxPq;
+    else if (dv.valid && dv.targetMaxNits > 0)
+    {
+      // (a version 1 block gives cd/m2: as a 12-bit PQ level, SMPTE ST 2084)
+      const double m1 = 2610.0 / 16384, m2 = 2523.0 / 4096 * 128, c1 = 3424.0 / 4096,
+                   c2 = 2413.0 / 4096 * 32, c3 = 2392.0 / 4096 * 32;
+      const double y = std::pow(std::min(10000.0, static_cast<double>(dv.targetMaxNits)) / 10000.0, m1);
+      peak = static_cast<unsigned int>(
+          std::lround(4095 * std::pow((c1 + c2 * y) / (1 + c3 * y), m2)));
+    }
+    m_dvBridge->UseContentMapping(mode, peak);
+  }
   // Hades: whether its frames reach the display is found for this native output
   m_dvPresentStall.Reset();
   // Hades: the warm-up and the check of the bytes, for this native output (its first frame)
@@ -4861,6 +4883,11 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     // ... or because it cannot be carried in this stream
     else if (d.cm40Dropped)
       info["hades.dv.cmsent"] = "v29";
+    // ... or by the setting (videoscreen.hadesdvcm40); or the default v4.0 part added by it
+    else if (d.cm29Set)
+      info["hades.dv.cmsent"] = "v29set";
+    else if (d.cm40Added)
+      info["hades.dv.cmsent"] = d.cm40Auto ? "v40auto" : "v40added";
     // Hades: the metadata are made from the video's HDR10+ metadata (videoscreen.hadesdvfromhdr10plus),
     // or measured from the picture (videoscreen.hadesdvfromhdr10)
     // (Hades: ... or measured in place of the stream's own, as the user chose for the video)
