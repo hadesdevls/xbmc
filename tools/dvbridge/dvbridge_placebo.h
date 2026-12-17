@@ -132,6 +132,28 @@ struct dvbridge_hdr10_mapping {
  * one in the gamut BT.709 only; Hades: one of DVBRIDGE_HDR10_GAMUT_CUSTOM to HDR10 only, with a
  * target_xy that is a gamut inside BT.2020). */
 bool dvbridge_hdr10_mapping_valid(const struct dvbridge_hdr10_mapping *m);
+/* Hades: two mappings that draw the same picture: every value that dvbridge_render_hdr10_mapping()
+ * and dvbridge_render_set_low_latency() take of one, the primaries of the source where they are
+ * known and the gamut of the display where it is its own (two that are off are the same). For
+ * whoever sets a mapping again only where it changed: one value left out of the comparison keeps
+ * the renderer on the old mapping when only that value changes. */
+static inline bool dvbridge_hdr10_mapping_same(const struct dvbridge_hdr10_mapping *a,
+                                               const struct dvbridge_hdr10_mapping *b)
+{
+    if (a->enabled != b->enabled)
+        return false;
+    if (!a->enabled)
+        return true;
+    if (a->peak != b->peak || a->gamut != b->gamut || a->curve != b->curve ||
+        a->target != b->target || a->source_known != b->source_known || a->black != b->black ||
+        a->gamma22 != b->gamma22 || a->trims != b->trims)
+        return false;
+    for (int i = 0; i < 8; ++i)
+        if ((a->source_known && a->source_xy[i] != b->source_xy[i]) ||
+            (a->gamut == DVBRIDGE_HDR10_GAMUT_CUSTOM && a->target_xy[i] != b->target_xy[i]))
+            return false;
+    return true;
+}
 /* Hades: the mapping of a picture to an SDR output: on, to DVBRIDGE_SDR_WHITE, in BT.709, with the
  * BT.2390 curve. source_xy as for any mapping (NULL: not known). */
 struct dvbridge_hdr10_mapping dvbridge_sdr_mapping(const float *source_xy);

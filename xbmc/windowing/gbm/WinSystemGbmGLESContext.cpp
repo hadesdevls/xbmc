@@ -4619,18 +4619,8 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
   // (videoscreen.hadesdvnotrims) is on
   if (mapping.enabled)
     mapping.trims = !BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS, false);
-  const auto same = [](const dvbridge_hdr10_mapping& a, const dvbridge_hdr10_mapping& b) {
-    if (a.enabled != b.enabled)
-      return false;
-    if (!a.enabled)
-      return true;
-    for (int i = 0; i < 8; ++i)
-      if (a.source_known && a.source_xy[i] != b.source_xy[i])
-        return false;
-    return a.peak == b.peak && a.gamut == b.gamut && a.curve == b.curve &&
-           a.source_known == b.source_known && a.target == b.target && a.trims == b.trims;
-  };
-  if (!m_dvConvertMappingSet || !same(mapping, m_dvConvertMapping) ||
+  // (Hades: told where it changed: dvbridge_hdr10_mapping_same(), every value of it)
+  if (!m_dvConvertMappingSet || !dvbridge_hdr10_mapping_same(&mapping, &m_dvConvertMapping) ||
       plain != m_dvConvertMappingPlain)
   {
     static const char* const gamuts[] = {"BT.2020", "DCI-P3 (D65)", "BT.709"};
@@ -4749,17 +4739,8 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVLowLatencyMapping(const V
       mapping = dvbridge_hdr10_mapping{};
     }
   }
-  const auto same = [](const dvbridge_hdr10_mapping& a, const dvbridge_hdr10_mapping& b)
-  {
-    if (a.enabled != b.enabled || a.source_known != b.source_known || a.peak != b.peak ||
-        a.black != b.black || a.trims != b.trims)
-      return false;
-    for (int i = 0; i < 8; ++i)
-      if (a.target_xy[i] != b.target_xy[i] || a.source_xy[i] != b.source_xy[i])
-        return false;
-    return true;
-  };
-  if (mapping.enabled && (!m_dvLowLatencyMappingSet || !same(mapping, m_dvLowLatencyMapping)))
+  if (mapping.enabled && (!m_dvLowLatencyMappingSet ||
+                          !dvbridge_hdr10_mapping_same(&mapping, &m_dvLowLatencyMapping)))
     CLog::Log(LOGINFO,
               "DVBridge: Dolby Vision Low-Latency is mapped to the display by LibreELEC Hades (not by "
               "Dolby's display management): to {:.0f} cd/m2 and the primaries {:.4f},{:.4f} "
