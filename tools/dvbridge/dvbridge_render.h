@@ -122,6 +122,9 @@ struct dvbridge_render_notes {
      * could not be drawn on this GPU, and the pictures of the rest of the stream are mapped from their level 1, as
      * without it (none was lost) */
     bool hdr10plus_ll, hdr10plus_ll_failed;
+    /* Hades: ... hdr10plus_fits, that picture was mapped by its tone curve (hdr10plus_curve), which mapped nothing in
+     * it: the display holds its scene (dvbridge_render_hdr10plus_fits()) */
+    bool hdr10plus_fits;
 };
 /* false when there is nothing new since the last call */
 bool dvbridge_render_take_notes(struct dvbridge_renderer *renderer, struct dvbridge_render_notes *notes);
@@ -391,11 +394,18 @@ bool dvbridge_render_low_latency(const struct dvbridge_renderer *renderer);
  * hdr10plus_ll_failed); no picture is lost to it. The caller sets it for every picture, with that picture's own
  * metadata (and what a picture without metadata of its own gets): it is kept until it is set again, and a reset
  * takes it back to none. The reference renderer of a check of the bytes takes main's (it changes the picture on
- * purpose). dvbridge_render_hdr10plus_curve(): the last render mapped its picture by the curve. */
+ * purpose). dvbridge_render_hdr10plus_curve(): the last render mapped its picture by the curve (gave it to
+ * libplacebo as the curve of its mapping). dvbridge_render_hdr10plus_fits(): the last render drew its picture with
+ * an HDR10+ tone curve that mapped nothing, because the display holds the scene: libplacebo maps nothing that fits
+ * (pl_tone_map_params_noop(): the scene's brightest within the display's peak, the same black), as the steps of its
+ * passes say, and the picture's brightness went out as mastered. In Low-Latency, and also of a picture of HDR10+
+ * mapped to a display (dvbridge_render_plain()); a picture that a texture held is not said to fit. */
 #define DVBRIDGE_RENDER_HDR10PLUS_LL 1
+#define DVBRIDGE_RENDER_HDR10PLUS_FITS 1
 void dvbridge_render_set_hdr10plus(struct dvbridge_renderer *renderer,
                                    const struct dvbridge_plain_hdr10plus *hdr10plus);
 bool dvbridge_render_hdr10plus_curve(const struct dvbridge_renderer *renderer);
+bool dvbridge_render_hdr10plus_fits(const struct dvbridge_renderer *renderer);
 /* Hades: HDR over the tunnel (DVBRIDGE_HDR10_TUNNEL_LAB): an HDR10, HLG or HDR10+ picture (or a
    Dolby Vision
  * one reconstructed as HDR10) that is sent as YCbCr 4:2:2 at 12 bits packed in the RGB 8 bpc

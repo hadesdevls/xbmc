@@ -130,14 +130,14 @@ inline const std::vector<Entry>& Entries()
  * \param origin what its Dolby Vision is made from (hades.dv.origin): measured (from an HDR10 picture,
  *        by videoscreen.hadesdvfromhdr10 or the video's choice "measured"), measuredauto (measured
  *        because the output cannot send HDR10: no setting made it so), measuredhlg, hdr10plus or
- *        hdr10pluscurve (from its HDR10+ metadata), or empty
+ *        hdr10pluscurve or hdr10plusfits (from its HDR10+ metadata), or empty
  * \return MADE_DV_HDR10, MADE_DV_HDR10PLUS, MADE_DV_HLG, or 0
  */
 inline unsigned MadeDolbyVisionBy(const std::string& origin)
 {
   if (origin == "measured")
     return MADE_DV_HDR10;
-  if (origin == "hdr10plus" || origin == "hdr10pluscurve")
+  if (origin == "hdr10plus" || origin == "hdr10pluscurve" || origin == "hdr10plusfits")
     return MADE_DV_HDR10PLUS;
   if (origin == "measuredhlg")
     return MADE_DV_HLG;
