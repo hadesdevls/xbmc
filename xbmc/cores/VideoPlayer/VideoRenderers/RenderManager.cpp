@@ -686,6 +686,22 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
     if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
       window->SetDVBridgeOverlays(m_renderDebug || m_overlays.HasVisibleOverlay(m_presentsource));
 #endif
+#ifdef HAVE_DVBRIDGE
+    // Hades: the pictures queued after the one presented now, measured ahead where they are HDR10
+    // measured as Dolby Vision (the renderer tells and does nothing else)
+    {
+      int ahead[NUM_BUFFERS];
+      int count = 0;
+      {
+        std::unique_lock lock(m_presentlock);
+        for (const int idx : m_queued)
+          if (count < NUM_BUFFERS)
+            ahead[count++] = idx;
+      }
+      for (int i = 0; i < count; ++i)
+        m_pRenderer->MeasureAhead(ahead[i]);
+    }
+#endif
     SPresent& m = m_Queue[m_presentsource];
 
     if( m.presentmethod == PRESENT_METHOD_BOB )

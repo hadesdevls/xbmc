@@ -59,6 +59,7 @@ protected:
 #ifdef HAVE_DVBRIDGE
   bool RenderDVBridge(int idx) override;
   bool CanRenderDVBridge(const VideoPicture& picture) const override;
+  void MeasureAhead(int idx) override;
   int RenderDVConversion(int idx) override;
   int RenderPlainMapping(int idx) override;
   bool CanConvertDV(const VideoPicture& picture) const override;

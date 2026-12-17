@@ -208,6 +208,10 @@ protected:
   //! Hades: ... or whose packets bring HDR10+ metadata and no RPU, where the HDR10+ metadata are to be
   //! sent as Dolby Vision (CDVHdr10Plus, DVBRIDGE::Hdr10PlusAsDolbyVision()): the streams made so
   std::map<int, bool> m_dvFromHdr10Plus;
+  //! Hades: ... or measured from the picture (HDR10 measured as Dolby Vision): the streams made so,
+  //! which the probe goes on looking at (their HDR10+ metadata or Dolby Vision give them back)
+  std::map<int, bool> m_dvMeasured;
+  void UnmakeMeasured(CDemuxStream* stream, int streamIdx, const char* why);
   void ProbeHdr10Plus(CDemuxStream* stream,
                       int streamIdx,
                       const uint8_t* data,
