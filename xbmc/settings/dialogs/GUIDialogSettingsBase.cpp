@@ -571,6 +571,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // the dialogue normalisation in passthrough (System > Audio): label, help
   if (labelId == 39760 || labelId == 39761)
     return CGUIUtils::GetHadesString(labelId, 32360 + (labelId - 39760));
+  // the dynamic range compression of Dolby Digital (System > Audio): label, help
+  if (labelId == 39762 || labelId == 39763)
+    return CGUIUtils::GetHadesString(labelId, 32362 + (labelId - 39762));
   if (labelId >= 39880 && labelId <= 39883)
     return CGUIUtils::GetHadesString(labelId, 32110 + (labelId - 39880));
   if (labelId == 39962 || labelId == 39963)
