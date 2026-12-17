@@ -1007,6 +1007,7 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),v29)">$LOCALIZE[32053]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),v40added)">$LOCALIZE[32270]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),v40auto)">$LOCALIZE[32271]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),v40auto2)">$LOCALIZE[32275]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.cmsent),v29set)">$LOCALIZE[32272]</value>
 	</variable>
 	<!-- (the fidelity step-down level of native Dolby Vision frames, hades.dv.step: 0 is the

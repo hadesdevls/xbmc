@@ -72,7 +72,8 @@ void dvbridge_set_cm40(struct dvbridge_context *context, int mode, unsigned disp
     if (!context)
         return;
     context->state.cm40_default = mode == DVBRIDGE_CM40_ADD;
-    context->state.cm40_auto = mode == DVBRIDGE_CM40_AUTO;
+    context->state.cm40_auto = mode == DVBRIDGE_CM40_AUTO || mode == DVBRIDGE_CM40_AUTO_NO_TRIMS;
+    context->state.cm40_auto_no_trims = mode == DVBRIDGE_CM40_AUTO_NO_TRIMS;
     context->state.cm40_auto_peak_pq = display_peak_pq;
     context->cm29_forced = mode == DVBRIDGE_CM40_V29_ONLY;
 }
@@ -219,6 +220,7 @@ bool dvbridge_candidate_reading(const struct dvbridge_candidate *candidate,
     reading->cm40_added = r->cm40_added;
     reading->cm40_auto = candidate->state.cm40_auto && candidate->state.cm40_auto_on;
     reading->cm40_auto_source = candidate->state.cm40_auto_source;
+    reading->cm40_auto_revoked = candidate->state.cm40_auto_revoked;
     reading->packets = candidate->state.count;
     reading->scene_refresh = candidate->state.size > 1 && candidate->state.payload[1] == 1;
     reading->metadata_id = candidate->state.id;

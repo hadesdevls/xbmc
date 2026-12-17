@@ -179,6 +179,8 @@ public:
     //! automatic choice (the master brighter than the display)
     bool cm40Added = false;
     bool cm40Auto = false;
+    //! ... by the automatic choice of a video without trims (DVBRIDGE_CM40_AUTO_NO_TRIMS)
+    bool cm40AutoNoTrims = false;
     int l1[3] = {-1, -1, -1}; //!< L1 min, avg, max as 12-bit PQ codes; -1 when absent
     int l2Trims = 0;
     int l5[4] = {-1, -1, -1, -1}; //!< L5 left, right, top, bottom offsets
@@ -550,6 +552,7 @@ private:
   int m_cm40Mode = 0; //!< see UseContentMapping(): as asked
   unsigned int m_cm40PeakPq = 0;
   int m_cm40Applied = -1; //!< ... and as given to the renderer (with the expert switch), for the log
+  bool m_cm40Revoked = false; //!< the automatic choice was taken back in the stream of now (told once)
   bool m_conversion = false; //!< set up by InitializeConversion()
   dvbridge_gl_copier* m_copier = nullptr;
   dvbridge_gl_eos* m_eos = nullptr; //!< Hades: see DrawEndOfStream()
