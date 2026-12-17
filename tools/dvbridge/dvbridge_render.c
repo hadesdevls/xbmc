@@ -74,6 +74,12 @@ struct dvbridge_renderer {
     struct dvbridge_geometry geometry; /* of the last picture prepared */
 };
 
+/* Hades: the alpha of the picture of the composed way, that Kodi draws over: its blend functions
+ * leave 2 - a where they draw with an opacity a (a + dst (1 - a)), so 2 stays where nothing is drawn
+ * and goes below it wherever something is (dvbridge_source.h, dvbridge_source_cover()). The packers
+ * take the colour; what captures read of it is clamped to 1. */
+#define PICTURE_ALPHA "2.0"
+
 struct active_mask {
     float rect[4];
     bool called, failed;
@@ -127,7 +133,7 @@ static struct pl_hook_res skip_inactive_area(struct active_mask *mask,
         :
         "if(gl_FragCoord.x < early_area.x || gl_FragCoord.x >= early_area.z || "
         "gl_FragCoord.y < early_area.y || gl_FragCoord.y >= early_area.w) "
-        "return vec4(0.0, 0.0, 0.0, 1.0);\n"};
+        "return vec4(0.0, 0.0, 0.0, " PICTURE_ALPHA ");\n"};
     mask->failed = pl_shader_is_compute(p->sh) || !pl_shader_custom(p->sh, &shader);
     return (struct pl_hook_res){.failed=mask->failed, .output=PL_HOOK_SIG_NONE};
 }
@@ -218,7 +224,7 @@ static struct pl_hook_res mask_active_area(void *priv, const struct pl_hook_para
         .body = "if(gl_FragCoord.x < dvbridge_active.x || gl_FragCoord.x >= dvbridge_active.z || "
                 "gl_FragCoord.y < dvbridge_active.y || gl_FragCoord.y >= dvbridge_active.w) "
                 "color = vec4(0.0, 0.0, 0.0, 1.0);\n"
-                "color = clamp(color, 0.0, 1.0);",
+                "color = vec4(clamp(color.rgb, 0.0, 1.0), " PICTURE_ALPHA ");",
         .variables = &variable, .num_variables = 1,
         .description = "DV active picture blanking before target overlays"};
     mask->failed = mask->failed || p->stage != PL_HOOK_OUTPUT ||
@@ -822,7 +828,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
      * cleared for every frame, 132 MB written for each. */
     const bool whole = !geometry.x && !geometry.y && geometry.width == 3840 && geometry.height == 2160;
     if (!packed && !whole && (!r->rgb_clean || !same_place(r->clean_place, geometry))) {
-        pl_tex_clear(r->gpu, r->rgb, (float[4]){0, 0, 0, 1});
+        pl_tex_clear(r->gpu, r->rgb, (float[4]){0, 0, 0, 2});
         r->rgb_clean = true;
         r->clean_place[0] = geometry.x;
         r->clean_place[1] = geometry.y;
@@ -1291,8 +1297,10 @@ bool dvbridge_render_reference(struct dvbridge_renderer *ref, const struct dvbri
         pl_tex_clear(ref->gpu, ref->rgb, (float[4]){0, 0, 0, 1});
         ok = dvbridge_render_rgb(ref, source, metadata, bytes, pts, el_pts, geometry);
         fill_unwritten(framebuffer);
-        /* packed in its transport: by packer where it goes out converted */
-        ok = ok && dvbridge_render_pack(ref, packer, framebuffer, 3840, 2160, true);
+        /* packed in its transport: by packer where it goes out converted. Nothing is drawn over
+         * its picture (a frame with GUI elements is not checked): the film's active area */
+        ok = ok && dvbridge_render_pack(ref, packer, framebuffer, 3840, 2160, true,
+                                        DVBRIDGE_COVER_NONE);
     }
     if (ok && packets)
         dvbridge_packets(ref->pending, packets);
@@ -1448,8 +1456,11 @@ int dvbridge_render_warm(struct dvbridge_renderer *r, const struct pl_frame *sou
                     ok = dvbridge_render_rgb(r, frame, metadata, bytes, pts, frame_el, geometry);
                     if (ok && packer && !packed_once) {
                         /* and the packing of a composed picture, once, in its transport: into the
-                         * target of the frames, which the first one writes whole */
-                        packed_once = dvbridge_render_pack(r, packer, framebuffer, 3840, 2160, true);
+                         * target of the frames, which the first one writes whole. With what is
+                         * over the bars measured, as with the GUI over the picture: the program of
+                         * that measurement is made too (the packer's are the same either way) */
+                        packed_once = dvbridge_render_pack(r, packer, framebuffer, 3840, 2160, true,
+                                                           DVBRIDGE_COVER_MEASURE);
                     }
                 } else {
                     ok = dvbridge_render_packed(r, frame, metadata, bytes, pts, frame_el, geometry,
@@ -1511,13 +1522,27 @@ bool dvbridge_render_direct_fits(const struct dvbridge_renderer *r, struct dvbri
 }
 
 bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer *packer,
-                          unsigned framebuffer, int width, int height, bool flip)
+                          unsigned framebuffer, int width, int height, bool flip, int cover)
 {
     if (!r || !r->ready || r->packed || !r->pending)
         return false;
     const unsigned rgb = pl_opengl_unwrap(r->gpu, r->rgb, NULL, NULL, NULL);
     if (!rgb)
         return false;
+    /* Hades: the active area that the display is sent, taken out to what is drawn over the bars:
+     * measured, or every edge that has bars (dvbridge_candidate_cover()) */
+    if (cover != DVBRIDGE_COVER_NONE) {
+        unsigned margins[4], edges = 0;
+        if (!dvbridge_active_area(r->pending, margins))
+            return false;
+        const unsigned bars = (margins[0] ? 1u : 0u) | (margins[1] ? 2u : 0u) |
+                              (margins[2] ? 4u : 0u) | (margins[3] ? 8u : 0u);
+        if (cover != DVBRIDGE_COVER_MEASURE || !r->source_packer ||
+            !dvbridge_source_cover(r->source_packer, rgb, margins, &edges))
+            edges = bars;
+        if (!dvbridge_candidate_cover(r->pending, edges & bars))
+            return false;
+    }
     if (!r->source) {
         unsigned count = 0;
         const uint32_t *packets = dvbridge_packets(r->pending, &count);

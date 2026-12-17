@@ -55,9 +55,14 @@ struct dvbridge_dv {
     uint16_t gaps_over;
     unsigned gaps_seen;
     /* Hades: the blanking margins of the frame in the 3840x2160 raster (left, right, top, bottom):
-     * what the level 5 block sends, and what the renderer paints black */
+     * what the renderer paints black, and what the level 5 block sends where nothing is drawn over
+     * the bars (cover: sent_l5) */
     unsigned margins[4];
     struct dvbridge_dv_reading reading;
+    /* Hades: the level 5 block of the last frame (the raster's left, right, top, bottom offsets), and
+     * whether it was taken out beyond the margins to what was drawn over the bars (cover) */
+    unsigned sent_l5[4];
+    bool sent_extended;
 };
 #define DV_REQUIRE(x) do { if (!(x)) return false; } while (0)
 /* Presentation times reach the serializer in AV_TIME_BASE units (microseconds), as Kodi passes
@@ -256,9 +261,21 @@ static inline bool dvbridge_dv_gap_refresh(struct dvbridge_dv *d, double gap)
  * Hades: source: the transported picture is the output picture of the composer, in the colour
  * representation of the RPU (dvbridge_source.h); else it is reconstructed and converted to BT.2020
  * YCbCr, limited range, 12 bits. The header describes the transported picture (ETSI GS CCM 001
- * V1.1.1, 6.2.2). */
+ * V1.1.1, 6.2.2).
+ * Hades: cover, the edges of the active picture beyond which something is drawn over the picture
+ * (1 left, 2 right, 4 top, 8 bottom: the order of the margins). CCM 001 6.2.2 has the level 5
+ * offsets "specify the active area of current picture, in terms of a rectangular region", and the
+ * metadata of levels 1 and 2 "shall be applied to the active area": an area that leaves out what is
+ * drawn over the bars describes another picture than the one transported, and a display may leave
+ * those pixels out of its mapping, or blank them. On each edge drawn over beyond, the offset sent is
+ * 0, the bars of that edge taken into the area: the area then holds every pixel of the picture and
+ * of what is drawn over it, and black of the bars, as the film's own does. (The smallest rectangle
+ * around what is drawn would need its bounds on the CPU before the packets are made, a wait for the
+ * GPU in every frame with something drawn over it; an edge each takes one of 16 areas, which
+ * dvbridge_candidate_cover() makes again once the edges are known.) The blanking margins stay the
+ * film's. */
 static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetadata *m, double pts,
-                                        bool source)
+                                        bool source, unsigned cover)
 {
     DV_REQUIRE(m && isfinite(pts));
     const AVDOVIColorMetadata *c = av_dovi_get_color(m);
@@ -313,7 +330,7 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
     unsigned count_pos = d->size++;
     d->payload[count_pos] = 0;
     d->blocks_at = count_pos;
-    unsigned l1 = 0, area = 0, targets[AV_DOVI_MAX_EXT_BLOCKS], ntargets = 0;
+    unsigned l1 = 0, area = 0, targets[AV_DOVI_MAX_EXT_BLOCKS], ntargets = 0, sent[4] = {0};
     const AVDOVIDmData *ordered[AV_DOVI_MAX_EXT_BLOCKS];
     unsigned order[AV_DOVI_MAX_EXT_BLOCKS];
     for(int i=0;i<m->num_ext_blocks;i++) {
@@ -353,7 +370,10 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
             area++; DV_REQUIRE(l1 == 1 && area == 1); n = 4;
             DV_REQUIRE(dvbridge_dv_margins(d, e->l5.left_offset, e->l5.right_offset,
                                            e->l5.top_offset, e->l5.bottom_offset, v));
-            memcpy(d->margins, v, sizeof(d->margins)); break;
+            memcpy(d->margins, v, sizeof(d->margins));
+            for (int j = 0; j < 4; j++)
+                if (cover >> j & 1) v[j] = 0; /* Hades: taken out to what is drawn over the bars */
+            memcpy(sent, v, sizeof(sent)); break;
         case 4: case 3: case 8: case 9: case 10: case 11: case 254: {
             uint8_t wire[32];
             DV_REQUIRE(e->dvbridge_raw_magic==0x41424456);
@@ -382,12 +402,25 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
     if (!area) {
         unsigned v[4];DV_REQUIRE(dvbridge_dv_margins(d,0,0,0,0,v));
         memcpy(d->margins, v, sizeof(d->margins));
+        for (int j = 0; j < 4; j++)
+            if (cover >> j & 1) v[j] = 0; /* Hades: taken out to what is drawn over the bars */
+        memcpy(sent, v, sizeof(sent));
         DV_REQUIRE(d->size+13 <= DVBRIDGE_DV_MAX_PAYLOAD);
         dvbridge_dv_u32(d,8);d->payload[d->size++]=5;
         for (int j=0;j<4;j++) dvbridge_dv_u16(d,v[j]);
         d->payload[count_pos]++;
     }
     DV_REQUIRE(d->size<=DVBRIDGE_DV_MAX_PAYLOAD && d->payload[count_pos]<=AV_DOVI_MAX_EXT_BLOCKS);
+    /* Hades: where the active area sent changes because of what is drawn over the bars (it is taken
+     * out, comes back, or goes out to other edges), the frame is the first of a scene (6.2.2:
+     * scene_refresh_flag "indicates that the picture, which DM metadata affects, is the first
+     * picture of a scene"): the display starts its mapping again on the area that the metadata now
+     * applies to. Between frames whose area is the film's, nothing changes. */
+    const bool extended = memcmp(sent, d->margins, sizeof(sent)) != 0;
+    if (d->frames && (extended || d->sent_extended) && memcmp(sent, d->sent_l5, sizeof(sent)))
+        d->payload[1] = 1;
+    memcpy(d->sent_l5, sent, sizeof(sent));
+    d->sent_extended = extended;
     if (d->frames && (d->previous_size != d->size || memcmp(d->previous, d->payload, d->size))) {
         d->id = (d->id + 1) & 15; d->changes++;
     } else if (!d->frames && d->restart) {

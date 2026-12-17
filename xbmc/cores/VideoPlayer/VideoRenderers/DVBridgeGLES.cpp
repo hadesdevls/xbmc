@@ -973,7 +973,7 @@ bool CDVBridgeGLES::PrepareHardware(const Layer& base, const AVFrame* enhancemen
   return result;
 }
 
-bool CDVBridgeGLES::Pack(unsigned int framebuffer, int width, int height, bool flipY)
+bool CDVBridgeGLES::Pack(unsigned int framebuffer, int width, int height, bool flipY, Cover cover)
 {
   m_packed = false;
   if (!m_prepared)
@@ -981,9 +981,29 @@ bool CDVBridgeGLES::Pack(unsigned int framebuffer, int width, int height, bool f
   if (m_direct)
     return m_packed = framebuffer == 0 && width == 3840 && height == 2160 && flipY;
   // Hades: in the transport of the frame (dvbridge_render_pack())
-  m_packed = dvbridge_render_pack(m_renderer, m_packer, framebuffer, width, height, flipY);
+  m_packed = dvbridge_render_pack(m_renderer, m_packer, framebuffer, width, height, flipY,
+                                  cover == Cover::MEASURE ? DVBRIDGE_COVER_MEASURE
+                                  : cover == Cover::BARS  ? DVBRIDGE_COVER_BARS
+                                                          : DVBRIDGE_COVER_NONE);
   if (!m_packed)
     return Fail("transport-packing");
+  // Hades: what of the metadata the display is sent, read back again: the level 5 block may have
+  // been taken out to what was drawn over the bars
+  if (cover != Cover::NONE && m_pendingDetail.valid)
+  {
+    const auto* candidate = dvbridge_render_candidate(m_renderer);
+    unsigned int area[4], margins[4];
+    const int sent = dvbridge_sent_blocks(candidate, m_pendingDetail.sent,
+                                          PresentedDetail::MAX_BLOCKS, area);
+    if (sent >= 0 && sent <= static_cast<int>(PresentedDetail::MAX_BLOCKS))
+    {
+      m_pendingDetail.sentCount = sent;
+      std::copy(std::begin(area), std::end(area), std::begin(m_pendingDetail.sentL5));
+      m_pendingDetail.sentL5Drawn = dvbridge_active_area(candidate, margins) &&
+                                    !std::equal(std::begin(area), std::end(area),
+                                                std::begin(margins));
+    }
+  }
   return m_packed;
 }
 

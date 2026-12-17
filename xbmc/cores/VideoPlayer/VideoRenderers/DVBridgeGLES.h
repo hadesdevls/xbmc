@@ -134,6 +134,8 @@ public:
     //! ... and its level 5 block: the active area on the 3840x2160 raster (left, right, top,
     //! bottom), from the RPU's L5 or, when it has none, made from the picture's place
     int sentL5[4] = {-1, -1, -1, -1};
+    //! Hades: ... taken out beyond the film's to what was drawn over the bars
+    bool sentL5Drawn = false;
     //! Hades: how the frame was sent: 0 as certified source devices send it (the composer's picture
     //! in the colour representation of its RPU), 1 converted to BT.2020 as the setting asks, 2
     //! converted although the other is asked for (a picture it does not cover); -1 not known
@@ -143,7 +145,15 @@ public:
   const PresentedDetail& GetPresentedDetail() const { return m_presentedDetail; }
   //! Presented frames whose L1 differed from the previous presented frame, since the last call.
   unsigned int TakeL1Changes();
-  bool Pack(unsigned int framebuffer, int width, int height, bool flipY);
+  //! Hades: how the level 5 block that the display is sent describes what was drawn over the
+  //! picture of the composed way (dvbridge_render_pack())
+  enum class Cover
+  {
+    NONE, //!< nothing was drawn over it
+    MEASURE, //!< something was: the edges it goes beyond measured (the GPU waited for)
+    BARS, //!< something was: every edge that has bars (the GPU not waited for)
+  };
+  bool Pack(unsigned int framebuffer, int width, int height, bool flipY, Cover cover = Cover::NONE);
   bool Presented(bool success);
   //! Hades: something was drawn into the PQ picture (GetPQFramebuffer()): the GUI, subtitles. Its
   //! area outside the place of the video is cleared again before the next picture; it is not
