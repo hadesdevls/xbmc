@@ -1466,6 +1466,12 @@ std::string CWinSystemGbm::DisplayDolbyVisionSupport() const
   return info->SupportsDolbyVision() ? "lowlatency" : "none";
 }
 
+unsigned int CWinSystemGbm::DisplayDolbyVisionDmVersion() const
+{
+  const auto info = DVDisplayInfo();
+  return info ? info->StandardDolbyVisionDmVersion() : 0;
+}
+
 std::string CWinSystemGbm::DisplayModel() const
 {
   const auto info = DVDisplayInfo();

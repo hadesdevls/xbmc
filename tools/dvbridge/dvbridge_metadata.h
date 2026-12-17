@@ -30,6 +30,9 @@ struct dvbridge_dv_reading {
     unsigned as_given[4]; /* the margins they make as offsets of the picture; 0 when they do not fit it */
     /* Extension blocks of a level that CCM 001 reserves, which a display ignores: left out. */
     unsigned skipped, skipped_level;
+    /* Hades: blocks of the content mapping v4.0 part of the metadata (levels 3, 8 to 11 and 254),
+     * left out for a display of an older display management (dvbridge_dv::cm29_only) */
+    unsigned cm40_left_out;
 };
 
 struct dvbridge_dv {
@@ -63,6 +66,14 @@ struct dvbridge_dv {
      * bottom) stays taken out in the level 5 block sent, since something was last drawn over the bars
      * beyond it (cover, DVBRIDGE_DV_COVER_HOLD); 0: not taken out */
     double held_until[4];
+    /* Hades: the display reads Dolby Vision display management 2 or 3 (its Dolby VSVDB says so):
+     * the frames carry the content mapping v2.9 part of their metadata, levels 1, 2, 4 and 5, and
+     * the v4.0 part, levels 3, 8 to 11 and 254, is left out. An RPU carries the two parts as two
+     * payloads, the second where a reader of v2.9 does not look (FFmpeg, dovi_rpudec.c:
+     * parse_ext_blocks() with ver 1, then 2); ETSI GS CCM 001 V1.1.1, of the time of those
+     * displays, defines levels 1, 2 and 5 and has the others reserved. Set for each frame from its
+     * context (dvbridge_set_display_management()). */
+    bool cm29_only;
 };
 /* Hades: how long an edge of the active area sent stays taken out after the last frame that had
  * something drawn over the bars beyond it: 2 s of the video. The lines of subtitles in a bar, and an
@@ -320,6 +331,7 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
             taken |= 1u << j;
     }
     d->reading.skipped = d->reading.skipped_level = 0;
+    d->reading.cm40_left_out = 0;
     d->size = 0;
     d->payload[d->size++] = 0;
     d->payload[d->size++] = repeat ? d->previous[1] : refresh ? 1 : c->scene_refresh_flag;
@@ -404,6 +416,11 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
                 if (taken >> j & 1) v[j] = 0; /* Hades: taken out to what is drawn over the bars */
             break;
         case 4: case 3: case 8: case 9: case 10: case 11: case 254: {
+            /* Hades: the v4.0 part, for a display that does not read it (level 4 is of v2.9) */
+            if (d->cm29_only && e->level != 4) {
+                d->reading.cm40_left_out++;
+                continue;
+            }
             uint8_t wire[32];
             DV_REQUIRE(e->dvbridge_raw_magic==0x41424456);
             int size=dvbridge_cm4_wire(e->level,e->dvbridge_original_bytes,e->dvbridge_original_length,wire);

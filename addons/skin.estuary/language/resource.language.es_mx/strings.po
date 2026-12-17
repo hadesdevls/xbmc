@@ -2215,3 +2215,18 @@ msgstr "no es posible con este video"
 msgctxt "#32005"
 msgid "L5 sent (with what is over the bars)"
 msgstr "L5 enviado (con lo que hay sobre las bandas)"
+
+#. Dolby Vision page of the player information: the content mapping version of the metadata sent, where it is not all of the stream's
+msgctxt "#32050"
+msgid "Content mapping sent"
+msgstr "Mapeo de contenido enviado"
+
+#. The v4.0 part of the content mapping is left out: the TV reads Dolby Vision display management 2
+msgctxt "#32051"
+msgid "v2.9 (TV with display management 2)"
+msgstr "v2.9 (TV con gestión de pantalla 2)"
+
+#. The v4.0 part of the content mapping is left out: the TV reads Dolby Vision display management 3
+msgctxt "#32052"
+msgid "v2.9 (TV with display management 3)"
+msgstr "v2.9 (TV con gestión de pantalla 3)"

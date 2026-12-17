@@ -283,6 +283,11 @@
 					<param name="value" value="$VAR[HadesDVNotSentVar]"/>
 					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.notsent))"/>
 				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[32050]"/>
+					<param name="value" value="$VAR[HadesDVCmSentVar]"/>
+					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.cmsent))"/>
+				</include>
 				<include content="HadesInfoHeading">
 					<param name="label" value="$LOCALIZE[31803]"/>
 					<param name="top" value="14"/>

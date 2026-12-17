@@ -29,6 +29,11 @@ void dvbridge_reset(struct dvbridge_context *context);
  * refreshes the scene (a frame that was not shown may have started one); without it, a gap of more
  * than 0.1 s does. */
 void dvbridge_set_frame_period(struct dvbridge_context *context, double period);
+/* Hades: the version of Dolby Vision display management that the display reads, from its Dolby
+ * VSVDB: with 2 or 3 the frames prepared from now on carry the content mapping v2.9 part of their
+ * metadata only (levels 1, 2, 4 and 5; see dvbridge_dv::cm29_only in dvbridge_metadata.h); with 4
+ * or later, or 0 (not known), all of it, as before. */
+void dvbridge_set_display_management(struct dvbridge_context *context, unsigned version);
 
 /* No state advances until presentation succeeds and commit is called. */
 struct dvbridge_candidate *dvbridge_prepare(
@@ -76,6 +81,9 @@ struct dvbridge_reading {
     /* Extension blocks of reserved levels, left out (a display ignores them): how many, and the
      * level of the first one */
     unsigned skipped, skipped_level;
+    /* Blocks of the content mapping v4.0 part of the metadata, left out for a display of display
+     * management 2 or 3 (dvbridge_set_display_management()) */
+    unsigned cm40_left_out;
     unsigned packets;     /* transport packets of the payload */
     bool scene_refresh;   /* the frame refreshes the scene */
     unsigned metadata_id;
