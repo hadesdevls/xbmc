@@ -215,7 +215,9 @@ struct MsgStreamFFmpegInfo
 class CEngineStats
 {
 public:
-  void Reset(unsigned int sampleRate, bool pcm);
+  //! Hades: sinkFlushed: after a flush in which the sink discarded what the device held and said so
+  //! first (SinkFlushed()); the figures of the sink are then its own, and kept
+  void Reset(unsigned int sampleRate, bool pcm, bool sinkFlushed = false);
   void UpdateSinkDelay(const AEDelayStatus& status, int samples, double ownPending = 0.0);
   //! Hades: the sink is writing this much (s) of its own sound (m_sinkOwnPending)
   void SinkWrites(double ownPending);
@@ -226,6 +228,9 @@ public:
   //! Hades: what the sink now puts before its next packet, while the output is still stopped
   //! (SinkStops())
   void SinkPrimes(double primes);
+  //! Hades: the sink discarded what the device held (a flush): the output counts as stopped until
+  //! the device takes the next write
+  void SinkFlushed();
   //! Hades: whether the output runs, and when it last started after it stopped (SinkStops())
   bool SinkRunning(std::chrono::steady_clock::time_point& startedAt);
   void AddSamples(int samples, const std::list<CActiveAEStream*>& streams);
@@ -268,7 +273,8 @@ protected:
   //! Hades: what the sink writes, or has still to write, of its own sound (its silence, the gap
   //! before a resumed stream), s: no other count has it until the device holds it
   double m_sinkOwnPending{0.0};
-  //! Hades: SinkStops(), SinkRunning(); a write of the sink starts the output (SinkStarts())
+  //! Hades: SinkStops(), SinkFlushed(), SinkRunning(); a write that the device took starts the
+  //! output (UpdateSinkDelay(), SinkStarts())
   void SinkStarts();
   double m_sinkPrimes{0.0};
   bool m_sinkStopped{false};
