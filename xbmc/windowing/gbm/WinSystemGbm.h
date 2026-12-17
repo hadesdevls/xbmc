@@ -65,6 +65,10 @@ public:
   bool SetFullScreen(bool fullScreen, RESOLUTION_INFO& res, bool blankOtherDisplays) override;
 
   void FlipPage(bool rendered, bool videoLayer, bool async);
+  //! Tells the user that the TV input is in its HDMI 1.4 compatibility mode
+  //! (CDisplayInfo::UhdLimitedToHdmi14()): at start, and when the display enters that state.
+  //! Called for every frame: it waits for the skin, whose language files have the text.
+  void NotifyLimitedInput();
 #ifdef HAVE_DVBRIDGE
   bool FlipDVBridgePage(CDVBridgeState& state, bool restore);
   //! Native Dolby Vision output is possible now. With anyMode, possible in a transport mode
@@ -153,6 +157,7 @@ protected:
   std::vector<IDispResource*> m_resources;
 
   bool m_dispReset = false;
+  std::atomic<bool> m_limitedInputPending{false}; //!< see NotifyLimitedInput()
 #ifdef HAVE_DVBRIDGE
   //! Looks at the display again (DVNewVideo), once a display that offers Dolby Vision has been seen
   //! in this session or after a failure, so that nothing changes for other displays: the connector

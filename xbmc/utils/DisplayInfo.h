@@ -119,6 +119,13 @@ public:
     return m_dolbyVideo.valid && !m_dolbyVideo.standard && m_dolbyVideo.version == 2 &&
            m_dolbyVideo.length >= 11;
   }
+  //! An HDR TV input in its HDMI 1.4 compatibility mode (LG "HDMI Deep Colour" off, and the like
+  //! of other makers): the EDID offers 2160p at 50 and 60 Hz only as YCbCr 4:2:0 and has no HDMI
+  //! Forum block, although an HDR TV has inputs for the full HDMI 2.0 rate.
+  bool UhdLimitedToHdmi14() const
+  {
+    return m_uhd420Only && (m_hdr_static_metadata != nullptr || m_dolbyVision);
+  }
   //! The sink lets the source select the RGB quantization range (VCDB QS bit)
   bool SupportsRGBQuantizationSelection() const { return m_rgbQuantizationSelectable; }
 
@@ -145,6 +152,7 @@ private:
   const di_cta_hdr_static_metadata_block* m_hdr_static_metadata = nullptr;
   bool m_dolbyVision = false;
   DolbyVideoBlock m_dolbyVideo; //!< read from the raw EDID, see the constructor
+  bool m_uhd420Only = false; //!< read from the raw EDID, see UhdLimitedToHdmi14()
   bool m_rgbQuantizationSelectable = false;
 };
 

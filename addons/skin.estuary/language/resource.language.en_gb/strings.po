@@ -1262,3 +1262,9 @@ msgstr ""
 msgctxt "#31692"
 msgid "No audio output could be opened, so the video plays without sound. Check the audio output device in Settings > System > Audio."
 msgstr ""
+
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+#. Notification: an HDR TV input is in its HDMI 1.4 compatibility mode
+msgctxt "#31693"
+msgid "This HDMI input is in HDMI 1.4 mode: full-quality 4K only up to 30 Hz. For 4K at 50 and 60 Hz, turn on the enhanced HDMI format of this input in the settings of the TV or AV receiver (LG: HDMI Deep Colour), then restart the system."
+msgstr ""
