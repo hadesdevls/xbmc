@@ -1,6 +1,6 @@
 --- a/src/dvd_reader.c
 +++ b/src/dvd_reader.c
-@@ -581,8 +581,9 @@ static dvd_reader_t *DVDOpenCommon( void *priv,
+@@ -568,8 +568,9 @@ static dvd_reader_t *DVDOpenCommon( void *priv,
      if( !(path_copy = strdup( path ) ) )
        goto DVDOpen_error;
  
