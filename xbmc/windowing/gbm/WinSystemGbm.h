@@ -186,6 +186,14 @@ public:
   //! Hades: \param code the reason code of the player information when the driver said nothing of
   //! a refusal (NativeDVOutputReason()), as "capture"; "failed" without one
   void DisableNativeDVOutput(const char* reason, const char* code = nullptr);
+  //! Hades: HDR over the tunnel failed on this display: it is not tried again until the display changes
+  //! (the failure of Dolby Vision is a different one: a tunnel that fails must not cost Dolby Vision its
+  //! retries). Told in the log with what the driver said of it.
+  void DisableHdr10Tunnel(const char* reason, const char* code = nullptr);
+  bool Hdr10TunnelDisabled() const { return m_hdr10TunnelDisabled.load(); }
+  //! Hades: the output that native output has captured is the one of HDR over the tunnel: what fails
+  //! then is that, and DisableNativeDVOutput() turns it off instead of Dolby Vision
+  virtual bool Hdr10TunnelOwnsOutput() const { return false; }
   bool NativeDVOutputDisabled() const { return m_dvDisabled.load(); }
   //! A new video starts, before its input and streams open (VideoPlayer): the display is looked at
   //! again and, when it changed, native output disabled by a failure is tried with this video. Only
@@ -387,6 +395,7 @@ protected:
   bool m_outputFormatChoice = false;
   //! Hades: the connector has DVBRIDGE_HDR10_TUNNEL_LAB (ReadOutputFormat())
   bool m_hdr10TunnelProperty = false;
+  std::atomic<bool> m_hdr10TunnelDisabled{false};
   std::string m_formatProperty; //!< "color format" (Linux 7.3) or NV_CONNECTOR_COLOR_FORMAT (NVIDIA 620)
   bool m_formatNvidia = false;
   std::string m_formatNoValueTold; //!< the choice that has no value on this driver, told once
@@ -606,6 +615,9 @@ protected:
   //! Hades: the peak that the display gives in its EDID (its HDR static metadata block), cd/m2; 0
   //! where it gives none (any thread)
   double DisplayHdrPeak() const;
+  //! Hades: what the display says in its EDID of YCbCr 4:2:2 and of HDR static metadata with the EOTF of
+  //! the picture (HLG, else PQ); both false where it says nothing (any thread)
+  void DisplayTunnelFacts(bool hlg, bool& ycbcr422, bool& hdr) const;
   //! Hades: the HDMI 1.4b signalling is turned on in the settings (videoscreen.hadesdvhdmi14b),
   //! read as m_dvTurnedOff is: -1 not read yet
   mutable std::atomic<int> m_dvHdmi14bOn{-1};

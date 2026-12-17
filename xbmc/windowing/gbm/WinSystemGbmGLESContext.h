@@ -138,7 +138,19 @@ public:
   //! Restorations of the ordinary output that succeeded only on a later retry, over the output
   //! state of a renderer configured meanwhile: such a renderer is configured again.
   unsigned int DVOutputRestores() const { return m_dvOutputRestores; }
-  bool BeginDVBridge();
+  //! \param hdr10Tunnel Hades: the output is the tunnel of HDR over YCbCr 4:2:2 at 12 bits, not Dolby Vision
+  //! \param guiTransfer ... and the transfer that the GUI is composited for (the picture's: PQ or HLG; 0: PQ)
+  bool BeginDVBridge(bool hdr10Tunnel = false, int guiTransfer = 0);
+  //! Hades: this picture goes out over the tunnel of HDR (HDR10Tunnel.h): decided from the setting, the
+  //! driver, the display, the picture, the mode and what the ordinary output would send. Any thread; the
+  //! verdict is told in the log when it changes.
+  bool Hdr10TunnelWanted(const VideoPicture& picture);
+  bool Hdr10TunnelOwnsOutput() const override;
+  //! Hades: draw a picture of HDR as it is into the tunnel (1 drawn, -1 not: Kodi shows nothing of it)
+  int RenderHdr10Tunnel(const CDVBridgeGLES::Layer& layer,
+                        const dvbridge_plain& plain,
+                        const CRect& source,
+                        const CRect& dest);
   //! Hades: the reason code of the player information for the last BeginDVBridge() that was
   //! rejected, where it has one of its own ("capture": the output state could not be captured,
   //! CDVBridgeState::CaptureFailure() says why in the log); "" otherwise
@@ -749,6 +761,14 @@ private:
   bool DVEndOfStreamWanted() const;
   CDVBridgeState m_dvState;
   std::atomic<bool> m_dvRendererNative{false};
+  //! Hades: HDR over the tunnel (Hdr10TunnelWanted()): what the ordinary output sends in a mode, asked
+  //! once (TEST_ONLY) for each mode, and the verdict told last
+  std::mutex m_hdr10TunnelLock;
+  uint64_t m_hdr10TunnelLinkKey = 0;
+  int m_hdr10TunnelLink = 0;
+  uint64_t m_hdr10TunnelToldKey = 0;
+  int m_hdr10TunnelToldWhy = -1;
+  int Hdr10TunnelOrdinaryLink(const drmModeModeInfo& mode);
   std::atomic<bool> m_dvViewKeepsOrdinary{false};
   std::chrono::steady_clock::time_point m_dvRestoreRetry; //!< last retry of a failed restore
   unsigned int m_dvRestoreFailures = 0; //!< failed restorations in a row (log rate)

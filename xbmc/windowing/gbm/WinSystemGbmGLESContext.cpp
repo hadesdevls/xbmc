@@ -11,6 +11,7 @@
 #include "DVPeak.h"
 #include "GPUPowerProfile.h"
 #include "GPUSensors.h"
+#include "HDR10Tunnel.h"
 #include "LangInfo.h"
 #include "OptionalsReg.h"
 #include "ServiceBroker.h"
@@ -741,7 +742,13 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         if (presented && !m_dvSignalling)
         {
           m_dvSignalling = true;
-          CLog::Log(LOGINFO, "DVBridge: native Dolby Vision output started");
+          if (m_dvState.CapturedHdr10Tunnel())
+            CLog::Log(LOGINFO,
+                      "DVBridge: HDR over the tunnel started: the picture goes out as YCbCr 4:2:2 at 12 "
+                      "bits in the RGB 8 bpc transport, with the AVI InfoFrame of 4:2:2 and the HDR "
+                      "metadata of the stream (no Dolby VSIF)");
+          else
+            CLog::Log(LOGINFO, "DVBridge: native Dolby Vision output started");
           // Hades: its frames are chosen as late as their way of presenting puts them on the
           // screen sooner than the ordinary output does (DVFrameLatencyAdjustmentMs())
           m_dvAheadLatencyMs = static_cast<float>(
@@ -2448,7 +2455,11 @@ bool DVBRIDGE::WantsNativeOutput(const CDVDStreamInfo& stream)
 
 bool DVBRIDGE::WantsNativeOutput(const VideoPicture* picture)
 {
-  return PictureEligible(picture, false);
+  if (PictureEligible(picture, false))
+    return true;
+  // Hades: ... or HDR that goes over the tunnel as YCbCr 4:2:2 at 12 bits (HDR10Tunnel.h)
+  auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  return window && picture && window->Hdr10TunnelWanted(*picture);
 }
 
 bool DVBRIDGE::WantsNativeOutputMode(const CDVDStreamInfo& stream)
@@ -4761,10 +4772,13 @@ bool CWinSystemGbmGLESContext::DVBridgeBeginRejected(const char* stage, const st
   return false;
 }
 
-bool CWinSystemGbmGLESContext::BeginDVBridge()
+bool CWinSystemGbmGLESContext::BeginDVBridge(bool hdr10Tunnel, int guiTransfer)
 {
   m_dvBeginCode = "";
-  if (NativeDVOutputDisabled())
+  // Hades: the output captured is of the other kind than this video's: put back first
+  if (m_dvState.Captured() && m_dvState.CapturedHdr10Tunnel() != hdr10Tunnel && !EndDVBridge())
+    return DVBridgeBeginRejected("the-output-of-the-other-kind-could-not-be-put-back");
+  if (hdr10Tunnel ? Hdr10TunnelDisabled() : NativeDVOutputDisabled())
     return DVBridgeBeginRejected("disabled-after-a-failure");
   if (m_nWidth != DVBRIDGE::TRANSPORT_WIDTH || m_nHeight != DVBRIDGE::TRANSPORT_HEIGHT ||
       GetOutputBitDepth() != 8 ||
@@ -4788,16 +4802,20 @@ bool CWinSystemGbmGLESContext::BeginDVBridge()
   // Hades: Dolby Vision Low-Latency, where the display offers no other and it is turned on: the
   // pictures mapped to the display (TakeDVLowLatencyMapping()), packed without metadata, and the
   // InfoFrames of Low-Latency. Fail closed: without a mapping that can be used, no native output.
-  const bool lowLatency = NativeDVLowLatency();
+  // (Hades: not for HDR over the tunnel, which is none of the Dolby Vision signals)
+  const bool lowLatency = !hdr10Tunnel && NativeDVLowLatency();
   if (lowLatency && !m_dvLowLatencyMapping.enabled)
     return DVBridgeBeginRejected("low-latency-mapping");
   if (!m_dvBridge->SetLowLatency(lowLatency ? &m_dvLowLatencyMapping : nullptr))
     return DVBridgeBeginRejected("low-latency-renderer");
+  // Hades: HDR over the tunnel: its pictures are drawn as they are (CDVBridgeGLES::SetTunnel())
+  if (!m_dvBridge->SetTunnel(hdr10Tunnel))
+    return DVBridgeBeginRejected("hdr10-tunnel-renderer");
   // Hades: ... or the HDMI 1.4b signalling, where the display asks for it and it is turned on
   // (fail closed where the driver cannot send it: the capture says so)
-  const bool hdmi14b = NativeDVHdmi14b();
+  const bool hdmi14b = !hdr10Tunnel && NativeDVHdmi14b();
   if (!m_dvState.Captured() &&
-      !m_dvState.Capture(*drm, EndedStereoInfoFrame(), lowLatency, hdmi14b))
+      !m_dvState.Capture(*drm, EndedStereoInfoFrame(), lowLatency, hdmi14b, hdr10Tunnel))
   {
     // Hades: what the output lacks, in the log, and a reason of its own on the Dolby Vision page of
     // the player information (DVBeginRejectedCode())
@@ -4815,12 +4833,225 @@ bool CWinSystemGbmGLESContext::BeginDVBridge()
       TellModeHoldEnd();
   }
   m_compositeShader.reset();
-  if (!SetGuiCompositing(AVCOL_TRC_SMPTE2084))
+  // (Hades: HDR over the tunnel composites the GUI for the transfer of the picture, as it is: PQ or HLG)
+  if (!SetGuiCompositing(hdr10Tunnel && guiTransfer ? guiTransfer : AVCOL_TRC_SMPTE2084))
     return DVBridgeBeginRejected("gui-compositing-setup");
   if (m_dvBeginFailures.Count())
     m_dvBeginFailures.Reset();
   DVNativeOutputBegins();
   return true;
+}
+
+bool CWinSystemGbmGLESContext::Hdr10TunnelOwnsOutput() const
+{
+  return m_dvState.CapturedHdr10Tunnel();
+}
+
+// Hades: what the ordinary output sends of HDR10 in a mode, asked once for each mode with a TEST_ONLY commit of
+// what a video of HDR10 would set (as ProbeHdr10DepthAhead() does for its depth): the answer of the driver
+// (DVBRIDGE_LINK_FORMAT) as the link that HDR10Tunnel.h knows, or "not known" (a "no": fail closed)
+int CWinSystemGbmGLESContext::Hdr10TunnelOrdinaryLink(const drmModeModeInfo& mode)
+{
+  namespace T = KODI::WINDOWING::GBM::HDR10_TUNNEL;
+  const uint64_t key = (static_cast<uint64_t>(mode.hdisplay) << 48) ^
+                       (static_cast<uint64_t>(mode.vdisplay) << 36) ^
+                       (static_cast<uint64_t>(mode.clock) << 12) ^ mode.htotal ^
+                       (static_cast<uint64_t>(mode.vtotal) << 24) ^ 1;
+  std::unique_lock lock(m_hdr10TunnelLock);
+  if (m_hdr10TunnelLinkKey == key)
+    return m_hdr10TunnelLink;
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  auto* connector = drm ? drm->GetConnector() : nullptr;
+  const char* const guard = "DVBRIDGE_HDR10_DEEP_COLOR";
+  // (the mode must be the one on the output, and the output must not be one that native output has
+  // captured: the answer is that of the ordinary configuration. Not asked then: the verdict stays "not
+  // known" and is asked again with the next picture.)
+  if (!connector || !drm->SelectedModeOnOutput() || m_dvState.Captured() ||
+      !connector->SupportsProperty(guard) ||
+      !connector->SupportsProperty(DVBRIDGE::LINK::PROPERTY) ||
+      !connector->SupportsProperty("HDR_OUTPUT_METADATA") || !connector->SupportsProperty("Colorspace"))
+    return static_cast<int>(T::Link::UNKNOWN);
+  hdr_output_metadata metadata{};
+  metadata.metadata_type = KODI::UTILS::HDMI_STATIC_METADATA_TYPE1;
+  metadata.hdmi_metadata_type1.eotf = static_cast<uint8_t>(KODI::UTILS::Eotf::PQ);
+  metadata.hdmi_metadata_type1.metadata_type = KODI::UTILS::HDMI_STATIC_METADATA_TYPE1;
+  const uint16_t primaries[3][2] = {{35400, 14600}, {8500, 39850}, {6550, 2300}};
+  for (int i = 0; i < 3; i++)
+  {
+    metadata.hdmi_metadata_type1.display_primaries[i].x = primaries[i][0];
+    metadata.hdmi_metadata_type1.display_primaries[i].y = primaries[i][1];
+  }
+  metadata.hdmi_metadata_type1.white_point.x = 15635;
+  metadata.hdmi_metadata_type1.white_point.y = 16450;
+  metadata.hdmi_metadata_type1.max_display_mastering_luminance = 1000;
+  metadata.hdmi_metadata_type1.min_display_mastering_luminance = 50;
+  metadata.hdmi_metadata_type1.max_cll = 1000;
+  metadata.hdmi_metadata_type1.max_fall = 400;
+  CDRMPropertyBlob blob(drm->GetFileDescriptor(), &metadata, sizeof(metadata));
+  const auto colorspace = connector->GetPropertyEnumValue("Colorspace", "BT2020_RGB");
+  std::string where = StringUtils::Format(
+      "{}x{} @ {:.3f} Hz", mode.hdisplay, mode.vdisplay,
+      mode.htotal && mode.vtotal
+          ? mode.clock * 1000.0 / (static_cast<double>(mode.htotal) * mode.vtotal)
+          : 0.0);
+  int answer = static_cast<int>(T::Link::UNKNOWN);
+  if (blob.IsValid() && colorspace)
+  {
+    std::vector<std::pair<const char*, uint64_t>> properties{
+        {"HDR_OUTPUT_METADATA", blob.Get()}, {"Colorspace", *colorspace}, {guard, 1}};
+    // (the rule of the driver for HDR in YCbCr 4:2:0: "deep", its default, the way HDR10 goes out
+    // unless the user chose otherwise, which Hdr10TunnelWanted() steps aside for)
+    if (connector->SupportsProperty(DVBRIDGE::LINK::HDR_YCBCR420))
+      if (const auto value = connector->GetPropertyEnumValue(DVBRIDGE::LINK::HDR_YCBCR420, "deep"))
+        properties.emplace_back(DVBRIDGE::LINK::HDR_YCBCR420, *value);
+    const auto test = drm->TestConnectorProperties(properties);
+    DVBRIDGE::LINK::Format link;
+    if (test != CDRMAtomic::PropertyTest::UNSUPPORTED)
+      if (const auto value = connector->ReadPropertyValue(DVBRIDGE::LINK::PROPERTY); value && *value)
+        link = DVBRIDGE::LINK::Parse(
+            connector->GetPropertyBitmaskNames(DVBRIDGE::LINK::PROPERTY, *value));
+    const auto refused =
+        test == CDRMAtomic::PropertyTest::REFUSED ? drm->ReadRefused() : std::vector<std::string>{};
+    const bool shallow = DVBRIDGE::REFUSED::Has(refused, DVBRIDGE::REFUSED::HDR10_DEPTH);
+    if (link.Known() && (test == CDRMAtomic::PropertyTest::ACCEPTED || shallow))
+      answer = static_cast<int>(T::LinkOf(link.format, link.bpc));
+    CLog::Log(LOGINFO,
+              "HDR over the tunnel: HDR10 in {} would go out as {}{}, as the driver answers a TEST_ONLY "
+              "commit of it",
+              where,
+              link.Known() ? DVBRIDGE::LINK::DisplayName(link.format) + " at " +
+                                 std::to_string(link.bpc) + " bits"
+                           : std::string("a format that the driver does not say"),
+              answer == static_cast<int>(T::Link::UNKNOWN) ? " (not known to the rule: no tunnel)"
+                                                            : "");
+  }
+  m_hdr10TunnelLinkKey = key;
+  m_hdr10TunnelLink = answer;
+  return answer;
+}
+
+bool CWinSystemGbmGLESContext::Hdr10TunnelWanted(const VideoPicture& picture)
+{
+  namespace T = KODI::WINDOWING::GBM::HDR10_TUNNEL;
+  // (asked for every picture that configures: an SDR picture, and one of Dolby Vision, which goes its own
+  // ways, are no business of this, and cost nothing here)
+  if ((picture.color_transfer != AVCOL_TRC_SMPTE2084 && picture.color_transfer != AVCOL_TRC_ARIB_STD_B67) ||
+      picture.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION)
+    return false;
+  const auto settings = SettingsNow();
+  T::Input in;
+  in.setting = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESHDR10TUNNEL, true);
+  in.disabled = Hdr10TunnelDisabled();
+  // (a choice of the user's for this output is theirs: the colour format, RGB at 8 bits for HDR, the HDR10
+  // picture adapted to the display; the tunnel carries the picture as it is)
+  in.formatChosen =
+      (settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESCOLORFORMAT) &&
+       settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESCOLORFORMAT) != 0) ||
+      (settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESHDR420) &&
+       settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDR420) == 1) ||
+      (picture.hdrType != StreamHdrType::HDR_TYPE_DOLBYVISION && Hdr10AdaptWanted(picture));
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  auto* connector = drm ? drm->GetConnector() : nullptr;
+  const drmModeModeInfo* mode = drm ? drm->GetSelectedMode() : nullptr;
+  if (connector)
+  {
+    in.kernelBackend = CDVBridgeState::GetBackend(*connector) == CDVBridgeState::Backend::KERNEL;
+    in.hasProperty = CDVBridgeState::SupportsHdr10Tunnel(*connector);
+    in.hdmiTmds = connector->GetType().rfind("HDMI", 0) == 0;
+  }
+  const bool pq = picture.color_transfer == AVCOL_TRC_SMPTE2084;
+  const bool hlg = picture.color_transfer == AVCOL_TRC_ARIB_STD_B67;
+  DisplayTunnelFacts(hlg, in.displayYcbcr422, in.displayHdr);
+  const bool dolbyVision = picture.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION;
+  in.hdrPicture = T::IsHdrPicture(pq, hlg, dolbyVision);
+  in.pictureTaken =
+      T::PictureTaken(pq, hlg, picture.color_primaries == AVCOL_PRI_BT2020,
+                      picture.color_space == AVCOL_SPC_BT2020_NCL,
+                      (picture.iFlags & DVP_FLAG_INTERLACED) != 0, !picture.stereoMode.empty());
+  in.nativeDolbyVision = PictureEligible(&picture, false);
+  if (mode)
+  {
+    in.width = mode->hdisplay;
+    in.height = mode->vdisplay;
+    in.refresh = mode->htotal && mode->vtotal
+                     ? mode->clock * 1000.0 / (static_cast<double>(mode->htotal) * mode->vtotal)
+                     : 0.0;
+  }
+  // (what the ordinary output sends is asked only where every other condition holds: a TEST_ONLY commit
+  // for a video that cannot go over the tunnel anyway is no use)
+  T::Input without = in;
+  without.ordinary = T::Link::RGB8;
+  T::Why why = T::Decide(without);
+  if (why == T::Why::USE && mode)
+  {
+    in.ordinary = static_cast<T::Link>(Hdr10TunnelOrdinaryLink(*mode));
+    why = T::Decide(in);
+  }
+  // Hades: told when it changes (the picture is asked about often: for every frame that configures)
+  const uint64_t key = mode ? (static_cast<uint64_t>(mode->hdisplay) << 40) ^
+                                  (static_cast<uint64_t>(mode->vdisplay) << 20) ^ mode->clock
+                            : 0;
+  {
+    std::unique_lock lock(m_hdr10TunnelLock);
+    if (m_hdr10TunnelToldWhy != static_cast<int>(why) || m_hdr10TunnelToldKey != key)
+    {
+      m_hdr10TunnelToldWhy = static_cast<int>(why);
+      m_hdr10TunnelToldKey = key;
+      if (why == T::Why::USE)
+        CLog::Log(LOGINFO,
+                  "HDR over the tunnel: used for this {} video in {}x{} @ {:.3f} Hz: the display takes "
+                  "YCbCr 4:2:2, and the ordinary output would send {}",
+                  hlg ? "HLG" : "HDR10", in.width, in.height, in.refresh,
+                  in.ordinary == T::Link::RGB8 ? "RGB at 8 bits" : "YCbCr 4:2:0");
+      else if (why != T::Why::SETTING)
+        CLog::Log(LOGINFO, "HDR over the tunnel: not used for this video ({}): the ordinary output as before",
+                  T::Code(why));
+    }
+  }
+  return why == T::Why::USE;
+}
+
+int CWinSystemGbmGLESContext::RenderHdr10Tunnel(const CDVBridgeGLES::Layer& layer,
+                                                const dvbridge_plain& plain,
+                                                const CRect& source,
+                                                const CRect& dest)
+{
+  m_dvFrame = false;
+  m_dvRepeat = false;
+  m_dvPrepared = {}; // (a picture of the tunnel is never kept on the screen in place of a new one)
+  m_dvFramePts = layer.pts;
+  m_dvStepFrame = {};
+  m_dvGpuTimerFrame = -1;
+  m_dvDrawnOver = false;
+  if (!BeginDVBridge(true, m_compositeTransfer))
+  {
+    m_dvShown = {};
+    return -1;
+  }
+  const DVBRIDGE::ConversionPlace place =
+      DVBRIDGE::PlaceConversion(source.x1, source.y1, source.x2, source.y2, dest.x1, dest.y1, dest.x2,
+                                dest.y2, layer.width, layer.height, m_nWidth, m_nHeight);
+  if (!place.valid)
+    return -1;
+  dvbridge_view view{};
+  view.src_x0 = place.srcX0;
+  view.src_y0 = place.srcY0;
+  view.src_x1 = place.srcX1;
+  view.src_y1 = place.srcY1;
+  view.dst_x = place.dstX;
+  view.dst_y = place.dstY;
+  view.dst_width = place.dstWidth;
+  view.dst_height = place.dstHeight;
+  m_dvFrame = m_dvBridge && m_dvBridge->PrepareTunnel(layer, plain, view);
+  if (!m_dvFrame)
+  {
+    m_dvShown = {};
+    return -1;
+  }
+  if (m_gpuPower)
+    m_gpuPower->Drawn(GPUPOWER::Drawing::NATIVE);
+  glBindFramebuffer(GL_FRAMEBUFFER, 0);
+  return 1;
 }
 
 void CWinSystemGbmGLESContext::DVNativeOutputBegins()
@@ -5025,7 +5256,7 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
   // menus, in the Standard mode that they go out in, takes the output over from them: nothing is restored, and
   // the TV keeps its picture mode
   if (picture && m_dvMenus && !m_dvState.CapturedLowLatency() && !m_dvState.CapturedHdmi14b() &&
-      !NativeDVLowLatency() && !NativeDVHdmi14b() &&
+      !m_dvState.CapturedHdr10Tunnel() && !NativeDVLowLatency() && !NativeDVHdmi14b() &&
       CDVModeMove::HandsOver(m_dvState.Captured(), true, m_dvRendererNative,
                              VideoOutputKeepsSurface(picture), true))
   {
@@ -6903,7 +7134,8 @@ bool CWinSystemGbmGLESContext::DVMenusAfterVideo()
   a.nativeOff = s.nativeOff;
   a.asleep = s.asleep;
   a.regions = s.regions;
-  a.standard = !m_dvState.CapturedLowLatency() && !m_dvState.CapturedHdmi14b();
+  a.standard = !m_dvState.CapturedLowLatency() && !m_dvState.CapturedHdmi14b() &&
+               !m_dvState.CapturedHdr10Tunnel();
   a.live = m_dvState.TransportLive() && m_dvSignalling;
   a.window = m_nWidth == DVBRIDGE::TRANSPORT_WIDTH && m_nHeight == DVBRIDGE::TRANSPORT_HEIGHT &&
              m_renderableType == EGL_OPENGL_ES3_BIT && !s.stereo;
@@ -6983,7 +7215,9 @@ bool CWinSystemGbmGLESContext::DVEndOfStreamWanted() const
   const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
   return DVBRIDGE::EndOfStreamFrame(advanced && advanced->m_videoDVEndOfStream,
                                     m_dvState.TransportLive(),
-                                    m_dvBridge && m_dvBridge->LowLatency(), m_dvEndOfStreamSent);
+                                    (m_dvBridge && m_dvBridge->LowLatency()) ||
+                                        m_dvState.CapturedHdr10Tunnel(),
+                                    m_dvEndOfStreamSent);
 }
 
 void CWinSystemGbmGLESContext::PresentDVEndOfStream()

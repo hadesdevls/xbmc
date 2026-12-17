@@ -230,6 +230,9 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   {
     m_dvOutputRestores = dvWindow->DVOutputRestores();
     const bool native = WantsDVBridge(picture);
+    // Hades: ... and what it is: HDR over the tunnel, or Dolby Vision (decided again below, with the
+    // same answer: what changes it is a failure, which ends the tunnel)
+    m_hdr10Tunnel = native && dvWindow->Hdr10TunnelWanted(picture);
     // Hades: a picture that the processor decoded, of single-layer Dolby Vision: whether the bridge
     // takes it from the planes of this renderer, once each time the renderer is configured
     if (picture.doviFromCpu)
@@ -315,7 +318,11 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     // Fail closed: keep the video on the ordinary output rather than unconfigured.
     if (dvWindow && WantsDVBridge(picture))
     {
-      dvWindow->DisableNativeDVOutput("the Dolby Vision output mode could not be set");
+      // (Hades: HDR over the tunnel that fails is that which is turned off, not Dolby Vision)
+      if (m_hdr10Tunnel)
+        dvWindow->DisableHdr10Tunnel("the output mode for HDR over the tunnel could not be set");
+      else
+        dvWindow->DisableNativeDVOutput("the Dolby Vision output mode could not be set");
       // No renderer draws natively: a captured output is restored by the window system.
       dvWindow->SetDVBridgeRendererNative(false);
       if (!CServiceBroker::GetWinSystem()->SetVideoOutput(&picture))
@@ -335,7 +342,24 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
         CServiceBroker::GetWinSystem());
     m_passthroughHDR = false;
-    m_hdrFboActive = window && window->BeginDVBridge();
+    m_hdr10Tunnel = m_hdr10Tunnel && window && window->Hdr10TunnelWanted(picture);
+    m_hdrFboActive = window && window->BeginDVBridge(m_hdr10Tunnel, picture.color_transfer);
+    // Hades: HDR over the tunnel: the output carries the HDR metadata of the stream (the kernel requires
+    // it: HDR_OUTPUT_METADATA is not set to 0 as it is for Dolby Vision), and the HDR10+ InfoFrame goes
+    // with each frame as for any HDR video (RenderUpdate()); an output that takes no HDR signalling
+    // for this picture is no output for it: the ordinary one
+    bool tunnelNoHdr = false;
+    if (m_hdrFboActive && m_hdr10Tunnel)
+    {
+      m_passthroughHDR = CServiceBroker::GetWinSystem()->SetHDR(&picture);
+      if (!m_passthroughHDR)
+      {
+        tunnelNoHdr = true;
+        m_hdrFboActive = false;
+        CLog::Log(LOGERROR, "DVBridge: the output took no HDR signalling for this picture: no HDR over "
+                            "the tunnel for it");
+      }
+    }
     if (m_hdrFboActive)
       return true;
     // Fail closed: play through the ordinary output rather than leaving the renderer
@@ -343,10 +367,17 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     CLog::Log(LOGERROR, "DVBridge: native output initialization rejected; using the ordinary output");
     if (window)
     {
-      window->DisableNativeDVOutput("native output initialization was rejected",
-                                    window->DVBeginRejectedCode());
+      if (m_hdr10Tunnel)
+        window->DisableHdr10Tunnel(tunnelNoHdr ? "the output took no HDR signalling for the picture"
+                                               : "the output for HDR over the tunnel was rejected",
+                                   window->DVBeginRejectedCode());
+      else
+        window->DisableNativeDVOutput("native output initialization was rejected",
+                                      window->DVBeginRejectedCode());
       window->SetDVBridgeRendererNative(false);
     }
+    m_hdr10Tunnel = false;
+    m_passthroughHDR = false;
     m_dvRequested = false;
     m_hdrFboActive = false;
     // Replace the 8-bit transport configuration with the ordinary one.
@@ -466,6 +497,14 @@ bool CLinuxRendererGLES::DVBridgeConfigChanged(const VideoPicture& picture) cons
            (m_dvConvert && !m_dvConvertDescribed && picture.doviMetadata.Data() != nullptr);
   // Hades: and when the first picture comes for which the user chose another output for the
   // video (VideoPicture::doviNoNative: the video stream was opened again for it)
+  // Hades: HDR over the tunnel ends when the verdict of its rule is no (a failure, the setting, the mode)
+  if (m_hdr10Tunnel)
+  {
+    // (the decision keeps what it asked of the display: it is not a change of the window system's state
+    // that this question makes)
+    auto* decider = const_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(window);
+    return !decider || !decider->Hdr10TunnelWanted(picture) || !CanRenderDVBridge(picture);
+  }
   return !window || !window->SupportsNativeDVOutput() || picture.doviNoNative ||
          !CanRenderDVBridge(picture);
 }
@@ -1854,7 +1893,9 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
   }
   if (m_dvRequested)
   {
-    const bool rendered = m_currentField == FIELD_FULL && RenderDVBridge(index);
+    // (Hades: HDR over the tunnel draws the picture as it is: no metadata, nothing of Dolby Vision)
+    const bool rendered = m_currentField == FIELD_FULL &&
+                          (m_hdr10Tunnel ? RenderHdr10Tunnel(index) >= 0 : RenderDVBridge(index));
     // A frame the bridge could not prepare counts towards the fallback; a prepared one is
     // counted when it is presented.
     if (!rendered)
