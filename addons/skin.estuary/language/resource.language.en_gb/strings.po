@@ -1370,3 +1370,15 @@ msgstr ""
 msgctxt "#31710"
 msgid "the view settings (zoom, stretch or shift)"
 msgstr ""
+
+#: system/settings/settings.xml
+#. Setting label: both views of a video that codes its two eyes as two views (3D Blu-ray, H.264 MVC) are decoded
+msgctxt "#31721"
+msgid "Decode both views of 3D Blu-ray video (MVC)"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting help of #31721
+msgctxt "#31722"
+msgid "A 3D Blu-ray holds the picture of each eye as a view of its own (H.264 MVC), and so does a Matroska file made of one. With this setting both views are decoded, by the processor, and the video is shown as a stereoscopic one. Without it, or where the second view cannot be decoded, the video plays in 2D as before, with hardware decoding. Applies from the next video."
+msgstr ""
