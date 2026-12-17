@@ -123,10 +123,20 @@ public:
 
   bool SupportsDolbyVision() const { return m_dolbyVision; }
   //! Hades: HDR10+, by its vendor-specific video data block (IEEE OUI 90-84-8B) of application
-  //! version 1 or later, what the sources that send its InfoFrame require
+  //! version 1 or later, what the sources that send its InfoFrame require. This is what add-ons
+  //! are told (System.SupportedHDRTypes) and what the choice of HDR10+ sent as Dolby Vision reads:
+  //! a display of version 0 is not told as one, because almost all HDR10+ metadata are of version
+  //! 1, which it is not sent (CHDR10PlusOutput::VersionFits()). Whether it should be is the user's
+  //! decision. What may go out to the display: DeclaresHDR10Plus() and HDR10PlusVersion().
   bool SupportsHDR10Plus() const { return m_hdr10PlusVersion >= 1; }
-  //! ... the application version of that block, -1 without one
+  //! ... a block of any application version, 0 too: libdisplay-info 0.4.0 does not keep a block of
+  //! version 0 (it expects 1), so the version is read from the raw EDID (Hdr10PlusBlockVersion())
+  bool DeclaresHDR10Plus() const { return m_hdr10PlusVersion >= 0; }
+  //! ... the application version of that block, the highest of several, -1 without one
   int HDR10PlusVersion() const { return m_hdr10PlusVersion; }
+  //! Hades: the display declares HDMI VRR: a VRRmin in its HDMI Forum block (HF-VSDB or HF-SCDB),
+  //! the field NVKMS logs for HDMI VRR (nvDpyUpdateHdmiVRRCaps())
+  bool SupportsHdmiVrr() const { return m_hdmiVrr; }
   //! Dolby Vision Standard (TV-led) with the Dolby vendor InfoFrame, by the rule of the kernel
   //! backends (amdgpu, and i915/xe since linux-9965: the same one): exactly one Dolby VSVDB in
   //! valid EDID blocks, of version 2 with the Standard interface, or of version 1 in its 12-byte
@@ -237,6 +247,7 @@ private:
   const di_cta_hdr_static_metadata_block* m_hdr_static_metadata = nullptr;
   bool m_dolbyVision = false;
   int m_hdr10PlusVersion{-1}; //!< Hades: see HDR10PlusVersion()
+  bool m_hdmiVrr = false; //!< Hades: see SupportsHdmiVrr()
   DolbyVideoBlock m_dolbyVideo; //!< read from the raw EDID, see the constructor
   bool m_uhd420Only = false; //!< read from the raw EDID, see UhdLimitedToHdmi14()
   bool m_rgbQuantizationSelectable = false;
