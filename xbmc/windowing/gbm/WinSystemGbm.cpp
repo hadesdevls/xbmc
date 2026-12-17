@@ -168,6 +168,20 @@ bool CWinSystemGbm::InitWindowSystem()
     return false;
   }
 
+  // Hades: a monitor that this start takes, to be kept or not (DRMMonitorConfirm.h): the value of
+  // the setting that the choice of the output uses, and what it leaves out, decided and noted down
+  // before the output is chosen. Once in a run of Kodi, also where the start is tried again with
+  // another device below.
+  static const MONITOR_CONFIRM::Begin confirm = []
+  {
+    const auto component = CServiceBroker::GetSettingsComponent();
+    const auto values = component ? component->GetSettings() : nullptr;
+    return CDRMDisplayWatch::BeginMonitorConfirm(
+        values ? values->GetString(CSettings::SETTING_VIDEOSCREEN_MONITOR) : OUTPUT_NAME_DEFAULT);
+  }();
+  if (confirm.active)
+    CDRMUtils::SetStartChoice(confirm.use, confirm.exclude);
+
   m_DRM = std::make_shared<CDRMAtomic>();
 
   bool started = m_DRM->InitDrm();
@@ -313,9 +327,11 @@ bool CWinSystemGbm::InitWindowSystem()
                       m_info->SupportsStandardDolbyVision();
   const bool nowhere = inUse.name.empty() && m_DRM->LookAtStart().Empty();
   m_monitorSetting = settings->GetString(CSettings::SETTING_VIDEOSCREEN_MONITOR);
+  // (Hades: the value that Kodi shows itself with: what a change is noted down against)
+  m_monitorWorking = confirm.active ? confirm.use : m_monitorSetting;
   m_displayWatch = std::make_unique<CDRMDisplayWatch>(
       inUse, m_DRM->GetNode(), m_monitorSetting,
-      nowhere ? seenWithoutDisplay : m_DRM->LookAtStart());
+      nowhere ? seenWithoutDisplay : m_DRM->LookAtStart(), confirm);
 
   CLog::Log(LOGDEBUG, "CWinSystemGbm::{} - initialized DRM", __FUNCTION__);
   return CWinSystemBase::InitWindowSystem();
@@ -2364,7 +2380,10 @@ CWinSystemBase::ScreenChange CWinSystemGbm::ChangeScreen(const std::string& scre
   // it is (DRMMonitorConfirm.h)
   if (MONITOR_CONFIRM::g_quiet)
   {
-    CLog::Log(LOGINFO, "Monitor: the setting names \"{}\" again (a monitor that was not kept)",
+    // (it is the value that Kodi shows itself with now: the one kept, or the one Kodi is on)
+    m_monitorWorking = screen;
+    m_moveUndo = nullptr;
+    CLog::Log(LOGINFO, "Monitor: the setting names \"{}\", as decided on a monitor to keep",
               screen);
     return ScreenChange::DONE;
   }
@@ -2380,6 +2399,9 @@ CWinSystemBase::ScreenChange CWinSystemGbm::ChangeScreen(const std::string& scre
   // to may show nothing). Kodi goes back to the output it was on. Any other change that the
   // setting takes back (one that was refused) changed nothing to go back from.
   CDRMConnector* const undo = std::exchange(m_moveUndo, nullptr);
+  // (a move that was made while Kodi runs and kept: Kodi shows itself with that value now)
+  if (undo && !reverting)
+    m_monitorWorking = previous;
   if (reverting)
   {
     if (!undo || !drm || !drawing)
@@ -2410,6 +2432,10 @@ CWinSystemBase::ScreenChange CWinSystemGbm::ChangeScreen(const std::string& scre
   {
     CLog::Log(LOGINFO, "Monitor: \"{}\" leaves Kodi on {}", screen,
               m_DRM->GetConnector() ? m_DRM->GetConnector()->GetName() : "no output");
+    // (the next start takes the output in use: a change to another one that was noted down for it
+    // is not one any more; NoteFor(STAYS))
+    m_monitorWorking = screen;
+    CDRMDisplayWatch::ForgetMonitorConfirm();
     return ScreenChange::DONE;
   }
 
@@ -2437,6 +2463,55 @@ CWinSystemBase::ScreenChange CWinSystemGbm::ChangeScreen(const std::string& scre
     return ScreenChange::REFUSED;
   };
 
+  // Every change after which the next start would use a display that this Kodi was not seen on is
+  // noted down for that start, which asks whether to keep it (DRMMonitorConfirm.h): against the
+  // value Kodi shows itself with. Where it cannot be noted down, the setting keeps what it had, and
+  // the user is told: no change leaves a display that nobody kept for the next start.
+  const auto noteDown = [this, &screen](MONITOR_CONFIRM::Change change)
+  {
+    switch (MONITOR_CONFIRM::NoteFor(change, m_monitorWorking, screen))
+    {
+      case MONITOR_CONFIRM::NoteDown::FORGET:
+        CDRMDisplayWatch::ForgetMonitorConfirm();
+        break;
+      case MONITOR_CONFIRM::NoteDown::ARM:
+        return CDRMDisplayWatch::ArmMonitorConfirm(m_monitorWorking, screen);
+      case MONITOR_CONFIRM::NoteDown::NOTHING:
+        break;
+    }
+    return true;
+  };
+  const auto notNoted = [this, &screen, &previous]
+  {
+    m_monitorSetting = previous;
+    CLog::Log(LOGWARNING, "Monitor: \"{}\" could not be noted down for the next start, which would "
+                          "use it without asking: the setting keeps what it had",
+              screen);
+    CGUIDialogKaiToast::QueueNotification(
+        CGUIDialogKaiToast::Warning,
+        CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(246),
+        CGUIUtils::GetHadesString(39862, 31733), 10000);
+    return ScreenChange::REFUSED;
+  };
+  // ... the user's answer to whether to start Kodi again now: yes, or the next start
+  const auto startFor = [&noteDown, &notNoted, &screen, &messenger](bool now)
+  {
+    if (!noteDown(now ? MONITOR_CONFIRM::Change::RESTART_NOW : MONITOR_CONFIRM::Change::NOT_NOW))
+      return notNoted();
+    if (now)
+    {
+      // (once the setting has taken it: the message is handled after this, and the settings are
+      // saved when Kodi stops)
+      CLog::Log(LOGINFO, "Monitor: the user said to start Kodi again now, for \"{}\"", screen);
+      messenger->PostMsg(TMSG_RESTARTAPP);
+    }
+    else
+      CLog::Log(LOGINFO, "Monitor: the user said not now: the next start uses \"{}\", and asks "
+                         "whether to keep it",
+                screen);
+    return ScreenChange::DONE;
+  };
+
   // Another graphics device: what Kodi draws with lives in that of this one (its OpenGL context,
   // the buffers of the window, every texture, the decoders that hand it their pictures). Only a
   // start of Kodi takes another device, which is not offered under playback (it would end it), as
@@ -2448,15 +2523,16 @@ CWinSystemBase::ScreenChange CWinSystemGbm::ChangeScreen(const std::string& scre
     CLog::Log(LOGINFO, "Monitor: \"{}\" takes Kodi to {}, of another graphics device: only a start "
                        "of Kodi takes it; the user is asked whether to start Kodi again now",
               screen, QualifiedOutputName(target));
-    AskRestart(label, 39854, 31725, previous, screen);
-    return ScreenChange::DONE;
+    return startFor(AskRestart(label, 39854, 31725));
   }
 
   // Another output of this device. Not from another thread than the one that draws, and not while
   // the display of Kodi sleeps (nobody sees the interface then): from the next start of Kodi, as
-  // before.
+  // before, which asks whether to keep it.
   if (!drawing || !drm || !drm->IsActive())
   {
+    if (!noteDown(MONITOR_CONFIRM::Change::DEFERRED))
+      return notNoted();
     CLog::Log(LOGINFO, "Monitor: \"{}\" is used when Kodi is started again ({})", screen,
               !drawing ? "not changed from the interface" : "the display of Kodi sleeps");
     CGUIDialogKaiToast::QueueNotification(
@@ -2479,51 +2555,26 @@ CWinSystemBase::ScreenChange CWinSystemGbm::ChangeScreen(const std::string& scre
     case OutputMoved::STAYED:
       // The driver would not take it, or did not, and Kodi is on the output it was on: a start of
       // Kodi takes it, its console having turned on every display that is connected
-      AskRestart(label, 39855, 31726, previous, screen);
-      return ScreenChange::DONE;
+      return startFor(AskRestart(label, 39855, 31726));
     case OutputMoved::LOST:
       break;
   }
-  // Nothing Kodi could do gave the screen back: a start of Kodi shows it on that monitor, or as a
-  // start chooses where that cannot be had
+  // Nothing Kodi could do gave the screen back: a start of Kodi shows it on that monitor, which it
+  // asks about, or, where that could not be noted down, on the monitor of before (the setting
+  // keeps it)
+  const bool noted = noteDown(MONITOR_CONFIRM::Change::LOST);
   CLog::Log(LOGERROR, "Monitor: Kodi shows itself on neither output: it is started again");
   messenger->PostMsg(TMSG_RESTARTAPP);
-  return ScreenChange::DONE;
+  return noted ? ScreenChange::DONE : notNoted();
 }
 
-void CWinSystemGbm::AskRestart(const std::string& monitor,
-                               uint32_t coreText,
-                               uint32_t estuaryText,
-                               const std::string& previous,
-                               const std::string& chosen)
+bool CWinSystemGbm::AskRestart(const std::string& monitor, uint32_t coreText, uint32_t estuaryText)
 {
   std::string text = CGUIUtils::GetHadesString(coreText, estuaryText);
   StringUtils::Replace(text, "{0}", monitor);
   namespace HELPERS = KODI::MESSAGING::HELPERS;
-  if (HELPERS::ShowYesNoDialogText(CVariant{246}, CVariant{text}) !=
-      HELPERS::DialogResponse::CHOICE_YES)
-  {
-    CLog::Log(LOGINFO, "Monitor: the user said not now: the monitor is used when Kodi is started "
-                       "again");
-    return;
-  }
-  // The start that follows asks whether to keep it, and puts back the monitor of before where it is
-  // not kept (a display that shows nothing): noted down first. Without that, no start of Kodi is
-  // made for it: the monitor is used from the next one, as when the user says not now.
-  if (!CDRMDisplayWatch::ArmMonitorConfirm(previous, chosen))
-  {
-    CLog::Log(LOGWARNING, "Monitor: what would undo the change after the start could not be "
-                          "noted down: Kodi is not started again for it now");
-    CGUIDialogKaiToast::QueueNotification(
-        CGUIDialogKaiToast::Info,
-        CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(246),
-        CGUIUtils::GetHadesString(39986, 31703), 10000);
-    return;
-  }
-  // (once the setting has taken it: the message is handled after this, and the settings are
-  // saved when Kodi stops)
-  CLog::Log(LOGINFO, "Monitor: the user said to start Kodi again now");
-  CServiceBroker::GetAppMessenger()->PostMsg(TMSG_RESTARTAPP);
+  return HELPERS::ShowYesNoDialogText(CVariant{246}, CVariant{text}) ==
+         HELPERS::DialogResponse::CHOICE_YES;
 }
 
 CWinSystemGbm::OutputMoved CWinSystemGbm::MoveOutputTo(CDRMConnector* target, const char* why)

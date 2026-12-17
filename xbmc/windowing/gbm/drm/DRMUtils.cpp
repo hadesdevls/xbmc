@@ -819,6 +819,8 @@ bool CDRMUtils::OpenDrm(bool needConnector, bool atomic)
     const auto settings = settingsComponent ? settingsComponent->GetSettings() : nullptr;
     if (settings)
       asked = settings->GetString(CSettings::SETTING_VIDEOSCREEN_MONITOR);
+    // Hades: ... or the value that a monitor to be kept or not gives this start (SetStartChoice())
+    asked = AskedAtStart(asked);
 
     // A pass that found no display leaves the last device that it tried open (it is tried again:
     // CDRMAtomic::InitDrm()). A device that is held open does not put its console back when
@@ -836,7 +838,8 @@ bool CDRMUtils::OpenDrm(bool needConnector, bool atomic)
     if (!found.empty())
     {
       const std::vector<std::vector<DRMOutput>> outputs = FitOutputs(found);
-      const int best = BestDevice(outputs, asked);
+      // (Hades: without the displays that were not kept, where another one can be used)
+      const int best = BestDevice(WithoutRefused(outputs, s_startExclude), asked);
       Tell(found, best);
       m_lookAtStart = AsLook(found);
 
@@ -1086,17 +1089,21 @@ bool CDRMUtils::FindConnector()
   if (!settings)
     return false;
 
-  const std::string asked = settings->GetString(CSettings::SETTING_VIDEOSCREEN_MONITOR);
+  // (Hades: or the value that a monitor to be kept or not gives this start, SetStartChoice())
+  const std::string asked =
+      AskedAtStart(settings->GetString(CSettings::SETTING_VIDEOSCREEN_MONITOR));
   const std::string device = m_deviceName.empty() ? DriverOf(m_fd) : m_deviceName;
 
   // The best of the outputs of this device, by the order that also chooses the device
   // (DRMOutputChoice.h): the one named in the settings; with none named, or with that one not
   // there, an HDMI output whose display takes Dolby Vision Standard, then any HDMI output, where
   // the TV normally is, then any other output, and last the panel of the machine itself and a
-  // head-mounted display.
+  // head-mounted display. (Hades: without the displays that were not kept, where another one can
+  // be used.)
   std::vector<DRMOutput> outputs;
   for (const auto& connector : m_connectors)
     outputs.emplace_back(Describe(*connector, device, true));
+  outputs = WithoutRefused({outputs}, s_startExclude).front();
 
   const int best = BestOutput(outputs, asked);
 
