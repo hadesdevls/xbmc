@@ -3355,15 +3355,15 @@
 						<param name="ruletop" value="-3.5"/>
 						<param name="valuemax" value="71"/>
 					</include>
-					<!-- Hades: the control of a projector over the network, while it is on (with the display, under its TV rows): the lens memory and the picture mode it selected, or what stands in the way (network/ProjectorControl.h, read by the window system) -->
+					<!-- Hades: the control of a projector over the network, while it is on (with the display, under its TV rows): the lens memory and the picture mode it selected, or what stands in the way (network/ProjectorControl.h, read by the window system); its value 415 px wide (400 up to 1.2.2): the longest modes of a JVC ("Frame Adapt HDR3") after a lens memory and its anamorphic mode in two lines -->
 					<include content="HadesPanelRowText">
 						<param name="name" value="$ADDON[skin.estuary 54780]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.video.projector)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.projector))"/>
 						<param name="flash" value="video.projector"/>
 						<param name="width" value="530"/>
-						<param name="namewidth" value="130"/>
-						<param name="valuewidth" value="400"/>
+						<param name="namewidth" value="115"/>
+						<param name="valuewidth" value="415"/>
 						<param name="rowheight" value="32"/>
 						<param name="valuetop" value="-1"/>
 						<param name="ruletop" value="-2"/>
