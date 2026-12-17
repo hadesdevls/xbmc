@@ -45,6 +45,11 @@
             <formatlabel>14046</formatlabel>
           </control>
         </setting>
+        <setting id="videoplayer.hadesmkveditions" type="boolean" label="39805" help="39806">
+          <level>2</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
       </group>
       <group id="2" label="19177">
         <setting id="videoplayer.adjustrefreshrate" type="integer" label="170" help="36164">

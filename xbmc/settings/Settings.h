@@ -145,6 +145,8 @@ public:
   //! H.264 MVC) are decoded, and it is shown as a stereoscopic video (0: never, 1: where the
   //! display says that it takes 3D, 2: always; see KODI::MULTIVIEW)
   static constexpr auto SETTING_VIDEOPLAYER_HADES3DMVC = "videoplayer.hades3dmvc";
+  //! Hades: ask which edition to play when a Matroska file has several (MatroskaEditionChoice)
+  static constexpr auto SETTING_VIDEOPLAYER_HADESMKVEDITIONS = "videoplayer.hadesmkveditions";
   static constexpr auto SETTING_VIDEOPLAYER_CONVERTDOVI = "videoplayer.convertdovi";
   static constexpr auto SETTING_VIDEOPLAYER_ALLOWEDHDRFORMATS = "videoplayer.allowedhdrformats";
   static constexpr auto SETTING_VIDEOPLAYER_DOVIZEROLEVEL5 = "videoplayer.dovizerolevel5";
