@@ -8,6 +8,8 @@
 
 #include "DRMUtils.h"
 
+#include "FbModifiers.h"
+
 #include "ServiceBroker.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
@@ -417,20 +419,19 @@ drm_fb* CDRMUtils::DrmFbGetFromBo(struct gbm_bo* bo)
   memset(offsets, 0, 16);
 #endif
 
-  uint32_t flags = 0;
-
-  if (modifiers[0] && modifiers[0] != DRM_FORMAT_MOD_INVALID)
-  {
-    flags |= DRM_MODE_FB_MODIFIERS;
-    CLog::LogF(LOGDEBUG, "Using modifier: {}", DRMHELPERS::ModifierToString(modifiers[0]));
-  }
-#if defined(HAS_GBM_MODIFIERS)
   // Hades: DRM_FORMAT_MOD_LINEAR is 0, so the framebuffer of such a buffer is made without
   // saying how its lines lie. nvidia-drm takes a frame-packed frame only from a framebuffer
   // that says that they lie one after another (FramePackedBufferUsable() has asked the buffer).
-  else if (modifiers[0] == DRM_FORMAT_MOD_LINEAR && FramePackedByOffsets())
-    flags |= DRM_MODE_FB_MODIFIERS;
+  bool explicitLinear = false;
+#if defined(HAS_GBM_MODIFIERS)
+  explicitLinear = modifiers[0] == DRM_FORMAT_MOD_LINEAR && FramePackedByOffsets();
 #endif
+  // Hades: ... and a buffer made without modifiers (DRM_FORMAT_MOD_INVALID) is given none, which
+  // the kernel takes: the first try below was refused for it, and the second one made it
+  // (DRM_FB_MODIFIERS::Fit())
+  const uint32_t flags = DRM_FB_MODIFIERS::Fit(modifiers, explicitLinear);
+  if (flags && modifiers[0] != DRM_FORMAT_MOD_LINEAR)
+    CLog::LogF(LOGDEBUG, "Using modifier: {}", DRMHELPERS::ModifierToString(modifiers[0]));
 
   int ret = drmModeAddFB2WithModifiers(m_fd, width, height, fb->format, handles, strides, offsets,
                                        modifiers, &fb->fb_id, flags);
@@ -484,16 +485,20 @@ uint32_t CDRMUtils::DrmOpaqueFbGetFromBo(struct gbm_bo* bo)
   handles[0] = gbm_bo_get_handle(bo).u32;
   strides[0] = gbm_bo_get_stride(bo);
 #endif
-  const uint32_t flags = modifiers[0] != DRM_FORMAT_MOD_LINEAR &&
-                                 modifiers[0] != DRM_FORMAT_MOD_INVALID
-                             ? DRM_MODE_FB_MODIFIERS : 0;
+  // Hades: a buffer made without modifiers (DRM_FORMAT_MOD_INVALID) is given none. With INVALID
+  // in its modifiers and no flag the kernel refused this view ("bad fb modifier"), and native
+  // Dolby Vision did not start, where the GUI framebuffer of the same buffer was made by its
+  // second try (DRM_FB_MODIFIERS::Fit(); found by YBLOD on amdgpu)
+  const uint32_t flags = DRM_FB_MODIFIERS::Fit(modifiers);
   const int result = drmModeAddFB2WithModifiers(
       m_fd, gbm_bo_get_width(bo), gbm_bo_get_height(bo), DRM_FORMAT_XRGB8888,
       handles, strides, offsets, modifiers, &fb->opaque_fb_id, flags);
   if (result != 0)
   {
     fb->opaque_fb_id = 0;
-    CLog::LogF(LOGERROR, "Cannot create opaque transport framebuffer: {}", strerror(errno));
+    CLog::LogF(LOGERROR, "Cannot create opaque transport framebuffer: {} (format {:#x}, modifier "
+               "{:#x}, flags {:#x})",
+               strerror(errno), gbm_bo_get_format(bo), modifiers[0], flags);
   }
   return fb->opaque_fb_id;
 }

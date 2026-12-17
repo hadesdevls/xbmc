@@ -13,6 +13,7 @@
 #include "utils/log.h"
 #include "windowing/WinSystem.h"
 #include "windowing/gbm/drm/DRMAtomic.h"
+#include "windowing/gbm/drm/FbModifiers.h"
 
 #include <utility>
 
@@ -153,8 +154,9 @@ uint32_t CVideoLayerBridgeDRMPRIME::CreateFramebuffer(CVideoBufferDRMPRIME* buff
       }
     }
 
-    if (modifier[0] && modifier[0] != DRM_FORMAT_MOD_INVALID)
-      flags = DRM_MODE_FB_MODIFIERS;
+    // Hades: a picture whose buffer has no modifier (DRM_FORMAT_MOD_INVALID) is given none: with
+    // INVALID and no flag the kernel refused its framebuffer (DRM_FB_MODIFIERS::Fit())
+    flags = DRM_FB_MODIFIERS::Fit(modifier);
 
     // add the video frame FB
     ret = drmModeAddFB2WithModifiers(m_DRM->GetFileDescriptor(), buffer->GetWidth(),
