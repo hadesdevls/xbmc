@@ -13,6 +13,7 @@
 #include "Edl.h"
 #include "FileItem.h"
 #include "IVideoPlayer.h"
+#include "SeekLeftOut.h"
 #include "SeekPending.h"
 #include "SubtitleSeekSearch.h"
 #include "VideoOnlyReopen.h"
@@ -524,6 +525,15 @@ protected:
   //! other thread, as before, for up to 500 ms (SynchronizeDemuxer()).
   void PutSeek(const CDVDMsgPlayerSeek::CMode& mode, double targetMs, int64_t offsetMs);
   std::shared_ptr<CSeekPending> m_seekPending = std::make_shared<CSeekPending>();
+  //! Hades: the last inaccurate seek left out while the video of the seek before it was not in
+  //! sync, to targetMs (as GetTime() reports it): kept, to be made once it is (CSeekLeftOut)
+  void KeepSeekLeftOut(CDVDMsgPlayerSeek& msg, double targetMs, double nowMs);
+  //! Hades: the step kept is thrown away, for the reason why, if there is one
+  void DropSeekLeftOut(const char* why);
+  //! Hades: the step kept is made once the video is in sync, or thrown away after waiting too long
+  //! or for a seek asked for after it
+  void ApplySeekLeftOut();
+  CSeekLeftOut m_seekLeftOut;
   void QueueAutoSceneSkip(std::chrono::milliseconds seekTime);
   void MarkCommBreakSkipped(const EDL::Edit& edit, std::chrono::milliseconds seekTime);
   void CheckAutoSceneSkip();

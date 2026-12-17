@@ -225,6 +225,8 @@ public:
   //! Hades: the ticket of a seek that its asker did not wait for (CSeekPending): it goes with the
   //! message
   void SetPending(std::shared_ptr<void> ticket) { m_pending = std::move(ticket); }
+  //! Hades: that ticket, taken from the message, for a step the player keeps (CSeekLeftOut)
+  std::shared_ptr<void> TakePending() { return std::move(m_pending); }
   //! Hades: the offset that the asker of the seek announced (SeekFinished()), which the player
   //! reports again as it handles the seek, instead of 0
   void SetOffset(int64_t offsetMs) { m_offsetMs = offsetMs; }
