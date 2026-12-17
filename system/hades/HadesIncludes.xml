@@ -232,6 +232,10 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.primaries),other)">$ADDON[skin.estuary 31855]</value>
 		<value>$ADDON[skin.estuary 31834]</value>
 	</variable>
+	<variable name="HadesOvAudioOutVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),pcm)">$ADDON[skin.estuary 31821]</value>
+		<value>$VAR[HadesAudioOutVar]</value>
+	</variable>
 	<variable name="HadesOvDVOutVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),native)">$ADDON[skin.estuary 32780]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) + String.IsEqual(Window(Home).Property(hades.dv.hdr10plus),yes)">$ADDON[skin.estuary 32782]</value>
