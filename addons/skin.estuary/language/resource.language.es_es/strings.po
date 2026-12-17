@@ -4861,3 +4861,75 @@ msgstr "Para expertos, y para una pantalla 2,35:1 o 2,39:1 o películas que camb
 msgctxt "#54262"
 msgid "{0} to {1}"
 msgstr "de {0} a {1}"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, row of the video page: the zoom to the active area of a Dolby Vision video (videoplayer.hadesactiveareazoom), what it does now
+msgctxt "#54280"
+msgid "Active area zoom"
+msgstr "Zoom al área activa"
+
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+#. Hades, value of the row "Active area zoom": {0} the area, as "1920x804 (2.39:1)"; {1} how many times larger the picture is drawn, as "1.34"
+msgctxt "#54281"
+msgid "On: {0}, enlarged {1} times"
+msgstr "Activo: {0}, ampliado {1} veces"
+
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+#. Hades, value of the row "Active area zoom": why it does nothing
+msgctxt "#54282"
+msgid "Not used: no level 5 data in this video"
+msgstr "No se aplica: el vídeo no trae datos de nivel 5"
+
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+#. Hades, value of the row "Active area zoom": why it does nothing
+msgctxt "#54283"
+msgid "Not used: the level 5 data do not fit the picture"
+msgstr "No se aplica: los datos de nivel 5 no encajan con la imagen"
+
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+#. Hades, value of the row "Active area zoom": why it does nothing
+msgctxt "#54284"
+msgid "Not needed: the picture has no black bars"
+msgstr "No hace falta: la imagen no tiene barras negras"
+
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+#. Hades, value of the row "Active area zoom": why it does nothing (a 2.39:1 film in a 16:9 picture on a 16:9 TV)
+msgctxt "#54285"
+msgid "Not needed: the screen already shows it as large as it can"
+msgstr "No hace falta: la pantalla ya la muestra tan grande como cabe"
+
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+#. Hades, value of the row "Active area zoom": why it does nothing
+msgctxt "#54286"
+msgid "Not used: the view mode is not Normal"
+msgstr "No se aplica: el modo de vista no es Normal"
+
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+#. Hades, value of the row "Active area zoom": why it does nothing
+msgctxt "#54287"
+msgid "Not used while a disc menu is shown"
+msgstr "No se aplica mientras se ve un menú del disco"
+
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+#. Hades, value of the row "Active area zoom": why it does nothing
+msgctxt "#54288"
+msgid "Not used: the video is 3D or rotated"
+msgstr "No se aplica: el vídeo es 3D o está girado"
+
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+#. Hades, value of the row "Active area zoom": why it does nothing
+msgctxt "#54289"
+msgid "Not used: the active area is under 40 % of the picture"
+msgstr "No se aplica: el área activa es menos del 40 % de la imagen"
+
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+#. Hades, value of the row "Active area zoom": why it does nothing
+msgctxt "#54290"
+msgid "Not used: a measurement found picture in the bars"
+msgstr "No se aplica: una medición vio imagen en las barras"
+
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+#. Hades, value of the row "Active area zoom": a moment while the video changes size
+msgctxt "#54291"
+msgid "Waiting for the next picture"
+msgstr "Esperando a la siguiente imagen"
