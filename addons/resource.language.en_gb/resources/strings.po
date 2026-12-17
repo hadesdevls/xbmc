@@ -29052,3 +29052,51 @@ msgstr ""
 msgctxt "#62877"
 msgid "Where the display has no HDR10+"
 msgstr ""
+
+#. Hades: label of the category "dolbyvision" (System); translated in Estuary (#55700)
+#: system/settings/settings.xml
+msgctxt "#63700"
+msgid "Dolby Vision"
+msgstr ""
+
+#. Hades: help of the category "dolbyvision"; translated in Estuary (#55701)
+#: system/settings/settings.xml
+msgctxt "#63701"
+msgid "How Dolby Vision videos go out: to a TV that takes Dolby Vision, as HDR10 to a display that does not, and other HDR videos sent as Dolby Vision."
+msgstr ""
+
+#. Hades: label of the category "hdr" (System); translated in Estuary (#55702)
+#: system/settings/settings.xml
+msgctxt "#63702"
+msgid "HDR"
+msgstr ""
+
+#. Hades: help of the category "hdr"; translated in Estuary (#55703)
+#: system/settings/settings.xml
+msgctxt "#63703"
+msgid "Whether the HDR of the display is used, how HDR videos are turned into SDR, how bright the menus are in HDR, and what the graphics card sends to the display."
+msgstr ""
+
+#. Hades: label of the category "projector" (System); translated in Estuary (#55704)
+#: system/settings/settings.xml
+msgctxt "#63704"
+msgid "Projector"
+msgstr ""
+
+#. Hades: help of the category "projector"; translated in Estuary (#55705)
+#: system/settings/settings.xml
+msgctxt "#63705"
+msgid "Control of a home-cinema projector over the network: the lens memory by the shape of the picture, and the picture mode by the kind of video."
+msgstr ""
+
+#. Hades: label of the category "picturecalibration" (System); translated in Estuary (#55706)
+#: system/settings/settings.xml
+msgctxt "#63706"
+msgid "Picture calibration"
+msgstr ""
+
+#. Hades: help of the category "picturecalibration"; translated in Estuary (#55707)
+#: system/settings/settings.xml
+msgctxt "#63707"
+msgid "A 3D LUT made by a calibration program for this display, applied as the last step of the picture."
+msgstr ""
