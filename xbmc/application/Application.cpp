@@ -1608,8 +1608,17 @@ void CApplication::FrameMove(bool processEvents, bool processGUI)
       if (!appPlayer->IsPlayingVideo() || appPlayer->IsPausedPlayback())
         max_sleep = 80;
       unsigned int sleepTime = std::max(static_cast<unsigned int>(2), std::min(m_ProcessedExternalCalls >> 2, max_sleep));
+      const auto opened = std::chrono::steady_clock::now();
       KODI::TIME::Sleep(std::chrono::milliseconds(sleepTime));
       m_frameMoveGuard.lock();
+      // Hades diagnostics: how long the interface waited for add-ons here (the sleep, and the call
+      // that held the guard when it ended)
+      const long long waited = std::chrono::duration_cast<std::chrono::milliseconds>(
+                                   std::chrono::steady_clock::now() - opened)
+                                   .count();
+      m_fluency.addonEntries++;
+      m_fluency.addonMs += waited;
+      m_fluency.addonLongestMs = std::max(m_fluency.addonLongestMs, waited);
       m_ProcessedExternalDecay = 5;
     }
     if (m_ProcessedExternalDecay && --m_ProcessedExternalDecay == 0)
@@ -1680,6 +1689,9 @@ namespace
 // window, a change of the display mode, the audio engine, the storage).
 // (300 ms: Kodi itself waits 100 to 220 ms for a job before it shows the busy dialog)
 constexpr auto SLOW_PASS = std::chrono::milliseconds(300);
+// For the line of the last minute (CApplication::ReportFluency()): three frames at 60 Hz
+constexpr auto FLUENCY_PASS = std::chrono::milliseconds(50);
+constexpr auto FLUENCY_PERIOD = std::chrono::seconds(60);
 
 long long PassMs(std::chrono::steady_clock::duration d)
 {
@@ -1715,10 +1727,63 @@ bool CApplication::SlowPassReportDue(std::chrono::steady_clock::time_point now,
   return true;
 }
 
+void CApplication::CountPassForFluency(std::chrono::steady_clock::time_point now,
+                                       std::chrono::steady_clock::duration took)
+{
+  ReportFluency(now);
+  if (took < FLUENCY_PASS)
+    return;
+  // (the loop is paced by the frames of a video that plays: they have their own figures)
+  const auto appPlayer = GetComponent<CApplicationPlayer>();
+  if (appPlayer && appPlayer->IsPlayingVideo())
+    return;
+
+  m_fluency.slowPasses++;
+  if (took >= 2 * FLUENCY_PASS)
+    m_fluency.verySlowPasses++;
+  if (const long long ms = PassMs(took); ms > m_fluency.longestMs)
+  {
+    m_fluency.longestMs = ms;
+    m_fluency.longestWindows = PassWindows();
+  }
+}
+
+void CApplication::ReportFluency(std::chrono::steady_clock::time_point now)
+{
+  if (m_fluency.since == std::chrono::steady_clock::time_point{})
+  {
+    m_fluency.since = now;
+    return;
+  }
+  if (now - m_fluency.since < FLUENCY_PERIOD)
+    return;
+
+  unsigned int merged = 0;
+  if (m_pMsgHandling)
+  {
+    merged = m_pMsgHandling->m_motionsMerged;
+    m_pMsgHandling->m_motionsMerged = 0;
+  }
+  if (m_fluency.slowPasses > 0 || m_fluency.addonMs >= 250)
+    CLog::Log(LOGINFO,
+              "GUI: in the last {} s, {} passes took 50 ms or more with no video playing ({} of "
+              "them 100 ms or more; the longest {} ms, window {}); the interface let add-ons call "
+              "into it {} times, for {} ms (the longest {} ms); {} motions of the mouse were left "
+              "for the one that followed them",
+              std::chrono::duration_cast<std::chrono::seconds>(now - m_fluency.since).count(),
+              m_fluency.slowPasses, m_fluency.verySlowPasses, m_fluency.longestMs,
+              m_fluency.longestWindows.empty() ? "none" : m_fluency.longestWindows,
+              m_fluency.addonEntries, m_fluency.addonMs, m_fluency.addonLongestMs, merged);
+
+  m_fluency = {};
+  m_fluency.since = now;
+}
+
 void CApplication::ReportFrameGap(std::chrono::steady_clock::time_point now,
                                   std::chrono::steady_clock::duration gap,
                                   const char* where)
 {
+  CountPassForFluency(now, gap);
   if (gap < SLOW_PASS || !SlowPassReportDue(now, gap))
     return;
 
@@ -1769,6 +1834,7 @@ void CApplication::EndPass(std::chrono::steady_clock::time_point start,
     return;
   }
 
+  CountPassForFluency(now, now - start);
   if (now - start < SLOW_PASS || !SlowPassReportDue(now, now - start))
     return;
 
