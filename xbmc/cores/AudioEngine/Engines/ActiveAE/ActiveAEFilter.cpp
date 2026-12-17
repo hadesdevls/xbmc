@@ -288,7 +288,13 @@ int CActiveAEFilter::ProcessFilter(uint8_t **dst_buffer, int dst_samples, uint8_
       return -1;
     }
 
-    m_SamplesOut = outFrame->pts;
+    // the frames that the filter gave so far: atempo stamps each frame it gives with the number of
+    // its first one (counted from 0 in 1/rate: the source starts at pts 0, CreateFilterGraph()),
+    // so they end where this one ends. Its own frames are counted on their own while they are
+    // handed out (GetBufferedSamples()); with the pts alone, the frame in hand was counted inside
+    // the filter as well, and every buffer of a stream through atempo was stamped a frame early
+    // (50 ms at 48 kHz): the sync by resampling read the sound 50 ms behind where it played.
+    m_SamplesOut = outFrame->pts + outFrame->nb_samples;
 
     if (m_needConvert)
     {
