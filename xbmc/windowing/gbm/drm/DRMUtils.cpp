@@ -1690,7 +1690,8 @@ bool CDRMUtils::PlanOutputMove(CDRMConnector* connector, OutputMove& move, std::
     return false;
   }
 
-  // A CRTC that can drive it: the one in use, where it can (what shows Kodi stays then)
+  // A CRTC that can drive it: the one in use, where it can (what shows Kodi stays then), else one
+  // that is off, else one whose display the commit of the move takes off it (MoveCrtc())
   uint32_t possible = 0;
   const std::vector<uint32_t> encoders = connector->GetEncoderIds();
   for (const auto& encoder : m_encoders)
@@ -1698,8 +1699,14 @@ bool CDRMUtils::PlanOutputMove(CDRMConnector* connector, OutputMove& move, std::
     if (std::ranges::find(encoders, encoder->GetEncoderId()) != encoders.end())
       possible |= encoder->GetPossibleCrtcsMask();
   }
-  const int crtcIndex =
-      MoveCrtc(possible, static_cast<int>(m_crtc->GetOffset()), static_cast<int>(m_crtcs.size()));
+  uint32_t active = 0;
+  for (std::size_t i = 0; i < m_crtcs.size() && i < 32; ++i)
+  {
+    if (m_crtcs[i]->GetPropertyValue("ACTIVE").value_or(0) != 0)
+      active |= uint32_t{1} << i;
+  }
+  const int crtcIndex = MoveCrtc(possible, static_cast<int>(m_crtc->GetOffset()),
+                                 static_cast<int>(m_crtcs.size()), active);
   if (crtcIndex < 0)
   {
     why = "no CRTC of the device can drive it";
