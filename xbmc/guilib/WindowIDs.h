@@ -62,6 +62,9 @@
 #define WINDOW_DIALOG_PLAYER_CONTROLS     10114
 #define WINDOW_DIALOG_SEEK_BAR            10115
 #define WINDOW_DIALOG_PLAYER_PROCESS_INFO 10116
+//! Hades: the player information of Hades in any skin (CGUIDialogHadesPlayerInfo); an id that Kodi does
+//! not use
+#define WINDOW_DIALOG_HADES_PLAYER_INFO 10199
 #define WINDOW_DIALOG_MUSIC_OSD           10120
 #define WINDOW_DIALOG_VIS_SETTINGS        10121
 #define WINDOW_DIALOG_VIS_PRESET_LIST     10122

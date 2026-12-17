@@ -319,4 +319,10 @@
       <black>PlayerProcessInfo</black>
     </gamepad>
   </PlayerProcessInfo>
+  <!-- Hades: the player information of Hades (CGUIDialogHadesPlayerInfo) -->
+  <hadesplayerinfo>
+    <gamepad>
+      <black>PlayerProcessInfo</black>
+    </gamepad>
+  </hadesplayerinfo>
 </keymap>

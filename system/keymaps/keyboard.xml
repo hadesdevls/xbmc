@@ -921,6 +921,12 @@
       <o>PlayerProcessInfo</o>
     </keyboard>
   </PlayerProcessInfo>
+  <!-- Hades: the player information of Hades (CGUIDialogHadesPlayerInfo) -->
+  <hadesplayerinfo>
+    <keyboard>
+      <o>PlayerProcessInfo</o>
+    </keyboard>
+  </hadesplayerinfo>
   <TextViewer>
     <keyboard>
       <t>ToggleFont</t>
