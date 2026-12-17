@@ -27,6 +27,7 @@
 #include "drm/DRMMonitorConfirm.h"
 #include "drm/DRMWake.h"
 #include "drm/DVBridgeLink.h"
+#include "drm/DetectedProperty.h"
 #ifdef HAVE_DVBRIDGE
 #include "DVEndOfStream.h"
 #include "OutputFormat.h"
@@ -1696,6 +1697,8 @@ bool CWinSystemGbm::DVTurnedOff() const
 // output is taken: the setting for it is shown where the connector has the property
 void CWinSystemGbm::ReadDVConverterOutput(CDRMConnector& connector)
 {
+  // (the output was just read, its display probed: read from the kernel again)
+  CDetectedProperty::DisplayLooked();
   const auto verdict = COutputHandover::ConverterVerdict(connector);
   m_dvConverterChoice = verdict.has_value();
   if (!verdict)
@@ -1963,7 +1966,9 @@ bool CWinSystemGbm::DVNewVideo()
       CLog::Log(LOGINFO, "DVBridge: native Dolby Vision output is {} in the settings",
                 now ? "turned off" : "turned on");
   }
-  // Hades: and Dolby Vision through the converter of the board
+  // Hades: and Dolby Vision through the converter of the board (and what the kernel says of the
+  // converter behind the port, read again with this video: CDetectedProperty)
+  CDetectedProperty::DisplayLooked();
   {
     const int before = m_dvConverterUse;
     m_dvConverterUse = -1;
@@ -2116,6 +2121,9 @@ bool CWinSystemGbm::CheckDisplayChange(bool& another)
       how == CDisplayLook::Read::PROBE
           ? drmModeGetConnector(m_DRM->GetFileDescriptor(), *connector->GetConnectorId())
           : drmModeGetConnectorCurrent(m_DRM->GetFileDescriptor(), *connector->GetConnectorId());
+  // (a probe runs the detect of the kernel, which writes what it finds behind the port)
+  if (how == CDisplayLook::Read::PROBE)
+    CDetectedProperty::DisplayLooked();
   if (!probed)
     return false;
   const uint32_t edidProperty = connector->GetPropertyId("EDID");
@@ -2998,6 +3006,8 @@ void CWinSystemGbm::RefreshModes()
   // i915 read its state and its EDID again, amdgpu reports what its hot-plug handling found
   drmModeConnector* probed =
       drmModeGetConnector(drm->GetFileDescriptor(), *connector->GetConnectorId());
+  // (the probe ran the detect of the kernel, which writes what it finds behind the port)
+  CDetectedProperty::DisplayLooked();
   if (!probed)
   {
     CLog::Log(LOGWARNING,
