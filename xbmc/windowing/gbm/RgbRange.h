@@ -27,14 +27,14 @@ namespace GBM
  * drivers with "Broadcast RGB" compress the range themselves at "Automatic" in some modes:
  * - i915 and xe (intel_hdmi_limited_color_range(), intel_dp_limited_color_range()): limited range
  *   on every CTA mode of an HDMI sink but 640x480, whether the sink can select the range or not;
- * - amdgpu (Linux 7.3 with linux-9971 and linux-9983, rgb_output_is_limited_range()): limited
+ * - amdgpu (Linux 7.3 with linux-9944 and linux-9955, rgb_output_is_limited_range()): limited
  *   range on the CTA modes of an HDMI sink that cannot select the range (no QS), full range on one
  *   that can, such as the LG C5.
  * With Kodi's setting on, the picture was then compressed twice on Intel at every TV mode (raised
  * blacks, dull whites), and twice on AMD for a TV without QS; on AMD with a TV with QS it went out
  * in 16-235 while the AVI InfoFrame said full range. Only RGB is concerned: the drivers make their
  * YCbCr output limited range from the full range of the framebuffer, so Kodi's 16-235 was
- * compressed twice there too (HDR in YCbCr 4:2:0 or 4:2:2, linux-9966 to linux-9972).
+ * compressed twice there too (HDR in YCbCr 4:2:0 or 4:2:2, linux-9939 to linux-9945).
  *
  * Where the connector has the property with its "Limited 16:235" value, Kodi's setting asks the
  * driver for it, and Kodi draws full range once the kernel has it (KodiCompresses()): the driver

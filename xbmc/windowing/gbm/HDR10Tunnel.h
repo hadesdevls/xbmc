@@ -17,14 +17,14 @@ namespace KODI::WINDOWING::GBM
 /*!
  * \brief Hades: when HDR is sent over the tunnel as YCbCr 4:2:2 at 12 bits
  * (DVBRIDGE_HDR10_TUNNEL_LAB,
- *        linux-9932 to 9934), and why not
+ *        linux-9973 to 9975), and why not
  *
  * The tunnel carries the picture packed as YCbCr 4:2:2 at 12 bits in RGB 8 bpc pixels, which the
  * display reads as HDR in 4:2:2 (the AVI InfoFrame says so, and the HDR static metadata goes with
  * it). It is for what the ordinary output cannot carry as well: HDR over HDMI 2.0 at 3840x2160 50
  * and 60 Hz, where the link does not fit RGB at 10 bits and the driver sends RGB at 8 bits or YCbCr
- * 4:2:0 at 10 (linux-9966, 9968, 9969). Where the driver itself sends 4:2:2 at 10 bits or more
- * (amdgpu on DCN that can, linux-9972), or RGB at 10 or 12 (any other mode), the ordinary output is
+ * 4:2:0 at 10 (linux-9939, 9941, 9942). Where the driver itself sends 4:2:2 at 10 bits or more
+ * (amdgpu on DCN that can, linux-9945), or RGB at 10 or 12 (any other mode), the ordinary output is
  * as good or better and the tunnel is not used.
  *
  * Fail closed: the format of the ordinary output must be known (DVBRIDGE_LINK_FORMAT, asked with a

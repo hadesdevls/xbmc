@@ -30,7 +30,7 @@ using namespace UTILS;
 namespace
 {
 // The Dolby VSVDB, read from the raw EDID with the rule of the kernel backends (amdgpu's
-// amdgpu_dm_dvbridge_edid_standard() and, since linux-9965, i915's intel_dv_lab_edid(), which a
+// amdgpu_dm_dvbridge_edid_standard() and, since linux-9938, i915's intel_dv_lab_edid(), which a
 // host test compares with this function) so that Kodi and the kernel take the same displays: every
 // block (an HDMI Forum EEODB may make the EDID longer than its extension count) and exactly one
 // Dolby VSVDB. libdisplay-info gives neither the length of a version 1 block nor its whole

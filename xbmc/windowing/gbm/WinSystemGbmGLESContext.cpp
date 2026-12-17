@@ -3861,7 +3861,7 @@ void CWinSystemGbmGLESContext::DVPlusMidVideo(bool wasSending, bool sends)
     return;
   if (!sends)
   {
-    // (linux-9982 and nvidia-open-kernel-modules-9050: i915, xe and NVKMS keep the CTA VIC that
+    // (linux-9954 and nvidia-open-kernel-modules-9050: i915, xe and NVKMS keep the CTA VIC that
     // HDR10+ put in the AVI InfoFrame until the next change of mode; amdgpu changes nothing else)
     CLog::Log(LOGINFO,
               "DVBridge: HDR10+ ends in the middle of the video (the output chosen for it): "

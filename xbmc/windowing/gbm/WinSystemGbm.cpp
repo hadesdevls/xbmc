@@ -1557,7 +1557,7 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
              "(it has no DVBRIDGE_DV_HDMI14B_LAB or NV_HDMI_DV_HDMI14B)";
   }
   // (Hades: i915/xe take the Dolby Vision blocks of the rule of SupportsStandardDolbyVision() since
-  // linux-9965, as amdgpu does: no more "driveredid" here for them. The code still comes from
+  // linux-9938, as amdgpu does: no more "driveredid" here for them. The code still comes from
   // the driver when it refuses for its EDID: DVBRIDGE::REFUSED::Code().)
   // (Hades: not for Low-Latency, whose AVI InfoFrame says YCbCr 4:2:2 in the limited range)
   // (Hades: on every backend: the AVI InfoFrame of the tunnel says full range RGB, which is not the
