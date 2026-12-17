@@ -12,8 +12,11 @@
 #include "ServiceBroker.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
-#include "dialogs/GUIDialogBusy.h"
 #include "dialogs/GUIDialogKaiToast.h"
+#include "dialogs/GUIDialogProgress.h"
+#include "guilib/GUIComponent.h"
+#include "guilib/GUIWindowManager.h"
+#include "guilib/WindowIDs.h"
 #include "guilib/GUIUtils.h"
 #include "messaging/helpers/DialogHelper.h"
 #include "messaging/helpers/DialogOKHelper.h"
@@ -28,6 +31,7 @@
 #include "utils/Variant.h"
 #include "utils/log.h"
 
+#include <algorithm>
 #include <chrono>
 #include <mutex>
 
@@ -158,6 +162,7 @@ CProjectorControl::~CProjectorControl()
   if (const auto settings = SettingsNow())
     settings->GetSettingsManager()->UnregisterCallback(this);
   m_bStop = true;
+  m_testStop = true;
   m_wake.Set();
   StopThread(true);
   SetBarsWanted(false);
@@ -213,7 +218,8 @@ void CProjectorControl::Process()
   }
 }
 
-std::unique_ptr<CSession> CProjectorControl::MakeSession(const Config& config)
+std::unique_ptr<CSession> CProjectorControl::MakeSession(const Config& config,
+                                                         const std::atomic<bool>* stop)
 {
   const std::string prefix =
       StringUtils::Format("Projector: {} {}: ", BrandName(config.brand), config.address);
@@ -221,7 +227,8 @@ std::unique_ptr<CSession> CProjectorControl::MakeSession(const Config& config)
       config.brand, config.address, DefaultPort(config.brand), config.password,
       [](const std::string& data)
       { return KODI::UTILITY::CDigest::Calculate(KODI::UTILITY::CDigest::Type::SHA256, data); },
-      [prefix](const std::string& line) { CLog::Log(LOGINFO, "{}{}", prefix, line); }, &m_bStop);
+      [prefix](const std::string& line) { CLog::Log(LOGINFO, "{}{}", prefix, line); },
+      stop ? stop : &m_bStop);
   session->PreferHashedPassword(m_hashed);
   return session;
 }
@@ -271,21 +278,21 @@ void CProjectorControl::Tick()
   m_configRead = true;
   SetBarsWanted(config.brand != Brand::NONE && config.lens);
 
-  const bool testAsked = m_testAsked.exchange(false);
+  const unsigned int testAsked = m_testAsked.exchange(0);
   const Address address = ReadAddress(config.address);
   const bool allowed = config.brand != Brand::NONE && address.valid &&
                        (address.home || config.address == config.confirmed);
   if (testAsked)
   {
-    if (!allowed)
+    const std::string text = !allowed ? (config.brand == Brand::NONE || !address.valid
+                                             ? Text(62761)
+                                             : Fill(Text(62760), config.address))
+                                      : RunTest(config);
     {
       std::lock_guard lock(m_testLock);
-      m_testText = config.brand == Brand::NONE || !address.valid
-                       ? Text(62761)
-                       : Fill(Text(62760), config.address);
+      m_testText = text;
+      m_testDoneNumber = testAsked;
     }
-    else
-      RunTest(config);
     m_testDone.Set();
   }
   if (!allowed)
@@ -344,10 +351,11 @@ void CProjectorControl::Tick()
   Publish();
 }
 
-void CProjectorControl::RunTest(const Config& config)
+std::string CProjectorControl::RunTest(const Config& config)
 {
   CLog::Log(LOGINFO, "Projector: test of the connection");
-  auto session = MakeSession(config);
+  // (stopped where the user cancels it, or the settings no longer wait for it)
+  auto session = MakeSession(config, &m_testStop);
   Result result = session->Open();
   Power power = Power::UNKNOWN;
   std::string model;
@@ -397,8 +405,7 @@ void CProjectorControl::RunTest(const Config& config)
   }
   CLog::Log(LOGINFO, "Projector: test: {}{}{}", FailureName(result.failure),
             result.detail.empty() ? "" : ": ", result.detail);
-  std::lock_guard lock(m_testLock);
-  m_testText = text;
+  return text;
 }
 
 void CProjectorControl::Send(
@@ -650,15 +657,71 @@ void CProjectorControl::OnSettingAction(const std::shared_ptr<const CSetting>& s
   if (!setting || setting->GetId() != CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORTEST)
     return;
   // the test runs on the thread of the control, which is the only one that talks to the projector
-  // (a JVC takes one connection at a time); the settings wait for it under the busy dialog
+  // (a JVC takes one connection at a time). The thread may be waiting for a lens that moves (up to a
+  // minute): the settings wait for the test with a progress that the user can cancel, and for
+  // TestWaitMs() at most; a test that is not waited for any more is taken back, or stopped
+  const unsigned int number = ++m_testNumber;
+  m_testStop = false;
   m_testDone.Reset();
-  m_testAsked = true;
+  m_testAsked = number;
   m_wake.Set();
-  CGUIDialogBusy::WaitOnEvent(m_testDone, 100, false);
-  std::string text;
+  const int limitMs = TestWaitMs(Timeouts());
+  const auto start = std::chrono::steady_clock::now();
+  auto* progress = CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogProgress>(
+      WINDOW_DIALOG_PROGRESS);
+  if (progress)
   {
-    std::lock_guard lock(m_testLock);
-    text = m_testText;
+    progress->SetHeading(CVariant{Text(62750)});
+    progress->SetText(CVariant{Text(62770)});
+    progress->SetCanCancel(true);
+    progress->ShowProgressBar(true);
+    progress->SetPercentage(0);
+    progress->Open();
+  }
+  std::string text;
+  bool done = false;
+  bool cancelled = false;
+  for (;;)
+  {
+    if (m_testDone.Wait(100ms))
+    {
+      std::lock_guard lock(m_testLock);
+      if (m_testDoneNumber == number)
+      {
+        text = m_testText;
+        done = true;
+        break;
+      }
+    }
+    const auto elapsedMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+                               std::chrono::steady_clock::now() - start)
+                               .count();
+    if (progress)
+    {
+      progress->SetPercentage(static_cast<int>(std::min<int64_t>(100, elapsedMs * 100 / limitMs)));
+      progress->Progress();
+      if (progress->IsCanceled())
+      {
+        cancelled = true;
+        break;
+      }
+    }
+    if (elapsedMs >= limitMs)
+      break;
+  }
+  if (progress)
+    progress->Close();
+  if (!done)
+  {
+    unsigned int asked = number;
+    const bool takenBack = m_testAsked.compare_exchange_strong(asked, 0);
+    m_testStop = true;
+    CLog::Log(LOGINFO, "Projector: test of the connection {} ({})",
+              cancelled ? "cancelled by the user" : "not answered in time",
+              takenBack ? "not begun" : "stopped");
+    if (cancelled)
+      return;
+    text = Fill(Text(62771), BrandName(BrandSet()), std::to_string(limitMs / 1000));
   }
   KODI::MESSAGING::HELPERS::ShowOKDialogText(CVariant{Text(62750)}, CVariant{text});
 }
