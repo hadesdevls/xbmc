@@ -67,6 +67,8 @@ struct dvbridge_scene_map_picture {
 struct dvbridge_scene_map {
     bool present;      /* a scene is being mapped by */
     unsigned max;      /* the brightest the mapping was given last (codes) */
+    bool at_peak;      /* ... and it is the static peak: the picture is mapped by the static metadata themselves,
+                        * byte for byte as without the setting (dvbridge_plain::scene) */
     unsigned avg;      /* the average of the scene as measured on its first picture, held for the scene (codes): for
                         * a dynamic target (videoscreen.hadeshdr10brightness), which the average moves; that of the
                         * scene before where this one ends within the pictures measured after its first; always
@@ -85,7 +87,8 @@ void dvbridge_scene_map_reset(struct dvbridge_scene_map *s);
 unsigned dvbridge_scene_map_peak_code(float nits);
 
 /* What the picture presented now is mapped by. Out: true and the brightest to map from, PQ in (0, 1]; false: none
- * (the static metadata). */
+ * (the static metadata). Held at the static peak (s->at_peak), the brightest is the peak itself, and the picture is
+ * mapped by the static metadata. */
 bool dvbridge_scene_map_next(struct dvbridge_scene_map *s, const struct dvbridge_scene_map_picture *picture,
                              float *max_out);
 
