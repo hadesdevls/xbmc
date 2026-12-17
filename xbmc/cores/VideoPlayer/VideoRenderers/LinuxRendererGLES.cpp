@@ -277,7 +277,8 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     CLog::Log(LOGERROR, "DVBridge: native output initialization rejected; using the ordinary output");
     if (window)
     {
-      window->DisableNativeDVOutput("native output initialization was rejected");
+      window->DisableNativeDVOutput("native output initialization was rejected",
+                                    window->DVBeginRejectedCode());
       window->SetDVBridgeRendererNative(false);
     }
     m_dvRequested = false;

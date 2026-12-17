@@ -1805,21 +1805,22 @@ int CWinSystemGbmGLESContext::VideoOutputBitDepth(const VideoPicture* picture) c
              : CWinSystemGbmEGLContext::VideoOutputBitDepth(picture);
 }
 
-bool CWinSystemGbmGLESContext::DVBridgeBeginRejected(const char* stage)
+bool CWinSystemGbmGLESContext::DVBridgeBeginRejected(const char* stage, const std::string& detail)
 {
   const auto now = std::chrono::duration_cast<std::chrono::milliseconds>(
       std::chrono::steady_clock::now().time_since_epoch()).count();
   if (m_dvBeginFailures.Record(now))
     CLog::Log(LOGERROR,
               "DVBridge: native output not started stage={} failures={} output={}x{} "
-              "bit_depth={} gles3={}",
+              "bit_depth={} gles3={}{}",
               stage, m_dvBeginFailures.Count(), m_nWidth, m_nHeight, GetOutputBitDepth(),
-              m_renderableType == EGL_OPENGL_ES3_BIT);
+              m_renderableType == EGL_OPENGL_ES3_BIT, detail.empty() ? "" : ": " + detail);
   return false;
 }
 
 bool CWinSystemGbmGLESContext::BeginDVBridge()
 {
+  m_dvBeginCode = "";
   if (NativeDVOutputDisabled())
     return DVBridgeBeginRejected("disabled-after-a-failure");
   if (m_nWidth != 3840 || m_nHeight != 2160 || GetOutputBitDepth() != 8 ||
@@ -1841,7 +1842,12 @@ bool CWinSystemGbmGLESContext::BeginDVBridge()
   // (a bridge kept from an earlier native output: the window surface may be another one)
   m_dvBridge->UpdateScanout();
   if (!m_dvState.Captured() && !m_dvState.Capture(*drm, EndedStereoInfoFrame()))
-    return DVBridgeBeginRejected("output-state-capture");
+  {
+    // Hades: what the output lacks, in the log, and a reason of its own on the Dolby Vision page of
+    // the player information (DVBeginRejectedCode())
+    m_dvBeginCode = "capture";
+    return DVBridgeBeginRejected("output-state-capture", m_dvState.CaptureFailure());
+  }
   // Hades: the end of the HDR signalling of the video before still waits (CModeChangeHold, STOP):
   // what the capture kept to put back is what the screen has, not what Kodi has asked for since,
   // which goes back after it when native output ends. The transport frames carry what the end

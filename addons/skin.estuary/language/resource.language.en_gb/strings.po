@@ -2205,6 +2205,12 @@ msgctxt "#31919"
 msgid "decoded by the processor (VAAPI could not)"
 msgstr ""
 
+#: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page of the player information: the graphics driver does not offer something that native output needs on this output (a property of the connector, or another plane is in use); the log says what
+msgctxt "#31930"
+msgid "the driver lacks something DV needs (see the log)"
+msgstr ""
+
 #: /xml/DialogPlayerProcessInfo.xml
 #. Reason: the refresh rate is not adjusted to the video and stays at one that native output does not go to
 msgctxt "#31940"

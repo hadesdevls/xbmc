@@ -812,6 +812,7 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),driveredid)">$LOCALIZE[31894]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),refused)">$LOCALIZE[31895]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),nomode)">$LOCALIZE[31896]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),capture)">$LOCALIZE[31930]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),vaapioff)">$LOCALIZE[31917]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),vaapicodec)">$LOCALIZE[31918]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),software)">$LOCALIZE[31919]</value>

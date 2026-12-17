@@ -115,7 +115,9 @@ public:
   //! Stop using native Dolby Vision output after a failure, until a later video tries it again:
   //! the next one after a first failure, then the one after 2, 4 and at most 8 videos, or the next
   //! one if the display changed (see DVNewVideo). Nothing enables it again during a video.
-  void DisableNativeDVOutput(const char* reason);
+  //! Hades: \param code the reason code of the player information when the driver said nothing of
+  //! a refusal (NativeDVOutputReason()), as "capture"; "failed" without one
+  void DisableNativeDVOutput(const char* reason, const char* code = nullptr);
   bool NativeDVOutputDisabled() const { return m_dvDisabled.load(); }
   //! A new video starts, before its input and streams open (VideoPlayer): the display is looked at
   //! again and, when it changed, native output disabled by a failure is tried with this video. Only
@@ -142,7 +144,8 @@ public:
   //! (the driver does not take the display's Dolby Vision block), nomode (no 3840x2160 mode at 24
   //! to 60 Hz on this output), refresh (the refresh rate is not adjusted to the video, and the one
   //! set is not one of the transport), and, in place of failed when the driver said why it refused
-  //! (DVBRIDGE::REFUSED::Code()): sink, frl, link, rate, output or refused.
+  //! (DVBRIDGE::REFUSED::Code()): sink, frl, link, rate, output or refused; or capture (the output
+  //! lacks something that native output needs: CDVBridgeState::Capture()).
   std::string NativeDVOutputReason() const;
   //! The Dolby Vision support the display advertises: standard, invalid (a Dolby Vision block that
   //! is not read: an EDID block that is not valid, or several), legacy (Dolby Vision Standard in an
