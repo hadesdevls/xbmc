@@ -6,12 +6,17 @@
  *  See LICENSES/README.md for more information.
  */
 /* Hades: the GPU programs that libplacebo makes, kept in a file from one session to the next. */
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE 1 /* mkostemps() */
+#endif
 #include "dvbridge_cache.h"
 #include <errno.h>
+#include <fcntl.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 struct dvbridge_shader_cache {
@@ -86,11 +91,54 @@ static bool well_formed(const unsigned char *data, size_t length, size_t max_byt
     return at == length;
 }
 
+/* What is read of a file: what the cache may hold and the headers of its entries, at most. The
+ * programs are some kilobytes each, so their headers, 24 bytes and the padding, are well within half
+ * of that again and 64 KiB. */
+static size_t most_to_read(size_t max_bytes)
+{
+    return max_bytes + max_bytes / 2 + 65536;
+}
+
+/* The file that fd is open on, whole: exactly the length that fstat() told, then its end. A file that
+ * grows or shrinks meanwhile is not whole. */
+static bool read_whole(int fd, unsigned char *data, size_t length)
+{
+    size_t got = 0;
+    for (;;) {
+        const ssize_t n = read(fd, data + got, length + 1 - got);
+        if (n < 0 && errno == EINTR)
+            continue;
+        if (n < 0)
+            return false;
+        if (n == 0)
+            return got == length;
+        got += (size_t)n;
+        if (got > length)
+            return false;
+    }
+}
+
+static bool write_whole(int fd, const unsigned char *data, size_t length)
+{
+    while (length) {
+        const ssize_t n = write(fd, data, length);
+        if (n < 0 && errno == EINTR)
+            continue;
+        if (n <= 0)
+            return false;
+        data += n;
+        length -= (size_t)n;
+    }
+    return true;
+}
+
 struct dvbridge_shader_cache *dvbridge_shader_cache_open(const char *path, size_t max_bytes, pl_log log)
 {
     struct dvbridge_shader_cache *c = calloc(1, sizeof(*c));
     if (!c)
         return NULL;
+    if (max_bytes > DVBRIDGE_SHADER_CACHE_MOST)
+        max_bytes = DVBRIDGE_SHADER_CACHE_MOST;
     c->path = strdup(path ? path : "");
     c->max_bytes = max_bytes;
     /* Hades: no object of more than a quarter of it: libplacebo keeps its tables in the cache too
@@ -106,29 +154,40 @@ struct dvbridge_shader_cache *dvbridge_shader_cache_open(const char *path, size_
     }
     if (!c->path[0])
         return c;
-    FILE *f = fopen(c->path, "rb");
-    if (!f)
+    /* No link is followed, and nothing that is not a regular file is read: a FIFO would block the
+     * read (and its opening, without O_NONBLOCK), a device would not end. Such a thing, or a link, is
+     * not a file that this writes, and it is deleted, as a file that does not hold is. */
+    const int fd = open(c->path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK | O_NOCTTY);
+    if (fd < 0) {
+        if (errno == ELOOP)
+            remove(c->path);
         return c;
-    /* The whole file, of what the cache may hold and its headers at most */
-    const size_t most = max_bytes + max_bytes / 2 + 65536;
-    unsigned char *data = malloc(most + 1);
-    size_t length = data ? fread(data, 1, most + 1, f) : 0;
-    const bool read_whole = data && !ferror(f) && length <= most;
-    fclose(f);
-    if (read_whole && well_formed(data, length, max_bytes)) {
-        const int taken = pl_cache_load(c->cache, data, length);
-        c->loaded = taken > 0 ? taken : 0;
-        /* (what was not taken, with a checksum that does not match, makes the file differ from
-         * the cache: it is written anew without it the next time) */
-        if (c->loaded == (int)read_u32(data + 12))
-            c->on_disk = state_of(c->cache);
-        else
-            c->on_disk = (struct state){0, -1, 0};
-    } else if (data) {
-        /* not a file that this writes, or not whole: it is written anew */
-        remove(c->path);
     }
-    free(data);
+    struct stat st;
+    bool taken = false, keep = false;
+    if (fstat(fd, &st) == 0 && S_ISREG(st.st_mode) && st.st_size >= 0 &&
+        (uint64_t)st.st_size <= most_to_read(max_bytes)) {
+        const size_t length = (size_t)st.st_size;
+        unsigned char *data = malloc(length + 1);
+        /* (no memory: nothing is taken, and the file is not to blame) */
+        keep = !data;
+        if (data && read_whole(fd, data, length) && well_formed(data, length, max_bytes)) {
+            const int loaded = pl_cache_load(c->cache, data, length);
+            c->loaded = loaded > 0 ? loaded : 0;
+            /* (what was not taken, with a checksum that does not match, makes the file differ from
+             * the cache: it is written anew without it the next time) */
+            if (c->loaded == (int)read_u32(data + 12))
+                c->on_disk = state_of(c->cache);
+            else
+                c->on_disk = (struct state){0, -1, 0};
+            taken = true;
+        }
+        free(data);
+    }
+    close(fd);
+    /* not a file that this writes, or not whole: it is written anew */
+    if (!taken && !keep)
+        remove(c->path);
     return c;
 }
 
@@ -174,24 +233,33 @@ int dvbridge_shader_cache_save(struct dvbridge_shader_cache *c)
         free(data);
         return -1;
     }
-    const size_t name = strlen(c->path) + 32;
+    /* Into a file of its own beside it, which takes its name when whole. mkostemps() makes that file
+     * with a name that nothing has (O_EXCL: it follows no link that is there, and a name that a write
+     * that did not end left is not taken) and for its owner only. The name ends in ".tmp": what is
+     * left of a write that did not end is deleted with that when the folder is opened. Not synced: a
+     * file that a power cut leaves cut is not whole, and is not taken. */
+    const size_t name = strlen(c->path) + sizeof(".XXXXXX.tmp");
     char *temporary = malloc(name);
     if (!temporary) {
         free(data);
         return -1;
     }
-    snprintf(temporary, name, "%s.%ld.tmp", c->path, (long)getpid());
-    FILE *f = fopen(temporary, "wb");
-    bool written = f && fwrite(data, 1, length, f) == length;
-    if (f)
-        written = fclose(f) == 0 && written;
+    snprintf(temporary, name, "%s.XXXXXX.tmp", c->path);
+    const int fd = mkostemps(temporary, 4, O_CLOEXEC);
+    if (fd < 0) {
+        free(temporary);
+        free(data);
+        return -1;
+    }
+    bool written = write_whole(fd, data, length);
+    written = close(fd) == 0 && written;
     free(data);
     if (written && rename(temporary, c->path) == 0) {
         free(temporary);
         c->on_disk = now;
         return 1;
     }
-    remove(temporary);
+    unlink(temporary);
     free(temporary);
     return -1;
 }
