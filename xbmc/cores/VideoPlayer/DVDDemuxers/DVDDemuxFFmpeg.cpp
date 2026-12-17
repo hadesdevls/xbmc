@@ -1164,9 +1164,10 @@ void CDVDDemuxFFmpeg::ReportDVLayers()
             "CDVDDemuxFFmpeg: Dolby Vision in two tracks so far: {} access units joined and {} "
             "without their enhancement layer; {} enhancement packets had no base packet and {} "
             "were not unit streams; at most {} base and {} enhancement packets waited for the "
-            "other layer",
+            "other layer; the time of {} enhancement access units could not be used (they are "
+            "presented before the start time of the file)",
             counts.joined, counts.alone, counts.dropped, counts.malformed, counts.waited,
-            counts.queued);
+            counts.queued, counts.unusable);
 }
 #endif
 
@@ -1216,6 +1217,9 @@ DemuxPacket* CDVDDemuxFFmpeg::ReadInternal(bool keep)
         m_timeout.Set(20s);
         m_pkt.result = ReadFrame(&m_pkt.pkt);
         m_timeout.SetInfinite();
+#ifdef HAVE_DVBRIDGE
+        m_dvLayerChecked = false;
+#endif
       }
 
       if (m_pkt.result == AVERROR(EINTR) || m_pkt.result == AVERROR(EAGAIN))
@@ -1318,6 +1322,23 @@ DemuxPacket* CDVDDemuxFFmpeg::ReadInternal(bool keep)
           pPacket->duration = DVD_SEC_TO_TIME((double)m_pkt.pkt.duration * stream->time_base.num /
                                               stream->time_base.den);
 
+#ifdef HAVE_DVBRIDGE
+          // A packet of two joined tracks says when its enhancement access unit is presented by
+          // the difference to its own time, which is the difference between the two times made
+          // here only where ConvertTimestamp() moves both alike: not across the start time,
+          // where the difference is set right, or left out when no time names the picture.
+          // Once for each packet: the one that a seek keeps comes here again with the next read.
+          if (m_pkt.pkt.stream_index == m_dvBaseIndex && !m_dvLayerChecked)
+          {
+            m_dvLayerChecked = true;
+            m_dvMerge.CheckLayerTime(&m_pkt.pkt,
+                                     [this, stream](int64_t pts)
+                                     {
+                                       return ConvertTimestamp(pts, stream->time_base.den,
+                                                               stream->time_base.num);
+                                     });
+          }
+#endif
           CDVDDemuxUtils::StoreSideData(pPacket, &m_pkt.pkt);
 
           CDVDInputStream::IDisplayTime* inputStream = m_pInput->GetIDisplayTime();

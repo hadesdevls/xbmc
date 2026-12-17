@@ -189,6 +189,8 @@ protected:
   AVDOVIDecoderConfigurationRecord m_dvRecord{}; //!< of the stream that the two tracks become
   uint64_t m_dvReported = 0; //!< access units counted in the last line of the log
   CDVLayerMerge m_dvMerge;
+  //! the packet that was read last had the time of its enhancement access unit checked
+  bool m_dvLayerChecked{false};
   void FindDVLayers();
   void KeepDVLayers();
   void ReportDVLayers();
