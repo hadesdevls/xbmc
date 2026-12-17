@@ -124,7 +124,9 @@ void CDVBridgeState::ClearLeftover(CDRMAtomic& drm)
   if (auto dither = connector->GetPropertyEnumValue("dithering mode", "auto"))
     drm.AddProperty(connector, "dithering mode", *dither);
   // It also forced full-range RGB and opaque, unblended planes; the ordinary output never sets
-  // these either, so they go back to the drivers' defaults.
+  // these either, so they go back to the drivers' defaults. (Hades: but for Kodi's limited range
+  // where the driver makes it, CRgbRange: the next mode set asks for "Limited 16:235" again,
+  // CWinSystemGbm::StageRgbRange().)
   if (auto range = connector->GetPropertyEnumValue("Broadcast RGB", "Automatic"))
     drm.AddProperty(connector, "Broadcast RGB", *range);
   for (auto* plane : {drm.GetGuiPlane(), drm.GetVideoPlane()})
