@@ -157,6 +157,7 @@ set(HEADERS ActorProtocol.h
             Locale.h
             LockInfo.h
             log.h
+            LogPrivacy.h
             logtypes.h
             Map.h
             MathUtils.h

@@ -18,6 +18,7 @@
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "utils/FileUtils.h"
+#include "utils/LogPrivacy.h"
 #include "utils/Mime.h"
 #include "utils/StringUtils.h"
 #include "utils/URIUtils.h"
@@ -1076,9 +1077,10 @@ void* CWebServer::UriRequestLogger(void* cls, const char* uri)
 {
   CWebServer* webServer = reinterpret_cast<CWebServer*>(cls);
 
-  // log the full URI
+  // log the URI (Hades: without its query, KODI::UTILS::LOG_PRIVACY)
   if (webServer == nullptr)
-    GetLogger()->debug("request received for {}", uri);
+    GetLogger()->debug("request received for {}",
+                       KODI::UTILS::LOG_PRIVACY::WithoutQuery(uri != nullptr ? uri : ""));
   else
     webServer->LogRequest(uri);
 
@@ -1091,7 +1093,8 @@ void CWebServer::LogRequest(const char* uri) const
   if (uri == nullptr)
     return;
 
-  m_logger->debug("request received for {}", uri);
+  // Hades: (at any debug level) without the query, where a token or a password may be
+  m_logger->debug("request received for {}", KODI::UTILS::LOG_PRIVACY::WithoutQuery(uri));
 }
 
 ssize_t CWebServer::ContentReaderCallback(void* cls, uint64_t pos, char* buf, size_t max)
@@ -1488,20 +1491,24 @@ void CWebServer::LogRequest(const HTTPRequest& request) const
   HTTPRequestHandlerUtils::GetRequestHeaderValues(request.connection, MHD_GET_ARGUMENT_KIND,
                                                   getValues);
 
+  // Hades: the arguments of the query by their names, and the values only of the headers that
+  // cannot carry a secret or say who someone is: not those of Authorization, of a cookie...
+  // (KODI::UTILS::LOG_PRIVACY). This runs before the request is authenticated.
   m_logger->debug(" [IN] {} {} {}", request.version, GetHTTPMethod(request.method),
-                  request.pathUrlFull);
+                  KODI::UTILS::LOG_PRIVACY::WithoutQuery(request.pathUrlFull));
 
   if (!getValues.empty())
   {
     std::vector<std::string> values;
     for (const auto& get : getValues)
-      values.push_back(get.first + " = " + get.second);
+      values.push_back(get.first + " = " + std::string{KODI::UTILS::LOG_PRIVACY::HIDDEN});
 
     m_logger->debug(" [IN] Query arguments: {}", StringUtils::Join(values, "; "));
   }
 
   for (const auto& header : headerValues)
-    m_logger->debug(" [IN] {}: {}", header.first, header.second);
+    m_logger->debug(" [IN] {}: {}", header.first,
+                    KODI::UTILS::LOG_PRIVACY::ValueForLog(header.first, header.second));
 }
 
 void CWebServer::LogResponse(const HTTPRequest& request, int responseStatus) const
@@ -1509,14 +1516,10 @@ void CWebServer::LogResponse(const HTTPRequest& request, int responseStatus) con
   if (!CServiceBroker::GetLogging().CanLogComponent(LOGWEBSERVER))
     return;
 
-  std::multimap<std::string, std::string> headerValues;
-  HTTPRequestHandlerUtils::GetRequestHeaderValues(request.connection, MHD_HEADER_KIND,
-                                                  headerValues);
-
-  m_logger->debug("[OUT] {} {} {}", request.version, responseStatus, request.pathUrlFull);
-
-  for (const auto& header : headerValues)
-    m_logger->debug("[OUT] {}: {}", header.first, header.second);
+  // Hades: the headers of the answer are logged where they are added (AddHeader()); those of the
+  // request, with its Authorization, were logged here again as if they were the answer's
+  m_logger->debug("[OUT] {} {} {}", request.version, responseStatus,
+                  KODI::UTILS::LOG_PRIVACY::WithoutQuery(request.pathUrlFull));
 }
 
 std::string CWebServer::CreateMimeTypeFromExtension(const char* ext)
@@ -1537,7 +1540,7 @@ MHD_RESULT CWebServer::AddHeader(struct MHD_Response* response,
     return MHD_NO;
 
   if (CServiceBroker::GetLogging().CanLogComponent(LOGWEBSERVER))
-    m_logger->debug("[OUT] {}: {}", name, value);
+    m_logger->debug("[OUT] {}: {}", name, KODI::UTILS::LOG_PRIVACY::ValueForLog(name, value));
 
   if (name == MHD_HTTP_HEADER_CONTENT_LENGTH)
     m_logger->warn("Attempt to override MHD automatic \"Content-Length\" header");
