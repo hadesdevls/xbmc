@@ -5191,3 +5191,87 @@ msgstr "Vuelta a 2D: el procesador no decodificaba a tiempo las dos vistas de es
 msgctxt "#54362"
 msgid "Dolby Vision 3D (profile 20): one view is shown in 2D, rebuilt with its metadata."
 msgstr "Dolby Vision 3D (perfil 20): se muestra una vista en 2D, reconstruida con sus metadatos."
+
+#: system/settings/settings.xml
+#. Hades, label of setting "videoscreen.hadesdvl5form"; the core string #62350
+msgctxt "#54370"
+msgid "Active area (level 5)"
+msgstr "Área activa (nivel 5)"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "videoscreen.hadesdvl5form"; the core string #62351
+msgctxt "#54371"
+msgid "For experts, to compare on a display (the reference is the TV's own player playing the same file). The active area tells the TV where the picture is inside the frame, without the black bars. Hades' own, the default: the video's area where the picture is placed on the screen; while menus, the on-screen display or subtitles are drawn over a bar, the area takes that edge in, so that the TV maps them with the picture; and where Hades itself puts bars around a picture, it says so. Hades' own, none where the video has none: the same, but nothing is said of the bars that Hades puts around a picture whose video has no active area (as the TV's own player). As in the video: the area exactly as the video has it (none where it has none), whatever is drawn over the bars. Not sent: no active area at all, as licensed set-top boxes send Dolby Vision TV-led whatever the video has; the TV then takes the whole frame as picture. On an LG C1 and a Hisense (measured by fandangos), a TV without an active area leaves a shadow lift of the colourist's trims aside, and with one applies it inside the area. Takes effect from the next video."
+msgstr "Para expertos, para comparar en una pantalla (la referencia es el reproductor propio de la tele con el mismo archivo). El área activa le dice a la tele dónde está la imagen dentro del cuadro, sin las barras negras. La de Hades, lo predeterminado: el área del vídeo donde la imagen se coloca en la pantalla; mientras los menús, la información en pantalla o los subtítulos se dibujan sobre una barra, el área incluye ese borde, para que la tele los adapte con la imagen; y donde Hades pone barras alrededor de una imagen, lo dice. La de Hades, ninguna si el vídeo no trae: igual, pero no se dice nada de las barras que Hades pone alrededor de una imagen cuyo vídeo no trae área activa (como el reproductor propio de la tele). Como en el vídeo: el área exactamente como la trae el vídeo (ninguna si no trae), se dibuje lo que se dibuje sobre las barras. No se envía: ningún área activa, como envían los reproductores externos con licencia el Dolby Vision TV-led, traiga lo que traiga el vídeo; la tele toma entonces todo el cuadro como imagen. En una LG C1 y una Hisense (medido por fandangos), sin área activa la tele deja de lado el realce de sombras de los ajustes del colorista, y con ella lo aplica dentro del área. Se aplica desde el siguiente vídeo."
+
+#: system/settings/settings.xml
+#. Hades, value of setting "videoscreen.hadesdvl5form": Hades' own active area (the default); the core string #62352
+msgctxt "#54372"
+msgid "Hades' own (placement)"
+msgstr "La de Hades (colocación)"
+
+#: system/settings/settings.xml
+#. Hades, value of setting "videoscreen.hadesdvl5form": the active area of the video as it is; the core string #62353
+msgctxt "#54373"
+msgid "As in the video"
+msgstr "Como en el vídeo"
+
+#: system/settings/settings.xml
+#. Hades, value of setting "videoscreen.hadesdvl5form": no active area, as licensed players send; the core string #62354
+msgctxt "#54374"
+msgid "Not sent (as licensed set-top boxes)"
+msgstr "No se envía (como los reproductores externos con licencia)"
+
+#: system/settings/settings.xml
+#. Hades, label of setting "videoscreen.hadesdvlevelorder"; the core string #62355
+msgctxt "#54375"
+msgid "Metadata blocks in level order"
+msgstr "Bloques de metadatos por orden de nivel"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "videoscreen.hadesdvlevelorder"; the core string #62356
+msgctxt "#54376"
+msgid "For experts. Off, the default: the blocks of the Dolby Vision metadata go to the TV in the order in which the video carries them (the part of content mapping v2.9 first, then that of v4.0). On: in the order of their level (1, 2, 3, 4, 5, 8...), as licensed set-top boxes send them. The values are the same either way, and the specification allows both orders. Takes effect from the next video."
+msgstr "Para expertos. Desactivado, lo predeterminado: los bloques de los metadatos Dolby Vision van a la tele en el orden en que los trae el vídeo (primero la parte de content mapping v2.9 y después la de v4.0). Activado: en el orden de su nivel (1, 2, 3, 4, 5, 8...), como los envían los reproductores externos con licencia. Los valores son los mismos de las dos formas, y la especificación admite los dos órdenes. Se aplica desde el siguiente vídeo."
+
+#: system/settings/settings.xml
+#. Hades, label of setting "videoscreen.hadesdvl254zero"; the core string #62357
+msgctxt "#54377"
+msgid "Level 254 as set-top boxes"
+msgstr "Nivel 254 como los reproductores externos"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "videoscreen.hadesdvl254zero"; the core string #62358
+msgctxt "#54378"
+msgid "For experts. On: the version field of level 254 (content mapping v4.0) goes to the TV as 0, as licensed set-top boxes were seen to send it; videos and dovi_tool carry 2. Off, the default: as the video has it. What a TV reads in it is not public. Takes effect from the next video."
+msgstr "Para expertos. Activado: el campo de versión del nivel 254 (content mapping v4.0) va a la tele como 0, como se vio que lo envían los reproductores externos con licencia; los vídeos y dovi_tool llevan 2. Desactivado, lo predeterminado: como lo trae el vídeo. Qué lee una tele en él no es público. Se aplica desde el siguiente vídeo."
+
+#: system/settings/settings.xml
+#. Hades, label of setting "videoscreen.hadesdvl3neutral"; the core string #62359
+msgctxt "#54379"
+msgid "Neutral level 3 for content mapping v2.9"
+msgstr "Nivel 3 neutro para content mapping v2.9"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "videoscreen.hadesdvl3neutral"; the core string #62360
+msgctxt "#54380"
+msgid "For experts. On: a video whose metadata are of content mapping v2.9 goes to the TV with a level 3 block of no offsets added, as licensed set-top boxes send it to a TV of Dolby Vision display management 4. Nothing is added for a TV of an older display management, nor to a video of v4.0. Off, the default: as the video has it. Takes effect from the next video."
+msgstr "Para expertos. Activado: un vídeo cuyos metadatos son de content mapping v2.9 va a la tele con un bloque de nivel 3 sin desplazamientos añadido, como lo envían los reproductores externos con licencia a una tele de gestión de pantalla Dolby Vision 4. No se añade nada para una tele de una gestión de pantalla anterior, ni a un vídeo de v4.0. Desactivado, lo predeterminado: como lo trae el vídeo. Se aplica desde el siguiente vídeo."
+
+#: system/settings/settings.xml
+#. Hades, label of setting "videoscreen.hadesdvavibt2020"; the core string #62361
+msgctxt "#54381"
+msgid "BT.2020 in the AVI InfoFrame"
+msgstr "BT.2020 en el InfoFrame AVI"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "videoscreen.hadesdvavibt2020"; the core string #62362
+msgctxt "#54382"
+msgid "For experts. On: during native Dolby Vision TV-led, the AVI InfoFrame tells the TV BT.2020 colorimetry, as licensed set-top boxes send it. Off, the default: no colorimetry, as Hades has always sent Dolby Vision. The bytes of the picture are the same either way. Takes effect from the next video."
+msgstr "Para expertos. Activado: durante el Dolby Vision nativo TV-led, el InfoFrame AVI le dice a la tele colorimetría BT.2020, como lo envían los reproductores externos con licencia. Desactivado, lo predeterminado: sin colorimetría, como Hades ha enviado siempre el Dolby Vision. Los bytes de la imagen son los mismos de las dos formas. Se aplica desde el siguiente vídeo."
+
+#: system/settings/settings.xml
+#. Hades, value of setting "videoscreen.hadesdvl5form": Hades' own active area, none made where the video has none; the core string #62363
+msgctxt "#54383"
+msgid "Hades' own, none where the video has none"
+msgstr "La de Hades, ninguna si el vídeo no trae"

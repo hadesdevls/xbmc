@@ -592,6 +592,10 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
     return CGUIUtils::GetHadesString(labelId, 52000 + (labelId - 59894));
   if (labelId == 59898)
     return CGUIUtils::GetHadesString(59898, 52006);
+  // the form of the metadata of native Dolby Vision (System > Display, "Dolby Vision engine"):
+  // labels, help, values
+  if (labelId >= 62350 && labelId <= 62363)
+    return CGUIUtils::GetHadesString(labelId, 54370 + (labelId - 62350));
   if (labelId == 59960 || labelId == 59961)
     return CGUIUtils::GetHadesString(labelId, 51721 + (labelId - 59960));
   if (labelId == 59978 || labelId == 59979)
