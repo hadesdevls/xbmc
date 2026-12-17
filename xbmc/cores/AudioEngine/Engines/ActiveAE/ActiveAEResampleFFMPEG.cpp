@@ -138,6 +138,7 @@ bool CActiveAEResampleFFMPEG::Init(SampleConfig dstConfig,
   if (ret)
   {
     CLog::Log(LOGERROR, "CActiveAEResampleFFMPEG::Init - create context failed");
+    swr_free(&m_pContext);
     return false;
   }
 
@@ -149,6 +150,7 @@ bool CActiveAEResampleFFMPEG::Init(SampleConfig dstConfig,
     if (swr_set_matrix(m_pContext, reinterpret_cast<const double*>(m_rematrix), AE_CH_MAX) < 0)
     {
       CLog::Log(LOGERROR, "CActiveAEResampleFFMPEG::Init - setting channel matrix failed");
+      swr_free(&m_pContext);
       return false;
     }
   }
@@ -189,6 +191,7 @@ bool CActiveAEResampleFFMPEG::Init(SampleConfig dstConfig,
   if(swr_init(m_pContext) < 0)
   {
     CLog::Log(LOGERROR, "CActiveAEResampleFFMPEG::Init - init resampler failed");
+    swr_free(&m_pContext);
     return false;
   }
   return true;
@@ -196,6 +199,13 @@ bool CActiveAEResampleFFMPEG::Init(SampleConfig dstConfig,
 
 int CActiveAEResampleFFMPEG::Resample(uint8_t **dst_buffer, int dst_samples, uint8_t **src_buffer, int src_samples, double ratio)
 {
+  // Hades: an Init() that failed leaves no context (it is freed there): nothing is resampled, and
+  // nothing is buffered (GetDelay(), GetBufferedSamples()). Each of these used to go on with a null
+  // context, or one that swr_init() had refused, into libswresample: a SIGSEGV in swr_get_delay(),
+  // or a division by its sample rate of 0.
+  if (!m_pContext)
+    return -1;
+
   if (ratio != 1.0)
   {
     // Compensation is in whole samples, and a ratio this close to 1, or a call
@@ -294,11 +304,15 @@ int CActiveAEResampleFFMPEG::Resample(uint8_t **dst_buffer, int dst_samples, uin
 
 int64_t CActiveAEResampleFFMPEG::GetDelay(int64_t base)
 {
+  if (!m_pContext) // (Hades: see Resample())
+    return 0;
   return swr_get_delay(m_pContext, base);
 }
 
 int CActiveAEResampleFFMPEG::GetBufferedSamples()
 {
+  if (!m_pContext) // (Hades: see Resample())
+    return 0;
   return av_rescale_rnd(swr_get_delay(m_pContext, m_src_rate),
                                     m_dst_rate, m_src_rate, AV_ROUND_UP);
 }

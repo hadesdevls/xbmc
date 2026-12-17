@@ -131,6 +131,7 @@ public:
   std::unique_ptr<CActiveAEBufferPool> GetAtempoBuffers();
 
   bool IsAtempoActive() const;
+  bool ResamplerFailed() const; //!< Hades: CActiveAEBufferPoolResample::ResamplerFailed()
 
   AEAudioFormat m_inputFormat;
   std::deque<CSampleBuffer*> m_outputSamples;

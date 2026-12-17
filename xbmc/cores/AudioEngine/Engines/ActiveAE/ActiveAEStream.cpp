@@ -144,9 +144,20 @@ void CActiveAEStream::InitRemapper()
     srcConfig.bits_per_sample = CAEUtil::DataFormatToUsedBits(m_format.m_dataFormat);
     srcConfig.dither_bits = CAEUtil::DataFormatToDitherBits(m_format.m_dataFormat);
 
-    m_remapper->Init(dstConfig, srcConfig, false, false, M_SQRT1_2, &remapLayout,
-                     AE_QUALITY_LOW, // not used for remapping
-                     false, 0.0f);
+    // Hades: one that does not open is not used: RemapBuffer() would put its empty packet in
+    // place of each one of the stream (silence, or what the packet held before). The samples go
+    // on in the order that the decoder gave them.
+    if (!m_remapper->Init(dstConfig, srcConfig, false, false, M_SQRT1_2, &remapLayout,
+                          AE_QUALITY_LOW, // not used for remapping
+                          false, 0.0f))
+    {
+      CLog::Log(LOGERROR,
+                "CActiveAEStream::{} - the remapper did not open: the channels of the stream go "
+                "on in the order of its decoder",
+                __FUNCTION__);
+      m_remapper.reset();
+      return;
+    }
 
     // extra sound packet, we can't resample to the same buffer
     m_remapBuffer =
@@ -795,6 +806,11 @@ bool CActiveAEStreamBuffers::HasWork()
     return true;
 
   return false;
+}
+
+bool CActiveAEStreamBuffers::ResamplerFailed() const
+{
+  return m_resampleBuffers->ResamplerFailed();
 }
 
 bool CActiveAEStreamBuffers::IsAtempoActive() const

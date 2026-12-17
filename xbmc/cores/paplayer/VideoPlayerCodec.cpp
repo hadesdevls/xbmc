@@ -348,8 +348,15 @@ bool VideoPlayerCodec::InitFormatFromStream(CDemuxStreamAudio* stream, bool allo
     srcConfig.bits_per_sample = CAEUtil::DataFormatToUsedBits(m_srcFormat.m_dataFormat);
     srcConfig.dither_bits = CAEUtil::DataFormatToDitherBits(m_srcFormat.m_dataFormat);
 
-    m_pResampler->Init(dstConfig, srcConfig, false, false, M_SQRT1_2, NULL, AE_QUALITY_UNKNOWN,
-                       false, 0.0f);
+    // Hades: one that does not open fails the stream, as a format that cannot be read does:
+    // ReadPCM() would hand on what its buffer held before
+    if (!m_pResampler->Init(dstConfig, srcConfig, false, false, M_SQRT1_2, NULL,
+                            AE_QUALITY_UNKNOWN, false, 0.0f))
+    {
+      CLog::Log(LOGERROR, "{}: the resampler to float did not open", __FUNCTION__);
+      m_pResampler.reset();
+      return false;
+    }
 
     m_format.m_dataFormat = AE_FMT_FLOAT;
     m_bitsPerSample = CAEUtil::DataFormatToBits(m_format.m_dataFormat);
