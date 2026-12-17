@@ -218,14 +218,8 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
           std::chrono::duration<double, std::milli>(now - presentStart).count();
       m_dvStats.presentSumMs += presentMs;
       m_dvStats.presentMaxMs = std::max(m_dvStats.presentMaxMs, presentMs);
-      if (const auto* mode = m_DRM ? m_DRM->GetSelectedMode() : nullptr; mode && mode->clock)
-      {
-        // one refresh period in ms: pixels per frame / pixel clock in kHz
-        const double periodMs =
-            static_cast<double>(mode->htotal) * mode->vtotal / static_cast<double>(mode->clock);
-        if (presentMs > 1.5 * periodMs)
-          m_dvStats.late++;
-      }
+      if (const double periodMs = DVRefreshPeriodMs(); periodMs > 0 && presentMs > 1.5 * periodMs)
+        m_dvStats.late++;
       if (presented)
       {
         if (m_dvStats.hasLastShown)
@@ -816,7 +810,43 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   DVGpuTimerCollect();
   DVGpuTimerMark(true);
   const auto prepareStart = std::chrono::steady_clock::now();
-  m_dvFrame = m_dvBridge->PrepareHardware(layer, enhancement, metadata, geometry, overlayFree);
+  const bool layered = enhancement != nullptr;
+  // How a frame without GUI elements is drawn goes by its load, which its metadata tells before
+  // it is drawn: all but whether its enhancement picture can be used, which is taken to be as
+  // it was for the frame before.
+  int l5[4];
+  bool residual = false;
+  uint64_t foreseen = 0;
+  if (CDVBridgeGLES::Foresee(metadata, layered, l5, residual))
+    foreseen = CDVFrameLoad::Residual(m_dvPathLoad[layered].Take(layer.width, layer.height, l5[0],
+                                                                 l5[1], l5[2], l5[3], residual),
+                                      residual && !m_dvResidualLost);
+  const bool direct = m_dvPath[layered].Direct(foreseen);
+  m_dvFrame = m_dvBridge->PrepareHardware(layer, enhancement, metadata, geometry,
+                                          overlayFree && direct);
+  // The load it turned out to be of: the same frame, with or without its residual.
+  uint64_t load = 0;
+  if (m_dvFrame && foreseen != 0)
+  {
+    load = CDVFrameLoad::Residual(foreseen, m_dvBridge->PreparedResidual());
+    if (residual)
+      m_dvResidualLost = !m_dvBridge->PreparedResidual();
+  }
+  // A picture that stands still (the video is paused, or waits for data) is drawn like any
+  // other, and not measured: nothing is decoded meanwhile, and it does not cost what a frame
+  // costs while the video plays.
+  const bool still = m_dvStill.Take(
+      layer.pts,
+      std::chrono::duration<double, std::milli>(prepareStart.time_since_epoch()).count());
+  const bool measured = overlayFree && !still;
+  if (overlayFree && still)
+    m_dvStats.still++;
+  // A frame that is not of the load it was asked for with, or that was not drawn, counts for
+  // the comparison of that load: it does not wait for frames that do not come.
+  if (measured && foreseen != 0 && load != foreseen)
+    DVPathReport(m_dvPath[layered].Missed(foreseen), layered, foreseen, DVRefreshPeriodMs());
+  if (m_dvFrame)
+    DVGpuTimerTag(measured, direct, m_dvBridge->Direct(), layered, load);
   const double prepareMs = std::chrono::duration<double, std::milli>(
                               std::chrono::steady_clock::now() - prepareStart).count();
   m_dvStats.prepared++;
@@ -1053,6 +1083,82 @@ void CWinSystemGbmGLESContext::DVGpuTimerMark(bool begin)
   }
 }
 
+double CWinSystemGbmGLESContext::DVRefreshPeriodMs() const
+{
+  // one refresh period in ms: pixels per frame / pixel clock in kHz
+  const auto* mode = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
+  return mode && mode->clock ? static_cast<double>(mode->htotal) * mode->vtotal /
+                                   static_cast<double>(mode->clock)
+                             : 0.0;
+}
+
+void CWinSystemGbmGLESContext::DVGpuTimerTag(bool measured,
+                                             bool asked,
+                                             bool direct,
+                                             bool layered,
+                                             uint64_t load)
+{
+  auto& timer = m_dvGpuTimers[m_dvGpuTimerIndex];
+  if (timer.begun)
+  {
+    timer.measured = measured;
+    timer.asked = measured && asked;
+    timer.direct = measured && direct;
+    timer.layered = layered;
+    timer.load = load;
+  }
+  else if (timer.begin)
+  {
+    // This frame is not timed: the result of the frame that had this timer before is not back.
+    DVPathUntimed(measured, layered, load);
+  }
+}
+
+void CWinSystemGbmGLESContext::DVPathUntimed(bool measured, bool layered, uint64_t load)
+{
+  // As with a frame that is timed: what is being measured of the other kind of stream waits,
+  // and so does that of this kind when the frame is not one that is measured.
+  m_dvPath[!layered].Interrupted();
+  if (!measured)
+    m_dvPath[layered].Interrupted();
+  else
+    DVPathReport(m_dvPath[layered].Untimed(load), layered, load, DVRefreshPeriodMs());
+}
+
+void CWinSystemGbmGLESContext::DVPathReport(const CDVPathChoice::Verdict& verdict,
+                                            bool layered,
+                                            uint64_t load,
+                                            double periodMs)
+{
+  // which frames it is about: the kind of stream, and how much of the picture is active
+  const char* kind = layered ? "with" : "without";
+  const unsigned int active = CDVFrameLoad::Active64ths(load);
+  if (verdict.givenUp)
+    CLog::Log(LOGINFO,
+              "DVBridge: the two ways of drawing a frame without GUI elements ({} an enhancement "
+              "layer, {}/64 of the picture active) could not be compared (the picture or the GUI "
+              "changed too often, the GPU gave no times, or the enhancement pictures could not be "
+              "used): {} for now, compared again later",
+              kind, active, verdict.direct ? "drawn directly" : "composed");
+  if (!verdict.decided)
+    return;
+  if (verdict.undelivered)
+    CLog::Log(LOGINFO,
+              "DVBridge: a frame without GUI elements ({} an enhancement layer) cannot be drawn "
+              "directly in this video: not tried again before the next one",
+              kind);
+  else
+    CLog::Log(LOGINFO,
+              "DVBridge: a frame without GUI elements ({} an enhancement layer, {}/64 of the "
+              "picture active) takes {:.1f} ms of GPU time drawn directly and {:.1f} ms composed, "
+              "of the {:.1f} ms of a refresh: {} from now on{}",
+              kind, active, verdict.directMs, verdict.composedMs, periodMs,
+              verdict.direct ? "drawn directly" : "composed",
+              verdict.shared      ? ", and so are the picture shapes that have not been compared"
+              : verdict.confirmed ? ""
+                                  : " (to be looked at again)");
+}
+
 void CWinSystemGbmGLESContext::DVGpuTimerCollect()
 {
   if (!m_glGetQueryObjectuivEXT || !m_dvGpuTimers[0].begin)
@@ -1060,25 +1166,53 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
   // reading the disjoint state also clears it; a disjoint period invalidates pending results
   GLint disjoint = 0;
   glGetIntegerv(GL_GPU_DISJOINT_EXT, &disjoint);
-  for (auto& timer : m_dvGpuTimers)
+  // In the order of the frames: the timer that the next frame takes is that of the oldest one.
+  for (size_t n = 0; n < m_dvGpuTimers.size(); ++n)
   {
+    auto& timer = m_dvGpuTimers[(m_dvGpuTimerIndex + n) % m_dvGpuTimers.size()];
     if (!timer.pending)
       continue;
     GLuint available = 0;
     m_glGetQueryObjectuivEXT(timer.end, GL_QUERY_RESULT_AVAILABLE_EXT, &available);
     if (!available)
-      continue;
+      break; // ... and the ones after it are of later frames
     timer.pending = false;
     GLuint64 start = 0;
     GLuint64 finish = 0;
     m_glGetQueryObjectui64vEXT(timer.begin, GL_QUERY_RESULT_EXT, &start);
     m_glGetQueryObjectui64vEXT(timer.end, GL_QUERY_RESULT_EXT, &finish);
     if (disjoint || finish <= start)
+    {
+      DVPathUntimed(timer.measured, timer.layered, timer.load);
       continue;
+    }
     const double ms = static_cast<double>(finish - start) / 1e6;
     m_dvStats.gpuFrames++;
     m_dvStats.gpuSumMs += ms;
     m_dvStats.gpuMaxMs = std::max(m_dvStats.gpuMaxMs, ms);
+    // what is being measured of the other kind of stream waits meanwhile
+    m_dvPath[!timer.layered].Interrupted();
+    if (!timer.measured)
+    {
+      // A frame with GUI elements is always composed, and its time is that of the GUI too; one
+      // of a picture that stands still was drawn with nothing being decoded.
+      m_dvPath[timer.layered].Interrupted();
+      continue;
+    }
+    if (timer.direct)
+    {
+      m_dvStats.gpuDirectFrames++;
+      m_dvStats.gpuDirectSumMs += ms;
+    }
+    else
+    {
+      m_dvStats.gpuComposedFrames++;
+      m_dvStats.gpuComposedSumMs += ms;
+    }
+    const double periodMs = DVRefreshPeriodMs();
+    DVPathReport(
+        m_dvPath[timer.layered].Measured(timer.asked, timer.direct, ms, periodMs, timer.load),
+        timer.layered, timer.load, periodMs);
   }
 }
 
@@ -1094,6 +1228,12 @@ void CWinSystemGbmGLESContext::DVGpuTimerReset()
   m_dvGpuTimers = {};
   m_dvGpuTimerIndex = 0;
   m_dvGpuTimerChecked = false; // queries are created again at the next DV frame
+  for (auto& path : m_dvPath)
+    path.Restart();
+  for (auto& load : m_dvPathLoad)
+    load.Reset();
+  m_dvResidualLost = false;
+  m_dvStill.Reset();
 }
 
 void CWinSystemGbmGLESContext::LogDVStats(const char* period)
@@ -1103,7 +1243,9 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
             "DVBridge: {}: {} frames shown, {} not shown, {} composed with GUI elements; "
             "prepare avg {:.1f} ms max {:.1f} ms; present avg {:.1f} ms max {:.1f} ms; "
             "longest gap between shown frames {:.1f} ms; {} presentations over 1.5 refresh periods; "
-            "GPU avg {:.1f} ms max {:.1f} ms over {} frames; {} renderer flushes, {} buffer discards "
+            "GPU avg {:.1f} ms max {:.1f} ms over {} frames (without GUI elements, the video "
+            "playing: {:.1f} ms over {} drawn directly, {:.1f} ms over {} composed; {} frames "
+            "with the picture standing still); {} renderer flushes, {} buffer discards "
             "(seeks, stream changes, decoder resets); FEL residual reconstructed on {} "
             "presentations, {} FEL presentations without it (enhancement layer resynchronizing)",
             period, m_dvStats.shown, m_dvStats.notShown, m_dvStats.withGui,
@@ -1111,7 +1253,12 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
             m_dvStats.prepareMaxMs, attempts ? m_dvStats.presentSumMs / attempts : 0.0,
             m_dvStats.presentMaxMs, m_dvStats.gapMaxMs, m_dvStats.late,
             m_dvStats.gpuFrames ? m_dvStats.gpuSumMs / m_dvStats.gpuFrames : 0.0, m_dvStats.gpuMaxMs,
-            m_dvStats.gpuFrames, m_dvStats.flushes,
+            m_dvStats.gpuFrames,
+            m_dvStats.gpuDirectFrames ? m_dvStats.gpuDirectSumMs / m_dvStats.gpuDirectFrames : 0.0,
+            m_dvStats.gpuDirectFrames,
+            m_dvStats.gpuComposedFrames ? m_dvStats.gpuComposedSumMs / m_dvStats.gpuComposedFrames
+                                        : 0.0,
+            m_dvStats.gpuComposedFrames, m_dvStats.still, m_dvStats.flushes,
             m_dvDiscards.exchange(0, std::memory_order_relaxed), m_dvStats.fel,
             m_dvStats.felWithoutLayer);
   m_dvLastWindow.valid = true;
