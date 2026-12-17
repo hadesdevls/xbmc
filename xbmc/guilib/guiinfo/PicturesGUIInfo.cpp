@@ -92,7 +92,9 @@ CPicturesGUIInfo::~CPicturesGUIInfo() = default;
 
 void CPicturesGUIInfo::SetCurrentSlide(CFileItem* item)
 {
-  if (m_currentSlide && item && m_currentSlide->GetPath() == item->GetPath())
+  std::shared_ptr<const CFileItem> currentSlideHeld;
+  const CFileItem* currentSlide = m_currentSlide.Get(currentSlideHeld);
+  if (currentSlide && item && currentSlide->GetPath() == item->GetPath())
     return;
 
   if (item)
@@ -103,17 +105,17 @@ void CPicturesGUIInfo::SetCurrentSlide(CFileItem* item)
       if (!tag->Loaded()) // If picture metadata has not been loaded yet, load it now
         tag->Load(item->GetPath());
     }
-    m_currentSlide = std::make_unique<CFileItem>(*item);
+    m_currentSlide.Set(std::make_shared<const CFileItem>(*item));
   }
-  else if (m_currentSlide)
+  else if (currentSlide)
   {
-    m_currentSlide.reset();
+    m_currentSlide.Set(nullptr);
   }
 }
 
-const CFileItem* CPicturesGUIInfo::GetCurrentSlide() const
+const CFileItem* CPicturesGUIInfo::GetCurrentSlide(std::shared_ptr<const CFileItem>& hold) const
 {
-  return m_currentSlide.get();
+  return m_currentSlide.Get(hold);
 }
 
 bool CPicturesGUIInfo::InitCurrentItem(CFileItem* item)
@@ -150,60 +152,72 @@ bool CPicturesGUIInfo::GetLabel(std::string& value,
       return false;
     }
   }
-  else if (m_currentSlide && info.GetInfo() >= SLIDESHOW_LABELS_START &&
-           info.GetInfo() <= SLIDESHOW_LABELS_END)
+  else if (info.GetInfo() >= SLIDESHOW_LABELS_START && info.GetInfo() <= SLIDESHOW_LABELS_END)
   {
-    ///////////////////////////////////////////////////////////////////////////////////////////////
-    // SLIDESHOW_*
-    ///////////////////////////////////////////////////////////////////////////////////////////////
-    switch (info.GetInfo())
-    {
-      case SLIDESHOW_FILE_NAME:
-      {
-        value = URIUtils::GetFileName(m_currentSlide->GetPath());
-        return true;
-      }
-      case SLIDESHOW_FILE_PATH:
-      {
-        const std::string path = URIUtils::GetDirectory(m_currentSlide->GetPath());
-        value = CURL(path).GetWithoutUserDetails();
-        return true;
-      }
-      case SLIDESHOW_FILE_SIZE:
-      {
-        if (!m_currentSlide->IsFolder() || m_currentSlide->GetSize())
+    const bool hasLabel = m_currentSlide.Read(
+        [&value, &info](const CFileItem* currentSlide)
         {
-          value = StringUtils::SizeToString(m_currentSlide->GetSize());
-          return true;
-        }
-        break;
-      }
-      case SLIDESHOW_FILE_DATE:
-      {
-        const CDateTime& dateTime{m_currentSlide->GetDateTime()};
-        if (dateTime.IsValid())
-        {
-          value = dateTime.GetAsLocalizedDate();
-          return true;
-        }
-        break;
-      }
-      case SLIDESHOW_INDEX:
-      {
-        const CSlideShowDelegator& slideshow{CServiceBroker::GetSlideShowDelegator()};
-        if (slideshow.NumSlides() > 0)
-        {
-          value = StringUtils::Format("{}/{}", slideshow.CurrentSlide(), slideshow.NumSlides());
-          return true;
-        }
-        break;
-      }
-      default:
-      {
-        value = m_currentSlide->GetPictureInfoTag()->GetInfo(info.GetInfo());
-        return true;
-      }
-    }
+          if (!currentSlide)
+            return false;
+
+          ///////////////////////////////////////////////////////////////////////////////////////
+          // SLIDESHOW_*
+          ///////////////////////////////////////////////////////////////////////////////////////
+          switch (info.GetInfo())
+          {
+            case SLIDESHOW_FILE_NAME:
+            {
+              value = URIUtils::GetFileName(currentSlide->GetPath());
+              return true;
+            }
+            case SLIDESHOW_FILE_PATH:
+            {
+              const std::string path = URIUtils::GetDirectory(currentSlide->GetPath());
+              value = CURL(path).GetWithoutUserDetails();
+              return true;
+            }
+            case SLIDESHOW_FILE_SIZE:
+            {
+              if (!currentSlide->IsFolder() || currentSlide->GetSize())
+              {
+                value = StringUtils::SizeToString(currentSlide->GetSize());
+                return true;
+              }
+              break;
+            }
+            case SLIDESHOW_FILE_DATE:
+            {
+              const CDateTime& dateTime{currentSlide->GetDateTime()};
+              if (dateTime.IsValid())
+              {
+                value = dateTime.GetAsLocalizedDate();
+                return true;
+              }
+              break;
+            }
+            case SLIDESHOW_INDEX:
+            {
+              const CSlideShowDelegator& slideshow{CServiceBroker::GetSlideShowDelegator()};
+              if (slideshow.NumSlides() > 0)
+              {
+                value =
+                    StringUtils::Format("{}/{}", slideshow.CurrentSlide(), slideshow.NumSlides());
+                return true;
+              }
+              break;
+            }
+            default:
+            {
+              // a slide without picture information (a video) has none to show
+              const CPictureInfoTag* tag{currentSlide->GetPictureInfoTag()};
+              value = tag ? tag->GetInfo(info.GetInfo()) : "";
+              return true;
+            }
+          }
+          return false;
+        });
+    if (hasLabel)
+      return true;
   }
 
   if (item->IsPicture())
