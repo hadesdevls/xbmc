@@ -8,14 +8,16 @@
 
 // Hades: the zoom to the active area (ActiveAreaZoom.h): the area zoomed to picture by picture
 // (CAreaHysteresis), the place of the whole picture (PlaceForArea()), the subtitles kept on the
-// screen (KeptInViewOffset()) and, where the Dolby Vision bridge is built, its reading of the level 5
-// block (dvbridge_l5_area()).
+// screen (KeptInViewOffset()) and, where the Dolby Vision bridge is built, its reading of the
+// level 5 block (dvbridge_l5_area()) and the measurement that tells the two readings of an HD
+// picture apart (dvbridge_l5check.h).
 
 #include "cores/VideoPlayer/VideoRenderers/ActiveAreaZoom.h"
 
 #if defined(HAVE_DVBRIDGE) && __has_include("dvbridge_l5area.h")
 #define ACTIVEAREA_TEST_L5 1
 #include "dvbridge_l5area.h"
+#include "dvbridge_l5check.h"
 extern "C"
 {
 #include <libavutil/dovi_meta.h>
@@ -456,10 +458,12 @@ Area L5Area(Meta& meta,
             int h,
             const char** why = nullptr,
             bool* cut = nullptr,
-            unsigned* offsets = nullptr)
+            unsigned* offsets = nullptr,
+            bool ofPicture = false)
 {
   int a[4] = {-1, -1, -1, -1};
-  const char* r = dvbridge_l5_area(meta.bytes.data(), meta.bytes.size(), w, h, a, cut, offsets);
+  const char* r =
+      dvbridge_l5_area(meta.bytes.data(), meta.bytes.size(), w, h, ofPicture, a, cut, offsets);
   if (why)
     *why = r;
   return r ? Area{-1, -1, -1, -1} : Area{a[0], a[1], a[2], a[3]};
@@ -506,12 +510,13 @@ TEST(ActiveAreaL5, NoBlockTwoBlocksNoPicture)
   EXPECT_STREQ(why, "the level 5 offsets leave no picture");
   Meta torn = MakeMeta({{0, 0, 276, 277}});
   int a[4];
-  EXPECT_STREQ(
-      dvbridge_l5_area(torn.bytes.data(), sizeof(AVDOVIMetadata) - 1, W, H, a, nullptr, nullptr),
-      "the Dolby Vision metadata cannot be read");
-  torn.m()->num_ext_blocks = 1000;
-  EXPECT_STREQ(dvbridge_l5_area(torn.bytes.data(), torn.bytes.size(), W, H, a, nullptr, nullptr),
+  EXPECT_STREQ(dvbridge_l5_area(torn.bytes.data(), sizeof(AVDOVIMetadata) - 1, W, H, false, a,
+                                nullptr, nullptr),
                "the Dolby Vision metadata cannot be read");
+  torn.m()->num_ext_blocks = 1000;
+  EXPECT_STREQ(
+      dvbridge_l5_area(torn.bytes.data(), torn.bytes.size(), W, H, false, a, nullptr, nullptr),
+      "the Dolby Vision metadata cannot be read");
 }
 
 TEST(ActiveAreaL5, TheSceneMark)
@@ -534,5 +539,266 @@ TEST(ActiveAreaL5, ALargerPictureIsReadScaledToTheRaster)
   EXPECT_NEAR(a.x2, 4096 - 128, 1);
   EXPECT_EQ(a.y1, 0);
   EXPECT_EQ(a.y2, 2160);
+}
+
+// --- the two readings of an HD picture, and the measurement that tells them (dvbridge_l5check.h)
+TEST(ActiveAreaL5, HdOfItsOwnIsReadAsThePictureWhereMeasured)
+{
+  // an HD stream whose RPU is of its own size, 2.39:1 bars of 138 rows: without a measurement the
+  // smaller reading (half of the bars); measured, the offsets of the picture
+  Meta meta = MakeMeta({{0, 0, 138, 138}});
+  EXPECT_EQ(L5Area(meta, 1920, 1080), (Area{0, 69, 1920, 1011}));
+  EXPECT_EQ(L5Area(meta, 1920, 1080, nullptr, nullptr, nullptr, true), (Area{0, 138, 1920, 942}));
+  // a 3840x2160 picture: one reading, the same either way
+  Meta uhd = MakeMeta({{0, 0, 276, 277}});
+  EXPECT_EQ(L5Area(uhd, W, H, nullptr, nullptr, nullptr, true), (Area{0, 276, W, 1883}));
+  EXPECT_EQ(L5Area(uhd, W, H), (Area{0, 276, W, 1883}));
+  // offsets that do not fit the picture as its own: the master's reading, measured or not
+  const unsigned crop[4] = {0, 0, 500, 500};
+  int a[4] = {}, b[4] = {};
+  EXPECT_EQ(dvbridge_l5_offsets_area(1920, 800, crop, false, a), nullptr);
+  EXPECT_EQ(dvbridge_l5_offsets_area(1920, 800, crop, true, b), nullptr);
+  EXPECT_EQ((Area{a[0], a[1], a[2], a[3]}), (Area{0, 0, 1920, 800}));
+  EXPECT_EQ((Area{b[0], b[1], b[2], b[3]}), (Area{0, 0, 1920, 800}));
+}
+
+namespace
+{
+// a measurement of a w x h picture as dvbridge_measure.c gives it: per row of 2x2 blocks the
+// brightest block of each of 16 bands of columns, per column of blocks that of each of 8 bands of
+// rows; bright where a part of the picture is drawn
+struct Raw
+{
+  int w, h, bw, bh;
+  std::vector<float> rows, columns;
+  dvbridge_measured_raw raw{};
+  Raw(int width, int height)
+    : w(width),
+      h(height),
+      bw(width / 2),
+      bh(height / 2),
+      rows(static_cast<size_t>(bh) * DVBRIDGE_MEASURED_BANDS * 4, 0.0f),
+      columns(static_cast<size_t>(bw) * DVBRIDGE_MEASURED_COLUMN_BANDS, 0.0f)
+  {
+  }
+  // a bright part in the samples [left, right) x [top, bottom), bands columns of the 16 of each row
+  // (all of them that it reaches where 0)
+  void Lit(int left, int top, int right, int bottom, int bands = 0)
+  {
+    for (int k = top / 2; k < (bottom + 1) / 2; k++)
+      for (int b = 0; b < DVBRIDGE_MEASURED_BANDS; b++)
+      {
+        const int from = b * w / DVBRIDGE_MEASURED_BANDS;
+        const int to = (b + 1) * w / DVBRIDGE_MEASURED_BANDS;
+        if ((bands ? b < bands : true) && from < right && to > left)
+          rows[(static_cast<size_t>(k) * DVBRIDGE_MEASURED_BANDS + b) * 4 + 3] = 0.5f;
+      }
+    for (int k = left / 2; k < (right + 1) / 2; k++)
+      for (int b = 0; b < DVBRIDGE_MEASURED_COLUMN_BANDS; b++)
+      {
+        const int from = b * h / DVBRIDGE_MEASURED_COLUMN_BANDS;
+        const int to = (b + 1) * h / DVBRIDGE_MEASURED_COLUMN_BANDS;
+        if (from < bottom && to > top)
+          columns[static_cast<size_t>(k) * DVBRIDGE_MEASURED_COLUMN_BANDS + b] = 0.5f;
+      }
+  }
+  const dvbridge_measured_raw* Get()
+  {
+    raw.blocks_w = bw;
+    raw.blocks_h = bh;
+    raw.window[0] = 0;
+    raw.window[1] = bw;
+    raw.rows = rows.data();
+    raw.columns = columns.data();
+    return &raw;
+  }
+};
+
+const unsigned HALF[4] = {0, 0, 69, 69}; // 138 rows of bars read as those of a master
+const unsigned OWN[4] = {0, 0, 138, 138}; // ... read as the picture's own
+} // namespace
+
+TEST(ActiveAreaL5Band, BarsOfItsOwnAreBars)
+{
+  Raw r(1920, 1080);
+  r.Lit(0, 138, 1920, 942);
+  EXPECT_EQ(dvbridge_l5_band_between(r.Get(), HALF, OWN, 1920, 1080), 1);
+  // (a scaled edge that rings into the bar: the row of blocks at the edge is left out)
+  r.Lit(0, 136, 1920, 138);
+  EXPECT_EQ(dvbridge_l5_band_between(r.Get(), HALF, OWN, 1920, 1080), 1);
+}
+
+TEST(ActiveAreaL5Band, TheBarsOfAMasterArePicture)
+{
+  // an HD encode of a 2.04:1 master that kept its RPU (140 rows of bars there, 70 here)
+  Raw r(1920, 1080);
+  r.Lit(0, 70, 1920, 1010);
+  const unsigned half[4] = {0, 0, 70, 70}, own[4] = {0, 0, 140, 140};
+  EXPECT_EQ(dvbridge_l5_band_between(r.Get(), half, own, 1920, 1080), -1);
+  // the 2.39:1 bars of a UHD master (276 rows there, 138 here), read as the picture's (276)
+  Raw s(1920, 1080);
+  s.Lit(0, 138, 1920, 942);
+  const unsigned master[4] = {0, 0, 138, 138}, given[4] = {0, 0, 276, 276};
+  EXPECT_EQ(dvbridge_l5_band_between(s.Get(), master, given, 1920, 1080), -1);
+}
+
+TEST(ActiveAreaL5Band, ADarkPictureOrALineInTheBarSaysNothing)
+{
+  // black
+  Raw dark(1920, 1080);
+  EXPECT_EQ(dvbridge_l5_band_between(dark.Get(), HALF, OWN, 1920, 1080), 0);
+  // the picture dark next to the band (a night sky above, a black floor below)
+  Raw middle(1920, 1080);
+  middle.Lit(0, 400, 1920, 700);
+  EXPECT_EQ(dvbridge_l5_band_between(middle.Get(), HALF, OWN, 1920, 1080), 0);
+  // a line of subtitles in the lower bar, narrow or wide: not black, not picture across the band
+  Raw line(1920, 1080);
+  line.Lit(0, 138, 1920, 942);
+  line.Lit(480, 980, 1440, 1000);
+  EXPECT_EQ(dvbridge_l5_band_between(line.Get(), HALF, OWN, 1920, 1080), 0);
+  Raw wide(1920, 1080);
+  wide.Lit(0, 138, 1920, 942);
+  wide.Lit(0, 976, 1920, 996);
+  EXPECT_EQ(dvbridge_l5_band_between(wide.Get(), HALF, OWN, 1920, 1080), 0);
+}
+
+TEST(ActiveAreaL5Band, TheSidesOfAPillarbox)
+{
+  // 4:3 in a 1920x1080 picture, bars of 240 columns: of its own, and the bars of a master (120)
+  const unsigned half[4] = {120, 120, 0, 0}, own[4] = {240, 240, 0, 0};
+  Raw r(1920, 1080);
+  r.Lit(240, 0, 1680, 1080);
+  EXPECT_EQ(dvbridge_l5_band_between(r.Get(), half, own, 1920, 1080), 1);
+  Raw m(1920, 1080);
+  m.Lit(120, 0, 1800, 1080);
+  EXPECT_EQ(dvbridge_l5_band_between(m.Get(), half, own, 1920, 1080), -1);
+}
+
+namespace
+{
+// a picture at t given to the check and measured as raw: what the band decision did (1, -1, 0)
+int Measure(dvbridge_l5check& c, double t, Raw& raw)
+{
+  const double pts = t * 1000000.0;
+  dvbridge_l5check_submitted(&c, t, pts, HALF, raw.w, raw.h);
+  int band = 0;
+  dvbridge_l5check_result(&c, raw.Get(), pts, t, &band);
+  return band;
+}
+
+dvbridge_l5check Fresh()
+{
+  dvbridge_l5check c{};
+  dvbridge_l5check_video(&c, 1);
+  dvbridge_l5check_value(&c, OWN);
+  dvbridge_l5check_band(&c, HALF, OWN);
+  return c;
+}
+} // namespace
+
+TEST(ActiveAreaL5Band, DecidedByFourPicturesOverThreeSeconds)
+{
+  dvbridge_l5check c = Fresh();
+  Raw bars(1920, 1080);
+  bars.Lit(0, 138, 1920, 942);
+  EXPECT_EQ(Measure(c, 0.0, bars), 0);
+  EXPECT_EQ(Measure(c, 1.0, bars), 0);
+  EXPECT_EQ(Measure(c, 2.0, bars), 0);
+  EXPECT_FALSE(c.band.decided);
+  EXPECT_EQ(Measure(c, 3.0, bars), 1);
+  EXPECT_TRUE(c.band.decided);
+  EXPECT_EQ(Measure(c, 4.0, bars), 0);
+  // four within a second are not enough: the span counts
+  dvbridge_l5check d = Fresh();
+  for (double t : {0.0, 0.25, 0.5, 0.75, 1.0})
+    EXPECT_EQ(Measure(d, t, bars), 0);
+  EXPECT_FALSE(d.band.decided);
+  EXPECT_EQ(Measure(d, 3.0, bars), 1);
+  // three over more than the span are not enough: the count counts
+  dvbridge_l5check f = Fresh();
+  for (double t : {0.0, 2.0, 4.0})
+    EXPECT_EQ(Measure(f, t, bars), 0);
+  EXPECT_FALSE(f.band.decided);
+  EXPECT_EQ(Measure(f, 5.0, bars), 1);
+  // dark pictures count for nothing
+  dvbridge_l5check e = Fresh();
+  Raw dark(1920, 1080);
+  for (double t : {0.0, 1.0, 2.0, 3.0, 4.0})
+    EXPECT_EQ(Measure(e, t, dark), 0);
+  EXPECT_FALSE(e.band.decided);
+}
+
+TEST(ActiveAreaL5Band, OnePictureAcrossTakesItBackForTheVideo)
+{
+  dvbridge_l5check c = Fresh();
+  Raw bars(1920, 1080);
+  bars.Lit(0, 138, 1920, 942);
+  Raw open(1920, 1080);
+  open.Lit(0, 70, 1920, 1010);
+  for (double t : {0.0, 1.0, 2.0})
+    Measure(c, t, bars);
+  ASSERT_EQ(Measure(c, 3.0, bars), 1);
+  EXPECT_EQ(Measure(c, 10.0, open), -1);
+  EXPECT_FALSE(c.band.decided);
+  // and never again in the video, nor measured for it
+  for (double t : {11.0, 12.0, 13.0, 14.0, 15.0})
+    EXPECT_EQ(Measure(c, t, bars), 0);
+  EXPECT_FALSE(c.band.decided);
+  EXPECT_FALSE(dvbridge_l5check_band_wanted(&c, 20.0, true));
+  // before any decision, one picture across it keeps it from ever being made
+  dvbridge_l5check d = Fresh();
+  Measure(d, 0.0, open);
+  for (double t : {1.0, 2.0, 3.0, 4.0, 5.0})
+    EXPECT_EQ(Measure(d, t, bars), 0);
+  EXPECT_FALSE(d.band.decided);
+}
+
+TEST(ActiveAreaL5Band, TheDecisionIsOfTheVideo)
+{
+  dvbridge_l5check c = Fresh();
+  Raw bars(1920, 1080);
+  bars.Lit(0, 138, 1920, 942);
+  for (double t : {0.0, 1.0, 2.0, 3.0})
+    Measure(c, t, bars);
+  ASSERT_TRUE(c.band.decided);
+  // other offsets (a scene of another shape): the same unit, the decision stays
+  const unsigned imax[4] = {0, 0, 28, 28};
+  dvbridge_l5check_value(&c, imax);
+  EXPECT_TRUE(c.band.decided);
+  // another video: decided anew
+  dvbridge_l5check_video(&c, 2);
+  EXPECT_FALSE(c.band.decided);
+  EXPECT_EQ(c.band.bars, 0u);
+}
+
+TEST(ActiveAreaL5Band, WhichPicturesAreMeasured)
+{
+  // no band (a 3840x2160 picture, or two readings that are one): none
+  dvbridge_l5check none{};
+  dvbridge_l5check_video(&none, 1);
+  dvbridge_l5check_band(&none, OWN, OWN);
+  EXPECT_FALSE(dvbridge_l5check_band_wanted(&none, 0.0, true));
+  dvbridge_l5check_band(&none, nullptr, nullptr);
+  EXPECT_FALSE(dvbridge_l5check_band_wanted(&none, 0.0, true));
+  // until decided: a picture a second in the first DVBRIDGE_L5BAND_SEEK seconds
+  dvbridge_l5check c = Fresh();
+  Raw dark(1920, 1080);
+  EXPECT_TRUE(dvbridge_l5check_band_wanted(&c, 100.0, false));
+  Measure(c, 100.0, dark);
+  EXPECT_FALSE(dvbridge_l5check_band_wanted(&c, 100.5, false));
+  EXPECT_TRUE(dvbridge_l5check_band_wanted(&c, 101.0, false));
+  Measure(c, 101.0, dark);
+  EXPECT_FALSE(dvbridge_l5check_band_wanted(&c, 100.0 + DVBRIDGE_L5BAND_SEEK + 1.0, false));
+  // decided: at a cut a second after the last, else every DVBRIDGE_L5BAND_WATCH_STEP seconds
+  dvbridge_l5check d = Fresh();
+  Raw bars(1920, 1080);
+  bars.Lit(0, 138, 1920, 942);
+  for (double t : {0.0, 1.0, 2.0, 3.0})
+    Measure(d, t, bars);
+  ASSERT_TRUE(d.band.decided);
+  EXPECT_FALSE(dvbridge_l5check_band_wanted(&d, 3.5, true));
+  EXPECT_TRUE(dvbridge_l5check_band_wanted(&d, 4.0, true));
+  EXPECT_FALSE(dvbridge_l5check_band_wanted(&d, 7.0, false));
+  EXPECT_TRUE(dvbridge_l5check_band_wanted(&d, 8.0, false));
 }
 #endif

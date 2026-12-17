@@ -34,6 +34,10 @@ struct dvbridge_dv_reading {
      * cropped or scaled from (dvbridge_dv_margins()): the margins are smaller than the offsets
      * read in the units of the picture (as_given) would make them. */
     bool l5_master;
+    /* Hades: the level 5 offsets were read as offsets of the picture where the reading of a 3840x2160 master would
+     * have made smaller margins: a measurement of the video's pictures found the band between the two readings black
+     * (dvbridge_dv::l5_picture) */
+    bool l5_picture;
     unsigned l5[4];       /* the offsets of the level 5 block: left, right, top, bottom */
     unsigned as_given[4]; /* the margins they make as offsets of the picture; 0 when they do not fit it */
     /* Hades: the level 5 offsets were left aside for the video, and why (dvbridge_dv_l5()); NULL when not */
@@ -162,6 +166,14 @@ struct dvbridge_dv {
     unsigned l5_ignored_video;
     unsigned l5_ignored_offsets[4]; /* (Hades: the value of the offsets left aside) */
     const char *l5_ignored_why;
+    /* Hades: the level 5 offsets of the video l5_picture_video (cm40_video when it was decided) are read as offsets of
+     * its picture, as ETSI GS CCM 001 V1.1.1 has them (6.2.2: the active area "in terms of a rectangular region" of the
+     * picture), where the reading of a 3840x2160 master (dvbridge_dv_margins()) would make smaller margins: a
+     * measurement found the band between the two readings black in the video's pictures, with picture next to it, and
+     * never picture across it (dvbridge_l5check.h). What the offsets are counted in is the RPU's, so the decision is of
+     * the video, for every value of its offsets, and kept through dvbridge_dv_restart(). */
+    bool l5_picture;
+    unsigned l5_picture_video;
 };
 /* Hades: how long an edge of the active area sent stays taken out after the last frame that had
  * something drawn over the bars beyond it: 2 s of the video. The lines of subtitles in a bar, and an
@@ -295,7 +307,12 @@ static inline bool dvbridge_dv_area(struct dvbridge_dv *d, unsigned l, unsigned 
  * smaller bars), never paint the picture. For a 3840x2160 picture both readings are the same. When
  * the offsets fit only the second reading (more bars than the picture has rows), that one is
  * taken; when they fit neither, the frame is refused as before. Not covered: a picture cropped on
- * both axes from the master; the first reading then holds as before. */
+ * both axes from the master; the first reading then holds as before.
+ * Hades: the smaller margin is the price of not knowing (an HD stream whose RPU is of its own size,
+ * as ETSI GS CCM 001 has it, is sent half of its bars, and zoomed to half of them). Where a
+ * measurement of the video's pictures found the band between the two readings black, with picture
+ * next to it, and never picture across it (l5_picture, dvbridge_l5check.h), the first reading is
+ * taken wherever it fits. A 3840x2160 picture is not concerned: its two readings are one. */
 #define DVBRIDGE_DV_L5_NO_PICTURE "the level 5 offsets leave no picture"
 static inline bool dvbridge_dv_margins(struct dvbridge_dv *d, unsigned l, unsigned r,
                                        unsigned t, unsigned b, unsigned v[4])
@@ -310,6 +327,7 @@ static inline bool dvbridge_dv_margins(struct dvbridge_dv *d, unsigned l, unsign
     memcpy(d->reading.l5, offsets, sizeof(offsets));
     memcpy(d->reading.as_given, given, sizeof(given));
     d->reading.l5_master = false;
+    d->reading.l5_picture = false;
     const char *none = DVBRIDGE_DV_L5_NO_PICTURE;
     if (w == 3840 && h == 2160) {
         DV_REFUSE(fits, none);
@@ -318,6 +336,8 @@ static inline bool dvbridge_dv_margins(struct dvbridge_dv *d, unsigned l, unsign
     }
     const bool master = l < 3840 && r < 3840 - l && t < 2160 && b < 2160 - t;
     DV_REFUSE(fits || master, none);
+    /* Hades: offsets of the picture, as measured for its video (l5_picture), where they fit it */
+    const bool picture = fits && d->l5_picture && d->l5_picture_video == d->cm40_video;
     unsigned m[4];
     if (master) {
         const double s = fmin(3840.0 / w, 2160.0 / h);
@@ -341,10 +361,22 @@ static inline bool dvbridge_dv_margins(struct dvbridge_dv *d, unsigned l, unsign
         DV_REFUSE(m[0] + m[1] < 3840 && m[2] + m[3] < 2160, none);
     }
     for (int i = 0; i < 4; i++) {
-        v[i] = !master ? given[i] : !fits ? m[i] : m[i] < given[i] ? m[i] : given[i];
+        v[i] = !master || picture ? given[i] : !fits ? m[i] : m[i] < given[i] ? m[i] : given[i];
         d->reading.l5_master |= !fits || v[i] != given[i];
+        d->reading.l5_picture |= picture && master && m[i] < given[i];
     }
     return true;
+}
+/* Hades: the level 5 offsets of video (dvbridge_cm40_video_of()) are read as offsets of its picture from its next frame
+ * on (on: l5_picture), or as before (off, where they were so for that video: a measured picture had picture across the
+ * band between the two readings) */
+static inline void dvbridge_dv_l5_of_picture(struct dvbridge_dv *d, unsigned video, bool on)
+{
+    if (on) {
+        d->l5_picture = true;
+        d->l5_picture_video = video;
+    } else if (d->l5_picture && d->l5_picture_video == video)
+        d->l5_picture = false;
 }
 /* Hades: the level 5 offsets offsets (left, right, top, bottom, as the RPU gives them) of the video that a frame is of
  * (cm40_video) are left aside */
@@ -487,7 +519,12 @@ static inline void dvbridge_dv_restart(struct dvbridge_dv *d)
     unsigned l5_ignored_offsets[4];
     memcpy(l5_ignored_offsets, d->l5_ignored_offsets, sizeof(l5_ignored_offsets));
     const char *l5_ignored_why = d->l5_ignored_why;
+    /* (Hades: and the reading of the offsets measured for a video: dvbridge_dv_l5_of_picture()) */
+    const bool l5_picture = d->l5_picture;
+    const unsigned l5_picture_video = d->l5_picture_video;
     memset(d, 0, sizeof(*d));
+    d->l5_picture = l5_picture;
+    d->l5_picture_video = l5_picture_video;
     d->l5_ignored = l5_ignored;
     d->l5_ignored_video = l5_ignored_video;
     memcpy(d->l5_ignored_offsets, l5_ignored_offsets, sizeof(l5_ignored_offsets));
