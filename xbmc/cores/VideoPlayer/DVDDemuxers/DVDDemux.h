@@ -186,6 +186,9 @@ public:
   AVDOVIDecoderConfigurationRecord dovi{};
 #ifdef HAVE_DVBRIDGE
   FFmpegExtraData doviELConfig;
+  //! Hades: the stream was HDR10+ and is Dolby Vision with metadata made from its HDR10+ metadata
+  //! (CDVHdr10Plus, DVBRIDGE::Hdr10PlusAsDolbyVision())
+  bool doviFromHdr10Plus = false;
 #endif
 };
 

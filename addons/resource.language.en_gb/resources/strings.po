@@ -26526,3 +26526,15 @@ msgstr ""
 msgctxt "#40921"
 msgid "Dolby Vision metadata carries the trims of the film: how the colourist mapped each scene to displays of a few given peak brightnesses (levels 2 and 8 of the metadata). The display is sent them unless this is on. Turn it on only for a display that shows Dolby Vision with washed-out blacks or wrong colours because of them, as some projectors do: it then maps each scene from its brightness range alone, as it does with metadata that has no trims. The picture that is sent does not change. Applies from the next video."
 msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvfromhdr10plus" (group "Dolby Vision")
+#: system/settings/settings.xml
+msgctxt "#40922"
+msgid "HDR10+ as Dolby Vision"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvfromhdr10plus"
+#: system/settings/settings.xml
+msgctxt "#40923"
+msgid "For a display that takes Dolby Vision but not HDR10+. An HDR10+ video is sent as Dolby Vision, with metadata made from its own HDR10+ metadata, scene by scene: the peak and the average brightness of each scene. The picture is the same HDR10 picture. What does not carry over from HDR10+: the tone curve and the target display that the studio chose, its saturation weight and its windows; the darkest level is taken as black, and the average is worked out from the brightness distribution that HDR10+ gives. Dolby Vision videos, HDR10 videos without HDR10+ and displays that take HDR10+ are not affected. Applies from the next video."
+msgstr ""
