@@ -85,6 +85,8 @@ public:
   int64_t doviSourcePts = AV_NOPTS_VALUE;
 #ifdef HAVE_DVBRIDGE
   std::shared_ptr<AVFrame> doviEnhancement;
+  //! doviMetadata is the previous RPU, repeated by FFmpeg for an access unit that carried none
+  bool doviRpuRepeated = false;
 #endif
 
   bool hasDisplayMetadata = false;
