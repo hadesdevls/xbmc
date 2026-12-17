@@ -1862,8 +1862,15 @@ void CDVDVideoCodecFFmpeg::UseLayerDVMetadata(VideoPicture& base,
     ++m_dvPaired;
   const AVFrameSideData* coded = nullptr;
   const AVFrameSideData* parsed = nullptr;
-  const bool take = dvbridge_fel_layer_metadata(enhancement, base.doviRpu.Data(),
-                                                base.doviRpu.Size(), &coded, &parsed);
+  bool take = dvbridge_fel_layer_metadata(enhancement, base.doviRpu.Data(), base.doviRpu.Size(),
+                                          &coded, &parsed);
+  // (Hades: an RPU that FFmpeg did not read is none of the picture's own: its decoder attached the
+  // metadata of the last one it read, DVBRIDGE::CodedRpuRead())
+  if (coded && !DVBRIDGE::CodedRpuRead(coded->data, coded->size))
+  {
+    coded = parsed = nullptr;
+    take = false;
+  }
   // Once: the base pictures bring RPUs and, after two seconds of film, no enhancement picture
   // has brought one. FFmpeg's decoder never takes the first unit of a packet as an RPU, and an
   // RPU that comes before the enhancement units is the first unit of what the layer gets.
@@ -3226,6 +3233,10 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
       // buffer, and its metadata is always its own (DVBRIDGE::RpuRepeated()).
       const AVFrameSideData* coded =
           av_frame_get_side_data(m_pFrame, AV_FRAME_DATA_DOVI_RPU_BUFFER);
+      // (Hades: one that FFmpeg did not read came with the metadata of the last one it read:
+      // DVBRIDGE::CodedRpuRead())
+      if (coded && !DVBRIDGE::CodedRpuRead(coded->data, coded->size))
+        coded = nullptr;
       pVideoPicture->doviRpuRepeated = DVBRIDGE::RpuRepeated(
           m_pCodecContext->codec_id == AV_CODEC_ID_HEVC, coded != nullptr);
       if (coded && m_dvFel && !m_dvSoftware)
