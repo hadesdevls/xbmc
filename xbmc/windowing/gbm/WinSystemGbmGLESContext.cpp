@@ -6361,10 +6361,14 @@ int CWinSystemGbmGLESContext::RenderUpscaled(const CDVBridgeGLES::Layer& layer,
     return -1;
   Hdr10AdaptTimerCollect(m_upscaleStats);
   Hdr10AdaptTimerMark(true);
-  // Hades: the 3D LUT of the display (DisplayLut.h): an SDR picture drawn as it is (in BT.709) takes the LUT for SDR;
-  // an HDR one goes out for the display to map, and takes none
-  m_dvConvertBridge->SetLut(LutFor(plain.sdr != DVBRIDGE_PLAIN_HDR ? DISPLAY_LUT::Output::SDR_AS_IS
-                                                                   : DISPLAY_LUT::Output::HDR_DISPLAY_MAPS));
+  // Hades: the 3D LUT of the display (DisplayLut.h): an SDR picture drawn as it is takes the LUT for SDR, of the
+  // container it goes out in (BT.709, or BT.2020: dvbridge_plain::sdr_container); an HDR one goes out for the display
+  // to map, and takes none
+  m_dvConvertBridge->SetLut(
+      LutFor(plain.sdr != DVBRIDGE_PLAIN_HDR ? DISPLAY_LUT::Output::SDR_AS_IS
+                                             : DISPLAY_LUT::Output::HDR_DISPLAY_MAPS,
+             plain.sdr_container == DVBRIDGE_PLAIN_PRIM_BT2020 ? DISPLAY_LUT::GAMUT_BT2020
+                                                               : DISPLAY_LUT::GAMUT_BT709));
   const bool drawn =
       m_dvConvertBridge->PreparePlain(layer, plain, view, m_nWidth, m_nHeight, serial);
   LutDrawn(drawn, m_dvConvertBridge->LutApplied(), m_dvConvertBridge->LutFailed());
