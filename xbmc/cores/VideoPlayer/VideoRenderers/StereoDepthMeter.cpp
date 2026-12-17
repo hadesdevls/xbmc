@@ -76,8 +76,8 @@ bool CStereoDepthMeter::Measurable(const Facts& facts)
     m_why = "an anaglyph output draws both eyes into one picture";
   else if (!Split(facts.mode))
     m_why = "this 3D output does not draw the eyes as two pictures";
-  else if (!facts.drawnInGuiPass)
-    m_why = "the video is drawn under the interface (HDR), once for both eyes";
+  else if (!facts.drawnInGuiPass && !facts.drawnInEachEye)
+    m_why = "the video is drawn under the interface once for both eyes";
   else if (!facts.fullscreen)
     m_why = "the video is not shown full screen";
   else if (!m_broken.empty())

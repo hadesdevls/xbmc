@@ -444,9 +444,13 @@ void CRenderManager::StereoDepthFrame()
   facts.mode = gfx.GetStereoMode();
   facts.stereoVideo = !m_picture.stereoMode.empty() && m_picture.stereoMode != "mono";
   // the video of a renderer that composites the interface over it (HDR) is drawn after the
-  // interface's passes (RenderEx(), for each eye: CApplication::Render()), under the interface,
-  // where no eye of it is copied
+  // interface's passes (RenderEx(), for each eye: CApplication::Render()), under the interface
   facts.drawnInGuiPass = m_pRenderer->IsGuiLayer();
+  // Hades: ... in the view of each eye, where the window system draws it so (not under native Dolby Vision): each
+  // eye of it is copied there, after it is drawn and before the subtitles drawn with it (AfterVideo() in Render())
+  facts.drawnInEachEye = !facts.drawnInGuiPass &&
+                         CServiceBroker::GetWinSystem()->IsGuiComposite() &&
+                         CServiceBroker::GetWinSystem()->VideoLayerInEachEye();
   facts.fullscreen = gfx.IsFullScreenVideo();
   facts.discDepth = m_playerPort->SubtitleDepthFromDisc();
   facts.discOffset = m_playerPort->GetSubtitlePlaneOffset(m_Queue[m_presentsource].pts);
@@ -878,8 +882,11 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
     ServiceVideoCaptures();
 
   // Hades: ... which is where the eye of a 3D video drawn in this pass is copied to measure its
-  // depth (CStereoDepthMeter)
-  if (presented && gui)
+  // depth (CStereoDepthMeter): in the pass of the interface, or (HDR) in the pass after it that draws the video of
+  // each eye under the interface (the view of the eye is set for it, and nothing is drawn over the video yet: the
+  // subtitles drawn with it come below, the interface is composited after the passes); a pass with the view OFF
+  // copies nothing
+  if (presented)
   {
     CRect src;
     CRect dst;
