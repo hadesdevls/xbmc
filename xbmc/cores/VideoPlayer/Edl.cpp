@@ -55,13 +55,17 @@ void CEdl::Clear()
   m_lastEditTime = std::nullopt;
 }
 
-size_t CEdl::AddCuts(const std::vector<Edit>& cuts)
+size_t CEdl::AddCuts(const std::vector<Edit>& cuts, std::vector<Edit>* added /* = nullptr */)
 {
-  size_t added = 0;
+  size_t count = 0;
   for (const Edit& cut : cuts)
     if (cut.action == Action::CUT && AddEdit(cut))
-      added++;
-  return added;
+    {
+      count++;
+      if (added)
+        added->push_back(cut);
+    }
+  return count;
 }
 
 bool CEdl::ReadEditDecisionLists(const CFileItem& fileItem,

@@ -223,6 +223,32 @@ using namespace std::chrono_literals;
 
 #define MAX_FFWD_SPEED 5
 
+namespace
+{
+// For playing a new item, previous playing item's callback may already
+// pushed some delay message into the threadmessage list, they are not
+// expected be processed after or during the new item playback starting.
+// so we clean up previous playing item's playback callback delay messages here.
+constexpr std::array previousMsgsIgnoredByNewPlaying{
+    GUI_MSG_PLAYBACK_STARTED,       GUI_MSG_PLAYBACK_ENDED,         GUI_MSG_PLAYBACK_STOPPED,
+    GUI_MSG_PLAYLIST_CHANGED,       GUI_MSG_PLAYLISTPLAYER_STOPPED, GUI_MSG_PLAYLISTPLAYER_STARTED,
+    GUI_MSG_PLAYLISTPLAYER_CHANGED, GUI_MSG_QUEUE_NEXT_ITEM,        0};
+
+int RemovePreviousPlaybackMessages()
+{
+  return CServiceBroker::GetGUI()->GetWindowManager().RemoveThreadMessageByMessageIds(
+      &previousMsgsIgnoredByNewPlaying[0]);
+}
+
+// Hades: PlayFile() asks which edition of a Matroska file to play while this is above 0. The
+// loops of its dialogs (the busy dialog of the reading, the question) dispatch the thread messages
+// through CApplication::Process(), the only place they are dispatched: there, while it is above 0,
+// the messages above are removed first, as PlayFile() removes them before it opens the new item,
+// so that none of them is handled meanwhile (a delayed GUI_MSG_PLAYBACK_ENDED would start the next
+// item of a playlist inside the question). The application thread only.
+int g_askingBeforePlayback = 0;
+} // namespace
+
 CApplication::CApplication(void)
   :
 #ifdef HAS_OPTICAL_DRIVE
@@ -2381,16 +2407,25 @@ bool CApplication::PlayFile(CFileItem item, const std::string& player, bool bRes
     return CServiceBroker::GetMediaManager().playStubFile(resolvedItem);
 
   // Hades: which edition of a Matroska file, asked here on the application thread before the
-  // player opens it (only with "Ask which edition when a file has several" on), and before the
-  // messages of the playback before it are taken out of the queue below: the question is a modal
-  // dialog, whose loop would otherwise handle what that playback sends meanwhile. Where nothing is
-  // chosen, an edition that the item carries from an earlier playback is not kept (a restart of
-  // the player keeps the edition it plays).
+  // player opens it (only with "Ask which edition when a file has several" on). The messages of
+  // the playback before it that are removed below are removed before the question too, and while
+  // it is open (g_askingBeforePlayback, CApplication::Process()): the loops of its dialogs handle
+  // nothing of that playback. Where nothing is chosen, an edition that the item carries from an
+  // earlier playback is not kept (a restart of the player keeps the edition it plays).
   std::optional<CFileItem> editionItem;
   if (!bRestart)
   {
-    if (!stackHelper->IsPlayingRegularStack())
-      editionItem = MKV_EDITIONS::AskBeforePlayback(resolvedItem);
+    if (const int dMsgCount{RemovePreviousPlaybackMessages()}; dMsgCount > 0)
+      CLog::LogF(LOGDEBUG, "Ignored {} playback thread messages before the edition", dMsgCount);
+    {
+      struct Asking
+      {
+        Asking() { g_askingBeforePlayback++; }
+        ~Asking() { g_askingBeforePlayback--; }
+      } const asking;
+      if (!stackHelper->IsPlayingRegularStack())
+        editionItem = MKV_EDITIONS::AskBeforePlayback(resolvedItem);
+    }
     if (!editionItem)
       editionItem = MKV_EDITIONS::WithoutEdition(resolvedItem);
   }
@@ -2398,23 +2433,8 @@ bool CApplication::PlayFile(CFileItem item, const std::string& player, bool bRes
   // Reset VideoStartWindowed as it's a temp setting
   CMediaSettings::GetInstance().SetMediaStartWindowed(false);
 
-  // For playing a new item, previous playing item's callback may already
-  // pushed some delay message into the threadmessage list, they are not
-  // expected be processed after or during the new item playback starting.
-  // so we clean up previous playing item's playback callback delay messages here.
-  static constexpr std::array previousMsgsIgnoredByNewPlaying{GUI_MSG_PLAYBACK_STARTED,
-                                                              GUI_MSG_PLAYBACK_ENDED,
-                                                              GUI_MSG_PLAYBACK_STOPPED,
-                                                              GUI_MSG_PLAYLIST_CHANGED,
-                                                              GUI_MSG_PLAYLISTPLAYER_STOPPED,
-                                                              GUI_MSG_PLAYLISTPLAYER_STARTED,
-                                                              GUI_MSG_PLAYLISTPLAYER_CHANGED,
-                                                              GUI_MSG_QUEUE_NEXT_ITEM,
-                                                              0};
-  if (const int dMsgCount{
-          CServiceBroker::GetGUI()->GetWindowManager().RemoveThreadMessageByMessageIds(
-              &previousMsgsIgnoredByNewPlaying[0])};
-      dMsgCount > 0)
+  // the previous playing item's playback callback delay messages (previousMsgsIgnoredByNewPlaying)
+  if (const int dMsgCount{RemovePreviousPlaybackMessages()}; dMsgCount > 0)
     CLog::LogF(LOGDEBUG, "Ignored {} playback thread messages", dMsgCount);
 
   appPlayer->OpenFile(editionItem ? *editionItem : resolvedItem, appPlay.GetPlayerOptions(),
@@ -2706,6 +2726,12 @@ void CApplication::ConfigureAndEnableAddons()
 
 void CApplication::Process()
 {
+  // Hades: while PlayFile() asks which edition to play, nothing of the playback before it
+  if (g_askingBeforePlayback > 0)
+    if (const int removed{RemovePreviousPlaybackMessages()}; removed > 0)
+      CLog::LogF(LOGDEBUG, "Ignored {} playback thread messages while the edition is asked",
+                 removed);
+
   // dispatch the messages generated by python or other threads to the current window
   CServiceBroker::GetGUI()->GetWindowManager().DispatchThreadMessages();
 
