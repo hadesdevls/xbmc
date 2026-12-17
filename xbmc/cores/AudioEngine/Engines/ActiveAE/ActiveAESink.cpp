@@ -1071,6 +1071,8 @@ std::vector<INTERNAL::FollowCandidate> CandidatesOf(const AE::AESinkInfo& sink, 
     candidate.usable = IsUsableFor(d, passthrough);
     candidate.family = INTERNAL::OutputFamily(d.m_deviceName, d.GetFriendlyName());
     candidate.identity = d.m_displayIdentity;
+    candidate.usbCard = d.m_cardOnUsb;
+    candidate.cardName = d.m_displayName;
     outputs.push_back(std::move(candidate));
   }
   return outputs;

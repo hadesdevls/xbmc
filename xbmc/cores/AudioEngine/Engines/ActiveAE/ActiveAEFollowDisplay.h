@@ -36,6 +36,10 @@ struct FollowCandidate
   std::string family; //!< OutputFamily() of the output; empty when not known
   //! Hades: the display on it, by its ELD (CAEDeviceInfo::m_displayIdentity); maker 0: not known
   KODI::UTILS::DisplayIdentity identity;
+  //! Hades: its card is a USB sound card (CAEDeviceInfo::m_cardOnUsb), and the name of the card
+  //! (CAEDeviceInfo::m_displayName), for UsbOutputOfDisplay()
+  bool usbCard{false};
+  std::string cardName;
 };
 
 /*!
@@ -399,6 +403,50 @@ inline int OnlyOutputWith(const std::vector<FollowCandidate>& outputs,
 }
 
 /*!
+ * \brief Hades: the output of a display that plays its sound over USB, not over its HDMI or
+ *        DisplayPort output: AR glasses on USB-C, whose EDID declares no audio and whose sound card
+ *        is a USB one named as the glasses name themselves (an Xreal Air: "Air" both)
+ * \return the index of the default output ("@:CARD=...") of the one USB sound card whose name is
+ *         the name that the display gives itself (DisplayIdentity::model), case aside; -1 where an
+ *         output has the display by its ELD (its sound is there), where the display gives itself
+ *         no name, and where no such card is there, or more than one
+ */
+inline int UsbOutputOfDisplay(const std::vector<FollowCandidate>& outputs,
+                              const KODI::UTILS::DisplayIdentity& display)
+{
+  if (!display.Known() || display.model.empty())
+    return -1;
+  const auto lower = [](char c)
+  { return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c; };
+  const auto named = [&lower, &display](const std::string& name)
+  {
+    if (name.size() != display.model.size())
+      return false;
+    for (std::size_t i = 0; i < name.size(); ++i)
+    {
+      if (lower(name[i]) != lower(display.model[i]))
+        return false;
+    }
+    return true;
+  };
+  int found = -1;
+  for (std::size_t i = 0; i < outputs.size(); ++i)
+  {
+    const FollowCandidate& output = outputs[i];
+    if (output.display == FollowCandidate::Display::PRESENT &&
+        KODI::UTILS::SameDisplay(display, output.identity))
+      return -1;
+    if (!output.usbCard || !output.usable || !output.name.starts_with("@:") ||
+        !named(output.cardName))
+      continue;
+    if (found >= 0)
+      return -1;
+    found = static_cast<int>(i);
+  }
+  return found;
+}
+
+/*!
  * \brief Hades: whether the display that a setting was chosen with has gone to an output of another
  *        card, while the output of the setting has a display of its own now: a device on the port
  *        that the user chose (issue #24)
@@ -481,7 +529,9 @@ inline std::optional<KODI::UTILS::DisplayIdentity> RelearnedDisplay(
  * Nothing is decided where the display in use is not known, where no output has its display (a
  * monitor without audio: the sound of another display is not taken for it; or the instant of a
  * change of the display mode, when FollowedDisplayOutput() keeps the output followed to), or for
- * an output that is no HDMI or DisplayPort one.
+ * an output that is no HDMI or DisplayPort one. (Hades) A display that has no output by its ELD
+ * and plays its sound over a USB sound card of its own name, AR glasses on USB-C, has the output
+ * of that card (UsbOutputOfDisplay()).
  *
  * \param chosenByUser (Hades) the setting is the user's own choice (ChosenByUser()). What the user
  *        chose wins while its device is there (issue #24: the AV receiver on the Intel output, the
@@ -555,7 +605,10 @@ inline int OutputForDisplayInUse(const std::vector<FollowCandidate>& outputs,
   if (lightOthers || !driven.Known())
     return -1;
 
-  const int inUse = only(driven);
+  int inUse = only(driven);
+  // (Hades: ... or its USB sound card, where no output has it by its ELD: AR glasses on USB-C)
+  if (inUse < 0)
+    inUse = UsbOutputOfDisplay(outputs, driven);
   if (inUse < 0 || inUse == at)
     return -1;
   choice = DisplayInUseChoice::DISPLAY_IN_USE;

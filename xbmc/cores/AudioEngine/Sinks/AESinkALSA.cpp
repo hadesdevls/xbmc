@@ -14,6 +14,7 @@
 #ifndef HAVE_X11
 #include "cores/AudioEngine/Sinks/alsa/ALSAHControlMonitor.h"
 #endif
+#include "cores/AudioEngine/Utils/AECardPlace.h"
 #include "cores/AudioEngine/Utils/AEChannelsBeyondEld.h"
 #include "cores/AudioEngine/Utils/AEELDParser.h"
 #include "cores/AudioEngine/Utils/AEPcmChannels.h"
@@ -41,59 +42,39 @@ using namespace std::chrono_literals;
 
 namespace
 {
-// Hades: "0000:01:00.1", as sysfs names a PCI device
-bool IsPciAddress(const std::string& name)
-{
-  if (name.size() != 12 || name[4] != ':' || name[7] != ':' || name[10] != '.')
-    return false;
-  for (std::size_t i = 0; i < name.size(); ++i)
-  {
-    if (i != 4 && i != 7 && i != 10 && !std::isxdigit(static_cast<unsigned char>(name[i])))
-      return false;
-  }
-  return true;
-}
-
 /*!
  * \brief Hades: where a sound card is, for the windowing system, which keeps on the graphics
  *        output whose sound is in use (KODI::UTILS::CSoundOutputsInUse)
  *
- * The PCI device of the card is the nearest one on the way of its device in sysfs (the device of
- * an HD Audio card is the controller itself, "/sys/devices/pci0000:00/0000:00:01.1/0000:01:00.1";
- * the one of a SOF machine driver is a platform device under it). The devices that the controller
- * is a consumer of are the links in its folder named "supplier:pci:<address>" (Linux,
- * drivers/base/core.c, devlink_add_symlinks()): the one that the i915 audio component adds to the
- * Intel graphics (intel_audio.c, device_link_add()). Only sysfs is read: no device is opened.
+ * The PCI device of the card is the nearest one on the way of its device in sysfs, and onUsb says
+ * whether a USB bus is on that way, between the device of the card and the PCI one (the USB
+ * controller): AE::CARD_PLACE::PlaceOf(). The devices that the controller is a consumer of are the
+ * links in its folder named "supplier:pci:<address>" (Linux, drivers/base/core.c,
+ * devlink_add_symlinks()): the one that the i915 audio component adds to the Intel graphics
+ * (intel_audio.c, device_link_add()). Only sysfs is read: no device is opened.
  */
-void CardDeviceOf(int cardNr, std::string& pci, std::vector<std::string>& suppliers)
+void CardDeviceOf(int cardNr,
+                  std::string& pci,
+                  std::vector<std::string>& suppliers,
+                  bool& onUsb)
 {
   const std::string link = "/sys/class/sound/card" + std::to_string(cardNr) + "/device";
   char resolved[PATH_MAX];
   if (!realpath(link.c_str(), resolved))
     return;
-  std::string dir = resolved;
-  while (dir.size() > 1)
-  {
-    const std::size_t slash = dir.find_last_of('/');
-    if (slash == std::string::npos)
-      return;
-    if (IsPciAddress(dir.substr(slash + 1)))
-    {
-      pci = dir.substr(slash + 1);
-      break;
-    }
-    dir.erase(slash);
-  }
-  if (pci.empty())
+  const AE::CARD_PLACE::Place place = AE::CARD_PLACE::PlaceOf(resolved);
+  onUsb = place.onUsb;
+  if (place.pciDevice.empty())
     return;
+  pci = place.pciDevice.substr(place.pciDevice.find_last_of('/') + 1);
 
-  if (DIR* folder = opendir(dir.c_str()))
+  if (DIR* folder = opendir(place.pciDevice.c_str()))
   {
     constexpr std::string_view PREFIX = "supplier:pci:";
     while (const dirent* entry = readdir(folder))
     {
       const std::string name = entry->d_name;
-      if (name.starts_with(PREFIX) && IsPciAddress(name.substr(PREFIX.size())))
+      if (name.starts_with(PREFIX) && AE::CARD_PLACE::IsPciAddress(name.substr(PREFIX.size())))
         suppliers.push_back(name.substr(PREFIX.size()));
     }
     closedir(folder);
@@ -1699,7 +1680,7 @@ void CAESinkALSA::EnumerateDevice(AEDeviceInfoList &list, const std::string &dev
     // a pcm_info that could not be read
     if (err >= 0)
     {
-      CardDeviceOf(cardNr, info.m_cardDevice, info.m_cardSuppliers);
+      CardDeviceOf(cardNr, info.m_cardDevice, info.m_cardSuppliers, info.m_cardOnUsb);
       const int pcmDevice = snd_pcm_info_get_device(pcminfo);
       if (info.m_deviceType != AE_DEVTYPE_HDMI && pcmDevice >= 0)
         AskDisplayPcm(cardNr, pcmDevice, info, config);
