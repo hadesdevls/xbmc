@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "FlipStallRecovery.h"
 #include "WinSystemGbmEGLContext.h"
 #include "cores/VideoPlayer/VideoRenderers/FrameBufferObject.h"
 #include "rendering/gles/RenderSystemGLES.h"
@@ -215,14 +216,8 @@ private:
   bool m_flipOutputOff{false};
   std::chrono::steady_clock::time_point m_flipOutputTry{};
   std::chrono::steady_clock::duration m_flipOutputWait{};
-  //! Stalls of the flip, each within FLIP_STALL_WINDOW of the one before; 0 once flips have come
-  //! for that long
-  unsigned int m_flipStalls{0};
-  unsigned int m_flipStallsSeen{0}; //!< since Kodi started, for the log
-  std::chrono::steady_clock::time_point m_flipStallLast{};
-  //! Times that the output was turned off and on again for it, and when the last was
-  unsigned int m_flipResets{0};
-  std::chrono::steady_clock::time_point m_flipResetLast{};
+  //! Stalls of the flip, and when the output is turned off and on again for them
+  CFlipStallRecovery m_flipRecovery;
 
   bool m_guiCompositing{false};
   CFrameBufferObject m_guiFbo;
