@@ -911,7 +911,8 @@ protected:
   //! otherwise by the EDID that the kernel has now, without a probe. Another EDID that can be
   //! read replaces the display information of the Dolby Vision decisions (DVDisplayInfo) and of
   //! HDR (DisplayInfo); none, or one that cannot be read, replaces nothing, and blocks native
-  //! output for this video only where the display was probed.
+  //! output for this video only where the display was probed. A look that reads nothing (the
+  //! kernel gives no state of the output) blocks it too, and leaves the hot-plug event unseen.
   //! True when the display is connected again or what native output depends on changed.
   //! \param[out] another the display is connected again or has another EDID, whatever changed
   //!             in it

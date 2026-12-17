@@ -84,6 +84,7 @@
 #include "windowing/gbm/drm/DRMCommittedMode.h"
 
 #include <algorithm>
+#include <cerrno>
 #include <cmath>
 #include <cstdlib>
 #include <mutex>
@@ -3235,6 +3236,7 @@ bool CWinSystemGbm::CheckDisplayChange(bool& another)
   const auto info = DVDisplayInfo();
   const unsigned int hotplugs = m_displayWatch ? m_displayWatch->Hotplugs() : 0;
   const bool hotplug = hotplugs != m_lookHotplugs;
+  const unsigned int hotplugsBefore = m_lookHotplugs;
   m_lookHotplugs = hotplugs;
   // Hades: an EDID with a copy of its block 0 was not read whole (CDisplayInfo::BaseBlockCopy()):
   // the output is probed once more for it, with the first video that starts after it was read
@@ -3254,11 +3256,24 @@ bool CWinSystemGbm::CheckDisplayChange(bool& another)
       how == CDisplayLook::Read::PROBE
           ? drmModeGetConnector(m_DRM->GetFileDescriptor(), *connector->GetConnectorId())
           : drmModeGetConnectorCurrent(m_DRM->GetFileDescriptor(), *connector->GetConnectorId());
+  const int lookError = errno;
   // (a probe runs the detect of the kernel, which writes what it finds behind the port)
   if (how == CDisplayLook::Read::PROBE)
     CDetectedProperty::DisplayLooked();
+  // Nothing was read (the connector was removed, as an output of a DisplayPort hub can be, or the
+  // kernel had no memory for it): what was known of the display cannot be taken as what is there.
+  // The hot-plug event stays unseen, for the next look, and native output waits as for an EDID
+  // that cannot be read (the display information, and with it HDR10, stays as it was).
   if (!probed)
+  {
+    m_lookHotplugs = hotplugsBefore;
+    if (!m_dvEdidUnread.exchange(true))
+      CLog::Log(LOGINFO,
+                "DVBridge: the display's output could not be read ({}); native Dolby Vision "
+                "output waits for a look that reads it",
+                strerror(lookError));
     return false;
+  }
   const uint32_t edidProperty = connector->GetPropertyId("EDID");
   uint64_t blob = 0;
   for (int i = 0; edidProperty && i < probed->count_props; ++i)
