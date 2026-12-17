@@ -31,6 +31,13 @@ CDiscSettings& CDiscSettings::GetInstance()
   return sDiscSettings;
 }
 
+void CDiscSettings::OnSettingAction(const std::shared_ptr<const CSetting>& setting)
+{
+  // Hades: "Delete what BD-Live discs keep"
+  if (setting && setting->GetId() == KODI::BLURAYJAVA::BDLIVE_CLEAR_SETTING)
+    KODI::BLURAYJAVA::ClearBDLiveKept();
+}
+
 void CDiscSettings::OnSettingChanged(const std::shared_ptr<const CSetting>& setting)
 {
 #if (BLURAY_VERSION >= BLURAY_VERSION_CODE(1,0,1))
