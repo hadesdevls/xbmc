@@ -20,16 +20,27 @@
 #include "utils/StringUtils.h"
 #include "utils/log.h"
 
+#include <algorithm>
 #include <array>
 #include <memory>
 #include <mutex>
 #include <set>
 #include <string>
 #include <utility>
+#include <vector>
 
 using namespace PVR;
 
 unsigned int CPVRSettings::m_iInstances = 0;
+
+namespace
+{
+CCriticalSection& InstancesCritSection()
+{
+  static CCriticalSection instancesCritSection;
+  return instancesCritSection;
+}
+} // unnamed namespace
 
 CPVRSettings::CPVRSettings(const SettingsContainer& settingNames)
 {
@@ -39,6 +50,8 @@ CPVRSettings::CPVRSettings(const SettingsContainer& settingNames)
   settings->GetSettingsManager()->RegisterSettingsHandler(this);
   settings->RegisterCallback(this, settingNames);
 
+  // Instances are made and destroyed on several threads (the PVR manager's, jobs, the GUI).
+  std::unique_lock lock(InstancesCritSection());
   if (m_iInstances == 0)
   {
     // statics must only be registered once, not per instance
@@ -54,28 +67,41 @@ CPVRSettings::~CPVRSettings()
 {
   const std::shared_ptr<CSettings> settings = CServiceBroker::GetSettingsComponent()->GetSettings();
 
-  m_iInstances--;
-  if (m_iInstances == 0)
   {
-    settings->GetSettingsManager()->RemoveDynamicCondition("checkpvrparentalpin");
-    settings->GetSettingsManager()->RemoveDynamicCondition("pvrsettingvisible");
-    settings->GetSettingsManager()->UnregisterSettingOptionsFiller("pvrrecordmargins");
+    std::unique_lock lock(InstancesCritSection());
+    m_iInstances--;
+    if (m_iInstances == 0)
+    {
+      settings->GetSettingsManager()->RemoveDynamicCondition("checkpvrparentalpin");
+      settings->GetSettingsManager()->RemoveDynamicCondition("pvrsettingvisible");
+      settings->GetSettingsManager()->UnregisterSettingOptionsFiller("pvrrecordmargins");
+    }
   }
 
-  settings->UnregisterCallback(this);
+  // A change that another thread is passing on to this instance ends before it goes. That call
+  // only waits for m_critSection, and the callbacks it holds keep their owners, and so this
+  // instance, alive: while this runs, it holds none, and ends without needing anything the caller
+  // of this may hold. A call on this very thread (this instance destroyed when the call releases
+  // the callbacks, see OnSettingChanged()) is not waited for.
+  settings->UnregisterCallback(this, true);
   settings->GetSettingsManager()->UnregisterSettingsHandler(this);
 }
 
-void CPVRSettings::RegisterCallback(ISettingCallback* callback)
+void CPVRSettings::RegisterCallback(const std::shared_ptr<ISettingCallback>& callback)
 {
+  if (!callback)
+    return;
+
   std::unique_lock lock(m_critSection);
-  m_callbacks.insert(callback);
+  if (std::ranges::none_of(m_callbacks, [&callback](const auto& entry)
+                           { return entry.first == callback.get(); }))
+    m_callbacks.emplace_back(callback.get(), callback);
 }
 
 void CPVRSettings::UnregisterCallback(ISettingCallback* callback)
 {
   std::unique_lock lock(m_critSection);
-  m_callbacks.erase(callback);
+  std::erase_if(m_callbacks, [callback](const auto& entry) { return entry.first == callback; });
 }
 
 void CPVRSettings::Init(const SettingsContainer& settingNames)
@@ -115,10 +141,19 @@ void CPVRSettings::OnSettingChanged(const std::shared_ptr<const CSetting>& setti
   if (setting == nullptr)
     return;
 
-  std::unique_lock lock(m_critSection);
-  m_settings[setting->GetId()] = setting->Clone(setting->GetId());
-  const auto callbacks(m_callbacks);
-  lock.unlock();
+  // The callbacks are held until their calls end. Releasing the last of them may destroy its owner
+  // and this instance with it (each callback owns the instance it registered with): nothing of
+  // this instance is used after.
+  std::vector<std::shared_ptr<ISettingCallback>> callbacks;
+  {
+    std::unique_lock lock(m_critSection);
+    m_settings[setting->GetId()] = setting->Clone(setting->GetId());
+    for (const auto& [_, weakCallback] : m_callbacks)
+    {
+      if (auto callback = weakCallback.lock())
+        callbacks.emplace_back(std::move(callback));
+    }
+  }
 
   for (const auto& callback : callbacks)
     callback->OnSettingChanged(setting);
