@@ -230,6 +230,9 @@ public:
   //! its blocks and how each was read, the HDMI Forum EEODB, where the Dolby OUI is in its bytes
   //! and the Dolby VSVDBs (EdidShapeOf())
   const std::string& EdidShape() const { return m_edidShape; }
+  //! Hades: the EDID as it was read (for what is read of it elsewhere: the speakers that it
+  //! declares, SpeakerPlan.h)
+  const std::vector<uint8_t>& Edid() const { return m_edid; }
   //! Dolby Vision Standard at 2160p above 30 Hz: always with a version 2 block, with a version 1
   //! block only when it advertises 2160p60.
   bool SupportsStandardDolbyVision2160p60() const
@@ -340,6 +343,7 @@ private:
   unsigned int m_baseBlockCopy = 0; //!< Hades: see BaseBlockCopy()
   unsigned int m_edidMissingBlocks = 0; //!< Hades: see EdidMissingBlocks()
   std::string m_edidShape; //!< Hades: see EdidShape()
+  std::vector<uint8_t> m_edid; //!< Hades: see Edid()
 };
 
 //! Hades: the shape of an EDID (CDisplayInfo::EdidShape()), one line: its bytes and blocks, the

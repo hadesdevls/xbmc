@@ -511,6 +511,7 @@ CDisplayInfo::CDisplayInfo(const std::vector<uint8_t>& edid)
   m_baseBlockCopy = EdidBaseBlockCopy(edid);
   m_edidMissingBlocks = KODI::UTILS::EdidMissingBlocks(edid);
   m_edidShape = EdidShapeOf(edid);
+  m_edid = edid;
   m_uhd420Only = ScanUhd420Only(edid);
   // Hades: YCbCr 4:2:2 as the kernel reads it, for HDR over the tunnel (EdidYcbcr422.h)
   m_ycbcr422 = EdidDeclaresYcbcr422(edid);

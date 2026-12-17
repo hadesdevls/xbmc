@@ -629,6 +629,8 @@ protected:
   bool m_displayModesRead = false;
   std::string m_displayModesTold;
   std::string DisplayModeKey() const;
+  //! Hades: the display that Kodi shows on, as DisplayInfo() has it (the player information)
+  std::shared_ptr<const UTILS::CDisplayInfo> ShownDisplayInfo() const { return DisplayInfo(); }
   void WriteDisplayModes();
   //! Hades: the 3D LUTs of each display (DisplayLut.h, videoscreen.hadeslut3dsdr and videoscreen.hadeslut3dhdr): read
   //! once from special://profile/hades-display-luts.txt; a LUT chosen in the settings is noted for the display in use

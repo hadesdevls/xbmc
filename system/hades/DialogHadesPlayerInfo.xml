@@ -9295,6 +9295,126 @@
 							<aspectratio>stretch</aspectratio>
 						</control>
 					</control>
+					<control type="grouplist">
+						<width>530</width>
+						<height min="32" max="400">auto</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<usecontrolcoords>true</usecontrolcoords>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.audio.sent))</visible>
+						<control type="group">
+							<left>0</left>
+							<top>0</top>
+							<width>250</width>
+							<height>0</height>
+							<control type="label">
+								<left>0</left>
+								<top>0</top>
+								<width>250</width>
+								<height>32</height>
+								<aligny>center</aligny>
+								<font>font10</font>
+								<textcolor>FF8C93A1</textcolor>
+								<label>$ADDON[skin.estuary 54946]</label>
+								<align>left</align>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="textbox">
+							<left>250</left>
+							<top>-1</top>
+							<width>280</width>
+							<height min="1" max="96">auto</height>
+							<align>right</align>
+							<font>font10</font>
+							<textcolor>FFEEF1F6</textcolor>
+							<label>$VAR[HadesAudioSentVar]</label>
+							<visible>!String.IsEqual(Window(Home).Property(hades.f.),1)</visible>
+						</control>
+						<control type="textbox">
+							<left>250</left>
+							<top>-1</top>
+							<width>280</width>
+							<height min="1" max="96">auto</height>
+							<align>right</align>
+							<font>font10</font>
+							<textcolor>FFFFDEB3</textcolor>
+							<label>$VAR[HadesAudioSentVar]</label>
+							<visible>String.IsEqual(Window(Home).Property(hades.f.),1)</visible>
+						</control>
+						<control type="image">
+							<left>0</left>
+							<top>-2</top>
+							<width>530</width>
+							<height>1</height>
+							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
+							<aspectratio>stretch</aspectratio>
+						</control>
+						<align>left</align>
+					</control>
+					<control type="grouplist">
+						<width>530</width>
+						<height min="32" max="400">auto</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<usecontrolcoords>true</usecontrolcoords>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.audio.decl)) | !String.IsEmpty(Window(Home).Property(hades.audio.declwhy)) | !String.IsEmpty(Window(Home).Property(hades.audio.objects))</visible>
+						<control type="group">
+							<left>0</left>
+							<top>0</top>
+							<width>130</width>
+							<height>0</height>
+							<control type="label">
+								<left>0</left>
+								<top>0</top>
+								<width>130</width>
+								<height>32</height>
+								<aligny>center</aligny>
+								<font>font10</font>
+								<textcolor>FF8C93A1</textcolor>
+								<label>$ADDON[skin.estuary 54935]</label>
+								<align>left</align>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="textbox">
+							<left>130</left>
+							<top>-1</top>
+							<width>400</width>
+							<height min="1" max="96">auto</height>
+							<align>right</align>
+							<font>font10</font>
+							<textcolor>FFEEF1F6</textcolor>
+							<label>$VAR[HadesAudioDeclVar]</label>
+							<visible>!String.IsEqual(Window(Home).Property(hades.f.),1)</visible>
+						</control>
+						<control type="textbox">
+							<left>130</left>
+							<top>-1</top>
+							<width>400</width>
+							<height min="1" max="96">auto</height>
+							<align>right</align>
+							<font>font10</font>
+							<textcolor>FFFFDEB3</textcolor>
+							<label>$VAR[HadesAudioDeclVar]</label>
+							<visible>String.IsEqual(Window(Home).Property(hades.f.),1)</visible>
+						</control>
+						<control type="image">
+							<left>0</left>
+							<top>-2</top>
+							<width>530</width>
+							<height>1</height>
+							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
+							<aspectratio>stretch</aspectratio>
+						</control>
+						<align>left</align>
+					</control>
 					<align>left</align>
 				</control>
 				<control type="grouplist">
@@ -9397,7 +9517,75 @@
 							</control>
 						</control>
 						<control type="group">
-							<visible>true + !String.Contains(Window(Home).Property(hades.audio.spk),;FL;)</visible>
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;FL;) + String.Contains(Window(Home).Property(hades.audio.spkobj),;FL;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>81</width>
+								<height>81</height>
+								<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>75</width>
+								<height>75</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>54</width>
+								<height>54</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font10</font>
+								<textcolor>FFFFDEB3</textcolor>
+								<label>FL</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;FL;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;FL;) + String.Contains(Window(Home).Property(hades.audio.spkdecl),;FL;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>81</width>
+								<height>81</height>
+								<texture colordiffuse="FF8C93A1">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>75</width>
+								<height>75</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>54</width>
+								<height>54</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font10</font>
+								<textcolor>FFB8BEC9</textcolor>
+								<label>FL</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>true + !String.Contains(Window(Home).Property(hades.audio.spk),;FL;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;FL;) + !String.Contains(Window(Home).Property(hades.audio.spkdecl),;FL;)</visible>
 							<control type="image">
 								<centerleft>0</centerleft>
 								<centertop>0</centertop>
@@ -9463,7 +9651,75 @@
 							</control>
 						</control>
 						<control type="group">
-							<visible>false + !String.Contains(Window(Home).Property(hades.audio.spk),;FLOC;)</visible>
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;FLOC;) + String.Contains(Window(Home).Property(hades.audio.spkobj),;FLOC;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>81</width>
+								<height>81</height>
+								<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>75</width>
+								<height>75</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>54</width>
+								<height>54</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font10</font>
+								<textcolor>FFFFDEB3</textcolor>
+								<label>FLC</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;FLOC;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;FLOC;) + String.Contains(Window(Home).Property(hades.audio.spkdecl),;FLOC;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>81</width>
+								<height>81</height>
+								<texture colordiffuse="FF8C93A1">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>75</width>
+								<height>75</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>54</width>
+								<height>54</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font10</font>
+								<textcolor>FFB8BEC9</textcolor>
+								<label>FLC</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>false + !String.Contains(Window(Home).Property(hades.audio.spk),;FLOC;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;FLOC;) + !String.Contains(Window(Home).Property(hades.audio.spkdecl),;FLOC;)</visible>
 							<control type="image">
 								<centerleft>0</centerleft>
 								<centertop>0</centertop>
@@ -9529,7 +9785,75 @@
 							</control>
 						</control>
 						<control type="group">
-							<visible>true + !String.Contains(Window(Home).Property(hades.audio.spk),;FC;)</visible>
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;FC;) + String.Contains(Window(Home).Property(hades.audio.spkobj),;FC;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>81</width>
+								<height>81</height>
+								<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>75</width>
+								<height>75</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>54</width>
+								<height>54</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font10</font>
+								<textcolor>FFFFDEB3</textcolor>
+								<label>FC</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;FC;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;FC;) + String.Contains(Window(Home).Property(hades.audio.spkdecl),;FC;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>81</width>
+								<height>81</height>
+								<texture colordiffuse="FF8C93A1">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>75</width>
+								<height>75</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>54</width>
+								<height>54</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font10</font>
+								<textcolor>FFB8BEC9</textcolor>
+								<label>FC</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>true + !String.Contains(Window(Home).Property(hades.audio.spk),;FC;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;FC;) + !String.Contains(Window(Home).Property(hades.audio.spkdecl),;FC;)</visible>
 							<control type="image">
 								<centerleft>0</centerleft>
 								<centertop>0</centertop>
@@ -9595,7 +9919,75 @@
 							</control>
 						</control>
 						<control type="group">
-							<visible>false + !String.Contains(Window(Home).Property(hades.audio.spk),;FROC;)</visible>
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;FROC;) + String.Contains(Window(Home).Property(hades.audio.spkobj),;FROC;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>81</width>
+								<height>81</height>
+								<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>75</width>
+								<height>75</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>54</width>
+								<height>54</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font10</font>
+								<textcolor>FFFFDEB3</textcolor>
+								<label>FRC</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;FROC;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;FROC;) + String.Contains(Window(Home).Property(hades.audio.spkdecl),;FROC;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>81</width>
+								<height>81</height>
+								<texture colordiffuse="FF8C93A1">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>75</width>
+								<height>75</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>54</width>
+								<height>54</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font10</font>
+								<textcolor>FFB8BEC9</textcolor>
+								<label>FRC</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>false + !String.Contains(Window(Home).Property(hades.audio.spk),;FROC;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;FROC;) + !String.Contains(Window(Home).Property(hades.audio.spkdecl),;FROC;)</visible>
 							<control type="image">
 								<centerleft>0</centerleft>
 								<centertop>0</centertop>
@@ -9661,7 +10053,75 @@
 							</control>
 						</control>
 						<control type="group">
-							<visible>true + !String.Contains(Window(Home).Property(hades.audio.spk),;FR;)</visible>
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;FR;) + String.Contains(Window(Home).Property(hades.audio.spkobj),;FR;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>81</width>
+								<height>81</height>
+								<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>75</width>
+								<height>75</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>54</width>
+								<height>54</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font10</font>
+								<textcolor>FFFFDEB3</textcolor>
+								<label>FR</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;FR;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;FR;) + String.Contains(Window(Home).Property(hades.audio.spkdecl),;FR;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>81</width>
+								<height>81</height>
+								<texture colordiffuse="FF8C93A1">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>75</width>
+								<height>75</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>54</width>
+								<height>54</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font10</font>
+								<textcolor>FFB8BEC9</textcolor>
+								<label>FR</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>true + !String.Contains(Window(Home).Property(hades.audio.spk),;FR;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;FR;) + !String.Contains(Window(Home).Property(hades.audio.spkdecl),;FR;)</visible>
 							<control type="image">
 								<centerleft>0</centerleft>
 								<centertop>0</centertop>
@@ -9727,7 +10187,75 @@
 							</control>
 						</control>
 						<control type="group">
-							<visible>true + !String.Contains(Window(Home).Property(hades.audio.spk),;LFE;)</visible>
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;LFE;) + String.Contains(Window(Home).Property(hades.audio.spkobj),;LFE;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>81</width>
+								<height>81</height>
+								<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>75</width>
+								<height>75</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>54</width>
+								<height>54</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font10</font>
+								<textcolor>FFFFDEB3</textcolor>
+								<label>LFE</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;LFE;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;LFE;) + String.Contains(Window(Home).Property(hades.audio.spkdecl),;LFE;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>81</width>
+								<height>81</height>
+								<texture colordiffuse="FF8C93A1">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>75</width>
+								<height>75</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>54</width>
+								<height>54</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font10</font>
+								<textcolor>FFB8BEC9</textcolor>
+								<label>LFE</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>true + !String.Contains(Window(Home).Property(hades.audio.spk),;LFE;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;LFE;) + !String.Contains(Window(Home).Property(hades.audio.spkdecl),;LFE;)</visible>
 							<control type="image">
 								<centerleft>0</centerleft>
 								<centertop>0</centertop>
@@ -9793,7 +10321,75 @@
 							</control>
 						</control>
 						<control type="group">
-							<visible>true + !String.Contains(Window(Home).Property(hades.audio.spk),;TFL;)</visible>
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;TFL;) + String.Contains(Window(Home).Property(hades.audio.spkobj),;TFL;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>66</width>
+								<height>66</height>
+								<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>60</width>
+								<height>60</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>44</width>
+								<height>44</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font_flag</font>
+								<textcolor>FFFFDEB3</textcolor>
+								<label>TFL</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;TFL;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;TFL;) + String.Contains(Window(Home).Property(hades.audio.spkdecl),;TFL;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>66</width>
+								<height>66</height>
+								<texture colordiffuse="FF8C93A1">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>60</width>
+								<height>60</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>44</width>
+								<height>44</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font_flag</font>
+								<textcolor>FFB8BEC9</textcolor>
+								<label>TFL</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>true + !String.Contains(Window(Home).Property(hades.audio.spk),;TFL;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;TFL;) + !String.Contains(Window(Home).Property(hades.audio.spkdecl),;TFL;)</visible>
 							<control type="image">
 								<centerleft>0</centerleft>
 								<centertop>0</centertop>
@@ -9859,7 +10455,75 @@
 							</control>
 						</control>
 						<control type="group">
-							<visible>false + !String.Contains(Window(Home).Property(hades.audio.spk),;TFC;)</visible>
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;TFC;) + String.Contains(Window(Home).Property(hades.audio.spkobj),;TFC;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>66</width>
+								<height>66</height>
+								<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>60</width>
+								<height>60</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>44</width>
+								<height>44</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font_flag</font>
+								<textcolor>FFFFDEB3</textcolor>
+								<label>TFC</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;TFC;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;TFC;) + String.Contains(Window(Home).Property(hades.audio.spkdecl),;TFC;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>66</width>
+								<height>66</height>
+								<texture colordiffuse="FF8C93A1">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>60</width>
+								<height>60</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>44</width>
+								<height>44</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font_flag</font>
+								<textcolor>FFB8BEC9</textcolor>
+								<label>TFC</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>false + !String.Contains(Window(Home).Property(hades.audio.spk),;TFC;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;TFC;) + !String.Contains(Window(Home).Property(hades.audio.spkdecl),;TFC;)</visible>
 							<control type="image">
 								<centerleft>0</centerleft>
 								<centertop>0</centertop>
@@ -9925,7 +10589,75 @@
 							</control>
 						</control>
 						<control type="group">
-							<visible>true + !String.Contains(Window(Home).Property(hades.audio.spk),;TFR;)</visible>
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;TFR;) + String.Contains(Window(Home).Property(hades.audio.spkobj),;TFR;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>66</width>
+								<height>66</height>
+								<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>60</width>
+								<height>60</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>44</width>
+								<height>44</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font_flag</font>
+								<textcolor>FFFFDEB3</textcolor>
+								<label>TFR</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;TFR;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;TFR;) + String.Contains(Window(Home).Property(hades.audio.spkdecl),;TFR;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>66</width>
+								<height>66</height>
+								<texture colordiffuse="FF8C93A1">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>60</width>
+								<height>60</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>44</width>
+								<height>44</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font_flag</font>
+								<textcolor>FFB8BEC9</textcolor>
+								<label>TFR</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>true + !String.Contains(Window(Home).Property(hades.audio.spk),;TFR;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;TFR;) + !String.Contains(Window(Home).Property(hades.audio.spkdecl),;TFR;)</visible>
 							<control type="image">
 								<centerleft>0</centerleft>
 								<centertop>0</centertop>
@@ -9991,7 +10723,75 @@
 							</control>
 						</control>
 						<control type="group">
-							<visible>true + !String.Contains(Window(Home).Property(hades.audio.spk),;SL;)</visible>
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;SL;) + String.Contains(Window(Home).Property(hades.audio.spkobj),;SL;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>81</width>
+								<height>81</height>
+								<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>75</width>
+								<height>75</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>54</width>
+								<height>54</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font10</font>
+								<textcolor>FFFFDEB3</textcolor>
+								<label>SL</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;SL;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;SL;) + String.Contains(Window(Home).Property(hades.audio.spkdecl),;SL;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>81</width>
+								<height>81</height>
+								<texture colordiffuse="FF8C93A1">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>75</width>
+								<height>75</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>54</width>
+								<height>54</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font10</font>
+								<textcolor>FFB8BEC9</textcolor>
+								<label>SL</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>true + !String.Contains(Window(Home).Property(hades.audio.spk),;SL;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;SL;) + !String.Contains(Window(Home).Property(hades.audio.spkdecl),;SL;)</visible>
 							<control type="image">
 								<centerleft>0</centerleft>
 								<centertop>0</centertop>
@@ -10057,7 +10857,75 @@
 							</control>
 						</control>
 						<control type="group">
-							<visible>false + !String.Contains(Window(Home).Property(hades.audio.spk),;TC;)</visible>
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;TC;) + String.Contains(Window(Home).Property(hades.audio.spkobj),;TC;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>66</width>
+								<height>66</height>
+								<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>60</width>
+								<height>60</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>44</width>
+								<height>44</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font_flag</font>
+								<textcolor>FFFFDEB3</textcolor>
+								<label>TC</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;TC;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;TC;) + String.Contains(Window(Home).Property(hades.audio.spkdecl),;TC;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>66</width>
+								<height>66</height>
+								<texture colordiffuse="FF8C93A1">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>60</width>
+								<height>60</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>44</width>
+								<height>44</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font_flag</font>
+								<textcolor>FFB8BEC9</textcolor>
+								<label>TC</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>false + !String.Contains(Window(Home).Property(hades.audio.spk),;TC;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;TC;) + !String.Contains(Window(Home).Property(hades.audio.spkdecl),;TC;)</visible>
 							<control type="image">
 								<centerleft>0</centerleft>
 								<centertop>0</centertop>
@@ -10084,6 +10952,274 @@
 								<font>font_flag</font>
 								<textcolor>FF6C7482</textcolor>
 								<label>TC</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+					</control>
+					<control type="group">
+						<left>172</left>
+						<top>248</top>
+						<width>1</width>
+						<height>1</height>
+						<control type="group">
+							<visible>String.Contains(Window(Home).Property(hades.audio.spk),;TSL;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>66</width>
+								<height>66</height>
+								<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>44</width>
+								<height>44</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font_flag</font>
+								<textcolor>FF0D0E12</textcolor>
+								<label>TSL</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;TSL;) + String.Contains(Window(Home).Property(hades.audio.spkobj),;TSL;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>66</width>
+								<height>66</height>
+								<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>60</width>
+								<height>60</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>44</width>
+								<height>44</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font_flag</font>
+								<textcolor>FFFFDEB3</textcolor>
+								<label>TSL</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;TSL;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;TSL;) + String.Contains(Window(Home).Property(hades.audio.spkdecl),;TSL;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>66</width>
+								<height>66</height>
+								<texture colordiffuse="FF8C93A1">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>60</width>
+								<height>60</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>44</width>
+								<height>44</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font_flag</font>
+								<textcolor>FFB8BEC9</textcolor>
+								<label>TSL</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>false + !String.Contains(Window(Home).Property(hades.audio.spk),;TSL;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;TSL;) + !String.Contains(Window(Home).Property(hades.audio.spkdecl),;TSL;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>66</width>
+								<height>66</height>
+								<texture colordiffuse="FF3A3F4A">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>60</width>
+								<height>60</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>44</width>
+								<height>44</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font_flag</font>
+								<textcolor>FF6C7482</textcolor>
+								<label>TSL</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+					</control>
+					<control type="group">
+						<left>358</left>
+						<top>248</top>
+						<width>1</width>
+						<height>1</height>
+						<control type="group">
+							<visible>String.Contains(Window(Home).Property(hades.audio.spk),;TSR;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>66</width>
+								<height>66</height>
+								<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>44</width>
+								<height>44</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font_flag</font>
+								<textcolor>FF0D0E12</textcolor>
+								<label>TSR</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;TSR;) + String.Contains(Window(Home).Property(hades.audio.spkobj),;TSR;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>66</width>
+								<height>66</height>
+								<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>60</width>
+								<height>60</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>44</width>
+								<height>44</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font_flag</font>
+								<textcolor>FFFFDEB3</textcolor>
+								<label>TSR</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;TSR;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;TSR;) + String.Contains(Window(Home).Property(hades.audio.spkdecl),;TSR;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>66</width>
+								<height>66</height>
+								<texture colordiffuse="FF8C93A1">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>60</width>
+								<height>60</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>44</width>
+								<height>44</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font_flag</font>
+								<textcolor>FFB8BEC9</textcolor>
+								<label>TSR</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>false + !String.Contains(Window(Home).Property(hades.audio.spk),;TSR;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;TSR;) + !String.Contains(Window(Home).Property(hades.audio.spkdecl),;TSR;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>66</width>
+								<height>66</height>
+								<texture colordiffuse="FF3A3F4A">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>60</width>
+								<height>60</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>44</width>
+								<height>44</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font_flag</font>
+								<textcolor>FF6C7482</textcolor>
+								<label>TSR</label>
 								<disabledcolor>40FFFFFF</disabledcolor>
 								<selectedcolor>FFFFB70F</selectedcolor>
 								<scroll estuary="false">true</scroll>
@@ -10123,7 +11259,75 @@
 							</control>
 						</control>
 						<control type="group">
-							<visible>true + !String.Contains(Window(Home).Property(hades.audio.spk),;SR;)</visible>
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;SR;) + String.Contains(Window(Home).Property(hades.audio.spkobj),;SR;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>81</width>
+								<height>81</height>
+								<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>75</width>
+								<height>75</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>54</width>
+								<height>54</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font10</font>
+								<textcolor>FFFFDEB3</textcolor>
+								<label>SR</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;SR;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;SR;) + String.Contains(Window(Home).Property(hades.audio.spkdecl),;SR;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>81</width>
+								<height>81</height>
+								<texture colordiffuse="FF8C93A1">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>75</width>
+								<height>75</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>54</width>
+								<height>54</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font10</font>
+								<textcolor>FFB8BEC9</textcolor>
+								<label>SR</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>true + !String.Contains(Window(Home).Property(hades.audio.spk),;SR;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;SR;) + !String.Contains(Window(Home).Property(hades.audio.spkdecl),;SR;)</visible>
 							<control type="image">
 								<centerleft>0</centerleft>
 								<centertop>0</centertop>
@@ -10189,7 +11393,75 @@
 							</control>
 						</control>
 						<control type="group">
-							<visible>true + !String.Contains(Window(Home).Property(hades.audio.spk),;TBL;)</visible>
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;TBL;) + String.Contains(Window(Home).Property(hades.audio.spkobj),;TBL;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>66</width>
+								<height>66</height>
+								<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>60</width>
+								<height>60</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>44</width>
+								<height>44</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font_flag</font>
+								<textcolor>FFFFDEB3</textcolor>
+								<label>TBL</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;TBL;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;TBL;) + String.Contains(Window(Home).Property(hades.audio.spkdecl),;TBL;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>66</width>
+								<height>66</height>
+								<texture colordiffuse="FF8C93A1">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>60</width>
+								<height>60</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>44</width>
+								<height>44</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font_flag</font>
+								<textcolor>FFB8BEC9</textcolor>
+								<label>TBL</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>true + !String.Contains(Window(Home).Property(hades.audio.spk),;TBL;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;TBL;) + !String.Contains(Window(Home).Property(hades.audio.spkdecl),;TBL;)</visible>
 							<control type="image">
 								<centerleft>0</centerleft>
 								<centertop>0</centertop>
@@ -10255,7 +11527,75 @@
 							</control>
 						</control>
 						<control type="group">
-							<visible>false + !String.Contains(Window(Home).Property(hades.audio.spk),;TBC;)</visible>
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;TBC;) + String.Contains(Window(Home).Property(hades.audio.spkobj),;TBC;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>66</width>
+								<height>66</height>
+								<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>60</width>
+								<height>60</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>44</width>
+								<height>44</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font_flag</font>
+								<textcolor>FFFFDEB3</textcolor>
+								<label>TBC</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;TBC;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;TBC;) + String.Contains(Window(Home).Property(hades.audio.spkdecl),;TBC;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>66</width>
+								<height>66</height>
+								<texture colordiffuse="FF8C93A1">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>60</width>
+								<height>60</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>44</width>
+								<height>44</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font_flag</font>
+								<textcolor>FFB8BEC9</textcolor>
+								<label>TBC</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>false + !String.Contains(Window(Home).Property(hades.audio.spk),;TBC;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;TBC;) + !String.Contains(Window(Home).Property(hades.audio.spkdecl),;TBC;)</visible>
 							<control type="image">
 								<centerleft>0</centerleft>
 								<centertop>0</centertop>
@@ -10321,7 +11661,75 @@
 							</control>
 						</control>
 						<control type="group">
-							<visible>true + !String.Contains(Window(Home).Property(hades.audio.spk),;TBR;)</visible>
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;TBR;) + String.Contains(Window(Home).Property(hades.audio.spkobj),;TBR;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>66</width>
+								<height>66</height>
+								<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>60</width>
+								<height>60</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>44</width>
+								<height>44</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font_flag</font>
+								<textcolor>FFFFDEB3</textcolor>
+								<label>TBR</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;TBR;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;TBR;) + String.Contains(Window(Home).Property(hades.audio.spkdecl),;TBR;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>66</width>
+								<height>66</height>
+								<texture colordiffuse="FF8C93A1">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>60</width>
+								<height>60</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>44</width>
+								<height>44</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font_flag</font>
+								<textcolor>FFB8BEC9</textcolor>
+								<label>TBR</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>true + !String.Contains(Window(Home).Property(hades.audio.spk),;TBR;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;TBR;) + !String.Contains(Window(Home).Property(hades.audio.spkdecl),;TBR;)</visible>
 							<control type="image">
 								<centerleft>0</centerleft>
 								<centertop>0</centertop>
@@ -10387,7 +11795,75 @@
 							</control>
 						</control>
 						<control type="group">
-							<visible>true + !String.Contains(Window(Home).Property(hades.audio.spk),;BL;)</visible>
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;BL;) + String.Contains(Window(Home).Property(hades.audio.spkobj),;BL;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>81</width>
+								<height>81</height>
+								<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>75</width>
+								<height>75</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>54</width>
+								<height>54</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font10</font>
+								<textcolor>FFFFDEB3</textcolor>
+								<label>BL</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;BL;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;BL;) + String.Contains(Window(Home).Property(hades.audio.spkdecl),;BL;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>81</width>
+								<height>81</height>
+								<texture colordiffuse="FF8C93A1">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>75</width>
+								<height>75</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>54</width>
+								<height>54</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font10</font>
+								<textcolor>FFB8BEC9</textcolor>
+								<label>BL</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>true + !String.Contains(Window(Home).Property(hades.audio.spk),;BL;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;BL;) + !String.Contains(Window(Home).Property(hades.audio.spkdecl),;BL;)</visible>
 							<control type="image">
 								<centerleft>0</centerleft>
 								<centertop>0</centertop>
@@ -10453,7 +11929,75 @@
 							</control>
 						</control>
 						<control type="group">
-							<visible>false + !String.Contains(Window(Home).Property(hades.audio.spk),;BC;)</visible>
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;BC;) + String.Contains(Window(Home).Property(hades.audio.spkobj),;BC;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>81</width>
+								<height>81</height>
+								<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>75</width>
+								<height>75</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>54</width>
+								<height>54</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font10</font>
+								<textcolor>FFFFDEB3</textcolor>
+								<label>BC</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;BC;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;BC;) + String.Contains(Window(Home).Property(hades.audio.spkdecl),;BC;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>81</width>
+								<height>81</height>
+								<texture colordiffuse="FF8C93A1">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>75</width>
+								<height>75</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>54</width>
+								<height>54</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font10</font>
+								<textcolor>FFB8BEC9</textcolor>
+								<label>BC</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>false + !String.Contains(Window(Home).Property(hades.audio.spk),;BC;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;BC;) + !String.Contains(Window(Home).Property(hades.audio.spkdecl),;BC;)</visible>
 							<control type="image">
 								<centerleft>0</centerleft>
 								<centertop>0</centertop>
@@ -10519,7 +12063,75 @@
 							</control>
 						</control>
 						<control type="group">
-							<visible>true + !String.Contains(Window(Home).Property(hades.audio.spk),;BR;)</visible>
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;BR;) + String.Contains(Window(Home).Property(hades.audio.spkobj),;BR;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>81</width>
+								<height>81</height>
+								<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>75</width>
+								<height>75</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>54</width>
+								<height>54</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font10</font>
+								<textcolor>FFFFDEB3</textcolor>
+								<label>BR</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;BR;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;BR;) + String.Contains(Window(Home).Property(hades.audio.spkdecl),;BR;)</visible>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>81</width>
+								<height>81</height>
+								<texture colordiffuse="FF8C93A1">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="image">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>75</width>
+								<height>75</height>
+								<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="label">
+								<centerleft>0</centerleft>
+								<centertop>0</centertop>
+								<width>54</width>
+								<height>54</height>
+								<align>center</align>
+								<aligny>center</aligny>
+								<font>font10</font>
+								<textcolor>FFB8BEC9</textcolor>
+								<label>BR</label>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="group">
+							<visible>true + !String.Contains(Window(Home).Property(hades.audio.spk),;BR;) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;BR;) + !String.Contains(Window(Home).Property(hades.audio.spkdecl),;BR;)</visible>
 							<control type="image">
 								<centerleft>0</centerleft>
 								<centertop>0</centertop>
@@ -10570,9 +12182,108 @@
 					<scroll estuary="false">true</scroll>
 					<scrollspeed>40</scrollspeed>
 				</control>
-				<control type="label">
+				<control type="grouplist">
 					<left>1186</left>
 					<top>664</top>
+					<width>530</width>
+					<height>30</height>
+					<orientation>horizontal</orientation>
+					<itemgap>8</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<visible>!String.IsEmpty(Window(Home).Property(hades.audio.spk))</visible>
+					<control type="image">
+						<top>7</top>
+						<width>16</width>
+						<height>16</height>
+						<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+						<aspectratio>stretch</aspectratio>
+					</control>
+					<control type="label">
+						<width>auto</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF8C93A1</textcolor>
+						<label>$ADDON[skin.estuary 54949]</label>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="group">
+						<width>16</width>
+						<height>30</height>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.audio.spkobj))</visible>
+						<control type="image">
+							<top>7</top>
+							<width>16</width>
+							<height>16</height>
+							<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+							<aspectratio>stretch</aspectratio>
+						</control>
+						<control type="image">
+							<left>2</left>
+							<top>9</top>
+							<width>12</width>
+							<height>12</height>
+							<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+							<aspectratio>stretch</aspectratio>
+						</control>
+					</control>
+					<control type="label">
+						<width>auto</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF8C93A1</textcolor>
+						<label>$ADDON[skin.estuary 54950]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.audio.spkobj))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="group">
+						<width>16</width>
+						<height>30</height>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.audio.spkdecl))</visible>
+						<control type="image">
+							<top>7</top>
+							<width>16</width>
+							<height>16</height>
+							<texture colordiffuse="FF8C93A1">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+							<aspectratio>stretch</aspectratio>
+						</control>
+						<control type="image">
+							<left>2</left>
+							<top>9</top>
+							<width>12</width>
+							<height>12</height>
+							<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
+							<aspectratio>stretch</aspectratio>
+						</control>
+					</control>
+					<control type="label">
+						<width>auto</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF8C93A1</textcolor>
+						<label>$ADDON[skin.estuary 54951]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.audio.spkdecl))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<align>left</align>
+				</control>
+				<control type="label">
+					<left>1186</left>
+					<top>692</top>
 					<width>530</width>
 					<height>40</height>
 					<aligny>center</aligny>
