@@ -88,6 +88,7 @@
 	</variable>
 	<variable name="HadesDVOutputVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),native)">$ADDON[skin.estuary 31652]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) + String.IsEqual(Window(Home).Property(hades.dv.hdr10plus),yes)">$ADDON[skin.estuary 32102]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),hdr10)">$ADDON[skin.estuary 31700]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),sdr)">$ADDON[skin.estuary 31713]</value>
 		<value>$ADDON[skin.estuary 31653]</value>

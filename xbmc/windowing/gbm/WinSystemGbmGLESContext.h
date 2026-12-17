@@ -42,6 +42,10 @@
 // (Hades: HDR10 measured as Dolby Vision, dvbridge_measure.h and dvbridge_measured.h)
 struct dvbridge_measure;
 struct dvbridge_measured;
+// (Hades: Dolby Vision sent as HDR10+, dvbridge_dvplus.h and dvbridge_dvplus_gl.h)
+struct dvbridge_dvplus;
+struct dvbridge_dvplus_gl;
+struct dvbridge_dvplus_picture;
 #endif
 
 class CGuiCompositeShaderGLES;
@@ -201,6 +205,25 @@ public:
   void DisablePlainMapping(const char* reason);
   //! A new video starts (VideoPlayer, after DVNewVideo() has looked at the display)
   void DVConversionNewVideo();
+  /*!
+   * \brief Hades: Dolby Vision sent as HDR10+ (videoscreen.hadesdvashdr10plus, dvbridge_dvplus.h):
+   *        the HDR10+ InfoFrame that goes out with the frame of a picture rebuilt for output as
+   *        HDR10, decided before the picture is drawn (render thread)
+   *
+   * The samples of each picture are taken on the GPU once it is drawn (RenderDVConversion()) and
+   * read back without waiting; the metadata of a frame are those of the pictures of its scene
+   * measured by then, the scenes being those of the stream's Dolby Vision metadata. Nothing where
+   * none is sent: the setting is off, the display does not declare HDR10+ or its driver cannot
+   * send it, the picture is mapped to the display, the picture has no time, or nothing of the
+   * video is measured yet; the frame then goes out as HDR10.
+   * \param pts the time of the picture (VideoPicture::doviPts)
+   * \param metadata its Dolby Vision metadata, which give its scene
+   */
+  std::optional<std::array<uint8_t, 27>> DVConversionHDR10Plus(double pts,
+                                                              const CDVMetadataBuffer& metadata);
+  //! Hades: Dolby Vision may go out as HDR10+ in a video that starts now: the setting is on and the
+  //! display takes HDR10+ (any thread): DVBRIDGE::ConversionEligibleForHDR10Plus()
+  bool DVPlusPossible() const;
   /*!
    * \brief Hades: the mapping to the display of the pictures reconstructed for output as HDR10,
    *        as the settings say now, for a renderer that is configured for them (render thread)
@@ -371,6 +394,26 @@ private:
   bool m_dvConvertMappingSet = false;
   bool m_dvConvertMappingPlain = false; //!< ... for a picture that is not reconstructed
   std::atomic<bool> m_plainDisabled{false}; //!< see SupportsPlainMapping()
+  //! Hades: Dolby Vision sent as HDR10+ (DVConversionHDR10Plus()): what decides and what samples,
+  //! the picture being taken into the decisions, whether it is on in this video (-1: not decided
+  //! yet), the time of the last picture measured, frames for the log (render thread); a new video
+  //! (any thread), and whether frames go out with it now (for the player information)
+  struct DVPlusFree
+  {
+    void operator()(dvbridge_dvplus* m) const;
+    void operator()(dvbridge_dvplus_gl* g) const;
+    void operator()(dvbridge_dvplus_picture* p) const;
+  };
+  std::unique_ptr<dvbridge_dvplus, DVPlusFree> m_dvPlus;
+  std::unique_ptr<dvbridge_dvplus_gl, DVPlusFree> m_dvPlusGl;
+  std::unique_ptr<dvbridge_dvplus_picture, DVPlusFree> m_dvPlusPicture;
+  int m_dvPlusOn = -1;
+  double m_dvPlusMeasuredPts = DVD_NOPTS_VALUE;
+  unsigned int m_dvPlusFrames = 0;
+  std::atomic<bool> m_dvPlusRestart{false};
+  std::atomic<bool> m_dvPlusSending{false};
+  void DVPlusMeasure(const CDVBridgeGLES::Layer& layer, const CDVMetadataBuffer& metadata);
+  void DVPlusEnd();
   //! Hades: the mapping of Dolby Vision Low-Latency (TakeDVLowLatencyMapping()), and whether one was
   //! taken yet; render thread
   dvbridge_hdr10_mapping m_dvLowLatencyMapping{};

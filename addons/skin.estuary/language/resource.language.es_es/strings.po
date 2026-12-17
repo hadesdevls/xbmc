@@ -2418,6 +2418,23 @@ msgid "For a display that takes Dolby Vision. An HDR10 video, which has no dynam
 msgstr "Para una pantalla que admite Dolby Vision. Un vídeo HDR10, que no tiene metadatos dinámicos propios, se envía como Dolby Vision con metadatos que Hades mide en la imagen mientras se reproduce: el brillo máximo, el brillo medio y el nivel más oscuro de cada escena, y las bandas negras. Estos metadatos no son del estudio: el estudio no hizo metadatos Dolby Vision para el vídeo, y no se añade nada de la corrección de color de un colorista (trims). La imagen es la misma imagen HDR10. Los cortes de escena se encuentran en la imagen: unos pocos se pierden, unos pocos se encuentran donde no los hay, y algunos se encuentran una imagen tarde. No afecta a los vídeos Dolby Vision ni HDR10+. Se aplica desde el siguiente vídeo."
 
 #: system/settings/settings.xml
+#. Setting label: Dolby Vision sent as HDR10+ (core #40926)
+msgctxt "#32100"
+msgid "Send it as HDR10+ where the display takes it"
+msgstr "Enviarlo como HDR10+ donde la pantalla lo admite"
+
+#: system/settings/settings.xml
+#. Setting help: Dolby Vision sent as HDR10+ (core #40927)
+msgctxt "#32101"
+msgid "For a display that takes HDR10+ and not Dolby Vision, as many Samsung TVs. A Dolby Vision video rebuilt as HDR10 is sent as HDR10+: with each scene, dynamic metadata that Hades measures from the rebuilt picture (the average and the distribution of its brightness), so that the display adapts each scene as it adapts an HDR10+ film. The scenes are those of the Dolby Vision metadata. These metadata are not the studio's, and no tone curve is sent: the display makes its own. Profile 8.1 is then rebuilt too; profile 7 as the setting above says. The first picture of a scene goes out with the metadata of the scene before (the picture is measured after it is drawn), and the display may show a scene otherwise than as plain HDR10. Not while the picture is mapped to the display. Applies from the next video."
+msgstr "Para una pantalla que admite HDR10+ y no Dolby Vision, como muchas teles Samsung. Un vídeo Dolby Vision reconstruido como HDR10 se envía como HDR10+: con cada escena, metadatos dinámicos que Hades mide en la imagen reconstruida (la media y la distribución de su brillo), para que la pantalla adapte cada escena como adapta una película HDR10+. Las escenas son las de los metadatos Dolby Vision. Estos metadatos no son del estudio, y no se envía ninguna curva de tonos: la pantalla hace la suya. Entonces también se reconstruye el perfil 8.1; el perfil 7, como dice el ajuste de arriba. La primera imagen de una escena sale con los metadatos de la escena anterior (la imagen se mide después de dibujarla), y la pantalla puede mostrar una escena de otra manera que como HDR10 sin más. No mientras la imagen se adapta a la pantalla. Se aplica desde el siguiente vídeo."
+
+#. Hades, the Dolby Vision page of the player information: a Dolby Vision picture rebuilt and sent as HDR10+, with dynamic metadata measured from it
+msgctxt "#32102"
+msgid "Dolby Vision rebuilt, sent as HDR10+ (metadata measured by Hades)"
+msgstr "Dolby Vision reconstruido, enviado como HDR10+ (metadatos medidos por Hades)"
+
+#: system/settings/settings.xml
 #. Setting label: the channels of PCM limited to what the display declares (core #39880)
 msgctxt "#32110"
 msgid "Limit PCM channels to what the display declares"
