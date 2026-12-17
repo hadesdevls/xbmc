@@ -14,20 +14,27 @@
 #include "SettingsWindowResize.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
+#include "dialogs/GUIDialogNumeric.h"
+#include "guilib/GUIUtils.h"
 #include "input/actions/Action.h"
 #include "input/actions/ActionIDs.h"
+#include "input/keymaps/keyboard/KeyIDs.h"
+#include "messaging/helpers/DialogOKHelper.h"
 #include "settings/DisplaySettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "settings/lib/Setting.h"
 #include "settings/lib/SettingSection.h"
 #include "settings/windows/GUIControlSettings.h"
+#include "utils/StringUtils.h"
+#include "utils/Variant.h"
 #include "utils/log.h"
 #include "view/ViewStateSettings.h"
 #include "windowing/VideoModeChange.h"
 #include "windowing/WinSystem.h"
 
 #include <array>
+#include <charconv>
 #include <string>
 
 namespace
@@ -39,6 +46,26 @@ constexpr int SETTINGS_PLAYER = WINDOW_SETTINGS_PLAYER - WINDOW_SETTINGS_START;
 constexpr int SETTINGS_MEDIA = WINDOW_SETTINGS_MEDIA - WINDOW_SETTINGS_START;
 constexpr int SETTINGS_INTERFACE = WINDOW_SETTINGS_INTERFACE - WINDOW_SETTINGS_START;
 constexpr int SETTINGS_GAMES = WINDOW_SETTINGS_MYGAMES - WINDOW_SETTINGS_START;
+
+// These integer settings display a list of formatted values. An ordinary
+// text spinner interprets the digits as an index into that list.
+bool BrightnessControl(const std::string& id)
+{
+  return id == CSettings::SETTING_VIDEOSCREEN_HADESDVLLPEAK ||
+         id == CSettings::SETTING_VIDEOSCREEN_HADESDVCM40PEAK ||
+         id == CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10PEAK ||
+         id == CSettings::SETTING_VIDEOSCREEN_HADESHDR10LIMIT ||
+         id == CSettings::SETTING_VIDEOSCREEN_HADESDVSDRWHITE ||
+         id == CSettings::SETTING_VIDEOSCREEN_HADESGUIWHITE;
+}
+
+bool BrightnessValue(const std::string& text, int low, int high, int step, int& value)
+{
+  const auto end = text.data() + text.size();
+  const auto result = std::from_chars(text.data(), end, value);
+  return result.ec == std::errc{} && result.ptr == end && step > 0 && value >= low &&
+         value <= high && (value - low) % step == 0;
+}
 
 constexpr int CONTROL_BTN_LEVELS = 20;
 
@@ -183,6 +210,42 @@ bool CGUIWindowSettingsCategory::OnMessage(CGUIMessage &message)
 
 bool CGUIWindowSettingsCategory::OnAction(const CAction &action)
 {
+  const int id = action.GetID();
+  const bool digit = id >= REMOTE_0 && id <= REMOTE_9;
+  if (digit || (id == KEY_UNICODE && action.GetUnicode() >= '0' && action.GetUnicode() <= '9'))
+  {
+    const auto control = GetSettingControl(GetFocusedControlID());
+    const auto setting = control ? control->GetSetting() : nullptr;
+    if (setting && setting->GetType() == SettingType::Integer && BrightnessControl(setting->GetId()))
+    {
+      if (!control->IsEnabled() || !control->GetControl() || !control->GetControl()->CanFocus())
+        return true;
+
+      const auto number = std::static_pointer_cast<CSettingInt>(setting);
+      const int previous = number->GetValue();
+      const auto label = GetLocalizedString(number->GetLabel());
+      std::string text(1, digit ? '0' + id - REMOTE_0 : action.GetUnicode());
+      // Keep the partial entry out of the settings and the video pipeline.
+      // A dialog can outlive the control that opened it.
+      if (!CGUIDialogNumeric::ShowAndGetNumber(text, label) || !IsActive() ||
+          GetSettingControl(GetFocusedControlID()) != control || !control->IsEnabled() ||
+          number->GetValue() != previous)
+        return true;
+
+      const int low = number->GetMinimum();
+      const int high = number->GetMaximum();
+      const int step = number->GetStep();
+      int value = 0;
+      if (!BrightnessValue(text, low, high, step, value))
+        KODI::MESSAGING::HELPERS::ShowOKDialogText(
+            CVariant{label}, CVariant{StringUtils::Format(CGUIUtils::GetHadesString(64582, 64582),
+                                                        low, high, step)});
+      else if (value != previous)
+        number->SetValue(value);
+      return true;
+    }
+  }
+
   switch (action.GetID())
   {
     case ACTION_SETTINGS_LEVEL_CHANGE:
