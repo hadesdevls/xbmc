@@ -147,7 +147,9 @@ public:
   //! Native Dolby Vision output is possible now. With anyMode, possible in a transport mode
   //! (3840x2160 at 23.976 to 60 Hz) even if the current mode is another one: that query does not
   //! change the verdict that is logged and shown in the player information.
-  bool SupportsNativeDVOutput(bool anyMode = false) const;
+  //! Hades: \param report (with anyMode) the question of what is told of the display: a failure
+  //! that turned native output off until a later video does not count (DVBRIDGE::NativeStateOf())
+  bool SupportsNativeDVOutput(bool anyMode = false, bool report = false) const;
   //! Hades: native output is Dolby Vision Low-Latency (player-led): it is turned on in the settings
   //! (videoscreen.hadesdvlowlatency, as read when the last video started) and the display offers Dolby
   //! Vision Low-Latency only (CDisplayInfo::SupportsLowLatencyDolbyVisionOnly(): a TV input in its
@@ -171,6 +173,8 @@ public:
   //! transport mode (SupportsNativeDVOutput(true)), and not kept from every one by a refresh rate
   //! that is not adjusted to the video and is none of the transport's (Dolby Vision never changes
   //! the refresh rate the video gets). What is reported to add-ons (GetDisplayHDRCapabilities()).
+  //! Hades: also after a failure that turned native output off until a later video, which is no
+  //! property of the display (the log and the player information say it).
   bool NativeDVOutputReachable() const;
   //! Stop using native Dolby Vision output after a failure, until a later video tries it again:
   //! the next one after a first failure, then the one after 2, 4 and at most 8 videos, or the next

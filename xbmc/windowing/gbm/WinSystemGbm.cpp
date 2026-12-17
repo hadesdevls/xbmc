@@ -1427,7 +1427,7 @@ const char* DVDisplayReasonText(std::string_view code)
 }
 } // namespace
 
-bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
+bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
 {
   const auto info = DVDisplayInfo();
   const char* reason = nullptr;
@@ -1442,21 +1442,24 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
   const DV_DISPLAY::Signal signal = NativeDVSignal();
   const bool lowLatency = signal == DV_DISPLAY::Signal::LOW_LATENCY;
   const bool hdmi14b = signal == DV_DISPLAY::Signal::HDMI14B;
-  if (DVTurnedOff())
+  // Hades: the state of native output first; a failure not for the report (NativeStateOf())
+  const DVBRIDGE::NativeState state =
+      DVBRIDGE::NativeStateOf(DVTurnedOff(), m_dvDisabled, m_dvEdidUnread, report);
+  if (state == DVBRIDGE::NativeState::SETTINGS)
   {
     // Hades: the user's own choice, before anything of the display
     code = "settings";
     reason = "turned off in the settings (System > Display); Dolby Vision plays as on a display "
              "without it";
   }
-  else if (m_dvDisabled)
+  else if (state == DVBRIDGE::NativeState::FAILED)
   {
     failedCode = DVFailedCode();
     code = failedCode.c_str();
     reason = "disabled after a failure (see the DVBridge errors above); tried again with a later "
              "video";
   }
-  else if (m_dvEdidUnread)
+  else if (state == DVBRIDGE::NativeState::EDID)
   {
     code = "edid";
     reason = "the display's EDID could not be read when this video started";
@@ -1612,7 +1615,8 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
 
 bool CWinSystemGbm::NativeDVOutputReachable() const
 {
-  if (!SupportsNativeDVOutput(true))
+  // (Hades: whatever a failure did, which says nothing of the display: DVBRIDGE::NativeStateOf())
+  if (!SupportsNativeDVOutput(true, true))
     return false;
   // The verdict in any mode leaves out the refresh rate (SupportsNativeDVOutput()): a mode of
   // another rate may come with the video. Not when the rate is not adjusted to it and the output
@@ -4819,6 +4823,8 @@ CHDRCapabilities CWinSystemGbm::GetDisplayHDRCapabilities() const
   // displays without Dolby Vision: an add-on that is told so can pick that version, or an HDR10
   // stream, for it. (Hades: also not where a refresh rate that is not adjusted to the video keeps
   // every video from a transport mode, NativeDVOutputReachable(); before, it was reported there.)
+  // (Hades: still reported after a video whose native output failed: that is no property of the
+  // display, and the next video tries it again; it was left out until then.)
   if (NativeDVOutputReachable())
     caps.SetDolbyVision();
 #else
