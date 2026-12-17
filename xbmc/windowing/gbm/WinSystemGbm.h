@@ -492,6 +492,12 @@ protected:
   //! read as m_dvTurnedOff is: -1 not read yet
   mutable std::atomic<int> m_dvLowLatencyOn{-1};
   bool DVLowLatencyOn() const;
+  //! Hades: ... and also where the display takes Dolby Vision Standard (videoscreen.hadesdvllalways
+  //! under it: m_dvLowLatencyOn is 2 then)
+  bool DVLowLatencyAlways() const;
+  //! Hades: native output is Low-Latency to a display that takes Dolby Vision Standard too, as
+  //! videoscreen.hadesdvllalways asks (NativeDVSignal())
+  bool NativeDVLowLatencyOverStandard() const;
   //! Hades: the HDMI 1.4b signalling is turned on in the settings (videoscreen.hadesdvhdmi14b),
   //! read as m_dvTurnedOff is: -1 not read yet
   mutable std::atomic<int> m_dvHdmi14bOn{-1};

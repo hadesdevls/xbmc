@@ -428,6 +428,11 @@ public:
   //! Hades: native output as Dolby Vision Low-Latency where the display offers no other (its game
   //! mode), mapped to the display by Hades; from the next video
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVLOWLATENCY = "videoscreen.hadesdvlowlatency";
+  //! Hades: Low-Latency also where the display takes Dolby Vision Standard, and its target set by hand
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVLLALWAYS = "videoscreen.hadesdvllalways";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVLLMANUAL = "videoscreen.hadesdvllmanual";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVLLPEAK = "videoscreen.hadesdvllpeak";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVLLGAMUT = "videoscreen.hadesdvllgamut";
   //! Hades: native output with the older signalling, the HDMI 1.4b vendor InfoFrame, where the
   //! display asks for it (TVs of 2016); off by default, from the next video
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVHDMI14B = "videoscreen.hadesdvhdmi14b";
