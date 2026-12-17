@@ -46,4 +46,40 @@ inline Output AfterWake(bool kodiActive, std::optional<uint64_t> kernelActive)
     return Output::UNKNOWN;
   return *kernelActive != 0 ? Output::KEPT : Output::SET_AGAIN;
 }
+
+/*!
+ * Hades: whether the system slept since the output was last looked at, by its clocks.
+ * CLOCK_BOOTTIME counts the time of a suspend and CLOCK_MONOTONIC does not: the difference between
+ * them grows by the time slept, and by nothing else (both are slewed alike). It is looked at with
+ * every frame that Kodi presents (CWinSystemGbm::LookForWake()), so that the output is set again
+ * before the first commit after a wake even when CPowerManager::OnWake() comes late or not at all:
+ * in the first diagnostic of issue #4 (Quadro RTX 4000, a real S3) no "Wake:" line came, every
+ * commit after the wake was refused with "Invalid argument" for 5 to 6 s a pass, and the mode was
+ * never set again. A wake that OnWake() handles first is not handled twice (it looks too).
+ */
+class CSleepWatch
+{
+public:
+  //! (no suspend is shorter: the slewing of the clocks is far below it)
+  static constexpr int64_t SLEPT_NS = 1000000000;
+
+  //! \param asleepNs CLOCK_BOOTTIME - CLOCK_MONOTONIC now
+  //! \return the time slept since the last look (ns) when it is SLEPT_NS or more, else 0
+  int64_t Look(int64_t asleepNs)
+  {
+    if (!m_known)
+    {
+      m_known = true;
+      m_asleepNs = asleepNs;
+      return 0;
+    }
+    const int64_t slept = asleepNs - m_asleepNs;
+    m_asleepNs = asleepNs;
+    return slept >= SLEPT_NS ? slept : 0;
+  }
+
+private:
+  int64_t m_asleepNs = 0;
+  bool m_known = false;
+};
 } // namespace DRMWAKE

@@ -56,6 +56,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <string.h>
+#include <time.h>
 #include <tuple>
 #include <utility>
 
@@ -490,8 +491,41 @@ bool CWinSystemGbm::ResizeWindow(int newWidth, int newHeight, int newLeft, int n
   return true;
 }
 
+namespace
+{
+// Hades: CLOCK_BOOTTIME - CLOCK_MONOTONIC, the time the system slept since it started (-1: not
+// known)
+int64_t AsleepNs()
+{
+  timespec boot{};
+  timespec mono{};
+  if (clock_gettime(CLOCK_BOOTTIME, &boot) != 0 || clock_gettime(CLOCK_MONOTONIC, &mono) != 0)
+    return -1;
+  return (static_cast<int64_t>(boot.tv_sec) - mono.tv_sec) * 1000000000 +
+         (static_cast<int64_t>(boot.tv_nsec) - mono.tv_nsec);
+}
+} // namespace
+
+void CWinSystemGbm::LookForWake()
+{
+  const int64_t asleep = AsleepNs();
+  if (asleep < 0)
+    return;
+  const int64_t slept = m_sleepWatch.Look(asleep);
+  if (slept <= 0)
+    return;
+  CLog::Log(LOGINFO,
+            "Wake: the system slept {:.1f} s, as the output sees before it presents the next frame "
+            "(Kodi's own wake may come later, or not at all): the output is looked at now",
+            static_cast<double>(slept) / 1e9);
+  OnSystemWake();
+}
+
 void CWinSystemGbm::OnSystemWake()
 {
+  // Hades: (a wake handled here is not handled again by the output: LookForWake())
+  if (const int64_t asleep = AsleepNs(); asleep >= 0)
+    m_sleepWatch.Look(asleep);
   auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   auto* crtc = drm ? drm->GetCrtc() : nullptr;
   if (!crtc)
