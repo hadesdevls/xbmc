@@ -8,11 +8,13 @@
 
 #pragma once
 
-#include "cores/AudioEngine/Utils/AEAudioFormat.h"
 #include "cores/AudioEngine/Interfaces/AE.h"
+#include "cores/AudioEngine/Utils/AEAudioFormat.h"
+
 #include <cmath>
 #include <deque>
 #include <memory>
+#include <optional>
 
 extern "C" {
 #include <libavutil/avutil.h>
@@ -53,7 +55,9 @@ public:
   void Return();
   std::unique_ptr<CSoundPacket> pkt;
   CActiveAEBufferPool *pool = nullptr;
-  int64_t timestamp = 0;
+  //! the time of the frame at pkt_start_offset, ms (Hades: as it is, a frame of DTS is 10.667 ms
+  //! and whole ms put each measure of the sync up to 0.667 ms off; and none is not 0)
+  std::optional<double> timestamp;
   int pkt_start_offset = 0;
   int refCount = 0;
   double centerMixLevel;
@@ -82,7 +86,7 @@ public:
   using CActiveAEBufferPool::Create;
   bool Create(
       unsigned int totaltime, bool remap, bool upmix, bool normalize = true, float sublevel = 0.0);
-  bool ResampleBuffers(int64_t timestamp = 0);
+  bool ResampleBuffers(std::optional<double> timestamp = std::nullopt);
   void ConfigureResampler(bool normalizelevels,
                           bool stereoupmix,
                           AEQuality quality,
@@ -108,7 +112,7 @@ protected:
   uint8_t* m_planes[16];
   bool m_empty = true;
   bool m_drain = false;
-  int64_t m_lastSamplePts = 0;
+  std::optional<double> m_lastSamplePts;
   bool m_remap = false;
   CSampleBuffer *m_procSample = nullptr;
   std::unique_ptr<IAEResample> m_resampler;
@@ -151,7 +155,7 @@ protected:
   bool m_drain;
   bool m_changeFilter;
   float m_tempo;
-  int64_t m_lastSamplePts = 0;
+  std::optional<double> m_lastSamplePts;
   bool m_fillPackets;
 };
 

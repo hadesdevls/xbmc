@@ -417,7 +417,9 @@ unsigned int Interface_AudioEngine::aestream_add_data(void* kodiBase,
     return 0;
 
   IAEStream::ExtData extData;
-  extData.pts = pts;
+  // (Hades: for an add-on 0 is no time, as it always was)
+  if (pts != 0)
+    extData.pts = pts;
   extData.hasDownmix = hasDownmix;
   extData.centerMixLevel = centerMixLevel;
   return static_cast<IAEStream*>(streamHandle)->AddData(data, offset, frames, &extData);

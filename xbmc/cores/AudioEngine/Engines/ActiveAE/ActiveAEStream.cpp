@@ -271,7 +271,7 @@ unsigned int CActiveAEStream::AddData(const uint8_t* const *data, unsigned int o
   unsigned int copied = 0;
   int sourceFrames = frames;
   const uint8_t* const *buf = data;
-  double pts = 0;
+  std::optional<double> pts;
 
   if (extData)
   {
@@ -300,13 +300,14 @@ unsigned int CActiveAEStream::AddData(const uint8_t* const *data, unsigned int o
       int planes = m_currentBuffer->pkt->planes;
       int bufOffset = (offset + copied)*m_format.m_frameSize/planes;
 
-      if (!copied)
+      // (Hades: a call without a time, the rest of a frame, leaves the time of the buffer as it is)
+      if (!copied && pts)
       {
-        if (pts < m_lastPts)
+        if (*pts < m_lastPts)
         {
           if (m_lastPtsJump != 0)
           {
-            auto diff = std::chrono::milliseconds(static_cast<int>(pts - m_lastPtsJump));
+            auto diff = std::chrono::milliseconds(static_cast<int>(*pts - m_lastPtsJump));
             if (diff > m_errorInterval)
             {
               diff += 1s;
@@ -318,9 +319,9 @@ unsigned int CActiveAEStream::AddData(const uint8_t* const *data, unsigned int o
               m_errorInterval = diff;
             }
           }
-          m_lastPtsJump = pts;
+          m_lastPtsJump = *pts;
         }
-        m_lastPts = pts;
+        m_lastPts = *pts;
         m_currentBuffer->timestamp = pts;
         m_currentBuffer->pkt_start_offset = m_currentBuffer->pkt->nb_samples;
       }
@@ -367,7 +368,8 @@ unsigned int CActiveAEStream::AddData(const uint8_t* const *data, unsigned int o
       if (msg->signal == CActiveAEDataProtocol::STREAMBUFFER)
       {
         m_currentBuffer = *((CSampleBuffer**)msg->data);
-        m_currentBuffer->timestamp = 0;
+        m_currentBuffer->timestamp.reset();
+        m_currentBuffer->pkt_start_offset = 0;
         m_currentBuffer->pkt->nb_samples = 0;
         m_currentBuffer->pkt->pause_burst_ms = 0;
         msg->Release();
