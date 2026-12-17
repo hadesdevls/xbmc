@@ -215,6 +215,12 @@ public:
   void UpdateSinkDelay(const AEDelayStatus& status, int samples, double ownPending = 0.0);
   //! Hades: the sink is writing this much (s) of its own sound (m_sinkOwnPending)
   void SinkWrites(double ownPending);
+  //! Hades: the output stopped (idle) or closed (suspended, not configured): the sink puts this
+  //! much (s) of its own silence before the next packet that it takes (m_sinkPrimes), and the
+  //! output starts again when the sink writes (CActiveAESink::CountPriming())
+  void SinkStops(double primes);
+  //! Hades: whether the output runs, and when it last started after it stopped (SinkStops())
+  bool SinkRunning(std::chrono::steady_clock::time_point& startedAt);
   void AddSamples(int samples, const std::list<CActiveAEStream*>& streams);
   void GetDelay(AEDelayStatus& status);
   void AddStream(unsigned int streamid);
@@ -244,6 +250,11 @@ protected:
   //! Hades: what the sink writes, or has still to write, of its own sound (its silence, the gap
   //! before a resumed stream), s: no other count has it until the device holds it
   double m_sinkOwnPending{0.0};
+  //! Hades: SinkStops(), SinkRunning(); a write of the sink starts the output (SinkStarts())
+  void SinkStarts();
+  double m_sinkPrimes{0.0};
+  bool m_sinkStopped{false};
+  std::chrono::steady_clock::time_point m_sinkStartedAt{};
   bool m_suspended;
   AEAudioFormat m_sinkFormat;
   bool m_pcmOutput;

@@ -153,6 +153,7 @@ void CEngineStats::UpdateSinkDelay(const AEDelayStatus& status, int samples, dou
   std::unique_lock lock(m_lock);
   m_sinkDelay = status;
   m_sinkOwnPending = ownPending;
+  SinkStarts();
   if (samples > m_bufferedSamples)
   {
     CLog::Log(LOGERROR, "CEngineStats::UpdateSinkDelay - inconsistency in buffer time");
@@ -172,6 +173,39 @@ void CEngineStats::SinkWrites(double ownPending)
 {
   std::unique_lock lock(m_lock);
   m_sinkOwnPending = ownPending;
+  SinkStarts();
+}
+
+// Hades: a stopped output takes one period of the sink's own silence before the next packet
+// (CActiveAESink::CountPriming()), and starts when the sink writes it, after the sink has opened
+// the device if it was closed. The engine measures the sync of the packets that it sends meanwhile
+// before that: the period is counted in the delay from the time the output stops, and those
+// readings are moved by the time the output took to start (CSyncError::AddStopped(), Settle()).
+// Before, the first readings of a stream that started on a stopped output were short by both, and
+// the average of the start put PCM behind the picture by their share of it, for the whole film (on
+// the simulated device, 5 to 11 ms with periods of 50 ms, the device opened at once).
+void CEngineStats::SinkStops(double primes)
+{
+  std::unique_lock lock(m_lock);
+  m_sinkPrimes = primes;
+  m_sinkStopped = true;
+}
+
+void CEngineStats::SinkStarts()
+{
+  // (m_lock held)
+  if (!m_sinkStopped)
+    return;
+  m_sinkStopped = false;
+  m_sinkPrimes = 0.0;
+  m_sinkStartedAt = std::chrono::steady_clock::now();
+}
+
+bool CEngineStats::SinkRunning(std::chrono::steady_clock::time_point& startedAt)
+{
+  std::unique_lock lock(m_lock);
+  startedAt = m_sinkStartedAt;
+  return !m_sinkStopped;
 }
 
 void CEngineStats::AddSamples(int samples, const std::list<CActiveAEStream*>& streams)
@@ -189,7 +223,7 @@ void CEngineStats::GetDelay(AEDelayStatus& status)
 {
   std::unique_lock lock(m_lock);
   status = m_sinkDelay;
-  status.delay += m_sinkOwnPending; // (Hades: SinkWrites())
+  status.delay += m_sinkOwnPending + m_sinkPrimes; // (Hades: SinkWrites(), SinkStops())
   if (m_pcmOutput)
     status.delay += static_cast<double>(m_bufferedSamples) / m_sinkSampleRate;
   else
@@ -266,7 +300,7 @@ void CEngineStats::GetDelay(AEDelayStatus& status, CActiveAEStream *stream)
 {
   std::unique_lock lock(m_lock);
   status = m_sinkDelay;
-  status.delay += m_sinkOwnPending; // (Hades: SinkWrites())
+  status.delay += m_sinkOwnPending + m_sinkPrimes; // (Hades: SinkWrites(), SinkStops())
   status.delay += static_cast<double>(m_sinkLatency);
   if (m_pcmOutput)
     status.delay += static_cast<double>(m_bufferedSamples) / m_sinkSampleRate;
@@ -292,7 +326,7 @@ void CEngineStats::GetSyncInfo(CAESyncInfo& info, CActiveAEStream *stream)
   std::unique_lock lock(m_lock);
   AEDelayStatus status;
   status = m_sinkDelay;
-  status.delay += m_sinkOwnPending; // (Hades: SinkWrites())
+  status.delay += m_sinkOwnPending + m_sinkPrimes; // (Hades: SinkWrites(), SinkStops())
   if (m_pcmOutput)
     status.delay += static_cast<double>(m_bufferedSamples) / m_sinkSampleRate;
   else
@@ -3042,8 +3076,14 @@ bool CActiveAE::RunStages()
       (m_mode != MODE_TRANSCODE || (m_encoderBuffers && !m_encoderBuffers->m_freeSamples.empty())))
   {
     // calculate sync error
+    // (Hades: against when the output starts, if it is stopped: CEngineStats::SinkStops())
+    std::chrono::steady_clock::time_point startedAt;
+    const bool outputRuns{m_stats.SinkRunning(startedAt)};
     for (it = m_streams.begin(); it != m_streams.end(); ++it)
     {
+      if (outputRuns)
+        (*it)->m_syncError.Settle(startedAt);
+
       // reset target buffer level at pause (but not initial start pause)
       if ((*it)->m_paused && (*it)->m_started && m_settings.lowLatencyMode)
         m_targetBufferLevel = m_initialTargetBufferLevel;
@@ -3086,7 +3126,10 @@ bool CActiveAE::RunStages()
           CLog::Log(LOGWARNING, "ActiveAE - large audio sync error: {:f}", error);
           error = -maxError;
         }
-        (*it)->m_syncError.Add(error);
+        if (outputRuns)
+          (*it)->m_syncError.Add(error);
+        else
+          (*it)->m_syncError.AddStopped(error, std::chrono::steady_clock::now());
       }
     }
 
