@@ -372,6 +372,9 @@ protected:
   bool m_bStateMachineSelfTrigger;
   std::chrono::milliseconds m_extTimeout;
   bool m_extError;
+  //! The last InitSink() failed: the sink is opened again before anything is configured for
+  //! m_sinkFormat.
+  bool m_sinkInitFailed{false};
   unsigned int m_extErrorRetries{0};
   bool m_extDrain;
   XbmcThreads::EndTime<> m_extDrainTimer;
