@@ -37,6 +37,15 @@ public:
     return (file || disc) && localPath;
   }
 
+  //! The inputs whose reads may wait, and whose waits are given back: those of LocalInput(), and a
+  //! file on a network path, whose read can wait for its source (a cache whose source stopped
+  //! sending: a player waits it out, IOControl::READ_WAIT; the read ends with data, the end of the
+  //! file, an error, or the player's abort). A disc on a network path is left as it was.
+  static bool InputReadsWait(bool file, bool disc, bool localPath)
+  {
+    return LocalInput(file, disc, localPath) || file;
+  }
+
   //! Before a read of the input: what the deadline has left, when it runs.
   void Begin(const XbmcThreads::EndTime<>& deadline)
   {
