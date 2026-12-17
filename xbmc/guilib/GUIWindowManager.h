@@ -144,10 +144,12 @@ public:
   bool Initialized() const { return m_initialized; }
 
   /*! \brief Hades: load one of the windows that open over a video ahead, while the menus are idle
-   (CWindowPreload; application thread, once a pass of the loop)
+   or a video starts and draws nothing yet (CWindowPreload; application thread, once a pass of the
+   loop)
    \param idle CWindowPreload::Idle() of the application now
+   \param videoStarting CWindowPreload::VideoStarting() of the application now
    */
-  void PreloadForVideo(bool idle);
+  void PreloadForVideo(bool idle, bool videoStarting = false);
   //! Hades: some of those windows are still to be loaded ahead
   bool PreloadForVideoPending() const { return m_preload.Pending(); }
 

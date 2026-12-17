@@ -29,6 +29,15 @@
  * its includes changed, as Kodi checks: CGUIWindow::NeedLoad()), and the textures that the load
  * allocated are those of the first open; closing it frees them, as before.
  *
+ * A video that starts before the menus were idle (Kodi just started and a remote app or an add-on
+ * plays at once, or a modal dialog stayed open, such as the welcome wizard of the first start)
+ * would read these windows at their first open over it. So they are also loaded while a video
+ * starts and draws nothing yet (its renderer is not configured: VideoStarting()), when the thread
+ * presents no frame of it; a modal dialog (the busy dialog of the start) and input do not hold
+ * that, since no frame waits for it. Measured in the test machine with the dialog not loaded ahead:
+ * its first open over the video took 56.0 ms of that thread, of which 52.3 ms reading its skin
+ * file; loaded ahead, 15.1 ms.
+ *
  * This class only keeps the list and says what was done; a test builds it on the host.
  */
 class CWindowPreload
@@ -43,6 +52,16 @@ public:
       bool initialized, bool playing, bool modal, bool screenOff, int idleSeconds)
   {
     return initialized && !playing && !modal && !screenOff && idleSeconds >= IDLE_SECONDS;
+  }
+
+  //! a video starts and draws nothing yet (its renderer is not configured), the windows are there
+  //! and the screen is awake: the thread that will present its frames presents none yet
+  static constexpr bool VideoStarting(bool initialized,
+                                      bool playingVideo,
+                                      bool renderingVideo,
+                                      bool screenOff)
+  {
+    return initialized && playingVideo && !renderingVideo && !screenOff;
   }
 
   enum class Result
@@ -68,9 +87,10 @@ public:
   //! the next one (Pending() first)
   int Next() { return m_ids[m_next++]; }
 
-  void Took(const std::string& file, Result result, double ms)
+  //! atVideoStart: loaded while a video started (VideoStarting()), not while the menus were idle
+  void Took(const std::string& file, Result result, double ms, bool atVideoStart = false)
   {
-    m_done.push_back({file, result, ms});
+    m_done.push_back({file, result, ms, atVideoStart});
   }
 
   //! the line of the log, once, after the last one; empty before and after
@@ -84,10 +104,12 @@ public:
     double total = 0.0;
     double longest = 0.0;
     unsigned int count = 0;
+    unsigned int atVideoStart = 0;
     for (const auto& done : m_done)
     {
       if (done.result == Result::LOADED)
       {
+        atVideoStart += done.atVideoStart ? 1 : 0;
         char item[96];
         std::snprintf(item, sizeof(item), "%s%s %.1f ms", loaded.empty() ? "" : ", ",
                       done.file.c_str(), done.ms);
@@ -111,6 +133,9 @@ public:
       char tail[96];
       std::snprintf(tail, sizeof(tail), "; %.1f ms in all, the longest %.1f ms", total, longest);
       text += ": " + loaded + tail;
+      if (atVideoStart)
+        text += "; " + std::to_string(atVideoStart) +
+                " of them as a video started, before its first picture";
     }
     static const char* const names[4] = {"loaded already", "not in the skin",
                                          "not kept in memory", "failed"};
@@ -128,6 +153,7 @@ private:
     std::string file;
     Result result;
     double ms;
+    bool atVideoStart;
   };
   std::vector<int> m_ids;
   size_t m_next = 0;

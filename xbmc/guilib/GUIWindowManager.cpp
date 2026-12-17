@@ -1936,10 +1936,11 @@ bool CGUIWindowManager::IsWindowVisible(const std::string &xmlFile) const
   return IsWindowActive(xmlFile, false);
 }
 
-void CGUIWindowManager::PreloadForVideo(bool idle)
+void CGUIWindowManager::PreloadForVideo(bool idle, bool videoStarting)
 {
-  if (!idle || !m_preload.Pending())
+  if (!(idle || videoStarting) || !m_preload.Pending())
     return;
+  const bool atVideoStart = !idle;
   const int id = m_preload.Next();
   CGUIWindow* window = GetWindow(id);
   const std::string file = window ? window->GetProperty("xmlfile").asString() : std::string();
@@ -1958,7 +1959,7 @@ void CGUIWindowManager::PreloadForVideo(bool idle)
     const bool loaded = window->Initialize();
     const std::chrono::duration<double, std::milli> took = std::chrono::steady_clock::now() - start;
     m_preload.Took(file, loaded ? CWindowPreload::Result::LOADED : CWindowPreload::Result::FAILED,
-                   took.count());
+                   took.count(), atVideoStart);
   }
   const std::string summary = m_preload.Summary();
   if (!summary.empty())
