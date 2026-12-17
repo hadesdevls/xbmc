@@ -1764,8 +1764,18 @@ void CActiveAE::Configure(AEAudioFormat *desiredFmt)
   // resample buffers for streams
   else
   {
-    bool streaming = true;
-    m_sink.m_controlPort.SendOutMessage(CSinkControlProtocol::STREAMING, &streaming, sizeof(bool));
+    // Hades: the only stream, paused once it had started (PauseWithOutput()), is still paused: the
+    // sink is told so again (STREAMPAUSED), not that it streams, which held the output for good,
+    // whatever "Keep audio device alive" says, and ended the pause bursts of a pause that keeps its
+    // packets
+    if (m_streams.size() == 1 && m_streams.front()->m_paused && m_streams.front()->m_started)
+      m_sink.m_controlPort.SendOutMessage(CSinkControlProtocol::STREAMPAUSED);
+    else
+    {
+      bool streaming = true;
+      m_sink.m_controlPort.SendOutMessage(CSinkControlProtocol::STREAMING, &streaming,
+                                          sizeof(bool));
+    }
 
     AEAudioFormat outputFormat;
     if (m_mode == MODE_RAW)
@@ -2142,8 +2152,9 @@ void CActiveAE::PauseWithOutput(CActiveAEStream* stream)
                                                    type == CAEStreamInfo::STREAM_TYPE_DTSHD));
       FlushEngine(discard);
     }
-    bool streaming = false;
-    m_sink.m_controlPort.SendOutMessage(CSinkControlProtocol::STREAMING, &streaming, sizeof(bool));
+    // Hades: paused, not stopped: the sink keeps the output open for as long as the pause lasts
+    // (CActiveAESink::SetSilenceTimer())
+    m_sink.m_controlPort.SendOutMessage(CSinkControlProtocol::STREAMPAUSED);
     // Hades: a passthrough stream paused right after its flush is a seek (the player flushes the
     // stream and pauses it until it is fed at its new place, CVideoPlayerAudio, GENERAL_FLUSH): it
     // waits for its new place, and the silence that keeps the device alive meanwhile goes out as
