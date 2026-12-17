@@ -2065,6 +2065,12 @@ msgctxt "#31930"
 msgid "the driver lacks something DV needs (see the log)"
 msgstr "al controlador le falta algo para DV (ver registro)"
 
+#: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page of the player information: the output has 3840x2160 modes, but none at the refresh rate in use (an HDMI port of 300 MHz reaches 30 Hz at 3840x2160); Dolby Vision does not change the refresh rate
+msgctxt "#31931"
+msgid "this output has no 3840x2160 mode at this rate"
+msgstr "esta salida no tiene 3840x2160 a esta frecuencia"
+
 #: /xml/DialogPlayerProcessInfo.xml
 #. Reason: the refresh rate is not adjusted to the video and stays at one that native output does not go to
 msgctxt "#31940"

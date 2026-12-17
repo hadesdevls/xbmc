@@ -143,9 +143,10 @@ public:
   //! display is on a DisplayPort output, or the driver found a converter in the path), driveredid
   //! (the driver does not take the display's Dolby Vision block), nomode (no 3840x2160 mode at 24
   //! to 60 Hz on this output), refresh (the refresh rate is not adjusted to the video, and the one
-  //! set is not one of the transport), and, in place of failed when the driver said why it refused
-  //! (DVBRIDGE::REFUSED::Code()): sink, frl, link, rate, output or refused; or capture (the output
-  //! lacks something that native output needs: CDVBridgeState::Capture()).
+  //! set is not one of the transport), noratemode (the mode is not a transport mode, and the output
+  //! has none at its refresh rate: DVBRIDGE::ModeReason()), and, in place of failed when the driver
+  //! said why it refused (DVBRIDGE::REFUSED::Code()): sink, frl, link, rate, output or refused; or
+  //! capture (the output lacks something that native output needs: CDVBridgeState::Capture()).
   std::string NativeDVOutputReason() const;
   //! The Dolby Vision support the display advertises: standard, invalid (a Dolby Vision block that
   //! is not read: an EDID block that is not valid, or several), legacy (Dolby Vision Standard in an
