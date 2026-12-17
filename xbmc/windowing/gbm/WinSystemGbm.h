@@ -572,6 +572,7 @@ protected:
     KODI::WINDOWING::GBM::VRR_VIDEO::Pacing pacing = KODI::WINDOWING::GBM::VRR_VIDEO::Pacing::NONE;
     unsigned int mediaTarget = 0;
     double modeRefresh = 0.0; //!< the refresh rate of the mode of the menus, which stays
+    int vrrMin = 0; //!< the display's VRR minimum, in Hz (for the player information)
   };
   mutable std::mutex m_vrrLock;
   VrrWanted m_vrrWanted;
@@ -579,6 +580,12 @@ protected:
   //! VRR did not come on in the first second of this video (VRR_VIDEO::CStartCheck): its mode is
   //! chosen as without the setting until the playback ends (under m_vrrLock)
   bool m_vrrRefused = false;
+  //! the video was refused only because the mode of the menus was set with HDMI VRR off
+  //! (VRR_VIDEO::RefusedForModeSetOnly()): it keeps the mode it got until its playback ends (under
+  //! m_vrrLock)
+  bool m_vrrHeldForModeSet = false;
+  bool m_vrrHeldSawVideo = false; //!< ... and its video has been on its way to the screen since
+
   //! what became of VRR for the video at its own rate (VRR_VIDEO::Applied), for the player
   //! information; any thread
   std::atomic<int> m_vrrApplied{static_cast<int>(KODI::WINDOWING::GBM::VRR_VIDEO::Applied::NONE)};
