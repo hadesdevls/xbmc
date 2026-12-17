@@ -27545,5 +27545,3 @@ msgstr ""
 msgctxt "#41800"
 msgid "The list of this folder could not be read to its end ({}). Some of its files may be missing, so nothing is shown. This usually means that the disk or its file system is damaged: check the disk."
 msgstr ""
-
-msgstr ""
