@@ -2098,17 +2098,17 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
     // Hades: ... or the driver offers the tunnel through it (DVBRIDGE_DV_CONVERTER), and the
     // policy says why it does not: the setting is off, or the board is not on the list
     const auto offer = COutputHandover::ConverterOffer(*connector);
-    // Hades: ... or (amdgpu) no passive dual-mode adaptor that says it is an HDMI one is behind it
+    // Hades: ... or (amdgpu) no passive dual-mode adaptor that says it is an HDMI one is behind it;
+    // amdgpu has both properties since linux-9831, and the converter's reason is the one where a
+    // converter is behind the port (DV_DUAL_MODE::WhyNotOffered())
     const auto dual = COutputHandover::DualModeOffer(*connector);
-    if (offer.applies)
+    const auto verdict = COutputHandover::ConverterVerdict(*connector);
+    const auto why = DV_DUAL_MODE::WhyNotOffered(offer.applies, offer.code, offer.reason,
+                                                 verdict && *verdict >= 1 && *verdict <= 3, dual);
+    if (*why.code)
     {
-      code = offer.code;
-      reason = offer.reason;
-    }
-    else if (dual.applies)
-    {
-      code = dual.code;
-      reason = dual.reason;
+      code = why.code;
+      reason = why.reason;
     }
     // Hades: ... or (nvidia-drm) the card drives it as HDMI through a passive dual-mode adaptor
     // that does not identify itself as an HDMI one (NV_DUAL_MODE_ADAPTOR, NvidiaDualMode.h; the
@@ -2367,8 +2367,8 @@ void CWinSystemGbm::ReadDVConverterOutput(CDRMConnector& connector)
             *verdict == 0   ? "no such converter is behind the port now: the setting is not shown"
             : *verdict == 2 ? "the board or the converter is on a list of those where it was seen "
                               "working: offered by default"
-            : *verdict == 3 ? "the kernel takes every converter as verified (dv_pcon=1): offered "
-                              "by default"
+            : *verdict == 3 ? "the kernel takes every converter as verified (i915.dv_pcon=1 or "
+                              "amdgpu.dvbridge_pcon=1): offered by default"
                             : "offered only where \"Dolby Vision through a display converter\" is "
                               "On, as nobody has seen this converter carry Dolby Vision");
 }
