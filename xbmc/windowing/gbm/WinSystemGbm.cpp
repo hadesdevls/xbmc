@@ -2590,6 +2590,27 @@ void CWinSystemGbm::DVStreamWithoutNativeOutput()
                                                    : CGUIUtils::GetHadesString(59999, 51689));
 }
 
+void CWinSystemGbm::DVLowLatencyOnlyUsed()
+{
+  // Not while the display's information may be old: its EDID could not be read, or it is gone
+  if (m_dvEdidUnread || m_displayGone)
+    return;
+  const auto info = DVDisplayInfo();
+  if (!info || !info->SupportsLowLatencyDolbyVisionOnly())
+    return;
+  if (m_dvLowLatencyUsedTold.exchange(true))
+    return;
+  CLog::Log(LOGINFO,
+            "DVBridge: the display offers Dolby Vision Low-Latency only (a TV input in its game "
+            "mode, LG: Quick Frame Transport; a device between the source and the TV that offers "
+            "that form alone; or a display that has no other form), and native output sends it so: "
+            "Hades maps the picture to the display, where the TV's own player has the TV map it "
+            "with Dolby's processing (Standard). The user is told, once while Kodi runs, that the "
+            "game settings of the input turned off bring that back");
+  CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Info, "Dolby Vision",
+                                        CGUIUtils::GetHadesString(63401, 55401));
+}
+
 bool CWinSystemGbm::CheckDisplayChange(bool& another)
 {
   another = false;
