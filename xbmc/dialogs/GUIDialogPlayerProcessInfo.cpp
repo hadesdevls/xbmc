@@ -8,6 +8,7 @@
 
 #include "GUIDialogPlayerProcessInfo.h"
 
+#include "GUIInfoManager.h"
 #include "ServiceBroker.h"
 #include "addons/Skin.h"
 #include "application/ApplicationComponents.h"
@@ -15,10 +16,12 @@
 #include "filesystem/File.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
+#include "guilib/guiinfo/GUIInfoLabels.h"
 #include "input/actions/Action.h"
 #include "input/actions/ActionIDs.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
+#include "utils/StringUtils.h"
 #include "utils/XBMCTinyXML.h"
 #include "utils/log.h"
 
@@ -89,5 +92,20 @@ void CGUIDialogPlayerProcessInfo::OnWindowLoaded()
     TiXmlPrinter printer;
     m_windowXMLRootElement->Accept(&printer);
     m_showsHades = std::string_view(printer.CStr()).find("Property(hades.") != std::string_view::npos;
+    ReadTemperaturesAhead(printer.CStr());
   }
+}
+
+void CGUIDialogPlayerProcessInfo::ReadTemperaturesAhead(std::string_view xml)
+{
+  auto* gui = CServiceBroker::GetGUI();
+  if (!gui)
+    return;
+  // (info labels are written in any case)
+  const std::string lower = StringUtils::ToLower(std::string(xml));
+  auto& infoManager = gui->GetInfoManager();
+  if (lower.find("system.cputemperature") != std::string::npos)
+    infoManager.GetLabel(SYSTEM_CPU_TEMPERATURE, INFO::DEFAULT_CONTEXT);
+  if (lower.find("system.gputemperature") != std::string::npos)
+    infoManager.GetLabel(SYSTEM_GPU_TEMPERATURE, INFO::DEFAULT_CONTEXT);
 }
