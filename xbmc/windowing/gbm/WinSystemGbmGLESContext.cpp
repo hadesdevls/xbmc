@@ -78,6 +78,7 @@ extern "C"
 #include <libavutil/dovi_meta.h>
 #endif
 }
+#include "settings/PictureDefaultsSetting.h"
 #include "utils/BufferObjectFactory.h"
 #include "utils/CPUInfo.h"
 #include "utils/DMAHeapBufferObject.h"
@@ -11901,7 +11902,12 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       {"hades.video.area", ""},
       {"hades.video.zoom", ""},
       {"hades.video.decoding", ""},
-      {"hades.video.api", ""}};
+      {"hades.video.api", ""},
+      // Hades: the settings that change the picture from the film (settings/PictureDefaults.h): their
+      // words for the line of the overview page, and their ids for its button
+      {"hades.pic.changed", ""},
+      {"hades.pic.count", ""},
+      {"hades.pic.ids", ""}};
   double modeHz = 0.0; // the refresh rate of the mode that is set
   // Hades: what is open for the readings of the GPU is let go as soon as the dialog closes
   if (!publishing.gpuReadings && m_gpuSensors)
@@ -12531,6 +12537,32 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     info["hades.sum.todo"] = summary.todo;
     info["hades.sum.more"] = std::to_string(summary.more);
     info["hades.sum.head"] = summary.head;
+    // Hades: the settings away from their defaults that change the picture of this video from the
+    // film, in one line of the overview page, and their ids for its button, which puts exactly those
+    // back (PlayerControl(HadesRestorePicture), after a question). Read twice a second at most, and only
+    // while the page is shown or Check this setup plays a clip: some thirty lookups of the settings.
+    {
+      namespace PIC = KODI::SETTINGS::PICTURE;
+      const auto component = CServiceBroker::GetSettingsComponent();
+      const auto settings = component ? component->GetSettings() : nullptr;
+      const unsigned scope = PIC::ScopeOf(hdrType, input.dvState, input.signal);
+      const std::vector<PIC::Changed> changed =
+          PIC::ChangedFor(scope,
+                          [&settings](const char* id) -> std::optional<PIC::Value>
+                          {
+                            const auto s = settings ? settings->GetSetting(id) : nullptr;
+                            if (!s)
+                              return std::nullopt;
+                            return PIC::ValueOf(*s);
+                          });
+      info["hades.pic.changed"] = PIC::Line(changed, EstuaryWord);
+      const size_t words = PIC::Words(changed).size();
+      info["hades.pic.count"] = words ? std::to_string(words) : "";
+      std::string ids;
+      for (const PIC::Changed& c : changed)
+        ids += (ids.empty() ? "" : ";") + c.setting;
+      info["hades.pic.ids"] = ids;
+    }
   }
   for (const auto& [key, value] : info)
   {
