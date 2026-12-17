@@ -5081,3 +5081,15 @@ msgstr "Limitado (16-235)"
 msgctxt "#54925"
 msgid "The range of the picture sent to the display. Auto (the default): as the graphics driver chooses; a range that Kodi asked for before is given back to it. Full (0-255): the whole range, and the display is told so where it can be told; for a PC monitor, or a TV set to its full range or PC mode. Limited (16-235): for a regular HDMI TV; the graphics driver makes it where it can, so that the picture is compressed only once, and Kodi makes it itself where the driver cannot. Native Dolby Vision always goes out in full range, whatever this says. Applies at once in the menus; while a video plays, when it ends."
 msgstr "El rango de la imagen que se envía a la pantalla. Auto (por defecto): el que elige el controlador gráfico; un rango que Kodi pidió antes se le devuelve. Completo (0-255): el rango entero, y se le dice a la pantalla donde se le puede decir; para un monitor de PC, o una tele en su modo de rango completo o de PC. Limitado (16-235): para una tele HDMI normal; lo hace el controlador gráfico donde puede, para que la imagen se comprima una sola vez, y Kodi lo hace él mismo donde el controlador no puede. Dolby Vision nativo sale siempre en rango completo, diga lo que diga esto. Se aplica al momento en los menús; mientras se reproduce un video, cuando termina."
+
+#: xbmc/peripherals/devices/PeripheralCecAdapter.cpp
+#. Hades: the first line of the settings of a CEC adapter that is on another output than Kodi's picture (a button: a press shows #54341) (core #62340)
+msgctxt "#54340"
+msgid "TV remote: not through this adapter"
+msgstr "Control remoto de la tele: no por este adaptador"
+
+#: xbmc/peripherals/devices/PeripheralCecAdapter.cpp
+#. Hades: what a press of #54340 shows: {0} the output of the CEC adapter (DP-1...), {1} the output of Kodi's picture (HDMI-A-3...) (core #62341)
+msgctxt "#54341"
+msgid "This CEC adapter is on {0}, and Kodi's picture is on {1}. The TV sends the keys of its remote to the device on the input you are watching, so they do not reach Kodi through this adapter, and Kodi does not switch the TV's input through it either. For the remote, CEC has to travel on the same cable as the picture: take the picture from the output that has CEC, or put a USB CEC adapter (Pulse-Eight) between the graphics card and the TV. If you connected it this way on purpose, for an AV receiver, nothing needs to change."
+msgstr "Este adaptador CEC está en {0}, y la imagen de Kodi en {1}. La tele envía las teclas de su control remoto al aparato de la entrada que estás viendo, así que no llegan a Kodi por este adaptador, y Kodi tampoco cambia la entrada de la tele por él. Para el control remoto, el CEC tiene que ir por el mismo cable que la imagen: sacá la imagen por la salida que tiene CEC, o poné un adaptador CEC USB (Pulse-Eight) entre la placa de video y la tele. Si lo conectaste así a propósito, para un receptor AV, no hace falta cambiar nada."

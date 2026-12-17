@@ -18,6 +18,7 @@
 #include "application/ApplicationVolumeHandling.h"
 #include "dialogs/GUIDialogKaiToast.h"
 #include "guilib/GUIComponent.h"
+#include "guilib/GUIUtils.h"
 #include "guilib/GUIWindowManager.h"
 #include "input/InputManager.h"
 #include "input/actions/Action.h"
@@ -35,6 +36,8 @@
 #include "utils/log.h"
 
 #include <cstring>
+#include <filesystem>
+#include <fstream>
 #include <mutex>
 
 #if defined(TARGET_LINUX)
@@ -2107,6 +2110,20 @@ CEC_PICTURE::Verdict CPeripheralCecAdapter::JudgePicture(void)
                                       ? StringUtils::Format("{} (connector {} of {})", picture.name,
                                                             picture.connectorId, picture.node)
                                       : std::string("not known");
+  // Hades: what the settings dialog of the adapter says of it while it is on another output
+  // (GetSettingsNote()): the names of the two outputs
+  {
+    std::unique_lock lock(m_noteLock);
+    m_noteAdapter.clear();
+    m_notePicture.clear();
+    if (verdict == Verdict::OTHER && adapter)
+    {
+      m_noteAdapter = ConnectorName(adapter->card, adapter->connectorId);
+      if (m_noteAdapter.empty())
+        m_noteAdapter = of;
+      m_notePicture = picture.name.empty() ? pictureText : picture.name;
+    }
+  }
   std::string told;
   if (verdict == Verdict::OTHER)
     told = StringUtils::Format(
@@ -2132,6 +2149,42 @@ CEC_PICTURE::Verdict CPeripheralCecAdapter::JudgePicture(void)
     CLog::Log(LOGINFO, "{}", told);
   }
   return verdict;
+}
+
+std::string CPeripheralCecAdapter::ConnectorName(unsigned int card, uint32_t connectorId)
+{
+  // Hades: the name of a DRM connector (DP-1, HDMI-A-3...) from its id, as sysfs has it
+  // (/sys/class/drm/card<n>-<name>/connector_id); empty where it does not say
+#if defined(TARGET_LINUX)
+  const std::string prefix = StringUtils::Format("card{}-", card);
+  std::error_code error;
+  for (const auto& entry : std::filesystem::directory_iterator("/sys/class/drm", error))
+  {
+    const std::string name = entry.path().filename().string();
+    if (!name.starts_with(prefix))
+      continue;
+    std::ifstream file(entry.path() / "connector_id");
+    uint32_t id = 0;
+    if (file >> id && id == connectorId)
+      return name.substr(prefix.size());
+  }
+#endif
+  return {};
+}
+
+std::optional<std::pair<int, std::string>> CPeripheralCecAdapter::GetSettingsNote() const
+{
+  // Hades: an adapter on another output than Kodi's picture: the TV's remote does not reach Kodi
+  // through it (issue #24). Said here, where the user looks when the remote does nothing, and not
+  // at every start: it may be connected so on purpose, for an AV receiver.
+  if (m_picture != CEC_PICTURE::Verdict::OTHER)
+    return std::nullopt;
+  std::unique_lock lock(m_noteLock);
+  if (m_noteAdapter.empty())
+    return std::nullopt;
+  return std::make_pair(
+      62340, StringUtils::Format(CGUIUtils::GetHadesString(62341, 54341), m_noteAdapter,
+                                 m_notePicture));
 }
 
 void CPeripheralCecAdapter::ProcessPictureChange(void)

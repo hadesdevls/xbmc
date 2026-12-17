@@ -556,6 +556,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // (CGUIUtils::GetHadesString)
   if (labelId == 59997)
     return CGUIUtils::GetHadesString(59997, 51690);
+  // the note of a CEC adapter on another output than Kodi's picture (peripheral settings)
+  if (labelId == 62340)
+    return CGUIUtils::GetHadesString(62340, 54340);
   if (labelId == 59998)
     return CGUIUtils::GetHadesString(59998, 51691);
   if (labelId == 59993)

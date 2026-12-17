@@ -40,6 +40,7 @@ public:
 protected:
   // implementations of ISettingCallback
   void OnSettingChanged(const std::shared_ptr<const CSetting>& setting) override;
+  void OnSettingAction(const std::shared_ptr<const CSetting>& setting) override;
 
   // specialization of CGUIDialogSettingsBase
   bool AllowResettingSettings() const override { return false; }
@@ -69,5 +70,9 @@ protected:
   //! Whether a reset to defaults was confirmed in this dialog. The peripheral is reset when the
   //! dialog itself is confirmed, and not at all when it isn't
   bool m_resetRequested{false};
+
+  //! Hades: the note of the peripheral (CPeripheral::GetSettingsNote()): its label, its text
+  int m_noteLabel{-1};
+  std::string m_noteText;
 };
 } // namespace PERIPHERALS
