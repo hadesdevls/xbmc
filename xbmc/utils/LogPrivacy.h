@@ -82,4 +82,34 @@ inline std::string WithoutQuery(std::string_view uri)
     return std::string{uri};
   return std::string{uri.substr(0, at)} + "?...";
 }
+
+/*!
+ * \brief A line of an HTTP request or of its answer as the log writes it (the debug lines of libcurl
+ * and of FFmpeg's HTTP protocol, which carry the Authorization and the cookies sent)
+ *
+ * A header ("Name: value", its name before the first colon and without a space) with its value only
+ * where ValueIsPublic(); a request line ("GET /path?query HTTP/1.1") with its target WithoutQuery();
+ * any other line (a status line, a sentence) as it is. A '\r' at its end is left out.
+ */
+inline std::string HttpLineForLog(std::string_view line)
+{
+  if (!line.empty() && line.back() == '\r')
+    line.remove_suffix(1);
+  const std::size_t space = line.find(' ');
+  // (a pseudo-header of HTTP/2, ":authority: host", has its name after the first colon)
+  const std::size_t colon = line.find(':', !line.empty() && line.front() == ':' ? 1 : 0);
+  if (colon != std::string_view::npos && colon > 0 && colon < space)
+  {
+    const std::string_view name = line.substr(0, colon);
+    std::string_view value = line.substr(colon + 1);
+    while (!value.empty() && (value.front() == ' ' || value.front() == '\t'))
+      value.remove_prefix(1);
+    return std::string{name} + ": " + std::string{ValueForLog(name, value)};
+  }
+  const std::size_t last = line.rfind(' ');
+  if (space != std::string_view::npos && last > space && line.substr(last + 1).starts_with("HTTP/"))
+    return std::string{line.substr(0, space + 1)} +
+           WithoutQuery(line.substr(space + 1, last - space - 1)) + std::string{line.substr(last)};
+  return std::string{line};
+}
 } // namespace KODI::UTILS::LOG_PRIVACY

@@ -143,7 +143,13 @@ extern "C" int debug_callback(CURL_HANDLE *handle, curl_infotype info, char *out
 
   while (it != vecLines.end())
   {
-    CLog::Log(LOGDEBUG, "Curl::Debug - {}{}", infotype, (*it));
+    // Hades: a header with its value only where it cannot be a secret, a request without its query
+    // (KODI::UTILS::LOG_PRIVACY): the headers sent carry the Authorization and the cookies
+    if (info == CURLINFO_HEADER_IN || info == CURLINFO_HEADER_OUT)
+      CLog::Log(LOGDEBUG, "Curl::Debug - {}{}", infotype,
+                KODI::UTILS::LOG_PRIVACY::HttpLineForLog(*it));
+    else
+      CLog::Log(LOGDEBUG, "Curl::Debug - {}{}", infotype, (*it));
     ++it;
   }
   return 0;
