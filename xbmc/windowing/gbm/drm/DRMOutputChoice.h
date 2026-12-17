@@ -157,6 +157,33 @@ inline bool AnyOutputOff(const std::vector<std::vector<DRMOutput>>& devices)
 }
 
 /*!
+ * \brief Whether Kodi would show itself on another output when it is started again
+ * \param devices the outputs of each device, in the order of the devices
+ * \param device the device in use, and \param output its output in use
+ * \param asked the output that the settings name now
+ *
+ * By then every display that is connected is on (see AnyOutputOff()), also one that Kodi
+ * itself turned off since it started: a connected output counts as one that can be used.
+ */
+inline bool WouldChooseAnother(std::vector<std::vector<DRMOutput>> devices,
+                               int device,
+                               int output,
+                               const std::string& asked)
+{
+  for (auto& outputs : devices)
+  {
+    for (DRMOutput& one : outputs)
+      one.usable = one.connected;
+  }
+
+  const int best = BestDevice(devices, asked);
+  if (best < 0)
+    return false;
+
+  return best != device || BestOutput(devices[best], asked) != output;
+}
+
+/*!
  * \brief What tells each device from the others: its driver, and where two of them have the
  * same driver, the driver and the place of the device (its address on the bus)
  * \param drivers the driver of each device
