@@ -9,6 +9,7 @@
 
 #include "ServiceBroker.h"
 #include "cores/FFmpeg.h"
+#include "guilib/ImageHdrMetadata.h"
 #include "guilib/Texture.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
@@ -1121,6 +1122,10 @@ bool CFFmpegImage::CreateThumbnailFromSurface(unsigned char* bufferin, unsigned 
       tdm.frame_input->color_trc = static_cast<AVColorTransferCharacteristic>(m_color.transfer);
     if (m_color.range >= 0)
       tdm.frame_input->color_range = static_cast<AVColorRange>(m_color.range);
+    // Hades: and, for HDR10, the mastering display and the content light level (mDCV, cLLI)
+    if (!KODI::GUILIB::IMAGE_HDR::AttachHdrSideData(tdm.frame_input, m_color))
+      CLog::Log(LOGWARNING, "Image: the HDR metadata (mDCV, cLLI) could not be added; the PNG is "
+                            "written without it");
   }
 
   int got_package = 0;
