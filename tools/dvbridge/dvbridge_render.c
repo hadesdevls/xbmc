@@ -59,7 +59,9 @@ static struct pl_hook_res skip_inactive_area(struct active_mask *mask,
         {.var=pl_var_uint("early_count"), .data=&mask->count, .dynamic=true},
         {.var=pl_var_uint("early_flip"), .data=&mask->flip, .dynamic=true}};
     struct pl_custom_shader shader = {
-        .prelude="#define DVBRIDGE_BARS_WRITTEN 1\n", /* see bars_written_in_this_shader() */
+        /* see bars_written_in_this_shader(), and active_rows in render() */
+        .prelude="#define DVBRIDGE_BARS_WRITTEN 1\n"
+                 "#define PL_ACTIVE_ROWS_TARGET 1\n",
         .input=PL_SHADER_SIG_COLOR, .output=PL_SHADER_SIG_COLOR,
         .description="Skip reconstruction outside the DV active picture",
         .variables=vars, .num_variables=packed ? 4 : 1,
@@ -357,6 +359,19 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
                       !geometry.x && !geometry.y &&
                       geometry.width == 3840 && geometry.height == 2160 &&
                       (margins[0] || margins[1] || margins[2] || margins[3]);
+    /* Hades: with the bars written first, the samplers of the planes leave their rows out as
+     * well (libplacebo-9912): the chroma planes and the planes of the enhancement layer are
+     * scaled up in two passes each, a quarter of which is rows of the bars in a 2.39:1 film.
+     * The first of those passes draws to a texture of its own, where the early return of
+     * skip_inactive_area() does not reach. Nothing reads those rows: the second pass takes
+     * each row from the same row, and the rows of the bars are written by that return. The
+     * sampler that is part of this shader only compiles where PL_ACTIVE_ROWS_TARGET is
+     * defined, which skip_inactive_area() does: if libplacebo drew a plane in another pass,
+     * the render fails and is made again without any of this (render_bars_first()). */
+    if (mask.early_mask) {
+        params.active_rows[0] = (int)margins[2];
+        params.active_rows[1] = 2160 - (int)margins[3];
+    }
     /* libplacebo disables a hook that failed by its signature: each form has its own. */
     const struct pl_hook hook = {
         .stages = PL_HOOK_OUTPUT | (mask.early_mask ? PL_HOOK_NATIVE : 0),
