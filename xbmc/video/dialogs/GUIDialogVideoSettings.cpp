@@ -25,6 +25,7 @@
 #include "settings/lib/Setting.h"
 #include "settings/lib/SettingDefinitions.h"
 #include "settings/lib/SettingsManager.h"
+#include "utils/Screenshot.h"
 #include "utils/StringUtils.h"
 #include "utils/Variant.h"
 #include "utils/log.h"
@@ -69,6 +70,8 @@
 
 #define SETTING_VIDEO_MAKE_DEFAULT        "video.save"
 #define SETTING_VIDEO_CALIBRATION         "video.calibration"
+// Hades: saves the frame of the video alone (CScreenShot::TakeVideoFrame())
+#define SETTING_VIDEO_HADES_SAVE_FRAME    "video.hadessaveframe"
 #define SETTING_VIDEO_STREAM              "video.stream"
 
 #ifdef HAVE_DVBRIDGE
@@ -239,7 +242,9 @@ void CGUIDialogVideoSettings::OnSettingAction(const std::shared_ptr<const CSetti
   CGUIDialogSettingsManualBase::OnSettingChanged(setting);
 
   const std::string &settingId = setting->GetId();
-  if (settingId == SETTING_VIDEO_CALIBRATION)
+  if (settingId == SETTING_VIDEO_HADES_SAVE_FRAME)
+    CScreenShot::TakeVideoFrame();
+  else if (settingId == SETTING_VIDEO_CALIBRATION)
   {
     const std::shared_ptr<CProfileManager> profileManager = CServiceBroker::GetSettingsComponent()->GetProfileManager();
 
@@ -495,6 +500,8 @@ void CGUIDialogVideoSettings::InitializeSettings()
   // general settings
   AddButton(groupSaveAsDefault, SETTING_VIDEO_MAKE_DEFAULT, 12376, SettingLevel::Basic);
   AddButton(groupSaveAsDefault, SETTING_VIDEO_CALIBRATION, 214, SettingLevel::Basic);
+  // Hades: the frame of the video, as Shift+Print Screen saves it (no menu, and so not this one, is in it)
+  AddButton(groupSaveAsDefault, SETTING_VIDEO_HADES_SAVE_FRAME, 62866, SettingLevel::Basic);
 }
 
 void CGUIDialogVideoSettings::AddVideoStreams(const std::shared_ptr<CSettingGroup>& group,

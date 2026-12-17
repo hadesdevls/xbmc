@@ -6465,6 +6465,54 @@ msgctxt "#54821"
 msgid "loading"
 msgstr ""
 
+#: xbmc/utils/Screenshot.cpp
+#. Hades: the title of the notice of a frame of the video saved (Shift+Print Screen, CScreenShot::TakeVideoFrame()) (core #62860)
+msgctxt "#54860"
+msgid "Video frame saved"
+msgstr ""
+
+#: xbmc/utils/Screenshot.cpp
+#. Hades: the title of the notice of a frame of the video that was not saved (core #62861)
+msgctxt "#54861"
+msgid "No video frame saved"
+msgstr ""
+
+#: xbmc/utils/Screenshot.cpp
+#. Hades: the notice of a frame of the video saved at the size the video is shown, not its own: {0} the name of the file, {1} x {2} its size (core #62862)
+msgctxt "#54862"
+msgid "{0} ({1}x{2}, at the size it is shown)"
+msgstr ""
+
+#: xbmc/utils/Screenshot.cpp
+#. Hades: why no frame of the video was saved: no video plays (core #62863)
+msgctxt "#54863"
+msgid "No video is playing."
+msgstr ""
+
+#: xbmc/utils/Screenshot.cpp
+#. Hades: why no frame of the video was saved: its picture cannot be read as it is shown (kodi.log says why: a plane of the display, zoomed past the screen, stretched) (core #62864)
+msgctxt "#54864"
+msgid "The picture of this video cannot be captured as it is shown now. kodi.log says why."
+msgstr ""
+
+#: xbmc/utils/Screenshot.cpp
+#. Hades: why no frame of the video was saved: the file could not be written (core #62865)
+msgctxt "#54865"
+msgid "It could not be written to the screenshot folder."
+msgstr ""
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+#. Hades: the button in the video settings of the player that saves the frame of the video (CGUIDialogVideoSettings) (core #62866)
+msgctxt "#54866"
+msgid "Save the frame of the video"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: help of setting "debug.screenshotpath" (Kodi's #36393 before): the screenshot and the frame of the video (core #62867)
+msgctxt "#54867"
+msgid "Where screenshots are saved. Print Screen saves the screen as you see it (screenshotNNNNN.png). Shift+Print Screen while a video plays, or \"Save the frame of the video\" in the video settings of the player, saves the frame of the video alone: without menus, the player information or subtitles, at the video's own size wherever it can be drawn so (videoNNNNN.png), to compare pictures or to attach to a report. Taken while the output is HDR, either one is saved in HDR, tagged so for the viewers that read it, with an SDR copy next to it (-sdr.png) that any picture viewer shows right."
+msgstr ""
+
 #. Hades: label of setting "videoscreen.hades3dcolour" (core #62600)
 msgctxt "#54600"
 msgid "How 3D video goes out"

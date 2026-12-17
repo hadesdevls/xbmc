@@ -388,16 +388,13 @@ static int Screenshot(const std::vector<std::string>& params)
   const auto content = video ? KODI::RENDERING::CAPTURE::CaptureContent::VIDEO
                              : KODI::RENDERING::CAPTURE::CaptureContent::COMPOSITE;
 
+  // Hades: the frame of the video alone at its own size, as videoNNNNN.png in the folder given or the
+  // screenshot folder, or into the file given; it says on the screen when no video is drawn
+  // (Shift+Print Screen)
   if (video)
   {
-    // a video-only capture has nothing to read when no video is rendering
-    const auto& components = CServiceBroker::GetAppComponents();
-    const auto appPlayer = components.GetComponent<CApplicationPlayer>();
-    if (!appPlayer->IsRenderingVideo())
-    {
-      CLog::Log(LOGWARNING, "TakeScreenshot(video) with no video rendering");
-      return 0;
-    }
+    CScreenShot::TakeVideoFrame(strSaveToPath);
+    return 0;
   }
 
   if (!strSaveToPath.empty())
@@ -656,7 +653,8 @@ static int ToggleDirty(const std::vector<std::string>&)
 ///     Takes a Screenshot
 ///     @param[in] url                   URL to save file to. Blank to use default.
 ///     @param[in] video                 Add "video" to capture the video frame only\,
-///     without GUI\, OSD or subtitles (optional).
+///     without GUI\, OSD or subtitles (optional). In LibreELEC Hades\, at the video's own size where
+///     it can be had so\, saved as videoNNNNN.png (and videoNNNNN-sdr.png in HDR).
 ///   }
 ///   \table_row2_l{
 ///     <b>`ToggleDirtyRegionVisualization`</b>

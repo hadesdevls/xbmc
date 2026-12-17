@@ -6223,7 +6223,7 @@
             <hidevalue>true</hidevalue>
           </control>
         </setting>
-        <setting id="debug.screenshotpath" type="path" label="20004" help="36393">
+        <setting id="debug.screenshotpath" type="path" label="20004" help="62867">
           <level>1</level>
           <default></default>
           <constraints>
