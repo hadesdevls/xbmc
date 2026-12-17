@@ -64,6 +64,7 @@ extern "C"
 #include "utils/GBMBufferObject.h"
 #include "utils/HDR10PlusVsif.h"
 #include "windowing/gbm/DVPlusModeStart.h"
+#include "windowing/gbm/DVPlusVBlank.h"
 #include "utils/MemUtils.h"
 #include "utils/UDMABufferObject.h"
 #include "utils/StringUtils.h"
@@ -2150,6 +2151,7 @@ void CWinSystemGbmGLESContext::DVPlusEnd()
   m_dvPlusStartPts = DVD_NOPTS_VALUE;
   m_dvPlusStartsWaited = m_dvPlusStartsLate = m_dvPlusStartsNoTime = 0;
   m_dvPlusStartsByVBlank = m_dvPlusStartsByFlip = 0;
+  m_dvPlusStartsTooClose = 0;
   m_dvPlusNoVBlankTold = false;
   m_dvPlusClock.Lost();
   m_dvPlusSending = false;
@@ -2185,20 +2187,39 @@ void CWinSystemGbmGLESContext::DVPlusCollect()
 
 int64_t CWinSystemGbmGLESContext::DVPlusLastVBlankNs() const
 {
-  // the legacy vblank ioctl, relative 0: the kernel answers at once with the count and the time of the
-  // last vblank (as WaitDVBridgeVBlank() asks it); nvidia-drm has none with its defaults
+  // Hades: the time of the last vblank of the CRTC of the output: CRTC_GET_SEQUENCE by its id first, the
+  // legacy vblank ioctl (relative 0, by its index, as WaitDVBridgeVBlank() asks it) where that fails
+  // (CDVPlusVBlank); what failed is kept for the log. nvidia-drm has neither with its defaults.
+  static_assert(CDVPlusVBlank::RELATIVE == DRM_VBLANK_RELATIVE &&
+                    CDVPlusVBlank::HIGH_CRTC_SHIFT == DRM_VBLANK_HIGH_CRTC_SHIFT &&
+                    CDVPlusVBlank::HIGH_CRTC_MASK == DRM_VBLANK_HIGH_CRTC_MASK,
+                "the bits of the legacy vblank request are libdrm's");
   const CDRMCrtc* crtc = m_DRM ? m_DRM->GetCrtc() : nullptr;
   if (!crtc)
+  {
+    m_dvPlusVBlankSeqError = m_dvPlusVBlankLegacyError = ENODEV;
     return 0;
-  drmVBlank vblank{};
-  vblank.request.type = static_cast<drmVBlankSeqType>(
-      DRM_VBLANK_RELATIVE |
-      ((crtc->GetOffset() << DRM_VBLANK_HIGH_CRTC_SHIFT) & DRM_VBLANK_HIGH_CRTC_MASK));
-  vblank.request.sequence = 0;
-  if (drmWaitVBlank(m_DRM->GetFileDescriptor(), &vblank) != 0)
-    return 0;
-  return static_cast<int64_t>(vblank.reply.tval_sec) * 1000000000 +
-         static_cast<int64_t>(vblank.reply.tval_usec) * 1000;
+  }
+  const int fd = m_DRM->GetFileDescriptor();
+  CDVPlusVBlank::Errors errors;
+  const int64_t ns = CDVPlusVBlank::Last(
+      [fd](uint32_t id, uint64_t* sequence, uint64_t* time)
+      { return drmCrtcGetSequence(fd, id, sequence, time) == 0 ? 0 : (errno ? errno : EINVAL); },
+      [fd](uint32_t type, long* sec, long* usec)
+      {
+        drmVBlank vblank{};
+        vblank.request.type = static_cast<drmVBlankSeqType>(type);
+        vblank.request.sequence = 0;
+        if (drmWaitVBlank(fd, &vblank) != 0)
+          return errno ? errno : EINVAL;
+        *sec = vblank.reply.tval_sec;
+        *usec = vblank.reply.tval_usec;
+        return 0;
+      },
+      crtc->GetCrtcId(), crtc->GetOffset(), &errors);
+  m_dvPlusVBlankSeqError = errors.sequence;
+  m_dvPlusVBlankLegacyError = errors.legacy;
+  return ns;
 }
 
 std::optional<std::array<uint8_t, 27>> CWinSystemGbmGLESContext::DVConversionHDR10Plus(
@@ -2266,10 +2287,12 @@ std::optional<std::array<uint8_t, 27>> CWinSystemGbmGLESContext::DVConversionHDR
     CLog::Log(LOGINFO,
               "DVBridge: Dolby Vision sent as HDR10+: so far {} pictures with HDR10+ and {} without, "
               "{} scenes ({} first pictures with their own measurement, {} timed by the vblank "
-              "and {} by the last flip; {} not measured by the next refresh, {} with nothing to "
-              "time it by), {} changes within a scene, {} pictures measured, {} dropped; now {}",
+              "and {} by the last flip; {} not measured by the next refresh, {} too close to it "
+              "to wait, {} with nothing to time it by), {} changes within a scene, {} pictures "
+              "measured, {} dropped; now {}",
               c.sent, c.unsent, c.scenes, m_dvPlusStartsWaited, m_dvPlusStartsByVBlank,
-              m_dvPlusStartsByFlip, m_dvPlusStartsLate, m_dvPlusStartsNoTime, c.changes,
+              m_dvPlusStartsByFlip, m_dvPlusStartsLate, m_dvPlusStartsTooClose,
+              m_dvPlusStartsNoTime, c.changes,
               c.measured, c.dropped,
               send ? StringUtils::Format("maxRGB average {:.1f}, 99.98 % {:.1f} cd/m2",
                                          stats.average / 10.0, stats.percentiles[8] / 10.0)
@@ -2367,14 +2390,24 @@ void CWinSystemGbmGLESContext::DVPlusMeasure(const CDVBridgeGLES::Layer& layer,
       dvbridge_dvplus_wait_budget(SteadyNowNs(), anchor, period, DVBRIDGE_DVPLUS_WAIT_MARGIN);
   if (budget <= 0)
   {
-    ++m_dvPlusStartsNoTime;
+    // (Hades: timed, but too close to the next refresh to wait for anything; or nothing to time it by)
+    ++(timedBy == CDVPlusClock::Source::NONE ? m_dvPlusStartsNoTime : m_dvPlusStartsTooClose);
     if (timedBy == CDVPlusClock::Source::NONE && !m_dvPlusNoVBlankTold)
     {
       m_dvPlusNoVBlankTold = true;
-      CLog::Log(LOGINFO, "DVBridge: Dolby Vision sent as HDR10+: neither the vblanks nor the flips "
-                         "of the output can be timed now, so the first picture of a scene does not "
-                         "wait for its own measurement: it goes out with the metadata of the scene "
-                         "before, until a flip is timed");
+      const CDRMCrtc* crtc = m_DRM ? m_DRM->GetCrtc() : nullptr;
+      CLog::Log(LOGINFO,
+                "DVBridge: Dolby Vision sent as HDR10+: neither the vblanks nor the flips of the "
+                "output can be timed now, so the first picture of a scene does not wait for its "
+                "own measurement: it goes out with the metadata of the scene before, until a flip "
+                "is timed. The vblank of CRTC {} (index {}) could not be read ({} by "
+                "CRTC_GET_SEQUENCE, {} by WAIT_VBLANK), and no flip of this video was timed yet{}",
+                crtc ? crtc->GetCrtcId() : 0, crtc ? crtc->GetOffset() : 0,
+                strerror(m_dvPlusVBlankSeqError),
+                m_dvPlusVBlankLegacyError ? strerror(m_dvPlusVBlankLegacyError) : "not asked",
+                m_dvPlusVBlankSeqError == EOPNOTSUPP && m_dvPlusVBlankLegacyError == EOPNOTSUPP
+                    ? " (the driver has no vblanks: nvidia-drm with its defaults)"
+                    : "");
     }
     return;
   }

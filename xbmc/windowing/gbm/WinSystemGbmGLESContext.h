@@ -441,6 +441,11 @@ private:
   bool m_dvPlusNoVBlankTold = false;
   //! ... of those that did, how many by the vblank and how many by the last flip (m_dvPlusClock)
   unsigned int m_dvPlusStartsByVBlank = 0, m_dvPlusStartsByFlip = 0;
+  //! Hades: ... those timed but too close to the next refresh to wait (they went out as the ones with
+  //! nothing to time them by do: with the metadata of the scene before); 1.0 RC4 counted them with those
+  unsigned int m_dvPlusStartsTooClose = 0;
+  //! Hades: what the vblank ioctls answered last (CDVPlusVBlank), for the log
+  mutable int m_dvPlusVBlankSeqError = 0, m_dvPlusVBlankLegacyError = 0;
   //! where the vblanks are: the vblank ioctl, else the last flip (PresentRender() gives it the
   //! flips, while Dolby Vision goes out as HDR10+)
   CDVPlusClock m_dvPlusClock;
