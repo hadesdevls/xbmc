@@ -28,7 +28,9 @@ extern "C"
 #include <libavutil/dovi_meta.h>
 #include "dvbridge_cache.h"
 #include "dvbridge_eos.h"
+#include "dvbridge_hdr10plus.h"
 #include "dvbridge_placebo.h"
+#include <libavutil/mem.h>
 }
 
 #include <EGL/egl.h>
@@ -1168,6 +1170,76 @@ bool CDVBridgeGLES::DrawEndOfStream(unsigned int framebuffer,
     return false;
   packets = count;
   return true;
+}
+
+bool CDVBridgeGLES::DrawStartSignal(unsigned int framebuffer,
+                                    int width,
+                                    int height,
+                                    bool flipY,
+                                    unsigned int& packets,
+                                    const char*& why)
+{
+  packets = 0;
+  why = nullptr;
+  if (!m_renderer)
+  {
+    why = "the bridge is not set up";
+    return false;
+  }
+  // A black picture: level 1 as dovi_tool clamps a block of black for content mapping v2.9 (min 0,
+  // max 2081, average 819, as HDR10 measured as Dolby Vision would send one), the mastering display
+  // of dovi_tool's profile 8.1 (1000 to 0.005 cd/m2); the display maps the codes of black to black
+  // whatever they say, and they are valid metadata of the tunnel
+  AVMasteringDisplayMetadata mastering{};
+  mastering.has_luminance = 1;
+  mastering.max_luminance = AVRational{1000, 1};
+  mastering.min_luminance = AVRational{50, 10000};
+  size_t size = 0;
+  AVDOVIMetadata* metadata =
+      dvbridge_profile81_metadata(0, 2081, 819, nullptr, &mastering, nullptr, true, &size);
+  const char* refused = nullptr;
+  if (!metadata)
+    why = "its metadata could not be made";
+  else if (!dvbridge_render_signal(m_renderer, metadata, size, &refused))
+    why = refused ? refused : "the serializer refused its metadata";
+  av_free(metadata);
+  unsigned int count = 0;
+  const uint32_t* words =
+      why ? nullptr : dvbridge_packets(dvbridge_render_candidate(m_renderer), &count);
+  // (the codes of black of the picture that their DM header describes; the copy that
+  // dvbridge_eos_packets() marks with EOS is not sent)
+  uint32_t marked[512] = {};
+  unsigned int black[3] = {};
+  if (!why)
+  {
+    if (!words || !count)
+      why = "its metadata gave no packets";
+    else if (!dvbridge_eos_packets(words, count, marked, black))
+      why = "its packets are not those of a frame";
+    else if (!m_eos && !(m_eos = dvbridge_gl_eos_create()))
+      why = "its GPU program could not be made";
+    else if (!dvbridge_gl_eos_draw(m_eos, framebuffer, width, height, words, count, black, flipY))
+      why = "it could not be drawn";
+  }
+  if (why)
+  {
+    dvbridge_renderer_recover(m_renderer);
+    return false;
+  }
+  packets = count;
+  return true;
+}
+
+void CDVBridgeGLES::StartSignalPresented(bool presented)
+{
+  if (!m_renderer)
+    return;
+  if (presented && !dvbridge_render_commit(m_renderer))
+    CLog::Log(LOGWARNING, "DVBridge: the metadata of the frame that set the Dolby Vision signal up "
+                          "could not be committed");
+  dvbridge_renderer_reset(m_renderer);
+  m_prepared = m_packed = false;
+  m_direct = false;
 }
 
 bool CDVBridgeGLES::Pack(unsigned int framebuffer, int width, int height, bool flipY, Cover cover)

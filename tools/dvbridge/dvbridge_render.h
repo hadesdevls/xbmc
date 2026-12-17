@@ -196,6 +196,18 @@ bool dvbridge_render_packed(struct dvbridge_renderer *renderer, const struct pl_
 pl_tex dvbridge_render_texture(const struct dvbridge_renderer *renderer);
 const struct dvbridge_candidate *dvbridge_render_candidate(const struct dvbridge_renderer *renderer);
 bool dvbridge_render_commit(struct dvbridge_renderer *renderer);
+/* Hades: the frame that sets the Dolby Vision signal up with the change of mode of a video that
+ * opens, before its first picture (CDVBridgeGLES::DrawStartSignal()): no picture; the candidate of
+ * metadata (bytes of them) is prepared in the renderer's own serializer as for a picture of the
+ * whole raster in the transport converted to BT.2020, and is the renderer's prepared frame:
+ * dvbridge_render_candidate() gives its packets, and dvbridge_render_commit() commits it once it is
+ * presented, so that the frame after it takes another metadata id. What was prepared before is
+ * dropped first (dvbridge_renderer_recover()); nothing is drawn, and there is no picture of it
+ * (dvbridge_render_texture() gives none). False where the serializer refuses the metadata: *why
+ * (may be NULL) says why, and nothing is prepared. */
+#define DVBRIDGE_RENDER_SIGNAL 1
+bool dvbridge_render_signal(struct dvbridge_renderer *renderer, const void *metadata, size_t bytes,
+                            const char **why);
 /* Hades: the last prepared picture is FEL drawn without its residual (no enhancement picture). */
 bool dvbridge_render_residual_omitted(const struct dvbridge_renderer *renderer);
 /* Hades: the last prepared picture was drawn with the residual of its enhancement layer: the

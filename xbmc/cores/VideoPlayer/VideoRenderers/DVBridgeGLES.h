@@ -218,6 +218,24 @@ public:
                        bool flipY,
                        unsigned int& packets,
                        const char*& why);
+  //! Hades: a transport frame of black that sets the Dolby Vision signal up with the change of mode
+  //! of a video that opens, before its first picture (CDVStartSignal): the metadata of a black
+  //! picture of profile 8.1 (dvbridge_profile81_metadata(): identity mapping, BT.2020 PQ, level 1
+  //! of black as dovi_tool clamps it for content mapping v2.9, a mastering display of 1000 to
+  //! 0.005 cd/m2) prepared in the serializer of the renderer (dvbridge_render_signal()), and the
+  //! codes of black that their DM header gives, into framebuffer as Pack() packs (the program of
+  //! DrawEndOfStream(), with the packets as they are: EOS 0). packets: how many; false, with why,
+  //! where it cannot be drawn (nothing is prepared then).
+  bool DrawStartSignal(unsigned int framebuffer,
+                       int width,
+                       int height,
+                       bool flipY,
+                       unsigned int& packets,
+                       const char*& why);
+  //! Hades: ... it was presented (its metadata are committed: the first frame of the video takes
+  //! another metadata id) or not; either way the renderer starts the video as a new stream
+  //! (dvbridge_renderer_reset(): its first frame refreshes the scene), as after a native output
+  void StartSignalPresented(bool presented);
   bool Presented(bool success);
   //! Hades: something was drawn into the PQ picture (GetPQFramebuffer()): the GUI, subtitles. Its
   //! area outside the place of the video is cleared again before the next picture; it is not
