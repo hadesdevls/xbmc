@@ -7529,6 +7529,18 @@ msgctxt "#56864"
 msgid "For experts, with \"HDR10 mapped scene by scene\". The brightest light of a scene is measured over the whole picture, so a single tiny bright speck (a star, a reflection) decides how the whole scene is mapped. On: the few brightest specks of each picture are left out of the measurement, so the rest of the scene is squeezed less; those specks are then clipped at the display's peak. Not the most faithful. Off by default. Applies from the next video."
 msgstr ""
 
+#: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadeshdr10lookahead" (core #64865)
+msgctxt "#56865"
+msgid "HDR10 scenes: look further ahead"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadeshdr10lookahead" (core #64866)
+msgctxt "#56866"
+msgid "For experts, with \"HDR10 mapped scene by scene\" and hardware decoding (VA-API). A light that comes into a scene is measured 2 pictures before it is shown, and the mapping rises toward it over those pictures. On: it is measured 4 pictures before, so the mapping changes more gently and less often within a shot. Most useful on projectors and dim displays, where the mapping changes the most. Costs 2 more decoded pictures in video memory (about 50 MB for 4K). Off by default. Applies from the next video."
+msgstr ""
+
 #: xbmc/settings/PictureDefaults.h
 #. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadeshdr10brightness set to anything but as mastered
 msgctxt "#56880"

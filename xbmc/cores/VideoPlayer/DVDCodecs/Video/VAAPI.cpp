@@ -15,6 +15,7 @@
 #include "cores/VideoPlayer/DVDCodecs/DVDFactoryCodec.h"
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "cores/VideoPlayer/Process/ProcessInfo.h"
+#include "cores/VideoPlayer/VideoRenderers/SceneAhead.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "settings/lib/Setting.h"
@@ -814,21 +815,50 @@ bool CDecoder::Open(AVCodecContext* avctx, AVCodecContext* mainctx, const enum A
     m_vaapiConfig.maxReferences += 6;
     m_vaapiOutput.ReserveRenderPictures(NUM_RENDER_PICS + 6);
   }
+  // Hades: HDR10 mapped by its own scene, measured further ahead (videoscreen.hadeshdr10lookahead):
+  // 2 more surfaces and render pictures, for the 2 more pictures that the renderer's queue then holds
+  // where the video is mapped by its scene (SceneAhead.h); none where the setting is off, the stream
+  // is not PQ or is dual-layer Dolby Vision, or the surfaces would go above the 32 made at a time
+  {
+    const auto settingsComponent = CServiceBroker::GetSettingsComponent();
+    const auto settings = settingsComponent ? settingsComponent->GetSettings() : nullptr;
+    const auto boolOf = [&settings](const char* id)
+    { return settings && settings->GetSetting(id) && settings->GetBool(id); };
+    const auto* owner =
+        dynamic_cast<CDVDVideoCodecFFmpeg*>(static_cast<ICallbackHWAccel*>(avctx->opaque));
+    m_sceneAheadMore = KODI::RENDERQUEUE::SCENEAHEAD::DecoderMore(
+        boolOf(CSettings::SETTING_VIDEOSCREEN_HADESHDR10SCENES) &&
+            boolOf(CSettings::SETTING_VIDEOSCREEN_HADESHDR10LOOKAHEAD),
+        avctx->color_trc == AVCOL_TRC_SMPTE2084, owner && owner->NeedsDVEnhancement(),
+        m_vaapiConfig.maxReferences);
+    if (m_sceneAheadMore > 0)
+    {
+      m_vaapiConfig.maxReferences += m_sceneAheadMore;
+      m_vaapiOutput.ReserveRenderPictures(NUM_RENDER_PICS + m_sceneAheadMore);
+      CLog::Log(LOGINFO,
+                "VAAPI: HDR10 mapped by its scene, measured further ahead "
+                "(videoscreen.hadeshdr10lookahead): {} more surfaces and render pictures, {} "
+                "surfaces",
+                m_sceneAheadMore, m_vaapiConfig.maxReferences);
+    }
+  }
   if (avctx->codec_id == AV_CODEC_ID_HEVC)
   {
     const auto* dvOwner =
         dynamic_cast<CDVDVideoCodecFFmpeg*>(static_cast<ICallbackHWAccel*>(avctx->opaque));
     const bool dvEnhancement = dvOwner && dvOwner->NeedsDVEnhancement();
     const int surfaces = static_cast<int>(m_vaapiConfig.maxReferences);
-    const int before = 16 + 6 + (dvEnhancement ? 6 : 0);
+    const int before = 16 + 6 + (dvEnhancement ? 6 : 0) + static_cast<int>(m_sceneAheadMore);
     std::string why;
     if (m_hevcReduced)
-      why = StringUtils::Format("a DPB of at most {} pictures at that level, {} spare, 6 for the "
-                                "player{}; {} before, about {} MiB less of video memory with "
-                                "nvidia-vaapi-driver",
-                                m_hevcDpb, CHevcDpb::SPARE,
-                                dvEnhancement ? ", 6 for the enhancement layer" : "", before,
-                                (before - surfaces) * 24);
+      why =
+          StringUtils::Format("a DPB of at most {} pictures at that level, {} spare, 6 for the "
+                              "player{}; {} before, about {} MiB less of video memory with "
+                              "nvidia-vaapi-driver",
+                              m_hevcDpb, CHevcDpb::SPARE,
+                              std::string(dvEnhancement ? ", 6 for the enhancement layer" : "") +
+                                  (m_sceneAheadMore ? ", 2 for HDR10 measured further ahead" : ""),
+                              before, (before - surfaces) * 24);
     else if (g_hevcFullPool.load(std::memory_order_relaxed))
       why = "the surfaces of an earlier stream of this session ran out with fewer: the 16 "
             "references it always had";

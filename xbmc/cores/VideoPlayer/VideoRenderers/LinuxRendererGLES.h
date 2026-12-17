@@ -286,6 +286,7 @@ protected:
   //! (DVBRIDGE::WantsHdr10Adapt()), drawn the same way to an HDR10 output, and this renderer can
   bool WantsHdr10Adapt(const VideoPicture& picture) const;
   bool m_plainAdapt = false; //!< m_plainMap is that
+  bool m_sceneMapped = false; //!< ... mapped by its own scene (GetRenderInfo())
   //! Hades: the HDR10+ metadata of a picture (CPictureBuffer::hdr10PlusDynamic, of a picture of that
   //! transfer function) as the bridge maps it (dvbridge_hdr10plus_plain()): into plain.hdr10plus,
   //! nothing where it has none or is not PQ; and why its tone curve is not taken (curveWhy, may be

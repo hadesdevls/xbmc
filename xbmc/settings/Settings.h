@@ -467,6 +467,8 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDR10HIGHLIGHTS = "videoscreen.hadeshdr10highlights";
   //! Hades: ... and the brightest specks of each picture left out of the measurement of its scene
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDR10SPECKS = "videoscreen.hadeshdr10specks";
+  //! Hades: ... and measured further ahead, with VA-API (cores/VideoPlayer/VideoRenderers/SceneAhead.h)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESHDR10LOOKAHEAD = "videoscreen.hadeshdr10lookahead";
   //! Hades: SDR video of BT.2020 primaries sent in BT.2020 as it is (KODI::UTILS::SDRWIDE)
   static constexpr auto SETTING_VIDEOSCREEN_HADESSDRBT2020 = "videoscreen.hadessdrbt2020";
   //! Hades: the container of the SDR output of HDR mapped to SDR: 0 BT.709 (the default, as Kodi), 1 BT.2020,

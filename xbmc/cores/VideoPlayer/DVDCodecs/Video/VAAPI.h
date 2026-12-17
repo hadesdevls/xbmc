@@ -563,6 +563,7 @@ public:
   long Release() override;
   bool CanSkipDeint() override;
   unsigned GetAllowedReferences() override { return 4; }
+  unsigned GetLookAheadReferences() override { return m_sceneAheadMore; }
 
   CDVDVideoCodec::VCReturn Check(AVCodecContext* avctx) override;
   const std::string Name() override { return "vaapi"; }
@@ -610,6 +611,9 @@ protected:
   int m_hevcDpb = 0;
   //! Hades: ... and the references that it was given (Reuse())
   int m_hevcReferences = 0;
+  //! Hades: the surfaces and render pictures kept for HDR10 measured further ahead (SceneAhead.h;
+  //! GetLookAheadReferences())
+  unsigned m_sceneAheadMore = 0;
   //! Hades: ... the surfaces handed out so, and those whose sync waited (Close())
   unsigned int m_reuseHanded = 0;
   unsigned int m_reuseWaited = 0;

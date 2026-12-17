@@ -379,6 +379,7 @@ constexpr std::string_view HADES_RESET[] = {
     "videoscreen.hadeshdr10brightness",
     "videoscreen.hadeshdr10highlights",
     "videoscreen.hadeshdr10specks",
+    "videoscreen.hadeshdr10lookahead",
     "videoscreen.hadeshdr10limiton",
     "videoscreen.hadeshdr10limit",
     "videoscreen.hadesdvpathmode",
