@@ -78,6 +78,7 @@
 #include "guilib/GUIControlProfiler.h"
 #include "guilib/GUIFontManager.h"
 #include "guilib/GUIUtils.h"
+#include "guilib/GUIWindow.h"
 #include "guilib/GUIWindowManager.h"
 #include "guilib/StereoscopicsManager.h"
 #include "guilib/TextureManager.h"
@@ -1698,19 +1699,31 @@ long long PassMs(std::chrono::steady_clock::duration d)
   return std::chrono::duration_cast<std::chrono::milliseconds>(d).count();
 }
 
-// the active window and, when there is one, the modal dialog on top of it
-std::string PassWindows()
+// the active window and, when there is one, the modal dialog on top of it (Hades: with the names
+// of their skin files, where asked: the windows of add-ons have ids that say nothing)
+std::string PassWindows(bool files = false)
 {
   const auto gui = CServiceBroker::GetGUI();
   if (!gui)
     return "none";
 
+  const auto name = [&](int id)
+  {
+    std::string text = std::to_string(id);
+    if (!files)
+      return text;
+    const CGUIWindow* window = gui->GetWindowManager().GetWindow(id);
+    std::string file = window ? window->GetProperty("xmlfile").asString() : std::string();
+    if (const auto slash = file.find_last_of('/'); slash != std::string::npos)
+      file = file.substr(slash + 1);
+    return file.empty() ? text : text + " (" + file + ")";
+  };
   const int window = gui->GetWindowManager().GetActiveWindow();
   const int top = gui->GetWindowManager().GetActiveWindowOrDialog();
   if (top == window)
-    return std::to_string(window);
+    return name(window);
 
-  return std::to_string(window) + " under dialog " + std::to_string(top);
+  return name(window) + " under dialog " + name(top);
 }
 } // unnamed namespace
 
@@ -1728,14 +1741,33 @@ bool CApplication::SlowPassReportDue(std::chrono::steady_clock::time_point now,
 }
 
 void CApplication::CountPassForFluency(std::chrono::steady_clock::time_point now,
-                                       std::chrono::steady_clock::duration took)
+                                       std::chrono::steady_clock::duration took,
+                                       long long processMs,
+                                       long long frameMoveMs,
+                                       long long renderMs)
 {
   ReportFluency(now);
-  if (took < FLUENCY_PASS)
+  // Hades: a pass of more than two refresh periods while a video plays is a refresh that the loop
+  // itself missed (the frames' own figures do not say why): counted, the longest with how its time
+  // went and the windows on top (CVideoPasses)
+  const auto winSystem = CServiceBroker::GetWinSystem();
+  const float fps = winSystem ? winSystem->GetGfxContext().GetFPS() : 0.0f;
+  const double periodMs = fps > 0.0f ? 1000.0 / static_cast<double>(fps) : 0.0;
+  const long long tookMs = PassMs(took);
+  if (took < FLUENCY_PASS && !(periodMs > 0.0 && tookMs > 2.0 * periodMs))
     return;
   // (the loop is paced by the frames of a video that plays: they have their own figures)
   const auto appPlayer = GetComponent<CApplicationPlayer>();
   if (appPlayer && appPlayer->IsPlayingVideo())
+  {
+    if (m_fluency.video.Count(tookMs, periodMs, processMs, frameMoveMs, renderMs,
+                              std::chrono::duration_cast<std::chrono::milliseconds>(
+                                  now.time_since_epoch())
+                                  .count()))
+      m_fluency.video.windows = PassWindows(true);
+    return;
+  }
+  if (took < FLUENCY_PASS)
     return;
 
   m_fluency.slowPasses++;
@@ -1764,16 +1796,19 @@ void CApplication::ReportFluency(std::chrono::steady_clock::time_point now)
     merged = m_pMsgHandling->m_motionsMerged;
     m_pMsgHandling->m_motionsMerged = 0;
   }
-  if (m_fluency.slowPasses > 0 || m_fluency.addonMs >= 250)
+  if (m_fluency.slowPasses > 0 || m_fluency.addonMs >= 250 || m_fluency.video.count > 0)
     CLog::Log(LOGINFO,
               "GUI: in the last {} s, {} passes took 50 ms or more with no video playing ({} of "
               "them 100 ms or more; the longest {} ms, window {}); the interface let add-ons call "
               "into it {} times, for {} ms (the longest {} ms); {} motions of the mouse were left "
-              "for the one that followed them",
+              "for the one that followed them{}",
               std::chrono::duration_cast<std::chrono::seconds>(now - m_fluency.since).count(),
               m_fluency.slowPasses, m_fluency.verySlowPasses, m_fluency.longestMs,
               m_fluency.longestWindows.empty() ? "none" : m_fluency.longestWindows,
-              m_fluency.addonEntries, m_fluency.addonMs, m_fluency.addonLongestMs, merged);
+              m_fluency.addonEntries, m_fluency.addonMs, m_fluency.addonLongestMs, merged,
+              m_fluency.video.Text(std::chrono::duration_cast<std::chrono::milliseconds>(
+                                       now.time_since_epoch())
+                                       .count()));
 
   m_fluency = {};
   m_fluency.since = now;
@@ -1834,7 +1869,8 @@ void CApplication::EndPass(std::chrono::steady_clock::time_point start,
     return;
   }
 
-  CountPassForFluency(now, now - start);
+  CountPassForFluency(now, now - start, PassMs(processed - start), PassMs(moved - processed),
+                      PassMs(now - moved));
   if (now - start < SLOW_PASS || !SlowPassReportDue(now, now - start))
     return;
 
