@@ -10,6 +10,7 @@
 
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <cstdlib>
 #include <vector>
 
@@ -51,8 +52,16 @@ namespace KODI::WINDOWING::VIDEO_SIZE
  *   its bytes; and so are the window, the buffers, the capture and the viewport of native output
  *   (DVPlaybackPolicy.h). Dolby Vision played as HDR10 or SDR, HDR10, HDR10+, HLG and 3D take the
  *   mode of their size.
- * - where VRR takes the video ("Video at its own rate with VRR"), Kodi's choice ends there, in the
- *   mode of the menus: this is not asked.
+ * - with "Video at its own rate with VRR" too, the size wins (ChooseForVrr()): the video goes in one
+ *   change of mode to the mode of its size that the display has with VRR (the highest refresh rate
+ *   in its VRR range: 1920x1080 at 120 Hz on the LG C5), and at its own rate with VRR in it, with the
+ *   check of the first second as always. Where the display has modes of that size and none with VRR,
+ *   the change of mode is Kodi's, to the exact rate, as without VRR; where it has no mode of that
+ *   size at all (a 4K film on a monitor of 2560x1440), VRR in the mode of the menus, as before.
+ * - the size and the rate are exact also where the menus need HDMI FRL (3840x2160 at 120 Hz on
+ *   NVIDIA): a mode under FRL_KEEP::MIN_KEPT_KHZ (1080p at 24 to 60 Hz) goes over TMDS there, as
+ *   NVIDIA's driver chooses (windowing/gbm/FrlKeep.h), and the way back to the menus over FRL turns
+ *   the output off first and has its way back from a hang (FrlModeChange.h).
  *
  * Only what is decided is here, with nothing of Kodi in it, so that a test runs it on the host
  * (video_size_test.cpp).
@@ -65,6 +74,7 @@ struct Mode
   int height = 0; //!< iScreenHeight
   double refresh = 0.0; //!< fRefreshRate
   unsigned int kind = 0; //!< its dwFlags & D3DPRESENTFLAG_MODEMASK (interlaced, 3D layouts)
+  int64_t clockKHz = 0; //!< the pixel clock of its mode, in kHz (0: not known)
 };
 
 //! Two rates are one within this (Kodi's whitelist: MathUtils::FloatEquals(a, b, 0.01f))
@@ -128,6 +138,101 @@ inline int Choose(const std::vector<Mode>& modes,
     }
   }
   return place;
+}
+
+//! What the output and the display allow of a mode for a video at its own rate with VRR
+//! (ChooseForVrr())
+struct VrrLink
+{
+  int vrrMin = 0; //!< the display's VRR range, in Hz (0: not known)
+  int vrrMax = 0;
+  //! what the driver gives VRR at least (NVKMS: 50 Hz, 720 lines, 110 % of the VRR minimum;
+  //! VRR_VIDEO::NVIDIA_VRR_MIN_*); 0: none of its own
+  double minRefresh = 0.0;
+  int minLines = 0;
+  double minFactor = 0.0;
+  //! the output stays on HDMI FRL for the menus: a mode under it would go over TMDS
+  //! (FRL_KEEP::MIN_KEPT_KHZ), so a video at its own rate takes none (no change of the link); 0: none
+  int64_t floorKHz = 0;
+  //! the output goes over TMDS: no mode over what TMDS carries, so that no video changes the link
+  //! from TMDS to FRL (windowing/gbm/FrlModeChange.h); 0: none
+  int64_t ceilingKHz = 0;
+};
+
+//! Whether a mode can carry the video with VRR on this output: progressive 2D, in the display's
+//! VRR range and in what the driver gives VRR, and its clock within the link's floor and ceiling
+//! (a clock that is not known is not within either)
+inline bool VrrModeOk(const Mode& m, const VrrLink& link)
+{
+  if (m.kind != 0 || !(m.refresh > 0.0) || link.vrrMin <= 0 || link.vrrMax < link.vrrMin)
+    return false;
+  if (m.refresh < link.vrrMin || m.refresh > link.vrrMax + SAME_RATE)
+    return false;
+  if (m.refresh < link.minRefresh || m.height < link.minLines ||
+      m.refresh < link.minFactor * link.vrrMin)
+    return false;
+  if (link.floorKHz > 0 && (m.clockKHz <= 0 || m.clockKHz < link.floorKHz))
+    return false;
+  if (link.ceilingKHz > 0 && (m.clockKHz <= 0 || m.clockKHz > link.ceilingKHz))
+    return false;
+  return true;
+}
+
+//! Where a video at its own rate with VRR goes when "Adjust display resolution" is on
+enum class VrrPlace
+{
+  //! in the mode of the menus, as without the setting: they are of the video's size, or the display
+  //! has no mode of that size, or its VRR range is not known
+  MENUS,
+  MODE, //!< in the mode of its size with VRR (ChooseForVrr(): its place)
+  NONE, //!< the display has modes of its size and none with VRR: no VRR, Kodi's exact change
+};
+
+struct VrrChoice
+{
+  VrrPlace place = VrrPlace::MENUS;
+  int index = -1; //!< MODE: its place in the modes
+};
+
+/*!
+ * \brief The mode of the video's size that a video at its own rate with VRR goes in: of the modes
+ *        of that size (OfVideoSize()) that can carry it with VRR (VrrModeOk()), the nearest to the
+ *        video and then the one of the highest refresh rate, so that the display's VRR has the
+ *        widest range to show it in
+ */
+inline VrrChoice ChooseForVrr(const std::vector<Mode>& modes,
+                              const Mode& menus,
+                              int videoWidth,
+                              int videoHeight,
+                              const VrrLink& link)
+{
+  VrrChoice choice;
+  if (videoWidth <= 0 || videoHeight <= 0 ||
+      OfVideoSize(videoWidth, videoHeight, menus.width, menus.height) || link.vrrMin <= 0 ||
+      link.vrrMax < link.vrrMin)
+    return choice;
+  bool sizeThere = false;
+  int nearestOff = 0;
+  double highestRate = 0.0;
+  for (std::size_t i = 0; i < modes.size(); ++i)
+  {
+    const Mode& m = modes[i];
+    if (m.kind != 0 || !OfVideoSize(videoWidth, videoHeight, m.width, m.height))
+      continue;
+    sizeThere = true;
+    if (!VrrModeOk(m, link))
+      continue;
+    const int sizeOff = std::abs(m.height - videoHeight) + std::abs(m.width - videoWidth);
+    if (choice.index < 0 || sizeOff < nearestOff ||
+        (sizeOff == nearestOff && m.refresh > highestRate))
+    {
+      choice.index = static_cast<int>(i);
+      nearestOff = sizeOff;
+      highestRate = m.refresh;
+    }
+  }
+  choice.place = choice.index >= 0 ? VrrPlace::MODE : sizeThere ? VrrPlace::NONE : VrrPlace::MENUS;
+  return choice;
 }
 
 } // namespace KODI::WINDOWING::VIDEO_SIZE

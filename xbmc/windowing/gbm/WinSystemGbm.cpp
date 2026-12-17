@@ -4397,7 +4397,8 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
                                        bool progressive,
                                        KODI::WINDOWING::WholeMultipleVideo video,
                                        RESOLUTION& gui,
-                                       bool automatic)
+                                       bool automatic,
+                                       RESOLUTION sized)
 {
   using namespace VRR_VIDEO;
   const Mode mode = VrrVideoMode();
@@ -4528,14 +4529,24 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
           fps, menusInfo.fRefreshRate, menusInfo.strMode);
     return false;
   }
-  q.guiRefresh = menusInfo.fRefreshRate;
-  q.guiLines = menusInfo.iScreenHeight;
-  q.guiInterlaced = (menusInfo.dwFlags & D3DPRESENTFLAG_INTERLACED) != 0;
-  q.gui3D = (menusInfo.dwFlags & (D3DPRESENTFLAG_MODE3DSBS | D3DPRESENTFLAG_MODE3DTB)) != 0;
+  // Hades: "Adjust display resolution" with it: the video goes in the mode of its size that the
+  // display has with VRR (VIDEO_SIZE::ChooseForVrr()), one change of mode, in whose mode set Kodi
+  // allows HDMI VRR (the settings that take this video allow it: CHdmiVrrOff::Allowed()), so that
+  // how the menus had it does not count
+  const bool inSized = sized > RES_INVALID;
+  const RESOLUTION videoMode = inSized ? sized : menus;
+  const RESOLUTION_INFO modeInfo = inSized ? GetGfxContext().GetResInfo(sized) : menusInfo;
+  if (inSized)
+    q.hdmiVrrOffInMode = false;
+  q.guiRefresh = modeInfo.fRefreshRate;
+  q.guiLines = modeInfo.iScreenHeight;
+  q.guiInterlaced = (modeInfo.dwFlags & D3DPRESENTFLAG_INTERLACED) != 0;
+  q.gui3D = (modeInfo.dwFlags & (D3DPRESENTFLAG_MODE3DSBS | D3DPRESENTFLAG_MODE3DTB)) != 0;
 
   const Verdict v = Decide(q);
-  const std::string key = StringUtils::Format(
-      "{:.3f}|{}|{}|{:.3f}|{}", fps, v.use, v.why ? v.why : "", v.rate, static_cast<int>(v.pacing));
+  const std::string key =
+      StringUtils::Format("{:.3f}|{}|{}|{:.3f}|{}|{}", fps, v.use, v.why ? v.why : "", v.rate,
+                          static_cast<int>(v.pacing), static_cast<int>(videoMode));
   bool tell = false;
   // (refused only for the mode of the menus set with HDMI VRR off: the rest of this video keeps the
   // mode that Kodi chooses now; only "Always", which asks before Kodi's choice)
@@ -4564,7 +4575,16 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
                                       "multiple of it)",
                                       menusInfo.fRefreshRate)
                 : std::string(" (\"Always\")");
-  if (tell && v.use)
+  if (tell && v.use && inSized)
+    CLog::Log(
+        LOGINFO,
+        "VRR video: {:.3f} fps goes at its own rate with VRR in the mode of its size ({}, in place "
+        "of the {} of the menus: \"Adjust display resolution\" is on, and the display has that "
+        "mode with VRR){}: one change of mode; each picture {} time(s), at {:.3f} Hz, in the "
+        "display's VRR range of {} to {} Hz; {}",
+        fps, modeInfo.strMode, menusInfo.strMode, by, v.multiple, v.rate, q.vrrMin, q.vrrMax,
+        PacingName(v.pacing));
+  else if (tell && v.use)
     CLog::Log(
         LOGINFO,
         "VRR video: {:.3f} fps goes at its own rate with VRR in the mode of the menus ({}){}: "
@@ -4594,8 +4614,88 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
         "(\"shared generic slot 2\" on Ada, 9 on Blackwell), every frame",
         HDR10PLUS_WITH_VRR);
   if (v.use)
-    gui = menus;
+    gui = videoMode;
   return v.use;
+}
+
+int64_t CWinSystemGbm::ResolutionClockKHz(RESOLUTION res) const
+{
+  // (the mode of a resolution is the one at the place its strId says among the connector's,
+  // CDRMUtils::GetConnectorModes(), as MenusClockKHz() reads it)
+  if (!m_DRM || res <= RES_INVALID)
+    return 0;
+  const RESOLUTION_INFO info = GetGfxContext().GetResInfo(res);
+  if (info.strId.empty())
+    return 0;
+  char* end = nullptr;
+  const long place = std::strtol(info.strId.c_str(), &end, 10);
+  if (!end || *end != '\0' || place < 0)
+    return 0;
+  const std::vector<drmModeModeInfo> modes = m_DRM->GetConnectorModes();
+  if (place >= static_cast<long>(modes.size()))
+    return 0;
+  const drmModeModeInfo& mode = modes[static_cast<size_t>(place)];
+  if (mode.hdisplay != info.iScreenWidth || mode.vdisplay != info.iScreenHeight)
+    return 0;
+  return mode.clock;
+}
+
+KODI::WINDOWING::VIDEO_SIZE::VrrLink CWinSystemGbm::VideoModeLink() const
+{
+  namespace SIZE = KODI::WINDOWING::VIDEO_SIZE;
+  SIZE::VrrLink link;
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
+  if (!connector)
+    return link;
+  // (the VRR range as TakeVideoAtOwnRate() takes it: amdgpu from AMD's FreeSync block, NVKMS from
+  // the HDMI Forum block, with NVKMS's own rules for a mode with VRR)
+  const bool nvidia =
+      connector->SupportsProperty(CHdmiVrrOff::PROPERTY) ||
+      (drm->GetCrtc() && drm->GetCrtc()->SupportsProperty(VRR_VIDEO::FLIP_TIME_RAW_NS));
+  if (const auto info = DisplayInfo())
+  {
+    if (!nvidia && info->FreeSyncMin() > 0)
+    {
+      link.vrrMin = info->FreeSyncMin();
+      link.vrrMax = info->FreeSyncMax();
+    }
+    else
+    {
+      link.vrrMin = info->HdmiVrrMin();
+      link.vrrMax = info->HdmiVrrMax();
+    }
+  }
+  if (nvidia)
+  {
+    link.minRefresh = VRR_VIDEO::NVIDIA_VRR_MIN_REFRESH;
+    link.minLines = VRR_VIDEO::NVIDIA_VRR_MIN_LINES;
+    link.minFactor = VRR_VIDEO::NVIDIA_VRR_MIN_FACTOR;
+  }
+  // The link (nvidia-drm says it: NV_OUTPUT_LINK). Over FRL, where the menus need it, Kodi asks
+  // NVKMS to keep the modes of videos on FRL from FRL_KEEP::MIN_KEPT_KHZ (FrlKeep.h): a mode under it
+  // goes over TMDS, which a video at its own rate does not take, so that it changes no link. Over
+  // TMDS, no mode for a video that TMDS does not carry: the change of the link from TMDS to FRL is
+  // what hung the RTX 4080 SUPER of the tests (FrlModeChange.h).
+  if (!connector->SupportsProperty("NV_OUTPUT_LINK"))
+    return link;
+  const auto linkNow = HOTPLUG_RELINK::LinkOf(connector->ReadPropertyValue("NV_OUTPUT_LINK"));
+  if (linkNow == HOTPLUG_RELINK::Link::FRL &&
+      connector->SupportsProperty(KODI::WINDOWING::GBM::FRL_KEEP::PROPERTY) && !m_frlKeepBlocked)
+  {
+    std::string menus;
+    if (KODI::WINDOWING::GBM::FRL_KEEP::MenusNeedFrl(MenusClockKHz(menus)))
+      link.floorKHz = KODI::WINDOWING::GBM::FRL_KEEP::MIN_KEPT_KHZ;
+  }
+  else if (linkNow == HOTPLUG_RELINK::Link::TMDS || linkNow == HOTPLUG_RELINK::Link::TMDS_SCRAMBLED)
+    link.ceilingKHz = HOTPLUG_RELINK::TMDS_MAX_KHZ;
+  return link;
+}
+
+void CWinSystemGbm::ForgetVideoAtOwnRate()
+{
+  std::unique_lock lock(m_vrrLock);
+  m_vrrWanted = {};
 }
 
 void CWinSystemGbm::EndVideoAtOwnRate()
@@ -5167,6 +5267,17 @@ void CWinSystemGbm::StageFrlKeep()
   m_frlKeepModeset = true;
   m_frlKeepMenusKHz = MenusClockKHz(m_frlKeepMenus);
   m_frlKeepWhy = KEEP::Wanted(KEEP::MenusNeedFrl(m_frlKeepMenusKHz), m_frlKeepBlocked);
+  // (Hades: ... and not for a mode under FRL_KEEP::MIN_KEPT_KHZ, which goes over TMDS: ForMode())
+  const drmModeModeInfo* mode = drm->GetSelectedMode();
+  m_frlKeepModeKHz = mode ? mode->clock : 0;
+  m_frlKeepMode =
+      mode ? StringUtils::Format("{}x{} @ {:.3f} Hz", mode->hdisplay, mode->vdisplay,
+                                 mode->htotal && mode->vtotal
+                                     ? mode->clock * 1000.0 /
+                                           (static_cast<double>(mode->htotal) * mode->vtotal)
+                                     : 0.0)
+           : std::string();
+  m_frlKeepWhy = KEEP::ForMode(m_frlKeepWhy, m_frlKeepModeKHz);
   const auto value = KEEP::Stage(true, m_frlKeepWhy, connector->GetPropertyValue(KEEP::PROPERTY),
                                  NativeDVOutputInUse());
   if (value && drm->AddProperty(connector, KEEP::PROPERTY, *value))
@@ -5211,6 +5322,13 @@ void CWinSystemGbm::FrlKeepCommitted()
               "times in 35: FrlKeep.h); the kernel log says \"kept on FRL\" in each such mode set",
               m_frlKeepMenus, m_frlKeepMenusKHz, HOTPLUG_RELINK::TMDS_MAX_KHZ,
               KEEP::PROPERTY);
+  else if (m_frlKeepWhy == KEEP::Why::UNDER_MIN)
+    CLog::Log(LOGINFO,
+              "HDMI FRL: {} ({} kHz) is not kept on FRL ({} 0): a mode under {} kHz goes over the "
+              "link that the driver chooses, TMDS; the way back to the menus over FRL turns the "
+              "output off first, and where its flips do not come back the menus go to a TMDS mode "
+              "of their size (FrlModeChange.h)",
+              m_frlKeepMode, m_frlKeepModeKHz, KEEP::PROPERTY, KEEP::MIN_KEPT_KHZ);
   else
     CLog::Log(LOGINFO, "HDMI FRL: the link of the modes of videos is the driver's again ({} 0): {}",
               KEEP::PROPERTY,
