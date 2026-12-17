@@ -26922,3 +26922,27 @@ msgstr ""
 msgctxt "#40973"
 msgid "The gamut that Dolby Vision Low-Latency is mapped into, inside BT.2020. Applies from the next video."
 msgstr ""
+
+#. Hades: label of setting "videoscreen.hadeshdr10limiton"; translated in Estuary (#32264)
+#: system/settings/settings.xml
+msgctxt "#40974"
+msgid "HDR10: limit the luminance told to the display"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadeshdr10limiton"; translated in Estuary (#32265)
+#: system/settings/settings.xml
+msgctxt "#40975"
+msgid "Tells the display at most the luminance set below as the peak of the mastering display, MaxCLL and MaxFALL of an HDR10 video, in place of those of the video: a projector, or a display that adapts its picture to those values, then maps less of it away. The picture sent does not change, only what is said of it; the dynamic metadata of HDR10+ go as they are. Off by default: the values of the video are what the master was made with. Applies from the next video."
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadeshdr10limit"; translated in Estuary (#32266)
+#: system/settings/settings.xml
+msgctxt "#40976"
+msgid "HDR10: the luminance told at most"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadeshdr10limit"; translated in Estuary (#32267)
+#: system/settings/settings.xml
+msgctxt "#40977"
+msgid "The highest luminance, in cd/m², that the HDR10 InfoFrame tells the display (the peak of the display, measured, for a projector). Applies from the next video."
+msgstr ""
