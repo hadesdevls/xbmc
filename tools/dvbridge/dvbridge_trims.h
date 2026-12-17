@@ -54,8 +54,9 @@
  * document"), so a pass is used only for the display it was made for: the block whose target_max_PQ
  * is the display's peak in 12-bit PQ, to within one code (what the rounding of a peak in cd/m2 to a
  * code is). With no such block the picture is mapped as it was before, bit for bit. (The licensed decoder applied a
- * single level 2 block in full while it mapped to 1202 cd/m2 whether the block was for 1202 or for 4000 cd/m2; how
- * it chooses among several blocks was not read, so the pass keeps to the block for the display.) Dolby documents
+ * single level 2 block in full while it mapped to 1202 cd/m2 whether the block was for 1202 or for 4000 cd/m2; with
+ * several level 8 blocks it took the first of them, whatever its target, as below; the pass keeps to the blocks for
+ * the display.) Dolby documents
  * that its own display management and grading tools interpolate trims for targets in between (its
  * UHD Blu-ray authoring guide, and the "Interpolate" function of its grading guide), but does not
  * publish how; no standard defines it. A linear blend of the five codes in PQ, as other builds make
@@ -85,7 +86,17 @@
  * 100 cd/m2 one of the decoder's chroma tables was the same for a level 8 saturation gain as for a level 2 one of
  * the same code; at 1202 a neutral level 8 block itself changed two words of one, and the two did not agree; the
  * chroma weight's agreed at neither: not verified). The other values of level 8 (ms_weight, target_mid_contrast,
- * clip_trim and the six saturation and six hue vectors) have no public definition at all and are not applied. Where
+ * clip_trim and the six saturation and six hue vectors) have no public definition at all and are not applied (the
+ * decoder, measured in 2.0 with one of them moved at a time in a block for its target: ms_weight 3072 and a saturation
+ * or a hue vector moved by 64 changed none of its tables, registers or composer at any of the three targets; a
+ * target_mid_contrast or a clip_trim moved by 512 either way moved its tone table, about the scene's average and in
+ * the highlights, which two codes of each do not define). Of several level 8 blocks for the display's peak (to
+ * within the one code), the first in the order of the metadata is taken, whatever primaries its level 10 block or
+ * its preset gives, and not the nearest to the peak: what the decoder took (measured in 2.0: of two blocks of one
+ * target, indices 20 and 21 with level 10 blocks of DCI-P3, BT.2020 or BT.709 primaries, or the presets 48 and 49 of
+ * 1000 cd/m2, P3 and BT.2020, in either order, its tables were those of the first block alone, bit for bit, at 100,
+ * 1000 and 1202 cd/m2, including at 1202 a block of custom primaries that were the display's own; and of a block one
+ * code under the peak before one at it, the first). Until 2.0 two such blocks gave no pass. Where
  * the metadata are of content mapping v4.0 (they carry a level 254 block), the decoder took no level 2 block (one
  * for the target, with no level 8 block, changed nothing at any of the three targets), and nor does this pass: there
  * only level 8 gives it. Elsewhere a level 2 block for the display goes first.
