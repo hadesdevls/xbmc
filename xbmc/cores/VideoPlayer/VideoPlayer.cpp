@@ -2386,8 +2386,8 @@ void CVideoPlayer::Process()
                   "playback ends with an error and the position is kept",
                   static_cast<int64_t>(GetTime()));
         CGUIDialogKaiToast::QueueNotification(
-            CGUIDialogKaiToast::Error, CGUIUtils::GetHadesString(39888, 31616),
-            CGUIUtils::GetHadesString(39953, 31618), 15000);
+            CGUIDialogKaiToast::Error, CGUIUtils::GetHadesString(59888, 51616),
+            CGUIUtils::GetHadesString(59953, 51618), 15000);
         break;
       }
 
@@ -2938,8 +2938,8 @@ void CVideoPlayer::OnInputWait(std::chrono::milliseconds waited)
   {
     m_inputWait.toldAt = waited;
     CGUIDialogKaiToast::QueueNotification(
-        CGUIDialogKaiToast::Info, CGUIUtils::GetHadesString(39888, 31616),
-        StringUtils::Format(CGUIUtils::GetHadesString(39889, 31617),
+        CGUIDialogKaiToast::Info, CGUIUtils::GetHadesString(59888, 51616),
+        StringUtils::Format(CGUIUtils::GetHadesString(59889, 51617),
                             static_cast<int64_t>(waited.count() / 1000)),
         8000, false);
   }
@@ -4775,7 +4775,7 @@ void CVideoPlayer::HandleMessages()
           CGUIDialogKaiToast::QueueNotification(
               CGUIDialogKaiToast::Warning,
               CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(292),
-              CGUIUtils::GetHadesString(39996, 31692), 15000);
+              CGUIUtils::GetHadesString(59996, 51692), 15000);
         }
       }
     }

@@ -470,8 +470,8 @@ void CGUIDialogVideoSettings::InitializeSettings()
     entries.emplace_back(36557, VS_TONEMAPMETHOD_ACES);
     entries.emplace_back(36558, VS_TONEMAPMETHOD_HABLE);
     // (Hades: translated in Estuary, CGUIDialogSettingsBase::GetLocalizedString())
-    entries.emplace_back(39827, VS_TONEMAPMETHOD_BT2390);
-    entries.emplace_back(41460, VS_TONEMAPMETHOD_BT2390_LIBPLACEBO);
+    entries.emplace_back(59827, VS_TONEMAPMETHOD_BT2390);
+    entries.emplace_back(61460, VS_TONEMAPMETHOD_BT2390_LIBPLACEBO);
 
     AddSpinner(groupVideo, SETTING_VIDEO_TONEMAP_METHOD, 36553, SettingLevel::Basic,
                videoSettings.m_ToneMapMethod, entries, false, visible);
@@ -610,13 +610,13 @@ bool DVOutputIsDolbyVision()
 
 std::string DVOutputHeading()
 {
-  return DVOutputIsDolbyVision() ? CGUIUtils::GetHadesString(39820, 31762)
-                                 : CGUIUtils::GetHadesString(41942, 33942);
+  return DVOutputIsDolbyVision() ? CGUIUtils::GetHadesString(59820, 51762)
+                                 : CGUIUtils::GetHadesString(61942, 53942);
 }
 
 int DVOutputLabel()
 {
-  return DVOutputIsDolbyVision() ? 39820 : 41942;
+  return DVOutputIsDolbyVision() ? 59820 : 61942;
 }
 } // namespace
 
@@ -654,39 +654,39 @@ std::vector<IntegerSettingOption> CGUIDialogVideoSettings::DVOutputChoices()
   if (source == DVBRIDGE::ChoiceSource::HDR10 || source == DVBRIDGE::ChoiceSource::HDR10PLUS ||
       source == DVBRIDGE::ChoiceSource::HLG)
   {
-    list.emplace_back(CGUIUtils::GetHadesString(39822, 31764),
+    list.emplace_back(CGUIUtils::GetHadesString(59822, 51764),
                       static_cast<int>(OutputChoice::AUTOMATIC));
     if (source == DVBRIDGE::ChoiceSource::HDR10 &&
         DVBRIDGE::OutputChoiceAvailable(OutputChoice::MEASURED))
-      list.emplace_back(CGUIUtils::GetHadesString(39877, 32118),
+      list.emplace_back(CGUIUtils::GetHadesString(59877, 52118),
                         static_cast<int>(OutputChoice::MEASURED));
     if (source == DVBRIDGE::ChoiceSource::HDR10PLUS &&
         DVBRIDGE::OutputChoiceAvailable(OutputChoice::DOLBY_VISION))
-      list.emplace_back(CGUIUtils::GetHadesString(39828, 32240),
+      list.emplace_back(CGUIUtils::GetHadesString(59828, 52240),
                         static_cast<int>(OutputChoice::DOLBY_VISION));
     if (source == DVBRIDGE::ChoiceSource::HLG &&
         DVBRIDGE::OutputChoiceAvailable(OutputChoice::DOLBY_VISION))
-      list.emplace_back(CGUIUtils::GetHadesString(41941, 33941),
+      list.emplace_back(CGUIUtils::GetHadesString(61941, 53941),
                         static_cast<int>(OutputChoice::DOLBY_VISION));
     if (DVBRIDGE::OutputChoiceAvailable(OutputChoice::KODI))
-      list.emplace_back(CGUIUtils::GetHadesString(39825, 31767),
+      list.emplace_back(CGUIUtils::GetHadesString(59825, 51767),
                         static_cast<int>(OutputChoice::KODI));
     if (DVBRIDGE::OutputChoiceAvailable(OutputChoice::SDR))
-      list.emplace_back(CGUIUtils::GetHadesString(41940, 33940),
+      list.emplace_back(CGUIUtils::GetHadesString(61940, 53940),
                         static_cast<int>(OutputChoice::SDR));
     return list;
   }
   // As the settings say: native output where the display takes it, which is then what it gives
-  list.emplace_back(DVBRIDGE::NativeOutputAvailable() ? CGUIUtils::GetHadesString(39821, 31763)
-                                                      : CGUIUtils::GetHadesString(39822, 31764),
+  list.emplace_back(DVBRIDGE::NativeOutputAvailable() ? CGUIUtils::GetHadesString(59821, 51763)
+                                                      : CGUIUtils::GetHadesString(59822, 51764),
                     static_cast<int>(OutputChoice::AUTOMATIC));
   // Hades: a video with both Dolby Vision and HDR10+ metadata of its own, on a display that takes both:
   // its own Dolby Vision, or its own HDR10+ (videoscreen.hadesdualhdr says which by default)
   if (DVBRIDGE::OutputChoiceAvailable(OutputChoice::DOLBY_VISION))
-    list.emplace_back(CGUIUtils::GetHadesString(40999, 32425),
+    list.emplace_back(CGUIUtils::GetHadesString(60999, 52425),
                       static_cast<int>(OutputChoice::DOLBY_VISION));
   if (DVBRIDGE::OutputChoiceAvailable(OutputChoice::HDR10PLUS))
-    list.emplace_back(CGUIUtils::GetHadesString(40998, 32424),
+    list.emplace_back(CGUIUtils::GetHadesString(60998, 52424),
                       static_cast<int>(OutputChoice::HDR10PLUS));
   // Hades: from 1.0 RC7 "Dolby Vision as HDR10" is plain HDR10 (REBUILT_HDR10), whatever "Send it
   // as HDR10+ where the display takes it" says, so that it can be compared with "Dolby Vision as
@@ -696,33 +696,33 @@ std::vector<IntegerSettingOption> CGUIDialogVideoSettings::DVOutputChoices()
   if (DVBRIDGE::OutputChoiceAvailable(OutputChoice::REBUILT_HDR10))
   {
     // ... and the mapping to the display, where it is set
-    std::string label = CGUIUtils::GetHadesString(39823, 31765);
+    std::string label = CGUIUtils::GetHadesString(59823, 51765);
     const auto component = CServiceBroker::GetSettingsComponent();
     const auto settings = component ? component->GetSettings() : nullptr;
     if (settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) &&
         settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) != 0 &&
         settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10PEAK))
-      label = StringUtils::Format(CGUIUtils::GetHadesString(39824, 31766),
+      label = StringUtils::Format(CGUIUtils::GetHadesString(59824, 51766),
                                   settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10PEAK));
     list.emplace_back(label, static_cast<int>(OutputChoice::REBUILT_HDR10));
   }
   // Hades: ... and as HDR10+, with dynamic metadata measured from the rebuilt picture, whatever
   // that setting says: where the display takes HDR10+ and the picture is not mapped to it
   if (DVBRIDGE::OutputChoiceAvailable(OutputChoice::REBUILT_HDR10PLUS))
-    list.emplace_back(CGUIUtils::GetHadesString(39829, 32427),
+    list.emplace_back(CGUIUtils::GetHadesString(59829, 52427),
                       static_cast<int>(OutputChoice::REBUILT_HDR10PLUS));
   // Hades: native, measured from the HDR10 base layer in place of the stream's own metadata (only
   // where the base layer is HDR10, and native output can be had)
   if (DVBRIDGE::OutputChoiceAvailable(OutputChoice::MEASURED))
-    list.emplace_back(CGUIUtils::GetHadesString(39877, 32118),
+    list.emplace_back(CGUIUtils::GetHadesString(59877, 52118),
                       static_cast<int>(OutputChoice::MEASURED));
   // Not where the base layer is no picture by itself (profile 5): there it has the wrong colours
   if (DVBRIDGE::OutputChoiceAvailable(OutputChoice::KODI))
-    list.emplace_back(CGUIUtils::GetHadesString(39825, 31767), static_cast<int>(OutputChoice::KODI));
+    list.emplace_back(CGUIUtils::GetHadesString(59825, 51767), static_cast<int>(OutputChoice::KODI));
   // Hades: as SDR, where the output would send its HDR (rebuilt and mapped where it can be, as on a
   // display without HDR)
   if (DVBRIDGE::OutputChoiceAvailable(OutputChoice::SDR))
-    list.emplace_back(CGUIUtils::GetHadesString(41940, 33940), static_cast<int>(OutputChoice::SDR));
+    list.emplace_back(CGUIUtils::GetHadesString(61940, 53940), static_cast<int>(OutputChoice::SDR));
   return list;
 }
 
@@ -828,7 +828,7 @@ bool CGUIDialogVideoSettings::ApplyDVOutput(int value)
     // (the heading is the name, which is not translated: the label of the setting does not fit
     // the 450 pixels of Estuary's notification)
     CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Warning, "Dolby Vision",
-                                          CGUIUtils::GetHadesString(39826, 31768));
+                                          CGUIUtils::GetHadesString(59826, 51768));
     return false;
   }
   // The decisions are taken where a video stream opens (VideoPlayer, the decoder factory, the

@@ -1158,10 +1158,10 @@ bool CApplication::OnAction(const CAction &action)
           code = 36558;
           break;
         case VS_TONEMAPMETHOD_BT2390:
-          code = 39827;
+          code = 59827;
           break;
         case VS_TONEMAPMETHOD_BT2390_LIBPLACEBO:
-          code = 41460;
+          code = 61460;
           break;
         default:
           throw std::logic_error("Tonemapping method not found. Did you forget to add a mapping?");
@@ -1170,8 +1170,8 @@ bool CApplication::OnAction(const CAction &action)
           CGUIDialogKaiToast::Info,
           CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(34224),
           // (Hades: its own string translated in Estuary)
-          code == 39827   ? CGUIUtils::GetHadesString(39827, 31714)
-          : code == 41460 ? CGUIUtils::GetHadesString(41460, 33460)
+          code == 59827   ? CGUIUtils::GetHadesString(59827, 51714)
+          : code == 61460 ? CGUIUtils::GetHadesString(61460, 53460)
                           : CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(code),
           1000, false, 500);
     }

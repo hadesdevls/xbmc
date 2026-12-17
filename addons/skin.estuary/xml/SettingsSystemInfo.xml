@@ -125,7 +125,7 @@
 				<control type="textbox">
 					<top>230</top>
 					<height>270</height>
-					<label>$LOCALIZE[31720]</label>
+					<label>$ADDON[skin.estuary 51720]</label>
 				</control>
 				<control type="multiimage" id="103">
 					<top>0</top>
@@ -232,7 +232,7 @@
 						<param name="height" value="85" />
 					</include>
 					<width>420</width>
-					<label>$LOCALIZE[31719]</label>
+					<label>$ADDON[skin.estuary 51719]</label>
 				</control>
 			</control>
 		</control>

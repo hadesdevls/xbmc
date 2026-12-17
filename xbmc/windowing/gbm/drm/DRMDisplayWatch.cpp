@@ -288,7 +288,7 @@ int PutNotice(const std::vector<std::string>& outputs)
   if (outputs.size() > NOTICE_NAMES)
     names += "...";
 
-  std::string text = CGUIUtils::GetHadesString(39981, 31708);
+  std::string text = CGUIUtils::GetHadesString(59981, 51708);
   StringUtils::Replace(text, "{0}", names);
   CGUIDialogKaiToast::QueueNotification(
       CGUIDialogKaiToast::Info,
@@ -346,12 +346,12 @@ int PutQuestion(const std::string& output,
   // What no answer does is known before the question is put, and the question says it.
   const bool unasked = !(state & (STATE_PLAYING | STATE_BUSY)) && CanMoveUnasked(qualified);
 
-  const std::string heading = CGUIUtils::GetHadesString(39985, 31704);
+  const std::string heading = CGUIUtils::GetHadesString(59985, 51704);
   const bool live = take == DRMTake::LIVE;
-  std::string text = unasked ? (live ? CGUIUtils::GetHadesString(41070, 33170)
-                                     : CGUIUtils::GetHadesString(39984, 31705))
-                             : (live ? CGUIUtils::GetHadesString(41071, 33171)
-                                     : CGUIUtils::GetHadesString(39980, 31709));
+  std::string text = unasked ? (live ? CGUIUtils::GetHadesString(61070, 53170)
+                                     : CGUIUtils::GetHadesString(59984, 51705))
+                             : (live ? CGUIUtils::GetHadesString(61071, 53171)
+                                     : CGUIUtils::GetHadesString(59980, 51709));
   StringUtils::Replace(text, "{0}", output);
   StringUtils::Replace(text, "{1}", std::to_string(ASK_SECONDS));
 
@@ -362,8 +362,8 @@ int PutQuestion(const std::string& output,
   const unsigned int closes = dialog->GetClosed(closedHeading, closedText);
   const auto start = std::chrono::steady_clock::now();
   const CGUIDialogYesNo::DialogResult result = CGUIDialogYesNo::ShowAndGetInput(
-      CVariant{heading}, CVariant{text}, CVariant{CGUIUtils::GetHadesString(39982, 31707)},
-      CVariant{CGUIUtils::GetHadesString(39983, 31706)}, CVariant{""}, ASK_SECONDS * 1000,
+      CVariant{heading}, CVariant{text}, CVariant{CGUIUtils::GetHadesString(59982, 51707)},
+      CVariant{CGUIUtils::GetHadesString(59983, 51706)}, CVariant{""}, ASK_SECONDS * 1000,
       CONTROL_YES_BUTTON);
 
   // Kodi may have been told to stop from within the question.
@@ -548,12 +548,12 @@ int AskKeepMonitor(const std::string& shown, const std::string& otherwise, bool 
   if (!(state & STATE_UP) || (state & (STATE_MODAL | STATE_DARK)))
     return KEEP_NOT_PUT;
 
-  std::string text = toDefault ? CGUIUtils::GetHadesString(39861, 31732)
-                               : CGUIUtils::GetHadesString(39859, 31730);
+  std::string text = toDefault ? CGUIUtils::GetHadesString(59861, 51732)
+                               : CGUIUtils::GetHadesString(59859, 51730);
   StringUtils::Replace(text, "{0}", shown);
   StringUtils::Replace(text, "{1}", otherwise);
   namespace HELPERS = KODI::MESSAGING::HELPERS;
-  const std::string heading = CGUIUtils::GetHadesString(39858, 31729);
+  const std::string heading = CGUIUtils::GetHadesString(59858, 51729);
   const HELPERS::DialogResponse answer = HELPERS::ShowYesNoDialogText(
       CVariant{heading}, CVariant{text}, CVariant{}, CVariant{}, KEEP_SECONDS * 1000);
   if (g_application.IsStopping())
@@ -605,7 +605,7 @@ int ApplyMonitor(const std::string& value,
 // noted down
 int TellUnwritten(const std::string& shown)
 {
-  std::string text = CGUIUtils::GetHadesString(39865, 31736);
+  std::string text = CGUIUtils::GetHadesString(59865, 51736);
   StringUtils::Replace(text, "{0}", shown);
   CGUIDialogKaiToast::QueueNotification(
       CGUIDialogKaiToast::Warning,
@@ -718,7 +718,7 @@ void CDRMDisplayWatch::ConfirmMonitor()
   if (gui.notTaken)
   {
     CLog::LogF(LOGINFO, "Monitor: the start could not take \"{}\": it is not kept", m_confirm.use);
-    notice = CGUIUtils::GetHadesString(39860, 31731);
+    notice = CGUIUtils::GetHadesString(59860, 51731);
     StringUtils::Replace(notice, "{0}", MonitorLabel(m_seen, m_confirm.use));
     StringUtils::Replace(notice, "{1}", MonitorLabel(m_seen, gui.setting));
   }
@@ -807,14 +807,14 @@ void CDRMDisplayWatch::ConfirmMonitor()
     const std::string now = MonitorLabel(m_seen, shownName);
     if (refused.size() > 1)
     {
-      notice = CGUIUtils::GetHadesString(39863, 31734);
+      notice = CGUIUtils::GetHadesString(59863, 51734);
       StringUtils::Replace(notice, "{0}", refused[0]);
       StringUtils::Replace(notice, "{1}", refused[1]);
       StringUtils::Replace(notice, "{2}", now);
     }
     else
     {
-      notice = CGUIUtils::GetHadesString(39864, 31735);
+      notice = CGUIUtils::GetHadesString(59864, 51735);
       StringUtils::Replace(notice, "{0}", refused[0]);
       StringUtils::Replace(notice, "{1}", now);
     }

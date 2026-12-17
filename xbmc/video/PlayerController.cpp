@@ -483,7 +483,7 @@ bool CPlayerController::OnAction(const CAction &action)
             std::clamp(setting->GetValue() + step, setting->GetMinimum(), setting->GetMaximum())};
         setting->SetValue(zoom);
 
-        ShowSlider(action.GetID(), 39220, static_cast<float>(zoom),
+        ShowSlider(action.GetID(), 59220, static_cast<float>(zoom),
                    static_cast<float>(setting->GetMinimum()), static_cast<float>(zoomStep),
                    static_cast<float>(setting->GetMaximum()));
         return true;
@@ -496,7 +496,7 @@ bool CPlayerController::OnAction(const CAction &action)
         settings->SetBool(CSettings::SETTING_SUBTITLES_BITMAPPOSITION, enabled);
 
         const auto& strings{CServiceBroker::GetResourcesComponent().GetLocalizeStrings()};
-        CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Info, strings.Get(39222),
+        CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Info, strings.Get(59222),
                                               strings.Get(enabled ? 305 : 13106),
                                               TOAST_DISPLAY_TIME, false);
         return true;
