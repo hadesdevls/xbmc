@@ -465,6 +465,7 @@ public:
   //! ... how the signal is sent (0: as certified source devices send it, ETSI GS CCM 001 clause 6;
   //! 1: reconstructed and converted to BT.2020) ...
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVTRANSPORT = "videoscreen.hadesdvtransport";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVGAMUTFINE = "videoscreen.hadesdvgamutfine";
   //! ... and whether a picture on the screen is kept there instead of being drawn again
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVKEEPREPEATS = "videoscreen.hadesdvkeeprepeats";
   //! Not shown: the fidelity step-down levels found for the picture formats with each GPU, driver

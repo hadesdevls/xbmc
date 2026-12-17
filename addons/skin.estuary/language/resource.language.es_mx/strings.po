@@ -1416,6 +1416,18 @@ msgctxt "#31749"
 msgid "GPU by pass"
 msgstr "GPU por pasada"
 
+#: system/settings/settings.xml
+#. Hades, label of setting "videoscreen.hadesdvgamutfine"; the core string #39230
+msgctxt "#31755"
+msgid "Finer gamut mapping"
+msgstr "Mapeo de gama más fino"
+
+#: system/settings/settings.xml
+#. Hades, help of setting "videoscreen.hadesdvgamutfine"; the core string #39231
+msgctxt "#31756"
+msgid "For experts. Where a picture is mapped to the display or to SDR (Dolby Vision or HDR10 on an SDR output, Dolby Vision as HDR10 mapped to the display, Low-Latency), the colours that the display cannot show are mapped through a table. On: a table about three times as fine in brightness and in saturation, closer to the mapping computed exactly (in test pictures the errors of 99.9 % of the pixels are about a third as large, the largest about half), which takes about 201 MB of the graphics card's memory instead of 25 MB and longer to make when a video starts (a third of a second on a fast processor, a few seconds on a slow one). Where it cannot be made, the standard one is used; the log says which one is in use. Applies from the next video."
+msgstr "Para expertos. Cuando una imagen se adapta a la pantalla o a SDR (Dolby Vision o HDR10 en una salida SDR, Dolby Vision como HDR10 adaptado a la pantalla, Low-Latency), los colores que la pantalla no puede mostrar se adaptan con una tabla. Activado: una tabla unas tres veces más fina en brillo y en saturación, más cerca del mapeo calculado exactamente (en imágenes de prueba los errores del 99,9 % de los píxeles son más o menos la tercera parte, los mayores la mitad), que ocupa unos 201 MB de la memoria de la tarjeta gráfica en vez de 25 MB y tarda más en hacerse al empezar un vídeo (un tercio de segundo en un procesador rápido, unos segundos en uno lento). Donde no se puede hacer, se usa la normal; el registro dice cuál se usa. Se aplica desde el siguiente vídeo."
+
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information: native output is turned off in the settings (videoscreen.hadesdvnative)
 msgctxt "#31760"
