@@ -119,6 +119,16 @@
 					<param name="font" value="font10"/>
 				</include>
 				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[32250]"/>
+					<param name="value" value="$VAR[HadesAudioObjectsVar]"/>
+					<param name="visible" value="!String.IsEmpty(Player.Process(audio.object.count))"/>
+				</include>
+				<include content="HadesInfoRow">
+					<param name="name" value="$LOCALIZE[32253]"/>
+					<param name="value" value="$INFO[Player.Process(audio.dialnorm)]"/>
+					<param name="visible" value="!String.IsEmpty(Player.Process(audio.dialnorm))"/>
+				</include>
+				<include content="HadesInfoRow">
 					<param name="name" value="$LOCALIZE[31815]"/>
 					<param name="value" value="$VAR[HadesInfoSampleVar]"/>
 					<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.audio.srcrate))"/>

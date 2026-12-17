@@ -2889,6 +2889,30 @@ msgctxt "#32240"
 msgid "Dolby Vision made from its HDR10+ metadata"
 msgstr "Dolby Vision hecho de sus metadatos HDR10+"
 
+#: /xml/DialogPlayerProcessInfo.xml
+#. Row on the overview page: the beds and the objects of the Dolby Atmos audio that plays, as its object audio metadata gives them (Player.Process(audio.object.count))
+msgctxt "#32250"
+msgid "Atmos"
+msgstr "Atmos"
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Word before the layout of the beds in that row: "bed 7.1.2 + 9 objects"
+msgctxt "#32251"
+msgid "bed"
+msgstr "lecho"
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Word after the number of dynamic objects in that row: "bed 7.1.2 + 9 objects"
+msgctxt "#32252"
+msgid "objects"
+msgstr "objetos"
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Row on the overview page: the dialogue level (dialnorm) that the audio stream says it has, as "-27 dB" (Player.Process(audio.dialnorm))
+msgctxt "#32253"
+msgid "Dialnorm"
+msgstr "Nivel de diálogo"
+
 #: system/settings/settings.xml
 #. Setting label: a refresh rate that is a whole-number multiple of the frame rate of a video keeps the mode the display is in (core #39815)
 msgctxt "#32265"
