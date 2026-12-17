@@ -119,6 +119,7 @@ namespace XFILE
           bool m_sendRange;
           bool m_bLastError;
           bool m_bRetry;
+          bool m_transferFailed = false; // ended with an error that FillBuffer does not retry
 
           char* m_readBuffer;
 
