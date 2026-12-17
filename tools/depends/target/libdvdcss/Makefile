@@ -3,7 +3,8 @@ DEPS = ../../Makefile.include LIBDVDCSS-VERSION Makefile ../../download-files.in
                                   01-all-libc_read_improvement.patch \
                                   02-darwinembedded-enablebuild.patch \
                                   03-win-uwpfixes.patch \
-                                  04-win-open_wrapforce.patch
+                                  04-win-open_wrapforce.patch \
+                                  05-all-cpxm-read-discs-that-have-no-decryption-set-up.patch
 
 MESON_BUILD_TYPE=release
 
@@ -49,6 +50,7 @@ ifeq ($(TARGET_PLATFORM),windows)
 	cd $(PLATFORM); patch -p1 -i ../03-win-uwpfixes.patch
 	cd $(PLATFORM); patch -p1 -i ../04-win-open_wrapforce.patch
 endif
+	cd $(PLATFORM); patch -p1 -i ../05-all-cpxm-read-discs-that-have-no-decryption-set-up.patch
 	cd $(PLATFORM); $(CONFIGURE)
 	touch $@
 
