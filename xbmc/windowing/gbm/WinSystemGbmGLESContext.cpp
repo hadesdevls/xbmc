@@ -2108,6 +2108,14 @@ void CWinSystemGbmGLESContext::RelinkDecide(HOTPLUG_RELINK::Facts facts,
       CLog::Log(HOTPLUG_RELINK::AtInfo(verdict, before) ? LOGINFO : LOGDEBUG,
                 "Hot-plug: after the event, the output of {} is not turned off and on again: {}{}",
                 name, why, scdc.empty() ? std::string() : " (" + scdc + ")");
+    // Hades: the display's hot-plug that follows a change of mode (the LG C5 sends one about 2.3 s
+    // after each): kodi.log and the journal go to the disk now, so that they are there if the
+    // picture does not come back and the PC is switched off. On 2026-11-19 the TV stayed black
+    // twice while Kodi and the driver went on, no flip stalled (FlipStalled() syncs them then), and
+    // the end of one kodi.log was lost with the power.
+    if (const auto at = drm->LastModesetAt();
+        at && std::chrono::steady_clock::now() - *at < std::chrono::seconds(15))
+      SyncLogsToDisk("the display's hot-plug after a change of mode");
     return;
   }
   const drmModeModeInfo* mode = drm->GetSelectedMode();
