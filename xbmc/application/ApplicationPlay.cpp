@@ -15,8 +15,10 @@
 #include "Util.h"
 #include "cores/AudioEngine/Interfaces/AE.h"
 #include "cores/playercorefactory/PlayerCoreFactory.h"
+#include "dialogs/GUIDialogBusy.h"
 #include "filesystem/DirectoryFactory.h"
 #include "filesystem/DiscDirectoryHelper.h"
+#include "messaging/ApplicationMessenger.h"
 #include "music/MusicFileItemClassify.h"
 #include "playlists/PlayList.h"
 #include "playlists/PlayListFileItemClassify.h"
@@ -25,6 +27,7 @@
 #include "settings/MediaSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
+#include "threads/IRunnable.h"
 #include "utils/DiscsUtils.h"
 #include "utils/URIUtils.h"
 #include "utils/log.h"
@@ -34,6 +37,7 @@
 #include "video/VideoInfoTag.h"
 #include "video/VideoUtils.h"
 
+#include <chrono>
 #include <cstdint>
 #include <memory>
 #include <utility>
@@ -333,6 +337,72 @@ void CApplicationPlay::DetermineFullScreen()
     m_options.fullscreen = ShouldGoFullScreen(VIDEO);
 }
 
+namespace
+{
+//! Asks the server of an internet stream for the MIME type of an item, on a thread of its own
+//! (Hades: see FillInMimeTypeKeepingGuiAlive())
+class CMimeTypeLookup : public IRunnable
+{
+public:
+  explicit CMimeTypeLookup(const CFileItem& item) : m_item(item) {}
+  void Run() override { m_item.FillInMimeType(true); }
+  //! (read only after Run() has returned)
+  const CFileItem& Item() const { return m_item; }
+
+private:
+  CFileItem m_item;
+};
+
+/*!
+ * \brief CFileItem::FillInMimeType(), with the thread of the interface going on while a server is
+ * asked (Hades)
+ *
+ * For an http(s) or shout path without a MIME type, FillInMimeType() asks the server
+ * (CCurlFile::Stat(): a HEAD request, a GET where HEAD is refused), which takes as long as the
+ * server takes to answer: 3 to 7 s for an add-on's resolver in the tests on hardware,
+ * up to curl's timeouts (30 s each). Asked on the thread of the interface, that was the interface
+ * and its pointer frozen for all that time ("a pass of the main loop took 3200 to 6700 ms", with
+ * CCurlFile::Stat() on the stack of that thread, at every start of such a stream).
+ *
+ * The same request is made here on a thread of its own, and the thread of the interface waits for
+ * it as Kodi waits for a plugin that resolves the path of the item in this same function
+ * (ResolvePath(), CScriptRunner::WaitOnScriptResult()) and for the listing of a folder
+ * (CGUIMediaWindow::GetDirectory()): drawing and taking input, with the busy dialog after 100 ms.
+ * It cannot be cancelled (a request of curl cannot be stopped from outside), as before. What is
+ * asked and what is done with the answer are the same: the copy of the item that asks changes only
+ * the MIME type and, for an MMS stream, the dynamic path, and both are taken back.
+ *
+ * Where no server is asked (any other path, an item that has a MIME type, a folder, a PVR channel)
+ * or on any other thread, FillInMimeType() runs where it did.
+ */
+void FillInMimeTypeKeepingGuiAlive(CFileItem& item)
+{
+  CFileItem withoutAsking{item};
+  withoutAsking.FillInMimeType(false);
+  if (!withoutAsking.GetMimeType().empty() ||
+      !CServiceBroker::GetAppMessenger()->IsProcessThread())
+  {
+    item.FillInMimeType();
+    return;
+  }
+
+  const auto start = std::chrono::steady_clock::now();
+  CMimeTypeLookup lookup{item};
+  CGUIDialogBusy::Wait(&lookup, 100, false);
+  item.SetMimeType(lookup.Item().GetMimeType());
+  if (lookup.Item().GetDynPath() != item.GetDynPath())
+    item.SetDynPath(lookup.Item().GetDynPath());
+
+  CLog::Log(LOGINFO,
+            "CApplicationPlay: the server of the stream gave its type ({}) in {} ms, the interface "
+            "going on meanwhile",
+            item.GetMimeType(),
+            std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() -
+                                                                  start)
+                .count());
+}
+} // namespace
+
 CApplicationPlay::GatherPlaybackDetailsResult CApplicationPlay::GatherPlaybackDetails(
     const CFileItem& item, std::string player, bool restart)
 {
@@ -355,8 +425,9 @@ CApplicationPlay::GatherPlaybackDetailsResult CApplicationPlay::GatherPlaybackDe
   }
 
   // Ensure the MIME type has been retrieved for http:// and shout:// streams
+  // (Hades: the interface goes on while the server is asked)
   if (m_item.GetMimeType().empty())
-    m_item.FillInMimeType();
+    FillInMimeTypeKeepingGuiAlive(m_item);
 
   if (VIDEO::IsDiscStub(m_item))
     return GatherPlaybackDetailsResult::RESULT_SUCCESS; // all done
