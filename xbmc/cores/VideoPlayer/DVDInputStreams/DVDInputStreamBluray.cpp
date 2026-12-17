@@ -314,6 +314,8 @@ bool CDVDInputStreamBluray::Open()
   }
 
   bd_get_event(m_bd, nullptr);
+  m_readPos = 0;
+  m_clipSpans.Clear();
 
   const BLURAY_DISC_INFO *disc_info = bd_get_disc_info(m_bd);
 
@@ -516,6 +518,8 @@ void CDVDInputStreamBluray::Close()
   m_bd = nullptr;
   m_pstream.reset();
   m_rootPath.clear();
+  m_readPos = 0;
+  m_clipSpans.Clear();
 
 #if defined(HAS_UDFREAD)
   // Released last, as the files opened from the volume are closed above
@@ -707,7 +711,24 @@ void CDVDInputStreamBluray::ProcessEvent() {
     {
       m_clip = &m_titleInfo->clips[m_event.param];
       UpdateClipInfo(m_event.param);
+      // Hades: a playlist played directly goes on its own timeline (BlurayTitleTime.h). Each
+      // join is told with the step between the two clocks that this puts away.
+      if (!m_navmode && m_event.param > 0)
+      {
+        const BLURAY_CLIP_INFO& before = m_titleInfo->clips[m_event.param - 1];
+        CLog::Log(LOGINFO,
+                  "CDVDInputStreamBluray - play item {} (clip {}) goes on the timeline of the "
+                  "playlist at {:.3f} s: its IN time is {:.3f} s, the play item before ended at "
+                  "{:.3f} s of its clip, a step of {:+.3f} s between the two clocks",
+                  m_event.param, m_clip->clip_id, m_clip->start_time / 90000.0,
+                  m_clip->in_time / 90000.0, before.out_time / 90000.0,
+                  (static_cast<double>(m_clip->in_time) - static_cast<double>(before.out_time)) /
+                      90000.0);
+      }
+      BeginClipSpan(false);
     }
+    else if (!m_navmode)
+      m_clipSpans.Begin(m_readPos, std::nullopt);
     break;
 
   case BD_EVENT_CHAPTER:
@@ -877,13 +898,39 @@ int CDVDInputStreamBluray::Read(uint8_t* buf, int buf_size)
       result = bd_read(m_bd, buf, buf_size);
       if (result > 0)
         m_readErrors = 0;
+      // (the play item that libbluray opened in this read is told here: the bytes of the read are
+      // the first of it, libbluray ends a read at the end of a clip)
       while (bd_get_event(m_bd, &m_event))
         ProcessEvent();
       // A unit libbluray skips as broken is reported and read as nothing, which the demuxer would
       // take for the end of the title
     } while (result == 0 && m_readErrors > readErrors);
+    if (result > 0)
+      m_readPos += static_cast<uint64_t>(result);
   }
   return result;
+}
+
+void CDVDInputStreamBluray::BeginClipSpan(bool restart)
+{
+  if (m_navmode)
+    return;
+
+  std::optional<KODI::BLURAYTIMELINE::ClipTime> time;
+  if (m_clip)
+    time = KODI::BLURAYTIMELINE::ClipTime{m_clip->in_time, m_clip->start_time};
+  if (restart)
+    m_clipSpans.Restart(m_readPos, time);
+  else
+    m_clipSpans.Begin(m_readPos, time);
+}
+
+std::optional<KODI::BLURAYTIMELINE::ClipTime> CDVDInputStreamBluray::GetClipTime(
+    uint64_t readPos) const
+{
+  if (m_navmode)
+    return {};
+  return m_clipSpans.At(readPos);
 }
 
 bool CDVDInputStreamBluray::HasGivenUpReading() const
@@ -1207,6 +1254,7 @@ bool CDVDInputStreamBluray::PosTime(int ms)
 
   while (bd_get_event(m_bd, &m_event))
     ProcessEvent();
+  BeginClipSpan(true);
 
   return true;
 }
@@ -1249,6 +1297,7 @@ bool CDVDInputStreamBluray::SeekChapter(int ch)
 
   while (bd_get_event(m_bd, &m_event))
     ProcessEvent();
+  BeginClipSpan(true);
 
   return true;
 }

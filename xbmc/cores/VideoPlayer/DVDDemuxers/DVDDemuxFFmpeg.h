@@ -27,6 +27,7 @@ extern "C" {
 
 class CDVDDemuxFFmpeg;
 class CDVDInputStream;
+class CDVDInputStreamBluray;
 class CURL;
 struct ChapterFFmpeg;
 
@@ -171,6 +172,15 @@ public:
   void UseEditionChapters(size_t index);
 
   AVFormatContext* m_pFormatContext;
+
+#ifdef HAVE_LIBBLURAY
+  /*!
+   * \brief Hades: whether the packets of a Blu-ray playlist played directly go on the timeline of
+   *        the playlist (BlurayTitleTime.h), as they do by default. Set before Open(): off for the
+   *        base view of a 3D disc, whose dependent view is matched to it on the clip's timeline.
+   */
+  void SetBlurayTitleTime(bool on) { m_blurayTitleTimeWanted = on; }
+#endif
   std::shared_ptr<CDVDInputStream> m_pInput;
 
 protected:
@@ -194,6 +204,10 @@ protected:
   void ResetVideoStreams();
   AVDictionary* GetFFMpegOptionsFromInput();
   double ConvertTimestamp(int64_t pts, int den, int num);
+#ifdef HAVE_LIBBLURAY
+  //! Hades: a packet of a playlist played directly, on the playlist's timeline (BlurayTitleTime.h)
+  void ConvertBlurayTimestamps(DemuxPacket* packet, const AVStream* stream);
+#endif
   bool IsProgramChange();
   unsigned int HLSSelectProgram();
 
@@ -336,5 +350,13 @@ protected:
   double m_dtsAtDisplayTime;
   bool m_seekToKeyFrame = false;
   double m_startTime = 0;
+#ifdef HAVE_LIBBLURAY
+  // Hades: the timeline of a Blu-ray playlist played directly (ConvertBlurayTimestamps())
+  bool m_blurayTitleTimeWanted{true};
+  CDVDInputStreamBluray* m_blurayTitleInput{nullptr}; //!< m_pInput, while it is on that timeline
+  uint64_t m_blurayReadBase{0}; //!< where the input had read to when this demuxer opened
+  std::map<int, uint64_t> m_blurayReadPos; //!< the position of each stream's last packet
+  bool m_blurayTitleTimeMissed{false};
+#endif
   std::vector<ChapterFFmpeg> m_chapters;
 };
