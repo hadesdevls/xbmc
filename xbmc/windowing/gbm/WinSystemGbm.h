@@ -93,7 +93,7 @@ public:
   //! While no such event came, nothing at all is done.
   void LookAtModes();
   //! Hades: ... the look: the display probed, and where it has other modes, the resolutions made
-  //! again of them, each resolution that Kodi holds found by its mode (application thread)
+  //! again of them, every choice the one a start makes with them (application thread)
   void RefreshModes();
 #ifdef HAVE_DVBRIDGE
   //! How a transport frame is committed (see CDVAhead)
@@ -471,9 +471,9 @@ private:
   //! ... the resolutions of that output, and the one of the settings among them, set
   void SetResolutionAfterMove();
   //! Hades: the resolutions made of the modes of the output (UpdateResolutions()), the desktop
-  //! resolution the one of the mode at desktopPlace among them where that is given
-  //! (RefreshModes()), else the one of the mode on the screen, as at a start
-  void MakeResolutions(std::optional<int> desktopPlace);
+  //! resolution the one of that mode where one is given (RefreshModes(): the one a start takes),
+  //! else the one of the mode on the screen, as at a start
+  void MakeResolutions(const RESOLUTION_INFO* desktop);
   //! Hades: what stands in the way of a look at the modes now (MODELIST::InTheWay()); nullptr:
   //! nothing
   const char* ModesInTheWay();

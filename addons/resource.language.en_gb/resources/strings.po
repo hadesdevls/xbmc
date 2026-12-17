@@ -25780,19 +25780,19 @@ msgstr ""
 
 #empty strings from id 39953 to 39954
 
-#. Hades: notification when the modes of the display changed while Kodi runs (a TV input setting, another display) and the resolutions were made again of them, the interface in the same mode; translated in Estuary (#31975)
+#. Hades: notification when the modes of the display changed while Kodi runs (a TV input setting, another display) and the resolutions were made again of them, the interface in the mode it was in; translated in Estuary (#31975)
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 msgctxt "#39955"
 msgid "The display now offers other modes. They can be used without restarting."
 msgstr ""
 
-#. Hades: notification when the modes of the display changed while Kodi runs and the mode of the interface is not one of them; {0} is the resolution set instead ("1920x1080 @ 60.00 Hz"); translated in Estuary (#31976)
+#. Hades: notification when the modes of the display changed while Kodi runs and the interface is set in the resolution a start sets with them; {0} is that resolution ("3840x2160 @ 60.00 Hz"); translated in Estuary (#31976)
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 msgctxt "#39956"
-msgid "The display no longer offers the resolution of the interface. It now uses {0}."
+msgid "The display now offers other modes. The interface now uses {0}."
 msgstr ""
 
-#. Hades: notification when the modes of the display changed while Kodi runs and they could not be taken (or the driver refused the resolution set for them); translated in Estuary (#31977)
+#. Hades: notification when the modes of the display changed while Kodi runs and they could not be taken (or the driver refused the resolution set with them); translated in Estuary (#31977)
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
 msgctxt "#39957"
 msgid "The display's modes have changed. Restart the system to use them."
