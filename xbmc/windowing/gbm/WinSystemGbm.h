@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "HDRSignal.h"
 #include "VideoLayerBridge.h"
 #ifdef HAVE_DVBRIDGE
 #include "DisplayLook.h"
@@ -437,6 +438,8 @@ private:
   //! Whether those say that the display takes stereoscopic 3D (STEREO::TakesStereo())
   std::atomic<bool> m_stereoDisplay{false};
 
+  //! The blob of the HDR metadata queued (SetHDR(): CHDRSignal), kept while its id may be
+  //! queued again
   static void ApplyLimitGuiSize(void* userptr);
 
   KODI::MESSAGING::ThreadMessageCallback m_limitGuiSizeCallback{ApplyLimitGuiSize, this};
@@ -449,7 +452,11 @@ private:
   //! The values queued last for the Colorspace and HDR_OUTPUT_METADATA of the connector, if any
   std::optional<uint64_t> m_queuedColorspace;
   std::optional<uint64_t> m_queuedHdrMetadata;
+  //! The EOTF that the output is asked to signal: the picture's only while its metadata is
+  //! queued (GetEotf())
   KODI::UTILS::Eotf m_eotf = KODI::UTILS::Eotf::TRADITIONAL_SDR;
+  //! Hades: the reason written last for an HDR picture without HDR signalling
+  std::optional<CHDRSignal::Reason> m_hdrTold;
   KODI::UTILS::Colorimetry m_colorimetry = KODI::UTILS::Colorimetry::DEFAULT;
 
   //! The display information from its EDID at Kodi's start, as in Kodi: HDR and colorimetry
