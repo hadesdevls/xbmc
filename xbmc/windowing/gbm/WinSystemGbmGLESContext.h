@@ -126,6 +126,10 @@ public:
   {
     return CDVGuiReuse::CountsAsFrame(rendered, m_guiReusing);
   }
+#ifdef HAVE_DVBRIDGE
+  //! Hades: for the notice of the playback mode (AnnouncePlaybackMode())
+  void PlaybackAVStarted() override { m_playbackStarts.fetch_add(1, std::memory_order_relaxed); }
+#endif
   //! Hades: the video was drawn by RenderEx() in this frame (CRenderManager::Render()): the GUI
   //! pass is what draws a disc menu without a picture, and what updates an unconfigured renderer
   void NoteVideoDrawnInRenderEx() { m_guiVideoNow = true; }
@@ -1369,6 +1373,8 @@ private:
   //! (videoscreen.hadesplaybackmode, KODI::UTILS::CPlaybackModeAnnouncer)
   KODI::UTILS::CPlaybackModeAnnouncer m_modeAnnouncer;
   void AnnouncePlaybackMode(const std::map<std::string, std::string>& info);
+  //! ... and the playbacks that began (PlaybackAVStarted()), by which it knows a video that begins
+  std::atomic<unsigned int> m_playbackStarts{0};
 #endif
 };
 

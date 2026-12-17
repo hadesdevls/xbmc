@@ -59,11 +59,16 @@ inline std::string DescribePlaybackMode(const PlaybackModeInfo& info)
   return text;
 }
 
-//! \brief Says once per playback, a little after it has begun, what the mode is.
+//! \brief Says once per video, a little after it has begun, what the mode is.
 //!
-//! The output settles after the start (the display changes its mode, Dolby Vision begins): the
-//! mode is told when the same text has been the output's for SETTLE_MS. It is not told again until
-//! the playback stops, nor if the output stays unknown for GIVE_UP_MS.
+//! A video begins with each start of a playback (\a started changes: the window system counts the
+//! playbacks whose first picture or sound came out, GUI_MSG_PLAYBACK_AVSTARTED). The next video of
+//! a playlist is one too: the player opens it without stopping, and whether a video plays does not
+//! change between the two. The output settles after the start (the display changes its mode,
+//! Dolby Vision begins): the mode is told when the same text has been the output's for SETTLE_MS.
+//! It is not told again until the next video begins, nor if the output stays unknown for
+//! GIVE_UP_MS after the start, nor while no video plays (the output of the menus is no mode of a
+//! video).
 class CPlaybackModeAnnouncer
 {
 public:
@@ -72,29 +77,29 @@ public:
 
   //! \param nowMs a clock in ms that goes forward (may wrap)
   //! \param playing whether a video plays
+  //! \param started a number that changes with each video that begins (0 before the first)
   //! \return the text to show, or empty if there is nothing to show now
-  std::string Update(uint32_t nowMs, bool playing, const PlaybackModeInfo& info)
+  std::string Update(uint32_t nowMs,
+                     bool playing,
+                     unsigned int started,
+                     const PlaybackModeInfo& info)
   {
-    if (!playing)
+    if (started != m_started)
     {
-      m_active = false;
-      m_done = false;
-      return {};
-    }
-    if (m_done)
-      return {};
-    if (!m_active)
-    {
+      // a video began: its mode is told once, when its output has settled
+      m_started = started;
       m_active = true;
       m_begin = nowMs;
       m_known = false;
     }
+    if (!playing || !m_active)
+      return {};
     const std::string text = DescribePlaybackMode(info);
     if (text.empty())
     {
       m_known = false;
       if (static_cast<uint32_t>(nowMs - m_begin) >= GIVE_UP_MS)
-        m_done = true;
+        m_active = false;
       return {};
     }
     if (!m_known || text != m_lastText)
@@ -106,14 +111,14 @@ public:
     }
     if (static_cast<uint32_t>(nowMs - m_since) < SETTLE_MS)
       return {};
-    m_done = true;
+    m_active = false;
     return text;
   }
 
 private:
-  bool m_active{false};
-  bool m_done{false};
+  bool m_active{false}; //!< a video began, and its mode has not been told yet
   bool m_known{false};
+  unsigned int m_started{0};
   uint32_t m_begin{0};
   uint32_t m_since{0};
   std::string m_lastText;
