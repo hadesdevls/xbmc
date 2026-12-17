@@ -103,6 +103,19 @@ public:
   //! Hades: select again a mode of the connector that GetSelectedMode() gave, of the size of the
   //! one selected now (after a SetMode() whose change of mode did not happen)
   void ReselectMode(const drmModeModeInfo* mode);
+  //! Hades: the modes of the connector in use as Kodi read them: its resolutions are made of them
+  //! (GetModes(), the place of a mode among them is the strId of its resolution)
+  std::vector<drmModeModeInfo> GetConnectorModes() const;
+  /*!
+   * \brief Hades: what Kodi knows of the connector in use (its modes, its EDID, its properties)
+   *        becomes what was read of it again, with its display probed
+   *        (CWinSystemGbm::RefreshModes())
+   * \param probed what drmModeGetConnector() gave, which this takes
+   * \param screenPlace the place among its modes of the mode on the screen (the selected one, by
+   *        its timing), which is selected there; -1 where it is not one of them: the selected mode
+   *        stays what it is (what it points to is kept) until another one is set
+   */
+  void TakeConnectorModes(drmModeConnector* probed, int screenPlace);
   std::vector<outputformat>& GetOutputFormats() { return m_output_formats; }
   bool FindGuiPlane(uint32_t format, uint64_t modifier);
   bool FindVideoPlane(uint32_t format, uint64_t modifier);

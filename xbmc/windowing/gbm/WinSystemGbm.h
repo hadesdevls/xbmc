@@ -30,6 +30,7 @@
 
 #include <array>
 #include <atomic>
+#include <chrono>
 #include <memory>
 #include <optional>
 #include <mutex>
@@ -86,6 +87,14 @@ public:
   //! (CDisplayInfo::UhdLimitedToHdmi14()): at start, and when the display enters that state.
   //! Called for every frame: it waits for the skin, whose language files have the text.
   void NotifyLimitedInput();
+  //! Hades: after a hot-plug event of the device in use, the display is looked at for its modes
+  //! once that is quiet and nothing is in the way (ModeListRefresh.h). Called for every frame by
+  //! the thread that draws, which posts the look to the application thread (RefreshModes()).
+  //! While no such event came, nothing at all is done.
+  void LookAtModes();
+  //! Hades: ... the look: the display probed, and where it has other modes, the resolutions made
+  //! again of them, each resolution that Kodi holds found by its mode (application thread)
+  void RefreshModes();
 #ifdef HAVE_DVBRIDGE
   //! How a transport frame is committed (see CDVAhead)
   struct DVFlip
@@ -461,6 +470,26 @@ private:
   void AdoptOutput();
   //! ... the resolutions of that output, and the one of the settings among them, set
   void SetResolutionAfterMove();
+  //! Hades: the resolutions made of the modes of the output (UpdateResolutions()), the desktop
+  //! resolution the one of the mode at desktopPlace among them where that is given
+  //! (RefreshModes()), else the one of the mode on the screen, as at a start
+  void MakeResolutions(std::optional<int> desktopPlace);
+  //! Hades: what stands in the way of a look at the modes now (MODELIST::InTheWay()); nullptr:
+  //! nothing
+  const char* ModesInTheWay();
+  //! Hades: the hot-plug events of the device in use that the last look at the modes was for
+  unsigned int m_modesHotplugs{0};
+  //! Hades: the EDID of the display that the resolutions were made with
+  std::vector<uint8_t> m_modesEdid;
+  //! Hades: an EDID whose modes could not be matched, which the user was told of
+  std::vector<uint8_t> m_modesRefusedEdid;
+  //! Hades: a look is posted to the application thread (RefreshModes()), and when
+  bool m_modesQueued{false};
+  std::chrono::steady_clock::time_point m_modesQueuedAt;
+  //! Hades: LookAtModes() does not ask again before this, while a look is due
+  std::chrono::steady_clock::time_point m_modesNext;
+  //! Hades: what a due look waited for, as written last
+  std::string m_modesWaitTold;
   //! ... the user is asked whether to start Kodi again now, which shows it on that monitor (the
   //! start that takes it, now or later, asks whether to keep it: ArmMonitorConfirm())
   //! \param text the core and the Estuary ids of the question, which takes the monitor as {0}

@@ -356,6 +356,8 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
   // Hades: the system slept since the last frame, and the output has not been looked at for it: set
   // again before this frame is committed, if the kernel left it off (CSleepWatch)
   LookForWake();
+  // Hades: the modes of the display, where a hot-plug event of the device came (nothing otherwise)
+  LookAtModes();
 
 #ifdef HAVE_DVBRIDGE
   // Hades: the frame that the render manager chose for this pass, if it chose one (CPresentLag)
