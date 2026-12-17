@@ -114,6 +114,10 @@ struct StreamInformation
   std::vector<unsigned int> secondaryVideo_presentationGraphicReferences;
   //! Blu-ray 3D: the offset sequence that places this stream's plane in depth
   unsigned int offsetSequenceId{NO_OFFSET_SEQUENCE};
+  //! Hades: whether the stereoscopic table was read as far as this stream's entry. It is not
+  //! where the table stops early (see ParseStreamNumberTableSS()), and then offsetSequenceId
+  //! says nothing about the stream.
+  bool offsetSequenceRead{false};
 };
 
 struct ProgramInformation
