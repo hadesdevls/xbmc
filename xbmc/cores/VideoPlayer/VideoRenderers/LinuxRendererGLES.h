@@ -387,6 +387,9 @@ protected:
   //! goes out as (none for HDR passed through to the display), its table on the GPU, and the shaders made again where
   //! the LUT comes or goes. A picture drawn elsewhere than into the window (a capture) takes none and says nothing.
   void Lut3dTake();
+  //! Hades (2.0): before a picture is drawn into the window, whether Kodi dithers it into the 8 bits that an Intel
+  //! link carries of HDR (windowing/gbm/LinkDither.h): the shaders made again where that comes or goes
+  void LinkDitherTake();
   //! Hades: the planes of a picture that these shaders draw, to the video analyser while it is open
   void TapScopesInput(int index);
   //! Hades: how the textures that UploadTexture() filled hold the picture, for the video analyser (its
@@ -416,6 +419,9 @@ protected:
   bool m_lut3dCurveShaders = false;
   //! Hades: those shaders dither into the 8-bit window where Kodi's own dither is off (LutDitherTexture())
   bool m_lutDither = false;
+  //! Hades (2.0): ... and into the 8 bits that an Intel link carries of HDR from the 10-bit window, in the scale of
+  //! its pipe (LinkDitherTake())
+  bool m_linkDither = false;
   //! the picture in hand is drawn into the window (Lut3dTake() asked the window system), and the LUT it gave was
   //! refused by this GPU
   bool m_lut3dTaken = false;

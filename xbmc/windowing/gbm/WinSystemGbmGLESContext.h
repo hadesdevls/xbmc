@@ -232,6 +232,9 @@ public:
   //! verdict is told in the log when it changes.
   bool Hdr10TunnelWanted(const VideoPicture& picture);
   bool Hdr10TunnelOwnsOutput() const override;
+  //! Hades (2.0): HDR is dithered by Kodi into the 8 bits that an Intel link carries of it
+  //! (LinkDither.h), as decided with the last frame; the renderer asks it with each picture
+  bool LinkDitherTo8() const { return m_linkDither; }
   //! Hades: draw a picture of HDR as it is into the tunnel (1 drawn, -1 not: Kodi shows nothing of
   //! it)
   int RenderHdr10Tunnel(const CDVBridgeGLES::Layer& layer,
@@ -1471,6 +1474,12 @@ private:
   //! Hades (2.0): RGB at 12 bits from buffers of 16-bit components (DeepRgb.h), asked once the depth
   //! question has its answer
   void DeepRgbAsk();
+  //! Hades (2.0): whether Kodi dithers HDR into the 8 bits of an Intel link (LinkDither.h), with
+  //! each frame on the thread that presents; hdrOut: PQ or HLG leaves on the ordinary output
+  void LinkDitherDecide(bool hdrOut);
+  std::atomic<bool> m_linkDither{false};
+  //! ... and the answer last said in the log (a LINK_DITHER::Why; -1: none yet)
+  int m_linkDitherWhy = -1;
   //! Hades: one more transport frame, black, that marks the end of the signal (video/dveos;
   //! DVBRIDGE::EndOfStreamFrame()), in a commit that waits for its flip; said in the log
   void PresentDVEndOfStream();
