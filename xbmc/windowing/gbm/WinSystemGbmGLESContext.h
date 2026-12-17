@@ -719,7 +719,8 @@ private:
   void SpeakerPlanInfo(std::map<std::string, std::string>& info,
                        const std::string& streamLit,
                        const std::string& streamChannels,
-                       const std::string& codec) const;
+                       const std::string& codec,
+                       bool sound) const;
   std::future<HOTPLUG_RELINK::ScdcRead> m_deepLockRead;
   HDR_MORE_BITS::Made m_hdrOnOutput{HDR_MORE_BITS::Made::NOTHING};
   bool m_hdrLockArmed{false};
