@@ -142,4 +142,45 @@ void CEGLFence::WaitSyncCPU()
     m_kmsFence = EGL_NO_SYNC_KHR;
   }
 }
+
+bool CEGLFence::WaitSyncCPU(std::chrono::milliseconds timeout)
+{
+  // The ones given up before, once they have signalled (or, past eight, the oldest: EGL deletes a
+  // sync object that a command still waits on only when that wait is over, EGL_KHR_wait_sync)
+  std::erase_if(m_givenUpKmsFences,
+                [this](EGLSyncKHR sync)
+                {
+                  EGLint status = EGL_UNSIGNALED_KHR;
+                  if (m_eglGetSyncAttribKHR(m_display, sync, EGL_SYNC_STATUS_KHR, &status) ==
+                          EGL_TRUE &&
+                      status != EGL_SIGNALED_KHR)
+                    return false;
+                  m_eglDestroySyncKHR(m_display, sync);
+                  return true;
+                });
+  if (m_givenUpKmsFences.size() > 8)
+  {
+    m_eglDestroySyncKHR(m_display, m_givenUpKmsFences.front());
+    m_givenUpKmsFences.erase(m_givenUpKmsFences.begin());
+  }
+
+  if (!m_kmsFence)
+    return true;
+
+  const EGLint result =
+      m_eglClientWaitSyncKHR(m_display, m_kmsFence, 0,
+                             static_cast<EGLTimeKHR>(timeout.count()) * 1000000ULL);
+  if (result == EGL_FALSE || result == EGL_TIMEOUT_EXPIRED_KHR)
+  {
+    // The GPU can still wait for it (WaitSyncGPU()): kept until it has signalled. The next frame
+    // brings the fence of its own commit. (A wait that failed left it to the next frame, which
+    // made a new one over it without destroying it.)
+    m_givenUpKmsFences.push_back(m_kmsFence);
+    m_kmsFence = EGL_NO_SYNC_KHR;
+    return result == EGL_FALSE;
+  }
+  m_eglDestroySyncKHR(m_display, m_kmsFence);
+  m_kmsFence = EGL_NO_SYNC_KHR;
+  return true;
+}
 #endif
