@@ -49,8 +49,72 @@ static bool picture_identity(struct picture_order *order, const AVPacket *packet
     return true;
 }
 
+/* HEVC unit type of a Dolby Vision RPU */
+#define RPU_UNIT 62
+
+/* As dovi_split frames what it gives: a length of this many bytes before every unit when the
+ * enhancement layer has an hvcC configuration, start codes (0) otherwise. */
+static int unit_length_size(const uint8_t *data, int size)
+{
+    return data && size >= 23 && data[0] == 1 ? (data[21] & 3) + 1 : 0;
+}
+
+/* Whether a split packet holds a unit of the enhancement layer, that is, any unit but an RPU. */
+static bool has_layer_unit(const AVPacket *packet, int length_size)
+{
+    const uint8_t *data = packet->data, *end = data + packet->size;
+    if (length_size) {
+        while (end - data > length_size) {
+            size_t length = 0;
+            for (int i = 0; i < length_size; ++i)
+                length = length << 8 | *data++;
+            if (!length || length > (size_t)(end - data))
+                return true; /* damaged: for the parser to judge, as before */
+            if ((data[0] >> 1 & 0x3f) != RPU_UNIT)
+                return true;
+            data += length;
+        }
+        return false;
+    }
+    /* The filter writes 00 00 00 01 before every unit, and no unit contains that. */
+    for (; end - data >= 5; ++data)
+        if (!data[0] && !data[1] && !data[2] && data[3] == 1 &&
+            (data[4] >> 1 & 0x3f) != RPU_UNIT)
+            return true;
+    return false;
+}
+
+/* An RPU as coded, without the zero bytes that may follow a unit in a byte stream. */
+static size_t rpu_length(const uint8_t *data, size_t size)
+{
+    while (size && !data[size - 1])
+        --size;
+    return size;
+}
+
+bool dvbridge_fel_layer_metadata(const AVFrame *enhancement, const uint8_t *base_rpu,
+                                 size_t base_size, const AVFrameSideData **coded,
+                                 const AVFrameSideData **parsed)
+{
+    *coded = *parsed = NULL;
+    if (!enhancement)
+        return false;
+    const AVFrameSideData *c = av_frame_get_side_data(enhancement, AV_FRAME_DATA_DOVI_RPU_BUFFER);
+    const AVFrameSideData *p = av_frame_get_side_data(enhancement, AV_FRAME_DATA_DOVI_METADATA);
+    /* FFmpeg attaches the last parsed RPU again to a picture whose access unit carried none,
+     * without the coded one: that is not an RPU of this picture. */
+    if (!c || !p)
+        return false;
+    *coded = c;
+    *parsed = p;
+    size_t own = base_rpu ? rpu_length(base_rpu, base_size) : 0;
+    size_t layer = rpu_length(c->data, c->size);
+    return own != layer || (own && memcmp(base_rpu, c->data, own) != 0);
+}
+
 struct dvbridge_fel {
     AVBSFContext *split;
+    int layer_length_size; /* unit_length_size() of the packets split gives */
     AVCodecContext *decoder;
     AVPacket *packets[QUEUE_MAX];
     AVFrame *frames[QUEUE_MAX];
@@ -160,12 +224,17 @@ struct dvbridge_fel *dvbridge_fel_create(const AVCodecParameters *p, AVRational 
     f->synchronizing = true;
     f->anchor_pts = AV_NOPTS_VALUE;
     f->time_base = time_base;
-    if (av_bsf_list_parse_str("dovi_split=mode=el", &f->split) < 0 ||
+    /* Hades: the RPU stays with the enhancement access unit (el_rpu), and the decoder attaches
+     * it to the enhancement picture: it is the metadata of that picture, which is not the base
+     * picture of the same packet when the layers are coded in different picture order. */
+    if (av_bsf_list_parse_str("dovi_split=mode=el_rpu", &f->split) < 0 ||
         avcodec_parameters_copy(f->split->par_in, p) < 0)
         goto fail;
     f->split->time_base_in = time_base;
     if (av_bsf_init(f->split) < 0)
         goto fail;
+    f->layer_length_size = unit_length_size(f->split->par_out->extradata,
+                                           f->split->par_out->extradata_size);
     f->decoder = avcodec_alloc_context3(codec);
     if (!f->decoder || avcodec_parameters_to_context(f->decoder, f->split->par_out) < 0)
         goto fail;
@@ -359,6 +428,13 @@ bool dvbridge_fel_submit(struct dvbridge_fel *f, const AVPacket *packet)
             if (result == AVERROR(EAGAIN))
                 return pump(f);
             goto fail;
+        }
+        /* Hades: an access unit without enhancement units still gives its RPU now. That is
+         * no enhancement picture: as when the filter gave nothing for it, its base picture goes
+         * out without the layer. */
+        if (!has_layer_unit(copy, f->layer_length_size)) {
+            av_packet_free(&copy);
+            continue;
         }
         if (f->num_packets == QUEUE_MAX || copy->size <= 0 ||
             (size_t)copy->size > PACKET_BYTES_MAX - f->packet_bytes ||

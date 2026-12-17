@@ -87,6 +87,9 @@ public:
   std::shared_ptr<AVFrame> doviEnhancement;
   //! doviMetadata is the previous RPU, repeated by FFmpeg for an access unit that carried none
   bool doviRpuRepeated = false;
+  //! the RPU doviMetadata was parsed from, as coded. Empty when doviRpuRepeated, and when no
+  //! enhancement layer is decoded: only its pairing reads it
+  CDVMetadataBuffer doviRpu;
 #endif
 
   bool hasDisplayMetadata = false;
