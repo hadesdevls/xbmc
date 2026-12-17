@@ -22587,6 +22587,18 @@ msgctxt "#62991"
 msgid "frame packing refused by the driver, tried again when chosen"
 msgstr ""
 
+#. Hades: label of setting "network.hadesaddonlookup"; translated in Estuary (#57800)
+#: system/settings/settings.xml
+msgctxt "#63150"
+msgid "Fast name lookups for add-ons"
+msgstr ""
+
+#. Hades: help of setting "network.hadesaddonlookup"; translated in Estuary (#57801)
+#: system/settings/settings.xml
+msgctxt "#63151"
+msgid "On (the default): when the network's DNS server never answers IPv6 queries (AAAA), an add-on gets the IPv4 address of a server at once, instead of waiting about 15 seconds for each new server. An IPv6 answer that comes within 50 ms is used as before, and on a network of IPv6 alone nothing changes. Off: each lookup waits for both answers, as in Python itself. Turn it off if an add-on cannot connect on a network whose IPv4 does not work. A change applies to add-ons as they start."
+msgstr ""
+
 #. Hades: the stereoscopic 3D mode "side by side with each eye whole", in a mode twice as wide (StereoscopicsManager.cpp); translated in Estuary (#55530)
 #: xbmc/guilib/StereoscopicsManager.cpp
 msgctxt "#63530"
