@@ -406,3 +406,31 @@ TEST_F(TestScriptInvocationManager, SameScriptNonReusableInvocationDoesNotClobbe
   ASSERT_TRUE(invokerA->m_executeFinished.Wait(TIMEOUT));
   EXPECT_EQ(invokerA->m_executeCount.load(), 2);
 }
+
+TEST_F(TestScriptInvocationManager, KeptInvokerIsGivenBackWhenTheScriptIsGone)
+{
+  auto& manager = CScriptInvocationManager::GetInstance();
+
+  int idA = manager.ExecuteAsync(m_scriptA, nullptr, {}, true /* reusable */, 42);
+  ASSERT_GT(idA, -1);
+  ASSERT_EQ(m_handler.m_invokers.size(), 1);
+  auto invokerA = m_handler.m_invokers[0];
+
+  ASSERT_TRUE(invokerA->m_executeFinished.Wait(TIMEOUT));
+  ASSERT_TRUE(invokerA->m_reusableCommitted.Wait(TIMEOUT));
+  EXPECT_EQ(invokerA->GetState(), InvokerStateScriptDone);
+
+  // The invoker is kept for the next call of the plugin, whose script is gone when it comes
+  EXPECT_EQ(manager.GetReusablePluginHandle(m_scriptA), 42);
+  ASSERT_TRUE(std::filesystem::remove(m_scriptA));
+  EXPECT_EQ(manager.ExecuteAsync(m_scriptA, nullptr, {}, true /* reusable */, 42), -1);
+  EXPECT_FALSE(manager.IsRunning(idA));
+
+  // It was given back: the next call reuses it
+  std::ofstream(m_scriptA).close();
+  EXPECT_EQ(manager.GetReusablePluginHandle(m_scriptA), 42);
+  EXPECT_EQ(manager.ExecuteAsync(m_scriptA, nullptr, {}, true /* reusable */, 42), idA);
+  EXPECT_EQ(m_handler.m_invokers.size(), 1);
+  ASSERT_TRUE(invokerA->m_executeFinished.Wait(TIMEOUT));
+  EXPECT_EQ(invokerA->m_executeCount.load(), 2);
+}
