@@ -85,6 +85,8 @@ protected:
   uint64_t m_decodeOnlyLeftOut{0};
   //! Hades: HDR10+ across pictures without metadata of their own
   KODI::UTILS::HDR10PLUS::CGap m_hdr10PlusGap;
+  //! Hades: ... and its metadata for a mapping of the picture to the display (VideoPicture::hdr10PlusDynamic)
+  KODI::UTILS::HDR10PLUS::CMetadataHold m_hdr10PlusHold;
   //! Hades: the HDR10 static metadata that the stream carried in band, for its pictures that come
   //! without it (HdrStaticMetadata.h); kept when the decoder of the same stream is reset or opened
   //! again (Reopen())

@@ -34,6 +34,7 @@ extern "C" {
 
 struct dvbridge_geometry;
 struct dvbridge_gl_plane;
+struct dvbridge_plain;
 #endif
 
 class CRenderSystemGLES;
@@ -233,6 +234,20 @@ protected:
   //! (DVBRIDGE::WantsHdr10Adapt()), drawn the same way to an HDR10 output, and this renderer can
   bool WantsHdr10Adapt(const VideoPicture& picture) const;
   bool m_plainAdapt = false; //!< m_plainMap is that
+  //! Hades: the HDR10+ metadata of a picture (CPictureBuffer::hdr10PlusDynamic, of a picture of that
+  //! transfer function) as the bridge maps it (dvbridge_hdr10plus_plain()): into plain.hdr10plus,
+  //! nothing where it has none or is not PQ; and why its tone curve is not taken (curveWhy, may be
+  //! nullptr)
+  static void PlainHdr10Plus(const std::shared_ptr<const AVDynamicHDRPlus>& metadata,
+                             AVColorTransferCharacteristic transfer,
+                             dvbridge_plain& plain,
+                             const char** curveWhy = nullptr);
+  //! Hades: what the output does with the tone curve of this video's HDR10+ metadata, in the log once
+  //! a video (KODI::UTILS::HDR10PLUS::CurveTold()), with its first picture that carries one or the
+  //! display it is for (from RenderUpdate(), when the frame of that picture is drawn)
+  void TellHdr10Plus(int index);
+  bool m_hdr10PlusTold = false;
+  unsigned int m_hdr10PlusUnqueued = 0; //!< frames whose HDR10+ InfoFrame was not queued (TellHdr10Plus())
   //! pictures in a row that could not be mapped, and the last of them
   unsigned int m_plainFailures = 0;
   unsigned int m_plainFailedSerial = 0;
@@ -341,6 +356,9 @@ protected:
     unsigned int doviHdr10Plus = 0;
     //! Hades: VideoPicture::doviFromCpu
     bool doviFromCpu = false;
+    //! Hades: VideoPicture::hdr10PlusDynamic and VideoPicture::doviFromHdr10Plus
+    std::shared_ptr<const AVDynamicHDRPlus> hdr10PlusDynamic;
+    bool doviFromHdr10Plus = false;
 #endif
   };
 

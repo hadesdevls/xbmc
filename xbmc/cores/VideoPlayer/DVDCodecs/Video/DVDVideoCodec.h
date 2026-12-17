@@ -17,6 +17,7 @@
 extern "C" {
 #include <array>
 #include <libavcodec/avcodec.h>
+#include <libavutil/hdr_dynamic_metadata.h>
 #include <libavutil/mastering_display_metadata.h>
 }
 
@@ -155,6 +156,14 @@ public:
   //! the RPU doviMetadata was parsed from, as coded. Empty when doviRpuRepeated, and when no
   //! enhancement layer is decoded: only its pairing reads it
   CDVMetadataBuffer doviRpu;
+  //! Hades: the HDR10+ metadata (SMPTE ST 2094-40) of this picture, for its mapping to the display
+  //! by the bridge (dvbridge_plain::hdr10plus) and for the log: its own, or over fewer than 12
+  //! pictures in a row without, those of the last one that had them, as its InfoFrame goes
+  //! (KODI::UTILS::HDR10PLUS::CMetadataHold); empty without. Shared by the pictures of a scene.
+  std::shared_ptr<const AVDynamicHDRPlus> hdr10PlusDynamic;
+  //! Hades: the picture is of HDR10+ sent as Dolby Vision (CDVDStreamInfo::doviFromHdr10Plus): its
+  //! Dolby Vision metadata are made from its HDR10+ statistics
+  bool doviFromHdr10Plus = false;
 #endif
 
   //! Hades: the picture of a packet that is decoded and not presented (DemuxPacket::decodeOnly):

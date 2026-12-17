@@ -245,6 +245,10 @@ public:
   //! Hades: ... and the mapping it is drawn with, taken where the renderer is configured for it, as
   //! TakeDVConversionMapping() takes the others (render thread)
   dvbridge_hdr10_mapping TakeHdr10AdaptMapping(const VideoPicture& picture);
+  //! Hades: the HDR10+ InfoFrame that the frame drawn now was given (SetHDR10Plus()) is queued for the
+  //! display (HDR10PlusQueued()), for the renderer's line on the tone curve of the video (from the
+  //! thread that draws)
+  bool Hdr10PlusInfoFrameQueued() const { return HDR10PlusQueued(); }
   /*!
    * \brief Hades: reconstruct a Dolby Vision picture and draw it in the window, for output as
    *        HDR10 (render thread, with the window as the framebuffer in use)

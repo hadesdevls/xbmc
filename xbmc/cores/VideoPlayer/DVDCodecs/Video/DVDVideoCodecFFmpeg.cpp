@@ -988,6 +988,7 @@ void CDVDVideoCodecFFmpeg::Dispose()
   m_dvMeasuredPlaceholder.clear();
 #endif
   m_hdr10PlusGap.Reset(); // Hades
+  m_hdr10PlusHold.Flush(); // Hades
   m_inBandHdr.Reset(); // Hades
   av_frame_free(&m_pFrame);
   av_frame_free(&m_pDecodedFrame);
@@ -2340,6 +2341,7 @@ void CDVDVideoCodecFFmpeg::Reset()
   dvbridge_hdr10plus_scene_reset(m_dvHdr10PlusScene);
 #endif
   m_hdr10PlusGap.Flush(); // Hades
+  m_hdr10PlusHold.Flush(); // Hades
   m_started = false;
   m_startedInput = false;
   m_interlaced = false;
@@ -2733,6 +2735,9 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
   pVideoPicture->hdr10PlusVsif.reset();
   std::optional<KODI::UTILS::HDR10PLUS::Payload> hdr10Plus;
   const char* hdr10PlusRefused = nullptr; // Hades: why its InfoFrame cannot carry them
+#ifdef HAVE_DVBRIDGE
+  const AVDynamicHDRPlus* hdr10PlusOwn = nullptr; // Hades: for the mapping to the display
+#endif
   if (pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_HDR10 ||
       pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION)
   {
@@ -2743,6 +2748,10 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
       if (sd->size >= sizeof(AVDynamicHDRPlus))
         hdr10Plus = KODI::UTILS::HDR10PLUS::MakeVsif(
             *reinterpret_cast<const AVDynamicHDRPlus*>(sd->data), &hdr10PlusRefused);
+#ifdef HAVE_DVBRIDGE
+      if (sd->size >= sizeof(AVDynamicHDRPlus))
+        hdr10PlusOwn = reinterpret_cast<const AVDynamicHDRPlus*>(sd->data);
+#endif
       if (pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_HDR10)
         pVideoPicture->hdrType = StreamHdrType::HDR_TYPE_HDR10PLUS;
       else
@@ -2753,6 +2762,12 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
   pVideoPicture->hdr10PlusVsif = m_hdr10PlusGap.Picture(hdr10Plus, hdr10PlusRefused);
   if (!m_hdr10PlusGap.Message().empty())
     CLog::Log(LOGINFO, "HDR10+: {}", m_hdr10PlusGap.Message());
+#ifdef HAVE_DVBRIDGE
+  // Hades: ... and its metadata, for its mapping to the display by the bridge and the log (the same
+  // gap: CMetadataHold), and whether its Dolby Vision is made from them
+  pVideoPicture->hdr10PlusDynamic = m_hdr10PlusHold.Picture(hdr10PlusOwn);
+  pVideoPicture->doviFromHdr10Plus = m_dvFromHdr10Plus;
+#endif
 
   // Hades: Player.Process(video.sidedata), only while something reads it
   pVideoPicture->sideData.reset();
