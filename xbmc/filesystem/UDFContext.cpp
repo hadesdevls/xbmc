@@ -100,40 +100,53 @@ void CUDFContext::Release(CUDFContext* context)
 
 std::shared_ptr<CUDFContext> CUDFContext::Get(const std::string& image)
 {
-  std::unique_lock lock(g_mountLock);
-
-  if (const auto it{g_mounts.find(image)}; it != g_mounts.end())
   {
-    if (std::shared_ptr<CUDFContext> context{it->second.lock()}; context)
+    std::unique_lock lock(g_mountLock);
+    if (const auto it{g_mounts.find(image)}; it != g_mounts.end())
+    {
+      if (std::shared_ptr<CUDFContext> context{it->second.lock()}; context)
+        return context;
+
+      g_mounts.erase(it);
+    }
+
+    // Hades: the volume kept after its last reader, taken again (KEEP_IDLE); one that is too old,
+    // or of another image, goes
+    if (g_idle && std::chrono::steady_clock::now() - g_idleSince > KEEP_IDLE)
+      g_idle.reset();
+    if (g_idle && g_idleImage == image)
+    {
+      std::shared_ptr<CUDFContext> context{g_idle.release(), &CUDFContext::Release};
+      context->m_reuses++;
+      CLog::Log(LOGINFO,
+                "CUDFContext: the volume of the disc image {} was still mounted: taken again "
+                "without reading it from the image ({} time(s))",
+                URIUtils::IsInternetStream(image) ? CHttpSourceMemory::ShortForLog(image)
+                                                  : CURL::GetRedacted(image),
+                context->m_reuses);
+      g_mounts[image] = context;
       return context;
-
-    g_mounts.erase(it);
+    }
   }
 
-  // Hades: the volume kept after its last reader, taken again (KEEP_IDLE); one that is too old,
-  // or of another image, goes
-  if (g_idle && std::chrono::steady_clock::now() - g_idleSince > KEEP_IDLE)
-    g_idle.reset();
-  if (g_idle && g_idleImage == image)
-  {
-    std::shared_ptr<CUDFContext> context{g_idle.release(), &CUDFContext::Release};
-    context->m_reuses++;
-    CLog::Log(LOGINFO,
-              "CUDFContext: the volume of the disc image {} was still mounted: taken again "
-              "without reading it from the image ({} time(s))",
-              URIUtils::IsInternetStream(image) ? CHttpSourceMemory::ShortForLog(image)
-                                                : CURL::GetRedacted(image),
-              context->m_reuses);
-    g_mounts[image] = context;
-    return context;
-  }
-
+  // Mounting reads the volume, which over a network takes long enough to hold up the mounts of
+  // other images, so it is done without the lock.
   // Cannot use make_shared as the constructor is private
   std::unique_ptr<CUDFContext> mounted{new CUDFContext()};
   if (!mounted->Mount(image))
     return nullptr;
   mounted->m_image = image;
   mounted->m_keepIdle = !URIUtils::IsHD(image);
+
+  std::unique_lock lock(g_mountLock);
+
+  // One mounted meanwhile is shared, and this one let go of (after the lock, as it is declared
+  // before it)
+  if (const auto it{g_mounts.find(image)}; it != g_mounts.end())
+  {
+    if (std::shared_ptr<CUDFContext> other{it->second.lock()}; other)
+      return other;
+  }
 
   // One line per mount, so a run of reads that is sharing one mount is distinguishable from one
   // that is re-mounting for every file
