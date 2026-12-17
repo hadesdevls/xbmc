@@ -515,6 +515,11 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
 {
   if (!m_bRenderCreated)
     return;
+  // Hades: a frame whose GUI pass was left out (CDVGuiReuse) where the picture and the GUI over it
+  // were drawn into the window's buffer (the HDR10/HLG composite: EndGuiComposite()) is a whole
+  // frame, swapped as one whose GUI pass drew. Kodi's Render() says rendered of its GUI pass
+  // alone: such a frame was never swapped, and the picture stood still while no control was dirty.
+  rendered = CDVGuiReuse::Presents(rendered, std::exchange(m_guiBackDrawn, false));
 
   NotifyLimitedInput();
   PublishPlayerInfo();
@@ -1986,6 +1991,7 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
   // Hades: the menus in Dolby Vision start, go on or end, before the GUI of this frame is drawn
   DVMenusUpdate();
 #endif
+  m_guiBackDrawn = false; // (Hades: EndGuiComposite())
   if (!m_guiCompositing)
     return false;
 
@@ -2158,6 +2164,10 @@ void CWinSystemGbmGLESContext::EndGuiComposite()
   const bool isD2P = m_DRM && m_DRM->GetVideoPlane() != nullptr && m_DRM->GetGuiPlane() != nullptr;
   if (isD2P && !m_guiWillRender)
     return;
+  // Hades: single-plane does reach !m_guiWillRender now, where the GUI is composited and no
+  // control is dirty (CDVGuiReuse): the picture and the GUI from its FBO go into this buffer all
+  // the same, a whole frame that PresentRender() swaps (CDVGuiReuse::Presents())
+  m_guiBackDrawn = !m_guiWillRender;
 
   // Clear the backbuffer before video renders. In the FBO compositing path,
   // video renders in the RenderEx pass with clear=false, so DrawBlackBars is

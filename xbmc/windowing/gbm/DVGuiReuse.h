@@ -145,6 +145,14 @@ public:
   //! and one whose GUI pass was left out, which goes to the screen all the same
   static bool CountsAsFrame(bool rendered, bool reused) { return rendered || reused; }
 
+  //! Whether a frame is swapped and goes to the screen as a drawn one (PresentRender()): one whose
+  //! GUI pass drew (Kodi's Render() says rendered of its GUI pass alone), and one whose GUI pass
+  //! was left out where the picture and the GUI over it were drawn into the window's buffer all
+  //! the same (the HDR10/HLG composite: the buffer cleared by EndGuiComposite(), the picture drawn
+  //! by RenderEx(), the GUI composited from its FBO). Native Dolby Vision output presents its
+  //! frames its own way, whatever this says.
+  static bool Presents(bool rendered, bool backDrawn) { return rendered || backDrawn; }
+
   static Over Classify(bool captured, bool guiElements)
   {
     return captured ? Over::CAPTURE : guiElements ? Over::GUI : Over::OVERLAYS;
