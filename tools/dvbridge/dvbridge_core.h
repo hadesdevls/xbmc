@@ -171,6 +171,18 @@ void dvbridge_set_form(struct dvbridge_context *context, int l5, unsigned form);
  * default: the metadata as before. Taken within -2048..2047. */
 #define DVBRIDGE_BLACK_STEP 1
 void dvbridge_set_black_step(struct dvbridge_context *context, int step);
+/* Hades: more brightness in standard (TV-led) output (videoscreen.hadesdvbrighter), a choice that is not the most
+ * faithful: brighter in dvbridge_metadata.h, the level 1 block of a scene that it takes up and the trims left out.
+ * DVBRIDGE_BRIGHTER_OFF, the default: the metadata as before, byte for byte. */
+#define DVBRIDGE_BRIGHTER 1
+#define DVBRIDGE_BRIGHTER_OFF 0
+#define DVBRIDGE_BRIGHTER_HIGHLIGHTS 1 /* from halfway between the scene's average and its brightest, in PQ */
+#define DVBRIDGE_BRIGHTER_MIDTONES 2   /* from 10 cd/m2: the mid-tones too */
+void dvbridge_set_brighter(struct dvbridge_context *context, int mode);
+/* Hades: the curve that more brightness takes the scene of a prepared frame up by, as 12-bit PQ codes: the knee, the
+ * scene's brightest and the level 1 maximum sent in its place (dvbridge_brighter_code() of dvbridge_gl_pack.h takes
+ * the pixels by it); false, and 0 0 0, where the frame is not taken up */
+bool dvbridge_brighter_curve(const struct dvbridge_candidate *candidate, unsigned curve[3]);
 
 /* No state advances until presentation succeeds and commit is called. */
 struct dvbridge_candidate *dvbridge_prepare(
@@ -313,6 +325,14 @@ struct dvbridge_reading {
     bool black_l2_added;
     /* Hades: where it moved none and added none, why none was added (a fixed text; NULL otherwise) */
     const char *black_l2_none;
+    /* Hades: more brightness (dvbridge_set_brighter()): the mode (DVBRIDGE_BRIGHTER_*); the curve that took this
+     * frame's scene up (12-bit PQ: the knee, the scene's brightest, the level 1 maximum sent; 0 0 0: not taken up);
+     * the blocks of trims of the video left out for it (levels 2, 8 and 10); whether its level 3 block went with no
+     * offsets, folded into level 1; and why the scene was not taken up (a fixed text; NULL where it was, or off) */
+    int brighter;
+    unsigned bright[3], bright_left_out;
+    bool bright_l3;
+    const char *bright_none;
     unsigned packets;     /* transport packets of the payload */
     bool scene_refresh;   /* the frame refreshes the scene */
     unsigned metadata_id;

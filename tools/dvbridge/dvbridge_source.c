@@ -836,8 +836,8 @@ static const char PICTURE[] =
     /* bits of the 12-bit chroma samples (ETSI GS CCM 001 V1.1.1, clause 6.4), and */ \
     /* the bytes of a 12-bit YCbCr 4:2:2 pixel sent through an RGB888 framebuffer. */ \
     /* They read only the uniforms metadata_words[128] and packet_count, which the */ \
-    /* including shader declares (as highp) before this text (Hades: and black_lift, */ \
-    /* declared here, with COMMON's black). */ \
+    /* including shader declares (as highp) before this text (Hades: and black_lift and */ \
+    /* brighter, declared here, with COMMON's black). */ \
     /* All integer work is highp: a pixel index reaches 3840 * 2160 and a metadata */ \
     /* word has 32 bits, more than mediump guarantees. */ \
     /* Parity of v: 1 when an odd number of its bits are set (the XOR of all bits). */ \
@@ -915,12 +915,28 @@ static const char PICTURE[] =
     "    highp uint span = 4u * black_lift;\n" \
     "    highp uint r = span - min(y - b, span);\n" \
     "    return y + (r * r + 8u * black_lift) / (16u * black_lift);\n" \
+    "}\n" \
+    /* Hades: more brightness (dvbridge_source_brighter(), 0 0 0: none), a choice that is not the */ \
+    /* most faithful: the luma code y of a scene that it takes up, on its curve (its knee, the */ \
+    /* scene's brightest and the code that goes to). Integers: the codes of */ \
+    /* dvbridge_brighter_code() (dvbridge_gl_pack.h). */ \
+    "uniform highp uvec3 brighter;\n" \
+    "highp uint ccm_bright(highp uint y)\n" \
+    "{\n" \
+    "    if (brighter.z <= brighter.y || brighter.y <= brighter.x || y <= brighter.x)\n" \
+    "        return y;\n" \
+    "    if (y >= brighter.y)\n" \
+    "        return max(y, brighter.z);\n" \
+    "    highp uint d = brighter.y - brighter.x;\n" \
+    "    highp uint u = y - brighter.x;\n" \
+    "    highp uint q = 16u * u * (brighter.z - brighter.y) / d;\n" \
+    "    return y + (q * u + 8u * d) / (16u * d);\n" \
     "}\n"
 /* and the end of main(): p, y and c in scope (the raster position, the luma and chroma codes).
- * Hades: y with the black lifted first (ccm_lift(): y itself where it is not), so that the scrambling
- * of the metadata bit takes the luma that is sent. */
+ * Hades: y taken up by more brightness (ccm_bright()) and with the black lifted (ccm_lift()) first, y
+ * itself where neither is asked, so that the scrambling of the metadata bit takes the luma that is sent. */
 #define CCM_END \
-    "    y = ccm_lift(y);\n" \
+    "    y = ccm_lift(ccm_bright(y));\n" \
     /* Clause 6.4.1: raster-order index of the pixel, i = W*row + column with */ \
     /* W = 3840 (row 0 at the top). Only a pixel inside the picture's columns */ \
     /* and rows is indexed; every pixel of a 3840x2160 target is. */ \
@@ -1746,6 +1762,8 @@ struct cache_key {
     uint64_t composite;
     /* Hades: the black lifted (dvbridge_source_black_lift()) */
     unsigned lift;
+    /* Hades: and the curve of more brightness (dvbridge_source_brighter()) */
+    unsigned bright[3];
 };
 
 struct texture {
@@ -2008,7 +2026,7 @@ static const char *const COMMON_NAMES[] = {"luma_plane", "chroma_rows", "picture
 
 /* the uniforms of pass 4 besides COMMON's (Hades: in either of its forms) */
 struct pack_uniforms {
-    GLint drawn, has_layer, code_max, ycc_inverse, lms_inverse, words, count, flip, lift;
+    GLint drawn, has_layer, code_max, ycc_inverse, lms_inverse, words, count, flip, lift, bright;
 };
 
 struct dvbridge_source_packer {
@@ -2048,13 +2066,15 @@ struct dvbridge_source_packer {
     bool quad_gui;
     struct {
         GLint has_layer, code_max, ycc_inverse, lms_inverse, words, count, flip, gui, peak, gamma,
-            tiles, mode, tflip, lift;
+            tiles, mode, tflip, lift, bright;
     } g;
     /* Hades: (and the GUI's tone curve, asked with its white) */
     float inplace_asked, inplace_peak, inplace_gamma_asked, inplace_gamma;
     bool inplace, inplace_failed;
     /* Hades: the black lifted in pass 4 (dvbridge_source_black_lift()) */
     unsigned lift;
+    /* Hades: the curve of more brightness in pass 4 (dvbridge_source_brighter()) */
+    unsigned bright[3];
     unsigned inplace_gui;
     /* Hades: pass 8, its uniforms, the codes that it writes, and the form of pass 4 that takes them
      * (pack_pairs: its uniforms w, wc and those of w_more). Both programs or neither: where one of
@@ -2355,7 +2375,7 @@ static struct dvbridge_source_packer *create_packer(bool allow_quad)
     GLint previous = 0;
     glGetIntegerv(GL_CURRENT_PROGRAM, &previous);
     static const char *const pack[] = {"drawn", "has_layer", "code_max", "ycc_inverse",
-        "lms_inverse", "metadata_words", "packet_count", "flip_y", "black_lift"};
+        "lms_inverse", "metadata_words", "packet_count", "flip_y", "black_lift", "brighter"};
     static const char *const pairs[] = {"drawn", "code_max", "ycc_inverse", "lms_inverse",
         "drawn_tiles", "tiles_mode", "tiles_flip", "apart"};
     static const char *const pairs_corr[] = {"drawn", "code_max", "ycc_inverse", "lms_inverse",
@@ -2569,7 +2589,7 @@ static struct dvbridge_source_packer *create_packer(bool allow_quad)
     {
         static const char *const pack_gui[] = {"has_layer", "code_max", "ycc_inverse",
             "lms_inverse", "metadata_words", "packet_count", "flip_y", "gui", "gui_peak", "gui_gamma",
-            "drawn_tiles", "tiles_mode", "tiles_flip", "black_lift"};
+            "drawn_tiles", "tiles_mode", "tiles_flip", "black_lift", "brighter"};
         _Static_assert(sizeof(p->g) == COUNT(pack_gui) * sizeof(GLint), "pack_gui uniforms");
         /* (Hades: with quad operations where they are made, else as it is written: PAIR_CODES) */
         for (int form = quad_ops ? 0 : 1; form < 2 && !p->pack_gui; ++form) {
@@ -3584,6 +3604,14 @@ void dvbridge_source_black_lift(struct dvbridge_source_packer *p, unsigned lift)
         p->lift = lift < DVBRIDGE_BLACK_LIFT_MAX ? lift : DVBRIDGE_BLACK_LIFT_MAX;
 }
 
+void dvbridge_source_brighter(struct dvbridge_source_packer *p, const unsigned codes[3])
+{
+    if (!p)
+        return;
+    for (int i = 0; i < 3; ++i)
+        p->bright[i] = codes && codes[2] > codes[1] ? codes[i] : 0u;
+}
+
 void dvbridge_source_gui_cache(struct dvbridge_source_packer *p, bool use)
 {
     if (!p)
@@ -3651,6 +3679,7 @@ static bool make_cached_tiles(struct dvbridge_source_packer *p,
     key.gui_h = p->gui_h;
     key.composite = p->drawn_key;
     key.lift = p->lift;
+    memcpy(key.bright, p->bright, sizeof(key.bright));
     /* the copy of the GUI texture that its texels are compared with, of its size (made: every texel
      * transparent, which no opaque texel is) */
     const bool fresh = !p->gui_prev.texture || p->gui_prev.w != p->gui_w || p->gui_prev.h != p->gui_h;
@@ -4119,6 +4148,7 @@ bool dvbridge_source_pack(struct dvbridge_source_packer *p,
         glUniform1ui(p->g.count, count);
         glUniform1ui(p->g.flip, flip_y);
         glUniform1ui(p->g.lift, p->lift);
+        glUniform3ui(p->g.bright, p->bright[0], p->bright[1], p->bright[2]);
         glDrawArrays(GL_TRIANGLES, 0, tiled_vertices(how));
         const bool ok = glGetError() == GL_NO_ERROR;
         if (!ok) {
@@ -4156,6 +4186,7 @@ bool dvbridge_source_pack(struct dvbridge_source_packer *p,
     glUniform1ui(u->count, count);
     glUniform1ui(u->flip, flip_y);
     glUniform1ui(u->lift, p->lift);
+    glUniform3ui(u->bright, p->bright[0], p->bright[1], p->bright[2]);
     glDrawArrays(GL_TRIANGLES, 0, tiled_vertices(how));
     if (!cached)
         return end(&state, true);

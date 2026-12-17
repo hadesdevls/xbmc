@@ -123,6 +123,8 @@ struct CDVEngineSettings
     int blackStep = 0;
     //! videoscreen.hadesdvblacklift
     int blackLift = 0;
+    //! videoscreen.hadesdvbrighter
+    int brighter = 0;
   };
   //! What advancedsettings.xml says (its defaults: nothing)
   struct Advanced
@@ -165,6 +167,9 @@ struct CDVEngineSettings
   //! the black lifted in the pixels of standard output, in luma codes at black, not the most faithful
   //! (CDVBridgeGLES::SetBlackLift())
   int blackLift = 0;
+  //! brighter than mastered in standard output, in the pixels and the level 1 metadata, not the most faithful
+  //! (CDVBridgeGLES::SetBrighter(): DVBRIDGE_BRIGHTER_*)
+  int brighter = 0;
   // what advancedsettings.xml decided, for the log
   bool aheadByAdvanced = false;
   bool stepByAdvanced = false;
@@ -213,6 +218,7 @@ struct CDVEngineSettings
     s.l3Neutral = read.l3Neutral;
     s.blackStep = read.blackStep < -256 ? -256 : read.blackStep > 256 ? 256 : read.blackStep;
     s.blackLift = read.blackLift < 0 ? 0 : read.blackLift > 256 ? 256 : read.blackLift;
+    s.brighter = read.brighter == 1 || read.brighter == 2 ? read.brighter : 0;
     s.aviBt2020 = read.aviBt2020;
     return s;
   }
@@ -284,6 +290,9 @@ struct CDVEngineSettings
     if (blackLift)
       text += ", the black lifted in the pixels by " + std::to_string(blackLift) +
               " codes (not the most faithful)";
+    if (brighter)
+      text += std::string(", brighter than mastered in the pixels and the level 1 metadata, ") +
+              (brighter == 2 ? "highlights and mid-tones" : "highlights") + " (not the most faithful)";
     if (aviBt2020)
       text += "; the AVI InfoFrame of the tunnel says BT.2020";
     if (!PathKept() || !StepKept())

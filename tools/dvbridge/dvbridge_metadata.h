@@ -12,6 +12,7 @@
 #define MPV_DVBRIDGE_DV_H
 #include "dvbridge_ipt.h"
 #include "dvbridge_limits.h"
+#include "dvbridge_gl_pack.h" /* (Hades: dvbridge_brighter_code(); no GL in it) */
 #include <stdint.h>
 #include <stdbool.h>
 #include <string.h>
@@ -75,6 +76,13 @@ struct dvbridge_dv_reading {
     unsigned black_l2, black_l8, black_clamped;
     bool black_l2_added;
     const char *black_l2_none;
+    /* Hades: more brightness (dvbridge_dv::brighter): the blocks of trims of the video left out because the scene is
+     * taken up (levels 2, 8 and 10; none counted where the trims are left out anyway), whether its level 3 block was
+     * sent with no offsets (folded into the level 1 sent), and why the scene was not taken up (a fixed text; NULL
+     * where it was, or where the setting is off or the frame is of the menus) */
+    unsigned bright_left_out;
+    bool bright_l3;
+    const char *bright_none;
 };
 
 /* The state of the serializer of one output: the payload of 6.2 and the packets of 6.3 made from it. */
@@ -282,7 +290,23 @@ struct dvbridge_dv {
      * The pixels are not changed. 0: the metadata as before, byte for byte. Kept through dvbridge_dv_restart(): the
      * user's. */
     int black_step;
+    /* Hades: brighter, more brightness in standard (TV-led) output (dvbridge_set_brighter(), the setting
+     * videoscreen.hadesdvbrighter), a choice that is not the most faithful, DVBRIDGE_DV_BRIGHTER_*: a scene of a video
+     * whose brightest is below the display's peak is taken up towards it, its pixels on the curve of "Brighter than
+     * mastered" (dvbridge_brighter_code() of dvbridge_gl_pack.h, in every transport) and the level 1 block sent the
+     * same values on the same curve (dvbridge_dv_brighter()), so that the display is told the brightest of the picture
+     * it is sent. While a scene is taken up the trims of the video (levels 2, 8 and 10) are left out, as no_trims leaves
+     * them out: they were made for the scene as mastered; and its level 3 block, whose offsets are folded into the
+     * level 1 sent, goes with no offsets. Not in the frames of the menus (cm40_menus). Kept through
+     * dvbridge_dv_restart(): the user's. bright: the curve of the frame made last (12-bit PQ: the knee, the scene's
+     * brightest, the level 1 maximum sent in its place; 0 0 0 where it was not taken up). DVBRIDGE_DV_BRIGHTER_OFF: the
+     * metadata as before, byte for byte. */
+    unsigned brighter;
+    unsigned bright[3];
 };
+#define DVBRIDGE_DV_BRIGHTER_OFF 0
+#define DVBRIDGE_DV_BRIGHTER_HIGHLIGHTS 1
+#define DVBRIDGE_DV_BRIGHTER_MIDTONES 2
 #define DVBRIDGE_DV_L5_PLACED 0
 #define DVBRIDGE_DV_L5_AS_GIVEN 1
 #define DVBRIDGE_DV_L5_NONE 2
@@ -670,7 +694,9 @@ static inline void dvbridge_dv_restart(struct dvbridge_dv *d)
     const unsigned l5_form = d->l5_form;
     const bool level_order = d->level_order, l254_zero = d->l254_zero, l3_neutral = d->l3_neutral;
     const int black_step = d->black_step;
+    const unsigned brighter = d->brighter;
     memset(d, 0, sizeof(*d));
+    d->brighter = brighter;
     d->l5_form = l5_form;
     d->level_order = level_order;
     d->l254_zero = l254_zero;
@@ -933,6 +959,87 @@ static inline void dvbridge_dv_subtitles_let_go(struct dvbridge_dv *d, const cha
     d->sub_held = 0;
 }
 
+/* Hades: more brightness (dvbridge_dv::brighter): whether the scene of this frame is taken up; where it is, its curve
+ * in d->bright (12-bit PQ: the knee K, the scene's brightest S and T, the level 1 maximum sent in place of S) and the
+ * level 1 block sent in place of the video's in l1 (min, max, avg: each value of the scene's level 1, its level 3
+ * folded in, as dvbridge_brighter_code(value, K, S, T) of dvbridge_gl_pack.h, the curve of its pixels). The curve of
+ * "Brighter than mastered" (expand_inverse() of dvbridge_placebo.c), with the display's peak P (cm40_auto_peak_pq):
+ *  - the scene's level 1 as the serializer sends it (Hades' own metadata at most the source display, the average
+ *    within the minimum and the maximum), with the offsets of its level 3 block added as SMPTE ST 2094-10:2021 6.1.6
+ *    to 6.1.9 define them (as dvbridge_level1_effective() reads them), or alone where the sums do not keep
+ *    0 <= min < avg < max <= 1;
+ *  - T and K as dvbridge_brighter_curve_of() of dvbridge_gl_pack.h has them (the same definition as an SDR video
+ *    expanded to HDR under the menus), the mid-tones taken up too with DVBRIDGE_DV_BRIGHTER_MIDTONES, and T at most
+ *    the maximum of the source display as the header sends it (source_max_PQ): the display is never told of a scene
+ *    brighter than the display it was mastered on.
+ * Only a frame of a video (not the menus, cm40_menus) with a level 1 block, with the display's peak known and the
+ * scene above 100 cd/m2 and below that peak and that maximum, and only where T is 2 codes or more above S and S 2 or
+ * more above K, so that the codes of every transport move (dvbridge_brighter_code_of() takes 2 codes of 12-bit PQ to
+ * at least one of any transport); d->reading.bright_none says why not. */
+static inline bool dvbridge_dv_brighter(struct dvbridge_dv *d, const AVDOVIMetadata *m, const AVDOVIColorMetadata *c,
+                                        unsigned l1[3])
+{
+    d->bright[0] = d->bright[1] = d->bright[2] = 0u;
+    if (d->brighter == DVBRIDGE_DV_BRIGHTER_OFF || d->cm40_menus)
+        return false;
+    const AVDOVIDmData *b1 = NULL, *b3 = NULL;
+    for (int i = 0; i < m->num_ext_blocks; i++) {
+        const AVDOVIDmData *e = av_dovi_get_ext(m, i);
+        if (e->level == 1 && !b1)
+            b1 = e;
+        if (e->level == 3 && !b3)
+            b3 = e;
+    }
+    if (!d->cm40_auto_peak_pq) {
+        d->reading.bright_none = "the display's peak is not known";
+        return false;
+    }
+    if (!b1) {
+        d->reading.bright_none = "the frame has no level 1 block";
+        return false;
+    }
+    unsigned mn = b1->l1.min_pq, mx = b1->l1.max_pq, av = b1->l1.avg_pq;
+    if (mn > 4095u || mx > 4095u || av > 4095u || mn > mx)
+        return false; /* (refused by the serializer) */
+    /* (as the level 1 block is sent: Hades' own metadata at most the source display) */
+    if (d->own_metadata) {
+        const unsigned top = c->source_max_pq < 2081 ? 2081 : c->source_max_pq;
+        if (mx > top && mn <= top) {
+            mx = top;
+            if (av > top - 1)
+                av = top - 1;
+        }
+    }
+    if (b3) {
+        const double fmn = mn / 4095.0 + ((int)b3->l3.min_pq_offset - 2048) / 2048.0,
+                     fmx = mx / 4095.0 + ((int)b3->l3.max_pq_offset - 2048) / 2048.0,
+                     fav = av / 4095.0 + ((int)b3->l3.avg_pq_offset - 2048) / 2048.0;
+        if (0.0 <= fmn && fmn < fav && fav < fmx && fmx <= 1.0) {
+            mn = (unsigned)(4095.0 * fmn + 0.5);
+            mx = (unsigned)(4095.0 * fmx + 0.5);
+            av = (unsigned)(4095.0 * fav + 0.5);
+        }
+    }
+    if (av < mn)
+        av = mn;
+    if (av > mx)
+        av = mx;
+    unsigned knee = 0, top = 0;
+    const char *why = dvbridge_brighter_curve_of(d->brighter == DVBRIDGE_DV_BRIGHTER_MIDTONES, mx, av,
+                                                 d->cm40_auto_peak_pq, c->source_max_pq, &knee, &top);
+    if (why) {
+        d->reading.bright_none = why;
+        return false;
+    }
+    d->bright[0] = knee;
+    d->bright[1] = mx;
+    d->bright[2] = top;
+    l1[0] = dvbridge_brighter_code(mn, knee, mx, top);
+    l1[1] = top;
+    l1[2] = dvbridge_brighter_code(av, knee, mx, top);
+    return true;
+}
+
 static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetadata *m, double pts,
                                         int source, unsigned cover)
 {
@@ -1044,6 +1151,9 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
     d->reading.black_l2 = d->reading.black_l8 = d->reading.black_clamped = 0;
     d->reading.black_l2_added = false;
     d->reading.black_l2_none = NULL;
+    d->reading.bright_left_out = 0;
+    d->reading.bright_l3 = false;
+    d->reading.bright_none = NULL;
     /* 6.2.1 table 3: dm_metadata() */
     d->size = 0;
     d->payload[d->size++] = 0; /* reserved_0x00_8bits */
@@ -1145,8 +1255,13 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
     }
     /* Hades: the black step (black_step) on a frame that sends no trims: a level 2 block of its own, after the
      * level 1 block and before every block of a higher level (the level 5 block among them, 6.2.2) */
-    const bool l8_sent = rpu_l8 && !d->cm29_only && !d->no_trims && !d->cm40_dropped;
-    bool black_l2 = d->black_step && (!rpu_l2 || d->no_trims) && !l8_sent && d->cm40_auto_peak_pq;
+    /* Hades: more brightness (brighter): whether the scene of this frame is taken up, its curve and the level 1 block
+     * sent in place of the video's; while it is, the trims of the video are left out, as no_trims leaves them out */
+    unsigned bright_l1[3] = {0u, 0u, 0u};
+    const bool raised = dvbridge_dv_brighter(d, m, c, bright_l1);
+    const bool trims_out = d->no_trims || raised;
+    const bool l8_sent = rpu_l8 && !d->cm29_only && !trims_out && !d->cm40_dropped;
+    bool black_l2 = d->black_step && (!rpu_l2 || trims_out) && !l8_sent && d->cm40_auto_peak_pq;
     for (int i = 0; i < m->num_ext_blocks; i++) {
         const AVDOVIDmData *e = ordered[i];
         unsigned v[7] = {0}, n = 0; /* the values of a block of level 1, 2 or 5, and how many */
@@ -1168,8 +1283,12 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
                 d->reading.skipped_level = e->level;
             continue;
         }
-        if (d->no_trims && (e->level == 2 || e->level == 8 || e->level == 10))
+        if (trims_out && (e->level == 2 || e->level == 8 || e->level == 10)) {
+            /* Hades: (and none while more brightness takes the scene up: they were made for it as mastered) */
+            if (!d->no_trims && (e->level == 2 || (!d->cm29_only && !d->cm40_dropped)))
+                d->reading.bright_left_out++;
             continue; /* Hades: the display is sent no trims */
+        }
         switch (e->level) {
         case 1: /* 6.2.1 table 5: content range */
             DV_REFUSE(!area, "a level 1 block after the level 5 one"); l1++; l12++; n = 3;
@@ -1190,6 +1309,9 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
              * instead of refusing every frame of the shot. */
             if (v[2] < v[0]) v[2] = v[0];
             if (v[2] > v[1]) v[2] = v[1];
+            /* Hades: more brightness (brighter): the scene's level 1 as its pixels are sent, its level 3 folded in */
+            if (raised)
+                memcpy(v, bright_l1, sizeof(bright_l1));
             break;
         case 2: /* trim pass */
             DV_REFUSE(!area, "a level 2 block after the level 5 one"); l12++; n = 7;
@@ -1268,9 +1390,15 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
                 v40_count = d->payload[count_pos];
             }
             uint8_t wire[32]; /* the payload of the block as it goes to the display */
-            const bool kept = e->dvbridge_raw_magic == 0x41424456;
-            const int size = kept ? dvbridge_cm4_wire(e->level, e->dvbridge_original_bytes,
-                                                      e->dvbridge_original_length, wire) : -1;
+            /* Hades: more brightness (brighter): the level 3 block of a scene taken up, whose offsets are folded
+             * into the level 1 sent, goes with none (2048, 2048, 2048, as cm40_default's) */
+            static const uint8_t l3_none[5] = {0x80, 0x08, 0x00, 0x80, 0x00};
+            const bool l3_folded = raised && e->level == 3;
+            const bool kept = l3_folded || e->dvbridge_raw_magic == 0x41424456;
+            const int size = l3_folded ? dvbridge_cm4_wire(3, l3_none, 5, wire)
+                             : kept    ? dvbridge_cm4_wire(e->level, e->dvbridge_original_bytes,
+                                                           e->dvbridge_original_length, wire)
+                                       : -1;
             /* (the level 5 block made for the raster, where the metadata have none, comes after
              * level 4: its room is kept. Before the v4.0 part it is made already.) */
             const unsigned room = DVBRIDGE_DV_MAX_PAYLOAD - (area ? 0 : 13);
@@ -1317,6 +1445,8 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
             d->payload[count_pos]++;
             if (v40)
                 v40_written++;
+            if (l3_folded)
+                d->reading.bright_l3 = true;
             continue;
         }
         case 6: continue; /* level 6 is the static HDR10 metadata: not sent in the tunnel */

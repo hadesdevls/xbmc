@@ -103,6 +103,10 @@ void dvbridge_set_cm40(struct dvbridge_context *context, int mode, unsigned disp
 }
 
 /* (Hades: the values of dvbridge_core.h are those of dvbridge_metadata.h) */
+_Static_assert(DVBRIDGE_BRIGHTER_OFF == DVBRIDGE_DV_BRIGHTER_OFF &&
+                   DVBRIDGE_BRIGHTER_HIGHLIGHTS == DVBRIDGE_DV_BRIGHTER_HIGHLIGHTS &&
+                   DVBRIDGE_BRIGHTER_MIDTONES == DVBRIDGE_DV_BRIGHTER_MIDTONES,
+               "the modes of more brightness");
 _Static_assert(DVBRIDGE_L5_PLACED == DVBRIDGE_DV_L5_PLACED && DVBRIDGE_L5_AS_GIVEN == DVBRIDGE_DV_L5_AS_GIVEN &&
                    DVBRIDGE_L5_NONE == DVBRIDGE_DV_L5_NONE && DVBRIDGE_L5_UNMADE == DVBRIDGE_DV_L5_UNMADE,
                "the forms of the level 5 block");
@@ -123,6 +127,25 @@ void dvbridge_set_black_step(struct dvbridge_context *context, int step)
 {
     if (context)
         context->state.black_step = step < -2048 ? -2048 : step > 2047 ? 2047 : step;
+}
+
+void dvbridge_set_brighter(struct dvbridge_context *context, int mode)
+{
+    if (context)
+        context->state.brighter = mode == DVBRIDGE_BRIGHTER_HIGHLIGHTS || mode == DVBRIDGE_BRIGHTER_MIDTONES
+                                      ? (unsigned)mode
+                                      : DVBRIDGE_DV_BRIGHTER_OFF;
+}
+
+bool dvbridge_brighter_curve(const struct dvbridge_candidate *candidate, unsigned curve[3])
+{
+    if (!curve)
+        return false;
+    curve[0] = curve[1] = curve[2] = 0u;
+    if (!candidate || candidate->state.bright[2] <= candidate->state.bright[1])
+        return false;
+    memcpy(curve, candidate->state.bright, 3 * sizeof(unsigned));
+    return true;
 }
 
 void dvbridge_set_cm40_video(struct dvbridge_context *context, unsigned video, bool menus,
@@ -371,6 +394,11 @@ bool dvbridge_candidate_reading(const struct dvbridge_candidate *candidate,
     reading->black_clamped = r->black_clamped;
     reading->black_l2_added = r->black_l2_added;
     reading->black_l2_none = r->black_l2_none;
+    reading->brighter = (int)candidate->state.brighter;
+    memcpy(reading->bright, candidate->state.bright, sizeof(reading->bright));
+    reading->bright_left_out = r->bright_left_out;
+    reading->bright_l3 = r->bright_l3;
+    reading->bright_none = r->bright_none;
     reading->cm40_auto = candidate->state.cm40_auto && candidate->state.cm40_auto_on;
     reading->cm40_auto_source = candidate->state.cm40_auto_source;
     reading->cm40_auto_revoked = candidate->state.cm40_auto_revoked;

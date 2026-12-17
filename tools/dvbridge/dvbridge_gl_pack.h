@@ -10,7 +10,9 @@
  */
 #ifndef DVBRIDGE_GL_PACK_H
 #define DVBRIDGE_GL_PACK_H
+#include <math.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 struct dvbridge_gl_packer;
 struct dvbridge_gl_packer *dvbridge_gl_packer_create(const char *vertex, const char *fragment);
@@ -60,6 +62,106 @@ static inline unsigned dvbridge_black_lift_code(unsigned y, unsigned black, unsi
  * picture's codes); never that of the packings without metadata (Low-Latency) */
 #define DVBRIDGE_GL_PACKER_BLACK_LIFT 1
 void dvbridge_gl_packer_black_lift(struct dvbridge_gl_packer *packer, unsigned lift);
+/* Hades: more brightness in the pixels of standard (TV-led) output, a choice that is not the most faithful
+ * (videoscreen.hadesdvbrighter): the curve of "Brighter than mastered" (expand_inverse() of dvbridge_placebo.c) on the
+ * luma code y of every pixel of a scene that it takes up, before the black is lifted and before the metadata bit is
+ * put into its chroma (whose scrambling takes this luma, ETSI GS CCM 001 V1.1.1 clause 6.4.2). knee, s and t are the
+ * scene's knee K, its brightest S and the code T that S goes to, the level 1 maximum that the display is sent with it
+ * (dvbridge_brighter_curve() of dvbridge_core.h), as luma codes of the transport (dvbridge_brighter_code_of()). Up to
+ * K, y as it is; from K to S, y + (T - S) ((y - K) / (S - K))^2, which joins y at K with its slope and reaches T at
+ * S; from S on, T, or y itself where y is above T. Integers, so every packer on every GPU makes the same codes: this
+ * function, the shaders of the source transport (dvbridge_source.c, CCM_HELPERS), of pack_gles300.frag and of the
+ * direct way (pack_active_area() of dvbridge_render.c). Never lower (y' >= y), never decreasing, never above the
+ * greater of y and T. t <= s or s <= knee: y. */
+#define DVBRIDGE_BRIGHTER_CODE 1
+static inline unsigned dvbridge_brighter_code(unsigned y, unsigned knee, unsigned s, unsigned t)
+{
+    if (t <= s || s <= knee || y <= knee)
+        return y;
+    if (y >= s)
+        return y > t ? y : t;
+    /* (u (T - S) / d with 4 bits below the code, then times u / d, rounded: within 0.57 code of the curve. Every
+     * product stays below 2^28 for codes of 12 bits.) */
+    const unsigned d = s - knee, u = y - knee, q = 16u * u * (t - s) / d;
+    return y + (q * u + 8u * d) / (16u * d);
+}
+/* Hades: a 12-bit PQ code c (0 to 4095, as level 1 has it) as a luma code of a transport whose code of black is black
+ * and that has scale luma codes from black to PQ 1: black + Round(scale c / 4095). The converted transport and the
+ * direct way: 256 and 3504 (ITU-R BT.2100 narrow range at 12 bits); the source transport: the code of black of the
+ * picture's representation and 4096 over its YCCtoRGB coefficient of luma (T' = YCCtoRGB (YCC - offset), YCC in
+ * units of 2^12) */
+static inline unsigned dvbridge_brighter_code_of(unsigned c, unsigned black, double scale)
+{
+    return black + (unsigned)(scale * c / 4095.0 + 0.5);
+}
+/* Hades: SMPTE ST 2084 (PQ): a level in [0, 1] as cd/m2, and cd/m2 as the nearest 12-bit code (more brightness) */
+static inline double dvbridge_dv_pq_nits(double v)
+{
+    const double m1 = 2610.0 / 16384.0, m2 = 2523.0 / 4096.0 * 128.0, c1 = 3424.0 / 4096.0,
+                 c2 = 2413.0 / 4096.0 * 32.0, c3 = 2392.0 / 4096.0 * 32.0;
+    const double p = pow(v < 0.0 ? 0.0 : v > 1.0 ? 1.0 : v, 1.0 / m2), n = p - c1 > 0.0 ? p - c1 : 0.0;
+    return 10000.0 * pow(n / (c2 - c3 * p), 1.0 / m1);
+}
+static inline unsigned dvbridge_dv_nits_code(double nits)
+{
+    const double m1 = 2610.0 / 16384.0, m2 = 2523.0 / 4096.0 * 128.0, c1 = 3424.0 / 4096.0,
+                 c2 = 2413.0 / 4096.0 * 32.0, c3 = 2392.0 / 4096.0 * 32.0;
+    const double y = pow(nits < 0.0 ? 0.0 : nits > 10000.0 ? 1.0 : nits / 10000.0, m1);
+    return (unsigned)(4095.0 * pow((c1 + c2 * y) / (1.0 + c3 * y), m2) + 0.5);
+}
+/* Hades: the curve of more brightness of a scene, that of "Brighter than mastered" (expand_inverse() of
+ * dvbridge_placebo.c): one definition for a video in standard output (dvbridge_dv_brighter() of dvbridge_metadata.h)
+ * and for an SDR video expanded to HDR under the menus (dvbridge_graphics_range_expanded() of dvbridge_graphics.h).
+ * For a scene whose brightest is S and whose average is A (12-bit PQ codes) on a display whose peak is P (12-bit PQ):
+ *  - T = S + s (P - S) in cd/m2, s the smoothstep of S from 100 to 400 cd/m2: a scene whose brightest is at most
+ *    100 cd/m2, a night or a dark room, is left as it is, and one from 400 cd/m2 on goes to the peak; T at most P
+ *    and at most limit, the maximum of the display the scene was mastered on (what is above it is outside what the
+ *    metadata of the scene describe; 4095: none);
+ *  - K halfway between A (10 cd/m2 at least, S at most) and S in codes, or 10 cd/m2 with midtones (the mid-tones
+ *    taken up too).
+ * NULL where the scene is taken up, its curve in *knee and *top (the codes of its pixels: dvbridge_brighter_code(y,
+ * K, S, T)); where it is not, why: the peak not known (0), S at the peak or above it, S at most 100 cd/m2, S at
+ * limit or above it (or less than 2 codes below it), or a curve that would move its codes by less than 2 (T less
+ * than 2 codes above S or S less than 2 above K; from 2, the codes of every transport move:
+ * dvbridge_brighter_code_of()). */
+static inline const char *dvbridge_brighter_curve_of(bool midtones, unsigned s, unsigned a, unsigned peak,
+                                                     unsigned limit, unsigned *knee, unsigned *top)
+{
+    if (!peak)
+        return "the display's peak is not known";
+    const double s_nits = dvbridge_dv_pq_nits(s / 4095.0), p_nits = dvbridge_dv_pq_nits(peak / 4095.0);
+    if (s_nits >= p_nits - 0.01)
+        return "the scene's brightest is at the display's peak or above it";
+    if (s_nits <= 100.0)
+        return "the scene's brightest is at most 100 cd/m2 (a night or a dark room is left as it is)";
+    double f = (s_nits - 100.0) / 300.0;
+    f = f > 1.0 ? 1.0 : f;
+    f = f * f * (3.0 - 2.0 * f);
+    unsigned t = dvbridge_dv_nits_code(s_nits + f * (p_nits - s_nits));
+    if (t > peak)
+        t = peak;
+    if (t > limit) {
+        t = limit;
+        if (t < s + 2u)
+            return "the scene's brightest is at the maximum of the display it was mastered on (or less than 2 codes "
+                   "below it) or above it";
+    }
+    const unsigned floor10 = dvbridge_dv_nits_code(10.0);
+    unsigned m = a > floor10 ? a : floor10;
+    if (m > s)
+        m = s;
+    const unsigned k = midtones ? floor10 : m + (s - m) / 2u;
+    if (t < s + 2u || s < k + 2u)
+        return "the curve of the scene would move its codes by less than 2";
+    *knee = k;
+    *top = t;
+    return NULL;
+}
+/* Hades: the curve of more brightness of dvbridge_gl_pack() from now on: knee, s, t as luma codes
+ * (dvbridge_brighter_code(); NULL or t <= s: none, the default); never that of the packings without metadata
+ * (Low-Latency) */
+#define DVBRIDGE_GL_PACKER_BRIGHTER 1
+void dvbridge_gl_packer_brighter(struct dvbridge_gl_packer *packer, const unsigned codes[3]);
 /* Hades: Dolby Vision Low-Latency: the same packing, with no metadata in the chroma LSBs (no packet:
  * the picture's own bits), for a picture that is already mapped to the display */
 #define DVBRIDGE_GL_PACK_NO_METADATA 1
