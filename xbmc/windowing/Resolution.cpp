@@ -18,6 +18,7 @@
 #include "utils/StringUtils.h"
 #include "utils/Variant.h"
 #include "utils/log.h"
+#include "windowing/ExactRateElsewhere.h"
 #include "windowing/WinSystem.h"
 #ifdef HAVE_DVBRIDGE
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
@@ -440,6 +441,12 @@ void CResolutionUtils::FindResolutionFromWhitelist(float fps,
               "[WHITELIST] No match for a desktop resolution with double the refresh rate");
   }
 
+  // Hades: without a whitelist of the user, a mode at the frame rate (or twice it) at another size
+  // of the display, before 3:2 pulldown at the width of the menus (ExactRateElsewhere.h)
+  if (FindExactRateElsewhere(fps, width, height, is3D, progressive, nativeDV, video, noWhiteList,
+                             resolution))
+    return;
+
   if (noWhiteList || CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(
           SETTING_VIDEOSCREEN_WHITELIST_PULLDOWN))
   {
@@ -562,6 +569,71 @@ bool CResolutionUtils::KeepWholeMultiple(float fps,
               curr.strMode, curr.fRefreshRate, v.multiple, fps, v.why,
               video == WholeMultipleVideo::HDR10 && q.hdrDepth != WholeMultipleDepth::DEEP ? how : "");
   return v.keep;
+}
+
+bool CResolutionUtils::FindExactRateElsewhere(float fps,
+                                              int width,
+                                              int height,
+                                              bool is3D,
+                                              bool progressive,
+                                              bool nativeDV,
+                                              KODI::WINDOWING::WholeMultipleVideo video,
+                                              bool noWhiteList,
+                                              RESOLUTION& resolution)
+{
+  namespace EXACT = KODI::WINDOWING::EXACT_RATE;
+  auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+  const RESOLUTION_INFO menus =
+      gfx.GetResInfo(CDisplaySettings::GetInstance().GetCurrentResolution());
+  const RESOLUTION_INFO preferred = gfx.GetResInfo(RES_DESKTOP);
+  EXACT::Query q;
+  q.userWhitelist = !noWhiteList;
+  q.nativeDV = nativeDV;
+  q.is3D = is3D;
+  q.video = video;
+  q.progressive = progressive;
+  q.fps = fps;
+  q.videoWidth = width;
+  q.videoHeight = height;
+  q.menusWidth = menus.iScreenWidth;
+  q.menusHeight = menus.iScreenHeight;
+  q.preferredWidth = preferred.iScreenWidth;
+  q.preferredHeight = preferred.iScreenHeight;
+
+  std::vector<RESOLUTION> candidates;
+  gfx.GetAllowedResolutions(candidates);
+  std::vector<EXACT::Mode> modes;
+  modes.reserve(candidates.size());
+  for (const RESOLUTION r : candidates)
+  {
+    const RESOLUTION_INFO info = gfx.GetResInfo(r);
+    modes.push_back(
+        {info.iScreenWidth, info.iScreenHeight, info.fRefreshRate,
+         (info.dwFlags & D3DPRESENTFLAG_MODEMASK) == (menus.dwFlags & D3DPRESENTFLAG_MODEMASK)});
+  }
+  const EXACT::Choice c = EXACT::Find(q, modes);
+  if (c.notLooked)
+  {
+    CLog::Log(LOGDEBUG, "[WHITELIST] Hades: no mode at another size is looked for: {}",
+              c.notLooked);
+    return false;
+  }
+  if (c.index < 0)
+  {
+    CLog::Log(LOGINFO,
+              "[WHITELIST] Hades: the display has no mode at {:.3f} Hz or twice it at any size "
+              "not smaller than the video ({}x{}): Kodi's choice goes on as it was",
+              fps, width, height);
+    return false;
+  }
+  const RESOLUTION chosen = candidates[static_cast<size_t>(c.index)];
+  CLog::Log(LOGINFO,
+            "[WHITELIST] Hades: no mode at {:.3f} fps {}at the size of the video ({}x{}) or the "
+            "width of the menus ({}); {} has it, at {}: chosen",
+            fps, c.multiple == 2 ? "or twice it " : "", width, height, menus.strMode,
+            gfx.GetResInfo(chosen).strMode, EXACT::WhyName(c.why));
+  resolution = chosen;
+  return true;
 }
 
 bool CResolutionUtils::FindResolutionFromOverride(float fps, int width, bool is3D, RESOLUTION &resolution, float& weight, bool fallback)
