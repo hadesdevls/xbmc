@@ -5113,3 +5113,69 @@ msgstr "Mando de la tele: no por este adaptador"
 msgctxt "#54341"
 msgid "This CEC adapter is on {0}, and Kodi's picture is on {1}. The TV sends the keys of its remote to the device on the input you are watching, so they do not reach Kodi through this adapter, and Kodi does not switch the TV's input through it either. For the remote, CEC has to travel on the same cable as the picture: take the picture from the output that has CEC, or put a USB CEC adapter (Pulse-Eight) between the graphics card and the TV. If you connected it this way on purpose, for an AV receiver, nothing needs to change."
 msgstr "Este adaptador CEC está en {0}, y la imagen de Kodi en {1}. La tele envía las teclas de su mando al aparato de la entrada que estás viendo, así que no llegan a Kodi por este adaptador, y Kodi tampoco cambia la entrada de la tele por él. Para el mando, el CEC tiene que ir por el mismo cable que la imagen: saca la imagen por la salida que tiene CEC, o pon un adaptador CEC USB (Pulse-Eight) entre la tarjeta gráfica y la tele. Si lo conectaste así a propósito, para un receptor AV, no hace falta cambiar nada."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, player information: name of the row of the output page that says how the 3D output goes
+msgctxt "#54350"
+msgid "3D"
+msgstr "3D"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: the overview, behind the mode: a frame-packed 3D output (the mode is its raster, 1920x2205)
+msgctxt "#54351"
+msgid "3D frame packing"
+msgstr "3D frame packing"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: the overview, behind the mode: the display told of a top-and-bottom 3D layout
+msgctxt "#54352"
+msgid "3D top-and-bottom"
+msgstr "3D arriba/abajo"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: the overview, behind the mode: the display told of a side-by-side (half) 3D layout
+msgctxt "#54353"
+msgid "3D side-by-side"
+msgstr "3D lado a lado"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: the overview, behind the mode: the eyes drawn split and sent as a 2D picture, the display not told of 3D
+msgctxt "#54354"
+msgid "3D not told"
+msgstr "3D sin avisar"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: row 3D of the output page: frame packing
+msgctxt "#54355"
+msgid "Frame packing: both eyes in full"
+msgstr "Frame packing: los dos ojos completos"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: row 3D of the output page: a top-and-bottom layout that the display is told of (by the mode or the HDMI vendor InfoFrame)
+msgctxt "#54356"
+msgid "Top-and-bottom (half), told to the display"
+msgstr "Arriba/abajo (mitad), avisado a la pantalla"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: row 3D of the output page: a side-by-side layout that the display is told of
+msgctxt "#54357"
+msgid "Side-by-side (half), told to the display"
+msgstr "Lado a lado (mitad), avisado a la pantalla"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: row 3D of the output page: the eyes drawn one above the other, sent as a 2D picture (no 3D mode, or the driver refused frame packing)
+msgctxt "#54358"
+msgid "Over/under, not told: set the display to 3D by hand"
+msgstr "Arriba/abajo, sin avisar: pon la pantalla en 3D a mano"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: row 3D of the output page: the eyes drawn side by side, sent as a 2D picture
+msgctxt "#54359"
+msgid "Side by side, not told: set the display to 3D by hand"
+msgstr "Lado a lado, sin avisar: pon la pantalla en 3D a mano"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: row 3D of the output page: a mode of a 3D layout that Hades does not draw
+msgctxt "#54360"
+msgid "Another 3D layout"
+msgstr "Otra disposición 3D"

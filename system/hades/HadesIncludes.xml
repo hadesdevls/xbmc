@@ -245,6 +245,14 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.primaries),other)">$ADDON[skin.estuary 51855]</value>
 		<value>$ADDON[skin.estuary 51834]</value>
 	</variable>
+	<variable name="HadesOutStereoVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),fp)">$ADDON[skin.estuary 54355]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),tab)">$ADDON[skin.estuary 54356]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),sbs)">$ADDON[skin.estuary 54357]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),overunder)">$ADDON[skin.estuary 54358]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),sidebyside)">$ADDON[skin.estuary 54359]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),other)">$ADDON[skin.estuary 54360]</value>
+	</variable>
 	<variable name="HadesOvAudioOutVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),pcm)">$ADDON[skin.estuary 51821]</value>
 		<value>$VAR[HadesAudioOutVar]</value>
@@ -280,6 +288,14 @@
 	<variable name="HadesOvLinkVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),dv)">$ADDON[skin.estuary 52792]</value>
 		<value>$VAR[HadesOutDepthVar]</value>
+	</variable>
+	<variable name="HadesOvModeVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),fp)">$INFO[Window(Home).Property(hades.out.mode3d)], $ADDON[skin.estuary 54351]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),tab)">$INFO[Window(Home).Property(hades.out.mode3d)], $ADDON[skin.estuary 54352]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),sbs)">$INFO[Window(Home).Property(hades.out.mode3d)], $ADDON[skin.estuary 54353]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),overunder) | String.IsEqual(Window(Home).Property(hades.out.stereo),sidebyside)">$INFO[Window(Home).Property(hades.out.mode3d)], $ADDON[skin.estuary 54354]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),other)">$INFO[Window(Home).Property(hades.out.mode3d)], 3D</value>
+		<value>$INFO[Window(Home).Property(hades.out.mode)]</value>
 	</variable>
 	<variable name="HadesOvSignalVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),dv) + String.IsEqual(Window(Home).Property(hades.dv.transport),lowlatency)">$ADDON[skin.estuary 52861]</value>

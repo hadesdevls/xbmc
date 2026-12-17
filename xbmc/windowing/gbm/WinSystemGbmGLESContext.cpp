@@ -9097,6 +9097,42 @@ std::string ShownModeTextOf(const drmModeModeInfo& mode,
                    : ModeTextOf(mode);
 }
 
+// Hades: the mode of a frame-packed 3D output as the display gets it: the frame of both eyes and the
+// lines between them ("1920x2205 @ 23.976 Hz"; STEREO::ScanoutHeight()), at the refresh rate of the
+// mode, which is that of its 2D timing. The mode as it is where it has no frame packing.
+std::string FramePackedModeTextOf(const drmModeModeInfo& mode, const STEREO::Mode& stereo)
+{
+  if (STEREO::LayoutOf(stereo.flags) != STEREO::Layout::FRAME_PACKING)
+    return ModeTextOf(mode);
+  return KODI::UTILS::ModeText(mode.hdisplay, STEREO::ScanoutHeight(stereo), mode.clock, mode.htotal,
+                               mode.vtotal, (mode.flags & DRM_MODE_FLAG_INTERLACE) != 0,
+                               (mode.flags & DRM_MODE_FLAG_DBLSCAN) != 0, mode.vscan);
+}
+
+// Hades: how the 3D output goes, for the player information (hades.out.stereo; the skin's words for
+// it: HadesOvStereoVar, HadesOutStereoVar): nothing in 2D
+const char* StereoShownCode(STEREO::Shown shown)
+{
+  switch (shown)
+  {
+    case STEREO::Shown::NONE:
+      return "";
+    case STEREO::Shown::FRAME_PACKING:
+      return "fp";
+    case STEREO::Shown::TOP_AND_BOTTOM:
+      return "tab";
+    case STEREO::Shown::SIDE_BY_SIDE_HALF:
+      return "sbs";
+    case STEREO::Shown::OTHER:
+      return "other";
+    case STEREO::Shown::OVER_UNDER_UNTOLD:
+      return "overunder";
+    case STEREO::Shown::SIDE_BY_SIDE_UNTOLD:
+      return "sidebyside";
+  }
+  return "";
+}
+
 // Hades: the zoom to the active area of a Dolby Vision video (videoplayer.hadesactiveareazoom,
 // ActiveAreaZoom.h), in the words of the player information: what it does now, or why it does
 // nothing; empty with the setting off. It reads what the renderer said last (ACTIVEAREA::GetShown()):
@@ -11756,6 +11792,8 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       {"hades.out.connector", ""},
       {"hades.out.driver", ""},
       {"hades.out.mode", ""},
+      {"hades.out.stereo", ""},
+      {"hades.out.mode3d", ""},
       {"hades.out.modeplain", ""},
       {"hades.out.signal", ""},
       {"hades.out.colorspace", ""},
@@ -11892,7 +11930,16 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       // interlaced one
       // (Hades: with VRR following a video at its own rate, the rate of its flips as measured, which
       // the display shows: ShownModeTextOf())
-      info["hades.out.mode"] = ShownModeTextOf(*mode, *this, &modeHz);
+      // (Hades: in frame packing, the raster that the display gets, both eyes and the lines between
+      // them: "1920x2205"; and how the 3D output goes, for the skin: StereoShownCode())
+      const STEREO::Shown shown3d = StereoOutputShown();
+      info["hades.out.mode"] = shown3d == STEREO::Shown::FRAME_PACKING
+                                   ? FramePackedModeTextOf(*mode, m_DRM->GetSelectedStereoMode())
+                                   : ShownModeTextOf(*mode, *this, &modeHz);
+      info["hades.out.stereo"] = StereoShownCode(shown3d);
+      // (... and the mode again where there is a 3D output, which never goes with VRR: the overview
+      // says the mode and the 3D output in one line, HadesOvModeVar)
+      info["hades.out.mode3d"] = shown3d == STEREO::Shown::NONE ? "" : info["hades.out.mode"];
       // (... and without the mark of VRR for the System page, whose VRR row, just above, says it:
       // the mode row there has no room for both)
       std::string plain = info["hades.out.mode"];
