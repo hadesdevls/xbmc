@@ -115,8 +115,8 @@ public:
   //! Dolby Vision Standard (TV-led) with the Dolby vendor InfoFrame, by the rule of the kernel
   //! backends (amdgpu, and i915/xe since linux-9965: the same one): exactly one Dolby VSVDB in
   //! valid EDID blocks, of version 2 with the Standard interface, or of version 1 in its 12-byte
-  //! form with the low-latency field 1 and display management version 4 or later (the metadata
-  //! sent is the one of that version).
+  //! form with the low-latency field 1, of any display management version (Hades: what a display of
+  //! 2 or 3 is sent, see StandardDolbyVisionDmVersion()).
   bool SupportsStandardDolbyVision() const { return m_dolbyVideo.standard; }
   //! The version of the block that advertises Dolby Vision Standard: 1 or 2, 0 without it.
   unsigned int StandardDolbyVisionVersion() const
@@ -138,9 +138,9 @@ public:
   {
     return m_dolbyVideo.standard && m_dolbyVideo.at2160p60;
   }
-  //! Dolby Vision only in an older version, which native output does not implement: a version 0
-  //! block, or a version 1 block for the HDMI 1.4b vendor InfoFrame or with display management
-  //! before version 4.
+  //! Dolby Vision only with the older signalling, the HDMI 1.4b vendor InfoFrame (24 bytes, OUI
+  //! 00-0C-03), which native output does not send: a version 0 block, the 15-byte version 1 block, or
+  //! the 12-byte one with the low-latency field 0.
   bool SupportsLegacyDolbyVisionOnly() const
   {
     return m_dolbyVideo.valid && !m_dolbyVideo.standard && m_dolbyVideo.version < 2;
