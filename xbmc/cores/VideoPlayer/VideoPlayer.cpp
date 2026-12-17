@@ -42,7 +42,9 @@
 #include "cores/VideoPlayer/Interface/InputStreamConstants.h"
 #include "cores/VideoPlayer/Process/ProcessInfo.h"
 #include "cores/VideoPlayer/VideoRenderers/RenderManager.h"
+#include "dialogs/GUIDialogKaiToast.h"
 #include "guilib/GUIComponent.h"
+#include "guilib/GUIUtils.h"
 #include "guilib/StereoscopicsManager.h"
 #include "input/actions/Action.h"
 #include "input/actions/ActionIDs.h"
@@ -1079,6 +1081,31 @@ void CVideoPlayer::UpdateHasVideoAudio()
     m_HasAudio = false;
 }
 
+void CVideoPlayer::RetryAudioOutput()
+{
+  if (!m_audioOutputFailed || !m_audioRetryArmed || !m_audioRetryTimer.IsTimePast())
+    return;
+
+  if (CServiceBroker::GetActiveAE()->HasNoSink())
+  {
+    m_audioRetryTimer.Set(500ms);
+    return;
+  }
+
+  m_audioRetryArmed = false;
+  const int index = m_SelectionStreams.TypeIndexOf(StreamType::AUDIO, m_audioFailedSource,
+                                                   m_audioFailedDemuxerId, m_audioFailedId);
+  if (index < 0)
+    return;
+
+  // the stream is chosen as the user would do it, which puts sound and picture in step
+  CLog::Log(LOGINFO, "CVideoPlayer - the audio engine has a sink again: choosing audio stream {} "
+                     "again (attempt {} of {})",
+            index, m_audioRetries + 1, MAX_AUDIO_RETRIES);
+  m_audioRetries++;
+  m_messenger.Put(std::make_shared<CDVDMsgPlayerSetAudioStream>(index, true));
+}
+
 void CVideoPlayer::OpenDefaultStreams(bool reset)
 {
   // if input stream dictate, we will open later
@@ -1110,7 +1137,7 @@ void CVideoPlayer::OpenDefaultStreams(bool reset)
 
   // open audio stream
   valid = false;
-  if (!m_playerOptions.videoOnly)
+  if (!m_playerOptions.videoOnly && !m_audioOutputFailed)
   {
     PredicateAudioFilter af(m_processInfo->GetVideoSettings().m_AudioStream, m_playerOptions.preferStereo);
     for (const auto& stream : m_SelectionStreams.Get(StreamType::AUDIO, af))
@@ -1381,6 +1408,10 @@ bool CVideoPlayer::IsBetterStream(const CCurrentStream& current, CDemuxStream* s
   if (m_playerOptions.videoOnly && current.type != StreamType::VIDEO)
     return false;
 
+  // nor an audio stream after the audio output failed (see m_audioOutputFailed)
+  if (m_audioOutputFailed && current.type == StreamType::AUDIO)
+    return false;
+
   if(stream->disabled)
     return false;
 
@@ -1440,6 +1471,11 @@ void CVideoPlayer::Prepare()
 {
   // a new file: whether its video is progressive, and its display mode, are chosen again
   m_renderManager.NewFile();
+  // and its audio output is tried from scratch
+  m_audioOutputFailed = false;
+  m_audioOutputNotified = false;
+  m_audioRetries = 0;
+  m_audioRetryArmed = false;
 #ifdef HAVE_DVBRIDGE
   // a new video, before its input and streams open: the display is looked at again and, when it
   // changed, native Dolby Vision output disabled by a failure is tried with it (never during a
@@ -1698,6 +1734,8 @@ void CVideoPlayer::Process()
 
       UpdatePlayState(0);
     }
+
+    RetryAudioOutput();
 
     // handle eventual seeks due to playspeed
     HandlePlaySpeed();
@@ -3448,7 +3486,20 @@ void CVideoPlayer::HandleMessages()
     {
       auto pMsg2 = std::static_pointer_cast<CDVDMsgPlayerSetAudioStream>(pMsg);
 
-      SelectionStream& st = m_SelectionStreams.Get(StreamType::AUDIO, pMsg2->GetStreamId());
+      // The audio output is tried again; from scratch when it is the user who chose the stream.
+      // A choice of RetryAudioOutput() that the events have overtaken (another file, a choice
+      // of the user) is void.
+      const bool retry = pMsg2->IsRetry();
+      const bool voidRetry = retry && !m_audioOutputFailed;
+      m_audioOutputFailed = false;
+      if (!retry)
+      {
+        m_audioOutputNotified = false;
+        m_audioRetries = 0;
+      }
+
+      SelectionStream& st =
+          m_SelectionStreams.Get(StreamType::AUDIO, voidRetry ? -1 : pMsg2->GetStreamId());
       if(st.source != STREAM_SOURCE_NONE)
       {
         if(st.source == STREAM_SOURCE_NAV && m_pInputStream && m_pInputStream->IsStreamType(DVDSTREAM_TYPE_DVD))
@@ -3721,6 +3772,47 @@ void CVideoPlayer::HandleMessages()
         m_CurrentVideo.starttimePending = msg.timestampPending;
       }
       CLog::Log(LOGDEBUG, "CVideoPlayer::HandleMessages - player started {}", msg.player);
+    }
+    else if (pMsg->IsType(CDVDMsg::PLAYER_AUDIO_OUTPUT_FAILED))
+    {
+      // The audio engine has no sink for the audio stream, and has not had one for a while:
+      // nothing of the stream can be played (the audio player drops its frames meanwhile).
+      if (m_CurrentAudio.id >= 0 && m_CurrentVideo.id < 0)
+      {
+        // nothing else to play: end as when a file cannot be played
+        CLog::Log(LOGERROR, "CVideoPlayer - no audio output and no video: playback ends");
+        m_error = true;
+        m_bAbortRequest = true;
+      }
+      else if (m_CurrentAudio.id >= 0)
+      {
+        CLog::Log(LOGWARNING, "CVideoPlayer - no audio output: the audio stream is closed and "
+                              "the video plays without sound");
+        m_audioOutputFailed = true;
+        m_audioFailedSource = m_CurrentAudio.source;
+        m_audioFailedDemuxerId = m_CurrentAudio.demuxerId;
+        m_audioFailedId = m_CurrentAudio.id;
+        // An engine that had accepted the stream has a sink for its own sounds but none for
+        // this stream (another device, a format that the sink refuses): choosing it again would
+        // only interrupt the film. An engine that had no sink at all may get one (the TV or the
+        // receiver is switched on, a cable is plugged in): RetryAudioOutput() waits for that.
+        m_audioRetryArmed = !std::static_pointer_cast<CDVDMsgBool>(pMsg)->m_value &&
+                            m_audioRetries < MAX_AUDIO_RETRIES;
+        m_audioRetryTimer.Set(2s);
+        CloseStream(m_CurrentAudio, false);
+        m_processInfo->ResetAudioCodecInfo();
+        UpdateHasVideoAudio();
+        // a live stream was slowed down for the empty audio queue
+        m_clock.SetSpeedAdjust(0);
+        if (!m_audioOutputNotified)
+        {
+          m_audioOutputNotified = true;
+          CGUIDialogKaiToast::QueueNotification(
+              CGUIDialogKaiToast::Warning,
+              CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(292),
+              CGUIUtils::GetHadesString(39996, 31692), 15000);
+        }
+      }
     }
     else if (pMsg->IsType(CDVDMsg::PLAYER_REPORT_STATE))
     {
@@ -4632,6 +4724,10 @@ bool CVideoPlayer::OpenAudioStream(CDVDStreamInfo& hint, bool reset)
     if (!player->OpenStream(hint))
       return false;
 
+    // what the audio player reported about the stream that this one replaces is void (from the
+    // call above on, it reports nothing more about it)
+    m_messenger.Flush(CDVDMsg::PLAYER_AUDIO_OUTPUT_FAILED);
+
     player->SendMessage(std::make_shared<CDVDMsgBool>(CDVDMsg::GENERAL_PAUSE, m_displayLost), 1);
 
     static_cast<IDVDStreamPlayerAudio*>(player)->SetSpeed(m_streamPlayerSpeed);
@@ -4934,6 +5030,10 @@ bool CVideoPlayer::CloseStream(CCurrentStream& current, bool bWaitForBuffers)
         m_bAbortRequest)
       bWaitForBuffers = false;
     player->CloseStream(bWaitForBuffers);
+
+    // the audio player is stopped: what it reported about its output is void
+    if (current.type == StreamType::AUDIO)
+      m_messenger.Flush(CDVDMsg::PLAYER_AUDIO_OUTPUT_FAILED);
   }
 
   current.Clear();

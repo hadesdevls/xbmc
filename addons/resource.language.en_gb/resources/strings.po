@@ -25339,7 +25339,13 @@ msgstr ""
 
 # 39912 to 39949 are reserved for language formatting
 
-#empty strings from id 39950 to 39996
+#empty strings from id 39950 to 39995
+
+#. Hades: notification when there is no audio output and the video plays without sound; translated in Estuary (#31692)
+#: xbmc/cores/VideoPlayer/VideoPlayer.cpp
+msgctxt "#39996"
+msgid "No audio output could be opened, so the video plays without sound. Check the audio output device in Settings > System > Audio."
+msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesguiwhite"; translated in Estuary (#31690)
 #: system/settings/settings.xml

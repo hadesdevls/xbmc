@@ -1090,3 +1090,9 @@ msgstr "Brillo de la interfaz y los subtítulos en HDR"
 msgctxt "#31691"
 msgid "Brightness of the menus, the OSD and text subtitles while the TV is in HDR10, HLG or Dolby Vision mode, relative to the BT.2408 reference white (100 % = 203 nits, as in Kodi). Image subtitles made in HDR (UHD Blu-ray) keep their own levels. The video is never changed."
 msgstr "Brillo de los menús, el OSD y los subtítulos de texto mientras la TV está en HDR10, HLG o Dolby Vision, respecto al blanco de referencia BT.2408 (100 % = 203 nits, como en Kodi). Los subtítulos de imagen creados en HDR (Blu-ray UHD) conservan su propio nivel. El video nunca cambia."
+
+#: xbmc/cores/VideoPlayer/VideoPlayer.cpp
+#. Notification: there is no audio output and the video plays without sound
+msgctxt "#31692"
+msgid "No audio output could be opened, so the video plays without sound. Check the audio output device in Settings > System > Audio."
+msgstr "No se pudo abrir ninguna salida de audio, así que el video se reproduce sin sonido. Revise el dispositivo de salida de audio en Ajustes > Sistema > Audio."
