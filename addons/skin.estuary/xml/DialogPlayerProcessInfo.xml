@@ -3661,7 +3661,8 @@
 					<ondown>Close</ondown>
 					<onclick>PlayerControl(HadesDVOutput)</onclick>
 					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5556)">5556</onup>
-					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5557)">5557</onup>
+					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5557) + !Control.IsVisible(5562)">5557</onup>
+					<onup condition="Control.IsVisible(5562)">5562</onup>
 					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5555)">5555</onup>
 					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5558)">5558</onup>
 					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5559)">5559</onup>
@@ -3669,11 +3670,39 @@
 					<onup condition="String.IsEmpty(Window(Home).Property(PlayerInfoDialogFocus))">5550</onup>
 					<visible>!String.IsEmpty(Player.Process(videodvoutputchoice))</visible>
 				</control>
+				<!-- Hades: on the Video page, under its column of the video output and above the bar, the upscaler of the
+				     videos of this one's kind (hades.video.upscalerscope: 1080p and above, below 1080p, or animation where
+				     it has a setting of its own). It is the setting of Settings > Player > Videos, for all the videos of
+				     that kind, chosen from a list whose heading says so (PlayerControl(HadesUpscaler)); OK on the Video tab
+				     asks for it too. No column of the page reaches it (skin_check). The button of the output of this video
+				     stays in the bar, as on every page: up from that one comes here, down from here goes to it -->
+				<control type="button" id="5562">
+					<left>615</left>
+					<top>664</top>
+					<width>530</width>
+					<height>56</height>
+					<font>font10</font>
+					<textoffsetx>24</textoffsetx>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textcolor>FFEEF1F6</textcolor>
+					<focusedcolor>FF0D0E12</focusedcolor>
+					<label>$INFO[Window(Home).Property(hades.video.upscalerscope)]</label>
+					<label2>$INFO[Window(Home).Property(hades.video.upscaler)]</label2>
+					<texturefocus colordiffuse="FFFFDEB3">colors/white.png</texturefocus>
+					<texturenofocus colordiffuse="FF15181E">colors/white.png</texturenofocus>
+					<ondown condition="Control.IsVisible(5561)">5561</ondown>
+					<ondown condition="!Control.IsVisible(5561)">Close</ondown>
+					<onclick>PlayerControl(HadesUpscaler)</onclick>
+					<onup>5557</onup>
+					<visible>[String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5557) + !String.IsEmpty(Window(Home).Property(hades.video.upscaler))]</visible>
+				</control>
 
 			<!-- the tabs: left and right choose the page; each sets the page that is shown. The focus is the one block of
 			     the warm light; the tab of the page shown keeps a dark block while the focus is on the button of its
 			     page. OK on the overview or Dolby Vision tab asks for the output of the video, as the button does:
-			     O and OK change the conversion of Dolby Vision. -->
+			     O and OK change the conversion of Dolby Vision. OK on the Video tab asks for the upscaler of the videos
+			     of this one's kind, as the button of that page does. -->
 			<control type="grouplist" id="5550">
 				<right>44</right>
 				<top>18</top>
@@ -3686,9 +3715,11 @@
 				<!-- Down goes to the button of the bar, on every page, where it is shown, and closes the panel where
 				     it is not. Kodi runs every action of a direction whose condition holds and only then moves the
 				     focus (CGUIAction::ExecuteActions(), CGUIWindow::OnMove()): a Close without a condition next to
-				     the move closed the panel before the button had the focus. -->
-				<ondown condition="Control.IsVisible(5561)">5561</ondown>
-				<ondown condition="!Control.IsVisible(5561)">Close</ondown>
+				     the move closed the panel before the button had the focus. On the Video page, down goes first to
+				     the button of its upscaler, above the bar; the conditions exclude each other for the same reason. -->
+				<ondown condition="Control.IsVisible(5562)">5562</ondown>
+				<ondown condition="Control.IsVisible(5561) + !Control.IsVisible(5562)">5561</ondown>
+				<ondown condition="!Control.IsVisible(5561) + !Control.IsVisible(5562)">Close</ondown>
 				<control type="togglebutton" id="5556">
 					<width min="110">auto</width>
 					<height>52</height>
@@ -3743,6 +3774,7 @@
 					<alttexturefocus colordiffuse="FFFFDEB3">colors/white.png</alttexturefocus>
 					<visible>Player.HasVideo</visible>
 					<onfocus>SetProperty(PlayerInfoDialogFocus,5557,Home)</onfocus>
+					<onclick condition="!String.IsEmpty(Window(Home).Property(hades.video.upscaler))">PlayerControl(HadesUpscaler)</onclick>
 				</control>
 				<control type="togglebutton" id="5555">
 					<width min="110">auto</width>
