@@ -9,9 +9,12 @@
 #pragma once
 
 #include "guilib/GUIDialog.h"
+#include "windows/DebugInfoSample.h"
 #ifdef TARGET_POSIX
 #include "platform/posix/PosixResourceCounter.h"
 #endif
+
+#include <string>
 
 class CGUITextLayout;
 
@@ -28,6 +31,9 @@ protected:
   void UpdateVisibility() override;
 private:
   CGUITextLayout *m_layout;
+  //! Hades: when the figures of the system are taken again, and the text of the last ones
+  CDebugInfoSample m_sample;
+  std::string m_systemInfo;
 #ifdef TARGET_POSIX
   CPosixResourceCounter m_resourceCounter;
 #endif
