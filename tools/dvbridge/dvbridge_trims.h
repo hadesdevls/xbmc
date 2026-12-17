@@ -124,10 +124,11 @@
  * 0.277), the farther blocks nothing; with none above, the share (S - T) / (S - Tb) of the nearest below (0.730 for
  * 600 at 1000 cd/m2, measured 0.723 to 0.758; 0.867 for 1000 at 1202, measured 0.883 to 0.922); with none below,
  * the nearest above whole (2000 at 1000 cd/m2: 0.980 to 1.039; for SDR, of blocks for 600 and 1000, that of 600
- * moved the table and that of 1000 nothing). Each share was measured with the other block at 2048; a blend with
- * codes in both blocks was not measured, and nothing is taken from it. The bridge's
+ * moved the table and that of 1000 nothing). Each share was measured with the other block at 2048; with codes in
+ * both blocks the decoder moved the scene by the blend of the two codes (0.99 to 1.06 of it in seven scenes at 1000
+ * and 1202 cd/m2, where the larger share alone, or the nearer block alone, gives 30 to 68 codes less). The bridge's
  * curve, moved so, came nearer to the decoder's tables in each of these scenes (at 1000 and 1202 cd/m2 from 30 to
- * 84 codes rms to the 25 to 28 that the two curves differ by without a clip; for SDR from 60 to 136 to 42 to 114)
+ * 90 codes rms to the 25 to 28 that the two curves differ by without a clip; for SDR from 60 to 136 to 42 to 114)
  * and further in none. A code below 2048 moved the decoder's scene down by the same shares (1.02 to 1.06 of it for
  * the block of the target, 0.34 to 0.44 for one of 100 cd/m2), but the bridge's curve, moved so, went further from
  * the decoder's tables in 15 of 24 scenes (codes of -32 to -256 at 1000 and 1202 cd/m2), as the decoder's curve
@@ -136,8 +137,8 @@
  * bridge's, and the rule of the block for the target took 5 of 10 scenes of two films further from the decoder's
  * picture there, by 0.5 to 2.5 codes), from the first block for the display's target, or else from the blend; a
  * block whose target is not known, two blocks of the nearest target, a source no brighter than the display or than
- * the block above, codes in both blocks of a blend, and a code below 2048 were not measured or went further, and
- * nothing is taken. Of several level 8
+ * the block above, and a code below 2048 were not measured or went further, and nothing is taken. Of several
+ * level 8
  * blocks for the display's peak (to
  * within the one code), the first in the order of the metadata is taken, whatever primaries its level 10 block or
  * its preset gives, and not the nearest to the peak: what the decoder took (measured in 2.0: of two blocks of one

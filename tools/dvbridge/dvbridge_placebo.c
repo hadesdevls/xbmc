@@ -831,7 +831,6 @@ void dvbridge_level1_clip(const void *metadata, size_t bytes, const struct dvbri
     const int n = clip_blocks(metadata, m->peak, block, weight);
     /* one 12-bit PQ code of the scene's peak for each code of a clip trim, by its share */
     double add = 0.0;
-    int coded = 0;
     for (int i = 0; i < n; ++i) {
         const unsigned code = block[i]->l8.clip_trim;
         /* the one gate of the sign: codes from 2048 up, the side that took the mapping nearer to the decoder's
@@ -839,12 +838,8 @@ void dvbridge_level1_clip(const void *metadata, size_t bytes, const struct dvbri
          * (fewer than 13 bytes) */
         if (code < DVBRIDGE_TRIM_NEUTRAL || code > 4095)
             return;
-        coded += code != DVBRIDGE_TRIM_NEUTRAL;
         add += weight[i] * ((double)code - DVBRIDGE_TRIM_NEUTRAL) / 4095.0;
     }
-    /* of a blend, the code of one block with the other at 2048, as measured; codes in both were not measured */
-    if (coded > 1)
-        return;
     /* the peak never past 4095 (a scene already there: none) */
     const double room = 1.0 - (double)level1->max;
     if (add == 0.0 || !(room > 0.0))
