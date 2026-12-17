@@ -675,7 +675,10 @@ bool CTCPServer::CTCPClient::SetAnnouncementFlags(int flags)
 
 void CTCPServer::CTCPClient::Send(const char *data, unsigned int size)
 {
-  if (m_disconnecting)
+  // A notification, or a batch of them, has no answer: MethodCall() returns an empty one, and
+  // there is nothing to write. Queued, it would go to send() with no bytes, whose 0 is taken for
+  // a failed write and drops a connection the client still uses.
+  if (size == 0 || m_disconnecting)
     return;
 
   {
