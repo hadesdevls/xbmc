@@ -1965,6 +1965,14 @@ bool CDVBridgeGLES::PrepareTunnel(const Layer& base,
   // (the raster of the output: the bridge refuses any other size)
   const bool drawn = dvbridge_render_plain(m_renderer, &bl.frame, &plain, view, 3840, 2160);
   LogNotes();
+  // Hades: the same picture drawn again, taken as its frame before made it (said once)
+  if (drawn && dvbridge_render_reused(m_renderer) && !m_reusedSaid)
+  {
+    m_reusedSaid = true;
+    CLog::Log(LOGINFO, "DVBridge: a picture of HDR over the tunnel drawn again (a pause with the OSD, "
+                       "for example) takes what its frame before made of it: it is not drawn again (the "
+                       "same bytes; the guard of the tunnel does not time such frames; video/dvreuse)");
+  }
   dvbridge_gl_frame_release(&bl);
   if (!drawn)
   {
