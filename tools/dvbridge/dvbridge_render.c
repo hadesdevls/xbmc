@@ -4575,6 +4575,50 @@ bool dvbridge_render_reference(struct dvbridge_renderer *ref, const struct dvbri
     return ok && glGetError() == GL_NO_ERROR;
 }
 
+bool dvbridge_render_aside(struct dvbridge_renderer *aside, const struct dvbridge_renderer *main,
+                           const struct pl_frame *source, const void *metadata, size_t bytes,
+                           const struct dvbridge_plain *plain, double pts, double el_pts,
+                           const struct dvbridge_hdr10_mapping *mapping, struct dvbridge_view view,
+                           int width, int height)
+{
+    /* (a renderer of dvbridge_renderer_create_hdr10(): no transport picture) */
+    if (!aside || !main || aside == main || aside->rgb || aside->tunnel)
+        return false;
+    /* what of main chooses another picture on purpose, as dvbridge_render_reference() takes it: the
+     * fidelity step-down level, the composer and its MMR table and the gamut table (the transfer of the
+     * base layer is the picture's, the caller's); Low-Latency is a way of native output, which this
+     * never is */
+    aside->step = main->step;
+    aside->legacy_composer = main->legacy_composer;
+    aside->mmr_table = main->mmr_table;
+    aside->gamut_asked = main->gamut_asked;
+    aside->gamut_fine_failed = main->gamut_fine_failed;
+    aside->low_latency = false;
+    /* one texture of its own (its picture is read once, by what is queued after this render, and never shown
+     * again): drawn over each time, no second one made to keep the one before */
+    aside->hdr10_whole = false;
+    /* the picture as it would go out with the mapping given: main's 3D LUT and upscaler too, unless
+     * main found that this GPU does not draw them; the picture as composed: neither */
+    const bool mapped = mapping && mapping->enabled;
+    const struct dvbridge_lut *lut = mapped ? main->lut : NULL;
+    if (aside->lut != lut)
+        dvbridge_render_set_lut(aside, lut);
+    aside->lut_failed = mapped && main->lut_failed;
+    const struct dvbridge_upscaler *upscaler = mapped ? main->upscaler : NULL;
+    if (aside->upscaler != upscaler)
+        dvbridge_render_set_upscaler(aside, upscaler);
+    aside->upscale_failed = mapped && main->upscale_failed;
+    aside->upscale_uncomposed = mapped && main->upscale_uncomposed;
+    /* (set where it changed: a mapping set makes its gamut table ahead) */
+    if (mapped ? !aside->hdr10_mapping.enabled || !dvbridge_hdr10_mapping_same(&aside->hdr10_mapping, mapping)
+               : aside->hdr10_mapping.enabled) {
+        if (!dvbridge_render_hdr10_mapping(aside, mapped ? mapping : NULL))
+            return false;
+    }
+    return plain ? dvbridge_render_plain(aside, source, plain, view, width, height)
+                 : dvbridge_render_hdr10(aside, source, metadata, bytes, pts, el_pts, view, width, height);
+}
+
 /* Hades: what dvbridge_render_warm() keeps of the renderer while it draws */
 struct kept_state {
     struct dvbridge_candidate *pending;

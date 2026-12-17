@@ -594,6 +594,33 @@ public:
                     int width,
                     int height,
                     unsigned int serial);
+  //! Hades: a picture drawn aside for the video analyser (DrawAside()): a texture of RGB whose channels are
+  //! 10-bit codes in full range, its first row the top
+  struct AsidePicture
+  {
+    unsigned int texture = 0;
+    int width = 0;
+    int height = 0;
+  };
+  //! Hades: the picture that PrepareConversion() (metadata given), PreparePlain() (plain given) or native
+  //! output drew last, drawn again aside for the video analyser by a renderer of its own
+  //! (dvbridge_render_aside(), with what of this bridge's renderer chooses another picture on purpose): with
+  //! mapping nullptr, as composed (of Dolby Vision, the reconstruction alone: BT.2020, PQ); else mapped as
+  //! mapping says (the settings saved, where a picture profile changed them), with this bridge's 3D LUT and
+  //! upscaler. view and the size as for PrepareConversion(); the place of the picture is the whole of it
+  //! where view's destination is. Each of the two kinds keeps its renderer until DropAside(). Nothing of
+  //! the bridge's own pictures changes. false: none was drawn.
+  bool DrawAside(const Layer& base,
+                 const AVFrame* enhancement,
+                 const CDVMetadataBuffer* metadata,
+                 const dvbridge_plain* plain,
+                 dvbridge_view view,
+                 int width,
+                 int height,
+                 const dvbridge_hdr10_mapping* mapping,
+                 AsidePicture& picture);
+  //! Hades: lets go of the renderers of DrawAside() (the video analyser closed, or the bridge goes)
+  void DropAside();
   //! Hades: the upscaler of the pictures that PreparePlain() draws (dvbridge_upscale.h,
   //! videoplayer.hadesupscaler*), after InitializeConversion(); (V11) or, on the bridge of native output, of
   //! the pictures of Dolby Vision that it draws larger than they are: its shaders loaded from Kodi's system
@@ -801,6 +828,9 @@ private:
   dvbridge_renderer* m_renderer = nullptr;
   //! Hades: the upscaler of PreparePlain() or of native output (SetUpscaler()), freed before the GPU it is of
   dvbridge_upscaler m_upscaler{};
+  //! Hades: the renderers of DrawAside(), made when it is first asked: the picture as composed, and as
+  //! another mapping maps it (destroyed before the upscaler and the 3D LUT that they may draw with)
+  std::array<dvbridge_renderer*, 2> m_aside{};
   //! Hades: the 3D LUT of the display (SetLut()); the caller's
   const dvbridge_lut* m_lut = nullptr;
   dvbridge_gl_packer* m_packer = nullptr;

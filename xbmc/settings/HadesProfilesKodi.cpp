@@ -293,6 +293,8 @@ std::shared_ptr<const Decision> DecisionOf(unsigned int video)
 
 std::optional<int> Override(const char* setting, unsigned int video)
 {
+  if (video == SETTINGS_SAVED)
+    return std::nullopt;
   std::unique_lock lock(g_lock);
   for (const Kept& k : g_kept)
     if (k.decision && k.video == video)

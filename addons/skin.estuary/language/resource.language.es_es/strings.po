@@ -3848,6 +3848,48 @@ msgctxt "#57803"
 msgid "AMD graphics through a passive DisplayPort to HDMI adaptor (DP++) only. Off (the default): a video of more than 8 bits per colour goes out at 8 bits, with the dithering of the driver, as the menus and 8-bit videos do: deep colour through such adaptors left some displays without a picture. On: it goes out at the deepest colour that the display and the adaptor declare. HDR is not changed. Where \"Maximum bit depth\" has a value, that value decides. Applies with the next change of mode or the next video."
 msgstr "Solo gráficos AMD a través de un adaptador pasivo de DisplayPort a HDMI (DP++). Desactivado (lo predeterminado): un vídeo de más de 8 bits por color sale a 8 bits, con el difuminado del controlador, como los menús y los vídeos de 8 bits: el color profundo a través de esos adaptadores dejó algunas pantallas sin imagen. Activado: sale con el color más profundo que declaran la pantalla y el adaptador. El HDR no cambia. Donde \"Profundidad máxima de bits\" tiene un valor, decide ese valor. Se aplica con el siguiente cambio de modo o el siguiente vídeo."
 
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+#. Hades (2.0): the analyser: the input of Dolby Vision that Hades maps, the picture as composed (before its mapping) (core #63250)
+msgctxt "#57840"
+msgid "Input (composed)"
+msgstr "Entrada (compuesta)"
+
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+#. Hades (2.0): the analyser: the picture as the settings saved would map it, where the picture profile changes them (core #63251)
+msgctxt "#57841"
+msgid "Without the profile"
+msgstr "Sin el perfil"
+
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+#. Hades (2.0): the analyser: how much the picture profile changes the light ({0} the peak, {1} the average, signed) (core #63252)
+msgctxt "#57842"
+msgid "The profile changes the peak by {0} % and the average by {1} %"
+msgstr "El perfil cambia el pico un {0} % y la media un {1} %"
+
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+#. Hades (2.0): the analyser: the picture profile gives the values that are saved (core #63253)
+msgctxt "#57843"
+msgid "Without the profile: the same picture (the profile gives the saved values)"
+msgstr "Sin el perfil: la misma imagen (el perfil da los valores guardados)"
+
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+#. Hades (2.0): the analyser: the picture profile changes only how the scenes are measured, which a comparison cannot undo (core #63254)
+msgctxt "#57844"
+msgid "Without the profile: not measured (the profile changes how scenes are measured)"
+msgstr "Sin el perfil: no se mide (el perfil cambia cómo se miden las escenas)"
+
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+#. Hades (2.0): the analyser: the comparison keeps the scenes as the picture profile measures them (core #63255)
+msgctxt "#57845"
+msgid "Compared with the profile's measurement of the scenes"
+msgstr "Comparado con la medida de las escenas del perfil"
+
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+#. Hades (2.0): the analyser: Low-Latency, which Hades maps to the display (core #63256)
+msgctxt "#57846"
+msgid "Dolby Vision Low-Latency: measured as it is sent; Hades maps it to the display"
+msgstr "Dolby Vision Low-Latency: se mide tal como se envía; Hades lo mapea a la pantalla"
+
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information (converteroff)
 msgctxt "#52905"

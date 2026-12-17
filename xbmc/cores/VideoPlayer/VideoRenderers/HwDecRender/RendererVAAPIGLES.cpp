@@ -23,6 +23,7 @@
 #include "utils/log.h"
 #ifdef HAVE_DVBRIDGE
 #include "ServiceBroker.h"
+#include "cores/VideoPlayer/VideoRenderers/HadesScopesGL.h"
 #include "windowing/gbm/WinSystemGbmGLESContext.h"
 #include <algorithm>
 #include <chrono>
@@ -608,6 +609,43 @@ bool CRendererVAAPIGLES::WidenForBridge(int idx, CDVBridgeGLES::Layer& layer)
   for (int p = 0; p < 3; ++p)
     layer.planes[p] = widened[p];
   return true;
+}
+
+bool CRendererVAAPIGLES::ScopesPlanes(HADES_SCOPES::InputSource& in) const
+{
+  // Hades: for the video analyser, the textures of UploadTexture(): a picture copied into Kodi's NV12
+  // textures (UploadNV12Texture(): CbCr in GL_LUMINANCE_ALPHA), or the decoder's surface imported as
+  // two (Y in GL_R8 or GL_R16, CbCr in GL_RG8 or GL_RG16, a value of more than 8 bits in the high bits
+  // of its 16: GetShaderFormat()); 4:2:0 only, not the packed surfaces of 4:2:2 and 4:4:4
+  in.planar = false;
+  if (!m_isVAAPIBuffer)
+  {
+    in.crAlpha = true;
+    in.storage = 8;
+    in.format.depth = 8;
+    return true;
+  }
+  switch (m_vaapiFourcc)
+  {
+    case VA_FOURCC_NV12:
+      in.storage = in.format.depth = 8;
+      return true;
+    case VA_FOURCC_P010:
+      in.storage = 16;
+      in.shift = 6;
+      in.format.depth = 10;
+      return true;
+    case VA_FOURCC_P012:
+      in.storage = 16;
+      in.shift = 4;
+      in.format.depth = 12;
+      return true;
+    case VA_FOURCC_P016:
+      in.storage = in.format.depth = 16;
+      return true;
+    default:
+      return false;
+  }
 }
 #endif
 

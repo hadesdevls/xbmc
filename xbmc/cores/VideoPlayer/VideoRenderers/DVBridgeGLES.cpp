@@ -378,6 +378,8 @@ CDVBridgeGLES::~CDVBridgeGLES()
   dvbridge_gl_packer_destroy(m_packer);
   dvbridge_gl_copier_destroy(m_copier);
   dvbridge_gl_eos_destroy(m_eos);
+  // Hades: the renderers of the pictures drawn aside for the video analyser, then the bridge's own
+  DropAside();
   dvbridge_renderer_destroy(m_renderer);
   // Hades: the upscaler's shaders, of this GPU (after the renderer that drew with them)
   dvbridge_upscale_free(&m_upscaler);
@@ -3082,6 +3084,104 @@ bool CDVBridgeGLES::PreparePlain(const Layer& base,
   m_convertDrawn = true;
   m_convertDrawnNow = !dvbridge_render_reused(m_renderer);
   return true;
+}
+
+bool CDVBridgeGLES::DrawAside(const Layer& base,
+                              const AVFrame* enhancement,
+                              const CDVMetadataBuffer* metadata,
+                              const dvbridge_plain* plain,
+                              dvbridge_view view,
+                              int width,
+                              int height,
+                              const dvbridge_hdr10_mapping* mapping,
+                              AsidePicture& picture)
+{
+  picture = AsidePicture{};
+  if (!m_gl || !m_renderer || (metadata ? !metadata->Data() : !plain) || width <= 0 || height <= 0)
+    return false;
+  dvbridge_renderer*& aside = m_aside[mapping ? 1 : 0];
+  if (!aside)
+  {
+    // (its pictures kept as 10-bit codes in full range: what the analyser reads, a quarter of the
+    // memory of floats)
+    aside = dvbridge_renderer_create_hdr10(m_gl->gpu, m_log);
+    if (aside && !dvbridge_render_hdr10_store(aside, 1023, false))
+    {
+      dvbridge_renderer_destroy(aside);
+      aside = nullptr;
+    }
+    if (!aside)
+      return false;
+  }
+  // Kodi goes on drawing its frame after this
+  const CKeptGLState kept;
+  TakeStaleGLErrors("a picture is drawn aside for the video analyser");
+  dvbridge_gl_frame bl{}, el{};
+  if (!dvbridge_gl_frame_import(&bl, m_gl->gpu, base.layout, base.width, base.height, base.planes,
+                                base.chroma))
+    return false;
+  // the enhancement layer as PrepareConversion() takes it: one whose residual the metadata does not
+  // reconstruct is not imported, and one that cannot be had is left out
+  dvbridge_dmabuf imported{};
+  bool mappedLayer = false;
+  bool layered = false;
+  double elPts = std::numeric_limits<double>::quiet_NaN();
+  if (metadata && enhancement)
+  {
+    dvbridge_color residual{};
+    const bool unused =
+        dvbridge_map_color(&residual, metadata->Data(), metadata->Size(), true, nullptr) &&
+        !residual.dovi.nlq_active;
+    if (!unused)
+    {
+      if (!m_layerCache)
+        m_layerCache = dvbridge_dmabuf_cache_create();
+      mappedLayer = dvbridge_dmabuf_import_cached(m_layerCache, &imported, enhancement);
+      if (mappedLayer)
+        layered = dvbridge_gl_frame_import(&el, m_gl->gpu, imported.layout, enhancement->width,
+                                           enhancement->height, imported.planes,
+                                           enhancement->chroma_location);
+      if (layered)
+      {
+        bl.frame.enhancement_layer = &el.frame;
+        elPts = static_cast<double>(enhancement->pts);
+      }
+    }
+  }
+  // (the transfer of its base layer, as PrepareConversion() sets it on the bridge's renderer)
+  if (metadata)
+    dvbridge_render_set_base_transfer(aside, base.baseTransfer);
+  const bool drawn = dvbridge_render_aside(
+      aside, m_renderer, &bl.frame, metadata ? metadata->Data() : nullptr,
+      metadata ? metadata->Size() : 0, metadata ? nullptr : plain, base.pts, elPts, mapping, view,
+      width, height);
+  if (layered)
+    dvbridge_gl_frame_release(&el);
+  if (mappedLayer)
+    dvbridge_dmabuf_release(&imported);
+  dvbridge_gl_frame_release(&bl);
+  const pl_tex texture = drawn ? dvbridge_render_hdr10_texture(aside) : nullptr;
+  if (!texture)
+  {
+    // (libplacebo keeps what failed turned off until its errors are reset)
+    dvbridge_renderer_recover(aside);
+    return false;
+  }
+  picture.texture = pl_opengl_unwrap(m_gl->gpu, texture, nullptr, nullptr, nullptr);
+  picture.width = texture->params.w;
+  picture.height = texture->params.h;
+  return picture.texture != 0;
+}
+
+void CDVBridgeGLES::DropAside()
+{
+  for (dvbridge_renderer*& aside : m_aside)
+  {
+    if (aside && m_gl)
+      TakeStaleGLErrors("the pictures drawn aside for the video analyser are let go");
+    dvbridge_renderer_destroy(aside);
+    aside = nullptr;
+  }
 }
 
 void CDVBridgeGLES::SetLut(const dvbridge_lut* lut)
