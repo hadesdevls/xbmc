@@ -2987,10 +2987,11 @@
           </constraints>
           <dependencies>
             <dependency type="enable">
-              <or>
+              <!-- Hades: AND, as Kodi PR 29073 has it: with one monitor there is nothing to choose -->
+              <and>
                 <condition on="property" name="SupportsScreenMove" />
                 <condition on="property" name="HasMultipleMonitors" />
-              </or>
+              </and>
             </dependency>
             <dependency type="update" setting="videoscreen.screenmode" />
           </dependencies>
