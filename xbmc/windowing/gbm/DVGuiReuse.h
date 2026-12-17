@@ -158,6 +158,8 @@ public:
     unsigned int overlays = 0; //!< ... because of subtitles or debug information alone
     unsigned int capture = 0; //!< ... because a capture waited for the frame
     unsigned int passesSkipped = 0; //!< GUI passes left out (drawn directly or not)
+    unsigned int scissored = 0; //!< composites of the GUI drawn under rectangles of the tile mask
+    unsigned int rects = 0; //!< ... and the rectangles of them
     int window = -1; //!< the window or dialog that was on top when the line was taken
   };
 
@@ -180,6 +182,13 @@ public:
 
   //! The pass of a frame was left out
   void Skipped() { ++m_counts.passesSkipped; }
+
+  //! The composite of a frame was drawn under that many scissor rectangles
+  void Scissored(unsigned int rects)
+  {
+    ++m_counts.scissored;
+    m_counts.rects += rects;
+  }
 
   //! The reason that the last ask said no, told once when it changes (empty: nothing to tell)
   //! (an ask is made once a frame: a reason that lasts is not told again)
@@ -231,6 +240,11 @@ public:
           "left out), " + std::to_string(c.overlays) +
           " with subtitles or debug information only, " + std::to_string(c.capture) +
           " for a capture (the window on top: " + std::to_string(c.window) + ")";
+      if (c.scissored)
+        s += "; " + std::to_string(c.scissored) + " composites of the GUI drawn under " +
+             std::to_string(c.rects) +
+             " scissor rectangles of the tile mask (the same quad, only where the GUI reaches; "
+             "video/dvguiscissor)";
     }
     else if (c.passesSkipped)
       s = "; " + std::to_string(c.passesSkipped) + " GUI passes left out";
