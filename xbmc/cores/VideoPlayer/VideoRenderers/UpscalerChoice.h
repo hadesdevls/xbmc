@@ -115,6 +115,39 @@ inline int Choose(const Settings& s, int width, int height, bool animation, floa
   return hd ? s.hd : s.sd;
 }
 
+//! Whether two sets of the settings are the same
+inline bool SameSettings(const Settings& a, const Settings& b)
+{
+  return a.hd == b.hd && a.sd == b.sd && a.anime == b.anime && a.fast == b.fast;
+}
+
+//! (2.0) A change of the settings while a video plays whose upscaler is handed over without setting its output up
+//! again (native Dolby Vision: CLinuxRendererGLES::FollowNativeUpscaler()): the upscaler that the settings now give
+//! the video, or -1 where nothing is to be handed over. Nothing where no setting changed: a change of anything else
+//! while it plays (its rate, the place on the screen, a failure) is no change of its upscaler. Nothing where the
+//! settings now give it the upscaler that it was given (given, with the settings before). Else what Choose() gives it
+//! with the settings now (as a configuration now would: its size, animation or not, its rate), and which setting gave
+//! it.
+inline int ChangedForVideo(const Settings& before,
+                           int given,
+                           const Settings& now,
+                           int width,
+                           int height,
+                           bool animation,
+                           float fps,
+                           From* from = nullptr)
+{
+  if (SameSettings(before, now))
+    return -1;
+  From f = From::HD;
+  const int method = Choose(now, width, height, animation, fps, &f);
+  if (method == given)
+    return -1;
+  if (from)
+    *from = f;
+  return method;
+}
+
 //! Whether the shaders of the upscaler run for a picture of that size drawn at that size: their own
 //! conditions (the //!WHEN lines of their files, which libplacebo evaluates), in width and in height.
 //! RAVU: the luma less than 0.707106 of the output (drawn more than 1.414 times its size); FSRCNNX:
