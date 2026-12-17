@@ -486,6 +486,11 @@ private:
   bool m_guiFboAttachDepth{false};
   // True when the GUI FBO is empty (no draws this frame); CompositeGui skips composite when true.
   bool m_guiFboClean{false};
+  //! Hades: the elements that the GUI pass of this frame drew into the FBO, counted where it ends
+  //! (EndGuiComposite()): GetGUIElementCount() is the count of the whole frame, and at
+  //! CompositeGui() it also counts what RenderEx() drew since onto the window's buffer (the bitmap
+  //! subtitles of an HDR video, OVERLAY::CRenderer::RenderHDROverlays())
+  unsigned int m_guiPassElements{0};
   // Whether the GUI render pass will run this frame; set by BeginGuiComposite.
   bool m_guiWillRender{true};
   //! Hades: the GUI pass of this frame is left out and its GUI is the FBO of the frame before
