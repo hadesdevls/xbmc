@@ -68,6 +68,16 @@ public:
   //! A level 1 block can be made of the HDR10+ metadata of a payload of AccessUnit::t35
   static bool MakesLevel1(const std::vector<uint8_t>& t35);
 
+  //! Hades: an access unit that Judge() would take but for its statistics: a picture, nothing of
+  //! Dolby Vision, HDR10+ metadata from which no level 1 block can be made, BT.2020 PQ, the
+  //! luminance of its mastering display known. A stream whose HDR10+ metadata are of this kind in
+  //! all of the access units looked at is sent as Dolby Vision all the same, measured from the
+  //! picture where its HDR10+ metadata give no level 1 block (CDVHdr10PlusFill), as HDR10 measured
+  //! as Dolby Vision is: until now it was not sent as Dolby Vision at all.
+  static bool WithoutStatistics(const AccessUnit& unit,
+                                const AVCodecParameters* parameters,
+                                bool containerMastering);
+
   //! Hades: HDR10 measured as Dolby Vision (videoscreen.hadesdvfromhdr10): an access unit with a
   //! picture and nothing of Dolby Vision or HDR10+, of BT.2020 PQ, with the luminance of the mastering
   //! display known (the source range of the metadata). The probe goes on over the next packets: one
