@@ -135,6 +135,16 @@ struct dvbridge_dv {
      * (cm40_dropped); a frame whose payload has no room for it goes out without it. Kept from one stream
      * to the next (dvbridge_dv_restart()), as no_trims. */
     bool cm40_default;
+    /* Hades: refresh_all, every frame is sent as the first picture of a scene (scene_refresh_flag 1),
+     * whatever its RPU says (dvbridge_set_refresh_all(); advancedsettings.xml, video/dvscenerefreshall).
+     * A comparison on a display, off by default. ETSI GS CCM 001 V1.1.1 6.2.2 has the flag say that the
+     * picture "is the first picture of a scene": the display starts its mapping again from that frame's
+     * metadata, without the filtering over time that it applies between the frames of a scene. A
+     * licensed player passes the flag of the RPU, as the serializer does without this switch; with it, a
+     * display's mapping follows each frame on its own, and what a display shows then is only seen on it.
+     * A repeated frame keeps its flag (1 here as well). Kept from one stream to the next
+     * (dvbridge_dv_restart()), as no_trims. */
+    bool refresh_all;
     /* Hades: cm40_auto, cm40_default decided once a stream (videoscreen.hadesdvcm40 automatic,
      * dvbridge_set_cm40()): with the first frame that is made, on where its RPU has no v4.0 part and its
      * mastering display (source_max_pq) is brighter than the display (cm40_auto_peak_pq, its peak as a
@@ -507,7 +517,7 @@ static inline void dvbridge_dv_restart(struct dvbridge_dv *d)
 {
     const unsigned id = d->id;
     const bool no_trims = d->no_trims, cm40_default = d->cm40_default, cm40_auto = d->cm40_auto,
-               cm40_auto_no_trims = d->cm40_auto_no_trims;
+               cm40_auto_no_trims = d->cm40_auto_no_trims, refresh_all = d->refresh_all;
     const unsigned cm40_auto_peak_pq = d->cm40_auto_peak_pq;
     /* (Hades: the decision of the automatic choice is of the video, not of the stream of native output) */
     const bool cm40_auto_decided = d->cm40_auto_decided, cm40_auto_on = d->cm40_auto_on,
@@ -537,6 +547,7 @@ static inline void dvbridge_dv_restart(struct dvbridge_dv *d)
     d->cm40_menus = cm40_menus;
     d->id = id;
     d->no_trims = no_trims;
+    d->refresh_all = refresh_all;
     d->cm40_default = cm40_default;
     d->cm40_auto = cm40_auto;
     d->cm40_auto_no_trims = cm40_auto_no_trims;
@@ -703,9 +714,10 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
     /* 6.2.1 table 3: dm_metadata() */
     d->size = 0;
     d->payload[d->size++] = 0; /* reserved_0x00_8bits */
-    /* scene_refresh_flag (6.2.2): the last frame's for a repeat, 1 where the scene is refreshed,
-     * else the RPU's */
-    d->payload[d->size++] = (uint8_t)(repeat ? d->previous[1] : refresh ? 1 : c->scene_refresh_flag);
+    /* scene_refresh_flag (6.2.2): the last frame's for a repeat, 1 where the scene is refreshed
+     * (Hades: and in every frame with refresh_all), else the RPU's */
+    d->payload[d->size++] =
+        (uint8_t)(repeat ? d->previous[1] : refresh || d->refresh_all ? 1 : c->scene_refresh_flag);
     int matrix[] = {9574,0,13802,9574,-1540,-5348,9574,17610,0};
     int lms[] = {7222,8771,390,2654,12430,1300,0,422,15962};
     unsigned offsets[] = {16777216, 134217728, 134217728}, depth = 12, space = 0;
