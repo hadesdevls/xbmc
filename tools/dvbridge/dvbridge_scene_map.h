@@ -21,7 +21,12 @@
  *   measured, with the pictures of it already measured ahead;
  * - within a scene it never falls, and it rises on the picture that brings a brighter light, at once: to the
  *   brightest of the scene up to that picture, so that the light is not brought to the display's peak while the
- *   mapping catches up (its detail lost), nor the picture changed before the light is there;
+ *   mapping catches up (its detail lost);
+ * - where that light is measured ahead (the pictures queued for presentation, dvbridge_measured_l1::ahead_max_pq),
+ *   the rise is shared out over the pictures up to it, an equal part on each, and the light's own picture takes the
+ *   last part: no step as large as the whole rise, which at a dim display moved the curve by more than 1 Delta E
+ *   ITP from one picture to the next (the pictures before the light are mapped a little more compressed than they
+ *   need, never more than the light needs);
  * - it is never above what the static metadata map from (the peak of the mastering display, or MaxCLL without it,
  *   as libplacebo takes them: pl_color_space_nominal_luma_ex()): the colourist saw nothing brighter, and a mapping
  *   from above it would compress what the display can show more than the static metadata do;
@@ -36,6 +41,8 @@
 extern "C" {
 #endif
 
+#define DVBRIDGE_SCENE_MAP_AHEAD_MAX 8
+
 /* What is known of the picture presented now */
 struct dvbridge_scene_map_picture {
     bool measured;         /* a level 1 of measurements is held (dvbridge_measured_l1::measured): its own, or where
@@ -46,13 +53,18 @@ struct dvbridge_scene_map_picture {
     unsigned shown_max_pq; /* ... up to it, without those (dvbridge_measured_l1::shown_max_pq; 0: none) */
     float static_peak;     /* what its static metadata map from, cd/m2: the white of the mastering display, or MaxCLL
                             * without it (0: neither, no bound) */
+    /* the pictures of its scene measured after it, nearest first, and the brightest of the scene up to each
+     * (dvbridge_measured_l1::ahead_n, ahead_max_pq); 0: none (no rise is shared out) */
+    unsigned ahead_n;
+    unsigned ahead_max_pq[DVBRIDGE_SCENE_MAP_AHEAD_MAX];
 };
 
 struct dvbridge_scene_map {
     bool present;      /* a scene is being mapped by */
     unsigned max;      /* the brightest the mapping was given last (codes) */
     unsigned scenes;   /* counts since the last reset, for the log: scenes begun, */
-    unsigned rises;    /* pictures whose brightest rose within a scene, */
+    unsigned rises;    /* pictures whose brightest rose within a scene with a light on them, */
+    unsigned ramps;    /* pictures whose brightest rose toward a light measured ahead, */
     unsigned bounded;  /* and pictures whose measured brightest the static peak held down */
 };
 
