@@ -89,8 +89,8 @@ CDVDDemuxBluray3D::CDVDDemuxBluray3D() = default;
 
 CDVDDemuxBluray3D::~CDVDDemuxBluray3D()
 {
-  if (m_pendingDependent)
-    CDVDDemuxUtils::FreeDemuxPacket(m_pendingDependent);
+  // Hades: as every clip is left, so that the log has what became of the last one too
+  CloseDependentView();
 }
 
 bool CDVDDemuxBluray3D::Open(const std::shared_ptr<CDVDInputStream>& input)
@@ -107,6 +107,9 @@ bool CDVDDemuxBluray3D::Open(const std::shared_ptr<CDVDInputStream>& input)
     CLog::LogF(LOGDEBUG, "no MVC decoder, playing the base view only");
     return false;
   }
+
+  // Hades: from here on the input is read (HasReadInput())
+  m_inputRead = true;
 
   m_base = std::make_unique<CDVDDemuxFFmpeg>();
   if (!m_base->Open(input, false))
@@ -169,6 +172,10 @@ bool CDVDDemuxBluray3D::OpenDependentView()
   if (!m_bluray->GetStereoscopicClip(clip, codec, inTime, playItem, baseViewIsRightEye, why))
     return false;
 
+  // Hades: the eye of the base view is the one of the playlist that named the clip
+  m_playItem = playItem;
+  m_baseViewIsRightEye = baseViewIsRightEye;
+
   // A clip that will not open is not going to open on the next access unit either, and
   // finding that out again costs a read of it and a probe. Some of a 3D disc's play items
   // name a dependent view that holds nothing decodable - a menu's, on one retail disc -
@@ -229,9 +236,9 @@ bool CDVDDemuxBluray3D::OpenDependentView()
   CalculatePtsOffset();
 
   CLog::Log(LOGINFO,
-            "CDVDDemuxBluray3D - the second view of this play item is read from clip {:05}, "
-            "{} ms from the base view",
-            clip, static_cast<int64_t>(DVD_TIME_TO_MSEC(m_ptsOffset)));
+            "CDVDDemuxBluray3D - the second view of play item {} is read from clip {:05}, {} ms "
+            "from the base view",
+            m_playItem, clip, static_cast<int64_t>(DVD_TIME_TO_MSEC(m_ptsOffset)));
 
   // The clip starts at its beginning and the play item need not, so place the dependent view
   // where the play item does. The base view cannot be asked where that is: libbluray reaches
@@ -249,9 +256,9 @@ bool CDVDDemuxBluray3D::OpenDependentView()
 void CDVDDemuxBluray3D::LogNoSecondView(unsigned int clip, const char* why)
 {
   CLog::Log(LOGINFO,
-            "CDVDDemuxBluray3D - the second view of this play item (clip {:05}) is not read "
-            "({}): its base view plays alone",
-            clip, why);
+            "CDVDDemuxBluray3D - the second view of play item {} (clip {:05}) is not read ({}): "
+            "its base view plays alone",
+            m_playItem, clip, why);
 }
 
 void CDVDDemuxBluray3D::CloseDependentView()
@@ -265,6 +272,11 @@ void CDVDDemuxBluray3D::CloseDependentView()
   m_pairedInClip = 0;
   m_aloneInClip = 0;
   m_loggedReads = false;
+  m_rejoin = {};
+  m_placedWithoutPair = 0;
+  m_placingGivenUp = false;
+  m_dependentEndedAtEnd = false;
+  m_loggedEnded = false;
 
   if (m_pendingDependent)
   {
@@ -300,24 +312,28 @@ bool CDVDDemuxBluray3D::MarkBaseViewStereoscopic()
   if (stream->codec != AV_CODEC_ID_H264)
     return false;
 
-  const bool baseViewIsRightEye{
-      KODI::MULTIVIEW::BaseEyeOfPlaylist(m_bluray->IsBaseViewRightEye()) ==
-      KODI::MULTIVIEW::BaseEye::RIGHT};
-  if (stream->multiview && stream->multiviewBaseRight == baseViewIsRightEye &&
+  if (stream->multiview && stream->multiviewBaseRight == m_baseViewIsRightEye &&
       stream->stereo_mode == KODI::MULTIVIEW::PACKED_STEREO_MODE)
     return true;
 
   stream->stereo_mode = KODI::MULTIVIEW::PACKED_STEREO_MODE;
   stream->multiview = true;
-  stream->multiviewBaseRight = baseViewIsRightEye;
-  // The player looks again at what it knows of a stream when the stream counts a change: a
-  // mark that is new on a stream that plays already is one.
+  stream->multiviewBaseRight = m_baseViewIsRightEye;
+  // A mark that is new on a stream that plays already is counted as a change of the stream.
+  // The player then compares, at the next packet of the stream, what it knows of it, and where
+  // that differs it opens its streams again (CVideoPlayer::CheckStreamChanges()), with the
+  // decoder of both views for this one. It does not while the navigation of a disc has chosen
+  // an audio or a subtitle stream (OpenDefaultStreams() returns before it opens anything): the
+  // decoder that plays then stays, takes the packets with both views in them, and plays their
+  // base view. A stream that is opened anew (another title, a new demuxer) is opened by its
+  // mark in any case.
   ++stream->changes;
 
+  // (what this demuxer did; which decoder takes the stream is said where one is opened)
   CLog::Log(LOGINFO,
-            "CDVDDemuxBluray3D - stream {}: the playlist says that the base view is the {} eye; "
-            "both views are to be decoded",
-            stream->uniqueId, baseViewIsRightEye ? "right" : "left");
+            "CDVDDemuxBluray3D - stream {} is marked as a stream of two views, its base view "
+            "the {} eye (by the playlist); the second view is appended to its packets",
+            stream->uniqueId, m_baseViewIsRightEye ? "right" : "left");
   return true;
 }
 
@@ -368,7 +384,7 @@ DemuxPacket* CDVDDemuxBluray3D::ReadDependent()
       {
         m_loggedReads = true;
         CLog::Log(LOGINFO,
-                  "CDVDDemuxBluray3D - clip {:05}: {} access units of the second view were read "
+                  "CDVDDemuxBluray3D - clip {:05}: the clip of the second view was read {} times "
                   "for one picture of the base view without reaching it; that picture goes on "
                   "alone",
                   m_dependentClip, KODI::MULTIVIEW::DISC_READS_PER_PICTURE);
@@ -381,6 +397,8 @@ DemuxPacket* CDVDDemuxBluray3D::ReadDependent()
     if (!packet)
     {
       m_dependentEnded = true;
+      // Hades: (for the log) whether that is the end of the clip or a read that failed
+      m_dependentEndedAtEnd = m_dependentInput && m_dependentInput->IsEOF();
       return nullptr;
     }
 
@@ -420,6 +438,77 @@ DemuxPacket* CDVDDemuxBluray3D::MergeViews(DemuxPacket* base, DemuxPacket* depen
   return base;
 }
 
+DemuxPacket* CDVDDemuxBluray3D::WentAlone(DemuxPacket* base)
+{
+  // Hades: once a picture has gone on with its second view, one that goes on alone leaves the
+  // decoder without what the second view of the next ones is predicted from. Nothing is
+  // appended from here on until an anchor picture (KODI::MULTIVIEW::Rejoin, in Append()).
+  KODI::MULTIVIEW::WentAlone(m_rejoin);
+  ++m_aloneInClip;
+  return base;
+}
+
+DemuxPacket* CDVDDemuxBluray3D::Append(DemuxPacket* base, DemuxPacket* dependent)
+{
+  // Hades: nothing is appended to a stream that is not marked as two views. The mark is asked
+  // for before every packet that is put together (it costs a look at the stream once it is
+  // there): a stream list that was rebuilt without this demuxer hearing of it is marked here.
+  if (!MarkBaseViewStereoscopic())
+  {
+    CDVDDemuxUtils::FreeDemuxPacket(dependent);
+    const int clip{m_dependentClip};
+    LogNoSecondView(static_cast<unsigned int>(clip),
+                    "the base view is no longer a stream that can be marked as two views");
+    CloseDependentView();
+    m_unopenableClip = clip;
+    return base;
+  }
+
+  // Hades: after pictures that went on alone, not before an anchor picture of the second
+  // view, and nothing that is shown before that anchor
+  const bool anchor{KODI::MULTIVIEW::IsAnchorOfSecondView(
+      dependent->pData, static_cast<size_t>(dependent->iSize))};
+  const unsigned int alone{m_rejoin.alone};
+  switch (KODI::MULTIVIEW::Offer(m_rejoin, anchor, static_cast<int64_t>(base->pts)))
+  {
+    case KODI::MULTIVIEW::Join::ALONE:
+      CDVDDemuxUtils::FreeDemuxPacket(dependent);
+      ++m_aloneInClip;
+      return base;
+    case KODI::MULTIVIEW::Join::APPEND_AT_ANCHOR:
+      CLog::Log(LOGINFO,
+                "CDVDDemuxBluray3D - clip {:05}: the second view is back, from an anchor picture "
+                "at {} ms on, after {} pictures of the base view alone (what is shown before "
+                "that picture still goes on alone)",
+                m_dependentClip, static_cast<int64_t>(DVD_TIME_TO_MSEC(base->pts)), alone);
+      break;
+    case KODI::MULTIVIEW::Join::APPEND_UNANCHORED:
+      CLog::Log(LOGINFO,
+                "CDVDDemuxBluray3D - clip {:05}: the second view is back at {} ms after {} "
+                "pictures of the base view alone, without an anchor picture: none came in that "
+                "time, so it is appended as it comes",
+                m_dependentClip, static_cast<int64_t>(DVD_TIME_TO_MSEC(base->pts)), alone);
+      break;
+    case KODI::MULTIVIEW::Join::APPEND:
+      break;
+  }
+
+  const int size{base->iSize};
+  MergeViews(base, dependent);
+  // (there was no memory for it, and MergeViews() said so)
+  if (base->iSize == size)
+    return WentAlone(base);
+
+  // Hades: one line when the pairing starts
+  if (m_pairedInClip++ == 0)
+    CLog::Log(LOGINFO,
+              "CDVDDemuxBluray3D - clip {:05}: the second view is paired with the base view, "
+              "from {} ms on",
+              m_dependentClip, static_cast<int64_t>(DVD_TIME_TO_MSEC(base->pts)));
+
+  return base;
+}
+
 DemuxPacket* CDVDDemuxBluray3D::Read()
 {
   if (!m_base)
@@ -447,8 +536,14 @@ DemuxPacket* CDVDDemuxBluray3D::Read()
 
   CheckDependentView();
 
-  if (!m_dependent || packet->pts == DVD_NOPTS_VALUE)
+  if (!m_dependent)
     return packet;
+
+  // Hades: with a second view open, every way out without it is a picture that went on alone
+  // (WentAlone()): one without a time, which cannot be paired; one of a clip that was given
+  // up; and one that the second view did not meet.
+  if (packet->pts == DVD_NOPTS_VALUE || m_placingGivenUp)
+    return WentAlone(packet);
 
   // Hades: (see ReadDependent())
   m_readsLeft = KODI::MULTIVIEW::DISC_READS_PER_PICTURE;
@@ -479,15 +574,24 @@ DemuxPacket* CDVDDemuxBluray3D::Read()
     DemuxPacket* dependent{m_pendingDependent};
     m_pendingDependent = nullptr;
     m_unmergedBase = 0;
+    // (Hades: the two views met)
+    m_placedWithoutPair = 0;
 
-    // Hades: one line when the pairing starts
-    if (m_pairedInClip++ == 0)
-      CLog::Log(LOGINFO,
-                "CDVDDemuxBluray3D - clip {:05}: the second view is paired with the base view, "
-                "from {} ms on",
-                m_dependentClip, static_cast<int64_t>(DVD_TIME_TO_MSEC(packet->pts)));
+    return Append(packet, dependent);
+  }
 
-    return MergeViews(packet, dependent);
+  // Hades: one line when the second view ends before the base view does
+  if (m_dependentEnded && !m_loggedEnded && !m_aborted)
+  {
+    m_loggedEnded = true;
+    CLog::Log(LOGINFO,
+              "CDVDDemuxBluray3D - clip {:05}: {}; the pictures of the base view that still "
+              "come go on alone",
+              m_dependentClip,
+              m_dependentEndedAtEnd
+                  ? "the second view has ended (the end of its clip was reached)"
+                  : "the second view cannot be read any further (a read failed before the end "
+                    "of its clip)");
   }
 
   // The dependent view is ahead and the base view has yet to catch up, which never lasts
@@ -500,17 +604,32 @@ DemuxPacket* CDVDDemuxBluray3D::Read()
        std::abs(packet->pts - m_lastRealignPts) > REALIGN_INTERVAL))
   {
     m_lastRealignPts = packet->pts;
-    m_resyncPending = true;
-    // Hades: one line each time
-    CLog::Log(LOGINFO,
-              "CDVDDemuxBluray3D - clip {:05}: {} pictures in a row went on without their second "
-              "view; it is placed again at the base view ({} ms)",
-              m_dependentClip, m_unmergedBase,
-              static_cast<int64_t>(DVD_TIME_TO_MSEC(packet->pts)));
+    if (KODI::MULTIVIEW::PlacedAgain(m_placedWithoutPair))
+    {
+      ++m_placedWithoutPair;
+      m_resyncPending = true;
+      // Hades: one line each time
+      CLog::Log(LOGINFO,
+                "CDVDDemuxBluray3D - clip {:05}: {} pictures in a row went on without their "
+                "second view; it is placed again at the base view ({} ms)",
+                m_dependentClip, m_unmergedBase,
+                static_cast<int64_t>(DVD_TIME_TO_MSEC(packet->pts)));
+    }
+    else
+    {
+      // Hades: each placing is a seek in the clip and a read of it. A clip that was placed
+      // again and again without the two views ever meeting is left alone.
+      m_placingGivenUp = true;
+      CLog::Log(LOGINFO,
+                "CDVDDemuxBluray3D - clip {:05}: its second view was placed {} times at the "
+                "base view and never met it; the base view of this clip plays alone until a "
+                "seek ({} ms)",
+                m_dependentClip, m_placedWithoutPair,
+                static_cast<int64_t>(DVD_TIME_TO_MSEC(packet->pts)));
+    }
   }
-  ++m_aloneInClip;
 
-  return packet;
+  return WentAlone(packet);
 }
 
 void CDVDDemuxBluray3D::CheckDependentView()
@@ -527,8 +646,18 @@ void CDVDDemuxBluray3D::CheckDependentView()
     if (m_dependent)
       CloseDependentView();
     m_unopenableClip = -1;
+    // Hades: one line when that begins, not one for each picture
+    if (m_secondViewNamed != 0)
+    {
+      m_secondViewNamed = 0;
+      CLog::Log(LOGINFO,
+                "CDVDDemuxBluray3D - play item {} has no second view ({}): its base view plays "
+                "alone",
+                playItem, why ? why : "its playlist names none");
+    }
     return;
   }
+  m_secondViewNamed = 1;
 
   if (m_dependent && static_cast<int>(clip) == m_dependentClip)
     return;
@@ -559,6 +688,13 @@ void CDVDDemuxBluray3D::FlushDependent()
   m_resyncPending = true;
   m_lastRealignPts = DVD_NOPTS_VALUE;
   m_unopenableClip = -1;
+
+  // Hades: after a seek or a flush the second view is appended as at the start of a clip
+  // (KODI::MULTIVIEW::Rejoin), and a clip that was left alone gets another chance
+  m_rejoin = {};
+  m_placedWithoutPair = 0;
+  m_placingGivenUp = false;
+  m_loggedEnded = false;
 }
 
 void CDVDDemuxBluray3D::PlaceDependent(double targetMs)
