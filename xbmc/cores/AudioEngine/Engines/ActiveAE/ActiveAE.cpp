@@ -3459,10 +3459,47 @@ bool CActiveAE::IsSyncMeasuring() const
                      });
 }
 
+bool CActiveAE::PlacesRawStart(const CActiveAEStream* stream) const
+{
+  if (m_mode != MODE_RAW || !m_settings.placeRawStart || !stream->m_pClock)
+    return false;
+  // (TrueHD goes out in MAT frames, and its errors are measured scaled: not yet)
+  switch (stream->m_format.m_streamInfo.m_type)
+  {
+    case CAEStreamInfo::STREAM_TYPE_AC3:
+    case CAEStreamInfo::STREAM_TYPE_EAC3:
+    case CAEStreamInfo::STREAM_TYPE_DTS_512:
+    case CAEStreamInfo::STREAM_TYPE_DTS_1024:
+    case CAEStreamInfo::STREAM_TYPE_DTS_2048:
+    case CAEStreamInfo::STREAM_TYPE_DTSHD_CORE:
+    case CAEStreamInfo::STREAM_TYPE_DTSHD:
+    case CAEStreamInfo::STREAM_TYPE_DTSHD_MA:
+      return true;
+    default:
+      return false;
+  }
+}
+
+std::optional<double> CActiveAE::RawStartError(CActiveAEStream* stream)
+{
+  // (as RunStages() measures each packet that it puts out)
+  if (!stream->m_pClock || stream->m_processingBuffers->m_outputSamples.empty())
+    return std::nullopt;
+  const CSampleBuffer* buf = stream->m_processingBuffers->m_outputSamples.front();
+  if (!buf->timestamp)
+    return std::nullopt;
+  AEDelayStatus status;
+  m_stats.GetDelay(status);
+  const double pts = *buf->timestamp - static_cast<double>(buf->pkt_start_offset) * 1000 /
+                                           buf->pkt->config.sample_rate;
+  return pts - status.GetDelay() * 1000 - stream->m_pClock->GetClock();
+}
+
 CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
 {
   CSampleBuffer *ret = NULL;
   stream->m_rawSilenceWait = false; // (Hades)
+  bool placeNow{false}; // (Hades)
 
   if (!stream->m_pClock)
     return ret;
@@ -3477,6 +3514,7 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
     stream->m_rawMuted = 0; // (Hades)
     stream->m_rawLandedAt.reset(); // (Hades)
     CLog::Log(LOGDEBUG,"ActiveAE - start sync of audio stream");
+    placeNow = PlacesRawStart(stream); // (Hades: below)
   }
 
   double error;
@@ -3555,6 +3593,41 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
               CAEUtil::StreamTypeToStr(stream->m_format.m_streamInfo.m_type), error / scale,
               *stream->m_rawLandedAt);
     stream->m_rawLandedAt.reset();
+  }
+
+  // Hades: a passthrough stream placed at its start (setting audiooutput.hadesplacestart, off by
+  // default). As Kodi has it, the error is averaged first (100 ms and more) while every packet of
+  // the stream goes out as a pause of its length, and then corrected: the sound of those packets
+  // is lost (9 packets of AC-3, 288 ms, on the simulated device). Placed, the packet that is about
+  // to go out is measured against the clock of the video as it goes, and the correction starts
+  // from that: a pause as long as the error before it, or the packets that would be late left out,
+  // and none of the rest is lost. It holds where the delay that the output tells is right, which
+  // one measure, not an average, relies on: the log line "measured after its correction" says
+  // where the sound landed. An error of more than twice the threshold is measured again as Kodi
+  // has it (below, when it lands).
+  if (placeNow)
+  {
+    if (const std::optional<double> start = RawStartError(stream))
+    {
+      error = *start;
+      stream->m_syncState = CAESyncInfo::AESyncState::SYNC_ADJUST;
+      stream->m_syncError.Flush(100ms);
+      stream->m_syncError.Correction(error);
+      stream->m_lastSyncError = error;
+      stream->m_rawAdjusting = true;
+      stream->m_rawAdjustSince = std::chrono::steady_clock::now();
+      stream->m_rawPauseMs = 0;
+      stream->m_rawDropped = 0;
+      stream->m_rawSilenceWaits = 0;
+      stream->m_rawSilenceWaitSince.reset();
+      stream->m_rawSilenceGaveUp = false;
+      CLog::Log(LOGINFO,
+                "ActiveAE::SyncStream - the passthrough stream ({}) is placed at its start: "
+                "{:+.2f} ms against the video as its first packet goes out (positive: the sound "
+                "ahead), put right with {}",
+                CAEUtil::StreamTypeToStr(stream->m_format.m_streamInfo.m_type), error,
+                landed(error) ? "nothing" : (error > 0 ? "a pause" : "packets left out"));
+    }
   }
 
   bool resumeOff{false};
@@ -4289,6 +4362,8 @@ void CActiveAE::LoadSettings()
 
   // Hades: what the windowing system keeps on for the sound
   PublishSoundOutputs();
+  // Hades: AC-3, E-AC-3 and DTS passed through placed at their start (SyncStream())
+  m_settings.placeRawStart = settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_HADESPLACESTART);
 }
 
 // Hades: the outputs whose sound the engine uses, for the windowing system, which keeps on the
