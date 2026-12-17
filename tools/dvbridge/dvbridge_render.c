@@ -331,6 +331,10 @@ struct dvbridge_renderer {
     /* ... a render with it failed on this GPU (libplacebo turned one of its shaders off): the pictures are drawn
      * without it until another one is set (upscale_retry()) */
     bool upscale_tried, upscale_failed;
+    /* Hades: ... or a picture of Dolby Vision drawn with it was not composed by the composer of ETSI GS CCM 001, so
+     * that its shaders read the luma of the base layer: that render is not shown, and the pictures are drawn without
+     * it until another one is set (upscale_retry(), dvbridge_render_upscaler_uncomposed()) */
+    bool upscale_uncomposed;
     /* Hades: the 3D LUT of the display (dvbridge_render_set_lut(); NULL: none), the GPU object of its table, the
      * render in hand applies it (lut_tried), the last picture drawn had it (lut_applied), and a render with it
      * failed on this GPU: the pictures are drawn without it until another one is set (lut_failed; lut_retry()) */
@@ -2965,8 +2969,10 @@ void dvbridge_render_set_upscaler(struct dvbridge_renderer *r, const struct dvbr
 {
     if (!r)
         return;
-    if (u != r->upscaler)
+    if (u != r->upscaler) {
         r->upscale_failed = false;
+        r->upscale_uncomposed = false;
+    }
     r->upscaler = u;
     r->upscaled = false;
     /* (Hades: the key of a picture that a texture of hdr10 holds names the upscaler by its address, and the caller
@@ -2982,6 +2988,11 @@ bool dvbridge_render_upscaled(const struct dvbridge_renderer *r)
 bool dvbridge_render_upscaler_failed(const struct dvbridge_renderer *r)
 {
     return r && r->upscale_failed;
+}
+
+bool dvbridge_render_upscaler_uncomposed(const struct dvbridge_renderer *r)
+{
+    return r && r->upscale_uncomposed;
 }
 
 /* Hades: after a render with the upscaler's shaders that failed: whether to make it again without them (they are
@@ -3718,13 +3729,19 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
             r->clean_place[3] = place.height;
         }
     }
-    /* Hades: the upscaler's shaders (dvbridge_render_set_upscaler()), after the bridge's own hooks: a plain
-     * picture only (the planes of a Dolby Vision one are composed after the stage where the shaders read its
-     * luma), not into the tunnel, and not after they failed on this GPU. They read the luma as it is coded (the
-     * signal: SDR, PQ or HLG), before anything is mapped. */
+    /* Hades: the upscaler's shaders (dvbridge_render_set_upscaler()), after the bridge's own hooks: not into the
+     * tunnel, and not after they failed on this GPU. They read the luma as it is coded, before anything is mapped:
+     * of a plain picture, its signal (SDR, PQ or HLG); of a Dolby Vision one, the luma composed by the composer of
+     * ETSI GS CCM 001, which libplacebo composes before the stage where the shaders read it (PL_HOOK_LUMA_INPUT;
+     * every texel of the composed luma, as the test of the bridge's regression runs it, upscale_hook_test.c). Never
+     * with libplacebo's reshaping (the composer off, legacy_composer), which composes after that stage, from the
+     * luma of the base layer: none then, and a picture that the composer did not compose is drawn again without
+     * them (below, upscale_uncomposed). And of Dolby Vision only the upscalers that, measured, took its pictures
+     * no further from the original than the bridge's own scaling (dvbridge_upscale_for_dolby_vision()). */
     const struct dvbridge_upscaler *up = r->upscaler;
-    const bool upscale = plain && !tunnel && up && up->method != DVBRIDGE_UPSCALE_OFF && up->num_hooks > 0 &&
-                         !r->upscale_failed;
+    const bool upscale = up && up->method != DVBRIDGE_UPSCALE_OFF && up->num_hooks > 0 && !tunnel &&
+                         !r->upscale_failed &&
+                         (plain || (!r->legacy_composer && dvbridge_upscale_for_dolby_vision(up->method)));
     const struct pl_hook *with_upscaler[4 + DVBRIDGE_UPSCALE_HOOKS];
     if (upscale && params.num_hooks <= 4) {
         for (int i = 0; i < params.num_hooks; ++i)
@@ -3746,15 +3763,25 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
         time_render(r, &params);
         rendered = pl_render_image(r->renderer, &image, &target, &params);
     }
-    bool ok = rendered && (peak_hook ? to_display.called : clamped.called) && (!plain || signal_clamped) &&
-              (!trim.on || trim.called);
+    /* Hades: a picture of Dolby Vision drawn with the upscaler's shaders that the composer of CCM 001 did not
+     * compose (it refused its metadata or failed, and libplacebo's reshaping composed it after the shaders had read
+     * the luma of its base layer): not shown, and drawn again without them (dvbridge_render_hdr10()). One taken
+     * from a texture was checked when it was drawn. */
+    const bool uncomposed = r->upscale_tried && !plain && !reused && rendered && !ccm_composed;
+    if (uncomposed)
+        r->upscale_uncomposed = true;
+    bool ok = rendered && !uncomposed && (peak_hook ? to_display.called : clamped.called) &&
+              (!plain || signal_clamped) && (!trim.on || trim.called);
     struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
     /* (Hades: a picture that a texture holds was drawn without any: those are of another render) */
     const bool clean =
         kept >= 0 || (!(errors.errors & ~PL_RENDER_ERR_DOVI_COMPOSER) && !errors.num_disabled_hooks);
-    r->upscaled = r->upscale_tried && rendered && clean;
+    r->upscaled = r->upscale_tried && rendered && !uncomposed && clean;
     if (!rendered)
         r->not_drawn = WHY_PLACEBO;
+    else if (uncomposed)
+        r->not_drawn = "the composer of ETSI GS CCM 001 did not compose it, so the upscaler's shaders read the luma "
+                       "of its base layer";
     else if (!ok)
         r->not_drawn = "a pass that holds the picture within its range, or within the peak of the display, did not run";
     else if (!clean)
@@ -3824,12 +3851,18 @@ bool dvbridge_render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *s
     r->lut_applied = false;
     r->hdr10_ready = render_hdr10(r, source, metadata, bytes, pts, el_pts, view, width, height,
                                   NULL);
-    /* Hades: without the 3D LUT where a render with it failed */
+    /* Hades: without the 3D LUT where a render with it failed (first, as for a plain picture:
+     * dvbridge_render_plain()) */
     if (lut_retry(r, r->hdr10_ready)) {
         r->hdr10_ready = render_hdr10(r, source, metadata, bytes, pts, el_pts, view, width, height,
                                       NULL);
         lut_kept(r, r->hdr10_ready);
     }
+    /* Hades: without the upscaler's shaders where a render with them failed, or did not compose the picture with
+     * the composer of CCM 001 (render_hdr10()) */
+    if (upscale_retry(r, r->hdr10_ready))
+        r->hdr10_ready = render_hdr10(r, source, metadata, bytes, pts, el_pts, view, width, height,
+                                      NULL);
     /* Hades: with the standard gamut table where the finer one could not be made */
     if (gamut_table_retry(r, fine, r->hdr10_ready)) {
         r->hdr10_ready = render_hdr10(r, source, metadata, bytes, pts, el_pts, view, width, height,
