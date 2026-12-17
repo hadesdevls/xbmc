@@ -6617,7 +6617,7 @@ void CWinSystemGbmGLESContext::DVEngineRead()
   read.fineGamut = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVGAMUTFINE, false);
   // Hades: the form of the metadata sent (to compare with licensed players)
   read.l5Form = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVL5FORM);
-  read.levelOrder = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVLEVELORDER, true);
+  read.levelOrder = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVLEVELORDER, false);
   read.l254Zero = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVL254ZERO, false);
   read.l3Neutral = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVL3NEUTRAL, false);
   read.aviBt2020 = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVAVIBT2020, false);
