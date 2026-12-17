@@ -6831,3 +6831,9 @@ msgstr "PCM multicanal diga lo que diga la pantalla (esta salida)"
 msgctxt "#55463"
 msgid "Off (the default): sound that Hades decodes goes out in no more channels of PCM than the display declares, with 'Limit PCM to what the display declares'. On: for the audio output in use now and the display it has, PCM goes out in the channels of 'Number of channels' whatever the display declares, and the system is asked to open the output for them. It is for an adaptor, or a display, that declares stereo in front of a receiver that takes 5.1 or 7.1. It does not apply to another output, nor to another display on this one: turn it off and on again there. Warning: if the display, adaptor or receiver does not take those channels, the sound is silent or mixed wrong. Passthrough, sample rates and bits do not change."
 msgstr "Desactivado (el valor por defecto): el sonido que decodifica Hades sale en no más canales de PCM de los que declara la pantalla, con 'Limitar el PCM a lo que declara la pantalla'. Activado: para la salida de audio en uso ahora y la pantalla que tiene, el PCM sale en los canales de 'Número de canales' diga lo que diga la pantalla, y se pide al sistema que abra la salida para ellos. Es para un adaptador, o una pantalla, que declara estéreo delante de un receptor que admite 5.1 o 7.1. No se aplica a otra salida ni a otra pantalla en esta: desactívalo y vuelve a activarlo allí. Atención: si la pantalla, el adaptador o el receptor no admiten esos canales, el sonido sale mudo o mal mezclado. El paso directo, las frecuencias de muestreo y los bits no cambian."
+
+#: xbmc/guilib/StereoscopicsManager.cpp
+#. Hades, notification of the stereoscopic 3D mode applied, where over/under is drawn for frame packing: what goes to the display (#62990 of the core)
+msgctxt "#54990"
+msgid "Frame packing"
+msgstr "Frame packing"

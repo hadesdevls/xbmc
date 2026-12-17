@@ -419,7 +419,7 @@ public:
 
   // Hades: stereoscopic 3D over HDMI (see drm/DRMStereo.h)
   bool GetStereoOutputMode(RESOLUTION res, RenderStereoMode mode, RESOLUTION_INFO& info) override;
-  RenderStereoMode GetStereoOutputArrangement(RenderStereoMode wanted) override;
+  RenderStereoMode GetStereoOutputArrangement(RenderStereoMode wanted, bool automatic) override;
   /*!
    * \brief Hades: whether the display is told SDR while an SDR picture goes out in BT.2020
    *        (KODI::UTILS::SDRWIDE)
