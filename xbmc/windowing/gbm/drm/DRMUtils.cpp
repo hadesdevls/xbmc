@@ -2306,8 +2306,25 @@ bool CDRMUtils::FramePackedBufferUsable(struct gbm_bo* bo, std::string& wrong) c
 #if defined(HAS_GBM_MODIFIERS)
   const uint64_t modifier = gbm_bo_get_modifier(bo);
   const uint32_t pitch = gbm_bo_get_stride_for_plane(bo, 0);
+  // Hades (1.2.3): a block-linear buffer of NVIDIA, its right eye on the block row that
+  // nvidia-drm takes it from (DRMStereo.h, BlockLinearRightEyeRow())
+  const uint32_t blockRight = STEREO::BlockLinearRightEyeRow(
+      StereoModeOf(*m_mode), modifier, pitch, STEREO::NVKMS_SURFACE_OFFSET_ALIGNMENT);
   if (gbm_bo_get_plane_count(bo) != 1)
     wrong = "it has more than one plane";
+  else if (STEREO::IsNvidiaBlockLinear(modifier))
+  {
+    if (blockRight == 0)
+      wrong = StringUtils::Format("with its modifier {} and pitch of {} bytes, no block row at or "
+                                  "after line {} lies a multiple of {} bytes into it",
+                                  DRMHELPERS::ModifierToString(modifier), pitch, m_mode->vtotal,
+                                  STEREO::NVKMS_SURFACE_OFFSET_ALIGNMENT);
+    else if (gbm_bo_get_width(bo) < m_mode->hdisplay ||
+             gbm_bo_get_height(bo) < blockRight + m_mode->vdisplay)
+      wrong = StringUtils::Format("it is {}x{}, smaller than {}x{} for the right eye from line {}",
+                                  gbm_bo_get_width(bo), gbm_bo_get_height(bo), m_mode->hdisplay,
+                                  blockRight + m_mode->vdisplay, blockRight);
+  }
   else if (modifier != DRM_FORMAT_MOD_LINEAR)
     wrong = StringUtils::Format("its lines do not lie one after another (it was made with the "
                                 "modifier {}, not DRM_FORMAT_MOD_LINEAR)",
@@ -2344,6 +2361,20 @@ std::string CDRMUtils::DescribeFramePackedBuffer(struct gbm_bo* bo) const
         ScanoutHeight());
 #if defined(HAS_GBM_MODIFIERS)
   const uint32_t pitch = gbm_bo_get_stride_for_plane(bo, 0);
+  // Hades (1.2.3): a block-linear buffer of NVIDIA, its right eye on a block row of its own
+  const uint32_t blockRight =
+      STEREO::BlockLinearRightEyeRow(StereoModeOf(*m_mode), gbm_bo_get_modifier(bo), pitch,
+                                     STEREO::NVKMS_SURFACE_OFFSET_ALIGNMENT);
+  if (blockRight != 0)
+    return StringUtils::Format(
+        "a block-linear buffer of {}x{} ({}), pitch {} bytes, modifier {}, the second eye from "
+        "line {} (byte {}, the first block row at or after line {}), for a mode of {}x{} with {} "
+        "lines in all",
+        gbm_bo_get_width(bo), gbm_bo_get_height(bo),
+        DRMHELPERS::FourCCToString(gbm_bo_get_format(bo)), pitch,
+        DRMHELPERS::ModifierToString(gbm_bo_get_modifier(bo)), blockRight,
+        static_cast<uint64_t>(pitch) * blockRight, m_mode->vtotal, m_mode->hdisplay,
+        m_mode->vdisplay, ScanoutHeight());
   return StringUtils::Format(
       "a buffer of {}x{} ({}), pitch {} bytes, modifier {}, the second eye from line {} (byte "
       "{}), for a mode of {}x{} with {} lines in all",

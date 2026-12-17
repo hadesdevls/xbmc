@@ -26,6 +26,7 @@
 #include "utils/Variant.h"
 #include "utils/log.h"
 
+#include <cmath>
 #include <cstring>
 #include <set>
 #include <string>
@@ -1117,6 +1118,16 @@ void CWinSystemGbmEGLContext::OwnScanoutRetire(bool rendered, bool refused)
 // Otherwise the window's buffer goes to the driver as before, and where the driver refuses the
 // mode, Kodi takes the 3D layout that comes next (CWinSystemGbm::CheckStereoOutput()). kodi.log
 // says which buffer the frame goes out in, and what the two answers say of the refusal.
+std::vector<uint64_t> CWinSystemGbmEGLContext::PlaneModifiersOf(uint32_t format) const
+{
+  if (!m_DRM)
+    return {};
+  for (const auto& fmt : m_DRM->GetOutputFormats())
+    if (fmt.drm == format && fmt.active)
+      return fmt.modifiers;
+  return {};
+}
+
 void CWinSystemGbmEGLContext::FramePackedOwnStart(struct gbm_bo* window)
 {
   // (every other mode, and every other driver: nothing, not even a test)
@@ -1151,16 +1162,6 @@ void CWinSystemGbmEGLContext::FramePackedOwnStart(struct gbm_bo* window)
   const int height = static_cast<int>(gbm_bo_get_height(window));
   std::string failed;
   std::shared_ptr<COwnScanout> own;
-  if (!plane || !m_GBM)
-    failed = "there is no plane or GBM device";
-  else if (!FP_OWN::HoldsFrame(mode, width, height))
-    failed = StringUtils::Format("the window's buffer of {}x{} does not hold the frame of the mode",
-                                 width, height);
-  else
-    // (the size and format of the window's buffer: as wide as the second eye needs,
-    // CDRMUtils::FramePackedBufferDemands(), and of 8 bits, CreateNewWindow())
-    own = COwnScanout::Create(m_GBM->GetDevice().Get(), m_eglContext.GetEGLDisplay(), width, height,
-                              format, {DRM_FORMAT_MOD_LINEAR}, true, true, failed);
 
   // Each buffer as nvidia-drm asks a frame-packed one to be, and taken in a test of the mode
   const auto ask =
@@ -1184,8 +1185,47 @@ void CWinSystemGbmEGLContext::FramePackedOwnStart(struct gbm_bo* window)
     }
     return taken;
   };
+
+  // Hades (1.2.3): first the buffers that the GPU draws into on NVIDIA, block-linear ones of GBM,
+  // each eye on a block row of its own (FramePackedOwn.h, EyesFirst(); OwnScanout.h, GBM_EYES):
+  // nothing is read back. Where they cannot be made or are refused, the linear ones as before.
+  std::string eyesWhat;
   std::string ownWhy;
-  FP_OWN::Asked ownAsked = ask(own, failed, ownWhy);
+  FP_OWN::Asked ownAsked = FP_OWN::Asked::NOT_ASKED;
+  if (plane && m_GBM && FP_OWN::HoldsFrame(mode, width, height))
+  {
+    std::string eyesFailed, eyesWhy;
+    auto eyes = COwnScanout::Create(m_GBM->GetDevice().Get(), m_eglContext.GetEGLDisplay(), width,
+                                    height, format, PlaneModifiersOf(format), true, false,
+                                    eyesFailed, COwnScanout::Memory::GBM_EYES, -1, &mode);
+    const FP_OWN::Asked eyesAsked = ask(eyes, eyesFailed, eyesWhy);
+    if (FP_OWN::EyesTaken(eyes != nullptr, eyesAsked))
+    {
+      own = eyes;
+      ownAsked = eyesAsked;
+    }
+    else
+      eyesWhat = !eyesFailed.empty() ? "the block-linear ones could not be made: " + eyesFailed
+                 : eyesAsked == FP_OWN::Asked::REFUSED
+                     ? "the driver refused the block-linear ones (" + eyesWhy + ")"
+                     : std::string("the block-linear ones could not be asked in a test commit");
+  }
+
+  // (the block-linear ones taken: nothing else is made)
+  if (!own)
+  {
+    if (!plane || !m_GBM)
+      failed = "there is no plane or GBM device";
+    else if (!FP_OWN::HoldsFrame(mode, width, height))
+      failed = StringUtils::Format(
+          "the window's buffer of {}x{} does not hold the frame of the mode", width, height);
+    else
+      // (the size and format of the window's buffer: as wide as the second eye needs,
+      // CDRMUtils::FramePackedBufferDemands(), and of 8 bits, CreateNewWindow())
+      own = COwnScanout::Create(m_GBM->GetDevice().Get(), m_eglContext.GetEGLDisplay(), width,
+                                height, format, {DRM_FORMAT_MOD_LINEAR}, true, true, failed);
+    ownAsked = ask(own, failed, ownWhy);
+  }
 
   // Hades: where GBM's own buffers could not be made (NVIDIA's GBM refuses a linear buffer for
   // scanout and rendering) or were refused, the driver's dumb buffers, which nvidia-drm makes in
@@ -1218,6 +1258,8 @@ void CWinSystemGbmEGLContext::FramePackedOwnStart(struct gbm_bo* window)
       what = "Kodi's own buffers could not be asked in a test commit";
     if (!gbmWhat.empty())
       what = "of Kodi's own buffers, " + gbmWhat + "; of the driver's dumb buffers, " + what;
+    if (!eyesWhat.empty())
+      what = "of Kodi's own buffers, " + eyesWhat + "; " + what;
     CLog::LogF(LOGWARNING,
                "3D output: the driver refused the window's buffer in a test commit of the "
                "frame-packed mode ({}); {}: {}. The frame goes out in the window's buffer; where "
@@ -1241,17 +1283,41 @@ void CWinSystemGbmEGLContext::FramePackedOwnStart(struct gbm_bo* window)
     return;
   const auto rows = FP_OWN::RowsOf(mode);
   const bool dumb = own->MemoryKind() == COwnScanout::Memory::DUMB;
+  const bool eyes = own->MemoryKind() == COwnScanout::Memory::GBM_EYES;
+  if (eyes)
+  {
+    // (Hades, 1.2.3: the GPU draws the frame-packed frame itself; nothing is read back)
+    const COwnScanout::EyeRows& at = own->Eyes();
+    CLog::LogF(LOGINFO,
+               "3D output: the driver refused the window's buffer in a test commit of the "
+               "frame-packed mode ({}) and takes Kodi's own: {}. The frame goes out in {} "
+               "block-linear buffers that Kodi allocates itself in video memory, for scanout and "
+               "rendering, each {}; the GPU draws the frame: drawn upright and put by the GPU, "
+               "each eye flipped where the buffer holds it, when each frame is swapped, nothing "
+               "read back (the plane of a frame-packed mode takes no rotation): the left eye in "
+               "lines 0-{} of the buffer, the right eye in lines {}-{} (lines {}-{} of the frame "
+               "drawn), the lines between them never read; checked before use (8-bit values "
+               "written and read back, both eyes put by the GPU and read back from each buffer, a "
+               "test commit of the mode with each buffer)",
+               why, FP_OWN::CauseText(verdict.cause), COwnScanout::BUFFERS,
+               m_DRM->DescribeFramePackedBuffer(own->FirstBuffer()), at.eye - 1, at.bufferRight,
+               at.bufferRight + at.eye - 1, at.frameRight, at.frameRight + at.eye - 1);
+    return;
+  }
   const std::string made =
       dumb ? "that the driver allocates as dumb buffers (video memory, for scanout; each with a "
              "framebuffer of its own, without GBM; of Kodi's own buffers, " +
-                 gbmWhat + ")"
+                 (eyesWhat.empty() ? gbmWhat : eyesWhat + "; " + gbmWhat) + ")"
            : std::string("that Kodi allocates itself for scanout");
   const std::string how =
       own->CopiesOnCpu()
           ? "drawn upright, read back and copied from top to bottom by the processor into the "
             "buffer when each frame is swapped, the same bytes (the EGL of the driver cannot draw "
             "into them: " +
-                own->CopyReason() + ")"
+                own->CopyReason() + "; " +
+                (own->CopiesInBands() ? "read back through pixel buffers, a band at a time"
+                                      : "read back at once") +
+                ")"
           : std::string(dumb ? "drawn upright and flipped from top to bottom by the GPU when each "
                                "frame is swapped (the EGL of the driver imports them; what the "
                                "GPU draws was read back by the processor where the display "
@@ -1313,6 +1379,12 @@ std::string CWinSystemGbmEGLContext::FramePackingCheck()
   answer["ownwhy"] = "";
   answer["draw"] = "";
   answer["drawwhy"] = "";
+  // (Hades, 1.2.3: the block-linear buffers that the GPU draws into, which buffers the frame would
+  // go out in, and what the copy of the processor costs a frame where it copies)
+  answer["eyes"] = Name(Answer::NONE);
+  answer["eyeswhy"] = "";
+  answer["buffers"] = "";
+  answer["copyms"] = 0.0;
   const auto finish = [&answer]()
   {
     std::string text;
@@ -1403,35 +1475,79 @@ std::string CWinSystemGbmEGLContext::FramePackingCheck()
   }
   answer["window"] = Name(window);
 
-  // Kodi's own dumb buffers, on nvidia-drm (as FramePackedOwnStart() makes them for a video)
+  // Kodi's own buffers, on nvidia-drm, as FramePackedOwnStart() makes them for a video: (1.2.3)
+  // the block-linear ones that the GPU draws into first, and where those are not taken, the dumb
+  // ones (and if the GPU draws into those, or the processor copies each picture, and what that
+  // costs here)
   Answer own = Answer::NONE;
 #if defined(HAS_GLES)
   if (nvidia && m_renderableType != EGL_OPENGL_BIT)
   {
-    std::string failed;
-    auto buffers =
-        COwnScanout::Create(m_GBM->GetDevice().Get(), m_eglContext.GetEGLDisplay(), width, height,
-                            format, {DRM_FORMAT_MOD_LINEAR}, true, true, failed,
-                            COwnScanout::Memory::DUMB, m_DRM->GetFileDescriptor());
-    if (!buffers)
+    const auto askEach =
+        [this, &info](const std::shared_ptr<COwnScanout>& buffers, std::string& refusal)
     {
-      own = Answer::NOT_MADE;
-      answer["ownwhy"] = failed;
+      Answer taken = Answer::TAKEN;
+      for (unsigned int i = 0; i < COwnScanout::BUFFERS && taken == Answer::TAKEN; ++i)
+      {
+        std::string wrong;
+        if (!m_DRM->FramePackedBufferUsable(buffers->BufferAt(i), wrong))
+        {
+          refusal = "a buffer that Kodi made is not one that the driver takes for frame packing: " +
+                    wrong;
+          return Answer::NOT_ASKED;
+        }
+        const std::optional<bool> answered =
+            m_DRM->TestFramePackedMode(info, buffers->BufferAt(i), refusal);
+        taken = !answered ? Answer::NOT_ASKED : *answered ? Answer::TAKEN : Answer::REFUSED;
+      }
+      return taken;
+    };
+
+    std::string eyesWhy;
+    Answer eyes = Answer::NOT_MADE;
+    {
+      auto buffers = COwnScanout::Create(m_GBM->GetDevice().Get(), m_eglContext.GetEGLDisplay(),
+                                         width, height, format, PlaneModifiersOf(format), true,
+                                         false, eyesWhy, COwnScanout::Memory::GBM_EYES, -1, &mode);
+      if (buffers)
+        eyes = askEach(buffers, eyesWhy);
+      // (black and never shown: they go here, as nothing holds them)
+    }
+    answer["eyes"] = Name(eyes);
+    answer["eyeswhy"] = eyesWhy;
+    if (eyes == Answer::TAKEN)
+    {
+      own = Answer::TAKEN;
+      answer["buffers"] = "blocklinear";
+      answer["draw"] = "gpu";
     }
     else
     {
-      own = Answer::TAKEN;
-      for (unsigned int i = 0; i < COwnScanout::BUFFERS && own == Answer::TAKEN; ++i)
+      std::string failed;
+      auto buffers =
+          COwnScanout::Create(m_GBM->GetDevice().Get(), m_eglContext.GetEGLDisplay(), width, height,
+                              format, {DRM_FORMAT_MOD_LINEAR}, true, true, failed,
+                              COwnScanout::Memory::DUMB, m_DRM->GetFileDescriptor());
+      if (!buffers)
+      {
+        own = Answer::NOT_MADE;
+        answer["ownwhy"] = failed;
+      }
+      else
       {
         std::string why;
-        const std::optional<bool> taken =
-            m_DRM->TestFramePackedMode(info, buffers->BufferAt(i), why);
-        own = !taken ? Answer::NOT_ASKED : *taken ? Answer::TAKEN : Answer::REFUSED;
+        own = askEach(buffers, why);
         answer["ownwhy"] = why;
+        answer["buffers"] = "dumb";
+        answer["draw"] = buffers->CopiesOnCpu() ? "copy" : "gpu";
+        answer["drawwhy"] = buffers->CopyReason();
+        // (what the copy of a frame costs here, as a video would copy it: ten black frames into a
+        // buffer that never goes out)
+        double ms = 0.0;
+        if (buffers->CopiesOnCpu() && buffers->MeasureCopy(10, ms))
+          answer["copyms"] = std::round(ms * 100.0) / 100.0;
+        // (black and never shown: they go here, as nothing holds them)
       }
-      answer["draw"] = buffers->CopiesOnCpu() ? "copy" : "gpu";
-      answer["drawwhy"] = buffers->CopyReason();
-      // (black and never shown: they go here, as nothing holds them)
     }
   }
 #endif
