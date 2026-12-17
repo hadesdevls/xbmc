@@ -14,6 +14,7 @@
 #include "utils/EGLUtils.h"
 
 #include <chrono>
+#include <array>
 #include <atomic>
 #include <map>
 #include <memory>
@@ -129,6 +130,10 @@ private:
     unsigned int withGui = 0;
     unsigned int prepared = 0;
     unsigned int flushes = 0;
+    unsigned int late = 0; //!< presentations that took more than 1.5 refresh periods
+    unsigned int gpuFrames = 0;
+    double gpuSumMs = 0;
+    double gpuMaxMs = 0;
     double prepareSumMs = 0;
     double prepareMaxMs = 0;
     double presentSumMs = 0;
@@ -140,6 +145,28 @@ private:
   } m_dvStats;
   void LogDVStats(const char* period);
   std::atomic<unsigned int> m_dvDiscards{0};
+  //! GPU time of the Dolby Vision work of a frame, from before PrepareHardware() to after the
+  //! pack: GL timestamps (GL_EXT_disjoint_timer_query) read back on a later frame, never waited
+  //! for. The queries exist while native output is captured.
+  struct DVGpuTimer
+  {
+    GLuint begin = 0;
+    GLuint end = 0;
+    bool begun = false;
+    bool pending = false;
+  };
+  std::array<DVGpuTimer, 4> m_dvGpuTimers{};
+  unsigned int m_dvGpuTimerIndex = 0;
+  bool m_dvGpuTimerChecked = false;
+  bool m_dvGpuTimerLogged = false;
+  PFNGLGENQUERIESEXTPROC m_glGenQueriesEXT = nullptr;
+  PFNGLDELETEQUERIESEXTPROC m_glDeleteQueriesEXT = nullptr;
+  PFNGLQUERYCOUNTEREXTPROC m_glQueryCounterEXT = nullptr;
+  PFNGLGETQUERYOBJECTUIVEXTPROC m_glGetQueryObjectuivEXT = nullptr;
+  PFNGLGETQUERYOBJECTUI64VEXTPROC m_glGetQueryObjectui64vEXT = nullptr;
+  void DVGpuTimerMark(bool begin);
+  void DVGpuTimerCollect();
+  void DVGpuTimerReset();
   //! The last complete 10-s window of DVStats, for the player information.
   struct DVWindow
   {
