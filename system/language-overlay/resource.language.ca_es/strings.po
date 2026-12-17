@@ -1,0 +1,2368 @@
+# The translations of Kodi's core strings that LibreELEC Hades brings for this language, used only where the language
+# add-on has none made from the English of this build (system/language-overlay/README.txt)
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ca_es\n"
+
+msgctxt "#295"
+msgid "Low latency mode"
+msgstr "Mode de latència baixa"
+
+msgctxt "#641"
+msgid "Preamp for files with ReplayGain information"
+msgstr "Preamplificació per a fitxers amb informació de ReplayGain"
+
+msgctxt "#642"
+msgid "Preamp for files without ReplayGain information"
+msgstr "Preamplificació per a fitxers sense informació de ReplayGain"
+
+msgctxt "#667"
+msgid "Enable Dolby Digital transcoding"
+msgstr "Habilita la transcodificació a Dolby Digital"
+
+msgctxt "#1451"
+msgid "Restart playback after waking up"
+msgstr "Reinicia la reproducció després de despertar"
+
+msgctxt "#12023"
+msgid "Resume from"
+msgstr "Reprèn des de"
+
+msgctxt "#13019"
+msgid "Mounted optical disc"
+msgstr "Disc òptic muntat"
+
+msgctxt "#13363"
+msgid "Refresh all content"
+msgstr "Refresca tot el contingut"
+
+msgctxt "#13364"
+msgid "Stop refreshing"
+msgstr "Atura el refresc"
+
+msgctxt "#13477"
+msgid "2 bit"
+msgstr "2 bits"
+
+msgctxt "#13478"
+msgid "3 bit"
+msgstr "3 bits"
+
+msgctxt "#13479"
+msgid "4 bit"
+msgstr "4 bits"
+
+msgctxt "#13480"
+msgid "5 bit"
+msgstr "5 bits"
+
+msgctxt "#13481"
+msgid "6 bit"
+msgstr "6 bits"
+
+msgctxt "#13482"
+msgid "7 bit"
+msgstr "7 bits"
+
+msgctxt "#13483"
+msgid "8 bit"
+msgstr "8 bits"
+
+msgctxt "#13558"
+msgid "Maximum smooth fast-forward speed"
+msgstr "Velocitat màxima d'avanç ràpid suau"
+
+msgctxt "#13559"
+msgid "{0:d}x"
+msgstr "{0:d}x"
+
+msgctxt "#14085"
+msgid "Video disc insert action"
+msgstr "Acció en inserir un disc de vídeo"
+
+msgctxt "#16298"
+msgid "Built-in"
+msgstr "Integrats"
+
+msgctxt "#16315"
+msgid "Lanczos3 - Fast"
+msgstr "Lanczos3 - Ràpid"
+
+msgctxt "#16323"
+msgid "Spline36 - Fast"
+msgstr "Spline36 - Ràpid"
+
+msgctxt "#19045"
+msgid "No PVR clients have been started yet. Wait for the PVR clients to start up."
+msgstr "Encara no s'ha iniciat cap client PVR. Espereu que s'iniciïn els clients PVR."
+
+msgctxt "#19109"
+msgid "Could not save the timer."
+msgstr "No s'ha pogut desar el temporitzador."
+
+msgctxt "#19110"
+msgid "Could not delete the timer."
+msgstr "No s'ha pogut eliminar el temporitzador."
+
+msgctxt "#19111"
+msgid "PVR backend error."
+msgstr "Error del dorsal del PVR."
+
+msgctxt "#19164"
+msgid "Could not start recording."
+msgstr "No s'ha pogut iniciar l'enregistrament."
+
+msgctxt "#19170"
+msgid "Could not stop recording."
+msgstr "No s'ha pogut aturar l'enregistrament."
+
+msgctxt "#19193"
+msgid "The channel scan can't be started."
+msgstr "No es pot iniciar la cerca de canals."
+
+msgctxt "#19196"
+msgid "PVR client specific actions"
+msgstr "Accions específiques del client PVR"
+
+msgctxt "#19263"
+msgid "Could not update the timer."
+msgstr "No s'ha pogut actualitzar el temporitzador."
+
+msgctxt "#19280"
+msgid "Client specific settings"
+msgstr "Configuració específica del client"
+
+msgctxt "#19347"
+msgid "None of the active PVR clients provide client-specific settings."
+msgstr "Cap dels clients PVR actius ofereix configuració específica del client."
+
+msgctxt "#19355"
+msgid "Duplicate"
+msgstr "Duplica"
+
+msgctxt "#19356"
+msgid "Copy of '{0:s}'"
+msgstr "Còpia de '{0:s}'"
+
+msgctxt "#19357"
+msgid "Delete recording"
+msgstr "Elimina l'enregistrament"
+
+msgctxt "#20475"
+msgid "Has multiple versions"
+msgstr "Té diverses versions"
+
+msgctxt "#20476"
+msgid "Has video extras"
+msgstr "Té extres de vídeo"
+
+msgctxt "#20477"
+msgid "Do you want to create the new profile in a custom directory?"
+msgstr "Voleu crear el perfil nou en un directori personalitzat?"
+
+msgctxt "#20478"
+msgid "DV profile"
+msgstr "Perfil DV"
+
+msgctxt "#20479"
+msgid "Watched Mode"
+msgstr "Mode de vist"
+
+msgctxt "#21348"
+msgid "Special {0:d} - {1:s}"
+msgstr "Especial {0:d} - {1:s}"
+
+msgctxt "#21349"
+msgid "Episode {0:d} - {1:s}"
+msgstr "Episodi {0:d} - {1:s}"
+
+msgctxt "#21350"
+msgid "Special"
+msgstr "Especial"
+
+msgctxt "#21398"
+msgid "between"
+msgstr "entre"
+
+msgctxt "#21486"
+msgid "Episode {0:d}"
+msgstr "Episodi {0:d}"
+
+msgctxt "#21487"
+msgid "Episodes {0:d}-{1:d}"
+msgstr "Episodis {0:d}-{1:d}"
+
+msgctxt "#21488"
+msgid "Season {0:d} Episode {1:d}"
+msgstr "Temporada {0:d} Episodi {1:d}"
+
+msgctxt "#21489"
+msgid "Season {0:d} Episodes {1:d}-{2:d}"
+msgstr "Temporada {0:d} Episodis {1:d}-{2:d}"
+
+msgctxt "#21490"
+msgid "Specials"
+msgstr "Especials"
+
+msgctxt "#24186"
+msgid "Connecting to database - please wait"
+msgstr "S'està connectant a la base de dades; espereu"
+
+msgctxt "#24187"
+msgid "Failed to initialise databases - exiting in {} seconds."
+msgstr "No s'han pogut inicialitzar les bases de dades; se surt en {} segons."
+
+msgctxt "#25016"
+msgid "No valid movie playlist has been found."
+msgstr "No s'ha trobat cap llista de reproducció de pel·lícula vàlida."
+
+msgctxt "#25017"
+msgid "No valid episode playlist has been found."
+msgstr "No s'ha trobat cap llista de reproducció d'episodi vàlida."
+
+msgctxt "#25018"
+msgid "Automatic menu selection"
+msgstr "Selecció automàtica de menú"
+
+msgctxt "#25019"
+msgid "Kb/s"
+msgstr "Kb/s"
+
+msgctxt "#25020"
+msgid "Mb/s"
+msgstr "Mb/s"
+
+msgctxt "#25021"
+msgid "used by {0:s}"
+msgstr "utilitzada per {0:s}"
+
+msgctxt "#25022"
+msgid "used by movie"
+msgstr "utilitzada per la pel·lícula"
+
+msgctxt "#25023"
+msgid "used by extra"
+msgstr "utilitzada per l'extra"
+
+msgctxt "#34008"
+msgid "When you need to enter some text, Kodi virtual keyboard will show up instead of the built-in tvOS keyboard"
+msgstr "Quan calgui introduir text, es mostrarà el teclat virtual del Kodi en lloc del teclat integrat del tvOS"
+
+msgctxt "#34114"
+msgid "Include LFE when downmixing"
+msgstr "Inclou el LFE en la mescla a la baixa"
+
+msgctxt "#34115"
+msgid "If enabled, this setting will include lfe channel into the mixing when there is no dedicated LFE output channel available. This only makes sense for full range speakers."
+msgstr "Si s'habilita, aquest ajust inclourà el canal LFE a la mescla quan no hi hagi cap canal de sortida LFE dedicat. Només té sentit per a altaveus de rang complet."
+
+msgctxt "#34116"
+msgid "Off"
+msgstr "Apagat"
+
+msgctxt "#34117"
+msgid "50%"
+msgstr "50%"
+
+msgctxt "#34118"
+msgid "100%"
+msgstr "100%"
+
+msgctxt "#35102"
+msgid "Disable controllers when this device is present"
+msgstr "Inhabilita els controladors quan aquest dispositiu és present"
+
+msgctxt "#35114"
+msgid "Failed to change controller"
+msgstr "No s'ha pogut canviar el controlador"
+
+msgctxt "#35153"
+msgid "This allows the keyboard to emulate up to 8 game controllers. If disabled, the keyboard can still be used to control emulators like DOSBox which require a full keyboard."
+msgstr "Això permet que el teclat emuli fins a 8 controladors de joc. Si s'inhabilita, el teclat encara es pot utilitzar per controlar emuladors com el DOSBox que requereixen un teclat complet."
+
+msgctxt "#35155"
+msgid "Set the number of players using the keyboard. This is intended for devices that use keyboard drivers, but you can also see how many people fit around a keyboard!"
+msgstr "Establiu el nombre de jugadors que utilitzen el teclat. Això està pensat per a dispositius que utilitzen controladors de teclat, però també podeu veure quanta gent cap al voltant d'un teclat!"
+
+msgctxt "#35170"
+msgid "Press a key ({1:d})"
+msgstr "Premeu una tecla ({1:d})"
+
+msgctxt "#35172"
+msgid "Players"
+msgstr "Reproductors"
+
+msgctxt "#35173"
+msgid "No controllers connected"
+msgstr "Cap controlador connectat"
+
+msgctxt "#35200"
+msgid "ALL YOUR BASE ARE BELONG[CR]TO US"
+msgstr "ALL YOUR BASE ARE BELONG[CR]TO US"
+
+msgctxt "#35202"
+msgid "Run the game in step with the display when their rates are close, and resample its sound to match. This avoids repeated frames and lowers input lag."
+msgstr "Executa el joc en sincronia amb la pantalla quan les seves freqüències siguin properes, i remostreja el so per ajustar-lo. Així s'eviten els fotogrames repetits i es redueix la latència d'entrada."
+
+msgctxt "#35203"
+msgid "Enable rewind (if supported)"
+msgstr "Habilita el rebobinat (si és compatible)"
+
+msgctxt "#35210"
+msgid "Failed to play game"
+msgstr "No s'ha pogut reproduir el joc"
+
+msgctxt "#35211"
+msgid "This game requires the following add-on: {0:s}"
+msgstr "Aquest joc requereix el complement següent: {0:s}"
+
+msgctxt "#35212"
+msgid "This game isn't compatible with any available emulators."
+msgstr "Aquest joc no és compatible amb cap emulador disponible."
+
+msgctxt "#35213"
+msgid "The emulator \"{0:s}\" had an internal error."
+msgstr "L'emulador \"{0:s}\" ha tingut un error intern."
+
+msgctxt "#35214"
+msgid "This game can only be played directly from a hard drive or partition. Compressed files must be extracted."
+msgstr "Aquest joc només es pot reproduir directament des d'un disc dur o una partició. Els fitxers comprimits s'han d'extreure."
+
+msgctxt "#35215"
+msgid "This game depends on a disabled add-on. Would you like to enable it?"
+msgstr "Aquest joc depèn d'un complement inhabilitat. El voleu habilitar?"
+
+msgctxt "#35217"
+msgid "The savestate can only be loaded with \"{0:s}\". Erase savestate and continue?"
+msgstr "L'estat desat només es pot carregar amb \"{0:s}\". Voleu esborrar l'estat desat i continuar?"
+
+msgctxt "#35218"
+msgid "Erase savestate"
+msgstr "Esborra l'estat desat"
+
+msgctxt "#35219"
+msgid "The required files can't be found."
+msgstr "No es poden trobar els fitxers necessaris."
+
+msgctxt "#35235"
+msgid "Press {0:s} to open the in-game menu."
+msgstr "Premeu {0:s} per obrir el menú del joc."
+
+msgctxt "#35236"
+msgid "In this release, only controllers can be used to play games."
+msgstr "En aquesta versió, només es poden utilitzar controladors per jugar."
+
+msgctxt "#35237"
+msgid "Square pixels"
+msgstr "Píxels quadrats"
+
+msgctxt "#35238"
+msgid "Integer"
+msgstr "Enter"
+
+msgctxt "#35239"
+msgid "Integer (square pixels)"
+msgstr "Enter (píxels quadrats)"
+
+msgctxt "#35240"
+msgid "The emulator \"{0:s}\" couldn't find {1:s}."
+msgstr "L'emulador \"{0:s}\" no ha pogut trobar {1:s}."
+
+msgctxt "#35241"
+msgid "The emulator \"{0:s}\" couldn't find files it needs, such as BIOS files."
+msgstr "L'emulador \"{0:s}\" no ha pogut trobar fitxers que necessita, com ara fitxers BIOS."
+
+msgctxt "#35242"
+msgid "Maximum speed change"
+msgstr "Canvi màxim de velocitat"
+
+msgctxt "#35243"
+msgid "How far a game's own rate may be from the display's and still run in step with it. Its speed and sound change by up to this much."
+msgstr "Quant pot diferir la freqüència pròpia d'un joc de la de la pantalla i continuar executant-se en sincronia. La velocitat i el so canvien fins a aquesta quantitat."
+
+msgctxt "#35249"
+msgid "Save / Load"
+msgstr "Desa / Carrega"
+
+msgctxt "#35253"
+msgid "Enable autosave (if supported)"
+msgstr "Habilita el desat automàtic (si és compatible)"
+
+msgctxt "#35254"
+msgid "Save the game automatically during game play, if supported. Resume playing where you left off."
+msgstr "Desa el joc automàticament durant la partida, si és compatible. Reprèn el joc allà on ho vau deixar."
+
+msgctxt "#35256"
+msgid "Failed to install add-on."
+msgstr "No s'ha pogut instal·lar el complement."
+
+msgctxt "#35262"
+msgid "Enter your RetroAchievements account username"
+msgstr "Introduïu el nom d'usuari del vostre compte de RetroAchievements"
+
+msgctxt "#35263"
+msgid "Enter your RetroAchievements account password"
+msgstr "Introduïu la contrasenya del vostre compte de RetroAchievements"
+
+msgctxt "#35266"
+msgid "Failed to contact server"
+msgstr "No s'ha pogut contactar amb el servidor"
+
+msgctxt "#35267"
+msgid "Invalid response from server"
+msgstr "Resposta no vàlida del servidor"
+
+msgctxt "#35269"
+msgid "Toggle this setting to log in or out of RetroAchievements."
+msgstr "Canvieu aquest ajust per iniciar o tancar la sessió a RetroAchievements."
+
+msgctxt "#35270"
+msgid "Your account is not verified. Please check your email to complete your sign up."
+msgstr "El vostre compte no està verificat. Consulteu el correu electrònic per completar el registre."
+
+msgctxt "#35272"
+msgid "Disc menu"
+msgstr "Menú de discos"
+
+msgctxt "#35273"
+msgid "Disc selection"
+msgstr "Selecció de disc"
+
+msgctxt "#35274"
+msgid "No disc"
+msgstr "Sense disc"
+
+msgctxt "#35275"
+msgid "Eject"
+msgstr "Expulsa"
+
+msgctxt "#35276"
+msgid "Insert"
+msgstr "Insereix"
+
+msgctxt "#35277"
+msgid "Resume game"
+msgstr "Reprèn el joc"
+
+msgctxt "#35278"
+msgid "The disc can't be ejected right now."
+msgstr "El disc no es pot expulsar ara mateix."
+
+msgctxt "#35279"
+msgid "The disc can't be inserted right now."
+msgstr "El disc no es pot inserir ara mateix."
+
+msgctxt "#35280"
+msgid "Select disc"
+msgstr "Seleccioneu el disc"
+
+msgctxt "#35281"
+msgid "Achievement Unlocked"
+msgstr "Assoliment desbloquejat"
+
+msgctxt "#35282"
+msgid "Game mastered"
+msgstr "Joc dominat"
+
+msgctxt "#35283"
+msgid "Game completed"
+msgstr "Joc completat"
+
+msgctxt "#35284"
+msgid "{0:d} of {1:d} achievements unlocked"
+msgstr "{0:d} de {1:d} assoliments desbloquejats"
+
+msgctxt "#35285"
+msgid "Log in to RetroAchievements in Settings to use this feature."
+msgstr "Inicieu la sessió a RetroAchievements a la configuració per utilitzar aquesta funció."
+
+msgctxt "#35286"
+msgid "This game doesn't support RetroAchievements"
+msgstr "Aquest joc no és compatible amb RetroAchievements"
+
+msgctxt "#35287"
+msgid "Achievements"
+msgstr "Assoliments"
+
+msgctxt "#35288"
+msgid "{0:d}% complete"
+msgstr "{0:d}% completat"
+
+msgctxt "#35289"
+msgid "Unlocked {0:s}"
+msgstr "Desbloquejat {0:s}"
+
+msgctxt "#35290"
+msgid "Common"
+msgstr "Comú"
+
+msgctxt "#35291"
+msgid "Uncommon"
+msgstr "Poc comú"
+
+msgctxt "#35292"
+msgid "Rare"
+msgstr "Rar"
+
+msgctxt "#35293"
+msgid "Ultra rare"
+msgstr "Ultrarar"
+
+msgctxt "#35294"
+msgid "{0:d} pts"
+msgstr "{0:d} pts"
+
+msgctxt "#35295"
+msgid "Logged in as {0:s}"
+msgstr "Sessió iniciada com a {0:s}"
+
+msgctxt "#35296"
+msgid "Unlocks will be submitted when the connection returns."
+msgstr "Els desbloquejos s'enviaran quan torni la connexió."
+
+msgctxt "#35297"
+msgid "Pending unlocks have been submitted."
+msgstr "S'han enviat els desbloquejos pendents."
+
+msgctxt "#35298"
+msgid "This savestate is compressed and can't be loaded by this version of Kodi."
+msgstr "Aquest estat desat està comprimit i aquesta versió del Kodi no el pot carregar."
+
+msgctxt "#35299"
+msgid "Still looking this game up..."
+msgstr "Encara s'està cercant aquest joc..."
+
+msgctxt "#35300"
+msgid "Kodi couldn't initialize {0:s} rendering for this game. This display supports {1:s}."
+msgstr "El Kodi no ha pogut inicialitzar la renderització {0:s} per a aquest joc. Aquesta pantalla és compatible amb {1:s}."
+
+msgctxt "#35301"
+msgid "Kodi couldn't initialize {0:s} rendering for this game on this display."
+msgstr "El Kodi no ha pogut inicialitzar la renderització {0:s} per a aquest joc en aquesta pantalla."
+
+msgctxt "#35302"
+msgid "Earn achievements worth double points. Rewind, loading save states, slow motion and cheats are unavailable while this is on, and turning it on restarts the game."
+msgstr "Obteniu assoliments que valen el doble de punts. El rebobinat, la càrrega d'estats desats, la càmera lenta i els trucs no estan disponibles mentre estigui activat, i activar-lo reinicia el joc."
+
+msgctxt "#35303"
+msgid "Encore mode"
+msgstr "Mode bis"
+
+msgctxt "#35304"
+msgid "Allow achievements you have already earned to be triggered again."
+msgstr "Permet que els assoliments que ja heu obtingut es tornin a activar."
+
+msgctxt "#35305"
+msgid "{0:s} is not available"
+msgstr "{0:s} no està disponible"
+
+msgctxt "#35306"
+msgid "Hardcore mode turned off. Achievements will be earned in casual mode."
+msgstr "Mode hardcore desactivat. Els assoliments s'obtindran en mode casual."
+
+msgctxt "#35307"
+msgid "Subset completed"
+msgstr "Subconjunt completat"
+
+msgctxt "#35308"
+msgid "Loading save states"
+msgstr "Càrrega d'estats desats"
+
+msgctxt "#35309"
+msgid "Rewind"
+msgstr "Rebobinat"
+
+msgctxt "#35310"
+msgid "Manual"
+msgstr "Manual"
+
+msgctxt "#35320"
+msgid "Cheats"
+msgstr "Trucs"
+
+msgctxt "#35321"
+msgid "Cheats folder"
+msgstr "Carpeta de trucs"
+
+msgctxt "#35322"
+msgid "Set a custom folder containing libretro cheats, or install cheats in the Add-on Manager."
+msgstr "Definiu una carpeta personalitzada amb trucs de libretro, o instal·leu trucs al gestor de complements."
+
+msgctxt "#35323"
+msgid "No cheats found for this game"
+msgstr "No s'han trobat trucs per a aquest joc"
+
+msgctxt "#35324"
+msgid "Cheat pack..."
+msgstr "Paquet de trucs..."
+
+msgctxt "#35325"
+msgid "Multiple cheat packs match this game. Choose one to load its cheats."
+msgstr "Diversos paquets de trucs coincideixen amb aquest joc. Trieu-ne un per carregar-ne els trucs."
+
+msgctxt "#35326"
+msgid "1 cheat enabled"
+msgstr "1 truc habilitat"
+
+msgctxt "#35327"
+msgid "{0:d} cheats enabled"
+msgstr "{0:d} trucs habilitats"
+
+msgctxt "#35328"
+msgid "0 cheats available"
+msgstr "0 trucs disponibles"
+
+msgctxt "#35331"
+msgid "Leaderboards"
+msgstr "Classificacions"
+
+msgctxt "#35332"
+msgid "Leaderboards are read-only until this emulator is approved for hardcore mode"
+msgstr "Les classificacions són de només lectura fins que aquest emulador sigui aprovat per al mode hardcore"
+
+msgctxt "#35333"
+msgid "Sign in to RetroAchievements to see leaderboards"
+msgstr "Inicieu la sessió a RetroAchievements per veure les classificacions"
+
+msgctxt "#35334"
+msgid "This game has no leaderboards"
+msgstr "Aquest joc no té classificacions"
+
+msgctxt "#35335"
+msgid "Fastest time"
+msgstr "Temps més ràpid"
+
+msgctxt "#35336"
+msgid "Longest time"
+msgstr "Temps més llarg"
+
+msgctxt "#35337"
+msgid "Lowest score"
+msgstr "Puntuació més baixa"
+
+msgctxt "#35338"
+msgid "Highest score"
+msgstr "Puntuació més alta"
+
+msgctxt "#35339"
+msgid "{0:d} entries"
+msgstr "{0:d} participacions"
+
+msgctxt "#35340"
+msgid "Your rank: {0:d}"
+msgstr "La vostra posició: {0:d}"
+
+msgctxt "#35341"
+msgid "Not ranked"
+msgstr "Sense classificar"
+
+msgctxt "#35342"
+msgid "Loading standings..."
+msgstr "S'estan carregant les posicions..."
+
+msgctxt "#35343"
+msgid "The standings could not be loaded"
+msgstr "No s'han pogut carregar les posicions"
+
+msgctxt "#35344"
+msgid "Rank"
+msgstr "Posició"
+
+msgctxt "#35345"
+msgid "Score"
+msgstr "Puntuació"
+
+msgctxt "#35346"
+msgid "Yesterday"
+msgstr "Ahir"
+
+msgctxt "#35347"
+msgid "{0:d} days ago"
+msgstr "fa {0:d} dies"
+
+msgctxt "#35348"
+msgid "{0:d} months ago"
+msgstr "fa {0:d} mesos"
+
+msgctxt "#35349"
+msgid "{0:d} years ago"
+msgstr "fa {0:d} anys"
+
+msgctxt "#35350"
+msgid "Your best"
+msgstr "El vostre millor"
+
+msgctxt "#35352"
+msgid "Last month"
+msgstr "El mes passat"
+
+msgctxt "#35353"
+msgid "Last year"
+msgstr "L'any passat"
+
+msgctxt "#35354"
+msgid "Leaderboard attempt started"
+msgstr "Intent de classificació iniciat"
+
+msgctxt "#35355"
+msgid "Leaderboard attempt failed"
+msgstr "Intent de classificació fallit"
+
+msgctxt "#35356"
+msgid "Leaderboard attempt submitted"
+msgstr "Intent de classificació enviat"
+
+msgctxt "#35357"
+msgid "Your rank: {0:d} of {1:d}"
+msgstr "La vostra posició: {0:d} de {1:d}"
+
+msgctxt "#35358"
+msgid "Your best is still {0:s}"
+msgstr "El vostre millor continua sent {0:s}"
+
+msgctxt "#35364"
+msgid "Challenge indicator"
+msgstr "Indicador de repte"
+
+msgctxt "#35365"
+msgid "Indicator"
+msgstr "Indicador"
+
+msgctxt "#35366"
+msgid "Show a challenge indicator in the corner of the screen while an achievement attempt is active."
+msgstr "Mostra un indicador de repte a la cantonada de la pantalla mentre hi ha un intent d'assoliment actiu."
+
+msgctxt "#35367"
+msgid "Scan to create a free RetroAchievements account"
+msgstr "Escanegeu per crear un compte gratuït de RetroAchievements"
+
+msgctxt "#35368"
+msgid "Earn achievements, track your progress and compare with other players."
+msgstr "Obteniu assoliments, seguiu el vostre progrés i compareu-vos amb altres jugadors."
+
+msgctxt "#35369"
+msgid "Nobody has submitted an entry to this leaderboard yet"
+msgstr "Ningú no ha enviat encara cap participació a aquesta classificació"
+
+msgctxt "#35370"
+msgid "The leaderboards could not be loaded"
+msgstr "No s'han pogut carregar les classificacions"
+
+msgctxt "#35371"
+msgid "Create a free account"
+msgstr "Crea un compte gratuït"
+
+msgctxt "#35372"
+msgid "{0} entry"
+msgstr "{0} participació"
+
+msgctxt "#35373"
+msgid "{0} entries"
+msgstr "{0} participacions"
+
+msgctxt "#35374"
+msgid "Your entry"
+msgstr "La vostra participació"
+
+msgctxt "#35375"
+msgid "Submitted"
+msgstr "Enviat"
+
+msgctxt "#35376"
+msgid "Not submitted"
+msgstr "No enviat"
+
+msgctxt "#35377"
+msgid "You:"
+msgstr "Vós:"
+
+msgctxt "#35510"
+msgid "Default emulator"
+msgstr "Emulador per defecte"
+
+msgctxt "#35511"
+msgid "Current"
+msgstr "Actual"
+
+msgctxt "#35700"
+msgid "Hardcore mode"
+msgstr "Mode hardcore"
+
+msgctxt "#35701"
+msgid "Slow motion"
+msgstr "Càmera lenta"
+
+msgctxt "#35702"
+msgid "Starting a hardcore session restarts the game. Any unsaved progress will be lost."
+msgstr "Iniciar una sessió hardcore reinicia el joc. Es perdrà tot el progrés sense desar."
+
+msgctxt "#35703"
+msgid "Hardcore mode: {0:d} of {1:d} achievements unlocked"
+msgstr "Mode hardcore: {0:d} de {1:d} assoliments desbloquejats"
+
+msgctxt "#35710"
+msgid "Missable"
+msgstr "Perdible"
+
+msgctxt "#35711"
+msgid "Achievement set"
+msgstr "Conjunt d'assoliments"
+
+msgctxt "#35712"
+msgid "Beaten"
+msgstr "Superat"
+
+msgctxt "#35713"
+msgid "{0:d} of {1:d} to beat"
+msgstr "{0:d} de {1:d} per superar-lo"
+
+msgctxt "#35714"
+msgid "Turned off"
+msgstr "Desactivat"
+
+msgctxt "#35715"
+msgid "Main Set"
+msgstr "Conjunt principal"
+
+msgctxt "#35718"
+msgid "Attempt active"
+msgstr "Intent actiu"
+
+msgctxt "#35719"
+msgid "Applies the next time you load the game."
+msgstr "S'aplica la propera vegada que carregueu el joc."
+
+msgctxt "#36009"
+msgid "Put devices in standby mode when activating the screensaver"
+msgstr "Posa els dispositius en mode d'espera en activar l'estalvi de pantalla"
+
+msgctxt "#36011"
+msgid "Couldn't detect the CEC com port. Please configure it manually."
+msgstr "No s'ha pogut detectar el port COM del CEC. Configureu-lo manualment."
+
+msgctxt "#36012"
+msgid "Couldn't initialise the CEC adapter. Please check your settings."
+msgstr "No s'ha pogut inicialitzar l'adaptador CEC. Comproveu la configuració."
+
+msgctxt "#36013"
+msgid "CEC client device mode"
+msgstr "Mode de dispositiu client CEC"
+
+msgctxt "#36017"
+msgid "Couldn't initialise the CEC adapter: libCEC was not found on your system."
+msgstr "No s'ha pogut inicialitzar l'adaptador CEC: no s'ha trobat libCEC al sistema."
+
+msgctxt "#36020"
+msgid "Switch source to this device on startup"
+msgstr "Canvia l'origen a aquest dispositiu a l'inici"
+
+msgctxt "#36025"
+msgid "Send \"Inactive source\" command on shutdown"
+msgstr "Envia l'ordre \"Origen inactiu\" a l'apagada"
+
+msgctxt "#36026"
+msgid "Devices to also put in standby mode"
+msgstr "Dispositius que també es posen en mode d'espera"
+
+msgctxt "#36031"
+msgid "This user does not have permissions to open the CEC adapter"
+msgstr "Aquest usuari no té permisos per obrir l'adaptador CEC"
+
+msgctxt "#36032"
+msgid "The port is busy. Only one program can access the CEC adapter"
+msgstr "El port està ocupat. Només un programa pot accedir a l'adaptador CEC"
+
+msgctxt "#36033"
+msgid "Action when switching to another source"
+msgstr "Acció en canviar a un altre origen"
+
+msgctxt "#36040"
+msgid "Detected version of libCEC interface ({0:x}) is lower than the supported version {1:x}."
+msgstr "La versió detectada de la interfície libCEC ({0:x}) és inferior a la versió compatible {1:x}."
+
+msgctxt "#36046"
+msgid "Force AVR to wake up when Kodi is activated"
+msgstr "Força l'AVR a despertar quan s'activa el Kodi"
+
+msgctxt "#36047"
+msgid "Remote button press delay before repeating (ms)"
+msgstr "Retard de la pulsació del botó del comandament abans de repetir (ms)"
+
+msgctxt "#36048"
+msgid "Remote button press repeat rate (ms)"
+msgstr "Freqüència de repetició de la pulsació del botó del comandament (ms)"
+
+msgctxt "#36049"
+msgid "Remote button press release time (ms)"
+msgstr "Temps d'alliberament de la pulsació del botó del comandament (ms)"
+
+msgctxt "#36051"
+msgid "Recording Device"
+msgstr "Dispositiu d'enregistrament"
+
+msgctxt "#36052"
+msgid "Playback Device"
+msgstr "Dispositiu de reproducció"
+
+msgctxt "#36053"
+msgid "Tuner Device"
+msgstr "Dispositiu sintonitzador"
+
+msgctxt "#36054"
+msgid "Remote button double press timeout (ms) (0 = off)"
+msgstr "Temps d'espera de doble pulsació del botó del comandament (ms) (0 = apagat)"
+
+msgctxt "#36055"
+msgid "Always"
+msgstr "Sempre"
+
+msgctxt "#36056"
+msgid "Unless media is playing"
+msgstr "Tret que es reprodueixi contingut"
+
+msgctxt "#36057"
+msgid "Send volume commands over CEC"
+msgstr "Envia ordres de volum per CEC"
+
+msgctxt "#36058"
+msgid "Automatic"
+msgstr "Automàtic"
+
+msgctxt "#36096"
+msgid "Use system HDR/SDR brightness balance"
+msgstr "Utilitza l'equilibri de brillantor HDR/SDR del sistema"
+
+msgctxt "#36097"
+msgid "GUI peak luminance in HDR PQ mode"
+msgstr "Lluminositat màxima de la interfície en mode HDR PQ"
+
+msgctxt "#36098"
+msgid "Use 10 bit for SDR"
+msgstr "Utilitza 10 bits per a SDR"
+
+msgctxt "#36116"
+msgid "Choose which character set is used for displaying text in the user interface. This doesn't change the character set used for subtitles, for that go to Player > Language."
+msgstr "Trieu quin conjunt de caràcters s'utilitza per mostrar el text a la interfície d'usuari. Això no canvia el conjunt de caràcters dels subtítols; per a això aneu a Reproductor > Idioma."
+
+msgctxt "#36130"
+msgid "Select the screensaver. The \"Dim\" screensaver will be forced when fullscreen video playback is paused or a dialogue box is active."
+msgstr "Seleccioneu l'estalvi de pantalla. L'estalvi de pantalla \"Atenua\" s'aplicarà de manera forçada quan es posi en pausa la reproducció de vídeo a pantalla completa o hi hagi un quadre de diàleg actiu."
+
+msgctxt "#36131"
+msgid "Select to change the screensaver specific settings. Which options are available for configuration depends on the features provided by the screensaver add-on."
+msgstr "Seleccioneu per canviar la configuració específica de l'estalvi de pantalla. Les opcions que es poden configurar depenen de les funcions que proporciona el complement de l'estalvi de pantalla."
+
+msgctxt "#36134"
+msgid "Dim the display when media is paused. Not valid for the \"Dim\" screensaver mode."
+msgstr "Atenua la pantalla quan el contingut està en pausa. No és vàlid per al mode d'estalvi de pantalla \"Atenua\"."
+
+msgctxt "#36144"
+msgid "Select in which cases you want to hide the season nodes of TV shows. If hidden, selecting a TV show will directly jump into the episodes view."
+msgstr "Seleccioneu en quins casos voleu amagar els nodes de temporades dels programes de TV. Si s'amaguen, en seleccionar un programa de TV es passarà directament a la vista d'episodis."
+
+msgctxt "#36145"
+msgid "When enabled, movies belonging to a \"Movie set\" are grouped together under one entry for the set in the movie library, this entry can then be opened to display the individual movies. When disabled, each movie will have its own entry in the movie library even if it belongs to a set."
+msgstr "Si s'habilita, les pel·lícules que pertanyen a una \"Col·lecció de pel·lícules\" s'agrupen sota una única entrada de la col·lecció a la biblioteca de pel·lícules, i aquesta entrada es pot obrir per veure les pel·lícules individuals. Si s'inhabilita, cada pel·lícula tindrà la seva pròpia entrada a la biblioteca de pel·lícules, encara que pertanyi a una col·lecció."
+
+msgctxt "#36150"
+msgid "Import an XML file into the video library database."
+msgstr "Importa un fitxer XML a la base de dades de la biblioteca de vídeo."
+
+msgctxt "#36152"
+msgid "Enable automatic playback of the next file in the list for selected playlist types."
+msgstr "Habilita la reproducció automàtica del fitxer següent de la llista per als tipus de llistes de reproducció seleccionats."
+
+msgctxt "#36157"
+msgid "When enabled, a \"Movie set\" entry is used even if the movie library contains only a single movie from that set. When disabled, a \"Movie set\" entry is used only if the movie library contains more than one movie from that set."
+msgstr "Si s'habilita, s'utilitza una entrada \"Col·lecció de pel·lícules\" encara que la biblioteca només contingui una pel·lícula d'aquesta col·lecció. Si s'inhabilita, només s'utilitza una entrada \"Col·lecció de pel·lícules\" si la biblioteca conté més d'una pel·lícula d'aquesta col·lecció."
+
+msgctxt "#36161"
+msgid "Select an action Kodi will perform on startup."
+msgstr "Seleccioneu una acció que el Kodi realitzarà a l'inici."
+
+msgctxt "#36163"
+msgid "Show TV shows with no episodes when browsing the video library."
+msgstr "Mostra els programes de TV sense episodis en explorar la biblioteca de vídeo."
+
+msgctxt "#36168"
+msgid "Choose whether to use 12 or 24-hour format for displaying the time in the user interface."
+msgstr "Trieu si s'utilitza el format de 12 o de 24 hores per mostrar l'hora a la interfície d'usuari."
+
+msgctxt "#36169"
+msgid "Select the quality of resampling for cases where the audio output needs to be at a different sampling rate from that used by the source.[CR][Low] Is fast and will have minimal impact on system resources such as the use of the CPU.[CR][Medium] & [High] Will use progressively more system resources."
+msgstr "Seleccioneu la qualitat del remostreig per als casos en què la sortida d'àudio ha de tenir una freqüència de mostreig diferent de la de l'origen.[CR][Baix] És ràpid i té un impacte mínim en els recursos del sistema, com l'ús de la CPU.[CR][Mitjà] i [Alt] utilitzen progressivament més recursos del sistema."
+
+msgctxt "#36172"
+msgid "Enable PRIME decoding of video files"
+msgstr "Habilita la descodificació PRIME dels fitxers de vídeo"
+
+msgctxt "#36177"
+msgid "Toggle between [Choose], [Play] (default), [Show information] and [Queue item].[CR][Choose] will open a context menu to select an item, e.g. show information.[CR][Play] will play videos as defined by the setting 'Default play action'.[CR][Show information] will open the video's information dialog.[CR][Queue item] will append the video to the video playlist."
+msgstr "Alterneu entre [Trieu], [Reprodueix] (per defecte), [Mostra la informació] i [Afegeix l'element a la cua].[CR][Trieu] obrirà un menú contextual per seleccionar un element, per exemple mostrar la informació.[CR][Reprodueix] reproduirà els vídeos segons la configuració 'Acció de reproduir per defecte'.[CR][Mostra la informació] obrirà el diàleg d'informació del vídeo.[CR][Afegeix l'element a la cua] afegirà el vídeo a la llista de reproducció de vídeo."
+
+msgctxt "#36178"
+msgid "Extract metadata information such as codec and aspect ratio from videos."
+msgstr "Extreu informació de metadades, com el còdec i la relació d'aspecte, dels vídeos."
+
+msgctxt "#36180"
+msgid "Extract thumbnails to display in library mode."
+msgstr "Extreu miniatures per mostrar-les al mode biblioteca."
+
+msgctxt "#36182"
+msgid "Combines multi-part video files, DVD folders or movie folders, down to a single item in non-library views."
+msgstr "Combina els fitxers de vídeo de diverses parts, les carpetes de DVD o les carpetes de pel·lícules en un únic element a les vistes que no són de biblioteca."
+
+msgctxt "#36183"
+msgid "Removes the title, genre, etc. nodes from the library view. Selecting a category takes you straight to the title view."
+msgstr "Elimina els nodes de títol, gènere, etc. de la vista de la biblioteca. En seleccionar una categoria s'accedeix directament a la vista de títols."
+
+msgctxt "#36185"
+msgid "Set the font type to be used for subtitles."
+msgstr "Estableix el tipus de lletra que s'utilitza per als subtítols."
+
+msgctxt "#36190"
+msgid "Override subtitles fonts in subtitle formats such as ASS / SSA."
+msgstr "Força els tipus de lletra dels subtítols en formats de subtítols com ASS / SSA."
+
+msgctxt "#36192"
+msgid "Location of subtitles on the screen. [Bottom of video] / [Top of video] When possible the subtitles will be positioned within the video area (depends on video encoding). Please note that some forced positions in the subtitles cannot be changed."
+msgstr "Ubicació dels subtítols a la pantalla. [Part inferior del vídeo] / [Part superior del vídeo] Sempre que sigui possible, els subtítols es col·locaran dins de l'àrea del vídeo (depèn de la codificació del vídeo). Tingueu en compte que algunes posicions forçades dels subtítols no es poden canviar."
+
+msgctxt "#36198"
+msgid "Select the default movie information source. See the add-ons manager for options."
+msgstr "Seleccioneu l'origen d'informació de pel·lícules per defecte. Consulteu el gestor de complements per veure les opcions."
+
+msgctxt "#36199"
+msgid "Select the default TV show information source. See the add-ons manager for options."
+msgstr "Seleccioneu l'origen d'informació de programes de TV per defecte. Consulteu el gestor de complements per veure les opcions."
+
+msgctxt "#36200"
+msgid "Select the default music videos information source. See the add-ons manager for options."
+msgstr "Seleccioneu l'origen d'informació de vídeos musicals per defecte. Consulteu el gestor de complements per veure les opcions."
+
+msgctxt "#36203"
+msgid "Enables the \"Personal Video Recorder\" (PVR) features. This requires that at least one PVR add-on is installed."
+msgstr "Habilita les funcions del \"Personal Video Recorder\" (PVR). Requereix que hi hagi instal·lat almenys un complement PVR."
+
+msgctxt "#36204"
+msgid "Toggle between [Ask if resumable] (default), [Resume] and [Play from beginning].[CR][Ask if resumable] will ask whether to play from beginning or to resume (if a resume point is present).[CR][Resume] will automatically resume playback from the last position that you were viewing them. If no resume point is set, playback will automatically start from the beginning.[CR][Play from beginning] will automatically start playback from beginning, ignoring any existing resume positions."
+msgstr "Alterneu entre [Preguntar si es pot continuar] (per defecte), [Reprèn] i [Reprodueix des del principi].[CR][Preguntar si es pot continuar] preguntarà si s'ha de reproduir des del principi o reprendre (si hi ha un punt de represa).[CR][Reprèn] reprendrà automàticament la reproducció des de l'última posició que veieu. Si no hi ha cap punt de represa, la reproducció començarà automàticament des del principi.[CR][Reprodueix des del principi] iniciarà automàticament la reproducció des del principi, ignorant qualsevol posició de represa existent."
+
+msgctxt "#36205"
+msgid "Sort the channels by channel number from the backend, but use local numbering for channels."
+msgstr "Ordena els canals pel número de canal del dorsal, però utilitza la numeració local per als canals."
+
+msgctxt "#36206"
+msgid "Use the channel numbering from the backend."
+msgstr "Utilitza la numeració de canals del dorsal."
+
+msgctxt "#36209"
+msgid "Clear the databases for PVR data like channels, groups, reminders and guide. Please note that not all data can be restored from the backend afterwards."
+msgstr "Neteja les bases de dades de dades PVR com canals, grups, recordatoris i guia. Tingueu en compte que no totes les dades es poden restaurar després des del dorsal."
+
+msgctxt "#36210"
+msgid "Open the client priorities dialog which allows modifying the priority for enabled PVR clients according to your personal preferences, for instance to order channels client by client. Higher value means higher priority."
+msgstr "Obre el diàleg de prioritats dels clients, que permet modificar la prioritat dels clients PVR habilitats segons les vostres preferències, per exemple per ordenar els canals client per client. Un valor més alt significa una prioritat més alta."
+
+msgctxt "#36211"
+msgid "This category contains the settings for PVR channels and channel groups."
+msgstr "Aquesta categoria conté la configuració dels canals PVR i dels grups de canals."
+
+msgctxt "#36223"
+msgid "Enable PRIME hardware decoding of video files, used if ffmpeg PRIME hwaccel is available."
+msgstr "Habilita la descodificació per maquinari PRIME dels fitxers de vídeo, que s'utilitza si l'acceleració PRIME de ffmpeg està disponible."
+
+msgctxt "#36227"
+msgid "Switch to full screen display when starting playback of channels."
+msgstr "Canvia a pantalla completa en iniciar la reproducció de canals."
+
+msgctxt "#36228"
+msgid "Set the colour to be used for the subtitle background."
+msgstr "Estableix el color que s'utilitza per al fons dels subtítols."
+
+msgctxt "#36229"
+msgid "Display signal quality information in the codec information window (if supported by the add-on and backend)."
+msgstr "Mostra la informació de qualitat del senyal a la finestra d'informació del còdec (si el complement i el dorsal ho admeten)."
+
+msgctxt "#36230"
+msgid "Set the subtitle background opacity."
+msgstr "Estableix l'opacitat del fons dels subtítols."
+
+msgctxt "#36231"
+msgid "When flipping through channels using channel up/down buttons, channel switches must be confirmed using the OK button."
+msgstr "En canviar de canal amb els botons de canal amunt/avall, cal confirmar el canvi de canal amb el botó D'acord."
+
+msgctxt "#36232"
+msgid "When pressing channel up or down, the actual channel switch is delayed, allowing the user to flip to a channel number without waiting for each channel switch."
+msgstr "En prémer canal amunt o avall, el canvi real de canal s'endarrereix, cosa que permet a l'usuari passar a un número de canal sense esperar a cada canvi."
+
+msgctxt "#36233"
+msgid "This category contains settings for recordings."
+msgstr "Aquesta categoria conté la configuració dels enregistraments."
+
+msgctxt "#36236"
+msgid "If set to a value greater than zero last watched time of channels will be stored the given amount of time after start of channel playback. Otherwise the last watched time will be stored immediately at start of channel playback."
+msgstr "Si s'estableix en un valor superior a zero, l'hora de l'última visualització dels canals es desarà passat aquest temps des de l'inici de la reproducció del canal. En cas contrari, es desarà immediatament a l'inici de la reproducció del canal."
+
+msgctxt "#36237"
+msgid "Additional time to record before the scheduled start time to allow for minor broadcasting changes. Not supported by all add-ons and backends."
+msgstr "Temps addicional per enregistrar abans de l'hora d'inici programada per tenir en compte canvis menors en l'emissió. No és compatible amb tots els complements i dorsals."
+
+msgctxt "#36238"
+msgid "Additional time to record after the scheduled end time to allow for minor broadcasting changes. Not supported by all add-ons and backends."
+msgstr "Temps addicional per enregistrar després de l'hora de finalització programada per tenir en compte canvis menors en l'emissió. No és compatible amb tots els complements i dorsals."
+
+msgctxt "#36241"
+msgid "Execute the wakeup command below when exiting this application or going into hibernation mode. The timestamp of the next scheduled recording is passed as parameter."
+msgstr "Executa l'ordre de despertament següent en sortir d'aquesta aplicació o en passar al mode d'hibernació. La marca de temps del proper enregistrament programat es passa com a paràmetre."
+
+msgctxt "#36242"
+msgid "The command will not be executed when a recording will be started within this timeout."
+msgstr "L'ordre no s'executarà si un enregistrament s'ha d'iniciar dins d'aquest temps d'espera."
+
+msgctxt "#36244"
+msgid "Time to subtract from the start time of the next scheduled recording."
+msgstr "Temps que cal restar de l'hora d'inici del proper enregistrament programat."
+
+msgctxt "#36250"
+msgid "Ask for the pin code again when trying to access a parental locked channel and the code hasn't been asked for this duration."
+msgstr "Torna a demanar el codi PIN en intentar accedir a un canal amb bloqueig parental si no s'ha demanat durant aquest temps."
+
+msgctxt "#36252"
+msgid "This option will bring you to any specific settings for your PVR backend, if supported by the PVR add-on and backend."
+msgstr "Aquesta opció us portarà a la configuració específica del dorsal del PVR, si el complement PVR i el dorsal ho admeten."
+
+msgctxt "#36255"
+msgid "When enabled, both song and album artists are shown. When disabled, only album artists are shown and artists that appear only on individual songs from an album are excluded."
+msgstr "Si s'habilita, es mostren tant els artistes de cançons com els d'àlbums. Si s'inhabilita, només es mostren els artistes d'àlbums i s'exclouen els artistes que només apareixen en cançons individuals d'un àlbum."
+
+msgctxt "#36256"
+msgid "Automatically fetch album and artist information from information providers when adding songs to the library."
+msgstr "Obté automàticament la informació d'àlbums i artistes dels proveïdors d'informació en afegir cançons a la biblioteca."
+
+msgctxt "#36261"
+msgid "If enabled, this framerate is used for streams we were not able to detect fps."
+msgstr "Si s'habilita, aquesta freqüència de fotogrames s'utilitza per als fluxos dels quals no s'ha pogut detectar els fps."
+
+msgctxt "#36262"
+msgid "Export parts of the music library to an XML file or NFO files. This will optionally overwrite your current NFO and artwork files."
+msgstr "Exporta parts de la biblioteca de música a un fitxer XML o a fitxers NFO. Opcionalment sobreescriurà els fitxers NFO i d'artwork actuals."
+
+msgctxt "#36263"
+msgid "Import an XML file into the music library database."
+msgstr "Importa un fitxer XML a la base de dades de la biblioteca de música."
+
+msgctxt "#36267"
+msgid "Read the ReplayGain information encoded in your audio files by a program such as MP3Gain and normalise the sound levels accordingly."
+msgstr "Llegeix la informació de ReplayGain codificada als fitxers d'àudio per un programa com el MP3Gain i normalitza els nivells de so en conseqüència."
+
+msgctxt "#36268"
+msgid "Preamplification level to use for files with encoded ReplayGain information."
+msgstr "Nivell de preamplificació que s'utilitza per als fitxers amb informació de ReplayGain codificada."
+
+msgctxt "#36269"
+msgid "Preamplification level to use for files without encoded ReplayGain information."
+msgstr "Nivell de preamplificació que s'utilitza per als fitxers sense informació de ReplayGain codificada."
+
+msgctxt "#36270"
+msgid "Play file at lower volume, if necessary, to avoid audio limiting clipping protection. Otherwise clipping protection will be provided by the audioengine in those parts that need it."
+msgstr "Reprodueix el fitxer amb un volum més baix, si cal, per evitar la protecció de limitació per distorsió. En cas contrari, el motor d'àudio proporcionarà la protecció en les parts que ho necessitin."
+
+msgctxt "#36272"
+msgid "Allow crossfading to occur when both tracks are from the same album."
+msgstr "Permet que es produeixi la fosa encadenada quan les dues pistes són del mateix àlbum."
+
+msgctxt "#36274"
+msgid "When browsing music files in file view read the tags of those not in the music library as you go. This can make large directories slow to display, especially over a network."
+msgstr "En explorar fitxers de música a la vista de fitxers, llegeix les etiquetes dels que no són a la biblioteca de música a mesura que s'avança. Això pot fer que els directoris grans triguin a mostrar-se, sobretot per xarxa."
+
+msgctxt "#36275"
+msgid "Control the way that the names of songs are displayed in the user interface. In order to function properly, tag reading needs to be enabled."
+msgstr "Controla la manera com es mostren els noms de les cançons a la interfície d'usuari. Per funcionar correctament, cal habilitar la lectura d'etiquetes."
+
+msgctxt "#36276"
+msgid "Used for formatting the second column in file lists."
+msgstr "S'utilitza per donar format a la segona columna de les llistes de fitxers."
+
+msgctxt "#36277"
+msgid "Control the way that the names of songs are displayed in the now playing list."
+msgstr "Controla la manera com es mostren els noms de les cançons a la llista En reproducció."
+
+msgctxt "#36278"
+msgid "Used for formatting the second column in the now playing list."
+msgstr "S'utilitza per donar format a la segona columna de la llista En reproducció."
+
+msgctxt "#36279"
+msgid "Control the way that the names of songs are displayed in library lists."
+msgstr "Controla la manera com es mostren els noms de les cançons a les llistes de la biblioteca."
+
+msgctxt "#36280"
+msgid "Used for formatting the second column in library lists."
+msgstr "S'utilitza per donar format a la segona columna de les llistes de la biblioteca."
+
+msgctxt "#36284"
+msgid "Read the information belonging to an audio CD, like song title and artist, from the Internet database gnudb.org."
+msgstr "Llegeix la informació d'un CD d'àudio, com el títol de la cançó i l'artista, de la base de dades d'Internet gnudb.org."
+
+msgctxt "#36286"
+msgid "Control how saved music is named from the tags. Tags: [B]%N[/B]: TrackNumber, [B]%S[/B]: DiscNumber, [B]%A[/B]: Artist, [B]%T[/B]: Title, [B]%B[/B]: Album, [B]%G[/B]: Genre, [B]%Y[/B]: Year, [B]%F[/B]: FileName, [B]%D[/B]: Duration, [B]%J[/B]: Date, [B]%R[/B]: Rating, [B]%I[/B]: FileSize."
+msgstr "Controla com es dona nom a la música desada a partir de les etiquetes. Etiquetes: [B]%N[/B]: TrackNumber, [B]%S[/B]: DiscNumber, [B]%A[/B]: Artist, [B]%T[/B]: Title, [B]%B[/B]: Album, [B]%G[/B]: Genre, [B]%Y[/B]: Year, [B]%F[/B]: FileName, [B]%D[/B]: Duration, [B]%J[/B]: Date, [B]%R[/B]: Rating, [B]%I[/B]: FileSize."
+
+msgctxt "#36290"
+msgid "For FLAC define compression level, default 5."
+msgstr "Per al FLAC, definiu el nivell de compressió; per defecte 5."
+
+msgctxt "#36292"
+msgid "This category contains startup settings."
+msgstr "Aquesta categoria conté la configuració d'engegada."
+
+msgctxt "#36293"
+msgid "Select the folder where artist information (nfo files and images) should be saved in."
+msgstr "Seleccioneu la carpeta on s'ha de desar la informació dels artistes (fitxers nfo i imatges)."
+
+msgctxt "#36294"
+msgid "When sorting music items by artist use sortname e.g. Parton, Dolly rather than name."
+msgstr "En ordenar els elements de música per artista, utilitza el nom d'ordenació, p. ex. Parton, Dolly, en lloc del nom."
+
+msgctxt "#36295"
+msgid "Set the subtitle opacity."
+msgstr "Estableix l'opacitat dels subtítols."
+
+msgctxt "#36296"
+msgid "This category contains settings for reminders."
+msgstr "Aquesta categoria conté la configuració dels recordatoris."
+
+msgctxt "#36297"
+msgid "Choose a time in seconds after which PVR reminder popups will be automatically closed."
+msgstr "Trieu un temps en segons després del qual les finestres emergents de recordatori del PVR es tancaran automàticament."
+
+msgctxt "#36298"
+msgid "If enabled, a recording for the programme to remind will be scheduled when auto-closing the reminder popup, if supported by the PVR add-on and backend."
+msgstr "Si s'habilita, en tancar automàticament la finestra emergent del recordatori es programarà un enregistrament del programa recordat, si el complement PVR i el dorsal ho admeten."
+
+msgctxt "#36299"
+msgid "Allow the HDR mode of the display to be changed to best match the media. When disabled, Kodi applies tonemapping if needed (and if supported on your hardware) to adapt the media to the current HDR mode of the display."
+msgstr "Permet canviar el mode HDR de la pantalla perquè s'ajusti al màxim al contingut. Si s'inhabilita, el Kodi aplica el mapatge tonal si cal (i si el maquinari ho admet) per adaptar el contingut al mode HDR actual de la pantalla."
+
+msgctxt "#36300"
+msgid "Select the folder where movie set information (images) are saved locally."
+msgstr "Seleccioneu la carpeta on es desa localment la informació (imatges) de les col·leccions de pel·lícules."
+
+msgctxt "#36301"
+msgid "No 'Movie set information folder' is configured to store movie set images so they will not be exported. Do you want to proceed?"
+msgstr "No hi ha cap 'Carpeta d'informació del conjunt de pel·lícules' configurada per emmagatzemar les imatges de les col·leccions, de manera que no s'exportaran. Voleu continuar?"
+
+msgctxt "#36306"
+msgid "If not using backend channel numbers then start all groups channel numbers from 1."
+msgstr "Si no s'utilitzen els números de canal del dorsal, la numeració dels canals de tots els grups comença des de l'1."
+
+msgctxt "#36308"
+msgid "When enabled, shows all performers in the artist list for music videos, not just the main artist"
+msgstr "Si s'habilita, es mostren tots els intèrprets a la llista d'artistes dels vídeos musicals, no només l'artista principal"
+
+msgctxt "#36319"
+msgid "Section containing settings for how services are handled."
+msgstr "Secció que conté la configuració de com es gestionen els serveis."
+
+msgctxt "#36324"
+msgid "When a manual or automatic library update occurs, notify UPnP clients."
+msgstr "Quan es produeix una actualització manual o automàtica de la biblioteca, notifica-ho als clients UPnP."
+
+msgctxt "#36325"
+msgid "Enable the UPnP client. This allows you to stream media from any UPnP server with a control point and control playback from that server."
+msgstr "Habilita el client UPnP. Això us permet transmetre contingut des de qualsevol servidor UPnP amb punt de control i controlar-ne la reproducció des d'aquest servidor."
+
+msgctxt "#36326"
+msgid "Enable the UPnP control point. This allows you to stream media to any UPnP client and control its playback."
+msgstr "Habilita el punt de control UPnP. Això us permet transmetre contingut a qualsevol client UPnP i controlar-ne la reproducció."
+
+msgctxt "#36328"
+msgid "Enable remote users to control this application through the built-in web server. Never expose the web server port to the Internet."
+msgstr "Permet que usuaris remots controlin aquesta aplicació mitjançant el servidor web integrat. No exposeu mai el port del servidor web a Internet."
+
+msgctxt "#36330"
+msgid "Define the web server username. Must be set when authentication is enabled."
+msgstr "Definiu el nom d'usuari del servidor web. S'ha d'establir quan l'autenticació està habilitada."
+
+msgctxt "#36331"
+msgid "Define the web server password. Must be set when authentication is enabled."
+msgstr "Definiu la contrasenya del servidor web. S'ha d'establir quan l'autenticació està habilitada."
+
+msgctxt "#36334"
+msgid "Allow programs on this device to control this application via the JSON-RPC over WebSocket, JSON-RPC over TCP, or EventServer protocol, without authentication."
+msgstr "Permet que els programes d'aquest dispositiu controlin aquesta aplicació mitjançant JSON-RPC sobre WebSocket, JSON-RPC sobre TCP o el protocol EventServer, sense autenticació."
+
+msgctxt "#36338"
+msgid "Allow programs on the network to control this application via the JSON-RPC over WebSocket, JSON-RPC over TCP, or EventServer protocol, without authentication. It allows anyone with access to the network to completely control this application and, therefore, this device. Never expose these interfaces to the Internet."
+msgstr "Permet que els programes de la xarxa controlin aquesta aplicació mitjançant JSON-RPC sobre WebSocket, JSON-RPC sobre TCP o el protocol EventServer, sense autenticació. Permet que qualsevol persona amb accés a la xarxa controli completament aquesta aplicació i, per tant, aquest dispositiu. No exposeu mai aquestes interfícies a Internet."
+
+msgctxt "#36354"
+msgid "If enabled, fullscreen mode will be applied by using a window instead of a real fullscreen mode. The main benefit is for multi-screen configurations, so that other applications can be used in parallel more easily. This uses more resources so playback may be less smooth."
+msgstr "Si s'habilita, el mode de pantalla completa s'aplicarà mitjançant una finestra en lloc d'un mode de pantalla completa real. El principal avantatge és per a configuracions amb diverses pantalles, de manera que es puguin utilitzar altres aplicacions en paral·lel amb més facilitat. Utilitza més recursos, per la qual cosa la reproducció pot ser menys fluida."
+
+msgctxt "#36356"
+msgid "This category contains the settings for how the NFS client is handled."
+msgstr "Aquesta categoria conté la configuració de com es gestiona el client NFS."
+
+msgctxt "#36357"
+msgid "Calibrate the user interface by adjusting the overscan. Use this tool if the image being displayed is too large or small for your display."
+msgstr "Calibra la interfície d'usuari ajustant l'overscan. Utilitzeu aquesta eina si la imatge mostrada és massa gran o massa petita per a la pantalla."
+
+msgctxt "#36358"
+msgid "Allow using channel numbering from multiple backends. Note that the All channels group can contain multiple of the same channel number if using this option. This means that jump to channel number may not work correctly for the All channels group."
+msgstr "Permet utilitzar la numeració de canals de diversos dorsals. Tingueu en compte que el grup Tots els canals pot contenir diversos canals amb el mateix número si s'utilitza aquesta opció. Això vol dir que anar a un número de canal pot no funcionar correctament al grup Tots els canals."
+
+msgctxt "#36359"
+msgid "Use limited colour range (16-235) instead of full colour range (0-255). Limited range should be used if your display is a regular HDMI TV and doesn't have a PC or other mode to display full range colour, however if your display is a PC monitor then leave this disabled to get proper blacks."
+msgstr "Utilitza el rang de color limitat (16-235) en lloc del rang de color complet (0-255). S'ha d'utilitzar el rang limitat si la pantalla és un televisor HDMI normal i no té un mode de PC o un altre mode per mostrar el color de rang complet; però si la pantalla és un monitor de PC, deixeu-ho inhabilitat per obtenir negres correctes."
+
+msgctxt "#36362"
+msgid "Select the number of channels supported by the audio connection, or the number of speakers if connected by analogue connections. This setting does not apply to passthrough audio. Note: S/PDIF supports 2.0 channels only but can still output multichannel audio using a format supported by passthrough."
+msgstr "Seleccioneu el nombre de canals compatibles amb la connexió d'àudio, o el nombre d'altaveus si es connecta per connexions analògiques. Aquesta configuració no s'aplica a l'àudio en traspàs. Nota: l'S/PDIF només admet 2.0 canals, però pot emetre àudio multicanal amb un format compatible amb el traspàs."
+
+msgctxt "#36364"
+msgid "Select to enable upmixing of 2 channel audio to the number of audio channels specified by the channel configuration."
+msgstr "Seleccioneu per habilitar l'upmix de l'àudio de 2 canals al nombre de canals d'àudio especificat per la configuració de canals."
+
+msgctxt "#36367"
+msgid "Select the maximum number of audio channels / speakers available for decoded audio. If optical / coax digital outputs are used, this must be set to 2.0"
+msgstr "Seleccioneu el nombre màxim de canals d'àudio / altaveus disponibles per a l'àudio descodificat. Si s'utilitzen sortides digitals òptiques / coaxials, s'ha d'establir en 2.0"
+
+msgctxt "#36368"
+msgid "Select to allow passthrough audio for playback of compressed audio such as Dolby Digital (AC3), DTS, etc. The Client of the AudioEngine, for example Videoplayer, might decide to decode the audio stream under certain conditions. In Videoplayer case, passthrough won't be used for live streams and when you sync playback to display."
+msgstr "Seleccioneu per permetre l'àudio en traspàs per reproduir àudio comprimit com Dolby Digital (AC3), DTS, etc. El client del motor d'àudio, per exemple el Videoplayer, pot decidir descodificar el flux d'àudio en determinades condicions. En el cas del Videoplayer, el traspàs no s'utilitzarà per a fluxos en directe ni quan se sincronitza la reproducció amb la pantalla."
+
+msgctxt "#36378"
+msgid "Use a game controller to control the interface."
+msgstr "Utilitza un controlador de joc per controlar la interfície."
+
+msgctxt "#36388"
+msgid "Turn off display when idle. Useful for TVs that turn off when there is no display signal detected."
+msgstr "Apaga la pantalla quan està inactiva. Útil per a televisors que s'apaguen quan no detecten senyal de vídeo."
+
+msgctxt "#36397"
+msgid "If enabled, the master lock code is required to unlock this application on startup."
+msgstr "Si s'habilita, es requereix el codi de bloqueig mestre per desbloquejar aquesta aplicació a l'inici."
+
+msgctxt "#36416"
+msgid "Restarts playback of the last played file when woken up."
+msgstr "Reinicia la reproducció de l'últim fitxer reproduït en despertar."
+
+msgctxt "#36418"
+msgid "Reduces audio processing latency. Improves playback start, unpause and seek (the audio returns sooner).\nYou can disable this setting if you experience audio issues."
+msgstr "Redueix la latència del processament d'àudio. Millora l'inici de la reproducció, en reprendre-la i en cercar (l'àudio torna abans).\nPodeu inhabilitar aquesta configuració si teniu problemes d'àudio."
+
+msgctxt "#36420"
+msgid "Look for external subtitles for videos provided by the UPnP server. This can cause extensive CPU, filesystem and network load."
+msgstr "Cerca subtítols externs per als vídeos proporcionats pel servidor UPnP. Això pot provocar una càrrega considerable de CPU, sistema de fitxers i xarxa."
+
+msgctxt "#36421"
+msgid "Bypassing VDPAU mixer saves resources on low power systems but slightly reduces picture quality."
+msgstr "Ometre el mesclador VDPAU estalvia recursos en sistemes de baix consum, però redueix lleugerament la qualitat d'imatge."
+
+msgctxt "#36422"
+msgid "Update official add-ons from"
+msgstr "Actualitza els complements oficials des de"
+
+msgctxt "#36423"
+msgid "By default, add-ons from official repositories will be prevented from being auto-updated from private repositories. For cases such as updating from an add-ons beta repository this option can be switched to [Any repositories] (bear in mind this is a less secure option and enabling it could cause incompatibility and crashes)."
+msgstr "Per defecte, s'impedirà que els complements dels repositoris oficials s'actualitzin automàticament des de repositoris privats. Per a casos com actualitzar des d'un repositori beta de complements, aquesta opció es pot canviar a [Qualsevol repositori] (tingueu en compte que és una opció menys segura i habilitar-la podria causar incompatibilitats i fallades)."
+
+msgctxt "#36429"
+msgid "Select this if the audio out connection only supports multichannel audio as Dolby Digital 5.1 (AC-3), such as a S/PDIF connection. When E-AC3 passthrough is also enabled, Dolby Digital Plus (E-AC3) is used for higher quality. If your system supports PCM multichannel audio via HDMI, leave this disabled."
+msgstr "Seleccioneu això si la connexió de sortida d'àudio només admet àudio multicanal com a Dolby Digital 5.1 (AC-3), com una connexió S/PDIF. Si també està habilitat el traspàs d'E-AC3, s'utilitza Dolby Digital Plus (E-AC3) per obtenir més qualitat. Si el sistema admet àudio PCM multicanal per HDMI, deixeu-ho inhabilitat."
+
+msgctxt "#36433"
+msgid "When enabled, VAAPI render method is preferred and the CPU has less load. If you experience hangs, disable this option."
+msgstr "Si s'habilita, es prefereix el mètode de renderitzat VAAPI i la CPU té menys càrrega. Si teniu bloquejos, inhabiliteu aquesta opció."
+
+msgctxt "#36434"
+msgid "If enabled, switch to the channel with the programme to remind when auto-closing the reminder popup."
+msgstr "Si s'habilita, canvia al canal amb el programa recordat en tancar automàticament la finestra emergent del recordatori."
+
+msgctxt "#36435"
+msgid "Sort channel groups by the order supplied by the backend(s). If enabled, groups cannot be reordered in the Group manager"
+msgstr "Ordena els grups de canals segons l'ordre proporcionat pels dorsals. Si s'habilita, els grups no es poden reordenar al Gestor de grups"
+
+msgctxt "#36436"
+msgid "Select hardware keyboard layout."
+msgstr "Seleccioneu la disposició del teclat de maquinari."
+
+msgctxt "#36437"
+msgid "Official repositories only (default)"
+msgstr "Només repositoris oficials (per defecte)"
+
+msgctxt "#36439"
+msgid "Enable automatic playback of the next programme when playing past programmes (catchup) or for Video On Demand (VOD) channels. Please note that catchup and VOD only work if supported by the channel provider."
+msgstr "Habilita la reproducció automàtica del programa següent en reproduir programes passats (catchup) o canals de vídeo sota demanda (VOD). Tingueu en compte que el catchup i el VOD només funcionen si el proveïdor del canal ho admet."
+
+msgctxt "#36440"
+msgid "Action to take when a video disc is inserted."
+msgstr "Acció que es realitza en inserir un disc de vídeo."
+
+msgctxt "#36441"
+msgid "Action to take when an audio CD is inserted."
+msgstr "Acció que es realitza en inserir un CD d'àudio."
+
+msgctxt "#36443"
+msgid "Whitelisted modes give the user the control to choose which display modes are allowed or not allowed to be used"
+msgstr "Els modes de la llista blanca permeten a l'usuari controlar quins modes de pantalla es poden utilitzar i quins no"
+
+msgctxt "#36444"
+msgid "Select this option to allow using 3:2 pulldown refresh rates (playing 23.976 FPS video on a 59.94 Hz monitor or playing 24 FPS video on a 60 Hz monitor). You may want to use this option if your monitor doesn't have a 23.976 Hz or 24 Hz mode."
+msgstr "Seleccioneu aquesta opció per permetre l'ús de freqüències de refresc amb pulldown 3:2 (reproduir vídeo de 23,976 FPS en un monitor de 59,94 Hz o vídeo de 24 FPS en un monitor de 60 Hz). Podeu utilitzar aquesta opció si el monitor no té un mode de 23,976 Hz o 24 Hz."
+
+msgctxt "#36445"
+msgid "Select this option to allow using double refresh rates (playing 29.97 FPS video on a 59.94 Hz monitor or playing 30 FPS video on a 60 Hz monitor). You may want to use this option if your monitor doesn't have a 29.97 Hz or 30 Hz mode."
+msgstr "Seleccioneu aquesta opció per permetre l'ús de freqüències de refresc dobles (reproduir vídeo de 29,97 FPS en un monitor de 59,94 Hz o vídeo de 30 FPS en un monitor de 60 Hz). Podeu utilitzar aquesta opció si el monitor no té un mode de 29,97 Hz o 30 Hz."
+
+msgctxt "#36446"
+msgid "Sorted"
+msgstr "Ordenat"
+
+msgctxt "#36447"
+msgid "Video file stream display order"
+msgstr "Ordre de pistes de fitxers de vídeo"
+
+msgctxt "#36448"
+msgid "Video files only: display order in the stream selection dialogs. [Media] stream order in the media, [Sorted] sorted using the stream attributes[CR]"
+msgstr "Només fitxers de vídeo: ordre de visualització als diàlegs de selecció de pista. [Mitjans] ordre de les pistes al contingut, [Ordenat] ordenades segons els atributs de la pista[CR]"
+
+msgctxt "#36505"
+msgid "Anaglyph red / cyan"
+msgstr "Anaglif vermell / cian"
+
+msgctxt "#36506"
+msgid "Anaglyph green / magenta"
+msgstr "Anaglif verd / magenta"
+
+msgctxt "#36510"
+msgid "Anaglyph yellow / blue"
+msgstr "Anaglif groc / blau"
+
+msgctxt "#36523"
+msgid "Maximum sampling rate for S/PDIF or sampling rate for fixed output configuration."
+msgstr "Freqüència de mostreig màxima per a S/PDIF o freqüència de mostreig per a una configuració de sortida fixa."
+
+msgctxt "#36534"
+msgid "Specify additional libraries whose verbose messages are to be included in the debug log."
+msgstr "Especifiqueu biblioteques addicionals els missatges detallats de les quals s'han d'incloure al registre de depuració."
+
+msgctxt "#36536"
+msgid "Invert stereoscopic 3D mode (flip eyes)"
+msgstr "Inverteix el mode 3D estereoscòpic (intercanvia els ulls)"
+
+msgctxt "#36547"
+msgid "Sets the peak luminance level for GUI elements while the display is in HDR PQ mode. This affects all OSD, subtitles and graphics that are SDR in origin."
+msgstr "Estableix el nivell de lluminositat màxima dels elements de la interfície quan la pantalla està en mode HDR PQ. Afecta tots els OSD, subtítols i gràfics que són d'origen SDR."
+
+msgctxt "#36549"
+msgid "Enables support for receiving \"Videos\" and \"Pictures\" via AirPlay. This needs to be disabled when using iOS 9 or later clients to restore music streaming via AirPlay. \"Videos\" and \"Pictures\" are only supported for iOS clients using iOS 8.x and older."
+msgstr "Habilita la compatibilitat per rebre \"Vídeos\" i \"Imatges\" mitjançant AirPlay. Cal inhabilitar-ho en utilitzar clients iOS 9 o posterior per restaurar la transmissió de música mitjançant AirPlay. \"Vídeos\" i \"Imatges\" només són compatibles amb clients iOS que utilitzin iOS 8.x i anteriors."
+
+msgctxt "#36550"
+msgid "Stereoscopic 3D effect strength"
+msgstr "Intensitat de l'efecte 3D estereoscòpic"
+
+msgctxt "#36561"
+msgid "Reproduce video colours accurately using a display profile or a 3D lookup table."
+msgstr "Reprodueix amb precisió els colors del vídeo mitjançant un perfil de pantalla o una taula de cerca 3D."
+
+msgctxt "#36569"
+msgid "Changing video whitepoint to D93 is mainly useful for older Japanese NTSC material which looks too red when played back on a D65 display. Adjust video brightness setting down to avoid clipping to display native whitepoint."
+msgstr "Canviar el punt blanc del vídeo a D93 és útil sobretot per a material NTSC japonès antic que es veu massa vermell en una pantalla D65. Reduïu la brillantor del vídeo per evitar el retall al punt blanc natiu de la pantalla."
+
+msgctxt "#36571"
+msgid "Select the primary color coordinates according to source material. Older HD material may have been mastered on displays with BT.601 primaries."
+msgstr "Seleccioneu les coordenades dels colors primaris segons el material d'origen. El material HD antic pot haver estat masteritzat en pantalles amb primaris BT.601."
+
+msgctxt "#36575"
+msgid "Gamma for selected gamma curve type. For input and output offset, the result at 50% will match an absolute gamma curve with this gamma value."
+msgstr "Gamma per al tipus de corba gamma seleccionat. Per al desplaçament d'entrada i de sortida, el resultat al 50% coincidirà amb una corba gamma absoluta amb aquest valor de gamma."
+
+msgctxt "#36577"
+msgid "Specify the resolution for the 3D lookup table. Use a lower resolution for quick preview and higher resolution for more accurate picture. Using a high resolution may take seconds to prepare when parameters are changed or a new video is started."
+msgstr "Especifiqueu la resolució de la taula de cerca 3D. Utilitzeu una resolució més baixa per a una vista prèvia ràpida i una de més alta per a una imatge més precisa. Una resolució alta pot trigar uns segons a preparar-se quan es canvien paràmetres o s'inicia un vídeo nou."
+
+msgctxt "#36578"
+msgid "Improves video quality by using 10-bit video surfaces for Standard Dynamic Range (SDR) video.[CR][Auto detect] Enables 10 bit for SDR only if the connected display supports HDR.[CR][Always] Enables 10 bit for SDR even if the connected display doesn't support HDR.[CR][Never] Do not use 10 bit for SDR.[CR]HDR passthrough mode always uses 10-bit regardless of this setting."
+msgstr "Millora la qualitat de vídeo utilitzant superfícies de vídeo de 10 bits per al vídeo de rang dinàmic estàndard (SDR).[CR][Detecció automàtica] Habilita els 10 bits per a SDR només si la pantalla connectada admet HDR.[CR][Sempre] Habilita els 10 bits per a SDR encara que la pantalla connectada no admeti HDR.[CR][Mai] No utilitza 10 bits per a SDR.[CR]El mode de traspàs HDR sempre utilitza 10 bits independentment d'aquesta configuració."
+
+msgctxt "#36598"
+msgid "Eliminate banding caused by RGB level conversion or other processing by adding a small amount of noise to the picture. This can be disabled for slower systems, or when Kodi is set to limited range RGB output and no video processing is needed."
+msgstr "Elimina el banding causat per la conversió de nivells RGB o un altre processament afegint una petita quantitat de soroll a la imatge. Es pot inhabilitar en sistemes més lents, o quan el Kodi està configurat amb sortida RGB de rang limitat i no cal cap processament de vídeo."
+
+msgctxt "#36599"
+msgid "Video dithering output precision in bits. Auto enables dithering only when beneficial (limited- / full-range mismatch, bit depth reduction, downscaling, or HDR tone mapping) and uses 8- or 10-bit depth based on what the display supports. Lower settings are available for testing purposes only."
+msgstr "Precisió de sortida del tramat de vídeo en bits. Auto habilita el tramat només quan és beneficiós (diferència entre rang limitat i complet, reducció de profunditat de bits, reducció d'escala o mapatge tonal HDR) i utilitza una profunditat de 8 o 10 bits segons el que admeti la pantalla. Les configuracions més baixes només estan disponibles per a proves."
+
+msgctxt "#36618"
+msgid "Add-ons will be given access to personal data stored on this device. By allowing, you agree that you are solely responsible for any loss of data, unwanted behaviour, or damage to your device. Proceed?"
+msgstr "Els complements tindran accés a les dades personals emmagatzemades en aquest dispositiu. En permetre-ho, accepteu que sou l'únic responsable de qualsevol pèrdua de dades, comportament no desitjat o dany al dispositiu. Voleu continuar?"
+
+msgctxt "#36622"
+msgid "Set the maximum SMB protocol version to negotiate when making connections. Forcing SMBv2 or SMBv1 compatibility may be required with older NAS and Windows shares."
+msgstr "Estableix la versió màxima del protocol SMB que es negocia en establir connexions. Pot ser necessari forçar la compatibilitat amb SMBv2 o SMBv1 amb NAS antics i recursos compartits de Windows."
+
+msgctxt "#36629"
+msgid "Set the minimum SMB protocol version to negotiate when making connections. Forcing SMBv2 may be required to prevent SMBv1 use on some systems. Only SMBv2.1 and SMBv3 support Large MTU (chunk size > 64 KB)."
+msgstr "Estableix la versió mínima del protocol SMB que es negocia en establir connexions. Pot ser necessari forçar SMBv2 per evitar l'ús d'SMBv1 en alguns sistemes. Només SMBv2.1 i SMBv3 admeten MTU gran (mida de bloc > 64 KB)."
+
+msgctxt "#36631"
+msgid "Force weak SMBv1 security for compatibility with the USB sharing features on some WiFi routers and NAS devices."
+msgstr "Força la seguretat feble d'SMBv1 per a la compatibilitat amb les funcions de compartició per USB d'alguns encaminadors WiFi i dispositius NAS."
+
+msgctxt "#36632"
+msgid "Anyone who has access to the web interface will be able to completely control this application and, therefore, this device, so it should never be exposed on the Internet. A password should be set below. Proceed?"
+msgstr "Qualsevol persona amb accés a la interfície web podrà controlar completament aquesta aplicació i, per tant, aquest dispositiu, de manera que no s'hauria d'exposar mai a Internet. S'ha d'establir una contrasenya a continuació. Voleu continuar?"
+
+msgctxt "#36633"
+msgid "These services offer neither authentication nor encryption. Anyone who can connect to them will be able to completely control this application and, therefore, this device, so they should never be exposed to the Internet. Proceed?"
+msgstr "Aquests serveis no ofereixen ni autenticació ni xifrat. Qualsevol persona que s'hi pugui connectar podrà controlar completament aquesta aplicació i, per tant, aquest dispositiu, de manera que no s'haurien d'exposar mai a Internet. Voleu continuar?"
+
+msgctxt "#36634"
+msgid "Anyone who has access to the web interface will be able to completely control this application and, therefore, this device, so it should be secured by a password. Are you sure you want to disable authentication?"
+msgstr "Qualsevol persona amb accés a la interfície web podrà controlar completament aquesta aplicació i, per tant, aquest dispositiu, de manera que s'hauria de protegir amb una contrasenya. Esteu segur que voleu inhabilitar l'autenticació?"
+
+msgctxt "#36635"
+msgid "If web server authentication is enabled, a password must be entered as well."
+msgstr "Si l'autenticació del servidor web està habilitada, també cal introduir una contrasenya."
+
+msgctxt "#36636"
+msgid "You must first enter a password before web server authentication can be enabled."
+msgstr "Primer heu d'introduir una contrasenya abans de poder habilitar l'autenticació del servidor web."
+
+msgctxt "#36637"
+msgid "SMBv2 and Large MTU"
+msgstr "SMBv2 i MTU gran"
+
+msgctxt "#36638"
+msgid "Remove all orphaned add-ons"
+msgstr "Elimina tots els complements orfes"
+
+msgctxt "#36639"
+msgid "Remove all modules and support libraries that have been automatically installed and are in an orphaned state."
+msgstr "Elimina tots els mòduls i biblioteques de suport que s'han instal·lat automàticament i estan en estat orfe."
+
+msgctxt "#36641"
+msgid "The following orphaned add-ons were removed from your system: {0:s}."
+msgstr "S'han eliminat del sistema els complements orfes següents: {0:s}."
+
+msgctxt "#36642"
+msgid "No orphaned add-ons to remove."
+msgstr "No hi ha complements orfes per eliminar."
+
+msgctxt "#36899"
+msgid "Enables SSL encryption in the webserver. Certificate special://userdata/server.pem and Key special://userdata/server.key must be created manually"
+msgstr "Habilita el xifrat SSL al servidor web. El certificat special://userdata/server.pem i la clau special://userdata/server.key s'han de crear manualment"
+
+msgctxt "#37033"
+msgid "This category contains the settings for subtitles"
+msgstr "Aquesta categoria conté la configuració dels subtítols"
+
+msgctxt "#37049"
+msgid "Enable service to search for SMB services using the WS-Discovery protocol"
+msgstr "Habilita el servei per cercar serveis SMB mitjançant el protocol WS-Discovery"
+
+msgctxt "#37050"
+msgid "Verbose logging for the [B]WS-Discovery[/B] component"
+msgstr "Registre detallat del component [B]WS-Discovery[/B]"
+
+msgctxt "#37051"
+msgid "NFS Protocol Version"
+msgstr "Versió del protocol NFS"
+
+msgctxt "#37052"
+msgid "NFS protocol version to use when establishing NFS connections"
+msgstr "Versió del protocol NFS que s'utilitza en establir connexions NFS"
+
+msgctxt "#37053"
+msgid "Chunk Size"
+msgstr "Mida del bloc"
+
+msgctxt "#37054"
+msgid "NFS Chunk Size"
+msgstr "Mida del bloc NFS"
+
+msgctxt "#37055"
+msgid "Data chunk size used on NFS connections"
+msgstr "Mida del bloc de dades utilitzada en les connexions NFS"
+
+msgctxt "#37056"
+msgid "SMB Chunk Size"
+msgstr "Mida del bloc SMB"
+
+msgctxt "#37057"
+msgid "Data chunk size used on SMB connections"
+msgstr "Mida del bloc de dades utilitzada en les connexions SMB"
+
+msgctxt "#37101"
+msgid "Caching"
+msgstr "Memòria cau"
+
+msgctxt "#37102"
+msgid "This category contains settings that configure caching of local and network files, and internet streams."
+msgstr "Aquesta categoria conté la configuració de l'emmagatzematge en memòria cau dels fitxers locals i de xarxa i dels fluxos d'internet."
+
+msgctxt "#37103"
+msgid "Buffer Mode"
+msgstr "Mode de memòria intermèdia"
+
+msgctxt "#37104"
+msgid "Configure the media content to buffer."
+msgstr "Configureu el contingut multimèdia que s'ha de guardar a la memòria intermèdia."
+
+msgctxt "#37105"
+msgid "Memory Size"
+msgstr "Mida de la memòria"
+
+msgctxt "#37106"
+msgid "The size of the memory buffer in Mbytes. Setting zero (0) forces buffering to disk, which is not recommend on flash storage devices (eMMC, SD cards, SSD)."
+msgstr "Mida de la memòria intermèdia en Mbytes. Establir zero (0) força l'emmagatzematge en disc, cosa que no es recomana en dispositius d'emmagatzematge flaix (eMMC, targetes SD, SSD)."
+
+msgctxt "#37107"
+msgid "Read Factor"
+msgstr "Factor de lectura"
+
+msgctxt "#37108"
+msgid "Determines cache fill rate in terms of avg. bitrate of stream x Read Factor. Increasing this multiple, cache fills faster. Large multiples may cause CPU spikes on some devices, saturate the connection and worsen performance.[CR][Adaptive] Uses dynamically calculated Read Factor based on cache level."
+msgstr "Determina la velocitat d'emplenament de la memòria cau en termes de la taxa de bits mitjana del flux x Factor de lectura. Si augmenteu aquest múltiple, la memòria cau s'omple més de pressa. Múltiples grans poden provocar pics de CPU en alguns dispositius, saturar la connexió i empitjorar el rendiment.[CR][Adaptatiu] Utilitza un factor de lectura calculat dinàmicament segons el nivell de la memòria cau."
+
+msgctxt "#37109"
+msgid "The data chunk size to use when a filesystem or protocol does not force the value, e.g. NFS will override this with its own value."
+msgstr "Mida del bloc de dades que s'utilitza quan un sistema de fitxers o un protocol no força el valor; p. ex., l'NFS el substituirà pel seu propi valor."
+
+msgctxt "#37110"
+msgid "No buffer"
+msgstr "Sense memòria intermèdia"
+
+msgctxt "#37111"
+msgid "Only buffer true internet streams: HTTP, HTTPS, etc."
+msgstr "Guarda a la memòria intermèdia només els fluxos d'internet reals: HTTP, HTTPS, etc."
+
+msgctxt "#37112"
+msgid "Buffer all internet filesystems, including: FTP, WebDAV, etc."
+msgstr "Guarda a la memòria intermèdia tots els sistemes de fitxers d'internet, com ara: FTP, WebDAV, etc."
+
+msgctxt "#37113"
+msgid "Buffer all network filesystems, including: SMB, NFS, etc."
+msgstr "Guarda a la memòria intermèdia tots els sistemes de fitxers de xarxa, com ara: SMB, NFS, etc."
+
+msgctxt "#37114"
+msgid "Buffer all filesystems, including local files"
+msgstr "Guarda a la memòria intermèdia tots els sistemes de fitxers, inclosos els fitxers locals"
+
+msgctxt "#37115"
+msgid "Caches entire file on disk storage"
+msgstr "Guarda tot el fitxer a l'emmagatzematge en disc"
+
+msgctxt "#37116"
+msgid "Adaptive"
+msgstr "Adaptatiu"
+
+msgctxt "#37117"
+msgid "Cutoff of the analog fast-forward mode that shows every picture. Some hardware may not be able to keep up with the higher demand of the higher speeds."
+msgstr "Límit del mode analògic d'avanç ràpid que mostra totes les imatges. Alguns maquinaris poden no poder seguir l'exigència més alta de les velocitats més altes."
+
+msgctxt "#37120"
+msgid "{0:d} Byte"
+msgstr "{0:d} byte"
+
+msgctxt "#37121"
+msgid "{0:d} KB"
+msgstr "{0:d} KB"
+
+msgctxt "#37122"
+msgid "{0:d} MB"
+msgstr "{0:d} MB"
+
+msgctxt "#37123"
+msgid "{0:d} GB"
+msgstr "{0:d} GB"
+
+msgctxt "#37128"
+msgid "{0:d} second"
+msgstr "{0:d} segon"
+
+msgctxt "#37129"
+msgid "{0:d} seconds"
+msgstr "{0:d} segons"
+
+msgctxt "#37130"
+msgid "Audio/video queue time"
+msgstr "Temps de cua d'àudio/vídeo"
+
+msgctxt "#37131"
+msgid "Duration in seconds of audio/video queues. The duration determines the amount of data stored in memory."
+msgstr "Durada en segons de les cues d'àudio/vídeo. La durada determina la quantitat de dades emmagatzemades a la memòria."
+
+msgctxt "#37132"
+msgid "Video queue maximum size"
+msgstr "Mida màxima de la cua de vídeo"
+
+msgctxt "#37133"
+msgid "Limits the maximum memory usage for the video queue. The amount of memory used depends on the video bitrate and the length of the queue. If the memory limit is reached, the queue time is reduced as necessary."
+msgstr "Limita l'ús màxim de memòria de la cua de vídeo. La quantitat de memòria utilitzada depèn de la taxa de bits del vídeo i de la longitud de la cua. Si s'assoleix el límit de memòria, el temps de cua es redueix segons calgui."
+
+msgctxt "#38061"
+msgid "Fetch additional information for albums and artists? This could take some time so you may prefer to do this later"
+msgstr "Voleu obtenir informació addicional d'àlbums i artistes? Pot trigar una estona, de manera que potser preferiu fer-ho més tard"
+
+msgctxt "#38062"
+msgid "Do full tag scan even when music files are unchanged?"
+msgstr "Voleu fer una exploració completa d'etiquetes encara que els fitxers de música no hagin canviat?"
+
+msgctxt "#38068"
+msgid "Use this information provider for all the artists shown here?"
+msgstr "Voleu utilitzar aquest proveïdor d'informació per a tots els artistes que es mostren aquí?"
+
+msgctxt "#38069"
+msgid "Use this information provider for all the albums shown here?"
+msgstr "Voleu utilitzar aquest proveïdor d'informació per a tots els àlbums que es mostren aquí?"
+
+msgctxt "#38070"
+msgid "Use this information provider for all artists, clearing any previous settings for specific artists?"
+msgstr "Voleu utilitzar aquest proveïdor d'informació per a tots els artistes, esborrant qualsevol configuració anterior d'artistes concrets?"
+
+msgctxt "#38071"
+msgid "Use this information provider for all albums, clearing any previous settings for specific albums?"
+msgstr "Voleu utilitzar aquest proveïdor d'informació per a tots els àlbums, esborrant qualsevol configuració anterior d'àlbums concrets?"
+
+msgctxt "#38072"
+msgid "Do you want to refresh information for all these items now?"
+msgstr "Voleu actualitzar ara la informació de tots aquests elements?"
+
+msgctxt "#38073"
+msgid "Do you want to refresh information for this item now?"
+msgstr "Voleu actualitzar ara la informació d'aquest element?"
+
+msgctxt "#38082"
+msgid "Added to end of playlist"
+msgstr "Afegit al final de la llista"
+
+msgctxt "#38083"
+msgid "Added to playlist to play next"
+msgstr "Afegit per reproduir a continuació"
+
+msgctxt "#38106"
+msgid "This category contains the settings for audio / subtitles language and accessibility"
+msgstr "Aquesta categoria conté la configuració de l'idioma de l'àudio / subtítols i l'accessibilitat"
+
+msgctxt "#38112"
+msgid "Automatically go to the visualisation window when audio playback starts"
+msgstr "Passa automàticament a la finestra de visualització quan comença la reproducció d'àudio"
+
+msgctxt "#38113"
+msgid "This category contains the advanced settings for video playback"
+msgstr "Aquesta categoria conté la configuració avançada de la reproducció de vídeo"
+
+msgctxt "#38302"
+msgid "Separate files for each item"
+msgstr "Fitxers separats per a cada element"
+
+msgctxt "#38304"
+msgid "Choose kind of export output"
+msgstr "Trieu el tipus de sortida d'exportació"
+
+msgctxt "#38307"
+msgid "Include artwork such as thumbnails and fanart"
+msgstr "Inclou artwork com miniatures i fanart"
+
+msgctxt "#38308"
+msgid "Include items that have not been scraped (to create template NFO files)"
+msgstr "Inclou els elements que no s'han obtingut dels scrapers (per crear fitxers NFO de plantilla)"
+
+msgctxt "#38309"
+msgid "Output information to NFO files"
+msgstr "Escriu la informació en fitxers NFO"
+
+msgctxt "#38310"
+msgid "Output information to NFO files (currently exporting artist folders only)"
+msgstr "Escriu la informació en fitxers NFO (actualment només s'exporten carpetes d'artistes)"
+
+msgctxt "#38317"
+msgid "Unable to export to library folders as the system artist information folder setting is empty"
+msgstr "No es pot exportar a les carpetes de la biblioteca perquè la configuració de la carpeta d'informació dels artistes del sistema és buida"
+
+msgctxt "#38318"
+msgid "Unable to export data as the destination folder does not exist"
+msgstr "No es poden exportar les dades perquè la carpeta de destinació no existeix"
+
+msgctxt "#38320"
+msgid "Do you have local artist information (NFO) and art files that you want to fetch? Set the location of these artist folders now"
+msgstr "Teniu informació local d'artistes (NFO) i fitxers d'art que voleu obtenir? Establiu ara la ubicació d'aquestes carpetes d'artistes"
+
+msgctxt "#38322"
+msgid "Artists exported to Artist Information Folder and albums to music folders"
+msgstr "Artistes exportats a la carpeta d'informació de l'artista i àlbums a les carpetes de música"
+
+msgctxt "#38323"
+msgid "Albums exported to music folders"
+msgstr "Àlbums exportats a les carpetes de música"
+
+msgctxt "#38324"
+msgid "Artists exported to Artist Information Folder"
+msgstr "Artistes exportats a la carpeta d'informació de l'artista"
+
+msgctxt "#38325"
+msgid "Artist subfolders created in Artist Information Folder"
+msgstr "Subcarpetes d'artista creades a la carpeta d'informació de l'artista"
+
+msgctxt "#38350"
+msgid "Importing song playback history"
+msgstr "S'importa l'historial de cançons"
+
+msgctxt "#38353"
+msgid "Importing song history - {0:d} updated out of {0:d} imported songs"
+msgstr "S'està important l'historial de cançons: {0:d} actualitzades de {0:d} cançons importades"
+
+msgctxt "#38354"
+msgid "Unable to read xml file"
+msgstr "No es pot llegir el fitxer xml"
+
+msgctxt "#39004"
+msgid "This category provides access to the windows for source management and library management facilities"
+msgstr "Aquesta categoria dona accés a les finestres de gestió de fonts i de la biblioteca"
+
+msgctxt "#39011"
+msgid "Maximum wait time for network"
+msgstr "Temps màxim d'espera de la xarxa"
+
+msgctxt "#39012"
+msgid "Set the maximum time to wait for the network to come up after starting or waking up. When time has passed before network is up startup will continue."
+msgstr "Estableix el temps màxim d'espera perquè la xarxa estigui disponible després d'iniciar o despertar. Si passa aquest temps i la xarxa encara no està disponible, l'inici continuarà."
+
+msgctxt "#39028"
+msgid "Add-on: {0:s}[CR]Origin: {1:s}[CR]Version: {2:s}[CR]- will be uninstalled and replaced. Would you like to proceed?"
+msgstr "Complement: {0:s}[CR]Origen: {1:s}[CR]Versió: {2:s}[CR]- es desinstal·larà i se substituirà. Voleu continuar?"
+
+msgctxt "#39103"
+msgid "Unable to configure network location. Invalid path given."
+msgstr "No es pot configurar la ubicació de xarxa. La ruta indicada no és vàlida."
+
+msgctxt "#39112"
+msgid "Downmix: Center Mix Level"
+msgstr "Mescla: nivell del canal central"
+
+msgctxt "#39113"
+msgid "Center Mix Level in dB relative to metadata or default (-3 dB)"
+msgstr "Nivell de mescla del canal central en dB relatiu a les metadades o al valor per defecte (-3 dB)"
+
+msgctxt "#39117"
+msgid "Verbose logging for the [B]Announcer[/B] component"
+msgstr "Registre detallat del component [B]Announcer[/B]"
+
+msgctxt "#39120"
+msgid "Skip filename matching for external audio tracks"
+msgstr "Omet la coincidència de noms de fitxer per a les pistes d'àudio externes"
+
+msgctxt "#39121"
+msgid "Library Display and Navigation"
+msgstr "Visualització i navegació de la biblioteca"
+
+msgctxt "#39124"
+msgid "Verbose logging for the [B]Add-ons[/B] component"
+msgstr "Registre detallat del component [B]Add-ons[/B]"
+
+msgctxt "#39125"
+msgid "Enable tag reading in file view"
+msgstr "Habilita la lectura d'etiquetes a la vista de fitxers"
+
+msgctxt "#39126"
+msgid "Verbose logging for the [B]Bluray[/B] component"
+msgstr "Registre detallat del component [B]Bluray[/B]"
+
+msgctxt "#39127"
+msgid "Use all local image files as artwork"
+msgstr "Utilitza tots els fitxers d'imatge locals com a artwork"
+
+msgctxt "#39128"
+msgid "All image files located alongside the media files are picked up as artwork during library scan, with the file name as the art type."
+msgstr "Totes les imatges situades al costat dels fitxers multimèdia es recullen com a artwork durant l'exploració de la biblioteca, amb el nom del fitxer com a tipus d'art."
+
+msgctxt "#39129"
+msgid "Use all remote artwork fetched by scrapers"
+msgstr "Utilitza tot l'artwork remot obtingut pels scrapers"
+
+msgctxt "#39130"
+msgid "Use the first of each art type of the remote artwork in scraper results to fill any missing art not populated with local art."
+msgstr "Utilitza el primer de cada tipus d'art de l'artwork remot dels resultats dels scrapers per omplir qualsevol art que falti i no s'hagi obtingut localment."
+
+msgctxt "#39131"
+msgid "Artist art types whitelist"
+msgstr "Llista blanca de tipus d'art d'artista"
+
+msgctxt "#39132"
+msgid "Limit the artist artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Limita l'artwork d'artista obtingut localment o aplicat des dels resultats de l'art remot dels scrapers només als tipus d'art de la llista blanca"
+
+msgctxt "#39133"
+msgid "Album art types whitelist"
+msgstr "Llista blanca de tipus d'art d'àlbum"
+
+msgctxt "#39134"
+msgid "Limit the album artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Limita l'artwork d'àlbum obtingut localment o aplicat des dels resultats de l'art remot dels scrapers només als tipus d'art de la llista blanca"
+
+msgctxt "#39136"
+msgid "The names of files that contain primary artwork (thumbnails), generally square and used both full and in reduced size to visually identify a folder, artist, album or song"
+msgstr "Els noms dels fitxers que contenen l'artwork principal (miniatures), generalment quadrat i utilitzat tant a mida completa com reduïda per identificar visualment una carpeta, un artista, un àlbum o una cançó"
+
+msgctxt "#39138"
+msgid "The amount of artwork automatically selected - [Maximum] all local images and remote art; [Basic] save space on limited devices or when using a simple skin; [Custom] configured by user for detailed control; [None] no art"
+msgstr "La quantitat d'artwork que se selecciona automàticament: [Màxima] totes les imatges locals i l'art remot; [Bàsic] estalvia espai en dispositius limitats o amb una aparença senzilla; [Personalitzat] configurat per l'usuari per a un control detallat; [Cap] sense art"
+
+msgctxt "#39143"
+msgid "Movie art types whitelist"
+msgstr "Llista blanca de tipus d'art de pel·lícula"
+
+msgctxt "#39144"
+msgid "Limit the movie and movie set artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Limita l'artwork de pel·lícules i col·leccions de pel·lícules obtingut localment o aplicat des dels resultats de l'art remot dels scrapers només als tipus d'art de la llista blanca"
+
+msgctxt "#39145"
+msgid "TV show art types whitelist"
+msgstr "Llista blanca de tipus d'art de programa de TV"
+
+msgctxt "#39146"
+msgid "Limit the TV show and season artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Limita l'artwork de programes de TV i temporades obtingut localment o aplicat des dels resultats de l'art remot dels scrapers només als tipus d'art de la llista blanca"
+
+msgctxt "#39147"
+msgid "Episode art types whitelist"
+msgstr "Llista blanca de tipus d'art d'episodi"
+
+msgctxt "#39148"
+msgid "Limit the episode artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Limita l'artwork d'episodis obtingut localment o aplicat des dels resultats de l'art remot dels scrapers només als tipus d'art de la llista blanca"
+
+msgctxt "#39149"
+msgid "Music video art types whitelist"
+msgstr "Llista blanca de tipus d'art de vídeo musical"
+
+msgctxt "#39150"
+msgid "Limit the music video artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Limita l'artwork de vídeos musicals obtingut localment o aplicat des dels resultats de l'art remot dels scrapers només als tipus d'art de la llista blanca"
+
+msgctxt "#39155"
+msgid "Some subtitle formats such as SSA / ASS / WebVTT can include metadata like font style, colors, size, alignments, positions, etc. you can override the styles with your customizations (please note that side effects may occur in some cases)."
+msgstr "Alguns formats de subtítols com SSA / ASS / WebVTT poden incloure metadades com l'estil de lletra, els colors, la mida, les alineacions, les posicions, etc. Podeu substituir els estils per les vostres personalitzacions (tingueu en compte que en alguns casos es poden produir efectes secundaris)."
+
+msgctxt "#39169"
+msgid "Type of background to apply to subtitles."
+msgstr "Tipus de fons que s'aplica als subtítols."
+
+msgctxt "#39174"
+msgid "Display supported HDR types"
+msgstr "Tipus d'HDR admesos per la pantalla"
+
+msgctxt "#39175"
+msgid "Building font cache in progress - please wait"
+msgstr "S'està construint la memòria cau de tipus de lletra; espereu"
+
+msgctxt "#39176"
+msgid "Relative volume for gui sounds"
+msgstr "Volum relatiu dels sons de la interfície gràfica"
+
+msgctxt "#39177"
+msgid "Speech to text"
+msgstr "Veu a text"
+
+msgctxt "#39178"
+msgid "Speech recognition service not available"
+msgstr "El servei de reconeixement de veu no està disponible"
+
+msgctxt "#39180"
+msgid "No recognition result matched"
+msgstr "Cap resultat de reconeixement coincideix"
+
+msgctxt "#39181"
+msgid "Speech recognition error"
+msgstr "Error de reconeixement de veu"
+
+msgctxt "#39183"
+msgid "Allows you to add a margin in top and bottom aligned text. Changing this setting will affect also subtitle position set with the Video calibration."
+msgstr "Permet afegir un marge al text alineat a dalt i a baix. Canviar aquesta configuració també afectarà la posició dels subtítols establerta amb el Calibratge del vídeo."
+
+msgctxt "#39184"
+msgid "Current value: {0:d} (with vertical margin: {1:d})"
+msgstr "Valor actual: {0:d} (amb marge vertical: {1:d})"
+
+msgctxt "#39185"
+msgid "Insufficient permissions for speech recognition"
+msgstr "Permisos insuficients per al reconeixement de veu"
+
+msgctxt "#39186"
+msgid "Styles for text based subtitles"
+msgstr "Estils dels subtítols basats en text"
+
+msgctxt "#39187"
+msgid "Closed caption subtitles"
+msgstr "Subtítols per a sords (closed caption)"
+
+msgctxt "#39189"
+msgid "Available only with manual subtitle position"
+msgstr "Disponible només amb la posició manual dels subtítols"
+
+msgctxt "#39190"
+msgid "[ON] The brightness of the GUI in HDR mode follows the system's setting. This affects all OSD, subtitles and graphics that are SDR in origin.[CR][OFF] Set the max brightness manually."
+msgstr "[ON] La brillantor de la interfície en mode HDR segueix la configuració del sistema. Afecta tots els OSD, subtítols i gràfics que són d'origen SDR.[CR][OFF] Estableix manualment la brillantor màxima."
+
+msgctxt "#39191"
+msgid "HDR"
+msgstr "HDR"
+
+msgctxt "#39192"
+msgid "Disable screensaver when playing audio"
+msgstr "Inhabilita l'estalvi de pantalla en reproduir àudio"
+
+msgctxt "#39193"
+msgid "If music is being played, the screensaver will never be activated"
+msgstr "Si s'està reproduint música, l'estalvi de pantalla no s'activarà mai"
+
+msgctxt "#39194"
+msgid "Enables advanced DXVA upscaler using NVIDIA \"RTX Video Super Resolution\" or \"Intel Video Super Resolution\".[CR]Used when the video source is 2560x1440 or less and the source resolution is lower than the display resolution.[CR]Only available on specific hardware: NVIDIA RTX and Intel Arc."
+msgstr "Habilita l'escalador DXVA avançat amb \"RTX Video Super Resolution\" de NVIDIA o \"Intel Video Super Resolution\".[CR]S'utilitza quan l'origen de vídeo és de 2560x1440 o inferior i la seva resolució és inferior a la de la pantalla.[CR]Només disponible en maquinari específic: NVIDIA RTX i Intel Arc."
+
+msgctxt "#39195"
+msgid "Enable this option for the best picture quality. Disabling reduces the load on resource-limited systems."
+msgstr "Habiliteu aquesta opció per obtenir la millor qualitat d'imatge. Inhabilitar-la redueix la càrrega en sistemes amb pocs recursos."
+
+msgctxt "#39196"
+msgid "Dolby Vision compatibility mode"
+msgstr "Mode de compatibilitat de Dolby Vision"
+
+msgctxt "#39197"
+msgid "If enabled, Dolby Vision profile 7 will be converted to profile 8.1, which is more commonly supported by devices. Enable if your device supports Dolby Vision, but has issues with some videos."
+msgstr "Si s'habilita, el perfil 7 de Dolby Vision es convertirà al perfil 8.1, que és més compatible amb els dispositius. Habiliteu-ho si el dispositiu admet Dolby Vision però té problemes amb alguns vídeos."
+
+msgctxt "#39198"
+msgid "Allowed HDR dynamic metadata formats"
+msgstr "Formats de metadades dinàmiques d'HDR permesos"
+
+msgctxt "#39199"
+msgid "Alters the video bitstream to remove dynamic HDR metadata. Select the HDR formats your device and display supports."
+msgstr "Altera el flux de bits del vídeo per eliminar les metadades dinàmiques d'HDR. Seleccioneu els formats HDR que admeten el dispositiu i la pantalla."
+
+msgctxt "#39200"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+msgctxt "#39201"
+msgid "HDR10+"
+msgstr "HDR10+"
+
+msgctxt "#39202"
+msgid "Line spacing"
+msgstr "Interlineat"
+
+msgctxt "#39203"
+msgid "Adjust the space between lines of text. Setting a value too low may cause boxes to overlap when the \"Background type\" setting is used."
+msgstr "Ajusta l'espai entre les línies de text. Un valor massa baix pot fer que els quadres se superposin quan s'utilitza la configuració \"Tipus de fons\"."
+
+msgctxt "#39204"
+msgid "Set CC subtitles only for the hearing impaired"
+msgstr "Estableix els subtítols CC només per a persones amb discapacitat auditiva"
+
+msgctxt "#39205"
+msgid "By enabling it, CC subtitles will be labeled for the hearing impaired; this will affect the automatic selection of subtitles, which unless otherwise specified will not be displayed by default."
+msgstr "En habilitar-ho, els subtítols CC s'etiquetaran per a persones amb discapacitat auditiva; això afectarà la selecció automàtica de subtítols, que, tret que s'indiqui el contrari, no es mostraran per defecte."
+
+msgctxt "#39206"
+msgid "CC"
+msgstr "CC"
+
+msgctxt "#39207"
+msgid "Use Starfish decoder"
+msgstr "Utilitza el descodificador Starfish"
+
+msgctxt "#39208"
+msgid "Starfish is the hardware video decoder for LG's webOS. Disable it for troubleshooting or testing."
+msgstr "Starfish és el descodificador de vídeo per maquinari del webOS d'LG. Inhabiliteu-lo per resoldre problemes o fer proves."
+
+msgctxt "#39209"
+msgid "Dolby Vision: Override level 5 metadata to zero"
+msgstr "Dolby Vision: forçar a zero les metadades de nivell 5"
+
+msgctxt "#39210"
+msgid "If enabled, Dolby Vision files will have level 5 (active area) metadata overridden to zero offsets. Enable if your display has issues with incorrectly cropped image in Dolby Vision playback."
+msgstr "Si s'habilita, els fitxers Dolby Vision tindran les metadades de nivell 5 (àrea activa) forçades a desplaçaments de zero. Habiliteu-ho si la pantalla té problemes amb la imatge retallada incorrectament en la reproducció de Dolby Vision."
+
+msgctxt "#39211"
+msgid "Don't show subtitles matching the audio language"
+msgstr "No mostris els subtítols que coincideixin amb l'idioma de l'àudio"
+
+msgctxt "#39212"
+msgid "Do not turn on subtitles that are in the same language as the audio being played. Forced subtitles in that language are turned on instead, where the video has them."
+msgstr "No activis els subtítols que estiguin en el mateix idioma que l'àudio que es reprodueix. En el seu lloc s'activen els subtítols forçats en aquest idioma, si el vídeo en té."
+
+msgctxt "#39213"
+msgid "Language details to display"
+msgstr "Detalls d'idioma que es mostren"
+
+msgctxt "#39214"
+msgid "Which audio stream the language, codec and channel count shown against an item describe.[CR][Player][Default] The language that will normally be played.[CR][Media default] The default language for the media. If not set, then the best audio stream is shown.[CR][Best] The best audio stream as determined by codec quality and channel count."
+msgstr "Quina pista d'àudio descriuen l'idioma, el còdec i el nombre de canals que es mostren amb un element.[CR][Reproductor][Per defecte] L'idioma que normalment es reproduirà.[CR][Multimèdia per defecte] L'idioma per defecte del contingut. Si no està establert, es mostra la millor pista d'àudio.[CR][Millor] La millor pista d'àudio segons la qualitat del còdec i el nombre de canals."
+
+msgctxt "#39215"
+msgid "Player"
+msgstr "Reproductor"
+
+msgctxt "#39216"
+msgid "Media default"
+msgstr "Multimèdia per defecte"
+
+msgctxt "#39217"
+msgid "Best"
+msgstr "Millor"
+
+msgctxt "#39218"
+msgid "Use Dolby Vision extensions"
+msgstr "Utilitza les extensions de Dolby Vision"
+
+msgctxt "#39219"
+msgid "Use the system Dolby Vision extensions to correctly display Dolby Vision profile 5, 7 (excludes FEL reconstruction), 8 and 10 video."
+msgstr "Utilitza les extensions de Dolby Vision del sistema per mostrar correctament el vídeo Dolby Vision de perfil 5, 7 (sense reconstrucció FEL), 8 i 10."
+
+msgctxt "#39900"
+msgid "{0} and {1}"
+msgstr "{0} i {1}"
+
+msgctxt "#39901"
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+msgctxt "#39902"
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+msgctxt "#39903"
+msgid "{0}, and {1}"
+msgstr "{0} i {1}"
+
+msgctxt "#39910"
+msgid "{0} or {1}"
+msgstr "{0} o {1}"
+
+msgctxt "#39911"
+msgid "{0}, or {1}"
+msgstr "{0} o {1}"
+
+msgctxt "#40001"
+msgid "Manage versions"
+msgstr "Gestiona les versions"
+
+msgctxt "#40002"
+msgid "Add as version to..."
+msgstr "Afegeix com a versió a..."
+
+msgctxt "#40004"
+msgid "Choose type"
+msgstr "Trieu el tipus"
+
+msgctxt "#40005"
+msgid "Operation not supported"
+msgstr "Operació no admesa"
+
+msgctxt "#40006"
+msgid "The selected movie has multiple versions, preventing its conversion into a version of another movie. Remove the versions from the movie, rescan the libray and convert them individually."
+msgstr "La pel·lícula seleccionada té diverses versions, cosa que impedeix convertir-la en una versió d'una altra pel·lícula. Elimineu les versions de la pel·lícula, torneu a explorar la biblioteca i convertiu-les individualment."
+
+msgctxt "#40007"
+msgid "The \"{0:s}\" version already exists!"
+msgstr "La versió \"{0:s}\" ja existeix!"
+
+msgctxt "#40008"
+msgid "Different movie version found"
+msgstr "S'ha trobat una versió diferent de la pel·lícula"
+
+msgctxt "#40009"
+msgid "Found a different version of the movie \"{0:s}\": {1:s}. Would you like to convert it into an additional version of the original?"
+msgstr "S'ha trobat una versió diferent de la pel·lícula \"{0:s}\": {1:s}. Voleu convertir-la en una versió addicional de l'original?"
+
+msgctxt "#40010"
+msgid "video version"
+msgstr "versió de vídeo"
+
+msgctxt "#40011"
+msgid "video versions"
+msgstr "versions de vídeo"
+
+msgctxt "#40012"
+msgid "Video version"
+msgstr "Versió de vídeo"
+
+msgctxt "#40013"
+msgid "Video versions"
+msgstr "Versions de vídeo"
+
+msgctxt "#40014"
+msgid "Add version"
+msgstr "Afegeix una versió"
+
+msgctxt "#40015"
+msgid "Add extra"
+msgstr "Afegeix un extra"
+
+msgctxt "#40016"
+msgid "The selected video already is the \"{0:s}\" version of the movie."
+msgstr "El vídeo seleccionat ja és la versió \"{0:s}\" de la pel·lícula."
+
+msgctxt "#40017"
+msgid "The selected video is the \"{0:s}\" version of the movie \"{1:s}\". Would you like to move the version to this movie?"
+msgstr "El vídeo seleccionat és la versió \"{0:s}\" de la pel·lícula \"{1:s}\". Voleu moure la versió a aquesta pel·lícula?"
+
+msgctxt "#40018"
+msgid "Remove video version"
+msgstr "Elimina la versió de vídeo"
+
+msgctxt "#40019"
+msgid "The default version of a movie cannot be removed. Set a different default version and try again."
+msgstr "La versió per defecte d'una pel·lícula no es pot eliminar. Establiu una altra versió per defecte i torneu-ho a provar."
+
+msgctxt "#40020"
+msgid "Are you sure to remove version \"{0:s}\" from the library?"
+msgstr "Esteu segur que voleu eliminar la versió \"{0:s}\" de la biblioteca?"
+
+msgctxt "#40021"
+msgid "Would you really like to remove '{0:s}' and all its versions from the library?"
+msgstr "Realment voleu eliminar '{0:s}' i totes les seves versions de la biblioteca?"
+
+msgctxt "#40022"
+msgid "Manage {0:s}"
+msgstr "Gestiona {0:s}"
+
+msgctxt "#40023"
+msgid "Set as default"
+msgstr "Estableix com a per defecte"
+
+msgctxt "#40024"
+msgid "Versions Manager: {0:s}"
+msgstr "Gestor de versions: {0:s}"
+
+msgctxt "#40025"
+msgid "Extras Manager: {0:s}"
+msgstr "Gestor d'extres: {0:s}"
+
+msgctxt "#40026"
+msgid "The selected video already is the \"{0:s}\" extra of the movie."
+msgstr "El vídeo seleccionat ja és l'extra \"{0:s}\" de la pel·lícula."
+
+msgctxt "#40027"
+msgid "The selected video is the \"{0:s}\" extra of the movie \"{1:s}\". Would you like to move the extra to this movie?"
+msgstr "El vídeo seleccionat és l'extra \"{0:s}\" de la pel·lícula \"{1:s}\". Voleu moure l'extra a aquesta pel·lícula?"
+
+msgctxt "#40029"
+msgid "Browse library"
+msgstr "Navega per la biblioteca"
+
+msgctxt "#40030"
+msgid "Select movie to add as a version"
+msgstr "Seleccioneu la pel·lícula que s'ha d'afegir com a versió"
+
+msgctxt "#40031"
+msgid "No other movies found in the library."
+msgstr "No s'han trobat altres pel·lícules a la biblioteca."
+
+msgctxt "#40032"
+msgid "No similar movies were found in the library."
+msgstr "No s'han trobat pel·lícules similars a la biblioteca."
+
+msgctxt "#40042"
+msgid "Found a different version of the movie \"{0:s}\" in playlist {1:s} of {2:s} - length {3:s}. Would you like to convert it into an additional version of the original?"
+msgstr "S'ha trobat una versió diferent de la pel·lícula \"{0:s}\" a la llista de reproducció {1:s} de {2:s}, amb durada {3:s}. Voleu convertir-la en una versió addicional de l'original?"
+
+msgctxt "#40043"
+msgid "Ungroup video version"
+msgstr "Desagrupa la versió de vídeo"
+
+msgctxt "#40044"
+msgid "The default version of a movie cannot be ungrouped. Set a different default version and try again."
+msgstr "La versió per defecte d'una pel·lícula no es pot desagrupar. Establiu una altra versió per defecte i torneu-ho a provar."
+
+msgctxt "#40045"
+msgid "Are you sure to ungroup version \"{0:s}\"?[CR]It will be turned into a library movie entry."
+msgstr "Esteu segur que voleu desagrupar la versió \"{0:s}\"?[CR]Es convertirà en una entrada de pel·lícula de la biblioteca."
+
+msgctxt "#40046"
+msgid "Ungroup"
+msgstr "Desagrupa"
+
+msgctxt "#40047"
+msgid "This playlist already belongs to another version of this movie."
+msgstr "Aquesta llista de reproducció ja pertany a una altra versió d'aquesta pel·lícula."
+
+msgctxt "#40048"
+msgid "The selected playlist is already assigned to another episode. Reassign it?"
+msgstr "La llista de reproducció seleccionada ja està assignada a un altre episodi. Voleu reassignar-la?"
+
+msgctxt "#40049"
+msgid "The selected playlist is already assigned to another movie version. Reassign it?"
+msgstr "La llista de reproducció seleccionada ja està assignada a una altra versió de pel·lícula. Voleu reassignar-la?"
+
+msgctxt "#40050"
+msgid "The selected playlist is shared by several episodes. Use it for this item as well?"
+msgstr "La llista de reproducció seleccionada és compartida per diversos episodis. Voleu utilitzar-la també per a aquest element?"
+
+msgctxt "#40051"
+msgid "This playlist is still in use by another movie version and could not be reassigned."
+msgstr "Aquesta llista de reproducció encara és en ús per una altra versió de pel·lícula i no s'ha pogut reassignar."
+
+msgctxt "#40203"
+msgid "Select the scanner action for different versions of a video.[CR][Off] Add versions of a video to the library as separate entries.[CR][Ask] Prompt if different versions should be added separately or grouped with the original.[CR][Auto] Automatically create and group the additional versions with the original."
+msgstr "Seleccioneu l'acció de l'explorador per a les diferents versions d'un vídeo.[CR][Apagat] Afegeix les versions d'un vídeo a la biblioteca com a entrades separades.[CR][Pregunta] Pregunta si les diferents versions s'han d'afegir per separat o agrupades amb l'original.[CR][Auto] Crea i agrupa automàticament les versions addicionals amb l'original."
+
+msgctxt "#40205"
+msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Seleccioneu l'acció de l'explorador per als extres de vídeo de la carpeta \"extras\".[CR][Habilitat] Explora els extres de vídeo com a vídeos normals.[CR][Inhabilitat] Afegeix els extres de vídeo a la biblioteca per al vídeo associat."
+
+msgctxt "#40222"
+msgid "Group the different versions of videos"
+msgstr "Agrupa les diferents versions dels vídeos"
+
+msgctxt "#40223"
+msgid "Make the most recent version the default version"
+msgstr "Fes que la versió més recent sigui la versió per defecte"
+
+msgctxt "#40224"
+msgid "Make the most recently scanned version of a movie the movie's default version.[CR]Helps identify new movie versions as recently added and locate them when the \"Unwatched\" filter of the library is turned on."
+msgstr "Fa que la versió explorada més recentment d'una pel·lícula sigui la versió per defecte de la pel·lícula.[CR]Ajuda a identificar les noves versions de pel·lícules com a afegides recentment i a localitzar-les quan el filtre \"No vist\" de la biblioteca està activat."
+
+msgctxt "#40225"
+msgid "Retrieve art"
+msgstr "Obtén l'art"
+
+msgctxt "#40226"
+msgid "Determines whether art is retrieved synchronously during scrape or in the background afterwards.[CR][During scrape] Art is retrieved synchronously during scrape. This significantly extends time taken to scrape.[CR][After scrape][Default] Art is retrieved in the background after scrape. Actor thumbnails may take a while to appear."
+msgstr "Determina si l'art s'obté de manera sincrònica durant l'obtenció d'informació (scrape) o en segon pla després.[CR][Durant l'scrape] L'art s'obté de manera sincrònica durant l'scrape. Això n'allarga considerablement el temps.[CR][Després de l'scrape][Per defecte] L'art s'obté en segon pla després de l'scrape. Les miniatures dels actors poden trigar una estona a aparèixer."
+
+msgctxt "#40227"
+msgid "During scrape"
+msgstr "Durant l'scrape"
+
+msgctxt "#40228"
+msgid "After scrape"
+msgstr "Després de l'scrape"
+
+msgctxt "#40229"
+msgid "Flatten movie versions"
+msgstr "Aplana les versions de pel·lícules"
+
+msgctxt "#40230"
+msgid "Turn on to show individual versions in the movies view, turn off to group them"
+msgstr "Activeu-ho per mostrar les versions individuals a la vista de pel·lícules, desactiveu-ho per agrupar-les"
+
+msgctxt "#40412"
+msgid "Super Duper Cut"
+msgstr "Super Duper Cut"
+
+msgctxt "#40803"
+msgid "Monitor change may require restart."
+msgstr "El canvi de monitor pot requerir reiniciar."
+
+msgctxt "#40804"
+msgid "{0:.1f} dB"
+msgstr "{0:.1f} dB"
