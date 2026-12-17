@@ -61,6 +61,7 @@ protected:
   virtual int VideoOutputBitDepth(const VideoPicture* picture) const;
 
   EGLint m_renderableType{0};
+  bool m_highBitDepthReported{false};
 
   std::unique_ptr<KODI::UTILS::EGL::CEGLFence> m_eglFence;
 
