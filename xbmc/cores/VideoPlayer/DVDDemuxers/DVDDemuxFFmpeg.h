@@ -274,6 +274,9 @@ protected:
   //! (CDVLayerMerge::RecordFromRpu()): the packets that were looked at, by stream index, and the
   //! records of the streams that became Dolby Vision so.
   std::map<int, unsigned int> m_dvProbed;
+  //! Hades: the packets of a Dolby Vision stream looked at for HDR10+ metadata of its own
+  //! (ProbeDualHdr10Plus())
+  std::map<int, unsigned int> m_dvDualProbed;
   std::map<int, AVDOVIDecoderConfigurationRecord> m_dvPromoted;
   void ProbeDolbyVision(CDemuxStream* stream, int streamIdx, const uint8_t* data, int size);
   //! Hades: ... or whose packets bring HDR10+ metadata and no RPU, where the HDR10+ metadata are to be
@@ -290,6 +293,9 @@ protected:
   //! when the user chose that it is not (DVOutputChoiceChanged()); the HDR type it had before
   void UnmakeFromHdr10Plus(CDemuxStream* stream, int streamIdx, const char* why);
   std::map<int, StreamHdrType> m_dvHdrBefore;
+  //! Hades: a Dolby Vision stream with HDR10+ metadata of its own, and which of them it is sent with
+  void ProbeDualHdr10Plus(CDemuxStream* stream, int streamIdx, const uint8_t* data, int size);
+  void UpdateDualHdr10Plus(CDemuxStream* stream, int streamIdx);
   void ProbeHdr10Plus(CDemuxStream* stream,
                       int streamIdx,
                       const uint8_t* data,

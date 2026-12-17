@@ -252,6 +252,10 @@ public:
   //! Hades: Dolby Vision may go out as HDR10+ in a video that starts now: the setting is on and the
   //! display takes HDR10+ (any thread): DVBRIDGE::ConversionEligibleForHDR10Plus()
   bool DVPlusPossible() const;
+  //! Hades: HDR10+ metadata can be sent to this display (its block, and the connector's HDR10PLUS_VSIF:
+  //! HDR10PlusOutputVersion()), whatever the settings say; for a video with both Dolby Vision and HDR10+
+  //! (DVBRIDGE::DualHdr10PlusFound())
+  bool HDR10PlusSendable() const { return HDR10PlusOutputVersion() >= 0; }
   /*!
    * \brief Hades: the mapping to the display of the pictures reconstructed for output as HDR10,
    *        as the settings say now, for a renderer that is configured for them (render thread)

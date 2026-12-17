@@ -796,6 +796,7 @@
 	<variable name="HadesDVReasonVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),settings)">$LOCALIZE[31760]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),choice)">$LOCALIZE[31761]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),dualhdr)">$LOCALIZE[32426]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),failed)">$LOCALIZE[31654]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),edid)">$LOCALIZE[31688]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),display)">$LOCALIZE[31655]</value>
