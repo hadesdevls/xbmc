@@ -30,6 +30,7 @@
 #include "utils/IPlatformLog.h"
 #include "utils/logtypes.h"
 
+#include <mutex>
 #include <source_location>
 #include <string>
 #include <vector>
@@ -179,6 +180,8 @@ private:
   std::unique_ptr<IPlatformLog> m_platform;
   std::shared_ptr<spdlog::sinks::dist_sink<std::mutex>> m_sinks;
   Logger m_defaultLogger;
+  // makes looking up and creating a named logger one step: spdlog throws when a name is registered twice
+  std::mutex m_createLoggerMutex;
 
   std::shared_ptr<spdlog::sinks::sink> m_fileSink;
 
