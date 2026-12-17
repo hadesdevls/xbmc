@@ -66,7 +66,9 @@ bool Message::Reply(int sig, void *data /* = NULL*/, size_t size /* = 0 */)
 
   origin.Lock();
 
-  if (!isSyncTimeout)
+  // (Hades) decided under the lock under which the sender stops waiting (SendOutMessageSync())
+  const bool delivered = !isSyncTimeout;
+  if (delivered)
   {
     Message *msg = origin.GetMessage();
     msg->signal = sig;
@@ -87,7 +89,7 @@ bool Message::Reply(int sig, void *data /* = NULL*/, size_t size /* = 0 */)
   if (event)
     event->Set();
 
-  return true;
+  return delivered;
 }
 
 Protocol::~Protocol()
