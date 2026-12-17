@@ -2376,6 +2376,21 @@ bool CApplication::PlayFile(CFileItem item, const std::string& player, bool bRes
   if (VIDEO::IsDiscStub(resolvedItem))
     return CServiceBroker::GetMediaManager().playStubFile(resolvedItem);
 
+  // Hades: which edition of a Matroska file, asked here on the application thread before the
+  // player opens it (only with "Ask which edition when a file has several" on), and before the
+  // messages of the playback before it are taken out of the queue below: the question is a modal
+  // dialog, whose loop would otherwise handle what that playback sends meanwhile. Where nothing is
+  // chosen, an edition that the item carries from an earlier playback is not kept (a restart of
+  // the player keeps the edition it plays).
+  std::optional<CFileItem> editionItem;
+  if (!bRestart)
+  {
+    if (!stackHelper->IsPlayingRegularStack())
+      editionItem = MKV_EDITIONS::AskBeforePlayback(resolvedItem);
+    if (!editionItem)
+      editionItem = MKV_EDITIONS::WithoutEdition(resolvedItem);
+  }
+
   // Reset VideoStartWindowed as it's a temp setting
   CMediaSettings::GetInstance().SetMediaStartWindowed(false);
 
@@ -2398,12 +2413,7 @@ bool CApplication::PlayFile(CFileItem item, const std::string& player, bool bRes
       dMsgCount > 0)
     CLog::LogF(LOGDEBUG, "Ignored {} playback thread messages", dMsgCount);
 
-  // Hades: which edition of a Matroska file, asked here on the application thread before the
-  // player opens it (only with "Ask which edition when a file has several" on)
-  const std::optional<CFileItem> withEdition{
-      bRestart || stackHelper->IsPlayingRegularStack() ? std::nullopt
-                                                       : MKV_EDITIONS::AskBeforePlayback(resolvedItem)};
-  appPlayer->OpenFile(withEdition ? *withEdition : resolvedItem, appPlay.GetPlayerOptions(),
+  appPlayer->OpenFile(editionItem ? *editionItem : resolvedItem, appPlay.GetPlayerOptions(),
                       m_ServiceManager->GetPlayerCoreFactory(), appPlay.GetResolvedPlayer(), *this);
 
   const auto appVolume{GetComponent<CApplicationVolumeHandling>()};
