@@ -23,10 +23,15 @@ void dvbridge_renderer_recover(struct dvbridge_renderer *renderer);
  * (dvbridge_set_frame_period()); 0 when not known */
 void dvbridge_render_set_frame_period(struct dvbridge_renderer *renderer, double period);
 /* Hades: what the renderer noticed of a stream, once each between two resets. */
+#define DVBRIDGE_RENDER_DEPTH_NOTES 1
 struct dvbridge_render_notes {
     bool l5_master;     /* level 5 offsets read as those of a 3840x2160 master (reading) */
     bool level_skipped; /* extension blocks of reserved levels left out (reading) */
-    struct dvbridge_reading reading; /* of the frame that brought them */
+    bool bl_depth;      /* a frame refused: its base layer is not of the depth of its RPU */
+    bool el_depth;      /* an enhancement layer not used: not of the depth of its RPU */
+    unsigned bl_bits, rpu_bl_bits;   /* for bl_depth: of the layer, and of the RPU */
+    unsigned el_bits, rpu_el_bits;   /* for el_depth */
+    struct dvbridge_reading reading; /* of the frame that brought the first two */
 };
 /* false when there is nothing new since the last call */
 bool dvbridge_render_take_notes(struct dvbridge_renderer *renderer, struct dvbridge_render_notes *notes);

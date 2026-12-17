@@ -29,6 +29,28 @@ static GLuint compile(GLenum type, const char *source)
     return shader;
 }
 
+/* Hades: the vertex array and the exact sampler that a pass draws with. Made with the errors of
+ * earlier GL work cleared (bounded), and checked: an object that was not made (a name of 0, or an
+ * error raised) is not used, and the packer or copier is not made either, instead of drawing later
+ * with the default vertex array or with the filtering of the texture. */
+static bool make_objects(GLuint *vao, GLuint *sampler)
+{
+    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
+        ;
+    glGenVertexArrays(1, vao);
+    glGenSamplers(1, sampler);
+    if (*sampler) {
+        glSamplerParameteri(*sampler, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glSamplerParameteri(*sampler, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glSamplerParameteri(*sampler, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glSamplerParameteri(*sampler, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    }
+    const bool made = glGetError() == GL_NO_ERROR && *vao && *sampler;
+    if (!made)
+        fprintf(stderr, "DV transport: vertex array %u or sampler %u not made\n", *vao, *sampler);
+    return made;
+}
+
 struct dvbridge_gl_packer *dvbridge_gl_packer_create(const char *vertex, const char *fragment)
 {
     GLuint vs = compile(GL_VERTEX_SHADER, vertex), fs = compile(GL_FRAGMENT_SHADER, fragment);
@@ -55,16 +77,11 @@ struct dvbridge_gl_packer *dvbridge_gl_packer_create(const char *vertex, const c
     p->words = glGetUniformLocation(p->program, "metadata_words");
     p->count = glGetUniformLocation(p->program, "packet_count");
     p->flip = glGetUniformLocation(p->program, "flip_y");
-    if (!linked || p->input < 0 || p->words < 0 || p->count < 0 || p->flip < 0) {
+    if (!linked || p->input < 0 || p->words < 0 || p->count < 0 || p->flip < 0 ||
+        !make_objects(&p->vao, &p->sampler)) {
         dvbridge_gl_packer_destroy(p);
         return NULL;
     }
-    glGenVertexArrays(1, &p->vao);
-    glGenSamplers(1, &p->sampler);
-    glSamplerParameteri(p->sampler, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glSamplerParameteri(p->sampler, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-    glSamplerParameteri(p->sampler, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glSamplerParameteri(p->sampler, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     return p;
 }
 
@@ -140,16 +157,11 @@ struct dvbridge_gl_copier *dvbridge_gl_copier_create(void)
     c->flip_height = glGetUniformLocation(c->program, "flip_height");
     c->levels = glGetUniformLocation(c->program, "levels");
     c->limited = glGetUniformLocation(c->program, "limited");
-    if (!linked || c->picture < 0 || c->flip_height < 0 || c->levels < 0 || c->limited < 0) {
+    if (!linked || c->picture < 0 || c->flip_height < 0 || c->levels < 0 || c->limited < 0 ||
+        !make_objects(&c->vao, &c->sampler)) {
         dvbridge_gl_copier_destroy(c);
         return NULL;
     }
-    glGenVertexArrays(1, &c->vao);
-    glGenSamplers(1, &c->sampler);
-    glSamplerParameteri(c->sampler, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glSamplerParameteri(c->sampler, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-    glSamplerParameteri(c->sampler, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glSamplerParameteri(c->sampler, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     return c;
 }
 

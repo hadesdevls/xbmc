@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Reconstruct video at full precision, then pack the HDMI transport with frame-matched metadata. */
 #include "dvbridge_render.h"
+#include "dvbridge_gl_pack.h"
 #include "dvbridge_placebo.h"
+#include <libavutil/dovi_meta.h>
 #include <libplacebo/shaders/custom.h>
 #include <libplacebo/opengl.h>
 #include <GLES3/gl31.h>
@@ -12,6 +14,8 @@
 enum {
     NOTE_L5_MASTER = 1,
     NOTE_LEVEL_SKIPPED = 2,
+    NOTE_BL_DEPTH = 4,
+    NOTE_EL_DEPTH = 8,
 };
 
 struct dvbridge_renderer {
@@ -270,6 +274,8 @@ bool dvbridge_render_take_notes(struct dvbridge_renderer *r, struct dvbridge_ren
     *notes = r->notes;
     notes->l5_master = r->fresh & NOTE_L5_MASTER;
     notes->level_skipped = r->fresh & NOTE_LEVEL_SKIPPED;
+    notes->bl_depth = r->fresh & NOTE_BL_DEPTH;
+    notes->el_depth = r->fresh & NOTE_EL_DEPTH;
     r->fresh = 0;
     return true;
 }
@@ -301,38 +307,67 @@ void dvbridge_renderer_destroy(struct dvbridge_renderer *r)
  * blending off. Kodi's GUI, drawn and composited after the video, relies on its own viewport,
  * scissor rectangle and scissor test: without them the GUI is not clipped, or is clipped to the
  * picture area of a letterboxed film. The render itself starts without blending, dithering, tests
- * or write masks, and the caller's state is restored after it. */
+ * or write masks, and the caller's state is restored after it.
+ * Hades: all of the state that dvbridge_gl_state keeps (program, vertex array, buffer,
+ * framebuffers, blending, the textures and samplers of the first 16 units, and the above), as for
+ * the picture that goes out as HDR10: only part of it was put back. And no sampler object stays
+ * bound on those units during the render: libplacebo sets the filtering and wrapping of a texture
+ * on the texture itself, and a sampler object that a caller left bound on a unit overrides that
+ * (one with its default filtering, which asks for mipmaps, makes the texture incomplete: it reads
+ * as black). */
 static const GLenum saved_caps[] = {GL_BLEND, GL_DEPTH_TEST, GL_STENCIL_TEST, GL_SCISSOR_TEST,
     GL_DITHER, GL_CULL_FACE, GL_RASTERIZER_DISCARD, GL_SAMPLE_ALPHA_TO_COVERAGE,
     GL_SAMPLE_COVERAGE};
 #define SAVED_CAPS (sizeof(saved_caps) / sizeof(*saved_caps))
 
-struct saved_gl_state {
-    GLint viewport[4], scissor[4];
-    GLboolean enabled[SAVED_CAPS], mask[4];
-};
-
-static void save_gl_state(struct saved_gl_state *s)
+static void save_gl_state(struct dvbridge_gl_state *s)
 {
-    glGetIntegerv(GL_VIEWPORT, s->viewport);
-    glGetIntegerv(GL_SCISSOR_BOX, s->scissor);
-    glGetBooleanv(GL_COLOR_WRITEMASK, s->mask);
-    for (unsigned i = 0; i < SAVED_CAPS; ++i) {
-        s->enabled[i] = glIsEnabled(saved_caps[i]);
+    dvbridge_gl_state_save(s);
+    for (unsigned i = 0; i < SAVED_CAPS; ++i)
         glDisable(saved_caps[i]);
-    }
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    for (unsigned unit = 0; unit < DVBRIDGE_GL_STATE_UNITS; ++unit)
+        glBindSampler(unit, 0);
 }
 
-static void restore_gl_state(const struct saved_gl_state *s)
+static void restore_gl_state(const struct dvbridge_gl_state *s)
 {
-    glViewport(s->viewport[0], s->viewport[1], s->viewport[2], s->viewport[3]);
-    glScissor(s->scissor[0], s->scissor[1], s->scissor[2], s->scissor[3]);
-    glColorMask(s->mask[0], s->mask[1], s->mask[2], s->mask[3]);
-    for (unsigned i = 0; i < SAVED_CAPS; ++i) {
-        if (s->enabled[i]) glEnable(saved_caps[i]);
-        else glDisable(saved_caps[i]);
+    dvbridge_gl_state_restore(s);
+}
+
+/* Hades: the colour mapping of a picture by its metadata (dvbridge_map_color()), with the bit
+ * depth of its imported layers checked against the one the metadata gives for them. The reshaping
+ * takes its pivots and coefficients in codes of that depth, and libplacebo reads the samples at the
+ * depth of the planes: where they differ, the picture would be reconstructed from samples of
+ * another scale. A base layer of another depth refuses the frame. An enhancement layer of another
+ * depth, whose residual would be added, is left out as one that is missing is: the residual is
+ * omitted (and counted), instead of added at the wrong scale. Each is noted once in a stream.
+ * *paired: in, the enhancement layer is the picture's own; out, it is used. */
+static bool map_layers(struct dvbridge_renderer *r, struct dvbridge_color *mapped,
+                       const struct pl_frame *source, const void *metadata, size_t bytes,
+                       bool *paired)
+{
+    if (!dvbridge_map_color(mapped, metadata, bytes, *paired, &r->residual_omitted))
+        return false;
+    /* (dvbridge_map_color() has checked that the header can be read) */
+    const AVDOVIRpuDataHeader *h = av_dovi_get_header((const AVDOVIMetadata *)metadata);
+    if (source->repr.bits.color_depth != h->bl_bit_depth) {
+        if (note(r, NOTE_BL_DEPTH)) {
+            r->notes.bl_bits = source->repr.bits.color_depth;
+            r->notes.rpu_bl_bits = h->bl_bit_depth;
+        }
+        return false;
     }
+    const struct pl_frame *el = source->enhancement_layer;
+    if (*paired && mapped->dovi.nlq_active && el->repr.bits.color_depth != h->el_bit_depth) {
+        if (note(r, NOTE_EL_DEPTH)) {
+            r->notes.el_bits = el->repr.bits.color_depth;
+            r->notes.rpu_el_bits = h->el_bit_depth;
+        }
+        *paired = false;
+        return dvbridge_map_color(mapped, metadata, bytes, false, &r->residual_omitted);
+    }
+    return true;
 }
 
 /* Hades: the upscalers of a step-down level (dvbridge_render_set_step()). Bilinear, not libplacebo's
@@ -380,7 +415,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     }
     bool paired = source->enhancement_layer && isfinite(el_pts) && fabs(pts - el_pts) < 0.00001;
     struct dvbridge_color mapped;
-    if (!dvbridge_map_color(&mapped, metadata, bytes, paired, &r->residual_omitted))
+    if (!map_layers(r, &mapped, source, metadata, bytes, &paired))
         return false;
     /* The composition is settled: the residual is reconstructed, or deliberately omitted
      * while the decoder resynchronizes the enhancement layer (counted by the caller). */
@@ -513,7 +548,7 @@ bool dvbridge_render_rgb(struct dvbridge_renderer *r, const struct pl_frame *sou
      * dvbridge_render_packed(): the first GL object that libplacebo makes fails on one. */
     for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
         ;
-    struct saved_gl_state state;
+    struct dvbridge_gl_state state;
     save_gl_state(&state);
     bool ok = render_bars_first(r, source, metadata, bytes, pts, el_pts, geometry, NULL, false);
     restore_gl_state(&state);
@@ -541,7 +576,7 @@ bool dvbridge_render_packed(struct dvbridge_renderer *r, const struct pl_frame *
     // after rendering sees only what this pass raised (bounded: one flag per error kind).
     for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
         ;
-    struct saved_gl_state state;
+    struct dvbridge_gl_state state;
     save_gl_state(&state);
     bool ok = render_bars_first(r, source, metadata, bytes, pts, el_pts, geometry, target, flip);
     ok = glGetError() == GL_NO_ERROR && ok;
@@ -596,7 +631,7 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     }
     bool paired = el && isfinite(el_pts) && fabs(pts - el_pts) < 0.00001;
     struct dvbridge_color mapped;
-    if (!dvbridge_map_color(&mapped, metadata, bytes, paired, &r->residual_omitted))
+    if (!map_layers(r, &mapped, source, metadata, bytes, &paired))
         return false;
     /* The format of the picture that the transport is packed from. A half-float one would be half
      * the memory, and it is not as good: stored in one by a software renderer, the picture came
@@ -660,7 +695,7 @@ bool dvbridge_render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *s
     /* errors left by earlier, unrelated GL work are not ours, as in dvbridge_render_rgb() */
     for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
         ;
-    struct saved_gl_state state;
+    struct dvbridge_gl_state state;
     save_gl_state(&state);
     r->hdr10_ready = render_hdr10(r, source, metadata, bytes, pts, el_pts, view, width, height);
     restore_gl_state(&state);
