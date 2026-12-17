@@ -37,7 +37,9 @@ namespace GBM
  * Low-Latency, which the display shows as it is sent, with none: the GUI as it is drawn, its white within
  * the peak of the display's Low-Latency target (LowLatencyWhite()). A video, or an SDR video that they
  * carry, takes the output from them only in the signal that they hold it in; one in another signal (its
- * settings are read again as it starts) ends them, and they come back in its signal after it.
+ * settings are read again as it starts) ends them, and they come back in its signal after it. The user is
+ * asked to keep them in each signal the first time that they go out in it (CDVMenusKeep); in one where the
+ * answer was not yes they do not go out (Why::NOT_KEPT).
  *
  * An SDR video (no HDR, not 3D, not of BT.2020 primaries) may go out with them as well
  * (videoscreen.hadesdvsdrvideo, Expert, off by default; CarriesSdr()): Kodi's GLES renderer draws its pictures
@@ -73,6 +75,8 @@ public:
     LOOK, //!< a hot-plug event of the display came, and it has not been looked at since
     FAILED, //!< they failed, and the wait before they are tried again is not over
     SDR_OFF, //!< an SDR video goes out with them, and the setting for that is turned off
+    //! Hades: the user did not keep them in the signal that they go out in (CDVMenusKeep::Refused())
+    NOT_KEPT,
   };
 
   struct State
@@ -94,6 +98,9 @@ public:
     //! an SDR video goes out with them (CarriesSdr()), and whether the setting for that is on
     bool sdrVideo = false;
     bool sdrSetting = false;
+    //! the user did not keep them in the signal that they hold the output in (while they go out) or that a
+    //! video would go out in now (before they start)
+    bool refused = false;
   };
 
   //! Whether they may start now (asked while they are off), and else the first reason
@@ -121,6 +128,8 @@ public:
       return Why::WINDOW;
     if (!s.signal)
       return Why::SIGNAL;
+    if (s.refused)
+      return Why::NOT_KEPT;
     if (!s.possible)
       return Why::DISPLAY;
     if (waiting)
@@ -143,6 +152,8 @@ public:
       return Why::SETTING;
     if (s.nativeOff)
       return Why::NATIVE_OFF;
+    if (s.refused)
+      return Why::NOT_KEPT;
     if (s.sdrVideo && !s.sdrSetting)
       return Why::SDR_OFF;
     if (s.asleep)
@@ -163,6 +174,7 @@ public:
     //! the video's output was in the signal that they go out in now (Low-Latency: with a target that can be
     //! used for them), not HDR over the tunnel
     bool signal = false;
+    bool refused = false; //!< the user did not keep them in that signal (State::refused)
     bool live = false; //!< its transport is on the output
     bool window = false; //!< 3840x2160 in an 8-bit surface: the video's, which the menus keep
     //! the mode that Kodi goes back to after the video (or the mode on the output, where none is set)
@@ -176,7 +188,8 @@ public:
   //! Whether a native video that ends hands the output back to the menus, instead of restoring it
   static bool AfterVideo(const After& a, bool waiting)
   {
-    return a.setting && !a.nativeOff && a.signal && a.live && a.window && a.modeAfter && !a.asleep &&
+    return a.setting && !a.nativeOff && a.signal && !a.refused && a.live && a.window && a.modeAfter &&
+           !a.asleep &&
            !a.regions && !a.hotplug && !waiting;
   }
 
@@ -290,6 +303,9 @@ public:
       case Why::FAILED:
         return "they failed, and are tried again later (after 30 s, then after 5 minutes, then when the "
                "display changes or the setting is turned off and on)";
+      case Why::NOT_KEPT:
+        return "the user did not keep them in Dolby Vision in this signal (the answer to the question for it "
+               "was not yes); turning the setting off and on asks again";
       case Why::SDR_OFF:
         return "SDR videos in Dolby Vision was turned off while an SDR video went out with them: the video "
                "goes out in SDR";
