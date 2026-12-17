@@ -298,6 +298,14 @@ bool CWinSystemGbmGLESContext::InitWindowSystem()
   return true;
 }
 
+bool CWinSystemGbmGLESContext::BeginRender()
+{
+  // Hades: the frame goes into the buffer of Kodi's own that is free for it, when the frames go
+  // into those (COwnScanout; bound already after the last flip, unless another commit came since)
+  BindOwnBack();
+  return CRenderSystemGLES::BeginRender();
+}
+
 bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
                                              RESOLUTION_INFO& res,
                                              bool blankOtherDisplays)
@@ -442,7 +450,7 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
   }
 #endif
 
-  if (!m_eglContext.TrySwapBuffers())
+  if (!SwapOutputBuffers())
   {
     CEGLUtils::Log(LOGERROR, "eglSwapBuffers failed");
     throw std::runtime_error("eglSwapBuffers failed");
@@ -603,7 +611,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
       // (CHeldModeAnnouncement), which flushes the renderer: its GPU work is finished first
       if (m_modeAnnounce.Pending() == CHeldModeAnnouncement::Step::BEFORE_NEXT)
         ahead = false;
-      const bool swapped = m_eglContext.TrySwapBuffers();
+      const bool swapped = SwapOutputBuffers();
       // The fence is made after the swap, so that it also stands for what the swap itself has
       // the GPU do with the buffer.
       const bool fenced = ahead && swapped && DVAheadFence();
@@ -984,7 +992,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
   {
     if (rendered && !videoLayer && m_heldGuiFlips && m_modeHold.GuiGoesOn())
     {
-      if (!m_eglContext.TrySwapBuffers())
+      if (!SwapOutputBuffers())
       {
         CEGLUtils::Log(LOGERROR, "eglSwapBuffers failed");
         throw std::runtime_error("eglSwapBuffers failed");
@@ -1039,7 +1047,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
       }
 #endif
 
-      if (!m_eglContext.TrySwapBuffers())
+      if (!SwapOutputBuffers())
       {
         CEGLUtils::Log(LOGERROR, "eglSwapBuffers failed");
         throw std::runtime_error("eglSwapBuffers failed");
@@ -1101,6 +1109,9 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
       m_dvPlusClock.Lost();
 #endif
     CWinSystemGbm::FlipPage(rendered, videoLayer, async);
+    // Hades: with Kodi's own buffers, the next frame is drawn into one that Kodi does not hold for
+    // the screen, now that it has given back what it gives back (COwnScanout)
+    BindOwnBack();
     TellWindowBuffers();
 #ifdef HAVE_DVBRIDGE
     // Hades: the frame of this commit, whose flip comes before the next commit (async), or came
@@ -5749,7 +5760,7 @@ bool CWinSystemGbmGLESContext::DVStartSignal(const RESOLUTION_INFO& res)
   glFinish();
   bool presented = false;
   const char* failed = "its buffer could not be swapped";
-  if (m_eglContext.TrySwapBuffers())
+  if (SwapOutputBuffers())
   {
     // Told as the change of mode that it makes: lost now, back once the delay that the user set has
     // passed after it (SendDisplayReset()), as every other change of the refresh rate is
@@ -6198,7 +6209,7 @@ void CWinSystemGbmGLESContext::PresentDVMenus(bool rendered)
   if (m_dvBridge->Pack(0, m_nWidth, m_nHeight, true, CDVBridgeGLES::Cover::NONE))
   {
     // the way that waits: the GPU work of the frame finished, then a commit that waits for its flip
-    const bool swapped = m_eglContext.TrySwapBuffers();
+    const bool swapped = SwapOutputBuffers();
     if (swapped)
     {
       glFinish();
@@ -6348,7 +6359,7 @@ void CWinSystemGbmGLESContext::PresentDVEndOfStream()
     // a transport frame like the others, in a commit that waits for its flip; the restoration
     // follows it
     glFinish();
-    shown = m_eglContext.TrySwapBuffers() && FlipDVBridgePage(m_dvState, false);
+    shown = SwapOutputBuffers() && FlipDVBridgePage(m_dvState, false);
     if (!shown)
       why = "its commit was refused";
   }
@@ -6433,7 +6444,7 @@ bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset, bool withMode)
       m_modeAnnounce.Modeset();
     // Hades: a mode that native output moved into, and that no frame of it carried (CDVModeMove),
     // goes with this restoration, in one commit
-    const bool restored = m_eglContext.TrySwapBuffers() &&
+    const bool restored = SwapOutputBuffers() &&
                           FlipDVBridgePage(m_dvState, true, nullptr, withMode || m_dvMovePending);
     if (!restored)
     {

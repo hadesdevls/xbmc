@@ -96,6 +96,9 @@ public:
   bool DestroyRenderSystem() override;
   bool SetFullScreen(bool fullScreen, RESOLUTION_INFO& res, bool blankOtherDisplays) override;
   void PresentRender(bool rendered, bool videoLayer) override;
+  //! Hades: the frame is drawn into the buffer that is free for it, where the frames go into
+  //! buffers of Kodi's own (BindOwnBack())
+  bool BeginRender() override;
 
   // GUI compositing for HDR
   bool SetGuiCompositing(int colorTransfer) override;
