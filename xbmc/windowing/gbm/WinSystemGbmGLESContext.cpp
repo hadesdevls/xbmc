@@ -5681,8 +5681,9 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   }
   if (m_dvFrame && overlayFree)
     m_dvPlainDirect = m_dvBridge->Direct() ? 1 : 0;
-  // Hades: the tile mask of what the GUI can reach, for the composite of the frames whose GUI pass is
-  // left out: asked for where this frame has the GUI composited over it, in the source transport
+  // Hades: the tile mask of what the GUI can reach, for the composite of the frames whose GUI
+  // pass is left out: asked for where this frame has the GUI composited over it, in the source
+  // transport
   DVTilesUpdate(m_dvFrame && m_guiReusing && !overlayFree && !captured && drawnTiles &&
                 guiInPlace <= 0.0f && drawnSettings &&
                 drawnSettings->GetAdvancedSettings()->m_videoDVGuiScissor);
@@ -6254,7 +6255,8 @@ void CWinSystemGbmGLESContext::DVTilesUpdate(bool wanted)
       m_tilesGen = serial;
     }
   }
-  if (wanted && !m_tilesPending && m_tilesGen != m_guiGen && m_dvBridge->RequestDrawnTiles(m_guiGen))
+  if (wanted && !m_tilesPending && m_tilesGen != m_guiGen &&
+      m_dvBridge->RequestDrawnTiles(m_guiGen))
     m_tilesPending = true;
 }
 
