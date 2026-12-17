@@ -1296,11 +1296,14 @@ void CDVDDemuxFFmpeg::FindDVLayers()
               layers.base, layers.enhancement, layers.baseLengthSize,
               layers.enhancementLengthSize);
   else if (layers.result == Result::WRONG_SIZE)
-    CLog::Log(LOGINFO,
-              "CDVDDemuxFFmpeg: the second HEVC track of this stream (stream {}) does not have "
-              "the size of a Dolby Vision enhancement layer for the base layer of stream {}: "
-              "not joined, the base layer plays alone",
-              layers.enhancement, layers.base);
+  {
+    // (Hades: two tracks of the same size are two whole pictures: CDVLayerMerge::WrongSizeReason())
+    const AVCodecParameters* b = m_pFormatContext->streams[layers.base]->codecpar;
+    const AVCodecParameters* e = m_pFormatContext->streams[layers.enhancement]->codecpar;
+    CLog::Log(LOGINFO, "{}",
+              CDVLayerMerge::WrongSizeReason(layers.base, layers.enhancement, b->width, b->height,
+                                             e->width, e->height));
+  }
   else if (layers.result == Result::NONE)
     LogDVNotJoined(layers.reason);
 
