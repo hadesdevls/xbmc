@@ -393,6 +393,15 @@ void CVideoPlayerVideo::Process()
     }
     else if (ret == MSGQ_TIMEOUT)
     {
+      // Hades: the first picture is out and the player is about to start the clock (WAITSYNC): only
+      // its message is waited for. Asking the decoder for the next picture here, or waiting up to
+      // 500 ms for a buffer of the renderer to put it in (OutputPicture()), held the thread when the
+      // clock's message came, and the video began behind the clock that it had just set (measured
+      // with a source that sends slowly, kodi.log "in step with the clock"). What the decoder has
+      // is taken once the clock runs. (Idea of CroqueMr's build, 38a3cfd0a3.)
+      if (m_syncState == IDVDStreamPlayer::SYNC_WAITSYNC)
+        continue;
+
       if (m_outputSate == OUTPUT_AGAIN &&
           m_picture.videoBuffer)
       {
@@ -460,6 +469,16 @@ void CVideoPlayerVideo::Process()
     else if (pMsg->IsType(CDVDMsg::GENERAL_RESYNC))
     {
       pts = std::static_pointer_cast<CDVDMsgDouble>(pMsg)->m_value;
+
+      // Hades: how long the video waited for the clock after its first picture (one line per
+      // start and seek: a long wait is the player filling its buffers from a slow source)
+      if (m_syncState == IDVDStreamPlayer::SYNC_WAITSYNC)
+        CLog::Log(LOGINFO,
+                  "CVideoPlayerVideo - in step with the clock {} ms after its first picture was "
+                  "ready (the decoder was left alone meanwhile)",
+                  std::chrono::duration_cast<std::chrono::milliseconds>(
+                      std::chrono::steady_clock::now() - m_waitSyncSince)
+                      .count());
 
       m_syncState = IDVDStreamPlayer::SYNC_INSYNC;
       m_droppingStats.Reset();
@@ -919,6 +938,7 @@ bool CVideoPlayerVideo::ProcessDecoderOutput(double &frametime, double &pts)
         !(m_picture.iFlags & DVP_FLAG_DROPPED))
     {
       m_syncState = IDVDStreamPlayer::SYNC_WAITSYNC;
+      m_waitSyncSince = std::chrono::steady_clock::now(); // (Hades)
       SStartMsg msg;
       msg.player = VideoPlayer_VIDEO;
       msg.cachetime = DVD_MSEC_TO_TIME(50); //! @todo implement
