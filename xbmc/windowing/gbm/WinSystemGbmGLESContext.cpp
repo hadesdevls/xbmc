@@ -2315,6 +2315,8 @@ void DVBRIDGE::NewVideo()
     CLog::Log(LOGINFO, "DVBridge: a new video: its output is chosen as the settings say again");
   g_dvOutputChoice = static_cast<int>(OutputChoice::AUTOMATIC);
   g_dvChoiceKept = false;
+  // Hades: the automatic choice of the content mapping v4.0 is made again, once, for this video
+  CDVBridgeGLES::ContentMappingNewVideo();
   g_dvStreamHdr10Plus = false;
   g_dvStreamPq = false;
   {
