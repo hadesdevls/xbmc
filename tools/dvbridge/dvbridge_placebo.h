@@ -167,8 +167,19 @@ struct dvbridge_hdr10_mapping {
     /* Hades: the trim pass (level 2) of a picture's metadata is applied where one is for this
        display's peak
      * (dvbridge_trim_select(), dvbridge_trims.h). false where nothing sets it: as before, bit for
-     * bit. */
+     * bit. Off unless the user asks for it: dvbridge_hdr10_mapping_set_trims(). */
     bool trims;
+    /* Hades: where trims is false, why (DVBRIDGE_TRIMS_OFF_*): for a line of the log, once in a
+     * stream, where a block of the metadata is for the display's peak and is not applied. Not a
+     * value of the picture. DVBRIDGE_TRIMS_OFF_UNSAID where nothing sets it: nothing looked for,
+     * nothing said, as before, bit for bit. */
+    int trims_off;
+};
+/* Hades: why the trim pass of a mapping is not drawn (dvbridge_hdr10_mapping::trims_off) */
+enum {
+    DVBRIDGE_TRIMS_OFF_UNSAID = 0,   /* not said: the pass is on, or nothing set it */
+    DVBRIDGE_TRIMS_OFF_DEFAULT = 1,  /* not asked for: off by default (dvbridge_trims.h says why) */
+    DVBRIDGE_TRIMS_OFF_LEFT_OUT = 2, /* the trims are left out (of native output too) */
 };
 #define DVBRIDGE_HDR10_BLACK_MAX 1.0f
 /* A mapping that dvbridge_render_hdr10_mapping() takes: off, or on with values it can use (an SDR
@@ -189,13 +200,28 @@ static inline bool dvbridge_hdr10_mapping_same(const struct dvbridge_hdr10_mappi
         return true;
     if (a->peak != b->peak || a->gamut != b->gamut || a->curve != b->curve ||
         a->target != b->target || a->source_known != b->source_known || a->black != b->black ||
-        a->gamma22 != b->gamma22 || a->gamma != b->gamma || a->trims != b->trims)
+        a->gamma22 != b->gamma22 || a->gamma != b->gamma || a->trims != b->trims ||
+        a->trims_off != b->trims_off)
         return false;
     for (int i = 0; i < 8; ++i)
         if ((a->source_known && a->source_xy[i] != b->source_xy[i]) ||
             (a->gamut == DVBRIDGE_HDR10_GAMUT_CUSTOM && a->target_xy[i] != b->target_xy[i]))
             return false;
     return true;
+}
+/* Hades: the trim pass of a mapping (trims, trims_off) from what the user set: drawn only where it is
+ * asked for (asked: videoscreen.hadesdvtrimpass, off by default, because the one published way to
+ * apply a trim, the informative example of SMPTE ST 2094-10 Annex B.3 that dvbridge_trims.h
+ * follows, took the pictures of a studio away from its own grade: dvbridge_trims.h has the figures)
+ * and the trims are not left out (left_out: videoscreen.hadesdvnotrims); where it is not drawn,
+ * why. */
+static inline void dvbridge_hdr10_mapping_set_trims(struct dvbridge_hdr10_mapping *m, bool asked,
+                                                    bool left_out)
+{
+    m->trims = asked && !left_out;
+    m->trims_off = m->trims  ? DVBRIDGE_TRIMS_OFF_UNSAID
+                   : left_out ? DVBRIDGE_TRIMS_OFF_LEFT_OUT
+                              : DVBRIDGE_TRIMS_OFF_DEFAULT;
 }
 /* Hades: the mapping of a picture to an SDR output: on, to DVBRIDGE_SDR_WHITE, in BT.709, with the
  * BT.2390 curve. source_xy as for any mapping (NULL: not known). */
