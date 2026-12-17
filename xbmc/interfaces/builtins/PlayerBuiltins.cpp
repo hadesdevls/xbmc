@@ -43,6 +43,9 @@
 #include "video/PlayerController.h"
 #include "video/VideoFileItemClassify.h"
 #include "video/VideoUtils.h"
+#ifdef HAVE_DVBRIDGE
+#include "video/dialogs/GUIDialogVideoSettings.h"
+#endif
 #include "video/guilib/VideoGUIUtils.h"
 #include "video/guilib/VideoPlayActionProcessor.h"
 
@@ -273,6 +276,15 @@ static int PlayerControl(const std::vector<std::string>& params)
     if (appPlayer->IsPlaying())
       appPlayer->OnAction(CAction(ACTION_SHOW_VIDEOMENU));
   }
+#ifdef HAVE_DVBRIDGE
+  // Hades: the output of the Dolby Vision video that plays, chosen from a list as in the video
+  // settings of the player (the Dolby Vision page of the player information has a button for it;
+  // a key can be given it in a keymap)
+  else if (paramlow == "hadesdvoutput")
+  {
+    CGUIDialogVideoSettings::SelectDVOutput();
+  }
+#endif
   else if (StringUtils::StartsWithNoCase(params[0], "partymode"))
   {
     std::string strXspPath;

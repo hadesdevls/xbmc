@@ -1229,11 +1229,61 @@ constexpr std::array<InfoMap, 11> player_times = {{
 ///     @skinning_v22 **[New Infolabel]** \link Player_Process_subtitledecoder `Player.Process(subtitledecoder)`\endlink
 ///     <p>
 ///   }
+///   \table_row3{   <b>`Player.Process(videooutputhdrtype)`</b>,
+///                  \anchor Player_Process_videooutputhdrtype
+///                  _string_,
+///     @return What the display is sent for the video that plays: `dolbyvision` (native Dolby
+///     Vision), `hdr10plus`, `hdr10`, `hlg` or `sdr`; empty when it is not known (no video plays,
+///     or the window system does not say). The video itself: `VideoPlayer.HdrType`.
+///     <p><hr>
+///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_videooutputhdrtype `Player.Process(videooutputhdrtype)`\endlink
+///     <p>
+///   }
+///   \table_row3{   <b>`Player.Process(videodvoutput)`</b>,
+///                  \anchor Player_Process_videodvoutput
+///                  _string_,
+///     @return How the Dolby Vision video that plays goes out: `native`, `hdr10` (rebuilt and
+///     sent as HDR10), `sdr` (rebuilt and mapped to SDR); empty otherwise: a video that is no
+///     Dolby Vision, or one that plays as Kodi plays it (its base layer).
+///     <p><hr>
+///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_videodvoutput `Player.Process(videodvoutput)`\endlink
+///     <p>
+///   }
+///   \table_row3{   <b>`Player.Process(videodvreason)`</b>,
+///                  \anchor Player_Process_videodvreason
+///                  _string_,
+///     @return Why the Dolby Vision video that plays does not go out natively, as a code (the
+///     Dolby Vision page of the player information says it in words); empty when it does, or
+///     when it is no Dolby Vision video.
+///     <p><hr>
+///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_videodvreason `Player.Process(videodvreason)`\endlink
+///     <p>
+///   }
+///   \table_row3{   <b>`Player.Process(videodvlayers)`</b>,
+///                  \anchor Player_Process_videodvlayers
+///                  _string_,
+///     @return The layers that native Dolby Vision output draws: `FEL`, `MEL`, `BL`, `FELGAP`
+///     (a FEL stream whose enhancement layer is missing now) or `MELSKIP` (a MEL whose
+///     enhancement layer is not decoded: it adds nothing); empty otherwise.
+///     <p><hr>
+///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_videodvlayers `Player.Process(videodvlayers)`\endlink
+///     <p>
+///   }
+///   \table_row3{   <b>`Player.Process(videodvoutputchoice)`</b>,
+///                  \anchor Player_Process_videodvoutputchoice
+///                  _string_,
+///     @return The name of the output chosen for the Dolby Vision video that plays (as the
+///     video settings of the player list it), when there is more than one to choose from;
+///     empty otherwise. `PlayerControl(HadesDVOutput)` lets the user choose another.
+///     <p><hr>
+///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_videodvoutputchoice `Player.Process(videodvoutputchoice)`\endlink
+///     <p>
+///   }
 /// \table_end
 ///
 /// -----------------------------------------------------------------------------
 // clang-format off
-constexpr std::array<InfoMap, 20> player_process = {{
+constexpr std::array<InfoMap, 25> player_process = {{
     {"videodecoder",        PLAYER_PROCESS_VIDEODECODER},
     {"deintmethod",         PLAYER_PROCESS_DEINTMETHOD},
     {"pixformat",           PLAYER_PROCESS_PIXELFORMAT},
@@ -1254,6 +1304,12 @@ constexpr std::array<InfoMap, 20> player_process = {{
     {"videoqueuedatalevel", PLAYER_PROCESS_VIDEO_QUEUE_DATA_LEVEL},
     {"videoscantype",       PLAYER_PROCESS_VIDEOSCANTYPE},
     {"subtitledecoder",     PLAYER_PROCESS_SUBTITLEDECODER},
+    // Hades
+    {"videooutputhdrtype",  PLAYER_PROCESS_VIDEO_OUTPUT_HDRTYPE},
+    {"videodvoutput",       PLAYER_PROCESS_VIDEO_DV_OUTPUT},
+    {"videodvreason",       PLAYER_PROCESS_VIDEO_DV_REASON},
+    {"videodvlayers",       PLAYER_PROCESS_VIDEO_DV_LAYERS},
+    {"videodvoutputchoice", PLAYER_PROCESS_VIDEO_DV_OUTPUT_CHOICE},
 }};
 // clang-format on
 

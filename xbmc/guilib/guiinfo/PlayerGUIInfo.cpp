@@ -22,7 +22,9 @@
 #include "cores/EdlEdit.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIDialog.h"
+#include "guilib/GUIWindow.h"
 #include "guilib/GUIWindowManager.h"
+#include "guilib/WindowIDs.h"
 #include "guilib/guiinfo/GUIInfo.h"
 #include "guilib/guiinfo/GUIInfoHelper.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
@@ -33,6 +35,9 @@
 #include "utils/Variant.h"
 #include "utils/log.h"
 #include "windowing/WinSystem.h"
+#ifdef HAVE_DVBRIDGE
+#include "video/dialogs/GUIDialogVideoSettings.h"
+#endif
 
 #include <charconv>
 #include <chrono>
@@ -40,6 +45,25 @@
 #include <memory>
 
 using namespace KODI::GUILIB::GUIINFO;
+
+namespace
+{
+// Hades: whether a video plays (the labels of the video's output say nothing otherwise)
+bool PlayingVideo()
+{
+  const auto& components = CServiceBroker::GetAppComponents();
+  const auto appPlayer = components.GetComponent<CApplicationPlayer>();
+  return appPlayer && appPlayer->IsPlayingVideo();
+}
+
+// Hades: a property of the Home window, where the window system publishes the player information
+std::string HadesProperty(const char* key)
+{
+  auto* gui = CServiceBroker::GetGUI();
+  CGUIWindow* home = gui ? gui->GetWindowManager().GetWindow(WINDOW_HOME) : nullptr;
+  return home ? home->GetProperty(key).asString() : std::string();
+}
+} // namespace
 
 CPlayerGUIInfo::CPlayerGUIInfo()
   : m_appPlayer(CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>()),
@@ -384,6 +408,29 @@ bool CPlayerGUIInfo::GetLabel(std::string& value,
       return true;
     case PLAYER_PROCESS_VIDEO_QUEUE_DATA_LEVEL:
       value = std::to_string(CServiceBroker::GetDataCacheCore().GetVideoQueueDataLevel());
+      return true;
+    // Hades: the Dolby Vision video and the HDR signal of the output, as the player information of
+    // Hades shows them, for any skin: what the window system publishes for that page (the
+    // properties hades.* of the Home window, CWinSystemGbmGLESContext::PublishDVInfo(), every half
+    // second while something is drawn); empty where it publishes nothing, as on another platform
+    case PLAYER_PROCESS_VIDEO_OUTPUT_HDRTYPE:
+      value = PlayingVideo() ? HadesProperty("hades.out.hdrtype") : "";
+      return true;
+    case PLAYER_PROCESS_VIDEO_DV_OUTPUT:
+      value = PlayingVideo() ? HadesProperty("hades.dv.state") : "";
+      return true;
+    case PLAYER_PROCESS_VIDEO_DV_REASON:
+      value = PlayingVideo() ? HadesProperty("hades.dv.reason") : "";
+      return true;
+    case PLAYER_PROCESS_VIDEO_DV_LAYERS:
+      value = PlayingVideo() ? HadesProperty("hades.dv.layers") : "";
+      return true;
+    case PLAYER_PROCESS_VIDEO_DV_OUTPUT_CHOICE:
+#ifdef HAVE_DVBRIDGE
+      value = CGUIDialogVideoSettings::DVOutputChoiceName();
+#else
+      value.clear();
+#endif
       return true;
 
     ///////////////////////////////////////////////////////////////////////////////////////////////

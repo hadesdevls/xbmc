@@ -35,6 +35,7 @@
 #ifdef HAVE_DVBRIDGE
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "dialogs/GUIDialogKaiToast.h"
+#include "dialogs/GUIDialogSelect.h"
 #include "guilib/GUIUtils.h"
 #endif
 
@@ -569,16 +570,25 @@ void CGUIDialogVideoSettings::VideoStreamsOptionFiller(
 }
 
 #ifdef HAVE_DVBRIDGE
+namespace
+{
+// Hades: a Dolby Vision video plays whose video stream can be opened again
+bool DVOutputCanBeChosen()
+{
+  auto& components = CServiceBroker::GetAppComponents();
+  const auto appPlayer = components.GetComponent<CApplicationPlayer>();
+  if (!appPlayer || !appPlayer->IsPlayingVideo() || appPlayer->GetVideoStream() < 0)
+    return false;
+  VideoStreamInfo info;
+  appPlayer->GetVideoStreamInfo(CURRENT_STREAM, info);
+  return info.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION;
+}
+} // namespace
+
 void CGUIDialogVideoSettings::AddDVOutput(const std::shared_ptr<CSettingGroup>& group)
 {
   // Only for a Dolby Vision video whose video stream can be opened again
-  auto& components = CServiceBroker::GetAppComponents();
-  const auto appPlayer = components.GetComponent<CApplicationPlayer>();
-  if (!group || !appPlayer || appPlayer->GetVideoStream() < 0)
-    return;
-  VideoStreamInfo info;
-  appPlayer->GetVideoStreamInfo(CURRENT_STREAM, info);
-  if (info.hdrType != StreamHdrType::HDR_TYPE_DOLBYVISION)
+  if (!group || !DVOutputCanBeChosen())
     return;
   m_dvOutput = static_cast<int>(DVBRIDGE::GetOutputChoice());
   AddList(group, SETTING_VIDEO_HADES_DV_OUTPUT, 39820, SettingLevel::Basic, m_dvOutput,
@@ -589,7 +599,16 @@ void CGUIDialogVideoSettings::DVOutputFiller(const std::shared_ptr<const CSettin
                                              std::vector<IntegerSettingOption>& list,
                                              int& /*current*/)
 {
+  // (the setting is only there for such a video: AddDVOutput())
+  list = DVOutputChoices();
+}
+
+std::vector<IntegerSettingOption> CGUIDialogVideoSettings::DVOutputChoices()
+{
   using DVBRIDGE::OutputChoice;
+  std::vector<IntegerSettingOption> list;
+  if (!DVOutputCanBeChosen())
+    return list;
   // (the strings of Hades are translated in Estuary: CGUIUtils::GetHadesString())
   // As the settings say: native output where the display takes it, which is then what it gives
   list.emplace_back(DVBRIDGE::NativeOutputAvailable() ? CGUIUtils::GetHadesString(39821, 31763)
@@ -616,9 +635,65 @@ void CGUIDialogVideoSettings::DVOutputFiller(const std::shared_ptr<const CSettin
   // Not where the base layer is no picture by itself (profile 5): there it has the wrong colours
   if (DVBRIDGE::OutputChoiceAvailable(OutputChoice::KODI))
     list.emplace_back(CGUIUtils::GetHadesString(39825, 31767), static_cast<int>(OutputChoice::KODI));
+  return list;
+}
+
+std::string CGUIDialogVideoSettings::DVOutputChoiceName()
+{
+  const auto list = DVOutputChoices();
+  if (list.size() < 2)
+    return {};
+  const int current = static_cast<int>(DVBRIDGE::GetOutputChoice());
+  for (const auto& option : list)
+  {
+    if (option.value == current)
+      return option.label;
+  }
+  return {};
+}
+
+void CGUIDialogVideoSettings::SelectDVOutput()
+{
+  const auto list = DVOutputChoices();
+  if (list.size() < 2)
+    return;
+  auto* gui = CServiceBroker::GetGUI();
+  auto* dialog = gui ? gui->GetWindowManager().GetWindow<CGUIDialogSelect>(WINDOW_DIALOG_SELECT)
+                     : nullptr;
+  if (!dialog)
+    return;
+  const int current = static_cast<int>(DVBRIDGE::GetOutputChoice());
+  dialog->Reset();
+  dialog->SetHeading(CVariant{CGUIUtils::GetHadesString(39820, 31762)});
+  int selected = -1;
+  for (size_t i = 0; i < list.size(); ++i)
+  {
+    dialog->Add(list[i].label);
+    if (list[i].value == current)
+      selected = static_cast<int>(i);
+  }
+  if (selected >= 0)
+    dialog->SetSelected(selected);
+  dialog->Open();
+  // Only what the user chose: a list closed another way (back, or by something else) changes
+  // nothing, and neither does the output that was chosen already
+  const int chosen = dialog->IsConfirmed() ? dialog->GetSelectedItem() : -1;
+  if (chosen < 0 || chosen >= static_cast<int>(list.size()) || list[chosen].value == current)
+    return;
+  ApplyDVOutput(list[chosen].value);
 }
 
 void CGUIDialogVideoSettings::ChooseDVOutput(int value)
+{
+  if (!ApplyDVOutput(value))
+  {
+    GetSettingsManager()->SetInt(SETTING_VIDEO_HADES_DV_OUTPUT, m_dvOutput);
+    return;
+  }
+  m_dvOutput = value;
+}
+
+bool CGUIDialogVideoSettings::ApplyDVOutput(int value)
 {
   using DVBRIDGE::OutputChoice;
   auto& components = CServiceBroker::GetAppComponents();
@@ -643,16 +718,15 @@ void CGUIDialogVideoSettings::ChooseDVOutput(int value)
     // the 450 pixels of Estuary's notification)
     CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Warning, "Dolby Vision",
                                           CGUIUtils::GetHadesString(39826, 31768));
-    GetSettingsManager()->SetInt(SETTING_VIDEO_HADES_DV_OUTPUT, m_dvOutput);
-    return;
+    return false;
   }
-  m_dvOutput = value;
   // The decisions are taken where a video stream opens (VideoPlayer, the decoder factory, the
   // decoder): it is opened again, at the time it is at, as when another video stream is chosen.
   // Its pictures say for which output they were decoded (VideoPicture::doviNoNative), so the
   // renderer changes the output once, with the first picture of the stream opened again.
   DVBRIDGE::SetOutputChoice(choice);
   appPlayer->SetVideoStream(stream);
+  return true;
 }
 #endif
 

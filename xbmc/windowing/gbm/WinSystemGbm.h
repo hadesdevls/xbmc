@@ -306,6 +306,8 @@ protected:
   //! carried HDR10+ metadata (of its own, or of the pictures before it: CGap)
   std::optional<std::array<uint8_t, 27>> HDR10PlusSent() const;
   bool HDR10PlusInVideo() const { return m_hdr10PlusInVideo; }
+  //! Hades: HDR10+ metadata are queued for the display (CHDR10PlusOutput::Active())
+  bool HDR10PlusQueued() const { return m_hdr10Plus.Active(); }
   //! \brief Hades: native Dolby Vision output has the output. Its transport is no picture
   //! that the display could take as two eyes: no 3D output is chosen meanwhile.
   virtual bool NativeDVOutputInUse() const { return false; }
