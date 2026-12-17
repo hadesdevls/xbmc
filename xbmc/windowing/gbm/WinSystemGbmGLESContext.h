@@ -10,6 +10,9 @@
 
 #include "FlipStallRecovery.h"
 #include "HotplugRelink.h"
+#include "HDR10TunnelGuard.h"
+
+#include <set>
 #include "WinSystemGbmEGLContext.h"
 #include "cores/VideoPlayer/VideoRenderers/FrameBufferObject.h"
 #include "rendering/gles/RenderSystemGLES.h"
@@ -764,6 +767,13 @@ private:
   //! Hades: HDR over the tunnel (Hdr10TunnelWanted()): what the ordinary output sends in a mode, asked
   //! once (TEST_ONLY) for each mode, and the verdict told last
   std::mutex m_hdr10TunnelLock;
+  //! Hades: the guard of the tunnel (HDR10TunnelGuard.h): what its frames cost, the modes where they did not keep
+  //! up (not tried again in this session), and what was told
+  KODI::WINDOWING::GBM::HDR10_TUNNEL::CHdr10TunnelGuard m_hdr10TunnelGuard;
+  std::set<uint64_t> m_hdr10TunnelSlow;
+  bool m_hdr10TunnelSlowTold = false;
+  bool m_hdr10TunnelNoTimerTold = false;
+  void Hdr10TunnelGuardFrame(double gpuMs, bool missed);
   uint64_t m_hdr10TunnelLinkKey = 0;
   int m_hdr10TunnelLink = 0;
   uint64_t m_hdr10TunnelToldKey = 0;
