@@ -2102,6 +2102,12 @@ void CWinSystemGbmGLESContext::CompositeGui()
     {
       // The frame cannot carry the GUI: it is not presented, and it counts as not shown so that
       // a persistent failure ends in the ordinary output instead of a frozen picture.
+      // (Hades: said once a native output: such frames were counted without a word, and two seconds
+      // of them end native output with nothing else in the log)
+      if (!std::exchange(m_dvGuiTargetSaid, true))
+        CLog::Log(LOGWARNING, "DVBridge: a frame could not take the GUI over its picture (the "
+                              "picture of the frame has no framebuffer to draw into): it is not "
+                              "shown");
       m_dvFrame = false;
       DVBridgeFrameShown(false, m_dvFramePts);
       return;
@@ -4657,6 +4663,8 @@ void CWinSystemGbmGLESContext::DVNativeOutputBegins()
   }
   // Hades: whether its frames reach the display is found for this native output
   m_dvPresentStall.Reset();
+  // (and a frame that cannot take the GUI is told again in it)
+  m_dvGuiTargetSaid = false;
   // Hades: the warm-up and the check of the bytes, for this native output (its first frame)
   m_dvWarmed = false;
   m_dvExtraWork = false;
