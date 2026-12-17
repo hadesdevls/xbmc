@@ -3319,6 +3319,9 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     // Hades: the v4.0 part was left out for a display of display management 2 or 3
     if (d.cm29For)
       info["hades.dv.cmsent"] = std::to_string(d.cm29For);
+    // ... or because it cannot be carried in this stream
+    else if (d.cm40Dropped)
+      info["hades.dv.cmsent"] = "v29";
     // Hades: the metadata are made from the video's HDR10+ metadata (videoscreen.hadesdvfromhdr10plus),
     // or measured from the picture (videoscreen.hadesdvfromhdr10)
     if (const int origin = g_dvStreamOrigin; origin)

@@ -19,6 +19,7 @@ enum {
     NOTE_BL_DEPTH = 4,
     NOTE_EL_DEPTH = 8,
     NOTE_PAIRS_MISSED = 16,
+    NOTE_CM40_DROPPED = 32,
 };
 
 struct dvbridge_renderer {
@@ -421,6 +422,7 @@ bool dvbridge_render_take_notes(struct dvbridge_renderer *r, struct dvbridge_ren
     notes->bl_depth = r->fresh & NOTE_BL_DEPTH;
     notes->el_depth = r->fresh & NOTE_EL_DEPTH;
     notes->pairs_missed = r->fresh & NOTE_PAIRS_MISSED;
+    notes->cm40_dropped = r->fresh & NOTE_CM40_DROPPED;
     r->fresh = 0;
     return true;
 }
@@ -601,6 +603,8 @@ static void note_reading(struct dvbridge_renderer *r)
             fresh = note(r, NOTE_L5_MASTER) || fresh;
         if (reading.skipped)
             fresh = note(r, NOTE_LEVEL_SKIPPED) || fresh;
+        if (reading.cm40_dropped)
+            fresh = note(r, NOTE_CM40_DROPPED) || fresh;
         if (fresh)
             r->notes.reading = reading;
     }
