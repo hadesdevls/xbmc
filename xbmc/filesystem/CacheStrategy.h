@@ -165,7 +165,9 @@ public:
    * another zone, where it left it, after reading little in the one before (Reset()); it turns back
    * to one zone for the reader and the writes once the reader stays in one place (PlanTurn()) or
    * the source fails (LeaveTurns()). Until then, and in a cache whose zones are not in memory, the
-   * zone that is read is the one that is written, as without turns.
+   * zone that is read is the one that is written, as without turns. A reader that takes more than
+   * it uses (the demuxer of an MP4 read over the network) is followed where it goes, not where its
+   * reads stop (Lead()).
    */
   //! the cache thread of CFileCache knows the turns (PlanTurn()): without it the cache keeps one zone
   void AllowTurns() { m_turnsAllowed = true; }
@@ -265,6 +267,11 @@ protected:
   void BeginTurns();
   void EndTurns(const char* why);
   static int64_t Cursor(CCacheStrategy* zone); // where the zone's reader is
+  int64_t Lead() const; // what the reader may hold that it took and did not use
+  int64_t Where(int64_t cursor, int64_t entry) const; // where the reader of a place is
+  int64_t BackTo(int64_t cursor, int64_t entry) const; // the lowest position of a return to it
+  bool ToItsPlace(int64_t position, int64_t cursor, int64_t entry) const;
+  void Went(size_t place, int64_t n);
   // the places of the reader by turns (under m_turnsLock)
   size_t PlaceAt(int64_t position) const;
   size_t NewPlace(int64_t position);
@@ -277,15 +284,16 @@ protected:
     bool turns = false; // it holds a place the reader reads, or data that one of them reads next
     int64_t beg = 0; // the data it holds
     int64_t end = 0;
-    int64_t first = -1; // the cursors of the first and the last of its places (-1: none)
-    int64_t last = -1;
+    int64_t first = -1; // the lowest cursor of its places (-1: none)
+    int64_t back = -1; // the lowest position their readers come back to (BackTo())
+    int64_t last = -1; // where the last of its readers is (Where())
     size_t leader = 0; // the place at last
     size_t next = MAX_ZONES; // the zone that holds its end with data after it (MAX_ZONES: none)
     size_t run = MAX_ZONES; // the last zone of its run: the zones that go on one into the other
     uint64_t used = 0; // when the reader left the last of the places that read it, plus one (0: none)
   };
   void TurnZones(std::array<SZoneTurn, MAX_ZONES>& zones, size_t& places) const;
-  static int64_t Behind(const SZoneTurn& zone, int64_t cursor);
+  static int64_t Behind(const SZoneTurn& zone);
   //! the clock of the rates of the readers of the zones (a test has its own)
   virtual std::chrono::steady_clock::time_point Now() const
   {
@@ -303,6 +311,12 @@ protected:
   // (the reader counts) what it read in all; what it had read in all when it last left each slot
   std::atomic<uint64_t> m_readTotal{0};
   std::array<std::atomic<uint64_t>, MAX_ZONES> m_slotLeft{};
+  // (the reader) the most it asked for at once (Lead()); where it is (where its reads stopped) and
+  // where it last went to; where it last went to in each slot
+  std::atomic<uint64_t> m_mostAsked{0};
+  std::atomic<int64_t> m_readerPos{0};
+  std::atomic<int64_t> m_entry{0};
+  std::array<std::atomic<int64_t>, MAX_ZONES> m_slotEntry{};
   // (the cache thread) what the reader had read when the zone it reads last changed, and the returns
   // in a row after reading little
   uint64_t m_readAtChange = 0;
@@ -317,6 +331,7 @@ protected:
   {
     size_t slot = MAX_ZONES; // MAX_ZONES: no place
     int64_t cursor = 0;
+    int64_t entry = 0; // where the reader last went to in it
     uint64_t left = 0;
     uint64_t base = 0;
     double rate = 0;
