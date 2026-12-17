@@ -1569,12 +1569,6 @@ msgid "Video output"
 msgstr "Salida de video"
 
 #: /xml/DialogPlayerProcessInfo.xml
-#. Heading: the Dolby Vision metadata (RPU) of the frame shown
-msgctxt "#31802"
-msgid "RPU metadata"
-msgstr "Metadatos del RPU"
-
-#: /xml/DialogPlayerProcessInfo.xml
 #. Heading: the HDR static metadata that the display is sent
 msgctxt "#31803"
 msgid "HDR metadata sent"
