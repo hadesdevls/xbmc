@@ -85,6 +85,10 @@ struct dvbridge_measured_l1 {
     unsigned min_pq, max_pq, avg_pq;  /* level 1, as a level 1 block carries it, clamped as dovi_tool clamps one
                                        * (Hades: the floor of the average, params.avg_floor) */
     unsigned area[4]; /* level 5: the offsets left, right, top, bottom, in pixels of the picture */
+    /* Hades: the brightest of the scene up to the picture taken, without the pictures measured after it (max_pq
+     * holds those too), clamped as max_pq; 0: none yet. Not in the metadata: for a mapping that follows a light on
+     * the picture that brings it (dvbridge_scene_map.h). */
+    unsigned shown_max_pq;
 };
 
 struct dvbridge_measured;
