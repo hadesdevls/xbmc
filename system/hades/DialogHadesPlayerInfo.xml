@@ -11210,7 +11210,7 @@
 							<align>right</align>
 							<font>font12</font>
 							<textcolor>FFEEF1F6</textcolor>
-							<label>$INFO[Window(Home).Property(hades.out.mode)]</label>
+							<label>$INFO[Window(Home).Property(hades.out.modeplain)]</label>
 						</control>
 						<control type="image">
 							<left>0</left>
