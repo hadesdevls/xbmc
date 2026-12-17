@@ -12,12 +12,18 @@
 #include "DiscSoftTelecine.h"
 #include "DllDvdNav.h"
 #include "filesystem/IFileTypes.h"
+#include "filesystem/SpecialProtocol.h"
 #include "utils/log.h"
 
 #include <algorithm>
 #include <cstdlib>
+#include <mutex>
 #include <utility>
 #include <vector>
+
+#if defined(TARGET_POSIX)
+#include <dlfcn.h>
+#endif
 
 namespace
 {
@@ -40,13 +46,16 @@ struct Image
 };
 
 // the reads of an image, as the player's navigator does them (its callbacks are private to it);
-// once the scan is told to stop, no read more
+// once the scan is told to stop, no read more; and where Kodi, closing, gave the scan up while a
+// read did not come back, the scan parks when it does (KODI::DISC::ParkIfAbandoned())
 int cbSeek(void* stream, uint64_t pos)
 {
   auto* image = static_cast<Image*>(stream);
   if (image->results.Stopped())
     return -1;
-  return image->file.Seek(pos, SEEK_SET) >= 0 ? 0 : -1;
+  const bool done = image->file.Seek(pos, SEEK_SET) >= 0;
+  KODI::DISC::ParkIfAbandoned();
+  return done ? 0 : -1;
 }
 
 int cbRead(void* stream, void* buffer, int count)
@@ -58,6 +67,7 @@ int cbRead(void* stream, void* buffer, int count)
     if (image->results.Stopped())
       return -1;
     const int r = image->file.Read(static_cast<uint8_t*>(buffer) + done, count - done);
+    KODI::DISC::ParkIfAbandoned();
     if (r < 0)
       return r;
     if (r == 0)
@@ -71,6 +81,8 @@ int cbRead(void* stream, void* buffer, int count)
 #if DVDNAV_VERSION >= 60100
 void cbLog(void* /*priv*/, dvdnav_logger_level_t /*level*/, const char* fmt, va_list va)
 {
+  if (KODI::DISC::Closing())
+    return; // (the log goes away with Kodi)
   char text[512];
   vsnprintf(text, sizeof(text), fmt, va);
   CLog::Log(LOGDEBUG, "CDiscSoftTelecineScan: libdvdnav: {}", text);
@@ -156,14 +168,32 @@ void CDiscSoftTelecineScan::Start()
   if (m_started)
     return;
   m_started = true;
-  KODI::DISC::RunDetached(m_results,
-                          [item = m_item, path = m_path, image = m_image](CScanResults& results)
-                          { Run(item, path, image, results); });
+  if (!KODI::DISC::RunDetached(
+          m_results, [item = m_item, path = m_path, image = m_image](CScanResults& results)
+          { Run(item, path, image, results); }))
+    m_results->Finish(); // (Kodi closes: nothing is read, nor waited for)
 }
 
 void CDiscSoftTelecineScan::Stop()
 {
   m_results->Stop();
+}
+
+void CDiscSoftTelecineScan::StopAll()
+{
+  // (where no scan runs, a lock and nothing else: Kodi closes as fast as it did)
+  const auto begin = std::chrono::steady_clock::now();
+  const int left =
+      KODI::DISC::StopAllScans(std::chrono::milliseconds(2000), std::chrono::milliseconds(1000));
+  if (left > 0)
+    CLog::Log(LOGWARNING,
+              "CDiscSoftTelecineScan: {} scan(s) of the titles of a disc did not stop within {} "
+              "ms, in a read of the disc that does not come back: left, and parked when it does "
+              "(nothing of Kodi is touched then)",
+              left,
+              std::chrono::duration_cast<std::chrono::milliseconds>(
+                  std::chrono::steady_clock::now() - begin)
+                  .count());
 }
 
 void CDiscSoftTelecineScan::Run(const CFileItem& item,
@@ -181,8 +211,11 @@ void CDiscSoftTelecineScan::Run(const CFileItem& item,
   callbacks.pf_read = cbRead;
   callbacks.pf_seek = cbSeek;
 
+  // (where Kodi, closing, gave the scan up meanwhile, it parks here: nothing that it read with is
+  // closed, KODI::DISC::BeginFinish())
   const auto finish = [&]
   {
+    KODI::DISC::BeginFinish();
     if (nav)
       dll.dvdnav_close(nav);
     if (image)
@@ -191,6 +224,18 @@ void CDiscSoftTelecineScan::Run(const CFileItem& item,
 
   if (!dll.Load())
     return finish();
+#if defined(TARGET_POSIX)
+  // the library stays loaded until the process ends: Kodi, closing, unloads every library
+  // (CSectionLoader::UnloadAll()), also one that a scan it gave up is in, in a read of libdvdread
+  static std::once_flag pinned;
+  std::call_once(pinned,
+                 []
+                 {
+                   if (!dlopen(CSpecialProtocol::TranslatePath(DLL_PATH_LIBDVDNAV).c_str(),
+                               RTLD_LAZY | RTLD_NOLOAD))
+                     CLog::Log(LOGDEBUG, "CDiscSoftTelecineScan: libdvdnav is not kept loaded");
+                 });
+#endif
   if (isImage)
   {
     image = std::make_unique<Image>(item, results);
