@@ -26,6 +26,7 @@
 
 #include <algorithm>
 #include <cassert>
+#include <cstdlib>
 #include <inttypes.h>
 #include <memory>
 #include <stdexcept>
@@ -42,6 +43,38 @@ namespace
 // 0.5, 1, 2 and 4 s: 7.5 s in all, within the 10 s that Read() waits for data.
 constexpr int MAX_SOURCE_REOPENS = 4;
 constexpr std::chrono::milliseconds FIRST_REOPEN_PAUSE{500};
+
+// For a reader that waits out a stall (IOControl::READ_WAIT: a player, which buffers meanwhile and
+// can stop at once), the source is reopened for as long as it stays silent, every 4 s after the
+// first pauses, and given up on after m_sourceSilenceLimit (FileCache.h)
+constexpr std::chrono::milliseconds MAX_REOPEN_PAUSE{4000};
+constexpr std::chrono::seconds STALL_LOG_INTERVAL{30};
+
+// What the latest answer of an HTTP source says of reopening it: nothing (no answer, or one that
+// may change: 408, 425, 429, 5xx), that the server refuses the file (any other 4xx: an expired or
+// removed link, no access), or that the file is shorter than its announced length (416: the range
+// starts after its end)
+enum class SourceAnswer
+{
+  NONE,
+  REFUSED,
+  SHORTER,
+};
+
+SourceAnswer ClassifyAnswer(const std::string& protoLine, int& code)
+{
+  code = 0;
+  // "HTTP/1.1 404 Not Found", "HTTP/2 404"
+  const size_t sp = protoLine.find(' ');
+  if (protoLine.compare(0, 5, "HTTP/") != 0 || sp == std::string::npos)
+    return SourceAnswer::NONE;
+  code = std::atoi(protoLine.c_str() + sp + 1);
+  if (code == 416)
+    return SourceAnswer::SHORTER;
+  if (code >= 400 && code < 500 && code != 408 && code != 425 && code != 429)
+    return SourceAnswer::REFUSED;
+  return SourceAnswer::NONE;
+}
 
 class CFileCacheSource final : public IFileCacheSource
 {
@@ -263,6 +296,9 @@ bool CFileCache::Open(const CURL& url)
   m_sourcePositionValid = true;
   m_seekEvent.Reset();
   m_seekEnded.Reset();
+  m_readerWaits = false;
+  m_sourceFailed = false;
+  m_lastSourceData = std::chrono::steady_clock::now();
 
   CThread::Create(false);
 
@@ -368,6 +404,9 @@ void CFileCache::Process()
         m_seekError = 0;
         m_sourcePositionValid = true;
         m_sourceReopens = 0;
+        // a new transfer: a stall before the seek, or a source given up on, is not this one's
+        m_lastSourceData = std::chrono::steady_clock::now();
+        m_sourceFailed = false;
         if (bCompleteReset)
         {
           CLog::Log(LOGDEBUG,
@@ -452,40 +491,25 @@ void CFileCache::Process()
         continue; // while (!m_bStop)
       }
       else if (m_fileSize != 0 && m_writePos < m_fileSize &&
-               m_sourceReopens < MAX_SOURCE_REOPENS)
+               (m_sourceReopens < MAX_SOURCE_REOPENS || m_readerWaits) &&
+               ReopenStalledSource(iRead))
       {
         // The source stopped before the end of the file and nothing is left in the cache. An HTTP
         // server may answer the range request of a seek with 429 (too many requests) or 503;
         // CCurlFile then reports a successful seek followed by no data, and reporting EOF here
-        // would end playback. Reopen the source at the write position after a short pause that
-        // grows with each attempt; a seek request or StopThread() interrupts the pause.
-        // (StopThread() sets the seek event, and the wait for a seek at the top of this loop can
-        // take it: a cache that is being stopped neither pauses nor reopens.)
+        // would end playback. The source is reopened at the write position after a short pause
+        // that grows with each attempt (ReopenStalledSource()); a seek request or StopThread()
+        // interrupts the pause. (StopThread() sets the seek event, and the wait for a seek at the
+        // top of this loop can take it: a cache that is being stopped neither pauses nor
+        // reopens.)
         if (m_bStop)
           break; // while (!m_bStop)
-        const auto pause = FIRST_REOPEN_PAUSE * (1 << m_sourceReopens);
-        m_sourceReopens++;
-        CLog::Log(LOGWARNING,
-                  "CFileCache::{} - <{}> source read returned {} at {} of {} bytes, reopening it in "
-                  "{} ms (attempt {} of {})",
-                  __FUNCTION__, m_sourcePath, iRead, m_writePos, m_fileSize.load(),
-                  pause.count(), m_sourceReopens, MAX_SOURCE_REOPENS);
-        if (m_seekEvent.Wait(pause))
-        {
-          if (!m_bStop)
-            m_seekEvent.Set(); // hack so that later we realize seek is needed
-          continue; // while (!m_bStop)
-        }
-        if (m_bStop)
-          break; // while (!m_bStop)
-        const int64_t reopened = m_source->Seek(m_writePos, SEEK_SET);
-        if (reopened != m_writePos && !m_bStop)
-          CLog::Log(LOGWARNING, "CFileCache::{} - <{}> reopening at {} returned {}", __FUNCTION__,
-                    m_sourcePath, m_writePos, reopened);
         continue; // while (!m_bStop)
       }
       else
       {
+        if (m_bStop)
+          break; // while (!m_bStop)
         if (iRead < 0)
           CLog::Log(LOGERROR,
                     "{} - <{}> source read failed with {}!", __FUNCTION__, m_sourcePath, iRead);
@@ -514,7 +538,19 @@ void CFileCache::Process()
     }
 
     if (iRead > 0)
+    {
+      const auto now = std::chrono::steady_clock::now();
+      if (m_sourceReopens > 0)
+        CLog::Log(LOGINFO,
+                  "CFileCache::{} - <{}> the source sends again from byte {}, after {} ms without "
+                  "data and {} reopening(s)",
+                  __FUNCTION__, m_sourcePath, m_writePos,
+                  std::chrono::duration_cast<std::chrono::milliseconds>(now - m_lastSourceData)
+                      .count(),
+                  m_sourceReopens);
       m_sourceReopens = 0;
+      m_lastSourceData = now;
+    }
 
     int iTotalWrite = 0;
     while (!m_bStop && (iTotalWrite < iRead))
@@ -625,9 +661,9 @@ retry:
       return -1;
     }
 
-    // just wait for some data to show up
+    // just wait for some data to show up (a player waits out a source that stalls: Hades)
     bool aborted = false;
-    iRc = WaitForCacheData(1, 10s, aborted);
+    iRc = ReaderWaitsOutStalls() ? WaitOutStall(aborted) : WaitForCacheData(1, 10s, aborted);
     if (aborted)
     {
       CLog::Log(LOGDEBUG, "CFileCache::{} - <{}> read aborted by the reader", __FUNCTION__,
@@ -655,6 +691,15 @@ retry:
     if (!m_sourcePositionValid)
     {
       SetLastError(m_seekError != 0 ? m_seekError : EIO);
+      return -1;
+    }
+    // Hades: the cache thread gave up on a source that stopped before the end of the file: an
+    // error, not the end of the file (a player ends with an error, not as if it had played it all)
+    if (m_sourceFailed)
+    {
+      CLog::Log(LOGDEBUG, "CFileCache::{} - <{}> no data at {}: the source was given up on",
+                __FUNCTION__, m_sourcePath, m_readPos.load());
+      SetLastError(EIO);
       return -1;
     }
     return 0;
@@ -787,6 +832,143 @@ int64_t CFileCache::WaitForCacheData(uint32_t minimum,
   }
 }
 
+bool CFileCache::ReaderWaitsOutStalls() const
+{
+  // a reader that can stop at once (READ_ABORT) and waits (READ_WAIT), a file whose length is
+  // known and not yet read to its end: the silence of its source is not its end. A source of
+  // unknown length (a live stream) keeps the 10 s after which no data is the end, as before.
+  return m_readWait && m_readAbort && m_fileSize > 0 && m_readPos < m_fileSize;
+}
+
+int64_t CFileCache::WaitOutStall(bool& aborted)
+{
+  // The cache thread reopens the source at the byte it stopped at for as long as it stays silent,
+  // and ends the input when it gives up on it (ReopenStalledSource()); data, the end of the input,
+  // a failed seek or the reader's abort end this wait. Between slices of 100 ms the reader is told
+  // how long it has waited.
+  const auto start = std::chrono::steady_clock::now();
+  bool told = false;
+  for (;;)
+  {
+    const int64_t avail = WaitForCacheData(1, 100ms, aborted);
+    if (aborted || avail > 0 || m_pCache->IsEndOfInput() || !m_sourcePositionValid ||
+        !CThread::IsRunning())
+    {
+      if (told)
+        CLog::Log(LOGDEBUG, "CFileCache::{} - <{}> the wait at {} ends after {} ms", __FUNCTION__,
+                  m_sourcePath, m_readPos.load(),
+                  std::chrono::duration_cast<std::chrono::milliseconds>(
+                      std::chrono::steady_clock::now() - start)
+                      .count());
+      return avail;
+    }
+    const auto waited = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now() - start);
+    if (!told && waited >= 1s)
+    {
+      told = true;
+      CLog::Log(LOGDEBUG, "CFileCache::{} - <{}> the reader waits for the source at {} of {}",
+                __FUNCTION__, m_sourcePath, m_readPos.load(), m_fileSize.load());
+    }
+    (*m_readWait)(waited);
+  }
+}
+
+bool CFileCache::ReopenStalledSource(ssize_t iRead)
+{
+  // a cache that is being stopped neither pauses, nor reopens, nor logs (the caller leaves)
+  if (m_bStop)
+    return true;
+  const auto now = std::chrono::steady_clock::now();
+  const auto silent =
+      std::chrono::duration_cast<std::chrono::milliseconds>(now - m_lastSourceData);
+  const bool waits = m_readerWaits;
+  if (waits)
+  {
+    // what the latest answer of the source says (an HTTP source; others answer nothing)
+    int code = 0;
+    IFile* imp = m_source->GetImplementation();
+    const SourceAnswer answer =
+        imp ? ClassifyAnswer(imp->GetProperty(FileProperty::RESPONSE_PROTOCOL), code)
+            : SourceAnswer::NONE;
+    if (answer == SourceAnswer::SHORTER)
+    {
+      CLog::Log(LOGWARNING,
+                "CFileCache::{} - <{}> the source has nothing from byte {} of the {} it announced "
+                "(HTTP {}): taken as the end of the file",
+                __FUNCTION__, m_sourcePath, m_writePos, m_fileSize.load(), code);
+      return false;
+    }
+    if (answer == SourceAnswer::REFUSED)
+    {
+      CLog::Log(LOGERROR,
+                "CFileCache::{} - <{}> the source refuses the file at byte {} of {} (HTTP {}): "
+                "given up on, the read fails",
+                __FUNCTION__, m_sourcePath, m_writePos, m_fileSize.load(), code);
+      m_sourceFailed = true;
+      return false;
+    }
+    if (m_seekPossible == 0)
+    {
+      // it cannot be reopened at the byte it stopped at (a server without ranges): the end of
+      // what it sent, as before
+      CLog::Log(LOGWARNING,
+                "CFileCache::{} - <{}> the source stopped at byte {} of {} and cannot be reopened "
+                "there (it cannot seek): taken as the end of the file",
+                __FUNCTION__, m_sourcePath, m_writePos, m_fileSize.load());
+      return false;
+    }
+    if (silent >= m_sourceSilenceLimit)
+    {
+      CLog::Log(LOGERROR,
+                "CFileCache::{} - <{}> the source has sent nothing for {} s, at byte {} of {}: "
+                "given up on after {} reopening(s), the read fails",
+                __FUNCTION__, m_sourcePath, silent.count() / 1000, m_writePos, m_fileSize.load(),
+                m_sourceReopens);
+      m_sourceFailed = true;
+      return false;
+    }
+  }
+
+  const auto pause =
+      std::min<std::chrono::milliseconds>(FIRST_REOPEN_PAUSE * (1 << std::min(m_sourceReopens, 4)),
+                                          MAX_REOPEN_PAUSE);
+  m_sourceReopens++;
+  // every attempt of the first ones; then, for a source that stays silent, a line every 30 s
+  const bool log = m_sourceReopens <= MAX_SOURCE_REOPENS || now - m_lastStallLog >= STALL_LOG_INTERVAL;
+  if (log)
+  {
+    m_lastStallLog = now;
+    if (!waits)
+      CLog::Log(LOGWARNING,
+                "CFileCache::{} - <{}> source read returned {} at {} of {} bytes, reopening it in "
+                "{} ms (attempt {} of {})",
+                __FUNCTION__, m_sourcePath, iRead, m_writePos, m_fileSize.load(), pause.count(),
+                m_sourceReopens, MAX_SOURCE_REOPENS);
+    else
+      CLog::Log(LOGWARNING,
+                "CFileCache::{} - <{}> source read returned {} at {} of {} bytes, {} ms without "
+                "data: reopening it in {} ms (attempt {}; the reader waits, given up on after {} "
+                "s without data)",
+                __FUNCTION__, m_sourcePath, iRead, m_writePos, m_fileSize.load(), silent.count(),
+                pause.count(), m_sourceReopens,
+                std::chrono::duration_cast<std::chrono::seconds>(m_sourceSilenceLimit).count());
+  }
+  if (m_seekEvent.Wait(pause))
+  {
+    if (!m_bStop)
+      m_seekEvent.Set(); // hack so that later we realize seek is needed
+    return true;
+  }
+  if (m_bStop)
+    return true;
+  const int64_t reopened = m_source->Seek(m_writePos, SEEK_SET);
+  if (reopened != m_writePos && !m_bStop && log)
+    CLog::Log(LOGWARNING, "CFileCache::{} - <{}> reopening at {} returned {}", __FUNCTION__,
+              m_sourcePath, m_writePos, reopened);
+  return true;
+}
+
 void CFileCache::Close()
 {
   StopThread();
@@ -866,6 +1048,19 @@ int CFileCache::IoControl(IOControl request, void* param)
     m_readAbort = static_cast<const std::atomic<bool>*>(param);
     return 0;
   }
+
+  if (request == IOControl::READ_WAIT)
+  {
+    // the reader's function, set and cleared on its own thread around its reads; once given, the
+    // cache thread keeps reopening a source that stalls (ReopenStalledSource())
+    m_readWait = static_cast<const std::function<void(std::chrono::milliseconds)>*>(param);
+    if (m_readWait)
+      m_readerWaits = true;
+    return 0;
+  }
+
+  if (request == IOControl::SOURCE_FAILED)
+    return m_sourceFailed ? 1 : 0;
 
   return -1;
 }

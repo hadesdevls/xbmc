@@ -19,6 +19,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -198,6 +199,21 @@ public:
    \return true when cache status was successfully obtained
    */
   virtual bool GetCacheStatus(XFILE::SCacheStatus *status) { return false; }
+
+  /*!
+   * \brief Hades: around its reads of packets, a player gives the input a function to call while a
+   *        read waits for a source that stopped sending before the end of a file of known length
+   *        (IOControl::READ_WAIT): such a read then waits for the source instead of taking 10 s
+   *        without data for the end of the file. nullptr after the read. Inputs whose reads do not
+   *        go through the cache of a file ignore it.
+   */
+  virtual void SetReadWait(const std::function<void(std::chrono::milliseconds)>* wait) {}
+
+  /*!
+   * \brief Hades: a read failed because the source of the file was given up on before its end
+   *        (no data for minutes, or the server refuses the file): the input did not end, it failed
+   */
+  virtual bool SourceFailed() const { return false; }
 
   bool IsStreamType(DVDStreamType type) const { return m_streamType == type; }
   virtual bool IsEOF() = 0;
