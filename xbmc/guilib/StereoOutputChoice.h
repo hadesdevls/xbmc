@@ -239,6 +239,21 @@ constexpr RenderStereoMode OnTwoPictureDisplay(RenderStereoMode drawn,
 }
 
 /*!
+ * \brief (Hades) The way of drawing the menus once a playback stopped, where 3D is turned off then
+ * (videoplayer.quitstereomodeonstop): no 3D as the stereoscopics manager draws it
+ * (OnTwoPictureDisplay()), side by side on a display that shows two pictures.
+ * CGraphicContext::SetFullScreenVideo() sets it with the resolution of the menus, and the manager
+ * then finds it in use (CStereoscopicsManager::OnPlaybackStopped()). Off set there, on AR glasses in
+ * 3D, left the interface across the whole frame, with the manager's mode side by side still, and the
+ * next 3D video was drawn in it with no 3D (issue #47).
+ * \param twoPictures the display shows two pictures and the setting lets the interface follow it
+ */
+constexpr RenderStereoMode MenusAfterStop(bool twoPictures)
+{
+  return OnTwoPictureDisplay(RenderStereoMode::OFF, twoPictures, false);
+}
+
+/*!
  * \brief (Hades) Whether the eyes are drawn one above the other: over/under, and interlaced where its
  * lines are interleaved when the frame goes out (CRenderSystemBase::DrawsInterlacedAsTopAndBottom())
  */
