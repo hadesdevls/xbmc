@@ -1,0 +1,3128 @@
+# The translations of Kodi's core strings that LibreELEC Hades brings for this language, used only where the language
+# add-on has none made from the English of this build (system/language-overlay/README.txt)
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ms_my\n"
+
+msgctxt "#295"
+msgid "Low latency mode"
+msgstr "Mod kependaman rendah"
+
+msgctxt "#310"
+msgid "Virtual keyboard layouts"
+msgstr "Susun atur papan kekunci maya"
+
+msgctxt "#407"
+msgid "Hardware keyboard layouts"
+msgstr "Susun atur papan kekunci perkakasan"
+
+msgctxt "#433"
+msgid "Would you really like to remove '{0:s}' from the library?"
+msgstr "Anda benar-benar mahu membuang '{0:s}' daripada pustaka?"
+
+msgctxt "#436"
+msgid "This video is stored on an optical disc (e.g. DVD, Blu-ray) and cannot be played as your device does not have an appropriate drive."
+msgstr "Video ini disimpan pada cakera optik (cth. DVD, Blu-ray) dan tidak dapat dimainkan kerana peranti anda tidak mempunyai pemacu yang sesuai."
+
+msgctxt "#462"
+msgid "Subtitle stream"
+msgstr "Strim sarikata"
+
+msgctxt "#641"
+msgid "Preamp for files with ReplayGain information"
+msgstr "Prapenguat untuk fail dengan maklumat ReplayGain"
+
+msgctxt "#642"
+msgid "Preamp for files without ReplayGain information"
+msgstr "Prapenguat untuk fail tanpa maklumat ReplayGain"
+
+msgctxt "#667"
+msgid "Enable Dolby Digital transcoding"
+msgstr "Benarkan transkod Dolby Digital"
+
+msgctxt "#688"
+msgid "Set the border size."
+msgstr "Tetapkan saiz sempadan."
+
+msgctxt "#689"
+msgid "Set the border colour."
+msgstr "Tetapkan warna sempadan."
+
+msgctxt "#690"
+msgid "Set the blur."
+msgstr "Tetapkan kekaburan."
+
+msgctxt "#691"
+msgid "Set the shadow colour."
+msgstr "Tetapkan warna bayang."
+
+msgctxt "#692"
+msgid "Set the shadow opacity."
+msgstr "Tetapkan kelegapan bayang."
+
+msgctxt "#693"
+msgid "Set the shadow size."
+msgstr "Tetapkan saiz bayang."
+
+msgctxt "#703"
+msgid "Can't clean up library while running background tasks"
+msgstr "Tidak dapat membersihkan pustaka semasa tugas latar belakang berjalan"
+
+msgctxt "#768"
+msgid "Dark Grey"
+msgstr "Kelabu Gelap"
+
+msgctxt "#824"
+msgid "Reminder: {0:s}"
+msgstr "Peringatan: {0:s}"
+
+msgctxt "#825"
+msgid "Recording: {0:s}"
+msgstr "Rakaman: {0:s}"
+
+msgctxt "#826"
+msgid "Set reminder"
+msgstr "Tetapkan peringatan"
+
+msgctxt "#827"
+msgid "Delete reminder"
+msgstr "Padam peringatan"
+
+msgctxt "#829"
+msgid "View reminder"
+msgstr "Lihat peringatan"
+
+msgctxt "#830"
+msgid "Edit reminder"
+msgstr "Sunting peringatan"
+
+msgctxt "#838"
+msgid "Première"
+msgstr "Tayangan perdana"
+
+msgctxt "#839"
+msgid "Live"
+msgstr "Langsung"
+
+msgctxt "#849"
+msgid "Finale"
+msgstr "Penamat"
+
+msgctxt "#853"
+msgid "Any channel from client \"{0:s}\""
+msgstr "Mana-mana saluran daripada klien \"{0:s}\""
+
+msgctxt "#854"
+msgid "Any channel from any client"
+msgstr "Mana-mana saluran daripada mana-mana klien"
+
+msgctxt "#855"
+msgid "Recently added channels"
+msgstr "Saluran ditambah baru-baru ini"
+
+msgctxt "#856"
+msgid "Client"
+msgstr "Klien"
+
+msgctxt "#857"
+msgid "System"
+msgstr "Sistem"
+
+msgctxt "#858"
+msgid "User"
+msgstr "Pengguna"
+
+msgctxt "#859"
+msgid "{0:s} [All channels]"
+msgstr "{0:s} [Semua saluran]"
+
+msgctxt "#860"
+msgid "Delete after watching"
+msgstr "Padam selepas menonton"
+
+msgctxt "#861"
+msgid "Configure whether recordings should be deleted after watching."
+msgstr "Konfigur sama ada rakaman patut dipadam selepas menonton."
+
+msgctxt "#862"
+msgid "No"
+msgstr "Tidak"
+
+msgctxt "#863"
+msgid "Ask"
+msgstr "Tanya"
+
+msgctxt "#864"
+msgid "Yes"
+msgstr "Ya"
+
+msgctxt "#865"
+msgid "Do you want to delete this recording?"
+msgstr "Anda mahu memadam rakaman ini?"
+
+msgctxt "#866"
+msgid "Recording deleted: '{0:s}'"
+msgstr "Rakaman dipadam: '{0:s}'"
+
+msgctxt "#1020"
+msgid "Enter path..."
+msgstr "Masukkan laluan..."
+
+msgctxt "#1052"
+msgid "Require authentication"
+msgstr "Perlukan pengesahan"
+
+msgctxt "#1053"
+msgid "Choose whether requests to the web server require a username and a password, which must be set below if enabled. It is recommended to always leave this setting enabled."
+msgstr "Pilih sama ada permintaan ke pelayan sesawang memerlukan nama pengguna dan kata laluan, yang mesti ditetapkan di bawah jika dibenarkan. Disyorkan agar tetapan ini sentiasa dibiarkan dibenarkan."
+
+msgctxt "#1186"
+msgid "HTTPS"
+msgstr "HTTPS"
+
+msgctxt "#1201"
+msgid "NFS Client"
+msgstr "Klien NFS"
+
+msgctxt "#1374"
+msgid "Breezy"
+msgstr "Berangin sepoi-sepoi"
+
+msgctxt "#1451"
+msgid "Restart playback after waking up"
+msgstr "Mula semula main balik selepas bangun"
+
+msgctxt "#2203"
+msgid "Use DTS Core"
+msgstr "Guna Teras DTS"
+
+msgctxt "#2204"
+msgid "Select this option if you want to passthrough DTS-HD formats as DTS, otherwise, DTS-HD formats will be played via PCM"
+msgstr "Pilih pilihan ini jika anda mahu menghantar format DTS-HD sebagai DTS secara passthrough, jika tidak, format DTS-HD akan dimainkan melalui PCM"
+
+msgctxt "#10009"
+msgid "Confirm add-on configuration removal"
+msgstr "Sahkan pembuangan konfigurasi tambahan"
+
+msgctxt "#10010"
+msgid "Select add-on configuration to remove"
+msgstr "Pilih konfigurasi tambahan untuk dibuang"
+
+msgctxt "#10012"
+msgid "Add-on configurations and settings"
+msgstr "Konfigurasi dan tetapan tambahan"
+
+msgctxt "#10013"
+msgid "Edit add-on settings"
+msgstr "Sunting tetapan tambahan"
+
+msgctxt "#10014"
+msgid "Add add-on configuration"
+msgstr "Tambah konfigurasi tambahan"
+
+msgctxt "#10015"
+msgid "Remove add-on configuration"
+msgstr "Buang konfigurasi tambahan"
+
+msgctxt "#10017"
+msgid "Add-on configuration"
+msgstr "Konfigurasi tambahan"
+
+msgctxt "#10019"
+msgid "Do you want to remove the add-on configuration \"{0:s}\"?"
+msgstr "Anda mahu membuang konfigurasi tambahan \"{0:s}\"?"
+
+msgctxt "#10020"
+msgid "Edit \"{0:s}\" [{1:s}]"
+msgstr "Sunting \"{0:s}\" [{1:s}]"
+
+msgctxt "#10058"
+msgid "Remove tag from library"
+msgstr "Buang tag daripada pustaka"
+
+msgctxt "#10823"
+msgid "Video Filter"
+msgstr "Penapis Video"
+
+msgctxt "#10824"
+msgid "Stretch Mode"
+msgstr "Mod Regang"
+
+msgctxt "#10826"
+msgid "Advanced Settings"
+msgstr "Tetapan Lanjutan"
+
+msgctxt "#10827"
+msgid "Video Rotation"
+msgstr "Putaran Video"
+
+msgctxt "#10828"
+msgid "Port Setup"
+msgstr "Persediaan Port"
+
+msgctxt "#10829"
+msgid "Select Savestate"
+msgstr "Pilih Savestate"
+
+msgctxt "#10830"
+msgid "Select Savestate"
+msgstr "Pilih Savestate"
+
+msgctxt "#10831"
+msgid "Players"
+msgstr "Pemain"
+
+msgctxt "#12023"
+msgid "Resume from"
+msgstr "Sambung semula dari"
+
+msgctxt "#12308"
+msgid "Show password"
+msgstr "Tunjuk kata laluan"
+
+msgctxt "#12309"
+msgid "Hide password"
+msgstr "Sembunyi kata laluan"
+
+msgctxt "#12343"
+msgid "retries left"
+msgstr "percubaan berbaki"
+
+msgctxt "#12381"
+msgid "Switch to visualisation on playback"
+msgstr "Tukar ke pengvisualan semasa main balik"
+
+msgctxt "#12396"
+msgid "Thank you!"
+msgstr "Terima kasih!"
+
+msgctxt "#12397"
+msgid "Kodi is brought to you with love from the Kodi Foundation, a 501(c)(3) nonprofit organization. Thank you for using our software!"
+msgstr "Kodi dibawakan kepada anda dengan penuh kasih sayang oleh Kodi Foundation, sebuah organisasi bukan untung 501(c)(3). Terima kasih kerana menggunakan perisian kami!"
+
+msgctxt "#12398"
+msgid "kodi.tv/donate"
+msgstr "kodi.tv/donate"
+
+msgctxt "#13019"
+msgid "Mounted optical disc"
+msgstr "Cakera optik yang dilekapkan"
+
+msgctxt "#13202"
+msgid "Reload profile '{0:s}'?"
+msgstr "Muat semula profil '{0:s}'?"
+
+msgctxt "#13298"
+msgid "Disconnected"
+msgstr "Diputuskan sambungan"
+
+msgctxt "#13362"
+msgid "Continue watching"
+msgstr "Teruskan menonton"
+
+msgctxt "#13363"
+msgid "Refresh all content"
+msgstr "Segar semula semua kandungan"
+
+msgctxt "#13364"
+msgid "Stop refreshing"
+msgstr "Henti menyegarkan semula"
+
+msgctxt "#13392"
+msgid "Stream selection"
+msgstr "Pemilihan strim"
+
+msgctxt "#13417"
+msgid "Allow use DXVA Video Super Resolution"
+msgstr "Benarkan penggunaan DXVA Video Super Resolution"
+
+msgctxt "#13418"
+msgid "Use high precision processing"
+msgstr "Guna pemprosesan ketepatan tinggi"
+
+msgctxt "#13424"
+msgid "Choose playlist"
+msgstr "Pilih senarai main"
+
+msgctxt "#13430"
+msgid "Allow using DRM PRIME decoder"
+msgstr "Benarkan penggunaan penyahkod DRM PRIME"
+
+msgctxt "#13436"
+msgid "Adjust display HDR mode"
+msgstr "Laras mod HDR paparan"
+
+msgctxt "#13438"
+msgid "Allow hardware acceleration with DRM PRIME"
+msgstr "Benarkan pecutan perkakasan dengan DRM PRIME"
+
+msgctxt "#13458"
+msgid "Use Decoder filter"
+msgstr "Guna penapis Penyahkod"
+
+msgctxt "#13459"
+msgid "Enable/Disable the filter that blocks certain Android software decoders. This filter is configurable via the [userdata]/decoderfilter.xml file."
+msgstr "Benarkan/Lumpuhkan penapis yang menyekat sesetengah penyahkod perisian Android. Penapis ini boleh dikonfigur melalui fail [userdata]/decoderfilter.xml."
+
+msgctxt "#13466"
+msgid "1080 / 720 (>30Hz)"
+msgstr "1080 / 720 (>30Hz)"
+
+msgctxt "#13467"
+msgid "Unlimited / 1080 (>30Hz)"
+msgstr "Tanpa Had / 1080 (>30Hz)"
+
+msgctxt "#13470"
+msgid "Use AVC VAAPI"
+msgstr "Guna AVC VAAPI"
+
+msgctxt "#13471"
+msgid "Enable this option to use hardware acceleration for the AVC codec. If disabled the CPU will be used instead."
+msgstr "Benarkan pilihan ini untuk menggunakan pecutan perkakasan bagi codec AVC. Jika dilumpuhkan, CPU akan digunakan sebagai gantinya."
+
+msgctxt "#13472"
+msgid "HQ upscaler intermediate format"
+msgstr "Format perantara penskala HQ"
+
+msgctxt "#13473"
+msgid "Sets the precision of the intermediate scaling buffer used in the GPU rendering path. 16 bit precision likely demands more performance. If the hardware is unable to support the selected format, Kodi will fall back to the next best format."
+msgstr "Menetapkan ketepatan penimbal penskalaan perantara yang digunakan dalam laluan pemaparan GPU. Ketepatan 16 bit berkemungkinan memerlukan lebih banyak prestasi. Jika perkakasan tidak dapat menyokong format yang dipilih, Kodi akan kembali kepada format terbaik seterusnya."
+
+msgctxt "#13474"
+msgid "8 bit per channel"
+msgstr "8 bit setiap saluran"
+
+msgctxt "#13475"
+msgid "10 bit per channel"
+msgstr "10 bit setiap saluran"
+
+msgctxt "#13476"
+msgid "16 bit per channel"
+msgstr "16 bit setiap saluran"
+
+msgctxt "#13477"
+msgid "2 bit"
+msgstr "2 bit"
+
+msgctxt "#13478"
+msgid "3 bit"
+msgstr "3 bit"
+
+msgctxt "#13479"
+msgid "4 bit"
+msgstr "4 bit"
+
+msgctxt "#13480"
+msgid "5 bit"
+msgstr "5 bit"
+
+msgctxt "#13481"
+msgid "6 bit"
+msgstr "6 bit"
+
+msgctxt "#13482"
+msgid "7 bit"
+msgstr "7 bit"
+
+msgctxt "#13483"
+msgid "8 bit"
+msgstr "8 bit"
+
+msgctxt "#13518"
+msgid "When the speed change exceeds this threshold, a pitch-correction filter will be applied. This avoids the \"chipmunk voices\" that normally result from speeding up a video"
+msgstr "Apabila perubahan kelajuan melebihi ambang ini, penapis pembetulan nada akan digunakan. Ini mengelakkan \"suara tupai\" yang biasanya terhasil daripada mempercepatkan video"
+
+msgctxt "#13522"
+msgid "Split albums into individual discs"
+msgstr "Pisahkan album kepada cakera individu"
+
+msgctxt "#13523"
+msgid "When enabled, opening a multi-disc album shows the discs as individual items instead of all the songs. Opening a disc then shows the songs on that disc."
+msgstr "Apabila dibenarkan, membuka album berbilang cakera akan menunjukkan cakera sebagai item individu dan bukannya semua lagu. Membuka cakera kemudian menunjukkan lagu pada cakera itu."
+
+msgctxt "#13524"
+msgid "Use original release date of albums for year"
+msgstr "Guna tarikh keluaran asal album untuk tahun"
+
+msgctxt "#13525"
+msgid "When enabled, use the original year of release rather than the album release year (if available)."
+msgstr "Apabila dibenarkan, guna tahun keluaran asal dan bukannya tahun keluaran album (jika ada)."
+
+msgctxt "#13558"
+msgid "Maximum smooth fast-forward speed"
+msgstr "Kelajuan maju laju lancar maksimum"
+
+msgctxt "#13559"
+msgid "{0:d}x"
+msgstr "{0:d}x"
+
+msgctxt "#13601"
+msgid "Apple TV"
+msgstr "Apple TV"
+
+msgctxt "#14085"
+msgid "Video disc insert action"
+msgstr "Tindakan apabila cakera video dimasukkan"
+
+msgctxt "#14127"
+msgid "Allow 3:2 pulldown refresh rates"
+msgstr "Benarkan kadar segar semula pulldown 3:2"
+
+msgctxt "#14128"
+msgid "Allow double refresh rates"
+msgstr "Benarkan kadar segar semula berganda"
+
+msgctxt "#14187"
+msgid "Advanced"
+msgstr "Lanjutan"
+
+msgctxt "#14188"
+msgid "Player audio/video queues"
+msgstr "Baris gilir audio/video pemain"
+
+msgctxt "#14280"
+msgid "Maintenance"
+msgstr "Penyelenggaraan"
+
+msgctxt "#14281"
+msgid "Clean image cache"
+msgstr "Bersihkan cache imej"
+
+msgctxt "#14282"
+msgid "Immediately remove unused images from the cache - images not associated with an item in the media library nor viewed recently. Kodi does this over time in the background."
+msgstr "Buang serta-merta imej yang tidak digunakan daripada cache - imej yang tidak dikaitkan dengan item dalam pustaka media atau tidak dilihat baru-baru ini. Kodi melakukan ini dari semasa ke semasa di latar belakang."
+
+msgctxt "#15217"
+msgid "Action"
+msgstr "Tindakan"
+
+msgctxt "#15218"
+msgid "Play media"
+msgstr "Main media"
+
+msgctxt "#15219"
+msgid "Show picture"
+msgstr "Tunjuk gambar"
+
+msgctxt "#15220"
+msgid "Show content in \"{}\""
+msgstr "Tunjuk kandungan dalam \"{}\""
+
+msgctxt "#15221"
+msgid "Execute script"
+msgstr "Laksana skrip"
+
+msgctxt "#15222"
+msgid "Execute Android app"
+msgstr "Laksana aplikasi Android"
+
+msgctxt "#15223"
+msgid "Execute add-on"
+msgstr "Laksana tambahan"
+
+msgctxt "#15312"
+msgid "Achievements"
+msgstr "Pencapaian"
+
+msgctxt "#15313"
+msgid "Login to RetroAchievements"
+msgstr "Log masuk ke RetroAchievements"
+
+msgctxt "#15315"
+msgid "Save progress to a new save file"
+msgstr "Simpan kemajuan ke fail simpanan baharu"
+
+msgctxt "#15316"
+msgid "Autosave"
+msgstr "Simpan automatik"
+
+msgctxt "#16298"
+msgid "Built-in"
+msgstr "Terbina dalam"
+
+msgctxt "#16303"
+msgid "Bicubic (B-Spline)"
+msgstr "Dwikiub (B-Spline)"
+
+msgctxt "#16314"
+msgid "Bicubic (Mitchell)"
+msgstr "Dwikiub (Mitchell)"
+
+msgctxt "#16315"
+msgid "Lanczos3 - Fast"
+msgstr "Lanczos3 - Pantas"
+
+msgctxt "#16321"
+msgid "Bicubic (Catmull-Rom)"
+msgstr "Dwikiub (Catmull-Rom)"
+
+msgctxt "#16323"
+msgid "Spline36 - Fast"
+msgstr "Spline36 - Pantas"
+
+msgctxt "#16326"
+msgid "Bicubic (0,0.75)"
+msgstr "Dwikiub (0,0.75)"
+
+msgctxt "#16330"
+msgid "Bicubic (0,1.)"
+msgstr "Dwikiub (0,1.)"
+
+msgctxt "#19035"
+msgid "{0:s} can't be played."
+msgstr "{0:s} tidak dapat dimainkan."
+
+msgctxt "#19036"
+msgid "This recording can't be played."
+msgstr "Rakaman ini tidak dapat dimainkan."
+
+msgctxt "#19041"
+msgid "Refresh channel logos"
+msgstr "Segar semula logo saluran"
+
+msgctxt "#19042"
+msgid "Channel Groups"
+msgstr "Kumpulan Saluran"
+
+msgctxt "#19044"
+msgid "Please check your configuration."
+msgstr "Sila semak konfigurasi anda."
+
+msgctxt "#19045"
+msgid "No PVR clients have been started yet. Wait for the PVR clients to start up."
+msgstr "Belum ada klien PVR yang dimulakan. Tunggu klien PVR dimulakan."
+
+msgctxt "#19063"
+msgid "First programme"
+msgstr "Program pertama"
+
+msgctxt "#19064"
+msgid "Last programme"
+msgstr "Program terakhir"
+
+msgctxt "#19070"
+msgid "Current programme"
+msgstr "Program semasa"
+
+msgctxt "#19072"
+msgid "In order to add/update a timer the end date and time must be greater than the start date and time."
+msgstr "Untuk menambah/mengemas kini pemasa, tarikh dan masa tamat mesti lebih besar daripada tarikh dan masa mula."
+
+msgctxt "#19094"
+msgid "Timer creation failed. Unsupported timer type."
+msgstr "Penciptaan pemasa gagal. Jenis pemasa tidak disokong."
+
+msgctxt "#19095"
+msgid "Timer rule creation failed. Unsupported timer type."
+msgstr "Penciptaan peraturan pemasa gagal. Jenis pemasa tidak disokong."
+
+msgctxt "#19106"
+msgid "Next recording on"
+msgstr "Rakaman berikutnya pada"
+
+msgctxt "#19109"
+msgid "Could not save the timer."
+msgstr "Tidak dapat menyimpan pemasa."
+
+msgctxt "#19110"
+msgid "Could not delete the timer."
+msgstr "Tidak dapat memadam pemasa."
+
+msgctxt "#19111"
+msgid "PVR backend error."
+msgstr "Ralat bahagian belakang PVR."
+
+msgctxt "#19164"
+msgid "Could not start recording."
+msgstr "Tidak dapat memulakan rakaman."
+
+msgctxt "#19170"
+msgid "Could not stop recording."
+msgstr "Tidak dapat menghentikan rakaman."
+
+msgctxt "#19186"
+msgid "All selected data will be cleared. Some information cannot be restored from the clients afterwards. Proceed anyway?"
+msgstr "Semua data yang dipilih akan dikosongkan. Sesetengah maklumat tidak dapat dipulihkan daripada klien selepas itu. Teruskan juga?"
+
+msgctxt "#19187"
+msgid "Clearing data."
+msgstr "Mengosongkan data."
+
+msgctxt "#19188"
+msgid "All guide data will be cleared. Are you sure?"
+msgstr "Semua data panduan akan dikosongkan. Anda pasti?"
+
+msgctxt "#19193"
+msgid "The channel scan can't be started."
+msgstr "Imbasan saluran tidak dapat dimulakan."
+
+msgctxt "#19196"
+msgid "PVR client specific actions"
+msgstr "Tindakan khusus klien PVR"
+
+msgctxt "#19215"
+msgid "Reminders"
+msgstr "Peringatan"
+
+msgctxt "#19239"
+msgid "Creating PVR clients"
+msgstr "Mencipta klien PVR"
+
+msgctxt "#19250"
+msgid "TV and radio channels"
+msgstr "Saluran TV dan radio"
+
+msgctxt "#19263"
+msgid "Could not update the timer."
+msgstr "Tidak dapat mengemas kini pemasa."
+
+msgctxt "#19272"
+msgid "To use PVR you need to install, enable and configure a PVR add-on. Please visit http://kodi.wiki/view/PVR to learn more."
+msgstr "Untuk menggunakan PVR, anda perlu memasang, membenarkan dan mengonfigur tambahan PVR. Sila lawati http://kodi.wiki/view/PVR untuk mengetahui lebih lanjut."
+
+msgctxt "#19280"
+msgid "Client specific settings"
+msgstr "Tetapan khusus klien"
+
+msgctxt "#19288"
+msgid "Date selector"
+msgstr "Pemilih tarikh"
+
+msgctxt "#19305"
+msgid "Deleted missed PVR reminder for '{0:s}' on channel '{1:s}' at '{2:s}'"
+msgstr "Peringatan PVR yang terlepas dipadam untuk '{0:s}' pada saluran '{1:s}' pada '{2:s}'"
+
+msgctxt "#19306"
+msgid "Deleted missed PVR reminder for channel '{0:s}' at '{1:s}'"
+msgstr "Peringatan PVR yang terlepas dipadam untuk saluran '{0:s}' pada '{1:s}'"
+
+msgctxt "#19307"
+msgid "Reminder for [B]{0:s}[/B] on channel [B]{1:s}[/B] at [B]{2:s}[/B]."
+msgstr "Peringatan untuk [B]{0:s}[/B] pada saluran [B]{1:s}[/B] pada [B]{2:s}[/B]."
+
+msgctxt "#19308"
+msgid "Reminder for channel [B]{0:s}[/B] at [B]{1:s}[/B]."
+msgstr "Peringatan untuk saluran [B]{0:s}[/B] pada [B]{1:s}[/B]."
+
+msgctxt "#19309"
+msgid "(Auto-close of this reminder will schedule a recording...)"
+msgstr "(Penutupan automatik peringatan ini akan menjadualkan rakaman...)"
+
+msgctxt "#19310"
+msgid "Scheduled recording for auto-closed PVR reminder for '{0:s}' on channel '{1:s}' at '{2:s}'"
+msgstr "Rakaman dijadualkan untuk peringatan PVR yang ditutup automatik untuk '{0:s}' pada saluran '{1:s}' pada '{2:s}'"
+
+msgctxt "#19311"
+msgid "Scheduled recording for auto-closed PVR reminder for channel '{0:s}' at '{1:s}'"
+msgstr "Rakaman dijadualkan untuk peringatan PVR yang ditutup automatik untuk saluran '{0:s}' pada '{1:s}'"
+
+msgctxt "#19312"
+msgid "PVR reminder"
+msgstr "Peringatan PVR"
+
+msgctxt "#19313"
+msgid "Automatically close reminder popup after"
+msgstr "Tutup automatik popup peringatan selepas"
+
+msgctxt "#19314"
+msgid "Schedule recording when auto-closing the reminder popup"
+msgstr "Jadualkan rakaman apabila menutup popup peringatan secara automatik"
+
+msgctxt "#19315"
+msgid "Backend order"
+msgstr "Tertib bahagian belakang"
+
+msgctxt "#19316"
+msgid "Start group channel numbers from 1"
+msgstr "Mulakan nombor saluran kumpulan dari 1"
+
+msgctxt "#19317"
+msgid "12 hours back"
+msgstr "12 jam ke belakang"
+
+msgctxt "#19318"
+msgid "12 hours forward"
+msgstr "12 jam ke hadapan"
+
+msgctxt "#19319"
+msgid "Previous group"
+msgstr "Kumpulan sebelumnya"
+
+msgctxt "#19320"
+msgid "Next group"
+msgstr "Kumpulan berikutnya"
+
+msgctxt "#19321"
+msgid "Group selector"
+msgstr "Pemilih kumpulan"
+
+msgctxt "#19322"
+msgid "First channel"
+msgstr "Saluran pertama"
+
+msgctxt "#19323"
+msgid "Playing channel"
+msgstr "Saluran yang sedang dimainkan"
+
+msgctxt "#19324"
+msgid "Last channel"
+msgstr "Saluran terakhir"
+
+msgctxt "#19325"
+msgid "Programme"
+msgstr "Program"
+
+msgctxt "#19326"
+msgid "Navigate..."
+msgstr "Navigasi..."
+
+msgctxt "#19327"
+msgid "Delete watched"
+msgstr "Padam yang ditonton"
+
+msgctxt "#19328"
+msgid "Delete all watched recordings in this folder?"
+msgstr "Padam semua rakaman yang ditonton dalam folder ini?"
+
+msgctxt "#19329"
+msgid "Allow backend channel numbers with more than one PVR add-on"
+msgstr "Benarkan nombor saluran bahagian belakang dengan lebih daripada satu tambahan PVR"
+
+msgctxt "#19330"
+msgid "Switch to channel when auto-closing the reminder popup"
+msgstr "Tukar ke saluran apabila menutup popup peringatan secara automatik"
+
+msgctxt "#19331"
+msgid "(Auto-close of this reminder will switch to channel...)"
+msgstr "(Penutupan automatik peringatan ini akan menukar ke saluran...)"
+
+msgctxt "#19332"
+msgid "Switched to channel for auto-closed PVR reminder for '{0:s}' on channel '{1:s}' at '{2:s}'"
+msgstr "Ditukar ke saluran untuk peringatan PVR yang ditutup automatik untuk '{0:s}' pada saluran '{1:s}' pada '{2:s}'"
+
+msgctxt "#19333"
+msgid "Switched to channel for auto-closed PVR reminder for channel '{0:s}' at '{1:s}'"
+msgstr "Ditukar ke saluran untuk peringatan PVR yang ditutup automatik untuk saluran '{0:s}' pada '{1:s}'"
+
+msgctxt "#19334"
+msgid "Providers"
+msgstr "Penyedia"
+
+msgctxt "#19335"
+msgid "New search..."
+msgstr "Gelintar baharu..."
+
+msgctxt "#19336"
+msgid "Edit search..."
+msgstr "Sunting gelintaran..."
+
+msgctxt "#19337"
+msgid "Saved searches"
+msgstr "Gelintaran disimpan"
+
+msgctxt "#19338"
+msgid "Delete this saved search?"
+msgstr "Padam gelintaran tersimpan ini?"
+
+msgctxt "#19339"
+msgid "Ignore finished broadcasts"
+msgstr "Abaikan siaran yang telah tamat"
+
+msgctxt "#19340"
+msgid "Ignore future broadcasts"
+msgstr "Abaikan siaran akan datang"
+
+msgctxt "#19341"
+msgid "Save the current search?"
+msgstr "Simpan gelintaran semasa?"
+
+msgctxt "#19342"
+msgid "[not saved]"
+msgstr "[tidak disimpan]"
+
+msgctxt "#19343"
+msgid "[saved]"
+msgstr "[disimpan]"
+
+msgctxt "#19344"
+msgid "Do you want to set a reminder for the selected programme or to switch to the current programme?"
+msgstr "Anda mahu menetapkan peringatan untuk program yang dipilih atau menukar ke program semasa?"
+
+msgctxt "#19345"
+msgid "PVR client add-ons"
+msgstr "Tambahan klien PVR"
+
+msgctxt "#19346"
+msgid "Display and manage available PVR client add-ons."
+msgstr "Paparkan dan urus tambahan klien PVR yang tersedia."
+
+msgctxt "#19347"
+msgid "None of the active PVR clients provide client-specific settings."
+msgstr "Tiada klien PVR aktif yang menyediakan tetapan khusus klien."
+
+msgctxt "#19349"
+msgid "User preference"
+msgstr "Pilihan pengguna"
+
+msgctxt "#19350"
+msgid "Use channel group order from backend(s)"
+msgstr "Guna tertib kumpulan saluran daripada bahagian belakang"
+
+msgctxt "#19351"
+msgid "Catchup / Video On Demand"
+msgstr "Kejar tonton / Video Atas Permintaan"
+
+msgctxt "#19352"
+msgid "Play next programme automatically"
+msgstr "Main program berikutnya secara automatik"
+
+msgctxt "#19353"
+msgid "Play programmes from here"
+msgstr "Main program dari sini"
+
+msgctxt "#19354"
+msgid "Play only this programme"
+msgstr "Main program ini sahaja"
+
+msgctxt "#19355"
+msgid "Duplicate"
+msgstr "Gandakan"
+
+msgctxt "#19356"
+msgid "Copy of '{0:s}'"
+msgstr "Salinan '{0:s}'"
+
+msgctxt "#19357"
+msgid "Delete recording"
+msgstr "Padam rakaman"
+
+msgctxt "#19584"
+msgid "Jazz"
+msgstr "Jaz"
+
+msgctxt "#19690"
+msgid "PVR has scheduled a reminder for '{0:s}' on channel '{1:s}' in {2:s}."
+msgstr "PVR telah menjadualkan peringatan untuk '{0:s}' pada saluran '{1:s}' dalam {2:s}."
+
+msgctxt "#20226"
+msgid "Movie set information folder"
+msgstr "Folder maklumat set cereka"
+
+msgctxt "#20326"
+msgid "Do you want reset the calibration to their defaults for \"{0:s}\" resolution?"
+msgstr "Anda mahu menetapkan semula penentukuran kepada lalai untuk resolusi \"{0:s}\"?"
+
+msgctxt "#20327"
+msgid "Current value: {}"
+msgstr "Nilai semasa: {}"
+
+msgctxt "#20472"
+msgid "Show all performers for music videos"
+msgstr "Tunjuk semua pempersembahan untuk video muzik"
+
+msgctxt "#20473"
+msgid "Premiered"
+msgstr "Ditayangkan perdana"
+
+msgctxt "#20474"
+msgid "HDR type"
+msgstr "Jenis HDR"
+
+msgctxt "#20475"
+msgid "Has multiple versions"
+msgstr "Mempunyai berbilang versi"
+
+msgctxt "#20476"
+msgid "Has video extras"
+msgstr "Mempunyai ekstra video"
+
+msgctxt "#20477"
+msgid "Do you want to create the new profile in a custom directory?"
+msgstr "Anda mahu mencipta profil baharu dalam direktori suai?"
+
+msgctxt "#20478"
+msgid "DV profile"
+msgstr "Profil DV"
+
+msgctxt "#20479"
+msgid "Watched Mode"
+msgstr "Mod Ditonton"
+
+msgctxt "#21342"
+msgid "There are currently no versions available for this add-on."
+msgstr "Buat masa ini tiada versi tersedia untuk tambahan ini."
+
+msgctxt "#21344"
+msgid "Enable to use embedded tags in mp4 or mkv files for library metadata. Will prevent scrapers from operating correctly."
+msgstr "Benarkan untuk menggunakan tag terbenam dalam fail mp4 atau mkv bagi metadata pustaka. Akan menghalang scraper daripada beroperasi dengan betul."
+
+msgctxt "#21346"
+msgid "Extension: \"{0:s}\""
+msgstr "Sambungan: \"{0:s}\""
+
+msgctxt "#21347"
+msgid "MIME type: \"{0:s}\""
+msgstr "Jenis MIME: \"{0:s}\""
+
+msgctxt "#21348"
+msgid "Special {0:d} - {1:s}"
+msgstr "Istimewa {0:d} - {1:s}"
+
+msgctxt "#21349"
+msgid "Episode {0:d} - {1:s}"
+msgstr "Episod {0:d} - {1:s}"
+
+msgctxt "#21350"
+msgid "Special"
+msgstr "Istimewa"
+
+msgctxt "#21368"
+msgid "Override subtitles fonts"
+msgstr "Atasi fon sarikata"
+
+msgctxt "#21398"
+msgid "between"
+msgstr "antara"
+
+msgctxt "#21460"
+msgid "Position on screen"
+msgstr "Kedudukan pada skrin"
+
+msgctxt "#21463"
+msgid "Bottom of screen"
+msgstr "Bahagian bawah skrin"
+
+msgctxt "#21465"
+msgid "Top of screen"
+msgstr "Bahagian atas skrin"
+
+msgctxt "#21484"
+msgid "Show support"
+msgstr "Tunjuk sokongan"
+
+msgctxt "#21485"
+msgid "Supported file extensions and media types"
+msgstr "Sambungan fail dan jenis media yang disokong"
+
+msgctxt "#21486"
+msgid "Episode {0:d}"
+msgstr "Episod {0:d}"
+
+msgctxt "#21487"
+msgid "Episodes {0:d}-{1:d}"
+msgstr "Episod {0:d}-{1:d}"
+
+msgctxt "#21488"
+msgid "Season {0:d} Episode {1:d}"
+msgstr "Musim {0:d} Episod {1:d}"
+
+msgctxt "#21489"
+msgid "Season {0:d} Episodes {1:d}-{2:d}"
+msgstr "Musim {0:d} Episod {1:d}-{2:d}"
+
+msgctxt "#21490"
+msgid "Specials"
+msgstr "Istimewa"
+
+msgctxt "#22076"
+msgid "Default play action"
+msgstr "Tindakan main lalai"
+
+msgctxt "#22077"
+msgid "Ask if resumable"
+msgstr "Tanya sambung semula"
+
+msgctxt "#24049"
+msgid "Add-on has been marked deprecated in repository."
+msgstr "Tambahan telah ditandai usang dalam repositori."
+
+msgctxt "#24069"
+msgid "Versions"
+msgstr "Versi"
+
+msgctxt "#24088"
+msgid "Failed to install repository"
+msgstr "Gagal memasang repositori"
+
+msgctxt "#24122"
+msgid "Install all updates"
+msgstr "Pasang semua kemaskini"
+
+msgctxt "#24135"
+msgid "To use this feature you must enable an add-on:"
+msgstr "Untuk menggunakan ciri ini, anda mesti membenarkan sebuah tambahan:"
+
+msgctxt "#24137"
+msgid "Install auto updates only"
+msgstr "Pasang kemaskini automatik sahaja"
+
+msgctxt "#24153"
+msgid "Enable to make the Siri remote match the normal Apple tvOS behavior"
+msgstr "Benarkan agar alat kawalan jauh Siri sepadan dengan tingkah laku Apple tvOS biasa"
+
+msgctxt "#24154"
+msgid "Consider Siri remote in idle state after N seconds"
+msgstr "Anggap alat kawalan jauh Siri melahu selepas N saat"
+
+msgctxt "#24155"
+msgid "Time to wait before considering the Siri remote in idle state"
+msgstr "Masa menunggu sebelum menganggap alat kawalan jauh Siri melahu"
+
+msgctxt "#24156"
+msgid "30 Seconds"
+msgstr "30 Saat"
+
+msgctxt "#24157"
+msgid "60 Seconds"
+msgstr "60 Saat"
+
+msgctxt "#24158"
+msgid "90 Seconds"
+msgstr "90 Saat"
+
+msgctxt "#24159"
+msgid "120 Seconds"
+msgstr "120 Saat"
+
+msgctxt "#24160"
+msgid "Ignore first tap/swipe/pan of the Siri remote after a period of inactivity"
+msgstr "Abaikan ketik/leret/pan pertama alat kawalan jauh Siri selepas tempoh tidak aktif"
+
+msgctxt "#24161"
+msgid "This prevents you from accidental tap/swipe/pan action when you grab the remote in your hand"
+msgstr "Ini menghalang tindakan ketik/leret/pan secara tidak sengaja apabila anda memegang alat kawalan jauh"
+
+msgctxt "#24162"
+msgid "Use Kodi virtual keyboard"
+msgstr "Guna papan kekunci maya Kodi"
+
+msgctxt "#24163"
+msgid "The higher the value, the more sensitive the pan gesture"
+msgstr "Semakin tinggi nilai, semakin sensitif gerak isyarat pan"
+
+msgctxt "#24164"
+msgid "Add-on \"{0:s}\" broken"
+msgstr "Tambahan \"{0:s}\" rosak"
+
+msgctxt "#24165"
+msgid "Add-on marked as broken with following note:[CR][B][I]{0:s}[/I][/B][CR][CR]Do you want to enable?"
+msgstr "Tambahan ditandai rosak dengan nota berikut:[CR][B][I]{0:s}[/I][/B][CR][CR]Anda mahu membenarkannya?"
+
+msgctxt "#24166"
+msgid "Add-on \"{0:s}\" deprecated"
+msgstr "Tambahan \"{0:s}\" usang"
+
+msgctxt "#24167"
+msgid "Add-on marked as deprecated with following note:[CR][B][I]{0:s}[/I][/B][CR][CR]Do you want to enable?"
+msgstr "Tambahan ditandai usang dengan nota berikut:[CR][B][I]{0:s}[/I][/B][CR][CR]Anda mahu membenarkannya?"
+
+msgctxt "#24168"
+msgid "Deprecated: {0:s}"
+msgstr "Usang: {0:s}"
+
+msgctxt "#24170"
+msgid "Deprecated"
+msgstr "Usang"
+
+msgctxt "#24180"
+msgid "Minimum: {0:s}{3:s}"
+msgstr "Minimum: {0:s}{3:s}"
+
+msgctxt "#24181"
+msgid "Minimum: {0:s} => Install: {2:s}{3:s}"
+msgstr "Minimum: {0:s} => Pasang: {2:s}{3:s}"
+
+msgctxt "#24182"
+msgid "Minimum: {0:s} / Installed: {1:s}{3:s}"
+msgstr "Minimum: {0:s} / Dipasang: {1:s}{3:s}"
+
+msgctxt "#24183"
+msgid "Minimum: {0:s} / Installed: {1:s} => Update to: {2:s}{3:s}"
+msgstr "Minimum: {0:s} / Dipasang: {1:s} => Kemas kini kepada: {2:s}{3:s}"
+
+msgctxt "#24184"
+msgid " (optional)"
+msgstr " (pilihan)"
+
+msgctxt "#24185"
+msgid "Minimum: {0:s} / Not available{3:s}"
+msgstr "Minimum: {0:s} / Tidak tersedia{3:s}"
+
+msgctxt "#24186"
+msgid "Connecting to database - please wait"
+msgstr "Menyambung ke pangkalan data - sila tunggu"
+
+msgctxt "#24187"
+msgid "Failed to initialise databases - exiting in {} seconds."
+msgstr "Gagal memulakan pangkalan data - keluar dalam {} saat."
+
+msgctxt "#25016"
+msgid "No valid movie playlist has been found."
+msgstr "Tiada senarai main cereka yang sah ditemui."
+
+msgctxt "#25017"
+msgid "No valid episode playlist has been found."
+msgstr "Tiada senarai main episod yang sah ditemui."
+
+msgctxt "#25018"
+msgid "Automatic menu selection"
+msgstr "Pemilihan menu automatik"
+
+msgctxt "#25019"
+msgid "Kb/s"
+msgstr "Kb/s"
+
+msgctxt "#25020"
+msgid "Mb/s"
+msgstr "Mb/s"
+
+msgctxt "#25021"
+msgid "used by {0:s}"
+msgstr "digunakan oleh {0:s}"
+
+msgctxt "#25022"
+msgid "used by movie"
+msgstr "digunakan oleh cereka"
+
+msgctxt "#25023"
+msgid "used by extra"
+msgstr "digunakan oleh ekstra"
+
+msgctxt "#29995"
+msgid "{0:s} (Disc {1:s})"
+msgstr "{0:s} (Cakera {1:s})"
+
+msgctxt "#33104"
+msgid "You have previously enabled the web interface without setting up a password. The web server has been disabled until you either explicitly allow this or set up authentication. Please review your settings."
+msgstr "Anda sebelum ini telah membenarkan antara muka web tanpa menetapkan kata laluan. Pelayan sesawang telah dilumpuhkan sehingga anda secara jelas membenarkannya atau menyediakan pengesahan. Sila semak tetapan anda."
+
+msgctxt "#34008"
+msgid "When you need to enter some text, Kodi virtual keyboard will show up instead of the built-in tvOS keyboard"
+msgstr "Apabila anda perlu memasukkan teks, papan kekunci maya Kodi akan muncul dan bukannya papan kekunci tvOS terbina dalam"
+
+msgctxt "#34009"
+msgid "Siri remote pan gesture horizontal sensitivity"
+msgstr "Kepekaan mendatar gerak isyarat pan alat kawalan jauh Siri"
+
+msgctxt "#34010"
+msgid "Siri remote pan gesture vertical sensitivity"
+msgstr "Kepekaan menegak gerak isyarat pan alat kawalan jauh Siri"
+
+msgctxt "#34114"
+msgid "Include LFE when downmixing"
+msgstr "Sertakan LFE semasa pengturunan campuran"
+
+msgctxt "#34115"
+msgid "If enabled, this setting will include lfe channel into the mixing when there is no dedicated LFE output channel available. This only makes sense for full range speakers."
+msgstr "Jika dibenarkan, tetapan ini akan memasukkan saluran LFE ke dalam campuran apabila tiada saluran output LFE khusus tersedia. Ini hanya sesuai untuk pembesar suara julat penuh."
+
+msgctxt "#34116"
+msgid "Off"
+msgstr "Dimatikan"
+
+msgctxt "#34117"
+msgid "50%"
+msgstr "50%"
+
+msgctxt "#34118"
+msgid "100%"
+msgstr "100%"
+
+msgctxt "#34220"
+msgid "HDR status"
+msgstr "Status HDR"
+
+msgctxt "#34224"
+msgid "Tone mapping method"
+msgstr "Kaedah pemetaan ton"
+
+msgctxt "#35100"
+msgid "Enable controller support"
+msgstr "Benarkan sokongan pengawal"
+
+msgctxt "#35102"
+msgid "Disable controllers when this device is present"
+msgstr "Lumpuhkan pengawal apabila peranti ini hadir"
+
+msgctxt "#35110"
+msgid "Ports"
+msgstr "Port"
+
+msgctxt "#35111"
+msgid "Port Setup"
+msgstr "Persediaan Port"
+
+msgctxt "#35112"
+msgid "Port {0:s}"
+msgstr "Port {0:s}"
+
+msgctxt "#35113"
+msgid "Select a Controller"
+msgstr "Pilih Pengawal"
+
+msgctxt "#35114"
+msgid "Failed to change controller"
+msgstr "Gagal menukar pengawal"
+
+msgctxt "#35172"
+msgid "Players"
+msgstr "Pemain"
+
+msgctxt "#35173"
+msgid "No controllers connected"
+msgstr "Tiada pengawal disambungkan"
+
+msgctxt "#35202"
+msgid "Run the game in step with the display when their rates are close, and resample its sound to match. This avoids repeated frames and lowers input lag."
+msgstr "Jalankan permainan seiring dengan paparan apabila kadar kedua-duanya hampir sama, dan sampel semula bunyinya agar sepadan. Ini mengelakkan bingkai berulang dan mengurangkan kependaman input."
+
+msgctxt "#35203"
+msgid "Enable rewind (if supported)"
+msgstr "Benarkan undur (jika disokong)"
+
+msgctxt "#35217"
+msgid "The savestate can only be loaded with \"{0:s}\". Erase savestate and continue?"
+msgstr "Savestate hanya boleh dimuatkan dengan \"{0:s}\". Padam savestate dan teruskan?"
+
+msgctxt "#35218"
+msgid "Erase savestate"
+msgstr "Padam savestate"
+
+msgctxt "#35237"
+msgid "Square pixels"
+msgstr "Piksel segi empat sama"
+
+msgctxt "#35238"
+msgid "Integer"
+msgstr "Integer"
+
+msgctxt "#35239"
+msgid "Integer (square pixels)"
+msgstr "Integer (piksel segi empat sama)"
+
+msgctxt "#35240"
+msgid "The emulator \"{0:s}\" couldn't find {1:s}."
+msgstr "Emulator \"{0:s}\" tidak menjumpai {1:s}."
+
+msgctxt "#35241"
+msgid "The emulator \"{0:s}\" couldn't find files it needs, such as BIOS files."
+msgstr "Emulator \"{0:s}\" tidak menjumpai fail yang diperlukannya, seperti fail BIOS."
+
+msgctxt "#35242"
+msgid "Maximum speed change"
+msgstr "Perubahan kelajuan maksimum"
+
+msgctxt "#35243"
+msgid "How far a game's own rate may be from the display's and still run in step with it. Its speed and sound change by up to this much."
+msgstr "Sejauh mana kadar permainan itu sendiri boleh berbeza daripada kadar paparan dan masih berjalan seiring dengannya. Kelajuan dan bunyinya berubah sehingga sebanyak ini."
+
+msgctxt "#35249"
+msgid "Save / Load"
+msgstr "Simpan / Muat"
+
+msgctxt "#35253"
+msgid "Enable autosave (if supported)"
+msgstr "Benarkan simpan automatik (jika disokong)"
+
+msgctxt "#35260"
+msgid "Select savestate"
+msgstr "Pilih savestate"
+
+msgctxt "#35262"
+msgid "Enter your RetroAchievements account username"
+msgstr "Masukkan nama pengguna akaun RetroAchievements anda"
+
+msgctxt "#35263"
+msgid "Enter your RetroAchievements account password"
+msgstr "Masukkan kata laluan akaun RetroAchievements anda"
+
+msgctxt "#35264"
+msgid "RetroAchievements"
+msgstr "RetroAchievements"
+
+msgctxt "#35265"
+msgid "Incorrect User/Password!"
+msgstr "Pengguna/Kata Laluan salah!"
+
+msgctxt "#35266"
+msgid "Failed to contact server"
+msgstr "Gagal menghubungi pelayan"
+
+msgctxt "#35267"
+msgid "Invalid response from server"
+msgstr "Maklum balas tidak sah daripada pelayan"
+
+msgctxt "#35268"
+msgid "Logged in"
+msgstr "Log masuk"
+
+msgctxt "#35269"
+msgid "Toggle this setting to log in or out of RetroAchievements."
+msgstr "Togol tetapan ini untuk log masuk atau log keluar RetroAchievements."
+
+msgctxt "#35270"
+msgid "Your account is not verified. Please check your email to complete your sign up."
+msgstr "Akaun anda belum disahkan. Sila semak e-mel anda untuk melengkapkan pendaftaran."
+
+msgctxt "#35272"
+msgid "Disc menu"
+msgstr "Menu cakera"
+
+msgctxt "#35273"
+msgid "Disc selection"
+msgstr "Pemilihan cakera"
+
+msgctxt "#35274"
+msgid "No disc"
+msgstr "Tiada cakera"
+
+msgctxt "#35275"
+msgid "Eject"
+msgstr "Lenting keluar"
+
+msgctxt "#35276"
+msgid "Insert"
+msgstr "Masukkan"
+
+msgctxt "#35277"
+msgid "Resume game"
+msgstr "Sambung semula permainan"
+
+msgctxt "#35278"
+msgid "The disc can't be ejected right now."
+msgstr "Cakera tidak dapat dilentingkan keluar sekarang."
+
+msgctxt "#35279"
+msgid "The disc can't be inserted right now."
+msgstr "Cakera tidak dapat dimasukkan sekarang."
+
+msgctxt "#35280"
+msgid "Select disc"
+msgstr "Pilih cakera"
+
+msgctxt "#35281"
+msgid "Achievement Unlocked"
+msgstr "Pencapaian Dibuka"
+
+msgctxt "#35282"
+msgid "Game mastered"
+msgstr "Permainan dikuasai"
+
+msgctxt "#35283"
+msgid "Game completed"
+msgstr "Permainan selesai"
+
+msgctxt "#35284"
+msgid "{0:d} of {1:d} achievements unlocked"
+msgstr "{0:d} daripada {1:d} pencapaian dibuka"
+
+msgctxt "#35285"
+msgid "Log in to RetroAchievements in Settings to use this feature."
+msgstr "Log masuk ke RetroAchievements dalam Tetapan untuk menggunakan ciri ini."
+
+msgctxt "#35286"
+msgid "This game doesn't support RetroAchievements"
+msgstr "Permainan ini tidak menyokong RetroAchievements"
+
+msgctxt "#35287"
+msgid "Achievements"
+msgstr "Pencapaian"
+
+msgctxt "#35288"
+msgid "{0:d}% complete"
+msgstr "{0:d}% selesai"
+
+msgctxt "#35289"
+msgid "Unlocked {0:s}"
+msgstr "Dibuka {0:s}"
+
+msgctxt "#35290"
+msgid "Common"
+msgstr "Biasa"
+
+msgctxt "#35291"
+msgid "Uncommon"
+msgstr "Kurang biasa"
+
+msgctxt "#35292"
+msgid "Rare"
+msgstr "Jarang"
+
+msgctxt "#35293"
+msgid "Ultra rare"
+msgstr "Sangat jarang"
+
+msgctxt "#35294"
+msgid "{0:d} pts"
+msgstr "{0:d} mata"
+
+msgctxt "#35295"
+msgid "Logged in as {0:s}"
+msgstr "Log masuk sebagai {0:s}"
+
+msgctxt "#35296"
+msgid "Unlocks will be submitted when the connection returns."
+msgstr "Pembukaan pencapaian akan dihantar apabila sambungan kembali."
+
+msgctxt "#35297"
+msgid "Pending unlocks have been submitted."
+msgstr "Pembukaan pencapaian yang tertunggak telah dihantar."
+
+msgctxt "#35298"
+msgid "This savestate is compressed and can't be loaded by this version of Kodi."
+msgstr "Savestate ini dimampatkan dan tidak dapat dimuatkan oleh versi Kodi ini."
+
+msgctxt "#35299"
+msgid "Still looking this game up..."
+msgstr "Masih mencari permainan ini..."
+
+msgctxt "#35300"
+msgid "Kodi couldn't initialize {0:s} rendering for this game. This display supports {1:s}."
+msgstr "Kodi tidak dapat memulakan pemaparan {0:s} untuk permainan ini. Paparan ini menyokong {1:s}."
+
+msgctxt "#35301"
+msgid "Kodi couldn't initialize {0:s} rendering for this game on this display."
+msgstr "Kodi tidak dapat memulakan pemaparan {0:s} untuk permainan ini pada paparan ini."
+
+msgctxt "#35302"
+msgid "Earn achievements worth double points. Rewind, loading save states, slow motion and cheats are unavailable while this is on, and turning it on restarts the game."
+msgstr "Dapatkan pencapaian yang bernilai mata dua kali ganda. Undur, pemuatan savestate, gerak perlahan dan tipu tidak tersedia semasa ini dihidupkan, dan menghidupkannya akan memulakan semula permainan."
+
+msgctxt "#35303"
+msgid "Encore mode"
+msgstr "Mod encore"
+
+msgctxt "#35304"
+msgid "Allow achievements you have already earned to be triggered again."
+msgstr "Benarkan pencapaian yang telah anda peroleh dicetuskan semula."
+
+msgctxt "#35305"
+msgid "{0:s} is not available"
+msgstr "{0:s} tidak tersedia"
+
+msgctxt "#35306"
+msgid "Hardcore mode turned off. Achievements will be earned in casual mode."
+msgstr "Mod hardcore dimatikan. Pencapaian akan diperoleh dalam mod kasual."
+
+msgctxt "#35307"
+msgid "Subset completed"
+msgstr "Subset selesai"
+
+msgctxt "#35308"
+msgid "Loading save states"
+msgstr "Memuatkan savestate"
+
+msgctxt "#35309"
+msgid "Rewind"
+msgstr "Undur"
+
+msgctxt "#35310"
+msgid "Manual"
+msgstr "Manual"
+
+msgctxt "#35320"
+msgid "Cheats"
+msgstr "Tipu"
+
+msgctxt "#35321"
+msgid "Cheats folder"
+msgstr "Folder tipu"
+
+msgctxt "#35322"
+msgid "Set a custom folder containing libretro cheats, or install cheats in the Add-on Manager."
+msgstr "Tetapkan folder suai yang mengandungi tipu libretro, atau pasang tipu dalam Pengurus Tambahan."
+
+msgctxt "#35323"
+msgid "No cheats found for this game"
+msgstr "Tiada tipu ditemui untuk permainan ini"
+
+msgctxt "#35324"
+msgid "Cheat pack..."
+msgstr "Pek tipu..."
+
+msgctxt "#35325"
+msgid "Multiple cheat packs match this game. Choose one to load its cheats."
+msgstr "Beberapa pek tipu sepadan dengan permainan ini. Pilih satu untuk memuatkan tipunya."
+
+msgctxt "#35326"
+msgid "1 cheat enabled"
+msgstr "1 tipu dibenarkan"
+
+msgctxt "#35327"
+msgid "{0:d} cheats enabled"
+msgstr "{0:d} tipu dibenarkan"
+
+msgctxt "#35328"
+msgid "0 cheats available"
+msgstr "0 tipu tersedia"
+
+msgctxt "#35331"
+msgid "Leaderboards"
+msgstr "Papan pendahulu"
+
+msgctxt "#35332"
+msgid "Leaderboards are read-only until this emulator is approved for hardcore mode"
+msgstr "Papan pendahulu hanya boleh dibaca sehingga emulator ini diluluskan untuk mod hardcore"
+
+msgctxt "#35333"
+msgid "Sign in to RetroAchievements to see leaderboards"
+msgstr "Log masuk ke RetroAchievements untuk melihat papan pendahulu"
+
+msgctxt "#35334"
+msgid "This game has no leaderboards"
+msgstr "Permainan ini tiada papan pendahulu"
+
+msgctxt "#35335"
+msgid "Fastest time"
+msgstr "Masa terpantas"
+
+msgctxt "#35336"
+msgid "Longest time"
+msgstr "Masa terlama"
+
+msgctxt "#35337"
+msgid "Lowest score"
+msgstr "Skor terendah"
+
+msgctxt "#35338"
+msgid "Highest score"
+msgstr "Skor tertinggi"
+
+msgctxt "#35339"
+msgid "{0:d} entries"
+msgstr "{0:d} penyertaan"
+
+msgctxt "#35340"
+msgid "Your rank: {0:d}"
+msgstr "Kedudukan anda: {0:d}"
+
+msgctxt "#35341"
+msgid "Not ranked"
+msgstr "Tiada kedudukan"
+
+msgctxt "#35342"
+msgid "Loading standings..."
+msgstr "Memuatkan kedudukan..."
+
+msgctxt "#35343"
+msgid "The standings could not be loaded"
+msgstr "Kedudukan tidak dapat dimuatkan"
+
+msgctxt "#35344"
+msgid "Rank"
+msgstr "Kedudukan"
+
+msgctxt "#35345"
+msgid "Score"
+msgstr "Skor"
+
+msgctxt "#35346"
+msgid "Yesterday"
+msgstr "Semalam"
+
+msgctxt "#35347"
+msgid "{0:d} days ago"
+msgstr "{0:d} hari lalu"
+
+msgctxt "#35348"
+msgid "{0:d} months ago"
+msgstr "{0:d} bulan lalu"
+
+msgctxt "#35349"
+msgid "{0:d} years ago"
+msgstr "{0:d} tahun lalu"
+
+msgctxt "#35350"
+msgid "Your best"
+msgstr "Terbaik anda"
+
+msgctxt "#35352"
+msgid "Last month"
+msgstr "Bulan lalu"
+
+msgctxt "#35353"
+msgid "Last year"
+msgstr "Tahun lalu"
+
+msgctxt "#35354"
+msgid "Leaderboard attempt started"
+msgstr "Percubaan papan pendahulu bermula"
+
+msgctxt "#35355"
+msgid "Leaderboard attempt failed"
+msgstr "Percubaan papan pendahulu gagal"
+
+msgctxt "#35356"
+msgid "Leaderboard attempt submitted"
+msgstr "Percubaan papan pendahulu dihantar"
+
+msgctxt "#35357"
+msgid "Your rank: {0:d} of {1:d}"
+msgstr "Kedudukan anda: {0:d} daripada {1:d}"
+
+msgctxt "#35358"
+msgid "Your best is still {0:s}"
+msgstr "Terbaik anda masih {0:s}"
+
+msgctxt "#35364"
+msgid "Challenge indicator"
+msgstr "Penunjuk cabaran"
+
+msgctxt "#35365"
+msgid "Indicator"
+msgstr "Penunjuk"
+
+msgctxt "#35366"
+msgid "Show a challenge indicator in the corner of the screen while an achievement attempt is active."
+msgstr "Tunjuk penunjuk cabaran di sudut skrin semasa percubaan pencapaian aktif."
+
+msgctxt "#35367"
+msgid "Scan to create a free RetroAchievements account"
+msgstr "Imbas untuk mencipta akaun RetroAchievements percuma"
+
+msgctxt "#35368"
+msgid "Earn achievements, track your progress and compare with other players."
+msgstr "Peroleh pencapaian, jejaki kemajuan anda dan bandingkan dengan pemain lain."
+
+msgctxt "#35369"
+msgid "Nobody has submitted an entry to this leaderboard yet"
+msgstr "Belum ada sesiapa yang menghantar penyertaan ke papan pendahulu ini"
+
+msgctxt "#35370"
+msgid "The leaderboards could not be loaded"
+msgstr "Papan pendahulu tidak dapat dimuatkan"
+
+msgctxt "#35371"
+msgid "Create a free account"
+msgstr "Cipta akaun percuma"
+
+msgctxt "#35372"
+msgid "{0} entry"
+msgstr "{0} penyertaan"
+
+msgctxt "#35373"
+msgid "{0} entries"
+msgstr "{0} penyertaan"
+
+msgctxt "#35374"
+msgid "Your entry"
+msgstr "Penyertaan anda"
+
+msgctxt "#35375"
+msgid "Submitted"
+msgstr "Dihantar"
+
+msgctxt "#35376"
+msgid "Not submitted"
+msgstr "Tidak dihantar"
+
+msgctxt "#35377"
+msgid "You:"
+msgstr "Anda:"
+
+msgctxt "#35510"
+msgid "Default emulator"
+msgstr "Emulator lalai"
+
+msgctxt "#35511"
+msgid "Current"
+msgstr "Semasa"
+
+msgctxt "#35700"
+msgid "Hardcore mode"
+msgstr "Mod hardcore"
+
+msgctxt "#35701"
+msgid "Slow motion"
+msgstr "Gerak perlahan"
+
+msgctxt "#35702"
+msgid "Starting a hardcore session restarts the game. Any unsaved progress will be lost."
+msgstr "Memulakan sesi hardcore akan memulakan semula permainan. Sebarang kemajuan yang belum disimpan akan hilang."
+
+msgctxt "#35703"
+msgid "Hardcore mode: {0:d} of {1:d} achievements unlocked"
+msgstr "Mod hardcore: {0:d} daripada {1:d} pencapaian dibuka"
+
+msgctxt "#35710"
+msgid "Missable"
+msgstr "Boleh terlepas"
+
+msgctxt "#35711"
+msgid "Achievement set"
+msgstr "Set pencapaian"
+
+msgctxt "#35712"
+msgid "Beaten"
+msgstr "Tamat"
+
+msgctxt "#35713"
+msgid "{0:d} of {1:d} to beat"
+msgstr "{0:d} daripada {1:d} untuk tamat"
+
+msgctxt "#35714"
+msgid "Turned off"
+msgstr "Dimatikan"
+
+msgctxt "#35715"
+msgid "Main Set"
+msgstr "Set Utama"
+
+msgctxt "#35718"
+msgid "Attempt active"
+msgstr "Percubaan aktif"
+
+msgctxt "#35719"
+msgid "Applies the next time you load the game."
+msgstr "Terpakai pada kali seterusnya anda memuatkan permainan."
+
+msgctxt "#36013"
+msgid "CEC client device mode"
+msgstr "Mod peranti klien CEC"
+
+msgctxt "#36051"
+msgid "Recording Device"
+msgstr "Peranti Perakam"
+
+msgctxt "#36052"
+msgid "Playback Device"
+msgstr "Peranti Main Balik"
+
+msgctxt "#36053"
+msgid "Tuner Device"
+msgstr "Peranti Penala"
+
+msgctxt "#36054"
+msgid "Remote button double press timeout (ms) (0 = off)"
+msgstr "Tamat masa tekan dua kali butang kawalan jauh (ms) (0 = mati)"
+
+msgctxt "#36055"
+msgid "Always"
+msgstr "Sentiasa"
+
+msgctxt "#36056"
+msgid "Unless media is playing"
+msgstr "Kecuali semasa media dimainkan"
+
+msgctxt "#36057"
+msgid "Send volume commands over CEC"
+msgstr "Hantar arahan volum melalui CEC"
+
+msgctxt "#36058"
+msgid "Automatic"
+msgstr "Automatik"
+
+msgctxt "#36096"
+msgid "Use system HDR/SDR brightness balance"
+msgstr "Guna imbangan kecerahan HDR/SDR sistem"
+
+msgctxt "#36097"
+msgid "GUI peak luminance in HDR PQ mode"
+msgstr "Kecerahan puncak GUI dalam mod HDR PQ"
+
+msgctxt "#36098"
+msgid "Use 10 bit for SDR"
+msgstr "Guna 10 bit untuk SDR"
+
+msgctxt "#36172"
+msgid "Enable PRIME decoding of video files"
+msgstr "Benarkan penyahkodan PRIME bagi fail video"
+
+msgctxt "#36177"
+msgid "Toggle between [Choose], [Play] (default), [Show information] and [Queue item].[CR][Choose] will open a context menu to select an item, e.g. show information.[CR][Play] will play videos as defined by the setting 'Default play action'.[CR][Show information] will open the video's information dialog.[CR][Queue item] will append the video to the video playlist."
+msgstr "Togol antara [Pilih], [Main] (lalai), [Tunjuk maklumat] dan [Baris gilir item].[CR][Pilih] akan membuka menu konteks untuk memilih item, cth. tunjuk maklumat.[CR][Main] akan memainkan video seperti yang ditakrifkan oleh tetapan 'Tindakan main lalai'.[CR][Tunjuk maklumat] akan membuka dialog maklumat video.[CR][Baris gilir item] akan menambah video ke senarai main video."
+
+msgctxt "#36185"
+msgid "Set the font type to be used for subtitles."
+msgstr "Tetapkan jenis fon yang digunakan untuk sarikata."
+
+msgctxt "#36190"
+msgid "Override subtitles fonts in subtitle formats such as ASS / SSA."
+msgstr "Atasi fon sarikata dalam format sarikata seperti ASS / SSA."
+
+msgctxt "#36192"
+msgid "Location of subtitles on the screen. [Bottom of video] / [Top of video] When possible the subtitles will be positioned within the video area (depends on video encoding). Please note that some forced positions in the subtitles cannot be changed."
+msgstr "Lokasi sarikata pada skrin. [Bahagian bawah video] / [Bahagian atas video] Apabila boleh, sarikata akan diletakkan dalam kawasan video (bergantung pada pengekodan video). Sila ambil perhatian bahawa sesetengah kedudukan paksa dalam sarikata tidak boleh diubah."
+
+msgctxt "#36204"
+msgid "Toggle between [Ask if resumable] (default), [Resume] and [Play from beginning].[CR][Ask if resumable] will ask whether to play from beginning or to resume (if a resume point is present).[CR][Resume] will automatically resume playback from the last position that you were viewing them. If no resume point is set, playback will automatically start from the beginning.[CR][Play from beginning] will automatically start playback from beginning, ignoring any existing resume positions."
+msgstr "Togol antara [Tanya sambung semula] (lalai), [Sambung semula] dan [Main dari permulaan].[CR][Tanya sambung semula] akan bertanya sama ada hendak main dari permulaan atau menyambung semula (jika ada titik sambung semula).[CR][Sambung semula] akan menyambung semula main balik secara automatik dari kedudukan terakhir yang anda lihat. Jika tiada titik sambung semula ditetapkan, main balik akan bermula dari permulaan secara automatik.[CR][Main dari permulaan] akan memulakan main balik dari permulaan secara automatik, mengabaikan sebarang kedudukan sambung semula yang sedia ada."
+
+msgctxt "#36205"
+msgid "Sort the channels by channel number from the backend, but use local numbering for channels."
+msgstr "Isih saluran mengikut nombor saluran daripada bahagian belakang, tetapi gunakan penomboran setempat untuk saluran."
+
+msgctxt "#36206"
+msgid "Use the channel numbering from the backend."
+msgstr "Guna penomboran saluran daripada bahagian belakang."
+
+msgctxt "#36209"
+msgid "Clear the databases for PVR data like channels, groups, reminders and guide. Please note that not all data can be restored from the backend afterwards."
+msgstr "Kosongkan pangkalan data bagi data PVR seperti saluran, kumpulan, peringatan dan panduan. Sila ambil perhatian bahawa tidak semua data dapat dipulihkan daripada bahagian belakang selepas itu."
+
+msgctxt "#36211"
+msgid "This category contains the settings for PVR channels and channel groups."
+msgstr "Kategori ini mengandungi tetapan untuk saluran PVR dan kumpulan saluran."
+
+msgctxt "#36227"
+msgid "Switch to full screen display when starting playback of channels."
+msgstr "Tukar ke paparan skrin penuh apabila memulakan main balik saluran."
+
+msgctxt "#36230"
+msgid "Set the subtitle background opacity."
+msgstr "Tetapkan kelegapan latar belakang sarikata."
+
+msgctxt "#36233"
+msgid "This category contains settings for recordings."
+msgstr "Kategori ini mengandungi tetapan untuk rakaman."
+
+msgctxt "#36252"
+msgid "This option will bring you to any specific settings for your PVR backend, if supported by the PVR add-on and backend."
+msgstr "Pilihan ini akan membawa anda ke sebarang tetapan khusus untuk bahagian belakang PVR anda, jika disokong oleh tambahan PVR dan bahagian belakang tersebut."
+
+msgctxt "#36268"
+msgid "Preamplification level to use for files with encoded ReplayGain information."
+msgstr "Tahap prapenguatan yang digunakan untuk fail dengan maklumat ReplayGain yang dikodkan."
+
+msgctxt "#36269"
+msgid "Preamplification level to use for files without encoded ReplayGain information."
+msgstr "Tahap prapenguatan yang digunakan untuk fail tanpa maklumat ReplayGain yang dikodkan."
+
+msgctxt "#36274"
+msgid "When browsing music files in file view read the tags of those not in the music library as you go. This can make large directories slow to display, especially over a network."
+msgstr "Semasa menyemak imbas fail muzik dalam paparan fail, baca tag fail yang tiada dalam pustaka muzik sambil lalu. Ini boleh melambatkan paparan direktori yang besar, terutamanya melalui rangkaian."
+
+msgctxt "#36295"
+msgid "Set the subtitle opacity."
+msgstr "Tetapkan kelegapan sarikata."
+
+msgctxt "#36296"
+msgid "This category contains settings for reminders."
+msgstr "Kategori ini mengandungi tetapan untuk peringatan."
+
+msgctxt "#36297"
+msgid "Choose a time in seconds after which PVR reminder popups will be automatically closed."
+msgstr "Pilih masa dalam saat selepas itu popup peringatan PVR akan ditutup secara automatik."
+
+msgctxt "#36298"
+msgid "If enabled, a recording for the programme to remind will be scheduled when auto-closing the reminder popup, if supported by the PVR add-on and backend."
+msgstr "Jika dibenarkan, rakaman untuk program yang diingatkan akan dijadualkan apabila popup peringatan ditutup secara automatik, jika disokong oleh tambahan PVR dan bahagian belakang."
+
+msgctxt "#36299"
+msgid "Allow the HDR mode of the display to be changed to best match the media. When disabled, Kodi applies tonemapping if needed (and if supported on your hardware) to adapt the media to the current HDR mode of the display."
+msgstr "Benarkan mod HDR paparan ditukar agar paling sepadan dengan media. Apabila dilumpuhkan, Kodi menggunakan pemetaan ton jika perlu (dan jika disokong oleh perkakasan anda) untuk menyesuaikan media dengan mod HDR paparan semasa."
+
+msgctxt "#36300"
+msgid "Select the folder where movie set information (images) are saved locally."
+msgstr "Pilih folder tempat maklumat set cereka (imej) disimpan secara setempat."
+
+msgctxt "#36301"
+msgid "No 'Movie set information folder' is configured to store movie set images so they will not be exported. Do you want to proceed?"
+msgstr "Tiada 'Folder maklumat set cereka' dikonfigur untuk menyimpan imej set cereka, jadi imej tidak akan dieksport. Anda mahu teruskan?"
+
+msgctxt "#36306"
+msgid "If not using backend channel numbers then start all groups channel numbers from 1."
+msgstr "Jika tidak menggunakan nombor saluran bahagian belakang, mulakan nombor saluran semua kumpulan dari 1."
+
+msgctxt "#36308"
+msgid "When enabled, shows all performers in the artist list for music videos, not just the main artist"
+msgstr "Apabila dibenarkan, tunjuk semua pempersembahan dalam senarai artis untuk video muzik, bukan hanya artis utama"
+
+msgctxt "#36328"
+msgid "Enable remote users to control this application through the built-in web server. Never expose the web server port to the Internet."
+msgstr "Benarkan pengguna jauh mengawal aplikasi ini melalui pelayan sesawang terbina dalam. Jangan sekali-kali dedahkan port pelayan sesawang kepada Internet."
+
+msgctxt "#36330"
+msgid "Define the web server username. Must be set when authentication is enabled."
+msgstr "Tentukan nama pengguna pelayan sesawang. Mesti ditetapkan apabila pengesahan dibenarkan."
+
+msgctxt "#36331"
+msgid "Define the web server password. Must be set when authentication is enabled."
+msgstr "Tentukan kata laluan pelayan sesawang. Mesti ditetapkan apabila pengesahan dibenarkan."
+
+msgctxt "#36334"
+msgid "Allow programs on this device to control this application via the JSON-RPC over WebSocket, JSON-RPC over TCP, or EventServer protocol, without authentication."
+msgstr "Benarkan program pada peranti ini mengawal aplikasi ini melalui JSON-RPC melalui WebSocket, JSON-RPC melalui TCP atau protokol EventServer, tanpa pengesahan."
+
+msgctxt "#36338"
+msgid "Allow programs on the network to control this application via the JSON-RPC over WebSocket, JSON-RPC over TCP, or EventServer protocol, without authentication. It allows anyone with access to the network to completely control this application and, therefore, this device. Never expose these interfaces to the Internet."
+msgstr "Benarkan program pada rangkaian mengawal aplikasi ini melalui JSON-RPC melalui WebSocket, JSON-RPC melalui TCP atau protokol EventServer, tanpa pengesahan. Ia membolehkan sesiapa yang mempunyai akses ke rangkaian mengawal sepenuhnya aplikasi ini dan, oleh itu, peranti ini. Jangan sekali-kali dedahkan antara muka ini kepada Internet."
+
+msgctxt "#36356"
+msgid "This category contains the settings for how the NFS client is handled."
+msgstr "Kategori ini mengandungi tetapan untuk cara klien NFS dikendalikan."
+
+msgctxt "#36358"
+msgid "Allow using channel numbering from multiple backends. Note that the All channels group can contain multiple of the same channel number if using this option. This means that jump to channel number may not work correctly for the All channels group."
+msgstr "Benarkan penggunaan penomboran saluran daripada berbilang bahagian belakang. Perhatikan bahawa kumpulan Semua saluran boleh mengandungi beberapa nombor saluran yang sama jika pilihan ini digunakan. Ini bermakna lompat ke nombor saluran mungkin tidak berfungsi dengan betul untuk kumpulan Semua saluran."
+
+msgctxt "#36378"
+msgid "Use a game controller to control the interface."
+msgstr "Gunakan pengawal permainan untuk mengawal antara muka."
+
+msgctxt "#36416"
+msgid "Restarts playback of the last played file when woken up."
+msgstr "Mula semula main balik fail yang terakhir dimainkan apabila dibangunkan."
+
+msgctxt "#36418"
+msgid "Reduces audio processing latency. Improves playback start, unpause and seek (the audio returns sooner).\nYou can disable this setting if you experience audio issues."
+msgstr "Mengurangkan kependaman pemprosesan audio. Menambah baik permulaan main balik, nyahjeda dan carian (audio kembali lebih cepat).\nAnda boleh melumpuhkan tetapan ini jika anda menghadapi masalah audio."
+
+msgctxt "#36422"
+msgid "Update official add-ons from"
+msgstr "Kemas kini tambahan rasmi daripada"
+
+msgctxt "#36423"
+msgid "By default, add-ons from official repositories will be prevented from being auto-updated from private repositories. For cases such as updating from an add-ons beta repository this option can be switched to [Any repositories] (bear in mind this is a less secure option and enabling it could cause incompatibility and crashes)."
+msgstr "Secara lalai, tambahan daripada repositori rasmi akan dihalang daripada dikemas kini secara automatik daripada repositori persendirian. Untuk kes seperti mengemas kini daripada repositori beta tambahan, pilihan ini boleh ditukar kepada [Mana-mana repositori] (ingat bahawa ini pilihan yang kurang selamat dan membenarkannya boleh menyebabkan ketaksesuaian dan ranap)."
+
+msgctxt "#36429"
+msgid "Select this if the audio out connection only supports multichannel audio as Dolby Digital 5.1 (AC-3), such as a S/PDIF connection. When E-AC3 passthrough is also enabled, Dolby Digital Plus (E-AC3) is used for higher quality. If your system supports PCM multichannel audio via HDMI, leave this disabled."
+msgstr "Pilih ini jika sambungan output audio hanya menyokong audio berbilang saluran sebagai Dolby Digital 5.1 (AC-3), seperti sambungan S/PDIF. Apabila passthrough E-AC3 juga dibenarkan, Dolby Digital Plus (E-AC3) digunakan untuk kualiti yang lebih tinggi. Jika sistem anda menyokong audio berbilang saluran PCM melalui HDMI, biarkan ini dilumpuhkan."
+
+msgctxt "#36434"
+msgid "If enabled, switch to the channel with the programme to remind when auto-closing the reminder popup."
+msgstr "Jika dibenarkan, tukar ke saluran dengan program yang diingatkan apabila popup peringatan ditutup secara automatik."
+
+msgctxt "#36435"
+msgid "Sort channel groups by the order supplied by the backend(s). If enabled, groups cannot be reordered in the Group manager"
+msgstr "Isih kumpulan saluran mengikut tertib yang diberikan oleh bahagian belakang. Jika dibenarkan, kumpulan tidak boleh disusun semula dalam Pengurus kumpulan"
+
+msgctxt "#36436"
+msgid "Select hardware keyboard layout."
+msgstr "Pilih susun atur papan kekunci perkakasan."
+
+msgctxt "#36437"
+msgid "Official repositories only (default)"
+msgstr "Repositori rasmi sahaja (lalai)"
+
+msgctxt "#36438"
+msgid "Any repositories"
+msgstr "Mana-mana repositori"
+
+msgctxt "#36439"
+msgid "Enable automatic playback of the next programme when playing past programmes (catchup) or for Video On Demand (VOD) channels. Please note that catchup and VOD only work if supported by the channel provider."
+msgstr "Benarkan main balik program berikutnya secara automatik apabila memainkan program yang lepas (kejar tonton) atau untuk saluran Video Atas Permintaan (VOD). Sila ambil perhatian bahawa kejar tonton dan VOD hanya berfungsi jika disokong oleh penyedia saluran."
+
+msgctxt "#36440"
+msgid "Action to take when a video disc is inserted."
+msgstr "Tindakan yang diambil apabila cakera video dimasukkan."
+
+msgctxt "#36441"
+msgid "Action to take when an audio CD is inserted."
+msgstr "Tindakan yang diambil apabila CD audio dimasukkan."
+
+msgctxt "#36443"
+msgid "Whitelisted modes give the user the control to choose which display modes are allowed or not allowed to be used"
+msgstr "Mod senarai putih memberi pengguna kawalan untuk memilih mod paparan yang dibenarkan atau tidak dibenarkan untuk digunakan"
+
+msgctxt "#36444"
+msgid "Select this option to allow using 3:2 pulldown refresh rates (playing 23.976 FPS video on a 59.94 Hz monitor or playing 24 FPS video on a 60 Hz monitor). You may want to use this option if your monitor doesn't have a 23.976 Hz or 24 Hz mode."
+msgstr "Pilih pilihan ini untuk membenarkan penggunaan kadar segar semula pulldown 3:2 (memainkan video 23.976 FPS pada monitor 59.94 Hz atau memainkan video 24 FPS pada monitor 60 Hz). Anda mungkin mahu menggunakan pilihan ini jika monitor anda tidak mempunyai mod 23.976 Hz atau 24 Hz."
+
+msgctxt "#36445"
+msgid "Select this option to allow using double refresh rates (playing 29.97 FPS video on a 59.94 Hz monitor or playing 30 FPS video on a 60 Hz monitor). You may want to use this option if your monitor doesn't have a 29.97 Hz or 30 Hz mode."
+msgstr "Pilih pilihan ini untuk membenarkan penggunaan kadar segar semula berganda (memainkan video 29.97 FPS pada monitor 59.94 Hz atau memainkan video 30 FPS pada monitor 60 Hz). Anda mungkin mahu menggunakan pilihan ini jika monitor anda tidak mempunyai mod 29.97 Hz atau 30 Hz."
+
+msgctxt "#36446"
+msgid "Sorted"
+msgstr "Diisih"
+
+msgctxt "#36447"
+msgid "Video file stream display order"
+msgstr "Tertib paparan strim fail video"
+
+msgctxt "#36448"
+msgid "Video files only: display order in the stream selection dialogs. [Media] stream order in the media, [Sorted] sorted using the stream attributes[CR]"
+msgstr "Fail video sahaja: tertib paparan dalam dialog pemilihan strim. [Media] tertib strim dalam media, [Diisih] diisih menggunakan atribut strim[CR]"
+
+msgctxt "#36547"
+msgid "Sets the peak luminance level for GUI elements while the display is in HDR PQ mode. This affects all OSD, subtitles and graphics that are SDR in origin."
+msgstr "Menetapkan tahap kecerahan puncak untuk elemen GUI semasa paparan dalam mod HDR PQ. Ini menjejaskan semua OSD, sarikata dan grafik yang asalnya SDR."
+
+msgctxt "#36557"
+msgid "ACES Filmic"
+msgstr "ACES Filmic"
+
+msgctxt "#36558"
+msgid "Hable"
+msgstr "Hable"
+
+msgctxt "#36578"
+msgid "Improves video quality by using 10-bit video surfaces for Standard Dynamic Range (SDR) video.[CR][Auto detect] Enables 10 bit for SDR only if the connected display supports HDR.[CR][Always] Enables 10 bit for SDR even if the connected display doesn't support HDR.[CR][Never] Do not use 10 bit for SDR.[CR]HDR passthrough mode always uses 10-bit regardless of this setting."
+msgstr "Menambah baik kualiti video dengan menggunakan permukaan video 10 bit untuk video Julat Dinamik Standard (SDR).[CR][Auto kesan] Membenarkan 10 bit untuk SDR hanya jika paparan yang disambungkan menyokong HDR.[CR][Sentiasa] Membenarkan 10 bit untuk SDR walaupun paparan yang disambungkan tidak menyokong HDR.[CR][Tidak sesekali] Jangan gunakan 10 bit untuk SDR.[CR]Mod passthrough HDR sentiasa menggunakan 10 bit tanpa mengira tetapan ini."
+
+msgctxt "#36599"
+msgid "Video dithering output precision in bits. Auto enables dithering only when beneficial (limited- / full-range mismatch, bit depth reduction, downscaling, or HDR tone mapping) and uses 8- or 10-bit depth based on what the display supports. Lower settings are available for testing purposes only."
+msgstr "Ketepatan output penditeran video dalam bit. Auto membenarkan penditeran hanya apabila bermanfaat (ketidakpadanan julat terhad / penuh, pengurangan kedalaman bit, penskalaan turun atau pemetaan ton HDR) dan menggunakan kedalaman 8 atau 10 bit berdasarkan apa yang disokong oleh paparan. Tetapan yang lebih rendah hanya tersedia untuk tujuan ujian."
+
+msgctxt "#36629"
+msgid "Set the minimum SMB protocol version to negotiate when making connections. Forcing SMBv2 may be required to prevent SMBv1 use on some systems. Only SMBv2.1 and SMBv3 support Large MTU (chunk size > 64 KB)."
+msgstr "Tetapkan versi protokol SMB minimum untuk dirunding semasa membuat sambungan. Memaksa SMBv2 mungkin diperlukan untuk mengelakkan penggunaan SMBv1 pada sesetengah sistem. Hanya SMBv2.1 dan SMBv3 menyokong MTU Besar (saiz ketulan > 64 KB)."
+
+msgctxt "#36632"
+msgid "Anyone who has access to the web interface will be able to completely control this application and, therefore, this device, so it should never be exposed on the Internet. A password should be set below. Proceed?"
+msgstr "Sesiapa yang mempunyai akses ke antara muka web akan dapat mengawal sepenuhnya aplikasi ini dan, oleh itu, peranti ini, jadi ia tidak boleh didedahkan kepada Internet. Kata laluan patut ditetapkan di bawah. Teruskan?"
+
+msgctxt "#36633"
+msgid "These services offer neither authentication nor encryption. Anyone who can connect to them will be able to completely control this application and, therefore, this device, so they should never be exposed to the Internet. Proceed?"
+msgstr "Perkhidmatan ini tidak menawarkan pengesahan mahupun penyulitan. Sesiapa yang boleh bersambung kepadanya akan dapat mengawal sepenuhnya aplikasi ini dan, oleh itu, peranti ini, jadi ia tidak boleh didedahkan kepada Internet. Teruskan?"
+
+msgctxt "#36634"
+msgid "Anyone who has access to the web interface will be able to completely control this application and, therefore, this device, so it should be secured by a password. Are you sure you want to disable authentication?"
+msgstr "Sesiapa yang mempunyai akses ke antara muka web akan dapat mengawal sepenuhnya aplikasi ini dan, oleh itu, peranti ini, jadi ia patut dilindungi dengan kata laluan. Anda pasti mahu melumpuhkan pengesahan?"
+
+msgctxt "#36635"
+msgid "If web server authentication is enabled, a password must be entered as well."
+msgstr "Jika pengesahan pelayan sesawang dibenarkan, kata laluan juga mesti dimasukkan."
+
+msgctxt "#36636"
+msgid "You must first enter a password before web server authentication can be enabled."
+msgstr "Anda mesti memasukkan kata laluan dahulu sebelum pengesahan pelayan sesawang dapat dibenarkan."
+
+msgctxt "#36637"
+msgid "SMBv2 and Large MTU"
+msgstr "SMBv2 dan MTU Besar"
+
+msgctxt "#36638"
+msgid "Remove all orphaned add-ons"
+msgstr "Buang semua tambahan bersendirian"
+
+msgctxt "#36639"
+msgid "Remove all modules and support libraries that have been automatically installed and are in an orphaned state."
+msgstr "Buang semua modul dan pustaka sokongan yang dipasang secara automatik dan berada dalam keadaan bersendirian."
+
+msgctxt "#36640"
+msgid "Orphaned add-ons"
+msgstr "Tambahan bersendirian"
+
+msgctxt "#36641"
+msgid "The following orphaned add-ons were removed from your system: {0:s}."
+msgstr "Tambahan bersendirian berikut telah dibuang daripada sistem anda: {0:s}."
+
+msgctxt "#36642"
+msgid "No orphaned add-ons to remove."
+msgstr "Tiada tambahan bersendirian untuk dibuang."
+
+msgctxt "#37033"
+msgid "This category contains the settings for subtitles"
+msgstr "Kategori ini mengandungi tetapan untuk sarikata"
+
+msgctxt "#37047"
+msgid "WS-Discovery"
+msgstr "WS-Discovery"
+
+msgctxt "#37048"
+msgid "Enable WS-Discovery Service"
+msgstr "Benarkan Perkhidmatan WS-Discovery"
+
+msgctxt "#37049"
+msgid "Enable service to search for SMB services using the WS-Discovery protocol"
+msgstr "Benarkan perkhidmatan untuk mencari perkhidmatan SMB menggunakan protokol WS-Discovery"
+
+msgctxt "#37050"
+msgid "Verbose logging for the [B]WS-Discovery[/B] component"
+msgstr "Pengelogan terperinci untuk komponen [B]WS-Discovery[/B]"
+
+msgctxt "#37051"
+msgid "NFS Protocol Version"
+msgstr "Versi Protokol NFS"
+
+msgctxt "#37052"
+msgid "NFS protocol version to use when establishing NFS connections"
+msgstr "Versi protokol NFS yang digunakan semasa mewujudkan sambungan NFS"
+
+msgctxt "#37053"
+msgid "Chunk Size"
+msgstr "Saiz Ketulan"
+
+msgctxt "#37054"
+msgid "NFS Chunk Size"
+msgstr "Saiz Ketulan NFS"
+
+msgctxt "#37055"
+msgid "Data chunk size used on NFS connections"
+msgstr "Saiz ketulan data yang digunakan pada sambungan NFS"
+
+msgctxt "#37056"
+msgid "SMB Chunk Size"
+msgstr "Saiz Ketulan SMB"
+
+msgctxt "#37057"
+msgid "Data chunk size used on SMB connections"
+msgstr "Saiz ketulan data yang digunakan pada sambungan SMB"
+
+msgctxt "#37101"
+msgid "Caching"
+msgstr "Pencachean"
+
+msgctxt "#37102"
+msgid "This category contains settings that configure caching of local and network files, and internet streams."
+msgstr "Kategori ini mengandungi tetapan yang mengkonfigur pencachean fail setempat dan rangkaian, serta strim internet."
+
+msgctxt "#37103"
+msgid "Buffer Mode"
+msgstr "Mod Penimbal"
+
+msgctxt "#37104"
+msgid "Configure the media content to buffer."
+msgstr "Konfigur kandungan media yang hendak dinimbal."
+
+msgctxt "#37105"
+msgid "Memory Size"
+msgstr "Saiz Memori"
+
+msgctxt "#37106"
+msgid "The size of the memory buffer in Mbytes. Setting zero (0) forces buffering to disk, which is not recommend on flash storage devices (eMMC, SD cards, SSD)."
+msgstr "Saiz penimbal memori dalam Mbait. Menetapkan sifar (0) memaksa penimbalan ke cakera, yang tidak disyorkan pada peranti storan kilat (eMMC, kad SD, SSD)."
+
+msgctxt "#37107"
+msgid "Read Factor"
+msgstr "Faktor Baca"
+
+msgctxt "#37108"
+msgid "Determines cache fill rate in terms of avg. bitrate of stream x Read Factor. Increasing this multiple, cache fills faster. Large multiples may cause CPU spikes on some devices, saturate the connection and worsen performance.[CR][Adaptive] Uses dynamically calculated Read Factor based on cache level."
+msgstr "Menentukan kadar pengisian cache dari segi kadar bit purata strim x Faktor Baca. Dengan menambah gandaan ini, cache terisi lebih pantas. Gandaan yang besar boleh menyebabkan lonjakan CPU pada sesetengah peranti, menepukan sambungan dan menjejaskan prestasi.[CR][Adaptif] Menggunakan Faktor Baca yang dikira secara dinamik berdasarkan tahap cache."
+
+msgctxt "#37109"
+msgid "The data chunk size to use when a filesystem or protocol does not force the value, e.g. NFS will override this with its own value."
+msgstr "Saiz ketulan data yang digunakan apabila sistem fail atau protokol tidak memaksa nilai, cth. NFS akan menggantikannya dengan nilainya sendiri."
+
+msgctxt "#37110"
+msgid "No buffer"
+msgstr "Tiada penimbal"
+
+msgctxt "#37111"
+msgid "Only buffer true internet streams: HTTP, HTTPS, etc."
+msgstr "Nimbal strim internet sebenar sahaja: HTTP, HTTPS, dsb."
+
+msgctxt "#37112"
+msgid "Buffer all internet filesystems, including: FTP, WebDAV, etc."
+msgstr "Nimbal semua sistem fail internet, termasuk: FTP, WebDAV, dsb."
+
+msgctxt "#37113"
+msgid "Buffer all network filesystems, including: SMB, NFS, etc."
+msgstr "Nimbal semua sistem fail rangkaian, termasuk: SMB, NFS, dsb."
+
+msgctxt "#37114"
+msgid "Buffer all filesystems, including local files"
+msgstr "Nimbal semua sistem fail, termasuk fail setempat"
+
+msgctxt "#37115"
+msgid "Caches entire file on disk storage"
+msgstr "Cache keseluruhan fail pada storan cakera"
+
+msgctxt "#37116"
+msgid "Adaptive"
+msgstr "Adaptif"
+
+msgctxt "#37117"
+msgid "Cutoff of the analog fast-forward mode that shows every picture. Some hardware may not be able to keep up with the higher demand of the higher speeds."
+msgstr "Had mod maju laju analog yang menunjukkan setiap gambar. Sesetengah perkakasan mungkin tidak dapat mengikuti permintaan yang lebih tinggi pada kelajuan yang lebih tinggi."
+
+msgctxt "#37120"
+msgid "{0:d} Byte"
+msgstr "{0:d} Bait"
+
+msgctxt "#37121"
+msgid "{0:d} KB"
+msgstr "{0:d} KB"
+
+msgctxt "#37122"
+msgid "{0:d} MB"
+msgstr "{0:d} MB"
+
+msgctxt "#37123"
+msgid "{0:d} GB"
+msgstr "{0:d} GB"
+
+msgctxt "#37128"
+msgid "{0:d} second"
+msgstr "{0:d} saat"
+
+msgctxt "#37129"
+msgid "{0:d} seconds"
+msgstr "{0:d} saat"
+
+msgctxt "#37130"
+msgid "Audio/video queue time"
+msgstr "Masa baris gilir audio/video"
+
+msgctxt "#37131"
+msgid "Duration in seconds of audio/video queues. The duration determines the amount of data stored in memory."
+msgstr "Tempoh baris gilir audio/video dalam saat. Tempoh menentukan jumlah data yang disimpan dalam memori."
+
+msgctxt "#37132"
+msgid "Video queue maximum size"
+msgstr "Saiz maksimum baris gilir video"
+
+msgctxt "#37133"
+msgid "Limits the maximum memory usage for the video queue. The amount of memory used depends on the video bitrate and the length of the queue. If the memory limit is reached, the queue time is reduced as necessary."
+msgstr "Mengehadkan penggunaan memori maksimum untuk baris gilir video. Jumlah memori yang digunakan bergantung pada kadar bit video dan panjang baris gilir. Jika had memori dicapai, masa baris gilir dikurangkan seperlunya."
+
+msgctxt "#38074"
+msgid "Boxsets"
+msgstr "Set Kotak"
+
+msgctxt "#38075"
+msgid "* All discs"
+msgstr "* Semua cakera"
+
+msgctxt "#38076"
+msgid "Disc title"
+msgstr "Tajuk cakera"
+
+msgctxt "#38077"
+msgid "Total discs"
+msgstr "Jumlah cakera"
+
+msgctxt "#38078"
+msgid "Original year"
+msgstr "Tahun asal"
+
+msgctxt "#38079"
+msgid "Original date"
+msgstr "Tarikh asal"
+
+msgctxt "#38080"
+msgid "BPM"
+msgstr "BPM"
+
+msgctxt "#38081"
+msgid "Release status"
+msgstr "Status keluaran"
+
+msgctxt "#38082"
+msgid "Added to end of playlist"
+msgstr "Ditambah ke penghujung senarai main"
+
+msgctxt "#38083"
+msgid "Added to playlist to play next"
+msgstr "Ditambah ke senarai main untuk dimainkan berikutnya"
+
+msgctxt "#38106"
+msgid "This category contains the settings for audio / subtitles language and accessibility"
+msgstr "Kategori ini mengandungi tetapan untuk bahasa audio / sarikata dan kebolehcapaian"
+
+msgctxt "#38112"
+msgid "Automatically go to the visualisation window when audio playback starts"
+msgstr "Pergi secara automatik ke tetingkap pengvisualan apabila main balik audio bermula"
+
+msgctxt "#38113"
+msgid "This category contains the advanced settings for video playback"
+msgstr "Kategori ini mengandungi tetapan lanjutan untuk main balik video"
+
+msgctxt "#38307"
+msgid "Include artwork such as thumbnails and fanart"
+msgstr "Sertakan kerja seni seperti lakaran kenit dan fanart"
+
+msgctxt "#39004"
+msgid "This category provides access to the windows for source management and library management facilities"
+msgstr "Kategori ini menyediakan akses ke tetingkap untuk pengurusan sumber dan kemudahan pengurusan pustaka"
+
+msgctxt "#39028"
+msgid "Add-on: {0:s}[CR]Origin: {1:s}[CR]Version: {2:s}[CR]- will be uninstalled and replaced. Would you like to proceed?"
+msgstr "Tambahan: {0:s}[CR]Asal: {1:s}[CR]Versi: {2:s}[CR]- akan dinyahpasang dan diganti. Anda mahu teruskan?"
+
+msgctxt "#39029"
+msgid "Manually installed"
+msgstr "Dipasang secara manual"
+
+msgctxt "#39118"
+msgid "Share debug log"
+msgstr "Kongsi log nyahpepijat"
+
+msgctxt "#39119"
+msgid "Last modified"
+msgstr "Terakhir diubah suai"
+
+msgctxt "#39120"
+msgid "Skip filename matching for external audio tracks"
+msgstr "Langkau pemadanan nama fail untuk trek audio luaran"
+
+msgctxt "#39121"
+msgid "Library Display and Navigation"
+msgstr "Paparan dan Navigasi Pustaka"
+
+msgctxt "#39122"
+msgid "Library Information Sources"
+msgstr "Sumber Maklumat Pustaka"
+
+msgctxt "#39124"
+msgid "Verbose logging for the [B]Add-ons[/B] component"
+msgstr "Pengelogan terperinci untuk komponen [B]Tambahan[/B]"
+
+msgctxt "#39125"
+msgid "Enable tag reading in file view"
+msgstr "Benarkan pembacaan tag dalam paparan fail"
+
+msgctxt "#39126"
+msgid "Verbose logging for the [B]Bluray[/B] component"
+msgstr "Pengelogan terperinci untuk komponen [B]Bluray[/B]"
+
+msgctxt "#39127"
+msgid "Use all local image files as artwork"
+msgstr "Guna semua fail imej setempat sebagai kerja seni"
+
+msgctxt "#39128"
+msgid "All image files located alongside the media files are picked up as artwork during library scan, with the file name as the art type."
+msgstr "Semua fail imej yang terletak bersebelahan fail media diambil sebagai kerja seni semasa imbasan pustaka, dengan nama fail sebagai jenis seni."
+
+msgctxt "#39129"
+msgid "Use all remote artwork fetched by scrapers"
+msgstr "Guna semua kerja seni jauh yang diambil oleh scraper"
+
+msgctxt "#39130"
+msgid "Use the first of each art type of the remote artwork in scraper results to fill any missing art not populated with local art."
+msgstr "Guna yang pertama bagi setiap jenis seni kerja seni jauh dalam hasil scraper untuk mengisi sebarang seni yang hilang yang tidak diisi dengan seni setempat."
+
+msgctxt "#39131"
+msgid "Artist art types whitelist"
+msgstr "Senarai putih jenis seni artis"
+
+msgctxt "#39132"
+msgid "Limit the artist artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Hadkan kerja seni artis yang diambil secara setempat atau digunakan daripada hasil seni jauh scraper kepada jenis seni dalam senarai putih sahaja"
+
+msgctxt "#39133"
+msgid "Album art types whitelist"
+msgstr "Senarai putih jenis seni album"
+
+msgctxt "#39134"
+msgid "Limit the album artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Hadkan kerja seni album yang diambil secara setempat atau digunakan daripada hasil seni jauh scraper kepada jenis seni dalam senarai putih sahaja"
+
+msgctxt "#39135"
+msgid "Thumbnail image files"
+msgstr "Fail imej lakaran kenit"
+
+msgctxt "#39136"
+msgid "The names of files that contain primary artwork (thumbnails), generally square and used both full and in reduced size to visually identify a folder, artist, album or song"
+msgstr "Nama fail yang mengandungi kerja seni utama (lakaran kenit), lazimnya segi empat sama dan digunakan dalam saiz penuh dan dikecilkan untuk mengenal pasti folder, artis, album atau lagu secara visual"
+
+msgctxt "#39137"
+msgid "Artwork level"
+msgstr "Tahap kerja seni"
+
+msgctxt "#39138"
+msgid "The amount of artwork automatically selected - [Maximum] all local images and remote art; [Basic] save space on limited devices or when using a simple skin; [Custom] configured by user for detailed control; [None] no art"
+msgstr "Jumlah kerja seni yang dipilih secara automatik - [Maksimum] semua imej setempat dan seni jauh; [Asas] jimat ruang pada peranti terhad atau semasa menggunakan kulit ringkas; [Suai] dikonfigur oleh pengguna untuk kawalan terperinci; [Tiada] tiada seni"
+
+msgctxt "#39143"
+msgid "Movie art types whitelist"
+msgstr "Senarai putih jenis seni cereka"
+
+msgctxt "#39144"
+msgid "Limit the movie and movie set artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Hadkan kerja seni cereka dan set cereka yang diambil secara setempat atau digunakan daripada hasil seni jauh scraper kepada jenis seni dalam senarai putih sahaja"
+
+msgctxt "#39145"
+msgid "TV show art types whitelist"
+msgstr "Senarai putih jenis seni rancangan TV"
+
+msgctxt "#39146"
+msgid "Limit the TV show and season artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Hadkan kerja seni rancangan TV dan musim yang diambil secara setempat atau digunakan daripada hasil seni jauh scraper kepada jenis seni dalam senarai putih sahaja"
+
+msgctxt "#39147"
+msgid "Episode art types whitelist"
+msgstr "Senarai putih jenis seni episod"
+
+msgctxt "#39148"
+msgid "Limit the episode artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Hadkan kerja seni episod yang diambil secara setempat atau digunakan daripada hasil seni jauh scraper kepada jenis seni dalam senarai putih sahaja"
+
+msgctxt "#39149"
+msgid "Music video art types whitelist"
+msgstr "Senarai putih jenis seni video muzik"
+
+msgctxt "#39150"
+msgid "Limit the music video artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Hadkan kerja seni video muzik yang diambil secara setempat atau digunakan daripada hasil seni jauh scraper kepada jenis seni dalam senarai putih sahaja"
+
+msgctxt "#39153"
+msgid "Windowing system:"
+msgstr "Sistem tetingkap:"
+
+msgctxt "#39154"
+msgid "Override subtitles styles"
+msgstr "Atasi gaya sarikata"
+
+msgctxt "#39155"
+msgid "Some subtitle formats such as SSA / ASS / WebVTT can include metadata like font style, colors, size, alignments, positions, etc. you can override the styles with your customizations (please note that side effects may occur in some cases)."
+msgstr "Sesetengah format sarikata seperti SSA / ASS / WebVTT boleh memuatkan metadata seperti gaya fon, warna, saiz, penjajaran, kedudukan dsb. Anda boleh mengatasi gaya dengan penyesuaian anda (sila ambil perhatian bahawa kesan sampingan mungkin berlaku dalam sesetengah kes)."
+
+msgctxt "#39156"
+msgid "Positions"
+msgstr "Kedudukan"
+
+msgctxt "#39158"
+msgid "Styles and positions"
+msgstr "Gaya dan kedudukan"
+
+msgctxt "#39159"
+msgid "Border size"
+msgstr "Saiz sempadan"
+
+msgctxt "#39160"
+msgid "Border colour"
+msgstr "Warna sempadan"
+
+msgctxt "#39161"
+msgid "Text alignment"
+msgstr "Penjajaran teks"
+
+msgctxt "#39163"
+msgid "Center"
+msgstr "Tengah"
+
+msgctxt "#39165"
+msgid "Background type"
+msgstr "Jenis latar belakang"
+
+msgctxt "#39166"
+msgid "Shadow"
+msgstr "Bayang"
+
+msgctxt "#39167"
+msgid "Box"
+msgstr "Kotak"
+
+msgctxt "#39168"
+msgid "Square box"
+msgstr "Kotak segi empat sama"
+
+msgctxt "#39169"
+msgid "Type of background to apply to subtitles."
+msgstr "Jenis latar belakang yang dikenakan pada sarikata."
+
+msgctxt "#39170"
+msgid "Shadow size"
+msgstr "Saiz bayang"
+
+msgctxt "#39171"
+msgid "Shadow colour"
+msgstr "Warna bayang"
+
+msgctxt "#39172"
+msgid "Shadow opacity"
+msgstr "Kelegapan bayang"
+
+msgctxt "#39173"
+msgid "Blur"
+msgstr "Kabur"
+
+msgctxt "#39174"
+msgid "Display supported HDR types"
+msgstr "Jenis HDR yang disokong paparan"
+
+msgctxt "#39175"
+msgid "Building font cache in progress - please wait"
+msgstr "Membina cache fon sedang berjalan - sila tunggu"
+
+msgctxt "#39176"
+msgid "Relative volume for gui sounds"
+msgstr "Volum relatif untuk bunyi GUI"
+
+msgctxt "#39177"
+msgid "Speech to text"
+msgstr "Ucapan ke teks"
+
+msgctxt "#39178"
+msgid "Speech recognition service not available"
+msgstr "Perkhidmatan pengecaman pertuturan tidak tersedia"
+
+msgctxt "#39179"
+msgid "Listening..."
+msgstr "Mendengar..."
+
+msgctxt "#39180"
+msgid "No recognition result matched"
+msgstr "Tiada hasil pengecaman yang sepadan"
+
+msgctxt "#39181"
+msgid "Speech recognition error"
+msgstr "Ralat pengecaman pertuturan"
+
+msgctxt "#39182"
+msgid "Vertical margin"
+msgstr "Jidar menegak"
+
+msgctxt "#39183"
+msgid "Allows you to add a margin in top and bottom aligned text. Changing this setting will affect also subtitle position set with the Video calibration."
+msgstr "Membolehkan anda menambah jidar pada teks yang dijajarkan ke atas dan bawah. Menukar tetapan ini juga akan menjejaskan kedudukan sarikata yang ditetapkan dengan Penentukuran video."
+
+msgctxt "#39184"
+msgid "Current value: {0:d} (with vertical margin: {1:d})"
+msgstr "Nilai semasa: {0:d} (dengan jidar menegak: {1:d})"
+
+msgctxt "#39185"
+msgid "Insufficient permissions for speech recognition"
+msgstr "Kebenaran tidak mencukupi untuk pengecaman pertuturan"
+
+msgctxt "#39186"
+msgid "Styles for text based subtitles"
+msgstr "Gaya untuk sarikata berasaskan teks"
+
+msgctxt "#39187"
+msgid "Closed caption subtitles"
+msgstr "Sarikata kapsyen tertutup"
+
+msgctxt "#39188"
+msgid "No background"
+msgstr "Tiada latar belakang"
+
+msgctxt "#39189"
+msgid "Available only with manual subtitle position"
+msgstr "Tersedia hanya dengan kedudukan sarikata manual"
+
+msgctxt "#39190"
+msgid "[ON] The brightness of the GUI in HDR mode follows the system's setting. This affects all OSD, subtitles and graphics that are SDR in origin.[CR][OFF] Set the max brightness manually."
+msgstr "[HIDUP] Kecerahan GUI dalam mod HDR mengikut tetapan sistem. Ini menjejaskan semua OSD, sarikata dan grafik yang asalnya SDR.[CR][MATI] Tetapkan kecerahan maksimum secara manual."
+
+msgctxt "#39191"
+msgid "HDR"
+msgstr "HDR"
+
+msgctxt "#39192"
+msgid "Disable screensaver when playing audio"
+msgstr "Lumpuhkan penyelamat skrin semasa memainkan audio"
+
+msgctxt "#39193"
+msgid "If music is being played, the screensaver will never be activated"
+msgstr "Jika muzik sedang dimainkan, penyelamat skrin tidak akan diaktifkan"
+
+msgctxt "#39194"
+msgid "Enables advanced DXVA upscaler using NVIDIA \"RTX Video Super Resolution\" or \"Intel Video Super Resolution\".[CR]Used when the video source is 2560x1440 or less and the source resolution is lower than the display resolution.[CR]Only available on specific hardware: NVIDIA RTX and Intel Arc."
+msgstr "Membenarkan penskala atas DXVA lanjutan menggunakan \"RTX Video Super Resolution\" NVIDIA atau \"Intel Video Super Resolution\".[CR]Digunakan apabila sumber video ialah 2560x1440 atau kurang dan resolusi sumber lebih rendah daripada resolusi paparan.[CR]Hanya tersedia pada perkakasan tertentu: NVIDIA RTX dan Intel Arc."
+
+msgctxt "#39195"
+msgid "Enable this option for the best picture quality. Disabling reduces the load on resource-limited systems."
+msgstr "Benarkan pilihan ini untuk kualiti gambar terbaik. Melumpuhkannya mengurangkan beban pada sistem yang terhad sumber."
+
+msgctxt "#39196"
+msgid "Dolby Vision compatibility mode"
+msgstr "Mod keserasian Dolby Vision"
+
+msgctxt "#39197"
+msgid "If enabled, Dolby Vision profile 7 will be converted to profile 8.1, which is more commonly supported by devices. Enable if your device supports Dolby Vision, but has issues with some videos."
+msgstr "Jika dibenarkan, Dolby Vision profil 7 akan ditukar kepada profil 8.1, yang lebih lazim disokong oleh peranti. Benarkan jika peranti anda menyokong Dolby Vision, tetapi mempunyai masalah dengan sesetengah video."
+
+msgctxt "#39198"
+msgid "Allowed HDR dynamic metadata formats"
+msgstr "Format metadata dinamik HDR yang dibenarkan"
+
+msgctxt "#39199"
+msgid "Alters the video bitstream to remove dynamic HDR metadata. Select the HDR formats your device and display supports."
+msgstr "Mengubah aliran bit video untuk membuang metadata dinamik HDR. Pilih format HDR yang disokong oleh peranti dan paparan anda."
+
+msgctxt "#39200"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+msgctxt "#39201"
+msgid "HDR10+"
+msgstr "HDR10+"
+
+msgctxt "#39202"
+msgid "Line spacing"
+msgstr "Jarak baris"
+
+msgctxt "#39203"
+msgid "Adjust the space between lines of text. Setting a value too low may cause boxes to overlap when the \"Background type\" setting is used."
+msgstr "Laraskan ruang antara baris teks. Menetapkan nilai terlalu rendah boleh menyebabkan kotak bertindih apabila tetapan \"Jenis latar belakang\" digunakan."
+
+msgctxt "#39204"
+msgid "Set CC subtitles only for the hearing impaired"
+msgstr "Tetapkan sarikata CC untuk orang kurang pendengaran sahaja"
+
+msgctxt "#39205"
+msgid "By enabling it, CC subtitles will be labeled for the hearing impaired; this will affect the automatic selection of subtitles, which unless otherwise specified will not be displayed by default."
+msgstr "Dengan membenarkannya, sarikata CC akan dilabelkan untuk orang kurang pendengaran; ini akan menjejaskan pemilihan automatik sarikata, yang melainkan dinyatakan sebaliknya tidak akan dipaparkan secara lalai."
+
+msgctxt "#39206"
+msgid "CC"
+msgstr "CC"
+
+msgctxt "#39207"
+msgid "Use Starfish decoder"
+msgstr "Guna penyahkod Starfish"
+
+msgctxt "#39208"
+msgid "Starfish is the hardware video decoder for LG's webOS. Disable it for troubleshooting or testing."
+msgstr "Starfish ialah penyahkod video perkakasan untuk webOS LG. Lumpuhkan untuk penyelesaian masalah atau ujian."
+
+msgctxt "#39209"
+msgid "Dolby Vision: Override level 5 metadata to zero"
+msgstr "Dolby Vision: Atasi metadata tahap 5 kepada sifar"
+
+msgctxt "#39210"
+msgid "If enabled, Dolby Vision files will have level 5 (active area) metadata overridden to zero offsets. Enable if your display has issues with incorrectly cropped image in Dolby Vision playback."
+msgstr "Jika dibenarkan, fail Dolby Vision akan mempunyai metadata tahap 5 (kawasan aktif) yang diatasi kepada ofset sifar. Benarkan jika paparan anda mempunyai masalah dengan imej yang dipangkas secara salah semasa main balik Dolby Vision."
+
+msgctxt "#39211"
+msgid "Don't show subtitles matching the audio language"
+msgstr "Jangan tunjuk sarikata yang sepadan dengan bahasa audio"
+
+msgctxt "#39212"
+msgid "Do not turn on subtitles that are in the same language as the audio being played. Forced subtitles in that language are turned on instead, where the video has them."
+msgstr "Jangan hidupkan sarikata yang berbahasa sama dengan audio yang dimainkan. Sebaliknya, sarikata paksa dalam bahasa itu dihidupkan, jika video mempunyainya."
+
+msgctxt "#39213"
+msgid "Language details to display"
+msgstr "Butiran bahasa untuk dipaparkan"
+
+msgctxt "#39214"
+msgid "Which audio stream the language, codec and channel count shown against an item describe.[CR][Player][Default] The language that will normally be played.[CR][Media default] The default language for the media. If not set, then the best audio stream is shown.[CR][Best] The best audio stream as determined by codec quality and channel count."
+msgstr "Strim audio mana yang diterangkan oleh bahasa, codec dan bilangan saluran yang ditunjukkan pada sesuatu item.[CR][Pemain][Lalai] Bahasa yang biasanya akan dimainkan.[CR][Lalai media] Bahasa lalai untuk media. Jika tidak ditetapkan, strim audio terbaik ditunjukkan.[CR][Terbaik] Strim audio terbaik seperti yang ditentukan oleh kualiti codec dan bilangan saluran."
+
+msgctxt "#39215"
+msgid "Player"
+msgstr "Pemain"
+
+msgctxt "#39216"
+msgid "Media default"
+msgstr "Lalai media"
+
+msgctxt "#39217"
+msgid "Best"
+msgstr "Terbaik"
+
+msgctxt "#39218"
+msgid "Use Dolby Vision extensions"
+msgstr "Guna sambungan Dolby Vision"
+
+msgctxt "#39219"
+msgid "Use the system Dolby Vision extensions to correctly display Dolby Vision profile 5, 7 (excludes FEL reconstruction), 8 and 10 video."
+msgstr "Guna sambungan Dolby Vision sistem untuk memaparkan video Dolby Vision profil 5, 7 (tidak termasuk pembinaan semula FEL), 8 dan 10 dengan betul."
+
+msgctxt "#39900"
+msgid "{0} and {1}"
+msgstr "{0} dan {1}"
+
+msgctxt "#39901"
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+msgctxt "#39902"
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+msgctxt "#39903"
+msgid "{0}, and {1}"
+msgstr "{0}, dan {1}"
+
+msgctxt "#39910"
+msgid "{0} or {1}"
+msgstr "{0} atau {1}"
+
+msgctxt "#39911"
+msgid "{0}, or {1}"
+msgstr "{0}, atau {1}"
+
+msgctxt "#40000"
+msgid "Versions"
+msgstr "Versi"
+
+msgctxt "#40001"
+msgid "Manage versions"
+msgstr "Urus versi"
+
+msgctxt "#40002"
+msgid "Add as version to..."
+msgstr "Tambah sebagai versi kepada..."
+
+msgctxt "#40004"
+msgid "Choose type"
+msgstr "Pilih jenis"
+
+msgctxt "#40005"
+msgid "Operation not supported"
+msgstr "Operasi tidak disokong"
+
+msgctxt "#40006"
+msgid "The selected movie has multiple versions, preventing its conversion into a version of another movie. Remove the versions from the movie, rescan the libray and convert them individually."
+msgstr "Cereka yang dipilih mempunyai berbilang versi, menghalang penukarannya menjadi versi cereka lain. Buang versi daripada cereka itu, imbas semula pustaka dan tukarkannya satu persatu."
+
+msgctxt "#40007"
+msgid "The \"{0:s}\" version already exists!"
+msgstr "Versi \"{0:s}\" sudah wujud!"
+
+msgctxt "#40008"
+msgid "Different movie version found"
+msgstr "Versi cereka yang berbeza ditemui"
+
+msgctxt "#40009"
+msgid "Found a different version of the movie \"{0:s}\": {1:s}. Would you like to convert it into an additional version of the original?"
+msgstr "Menemui versi cereka \"{0:s}\" yang berbeza: {1:s}. Anda mahu menukarnya menjadi versi tambahan bagi yang asal?"
+
+msgctxt "#40010"
+msgid "video version"
+msgstr "versi video"
+
+msgctxt "#40011"
+msgid "video versions"
+msgstr "versi video"
+
+msgctxt "#40012"
+msgid "Video version"
+msgstr "Versi video"
+
+msgctxt "#40013"
+msgid "Video versions"
+msgstr "Versi video"
+
+msgctxt "#40014"
+msgid "Add version"
+msgstr "Tambah versi"
+
+msgctxt "#40015"
+msgid "Add extra"
+msgstr "Tambah ekstra"
+
+msgctxt "#40016"
+msgid "The selected video already is the \"{0:s}\" version of the movie."
+msgstr "Video yang dipilih sudah menjadi versi \"{0:s}\" bagi cereka itu."
+
+msgctxt "#40017"
+msgid "The selected video is the \"{0:s}\" version of the movie \"{1:s}\". Would you like to move the version to this movie?"
+msgstr "Video yang dipilih ialah versi \"{0:s}\" bagi cereka \"{1:s}\". Anda mahu mengalihkan versi itu ke cereka ini?"
+
+msgctxt "#40018"
+msgid "Remove video version"
+msgstr "Buang versi video"
+
+msgctxt "#40019"
+msgid "The default version of a movie cannot be removed. Set a different default version and try again."
+msgstr "Versi lalai sesebuah cereka tidak boleh dibuang. Tetapkan versi lalai yang lain dan cuba lagi."
+
+msgctxt "#40020"
+msgid "Are you sure to remove version \"{0:s}\" from the library?"
+msgstr "Anda pasti mahu membuang versi \"{0:s}\" daripada pustaka?"
+
+msgctxt "#40021"
+msgid "Would you really like to remove '{0:s}' and all its versions from the library?"
+msgstr "Anda benar-benar mahu membuang '{0:s}' dan semua versinya daripada pustaka?"
+
+msgctxt "#40022"
+msgid "Manage {0:s}"
+msgstr "Urus {0:s}"
+
+msgctxt "#40023"
+msgid "Set as default"
+msgstr "Tetapkan sebagai lalai"
+
+msgctxt "#40024"
+msgid "Versions Manager: {0:s}"
+msgstr "Pengurus Versi: {0:s}"
+
+msgctxt "#40025"
+msgid "Extras Manager: {0:s}"
+msgstr "Pengurus Ekstra: {0:s}"
+
+msgctxt "#40026"
+msgid "The selected video already is the \"{0:s}\" extra of the movie."
+msgstr "Video yang dipilih sudah menjadi ekstra \"{0:s}\" bagi cereka itu."
+
+msgctxt "#40027"
+msgid "The selected video is the \"{0:s}\" extra of the movie \"{1:s}\". Would you like to move the extra to this movie?"
+msgstr "Video yang dipilih ialah ekstra \"{0:s}\" bagi cereka \"{1:s}\". Anda mahu mengalihkan ekstra itu ke cereka ini?"
+
+msgctxt "#40029"
+msgid "Browse library"
+msgstr "Semak imbas pustaka"
+
+msgctxt "#40030"
+msgid "Select movie to add as a version"
+msgstr "Pilih cereka untuk ditambah sebagai versi"
+
+msgctxt "#40031"
+msgid "No other movies found in the library."
+msgstr "Tiada cereka lain ditemui dalam pustaka."
+
+msgctxt "#40032"
+msgid "No similar movies were found in the library."
+msgstr "Tiada cereka serupa ditemui dalam pustaka."
+
+msgctxt "#40033"
+msgid "Add another version from this disc?"
+msgstr "Tambah versi lain daripada cakera ini?"
+
+msgctxt "#40034"
+msgid "The default version of a movie with multiple versions cannot be added as an extra to another movie. Please move or remove the other versions first."
+msgstr "Versi lalai sesebuah cereka yang mempunyai berbilang versi tidak boleh ditambah sebagai ekstra kepada cereka lain. Sila alihkan atau buang versi yang lain dahulu."
+
+msgctxt "#40035"
+msgid "You are about to convert a movie extra into a movie version. Are you sure?"
+msgstr "Anda akan menukar ekstra cereka menjadi versi cereka. Anda pasti?"
+
+msgctxt "#40036"
+msgid "You are about to convert a movie version into a movie extra. Are you sure?"
+msgstr "Anda akan menukar versi cereka menjadi ekstra cereka. Anda pasti?"
+
+msgctxt "#40037"
+msgid "The movie to be added has multiple versions.[CR]The type of the default version will be selected in the next dialog. The other versions will keep their current type.[CR]Do you want to continue?"
+msgstr "Cereka yang hendak ditambah mempunyai berbilang versi.[CR]Jenis versi lalai akan dipilih dalam dialog seterusnya. Versi yang lain akan mengekalkan jenisnya sekarang.[CR]Anda mahu teruskan?"
+
+msgctxt "#40038"
+msgid "The default version of a movie with multiple versions cannot be added to another movie. Please move or remove the other versions first."
+msgstr "Versi lalai sesebuah cereka yang mempunyai berbilang versi tidak boleh ditambah kepada cereka lain. Sila alihkan atau buang versi yang lain dahulu."
+
+msgctxt "#40039"
+msgid "Remove video extra"
+msgstr "Buang ekstra video"
+
+msgctxt "#40040"
+msgid "Are you sure to remove the extra \"{0:s}\"?"
+msgstr "Anda pasti mahu membuang ekstra \"{0:s}\"?"
+
+msgctxt "#40041"
+msgid "Assign playlist to current movie version?"
+msgstr "Umpukkan senarai main kepada versi cereka semasa?"
+
+msgctxt "#40042"
+msgid "Found a different version of the movie \"{0:s}\" in playlist {1:s} of {2:s} - length {3:s}. Would you like to convert it into an additional version of the original?"
+msgstr "Menemui versi cereka \"{0:s}\" yang berbeza dalam senarai main {1:s} bagi {2:s} - panjang {3:s}. Anda mahu menukarnya menjadi versi tambahan bagi yang asal?"
+
+msgctxt "#40043"
+msgid "Ungroup video version"
+msgstr "Nyahkumpul versi video"
+
+msgctxt "#40044"
+msgid "The default version of a movie cannot be ungrouped. Set a different default version and try again."
+msgstr "Versi lalai sesebuah cereka tidak boleh dinyahkumpulkan. Tetapkan versi lalai yang lain dan cuba lagi."
+
+msgctxt "#40045"
+msgid "Are you sure to ungroup version \"{0:s}\"?[CR]It will be turned into a library movie entry."
+msgstr "Anda pasti mahu menyahkumpulkan versi \"{0:s}\"?[CR]Ia akan ditukar menjadi entri cereka pustaka."
+
+msgctxt "#40046"
+msgid "Ungroup"
+msgstr "Nyahkumpul"
+
+msgctxt "#40047"
+msgid "This playlist already belongs to another version of this movie."
+msgstr "Senarai main ini sudah menjadi milik versi lain bagi cereka ini."
+
+msgctxt "#40048"
+msgid "The selected playlist is already assigned to another episode. Reassign it?"
+msgstr "Senarai main yang dipilih sudah diumpukkan kepada episod lain. Umpuk semula?"
+
+msgctxt "#40049"
+msgid "The selected playlist is already assigned to another movie version. Reassign it?"
+msgstr "Senarai main yang dipilih sudah diumpukkan kepada versi cereka lain. Umpuk semula?"
+
+msgctxt "#40050"
+msgid "The selected playlist is shared by several episodes. Use it for this item as well?"
+msgstr "Senarai main yang dipilih dikongsi oleh beberapa episod. Gunakannya untuk item ini juga?"
+
+msgctxt "#40051"
+msgid "This playlist is still in use by another movie version and could not be reassigned."
+msgstr "Senarai main ini masih digunakan oleh versi cereka lain dan tidak dapat diumpuk semula."
+
+msgctxt "#40202"
+msgid "Ignore different video versions on scan"
+msgstr "Abaikan versi video yang berbeza semasa imbasan"
+
+msgctxt "#40203"
+msgid "Select the scanner action for different versions of a video.[CR][Off] Add versions of a video to the library as separate entries.[CR][Ask] Prompt if different versions should be added separately or grouped with the original.[CR][Auto] Automatically create and group the additional versions with the original."
+msgstr "Pilih tindakan pengimbas untuk versi video yang berbeza.[CR][Dimatikan] Tambah versi sesebuah video ke pustaka sebagai entri berasingan.[CR][Tanya] Tanya jika versi yang berbeza patut ditambah secara berasingan atau dikumpulkan dengan yang asal.[CR][Auto] Cipta dan kumpulkan versi tambahan dengan yang asal secara automatik."
+
+msgctxt "#40204"
+msgid "Ignore video extras on scan"
+msgstr "Abaikan ekstra video semasa imbasan"
+
+msgctxt "#40205"
+msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Pilih tindakan pengimbas untuk ekstra video dalam folder \"extras\".[CR][Dibenarkan] Imbas ekstra video seperti video biasa.[CR][Dilumpuhkan] Tambah ekstra video ke pustaka untuk video yang berkaitan."
+
+msgctxt "#40209"
+msgid "Assets"
+msgstr "Aset"
+
+msgctxt "#40210"
+msgid "Versions"
+msgstr "Versi"
+
+msgctxt "#40211"
+msgid "Extras"
+msgstr "Ekstra"
+
+msgctxt "#40212"
+msgid "Synchronize volume level to remote UPnP players"
+msgstr "Selaraskan tahap volum ke pemain UPnP jauh"
+
+msgctxt "#40213"
+msgid "If selected the remote player volume level will be synchronized with the volume of this application.[CR]Warning: Global system volume level may be different than the application volume level - they are controlled independently.[CR]This may lead the remote player to be set to 100% volume level if the application has 100% volume level but the overall system volume level is smaller."
+msgstr "Jika dipilih, tahap volum pemain jauh akan diselaraskan dengan volum aplikasi ini.[CR]Amaran: Tahap volum sistem global mungkin berbeza daripada tahap volum aplikasi - kedua-duanya dikawal secara bebas.[CR]Ini boleh menyebabkan pemain jauh ditetapkan pada tahap volum 100% jika aplikasi berada pada tahap volum 100% tetapi tahap volum sistem keseluruhan lebih kecil."
+
+msgctxt "#40215"
+msgid "Choose version type"
+msgstr "Pilih jenis versi"
+
+msgctxt "#40216"
+msgid "New type..."
+msgstr "Jenis baharu..."
+
+msgctxt "#40217"
+msgid "New version type"
+msgstr "Jenis versi baharu"
+
+msgctxt "#40218"
+msgid "Choose extra name"
+msgstr "Pilih nama ekstra"
+
+msgctxt "#40219"
+msgid "New name..."
+msgstr "Nama baharu..."
+
+msgctxt "#40220"
+msgid "New extra name"
+msgstr "Nama ekstra baharu"
+
+msgctxt "#40222"
+msgid "Group the different versions of videos"
+msgstr "Kumpulkan versi video yang berbeza"
+
+msgctxt "#40223"
+msgid "Make the most recent version the default version"
+msgstr "Jadikan versi terkini sebagai versi lalai"
+
+msgctxt "#40224"
+msgid "Make the most recently scanned version of a movie the movie's default version.[CR]Helps identify new movie versions as recently added and locate them when the \"Unwatched\" filter of the library is turned on."
+msgstr "Jadikan versi cereka yang terakhir diimbas sebagai versi lalai cereka itu.[CR]Membantu mengenal pasti versi cereka baharu sebagai ditambah baru-baru ini dan mencarinya apabila penapis \"Belum Ditonton\" pustaka dihidupkan."
+
+msgctxt "#40225"
+msgid "Retrieve art"
+msgstr "Dapatkan seni"
+
+msgctxt "#40226"
+msgid "Determines whether art is retrieved synchronously during scrape or in the background afterwards.[CR][During scrape] Art is retrieved synchronously during scrape. This significantly extends time taken to scrape.[CR][After scrape][Default] Art is retrieved in the background after scrape. Actor thumbnails may take a while to appear."
+msgstr "Menentukan sama ada seni diambil secara segerak semasa scrape atau di latar belakang selepas itu.[CR][Semasa scrape] Seni diambil secara segerak semasa scrape. Ini memanjangkan masa scrape dengan ketara.[CR][Selepas scrape][Lalai] Seni diambil di latar belakang selepas scrape. Lakaran kenit pelakon mungkin mengambil sedikit masa untuk muncul."
+
+msgctxt "#40227"
+msgid "During scrape"
+msgstr "Semasa scrape"
+
+msgctxt "#40228"
+msgid "After scrape"
+msgstr "Selepas scrape"
+
+msgctxt "#40229"
+msgid "Flatten movie versions"
+msgstr "Ratakan versi cereka"
+
+msgctxt "#40230"
+msgid "Turn on to show individual versions in the movies view, turn off to group them"
+msgstr "Hidupkan untuk menunjukkan setiap versi dalam paparan cereka, matikan untuk mengumpulkannya"
+
+msgctxt "#40400"
+msgid "Standard Edition"
+msgstr "Edisi Standard"
+
+msgctxt "#40401"
+msgid "Extended Edition"
+msgstr "Edisi Lanjutan"
+
+msgctxt "#40402"
+msgid "Unrated Version"
+msgstr "Versi Tanpa Penarafan"
+
+msgctxt "#40403"
+msgid "Uncut Version"
+msgstr "Versi Tanpa Potongan"
+
+msgctxt "#40404"
+msgid "Remastered Version"
+msgstr "Versi Diperbaharui"
+
+msgctxt "#40406"
+msgid "Theatrical Cut"
+msgstr "Potongan Pawagam"
+
+msgctxt "#40407"
+msgid "Director's Cut"
+msgstr "Potongan Pengarah"
+
+msgctxt "#40408"
+msgid "Special Edition"
+msgstr "Edisi Istimewa"
+
+msgctxt "#40409"
+msgid "Limited Edition"
+msgstr "Edisi Terhad"
+
+msgctxt "#40410"
+msgid "Complete Edition"
+msgstr "Edisi Lengkap"
+
+msgctxt "#40411"
+msgid "The Final Cut"
+msgstr "Potongan Terakhir"
+
+msgctxt "#40412"
+msgid "Super Duper Cut"
+msgstr "Potongan Super Duper"
+
+msgctxt "#40413"
+msgid "Collector's Edition"
+msgstr "Edisi Pengumpul"
+
+msgctxt "#40414"
+msgid "Ultimate Collector's Edition"
+msgstr "Edisi Pengumpul Muktamad"
+
+msgctxt "#40415"
+msgid "Criterion Collection Edition"
+msgstr "Edisi Criterion Collection"
+
+msgctxt "#40416"
+msgid "Fan Edit"
+msgstr "Suntingan Peminat"
+
+msgctxt "#40417"
+msgid "Black and White Edition"
+msgstr "Edisi Hitam Putih"
+
+msgctxt "#40431"
+msgid "10th Anniversary Edition"
+msgstr "Edisi Ulang Tahun ke-10"
+
+msgctxt "#40432"
+msgid "20th Anniversary Edition"
+msgstr "Edisi Ulang Tahun ke-20"
+
+msgctxt "#40433"
+msgid "25th Anniversary Edition"
+msgstr "Edisi Ulang Tahun ke-25"
+
+msgctxt "#40434"
+msgid "30th Anniversary Edition"
+msgstr "Edisi Ulang Tahun ke-30"
+
+msgctxt "#40435"
+msgid "40th Anniversary Edition"
+msgstr "Edisi Ulang Tahun ke-40"
+
+msgctxt "#40436"
+msgid "50th Anniversary Edition"
+msgstr "Edisi Ulang Tahun ke-50"
+
+msgctxt "#40801"
+msgid "Confirm file deletion"
+msgstr "Sahkan pemadaman fail"
+
+msgctxt "#40802"
+msgid "If enabled, a confirmation dialog will be displayed when files shall be deleted. If disabled, files will be deleted without user confirmation."
+msgstr "Jika dibenarkan, dialog pengesahan akan dipaparkan apabila fail hendak dipadam. Jika dilumpuhkan, fail akan dipadam tanpa pengesahan pengguna."
+
+msgctxt "#40803"
+msgid "Monitor change may require restart."
+msgstr "Perubahan monitor mungkin memerlukan mula semula."
+
+msgctxt "#40804"
+msgid "{0:.1f} dB"
+msgstr "{0:.1f} dB"
