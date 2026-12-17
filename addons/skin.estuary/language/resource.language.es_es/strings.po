@@ -1644,7 +1644,7 @@ msgstr "Desentrelazado"
 #. Row: the bitrate read, during playback
 msgctxt "#51812"
 msgid "Bitrate now"
-msgstr "Tasa de bits actual"
+msgstr "Bitrate actual"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row: the number of channels of the audio
@@ -6902,7 +6902,7 @@ msgstr "Cómo llega un vídeo 3D a tu pantalla. Igual que la película, el valor
 #. Hades, in the row "Bitrate now" of the player information, after the bitrate now: the average bitrate of the whole file (its size over its length: the video, the sound and the rest), followed by its value in Mb/s ("24.0 Mb/s, file average 30.1 Mb/s")
 msgctxt "#55533"
 msgid "file average"
-msgstr "media del archivo"
+msgstr "media"
 
 #: system/settings/settings.xml
 #. Hades: label of setting "subtitles.hadesspeechsync" (Player > Subtitles) and of its toggle for one video in the subtitle settings of the player (core #63600)
