@@ -61,6 +61,9 @@ public:
   bool IsHdrComposite() const override { return m_guiCompositing; }
 #ifdef HAVE_DVBRIDGE
   static bool DVBridgeRequested(const VideoPicture* picture);
+  //! Whether the configured video renderer draws its pictures natively; set before its output
+  //! transition. Only then does the output use the 8-bit transport format.
+  void SetDVBridgeRendererNative(bool native) { m_dvRendererNative = native; }
   bool BeginDVBridge();
   void SetDVBridgeOverlays(bool visible) { m_dvOverlays = visible; }
   bool DVBridgeCaptured() const { return m_dvState.Captured(); }
@@ -117,6 +120,7 @@ private:
 #ifdef HAVE_DVBRIDGE
   std::unique_ptr<CDVBridgeGLES> m_dvBridge;
   CDVBridgeState m_dvState;
+  std::atomic<bool> m_dvRendererNative{false};
   bool m_dvFrame = false;
   double m_dvFramePts = DVD_NOPTS_VALUE; //!< picture prepared by RenderDVBridge()
   bool m_dvOverlays = true;
