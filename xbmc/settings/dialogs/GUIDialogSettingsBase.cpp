@@ -593,6 +593,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
            CGUIUtils::GetHadesString(39952, 31916);
 #endif
   // HDR where RGB would be 8 bits: label, help, values
+  // Hades: Dolby Vision Low-Latency
+  if (labelId == 39870 || labelId == 39871)
+    return CGUIUtils::GetHadesString(labelId, 31920 + (labelId - 39870));
   if (labelId >= 39848 && labelId <= 39851)
     return CGUIUtils::GetHadesString(labelId, 31980 + (labelId - 39848));
   // native output, and Dolby Vision as HDR10 mapped to the display: labels, help, values

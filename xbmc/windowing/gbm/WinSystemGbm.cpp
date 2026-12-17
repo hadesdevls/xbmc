@@ -1197,7 +1197,10 @@ auto DVCapabilities(const KODI::UTILS::CDisplayInfo* info)
                          info && info->SupportsStandardDolbyVision(),
                          info ? info->StandardDolbyVisionVersion() : 0u,
                          info && info->SupportsStandardDolbyVision2160p60(),
-                         info && info->SupportsRGBQuantizationSelection());
+                         info && info->SupportsRGBQuantizationSelection(),
+                         // Hades: Dolby Vision Low-Latency, and the display it maps to
+                         info && info->SupportsLowLatencyDolbyVisionOnly(),
+                         info ? info->GetDolbyVideoBlock().targetMaxPq : 0u);
 }
 } // namespace
 
@@ -1211,6 +1214,8 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
   auto backend = CDVBridgeState::Backend::NONE;
   // (Hades: the code of the failure, where the driver said why it refused)
   std::string failedCode;
+  // Hades: Dolby Vision Low-Latency, where the display offers no other and it is turned on
+  const bool lowLatency = NativeDVLowLatency();
   if (DVTurnedOff())
   {
     // Hades: the user's own choice, before anything of the display
@@ -1243,7 +1248,15 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
              "a version 1 block for the HDMI 1.4b vendor InfoFrame or with display management "
              "before version 4), which native output does not implement";
   }
-  else if (!info || !info->SupportsStandardDolbyVision())
+  else if (info && !info->SupportsStandardDolbyVision() &&
+           info->SupportsLowLatencyDolbyVisionOnly() && !lowLatency)
+  {
+    // Hades: Low-Latency would be there, and the user has not turned it on
+    code = "lloff";
+    reason = "the display offers Dolby Vision Low-Latency only (a TV input in its game mode), which "
+             "is turned off in the settings (System > Display)";
+  }
+  else if (!info || !(info->SupportsStandardDolbyVision() || lowLatency))
   {
     code = "display";
     reason = "the display does not advertise Dolby Vision Standard";
@@ -1279,17 +1292,27 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
     code = "output";
     reason = "the output driver has no Dolby Vision backend";
   }
+  else if (lowLatency && !CDVBridgeState::SupportsLowLatency(*connector))
+  {
+    // Hades: a kernel or NVIDIA module without Low-Latency over the tunnel
+    code = "lldriver";
+    reason = "the output driver cannot send Dolby Vision Low-Latency (it has no "
+             "DVBRIDGE_DV_LOW_LATENCY_LAB or NV_HDMI_DV_LOW_LATENCY)";
+  }
   // (Hades: i915/xe take the Dolby Vision blocks of the rule of SupportsStandardDolbyVision() since
   // linux-9965, as amdgpu does: no more "driveredid" here for them. The code still comes from
   // the driver when it refuses for its EDID: DVBRIDGE::REFUSED::Code().)
-  else if (backend == CDVBridgeState::Backend::NVIDIA &&
+  // (Hades: not for Low-Latency, whose AVI InfoFrame says YCbCr 4:2:2 in the limited range)
+  else if (!lowLatency && backend == CDVBridgeState::Backend::NVIDIA &&
            !info->SupportsRGBQuantizationSelection())
   {
     code = "range";
     reason = "the display cannot select the RGB range (VCDB QS), needed with NVIDIA";
   }
-  else if (!info->SupportsStandardDolbyVision2160p60() && mode &&
-           DVBRIDGE::TransportRateNeeds2160p60(ModeRate(*mode)) && (!anyMode || RefreshRateFixed()))
+  else if (!(lowLatency ? info->SupportsLowLatencyDolbyVision2160p60()
+                          : info->SupportsStandardDolbyVision2160p60()) &&
+           mode && DVBRIDGE::TransportRateNeeds2160p60(ModeRate(*mode)) &&
+           (!anyMode || RefreshRateFixed()))
   {
     // Also when the mode is another one for this reason (no 3840x2160 mode is chosen above 30 Hz
     // for such a display), and before a video when the refresh rate is not adjusted to it.
@@ -1337,7 +1360,10 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
                    (backend == CDVBridgeState::Backend::NVIDIA && connector->GetType() == "DP"
                         ? ", on a dual-mode DisplayPort connector that the graphics card drives "
                           "as HDMI (NV_DUAL_MODE_TMDS is 1)"
-                        : "");
+                        : "") +
+                   (lowLatency ? ", as Dolby Vision Low-Latency (the display offers no other), the "
+                                 "picture mapped to the display by LibreELEC Hades"
+                               : "");
   {
     std::unique_lock lock(m_dvOutputStatusLock);
     m_dvOutputReason = code;
@@ -1385,6 +1411,37 @@ bool CWinSystemGbm::DVTurnedOff() const
   return off > 0;
 }
 
+bool CWinSystemGbm::DVLowLatencyOn() const
+{
+  int on = m_dvLowLatencyOn;
+  if (on < 0)
+  {
+    // not read yet (no video has started): as the setting says now (off where it is not there)
+    const auto component = CServiceBroker::GetSettingsComponent();
+    const auto settings = component ? component->GetSettings() : nullptr;
+    on = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVLOWLATENCY) &&
+                 settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDVLOWLATENCY)
+             ? 1
+             : 0;
+    if (settings)
+      m_dvLowLatencyOn = on;
+  }
+  return on > 0;
+}
+
+bool CWinSystemGbm::NativeDVLowLatency() const
+{
+  const auto info = DVDisplayInfo();
+  return info && !info->SupportsStandardDolbyVision() && info->SupportsLowLatencyDolbyVisionOnly() &&
+         DVLowLatencyOn();
+}
+
+KODI::UTILS::DolbyVideoBlock CWinSystemGbm::DVDolbyVideoBlock() const
+{
+  const auto info = DVDisplayInfo();
+  return info ? info->GetDolbyVideoBlock() : UTILS::DolbyVideoBlock{};
+}
+
 std::string CWinSystemGbm::NativeDVOutputReason() const
 {
   if (DVTurnedOff())
@@ -1425,7 +1482,10 @@ std::string CWinSystemGbm::DisplayModel() const
 bool CWinSystemGbm::NativeDVTakesRate(double refresh) const
 {
   const auto info = DVDisplayInfo();
-  return !info || info->SupportsStandardDolbyVision2160p60() ||
+  // (Hades: of the Low-Latency mode where that is what native output sends)
+  return !info ||
+         (NativeDVLowLatency() ? info->SupportsLowLatencyDolbyVision2160p60()
+                               : info->SupportsStandardDolbyVision2160p60()) ||
          !DVBRIDGE::TransportRateNeeds2160p60(refresh);
 }
 
@@ -1475,6 +1535,15 @@ bool CWinSystemGbm::DVNewVideo()
     if (now != before)
       CLog::Log(LOGINFO, "DVBridge: native Dolby Vision output is {} in the settings",
                 now ? "turned off" : "turned on");
+  }
+  // Hades: and Dolby Vision Low-Latency
+  {
+    const bool before = m_dvLowLatencyOn > 0;
+    m_dvLowLatencyOn = -1;
+    const bool now = DVLowLatencyOn();
+    if (now != before)
+      CLog::Log(LOGINFO, "DVBridge: Dolby Vision Low-Latency is {} in the settings",
+                now ? "turned on" : "turned off");
   }
   // what native output does not depend on may have changed too, which the caller is told
   bool another = false;
@@ -1527,11 +1596,20 @@ void CWinSystemGbm::DVStreamWithoutNativeOutput()
   const unsigned int generation = m_dvDisplayGeneration;
   if (m_dvLowLatencyTold.exchange(generation) == generation)
     return;
-  CLog::Log(LOGINFO, "DVBridge: the display offers Dolby Vision Low-Latency only (a TV input in its "
-                     "game mode, or a display that has no other form); the user is told why, and "
-                     "what to turn off where game settings cause it");
-  CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Warning, "Dolby Vision",
-                                        CGUIUtils::GetHadesString(39999, 31689), 15000);
+  // Hades: and, where the driver can send Low-Latency and it is not turned on, that it can be (turned on, it
+  // did not work: the way of before is the one left)
+  auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+  const bool lowLatency =
+      !DVLowLatencyOn() && connector && CDVBridgeState::SupportsLowLatency(*connector);
+  CLog::Log(LOGINFO,
+            "DVBridge: the display offers Dolby Vision Low-Latency only (a TV input in its game "
+            "mode, or a display that has no other form); the user is told why, and what to turn "
+            "off where game settings cause it{}",
+            lowLatency ? ", and that Low-Latency can be turned on" : "");
+  CGUIDialogKaiToast::QueueNotification(
+      CGUIDialogKaiToast::Warning, "Dolby Vision",
+      lowLatency ? CGUIUtils::GetHadesString(39872, 31922) : CGUIUtils::GetHadesString(39999, 31689),
+      15000);
 }
 
 bool CWinSystemGbm::CheckDisplayChange(bool& another)

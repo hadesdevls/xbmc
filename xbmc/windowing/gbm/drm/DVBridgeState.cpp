@@ -17,6 +17,10 @@ namespace
 // bytes the Intel backend's kernel packs (hdmi_dolby_vendor_infoframe_pack); nvidia-drm adds
 // the InfoFrame header (type 0x81, version 1, length 27) and the checksum.
 constexpr uint8_t DOLBY_VSIF_PAYLOAD[27] = {0x46, 0xD0, 0x00, 0x02};
+// Hades: ... and with the low-latency bit as well, for Dolby Vision Low-Latency (what the Amlogic HDMI
+// transmitter sends for it, hdmitx_set_vsif_pkt()); nvidia-drm takes it only with
+// NV_HDMI_DV_LOW_LATENCY, and NVKMS then sends the AVI InfoFrame of YCbCr 4:2:2 with it
+constexpr uint8_t DOLBY_VSIF_PAYLOAD_LOW_LATENCY[27] = {0x46, 0xD0, 0x00, 0x03};
 
 // 1.0 in the S31.32 fixed point of NV_PLANE_DEGAMMA_MULTIPLIER and NV_CRTC_REGAMMA_DIVISOR.
 constexpr uint64_t NV_S31_32_ONE = uint64_t{1} << 32;
@@ -39,14 +43,30 @@ CDVBridgeState::Backend CDVBridgeState::GetBackend(CDRMConnector& connector)
   return Backend::NONE;
 }
 
+bool CDVBridgeState::SupportsLowLatency(CDRMConnector& connector)
+{
+  switch (GetBackend(connector))
+  {
+    case Backend::KERNEL:
+      return connector.SupportsProperty("DVBRIDGE_DV_LOW_LATENCY_LAB");
+    case Backend::NVIDIA:
+      return connector.SupportsProperty("NV_HDMI_DV_LOW_LATENCY");
+    default:
+      return false;
+  }
+}
+
 void CDVBridgeState::ClearLeftover(CDRMAtomic& drm)
 {
   auto* connector = drm.GetConnector();
   if (!connector)
     return;
   // Only when a transport signal proves it: otherwise nothing here is touched.
-  const bool kernel = connector->GetPropertyValue("DVBRIDGE_DV_STANDARD_LAB").value_or(0) != 0;
-  const bool nvidia = connector->GetPropertyValue("NV_HDMI_VSIF_METADATA").value_or(0) != 0;
+  // (Hades: and the Low-Latency of either, which goes with them)
+  const bool kernel = connector->GetPropertyValue("DVBRIDGE_DV_STANDARD_LAB").value_or(0) != 0 ||
+                      connector->GetPropertyValue("DVBRIDGE_DV_LOW_LATENCY_LAB").value_or(0) != 0;
+  const bool nvidia = connector->GetPropertyValue("NV_HDMI_VSIF_METADATA").value_or(0) != 0 ||
+                      connector->GetPropertyValue("NV_HDMI_DV_LOW_LATENCY").value_or(0) != 0;
   if (!kernel && !nvidia)
     return;
   // (On nvidia-drm it may also be the vendor InfoFrame of Kodi's 3D output, which uses the same
@@ -58,8 +78,13 @@ void CDVBridgeState::ClearLeftover(CDRMAtomic& drm)
                    : "an HDMI vendor InfoFrame (native Dolby Vision output, or 3D output)");
   if (kernel)
     drm.AddProperty(connector, "DVBRIDGE_DV_STANDARD_LAB", 0);
+  if (kernel && connector->SupportsProperty("DVBRIDGE_DV_LOW_LATENCY_LAB"))
+    drm.AddProperty(connector, "DVBRIDGE_DV_LOW_LATENCY_LAB", 0);
   if (nvidia)
     drm.AddProperty(connector, "NV_HDMI_VSIF_METADATA", 0);
+  // (both in the one commit: nvidia-drm takes neither without the other)
+  if (nvidia && connector->SupportsProperty("NV_HDMI_DV_LOW_LATENCY"))
+    drm.AddProperty(connector, "NV_HDMI_DV_LOW_LATENCY", 0);
   // The transport limited the link to 8 bpc without dither; the ordinary output sets neither.
   if (auto limits = connector->GetRangePropertyLimits("max bpc"))
     drm.AddProperty(connector, "max bpc", limits->second);
@@ -80,7 +105,7 @@ void CDVBridgeState::ClearLeftover(CDRMAtomic& drm)
   }
 }
 
-bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif)
+bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif, bool lowLatency)
 {
   // Hades: what stands in the way is said (CaptureFailure()); nothing else changes with it
   m_captureFailure.clear();
@@ -101,6 +126,9 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif)
   const Backend backend = GetBackend(*connector);
   if (backend == Backend::NONE)
     return fail("the connector has no Dolby Vision backend");
+  // Hades: Low-Latency only where the backend has it (fail closed: no other signal instead)
+  if (lowLatency && !SupportsLowLatency(*connector))
+    return fail("the driver of the connector cannot send Dolby Vision Low-Latency");
   if (backend == Backend::KERNEL && connector->GetPropertyValue("DVBRIDGE_DV_STANDARD_LAB") != 0)
     return fail("DVBRIDGE_DV_STANDARD_LAB is set on the connector already");
   // Nothing else may already be sending its own HDMI vendor InfoFrame through the property.
@@ -155,6 +183,8 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif)
     // amdgpu_dm_dvbridge_check_connector()), and without the property there can be none. Every
     // other property of the transport is still required.
     if (!save(connector, "DVBRIDGE_DV_STANDARD_LAB", 1, true, false) ||
+        // Hades: the tunnel carries Low-Latency (linux-9975 to 9977)
+        (lowLatency && !save(connector, "DVBRIDGE_DV_LOW_LATENCY_LAB", 1, true, false)) ||
         !save(connector, "HDR_OUTPUT_METADATA", 0, false, true) ||
         !save(connector, "max bpc", 8, true, false) ||
         !save(connector, "Broadcast RGB", 0, true, false, "Full") ||
@@ -168,7 +198,8 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif)
   }
   else
   {
-    CDRMPropertyBlob vsif(drm.GetFileDescriptor(), DOLBY_VSIF_PAYLOAD, sizeof(DOLBY_VSIF_PAYLOAD));
+    const uint8_t* payload = lowLatency ? DOLBY_VSIF_PAYLOAD_LOW_LATENCY : DOLBY_VSIF_PAYLOAD;
+    CDRMPropertyBlob vsif(drm.GetFileDescriptor(), payload, sizeof(DOLBY_VSIF_PAYLOAD));
     if (!vsif.IsValid())
       return fail("the blob of the Dolby vendor InfoFrame could not be made");
     if (!save(connector, "NV_HDMI_VSIF_METADATA", vsif.Get(), true, true))
@@ -183,7 +214,9 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif)
 
     // No "Broadcast RGB" on nvidia-drm: RGB output is full range by default, and the AVI
     // InfoFrame says so when the sink can select the RGB range (checked from the EDID).
-    if (!save(connector, "HDR_OUTPUT_METADATA", 0, true, true) ||
+    // (Hades: with Low-Latency, NVKMS says YCbCr 4:2:2 there instead, nvidia-open-kernel-modules-9030)
+    if ((lowLatency && !save(connector, "NV_HDMI_DV_LOW_LATENCY", 1, true, false)) ||
+        !save(connector, "HDR_OUTPUT_METADATA", 0, true, true) ||
         !save(connector, "max bpc", 8, true, false) ||
         !save(connector, "dithering mode", 0, true, false, "off") ||
         !save(connector, "Colorspace", 0, true, false, "Default") ||
@@ -240,13 +273,16 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif)
   m_saved = std::move(saved);
   m_owner = &drm;
   m_backend = backend;
+  m_lowLatency = lowLatency;
   // Hades: what the driver said of an earlier native output is not about this one
   drm.ClearDVRefused();
   for (const auto& property : m_saved)
     CLog::Log(LOGDEBUG, "DVBridge: capture object={} property={} original={} transport={}",
               property.object->GetId(), property.name, property.original, property.transport);
-  CLog::Log(LOGDEBUG, "DVBridge: output state captured connector={} crtc={} plane={} properties={}",
-            connector->GetId(), crtc->GetId(), plane->GetId(), m_saved.size());
+  CLog::Log(LOGDEBUG,
+            "DVBridge: output state captured connector={} crtc={} plane={} properties={} "
+            "low_latency={}",
+            connector->GetId(), crtc->GetId(), plane->GetId(), m_saved.size(), lowLatency);
   return true;
 }
 
