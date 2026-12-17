@@ -1124,25 +1124,30 @@ double CDVDDemuxFFmpeg::ConvertTimestamp(int64_t pts, int den, int num)
 }
 
 #ifdef HAVE_DVBRIDGE
-// The transport stream of a UHD Blu-ray carries Dolby Vision profile 7 in two video tracks, which
-// libavformat puts in a stream group. Without this the player opens the first one, the base
-// layer, and plays HDR10. Called while the streams are made, when the program that plays is known
-// and before its streams are added.
+// Dolby Vision profile 7 can come in two video tracks, which libavformat puts in a stream group:
+// the transport stream of a UHD Blu-ray, Matroska files that keep its two tracks, and MP4 files
+// with the dual-track carriage of Dolby's specification. Without this the player opens
+// the first one, the base layer, and plays HDR10. Called while the streams are made, when the
+// program that plays is known and before its streams are added.
 void CDVDDemuxFFmpeg::FindDVLayers()
 {
   using Result = CDVLayerMerge::Layers::Result;
+  using Container = CDVLayerMerge::Container;
   const CDVLayerMerge::Layers layers = CDVLayerMerge::Find(m_pFormatContext, m_program);
 
-  if (layers.result == Result::NOT_START_CODES)
+  if (layers.result == Result::FRAMING)
     CLog::Log(LOGINFO,
               "CDVDDemuxFFmpeg: Dolby Vision profile 7 in two video tracks (streams {} and {}) "
-              "that are not start-code streams: not joined, the base layer plays alone",
-              layers.base, layers.enhancement);
+              "whose units are not framed as the container frames them (a length of {} and of {} "
+              "bytes before each unit, 0 for start codes; a transport stream has start codes, MP4 "
+              "and Matroska lengths): not joined, the base layer plays alone",
+              layers.base, layers.enhancement, layers.baseLengthSize,
+              layers.enhancementLengthSize);
   else if (layers.result == Result::WRONG_SIZE)
     CLog::Log(LOGINFO,
-              "CDVDDemuxFFmpeg: the second HEVC track of this Blu-ray stream (stream {}) does "
-              "not have the size of a Dolby Vision enhancement layer for the base layer of "
-              "stream {}: not joined, the base layer plays alone",
+              "CDVDDemuxFFmpeg: the second HEVC track of this stream (stream {}) does not have "
+              "the size of a Dolby Vision enhancement layer for the base layer of stream {}: "
+              "not joined, the base layer plays alone",
               layers.enhancement, layers.base);
 
   const bool joined = layers.result == Result::JOINED;
@@ -1156,7 +1161,7 @@ void CDVDDemuxFFmpeg::FindDVLayers()
     {
       // more may be known of it by now (the size, the frame rate)
       m_dvRecord = layers.record;
-      m_dvMerge.SetRate(layers.rate);
+      m_dvMerge.Configure(layers);
     }
     return;
   }
@@ -1169,13 +1174,20 @@ void CDVDDemuxFFmpeg::FindDVLayers()
   if (!joined)
     return;
 
-  m_dvMerge.SetRate(layers.rate);
+  m_dvMerge.Configure(layers);
+  const char* how = "a Blu-ray stream, by its stream numbers";
+  if (layers.container == Container::MP4)
+    how = "MP4, by the reference and the Dolby Vision record of the enhancement track; units "
+          "with their lengths";
+  else if (layers.container == Container::MATROSKA)
+    how = "Matroska, by the Dolby Vision record of the enhancement track; units with their "
+          "lengths, decoding times made from the presentation times";
+  else if (layers.described)
+    how = "Dolby Vision descriptor";
   CLog::Log(LOGINFO,
             "CDVDDemuxFFmpeg: Dolby Vision profile 7 in two video tracks ({}): the enhancement "
             "layer and the RPU of stream {} are joined to the base layer of stream {}",
-            layers.described ? "Dolby Vision descriptor"
-                             : "a Blu-ray stream, by its stream numbers",
-            enhancement, base);
+            how, enhancement, base);
 }
 
 // After the streams are made: the enhancement layer is no stream of the player, but its packets
@@ -2203,6 +2215,14 @@ CDemuxStream* CDVDDemuxFFmpeg::AddStream(int streamIdx)
           // makes of the two tracks.
           st->hdr_type = StreamHdrType::HDR_TYPE_DOLBYVISION;
           st->dovi = m_dvRecord;
+          // In MP4 and Matroska the parameter sets of the enhancement layer are in the hvcC record
+          // of its track, and may be nowhere else ('dvh1'): its decoder takes that record, as it
+          // takes the one of the enhancement layer of a one-track MP4 file. A transport stream has
+          // them in the stream and no record.
+          const AVCodecParameters* layer =
+              m_pFormatContext->streams[m_dvEnhancementIndex]->codecpar;
+          if (CDVLayerMerge::IsConfigurationRecord(layer->extradata, layer->extradata_size))
+            st->doviELConfig = FFmpegExtraData(layer->extradata, layer->extradata_size);
         }
 #endif
 
