@@ -1884,6 +1884,17 @@ void CDVDInputStreamBluray::SetupPlayerSettings()
     region = BLURAY_REGION_A;
   }
   bd_set_player_setting(m_bd, BLURAY_PLAYER_SETTING_REGION_CODE, static_cast<uint32_t>(region));
+#ifdef BD_HAVE_BDJ_NETWORK_SETTING
+  // Hades, BD-Live: the Internet for the Java of a disc, off by default (bluray.hadesbdlive);
+  // libbluray takes it before the disc is handed to the BD-J service
+  const bool bdLive = CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(
+      std::string(KODI::BLURAYJAVA::BDLIVE_SETTING));
+  bd_set_player_setting(m_bd, BLURAY_PLAYER_SETTING_BDJ_NETWORK,
+                        bdLive ? BLURAY_BDJ_NETWORK_INTERNET : BLURAY_BDJ_NETWORK_NONE);
+  CLog::Log(LOGINFO, "CDVDInputStreamBluray::Open - BD-Live: {}",
+            bdLive ? "on: the Java of a disc may reach IPv4 addresses of the Internet only"
+                   : "off: the Java of a disc has no network");
+#endif
   bd_set_player_setting(m_bd, BLURAY_PLAYER_SETTING_PARENTAL, 99);
   bd_set_player_setting(m_bd, BLURAY_PLAYER_SETTING_3D_CAP, 0xffffffff);
 #if (BLURAY_VERSION >= BLURAY_VERSION_CODE(1, 0, 2))
