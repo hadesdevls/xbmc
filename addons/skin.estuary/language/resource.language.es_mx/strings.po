@@ -2943,6 +2943,36 @@ msgid "Makes the colours of picture-based subtitles (the kind on Blu-ray discs: 
 msgstr "Hace más pálidos los colores de los subtítulos en forma de imagen (los de los discos Blu-ray: PGS y VobSub) si te parecen demasiado intensos, como el amarillo de algunos discos 4K. 100 % los deja exactamente como se hicieron; 0 % los vuelve grises. Su brillo no cambia. Funciona igual en SDR, HDR10 y Dolby Vision. Los menús del disco no cambian."
 
 #: system/settings/settings.xml
+#. Hades: Title of the setting "subtitles.hadesbitmaprange" (core #39234)
+msgctxt "#32303"
+msgid "Bitmap subtitles made for"
+msgstr "Subtítulos de imagen hechos para"
+
+#: system/settings/settings.xml
+#. Hades: Help of the setting "subtitles.hadesbitmaprange" (core #39235)
+msgctxt "#32304"
+msgid "Picture-based subtitles (PGS, the kind on Blu-ray discs) are made for SDR or for HDR video, and a file can carry subtitles taken from another release of the film: SDR subtitles shown as HDR are far too bright, and HDR subtitles shown as SDR look grey. Automatic follows the video, and corrects it when the colours of the subtitles show that they were made for the other kind (kodi.log says when). \"Same as the video\" never corrects it; SDR and HDR fix it for every file. Takes effect from the next video or subtitle track. Disc menus are not changed."
+msgstr "Los subtítulos en forma de imagen (PGS, los de los discos Blu-ray) se hacen para video SDR o para video HDR, y un archivo puede llevar subtítulos tomados de otra edición de la película: unos subtítulos SDR mostrados como HDR brillan demasiado, y unos HDR mostrados como SDR se ven grises. Automático sigue al video y lo corrige cuando los colores de los subtítulos muestran que se hicieron para el otro tipo (kodi.log dice cuándo). \"Igual que el video\" no lo corrige nunca; SDR y HDR lo fijan para todos los archivos. Se aplica desde el siguiente video o pista de subtítulos. Los menús del disco no cambian."
+
+#: system/settings/settings.xml
+#. Hades: Value of the setting "subtitles.hadesbitmaprange": as Kodi decides, by the video (core #39236)
+msgctxt "#32305"
+msgid "Same as the video"
+msgstr "Igual que el video"
+
+#: system/settings/settings.xml
+#. Hades: Value of the setting "subtitles.hadesbitmaprange": made for SDR (core #39237)
+msgctxt "#32306"
+msgid "SDR"
+msgstr "SDR"
+
+#: system/settings/settings.xml
+#. Hades: Value of the setting "subtitles.hadesbitmaprange": made for HDR (PQ) (core #39238)
+msgctxt "#32307"
+msgid "HDR"
+msgstr "HDR"
+
+#: system/settings/settings.xml
 #. Hades: label of setting "bluray.hadessimulate3d" (core #39892)
 msgctxt "#32340"
 msgid "Simulate a 3D display"

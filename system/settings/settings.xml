@@ -975,6 +975,21 @@
             <formatlabel>14047</formatlabel>
           </control>
         </setting>
+        <!-- Hades: what PGS subtitles are made for, HDR or SDR (PgsRange.h); Automatic tells it
+             from their colours -->
+        <setting id="subtitles.hadesbitmaprange" type="integer" label="39234" help="39235">
+          <level>2</level>
+          <default>0</default>
+          <constraints>
+            <options>
+              <option label="39875">0</option>
+              <option label="39236">1</option>
+              <option label="39237">2</option>
+              <option label="39238">3</option>
+            </options>
+          </constraints>
+          <control type="list" format="string" />
+        </setting>
       </group>
       <group id="3" label="39187">
         <setting id="subtitles.parsecaptions" type="boolean" label="24130" help="24131">

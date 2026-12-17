@@ -25356,7 +25356,37 @@ msgctxt "#39233"
 msgid "Makes the colours of picture-based subtitles (the kind on Blu-ray discs: PGS and VobSub) paler, if they are too vivid for you, such as the yellow of some 4K discs. 100 % leaves them exactly as they were made; 0 % makes them grey. Their brightness stays as it is. It works the same in SDR, HDR10 and Dolby Vision. Disc menus are not changed."
 msgstr ""
 
-#empty strings from id 39234 to 39759
+#. Hades: Title of the setting "subtitles.hadesbitmaprange"; translated in Estuary (#32303)
+#: system/settings/settings.xml
+msgctxt "#39234"
+msgid "Bitmap subtitles made for"
+msgstr ""
+
+#. Hades: Help of the setting "subtitles.hadesbitmaprange"; translated in Estuary (#32304)
+#: system/settings/settings.xml
+msgctxt "#39235"
+msgid "Picture-based subtitles (PGS, the kind on Blu-ray discs) are made for SDR or for HDR video, and a file can carry subtitles taken from another release of the film: SDR subtitles shown as HDR are far too bright, and HDR subtitles shown as SDR look grey. Automatic follows the video, and corrects it when the colours of the subtitles show that they were made for the other kind (kodi.log says when). \"Same as the video\" never corrects it; SDR and HDR fix it for every file. Takes effect from the next video or subtitle track. Disc menus are not changed."
+msgstr ""
+
+#. Hades: Value of the setting "subtitles.hadesbitmaprange": as Kodi decides, by the video; translated in Estuary (#32305)
+#: system/settings/settings.xml
+msgctxt "#39236"
+msgid "Same as the video"
+msgstr ""
+
+#. Hades: Value of the setting "subtitles.hadesbitmaprange": made for SDR; translated in Estuary (#32306)
+#: system/settings/settings.xml
+msgctxt "#39237"
+msgid "SDR"
+msgstr ""
+
+#. Hades: Value of the setting "subtitles.hadesbitmaprange": made for HDR (PQ); translated in Estuary (#32307)
+#: system/settings/settings.xml
+msgctxt "#39238"
+msgid "HDR"
+msgstr ""
+
+#empty strings from id 39239 to 39759
 
 #. Hades: label of setting "audiooutput.hadesdialnorm"; translated in Estuary (#32360)
 #: system/settings/settings.xml
