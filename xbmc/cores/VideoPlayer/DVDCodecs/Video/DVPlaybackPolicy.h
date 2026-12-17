@@ -1300,8 +1300,9 @@ inline std::string RebuiltHdr10PlusText(RebuiltHdr10Plus verdict, OutputChoice c
              "send it (HDR10PLUS_VSIF)" +
              asked;
     case RebuiltHdr10Plus::MAPPED:
-      return "as HDR10, not as HDR10+: the picture is mapped to the display (System > Display), "
-             "and HDR10+ describes the picture as it was mastered" +
+      return "as HDR10, not as HDR10+: the picture is mapped to the display (\"Adapt Dolby "
+             "Vision to my display (projectors)\", System > Dolby Vision), and HDR10+ describes the "
+             "picture as it was mastered" +
              asked;
   }
   return "";

@@ -1973,7 +1973,8 @@ const char* DVDisplayReasonText(std::string_view code)
   // Hades: Low-Latency would be there, and the user has not turned it on
   if (code == "lloff")
     return "the display offers Dolby Vision Low-Latency only (a TV input in its game mode), which "
-           "is turned off in the settings (System > Display)";
+           "is turned off in the settings (\"Dolby Vision for TVs in game mode (Low-Latency)\", "
+           "System > Dolby Vision)";
   // Hades: no Dolby Vision block at all (DV_DISPLAY::Reason())
   if (code == "nodv")
     return "the display's EDID has no Dolby Vision block: this TV input offers no Dolby Vision (a "
@@ -2079,8 +2080,8 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
   {
     // Hades: the user's own choice, before anything of the display
     code = "settings";
-    reason = "turned off in the settings (System > Display); Dolby Vision plays as on a display "
-             "without it";
+    reason = "turned off in the settings (\"Native Dolby Vision output\", System > Dolby "
+             "Vision); Dolby Vision plays as on a display without it";
   }
   else if (state == DVBRIDGE::NativeState::FAILED)
   {
@@ -2217,7 +2218,7 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
     code = "lltarget";
     reason = "the display offers Dolby Vision Low-Latency only, and the target its Dolby Vision "
              "block gives for it cannot be used (the warning before says why); \"Low-Latency: peak "
-             "and colours set here\" (System > Display) sets one";
+             "and colours set here\" (System > Dolby Vision, expert level) sets one";
   }
   else if (hdmi14b && !COutputHandover::SupportsHdmi14b(*connector))
   {
@@ -2326,8 +2327,8 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
                      : ", as Dolby Vision Low-Latency (the display offers no other), the picture "
                        "mapped to the display by LibreELEC Hades") +
                 (hdmi14b ? ", with the older signalling that the display asks for, the HDMI "
-                           "1.4b vendor InfoFrame (\"Dolby Vision with the older signalling "
-                           "(HDMI 1.4b)\", System > Display, is on)"
+                           "1.4b vendor InfoFrame (\"Dolby Vision for older TVs (HDMI "
+                           "1.4b)\", System > Dolby Vision, is on)"
                          : "");
   {
     std::unique_lock lock(m_dvOutputStatusLock);
@@ -3112,7 +3113,8 @@ void CWinSystemGbm::DVStreamWithoutNativeOutput()
             "that form alone, or a display that has no other form. Native output does not use it, "
             "so the video plays as on a display without Dolby Vision{}. The user is told to turn "
             "off the game settings of the input{}",
-            lowLatency ? "; Dolby Vision Low-Latency (System > Display) would send it in that form"
+            lowLatency ? "; Dolby Vision Low-Latency (\"Dolby Vision for TVs in game mode "
+                         "(Low-Latency)\", System > Dolby Vision) would send it in that form"
             : DVLowLatencyOn()
                 ? "; Dolby Vision Low-Latency is on, and native output did not send it (the "
                   "Dolby Vision page of the player information says why)"
