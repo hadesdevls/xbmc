@@ -2392,11 +2392,31 @@ CWinSystemBase::ScreenChange CWinSystemGbm::ChangeScreen(const std::string& scre
   const DRMOutput& target = devices[move.device][move.output];
   const std::string label = OutputLabel(target, withConnected > 1);
 
+  // Not taken: the setting keeps what it had, and the notification says why (playback, which
+  // neither a move nor a start of Kodi is made under; or an output that carries more than the
+  // interface for a moment yet)
+  const auto refuse = [&screen](bool whilePlaying)
+  {
+    CLog::Log(LOGINFO, "Monitor: \"{}\" is not taken while {}: the setting keeps what it had",
+              screen,
+              whilePlaying ? "something plays" : "the output carries more than the interface");
+    CGUIDialogKaiToast::QueueNotification(
+        CGUIDialogKaiToast::Info,
+        CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(246),
+        whilePlaying ? CGUIUtils::GetHadesString(39856, 31727)
+                     : CGUIUtils::GetHadesString(39857, 31728),
+        8000);
+    return ScreenChange::REFUSED;
+  };
+
   // Another graphics device: what Kodi draws with lives in that of this one (its OpenGL context,
   // the buffers of the window, every texture, the decoders that hand it their pictures). Only a
-  // start of Kodi takes another device.
+  // start of Kodi takes another device, which is not offered under playback (it would end it), as
+  // a move on this device is not made under it.
   if (move.kind == DRMMove::Kind::ELSEWHERE)
   {
+    if (playing)
+      return refuse(true);
     CLog::Log(LOGINFO, "Monitor: \"{}\" takes Kodi to {}, of another graphics device: only a start "
                        "of Kodi takes it; the user is asked whether to start Kodi again now",
               screen, QualifiedOutputName(target));
@@ -2420,15 +2440,7 @@ CWinSystemBase::ScreenChange CWinSystemGbm::ChangeScreen(const std::string& scre
 
   // Never under something that plays, nor while the output carries more than the interface
   if (playing || OutputMoveBlocked())
-  {
-    CLog::Log(LOGINFO, "Monitor: \"{}\" is not taken while {}: the setting keeps what it had",
-              screen, playing ? "something plays" : "the output carries more than the interface");
-    CGUIDialogKaiToast::QueueNotification(
-        CGUIDialogKaiToast::Info,
-        CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(246),
-        CGUIUtils::GetHadesString(39856, 31727), 8000);
-    return ScreenChange::REFUSED;
-  }
+    return refuse(playing);
 
   CDRMConnector* const from = m_DRM->GetConnector();
   switch (MoveOutputTo(m_DRM->GetOwnConnector(move.output), "chosen in the settings"))
