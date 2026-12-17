@@ -4066,7 +4066,9 @@ void CWinSystemGbm::LookAtModes()
   if (!m_displayWatch)
     return;
   const unsigned int hotplugs = m_displayWatch->Hotplugs();
-  if (hotplugs == m_modesHotplugs)
+  // (Hades: or a display that went is looked at again, its output turned off for it:
+  // MODELIST::LookAgainMs())
+  if (hotplugs == m_modesHotplugs && !GoneLookDue())
     return;
   // (an output that is not set by atomic modesetting is not looked at: its events are let go)
   if (!std::dynamic_pointer_cast<CDRMAtomic>(m_DRM))
@@ -4247,7 +4249,7 @@ void CWinSystemGbm::RefreshModes()
     return;
   const unsigned int hotplugs = m_displayWatch->Hotplugs();
   // (what came between the post and now is looked at again by a later frame)
-  if (hotplugs == m_modesHotplugs || ModesInTheWay())
+  if ((hotplugs == m_modesHotplugs && !GoneLookDue()) || ModesInTheWay())
     return;
   m_modesHotplugs = hotplugs;
 
@@ -4268,6 +4270,16 @@ void CWinSystemGbm::RefreshModes()
       drmModeGetConnector(drm->GetFileDescriptor(), *connector->GetConnectorId());
   // (the probe ran the detect of the kernel, which writes what it finds behind the port)
   CDetectedProperty::DisplayLooked();
+  // Hades: a display that went, whose output was turned off for it, is looked at again later (the
+  // look after this one, MODELIST::LookAgainMs())
+  if (m_goneLookAt)
+  {
+    const int64_t next = MODELIST::LookAgainMs(++m_goneLooks);
+    if (next < 0)
+      m_goneLookAt.reset();
+    else
+      m_goneLookAt = std::chrono::steady_clock::now() + std::chrono::milliseconds(next);
+  }
   if (!probed)
   {
     CLog::Log(LOGWARNING,
@@ -4299,6 +4311,21 @@ void CWinSystemGbm::RefreshModes()
   const MODELIST::Found found =
       MODELIST::Of(connected, !edid.empty(), sameEdid,
                    connected && !edid.empty() && MODELIST::SameList(before, now));
+  // Hades: the output that was turned off for a display that went is turned on again once the
+  // display is back, after what this look does with its modes, on every way out of it
+  // (MODELIST::TakesBack())
+  struct OutputBack
+  {
+    CWinSystemGbm* self;
+    const std::string& output;
+    bool due;
+    void Now()
+    {
+      if (std::exchange(due, false))
+        self->TakeOutputBack(output);
+    }
+    ~OutputBack() { Now(); }
+  } back{this, output, MODELIST::TakesBack(m_goneReleased, found)};
   if (found != MODELIST::Found::OTHER_MODES)
   {
     drmModeFreeConnector(probed);
@@ -4307,6 +4334,15 @@ void CWinSystemGbm::RefreshModes()
       // (a TV that is turned off or wakes up: debug only, as for the same EDID. Where nothing
       // changes in a session, nothing is written)
       case MODELIST::Found::NOT_CONNECTED:
+        // Hades: ... but on a USB-C port of i915 or xe, the output is turned off, so that the
+        // display is found again (MODELIST::HoldsGonePort())
+        if (MODELIST::HoldsGonePort(drm->DriverName(),
+                                    connector->GetType() == "DP") &&
+            drm->IsActive())
+        {
+          ReleaseGoneOutput(output);
+          break;
+        }
         CLog::Log(LOGDEBUG,
                   "Modes: after a hot-plug event nothing is connected to {}: the resolutions stay",
                   output);
@@ -4436,6 +4472,8 @@ void CWinSystemGbm::RefreshModes()
             output, before.size(), now.size(), sameEdidNote, ModeText(currentNow), chosenAs,
             ModeText(screenInfo), ModeText(desktopNow));
   GetGfxContext().SetVideoResolution(current, true);
+  // (Hades: the output turned off for a display that went, on again in that resolution)
+  back.Now();
   if (drm->LastCommitRefused())
   {
     CLog::Log(LOGWARNING,
@@ -4453,6 +4491,40 @@ void CWinSystemGbm::RefreshModes()
   CGUIDialogKaiToast::QueueNotification(
       CGUIDialogKaiToast::Info,
       CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(14220), text);
+}
+
+bool CWinSystemGbm::GoneLookDue() const
+{
+  return m_goneLookAt && std::chrono::steady_clock::now() >= *m_goneLookAt;
+}
+
+void CWinSystemGbm::ReleaseGoneOutput(const std::string& output)
+{
+  CLog::Log(LOGINFO,
+            "Modes: the display of {} has gone: its output is turned off, as when the display is "
+            "put to sleep, so that the driver lets the port go and finds the display when it comes "
+            "back (i915 and xe hold a USB-C port while a picture goes out of it, and see nothing "
+            "connected to it until then); it is looked at again in a moment, and after each "
+            "hot-plug event",
+            output);
+  Hide();
+  m_goneReleased = true;
+  m_goneLooks = 0;
+  m_goneLookAt =
+      std::chrono::steady_clock::now() + std::chrono::milliseconds(MODELIST::LookAgainMs(0));
+}
+
+void CWinSystemGbm::TakeOutputBack(const std::string& output)
+{
+  m_goneReleased = false;
+  m_goneLookAt.reset();
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  // (on already: Kodi's display was woken meanwhile)
+  if (!drm || drm->IsActive())
+    return;
+  CLog::Log(LOGINFO, "Modes: the display of {} is there again: its output is turned on again",
+            output);
+  Show(true);
 }
 
 void CWinSystemGbm::FlipPage(bool rendered, bool videoLayer, bool async)
