@@ -354,22 +354,23 @@ bool CDVDDemuxFFmpeg::Open(const std::shared_ptr<CDVDInputStream>& pInput, bool 
     }
     if (result < 0)
     {
+      // Hades: opened once. It was opened, closed, and opened again with load_all_variants=0, an
+      // option of the HLS demuxer of the FFmpeg that Kodi used to carry patches in, which no FFmpeg
+      // it builds with now has (9.0.2 has no option of that name anywhere): every stream was
+      // connected to and probed twice, and every playlist of an HLS stream loaded twice, for the
+      // same context. The option still goes with the open, where an FFmpeg might take it; one that
+      // does not leaves it in the dictionary.
+      av_dict_set_int(&options, "load_all_variants", 0, 0);
+      // a failed attempt (mmsh, above) freed the context, and the one avformat_open_input() would
+      // make has no interrupt callback (the second open gave it one)
+      if (!m_pFormatContext)
+      {
+        m_pFormatContext = avformat_alloc_context();
+        m_pFormatContext->interrupt_callback = int_cb;
+      }
       if (avformat_open_input(&m_pFormatContext, strFile.c_str(), iformat, &options) < 0)
       {
         CLog::Log(LOGDEBUG, "Error, could not open file {}", CURL::GetRedacted(strFile));
-        Dispose();
-        av_dict_free(&options);
-        return false;
-      }
-      av_dict_free(&options);
-      avformat_close_input(&m_pFormatContext);
-      m_pFormatContext = avformat_alloc_context();
-      m_pFormatContext->interrupt_callback = int_cb;
-      AVDictionary* options = GetFFMpegOptionsFromInput();
-      av_dict_set_int(&options, "load_all_variants", 0, AV_OPT_SEARCH_CHILDREN);
-      if (avformat_open_input(&m_pFormatContext, strFile.c_str(), iformat, &options) < 0)
-      {
-        CLog::Log(LOGDEBUG, "Error, could not open file (2) {}", CURL::GetRedacted(strFile));
         Dispose();
         av_dict_free(&options);
         return false;
