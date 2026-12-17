@@ -1023,25 +1023,35 @@ bool NativeDVEligible(bool source, bool software, bool interlaced, bool stereo, 
   return DVBRIDGE::Eligible(available, available, source, software, interlaced, stereo);
 }
 
+// Hades: the output that the user chose for the video that plays (DVBRIDGE::OutputChoice)
+std::atomic<int> g_dvOutputChoice{static_cast<int>(DVBRIDGE::OutputChoice::AUTOMATIC)};
+// ... and the profile and base layer compatibility of its video stream (DVBRIDGE::VideoStreamOpened())
+std::atomic<int> g_dvStreamProfile{0};
+std::atomic<int> g_dvStreamCompatibility{0};
+
 bool StreamEligible(const CDVDStreamInfo& stream, bool anyMode)
 {
   const bool software = (stream.codecOptions & CODEC_FORCE_SOFTWARE) != 0;
-  const bool eligible = NativeDVEligible(stream.dovi.dv_profile != 0, software, stream.interlaced,
-                                         !stream.stereo_mode.empty(), anyMode);
+  const bool chosen = DVBRIDGE::NativeAllowed(DVBRIDGE::GetOutputChoice());
+  const bool eligible = chosen && NativeDVEligible(stream.dovi.dv_profile != 0, software,
+                                                   stream.interlaced, !stream.stereo_mode.empty(),
+                                                   anyMode);
   CLog::Log(LOGDEBUG,
             "DVBridge: stream selection codec={} profile={} level={} software={} interlaced={} "
-            "stereo={} any_mode={} selected={}; selection is provisional until kernel atomic "
-            "validation",
+            "stereo={} any_mode={} chosen={} selected={}; selection is provisional until kernel "
+            "atomic validation",
             static_cast<int>(stream.codec), stream.dovi.dv_profile, stream.dovi.dv_level,
-            software, stream.interlaced, !stream.stereo_mode.empty(), anyMode, eligible);
+            software, stream.interlaced, !stream.stereo_mode.empty(), anyMode, chosen, eligible);
   return eligible;
 }
 
 bool PictureEligible(const VideoPicture* picture, bool anyMode)
 {
-  return picture && NativeDVEligible(picture->doviMetadata.Data() != nullptr, false,
-                                     (picture->iFlags & DVP_FLAG_INTERLACED) != 0,
-                                     !picture->stereoMode.empty(), anyMode);
+  // (not one that the user chose another output for: VideoPicture::doviNoNative)
+  return picture && !picture->doviNoNative &&
+         NativeDVEligible(picture->doviMetadata.Data() != nullptr, false,
+                          (picture->iFlags & DVP_FLAG_INTERLACED) != 0,
+                          !picture->stereoMode.empty(), anyMode);
 }
 } // namespace
 
@@ -1073,11 +1083,59 @@ bool DVBRIDGE::DisplayTakesRate(double refresh)
 
 void DVBRIDGE::NewVideo()
 {
+  // what the user chose for the video before is not for this one
+  if (GetOutputChoice() != OutputChoice::AUTOMATIC)
+    CLog::Log(LOGINFO, "DVBridge: a new video: its output is chosen as the settings say again");
+  g_dvOutputChoice = static_cast<int>(OutputChoice::AUTOMATIC);
+  g_dvStreamProfile = 0;
+  g_dvStreamCompatibility = 0;
   if (auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
   {
     window->VideoStarted(window->DVNewVideo());
     window->DVConversionNewVideo();
   }
+}
+
+void DVBRIDGE::SetOutputChoice(OutputChoice choice)
+{
+  const int before = g_dvOutputChoice.exchange(static_cast<int>(choice));
+  if (before != static_cast<int>(choice))
+    CLog::Log(LOGINFO,
+              "DVBridge: the user chose for this video: {}; its video stream is opened again",
+              choice == OutputChoice::HDR10  ? "Dolby Vision as HDR10"
+              : choice == OutputChoice::KODI ? "no Dolby Vision (as Kodi plays it)"
+                                             : "as the settings say");
+}
+
+DVBRIDGE::OutputChoice DVBRIDGE::GetOutputChoice()
+{
+  const int choice = g_dvOutputChoice;
+  return choice == static_cast<int>(OutputChoice::HDR10)  ? OutputChoice::HDR10
+         : choice == static_cast<int>(OutputChoice::KODI) ? OutputChoice::KODI
+                                                          : OutputChoice::AUTOMATIC;
+}
+
+void DVBRIDGE::VideoStreamOpened(const CDVDStreamInfo& stream)
+{
+  g_dvStreamProfile = static_cast<int>(stream.dovi.dv_profile);
+  g_dvStreamCompatibility = static_cast<int>(stream.dovi.dv_bl_signal_compatibility_id);
+}
+
+bool DVBRIDGE::OutputChoiceAvailable(OutputChoice choice)
+{
+  // (not as Kodi plays it where that has the wrong colours: OutputChoiceOffered())
+  if (!OutputChoiceOffered(choice, g_dvStreamProfile, g_dvStreamCompatibility))
+    return false;
+  if (choice != OutputChoice::HDR10)
+    return true;
+  const auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  return window && window->SupportsDVConversion();
+}
+
+bool DVBRIDGE::NativeOutputAvailable()
+{
+  const auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  return window && window->SupportsNativeDVOutput(true);
 }
 
 namespace
@@ -1111,7 +1169,8 @@ bool DVBRIDGE::ConversionEligible(const CDVDStreamInfo& stream)
   // goes to the decoder it went to before, which decodes it as before.
   const auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
   return window && window->SupportsDVConversion() &&
-         ConversionEligible(ConversionSettingNow(), stream.dovi.dv_profile,
+         ConversionEligible(ConversionSettingFor(ConversionSettingNow(), GetOutputChoice()),
+                            stream.dovi.dv_profile,
                             stream.dovi.dv_bl_signal_compatibility_id,
                             stream.dovi.el_present_flag != 0,
                             (stream.codecOptions & CODEC_FORCE_SOFTWARE) != 0, stream.interlaced,
@@ -1772,6 +1831,11 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   // Hades: nothing of the output stands in the way and the picture asks for native output: it
   // is a view setting that keeps it on the ordinary one
   std::string reason = native ? "" : NativeDVOutputReason();
+  // Hades: the user chose another output for this video in the video settings of the player (the
+  // mode may then be one that cannot carry native output: that is not the reason)
+  if (!native && (reason.empty() || reason == "mode") &&
+      !DVBRIDGE::NativeAllowed(DVBRIDGE::GetOutputChoice()))
+    reason = "choice";
   if (!native && reason.empty() && m_dvViewKeepsOrdinary)
     reason = "view";
   std::map<std::string, std::string> info{

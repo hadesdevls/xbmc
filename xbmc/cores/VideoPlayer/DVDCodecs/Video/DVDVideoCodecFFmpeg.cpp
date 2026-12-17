@@ -397,6 +397,9 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
   // ... or to be reconstructed and sent as HDR10 where native output is not to be had: its
   // pictures keep their Dolby Vision metadata, and the stream its enhancement layer.
   m_dvConvert = DVBRIDGE::ConversionEligible(hints);
+  // ... and never natively, where the user chose another output for this video: its pictures say
+  // so, and keep it while the output they were decoded for is still the one in use
+  m_dvNoNative = !DVBRIDGE::NativeAllowed(DVBRIDGE::GetOutputChoice());
   m_dvDisplayMetadata.reset();
   m_dvLightMetadata.reset();
   // Hades: what the stream says it is, in the log without debugging, with the metadata of its
@@ -413,7 +416,10 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
               hints.dovi.el_present_flag ? "yes" : "no",
               hints.dovi.bl_present_flag ? "yes" : "no",
               m_dvNativeOutput ? "decoded for native output, where an output mode can carry it"
-              : m_dvConvert    ? "decoded for output as HDR10"
+              : m_dvConvert    ? (m_dvNoNative ? "decoded for output as HDR10, as the user chose "
+                                                 "for this video"
+                                               : "decoded for output as HDR10")
+              : m_dvNoNative   ? "decoded for the ordinary output, as the user chose for this video"
                                : "decoded for the ordinary output");
 #endif
 
@@ -775,6 +781,7 @@ void CDVDVideoCodecFFmpeg::Dispose()
   m_dvRpuReturns = 0;
   m_dvNativeOutput = false;
   m_dvConvert = false;
+  m_dvNoNative = false;
   m_dvDisplayMetadata.reset();
   m_dvLightMetadata.reset();
 #endif
@@ -1908,6 +1915,7 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
   pVideoPicture->doviSourceTimed = m_pFrame->pts != AV_NOPTS_VALUE;
   pVideoPicture->doviSourceEpoch = reinterpret_cast<uintptr_t>(m_pFrame->opaque);
   pVideoPicture->doviConvert = m_dvConvert;
+  pVideoPicture->doviNoNative = m_dvNoNative;
   pVideoPicture->doviRpuRepeated = false;
   pVideoPicture->doviRpu.Reset();
 #else
