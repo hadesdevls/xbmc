@@ -11,6 +11,7 @@
 /* Reconstruct video at full precision, then pack the HDMI transport with frame-matched metadata. */
 #include "dvbridge_render.h"
 #include "dvbridge_gl_pack.h"
+#include "dvbridge_lut.h"
 #include "dvbridge_placebo.h"
 #include "dvbridge_source.h"
 #include "dvbridge_upscale.h"
@@ -255,6 +256,12 @@ struct dvbridge_renderer {
     /* ... a render with it failed on this GPU (libplacebo turned one of its shaders off): the pictures are drawn
      * without it until another one is set (upscale_retry()) */
     bool upscale_tried, upscale_failed;
+    /* Hades: the 3D LUT of the display (dvbridge_render_set_lut(); NULL: none), the GPU object of its table, the
+     * render in hand applies it (lut_tried), the last picture drawn had it (lut_applied), and a render with it
+     * failed on this GPU: the pictures are drawn without it until another one is set (lut_failed; lut_retry()) */
+    const struct dvbridge_lut *lut;
+    pl_shader_obj lut_state;
+    bool lut_tried, lut_applied, lut_failed;
 };
 
 /* Hades: the alpha of the picture of the composed way, that Kodi draws over: its blend functions
@@ -283,6 +290,11 @@ struct active_mask {
     float peak;
     uint32_t pattern;
     float black;
+    /* Hades: Low-Latency: the 3D LUT of the display after that (NULL: none), the GPU object of its table, and
+     * whether it was put in the shader (dvbridge_render_set_lut()) */
+    const struct dvbridge_lut *lut;
+    pl_shader_obj *lut_state;
+    bool lut_called;
 };
 
 /*
@@ -638,6 +650,20 @@ static struct pl_hook_res mask_low_latency(struct active_mask *mask, const struc
         .description = "DV Low-Latency picture within the display's peak"};
     mask->failed = mask->failed || p->stage != PL_HOOK_OUTPUT ||
                    !bars_written_in_this_shader(mask, p) || !pl_shader_custom(p->sh, &shader);
+    /* Hades: the 3D LUT of the display (dvbridge_render_set_lut()), the last step of the colour, over the picture
+     * and the test pattern; the bars stay at code 0, as they stay where they are written at the start of the shader
+     * (skip_inactive_area()) and as the lift of the black leaves them: a LUT that maps black elsewhere does not light
+     * them. Without a LUT the shader is the one before. */
+    if (!mask->failed && mask->lut) {
+        static const struct pl_custom_shader bars = {
+            .input = PL_SHADER_SIG_COLOR, .output = PL_SHADER_SIG_COLOR,
+            .body = "if((gl_FragCoord.x < dvbridge_active.x || gl_FragCoord.x >= dvbridge_active.z || "
+                    "gl_FragCoord.y < dvbridge_active.y || gl_FragCoord.y >= dvbridge_active.w) && "
+                    "dvbridge_pattern == 0u) color.rgb = vec3(0.0);",
+            .description = "DV Low-Latency bars after the 3D LUT"};
+        mask->lut_called = dvbridge_lut_shader(p->sh, mask->lut, mask->lut_state) && pl_shader_custom(p->sh, &bars);
+        mask->failed = !mask->lut_called;
+    }
     return (struct pl_hook_res){.failed = mask->failed, .output = PL_HOOK_SIG_NONE};
 }
 
@@ -688,6 +714,8 @@ static bool fine_gamut_table(const struct dvbridge_renderer *r, bool ll);
 static bool gamut_table_retry(struct dvbridge_renderer *r, bool fine, bool ok);
 static bool trim_retry(struct dvbridge_renderer *r, bool ok);
 static void trim_kept(struct dvbridge_renderer *r, bool ok);
+static bool lut_retry(struct dvbridge_renderer *r, bool ok);
+static void lut_kept(struct dvbridge_renderer *r, bool ok);
 static void gamut_table_kept(struct dvbridge_renderer *r, bool ok);
 static double now_ms(void);
 static bool gamut_ahead_start(struct dvbridge_renderer *r, const struct dvbridge_hdr10_mapping *m);
@@ -866,6 +894,7 @@ void dvbridge_renderer_destroy(struct dvbridge_renderer *r)
     pl_tex_destroy(r->gpu, &r->hdr10[0]);
     pl_tex_destroy(r->gpu, &r->hdr10[1]);
     pl_tex_destroy(r->gpu, &r->rgb);
+    pl_shader_obj_destroy(&r->lut_state);
     pl_renderer_destroy(&r->renderer);
     for (int i = 0; i < PASS_TIMERS; ++i)
         if (r->timers[i].made)
@@ -1775,6 +1804,12 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
         mask.pattern = r->ll_pattern;
         trim_prepare(r, &r->ll_mapping, metadata, bytes, &trim);
     }
+    /* Hades: the 3D LUT of the display (dvbridge_render_set_lut()): Low-Latency only, the picture that is mapped
+     * to the display; never the pictures that the display maps itself (the tunnel of Dolby Vision is bit-exact),
+     * and not after a render with it failed on this GPU (lut_retry()) */
+    r->lut_tried = mask.low_latency && r->lut && !r->lut_failed;
+    mask.lut = r->lut_tried ? r->lut : NULL;
+    mask.lut_state = &r->lut_state;
     /* Only a picture that is not scaled is one shader from its planes to the target. */
     mask.early_mask = early && !mask.pattern && dvbridge_geometry_whole(&geometry) &&
                       geometry.source_width == 3840 && geometry.source_height == 2160 &&
@@ -1800,6 +1835,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
         .input = PL_HOOK_SIG_COLOR,
         .priv = &mask, .hook = packed ? pack_active_area : mask_active_area,
         .signature = packed            ? (mask.early_mask ? 0x4456425246555302ULL : 0x4456425246555301ULL)
+                     : mask.lut         ? (mask.early_mask ? 0x445642524c4c0012ULL : 0x445642524c4c0011ULL)
                      : mask.low_latency ? (mask.early_mask ? 0x445642524c4c0002ULL : 0x445642524c4c0001ULL)
                                        : (mask.early_mask ? 0x445642524c350002ULL : 0x445642524c350001ULL)};
     /* Hades: a Low-Latency render's trim pass (dvbridge_trims.h) is a hook of its own before the
@@ -1830,7 +1866,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     }
     time_render(r, &params);
     const bool rendered = pl_render_image(r->renderer, &image, &target, &params);
-    r->ready = rendered && mask.called && !mask.failed && (!trim.on || trim.called);
+    r->ready = rendered && mask.called && !mask.failed && (!trim.on || trim.called) && (!mask.lut || mask.lut_called);
     /* An EL sampling failure can otherwise return a successfully rendered BL-only frame. A composer of
      * ETSI GS CCM 001 that failed on this GPU is not one: libplacebo composed the picture by its own
      * reshaping, as with it turned off, and said so in the log. */
@@ -1844,6 +1880,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
         r->not_drawn = WHY_PLACEBO_ERRORS;
     r->ready = r->ready && clean;
     r->ll_curve_drawn = r->ready && mask.low_latency && r->ll_curve_tried;
+    r->lut_applied = r->ready && mask.lut;
     /* (Hades: a picture over HLG whose RPU declares PQ may be drawn by libplacebo's reshaping.) What
      * the render composed, and why a base layer that is not in PQ was not composed, are of the render
      * as its errors leave it, as render_hdr10() has them: a render that they fail composed nothing. */
@@ -1907,6 +1944,7 @@ bool dvbridge_render_rgb(struct dvbridge_renderer *r, const struct pl_frame *sou
     if (r) {
         r->trim_tried = false;
         r->ll_curve_tried = false;
+        r->lut_tried = false;
     }
     bool ok = render_bars_first(r, source, metadata, bytes, pts, el_pts, geometry, NULL, false);
     /* Hades: with the standard gamut table where the finer one could not be made */
@@ -1923,6 +1961,11 @@ bool dvbridge_render_rgb(struct dvbridge_renderer *r, const struct pl_frame *sou
     if (r && ll_curve_retry(r, ok)) {
         ok = render_bars_first(r, source, metadata, bytes, pts, el_pts, geometry, NULL, false);
         ll_curve_kept(r, ok);
+    }
+    /* Hades: without the 3D LUT where it could not be drawn (Low-Latency; said: dvbridge_render_lut_failed()) */
+    if (r && lut_retry(r, ok)) {
+        ok = render_bars_first(r, source, metadata, bytes, pts, el_pts, geometry, NULL, false);
+        lut_kept(r, ok);
     }
     /* (a picture drawn without the curve it has, because this GPU does not draw it: noted once in a stream, also
      * where that was found while the ways of drawing were made ready, whose notes are not kept) */
@@ -2025,21 +2068,40 @@ struct picture_clamp {
     bool called;
     bool codes;   /* quantized to the codes of 10 bits */
     float levels; /* 1023 */
+    /* Hades: the 3D LUT of the display (dvbridge_render_set_lut(); NULL: none) and the GPU object of its table */
+    const struct dvbridge_lut *lut;
+    pl_shader_obj *lut_state;
 };
+
+/* Hades: the 3D LUT of the display after the shader of a hook that held the picture within its range (and the
+ * display's peak), and then the quantization to 10-bit codes where the picture is kept so: the LUT is the last step
+ * of the colour, on the signal before it is quantized once. The variable of the levels is that of the shader before
+ * it (one shader, its names declared once). */
+static bool lut_then_codes(const struct pl_hook_params *p, const struct dvbridge_lut *lut, pl_shader_obj *state,
+                           bool codes)
+{
+    static const struct pl_custom_shader quantize = {
+        .input = PL_SHADER_SIG_COLOR, .output = PL_SHADER_SIG_COLOR, .body = QUANTIZE_CODES,
+        .description = "the picture after the 3D LUT, as 10-bit codes"};
+    return dvbridge_lut_shader(p->sh, lut, state) && (!codes || pl_shader_custom(p->sh, &quantize));
+}
 
 static struct pl_hook_res clamp_picture(void *priv, const struct pl_hook_params *p)
 {
     struct picture_clamp *c = priv;
     struct pl_shader_var var = {.var = pl_var_float("dvbridge_levels"), .data = &c->levels,
                                 .dynamic = true};
+    /* Hades: with the 3D LUT, the codes are made after it (lut_then_codes()) */
+    const bool codes_here = c->codes && !c->lut;
     const struct pl_custom_shader shader = {
         .input = PL_SHADER_SIG_COLOR, .output = PL_SHADER_SIG_COLOR,
-        .body = c->codes ? "color = clamp(color, 0.0, 1.0);\n" QUANTIZE_CODES
-                         : "color = clamp(color, 0.0, 1.0);",
+        .body = codes_here ? "color = clamp(color, 0.0, 1.0);\n" QUANTIZE_CODES
+                           : "color = clamp(color, 0.0, 1.0);",
         .variables = &var, .num_variables = c->codes ? 1 : 0,
         .description = c->codes ? "DV picture within the range of an HDR10 output, as 10-bit codes"
                                 : "DV picture within the range of an HDR10 output"};
-    c->called = p->stage == PL_HOOK_OUTPUT && pl_shader_custom(p->sh, &shader);
+    c->called = p->stage == PL_HOOK_OUTPUT && pl_shader_custom(p->sh, &shader) &&
+                (!c->lut || lut_then_codes(p, c->lut, c->lut_state, c->codes));
     return (struct pl_hook_res){.failed = !c->called, .output = PL_HOOK_SIG_NONE};
 }
 
@@ -2056,6 +2118,9 @@ struct display_clamp {
     /* Hades: the display's black as a share of its peak in PQ (dvbridge_hdr10_mapping::black); 0: none, and the
      * shader is the one before, its text and its variables */
     float black;
+    /* Hades: the 3D LUT of the display after that (NULL: none; lut_then_codes()) */
+    const struct dvbridge_lut *lut;
+    pl_shader_obj *lut_state;
 };
 
 /* Hades: the black level lift of the EETF of ITU-R BT.2390 (5.4.1: E3 = E2 + b (1 - E2)^4, b the display's
@@ -2082,16 +2147,18 @@ static struct pl_hook_res clamp_to_display(void *priv, const struct pl_hook_para
     /* (Hades: with a black, its variable follows the levels where they are there, else the peak) */
     if (black && !c->codes)
         vars[1] = vars[2];
+    /* Hades: with the 3D LUT, the codes are made after it (lut_then_codes()) */
+    const bool codes_here = c->codes && !c->lut;
     const struct pl_custom_shader shader = {
         .input = PL_SHADER_SIG_COLOR, .output = PL_SHADER_SIG_COLOR,
-        .body = black ? (c->codes ? "color = clamp(color, 0.0, 1.0);\n" DISPLAY_BLACK_LIFT
-                                    "color.rgb = min(color.rgb, vec3(dvbridge_peak));\n" QUANTIZE_CODES
-                                  : "color = clamp(color, 0.0, 1.0);\n" DISPLAY_BLACK_LIFT
-                                    "color.rgb = min(color.rgb, vec3(dvbridge_peak));")
-              : c->codes ? "color = clamp(color, 0.0, 1.0);\n"
-                           "color.rgb = min(color.rgb, vec3(dvbridge_peak));\n" QUANTIZE_CODES
-                         : "color = clamp(color, 0.0, 1.0);\n"
-                           "color.rgb = min(color.rgb, vec3(dvbridge_peak));",
+        .body = black ? (codes_here ? "color = clamp(color, 0.0, 1.0);\n" DISPLAY_BLACK_LIFT
+                                      "color.rgb = min(color.rgb, vec3(dvbridge_peak));\n" QUANTIZE_CODES
+                                    : "color = clamp(color, 0.0, 1.0);\n" DISPLAY_BLACK_LIFT
+                                      "color.rgb = min(color.rgb, vec3(dvbridge_peak));")
+              : codes_here ? "color = clamp(color, 0.0, 1.0);\n"
+                             "color.rgb = min(color.rgb, vec3(dvbridge_peak));\n" QUANTIZE_CODES
+                           : "color = clamp(color, 0.0, 1.0);\n"
+                             "color.rgb = min(color.rgb, vec3(dvbridge_peak));",
         .variables = vars, .num_variables = (c->codes ? 2 : 1) + (black ? 1 : 0),
         .description = black ? (c->codes ? "DV picture within the peak of the display it is mapped to, its "
                                            "black lifted to the display's, as 10-bit codes"
@@ -2100,7 +2167,8 @@ static struct pl_hook_res clamp_to_display(void *priv, const struct pl_hook_para
                      : c->codes ? "DV picture within the peak of the display it is mapped to, as "
                                   "10-bit codes"
                                 : "DV picture within the peak of the display it is mapped to"};
-    c->called = p->stage == PL_HOOK_OUTPUT && pl_shader_custom(p->sh, &shader);
+    c->called = p->stage == PL_HOOK_OUTPUT && pl_shader_custom(p->sh, &shader) &&
+                (!c->lut || lut_then_codes(p, c->lut, c->lut_state, c->codes));
     return (struct pl_hook_res){.failed = !c->called, .output = PL_HOOK_SIG_NONE};
 }
 
@@ -2785,6 +2853,52 @@ static void trim_kept(struct dvbridge_renderer *r, bool ok)
         r->trim_failed = false;
 }
 
+/* Hades: the 3D LUT of the display (dvbridge_render_set_lut()). Only what the bridge maps to a display takes it: the
+ * pictures of dvbridge_render_hdr10() and dvbridge_render_plain() (not into the tunnel) and those of Low-Latency;
+ * the caller sets the LUT of the output's kind (SDR or HDR) or none. A new LUT, or none, is tried again where an
+ * earlier one failed. */
+void dvbridge_render_set_lut(struct dvbridge_renderer *r, const struct dvbridge_lut *lut)
+{
+    if (!r)
+        return;
+    if (lut != r->lut)
+        r->lut_failed = false;
+    r->lut = lut;
+    if (!lut)
+        r->lut_applied = false;
+}
+
+bool dvbridge_render_lut_applied(const struct dvbridge_renderer *r)
+{
+    return r && r->lut_applied;
+}
+
+bool dvbridge_render_lut_failed(const struct dvbridge_renderer *r)
+{
+    return r && r->lut && r->lut_failed;
+}
+
+/* Hades: after a render with the 3D LUT that failed: whether to make it again without it (it is noted as failed
+ * until another one is set, and the errors that libplacebo keeps reset), as the trim pass (trim_retry()). Where the
+ * render without it draws, the LUT was why: the picture goes on without it, and the caller says so
+ * (dvbridge_render_lut_failed()); where it does not either, the reason was another one and nothing is concluded. */
+static bool lut_retry(struct dvbridge_renderer *r, bool ok)
+{
+    if (ok || !r->lut_tried)
+        return false;
+    r->lut_failed = true;
+    r->lut_tried = false;
+    pl_renderer_reset_errors(r->renderer, NULL);
+    dvbridge_gl_drain_errors();
+    return true;
+}
+
+static void lut_kept(struct dvbridge_renderer *r, bool ok)
+{
+    if (!ok)
+        r->lut_failed = false;
+}
+
 void dvbridge_render_set_gamut_table(struct dvbridge_renderer *r, int table)
 {
     if (!r)
@@ -3038,11 +3152,18 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
         params.dovi_ccm_bl_transfer = PL_COLOR_TRC_UNKNOWN;
     if (sdr)
         params.color_map_params = &sdr_map;
-    struct picture_clamp clamped = {.codes = codes, .levels = 1023.0f};
+    /* Hades: the 3D LUT of the display (dvbridge_render_set_lut()), the last step of the colour of what is mapped to
+     * a display or drawn as it is (the caller sets it only for an output whose kind it was made for), never into
+     * the tunnel, and not after a render with it failed on this GPU (lut_retry()). Its hooks have signatures of
+     * their own; without it, the hooks are those before. */
+    r->lut_tried = !tunnel && r->lut && !r->lut_failed;
+    const struct dvbridge_lut *lut = r->lut_tried ? r->lut : NULL;
+    const uint64_t lut_sig = lut ? 0x0000000000004c00ULL : 0;
+    struct picture_clamp clamped = {.codes = codes, .levels = 1023.0f, .lut = lut, .lut_state = &r->lut_state};
     const struct pl_hook hook = {
         .stages = PL_HOOK_OUTPUT, .input = PL_HOOK_SIG_COLOR, .priv = &clamped,
         .hook = clamp_picture,
-        .signature = codes ? 0x4456424844523132ULL : 0x4456424844523130ULL};
+        .signature = (codes ? 0x4456424844523132ULL : 0x4456424844523130ULL) ^ lut_sig};
     const struct pl_hook *hooks[] = {&hook};
     params.hooks = hooks;
     params.num_hooks = 1;
@@ -3055,7 +3176,7 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
      * and then held within its peak (in an SDR signal the peak is 1.0, which the clamp to [0, 1]
      * holds it within) */
     struct pl_color_map_params mapping;
-    struct display_clamp to_display = {.codes = codes, .levels = 1023.0f};
+    struct display_clamp to_display = {.codes = codes, .levels = 1023.0f, .lut = lut, .lut_state = &r->lut_state};
     /* Hades: with the display's black (an HDR10 target: dvbridge_hdr10_mapping::black), a shader of its own and
      * signatures of their own; without it, the hook as before */
     const bool lifted = r->hdr10_mapping.enabled && r->hdr10_mapping.target == DVBRIDGE_HDR10_TARGET_HDR10 &&
@@ -3063,8 +3184,8 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     const struct pl_hook display_hook = {
         .stages = PL_HOOK_OUTPUT, .input = PL_HOOK_SIG_COLOR, .priv = &to_display,
         .hook = clamp_to_display,
-        .signature = lifted ? (codes ? 0x4456424844523135ULL : 0x4456424844523134ULL)
-                            : codes ? 0x4456424844523133ULL : 0x4456424844523131ULL};
+        .signature = (lifted ? (codes ? 0x4456424844523135ULL : 0x4456424844523134ULL)
+                             : codes ? 0x4456424844523133ULL : 0x4456424844523131ULL) ^ lut_sig};
     const struct pl_hook *display_hooks[] = {&display_hook};
     const bool peak_hook =
         r->hdr10_mapping.enabled && r->hdr10_mapping.target != DVBRIDGE_HDR10_TARGET_SDR;
@@ -3169,6 +3290,7 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     else if (!clean)
         r->not_drawn = WHY_PLACEBO_ERRORS;
     ok = ok && clean;
+    r->lut_applied = ok && lut;
     r->base_refused = r->base_transfer && !plain && !ccm_composed && !ok ? r->base_transfer
                                                                          : DVBRIDGE_BASE_PQ;
     r->composed = !ok || plain   ? DVBRIDGE_COMPOSED_NONE
@@ -3203,8 +3325,16 @@ bool dvbridge_render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *s
     save_gl_state(&state);
     const bool fine = fine_gamut_table(r, false);
     r->trim_tried = false;
+    r->lut_tried = false;
+    r->lut_applied = false;
     r->hdr10_ready = render_hdr10(r, source, metadata, bytes, pts, el_pts, view, width, height,
                                   NULL);
+    /* Hades: without the 3D LUT where a render with it failed */
+    if (lut_retry(r, r->hdr10_ready)) {
+        r->hdr10_ready = render_hdr10(r, source, metadata, bytes, pts, el_pts, view, width, height,
+                                      NULL);
+        lut_kept(r, r->hdr10_ready);
+    }
     /* Hades: with the standard gamut table where the finer one could not be made */
     if (gamut_table_retry(r, fine, r->hdr10_ready)) {
         r->hdr10_ready = render_hdr10(r, source, metadata, bytes, pts, el_pts, view, width, height,
@@ -3239,7 +3369,15 @@ bool dvbridge_render_plain(struct dvbridge_renderer *r, const struct pl_frame *s
     struct dvbridge_gl_state state;
     save_gl_state(&state);
     const bool fine = fine_gamut_table(r, false);
+    r->lut_tried = false;
+    r->lut_applied = false;
     r->hdr10_ready = render_hdr10(r, source, NULL, 0, 0.0, NAN, view, width, height, plain);
+    /* Hades: without the 3D LUT where a render with it failed (first: a failure of the upscaler's shaders is then
+     * found by the render without the LUT, which fails too, and the LUT is kept) */
+    if (lut_retry(r, r->hdr10_ready)) {
+        r->hdr10_ready = render_hdr10(r, source, NULL, 0, 0.0, NAN, view, width, height, plain);
+        lut_kept(r, r->hdr10_ready);
+    }
     /* Hades: without the upscaler's shaders where a render with them failed */
     if (upscale_retry(r, r->hdr10_ready))
         r->hdr10_ready = render_hdr10(r, source, NULL, 0, 0.0, NAN, view, width, height, plain);
@@ -3493,6 +3631,11 @@ bool dvbridge_render_reference(struct dvbridge_renderer *ref, const struct dvbri
      * this GPU does not draw it) */
     ref->ll_hdr10plus = main->ll_hdr10plus;
     ref->ll_curve_failed = main->ll_curve_failed;
+    /* (Hades: and the 3D LUT of the display, which changes its picture on purpose, unless main found that this GPU
+     * does not draw it; ref's table is a GPU object of its own) */
+    if (ref->lut != main->lut)
+        dvbridge_render_set_lut(ref, main->lut);
+    ref->lut_failed = main->lut_failed;
     /* (and the gamut table of its mapping, which changes the picture on purpose) */
     ref->gamut_asked = main->gamut_asked;
     ref->gamut_fine_failed = main->gamut_fine_failed;
