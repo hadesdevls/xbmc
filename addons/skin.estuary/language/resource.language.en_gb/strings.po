@@ -3966,7 +3966,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Hades: help of setting "videoscreen.hadeshdr10scenes" (core #62075)
 msgctxt "#54075"
-msgid "For experts, for projectors and displays without HDR. Where Hades maps an HDR10 video itself (to SDR, or with \"HDR10 and HDR10+ adapted to the display\"), it maps it by the brightness of the whole film, which the studio wrote once. With this on, Hades measures each scene as it plays and maps it by the brightest light of that scene, never above the film's: a dark scene is no longer squeezed as much as the brightest one of the film, so more of it stays as it was mastered. Within a scene the mapping changes only on the picture where a brighter light comes in, so no light loses its detail. This changes the picture. HDR10+ videos keep their own scene data. Off by default. Applies from the next video."
+msgid "For experts, for projectors and displays without HDR. Where Hades maps an HDR10 video itself (to SDR, or with \"HDR10 and HDR10+ adapted to the display\"), it measures each scene as it plays and maps it by the brightest light of that scene, never above the film's: a dark scene is not squeezed as much as the brightest one of the film, so more of it stays as it was mastered. Within a scene the mapping changes only on the picture where a brighter light comes in, so no light loses its detail. Off: every scene is mapped by the brightness of the whole film, which the studio wrote once. HDR10+ videos keep their own scene data. On by default. Applies from the next video."
 msgstr ""
 
 #: system/settings/settings.xml
@@ -5639,7 +5639,7 @@ msgstr ""
 #: xbmc/settings/PictureDefaults.h
 #. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadeshdr10scenes on
 msgctxt "#54441"
-msgid "mapped scene by scene"
+msgid "not scene by scene"
 msgstr ""
 
 #: xbmc/settings/PictureDefaults.h
