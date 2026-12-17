@@ -43,6 +43,7 @@ set(SOURCES TestAlarmClock.cpp
             TestRegExp.cpp
             TestRingBuffer.cpp
             TestRssReader.cpp
+            TestSampledValues.cpp
             TestScraperParser.cpp
             TestScraperUrl.cpp
             TestSet.cpp

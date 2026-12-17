@@ -482,7 +482,7 @@
 				</include>
 				<include content="HadesInfoRow">
 					<param name="name" value="$LOCALIZE[31852]"/>
-					<param name="value" value="$INFO[System.Memory(used.percent)]$INFO[Window(Home).Property(hades.sys.memory), · , MB]"/>
+					<param name="value" value="$INFO[Window(Home).Property(hades.sys.memorypct),,%]$INFO[Window(Home).Property(hades.sys.memory), · , MB]"/>
 				</include>
 				<include content="HadesInfoRow">
 					<param name="name" value="$LOCALIZE[31864]"/>
