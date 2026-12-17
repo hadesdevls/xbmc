@@ -2259,6 +2259,11 @@ bool CWinSystemGbm::FlipDVBridgePage(COutputHandover& state,
   // video (m_dvRestoreRequeue), what Kodi has asked for since then goes after it, in the same commit.
   const auto stage = [&](bool restoring)
   {
+    // Hades: what Kodi's settings say now of the colour range and format goes in place of what was
+    // found (the user may have changed one meanwhile), in this commit, before the first frame of
+    // what follows
+    if (restoring)
+      HandBackIntents(state);
     const bool staged = state.PutInRequest(*drm, restoring);
     if (staged && restoring && m_dvRestoreRequeue)
       RequeueOutputProperties();
@@ -3987,6 +3992,40 @@ void CWinSystemGbm::StageRgbRange()
             name.value_or("?"), connector->GetName(), setting ? "on" : "off");
 }
 
+#ifdef HAVE_DVBRIDGE
+void CWinSystemGbm::HandBackIntents(COutputHandover& state)
+{
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
+  std::vector<std::pair<std::string, uint64_t>> intents;
+  if (connector)
+  {
+    // The colour range: what CRgbRange says of the value that the end puts back (what was found),
+    // for the setting now
+    if (const auto found = state.FoundValue(CRgbRange::PROPERTY))
+    {
+      CRgbRange::Connector range = RgbRangeOf(connector);
+      range.kernel = found;
+      if (const auto value = CRgbRange::AtHandBack(LimitedRangeSetting(), range,
+                                                   m_rgbRangeRefusals >= CRgbRange::REFUSALS))
+        intents.emplace_back(CRgbRange::PROPERTY, *value);
+    }
+    // The colour format: what OUTPUT_FORMAT::Stage() says for a request with a mode set
+    if (m_outputFormatChoice && !m_formatProperty.empty())
+    {
+      OUTPUT_FORMAT::Format format = OUTPUT_FORMAT::Format::AUTO;
+      const auto chosen = ChosenOutputFormat(*connector, format);
+      const std::string key = OutputModeKey() + ":" + std::to_string(static_cast<int>(format));
+      if (const auto value = OUTPUT_FORMAT::Stage(true, false, true, chosen,
+                                                  state.FoundValue(m_formatProperty.c_str()),
+                                                  m_formatRefusedKey == key))
+        intents.emplace_back(m_formatProperty, *value);
+    }
+  }
+  state.SetHandBackIntents(intents);
+}
+#endif
+
 void CWinSystemGbm::RgbRangeCommitted()
 {
   const auto staged = std::exchange(m_rgbRangeStaged, std::nullopt);
@@ -4806,6 +4845,39 @@ std::string CWinSystemGbm::OutputModeKey() const
               : std::string("none");
 }
 
+std::optional<uint64_t> CWinSystemGbm::ChosenOutputFormat(CDRMConnector& connector,
+                                                          OUTPUT_FORMAT::Format& format)
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  format = OUTPUT_FORMAT::Format::AUTO;
+  if (!settings)
+    return std::nullopt;
+  format = OUTPUT_FORMAT::FormatOfSetting(
+      settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESCOLORFORMAT));
+  const std::string valueName = FormatValueName(format);
+  const auto chosen = valueName.empty()
+                          ? std::nullopt
+                          : connector.GetPropertyEnumValue(m_formatProperty, valueName);
+  if (!chosen && format != OUTPUT_FORMAT::Format::AUTO)
+  {
+    const std::string told = std::string(OUTPUT_FORMAT::LogName(format));
+    if (m_formatNoValueTold != told)
+    {
+      m_formatNoValueTold = told;
+      CLog::Log(
+          LOGWARNING,
+          "Output format: the driver of {} has no {} for \"{}\" ({}): the output goes as with "
+          "\"Automatic\"",
+          connector.GetName(), m_formatProperty, told,
+          m_formatNvidia ? "NVIDIA's property has RGB, YCbCr 4:4:4 and 4:2:2 only; the driver "
+                           "chooses 4:2:0 itself where a mode needs it"
+                         : "not among its values");
+    }
+  }
+  return chosen;
+}
+
 void CWinSystemGbm::StageOutputFormat()
 {
   m_formatStaged.reset();
@@ -4821,28 +4893,8 @@ void CWinSystemGbm::StageOutputFormat()
   // here)
   if (drm->RequestValue(connector, m_formatProperty.c_str()))
     return;
-  const auto format = OUTPUT_FORMAT::FormatOfSetting(
-      settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESCOLORFORMAT));
-  const std::string valueName = FormatValueName(format);
-  const auto chosen = valueName.empty()
-                          ? std::nullopt
-                          : connector->GetPropertyEnumValue(m_formatProperty, valueName);
-  if (!chosen && format != OUTPUT_FORMAT::Format::AUTO)
-  {
-    const std::string told = std::string(OUTPUT_FORMAT::LogName(format));
-    if (m_formatNoValueTold != told)
-    {
-      m_formatNoValueTold = told;
-      CLog::Log(
-          LOGWARNING,
-          "Output format: the driver of {} has no {} for \"{}\" ({}): the output goes as with "
-          "\"Automatic\"",
-          connector->GetName(), m_formatProperty, told,
-          m_formatNvidia ? "NVIDIA's property has RGB, YCbCr 4:4:4 and 4:2:2 only; the driver "
-                           "chooses 4:2:0 itself where a mode needs it"
-                         : "not among its values");
-    }
-  }
+  OUTPUT_FORMAT::Format format = OUTPUT_FORMAT::Format::AUTO;
+  const auto chosen = ChosenOutputFormat(*connector, format);
   const std::string key = OutputModeKey() + ":" + std::to_string(static_cast<int>(format));
   const auto value = OUTPUT_FORMAT::Stage(drm->ModesetPending(), NativeDVOutputInUse(), true,
                                           chosen, connector->GetPropertyValue(m_formatProperty),

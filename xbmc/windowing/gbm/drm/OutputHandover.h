@@ -99,14 +99,30 @@ public:
   //!        output's, as Kodi sets it: it is not captured, and not set to 0. Never with lowLatency
   //!        or hdmi14b.
   bool TakeOver(CDRMAtomic& drm,
-                uint64_t ownVsif = 0,
-                bool lowLatency = false,
-                bool hdmi14b = false,
-                bool hdr10Tunnel = false);
+               uint64_t ownVsif = 0,
+               bool lowLatency = false,
+               bool hdmi14b = false,
+               bool hdr10Tunnel = false);
   //! Puts into the request of \p drm what the transport sets, or (restore) what gives the output
   //! back: of what is not as it was found. False when the output is not the one that was captured,
   //! or a property cannot be put in the request.
   bool PutInRequest(CDRMAtomic& drm, bool handBack);
+  //! The value that a property of the connector had when the output was taken (not a blob)
+  std::optional<uint64_t> FoundValue(const char* property) const
+  {
+    return m_snapshot.Found(OUTPUT_STATE::Role::CONNECTOR, property);
+  }
+  /*!
+   * \brief What the settings of Kodi say now of the properties that they own (the colour range, the
+   *        colour format), as the end of native output should leave them: the user may have changed
+   *        one while it lasted, and the end then goes with that, in the same commit, instead of
+   *        what was found. Said again before each try (replaces what was said); one that the
+   *        driver refuses is given up (HandBackRefused()) and the value found goes instead.
+   */
+  void SetHandBackIntents(const std::vector<std::pair<std::string, uint64_t>>& intents)
+  {
+    m_snapshot.SetIntents(intents);
+  }
   //! The commit that gave the output back was refused: the driver is asked about each change of it
   //! (TEST_ONLY), and what it would not take is left out of the next one, and said
   void HandBackRefused(CDRMAtomic& drm);
