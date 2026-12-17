@@ -313,6 +313,8 @@ protected:
     return m_connectors;
   }
   const std::vector<std::unique_ptr<CDRMCrtc>>& GetCrtcs() const { return m_crtcs; }
+  //! Hades: the encoders of the device (for CDRMAtomic::BringBack())
+  const std::vector<std::unique_ptr<CDRMEncoder>>& GetEncoders() const { return m_encoders; }
   //! Whether a graphics device that Kodi does not use drives a display
   bool HasOtherDevices() const { return !m_otherDeviceNodes.empty(); }
   //! Turns the outputs of those devices off. The devices are then kept open until
@@ -360,6 +362,14 @@ protected:
   void TurnOffOtherDevice(const std::string& node, int fd);
   //! Hades: the outputs kept on because their sound is in use, as (node, name)
   std::set<std::pair<std::string, std::string>> m_soundKept;
+  //! Hades: outputs of this device whose sound is in use now, which Kodi turned off before: lit
+  //! again in the next commit that changes a display mode anyway (CDRMAtomic::BringBack())
+  std::vector<std::string> m_soundBringBack;
+  //! Hades: whether this way of modesetting lights such an output again (atomic modesetting)
+  virtual bool BringsBackOutputs() const { return false; }
+  //! Hades: adds an output of this device to m_soundBringBack, says so, and tells the user once
+  //! \param why why it is off, for the log
+  void QueueSoundBringBack(CDRMConnector& connector, const char* why);
   //! Hades: the generation of KODI::UTILS::CSoundOutputsInUse that the last decision was made with
   uint64_t m_soundGeneration{0};
   //! Hades: the outputs not used by Kodi were turned off once (DisableOtherDevices())
