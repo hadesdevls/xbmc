@@ -238,13 +238,20 @@ size_t StageRecord(CDRMAtomic& drm)
   std::string left;
   for (const auto& name : plan.skipped)
     left += (left.empty() ? "" : ", ") + name;
+  std::string toKodi;
+  for (const auto& name : plan.toKodi)
+    toKodi += (toKodi.empty() ? "" : ", ") + name;
   CLog::Log(LOGINFO,
-            "DVBridge: {} propert{} put back from the record of the previous session ({}){}{}",
+            "DVBridge: {} propert{} put back from the record of the previous session ({}){}{}{}{}",
             staged, staged == 1 ? "y" : "ies",
             names.empty() ? "none was still as the transport "
                             "made it"
                           : names,
-            left.empty() ? "" : "; not touched, as they are not what the transport left: ", left);
+            left.empty() ? "" : "; not touched, as they are not what the transport left: ", left,
+            toKodi.empty() ? ""
+                           : "; left at the value of the transport, for the first change of "
+                             "mode of Kodi to set its own (they depend on the mode): ",
+            toKodi);
   return staged;
 }
 
