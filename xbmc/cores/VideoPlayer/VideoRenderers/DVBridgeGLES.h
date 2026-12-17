@@ -755,6 +755,8 @@ private:
   //! Hades: Initialize() said that the rows of 4:2:2 chroma are made by the compute pass
   //! (dvcomputerows); LogNotes() says once if it fails afterwards
   bool m_computeRowsSaid = false;
+  //! Hades: and that the conversion of the IPT tunnel is made by its compute pass
+  bool m_computeIptSaid = false;
   unsigned m_guiCacheFrames = 0;
   unsigned long long m_guiCacheTiles[3] = {0, 0, 0};
   bool m_guiCacheDiffered = false;
