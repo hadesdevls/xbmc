@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <libplacebo/colorspace.h>
+#include "dvbridge_core.h"
 
 struct dvbridge_color {
     struct pl_color_space color;
@@ -115,4 +116,10 @@ bool dvbridge_hdr10_static_mapped(struct dvbridge_hdr10_static *out, const void 
  * resynchronizes the layer. */
 bool dvbridge_map_color(struct dvbridge_color *out, const void *metadata,
                        size_t bytes, bool enhancement_layer_paired, bool *residual_omitted);
+/* Hades: the level 1 of the metadata with the offsets of their level 3 block added where SMPTE ST
+ * 2094-10:2021 6.1.9 allows it (struct dvbridge_level1 in dvbridge_core.h). Without a level 3 block, or
+ * with one whose sums break 6.1.9, min, max and avg are those of level 1 exactly as libplacebo maps them
+ * (pl_map_avdovi_metadata(): code / 4095.0f). false where the metadata do not read or have no level 1. */
+#define DVBRIDGE_LEVEL1_EFFECTIVE 1
+bool dvbridge_level1_effective(const void *metadata, size_t bytes, struct dvbridge_level1 *out);
 #endif

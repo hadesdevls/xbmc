@@ -893,6 +893,29 @@ void CDVBridgeGLES::LogNotes()
               "DVBridge: the pixels that the GUI covers in this stream are converted back by the "
               "transport itself, as before: the pass that converts each pair of them once could not "
               "be made or drawn on this GPU (the same bytes, more GPU time)");
+  // Hades: level 3 in the mapping to the display (dvbridge_level1_effective())
+  if (notes.level3_added)
+  {
+    const dvbridge_level1& l = notes.level3;
+    CLog::Log(LOGINFO,
+              "DVBridge: the level 3 offsets of this stream are added to its level 1 where its "
+              "pictures are mapped to the display (SMPTE ST 2094-10 6.1.6 to 6.1.9): min {:+} max {:+} "
+              "avg {:+} (codes of 2048; PQ {:+.4f} {:+.4f} {:+.4f}), level 1 {} {} {} taken as {:.1f} "
+              "{:.1f} {:.1f} (codes of 4095; the first picture that has them)",
+              l.offset[0], l.offset[1], l.offset[2], l.offset[0] / 2048.0, l.offset[1] / 2048.0,
+              l.offset[2] / 2048.0, l.l1[0], l.l1[1], l.l1[2], static_cast<double>(l.min) * 4095.0,
+              static_cast<double>(l.max) * 4095.0, static_cast<double>(l.avg) * 4095.0);
+  }
+  if (notes.level3_refused)
+  {
+    const dvbridge_level1& l = notes.level3_not_used;
+    CLog::Log(LOGINFO,
+              "DVBridge: level 3 offsets of this stream that would take its level 1 out of 0 <= min < "
+              "avg < max <= 1 (SMPTE ST 2094-10 6.1.9) are not added: level 1 {} {} {} with min {:+} "
+              "max {:+} avg {:+} (codes of 2048); such pictures are mapped to the display by their "
+              "level 1 alone (the first picture that has them)",
+              l.l1[0], l.l1[1], l.l1[2], l.offset[0], l.offset[1], l.offset[2]);
+  }
 }
 
 void CDVBridgeGLES::PQTextureDrawn()
