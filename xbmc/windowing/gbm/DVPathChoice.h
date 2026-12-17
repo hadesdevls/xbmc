@@ -12,6 +12,8 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <cstdio>
+#include <string>
 
 namespace KODI
 {
@@ -67,6 +69,10 @@ namespace GBM
  * The shared way and the ways that loads have found stay from one video to the next, for one
  * GPU and one kind of stream (the window system keeps one of these for streams with an
  * enhancement layer and one for those without). What is being measured does not: see Restart().
+ * What has been confirmed also stays from one session to the next, for the same GPU, driver
+ * and build (see Known() and Recall()): else every session would begin with the default way,
+ * and where that is the slower one the first frames of its first video would miss refreshes
+ * until the first comparisons had ended.
  * In the first minute of a video nothing that is known is put in question: the first windows
  * of a video can be slow for what starting it costs, and a trial then would be made at every
  * start. A load of which nothing is known is compared with its first window all the same.
@@ -338,8 +344,145 @@ public:
     return verdict;
   }
 
+  /*!
+   * \brief What is known for good, as text: the shared way, once a comparison has confirmed
+   *        it, and the loads whose way has won twice in a row
+   *
+   * Empty when nothing is. For Recall() in a later session.
+   */
+  std::string Known() const
+  {
+    std::string text;
+    char part[48];
+    if (m_shared.took > 0)
+    {
+      std::snprintf(part, sizeof(part), "s%d,%u", m_shared.direct ? 1 : 0,
+                    Hundredths(m_shared.took));
+      text = part;
+    }
+    for (const Load& load : m_loads)
+    {
+      if (load.id == 0 || !load.own || load.way.wins < 2 || !(load.way.other > 0))
+        continue;
+      std::snprintf(part, sizeof(part), "|%llx,%d,%u", static_cast<unsigned long long>(load.id),
+                    load.way.direct ? 1 : 0, Hundredths(load.way.other));
+      text += part;
+    }
+    return text;
+  }
+
+  /*!
+   * \brief Take what an earlier session knew, as Known() gave it
+   * \return false, and nothing changes, when the text is not of the form that Known() writes
+   *         (a shared way, loads, or both)
+   *
+   * For a new session, before its first frame: it takes the place of what this one knew. What
+   * is taken counts as found by this session: a way that had won twice in a row is the way of
+   * its load, and is compared again only as any such way is (when it has become slower than
+   * the other one was, or does not fit in the period), never in the first minute of a video.
+   * The loads that are taken count as loads that have been away: each keeps its way, and gives
+   * its place to a new load only when no other place is left (with all the places taken by
+   * loads of an earlier session, a new picture shape could never be compared).
+   */
+  bool Recall(const std::string& text)
+  {
+    Shared shared;
+    std::array<Load, LOADS> loads{};
+    size_t count = 0;
+    size_t at = 0;
+    if (at < text.size() && text[at] == 's')
+    {
+      uint64_t way = 0;
+      uint64_t took = 0;
+      ++at;
+      if (!Number(text, at, 10, 1, way) || !Skip(text, at, ',') ||
+          !Number(text, at, 10, MAX_HUNDREDTHS, took) || took == 0)
+        return false;
+      shared.direct = way != 0;
+      shared.took = static_cast<double>(took) / 100.0;
+    }
+    while (at < text.size())
+    {
+      uint64_t id = 0;
+      uint64_t way = 0;
+      uint64_t other = 0;
+      if (count >= LOADS || !Skip(text, at, '|') || !Number(text, at, 16, UINT64_MAX, id) ||
+          id == 0 || !Skip(text, at, ',') || !Number(text, at, 10, 1, way) ||
+          !Skip(text, at, ',') || !Number(text, at, 10, MAX_HUNDREDTHS, other) || other == 0)
+        return false;
+      for (size_t n = 0; n < count; ++n)
+      {
+        if (loads[n].id == id)
+          return false;
+      }
+      Load& load = loads[count++];
+      load.id = id;
+      load.own = true;
+      load.way.direct = way != 0;
+      load.way.wins = 2;
+      load.way.other = static_cast<double>(other) / 100.0;
+      load.lastWay = load.way.direct;
+    }
+    if (!(shared.took > 0) && count == 0)
+      return false;
+    m_shared = shared;
+    m_loads = loads;
+    m_unusable = false;
+    m_settling = 0;
+    // more than ABSENCE_MAX after the frame that the loads say they were last seen at (0)
+    m_clock = ABSENCE_MAX + 1;
+    m_started = m_clock;
+    return true;
+  }
+
 private:
   static constexpr uint64_t NEVER = UINT64_MAX;
+  //! the most that Known() writes for a time, in hundredths of a millisecond (a second)
+  static constexpr uint64_t MAX_HUNDREDTHS = 100000;
+
+  //! A time as Known() writes it: in hundredths of a millisecond, 1 to MAX_HUNDREDTHS
+  static unsigned int Hundredths(double ms)
+  {
+    const double hundredths = std::round(ms * 100.0);
+    if (!(hundredths >= 1.0))
+      return 1;
+    return hundredths > static_cast<double>(MAX_HUNDREDTHS)
+               ? static_cast<unsigned int>(MAX_HUNDREDTHS)
+               : static_cast<unsigned int>(hundredths);
+  }
+
+  //! Reads a number as Known() writes one (digits only, lower case, no zero before another
+  //! digit); false when there is none at that place, or it is more than max
+  static bool Number(const std::string& text, size_t& at, unsigned int base, uint64_t max,
+                     uint64_t& value)
+  {
+    const size_t start = at;
+    value = 0;
+    while (at < text.size())
+    {
+      const char c = text[at];
+      unsigned int digit = 0;
+      if (c >= '0' && c <= '9')
+        digit = static_cast<unsigned int>(c - '0');
+      else if (base == 16 && c >= 'a' && c <= 'f')
+        digit = static_cast<unsigned int>(c - 'a') + 10;
+      else
+        break;
+      if (digit > max || value > (max - digit) / base)
+        return false;
+      value = value * base + digit;
+      ++at;
+    }
+    return at > start && (at - start == 1 || text[start] != '0');
+  }
+
+  static bool Skip(const std::string& text, size_t& at, char c)
+  {
+    if (at >= text.size() || text[at] != c)
+      return false;
+    ++at;
+    return true;
+  }
 
   struct Window
   {
@@ -713,6 +856,118 @@ private:
   bool m_drawn = false; //!< a picture has been drawn
   double m_pts = 0; //!< the last one
   double m_since = 0; //!< when it was first drawn
+};
+
+//! A number for a text (FNV-1a), to tell what is known of one GPU, driver and build from what
+//! is known of another
+inline uint64_t DVPathKey(const std::string& text)
+{
+  uint64_t key = UINT64_C(14695981039346656037);
+  for (const char c : text)
+  {
+    key ^= static_cast<unsigned char>(c);
+    key *= UINT64_C(1099511628211);
+  }
+  return key;
+}
+
+/*!
+ * \brief What CDVPathChoice::Known() gives, kept for several GPUs in one text
+ *
+ * "<key>=<what is known of streams without an enhancement layer>/<... with one>" for each key,
+ * the one put last first, ENTRIES at most, a space between them. The key is DVPathKey() of what
+ * names the GPU, its driver and the build: what was found with one says nothing of another (a
+ * disk that is started with one graphics card or with another keeps what it knows of each).
+ */
+class CDVPathMemory
+{
+public:
+  //! The text with what is known for that key put first, in place of what it had for it (with
+  //! nothing known: without that key). Parts of the text that are not well formed are dropped.
+  static std::string Put(const std::string& all,
+                         uint64_t key,
+                         const std::string& plain,
+                         const std::string& layered)
+  {
+    const std::string name = Name(key);
+    std::string text;
+    unsigned int entries = 0;
+    if (!plain.empty() || !layered.empty())
+    {
+      text = name + '=' + plain + '/' + layered;
+      if (!Well(text))
+        text.clear();
+      else
+        ++entries;
+    }
+    for (size_t at = 0; at < all.size() && entries < ENTRIES;)
+    {
+      const size_t end = std::min(all.find(' ', at), all.size());
+      const std::string entry = all.substr(at, end - at);
+      at = end + 1;
+      if (!Well(entry) || entry.compare(0, name.size(), name) == 0)
+        continue;
+      if (!text.empty())
+        text += ' ';
+      text += entry;
+      ++entries;
+    }
+    return text;
+  }
+
+  //! What the text has for that key; false when it has nothing
+  static bool Get(const std::string& all, uint64_t key, std::string& plain, std::string& layered)
+  {
+    const std::string name = Name(key);
+    for (size_t at = 0; at < all.size();)
+    {
+      const size_t end = std::min(all.find(' ', at), all.size());
+      const std::string entry = all.substr(at, end - at);
+      at = end + 1;
+      if (!Well(entry) || entry.compare(0, name.size(), name) != 0)
+        continue;
+      const size_t slash = entry.find('/');
+      plain = entry.substr(name.size() + 1, slash - name.size() - 1);
+      layered = entry.substr(slash + 1);
+      return true;
+    }
+    return false;
+  }
+
+private:
+  static constexpr unsigned int ENTRIES = 4;
+  static constexpr size_t KEY = 16; //!< digits of a key
+  static constexpr size_t LONGEST = 600; //!< more than two texts of Known() and a key take
+
+  static std::string Name(uint64_t key)
+  {
+    char name[KEY + 1];
+    std::snprintf(name, sizeof(name), "%016llx", static_cast<unsigned long long>(key));
+    return name;
+  }
+
+  //! "<key>=<text>/<text>", the texts of the characters that Known() writes
+  static bool Well(const std::string& entry)
+  {
+    if (entry.size() < KEY + 2 || entry.size() > LONGEST || entry[KEY] != '=')
+      return false;
+    size_t slashes = 0;
+    for (size_t n = 0; n < entry.size(); ++n)
+    {
+      const char c = entry[n];
+      const bool hex = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f');
+      if (n < KEY && !hex)
+        return false;
+      if (n > KEY)
+      {
+        if (c == '/')
+          ++slashes;
+        else if (!hex && c != 's' && c != ',' && c != '|')
+          return false;
+      }
+    }
+    return slashes == 1;
+  }
 };
 
 } // namespace GBM
