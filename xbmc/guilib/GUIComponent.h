@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <memory>
 #include <string>
 
@@ -62,5 +63,6 @@ protected:
   std::unique_ptr<CGUIColorManager> m_guiColorManager;
   std::unique_ptr<CGUIAudioManager> m_guiAudioManager;
   std::unique_ptr<CGUIAnnouncementHandlerContainer> m_announcementHandlerContainer;
-  std::shared_ptr<ADDON::CSkinInfo> m_skinInfo;
+  //! Replaced by the application's thread as a skin loads and unloads, read on any thread
+  std::atomic<std::shared_ptr<ADDON::CSkinInfo>> m_skinInfo;
 };
