@@ -6017,10 +6017,16 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
     return -1;
   }
   // Hades: a new picture, as it turned out to be drawn (with the residual of its layer or not), timed and committed
-  // with this pass; one drawn again (the same serial) is not measured
+  // with this pass; one drawn again (the same serial) is not measured. Drawn again: shown from what was drawn before,
+  // the same picture at the same place or a view of a 3D picture that the bridge's renderer held, which costs the GPU
+  // next to nothing and was timed as a picture that keeps up (CDVBridgeGLES::ConversionDrawnNow()); a 3D picture of
+  // which any view was drawn now is a new one.
+  if (KODI::UTILS::STEREO3D::TimerBegins(m_stereoRole))
+    m_convDrawnNow = false;
+  m_convDrawnNow = m_convDrawnNow || (reconstructed && m_dvConvertBridge->ConversionDrawnNow());
   {
     CDVConvertStep::Frame frame;
-    if (reconstructed)
+    if (reconstructed && m_convDrawnNow)
     {
       const bool residual = m_dvConvertBridge->ResidualDrawn();
       frame.valid = true;

@@ -968,6 +968,9 @@ private:
   bool m_convStepRead = false;
   bool m_convStepTold = false;
   CDVConvertStep::Frame m_convStepDrawn;
+  //! ... and whether the picture of this pass was drawn now (any view of a 3D one), not shown again from what was
+  //! drawn before (CDVBridgeGLES::ConversionDrawnNow()): only such a picture is a new one
+  bool m_convDrawnNow = false;
   // Hades: the flips of the commits that carry a picture of Kodi's renderer, on a GPU without a timer (CFlipChain):
   // the picture of this pass (KodiPictureDrawn()), and what came back, until the renderer takes it (at most
   // KODI_FLIPS_KEPT)
