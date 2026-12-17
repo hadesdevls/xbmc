@@ -33,6 +33,7 @@ protected:
 
   // implementation of CGUIDialogSettingsBase
   int GetSettingLevel() const override;
+  bool ShowCategory(const CSettingCategory& category, SettingLevel level) const override;
   std::shared_ptr<CSettingSection> GetSection() override;
   bool Save() override;
 

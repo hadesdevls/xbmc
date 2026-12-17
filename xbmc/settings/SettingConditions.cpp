@@ -26,6 +26,7 @@
 #include "settings/SettingsComponent.h"
 #include "utils/FontUtils.h"
 #include "utils/StringUtils.h"
+#include "view/ViewStateSettings.h"
 #include "windowing/MonitorChoice.h"
 #include "windowing/WinSystem.h"
 
@@ -261,6 +262,16 @@ bool SupportsDVHdmi14bChoice(const std::string& /*condition*/,
 {
   const auto* winSystem = CServiceBroker::GetWinSystem();
   return winSystem && winSystem->SupportsDVHdmi14bChoice();
+}
+
+// Hades: the Expert level of the settings, where the settings for a display with Dolby Vision or HDR
+// are shown also while the display has none (another display may have it, or this one may not have
+// answered when Kodi started)
+bool IsSettingLevelExpert(const std::string& /*condition*/,
+                          const std::string& /*value*/,
+                          const SettingConstPtr& /*setting*/)
+{
+  return CViewStateSettings::GetInstance().GetSettingLevel() >= SettingLevel::Expert;
 }
 
 // Hades: the settings about what is sent to a display that takes Dolby Vision, where the display
@@ -669,6 +680,7 @@ void CSettingConditions::Initialize()
   m_complexConditions.try_emplace("supportsvrrvideo", SupportsVrrVideoChoice);
   m_complexConditions.try_emplace("supportsdvmenus", SupportsDVMenusChoice);
   m_complexConditions.try_emplace("supportsdv", SupportsDVDisplay);
+  m_complexConditions.try_emplace("hadesexpertlevel", IsSettingLevelExpert);
   m_complexConditions.try_emplace("ismasteruser", IsMasterUser);
   m_complexConditions.try_emplace("hassubtitlesfontextensions", HasSubtitlesFontExtensions);
   m_complexConditions.try_emplace("profilecanwritedatabase", ProfileCanWriteDatabase);

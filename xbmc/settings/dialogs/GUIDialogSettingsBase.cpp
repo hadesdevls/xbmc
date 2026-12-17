@@ -425,6 +425,8 @@ void CGUIDialogSettingsBase::SetupControls(bool createSettings /* = true */)
 
   // get the categories we need
   m_categories = section->GetCategories((SettingLevel)GetSettingLevel());
+  std::erase_if(m_categories, [this](const std::shared_ptr<CSettingCategory>& category)
+                { return !ShowCategory(*category, static_cast<SettingLevel>(GetSettingLevel())); });
   if (m_categories.empty())
     m_categories.push_back(m_dummyCategory);
 

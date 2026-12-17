@@ -2405,7 +2405,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Hades: help of setting "videoscreen.hadesdvhdmi14b" (core #59879)
 msgctxt "#51924"
-msgid "Some TVs from 2016 (LG OLED among them) and a few later ones ask for an older way of signalling Dolby Vision. With this on, Hades sends Dolby Vision to this TV that way instead of HDR10. Whether your TV accepts it cannot be checked from here: if the colours look wrong, turn this off. Shown only for a TV that asks for that signalling. Off by default. Takes effect from the next video."
+msgid "Some TVs from 2016 (LG OLED among them) and a few later ones ask for an older way of signalling Dolby Vision. With this on, Hades sends Dolby Vision to this TV that way instead of HDR10. Whether your TV accepts it cannot be checked from here: if the colours look wrong, turn this off. Shown for a TV that asks for that signalling, and for any display at the Expert level. Off by default. Takes effect from the next video."
 msgstr ""
 
 #: addons/skin.estuary/xml/Variables.xml
@@ -2774,7 +2774,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Hades: help of setting "videoscreen.hadesdvmenus" (core #60991)
 msgctxt "#52191"
-msgid "Keeps the TV in Dolby Vision while the menus are on screen, so a Dolby Vision video starts, and goes back to the menus, without the TV switching its picture mode. Any other video (SDR, HDR10, HDR10+, HLG) makes the TV switch once more at its start and once more at its end. The menus are sent at a fixed brightness (the white of 'GUI and subtitle brightness in HDR') and the TV shows them in its Dolby Vision picture mode, which may look different from its SDR one. While the menus change, the graphics chip converts each frame. Shown only for a TV that takes Dolby Vision, with the menus at 3840x2160. When you turn it on, a question asks you to confirm that the picture is right; unless you answer Yes within 15 seconds it goes back to Off by itself, so a black picture needs no remote to get out of it. Off by default."
+msgid "Keeps the TV in Dolby Vision while the menus are on screen, so a Dolby Vision video starts, and goes back to the menus, without the TV switching its picture mode. Any other video (SDR, HDR10, HDR10+, HLG) makes the TV switch once more at its start and once more at its end. The menus are sent at a fixed brightness (the white of 'GUI and subtitle brightness in HDR') and the TV shows them in its Dolby Vision picture mode, which may look different from its SDR one. While the menus change, the graphics chip converts each frame. Shown for a TV that takes Dolby Vision, with the menus at 3840x2160, and for any display at the Expert level. When you turn it on, a question asks you to confirm that the picture is right; unless you answer Yes within 15 seconds it goes back to Off by itself, so a black picture needs no remote to get out of it. Off by default."
 msgstr ""
 
 #: /xml/DialogPlayerProcessInfo.xml
@@ -6927,7 +6927,7 @@ msgstr ""
 
 #. Hades, help of the category "dolbyvision" (core #63701)
 msgctxt "#55701"
-msgid "How Dolby Vision videos go out: to a TV that takes Dolby Vision, as HDR10 to a display that does not, and other HDR videos sent as Dolby Vision."
+msgid "How Dolby Vision videos go out: to a TV that takes Dolby Vision, as HDR10 to a display that does not, and other HDR videos sent as Dolby Vision. The settings for a TV with Dolby Vision appear when one is connected, and for any display at the Expert level."
 msgstr ""
 
 #. Hades, label of the category "hdr" (System) (core #63702)
@@ -6937,7 +6937,7 @@ msgstr ""
 
 #. Hades, help of the category "hdr" (core #63703)
 msgctxt "#55703"
-msgid "Whether the HDR of the display is used, how HDR videos are turned into SDR, how bright the menus are in HDR, and what the graphics card sends to the display."
+msgid "Whether the HDR of the display is used, how HDR videos are turned into SDR, how bright the menus are in HDR, and what the graphics card sends to the display. The settings for an HDR display appear when one is connected, and for any display at the Expert level."
 msgstr ""
 
 #. Hades, label of the category "projector" (System) (core #63704)
