@@ -30,8 +30,13 @@
 #include "utils/log.h"
 #include "windowing/WinSystem.h"
 #ifdef HAVE_DVBRIDGE
+#include "HwDecRender/DVViewGeometry.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "windowing/gbm/WinSystemGbmGLESContext.h"
+
+#include <algorithm>
+#include <chrono>
+#include <cmath>
 #endif
 
 #include <mutex>
@@ -225,6 +230,27 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   {
     m_dvOutputRestores = dvWindow->DVOutputRestores();
     const bool native = WantsDVBridge(picture);
+    // Hades: a picture that the processor decoded, of single-layer Dolby Vision: whether the bridge
+    // takes it from the planes of this renderer, once each time the renderer is configured
+    if (picture.doviFromCpu)
+    {
+      const char* why = DVCpuWhyNot(picture);
+      if (why)
+        CLog::Log(
+            LOGWARNING,
+            "DVBridge: a Dolby Vision picture that the processor decoded ({}x{}) cannot go to "
+            "the bridge from the planes of Kodi's renderer: {}; it plays as Kodi plays it",
+            picture.iWidth, picture.iHeight, why);
+      else
+        CLog::Log(
+            LOGINFO,
+            "DVBridge: Dolby Vision pictures that the processor decoded ({}x{}, 10-bit 4:2:0) "
+            "go to the bridge from the three planes that Kodi's renderer uploads, as they are "
+            "(no copy): {}",
+            picture.iWidth, picture.iHeight,
+            native ? "drawn natively"
+                   : "for native output when the output allows it, else for the reconstruction");
+    }
     dvWindow->SetDVBridgeRendererNative(native);
     // Hades: ... and how Dolby Vision Low-Latency maps its pictures to the display, where it is that
     // (from the static metadata of the picture: the gamut of its mastering display)
@@ -488,6 +514,235 @@ bool CLinuxRendererGLES::DVConversionShowsBase(int idx) const
 }
 #endif
 
+#ifdef HAVE_DVBRIDGE
+// Hades: DVGeometry() and ManageRenderArea() were CRendererVAAPIGLES's; they are the same for a
+// picture that the processor decoded, which this renderer draws natively from its own planes
+// (DVCpuPicture()).
+bool CLinuxRendererGLES::DVGeometry(dvbridge_geometry& geometry) const
+{
+  // Native output draws the whole picture, at its own aspect ratio, inside the 3840x2160
+  // raster. Hades: zoom (a cropped source), stretching, pixels that are not square or a shift out
+  // of the raster draw the part of the picture that Kodi shows where Kodi draws it, natively too
+  // (a view in the geometry: DVBRIDGE::ViewGeometry()); they kept the ordinary output.
+  if (m_sourceWidth == 0 || m_sourceHeight == 0 || m_sourceWidth > 3840 || m_sourceHeight > 2160)
+    return false;
+  const double aspect = static_cast<double>(m_sourceHeight) / m_sourceWidth;
+  if (m_sourceRect.x1 != 0 || m_sourceRect.y1 != 0 || m_sourceRect.Width() != m_sourceWidth ||
+      m_sourceRect.Height() != m_sourceHeight || m_destRect.x1 < -0.5f || m_destRect.y1 < -0.5f ||
+      m_destRect.x2 > 3840.5f || m_destRect.y2 > 2160.5f ||
+      std::abs(static_cast<double>(m_destRect.Width()) * aspect -
+               static_cast<double>(m_destRect.Height())) > 1.5)
+    return DVBRIDGE::ViewGeometry(static_cast<int>(m_sourceWidth), static_cast<int>(m_sourceHeight),
+                                  m_sourceRect.x1, m_sourceRect.y1, m_sourceRect.x2,
+                                  m_sourceRect.y2, m_destRect.x1, m_destRect.y1, m_destRect.x2,
+                                  m_destRect.y2, geometry);
+  // The 4:2:2 transport needs an even horizontal position and width (for example a 3586-pixel
+  // wide picture pillarboxed at x = 127): move each side inwards to an even column, at most one
+  // pixel, and take the height from that width, centred where Kodi placed the picture.
+  const int left =
+      std::clamp(2 * static_cast<int>(std::ceil(m_destRect.x1 / 2.0f - 0.01f)), 0, 3840);
+  const int right =
+      std::clamp(2 * static_cast<int>(std::floor(m_destRect.x2 / 2.0f + 0.01f)), 0, 3840);
+  const int width = right - left;
+  if (width <= 0)
+    return false;
+  const int height = std::min(2160, static_cast<int>(std::lround(width * aspect)));
+  if (height <= 0)
+    return false;
+  const int top =
+      std::clamp(static_cast<int>(std::lround(
+                     static_cast<double>(m_destRect.y1 + m_destRect.y2) / 2.0 - height / 2.0)),
+                 0, 2160 - height);
+  // (no view: the whole picture, as before)
+  geometry = {
+      static_cast<int>(m_sourceWidth), static_cast<int>(m_sourceHeight), left, top, width, height,
+      {0.0f, 0.0f, 0.0f, 0.0f}};
+  return true;
+}
+
+void CLinuxRendererGLES::ManageRenderArea()
+{
+  CBaseRenderer::ManageRenderArea();
+  dvbridge_geometry geometry{};
+  m_dvGeometryUsable = DVGeometry(geometry);
+  // Hades: for the player information, when it is a view setting of the user (zoom, stretch,
+  // shift) that keeps a picture that asks for native Dolby Vision output on the ordinary
+  // output. Not when the geometry is not usable with the view as it comes (a stream whose
+  // pixels are not square), and not for a rotation, which may be the stream's own.
+  if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+          CServiceBroker::GetWinSystem()))
+  {
+    const CDisplaySettings& view = CDisplaySettings::GetInstance();
+    const bool changed = view.GetZoomAmount() != 1.0f || view.GetVerticalShift() != 0.0f ||
+                         view.GetPixelRatio() != 1.0f || view.IsNonLinearStretched();
+    window->SetDVBridgeViewKeepsOrdinary(m_dvAsked && !m_dvGeometryUsable && changed);
+  }
+}
+
+const char* CLinuxRendererGLES::DVCpuWhyNot(const VideoPicture& picture) const
+{
+  if (!picture.doviFromCpu || !picture.videoBuffer)
+    return "";
+  // The planes that CreatePlanarYUVTexture() makes for 10-bit 4:2:0: three GL_R16 textures of the
+  // sizes of the picture's planes (the luma, then each chroma plane at half of them), into which
+  // UploadPlanarYUVTexture() copies the decoder's samples as they are (the 10 bits at the bottom).
+  // dvbridge_gl_frame_import() takes that as DVBRIDGE_YUV420P10, a chroma plane of (width + 1) / 2
+  // samples: the renderer makes width / 2, so the picture is of even sizes. 3840x2160 at most, as
+  // for a VAAPI surface.
+  if (picture.videoBuffer->GetFormat() != AV_PIX_FMT_YUV420P10)
+    return "its pixel format is not 10-bit 4:2:0";
+  if (picture.iWidth < 2 || picture.iHeight < 2 || picture.iWidth > 3840 || picture.iHeight > 2160)
+    return "it is larger than 3840x2160";
+  if (picture.iWidth % 2 || picture.iHeight % 2)
+    return "it is of an odd width or height";
+  if (m_textureTarget != GL_TEXTURE_2D || m_renderOrientation != 0)
+    return "it is rotated";
+#if !defined(GL_R16_EXT)
+  return "this build has no 16-bit textures (GL_R16_EXT)";
+#else
+  return nullptr;
+#endif
+}
+
+bool CLinuxRendererGLES::CanRenderDVBridge(const VideoPicture& picture) const
+{
+  // Called on the player thread: the geometry itself is computed by the render thread.
+  return DVCpuPicture(picture) && m_dvGeometryUsable;
+}
+
+bool CLinuxRendererGLES::CanConvertDV(const VideoPicture& picture) const
+{
+  // (the place and size on the screen are free, as for a VAAPI surface:
+  // CRendererVAAPIGLES::CanConvertDV())
+  return DVCpuPicture(picture);
+}
+
+bool CLinuxRendererGLES::DVCpuPlanes(int idx, dvbridge_gl_plane planes[3])
+{
+  if (idx < 0 || idx >= NUM_BUFFERS || !m_buffers[idx].doviFromCpu ||
+      m_format != AV_PIX_FMT_YUV420P10 || m_textureTarget != GL_TEXTURE_2D ||
+      m_renderOrientation != 0 || !UploadTexture(idx))
+    return false;
+  const CPictureBuffer& buffer = m_buffers[idx];
+  if (buffer.image.bpp != 2)
+    return false;
+  for (int p = 0; p < 3; ++p)
+  {
+    const CYuvPlane& plane = buffer.fields[FIELD_FULL][p];
+    if (!plane.id)
+      return false;
+    planes[p] = {plane.id, static_cast<int>(plane.texwidth), static_cast<int>(plane.texheight)};
+  }
+  return true;
+}
+
+bool CLinuxRendererGLES::DVCpuRejected(const char* stage)
+{
+  const auto now = std::chrono::duration_cast<std::chrono::milliseconds>(
+                       std::chrono::steady_clock::now().time_since_epoch())
+                       .count();
+  if (m_dvCpuRejected.Record(now))
+    CLog::Log(LOGERROR,
+              "DVBridge: a picture that the processor decoded is not usable stage={} failures={} "
+              "format={} source={}x{} orientation={}",
+              stage, m_dvCpuRejected.Count(),
+              m_format == AV_PIX_FMT_NONE ? "none" : av_get_pix_fmt_name(m_format), m_sourceWidth,
+              m_sourceHeight, m_renderOrientation);
+  return false;
+}
+
+bool CLinuxRendererGLES::RenderDVBridge(int idx)
+{
+  // Hades: a picture that the processor decoded (the base renderer has no other that the bridge
+  // takes), drawn as CRendererVAAPIGLES::RenderDVBridge() draws a VAAPI surface: its three planes
+  // in place of the two of P010
+  auto* window =
+      dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  if (!window)
+    return DVCpuRejected("window");
+  auto& buffer = m_buffers[idx];
+  if (!buffer.doviMetadata.Data() || buffer.doviPts == DVD_NOPTS_VALUE)
+    return DVCpuRejected("dolby-vision-metadata");
+  CDVBridgeGLES::Layer layer{};
+  if (!DVCpuPlanes(idx, layer.planes))
+    return DVCpuRejected("planes");
+  layer.layout = DVBRIDGE_YUV420P10;
+  layer.width = m_sourceWidth;
+  layer.height = m_sourceHeight;
+  layer.chroma = buffer.doviChroma;
+  layer.baseTransfer = buffer.doviBaseTransfer;
+  layer.video = buffer.doviVideo;
+  layer.pts = buffer.doviPts;
+  layer.duration = buffer.doviDuration;
+  dvbridge_geometry geometry{};
+  if (!DVGeometry(geometry))
+    return DVCpuRejected("geometry");
+  const bool prepared = window->RenderDVBridge(
+      layer, buffer.doviEnhancement.get(), buffer.doviMetadata, geometry, buffer.doviSerial,
+      buffer.doviLayerNotDecoded, buffer.doviMeasured, buffer.doviHdr10Plus);
+  if (prepared && m_dvCpuRejected.Count())
+    m_dvCpuRejected.Reset();
+  return prepared;
+}
+
+int CLinuxRendererGLES::RenderDVConversion(int idx)
+{
+  auto* window =
+      dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  CDVBridgeGLES::Layer layer{};
+  if (!window || !DVCpuPlanes(idx, layer.planes))
+    return -1;
+  auto& buffer = m_buffers[idx];
+  layer.layout = DVBRIDGE_YUV420P10;
+  layer.width = m_sourceWidth;
+  layer.height = m_sourceHeight;
+  layer.chroma = buffer.doviChroma;
+  layer.baseTransfer = buffer.doviBaseTransfer;
+  layer.video = buffer.doviVideo;
+  // A picture without a time has no enhancement picture either (they are paired by it)
+  const bool timed = buffer.doviPts != DVD_NOPTS_VALUE;
+  layer.pts = timed ? buffer.doviPts : 0.0;
+  return window->RenderDVConversion(layer, timed ? buffer.doviEnhancement.get() : nullptr,
+                                    buffer.doviMetadata, m_sourceRect, m_destRect,
+                                    buffer.doviSerial, timed && buffer.doviLayerNotDecoded,
+                                    buffer.doviEpoch, DVConversionShowsBase(idx));
+}
+
+int CLinuxRendererGLES::RenderPlainMapping(int idx)
+{
+  // Hades: the base layer of such a picture mapped to SDR where it cannot be reconstructed
+  // (m_dvConvertBaseMapped), as CRendererVAAPIGLES::RenderPlainMapping() maps a VAAPI surface.
+  // Nothing else of the processor's goes this way: the pictures of a video that is not Dolby Vision
+  // are drawn as Kodi draws them.
+  auto* window =
+      dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  CDVBridgeGLES::Layer layer{};
+  if (!window || !DVCpuPlanes(idx, layer.planes))
+    return -1;
+  const auto& buffer = m_buffers[idx];
+  layer.layout = DVBRIDGE_YUV420P10;
+  layer.width = m_sourceWidth;
+  layer.height = m_sourceHeight;
+  layer.chroma = buffer.doviChroma;
+  // ... and its colour: its transfer, range and HDR10 metadata (0 where not known)
+  dvbridge_plain plain{};
+  plain.hlg = buffer.m_srcColTransfer == AVCOL_TRC_ARIB_STD_B67;
+  plain.full_range = buffer.m_srcFullRange;
+  if (buffer.hasDisplayMetadata && buffer.displayMetadata.has_luminance &&
+      buffer.displayMetadata.max_luminance.den && buffer.displayMetadata.min_luminance.den)
+  {
+    plain.max_luma = static_cast<float>(av_q2d(buffer.displayMetadata.max_luminance));
+    plain.min_luma = static_cast<float>(av_q2d(buffer.displayMetadata.min_luminance));
+  }
+  if (buffer.hasLightMetadata)
+  {
+    plain.max_cll = static_cast<float>(buffer.lightMetadata.MaxCLL);
+    plain.max_fall = static_cast<float>(buffer.lightMetadata.MaxFALL);
+  }
+  return window->RenderPlainMapping(layer, plain, m_sourceRect, m_destRect, buffer.doviSerial);
+}
+#endif
+
 int CLinuxRendererGLES::NextYUVTexture()
 {
   return (m_iYUVRenderBuffer + 1) % m_NumYUVBuffers;
@@ -530,6 +785,7 @@ void CLinuxRendererGLES::AddVideoPicture(const VideoPicture &picture, int index)
   buf.doviMeasured = picture.doviMeasured;
   buf.doviMeasureQueued = false;
   buf.doviHdr10Plus = picture.doviHdr10Plus;
+  buf.doviFromCpu = picture.doviFromCpu;
 #endif
   buf.m_srcPrimaries = picture.color_primaries;
   buf.m_srcColSpace = picture.color_space;

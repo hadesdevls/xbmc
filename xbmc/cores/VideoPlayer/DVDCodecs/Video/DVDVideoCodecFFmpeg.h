@@ -106,6 +106,9 @@ protected:
   unsigned int m_dvVideo{0};
   bool m_dvVideoTaken{false};
   bool m_dvSoftware{false}; //!< the base layer is decoded in software: no enhancement layer
+  //! Hades: the pictures that the processor decodes go to the bridge from the renderer's planes
+  //! (DVBRIDGE::CpuPicturesEligible(), VideoPicture::doviFromCpu)
+  bool m_dvCpuPictures{false};
   unsigned int m_dvPaired{0}; //!< base pictures paired with their enhancement picture
   unsigned int m_dvLayerRpu{0}; //!< of them, those that took the RPU of that picture, another one
   unsigned int m_dvLayerOwnRpu{0}; //!< of them, those whose enhancement picture had its own RPU
