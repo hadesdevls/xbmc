@@ -14,6 +14,7 @@
 #include "DRMOutputChoice.h"
 #include "DRMPlane.h"
 #include "DRMStereo.h"
+#include "FloatRefusal.h"
 #include "windowing/Resolution.h"
 #include "windowing/gbm/GBMUtils.h"
 
@@ -81,6 +82,11 @@ public:
   //! asked, for whatever reason: also the ones that TakeFlipRefused() does not tell of, but for
   //! a commit made while the output is meant to be off. What such a commit carried is lost.
   virtual bool TakeFlipDropped() { return false; }
+  //! \brief Hades: what the last refusal that TakeFlipRefused() told of was about, as the driver
+  //! answers when it is asked again with bo, an 8-bit buffer of the output, in place of the
+  //! frame's (JudgeFloatRefusal()). Asked once for each refusal; UNKNOWN when it cannot be asked
+  //! (the refusal was not of a test, or this output cannot ask).
+  virtual FloatRefusal RefusedForBuffer(struct gbm_bo* bo) { return FloatRefusal::UNKNOWN; }
   //! \brief The next commit may be a modeset. Whether the output is on stays as it is:
   //! SetActive() allows a modeset too, and turns the output on or off.
   virtual void AllowModeset() {}
