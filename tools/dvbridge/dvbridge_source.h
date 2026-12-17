@@ -352,9 +352,9 @@ bool dvbridge_source_rows_computed(const struct dvbridge_source_packer *packer);
 /* Hades: use (above) asks for the compute form of dvbridge_source_to_ipt() as well: one pass where
  * each invocation takes the chain of each pixel of two pairs once (the even pixel gives its I and its
  * pair's P and T), where the fragment passes take that of the even pixel twice; the same functions
- * on the same codes (a float rounding apart where the GPU fuses operations otherwise: within one
- * code, measured as close to the chain in double precision). Where the GL does not make it (OpenGL
- * ES 3.1), or it fails on the GPU (it is then not tried again), the fragment passes. usable: it was
+ * on the same codes: the same bytes, measured with the software bridge. Where the GL does not make
+ * it (OpenGL ES 3.1), or it fails on the GPU (it is then not tried again), the fragment passes.
+ * usable: it was
  * made and has not failed; computed: the codes of the rows in use (dvbridge_source_to_ipt()) were
  * made by it. */
 #define DVBRIDGE_SOURCE_COMPUTE_IPT 1
@@ -364,7 +364,8 @@ bool dvbridge_source_ipt_computed(const struct dvbridge_source_packer *packer);
  * IPT-PQ-c2, 12 bits, in two fragment passes or one compute pass (above): the chroma of every pixel (between the pairs, Lanczos 6 in
  * integers, the filter of the rows, DVBRIDGE_SOURCE_LANCZOS), its codes through YCCtoRGB of the RPU,
  * the PQ EOTF, RGBtoLMS of the RPU (src->lms_rpu), the crosstalk of the tunnel undone, the PQ OETF and
- * the inverse of YCCtoRGB of the tunnel (dvbridge_ipt.h), in floats; I of every pixel, P and T of each pair from its even pixel (where
+ * the inverse of YCCtoRGB of the tunnel (dvbridge_ipt.h), in floats, PQ from tables made in double
+ * precision (the comment above IPT_HEAD in dvbridge_source.c); I of every pixel, P and T of each pair from its even pixel (where
  * the chroma of the composer is, so that those samples are the composer's colour exactly). luma: the
  * luma that the calls above would take (the composed one, or *scaled_luma), at width x height;
  * *ipt_luma: the one that they take instead, with the parameters of dvbridge_source_ipt_setup(). The
