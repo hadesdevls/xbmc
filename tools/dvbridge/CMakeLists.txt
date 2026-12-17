@@ -11,6 +11,8 @@ pkg_check_modules(DVEgl REQUIRED IMPORTED_TARGET egl)
 pkg_check_modules(DVDrm REQUIRED IMPORTED_TARGET libdrm)
 # Hades: the enhancement layer asks its VAAPI driver what it is (dvbridge_fel.c, fixed_pool_driver())
 pkg_check_modules(DVVa REQUIRED IMPORTED_TARGET libva)
+# Hades: the gamut mapping table made ahead on a thread of its own (dvbridge_render.c)
+find_package(Threads REQUIRED)
 add_library(dvbridge_core STATIC dvbridge_core.c dvbridge_placebo.c dvbridge_render.c
                                 dvbridge_gl_frame.c dvbridge_gl_pack.c dvbridge_fel.c dvbridge_dmabuf.c
                                 dvbridge_cache.c dvbridge_verify.c dvbridge_guimask.c
@@ -21,4 +23,5 @@ set_target_properties(dvbridge_core PROPERTIES POSITION_INDEPENDENT_CODE ON C_ST
 target_include_directories(dvbridge_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(dvbridge_core PUBLIC PkgConfig::DVPlacebo PkgConfig::DVAvutil
                                          PkgConfig::DVAvcodec PkgConfig::DVGles
-                                         PkgConfig::DVEgl PkgConfig::DVDrm PkgConfig::DVVa m)
+                                         PkgConfig::DVEgl PkgConfig::DVDrm PkgConfig::DVVa m
+                                         Threads::Threads)
