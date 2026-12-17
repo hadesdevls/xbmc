@@ -10,6 +10,7 @@
 
 #include "DRMRequestQueue.h"
 #include "DVBridgeRefused.h"
+#include "LinkStatus.h"
 #include "ServiceBroker.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
@@ -331,6 +332,24 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
 
     if (!AddProperty(m_crtc, "ACTIVE", m_active ? 1 : 0))
       return reject();
+
+    // Hades: where the kernel marked the link of the connector Bad (link-status, after a link
+    // training that failed), this change of mode sets it Good: the kernel asks that of the program
+    // that drives the display, and without it the display may still get no pixels after the
+    // modeset (LinkStatus.h). Read for a change of mode only; nothing is added where it is Good,
+    // where the connector has no such property, or for an output that this turns off.
+    if (m_active && m_connector->SupportsProperty(LINK_STATUS::PROPERTY))
+    {
+      const auto link =
+          LINK_STATUS::ValuesOf(m_connector->GetPropertyEnumValue(LINK_STATUS::PROPERTY, "Good"),
+                                m_connector->GetPropertyEnumValue(LINK_STATUS::PROPERTY, "Bad"));
+      if (LINK_STATUS::CarriesGood(link, m_connector->ReadPropertyValue(LINK_STATUS::PROPERTY)) &&
+          AddProperty(m_connector, LINK_STATUS::PROPERTY, link->good))
+        CLog::Log(LOGINFO,
+                  "Link: the kernel marks the link of {} Bad (link-status): this change of mode "
+                  "sets it Good, so that the driver trains the link again",
+                  m_connector->GetName());
+    }
   }
 
   // In Direct-To-Plane (dual plane) mode m_gui_plane is the output
