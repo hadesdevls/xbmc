@@ -27263,3 +27263,9 @@ msgstr ""
 msgctxt "#41134"
 msgid "Projector"
 msgstr ""
+
+#. Hades: added to the label of "Video scaling method" (video settings): the Dolby Vision output is scaled by Hades, not by this
+#: system/settings/settings.xml
+msgctxt "#41140"
+msgid "(not used by Dolby Vision output)"
+msgstr ""
