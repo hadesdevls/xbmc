@@ -160,6 +160,10 @@ enum ETONEMAPMETHOD
   VS_TONEMAPMETHOD_REINHARD = 1,
   VS_TONEMAPMETHOD_ACES = 2,
   VS_TONEMAPMETHOD_HABLE = 3,
+  //! Hades: that of a reference display (ITU-R BT.2390, HDR reference white at the display's
+  //! white), the bridge's mapping to an SDR output; where the bridge does not draw a picture,
+  //! Kodi draws it with Hable
+  VS_TONEMAPMETHOD_BT2390 = 4,
   VS_TONEMAPMETHOD_MAX
 };
 
@@ -189,6 +193,7 @@ private:
       {VS_TONEMAPMETHOD_REINHARD, "reinhard"},
       {VS_TONEMAPMETHOD_ACES, "aces"},
       {VS_TONEMAPMETHOD_HABLE, "hable"},
+      {VS_TONEMAPMETHOD_BT2390, "bt2390"},
   });
 
   static_assert(VS_TONEMAPMETHOD_MAX == tonemapMethodMap.size(),

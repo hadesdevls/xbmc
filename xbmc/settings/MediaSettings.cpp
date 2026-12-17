@@ -104,7 +104,14 @@ bool CMediaSettings::Load(const TiXmlNode *settings)
     int toneMapMethod;
     if (!XMLUtils::GetInt(pElement, "tonemapmethod", toneMapMethod, VS_TONEMAPMETHOD_OFF,
                           VS_TONEMAPMETHOD_MAX))
-      toneMapMethod = VS_TONEMAPMETHOD_HABLE;
+      toneMapMethod = VS_TONEMAPMETHOD_BT2390;
+    // Hades: the method of a reference display is the default, where Kodi's was Hable. A Hable
+    // saved before that method existed is taken for Kodi's default and becomes this one, once:
+    // from then on the file says so (hadestonemap), and Hable chosen again stays.
+    int hadesToneMap = 0;
+    XMLUtils::GetInt(pElement, "hadestonemap", hadesToneMap);
+    if (hadesToneMap < 1 && toneMapMethod == VS_TONEMAPMETHOD_HABLE)
+      toneMapMethod = VS_TONEMAPMETHOD_BT2390;
     m_defaultVideoSettings.m_ToneMapMethod = static_cast<ETONEMAPMETHOD>(toneMapMethod);
 
     if (!XMLUtils::GetFloat(pElement, "tonemapparam", m_defaultVideoSettings.m_ToneMapParam, 0.1f, 5.0f))
@@ -224,6 +231,7 @@ bool CMediaSettings::Save(TiXmlNode *settings) const
   XMLUtils::SetInt(pNode, "centermixlevel", m_defaultVideoSettings.m_CenterMixLevel);
   XMLUtils::SetInt(pNode, "tonemapmethod", m_defaultVideoSettings.m_ToneMapMethod);
   XMLUtils::SetFloat(pNode, "tonemapparam", m_defaultVideoSettings.m_ToneMapParam);
+  XMLUtils::SetInt(pNode, "hadestonemap", 1);
 
   // default audio settings for dsp addons
   TiXmlElement audioSettingsNode("defaultaudiosettings");

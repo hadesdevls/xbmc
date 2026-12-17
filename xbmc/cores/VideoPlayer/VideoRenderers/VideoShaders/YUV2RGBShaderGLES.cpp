@@ -78,6 +78,11 @@ BaseYUV2RGBGLSLShader::BaseYUV2RGBGLSLShader(EShaderFormat format,
 
   if (toneMap)
   {
+    // Hades: the method of a reference display is the bridge's mapping; what Kodi draws itself
+    // with that method (a picture the bridge does not take, or one it could not draw), it draws
+    // with Hable, Kodi's default before it
+    if (toneMapMethod == VS_TONEMAPMETHOD_BT2390)
+      toneMapMethod = VS_TONEMAPMETHOD_HABLE;
     m_toneMapping = true;
     m_toneMappingMethod = toneMapMethod;
     if (toneMapMethod == VS_TONEMAPMETHOD_REINHARD)
