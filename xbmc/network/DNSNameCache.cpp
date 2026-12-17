@@ -11,10 +11,16 @@
 #include "network/Network.h"
 #include "utils/log.h"
 
+#include <chrono>
+#include <condition_variable>
 #include <cstdint>
 #include <cstring>
+#include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
+#include <system_error>
+#include <thread>
 #include <tuple>
 #include <utility>
 
@@ -73,7 +79,115 @@ bool IsUnusableForRemoteHost(const addrinfo* info)
       return true;
   }
 }
+
+/*!
+ * \brief How long the lookup of both families is waited for once the IPv4 one is answered: the
+ * resolution delay of RFC 8305 (Happy Eyeballs version 2), section 3
+ */
+constexpr std::chrono::milliseconds RESOLUTION_DELAY{50};
+
+struct AddrInfoDeleter
+{
+  void operator()(addrinfo* info) const { freeaddrinfo(info); }
+};
+using AddrInfoPtr = std::unique_ptr<addrinfo, AddrInfoDeleter>;
+
+struct Query
+{
+  std::string node;
+  std::optional<std::string> service;
+  int flags;
+  int socktype;
+  int protocol;
+};
+
+int Resolve(const Query& query, int family, AddrInfoPtr& result)
+{
+  addrinfo hints{};
+  hints.ai_flags = query.flags;
+  hints.ai_family = family;
+  hints.ai_socktype = query.socktype;
+  hints.ai_protocol = query.protocol;
+
+  addrinfo* res = nullptr;
+  const int error = getaddrinfo(query.node.c_str(),
+                                query.service ? query.service->c_str() : nullptr, &hints, &res);
+  result.reset(error == 0 ? res : nullptr);
+  return error;
+}
+
+/*!
+ * \brief The lookup of both families, on a thread of its own that may outlive its caller
+ */
+struct BothFamiliesLookup
+{
+  std::mutex mutex;
+  std::condition_variable answered;
+  bool finished{false};
+  int error{EAI_FAIL};
+  AddrInfoPtr addresses;
+};
 } // unnamed namespace
+
+int KODI::NETWORK::GetAddrInfo(const char* node,
+                               const char* service,
+                               const addrinfo* hints,
+                               addrinfo** res)
+{
+  if (!node || !hints || hints->ai_family != AF_UNSPEC)
+    return getaddrinfo(node, service, hints, res);
+
+  const Query query{node, service ? std::optional<std::string>(service) : std::nullopt,
+                    hints->ai_flags, hints->ai_socktype, hints->ai_protocol};
+  const auto both = std::make_shared<BothFamiliesLookup>();
+  try
+  {
+    std::thread(
+        [both, query]
+        {
+          AddrInfoPtr addresses;
+          const int error = Resolve(query, AF_UNSPEC, addresses);
+          std::unique_lock lock(both->mutex);
+          both->error = error;
+          both->addresses = std::move(addresses);
+          both->finished = true;
+          both->answered.notify_all();
+        })
+        .detach();
+  }
+  catch (const std::system_error& error)
+  {
+    CLog::Log(LOGWARNING, "DNS: no thread for the lookup of '{}' ({}): looked up as before", node,
+              error.what());
+    return getaddrinfo(node, service, hints, res);
+  }
+
+  AddrInfoPtr ipv4;
+  Resolve(query, AF_INET, ipv4);
+
+  std::unique_lock lock(both->mutex);
+  if (ipv4)
+    both->answered.wait_for(lock, RESOLUTION_DELAY, [&both] { return both->finished; });
+  else
+    both->answered.wait(lock, [&both] { return both->finished; });
+
+  if (both->finished && both->error == 0)
+  {
+    *res = both->addresses.release();
+    return 0;
+  }
+  if (ipv4)
+  {
+    if (!both->finished)
+      CLog::Log(LOGINFO,
+                "DNS: '{}' has its IPv4 address, and no answer for IPv6 {} ms after it: the "
+                "resolver may not answer IPv6 queries (AAAA). The IPv4 address is used",
+                node, RESOLUTION_DELAY.count());
+    *res = ipv4.release();
+    return 0;
+  }
+  return both->error;
+}
 
 std::string KODI::NETWORK::SelectDNSAddress(const addrinfo* results)
 {
@@ -128,7 +242,7 @@ bool CDNSNameCache::Lookup(const std::string& strHostName, std::string& strIpAdd
   hints.ai_socktype = SOCK_STREAM;
   hints.ai_flags |= AI_CANONNAME;
 
-  if (getaddrinfo(strHostName.c_str(), nullptr, &hints, &res) == 0)
+  if (KODI::NETWORK::GetAddrInfo(strHostName.c_str(), nullptr, &hints, &res) == 0)
   {
     strIpAddress = KODI::NETWORK::SelectDNSAddress(res);
     freeaddrinfo(res);
