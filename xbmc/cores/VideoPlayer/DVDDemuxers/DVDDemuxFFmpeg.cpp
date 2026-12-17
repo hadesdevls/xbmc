@@ -3471,6 +3471,7 @@ void CDVDDemuxFFmpeg::ScanTimeline()
   using namespace KODI::VIDEOPLAYER::TIMELINE_MAP;
   m_timelineJumps.clear();
   m_timelineLength = -1;
+  m_timelineSpan.reset();
 
   AVFormatContext* ctx = m_pFormatContext;
   if (!ctx || !ctx->pb || ctx->pb != m_ioContext || !m_pInput ||
@@ -3605,27 +3606,27 @@ void CDVDDemuxFFmpeg::ScanTimeline()
   ScanResult result;
   if (opened)
     result = CTimelineScan(reader, limits).Scan(begin, size);
-  if (!result.jumps.empty())
+  m_timelineJumps = result.jumps;
+  // from the first to the last timestamp; also where no jump was found, for those that playback finds
+  // (TimelineLength())
+  if (ctx->duration > 0 && ctx->duration != AV_NOPTS_VALUE)
+    m_timelineSpan = static_cast<double>(ctx->duration) * DVD_TIME_BASE / AV_TIME_BASE;
+  else if (opened && ctx->start_time != AV_NOPTS_VALUE)
   {
-    m_timelineJumps = result.jumps;
-    // from the first to the last timestamp
-    double span = DVD_NOPTS_VALUE;
-    if (ctx->duration > 0 && ctx->duration != AV_NOPTS_VALUE)
-      span = static_cast<double>(ctx->duration) * DVD_TIME_BASE / AV_TIME_BASE;
-    else if (ctx->start_time != AV_NOPTS_VALUE)
-    {
-      // libavformat found no duration (the last part has times before the first one): the end of the file
-      double end = DVD_NOPTS_VALUE;
-      reader.walk(std::max(begin, size - 1024 * 1024), size,
-                  [&end](const Packet& p)
-                  {
-                    if (end == DVD_NOPTS_VALUE || p.dts + p.duration > end)
-                      end = p.dts + p.duration;
-                  });
-      if (end != DVD_NOPTS_VALUE)
-        span = end - static_cast<double>(ctx->start_time) * DVD_TIME_BASE / AV_TIME_BASE;
-    }
-    const double length = span != DVD_NOPTS_VALUE ? span - Gap(result.jumps) : 0.0;
+    // libavformat found no duration (the last part has times before the first one): the end of the file
+    double end = DVD_NOPTS_VALUE;
+    reader.walk(std::max(begin, size - 1024 * 1024), size,
+                [&end](const Packet& p)
+                {
+                  if (end == DVD_NOPTS_VALUE || p.dts + p.duration > end)
+                    end = p.dts + p.duration;
+                });
+    if (end != DVD_NOPTS_VALUE)
+      m_timelineSpan = end - static_cast<double>(ctx->start_time) * DVD_TIME_BASE / AV_TIME_BASE;
+  }
+  if (!m_timelineJumps.empty() && m_timelineSpan)
+  {
+    const double length = *m_timelineSpan - Gap(m_timelineJumps);
     if (length > 0.0)
       m_timelineLength = static_cast<int>(DVD_TIME_TO_MSEC(length));
   }
@@ -3732,6 +3733,19 @@ int CDVDDemuxFFmpeg::GetStreamLength()
     return 0;
 
   return (int)(m_pFormatContext->duration / (AV_TIME_BASE / 1000));
+}
+
+// Hades: a jump of the times that ScanTimeline() did not see (shorter than the distance between two of the
+// positions it reads, or two jumps that cancel out) is met by playback, which puts it in its map
+// (KODI::VIDEOPLAYER::TIMELINE_MAP::CTimelineMap::FoundGap()): the length of the parts is the time between the
+// first and the last timestamps less every jump, those of the scan and those of playback
+int CDVDDemuxFFmpeg::TimelineLength(double found)
+{
+  if (found == 0.0 || !m_timelineSpan || !m_pFormatContext)
+    return GetStreamLength();
+  const double length =
+      *m_timelineSpan - KODI::VIDEOPLAYER::TIMELINE_MAP::Gap(m_timelineJumps) - found;
+  return length > 0.0 ? static_cast<int>(DVD_TIME_TO_MSEC(length)) : GetStreamLength();
 }
 
 /**

@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -45,12 +46,21 @@ namespace TIMELINE_MAP
  * A part whose demuxer times are also those of another part (a file whose timestamps start again from the same value)
  * is told by its place in the file (Bytes, the position of the input when the jump was found): Locate() says where
  * a part lies, for a check after the seek.
+ *
+ * A jump that playback meets for the first time before a part already in the map (one found when the file was
+ * opened, TimelineScan.h, or by playback after a seek past this jump) moves the player times of every part after it
+ * in the file: they go on from the end of the part before, as playback now plays them (Found()). And the length of
+ * the parts is the time between the first and the last timestamps less every jump: the jumps that the scan of the
+ * file did not find, and playback did, are summed by FoundGap().
  */
 struct Segment
 {
   double from; //!< player time of its first packet (DVD time); the first part: -infinity
   double offset; //!< demuxer time = player time + offset (DVD time)
   int64_t bytes; //!< position of the input when it was found (-1: not known)
+  double gap =
+      0.0; //!< the jump that starts it: its offset less that of the part before it in the file
+  bool seeded = false; //!< found when the file was opened (Seed()), not by playback
 };
 
 //! within this, a jump found again is the one found before (DVD time: 1 s)
@@ -74,10 +84,16 @@ public:
   }
 
   /*!
-   * \brief A jump found: from the player time \p from on, the demuxer time is the player time plus \p offset
+   * \brief A jump found: from the player time \p from on, the demuxer time is the player time plus \p offset;
+   * \p gap is the jump (the new offset less the one of the part that playback was in)
    * \return the offset to use: the one this jump had when it was found before, or \p offset
+   *
+   * The parts after a new jump in the file (by the bytes where every part has them, else by the player time) had
+   * player times that went on as if it were not there: they move back by its gap, and their offsets grow by as
+   * much, so that the player time of each part goes on from the end of the one before, as CheckContinuity() puts
+   * it when playback crosses them.
    */
-  double Found(double from, double offset, int64_t bytes)
+  double Found(double from, double offset, double gap, int64_t bytes)
   {
     for (auto& s : m_segments)
     {
@@ -90,10 +106,20 @@ public:
         return s.offset;
       }
     }
-    auto at = m_segments.begin();
-    while (at != m_segments.end() && at->from <= from)
-      ++at;
-    m_segments.insert(at, {from, offset, bytes});
+
+    const bool byBytes = bytes >= 0 && std::all_of(m_segments.begin(), m_segments.end(),
+                                                   [](const Segment& s) { return s.bytes >= 0; });
+    for (Segment& s : m_segments)
+    {
+      if (std::isfinite(s.from) && (byBytes ? s.bytes > bytes : s.from > from))
+      {
+        s.from -= gap;
+        s.offset += gap;
+      }
+    }
+    m_segments.push_back({from, offset, bytes, gap, false});
+    std::stable_sort(m_segments.begin(), m_segments.end(),
+                     [](const Segment& x, const Segment& y) { return x.from < y.from; });
     return offset;
   }
 
@@ -113,8 +139,21 @@ public:
       const double from = j.end - offset;
       offset += j.first - j.end;
       if (from > m_segments.back().from)
-        m_segments.push_back({from, offset, j.bytes});
+        m_segments.push_back({from, offset, j.bytes, j.first - j.end, true});
     }
+  }
+
+  //! the sum of the jumps that playback found and Seed() did not have (DVD time): the length of the parts is the
+  //! length from the first and the last timestamps less this, and less the jumps of the scan
+  double FoundGap() const
+  {
+    double gap = 0.0;
+    for (const Segment& s : m_segments)
+    {
+      if (std::isfinite(s.from) && !s.seeded)
+        gap += s.gap;
+    }
+    return gap;
   }
 
   //! the part that holds the player time \p t
