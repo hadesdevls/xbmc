@@ -41,8 +41,8 @@ namespace GBM
 class CDVMenusKeep
 {
 public:
-  //! how long after the first frame of the menus the question waits, so that the display has changed
-  //! its picture mode and what it shows is what the user judges
+  //! how long after the first frame of the menus the question waits, so that the display has
+  //! changed its picture mode and what it shows is what the user judges
   static constexpr int64_t SETTLE_MS = 2500;
   //! how long an armed change waits for the menus to go out (the wait after a failure is 30 s, then
   //! 5 minutes); then it is dropped, and the setting stays as the user made it
@@ -64,9 +64,11 @@ public:
   struct Input
   {
     bool setting = false; //!< the setting now
-    bool live = false; //!< the menus went out in Dolby Vision, and a frame of them reached the display
+    bool live =
+        false; //!< the menus went out in Dolby Vision, and a frame of them reached the display
     int64_t liveForMs = 0; //!< since the first frame of them
-    bool canShow = true; //!< the question can be shown now (the interface is up, no other dialog open)
+    bool canShow =
+        true; //!< the question can be shown now (the interface is up, no other dialog open)
     int64_t nowMs = 0;
   };
 
@@ -141,7 +143,8 @@ public:
   //! What the user did with the question: whether the setting goes off. Only a yes keeps it.
   //! \param yes the answer was yes (and not no, Back, the time running out, a dialog closed by
   //!        something else, a question that did not come up)
-  //! \param settingNow the setting as it is now (off already where the user turned it off meanwhile)
+  //! \param settingNow the setting as it is now (off already where the user turned it off
+  //! meanwhile)
   //! \return true: turn the setting off
   bool Answered(bool yes, bool settingNow)
   {
@@ -149,8 +152,9 @@ public:
     return !yes && settingNow;
   }
 
-  //! the question could not be put when the application thread got to it (another dialog is open, the menus
-  //! are gone): it is asked for again, and the wait that counts toward giving it up goes on
+  //! the question could not be put when the application thread got to it (another dialog is open,
+  //! the menus are gone): it is asked for again, and the wait that counts toward giving it up goes
+  //! on
   void NotAsked(int64_t nowMs)
   {
     if (m_state != State::ASKING)

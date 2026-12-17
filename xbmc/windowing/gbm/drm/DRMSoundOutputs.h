@@ -201,8 +201,8 @@ inline SoundDecision OutputsForSound(const std::vector<UTILS::SoundOutput>& soun
   };
   const std::string pictureText =
       picture.second.empty() ? std::string("none known") : picture.first + " " + picture.second;
-  const auto keepPicture = [&](const std::vector<const GraphicsDevice*>& among,
-                               const std::string& why)
+  const auto keepPicture =
+      [&](const std::vector<const GraphicsDevice*>& among, const std::string& why)
   {
     unsigned int kept = 0;
     for (const GraphicsDevice* device : among)
@@ -240,8 +240,8 @@ inline SoundDecision OutputsForSound(const std::vector<UTILS::SoundOutput>& soun
     decision.notes.push_back(
         "the audio engine has not said which audio output it uses: only the output with the "
         "picture (" +
-        pictureText + ") stays on until it has; the outputs that could carry its sound: " +
-        candidates(all));
+        pictureText +
+        ") stays on until it has; the outputs that could carry its sound: " + candidates(all));
     return decision;
   }
 

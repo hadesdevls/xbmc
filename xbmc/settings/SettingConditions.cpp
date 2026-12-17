@@ -210,7 +210,8 @@ bool SupportsDVHdmi14bChoice(const std::string& /*condition*/,
   return winSystem && winSystem->SupportsDVHdmi14bChoice();
 }
 
-// Hades: the settings about what is sent to a display that takes Dolby Vision, where the display declares it
+// Hades: the settings about what is sent to a display that takes Dolby Vision, where the display
+// declares it
 bool SupportsDVDisplay(const std::string& /*condition*/,
                        const std::string& /*value*/,
                        const SettingConstPtr& /*setting*/)
