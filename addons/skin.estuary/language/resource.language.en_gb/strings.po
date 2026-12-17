@@ -4727,19 +4727,25 @@ msgstr ""
 #: system/settings/settings.xml
 #. Hades: help of setting "videoscreen.hadeshdmivrr" (core #62141)
 msgctxt "#54141"
-msgid "Kodi does not change the refresh rate from one frame to the next, except for \"Video with VRR where the display has no mode at its rate\", so otherwise it has no use for VRR (G-SYNC, FreeSync), and some TVs go to their game mode while VRR is on. NVIDIA graphics tell an HDMI TV that declares VRR that it is on, in the modes from 50 Hz up that its VRR range covers, unless Kodi asks them not to. Off (the default): Kodi asks the driver to leave VRR off in every change of mode, so the TV is told that it is off; the picture Kodi sends does not change. On: the driver decides. While \"Video with VRR where the display has no mode at its rate\" is on, VRR is left on in the modes of the menus of a display that declares VRR and has no mode at the rate of films (23.976 Hz, or twice it) at any resolution, so that a film can play at its own rate there. Dolby Vision always goes out with VRR off. Applies from the next change of mode, for example when the next video starts and changes the refresh rate."
+msgid "Kodi does not change the refresh rate from one frame to the next, except for \"Video at its own rate with VRR\", so otherwise it has no use for VRR (G-SYNC, FreeSync), and some TVs go to their game mode while VRR is on. NVIDIA graphics tell an HDMI TV that declares VRR that it is on, in the modes from 50 Hz up that its VRR range covers, unless Kodi asks them not to. Off (the default): Kodi asks the driver to leave VRR off in every change of mode, so the TV is told that it is off; the picture Kodi sends does not change. On: the driver decides. \"Video at its own rate with VRR\" leaves it to the driver in every change of mode while it is at Always, and at \"Where the display has no mode at the video's rate\" in the modes of the menus of a display that declares VRR and has no mode at the rate of films (23.976 Hz, or twice it) at any resolution, so that a video can play at its own rate there. Dolby Vision always goes out with VRR off. Applies from the next change of mode, for example when the next video starts and changes the refresh rate."
 msgstr ""
 
 #: system/settings/settings.xml
-#. Hades: label of setting "videoscreen.hadesvrrvideo" (core #62142)
+#. Hades: label of setting "videoscreen.hadesvrrvideomode" (core #62142)
 msgctxt "#54142"
-msgid "Video with VRR where the display has no mode at its rate"
+msgid "Video at its own rate with VRR"
 msgstr ""
 
 #: system/settings/settings.xml
-#. Hades: help of setting "videoscreen.hadesvrrvideo" (core #62143)
+#. Hades: help of setting "videoscreen.hadesvrrvideomode" (core #62143)
 msgctxt "#54143"
-msgid "Where the display has no mode at the frame rate of a video, or at twice it, at any resolution (a computer monitor without modes of 24 Hz, for example), plays the video at its own rate with the display's variable refresh rate (VRR) in the mode of the menus, instead of a fixed refresh that shows some pictures one refresh longer than others. Each picture is shown at its own time; where the frame rate is under the lowest rate of the display's VRR, each picture is shown two or more times. Where the display has a mode at the video's rate (a TV with modes of 24 Hz), Kodi changes to it as always: that shows the video exactly, and whether a display applies VRR cannot be known (it does not say so). SDR and HDR10 videos, and HDR10+ where the graphics driver sends it next to VRR (NVIDIA RTX 40 and RTX 50 series); never Dolby Vision, HLG or 3D. Needs \"Adjust display refresh rate\", and VRR turned on in the display itself (Adaptive-Sync, FreeSync or VRR in its menu): the display does not say whether it is on, so LibreELEC Hades cannot see it. In the first second of each video LibreELEC Hades checks with the graphics driver, and on NVIDIA also by when each picture reached the output, that the refresh of the output follows the video; where it does not, the video plays at the fixed refresh, as with this setting off, and the player information says so (System page, VRR). The refresh rate that a display shows in its own information may be that of the mode, not that of the video. kodi.log says what was chosen for each video. On by default; off, videos play as before."
+msgid "Plays a video at its own frame rate with the display's variable refresh rate (VRR), in the mode of the menus: each picture is shown at its own time, and where the frame rate is under the lowest rate of the display's VRR, each picture is shown two or more times. Off (the default): videos play as always, with a change of mode to their rate where the display has one. Where the display has no mode at the video's rate: only where the display has no mode at the frame rate of a video, or at twice it, at any resolution (a monitor without modes of 24 Hz, for example), instead of a fixed refresh that shows some pictures one refresh longer than others; a display with such a mode (a TV with modes of 24 Hz) changes to it as always. Always: on any display with VRR, also where it has a mode at the video's rate, so the screen does not go black when a video starts or stops. SDR and HDR10 videos, and HDR10+ where the graphics driver sends it next to VRR (NVIDIA RTX 40 and RTX 50 series); never Dolby Vision, HLG or 3D, which change the mode as always. Needs \"Adjust display refresh rate\", and VRR turned on in the display itself (Adaptive-Sync or FreeSync on a monitor; on an LG TV, VRR & G-Sync for NVIDIA graphics and AMD FreeSync Premium for AMD graphics): the display does not say whether it is on. On NVIDIA it leaves \"HDMI variable refresh rate (VRR)\" to the driver in the changes of mode that need it. In the first second of each video LibreELEC Hades checks with the graphics driver, and on NVIDIA also by when each picture reached the output, that the refresh of the output follows the video; where it does not, the video plays as with this setting off, and the player information says so (System page, VRR). With VRR, a TV or a monitor usually shows in its own information the refresh rate of the mode (120 or 360 Hz, for example), even while the picture follows the video. By the makers' manuals (not checked by LibreELEC Hades), an LG TV shows the real rate in its Game Dashboard (with Game Optimizer on), and a Samsung Odyssey monitor in its Game Bar. kodi.log says what was chosen for each video."
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: value of setting "videoscreen.hadesvrrvideomode" (core #62144)
+msgctxt "#54144"
+msgid "Where the display has no mode at the video's rate"
 msgstr ""
 
 #: system/settings/settings.xml
@@ -5169,9 +5175,9 @@ msgid "Checking"
 msgstr ""
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, system page of the player information, VRR of a video at its own rate: the refresh of the output follows the video (measured)
+#. Hades, system page of the player information, VRR of a video at its own rate: the refresh of the output follows the video (measured); the display may show the refresh rate of the mode in its own information
 msgctxt "#54301"
-msgid "On at the output: the refresh follows the video"
+msgid "On: follows the video (the display may show the mode's Hz)"
 msgstr ""
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
