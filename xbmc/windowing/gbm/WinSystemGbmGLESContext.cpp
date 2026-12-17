@@ -55,6 +55,7 @@ extern "C"
 #include "utils/DMAHeapBufferObject.h"
 #include "utils/DumbBufferObject.h"
 #include "utils/GBMBufferObject.h"
+#include "utils/HDR10PlusVsif.h"
 #include "utils/MemUtils.h"
 #include "utils/UDMABufferObject.h"
 #include "utils/StringUtils.h"
@@ -4946,7 +4947,11 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       {"hades.audio.bits", ""},    {"hades.audio.srcrate", ""}, {"hades.audio.srcbits", ""},
       {"hades.audio.bitrate", ""}, {"hades.video.size", ""},    {"hades.video.bitrate", ""},
       {"hades.sys.cpu", ""},       {"hades.sys.memory", ""},    {"hades.sys.gpu", ""},
-      {"hades.sys.gputemp", ""},   {"hades.sys.gpuread", ""}};
+      {"hades.sys.gputemp", ""},   {"hades.sys.gpuread", ""},
+      // (Hades: HDR10+, the video's and what the display is sent of it)
+      {"hades.video.hdr10plus", ""}, {"hades.out.hdr10plus", ""},
+      {"hades.out.hdr10plus.average", ""}, {"hades.out.hdr10plus.p99", ""},
+      {"hades.out.hdr10plus.target", ""}, {"hades.out.hdr10plus.anchors", ""}};
   // Hades: what is open for the readings of the GPU is let go as soon as the dialog closes
   if (!shown && m_gpuSensors)
     m_gpuSensors->Release();
@@ -5100,6 +5105,24 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
                                         : "none";
           }
         }
+      }
+      // Hades: HDR10+ (SetHDR10Plus()). The video is HDR10+ while its frames carry its metadata
+      // (VideoPlayer.HdrType is the stream's, from the demuxer, which says HDR10); the display is
+      // sent it while the kernel keeps a payload of it with PQ signalled, and the page shows that
+      // payload: the values of the last one sent, as the InfoFrame codes them.
+      if (!native && HDR10PlusInVideo())
+        info["hades.video.hdr10plus"] = "yes";
+      if (const auto sent = native ? std::optional<std::array<uint8_t, 27>>{} : HDR10PlusSent();
+          sent && info["hades.out.signal"] == "pq")
+      {
+        const auto shown = KODI::UTILS::HDR10PLUS::Describe(*sent);
+        info["hades.out.signal"] = "hdr10plus";
+        info["hades.out.hdr10plus"] = "yes";
+        info["hades.out.hdr10plus.average"] = std::to_string(shown.average);
+        info["hades.out.hdr10plus.p99"] = std::to_string(shown.p99);
+        info["hades.out.hdr10plus.target"] = shown.target >= 992 ? std::string("976+")
+                                                                 : std::to_string(shown.target);
+        info["hades.out.hdr10plus.anchors"] = std::to_string(shown.anchors);
       }
     }
     // The picture that is scanned out: the window's framebuffer, unless a renderer has the

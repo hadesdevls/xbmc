@@ -2332,6 +2332,26 @@ msgctxt "#32053"
 msgid "v2.9 (its v4.0 part cannot be carried)"
 msgstr "v2.9 (su parte v4.0 no se puede enviar)"
 
+#. Hades, row of the HDR metadata sent: the HDR10+ dynamic metadata of the last frame sent, the average and the 99th percentile of maxRGB, in cd/m2 (as its InfoFrame codes them: steps of 16)
+msgctxt "#32060"
+msgid "HDR10+ average / 99 %"
+msgstr "HDR10+ media / 99 %"
+
+#. Hades, row of the HDR metadata sent: the targeted system display maximum luminance of the HDR10+ metadata sent, in cd/m2
+msgctxt "#32061"
+msgid "HDR10+ target display"
+msgstr "HDR10+ pantalla de destino"
+
+#. Hades, row of the HDR metadata sent: the tone mapping curve of the HDR10+ metadata sent (none, or how many Bezier curve anchors)
+msgctxt "#32062"
+msgid "HDR10+ curve"
+msgstr "HDR10+ curva"
+
+#. After a number: the Bezier curve anchors of the HDR10+ tone mapping curve (9 anchors)
+msgctxt "#32063"
+msgid "anchors"
+msgstr "anclas"
+
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row on the Dolby Vision page of the player information: the trims of the RPU (levels 2 and 8) that the display is not sent, because the setting "Dolby Vision: leave out the trims" (#40920) says so
 msgctxt "#32090"

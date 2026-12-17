@@ -270,6 +270,12 @@ protected:
   //! being set: the outputs are not looked at for a while after it (CDRMDisplayWatch). From
   //! the thread that draws.
   void VideoSeen();
+  //! \brief Hades: for the player information, from the thread that draws: the HDR10+ payload
+  //! that the display is sent (CHDR10PlusOutput::Sent(), from the value of HDR10PLUS_VSIF that the
+  //! kernel keeps), nothing when none is; and whether the last frame handed to SetHDR10Plus()
+  //! carried HDR10+ metadata (of its own, or of the pictures before it: CGap)
+  std::optional<std::array<uint8_t, 27>> HDR10PlusSent() const;
+  bool HDR10PlusInVideo() const { return m_hdr10PlusInVideo; }
   //! \brief Hades: native Dolby Vision output has the output. Its transport is no picture
   //! that the display could take as two eyes: no 3D output is chosen meanwhile.
   virtual bool NativeDVOutputInUse() const { return false; }
@@ -566,6 +572,7 @@ private:
   std::array<CDRMPropertyBlob, 4> m_hdr10PlusBlobs;
   std::size_t m_hdr10PlusNextBlob = 0;
   unsigned int m_hdr10PlusTold = 0; //!< HDR10PlusTold bits written in this video
+  bool m_hdr10PlusInVideo = false; //!< Hades: HDR10PlusInVideo()
   //! Hades: HDR10+ starts again for a video (SetHDR()): what is queued is taken away
   void ResetHDR10Plus();
   //! ... a commit was made (FlipPage())

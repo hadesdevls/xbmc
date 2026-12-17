@@ -176,6 +176,14 @@
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.out.fbformat))">$INFO[Window(Home).Property(hades.out.fbformat)]</value>
 		<value>$ADDON[skin.estuary 31853]</value>
 	</variable>
+	<variable name="HadesOutHdr10PlusCurveVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.hdr10plus.anchors),0)">$ADDON[skin.estuary 31838]</value>
+		<value>$INFO[Window(Home).Property(hades.out.hdr10plus.anchors)] $ADDON[skin.estuary 32063]</value>
+	</variable>
+	<variable name="HadesOutHdr10PlusTargetVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.hdr10plus.target),0)">$ADDON[skin.estuary 31834]</value>
+		<value>$INFO[Window(Home).Property(hades.out.hdr10plus.target),, nits]</value>
+	</variable>
 	<variable name="HadesOutMasteringVar">
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.out.mastering))">$INFO[Window(Home).Property(hades.out.mastering),, nits]</value>
 		<value>$ADDON[skin.estuary 31834]</value>
@@ -189,6 +197,7 @@
 	</variable>
 	<variable name="HadesOutSignalVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),dv)">$ADDON[skin.estuary 31652]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hdr10plus)">HDR10+ (PQ)</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),pq)">HDR10 (PQ)</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hlg)">HLG</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hdrgamma)">HDR (gamma)</value>
@@ -200,6 +209,7 @@
 		<value>$INFO[Window(Home).Property(hades.out.mode)]</value>
 	</variable>
 	<variable name="HadesSourceFormatVar">
+		<value condition="String.IsEqual(VideoPlayer.HdrType,hdr10) + String.IsEqual(Window(Home).Property(hades.video.hdr10plus),yes)">HDR10+</value>
 		<value condition="!String.IsEmpty(VideoPlayer.HdrType)">$MAP[HadesHdrMap, VideoPlayer.HdrType]</value>
 		<value>SDR</value>
 	</variable>
