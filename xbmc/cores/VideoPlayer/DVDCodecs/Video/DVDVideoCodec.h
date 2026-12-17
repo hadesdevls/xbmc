@@ -200,6 +200,10 @@ private:
 #define DVP_FLAG_REPEAT_TOP_FIELD   0x00000002  //< Set to indicate that the top field should be repeated
 #define DVP_FLAG_INTERLACED         0x00000008  //< Set to indicate that this frame is interlaced
 #define DVP_FLAG_DROPPED            0x00000010  //< indicate that this picture has been dropped in decoder stage, will have no data
+//! Hades: a picture of a film that the decoder put back together from the fields of interlaced
+//! video, or kept of the frames of a film at 25 in 30 (FieldCadence.h): it is shown at the pace of
+//! the film (VideoPlayerVideo, FilmTimer.h)
+#define DVP_FLAG_FILM               0x00000020
 
 #define DVD_CODEC_CTRL_SKIPDEINT    0x01000000  //< request to skip a deinterlacing cycle, if possible
 #define DVD_CODEC_CTRL_NO_POSTPROC  0x02000000  //< see GetCodecStats

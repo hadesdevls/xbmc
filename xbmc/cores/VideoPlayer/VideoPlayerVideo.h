@@ -151,6 +151,10 @@ protected:
   //! Hades: the stream is a film with soft telecine (CDemuxStreamVideo::softTelecine): each of its
   //! pictures is shown once, at the times that FilmTimer.h gives
   bool m_softTelecine{false};
+  //! Hades: the stream is a film whose pictures the decoder puts back together from its fields
+  //! (CDemuxStreamVideo::filmCadence): those it marks (DVP_FLAG_FILM) go at the times that
+  //! FilmTimer.h gives, at the pace of the film
+  bool m_filmCadence{false};
   KODI::VIDEOPLAYER::CFilmTimer m_filmTimer;
   CDeclaredFrameRate m_declaredFrameRate; //!< Hades: see TakeDeclaredFrameRate()
   std::list<DVDMessageListItem> m_packets;
