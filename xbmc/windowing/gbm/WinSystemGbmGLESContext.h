@@ -49,6 +49,8 @@
 #include "utils/DVBridgeDiagnosticState.h"
 
 #include <deque>
+// (Hades: level 5 offsets that say bars where the picture has content)
+#include "dvbridge_l5check.h"
 // (Hades: HDR10 measured as Dolby Vision, dvbridge_measure.h and dvbridge_measured.h)
 struct dvbridge_measure;
 struct dvbridge_measured;
@@ -497,6 +499,17 @@ private:
   unsigned int m_dvMeasureFrames = 0, m_dvMeasureLate = 0, m_dvMeasureCuts = 0;
   bool DVMeasureReady();
   void DVMeasuredMetadata(const CDVBridgeGLES::Layer& layer, CDVMetadataBuffer& metadata);
+  //! Hades: level 5 offsets of a Dolby Vision video that say bars where its picture has content
+  //! (dvbridge_l5check.h): a few of its pictures measured, with a measurement of their own (not that of
+  //! HDR10 measured as Dolby Vision), and what it finished collected without waiting (m_dvL5InFlight:
+  //! nothing is asked of the GPU while none is in flight)
+  std::unique_ptr<dvbridge_measure, DVMeasureFree> m_dvL5Measure;
+  std::unique_ptr<dvbridge_measured, DVMeasuredFree> m_dvL5Reduce;
+  bool m_dvL5MeasureFailed = false;
+  unsigned int m_dvL5InFlight = 0;
+  dvbridge_l5check m_dvL5Check{};
+  void DVCheckL5(const CDVBridgeGLES::Layer& layer, const CDVMetadataBuffer& metadata, bool skip);
+  void DVL5Measured(const dvbridge_measured_raw* raw, uint64_t tag);
   //! Hades: HDR10+ sent as Dolby Vision where the stream's statistics are missing
   //! (CDVHdr10PlusFill): the decisions, the last picture presented (a jump of the video starts the
   //! scenes again) and what went out with it (the same again where it is drawn again), and for the

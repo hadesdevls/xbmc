@@ -1834,6 +1834,21 @@ void CDVBridgeGLES::Cm40Video(unsigned int picture, bool menus)
                                  m_cm40Decision.decided && m_cm40Decision.video == video
                                      ? &m_cm40Decision
                                      : nullptr);
+  // Hades: and the level 5 offsets left aside for this video, also by a renderer made again within it
+  if (!menus && m_l5Why && m_l5Video == video)
+    dvbridge_render_ignore_l5(m_renderer, video, m_l5Why);
+}
+
+bool CDVBridgeGLES::PreparedPictureBars(unsigned int bars[4]) const
+{
+  return m_renderer && dvbridge_candidate_picture_bars(dvbridge_render_candidate(m_renderer), bars);
+}
+
+void CDVBridgeGLES::IgnoreL5(unsigned int picture, const char* why)
+{
+  m_l5Video = dvbridge_cm40_video_of(picture, g_cm40Video.load());
+  m_l5Why = why;
+  dvbridge_render_ignore_l5(m_renderer, m_l5Video, why);
 }
 
 void CDVBridgeGLES::KeepCm40Decision()
