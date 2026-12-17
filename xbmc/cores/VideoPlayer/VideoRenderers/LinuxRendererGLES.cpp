@@ -27,6 +27,7 @@
 #include "utils/GLUtils.h"
 #include "utils/HDRUtils.h"
 #include "utils/MathUtils.h"
+#include "utils/SdrWide.h"
 #include "utils/log.h"
 #include "windowing/WinSystem.h"
 #ifdef HAVE_DVBRIDGE
@@ -42,6 +43,8 @@
 #endif
 
 #include <mutex>
+#include <string>
+#include <utility>
 
 using namespace Shaders;
 using namespace Shaders::GLES;
@@ -187,6 +190,9 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
             inferred ? " (inferred)" : "", picture.colorBits,
             picture.color_range == 1 ? "full" : "limited");
   m_format = picture.videoBuffer->GetFormat();
+  // Hades: SDR in BT.2020 is decided again for this configuration (SdrWideConfigure()); a native
+  // Dolby Vision output, which returns before that, has the GUI composite set up for itself
+  const bool sdrWideWas = std::exchange(m_sdrWide, false);
 #ifdef HAVE_DVBRIDGE
   // Hades: the line of the log on the HDR10+ tone curve, once a video (TellHdr10Plus())
   m_hdr10PlusTold = false;
@@ -515,7 +521,63 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     CLog::Log(LOGWARNING, "LinuxRendererGLES::Configure: HDR passthrough active but GUI "
                           "compositing not supported by windowing system");
 
+  // Hades: an SDR picture of BT.2020 primaries that goes out as Kodi's ordinary output (not one
+  // rebuilt from Dolby Vision or mapped by the bridge, which is another picture) may go out in
+  // BT.2020 as it is (KODI::UTILS::SDRWIDE)
+#ifdef HAVE_DVBRIDGE
+  const bool ordinaryOutput = !convert && !plain;
+#else
+  const bool ordinaryOutput = true;
+#endif
+  SdrWideConfigure(picture, ordinaryOutput && !m_passthroughHDR && !m_hdrFboActive, sdrWideWas);
+
   return true;
+}
+
+AVColorPrimaries CLinuxRendererGLES::DrawnPrimaries() const
+{
+  return m_passthroughHDR || m_sdrWide ? m_srcPrimaries : AVColorPrimaries::AVCOL_PRI_BT709;
+}
+
+void CLinuxRendererGLES::SdrWideConfigure(const VideoPicture& picture, bool ordinary, bool wasOn)
+{
+  m_sdrWide = false;
+  if (ordinary &&
+      KODI::UTILS::SDRWIDE::Candidate(picture.color_primaries, picture.color_transfer))
+  {
+    const std::string why = CServiceBroker::GetWinSystem()->SetSdrWide(&picture);
+    m_sdrWide = why.empty();
+    if (m_sdrWide)
+      CLog::Log(LOGINFO,
+                "SDR in BT.2020: this video ({}x{}, SDR of BT.2020 primaries) goes out in BT.2020 "
+                "as it is: drawn in its own primaries, the display told BT.2020, and the GUI and "
+                "the subtitles converted to BT.2020 over it (ITU-R BT.2087)",
+                picture.iWidth, picture.iHeight);
+    else
+      CLog::Log(LOGINFO,
+                "SDR in BT.2020: this video ({}x{}, SDR of BT.2020 primaries) is drawn in BT.709, "
+                "as Kodi draws it: {}",
+                picture.iWidth, picture.iHeight, why);
+  }
+  // the composite of the configuration before ends, where this one does not take it over
+  if (wasOn && !m_sdrWide && !m_hdrFboActive)
+    CServiceBroker::GetWinSystem()->SetSdrWide(nullptr);
+}
+
+void CLinuxRendererGLES::SdrWideEnd(const char* why, AVColorSpace colSpace)
+{
+  m_sdrWide = false;
+  m_reloadShaders = true;
+  CServiceBroker::GetWinSystem()->SetSdrWide(nullptr);
+  VideoPicture drawn{};
+  drawn.color_space = KODI::UTILS::DrawnColorSpace(colSpace, m_passthroughHDR);
+  drawn.iWidth = m_sourceWidth;
+  drawn.iHeight = m_sourceHeight;
+  CServiceBroker::GetWinSystem()->SetColorimetry(&drawn);
+  CLog::Log(LOGWARNING,
+            "SDR in BT.2020: {}: the video is drawn in BT.709 from the next frame, and the display "
+            "is told so",
+            why);
 }
 
 bool CLinuxRendererGLES::ConfigChanged(const VideoPicture &picture)
@@ -1985,7 +2047,7 @@ void CLinuxRendererGLES::LoadShaders(int field)
                m_scalingMethod == VS_SCALINGMETHOD_SPLINE36_FAST))
           {
             m_pYUVProgShader = new YUV2RGBFilterShader(
-                shaderFormat, m_passthroughHDR ? m_srcPrimaries : AVColorPrimaries::AVCOL_PRI_BT709,
+                shaderFormat, DrawnPrimaries(),
                 m_srcPrimaries, m_toneMap, m_toneMapMethod, m_scalingMethod, m_useDithering);
             // TODO: GL gates this on !m_cmsOn. Add when CMS is ported to GLES.
             m_pYUVProgShader->SetConvertFullColorRange(m_fullRange);
@@ -2011,14 +2073,14 @@ void CLinuxRendererGLES::LoadShaders(int field)
 
           // Fall back to regular progressive shader
           m_pYUVProgShader = new YUV2RGBProgressiveShader(
-              shaderFormat, m_passthroughHDR ? m_srcPrimaries : AVColorPrimaries::AVCOL_PRI_BT709,
+              shaderFormat, DrawnPrimaries(),
               m_srcPrimaries, m_toneMap, m_toneMapMethod, m_useDithering);
           m_pYUVProgShader->SetConvertFullColorRange(m_fullRange);
 
           CLog::Log(LOGINFO, "GLES: Selecting YUV 2 RGB shader");
 
           m_pYUVBobShader = new YUV2RGBBobShader(
-              shaderFormat, m_passthroughHDR ? m_srcPrimaries : AVColorPrimaries::AVCOL_PRI_BT709,
+              shaderFormat, DrawnPrimaries(),
               m_srcPrimaries, m_toneMap, m_toneMapMethod, m_useDithering);
           m_pYUVBobShader->SetConvertFullColorRange(m_fullRange);
 
@@ -2117,6 +2179,7 @@ void CLinuxRendererGLES::UnInit()
   if (m_bConfigured)
   {
     m_hdrFboActive = false;
+    m_sdrWide = false; // (Hades: its composite ends with the line below)
     CServiceBroker::GetWinSystem()->SetGuiCompositing(false);
     CServiceBroker::GetWinSystem()->SetHDR(nullptr);
     m_passthroughHDR = false;
@@ -3391,13 +3454,27 @@ CRenderInfo CLinuxRendererGLES::GetRenderInfo()
 
 bool CLinuxRendererGLES::IsGuiLayer()
 {
-  return !m_hdrFboActive;
+  // (Hades: SDR in BT.2020 composites the GUI over the video as HDR does)
+  return !m_hdrFboActive && !m_sdrWide;
 }
 
 void CLinuxRendererGLES::CheckVideoParameters(int index)
 {
   const CPictureBuffer& buf = m_buffers[index];
   const ETONEMAPMETHOD& toneMapMethod = m_videoSettings.m_ToneMapMethod;
+
+  // Hades: SDR in BT.2020 ends where the picture is no longer SDR of BT.2020 primaries, or where
+  // the composite of the GUI into BT.2020 is not on any more (fail closed: as Kodi draws it)
+  if (m_sdrWide)
+  {
+    if (!KODI::UTILS::SDRWIDE::Candidate(buf.m_srcPrimaries, buf.m_srcColTransfer))
+      SdrWideEnd("the primaries or the transfer of the video changed", buf.m_srcColSpace);
+    else if (!CServiceBroker::GetWinSystem()->IsSdrWide())
+      SdrWideEnd("the GUI composite into BT.2020 is not on any more", buf.m_srcColSpace);
+    else if (CServiceBroker::GetWinSystem()->GetGfxContext().GetStereoMode() !=
+             RenderStereoMode::OFF)
+      SdrWideEnd("the output went into a 3D mode", buf.m_srcColSpace);
+  }
 
   if (buf.m_srcPrimaries != m_srcPrimaries)
   {

@@ -196,6 +196,10 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! reach, instead of over the whole raster (video/dvguiscissor; the same bytes:
     //! dvbridge_tiles.h). Off for a measurement of what that saves
     bool m_videoDVGuiScissor;
+    //! Hades: an SDR video of BT.2020 primaries goes out in BT.2020 (videoscreen.hadessdrbt2020)
+    //! without asking the display and the driver whether they take it (video/sdrbt2020test): for a
+    //! test on a virtual GPU, whose display declares no colorimetry. Off, the default
+    bool m_videoSdrBt2020Test;
     //! Hades: native Dolby Vision Low-Latency shows a test pattern in place of the picture
     //! (video/dvllpattern), for a first look at a display (dvbridge_render_set_ll_pattern())
     bool m_videoDVLLPattern;
