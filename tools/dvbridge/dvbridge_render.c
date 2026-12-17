@@ -16,6 +16,7 @@ struct dvbridge_renderer {
     struct dvbridge_candidate *pending;
     bool ready;
     bool packed, fragment_quad;
+    bool residual_omitted; /* Hades: last prepared FEL picture drawn without its residual */
 };
 
 struct active_mask {
@@ -148,6 +149,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     if (!r)
         return false;
     r->ready = false;
+    r->residual_omitted = false;
     r->packed = packed != NULL;
     dvbridge_candidate_destroy(r->pending);
     r->pending = NULL;
@@ -168,10 +170,12 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     }
     bool paired = source->enhancement_layer && isfinite(el_pts) && fabs(pts - el_pts) < 0.00001;
     struct dvbridge_color mapped;
-    if (!dvbridge_map_color(&mapped, metadata, bytes, paired))
+    if (!dvbridge_map_color(&mapped, metadata, bytes, paired, &r->residual_omitted))
         return false;
+    /* The composition is settled: the residual is reconstructed, or deliberately omitted
+     * while the decoder resynchronizes the enhancement layer (counted by the caller). */
     r->pending = dvbridge_prepare(r->context, metadata, bytes, pts, geometry,
-                                 paired && mapped.dovi.nlq_active);
+                                 (paired && mapped.dovi.nlq_active) || r->residual_omitted);
     if (!r->pending)
         return false;
     struct pl_frame image = *source;
@@ -287,4 +291,9 @@ const struct dvbridge_candidate *dvbridge_render_candidate(const struct dvbridge
 bool dvbridge_render_commit(struct dvbridge_renderer *r)
 {
     return r && r->ready && r->pending && dvbridge_commit(r->context, r->pending);
+}
+
+bool dvbridge_render_residual_omitted(const struct dvbridge_renderer *r)
+{
+    return r && r->residual_omitted;
 }

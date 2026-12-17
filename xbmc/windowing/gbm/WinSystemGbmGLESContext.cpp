@@ -218,6 +218,12 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         m_dvStats.lastShown = now;
         m_dvStats.hasLastShown = true;
         m_dvStats.shown++;
+        if (m_dvBridge)
+        {
+          const auto& detail = m_dvBridge->GetPresentedDetail();
+          m_dvStats.fel += detail.fel ? 1 : 0;
+          m_dvStats.felWithoutLayer += detail.felWithoutLayer ? 1 : 0;
+        }
       }
       else
         m_dvStats.notShown++;
@@ -796,11 +802,15 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       {"hades.dv.display", DisplayDolbyVisionSupport()},
       {"hades.dv.layers", ""}, {"hades.dv.cm", ""}, {"hades.dv.l1", ""}, {"hades.dv.l2", ""},
       {"hades.dv.l5", ""}, {"hades.dv.l6", ""}, {"hades.dv.mode", ""}, {"hades.dv.shown", ""},
-      {"hades.dv.notshown", ""}, {"hades.dv.gap", ""}, {"hades.dv.l1changes", ""}};
+      {"hades.dv.notshown", ""}, {"hades.dv.gap", ""}, {"hades.dv.l1changes", ""},
+      {"hades.dv.fel", ""}};
   if (native && m_dvBridge && m_dvBridge->GetPresentedDetail().valid)
   {
     const auto& d = m_dvBridge->GetPresentedDetail();
-    info["hades.dv.layers"] = d.fel ? "FEL" : d.enhancement ? "MEL" : "BL";
+    info["hades.dv.layers"] = d.fel               ? "FEL"
+                              : d.felWithoutLayer ? "FELGAP"
+                              : d.enhancement     ? "MEL"
+                                                  : "BL";
     info["hades.dv.cm"] = d.cm4 ? "4.0" : "2.9";
     if (d.l1[0] >= 0)
       info["hades.dv.l1"] = StringUtils::Format("{:.4f} / {:.0f} / {:.0f}", PQToNits(d.l1[0]),
@@ -825,6 +835,9 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       info["hades.dv.notshown"] = std::to_string(m_dvLastWindow.notShown);
       info["hades.dv.gap"] = StringUtils::Format("{:.0f}", m_dvLastWindow.gapMaxMs);
       info["hades.dv.l1changes"] = std::to_string(m_dvLastWindow.l1Changes);
+      // FEL presentations of the last 10 s with the residual reconstructed, of all FEL ones
+      if (const unsigned int all = m_dvLastWindow.fel + m_dvLastWindow.felWithoutLayer)
+        info["hades.dv.fel"] = StringUtils::Format("{} / {}", m_dvLastWindow.fel, all);
     }
   }
   for (const auto& [key, value] : info)
@@ -940,19 +953,23 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
             "prepare avg {:.1f} ms max {:.1f} ms; present avg {:.1f} ms max {:.1f} ms; "
             "longest gap between shown frames {:.1f} ms; {} presentations over 1.5 refresh periods; "
             "GPU avg {:.1f} ms max {:.1f} ms over {} frames; {} renderer flushes, {} buffer discards "
-            "(seeks, stream changes, decoder resets)",
+            "(seeks, stream changes, decoder resets); FEL residual reconstructed on {} "
+            "presentations, {} FEL presentations without it (enhancement layer resynchronizing)",
             period, m_dvStats.shown, m_dvStats.notShown, m_dvStats.withGui,
             m_dvStats.prepared ? m_dvStats.prepareSumMs / m_dvStats.prepared : 0.0,
             m_dvStats.prepareMaxMs, attempts ? m_dvStats.presentSumMs / attempts : 0.0,
             m_dvStats.presentMaxMs, m_dvStats.gapMaxMs, m_dvStats.late,
             m_dvStats.gpuFrames ? m_dvStats.gpuSumMs / m_dvStats.gpuFrames : 0.0, m_dvStats.gpuMaxMs,
             m_dvStats.gpuFrames, m_dvStats.flushes,
-            m_dvDiscards.exchange(0, std::memory_order_relaxed));
+            m_dvDiscards.exchange(0, std::memory_order_relaxed), m_dvStats.fel,
+            m_dvStats.felWithoutLayer);
   m_dvLastWindow.valid = true;
   m_dvLastWindow.shown = m_dvStats.shown;
   m_dvLastWindow.notShown = m_dvStats.notShown;
   m_dvLastWindow.gapMaxMs = m_dvStats.gapMaxMs;
   m_dvLastWindow.l1Changes = m_dvBridge ? m_dvBridge->TakeL1Changes() : 0;
+  m_dvLastWindow.fel = m_dvStats.fel;
+  m_dvLastWindow.felWithoutLayer = m_dvStats.felWithoutLayer;
   // Keep measuring the gap across the period boundary.
   const auto lastShown = m_dvStats.lastShown;
   const bool hasLastShown = m_dvStats.hasLastShown;

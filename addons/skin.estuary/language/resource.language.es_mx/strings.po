@@ -1032,3 +1032,15 @@ msgstr "búfer de video"
 msgctxt "#31678"
 msgid "Audio buffer"
 msgstr "búfer de audio"
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. FEL presentations of the last 10 s with the enhancement-layer residual reconstructed, of all
+msgctxt "#31679"
+msgid "FEL residual, last 10 s"
+msgstr "residuo FEL, últimos 10 s"
+
+#: /xml/Variables.xml
+#. The FEL enhancement layer is being resynchronized; the picture is drawn without its residual
+msgctxt "#31680"
+msgid "enhancement layer resynchronizing"
+msgstr "capa de mejora resincronizando"

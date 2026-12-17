@@ -146,15 +146,17 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
     const auto* parsed = reinterpret_cast<const AVDOVIMetadata*>(metadata.Data());
     // An enhancement surface can also belong to MEL. Report FEL only when
     // the same mapping used by the renderer actually reconstructs residuals.
+    const bool omitted = dvbridge_render_residual_omitted(m_renderer);
     dvbridge_color color{};
-    const bool fel = enhancement &&
-                     dvbridge_map_color(&color, metadata.Data(), metadata.Size(), true) &&
+    const bool fel = enhancement && !omitted &&
+                     dvbridge_map_color(&color, metadata.Data(), metadata.Size(), true, nullptr) &&
                      color.dovi.nlq_active;
     m_pendingInfo = CDVPlaybackInfo::HDMI | (fel ? CDVPlaybackInfo::FEL : 0u);
     m_pendingDetail = {};
     m_pendingDetail.valid = true;
     m_pendingDetail.enhancement = enhancement != nullptr;
     m_pendingDetail.fel = fel;
+    m_pendingDetail.felWithoutLayer = omitted;
     for (int i = 0; i < parsed->num_ext_blocks; ++i)
     {
       const auto* ext = av_dovi_get_ext(parsed, i);
