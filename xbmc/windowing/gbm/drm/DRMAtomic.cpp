@@ -191,7 +191,8 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     if (strict)
     {
       const int error = errno;
-      LogDVFailure("atomic-test", error);
+      LogDVFailure(flags & DRM_MODE_ATOMIC_NONBLOCK ? "atomic-test-not-waiting" : "atomic-test",
+                   error);
       return reject();
     }
     CLog::LogF(LOGERROR,
@@ -215,7 +216,8 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
   {
     const int error = errno;
     if (strict)
-      LogDVFailure("atomic-commit", error);
+      LogDVFailure(
+          flags & DRM_MODE_ATOMIC_NONBLOCK ? "atomic-commit-not-waiting" : "atomic-commit", error);
     else
     {
       CLog::LogF(LOGERROR, "atomic commit failed: {}", strerror(error));
@@ -300,8 +302,11 @@ void CDRMAtomic::FinishRequest(bool accepted)
   m_propertyFailure = false;
 }
 
-bool CDRMAtomic::FlipPageTransactional(struct gbm_bo* bo, bool modeset)
+bool CDRMAtomic::FlipPageTransactional(struct gbm_bo* bo, bool modeset, bool* ahead)
 {
+  const bool wanted = ahead && *ahead;
+  if (ahead)
+    *ahead = false;
   if (!bo)
   {
     LogDVFailure("buffer-lock-or-staging", EINVAL);
@@ -318,7 +323,12 @@ bool CDRMAtomic::FlipPageTransactional(struct gbm_bo* bo, bool modeset)
   }
   // amdgpu before DCN 3.2 resets every plane of a commit that allows a modeset
   // (should_reset_plane()), a full update that takes a second refresh period.
-  const int flags = modeset || m_need_modeset ? DRM_MODE_ATOMIC_ALLOW_MODESET : 0;
+  int flags = modeset || m_need_modeset ? DRM_MODE_ATOMIC_ALLOW_MODESET : 0;
+  if (wanted && !flags)
+  {
+    flags = DRM_MODE_ATOMIC_NONBLOCK;
+    *ahead = true;
+  }
   const bool accepted = DrmAtomicCommit(fb, flags, true, false, true);
   if (accepted)
     m_need_modeset = false;

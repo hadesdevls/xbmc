@@ -127,9 +127,15 @@ public:
        */
       CGBMSurfaceBuffer& LockFrontBuffer();
 
-      // Blocking atomic presentation only: retain the current scanout on failure.
+      // Atomic presentation of one buffer at a time: retain the current scanout on failure.
       gbm_bo* LockTransactionalBuffer();
-      void CompleteTransactionalBuffer(bool presented);
+      // ahead: the commit did not wait for its flip, so the buffer that was the scanout stays
+      // on the screen until then. It is kept until the next call, which the caller makes only
+      // after that flip, or until ReleaseRetiredBuffer().
+      void CompleteTransactionalBuffer(bool presented, bool ahead = false);
+      void ReleaseRetiredBuffer() { m_retiredBuffer.reset(); }
+      // A buffer is left to draw the next frame into
+      bool HasFreeBuffers() const;
       void EndTransactionalMode();
 
     private:
@@ -137,6 +143,7 @@ public:
       std::queue<std::unique_ptr<CGBMSurfaceBuffer>> m_buffers;
       std::unique_ptr<CGBMSurfaceBuffer> m_scanoutBuffer;
       std::unique_ptr<CGBMSurfaceBuffer> m_pendingBuffer;
+      std::unique_ptr<CGBMSurfaceBuffer> m_retiredBuffer;
     };
 
     /**

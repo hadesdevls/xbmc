@@ -20,6 +20,7 @@
 #include <memory>
 #ifdef HAVE_DVBRIDGE
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
+#include "DVAhead.h"
 #include "DVPathChoice.h"
 #include "cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h"
 #include "drm/DVBridgeState.h"
@@ -121,6 +122,15 @@ public:
   void DVBridgeDiscarded() { m_dvDiscards.fetch_add(1, std::memory_order_relaxed); }
   bool SetVideoOutput(const VideoPicture* picture) override;
   bool DestroyWindowSystem() override;
+  //! A frame that is presented a frame ahead (see CDVAhead) is on the screen one refresh period
+  //! later than one that is not, drawn at the same moment: the render manager chooses it that
+  //! much earlier, and what is seen and heard stays where it was.
+  float GetFrameLatencyAdjustment() override
+  {
+    return m_dvAheadLatencyMs.load(std::memory_order_relaxed);
+  }
+  void FinishDVBridgeRendering() override;
+  void WaitDVBridgeFlip() override;
 #endif
 
 protected:
@@ -194,6 +204,12 @@ private:
     unsigned int prepared = 0;
     unsigned int flushes = 0;
     unsigned int late = 0; //!< presentations that took more than 1.5 refresh periods
+    unsigned int ahead = 0; //!< presentations a frame ahead (see CDVAhead)
+    //! ... and of those, the times between the flips of two in a row that the kernel told of:
+    //! how many, the longest, and how many over 1.5 refresh periods (a refresh was missed)
+    unsigned int flips = 0;
+    unsigned int flipsLate = 0;
+    double flipGapMaxMs = 0;
     unsigned int fel = 0; //!< presentations with the FEL residual reconstructed
     unsigned int felWithoutLayer = 0; //!< FEL presentations without it (resynchronizing)
     unsigned int gpuFrames = 0;
@@ -233,6 +249,7 @@ private:
     bool direct = false; //!< ... and was drawn directly
     bool layered = false; //!< the frame had an enhancement layer
     uint64_t load = 0; //!< see CDVFrameLoad
+    bool playing = false; //!< its picture did not stand still, with or without GUI elements
   };
   std::array<DVGpuTimer, 4> m_dvGpuTimers{};
   //! The way to draw frames without GUI elements, for frames without (0) and with (1) an
@@ -246,7 +263,30 @@ private:
   bool m_dvResidualLost = false;
   //! Tells the frames that draw a picture again because the video stands still
   CDVStillPicture m_dvStill;
-  void DVGpuTimerTag(bool measured, bool asked, bool direct, bool layered, uint64_t load);
+  //! Whether frames are presented a frame ahead. Kept across videos, as the ways of drawing.
+  CDVAhead m_dvAhead;
+  CDVAhead::Mode m_dvAheadMode = CDVAhead::Mode::NEEDED; //!< the settings, read for ...
+  bool m_dvAheadModeRead = false; //!< ... this native output
+  //! The commit of the last frame did not wait for its flip, which is not known to have come
+  bool m_dvAheadPending = false;
+  bool m_dvAheadLost = false; //!< ... and did not come when it was waited for (told once)
+  bool m_dvAheadShown = false; //!< the last frame was presented a frame ahead
+  std::atomic<float> m_dvAheadLatencyMs{0.0f}; //!< see GetFrameLatencyAdjustment()
+  //! When the frame before the last one was flipped, by the kernel's clock (0: not known)
+  int64_t m_dvAheadLastFlipNs = 0;
+  //! Whether this frame is to be presented a frame ahead
+  bool DVAheadWanted();
+  //! After the buffer swap: the fence of the GPU work of the frame, handed to the commit.
+  //! \return whether there is one
+  bool DVAheadFence();
+  //! The flip of a frame that was presented a frame ahead was told, with its time
+  void DVAheadFlipped(int64_t ns);
+  //! After the commit
+  void DVAheadEnd(bool presented, const DVFlip& flip);
+  //! A frame could not be presented a frame ahead, and was or will be presented the other way
+  void DVAheadFailed(const char* what, bool forGood = false);
+  void DVGpuTimerTag(
+      bool measured, bool asked, bool direct, bool layered, uint64_t load, bool playing);
   //! A frame was drawn whose GPU time is not known (see CDVPathChoice::Untimed())
   void DVPathUntimed(bool measured, bool layered, uint64_t load);
   //! Log what a measurement decided for the frames of a load, if anything

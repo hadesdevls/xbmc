@@ -1164,3 +1164,15 @@ msgstr "Cuando Dolby Vision no se puede enviar como tal: reconstruye también lo
 msgctxt "#31700"
 msgid "Dolby Vision rebuilt, sent as HDR10"
 msgstr "Dolby Vision reconstruido, enviado como HDR10"
+
+#: system/settings/settings.xml
+#. Setting label: native Dolby Vision frames presented a frame ahead where the GPU needs it
+msgctxt "#31701"
+msgid "Dolby Vision: a frame ahead when needed"
+msgstr "Dolby Vision: un fotograma por adelantado cuando hace falta"
+
+#: system/settings/settings.xml
+#. Setting help of #31701
+msgctxt "#31702"
+msgid "Where the graphics card needs most of the time of a frame to prepare a Dolby Vision picture (an integrated one with 4K Blu-ray video), the next frame is prepared while the last one waits to be shown, so that a frame that takes a little longer is still shown in time. The menus over such a video react one frame later. It is done only where it is needed. Turn it off if native Dolby Vision video stutters or shows a broken picture with it. Applies from the next video."
+msgstr "Donde la tarjeta gráfica necesita casi todo el tiempo de un fotograma para preparar una imagen Dolby Vision (una integrada con video de UHD Blu-ray), el fotograma siguiente se prepara mientras el anterior espera a mostrarse, para que uno que tarde un poco más llegue a tiempo igualmente. Los menús sobre ese video responden un fotograma después. Solo se hace donde hace falta. Desactívela si el video Dolby Vision nativo va a tirones o se ve roto con ella. Se aplica desde el siguiente video."

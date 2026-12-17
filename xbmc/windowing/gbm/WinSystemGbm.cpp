@@ -748,7 +748,7 @@ bool CWinSystemGbm::CheckDisplayChange(bool& another)
   return back || dvChanged;
 }
 
-bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore)
+bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore, DVFlip* flip)
 {
   auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   if (!drm || !m_GBM || !state.Captured())
@@ -766,6 +766,7 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore)
   }
   bool accepted = false;
   bool inPlace = true;
+  bool ahead = false;
   // nvidia-drm: leaving the transport raises the depth from 8 bpc to the driver's choice on the
   // same mode, which NVKMS applies to the running head, and moves the HDMI link from an
   // unscrambled to a scrambled TMDS rate at 2160p24 to 30. Once (RTX 4080, LG C5) the TV lost
@@ -808,9 +809,23 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore)
     // modeset; the transport frames in between change only the framebuffer. A modeset still
     // pending in Kodi (m_need_modeset) is allowed by FlipPageTransactional() itself.
     const bool modeset = restore || !state.TransportLive();
-    accepted = drm->FlipPageTransactional(valid ? bo : nullptr, modeset);
+    ahead = flip && flip->fenced && flip->ahead && !restore;
+    accepted = drm->FlipPageTransactional(valid ? bo : nullptr, modeset, &ahead);
+    if (!accepted && valid && flip && flip->fenced)
+    {
+      // Refused with its fences, as a commit that does not wait or as one that does: the same
+      // frame without them, the way that waits, as every transport frame used to be
+      // committed. The refusal closed the in-fence, so the GPU work of the frame is waited
+      // for here.
+      ahead = false;
+      flip->refused = true;
+      FinishDVBridgeRendering();
+      accepted = drm->FlipPageTransactional(state.Stage(*drm, restore) ? bo : nullptr, modeset);
+    }
   }
-  surface.CompleteTransactionalBuffer(accepted);
+  if (flip)
+    flip->ahead = accepted && ahead;
+  surface.CompleteTransactionalBuffer(accepted, accepted && ahead);
   if (accepted && restore)
   {
     surface.EndTransactionalMode();
@@ -876,6 +891,9 @@ bool CWinSystemGbm::UseLimitedColor()
 
 bool CWinSystemGbm::Hide()
 {
+#ifdef HAVE_DVBRIDGE
+  WaitDVBridgeFlip();
+#endif
   bool ret = m_DRM->SetActive(false);
   FlipPage(false, false, false);
   return ret;
@@ -883,6 +901,9 @@ bool CWinSystemGbm::Hide()
 
 bool CWinSystemGbm::Show(bool raise)
 {
+#ifdef HAVE_DVBRIDGE
+  WaitDVBridgeFlip();
+#endif
   bool ret = m_DRM->SetActive(true);
   FlipPage(false, false, false);
   return ret;

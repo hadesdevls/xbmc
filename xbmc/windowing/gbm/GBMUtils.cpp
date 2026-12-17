@@ -111,19 +111,31 @@ gbm_bo* CGBMUtils::CGBMDevice::CGBMSurface::LockTransactionalBuffer()
   return m_pendingBuffer->Get();
 }
 
-void CGBMUtils::CGBMDevice::CGBMSurface::CompleteTransactionalBuffer(bool presented)
+void CGBMUtils::CGBMDevice::CGBMSurface::CompleteTransactionalBuffer(bool presented, bool ahead)
 {
   if (!m_pendingBuffer)
     return;
   if (presented)
   {
-    // The blocking commit has replaced every legacy queued scanout buffer.
+    // The blocking commit has replaced every legacy queued scanout buffer. (One that does not
+    // wait never is the first of a transactional mode: the queue is empty by then.)
     while (!m_buffers.empty())
       m_buffers.pop();
+    // The buffer that the commit before this one retired left the screen with the flip of
+    // that commit, which the caller has waited for; and with a blocking commit, the buffer
+    // that was the scanout has left it too.
+    m_retiredBuffer.reset();
+    if (ahead)
+      m_retiredBuffer = std::move(m_scanoutBuffer);
     m_scanoutBuffer = std::move(m_pendingBuffer);
   }
   else
     m_pendingBuffer.reset();
+}
+
+bool CGBMUtils::CGBMDevice::CGBMSurface::HasFreeBuffers() const
+{
+  return static_cast<bool>(gbm_surface_has_free_buffers(m_surface));
 }
 
 void CGBMUtils::CGBMDevice::CGBMSurface::EndTransactionalMode()

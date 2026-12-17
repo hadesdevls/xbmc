@@ -25339,7 +25339,19 @@ msgstr ""
 
 # 39912 to 39949 are reserved for language formatting
 
-#empty strings from id 39950 to 39988
+#empty strings from id 39950 to 39986
+
+#. Hades: label of setting "videoscreen.hadesdvahead"; translated in Estuary (#31701)
+#: system/settings/settings.xml
+msgctxt "#39987"
+msgid "Dolby Vision: a frame ahead when needed"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvahead"; translated in Estuary (#31702)
+#: system/settings/settings.xml
+msgctxt "#39988"
+msgid "Where the graphics card needs most of the time of a frame to prepare a Dolby Vision picture (an integrated one with 4K Blu-ray video), the next frame is prepared while the last one waits to be shown, so that a frame that takes a little longer is still shown in time. The menus over such a video react one frame later. It is done only where it is needed. Turn it off if native Dolby Vision video stutters or shows a broken picture with it. Applies from the next video."
+msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesdvashdr10"; translated in Estuary (#31696)
 #: system/settings/settings.xml

@@ -3376,6 +3376,17 @@
         <default>false</default>
         <control type="toggle" />
       </setting>
+      <setting id="videoscreen.hadesdvahead" type="boolean" label="39987" help="39988">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>2</level>
+        <default>true</default>
+        <control type="toggle" />
+      </setting>
       <setting id="videoscreen.hadesdvpath" type="string">
         <requirement>
           <and>
