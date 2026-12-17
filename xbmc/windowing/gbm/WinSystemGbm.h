@@ -1102,6 +1102,9 @@ protected:
   //! Hades: the connector is driven by nvidia-drm with "max bpc" and NV_OUTPUT_BPC, and the setting
   //! of the depth of HDR is shown (SupportsHDRDepthChoice()); read when the output is chosen
   std::atomic<bool> m_hdrDepthChoice{false};
+  //! Hades: counts what may change what the display declares for skins (hades.tv.*): Kodi's
+  //! start, each hot-plug event, each new output (PublishDisplayDeclares() compares it)
+  std::atomic<unsigned int> m_displayDeclaresGen{1};
   //! Hades: the connector has DVBRIDGE_DV_CONVERTER, and the setting for it is shown
   //! (SupportsDVConverterChoice()); read when the output is chosen (ReadDVConverterOutput())
   std::atomic<bool> m_dvConverterChoice{false};
