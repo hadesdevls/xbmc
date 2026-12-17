@@ -245,8 +245,13 @@ void CBackgroundInfoLoader::StopThread()
   if (m_thread)
   {
     WaitForLoaderThread();
-    m_thread->StopThread();
-    m_thread.reset();
+    // Hades: the thread of the interface keeps drawing while it waits, and what it runs meanwhile
+    // (a window closed by a message) may have stopped this loader already, from the same thread
+    if (m_thread)
+    {
+      m_thread->StopThread();
+      m_thread.reset();
+    }
   }
   Reset();
   // no read of the loader is left to stop, and an item may be loaded again, by LoadItem()
