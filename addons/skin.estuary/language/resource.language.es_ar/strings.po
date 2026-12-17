@@ -3146,10 +3146,10 @@ msgid "For NVIDIA cards whose HDMI output would send HDR in RGB at only 8 bits: 
 msgstr "Para tarjetas NVIDIA cuya salida HDMI enviaría el HDR en RGB a solo 8 bits: GeForce GTX 10, GTX 16 y RTX 20, TITAN V, y otras tarjetas a 4K y 50 o 60 Hz sin un enlace HDMI 2.1. Activado: el HDR sale como YCbCr 4:2:2 a 12 bits (10 en las GeForce GTX 10 y la TITAN V), a la misma velocidad del enlace, lo que reduce las bandas y conserva todo el detalle de color del video. Si la tele no se engancha a él, ese modo vuelve a 8 bits por sí solo. El Dolby Vision y el SDR no se ven afectados. Se aplica desde el siguiente video."
 
 #: addons/skin.estuary/xml/DialogButtonMenu.xml
-#. Hades, power menu: restarts only the application (RestartApp), the system keeps running
+#. Hades, power menu: restarts only the interface (RestartApp: the application), the system keeps running
 msgctxt "#52501"
-msgid "Restart LibreELEC Hades"
-msgstr "Reiniciar LibreELEC Hades"
+msgid "Restart the interface"
+msgstr "Reiniciar la interfaz"
 
 #: system/settings/settings.xml
 #. Hades, label of setting "videoscreen.hadesplaybackmode"; the core string #61101
@@ -4955,3 +4955,9 @@ msgstr "No activo: el modo sigue al video"
 msgctxt "#54305"
 msgid "The picture did not come back in {0}: the menus go on in {1} for now. Your resolution stays as you chose it."
 msgstr "La imagen no volvió en {0}: los menús siguen en {1} por ahora. Tu resolución queda como la elegiste."
+
+#: addons/skin.estuary/xml/DialogButtonMenu.xml
+#. Hades, power menu: restarts the PC (Reset), which comes back to this system (in place of core #13013 "Reboot")
+msgctxt "#54304"
+msgid "Restart LibreELEC Hades"
+msgstr "Reiniciar LibreELEC Hades"
