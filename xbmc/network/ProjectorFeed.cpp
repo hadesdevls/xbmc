@@ -37,6 +37,7 @@ struct
   Clock::time_point pictureAt{};
   bool pictureSeen = false;
   Signal signal = Signal::NONE;
+  std::string mode; // (Hades) of the output
   Clock::time_point signalAt{};
   bool signalSeen = false;
   int gamut = 0;
@@ -113,11 +114,17 @@ void FeedPicture(double frameRatio, int height, int barRows, const char* barHow,
   g_fed.pictureSeen = true;
 }
 
-void FeedSignal(const std::string& source, const std::string& output, bool stereo)
+void FeedSignal(const std::string& source,
+                const std::string& output,
+                bool stereo,
+                const std::string& mode)
 {
   const Signal signal = SignalOf(source, output, stereo);
   std::lock_guard lock(g_lock);
   g_fed.signal = signal;
+  // (copied only when it changes, as the texts of FeedPicture())
+  if (g_fed.mode != mode)
+    g_fed.mode = mode;
   g_fed.signalAt = Clock::now();
   g_fed.signalSeen = true;
 }
@@ -140,6 +147,7 @@ Fed Read()
   fed.how = g_fed.how;
   fed.howKind = g_fed.howKind;
   fed.signal = g_fed.signal;
+  fed.mode = g_fed.mode;
   fed.gamut = g_fed.gamut;
   if (g_fed.gamutSeen)
     fed.gamutAge = std::chrono::duration<double>(now - g_fed.gamutAt).count();

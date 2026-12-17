@@ -379,7 +379,8 @@ void CProjectorControl::Tick()
                              config.modes[static_cast<int>(Signal::MENUS)] != AS_SDR_VIDEO,
                              config.modes[static_cast<int>(Signal::SDR_BT2020)] != AS_SDR_VIDEO,
                              config.modes[static_cast<int>(Signal::SDR_P3)] != AS_SDR_VIDEO);
-  const Signal taken = m_signal.Update(now, kind);
+  // (Hades: and the mode of the output: a change of it starts the wait again)
+  const Signal taken = m_signal.Update(now, kind, fed.mode);
   if (taken != Signal::NONE)
   {
     m_modeSignal = taken;
@@ -396,7 +397,8 @@ void CProjectorControl::Tick()
                              lens.anamorphic != m_sentAnamorphic && (!lensWaits || lensDue);
   const bool modeDue = m_modeSignal != Signal::NONE && m_modeCode >= 0 &&
                        !(m_modeSignal == m_sentSignal && m_modeCode == m_sentCode);
-  if ((lensDue || anamorphicDue || modeDue) && !m_blocked && now >= m_retryAt)
+  // (Hades: and not before the least time after the last talk, TalkGapSeconds())
+  if ((lensDue || anamorphicDue || modeDue) && !m_blocked && now >= m_retryAt && now >= m_talkAfter)
     Send(config, playing, lensDue ? lens.memory : 0,
          anamorphicDue ? lens.anamorphic : NO_ANAMORPHIC, modeDue ? m_modeSignal : Signal::NONE,
          modeDue ? m_modeCode : -1);
@@ -447,6 +449,8 @@ void CProjectorControl::FollowOsd(const Config& config, bool playing, bool scope
 std::string CProjectorControl::RunTest(const Config& config)
 {
   CLog::Log(LOGINFO, "Projector: test of the connection");
+  // (Hades: a talk too: the next one not before TalkGapSeconds() after it)
+  const TalkEnd end(*this);
   // (stopped where the user cancels it, or the settings no longer wait for it)
   auto session = MakeSession(config, &m_testStop);
   Result result = session->Open();
@@ -504,11 +508,16 @@ std::string CProjectorControl::RunTest(const Config& config)
 void CProjectorControl::Send(
     const Config& config, bool playing, int memory, int anamorphic, Signal signal, int mode)
 {
+  // Hades: the next talk not before TalkGapSeconds() after this one has ended (its session closed)
+  const TalkEnd end(*this);
+  // Hades: begun while the output settles (CSignalFollow::Settling()): what fails is asked again soon
+  // and quietly (QuietRetry(), CommandRefused())
+  const bool settling = m_signal.Settling(Now());
   auto session = MakeSession(config);
   Result result = session->Open();
   if (!result.Ok())
   {
-    Failed(config, result, playing, "connecting");
+    Failed(config, result, playing, "connecting", settling);
     return;
   }
   m_hashed = session->UsedHashedPassword();
@@ -517,7 +526,7 @@ void CProjectorControl::Send(
   if (!result.Ok())
   {
     session->Close();
-    Failed(config, result, playing, "reading its power");
+    Failed(config, result, playing, "reading its power", settling);
     return;
   }
   if (power != Power::ON)
@@ -537,12 +546,9 @@ void CProjectorControl::Send(
   }
   m_off = false;
   // a command that the projector refuses, or that it took without saying so in time, is not sent
-  // again (it may have been done: a lens that moved); one whose connection was lost is
-  const auto refused = [](const Result& r)
-  {
-    return r.failure == Failure::REJECTED || r.failure == Failure::NOT_AVAILABLE ||
-           r.failure == Failure::PROTOCOL || r.failure == Failure::NO_ANSWER;
-  };
+  // again (it may have been done: a lens that moved); one whose connection was lost is (Hades: and
+  // one that it did not answer while the output settled, CommandRefused())
+  const auto refused = [settling](const Result& r) { return CommandRefused(r.failure, settling); };
   bool clean = true;
   if (signal != Signal::NONE)
   {
@@ -561,7 +567,7 @@ void CProjectorControl::Send(
       if (!refused(result))
       {
         session->Close();
-        Failed(config, result, playing, "selecting the picture mode");
+        Failed(config, result, playing, "selecting the picture mode", settling);
         return;
       }
       clean = false;
@@ -587,7 +593,7 @@ void CProjectorControl::Send(
       if (!refused(result))
       {
         session->Close();
-        Failed(config, result, playing, "selecting the lens memory");
+        Failed(config, result, playing, "selecting the lens memory", settling);
         return;
       }
       clean = false;
@@ -609,7 +615,7 @@ void CProjectorControl::Send(
       if (!refused(result))
       {
         session->Close();
-        Failed(config, result, playing, "selecting the anamorphic mode");
+        Failed(config, result, playing, "selecting the anamorphic mode", settling);
         return;
       }
       clean = false;
@@ -628,14 +634,26 @@ void CProjectorControl::Send(
   }
 }
 
-void CProjectorControl::Failed(const Config& config,
-                               const Result& result,
-                               bool playing,
-                               const char* doing)
+void CProjectorControl::Failed(
+    const Config& config, const Result& result, bool playing, const char* doing, bool settling)
 {
   if (result.failure == Failure::STOPPED)
     return;
   m_problem = result.failure;
+  // Hades: the output changed a moment ago, and the projector may still be locking onto it: asked
+  // again soon, with no notice and no failure counted (QuietRetry()); said as before once the output
+  // has settled
+  if (QuietRetry(result.failure, settling))
+  {
+    m_retryAt = Now() + SETTLE_RETRY_SECONDS;
+    CLog::Log(
+        LOGINFO,
+        "Projector: {}: {}{}{}; the output changed {:.0f} s ago and the projector may still be "
+        "locking onto it: asked again in {:.0f} s",
+        doing, FailureName(result.failure), result.detail.empty() ? "" : ": ", result.detail,
+        m_signal.SinceChange(Now()), SETTLE_RETRY_SECONDS);
+    return;
+  }
   const std::string name = BrandName(config.brand);
   std::string notice;
   switch (result.failure)
