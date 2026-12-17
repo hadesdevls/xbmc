@@ -28,8 +28,10 @@ namespace GBM
  * the HDR one, and change it with a flip and never with a change of mode, gives its connectors
  * HDR10PLUS_VSIF: a blob of the 27 bytes of its payload (KODI::UTILS::HDR10PLUS), 0 for none.
  * The Hades patches give it: nvidia-open-kernel-modules-9020 (Turing, Ampere and Ada over HDMI,
- * Ada over DisplayPort, T239 and Blackwell over both), linux-9980 (amdgpu) and linux-9981
- * (i915 and xe). A driver refuses, in the commit, what it cannot send.
+ * Ada over DisplayPort, T239 and Blackwell over both), and linux-9980 (the property, in DRM) with
+ * linux-9981 (amdgpu, DCN: HDMI and DisplayPort) and linux-9982 (i915 and xe: HDMI, where no HDMI
+ * VIC or 3D is signalled, so not at 2160p24, 25 or 30). A driver refuses, in the commit, what it
+ * cannot send.
  *
  * The payload of a frame goes out only while the HDR of its video is signalled as PQ (HDR10:
  * HDR10+ is HDR10 and its metadata), the display declares HDR10+ (its HDR10+ vendor-specific
