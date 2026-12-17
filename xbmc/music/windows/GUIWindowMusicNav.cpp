@@ -880,11 +880,16 @@ bool CGUIWindowMusicNav::GetSongsFromPlayList(const std::string& strPlayList, CF
   items.SetPath(strPlayList);
   CLog::Log(LOGDEBUG, "CGUIWindowMusicNav, opening playlist [{}]", strPlayList);
 
-  std::unique_ptr<PLAYLIST::CPlayList> pPlayList(PLAYLIST::CPlayListFactory::Create(strPlayList));
+  // (Hades: the interface goes on while a server is asked; Back cancels)
+  std::unique_ptr<PLAYLIST::CPlayList> pPlayList;
+  CFileItem playlistItem{strPlayList, false};
+  const auto loaded{
+      PLAYLIST::CPlayListFactory::CreateAndLoad(playlistItem, strPlayList, pPlayList)};
+  if (loaded == PLAYLIST::CPlayListFactory::LoadResult::CANCELLED)
+    return false;
   if (nullptr != pPlayList)
   {
-    // load it
-    if (!pPlayList->Load(strPlayList))
+    if (loaded == PLAYLIST::CPlayListFactory::LoadResult::NOT_LOADED)
     {
       HELPERS::ShowOKDialogText(CVariant{6}, CVariant{477});
       return false; //hmmm unable to load playlist?

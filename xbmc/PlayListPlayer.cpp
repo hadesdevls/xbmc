@@ -348,9 +348,18 @@ bool CPlayListPlayer::Play(int iSong,
   // if they refer to each other in a loop
   for (int i=0; i<5; i++)
   {
-    if(!playlist.Expand(iSong))
+    bool cancelled{false};
+    if (!playlist.Expand(iSong, &cancelled))
+    {
+      // (Hades) the user cancelled the wait for the server of the playlist: nothing is played
+      if (cancelled)
+        return false;
       break;
+    }
   }
+  // (Hades) the interface went on while a server was asked, and the playlist may have changed
+  if (iSong >= playlist.size())
+    return false;
 
   m_iCurrentSong = iSong;
   // Expand() reads a file, which can open a dialog (a password), and an add-on can change the

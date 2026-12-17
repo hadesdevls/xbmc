@@ -550,21 +550,21 @@ bool CPlayList::LoadData(const std::string& strData)
   return false;
 }
 
-
-bool CPlayList::Expand(int position)
+bool CPlayList::Expand(int position, bool* cancelled /* = nullptr */)
 {
   // the playlist the item points to is read without the lock: it can wait for the network, and
   // other threads read this one meanwhile
   const CFileItemPtr item = Get(position);
   if (!item)
     return false;
-  std::unique_ptr<CPlayList> playlist (CPlayListFactory::Create(*item.get()));
-  if (playlist == nullptr)
-    return false;
-
   std::string path = item->GetDynPath();
 
-  if (!playlist->Load(path))
+  // (Hades: the interface goes on while a server is asked)
+  std::unique_ptr<CPlayList> playlist;
+  const CPlayListFactory::LoadResult loaded{CPlayListFactory::CreateAndLoad(*item, path, playlist)};
+  if (cancelled)
+    *cancelled = loaded == CPlayListFactory::LoadResult::CANCELLED;
+  if (loaded != CPlayListFactory::LoadResult::LOADED)
     return false;
 
   // remove any item that points back to itself

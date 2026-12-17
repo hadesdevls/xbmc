@@ -685,15 +685,17 @@ void CGUIWindowMusicBase::LoadPlayList(const std::string& strPlayList)
 
   // load a playlist like .m3u, .pls
   // first get correct factory to load playlist
-  std::unique_ptr<PLAYLIST::CPlayList> pPlayList(PLAYLIST::CPlayListFactory::Create(strPlayList));
-  if (pPlayList)
+  // (Hades: the interface goes on while a server is asked; Back cancels)
+  std::unique_ptr<PLAYLIST::CPlayList> pPlayList;
+  CFileItem playlistItem{strPlayList, false};
+  const auto loaded{
+      PLAYLIST::CPlayListFactory::CreateAndLoad(playlistItem, strPlayList, pPlayList)};
+  if (loaded == PLAYLIST::CPlayListFactory::LoadResult::CANCELLED)
+    return;
+  if (loaded == PLAYLIST::CPlayListFactory::LoadResult::NOT_LOADED)
   {
-    // load it
-    if (!pPlayList->Load(strPlayList))
-    {
-      HELPERS::ShowOKDialogText(CVariant{6}, CVariant{477});
-      return; //hmmm unable to load playlist?
-    }
+    HELPERS::ShowOKDialogText(CVariant{6}, CVariant{477});
+    return; //hmmm unable to load playlist?
   }
 
   int iSize = pPlayList->size();

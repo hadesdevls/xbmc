@@ -9,7 +9,11 @@
 #include "PlayListFactory.h"
 
 #include "FileItem.h"
+#include "ServiceBroker.h"
 #include "URL.h"
+#include "application/ApplicationPlay.h"
+#include "dialogs/GUIDialogBusy.h"
+#include "messaging/ApplicationMessenger.h"
 #include "network/NetworkFileItemClassify.h"
 #include "playlists/PlayListASX.h"
 #include "playlists/PlayListB4S.h"
@@ -22,6 +26,11 @@
 #include "playlists/PlayListXSPF.h"
 #include "utils/StringUtils.h"
 #include "utils/URIUtils.h"
+#include "utils/log.h"
+
+#include <atomic>
+#include <chrono>
+#include <utility>
 
 namespace KODI::PLAYLIST
 {
@@ -43,6 +52,60 @@ CPlayList* CPlayListFactory::Create(const std::string& filename)
 {
   CFileItem item(filename,false);
   return Create(item);
+}
+
+CPlayListFactory::LoadResult CPlayListFactory::CreateAndLoad(CFileItem& item,
+                                                             const std::string& path,
+                                                             std::unique_ptr<CPlayList>& playlist)
+{
+  playlist.reset();
+  if (!CApplicationPlay::AsksAServer(path) || !CServiceBroker::GetAppMessenger()->IsProcessThread())
+  {
+    playlist.reset(Create(item));
+    if (!playlist)
+      return LoadResult::NO_PLAYLIST;
+    return playlist->Load(path) ? LoadResult::LOADED : LoadResult::NOT_LOADED;
+  }
+
+  // the work owns all it uses: the wait may be cancelled before it ends
+  struct Made
+  {
+    Made(const CFileItem& toLoad, std::string toPath) : item(toLoad), path(std::move(toPath)) {}
+    CFileItem item;
+    const std::string path;
+    std::unique_ptr<CPlayList> playlist;
+    bool loaded{false};
+  };
+  const auto made = std::make_shared<Made>(item, path);
+  const auto start = std::chrono::steady_clock::now();
+  const bool ended = CGUIDialogBusy::WaitDetached(
+      [made](const std::atomic<bool>&)
+      {
+        made->playlist.reset(Create(made->item));
+        if (made->playlist)
+          made->loaded = made->playlist->Load(made->path);
+      },
+      100, true);
+  const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+                      std::chrono::steady_clock::now() - start)
+                      .count();
+  if (!ended)
+  {
+    CLog::Log(LOGINFO,
+              "CPlayListFactory: {} is not loaded: the wait for its server was cancelled after {} "
+              "ms",
+              CURL::GetRedacted(path), ms);
+    return LoadResult::CANCELLED;
+  }
+  // the work has ended and let go of it
+  item.SetMimeType(made->item.GetMimeType());
+  playlist = std::move(made->playlist);
+  if (ms >= 100)
+    CLog::Log(LOGINFO, "CPlayListFactory: {} was read in {} ms, the interface going on meanwhile",
+              CURL::GetRedacted(path), ms);
+  if (!playlist)
+    return LoadResult::NO_PLAYLIST;
+  return made->loaded ? LoadResult::LOADED : LoadResult::NOT_LOADED;
 }
 
 CPlayList* CPlayListFactory::Create(const CFileItem& item)

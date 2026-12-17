@@ -2274,8 +2274,11 @@ bool CFileItem::LoadDetails()
 
   if (PLAYLIST::IsPlayList(*this) && IsType(".strm"))
   {
-    const std::unique_ptr<PLAYLIST::CPlayList> playlist(PLAYLIST::CPlayListFactory::Create(*this));
-    if (playlist && playlist->Load(GetPath()) && playlist->size() == 1)
+    // (Hades: the interface goes on while a server is asked)
+    std::unique_ptr<PLAYLIST::CPlayList> playlist;
+    if (PLAYLIST::CPlayListFactory::CreateAndLoad(*this, GetPath(), playlist) ==
+            PLAYLIST::CPlayListFactory::LoadResult::LOADED &&
+        playlist->size() == 1)
     {
       const auto item{(*playlist)[0]};
       if (VIDEO::IsVideo(*item))
