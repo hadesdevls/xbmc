@@ -1,6 +1,8 @@
 set(SOURCES AppParamParserLinux.cpp
             CPUInfoLinux.cpp
             GPUInfoLinux.cpp
+            HadesBootState.cpp
+            HadesFirmwareBoot.cpp
             MemUtils.cpp
             OptionalsReg.cpp
             PlatformLinux.cpp
@@ -10,6 +12,8 @@ set(SOURCES AppParamParserLinux.cpp
 set(HEADERS AppParamParserLinux.h
             CPUInfoLinux.h
             GPUInfoLinux.h
+            HadesBootState.h
+            HadesFirmwareBoot.h
             OptionalsReg.h
             PlatformLinux.h
             SysfsPath.h
