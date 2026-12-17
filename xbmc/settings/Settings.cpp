@@ -57,6 +57,7 @@
 #include "view/ViewStateSettings.h"
 #if defined(HAVE_DVBRIDGE) || defined(HAVE_GBM)
 #define HADES_SETTING_TAKE_OVERS 1
+#include "cores/VideoPlayer/VideoRenderers/SubtitleBars.h"
 #include "settings/SettingTakeOver.h"
 #include "settings/lib/ISettingCallback.h"
 #include "settings/lib/Setting.h"
@@ -79,8 +80,9 @@ namespace
 {
 // Hades: settings that were booleans, taken over by settings with more values
 // (settings/SettingTakeOver.h), whose booleans stay, hidden, as earlier builds read them: two of
-// native Dolby Vision output, "Play HDR10+ videos as Dolby Vision" and "Video at its own rate with
-// VRR"
+// native Dolby Vision output, "Play HDR10+ videos as Dolby Vision", "Video at its own rate with
+// VRR", and (2.0) the two booleans of subtitles in a film with black bars, which one setting takes
+// over
 struct HadesTakeOver
 {
   const char* mode;
@@ -111,6 +113,15 @@ std::vector<HadesTakeOver> HadesTakeOvers()
                        KODI::WINDOWING::GBM::VRR_VIDEO::ModeFromOld,
                        KODI::WINDOWING::GBM::VRR_VIDEO::ModeToOld});
 #endif
+  // (2.0: "Subtitles in films with black bars" takes over "Subtitles in the black bars" and "Subtitles
+  // inside the picture", which could not be on together: either one, on, is its value)
+  takeOvers.push_back({CSettings::SETTING_SUBTITLES_HADESBARS,
+                       CSettings::SETTING_SUBTITLES_HADESINBARS,
+                       KODI::SUBTITLES::BARS::InBarFromOld, KODI::SUBTITLES::BARS::InBarToOld});
+  takeOvers.push_back({CSettings::SETTING_SUBTITLES_HADESBARS,
+                       CSettings::SETTING_SUBTITLES_HADESINPICTURE,
+                       KODI::SUBTITLES::BARS::InPictureFromOld,
+                       KODI::SUBTITLES::BARS::InPictureToOld});
   return takeOvers;
 }
 
@@ -140,6 +151,33 @@ bool MigrateHadesSettings(CSettingsManager& manager)
       changed = true;
   }
   return changed;
+}
+
+// Hades (2.0): "Margin from the black bars" (subtitles.hadesbarsmargin) is new. Subtitles inside the
+// picture sat by the vertical margin of the subtitles before: a file saved by an earlier build, which
+// has no value for it, gives it the vertical margin saved there, so that nothing moves until the user
+// changes it. Returns whether it changed (then the settings are saved at once, and the file has it).
+bool TakeOverBarsMargin(const TiXmlElement* root, CSettingsManager& manager)
+{
+  for (const TiXmlElement* e = root->FirstChildElement("setting"); e;
+       e = e->NextSiblingElement("setting"))
+  {
+    const char* id = e->Attribute("id");
+    if (id && std::string_view(id) == CSettings::SETTING_SUBTITLES_HADESBARSMARGIN)
+      return false;
+  }
+  const auto margin = std::dynamic_pointer_cast<CSettingNumber>(
+      manager.GetSetting(CSettings::SETTING_SUBTITLES_HADESBARSMARGIN));
+  const auto vertical = std::dynamic_pointer_cast<CSettingNumber>(
+      manager.GetSetting(CSettings::SETTING_SUBTITLES_MARGINVERTICAL));
+  if (!margin || !vertical || margin->GetValue() == vertical->GetValue() ||
+      !margin->SetValue(vertical->GetValue()))
+    return false;
+  CLog::Log(LOGINFO,
+            "CSettings: \"{}\" takes the value of \"{}\", which an earlier build saved: {:.2f}",
+            CSettings::SETTING_SUBTITLES_HADESBARSMARGIN, CSettings::SETTING_SUBTITLES_MARGINVERTICAL,
+            vertical->GetValue());
+  return true;
 }
 
 // ... and while Kodi runs, a boolean follows its new setting
@@ -332,6 +370,8 @@ bool CSettings::Load(const TiXmlElement* root, bool& updated)
     return false;
 #ifdef HADES_SETTING_TAKE_OVERS
   if (MigrateHadesSettings(*GetSettingsManager()))
+    updated = true;
+  if (TakeOverBarsMargin(root, *GetSettingsManager()))
     updated = true;
 #endif
 

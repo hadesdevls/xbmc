@@ -418,6 +418,14 @@ namespace OVERLAY {
     bool m_barsOn{false};
     bool m_barsMenu{false};
     bool m_barsInPicture{false};
+    //! Hades (2.0): how far from the bars subtitles inside the picture sit, in % in the units of the
+    //! vertical margin (subtitles.hadesbarsmargin, LoadSettings())
+    float m_barsMarginPerc{4.95f};
+    //! ... in rows of the screen, for picture subtitles (SubtitleBars.h, PictureMarginOf())
+    float BarsPictureMargin() const
+    {
+      return KODI::SUBTITLES::BARS::PictureMarginOf(m_barsMarginPerc, m_rv.Height());
+    }
     KODI::SUBTITLES::BARS::Bar m_bars;
     KODI::SUBTITLES::BARS::Bar m_barsTop; // (Hades: see SetSubtitleBars())
     mutable int m_barsTopSaid{-1}; // (Hades: the rows of the bar above that kodi.log said last)

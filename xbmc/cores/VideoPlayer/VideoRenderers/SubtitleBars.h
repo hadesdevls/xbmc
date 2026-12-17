@@ -61,9 +61,71 @@
  * margin of the subtitles. With native Dolby Vision nothing is then drawn over the bars, which the level 5
  * block sent keeps out of the active area: a TV that lifts the shadows inside that area keeps them black.
  * The same subtitles are left as they are.
+ *
+ * Hades (2.0): one setting, subtitles.hadesbars (Mode), says which of the two, or neither (the default), and
+ * takes over the two booleans of 1.3.2 and before (Settings.cpp, InBarFromOld() and the rest). Inside the
+ * picture, subtitles sit by their own margin from the bars, subtitles.hadesbarsmargin, in the units of the
+ * vertical margin (TextMarginOf(), PictureMarginOf()): a film with bars and one without each keep theirs.
  */
 namespace KODI::SUBTITLES::BARS
 {
+
+//! Hades (2.0): the values of subtitles.hadesbars, "Subtitles in films with black bars"
+enum class Mode
+{
+  POSITION = 0, //!< where "Position on screen" puts them: nothing moves (the default)
+  IN_BAR = 1, //!< into the black bar under the picture (PlaceIn())
+  IN_PICTURE = 2, //!< inside the picture, next to the bars (PlaceAbove(), PlaceBelow())
+};
+
+//! a value of the setting as a Mode; any other value is POSITION
+constexpr Mode ModeOf(int value)
+{
+  return value == static_cast<int>(Mode::IN_BAR)       ? Mode::IN_BAR
+         : value == static_cast<int>(Mode::IN_PICTURE) ? Mode::IN_PICTURE
+                                                       : Mode::POSITION;
+}
+
+//! The take-over of the booleans of 1.3.2 and before (settings/SettingTakeOver.h): subtitles.hadesinbars,
+//! on, is IN_BAR, and is on where the setting is IN_BAR ...
+inline int InBarFromOld(bool on)
+{
+  return static_cast<int>(on ? Mode::IN_BAR : Mode::POSITION);
+}
+inline bool InBarToOld(int mode)
+{
+  return ModeOf(mode) == Mode::IN_BAR;
+}
+//! ... and subtitles.hadesinpicture, on, is IN_PICTURE
+inline int InPictureFromOld(bool on)
+{
+  return static_cast<int>(on ? Mode::IN_PICTURE : Mode::POSITION);
+}
+inline bool InPictureToOld(int mode)
+{
+  return ModeOf(mode) == Mode::IN_PICTURE;
+}
+
+/*!
+ * \brief Hades (2.0): the margin from the bars of text inside the picture, on a screen frame rows high: as
+ *        libass leaves the vertical margin of a style under "Bottom of video" (the margin of the style in
+ *        rows of a viewport viewportHeight high, whole, taken in a frame 720 high), with perc in place of
+ *        the vertical margin: the same place for the same value
+ * \param viewportHeight SUBTITLES::STYLE::VIEWPORT_HEIGHT
+ * \param perc the margin, in % (subtitles.hadesbarsmargin)
+ */
+inline float TextMarginOf(double viewportHeight, double perc, float frame)
+{
+  return static_cast<float>(static_cast<int>(viewportHeight / 100 * perc)) / 720.0f * frame;
+}
+
+//! Hades (2.0): the margin from the bars of a picture subtitle inside the picture, in rows of a screen frame
+//! rows high: as the vertical margin is taken for them (OVERLAY::CRenderer::ResetSubtitlePosition()), with
+//! perc in place of it
+inline float PictureMarginOf(float perc, float frame)
+{
+  return static_cast<float>(static_cast<int>(frame / 100 * perc));
+}
 
 //! the bands of columns of the measurement
 constexpr int BANDS = 16;
