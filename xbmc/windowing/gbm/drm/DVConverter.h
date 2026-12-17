@@ -17,15 +17,17 @@ namespace KODI::WINDOWING::GBM
 {
 
 /*!
- * \brief Hades: Dolby Vision through the DisplayPort to HDMI converter that some boards have
- *        between the graphics port and their HDMI socket (i915 and xe, linux-9976 to 9978)
+ * \brief Hades: Dolby Vision through a DisplayPort to HDMI converter: the one that some boards have
+ *        between the graphics port and their HDMI socket, or the one of an adapter or a USB-C hub
+ *        (i915 and xe, linux-9976 to 9978, and linux-9890, which finds it by the port's DPCD)
  *
  * Such a port is a DisplayPort connector for the driver, not an HDMI one, and native output was
  * offered on HDMI connectors only. The kernel gives a DisplayPort connector of a port that can
  * carry the tunnel through a converter the tunnel property (DVBRIDGE_DV_STANDARD_LAB) and
  * DVBRIDGE_DV_CONVERTER, read only, with what it found behind the port: no converter that it
- * takes, a converter that nobody has seen carry the Dolby vendor InfoFrame, a board that is on its
- * list of those where that was seen working, or every converter taken as verified on the command
+ * takes, a converter that nobody has seen carry the Dolby vendor InfoFrame, a board or a converter
+ * that is on its lists of those where that was seen working, or every converter taken as verified on
+ * the command
  * line (dv_pcon=1). A converter that does not carry the vendor InfoFrame leaves the display
  * without Dolby Vision, or without a picture, so the default is to offer it only where somebody
  * has seen it work (the list is the kernel's); the user can ask for it anywhere
@@ -91,7 +93,7 @@ inline Offer Decide(Use use, bool displayPort, const std::optional<uint64_t>& ve
   if (use == Use::OFF)
   {
     offer.code = "converteroff";
-    offer.reason = "Dolby Vision through the converter of the board is turned off in the settings "
+    offer.reason = "Dolby Vision through a display converter is turned off in the settings "
                    "(System > Display)";
     return offer;
   }
@@ -101,18 +103,18 @@ inline Offer Decide(Use use, bool displayPort, const std::optional<uint64_t>& ve
     offer.reason =
         "the display is on a connector that the driver calls DisplayPort, and no "
         "DisplayPort to HDMI converter that the driver takes is behind it (a DisplayPort "
-        "or USB-C adapter, a converter that may go to FRL, or no converter); native "
-        "output needs an HDMI connector or such a converter";
+        "display, an adapter to another kind of socket, a converter that may go to FRL, or no "
+        "converter); native output needs an HDMI connector or such a converter";
     return offer;
   }
   if (use == Use::AUTO && v == Verdict::UNLISTED)
   {
     offer.code = "converterunlisted";
     offer.reason =
-        "a DisplayPort to HDMI converter is behind this port, and this board is not on "
-        "the list of those where Dolby Vision was seen working through it; "
-        "\"Dolby Vision through a display converter\" (System > Display) set to On tries "
-        "it";
+        "a DisplayPort to HDMI converter is behind this port (on the board, or in an adapter "
+        "or a USB-C hub), and it is not on the lists of those that Dolby Vision was seen "
+        "working through; \"Dolby Vision through a display converter\" (System > Display) "
+        "set to On tries it";
     return offer;
   }
   offer.offered = true;
@@ -127,15 +129,14 @@ inline std::string Way(Use use, const std::optional<uint64_t>& verdict)
   switch (static_cast<Verdict>(*verdict > 3 ? 0 : *verdict))
   {
     case Verdict::LISTED:
-      return ", through the DisplayPort to HDMI converter of the board (a board where it was seen "
-             "working)";
+      return ", through a DisplayPort to HDMI converter (one that it was seen working through)";
     case Verdict::FORCED:
-      return ", through the DisplayPort to HDMI converter of the board (the kernel takes every "
-             "converter as verified: dv_pcon=1; not tried on this board)";
+      return ", through a DisplayPort to HDMI converter (the kernel takes every converter as "
+             "verified: dv_pcon=1; not tried with this one)";
     case Verdict::UNLISTED:
       return use == Use::ON
-                 ? ", through the DisplayPort to HDMI converter of the board (nobody has "
-                   "seen it carry Dolby Vision; the setting is On)"
+                 ? ", through a DisplayPort to HDMI converter (nobody has seen it carry "
+                   "Dolby Vision; the setting is On)"
                  : std::string();
     default:
       return {};

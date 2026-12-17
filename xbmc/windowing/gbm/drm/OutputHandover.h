@@ -52,7 +52,7 @@ public:
     NVIDIA_DRM,
   };
   static Driver DriverOf(CDRMConnector& connector);
-  //! The setting of Dolby Vision through the converter of the board (videoscreen.hadesdvconverter),
+  //! The setting of Dolby Vision through a display converter (videoscreen.hadesdvconverter),
   //! as the window system latched it when the video started: DriverOf() follows it
   static void SetConverterUse(DV_CONVERTER::Use use);
   //! What DV_CONVERTER::Decide() says of this connector (read from the kernel now)
