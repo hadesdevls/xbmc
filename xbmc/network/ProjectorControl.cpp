@@ -461,8 +461,9 @@ void CProjectorControl::Send(
       }
       clean = false;
       m_problem = Failure::REJECTED;
-      Notify(Fill(Text(62757), BrandName(config.brand),
-                  std::string("picture mode ") + (name ? name : "?")));
+      // (the command in the words of the player information, in the language of the interface)
+      const std::string named = name ? name : "?";
+      Notify(Fill(Text(62757), BrandName(config.brand), Fill(Word(54785, "mode {0}"), named)));
     }
   }
   if (memory > 0)
@@ -483,7 +484,8 @@ void CProjectorControl::Send(
       }
       clean = false;
       m_problem = Failure::REJECTED;
-      Notify(Fill(Text(62757), BrandName(config.brand), "lens memory " + std::to_string(memory)));
+      Notify(Fill(Text(62757), BrandName(config.brand),
+                  Fill(Word(54794, "memory {0}"), std::to_string(memory))));
     }
   }
   session->Close();
