@@ -318,13 +318,27 @@ protected:
   void UnconfigureSink();
   void Dispose();
   void LoadSettings();
-  //! \brief The device to use for a configured one (CActiveAESink::FollowDisplay()), logged when
-  //! it changes.
+  //! \brief The device to use for a configured one (CActiveAESink::FollowDisplay(), and
+  //! INTERNAL::OutputForSetting() for one that is not there), logged when it changes.
   //! \param followedBefore the output that this setting was following, empty when none; set to
   //!        what it follows now
+  //! \param inPlaceBefore the output used in place of this setting's one that is not there, empty
+  //!        when none; set to the one used now
   std::string FollowDisplay(const std::string& device,
                             std::string& followedBefore,
+                            std::string& inPlaceBefore,
                             bool passthrough) const;
+  //! \brief What FollowDisplay() gives for a configured device with the outputs listed now,
+  //! without logging or keeping anything
+  //! \param followedOut set, when not null, to what CActiveAESink::FollowDisplay() gave
+  //! \param missingOut set, when not null, to whether the configured output is not listed
+  //! \param sameCardOut set, when not null, to whether the output in its place has its card name
+  std::string ResolveOutput(const std::string& device,
+                            const std::string& followedBefore,
+                            bool passthrough,
+                            std::string* followedOut = nullptr,
+                            bool* missingOut = nullptr,
+                            bool* sameCardOut = nullptr) const;
   void ValidateOutputDevices(bool saveChanges);
   //! Hades: m_settings.channels limited to the channels of PCM that the display of the device takes
   //! (see the definition)
@@ -368,6 +382,10 @@ protected:
   //! configured output is the one in use.
   std::string m_followedDevice;
   std::string m_followedPassthroughDevice;
+  //! The outputs used in place of the two configured ones while those are not there (see
+  //! FollowDisplay()), empty while they are
+  std::string m_inPlaceOfDevice;
+  std::string m_inPlaceOfPassthroughDevice;
   //! What LimitChannelsToDisplay() last logged (device, setting and channels), empty when it did
   //! not limit anything
   std::string m_channelsLimitTold;
