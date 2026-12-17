@@ -125,12 +125,20 @@ public:
   {
     return m_snapshot.Found(OUTPUT_STATE::Role::CONNECTOR, property);
   }
+  //! Hades: ... and of a blob property of the connector, the id of its blob then (0: none)
+  std::optional<uint64_t> FoundBlob(const char* property) const
+  {
+    return m_snapshot.FoundBlob(OUTPUT_STATE::Role::CONNECTOR, property);
+  }
+  //! Hades: true once per capture, for the log of the HDR metadata given back as Kodi asks for them
+  bool TakeHdrIntentNotice() { return std::exchange(m_hdrIntentNoticeDue, false); }
   /*!
    * \brief What the settings of Kodi say now of the properties that they own (the colour range, the
    *        colour format), as the end of native output should leave them: the user may have changed
    *        one while it lasted, and the end then goes with that, in the same commit, instead of
    *        what was found. Said again before each try (replaces what was said); one that the
    *        driver refuses is given up (HandBackRefused()) and the value found goes instead.
+   *        Hades: also the HDR metadata that Kodi's own HDR state has (CSnapshot::SetIntents()).
    */
   void SetHandBackIntents(const std::vector<std::pair<std::string, uint64_t>>& intents)
   {
@@ -200,6 +208,7 @@ private:
   bool m_transportOn = false;
   Driver m_driver = Driver::NONE;
   bool m_refusalNoticeDue = true;
+  bool m_hdrIntentNoticeDue = true; //!< Hades: see TakeHdrIntentNotice()
   std::string m_takeOverFailure;
   bool m_aviBt2020{false}; //!< Hades: see SetAviBt2020()
   const char* m_contentType{nullptr}; //!< Hades: see SetContentType()
