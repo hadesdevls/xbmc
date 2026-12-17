@@ -9,13 +9,15 @@
 #include "DisplaySettings.h"
 
 #include "ResolutionListReplace.h"
-
 #include "ServiceBroker.h"
 #include "cores/VideoPlayer/VideoRenderers/ColorManager.h"
 #include "dialogs/GUIDialogFileBrowser.h"
+#include "dialogs/GUIDialogKaiToast.h"
 #include "guilib/GUIComponent.h"
+#include "guilib/GUIUtils.h"
 #include "guilib/StereoscopicsManager.h"
 #include "messaging/helpers/DialogHelper.h"
+#include "messaging/helpers/DialogOKHelper.h"
 #include "rendering/RenderSystem.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
@@ -39,8 +41,10 @@
 #include <cstdint>
 #include <cstdlib>
 #include <float.h>
+#include <iterator>
 #include <mutex>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -238,13 +242,234 @@ void CDisplaySettings::Clear()
   m_nonLinearStretched = false;
 }
 
+namespace
+{
+/* Hades: "Reset the settings of LibreELEC Hades" (System > Display). An explicit list, never a prefix:
+   these options of Hades go back to their defaults. Every setting of Hades in settings.xml is in it or
+   in HADES_RESET_KEPT, with the reason; the tests of the build check that against settings.xml. */
+constexpr std::string_view HADES_RESET[] = {
+    // Player > Videos
+    "videoplayer.hadesmkveditions",
+    "videoplayer.hadesfilmmemory",
+    "videoplayer.hadesadjustresolution",
+    "videoplayer.hadesmeasuredlatency",
+    "videoplayer.hadesactiveareazoom",
+    "videoscreen.hadesplaybackmode",
+    "videoscreen.hadeskodiplayerinfo",
+    "videoplayer.hadesupscalerhd",
+    "videoplayer.hadesupscalersd",
+    "videoplayer.hadesupscaleranime",
+    "videoplayer.hadesfilmfields",
+    "videoplayer.hades3dmvc",
+    "videoplayer.hades3dmvcbase",
+    // Player > Discs
+    "bluray.hadesbdlive",
+    "bluray.hadessimulate3d",
+    // Player > Subtitles
+    "subtitles.hadesinbars",
+    "subtitles.bitmapzoom",
+    "subtitles.bitmapposition",
+    "subtitles.hadesbitmapbrightness",
+    "subtitles.hadesbitmapsaturation",
+    "subtitles.hadesbitmaprange",
+    "subtitles.hadesstereodepth",
+    // System > Display
+    "videoscreen.hadeshdmivrr",
+    "videoscreen.hadesvrrvideomode",
+    "videoscreen.hadescontenttype",
+    "videoscreen.hadeswholemultiple",
+    "videoscreen.hades3doutput",
+    "videoscreen.hades3dcolour",
+    // System > Dolby Vision
+    "videoscreen.hadesdvnative",
+    "videoscreen.hadesdvmenus",
+    "videoscreen.hadesdvlowlatency",
+    "videoscreen.hadesdvllalways",
+    "videoscreen.hadesdvllblackedid",
+    "videoscreen.hadesdvllmanual",
+    "videoscreen.hadesdvllpeak",
+    "videoscreen.hadesdvllgamut",
+    "videoscreen.hadesdvllblack",
+    "videoscreen.hadesdvhdmi14b",
+    "videoscreen.hadesdvconverter",
+    "videoscreen.hadesdvdce",
+    "videoscreen.hadesdvnotrims",
+    "videoscreen.hadesdvtrimpass",
+    "videoscreen.hadesdvcm40",
+    "videoscreen.hadesdvcm40manual",
+    "videoscreen.hadesdvcm40peak",
+    "videoscreen.hadesdvfromhdr10plusmode",
+    "videoscreen.hadesdvfromhdr10",
+    "videoscreen.hadeshlgasdv",
+    "videoscreen.hadesdualhdr",
+    "videoscreen.hadesdvashdr10",
+    "videoscreen.hadesdvashdr10fel",
+    "videoscreen.hadesdvashdr10plus",
+    "videoscreen.hadesdvhdr10map",
+    "videoscreen.hadesdvhdr10peak",
+    "videoscreen.hadesdvhdr10gamut",
+    "videoscreen.hadesdvhdr10curve",
+    "videoscreen.hadesdvhdr10black",
+    "videoscreen.hadeshdr10adapt",
+    "videoscreen.hadeshdr10scenes",
+    "videoscreen.hadeshdr10limiton",
+    "videoscreen.hadeshdr10limit",
+    "videoscreen.hadesdvpathmode",
+    "videoscreen.hadesdvaheadmode",
+    "videoscreen.hadesdvstepmode",
+    "videoscreen.hadesdvcomposer",
+    "videoscreen.hadesdvtransport",
+    "videoscreen.hadesdvl5form",
+    "videoscreen.hadesdvlevelorder",
+    "videoscreen.hadesdvl254zero",
+    "videoscreen.hadesdvl3neutral",
+    "videoscreen.hadesdvavibt2020",
+    "videoscreen.hadesdvkeeprepeats",
+    "videoscreen.hadesdvgamutfine",
+    // System > HDR
+    "videoscreen.hadeshdrassdr",
+    "videoscreen.hadesdvsdrtarget",
+    "videoscreen.hadesdvsdrwhite",
+    "videoscreen.hadesdvsdrgamma",
+    "videoscreen.hadessdrhdrgamut",
+    "videoscreen.hadessdrbt2020",
+    "videoscreen.hadesguiwhite",
+    "videoscreen.hadesguicurve",
+    "videoscreen.hadeshdr10tunnel",
+    "videoscreen.hadeshdr420",
+    "videoscreen.hadescolorformat",
+    "videoscreen.hadesmaxbpc",
+    "videoscreen.hadesfloatoutput",
+    "videoscreen.hadeshdrdepth",
+    "videoscreen.hadeshdrmorebits",
+    "videoscreen.hadeshdrdeepcolour",
+    "videoscreen.hadeshdrgmp",
+    // System > Projector: the lens memories and picture modes (not the connection: below)
+    "videoscreen.hadesprojectorlens",
+    "videoscreen.hadesprojectorlensnarrow",
+    "videoscreen.hadesprojectoranamorphicnarrow",
+    "videoscreen.hadesprojectorlenswidefrom",
+    "videoscreen.hadesprojectorlenswide",
+    "videoscreen.hadesprojectoranamorphicwide",
+    "videoscreen.hadesprojectorlenswidest",
+    "videoscreen.hadesprojectoranamorphicwidest",
+    "videoscreen.hadesprojectorlenswidestfrom",
+    "videoscreen.hadesprojectorlenshold",
+    "videoscreen.hadesprojectorlensstop",
+    "videoscreen.hadesprojectormodemenus",
+    "videoscreen.hadesprojectormodesdr",
+    "videoscreen.hadesprojectormodesdr2020",
+    "videoscreen.hadesprojectormodesdrp3",
+    "videoscreen.hadesprojectormodehdr10",
+    "videoscreen.hadesprojectormodehlg",
+    "videoscreen.hadesprojectormodedv",
+    "videoscreen.hadesprojectormode3d",
+    "videoscreen.hadesprojectorosd",
+    // System > Picture calibration: the LUT is turned off, its files are kept (below)
+    "videoscreen.hadeslut3d",
+    "videoscreen.hadeslut3drange",
+    "videoscreen.hadeslut3dsdrgamut",
+    // System > Audio
+    "audiooutput.hadeslightforsound",
+    "audiooutput.hadespcmlimit",
+    "audiooutput.hadesdrc",
+    "audiooutput.hadescentrelevel",
+    "audiooutput.hadesdownmixlevels",
+    "audiooutput.hadessurroundtodolby",
+    "audiooutput.hadespconaudio",
+    "audiooutput.hadeslivepassthrough",
+    "audiooutput.hadesgpuhold",
+    "audiooutput.hadesdialnorm",
+    // added by another branch of 1.3: skipped where this build does not have it
+    "audiooutput.hadesplacestart",
+};
+
+// The settings of Hades that the reset keeps, and why.
+constexpr std::string_view HADES_RESET_KEPT[] = {
+    // the connection to a projector: its type, address and password, and the address confirmed
+    "videoscreen.hadesprojector",
+    "videoscreen.hadesprojectoraddress",
+    "videoscreen.hadesprojectorpassword",
+    "videoscreen.hadesprojectorconfirmed",
+    // files of the user: the 3D LUTs
+    "videoscreen.hadeslut3dsdr",
+    "videoscreen.hadeslut3dhdr",
+    // a preference of language, as Kodi's own language settings that the reset does not touch
+    "locale.languagevariety",
+    // states that Hades keeps, not options: earlier forms of settings taken over by others, the
+    // measured latency of the display, the audio devices it chose
+    "videoscreen.hadesvrrvideo",
+    "videoscreen.hadesdvahead",
+    "videoscreen.hadesdvstepdown",
+    "videoscreen.hadesdvstep",
+    "videoscreen.hadesdvpath",
+    "videoscreen.hadeslatency",
+    "videoscreen.hadesdvfromhdr10plus",
+    "audiooutput.hadesautodevice",
+    "audiooutput.hadesautopassthroughdevice",
+    "audiooutput.hadesdevicedisplay",
+    "audiooutput.hadespassthroughdisplay",
+    // actions, which have no value
+    "videoscreen.hadesprojectortest",
+    "videoscreen.hadesreset",
+    // (the settings of LibreELEC are in its own add-on, with its own reset)
+};
+
+// Boot options: they apply from the next start, and ask whether to restart when they change
+constexpr std::string_view HADES_RESET_AT_START[] = {
+    "videoscreen.hadesdvdce", "videoscreen.hadeshdrgmp", "audiooutput.hadespconaudio"};
+
+void ResetHadesSettings()
+{
+  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+  const std::string heading = CGUIUtils::GetHadesString(63711, 55711);
+  std::vector<std::shared_ptr<CSetting>> changed;
+  bool atStart = false;
+  for (const std::string_view id : HADES_RESET)
+  {
+    const std::shared_ptr<CSetting> setting = settings->GetSetting(std::string(id));
+    if (!setting || setting->IsDefault())
+      continue;
+    changed.push_back(setting);
+    atStart |= std::ranges::find(HADES_RESET_AT_START, id) != std::end(HADES_RESET_AT_START);
+  }
+  if (changed.empty())
+  {
+    HELPERS::ShowOKDialogText(CVariant{heading}, CVariant{CGUIUtils::GetHadesString(63715, 55715)});
+    return;
+  }
+  std::string text = StringUtils::Format(CGUIUtils::GetHadesString(63714, 55714), changed.size());
+  if (atStart)
+    text += " " + CGUIUtils::GetHadesString(63716, 55716);
+  if (HELPERS::ShowYesNoDialogText(CVariant{heading}, CVariant{text}) != DialogResponse::CHOICE_YES)
+    return;
+  size_t reset = 0;
+  for (const auto& setting : changed)
+  {
+    setting->Reset();
+    if (setting->IsDefault())
+      reset++;
+    else
+      CLog::Log(LOGWARNING, "Hades: the reset left {} away from its default", setting->GetId());
+  }
+  settings->Save();
+  CLog::Log(LOGINFO, "Hades: {} of {} settings of LibreELEC Hades reset to their defaults", reset,
+            changed.size());
+  CGUIDialogKaiToast::QueueNotification(
+      CGUIDialogKaiToast::Info, heading,
+      StringUtils::Format(CGUIUtils::GetHadesString(63717, 55717), reset));
+}
+} // namespace
+
 void CDisplaySettings::OnSettingAction(const std::shared_ptr<const CSetting>& setting)
 {
   if (!setting)
     return;
 
   const std::string &settingId = setting->GetId();
-  if (settingId == "videoscreen.cms3dlut")
+  if (settingId == CSettings::SETTING_VIDEOSCREEN_HADESRESET)
+    ResetHadesSettings();
+  else if (settingId == "videoscreen.cms3dlut")
   {
     std::string path = std::static_pointer_cast<const CSettingString>(setting)->GetValue();
     std::vector<CMediaSource> shares;
