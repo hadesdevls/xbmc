@@ -2825,9 +2825,14 @@ bool CWinSystemGbmGLESContext::SetGuiCompositing(int colorTransfer)
       m_guiCompositing = false;
       return false;
     }
-    m_compositeSdrWide = colorTransfer == CGuiCompositeShaderGLES::SDR_BT2020;
-    // (Hades: what the GUI goes out as is told for PQ and HLG; into SDR of BT.2020 the line of SDR in
-    // BT.2020 says it, and what was told is forgotten, so that the next HDR composite is told again)
+    // (Hades: SDR in a wide container, BT.2020 or DCI-P3, as the composite's tables were made: it
+    // was BT.2020 alone, and with DCI-P3 Kodi took the composite for one of HDR (PQ graphics went
+    // over SDR unconverted), its renderer ended SDR in the container and could not turn the
+    // composite off, and native Dolby Vision kept it)
+    m_compositeSdrWide = m_compositeShader->IsSdrWide();
+    // (Hades: what the GUI goes out as is told for PQ and HLG; into SDR of a wide container the line
+    // of SDR in that container says it, and what was told is forgotten, so that the next HDR
+    // composite is told again)
     if (m_compositeSdrWide)
       m_compositeToldPQ = -1;
     else
@@ -3428,7 +3433,10 @@ void CWinSystemGbmGLESContext::CompositeGui()
           : stereo == RenderStereoMode::SPLIT_VERTICAL ? "eyes side by side"
           : stereo == RenderStereoMode::MONO           ? "one eye, in 2D"
                                                        : "eyes in one picture",
-          m_compositeSdrWide ? "SDR of BT.2020" : "HDR", m_guiFboWidth, m_guiFboHeight);
+          !m_compositeSdrWide                         ? "HDR"
+          : m_compositeShader->GetSdrContainer() == 2 ? "SDR of DCI-P3"
+                                                      : "SDR of BT.2020",
+          m_guiFboWidth, m_guiFboHeight);
   }
 
 #ifdef HAVE_DVBRIDGE
@@ -8097,7 +8105,7 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
     m_dvEndDeferred = false;
     m_dvHandOver = false;
     // (the GUI is composed into the picture again: the renderer that went turned that off)
-    // (Hades: and into PQ, never as the SDR of BT.2020 of another video)
+    // (Hades: and into PQ, never as the SDR of BT.2020 or DCI-P3 of another video)
     if (!m_guiCompositing || !m_compositeShader || m_compositeSdrWide)
     {
       m_compositeShader.reset();
@@ -10295,7 +10303,7 @@ void CWinSystemGbmGLESContext::DVMenusHandToVideo()
   // what native output sets up for itself when it starts, for the video's (BeginDVBridge(), which the renderer
   // calls next, finds the output captured)
   DVNativeOutputBegins();
-  // (Hades: into PQ, never as the SDR of BT.2020 of another video)
+  // (Hades: into PQ, never as the SDR of BT.2020 or DCI-P3 of another video)
   if (!m_guiCompositing || !m_compositeShader || m_compositeSdrWide)
   {
     m_compositeShader.reset();

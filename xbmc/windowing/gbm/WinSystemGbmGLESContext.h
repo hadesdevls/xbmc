@@ -140,7 +140,7 @@ public:
   // (Hades: not while native Dolby Vision has the output)
   bool VideoLayerInEachEye() const override { return !m_outputHandover.HoldsOutput(); }
 #endif
-  // (Hades: the composite into SDR of BT.2020 is none of HDR: IsGuiComposite(), IsSdrWide())
+  // (Hades: the composite into SDR of BT.2020 or DCI-P3 is none of HDR: IsGuiComposite(), IsSdrWide())
   bool IsHdrComposite() const override { return m_guiCompositing && !m_compositeSdrWide; }
   bool IsGuiComposite() const override { return m_guiCompositing; }
   std::string SetSdrWide(const VideoPicture* picture,
@@ -840,8 +840,8 @@ private:
   bool m_dvGuiTargetSaid{false};
   //! The transfer function the composite LUTs were created for (SetGuiCompositing())
   int m_compositeTransfer{0};
-  //! Hades: the composite is into SDR of BT.2020 primaries (SetSdrWide(); the transfer
-  //! CGuiCompositeShaderGLES::SDR_BT2020)
+  //! Hades: the composite is into SDR of BT.2020 or DCI-P3 primaries (SetSdrWide(); the transfers
+  //! CGuiCompositeShaderGLES::SDR_BT2020 and SDR_P3_D65: CGuiCompositeShaderGLES::IsSdrWide())
   bool m_compositeSdrWide{false};
   //! Hades: what an SDR picture in a wide container is sent with: the settings, the EDID, the connector, the output
   //! (SetSdrWide(), SdrMappedContainer())
