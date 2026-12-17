@@ -14,6 +14,7 @@ set(SOURCES AudioSinkAE.cpp
             Edl/EdlParsers/MultipleEpisodeEdlParser.cpp
             Edl/EdlParsers/PvrEdlParser.cpp
             Edl/EdlParsers/VideoReDoParser.cpp
+            FilmMemory.cpp
             MatroskaEditionChoice.cpp
             MultiviewDisc.cpp
             PTSTracker.cpp
@@ -54,6 +55,7 @@ set(HEADERS AudioSinkAE.h
             MultiviewChoice.h
             MultiviewDisc.h
             FieldCadence.h
+            FilmMemory.h
             FilmTimer.h
             OverlayFrameMatch.h
             PTSTracker.h
