@@ -427,6 +427,14 @@ void Tell(const std::string& text)
   HELPERS::ShowOKDialogText(CVariant{Text(60570)}, CVariant{text});
 }
 
+//! What the editor says of a name that a profile cannot have: of '[' and ']', that Kodi reads them as
+//! formatting (ValidName())
+std::string NameRefusal(const std::string& name)
+{
+  return name.find_first_of("[]") != std::string::npos ? CGUIUtils::GetHadesString(63101, 57751)
+                                                        : Text(60653);
+}
+
 //! A whole number typed on the numeric dialog, from `low` to `high`; nothing where none was typed, or
 //! another (which is said)
 std::optional<int> AskNumber(const std::string& heading, int low, int high, int now)
@@ -640,8 +648,8 @@ void EditProfile(CSettings& settings, std::vector<Profile>& profiles, size_t ind
       if (CGUIKeyboardFactory::ShowAndGetInput(name, CVariant{Text(60581)}, false))
       {
         StringUtils::Trim(name);
-        if (name.empty() || name.size() > MAX_NAME || !DETAIL::Decode(DETAIL::Encode(name)))
-          Tell(Text(60653));
+        if (!ValidName(name) || !DETAIL::Decode(DETAIL::Encode(name)))
+          Tell(NameRefusal(name));
         else
         {
           next.name = name;
@@ -724,7 +732,7 @@ void AddProfile(CSettings& settings, std::vector<Profile>& profiles)
   }
   Profile p;
   p.name = StringUtils::Format(Text(60657), profiles.size() + 1);
-  if (p.name.size() > MAX_NAME || !DETAIL::Decode(DETAIL::Encode(p.name)))
+  if (!ValidName(p.name) || !DETAIL::Decode(DETAIL::Encode(p.name)))
     p.name = "Profile " + std::to_string(profiles.size() + 1);
   if (!ChooseFormat(p.format) || !ChoosePeak(p.peak) || !ChooseDisplay(p.display) ||
       !AddSetting(settings, p))
@@ -733,8 +741,10 @@ void AddProfile(CSettings& settings, std::vector<Profile>& profiles)
   if (CGUIKeyboardFactory::ShowAndGetInput(name, CVariant{Text(60581)}, false))
   {
     StringUtils::Trim(name);
-    if (!name.empty() && name.size() <= MAX_NAME && DETAIL::Decode(DETAIL::Encode(name)))
+    if (ValidName(name) && DETAIL::Decode(DETAIL::Encode(name)))
       p.name = name;
+    else if (!name.empty())
+      Tell(NameRefusal(name)); // (the profile keeps the name it was offered)
   }
   std::vector<Profile> more = profiles;
   more.push_back(std::move(p));
@@ -836,11 +846,11 @@ void ImportProfiles(CSettings& settings, std::vector<Profile>& profiles)
       local, BackupPath(), current, ValidIn(settings),
       [before](const std::vector<Profile>& read)
       {
-        // what the file brings, each profile as the list of the editor says it
-        std::string list;
+        // the names of the profiles that the file brings, on one line ("Night, Room")
+        std::string names;
         for (const Profile& p : read)
-          list += "[CR]" + Summary(p);
-        return AskYesNo(StringUtils::Format(FileText(60795), before, read.size(), list));
+          names += (names.empty() ? "" : ", ") + p.name;
+        return AskYesNo(StringUtils::Format(FileText(60795), before, read.size(), names));
       },
       [&settings](const std::vector<Profile>& read) { return Save(settings, read); });
   switch (result.outcome)
