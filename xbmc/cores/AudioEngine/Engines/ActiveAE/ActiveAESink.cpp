@@ -71,12 +71,13 @@ void CActiveAESink::Dispose()
 AEDeviceType CActiveAESink::GetDeviceType(const std::string &device)
 {
   const AESinkDevice dev = CAESinkFactory::ParseDevice(device);
+  const auto sinks = SinkInfo();
 
-  for (auto itt = m_sinkInfoList.begin(); itt != m_sinkInfoList.end(); ++itt)
+  for (auto itt = sinks->begin(); itt != sinks->end(); ++itt)
   {
-    for (AEDeviceInfoList::iterator itt2 = itt->m_deviceInfoList.begin(); itt2 != itt->m_deviceInfoList.end(); ++itt2)
+    for (AEDeviceInfoList::const_iterator itt2 = itt->m_deviceInfoList.begin(); itt2 != itt->m_deviceInfoList.end(); ++itt2)
     {
-      CAEDeviceInfo& info = *itt2;
+      const CAEDeviceInfo& info = *itt2;
       if (info.m_deviceName == dev.name)
         return info.m_deviceType;
     }
@@ -89,8 +90,9 @@ bool CActiveAESink::GetDisplayAudio(const std::string& device,
                                     bool& displayThere) const
 {
   const AESinkDevice dev = CAESinkFactory::ParseDevice(device);
+  const auto sinks = SinkInfo();
 
-  for (const auto& sink : m_sinkInfoList)
+  for (const auto& sink : *sinks)
   {
     if (sink.m_sinkName != dev.driver)
       continue;
@@ -113,11 +115,12 @@ bool CActiveAESink::GetDisplayAudio(const std::string& device,
 
 bool CActiveAESink::HasPassthroughDevice()
 {
-  for (auto itt = m_sinkInfoList.begin(); itt != m_sinkInfoList.end(); ++itt)
+  const auto sinks = SinkInfo();
+  for (auto itt = sinks->begin(); itt != sinks->end(); ++itt)
   {
-    for (AEDeviceInfoList::iterator itt2 = itt->m_deviceInfoList.begin(); itt2 != itt->m_deviceInfoList.end(); ++itt2)
+    for (AEDeviceInfoList::const_iterator itt2 = itt->m_deviceInfoList.begin(); itt2 != itt->m_deviceInfoList.end(); ++itt2)
     {
-      CAEDeviceInfo& info = *itt2;
+      const CAEDeviceInfo& info = *itt2;
       if (info.m_deviceType != AE_DEVTYPE_PCM && !info.m_streamTypes.empty())
         return true;
     }
@@ -128,14 +131,15 @@ bool CActiveAESink::HasPassthroughDevice()
 bool CActiveAESink::SupportsFormat(const std::string &device, AEAudioFormat &format)
 {
   const AESinkDevice dev = CAESinkFactory::ParseDevice(device);
+  const auto sinks = SinkInfo();
 
-  for (auto itt = m_sinkInfoList.begin(); itt != m_sinkInfoList.end(); ++itt)
+  for (auto itt = sinks->begin(); itt != sinks->end(); ++itt)
   {
     if (dev.driver == itt->m_sinkName)
     {
       for (auto itt2 = itt->m_deviceInfoList.begin(); itt2 != itt->m_deviceInfoList.end(); ++itt2)
       {
-        CAEDeviceInfo& info = *itt2;
+        const CAEDeviceInfo& info = *itt2;
         if (info.m_deviceName == dev.name)
         {
           bool isRaw = format.m_dataFormat == AE_FMT_RAW;
@@ -167,20 +171,20 @@ bool CActiveAESink::SupportsFormat(const std::string &device, AEAudioFormat &for
               default:
                 break;
             }
-            AEDataTypeList::iterator iit3;
+            AEDataTypeList::const_iterator iit3;
             iit3 = find(info.m_streamTypes.begin(), info.m_streamTypes.end(), format.m_streamInfo.m_type);
             formatExists = (iit3 != info.m_streamTypes.end());
           }
           else if (isRaw && !info.m_wantsIECPassthrough)
           {
             samplerate = 48000;
-            AEDataTypeList::iterator iit3;
+            AEDataTypeList::const_iterator iit3;
             iit3 = find(info.m_streamTypes.begin(), info.m_streamTypes.end(), format.m_streamInfo.m_type);
             formatExists = (iit3 != info.m_streamTypes.end());
           }
           else // PCM case
           {
-            AEDataFormatList::iterator itt3;
+            AEDataFormatList::const_iterator itt3;
             itt3 = find(info.m_dataFormats.begin(), info.m_dataFormats.end(), format.m_dataFormat);
             formatExists = (itt3 != info.m_dataFormats.end());
           }
@@ -188,7 +192,7 @@ bool CActiveAESink::SupportsFormat(const std::string &device, AEAudioFormat &for
           // check if samplerate is available
           if (formatExists)
           {
-            AESampleRateList::iterator itt4;
+            AESampleRateList::const_iterator itt4;
             itt4 = find(info.m_sampleRates.begin(), info.m_sampleRates.end(), samplerate);
             return itt4 != info.m_sampleRates.end();
           }
@@ -210,14 +214,15 @@ bool CActiveAESink::NeedIECPacking()
     return true;
 
   const AESinkDevice dev = CAESinkFactory::ParseDevice(m_device);
+  const auto sinks = SinkInfo();
 
-  for (auto itt = m_sinkInfoList.begin(); itt != m_sinkInfoList.end(); ++itt)
+  for (auto itt = sinks->begin(); itt != sinks->end(); ++itt)
   {
     if (dev.driver == itt->m_sinkName)
     {
       for (auto itt2 = itt->m_deviceInfoList.begin(); itt2 != itt->m_deviceInfoList.end(); ++itt2)
       {
-        CAEDeviceInfo& info = *itt2;
+        const CAEDeviceInfo& info = *itt2;
         if (info.m_deviceName == dev.name)
         {
           return info.m_wantsIECPassthrough;
@@ -232,8 +237,9 @@ bool CActiveAESink::DeviceExist(std::string driver, const std::string& device)
 {
   if (driver.empty() && m_sink)
     driver = m_sink->GetName();
+  const auto sinks = SinkInfo();
 
-  for (const auto& itt : m_sinkInfoList)
+  for (const auto& itt : *sinks)
   {
     if (itt.m_sinkName != driver)
       continue;
@@ -728,44 +734,53 @@ void CActiveAESink::OnExit()
   RevertTask();
 }
 
+std::shared_ptr<const CActiveAESink::SinkInfoList> CActiveAESink::SinkInfo() const
+{
+  return m_sinkInfo.load();
+}
+
 void CActiveAESink::EnumerateSinkList(bool force, std::string driver)
 {
-  if (!m_sinkInfoList.empty() && !force)
+  const auto before = SinkInfo();
+  if (!before->empty() && !force)
     return;
 
   if (!CAESinkFactory::HasSinks())
     return;
 
-  std::vector<AE::AESinkInfo> tmpList(m_sinkInfoList);
-
+  // Hades: the next list is made apart, with no lock held (the drivers may take seconds, and try
+  // again), and published whole when it is done (m_sinkInfo): a reader goes on with the list it has
+  // meanwhile, and never sees one half made.
+  SinkInfoList list;
   unsigned int c_retry = 4;
-  m_sinkInfoList.clear();
 
   if (!driver.empty())
   {
-    for (auto const& info : tmpList)
+    for (auto const& info : *before)
     {
       if (info.m_sinkName != driver)
-        m_sinkInfoList.push_back(info);
+        list.push_back(info);
     }
   }
 
-  CAESinkFactory::EnumerateEx(m_sinkInfoList, false, driver);
-  while (m_sinkInfoList.empty() && c_retry > 0)
+  CAESinkFactory::EnumerateEx(list, false, driver);
+  while (list.empty() && c_retry > 0)
   {
     CLog::Log(LOGINFO, "No Devices found - retry: {}", c_retry);
     CThread::Sleep(1500ms);
     c_retry--;
     // retry the enumeration
-    CAESinkFactory::EnumerateEx(m_sinkInfoList, true, driver);
+    CAESinkFactory::EnumerateEx(list, true, driver);
   }
-  CLog::Log(LOGINFO, "Found {} Lists of Devices", m_sinkInfoList.size());
+  CLog::Log(LOGINFO, "Found {} Lists of Devices", list.size());
+  m_sinkInfo.store(std::make_shared<const SinkInfoList>(std::move(list)));
   PrintSinks(driver);
 }
 
 void CActiveAESink::PrintSinks(std::string& driver)
 {
-  for (auto itt = m_sinkInfoList.begin(); itt != m_sinkInfoList.end(); ++itt)
+  const auto sinks = SinkInfo();
+  for (auto itt = sinks->begin(); itt != sinks->end(); ++itt)
   {
     if (!driver.empty() && itt->m_sinkName != driver)
       continue;
@@ -775,7 +790,8 @@ void CActiveAESink::PrintSinks(std::string& driver)
     for (auto itt2 = itt->m_deviceInfoList.begin(); itt2 != itt->m_deviceInfoList.end(); ++itt2)
     {
       CLog::Log(LOGINFO, "    Device {}", ++count);
-      CAEDeviceInfo& info = *itt2;
+      // (a copy: its text is made by a member that is not const)
+      CAEDeviceInfo info = *itt2;
       std::stringstream ss((std::string)info);
       std::string line;
       while(std::getline(ss, line, '\n'))
@@ -871,10 +887,11 @@ std::string CActiveAESink::FollowDisplay(const std::string& device,
   if (familyListed)
     *familyListed = false;
   const AESinkDevice dev = CAESinkFactory::ParseDevice(device);
+  const auto sinks = SinkInfo();
   if (dev.driver.empty() || dev.name.empty())
     return device;
 
-  for (const auto& sink : m_sinkInfoList)
+  for (const auto& sink : *sinks)
   {
     if (sink.m_sinkName != dev.driver)
       continue;
@@ -927,10 +944,11 @@ bool CActiveAESink::IsMissingBesideItsFamily(const std::string& device) const
 // Hades: as OpenSink() falls back
 std::string CActiveAESink::FallbackOutput(bool passthrough) const
 {
-  if (m_sinkInfoList.empty() || m_sinkInfoList.front().m_deviceInfoList.empty())
+  const auto sinks = SinkInfo();
+  if (sinks->empty() || sinks->front().m_deviceInfoList.empty())
     return {};
 
-  const AE::AESinkInfo& firstSink = m_sinkInfoList.front();
+  const AE::AESinkInfo& firstSink = sinks->front();
   const CAEDeviceInfo& first = firstSink.m_deviceInfoList.front();
   const CAEDeviceInfo* other = DisplayOutputInstead(firstSink, first, passthrough);
   return (other ? *other : first).ToDeviceString(firstSink.m_sinkName);
@@ -941,10 +959,11 @@ std::string CActiveAESink::OutputOfTheDisplay(bool passthrough,
                                               const KODI::UTILS::DisplayIdentity& driven,
                                               INTERNAL::DisplayOutputFound& found) const
 {
+  const auto sinks = SinkInfo();
   using INTERNAL::FollowCandidate;
   std::vector<INTERNAL::DisplayOutputCandidate> outputs;
   std::vector<std::string> devices;
-  for (const auto& sink : m_sinkInfoList)
+  for (const auto& sink : *sinks)
   {
     for (const auto& d : sink.m_deviceInfoList)
     {
@@ -970,7 +989,8 @@ std::string CActiveAESink::OutputOfTheDisplay(bool passthrough,
 
 std::string CActiveAESink::ValidateOuputDevice(const std::string& device, bool passthrough) const
 {
-  if (m_sinkInfoList.empty())
+  const auto sinks = SinkInfo();
+  if (sinks->empty())
     return {};
 
   const AESinkDevice dev = CAESinkFactory::ParseDevice(device);
@@ -978,7 +998,7 @@ std::string CActiveAESink::ValidateOuputDevice(const std::string& device, bool p
   // find exact match of deviceName in same driver
   if (!dev.driver.empty() && !dev.name.empty())
   {
-    for (const auto& sink : m_sinkInfoList)
+    for (const auto& sink : *sinks)
     {
       if (sink.m_sinkName != dev.driver)
         continue;
@@ -1000,7 +1020,7 @@ std::string CActiveAESink::ValidateOuputDevice(const std::string& device, bool p
   // find same friendly name on other device in same driver
   if (!dev.driver.empty() && !dev.friendlyName.empty())
   {
-    for (const auto& sink : m_sinkInfoList)
+    for (const auto& sink : *sinks)
     {
       if (sink.m_sinkName != dev.driver)
         continue;
@@ -1024,7 +1044,7 @@ std::string CActiveAESink::ValidateOuputDevice(const std::string& device, bool p
   // find default device of same driver or first device of same driver
   if (!dev.driver.empty())
   {
-    for (const auto& sink : m_sinkInfoList)
+    for (const auto& sink : *sinks)
     {
       if (sink.m_sinkName != dev.driver)
         continue;
@@ -1059,7 +1079,7 @@ std::string CActiveAESink::ValidateOuputDevice(const std::string& device, bool p
   firstDevice.clear();
 
   // find the default of any driver or first of any driver
-  for (const auto& sink : m_sinkInfoList)
+  for (const auto& sink : *sinks)
   {
     for (const auto& d : sink.m_deviceInfoList)
     {
@@ -1087,8 +1107,9 @@ std::string CActiveAESink::ValidateOuputDevice(const std::string& device, bool p
 void CActiveAESink::EnumerateOutputDevices(AEDeviceList &devices, bool passthrough)
 {
   EnumerateSinkList(false, "");
+  const auto sinks = SinkInfo();
 
-  for (auto itt = m_sinkInfoList.begin(); itt != m_sinkInfoList.end(); ++itt)
+  for (auto itt = sinks->begin(); itt != sinks->end(); ++itt)
   {
     AESinkInfo sinkInfo = *itt;
     for (AEDeviceInfoList::iterator itt2 = sinkInfo.m_deviceInfoList.begin(); itt2 != sinkInfo.m_deviceInfoList.end(); ++itt2)
@@ -1111,7 +1132,7 @@ void CActiveAESink::EnumerateOutputDevices(AEDeviceList &devices, bool passthrou
       std::stringstream ss;
 
       /* add the sink name if we have more then one sink type */
-      if (m_sinkInfoList.size() > 1)
+      if (sinks->size() > 1)
         ss << sinkInfo.m_sinkName << ": ";
 
       ss << devInfo.m_displayName;
@@ -1125,9 +1146,10 @@ void CActiveAESink::EnumerateOutputDevices(AEDeviceList &devices, bool passthrou
 
 void CActiveAESink::GetDeviceFriendlyName(const std::string& device)
 {
+  const auto sinks = SinkInfo();
   m_deviceFriendlyName = "Device not found";
   /* Match the device and find its friendly name */
-  for (auto itt = m_sinkInfoList.begin(); itt != m_sinkInfoList.end(); ++itt)
+  for (auto itt = sinks->begin(); itt != sinks->end(); ++itt)
   {
     AESinkInfo sinkInfo = *itt;
     for (AEDeviceInfoList::iterator itt2 = sinkInfo.m_deviceInfoList.begin(); itt2 != sinkInfo.m_deviceInfoList.end(); ++itt2)
@@ -1145,6 +1167,7 @@ void CActiveAESink::GetDeviceFriendlyName(const std::string& device)
 void CActiveAESink::OpenSink()
 {
   bool passthrough = (m_requestedFormat.m_dataFormat == AE_FMT_RAW);
+  const auto sinks = SinkInfo();
 
   AESinkDevice dev = CAESinkFactory::ParseDevice(m_device);
 
@@ -1190,9 +1213,9 @@ void CActiveAESink::OpenSink()
 
     // try first device in out list (or the output with the display in its place, as
     // FollowDisplay() does; FallbackOutput() is this choice)
-    if (!m_sink && !m_sinkInfoList.empty() && !m_sinkInfoList.front().m_deviceInfoList.empty())
+    if (!m_sink && !sinks->empty() && !sinks->front().m_deviceInfoList.empty())
     {
-      const AE::AESinkInfo& firstSink = m_sinkInfoList.front();
+      const AE::AESinkInfo& firstSink = sinks->front();
       const CAEDeviceInfo& first = firstSink.m_deviceInfoList.front();
       const CAEDeviceInfo* other = DisplayOutputInstead(firstSink, first, passthrough);
       dev.driver = firstSink.m_sinkName;
