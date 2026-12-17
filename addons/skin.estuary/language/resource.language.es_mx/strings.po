@@ -8454,6 +8454,81 @@ msgid "Use this if your display expects SDR in BT.2020. Hades converts the menu 
 msgstr "Actívalo si la pantalla espera SDR en BT.2020. Hades convierte los colores del menú si la pantalla y el controlador admiten BT.2020 RGB. Desactiva primero Dolby Vision y HDR10 para los menús. El vídeo y sus controles mantienen sus propios ajustes."
 
 #. Hades: display settings and playback information
+msgctxt "#64566"
+msgid "Hades upscaler off"
+msgstr "Escalador de Hades desactivado"
+
+#. Hades: display settings and playback information
+msgctxt "#64567"
+msgid "Upscaler stopped (slow or failed)"
+msgstr "Escalador detenido (lentitud o fallo)"
+
+#. Hades: display settings and playback information
+msgctxt "#64568"
+msgid "Scaling"
+msgstr "Escalado"
+
+#. Hades: display settings and playback information
+msgctxt "#64569"
+msgid "Upscaler skipped (too little zoom)"
+msgstr "Sin escalador (ampliación insuficiente)"
+
+#. Hades: display settings and playback information
+msgctxt "#64570"
+msgid "No upscaler over the HDR tunnel"
+msgstr "Sin escalador en el túnel HDR"
+
+#. Hades: display settings and playback information
+msgctxt "#64571"
+msgid "Upscaler unused for this picture"
+msgstr "Escalador sin usar en esta imagen"
+
+#. Hades: display settings and playback information
+msgctxt "#64572"
+msgid "Waiting for picture data"
+msgstr "Esperando datos de la imagen"
+
+#. Hades: display settings and playback information
+msgctxt "#64573"
+msgid "Tones mapped by TV (TV-led DV)"
+msgstr "Tonos en la pantalla (DV TV-led)"
+
+#. Hades: display settings and playback information
+msgctxt "#64574"
+msgid "No Hades tone curve"
+msgstr "Sin curva de tonos de Hades"
+
+#. Hades: display settings and playback information
+msgctxt "#64575"
+msgid "HDR mapped by the display"
+msgstr "La pantalla adapta los tonos HDR"
+
+#. Hades: display settings and playback information
+msgctxt "#64576"
+msgid "HDR10+ within display range"
+msgstr "HDR10+ dentro del rango de la pantalla"
+
+#. Hades: display settings and playback information
+msgctxt "#64577"
+msgid "Tone curve from HDR10+ metadata"
+msgstr "Curva de los metadatos HDR10+"
+
+#. Hades: display settings and playback information
+msgctxt "#64578"
+msgid "Curve (video)"
+msgstr "Curva (vídeo)"
+
+#. Hades: display settings and playback information
+msgctxt "#64579"
+msgid "Curve (profile)"
+msgstr "Curva (perfil)"
+
+#. Hades: display settings and playback information
+msgctxt "#64580"
+msgid "Tone curve"
+msgstr "Curva tonal"
+
+#. Hades: display settings and playback information
 msgctxt "#64581"
 msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
 msgstr "¿Se ven bien los colores del menú? ¿Mantener los menús SDR en BT.2020? Si no eliges Sí, los menús volverán a BT.709 en {0} segundos."

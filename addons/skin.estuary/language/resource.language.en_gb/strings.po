@@ -8695,6 +8695,81 @@ msgid "Use this if your display expects SDR in BT.2020. Hades converts the menu 
 msgstr ""
 
 #. Hades: display settings and playback information
+msgctxt "#64566"
+msgid "Hades upscaler off"
+msgstr ""
+
+#. Hades: display settings and playback information
+msgctxt "#64567"
+msgid "Upscaler stopped (slow or failed)"
+msgstr ""
+
+#. Hades: display settings and playback information
+msgctxt "#64568"
+msgid "Scaling"
+msgstr ""
+
+#. Hades: display settings and playback information
+msgctxt "#64569"
+msgid "Upscaler skipped (too little zoom)"
+msgstr ""
+
+#. Hades: display settings and playback information
+msgctxt "#64570"
+msgid "No upscaler over the HDR tunnel"
+msgstr ""
+
+#. Hades: display settings and playback information
+msgctxt "#64571"
+msgid "Upscaler unused for this picture"
+msgstr ""
+
+#. Hades: display settings and playback information
+msgctxt "#64572"
+msgid "Waiting for picture data"
+msgstr ""
+
+#. Hades: display settings and playback information
+msgctxt "#64573"
+msgid "Tones mapped by TV (TV-led DV)"
+msgstr ""
+
+#. Hades: display settings and playback information
+msgctxt "#64574"
+msgid "No Hades tone curve"
+msgstr ""
+
+#. Hades: display settings and playback information
+msgctxt "#64575"
+msgid "HDR mapped by the display"
+msgstr ""
+
+#. Hades: display settings and playback information
+msgctxt "#64576"
+msgid "HDR10+ within display range"
+msgstr ""
+
+#. Hades: display settings and playback information
+msgctxt "#64577"
+msgid "Tone curve from HDR10+ metadata"
+msgstr ""
+
+#. Hades: display settings and playback information
+msgctxt "#64578"
+msgid "Curve (video)"
+msgstr ""
+
+#. Hades: display settings and playback information
+msgctxt "#64579"
+msgid "Curve (profile)"
+msgstr ""
+
+#. Hades: display settings and playback information
+msgctxt "#64580"
+msgid "Tone curve"
+msgstr ""
+
+#. Hades: display settings and playback information
 msgctxt "#64581"
 msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
 msgstr ""
