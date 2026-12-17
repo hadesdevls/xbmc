@@ -13,6 +13,7 @@
 #include "cores/AudioEngine/Utils/AEBitstreamPacker.h"
 #include "cores/AudioEngine/Utils/AEStreamInfo.h"
 #include "cores/AudioEngine/Utils/DialnormOverride.h"
+#include "cores/AudioEngine/Utils/EAC3Burst.h"
 #include "cores/AudioEngine/Utils/TrueHDTimes.h"
 
 #include <list>
@@ -44,6 +45,8 @@ private:
   unsigned int PackTrueHD();
   //! Hades: the time of what comes out: that of this unit, less this much
   void SetTrueHDPts(int64_t unit, double secondsBefore, double frameSeconds);
+  //! Hades: an E-AC-3 frame of fewer than six blocks goes on in a burst of six (EAC3Burst.h)
+  void JoinEAC3();
   void Dialnorm();
   void DialnormSummary();
   void PublishDialnormSent(std::optional<int> sent);
@@ -72,6 +75,8 @@ private:
   int64_t m_trueHDFirstUnit = 0;
   double m_trueHDPts = DVD_NOPTS_VALUE;
   bool m_deviceIsRAW{false};
+
+  AE::CEAC3Burst m_eac3Burst; //!< Hades: the frames of E-AC-3 of the burst that is not complete
 
   // Hades: the dialogue normalisation sent as 0 dB (setting audiooutput.hadesdialnorm), read for
   // every frame so that a change applies at once; what was done is in the log
