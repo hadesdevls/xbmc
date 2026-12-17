@@ -4323,10 +4323,10 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
   {
     if (tellRefused)
       CLog::Log(LOGINFO,
-                "VRR video: {:.3f} fps changes the mode as before: VRR did not come on in the "
-                "first second of this video (the line \"VRR video: VRR did not come on\" above "
-                "says why); the next video tries it again",
-                fps);
+                "VRR video: {:.3f} fps {}: VRR did not come on in the first second of this video "
+                "(the line \"VRR video: VRR did not come on\" above says why); the next video "
+                "tries it again",
+                fps, "changes the mode as before");
     return false;
   }
   q.fps = fps;
@@ -4572,6 +4572,7 @@ std::optional<int64_t> CWinSystemGbm::PaceVrrVideo()
     {
       m_vrrRefused = false;
       m_vrrApplied = static_cast<int>(Applied::NONE);
+      m_vrrRefusedFps = 0.0;
     }
     wanted = m_vrrWanted;
   }
@@ -4626,14 +4627,10 @@ void CWinSystemGbm::VrrVideoFlipped(std::optional<int64_t> asked)
     return;
   auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   CDRMCrtc* crtc = drm ? drm->GetCrtc() : nullptr;
-  uint64_t sequence = 0;
-  uint64_t ns = 0;
-  if (!crtc ||
-      drmCrtcGetSequence(drm->GetFileDescriptor(), crtc->GetCrtcId(), &sequence, &ns) != 0 || !ns ||
-      !m_DRM->LastBufferTaken())
+  // (a commit that the driver refused showed nothing: not a flip)
+  if (!crtc || !m_DRM->LastBufferTaken())
   {
     m_vrrLastAsked = 0;
-    // (Hades: vblanks that cannot be read do not leave VRR unjudged: CStartCheck::UNMEASURED)
     JudgeVrrStart(ClockNs(CLOCK_MONOTONIC));
     return;
   }
@@ -4643,6 +4640,20 @@ void CWinSystemGbm::VrrVideoFlipped(std::optional<int64_t> asked)
   {
     m_vrrCheckRead = true;
     m_vrrCheck.KernelSays(crtc->ReadPropertyValue("VRR_ENABLED"));
+  }
+  // (Hades: and, where the driver says it, whether VRR is active on the head for this flip: nvidia-drm
+  // has no vblanks with its defaults, so this is what tells it there; read until it is judged)
+  if (!m_vrrCheckDone && crtc->SupportsProperty(VRR_ACTIVE))
+    m_vrrCheck.DriverSays(crtc->ReadPropertyValue(VRR_ACTIVE));
+  uint64_t sequence = 0;
+  uint64_t ns = 0;
+  if (drmCrtcGetSequence(drm->GetFileDescriptor(), crtc->GetCrtcId(), &sequence, &ns) != 0 || !ns)
+  {
+    m_vrrLastAsked = 0;
+    // (Hades: vblanks that cannot be read do not leave VRR unjudged: the driver says it, or
+    // CStartCheck::UNMEASURED)
+    JudgeVrrStart(ClockNs(CLOCK_MONOTONIC));
+    return;
   }
   const double period = 1e9 / m_vrrNow.rate;
   if (m_vrrLastNs && sequence > m_vrrLastSeq)
@@ -4715,20 +4726,27 @@ void CWinSystemGbm::JudgeVrrStart(int64_t nowNs)
     return;
   m_vrrCheckDone = true;
   const auto readBack = m_vrrCheck.ReadBack();
-  const std::string measured = StringUtils::Format(
-      "{} intervals measured in its first second: {:.2f} refreshes of the output's own between two "
-      "flips (a fixed refresh at the {:.3f} Hz of the mode makes {:.2f}), {:.0f} % of them off the "
-      "time asked for by over 1 ms; VRR_ENABLED read back {}",
-      m_vrrCheck.Intervals(), m_vrrCheck.ExtraPerInterval(), m_vrrNow.modeRefresh,
-      m_vrrCheck.FixedExtra(), 100.0 * m_vrrCheck.OffShare(),
-      readBack ? std::to_string(*readBack) : std::string("not known"));
+  const std::string measured =
+      m_vrrCheck.DriverKnown()
+          ? StringUtils::Format("the driver: VRR {} on the head (NV_VRR_ACTIVE) after {} flips, {} "
+                                "of them with VRR active; VRR_ENABLED read back {}",
+                                applied == Applied::FOLLOWS ? "active" : "not active", m_vrrFlips,
+                                m_vrrCheck.DriverOn(),
+                                readBack ? std::to_string(*readBack) : std::string("not known"))
+          : StringUtils::Format(
+                "{} intervals measured in its first second: {:.2f} refreshes of the output's own "
+                "between two flips (a fixed refresh at the {:.3f} Hz of the mode makes {:.2f}), "
+                "{:.0f} % of them off the time asked for by over 1 ms; VRR_ENABLED read back {}",
+                m_vrrCheck.Intervals(), m_vrrCheck.ExtraPerInterval(), m_vrrNow.modeRefresh,
+                m_vrrCheck.FixedExtra(), 100.0 * m_vrrCheck.OffShare(),
+                readBack ? std::to_string(*readBack) : std::string("not known"));
   switch (applied)
   {
     case Applied::FOLLOWS:
       m_vrrApplied = static_cast<int>(applied);
       CLog::Log(LOGINFO,
                 "VRR video: VRR is on at the output: its refreshes follow the flips ({}). Whether "
-                "the TV shows each picture at the time it comes is the TV's own VRR setting, which "
+                "the display shows each picture at the time it comes is its own VRR setting, which "
                 "it does not tell (it declares VRR in its EDID either way)",
                 measured);
       return;
@@ -4742,11 +4760,13 @@ void CWinSystemGbm::JudgeVrrStart(int64_t nowNs)
     default:
       break;
   }
-  const char* why = applied == Applied::NOT_KEPT
-                        ? "the driver reads VRR_ENABLED back as off"
+  const char* why = applied == Applied::NOT_KEPT ? "the driver reads VRR_ENABLED back as off"
+                    : applied == Applied::DRIVER_OFF
+                        ? "the driver says that VRR is not active on the head (its flips go out at "
+                          "the fixed refresh of the mode)"
                     : applied == Applied::UNMEASURED
-                        ? "the vblanks of the output could not be read in 5 s, so it could not be "
-                          "measured"
+                        ? "the driver gives neither the vblanks of the output nor whether VRR is "
+                          "active on it, so it could not be told (not taken as on)"
                         : "the refreshes of the output stayed at the refresh rate of the mode";
   CLog::Log(LOGINFO,
             "VRR video: VRR did not come on: {} ({}). The mode changes to the video's rate, as "
@@ -4759,6 +4779,7 @@ void CWinSystemGbm::JudgeVrrStart(int64_t nowNs)
     m_vrrRefused = true;
     m_vrrWanted = {};
   }
+  m_vrrRefusedFps = m_vrrNow.fps;
   StopVrrVideo("VRR did not come on");
   m_vrrApplied = static_cast<int>(applied);
   if (const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>())
