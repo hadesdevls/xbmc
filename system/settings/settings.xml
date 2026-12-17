@@ -5190,6 +5190,30 @@
           <format>{:.1f}</format>
         </control>
       </setting>
+      <!-- Hades: the curve of Dolby Vision mapped to SDR: automatic by default, BT.2390 with libplacebo's knee or with
+           the report's by the white and the gamma of the display, as measured against studios' own SDR grades
+           (dvbridge_sdr_auto_curve()); each curve the user's choice. The tone mapping method of a video "BT.2390,
+           libplacebo's knee" goes first, as before; HDR10, HDR10+ and HLG mapped to SDR keep their curve -->
+      <setting id="videoscreen.hadesdvsdrcurve" type="integer" parent="videoscreen.hadesdvsdrtarget" label="60352" help="60353">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>3</default> <!-- automatic -->
+        <constraints>
+          <options>
+            <option label="64102">3</option> <!-- automatic -->
+            <option label="59847">1</option> <!-- BT.2390 -->
+            <option label="61460">2</option> <!-- BT.2390 with libplacebo's knee -->
+            <option label="59846">0</option> <!-- spline -->
+            <option label="64101">4</option> <!-- SMPTE ST 2094-10 -->
+          </options>
+        </constraints>
+        <control type="spinner" format="string" />
+      </setting>
       <!-- Hades: the gamut of the SDR output of HDR mapped to SDR (Dolby Vision rebuilt, HDR10, HDR10+ and HLG, by the
            bridge or by Kodi's own tone mapping): BT.709 by default, as every SDR picture; BT.2020 or DCI-P3 (D65) for a
            display that takes SDR in it and says so in its EDID (KODI::UTILS::SDRWIDE) -->
