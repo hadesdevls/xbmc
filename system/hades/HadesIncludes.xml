@@ -252,7 +252,22 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.primaries),other)">$ADDON[skin.estuary 51855]</value>
 		<value>$ADDON[skin.estuary 51834]</value>
 	</variable>
+	<variable name="HadesOutStereo3DByVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo3dby),chosen)">, $ADDON[skin.estuary 54608]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo3dby),notpossible)">, $ADDON[skin.estuary 54609]</value>
+	</variable>
+	<variable name="HadesOutStereo3DVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo3d),hdr10)">$ADDON[skin.estuary 54605]$VAR[HadesOutStereo3DByVar]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo3d),hlg)">$ADDON[skin.estuary 54606]$VAR[HadesOutStereo3DByVar]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo3d),sdr709)">$ADDON[skin.estuary 54604]$VAR[HadesOutStereo3DByVar]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo3d),sdr2020)">$ADDON[skin.estuary 54603]$VAR[HadesOutStereo3DByVar]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo3d),sdrp3)">$ADDON[skin.estuary 54607]$VAR[HadesOutStereo3DByVar]</value>
+	</variable>
 	<variable name="HadesOutStereoVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),fp) + !String.IsEmpty(Window(Home).Property(hades.out.stereo3d))">$ADDON[skin.estuary 54351], $VAR[HadesOutStereo3DVar]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),tab) + !String.IsEmpty(Window(Home).Property(hades.out.stereo3d))">$ADDON[skin.estuary 54352], $VAR[HadesOutStereo3DVar]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),sbs) + !String.IsEmpty(Window(Home).Property(hades.out.stereo3d))">$ADDON[skin.estuary 54353], $VAR[HadesOutStereo3DVar]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),other) + !String.IsEmpty(Window(Home).Property(hades.out.stereo3d))">3D, $VAR[HadesOutStereo3DVar]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),fp)">$ADDON[skin.estuary 54355]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),tab)">$ADDON[skin.estuary 54356]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.stereo),sbs)">$ADDON[skin.estuary 54357]</value>

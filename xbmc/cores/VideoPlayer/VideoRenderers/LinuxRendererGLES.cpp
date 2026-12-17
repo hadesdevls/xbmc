@@ -30,6 +30,7 @@
 #include "utils/HDRUtils.h"
 #include "utils/MathUtils.h"
 #include "utils/SdrWide.h"
+#include "utils/Stereo3DVideo.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
 #include "windowing/WinSystem.h"
@@ -55,6 +56,7 @@ extern "C"
 #include <algorithm>
 #include <mutex>
 #include <string>
+#include <string_view>
 #include <utility>
 
 #if defined(HAS_EGL)
@@ -327,9 +329,13 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   // Hades: the container of an HDR picture mapped to SDR (videoscreen.hadessdrhdrgamut), asked before the bridge's
   // mapping is taken: the bridge maps into it (SdrWideConfigure() sets the output up for it below)
   std::string sdrMappedWhy;
-  const int sdrMapped = KODI::UTILS::SDRWIDE::MappedCandidate(picture.color_transfer)
-                            ? CServiceBroker::GetWinSystem()->SdrMappedContainer(&sdrMappedWhy)
-                            : 0;
+  // (Hades: of a 3D video, in the gamut that the choice for 3D video may ask for: KODI::UTILS::STEREO3D)
+  const int sdrMapped =
+      KODI::UTILS::SDRWIDE::MappedCandidate(picture.color_transfer)
+          ? CServiceBroker::GetWinSystem()->SdrMappedContainer(
+                &sdrMappedWhy, KODI::UTILS::STEREO3D::PackingOf(picture.stereoMode) !=
+                                   KODI::UTILS::STEREO3D::Packing::NONE)
+          : 0;
 #ifdef HAVE_DVBRIDGE
   // Decided before the output transition: SetVideoOutput() chooses the 8-bit transport format
   // only for a picture that this renderer draws natively.
@@ -654,6 +660,8 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   }
 
 #ifdef HAVE_DVBRIDGE
+  // Hades: a 3D video: what it goes out as, and why (KODI::UTILS::STEREO3D)
+  TellStereoVideo(picture, transfer);
   LogPictureSettings(picture, false, convert && !sdr);
 #else
   LogPictureSettings(picture, false, false);
@@ -1057,10 +1065,18 @@ const char* CLinuxRendererGLES::DVCpuWhyNot(const VideoPicture& picture) const
   // for a VAAPI surface.
   if (picture.videoBuffer->GetFormat() != AV_PIX_FMT_YUV420P10)
     return "its pixel format is not 10-bit 4:2:0";
+  // (Hades: a picture of a 3D video whose views lie side by side or one above the other is drawn a view at a time:
+  // each view within that size, KODI::UTILS::STEREO3D::ViewsFit())
+  const auto packing = KODI::UTILS::STEREO3D::PackingOf(picture.stereoMode);
   if (picture.iWidth < 2 || picture.iHeight < 2 ||
-      !DVBRIDGE::SourceFitsRaster(static_cast<int>(picture.iWidth),
-                                  static_cast<int>(picture.iHeight)))
-    return "it is larger than 4096x2304";
+      (!DVBRIDGE::SourceFitsRaster(static_cast<int>(picture.iWidth),
+                                   static_cast<int>(picture.iHeight)) &&
+       !KODI::UTILS::STEREO3D::ViewsFit(packing, static_cast<int>(picture.iWidth),
+                                        static_cast<int>(picture.iHeight),
+                                        DVBRIDGE::SOURCE_MAX_WIDTH, DVBRIDGE::SOURCE_MAX_HEIGHT)))
+    return packing == KODI::UTILS::STEREO3D::Packing::NONE
+               ? "it is larger than 4096x2304"
+               : "it is larger than 4096x2304, and so are its views (or they are of odd sizes)";
   if (picture.iWidth % 2 || picture.iHeight % 2)
     return "it is of an odd width or height";
   if (m_textureTarget != GL_TEXTURE_2D || m_renderOrientation != 0)
@@ -1169,6 +1185,8 @@ int CLinuxRendererGLES::RenderDVConversion(int idx)
   layer.chroma = buffer.doviChroma;
   layer.baseTransfer = buffer.doviBaseTransfer;
   layer.video = buffer.doviVideo;
+  // (Hades: a picture of a 3D video, drawn a view at a time)
+  layer.stereo = StereoPacking();
   // A picture without a time has no enhancement picture either (they are paired by it)
   const bool timed = buffer.doviPts != DVD_NOPTS_VALUE;
   layer.pts = timed ? buffer.doviPts : 0.0;
@@ -1194,6 +1212,8 @@ int CLinuxRendererGLES::RenderPlainMapping(int idx)
   layer.width = m_sourceWidth;
   layer.height = m_sourceHeight;
   layer.chroma = buffer.doviChroma;
+  // (Hades: a picture of a 3D video, drawn a view at a time)
+  layer.stereo = StereoPacking();
   // ... and its colour: its transfer, range and HDR10 metadata (0 where not known)
   dvbridge_plain plain{};
   plain.hlg = buffer.m_srcColTransfer == AVCOL_TRC_ARIB_STD_B67;
@@ -2090,7 +2110,9 @@ void CLinuxRendererGLES::RenderUpdate(int index, int index2, bool clear, unsigne
       hdr10Plus.reset();
       auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
           CServiceBroker::GetWinSystem());
-      if (window && m_passthroughHDR && !m_dvConvertSdr && index >= 0 && index < NUM_BUFFERS)
+      // (Hades: not a picture of a 3D video, drawn a view at a time: it goes out as HDR10, nothing of it measured)
+      if (window && m_passthroughHDR && !m_dvConvertSdr && StereoPacking() == 0 && index >= 0 &&
+          index < NUM_BUFFERS)
         hdr10Plus = window->DVConversionHDR10Plus(m_buffers[index].doviPts,
                                                   m_buffers[index].doviMetadata);
       m_dvPlusQueued = hdr10Plus.has_value();
@@ -4393,3 +4415,73 @@ void CLinuxRendererGLES::ReleaseChromaTimers()
   }
   m_chromaTimersMade = false;
 }
+
+#ifdef HAVE_DVBRIDGE
+int CLinuxRendererGLES::StereoPacking() const
+{
+  // as ManageRenderArea() takes the half of each eye (CBaseRenderer: CONF_FLAGS_STEREO_MODE_SBS, _TAB)
+  switch (CONF_FLAGS_STEREO_MODE_MASK(m_iFlags))
+  {
+    case CONF_FLAGS_STEREO_MODE_SBS:
+      return static_cast<int>(KODI::UTILS::STEREO3D::Packing::SIDE_BY_SIDE);
+    case CONF_FLAGS_STEREO_MODE_TAB:
+      return static_cast<int>(KODI::UTILS::STEREO3D::Packing::TOP_AND_BOTTOM);
+    default:
+      return 0;
+  }
+}
+
+void CLinuxRendererGLES::TellStereoVideo(const VideoPicture& picture, int transfer)
+{
+  namespace S = KODI::UTILS::STEREO3D;
+  auto* window =
+      dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  if (!window)
+    return;
+  if (S::PackingOf(picture.stereoMode) == S::Packing::NONE)
+  {
+    window->NoteStereoVideo("", "");
+    return;
+  }
+  // what it goes out as: HDR as the output was told (PQ or HLG), else SDR in the container it was drawn into
+  const char* signal = m_passthroughHDR ? (transfer == AVCOL_TRC_ARIB_STD_B67 ? "hlg" : "hdr10")
+                       : !m_sdrWide     ? "sdr709"
+                       : m_sdrWideMapped && m_sdrContainer == 2 ? "sdrp3"
+                                                                : "sdr2020";
+  const bool hdrVideo = picture.color_transfer == AVCOL_TRC_SMPTE2084 ||
+                        picture.color_transfer == AVCOL_TRC_ARIB_STD_B67 ||
+                        picture.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION;
+  const S::Choice choice = window->Stereo3DChoice();
+  // ... and whether the choice for 3D video made it (of an HDR video only: an SDR one goes out as it is)
+  const bool hdrOut = m_passthroughHDR;
+  const bool had = choice == S::Choice::HDR          ? hdrOut
+                   : choice == S::Choice::SDR_BT2020 ? std::string_view(signal) == "sdr2020"
+                   : choice == S::Choice::SDR_BT709  ? std::string_view(signal) == "sdr709"
+                                                     : true;
+  const char* by = !hdrVideo || choice == S::Choice::AUTOMATIC ? ""
+                   : had                                       ? "chosen"
+                                                               : "notpossible";
+  // (the player information says it of an HDR video, which the choice is about: of an SDR one, such as a 3D Blu-ray,
+  // its 3D row stays as it was)
+  window->NoteStereoVideo(hdrVideo ? signal : "", by);
+  const bool bridge = m_dvConvert || m_plainMap;
+  CLog::Log(
+      had ? LOGINFO : LOGWARNING, "3D video ({}x{}, {}): goes out as {}{}; {}", picture.iWidth,
+      picture.iHeight, picture.stereoMode,
+      std::string_view(signal) == "hdr10"     ? "HDR10 (PQ)"
+      : std::string_view(signal) == "hlg"     ? "HLG"
+      : std::string_view(signal) == "sdr2020" ? "SDR in BT.2020"
+      : std::string_view(signal) == "sdrp3"   ? "SDR in DCI-P3 (D65)"
+                                              : "SDR in BT.709",
+      !hdrVideo ? " (an SDR video goes out as it is, whatever the choice for 3D video)"
+      : choice == S::Choice::AUTOMATIC ? " (videoscreen.hades3dcolour: Automatic)"
+      : had
+          ? StringUtils::Format(" (as chosen for 3D video: {})", S::ChoiceName(choice))
+          : StringUtils::Format(" (not {}, chosen for 3D video: the display or the output does not "
+                                "take it here; the lines before say why)",
+                                S::ChoiceName(choice)),
+      bridge
+          ? "drawn by the Dolby Vision bridge a view at a time, each view as the same picture in 2D"
+          : "drawn by Kodi's own shaders, an eye at a time");
+}
+#endif
