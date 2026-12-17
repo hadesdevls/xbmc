@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -490,4 +491,237 @@ TEST(TestAEStreamParser, ADtsHeaderWithTheLastArrangementIsTaken)
   ASSERT_GT(outSize, 0u);
   EXPECT_EQ(CAEStreamInfo::STREAM_TYPE_DTS_512, parser.GetDataType());
   EXPECT_EQ(9u, parser.GetStreamInfo().m_channels); // 8 and the LFE
+}
+
+namespace
+{
+//! A TrueHD access unit of \p bytes bytes (even), whose substream directory has \p substreams
+//! entries, each with the extra word (4 bytes; 2 without it); with a major sync of 48 kHz before
+//! the directory when \p major, its CRC as the parser checks it (polynomial 0x2D), and one
+//! extension word in it when \p extension. The parity of a unit without a major sync holds. The
+//! other bytes are not silence and depend on \p seed, so that two units differ.
+std::vector<uint8_t> TrueHDUnit(unsigned int bytes,
+                                bool major,
+                                unsigned int seed,
+                                bool extension = false,
+                                unsigned int substreams = 2)
+{
+  std::vector<uint8_t> unit(bytes);
+  uint32_t x = 2463534242u + seed * 7919u;
+  for (uint8_t& b : unit)
+  {
+    x ^= x << 13;
+    x ^= x >> 17;
+    x ^= x << 5;
+    b = static_cast<uint8_t>(x);
+  }
+  const unsigned int words = bytes / 2;
+  unit[0] = static_cast<uint8_t>((words >> 8) & 0x0F);
+  unit[1] = static_cast<uint8_t>(words);
+  size_t p = 4;
+  if (major)
+  {
+    const uint8_t sync[] = {0xF8, 0x72, 0x6F, 0xBA};
+    std::copy(std::begin(sync), std::end(sync), unit.begin() + 4);
+    unit[8] &= 0x0F; // 48 kHz
+    unit[20] = static_cast<uint8_t>((substreams << 4) | (unit[20] & 0x0F));
+    // the major sync is 28 bytes, and 2 more with the count of the extension words and 2 a word
+    size_t size = 28;
+    unit[29] &= 0xFE;
+    if (extension)
+    {
+      unit[29] |= 0x01;
+      unit[30] = static_cast<uint8_t>(0x10 | (unit[30] & 0x0F));
+      size = 32;
+    }
+    AVCRC table[1024];
+    av_crc_init(table, 0, 16, 0x2D, sizeof(table));
+    uint16_t crc = av_crc(table, 0, unit.data() + 4, size - 4);
+    crc ^= static_cast<uint16_t>((unit[4 + size - 3] << 8) | unit[4 + size - 4]);
+    unit[4 + size - 2] = static_cast<uint8_t>(crc);
+    unit[4 + size - 1] = static_cast<uint8_t>(crc >> 8);
+    p = 4 + size;
+  }
+  for (unsigned int i = 0; i < substreams; ++i)
+  {
+    unit[p] |= 0x80;
+    p += 4;
+  }
+  if (!major)
+  {
+    for (uint8_t nibble = 0; nibble < 16; ++nibble)
+    {
+      unit[0] = static_cast<uint8_t>((nibble << 4) | (unit[0] & 0x0F));
+      uint8_t check = 0;
+      for (size_t i = 0; i < p; ++i)
+        check ^= unit[i];
+      if ((((check >> 4) ^ check) & 0xF) == 0xF)
+        break;
+    }
+  }
+  return unit;
+}
+
+//! Groups of a major sync (with an extension word when \p extension) and \p minors units after it,
+//! of sizes that vary
+std::vector<std::vector<uint8_t>> TrueHDUnits(unsigned int groups,
+                                              unsigned int minors,
+                                              bool extension = false)
+{
+  std::vector<std::vector<uint8_t>> units;
+  unsigned int seed = 0;
+  for (unsigned int g = 0; g < groups; ++g)
+  {
+    units.push_back(TrueHDUnit(64, true, seed++, extension));
+    for (unsigned int i = 0; i < minors; ++i, ++seed)
+      units.push_back(TrueHDUnit(24 + 2 * (seed % 11), false, seed));
+  }
+  return units;
+}
+
+//! What a parser that expects TrueHD hands out of \p packets, each handed over as the passthrough
+//! codec does: what the parser did not take is kept for the next call, with the next packet after
+//! it.
+std::vector<std::vector<uint8_t>> ParseTrueHD(const std::vector<std::vector<uint8_t>>& packets)
+{
+  CAEStreamParser parser;
+  parser.SetExpectedType(CAEStreamInfo::STREAM_TYPE_TRUEHD);
+  std::vector<std::vector<uint8_t>> out;
+  std::vector<uint8_t> backlog;
+  for (const auto& packet : packets)
+  {
+    Append(backlog, packet);
+    uint8_t* data = nullptr;
+    unsigned int size = 0;
+    const int used =
+        parser.AddData(backlog.data(), static_cast<unsigned int>(backlog.size()), &data, &size);
+    if (size > 0)
+    {
+      out.emplace_back(data, data + size);
+      EXPECT_EQ(CAEStreamInfo::STREAM_TYPE_TRUEHD, parser.GetDataType());
+    }
+    delete[] data;
+    if (used < 0)
+      break;
+    backlog.erase(backlog.begin(), backlog.begin() + used);
+  }
+  return out;
+}
+
+//! The packets of \p units, one unit a packet, but for the units numbered in \p cut, which come in
+//! two packets: their first \p at bytes, then the rest
+std::vector<std::vector<uint8_t>> CutPackets(const std::vector<std::vector<uint8_t>>& units,
+                                             const std::vector<size_t>& cut,
+                                             size_t at)
+{
+  std::vector<std::vector<uint8_t>> packets;
+  for (size_t i = 0; i < units.size(); ++i)
+  {
+    if (std::find(cut.begin(), cut.end(), i) == cut.end())
+    {
+      packets.push_back(units[i]);
+      continue;
+    }
+    packets.emplace_back(units[i].begin(), units[i].begin() + at);
+    packets.emplace_back(units[i].begin() + at, units[i].end());
+  }
+  return packets;
+}
+} // namespace
+
+//! Hades: a TrueHD access unit whose header is cut where the demuxer split its packets, at any of
+//! its bytes, is waited for and handed out whole: its substream directory (here 12 bytes with the
+//! header) was read past the data handed over, from what an earlier unit had left in the buffer,
+//! and a parity that did not hold over those bytes lost the stream up to the next major sync.
+TEST(TestAEStreamParser, ATrueHDUnitCutInItsHeaderIsWaitedFor)
+{
+  const std::vector<std::vector<uint8_t>> units = TrueHDUnits(2, 15);
+  for (size_t at = 1; at < 12; ++at)
+  {
+    const std::vector<std::vector<uint8_t>> out =
+        ParseTrueHD(CutPackets(units, {3, 5, 7, 9, 11, 13, 19, 21, 23, 25, 27, 29}, at));
+    EXPECT_EQ(units, out) << "cut after " << at << " bytes";
+  }
+}
+
+//! Hades: a major sync cut before the end of its header, at the start of the data, is kept and
+//! found when its rest comes: it was dropped with the units after it, up to the next major sync.
+//! Its first 32 bytes, and those of its extension words, are waited for.
+TEST(TestAEStreamParser, ATrueHDMajorSyncCutAtTheStartIsKept)
+{
+  for (const bool extension : {false, true})
+  {
+    const std::vector<std::vector<uint8_t>> units = TrueHDUnits(2, 9, extension);
+    for (const size_t at : {9, 20, 31, 33, 35})
+    {
+      if (!extension && at > 31)
+        continue;
+      const std::vector<std::vector<uint8_t>> out = ParseTrueHD(CutPackets(units, {0}, at));
+      EXPECT_EQ(units, out) << "cut after " << at << " bytes, extension " << extension;
+    }
+  }
+}
+
+//! Hades: an access unit whose length is shorter than its own header (here 0) is no unit: the
+//! stream is found again at the next major sync. With a length of 0 the parser never moved on,
+//! and nothing more came out of it.
+TEST(TestAEStreamParser, ATrueHDUnitShorterThanItsHeaderIsNoUnit)
+{
+  // a unit without a major sync (with its parity holding over its 12 bytes of header), and one
+  // with it (whose length is outside its CRC); each with the next major sync after it
+  for (const auto& [index, next] : {std::pair<size_t, size_t>{3, 7}, {7, 14}})
+  {
+    std::vector<std::vector<uint8_t>> units = TrueHDUnits(3, 6);
+    std::vector<uint8_t>& bad = units[index];
+    bad[0] &= 0xF0;
+    bad[1] = 0;
+    for (uint8_t nibble = 0; index != 7 && nibble < 16; ++nibble)
+    {
+      bad[0] = static_cast<uint8_t>(nibble << 4);
+      uint8_t check = 0;
+      for (size_t i = 0; i < 12; ++i)
+        check ^= bad[i];
+      if ((((check >> 4) ^ check) & 0xF) == 0xF)
+        break;
+    }
+
+    const std::vector<std::vector<uint8_t>> out = ParseTrueHD(units);
+    // the units before it, and every unit from the next major sync on
+    std::vector<std::vector<uint8_t>> expected(units.begin(), units.begin() + index);
+    expected.insert(expected.end(), units.begin() + next, units.end());
+    EXPECT_EQ(expected, out) << "unit " << index;
+  }
+}
+
+//! Hades: a major sync whose CRC or rate does not hold, where a unit was due, loses the stream:
+//! the parser stayed synced and took the next byte as the start of a unit, here one whose parity
+//! holds by chance, and handed it out with the length its bytes happened to give.
+TEST(TestAEStreamParser, ATrueHDMajorSyncThatDoesNotHoldLosesTheStream)
+{
+  for (const bool rate : {false, true})
+  {
+    std::vector<std::vector<uint8_t>> units = TrueHDUnits(3, 6);
+    std::vector<uint8_t>& bad = units[7];
+    if (rate)
+      bad[8] |= 0xF0; // a rate that is none
+    else
+      bad[30] ^= 0x01; // its CRC
+    // from its second byte: a header of 4 bytes and a directory of 2 entries, the first without
+    // the extra word (0x72) and the second with it (0xBA): 10 bytes, a length of 40 bytes
+    bad[2] = 20;
+    for (unsigned int timing = 0; timing < 256; ++timing)
+    {
+      bad[3] = static_cast<uint8_t>(timing);
+      uint8_t check = 0;
+      for (size_t i = 1; i < 11; ++i)
+        check ^= bad[i];
+      if ((((check >> 4) ^ check) & 0xF) == 0xF)
+        break;
+    }
+
+    const std::vector<std::vector<uint8_t>> out = ParseTrueHD(units);
+    std::vector<std::vector<uint8_t>> expected(units.begin(), units.begin() + 7);
+    expected.insert(expected.end(), units.begin() + 14, units.end());
+    EXPECT_EQ(expected, out) << (rate ? "rate" : "CRC");
+  }
 }
