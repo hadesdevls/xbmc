@@ -153,7 +153,7 @@ namespace OVERLAY {
     void SetSubtitlePlaneOffset(std::optional<int> offset) { m_subtitlePlaneOffset = offset; }
 
     /*!
-     * rief Hades: the depth the subtitles get where the disc gives them none, measured from the
+     * \brief Hades: the depth the subtitles get where the disc gives them none, measured from the
      *        picture (KODI::STEREODEPTH::CStereoDepthMeter): a crossed disparity, as a share of the
      *        width of the picture (more is nearer). Nothing leaves the setting in charge; the disc's
      *        offsets, where there are any, come first.
