@@ -4859,7 +4859,7 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
               nativeDV, hint.hdrType != StreamHdrType::HDR_TYPE_NONE,
               hint.colorTransferCharacteristic == AVCOL_TRC_SMPTE2084 ||
                   hint.colorTransferCharacteristic == AVCOL_TRC_ARIB_STD_B67),
-          static_cast<int>(res));
+          static_cast<int>(res), hint.bitdepth > 8);
 #endif
       // CloseFile() blocks the app thread in StopThread(), don't wait for it past that
       CServiceBroker::GetWinSystem()->GetGfxContext().SetVideoResolution(res, false,
