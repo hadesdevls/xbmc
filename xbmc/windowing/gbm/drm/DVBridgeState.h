@@ -32,7 +32,10 @@ public:
   //! connector: stage its reset for the first modeset of this session.
   static void ClearLeftover(CDRMAtomic& drm);
 
-  bool Capture(CDRMAtomic& drm);
+  //! \param ownVsif (nvidia-drm) the blob of an HDMI vendor InfoFrame that Kodi gave the driver
+  //!        itself and that says nothing of the picture (its 3D output: the end of a 3D layout),
+  //!        or 0. The only one that may be on the connector; it is not put back afterwards.
+  bool Capture(CDRMAtomic& drm, uint64_t ownVsif = 0);
   bool Stage(CDRMAtomic& drm, bool restore);
   void Restored()
   {
