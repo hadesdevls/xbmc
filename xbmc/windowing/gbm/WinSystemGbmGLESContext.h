@@ -894,6 +894,17 @@ private:
   //! turned off for the video)
   bool BridgeUpscaler();
   void UpscaleStatsLog(bool end);
+  //! Hades: the GPU time by pass of the pictures that the conversion bridge drew (Dolby Vision
+  //! converted, HDR10 adapted to the display, the upscaler), the frames sampled by the bridge: a line
+  //! of the log every 10 s of them (or what is left at the end), and the passes that took the most for
+  //! the System page of the player information (m_convPasses, hades.dv.passes). On the render thread.
+  void ConversionPassTimes(bool end);
+  //! Hades: ... and whether the times in flight are to be trusted (GL_GPU_DISJOINT_EXT, which
+  //! libplacebo leaves to Kodi), where no timer of Kodi reads it for that picture
+  void ConversionTimesDisjoint();
+  std::chrono::steady_clock::time_point m_convPassesStart{}; //!< Hades: the window began
+  std::chrono::steady_clock::time_point m_convPassesAt{}; //!< Hades: m_convPasses was made
+  std::string m_convPasses; //!< Hades: CDVPassTimes::Compact() of the last window
   // Hades: HDR10 mapped by its own scene (SceneMeasurePicture(), SceneOf()): the setting as it was
   // when the video started, a measurement of its own (as that of HDR10 measured as Dolby Vision, the
   // average without dovi_tool's floor), what decides from it, the epoch of the stream as it plays,
