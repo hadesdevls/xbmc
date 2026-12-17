@@ -7566,6 +7566,15 @@ void PublishLevelValues(std::map<std::string, std::string>& info,
     info["hades.dv.l254"] = StringUtils::Format("{} / {}", lv.l254Mode, lv.l254Version);
   if (lv.l255)
     info["hades.dv.l255"] = StringUtils::Format("{} / {}", lv.l255Mode, lv.l255Version);
+  if (lv.composer)
+  {
+    // "10/10/12 bit · poly/MMR/MMR · NLQ": bits of the base layer, the enhancement layer and the
+    // result; how the three components are mapped
+    static const char* const kinds[] = {"-", "poly", "MMR", "poly+MMR"};
+    info["hades.dv.compose"] = StringUtils::Format(
+        "{}/{}/{} bit \xc2\xb7 {}/{}/{}{}", lv.blBits, lv.elBits, lv.vdrBits, kinds[lv.curve[0] & 3],
+        kinds[lv.curve[1] & 3], kinds[lv.curve[2] & 3], lv.nlq ? " \xc2\xb7 NLQ" : "");
+  }
   if (lv.count)
   {
     const std::vector<int> file(lv.levels, lv.levels + lv.count);
@@ -7732,6 +7741,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       {"hades.dv.lvfile", ""},
       {"hades.dv.lvused", ""},
       {"hades.dv.lvsent", ""},
+      {"hades.dv.compose", ""},
       {"hades.dv.trims", ""},
       {"hades.dv.origin", ""},
       {"hades.dv.hdr10plus", ""},
@@ -10102,6 +10112,21 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     AudioStreamInfo audio;
     player->GetAudioStreamInfo(player->GetAudioStream(), audio);
     info["hades.sum.abadge"] = AudioBadge(audio.codecName, bed, audio.channels);
+    // decoded to PCM where the settings are why (passthrough off, or off for this format): the sync
+    // to the display is told where the sink is opened
+    if (info["hades.audio.path"] == "pcm" && info["hades.audio.why"].empty())
+    {
+      const auto component = CServiceBroker::GetSettingsComponent();
+      const auto settings = component ? component->GetSettings() : nullptr;
+      if (settings)
+        info["hades.audio.why"] = PassthroughOffWhy(
+            audio.codecName, settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_PASSTHROUGH),
+            settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_AC3PASSTHROUGH),
+            settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_EAC3PASSTHROUGH),
+            settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_DTSPASSTHROUGH),
+            settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_TRUEHDPASSTHROUGH),
+            settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_DTSHDPASSTHROUGH));
+    }
     // the picture: its badge, from what the stream is, its Dolby Vision record and its layers
     const std::string hdrType = dv("hades.src.hdrtype");
     int profile = 0, level = 0, compat = 0;
