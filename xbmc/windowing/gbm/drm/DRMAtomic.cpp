@@ -43,6 +43,12 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
   // referencing an invalid id and the kernel rejects with EINVAL.
   CDRMPropertyBlob modeBlob;
 
+  if (!strict && m_otherOutputsOff && std::chrono::steady_clock::now() >= *m_otherOutputsOff)
+  {
+    m_otherOutputsOff.reset();
+    DisableOtherOutputs(flags);
+  }
+
   if (m_old_crtc != nullptr)
   {
     if (m_old_crtc->GetId() != m_crtc->GetId())
@@ -65,17 +71,16 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
         AddProperty(plane.get(), "CRTC_ID", 0);
         AddProperty(plane.get(), "FB_ID", 0);
       }
-
-      // below disables the planes which are not in our crtcs, in other words
-      // crts attached to other connectors (ie: 2nd monitor), amdgpu requires at least
-      // one primary plane to enable crtcs, if we disable rest of the planes in amdgpu
-      // atomic commit will fail
-      if (!(HasQuirk(QUIRK_NEEDSPRIMARY)))
-      {
-        AddProperty(plane.get(), "CRTC_ID", 0);
-        AddProperty(plane.get(), "FB_ID", 0);
-      }
     }
+
+    // The planes of other outputs (a second monitor) used to be detached here, leaving
+    // those outputs lit but black. Keep them a few seconds, so that the notice on their
+    // console stays readable, then turn the outputs off (DisableOtherOutputs).
+    constexpr auto noticeTime = std::chrono::seconds(10);
+    if (std::ranges::any_of(GetCrtcs(), [this](const auto& crtc)
+                            { return crtc.get() != m_crtc &&
+                                     crtc->GetPropertyValue("ACTIVE").value_or(0) != 0; }))
+      m_otherOutputsOff = std::chrono::steady_clock::now() + noticeTime;
     m_old_crtc = nullptr;
   }
 
@@ -173,6 +178,40 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
   }
   FinishRequest(true);
   return true;
+}
+
+void CDRMAtomic::DisableOtherOutputs(int& flags)
+{
+  int disabled = 0;
+  for (const auto& crtc : GetCrtcs())
+  {
+    if (crtc.get() == m_crtc || crtc->GetPropertyValue("ACTIVE").value_or(0) == 0)
+      continue;
+    const uint64_t id = crtc->GetId();
+    for (const auto& plane : m_planes)
+    {
+      if (plane->GetPropertyValue("CRTC_ID").value_or(0) == id)
+      {
+        AddProperty(plane.get(), "CRTC_ID", 0);
+        AddProperty(plane.get(), "FB_ID", 0);
+      }
+    }
+    for (const auto& connector : GetConnectors())
+    {
+      if (connector.get() != m_connector &&
+          connector->GetPropertyValue("CRTC_ID").value_or(0) == id)
+        AddProperty(connector.get(), "CRTC_ID", 0);
+    }
+    AddProperty(crtc.get(), "ACTIVE", 0);
+    AddProperty(crtc.get(), "MODE_ID", 0);
+    disabled++;
+  }
+  if (disabled > 0)
+  {
+    flags |= DRM_MODE_ATOMIC_ALLOW_MODESET;
+    flags &= ~DRM_MODE_ATOMIC_NONBLOCK;
+    CLog::LogF(LOGINFO, "turning off {} output(s) not used by Kodi", disabled);
+  }
 }
 
 void CDRMAtomic::FinishRequest(bool accepted)

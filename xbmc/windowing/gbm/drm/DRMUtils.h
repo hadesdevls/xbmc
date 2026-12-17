@@ -100,6 +100,11 @@ protected:
   bool OpenDrm(bool needConnector);
   drm_fb* DrmFbGetFromBo(struct gbm_bo* bo);
   uint32_t DrmOpaqueFbGetFromBo(struct gbm_bo* bo);
+  const std::vector<std::unique_ptr<CDRMConnector>>& GetConnectors() const
+  {
+    return m_connectors;
+  }
+  const std::vector<std::unique_ptr<CDRMCrtc>>& GetCrtcs() const { return m_crtcs; }
 
   int m_fd{-1};
   CDRMConnector* m_connector{nullptr};
