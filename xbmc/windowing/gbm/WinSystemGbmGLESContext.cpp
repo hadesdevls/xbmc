@@ -153,6 +153,16 @@ using namespace std::chrono_literals;
 
 namespace
 {
+// Hades: a word of the player information in the language of the interface: Estuary's string, as
+// $ADDON[skin.estuary n] takes it for the rows of the page in every skin; English where there is none
+std::string EstuaryWord(uint32_t id, const std::string& english)
+{
+  const std::string& text =
+      CServiceBroker::GetResourcesComponent().GetLocalizeStrings().GetAddonString("skin.estuary",
+                                                                                  id);
+  return text.empty() ? english : text;
+}
+
 // GUI white in HDR (videoscreen.hadesguiwhite), in percent of the BT.2408 reference white; 100, the
 // output of Kodi, when the setting cannot be read.
 int GuiReferenceWhite()
@@ -7910,8 +7920,11 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     if (d.l5[0] >= 0)
       info["hades.dv.l5"] =
           StringUtils::Format("{} / {} / {} / {}", d.l5[0], d.l5[1], d.l5[2], d.l5[3]);
+    // (Hades: its MaxCLL / MaxFALL, where 0 is not given: LightLevelsText())
     if (d.l6[0] >= 0)
-      info["hades.dv.l6"] = StringUtils::Format("{} / {}", d.l6[0], d.l6[1]);
+      info["hades.dv.l6"] = KODI::UTILS::PLAYERINFO::LightLevelsText(
+          static_cast<unsigned int>(d.l6[0]), static_cast<unsigned int>(std::max(d.l6[1], 0)),
+          EstuaryWord(31834, "not given"));
     // Hades: the same L1 as the 12-bit PQ codes of the RPU; the source display of the RPU (min /
     // max nits); the targets of its L2 trims; its blocks and, as the display is sent them, the
     // blocks of the metadata of the frame. (Hades: the labels named as in the CoreELEC builds read
@@ -9714,13 +9727,7 @@ std::string MasteringPrimaries(const hdr_metadata_infoframe& m)
 // where there are none
 KODI::UTILS::PLAYERINFO::ColourWords ColourWordsOf()
 {
-  const auto& strings = CServiceBroker::GetResourcesComponent().GetLocalizeStrings();
-  const auto take = [&strings](uint32_t id, std::string& word)
-  {
-    const std::string& text = strings.GetAddonString("skin.estuary", id);
-    if (!text.empty())
-      word = text;
-  };
+  const auto take = [](uint32_t id, std::string& word) { word = EstuaryWord(id, word); };
   KODI::UTILS::PLAYERINFO::ColourWords words;
   take(31834, words.notGiven);
   take(32007, words.assumed);
@@ -10038,10 +10045,8 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
                   StringUtils::Format("{} / {:.4f}", frame.max_display_mastering_luminance,
                                       frame.min_display_mastering_luminance / 10000.0);
             info["hades.out.primaries"] = MasteringPrimaries(frame);
-            info["hades.out.cll"] = frame.max_cll || frame.max_fall
-                                        ? StringUtils::Format("{} / {}", frame.max_cll,
-                                                              frame.max_fall)
-                                        : "none";
+            info["hades.out.cll"] = KODI::UTILS::PLAYERINFO::LightLevelsText(
+                frame.max_cll, frame.max_fall, EstuaryWord(31834, "not given"));
           }
         }
       }
@@ -10226,7 +10231,10 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     info["hades.video.colorkind"] = film.kind;
     info["hades.video.matrix"] = film.matrix;
     info["hades.src.mastering"] = source.mastering;
-    info["hades.src.cll"] = source.cll;
+    if (source.maxCll >= 0)
+      info["hades.src.cll"] = LightLevelsText(static_cast<unsigned int>(source.maxCll),
+                                              static_cast<unsigned int>(source.maxFall),
+                                              EstuaryWord(31834, "not given"));
     info["hades.out.ratefit"] = FitRate(modeHz, cache.GetVideoFps());
     // the part of the picture that is not bars, where the RPU says (its level 5, in pixels of the
     // picture: hades.dv.l5 is "left / right / top / bottom")
