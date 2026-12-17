@@ -5329,7 +5329,9 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
 static_assert(KODI::UPSCALER::OFF == DVBRIDGE_UPSCALE_OFF &&
                   KODI::UPSCALER::RAVU == DVBRIDGE_UPSCALE_RAVU &&
                   KODI::UPSCALER::FSRCNNX8 == DVBRIDGE_UPSCALE_FSRCNNX8 &&
-                  KODI::UPSCALER::FSRCNNX16 == DVBRIDGE_UPSCALE_FSRCNNX16,
+                  KODI::UPSCALER::FSRCNNX16 == DVBRIDGE_UPSCALE_FSRCNNX16 &&
+                  KODI::UPSCALER::AIUPSCALE == DVBRIDGE_UPSCALE_AIUPSCALE &&
+                  KODI::UPSCALER::AIUPSCALE_LINEART == DVBRIDGE_UPSCALE_AIUPSCALE_LINEART,
               "the settings, UpscalerChoice.h and dvbridge_upscale.h number the upscalers alike");
 
 void CWinSystemGbmGLESContext::TakeUpscaler(int method,

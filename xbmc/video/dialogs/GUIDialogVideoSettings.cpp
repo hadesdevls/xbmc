@@ -844,7 +844,8 @@ std::vector<int> UpscalerValues(KODI::UPSCALER::From from)
   std::vector<int> values;
   if (from == U::From::ANIME)
     values.push_back(U::SAME_AS_OTHERS);
-  for (const int value : {U::OFF, U::RAVU, U::FSRCNNX8, U::FSRCNNX16})
+  for (const int value :
+       {U::OFF, U::RAVU, U::FSRCNNX8, U::FSRCNNX16, U::AIUPSCALE, U::AIUPSCALE_LINEART})
     values.push_back(value);
   return values;
 }
@@ -864,6 +865,10 @@ std::string UpscalerValueName(int value)
       return CGUIUtils::GetHadesString(62068, 54068);
     case U::FSRCNNX16:
       return CGUIUtils::GetHadesString(62069, 54069);
+    case U::AIUPSCALE:
+      return CGUIUtils::GetHadesString(62082, 54082);
+    case U::AIUPSCALE_LINEART:
+      return CGUIUtils::GetHadesString(62083, 54083);
     default:
       return std::to_string(value);
   }
