@@ -1337,6 +1337,10 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),hdr_to_sdr)">$ADDON[skin.estuary 52712]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),hdr_not_sent)">$ADDON[skin.estuary 52713]$VAR[HadesHdrWhyVar].</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),frames_failed)">$INFO[Window(Home).Property(hades.sum.arg)] $ADDON[skin.estuary 52714]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),frames_dropped)">$INFO[Window(Home).Property(hades.sum.arg)] $ADDON[skin.estuary 52752]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),frames_skipped)">$INFO[Window(Home).Property(hades.sum.arg)] $ADDON[skin.estuary 52753]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),frames_gpu)">$ADDON[skin.estuary 52755] $INFO[Window(Home).Property(hades.sum.arg)] %.</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),frames_buffering)">$ADDON[skin.estuary 52757]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),step_down)">$ADDON[skin.estuary 52715]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),fel_resync)">$ADDON[skin.estuary 52716]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),rate_mismatch)">$ADDON[skin.estuary 52717]</value>

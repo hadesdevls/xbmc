@@ -921,6 +921,14 @@ private:
   static constexpr size_t KODI_FLIPS_KEPT = 256;
   void KodiFlipTold(int64_t flipNs, bool carries);
   int m_gpuTimestampBits = -1; //!< GpuTimestampBits(); -1: not asked yet
+  // Hades: the frames that Kodi lost in steady playback, for the sentence of the overview
+  // (KODI::UTILS::PLAYERINFO::CLostFrames): the outputs of videos set up (SetVideoOutput()) and the
+  // emptyings of the renderer's queue (seeks, chapters, changes of stream: m_dvStepSeeks) that it last
+  // restarted with
+  KODI::UTILS::PLAYERINFO::CLostFrames m_lostFrames;
+  std::atomic<unsigned int> m_videoOutputs{0};
+  unsigned int m_lostFramesOutputs = 0;
+  unsigned int m_lostFramesSeeks = 0;
   unsigned int m_convSeeksSeen = 0;
   struct ConvTimer
   {
