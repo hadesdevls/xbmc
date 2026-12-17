@@ -49,6 +49,8 @@ enum class CodecCheck
   PROPERTIES, //!< the stream or the display changed: passthrough on or off (as Kodi)
   SETTINGS, //!< a setting of passthrough changed: also which passthrough (DTS-HD or its core)
   DECODER, //!< a setting of the decoder changed: a decoder is opened again with it
+  PROFILE, //!< the stream's profile was found after it opened (DTSFirstFrame.h): also which
+  //!< passthrough, as for SETTINGS
 };
 
 //! The look a change of settings needs at the next frame; false: none
@@ -83,7 +85,7 @@ inline bool Replace(CodecCheck check,
     return true;
   if (check == CodecCheck::DECODER)
     return true;
-  return check == CodecCheck::SETTINGS && newName != oldName;
+  return (check == CodecCheck::SETTINGS || check == CodecCheck::PROFILE) && newName != oldName;
 }
 
 //! Whether the engine's resampler of a stream is made again for settings that changed. Without
