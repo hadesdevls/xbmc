@@ -462,6 +462,7 @@ public:
   //! Hades: the kernel options of the boot menus (windowing/gbm/drm/BootOption.h)
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDRGMP = "videoscreen.hadeshdrgmp";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVDCE = "videoscreen.hadesdvdce";
+  static constexpr auto SETTING_AUDIOOUTPUT_HADESPCONAUDIO = "audiooutput.hadespconaudio";
   //! Hades: native output as Dolby Vision Low-Latency where the display offers no other (its game
   //! mode), mapped to the display by Hades; from the next video
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVLOWLATENCY = "videoscreen.hadesdvlowlatency";
