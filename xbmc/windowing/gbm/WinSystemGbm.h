@@ -16,6 +16,7 @@
 #include "HdrMoreBits.h"
 #include "LinkDepth.h"
 #include "OutputFormat.h"
+#include "RgbRange.h"
 #include "VideoLayerBridge.h"
 #ifdef HAVE_DVBRIDGE
 #include "BootOptions.h"
@@ -569,7 +570,8 @@ protected:
   //! after the commit, with a line of the log for each mode and range (RgbRangeCommitted()), and
   //! read again with each output (ReadRgbRangeOutput())
   std::optional<uint64_t> m_rgbRangeStaged;
-  unsigned int m_rgbRangeRefusals = 0;
+  //! what came of Kodi's requests of the range on this output (refusals, Kodi's own "Full")
+  CRgbRange::Requests m_rgbRange;
   std::optional<bool> m_rgbRangeSetting;
   std::string m_rgbRangeTold;
   std::string m_rgbRangeDriver;
