@@ -10485,8 +10485,8 @@ void CWinSystemGbmGLESContext::DVStepRemember()
       !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVSTEP))
     return;
   const std::string before = settings->GetString(CSettings::SETTING_VIDEOSCREEN_HADESDVSTEP);
-  const std::string after = CDVPathMemory::Put(before, m_dvPathKey, m_dvPathGpu, m_dvStep.Kept()[0].Known(),
-                                               m_dvStep.Kept()[1].Known());
+  const std::string after = CDVPathMemory::Put(
+      before, m_dvPathKey, m_dvPathGpu, m_dvStep.Kept()[0].Known(), m_dvStep.Kept()[1].Known());
   // written with the other settings when Kodi stops
   if (after != before)
     settings->SetString(CSettings::SETTING_VIDEOSCREEN_HADESDVSTEP, after);
@@ -10655,7 +10655,8 @@ void CWinSystemGbmGLESContext::DVPathRecall()
     }
   }
   std::array<std::string, 2> known;
-  const char* knownFrom = recall(settings->GetString(CSettings::SETTING_VIDEOSCREEN_HADESDVPATH), known);
+  const char* knownFrom =
+      recall(settings->GetString(CSettings::SETTING_VIDEOSCREEN_HADESDVPATH), known);
   if (!knownFrom)
     return;
   for (size_t layered = 0; layered < known.size(); ++layered)
@@ -10679,8 +10680,8 @@ void CWinSystemGbmGLESContext::DVPathRemember()
       !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVPATH))
     return;
   const std::string before = settings->GetString(CSettings::SETTING_VIDEOSCREEN_HADESDVPATH);
-  const std::string after = CDVPathMemory::Put(before, m_dvPathKey, m_dvPathGpu, m_dvPath.Kept()[0].Known(),
-                                               m_dvPath.Kept()[1].Known());
+  const std::string after = CDVPathMemory::Put(
+      before, m_dvPathKey, m_dvPathGpu, m_dvPath.Kept()[0].Known(), m_dvPath.Kept()[1].Known());
   // written with the other settings when Kodi stops
   if (after != before)
     settings->SetString(CSettings::SETTING_VIDEOSCREEN_HADESDVPATH, after);

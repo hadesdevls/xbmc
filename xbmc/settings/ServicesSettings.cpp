@@ -9,7 +9,6 @@
 #include "ServicesSettings.h"
 
 #include "FileCacheDefaults.h"
-
 #include "ServiceBroker.h"
 #include "filesystem/IFileTypes.h"
 #include "resources/LocalizeStrings.h"
