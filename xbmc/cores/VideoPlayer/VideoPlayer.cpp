@@ -4836,9 +4836,23 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
       RESOLUTION res = CResolutionUtils::ChooseBestResolution(
           static_cast<float>(framerate), hint.width, hint.height, !hint.stereo_mode.empty(),
           nativeDV, hint.progressive);
+#ifdef HAVE_DVBRIDGE
+      // Hades: the window system may hold this change of mode for the commit that sets up the
+      // output of the video (its HDR signalling, or native Dolby Vision): one change of the
+      // display instead of two
+      DVBRIDGE::ModeChangeForVideo(
+          DVBRIDGE::OutputOfStream(
+              nativeDV, hint.hdrType != StreamHdrType::HDR_TYPE_NONE,
+              hint.colorTransferCharacteristic == AVCOL_TRC_SMPTE2084 ||
+                  hint.colorTransferCharacteristic == AVCOL_TRC_ARIB_STD_B67),
+          static_cast<int>(res));
+#endif
       // CloseFile() blocks the app thread in StopThread(), don't wait for it past that
       CServiceBroker::GetWinSystem()->GetGfxContext().SetVideoResolution(res, false,
                                                                          &GetStopEvent());
+#ifdef HAVE_DVBRIDGE
+      DVBRIDGE::ModeChangeForVideoDone();
+#endif
       if (m_bStop)
         return false;
       m_renderManager.TriggerUpdateResolution(framerate, hint.width, hint.height, hint.stereo_mode,

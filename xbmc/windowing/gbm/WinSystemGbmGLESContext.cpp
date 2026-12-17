@@ -75,6 +75,7 @@ extern "C"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "cores/VideoPlayer/DVDStreamInfo.h"
 #include "drm/DVBridgeRefused.h"
+#include "settings/DisplaySettings.h"
 #include "rendering/capture/CaptureService.h"
 #include "settings/lib/Setting.h"
 
@@ -228,11 +229,15 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
                                              bool blankOtherDisplays)
 {
 #ifdef HAVE_DVBRIDGE
+  // Hades: a hold of the output ends with a change of mode (CModeChangeHold): the end of the HDR
+  // signalling of a video that waited for this change goes out with its commit (STOP), and the
+  // mode of a video that has not set up its output yet is dropped for this one (START)
+  const bool heldEnd = EndModeHoldForModeChange();
   // Hades: a video whose native Dolby Vision output ended waiting for this change of mode
   // (EndDVBridgeAfterVideo()): the ordinary output comes back in the new mode, in one commit
-  // (FlipDVBridgePage()). The other subsystems are told first, as the change of mode below
-  // does. Where that commit is refused, the restoration after it turns the output off and on,
-  // in the new mode.
+  // (FlipDVBridgePage()), with every backend. The other subsystems are told first, as the change
+  // of mode below does. Where that commit is refused, the restoration after it is made on its own
+  // (nvidia-drm: the output off and on again), in the new mode.
   // If no restoration goes through at all, the mode of the video is selected again: Kodi keeps
   // its resolution when the change of it fails.
   const drmModeModeInfo* before = nullptr;
@@ -253,8 +258,8 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
                   res.iScreenWidth, res.iScreenHeight, res.fRefreshRate);
       else
         CLog::Log(LOGWARNING, "DVBridge: leaving native Dolby Vision with the change of mode did "
-                              "not go through; the output is turned off and on again in the new "
-                              "mode");
+                              "not go through; the ordinary output is restored on its own, in the "
+                              "new mode");
     }
   }
   if (!EndDVBridge())
@@ -274,6 +279,17 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
   EndDVConversion();
   // Hades: in another mode the link may carry another depth: asked again
   m_dvConvertDepth = DVDepth::UNKNOWN;
+  // Hades: the change of mode for a video that opens waits for the output of that video (its HDR
+  // signalling, or native Dolby Vision), and goes out with it in one commit (CModeChangeHold,
+  // START). The window keeps its size: nothing of it is made again. Not with the end of the HDR
+  // signalling of the video before, which waited for this change (heldEnd): that goes out now,
+  // before anything of the next video is set up on it (native Dolby Vision keeps, to put them
+  // back, the properties that are on the screen when it starts).
+  if (!heldEnd && HoldsModeForVideo(res) && HoldModeChange(res))
+  {
+    CRenderSystemGLES::ResetRenderSystem(res.iWidth, res.iHeight);
+    return true;
+  }
 #endif
   // Hades: what is set is res. Only when res is a 3D output whose window cannot be made (the
   // frame of both eyes, in a buffer that the driver takes for it) is it the resolution without
@@ -520,6 +536,15 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     // A mode switch while native output is captured (refresh-rate adjustment, GUI resolution)
     // must still tell VideoPlayer and the audio engine that the display is back, or playback
     // stays paused by OnLostDisplay().
+    SendDisplayReset();
+    return;
+  }
+  // Hades: a change of the output that waits for the next one (CModeChangeHold): nothing is
+  // committed meanwhile, and the display keeps the picture it has. VideoPlayer is told that the
+  // display is back all the same: the picture whose output the change waits for comes from it.
+  if (!ModeHoldCommits())
+  {
+    KODI::TIME::Sleep(10ms);
     SendDisplayReset();
     return;
   }
@@ -1589,6 +1614,16 @@ bool CWinSystemGbmGLESContext::BeginDVBridge()
   m_dvBridge->UpdateScanout();
   if (!m_dvState.Captured() && !m_dvState.Capture(*drm, EndedStereoInfoFrame()))
     return DVBridgeBeginRejected("output-state-capture");
+  // Hades: the end of the HDR signalling of the video before still waits (CModeChangeHold, STOP):
+  // what the capture kept to put back is what the screen has, not what Kodi has asked for since,
+  // which goes back after it when native output ends. The transport frames carry what the end
+  // waited for.
+  if (m_modeHold.Holding() == CModeChangeHold::Kind::STOP)
+  {
+    m_dvRestoreRequeue = true;
+    if (m_modeHold.Cancel())
+      TellModeHoldEnd();
+  }
   m_compositeShader.reset();
   if (!SetGuiCompositing(AVCOL_TRC_SMPTE2084))
     return DVBridgeBeginRejected("gui-compositing-setup");
@@ -1671,6 +1706,10 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
 {
   CLog::Log(LOGDEBUG, "DVBridge: output transition picture={} dv_requested={} state_captured={}",
             picture != nullptr, DVBridgeRequested(picture), m_dvState.Captured());
+  // Hades: the output of a video goes (its renderer ends): the end of its HDR signalling may wait
+  // for the change of mode that follows (CModeChangeHold, STOP)
+  if (!picture)
+    HoldEndOfVideo();
   // Restore with the current surface before EGL replaces its buffers. (Hades: not when a video has
   // stopped and its restoration waits for the change of mode that follows, while the window keeps
   // its surface: see EndDVBridgeAfterVideo().)
@@ -1884,6 +1923,95 @@ bool CWinSystemGbmGLESContext::EndDVBridgeAfterVideo()
   return EndDVBridge();
 }
 
+namespace
+{
+// Hades: the change of mode that VideoPlayer makes for a video that opens (DVBRIDGE::OpenedOutput,
+// 0 none), and its resolution
+std::atomic<int> g_modeChangeOutput{0};
+std::atomic<int> g_modeChangeResolution{-1};
+
+int64_t NowMs()
+{
+  return std::chrono::duration_cast<std::chrono::milliseconds>(
+             std::chrono::steady_clock::now().time_since_epoch())
+      .count();
+}
+} // namespace
+
+void DVBRIDGE::ModeChangeForVideo(OpenedOutput output, int resolution)
+{
+  g_modeChangeResolution = resolution;
+  g_modeChangeOutput = static_cast<int>(output);
+}
+
+void DVBRIDGE::ModeChangeForVideoDone()
+{
+  g_modeChangeOutput = 0;
+  g_modeChangeResolution = -1;
+}
+
+bool CWinSystemGbmGLESContext::HoldsModeForVideo(const RESOLUTION_INFO& res)
+{
+  const int output = g_modeChangeOutput;
+  const int told = g_modeChangeResolution;
+  if (output == 0 || told < 0)
+    return false;
+  // The change that VideoPlayer told of, and no other one that came meanwhile
+  const RESOLUTION_INFO& asked =
+      CDisplaySettings::GetInstance().GetResolutionInfo(static_cast<RESOLUTION>(told));
+  if (asked.strId != res.strId || asked.iScreenWidth != res.iScreenWidth ||
+      asked.iScreenHeight != res.iScreenHeight || asked.dwFlags != res.dwFlags)
+    return false;
+  using Video = CModeChangeHold::Video;
+  Video video = output == static_cast<int>(DVBRIDGE::OpenedOutput::NATIVE_DV) ? Video::NATIVE_DV
+                : output == static_cast<int>(DVBRIDGE::OpenedOutput::HDR)     ? Video::HDR
+                                                                               : Video::ORDINARY;
+  // HDR signalling goes out only where Kodi's HDR output sends it (SetHDR()): elsewhere the video
+  // sets up nothing after its mode, which is its only change
+  if (video == Video::HDR && !(IsHDRDisplaySettingEnabled() && IsHDRDisplay()))
+    video = Video::ORDINARY;
+  return CModeChangeHold::StartHolds(video, ModeChangeOf(res));
+}
+
+void CWinSystemGbmGLESContext::HoldEndOfVideo()
+{
+  // (native Dolby Vision that ends waits its own way: EndDVBridgeAfterVideo())
+  if (m_dvState.Captured() || m_modeHold.Holding() != CModeChangeHold::Kind::NONE)
+    return;
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  auto* connector = drm ? drm->GetConnector() : nullptr;
+  // The HDR signalling that the display has: what the driver took with the last commit it
+  // accepted (the values of the properties are kept from those commits)
+  const bool hdrOnScreen =
+      connector && connector->GetPropertyValue("HDR_OUTPUT_METADATA").value_or(0) != 0;
+  RESOLUTION_INFO target;
+  if (!hdrOnScreen || !ModeAfterVideo(target) ||
+      !CModeChangeHold::StopHolds(hdrOnScreen, true, ModeChangeOf(target)))
+    return;
+  m_modeHold.Stop(NowMs());
+  CLog::Log(LOGINFO,
+            "The end of the HDR signalling of the video waits for the change of mode to {}x{} @ "
+            "{:.3f} Hz that follows (at most {} ms), to go out in one commit with it",
+            target.iScreenWidth, target.iScreenHeight, target.fRefreshRate,
+            CModeChangeHold::STOP_MS);
+}
+
+bool CWinSystemGbmGLESContext::ModeHoldCommits()
+{
+  if (m_modeHold.Holding() == CModeChangeHold::Kind::NONE)
+    return true;
+  if (!m_modeHold.Commits(NowMs()))
+    return false;
+  TellModeHoldEnd();
+  return true;
+}
+
+void CWinSystemGbmGLESContext::VideoOutputConfigured()
+{
+  if (m_modeHold.Configured())
+    TellModeHoldEnd();
+}
+
 bool CWinSystemGbmGLESContext::DestroyWindow()
 {
 #ifdef HAVE_DVBRIDGE
@@ -1892,6 +2020,9 @@ bool CWinSystemGbmGLESContext::DestroyWindow()
   // change of mode, and its window goes before its window system, whose end restores too late.
   if (m_dvState.Captured())
     EndDVBridge();
+  // Hades: nothing waits for a window that goes (the next commit is of another one)
+  if (m_modeHold.Cancel())
+    TellModeHoldEnd();
 #endif
   return CWinSystemGbmEGLContext::DestroyWindow();
 }

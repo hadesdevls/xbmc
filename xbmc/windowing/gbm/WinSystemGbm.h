@@ -9,6 +9,9 @@
 #pragma once
 
 #include "VideoLayerBridge.h"
+#ifdef HAVE_DVBRIDGE
+#include "ModeChangeHold.h"
+#endif
 #include "drm/DRMObject.h"
 #include "drm/DRMUtils.h"
 #include "messaging/ApplicationMessenger.h"
@@ -85,9 +88,10 @@ public:
     bool refused = false;
   };
   bool FlipDVBridgePage(CDVBridgeState& state, bool restore, DVFlip* flip = nullptr);
-  //! Hades: nvidia-drm can leave native Dolby Vision with res, the mode that Kodi sets next, in
-  //! one commit (see FlipDVBridgePage()): the output is captured for native output by that driver
-  //! and on, and res is another mode of the size of the window, not a 3D output
+  //! Hades: native Dolby Vision can be left with res, the mode that Kodi sets next, in one commit
+  //! (see FlipDVBridgePage()), with every backend (CModeChangeHold::DVRestoreJoins()): the output
+  //! is captured for native output and on, and res is another mode of the size of the window, not
+  //! a 3D output
   bool DVModeChangeJoins(const CDVBridgeState& state, const RESOLUTION_INFO& res) const;
   //! Hades: ... and the resolution that Kodi goes back to when a video stops
   //! (CGraphicContext::SetFullScreenVideo()) is such a mode
@@ -260,6 +264,32 @@ protected:
     std::unique_lock lock(m_dvOutputStatusLock);
     return m_dvFailedCode.empty() ? "failed" : m_dvFailedCode;
   }
+  //! Hades: a change of the output that waits for the next one, so that the display changes once
+  //! (CModeChangeHold). Only the commits of the ordinary output wait (the GLES context's
+  //! PresentRender()); those of native Dolby Vision carry what waits.
+  CModeChangeHold m_modeHold;
+  //! ... the mode that was on the screen when a START hold began (selected again when another
+  //! change of mode drops it)
+  const drmModeModeInfo* m_modeHeldFrom = nullptr;
+  //! ... the change to res as this window system sees it
+  CModeChangeHold::Change ModeChangeOf(const RESOLUTION_INFO& res) const;
+  //! ... START: res is chosen, and the other subsystems told, as SetFullScreen() does, but nothing
+  //! is committed: the mode goes out with the next commit. False, with nothing done, where res
+  //! cannot be chosen (the change is then made as always).
+  bool HoldModeChange(RESOLUTION_INFO& res);
+  //! ... a change of mode is being made: a hold ends with it (a START one gives the mode on the
+  //! screen back to the selection, for what follows to compare with). True when it was a STOP
+  //! hold: what it held goes out with the commit of this change, which no START hold may then
+  //! keep back (the properties that native output captures are those on the screen).
+  bool EndModeHoldForModeChange();
+  //! ... how the last hold ended, to the log (once)
+  void TellModeHoldEnd();
+  //! The resolution that Kodi goes back to when a video stops (the GUI resolution, as
+  //! CGraphicContext::SetFullScreenVideo() has it), where it goes back to one (not with the refresh
+  //! rate adjusted "on start")
+  bool ModeAfterVideo(RESOLUTION_INFO& res) const;
+  //! The mode of res differs from the mode selected (the one on the screen)
+  bool OtherTiming(const RESOLUTION_INFO& res) const;
   //! A display that offers Dolby Vision was seen in this session (at init, or by a later look): it
   //! is looked at again with each video even while its EDID offers no Dolby Vision (an input
   //! setting, a failed read), so that what it offers again is seen.
