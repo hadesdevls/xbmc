@@ -24,6 +24,7 @@ set(SOURCES AdvancedSettings.cpp
 set(HEADERS AdvancedSettings.h
             DiscSettings.h
             DisplaySettings.h
+            ResolutionListReplace.h
             GameSettings.h
             ISubSettings.h
             LibExportSettings.h
