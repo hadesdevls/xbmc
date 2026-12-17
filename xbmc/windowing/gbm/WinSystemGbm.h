@@ -9,6 +9,7 @@
 #pragma once
 
 #include "DVPlusModeStart.h"
+#include "ForeignOutputState.h"
 #include "HDR10PlusOutput.h"
 #include "HDROutputRead.h"
 #include "HDRSignal.h"
@@ -57,6 +58,7 @@ namespace WINDOWING
 namespace GBM
 {
 class CDVBridgeState;
+class CDRMAtomic;
 class CDRMDisplayWatch;
 
 enum class ColorRange
@@ -625,6 +627,8 @@ protected:
   //! video that opens in it: SetFullScreen() of the GLES context)
   std::optional<LinkContent> m_linkNextContent;
   void ReadLinkDepthOutput(CDRMConnector& connector);
+  //! Hades: what a program that had the display before Kodi left on its CRTC (ForeignOutputState.h)
+  void ClearForeignOutputState(CDRMAtomic& drm);
   //! The depth of the link for content, added to the request being built where it changes
   //! (LinkDepthFor()); where it goes up in a request that is no modeset, that request becomes one.
   //! with: what the request is, for the log. Nothing while native Dolby Vision has the output (its
