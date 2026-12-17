@@ -1241,6 +1241,7 @@ private:
   // the line every 10 s, and the check that it keeps up with the display)
   std::atomic<int> m_upscaleMethod{0};
   std::atomic<bool> m_upscaleDisabled{false};
+  bool m_upscaleConfirmOverload = false; //!< renderer only, one frame dominated the previous window
   std::string m_upscaleTold;
   // Player information. Never infer what ran from the preferences button.
   bool m_conversionCopied{false};
@@ -1308,7 +1309,8 @@ private:
   //! converted, HDR10 adapted to the display, the upscaler), the frames sampled by the bridge: a line
   //! of the log every 10 s of them (or what is left at the end), and the passes that took the most for
   //! the System page of the player information (m_convPasses, hades.dv.passes). On the render thread.
-  void ConversionPassTimes(bool end);
+  void ConversionPassTimes(bool end,
+                           std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now());
   //! Hades: ... and whether the times in flight are to be trusted (GL_GPU_DISJOINT_EXT, which
   //! libplacebo leaves to Kodi), where no timer of Kodi reads it for that picture
   void ConversionTimesDisjoint();
