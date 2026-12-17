@@ -63,6 +63,16 @@ namespace GBM
  * frame cannot tell whether it would have missed its refresh while frames are presented a frame
  * ahead, so nothing would bring it back if it ended, and every few seconds it would begin and end
  * again.
+ *
+ * Hades: a GPU that cannot keep up at all misses its refresh with a large part of its frames: a
+ * GT 1030 with a profile 7 film and its enhancement layer, 44 to 51 % of them, at about 10
+ * frames a second, which the two runs of MISS_WINDOW took 48 s to see (its test ended at 46).
+ * Where QUICK_LATE or more of QUICK_WINDOW frames missed their refresh in QUICK_RUNS such runs
+ * in a row, frames ahead are called for at once (QuickRuns()). An RTX 4080 SUPER missed 11 of
+ * 61 200 at most. The first START_ASIDE_MS of a native output, and of a refresh rate, are set
+ * aside for the short runs (not for those of MISS_WINDOW): its first frames draw what the warm-up
+ * left, and the GPU's clocks are still those of the menus. A GPU that cannot keep up at all still
+ * misses its refresh after them.
  */
 class CDVAhead
 {
@@ -140,7 +150,8 @@ public:
    *        of the 16.7 of a refresh for a frame with its enhancement layer, which the half of the
    *        period takes for frames ahead, while Dolby Vision at 60 Hz works there the way that
    *        waits (1.0 RC2: 601 frames in 10 s). A GPU whose frames miss their refreshes again and
-   *        again (a GT 1030: 46 to 49 ms of 41.7) still gets them. ALWAYS still asks for them.
+   *        again (a GT 1030: 46 to 49 ms of 41.7 in 1.0 RC5; 29 to 33 ms in 1.0 RC8, half of its
+   *        frames still late) still gets them. ALWAYS still asks for them.
    */
   void SetMissesOnly(bool missesOnly) { m_missesOnly = missesOnly; }
   bool MissesOnly() const { return m_missesOnly; }
@@ -162,6 +173,8 @@ public:
       m_missFrames = 0;
       m_missLate = 0;
       m_missRuns = 0;
+      ForgetQuick();
+      m_quickAsideMs = START_ASIDE_MS;
     }
     // (the frames of the time set aside after a seek, or after GUI elements went, count for
     // nothing)
@@ -169,6 +182,32 @@ public:
     {
       m_missAsideMs -= periodMs;
       return Change::NONE;
+    }
+    // Hades: the short runs, for a GPU that cannot keep up at all (not the first frames of an
+    // output or of a refresh rate)
+    const bool quick = m_quickAsideMs <= 0.0;
+    if (!quick)
+      m_quickAsideMs -= periodMs;
+    m_quickLate += quick && late ? 1 : 0;
+    if (quick && ++m_quickFrames >= QUICK_WINDOW)
+    {
+      const unsigned int lateInRun = m_quickLate;
+      m_quickFrames = 0;
+      m_quickLate = 0;
+      m_quickRuns = lateInRun >= QUICK_LATE ? m_quickRuns + 1 : 0;
+      if (lateInRun >= QUICK_LATE)
+      {
+        m_quickLateBefore = m_quickLateLast;
+        m_quickLateLast = lateInRun;
+      }
+      if (m_quickRuns >= QUICK_RUNS && !Needed(periodMs))
+      {
+        m_quickRuns = 0;
+        m_missNeeded = true;
+        m_missNeededPeriod = periodMs;
+        m_quickCalled = true;
+        return Change::NEEDED;
+      }
     }
     m_missLate += late ? 1 : 0;
     if (++m_missFrames < MISS_WINDOW)
@@ -192,6 +231,7 @@ public:
     m_missRuns = 0;
     m_missNeeded = true;
     m_missNeededPeriod = periodMs;
+    m_quickCalled = false;
     return Change::NEEDED;
   }
 
@@ -199,6 +239,12 @@ public:
   //! second), for the log
   unsigned int MissedBefore() const { return m_missLateBefore; }
   unsigned int MissedLast() const { return m_missLateLast; }
+  //! Hades: the short runs of QUICK_WINDOW frames called for it, the last time it was called
+  //! for, and the frames that missed their refresh in the last two of them (newest second), for
+  //! the log
+  bool QuickRuns() const { return m_quickCalled; }
+  unsigned int QuickMissedBefore() const { return m_quickLateBefore; }
+  unsigned int QuickMissedLast() const { return m_quickLateLast; }
 
   //! Hades: the video jumped (a seek, a change of stream): its frames are slow and late for that
   //! (the decoder starts again; the GPU's clocks go down while it waits, and the GUI comes with the
@@ -214,6 +260,7 @@ public:
     m_missFrames = 0;
     m_missLate = 0;
     m_missAsideMs = std::max(m_missAsideMs, SEEK_ASIDE_MS);
+    ForgetQuick();
   }
 
   //! Hades: GUI elements came over the video, or went: the first frames drawn the other way are
@@ -313,6 +360,8 @@ public:
     m_missLate = 0;
     m_missRuns = 0;
     m_missAsideMs = 0.0;
+    ForgetQuick();
+    m_quickAsideMs = START_ASIDE_MS;
     return gone;
   }
 
@@ -321,6 +370,13 @@ public:
 
 private:
   static bool SamePeriod(double a, double b) { return std::fabs(a - b) <= 0.02 * b; }
+
+  void ForgetQuick()
+  {
+    m_quickFrames = 0;
+    m_quickLate = 0;
+    m_quickRuns = 0;
+  }
 
   static constexpr unsigned int WINDOW = 24; //!< frames of an average (a second of film)
   //! part of the refresh period from which the frames call for it: with half the period left,
@@ -342,6 +398,15 @@ public:
   static constexpr unsigned int MISS_RUNS = 2;
   //! ... where the first second after GUI elements came or went is set aside (the GPU's clocks)
   static constexpr double CHANGE_ASIDE_MS = 1000.0;
+  //! Hades: frames presented the way that waits in a short run (a second of film), ...
+  static constexpr unsigned int QUICK_WINDOW = 24;
+  //! ... the ones of it that missed their refresh from which it counts (a quarter) ...
+  static constexpr unsigned int QUICK_LATE = 6;
+  //! ... and such runs in a row that call for frames ahead
+  static constexpr unsigned int QUICK_RUNS = 2;
+  //! ... after the first time of a native output or of a refresh rate, which they set aside (as
+  //! much as a seek sets aside)
+  static constexpr double START_ASIDE_MS = SEEK_ASIDE_MS;
 
 private:
 
@@ -370,6 +435,14 @@ private:
   double m_missNeededPeriod = 0.0;
   unsigned int m_missLateBefore = 0;
   unsigned int m_missLateLast = 0;
+  // Hades: the short runs (QuickRuns())
+  unsigned int m_quickFrames = 0;
+  unsigned int m_quickLate = 0;
+  unsigned int m_quickRuns = 0; //!< in a row that counted
+  unsigned int m_quickLateBefore = 0;
+  unsigned int m_quickLateLast = 0;
+  bool m_quickCalled = false;
+  double m_quickAsideMs = START_ASIDE_MS; //!< of the start of an output or of a refresh rate
 };
 
 } // namespace GBM
