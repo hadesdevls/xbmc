@@ -12,9 +12,11 @@
 #include "cores/AudioEngine/Utils/AEAudioFormat.h"
 #include "cores/AudioEngine/Utils/AEBitstreamPacker.h"
 #include "cores/AudioEngine/Utils/AEStreamInfo.h"
+#include "cores/AudioEngine/Utils/DialnormOverride.h"
 
 #include <list>
 #include <memory>
+#include <optional>
 #include <vector>
 
 class CProcessInfo;
@@ -39,6 +41,8 @@ public:
 private:
   int GetData(uint8_t** dst);
   unsigned int PackTrueHD();
+  void Dialnorm();
+  void DialnormSummary();
   CAEStreamParser m_parser;
   uint8_t* m_buffer = nullptr;
   unsigned int m_bufferSize = 0;
@@ -57,4 +61,9 @@ private:
   unsigned int m_trueHDoffset = 0;
   unsigned int m_trueHDframes = 0;
   bool m_deviceIsRAW{false};
+
+  // Hades: the dialogue normalisation sent as 0 dB (setting audiooutput.hadesdialnorm), read for
+  // every frame so that a change applies at once; what was done is in the log
+  KODI::AE::DIALNORM::CStream m_dialnorm;
+  std::optional<bool> m_dialnormOn;
 };

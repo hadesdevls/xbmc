@@ -535,6 +535,9 @@ public:
   static constexpr auto SETTING_AUDIOOUTPUT_DTSHDCOREFALLBACK = "audiooutput.dtshdcorefallback";
   static constexpr auto SETTING_AUDIOOUTPUT_HADESLIVEPASSTHROUGH =
       "audiooutput.hadeslivepassthrough";
+  // Hades: the dialogue normalisation of passed-through AC-3, E-AC-3 and DTS sent as 0 dB
+  // (cores/AudioEngine/Utils/DialnormOverride.h)
+  static constexpr auto SETTING_AUDIOOUTPUT_HADESDIALNORM = "audiooutput.hadesdialnorm";
   static constexpr auto SETTING_AUDIOOUTPUT_HADESPCMLIMIT = "audiooutput.hadespcmlimit";
   static constexpr auto SETTING_AUDIOOUTPUT_HADESSURROUNDTODOLBY =
       "audiooutput.hadessurroundtodolby";
