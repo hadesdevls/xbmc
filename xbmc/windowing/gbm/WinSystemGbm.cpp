@@ -2153,9 +2153,13 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state,
   // DisplayPort connector, ModeFromScratch()): there the restoration with the mode that Kodi sets
   // next goes out so too, one bring-up of the head and the link in the new mode; in place, the TV
   // took no change of the rate there (issue #4)
+  // (Hades: also after a new window, with the first frame of it, for a mode of another size:
+  // CModeChangeHold::DVRestoreInNewWindow(). The decision: NVIDIA_DUAL_MODE::RestoreRestarts(),
+  // which a test builds on the host.)
   const bool fromScratch = withMode && state.CapturedLinkFromScratch() && ModeFromScratch();
-  if (valid && restore && (!withMode || fromScratch) && drm->IsActive() &&
-      state.CapturedBackend() == CDVBridgeState::Backend::NVIDIA)
+  if (valid && restore &&
+      NVIDIA_DUAL_MODE::RestoreRestarts(withMode, fromScratch, drm->IsActive(),
+                                        state.CapturedBackend() == CDVBridgeState::Backend::NVIDIA))
   {
     drm->SetActive(false);
     const bool off = drm->FlipPageTransactional(stage(true) ? bo : nullptr, true);
@@ -2463,10 +2467,27 @@ bool CWinSystemGbm::DVModeChangeJoins(const CDVBridgeState& state, const RESOLUT
   // (two changes of the display). In the commit of that mode, the display changes once.
   if (!state.Captured())
     return false;
+  // Hades: ... and a change of another window size where every change of mode goes out with the
+  // head turned off and on, after its window is made (DVRestoreInNewWindow())
+  return CModeChangeHold::DVRestoreGoesWithMode(DVRestoreChangeOf(state, res));
+}
+
+bool CWinSystemGbm::DVRestoreInNewWindow(const CDVBridgeState& state,
+                                         const RESOLUTION_INFO& res) const
+{
+  return state.Captured() && CModeChangeHold::DVRestoreInNewWindow(DVRestoreChangeOf(state, res));
+}
+
+CModeChangeHold::Change CWinSystemGbm::DVRestoreChangeOf(const CDVBridgeState& state,
+                                                         const RESOLUTION_INFO& res) const
+{
   CModeChangeHold::Change change = ModeChangeOf(res);
   // (the state of the bridge that the caller has, which is the one captured)
   change.captured = true;
-  return CModeChangeHold::DVRestoreJoins(change);
+  // (Hades: ... whose link starts from scratch only where it did for native output: what
+  // FlipDVBridgePage() turns the head off and on for)
+  change.linkFromScratch = change.linkFromScratch && state.CapturedLinkFromScratch();
+  return change;
 }
 
 bool CWinSystemGbm::ModeAfterVideo(RESOLUTION_INFO& res) const

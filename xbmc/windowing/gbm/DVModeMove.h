@@ -59,7 +59,9 @@ public:
     bool captured = false; //!< native output has the output
     bool transportLive = false; //!< ... and carries the transport
     bool disabled = false; //!< native output is disabled after a failure
-    bool joins = false; //!< DVModeChangeJoins(): another mode of the window, on, not 3D
+    //! DVModeChangeJoins(): another mode of the window, on, not 3D (Hades: or of a new window,
+    //! where the link starts from scratch: no move there)
+    bool joins = false;
     bool transportMode = false; //!< the new mode carries the transport, at a rate taken
     bool rendererNative = false; //!< a renderer draws natively now
     bool endWaits = false; //!< the end of the video before waits for a change of mode

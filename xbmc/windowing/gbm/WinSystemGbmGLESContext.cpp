@@ -324,6 +324,13 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
   // CDVStartSignal: the player stopped, and Kodi sets the mode of the GUI)
   // (Hades: also the menus in Dolby Vision, for a mode they cannot go on into or a video that does not
   // go out natively: CDVModeMove::Moves())
+  // Hades: ... and where res needs a window of another size, on a connector where every change of
+  // mode goes out with the head turned off and on (a dual-mode DisplayPort connector of nvidia-drm,
+  // issue #4): the restoration waits for that window, and goes out with its first frame in the
+  // commits that turn the head off with the new mode and on again (RestoreDVInNewWindow(), below).
+  // Made on its own here, it turned the head off and on in the mode of the video, and the change
+  // of mode turned it off and on again (CModeChangeHold::DVRestoreInNewWindow()).
+  bool restoreInNewWindow = false;
   if ((m_dvEndDeferred || m_dvMovePending || m_dvStartWaits || m_dvMenus) &&
       DVModeChangeJoins(m_dvState, res))
   {
@@ -339,7 +346,13 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
     OnLostDevice();
     m_displayLostSent = true;
     before = m_DRM->GetSelectedMode();
-    if (m_DRM->SetMode(res))
+    restoreInNewWindow = DVRestoreInNewWindow(m_dvState, res);
+    if (restoreInNewWindow)
+    {
+      // (the flip of the last transport frame, before the window of its buffers goes)
+      WaitDVBridgeFlip();
+    }
+    else if (m_DRM->SetMode(res))
     {
       // (Hades: the depth of the link for what this mode will carry goes with the restoration:
       // LinkDepth.h)
@@ -357,7 +370,7 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
                               "new mode");
     }
   }
-  if (!EndDVBridge())
+  if (!restoreInNewWindow && !EndDVBridge())
   {
     m_displayLostSent = false;
     if (before)
@@ -377,7 +390,9 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
   // Hades: the change of mode for a video that goes out natively goes out now, with the Dolby
   // Vision signal set up for it, before its first picture and before the player's clock starts
   // (CDVStartSignal). Where it cannot, it is held as below, as before.
-  if (!heldEnd && DVStartSignal(res))
+  // (Hades: neither this nor the hold below takes a change of another window size, nor one whose
+  // link starts from scratch: CModeChangeHold::Possible(), StartHolds())
+  if (!heldEnd && !restoreInNewWindow && DVStartSignal(res))
   {
     CRenderSystemGLES::ResetRenderSystem(res.iWidth, res.iHeight);
     return true;
@@ -388,7 +403,7 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
   // signalling of the video before, which waited for this change (heldEnd): that goes out now,
   // before anything of the next video is set up on it (native Dolby Vision keeps, to put them
   // back, the properties that are on the screen when it starts).
-  if (!heldEnd && HoldsModeForVideo(res) && HoldModeChange(res))
+  if (!heldEnd && !restoreInNewWindow && HoldsModeForVideo(res) && HoldModeChange(res))
   {
     CRenderSystemGLES::ResetRenderSystem(res.iWidth, res.iHeight);
     return true;
@@ -403,13 +418,29 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
   {
     CLog::Log(LOGDEBUG, "CWinSystemGbmGLESContext::{} - resolution changed, creating a new window",
               __FUNCTION__);
-    if (!CreateNewWindow("", fullScreen, res) &&
-        StereoWindowFailed(res, "its window could not be made", plain))
+#ifdef HAVE_DVBRIDGE
+    // (Hades: the window of native output goes with it still captured: DestroyWindow() leaves the
+    // restoration to the new one, RestoreDVInNewWindow())
+    m_dvRestoreInNewWindow = restoreInNewWindow;
+#endif
+    const bool made = CreateNewWindow("", fullScreen, res);
+#ifdef HAVE_DVBRIDGE
+    m_dvRestoreInNewWindow = false;
+#endif
+    if (!made && StereoWindowFailed(res, "its window could not be made", plain))
     {
       output = &plain;
       CreateNewWindow("", fullScreen, plain);
     }
   }
+#ifdef HAVE_DVBRIDGE
+  // Hades: native Dolby Vision left with the change of mode, after its new window (above)
+  if (restoreInNewWindow && !RestoreDVInNewWindow(res))
+  {
+    CRenderSystemGLES::ResetRenderSystem(res.iWidth, res.iHeight);
+    return false;
+  }
+#endif
 
   if (!m_eglContext.TrySwapBuffers())
   {
@@ -422,6 +453,43 @@ bool CWinSystemGbmGLESContext::SetFullScreen(bool fullScreen,
 
   return true;
 }
+
+#ifdef HAVE_DVBRIDGE
+bool CWinSystemGbmGLESContext::RestoreDVInNewWindow(const RESOLUTION_INFO& res)
+{
+  // The window is the one of res, and its mode is selected (CreateNewWindow()): the restoration
+  // goes out with its first frame, black, in that mode, the head turned off with it and on again
+  // (FlipDVBridgePage(), withMode; NVIDIA_DUAL_MODE::RestoreRestarts()). The change of mode after
+  // it (CWinSystemGbm::SetFullScreen()) finds that mode on the output, and goes out in place.
+  // (Hades: the depth of the link for what this mode will carry goes with it: LinkDepth.h)
+  m_linkNextContent = LinkContentOfMode(res);
+  const bool joined = EndDVBridge(true, true);
+  m_linkNextContent.reset();
+  if (joined)
+  {
+    // (in another mode the link may carry another depth and format: asked again, as after the
+    // restoration with a mode of the same window)
+    ResetOutputDepth();
+    CLog::Log(LOGINFO,
+              "DVBridge: native Dolby Vision output left with the change of mode to {}x{} @ "
+              "{:.3f} Hz, after its new window ({}x{}) was made: the output changes once for both",
+              res.iScreenWidth, res.iScreenHeight, res.fRefreshRate, res.iWidth, res.iHeight);
+    return true;
+  }
+  CLog::Log(LOGWARNING, "DVBridge: leaving native Dolby Vision with the change of mode, after its "
+                        "new window, did not go through; the ordinary output is restored on its "
+                        "own, in the new mode");
+  if (EndDVBridge())
+  {
+    ResetOutputDepth();
+    return true;
+  }
+  // The window is the new one, and nothing of the ordinary output goes out while native output has
+  // the output: the restoration is tried again once a second, in this mode (PresentRender())
+  m_displayLostSent = false;
+  return false;
+}
+#endif
 
 void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
 {
@@ -5742,7 +5810,9 @@ bool CWinSystemGbmGLESContext::DestroyWindow()
   // A restoration that waits for the change of mode after a video, or that has failed so far, is
   // made while the window is still there: Kodi can stop (quit, restart, power off) without a
   // change of mode, and its window goes before its window system, whose end restores too late.
-  if (m_dvState.Captured())
+  // (Hades: not where SetFullScreen() makes it after the new window, with the change of mode:
+  // RestoreDVInNewWindow())
+  if (m_dvState.Captured() && !m_dvRestoreInNewWindow)
     EndDVBridge(false);
   // Hades: nothing waits for a window that goes (the next commit is of another one)
   if (m_modeHold.Cancel())

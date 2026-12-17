@@ -96,4 +96,18 @@ inline bool ModeChangeRestarts(std::string_view type, std::optional<uint64_t> du
 {
   return setting && active && otherTiming && LinkFromScratch(type, dualModeTmds);
 }
+
+/*!
+ * Hades: whether the restoration of the ordinary output after native Dolby Vision turns the head
+ * off and on (CWinSystemGbm::FlipDVBridgePage(); nvidia, the backend that was captured; active, the
+ * output meant to be on). On its own, in the mode on the output, it does. With the mode that Kodi
+ * sets next (withMode) only where every change of mode does (fromScratch: the link started from
+ * scratch for native output, and a change of mode restarts it, CWinSystemGbm::ModeFromScratch());
+ * elsewhere that restoration goes out in place, in one commit with the mode: that mode is another
+ * one, so the head is set from scratch anyway.
+ */
+inline bool RestoreRestarts(bool withMode, bool fromScratch, bool active, bool nvidia)
+{
+  return nvidia && active && (!withMode || fromScratch);
+}
 } // namespace NVIDIA_DUAL_MODE
