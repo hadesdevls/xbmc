@@ -44,6 +44,7 @@ set(SOURCES ActorProtocol.cpp
             LabelFormatter.cpp
             LangCodeExpander.cpp
             LanguageTag.cpp
+            LanguageVariety.cpp
             LegacyPathTranslation.cpp
             Locale.cpp
             log.cpp
@@ -147,6 +148,7 @@ set(HEADERS ActorProtocol.h
             LabelFormatter.h
             LangCodeExpander.h
             LanguageTag.h
+            LanguageVariety.h
             LegacyPathTranslation.h
             LibraryHdr.h
             Locale.h

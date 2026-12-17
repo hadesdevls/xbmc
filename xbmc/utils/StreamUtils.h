@@ -10,6 +10,7 @@
 
 #include "cores/VideoPlayer/Interface/StreamInfo.h"
 #include "utils/LanguageTag.h"
+#include "utils/LanguageVariety.h"
 
 #include <cstdint>
 #include <string>
@@ -47,11 +48,36 @@ public:
     bool preferStereo{false};
 
     /*!
+     * \brief Hades: the variety of the wanted language that goes first among streams in it
+     *        (castellano or latino...): UNKNOWN when none is wanted. See WantedVariety().
+     */
+    KODI::UTILS::LanguageVariety variety{KODI::UTILS::LanguageVariety::UNKNOWN};
+
+    /*!
      * \brief Read the settings as they currently stand.
      * \note preferStereo is not a setting and is left false. The player sets it afterwards.
      */
     static AudioPreferences Current();
   };
+
+  /*!
+   * \brief Hades: the variety of a language that is wanted for streams in it, from the setting
+   *        "Variety of Spanish, Portuguese, French and Chinese" (locale.languagevariety); when it
+   *        is Automatic, from the region of the preferred language (Spanish (Mexico): Latin
+   *        America) and, for the language of the interface, from its region.
+   * \param preferred the language the streams are wanted in (the audio or the subtitle setting)
+   * \return UNKNOWN when nothing says a variety, or the preferred language has none here
+   */
+  static KODI::UTILS::LanguageVariety WantedVariety(const KODI::UTILS::CLanguageTag& preferred);
+
+  /*!
+   * \brief Hades: the same, from what the settings say (WantedVariety() reads them): the value of
+   *        the setting, the language of the interface and the region set for it
+   */
+  static KODI::UTILS::LanguageVariety WantedVarietyFrom(const KODI::UTILS::CLanguageTag& preferred,
+                                                        std::string_view setting,
+                                                        std::string_view uiLocale,
+                                                        std::string_view uiRegion);
 
   /*!
    * \brief One audio stream
@@ -64,13 +90,16 @@ public:
     std::string_view codec;
     int channels{0};
     StreamFlags flags{StreamFlags::FLAG_NONE};
+    //! Hades: the title of the stream, where it may say its variety ("Latino"); may be empty
+    std::string_view name{};
   };
 
   /*!
    * \brief Compare two audio streams the way playback picks the stream it starts on.
    *
    * The tiers, in order: the wanted language (or the original flag when that is the
-   * preference), the hearing and visual impaired flags, the default flag when the user asked
+   * preference), the wanted variety of that language (Hades: castellano or latino, where one is
+   * wanted), the hearing and visual impaired flags, the default flag when the user asked
    * for it, a stereo layout, technical quality, and finally the default flag as a tiebreak.
    *
    * \param lh The first stream
