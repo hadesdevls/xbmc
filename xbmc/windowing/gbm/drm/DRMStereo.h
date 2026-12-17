@@ -289,6 +289,14 @@ struct Allowed
   //! whole pictures side by side is as wide as a 2160p mode, which Kodi then chooses, and
   //! frame packing is of 1080p.
   bool otherSize{true};
+  //! The rate of the pictures that are shown, in pictures a second, where it is known (a video
+  //! plays); 0 where it is not. See Choose(), for a 3D mode at twice the refresh rate.
+  double pictureRate{0.0};
+  //! A 3D mode at twice the refresh rate that Kodi chose may be taken (Choose()): as Kodi's own
+  //! choice of a mode for a video takes one, always without a whitelist of modes, and with one
+  //! where it allows double refresh rates. With a whitelist, only the timing of a 2D mode that
+  //! the whitelist has (Offer::whitelisted).
+  bool doubleRate{true};
 };
 
 /*!
@@ -305,45 +313,21 @@ struct Choice
   bool operator==(const Choice&) const = default;
 };
 
-/*!
- * \brief Chooses the output for what Kodi draws
- * \param offers what the display offers (Offers())
- * \param base the index of the 2D mode that Kodi chose, by its own rules, for what it shows
- * \param arrangement how Kodi draws the two eyes
- *
- * The refresh rate is the one of the mode that Kodi chose, always: nothing here changes the
- * cadence.
- *
- * - Frame packing, when the eyes are drawn one above the other: each eye keeps all of its
- *   lines. With the timing that Kodi chose or, where another size may be taken, with the
- *   largest timing of that refresh rate that the display takes frame packed (HDMI has it for
- *   1080p at 24 Hz and for 720p at 50 and 60 Hz: a 3D display that shows a 2160p desktop takes
- *   3D films at 1080p).
- * - Else the half layout that is drawn, with the timing that Kodi chose or, where another size
- *   may be taken, with the largest timing of that refresh rate, not larger than the one Kodi
- *   chose, that the display takes in that layout. By a mode where the driver has one, else by
- *   the InfoFrame.
- * - Else nothing: the 2D mode, in which the display shows the two halves as they are and is
- *   switched to 3D by hand, as it always was.
- *
- * A timing of another size is never one of fewer lines than a 3D film has (1080), unless the
- * mode that Kodi chose has fewer itself: the 720p that HDMI has at 50 and 60 Hz would take
- * lines from a picture that is shown at 1080p or 2160p, where sending the two halves as they
- * are takes none. (What the picture itself has is not known here.)
- */
-inline Choice Choose(std::span<const Offer> offers,
-                     int base,
-                     Arrangement arrangement,
-                     const Allowed& allowed)
+namespace DETAIL
 {
-  const auto found =
-      std::ranges::find_if(offers, [base](const Offer& offer) { return offer.base == base; });
-  if (base < 0 || found == offers.end())
-    return {};
-  const Offer& own = *found;
-
-  const auto sameRate = [&own](const Offer& offer)
-  { return offer.interlaced == own.interlaced && std::fabs(offer.refresh - own.refresh) < 0.01; };
+/*!
+ * \brief The choice among the timings of one refresh rate (see Choose())
+ * \param own the 2D mode that Kodi chose
+ * \param rate the refresh rate of own, or twice it
+ */
+inline Choice ChooseAtRate(std::span<const Offer> offers,
+                           const Offer& own,
+                           double rate,
+                           Arrangement arrangement,
+                           const Allowed& allowed)
+{
+  const auto sameRate = [&own, rate](const Offer& offer)
+  { return offer.interlaced == own.interlaced && std::fabs(offer.refresh - rate) < 0.01; };
   const auto area = [](const Offer& offer) { return offer.width * offer.height; };
   const auto enoughLines = [&own](const Offer& offer)
   {
@@ -354,10 +338,28 @@ inline Choice Choose(std::span<const Offer> offers,
   const auto otherSize = [&allowed](const Offer& offer)
   { return allowed.otherSize || offer.whitelisted; };
 
+  // The timing of the size of Kodi's mode at that rate: Kodi's mode itself or, at twice its
+  // rate, the 2D mode of that size there, which is another mode (of the whitelist, where there
+  // is one)
+  const Offer* first = &own;
+  if (!sameRate(own))
+  {
+    first = nullptr;
+    for (const Offer& offer : offers)
+    {
+      if (sameRate(offer) && offer.width == own.width && offer.height == own.height &&
+          otherSize(offer))
+      {
+        first = &offer;
+        break;
+      }
+    }
+  }
+
   if (arrangement == Arrangement::TOP_AND_BOTTOM && allowed.framePacking && !own.interlaced)
   {
-    if (own.framePacking >= 0)
-      return {Layout::FRAME_PACKING, own.base, own.framePacking, false};
+    if (first && first->framePacking >= 0)
+      return {Layout::FRAME_PACKING, first->base, first->framePacking, false};
 
     const Offer* best = nullptr;
     for (const Offer& offer : offers)
@@ -386,8 +388,11 @@ inline Choice Choose(std::span<const Offer> offers,
     return {};
   };
 
-  if (const Choice choice = half(own); choice.layout != Layout::NONE)
-    return choice;
+  if (first)
+  {
+    if (const Choice choice = half(*first); choice.layout != Layout::NONE)
+      return choice;
+  }
 
   const Offer* best = nullptr;
   for (const Offer& offer : offers)
@@ -400,6 +405,64 @@ inline Choice Choose(std::span<const Offer> offers,
     return half(*best);
 
   return {};
+}
+} // namespace DETAIL
+
+/*!
+ * \brief Chooses the output for what Kodi draws
+ * \param offers what the display offers (Offers())
+ * \param base the index of the 2D mode that Kodi chose, by its own rules, for what it shows
+ * \param arrangement how Kodi draws the two eyes
+ *
+ * The refresh rate is the one of the mode that Kodi chose, always: nothing here changes the
+ * cadence.
+ *
+ * - Frame packing, when the eyes are drawn one above the other: each eye keeps all of its
+ *   lines. With the timing that Kodi chose or, where another size may be taken, with the
+ *   largest timing of that refresh rate that the display takes frame packed (HDMI has it for
+ *   1080p at 24 Hz and for 720p at 50 and 60 Hz: a 3D display that shows a 2160p desktop takes
+ *   3D films at 1080p).
+ * - Else the half layout that is drawn, with the timing that Kodi chose or, where another size
+ *   may be taken, with the largest timing of that refresh rate, not larger than the one Kodi
+ *   chose, that the display takes in that layout. By a mode where the driver has one, else by
+ *   the InfoFrame.
+ * - Else nothing: the 2D mode, in which the display shows the two halves as they are and is
+ *   switched to 3D by hand, as it always was.
+ *
+ * A timing of another size is never one of fewer lines than a 3D film has (1080), unless the
+ * mode that Kodi chose has fewer itself: the 720p that HDMI has at 50 and 60 Hz would take
+ * lines from a picture that is shown at 1080p or 2160p, where sending the two halves as they
+ * are takes none. (What the picture itself has is not known here.)
+ *
+ * Only where none of that exists at the refresh rate that Kodi chose, and where that rate is
+ * the rate of the pictures (Allowed::pictureRate: the mode shows one picture a refresh), the
+ * same is looked for at exactly twice the refresh rate. Each picture is then shown twice, one
+ * refresh after the other, and nothing is made between them: the picture rate stays what it
+ * was, a 30p film at 60 Hz, a 25p one at 50 Hz. (HDMI makes no 3D layout mandatory at 1080p30
+ * or 1080p25, and 3D displays often take side-by-side (half) at 1080p60 and 1080p50.) Where
+ * the picture rate is not known, or is not the refresh rate of Kodi's mode, there is no such
+ * mode, as there is none where Allowed::doubleRate says no.
+ */
+inline Choice Choose(std::span<const Offer> offers,
+                     int base,
+                     Arrangement arrangement,
+                     const Allowed& allowed)
+{
+  const auto found =
+      std::ranges::find_if(offers, [base](const Offer& offer) { return offer.base == base; });
+  if (base < 0 || found == offers.end())
+    return {};
+  const Offer& own = *found;
+
+  if (const Choice choice = DETAIL::ChooseAtRate(offers, own, own.refresh, arrangement, allowed);
+      choice.layout != Layout::NONE)
+    return choice;
+
+  // Twice the refresh rate, each picture shown twice: only where Kodi's mode shows one picture
+  // a refresh (a picture rate that is not known, 0, is never that)
+  if (!allowed.doubleRate || std::fabs(allowed.pictureRate - own.refresh) >= 0.01)
+    return {};
+  return DETAIL::ChooseAtRate(offers, own, 2.0 * own.refresh, arrangement, allowed);
 }
 
 /*!
