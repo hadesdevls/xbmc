@@ -25,7 +25,7 @@
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "DVAhead.h"
 #include "DVEngineSettings.h"
-#include "DVGuiRound.h"
+#include "DVGuiLevel.h"
 #include "DVModeMove.h"
 #include "DVPathChoice.h"
 #include "DVPresentStall.h"
@@ -519,11 +519,15 @@ private:
     int step = 0; //!< the fidelity step-down level it was drawn at (see DVStepLevel())
     //! Hades: ... and the levels that changed anything for it, once it was drawn (DVStepFrame)
     unsigned int ladder = 0;
-    //! Hades: the frame had GUI elements, its picture is one that the simplified rounding under
-    //! the GUI can draw (CDVGuiRound) and did not stand still: its time is one that the decision
-    //! of that rounding takes ...
+    //! Hades: the frame had GUI elements, its picture is one that the bridge can draw above level 0
+    //! of the conversion under the GUI (CDVGuiLevel), up to top, and did not stand still: its time
+    //! is one that the decision of that level takes ...
     bool gui = false;
-    bool rounded = false; //!< ... and it was drawn with that rounding
+    int top = 0;
+    int drawn = 0; //!< ... the level it was drawn at (told once it is packed)
+    //! ... and the pace it was presented at (told once it is presented: paced)
+    CDVStepDown::Pace pace = CDVStepDown::Pace::PENDING;
+    bool paced = false;
     //! the frame had no GUI elements (subtitles or not), and its picture did not stand still
     bool guiFree = false;
   };
@@ -659,10 +663,10 @@ private:
     //! transport it went out in): what it counts for (CDVStepDown::Presented())
     unsigned int ladder = 0;
     bool measured = false; //!< without GUI elements, its picture not standing still
-    //! Hades: with GUI elements, as DVGpuTimer::gui, and with that rounding (rounded): what
-    //! CDVGuiRound::Presented() is told
+    //! Hades: with GUI elements, as DVGpuTimer::gui, and the level of the conversion under the GUI
+    //! it was drawn at: what CDVGuiLevel::Presented() is told
     bool gui = false;
-    bool rounded = false;
+    int drawn = 0;
   };
   DVStepFrame m_dvStepFrame; //!< the frame prepared this pass
   DVStepFrame m_dvStepFlipFrame; //!< the last one presented a frame ahead, whose flip is to come
@@ -674,14 +678,18 @@ private:
   void DVStepReport(const CDVStepDown::Step& step, bool layered, uint64_t format);
   //! Keep what has been found of the levels for later sessions
   void DVStepRemember();
-  //! Hades: whether the pixels drawn over a profile 5 picture in frames with GUI elements are
-  //! converted with the simplified rounding (CDVGuiRound), by picture format, step-down level and
-  //! refresh period, where Kodi chooses the fidelity (as m_dvStep). Kept across videos.
-  CDVGuiRound m_dvGuiRound;
-  //! The last frame packed was drawn with it (for the player information)
-  bool m_dvGuiRounded = false;
-  //! Log a change of it, for the frames of that format and level
-  void DVGuiRoundReport(const CDVGuiRound::Step& step, uint64_t format, int level);
+  //! Hades: the level of the conversion of the pixels drawn over a profile 5 picture in frames with
+  //! GUI elements (CDVGuiLevel), by picture format, step-down level and refresh period, where Kodi
+  //! chooses the fidelity (as m_dvStep). Kept across videos; its targets are freed when no format
+  //! is above level 0, and when native output ends.
+  CDVGuiLevel m_dvGuiLevel;
+  //! The level the last frame packed was drawn at (for the player information)
+  int m_dvGuiDrawn = 0;
+  //! Log a change of it, for the frames of that format and step-down level
+  void DVGuiLevelReport(const CDVGuiLevel::Step& step, uint64_t format, int level);
+  //! The timer of the frame packed this pass (-1: none), which is told the pace it is presented at
+  int m_dvGpuTimerFrame = -1;
+  void DVGpuTimerPaced(CDVStepDown::Pace pace);
   //! How the last frame without GUI elements of this native output was drawn: directly (1),
   //! composed (0), none yet (-1). For the player information, which is a GUI element itself:
   //! the frames with GUI elements are always composed
@@ -749,6 +757,7 @@ private:
                      bool comparing,
                      unsigned int ladder,
                      bool gui,
+                     int top,
                      bool guiFree);
   //! A frame was drawn whose GPU time is not known (see CDVPathChoice::Untimed())
   void DVPathUntimed(bool measured, bool layered, uint64_t load);
