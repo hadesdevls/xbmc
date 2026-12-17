@@ -13,13 +13,12 @@
 #include "utils/log.h"
 
 #include <algorithm>
-#include <cassert>
 #include <chrono>
 #include <mutex>
 #include <numeric>
-#include <optional>
 #include <stdexcept>
 #include <thread>
+#include <utility>
 
 using namespace std::chrono_literals;
 
@@ -107,70 +106,105 @@ void CJobManager::CancelJobs()
   std::unique_lock lock(m_section);
   m_running = false;
 
+  // All are taken before any callback is called, as a callback of one may be what another waits for
+  std::vector<Notifications::iterator> aborted;
+
   // clear any pending jobs
-  for (unsigned int priority = CJob::PRIORITY_LOW_PAUSABLE; priority <= CJob::PRIORITY_DEDICATED;
-       ++priority)
+  for (auto& queue : m_jobQueue)
   {
-    std::ranges::for_each(m_jobQueue[priority],
-                          [](CWorkItem& wi)
-                          {
-                            for (auto* callback : wi.GetCallbacks())
-                              callback->OnJobAbort(wi.GetId(), wi.GetJob());
-                            wi.FreeJob();
-                          });
-    m_jobQueue[priority].clear();
+    for (auto& wi : queue)
+      aborted.emplace_back(m_notifications.insert(m_notifications.end(), {std::move(wi)}));
+    queue.clear();
   }
 
   // cancel any callbacks on jobs still processing
-  std::ranges::for_each(m_processing,
-                        [](CWorkItem& wi)
-                        {
-                          for (auto* callback : wi.GetCallbacks())
-                            callback->OnJobAbort(wi.GetId(), wi.GetJob());
-                          wi.Cancel();
-                        });
+  for (auto& wi : m_processing)
+  {
+    aborted.emplace_back(m_notifications.insert(m_notifications.end(), {wi}));
+    wi.Cancel();
+  }
+
+  for (const auto& notification : aborted)
+  {
+    // the notification holds the job for as long as its callbacks are called
+    Notify(lock, notification,
+           [id = notification->item.GetId(), job = notification->item.GetJob()](
+               IJobCallback* callback) { callback->OnJobAbort(id, job); });
+  }
 
   // tell our workers to finish
+  static constexpr auto TIME_TO_LOG{5s};
+  const auto start{std::chrono::steady_clock::now()};
+  bool logged{false};
   while (!m_workers.empty())
   {
+    if (!logged && std::chrono::steady_clock::now() - start >= TIME_TO_LOG)
+    {
+      LogUnfinishedJobs();
+      logged = true;
+    }
     lock.unlock();
     m_jobEvent.Set();
     std::this_thread::yield(); // yield after setting the event to give the workers some time to die
     lock.lock();
   }
+
+  if (logged)
+    CLog::LogF(LOGINFO, "All jobs have ended");
+}
+
+void CJobManager::LogUnfinishedJobs() const
+{
+  for (const auto& wi : m_processing)
+    CLog::LogF(LOGWARNING, "Still waiting for job {} ('{}')", wi.GetId(), wi.GetJob()->GetType());
+
+  for (const auto& notification : m_notifications)
+  {
+    if (notification.active)
+      CLog::LogF(LOGWARNING, "Still waiting for a callback of job {} ('{}')",
+                 notification.item.GetId(), notification.item.GetJob()->GetType());
+  }
 }
 
 unsigned int CJobManager::AddJob(CJob* job, IJobCallback* callback, CJob::PRIORITY priority)
 {
+  return AddJob(std::shared_ptr<CJob>(job), callback, priority, Duplicates::MERGE);
+}
+
+unsigned int CJobManager::AddJob(std::shared_ptr<CJob> job,
+                                 IJobCallback* callback,
+                                 CJob::PRIORITY priority,
+                                 Duplicates duplicates)
+{
   std::unique_lock lock(m_section);
 
   if (!m_running)
-  {
-    delete job;
     return 0;
-  }
 
-  // Check if we have this job already in the queue - if so, add callback to existing job
-  auto it = std::ranges::find_if(m_jobQueue[priority],
-                                 [job](const CWorkItem& wi) { return wi.GetJob()->Equals(job); });
-  if (it != m_jobQueue[priority].end())
+  if (duplicates == Duplicates::MERGE)
   {
-    it->AddCallback(callback);
-    delete job;
-    return it->GetId();
-  }
+    const auto isSame = [&job](const CWorkItem& wi)
+    { return !wi.WasToldToStop() && wi.GetJob()->Equals(job.get()); };
 
-  // Check if an equal job is already processing - if so, add callback to it.
-  // Note: Jobs that have moved to completion phase (removed from m_processing)
-  // won't be found here, causing a new job to be created. This is intentional -
-  // the completing job's results are about to be delivered to existing callbacks.
-  auto procIt = std::ranges::find_if(m_processing, [job](const CWorkItem& wi)
-                                     { return wi.GetJob()->Equals(job); });
-  if (procIt != m_processing.end())
-  {
-    procIt->AddCallback(callback);
-    delete job;
-    return procIt->GetId();
+    // Check if we have this job already in the queue - if so, add callback to existing job
+    const auto it = std::ranges::find_if(m_jobQueue[priority], isSame);
+    if (it != m_jobQueue[priority].end())
+    {
+      it->AddCallback(callback);
+      return it->GetId();
+    }
+
+    // Check if an equal job is already processing - if so, add callback to it.
+    // Note: Jobs that have moved to completion phase (removed from m_processing)
+    // won't be found here, causing a new job to be created. This is intentional -
+    // the completing job's results are about to be delivered to existing callbacks.
+    // One that was cancelled, but has not been told yet, is as good as any other.
+    const auto procIt = std::ranges::find_if(m_processing, isSame);
+    if (procIt != m_processing.end())
+    {
+      procIt->AddCallback(callback);
+      return procIt->GetId();
+    }
   }
 
   // increment the job counter, ensuring 0 (invalid job) is never hit
@@ -179,36 +213,146 @@ unsigned int CJobManager::AddJob(CJob* job, IJobCallback* callback, CJob::PRIORI
     m_jobCounter++;
 
   // create a work item for this job
-  CWorkItem work(job, m_jobCounter, priority, callback);
-  m_jobQueue[priority].emplace_back(work);
+  const unsigned int id{m_jobCounter};
+  m_jobQueue[priority].emplace_back(std::move(job), id, priority, callback);
 
   StartWorkers(priority);
-  return work.GetId();
+  return id;
 }
 
 void CJobManager::CancelJob(unsigned int jobID)
 {
+  std::vector<CWorkItem> cancelled; // before the lock, as jobs aren't destroyed with it held
   std::unique_lock lock(m_section);
 
+  const auto hasId = [jobID](const auto& wi) { return wi.GetId() == jobID; };
+
   // check whether we have this job in the queue
-  for (unsigned int priority = CJob::PRIORITY_LOW_PAUSABLE; priority <= CJob::PRIORITY_DEDICATED;
-       ++priority)
+  for (auto& queue : m_jobQueue)
   {
-    const auto i = std::ranges::find_if(m_jobQueue[priority],
-                                        [jobID](const auto& wi) { return wi.GetId() == jobID; });
-    if (i != m_jobQueue[priority].cend())
+    const auto i = std::ranges::find_if(queue, hasId);
+    if (i != queue.end())
     {
-      CWorkItem item(std::move(*i));
-      m_jobQueue[priority].erase(i);
-      item.FreeJob();
+      cancelled.emplace_back(std::move(*i));
+      queue.erase(i);
       return;
     }
   }
   // or if we're processing it
-  const auto it =
-      std::ranges::find_if(m_processing, [jobID](const auto& wi) { return wi.GetId() == jobID; });
-  if (it != m_processing.cend())
+  const auto it = std::ranges::find_if(m_processing, hasId);
+  if (it != m_processing.end())
     it->Cancel(); // job is in progress, so only thing to do is to remove all callbacks
+
+  // and those that are about to be called
+  for (auto& notification : m_notifications)
+  {
+    if (notification.item.GetId() == jobID)
+      notification.item.Cancel();
+  }
+}
+
+void CJobManager::CancelJob(unsigned int jobID, const IJobCallback* callback)
+{
+  std::vector<CWorkItem> cancelled; // before the lock, as jobs aren't destroyed with it held
+  std::unique_lock lock(m_section);
+
+  const auto hasId = [jobID](const auto& wi) { return wi.GetId() == jobID; };
+
+  for (auto& queue : m_jobQueue)
+  {
+    const auto i = std::ranges::find_if(queue, hasId);
+    if (i != queue.end())
+    {
+      if (i->RemoveCallback(callback))
+      {
+        cancelled.emplace_back(std::move(*i));
+        queue.erase(i);
+      }
+      return;
+    }
+  }
+
+  const auto it = std::ranges::find_if(m_processing, hasId);
+  if (it != m_processing.end())
+    it->RemoveCallback(callback);
+
+  for (auto& notification : m_notifications)
+  {
+    if (notification.item.GetId() == jobID)
+      notification.item.RemoveCallback(callback);
+  }
+}
+
+void CJobManager::RemoveCallback(const IJobCallback* callback)
+{
+  std::vector<CWorkItem> cancelled; // before the lock, as jobs aren't destroyed with it held
+  std::unique_lock lock(m_section);
+
+  while (true)
+  {
+    for (auto& queue : m_jobQueue)
+    {
+      for (auto it = queue.begin(); it != queue.end();)
+      {
+        if (it->RemoveCallback(callback))
+        {
+          cancelled.emplace_back(std::move(*it));
+          it = queue.erase(it);
+        }
+        else
+          ++it;
+      }
+    }
+
+    for (auto& wi : m_processing)
+      wi.RemoveCallback(callback);
+
+    for (auto& notification : m_notifications)
+      notification.item.RemoveCallback(callback);
+
+    // A callback that forgets itself is on this thread. Any other may add a job of its own before
+    // it returns.
+    if (std::ranges::none_of(m_notifications,
+                             [callback](const CNotification& notification)
+                             {
+                               return notification.active == callback &&
+                                      notification.thread != std::this_thread::get_id();
+                             }))
+      return;
+
+    m_notified.wait(lock);
+  }
+}
+
+template<typename Call>
+void CJobManager::Notify(std::unique_lock<CCriticalSection>& lock,
+                         Notifications::iterator notification,
+                         Call call)
+{
+  while (IJobCallback* callback = notification->item.PopCallback())
+  {
+    notification->active = callback;
+    notification->thread = std::this_thread::get_id();
+    lock.unlock(); // leave section prior to call
+    try
+    {
+      call(callback);
+    }
+    catch (...)
+    {
+      CLog::LogF(LOGERROR, "Error processing job {}", notification->item.GetJob()->GetType());
+    }
+    lock.lock();
+    notification->active = nullptr;
+    m_notified.notifyAll();
+  }
+
+  // this may be the last to hold the job, which isn't destroyed with the lock held
+  Notifications done;
+  done.splice(done.end(), m_notifications, notification);
+  lock.unlock();
+  done.clear();
+  lock.lock();
 }
 
 void CJobManager::StartWorkers(CJob::PRIORITY priority)
@@ -262,16 +406,26 @@ CJob* CJobManager::PopJob()
     if (priority == CJob::PRIORITY_LOW_PAUSABLE && m_pauseJobs)
       continue;
 
-    if (!m_jobQueue[priority].empty() && CanStart(CJob::PRIORITY(priority)))
+    auto& queue{m_jobQueue[priority]};
+    if (!queue.empty() && CanStart(CJob::PRIORITY(priority)))
     {
-      // pop the job off the queue
-      const CWorkItem job{m_jobQueue[priority].front()};
-      m_jobQueue[priority].pop_front();
+      // the first whose work isn't being done already, by an equal job that was cancelled or that
+      // someone else asked for
+      const auto it{std::ranges::find_if(
+          queue,
+          [this](const CWorkItem& queued)
+          {
+            return std::ranges::none_of(m_processing, [&queued](const CWorkItem& processing)
+                                        { return processing.GetJob()->Equals(queued.GetJob()); });
+          })};
+      if (it == queue.end())
+        continue;
 
-      // add to the processing vector
-      m_processing.emplace_back(job);
-      job.GetJob()->SetProgressCallback(this);
-      return job.GetJob();
+      // add to the processing vector and take it off the queue
+      CJob* job{m_processing.emplace_back(std::move(*it)).GetJob()};
+      queue.erase(it);
+      job->SetProgressCallback(this);
+      return job;
     }
   }
   return nullptr;
@@ -344,92 +498,70 @@ CJob* CJobManager::GetNextJob()
   return PopJob();
 }
 
-bool CJobManager::OnJobProgress(unsigned int progress, unsigned int total, const CJob* job) const
+bool CJobManager::OnJobProgress(unsigned int progress, unsigned int total, const CJob* job)
 {
   std::unique_lock lock(m_section);
   // find the job in the processing queue, and check whether it's cancelled (no callbacks)
   const auto i = std::ranges::find_if(m_processing, JobFinder(job));
-  if (i != m_processing.cend())
+  if (i == m_processing.end())
+    return true; // couldn't find the job
+
+  if (i->GetCallbacks().empty())
   {
-    CWorkItem item(*i);
-    lock.unlock(); // leave section prior to call
-    if (!item.GetCallbacks().empty())
-    {
-      for (auto* callback : item.GetCallbacks())
-        callback->OnJobProgress(item.GetId(), progress, total, job);
-      return false;
-    }
+    i->SetToldToStop();
+    return true;
   }
-  return true; // couldn't find the job, or it's been cancelled
+
+  Notify(lock, m_notifications.insert(m_notifications.end(), {*i}),
+         [id = i->GetId(), progress, total, job](IJobCallback* callback)
+         { callback->OnJobProgress(id, progress, total, job); });
+  return false;
 }
 
 void CJobManager::OnJobComplete(bool success, CJob* job)
 {
-  std::optional<CWorkItem> item = [&, this]
+  std::unique_lock lock(m_section);
+  const auto i = std::ranges::find_if(m_processing, JobFinder(job));
+  if (i == m_processing.end())
+    return;
+
+  // Move work item out of m_processing to avoid iterator invalidation
+  // when another thread modifies m_processing during callback execution
+  const auto notification{
+      m_notifications.insert(m_notifications.end(), {std::move(*i), /*completion=*/true})};
+  m_processing.erase(i);
+
+  const unsigned int id{notification->item.GetId()};
+  const CJob::PRIORITY priority{notification->item.GetPriority()};
+  ++m_completing[priority];
+
+  // An equal job may have been waiting for the work of this one to be over. This worker can't say
+  // when it's going to be free to take it.
+  for (unsigned int queuePriority = CJob::PRIORITY_LOW_PAUSABLE;
+       queuePriority <= CJob::PRIORITY_DEDICATED; ++queuePriority)
   {
-    std::unique_lock lock(m_section);
-    std::optional<CWorkItem> item;
-    auto i = std::ranges::find_if(m_processing, JobFinder(job));
-    if (i != m_processing.end())
-    {
-      // Move work item out of m_processing to avoid iterator invalidation
-      // when another thread modifies m_processing during callback execution
-      item.emplace(std::move(*i));
-      m_processing.erase(i);
-      ++m_completing[item->GetPriority()];
-    }
-    return item;
-  }();
-
-  if (item.has_value())
-  {
-    if (!item->GetCallbacks().empty())
-    {
-      // We can safely hold a reference to the counter as we are the ones
-      // controlling the creation and deletion.
-      auto& counter = [&, this]() -> std::atomic<size_t>&
-      {
-        std::unique_lock lock(m_section);
-
-        assert(!m_pendingCallbacks.contains(job));
-
-        // Track pending callbacks so CJob::IsShared() can query the count.
-        // Last callback (count==1) doesn't need to copy since it's the sole owner.
-        return m_pendingCallbacks.insert_or_assign(job, item->GetCallbacks().size()).first->second;
-      }();
-
-      while (IJobCallback* callback = item->PopCallback())
-      {
-        try
-        {
-          callback->OnJobComplete(item->GetId(), success, job);
-        }
-        catch (...)
-        {
-          CLog::LogF(LOGERROR, "Error processing job {}", job->GetType());
-        }
-        // Update pending count for next callback
-        counter = item->GetCallbacks().size();
-      }
-
-      {
-        std::unique_lock lock(m_section);
-        m_pendingCallbacks.erase(job);
-      }
-    }
-
-    item->FreeJob();
-
-    std::unique_lock lock(m_section);
-    --m_completing[item->GetPriority()];
+    if (std::ranges::any_of(m_jobQueue[queuePriority],
+                            [job](const CWorkItem& wi) { return job->Equals(wi.GetJob()); }))
+      StartWorkers(CJob::PRIORITY(queuePriority));
   }
+
+  Notify(lock, notification,
+         [id, success, job](IJobCallback* callback) { callback->OnJobComplete(id, success, job); });
+
+  --m_completing[priority];
 }
 
 size_t CJobManager::GetPendingCallbackCount(const CJob* job) const
 {
   std::unique_lock lock(m_section);
-  auto it = m_pendingCallbacks.find(job);
-  return it != m_pendingCallbacks.end() ? static_cast<size_t>(it->second) : 0;
+
+  // The last callback (count == 1) doesn't need to copy since it's the sole owner.
+  const auto it = std::ranges::find_if(
+      m_notifications, [job](const CNotification& notification)
+      { return notification.completion && notification.item.GetJob() == job; });
+  if (it == m_notifications.end())
+    return 0;
+  return it->item.GetCallbacks().size() + (it->active ? 1 : 0);
 }
 
 void CJobManager::RemoveWorker(const CJobWorker* worker)
