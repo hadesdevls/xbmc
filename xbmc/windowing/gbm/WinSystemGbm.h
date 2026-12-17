@@ -538,13 +538,20 @@ protected:
   //! ... and, in every mode set that Kodi makes, while "HDMI variable refresh rate (VRR)" is off
   //! (videoscreen.hadeshdmivrr): the staged value came from the setting (for the log)
   bool m_hdmiVrrOffBySetting = false;
+  //! ... the two settings of VRR as the menus last saw them ("HDMI variable refresh rate (VRR)" and
+  //! "Video at its own rate with VRR"): a change of them while the menus show goes out at once, with
+  //! a mode set of its own (CHdmiVrrOff::ModesetForSetting())
+  std::optional<std::pair<bool, int>> m_hdmiVrrSettingsSeen;
+  //! ... that mode set was asked for by such a change (for the log)
+  bool m_hdmiVrrOffForSetting = false;
   //! Hades: NV_HDMI_FRL_KEEP (FrlKeep.h): the modes of videos stay on HDMI FRL while the menus need
   //! it; staged in each commit with a mode set (StageFrlKeep()), what came of it said after the
   //! commit (FrlKeepCommitted()); not asked for while the menus go to a TMDS mode after a hang
   //! (m_frlKeepBlocked, set by CWinSystemGbmGLESContext::FallBackToTmdsMode())
   std::optional<uint64_t> m_frlKeepStaged;
   bool m_frlKeepModeset = false;
-  bool m_frlKeepBlocked = false;
+  //! (read on other threads as well)
+  std::atomic<bool> m_frlKeepBlocked{false};
   KODI::WINDOWING::GBM::FRL_KEEP::Why m_frlKeepWhy =
       KODI::WINDOWING::GBM::FRL_KEEP::Why::MENUS_FIT_TMDS;
   int64_t m_frlKeepMenusKHz = 0;
