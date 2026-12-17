@@ -378,7 +378,10 @@ bool CVideoThumbLoader::LoadItemLookup(CFileItem* pItem)
       // No tag or no details set, so extract them
       CLog::LogF(LOGDEBUG, "trying to extract filestream details from video file {}",
                  CURL::GetRedacted(pItem->GetPath()));
-      if (CDVDFileInfo::GetFileStreamDetails(pItem))
+      // Hades: a read of the file that does not come back is stopped, with the item, when the
+      // loader is (m_stopReads), and nothing of it is stored; the item is probed again when it is
+      // next loaded
+      if (CDVDFileInfo::GetFileStreamDetails(pItem, &m_stopReads))
       {
         CVideoInfoTag* info = pItem->GetVideoInfoTag();
         m_videoDatabase->BeginTransaction();
@@ -400,6 +403,11 @@ bool CVideoThumbLoader::LoadItemLookup(CFileItem* pItem)
         }
 
         m_videoDatabase->CommitTransaction();
+      }
+      else if (m_stopReads)
+      {
+        m_videoDatabase->Close();
+        return false;
       }
     }
   }
