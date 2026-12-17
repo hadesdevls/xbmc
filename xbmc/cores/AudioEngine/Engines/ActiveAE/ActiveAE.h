@@ -71,9 +71,9 @@ struct AudioSettings
   int silenceTimeoutMinutes;
   float mixSubLevel;
   bool lowLatencyMode;
-  //! Hades: passthrough (AC-3, E-AC-3, DTS, TrueHD) and decoded sound (PCM) are placed at their
-  //! start, measured as they go out, without averaging it first (audiooutput.hadesplacestart, off
-  //! by default)
+  //! Hades: decoded sound (PCM) is placed at its start, measured as it goes out, without averaging
+  //! it first (audiooutput.hadesplacestart, off by default); passthrough (AC-3, E-AC-3, DTS,
+  //! TrueHD) always is (CActiveAE::PlacesStart())
   bool placeStart{false};
   //! Hades: what decoded multichannel sound is encoded to for a display of stereo PCM
   //! (CActiveAE::DolbyForDisplay()); STREAM_TYPE_NULL, none
