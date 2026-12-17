@@ -335,9 +335,9 @@ private:
   std::chrono::steady_clock::time_point m_dvFirstFailedFrame;
   //! Hades: whether the frames that the kernel takes reach the display (their flips come)
   CDVPresentStall m_dvPresentStall;
-  //! ... told of a frame whose commit was taken (plain: it changed nothing but the picture); true
-  //! when native output was ended for it
-  bool DVPresentStalled(bool plain, double presentMs);
+  //! ... told of a frame whose commit was taken (plain: it changed nothing but the picture; ahead:
+  //! the commit did not wait for its flip); true when native output was ended for it
+  bool DVPresentStalled(bool plain, double presentMs, bool ahead);
   //! Presentation statistics of native Dolby Vision output, logged every 10 s and at the end.
   struct DVStats
   {
