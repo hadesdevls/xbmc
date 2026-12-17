@@ -133,7 +133,10 @@ public:
    * a Matroska file with exactly two HEVC tracks, one of the size of an enhancement layer of the
    * other, and no record that speaks against it, the pair is found unverified (Layers::verified):
    * it is one only if the first packets of the second track have an RPU, and the ones of the
-   * first track have none.
+   * first track have none. (Hades) So is a Matroska group the wrong way round, whose
+   * "enhancement" track is the larger one: libavformat takes the track with the record as the
+   * enhancement layer, and some files have the record on the base track alone (a one-track
+   * Dolby Vision file with a second HEVC track is grouped alike, and its packets refuse it).
    * \param program index of the program that plays; any other value: all streams play
    */
   static Layers Find(AVFormatContext* context, unsigned int program);
