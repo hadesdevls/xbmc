@@ -674,10 +674,18 @@ static bool chroma_shift(const struct pl_frame *f, float *sx, float *sy)
     return false;
 }
 
-/* Hades: a picture drawn at another size than its own */
+/* Hades: a picture drawn at another size than its own, or a part of it (its view) */
 static bool scaled(struct dvbridge_geometry g)
 {
-    return g.width != g.source_width || g.height != g.source_height;
+    return g.width != g.source_width || g.height != g.source_height ||
+           !dvbridge_geometry_whole(&g);
+}
+
+/* Hades: the view of a geometry for the packer: NULL for the whole picture */
+static const float *view_of(const struct dvbridge_geometry *g, float v[4])
+{
+    dvbridge_geometry_view(g, v);
+    return dvbridge_geometry_whole(g) ? NULL : v;
 }
 
 /* Hades: whether a picture goes out in the source transport: it is asked for, the composer of
@@ -691,15 +699,16 @@ static bool source_possible(struct dvbridge_renderer *r, const struct pl_frame *
     r->source_why = NULL;
     if (!r->source_wanted)
         return false;
-    float sx = 0.0f, sy = 0.0f;
+    float sx = 0.0f, sy = 0.0f, v[4];
     if (!r->source_packer)
         r->source_why = "the packer of the transport could not be made on this GPU";
     else if (r->legacy_composer)
         r->source_why = "the composer of ETSI GS CCM 001 is turned off";
     else if (scaled(g) && !dvbridge_source_can_scale(r->source_packer))
         r->source_why = "the passes that scale a picture could not be made on this GPU";
-    else if (scaled(g) && !dvbridge_source_scale_covers(g.source_width, g.source_height, NULL,
-                                                         g.width, g.height, &r->source_why))
+    else if (scaled(g) && !dvbridge_source_scale_covers(g.source_width, g.source_height,
+                                                         view_of(&g, v), g.width, g.height,
+                                                         &r->source_why))
         ; /* (source_why says why) */
     else if (!chroma_shift(source, &sx, &sy))
         r->source_why = "the picture has no chroma plane";
@@ -884,8 +893,9 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
     /* the rows of the bars are not composed: the packer writes them black without reading them,
      * and its filter reads at most 6 chroma rows beyond the active ones, which the composer
      * composes (dvbridge_source.h) */
-    if (active_rows && geometry.source_height == 2160 && !geometry.x && !geometry.y &&
-        geometry.width == 3840 && geometry.height == 2160 && (margins[2] || margins[3])) {
+    if (active_rows && !scaled(geometry) && geometry.source_height == 2160 && !geometry.x &&
+        !geometry.y && geometry.width == 3840 && geometry.height == 2160 &&
+        (margins[2] || margins[3])) {
         params.active_rows[0] = (int)margins[2];
         params.active_rows[1] = 2160 - (int)margins[3];
         r->early_mask = true;
@@ -906,11 +916,12 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
     /* Hades: a picture that is scaled is scaled here, in the composer's representation: its luma
      * at the size it is drawn at, and its rows of 4:2:2 chroma at that size, every one of them */
     unsigned luma = composed_luma;
+    float view[4];
     if (composed_luma && chroma && scaled(geometry)) {
         ok = dvbridge_source_scale(r->source_packer, &r->source_params, composed_luma, chroma,
-                                   geometry.source_width, geometry.source_height, NULL,
-                                   geometry.width, geometry.height, geometry.x, geometry.y,
-                                   margins, &luma);
+                                   geometry.source_width, geometry.source_height,
+                                   view_of(&geometry, view), geometry.width, geometry.height,
+                                   geometry.x, geometry.y, margins, &luma);
         r->pack_w = geometry.width;
         r->pack_h = geometry.height;
     } else
@@ -1048,6 +1059,13 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     image.profile = (struct pl_icc_profile){0};
     image.icc = NULL;
     image.lut = NULL;
+    /* Hades: the part of the picture drawn, where it is not all of it (zoom, a shift out of the
+     * raster, stretching: libplacebo scales that part to the place) */
+    if (!dvbridge_geometry_whole(&geometry)) {
+        float v[4];
+        dvbridge_geometry_view(&geometry, v);
+        image.crop = (pl_rect2df){v[0], v[1], v[2], v[3]};
+    }
     struct pl_frame target = {
         .num_planes = 1,
         .planes = {{.texture = packed ? packed : r->rgb, .flipped = packed && flip,
@@ -1088,7 +1106,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
         mask.pattern = r->ll_pattern;
     }
     /* Only a picture that is not scaled is one shader from its planes to the target. */
-    mask.early_mask = early && !mask.pattern &&
+    mask.early_mask = early && !mask.pattern && dvbridge_geometry_whole(&geometry) &&
                       geometry.source_width == 3840 && geometry.source_height == 2160 &&
                       !geometry.x && !geometry.y &&
                       geometry.width == 3840 && geometry.height == 2160 &&
@@ -2212,10 +2230,11 @@ bool dvbridge_render_direct_fits(const struct dvbridge_renderer *r, struct dvbri
 
 bool dvbridge_render_source_scales(const struct dvbridge_renderer *r, struct dvbridge_geometry g)
 {
+    float v[4];
     return r && r->source_wanted && r->source_packer && !r->legacy_composer && scaled(g) &&
            dvbridge_source_can_scale(r->source_packer) &&
-           dvbridge_source_scale_covers(g.source_width, g.source_height, NULL, g.width, g.height,
-                                        NULL);
+           dvbridge_source_scale_covers(g.source_width, g.source_height, view_of(&g, v), g.width,
+                                        g.height, NULL);
 }
 
 bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer *packer,

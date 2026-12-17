@@ -45,6 +45,10 @@ struct dvbridge_dv {
     uint64_t frames, changes;
     double last_pts;
     int source_w, source_h, dest_x, dest_y, dest_w, dest_h;
+    /* Hades: the part of the picture drawn there (dvbridge_geometry's view), where it is not the whole
+     * picture (has_view) */
+    bool has_view;
+    double view[4];
     bool fel_verified;
     unsigned compatibility_omissions;
     /* Hades: where the payload holds the count of its extension blocks, which follow it (0: no
@@ -135,16 +139,44 @@ static inline bool dvbridge_dv_readable(const AVDOVIMetadata *m, size_t bytes)
 }
 /* All scaling/letterboxing precedes transport packing. L5 describes the
  * final HDMI raster, not the dimensions of a cropped source file. */
-static inline bool dvbridge_dv_geometry(struct dvbridge_dv *d, int w, int h,
-                              int x, int y, int dw, int dh)
+static inline bool dvbridge_dv_geometry_view(struct dvbridge_dv *d, int w, int h,
+                              int x, int y, int dw, int dh, const float view[4])
 {
     DV_REFUSE(w > 0 && h > 0 && w <= 3840 && h <= 2160, "the picture is larger than 3840x2160");
     DV_REFUSE(dw > 0 && dh > 0 && x >= 0 && y >= 0 && x+dw <= 3840 && y+dh <= 2160,
               "the picture is drawn outside the 3840x2160 raster");
     DV_REFUSE(!(x & 1) && !(dw & 1), "the picture is drawn at an odd column or an odd width");
-    DV_REFUSE(fabs((double)dw*h/w - dh) <= 1.01, "the picture is not drawn at its own shape");
+    /* Hades: with a view (the part of the picture drawn: zoom, a shift out of the raster,
+     * stretching, pixels that are not square; dvbridge_geometry), that part is drawn at whatever
+     * shape it is drawn, and the active area is taken through it on each axis (dvbridge_dv_area()).
+     * Without one, the whole picture at its own shape, as before. */
+    const bool whole = !view || (view[0] == 0.0f && view[1] == 0.0f && view[2] == (float)w &&
+                                 view[3] == (float)h);
+    if (view)
+        DV_REFUSE(isfinite(view[0]) && isfinite(view[1]) && isfinite(view[2]) &&
+                  isfinite(view[3]) && view[0] >= 0.0f && view[1] >= 0.0f &&
+                  view[2] <= (float)w && view[3] <= (float)h && view[2] - view[0] >= 1.0f &&
+                  view[3] - view[1] >= 1.0f,
+                  "the part of the picture drawn is not within the picture");
+    else
+        DV_REFUSE(fabs((double)dw*h/w - dh) <= 1.01, "the picture is not drawn at its own shape");
+    for (int i = 0; i < 4 && !whole; ++i)
+        d->view[i] = (double)view[i];
+    d->has_view = !whole;
     d->source_w=w;d->source_h=h;d->dest_x=x;d->dest_y=y;d->dest_w=dw;d->dest_h=dh;
     return true;
+}
+static inline bool dvbridge_dv_geometry(struct dvbridge_dv *d, int w, int h,
+                              int x, int y, int dw, int dh)
+{
+    return dvbridge_dv_geometry_view(d, w, h, x, y, dw, dh, NULL);
+}
+/* Hades: an edge of the active area, at offset in the picture's samples from its first edge (left
+ * or top), on the raster through the view: in [0, size] of the place */
+static inline long dvbridge_dv_through_view(double offset, double v0, double v1, int size)
+{
+    const long at = lround((offset - v0) * size / (v1 - v0));
+    return at < 0 ? 0 : at > size ? size : at;
 }
 /* The level 5 offsets as offsets of the decoded picture, in the 3840x2160 raster: false when they
  * do not leave a picture. */
@@ -154,6 +186,15 @@ static inline bool dvbridge_dv_area(struct dvbridge_dv *d, unsigned l, unsigned 
     int w=d->source_w ? d->source_w : 3840, h=d->source_h ? d->source_h : 2160;
     int dw=d->dest_w ? d->dest_w : 3840, dh=d->dest_h ? d->dest_h : 2160;
     DV_REQUIRE(l < (unsigned)w && r < (unsigned)w-l && t < (unsigned)h && b < (unsigned)h-t);
+    /* Hades: through the part of the picture drawn, where it is not all of it: the edges of the
+     * active area beyond that part are those of its place */
+    if (d->has_view) {
+        v[0]=d->dest_x+dvbridge_dv_through_view(l, d->view[0], d->view[2], dw);
+        v[1]=3840-d->dest_x-dw+(dw-dvbridge_dv_through_view((double)w-r, d->view[0], d->view[2], dw));
+        v[2]=d->dest_y+dvbridge_dv_through_view(t, d->view[1], d->view[3], dh);
+        v[3]=2160-d->dest_y-dh+(dh-dvbridge_dv_through_view((double)h-b, d->view[1], d->view[3], dh));
+        return v[0]+v[1]<3840 && v[2]+v[3]<2160;
+    }
     v[0]=d->dest_x+lround((double)l*dw/w);
     v[1]=3840-d->dest_x-dw+lround((double)r*dw/w);
     v[2]=d->dest_y+lround((double)t*dh/h);
@@ -210,6 +251,13 @@ static inline bool dvbridge_dv_margins(struct dvbridge_dv *d, unsigned l, unsign
             const double left = fmax(0.0, offsets[i] - removed[i / 2]); /* in the master */
             const double scale = i < 2 ? (double)dw / w : (double)dh / h;
             m[i] = (unsigned)lround(left / s * scale);
+            /* Hades: through the part of the picture drawn (see dvbridge_dv_area()) */
+            if (d->has_view) {
+                const double at = left / s, v0 = d->view[i < 2 ? 0 : 1], v1 = d->view[i < 2 ? 2 : 3];
+                const int size = i < 2 ? dw : dh, full = i < 2 ? w : h;
+                m[i] = (unsigned)(i % 2 == 0 ? dvbridge_dv_through_view(at, v0, v1, size)
+                                             : size - dvbridge_dv_through_view(full - at, v0, v1, size));
+            }
         }
         m[0] += d->dest_x;
         m[1] += 3840 - d->dest_x - dw;

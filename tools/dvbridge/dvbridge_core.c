@@ -113,8 +113,12 @@ struct dvbridge_candidate *dvbridge_prepare_why(
     candidate->state.cm29_only = context->cm29_only;
     /* (the serializer refuses more than one level 5 block, and sets the margins from the one
      * there is, or from none: dvbridge_dv_margins()) */
-    if (!dvbridge_dv_geometry(&candidate->state, geometry.source_width, geometry.source_height,
-            geometry.x, geometry.y, geometry.width, geometry.height)) {
+    /* (Hades: and the part of the picture drawn, where the geometry says it) */
+    float view[4];
+    dvbridge_geometry_view(&geometry, view);
+    if (!dvbridge_dv_geometry_view(&candidate->state, geometry.source_width,
+            geometry.source_height, geometry.x, geometry.y, geometry.width, geometry.height,
+            dvbridge_geometry_has_view(&geometry) ? view : NULL)) {
         *why = candidate->state.refused;
         free(candidate);
         return NULL;
