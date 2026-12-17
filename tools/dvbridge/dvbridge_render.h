@@ -75,4 +75,13 @@ void dvbridge_render_allow_early_mask(struct dvbridge_renderer *renderer, bool a
 #define DVBRIDGE_STEP_LEVELS 4
 void dvbridge_render_set_step(struct dvbridge_renderer *renderer, int level);
 int dvbridge_render_step(const struct dvbridge_renderer *renderer);
+/* Hades: the step-down levels that change anything in a render of this renderer, as a mask: bit n is
+ * set when level n draws another picture than the level of the mask above it (bit 0, the faithful
+ * picture, always is). residual: the render draws the residual of an enhancement layer. With it,
+ * levels 1, 2 and 3 all do: this renderer has the planes of that layer scaled up with the upscalers
+ * that levels 2 and 3 change (libplacebo-9920). Without it no plane of that layer is drawn (there is
+ * none, or libplacebo leaves out a layer whose metadata reconstructs no residual), and only level 1
+ * does. A caller that lowers the fidelity by itself steps only between the levels of the mask: a
+ * level outside it would change nothing. */
+unsigned int dvbridge_render_step_levels(const struct dvbridge_renderer *renderer, bool residual);
 #endif

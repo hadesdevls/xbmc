@@ -661,3 +661,11 @@ int dvbridge_render_step(const struct dvbridge_renderer *r)
 {
     return r ? r->step : 0;
 }
+
+unsigned int dvbridge_render_step_levels(const struct dvbridge_renderer *r, bool residual)
+{
+    /* every renderer of this bridge resamples the planes of an enhancement layer with the
+     * upscalers of step_down() */
+    (void) r;
+    return residual ? 0xfu : 0x3u;
+}
