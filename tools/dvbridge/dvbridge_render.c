@@ -142,6 +142,45 @@ void dvbridge_renderer_destroy(struct dvbridge_renderer *r)
     free(r);
 }
 
+/* GL state around a render. libplacebo's raster passes set their own viewport and scissor
+ * rectangle (for the output pass, the picture area) and leave them, and turn the scissor test and
+ * blending off. Kodi's GUI, drawn and composited after the video, relies on its own viewport,
+ * scissor rectangle and scissor test: without them the GUI is not clipped, or is clipped to the
+ * picture area of a letterboxed film. The render itself starts without blending, dithering, tests
+ * or write masks, and the caller's state is restored after it. */
+static const GLenum saved_caps[] = {GL_BLEND, GL_DEPTH_TEST, GL_STENCIL_TEST, GL_SCISSOR_TEST,
+    GL_DITHER, GL_CULL_FACE, GL_RASTERIZER_DISCARD, GL_SAMPLE_ALPHA_TO_COVERAGE,
+    GL_SAMPLE_COVERAGE};
+#define SAVED_CAPS (sizeof(saved_caps) / sizeof(*saved_caps))
+
+struct saved_gl_state {
+    GLint viewport[4], scissor[4];
+    GLboolean enabled[SAVED_CAPS], mask[4];
+};
+
+static void save_gl_state(struct saved_gl_state *s)
+{
+    glGetIntegerv(GL_VIEWPORT, s->viewport);
+    glGetIntegerv(GL_SCISSOR_BOX, s->scissor);
+    glGetBooleanv(GL_COLOR_WRITEMASK, s->mask);
+    for (unsigned i = 0; i < SAVED_CAPS; ++i) {
+        s->enabled[i] = glIsEnabled(saved_caps[i]);
+        glDisable(saved_caps[i]);
+    }
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+}
+
+static void restore_gl_state(const struct saved_gl_state *s)
+{
+    glViewport(s->viewport[0], s->viewport[1], s->viewport[2], s->viewport[3]);
+    glScissor(s->scissor[0], s->scissor[1], s->scissor[2], s->scissor[3]);
+    glColorMask(s->mask[0], s->mask[1], s->mask[2], s->mask[3]);
+    for (unsigned i = 0; i < SAVED_CAPS; ++i) {
+        if (s->enabled[i]) glEnable(saved_caps[i]);
+        else glDisable(saved_caps[i]);
+    }
+}
+
 static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
                         const void *metadata, size_t bytes, double pts, double el_pts,
                         struct dvbridge_geometry geometry, pl_tex packed, bool flip)
@@ -233,7 +272,11 @@ bool dvbridge_render_rgb(struct dvbridge_renderer *r, const struct pl_frame *sou
                         const void *metadata, size_t bytes, double pts, double el_pts,
                         struct dvbridge_geometry geometry)
 {
-    return render(r, source, metadata, bytes, pts, el_pts, geometry, NULL, false);
+    struct saved_gl_state state;
+    save_gl_state(&state);
+    bool ok = render(r, source, metadata, bytes, pts, el_pts, geometry, NULL, false);
+    restore_gl_state(&state);
+    return ok;
 }
 
 bool dvbridge_render_packed(struct dvbridge_renderer *r, const struct pl_frame *source,
@@ -252,28 +295,16 @@ bool dvbridge_render_packed(struct dvbridge_renderer *r, const struct pl_frame *
     for (int c = 0; c < 4; ++c)
         if (target->params.format->component_depth[c] != 8)
             return false;
-    // Transport bytes must not inherit GUI blending, dithering or write masks.
-    // libplacebo owns viewport/scissor while rendering; preserve the caller's
-    // enable state, just as the separate transport packer does.
-    if (glGetError() != GL_NO_ERROR)
-        return false;
-    const GLenum caps[] = {GL_BLEND, GL_DEPTH_TEST, GL_STENCIL_TEST, GL_SCISSOR_TEST,
-        GL_DITHER, GL_CULL_FACE, GL_RASTERIZER_DISCARD, GL_SAMPLE_ALPHA_TO_COVERAGE,
-        GL_SAMPLE_COVERAGE};
-    GLboolean enabled[sizeof(caps)/sizeof(*caps)], mask[4];
-    glGetBooleanv(GL_COLOR_WRITEMASK, mask);
-    for (unsigned i=0; i<sizeof(caps)/sizeof(*caps); ++i) {
-        enabled[i] = glIsEnabled(caps[i]);
-        glDisable(caps[i]);
-    }
-    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    // Transport bytes must not inherit GUI blending, dithering or write masks (saved_gl_state).
+    // Errors left by earlier, unrelated GL work are not ours: clear them, so that the check
+    // after rendering sees only what this pass raised (bounded: one flag per error kind).
+    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
+        ;
+    struct saved_gl_state state;
+    save_gl_state(&state);
     bool ok = render(r, source, metadata, bytes, pts, el_pts, geometry, target, flip);
     ok = glGetError() == GL_NO_ERROR && ok;
-    glColorMask(mask[0], mask[1], mask[2], mask[3]);
-    for (unsigned i=0; i<sizeof(caps)/sizeof(*caps); ++i) {
-        if (enabled[i]) glEnable(caps[i]);
-        else glDisable(caps[i]);
-    }
+    restore_gl_state(&state);
     r->ready = ok && glGetError() == GL_NO_ERROR;
     return r->ready;
 }
