@@ -8,6 +8,7 @@
 
 #include "DVDInputStreamBluray.h"
 
+#include "BlurayGraphicsRange.h"
 #include "BlurayJoin.h"
 #include "BlurayMenuState.h"
 #include "DVDCodecs/Overlay/DVDOverlay.h"
@@ -332,6 +333,14 @@ bool CDVDInputStreamBluray::Open()
   }
 
   m_stereoscopicDisc = disc_info->content_exist_3D != 0;
+
+#if (BLURAY_VERSION >= BLURAY_VERSION_CODE(1, 5, 0))
+  // Hades: the range of the disc's graphics until a playlist tells its own: what a BD-J disc draws
+  // while it starts is made for the range it starts in (BlurayGraphicsRange.h)
+  m_graphicsRangeSet = false;
+  SetGraphicsRange(KODI::BLURAYGRAPHICS::RangeOfVideo(disc_info->initial_dynamic_range_type),
+                   "the start of the disc (index.bdmv)");
+#endif
 
 #if (BLURAY_VERSION >= BLURAY_VERSION_CODE(1, 1, 0))
   // Hades: the profile that was held back for a 3D disc (SetupPlayerSettings()) is announced
@@ -701,6 +710,7 @@ void CDVDInputStreamBluray::ProcessEvent() {
     {
       FreeTitleInfo();
       m_titleInfo = bd_get_playlist_info(m_bd, m_playlist, m_angle);
+      UpdateGraphicsRange();
     }
     break;
 
@@ -742,6 +752,7 @@ void CDVDInputStreamBluray::ProcessEvent() {
     m_titleInfo = bd_get_playlist_info(m_bd, m_playlist, m_angle);
     m_playItem = 0;
     UpdatePlaylistInformation();
+    UpdateGraphicsRange();
     // Hades: in navigation mode, how its play items join (KeepStreamsAtJoin())
     if (m_navmode)
       ReadConnections();
@@ -756,6 +767,7 @@ void CDVDInputStreamBluray::ProcessEvent() {
     {
       m_clip = &m_titleInfo->clips[m_event.param];
       UpdateClipInfo(m_event.param);
+      UpdateGraphicsRange();
       // Hades: a choice that was made before the play item was known (a menu that sets the
       // language, then starts the playlist) is told to the player now
       if (m_audioStreamPending)
@@ -1346,20 +1358,29 @@ int CDVDInputStreamBluray::ReadBlocks(uint8_t* buf, int lba, int num_blocks)
   return result;
 }
 
-static uint8_t  clamp(double v)
+void CDVDInputStreamBluray::UpdateGraphicsRange()
 {
-  return (v) > 255.0 ? 255 : ((v) < 0.0 ? 0 : static_cast<uint32_t>((v + 0.5)));
+#if (BLURAY_VERSION >= BLURAY_VERSION_CODE(1, 5, 0))
+  const BLURAY_CLIP_INFO* clip = m_clip;
+  if (!clip && m_titleInfo && m_titleInfo->clip_count > 0)
+    clip = &m_titleInfo->clips[0];
+  if (!clip || !clip->video_streams || clip->video_stream_count == 0)
+    return;
+  SetGraphicsRange(KODI::BLURAYGRAPHICS::RangeOfVideo(clip->video_streams[0].dynamic_range_type),
+                   m_clip ? "the video of the play item" : "the video of the playlist");
+#endif
 }
 
-static uint32_t build_rgba(const BD_PG_PALETTE_ENTRY &e)
+void CDVDInputStreamBluray::SetGraphicsRange(KODI::BLURAYGRAPHICS::Range range, const char* from)
 {
-  double r = 1.164 * (e.Y - 16)                        + 1.596 * (e.Cr - 128);
-  double g = 1.164 * (e.Y - 16) - 0.391 * (e.Cb - 128) - 0.813 * (e.Cr - 128);
-  double b = 1.164 * (e.Y - 16) + 2.018 * (e.Cb - 128);
-  return static_cast<uint32_t>(e.T)      << PIXEL_ASHIFT
-       | static_cast<uint32_t>(clamp(r)) << PIXEL_RSHIFT
-       | static_cast<uint32_t>(clamp(g)) << PIXEL_GSHIFT
-       | static_cast<uint32_t>(clamp(b)) << PIXEL_BSHIFT;
+  if (m_graphicsRangeSet && m_graphicsRange == range)
+    return;
+  m_graphicsRangeSet = true;
+  m_graphicsRange = range;
+  CLog::Log(LOGINFO,
+            "CDVDInputStreamBluray - the graphics of the disc (its menus, what BD-J draws) are "
+            "taken as {}, as {} says",
+            KODI::BLURAYGRAPHICS::RangeName(range), from);
 }
 
 void CDVDInputStreamBluray::OverlayClose()
@@ -1545,13 +1566,18 @@ void CDVDInputStreamBluray::OverlayCallback(const BD_OVERLAY * const ov)
     // Hades: the graphics of the disc's menu, as the group that carries them says; the renderer
     // sees them one by one, without the group (CRenderer::SubtitleDepth())
     overlay->SetDiscMenu(true);
+    // Hades: in the range the disc's graphics are made in: PQ on an HDR playlist of an Ultra HD
+    // Blu-ray (BlurayGraphicsRange.h), drawn as the PGS of a PQ video are
+    const KODI::BLURAYGRAPHICS::Range range = m_graphicsRange;
+    overlay->m_isHDROverlay = range == KODI::BLURAYGRAPHICS::Range::PQ;
 
     if (ov->palette)
     {
       overlay->palette.resize(256);
 
       for(unsigned i = 0; i < 256; i++)
-        overlay->palette[i] = build_rgba(ov->palette[i]);
+        overlay->palette[i] = KODI::BLURAYGRAPHICS::PaletteEntryToRGBA(
+            ov->palette[i].Y, ov->palette[i].Cr, ov->palette[i].Cb, ov->palette[i].T, range);
     }
     else
       overlay->palette.clear();
@@ -1637,8 +1663,9 @@ void CDVDInputStreamBluray::OverlayCallbackARGB(const struct bd_argb_overlay_s *
   if (ov->argb && ov->cmd == BD_ARGB_OVERLAY_DRAW)
   {
     SOverlay overlay = std::make_shared<CDVDOverlayImage>();
-    // Hades: what BD-J draws, as for the menus above
+    // Hades: what BD-J draws, as for the menus above, and in the same range
     overlay->SetDiscMenu(true);
+    overlay->m_isHDROverlay = m_graphicsRange == KODI::BLURAYGRAPHICS::Range::PQ;
 
     overlay->palette.clear();
     overlay->linesize = ov->w * 4;
