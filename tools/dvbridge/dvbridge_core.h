@@ -34,6 +34,12 @@ void dvbridge_set_frame_period(struct dvbridge_context *context, double period);
 struct dvbridge_candidate *dvbridge_prepare(
     const struct dvbridge_context *context, const void *metadata, size_t bytes,
     double pts, struct dvbridge_geometry geometry, bool fel_reconstructed);
+/* Hades: the same for a transport: source, the DM header describes the composer's output in the
+ * representation of its RPU (the source transport, dvbridge_source.h); else the picture converted
+ * to BT.2020, as dvbridge_prepare() */
+struct dvbridge_candidate *dvbridge_prepare_transport(
+    const struct dvbridge_context *context, const void *metadata, size_t bytes,
+    double pts, struct dvbridge_geometry geometry, bool fel_reconstructed, bool source);
 void dvbridge_candidate_destroy(struct dvbridge_candidate *candidate);
 bool dvbridge_commit(struct dvbridge_context *context, const struct dvbridge_candidate *candidate);
 /* The transport packets of the candidate: count packets of 128 bytes, as 32 words each, four bytes

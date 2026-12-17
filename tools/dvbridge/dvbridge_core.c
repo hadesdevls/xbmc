@@ -41,6 +41,14 @@ struct dvbridge_candidate *dvbridge_prepare(
     const struct dvbridge_context *context, const void *metadata, size_t bytes,
     double pts, struct dvbridge_geometry geometry, bool fel_reconstructed)
 {
+    return dvbridge_prepare_transport(context, metadata, bytes, pts, geometry, fel_reconstructed,
+                                      false);
+}
+
+struct dvbridge_candidate *dvbridge_prepare_transport(
+    const struct dvbridge_context *context, const void *metadata, size_t bytes,
+    double pts, struct dvbridge_geometry geometry, bool fel_reconstructed, bool source)
+{
     if (!context || !metadata || (uintptr_t)metadata % _Alignof(AVDOVIMetadata)) return NULL;
     if (geometry.source_width <= 0 || geometry.source_width > 3840 ||
         geometry.source_height <= 0 || geometry.source_height > 2160 ||
@@ -59,7 +67,7 @@ struct dvbridge_candidate *dvbridge_prepare(
      * there is, or from none: dvbridge_dv_margins()) */
     if (!dvbridge_dv_geometry(&candidate->state, geometry.source_width, geometry.source_height,
             geometry.x, geometry.y, geometry.width, geometry.height) ||
-        !dvbridge_dv_metadata(&candidate->state, m, pts)) {
+        !dvbridge_dv_metadata(&candidate->state, m, pts, source)) {
         free(candidate);
         return NULL;
     }
