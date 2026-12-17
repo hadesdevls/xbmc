@@ -2276,3 +2276,15 @@ msgstr "HDR10 como Dolby Vision, medido"
 msgctxt "#32099"
 msgid "For a display that takes Dolby Vision. An HDR10 video, which has no dynamic metadata of its own, is sent as Dolby Vision with metadata that Hades measures from the picture as it plays: the peak, the average and the darkest level of each scene, and the black bars. These metadata are not the studio's: the studio made no Dolby Vision metadata for the video, and nothing of a colourist's grade (trims) is added. The picture is the same HDR10 picture. Scene cuts are found from the picture: a few are missed, a few are found where there is none, and some are found a picture late. Dolby Vision and HDR10+ videos are not affected. Applies from the next video."
 msgstr "Para una pantalla que admite Dolby Vision. Un video HDR10, que no tiene metadatos dinámicos propios, se envía como Dolby Vision con metadatos que Hades mide en la imagen mientras se reproduce: el brillo máximo, el brillo medio y el nivel más oscuro de cada escena, y las bandas negras. Estos metadatos no son del estudio: el estudio no hizo metadatos Dolby Vision para el video, y no se añade nada de la corrección de color de un colorista (trims). La imagen es la misma imagen HDR10. Los cortes de escena se encuentran en la imagen: unos pocos se pierden, unos pocos se encuentran donde no los hay, y algunos se encuentran una imagen tarde. No afecta a los videos Dolby Vision ni HDR10+. Se aplica desde el siguiente video."
+
+#: system/settings/settings.xml
+#. Setting label: the channels of PCM limited to what the display declares (core #39880)
+msgctxt "#32110"
+msgid "Limit PCM channels to what the display declares"
+msgstr "Limitar los canales PCM a lo que declara la pantalla"
+
+#: system/settings/settings.xml
+#. Setting help: the channels of PCM limited to what the display declares (core #39881)
+msgctxt "#32111"
+msgid "On: sound that Kodi decodes goes out in no more channels of PCM than the display says it takes in its audio data (from its EDID), whatever \"Number of channels\" says: a TV that declares PCM in 2 channels gets stereo, and one that declares 6 gets 5.1. Off: decoded sound follows \"Number of channels\" alone, for a display that takes more channels of PCM than it declares. A display that does not take them gives no sound with the multichannel tracks that Kodi decodes. Passthrough is not affected."
+msgstr "Activado: el sonido que decodifica Kodi sale en no más canales PCM de los que la pantalla dice que admite en sus datos de audio (de su EDID), diga lo que diga «Número de canales»: una TV que declara PCM de 2 canales recibe estéreo, y una que declara 6 recibe 5.1. Desactivado: el sonido decodificado sigue solo a «Número de canales», para una pantalla que admite más canales PCM de los que declara. Una pantalla que no los admite no da sonido con las pistas multicanal que decodifica Kodi. El paso directo no cambia."
