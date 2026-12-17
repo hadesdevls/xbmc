@@ -2,6 +2,7 @@
 /* Map native decoded planes to renderer textures while preserving layout and bit depth. */
 #include "dvbridge_gl_frame.h"
 #include <GLES3/gl3.h>
+#include <libplacebo/utils/libav.h>
 #include <string.h>
 
 void dvbridge_gl_frame_release(struct dvbridge_gl_frame *frame)
@@ -15,7 +16,8 @@ void dvbridge_gl_frame_release(struct dvbridge_gl_frame *frame)
 
 bool dvbridge_gl_frame_import(struct dvbridge_gl_frame *out, pl_gpu gpu,
                              enum dvbridge_gl_layout layout, int width, int height,
-                             const struct dvbridge_gl_plane planes[3])
+                             const struct dvbridge_gl_plane planes[3],
+                             enum AVChromaLocation chroma_location)
 {
     if (!out || !gpu || !planes || width <= 0 || width > 3840 || height <= 0 || height > 2160)
         return false;
@@ -61,6 +63,11 @@ bool dvbridge_gl_frame_import(struct dvbridge_gl_frame *out, pl_gpu gpu,
         if (components == 2)
             plane->component_mapping[1] = 2;
     }
+    /* Hades: the place of the chroma samples, as an offset of the subsampled planes (libplacebo
+     * takes them centred without one). It also reaches the planes of an enhancement layer, which
+     * libplacebo aligns with the base layer by it. A plane that is not subsampled (4:4:4) gets
+     * none. */
+    pl_frame_set_chroma_location(&candidate.frame, pl_chroma_from_av(chroma_location));
     *out = candidate;
     return true;
 fail:
