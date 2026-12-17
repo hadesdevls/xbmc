@@ -78,9 +78,9 @@ std::unique_ptr<CDVDVideoCodec> CDVDFactoryCodec::CreateVideoCodec(CDVDStreamInf
     pCodec = std::make_unique<CDVDVideoCodecFFmpeg>(processInfo);
     return pCodec->Open(hint, options) ? std::move(pCodec) : nullptr;
   }
-  // Hades: a stream that is reconstructed and sent as HDR10 needs the same decoder (the metadata
-  // of each picture, VAAPI surfaces). When that one does not open, the stream is played by
-  // whatever decoder takes it, as before.
+  // Hades: a stream that is reconstructed and sent as HDR10 (or mapped to SDR, on an output that
+  // takes no HDR10) needs the same decoder (the metadata of each picture, VAAPI surfaces). When
+  // that one does not open, the stream is played by whatever decoder takes it, as before.
   if (DVBRIDGE::ConversionEligible(hint))
   {
     pCodec = std::make_unique<CDVDVideoCodecFFmpeg>(processInfo);

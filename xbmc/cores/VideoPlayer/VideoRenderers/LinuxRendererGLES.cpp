@@ -228,15 +228,20 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   }
   // Hades: a Dolby Vision picture that is not drawn natively and is reconstructed for output as
   // HDR10. The output is set up for what is sent (PQ in BT.2020, 10 bits, the static metadata of
-  // the picture); from there on it is Kodi's ordinary HDR10 output.
+  // the picture); from there on it is Kodi's ordinary HDR10 output. Or, on an output that takes no
+  // HDR10, one whose base layer is no picture by itself, mapped to SDR: the output is set up for
+  // an SDR picture of BT.709 (at the depth of the stream, as Kodi sets it up for its base layer),
+  // and from there on it is Kodi's ordinary SDR output.
   VideoPicture hdr10;
   bool convert = WantsDVConversion(picture);
   m_dvConvertMapped = false;
+  const bool sdr = convert && picture.doviConvertSdr;
   if (convert)
   {
-    // Hades: mapped to the display where the settings say so; taken here, for what the output is
-    // told and for how the pictures are drawn until the renderer is configured again
-    const dvbridge_hdr10_mapping mapping = dvWindow->TakeDVConversionMapping(picture);
+    // Hades: mapped to the display where the settings say so (always, to SDR); taken here, for
+    // what the output is told and for how the pictures are drawn until the renderer is configured
+    // again
+    const dvbridge_hdr10_mapping mapping = dvWindow->TakeDVConversionMapping(picture, sdr);
     m_dvConvertDescribed = CDVBridgeGLES::ConversionOutput(picture, hdr10, &mapping);
     m_dvConvertMapped = mapping.enabled;
   }
@@ -265,6 +270,7 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
 
 #ifdef HAVE_DVBRIDGE
   m_dvConvert = false;
+  m_dvConvertSdr = false;
   m_dvRequested = WantsDVBridge(picture);
   if (m_dvRequested)
   {
@@ -293,11 +299,13 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
 
   m_passthroughHDR = CServiceBroker::GetWinSystem()->SetHDR(&output);
 #ifdef HAVE_DVBRIDGE
-  if (convert && !m_passthroughHDR)
+  // Fail closed: a reconstructed picture does not go out without HDR signalling, nor one mapped to
+  // SDR with it (SetHDR() takes PQ and HLG pictures only: an SDR one gives none). The video plays
+  // as Kodi plays it, through the output of its own picture.
+  if (convert && m_passthroughHDR == sdr)
   {
-    // Fail closed: a reconstructed picture does not go out without HDR signalling. The video
-    // plays as Kodi plays it, through the output of its own picture.
-    DVBRIDGE::ConversionFailed("the output did not take HDR10");
+    DVBRIDGE::ConversionFailed(sdr ? "the output took HDR signalling for a picture mapped to SDR"
+                                   : "the output did not take HDR10");
     convert = false;
     if (!CServiceBroker::GetWinSystem()->SetVideoOutput(&picture))
       CLog::Log(LOGWARNING, "LinuxRendererGLES::Configure: SetVideoOutput failed");
@@ -305,6 +313,7 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     m_passthroughHDR = CServiceBroker::GetWinSystem()->SetHDR(&picture);
   }
   m_dvConvert = convert;
+  m_dvConvertSdr = convert && sdr;
   m_dvConvertFailures = 0;
   m_dvConvertFailedSerial = 0;
   const int transfer = convert ? hdr10.color_transfer : picture.color_transfer;
@@ -369,8 +378,11 @@ bool CLinuxRendererGLES::DVBridgeConfigChanged(const VideoPicture& picture) cons
   // that comes without metadata, which is only not reconstructed); and once more when the
   // renderer was configured with a picture without metadata and one with it comes, for the
   // static metadata of the output.
+  // (Hades: and when what it is reconstructed for, HDR10 or SDR, is not what the renderer was
+  // configured for: a stream opened again for another output)
   if (!m_dvRequested)
     return WantsDVBridge(picture) || WantsDVConversion(picture) != m_dvConvert ||
+           (m_dvConvert && picture.doviConvertSdr != m_dvConvertSdr) ||
            (m_dvConvert && !m_dvConvertDescribed && picture.doviMetadata.Data() != nullptr);
   // Hades: and when the first picture comes for which the user chose another output for the
   // video (VideoPicture::doviNoNative: the video stream was opened again for it)
@@ -1291,6 +1303,7 @@ void CLinuxRendererGLES::UnInit()
     window->EndDVConversion();
   }
   m_dvConvert = false;
+  m_dvConvertSdr = false;
 #endif
 
   // YUV textures
@@ -1405,11 +1418,12 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
 #ifdef HAVE_DVBRIDGE
   if (m_dvConvert)
   {
-    // Hades: reconstructed, for output as HDR10. A picture that cannot be reconstructed shows
-    // the last one that was, whole, in the same run of the stream (DVBRIDGE::ConversionRepeats());
-    // where none can stand in for it, its base layer by Kodi's own way below, where that is the
-    // picture that the output is set up for (DVConversionShowsBase(): not profile 5), else no
-    // video. After two seconds of film of those, this video plays as Kodi plays it
+    // Hades: reconstructed, for output as HDR10 or mapped to SDR. A picture that cannot be
+    // reconstructed shows the last one that was, whole, in the same run of the stream
+    // (DVBRIDGE::ConversionRepeats()); where none can stand in for it, its base layer by Kodi's
+    // own way below, where that is the picture that the output is set up for
+    // (DVConversionShowsBase(): not profile 5, so never a picture mapped to SDR), else no video.
+    // After two seconds of film of those, this video plays as Kodi plays it
     // (ConfigChanged() then has the renderer configured for that). The same picture drawn again
     // (paused) is tried again, and counts once.
     constexpr unsigned int FAILURES = 48;

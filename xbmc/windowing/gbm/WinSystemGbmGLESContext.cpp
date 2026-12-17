@@ -1369,8 +1369,8 @@ void DVBRIDGE::DecoderTook(bool hardware, const CDVDStreamInfo& stream)
     return;
   CLog::Log(LOGWARNING,
             "DVBridge: this Dolby Vision stream is decoded by the processor ({}): native Dolby "
-            "Vision output, and its reconstruction for output as HDR10, need its pictures decoded "
-            "with VAAPI; it plays as Kodi plays it",
+            "Vision output, and its reconstruction for output as HDR10 or mapped to SDR, need its "
+            "pictures decoded with VAAPI; it plays as Kodi plays it",
             shortfall == DecoderShortfall::VAAPI_OFF
                 ? "\"Allow hardware acceleration - VAAPI\" is off in the settings, Player > Videos"
             : shortfall == DecoderShortfall::CODEC_OFF
@@ -1455,30 +1455,39 @@ bool ConversionComposerCCM()
 }
 } // namespace
 
-bool DVBRIDGE::ConversionEligible(const CDVDStreamInfo& stream)
+DVBRIDGE::ConversionTarget DVBRIDGE::ConversionTargetOf(const CDVDStreamInfo& stream)
 {
-  // Only where the picture can be sent as HDR10: on an output that does not take it, the stream
-  // goes to the decoder it went to before, which decodes it as before.
+  // As HDR10 only where the picture can be sent as HDR10; on an output that does not take it,
+  // mapped to SDR where the base layer is no picture by itself, and otherwise the stream goes to
+  // the decoder it went to before, which decodes it as before.
   const auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
-  return window && window->SupportsDVConversion() &&
-         ConversionEligible(ConversionSettingFor(ConversionSettingNow(), GetOutputChoice()),
-                            stream.dovi.dv_profile,
+  if (!window)
+    return ConversionTarget::NONE;
+  return ConversionTargetOf(window->SupportsDVConversion(), window->SupportsDVConversionToSdr(),
+                            ConversionSettingNow(), GetOutputChoice(), stream.dovi.dv_profile,
                             stream.dovi.dv_bl_signal_compatibility_id,
                             stream.dovi.el_present_flag != 0,
                             (stream.codecOptions & CODEC_FORCE_SOFTWARE) != 0, stream.interlaced,
                             !stream.stereo_mode.empty());
 }
 
+bool DVBRIDGE::ConversionEligible(const CDVDStreamInfo& stream)
+{
+  return ConversionTargetOf(stream) != ConversionTarget::NONE;
+}
+
 bool DVBRIDGE::WantsConversion(const VideoPicture* picture)
 {
   // Not by whether this picture has its metadata: one without it is only not reconstructed, and
   // the decoder moves a stream whose metadata stays missing to the ordinary output by changing
-  // its hdrType.
+  // its hdrType. (Hades: and only for what it was decoded for, HDR10 or SDR, while the output
+  // still takes that)
   auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
   return window && picture && picture->doviConvert &&
          picture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION &&
          !(picture->iFlags & DVP_FLAG_INTERLACED) && picture->stereoMode.empty() &&
-         window->SupportsDVConversion();
+         (picture->doviConvertSdr ? window->SupportsDVConversionToSdr()
+                                  : window->SupportsDVConversion());
 }
 
 void DVBRIDGE::ConversionFailed(const char* reason)
@@ -1494,6 +1503,9 @@ void CWinSystemGbmGLESContext::DVConversionNewVideo()
   // for a video; only what the display says of Dolby Vision is).
   m_dvConvertDisplay = m_renderableType == EGL_OPENGL_ES3_BIT && IsHDRDisplaySettingEnabled() &&
                        GetDisplayHDRCapabilities().SupportsHDR10();
+  // Hades: ... and where that output is no HDR10 one, it is an SDR one, which a picture whose base
+  // layer is no picture by itself is mapped to (the same bridge, OpenGL ES 3 too)
+  m_dvConvertSdr = m_renderableType == EGL_OPENGL_ES3_BIT && !m_dvConvertDisplay;
   m_dvConvertDisabled = false;
   // Hades: the depth of the output is asked again in each video
   ResetOutputDepth();
@@ -1669,8 +1681,8 @@ void CWinSystemGbmGLESContext::DisableDVConversion(const char* reason)
 {
   if (!m_dvConvertDisabled.exchange(true))
     CLog::Log(LOGWARNING,
-              "DVBridge: Dolby Vision is not reconstructed for output as HDR10 in this video "
-              "({}); it plays as Kodi plays it",
+              "DVBridge: Dolby Vision is not reconstructed (for output as HDR10, or mapped to SDR) "
+              "in this video ({}); it plays as Kodi plays it",
               reason);
 }
 
@@ -1741,20 +1753,42 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
     return -1;
   }
   m_dvConvertShown = std::chrono::steady_clock::now();
-  // Hades: the depth of the output it goes out through, asked once it has gone out
+  // Hades: the depth of the output it goes out through, asked once it has gone out (of HDR10: the
+  // question is that of its HDR signalling, which an SDR output has none of)
   if (DVDepth expected = DVDepth::UNKNOWN;
+      m_dvConvertMapping.target != DVBRIDGE_HDR10_TARGET_SDR &&
       m_outDepth.compare_exchange_strong(expected, DVDepth::PENDING))
     m_outDepthWaits = 0;
   return reconstructed ? 1 : 0;
 }
 
 dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
-    const VideoPicture& picture)
+    const VideoPicture& picture, bool sdr)
 {
   dvbridge_hdr10_mapping mapping{};
   mapping.enabled = false;
   const auto settings = SettingsNow();
-  if (settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) &&
+  if (sdr)
+  {
+    // Hades: to an output that takes no HDR10, always mapped: to its SDR signal, with what the
+    // mapping to a display does by default (there are no settings for it: they are for HDR10)
+    float xy[8] = {};
+    bool known = false;
+    if (picture.hasDisplayMetadata && picture.displayMetadata.has_primaries)
+    {
+      const auto& d = picture.displayMetadata;
+      const AVRational q[8] = {d.display_primaries[0][0], d.display_primaries[0][1],
+                               d.display_primaries[1][0], d.display_primaries[1][1],
+                               d.display_primaries[2][0], d.display_primaries[2][1],
+                               d.white_point[0],          d.white_point[1]};
+      for (int i = 0; i < 8; ++i)
+        xy[i] = q[i].den ? static_cast<float>(av_q2d(q[i])) : 0.0f;
+      known = true;
+    }
+    // (primaries that are no gamut are left out: then the BT.2020 of the signal)
+    mapping = dvbridge_sdr_mapping(known ? xy : nullptr);
+  }
+  else if (settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) &&
       settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) != 0 &&
       settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10PEAK) &&
       settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10GAMUT) &&
@@ -1808,12 +1842,21 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
       if (a.source_known && a.source_xy[i] != b.source_xy[i])
         return false;
     return a.peak == b.peak && a.gamut == b.gamut && a.curve == b.curve &&
-           a.source_known == b.source_known;
+           a.source_known == b.source_known && a.target == b.target;
   };
   if (!m_dvConvertMappingSet || !same(mapping, m_dvConvertMapping))
   {
     static const char* const gamuts[] = {"BT.2020", "DCI-P3 (D65)", "BT.709"};
-    if (mapping.enabled)
+    if (mapping.enabled && mapping.target == DVBRIDGE_HDR10_TARGET_SDR)
+      CLog::Log(LOGINFO,
+                "DVBridge: Dolby Vision is rebuilt and mapped to an output that takes no HDR10: to "
+                "its SDR signal (BT.709, the BT.1886 EOTF, its white at {} cd/m2 of the source), "
+                "with the BT.2390 curve, guided by each scene's level 1 metadata; the colours of "
+                "the source within {}",
+                mapping.peak,
+                mapping.source_known ? "the gamut of its mastering display"
+                                     : "BT.2020 (its mastering display is not known)");
+    else if (mapping.enabled)
       CLog::Log(LOGINFO,
                 "DVBridge: Dolby Vision as HDR10 is mapped to a display of {} cd/m2 and {}, with "
                 "the {} curve, guided by each scene's level 1 metadata; the colours of the source "
@@ -2749,8 +2792,10 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   // Every key is always set, empty when it does not apply, so that stale values are cleared.
   const bool native = m_dvSignalling;
   // Hades: reconstructed and sent as HDR10, when a picture was drawn that way in the last second
+  // (or mapped to SDR, where the output takes no HDR10)
   const bool converted = !native && m_dvConvertBridge &&
                          now - m_dvConvertShown < std::chrono::seconds(1);
+  const bool convertedSdr = converted && m_dvConvertMapping.target == DVBRIDGE_HDR10_TARGET_SDR;
   // Hades: nothing of the output stands in the way and the picture asks for native output: it
   // is a view setting that keeps it on the ordinary one
   std::string reason = native ? "" : NativeDVOutputReason();
@@ -2772,7 +2817,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   if (!native && reason.empty() && m_dvViewKeepsOrdinary)
     reason = "view";
   std::map<std::string, std::string> info{
-      {"hades.dv.state", native ? "native" : converted ? "hdr10" : ""},
+      {"hades.dv.state", native ? "native" : convertedSdr ? "sdr" : converted ? "hdr10" : ""},
       {"hades.dv.reason", reason},
       {"hades.dv.display", DisplayDolbyVisionSupport()},
       {"hades.dv.layers", ""}, {"hades.dv.cm", ""}, {"hades.dv.l1", ""}, {"hades.dv.l2", ""},
@@ -2787,8 +2832,8 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       {"hades.dv.depthformat", ""}, {"hades.dv.depthwhy", ""},
       {"hades.dv.transport", ""}, {"hades.dv.signal", ""}};
   // Hades: the depth at which a picture rebuilt as HDR10 leaves, where the driver answered, and
-  // the format, where it said it (ProbeOutputDepth())
-  if (converted)
+  // the format, where it said it (ProbeOutputDepth()); not asked of one mapped to SDR
+  if (converted && !convertedSdr)
   {
     const DVDepth depth = m_outDepth;
     DVBRIDGE::LINK::Format link;
