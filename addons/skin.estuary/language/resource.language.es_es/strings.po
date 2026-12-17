@@ -3265,3 +3265,45 @@ msgstr "Activado"
 msgctxt "#32635"
 msgid "Off"
 msgstr "Desactivado"
+
+#: system/settings/settings.xml
+#. Setting label: Dolby Vision through the converter of the board (core #41300)
+msgctxt "#32900"
+msgid "Dolby Vision through a display converter"
+msgstr "Dolby Vision a través de un conversor de pantalla"
+
+#: system/settings/settings.xml
+#. Setting help: Dolby Vision through the converter of the board (core #41301)
+msgctxt "#32901"
+msgid "Some boards have a DisplayPort to HDMI converter between the graphics port and the HDMI socket (many mini PCs and NUCs with Intel graphics of the 11th generation and later), which Linux treats as a DisplayPort output. A converter turns what the graphics send into HDMI in its own way, and one that does not carry the Dolby Vision signal leaves the TV without Dolby Vision, or without a picture. Automatic offers Dolby Vision through it only on the boards where it was seen working. On offers it through any converter that the driver takes: try it if your TV shows no Dolby Vision from the HDMI socket of your board, and set it back if the picture goes. Off never uses it. It is not used on a native HDMI output. Applies from the next video."
+msgstr "Algunas placas tienen un conversor de DisplayPort a HDMI entre el puerto gráfico y la toma HDMI (muchos mini PC y NUC con gráfica Intel de 11.ª generación en adelante), que Linux trata como una salida DisplayPort. Un conversor convierte lo que envía la gráfica a HDMI a su manera, y uno que no transporta la señal de Dolby Vision deja la TV sin Dolby Vision, o sin imagen. Automático ofrece Dolby Vision por él solo en las placas donde se vio funcionar. Activado lo ofrece por cualquier conversor que el controlador admita: pruébalo si tu TV no muestra Dolby Vision desde la toma HDMI de tu placa, y vuelve atrás si se va la imagen. Desactivado no lo usa nunca. No se usa en una salida HDMI nativa. Se aplica desde el siguiente vídeo."
+
+#: system/settings/settings.xml
+#. Setting value: Dolby Vision through the converter of the board (core #41302)
+msgctxt "#32902"
+msgid "Automatic (boards where it was seen working)"
+msgstr "Automático (placas donde se vio funcionar)"
+
+#: system/settings/settings.xml
+#. Setting value: Dolby Vision through the converter of the board (core #41303)
+msgctxt "#32903"
+msgid "On (try it on any board)"
+msgstr "Activado (probarlo en cualquier placa)"
+
+#: system/settings/settings.xml
+#. Setting value: Dolby Vision through the converter of the board (core #41304)
+msgctxt "#32904"
+msgid "Off"
+msgstr "Desactivado"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page of the player information (converteroff)
+msgctxt "#32905"
+msgid "the converter of the board is turned off in the settings"
+msgstr "el conversor de la placa está desactivado en los ajustes"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page of the player information (converterunlisted)
+msgctxt "#32906"
+msgid "the converter of the board is not on the list of those seen working with Dolby Vision (set \"Dolby Vision through a display converter\" to On to try it)"
+msgstr "el conversor de la placa no está en la lista de los vistos funcionar con Dolby Vision (pon \"Dolby Vision a través de un conversor de pantalla\" en Activado para probarlo)"

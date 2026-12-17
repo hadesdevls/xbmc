@@ -2,9 +2,11 @@
 #pragma once
 
 #include "DRMObject.h"
+#include "DVConverter.h"
 #include "DVHdmi14b.h"
 
 #include <array>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -31,6 +33,14 @@ public:
     NVIDIA,
   };
   static Backend GetBackend(CDRMConnector& connector);
+  //! Hades: the setting of Dolby Vision through the converter of the board
+  //! (videoscreen.hadesdvconverter), as the window system latched it when the video started:
+  //! GetBackend() follows it
+  static void SetConverterUse(DV_CONVERTER::Use use);
+  //! Hades: what DV_CONVERTER::Decide() says of this connector (read from the kernel now)
+  static DV_CONVERTER::Offer ConverterOffer(CDRMConnector& connector);
+  //! Hades: DVBRIDGE_DV_CONVERTER of a DisplayPort connector that has it (nothing otherwise)
+  static std::optional<uint64_t> ConverterVerdict(CDRMConnector& connector);
   //! Hades: the backend of the connector can send Dolby Vision Low-Latency over its tunnel (the
   //! kernel: DVBRIDGE_DV_LOW_LATENCY_LAB, linux-9975 to 9977; nvidia-drm: NV_HDMI_DV_LOW_LATENCY,
   //! nvidia-open-kernel-modules-9030)

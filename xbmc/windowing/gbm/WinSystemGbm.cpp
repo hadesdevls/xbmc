@@ -32,6 +32,7 @@
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "drm/DVBridgeRefused.h"
 #include "drm/DVBridgeState.h"
+#include "drm/DVConverter.h"
 #endif
 #include "drm/DRMLegacy.h"
 #include "drm/NvidiaDualMode.h"
@@ -267,6 +268,9 @@ bool CWinSystemGbm::InitWindowSystem()
   // Hades: ... and of SDR (LinkDepth.h)
   if (connector)
     ReadLinkDepthOutput(*connector);
+  // Hades: ... and whether it can carry Dolby Vision through the converter of its board
+  if (connector)
+    ReadDVConverterOutput(*connector);
   // Hades: ... and of the RGB range (CRgbRange)
   ReadRgbRangeOutput();
   if (connector)
@@ -1444,6 +1448,9 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
   const DV_DISPLAY::Signal signal = NativeDVSignal();
   const bool lowLatency = signal == DV_DISPLAY::Signal::LOW_LATENCY;
   const bool hdmi14b = signal == DV_DISPLAY::Signal::HDMI14B;
+  // (Hades: the setting of the converter, latched with the others when a video starts, which
+  // CDVBridgeState::GetBackend() follows)
+  DVConverterUse();
   // Hades: the state of native output first; a failure not for the report (NativeStateOf())
   const DVBRIDGE::NativeState state =
       DVBRIDGE::NativeStateOf(DVTurnedOff(), m_dvDisabled, m_dvEdidUnread, report);
@@ -1493,10 +1500,21 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
     // card, and gives its HDMI properties, the vendor InfoFrame and "max bpc", to HDMI connectors
     // only). The tunnel is an HDMI one, and it is offered only where the driver has an HDMI
     // connector.
-    code = "converter";
-    reason = "the display is on a connector that the driver calls DisplayPort (a converter or a "
-             "dual-mode port on the board, or a DisplayPort or USB-C to HDMI adapter); native "
-             "output needs one that it calls HDMI";
+    // Hades: ... or the driver offers the tunnel through it (DVBRIDGE_DV_CONVERTER), and the
+    // policy says why it does not: the setting is off, or the board is not on the list
+    const auto offer = CDVBridgeState::ConverterOffer(*connector);
+    if (offer.applies)
+    {
+      code = offer.code;
+      reason = offer.reason;
+    }
+    else
+    {
+      code = "converter";
+      reason = "the display is on a connector that the driver calls DisplayPort (a converter or a "
+               "dual-mode port on the board, or a DisplayPort or USB-C to HDMI adapter); native "
+               "output needs one that it calls HDMI";
+    }
   }
   else if (backend == CDVBridgeState::Backend::NONE)
   {
@@ -1596,6 +1614,11 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
              : std::string("available with the ") +
                    (backend == CDVBridgeState::Backend::NVIDIA ? "NVIDIA" : "kernel property") +
                    " backend" +
+                   // Hades: ... through the converter of the board (DV_CONVERTER::Way())
+                   (backend == CDVBridgeState::Backend::KERNEL
+                        ? DV_CONVERTER::Way(DV_CONVERTER::UseOf(DVConverterUse()),
+                                            CDVBridgeState::ConverterVerdict(*connector))
+                        : std::string()) +
                    // Hades: the TMDS output of a dual-mode DP connector (NvidiaDualMode.h)
                    (backend == CDVBridgeState::Backend::NVIDIA && connector->GetType() == "DP"
                         ? ", on a dual-mode DisplayPort connector that the graphics card drives "
@@ -1665,6 +1688,58 @@ bool CWinSystemGbm::DVTurnedOff() const
   }
   return off > 0;
 }
+
+#ifdef HAVE_DVBRIDGE
+// Hades: what the output says of the converter of its board (DVBRIDGE_DV_CONVERTER), once when the
+// output is taken: the setting for it is shown where the connector has the property
+void CWinSystemGbm::ReadDVConverterOutput(CDRMConnector& connector)
+{
+  const auto verdict = CDVBridgeState::ConverterVerdict(connector);
+  m_dvConverterChoice = verdict.has_value();
+  if (!verdict)
+    return;
+  static const char* const names[] = {"none", "unlisted", "listed", "forced"};
+  CLog::Log(LOGINFO,
+            "DVBridge: {} can carry Dolby Vision through the DisplayPort to HDMI converter of the "
+            "board (DVBRIDGE_DV_CONVERTER is {}): {}",
+            connector.GetName(), *verdict < 4 ? names[*verdict] : "unknown",
+            *verdict == 0 ? "no such converter is behind the port now"
+            : *verdict == 2 ? "the board is on the list of those where it was seen working: "
+                              "offered by default"
+            : *verdict == 3 ? "the kernel takes every converter as verified (dv_pcon=1): offered "
+                              "by default"
+                            : "offered only where \"Dolby Vision through a display converter\" is "
+                              "On, as nobody has seen it carry Dolby Vision on this board");
+}
+
+int CWinSystemGbm::DVConverterUse() const
+{
+  int use = m_dvConverterUse;
+  if (use < 0)
+  {
+    // not read yet (no video has started): as the setting says now (automatic where it is not there)
+    const auto component = CServiceBroker::GetSettingsComponent();
+    const auto settings = component ? component->GetSettings() : nullptr;
+    use = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVCONVERTER)
+              ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVCONVERTER)
+              : 0;
+    use = use == 1 || use == 2 ? use : 0;
+    if (settings)
+      m_dvConverterUse = use;
+  }
+  CDVBridgeState::SetConverterUse(DV_CONVERTER::UseOf(use));
+  return use;
+}
+#else
+void CWinSystemGbm::ReadDVConverterOutput(CDRMConnector&)
+{
+}
+
+int CWinSystemGbm::DVConverterUse() const
+{
+  return 0;
+}
+#endif
 
 bool CWinSystemGbm::DVLowLatencyOn() const
 {
@@ -1849,6 +1924,16 @@ bool CWinSystemGbm::DVNewVideo()
     if (now != before)
       CLog::Log(LOGINFO, "DVBridge: native Dolby Vision output is {} in the settings",
                 now ? "turned off" : "turned on");
+  }
+  // Hades: and Dolby Vision through the converter of the board
+  {
+    const int before = m_dvConverterUse;
+    m_dvConverterUse = -1;
+    const int now = DVConverterUse();
+    if (before >= 0 && now != before)
+      CLog::Log(LOGINFO,
+                "DVBridge: Dolby Vision through a display converter is {} in the settings",
+                now == 1 ? "on" : now == 2 ? "off" : "automatic (boards where it was seen working)");
   }
   // Hades: and Dolby Vision Low-Latency
   {
@@ -3563,6 +3648,7 @@ void CWinSystemGbm::AdoptOutput()
   m_hdrDepthChoice = connector->SupportsProperty("NV_OUTPUT_BPC") &&
                      connector->GetRangePropertyLimits("max bpc");
   ReadLinkDepthOutput(*connector);
+  ReadDVConverterOutput(*connector);
   ReadRgbRangeOutput();
   const std::vector<uint8_t> edid = connector->GetEDID();
   std::shared_ptr<const UTILS::CDisplayInfo> info;
