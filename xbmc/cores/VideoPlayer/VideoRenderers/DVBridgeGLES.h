@@ -162,6 +162,14 @@ public:
   //! area outside the place of the video is cleared again before the next picture; it is not
   //! otherwise (dvbridge_render_texture_drawn()).
   void PQTextureDrawn();
+  //! Hades: what will be drawn over the picture of the next frame that is composed: Kodi's GUI,
+  //! composited from this texture (width x height) as CWinSystemGbmGLESContext::CompositeGui()
+  //! composites it, and nothing else; 0: not known. The picture that it is drawn over is then made
+  //! only where it may reach (dvbridge_render_set_drawn()): the same bytes, less work.
+  void SetDrawnOver(unsigned int guiTexture, int width, int height);
+  //! Hades: the picture of the prepared frame whole, for what else is drawn into it (PQ subtitles,
+  //! a capture that reads it); false where that could not be done
+  bool CompletePicture();
   //! Hades: how the Dolby Vision signal is sent from the next frame on: as certified source devices
   //! send it (true), or converted to BT.2020 (dvbridge_render_use_source_transport())
   void UseSourceTransport(bool use);

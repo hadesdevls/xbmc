@@ -167,6 +167,9 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! Hades: the Dolby Vision renderer writes the bars of a letterboxed picture before it
     //! reconstructs the picture (video/dvearlymask). Off for a measurement of what that saves
     bool m_videoDVEarlyMask;
+    //! Hades: the Dolby Vision renderer makes the picture that the GUI is drawn over only where the
+    //! GUI reaches (video/dvdrawntiles; the same bytes). Off for a measurement of what that saves
+    bool m_videoDVDrawnTiles;
     //! Hades: the Dolby Vision renderer composes the picture as ETSI GS CCM 001 does
     //! (video/dvccmcomposer). Off: libplacebo's own reshaping, to compare on hardware
     bool m_videoDVCCMComposer;
