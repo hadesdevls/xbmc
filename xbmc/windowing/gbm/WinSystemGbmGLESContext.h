@@ -113,6 +113,10 @@ public:
   bool IsHdrComposite() const override { return m_guiCompositing; }
   bool GuiPassReusable() const override;
   bool GuiPassSkipped() const override { return m_guiReusing; }
+  bool FrameShown(bool rendered) const override
+  {
+    return CDVGuiReuse::CountsAsFrame(rendered, m_guiReusing);
+  }
   //! Hades: the video was drawn by RenderEx() in this frame (CRenderManager::Render()): the GUI
   //! pass is what draws a disc menu without a picture, and what updates an unconfigured renderer
   void NoteVideoDrawnInRenderEx() { m_guiVideoNow = true; }

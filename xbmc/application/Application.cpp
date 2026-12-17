@@ -1015,7 +1015,9 @@ void CApplication::Render()
   infoMgr.ResetCache();
   infoMgr.GetInfoProviders().GetGUIControlsInfoProvider().ResetContainerMovingCache();
 
-  if (hasRendered)
+  // Hades: a frame whose GUI pass was left out (WinSystem::GuiPassReusable()) goes to the screen
+  // all the same, and counts for the frame counter of the GUI (System.FPS)
+  if (CServiceBroker::GetWinSystem()->FrameShown(hasRendered))
   {
     infoMgr.GetInfoProviders().GetSystemInfoProvider().UpdateFPS();
   }
