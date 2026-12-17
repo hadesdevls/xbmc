@@ -169,7 +169,7 @@ struct Hdr422Input
 };
 
 /*!
- * rief HDR as YCbCr 4:2:2 at 12 bits: only where it is the exact choice
+ * \brief HDR as YCbCr 4:2:2 at 12 bits: only where it is the exact choice
  *
  * HDMI carries 4:2:2 at 12 bits in the clock of RGB at 8 bits (HDMI 2.0, 4.4.1: 12 bits in the
  * 24-bit container), so a TMDS link that carries a mode in RGB at 8 bits carries it in 4:2:2 at
