@@ -329,8 +329,13 @@ void CGUIWindow::CenterWindow()
 
 void CGUIWindow::DoProcess(unsigned int currentTime, CDirtyRegionList &dirtyregions)
 {
+  // Hades: shown in this pass of the GUI, also where it is not processed again below
+  m_passes.Shown();
   if (!IsControlDirty() && CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_guiSmartRedraw)
     return;
+
+  // Hades: the pass of this window that its controls are processed in (CGUIProcessPass)
+  const KODI::GUILIB::CGUIProcessPass::CProcessing pass(m_passes);
 
   CServiceBroker::GetWinSystem()->GetGfxContext().SetRenderingResolution(m_coordsRes, m_needsScaling);
   CServiceBroker::GetWinSystem()->GetGfxContext().AddGUITransform();
