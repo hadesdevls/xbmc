@@ -39,6 +39,7 @@ extern "C"
 #include "utils/log.h"
 #include "windowing/WindowSystemFactory.h"
 
+#include <chrono>
 #include <mutex>
 #include <cstdlib>
 #include <cstring>
@@ -531,9 +532,15 @@ bool NativeDVEligible(bool source, bool software, bool interlaced, bool stereo)
 
 bool DVBRIDGE::WantsNativeOutput(const CDVDStreamInfo& stream)
 {
-  return NativeDVEligible(stream.dovi.dv_profile != 0,
-                          (stream.codecOptions & CODEC_FORCE_SOFTWARE) != 0,
-                          stream.interlaced, !stream.stereo_mode.empty());
+  const bool software = (stream.codecOptions & CODEC_FORCE_SOFTWARE) != 0;
+  const bool eligible = NativeDVEligible(stream.dovi.dv_profile != 0,
+                                        software, stream.interlaced, !stream.stereo_mode.empty());
+  CLog::Log(LOGDEBUG,
+            "DVBridge: stream selection codec={} profile={} level={} software={} interlaced={} "
+            "stereo={} selected={}; selection is provisional until kernel atomic validation",
+            static_cast<int>(stream.codec), stream.dovi.dv_profile, stream.dovi.dv_level,
+            software, stream.interlaced, !stream.stereo_mode.empty(), eligible);
+  return eligible;
 }
 
 bool DVBRIDGE::WantsNativeOutput(const VideoPicture* picture)
@@ -553,28 +560,51 @@ int CWinSystemGbmGLESContext::VideoOutputBitDepth(const VideoPicture* picture) c
   return DVBridgeRequested(picture) ? 8 : CWinSystemGbmEGLContext::VideoOutputBitDepth(picture);
 }
 
+bool CWinSystemGbmGLESContext::DVBridgeBeginRejected(const char* stage)
+{
+  const auto now = std::chrono::duration_cast<std::chrono::milliseconds>(
+      std::chrono::steady_clock::now().time_since_epoch()).count();
+  if (m_dvBeginFailures.Record(now))
+    CLog::Log(LOGERROR,
+              "DVBridge: native output not started stage={} failures={} output={}x{} "
+              "bit_depth={} gles3={}",
+              stage, m_dvBeginFailures.Count(), m_nWidth, m_nHeight, GetOutputBitDepth(),
+              m_renderableType == EGL_OPENGL_ES3_BIT);
+  return false;
+}
+
 bool CWinSystemGbmGLESContext::BeginDVBridge()
 {
   if (m_nWidth != 3840 || m_nHeight != 2160 || GetOutputBitDepth() != 8 ||
       m_renderableType != EGL_OPENGL_ES3_BIT)
-    return false;
+    return DVBridgeBeginRejected("output-mode-depth-or-gles3");
   if (m_dvState.Captured())
-    return m_dvBridge && m_guiCompositing && m_compositeShader;
+  {
+    if (m_dvBridge && m_guiCompositing && m_compositeShader)
+      return true;
+    return DVBridgeBeginRejected("gui-compositing");
+  }
   auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   if (!drm)
-    return false;
+    return DVBridgeBeginRejected("atomic-drm");
   if (!m_dvBridge)
     m_dvBridge = std::make_unique<CDVBridgeGLES>();
   if (!m_dvBridge->Initialize())
-    return false;
+    return DVBridgeBeginRejected("bridge-initialize");
   if (!m_dvState.Captured() && !m_dvState.Capture(*drm))
-    return false;
+    return DVBridgeBeginRejected("output-state-capture");
   m_compositeShader.reset();
-  return SetGuiCompositing(AVCOL_TRC_SMPTE2084);
+  if (!SetGuiCompositing(AVCOL_TRC_SMPTE2084))
+    return DVBridgeBeginRejected("gui-compositing-setup");
+  if (m_dvBeginFailures.Count())
+    m_dvBeginFailures.Reset();
+  return true;
 }
 
 bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
 {
+  CLog::Log(LOGDEBUG, "DVBridge: output transition picture={} dv_requested={} state_captured={}",
+            picture != nullptr, DVBridgeRequested(picture), m_dvState.Captured());
   // Restore with the current surface before EGL replaces its buffers.
   if (m_dvState.Captured() && !EndDVBridge())
     return false;
@@ -624,6 +654,7 @@ bool CWinSystemGbmGLESContext::EndDVBridge()
   if (m_dvBridge)
     m_dvBridge->Reset();
   SetGuiCompositing(0);
+  CLog::Log(LOGDEBUG, "DVBridge: ordinary display state restored");
   return true;
 }
 
