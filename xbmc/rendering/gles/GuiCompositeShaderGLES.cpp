@@ -109,7 +109,7 @@ bool CGuiCompositeShaderGLES::OnEnabled()
   if (m_hHlgWhite >= 0)
     glUniform1f(m_hHlgWhite, m_hlgWhite);
   if (m_hSdrWide >= 0)
-    glUniform1f(m_hSdrWide, m_sdrWide ? 1.0f : 0.0f);
+    glUniform1f(m_hSdrWide, static_cast<float>(m_sdrContainer));
   if (m_hGuiGamma >= 0)
     glUniform1f(m_hGuiGamma, m_gamma);
 
@@ -220,19 +220,25 @@ bool CGuiCompositeShaderGLES::CreateLUTs(int colorTransfer, int referenceWhite, 
   float ootfGamma = 0.0f;
   float pqPeak = 203.0f * white / 10000.0f;
   float hlgWhite = 1.0f;
-  const bool sdrWide = colorTransfer == SDR_BT2020;
+  const bool sdrWide = colorTransfer == SDR_BT2020 || colorTransfer == SDR_P3_D65;
+  const int sdrContainer = colorTransfer == SDR_P3_D65 ? 2 : sdrWide ? 1 : 0;
+  const char* const sdrName = colorTransfer == SDR_P3_D65 ? "DCI-P3 (D65)" : "BT.2020";
   if (sdrWide)
   {
-    // Hades: SDR of BT.2020 primaries: the shader converts the GUI itself, with no LUTs and no GUI
-    // white (that of SDR is the code of white); only where it converts in highp (KODI_GUI_EXACT)
+    // Hades: SDR of BT.2020 primaries (or of DCI-P3): the shader converts the GUI itself, with no LUTs and no
+    // GUI white (that of SDR is the code of white); only where it converts in highp (KODI_GUI_EXACT)
     if (!IsExact())
     {
-      CLog::Log(LOGERROR, "CGuiCompositeShaderGLES::CreateLUTs - SDR in BT.2020 needs highp in "
-                          "fragment shaders, which this GPU has not");
+      CLog::Log(LOGERROR,
+                "CGuiCompositeShaderGLES::CreateLUTs - SDR in {} needs highp in "
+                "fragment shaders, which this GPU has not",
+                sdrName);
       return false;
     }
-    CLog::Log(LOGDEBUG, "CGuiCompositeShaderGLES::CreateLUTs - SDR in BT.2020 (ITU-R BT.2087 "
-                        "case #1, the EOTF of ITU-R BT.1886)");
+    CLog::Log(LOGDEBUG,
+              "CGuiCompositeShaderGLES::CreateLUTs - SDR in {} (ITU-R BT.2087 "
+              "case #1, the EOTF of ITU-R BT.1886)",
+              sdrName);
   }
   else if (colorTransfer == AVCOL_TRC_SMPTE2084)
   {
@@ -291,6 +297,7 @@ bool CGuiCompositeShaderGLES::CreateLUTs(int colorTransfer, int referenceWhite, 
   m_pqPeak = pqPeak;
   m_hlgWhite = hlgWhite;
   m_sdrWide = sdrWide;
+  m_sdrContainer = sdrContainer;
   m_referenceWhite = referenceWhite;
   m_gamma = gamma;
   return true;

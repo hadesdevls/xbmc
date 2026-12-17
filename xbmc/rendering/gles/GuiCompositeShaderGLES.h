@@ -24,6 +24,9 @@ public:
   //! Hades: the "transfer" of CreateLUTs() for the composite into SDR of BT.2020 primaries (not one
   //! of FFmpeg's: KODI::UTILS::SDRWIDE). Only where the shader converts exactly (IsExact()).
   static constexpr int SDR_BT2020 = -1;
+  //! Hades: ... into SDR of DCI-P3 primaries with the white of D65 (an HDR picture mapped to SDR in that container:
+  //! KODI::UTILS::SDRWIDE::Container::P3_D65)
+  static constexpr int SDR_P3_D65 = -2;
 
   //! referenceWhite: GUI white in percent of the BT.2408 reference white (203 nits), 100 for Kodi's
   //! output. The new LUTs replace the ones in use only when all of them are created: after a
@@ -42,8 +45,10 @@ public:
   //! composites the GUI itself with the same arithmetic (dvbridge_render_set_gui_in_place())
   float GetPQPeak() const { return m_pqPeak; }
   bool IsPQ() const { return !m_sdrWide && m_ootfGamma <= 0.0f; }
-  //! Hades: the composite is into SDR of BT.2020 primaries (CreateLUTs(SDR_BT2020))
+  //! Hades: the composite is into SDR of BT.2020 primaries (CreateLUTs(SDR_BT2020)), or of DCI-P3 (SDR_P3_D65)
   bool IsSdrWide() const { return m_sdrWide; }
+  //! Hades: ... into which: 1 BT.2020, 2 DCI-P3 (D65) (KODI::UTILS::SDRWIDE::Container); 0 none
+  int GetSdrContainer() const { return m_sdrContainer; }
   //! Hades: the shader converts exactly, in highp (KODI_GUI_EXACT: it has u_pqPeak), not with the LUTs
   bool IsExact() const { return m_hPqPeak >= 0; }
 
@@ -75,6 +80,8 @@ private:
   float m_hlgWhite{1.0f};
   //! Hades: the composite is into SDR of BT.2020 primaries (u_sdrWide)
   bool m_sdrWide{false};
+  //! Hades: ... the container (u_sdrWide's value: 1 BT.2020, 2 DCI-P3 (D65))
+  int m_sdrContainer{0};
   //! Hades: the tone curve the LUTs have baked in, for the shader's u_guiGamma (0: sRGB)
   float m_gamma{0.0f};
 
