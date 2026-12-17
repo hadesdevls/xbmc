@@ -922,11 +922,12 @@ protected:
   //! EDID_RETURN::MAX_MS runs out, once per absence (EdidReturn.h; DVNewVideo(), VideoPlayer). Where it comes
   //! back, the display is looked at as by CheckDisplayChange(), under m_displayLookLock, and its result returned
   bool AwaitEdidBack(bool& another);
-  //! ... a wait ran out, and no EDID was read since
+  //! ... a wait ran out, and no EDID was read since (every look that reads one clears it)
   std::atomic<bool> m_edidWaitSpent{false};
   //! Hades: held around CheckDisplayChange(): by DVNewVideo() (VideoPlayer) and by the menus' own look
-  //! (DVMenusLookAtDisplay(), render thread); and by the look after a hot-plug event
-  //! (AdoptDisplayAfterHotplug())
+  //! (DVMenusLookAtDisplay(), render thread); by the look after a hot-plug event
+  //! (AdoptDisplayAfterHotplug()); around what AdoptOutput() sets of the display (the thread that
+  //! draws); and where AwaitEdidBack() reads the EDID known
   std::mutex m_displayLookLock;
   /*!
    * \brief Hades: what Kodi knows of the display becomes what this EDID says, which can be read
@@ -1114,9 +1115,10 @@ protected:
   bool DVHdmi14bOn() const;
   unsigned int m_dvRetryWait{0}; //!< videos still to start before native output is tried again
   unsigned int m_dvRetryBackoff{0}; //!< the wait after the last failure: 1, 2, 4, 8
-  std::vector<uint8_t> m_displayEdid; //!< set at init, then only by DVNewVideo (VideoPlayer)
+  //! set at init, then under m_displayLookLock: by the looks at the display and by AdoptOutput()
+  std::vector<uint8_t> m_displayEdid;
   //! Hades: the hot-plug events of the device that the last look at the display had heard of
-  //! (CDRMDisplayWatch::Hotplugs()); only DVNewVideo (VideoPlayer)
+  //! (CDRMDisplayWatch::Hotplugs()); written under m_displayLookLock
   unsigned int m_lookHotplugs{0};
   //! Hades: the EDID with a copy of its block 0 (CDisplayInfo::BaseBlockCopy()) for which the
   //! output was probed again, once (CheckDisplayChange()); only DVNewVideo (VideoPlayer)
