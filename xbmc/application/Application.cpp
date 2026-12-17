@@ -143,6 +143,7 @@
 #include "utils/LangCodeExpander.h"
 #include "utils/MemUtils.h"
 #include "utils/PlayerUtils.h"
+#include "utils/ProductName.h"
 #include "utils/RegExp.h"
 #include "utils/Screenshot.h"
 #include "utils/StringUtils.h"
@@ -585,9 +586,9 @@ bool CApplication::Initialize()
 
   profileManager->GetEventLog().Add(EventPtr(new CNotificationEvent(
       StringUtils::Format(CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(177),
-                          g_sysinfo.GetAppName()),
+                          KODI::PRODUCT::NAME),
       StringUtils::Format(CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(178),
-                          g_sysinfo.GetAppName()),
+                          KODI::PRODUCT::NAME),
       "special://xbmc/media/icon256x256.png", EventLevel::Basic)));
 
   m_ServiceManager->GetNetwork().WaitForNet();
@@ -3060,6 +3061,11 @@ void CApplication::PrintStartupLog()
   CLog::Log(LOGINFO, "Starting {} ({}). Platform: {} {} {}-bit", CSysInfo::GetAppName(),
             CSysInfo::GetVersion(), g_sysinfo.GetBuildTargetPlatformName(),
             g_sysinfo.GetBuildTargetCpuFamily(), g_sysinfo.GetXbmcBitness());
+  // Hades: whoever reads this log, on a forum of Kodi above all, sees at once whose build it is
+  CLog::Log(LOGINFO,
+            "This is {}, a modified build of Kodi. It is not supplied or supported by Team Kodi or "
+            "the XBMC Foundation: please do not ask them for help with it",
+            KODI::PRODUCT::NAME);
 
   std::string buildType;
 #if defined(_DEBUG)

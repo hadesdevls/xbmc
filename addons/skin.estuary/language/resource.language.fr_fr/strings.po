@@ -371,8 +371,8 @@ msgid "Channel options"
 msgstr "Options de la chaîne"
 
 msgctxt "#31098"
-msgid "Select your Kodi user profile[CR]to login and continue"
-msgstr "Sélectionner le profil utilisateur Kodi[CR]pour s'identifier et poursuivre"
+msgid "Select your user profile[CR]to login and continue"
+msgstr "Sélectionner le profil utilisateur Hades[CR]pour s'identifier et poursuivre"
 
 #. viewtype name
 msgctxt "#31099"
@@ -462,7 +462,7 @@ msgid "Enter add-on browser"
 msgstr "Aller au navigateur d'extensions"
 
 msgctxt "#31119"
-msgid "You do not have any add-ons installed yet. Visit our add-on browser to browse through our collection and improve your Kodi experience."
+msgid "You do not have any add-ons installed yet. Visit our add-on browser to browse through our collection and improve your experience."
 msgstr "Aucune extension n'a encore été installée. Utiliser le navigateur pour parcourir la collection d'extensions de Kodi afin d'améliorer l'expérience utilisateur."
 
 msgctxt "#31120"
