@@ -90,6 +90,9 @@ struct dvbridge_dv {
     bool cm40_dropped;
     const char *cm40_why;
     unsigned cm40_level, cm40_length;
+    /* Hades: why the last frame could not be made (a fixed text, for the log: DV_REFUSE()); NULL
+     * when it was made */
+    const char *refused;
     /* Hades: the display is sent no trims (dvbridge_set_trims()): the blocks of levels 2 and 8 are
      * left out, and those of level 10, which only describe the targets of level 8 blocks. Kept from
      * one stream to the next (dvbridge_dv_restart()): it is the display's, not the stream's. */
@@ -102,6 +105,9 @@ struct dvbridge_dv {
  * the area.) */
 #define DVBRIDGE_DV_COVER_HOLD (2.0 * DVBRIDGE_PTS_PER_SECOND)
 #define DV_REQUIRE(x) do { if (!(x)) return false; } while (0)
+/* Hades: the same where a frame is refused, saying why in d->refused: a fixed text, which the
+ * player writes to kodi.log (it was: no word of which of some thirty checks failed) */
+#define DV_REFUSE(x, why) do { if (!(x)) { d->refused = (why); return false; } } while (0)
 /* Presentation times reach the serializer in AV_TIME_BASE units (microseconds), as Kodi passes
  * them; the reviewed mpv adapter passed seconds. */
 #define DVBRIDGE_PTS_PER_SECOND 1000000.0
@@ -132,10 +138,11 @@ static inline bool dvbridge_dv_readable(const AVDOVIMetadata *m, size_t bytes)
 static inline bool dvbridge_dv_geometry(struct dvbridge_dv *d, int w, int h,
                               int x, int y, int dw, int dh)
 {
-    DV_REQUIRE(w > 0 && h > 0 && w <= 3840 && h <= 2160);
-    DV_REQUIRE(dw > 0 && dh > 0 && x >= 0 && y >= 0 && x+dw <= 3840 && y+dh <= 2160);
-    DV_REQUIRE(!(x & 1) && !(dw & 1));
-    DV_REQUIRE(fabs((double)dw*h/w - dh) <= 1.01);
+    DV_REFUSE(w > 0 && h > 0 && w <= 3840 && h <= 2160, "the picture is larger than 3840x2160");
+    DV_REFUSE(dw > 0 && dh > 0 && x >= 0 && y >= 0 && x+dw <= 3840 && y+dh <= 2160,
+              "the picture is drawn outside the 3840x2160 raster");
+    DV_REFUSE(!(x & 1) && !(dw & 1), "the picture is drawn at an odd column or an odd width");
+    DV_REFUSE(fabs((double)dw*h/w - dh) <= 1.01, "the picture is not drawn at its own shape");
     d->source_w=w;d->source_h=h;d->dest_x=x;d->dest_y=y;d->dest_w=dw;d->dest_h=dh;
     return true;
 }
@@ -187,13 +194,14 @@ static inline bool dvbridge_dv_margins(struct dvbridge_dv *d, unsigned l, unsign
     memcpy(d->reading.l5, offsets, sizeof(offsets));
     memcpy(d->reading.as_given, given, sizeof(given));
     d->reading.l5_master = false;
+    const char *none = "the level 5 offsets leave no picture";
     if (w == 3840 && h == 2160) {
-        DV_REQUIRE(fits);
+        DV_REFUSE(fits, none);
         memcpy(v, given, sizeof(given));
         return true;
     }
     const bool master = l < 3840 && r < 3840 - l && t < 2160 && b < 2160 - t;
-    DV_REQUIRE(fits || master);
+    DV_REFUSE(fits || master, none);
     unsigned m[4];
     if (master) {
         const double s = fmin(3840.0 / w, 2160.0 / h);
@@ -207,7 +215,7 @@ static inline bool dvbridge_dv_margins(struct dvbridge_dv *d, unsigned l, unsign
         m[1] += 3840 - d->dest_x - dw;
         m[2] += d->dest_y;
         m[3] += 2160 - d->dest_y - dh;
-        DV_REQUIRE(m[0] + m[1] < 3840 && m[2] + m[3] < 2160);
+        DV_REFUSE(m[0] + m[1] < 3840 && m[2] + m[3] < 2160, none);
     }
     for (int i = 0; i < 4; i++) {
         v[i] = !master ? given[i] : !fits ? m[i] : m[i] < given[i] ? m[i] : given[i];
@@ -333,14 +341,23 @@ static inline bool dvbridge_dv_gap_refresh(struct dvbridge_dv *d, double gap)
 static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetadata *m, double pts,
                                         bool source, unsigned cover)
 {
-    DV_REQUIRE(m && isfinite(pts));
+    d->refused = NULL;
+    DV_REFUSE(m && isfinite(pts), "no metadata, or no time of presentation");
     const AVDOVIColorMetadata *c = av_dovi_get_color(m);
     const AVDOVIRpuDataHeader *h = av_dovi_get_header(m);
-    DV_REQUIRE(c && h && (h->disable_residual_flag == 1 || d->fel_verified || dvbridge_dv_is_mel(m)));
-    DV_REQUIRE(c->signal_eotf == 65535 && (c->signal_color_space == 0 || c->signal_color_space == 2));
-    DV_REQUIRE(!c->signal_eotf_param0 && !c->signal_eotf_param1 && !c->signal_eotf_param2);
-    DV_REQUIRE(c->source_min_pq <= c->source_max_pq && c->source_max_pq <= 4095);
-    DV_REQUIRE(m->num_ext_blocks > 0 && m->num_ext_blocks <= AV_DOVI_MAX_EXT_BLOCKS);
+    DV_REFUSE(c && h, "no header or colour metadata");
+    DV_REFUSE(h->disable_residual_flag == 1 || d->fel_verified || dvbridge_dv_is_mel(m),
+              "a residual of the enhancement layer (FEL) that the picture was not drawn with");
+    DV_REFUSE(c->signal_eotf == 65535,
+              "the colour metadata do not have the signal of the tunnel (signal_eotf)");
+    DV_REFUSE(c->signal_color_space == 0 || c->signal_color_space == 2,
+              "a signal colour space that is neither YCbCr nor ICtCp (signal_color_space)");
+    DV_REFUSE(!c->signal_eotf_param0 && !c->signal_eotf_param1 && !c->signal_eotf_param2,
+              "parameters of the signal EOTF that are not 0");
+    DV_REFUSE(c->source_min_pq <= c->source_max_pq && c->source_max_pq <= 4095,
+              "a source display whose minimum is above its maximum, or over 12 bits");
+    DV_REFUSE(m->num_ext_blocks > 0 && m->num_ext_blocks <= AV_DOVI_MAX_EXT_BLOCKS,
+              "no display management blocks (extension blocks) in the RPU");
     bool repeat = d->frames && pts == d->last_pts;
     /* (a gap only counts between two frames of the stream: not into the first one, not for a
      * repeat, not backwards) */
@@ -372,16 +389,21 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
          * (table 6: 0 YCbCr, 2 ICtCp), which is that of the RPU (5.2.3: the representation of
          * the base layer). The reserved bytes stay as the clause has them. */
         const AVDOVIRpuDataHeader *hd = av_dovi_get_header(m);
-        DV_REQUIRE(hd->vdr_bit_depth == 12);
+        DV_REFUSE(hd->vdr_bit_depth == 12,
+                  "the composer's picture is not of 12 bits (vdr_bit_depth)");
         for (int i = 0; i < 9; i++) {
-            DV_REQUIRE(c->ycc_to_rgb_matrix[i].den == 8192 && c->rgb_to_lms_matrix[i].den == 16384);
-            DV_REQUIRE(c->ycc_to_rgb_matrix[i].num >= -32768 && c->ycc_to_rgb_matrix[i].num <= 32767);
-            DV_REQUIRE(c->rgb_to_lms_matrix[i].num >= -32768 && c->rgb_to_lms_matrix[i].num <= 32767);
+            DV_REFUSE(c->ycc_to_rgb_matrix[i].den == 8192 && c->rgb_to_lms_matrix[i].den == 16384,
+                      "YCCtoRGB or RGBtoLMS not in the fractional bits of the RPU (13 and 14)");
+            DV_REFUSE(c->ycc_to_rgb_matrix[i].num >= -32768 &&
+                      c->ycc_to_rgb_matrix[i].num <= 32767 &&
+                      c->rgb_to_lms_matrix[i].num >= -32768 && c->rgb_to_lms_matrix[i].num <= 32767,
+                      "a coefficient of YCCtoRGB or RGBtoLMS over 16 bits");
             matrix[i] = c->ycc_to_rgb_matrix[i].num;
             lms[i] = c->rgb_to_lms_matrix[i].num;
         }
         for (int i = 0; i < 3; i++) {
-            DV_REQUIRE(c->ycc_to_rgb_offset[i].den == (1 << 28) && c->ycc_to_rgb_offset[i].num >= 0);
+            DV_REFUSE(c->ycc_to_rgb_offset[i].den == (1 << 28) && c->ycc_to_rgb_offset[i].num >= 0,
+                      "an offset of YCCtoRGB negative, or not in 28 fractional bits");
             offsets[i] = (unsigned)c->ycc_to_rgb_offset[i].num;
         }
         depth = hd->vdr_bit_depth;
@@ -426,25 +448,30 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
             continue; /* Hades: the display is sent no trims */
         switch (e->level) {
         case 1:
-            DV_REQUIRE(!area); l1++; n = 3;
+            DV_REFUSE(!area, "a level 1 block after the level 5 one"); l1++; n = 3;
             v[0] = e->l1.min_pq; v[1] = e->l1.max_pq; v[2] = e->l1.avg_pq;
-            DV_REQUIRE(v[0] <= v[1]);
+            DV_REFUSE(v[0] <= v[1], "a level 1 block whose minimum is above its maximum");
             /* An average outside [min, max] is an encoder inconsistency: send it clamped
              * instead of refusing every frame of the shot. */
             if (v[2] < v[0]) v[2] = v[0];
             if (v[2] > v[1]) v[2] = v[1];
             break;
         case 2:
-            DV_REQUIRE(!area); n = 7;
+            DV_REFUSE(!area, "a level 2 block after the level 5 one"); n = 7;
             v[0] = e->l2.target_max_pq; v[1] = e->l2.trim_slope; v[2] = e->l2.trim_offset;
             v[3] = e->l2.trim_power; v[4] = e->l2.trim_chroma_weight;
             v[5] = e->l2.trim_saturation_gain; v[6] = (uint16_t)e->l2.ms_weight;
-            for (unsigned j = 0; j < ntargets; j++) DV_REQUIRE(targets[j] != v[0]);
+            for (unsigned j = 0; j < ntargets; j++)
+                DV_REFUSE(targets[j] != v[0], "two level 2 blocks of the same target display");
             targets[ntargets++] = v[0]; break;
         case 5:
-            area++; DV_REQUIRE(l1 == 1 && area == 1); n = 4;
-            DV_REQUIRE(dvbridge_dv_margins(d, e->l5.left_offset, e->l5.right_offset,
-                                           e->l5.top_offset, e->l5.bottom_offset, v));
+            area++; n = 4;
+            DV_REFUSE(area == 1, "two level 5 blocks");
+            DV_REFUSE(l1 == 1,
+                      l1 ? "two level 1 blocks" : "a level 5 block without a level 1 block");
+            if (!dvbridge_dv_margins(d, e->l5.left_offset, e->l5.right_offset,
+                                     e->l5.top_offset, e->l5.bottom_offset, v))
+                return false; /* (d->refused says why) */
             memcpy(d->margins, v, sizeof(d->margins));
             for (int j = 0; j < 4; j++)
                 if (taken >> j & 1) v[j] = 0; /* Hades: taken out to what is drawn over the bars */
@@ -481,8 +508,11 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
                     ? "the payload would be over 512 bytes with it"
                 : d->payload[count_pos] + 1u > blocks ? "the payload would have more than 32 blocks"
                 : NULL;
-            if (why && !v40)
-                return false; /* (level 4 is of the v2.9 part, which is never left out) */
+            /* (level 4 is of the v2.9 part, which is never left out) */
+            DV_REFUSE(!why || v40,
+                      !kept ? "a level 4 block whose bytes were not kept by the decoder"
+                      : size < 0 ? "a level 4 block of a length other than 3"
+                                 : "a payload over 512 bytes, or of more than 32 blocks");
             if (why) {
                 /* Hades: the v4.0 part is taken out of the payload again, and left out from here
                  * on (cm40_dropped) */
@@ -503,27 +533,36 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
         }
         case 6: continue; /* Static HDR10 fallback, not dynamic DV wire data. */
         case 255: continue; /* Encoder debug data (FFmpeg parses it), not display metadata. */
-        default: return false; /* (not reached: the levels above are all the known ones) */
+        default: /* (not reached: the levels above are all the known ones) */
+            DV_REFUSE(false, "an extension block of a level that the serializer does not know");
         }
         for (unsigned j = 0; j < n; j++)
-            DV_REQUIRE(v[j] <= 4095 || (e->level == 2 && j == 6 && v[j] == 65535));
-        DV_REQUIRE(d->size + 5 + n * 2 <= DVBRIDGE_DV_MAX_PAYLOAD);
+            DV_REFUSE(v[j] <= 4095 || (e->level == 2 && j == 6 && v[j] == 65535),
+                      e->level == 1   ? "a value of the level 1 block over 12 bits"
+                      : e->level == 2 ? "a value of a level 2 block over 12 bits"
+                                      : "an offset of the level 5 block over 12 bits");
+        DV_REFUSE(d->size + 5 + n * 2 <= DVBRIDGE_DV_MAX_PAYLOAD,
+                  "the content mapping v2.9 part alone is over 512 bytes");
         dvbridge_dv_u32(d, n * 2); d->payload[d->size++] = e->level;
         for (unsigned j = 0; j < n; j++) dvbridge_dv_u16(d, v[j]);
         d->payload[count_pos]++;
     }
-    DV_REQUIRE(l1 == 1);
+    DV_REFUSE(l1 == 1, l1 ? "two level 1 blocks" : "no level 1 block");
     if (!area) {
-        unsigned v[4];DV_REQUIRE(dvbridge_dv_margins(d,0,0,0,0,v));
+        unsigned v[4];
+        if (!dvbridge_dv_margins(d,0,0,0,0,v))
+            return false; /* (d->refused says why) */
         memcpy(d->margins, v, sizeof(d->margins));
         for (int j = 0; j < 4; j++)
             if (taken >> j & 1) v[j] = 0; /* Hades: taken out to what is drawn over the bars */
-        DV_REQUIRE(d->size+13 <= DVBRIDGE_DV_MAX_PAYLOAD);
+        DV_REFUSE(d->size+13 <= DVBRIDGE_DV_MAX_PAYLOAD,
+                  "the content mapping v2.9 part alone is over 512 bytes");
         dvbridge_dv_u32(d,8);d->payload[d->size++]=5;
         for (int j=0;j<4;j++) dvbridge_dv_u16(d,v[j]);
         d->payload[count_pos]++;
     }
-    DV_REQUIRE(d->size<=DVBRIDGE_DV_MAX_PAYLOAD && d->payload[count_pos]<=AV_DOVI_MAX_EXT_BLOCKS);
+    DV_REFUSE(d->size<=DVBRIDGE_DV_MAX_PAYLOAD && d->payload[count_pos]<=AV_DOVI_MAX_EXT_BLOCKS,
+              "a payload over 512 bytes, or of more than 32 blocks");
     if (d->frames && (d->previous_size != d->size || memcmp(d->previous, d->payload, d->size))) {
         d->id = (d->id + 1) & 15; d->changes++;
     } else if (!d->frames && d->restart) {
@@ -532,7 +571,7 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
     d->restart = false;
     memcpy(d->previous, d->payload, d->size); d->previous_size = d->size;
     d->count = d->size <= 119 ? 1 : 1 + (d->size - 119 + 120) / 121;
-    DV_REQUIRE(d->count <= DVBRIDGE_DV_MAX_PACKETS);
+    DV_REFUSE(d->count <= DVBRIDGE_DV_MAX_PACKETS, "more transport packets than there is room for");
     memset(d->packets, 0, sizeof(d->packets));
     unsigned off = 0;
     for (unsigned i = 0; i < d->count; i++) {
@@ -545,7 +584,7 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
         memcpy(p + start, d->payload + off, take); off += take;
         uint32_t crc = dvbridge_dv_crc(p, 124);
         for (int j = 0; j < 4; j++) p[124+j] = crc >> (24-j*8);
-        DV_REQUIRE(!dvbridge_dv_crc(p, 128));
+        DV_REFUSE(!dvbridge_dv_crc(p, 128), "a transport packet whose CRC does not check");
         /* Hades: four bytes to a word, the first in the high bits: the bits of a packet then run
          * from the highest bit of its first word down (see pack_gles300.frag) */
         for (unsigned j = 0; j < 32; j++)

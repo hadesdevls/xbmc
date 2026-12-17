@@ -522,6 +522,7 @@ void CDVBridgeGLES::Reset()
   m_prepared = m_packed = false;
   m_direct = false;
   m_sourceWhyLogged = nullptr;
+  m_refusalsCount = 0;
   // (resetting the renderer destroys what libplacebo had cached, and it checks for errors then)
   if (m_gl)
     TakeStaleGLErrors("the renderer is reset");
@@ -729,8 +730,26 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
   dvbridge_gl_frame_release(&el);
   dvbridge_gl_frame_release(&bl);
   if (!m_prepared)
+  {
+    LogRefusal(dvbridge_render_refused(m_renderer));
     return Fail("metadata-validation-or-reconstruction");
+  }
   return m_prepared;
+}
+
+void CDVBridgeGLES::LogRefusal(const char* why)
+{
+  // Hades: why the metadata of a frame cannot be sent natively, once for each reason in a stream
+  // (the serializer's fixed texts: the same reason is the same text), for the first few reasons
+  if (!why)
+    return;
+  const auto end = m_refusalsLogged.begin() + m_refusalsCount;
+  if (std::find(m_refusalsLogged.begin(), end, why) != end ||
+      m_refusalsCount >= m_refusalsLogged.size())
+    return;
+  m_refusalsLogged[m_refusalsCount++] = why;
+  CLog::Log(LOGWARNING,
+            "DVBridge: the Dolby Vision metadata of a frame cannot be sent natively: {}", why);
 }
 
 void CDVBridgeGLES::LogEarlyMask(bool packed)
