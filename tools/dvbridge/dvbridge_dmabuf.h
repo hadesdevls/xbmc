@@ -17,4 +17,6 @@ bool dvbridge_dmabuf_validate_p010(const AVDRMFrameDescriptor *desc, int width, 
 /* Current EGL/GLES context required. Does not transfer pixels through the CPU. */
 bool dvbridge_dmabuf_import(struct dvbridge_dmabuf *out, const AVFrame *frame);
 void dvbridge_dmabuf_release(struct dvbridge_dmabuf *frame);
+/* Why the last dvbridge_dmabuf_import() failed, for diagnostics; empty after a success. */
+const char *dvbridge_dmabuf_last_error(void);
 #endif
