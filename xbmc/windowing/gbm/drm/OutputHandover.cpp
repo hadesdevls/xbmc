@@ -694,14 +694,19 @@ bool COutputHandover::PutInRequest(CDRMAtomic& drm, bool handBack)
       };
       CLog::Log(
           LOGINFO,
-          "DVBridge: giving the output back: {} propert{} to set ({}), {} already as found{}{}{}{}",
+          "DVBridge: giving the output back: {} propert{} to set ({}), {} already as "
+          "found{}{}{}{}{}{}",
           plan.changes.size(), plan.changes.size() == 1 ? "y" : "ies", join(plan.changes),
           plan.inPlace.size(),
           plan.notRestorable.empty() ? ""
                                      : ", not put back (a value that its property does "
                                        "not take): ",
           joinNames(plan.notRestorable),
-          plan.left.empty() ? "" : ", left as they are for now: ", joinNames(plan.left));
+          plan.left.empty() ? "" : ", left as they are for now: ", joinNames(plan.left),
+          plan.atTransport.empty() ? ""
+                                   : ", at the transport's value (the driver did not take back "
+                                     "what was found): ",
+          joinNames(plan.atTransport));
     }
     changes = std::move(plan.changes);
   }
@@ -730,6 +735,25 @@ void COutputHandover::HandBackRefused(CDRMAtomic& drm)
               "DVBridge: the driver would not take the {} back ({}): it is left as it is, and the "
               "rest goes on",
               label, std::strerror(error));
+  // A setting that the transport made neutral and that the driver does not take back (a colour
+  // format that the mode of the commit cannot carry): the end of native output goes on without it,
+  // with the transport's value, and Kodi asks for its own with its next change of mode
+  for (const auto& [label, error] : refusal.atTransport)
+  {
+    if (error)
+      CLog::Log(LOGWARNING,
+                "DVBridge: the driver would not take the {} back ({}): it stays at the value of the "
+                "transport, and the end of native output goes on without it; Kodi asks for its "
+                "own again with its next change of mode",
+                label, std::strerror(error));
+    else
+      CLog::Log(LOGWARNING,
+                "DVBridge: {} refusals of the commit that gives the output back, while the driver "
+                "takes its plan in the tests (what it refuses goes with it, as the change of mode): "
+                "the {} stays at the value of the transport, and the end of native output goes on "
+                "without it; Kodi asks for its own again with its next change of mode",
+                refusals, label);
+  }
   if (refusals == OS::CSnapshot::ESSENTIAL_ONLY_AFTER)
     CLog::Log(LOGWARNING,
               "DVBridge: {} refusals of the commit that gives the output back in a row: only what "
@@ -787,9 +811,20 @@ bool COutputHandover::HandBackTaken(CDRMAtomic& drm)
       }
     }
   }
-  const bool good = bad.empty();
-  if (good)
-    CLog::Log(LOGINFO, "DVBridge: the output is as it was found: {} properties read back", total);
+  // (the settings that the driver did not take back, at the value of the transport: said apart)
+  std::string atTransport;
+  for (const auto& label : m_snapshot.AtTransport())
+    atTransport += (atTransport.empty() ? "" : ", ") + label;
+  if (!atTransport.empty())
+    CLog::Log(LOGWARNING,
+              "DVBridge: the output is given back with what the driver did not take back of what "
+              "was found at the value of the transport: {}; Kodi asks for its own again with its "
+              "next change of mode",
+              atTransport);
+  const bool good = bad.empty() && atTransport.empty();
+  if (bad.empty())
+    CLog::Log(LOGINFO, "DVBridge: the output is as it was found{}: {} properties read back",
+              atTransport.empty() ? "" : ", but for those at the value of the transport", total);
   else
     CLog::Log(LOGWARNING, "DVBridge: could not be put back: {}", say(bad));
   LetGo();
