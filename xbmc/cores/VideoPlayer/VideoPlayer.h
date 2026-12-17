@@ -638,6 +638,7 @@ protected:
   void TellDiscStreamChoice(StreamType type, int64_t demuxerId, int id, int source, bool visible);
   //! Hades: a Blu-ray playlist played directly: the streams OpenDefaultStreams() opened, as above
   void TellDiscDefaultStreams();
+  void ReopenSubtitleFileKept();
 
   bool OpenInputStream();
   bool OpenDemuxStream();
@@ -862,6 +863,16 @@ protected:
   std::unique_ptr<CDVDDemux> m_pDemuxer;
   std::shared_ptr<CDVDDemux> m_pSubtitleDemuxer;
   std::unordered_map<int64_t, std::shared_ptr<CDVDDemux>> m_subtitleDemuxerMap;
+  // Hades: the subtitle file shown over a Blu-ray when the player goes on to the disc's next stream
+  // (another playlist, or a join of play items that is not seamless), shown again there
+  // (ReopenSubtitleFileKept())
+  struct SSubtitleFileKept
+  {
+    int64_t demuxerId;
+    int id;
+    int source;
+  };
+  std::optional<SSubtitleFileKept> m_subtitleFileKept;
   std::unique_ptr<CDVDDemuxCC> m_pCCDemuxer;
 
   CRenderManager m_renderManager;

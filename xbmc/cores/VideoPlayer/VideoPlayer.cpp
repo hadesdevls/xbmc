@@ -940,6 +940,39 @@ bool IsHadesStills(const CFileItem& item)
 {
   return IsHadesPatterns(item) || KODI::PICTURES::HDRPICTURE::IsStill(item.GetDynPath());
 }
+
+// Hades: the demuxer of an external subtitle file that was opened again (a reset at a discontinuity
+// of a disc opens a .sup again) gives its streams back without their source. They are the same
+// streams of the same file: they take that file's source again, each in its place of the list, so the
+// stream shown goes on (its packets are told apart by their source) and the streams of the other
+// files stay. Listed without the file's name, as before, they were taken for closed captions of the
+// video, the streams of every other file were dropped from the list, and every packet of the file
+// shown was thrown away from the join on.
+void RestoreSubtitleFileStreams(CSelectionStreams& streams, CDVDDemux& demuxer)
+{
+  std::vector<SelectionStream> listed;
+  for (const SelectionStream& s : streams.m_Streams)
+  {
+    if (STREAM_SOURCE_MASK(s.source) == STREAM_SOURCE_DEMUX_SUB &&
+        s.demuxerId == demuxer.GetDemuxerId())
+      listed.push_back(s);
+  }
+  const std::string fileName2 = listed.empty() || listed.front().filename2.empty()
+                                    ? demuxer.GetFileName()
+                                    : listed.front().filename2;
+  streams.Update(nullptr, &demuxer, fileName2);
+  // what the list said of them stays (the name, the language and the flags that AddSubtitleFile()
+  // took from the file's name)
+  for (SelectionStream& s : streams.m_Streams)
+  {
+    for (const SelectionStream& before : listed)
+    {
+      if (s.type == before.type && s.source == before.source && s.demuxerId == before.demuxerId &&
+          s.id == before.id)
+        s = before;
+    }
+  }
+}
 } // unnamed namespace
 
 bool CVideoPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &options)
@@ -1712,8 +1745,7 @@ void CVideoPlayer::ReadSubtitleFileWhileFull(const std::function<bool()>& queues
     }
     if (stream->source == STREAM_SOURCE_NONE)
     {
-      m_SelectionStreams.Clear(StreamType::NONE, STREAM_SOURCE_DEMUX_SUB);
-      m_SelectionStreams.Update(nullptr, m_pSubtitleDemuxer.get());
+      RestoreSubtitleFileStreams(m_SelectionStreams, *m_pSubtitleDemuxer);
       UpdateContent();
     }
     ProcessPacket(stream, packet);
@@ -1743,8 +1775,7 @@ bool CVideoPlayer::ReadPacket(DemuxPacket*& packet, CDemuxStream*& stream)
       }
       if (stream->source == STREAM_SOURCE_NONE)
       {
-        m_SelectionStreams.Clear(StreamType::NONE, STREAM_SOURCE_DEMUX_SUB);
-        m_SelectionStreams.Update(NULL, m_pSubtitleDemuxer.get());
+        RestoreSubtitleFileStreams(m_SelectionStreams, *m_pSubtitleDemuxer);
         UpdateContent();
       }
       return true;
@@ -1959,6 +1990,30 @@ void CVideoPlayer::TellDiscStreamChoice(
 #endif
 }
 
+void CVideoPlayer::ReopenSubtitleFileKept()
+{
+  // Hades: the subtitle file that was shown when the player went on to the disc's next stream
+  // (Process()). Of the disc, it is the user's choice until the user chooses again: opened, it is
+  // sought to where the new stream starts, as when it is chosen, and IsBetterStream() leaves it alone
+  if (!m_subtitleFileKept)
+    return;
+  const SSubtitleFileKept kept = *m_subtitleFileKept;
+  m_subtitleFileKept.reset();
+  if (m_CurrentSubtitle.id == kept.id && m_CurrentSubtitle.demuxerId == kept.demuxerId &&
+      m_CurrentSubtitle.source == kept.source)
+    return;
+  if (OpenStream(m_CurrentSubtitle, kept.demuxerId, kept.id, kept.source))
+    CLog::Log(LOGINFO,
+              "CVideoPlayer::{} - the subtitle file shown goes on over the disc's next "
+              "stream",
+              __FUNCTION__);
+  else
+    CLog::Log(LOGWARNING,
+              "CVideoPlayer::{} - the subtitle file shown could not be opened again "
+              "for the disc's next stream",
+              __FUNCTION__);
+}
+
 void CVideoPlayer::TellDiscDefaultStreams()
 {
 #if defined(HAVE_LIBBLURAY)
@@ -1981,6 +2036,7 @@ void CVideoPlayer::TellDiscDefaultStreams()
 void CVideoPlayer::Prepare()
 {
   m_chapterTarget.Forget(); // (Hades: a step to a chapter is of the file before)
+  m_subtitleFileKept.reset(); // (Hades: and so is a subtitle file kept for a disc's next stream)
   // Hades: while the file opens, another one asked for ends its open (SupersedeHeldFile())
   m_preparing = true;
   struct PreparingEnds
@@ -2437,6 +2493,10 @@ void CVideoPlayer::PlayLoop()
           !m_SelectionStreams.m_Streams.empty())
         OpenDefaultStreams();
 
+      // Hades: the subtitle file shown before the disc's next stream, before a packet of the disc's
+      // own subtitle can take its place
+      ReopenSubtitleFileKept();
+
       UpdatePlayState(0);
     }
 
@@ -2611,6 +2671,15 @@ void CVideoPlayer::PlayLoop()
         m_syncStartPtsWait.reset();
         m_CurrentAudio.Clear();
         m_CurrentVideo.Clear();
+        // Hades: a subtitle file shown over a Blu-ray is the disc's, not this stream's: it is shown
+        // again once the next stream has opened (ReopenSubtitleFileKept()). Cleared alone, the disc's
+        // own subtitle took its place there (IsBetterStream() gives way to it while none is
+        // current), and after a join of play items that is not seamless no subtitle showed at all
+        m_subtitleFileKept.reset();
+        if (m_pInputStream->IsStreamType(DVDSTREAM_TYPE_BLURAY) && m_CurrentSubtitle.id >= 0 &&
+            STREAM_SOURCE_MASK(m_CurrentSubtitle.source) == STREAM_SOURCE_DEMUX_SUB)
+          m_subtitleFileKept = SSubtitleFileKept{m_CurrentSubtitle.demuxerId, m_CurrentSubtitle.id,
+                                                 m_CurrentSubtitle.source};
         m_CurrentSubtitle.Clear();
         // (the subtitle file of the stream cleared is read no more)
         m_pSubtitleDemuxer.reset();
