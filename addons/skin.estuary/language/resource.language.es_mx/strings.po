@@ -4096,12 +4096,6 @@ msgid "IPT-PQ-c2 (Dolby Vision)"
 msgstr "IPT-PQ-c2 (Dolby Vision)"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, footer: the cache of the player
-msgctxt "#32755"
-msgid "Cache"
-msgstr "Caché"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row: the part of the picture that is not bars
 msgctxt "#32760"
 msgid "Picture area"
@@ -4376,12 +4370,6 @@ msgstr "Tarjeta gráfica"
 msgctxt "#32818"
 msgid "Processor (software)"
 msgstr "Procesador (software)"
-
-#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
-#. Hades, heading: the processor, graphics card and memory
-msgctxt "#32819"
-msgid "Resources"
-msgstr "Recursos"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Hades, reason on the Dolby Vision page of the player information: the EDID of the TV input has no Dolby Vision block (a TV may leave it out in its 4K120 or VRR input mode)
