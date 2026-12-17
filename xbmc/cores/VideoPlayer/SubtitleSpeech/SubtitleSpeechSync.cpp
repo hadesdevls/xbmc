@@ -232,6 +232,11 @@ void CSubtitleSpeechSync::SetSubtitles(const std::shared_ptr<CDVDSubtitlesLibass
                                                  : SyncState::NOT_FROM_FILE;
   }
   m_listening = libass && settingOn && m_onForVideo;
+  if (libass && !settingOn)
+    CLog::Log(LOGINFO, "CSubtitleSpeechSync: off (setting \"{}\")",
+              CSettings::SETTING_SUBTITLES_HADESSPEECHSYNC);
+  else if (!libass && !name.empty())
+    CLog::Log(LOGINFO, "CSubtitleSpeechSync: \"{}\" is not a text file: not matched", name);
   m_wake.Set();
   if (m_listening)
     StartIfNeeded();
