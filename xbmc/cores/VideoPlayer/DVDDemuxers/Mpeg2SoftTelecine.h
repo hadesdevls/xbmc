@@ -321,4 +321,193 @@ private:
   int m_filmFrameRateCode = 0;
 };
 
+// ---------------------------------------------------------------------------------------------
+// Points of a file further on: a file whose start is not what the rest is (a logo or an intro in
+// video before the film) is told by what most of it is
+// ---------------------------------------------------------------------------------------------
+
+/*!
+ * \brief The video elementary stream in a stretch of an MPEG program stream that starts anywhere
+ *        (a VOB or an MPG read at a point of its own): the payload of the PES packets of the first
+ *        video stream met (0xE0 to 0xEF), from the first pack header on, in MPEG-2 PES packets; a
+ *        packet cut by the end of the stretch is left out
+ */
+inline std::vector<uint8_t> ProgramStreamVideo(const uint8_t* data, size_t size)
+{
+  std::vector<uint8_t> video;
+  int id = 0;
+  size_t i = 0;
+  while (i + 4 <= size &&
+         (data[i] != 0 || data[i + 1] != 0 || data[i + 2] != 1 || data[i + 3] != 0xBA))
+    ++i;
+  while (i + 4 <= size)
+  {
+    if (data[i] != 0 || data[i + 1] != 0 || data[i + 2] != 1)
+    {
+      ++i; // (not where a pack or a packet starts: found again at the next start code)
+      continue;
+    }
+    const uint8_t code = data[i + 3];
+    if (code == 0xBA) // pack header: MPEG-2 (14 bytes and its stuffing) or MPEG-1 (12 bytes)
+    {
+      if (i + 14 > size)
+        break;
+      if ((data[i + 4] & 0xC0) == 0x40)
+        i += 14 + (data[i + 13] & 0x07);
+      else if ((data[i + 4] & 0xF0) == 0x20)
+        i += 12;
+      else
+        i += 4;
+      continue;
+    }
+    if (code < 0xBB) // the end of the program stream, or no packet of it
+    {
+      i += 4;
+      continue;
+    }
+    if (i + 6 > size)
+      break;
+    const size_t end = i + 6 + ((static_cast<size_t>(data[i + 4]) << 8) | data[i + 5]);
+    if (end > size)
+      break;
+    if (code >= 0xE0 && code <= 0xEF && (id == 0 || id == code) && i + 9 <= end &&
+        (data[i + 6] & 0xC0) == 0x80)
+    {
+      id = code;
+      const size_t payload = i + 9 + data[i + 8];
+      if (payload < end)
+        video.insert(video.end(), data + payload, data + end);
+    }
+    i = end;
+  }
+  return video;
+}
+
+/*!
+ * \brief What a stretch of video elementary stream read at a point of its own says: its pictures
+ *        from its first sequence header or group of pictures on (those before are of a group whose
+ *        start was not read), in the groups that are complete
+ * \param frameRateCode the one of the stream where the stretch has no sequence header (0: none)
+ * \param filmFrameRateCode set to the frame_rate_code of the film where it is film
+ */
+inline CSoftTelecineDetector::Verdict SampleVerdict(const std::vector<uint8_t>& video,
+                                                    int frameRateCode,
+                                                    int& filmFrameRateCode,
+                                                    size_t* pictures = nullptr)
+{
+  CSoftTelecineDetector detector;
+  detector.SetFrameRateCode(frameRateCode);
+  bool progressiveSequence = false;
+  std::vector<PictureFlags> found;
+  ParsePictures(video.data(), video.size(), progressiveSequence, found);
+  bool started = false;
+  for (const PictureFlags& picture : found)
+  {
+    started = started || picture.groupStart;
+    if (started)
+      detector.Add(picture);
+  }
+  if (pictures)
+    *pictures = detector.Count();
+  filmFrameRateCode = detector.FilmFrameRateCode();
+  return detector.GetVerdict();
+}
+
+/*!
+ * \brief The verdict of a stream from the one of its start and those of points further in it: the
+ *        points that tell, by majority; the start where fewer than two tell or as many say one as
+ *        the other (and where the first point said what the start said, FirstPointAgrees())
+ */
+inline CSoftTelecineDetector::Verdict MajorityOf(
+    CSoftTelecineDetector::Verdict start, const std::vector<CSoftTelecineDetector::Verdict>& points)
+{
+  int film = 0;
+  int notFilm = 0;
+  for (const CSoftTelecineDetector::Verdict verdict : points)
+  {
+    film += verdict == CSoftTelecineDetector::Verdict::FILM;
+    notFilm += verdict == CSoftTelecineDetector::Verdict::NOT_FILM;
+  }
+  if (film + notFilm < 2 || film == notFilm)
+    return start;
+  return film > notFilm ? CSoftTelecineDetector::Verdict::FILM
+                        : CSoftTelecineDetector::Verdict::NOT_FILM;
+}
+
+//! \brief What the points of a file further on said (SampleFile())
+struct FileSamples
+{
+  //! one for each point read, in the order of SAMPLE_POINTS
+  std::vector<CSoftTelecineDetector::Verdict> verdicts;
+  int filmFrameRateCode = 0; //!< of a point that was film
+  size_t bytes = 0; //!< read in all
+  unsigned reads = 0; //!< reads made (each a seek too)
+};
+
+//! \brief Where in a file (or a title of a disc) the points are read, as parts of its length: the
+//!        middle first, which ends it where it says what the start said (FirstPointAgrees())
+inline constexpr double SAMPLE_POINTS[] = {0.50, 0.10, 0.75};
+
+//! \brief The first point says what the start said: the stream is that, and the other points are
+//!        not read (what most files are: film from the start, or video)
+inline bool FirstPointAgrees(CSoftTelecineDetector::Verdict start,
+                             const std::vector<CSoftTelecineDetector::Verdict>& points)
+{
+  return points.size() == 1 && start != CSoftTelecineDetector::Verdict::UNKNOWN &&
+         points.front() == start;
+}
+
+/*!
+ * \brief Reads points of a file further on (SAMPLE_POINTS: 50 %, then 10 and 75 % of its length
+ *        where the middle does not say what the start said) and tells for each whether its video
+ *        is film with soft telecine: 256 KiB at a time, up to 2 MiB a point, and no more once the
+ *        point tells
+ * \param length the length of the file in bytes
+ * \param programStream the file is an MPEG program stream (VOB, MPG): its video is taken out of
+ *        its packets (ProgramStreamVideo()); otherwise the bytes are read as they are (an
+ *        elementary stream, Matroska, whose blocks hold the pictures whole)
+ * \param frameRateCode the one of the stream (0: not known), for a point with no sequence header
+ * \param start what the start of the file said
+ * \param read bool(int64_t offset, size_t size, std::vector<uint8_t>& out): appends what is at
+ *        offset (less at the end of the file), false where it could not
+ * \param stop called before each read: true to give up (the points not read do not tell)
+ */
+template<class Read, class Stop>
+FileSamples SampleFile(int64_t length,
+                       bool programStream,
+                       int frameRateCode,
+                       CSoftTelecineDetector::Verdict start,
+                       Read&& read,
+                       Stop&& stop)
+{
+  static constexpr size_t STEP = 256 * 1024;
+  static constexpr size_t MAX_POINT = 2 * 1024 * 1024;
+  FileSamples samples;
+  for (const double point : SAMPLE_POINTS)
+  {
+    if (FirstPointAgrees(start, samples.verdicts))
+      break;
+    CSoftTelecineDetector::Verdict verdict = CSoftTelecineDetector::Verdict::UNKNOWN;
+    std::vector<uint8_t> bytes;
+    const int64_t offset = static_cast<int64_t>(static_cast<double>(length) * point);
+    while (bytes.size() < MAX_POINT && length > 0)
+    {
+      const size_t before = bytes.size();
+      if (stop() || !read(offset + static_cast<int64_t>(before), STEP, bytes))
+        break;
+      ++samples.reads;
+      samples.bytes += bytes.size() - before;
+      int film = 0;
+      verdict =
+          SampleVerdict(programStream ? ProgramStreamVideo(bytes.data(), bytes.size()) : bytes,
+                        frameRateCode, film);
+      if (verdict == CSoftTelecineDetector::Verdict::FILM)
+        samples.filmFrameRateCode = film;
+      if (verdict != CSoftTelecineDetector::Verdict::UNKNOWN || bytes.size() < before + STEP)
+        break; // (told, or the end of the file)
+    }
+    samples.verdicts.push_back(verdict);
+  }
+  return samples;
+}
 } // namespace KODI::MPEG2
