@@ -123,7 +123,9 @@ public:
   bool BeginGuiComposite(bool guiWillRender) override;
   void EndGuiComposite() override;
   void CompositeGui() override;
-  bool IsHdrComposite() const override { return m_guiCompositing; }
+  // (Hades: the composite into SDR of BT.2020 is none of HDR: IsGuiComposite(), IsSdrWide())
+  bool IsHdrComposite() const override { return m_guiCompositing && !m_compositeSdrWide; }
+  bool IsGuiComposite() const override { return m_guiCompositing; }
   bool GuiPassReusable() const override;
   bool GuiPassSkipped() const override { return m_guiReusing; }
   bool FrameShown(bool rendered) const override
@@ -684,6 +686,9 @@ private:
   bool m_dvGuiTargetSaid{false};
   //! The transfer function the composite LUTs were created for (SetGuiCompositing())
   int m_compositeTransfer{0};
+  //! Hades: the composite is into SDR of BT.2020 primaries (SetSdrWide(); the transfer
+  //! CGuiCompositeShaderGLES::SDR_BT2020)
+  bool m_compositeSdrWide{false};
   //! A GUI white setting whose LUTs could not be created: not tried again until the setting returns
   //! to the value in use
   int m_compositeWhiteFailed{0};

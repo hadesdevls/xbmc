@@ -451,6 +451,10 @@ public:
   // yields wrong transparency. The composite shader compensates by squaring
   // the GUI coverage (see gles_gui_composite.frag).
   virtual bool IsHdrComposite() const { return false; }
+  // Hades: the GUI is rendered to an FBO and composited over the video by the window system, into
+  // HDR (IsHdrComposite()) or into SDR of BT.2020 primaries (SetSdrWide()): the GUI draws its
+  // coverage into the alpha of the FBO, in full range (the composite encodes the range)
+  virtual bool IsGuiComposite() const { return IsHdrComposite(); }
 
   // Hades: native Dolby Vision output draws the video in RenderEx() and puts the GUI over it from
   // its FBO (CompositeGui()), so the FBO of the frame before is what drawing the GUI again would

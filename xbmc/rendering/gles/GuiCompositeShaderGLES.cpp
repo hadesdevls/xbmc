@@ -66,6 +66,7 @@ void CGuiCompositeShaderGLES::OnCompiledAndLinked()
   // Hades: (-1 where the shader converts with the LUTs: no highp)
   m_hPqPeak = glGetUniformLocation(ProgramHandle(), "u_pqPeak");
   m_hHlgWhite = glGetUniformLocation(ProgramHandle(), "u_hlgWhite");
+  m_hSdrWide = glGetUniformLocation(ProgramHandle(), "u_sdrWide");
   glUseProgram(ProgramHandle());
   glUniform1i(m_hSamp, 0);
   glUniform1i(m_hLutDegamma, 1);
@@ -83,6 +84,8 @@ bool CGuiCompositeShaderGLES::OnEnabled()
     glUniform1f(m_hPqPeak, m_pqPeak);
   if (m_hHlgWhite >= 0)
     glUniform1f(m_hHlgWhite, m_hlgWhite);
+  if (m_hSdrWide >= 0)
+    glUniform1f(m_hSdrWide, m_sdrWide ? 1.0f : 0.0f);
 
   glActiveTexture(GL_TEXTURE1);
   glBindTexture(GL_TEXTURE_2D, m_lutDegammaTexId);
@@ -185,7 +188,21 @@ bool CGuiCompositeShaderGLES::CreateLUTs(int colorTransfer, int referenceWhite)
   float ootfGamma = 0.0f;
   float pqPeak = 203.0f * white / 10000.0f;
   float hlgWhite = 1.0f;
-  if (colorTransfer == AVCOL_TRC_SMPTE2084)
+  const bool sdrWide = colorTransfer == SDR_BT2020;
+  if (sdrWide)
+  {
+    // Hades: SDR of BT.2020 primaries: the shader converts the GUI itself, with no LUTs and no GUI
+    // white (that of SDR is the code of white); only where it converts in highp (KODI_GUI_EXACT)
+    if (!IsExact())
+    {
+      CLog::Log(LOGERROR, "CGuiCompositeShaderGLES::CreateLUTs - SDR in BT.2020 needs highp in "
+                          "fragment shaders, which this GPU has not");
+      return false;
+    }
+    CLog::Log(LOGDEBUG, "CGuiCompositeShaderGLES::CreateLUTs - SDR in BT.2020 (ITU-R BT.2087 "
+                        "case #1, the EOTF of ITU-R BT.1886)");
+  }
+  else if (colorTransfer == AVCOL_TRC_SMPTE2084)
   {
     // PQ is absolute: the TF LUT covers [0, white * 203 nits]
     degamma = CreateLUTTexture(GenerateDegammaLUT(1.0f));
@@ -241,6 +258,7 @@ bool CGuiCompositeShaderGLES::CreateLUTs(int colorTransfer, int referenceWhite)
   m_ootfGamma = ootfGamma;
   m_pqPeak = pqPeak;
   m_hlgWhite = hlgWhite;
+  m_sdrWide = sdrWide;
   m_referenceWhite = referenceWhite;
   return true;
 }

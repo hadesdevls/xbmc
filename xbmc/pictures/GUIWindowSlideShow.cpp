@@ -729,8 +729,9 @@ void CGUIWindowSlideShow::Render()
 
   CGraphicContext& gfxCtx = CServiceBroker::GetWinSystem()->GetGfxContext();
   // HDR video is drawn underneath the GUI, by the window below the slideshow
+  // (Hades: and SDR video of BT.2020 sent as it is: IsGuiComposite())
   const bool hdrVideo =
-      IsVideo(*m_slides.at(m_iCurrentSlide)) && CServiceBroker::GetWinSystem()->IsHdrComposite();
+      IsVideo(*m_slides.at(m_iCurrentSlide)) && CServiceBroker::GetWinSystem()->IsGuiComposite();
   gfxCtx.Clear(hdrVideo ? 0 : 0xff000000);
 
   auto& components = CServiceBroker::GetAppComponents();
