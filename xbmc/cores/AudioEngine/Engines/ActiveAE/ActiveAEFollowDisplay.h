@@ -302,14 +302,21 @@ struct RememberedDisplay
   //! the output it was read from, as "driver:name" (without the friendly name, which can change)
   std::string device;
   KODI::UTILS::DisplayIdentity identity; //!< maker, product and name; its output is not kept
+  //! Hades: it was kept when the user chose the output in the settings (the setting changed from
+  //! an output kept before to this one), or as the device of the port that the user chose
+  //! (RelearnedDisplay()); not the display that the output had when a setting from before this
+  //! was kept was first seen, which can be another display than the one the user chose: the
+  //! NVIDIA and Intel drivers give the numbers of their outputs in the order the displays came
+  //! (the session of 2026-11-12: the setting kept with the Odyssey, chosen for the TV)
+  bool chosen{false};
 };
 
 //! The text of a RememberedDisplay: "<maker> <product> <length of the name> <name><device>", the
-//! maker and the product as four hex digits each
+//! maker and the product as four hex digits each, after a "+" where it was chosen
 inline std::string RememberedText(const RememberedDisplay& remembered)
 {
   char head[32];
-  std::snprintf(head, sizeof(head), "%04X %04X %zu ",
+  std::snprintf(head, sizeof(head), "%s%04X %04X %zu ", remembered.chosen ? "+" : "",
                 static_cast<unsigned int>(remembered.identity.maker),
                 static_cast<unsigned int>(remembered.identity.product),
                 remembered.identity.model.size());
@@ -318,8 +325,11 @@ inline std::string RememberedText(const RememberedDisplay& remembered)
 
 //! A RememberedDisplay from its text (RememberedText()); none for an empty text, one that is not
 //! of that form, or one without a maker or a device
-inline std::optional<RememberedDisplay> ParseRemembered(const std::string& text)
+inline std::optional<RememberedDisplay> ParseRemembered(const std::string& whole)
 {
+  // (a "+" first: it was chosen)
+  const bool chosen = whole.starts_with('+');
+  const std::string text = chosen ? whole.substr(1) : whole;
   unsigned int maker = 0;
   unsigned int product = 0;
   std::size_t length = 0;
@@ -333,6 +343,7 @@ inline std::optional<RememberedDisplay> ParseRemembered(const std::string& text)
   if (length > text.size() - static_cast<std::size_t>(used))
     return std::nullopt;
   RememberedDisplay remembered;
+  remembered.chosen = chosen;
   remembered.identity.maker = static_cast<uint16_t>(maker);
   remembered.identity.product = static_cast<uint16_t>(product);
   remembered.identity.model = text.substr(used, length);
@@ -346,8 +357,13 @@ inline std::optional<RememberedDisplay> ParseRemembered(const std::string& text)
 struct SoundDisplays
 {
   KODI::UTILS::DisplayIdentity remembered; //!< RememberedDisplay of the setting; maker 0: none
+  //! Hades: remembered was kept when the user chose the output (RememberedDisplay::chosen)
+  bool rememberedChosen{false};
   KODI::UTILS::DisplayIdentity driven; //!< KODI::UTILS::CDrivenDisplay; maker 0: not known
   bool lightOthers{false}; //!< audiooutput.hadeslightforsound
+  //! Hades: the setting holds the user's own choice (ChosenByUser()), not an output put there for
+  //! the display in use
+  bool chosenByUser{false};
 };
 
 //! What OutputForDisplayInUse() decided
@@ -356,7 +372,82 @@ enum class DisplayInUseChoice
   NONE, //!< nothing: the configured output, or what FollowedDisplayOutput() decides
   REMEMBERED, //!< the output of the display that the setting was chosen with, under another name
   DISPLAY_IN_USE, //!< the output of the display in use, in place of one of another display
+  //! the configured output, which the user chose: its own device is on it, and is not the display
+  //! in use (an AV receiver on its own output); the windowing system keeps it lit for its sound
+  USER_OUTPUT,
 };
+
+//! Hades: the only output that can be used and has a display now; -1 for none, and for several
+inline int OnlyOutputWith(const std::vector<FollowCandidate>& outputs,
+                          const KODI::UTILS::DisplayIdentity& display)
+{
+  int found = -1;
+  for (std::size_t i = 0; i < outputs.size(); ++i)
+  {
+    const FollowCandidate& output = outputs[i];
+    if (output.display != FollowCandidate::Display::PRESENT || !output.usable ||
+        !KODI::UTILS::SameDisplay(display, output.identity))
+      continue;
+    if (found >= 0)
+      return -1;
+    found = static_cast<int>(i);
+  }
+  return found;
+}
+
+/*!
+ * \brief Hades: whether the display that a setting was chosen with has gone to an output of another
+ *        card, while the output of the setting has a display of its own now: a device on the port
+ *        that the user chose (issue #24)
+ * \param at the index of the configured output in outputs; -1 when it is not there
+ * \param there the index of the only output with the display it was chosen with (OnlyOutputWith())
+ *
+ * The number of an HDMI output is not its port: both the NVIDIA and the Intel drivers give the
+ * numbers in the order in which the displays came, so another number on the same card is the same
+ * port as often as not, and the display is followed to it (REMEMBERED). A card is a port that does
+ * not move: the setting names the Intel output, the TV that it was chosen with went to the NVIDIA
+ * card, and an AV receiver is on the Intel output now. The receiver is what the user's choice
+ * plays to; the TV on another card is another output that the user did not choose. An output whose
+ * family is not known is not judged so.
+ */
+inline bool ChosenPortHasItsOwnDevice(const std::vector<FollowCandidate>& outputs,
+                                      int at,
+                                      int there)
+{
+  if (at < 0 || there < 0 || at == there)
+    return false;
+  const FollowCandidate& own = outputs[at];
+  return own.display == FollowCandidate::Display::PRESENT && own.usable && own.identity.Known() &&
+         !own.family.empty() && !outputs[there].family.empty() &&
+         own.family != outputs[there].family;
+}
+
+/*!
+ * \brief Hades: the display that a setting the user chose is kept with from now on, in place of the
+ *        one it was chosen with (CActiveAE::RememberDisplays())
+ * \return the display of the configured output, where ChosenPortHasItsOwnDevice(); none otherwise
+ */
+inline std::optional<KODI::UTILS::DisplayIdentity> RelearnedDisplay(
+    const std::vector<FollowCandidate>& outputs,
+    const std::string& configured,
+    const KODI::UTILS::DisplayIdentity& remembered)
+{
+  if (!remembered.Known())
+    return std::nullopt;
+  int at = -1;
+  for (std::size_t i = 0; i < outputs.size(); ++i)
+  {
+    if (outputs[i].name == configured)
+    {
+      at = static_cast<int>(i);
+      break;
+    }
+  }
+  if (at < 0 || KODI::UTILS::SameDisplay(remembered, outputs[at].identity) ||
+      !ChosenPortHasItsOwnDevice(outputs, at, OnlyOutputWith(outputs, remembered)))
+    return std::nullopt;
+  return outputs[at].identity;
+}
 
 /*!
  * \brief Hades: the output that the sound of a configured HDMI or DisplayPort output goes to, by
@@ -388,6 +479,20 @@ enum class DisplayInUseChoice
  * monitor without audio: the sound of another display is not taken for it; or the instant of a
  * change of the display mode, when FollowedDisplayOutput() keeps the output followed to), or for
  * an output that is no HDMI or DisplayPort one.
+ *
+ * \param chosenByUser (Hades) the setting is the user's own choice (ChosenByUser()). What the user
+ *        chose wins while its device is there (issue #24: the AV receiver on the Intel output, the
+ *        TV on the NVIDIA card, and the sound went to the TV). A device of its own on the
+ *        configured output, with the display it was chosen with on another card
+ *        (ChosenPortHasItsOwnDevice()), keeps the configured output.
+ * \param rememberedChosen (Hades) remembered was kept when the user chose the output
+ *        (RememberedDisplay::chosen). With chosenByUser, the output of that display is used
+ *        wherever it is now, lit for its sound even when it is not the display in use
+ *        (USER_OUTPUT where it is the configured output itself). A display kept for a setting from
+ *        before (the display its number had when it was first seen) is not known to be the user's
+ *        choice, and is decided as before: the session of 2026-11-12 kept the Odyssey for a
+ *        setting chosen for the TV. Only where the user's device is on no output does the sound go
+ *        to the display in use, as for a setting the user did not choose.
  */
 inline int OutputForDisplayInUse(const std::vector<FollowCandidate>& outputs,
                                  const std::string& configured,
@@ -395,7 +500,9 @@ inline int OutputForDisplayInUse(const std::vector<FollowCandidate>& outputs,
                                  const KODI::UTILS::DisplayIdentity& remembered,
                                  const KODI::UTILS::DisplayIdentity& driven,
                                  bool lightOthers,
-                                 DisplayInUseChoice& choice)
+                                 DisplayInUseChoice& choice,
+                                 bool chosenByUser = false,
+                                 bool rememberedChosen = false)
 {
   choice = DisplayInUseChoice::NONE;
   if (!configuredIsDisplayOutput)
@@ -410,34 +517,31 @@ inline int OutputForDisplayInUse(const std::vector<FollowCandidate>& outputs,
       break;
     }
   }
-  // (the only output that can be used and has that display now; -1 for none, and for several)
   const auto only = [&outputs](const KODI::UTILS::DisplayIdentity& display)
-  {
-    int found = -1;
-    for (std::size_t i = 0; i < outputs.size(); ++i)
-    {
-      const FollowCandidate& output = outputs[i];
-      if (output.display != FollowCandidate::Display::PRESENT || !output.usable ||
-          !KODI::UTILS::SameDisplay(display, output.identity))
-        continue;
-      if (found >= 0)
-        return -1;
-      found = static_cast<int>(i);
-    }
-    return found;
-  };
+  { return OnlyOutputWith(outputs, display); };
 
   KODI::UTILS::DisplayIdentity own = remembered;
   if (!own.Known() && at >= 0 && outputs[at].display == FollowCandidate::Display::PRESENT)
     own = outputs[at].identity;
 
-  if (own.Known() && (lightOthers || KODI::UTILS::SameDisplay(own, driven)))
+  // (the user's choice, kept as the user chose it)
+  const bool deliberate = chosenByUser && rememberedChosen && remembered.Known();
+  // (the user's port with a device of its own, the display it was chosen with on another card)
+  const bool ownDevice =
+      chosenByUser && own.Known() && ChosenPortHasItsOwnDevice(outputs, at, only(own));
+  if (own.Known() &&
+      (lightOthers || deliberate || ownDevice || KODI::UTILS::SameDisplay(own, driven)))
   {
     const int there = only(own);
     if (there >= 0)
     {
-      if (there == at)
+      if (there == at || ownDevice)
+      {
+        const KODI::UTILS::DisplayIdentity& here = outputs[at].identity;
+        if ((deliberate || ownDevice) && !lightOthers && !KODI::UTILS::SameDisplay(here, driven))
+          choice = DisplayInUseChoice::USER_OUTPUT;
         return -1;
+      }
       choice = DisplayInUseChoice::REMEMBERED;
       return there;
     }

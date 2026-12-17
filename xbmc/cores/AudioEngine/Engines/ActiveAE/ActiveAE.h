@@ -474,6 +474,9 @@ protected:
   std::string m_inPlaceOfPassthroughDevice;
   //! What ChooseOutputsForTheDisplay() last logged for each of the two settings
   std::string m_displayOutputTold[2];
+  //! Hades: what FollowDisplay() last logged of an output kept for the user's own device
+  //! (INTERNAL::DisplayInUseChoice::USER_OUTPUT), for each of the two settings; empty when none
+  mutable std::string m_userOutputTold[2];
   //! What LimitChannelsToDisplay() last logged (device, setting and channels), empty when it did
   //! not limit anything
   std::string m_channelsLimitTold;

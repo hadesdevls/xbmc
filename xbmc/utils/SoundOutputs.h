@@ -47,6 +47,11 @@ struct SoundOutput
   //! identity is as an earlier listing of the outputs read it: the output has no display now (its
   //! graphics output was turned off, or the display was)
   bool fromBefore{false};
+  //! Hades: its display is the device of an audio output that the user chose in the settings
+  //! (issue #24): the graphics output that is certain to carry it stays lit for its sound, as an
+  //! output that hades-keep-outputs keeps on, whatever "Keep the display of the audio output on"
+  //! says (KEEP_OUTPUTS::OutputsForSound())
+  bool keepLit{false};
   //! The PCI address of the device of its sound card ("0000:01:00.1"); empty when not known
   std::string card;
   //! The PCI addresses of the devices that the device of its card is a consumer of (the device

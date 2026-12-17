@@ -168,7 +168,11 @@ using OutputKey = std::pair<std::string, std::string>;
  *        with every output that could carry sound and its display, once for each change. A session
  *        with three displays on an RTX 4080 SUPER had the monitor whose number was in
  *        the settings lit again at each return from a video, its sound taken for a moment, and the
- *        notification "The sound of ... comes back" at every start.
+ *        notification "The sound of ... comes back" at every start. (Hades, issue #24) A sound
+ *        output whose display is the device of an audio output that the user chose
+ *        (SoundOutput::keepLit) keeps the output that is certain to carry it lit all the same:
+ *        what the user chose wins while its device is there (an AV receiver on the Intel output
+ *        while the picture is on the NVIDIA card).
  */
 inline SoundDecision OutputsForSound(const std::vector<UTILS::SoundOutput>& sound,
                                      bool published,
@@ -253,8 +257,12 @@ inline SoundDecision OutputsForSound(const std::vector<UTILS::SoundOutput>& soun
     all.push_back(&device);
 
   // (lightOthers off: nothing is kept on for its sound, and what would have been is said; but an
-  // output that hades-keep-outputs keeps on is on anyway, and its sound stays on it)
-  const auto byFile = [kept](const SoundKeep& k) { return kept && kept->Keeps(k.node, k.output); };
+  // output that hades-keep-outputs keeps on is on anyway, and its sound stays on it; and so is the
+  // output that is certain to carry the device of an audio output that the user chose, which wins
+  // while it is there: SoundOutput::keepLit, issue #24)
+  std::set<OutputKey> usersOutputs;
+  const auto byFile = [kept, &usersOutputs](const SoundKeep& k)
+  { return (kept && kept->Keeps(k.node, k.output)) || usersOutputs.contains({k.node, k.output}); };
   const auto finish = [&]()
   {
     if (lightOthers)
@@ -274,10 +282,17 @@ inline SoundDecision OutputsForSound(const std::vector<UTILS::SoundOutput>& soun
           "and the sound goes to its own output)");
     }
     std::erase_if(decision.keep, [&byFile](const SoundKeep& k) { return !byFile(k); });
+    std::string chosen;
+    for (const auto& [node, output] : usersOutputs)
+      chosen += (chosen.empty() ? "" : ", ") + node + " " + output;
     if (published)
-      decision.notes.push_back("only the display in use is lit (" + pictureText +
-                               "); the outputs that could carry sound, each with its display: " +
-                               candidates(all));
+      decision.notes.push_back(
+          "only the display in use is lit (" + pictureText + ")" +
+          (chosen.empty() ? std::string()
+                          : ", and the output of the device of an audio output that the user "
+                            "chose (" +
+                                chosen + ")") +
+          "; the outputs that could carry sound, each with its display: " + candidates(all));
   };
 
   if (!published)
@@ -352,7 +367,14 @@ inline SoundDecision OutputsForSound(const std::vector<UTILS::SoundOutput>& soun
                   std::to_string(matches.size()) +
                   " outputs have a display of that maker, product and name: all of them stay on";
     for (const auto& [device, output] : matches)
-      keep(*device, *output, how);
+    {
+      keep(*device, *output,
+           s.keepLit ? how + "; the user chose that audio output, and it keeps its sound while its "
+                             "device is there: it stays lit"
+                     : how);
+      if (s.keepLit)
+        usersOutputs.insert({device->node, output->name});
+    }
   }
   finish();
   return decision;
