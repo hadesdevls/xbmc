@@ -174,6 +174,10 @@ public:
   bool GetDisplayAudio(const std::string& device,
                        AE::PCM::DisplayAudio& audio,
                        bool& displayThere) const;
+  //! Hades: the speakers that an output declares (CAEDeviceInfo::m_channels: those of its ELD that
+  //! the channel maps of the driver can carry), as the last listing of the outputs read them; none
+  //! when the output is not in the list
+  CAEChannelInfo GetDeviceChannels(const std::string& device) const;
   bool HasPassthroughDevice();
   bool SupportsFormat(const std::string &device, AEAudioFormat &format);
   bool DeviceExist(std::string driver, const std::string& device);
