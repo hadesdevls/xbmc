@@ -132,27 +132,32 @@ struct SoundDecision
   }
 };
 
+//! Hades: an output, as (node of its device, its name)
+using OutputKey = std::pair<std::string, std::string>;
+
 /*!
  * \brief Hades: the outputs of the graphics devices that carry the sound of the audio outputs in use
  * \param sound the audio outputs that the audio engine uses (KODI::UTILS::CSoundOutputsInUse)
  * \param published the audio engine has said them (its generation is not 0)
  * \param devices the graphics devices: the one that Kodi uses and the others that drive a display
+ * \param picture the output that carries Kodi's picture (node of its device, its name), which is on
+ *        anyway
  *
  * Exact where it can be: the sound card is of one graphics device (CardOfDevice()), and of the
  * outputs of that device one has the display that the ELD of the audio output names
  * (KODI::UTILS::SameDisplay(): maker, product, and name where both have one). Two outputs with
  * the same display (two displays of one model) are both kept. Wherever it is not certain which
- * output carries the sound, every output that can carry sound and has a display connected is
- * kept, of the graphics device of the card where that is known and of all of them where it is
- * not: that is what Kodi did before this build turned unused outputs off. Only a display that can
- * take sound counts then (GraphicsOutput::audio): a monitor whose EDID has no audio descriptors
- * has no ELD and cannot carry what is not certain to be its own, and would stay on as a black
- * screen for nothing. An audio output that no
+ * output carries the sound, only the output with the picture is kept (it is on anyway): a monitor
+ * kept on for a sound that is probably the TV's shows a black screen for nothing, and the final
+ * 1.0 turns them off. What was in doubt goes to the log (SoundDecision::notes: the outputs that
+ * could have carried it, and the display its ELD names), and the user can keep outputs on with
+ * hades-keep-outputs. An audio output that no
  * graphics output carries (analog, S/PDIF, USB) keeps nothing.
  */
 inline SoundDecision OutputsForSound(const std::vector<UTILS::SoundOutput>& sound,
                                      bool published,
-                                     const std::vector<GraphicsDevice>& devices)
+                                     const std::vector<GraphicsDevice>& devices,
+                                     const OutputKey& picture = {})
 {
   SoundDecision decision;
   const auto keep = [&decision](const GraphicsDevice& device, const GraphicsOutput& output,
@@ -168,22 +173,62 @@ inline SoundDecision OutputsForSound(const std::vector<UTILS::SoundOutput>& soun
     if (std::ranges::find(it->why, why) == it->why.end())
       it->why.push_back(why);
   };
-  // (every output that can carry sound and has a display that takes sound, of these devices)
-  const auto keepAll = [&](const std::vector<const GraphicsDevice*>& among, const std::string& why)
+  // What is not certain: the output that carries the picture (Kodi's own, on whichever device) is
+  // the one that stays on, as it is on anyway, and the others are not kept on for a sound that may
+  // not be theirs: a monitor kept on for it shows a black screen for nothing, and the sound is the
+  // TV's more often than not. Which outputs could have carried it, and what is known of the sound's
+  // display, go to the log, so that one line of it says what was in doubt.
+  const auto describeOutput = [](const GraphicsOutput& output)
+  {
+    std::string text = output.name + " (" +
+                       (output.identity.Known() ? output.identity.Describe()
+                                                : std::string("a display that is not known")) +
+                       (output.audio ? "" : ", its EDID has no audio descriptors") + ")";
+    return text;
+  };
+  const auto candidates = [&](const std::vector<const GraphicsDevice*>& among)
+  {
+    std::string text;
+    for (const GraphicsDevice* device : among)
+    {
+      for (const GraphicsOutput& output : device->outputs)
+      {
+        if (output.sound && output.connected)
+          text += (text.empty() ? "" : "; ") + device->node + " " + describeOutput(output);
+      }
+    }
+    return text.empty() ? std::string("none") : text;
+  };
+  const std::string pictureText =
+      picture.second.empty() ? std::string("none known") : picture.first + " " + picture.second;
+  const auto keepPicture = [&](const std::vector<const GraphicsDevice*>& among,
+                               const std::string& why)
   {
     unsigned int kept = 0;
     for (const GraphicsDevice* device : among)
     {
       for (const GraphicsOutput& output : device->outputs)
       {
-        if (output.sound && output.connected && output.audio)
+        if (output.sound && device->node == picture.first && output.name == picture.second)
         {
-          keep(*device, output, why);
+          keep(*device, output, why + ": the output with the picture");
           ++kept;
         }
       }
     }
     return kept;
+  };
+  const auto uncertain = [&](const std::vector<const GraphicsDevice*>& among,
+                             const std::string& named, const std::string& why,
+                             const UTILS::DisplayIdentity& eld)
+  {
+    keepPicture(among, "the sound of " + named + ", not certain: " + why);
+    decision.notes.push_back(
+        named + ": not certain which output carries it (" + why +
+        "): only the output with the picture (" + pictureText +
+        ") stays on for it, and the others go off; the outputs that could carry it: " +
+        candidates(among) + "; the display that its ELD names: " +
+        (eld.Known() ? eld.Describe() : std::string("none")));
   };
   std::vector<const GraphicsDevice*> all;
   for (const GraphicsDevice& device : devices)
@@ -191,9 +236,12 @@ inline SoundDecision OutputsForSound(const std::vector<UTILS::SoundOutput>& soun
 
   if (!published)
   {
-    keepAll(all, "the audio engine has not said which output it uses: not certain");
-    decision.notes.emplace_back("the audio engine has not said which audio output it uses: every "
-                                "output that can carry sound and has a display stays on");
+    keepPicture(all, "the audio engine has not said which output it uses: not certain");
+    decision.notes.push_back(
+        "the audio engine has not said which audio output it uses: only the output with the "
+        "picture (" +
+        pictureText + ") stays on until it has; the outputs that could carry its sound: " +
+        candidates(all));
     return decision;
   }
 
@@ -208,10 +256,7 @@ inline SoundDecision OutputsForSound(const std::vector<UTILS::SoundOutput>& soun
     }
     if (s.kind == UTILS::SoundOutput::Kind::UNKNOWN)
     {
-      const unsigned int kept = keepAll(all, "the sound of " + named + ", not certain: " + s.why);
-      decision.notes.push_back(named + ": not certain which output carries it (" + s.why +
-                               "): every output that can carry sound and has a display stays on (" +
-                               std::to_string(kept) + ")");
+      uncertain(all, named, s.why, s.identity);
       continue;
     }
 
@@ -226,22 +271,14 @@ inline SoundDecision OutputsForSound(const std::vector<UTILS::SoundOutput>& soun
       const std::string why =
           s.card.empty() ? "where its sound card is is not known"
                          : "its sound card (" + s.card + ") is of none of the graphics devices";
-      const unsigned int kept = keepAll(all, "the sound of " + named + ", not certain: " + why);
-      decision.notes.push_back(named + ": not certain which output carries it (" + why +
-                               "): every output that can carry sound and has a display stays on (" +
-                               std::to_string(kept) + ")");
+      uncertain(all, named, why, s.identity);
       continue;
     }
     if (!s.identity.Known())
     {
       const std::string why =
           "its display is not known" + (s.why.empty() ? "" : " (" + s.why + ")");
-      const unsigned int kept = keepAll(ofCard, "the sound of " + named + ", not certain: " + why);
-      decision.notes.push_back(named + ": not certain which output of " + ofCard.front()->node +
-                               " carries it (" + why +
-                               "): every output of it that can carry sound and has a display "
-                               "stays on (" +
-                               std::to_string(kept) + ")");
+      uncertain(ofCard, named, why, s.identity);
       continue;
     }
 
@@ -257,12 +294,8 @@ inline SoundDecision OutputsForSound(const std::vector<UTILS::SoundOutput>& soun
     const std::string of = s.identity.Describe() + (s.fromBefore ? ", as it was seen before" : "");
     if (matches.empty())
     {
-      const std::string why = "no output of its graphics device has its display, " + of;
-      const unsigned int kept = keepAll(ofCard, "the sound of " + named + ", not certain: " + why);
-      decision.notes.push_back(named + ": not certain which output carries it (" + why +
-                               "): every output of " + ofCard.front()->node +
-                               " that can carry sound and has a display stays on (" +
-                               std::to_string(kept) + ")");
+      uncertain(ofCard, named, "no output of its graphics device has its display, " + of,
+                s.identity);
       continue;
     }
     const std::string how =
@@ -276,9 +309,6 @@ inline SoundDecision OutputsForSound(const std::vector<UTILS::SoundOutput>& soun
   }
   return decision;
 }
-
-//! Hades: an output, as (node of its device, its name)
-using OutputKey = std::pair<std::string, std::string>;
 
 //! Hades: the outputs kept on for the sound in use after a decision, and what changed
 struct SoundKeptChange
