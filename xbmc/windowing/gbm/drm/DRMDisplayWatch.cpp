@@ -86,7 +86,8 @@ constexpr std::chrono::seconds ASK_AGAIN_MAX_TIME = 120s;
 // look is given up, and the longest that is waited between two of those looks
 constexpr unsigned int LOOK_TRIES = 6;
 // How often Kodi is started again without anyone having said so, in one run of the system (the
-// file is in memory and goes when the system stops), and never twice for one output
+// file is in memory and goes when the system stops), and never twice for one output. (Hades: a
+// move while Kodi runs counts as one: the same rules decide when it is made.)
 constexpr std::size_t UNASKED_MOVES = 2;
 constexpr const char* MOVES_FILE = "/run/hades-display-moves";
 // How many outputs the notice names
@@ -121,6 +122,8 @@ enum : int
   ANSWER_MOVED_UNSEEN, //!< nobody could be asked (Kodi does not draw): the same
   NOTICE_LATER,
   NOTICE_DONE,
+  ANSWER_MOVED_LIVE, //!< (Hades) the user said to move: Kodi moved while it runs
+  ANSWER_MOVED_LIVE_UNASKED, //!< (Hades) nobody answered: Kodi moved while it runs
 };
 
 // What became of an offer (CDRMDisplayWatch::Offer())
@@ -129,6 +132,7 @@ enum : int
   OFFER_SETTLED, //!< Kodi stays, and the display is not offered again as it is
   OFFER_LATER, //!< nothing came of it: it is made again, when the display is still there then
   OFFER_MOVED, //!< Kodi is being started again
+  OFFER_MOVED_LIVE, //!< (Hades) Kodi moved to it while it runs, and goes on
 };
 
 // Something for the application thread to do. It is posted and never waited for: the result is
@@ -232,6 +236,44 @@ bool SpendUnaskedMove(const std::string& output)
   return file.good();
 }
 
+// Hades: Kodi takes the display: while it runs, where that was decided (HowToTake()) and can be
+// done now, else by a start of Kodi, as it always was (RestartAfterLiveMove()). The log says which
+// way, and why not the other. \param asked the user said to move. \return whether Kodi moved while
+// it runs.
+bool TakeDisplay(const std::string& plain,
+                 const std::string& qualified,
+                 DRMTake take,
+                 const CDRMDisplayWatch::LiveMover& mover,
+                 bool asked)
+{
+  DRMLiveMove result = DRMLiveMove::NOT_NOW;
+  std::string why;
+  if (take == DRMTake::LIVE)
+  {
+    if (mover)
+    {
+      const auto start = std::chrono::steady_clock::now();
+      result = mover(plain, asked, why);
+      if (result == DRMLiveMove::MOVED)
+        CLog::LogF(LOGINFO, "Kodi shows itself on {} now, moved while it runs in {} ms", qualified,
+                   std::chrono::duration_cast<std::chrono::milliseconds>(
+                       std::chrono::steady_clock::now() - start)
+                       .count());
+    }
+    else
+      why = "this window system cannot move while Kodi runs";
+  }
+  if (!RestartAfterLiveMove(take, result))
+    return true;
+
+  if (take == DRMTake::LIVE)
+    CLog::LogF(result == DRMLiveMove::NOT_NOW ? LOGINFO : LOGWARNING,
+               "Kodi does not move to {} while it runs ({}): it is started again, which takes it",
+               qualified, why.empty() ? std::string("no reason was given") : why);
+  CServiceBroker::GetAppMessenger()->PostMsg(TMSG_RESTARTAPP);
+  return false;
+}
+
 int PutNotice(const std::vector<std::string>& outputs)
 {
   const int state = StateNow();
@@ -266,7 +308,13 @@ int PutNotice(const std::vector<std::string>& outputs)
 // is taken for an answer only when the dialog was closed once since this put its question, and
 // showed that question when it was (CGUIDialogBoxBase::GetClosed(): the dialog forgets its
 // texts as it closes).
-int PutQuestion(const std::string& output, const std::string& qualified)
+//
+// Hades: where Kodi takes the display while it runs (take, HowToTake()), the question does not
+// say that it restarts, and an answer moves it there (TakeDisplay()).
+int PutQuestion(const std::string& output,
+                const std::string& qualified,
+                DRMTake take,
+                const CDRMDisplayWatch::LiveMover& mover)
 {
   const int state = StateNow();
   if (state & STATE_STOPPING)
@@ -299,8 +347,11 @@ int PutQuestion(const std::string& output, const std::string& qualified)
   const bool unasked = !(state & (STATE_PLAYING | STATE_BUSY)) && CanMoveUnasked(qualified);
 
   const std::string heading = CGUIUtils::GetHadesString(39985, 31704);
-  std::string text = unasked ? CGUIUtils::GetHadesString(39984, 31705)
-                             : CGUIUtils::GetHadesString(39980, 31709);
+  const bool live = take == DRMTake::LIVE;
+  std::string text = unasked ? (live ? CGUIUtils::GetHadesString(41070, 33170)
+                                     : CGUIUtils::GetHadesString(39984, 31705))
+                             : (live ? CGUIUtils::GetHadesString(41071, 33171)
+                                     : CGUIUtils::GetHadesString(39980, 31709));
   StringUtils::Replace(text, "{0}", output);
   StringUtils::Replace(text, "{1}", std::to_string(ASK_SECONDS));
 
@@ -345,8 +396,7 @@ int PutQuestion(const std::string& output, const std::string& qualified)
     case DRMAnswer::STAY:
       return ANSWER_STAY;
     case DRMAnswer::MOVE:
-      CServiceBroker::GetAppMessenger()->PostMsg(TMSG_RESTARTAPP);
-      return ANSWER_MOVED;
+      return TakeDisplay(output, qualified, take, mover, true) ? ANSWER_MOVED_LIVE : ANSWER_MOVED;
     case DRMAnswer::NOBODY:
       break;
   }
@@ -370,8 +420,8 @@ int PutQuestion(const std::string& output, const std::string& qualified)
   if (!SpendUnaskedMove(qualified))
     return ANSWER_SPENT;
 
-  CServiceBroker::GetAppMessenger()->PostMsg(TMSG_RESTARTAPP);
-  return ANSWER_MOVED_UNASKED;
+  return TakeDisplay(output, qualified, take, mover, false) ? ANSWER_MOVED_LIVE_UNASKED
+                                                            : ANSWER_MOVED_UNASKED;
 }
 
 // Kodi shows itself on no output: there is nobody to ask
@@ -823,9 +873,11 @@ CDRMDisplayWatch::CDRMDisplayWatch(DRMOutput inUse,
                                    std::string node,
                                    std::string asked,
                                    DRMLook atStart,
-                                   MONITOR_CONFIRM::Begin confirm)
+                                   MONITOR_CONFIRM::Begin confirm,
+                                   LiveMover moveLive)
   : CThread("DRMDisplayWatch"),
     m_confirm(std::move(confirm)),
+    m_moveLive(std::move(moveLive)),
     m_inUse(std::move(inUse)),
     m_node(std::move(node)),
     m_seen(std::move(atStart)),
@@ -923,10 +975,15 @@ std::vector<std::string> CDRMDisplayWatch::NoDisplayNotice() const
   return empty;
 }
 
-int CDRMDisplayWatch::Offer(const DRMOutput& output)
+int CDRMDisplayWatch::Offer(const DRMOutput& output, DRMTake take, const char* whyNot)
 {
   const std::string name = QualifiedOutputName(output);
   const std::string plain = output.name;
+  // (Hades: how it would be taken, for the log)
+  const std::string how =
+      take == DRMTake::LIVE
+          ? std::string("Kodi moves there while it runs")
+          : std::string("a start of Kodi takes it: ") + (whyNot ? whyNot : "no reason was given");
 
   // (what is told once for a display, and how often its question was shown for nothing)
   const bool again = name == m_offered;
@@ -957,8 +1014,8 @@ int CDRMDisplayWatch::Offer(const DRMOutput& output)
         return settled(OFFER_MOVED);
       case ANSWER_SPENT:
         CLog::LogF(LOGINFO,
-                   "Kodi was started again unasked {} times since the system started, or once "
-                   "for {}: not again",
+                   "Kodi was moved or started again unasked {} times since the system started, or "
+                   "once for {}: not again",
                    UNASKED_MOVES, name);
         return settled(OFFER_SETTLED);
       case ANSWER_STOPPING:
@@ -972,15 +1029,25 @@ int CDRMDisplayWatch::Offer(const DRMOutput& output)
   if (!again)
     CLog::LogF(LOGINFO,
                "a display was connected to {}, which Kodi would use rather than {}: the user is "
-               "asked",
-               name, m_inUse.name);
+               "asked ({})",
+               name, m_inUse.name, how);
 
-  const int answer = CallApp([plain, name] { return PutQuestion(plain, name); }, 30s);
+  const LiveMover mover = m_moveLive;
+  const int answer =
+      CallApp([plain, name, take, mover] { return PutQuestion(plain, name, take, mover); }, 30s);
   if (m_bStop)
     return settled(OFFER_SETTLED);
 
   switch (answer)
   {
+    case ANSWER_MOVED_LIVE:
+      CLog::LogF(LOGINFO, "the user said to move: Kodi shows itself on {}, without a restart", name);
+      return settled(OFFER_MOVED_LIVE);
+    case ANSWER_MOVED_LIVE_UNASKED:
+      CLog::LogF(LOGINFO,
+                 "nobody answered and nothing plays: Kodi shows itself on {}, without a restart",
+                 name);
+      return settled(OFFER_MOVED_LIVE);
     case ANSWER_MOVED:
       CLog::LogF(LOGINFO, "the user said to move: Kodi is started again to show itself on {}",
                  name);
@@ -1005,8 +1072,8 @@ int CDRMDisplayWatch::Offer(const DRMOutput& output)
       return settled(OFFER_SETTLED);
     case ANSWER_SPENT:
       CLog::LogF(LOGINFO,
-                 "nobody answered; Kodi was started again unasked {} times since the system "
-                 "started, or once for {}: it stays on {}",
+                 "nobody answered; Kodi was moved or started again unasked {} times since the "
+                 "system started, or once for {}: it stays on {}",
                  UNASKED_MOVES, name, m_inUse.name);
       return settled(OFFER_SETTLED);
     case ANSWER_STOPPING:
@@ -1343,10 +1410,21 @@ void CDRMDisplayWatch::Watch()
       if (QualifiedOutputName(better) != m_offered)
         askAgain = ASK_AGAIN_TIME;
 
-      const int offer = Offer(better);
+      // Hades: while Kodi runs, where it ends as a start would end it; else by a start of Kodi
+      const char* whyNot = nullptr;
+      const DRMTake take = HowToTake(m_seen, m_node, m_inUse, better, asked, whyNot);
+      const int offer = Offer(better, take, whyNot);
       if (offer == OFFER_MOVED)
       {
         moved = true;
+        break;
+      }
+      if (offer == OFFER_MOVED_LIVE)
+      {
+        // Kodi runs on, on that output (CWinSystemGbm::AdoptOutput() tells it with SetInUse(),
+        // taken at the top of the next turn). The lesser displays that were new with it are no
+        // reason to move from it.
+        forgetOffer();
         break;
       }
 
