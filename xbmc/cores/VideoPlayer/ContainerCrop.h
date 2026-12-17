@@ -29,6 +29,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <numeric>
 
 namespace KODI::CONTAINER_CROP
 {
@@ -129,4 +130,27 @@ inline Size ShownDisplaySize(
                      pixel * ShownWidth(crop, width) / ShownHeight(crop, height));
 }
 
+
+//! Whether the display size that a file gives the part shown is that of the whole picture: the
+//! sample aspect ratio sarNum:sarDen, which the demuxer computes from the display size and the size
+//! of the part, makes the part exactly the shape of the whole picture at square pixels. Matroska's
+//! DisplayWidth and DisplayHeight are of the part left by PixelCrop; a file that keeps those of the
+//! whole picture (written before the crop, or kept by the tool that added it) stretches the part
+//! back to the shape of the whole: a scope film shown at 16:9, its crop undone. A crop that keeps
+//! the shape of the whole (the same share off each way) is never such a case: its pixels are
+//! square either way.
+constexpr bool DisplaySizeOfTheWhole(
+    const Crop& crop, int width, int height, int sarNum, int sarDen)
+{
+  if (!crop.Any() || !Leaves(crop, width, height) || sarNum <= 0 || sarDen <= 0)
+    return false;
+  // the sample aspect ratio that makes the part shownWidth x shownHeight look width x height
+  const long long num{static_cast<long long>(ShownHeight(crop, height)) * width};
+  const long long den{static_cast<long long>(ShownWidth(crop, width)) * height};
+  if (num == den)
+    return false;
+  const long long g{std::gcd(num, den)};
+  const int gs{std::gcd(sarNum, sarDen)};
+  return sarNum / gs == num / g && sarDen / gs == den / g;
+}
 } // namespace KODI::CONTAINER_CROP
