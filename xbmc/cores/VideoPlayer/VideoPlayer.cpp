@@ -72,6 +72,7 @@
 #include <algorithm>
 #include <cassert>
 #include <chrono>
+#include <typeinfo>
 #include <iterator>
 #include <limits>
 #include <memory>
@@ -1516,6 +1517,7 @@ void CVideoPlayer::Prepare()
   // end of a file the player's thread ends, and the next item of a playlist is opened as a
   // first file)
   DVBRIDGE::NewVideo();
+  m_videoOnly = VideoOnlyState{};
   // Hades: and the output chosen for this file before, if any, is chosen again (the video settings
   // of the player; it is checked when its video stream opens)
   DVBRIDGE::FileOpened(m_item.GetPath().empty() ? m_item.GetDynPath() : m_item.GetPath());
@@ -2106,6 +2108,11 @@ void CVideoPlayer::CheckStreamChanges(CCurrentStream& current, CDemuxStream* str
 
 void CVideoPlayer::ProcessAudioData(CDemuxStream* pStream, DemuxPacket* pPacket)
 {
+#ifdef HAVE_DVBRIDGE
+  // Hades: read again after the demuxer went back for the video alone, and sent before
+  if (m_videoOnly.active && DropRequeued(m_videoOnly.audio, pPacket))
+    return;
+#endif
   CheckStreamChanges(m_CurrentAudio, pStream);
 
   bool checkcont = CheckContinuity(m_CurrentAudio, pPacket);
@@ -2166,6 +2173,11 @@ void CVideoPlayer::ProcessVideoData(CDemuxStream* pStream, DemuxPacket* pPacket)
 
 void CVideoPlayer::ProcessSubData(CDemuxStream* pStream, DemuxPacket* pPacket)
 {
+#ifdef HAVE_DVBRIDGE
+  // Hades: read again after the demuxer went back for the video alone, and sent before
+  if (m_videoOnly.active && DropRequeued(m_videoOnly.subtitle, pPacket))
+    return;
+#endif
   CheckStreamChanges(m_CurrentSubtitle, pStream);
 
   UpdateTimestamps(m_CurrentSubtitle, pPacket);
@@ -2185,6 +2197,11 @@ void CVideoPlayer::ProcessSubData(CDemuxStream* pStream, DemuxPacket* pPacket)
 
 void CVideoPlayer::ProcessTeletextData(CDemuxStream* pStream, DemuxPacket* pPacket)
 {
+#ifdef HAVE_DVBRIDGE
+  // Hades: read again after the demuxer went back for the video alone, and sent before
+  if (m_videoOnly.active && DropRequeued(m_videoOnly.teletext, pPacket))
+    return;
+#endif
   CheckStreamChanges(m_CurrentTeletext, pStream);
 
   UpdateTimestamps(m_CurrentTeletext, pPacket);
@@ -2201,6 +2218,11 @@ void CVideoPlayer::ProcessTeletextData(CDemuxStream* pStream, DemuxPacket* pPack
 
 void CVideoPlayer::ProcessRadioRDSData(CDemuxStream* pStream, DemuxPacket* pPacket)
 {
+#ifdef HAVE_DVBRIDGE
+  // Hades: read again after the demuxer went back for the video alone, and sent before
+  if (m_videoOnly.active && DropRequeued(m_videoOnly.rds, pPacket))
+    return;
+#endif
   CheckStreamChanges(m_CurrentRadioRDS, pStream);
 
   UpdateTimestamps(m_CurrentRadioRDS, pPacket);
@@ -2217,6 +2239,11 @@ void CVideoPlayer::ProcessRadioRDSData(CDemuxStream* pStream, DemuxPacket* pPack
 
 void CVideoPlayer::ProcessAudioID3Data(CDemuxStream* pStream, DemuxPacket* pPacket)
 {
+#ifdef HAVE_DVBRIDGE
+  // Hades: read again after the demuxer went back for the video alone, and sent before
+  if (m_videoOnly.active && DropRequeued(m_videoOnly.id3, pPacket))
+    return;
+#endif
   CheckStreamChanges(m_CurrentAudioID3, pStream);
 
   UpdateTimestamps(m_CurrentAudioID3, pPacket);
@@ -2507,6 +2534,19 @@ void CVideoPlayer::HandlePlaySpeed()
       m_CurrentVideo.starttimePending = false;
       m_VideoPlayerVideo->SendMessage(
           std::make_shared<CDVDMsgDouble>(CDVDMsg::GENERAL_RESYNC, m_clock.GetClock()), 1);
+#ifdef HAVE_DVBRIDGE
+      if (m_videoOnly.active && !m_videoOnly.videoBack)
+      {
+        m_videoOnly.videoBack = true;
+        CLog::Log(LOGINFO,
+                  "DVBridge: the video is back {} ms after its stream was opened again, in sync "
+                  "with the audio, which played on ({} audio packets read again thrown away so far)",
+                  std::chrono::duration_cast<std::chrono::milliseconds>(
+                      std::chrono::steady_clock::now() - m_videoOnly.at)
+                      .count(),
+                  m_videoOnly.audio.Dropped());
+      }
+#endif
     }
     else if (video && audio && !deferNoPts)
     {
@@ -2606,6 +2646,36 @@ void CVideoPlayer::HandlePlaySpeed()
   }
   else
     m_syncStartPtsWait.reset();
+
+#ifdef HAVE_DVBRIDGE
+  // Hades: the video stream opened again alone: once every stream read again has passed what its
+  // player had, it is over; a video that is not back in time gets the accurate seek of before
+  if (m_videoOnly.active)
+  {
+    const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
+                             std::chrono::steady_clock::now() - m_videoOnly.at)
+                             .count();
+    if (KODI::VIDEOPLAYER::VideoLate(elapsed, m_videoOnly.videoBack))
+    {
+      EndVideoOnly("the video was not back in time");
+      CLog::Log(LOGWARNING,
+                "DVBridge: the video stream opened again alone was not back in sync within {} "
+                "ms: the whole player seeks back to where it is, as before",
+                KODI::VIDEOPLAYER::LATE_MS);
+      CDVDMsgPlayerSeek::CMode mode;
+      mode.time = (int)GetUpdatedTime();
+      mode.backward = true;
+      mode.accurate = true;
+      mode.trickplay = true;
+      mode.sync = true;
+      m_messenger.Put(std::make_shared<CDVDMsgPlayerSeek>(mode));
+    }
+    else if (m_videoOnly.videoBack && !m_videoOnly.audio.Armed() &&
+             !m_videoOnly.subtitle.Armed() && !m_videoOnly.teletext.Armed() &&
+             !m_videoOnly.rds.Armed() && !m_videoOnly.id3.Armed())
+      EndVideoOnly(nullptr);
+  }
+#endif
 
   // handle ff/rw
   if (m_playSpeed != DVD_PLAYSPEED_NORMAL && m_playSpeed != DVD_PLAYSPEED_PAUSE)
@@ -3666,28 +3736,35 @@ void CVideoPlayer::HandleMessages()
 #endif
         )
         {
+          bool videoOnly = false;
 #ifdef HAVE_DVBRIDGE
           if (st.IsCurrent(m_CurrentVideo))
           {
             CLog::Log(LOGINFO,
-                      "DVBridge: the output chosen for this video is taken: its video stream is "
-                      "opened again, and playback goes back to {} ms",
+                      "DVBridge: the output chosen for this video is taken at {} ms: its video "
+                      "stream is opened again",
                       static_cast<int64_t>(GetUpdatedTime()));
             // (a stream that the demuxer makes Dolby Vision from HDR10 or HDR10+ follows the
             // choice: CDVDDemuxFFmpeg::DVOutputChoiceChanged())
             if (m_pDemuxer)
               m_pDemuxer->DVOutputChoiceChanged();
+            // Hades: the video stream alone, the audio left playing (VideoOnlyReopen.h); where
+            // that cannot be, the accurate seek of the whole player below, as before
+            videoOnly = ReopenVideoOnly(st);
           }
 #endif
-          CloseStream(m_CurrentVideo, false);
-          OpenStream(m_CurrentVideo, st.demuxerId, st.id, st.source);
-          CDVDMsgPlayerSeek::CMode mode;
-          mode.time = (int)GetUpdatedTime();
-          mode.backward = true;
-          mode.accurate = true;
-          mode.trickplay = true;
-          mode.sync = true;
-          m_messenger.Put(std::make_shared<CDVDMsgPlayerSeek>(mode));
+          if (!videoOnly)
+          {
+            CloseStream(m_CurrentVideo, false);
+            OpenStream(m_CurrentVideo, st.demuxerId, st.id, st.source);
+            CDVDMsgPlayerSeek::CMode mode;
+            mode.time = (int)GetUpdatedTime();
+            mode.backward = true;
+            mode.accurate = true;
+            mode.trickplay = true;
+            mode.sync = true;
+            m_messenger.Put(std::make_shared<CDVDMsgPlayerSeek>(mode));
+          }
         }
       }
     }
@@ -5068,6 +5145,119 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
 }
 
 #ifdef HAVE_DVBRIDGE
+bool CVideoPlayer::ReopenVideoOnly(const SelectionStream& st)
+{
+  KODI::VIDEOPLAYER::VideoOnlyInputs in;
+  in.dvd = m_pInputStream && m_pInputStream->IsStreamType(DVDSTREAM_TYPE_DVD);
+  in.bluray = IsBlurayInput();
+  in.inMenu = IsInMenuInternal();
+  in.canSeek = m_State.canseek;
+  in.realtime = m_pInputStream && m_pInputStream->IsRealtime();
+  in.normalSpeed = m_playSpeed == DVD_PLAYSPEED_NORMAL;
+  in.cachingDone = m_caching == CACHESTATE_DONE;
+  in.audioInSync = m_CurrentAudio.id >= 0 &&
+                   m_CurrentAudio.syncState == IDVDStreamPlayer::SYNC_INSYNC &&
+                   m_CurrentAudio.dts != DVD_NOPTS_VALUE;
+  in.videoInSync = m_CurrentVideo.syncState == IDVDStreamPlayer::SYNC_INSYNC;
+  // (exactly FFmpeg's demuxer: not one that wraps others or comes from an add-on)
+  in.plainDemuxer = m_pDemuxer && typeid(*m_pDemuxer) == typeid(CDVDDemuxFFmpeg);
+  in.captionsFromVideo =
+      m_CurrentSubtitle.id >= 0 && m_CurrentSubtitle.source == STREAM_SOURCE_VIDEOMUX;
+  if (const char* why = KODI::VIDEOPLAYER::VideoOnlyRefusal(in))
+  {
+    CLog::Log(LOGINFO,
+              "DVBridge: the video stream is opened again with an accurate seek of the whole "
+              "player (the sound stops for as long as a seek): {}",
+              why);
+    return false;
+  }
+
+  // The demuxer goes back to the key frame before the clock, as a seek of the player computes its
+  // target (the PLAYER_SEEK handler)
+  const double clock = m_clock.GetClock();
+  double time = (clock + m_State.time_offset) / 1000l;
+  if (m_pInputStream->GetIPosTime() == nullptr)
+    time -= m_State.time_offset / 1000l;
+  double start = DVD_NOPTS_VALUE;
+  if (!m_pDemuxer->SeekTime(time, true, &start))
+  {
+    CLog::Log(LOGINFO,
+              "DVBridge: the video stream is opened again with an accurate seek of the whole "
+              "player: the demuxer could not go back to {:.0f} ms alone",
+              time);
+    return false;
+  }
+  // (it went back no further than what the audio player has; else what lies in between would be
+  // missing from the audio)
+  if (start != DVD_NOPTS_VALUE && start > m_CurrentAudio.dts)
+  {
+    CLog::Log(LOGINFO,
+              "DVBridge: the video stream is opened again with an accurate seek of the whole "
+              "player: the demuxer went to {} ms, past the audio already read",
+              DVD_TIME_TO_MSEC(start));
+    return false;
+  }
+
+  m_videoOnly = VideoOnlyState{};
+  m_videoOnly.audio.Arm(m_CurrentAudio.dts);
+  m_videoOnly.subtitle.Arm(m_CurrentSubtitle.id >= 0 ? m_CurrentSubtitle.dts : DVD_NOPTS_VALUE);
+  m_videoOnly.teletext.Arm(m_CurrentTeletext.id >= 0 ? m_CurrentTeletext.dts : DVD_NOPTS_VALUE);
+  m_videoOnly.rds.Arm(m_CurrentRadioRDS.id >= 0 ? m_CurrentRadioRDS.dts : DVD_NOPTS_VALUE);
+  m_videoOnly.id3.Arm(m_CurrentAudioID3.id >= 0 ? m_CurrentAudioID3.dts : DVD_NOPTS_VALUE);
+  m_videoOnly.at = std::chrono::steady_clock::now();
+  m_videoOnly.active = true;
+
+  CloseStream(m_CurrentVideo, false);
+  OpenStream(m_CurrentVideo, st.demuxerId, st.id, st.source);
+  if (m_CurrentVideo.id < 0)
+  {
+    // (the stream did not open again: the whole player, which tries it once more)
+    EndVideoOnly("the video stream did not open");
+    CLog::Log(LOGWARNING,
+              "DVBridge: the video stream did not open again alone: the whole player seeks");
+    return false;
+  }
+  // Its packets before the clock (and a margin) are decoded, not shown, as after an accurate seek
+  // (CheckPlayerInit()); its decoder starts at the key frame, or at the next one
+  m_CurrentVideo.startpts = KODI::VIDEOPLAYER::StartPts(clock);
+  // (no buffering for a video that is starting: the stall check waits as after a sync)
+  m_syncTimer.Set(3000ms);
+  CLog::Log(LOGINFO,
+            "DVBridge: the video stream is opened again alone, the audio left playing: the demuxer "
+            "went back to {} ms for it, its pictures from {} ms are shown, and what the other "
+            "streams read again up to {} ms (audio) is thrown away",
+            start != DVD_NOPTS_VALUE ? std::to_string(DVD_TIME_TO_MSEC(start))
+                                     : std::string("its key frame"),
+            static_cast<int64_t>(DVD_TIME_TO_MSEC(m_CurrentVideo.startpts)),
+            static_cast<int64_t>(DVD_TIME_TO_MSEC(m_CurrentAudio.dts)));
+  return true;
+}
+
+void CVideoPlayer::EndVideoOnly(const char* why)
+{
+  if (!m_videoOnly.active)
+    return;
+  if (why)
+    CLog::Log(LOGINFO,
+              "DVBridge: the video stream opened again alone: no more packets are thrown away "
+              "({}; audio packets thrown away: {})",
+              why, m_videoOnly.audio.Dropped());
+  else
+    CLog::Log(LOGINFO,
+              "DVBridge: the video stream opened again alone: done ({} audio, {} subtitle packets "
+              "read again thrown away)",
+              m_videoOnly.audio.Dropped(), m_videoOnly.subtitle.Dropped());
+  m_videoOnly = VideoOnlyState{};
+}
+
+bool CVideoPlayer::DropRequeued(KODI::VIDEOPLAYER::CRequeueFilter& filter, DemuxPacket* packet)
+{
+  if (!filter.Drop(packet->dts, packet->pts))
+    return false;
+  CDVDDemuxUtils::FreeDemuxPacket(packet);
+  return true;
+}
+
 bool CVideoPlayer::DVChoiceChanged() const
 {
   return m_CurrentVideo.id >= 0 && m_dvChoiceOpened != static_cast<int>(DVBRIDGE::GetOutputChoice());
@@ -5279,6 +5469,11 @@ bool CVideoPlayer::CloseStream(CCurrentStream& current, bool bWaitForBuffers)
 void CVideoPlayer::FlushBuffers(double pts, bool accurate, bool sync)
 {
   m_syncStartPtsWait.reset();
+#ifdef HAVE_DVBRIDGE
+  // Hades: nothing read before the flush is read again after it
+  if (m_videoOnly.active)
+    EndVideoOnly("the buffers are flushed (a seek)");
+#endif
   CLog::Log(LOGDEBUG, "CVideoPlayer::FlushBuffers - flushing buffers");
 
   double startpts;
