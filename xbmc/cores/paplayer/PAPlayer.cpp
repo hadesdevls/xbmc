@@ -220,10 +220,10 @@ bool PAPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &options)
     // A new playback request; the queue is no longer exhausted. Nothing else clears this, so
     // a reused player would otherwise carry it into the next song.
     m_isFinished = false;
-    m_jobCounter++;
   }
-  CServiceBroker::GetJobManager()->Submit([=, this]() { QueueNextFileEx(file, false); }, this,
-                                          CJob::PRIORITY_NORMAL);
+  // Hades: pending while the job exists (CPendingJobs, as QueueNextFile())
+  CServiceBroker::GetJobManager()->Submit([=, this, pending = m_jobs.Begin()]()
+                                          { QueueNextFileEx(file, false); }, CJob::PRIORITY_NORMAL);
 
   std::unique_lock lock(m_streamsLock);
   if (m_streams.size() == 2)
@@ -301,12 +301,10 @@ void PAPlayer::UpdateCrossfadeTime(const CFileItem& file)
 
 bool PAPlayer::QueueNextFile(const CFileItem &file)
 {
-  {
-    std::unique_lock lock(m_streamsLock);
-    m_jobCounter++;
-  }
-  CServiceBroker::GetJobManager()->Submit([this, file]() { QueueNextFileEx(file, true); }, this,
-                                          CJob::PRIORITY_NORMAL);
+  // Hades: pending while the job exists, also when the job manager refuses or cancels it
+  // (CPendingJobs)
+  CServiceBroker::GetJobManager()->Submit([this, file, pending = m_jobs.Begin()]()
+                                          { QueueNextFileEx(file, true); }, CJob::PRIORITY_NORMAL);
 
   return true;
 }
@@ -584,16 +582,8 @@ bool PAPlayer::CloseFile(bool reopen)
   /* wait for the thread to terminate */
   StopThread(true);//true - wait for end of thread
 
-  // wait for any pending jobs to complete
-  {
-    std::unique_lock lock(m_streamsLock);
-    while (m_jobCounter > 0)
-    {
-      lock.unlock();
-      m_jobEvent.Wait(100ms);
-      lock.lock();
-    }
-  }
+  // wait for any pending jobs to complete (Hades: or to be let go, CPendingJobs)
+  m_jobs.WaitForNone();
   // no decoder reads now: the next file of this player reads as usual
   m_abortReads = false;
   CServiceBroker::GetDataCacheCore().Reset();
@@ -1260,13 +1250,6 @@ void PAPlayer::UpdateGUIData(StreamInfo *si)
   m_playerGUIData.m_totalTime = total;
 
   CServiceBroker::GetDataCacheCore().SignalAudioInfoChange();
-}
-
-void PAPlayer::OnJobComplete(unsigned int jobID, bool success, CJob *job)
-{
-  std::unique_lock lock(m_streamsLock);
-  m_jobCounter--;
-  m_jobEvent.Set();
 }
 
 void PAPlayer::CloseFileCB(StreamInfo &si)
