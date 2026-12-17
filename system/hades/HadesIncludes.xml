@@ -292,6 +292,14 @@
 		<value condition="VideoPlayer.HasSubtitles + VideoPlayer.SubtitlesEnabled">$INFO[VideoPlayer.SubtitlesLanguage]$VAR[HadesSubtitleCodecVar, · ,]</value>
 		<value>$ADDON[skin.estuary 32796]</value>
 	</variable>
+	<variable name="HadesPathHealthVar">
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.shown))">$ADDON[skin.estuary 31671]: $INFO[Window(Home).Property(hades.dv.shown),, $ADDON[skin.estuary 31672]]$INFO[Window(Home).Property(hades.dv.notshown), · , $ADDON[skin.estuary 31673]]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.play.dropped))">$ADDON[skin.estuary 32750] $INFO[Window(Home).Property(hades.play.dropped)] · $ADDON[skin.estuary 32751] $INFO[Window(Home).Property(hades.play.skipped)]</value>
+	</variable>
+	<variable name="HadesPathPictureVar">
+		<value condition="String.IsEqual(VideoPlayer.HdrType,dolbyvision)">$VAR[HadesOvDVOutVar]</value>
+		<value>$VAR[HadesOvDecodingVar]</value>
+	</variable>
 	<variable name="HadesSourceFormatVar">
 		<value condition="String.IsEqual(VideoPlayer.HdrType,hdr10) + String.IsEqual(Window(Home).Property(hades.video.hdr10plus),yes)">HDR10+</value>
 		<value condition="!String.IsEmpty(VideoPlayer.HdrType)">$MAP[HadesHdrMap, VideoPlayer.HdrType]</value>
