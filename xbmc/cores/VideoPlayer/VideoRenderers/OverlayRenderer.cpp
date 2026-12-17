@@ -261,17 +261,34 @@ void CRenderer::Render(int idx, float depth)
 
 // drawn onto the back buffer right after the video, bypassing the GUI
 // FBO's sRGB->HDR conversion
-void CRenderer::RenderHDROverlays(int idx)
+std::optional<CRect> CRenderer::RenderHDROverlays(int idx)
 {
   if (!CServiceBroker::GetWinSystem()->IsHdrComposite())
-    return;
+    return std::nullopt;
 
   std::unique_lock lock(m_section);
 
+  // Hades: the rectangle of the quads drawn, whole (not their content insets), for the level 5 block of
+  // a native Dolby Vision frame presented a frame ahead (CWinSystemGbmGLESContext::DVCoverBox())
+  std::optional<CRect> drawn;
   for (auto& item : ResolveRenderItems(idx, true))
+  {
     item.overlay->Render(item.state);
+    const SRenderState& s = item.state;
+    const bool centred = item.overlay->m_pos == COverlay::POSITION_RELATIVE;
+    const CRect quad(centred ? s.x - s.width * 0.5f : s.x, centred ? s.y - s.height * 0.5f : s.y,
+                     (centred ? s.x - s.width * 0.5f : s.x) + s.width,
+                     (centred ? s.y - s.height * 0.5f : s.y) + s.height);
+    if (quad.IsEmpty())
+      continue;
+    if (drawn)
+      drawn->Union(quad);
+    else
+      drawn = quad;
+  }
 
   ReleaseUnused();
+  return drawn;
 }
 
 std::vector<CRenderer::SRenderItem> CRenderer::ResolveRenderItems(int idx, bool hdrOverlays)

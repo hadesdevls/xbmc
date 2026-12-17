@@ -338,7 +338,13 @@ public:
     NONE, //!< nothing was drawn over it
     MEASURE, //!< something was: the edges it goes beyond measured (the GPU waited for)
     BARS, //!< something was: every edge that has bars (the GPU not waited for)
+    //! something was, within the box of SetCoverBox(): the edges whose bars it reaches into, as
+    //! measured or as supposed (the GPU not waited for)
+    BOX,
   };
+  //! Hades: the box of the raster that something is drawn in (x0, y0, x1, y1, rows from the top), for
+  //! the next Pack() with Cover::BOX; supposed: not measured for this frame (dvbridge_render_set_cover_box())
+  void SetCoverBox(const int box[4], bool supposed);
   bool Pack(unsigned int framebuffer, int width, int height, bool flipY, Cover cover = Cover::NONE);
   //! Hades: a transport frame that marks the end of the signal (video/dveos): black, with the
   //! packets of the last frame with EOS set (dvbridge_eos.h), into framebuffer as Pack() packs.

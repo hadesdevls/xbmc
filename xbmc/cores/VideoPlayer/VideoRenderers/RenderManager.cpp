@@ -1118,10 +1118,13 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
     const bool dvOverlays = dvWindow && m_overlays.HasVisibleOverlay(m_presentsource) &&
                             dvWindow->BeginDVBridgeHDROverlays();
 #endif
-    m_overlays.RenderHDROverlays(m_presentsource);
+    const std::optional<CRect> hdrDrawn = m_overlays.RenderHDROverlays(m_presentsource);
 #ifdef HAVE_DVBRIDGE
     if (dvOverlays)
-      dvWindow->EndDVBridgeHDROverlays();
+      dvWindow->EndDVBridgeHDROverlays(
+          hdrDrawn ? std::optional<std::array<float, 4>>(
+                         {hdrDrawn->x1, hdrDrawn->y1, hdrDrawn->x2, hdrDrawn->y2})
+                   : std::nullopt);
 #endif
   }
 

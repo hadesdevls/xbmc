@@ -174,7 +174,8 @@ namespace OVERLAY {
     virtual void Render(int idx, float depth = 0.0f);
 
     // render overlays already in HDR (not sRGB)
-    void RenderHDROverlays(int idx);
+    // Hades: returns the rectangle that bounds the quads drawn (screen coordinates; none: nothing drawn)
+    std::optional<CRect> RenderHDROverlays(int idx);
 
     /*!
      * \brief Pre-walk hook: render libass output for the present slot.

@@ -854,6 +854,13 @@ bool dvbridge_render_source_scales(const struct dvbridge_renderer *renderer,
 #define DVBRIDGE_COVER_NONE 0
 #define DVBRIDGE_COVER_MEASURE 1
 #define DVBRIDGE_COVER_BARS 2
+/* Hades: something was, within the rectangle of the raster that dvbridge_render_set_cover_box() gave for
+ * this pack: the edges whose bars it reaches into are taken out (dvbridge_cover_edges()), as measured,
+ * or, where the box is supposed (the drawing of a frame presented a frame ahead not known yet), held only
+ * until a measured box lets them go (DVBRIDGE_DV_COVER_GUESS). Nothing waits for the GPU. (A frame ahead
+ * took every edge with bars, held 2 s: a subtitle inside the picture opened the bars.) */
+#define DVBRIDGE_COVER_BOX 3
+void dvbridge_render_set_cover_box(struct dvbridge_renderer *renderer, const int box[4], bool supposed);
 struct dvbridge_gl_packer;
 bool dvbridge_render_pack(struct dvbridge_renderer *renderer, struct dvbridge_gl_packer *packer,
                           unsigned framebuffer, int width, int height, bool flip_y, int cover);

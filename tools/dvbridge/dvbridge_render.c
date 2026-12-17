@@ -141,6 +141,10 @@ struct hdr10_held {
 enum { REUSE_NONE, REUSE_SOURCE, REUSE_CONVERTED, REUSE_TUNNEL };
 
 struct dvbridge_renderer {
+    /* Hades: the rectangle of the raster that something is drawn in, for a pack with DVBRIDGE_COVER_BOX,
+     * and whether it is supposed (dvbridge_render_set_cover_box()) */
+    int cover_box[4];
+    bool cover_supposed;
     pl_gpu gpu;
     pl_renderer renderer;
     pl_tex rgb;
@@ -4621,6 +4625,15 @@ bool dvbridge_render_source_scales(const struct dvbridge_renderer *r, struct dvb
                                         g.height, NULL);
 }
 
+void dvbridge_render_set_cover_box(struct dvbridge_renderer *r, const int box[4], bool supposed)
+{
+    if (!r)
+        return;
+    for (int i = 0; i < 4; i++)
+        r->cover_box[i] = box ? box[i] : 0;
+    r->cover_supposed = supposed;
+}
+
 bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer *packer,
                           unsigned framebuffer, int width, int height, bool flip, int cover)
 {
@@ -4658,17 +4671,24 @@ bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer
         return packed;
     }
     /* Hades: the active area that the display is sent, taken out to what is drawn over the bars:
-     * measured, or every edge that has bars (dvbridge_candidate_cover()) */
+     * measured, within a box given (DVBRIDGE_COVER_BOX: measured or supposed), or every edge that has
+     * bars (dvbridge_candidate_cover()) */
     if (cover != DVBRIDGE_COVER_NONE) {
-        unsigned margins[4], edges = 0;
+        unsigned margins[4], edges = 0, known = 0;
         if (!dvbridge_active_area(r->pending, margins))
             return false;
         const unsigned bars = (margins[0] ? 1u : 0u) | (margins[1] ? 2u : 0u) |
                               (margins[2] ? 4u : 0u) | (margins[3] ? 8u : 0u);
-        if (cover != DVBRIDGE_COVER_MEASURE || !r->source_packer ||
-            !dvbridge_source_cover(r->source_packer, rgb, margins, &edges))
+        if (cover == DVBRIDGE_COVER_BOX) {
+            edges = dvbridge_cover_edges(margins, r->cover_box);
+            known = r->cover_supposed ? DVBRIDGE_DV_COVER_GUESS : DVBRIDGE_DV_COVER_MEASURED;
+        } else if (cover == DVBRIDGE_COVER_MEASURE && r->source_packer &&
+                   dvbridge_source_cover(r->source_packer, rgb, margins, &edges))
+            known = DVBRIDGE_DV_COVER_MEASURED;
+        else
             edges = bars;
-        if (!dvbridge_candidate_cover(r->pending, edges & bars))
+        /* (a picture without bars: nothing to take out, and nothing supposed to let go: as before) */
+        if (!dvbridge_candidate_cover(r->pending, (edges & bars) | (bars ? known : 0u)))
             return false;
     }
     if (!r->source) {
