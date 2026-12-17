@@ -276,6 +276,9 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
   if (!m_renderer || !metadata.Data())
     return Fail("renderer-or-metadata-missing");
   TakeStaleGLErrors("a picture is prepared");
+  // Hades: a gap of more than 1.5 frames between presented frames refreshes the scene (a frame that
+  // was not shown may have started one)
+  dvbridge_render_set_frame_period(m_renderer, base.duration);
   dvbridge_gl_frame bl{}, el{};
   if (!dvbridge_gl_frame_import(&bl, m_gl->gpu, base.layout, base.width, base.height, base.planes))
     return Fail("base-layer-import");
@@ -307,13 +310,16 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
     if (!m_direct)
     {
       packedFailed = true;
-      dvbridge_renderer_reset(m_renderer);
+      // Hades: libplacebo's errors and cache only; the metadata goes on from the last presented
+      // frame (a reset here restarted its id and refreshed the scene of the next frame)
+      dvbridge_renderer_recover(m_renderer);
     }
   }
   m_prepared = m_direct || dvbridge_render_rgb(m_renderer, &bl.frame, metadata.Data(), metadata.Size(),
                                                base.pts, elPts, geometry);
   if (!m_direct)
     LogEarlyMask(false);
+  LogNotes();
   // Give the packed path up only when it fails on frames that the full-precision path draws: a
   // frame that neither path accepts (its metadata) says nothing about the packed path.
   if (packedFailed && m_prepared && ++m_directFailures >= 3)
@@ -431,6 +437,30 @@ void CDVBridgeGLES::LogEarlyMask(bool packed)
               "the reconstruction (two frames in a row failed with that and not without it)",
               kind);
   logged = std::max(logged, early);
+}
+
+void CDVBridgeGLES::LogNotes()
+{
+  dvbridge_render_notes notes{};
+  if (!m_renderer || !dvbridge_render_take_notes(m_renderer, &notes))
+    return;
+  const dvbridge_reading& r = notes.reading;
+  if (notes.l5_master)
+    CLog::Log(LOGINFO,
+              "DVBridge: the level 5 offsets of this stream ({} {} {} {}) are taken as those of a "
+              "3840x2160 master that its picture was cropped or scaled from: blanking margins {} {} {} "
+              "{} in the output (as offsets of the picture itself they would be {} {} {} {}{})",
+              r.l5[0], r.l5[1], r.l5[2], r.l5[3], r.margins[0], r.margins[1], r.margins[2],
+              r.margins[3], r.as_given[0], r.as_given[1], r.as_given[2], r.as_given[3],
+              r.as_given[0] + r.as_given[1] + r.as_given[2] + r.as_given[3] == 0
+                  ? ", which do not fit it"
+                  : "");
+  if (notes.level_skipped)
+    CLog::Log(LOGINFO,
+              "DVBridge: extension blocks of a level that CCM 001 reserves are left out of the "
+              "metadata sent to the display, which ignores them ({} in a frame, the first of level "
+              "{})",
+              r.skipped, r.skipped_level);
 }
 
 unsigned int CDVBridgeGLES::GetPQTexture() const
@@ -629,6 +659,7 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
   }
   const bool drawn = dvbridge_render_hdr10(m_renderer, &bl.frame, metadata.Data(), metadata.Size(),
                                            base.pts, elPts, view, width, height);
+  LogNotes();
   if (drawn)
   {
     // FEL only when the mapping that the renderer used reconstructs residuals, as for native
@@ -665,7 +696,7 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
   {
     // libplacebo keeps what failed turned off until its errors are reset
     m_convertFailed += again ? 0 : 1;
-    dvbridge_renderer_reset(m_renderer);
+    dvbridge_renderer_recover(m_renderer);
     return Fail("metadata-validation-or-reconstruction");
   }
   if (m_failures.Count())
@@ -757,8 +788,12 @@ bool CDVBridgeGLES::Presented(bool success)
   }
   if (!committed)
   {
-    TakeStaleGLErrors("the renderer is reset after a frame that was not shown");
-    dvbridge_renderer_reset(m_renderer);
+    // Hades: libplacebo's errors and cache only. The metadata goes on from the last presented
+    // frame, which this one never changed: a reset here restarted the metadata id and gave the
+    // next frame a scene cut (scene_refresh_flag) of its own. The frame that was not shown is a
+    // gap that the next presented frame refreshes the scene for when it is longer than 1.5 frames.
+    TakeStaleGLErrors("the renderer recovers after a frame that was not shown");
+    dvbridge_renderer_recover(m_renderer);
   }
   m_prepared = m_packed = false;
   m_direct = false;
