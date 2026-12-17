@@ -1739,8 +1739,8 @@ msgstr "Transporte"
 #: /xml/DialogPlayerProcessInfo.xml
 #. Native Dolby Vision: an 8-bit RGB signal that carries the 12-bit 4:2:2 Dolby Vision picture
 msgctxt "#31828"
-msgid "RGB 8-bit · DV 12-bit 4:2:2"
-msgstr "RGB 8 bits · DV 12 bits 4:2:2"
+msgid "RGB 8-bit, DV 12-bit 4:2:2"
+msgstr "RGB 8 bits, DV 12 bits 4:2:2"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row: the picture that is scanned out (its pixel format)
@@ -2718,7 +2718,7 @@ msgstr "v2.9 + v4.0 añadida (el ajuste)"
 #: /xml/DialogPlayerProcessInfo.xml
 msgctxt "#32271"
 msgid "v2.9 + v4.0 added (automatic: mastered brighter than the TV)"
-msgstr "v2.9 + v4.0 añadida (automático: masterizado más brillante que la TV)"
+msgstr "v2.9 + v4.0 añadida (automático: máster más brillante que la TV)"
 
 #. Hades: the value of the row "Content mapping sent": the v4.0 part left out, as that setting asks (core #40965)
 #: /xml/DialogPlayerProcessInfo.xml
@@ -4597,3 +4597,57 @@ msgstr "el nivel está"
 msgctxt "#41883"
 msgid "it is not"
 msgstr "no está"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, Dolby Vision page of the player information: the bits of the composer, of the base layer, the enhancement layer and the result (its value: BL 10 + EL 10 → 12)
+msgctxt "#41884"
+msgid "Composer bits"
+msgstr "Bits del compositor"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, Dolby Vision page of the player information: how the composer maps the three components (its value: Y poly, Cb/Cr MMR, NLQ)
+msgctxt "#41885"
+msgid "Composer maps"
+msgstr "Mapas del compositor"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, video page of the player information, under HDR metadata sent: native Dolby Vision sends no HDR metadata of its own kind, it carries its own in the picture
+msgctxt "#41886"
+msgid "Dolby Vision carries its own, in the picture."
+msgstr "Dolby Vision lleva los suyos en la imagen."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, video page of the player information, Output depth of native Dolby Vision: 8-bit RGB that carries its 12-bit picture (the Transport row above says how)
+msgctxt "#41887"
+msgid "8 bits (12-bit DV inside)"
+msgstr "8 bits (con DV de 12 bits)"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information: the heading of the column of the frames, the cache and the queues of the video that plays
+msgctxt "#41888"
+msgid "Playback"
+msgstr "Reproducción"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, player information, the row that says whether HDR10 and HDR10+ are adapted to the display (#32280, shorter, so that the name takes one line beside its value)
+msgctxt "#41889"
+msgid "Adapted to the TV"
+msgstr "Adaptado a la TV"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, Dolby Vision page of the player information: Kodi's video scaling method (#31871, shorter)
+msgctxt "#41890"
+msgid "Scaling method"
+msgstr "Método de escalado"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, Dolby Vision page of the player information: the content mapping sent to the TV (#32050, shorter)
+msgctxt "#41891"
+msgid "Mapping sent"
+msgstr "Mapeo enviado"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, system page of the player information: Kodi's rendering speed, System.FPS (#31608, shorter)
+msgctxt "#41892"
+msgid "Rendering speed"
+msgstr "Velocidad de renderizado"
