@@ -2510,17 +2510,43 @@ void CWinSystemGbmGLESContext::SpeakerPlanInfo(std::map<std::string, std::string
     for (const std::string& name : declared.off)
       off += (off.empty() ? "" : ", ") + name;
     info["hades.audio.declmore"] = off;
+    // (Hades: what the layout is, accepted up to, and by which device as far as the EDID's physical
+    // address tells: never the name of the display for a repeater's own blocks, never "the TV" where
+    // the EDID cannot tell the TV from what is on its eARC; and the speakers it has only where it
+    // says them, SpeakerPlan.h DeclarerOf(), RoomPlaces())
+    info["hades.audio.declsrc"] = declared.declarer == SP::Declarer::REPEATER ? "repeater"
+                                  : declared.declarer == SP::Declarer::DISPLAY_OR_ITS_ARC
+                                      ? "orarc"
+                                      : "";
+    info["hades.audio.declroom"] = declared.room ? SP::LayoutName(*declared.room) : "";
+    info["hades.audio.declnoroom"] = declared.room ? "" : "1";
   }
   info["hades.audio.declfrom"] = declared.from == "eld" ? "eld" : "";
   // ... and kodi.log says where they come from, each time that changes
   {
+    const std::string address = SP::PhysicalAddressText(declared.audio.physicalAddress);
+    const std::string by =
+        declared.declarer == SP::Declarer::REPEATER
+            ? "the device between this PC and " + declaredBy + " (a repeater: physical address " +
+                  address + "; the name is the display's, the sound blocks are its own)"
+        : declared.declarer == SP::Declarer::DISPLAY_OR_ITS_ARC
+            ? declaredBy + " or the device on its eARC/ARC (physical address " + address +
+                  ": the EDID cannot tell which)"
+            : declaredBy;
     const std::string said =
         declared.places
-            ? StringUtils::Format("{} by {} ({}){}", SP::LayoutName(*declared.places), declaredBy,
-                                  declared.from == "edid"        ? "the EDID of the display shown"
-                                  : declared.from == "edidother" ? "the EDID of its own output"
-                                                                 : "its ELD: no heights",
-                                  declared.off.empty() ? "" : ", and speakers the plan has no place for")
+            ? StringUtils::Format(
+                  "accepts up to {}, declared by {} ({}){}; {}",
+                  SP::LayoutName(*declared.places), by,
+                  declared.from == "edid"        ? "the EDID of the display shown"
+                  : declared.from == "edidother" ? "the EDID of its own output"
+                                                 : "its ELD: no heights",
+                  declared.off.empty() ? "" : ", and speakers the plan has no place for",
+                  declared.room ? "the speakers it says it has (Room Configuration or Speaker "
+                                  "Location Data Block): " +
+                                      SP::LayoutName(*declared.room)
+                                : "no Room Configuration or Speaker Location Data Block: which "
+                                  "speakers it has is not said")
             : "none: " + declared.why;
     if (said != m_speakersDeclaredSaid)
     {
