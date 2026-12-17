@@ -826,14 +826,23 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
                 std::chrono::duration<double, std::milli>(now - m_dvStartAt).count();
             if (wait == CDVStartSignal::Wait::DEADLINE)
             {
-              m_dvStart.NotTaken();
+              // Hades: no renderer was configured for the video in that time (one that is takes
+              // the signal or refuses it, SetVideoOutput()): the video was still opening, which
+              // says nothing of the signal; it is set up again for the next video
+              const bool back = m_dvStart.Back();
+              m_dvStart.Ended();
               CLog::Log(LOGWARNING,
-                        "DVBridge: no video took the Dolby Vision signal set up with the change "
-                        "of mode within {} ms; the ordinary output is restored in that mode{}",
-                        CDVStartSignal::WAIT_MS,
-                        m_dvStart.Off() ? " (the signal is not set up so again until Kodi is "
-                                          "started again)"
-                                        : "");
+                        "DVBridge: the video was still opening {:.0f} ms after the Dolby Vision "
+                        "signal set up with the change of mode went out ({}); the ordinary "
+                        "output is restored in that mode, and the signal is set up again for the "
+                        "next video",
+                        waited,
+                        back ? StringUtils::Format(
+                                   "{} ms after the display was back; Kodi waited {} ms for "
+                                   "it after the change of the refresh rate",
+                                   nowMs - m_dvStart.BackMs(),
+                                   m_dvStart.BackMs() - m_dvStart.SentMs())
+                             : std::string("the display was never said to be back"));
             }
             else
             {
@@ -1088,12 +1097,19 @@ void CWinSystemGbmGLESContext::SendDisplayReset()
 #ifdef HAVE_DVBRIDGE
     // Hades: ... after the Dolby Vision signal set up with the change of mode (CDVStartSignal)
     if (std::exchange(m_dvStartReset, false))
+    {
+      // (the video has CDVStartSignal::WAIT_MS from here to take the signal; the clock of
+      // NowMs(), defined further down)
+      m_dvStart.DisplayBack(std::chrono::duration_cast<std::chrono::milliseconds>(
+                                std::chrono::steady_clock::now().time_since_epoch())
+                                .count());
       CLog::Log(LOGINFO,
                 "DVBridge: VideoPlayer and the audio engine are told that the display is back {:.0f} "
                 "ms after the Dolby Vision signal went out with the change of mode",
                 std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() -
                                                           m_dvStartAt)
                     .count());
+    }
 #endif
     CWinSystemGbm::OnResetDisplay();
   }
