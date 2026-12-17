@@ -3239,6 +3239,18 @@ msgid "(not used by Dolby Vision output)"
 msgstr "(no lo usa Dolby Vision)"
 
 #: system/settings/settings.xml
+#. label of setting "videoscreen.hadesdvhdr10black" (core #41141)
+msgctxt "#32621"
+msgid "Black of the display"
+msgstr "Negro de la pantalla"
+
+#: system/settings/settings.xml
+#. help of setting "videoscreen.hadesdvhdr10black" (core #41142)
+msgctxt "#32622"
+msgid "The real black level of your display in HDR, in nits (cd/m²), as measured: for \"Adapt Dolby Vision to my display (projectors)\" and, while that is on, for \"HDR10 and HDR10+ adapted to the display\". Hades then lifts the darkest parts of the film so that they are not crushed into the black of the display: the darkest parts rise the most, brighter ones less, and the highlights not at all. A value that is too high greys the blacks. 0 (the default) keeps the black of the film. Takes effect from the next video."
+msgstr "El nivel de negro real de tu pantalla en HDR, en nits (cd/m²), medido: para \"Adaptar Dolby Vision a mi pantalla (proyectores)\" y, mientras eso está activado, para \"HDR10 y HDR10+ adaptados a la pantalla\". Hades sube entonces las partes más oscuras de la película para que no se hundan en el negro de la pantalla: las más oscuras suben más, las más claras menos y las luces altas nada. Un valor demasiado alto agrisa los negros. 0 (lo predeterminado) mantiene el negro de la película. Se aplica desde el siguiente vídeo."
+
+#: system/settings/settings.xml
 #. setting label "videoscreen.hadeshlgasdv" (core #41150)
 msgctxt "#32630"
 msgid "HLG as Dolby Vision"

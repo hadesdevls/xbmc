@@ -506,6 +506,7 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVHDR10GAMUT = "videoscreen.hadesdvhdr10gamut";
   //! ... the curve (0: libplacebo's spline, 1: the BT.2390 EETF)
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVHDR10CURVE = "videoscreen.hadesdvhdr10curve";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVHDR10BLACK = "videoscreen.hadesdvhdr10black";
   //! Not shown: the boolean that videoscreen.hadesdvaheadmode took over, kept for earlier builds
   //! (on for every mode but "never"; see CDVEngineSettings::Migrate())
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVAHEAD = "videoscreen.hadesdvahead";
