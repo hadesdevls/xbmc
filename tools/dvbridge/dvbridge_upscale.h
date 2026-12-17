@@ -18,9 +18,11 @@
  * HDR10, when the upscalers were chosen for 1.1):
  * - RAVU lite, radius 4 (bjin/mpv-prescalers): nearer to the original than Lanczos 3 at its edges (+0.1 to
  *   +1.3 dB of PSNR), about the same elsewhere, at 2 to 3 times its cost;
- * - FSRCNNX x2 8-0-4-1 (igv/FSRCNN-TensorFlow): much nearer at the edges (+0.3 to +3.4 dB), the same in Delta E ITP
- *   on film in HDR10, at 5 to 13 times the cost of Lanczos 3 (it lifts very smooth dark gradients by a fifth
- *   of a code: a synthetic test picture showed it);
+ * - FSRCNNX x2 8-0-4-1 (igv/FSRCNN-TensorFlow): much nearer at the edges (+0.3 to +3.4 dB), at 5 to 13 times the
+ *   cost of Lanczos 3 (it lifts very smooth dark gradients by a fifth of a code: a synthetic test picture showed
+ *   it). In Delta E ITP on film in HDR10 it measured the same as Lanczos 3 for 1.1; measured again in 2.0 over the
+ *   whole picture (the base layer of a profile 8.1 picture drawn as HDR10, made half as large and drawn back), it
+ *   came further than Lanczos 3 on average (0.41 against 0.25);
  * - FSRCNNX x2 16-0-4-1: the nearest of all, on film, on animation and on HDR10 (+0.4 to +4.7 dB, and the lowest
  *   Delta E ITP), at 14 to 38 times the cost of Lanczos 3 (a graphics card, not a small integrated one).
  * - AiUpscale Fast 2x, Photo and LineArt (Alexkral/AviSynthAiUpscale), added in the next version after 1.1 (measured
