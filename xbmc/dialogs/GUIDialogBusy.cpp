@@ -247,12 +247,14 @@ CGUIDialogBusy::CGUIDialogBusy(void)
 
 CGUIDialogBusy::~CGUIDialogBusy(void) = default;
 
-void CGUIDialogBusy::Open_Internal(bool bProcessRenderLoop, const std::string& param /* = "" */)
+void CGUIDialogBusy::Open_Internal(bool bProcessRenderLoop,
+                                   const std::string& param,
+                                   const std::atomic<bool>* abandoned)
 {
   m_bLastVisible = true;
   m_cancelled = false;
 
-  CGUIDialog::Open_Internal(false, param);
+  CGUIDialog::Open_Internal(false, param, abandoned);
 }
 
 void CGUIDialogBusy::DoProcess(unsigned int currentTime, CDirtyRegionList &dirtyregions)

@@ -47,7 +47,9 @@ public:
   void Render() override;
 
   void Open(const std::string &param = "");
-  void Open(bool bProcessRenderLoop, const std::string& param = "");
+  void Open(bool bProcessRenderLoop,
+            const std::string& param = "",
+            const std::atomic<bool>* abandoned = nullptr);
 
   bool OnBack(int actionID) override;
 
@@ -70,7 +72,9 @@ protected:
   using CGUIWindow::UpdateVisibility;
   virtual void UpdateVisibility();
 
-  virtual void Open_Internal(bool bProcessRenderLoop, const std::string &param = "");
+  virtual void Open_Internal(bool bProcessRenderLoop,
+                             const std::string& param = "",
+                             const std::atomic<bool>* abandoned = nullptr);
   void OnDeinitWindow(int nextWindowID) override;
 
   void ProcessRenderLoop(bool renderOnly = false);
@@ -82,6 +86,4 @@ protected:
   unsigned int m_showDuration;
   bool m_bAutoClosed;
   DialogModalityType m_modalityType;
-  //! the thread that opened it stopped waiting, so nothing reads the result
-  std::atomic<bool> m_abandoned{false};
 };

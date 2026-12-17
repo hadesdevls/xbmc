@@ -152,8 +152,13 @@ void CGUIDialog::UpdateVisibility()
   }
 }
 
-void CGUIDialog::Open_Internal(bool bProcessRenderLoop, const std::string &param /* = "" */)
+void CGUIDialog::Open_Internal(bool bProcessRenderLoop,
+                               const std::string& param,
+                               const std::atomic<bool>* abandoned)
 {
+  if (abandoned && abandoned->load())
+    return;
+
   if (!CServiceBroker::GetGUI()->GetWindowManager().Initialized() ||
       (m_active && !m_closing && !IsAnimating(ANIM_TYPE_WINDOW_CLOSE)))
     return;
@@ -163,7 +168,6 @@ void CGUIDialog::Open_Internal(bool bProcessRenderLoop, const std::string &param
   // thread (this should really be handled via a thread message though IMO)
   m_active = true;
   m_closing = false;
-  m_abandoned = false;
   CServiceBroker::GetGUI()->GetWindowManager().RegisterDialog(this);
 
   // active this window
@@ -179,8 +183,11 @@ void CGUIDialog::Open_Internal(bool bProcessRenderLoop, const std::string &param
 
     while (m_active)
     {
-      if (m_abandoned)
+      if (abandoned && abandoned->load())
+      {
         Close(true);
+        break;
+      }
       if (!CServiceBroker::GetGUI()->GetWindowManager().ProcessRenderLoop(false))
         break;
     }
@@ -193,7 +200,9 @@ void CGUIDialog::Open(const std::string &param /* = "" */)
 }
 
 
-void CGUIDialog::Open(bool bProcessRenderLoop, const std::string& param /* = "" */)
+void CGUIDialog::Open(bool bProcessRenderLoop,
+                      const std::string& param,
+                      const std::atomic<bool>* abandoned)
 {
   if (!CServiceBroker::GetAppMessenger()->IsProcessThread())
   {
@@ -207,15 +216,13 @@ void CGUIDialog::Open(bool bProcessRenderLoop, const std::string& param /* = "" 
       CServiceBroker::GetAppMessenger()->SendMsgAbortable(TMSG_GUI_DIALOG_OPEN, -1,
                                                           bProcessRenderLoop, std::move(dialog),
                                                           thread->GetStopWaitEvent(), param);
-      if (thread->GetStopWaitEvent().Signaled())
-        m_abandoned = true;
     }
     else
       CServiceBroker::GetAppMessenger()->SendMsg(TMSG_GUI_DIALOG_OPEN, -1, bProcessRenderLoop,
                                                  static_cast<void*>(this), param);
   }
   else
-    Open_Internal(bProcessRenderLoop, param);
+    Open_Internal(bProcessRenderLoop, param, abandoned);
 }
 
 void CGUIDialog::Render()

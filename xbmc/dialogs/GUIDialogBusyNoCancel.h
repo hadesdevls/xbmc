@@ -19,6 +19,8 @@ public:
   void Render() override;
 
 protected:
-  void Open_Internal(bool bProcessRenderLoop, const std::string& param = "") override;
+  void Open_Internal(bool bProcessRenderLoop,
+                     const std::string& param = "",
+                     const std::atomic<bool>* abandoned = nullptr) override;
   bool m_bLastVisible = false;
 };

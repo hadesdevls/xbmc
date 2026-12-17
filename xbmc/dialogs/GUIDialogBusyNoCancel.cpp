@@ -22,11 +22,12 @@ CGUIDialogBusyNoCancel::CGUIDialogBusyNoCancel(void)
 CGUIDialogBusyNoCancel::~CGUIDialogBusyNoCancel(void) = default;
 
 void CGUIDialogBusyNoCancel::Open_Internal(bool bProcessRenderLoop,
-                                           const std::string& param /* = "" */)
+                                           const std::string& param,
+                                           const std::atomic<bool>* abandoned)
 {
   m_bLastVisible = true;
 
-  CGUIDialog::Open_Internal(false, param);
+  CGUIDialog::Open_Internal(false, param, abandoned);
 }
 
 void CGUIDialogBusyNoCancel::DoProcess(unsigned int currentTime, CDirtyRegionList &dirtyregions)
