@@ -19,6 +19,7 @@
 #include <string.h>
 
 #define KEPT 32 /* pictures given and not yet taken, at most */
+#define GIVEN 8 /* cuts given whose picture has not gone into a scene yet, at most */
 
 const struct dvbridge_measured_params dvbridge_measured_default_params = {
     .cut = 0.05f, .motion = 2.5f, .step = 0.7f, .avg_step = 24, .max_step = 16, .min_step = 4, .avg_window = 192,
@@ -48,7 +49,10 @@ struct dvbridge_measured {
     struct scene scene;
     struct dvbridge_measured_l1 sent;
     bool late_cut; /* a cut among pictures not taken: the next picture taken refreshes the scene */
-    bool given_cut; /* the next picture that goes into a scene starts one (dvbridge_measured_take_cut()) */
+    /* Hades: the times of the cuts given (dvbridge_measured_take_cut()) whose picture has not gone into a scene
+     * yet, oldest first: each starts a scene at the first picture at or after its time that goes into one */
+    double given[GIVEN];
+    unsigned given_n;
     /* the grid differences of the last pictures (not of flashes), for the median that tells motion */
     float changes[12];
     unsigned changes_n, changes_at;
@@ -336,9 +340,15 @@ static bool step(struct dvbridge_measured *m, unsigned i)
 {
     const struct dvbridge_measured_picture *p = &m->kept[i];
     const struct dvbridge_measured_picture *next = i + 1 < m->count ? &m->kept[i + 1] : NULL;
-    /* (a cut given by the caller: the picture before may be of long ago, so its difference is no motion) */
-    const bool given = m->given_cut;
-    m->given_cut = false;
+    /* (a cut given by the caller, for this picture or for one before it that never went into a scene: the
+     * picture before may be of long ago, so its difference is no motion. A picture before the time of a cut
+     * given, measured late, goes in without it.) */
+    bool given = false;
+    while (m->given_n && m->given[0] <= p->pts + 1e-6 * fabs(p->pts) + 1e-9) {
+        given = true;
+        --m->given_n;
+        memmove(&m->given[0], &m->given[1], m->given_n * sizeof(m->given[0]));
+    }
     bool cut = !m->started || given, flash = false;
     float d = 0;
     if (!cut) {
@@ -444,10 +454,25 @@ bool dvbridge_measured_take_cut(struct dvbridge_measured *m, double pts, struct 
 {
     if (!m || !l1)
         return false;
-    /* (the pictures before it go into the scene before, as dvbridge_measured_take() would put them) */
-    while (m->count && m->kept[0].pts < pts - 1e-6 * fabs(pts) - 1e-9)
-        m->late_cut = step(m, 0) || m->late_cut;
-    m->given_cut = true;
+    /* (Hades: kept with its time, so that a picture before it that is measured late goes into the scene before;
+     * a time that is not finite: the next picture that goes into a scene. With more cuts waiting than are kept,
+     * the measurement is far behind: the oldest goes.) */
+    const double at = isfinite(pts) ? pts : -(double)INFINITY;
+    unsigned i = 0;
+    while (i < m->given_n && m->given[i] < at)
+        ++i;
+    if (i == m->given_n || m->given[i] != at) {
+        if (m->given_n == GIVEN) {
+            memmove(&m->given[0], &m->given[1], (GIVEN - 1) * sizeof(m->given[0]));
+            --m->given_n;
+            if (i)
+                --i;
+        }
+        memmove(&m->given[i + 1], &m->given[i], (m->given_n - i) * sizeof(m->given[0]));
+        m->given[i] = at;
+        ++m->given_n;
+    }
+    /* (the pictures before it go into the scene before, without the cut: dvbridge_measured_take()) */
     return dvbridge_measured_take(m, pts, l1);
 }
 
