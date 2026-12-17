@@ -34,6 +34,7 @@
 #include "DVGuiStep.h"
 #include "DVHdr10PlusFill.h"
 #include "DVMenus.h"
+#include "DVMenusKeep.h"
 #include "DVModeMove.h"
 #include "DVStartSignal.h"
 #include "DVPathChoice.h"
@@ -755,6 +756,13 @@ private:
   //! were in Dolby Vision before the video that plays and it took the output (1) or ended them (2), 0 not
   bool m_dvFromMenus = false;
   std::atomic<int> m_dvMenusVideo{0};
+  //! Hades: turning the setting on is kept only if the user says so (CDVMenusKeep): the first frame of the menus
+  //! that reached the display, and the application thread's question (DVMenusAskKeep())
+  CDVMenusKeep m_dvMenusKeep;
+  std::chrono::steady_clock::time_point m_dvMenusShownAt{};
+  std::chrono::steady_clock::time_point m_dvMenusKeepAt{};
+  void DVMenusKeepStep();
+  void DVMenusAskKeep();
   void DVMenusUpdate();
   CDVMenus::State DVMenusState(bool forStart);
   bool DVMenusBegin();
