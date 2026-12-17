@@ -630,6 +630,20 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
   bool multiview = hints.multiview &&
                    (hints.codec == AV_CODEC_ID_H264 || hints.codec == AV_CODEC_ID_HEVC) &&
                    !m_multiviewFailed;
+  // (Hades: asked of every stream that opens, so that another file forgets it)
+  const bool stillSlow = StillSlow(hints);
+  // Hades: the processor did not decode both views of this stream in time before: its base view at
+  // once, when the stream is opened again (KODI::MULTIVIEW::SlowStream)
+  if (multiview && stillSlow)
+  {
+    multiview = false;
+    m_multiviewFailed = true;
+    CServiceBroker::GetDataCacheCore().SetVideoSecondView("slow");
+    CLog::Log(LOGINFO,
+              "CDVDVideoCodecFFmpeg::Open() the processor did not decode both views of this "
+              "stream in time earlier: its base view plays at once, in 2D (both views are tried "
+              "again once another file has played)");
+  }
   if (multiview)
   {
     pCodec = KODI::MULTIVIEW::DecoderOfTwoViews(hints.codec);
@@ -1016,6 +1030,28 @@ const char* CDVDVideoCodecFFmpeg::MultiviewDecoderName() const
                                            : KODI::MULTIVIEW::DECODER_NAME;
 }
 
+namespace
+{
+// Hades: the stream whose two views the processor did not decode in time (KODI::MULTIVIEW::SlowStream)
+std::mutex g_slowLock;
+KODI::MULTIVIEW::SlowStream g_slow;
+} // namespace
+
+bool CDVDVideoCodecFFmpeg::StillSlow(const CDVDStreamInfo& hints)
+{
+  std::unique_lock lock(g_slowLock);
+  // (another file forgets it: KODI::MULTIVIEW::SlowStream)
+  if (g_slow.file != hints.filename)
+    g_slow = {};
+  return KODI::MULTIVIEW::StillSlow(g_slow, hints.filename, hints.width, hints.height);
+}
+
+void CDVDVideoCodecFFmpeg::KeepSlow(const CDVDStreamInfo& hints)
+{
+  std::unique_lock lock(g_slowLock);
+  g_slow = {hints.filename, hints.width, hints.height};
+}
+
 CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::LeaveMultiview()
 {
   // Hades: where NVDEC gave the views and they could not be had (not for slowness: the processor
@@ -1026,9 +1062,13 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::LeaveMultiview()
             "CDVDVideoCodecFFmpeg: the decoder of both views is given up for this stream ({}): "
             "its base view plays, as before",
             m_multiview->Reason());
-  // Hades: ... in 2D; the player information says why where the processor did not keep up
+  // Hades: ... in 2D; the player information says why where the processor did not keep up, and
+  // the stream plays its base view at once if it is opened again while this file plays
   if (m_multiview->Slow())
+  {
     CServiceBroker::GetDataCacheCore().SetVideoSecondView("slow");
+    KeepSlow(m_hints);
+  }
   av_frame_unref(m_pDecodedFrame);
   m_multiviewFailed = true;
   // The stream is opened again as at first: with the decoder of every other stream, and with
