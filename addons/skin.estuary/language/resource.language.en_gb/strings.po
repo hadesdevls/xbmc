@@ -1244,3 +1244,15 @@ msgstr ""
 msgctxt "#31689"
 msgid "This TV input offers Dolby Vision only in low-latency (game) mode. For native Dolby Vision, turn off its game settings (LG: Quick Frame Transport)."
 msgstr ""
+
+#: system/settings/settings.xml
+#. Setting label: brightness of GUI white while the output is HDR (PQ, HLG, Dolby Vision)
+msgctxt "#31690"
+msgid "GUI and subtitle brightness in HDR"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Setting help of #31690
+msgctxt "#31691"
+msgid "Brightness of the menus, the OSD and text subtitles while the TV is in HDR10, HLG or Dolby Vision mode, relative to the BT.2408 reference white (100 % = 203 nits, as in Kodi). Image subtitles made in HDR (UHD Blu-ray) keep their own levels. The video is never changed."
+msgstr ""

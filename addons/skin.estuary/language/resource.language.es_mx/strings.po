@@ -1098,3 +1098,15 @@ msgstr "los datos Dolby Vision de la TV no son válidos"
 msgctxt "#31689"
 msgid "This TV input offers Dolby Vision only in low-latency (game) mode. For native Dolby Vision, turn off its game settings (LG: Quick Frame Transport)."
 msgstr "Esta entrada de la TV solo ofrece Dolby Vision de baja latencia (modo juego). Para Dolby Vision nativo, desactiva sus ajustes de juego (LG: Quick Frame Transport)."
+
+#: system/settings/settings.xml
+#. Setting label: brightness of GUI white while the output is HDR (PQ, HLG, Dolby Vision)
+msgctxt "#31690"
+msgid "GUI and subtitle brightness in HDR"
+msgstr "Brillo de la interfaz y los subtítulos en HDR"
+
+#: system/settings/settings.xml
+#. Setting help of #31690
+msgctxt "#31691"
+msgid "Brightness of the menus, the OSD and text subtitles while the TV is in HDR10, HLG or Dolby Vision mode, relative to the BT.2408 reference white (100 % = 203 nits, as in Kodi). Image subtitles made in HDR (UHD Blu-ray) keep their own levels. The video is never changed."
+msgstr "Brillo de los menús, el OSD y los subtítulos de texto mientras la TV está en HDR10, HLG o Dolby Vision, respecto al blanco de referencia BT.2408 (100 % = 203 nits, como en Kodi). Los subtítulos de imagen creados en HDR (Blu-ray UHD) conservan su propio nivel. El video nunca cambia."
