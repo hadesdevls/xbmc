@@ -3197,6 +3197,54 @@ msgid "Only for GeForce GTX 16 and RTX 20 cards, which have no 10 bits in RGB ov
 msgstr "Solo para las GeForce GTX 16 y RTX 20, que no tienen 10 bits en RGB por HDMI. Activado: donde la tele admite color profundo de 36 bits y el modo cabe (hasta 4K a 30 Hz en HDMI 2.0), el HDR sale en RGB a 12 bits en lugar de YCbCr 4:2:2, lo que conserva todo el detalle de color de los menús y los subtítulos, pero el enlace va 1,5 veces más rápido. Donde la tele no se engancha a él, ese modo vuelve a YCbCr 4:2:2 por sí solo, pero algunas teles se enganchan y aun así no muestran nada: si la tuya es una, detén el vídeo y desactiva esto."
 
 #: system/settings/settings.xml
+#. setting label "videoscreen.hadeshdrassdr" (core #41110)
+msgctxt "#32590"
+msgid "Play HDR videos as SDR"
+msgstr "Reproducir vídeos HDR como SDR"
+
+#: system/settings/settings.xml
+#. help of setting "videoscreen.hadeshdrassdr" (core #41111)
+msgctxt "#32591"
+msgid "For a display whose HDR picture you like less than its SDR one: a TV that shows HLG badly, or a projector. The videos chosen here are sent as ordinary SDR instead of HDR, converted as for a display without HDR: with the tone mapping \"Reference (BT.2390)\" (the default), for the display chosen in \"HDR to SDR: the display it is made for\". The display stays in its SDR picture mode, as for the menus. Never (the default): HDR videos go out as HDR. HLG videos: only HLG, which TV broadcasts use. HLG, HDR10 and HDR10+ videos: all three. Dolby Vision videos are not affected, nor videos that a setting sends as Dolby Vision. Greyed out while \"Adjust display HDR mode\" (Player > Videos) is off: every HDR video then goes out as SDR already. Applies from the next video."
+msgstr "Para una pantalla cuya imagen HDR te gusta menos que la SDR: una TV que muestra mal el HLG, o un proyector. Los vídeos elegidos aquí se envían como SDR normal en lugar de HDR, convertidos como para una pantalla sin HDR: con el mapeo de tonos \"Referencia (BT.2390)\" (el predeterminado), para la pantalla elegida en \"HDR a SDR: la pantalla para la que se hace\". La pantalla se queda en su modo de imagen SDR, como con los menús. Nunca (lo predeterminado): los vídeos HDR salen como HDR. Vídeos HLG: solo el HLG, el que usan las emisiones de televisión. Vídeos HLG, HDR10 y HDR10+: los tres. No afecta a los vídeos Dolby Vision ni a los que un ajuste envía como Dolby Vision. En gris mientras el ajuste que cambia la pantalla a su modo HDR (Reproductor > Vídeos) está apagado: entonces todo vídeo HDR ya sale como SDR. Se aplica desde el siguiente vídeo."
+
+#: system/settings/settings.xml
+#. value of setting "videoscreen.hadeshdrassdr": never (core #41112)
+msgctxt "#32592"
+msgid "Never"
+msgstr "Nunca"
+
+#: system/settings/settings.xml
+#. value of setting "videoscreen.hadeshdrassdr": HLG videos (core #41113)
+msgctxt "#32593"
+msgid "HLG videos"
+msgstr "Vídeos HLG"
+
+#: system/settings/settings.xml
+#. value of setting "videoscreen.hadeshdrassdr": HLG, HDR10 and HDR10+ videos (core #41114)
+msgctxt "#32594"
+msgid "HLG, HDR10 and HDR10+ videos"
+msgstr "Vídeos HLG, HDR10 y HDR10+"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, heading: an HDR video sent as SDR because the user chose so (videoscreen.hadeshdrassdr)
+msgctxt "#32595"
+msgid "SDR, as chosen in the display settings"
+msgstr "SDR, como se eligió en los ajustes de pantalla"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, the sentence of the overview page: an HDR video sent as SDR because the user chose so ("Play HDR videos as SDR", #32590)
+msgctxt "#32596"
+msgid "This HDR video is sent as SDR, as \"Play HDR videos as SDR\" asks."
+msgstr "Este vídeo HDR se envía como SDR, como pide \"Reproducir vídeos HDR como SDR\"."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, what to do: the setting that sends an HDR video as SDR (#32590), and where it is
+msgctxt "#32597"
+msgid "To send it as HDR, set \"Play HDR videos as SDR\" to Never (Settings > System > Display, Expert level)."
+msgstr "Para enviarlo como HDR, pon \"Reproducir vídeos HDR como SDR\" en Nunca (Ajustes > Sistema > Pantalla, nivel Experto)."
+
+#: system/settings/settings.xml
 #. setting label "videoscreen.hadesdvcm40manual" (core #41120)
 msgctxt "#32600"
 msgid "Tone mapping v4.0: set the TV's peak by hand"

@@ -5337,6 +5337,9 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
   }
 #endif
 
+  // Hades: the stream goes out as SDR, by the user's choice, where its HDR would be sent
+  // (videoscreen.hadeshdrassdr, DVBRIDGE::HdrAsSdrFor()): the change of mode is told for an SDR video
+  [[maybe_unused]] bool asSdr = false;
   // Hades: what the video is, for the whole-number multiples of its frame rate in the whitelist
   // (WholeMultiple.h): told for each video stream that opens; within a file it only gets worse
   {
@@ -5347,6 +5350,12 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
     dolbyVision = dolbyVision || hint.doviMeasured || hint.doviFromHdr10Plus;
     // (HDR10+ metadata that the demuxer found in the first packets of the stream)
     hdr10Plus = hdr10Plus || DVBRIDGE::ChoiceSourceNow() == DVBRIDGE::ChoiceSource::HDR10PLUS;
+    asSdr = DVBRIDGE::HdrAsSdrOfStream(
+        dolbyVision,
+        hdr10Plus || hint.hdrType == StreamHdrType::HDR_TYPE_HDR10 ||
+            hint.colorTransferCharacteristic == AVCOL_TRC_SMPTE2084,
+        hint.hdrType == StreamHdrType::HDR_TYPE_HLG ||
+            hint.colorTransferCharacteristic == AVCOL_TRC_ARIB_STD_B67);
 #endif
     m_renderManager.SetWholeMultipleVideo(KODI::WINDOWING::WholeMultipleVideoOf(
         dolbyVision, hdr10Plus,
@@ -5375,11 +5384,13 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
       // Hades: the window system may hold this change of mode for the commit that sets up the
       // output of the video (its HDR signalling, or native Dolby Vision): one change of the
       // display instead of two
+      // (Hades: an HDR video sent as SDR by the user's choice is told as an SDR one: asSdr)
       DVBRIDGE::ModeChangeForVideo(
           DVBRIDGE::OutputOfStream(
-              nativeDV, hint.hdrType != StreamHdrType::HDR_TYPE_NONE,
-              hint.colorTransferCharacteristic == AVCOL_TRC_SMPTE2084 ||
-                  hint.colorTransferCharacteristic == AVCOL_TRC_ARIB_STD_B67),
+              nativeDV, hint.hdrType != StreamHdrType::HDR_TYPE_NONE && !asSdr,
+              (hint.colorTransferCharacteristic == AVCOL_TRC_SMPTE2084 ||
+               hint.colorTransferCharacteristic == AVCOL_TRC_ARIB_STD_B67) &&
+                  !asSdr),
           static_cast<int>(res), hint.bitdepth > 8);
 #endif
       {

@@ -425,6 +425,9 @@ protected:
   //! Hades: the video of the frames that SetHDR10Plus() is given will send HDR10+ although the
   //! frame has no payload yet (Dolby Vision sent as HDR10+, measured once drawn)
   virtual bool HDR10PlusExpected() const { return false; }
+  //! Hades: an HDR picture of the video goes out as SDR, by the user's choice (videoscreen.hadeshdrassdr,
+  //! DVBRIDGE::HdrAsSdrFor()): SetHDR() takes it as an SDR picture, without HDR signalling
+  virtual bool HdrSentAsSdr(const VideoPicture& /*picture*/) const { return false; }
   //! Hades: HDMI VRR left off in the mode set of an HDR10+ video (CHdmiVrrOff): asked for by
   //! SetHDR10Plus() for the commit of the mode of the video, staged in each commit with a mode set
   //! (StageHdmiVrrOff()), and what came of it said after the commit (HdmiVrrOffCommitted())
