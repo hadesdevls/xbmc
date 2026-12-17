@@ -2164,7 +2164,11 @@ bool dvbridge_render_hdr10_mapping(struct dvbridge_renderer *r,
  * Hades: to an SDR output (DVBRIDGE_HDR10_TARGET_SDR) the target is the signal of every SDR
  * picture there instead: BT.709, the BT.1886 EOTF with its white at the peak, black at zero
  * (the same "infinite contrast": BT.1886 is then a pure 2.4 power). The same curve and gamut
- * mapping take the picture into it. */
+ * mapping take the picture into it.
+ * Hades: or the same SDR signal in the wider container that the output tells the display, BT.2020 or DCI-P3
+ * (D65) (dvbridge_sdr_primaries()): the display's gamut is then that whole container, and the gamut mapping takes
+ * the picture into it, not into BT.709 and then into the container (which would keep every colour within BT.709).
+ * BT.709 draws what it drew, to the bit. */
 /* Hades: the sizes of the gamut mapping table (map_to_display()): the standard one, and the finer one
  * (dvbridge_render_set_gamut_table()), finer in intensity and in chroma, not in hue. Measured on Mesa's
  * software OpenGL ES against a table of 384x256x1024 entries (at 99.9 % of the pixels within 0.05 and
@@ -2272,7 +2276,7 @@ static void display_mapping(const struct dvbridge_hdr10_mapping *m, const int *s
         dvbridge_hdr10_gamut_xy(m->gamut, xy);
     const bool sdr = m->target == DVBRIDGE_HDR10_TARGET_SDR;
     *target = (struct pl_color_space){
-        .primaries = sdr ? PL_COLOR_PRIM_BT_709 : PL_COLOR_PRIM_BT_2020,
+        .primaries = sdr ? dvbridge_sdr_primaries(m) : PL_COLOR_PRIM_BT_2020,
         .transfer = sdr ? dvbridge_sdr_transfer(m) : PL_COLOR_TRC_PQ,
         .hdr = {.min_luma = PL_COLOR_HDR_BLACK, .max_luma = m->peak,
                 .prim = {.red = {xy[0], xy[1]}, .green = {xy[2], xy[3]}, .blue = {xy[4], xy[5]},
@@ -2696,15 +2700,15 @@ static bool trim_prepare(struct dvbridge_renderer *r, const struct dvbridge_hdr1
         }
         return false;
     }
-    /* The container is BT.2020 for an HDR10 output and BT.709 for an SDR one; the display's own
-       primaries are
+    /* The container is BT.2020 for an HDR10 output and BT.709 for an SDR one (Hades: or the wider one of an SDR
+       output, BT.2020 or DCI-P3, which is then the display's gamut too); the display's own primaries are
      * inside it (what the gamut mapping wrote). Where they cannot be had, no pass. */
     const bool sdr = m->target == DVBRIDGE_HDR10_TARGET_SDR;
     float display[8], container[8];
     struct dvbridge_trim_space space;
     if (!(m->gamut == DVBRIDGE_HDR10_GAMUT_CUSTOM ? dvbridge_hdr10_custom_xy(m, display)
                                                   : dvbridge_hdr10_gamut_xy(m->gamut, display)) ||
-        !dvbridge_hdr10_gamut_xy(sdr ? DVBRIDGE_HDR10_GAMUT_BT709 : DVBRIDGE_HDR10_GAMUT_BT2020, container) ||
+        !dvbridge_hdr10_gamut_xy(sdr ? m->gamut : DVBRIDGE_HDR10_GAMUT_BT2020, container) ||
         !dvbridge_trim_space(container, display, &space))
         return false;
     t->a[0] = t->trim.gain;
