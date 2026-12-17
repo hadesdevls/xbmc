@@ -238,6 +238,8 @@ bool CWinSystemGbm::InitWindowSystem()
     m_dvInfo = m_info;
     m_dvDisplaySeen = m_info && m_info->SupportsDolbyVision();
 #endif
+    // Hades: ... and what it says of stereoscopic 3D (see m_stereoEdid)
+    SetStereoEdid(edid);
   }
 
   if (!m_GBM->CreateDevice(m_DRM->GetFileDescriptor()))
@@ -256,6 +258,7 @@ bool CWinSystemGbm::InitWindowSystem()
       // another display, or one whose EDID cannot be read
       m_info.reset();
       m_limitedInputPending = false;
+      SetStereoEdid({});
 #ifdef HAVE_DVBRIDGE
       m_displayEdid.clear();
       m_dvInfo.reset();
@@ -368,11 +371,17 @@ void CWinSystemGbm::UpdateResolutions()
 
   // Hades: whether the display says that it takes stereoscopic 3D: the driver lists a mode of
   // it with a 3D layout or, for a driver that lists none, its EDID has 3D in the HDMI vendor
-  // block. Kept as it is found here, when Kodi starts on the display.
+  // block. The modes are kept as they are here, where the resolutions are made of them, for
+  // the threads that ask (see m_stereoModes). The EDID is the one that Kodi has of the
+  // display: it is not read again here, where the connector may know it by a number that the
+  // kernel has since given to something else.
   bool stereoDisplay = false;
-  if (CDRMConnector* connector = m_DRM->GetConnector())
-    stereoDisplay =
-        STEREO::TakesStereo(m_DRM->GetStereoModes(), STEREO::Parse(connector->GetEDID()));
+  {
+    std::vector<STEREO::Mode> modes = m_DRM->GetStereoModes();
+    std::unique_lock lock(m_infoLock);
+    m_stereoModes = std::move(modes);
+    stereoDisplay = STEREO::TakesStereo(m_stereoModes, m_stereoEdid);
+  }
   m_stereoDisplay = stereoDisplay;
   CLog::Log(LOGINFO, "3D output: the display {} that it takes stereoscopic 3D",
             stereoDisplay ? "says" : "does not say");
@@ -521,6 +530,16 @@ STEREO::Arrangement ArrangementOf(RenderStereoMode mode)
 }
 } // namespace
 
+bool CWinSystemGbm::SetStereoEdid(std::span<const uint8_t> edid)
+{
+  STEREO::Edid3D read = STEREO::Parse(edid);
+
+  std::unique_lock lock(m_infoLock);
+  m_stereoEdid = std::move(read);
+  const bool takes = STEREO::TakesStereo(m_stereoModes, m_stereoEdid);
+  return m_stereoDisplay.exchange(takes) != takes;
+}
+
 bool CWinSystemGbm::GetStereoOffers(std::vector<STEREO::Offer>& offers,
                                     STEREO::Allowed& allowed,
                                     const char*& reason,
@@ -546,7 +565,24 @@ bool CWinSystemGbm::GetStereoOffers(std::vector<STEREO::Offer>& offers,
     return false;
   }
 
-  const std::vector<STEREO::Mode> modes = m_DRM->GetStereoModes();
+  // The modes of the display and what its EDID says of 3D, as they are kept for any thread:
+  // another thread does not read the connector, which the thread that sets modes reads again
+  // (and replaces) when it finds the display disconnected.
+  std::vector<STEREO::Mode> modes;
+  STEREO::Edid3D edid;
+  {
+    std::unique_lock lock(m_infoLock);
+    modes = m_stereoModes;
+    edid = m_stereoEdid;
+  }
+  // A mode is set by its place in the list of the connector as that is now. Where it is no
+  // longer the list that the resolutions were made of (the display was read again, and has
+  // other modes), no place in it is taken for a 3D mode.
+  if (drawing && modes != m_DRM->GetStereoModes())
+  {
+    reason = "the modes of the display are no longer those that the resolutions were made of";
+    return false;
+  }
   offers = STEREO::Offers(modes);
   allowed.framePacking = !m_stereoRefusedFramePacking;
   allowed.halfModes = !m_stereoRefusedHalfModes;
@@ -558,21 +594,16 @@ bool CWinSystemGbm::GetStereoOffers(std::vector<STEREO::Offer>& offers,
   // takes in that layout, where the driver lists no mode for it. (Not looked up for the
   // question of another thread, which is about frame packing.)
   CDRMConnector* connector = m_DRM->GetConnector();
-  if (drawing && allowed.infoFrame && connector->GetType() == "HDMI-A" &&
+  if (drawing && allowed.infoFrame && edid.read && connector->GetType() == "HDMI-A" &&
       connector->SupportsProperty("NV_HDMI_VSIF_METADATA"))
   {
-    const std::vector<uint8_t> raw = connector->GetEDID();
-    const STEREO::Edid3D edid = STEREO::Parse(raw);
-    if (edid.read)
+    for (STEREO::Offer& offer : offers)
     {
-      for (STEREO::Offer& offer : offers)
-      {
-        const uint8_t vic = STEREO::VicOf(modes[offer.base]);
-        offer.infoFrameTopAndBottom =
-            offer.topAndBottom < 0 && STEREO::Supports(edid, vic, STEREO::Layout::TOP_AND_BOTTOM);
-        offer.infoFrameSideBySide =
-            offer.sideBySide < 0 && STEREO::Supports(edid, vic, STEREO::Layout::SIDE_BY_SIDE_HALF);
-      }
+      const uint8_t vic = STEREO::VicOf(modes[offer.base]);
+      offer.infoFrameTopAndBottom =
+          offer.topAndBottom < 0 && STEREO::Supports(edid, vic, STEREO::Layout::TOP_AND_BOTTOM);
+      offer.infoFrameSideBySide =
+          offer.sideBySide < 0 && STEREO::Supports(edid, vic, STEREO::Layout::SIDE_BY_SIDE_HALF);
     }
   }
   return true;
@@ -1251,6 +1282,10 @@ bool CWinSystemGbm::CheckDisplayChange(bool& another)
     std::unique_lock lock(m_infoLock);
     m_dvInfo = changed;
   }
+  // Hades: ... and what the display now says of stereoscopic 3D
+  if (SetStereoEdid(edid))
+    CLog::Log(LOGINFO, "3D output: the display now {} that it takes stereoscopic 3D",
+              m_stereoDisplay ? "says" : "does not say");
   // Only a change of what native output depends on counts (not, for example, the audio formats of
   // a sound bar behind the TV); it also allows the Low-Latency notification again.
   const bool dvChanged = DVCapabilities(info.get()) != DVCapabilities(changed.get());

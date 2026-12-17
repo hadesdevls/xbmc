@@ -294,7 +294,16 @@ private:
   int m_stereoLeaveTries{0}; //!< times in a row that a 3D mode stayed when a 2D one was set
   std::string m_stereoStatus; //!< see TellStereoOutput()
   std::atomic<bool> m_stereoArrangementTold{false};
-  //! What the display said of 3D when Kodi started on it (UpdateResolutions())
+  //! What the display says of 3D, under m_infoLock (other threads ask): the modes of its
+  //! connector as they were when the resolutions were made of them (UpdateResolutions(): the
+  //! place of a mode among them is the strId of its resolution), and the 3D part of its
+  //! EDID, read when Kodi started on the display and again whenever that EDID is found
+  //! changed (CheckDisplayChange(), which looks only at a display that has Dolby Vision).
+  std::vector<STEREO::Mode> m_stereoModes;
+  STEREO::Edid3D m_stereoEdid;
+  //! \return whether what follows from it (m_stereoDisplay) changed
+  bool SetStereoEdid(std::span<const uint8_t> edid);
+  //! Whether those say that the display takes stereoscopic 3D (STEREO::TakesStereo())
   std::atomic<bool> m_stereoDisplay{false};
 
   static void ApplyLimitGuiSize(void* userptr);
