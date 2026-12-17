@@ -30055,6 +30055,18 @@ msgctxt "#63463"
 msgid "Off (the default): sound that Hades decodes goes out in no more channels of PCM than the display declares, with 'Limit PCM to what the display declares'. On: for the audio output in use now and the display it has, PCM goes out in the channels of 'Number of channels' whatever the display declares, and the system is asked to open the output for them. It is for an adaptor, or a display, that declares stereo in front of a receiver that takes 5.1 or 7.1. It does not apply to another output, nor to another display on this one: turn it off and on again there. Warning: if the display, adaptor or receiver does not take those channels, the sound is silent or mixed wrong. Passthrough, sample rates and bits do not change."
 msgstr ""
 
+#. Hades: label of setting "audiooutput.hadeslipsync"; translated in Estuary (#57820)
+#: system/settings/settings.xml
+msgctxt "#63200"
+msgid "Lip sync with the sound on another output"
+msgstr ""
+
+#. Hades: help of setting "audiooutput.hadeslipsync"; translated in Estuary (#57821)
+#: system/settings/settings.xml
+msgctxt "#63201"
+msgid "Off (the default): the picture and the sound go out as Kodi times them. On: where the picture goes to a display and the sound to another output (an analogue, S/PDIF or USB sound card, a Bluetooth device, or a receiver on an HDMI output of its own), the sound is delayed by the video latency that the display declares in its EDID, the time it takes to show the picture, so that the two meet. Nothing changes where the display plays the sound itself, where it declares no latency (many displays do not), or where Kodi cannot tell where the sound goes; the log says which. A display latency set in advancedsettings.xml is used in its place, and the audio offset of each video is added as always. A change counts from the next video. Warning: where the latency that the display declares is not that of the picture mode in use (a game mode, more or less processing), the sound is early or late by the difference: check it with a lip sync test, and correct it with the audio offset."
+msgstr ""
+
 #. Hades: notification when native output sends Dolby Vision Low-Latency because the display offers no other
 #. form (a TV input in its game mode); once while Kodi runs (the details are in the log); translated in Estuary
 #. (#55401)

@@ -31,8 +31,11 @@
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "threads/SingleLock.h"
+#include "utils/DisplayIdentity.h"
+#include "utils/LipSync.h"
 #include "utils/MathUtils.h"
 #include "utils/SideData.h"
+#include "utils/SoundOutputs.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
 #include "windowing/GraphicContext.h"
@@ -472,6 +475,12 @@ void CRenderManager::FrameMove()
     }
 
     CheckEnableClockSync();
+
+    // Hades: the sound outputs or the display changed during the video: the lip sync with the
+    // sound on another output is chosen again (LipSyncMs()); never while it is off
+    if (m_lipSyncOn && (KODI::UTILS::CSoundOutputsInUse::Generation() != m_lipSyncSound ||
+                        KODI::UTILS::CDrivenDisplayLatency::Generation() != m_lipSyncDisplay))
+      UpdateLatencyTweak();
   }
 #ifdef HAVE_DVBRIDGE
   // Hades: a seek (or a decoder reset) since the last pass: what was measured of the display latency
@@ -1396,9 +1405,45 @@ void CRenderManager::UpdateLatencyTweak()
   float refresh = fps;
   if (CServiceBroker::GetWinSystem()->GetGfxContext().GetVideoResolution() == RES_WINDOW)
     refresh = 0; // No idea about refresh rate when windowed, just get the default latency
-  m_latencyTweak = static_cast<double>(
+  const float manual =
       CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->GetLatencyTweak(refresh,
-                                                                                     isHDREnabled));
+                                                                                     isHDREnabled);
+  m_latencyTweak = static_cast<double>(manual) + static_cast<double>(LipSyncMs(manual));
+}
+
+// Hades: "Lip sync with the sound on another output" (audiooutput.hadeslipsync, System > Audio,
+// expert level, off by default; KODI::UTILS::ChooseLipSync()). Turned off and never on since Kodi
+// started, only the setting is read and nothing is said: the display latency is that of
+// advancedsettings.xml alone, as before. On, it is chosen again when the sound outputs or the
+// display change during a video (FrameMove()); a change of the setting itself counts from the
+// next video, or the next change of mode.
+int CRenderManager::LipSyncMs(float manualMs)
+{
+  std::unique_lock lock(m_lipSyncLock);
+  m_lipSyncSound = KODI::UTILS::CSoundOutputsInUse::Generation();
+  m_lipSyncDisplay = KODI::UTILS::CDrivenDisplayLatency::Generation();
+  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+  const bool on = settings && settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_HADESLIPSYNC);
+  m_lipSyncOn = on;
+  if (!on && m_lipSyncTold.empty())
+    return 0;
+
+  uint64_t generation = 0;
+  const std::vector<KODI::UTILS::SoundOutput> outputs =
+      KODI::UTILS::CSoundOutputsInUse::Get(generation);
+  const bool interlaced =
+      (CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo().dwFlags &
+       D3DPRESENTFLAG_INTERLACED) != 0;
+  const KODI::UTILS::LipSyncChoice choice = KODI::UTILS::ChooseLipSync(
+      on, manualMs, interlaced, KODI::UTILS::CDrivenDisplayLatency::Get(),
+      KODI::UTILS::CDrivenDisplay::Get(), outputs);
+  if (choice.detail != m_lipSyncTold)
+  {
+    CLog::Log(LOGINFO, "CRenderManager - lip sync with the sound on another output: {}",
+              choice.detail);
+    m_lipSyncTold = choice.detail;
+  }
+  return choice.ms;
 }
 
 void CRenderManager::UpdateResolution()

@@ -32,7 +32,9 @@
 #include <deque>
 #include <list>
 #include <memory>
+#include <mutex>
 #include <optional>
+#include <string>
 #include <vector>
 
 #include "PlatformDefs.h"
@@ -277,6 +279,9 @@ protected:
   void StereoDepthFrame();
 
   void UpdateLatencyTweak();
+  //! Hades: what the lip sync with the sound on another output adds to the display latency, in
+  //! ms (KODI::UTILS::ChooseLipSync()), with the display latency of advancedsettings.xml
+  int LipSyncMs(float manualMs);
   void CheckEnableClockSync();
 
   CBaseRenderer *m_pRenderer = nullptr;
@@ -357,6 +362,14 @@ protected:
   /// Display latency updated in PrepareNextRender in DVD clock units, includes m_latencyTweak
   std::atomic<double> m_displayLatency = 0.0;
   std::atomic_int m_videoDelay = {};
+  //! Hades: the lip sync with the sound on another output (LipSyncMs()): whether it was on, and
+  //! what the sound outputs and the display were when it was chosen, to choose again when they
+  //! change during a video; what the log was told of it
+  std::mutex m_lipSyncLock;
+  std::atomic<bool> m_lipSyncOn{false};
+  std::atomic<uint64_t> m_lipSyncSound{0};
+  std::atomic<uint64_t> m_lipSyncDisplay{0};
+  std::string m_lipSyncTold;
 
   int m_QueueSize = 2;
   int m_QueueSkip = 0;
