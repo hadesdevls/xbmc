@@ -1170,6 +1170,31 @@ DVBRIDGE::ConversionSetting ConversionSettingNow()
       settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) &&
           settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) != 0);
 }
+
+// Hades: what advancedsettings.xml says of the composition: <dvccmcomposer>false</dvccmcomposer>
+// asks for libplacebo's reshaping, as the setting can (videoscreen.hadesdvcomposer)
+bool AdvancedCCMComposer(const CAdvancedSettings& advanced)
+{
+  return advanced.m_videoDVCCMComposer;
+}
+
+// Hades: the composition of a picture rebuilt for output as HDR10, as the settings say now (a
+// bridge for it takes it when it is made, CWinSystemGbmGLESContext::RenderDVConversion(); native
+// output reads it when it starts, CWinSystemGbmGLESContext::DVEngineRead())
+bool ConversionComposerCCM()
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
+  CDVEngineSettings::Read read;
+  read.composer = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVCOMPOSER)
+                      ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVCOMPOSER)
+                      : 0;
+  CDVEngineSettings::Advanced fromFile;
+  if (advanced)
+    fromFile.ccmComposer = AdvancedCCMComposer(*advanced);
+  return CDVEngineSettings::Resolve(read, fromFile).ccmComposer;
+}
 } // namespace
 
 bool DVBRIDGE::ConversionEligible(const CDVDStreamInfo& stream)
@@ -1337,7 +1362,11 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   if (target != 0)
     return -1;
   if (!m_dvConvertBridge)
+  {
     m_dvConvertBridge = std::make_unique<CDVBridgeGLES>();
+    // Hades: composed as the settings say when the bridge is made (videoscreen.hadesdvcomposer)
+    m_dvConvertBridge->UseComposer(ConversionComposerCCM());
+  }
   if (!m_dvConvertBridge->InitializeConversion())
     return -1;
   // mapped to the display as the output was told when the renderer was configured
@@ -1506,17 +1535,75 @@ bool CWinSystemGbmGLESContext::BeginDVBridge()
     return DVBridgeBeginRejected("gui-compositing-setup");
   if (m_dvBeginFailures.Count())
     m_dvBeginFailures.Reset();
-  // Hades: nothing of this output is on the screen yet; whether a picture that is there is kept
-  // instead of being drawn again is read for each native output (advancedsettings.xml,
-  // <video><dvkeeprepeats>false</dvkeeprepeats></video> to draw every refresh)
+  // Hades: nothing of this output is on the screen yet; the settings of the engine (whether a
+  // picture that is there is kept instead of being drawn again among them) are read for each
+  // native output
   m_dvShown = {};
   m_dvRepeatFlipPending = false;
-  {
-    const auto component = CServiceBroker::GetSettingsComponent();
-    const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
-    m_dvKeepRepeats = !advanced || advanced->m_videoDVKeepRepeats;
-  }
+  DVEngineRead();
   return true;
+}
+
+void CWinSystemGbmGLESContext::DVEngineRead()
+{
+  // The expert settings of native output (System > Display, "Dolby Vision engine"), with what
+  // advancedsettings.xml says: <dvaheadalways>, <dvstepdown>, <dvkeeprepeats>, as before.
+  // Without the settings, their defaults.
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
+  const auto integer = [&settings](const char* id)
+  { return settings && settings->GetSetting(id) ? settings->GetInt(id) : 0; };
+  CDVEngineSettings::Read read;
+  read.path = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVPATHMODE);
+  read.ahead = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVAHEADMODE);
+  read.step = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVSTEPMODE);
+  read.composer = integer(CSettings::SETTING_VIDEOSCREEN_HADESDVCOMPOSER);
+  read.keepRepeats = !settings ||
+                     !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVKEEPREPEATS) ||
+                     settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDVKEEPREPEATS);
+  CDVEngineSettings::Advanced fromFile;
+  if (advanced)
+  {
+    fromFile.aheadAlways = advanced->m_videoDVAheadAlways;
+    fromFile.stepDown = advanced->m_videoDVStepDown;
+    fromFile.keepRepeats = advanced->m_videoDVKeepRepeats;
+    fromFile.ccmComposer = AdvancedCCMComposer(*advanced);
+  }
+  m_dvEngine = CDVEngineSettings::Resolve(read, fromFile);
+  m_dvKeepRepeats = m_dvEngine.keepRepeats;
+  // the composition of the pictures that the bridge prepares from now on
+  if (m_dvBridge)
+    m_dvBridge->UseComposer(m_dvEngine.ccmComposer);
+  // in the log the first time, and when they change
+  if (!m_dvEngineTold || !(m_dvEngine == m_dvEngineLogged))
+  {
+    m_dvEngineTold = true;
+    m_dvEngineLogged = m_dvEngine;
+    CLog::Log(LOGINFO, "DVBridge: the engine of native Dolby Vision output is set to: {}{}",
+              m_dvEngine.Describe(),
+              m_dvEngine.Automatic() ? " (all automatic)" : "");
+  }
+}
+
+void CWinSystemGbmGLESContext::DVLearnBegin()
+{
+  if (m_dvLearnBegun)
+    return;
+  m_dvLearnBegun = true;
+  // The way of drawing: as the setting gives it (nothing is measured meanwhile), else measured, on
+  // a copy where what is found is not to be kept
+  const CDVPathChoice::Mode mode = m_dvEngine.path == CDVEngineSettings::Path::DIRECT
+                                       ? CDVPathChoice::Mode::DIRECT
+                                   : m_dvEngine.path == CDVEngineSettings::Path::COMPOSED
+                                       ? CDVPathChoice::Mode::COMPOSED
+                                       : CDVPathChoice::Mode::AUTOMATIC;
+  m_dvPath.Begin(mode == CDVPathChoice::Mode::AUTOMATIC && !m_dvEngine.PathKept());
+  for (auto& path : m_dvPath.Now())
+    path.SetMode(mode);
+  // ... and the fidelity step-down, on a copy where what is found is not to be kept (with a level
+  // set it is not asked at all)
+  m_dvStep.Begin(!m_dvEngine.StepKept());
 }
 
 bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
@@ -1568,6 +1655,11 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
                                      !captures->TakeActive(CaptureContent::VIDEO).empty());
   const bool overlayFree =
       m_guiWillRender && GetGUIElementCount() == 0 && !m_dvOverlays && !captured;
+  // What earlier sessions found with this GPU, driver and build, before the first frame; and the
+  // automatic choices begin this output as its settings say (before the times of its frames are
+  // taken, with the first of them: there are none to take then)
+  DVPathRecall();
+  DVLearnBegin();
   DVGpuTimerCollect();
   const bool layered = enhancement != nullptr;
   // How a frame without GUI elements is drawn goes by its load, which its metadata tells before
@@ -1581,14 +1673,12 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     foreseen = CDVFrameLoad::Residual(m_dvPathLoad[layered].Take(layer.width, layer.height, l5[0],
                                                                  l5[1], l5[2], l5[3], residual),
                                       residual && !m_dvResidualLost);
-  // What earlier sessions found with this GPU, driver and build, before the first frame
-  DVPathRecall();
   // The video jumped (a seek, another stream): the frames around it say nothing of the levels
   if (const unsigned int seeks = m_dvStepSeeks.load(std::memory_order_relaxed);
       seeks != m_dvStepSeeksSeen)
   {
     m_dvStepSeeksSeen = seeks;
-    for (auto& step : m_dvStep)
+    for (auto& step : m_dvStep.Now())
       step.Seeked();
   }
   // The fidelity step-down level of this frame, by its format and by the levels that change
@@ -1596,9 +1686,10 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   m_dvStepLevel = DVStepLevel(layered, foreseen,
                               m_dvBridge->StepLevels(CDVFrameLoad::WithResidual(foreseen)));
   m_dvBridge->SetStepLevel(m_dvStepLevel);
-  const bool direct = m_dvPath[layered].Direct(foreseen);
+  // (as the setting gives it, or as measured for its load)
+  const bool direct = m_dvPath.Now()[layered].Direct(foreseen);
   // (the two ways of drawing its load are being compared: its time says nothing of its level)
-  const bool comparing = m_dvPath[layered].Comparing(foreseen);
+  const bool comparing = m_dvPath.Now()[layered].Comparing(foreseen);
   // Hades: the picture that is on the screen, drawn again the way it was drawn: kept there
   // (KeepDVBridgeFrame()). What decides the way (the load and the way of that load, above) does
   // not change when nothing has been drawn since.
@@ -1653,7 +1744,7 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   // A frame that is not of the load it was asked for with, or that was not drawn, counts for
   // the comparison of that load: it does not wait for frames that do not come.
   if (measured && foreseen != 0 && load != foreseen)
-    DVPathReport(m_dvPath[layered].Missed(foreseen), layered, foreseen, DVRefreshPeriodMs());
+    DVPathReport(m_dvPath.Now()[layered].Missed(foreseen), layered, foreseen, DVRefreshPeriodMs());
   if (m_dvFrame)
   {
     DVGpuTimerTag(measured, direct, m_dvBridge->Direct(), layered, load, !still, comparing);
@@ -2120,44 +2211,52 @@ void CWinSystemGbmGLESContext::DVGpuTimerMark(bool begin)
 
 int CWinSystemGbmGLESContext::DVStepLevel(bool layered, uint64_t format, unsigned int ladder)
 {
-  // To measure on a GPU what each level saves, advancedsettings.xml can force one for every
-  // frame: <video><dvstepdown>N</dvstepdown></video>, N from 0 to 3. Else Kodi lowers the
-  // fidelity of a format only where its frames do not keep up (CDVStepDown), unless the setting
-  // keeps the faithful picture always (videoscreen.hadesdvstepdown). Both are read for each native
-  // output.
+  // To measure on a GPU what each level saves, the setting (videoscreen.hadesdvstepmode) or
+  // advancedsettings.xml can set one for every frame: <video><dvstepdown>N</dvstepdown></video>, N
+  // from 0 to 3, which comes first. Else Kodi lowers the fidelity of a format only where its frames
+  // do not keep up (CDVStepDown), unless the setting keeps the faithful picture always. Both are
+  // read when native output starts (DVEngineRead()).
   if (!m_dvStepRead)
   {
     m_dvStepRead = true;
-    const auto component = CServiceBroker::GetSettingsComponent();
-    const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
-    const auto settings = component ? component->GetSettings() : nullptr;
-    m_dvStepForced =
-        advanced ? std::clamp(advanced->m_videoDVStepDown, -1, DVBRIDGE_STEP_LEVELS - 1) : -1;
-    m_dvStepAuto = !settings ||
-                   !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVSTEPDOWN) ||
-                   settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDVSTEPDOWN);
-    if (m_dvStepForced >= 0 && !m_dvStepLogged)
+    m_dvStepForced = m_dvEngine.stepForced;
+    m_dvStepAuto = m_dvEngine.stepAutomatic;
+    if (m_dvStepForced < 0)
+      m_dvStepLogged = false;
+    else if (!m_dvStepLogged)
     {
       m_dvStepLogged = true;
       CLog::Log(LOGINFO,
                 "DVBridge: the fidelity step-down of native Dolby Vision frames is forced to "
-                "level {} by advancedsettings.xml (dvstepdown): {}",
-                m_dvStepForced, DVStepWhat(m_dvStepForced, m_dvBridge && m_dvBridge->CCMComposer()));
+                "level {} by {}: {}{}",
+                m_dvStepForced,
+                m_dvEngine.stepByAdvanced ? "advancedsettings.xml (dvstepdown)"
+                                          : "the setting (videoscreen.hadesdvstepmode)",
+                DVStepWhat(m_dvStepForced, m_dvBridge && m_dvBridge->CCMComposer()),
+                m_dvStepForced > 0 ? " (a frame for which that level changes nothing is drawn at "
+                                     "the highest level under it that changes it, or exactly: the "
+                                     "same picture)"
+                                   : "");
     }
-    else if (m_dvStepForced < 0 && !m_dvStepAuto && !m_dvStepOffLogged)
+    if (m_dvStepForced < 0 && !m_dvStepAuto && !m_dvStepOffLogged)
     {
       m_dvStepOffLogged = true;
       CLog::Log(LOGINFO, "DVBridge: the fidelity of native Dolby Vision frames is never lowered "
-                         "(the setting is off): they are drawn at fidelity step-down level 0 even "
-                         "where the graphics cannot keep up with them");
+                         "(the setting says never): they are drawn at fidelity step-down level 0 "
+                         "even where the graphics cannot keep up with them");
     }
     if (m_dvStepAuto)
       m_dvStepOffLogged = false;
   }
+  // A level that is set is drawn as the levels of the frame take it: a level that changes nothing
+  // for it draws the picture of the level of its ladder above it, and that is the level it is
+  // drawn and told at (the same bytes)
+  if (m_dvStepForced >= 0)
+    return CDVStepDown::Effective(ladder, m_dvStepForced);
   CDVStepDown::Step step;
-  if (m_dvStepForced < 0 && m_dvStepAuto && format != 0)
+  if (m_dvStepAuto && format != 0)
   {
-    step = m_dvStep[layered].Draw(format, ladder);
+    step = m_dvStep.Now()[layered].Draw(format, ladder);
     DVStepReport(step, layered, format);
   }
   return CDVStepDown::Chosen(m_dvStepForced, m_dvStepAuto, step.level);
@@ -2182,7 +2281,7 @@ void CWinSystemGbmGLESContext::DVStepPresented(const DVStepFrame& frame,
                                                CDVStepDown::Pace pace)
 {
   if (frame.valid && frame.measured && m_dvStepForced < 0 && m_dvStepAuto)
-    m_dvStep[frame.layered].Presented(frame.format, frame.level, late, pace);
+    m_dvStep.Now()[frame.layered].Presented(frame.format, frame.level, late, pace);
 }
 
 void CWinSystemGbmGLESContext::DVStepReport(const CDVStepDown::Step& step,
@@ -2255,7 +2354,7 @@ void CWinSystemGbmGLESContext::DVStepReport(const CDVStepDown::Step& step,
             which, step.to, DVStepWhat(step.to, m_dvBridge && m_dvBridge->CCMComposer()), step.from,
             why, known);
   // the frames of that load are other work for the choice of the way of drawing them
-  m_dvPath[layered].Changed(format);
+  m_dvPath.Now()[layered].Changed(format);
   DVStepRemember();
 }
 
@@ -2263,12 +2362,13 @@ void CWinSystemGbmGLESContext::DVStepRemember()
 {
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
-  if (!m_dvPathNamed || !settings ||
+  // (not what a copy found: DVLearnBegin())
+  if (!m_dvPathNamed || !settings || m_dvStep.OnCopy() ||
       !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVSTEP))
     return;
   const std::string before = settings->GetString(CSettings::SETTING_VIDEOSCREEN_HADESDVSTEP);
-  const std::string after =
-      CDVPathMemory::Put(before, m_dvPathKey, m_dvStep[0].Known(), m_dvStep[1].Known());
+  const std::string after = CDVPathMemory::Put(before, m_dvPathKey, m_dvStep.Kept()[0].Known(),
+                                               m_dvStep.Kept()[1].Known());
   // written with the other settings when Kodi stops
   if (after != before)
     settings->SetString(CSettings::SETTING_VIDEOSCREEN_HADESDVSTEP, after);
@@ -2314,11 +2414,11 @@ void CWinSystemGbmGLESContext::DVPathUntimed(bool measured, bool layered, uint64
 {
   // As with a frame that is timed: what is being measured of the other kind of stream waits,
   // and so does that of this kind when the frame is not one that is measured.
-  m_dvPath[!layered].Interrupted();
+  m_dvPath.Now()[!layered].Interrupted();
   if (!measured)
-    m_dvPath[layered].Interrupted();
+    m_dvPath.Now()[layered].Interrupted();
   else
-    DVPathReport(m_dvPath[layered].Untimed(load), layered, load, DVRefreshPeriodMs());
+    DVPathReport(m_dvPath.Now()[layered].Untimed(load), layered, load, DVRefreshPeriodMs());
 }
 
 void CWinSystemGbmGLESContext::DVPathReport(const CDVPathChoice::Verdict& verdict,
@@ -2395,7 +2495,7 @@ void CWinSystemGbmGLESContext::DVPathRecall()
   {
     for (size_t layered = 0; layered < steps.size(); ++layered)
     {
-      if (m_dvStep[layered].Recall(steps[layered]))
+      if (m_dvStep.Kept()[layered].Recall(steps[layered]))
         CLog::Log(LOGINFO,
                   "DVBridge: frames {} an enhancement layer start at the fidelity step-down levels "
                   "that an earlier session found for their formats with this GPU, driver and "
@@ -2409,13 +2509,13 @@ void CWinSystemGbmGLESContext::DVPathRecall()
     return;
   for (size_t layered = 0; layered < known.size(); ++layered)
   {
-    if (m_dvPath[layered].Recall(known[layered]))
+    if (m_dvPath.Kept()[layered].Recall(known[layered]))
       CLog::Log(LOGINFO,
                 "DVBridge: frames without GUI elements ({} an enhancement layer) are {} unless "
                 "their picture shape found otherwise, as an earlier session found with this GPU, "
                 "driver and build ({})",
                 layered ? "with" : "without",
-                m_dvPath[layered].Direct() ? "drawn directly" : "composed", known[layered]);
+                m_dvPath.Kept()[layered].Direct() ? "drawn directly" : "composed", known[layered]);
   }
 }
 
@@ -2423,12 +2523,13 @@ void CWinSystemGbmGLESContext::DVPathRemember()
 {
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
-  if (!m_dvPathNamed || !settings ||
+  // (not what a copy found: DVLearnBegin())
+  if (!m_dvPathNamed || !settings || m_dvPath.OnCopy() ||
       !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVPATH))
     return;
   const std::string before = settings->GetString(CSettings::SETTING_VIDEOSCREEN_HADESDVPATH);
-  const std::string after =
-      CDVPathMemory::Put(before, m_dvPathKey, m_dvPath[0].Known(), m_dvPath[1].Known());
+  const std::string after = CDVPathMemory::Put(before, m_dvPathKey, m_dvPath.Kept()[0].Known(),
+                                               m_dvPath.Kept()[1].Known());
   // written with the other settings when Kodi stops
   if (after != before)
     settings->SetString(CSettings::SETTING_VIDEOSCREEN_HADESDVPATH, after);
@@ -2484,14 +2585,14 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
                   change == CDVAhead::Change::NEEDED ? "now" : "no longer");
     }
     // what is being measured of the other kind of stream waits meanwhile
-    m_dvPath[!timer.layered].Interrupted();
-    m_dvStep[!timer.layered].Interrupted();
+    m_dvPath.Now()[!timer.layered].Interrupted();
+    m_dvStep.Now()[!timer.layered].Interrupted();
     if (!timer.measured)
     {
       // A frame with GUI elements is always composed, and its time is that of the GUI too; one
       // of a picture that stands still was drawn with nothing being decoded.
-      m_dvPath[timer.layered].Interrupted();
-      m_dvStep[timer.layered].Interrupted();
+      m_dvPath.Now()[timer.layered].Interrupted();
+      m_dvStep.Now()[timer.layered].Interrupted();
       continue;
     }
     if (timer.direct)
@@ -2507,14 +2608,14 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
     const double periodMs = DVRefreshPeriodMs();
     // (whether the two ways of drawing its load were being compared when it was drawn, or are:
     // asked before its time is taken, which can begin or end a comparison)
-    const bool comparing = timer.comparing || m_dvPath[timer.layered].Comparing(timer.load);
+    const bool comparing = timer.comparing || m_dvPath.Now()[timer.layered].Comparing(timer.load);
     DVPathReport(
-        m_dvPath[timer.layered].Measured(timer.asked, timer.direct, ms, periodMs, timer.load),
+        m_dvPath.Now()[timer.layered].Measured(timer.asked, timer.direct, ms, periodMs, timer.load),
         timer.layered, timer.load, periodMs);
     // Hades: the fidelity step-down level of its format, where Kodi chooses it
     if (m_dvStepForced < 0 && m_dvStepAuto)
-      DVStepReport(m_dvStep[timer.layered].Measured(timer.load, timer.step, ms, periodMs,
-                                                    DVStepPace(), comparing, timer.direct),
+      DVStepReport(m_dvStep.Now()[timer.layered].Measured(timer.load, timer.step, ms, periodMs,
+                                                          DVStepPace(), comparing, timer.direct),
                    timer.layered, timer.load);
   }
 }
@@ -2531,9 +2632,17 @@ void CWinSystemGbmGLESContext::DVGpuTimerReset()
   m_dvGpuTimers = {};
   m_dvGpuTimerIndex = 0;
   m_dvGpuTimerChecked = false; // queries are created again at the next DV frame
-  for (auto& path : m_dvPath)
+  // Hades: what a copy found in this output is dropped, and the way of drawing is measured again
+  // in the next one unless its settings set it (DVLearnBegin())
+  m_dvPath.End();
+  m_dvStep.End();
+  m_dvLearnBegun = false;
+  for (auto& path : m_dvPath.Kept())
+  {
     path.Restart();
-  for (auto& step : m_dvStep)
+    path.SetMode(CDVPathChoice::Mode::AUTOMATIC);
+  }
+  for (auto& step : m_dvStep.Kept())
     step.Restart();
   for (auto& load : m_dvPathLoad)
     load.Reset();
@@ -2550,18 +2659,14 @@ bool CWinSystemGbmGLESContext::DVAheadWanted()
   const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   if (!m_eglFence || !drm || !drm->IsActive() || !m_dvState.TransportLive())
     return false;
+  // (as the settings were read when native output started: videoscreen.hadesdvaheadmode, and
+  // <dvaheadalways>, which makes "when needed" "always")
   if (!m_dvAheadModeRead)
   {
     m_dvAheadModeRead = true;
-    const auto component = CServiceBroker::GetSettingsComponent();
-    const auto settings = component ? component->GetSettings() : nullptr;
-    const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
-    const bool on = !settings ||
-                    !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVAHEAD) ||
-                    settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDVAHEAD);
-    m_dvAheadMode = !on                                          ? CDVAhead::Mode::NEVER
-                    : advanced && advanced->m_videoDVAheadAlways ? CDVAhead::Mode::ALWAYS
-                                                                 : CDVAhead::Mode::NEEDED;
+    m_dvAheadMode = m_dvEngine.ahead == CDVEngineSettings::Ahead::NEVER    ? CDVAhead::Mode::NEVER
+                    : m_dvEngine.ahead == CDVEngineSettings::Ahead::ALWAYS ? CDVAhead::Mode::ALWAYS
+                                                                           : CDVAhead::Mode::NEEDED;
   }
   return m_dvAhead.Wanted(m_dvAheadMode, DVRefreshPeriodMs());
 #else

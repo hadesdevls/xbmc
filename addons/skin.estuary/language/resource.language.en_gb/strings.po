@@ -1312,15 +1312,15 @@ msgid "Dolby Vision rebuilt, sent as HDR10"
 msgstr ""
 
 #: system/settings/settings.xml
-#. Setting label: native Dolby Vision frames presented a frame ahead where the GPU needs it
+#. Hades, label of setting "videoscreen.hadesdvaheadmode"; the core string #39987
 msgctxt "#31701"
-msgid "Dolby Vision: a frame ahead when needed"
+msgid "Present frames a frame ahead"
 msgstr ""
 
 #: system/settings/settings.xml
-#. Setting help of #31701
+#. Hades, help of setting "videoscreen.hadesdvaheadmode"; the core string #39988
 msgctxt "#31702"
-msgid "Where the graphics card needs most of the time of a frame to prepare a Dolby Vision picture (an integrated one with 4K Blu-ray video), the next frame is prepared while the last one waits to be shown, so that a frame that takes a little longer is still shown in time. The menus over such a video react one frame later. It is done only where it is needed. Turn it off if native Dolby Vision video stutters or shows a broken picture with it. Applies from the next video."
+msgid "Where the graphics card needs most of the time of a frame to prepare a native Dolby Vision picture (an integrated one with 4K Blu-ray video), the next frame is prepared while the last one waits to be shown, so that a frame that takes a little longer is still shown in time. The menus over such a video react one frame later. When needed: only where the frames take half of a refresh or more. Always: wherever it can be done, to try it on any graphics card (as dvaheadalways in advancedsettings.xml, which turns When needed into Always). Never: if native Dolby Vision video stutters or shows a broken picture with it. Applies from the next video."
 msgstr ""
 
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
@@ -1450,15 +1450,15 @@ msgid "Step-down"
 msgstr ""
 
 #: system/settings/settings.xml
-#. Setting label: native Dolby Vision frames drawn with less fidelity, only where the GPU cannot keep up with them
+#. Hades, label of setting "videoscreen.hadesdvstepmode"; the core string #39962
 msgctxt "#31747"
-msgid "Dolby Vision: lower the fidelity only when the graphics cannot keep up"
+msgid "Fidelity step-down"
 msgstr ""
 
 #: system/settings/settings.xml
-#. Setting help of #31747
+#. Hades, help of setting "videoscreen.hadesdvstepmode"; the core string #39963
 msgctxt "#31748"
-msgid "Where the graphics card cannot prepare a native Dolby Vision picture in the time of a frame, even drawn the faster way and a frame ahead (an integrated one with 4K Blu-ray video and its enhancement layer), the picture is rebuilt a little less precisely: some of its planes are scaled up with a simpler filter, one step at a time and only as far as the video needs to play smoothly. In test pictures most of the pixels that change do so by the smallest step of a 12-bit picture, none by more than 16 before the last step, which can move a few pixels at edges of strong colour further. Graphics that keep up always show the exact picture. What is found is kept for this graphics card and this build. Off: always the exact picture, even if the video stutters. Applies from the next video."
+msgid "Where the graphics card cannot prepare a native Dolby Vision picture in the time of a frame, even drawn the faster way and a frame ahead (an integrated one with 4K Blu-ray video and its enhancement layer), the picture can be rebuilt a little less precisely: some of its planes are scaled up with a simpler filter. In test pictures most of the pixels that change do so by the smallest step of a 12-bit picture, none by more than 16 before the last step, which can move a few pixels at edges of strong colour further. Automatic: one step at a time and only as far as the video needs to play smoothly; graphics that keep up always show the exact picture, and what is found is kept for this graphics card and build. Never: always the exact picture, even if the video stutters. Level 1, 2, 3: that level for every frame, to measure what it saves. A level changes only the frames that the renderer says it changes (with the composer of the specification, levels 1 and 2 only those that rebuild the residual of a full enhancement layer, FEL; with libplacebo's reshaping, levels 2 and 3), and a frame that it does not change is drawn at the highest level under it that changes it, or exactly, as the player information then says. While a level is set nothing that is measured is kept. A level set in advancedsettings.xml (dvstepdown) comes first. Applies from the next video."
 msgstr ""
 
 #: addons/skin.estuary/xml/Variables.xml
@@ -2065,4 +2065,94 @@ msgstr ""
 #. Signal of Dolby Vision rebuilt and sent as HDR10: the link carries it at 8 bits only in this mode
 msgctxt "#31898"
 msgid "HDR10 at 8 bits (the link carries no more)"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades, group of settings "Dolby Vision engine" (System > Display); the core string #39964
+msgctxt "#31900"
+msgid "Dolby Vision engine"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades, label of setting "videoscreen.hadesdvpathmode"; the core string #39965
+msgctxt "#31901"
+msgid "Drawing path"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades, help of setting "videoscreen.hadesdvpathmode"; the core string #39966
+msgctxt "#31902"
+msgid "For experts. A native Dolby Vision frame without GUI elements is drawn directly into the output, or composed into a full-precision picture that is then packed: the same picture both ways (measured: one code of 4096 apart in under 0.1 % of the pixels). Automatic: each picture format is measured on this graphics card and drawn the faster way, and what is found is kept for this graphics card and build. Always direct, Always composed: to measure each way; meanwhile the way is not measured, and nothing that is measured is kept. Frames with subtitles, the player bar or other GUI elements, and pictures that do not fill the screen, are always composed. Applies from the next video."
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades, value of setting "videoscreen.hadesdvpathmode"; the core string #39967
+msgctxt "#31903"
+msgid "Always direct"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades, value of setting "videoscreen.hadesdvpathmode"; the core string #39968
+msgctxt "#31904"
+msgid "Always composed"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades, value of setting "videoscreen.hadesdvaheadmode"; the core string #39969
+msgctxt "#31905"
+msgid "When needed"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades, value of setting "videoscreen.hadesdvstepmode"; the core string #39970
+msgctxt "#31906"
+msgid "Level 1"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades, value of setting "videoscreen.hadesdvstepmode"; the core string #39971
+msgctxt "#31907"
+msgid "Level 2"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades, value of setting "videoscreen.hadesdvstepmode"; the core string #39972
+msgctxt "#31908"
+msgid "Level 3"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades, label of setting "videoscreen.hadesdvcomposer"; the core string #39973
+msgctxt "#31909"
+msgid "Composition"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades, help of setting "videoscreen.hadesdvcomposer"; the core string #39974
+msgctxt "#31910"
+msgid "For experts. How the picture is rebuilt from its layers and metadata. As the specification: as the composer of ETSI GS CCM 001 does it. libplacebo's reshaping: as libplacebo does it by itself, to compare the two on a display (dvccmcomposer set to false in advancedsettings.xml chooses it too). A picture outside what the specification covers is rebuilt by libplacebo's reshaping either way. Nothing that is measured is kept while libplacebo's reshaping is chosen. Applies from the next video."
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades, value of setting "videoscreen.hadesdvcomposer"; the core string #39975
+msgctxt "#31911"
+msgid "As the specification"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades, value of setting "videoscreen.hadesdvcomposer"; the core string #39976
+msgctxt "#31912"
+msgid "libplacebo's reshaping"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades, label of setting "videoscreen.hadesdvkeeprepeats"; the core string #39977
+msgctxt "#31913"
+msgid "Keep repeated pictures"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades, help of setting "videoscreen.hadesdvkeeprepeats"; the core string #39950
+msgctxt "#31914"
+msgid "For experts. While a native Dolby Vision picture stays on the screen for more than one refresh (film at 60 Hz, a paused video), it is kept there instead of being drawn and sent again: the display gets the same bytes, and the graphics card does less work. Off: every refresh is drawn again (dvkeeprepeats set to false in advancedsettings.xml turns it off too). Applies from the next video."
 msgstr ""
