@@ -10,6 +10,11 @@
 #define QUEUE_MAX 32
 #define PACKET_BYTES_MAX (64u * 1024u * 1024u)
 #define MAP_MAX (QUEUE_MAX * 2)
+/* nvidia-vaapi-driver gives a decoder context at most 32 surfaces and fails the decode of any
+ * further surface for the rest of the context; a larger pool is never used safely. */
+#define SURFACES_MAX 32
+/* Base pictures between two attempts to open an enhancement decoder that failed to open. */
+#define OPEN_RETRY_PICTURES 240
 /* Independently coded layers can have different decode
  * order and IDR boundaries. Use FFmpeg's HEVC parser rather than assigning
  * the BL packet timestamp blindly to the encapsulated EL access unit. */
@@ -62,6 +67,8 @@ struct dvbridge_fel {
     const char *reason; /* why the enhancement layer failed, for the log */
     unsigned order_mismatches; /* EL pictures whose order differs from the carrying BL picture */
     int64_t first_mismatch_pts;
+    AVRational time_base;
+    unsigned open_wait; /* base pictures to wait before opening the decoder again */
 };
 
 static enum AVPixelFormat hardware_format(AVCodecContext *ctx, const enum AVPixelFormat *formats)
@@ -76,6 +83,8 @@ static enum AVPixelFormat hardware_format(AVCodecContext *ctx, const enum AVPixe
         return AV_PIX_FMT_NONE;
     AVHWFramesContext *hw = (void *)frames->data;
     hw->initial_pool_size += QUEUE_MAX + 4;
+    if (hw->initial_pool_size > SURFACES_MAX)
+        hw->initial_pool_size = SURFACES_MAX; /* an exhausted pool fails a decode: resynchronized */
     if (av_hwframe_ctx_init(frames) < 0) {
         av_buffer_unref(&frames);
         return AV_PIX_FMT_NONE;
@@ -150,6 +159,7 @@ struct dvbridge_fel *dvbridge_fel_create(const AVCodecParameters *p, AVRational 
         return NULL;
     f->synchronizing = true;
     f->anchor_pts = AV_NOPTS_VALUE;
+    f->time_base = time_base;
     if (av_bsf_list_parse_str("dovi_split=mode=el", &f->split) < 0 ||
         avcodec_parameters_copy(f->split->par_in, p) < 0)
         goto fail;
@@ -266,14 +276,42 @@ fail:
     return false;
 }
 
-bool dvbridge_fel_device(struct dvbridge_fel *f, AVBufferRef *device)
+/* A fresh decoder context on the device: a context whose opening failed cannot be opened again. */
+static bool open_decoder(struct dvbridge_fel *f, AVBufferRef *device)
+{
+    const AVCodec *codec = avcodec_find_decoder(AV_CODEC_ID_HEVC);
+    avcodec_free_context(&f->decoder);
+    f->decoder = codec ? avcodec_alloc_context3(codec) : NULL;
+    if (!f->decoder || avcodec_parameters_to_context(f->decoder, f->split->par_out) < 0)
+        return false;
+    f->decoder->pkt_timebase = f->time_base;
+    f->decoder->get_format = hardware_format;
+    f->decoder->thread_count = 1;
+    f->decoder->hw_device_ctx = av_buffer_ref(device);
+    return f->decoder->hw_device_ctx && avcodec_open2(f->decoder, codec, NULL) >= 0;
+}
+
+bool dvbridge_fel_device(struct dvbridge_fel *f, AVBufferRef *device, bool picture)
 {
     if (!f || !device || ((AVHWDeviceContext *)device->data)->type != AV_HWDEVICE_TYPE_VAAPI)
         return false;
-    if (f->opened)
-        return f->decoder->hw_device_ctx->data == device->data && pump(f);
-    f->decoder->hw_device_ctx = av_buffer_ref(device);
-    if (!f->decoder->hw_device_ctx || avcodec_open2(f->decoder, f->decoder->codec, NULL) < 0) {
+    if (f->opened && f->decoder->hw_device_ctx && f->decoder->hw_device_ctx->data == device->data)
+        return pump(f);
+    /* First use, or the base layer's decoder was set up again on another device (a new
+     * sequence): the enhancement decoder follows it, from the next common random-access point. */
+    if (f->open_wait) {
+        if (picture)
+            --f->open_wait;
+        f->reason = "the enhancement decoder could not be opened";
+        f->failed = true;
+        return false;
+    }
+    if (f->opened) {
+        dvbridge_fel_reset(f);
+        f->opened = false;
+    }
+    if (!open_decoder(f, device)) {
+        f->open_wait = OPEN_RETRY_PICTURES;
         f->reason = "the enhancement decoder could not be opened";
         f->failed = true;
         return false;
