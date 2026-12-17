@@ -64,6 +64,13 @@ protected:
   std::shared_ptr<dvbridge_fel> m_dvFel;
   std::deque<std::shared_ptr<VideoPicture>> m_dvPending;
   bool m_dvFailed{false};
+  unsigned int m_dvPrerollDropped{0}; //!< base pictures dropped before a FEL random-access point
+  bool m_dvOrderLogged{false};
+  bool m_dvOrdinary{false}; //!< this stream left native DV output: ordinary output until reopened
+  unsigned int m_dvMissingRpu{0}; //!< consecutive DV pictures without their RPU
+  void AbandonDVEnhancement(const char* reason);
+  CDVDVideoCodec::VCReturn GetPairedPicture(VideoPicture* picture);
+  void CheckNativeDVPicture(VideoPicture* picture);
   bool m_dvNativeOutput{false};
 #endif
   void Dispose();

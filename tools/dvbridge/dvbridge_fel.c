@@ -10,6 +10,9 @@
 #define QUEUE_MAX 32
 #define PACKET_BYTES_MAX (64u * 1024u * 1024u)
 #define MAP_MAX (QUEUE_MAX * 2)
+/* Hades: enhancement packets discarded while waiting for a common random-access point after a
+ * reset (about 5 s at 24 fps); beyond it the enhancement layer is given up for the stream. */
+#define PREROLL_PACKETS_MAX 120
 
 /* Independently coded layers can have different decode
  * order and IDR boundaries. Use FFmpeg's HEVC parser rather than assigning
@@ -60,6 +63,9 @@ struct dvbridge_fel {
     bool synchronizing;
     int64_t anchor_pts;
     unsigned preroll_packets;
+    const char *reason; /* why the enhancement layer failed, for the log */
+    unsigned order_mismatches; /* EL pictures whose order differs from the carrying BL picture */
+    int64_t first_mismatch_pts;
 };
 
 static enum AVPixelFormat hardware_format(AVCodecContext *ctx, const enum AVPixelFormat *formats)
@@ -93,6 +99,7 @@ static void clear_queues(struct dvbridge_fel *f)
     f->packet_bytes = 0;
     f->failed = f->draining = f->sent_eof = f->eof = false;
     f->num_times = 0;
+    f->reason = NULL;
 }
 
 void dvbridge_fel_reset(struct dvbridge_fel *f)
@@ -221,8 +228,10 @@ static bool pump(struct dvbridge_fel *f)
         while (match < f->num_times && f->times[match].order != f->packet_order[0])
             ++match;
         if (match == f->num_times) {
-            if (f->draining)
+            if (f->draining) {
+                f->reason = "an enhancement picture has no base picture at the end of the stream";
                 goto fail;
+            }
             break; /* A reference EL picture can precede its corresponding BL. */
         }
         packet->pts = f->times[match].pts;
@@ -255,6 +264,8 @@ static bool pump(struct dvbridge_fel *f)
     }
     return true;
 fail:
+    if (!f->reason)
+        f->reason = "enhancement decoder error";
     f->failed = true;
     return false;
 }
@@ -267,6 +278,7 @@ bool dvbridge_fel_device(struct dvbridge_fel *f, AVBufferRef *device)
         return f->decoder->hw_device_ctx->data == device->data && pump(f);
     f->decoder->hw_device_ctx = av_buffer_ref(device);
     if (!f->decoder->hw_device_ctx || avcodec_open2(f->decoder, f->decoder->codec, NULL) < 0) {
+        f->reason = "the enhancement decoder could not be opened";
         f->failed = true;
         return false;
     }
@@ -281,11 +293,19 @@ bool dvbridge_fel_submit(struct dvbridge_fel *f, const AVPacket *packet)
         packet->pts == AV_NOPTS_VALUE)
         return false;
     int64_t base_identity;
-    if (f->num_times == MAP_MAX || !picture_identity(&f->base_order, packet, &base_identity))
+    if (f->num_times == MAP_MAX) {
+        f->reason = "too many base pictures wait for their enhancement pictures";
         goto fail;
+    }
+    if (!picture_identity(&f->base_order, packet, &base_identity)) {
+        f->reason = "the base-layer picture order could not be parsed";
+        goto fail;
+    }
     for (unsigned i = 0; i < f->num_times; ++i)
-        if (f->times[i].order == base_identity)
+        if (f->times[i].order == base_identity) {
+            f->reason = "two base pictures have the same picture order";
             goto fail;
+        }
     f->times[f->num_times].order = base_identity;
     f->times[f->num_times++].pts = packet->pts;
     AVPacket *copy = av_packet_clone(packet);
@@ -310,6 +330,7 @@ bool dvbridge_fel_submit(struct dvbridge_fel *f, const AVPacket *packet)
             (size_t)copy->size > PACKET_BYTES_MAX - f->packet_bytes ||
             !picture_identity(&f->enhancement_order, copy, &f->packet_order[f->num_packets])) {
             av_packet_free(&copy);
+            f->reason = "the enhancement queue is full or its picture order could not be parsed";
             goto fail;
         }
         if (f->synchronizing) {
@@ -324,8 +345,10 @@ bool dvbridge_fel_submit(struct dvbridge_fel *f, const AVPacket *packet)
             if (!common_key && !el_idr) {
                 av_packet_free(&copy);
                 f->num_times = 0;
-                if (++f->preroll_packets > 1024)
+                if (++f->preroll_packets > PREROLL_PACKETS_MAX) {
+                    f->reason = "no common random-access point within the preroll bound";
                     goto fail;
+                }
                 continue;
             }
             f->enhancement_order.offset = base_identity - ep->output_picture_number;
@@ -334,10 +357,17 @@ bool dvbridge_fel_submit(struct dvbridge_fel *f, const AVPacket *packet)
             f->anchor_pts = packet->pts;
             f->synchronizing = false;
         }
+        else if (f->packet_order[f->num_packets] != base_identity) {
+            /* evidence for the log: the layers are not coded in the same picture order */
+            if (!f->order_mismatches++)
+                f->first_mismatch_pts = packet->pts;
+        }
         f->packet_bytes += copy->size;
         f->packets[f->num_packets++] = copy;
     }
 fail:
+    if (!f->reason)
+        f->reason = "the enhancement layer could not be split";
     f->failed = true;
     return false;
 }
@@ -347,6 +377,7 @@ bool dvbridge_fel_drain(struct dvbridge_fel *f)
     if (!f)
         return false;
     if (f->synchronizing) {
+        f->reason = "the stream ended before a common random-access point";
         f->failed = true;
         return false; /* EOF cannot supply the missing random-access picture. */
     }
@@ -388,4 +419,23 @@ bool dvbridge_fel_failed(const struct dvbridge_fel *f)
 bool dvbridge_fel_exhausted(const struct dvbridge_fel *f)
 {
     return f && !f->failed && f->eof && !f->num_frames && !f->num_packets;
+}
+
+const char *dvbridge_fel_reason(const struct dvbridge_fel *f)
+{
+    return f && f->reason ? f->reason : "unknown";
+}
+
+unsigned dvbridge_fel_preroll_packets(const struct dvbridge_fel *f)
+{
+    return f ? f->preroll_packets : 0;
+}
+
+unsigned dvbridge_fel_order_mismatches(const struct dvbridge_fel *f, int64_t *first_pts)
+{
+    if (!f)
+        return 0;
+    if (first_pts)
+        *first_pts = f->first_mismatch_pts;
+    return f->order_mismatches;
 }
