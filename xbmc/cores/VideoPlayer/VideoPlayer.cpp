@@ -947,7 +947,8 @@ bool CVideoPlayer::OpenInputStream()
 
   // Flushes keep disc menu overlays, and the closed input stream can no longer remove them
   m_overlayContainer.Clear();
-  // Hades: and what the closed one showed with no picture
+  // Hades: and what the closed one held for its BD-J application, or showed with no picture
+  m_bdjStamps.clear();
   m_renderManager.SetDiscMenuWithoutPicture(nullptr);
 
   CLog::Log(LOGINFO, "Creating InputStream");
@@ -1890,6 +1891,9 @@ void CVideoPlayer::Process()
 
     // handle eventual seeks due to playspeed
     HandlePlaySpeed();
+
+    // Hades: what the BD-J application waits for, released as the picture gets there
+    ReleaseBdjPresented(false);
 
     // Hades: a BD-J screen shown with no picture that goes on without video (an audio-only
     // playlist): its graphics are still drawn by themselves
@@ -4316,6 +4320,55 @@ void CVideoPlayer::CheckMenuOnlyStart(bool noPlaylist)
   SignalStreamsReady();
 }
 
+void CVideoPlayer::ReleaseBdjPresented(bool waitingInRead)
+{
+#if defined(HAVE_LIBBLURAY)
+  if (m_bdjStamps.empty() && !waitingInRead)
+    return;
+  const auto bluray = std::dynamic_pointer_cast<CDVDInputStreamBluray>(m_pInputStream);
+  if (!bluray)
+  {
+    m_bdjStamps.clear();
+    return;
+  }
+
+  // paused or filling the buffers, the picture does not move: a read waiting for the BD-J
+  // application must not stay there, so it gets everything, as without presentation timing
+  if (waitingInRead && (m_playSpeed == DVD_PLAYSPEED_PAUSE || m_caching != CACHESTATE_DONE))
+  {
+    ReleaseAllBdjPresented();
+    return;
+  }
+
+  // due: no time stamped (applies at once, as before), the clock has got there, or a stamp
+  // further ahead than any buffer can hold (another timeline: a jump the player has not seen)
+  const double clock = m_clock.GetClock();
+  const double stale = DVD_SEC_TO_TIME(m_messageQueueTimeSize + 4.0);
+  uint32_t upto = 0;
+  bool any = false;
+  while (!m_bdjStamps.empty())
+  {
+    const SBdjStamp& stamp = m_bdjStamps.front();
+    if (stamp.pts != DVD_NOPTS_VALUE && stamp.pts > clock && stamp.pts - clock < stale)
+      break;
+    upto = stamp.seq;
+    any = true;
+    m_bdjStamps.pop_front();
+  }
+  if (any)
+    bluray->ReleaseBdjEvents(upto);
+#endif
+}
+
+void CVideoPlayer::ReleaseAllBdjPresented()
+{
+  m_bdjStamps.clear();
+#if defined(HAVE_LIBBLURAY)
+  if (const auto bluray = std::dynamic_pointer_cast<CDVDInputStreamBluray>(m_pInputStream))
+    bluray->ReleaseAllBdjEvents();
+#endif
+}
+
 bool CVideoPlayer::HasVideo() const
 {
   // Hades: a BD-J screen with no playlist is shown by the fullscreen video window too
@@ -5697,6 +5750,10 @@ void CVideoPlayer::FlushBuffers(double pts, bool accurate, bool sync)
 #endif
   CLog::Log(LOGDEBUG, "CVideoPlayer::FlushBuffers - flushing buffers");
 
+  // Hades: what was read and will not be shown: the BD-J application gets what was held for
+  // it now (a seek, a jump), as without presentation timing
+  ReleaseAllBdjPresented();
+
   double startpts;
   if (accurate)
     startpts = pts;
@@ -5819,6 +5876,26 @@ int CVideoPlayer::OnDiscNavResult(void* pData, int iMessage)
         CServiceBroker::GetAnnouncementManager()->Announce(ANNOUNCEMENT::Player, "OnMenu");
       }
       break;
+    case BD_EVENT_BDJ_PRESENTATION_STAMP:
+    {
+      if (!pData)
+      {
+        // the input stream waits inside the read for the BD-J application
+        ReleaseBdjPresented(true);
+        break;
+      }
+      // stamped with the last packet handed on, which is where the reading is (a little before
+      // it, by what the demuxer buffers: released early rather than late). Consecutive stamps at
+      // the same time collapse into the newest number.
+      const uint32_t seq = *static_cast<const uint32_t*>(pData);
+      const double stamp =
+          m_CurrentVideo.dts != DVD_NOPTS_VALUE ? m_CurrentVideo.dts : m_CurrentAudio.dts;
+      if (!m_bdjStamps.empty() && m_bdjStamps.back().pts == stamp)
+        m_bdjStamps.back().seq = seq;
+      else
+        m_bdjStamps.push_back({stamp, seq});
+      break;
+    }
     case BD_EVENT_PLAYLIST_STOP:
       m_dvd.state = DVDSTATE_NORMAL;
       m_dvd.iDVDStillTime = 0ms;
