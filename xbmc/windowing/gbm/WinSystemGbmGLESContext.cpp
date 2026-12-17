@@ -1160,6 +1160,7 @@ bool CWinSystemGbmGLESContext::SetGuiCompositing(int colorTransfer)
           )
         defines += "#define KODI_LIMITED_RANGE 1\n";
       m_compositeShader = std::make_unique<CGuiCompositeShaderGLES>(defines);
+      ++m_compositeRevision;
       if (!m_compositeShader->CompileAndLink())
       {
         CLog::Log(LOGERROR, "CWinSystemGbmGLESContext: failed to compile GUI composite shader");
@@ -1171,6 +1172,7 @@ bool CWinSystemGbmGLESContext::SetGuiCompositing(int colorTransfer)
 
     m_compositeTransfer = colorTransfer;
     m_compositeWhiteFailed = 0;
+    ++m_compositeRevision;
     if (!m_compositeShader->CreateLUTs(colorTransfer, GuiReferenceWhite()))
     {
       CLog::Log(LOGERROR, "CWinSystemGbmGLESContext: failed to create LUTs");
@@ -1216,6 +1218,7 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
       m_compositeWhiteFailed = 0; // back to the value in use: a failed one is tried again later
     else if (white != m_compositeWhiteFailed)
     {
+      ++m_compositeRevision;
       if (m_compositeShader->CreateLUTs(m_compositeTransfer, white))
       {
         m_compositeWhiteFailed = 0;
@@ -3254,7 +3257,8 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   const bool drawnTiles =
       !drawnSettings || drawnSettings->GetAdvancedSettings()->m_videoDVDrawnTiles;
   if (!overlayFree && !captured && drawnTiles && m_guiFbo.IsValid())
-    m_dvBridge->SetDrawnOver(m_guiFbo.Texture(), m_guiFboWidth, m_guiFboHeight);
+    m_dvBridge->SetDrawnOver(m_guiFbo.Texture(), m_guiFboWidth, m_guiFboHeight,
+                             m_compositeShader ? m_compositeRevision : 0);
   else
     m_dvBridge->SetDrawnOver(0, 0, 0);
   DVGpuTimerMark(true);

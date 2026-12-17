@@ -352,6 +352,9 @@ private:
   std::unique_ptr<CGuiCompositeShaderGLES> m_compositeShader;
   int m_guiColorTransfer{0};
   bool m_compositeShaderLimited{false};
+  //! Hades: a new value whenever the program or the tables of the GUI composite are made: the key
+  //! of the composite for the Dolby Vision bridge's GUI cache (CDVBridgeGLES::SetDrawnOver())
+  uint64_t m_compositeRevision{1};
   //! The transfer function the composite LUTs were created for (SetGuiCompositing())
   int m_compositeTransfer{0};
   //! A GUI white setting whose LUTs could not be created: not tried again until the setting returns
