@@ -1524,6 +1524,7 @@ int64_t CCurlFile::Seek(int64_t iFilePosition, int iWhence)
       m_oldState          = m_state;
       m_state             = new CReadState();
       m_state->m_fileSize = m_oldState->m_fileSize;
+      m_state->m_readAbort = m_readAbort;
       g_curlInterface.easy_acquire(url.GetProtocol().c_str(),
                                   url.GetHostName().c_str(),
                                   &m_state->m_easyHandle,
@@ -1787,7 +1788,7 @@ int8_t CCurlFile::CReadState::FillBuffer(unsigned int want)
   // doesn't exceed required size already
   while (m_buffer.getMaxReadSize() < want && m_buffer.getMaxWriteSize() > 0 )
   {
-    if (m_cancelled)
+    if (m_cancelled || (m_readAbort && *m_readAbort))
       return FILLBUFFER_NO_DATA;
 
     /* if there is data in overflow buffer, try to use that first */
@@ -1933,6 +1934,10 @@ int8_t CCurlFile::CReadState::FillBuffer(unsigned int want)
 
         long timeout = 0;
         if (CURLM_OK != g_curlInterface.multi_timeout(m_multiHandle, &timeout) || timeout == -1 || timeout < 200)
+          timeout = 200;
+        // A read that can be aborted (IOControl::READ_ABORT) looks at its flag at least every 200 ms
+        // while the source sends nothing; curl's own timer can be a second.
+        if (m_readAbort && timeout > 200)
           timeout = 200;
 
         XbmcThreads::EndTime<> endTime{std::chrono::milliseconds(timeout)};
@@ -2202,6 +2207,16 @@ int CCurlFile::IoControl(IOControl request, void* param)
   if (request == IOControl::SET_RETRY)
   {
     m_allowRetry = *(bool*) param;
+    return 0;
+  }
+
+  if (request == IOControl::READ_ABORT)
+  {
+    // on the thread that reads, before the reads: only the flag is looked at from then on
+    m_readAbort = static_cast<const std::atomic<bool>*>(param);
+    m_state->m_readAbort = m_readAbort;
+    if (m_oldState)
+      m_oldState->m_readAbort = m_readAbort;
     return 0;
   }
 

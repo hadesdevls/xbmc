@@ -336,6 +336,8 @@ int CShoutcastFile::IoControl(IOControl control, void* payload)
     m_cacheReader = static_cast<CFileCache*>(payload);
     Create();
   }
+  else if (control == IOControl::READ_ABORT)
+    return m_file.IoControl(control, payload); // the reads wait in the Curl file
 
   return IFile::IoControl(control, payload);
 }
