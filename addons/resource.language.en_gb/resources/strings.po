@@ -28680,3 +28680,123 @@ msgstr ""
 msgctxt "#62659"
 msgid "delays"
 msgstr ""
+
+#. Hades: heading of the group of the 3D LUT (System > Display); translated in Estuary (#54800)
+#: system/settings/settings.xml
+msgctxt "#62800"
+msgid "3D LUT (display calibration)"
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadeslut3d"; translated in Estuary (#54801)
+#: system/settings/settings.xml
+msgctxt "#62801"
+msgid "Correct the picture with a 3D LUT"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadeslut3d"; translated in Estuary (#54802)
+#: system/settings/settings.xml
+msgctxt "#62802"
+msgid "A 3D LUT made by a calibration program (Calman, ColourSpace, DisplayCAL, madVR) for this display corrects its colours: Hades applies it as the last step of the picture that it maps to the display itself. A LUT for SDR goes on HDR, HDR10+, HLG and Dolby Vision videos converted to SDR (a projector, a display without HDR, \"Play HDR videos as SDR\") and on SDR videos drawn with an upscaler; a LUT for HDR goes on HDR10 and Dolby Vision adapted to the display (\"HDR10 and HDR10+ adapted to the display\", \"Adapt Dolby Vision to my display (projectors)\") and on Dolby Vision Low-Latency. It is never applied to Dolby Vision that the TV maps itself, to HDR that the display maps itself (its own tone mapping comes after the LUT), nor to SDR videos that Kodi draws itself: the player information says so. The menus and subtitles are not corrected. Each display keeps its own LUTs. A LUT that is wrong for the display spoils the picture: off by default. Applies from the next picture."
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadeslut3dsdr"; translated in Estuary (#54803)
+#: system/settings/settings.xml
+msgctxt "#62803"
+msgid "LUT for SDR on this display"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadeslut3dsdr"; translated in Estuary (#54804)
+#: system/settings/settings.xml
+msgctxt "#62804"
+msgid "The 3D LUT for SDR pictures on the display that Kodi shows on now: a .cube, a .3dl (Autodesk, Nuke) or a .3dlut (madVR) file, made for SDR in BT.709 or in the gamut of \"SDR LUT made for\". A file that says it is made for HDR is not applied. To take it away, select it and press the delete key, or turn the 3D LUT off."
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadeslut3dhdr"; translated in Estuary (#54805)
+#: system/settings/settings.xml
+msgctxt "#62805"
+msgid "LUT for HDR on this display"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadeslut3dhdr"; translated in Estuary (#54806)
+#: system/settings/settings.xml
+msgctxt "#62806"
+msgid "The 3D LUT for HDR pictures on the display that Kodi shows on now: a .cube, a .3dl or a .3dlut file made for HDR10 (PQ in BT.2020), with the display in the mode in which it does not map the picture itself (as with HGIG): the mode that the pictures adapted to it and Dolby Vision Low-Latency go out in. A file that says it is made for SDR is not applied. To take it away, select it and press the delete key, or turn the 3D LUT off."
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadeslut3drange"; translated in Estuary (#54807)
+#: system/settings/settings.xml
+msgctxt "#62807"
+msgid "Range of a .cube or .3dl LUT"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadeslut3drange"; translated in Estuary (#54808)
+#: system/settings/settings.xml
+msgctxt "#62808"
+msgid "The values that a .cube or .3dl file was made for, which the file does not say: full range (0-255, the usual one of a .cube) or video levels (16-235, a LUT made in video levels with a pattern generator). A madVR .3dlut says its own. If the picture looks washed out or too dark with the LUT, this one is likely wrong."
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadeslut3drange": full range; translated in Estuary (#54809)
+#: system/settings/settings.xml
+msgctxt "#62809"
+msgid "Full (0-255)"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadeslut3drange": video levels; translated in Estuary (#54810)
+#: system/settings/settings.xml
+msgctxt "#62810"
+msgid "Video levels (16-235)"
+msgstr ""
+
+#. Hades: label of setting "videoscreen.hadeslut3dsdrgamut"; translated in Estuary (#54811)
+#: system/settings/settings.xml
+msgctxt "#62811"
+msgid "SDR LUT made for"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadeslut3dsdrgamut"; translated in Estuary (#54812)
+#: system/settings/settings.xml
+msgctxt "#62812"
+msgid "The gamut of the SDR picture that the LUT for SDR was made for, which a .cube or .3dl file does not say: BT.709 (the usual one) or a wider one that the display is set to take (\"HDR to SDR: gamut of the output\"). Where the SDR picture goes out in another gamut, the LUT is not applied, and the player information says so. A madVR .3dlut says its own."
+msgstr ""
+
+#. Hades: the 3D LUT in the player information (Video page) and the heading of its notices; translated in Estuary (#54813)
+#: system/settings/settings.xml
+msgctxt "#62813"
+msgid "3D LUT"
+msgstr ""
+
+#. Hades: the 3D LUT in the player information: why it is not applied; translated in Estuary (#54814)
+#: system/settings/settings.xml
+msgctxt "#62814"
+msgid "not applied: TV-led Dolby Vision"
+msgstr ""
+
+#. Hades: the 3D LUT in the player information: why it is not applied; translated in Estuary (#54815)
+#: system/settings/settings.xml
+msgctxt "#62815"
+msgid "not applied: the display maps it"
+msgstr ""
+
+#. Hades: the 3D LUT in the player information: why it is not applied; translated in Estuary (#54816)
+#: system/settings/settings.xml
+msgctxt "#62816"
+msgid "not applied: drawn by Kodi"
+msgstr ""
+
+#. Hades: the 3D LUT in the player information: why it is not applied; translated in Estuary (#54817)
+#: system/settings/settings.xml
+msgctxt "#62817"
+msgid "not applied: for other pictures"
+msgstr ""
+
+#. Hades: the 3D LUT in the player information: why it is not applied; translated in Estuary (#54818)
+#: system/settings/settings.xml
+msgctxt "#62818"
+msgid "not applied: file not readable"
+msgstr ""
+
+#. Hades: the 3D LUT in the player information: why it is not applied; translated in Estuary (#54819)
+#: system/settings/settings.xml
+msgctxt "#62819"
+msgid "not applied: fails on this GPU"
+msgstr ""
