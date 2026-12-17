@@ -332,8 +332,10 @@ bool CLinuxRendererGLES::ConfigChanged(const VideoPicture &picture)
 #ifdef HAVE_DVBRIDGE
 bool CLinuxRendererGLES::WantsDVBridge(const VideoPicture& picture) const
 {
-  return KODI::WINDOWING::GBM::CWinSystemGbmGLESContext::DVBridgeRequested(&picture) &&
-         CanRenderDVBridge(picture);
+  const bool asked =
+      KODI::WINDOWING::GBM::CWinSystemGbmGLESContext::DVBridgeRequested(&picture);
+  m_dvAsked = asked;
+  return asked && CanRenderDVBridge(picture);
 }
 
 bool CLinuxRendererGLES::DVBridgeConfigChanged(const VideoPicture& picture) const
@@ -1230,6 +1232,11 @@ void CLinuxRendererGLES::UnInit()
   glFinish();
 
 #ifdef HAVE_DVBRIDGE
+  // (first: the end of the native output publishes the player information once more)
+  m_dvAsked = false;
+  if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+          CServiceBroker::GetWinSystem()))
+    window->SetDVBridgeViewKeepsOrdinary(false);
   if (m_dvRequested)
   {
     auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(

@@ -66,6 +66,10 @@ public:
   //! Whether the configured video renderer draws its pictures natively; set before its output
   //! transition. Only then does the output use the 8-bit transport format.
   void SetDVBridgeRendererNative(bool native) { m_dvRendererNative = native; }
+  //! Hades: the picture asks for native Dolby Vision output and the output takes it, but a view
+  //! setting of the user (zoom, stretch, shift) keeps it on the ordinary output: said in the
+  //! player information. Set by the renderer on every pass, cleared first thing when it goes.
+  void SetDVBridgeViewKeepsOrdinary(bool keeps) { m_dvViewKeepsOrdinary = keeps; }
   //! Restorations of the ordinary output that succeeded only on a later retry, over the output
   //! state of a renderer configured meanwhile: such a renderer is configured again.
   unsigned int DVOutputRestores() const { return m_dvOutputRestores; }
@@ -175,6 +179,7 @@ private:
   std::chrono::steady_clock::time_point m_dvConvertShown{};
   CDVBridgeState m_dvState;
   std::atomic<bool> m_dvRendererNative{false};
+  std::atomic<bool> m_dvViewKeepsOrdinary{false};
   std::chrono::steady_clock::time_point m_dvRestoreRetry; //!< last retry of a failed restore
   unsigned int m_dvRestoreFailures = 0; //!< failed restorations in a row (log rate)
   std::atomic<unsigned int> m_dvOutputRestores{0};
