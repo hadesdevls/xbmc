@@ -13,6 +13,7 @@
 
 #include "../RenderFactory.h"
 #include "cores/VideoPlayer/DVDCodecs/DVDCodecUtils.h"
+#include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/VAAPI.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/DisplaySettings.h"
@@ -229,11 +230,12 @@ bool CRendererVAAPIGLES::CanConvertDV(const VideoPicture& picture) const
 {
   // Native decoder textures only, as for native output. The place and the size on the screen are
   // free: the reconstruction is scaled to where Kodi puts the picture. The picture itself is of
-  // 3840x2160 at most, which is what the bridge takes (dvbridge_gl_frame_import()).
+  // 4096x2304 at most, which is what the bridge takes (dvbridge_gl_frame_import()); one larger than
+  // the 3840x2160 raster is scaled down to its place on it.
   const auto* pic = dynamic_cast<const CVaapiRenderPicture*>(picture.videoBuffer);
   if (!pic || pic->procPic.videoSurface == VA_INVALID_ID || m_textureTarget != GL_TEXTURE_2D ||
-      m_renderOrientation != 0 || picture.iWidth < 1 || picture.iWidth > 3840 ||
-      picture.iHeight < 1 || picture.iHeight > 2160)
+      m_renderOrientation != 0 || picture.iWidth < 1 || picture.iHeight < 1 ||
+      !DVBRIDGE::SourceFitsRaster(static_cast<int>(picture.iWidth), static_cast<int>(picture.iHeight)))
     return false;
   switch (pic->procPic.fourcc)
   {
