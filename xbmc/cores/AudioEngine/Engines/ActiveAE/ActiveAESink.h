@@ -138,12 +138,18 @@ public:
    *        the configured one (its driver lists no such output, or none)
    * \param familyListed set, when not null, to whether, the configured output not being listed,
    *        other outputs of its family are (INTERNAL::OutputFamily(): of its kind, on its card)
+   * \param displays Hades: when not null, the output is first decided by the displays
+   *        (INTERNAL::OutputForDisplayInUse(): the display the setting was chosen with, the
+   *        display in use)
+   * \param choice set, when not null, to what was decided so
    */
   std::string FollowDisplay(const std::string& device,
                             const std::string& followed,
                             bool passthrough,
                             bool* missing = nullptr,
-                            bool* familyListed = nullptr) const;
+                            bool* familyListed = nullptr,
+                            const INTERNAL::SoundDisplays* displays = nullptr,
+                            INTERNAL::DisplayInUseChoice* choice = nullptr) const;
   //! Hades: the device is not listed in this start, but other outputs of its family are: a port
   //! that could not be opened when the outputs were listed (see FollowDisplay())
   bool IsMissingBesideItsFamily(const std::string& device) const;

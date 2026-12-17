@@ -397,11 +397,19 @@ protected:
   std::vector<std::string> m_soundBringBack;
   //! Hades: whether this way of modesetting lights such an output again (atomic modesetting)
   virtual bool BringsBackOutputs() const { return false; }
-  //! Hades: adds an output of this device to m_soundBringBack, says so, and tells the user once
+  //! Hades: adds an output of this device to m_soundBringBack, says so, and tells the user once in
+  //! a run for each output (m_soundBringBackTold)
   //! \param why why it is off, for the log
   void QueueSoundBringBack(CDRMConnector& connector, const char* why);
+  //! Hades: the outputs that the user was told of by QueueSoundBringBack(), each once in a run
+  std::set<std::string> m_soundBringBackTold;
   //! Hades: the generation of KODI::UTILS::CSoundOutputsInUse that the last decision was made with
   uint64_t m_soundGeneration{0};
+  //! Hades: the Expert setting "Keep the display of the audio output on"
+  //! (audiooutput.hadeslightforsound; KEEP_OUTPUTS::OutputsForSound(): lightOthers) as it is now; a
+  //! change of it moves the generation of KODI::UTILS::CSoundOutputsInUse (Touch()), and is decided
+  //! again as a change of the sound in use is (SoundOutputsChanged())
+  static bool LightOthersForSound();
   //! Hades: the outputs not used by Kodi were turned off once (DisableOtherDevices())
   bool m_otherOutputsDone{false};
   //! Hades: the other devices as DisableOtherDevices() found them, for ReconsiderSoundOutputs()

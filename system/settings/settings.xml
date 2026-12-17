@@ -4669,6 +4669,35 @@
           </constraints>
           <control type="edit" format="string" />
         </setting>
+        <!-- Hades: the display that each device setting was chosen with, kept so that its sound
+             goes to the output of that display whatever its number: CActiveAE::RememberDisplays() -->
+        <setting id="audiooutput.hadesdevicedisplay" type="string">
+          <visible>false</visible>
+          <level>4</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string" />
+        </setting>
+        <setting id="audiooutput.hadespassthroughdisplay" type="string">
+          <visible>false</visible>
+          <level>4</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string" />
+        </setting>
+        <!-- Hades: the display of the audio output kept lit for its sound when it is not the
+             display in use (an AV receiver on its own output); off: only the display in use is
+             lit, and the sound goes to it (ActiveAE::INTERNAL::OutputForDisplayInUse(),
+             KEEP_OUTPUTS::OutputsForSound()) -->
+        <setting id="audiooutput.hadeslightforsound" type="boolean" label="41852" help="41853">
+          <level>3</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
         <setting id="audiooutput.channels" type="integer" label="34100" help="36362">
           <level>0</level>
           <default>1</default> <!-- AE_CH_LAYOUT_2_0 -->

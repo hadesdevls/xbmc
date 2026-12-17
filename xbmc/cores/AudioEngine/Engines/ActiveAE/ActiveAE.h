@@ -335,6 +335,14 @@ protected:
   //! output of the display that Kodi uses, put in the setting when there is one; logged when what
   //! is found changes
   void ChooseOutputsForTheDisplay();
+  //! Hades: for each device setting that names an HDMI or DisplayPort output, the display that it
+  //! was chosen with (INTERNAL::RememberedDisplay), kept in a setting of its own the first time the
+  //! output has a display (again after the user chooses another output); logged when kept
+  void RememberDisplays();
+  //! Hades: the displays that the output of a device setting is decided by
+  //! (INTERNAL::OutputForDisplayInUse()): the one remembered for that value of the setting, the
+  //! one Kodi shows its picture on, and the expert setting that lights another one for its sound
+  INTERNAL::SoundDisplays DisplaysFor(const std::string& device, bool passthrough) const;
   //! Hades: says the outputs whose sound is used to the windowing system
   //! (KODI::UTILS::CSoundOutputsInUse), which keeps on the graphics output that carries it
   void PublishSoundOutputs();
@@ -354,12 +362,14 @@ protected:
   //! \param missingOut set, when not null, to whether the configured output is not listed
   //! \param familyListedOut set, when not null, to whether other outputs of its kind on its card
   //!        are listed while it is not (it is then kept)
+  //! \param choiceOut set, when not null, to what was decided by the displays (DisplaysFor())
   std::string ResolveOutput(const std::string& device,
                             const std::string& followedBefore,
                             bool passthrough,
                             std::string* followedOut = nullptr,
                             bool* missingOut = nullptr,
-                            bool* familyListedOut = nullptr) const;
+                            bool* familyListedOut = nullptr,
+                            INTERNAL::DisplayInUseChoice* choiceOut = nullptr) const;
   void ValidateOutputDevices(bool saveChanges);
   //! Hades: m_settings.channels limited to the channels of PCM that the display of the device takes
   //! (see the definition)
