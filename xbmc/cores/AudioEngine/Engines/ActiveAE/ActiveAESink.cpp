@@ -642,7 +642,12 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
           }
           else
           {
+            // Hades: the packet goes back to its pool as any other does in that state (it was lost),
+            // and the engine hears that there is no output: it went on giving packets to nothing,
+            // and the stream stayed silent until something else opened the output
             m_state = S_TOP_UNCONFIGURED;
+            m_bStateMachineSelfTrigger = true;
+            m_dataPort.SendInMessage(CSinkDataProtocol::OPENFAILED);
           }
           return;
         case CSinkDataProtocol::DRAIN:
