@@ -55,6 +55,9 @@ namespace GBM
  * pictures that are not of their own statistics (CWinSystemGbmGLESContext::DVHdr10PlusMetadata()),
  * asks the measurement what Before() says, and writes into the picture's metadata what After()
  * says. Nothing is measured, and no metadata change, for a stream whose statistics are all there.
+ * Where the measurement cannot be had (DVBRIDGE::Hdr10PlusFillFor()), nothing is filled and this
+ * class is not asked: the pictures go as before the filling, rather than with a level 1 block kept
+ * from another scene.
  */
 class CDVHdr10PlusFill
 {

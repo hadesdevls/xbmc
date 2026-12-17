@@ -2409,6 +2409,23 @@ void DVBRIDGE::Hdr10PlusFound()
   g_dvStreamHdr10Plus = true;
 }
 
+// Hades: the measurement of pictures could not be set up (DVMeasureReady()): for the decoder and
+// the demuxer, which ask it as they make HDR10+ into Dolby Vision (DVBRIDGE::Hdr10PlusFillFor())
+namespace
+{
+std::atomic<bool> g_dvMeasureUnavailable{false};
+} // namespace
+
+void DVBRIDGE::MeasurementFailed()
+{
+  g_dvMeasureUnavailable = true;
+}
+
+bool DVBRIDGE::MeasurementUnavailable()
+{
+  return g_dvMeasureUnavailable;
+}
+
 void DVBRIDGE::VideoStreamOpened(const CDVDStreamInfo& stream)
 {
   g_dvStreamProfile = static_cast<int>(stream.dovi.dv_profile);
@@ -4642,8 +4659,10 @@ bool CWinSystemGbmGLESContext::DVMeasureReady()
     if (!m_dvMeasure)
     {
       m_dvMeasureFailed = true;
+      DVBRIDGE::MeasurementFailed();
       CLog::Log(LOGERROR, "DVBridge: the measurement of HDR10 pictures could not be set up: they "
-                          "go out with the metadata of their static metadata");
+                          "go out with the metadata of their static metadata; HDR10+ sent as Dolby "
+                          "Vision is not filled where its statistics are missing (as before)");
     }
   }
   return m_dvMeasure && m_dvMeasured;
@@ -4796,6 +4815,11 @@ void CWinSystemGbmGLESContext::DVHdr10PlusMetadata(const CDVBridgeGLES::Layer& l
     m_dvFillTold = false;
     m_dvFillHaveLast = false;
   }
+  // Hades: where the measurement cannot be had, nothing is filled (DVBRIDGE::Hdr10PlusFillFor()):
+  // the picture goes out as the decoder made it, as before the filling (a picture without
+  // statistics of its own, the metadata made last; the decoder no longer marks the next ones)
+  if (!DVBRIDGE::Hdr10PlusFillFor(true, DVBRIDGE::MeasurementUnavailable()))
+    return;
   CDVHdr10PlusFill::Out out;
   // (the picture drawn again, paused or kept: what went out with it the first time)
   const bool again = m_dvFillHaveLast && layer.pts == m_dvFillPts;
@@ -4846,6 +4870,9 @@ void CWinSystemGbmGLESContext::DVHdr10PlusMetadata(const CDVBridgeGLES::Layer& l
       measured.max = l1.max_pq;
       measured.avg = l1.avg_pq;
     }
+    // (the measurement failed to set up for this picture, the first one it was asked for: as above)
+    if (!DVBRIDGE::Hdr10PlusFillFor(true, DVBRIDGE::MeasurementUnavailable()))
+      return;
     unsigned int own[3] = {};
     const bool ownValid = Level1Of(metadata, own);
     out = m_dvFill.After(kind, own, ownValid, measured);
@@ -4864,15 +4891,12 @@ void CWinSystemGbmGLESContext::DVHdr10PlusMetadata(const CDVBridgeGLES::Layer& l
       CLog::Log(LOGINFO,
                 "DVBridge: HDR10+ sent as Dolby Vision: the scene at {:.3f} s has {}: its level 1 "
                 "block is measured from the picture, as for HDR10 measured as Dolby Vision, until "
-                "a scene with HDR10+ statistics of its own; the display stays in Dolby Vision{}",
+                "a scene with HDR10+ statistics of its own; the display stays in Dolby Vision",
                 layer.pts / DVD_TIME_BASE,
                 (kind & CDVHdr10PlusFill::KIND) == CDVHdr10PlusFill::INCOMPLETE
                     ? "HDR10+ metadata without statistics of their own (no level 1 block can be "
                       "made of them)"
-                    : "no HDR10+ metadata",
-                m_dvMeasureFailed ? " (the measurement could not be set up: the last level 1 block "
-                                    "sent stays)"
-                                  : "");
+                    : "no HDR10+ metadata");
     }
     if (++m_dvFillFrames % 240 == 0)
       DVHdr10PlusFillTell("so far");
