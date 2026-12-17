@@ -13,6 +13,11 @@
 #include "windowing/GraphicContext.h"
 #include "windowing/WinSystem.h"
 
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstdint>
+
 #if defined(TARGET_DARWIN)
 #include <mach/mach_time.h>
 #include <CoreVideo/CVHostTime.h>
@@ -61,20 +66,44 @@ int64_t CurrentHostFrequency(void)
 
 unsigned int CTimeUtils::frameTime = 0;
 
+namespace
+{
+// the clock of the animations with the fractions of the refresh periods (frameTime is its whole ms),
+// and the time of its last update
+double exactFrameTime = 0.0;
+double lastUpdateTime = 0.0;
+} // namespace
+
+double CTimeUtils::NextFrameTime(double last, double lastNow, double now, double period)
+{
+  // (no known refresh: the time itself)
+  if (!(period > 0.0) || !std::isfinite(period))
+    return std::max(last, now);
+  if (now <= lastNow)
+    return last;
+  double next = last + std::round((now - lastNow) / period) * period;
+  if (next < now - period)
+    next += period;
+  else if (next > now + period)
+    next -= period;
+  return std::max(last, next);
+}
+
 void CTimeUtils::UpdateFrameTime(bool flip)
 {
-  auto now = std::chrono::steady_clock::now();
-  auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(now - startTime);
-
-  unsigned int currentTime = duration.count();
-  unsigned int last = frameTime;
-  while (frameTime < currentTime)
-  {
-    frameTime += (unsigned int)(1000 / CServiceBroker::GetWinSystem()->GetGfxContext().GetFPS());
-    // observe wrap around
-    if (frameTime < last)
-      break;
-  }
+  // Hades: the periods keep their fraction, and the steps follow the refreshes that passed. With
+  // whole ms (16 at 60 Hz for 16.67 of each refresh), the clock fell behind by 0.67 ms a refresh
+  // and made up for it with a double step (32 ms) every 24 refreshes: the animations moved by two
+  // frames in one, 2.5 times a second.
+  const double now =
+      std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - startTime)
+          .count();
+  exactFrameTime = NextFrameTime(
+      exactFrameTime, lastUpdateTime, now,
+      1000.0 / static_cast<double>(CServiceBroker::GetWinSystem()->GetGfxContext().GetFPS()));
+  lastUpdateTime = now;
+  // (the whole ms wrap around after 49.7 days, as they did)
+  frameTime = static_cast<unsigned int>(static_cast<uint64_t>(exactFrameTime));
 }
 
 unsigned int CTimeUtils::GetFrameTime()
