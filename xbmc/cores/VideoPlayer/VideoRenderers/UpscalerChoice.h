@@ -12,8 +12,11 @@
  * \file UpscalerChoice.h
  * \brief Hades: which upscaler draws a video, from the expert settings (Player > Videos):
  *        videoplayer.hadesupscalerhd for videos of 1080p and above, videoplayer.hadesupscalersd for
- *        smaller ones, and videoplayer.hadesupscaleranime for animation, whose "same as the others" leaves
- *        it to the first two. All three are off by default ("Kodi's scaling"), and then nothing changes.
+ *        smaller ones, videoplayer.hadesupscalerfast for videos above 30 frames per second (2.0), and
+ *        videoplayer.hadesupscaleranime for animation (by its genres, or a folder of animation that
+ *        videoplayer.hadesupscaleranimefolder names, 2.0); the last two have "same as the others", which leaves
+ *        it to the first two. All are off by default ("Kodi's scaling", "same as the others"), and then
+ *        nothing changes.
  *        The upscalers themselves are dvbridge_upscale.h. Pure rules, no Kodi state: CLinuxRendererGLES
  *        asks them with what the settings, the video and the screen say.
  */
@@ -27,7 +30,8 @@
 namespace KODI::UPSCALER
 {
 
-//! The value of videoplayer.hadesupscaleranime that leaves animation to the other two settings
+//! The value of videoplayer.hadesupscaleranime and videoplayer.hadesupscalerfast that leaves those videos
+//! to the settings by size
 constexpr int SAME_AS_OTHERS = -1;
 //! The value of the settings that keeps Kodi's own scaling (DVBRIDGE_UPSCALE_OFF)
 constexpr int OFF = 0;
@@ -45,12 +49,17 @@ constexpr int ARTCNN = 6;
 constexpr int HD_MIN_WIDTH = 1880;
 constexpr int HD_MIN_HEIGHT = 1000;
 
+//! A video above this rate is "above 30 frames per second" (48, 50, 59.94, 60...): one of 29.97 or 30 is not,
+//! with room for a rate that a container gives a little high
+constexpr float FAST_MIN_FPS = 31.0f;
+
 //! What the three settings hold
 struct Settings
 {
   int hd = OFF;
   int sd = OFF;
   int anime = SAME_AS_OTHERS;
+  int fast = SAME_AS_OTHERS;
 };
 
 //! Which setting decided
@@ -59,6 +68,7 @@ enum class From
   HD,
   SD,
   ANIME,
+  FAST,
 };
 
 inline const char* FromName(From from)
@@ -71,6 +81,8 @@ inline const char* FromName(From from)
       return "videoplayer.hadesupscalersd, for videos smaller than 1080p";
     case From::ANIME:
       return "videoplayer.hadesupscaleranime, for animation";
+    case From::FAST:
+      return "videoplayer.hadesupscalerfast, for videos above 30 frames per second";
   }
   return "";
 }
@@ -80,14 +92,22 @@ inline bool IsHd(int width, int height)
   return width >= HD_MIN_WIDTH || height >= HD_MIN_HEIGHT;
 }
 
-//! The method for a picture of that size (its own, in samples), animation or not, and which setting said it
-inline int Choose(const Settings& s, int width, int height, bool animation, From* from = nullptr)
+//! The method for a picture of that size (its own, in samples), animation or not, of that frame rate (0:
+//! not known), and which setting said it. Animation first, then the rate, then the size: an anime of 60
+//! frames per second keeps the choice for animation.
+inline int Choose(const Settings& s, int width, int height, bool animation, float fps, From* from = nullptr)
 {
   if (animation && s.anime != SAME_AS_OTHERS)
   {
     if (from)
       *from = From::ANIME;
     return s.anime;
+  }
+  if (fps > FAST_MIN_FPS && s.fast != SAME_AS_OTHERS)
+  {
+    if (from)
+      *from = From::FAST;
+    return s.fast;
   }
   const bool hd = IsHd(width, height);
   if (from)
@@ -161,7 +181,22 @@ inline bool IsAnimation(const std::vector<std::string>& genres)
   return false;
 }
 
-//! The file that plays is animation, by its genres (CVideoPlayer::OpenFile(), IsAnimation()); any thread
+//! Whether a video is in a folder or in a folder of it, by their paths as Kodi gives them (the folder as the
+//! folder browser of the settings gives it, with its separator at the end or without). Compared whole, folder
+//! by folder and with case: "/media/Anime" holds "/media/Anime/Show/1.mkv", not "/media/Anime 2/1.mkv". An
+//! empty folder holds nothing.
+inline bool InFolder(const std::string& path, const std::string& folder)
+{
+  if (folder.empty() || path.empty())
+    return false;
+  std::string f = folder;
+  if (f.back() != '/' && f.back() != '\\')
+    f += '/';
+  return path.size() > f.size() && path.compare(0, f.size(), f) == 0;
+}
+
+//! The file that plays is animation, by its genres or the folder of animation (CVideoPlayer::OpenFile(),
+//! IsAnimation(), InFolder()); any thread
 inline std::atomic<bool>& PlayingAnimation()
 {
   static std::atomic<bool> playing{false};

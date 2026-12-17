@@ -2028,10 +2028,24 @@ void CVideoPlayer::Prepare()
                        : m_item.GetPath().empty() ? m_item.GetDynPath()
                                                   : m_item.GetPath());
   m_dvNewFile = true;
-  // Hades: and whether it is animation, by its genres, for the upscaler of animation
-  // (videoplayer.hadesupscaleranime, UpscalerChoice.h)
-  KODI::UPSCALER::PlayingAnimation().store(
-      m_item.HasVideoInfoTag() && KODI::UPSCALER::IsAnimation(m_item.GetVideoInfoTag()->m_genre));
+  // Hades: and whether it is animation, by its genres or by the folder of animation of the settings
+  // (2.0), for the upscaler of animation (videoplayer.hadesupscaleranime, UpscalerChoice.h)
+  {
+    const auto component = CServiceBroker::GetSettingsComponent();
+    const auto settings = component ? component->GetSettings() : nullptr;
+    const std::string folder =
+        settings && settings->GetSetting(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERANIMEFOLDER)
+            ? settings->GetString(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERANIMEFOLDER)
+            : std::string{};
+    const bool byGenre = m_item.HasVideoInfoTag() &&
+                         KODI::UPSCALER::IsAnimation(m_item.GetVideoInfoTag()->m_genre);
+    const bool byFolder = KODI::UPSCALER::InFolder(m_item.GetPath(), folder) ||
+                          KODI::UPSCALER::InFolder(m_item.GetDynPath(), folder);
+    if (byFolder && !byGenre)
+      CLog::Log(LOGINFO, "Upscaler: the video is in the folder of animation of the settings ({})",
+                CURL::GetRedacted(folder));
+    KODI::UPSCALER::PlayingAnimation().store(byGenre || byFolder);
+  }
 #endif
   CFFmpegLog::SetLogLevel(1);
   SetPlaySpeed(DVD_PLAYSPEED_NORMAL);

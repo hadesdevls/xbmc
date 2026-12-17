@@ -257,6 +257,28 @@
           </constraints>
           <control type="spinner" format="string" />
         </setting>
+        <setting id="videoplayer.hadesupscalerfast" type="integer" label="60001" help="60002">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>3</level>
+          <default>-1</default>
+          <constraints>
+            <options>
+              <option label="62070">-1</option> <!-- the same as the other two -->
+              <option label="62066">0</option> <!-- off: Kodi's scaling (DVBRIDGE_UPSCALE_OFF) -->
+              <option label="62067">1</option> <!-- RAVU lite r4 -->
+              <option label="62068">2</option> <!-- FSRCNNX x2 8-0-4-1 -->
+              <option label="62069">3</option> <!-- FSRCNNX x2 16-0-4-1 -->
+              <option label="62082">4</option> <!-- AiUpscale Fast 2x Photo -->
+              <option label="62083">5</option> <!-- AiUpscale Fast 2x LineArt -->
+            </options>
+          </constraints>
+          <control type="spinner" format="string" />
+        </setting>
         <setting id="videoplayer.hadesupscaleranime" type="integer" label="62064" help="62065">
           <requirement>
             <and>
@@ -279,6 +301,28 @@
             </options>
           </constraints>
           <control type="spinner" format="string" />
+        </setting>
+        <setting id="videoplayer.hadesupscaleranimefolder" type="path" parent="videoplayer.hadesupscaleranime" label="60003" help="60004">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>3</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+            <writable>false</writable>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <condition setting="videoplayer.hadesupscaleranime" operator="!is">-1</condition>
+            </dependency>
+          </dependencies>
+          <control type="button" format="path">
+            <heading>60003</heading>
+          </control>
         </setting>
         <setting id="videoplayer.hadesfilmfields" type="boolean" label="61190" help="61191">
           <level>2</level>

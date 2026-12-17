@@ -273,6 +273,8 @@ bool CLinuxRendererGLES::ValidateRenderTarget()
 
 bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsigned int orientation)
 {
+  // Hades: the rate, for the upscaler of videos above 30 frames per second (UpscaleMethod())
+  m_upscaleConfigFps.store(fps, std::memory_order_relaxed);
   auto colorimetry = KODI::UTILS::GetColorimetry(picture);
   bool inferred = (picture.color_space == AVCOL_SPC_UNSPECIFIED);
   CLog::Log(LOGDEBUG,
@@ -1468,8 +1470,11 @@ int CLinuxRendererGLES::UpscaleMethod(const VideoPicture& picture, KODI::UPSCALE
   s.hd = settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERHD);
   s.sd = settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERSD);
   s.anime = settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERANIME);
+  s.fast = settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERFAST);
+  // (the rate that the render manager gives later, or the one of Configure() until it does)
+  const float fps = m_fps > 0.0f ? m_fps : m_upscaleConfigFps.load(std::memory_order_relaxed);
   return U::Choose(s, static_cast<int>(picture.iWidth), static_cast<int>(picture.iHeight),
-                   U::PlayingAnimation().load(std::memory_order_relaxed), from);
+                   U::PlayingAnimation().load(std::memory_order_relaxed), fps, from);
 }
 
 bool CLinuxRendererGLES::WantsUpscale(const VideoPicture& picture, const char** why) const
