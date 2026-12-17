@@ -98,7 +98,12 @@ public:
     //! waits (what FlipDVBridgePage() returns is whether that one was accepted)
     bool refused = false;
   };
-  bool FlipDVBridgePage(CDVBridgeState& state, bool restore, DVFlip* flip = nullptr);
+  //! \param withMode (Hades) a restoration goes out with the mode that is set for it, in the same
+  //!        commit, instead of turning the output off and on in the mode of the video
+  bool FlipDVBridgePage(CDVBridgeState& state,
+                        bool restore,
+                        DVFlip* flip = nullptr,
+                        bool withMode = false);
   //! Hades: the transport frame on the screen committed again as it is (its buffer, the
   //! properties of the transport), in a commit that waits for its flip: what paces a picture that
   //! is kept on the screen where no vblank can (video/dvkeepbycommit). False when it was refused,
@@ -303,9 +308,6 @@ protected:
   bool m_dispReset = false;
   //! Hades: SetFullScreen() has told the other subsystems of this change of mode already
   bool m_displayLostSent = false;
-  //! Hades: FlipDVBridgePage() restores the ordinary output with the mode that is set for it, in
-  //! the same commit, instead of turning the output off and on in the mode of the video
-  bool m_dvRestoreWithMode = false;
   //! Hades: the restoration ends a wait after a video (see the GLES context): FlipDVBridgePage()
   //! queues again, after the output state of before the video, the colorimetry and the HDR
   //! metadata that Kodi asked for last, which the renderer that went cleared meanwhile
