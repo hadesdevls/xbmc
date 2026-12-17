@@ -1212,3 +1212,9 @@ msgstr "Quedarse aquí"
 msgctxt "#31708"
 msgid "No TV or monitor is seen on {0}. Kodi is on the screen of this device, and offers to move when one is connected."
 msgstr "No se ve ninguna tele ni monitor en {0}. Kodi está en la pantalla de este equipo y ofrecerá cambiar cuando se conecte una."
+
+#: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
+#. Question #31705 where Kodi does not move by itself when nobody answers; {0} is the output
+msgctxt "#31709"
+msgid "A display was connected to {0}. To show itself there, Kodi has to restart."
+msgstr "Se ha conectado una pantalla en {0}. Para mostrarse en ella, Kodi tiene que reiniciarse."

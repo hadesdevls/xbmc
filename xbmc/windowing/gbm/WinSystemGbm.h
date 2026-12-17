@@ -172,6 +172,9 @@ protected:
   //! \brief Queue again the colorimetry and the HDR metadata that were queued last: the driver
   //! takes them with a flip, and they are dropped with a flip that it refuses.
   void RequeueOutputProperties();
+  //! \brief A video is being set up, or the output is being put back after one: the outputs
+  //! are not looked at for a while after it (CDRMDisplayWatch). From the thread that draws.
+  void VideoSeen();
 
   std::unique_ptr<CVideoSync> GetVideoSync(CVideoReferenceClock* clock) override;
 

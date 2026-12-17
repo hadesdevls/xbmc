@@ -1147,6 +1147,9 @@ bool CWinSystemGbmGLESContext::EndDVBridge()
   // Never reset Kodi's ordinary HDR GUI compositor unless we owned DV output.
   if (!m_dvState.Captured())
     return true;
+  // (the output is put back, which turns it off and on with some drivers: the outputs are not
+  // looked at for a while, also when this has to be tried again)
+  VideoSeen();
   if (m_dvState.Captured())
   {
     // The flip of the last frame, when its commit did not wait for it: the restoration goes in

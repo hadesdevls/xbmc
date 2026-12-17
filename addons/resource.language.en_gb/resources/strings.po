@@ -25341,6 +25341,14 @@ msgstr ""
 
 #empty strings from id 39950 to 39980
 
+#. Hades: the question #39984 where Kodi does not move by itself when nobody answers (something
+#. plays, or it was started again unasked often enough); {0} is the output; translated in Estuary
+#. (#31709)
+#: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
+msgctxt "#39980"
+msgid "A display was connected to {0}. To show itself there, Kodi has to restart."
+msgstr ""
+
 #. Hades: notification when Kodi is on the panel of the machine itself and no TV is seen; {0} is the
 #. list of the outputs that have nothing connected; translated in Estuary (#31708)
 #: xbmc/windowing/gbm/WinSystemGbm.cpp
@@ -25360,9 +25368,9 @@ msgctxt "#39983"
 msgid "Move now"
 msgstr ""
 
-#. Hades: question when a display is connected that Kodi would rather show itself on; {0} is the
-#. output, {1} the seconds after which Kodi moves by itself when nobody answers and nothing plays;
-#. translated in Estuary (#31705)
+#. Hades: question when a display is connected that Kodi would rather show itself on, where Kodi
+#. moves by itself when nobody answers (else #39980); {0} is the output, {1} the seconds after
+#. which it does; translated in Estuary (#31705)
 #: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
 msgctxt "#39984"
 msgid "A display was connected to {0}. With no answer, Kodi restarts in {1} seconds to show itself there."

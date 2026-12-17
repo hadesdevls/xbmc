@@ -173,9 +173,14 @@ bool CWinSystemGbm::InitWindowSystem()
     started = m_DRM->InitDrm();
   }
 
+  // What a start that found no display saw of the outputs: where Kodi then shows itself on none,
+  // a display that comes later is known by it to be one that was not there (CDRMDisplayWatch).
+  DRMLook seenWithoutDisplay;
+
   if (!started)
   {
     CLog::Log(LOGERROR, "CWinSystemGbm::{} - failed to initialize Atomic DRM", __FUNCTION__);
+    seenWithoutDisplay = m_DRM->LookAtStart();
     m_DRM.reset();
 
     // Legacy DRM is only for drivers with no atomic modesetting support. An
@@ -187,6 +192,8 @@ bool CWinSystemGbm::InitWindowSystem()
       if (!m_DRM->InitDrm())
       {
         CLog::Log(LOGERROR, "CWinSystemGbm::{} - failed to initialize Legacy DRM", __FUNCTION__);
+        if (!m_DRM->LookAtStart().Empty())
+          seenWithoutDisplay = m_DRM->LookAtStart();
         m_DRM.reset();
       }
     }
@@ -290,13 +297,15 @@ bool CWinSystemGbm::InitWindowSystem()
   SetHDR(nullptr);
 
   // From here on, a display that is connected later is followed. (Whether the display in use
-  // takes Dolby Vision was read above: it is not read again for this.)
+  // takes Dolby Vision was read above: it is not read again for this.) On no output, what is
+  // compared with a later look is what the start that looked for one saw.
   DRMOutput inUse = m_DRM->OutputInUse();
   inUse.dolbyVision = inUse.type == "HDMI-A" && !inUse.nonDesktop && m_info &&
                       m_info->SupportsStandardDolbyVision();
+  const bool nowhere = inUse.name.empty() && m_DRM->LookAtStart().Empty();
   m_displayWatch = std::make_unique<CDRMDisplayWatch>(
       inUse, m_DRM->GetNode(), settings->GetString(CSettings::SETTING_VIDEOSCREEN_MONITOR),
-      m_DRM->LookAtStart());
+      nowhere ? seenWithoutDisplay : m_DRM->LookAtStart());
 
   CLog::Log(LOGDEBUG, "CWinSystemGbm::{} - initialized DRM", __FUNCTION__);
   return CWinSystemBase::InitWindowSystem();
@@ -1056,10 +1065,15 @@ void CWinSystemGbm::MoveToScreen(unsigned int /*screenIdx*/)
       CGUIUtils::GetHadesString(39986, 31703), 10000);
 }
 
-bool CWinSystemGbm::SetVideoOutput(const VideoPicture* videoPicture)
+void CWinSystemGbm::VideoSeen()
 {
   if (m_displayWatch)
     m_displayWatch->VideoSeen();
+}
+
+bool CWinSystemGbm::SetVideoOutput(const VideoPicture* videoPicture)
+{
+  VideoSeen();
 
   // Base: flip the gui/video plane role for the single shared output
   // plane on GBM. videoPicture set means a video is starting and the
@@ -1138,8 +1152,7 @@ void CWinSystemGbm::SetColorimetry(const VideoPicture* videoPicture)
 
 bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
 {
-  if (m_displayWatch)
-    m_displayWatch->VideoSeen();
+  VideoSeen();
 
   auto settingsComponent = CServiceBroker::GetSettingsComponent();
   if (!settingsComponent)
