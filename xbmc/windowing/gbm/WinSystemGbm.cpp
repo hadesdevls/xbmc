@@ -879,8 +879,16 @@ CHDRCapabilities CWinSystemGbm::GetDisplayHDRCapabilities() const
   if (m_info->SupportsEOTF(UTILS::Eotf::HLG))
     caps.SetHLG();
 
+#ifdef HAVE_DVBRIDGE
+  // Dolby Vision plays correctly only through native output: report it (System.SupportedHDRTypes,
+  // which add-ons may use to choose streams) when native output is possible in a transport mode,
+  // not for any Dolby Vision block (a Low-Latency-only TV shows a profile 5 stream in wrong colours).
+  if (SupportsNativeDVOutput(true))
+    caps.SetDolbyVision();
+#else
   if (m_info->SupportsDolbyVision())
     caps.SetDolbyVision();
+#endif
 
   return caps;
 }
