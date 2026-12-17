@@ -9,6 +9,7 @@
 #include "DVDInputStreamBluray.h"
 
 #include "BlurayJoin.h"
+#include "BlurayMenuState.h"
 #include "DVDCodecs/Overlay/DVDOverlay.h"
 #include "DVDCodecs/Overlay/DVDOverlayImage.h"
 #include "DVDInputStreamBlurayFile.h"
@@ -847,6 +848,13 @@ void CDVDInputStreamBluray::ProcessEvent() {
 
   case BD_EVENT_MENU:
     CLog::Log(LOGDEBUG, "CDVDInputStreamBluray - BD_EVENT_MENU {}", m_event.param);
+    // Hades: of a BD-J title, the event says that its graphics plane opened or closed, not that a
+    // menu shows: what the plane shows decides (IsInMenu(), BlurayMenuState.h)
+    if (m_title && m_title->bdj == 1)
+      CLog::Log(LOGINFO,
+                "CDVDInputStreamBluray - the BD-J title {} its graphics plane: keys go to the disc "
+                "only while the plane shows something",
+                m_event.param != 0 ? "opened" : "closed");
     m_menu = (m_event.param != 0);
     if (!m_menu)
       m_isInMainMenu = false;
@@ -2394,10 +2402,9 @@ bool CDVDInputStreamBluray::IsInMenu()
   // since there is no way to tell in a BD-J blu-ray when a popup menu actually is visible,
   // we have to assume that the blu-ray is in menu/navigation mode when there is an overlay
   // on screen, even if it might be invisible (which is impossible to detect)
-  // (Hades: an overlay that shows nothing is no menu: m_menuShows, OverlayFlush())
-  if(m_menu || m_menuShows)
-    return true;
-  return false;
+  // (Hades: an overlay that shows nothing is no menu: m_menuShows, OverlayFlush(); and a BD-J
+  // title is in a menu only while its graphics plane shows something: BlurayMenuState.h)
+  return KODI::BLURAYMENU::DiscTakesKeys(m_title && m_title->bdj == 1, m_menu, m_menuShows);
 }
 
 void CDVDInputStreamBluray::SkipStill()
