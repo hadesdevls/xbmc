@@ -1451,12 +1451,14 @@ void CDRMUtils::DecideSoundOutputs(const std::vector<KEEP_OUTPUTS::GraphicsDevic
   const KEEP_OUTPUTS::SoundDecision decision =
       KEEP_OUTPUTS::OutputsForSound(sound, generation != 0, devices);
 
+  bool otherKept = false;
   for (const KEEP_OUTPUTS::SoundKeep& keep : decision.keep)
   {
-    // (the output that Kodi draws on is on anyway: said only when nothing else is)
-    if (keep.node == m_node && m_connector && keep.output == m_connector->GetName())
-      continue;
-    if (!m_soundKept.insert({keep.node, keep.output}).second)
+    // (the output that Kodi draws on is on anyway, and said only when nothing else is; it is kept
+    // all the same, for a move to another output, which leaves it: PlanOutputMove())
+    const bool kodis = keep.node == m_node && m_connector && keep.output == m_connector->GetName();
+    otherKept = otherKept || !kodis;
+    if (!m_soundKept.insert({keep.node, keep.output}).second || kodis)
       continue;
     CLog::LogF(LOGINFO, "{}: {} ({}) stays on for {}", keep.node, keep.output,
                keep.display.Known() ? keep.display.Describe() : "no display known",
@@ -1468,7 +1470,7 @@ void CDRMUtils::DecideSoundOutputs(const std::vector<KEEP_OUTPUTS::GraphicsDevic
       CLog::LogF(LOGINFO, "{}", note);
     m_soundNotesTold = decision.notes;
   }
-  if (m_soundKept.empty() && decision.notes.empty() && !sound.empty())
+  if (!otherKept && decision.notes.empty() && !sound.empty())
     CLog::LogF(LOGINFO,
                "the sound in use is on the output that Kodi draws on ({}): no other "
                "output is kept on for it",
@@ -1484,14 +1486,44 @@ bool CDRMUtils::WaitsForSoundOutputs()
 {
   // (30 s at most: then every output that can carry sound and has a display stays on, which is
   // what KEEP_OUTPUTS::OutputsForSound() keeps while the engine has said nothing)
-  constexpr int waits = 6;
   if (m_otherOutputsDone || KODI::UTILS::CSoundOutputsInUse::Generation() != 0 ||
-      m_soundWaits >= waits)
+      m_soundWaits >= SOUND_WAITS)
     return false;
   if (m_soundWaits++ == 0)
     CLog::LogF(LOGINFO, "the audio engine has not said yet which audio output it uses: the outputs "
                         "that Kodi does not use are turned off once it has (30 s at most)");
   return true;
+}
+
+void CDRMUtils::DecideSoundBeforeMove()
+{
+  if (m_otherOutputsDone)
+  {
+    if (SoundOutputsChanged())
+      ReconsiderSoundOutputs();
+    return;
+  }
+  // (as the turning off of the outputs that Kodi does not use waits: WaitsForSoundOutputs())
+  if (KODI::UTILS::CSoundOutputsInUse::Generation() == 0 && m_soundWaits < SOUND_WAITS)
+  {
+    if (!m_moveBeforeSoundTold)
+      CLog::LogF(LOGINFO, "the audio engine has not said yet which audio output it uses: in this "
+                          "move, only hades-keep-outputs keeps outputs on");
+    m_moveBeforeSoundTold = true;
+    return;
+  }
+  // The other devices are asked what they drive and closed: nothing of them was turned off yet,
+  // and DisableOtherDevices() opens them again, and decides again with them, when it does.
+  std::vector<KEEP_OUTPUTS::GraphicsDevice> others;
+  for (const std::string& node : m_otherDeviceNodes)
+  {
+    const int fd = open(node.c_str(), O_RDWR | O_CLOEXEC);
+    if (fd < 0)
+      continue;
+    others.push_back(SurveyDevice(fd, node));
+    close(fd);
+  }
+  DecideSoundOutputs(others);
 }
 
 void CDRMUtils::ReconsiderSoundOutputs()
@@ -2215,16 +2247,6 @@ bool CDRMUtils::PlanOutputMove(CDRMConnector* connector, OutputMove& move, std::
     why = "no CRTC of the device can drive it";
     return false;
   }
-  move.crtc = m_crtcs[crtcIndex].get();
-  for (const auto& encoder : m_encoders)
-  {
-    if (std::ranges::find(encoders, encoder->GetEncoderId()) != encoders.end() &&
-        (encoder->GetPossibleCrtcsMask() & (uint32_t{1} << crtcIndex)))
-    {
-      move.encoder = encoder.get();
-      break;
-    }
-  }
 
   // The plane that shows Kodi there, which takes what it shows now (its format and modifier):
   // the one in use, where that is on the same CRTC
@@ -2232,13 +2254,60 @@ bool CDRMUtils::PlanOutputMove(CDRMConnector* connector, OutputMove& move, std::
   const PlaneType type = HasQuirk(QUIRK_NEEDSPRIMARY) ? PLANE_TYPE_PRIMARY : PLANE_TYPE_ANY;
   const uint32_t format = m_gui_plane->GetFormat();
   const uint64_t modifier = m_gui_plane->GetModifier();
-  if (move.crtc == m_crtc &&
-      m_gui_plane->Check(res.iWidth, res.iHeight, format, modifier, m_crtc, type))
-    move.plane = m_gui_plane;
-  for (const auto& plane : m_planes)
+  // (Hades: the CRTC, its encoder and its plane; whether there are both)
+  const auto fits = [&](int at)
   {
-    if (!move.plane && plane->Check(res.iWidth, res.iHeight, format, modifier, move.crtc, type))
-      move.plane = plane.get();
+    move.crtc = m_crtcs[at].get();
+    move.encoder = nullptr;
+    move.plane = nullptr;
+    for (const auto& encoder : m_encoders)
+    {
+      if (std::ranges::find(encoders, encoder->GetEncoderId()) != encoders.end() &&
+          (encoder->GetPossibleCrtcsMask() & (uint32_t{1} << at)))
+      {
+        move.encoder = encoder.get();
+        break;
+      }
+    }
+    if (move.crtc == m_crtc &&
+        m_gui_plane->Check(res.iWidth, res.iHeight, format, modifier, m_crtc, type))
+      move.plane = m_gui_plane;
+    for (const auto& plane : m_planes)
+    {
+      if (!move.plane && plane->Check(res.iWidth, res.iHeight, format, modifier, move.crtc, type))
+        move.plane = plane.get();
+    }
+    return move.encoder && move.plane;
+  };
+
+  // Hades: the output that Kodi leaves, where it is kept on for its sound (hades-keep-outputs, or
+  // its sound in use: DecideSoundBeforeMove()), keeps its CRTC: Kodi moves to one that is off and
+  // can show it there (KEEP_OUTPUTS::FreeCrtcForMove()), else to the one it always took, and the
+  // output left goes off with the move
+  DecideSoundBeforeMove();
+  const bool leftKept = KeepsOutputOn(m_node, m_connector->GetName());
+  const int freeCrtc =
+      leftKept
+          ? KEEP_OUTPUTS::FreeCrtcForMove(possible, active, static_cast<int>(m_crtc->GetOffset()),
+                                          static_cast<int>(m_crtcs.size()))
+          : -1;
+  const bool onFree = freeCrtc >= 0 && fits(freeCrtc);
+  if (!onFree)
+    fits(crtcIndex);
+  if (leftKept)
+  {
+    if (onFree)
+      CLog::LogF(LOGINFO,
+                 "{} is kept on for its sound ({}): Kodi moves to {} on CRTC {}, another than its "
+                 "own, so that it can stay on",
+                 m_connector->GetName(), KeptBy(m_node, {m_connector->GetName()}),
+                 connector->GetName(), move.crtc->GetCrtcId());
+    else
+      CLog::LogF(LOGWARNING,
+                 "{} is kept on for its sound ({}), but no CRTC that is off can show Kodi on {}: "
+                 "it goes off with the move",
+                 m_connector->GetName(), KeptBy(m_node, {m_connector->GetName()}),
+                 connector->GetName());
   }
   if (!move.encoder || !move.plane)
   {
