@@ -1892,11 +1892,14 @@ void CWinSystemGbmGLESContext::RelinkDecide(HOTPLUG_RELINK::Facts facts,
   if (!connector)
     return;
   const HOTPLUG_RELINK::Verdict verdict = HOTPLUG_RELINK::Decide(facts);
+  // (Hades: the verdicts that say why nothing is done, at INFO once for each change)
+  const std::optional<HOTPLUG_RELINK::Verdict> before = m_relinkVerdict;
+  m_relinkVerdict = verdict;
   const std::string name = connector->GetName();
   if (verdict != HOTPLUG_RELINK::Verdict::RELINK)
   {
     if (const char* why = HOTPLUG_RELINK::Why(verdict))
-      CLog::Log(HOTPLUG_RELINK::TellsAtInfo(verdict) ? LOGINFO : LOGDEBUG,
+      CLog::Log(HOTPLUG_RELINK::AtInfo(verdict, before) ? LOGINFO : LOGDEBUG,
                 "Hot-plug: after the event, the output of {} is not turned off and on again: {}{}",
                 name, why, scdc.empty() ? std::string() : " (" + scdc + ")");
     return;

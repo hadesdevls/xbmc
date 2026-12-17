@@ -530,6 +530,8 @@ private:
   //! it), the facts that it is for, and when it began
   std::future<HOTPLUG_RELINK::ScdcRead> m_relinkRead;
   HOTPLUG_RELINK::Facts m_relinkFacts;
+  //! ... and the verdict of the event before (HOTPLUG_RELINK::AtInfo()); none before the first
+  std::optional<HOTPLUG_RELINK::Verdict> m_relinkVerdict;
   std::chrono::steady_clock::time_point m_relinkReadAt{};
   //! Hades: HDR of more than 8 bits that the parameters of nvidia-modeset made (HdrMoreBits.h):
   //! what went out in the mode of the last depth question (ProbeOutputDepth()), and whether the
