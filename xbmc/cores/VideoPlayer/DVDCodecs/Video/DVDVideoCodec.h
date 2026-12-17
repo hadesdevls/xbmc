@@ -133,6 +133,10 @@ public:
   //! Hades: the picture is of HDR10 measured as Dolby Vision (CDVDStreamInfo::doviMeasured): its
   //! doviMetadata are made when it is presented, from what the window system measures of it
   bool doviMeasured = false;
+  //! Hades: the picture is of HDR10+ sent as Dolby Vision where the stream's statistics may be
+  //! missing (CDVHdr10PlusFill): what it is (dvbridge_hdr10plus_next_of(): DVBRIDGE_HDR10PLUS_*);
+  //! 0 for any other. One that is not of its own statistics is measured (doviMeasured).
+  unsigned int doviHdr10Plus = 0;
   //! the RPU doviMetadata was parsed from, as coded. Empty when doviRpuRepeated, and when no
   //! enhancement layer is decoded: only its pairing reads it
   CDVMetadataBuffer doviRpu;

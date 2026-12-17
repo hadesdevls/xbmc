@@ -28,6 +28,7 @@
 #include "PresentLag.h"
 #include "DVGuiLevel.h"
 #include "DVGuiStep.h"
+#include "DVHdr10PlusFill.h"
 #include "DVMenus.h"
 #include "DVModeMove.h"
 #include "DVStartSignal.h"
@@ -128,12 +129,16 @@ public:
   //!        saying that the layer carries no residual (VideoPicture::doviLayerNotDecoded)
   //! \param measured (Hades) the picture is of HDR10 measured as Dolby Vision
   //!        (CDVDStreamInfo::doviMeasured): its metadata are made now (DVMeasuredMetadata())
+  //! \param hdr10Plus (Hades) what the picture is, of HDR10+ sent as Dolby Vision
+  //!        (VideoPicture::doviHdr10Plus; 0: not that): its level 1 block is measured now where its
+  //!        scene has no HDR10+ statistics of its own (DVHdr10PlusMetadata())
   bool RenderDVBridge(const CDVBridgeGLES::Layer& layer, const AVFrame* enhancement,
                        CDVMetadataBuffer metadata,
                        dvbridge_geometry geometry,
                        unsigned int serial = 0,
                        bool layerNotDecoded = false,
-                       bool measuredPicture = false);
+                       bool measuredPicture = false,
+                       unsigned int hdr10Plus = 0);
   //! Hades: HDR10 measured as Dolby Vision: a picture queued for presentation is measured on the
   //! GPU ahead of it (render thread; only while native output is on). false: not measured.
   bool DVMeasurePicture(const CDVBridgeGLES::Layer& layer);
@@ -410,6 +415,21 @@ private:
   unsigned int m_dvMeasureFrames = 0, m_dvMeasureLate = 0, m_dvMeasureCuts = 0;
   bool DVMeasureReady();
   void DVMeasuredMetadata(const CDVBridgeGLES::Layer& layer, CDVMetadataBuffer& metadata);
+  //! Hades: HDR10+ sent as Dolby Vision where the stream's statistics are missing
+  //! (CDVHdr10PlusFill): the decisions, the last picture presented (a jump of the video starts the
+  //! scenes again) and what went out with it (the same again where it is drawn again), and for the
+  //! log; m_dvFillRestart: a video ended (render thread takes it)
+  CDVHdr10PlusFill m_dvFill;
+  std::atomic<bool> m_dvFillRestart{false};
+  double m_dvFillPts = DVD_NOPTS_VALUE;
+  CDVHdr10PlusFill::Out m_dvFillLast;
+  bool m_dvFillHaveLast = false;
+  unsigned int m_dvFillFrames = 0;
+  bool m_dvFillTold = false;
+  void DVHdr10PlusMetadata(const CDVBridgeGLES::Layer& layer,
+                           CDVMetadataBuffer& metadata,
+                           unsigned int kind);
+  void DVHdr10PlusFillTell(const char* when);
   //! Hades: the bridge that reconstructs for output as HDR10. Apart from the one of native
   //! output, whose state it does not touch.
   std::unique_ptr<CDVBridgeGLES> m_dvConvertBridge;

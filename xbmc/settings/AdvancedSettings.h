@@ -238,6 +238,11 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! made ready before its first frame (video/dvwarmup; dvbridge_render_warm()). Off to have each
     //! made when a frame first needs it, as before
     bool m_videoDVWarmup;
+    //! Hades: HDR10+ sent as Dolby Vision: the scenes without HDR10+ statistics of their own get a
+    //! level 1 block measured from the picture (video/dvhdr10plusfill; CDVHdr10PlusFill). On, the
+    //! default; off to have them go out as before (the last scene's metadata, then HDR10), to
+    //! compare
+    bool m_videoDVHdr10PlusFill;
     //! Hades: on a dual-mode DisplayPort connector that nvidia-drm drives as HDMI, a change of mode
     //! goes out with the output turned off and on, so that the link starts from scratch in the new
     //! mode (video/dualmoderestart; NVIDIA_DUAL_MODE::ModeChangeRestarts()). On, the default; off to
