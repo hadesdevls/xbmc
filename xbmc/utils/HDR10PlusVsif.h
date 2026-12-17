@@ -135,8 +135,12 @@ inline std::optional<std::array<unsigned int, 9>> DistributionFrom(
  * Every field comes from the picture's own metadata of its first processing window; nothing is
  * made up. Nothing when there is no window, for an application version above 1, or for a
  * distribution of maxRGB that is not the one the InfoFrame carries (VSIF_PERCENTAGES): its
- * values would go out in the places of others. why (may be nullptr): then why, a fixed text for
- * the log; else nullptr.
+ * values would go out in the places of others. Nor for a tone curve of more than nine Bezier
+ * curve anchors (SMPTE ST 2094-40 allows 15 in application version 0), as PB18..PB26 hold nine:
+ * the first nine of more are the anchors of another curve, of a lower order, whose every point
+ * is weighted otherwise (the display gets plain HDR10 instead, and the player maps the whole
+ * curve itself where it maps the picture). why (may be nullptr): then why, a fixed text for the
+ * log; else nullptr.
  */
 inline std::optional<Payload> MakeVsif(const AVDynamicHDRPlus& m, const char** why = nullptr)
 {
@@ -162,6 +166,11 @@ inline std::optional<Payload> MakeVsif(const AVDynamicHDRPlus& m, const char** w
   {
     *why = "a distribution of maxRGB that is not the one its InfoFrame carries (the nine "
            "percentiles at 1, 5, 10, 25, 50, 75, 90, 95 and 99 %, or ten with 98 % before 99 %)";
+    return std::nullopt;
+  }
+  if (w.tone_mapping_flag && w.num_bezier_curve_anchors > 9)
+  {
+    *why = "a tone curve of more Bezier curve anchors than the nine its InfoFrame carries";
     return std::nullopt;
   }
   Payload p{};
