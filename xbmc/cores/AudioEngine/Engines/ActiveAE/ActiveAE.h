@@ -71,7 +71,7 @@ struct AudioSettings
   int silenceTimeoutMinutes;
   float mixSubLevel;
   bool lowLatencyMode;
-  //! Hades: AC-3, E-AC-3 and DTS passed through are placed at their start with one measure,
+  //! Hades: passthrough (AC-3, E-AC-3, DTS, TrueHD) is placed at its start with one measure,
   //! without muting packets to average it (audiooutput.hadesplacestart, off by default)
   bool placeRawStart{false};
   //! Hades: what decoded multichannel sound is encoded to for a display of stereo PCM

@@ -3467,7 +3467,8 @@ bool CActiveAE::PlacesRawStart(const CActiveAEStream* stream) const
 {
   if (m_mode != MODE_RAW || !m_settings.placeRawStart || !stream->m_pClock)
     return false;
-  // (TrueHD goes out in MAT frames, and its errors are measured scaled: not yet)
+  // (TrueHD too: its MAT frames carry the time of their first unit, and its error is scaled
+  // as every error of TrueHD is in SyncStream())
   switch (stream->m_format.m_streamInfo.m_type)
   {
     case CAEStreamInfo::STREAM_TYPE_AC3:
@@ -3478,6 +3479,7 @@ bool CActiveAE::PlacesRawStart(const CActiveAEStream* stream) const
     case CAEStreamInfo::STREAM_TYPE_DTSHD_CORE:
     case CAEStreamInfo::STREAM_TYPE_DTSHD:
     case CAEStreamInfo::STREAM_TYPE_DTSHD_MA:
+    case CAEStreamInfo::STREAM_TYPE_TRUEHD:
       return true;
     default:
       return false;
@@ -3613,7 +3615,8 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
   {
     if (const std::optional<double> start = RawStartError(stream))
     {
-      error = *start;
+      // (scaled, as every error of TrueHD is compared here; a pause is as long as it unscaled)
+      error = *start * scale;
       stream->m_syncState = CAESyncInfo::AESyncState::SYNC_ADJUST;
       stream->m_syncError.Flush(100ms);
       stream->m_syncError.Correction(error);
@@ -3629,7 +3632,7 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
                 "ActiveAE::SyncStream - the passthrough stream ({}) is placed at its start: "
                 "{:+.2f} ms against the video as its first packet goes out (positive: the sound "
                 "ahead), put right with {}",
-                CAEUtil::StreamTypeToStr(stream->m_format.m_streamInfo.m_type), error,
+                CAEUtil::StreamTypeToStr(stream->m_format.m_streamInfo.m_type), error / scale,
                 landed(error) ? "nothing" : (error > 0 ? "a pause" : "packets left out"));
     }
   }
@@ -4366,7 +4369,7 @@ void CActiveAE::LoadSettings()
 
   // Hades: what the windowing system keeps on for the sound
   PublishSoundOutputs();
-  // Hades: AC-3, E-AC-3 and DTS passed through placed at their start (SyncStream())
+  // Hades: AC-3, E-AC-3, DTS and TrueHD passed through placed at their start (SyncStream())
   m_settings.placeRawStart = settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_HADESPLACESTART);
 }
 
