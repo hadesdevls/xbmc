@@ -4483,6 +4483,23 @@ void CWinSystemGbmGLESContext::DVVerifyEnd()
 void CWinSystemGbmGLESContext::LogDVStats(const char* period)
 {
   const unsigned int attempts = m_dvStats.shown + m_dvStats.notShown;
+  // Hades: the ioctls of the commits of the frames (CDVFrameTest): the tests that the first ones
+  // after a modeset still have, which the ones after them no longer spend, and the commits that did
+  // not wait for their flip
+  std::string ioctls;
+  if (const auto atomic = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM))
+  {
+    const auto io = atomic->TakeDVFrameIoctls();
+    if (io.tested + io.untested > 0)
+      ioctls = StringUtils::Format(
+          "; commits of frames: {} tested first (the test {:.2f} ms on average, the longest {:.2f} "
+          "ms), {} without a test",
+          io.tested, io.tested ? io.testSumMs / io.tested : 0.0, io.testMaxMs, io.untested);
+    if (io.quick > 0)
+      ioctls += StringUtils::Format(", {} that did not wait for their flip ({:.2f} ms on average, "
+                                    "the longest {:.2f} ms)",
+                                    io.quick, io.quickSumMs / io.quick, io.quickMaxMs);
+  }
   CLog::Log(LOGINFO,
             "DVBridge: {}: {} frames shown ({} of them keeping the picture on the screen, which "
             "was not drawn again), {} not shown, {} composed with GUI elements; "
@@ -4496,7 +4513,7 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
             "with the picture standing still); {} renderer flushes, {} buffer discards "
             "(seeks, stream changes, decoder resets); FEL residual reconstructed on {} "
             "presentations, {} FEL presentations without it (enhancement layer resynchronizing); "
-            "{} pictures that were on the screen drawn again{}",
+            "{} pictures that were on the screen drawn again{}{}",
             period, m_dvStats.shown, m_dvStats.kept, m_dvStats.notShown, m_dvStats.withGui,
             m_dvStats.prepared ? m_dvStats.prepareSumMs / m_dvStats.prepared : 0.0,
             m_dvStats.prepareMaxMs, attempts ? m_dvStats.presentSumMs / attempts : 0.0,
@@ -4515,7 +4532,8 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
             m_dvKeep.ByCommit() || m_dvStats.keptByCommit
                 ? StringUtils::Format("; {} of the pictures kept were committed again",
                                       m_dvStats.keptByCommit)
-                : std::string());
+                : std::string(),
+            ioctls);
   m_dvLastWindow.valid = true;
   m_dvLastWindow.shown = m_dvStats.shown;
   m_dvLastWindow.notShown = m_dvStats.notShown;
