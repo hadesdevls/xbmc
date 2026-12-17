@@ -7019,3 +7019,8 @@ msgstr "Los patrones de HDR10, cada uno con sus metadatos de Dolby Vision. Para 
 msgctxt "#55809"
 msgid "The test patterns are not in this system."
 msgstr "Los patrones de prueba no están en este sistema."
+
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#55820"
+msgid "Dolby Vision plays as HDR10 here: the last check of the Dolby Vision output found that this graphics card changes the picture on this output. To check it again: LibreELEC settings > System > Check this setup > Check the Dolby Vision output."
+msgstr "Dolby Vision se reproduce aquí como HDR10: la última comprobación de la salida Dolby Vision encontró que esta tarjeta gráfica cambia la imagen en esta salida. Para comprobarlo de nuevo: Ajustes de LibreELEC > Sistema > Comprobar imagen y sonido > Comprobar la salida Dolby Vision."
