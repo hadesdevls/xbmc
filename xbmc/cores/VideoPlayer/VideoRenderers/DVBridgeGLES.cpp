@@ -870,6 +870,9 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
                 : base.baseTransfer == DVBRIDGE_BASE_HLG
                     ? "; HLG, its RPU declaring its HDR picture in SMPTE ST 2084, composed as ETSI GS CCM "
                       "001 composes a base layer in ST 2084"
+                : base.baseTransfer == DVBRIDGE_BASE_HLG_TO_PQ
+                    ? "; HLG sent as Dolby Vision: converted to SMPTE ST 2084 as the BT.2100 reference "
+                      "display of 1000 cd/m2 shows it, not composed, and not in the source transport"
                     : "",
                 DescribeLayerSize(base.width, base.height, layerWidth, layerHeight),
                 fel       ? "with the residual of its enhancement layer"
@@ -927,7 +930,8 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
 // (Hades: the transfers of the policy are those of the bridge)
 static_assert(DVBRIDGE::BASE_LAYER_PQ == DVBRIDGE_BASE_PQ &&
               DVBRIDGE::BASE_LAYER_SDR == DVBRIDGE_BASE_SDR &&
-              DVBRIDGE::BASE_LAYER_HLG == DVBRIDGE_BASE_HLG);
+              DVBRIDGE::BASE_LAYER_HLG == DVBRIDGE_BASE_HLG &&
+              DVBRIDGE::BASE_LAYER_HLG_TO_PQ == DVBRIDGE_BASE_HLG_TO_PQ);
 
 const char* CDVBridgeGLES::RefusalCode() const
 {

@@ -9,6 +9,7 @@
 #include "DVHdr10Plus.h"
 
 #include "DVLayerMerge.h"
+#include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "utils/HevcSei.h"
 
 #include <memory>
@@ -20,6 +21,7 @@ extern "C"
 
 #include <libavutil/hdr_dynamic_metadata.h>
 #include <libavutil/mem.h>
+#include <libavutil/pixdesc.h>
 }
 
 namespace
@@ -132,6 +134,40 @@ bool CDVHdr10Plus::Measurable(const AccessUnit& unit,
 {
   return unit.picture && !unit.dolbyVision && unit.t35.empty() && Pq(parameters) &&
          (containerMastering || unit.mastering);
+}
+
+bool CDVHdr10Plus::Hlg(const AVCodecParameters* parameters)
+{
+  return parameters && parameters->color_trc == AVCOL_TRC_ARIB_STD_B67 &&
+         parameters->color_primaries == AVCOL_PRI_BT2020;
+}
+
+bool CDVHdr10Plus::HlgMeasurable(const AccessUnit& unit, const AVCodecParameters* parameters)
+{
+  if (!Hlg(parameters) || !unit.picture || unit.dolbyVision || !unit.t35.empty())
+    return false;
+  const AVPixFmtDescriptor* desc =
+      av_pix_fmt_desc_get(static_cast<AVPixelFormat>(parameters->format));
+  const bool tenBits420 = desc && !(desc->flags & AV_PIX_FMT_FLAG_RGB) && desc->nb_components == 3 &&
+                          desc->comp[0].depth == 10 && desc->log2_chroma_w == 1 &&
+                          desc->log2_chroma_h == 1;
+  return DVBRIDGE::HlgDolbyVisionEligible(
+      parameters->color_trc == AVCOL_TRC_ARIB_STD_B67,
+      parameters->color_primaries == AVCOL_PRI_BT2020, parameters->color_space == AVCOL_SPC_BT2020_NCL,
+      tenBits420 ? 10 : 0, tenBits420, parameters->color_range == AVCOL_RANGE_JPEG,
+      parameters->field_order == AV_FIELD_PROGRESSIVE || parameters->field_order == AV_FIELD_UNKNOWN);
+}
+
+bool CDVHdr10Plus::HlgRecord(const AVCodecParameters* parameters,
+                             AVRational rate,
+                             AVDOVIDecoderConfigurationRecord& record)
+{
+  if (!Hlg(parameters))
+    return false;
+  // (what is sent is a picture in ST 2084: the record that Record() makes for such a stream)
+  AVCodecParameters pq = *parameters;
+  pq.color_trc = AVCOL_TRC_SMPTE2084;
+  return Record(&pq, rate, record);
 }
 
 bool CDVHdr10Plus::Record(const AVCodecParameters* parameters,

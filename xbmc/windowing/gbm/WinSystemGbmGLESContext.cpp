@@ -2366,8 +2366,11 @@ std::atomic<int> g_dvStreamCompatibility{0};
 // ... and what its Dolby Vision is made from where it is not its own: 1 its HDR10+ metadata
 // (CDVDStreamInfo::doviFromHdr10Plus), 2 the picture, measured (CDVDStreamInfo::doviMeasured)
 std::atomic<int> g_dvStreamOrigin{0};
-// Hades: ... and 2 because this output cannot send HDR10 (DVBRIDGE::Hdr10AsDolbyVision())
+// Hades: ... and 2 because this output cannot send HDR10 (DVBRIDGE::Hdr10AsDolbyVision()); 3 an
+// HLG picture converted to PQ and measured (CDVDStreamInfo::doviFromHlg, DVBRIDGE::HlgAsDolbyVision())
 std::atomic<bool> g_dvHdr10Needed{false};
+// Hades: HLG sent as Dolby Vision was said in the log for the video that plays (HlgAsDolbyVision())
+std::atomic<bool> g_dvHlgTold{false};
 // Hades: a picture of it was refused for its base layer (DVBRIDGE::BaseLayerRefused())
 std::atomic<bool> g_dvBaseRefused{false};
 // Hades: ... and, for the labels named as in the CoreELEC builds (guilib/guiinfo/CoreELECLabels.h,
@@ -2568,6 +2571,7 @@ void DVBRIDGE::NewVideo()
   CDVBridgeGLES::ContentMappingNewVideo();
   g_dvStreamHdr10Plus = false;
   g_dvStreamPq = false;
+  g_dvHlgTold = false;
   {
     std::unique_lock lock(g_dvMemoryLock);
     g_dvFileKey.clear();
@@ -2709,7 +2713,7 @@ void DVBRIDGE::VideoStreamOpened(const CDVDStreamInfo& stream)
 {
   g_dvStreamProfile = static_cast<int>(stream.dovi.dv_profile);
   g_dvStreamCompatibility = static_cast<int>(stream.dovi.dv_bl_signal_compatibility_id);
-  g_dvStreamOrigin = stream.doviMeasured ? 2 : stream.doviFromHdr10Plus ? 1 : 0;
+  g_dvStreamOrigin = stream.doviFromHlg ? 3 : stream.doviMeasured ? 2 : stream.doviFromHdr10Plus ? 1 : 0;
   g_dvStreamPq = stream.hdrType == StreamHdrType::HDR_TYPE_HDR10 ||
                  stream.hdrType == StreamHdrType::HDR_TYPE_HDR10PLUS ||
                  stream.colorTransferCharacteristic == AVCOL_TRC_SMPTE2084;
@@ -3031,6 +3035,40 @@ bool DVBRIDGE::Hdr10AsDolbyVision()
   else if (!needed)
     g_dvHdr10Needed = false;
   return needed;
+}
+
+bool DVBRIDGE::HlgAsDolbyVision()
+{
+  // (the setting first: the display is not asked about where it says no, which is by default)
+  const bool setting =
+      BoolSetting(SettingsNow(), CSettings::SETTING_VIDEOSCREEN_HADESHLGASDV, false);
+  if (!setting)
+    return false;
+  auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  if (!window)
+    return false;
+  // Hades: not as Dolby Vision Low-Latency (player-led): the picture there is mapped to the display by
+  // Hades, from a PQ picture and its level 1; that mapping of an HLG picture is not written, and is
+  // not tried: HLG plays as HLG
+  if (window->NativeDVLowLatency())
+  {
+    if (window->SupportsNativeDVOutput(true) && !g_dvHlgTold.exchange(true))
+      CLog::Log(LOGINFO,
+                "DVBridge: HLG as Dolby Vision is on (videoscreen.hadeshlgasdv), but the display "
+                "takes Dolby Vision only as Low-Latency (player-led), which is not made for HLG: an "
+                "HLG video plays as HLG");
+    return false;
+  }
+  const bool on =
+      HlgAsDolbyVisionFor(setting, GetOutputChoice(), window->SupportsNativeDVOutput(true));
+  if (on && !g_dvHlgTold.exchange(true))
+    CLog::Log(LOGINFO,
+              "DVBridge: HLG as Dolby Vision is on (videoscreen.hadeshlgasdv) and the display takes "
+              "Dolby Vision: an HLG video goes out as Dolby Vision, its picture converted to PQ as "
+              "the BT.2100 reference display shows HLG (1000 cd/m2, system gamma 1.2) and its "
+              "metadata measured from that picture; this changes the picture on purpose, and with "
+              "the setting off HLG plays as HLG");
+  return on;
 }
 
 bool DVBRIDGE::Hdr10PlusAsDolbyVision()
@@ -5132,6 +5170,9 @@ void CWinSystemGbmGLESContext::DVCheckL5(const CDVBridgeGLES::Layer& layer,
   // (the video of the picture; one without a number is not measured)
   if (!layer.video)
     return;
+  // (Hades: not a picture of HLG sent as Dolby Vision: its level 5 is measured from its own picture)
+  if (layer.baseTransfer == DVBRIDGE_BASE_HLG_TO_PQ)
+    return;
   dvbridge_l5check_video(&m_dvL5Check, layer.video);
   unsigned int bars[4], offsets[4];
   if (!m_dvFrame || skip || layer.layout != DVBRIDGE_P010 || m_dvL5MeasureFailed || !m_dvBridge ||
@@ -5217,8 +5258,10 @@ bool CWinSystemGbmGLESContext::DVMeasurePicture(const CDVBridgeGLES::Layer& laye
     return true;
   int window[2];
   dvbridge_measured_window(m_dvMeasured.get(), layer.width / 2, window);
-  if (!dvbridge_measure_submit(m_dvMeasure.get(), layer.planes[0].texture, layer.planes[1].texture, layer.width,
-                               layer.height, window, layer.pts, m_dvMeasureEpoch))
+  // (Hades: an HLG picture is measured as the PQ picture that goes out: dvbridge_measure_submit_ex())
+  if (!dvbridge_measure_submit_ex(m_dvMeasure.get(), layer.planes[0].texture, layer.planes[1].texture,
+                                  layer.width, layer.height, window, layer.pts, m_dvMeasureEpoch,
+                                  layer.baseTransfer == DVBRIDGE_BASE_HLG_TO_PQ))
     return false;
   m_dvMeasureSubmitted.push_back(layer.pts);
   if (m_dvMeasureSubmitted.size() > 64)
@@ -7256,6 +7299,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   // picture (COREELEC::FormatStreamDV()); nothing before its video stream is opened
   {
     std::unique_lock lock(g_dvStreamLabelsLock);
+    // (Hades: an HLG stream sent as Dolby Vision is named as the HLG it is: StreamHdrName())
     info["hades.src.hdrtype"] = KODI::GUILIB::GUIINFO::COREELEC::StreamHdrName(
         g_dvStreamHdr, g_dvStreamOrigin, HDR10PlusInVideo());
     if (info["hades.src.hdrtype"] == "dolbyvision" && g_dvStreamRecord.profile != 0)
@@ -7320,8 +7364,9 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
                            : 0;
     // (Hades: measured because this output cannot send HDR10: DVBRIDGE::Hdr10AsDolbyVision())
     if (origin)
-      info["hades.dv.origin"] = origin == 2 ? (g_dvHdr10Needed ? "measuredauto" : "measured")
-                                            : "hdr10plus";
+      info["hades.dv.origin"] = origin == 3   ? "measuredhlg"
+                                : origin == 2 ? (g_dvHdr10Needed ? "measuredauto" : "measured")
+                                              : "hdr10plus";
     if (d.l1[0] >= 0)
       info["hades.dv.l1"] = StringUtils::Format("{:.4f} / {:.0f} / {:.0f}", PQToNits(d.l1[0]),
                                                 PQToNits(d.l1[1]), PQToNits(d.l1[2]));

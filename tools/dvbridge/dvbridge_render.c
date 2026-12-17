@@ -1407,9 +1407,11 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
             }
     }
     bool paired = source->enhancement_layer && isfinite(el_pts) && fabs(pts - el_pts) < 0.00001;
-    /* Hades: HLG sent as Dolby Vision is a single layer: one with an enhancement layer is not drawn */
-    if (r->base_transfer == DVBRIDGE_BASE_HLG_TO_PQ && el) {
-        r->not_drawn = "a picture of HLG sent as Dolby Vision came with an enhancement layer";
+    /* Hades: HLG sent as Dolby Vision is a single layer, and not for Low-Latency (whose mapping to the
+     * display is made from a picture in ST 2084 and its level 1): such a picture is not drawn */
+    if (r->base_transfer == DVBRIDGE_BASE_HLG_TO_PQ && (el || r->low_latency)) {
+        r->not_drawn = el ? "a picture of HLG sent as Dolby Vision came with an enhancement layer"
+                          : "a picture of HLG sent as Dolby Vision is not drawn for Low-Latency";
         return false;
     }
     /* Hades: Low-Latency is drawn the composed way only (dvbridge_render_set_low_latency()) */

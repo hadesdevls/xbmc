@@ -99,6 +99,8 @@ public:
   bool doviFromHdr10Plus{false};
   //! Hades: Dolby Vision measured from the picture (CDemuxStreamVideo::doviMeasured)
   bool doviMeasured{false};
+  //! Hades: ... of an HLG stream, whose picture is converted to PQ (CDemuxStreamVideo::doviFromHlg)
+  bool doviFromHlg{false};
   //! Hades: Dolby Vision of its own with HDR10+ metadata of its own, and sent as that HDR10+
   //! (CDemuxStreamVideo::doviHdr10Plus, doviHdr10PlusWins; only the second makes another stream)
   bool doviHdr10Plus{false};
