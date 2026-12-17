@@ -78,6 +78,7 @@
 #include <ranges>
 #include <set>
 #include <string>
+#include <thread>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -13242,11 +13243,38 @@ CDateTime CVideoDatabase::GetDateAdded(const std::string& filename,
   {
     // The server of an internet stream is not asked when told so: one that does not answer holds
     // the caller for as long as its retries take (a minute), and gives the current date then
-    const bool askServer{m_askServersForDates || !URIUtils::IsInternetStream(filename)};
+    bool askServer{m_askServersForDates || !URIUtils::IsInternetStream(filename)};
     if (!askServer)
       CLog::LogF(LOGDEBUG,
                  "the server of {} is not asked when it was changed: it gets the current date",
                  CURL::GetRedacted(filename));
+
+    // Hades: nor, when told so, a share whose client another thread holds for more than a moment
+    // (SMB and NFS have one lock for the whole client, which a read of a video holds while its
+    // server does not answer, up to the client's timeout and more): the stat would wait for that
+    // read, and the player and the interface with it. A server that answers lets the client go
+    // between its reads, within a few ms.
+    if (askServer && !m_askServersForDates && !URIUtils::IsPlugin(filename))
+    {
+      constexpr auto BUSY_WAIT = 500ms;
+      const CURL url(filename);
+      const auto until = std::chrono::steady_clock::now() + BUSY_WAIT;
+      bool busy = CDirectory::WouldWait(url);
+      while (busy && std::chrono::steady_clock::now() < until)
+      {
+        std::this_thread::sleep_for(10ms);
+        busy = CDirectory::WouldWait(url);
+      }
+      if (busy)
+      {
+        askServer = false;
+        CLog::LogF(LOGINFO,
+                   "the client of {} has been held by another thread for {} ms (a read that waits "
+                   "for its server): the server is not asked when the file was changed, it gets "
+                   "the current date",
+                   CURL::GetRedacted(filename), BUSY_WAIT.count());
+      }
+    }
 
     // suppress warnings if we have plugin source
     if (!URIUtils::IsPlugin(filename) && askServer)
