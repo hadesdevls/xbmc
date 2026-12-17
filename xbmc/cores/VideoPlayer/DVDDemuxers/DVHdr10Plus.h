@@ -40,6 +40,9 @@ public:
     bool picture = false; //!< a unit of a coded picture (VCL, nuh_layer_id 0)
     bool dolbyVision = false; //!< a unit of type 62 or 63 (an RPU, or the enhancement layer)
     bool mastering = false; //!< an SEI of the mastering display colour volume (payload type 137)
+    //! Hades: the preferred transfer characteristics of an alternative transfer characteristics SEI
+    //! (payload type 147) of the access unit; -1 where it has none
+    int alternativeTransfer = -1;
     //! the payload of the first HDR10+ SEI, from its country code on (CHevcSei::FindHdr10PlusSeiMessage())
     std::vector<uint8_t> t35;
   };
@@ -88,7 +91,7 @@ public:
 
   //! Hades: the stream is coded as an HLG video: the ARIB STD-B67 transfer in BT.2020 (whether or not
   //! it is one that can be sent as Dolby Vision, HlgMeasurable())
-  static bool Hlg(const AVCodecParameters* parameters);
+  static bool Hlg(const AVCodecParameters* parameters, int alternativeTransfer);
 
   //! Hades: HLG sent as Dolby Vision (videoscreen.hadeshlgasdv): an access unit with a picture and
   //! nothing of Dolby Vision or HDR10+, of a stream that DVBRIDGE::HlgDolbyVisionEligible() takes
