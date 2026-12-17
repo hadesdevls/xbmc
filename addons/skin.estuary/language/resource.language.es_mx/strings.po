@@ -2040,3 +2040,9 @@ msgstr "VAAPI desactivado para su códec en los ajustes"
 msgctxt "#31919"
 msgid "decoded by the processor (VAAPI could not)"
 msgstr "lo decodifica el procesador (VAAPI no pudo)"
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Reason: the refresh rate is not adjusted to the video and stays at one that native output does not go to
+msgctxt "#31940"
+msgid "the refresh rate is fixed outside 24–60 Hz"
+msgstr "la frecuencia fija está fuera de 24–60 Hz"

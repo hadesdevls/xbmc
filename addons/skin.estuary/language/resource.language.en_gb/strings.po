@@ -2186,3 +2186,9 @@ msgstr ""
 msgctxt "#31919"
 msgid "decoded by the processor (VAAPI could not)"
 msgstr ""
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Reason: the refresh rate is not adjusted to the video and stays at one that native output does not go to
+msgctxt "#31940"
+msgid "the refresh rate is fixed outside 24–60 Hz"
+msgstr ""
