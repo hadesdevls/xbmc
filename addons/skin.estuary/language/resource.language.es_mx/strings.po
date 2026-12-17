@@ -2509,7 +2509,7 @@ msgid "How many bits per colour the graphics card sends for HDR10 and HLG. Autom
 msgstr "Cuántos bits por color envía la tarjeta gráfica en HDR10 y HLG. Automático (lo predeterminado): todos los que admitan la tele y el modo de imagen, 10 o 12. 8 bits: nunca más de 8; algunas teles con panel de 8 bits muestran menos bandas así. El SDR y el Dolby Vision nativo no se ven afectados. Se aplica desde el siguiente video."
 
 #: system/settings/settings.xml
-#. Setting value: the depth of HDR is the driver's choice, the default (core #39875)
+#. Setting value: the depth of HDR is the driver's choice, the default; also the "Automatic" of the 3D MVC, 3D output, HDR10 adapted to the display, Dolby Vision drawing path and fidelity step-down settings (core #39875)
 msgctxt "#32116"
 msgid "Automatic"
 msgstr "Automático"
