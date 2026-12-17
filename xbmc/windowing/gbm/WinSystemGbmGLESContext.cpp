@@ -4842,7 +4842,17 @@ bool CWinSystemGbmGLESContext::BeginDVBridge(bool hdr10Tunnel, int guiTransfer)
   // (Hades: HDR over the tunnel composites the GUI for the transfer of the picture, as it is: PQ or
   // HLG)
   if (!SetGuiCompositing(hdr10Tunnel && guiTransfer ? guiTransfer : AVCOL_TRC_SMPTE2084))
-    return DVBridgeBeginRejected("gui-compositing-setup");
+  {
+    // Hades: the capture that this call made, before anything of native output was committed, is
+    // given back (as DVMenusBegin() does): left captured, the output would be taken for one that
+    // native output has while it is the ordinary one, and every frame after it would be refused
+    // for "gui-compositing". Given back by the restoration that carries what Kodi has asked for
+    // since (m_dvRestoreRequeue); where the display refuses it, it is tried again once a second.
+    const bool rejected = DVBridgeBeginRejected("gui-compositing-setup");
+    if (m_outputHandover.HoldsOutput() && !m_outputHandover.TransportOn() && !EndDVBridge())
+      m_dvRestoreRetry = std::chrono::steady_clock::now();
+    return rejected;
+  }
   if (m_dvBeginFailures.Count())
     m_dvBeginFailures.Reset();
   DVNativeOutputBegins();
