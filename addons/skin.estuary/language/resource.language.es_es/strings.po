@@ -886,8 +886,14 @@ msgstr "Normal (sin Dolby Vision)"
 #: /xml/DialogPlayerProcessInfo.xml
 #. Reason: native output failed earlier
 msgctxt "#31654"
-msgid "disabled until Kodi restarts, after a failure"
-msgstr "desactivado hasta reiniciar Kodi, tras un fallo"
+msgid "failed; tried again with a later video"
+msgstr "falló; se reintenta con otro vídeo"
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Reason: the TV EDID could not be read when the video started
+msgctxt "#31688"
+msgid "EDID not readable; tried with the next video"
+msgstr "EDID ilegible; se reintenta con otro vídeo"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Reason: the display lacks the Standard interface

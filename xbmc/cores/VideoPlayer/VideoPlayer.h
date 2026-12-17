@@ -594,6 +594,10 @@ protected:
 
   CCurrentStream m_CurrentAudio;
   CCurrentStream m_CurrentVideo;
+#ifdef HAVE_DVBRIDGE
+  //! A file was prepared: its first video stream evaluates the Dolby Vision intent again
+  bool m_dvNewFile = false;
+#endif
   CCurrentStream m_CurrentSubtitle;
   CCurrentStream m_CurrentTeletext;
   CCurrentStream m_CurrentRadioRDS;

@@ -21,9 +21,11 @@
 #include "platform/linux/input/LibInputHandler.h"
 
 #include <atomic>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include <gbm.h>
 
@@ -69,9 +71,21 @@ public:
   //! (3840x2160 at 23.976 to 60 Hz) even if the current mode is another one: that query does not
   //! change the verdict that is logged and shown in the player information.
   bool SupportsNativeDVOutput(bool anyMode = false) const;
-  //! Stop using native Dolby Vision output for the rest of this Kodi session.
+  //! Stop using native Dolby Vision output after a failure, until a later video tries it again:
+  //! the next one after a first failure, then the one after 2, 4 and at most 8 videos, or the next
+  //! one if the display changed (see DVNewVideo). Nothing enables it again during a video.
   void DisableNativeDVOutput(const char* reason);
   bool NativeDVOutputDisabled() const { return m_dvDisabled.load(); }
+  //! A new video starts, before its input and streams open (VideoPlayer): the display is looked at
+  //! again and, when it changed, native output disabled by a failure is tried with this video. Only
+  //! here and in DVVideoOpened(), so that whether native output is possible never changes in the
+  //! middle of a video, whose decoder is set up for it or not when the video opens.
+  void DVNewVideo();
+  //! The video opened (its input and demuxer, before its streams): after a failure, it counts
+  //! towards trying native output again. A video that does not open does not count.
+  void DVVideoOpened();
+  //! Native output has worked for a minute: after a later failure, the next video tries it again.
+  void DVOutputWorked();
   //! Short code of the reason why native Dolby Vision output is unavailable, from the last
   //! SupportsNativeDVOutput() verdict: failed, display, output, range or mode; empty if available.
   std::string NativeDVOutputReason() const;
@@ -128,10 +142,30 @@ protected:
 
   bool m_dispReset = false;
 #ifdef HAVE_DVBRIDGE
+  //! Looks at the display again (DVNewVideo), once a display that offers Dolby Vision has been seen
+  //! in this session or after a failure, so that nothing changes for other displays: the connector
+  //! is probed (nvidia-drm and i915 read the display's state and EDID again; amdgpu reports what its
+  //! hotplug handling found). A changed EDID replaces the display information of the Dolby Vision
+  //! decisions (DVDisplayInfo); one that cannot be read blocks native output for this video only.
+  //! True when the display is connected again or what native output depends on changed.
+  bool CheckDisplayChange();
+  //! The last look at the display found it disconnected.
+  bool DisplayDisconnected() const { return m_displayGone.load(); }
   mutable std::mutex m_dvOutputStatusLock;
   mutable std::string m_dvOutputStatus;
   mutable std::string m_dvOutputReason;
+  //! A display that offers Dolby Vision was seen in this session (at init, or by a later look): it
+  //! is looked at again with each video even while its EDID offers no Dolby Vision (an input
+  //! setting, a failed read), so that what it offers again is seen.
+  bool m_dvDisplaySeen{false};
+  //! The display's EDID could not be read when the current video started (a TV waking up).
+  std::atomic<bool> m_dvEdidUnread{false};
+  std::mutex m_dvRetryLock; //!< held for every change of the retry state, m_dvDisabled included
   std::atomic<bool> m_dvDisabled{false};
+  unsigned int m_dvRetryWait{0}; //!< videos still to start before native output is tried again
+  unsigned int m_dvRetryBackoff{0}; //!< the wait after the last failure: 1, 2, 4, 8
+  std::vector<uint8_t> m_displayEdid; //!< set at init, then only by DVNewVideo (VideoPlayer)
+  std::atomic<bool> m_displayGone{false};
 #endif
   XbmcThreads::EndTime<> m_dispResetTimer;
   std::unique_ptr<CLibInputHandler> m_libinput;
@@ -149,7 +183,16 @@ private:
   KODI::UTILS::Eotf m_eotf = KODI::UTILS::Eotf::TRADITIONAL_SDR;
   KODI::UTILS::Colorimetry m_colorimetry = KODI::UTILS::Colorimetry::DEFAULT;
 
-  std::unique_ptr<UTILS::CDisplayInfo> m_info;
+  //! The display information from its EDID at Kodi's start, as in Kodi: HDR and colorimetry
+  //! decisions. Read through DisplayInfo().
+  std::shared_ptr<const UTILS::CDisplayInfo> DisplayInfo() const;
+  //! The display information for the Dolby Vision decisions: the one of Kodi's start, replaced when
+  //! a video starts and the display's EDID changed (CheckDisplayChange). Read through
+  //! DVDisplayInfo(), from any thread.
+  std::shared_ptr<const UTILS::CDisplayInfo> DVDisplayInfo() const;
+  mutable std::mutex m_infoLock;
+  mutable std::shared_ptr<const UTILS::CDisplayInfo> m_info;
+  mutable std::shared_ptr<const UTILS::CDisplayInfo> m_dvInfo;
 };
 
 } // namespace GBM

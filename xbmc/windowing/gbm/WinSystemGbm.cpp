@@ -34,9 +34,11 @@
 #include "utils/log.h"
 #include "windowing/GraphicContext.h"
 
+#include <algorithm>
 #include <mutex>
 #include <cmath>
 #include <string.h>
+#include <tuple>
 
 #ifndef HAVE_HDR_OUTPUT_METADATA
 // HDR structs is copied from linux include/linux/hdmi.h
@@ -192,6 +194,11 @@ bool CWinSystemGbm::InitWindowSystem()
     {
       m_info = UTILS::CDisplayInfo::Create(edid);
     }
+#ifdef HAVE_DVBRIDGE
+    m_displayEdid = edid;
+    m_dvInfo = m_info;
+    m_dvDisplaySeen = m_info && m_info->SupportsDolbyVision();
+#endif
   }
 
   if (!m_GBM->CreateDevice(m_DRM->GetFileDescriptor()))
@@ -410,10 +417,19 @@ bool IsDVTransportMode(const drmModeModeInfo& mode)
       mode.hdisplay, mode.vdisplay, rate,
       (mode.flags & (DRM_MODE_FLAG_INTERLACE | DRM_MODE_FLAG_DBLSCAN)) != 0);
 }
+
+// What native Dolby Vision output depends on in the display information.
+auto DVCapabilities(const KODI::UTILS::CDisplayInfo* info)
+{
+  return std::make_tuple(info != nullptr, info && info->SupportsDolbyVision(),
+                         info && info->SupportsStandardDolbyVision(),
+                         info && info->SupportsRGBQuantizationSelection());
+}
 } // namespace
 
 bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
 {
+  const auto info = DVDisplayInfo();
   const char* reason = nullptr;
   const char* code = ""; // short form of the reason, for the player information
   auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
@@ -422,9 +438,15 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
   if (m_dvDisabled)
   {
     code = "failed";
-    reason = "disabled until Kodi restarts, after it failed (see the DVBridge errors above)";
+    reason = "disabled after a failure (see the DVBridge errors above); tried again with a later "
+             "video";
   }
-  else if (!m_info || !m_info->SupportsStandardDolbyVision())
+  else if (m_dvEdidUnread)
+  {
+    code = "edid";
+    reason = "the display's EDID could not be read when this video started";
+  }
+  else if (!info || !info->SupportsStandardDolbyVision())
   {
     code = "display";
     reason = "the display does not advertise Dolby Vision Standard (VSVDB v2)";
@@ -434,7 +456,7 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
     code = "output";
     reason = "atomic modesetting is not in use";
   }
-  else if (!connector || !connector->IsConnected())
+  else if (!connector || !connector->IsConnected() || DisplayDisconnected())
   {
     code = "output";
     reason = "no connected output";
@@ -446,7 +468,7 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
     reason = "the output driver has no Dolby Vision backend";
   }
   else if (backend == CDVBridgeState::Backend::NVIDIA &&
-           !m_info->SupportsRGBQuantizationSelection())
+           !info->SupportsRGBQuantizationSelection())
   {
     code = "range";
     reason = "the display cannot select the RGB range (VCDB QS), needed with NVIDIA";
@@ -487,20 +509,143 @@ std::string CWinSystemGbm::NativeDVOutputReason() const
 
 std::string CWinSystemGbm::DisplayDolbyVisionSupport() const
 {
-  if (!m_info)
+  const auto info = DVDisplayInfo();
+  if (!info)
     return "";
-  if (m_info->SupportsStandardDolbyVision())
+  if (info->SupportsStandardDolbyVision())
     return "standard";
-  return m_info->SupportsDolbyVision() ? "lowlatency" : "none";
+  return info->SupportsDolbyVision() ? "lowlatency" : "none";
 }
 
 void CWinSystemGbm::DisableNativeDVOutput(const char* reason)
 {
-  if (!m_dvDisabled.exchange(true))
-    CLog::Log(LOGERROR,
-              "DVBridge: native Dolby Vision output disabled until Kodi restarts: {}; "
-              "the video continues on the ordinary output",
-              reason);
+  unsigned int wait;
+  {
+    std::unique_lock lock(m_dvRetryLock);
+    if (m_dvDisabled)
+      return;
+    m_dvDisabled = true;
+    m_dvRetryBackoff = std::min(m_dvRetryBackoff ? m_dvRetryBackoff * 2 : 1u, 8u);
+    m_dvRetryWait = m_dvRetryBackoff;
+    wait = m_dvRetryWait;
+  }
+  CLog::Log(LOGERROR,
+            "DVBridge: native Dolby Vision output disabled: {}; the video continues on the "
+            "ordinary output. It is tried again with {}",
+            reason,
+            wait == 1 ? std::string("the next video")
+                      : "the video that starts " + std::to_string(wait) +
+                            " videos after this one, or the next one if the display changes");
+}
+
+void CWinSystemGbm::DVNewVideo()
+{
+  if (!CheckDisplayChange())
+    return;
+  std::unique_lock lock(m_dvRetryLock);
+  m_dvRetryBackoff = 0;
+  m_dvRetryWait = 0;
+  if (!m_dvDisabled.exchange(false))
+    return;
+  if (m_dvEdidUnread)
+    CLog::Log(LOGINFO, "DVBridge: native Dolby Vision output is allowed again after the display "
+                       "changed, from the next video whose EDID can be read");
+  else
+    CLog::Log(LOGINFO, "DVBridge: native Dolby Vision output is tried again with this video, "
+                       "after the display changed");
+}
+
+void CWinSystemGbm::DVVideoOpened()
+{
+  std::unique_lock lock(m_dvRetryLock);
+  if (!m_dvDisabled)
+    return;
+  if (m_dvRetryWait > 1)
+  {
+    --m_dvRetryWait;
+    return;
+  }
+  m_dvRetryWait = 0;
+  m_dvDisabled = false;
+  CLog::Log(LOGINFO, "DVBridge: native Dolby Vision output is tried again with this video, after "
+                     "an earlier failure");
+}
+
+void CWinSystemGbm::DVOutputWorked()
+{
+  std::unique_lock lock(m_dvRetryLock);
+  m_dvRetryBackoff = 0;
+}
+
+bool CWinSystemGbm::CheckDisplayChange()
+{
+  auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+  if (!connector)
+    return false;
+  // Nothing changes for a display without Dolby Vision: as in Kodi, it is not probed again.
+  if (!m_dvDisabled && !m_dvDisplaySeen)
+    return false;
+  const auto info = DVDisplayInfo();
+  // A probe (a TV switched off and on, an input setting that changes its EDID): nvidia-drm and
+  // i915 read the display's state and EDID again, amdgpu reports what its hotplug handling found.
+  drmModeConnector* probed =
+      drmModeGetConnector(m_DRM->GetFileDescriptor(), *connector->GetConnectorId());
+  if (!probed)
+    return false;
+  const uint32_t edidProperty = connector->GetPropertyId("EDID");
+  uint64_t blob = 0;
+  for (int i = 0; edidProperty && i < probed->count_props; ++i)
+    if (probed->props[i] == edidProperty)
+      blob = probed->prop_values[i];
+  const bool disconnected = probed->connection == DRM_MODE_DISCONNECTED;
+  drmModeFreeConnector(probed);
+  if (disconnected)
+  {
+    if (!m_displayGone.exchange(true))
+      CLog::Log(LOGINFO, "DVBridge: the display is disconnected");
+    return false;
+  }
+  const bool back = m_displayGone.exchange(false);
+  if (back)
+    CLog::Log(LOGINFO, "DVBridge: the display is connected again");
+  // The contents are compared: the kernel can give a new EDID the id of an earlier one.
+  std::vector<uint8_t> edid;
+  if (blob)
+  {
+    if (drmModePropertyBlobPtr data = drmModeGetPropertyBlob(m_DRM->GetFileDescriptor(), blob))
+    {
+      const auto* bytes = static_cast<const uint8_t*>(data->data);
+      edid.assign(bytes, bytes + data->length);
+      drmModeFreePropertyBlob(data);
+    }
+  }
+  // No EDID, or one that cannot be read (a TV waking up): native output waits for the next video,
+  // and the display information stays as it was.
+  std::shared_ptr<const UTILS::CDisplayInfo> changed;
+  if (!edid.empty() && edid != m_displayEdid)
+    changed = UTILS::CDisplayInfo::Create(edid);
+  if (edid.empty() || (edid != m_displayEdid && !changed))
+  {
+    if (!m_dvEdidUnread.exchange(true))
+      CLog::Log(LOGINFO, "DVBridge: the display's EDID could not be read; native Dolby Vision "
+                         "output waits for the next video");
+    return back;
+  }
+  m_dvEdidUnread = false;
+  if (edid == m_displayEdid)
+    return back;
+  m_displayEdid = edid;
+  {
+    std::unique_lock lock(m_infoLock);
+    m_dvInfo = changed;
+  }
+  if (changed->SupportsDolbyVision())
+    m_dvDisplaySeen = true;
+  CLog::Log(LOGINFO, "DVBridge: the display's EDID changed; Dolby Vision Standard: {}",
+            changed->SupportsStandardDolbyVision() ? "yes" : "no");
+  // Only a change of what native output depends on counts (not, for example, the audio formats of
+  // a sound bar behind the TV).
+  return back || DVCapabilities(info.get()) != DVCapabilities(changed.get());
 }
 
 bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore)
@@ -771,8 +916,9 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
   KODI::UTILS::Eotf eotf = KODI::UTILS::GetEOTF(*videoPicture);
   m_eotf = eotf;
 
-  if (connector->SupportsProperty("HDR_OUTPUT_METADATA") && m_info &&
-      m_info->SupportsHDRStaticMetadataType1() && m_info->SupportsEOTF(eotf))
+  const auto info = DisplayInfo();
+  if (connector->SupportsProperty("HDR_OUTPUT_METADATA") && info &&
+      info->SupportsHDRStaticMetadataType1() && info->SupportsEOTF(eotf))
   {
     hdr_output_metadata hdr_metadata = {};
 
@@ -852,6 +998,18 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
   return m_hdrBlob.IsValid();
 }
 
+std::shared_ptr<const KODI::UTILS::CDisplayInfo> CWinSystemGbm::DisplayInfo() const
+{
+  std::unique_lock lock(m_infoLock);
+  return m_info;
+}
+
+std::shared_ptr<const KODI::UTILS::CDisplayInfo> CWinSystemGbm::DVDisplayInfo() const
+{
+  std::unique_lock lock(m_infoLock);
+  return m_dvInfo;
+}
+
 bool CWinSystemGbm::IsHDRDisplay()
 {
   auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
@@ -862,21 +1020,23 @@ bool CWinSystemGbm::IsHDRDisplay()
   if (!connector)
     return false;
 
-  return connector->SupportsProperty("HDR_OUTPUT_METADATA") && m_info &&
-         m_info->SupportsHDRStaticMetadataType1();
+  const auto info = DisplayInfo();
+  return connector->SupportsProperty("HDR_OUTPUT_METADATA") && info &&
+         info->SupportsHDRStaticMetadataType1();
 }
 
 CHDRCapabilities CWinSystemGbm::GetDisplayHDRCapabilities() const
 {
-  if (!m_info)
+  const auto info = DisplayInfo();
+  if (!info)
     return {};
 
   CHDRCapabilities caps;
 
-  if (m_info->SupportsEOTF(UTILS::Eotf::PQ))
+  if (info->SupportsEOTF(UTILS::Eotf::PQ))
     caps.SetHDR10();
 
-  if (m_info->SupportsEOTF(UTILS::Eotf::HLG))
+  if (info->SupportsEOTF(UTILS::Eotf::HLG))
     caps.SetHLG();
 
 #ifdef HAVE_DVBRIDGE
@@ -886,7 +1046,7 @@ CHDRCapabilities CWinSystemGbm::GetDisplayHDRCapabilities() const
   if (SupportsNativeDVOutput(true))
     caps.SetDolbyVision();
 #else
-  if (m_info->SupportsDolbyVision())
+  if (info->SupportsDolbyVision())
     caps.SetDolbyVision();
 #endif
 
