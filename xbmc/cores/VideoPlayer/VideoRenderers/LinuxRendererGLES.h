@@ -35,6 +35,7 @@ extern "C" {
 struct dvbridge_geometry;
 struct dvbridge_gl_plane;
 struct dvbridge_plain;
+struct dvbridge_plain_hdr10plus;
 #endif
 
 class CRenderSystemGLES;
@@ -242,11 +243,18 @@ protected:
                              AVColorTransferCharacteristic transfer,
                              dvbridge_plain& plain,
                              const char** curveWhy = nullptr);
+  //! Hades: ... and those of the picture of buffer idx drawn natively, for Dolby Vision Low-Latency
+  //! (CDVBridgeGLES::Layer::hdr10plus): a picture of HDR10+ sent as Dolby Vision has its own
+  //! (KODI::UTILS::HDR10PLUS::ForDolbyVision()), any other none
+  void DVHdr10Plus(int idx, dvbridge_plain_hdr10plus& out) const;
   //! Hades: what the output does with the tone curve of this video's HDR10+ metadata, in the log once
   //! a video (KODI::UTILS::HDR10PLUS::CurveTold()), with its first picture that carries one or the
   //! display it is for (from RenderUpdate(), when the frame of that picture is drawn)
   void TellHdr10Plus(int index);
   bool m_hdr10PlusTold = false;
+  //! Hades: the pictures drawn natively go out in Dolby Vision Low-Latency, where Hades maps them
+  //! (CWinSystemGbmGLESContext::NativeDVLowLatency(), when the renderer is configured): for TellHdr10Plus()
+  bool m_dvLowLatency = false;
   unsigned int m_hdr10PlusUnqueued = 0; //!< frames whose HDR10+ InfoFrame was not queued (TellHdr10Plus())
   //! pictures in a row that could not be mapped, and the last of them
   unsigned int m_plainFailures = 0;

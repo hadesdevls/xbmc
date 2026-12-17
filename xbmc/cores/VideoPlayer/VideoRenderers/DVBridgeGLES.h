@@ -55,6 +55,11 @@ public:
     int baseTransfer = DVBRIDGE_BASE_PQ;
     //! Hades: the video the picture is of (VideoPicture::doviVideo); 0 not known (the video of now)
     unsigned int video = 0;
+    //! Hades: the HDR10+ metadata of a picture of HDR10+ sent as Dolby Vision (VideoPicture::doviFromHdr10Plus), as
+    //! the bridge maps them (dvbridge_hdr10plus_plain(): CLinuxRendererGLES::DVHdr10Plus()): in Low-Latency the
+    //! picture is mapped by their tone curve, where they carry one that can be used
+    //! (dvbridge_render_set_hdr10plus(), set with every picture drawn); none (present false) for any other picture
+    dvbridge_plain_hdr10plus hdr10plus{};
   };
 
   CDVBridgeGLES() = default;
@@ -275,6 +280,9 @@ public:
     int transport = -1;
     int signalColorSpace = -1; //!< of the RPU: 0 YCbCr, 2 ICtCp (CCM 001 table 6)
     bool ipt = false; //!< Hades: transport 0 in IPT-PQ-c2 (dvbridge_render_ipt())
+    //! Hades: transport 3 (Low-Latency), a picture of HDR10+ sent as Dolby Vision mapped by the tone curve of its
+    //! HDR10+ metadata (dvbridge_render_hdr10plus_curve())
+    bool hdr10PlusCurve = false;
     LevelDetail levelDetail; //!< Hades: what all its extension blocks say
   };
   const PresentedDetail& GetPresentedDetail() const { return m_presentedDetail; }

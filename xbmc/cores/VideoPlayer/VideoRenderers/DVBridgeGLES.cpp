@@ -760,6 +760,9 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
   // not drawn (libplacebo says why); one in HLG (profile 8.4): as one in SMPTE ST 2084 where its RPU
   // declares that, or not drawn
   dvbridge_render_set_base_transfer(m_renderer, base.baseTransfer);
+  // Hades: HDR10+ sent as Dolby Vision: this picture's own HDR10+ metadata, which map it in Low-Latency by their
+  // tone curve (none for any other picture: as before)
+  dvbridge_render_set_hdr10plus(m_renderer, &base.hdr10plus);
   // Hades: a gap of more than 1.5 frames between presented frames refreshes the scene (a frame that
   // was not shown may have started one)
   dvbridge_render_set_frame_period(m_renderer, base.duration);
@@ -857,6 +860,7 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
                                                   : 1;
     m_pendingDetail.signalColorSpace = av_dovi_get_color(parsed)->signal_color_space;
     m_pendingDetail.ipt = sourceTransport && dvbridge_render_ipt(m_renderer);
+    m_pendingDetail.hdr10PlusCurve = m_lowLatencyOn && dvbridge_render_hdr10plus_curve(m_renderer);
     if (!sourceTransport && m_sourceWanted && why && why != m_sourceWhyLogged)
     {
       CLog::Log(LOGINFO,
@@ -1210,9 +1214,12 @@ void CDVBridgeGLES::LogNotes()
     const dvbridge_plain_hdr10plus& h = notes.hdr10plus;
     const double brightest = std::max({h.scene_max[0], h.scene_max[1], h.scene_max[2]});
     const double peak = notes.hdr10plus_peak;
+    // (Hades: in Dolby Vision Low-Latency, where the player maps the picture, inside Dolby Vision)
     const std::string to =
         notes.hdr10plus_sdr ? StringUtils::Format("SDR (its white {:.0f} cd/m2)", peak)
-                            : StringUtils::Format("the display ({:.0f} cd/m2)", peak);
+        : notes.hdr10plus_ll
+            ? StringUtils::Format("the display ({:.0f} cd/m2) inside Dolby Vision Low-Latency", peak)
+            : StringUtils::Format("the display ({:.0f} cd/m2)", peak);
     if (notes.hdr10plus_curve)
     {
       const double target = h.target;
@@ -1231,9 +1238,14 @@ void CDVBridgeGLES::LogNotes()
                 "{} Bezier curve anchors), on the maxRGB of each pixel over the brightest of its "
                 "scene (the highest MaxSCL, {:.0f} cd/m2 in the first picture), by libplacebo's "
                 "pl_tone_map_st2094_40; {}. Scene by scene, from each picture's own HDR10+ "
-                "metadata (the first picture that has them)",
+                "metadata (the first picture that has them){}",
                 to, target, static_cast<double>(h.knee_x), static_cast<double>(h.knee_y),
-                h.anchors, brightest, fit);
+                h.anchors, brightest, fit,
+                notes.hdr10plus_ll
+                    ? ". In Low-Latency Hades maps the picture and the display shows it as it comes: "
+                      "the studio's curve is applied without leaving Dolby Vision; a scene whose "
+                      "metadata carry no tone curve is mapped from its level 1, as before"
+                    : "");
     }
     if (notes.hdr10plus_statistics)
       CLog::Log(LOGINFO,
@@ -1245,6 +1257,11 @@ void CDVBridgeGLES::LogNotes()
                 to, m_convertMapping.curve == DVBRIDGE_HDR10_CURVE_BT2390 ? "BT.2390" : "spline",
                 brightest, static_cast<double>(h.scene_avg));
   }
+  if (notes.hdr10plus_ll_failed)
+    CLog::Log(LOGINFO,
+              "DVBridge: the HDR10+ tone curve could not be drawn on this GPU in Dolby Vision "
+              "Low-Latency: the pictures of the rest of this stream are mapped from their level 1, as "
+              "without it (no picture was lost)");
 }
 
 void CDVBridgeGLES::PQTextureDrawn()
@@ -1313,6 +1330,9 @@ bool CDVBridgeGLES::VerifyDraw(const Layer& base,
   if (!m_verifier || !m_renderer || !metadata.Data())
     return false;
   TakeStaleGLErrors("a frame is checked");
+  // (Hades: the HDR10+ metadata of the picture checked, which its reference takes from the renderer: the picture
+  // that is drawn next, or the one kept on the screen)
+  dvbridge_render_set_hdr10plus(m_renderer, &base.hdr10plus);
   dvbridge_gl_frame bl{}, el{};
   if (!dvbridge_gl_frame_import(&bl, m_gl->gpu, base.layout, base.width, base.height, base.planes,
                                 base.chroma))
@@ -1380,8 +1400,9 @@ void CDVBridgeGLES::Warm(const Layer& base,
     return;
   TakeStaleGLErrors("the ways of drawing are made ready");
   // (Hades: drawn as the frames will be: a base layer in BT.1886 with clause 5.5, one in HLG as the
-  // frames are)
+  // frames are; and, in Low-Latency, a picture of HDR10+ sent as Dolby Vision by its tone curve)
   dvbridge_render_set_base_transfer(m_renderer, base.baseTransfer);
+  dvbridge_render_set_hdr10plus(m_renderer, &base.hdr10plus);
   dvbridge_gl_frame bl{}, el{};
   if (!dvbridge_gl_frame_import(&bl, m_gl->gpu, base.layout, base.width, base.height, base.planes,
                                 base.chroma))
