@@ -22,7 +22,7 @@ extern "C" {
 #endif
 
 /* the columns of the grid at most (an even number), and its rows in the proportion of the place: 960 x 540 of a
- * 3840x2160 picture, one pixel in 16 (measured on Cosmos Laundromat: the same error as every pixel) */
+ * 3840x2160 picture, one pixel in 16 (measured on an open test film: the same error as every pixel) */
 #define DVBRIDGE_DVPLUS_GL_COLUMNS 960
 
 struct dvbridge_dvplus_gl;

@@ -29,9 +29,9 @@ const struct dvbridge_dvplus_params dvbridge_dvplus_default_params = {
  * big_step do for a luminance; DistributionY99 is a luminance and moves by pq_step and big_step as the others.
  * Measured (2026-11-03) by replaying what goes out picture by picture, each picture's measurement taken one picture
  * late and the first of a scene waiting for its own, against each scene's ideal computed after the fact from every
- * pixel in float64: Cosmos Laundromat (18 192 pictures, the 100 scenes of its Dolby Vision metadata) and the base
+ * pixel in float64: an open test film (18 192 pictures, the 100 scenes of its Dolby Vision metadata) and the base
  * layer of a profile 7 FEL stream (2878 pictures, 21 scenes). Mean |error| of DistributionY100nit in points and
- * changes of the packet within a scene per 1000 pictures, Cosmos / FEL:
+ * changes of the packet within a scene per 1000 pictures, film / FEL:
  *   step 0: 1.694 / 4.135 at 38.98 / 26.75; step 1: 1.732 / 4.187 at 37.27 / 21.89; step 2: 1.740 / 4.288 at
  *   37.21 / 20.85; never: 1.745 / 4.293 at 37.21 / 20.85; every move sent, no interval: 1.639 / 3.903 at 68.72 / 64.28.
  * Step 2 adds no change of its own to what the other values already change, with a lower error than never: the
@@ -39,7 +39,7 @@ const struct dvbridge_dvplus_params dvbridge_dvplus_default_params = {
  * DARK_BIG_STEP makes no difference from 8 up on either stream (from 3 up on the second): 10 is kept for a scene
  * whose first pictures are unlike the rest. The error that remains is that of a scene not yet seen whole, which a
  * player that does not look ahead cannot have: 1.64 / 3.90 points with every move sent. For DistributionY99 the
- * shared steps are kept: 32 / 96 would change the packet 3.8 % less often on Cosmos for 0.9 % more error, and nothing
+ * shared steps are kept: 32 / 96 would change the packet 3.8 % less often on the film for 0.9 % more error, and nothing
  * on the second stream; not a clear gain.) */
 #define DARK_STEP 2
 #define DARK_BIG_STEP 10
