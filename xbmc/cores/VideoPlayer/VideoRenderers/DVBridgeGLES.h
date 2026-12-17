@@ -62,6 +62,10 @@ public:
     //! picture is mapped by their tone curve, where they carry one that can be used
     //! (dvbridge_render_set_hdr10plus(), set with every picture drawn); none (present false) for any other picture
     dvbridge_plain_hdr10plus hdr10plus{};
+    //! Hades: the Dolby Vision metadata of the picture are Hades' own, made from its HDR10+ or measured
+    //! (VideoPicture::doviFromHdr10Plus, doviMeasured), not an RPU of the video: the maximum of their level 1
+    //! block is sent at most at the source display's (dvbridge_render_set_own_metadata(), set with every picture)
+    bool ownMetadata = false;
     //! Hades: a picture of a 3D video whose two views lie in it side by side (1) or one above the other (2)
     //! (KODI::UTILS::STEREO3D::Packing), which the window system draws a view at a time; 0 any other
     int stereo = 0;
