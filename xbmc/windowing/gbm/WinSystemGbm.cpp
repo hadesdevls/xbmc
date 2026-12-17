@@ -509,14 +509,18 @@ void CWinSystemGbm::MakeResolutions(const RESOLUTION_INFO* desktop)
   if (stereoDisplay)
   {
     std::string declared;
+    std::string edidDeclares;
     {
       std::unique_lock lock(m_infoLock);
       declared = STEREO::DeclaredLayouts(m_stereoModes);
+      edidDeclares = STEREO::EdidLayouts(m_stereoEdid);
     }
     CLog::Log(LOGINFO, "3D output: {}",
               declared.empty()
-                  ? std::string("the driver lists no mode with a 3D layout; the half layouts are "
-                                "told by the HDMI vendor InfoFrame where the EDID declares them")
+                  ? "the driver lists no mode with a 3D layout; the half layouts are told by the "
+                    "HDMI vendor InfoFrame where the EDID declares them (not at 2160p at 24 to 30 "
+                    "Hz, which the driver tells by a format number of HDMI's own): it declares " +
+                        (edidDeclares.empty() ? std::string("none") : edidDeclares)
                   : "the driver lists the 3D layouts of the display: " + declared);
   }
   // Hades: ... and where it does, on a DisplayPort output, what is behind it (DV_DUAL_MODE)
@@ -955,7 +959,14 @@ bool CWinSystemGbm::GetStereoOffers(std::vector<STEREO::Offer>& offers,
   {
     for (STEREO::Offer& offer : offers)
     {
-      const uint8_t vic = STEREO::VicOf(modes[offer.base]);
+      // (not in a mode that HDMI has a format number of its own for, 2160p at 24 to 30 Hz: the
+      // driver tells the display of it by that number in its own vendor InfoFrame, with no
+      // CTA-861 number in the AVI InfoFrame, and a 3D layout is told in its place only with the
+      // CTA-861 number in the AVI InfoFrame, as the kernel does for a mode with a 3D layout,
+      // drm_mode_hdmi_vic(): nvidia-drm takes no such number from its user. The commit leaves
+      // such a mode untold as well, NextInfoFrameStep(): driverTells.)
+      const uint8_t vic =
+          STEREO::HasHdmiVic(modes[offer.base]) ? uint8_t{0} : STEREO::VicOf(modes[offer.base]);
       offer.infoFrameTopAndBottom =
           offer.topAndBottom < 0 && STEREO::Supports(edid, vic, STEREO::Layout::TOP_AND_BOTTOM);
       offer.infoFrameSideBySide =
