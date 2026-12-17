@@ -744,6 +744,13 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
             m_extTimeout = *wait;
             return;
           }
+          // Hades: not between the measure of a placed start and its packet
+          if (const auto wait = PlacedStartWait())
+          {
+            m_state = S_TOP_CONFIGURED_PLAY;
+            m_extTimeout = *wait;
+            return;
+          }
           OutputSamples(&m_sampleOfSilence);
           if (m_extError)
           {
@@ -1645,6 +1652,39 @@ std::optional<std::chrono::milliseconds> CActiveAESink::HeldSilenceWait()
   return std::chrono::milliseconds(static_cast<int>(std::ceil(*wait)));
 }
 
+// Hades: a placed start measured the packet that is about to go out against what the sink has
+// (CEngineStats::GetDelayHoldingSilence()): a period of the sink's own silence that started now
+// would go before that packet, in no measure. The sink waits for the packet while the device holds
+// more than two periods; then the period goes out, counted, so that the device does not run dry
+// (the engine stalled for that long: the start is a period late, and the sync after it puts it
+// right as Kodi has it). The choice and the count are one step under the lock of the measure.
+std::optional<std::chrono::milliseconds> CActiveAESink::PlacedStartWait()
+{
+  if (!m_stats || !m_sink || !m_sampleOfSilence.pkt || m_sinkFormat.m_sampleRate == 0)
+    return std::nullopt;
+  // (what OutputSamples() counts first, SinkWrites(); passthrough without the IEC packer adds its
+  // pauses to the device, AddPause(), and they are not counted)
+  double seconds{0.0};
+  if (m_requestedFormat.m_dataFormat != AE_FMT_RAW)
+    seconds = static_cast<double>(m_sampleOfSilence.pkt->nb_samples) / m_sinkFormat.m_sampleRate;
+  else if (m_needIecPack)
+    seconds = m_sampleOfSilence.pkt->pause_burst_ms / 1000;
+  else
+    return std::nullopt;
+  if (m_stats->SinkSilenceMayStart(seconds + m_ownAfter))
+    return std::nullopt;
+  AEDelayStatus status;
+  m_sink->GetDelay(status);
+  const double waitMs{(status.GetDelay() - 2 * seconds) * 1000};
+  if (waitMs >= 1)
+    return std::chrono::milliseconds(static_cast<int>(waitMs));
+  CLog::Log(LOGWARNING, "CActiveAESink - the packet of a placed start did not come before the "
+                        "device ran low: a period of silence goes before it");
+  m_stats->ReleaseSilence();
+  m_stats->SinkSilenceMayStart(seconds + m_ownAfter);
+  return std::nullopt;
+}
+
 void CActiveAESink::OutputResumeGap()
 {
   const SinkResumeGap gap = *m_resumeGap;
@@ -1780,6 +1820,8 @@ unsigned int CActiveAESink::OutputSamples(CSampleBuffer* samples)
   };
   if (own)
     m_stats->SinkWrites(ownLeft(totalFrames));
+  else
+    m_stats->SinkTakes(); // (Hades: CEngineStats::SinkSilenceMayStart())
 
   int framesOrPackets;
 

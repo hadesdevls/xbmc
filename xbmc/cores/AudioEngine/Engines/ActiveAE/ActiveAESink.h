@@ -217,6 +217,9 @@ protected:
   //! Hades: while a pause keeps the sound, how long the silence that keeps the device alive waits
   //! before its next frame (PassthroughPause.h, HeldSilenceWaitMs()); nullopt: now
   std::optional<std::chrono::milliseconds> HeldSilenceWait();
+  //! Hades: while a placed start waits for its packet, how long the period of the sink's own
+  //! silence waits (CEngineStats::SinkSilenceMayStart()); nullopt: now, counted
+  std::optional<std::chrono::milliseconds> PlacedStartWait();
   void SetSilenceTimer();
   bool NeedIECPacking();
 
