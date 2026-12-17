@@ -214,10 +214,14 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   {
     CLog::Log(LOGWARNING, "LinuxRendererGLES::Configure: SetVideoOutput failed");
 #ifdef HAVE_DVBRIDGE
-    if (KODI::WINDOWING::GBM::CWinSystemGbmGLESContext::DVBridgeRequested(&picture))
+    // Fail closed: keep the video on the ordinary output rather than unconfigured.
+    auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+        CServiceBroker::GetWinSystem());
+    if (window && KODI::WINDOWING::GBM::CWinSystemGbmGLESContext::DVBridgeRequested(&picture))
     {
-      m_bConfigured = false;
-      return false;
+      window->DisableNativeDVOutput("the Dolby Vision output mode could not be set");
+      if (!CServiceBroker::GetWinSystem()->SetVideoOutput(&picture))
+        CLog::Log(LOGWARNING, "LinuxRendererGLES::Configure: SetVideoOutput failed");
     }
 #endif
   }
@@ -232,13 +236,18 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
         CServiceBroker::GetWinSystem());
     m_passthroughHDR = false;
     m_hdrFboActive = window && window->BeginDVBridge();
-    if (!m_hdrFboActive)
-    {
-      m_bConfigured = false;
-      CLog::Log(LOGERROR, "DVBridge: native output initialization rejected");
-      return false;
-    }
-    return true;
+    if (m_hdrFboActive)
+      return true;
+    // Fail closed: play through the ordinary output rather than leaving the renderer
+    // unconfigured, which froze the picture while the audio went on.
+    CLog::Log(LOGERROR, "DVBridge: native output initialization rejected; using the ordinary output");
+    if (window)
+      window->DisableNativeDVOutput("native output initialization was rejected");
+    m_dvRequested = false;
+    m_hdrFboActive = false;
+    // Replace the 8-bit transport configuration with the ordinary one.
+    if (!CServiceBroker::GetWinSystem()->SetVideoOutput(&picture))
+      CLog::Log(LOGWARNING, "LinuxRendererGLES::Configure: SetVideoOutput failed");
   }
 #endif
 
@@ -257,6 +266,11 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
 
 bool CLinuxRendererGLES::ConfigChanged(const VideoPicture &picture)
 {
+#ifdef HAVE_DVBRIDGE
+  // Native Dolby Vision was given up during playback: reconfigure for the ordinary output.
+  if (m_dvRequested && !KODI::WINDOWING::GBM::CWinSystemGbmGLESContext::DVBridgeRequested(&picture))
+    return true;
+#endif
   if (picture.videoBuffer->GetFormat() != m_format)
   {
     return true;
@@ -1230,6 +1244,12 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
   if (m_dvRequested)
   {
     const bool rendered = m_currentField == FIELD_FULL && RenderDVBridge(index);
+    // A frame the bridge could not prepare counts towards the fallback; a prepared one is
+    // counted when it is presented.
+    if (!rendered)
+      if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+              CServiceBroker::GetWinSystem()))
+        window->DVBridgeFrameShown(false);
     AfterRenderHook(index);
     return rendered;
   }

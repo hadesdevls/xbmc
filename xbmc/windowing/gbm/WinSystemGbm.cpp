@@ -400,7 +400,9 @@ bool CWinSystemGbm::SupportsNativeDVOutput() const
   auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
   const auto* mode = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
   auto backend = CDVBridgeState::Backend::NONE;
-  if (!m_info || !m_info->SupportsStandardDolbyVision())
+  if (m_dvDisabled)
+    reason = "disabled until Kodi restarts, after it failed (see the DVBridge errors above)";
+  else if (!m_info || !m_info->SupportsStandardDolbyVision())
     reason = "the display does not advertise Dolby Vision Standard (VSVDB v2)";
   else if (!std::dynamic_pointer_cast<CDRMAtomic>(m_DRM))
     reason = "atomic modesetting is not in use";
@@ -431,6 +433,15 @@ bool CWinSystemGbm::SupportsNativeDVOutput() const
     }
   }
   return reason == nullptr;
+}
+
+void CWinSystemGbm::DisableNativeDVOutput(const char* reason)
+{
+  if (!m_dvDisabled.exchange(true))
+    CLog::Log(LOGERROR,
+              "DVBridge: native Dolby Vision output disabled until Kodi restarts: {}; "
+              "the video continues on the ordinary output",
+              reason);
 }
 
 bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore)

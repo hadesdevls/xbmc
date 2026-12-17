@@ -159,6 +159,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
 #ifdef HAVE_DVBRIDGE
   if (m_dvState.Captured())
   {
+    const bool attempted = m_dvFrame && m_dvBridge;
     bool presented = false;
     // EGL's window framebuffer has a bottom-left GL origin, while transport
     // metadata is indexed from the top-left of the HDMI raster.
@@ -178,6 +179,8 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     if (m_dvBridge)
       m_dvBridge->Presented(presented);
     m_dvFrame = false;
+    if (attempted)
+      DVBridgeFrameShown(presented);
     return;
   }
 #endif
@@ -575,6 +578,8 @@ bool CWinSystemGbmGLESContext::DVBridgeBeginRejected(const char* stage)
 
 bool CWinSystemGbmGLESContext::BeginDVBridge()
 {
+  if (NativeDVOutputDisabled())
+    return DVBridgeBeginRejected("disabled-until-kodi-restarts");
   if (m_nWidth != 3840 || m_nHeight != 2160 || GetOutputBitDepth() != 8 ||
       m_renderableType != EGL_OPENGL_ES3_BIT)
     return DVBridgeBeginRejected("output-mode-depth-or-gles3");
@@ -628,6 +633,7 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
 bool CWinSystemGbmGLESContext::EndDVBridge()
 {
   m_dvFrame = false;
+  m_dvFailedFrames = 0;
   // Never reset Kodi's ordinary HDR GUI compositor unless we owned DV output.
   if (!m_dvState.Captured())
     return true;
@@ -656,6 +662,30 @@ bool CWinSystemGbmGLESContext::EndDVBridge()
   SetGuiCompositing(0);
   CLog::Log(LOGDEBUG, "DVBridge: ordinary display state restored");
   return true;
+}
+
+void CWinSystemGbmGLESContext::DVBridgeFrameShown(bool shown)
+{
+  // Give up only on a sustained failure: 24 frames in a row that could not be shown, over at
+  // least two seconds, so that a short hiccup (start, seek) never disables native output.
+  constexpr unsigned int minFailedFrames = 24;
+  constexpr auto minFailureTime = std::chrono::seconds(2);
+  if (shown)
+  {
+    m_dvFailedFrames = 0;
+    return;
+  }
+  const auto now = std::chrono::steady_clock::now();
+  if (m_dvFailedFrames++ == 0)
+    m_dvFirstFailedFrame = now;
+  if (NativeDVOutputDisabled() || m_dvFailedFrames < minFailedFrames ||
+      now - m_dvFirstFailedFrame < minFailureTime)
+    return;
+  m_dvFailedFrames = 0;
+  DisableNativeDVOutput("Dolby Vision frames could not be shown for two seconds");
+  // Restore the ordinary output now; the renderer is reconfigured with the next picture.
+  if (m_dvState.Captured())
+    EndDVBridge();
 }
 
 bool CWinSystemGbmGLESContext::DestroyWindowSystem()
