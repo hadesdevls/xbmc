@@ -348,13 +348,18 @@ bool PAPlayer::QueueNextFileEx(const CFileItem &file, bool fadeIn)
     starttime = 0; // No resume point
   }
 
-  if (!si->m_decoder.Create(file, si->m_startOffset, m_preferredAudioStream))
+  if (!si->m_decoder.Create(file, si->m_startOffset, m_preferredAudioStream, &m_abortReads))
   {
     CLog::Log(LOGWARNING, "PAPlayer::QueueNextFileEx - Failed to create the decoder");
 
-    // advance playlist
-    AdvancePlaylistOnError(*si->m_fileItem);
-    m_callback.OnQueueNextItem();
+    // advance playlist (Hades: not when the player closes, which ended the decoder's reads)
+    if (!m_abortReads)
+    {
+      AdvancePlaylistOnError(*si->m_fileItem);
+      m_callback.OnQueueNextItem();
+    }
+    else
+      CLog::Log(LOGINFO, "PAPlayer::QueueNextFileEx - Opening given up: the player closes");
 
     delete si;
     return false;
@@ -372,9 +377,14 @@ bool PAPlayer::QueueNextFileEx(const CFileItem &file, bool fadeIn)
       CLog::Log(LOGINFO, "PAPlayer::QueueNextFileEx - Error reading samples");
 
       si->m_decoder.Destroy();
-      // advance playlist
-      AdvancePlaylistOnError(*si->m_fileItem);
-      m_callback.OnQueueNextItem();
+      // advance playlist (Hades: not when the player closes, which ended the decoder's reads)
+      if (!m_abortReads)
+      {
+        AdvancePlaylistOnError(*si->m_fileItem);
+        m_callback.OnQueueNextItem();
+      }
+      else
+        CLog::Log(LOGINFO, "PAPlayer::QueueNextFileEx - Opening given up: the player closes");
       delete si;
       return false;
     }
@@ -558,6 +568,12 @@ inline bool PAPlayer::PrepareStream(StreamInfo *si)
 
 bool PAPlayer::CloseFile(bool reopen)
 {
+  // Hades: first end the reads that wait for their source: the player's thread reads under
+  // m_streamsLock (ProcessStreams()), which SoftStop() and CloseAllStreams() take, and an open
+  // still under way (QueueNextFileEx()) is waited for below. A source that sends nothing (an
+  // AirTunes session without audio yet) would hold the application thread here for minutes.
+  m_abortReads = true;
+
   if (reopen)
     CServiceBroker::GetActiveAE()->KeepConfiguration(3000);
 
@@ -578,6 +594,8 @@ bool PAPlayer::CloseFile(bool reopen)
       lock.lock();
     }
   }
+  // no decoder reads now: the next file of this player reads as usual
+  m_abortReads = false;
   CServiceBroker::GetDataCacheCore().Reset();
   return true;
 }
@@ -718,7 +736,10 @@ inline void PAPlayer::ProcessStreams(double &freeBufferTime)
           si->m_waitOnDrain = false;
         }
         si->m_prepareTriggered = true;
-        m_callback.OnQueueNextItem();
+        // Hades: a stream that ends because the player closes (CloseFile() ended its reads)
+        // queues nothing
+        if (!m_abortReads)
+          m_callback.OnQueueNextItem();
       }
 
       /* remove the stream */

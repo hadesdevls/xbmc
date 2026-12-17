@@ -25,6 +25,8 @@ public:
   ~VideoPlayerCodec() override;
 
   bool Init(const CFileItem &file, unsigned int filecache) override;
+  //! Hades: given to the file stream Init() opens (CDVDInputStreamFile::SetReadAbort())
+  void SetReadAbort(const std::atomic<bool>* abort) override { m_readAbort = abort; }
   bool Seek(int64_t iSeekTime) override;
   int ReadPCM(uint8_t* pBuffer, size_t size, size_t* actualsize) override;
   int ReadRaw(uint8_t **pBuffer, int *bufferSize) override;
@@ -76,6 +78,8 @@ private:
 
   CDVDDemux* m_pDemuxer{nullptr};
   std::shared_ptr<CDVDInputStream> m_pInputStream;
+  //! Hades: SetReadAbort()
+  const std::atomic<bool>* m_readAbort{nullptr};
   std::unique_ptr<CDVDAudioCodec> m_pAudioCodec;
 
   std::string m_strContentType;

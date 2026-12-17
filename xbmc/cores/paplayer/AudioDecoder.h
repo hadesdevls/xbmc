@@ -11,6 +11,7 @@
 #include "threads/CriticalSection.h"
 #include "utils/RingBuffer.h"
 
+#include <atomic>
 #include <cstdint>
 
 struct AudioStreamInfo;
@@ -46,7 +47,14 @@ public:
   CAudioDecoder();
   ~CAudioDecoder();
 
-  bool Create(const CFileItem& file, int64_t seekOffset, int streamIndex);
+  /*!
+   * \param readAbort Hades: the player's flag; a read of the codec that waits for its source ends
+   *                  when it is true (ICodec::SetReadAbort()). It must outlive the decoder.
+   */
+  bool Create(const CFileItem& file,
+              int64_t seekOffset,
+              int streamIndex,
+              const std::atomic<bool>* readAbort = nullptr);
   void Destroy();
 
   int ReadSamples(int numsamples);
