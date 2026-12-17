@@ -50,6 +50,7 @@ enum {
     NOTE_L5_NONE = 262144,
     NOTE_L1_NONE = 524288,
     NOTE_L1_CAPPED = 1048576,
+    NOTE_CLIP = 2097152,
 };
 
 /* Hades: the bridge's own passes that are timed (dvbridge_render_time_passes()), each with a few
@@ -902,7 +903,8 @@ static void map_hdr10plus(struct dvbridge_renderer *r, const struct dvbridge_hdr
 static bool ll_curve_usable(struct dvbridge_renderer *r);
 static bool ll_curve_retry(struct dvbridge_renderer *r, bool ok);
 static void ll_curve_kept(struct dvbridge_renderer *r, bool ok);
-static const struct dvbridge_level1 *level1_noted(struct dvbridge_renderer *r, const void *metadata,
+static const struct dvbridge_level1 *level1_noted(struct dvbridge_renderer *r,
+                                                  const struct dvbridge_hdr10_mapping *m, const void *metadata,
                                                   size_t bytes, struct dvbridge_level1 *level1);
 static bool trim_prepare(struct dvbridge_renderer *r, const struct dvbridge_hdr10_mapping *m,
                          const void *metadata, size_t bytes, struct trim_pass *t);
@@ -1051,6 +1053,7 @@ bool dvbridge_render_take_notes(struct dvbridge_renderer *r, struct dvbridge_ren
     notes->l5_none = r->fresh & NOTE_L5_NONE;
     notes->l1_none = r->fresh & NOTE_L1_NONE;
     notes->l1_capped = r->fresh & NOTE_L1_CAPPED;
+    notes->clip_used = r->fresh & NOTE_CLIP;
     notes->level_skipped = r->fresh & NOTE_LEVEL_SKIPPED;
     notes->bl_depth = r->fresh & NOTE_BL_DEPTH;
     notes->el_depth = r->fresh & NOTE_EL_DEPTH;
@@ -2366,7 +2369,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
         map_to_display(r, &r->ll_mapping, &image.color, &target.color, &ll_color,
                        r->base_transfer == DVBRIDGE_BASE_HLG_TO_PQ
                            ? NULL
-                           : level1_noted(r, metadata, bytes, &level1));
+                           : level1_noted(r, &r->ll_mapping, metadata, bytes, &level1));
         /* Hades: HDR10+ sent as Dolby Vision: a picture whose HDR10+ metadata carry a tone curve that can be used
          * is mapped by it, as an HDR10+ picture adapted to the display is (dvbridge_render_set_hdr10plus()); its
          * level 1, made from the same metadata, is then not what the curve maps from. Anything else as before. */
@@ -2970,10 +2973,13 @@ static const int *gamut_table_size(struct dvbridge_renderer *r)
     return size;
 }
 
-/* Hades: level 1 with level 3 for the mapping of a picture to a display (dvbridge_level1_effective()),
+/* Hades: level 1 with level 3 for the mapping m of a picture to a display (dvbridge_level1_effective()),
  * and the offsets noted for the log, once each in a stream: of the first picture whose offsets are
- * added, and of the first whose offsets 6.1.9 refuses. NULL where the metadata have no level 1. */
-static const struct dvbridge_level1 *level1_noted(struct dvbridge_renderer *r, const void *metadata,
+ * added, and of the first whose offsets 6.1.9 refuses. NULL where the metadata have no level 1.
+ * Hades: ... with the clip trim of level 8 that the mapping takes (dvbridge_level1_clip()), noted for the first
+ * picture that has one. */
+static const struct dvbridge_level1 *level1_noted(struct dvbridge_renderer *r,
+                                                  const struct dvbridge_hdr10_mapping *m, const void *metadata,
                                                   size_t bytes, struct dvbridge_level1 *level1)
 {
     if (!dvbridge_level1_effective(metadata, bytes, level1))
@@ -2982,6 +2988,11 @@ static const struct dvbridge_level1 *level1_noted(struct dvbridge_renderer *r, c
         r->notes.level3 = *level1;
     else if (level1->level3 && !level1->applied && note(r, NOTE_LEVEL3_REFUSED))
         r->notes.level3_not_used = *level1;
+    dvbridge_level1_clip(metadata, bytes, m, level1);
+    if (level1->clip != 0.0f && note(r, NOTE_CLIP)) {
+        r->notes.clip = *level1;
+        r->notes.clip_peak = m->peak;
+    }
     return level1;
 }
 
@@ -3951,7 +3962,7 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     if (r->hdr10_mapping.enabled) {
         struct dvbridge_level1 level1;
         map_to_display(r, &r->hdr10_mapping, &image.color, &target.color, &mapping,
-                       level1_noted(r, metadata, bytes, &level1));
+                       level1_noted(r, &r->hdr10_mapping, metadata, bytes, &level1));
         /* Hades: a plain PQ picture with HDR10+ metadata: guided by them (dvbridge_hdr10plus_map.h) */
         if (plain && !plain->hlg)
             map_hdr10plus(r, &r->hdr10_mapping, &image.color, &mapping, &plain->hdr10plus, false);

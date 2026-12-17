@@ -622,6 +622,21 @@ bool dvbridge_level1_effective(const void *metadata, size_t bytes, struct dvbrid
     return true;
 }
 
+/* Hades: the target of a level 8 block (12-bit PQ): that of the first level 10 block of its index in the same
+ * metadata, or else that of a predefined target display whose peak is published
+ * (dvbridge_trim_l8_preset_nits()); 0 where neither gives one */
+static unsigned l8_target(const AVDOVIMetadata *m, const AVDOVIDmData *e)
+{
+    for (int j = 0; j < m->num_ext_blocks; ++j) {
+        const AVDOVIDmData *t = av_dovi_get_ext(m, j);
+        if (t->level == 10 && t->l10.target_display_index == e->l8.target_display_index &&
+            t->l10.target_max_pq > t->l10.target_min_pq && t->l10.target_max_pq <= 4095)
+            return t->l10.target_max_pq;
+    }
+    const double preset = dvbridge_trim_l8_preset_nits(e->l8.target_display_index);
+    return preset > 0.0 ? dvbridge_trim_pq12(preset) : 0;
+}
+
 bool dvbridge_trim_select(const void *metadata, size_t bytes, float peak, struct dvbridge_trim *out)
 {
     if (!out || !metadata || (uintptr_t)metadata % _Alignof(AVDOVIMetadata) ||
@@ -672,16 +687,7 @@ bool dvbridge_trim_select(const void *metadata, size_t bytes, float peak, struct
         const AVDOVIDmData *e = av_dovi_get_ext(m, i);
         if (e->level != 8)
             continue;
-        unsigned target = 0;
-        for (int j = 0; j < m->num_ext_blocks && !target; ++j) {
-            const AVDOVIDmData *t = av_dovi_get_ext(m, j);
-            if (t->level == 10 && t->l10.target_display_index == e->l8.target_display_index &&
-                t->l10.target_max_pq > t->l10.target_min_pq && t->l10.target_max_pq <= 4095)
-                target = t->l10.target_max_pq;
-        }
-        const double preset = dvbridge_trim_l8_preset_nits(e->l8.target_display_index);
-        if (!target && preset > 0.0)
-            target = dvbridge_trim_pq12(preset);
+        const unsigned target = l8_target(m, e);
         if (!target)
             continue; /* a target that neither the metadata nor a published preset gives */
         if (out->blocks < 8)
@@ -719,6 +725,135 @@ bool dvbridge_trim_select(const void *metadata, size_t bytes, float peak, struct
     for (int i = 0; i < 8; ++i)
         out->targets[i] = listed.targets[i];
     return true;
+}
+
+/* Hades: the level 8 blocks whose clip trims a display of the peak `peak` (cd/m2) takes, and the share of each that
+ * it takes, as dvbridge_trims.h says, in metadata of content mapping v4.0 (a level 254 block); targets are compared
+ * as 12-bit PQ codes, as the trims compare them, T the display's:
+ * - the first block for the display's target (to within one code), whole, and no other;
+ * - where none is, a blend of the nearest target below T (Tb) and the nearest above it (Tu):
+ *   (Tu - T) / (Tu - Tb) of the block below and (T - Tb) / (Tu - Tb) of the block above; with no block above, the
+ *   source's peak S (source_max_pq) is the top of the blend and has no clip of its own: (S - T) / (S - Tb) of the
+ *   block below; with no block below, the block above whole.
+ * None (0) where it was not measured: a level 8 block whose target is not known, two blocks of the nearest target
+ * on one side, a source no brighter than the display or than the block above. The blocks taken in block[], their
+ * shares in weight[]; returns how many (0 to 2), and the picture is mapped as without it where none. */
+static int clip_blocks(const AVDOVIMetadata *m, float peak, const AVDOVIDmData *block[2], double weight[2])
+{
+    bool cm40 = false;
+    for (int i = 0; i < m->num_ext_blocks && !cm40; ++i)
+        cm40 = av_dovi_get_ext(m, i)->level == 254;
+    if (!cm40)
+        return 0;
+    const unsigned want = dvbridge_trim_pq12(peak);
+    const AVDOVIDmData *own = NULL, *below = NULL, *above = NULL;
+    unsigned below_target = 0, above_target = 0;
+    bool unknown = false, below_twice = false, above_twice = false;
+    for (int i = 0; i < m->num_ext_blocks; ++i) {
+        const AVDOVIDmData *e = av_dovi_get_ext(m, i);
+        if (e->level != 8)
+            continue;
+        const unsigned target = l8_target(m, e);
+        if (!target) {
+            unknown = true;
+            continue;
+        }
+        const unsigned distance = target > want ? target - want : want - target;
+        if (distance <= 1) {
+            if (!own)
+                own = e;
+        } else if (target < want) {
+            if (!below || target > below_target + 1) {
+                below = e;
+                below_target = target;
+                below_twice = false;
+            } else if (target + 1 >= below_target) {
+                below_twice = true;
+            }
+        } else if (!above || target + 1 < above_target) {
+            above = e;
+            above_target = target;
+            above_twice = false;
+        } else if (target <= above_target + 1) {
+            above_twice = true;
+        }
+    }
+    if (own) {
+        block[0] = own;
+        weight[0] = 1.0;
+        return 1;
+    }
+    if (unknown || below_twice || above_twice)
+        return 0;
+    const double s = av_dovi_get_color(m)->source_max_pq / 4095.0;
+    const double t = want / 4095.0, b = below_target / 4095.0, u = above_target / 4095.0;
+    if (!(s <= 1.0))
+        return 0;
+    if (below && above) {
+        if (!(u < s))
+            return 0;
+        block[0] = below;
+        weight[0] = (u - t) / (u - b);
+        block[1] = above;
+        weight[1] = (t - b) / (u - b);
+        return 2;
+    }
+    if (below) {
+        if (!(t < s))
+            return 0;
+        block[0] = below;
+        weight[0] = (s - t) / (s - b);
+        return 1;
+    }
+    if (above) {
+        if (!(u < s))
+            return 0;
+        block[0] = above;
+        weight[0] = 1.0;
+        return 1;
+    }
+    return 0;
+}
+
+void dvbridge_level1_clip(const void *metadata, size_t bytes, const struct dvbridge_hdr10_mapping *m,
+                          struct dvbridge_level1 *level1)
+{
+    if (!level1)
+        return;
+    level1->clip_code[0] = level1->clip_code[1] = 0;
+    level1->clip_weight[0] = level1->clip_weight[1] = 0.0f;
+    level1->clip = 0.0f;
+    if (!m || !m->trims || !metadata || (uintptr_t)metadata % _Alignof(AVDOVIMetadata) ||
+        !dvbridge_dv_readable(metadata, bytes) || !(m->peak >= 1.0f) || m->peak > 10000.0f)
+        return;
+    const AVDOVIDmData *block[2] = {NULL, NULL};
+    double weight[2] = {0.0, 0.0};
+    const int n = clip_blocks(metadata, m->peak, block, weight);
+    /* one 12-bit PQ code of the scene's peak for each code of a clip trim, by its share */
+    double add = 0.0;
+    int coded = 0;
+    for (int i = 0; i < n; ++i) {
+        const unsigned code = block[i]->l8.clip_trim;
+        /* the one gate of the sign: codes from 2048 up, the side that took the mapping nearer to the decoder's
+         * (dvbridge_trims.h: below 2048 it went further); FFmpeg leaves 0 where a block is too short to carry one
+         * (fewer than 13 bytes) */
+        if (code < DVBRIDGE_TRIM_NEUTRAL || code > 4095)
+            return;
+        coded += code != DVBRIDGE_TRIM_NEUTRAL;
+        add += weight[i] * ((double)code - DVBRIDGE_TRIM_NEUTRAL) / 4095.0;
+    }
+    /* of a blend, the code of one block with the other at 2048, as measured; codes in both were not measured */
+    if (coded > 1)
+        return;
+    /* the peak never past 4095 (a scene already there: none) */
+    const double room = 1.0 - (double)level1->max;
+    if (add == 0.0 || !(room > 0.0))
+        return;
+    for (int i = 0; i < n; ++i) {
+        level1->clip_code[i] = block[i]->l8.clip_trim;
+        level1->clip_weight[i] = (float)weight[i];
+    }
+    level1->clip = (float)(add < room ? add : room);
 }
 
 /* Hades: brighter than mastered (dvbridge_hdr10_mapping::expand), a choice that is not the most faithful, off by
@@ -951,6 +1086,12 @@ void dvbridge_display_mapping(const struct dvbridge_hdr10_mapping *m, const int 
     if (level1 && level1->applied) {
         source->hdr.max_pq_y = level1->max;
         source->hdr.avg_pq_y = level1->avg;
+    }
+    /* Hades: ... and that brightest moved by the clip trim of level 8 where it is taken (dvbridge_level1_clip()):
+     * the curve maps the scene as one whose brightest is there. None: as before, bit for bit. */
+    if (level1 && level1->clip != 0.0f) {
+        const float moved = level1->max + level1->clip;
+        source->hdr.max_pq_y = moved < 1.0f ? moved : 1.0f;
     }
     if (m->source_known)
         source->hdr.prim = (struct pl_raw_primaries){
