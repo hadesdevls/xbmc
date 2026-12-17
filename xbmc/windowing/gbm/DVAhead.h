@@ -9,6 +9,7 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 
 namespace KODI
@@ -73,6 +74,20 @@ namespace GBM
  * aside for the short runs (not for those of MISS_WINDOW): its first frames draw what the warm-up
  * left, and the GPU's clocks are still those of the menus. A GPU that cannot keep up at all still
  * misses its refresh after them.
+ *
+ * Hades: a GPU at the edge of its time misses its refresh now and then, but all along: the same
+ * Quadro RTX 4000 in a laptop held to 35 W (P5, its power cap active), with a profile 8 film of 1 h 48
+ * min at 23.976 Hz in 1.0, had 194 frames shown two periods long in 155 319 (1.25 in 1000; 166 of them
+ * in the 602 of its 648 windows of 10 s without GUI elements), 0 to 3 in a run of 240, so that the rule
+ * of MISS_LATE never called for frames ahead (issue #4). Each came with a frame that took more GPU time
+ * than a refresh period: of its 152 windows without GUI elements with a frame shown late, 121 had a
+ * frame of more than 41.7 ms of GPU time, and of the 450 without, 1. Frames ahead give a frame up to
+ * two periods. So the runs
+ * of MISS_WINDOW frames presented the way that waits are kept for SUSTAIN_RUNS of them (five minutes of
+ * film), each marked where a frame of it missed its refresh and a frame of it (without GUI elements,
+ * TimedWithoutGui()) took more than a refresh period of GPU time; SUSTAIN_HITS marked runs call for
+ * frames ahead (SustainedRuns()). An RTX 4080 SUPER, in every log of it at hand (1.0: 1 142 windows
+ * without GUI elements), had one window with both; its misses come without such frames.
  */
 class CDVAhead
 {
@@ -174,6 +189,7 @@ public:
       m_missLate = 0;
       m_missRuns = 0;
       ForgetQuick();
+      ForgetSustained();
       m_quickAsideMs = START_ASIDE_MS;
     }
     // (the frames of the time set aside after a seek, or after GUI elements went, count for
@@ -206,6 +222,7 @@ public:
         m_missNeeded = true;
         m_missNeededPeriod = periodMs;
         m_quickCalled = true;
+        m_sustainCalled = false;
         return Change::NEEDED;
       }
     }
@@ -213,8 +230,18 @@ public:
     if (++m_missFrames < MISS_WINDOW)
       return Change::NONE;
     const unsigned int lateInRun = m_missLate;
+    const unsigned int overrunsInRun = m_sustainOverruns;
     m_missFrames = 0;
     m_missLate = 0;
+    m_sustainOverruns = 0;
+    // Hades: the run in the last SUSTAIN_RUNS: whether a frame of it missed its refresh and a frame of
+    // it took more GPU time than a refresh period (SustainedRuns())
+    const bool hit = lateInRun >= 1 && overrunsInRun >= 1;
+    m_sustainHits = ((m_sustainHits << 1) | (hit ? 1u : 0u)) & SUSTAIN_MASK;
+    m_sustainLate[m_sustainAt] = lateInRun > 255 ? 255 : static_cast<unsigned char>(lateInRun);
+    m_sustainAt = (m_sustainAt + 1) % SUSTAIN_RUNS;
+    if (m_sustainSeen < SUSTAIN_RUNS)
+      ++m_sustainSeen;
     // the last three runs, the newest in the lowest bit
     m_missRuns = ((m_missRuns << 1) | (lateInRun >= MISS_LATE ? 1u : 0u)) & 0x7u;
     if (lateInRun >= MISS_LATE)
@@ -222,18 +249,55 @@ public:
       m_missLateBefore = m_missLateLast;
       m_missLateLast = lateInRun;
     }
-    if (lateInRun < MISS_LATE || Needed(periodMs))
+    if (Needed(periodMs))
       return Change::NONE;
     const unsigned int runs =
         (m_missRuns & 1u) + ((m_missRuns >> 1) & 1u) + ((m_missRuns >> 2) & 1u);
-    if (runs < MISS_RUNS)
-      return Change::NONE;
-    m_missRuns = 0;
-    m_missNeeded = true;
-    m_missNeededPeriod = periodMs;
-    m_quickCalled = false;
-    return Change::NEEDED;
+    if (lateInRun >= MISS_LATE && runs >= MISS_RUNS)
+    {
+      m_missRuns = 0;
+      m_missNeeded = true;
+      m_missNeededPeriod = periodMs;
+      m_quickCalled = false;
+      m_sustainCalled = false;
+      return Change::NEEDED;
+    }
+    // Hades: ... or misses that a GPU at the edge of its time makes now and then, but all along
+    // (SustainedRuns())
+    if (SustainedHits() >= SUSTAIN_HITS)
+    {
+      m_sustainCalledHits = SustainedHits();
+      m_sustainCalledLate = SustainedLate();
+      m_sustainHits = 0;
+      m_missNeeded = true;
+      m_missNeededPeriod = periodMs;
+      m_quickCalled = false;
+      m_sustainCalled = true;
+      return Change::NEEDED;
+    }
+    return Change::NONE;
   }
+
+  /*!
+   * \brief Hades: the GPU time of a frame of the video playing without GUI elements (as the frames
+   *        that PresentedWaiting() is told of), for SustainedRuns(): whether it took more than a
+   *        refresh period. Where frames are presented the way that waits, such a frame cannot come
+   *        with its refresh.
+   */
+  void TimedWithoutGui(double ms, double periodMs)
+  {
+    if (!(ms > 0.0) || !(periodMs > 0.0) || !SamePeriod(periodMs, m_missPeriod) ||
+        m_missAsideMs > 0.0)
+      return;
+    if (ms > SUSTAIN_OVER * periodMs && m_sustainOverruns < 65535)
+      ++m_sustainOverruns;
+  }
+
+  //! Hades: SustainedRuns() called for it, the last time it was called for, with how many runs of
+  //! the last SUSTAIN_RUNS, and how many frames of them missed their refresh, for the log
+  bool SustainedRuns() const { return m_sustainCalled; }
+  unsigned int SustainedCalledHits() const { return m_sustainCalledHits; }
+  unsigned int SustainedCalledLate() const { return m_sustainCalledLate; }
 
   //! Hades: the frames that missed their refresh in the two runs that called for it last (newest
   //! second), for the log
@@ -361,6 +425,7 @@ public:
     m_missRuns = 0;
     m_missAsideMs = 0.0;
     ForgetQuick();
+    ForgetSustained();
     m_quickAsideMs = START_ASIDE_MS;
     return gone;
   }
@@ -376,6 +441,33 @@ private:
     m_quickFrames = 0;
     m_quickLate = 0;
     m_quickRuns = 0;
+  }
+
+  //! Hades: the runs of SustainedRuns() (with the runs of MISS_WINDOW: a new refresh rate, the end of an
+  //! output; a seek keeps them, as it keeps those)
+  void ForgetSustained()
+  {
+    m_sustainOverruns = 0;
+    m_sustainHits = 0;
+    m_sustainLate.fill(0);
+    m_sustainAt = 0;
+    m_sustainSeen = 0;
+  }
+  //! Hades: of the last SUSTAIN_RUNS runs, those in which a frame missed its refresh and a frame took
+  //! more GPU time than a refresh period, and the frames of the last runs that missed their refresh
+  unsigned int SustainedHits() const
+  {
+    unsigned int n = 0;
+    for (unsigned int bits = m_sustainHits; bits; bits >>= 1)
+      n += bits & 1u;
+    return n;
+  }
+  unsigned int SustainedLate() const
+  {
+    unsigned int n = 0;
+    for (unsigned int i = 0; i < m_sustainSeen; ++i)
+      n += m_sustainLate[i];
+    return n;
   }
 
   static constexpr unsigned int WINDOW = 24; //!< frames of an average (a second of film)
@@ -407,6 +499,17 @@ public:
   //! ... after the first time of a native output or of a refresh rate, which they set aside (as
   //! much as a seek sets aside)
   static constexpr double START_ASIDE_MS = SEEK_ASIDE_MS;
+  //! Hades: SustainedRuns(): the runs of MISS_WINDOW looked at (30: 7200 frames, five minutes of
+  //! film), ...
+  static constexpr unsigned int SUSTAIN_RUNS = 30;
+  static constexpr unsigned int SUSTAIN_MASK = (1u << SUSTAIN_RUNS) - 1u;
+  //! ... those of them in which a frame missed its refresh and a frame took more than SUSTAIN_OVER of
+  //! a refresh period of GPU time, from which frames ahead are called for (replayed, issue #4's film calls
+  //! for it after 42 runs at the median, seven minutes; an RTX 4080 Laptop GPU with three such runs in
+  //! two and a half minutes, and a few more where its GUI was over the video, does not at 7, as no RTX
+  //! 4080 SUPER or RTX 5090 log does)
+  static constexpr unsigned int SUSTAIN_HITS = 7;
+  static constexpr double SUSTAIN_OVER = 1.0;
 
 private:
 
@@ -443,6 +546,13 @@ private:
   unsigned int m_quickLateLast = 0;
   bool m_quickCalled = false;
   double m_quickAsideMs = START_ASIDE_MS; //!< of the start of an output or of a refresh rate
+  // Hades: SustainedRuns()
+  unsigned int m_sustainOverruns = 0; //!< frames of the run being counted over a period of GPU time
+  unsigned int m_sustainHits = 0; //!< the last SUSTAIN_RUNS runs, the newest in the lowest bit
+  std::array<unsigned char, SUSTAIN_RUNS> m_sustainLate{}; //!< ... the frames of each that were late
+  unsigned int m_sustainAt = 0, m_sustainSeen = 0;
+  bool m_sustainCalled = false;
+  unsigned int m_sustainCalledHits = 0, m_sustainCalledLate = 0;
 };
 
 } // namespace GBM
