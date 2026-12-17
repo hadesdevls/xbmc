@@ -393,13 +393,9 @@ bool CPythonInvoker::execute(const std::string& script, std::vector<std::wstring
     onError(exceptionType, exceptionValue, exceptionTraceback);
   }
 
+  // also when running the script failed with an exception: the threads it started end first,
+  // and onExecutionDone() takes the GIL again
   std::unique_lock lock(m_critical);
-  // no need to do anything else because the script has already stopped
-  if (failed)
-  {
-    setState(stateToSet);
-    return true;
-  }
 
   if (m_threadState)
   {
