@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include "LibInputPointerAxis.h"
+
 #include <libinput.h>
 
 struct pos
@@ -29,4 +31,7 @@ public:
 
 private:
   struct pos m_pos = { 0, 0 };
+  // (Hades: the fraction of a pixel of each report, carried to the next one)
+  CPointerAxis m_axisX;
+  CPointerAxis m_axisY;
 };
