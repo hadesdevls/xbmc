@@ -32,6 +32,24 @@ TEST(TestPlaybackMode, Describe)
   EXPECT_EQ("HLG", DescribePlaybackMode({"", "hlg", "", ""}));
 }
 
+// the word between two formats is a string of the interface (core #62262): its translation decides the order
+TEST(TestPlaybackMode, BetweenTwoFormats)
+{
+  const PlaybackModeInfo dvAsHdr10{"dolbyvision", "hdr10", "FEL", "3840x2160 @ 23.976 Hz"};
+  EXPECT_EQ("de Dolby Vision a HDR10, 3840x2160 @ 23.976 Hz", DescribePlaybackMode(dvAsHdr10, "de {0} a {1}"));
+  EXPECT_EQ("HDR10 (Dolby Vision)", DescribePlaybackMode({"dolbyvision", "hdr10", "", ""}, "{1} ({0})"));
+  // a translation without either placeholder: the English form, never a text without a format
+  EXPECT_EQ("Dolby Vision to HDR10", DescribePlaybackMode({"dolbyvision", "hdr10", "", ""}, "de a"));
+  EXPECT_EQ("Dolby Vision to HDR10", DescribePlaybackMode({"dolbyvision", "hdr10", "", ""}, "{0} y"));
+  // one format only: the template is not used
+  EXPECT_EQ("HDR10", DescribePlaybackMode({"hdr10", "hdr10", "", ""}, "de {0} a {1}"));
+  // the announcer passes it on
+  CPlaybackModeAnnouncer a;
+  EXPECT_EQ("", a.Update(0, true, 1, dvAsHdr10, "de {0} a {1}"));
+  EXPECT_EQ("de Dolby Vision a HDR10, 3840x2160 @ 23.976 Hz",
+            a.Update(CPlaybackModeAnnouncer::SETTLE_MS, true, 1, dvAsHdr10, "de {0} a {1}"));
+}
+
 // the notice is written in plain characters, as the public texts of the project: commas and a word
 // between the parts, never a middle dot, an arrow or any other character outside ASCII
 TEST(TestPlaybackMode, PlainCharacters)
