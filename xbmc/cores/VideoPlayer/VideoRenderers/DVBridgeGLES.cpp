@@ -536,6 +536,7 @@ constexpr const char* NOT_MAPPED = "an HDR10 or HLG picture could not be mapped 
 
 bool CDVBridgeGLES::Fail(const char* stage)
 {
+  m_lastFailure = stage ? stage : "";
   const auto now = std::chrono::duration_cast<std::chrono::milliseconds>(
       std::chrono::steady_clock::now().time_since_epoch()).count();
   if (m_failures.Record(now))

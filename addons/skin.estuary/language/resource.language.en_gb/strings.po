@@ -7273,3 +7273,13 @@ msgstr ""
 msgctxt "#55841"
 msgid "This Dolby Vision video was stopped: its picture could not be rebuilt on this output, and without that its colours would be wrong. The details are in the log."
 msgstr ""
+
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+msgctxt "#55842"
+msgid "This Dolby Vision video was stopped: this output did not take the signal its rebuilt picture needs, and without that its colours would be wrong. The details are in the log."
+msgstr ""
+
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+msgctxt "#55843"
+msgid "This Dolby Vision video was stopped: this graphics driver cannot run what rebuilds its picture, and without that its colours would be wrong. The details are in the log."
+msgstr ""

@@ -4562,10 +4562,10 @@ bool DVBRIDGE::WantsConversion(const VideoPicture* picture, int toneMapMethod)
                                   : window->SupportsDVConversion());
 }
 
-void DVBRIDGE::ConversionFailed(const char* reason)
+void DVBRIDGE::ConversionFailed(const char* reason, ConversionGiveUpCause cause)
 {
   if (auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
-    window->DisableDVConversion(reason);
+    window->DisableDVConversion(reason, cause);
 }
 
 bool DVBRIDGE::ConversionWithheld()
@@ -5411,11 +5411,13 @@ void CWinSystemGbmGLESContext::ProbeOutputDepth()
   PublishDVInfo(true);
 }
 
-void CWinSystemGbmGLESContext::DisableDVConversion(const char* reason)
+void CWinSystemGbmGLESContext::DisableDVConversion(const char* reason,
+                                                   DVBRIDGE::ConversionGiveUpCause cause)
 {
   // Hades: a base layer that is no picture by itself (profile 5, 10 and 20 with compatibility 0) or
   // whose kind is not known is never played as Kodi plays it, in false colours: the bridge stays,
-  // the renderer draws nothing of the base layer, and the video stops, once (ConversionGivenUpOf())
+  // the renderer draws nothing of the base layer, and the video stops, once (ConversionGivenUpOf()),
+  // saying why in the line and in the notification (DVBRIDGE::ConversionGiveUpCause)
   const int profile = g_dvStreamProfile;
   const int compatibility = g_dvStreamCompatibility;
   if (DVBRIDGE::ConversionGivenUpOf(profile, compatibility) == DVBRIDGE::ConversionGivenUp::STOPPED)
@@ -5423,12 +5425,15 @@ void CWinSystemGbmGLESContext::DisableDVConversion(const char* reason)
     if (!m_dvConvertWithheld.exchange(true))
     {
       CLog::Log(LOGERROR,
-                "DVBridge: Dolby Vision is not reconstructed in this video ({}), and its base layer "
-                "is no picture by itself (profile {}, base layer compatibility {}): it is not "
-                "played as Kodi plays it, in the wrong colours; the video stops, its place kept",
-                reason, profile, compatibility);
+                "DVBridge: Dolby Vision is not reconstructed in this video: {} ({}); its base "
+                "layer is no picture by itself (profile {}, base layer compatibility {}): it is "
+                "not played as Kodi plays it, in the wrong colours; the video stops, its place "
+                "kept",
+                DVBRIDGE::ConversionGiveUpCauseText(cause), reason, profile, compatibility);
+      const DVBRIDGE::ConversionStoppedText text = DVBRIDGE::ConversionStoppedTextOf(cause);
       CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Error, "Dolby Vision",
-                                            CGUIUtils::GetHadesString(63841, 55841), 15000);
+                                            CGUIUtils::GetHadesString(text.kodi, text.estuary),
+                                            15000);
       CServiceBroker::GetAppMessenger()->PostMsg(TMSG_MEDIA_STOP);
     }
     return;
@@ -5445,7 +5450,7 @@ void CWinSystemGbmGLESContext::RefuseDVConversionHdr10(const char* reason)
   // (rebuilt for SDR only where the bridge can map to SDR: OpenGL ES 3, as DVConversionToSdrChosen())
   if (m_renderableType != EGL_OPENGL_ES3_BIT || m_dvConvertDisabled)
   {
-    DisableDVConversion(reason);
+    DisableDVConversion(reason, DVBRIDGE::ConversionGiveUpCause::OUTPUT);
     return;
   }
   if (!m_dvConvertHdr10Refused.exchange(true))
@@ -6065,6 +6070,8 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
                                                  uintptr_t epoch,
                                                  bool showsBase)
 {
+  // (Hades: what this picture ran into, where it is not drawn rebuilt: DVConversionWhy())
+  m_dvConvertWhy.clear();
   // Hades: a picture of a 3D video, a view at a time (RenderStereoParts()): each view is a picture of its own
   // there, without an enhancement layer (a 3D one has none); the textures of the views are let go with the
   // first picture of another video
@@ -6104,7 +6111,19 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   if (target != static_cast<GLint>(KODI::RENDERING::OutputFramebuffer()))
     return DVBRIDGE::CONVERSION_NOT_ASKED;
   if (!ConversionBridge(true))
+  {
+    // Hades: the bridge cannot be set up on this graphics driver (InitializeConversion(): its
+    // OpenGL ES, libplacebo, its renderer or its copier): no picture of this video can be rebuilt.
+    // Where its base layer is no picture by itself, the video stops now, saying so
+    // (DisableDVConversion()), not after two seconds of film of nothing; where it is a picture, the
+    // renderer shows it meanwhile and gives the bridge up as before
+    m_dvConvertWhy = "the bridge could not be set up: " +
+                     (m_dvConvertBridge ? m_dvConvertBridge->LastFailure() : std::string());
+    if (DVBRIDGE::ConversionGivenUpOf(g_dvStreamProfile, g_dvStreamCompatibility) ==
+        DVBRIDGE::ConversionGivenUp::STOPPED)
+      DisableDVConversion(m_dvConvertWhy.c_str(), DVBRIDGE::ConversionGiveUpCause::GPU);
     return -1;
+  }
   // Hades: the GPU time of its passes (ConversionPassTimes()), and the state that says whether the
   // times of the GPU are to be trusted, which no other timer reads in this way of drawing
   ConversionPassTimes(false);
@@ -6155,6 +6174,10 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
       ConvTimerMark(false);
     // (Hades: nothing reconstructed in this frame, for the player information)
     m_dvConvertBridge->ConversionNotShown();
+    if (reconstructed)
+      m_dvConvertWhy = "its copy into the window failed";
+    else
+      m_dvConvertWhy = "the bridge did not rebuild it: " + m_dvConvertBridge->LastFailure();
     return -1;
   }
   // Hades: a new picture, as it turned out to be drawn (with the residual of its layer or not), timed and committed
@@ -6197,6 +6220,9 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
       m_dvConvertMapping.target != DVBRIDGE_HDR10_TARGET_SDR &&
       m_outDepth.compare_exchange_strong(expected, DVDepth::PENDING))
     m_outDepthWaits = 0;
+  if (!reconstructed)
+    m_dvConvertWhy = "the bridge did not rebuild it, the last picture rebuilt shown instead: " +
+                     m_dvConvertBridge->LastFailure();
   return reconstructed ? 1 : 0;
 }
 

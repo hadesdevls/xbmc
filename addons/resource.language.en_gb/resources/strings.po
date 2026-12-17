@@ -29396,3 +29396,18 @@ msgstr ""
 msgctxt "#63841"
 msgid "This Dolby Vision video was stopped: its picture could not be rebuilt on this output, and without that its colours would be wrong. The details are in the log."
 msgstr ""
+
+#. Hades: notification when the reconstruction of a Dolby Vision video whose base layer is no picture by itself
+#. is given up because the output did not take the signal of the picture rebuilt for it, and it cannot be rebuilt
+#. for what the output takes: the video stops (the details are in the log); translated in Estuary (#55842)
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+msgctxt "#63842"
+msgid "This Dolby Vision video was stopped: this output did not take the signal its rebuilt picture needs, and without that its colours would be wrong. The details are in the log."
+msgstr ""
+
+#. Hades: ... because the bridge that rebuilds it cannot be set up on this graphics driver; translated in
+#. Estuary (#55843)
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+msgctxt "#63843"
+msgid "This Dolby Vision video was stopped: this graphics driver cannot run what rebuilds its picture, and without that its colours would be wrong. The details are in the log."
+msgstr ""

@@ -1487,6 +1487,56 @@ constexpr bool ConversionDrawsWhole(bool field, bool baseIsPicture)
   return !field || !baseIsPicture;
 }
 
+//! Hades: why the reconstruction of a Dolby Vision stream is given up in a video (ConversionFailed())
+enum class ConversionGiveUpCause
+{
+  //! two seconds of film of pictures that the bridge did not rebuild (CLinuxRendererGLES::Render(),
+  //! ConversionGiveUpCount); the line names what the last one ran into
+  PICTURES,
+  //! the output did not take the signalling of the picture rebuilt for it, and it cannot be rebuilt
+  //! for what the output takes (Configure(), the decoder after ConversionHdr10Refused())
+  OUTPUT,
+  //! the bridge cannot be set up on this graphics driver (CDVBridgeGLES::InitializeConversion()):
+  //! no picture of the video can be rebuilt
+  GPU,
+};
+
+//! Hades: ... said in the line of kodi.log
+constexpr const char* ConversionGiveUpCauseText(ConversionGiveUpCause cause)
+{
+  switch (cause)
+  {
+    case ConversionGiveUpCause::OUTPUT:
+      return "the output did not take the signalling of the picture rebuilt for it";
+    case ConversionGiveUpCause::GPU:
+      return "the bridge cannot be set up on this graphics driver";
+    case ConversionGiveUpCause::PICTURES:
+      break;
+  }
+  return "its pictures could not be rebuilt for two seconds of film";
+}
+
+//! Hades: the notification of a video stopped for that cause (ConversionGivenUpOf()): Kodi's string
+//! and Estuary's, each saying the cause
+struct ConversionStoppedText
+{
+  int kodi;
+  int estuary;
+};
+constexpr ConversionStoppedText ConversionStoppedTextOf(ConversionGiveUpCause cause)
+{
+  switch (cause)
+  {
+    case ConversionGiveUpCause::OUTPUT:
+      return {63842, 55842};
+    case ConversionGiveUpCause::GPU:
+      return {63843, 55843};
+    case ConversionGiveUpCause::PICTURES:
+      break;
+  }
+  return {63841, 55841};
+}
+
 //! Hades: what the picture of a Dolby Vision stream that is not sent natively is reconstructed for
 enum class ConversionTarget
 {
@@ -1791,8 +1841,9 @@ bool Stereo3DAsSdrOf(const CDVDStreamInfo& stream);
 //! tone mapping method of its video now: SdrConversionHolds()).
 bool WantsConversion(const VideoPicture* picture, int toneMapMethod);
 //! Such pictures could not be shown (the renderer says so): not tried again in this video. Hades:
-//! where the base layer is no picture by itself, the video stops instead (ConversionGivenUpOf()).
-void ConversionFailed(const char* reason);
+//! where the base layer is no picture by itself, the video stops instead (ConversionGivenUpOf()),
+//! saying why (cause).
+void ConversionFailed(const char* reason, ConversionGiveUpCause cause);
 //! Hades: ... it was given up in this video where its base layer is no picture by itself: the video
 //! is stopping, and no renderer draws that base layer meanwhile (CLinuxRendererGLES::Render())
 bool ConversionWithheld();

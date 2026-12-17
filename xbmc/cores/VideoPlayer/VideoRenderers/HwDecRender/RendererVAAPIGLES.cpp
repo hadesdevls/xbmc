@@ -413,6 +413,9 @@ int CRendererVAAPIGLES::RenderHdr10Tunnel(int idx)
 
 int CRendererVAAPIGLES::RenderDVConversion(int idx)
 {
+  // (Hades: what the line says where the reconstruction is given up, until the window has the
+  // picture: CLinuxRendererGLES::DVConversionFailure())
+  m_dvConvertWhy = "its VAAPI surface could not be given to the bridge";
   if (!m_isVAAPIBuffer || m_textureTarget != GL_TEXTURE_2D || m_renderOrientation != 0)
     return -1;
   auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
@@ -434,6 +437,7 @@ int CRendererVAAPIGLES::RenderDVConversion(int idx)
   // A picture without a time has no enhancement picture either (they are paired by it)
   const bool timed = buffer.doviPts != DVD_NOPTS_VALUE;
   layer.pts = timed ? buffer.doviPts : 0.0;
+  m_dvConvertWhy = nullptr;
   return window->RenderDVConversion(layer, timed ? buffer.doviEnhancement.get() : nullptr,
                                     buffer.doviMetadata, m_sourceRect, m_destRect,
                                     buffer.doviSerial, timed && buffer.doviLayerNotDecoded,

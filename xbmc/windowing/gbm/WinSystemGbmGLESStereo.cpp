@@ -273,6 +273,9 @@ int CWinSystemGbmGLESContext::RenderStereoParts(
             "3D video: a view of a {}x{} picture could not be copied for the bridge ({}x{} at "
             "{},{}; glCopyImageSubData): this picture is not drawn by it",
             layer.width, layer.height, part.width, part.height, parts[i].x, parts[i].y);
+      // (Hades: for the line where the reconstruction of the video is given up: DVConversionWhy())
+      m_dvConvertWhy = "a view of its 3D picture could not be copied for the bridge "
+                       "(glCopyImageSubData)";
       result = -1;
       break;
     }
