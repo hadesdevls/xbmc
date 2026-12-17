@@ -1217,6 +1217,19 @@
 						<param name="width" value="530"/>
 						<param name="height" value="32"/>
 					</include>
+					<!-- Hades: the content type that the AVI InfoFrame tells the display (hades.out.content,
+					     CONTENT_TYPE::RowValue()), what a TV with Filmmaker Mode Auto Start goes by; where the connector
+					     has "content type" -->
+					<include content="HadesPanelRow">
+						<param name="name" value="$ADDON[skin.estuary 54544]"/>
+						<param name="value" value="$VAR[HadesOutContentVar]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.content))"/>
+						<param name="font" value="font10"/>
+						<param name="valuewidth" value="330"/>
+						<param name="namewidth" value="200"/>
+						<param name="width" value="530"/>
+						<param name="height" value="32"/>
+					</include>
 					<include content="HadesPanelRow">
 						<param name="namewidth" value="150"/>
 						<param name="valuewidth" value="380"/>
