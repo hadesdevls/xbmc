@@ -927,6 +927,8 @@
 	     "upto", at most that many, the driver chooses; "driver", the driver chooses. Hades: "link",
 	     exactly that many in that format, as i915 and amdgpu said of HDR output, and at 8 bits why) -->
 	<variable name="HadesOutDepthVar">
+		<!-- Hades: native Dolby Vision, 8-bit RGB that carries its 12-bit picture (the Transport row) -->
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),dv)">$LOCALIZE[32428]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),link) + String.IsEqual(Window(Home).Property(hades.out.depthwhy),setting)">$INFO[Window(Home).Property(hades.out.depth)] bits, $INFO[Window(Home).Property(hades.out.linkformat)] ($LOCALIZE[31985])</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),link) + String.IsEqual(Window(Home).Property(hades.out.depthwhy),link)">$INFO[Window(Home).Property(hades.out.depth)] bits, $INFO[Window(Home).Property(hades.out.linkformat)] ($LOCALIZE[31984])</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),link)">$INFO[Window(Home).Property(hades.out.depth)] bits, $INFO[Window(Home).Property(hades.out.linkformat)] ($LOCALIZE[31986])</value>
