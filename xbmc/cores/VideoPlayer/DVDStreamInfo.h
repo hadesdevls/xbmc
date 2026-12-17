@@ -73,6 +73,10 @@ public:
   //! from codec, extradata and interlaced.
   bool progressive;
   std::string_view progressiveReason; //!< for the log
+  //! Hades: progressive by what the picture timing of its first access units said
+  //! (CDemuxStreamVideo::progressiveByTiming): native Dolby Vision output does not take it
+  //! (CVideoPlayer::OpenVideoStream())
+  bool progressiveByTiming;
   int height; // height of the stream reported by the demuxer
   int width; // width of the stream reported by the demuxer
   double aspect; // display aspect as reported by demuxer

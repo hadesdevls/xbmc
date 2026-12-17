@@ -5938,6 +5938,18 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
     DVBRIDGE::VideoStreamOpened(hint);
     nativeDV = DVBRIDGE::WantsNativeOutputMode(hint);
     m_renderManager.SetNativeDVStream(nativeDV);
+    // Hades: native Dolby Vision output keeps the cadence it always had: a stream that is
+    // progressive only by the picture timing of its first access units is not so for it
+    // (CDemuxStreamVideo::progressiveByTiming)
+    if (nativeDV && hint.progressiveByTiming)
+    {
+      hint.progressive = false;
+      hint.progressiveByTiming = false;
+      hint.progressiveReason = "HEVC: frame_field_info_present_flag is 1; the picture timing of "
+                               "its first access units is not taken for native Dolby Vision "
+                               "output, which keeps the cadence it always had";
+      CLog::Log(LOGINFO, "CVideoPlayer::OpenVideoStream - {}", hint.progressiveReason);
+    }
     if (!nativeDV && hint.dovi.dv_profile != 0)
       DVBRIDGE::DolbyVisionWithoutNativeOutput(hint);
     // Hades: a video played in a window (a video screensaver, a skin's video control) gets no

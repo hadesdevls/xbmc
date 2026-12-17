@@ -57,6 +57,7 @@ void CDVDStreamInfo::Clear()
   codedFpsScale = 0;
   progressive = false;
   progressiveReason = {};
+  progressiveByTiming = false;
   height   = 0;
   width    = 0;
   aspect   = 0.0;
@@ -249,6 +250,7 @@ void CDVDStreamInfo::Assign(const CDVDStreamInfo& right, bool withextradata)
   codedFpsScale = right.codedFpsScale;
   progressive = right.progressive;
   progressiveReason = right.progressiveReason;
+  progressiveByTiming = right.progressiveByTiming;
   height   = right.height;
   width    = right.width;
   aspect   = right.aspect;
@@ -338,6 +340,7 @@ void CDVDStreamInfo::Assign(const CDemuxStream& right, bool withextradata)
     // from the demuxer's extradata even when it is not copied: the value describes the stream
     // (Hades: a film put back together from its fields, decoded before playback, is shown in
     // whole pictures at its own rate for the whole stream: FieldCadence.h)
+    progressiveByTiming = false;
     if (filmCadence != KODI::FIELDCADENCE::Cadence::UNKNOWN)
     {
       progressive = true;
@@ -355,6 +358,15 @@ void CDVDStreamInfo::Assign(const CDemuxStream& right, bool withextradata)
           right.codec, right.extraData.GetData(), right.extraData.GetSize());
       progressive = scan.progressive;
       progressiveReason = scan.reason;
+      // (Hades: what only the picture timing could bar, its first access units showed not to)
+      if (!scan.progressive && scan.byPictureTiming && stream->progressiveByTiming)
+      {
+        progressive = true;
+        progressiveByTiming = true;
+        progressiveReason = "HEVC: frame_field_info_present_flag is 1, and the picture timing of "
+                            "its first access units, read before playback, says whole progressive "
+                            "pictures";
+      }
     }
     height    = stream->iHeight;
     width     = stream->iWidth;
