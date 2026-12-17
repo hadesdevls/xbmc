@@ -141,7 +141,8 @@ public:
     return m_dolbyVideo.valid && m_dolbyVideo.lowLatency;
   }
   //! Dolby Vision Low-Latency only: a version 2 block of 12 bytes or more without the Standard
-  //! interface, what a TV input in its game mode advertises.
+  //! interface. A TV input in its game mode advertises it (LG with Quick Frame Transport), and so
+  //! does a display that has only the low-latency (player-led) form, whatever its settings.
   bool SupportsLowLatencyDolbyVisionOnly() const
   {
     return m_dolbyVideo.valid && !m_dolbyVideo.standard && m_dolbyVideo.version == 2 &&

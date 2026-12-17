@@ -1460,7 +1460,8 @@ void CWinSystemGbm::DVStreamWithoutNativeOutput()
   if (m_dvLowLatencyTold.exchange(generation) == generation)
     return;
   CLog::Log(LOGINFO, "DVBridge: the display offers Dolby Vision Low-Latency only (a TV input in its "
-                     "game mode); the user is told how to get native Dolby Vision");
+                     "game mode, or a display that has no other form); the user is told why, and "
+                     "what to turn off where game settings cause it");
   CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Warning, "Dolby Vision",
                                         CGUIUtils::GetHadesString(39999, 31689), 15000);
 }
