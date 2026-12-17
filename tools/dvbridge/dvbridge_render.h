@@ -253,7 +253,10 @@ int dvbridge_render_step(const struct dvbridge_renderer *renderer);
  * is resampled with the filters that levels 1 and 2 change (libplacebo-9940), and without the
  * residual only level 3 changes anything, the upscaler of the composed planes: 0x9. Hades: with the
  * source transport (its last picture went out so), which scales up no composed plane, level 3
- * changes nothing: 0x7 with the residual, 0x1 without. */
+ * changes nothing: 0x7 with the residual, 0x1 without. Hades: but a picture scaled to the screen,
+ * which the source transport scales in the composer's representation (more GPU time than
+ * converted), goes out converted from level 1 on, as earlier builds sent it, and level 3 scales it
+ * up bilinearly there: 0xf with the residual, 0xb without, at every level it is drawn at. */
 unsigned int dvbridge_render_step_levels(const struct dvbridge_renderer *renderer, bool residual);
 /* Hades: whether the renderer composes the picture as ETSI GS CCM 001 does (see
  * dvbridge_render_use_ccm_composer()) */
