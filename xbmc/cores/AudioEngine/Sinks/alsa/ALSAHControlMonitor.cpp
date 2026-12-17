@@ -51,12 +51,30 @@ bool CALSAHControlMonitor::Add(const std::string& ctlHandleName,
 
   snd_hctl_elem_set_callback(elem, HCTLCallback);
 
+  // Hades: an ELD as the listing of the outputs reads it (CAESinkALSA::EnumerateDevice() adds it
+  // right before it reads it), for whether a change of it while the display is reset leaves it as
+  // it was (EldNow())
+  if (name == "ELD")
+  {
+    snd_hctl_elem_set_callback_private(elem, this);
+    Eld eld;
+    eld.readable = ReadEld(elem, eld.listed);
+    eld.now = eld.listed;
+    std::unique_lock lock(m_eldLock);
+    m_elds[ctlHandleName + "/" + std::to_string(device)] = std::move(eld);
+  }
+
   return true;
 }
 
 void CALSAHControlMonitor::Clear()
 {
   Stop();
+
+  {
+    std::unique_lock lock(m_eldLock);
+    m_elds.clear();
+  }
 
   for (std::map<std::string, CTLHandle>::iterator it = m_ctlHandles.begin();
        it != m_ctlHandles.end(); ++it)
@@ -116,9 +134,31 @@ int CALSAHControlMonitor::HCTLCallback(snd_hctl_elem_t *elem, unsigned int mask)
     snd_ctl_t* ctl = hctl ? snd_hctl_ctl(hctl) : nullptr;
     const char* card = ctl ? snd_ctl_name(ctl) : nullptr;
     const char* name = snd_hctl_elem_get_name(elem);
+    auto* monitor = static_cast<CALSAHControlMonitor*>(snd_hctl_elem_get_callback_private(elem));
+    if (monitor && name && std::string(name) == "ELD")
+    {
+      // Hades: an ELD (what the display says of its audio): its bytes now, and whether every ELD
+      // is as the last listing of the outputs read it. The audio engine lists the outputs again
+      // for it, except where it changed while the display was reset and is back as it was listed
+      // (ActiveAESuspendedChanges.h): a change of display mode clears the ELD and sets it again
+      std::vector<uint8_t> bytes;
+      const bool read = ReadEld(elem, bytes);
+      const bool asListed = monitor->EldNow(EldKey(elem), read, bytes);
+      CLog::Log(LOGINFO,
+                "CALSAHControlMonitor - the control \"ELD\" (device {}) of {} changed (what the "
+                "display says of its audio): {}; {}",
+                snd_hctl_elem_get_device(elem), card ? card : "?",
+                !read           ? std::string("it cannot be read")
+                : bytes.empty() ? std::string("empty (no display, or its audio data away)")
+                                : std::to_string(bytes.size()) + " bytes",
+                asListed ? "every ELD is as the outputs were listed"
+                         : "an ELD is not as the outputs were listed");
+      CServiceBroker::GetActiveAE()->EldChange(asListed);
+      return 0;
+    }
     CLog::Log(LOGINFO,
-              "CALSAHControlMonitor - the control \"{}\" (device {}) of {} changed (for an ELD: "
-              "what the display says of its audio): the outputs are listed again",
+              "CALSAHControlMonitor - the control \"{}\" (device {}) of {} changed: the outputs "
+              "are listed again",
               name ? name : "?", snd_hctl_elem_get_device(elem), card ? card : "?");
 
     /*
@@ -129,6 +169,52 @@ int CALSAHControlMonitor::HCTLCallback(snd_hctl_elem_t *elem, unsigned int mask)
   }
 
   return 0;
+}
+
+bool CALSAHControlMonitor::ReadEld(snd_hctl_elem_t* elem, std::vector<uint8_t>& bytes)
+{
+  // (as CAESinkALSA::GetELD() reads it)
+  bytes.clear();
+  snd_ctl_elem_info_t* info;
+  snd_ctl_elem_info_alloca(&info);
+  if (snd_hctl_elem_info(elem, info) < 0 || !snd_ctl_elem_info_is_readable(info) ||
+      snd_ctl_elem_info_get_type(info) != SND_CTL_ELEM_TYPE_BYTES)
+    return false;
+  snd_ctl_elem_value_t* value;
+  snd_ctl_elem_value_alloca(&value);
+  if (snd_hctl_elem_read(elem, value) < 0)
+    return false;
+  const unsigned int count = snd_ctl_elem_info_get_count(info);
+  const auto* data = static_cast<const uint8_t*>(snd_ctl_elem_value_get_bytes(value));
+  if (count && data)
+    bytes.assign(data, data + count);
+  return true;
+}
+
+std::string CALSAHControlMonitor::EldKey(snd_hctl_elem_t* elem)
+{
+  snd_hctl_t* hctl = snd_hctl_elem_get_hctl(elem);
+  snd_ctl_t* ctl = hctl ? snd_hctl_ctl(hctl) : nullptr;
+  const char* card = ctl ? snd_ctl_name(ctl) : nullptr;
+  return std::string(card ? card : "?") + "/" + std::to_string(snd_hctl_elem_get_device(elem));
+}
+
+bool CALSAHControlMonitor::EldNow(const std::string& key,
+                                  bool read,
+                                  const std::vector<uint8_t>& bytes)
+{
+  std::unique_lock lock(m_eldLock);
+  const auto it = m_elds.find(key);
+  if (it == m_elds.end())
+    return false; // (an ELD that the listing did not read: not as listed)
+  it->second.readable = it->second.readable && read;
+  it->second.now = bytes;
+  for (const auto& [eldKey, eld] : m_elds)
+  {
+    if (!eld.readable || eld.now != eld.listed)
+      return false;
+  }
+  return true;
 }
 
 void CALSAHControlMonitor::FDEventCallback(int id, int fd, short revents, void *data)
