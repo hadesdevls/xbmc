@@ -64,16 +64,17 @@
  * - with video/hotplugrelink off in advancedsettings.xml.
  * Pure: a test builds it on the host (tools/regress/kodi-host/output/presfix/relink_test.cpp).
  *
- * Issue #24 (2026-11-13, the RTX 3050 and LG B7 of issue #11): the "No Signal" after the TV was turned
- * off and on came back with 1.0. What decides here is as it was in 1.0 RC6, which fixed it for that
- * TV; the NVIDIA driver is what changed on the way (620.70.06 in 1.0, 615.78.08 in RC6 to RC8). A
- * driver that writes TMDS_Config again by itself after the pulse, without the display locking onto
- * the link, made the verdict SINK_KEPT and nothing was done: whether 620 does is not known (its SCDC
- * writes are in the closed part). So the display's Status_Flags_0, which Kodi reads already (for the
- * log, and for HDR of more than 8 bits: HDR_MORE_BITS::LockOf()), decides too: a display that has
- * the setup and has no clock, or a channel not locked, on a scrambled link (HDMI 2.0 has the sink
- * fill them in there) is NOT_LOCKED, and the output is set up again as for one that lost it. A
- * display that shows the picture has the clock and the three channels locked: nothing changes there.
+ * Issue #24 (2026-11-13, the RTX 3050 and LG B7 of issue #11): the "No Signal" after the TV was
+ * turned off and on came back with 1.0. What decides here is as it was in 1.0 RC6, which fixed it
+ * for that TV; the NVIDIA driver is what changed on the way (620.70.06 in 1.0, 615.78.08 in 1.0 RC6
+ * to 1.0 RC8). A driver that writes TMDS_Config again by itself after the pulse, without the
+ * display locking onto the link, made the verdict SINK_KEPT and nothing was done: whether 620 does
+ * is not known (its SCDC writes are in the closed part). So the display's Status_Flags_0, which
+ * Kodi reads already (for the log, and for HDR of more than 8 bits: HDR_MORE_BITS::LockOf()),
+ * decides too: a display that has the setup and has no clock, or a channel not locked, on a
+ * scrambled link (HDMI 2.0 has the sink fill them in there) is NOT_LOCKED, and the output is set up
+ * again as for one that lost it. A display that shows the picture has the clock and the three
+ * channels locked: nothing changes there.
  */
 namespace HOTPLUG_RELINK
 {
@@ -450,12 +451,12 @@ inline bool TellsAtInfo(Verdict v)
  *        there after the event, the output off, a connector not driven as HDMI, a link with nothing
  *        written to the display
  *
- * They were told at DEBUG only. Issue #24 (2026-11-13): the "No Signal" after the TV was turned off,
- * which RC6 had fixed for that RTX 3050 and LG B7, came back with 1.0, and the log at the default
- * level had no line of the hot-plug at all: whether Kodi saw the event, and why it did nothing, could
- * not be told. Once for each change, so that a display that keeps its hot-plug low, or a DisplayPort
- * monitor, fills no log. The verdicts of the build and the driver (SETTING_OFF, NOT_NVIDIA) stay at
- * DEBUG.
+ * They were told at DEBUG only. Issue #24 (2026-11-13): the "No Signal" after the TV was turned
+ * off, which 1.0 RC6 had fixed for that RTX 3050 and LG B7, came back with 1.0, and the log at the
+ * default level had no line of the hot-plug at all: whether Kodi saw the event, and why it did
+ * nothing, could not be told. Once for each change, so that a display that keeps its hot-plug low,
+ * or a DisplayPort monitor, fills no log. The verdicts of the build and the driver (SETTING_OFF,
+ * NOT_NVIDIA) stay at DEBUG.
  */
 inline bool TellsAtInfoOnChange(Verdict v)
 {

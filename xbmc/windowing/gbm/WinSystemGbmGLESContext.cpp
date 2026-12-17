@@ -5123,7 +5123,7 @@ bool CWinSystemGbmGLESContext::Hdr10AdaptWanted(const VideoPicture& picture)
   if (HdrAsSdr(picture))
     return false;
   // Hades: decided once a video: the first caller decides in local and publishes it, one that comes
-  // meanwhile uses its own (HDR10_ADAPT::CState; the second independent review of 1.0 RC6, R-A1)
+  // meanwhile uses its own (HDR10_ADAPT::CState; the second independent review of 1.0 RC6)
   bool peakSet = false, published = false;
   const HDR10_ADAPT::CState::Snapshot s =
       m_hdr10Adapt.Get([&] { return Hdr10AdaptDecide(picture, peakSet); }, &published);
