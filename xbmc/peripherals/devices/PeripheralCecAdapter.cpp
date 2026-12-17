@@ -122,6 +122,7 @@ CPeripheralCecAdapter::~CPeripheralCecAdapter(void)
     CECDestroy(m_cecAdapter);
     m_cecAdapter = nullptr;
   }
+  FlushCecProblem(true);
 }
 
 void CPeripheralCecAdapter::ResetMembers(void)
@@ -521,6 +522,8 @@ void CPeripheralCecAdapter::Process(void)
 
     if (!m_bStop)
       ProcessAdapterState();
+
+    FlushCecProblem(false);
 
     if (!m_bStop)
       CThread::Sleep(5ms);
@@ -1522,10 +1525,76 @@ void CPeripheralCecAdapter::CecLogMessage(void* cbParam, const cec_log_message* 
     default:
       break;
   }
+  if (iLevel < 0)
+    return;
 
-  if (iLevel >= CEC_LOG_NOTICE ||
-      (iLevel >= 0 && CServiceBroker::GetLogging().IsLogLevelLogged(LOGDEBUG)))
+  // Hades: the errors and warnings of libCEC are always in kodi.log. This compared the level of
+  // Kodi (LOGERROR is 3) with that of libCEC (CEC_LOG_NOTICE is 4), so they were only logged with
+  // debug logging on. A message repeated within a minute is counted, and the count is logged once
+  // that minute has gone (FlushCecProblem()), or before the next message that differs.
+  if (iLevel == LOGERROR || iLevel == LOGWARNING)
+  {
+    adapter->LogCecProblem(iLevel, message->message);
+    return;
+  }
+
+  if (CServiceBroker::GetLogging().IsLogLevelLogged(LOGDEBUG))
     CLog::Log(iLevel, LOGCEC, "{} - {}", __FUNCTION__, message->message);
+}
+
+void CPeripheralCecAdapter::LogCecProblem(int level, const std::string& message)
+{
+  std::unique_lock lock(m_logProblemMutex);
+  const auto now = std::chrono::steady_clock::now();
+  if (message == m_lastProblem && level == m_lastProblemLevel &&
+      now - m_lastProblemTime < std::chrono::minutes(1))
+  {
+    m_lastProblemRepeats++;
+    return;
+  }
+  FlushCecProblemLocked(true, false, now);
+  if (now - m_problemWindowStart >= std::chrono::minutes(1))
+  {
+    m_problemWindowStart = now;
+    m_problemsInWindow = 0;
+  }
+  // Different messages that come one after the other are not repeats: at most
+  // MAX_CEC_PROBLEMS_PER_MINUTE of them are written in a minute, and the others are counted
+  if (m_problemsInWindow >= MAX_CEC_PROBLEMS_PER_MINUTE)
+  {
+    m_problemsDropped++;
+    return;
+  }
+  m_problemsInWindow++;
+  CLog::Log(level, "CEC: libCEC: {}", message);
+  m_lastProblem = message;
+  m_lastProblemLevel = level;
+  m_lastProblemTime = now;
+}
+
+void CPeripheralCecAdapter::FlushCecProblem(bool always)
+{
+  std::unique_lock lock(m_logProblemMutex);
+  FlushCecProblemLocked(always, always, std::chrono::steady_clock::now());
+}
+
+void CPeripheralCecAdapter::FlushCecProblemLocked(bool repeats,
+                                                  bool dropped,
+                                                  std::chrono::steady_clock::time_point now)
+{
+  if (m_lastProblemRepeats > 0 && (repeats || now - m_lastProblemTime >= std::chrono::minutes(1)))
+  {
+    CLog::Log(m_lastProblemLevel, "CEC: libCEC: {} (repeated {} more time(s) within a minute)",
+              m_lastProblem, m_lastProblemRepeats);
+    m_lastProblemRepeats = 0;
+  }
+  if (m_problemsDropped > 0 && (dropped || now - m_problemWindowStart >= std::chrono::minutes(1)))
+  {
+    CLog::Log(LOGWARNING,
+              "CEC: libCEC: {} more error(s) or warning(s) within a minute, not written one by one",
+              m_problemsDropped);
+    m_problemsDropped = 0;
+  }
 }
 
 void CPeripheralCecAdapter::SetConfigurationFromLibCEC(const CEC::libcec_configuration& config)
