@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <optional>
 
+struct AVBufferPool;
 struct AVCodec;
 struct AVFrame;
 
@@ -34,7 +35,10 @@ const AVCodec* DecoderOfTwoViews(int codecId);
  * The decoder of a stream that codes its two eyes as two views (H.264 MVC, MV-HEVC) gives each
  * view as a picture of its own. Kodi shows a stereoscopic video from one picture that holds both eyes,
  * so the two pictures of an access unit are put side by side here, at their full size, the left
- * eye on the left, and that picture goes on as the picture of the decoder.
+ * eye on the left, and that picture goes on as the picture of the decoder. Views that NVIDIA's
+ * decoder gave in P010 (copied from the card) go into a picture of planar 10 bits, which Kodi's
+ * renderers take, in the same pass; and where the stream carries a disparity adjustment, each eye
+ * is moved sideways by half of it on the way.
  *
  * What is decided is in KODI::MULTIVIEW (MultiviewChoice.h): which pictures belong together,
  * and that a base view without its second view goes out alone, in both halves, while a second
@@ -80,6 +84,14 @@ public:
   //! The pictures from before are not followed by those to come (a seek)
   void Reset();
 
+  /*!
+   * \brief The disparity adjustment of the stream (Apple's spatial video), in ten-thousandths of
+   *        the width of a view: each eye is moved sideways by half of it as it is put in its half,
+   *        the edge it leaves empty (KODI::MULTIVIEW::LeftEyeShift()); 0, as at first, moves
+   *        nothing
+   */
+  void SetDisparityAdjustment(int adjustment) { m_disparity = adjustment; }
+
   //! A packet went to the decoder, which took it or refused it
   void Sent(bool refused);
 
@@ -105,6 +117,8 @@ public:
 
 private:
   bool Pack(const AVFrame* base, const AVFrame* other);
+  //! The planes of m_packed, of its format and size, from m_pools
+  bool GetBuffers();
   void Keep(AVFrame* frame, const KODI::MULTIVIEW::View& view);
   void Forget();
   Result Out(AVFrame* frame, bool packed, bool paired);
@@ -114,11 +128,16 @@ private:
   //! the eye that a picture said its base view is, once said in the log where the container says
   //! the other one
   bool m_eyeTold{false};
+  int m_disparity{0};
+  bool m_sizeTold{false}; //!< what the eyes are was said in the log
   KODI::MULTIVIEW::Pace m_pace;
   bool m_slow{false};
   AVFrame* m_waiting{nullptr}; //!< the picture that waits for the other view of its access unit
   std::optional<KODI::MULTIVIEW::View> m_waitingView; //!< ... and what it is, when one waits
   AVFrame* m_packed{nullptr}; //!< where a picture of two views is made
+  //! ... in planes from these pools, while their size is that of the picture (GetBuffers())
+  AVBufferPool* m_pools[4]{};
+  size_t m_poolSizes[4]{};
   std::optional<int> m_baseId; //!< the view that is the base view, once a picture named its view
   uint64_t m_paired{0}; //!< pictures of two views gone out
   uint64_t m_alone{0}; //!< base views gone out alone
