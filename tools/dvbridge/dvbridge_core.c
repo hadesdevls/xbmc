@@ -361,6 +361,7 @@ bool dvbridge_candidate_reading(const struct dvbridge_candidate *candidate,
     reading->black_l8 = r->black_l8;
     reading->black_clamped = r->black_clamped;
     reading->black_l2_added = r->black_l2_added;
+    reading->black_l2_none = r->black_l2_none;
     reading->cm40_auto = candidate->state.cm40_auto && candidate->state.cm40_auto_on;
     reading->cm40_auto_source = candidate->state.cm40_auto_source;
     reading->cm40_auto_revoked = candidate->state.cm40_auto_revoked;

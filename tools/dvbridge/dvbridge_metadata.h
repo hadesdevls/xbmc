@@ -70,9 +70,11 @@ struct dvbridge_dv_reading {
     bool l5_left_out, l5_as_given, level_order, l3_added;
     unsigned l254_zeroed;
     /* Hades: the black step (dvbridge_dv::black_step): the level 2 and level 8 blocks whose trim_offset it moved, the
-     * offsets it took past 0 or 4095 (clamped), and whether a level 2 block of its own was added */
+     * offsets it took past 0 or 4095 (clamped), and whether a level 2 block of its own was added; where the frame
+     * moved none and got none, why none was added (black_l2_none, a fixed text; NULL otherwise) */
     unsigned black_l2, black_l8, black_clamped;
     bool black_l2_added;
+    const char *black_l2_none;
 };
 
 /* The state of the serializer of one output: the payload of 6.2 and the packets of 6.3 made from it. */
@@ -268,7 +270,12 @@ struct dvbridge_dv {
      * the trims or the v4.0 part left out for the display) and has a level 1 block, a level 2 block for the display's
      * peak (cm40_auto_peak_pq, from its Dolby VSVDB) whose trims are all neutral (2048) but this offset: the trims of
      * a target are applied by the display where it is that target, and neutral trims are no trims (fandangos, LG C1
-     * and a MediaTek TV: a neutral level 2 block maps as none). None where the display's peak is not known. A level 8
+     * and a MediaTek TV: a neutral level 2 block maps as none). The display's peak is the one that the content mapping
+     * v4.0 is decided against (dvbridge_set_cm40()): its Dolby VSVDB's, or the one set by hand for it
+     * (videoscreen.hadesdvcm40manual, a TV whose block declares a wrong one). None where that peak is not known, where
+     * the frame has no level 1 block, where its payload has no room left, or in the frame whose level 8 block is left
+     * out after the place of a level 2 block (its v4.0 part found not to be carried: the frames after it get one);
+     * reading.black_l2_none says which. A level 8
      * block is never made: its targets are those of level 10 and of the display's own list, which are not public.
      * The pixels are not changed. 0: the metadata as before, byte for byte. Kept through dvbridge_dv_restart(): the
      * user's. */
@@ -998,6 +1005,7 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
     d->reading.l254_zeroed = 0;
     d->reading.black_l2 = d->reading.black_l8 = d->reading.black_clamped = 0;
     d->reading.black_l2_added = false;
+    d->reading.black_l2_none = NULL;
     /* 6.2.1 table 3: dm_metadata() */
     d->size = 0;
     d->payload[d->size++] = 0; /* reserved_0x00_8bits */
@@ -1295,6 +1303,15 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
     d->reading.l1_none = !l1;
     if (black_l2 && l1 == 1 && !area)
         dvbridge_dv_black_l2(d, count_pos);
+    /* Hades: a black step that moved nothing and added nothing: why (kodi.log says it) */
+    if (d->black_step && !d->reading.black_l2_added && !d->reading.black_l2 && !d->reading.black_l8)
+        d->reading.black_l2_none =
+            !d->cm40_auto_peak_pq ? "the display's peak is not known"
+            : l1 != 1             ? "the frame has no level 1 block for it to follow"
+            : l8_sent && d->reading.cm40_dropped
+                ? "the video's level 8 block was left out of this frame after the place of a level 2 block (its "
+                  "content mapping v4.0 part cannot be carried; the frames after it get one)"
+                : "the frame's metadata have no room left for it";
     if (!area && !dvbridge_dv_made_area(d, taken, count_pos, l12 ? NULL : c))
         return false; /* (d->refused says why) */
     /* Hades: the default v4.0 part (cm40_default), after the v2.9 part as an RPU has it, converted for
