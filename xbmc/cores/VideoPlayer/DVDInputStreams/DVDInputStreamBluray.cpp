@@ -1332,9 +1332,10 @@ bool CDVDInputStreamBluray::KeepStreamsAtJoin(int readBytes, bool fromRead)
   if (verdict != JOIN::Verdict::KEEP)
   {
     CLog::Log(LOGINFO,
-              "CDVDInputStreamBluray - play item {} (clip {}) follows play item {} of playlist {}: "
-              "the player opens its streams again for it (connection condition {}): {}{}",
-              item, after.clip_id, item - 1, m_playlist,
+              "CDVDInputStreamBluray - play item {} (clip {}) follows play item {} (clip {}) of "
+              "playlist {}: the player opens its streams again for it (connection condition {}): "
+              "{}{}",
+              item, after.clip_id, item - 1, before.clip_id, m_playlist,
               facts.connectionCondition < 0 ? std::string("not known")
                                             : std::to_string(facts.connectionCondition),
               JOIN::Reason(verdict), what.empty() ? std::string() : " (" + what + ")");
@@ -1346,12 +1347,12 @@ bool CDVDInputStreamBluray::KeepStreamsAtJoin(int readBytes, bool fromRead)
     m_navKept = kept;
   }
   CLog::Log(LOGINFO,
-            "CDVDInputStreamBluray - play item {} (clip {}) follows play item {} of playlist {} "
-            "seamlessly (connection condition {}) with the same streams: they go on, without the "
-            "player opening them again; its packets go on the timeline at {:.3f} s (its IN time is "
-            "{:.3f} s, the play item before ended at {:.3f} s of its clip, a step of {:+.3f} s "
-            "between the two clocks)",
-            item, after.clip_id, item - 1, m_playlist, facts.connectionCondition,
+            "CDVDInputStreamBluray - play item {} (clip {}) follows play item {} (clip {}) of "
+            "playlist {} seamlessly (connection condition {}) with the same streams: they go on, "
+            "without the player opening them again; its packets go on the timeline at {:.3f} s "
+            "(its IN time is {:.3f} s, the play item before ended at {:.3f} s of its clip, a step "
+            "of {:+.3f} s between the two clocks)",
+            item, after.clip_id, item - 1, before.clip_id, m_playlist, facts.connectionCondition,
             kept->startTime / 90000.0, after.in_time / 90000.0, before.out_time / 90000.0,
             (static_cast<double>(after.in_time) - static_cast<double>(before.out_time)) / 90000.0);
   return true;
