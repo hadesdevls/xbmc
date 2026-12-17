@@ -3046,6 +3046,13 @@ float CLinuxRendererGLES::ScalingAboveThreshold() const
 {
   // Empty until ManageRenderArea has run, then the per-eye crop of a stereo source
   CRect source = m_sourceRect.IsEmpty() ? CRect(0, 0, m_sourceWidth, m_sourceHeight) : m_sourceRect;
+  // Hades: a picture drawn at its own size, to within half a pixel, is not scaled, whatever the
+  // threshold. With "Enable high quality scalers for scaling above" at 0 %, a convolution of scale
+  // 1 through an intermediate framebuffer took the place of the single pass that samples each
+  // pixel where it is, as at any other threshold.
+  if (std::abs(m_destRect.Width() - source.Width()) < 0.5f &&
+      std::abs(m_destRect.Height() - source.Height()) < 0.5f)
+    return 0.0f;
   float scaleX = m_destRect.Width() / source.Width();
   float scaleY = m_destRect.Height() / source.Height();
   float scaleFactor = (scaleX + scaleY) / 2.0f;
