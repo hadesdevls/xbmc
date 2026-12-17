@@ -8,8 +8,11 @@
 
 #include "cores/AudioEngine/Engines/ActiveAE/ActiveAEBuffer.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <cstdio>
+#include <cstring>
 #include <optional>
 #include <vector>
 
@@ -129,4 +132,72 @@ TEST(TestActiveAEBufferTimes, ThroughTheResampler)
   ASSERT_GE(times.size(), 60u);
   for (size_t i = 4; i < times.size(); ++i)
     EXPECT_NEAR(times[i] - times[i - 1], 10.0, 0.05) << i;
+}
+
+// Through atempo (the sync by resampling at a ratio 2 % or more off, "Sync playback to display"
+// with 25 fps at 24 Hz): the time of each buffer is where its first frame is in the stream. Every
+// frame given carries its number (left channel, against 0.5 on the right: what atempo mixes of two
+// places, it mixes on both), so the frames out say where they come from. Before 1.3.1 every buffer
+// was stamped a frame of atempo early (2400 frames, 50 ms at 48 kHz): the filter's samples out were
+// counted from the first sample of the frame it gave, and that frame in hand as well
+// (ActiveAEFilter.cpp, GetBufferedSamples()).
+TEST(TestActiveAEBufferTimes, ThroughAtempo)
+{
+  constexpr double SCALE = 524288.0;
+  // what atempo moves a frame by, putting together the pieces of the stream it keeps (3.6 ms
+  // at most here)
+  constexpr double ATEMPO_MS = 5.0;
+  // (buffers of 50 ms, the period of the engine's output on the simulated device: atempo hands out
+  // frames as large as what it is given)
+  const AEAudioFormat format = Pcm(48000, 2400);
+  CActiveAEBufferPool input(format);
+  ASSERT_TRUE(input.Create(1000));
+  CActiveAEBufferPoolAtempo pool(format);
+  ASSERT_TRUE(pool.Create(1000));
+  pool.SetTempo(0.96f);
+
+  const double start = 1000.25;
+  int n = 0;
+  size_t checked = 0;
+  double worst = 0;
+  for (int k = 0; k < 100; ++k)
+  {
+    CSampleBuffer* buffer = input.GetFreeBuffer();
+    ASSERT_NE(buffer, nullptr);
+    buffer->pkt->nb_samples = 2400;
+    buffer->pkt_start_offset = 0;
+    auto* samples = reinterpret_cast<float*>(buffer->pkt->data[0]);
+    for (int i = 0; i < 2400; ++i, ++n)
+    {
+      samples[2 * i] = static_cast<float>((n + 1) / SCALE);
+      samples[2 * i + 1] = 0.5f;
+    }
+    buffer->timestamp = start + k * 2400 * 1000.0 / 48000;
+    pool.m_inputSamples.push_back(buffer);
+    while (pool.ProcessBuffers())
+    {
+    }
+    while (!pool.m_outputSamples.empty())
+    {
+      CSampleBuffer* out = pool.m_outputSamples.front();
+      pool.m_outputSamples.pop_front();
+      const auto* frames = reinterpret_cast<const float*>(out->pkt->data[0]);
+      // (past the start of the filter, which builds up from silence)
+      if (k >= 8 && Has(out->timestamp) && out->pkt->nb_samples > 0 && frames[1] > 0.25f)
+      {
+        const double index = frames[0] / frames[1] * 0.5 * SCALE - 1;
+        const double truth = start + index * 1000 / 48000;
+        const double told = Ms(out->timestamp) - static_cast<double>(out->pkt_start_offset) * 1000 /
+                                                     out->pkt->config.sample_rate;
+        worst = std::max(worst, std::fabs(told - truth));
+        ++checked;
+        EXPECT_NEAR(told, truth, ATEMPO_MS)
+            << "buffer " << checked << " (input buffer " << k << ")";
+      }
+      out->Return();
+    }
+  }
+  printf("ThroughAtempo: %zu buffers, their time at worst %.3f ms off their first frame\n", checked,
+         worst);
+  EXPECT_GE(checked, 80u);
 }
