@@ -9,6 +9,7 @@
 #pragma once
 
 #include "URL.h"
+#include "filesystem/HttpAddress.h"
 #include "filesystem/HttpSourceMemory.h"
 #include "utils/log.h"
 
@@ -31,11 +32,25 @@
  *
  * The address a redirect led to now gets the options of the first one without the credentials
  * when it is on another server (CarryOver()), and CCurlFile sends the credentials of an address to
- * the server of that address only; they are kept for it (CHttpSourceMemory), for the request that
- * asks it again when the server it sent to refuses the address later (a token that ran out).
+ * the server of that address only; they are kept for that address (CHttpSourceMemory), for the
+ * request that asks it again when the server it sent to refuses the address later (a token that
+ * ran out). Another address of the same server, with credentials of its own, never gets them.
  */
 namespace XFILE::CREDENTIALS
 {
+//! An address as CCurlFile asks for it (ParseAndCorrectUrl()), and as the memory of its redirects
+//! keeps it (CHttpSourceMemory::Key()): of its translated scheme, without its options, without its
+//! user and password where it has both (libcurl is given them apart), and encoded as libcurl takes
+//! it (HttpAddress.h)
+inline std::string AddressAsAsked(CURL url)
+{
+  url.SetProtocol(url.GetTranslatedProtocol());
+  url.SetProtocolOptions("");
+  return HTTP_ADDRESS::Encoded(!url.GetUserName().empty() && !url.GetPassWord().empty()
+                                   ? url.GetWithoutUserDetails()
+                                   : url.Get());
+}
+
 //! The scheme, host and port of an address as they are compared: in lower case, with the default
 //! port of the scheme when the address gives none
 inline std::string Origin(std::string_view scheme, std::string_view host, int port)
@@ -122,8 +137,8 @@ inline bool CarriesCredentials(const CURL& url)
 /*!
  * \brief The options and credentials of an address given to the address it led to (a redirect):
  * all of them on the same server; on another, the options without the credentials, which libcurl
- * did not send there either. Credentials left out are kept for the server of the first address
- * (CHttpSourceMemory::RememberCredentials()).
+ * did not send there either. Credentials left out are kept for the first address, as CCurlFile
+ * asks for it (CHttpSourceMemory::RememberCredentials(), AddressAsAsked()).
  * \return true when credentials were left out
  */
 inline bool CarryOver(const CURL& from, CURL& to)
@@ -138,10 +153,10 @@ inline bool CarryOver(const CURL& from, CURL& to)
   to.SetProtocolOptions(WithoutCredentials(from.GetProtocolOptions()));
   if (!CarriesCredentials(from))
     return false;
-  CHttpSourceMemory::RememberCredentials(OriginOf(from), from.Get());
+  CHttpSourceMemory::RememberCredentials(AddressAsAsked(from), from.Get());
   CLog::Log(LOGINFO,
             "CREDENTIALS: {} leads to another server, {}: the credentials of the address are kept "
-            "for its own server",
+            "for it, on its own server",
             CHttpSourceMemory::ShortForLog(from.Get()), CHttpSourceMemory::ShortForLog(to.Get()));
   return true;
 }
