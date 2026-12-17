@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <initializer_list>
 #include <string>
 #include <vector>
@@ -165,6 +166,74 @@ inline TransportModes TransportModesOf(const std::vector<ModeTraits>& modes, dou
     any = true;
   }
   return any ? TransportModes::OTHER_RATES : TransportModes::NONE;
+}
+
+/*!
+ * \brief Hades: the refresh rates at which a list of modes offers native output, lowest first and
+ *        each once (matched as TransportModesOf() matches a rate: 0.01 Hz)
+ */
+inline std::vector<double> TransportRatesOf(const std::vector<ModeTraits>& modes)
+{
+  std::vector<double> rates;
+  for (const auto& mode : modes)
+  {
+    if (!IsTransportMode(mode.width, mode.height, mode.refresh, mode.interlacedOr3D))
+      continue;
+    if (std::none_of(rates.begin(), rates.end(),
+                     [&mode](double rate) { return std::abs(rate - mode.refresh) < 0.01; }))
+      rates.push_back(mode.refresh);
+  }
+  std::sort(rates.begin(), rates.end());
+  return rates;
+}
+
+//! Hades: a refresh rate as the log says it, to the thousandth of a hertz and without trailing
+//! zeros (23.976, 29.97, 59.94, 60, 119.88)
+inline std::string RateText(double rate)
+{
+  char text[32];
+  std::snprintf(text, sizeof(text), "%.3f", rate);
+  std::string s = text;
+  while (!s.empty() && s.back() == '0')
+    s.pop_back();
+  if (!s.empty() && s.back() == '.')
+    s.pop_back();
+  return s;
+}
+
+/*!
+ * \brief Hades: why the mode in use keeps native output away where the output has transport modes
+ *        at other rates only ("noratemode" of ModeReason()), in the words of the log
+ * \param rate the refresh rate of the mode in use
+ * \param offered the rates at which the output offers native output (TransportRatesOf())
+ *
+ * Told from the modes that the driver lists, whatever the driver: a mode at a rate that the
+ * transport never goes to (above 60 Hz, or 48 Hz) as that, with the rates that the output has; a
+ * transport rate at which the output has no 3840x2160 mode with the rates it has instead, and where
+ * those stop at 30 Hz, that an HDMI link of 300 MHz goes no further. (The line gave one example for
+ * every output, Intel graphics of display version 9, also on NVIDIA and AMD, and also for a mode at
+ * 120 Hz, where it is the rate of the mode and not the port that keeps native output away.)
+ */
+inline std::string NoRateModeReason(double rate, const std::vector<double>& offered)
+{
+  if (offered.empty())
+    return "the output offers no 3840x2160 mode at the " + RateText(rate) +
+           " Hz in use; Dolby Vision does not take another refresh rate than the video gets";
+  std::string list;
+  for (size_t i = 0; i < offered.size(); ++i)
+    list += (i == 0 ? "" : i + 1 == offered.size() ? " and " : ", ") + RateText(offered[i]);
+  if (!IsTransportMode(TRANSPORT_WIDTH, TRANSPORT_HEIGHT, rate, false))
+    return "the output mode in use is at " + RateText(rate) +
+           " Hz, and Dolby Vision goes out at 3840x2160 at 23.976 to 60 Hz only (this output "
+           "offers it at " +
+           list + " Hz); Dolby Vision does not take another refresh rate than the video gets";
+  const bool upTo30 = offered.back() < 30.5 && rate > 30.5;
+  return "this output offers 3840x2160 at " + list + " Hz only, not at the " + RateText(rate) +
+         " Hz in use" +
+         (upTo30 ? " (an HDMI link of 300 MHz, from an HDMI 1.4 port, cable, adapter or TV input, "
+                   "reaches 30 Hz at 3840x2160)"
+                 : "") +
+         "; Dolby Vision does not take another refresh rate than the video gets";
 }
 
 /*!
