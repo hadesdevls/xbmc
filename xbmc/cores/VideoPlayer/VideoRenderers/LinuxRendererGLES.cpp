@@ -350,6 +350,11 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
                 &sdrMappedWhy, KODI::UTILS::STEREO3D::PackingOf(picture.stereoMode) !=
                                    KODI::UTILS::STEREO3D::Packing::NONE)
           : 0;
+  // Hades: ... and that of an SDR video (videoscreen.hadessdrgamut), where it is asked for and taken
+  std::string sdrPlainWhy;
+  const int sdrPlain = KODI::UTILS::SDRWIDE::PlainCandidate(picture.color_transfer)
+                           ? CServiceBroker::GetWinSystem()->SdrVideoContainer(&sdrPlainWhy)
+                           : 0;
 #ifdef HAVE_DVBRIDGE
   // Decided before the output transition: SetVideoOutput() chooses the 8-bit transport format
   // only for a picture that this renderer draws natively.
@@ -665,8 +670,12 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
               "SDR output gamut: this HDR video ({}x{}) mapped to SDR goes out in BT.709, as Kodi "
               "sends SDR: {}",
               picture.iWidth, picture.iHeight, sdrMappedWhy);
+  if (!sdrPlainWhy.empty() && ordinaryOutput && !m_passthroughHDR && !m_hdrFboActive)
+    CLog::Log(LOGINFO,
+              "SDR output gamut: this SDR video ({}x{}) goes out in BT.709, as Kodi sends SDR: {}",
+              picture.iWidth, picture.iHeight, sdrPlainWhy);
   if (!SdrWideConfigure(picture, ordinaryOutput && !m_passthroughHDR && !m_hdrFboActive, sdrWideWas,
-                        mappedSdr, sdrMapped))
+                        mappedSdr, sdrMapped, sdrPlain))
   {
 #ifdef HAVE_DVBRIDGE
     // (the bridge mapped into the container that could not be set up: into BT.709 again, as Kodi sends SDR)
@@ -811,20 +820,26 @@ void CLinuxRendererGLES::LogPictureSettings(const VideoPicture& picture,
 
 AVColorPrimaries CLinuxRendererGLES::DrawnPrimaries() const
 {
-  // (Hades: an HDR picture mapped to SDR in a wide container: drawn in that container)
-  if (m_sdrWide && m_sdrWideMapped && !m_passthroughHDR)
+  // (Hades: an HDR picture mapped to SDR in a wide container, or an SDR video in the one asked for: drawn in that
+  // container)
+  if (m_sdrWide && (m_sdrWideMapped || m_sdrWidePlain) && !m_passthroughHDR)
     return KODI::UTILS::SDRWIDE::Primaries(
         static_cast<KODI::UTILS::SDRWIDE::Container>(m_sdrContainer));
   return m_passthroughHDR || m_sdrWide ? m_srcPrimaries : AVColorPrimaries::AVCOL_PRI_BT709;
 }
 
-bool CLinuxRendererGLES::SdrWideConfigure(
-    const VideoPicture& picture, bool ordinary, bool wasOn, bool mapped, int mappedContainer)
+bool CLinuxRendererGLES::SdrWideConfigure(const VideoPicture& picture,
+                                          bool ordinary,
+                                          bool wasOn,
+                                          bool mapped,
+                                          int mappedContainer,
+                                          int plainContainer)
 {
   namespace SDRWIDE = KODI::UTILS::SDRWIDE;
   bool setUp = true;
   m_sdrWide = false;
   m_sdrWideMapped = false;
+  m_sdrWidePlain = false;
   m_sdrContainer = 0;
   if (mapped && mappedContainer != 0)
   {
@@ -852,6 +867,35 @@ bool CLinuxRendererGLES::SdrWideConfigure(
           "sends SDR, not in {}: {}",
           picture.iWidth, picture.iHeight, SDRWIDE::ContainerName(container), why);
   }
+  else if (ordinary && plainContainer != 0 && SDRWIDE::PlainCandidate(picture.color_transfer))
+  {
+    // Hades: an SDR video, in the container asked for (videoscreen.hadessdrgamut): drawn into it by Kodi's shaders
+    // (DrawnPrimaries()), its colours as they are; one of BT.2020 primaries as it is, whatever
+    // videoscreen.hadessdrbt2020 says
+    const auto container = static_cast<SDRWIDE::Container>(plainContainer);
+    const std::string why =
+        CServiceBroker::GetWinSystem()->SetSdrWide(&picture, plainContainer, true);
+    m_sdrWide = why.empty();
+    if (m_sdrWide)
+    {
+      m_sdrWidePlain = true;
+      m_sdrContainer = plainContainer;
+      CLog::Log(LOGINFO,
+                "SDR output gamut: this SDR video ({}x{}, primaries {}) goes out in {}: its colours "
+                "placed as they are inside it (ITU-R BT.2087), the display told {}, and the GUI and "
+                "the subtitles converted to {} over it (videoscreen.hadessdrgamut)",
+                picture.iWidth, picture.iHeight, av_color_primaries_name(picture.color_primaries)
+                                                     ? av_color_primaries_name(picture.color_primaries)
+                                                     : "unknown",
+                SDRWIDE::ContainerName(container), SDRWIDE::ContainerName(container),
+                SDRWIDE::ContainerName(container));
+    }
+    else
+      CLog::Log(LOGINFO,
+                "SDR output gamut: this SDR video ({}x{}) goes out in BT.709, as Kodi sends SDR, "
+                "not in {}: {}",
+                picture.iWidth, picture.iHeight, SDRWIDE::ContainerName(container), why);
+  }
   else if (ordinary && SDRWIDE::Candidate(picture.color_primaries, picture.color_transfer))
   {
     const std::string why = CServiceBroker::GetWinSystem()->SetSdrWide(&picture);
@@ -878,11 +922,13 @@ void CLinuxRendererGLES::SdrWideEnd(const char* why, AVColorSpace colSpace)
 {
   // (Hades: the container it was in: BT.2020, or that of an HDR picture mapped to SDR)
   const char* const container =
-      m_sdrWideMapped ? KODI::UTILS::SDRWIDE::ContainerName(
-                            static_cast<KODI::UTILS::SDRWIDE::Container>(m_sdrContainer))
-                      : "BT.2020";
+      m_sdrWideMapped || m_sdrWidePlain
+          ? KODI::UTILS::SDRWIDE::ContainerName(
+                static_cast<KODI::UTILS::SDRWIDE::Container>(m_sdrContainer))
+          : "BT.2020";
   m_sdrWide = false;
   m_sdrWideMapped = false;
+  m_sdrWidePlain = false;
   m_sdrContainer = 0;
   m_reloadShaders = true;
   CServiceBroker::GetWinSystem()->SetSdrWide(nullptr);
@@ -1554,6 +1600,7 @@ void CLinuxRendererGLES::UpscaleColourOf(int idx, dvbridge_plain& plain) const
   // Hades: SDR of BT.2020 sent in BT.2020 (SdrWideConfigure(): the display is told BT.2020): the bridge draws it in
   // that container, as Kodi's shaders do then; it drew BT.709 for a display told BT.2020 (the colours taken into
   // BT.709 and shown as BT.2020: too saturated). (An HDR picture mapped to SDR in a container is not drawn here.)
+  // (2.0: and so an SDR video in the container that videoscreen.hadessdrgamut asks for, BT.2020 only)
   if (m_sdrWide && !m_sdrWideMapped)
     plain.sdr_container = DVBRIDGE_PLAIN_PRIM_BT2020;
 }
@@ -4274,10 +4321,11 @@ void CLinuxRendererGLES::CheckVideoParameters(int index)
   // the composite of the GUI into BT.2020 is not on any more (fail closed: as Kodi draws it)
   if (m_sdrWide)
   {
-    // (Hades: an HDR picture mapped to SDR in a wide container: while it is HDR)
-    if (m_sdrWideMapped
-            ? !KODI::UTILS::SDRWIDE::MappedCandidate(buf.m_srcColTransfer)
-            : !KODI::UTILS::SDRWIDE::Candidate(buf.m_srcPrimaries, buf.m_srcColTransfer))
+    // (Hades: an HDR picture mapped to SDR in a wide container: while it is HDR; an SDR video in the container asked
+    // for: while it is SDR)
+    if (m_sdrWidePlain    ? !KODI::UTILS::SDRWIDE::PlainCandidate(buf.m_srcColTransfer)
+        : m_sdrWideMapped ? !KODI::UTILS::SDRWIDE::MappedCandidate(buf.m_srcColTransfer)
+                          : !KODI::UTILS::SDRWIDE::Candidate(buf.m_srcPrimaries, buf.m_srcColTransfer))
       SdrWideEnd("the primaries or the transfer of the video changed", buf.m_srcColSpace);
     else if (!CServiceBroker::GetWinSystem()->IsSdrWide())
       SdrWideEnd("the GUI composite into the wide container is not on any more", buf.m_srcColSpace);
@@ -4641,7 +4689,7 @@ void CLinuxRendererGLES::TellStereoVideo(const VideoPicture& picture, int transf
   // what it goes out as: HDR as the output was told (PQ or HLG), else SDR in the container it was drawn into
   const char* signal = m_passthroughHDR ? (transfer == AVCOL_TRC_ARIB_STD_B67 ? "hlg" : "hdr10")
                        : !m_sdrWide     ? "sdr709"
-                       : m_sdrWideMapped && m_sdrContainer == 2 ? "sdrp3"
+                       : (m_sdrWideMapped || m_sdrWidePlain) && m_sdrContainer == 2 ? "sdrp3"
                                                                 : "sdr2020";
   const bool hdrVideo = picture.color_transfer == AVCOL_TRC_SMPTE2084 ||
                         picture.color_transfer == AVCOL_TRC_ARIB_STD_B67 ||

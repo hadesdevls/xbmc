@@ -57,6 +57,13 @@ namespace SDRWIDE
  * the CIE xy of SMPTE EG 432-1 and BT.709 as BT.2087's is from BT.709 and BT.2020); and the display is told it
  * (BT2020_RGB, or DCI-P3_RGB_D65: DCI-P3 RGB (D65) of CTA-861, which the CTA colorimetry data block declares by its
  * bit of SMPTE ST 2113 RGB, "DCI-P3" before CTA-861-H).
+ *
+ * Hades: and any SDR video, in the container that videoscreen.hadessdrgamut asks for (BT.2020; off, BT.709, by
+ * default), for a projector or a TV set to take SDR in BT.2020 that would otherwise switch its picture mode between an
+ * SDR video and HDR mapped to SDR in BT.2020. Kodi's shaders draw the video into that container (CConvertMatrix's
+ * destination): its colours placed as they are inside it, by the same conversion as the GUI's (ITU-R BT.2087 case
+ * #1, ConversionAloneGamma()), so that the display shows the same picture; the GUI is converted over it and the display
+ * told BT.2020, as above. Only the signal changes: no colour is made more saturated.
  */
 
 //! Hades: the container of an SDR signal: BT.709 as Kodi sends every SDR picture, or a wider one
@@ -181,6 +188,33 @@ constexpr bool Candidate(int primaries, int transfer)
 constexpr bool MappedCandidate(int transfer)
 {
   return transfer == AVCOL_TRC_SMPTE2084 || transfer == AVCOL_TRC_ARIB_STD_B67;
+}
+
+//! Hades: whether the setting of SDR videos (videoscreen.hadessdrgamut) is about a picture: an SDR one, whatever its
+//! primaries (neither PQ nor HLG)
+constexpr bool PlainCandidate(int transfer)
+{
+  return !MappedCandidate(transfer);
+}
+
+//! Hades: the container that a value of videoscreen.hadessdrgamut asks for: BT.2020 (1), or BT.709 (any other value)
+constexpr Container PlainContainerOfSetting(int value)
+{
+  return value == 1 ? Container::BT2020 : Container::BT709;
+}
+
+/*!
+ * \brief Hades: the exponent that Kodi's shaders take the signal to linear light with, and back, where they convert
+ *        the primaries of an SDR picture without tone mapping (YUV2RGBShaderGLES: its conversion alone)
+ *
+ * Into BT.2020 or DCI-P3 (D65), a wide container of an SDR output: the reference EOTF of BT.1886 on both sides
+ * (BT1886_GAMMA, ITU-R BT.2087 case #1), the conversion that the GUI composited over the picture is made by
+ * (ToContainer()), so that the video and the GUI keep the colours that a BT.709 display shows. Anything else: the
+ * exponent that CConvertMatrix gives the source, as before (2.2 for BT.709 and BT.601, 2.4 for BT.2020).
+ */
+constexpr double ConversionAloneGamma(int dstPrimaries, double sourceGamma)
+{
+  return dstPrimaries == AVCOL_PRI_BT2020 || dstPrimaries == AVCOL_PRI_SMPTE432 ? BT1886_GAMMA : sourceGamma;
 }
 
 //! Why such a picture is drawn in BT.709, as without the setting
