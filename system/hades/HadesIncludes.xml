@@ -34,8 +34,11 @@
 		<value condition="Window.IsActive(visualisation)">$MAP[HadesAltAudioMap, MusicPlayer.Codec]</value>
 		<value>$MAP[HadesAltAudioMap, ListItem.AudioCodec]</value>
 	</variable>
+	<variable name="HadesAudioDeclFromVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.declfrom),eld)">; $ADDON[skin.estuary 54953]</value>
+	</variable>
 	<variable name="HadesAudioDeclVar">
-		<value condition="!String.IsEmpty(Window(Home).Property(hades.audio.decl))">$INFO[Window(Home).Property(hades.audio.decl)]$INFO[Window(Home).Property(hades.audio.declby), (,)]$VAR[HadesAudioObjectsSaidVar]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.audio.decl))">$INFO[Window(Home).Property(hades.audio.decl)]$INFO[Window(Home).Property(hades.audio.declby), (,)]$VAR[HadesAudioDeclFromVar]$VAR[HadesAudioObjectsSaidVar]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.declwhy),none)">$ADDON[skin.estuary 54937]$VAR[HadesAudioObjectsSaidVar]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.declwhy),other)">$ADDON[skin.estuary 54938]$VAR[HadesAudioObjectsSaidVar]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.declwhy),otherdisplay)">$ADDON[skin.estuary 54939]$VAR[HadesAudioObjectsSaidVar]</value>

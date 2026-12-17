@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -30,11 +31,16 @@
  * - declared: the display or receiver declares the speaker, and nothing is sent to it. A grey ring.
  * - nothing known of it: the faint ring of the plan, or nothing.
  *
- * What a display or receiver declares is its Speaker Allocation Data Block (CTA-861), read from the
- * EDID of the display that Kodi shows on, where the sound goes to that display: the ELD of the
- * sound card carries its first byte alone (the kernel's drm_edid_to_eld(): eld[DRM_ELD_SPEAKER] =
- * data[0]), no height, and the HDA HDMI codec shows a display that declares none as having every
- * speaker (0xffff). The bits as edid-decode (v4l-utils 1.32.0, parse-cta-block.cpp,
+ * What a display or receiver declares is its Speaker Allocation Data Block (CTA-861), and, where it
+ * has them, its Room Configuration Data Block (CTA-861-G 7.5.15: the same three bytes of speakers)
+ * and its Speaker Location Data Block (7.5.16: a named place for each speaker), read from the EDID of
+ * the display that the sound goes to: the display that Kodi shows on, or another output of the
+ * graphics cards whose display is the one that the ELD of the sound output names (an AV receiver on
+ * an HDMI output of its own). Where no output has that display, its ELD: the ELD of the sound card
+ * carries the first byte of the allocation alone (the kernel's drm_edid_to_eld():
+ * eld[DRM_ELD_SPEAKER] = data[0]), no height, and the descriptors of its formats (DeclaredBy()). The
+ * HDA HDMI codec shows a display that declares none as having every speaker (0xffff): that is not
+ * read. The bits as edid-decode (v4l-utils 1.32.0, parse-cta-block.cpp,
  * cta_speaker_map[]) and libdisplay-info 0.4.0 (cta.c, parse_speaker_alloc()) read them:
  * - byte 1: FL/FR, LFE1, FC, BL/BR (RL/RR before CTA-861-G), BC, FLc/FRc, RLC/RRC (deprecated),
  *   FLw/FRw;
@@ -81,6 +87,14 @@ struct EdidAudio
   bool matObjects = false;
   bool eac3 = false; //!< an E-AC-3 descriptor
   bool mat = false; //!< a MAT descriptor
+  //! The speakers of its Room Configuration Data Block (extended tag 19), where it has one
+  std::optional<Allocation> room;
+  //! The named places of its Speaker Location Data Block (extended tag 20): CTA-861's speaker ids
+  //! (0 FL ... 0x1b RS; libdisplay-info 0.4.0, enum di_cta_speaker_placement); a speaker given by
+  //! coordinates only is not named and not placed
+  std::vector<uint8_t> located;
+  //! read from an ELD: its first byte of the allocation alone, no height
+  bool fromEld = false;
 };
 
 /*!
@@ -110,6 +124,31 @@ inline EdidAudio AudioOfEdid(std::span<const uint8_t> edid)
           a.bytes[k] = b[i + 1 + k];
         audio.allocation = a;
       }
+      // (extended tags, as libdisplay-info 0.4.0 reads them, cta.c: the Room Configuration Data
+      // Block, 19, its flags and then three bytes of speakers; the Speaker Location Data Block,
+      // 20, descriptors of two bytes, five with coordinates, the speaker id in the low five bits
+      // of the second)
+      else if (tag == 7 && length >= 1 && b[i + 1] == 19 && length >= 5 && !audio.room)
+      {
+        Allocation a;
+        for (std::size_t k = 0; k < 3; ++k)
+          a.bytes[k] = b[i + 3 + k];
+        audio.room = a;
+      }
+      else if (tag == 7 && length >= 3 && b[i + 1] == 20)
+      {
+        std::size_t at = i + 2;
+        const std::size_t end = i + 1 + length;
+        while (at + 2 <= end)
+        {
+          const bool coordinates = (b[at] >> 6) & 1;
+          if (coordinates && at + 5 > end)
+            break;
+          if (!coordinates)
+            audio.located.push_back(static_cast<uint8_t>(b[at + 1] & 0x1F));
+          at += coordinates ? 5 : 2;
+        }
+      }
       else if (tag == 1)
       {
         for (std::size_t s = i + 1; s + 3 <= i + 1 + length; s += 3)
@@ -128,6 +167,44 @@ inline EdidAudio AudioOfEdid(std::span<const uint8_t> edid)
         }
       }
       i += 1 + length;
+    }
+  }
+  return audio;
+}
+
+/*!
+ * \brief The audio of an ELD (as ALSA gives it, the HDA ELD of the kernel: version 2 or 31 in the
+ *        top five bits of byte 0, the length of the monitor name in byte 4, the count of short
+ *        audio descriptors in the top four bits of byte 5, the speaker allocation in byte 7, the
+ *        name from byte 20 and the descriptors after it): its first byte of the allocation alone
+ */
+inline EdidAudio AudioOfEld(std::span<const uint8_t> eld)
+{
+  EdidAudio audio;
+  if (eld.size() < 20)
+    return audio;
+  const int version = (eld[0] & 0xF8) >> 3;
+  if (version != 2 && version != 31)
+    return audio;
+  audio.read = true;
+  audio.fromEld = true;
+  Allocation a;
+  a.bytes[0] = eld[7];
+  audio.allocation = a;
+  const std::size_t name = eld[4] & 0x1F;
+  const std::size_t count = eld[5] >> 4;
+  for (std::size_t s = 20 + name, n = 0; n < count && s + 3 <= eld.size(); ++n, s += 3)
+  {
+    const unsigned int format = (eld[s] >> 3) & 0xF;
+    if (format == 10)
+    {
+      audio.eac3 = true;
+      audio.eac3Joc |= (eld[s + 2] & 0x01) != 0;
+    }
+    else if (format == 12)
+    {
+      audio.mat = true;
+      audio.matObjects |= (eld[s + 2] & 0x01) != 0;
     }
   }
   return audio;
@@ -212,6 +289,162 @@ inline std::vector<std::string> DeclaredOffPlan(const Allocation& a)
 inline bool IsTop(const std::string& place)
 {
   return place.size() > 1 && place[0] == 'T';
+}
+
+/*!
+ * \brief The places of the plan that the speaker ids of a Speaker Location Data Block name (as
+ *        Declared() has them: BL/BR are the backs where sides are named, else the surrounds); the
+ *        ids the plan has no place for (FLw/FRw, the bottom ones) in off
+ */
+inline Places Located(const std::vector<uint8_t>& ids, std::vector<std::string>& off)
+{
+  Places p;
+  bool sides = false;
+  for (const uint8_t id : ids)
+    sides |= id == 0x0a || id == 0x0b || id == 0x1a || id == 0x1b;
+  for (const uint8_t id : ids)
+  {
+    switch (id)
+    {
+      case 0x00: p.insert("FL"); break;
+      case 0x01: p.insert("FR"); break;
+      case 0x02: p.insert("FC"); break;
+      case 0x03: case 0x09: p.insert("LFE"); break;
+      case 0x04: p.insert(sides ? "BL" : "SL"); break;
+      case 0x05: p.insert(sides ? "BR" : "SR"); break;
+      case 0x06: p.insert("FLOC"); break;
+      case 0x07: p.insert("FROC"); break;
+      case 0x08: p.insert("BC"); break;
+      case 0x0a: case 0x1a: p.insert("SL"); break;
+      case 0x0b: case 0x1b: p.insert("SR"); break;
+      case 0x0c: p.insert("TFL"); break;
+      case 0x0d: p.insert("TFR"); break;
+      case 0x0e: p.insert("TFC"); break;
+      case 0x0f: p.insert("TC"); break;
+      case 0x10: p.insert("TBL"); break;
+      case 0x11: p.insert("TBR"); break;
+      case 0x12: p.insert("TSL"); break;
+      case 0x13: p.insert("TSR"); break;
+      case 0x14: p.insert("TBC"); break;
+      case 0x15: off.emplace_back("BtFC"); break;
+      case 0x16: off.emplace_back("BtFL"); break;
+      case 0x17: off.emplace_back("BtFR"); break;
+      case 0x18: off.emplace_back("FLw"); break;
+      case 0x19: off.emplace_back("FRw"); break;
+      default: break;
+    }
+  }
+  return p;
+}
+
+/*!
+ * \brief Every place that an EDID (or ELD) declares: its speaker allocation, its room configuration
+ *        and its speaker locations together; off, the speakers it declares that the plan has no
+ *        place for
+ */
+inline Places DeclaredPlaces(const EdidAudio& audio, std::vector<std::string>& off)
+{
+  off.clear();
+  Places p;
+  const auto add = [&p, &off](const Allocation& a)
+  {
+    for (const std::string& place : Declared(a))
+      p.insert(place);
+    for (const std::string& name : DeclaredOffPlan(a))
+      if (std::find(off.begin(), off.end(), name) == off.end())
+        off.push_back(name);
+  };
+  if (audio.allocation)
+    add(*audio.allocation);
+  if (audio.room)
+    add(*audio.room);
+  std::vector<std::string> locatedOff;
+  for (const std::string& place : Located(audio.located, locatedOff))
+    p.insert(place);
+  for (const std::string& name : locatedOff)
+    if (std::find(off.begin(), off.end(), name) == off.end())
+      off.push_back(name);
+  return p;
+}
+
+//! What is known of the sound output that the sink plays to, for DeclaredBy()
+struct SinkFacts
+{
+  //! the audio engine said which output the sink plays to (the one it opened, or the one of the
+  //! path in use: the passthrough output or the audio output)
+  bool output = false;
+  enum class Kind
+  {
+    DISPLAY, //!< an HDMI or DisplayPort output
+    OTHER, //!< no graphics output carries it
+    UNKNOWN,
+  } kind = Kind::UNKNOWN;
+  bool identity = false; //!< its ELD names its display, now or earlier in this run
+  bool shown = false; //!< that display is the one Kodi shows on
+  //! the EDID of that display, read from the output of the graphics card it is on (empty: no
+  //! connected output has that display)
+  std::vector<uint8_t> edid;
+  std::vector<uint8_t> eld; //!< its ELD, where ALSA gave one
+};
+
+//! What the display or receiver declares, and from where
+struct SinkDeclared
+{
+  std::optional<Places> places; //!< the places declared, where any are
+  std::vector<std::string> off; //!< those declared that the plan has no place for
+  //! why there are none: "none" (it declares none), "other" (the sound goes to no display),
+  //! "otherdisplay" (to a display that no output has and whose ELD is not known), "notknown" (no
+  //! output is known yet, or its display is not)
+  std::string why;
+  //! where they come from: "edid" (the EDID of the display Kodi shows on), "edidother" (of another
+  //! output), "eld" (the ELD alone: no heights)
+  std::string from;
+  EdidAudio audio; //!< what was read, for the objects it declares
+};
+
+/*!
+ * \brief What the display or receiver that the sound goes to declares: its EDID where an output of
+ *        the graphics cards has its display, else its ELD, else why nothing is known. An EDID that
+ *        declares no speaker is that (the ELD then carries 0 as well: the kernel copies the first
+ *        byte of the block it does not have as 0).
+ */
+inline SinkDeclared DeclaredBy(const SinkFacts& facts)
+{
+  SinkDeclared d;
+  if (!facts.output || facts.kind == SinkFacts::Kind::UNKNOWN)
+  {
+    d.why = "notknown";
+    return d;
+  }
+  if (facts.kind == SinkFacts::Kind::OTHER)
+  {
+    d.why = "other";
+    return d;
+  }
+  if (!facts.edid.empty())
+  {
+    d.audio = AudioOfEdid(facts.edid);
+    if (d.audio.read)
+      d.from = facts.shown ? "edid" : "edidother";
+  }
+  if (d.from.empty() && !facts.eld.empty())
+  {
+    d.audio = AudioOfEld(facts.eld);
+    if (d.audio.read)
+      d.from = "eld";
+  }
+  if (d.from.empty())
+  {
+    d.audio = EdidAudio{};
+    d.why = facts.identity ? "otherdisplay" : "notknown";
+    return d;
+  }
+  const Places places = DeclaredPlaces(d.audio, d.off);
+  if (places.empty())
+    d.why = "none";
+  else
+    d.places = places;
+  return d;
 }
 
 /*!

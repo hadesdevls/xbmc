@@ -54,6 +54,9 @@ struct SoundOutput
   std::vector<std::string> cardSuppliers;
   //! Why kind or identity is not known, or why it is OTHER, for the log
   std::string why;
+  //! Hades: its ELD, as ALSA gave it now or, with fromBefore, earlier in this run (empty: none), for
+  //! the speakers that the display or receiver declares (SpeakerPlan.h)
+  std::vector<uint8_t> eld;
 
   bool operator==(const SoundOutput&) const = default;
 };

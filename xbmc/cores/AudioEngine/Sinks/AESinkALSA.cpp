@@ -1855,6 +1855,9 @@ bool CAESinkALSA::GetELD(snd_hctl_t *hctl, int device, CAEDeviceInfo& info, bool
       info
     );
     info.m_display = CAEDeviceInfo::Display::PRESENT;
+    // Hades: and the ELD itself, for the speakers that the display or receiver declares
+    const auto* eld = static_cast<const uint8_t*>(snd_ctl_elem_value_get_bytes(control));
+    info.m_eld.assign(eld, eld + dataLength);
   }
 
   info.m_deviceType = AE_DEVTYPE_HDMI;
