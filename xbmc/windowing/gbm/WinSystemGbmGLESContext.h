@@ -1308,8 +1308,10 @@ private:
   //! Publish what native Dolby Vision output is doing as hades.dv.* properties of the Home
   //! window (read by the player information dialog), at most twice a second unless forced.
   void PublishDVInfo(bool force);
-  //! Hades: what the display is sent (hades.out.hdrtype: dolbyvision, hdr10plus, hdr10, hlg, sdr)
-  std::string OutputHDRType(bool nativeDV, bool convertedPlus) const;
+  //! Hades: what the display is sent (hades.out.hdrtype: dolbyvision, hdr10plus, hdr10, hlg, sdr;
+  //! empty where the driver does not say), from the blob of HDR_OUTPUT_METADATA that the driver
+  //! holds (ReadOutputEotf()), not from what Kodi asked for
+  std::string OutputHDRType(bool nativeDV, bool convertedPlus);
   std::chrono::steady_clock::time_point m_dvPublishTime;
   std::map<std::string, std::string> m_dvPublished;
   //! Hades: tells the mode of a video once, a little after it has started

@@ -519,6 +519,9 @@ bool CPlayerGUIInfo::GetLabel(std::string& value,
     case PLAYER_PROCESS_VIDEO_OUTPUT_HDRTYPE:
       value = PlayingVideo() ? HadesProperty("hades.out.hdrtype") : "";
       return true;
+    case PLAYER_PROCESS_VIDEO_OUTPUT_EOTF:
+      value = PlayingVideo() ? HadesProperty("hades.out.eotf") : "";
+      return true;
     case PLAYER_PROCESS_VIDEO_DV_OUTPUT:
       value = PlayingVideo() ? HadesProperty("hades.dv.state") : "";
       return true;

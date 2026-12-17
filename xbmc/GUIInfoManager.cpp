@@ -1234,10 +1234,29 @@ constexpr std::array<InfoMap, 11> player_times = {{
 ///                  \anchor Player_Process_videooutputhdrtype
 ///                  _string_,
 ///     @return What the display is sent for the video that plays: `dolbyvision` (native Dolby
-///     Vision), `hdr10plus`, `hdr10`, `hlg` or `sdr`; empty when it is not known (no video plays,
-///     or the window system does not say). The video itself: `VideoPlayer.HdrType`.
+///     Vision), `hdr10plus`, `hdr10` (PQ with static metadata), `hlg` or `sdr`; empty when it is
+///     not known (no video plays\, the window system does not say\, or the driver has no
+///     HDR_OUTPUT_METADATA on the connector). It is what the driver holds for the output (the
+///     content of that property's blob\, read once each time its id changes)\, not what Kodi
+///     asked for. The video itself: `VideoPlayer.HdrType`. The transfer function alone:
+///     `Player.Process(videooutputeotf)`.
 ///     <p><hr>
 ///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_videooutputhdrtype `Player.Process(videooutputhdrtype)`\endlink
+///     <p>
+///   }
+///   \table_row3{   <b>`Player.Process(videooutputeotf)`</b>,
+///                  \anchor Player_Process_videooutputeotf
+///                  _string_,
+///     @return The transfer function (EOTF) that the HDMI output signals\, as the driver holds it
+///     (the `eotf` of the blob of the connector's HDR_OUTPUT_METADATA\, read once each time its
+///     id changes): `sdr` (traditional gamma\, SDR range\, or no HDR InfoFrame at all)\, `hdrgamma`
+///     (traditional gamma\, HDR range)\, `pq` or `hlg`; empty when it is not known (no video
+///     plays\, no such property on the connector\, or a blob that cannot be read). It is the
+///     signal\, not the format of the video: a PQ output is not an HDR10 video\, and a Dolby Vision
+///     video that goes out natively says `sdr` here\, since it travels in a vendor InfoFrame (see
+///     `videooutputhdrtype` and `videodvoutput`).
+///     <p><hr>
+///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_videooutputeotf `Player.Process(videooutputeotf)`\endlink
 ///     <p>
 ///   }
 ///   \table_row3{   <b>`Player.Process(videodvoutput)`</b>,
@@ -1406,7 +1425,7 @@ constexpr std::array<InfoMap, 11> player_times = {{
 ///
 /// -----------------------------------------------------------------------------
 // clang-format off
-constexpr std::array<InfoMap, 32> player_process = {{
+constexpr std::array<InfoMap, 33> player_process = {{
     {"videodecoder",        PLAYER_PROCESS_VIDEODECODER},
     {"deintmethod",         PLAYER_PROCESS_DEINTMETHOD},
     {"pixformat",           PLAYER_PROCESS_PIXELFORMAT},
@@ -1429,6 +1448,7 @@ constexpr std::array<InfoMap, 32> player_process = {{
     {"subtitledecoder",     PLAYER_PROCESS_SUBTITLEDECODER},
     // Hades
     {"videooutputhdrtype",  PLAYER_PROCESS_VIDEO_OUTPUT_HDRTYPE},
+    {"videooutputeotf",     PLAYER_PROCESS_VIDEO_OUTPUT_EOTF},
     {"videodvoutput",       PLAYER_PROCESS_VIDEO_DV_OUTPUT},
     {"videodvreason",       PLAYER_PROCESS_VIDEO_DV_REASON},
     {"videodvlayers",       PLAYER_PROCESS_VIDEO_DV_LAYERS},
