@@ -2236,6 +2236,7 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
 
   pVideoPicture->hdr10PlusVsif.reset();
   std::optional<KODI::UTILS::HDR10PLUS::Payload> hdr10Plus;
+  const char* hdr10PlusRefused = nullptr; // Hades: why its InfoFrame cannot carry them
   if (pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_HDR10 ||
       pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION)
   {
@@ -2245,7 +2246,7 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
       // Hades: the HDR10+ InfoFrame of this picture, from its own metadata
       if (sd->size >= sizeof(AVDynamicHDRPlus))
         hdr10Plus = KODI::UTILS::HDR10PLUS::MakeVsif(
-            *reinterpret_cast<const AVDynamicHDRPlus*>(sd->data));
+            *reinterpret_cast<const AVDynamicHDRPlus*>(sd->data), &hdr10PlusRefused);
       if (pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_HDR10)
         pVideoPicture->hdrType = StreamHdrType::HDR_TYPE_HDR10PLUS;
       else
@@ -2253,7 +2254,7 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
     }
   }
   // Hades: over fewer than 12 pictures in a row without it, the InfoFrame of the last one
-  pVideoPicture->hdr10PlusVsif = m_hdr10PlusGap.Picture(hdr10Plus);
+  pVideoPicture->hdr10PlusVsif = m_hdr10PlusGap.Picture(hdr10Plus, hdr10PlusRefused);
   if (!m_hdr10PlusGap.Message().empty())
     CLog::Log(LOGINFO, "HDR10+: {}", m_hdr10PlusGap.Message());
 
