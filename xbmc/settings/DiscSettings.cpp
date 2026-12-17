@@ -56,14 +56,13 @@ void CDiscSettings::OnSettingChanged(const std::shared_ptr<const CSetting>& sett
         return;
       }
       const BLURAY_DISC_INFO* info = bd_get_disc_info(bd);
-      const bool libjvmDetected = info && info->libjvm_detected;
       const bool bdjHandled = info && info->bdj_handled;
       bd_close(bd);
 
-      // Hades: what is missing is said as what to do (install the Java runtime add-on, restart
-      // Kodi...), where #29804 said "Java" for all of it.
+      // Hades: why the Java menus cannot run (the BD-J service that runs them is missing or not
+      // running...), where #29804 said "Java" for all of it.
       const KODI::BLURAYJAVA::BdjReport report =
-          KODI::BLURAYJAVA::ReportBdj(libjvmDetected, bdjHandled, "DiscSettings - BD-J");
+          KODI::BLURAYJAVA::ReportBdj(bdjHandled, "DiscSettings - BD-J");
       if (report.state != KODI::BLURAYJAVA::BdjState::READY)
         HELPERS::ShowOKDialogText(CVariant{29803},
                                   CVariant{KODI::BLURAYJAVA::BdjUserText(report)});
