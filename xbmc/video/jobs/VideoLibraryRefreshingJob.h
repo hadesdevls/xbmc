@@ -48,6 +48,7 @@ protected:
 
 private:
   std::shared_ptr<CFileItem> m_item;
+  const std::string m_path; //!< what the job is for: its work may change the path of m_item
   bool m_forceRefresh;
   bool m_refreshAll;
   bool m_ignoreNfo;

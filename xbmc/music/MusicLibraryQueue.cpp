@@ -163,6 +163,8 @@ bool CMusicLibraryQueue::IsScanningLibrary() const
   if (m_cleaning)
     return true;
 
+  std::unique_lock lock(m_critical);
+
   // check if the library is being scanned asynchronously
   MusicLibraryJobMap::const_iterator scanningJobs = m_jobs.find("MusicLibraryScanningJob");
   if (scanningJobs != m_jobs.end() && !scanningJobs->second.empty())
@@ -254,6 +256,13 @@ void CMusicLibraryQueue::CancelJob(CMusicLibraryJob *job)
   if (job->CanBeCancelled())
     job->Cancel();
 
+  // A running scan finishes what it's doing before releasing the queue slot, so that nothing else
+  // writes to the library alongside it. One that hasn't started is removed now, as it returns at
+  // once if it starts after Cancel().
+  if (jobType == "MusicLibraryScanningJob" &&
+      static_cast<CMusicLibraryScanningJob*>(job)->HasStarted())
+    return;
+
   // remove the job from the job queue
   CJobQueue::CancelJob(job);
 
@@ -303,13 +312,23 @@ void CMusicLibraryQueue::OnJobComplete(unsigned int jobID, bool success, CJob *j
       Refresh();
   }
 
-  {
-    std::unique_lock lock(m_critical);
-    // remove the job from our list of queued/running jobs
-    MusicLibraryJobMap::iterator jobsIt = m_jobs.find(job->GetType());
-    if (jobsIt != m_jobs.end())
-      jobsIt->second.erase(static_cast<CMusicLibraryJob*>(job));
-  }
+  ForgetJob(job);
 
   return CJobQueue::OnJobComplete(jobID, success, job);
+}
+
+void CMusicLibraryQueue::OnJobAbort(unsigned int jobID, CJob* job)
+{
+  ForgetJob(job);
+
+  CJobQueue::OnJobAbort(jobID, job);
+}
+
+void CMusicLibraryQueue::ForgetJob(CJob* job)
+{
+  std::unique_lock lock(m_critical);
+  // remove the job from our list of queued/running jobs
+  MusicLibraryJobMap::iterator jobsIt = m_jobs.find(job->GetType());
+  if (jobsIt != m_jobs.end())
+    jobsIt->second.erase(static_cast<CMusicLibraryJob*>(job));
 }
