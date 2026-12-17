@@ -114,6 +114,14 @@ bool CResolutionUtils::FindDVTransportResolution(float refresh, bool useWhitelis
   auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
   if (IsDVTransportResolution(resolution))
     return true;
+  if (!DVBRIDGE::DisplayTakesRate(refresh))
+  {
+    CLog::Log(LOGINFO,
+              "[DV] the display takes Dolby Vision at 2160p up to 30 Hz only: {} stays, without "
+              "native Dolby Vision",
+              gfx.GetResInfo(resolution).strMode);
+    return false;
+  }
 
   std::vector<RESOLUTION> candidates;
   const std::vector<CVariant> whitelist =

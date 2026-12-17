@@ -30,6 +30,16 @@ inline bool IsTransportMode(int width, int height, double refresh, bool interlac
   return false;
 }
 
+// Above 30 Hz, the transport needs a display that takes Dolby Vision at 2160p60 (VICs 96 and 97):
+// every version 2 Dolby VSVDB, and the version 1 blocks that advertise it.
+inline bool TransportRateNeeds2160p60(double refresh)
+{
+  return refresh > 30.5;
+}
+
+//! The display takes native output at this refresh rate (see TransportRateNeeds2160p60).
+bool DisplayTakesRate(double refresh);
+
 //! Native output now, in the current output mode (the renderer's question).
 bool WantsNativeOutput(const CDVDStreamInfo& stream);
 bool WantsNativeOutput(const VideoPicture* picture);
