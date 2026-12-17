@@ -27,9 +27,10 @@
 #include "utils/CPUInfo.h"
 #include "utils/DolbyVisionLibrary.h"
 #include "utils/DolbyVisionRpu.h"
+#include "utils/HDR10PlusVsif.h"
+#include "utils/HdrColour.h"
 #include "utils/StringUtils.h"
 #include "utils/XTimeUtils.h"
-#include "utils/HDR10PlusVsif.h"
 #include "utils/log.h"
 #if defined(HAVE_GBM)
 #include "windowing/gbm/WinSystemGbm.h"
@@ -3025,6 +3026,10 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
   pVideoPicture->m_originalColorPrimaries = pVideoPicture->color_primaries;
   pVideoPicture->color_transfer = m_pCodecContext->color_trc == AVCOL_TRC_UNSPECIFIED ? m_hints.colorTransferCharacteristic : m_pCodecContext->color_trc;
   pVideoPicture->color_space = m_pCodecContext->colorspace == AVCOL_SPC_UNSPECIFIED ? m_hints.colorSpace : m_pCodecContext->colorspace;
+  // Hades: a PQ or HLG picture that does not say its primaries or its matrix (InferHdrColour())
+  if (KODI::UTILS::InferHdrColour(pVideoPicture->color_transfer, pVideoPicture->color_primaries,
+                                  pVideoPicture->color_space))
+    pVideoPicture->m_originalColorPrimaries = pVideoPicture->color_primaries;
   const AVPixFmtDescriptor* desc = av_pix_fmt_desc_get(pVideoPicture->pixelFormat);
   pVideoPicture->colorBits = desc ? desc->comp[0].depth : 8;
 

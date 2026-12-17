@@ -19,8 +19,9 @@
 #include "settings/lib/Setting.h"
 #include "threads/SingleLock.h"
 #include "utils/CPUInfo.h"
-#include "utils/StringUtils.h"
 #include "utils/HDR10PlusVsif.h"
+#include "utils/HdrColour.h"
+#include "utils/StringUtils.h"
 #include "utils/SystemInfo.h"
 #include "utils/log.h"
 
@@ -646,6 +647,9 @@ void CDVDVideoCodecDRMPRIME::SetPictureParams(VideoPicture* pVideoPicture)
                                       : m_pFrame->color_trc;
   pVideoPicture->color_space =
       m_pFrame->colorspace == AVCOL_SPC_UNSPECIFIED ? m_hints.colorSpace : m_pFrame->colorspace;
+  // Hades: a PQ or HLG picture that does not say its primaries or its matrix (InferHdrColour())
+  KODI::UTILS::InferHdrColour(pVideoPicture->color_transfer, pVideoPicture->color_primaries,
+                              pVideoPicture->color_space);
   pVideoPicture->chroma_position = m_pFrame->chroma_location;
 
   pVideoPicture->colorBits = 8;

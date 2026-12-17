@@ -128,6 +128,7 @@ set(HEADERS ActorProtocol.h
             GroupUtils.h
             HDRCapabilities.h
             HDRUtils.h
+            HdrColour.h
             HevcSei.h
             HTMLUtil.h
             HttpHeader.h
