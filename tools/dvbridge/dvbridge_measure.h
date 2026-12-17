@@ -31,6 +31,13 @@ void dvbridge_measure_destroy(struct dvbridge_measure *m);
  * false: not queued (every slot is in flight, or GL failed: the picture is not measured). */
 bool dvbridge_measure_submit(struct dvbridge_measure *m, unsigned luma, unsigned chroma, int width, int height,
                              const int window[2], double pts, uint64_t tag);
+/* Hades: the same for the picture of an HLG video that is sent as Dolby Vision (hlg: DVBRIDGE_BASE_HLG_TO_PQ of
+ * dvbridge_render.h). It is measured as the picture that goes out is: each pixel's R'G'B' (BT.2020, from the
+ * limited range YCbCr) taken from HLG to ST 2084 through the HLG system of BT.2100 for a display of 1000 cd/m2
+ * (the inverse OETF, then the OOTF with the system gamma 1.2 and the BT.2020 luma of the scene light), as
+ * libplacebo draws it (dvbridge_render.c: hlg_to_pq()), before the 2x2 means. hlg false: as above. */
+bool dvbridge_measure_submit_ex(struct dvbridge_measure *m, unsigned luma, unsigned chroma, int width, int height,
+                                const int window[2], double pts, uint64_t tag, bool hlg);
 /* The measurements that the GPU has finished, in the order they were queued, each to done(); one not finished stops
  * it (so that they come in order). Returns how many are still in flight. */
 unsigned dvbridge_measure_collect(struct dvbridge_measure *m,

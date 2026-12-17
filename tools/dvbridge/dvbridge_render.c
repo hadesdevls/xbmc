@@ -1015,7 +1015,10 @@ static bool source_possible(struct dvbridge_renderer *r, const struct pl_frame *
     if (!r->source_wanted)
         return false;
     float sx = 0.0f, sy = 0.0f, v[4];
-    if (!r->source_packer)
+    /* Hades: the composer of the source transport takes its picture to be in ST 2084 */
+    if (r->base_transfer == DVBRIDGE_BASE_HLG_TO_PQ)
+        r->source_why = "the base layer is HLG, drawn converted to ST 2084 (HLG sent as Dolby Vision)";
+    else if (!r->source_packer)
         r->source_why = "the packer of the transport could not be made on this GPU";
     else if (r->legacy_composer)
         r->source_why = "the composer of ETSI GS CCM 001 is turned off";
@@ -1338,6 +1341,28 @@ static const char WHY_DIRECT_TARGET[] = "the direct way has no picture or target
                                         "3840x2160 one of four 8-bit components, or the picture has overlays";
 static const char WHY_DIRECT_GL[] = "OpenGL raised an error while the picture was drawn directly into the transport";
 
+/* Hades: HLG sent as Dolby Vision (DVBRIDGE_BASE_HLG_TO_PQ): the picture is the planes of an HLG video
+ * (BT.2020, the matrix for non-constant luminance, limited range: the stream is made so only where it is)
+ * and libplacebo draws it to BT.2020 in ST 2084 as the display of DVBRIDGE_HLG_NOMINAL_PEAK shows it: the
+ * same peak on both sides, so that nothing is tone mapped, and the primaries are the same. Its RPU (profile
+ * 8.1) describes the picture that comes out, which is in ST 2084. */
+static void hlg_to_pq(struct pl_frame *image, struct pl_frame *target)
+{
+    image->color = (struct pl_color_space){
+        .primaries = PL_COLOR_PRIM_BT_2020,
+        .transfer = PL_COLOR_TRC_HLG,
+        .hdr = {.max_luma = DVBRIDGE_HLG_NOMINAL_PEAK},
+    };
+    image->repr.sys = PL_COLOR_SYSTEM_BT_2020_NC;
+    image->repr.levels = PL_COLOR_LEVELS_LIMITED;
+    image->repr.dovi = NULL;
+    target->color = (struct pl_color_space){
+        .primaries = PL_COLOR_PRIM_BT_2020,
+        .transfer = PL_COLOR_TRC_PQ,
+        .hdr = {.max_luma = DVBRIDGE_HLG_NOMINAL_PEAK},
+    };
+}
+
 static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
                         const void *metadata, size_t bytes, double pts, double el_pts,
                         struct dvbridge_geometry geometry, pl_tex packed, bool flip,
@@ -1382,6 +1407,11 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
             }
     }
     bool paired = source->enhancement_layer && isfinite(el_pts) && fabs(pts - el_pts) < 0.00001;
+    /* Hades: HLG sent as Dolby Vision is a single layer: one with an enhancement layer is not drawn */
+    if (r->base_transfer == DVBRIDGE_BASE_HLG_TO_PQ && el) {
+        r->not_drawn = "a picture of HLG sent as Dolby Vision came with an enhancement layer";
+        return false;
+    }
     /* Hades: Low-Latency is drawn the composed way only (dvbridge_render_set_low_latency()) */
     if (packed && r->low_latency) {
         r->not_drawn = "Low-Latency is drawn the composed way only, not directly into the transport";
@@ -1458,6 +1488,9 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
         .color = mapped.color,
         .crop = {geometry.x, geometry.y, geometry.x + geometry.width, geometry.y + geometry.height},
     };
+    /* Hades: HLG sent as Dolby Vision */
+    if (r->base_transfer == DVBRIDGE_BASE_HLG_TO_PQ)
+        hlg_to_pq(&image, &target);
     // Own exact PQ-zero borders below (base_params(): PL_CLEAR_SKIP). Do not translate an sRGB clear
     // color through the output transfer function or clear a full-raster frame twice.
     bool ccm_composed = false;
@@ -1559,8 +1592,10 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     /* (Hades: a picture over HLG whose RPU declares PQ may be drawn by libplacebo's reshaping.) What
      * the render composed, and why a base layer that is not in PQ was not composed, are of the render
      * as its errors leave it, as render_hdr10() has them: a render that they fail composed nothing. */
-    r->base_refused = r->base_transfer && !ccm_composed && !r->ready ? r->base_transfer
-                                                                    : DVBRIDGE_BASE_PQ;
+    r->base_refused = r->base_transfer && r->base_transfer != DVBRIDGE_BASE_HLG_TO_PQ && !ccm_composed &&
+                              !r->ready
+                          ? r->base_transfer
+                          : DVBRIDGE_BASE_PQ;
     r->composed = !r->ready      ? DVBRIDGE_COMPOSED_NONE
                   : ccm_composed ? DVBRIDGE_COMPOSED_CCM
                                  : DVBRIDGE_COMPOSED_RESHAPING;
@@ -2495,7 +2530,8 @@ void dvbridge_render_use_ccm_composer(struct dvbridge_renderer *r, bool use)
 void dvbridge_render_set_base_transfer(struct dvbridge_renderer *r, int transfer)
 {
     if (r)
-        r->base_transfer = transfer == DVBRIDGE_BASE_SDR || transfer == DVBRIDGE_BASE_HLG
+        r->base_transfer = transfer == DVBRIDGE_BASE_SDR || transfer == DVBRIDGE_BASE_HLG ||
+                                   transfer == DVBRIDGE_BASE_HLG_TO_PQ
                                ? transfer
                                : DVBRIDGE_BASE_PQ;
 }
