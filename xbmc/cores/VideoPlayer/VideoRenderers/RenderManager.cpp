@@ -278,6 +278,13 @@ bool CRenderManager::Configure()
     m_renderDebug = false;
     m_clockSync.Reset();
     m_dvdClock.SetVsyncAdjust(0);
+#ifdef HAVE_DVBRIDGE
+    // Hades: a stream starts: what the window system measured of the display latency before is
+    // taken from its first frame on (CMeasuredLatency)
+    if (auto* dvWindow = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+            CServiceBroker::GetWinSystem()))
+      dvWindow->VideoLatencyCommit(true);
+#endif
     m_overlays.Reset();
     OVERLAY::MarkDirty();
     m_overlays.SetStereoMode(m_picture.stereoMode);
@@ -527,7 +534,12 @@ bool CRenderManager::Flush(bool wait, bool saveBuffers)
       // lets the DV statistics tell seek/stream-change gaps from stalls
       if (auto* dvWindow = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
               CServiceBroker::GetWinSystem()))
+      {
         dvWindow->DVBridgeFlushed();
+        // (Hades: ... and a seek takes what was measured of the display latency until it, where
+        // the picture changes anyway: CMeasuredLatency)
+        dvWindow->VideoLatencyCommit(false);
+      }
 #endif
     }
   }
@@ -1389,11 +1401,23 @@ void CRenderManager::PrepareNextRender()
       1.0 / static_cast<double>(CServiceBroker::GetWinSystem()->GetGfxContext().GetFPS()) *
       DVD_TIME_BASE;
 
+  // Hades: with the clock sync on, the frames are chosen as many whole refresh periods later than
+  // the display latency says as the window system measured them to reach the screen sooner
+  // (CMeasuredLatency): what is seen against what is heard is then what that latency means
+  double measuredMs = 0.0;
+#ifdef HAVE_DVBRIDGE
+  auto* const gbmWindow =
+      dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  if (gbmWindow)
+    measuredMs = gbmWindow->MeasuredLatencyMs(m_clockSync.m_enabled);
+#endif
+
   m_displayLatency = DVD_MSEC_TO_TIME(
       m_latencyTweak +
       static_cast<double>(CServiceBroker::GetWinSystem()->GetGfxContext().GetDisplayLatency()) -
       m_videoDelay -
-      static_cast<double>(CServiceBroker::GetWinSystem()->GetFrameLatencyAdjustment()));
+      static_cast<double>(CServiceBroker::GetWinSystem()->GetFrameLatencyAdjustment()) -
+      measuredMs);
 
   // While the clock is paused, frameOnScreen does not advance, so adding the display
   // latency would pick a frame ahead of the one actually shown. That only holds for
@@ -1474,8 +1498,7 @@ void CRenderManager::PrepareNextRender()
     const double speed = m_dvdClock.GetClockSpeed();
     if (isPaused || pts == DVD_NOPTS_VALUE || speed < 0.9 || speed > 1.1)
       return;
-    if (auto* dvWindow = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
-            CServiceBroker::GetWinSystem()))
+    if (auto* dvWindow = gbmWindow)
     {
       const int64_t dueNs = std::chrono::duration_cast<std::chrono::nanoseconds>(
                                 std::chrono::steady_clock::now().time_since_epoch())
@@ -1492,7 +1515,16 @@ void CRenderManager::PrepareNextRender()
       const int64_t soundNs = m_dvdClock.GetAudioSyncError(heard)
                                   ? clockSoundNs - static_cast<int64_t>(heard / DVD_TIME_BASE * 1e9)
                                   : 0;
-      dvWindow->VideoFrameChosen(dueNs, soundNs);
+      // (Hades: ... and, with the clock sync on, when it is played by the display latency alone:
+      // without what the latency tweak, the audio offset and the measured correction move, which
+      // is what CMeasuredLatency measures)
+      const int64_t modelNs =
+          m_clockSync.m_enabled
+              ? clockSoundNs -
+                    static_cast<int64_t>(
+                        (m_latencyTweak - static_cast<double>(m_videoDelay) - measuredMs) * 1e6)
+              : 0;
+      dvWindow->VideoFrameChosen(dueNs, soundNs, modelNs);
     }
   };
 #endif

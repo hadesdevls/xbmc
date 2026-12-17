@@ -3463,6 +3463,22 @@
         </constraints>
         <control type="edit" format="string" />
       </setting>
+      <!-- Hades: the measured display latency, kept (see CLatencyMemory) -->
+      <setting id="videoscreen.hadeslatency" type="string">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <visible>false</visible>
+        <level>1</level>
+        <default></default>
+        <constraints>
+          <allowempty>true</allowempty>
+        </constraints>
+        <control type="edit" format="string" />
+      </setting>
       </group>
       <group id="7" label="41104">
       <setting id="videoscreen.hadesdvnative" type="boolean" label="39830" help="39831">

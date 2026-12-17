@@ -45,6 +45,7 @@
 #include "DVStepDown.h"
 #include "DVVerify.h"
 #include "HDR10Adapt.h"
+#include "MeasuredLatency.h"
 #include "PresentLag.h"
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h"
@@ -378,12 +379,27 @@ public:
   //! Hades: ... and soundNs, when its sound is played (the clock with its adjustment to the
   //! refreshes, as the audio engine takes it, less how far ahead of it the engine measured the
   //! sound; 0: not known): the A/V offset of the frame (m_dvAv, m_videoAv)
-  void VideoFrameChosen(int64_t dueNs, int64_t soundNs = 0)
+  //! Hades: ... and modelNs, when it is played by Kodi's display latency alone, as the window
+  //! system tells it (GetFrameLatencyAdjustment()): without the sound's own offset, the latency
+  //! tweak, the audio offset and the measured correction; 0 without the clock sync of the render
+  //! manager (CMeasuredLatency)
+  void VideoFrameChosen(int64_t dueNs, int64_t soundNs = 0, int64_t modelNs = 0)
   {
     m_lagChosenSoundNs = soundNs;
+    m_lagChosenModelNs = modelNs;
     m_lagChosenNs = dueNs;
     m_lagChosenSerial++;
   }
+  //! Hades: how much later than Kodi's display latency says (with GetFrameLatencyAdjustment())
+  //! the render manager chooses the frames, in ms: with its clock sync on, as many whole refresh
+  //! periods as were measured with this GPU, driver and build, display mode and way of presenting
+  //! (CMeasuredLatency, CLatencyMemory), unless advancedsettings.xml turns it off; without it,
+  //! nothing. Told in the log once a video, and when it changes. Main thread.
+  double MeasuredLatencyMs(bool clockSync);
+  //! Hades: the render manager configured a stream (newVideo) or flushed for a seek: what was
+  //! measured of the display latency until now is kept, and taken from here on (never in the middle
+  //! of what plays). Main thread.
+  void VideoLatencyCommit(bool newVideo);
   //! Hades: the frame that the render manager chose last is the first after a seek asked for at
   //! askedNs (steady clock, CSeekTrace): the statistics of native output leave out what the seek
   //! left before it (the gap, a late presentation, the time between flips) and the time of its flip
@@ -1181,6 +1197,45 @@ private:
   //! whose flips are to come
   std::atomic<int64_t> m_lagChosenSoundNs{0};
   int64_t m_lagFrameSoundNs = 0;
+  //! Hades: ... and by Kodi's display latency alone (VideoFrameChosen()), for CMeasuredLatency: of
+  //! the frame of this pass, the frame presented a frame ahead and the commit of the ordinary
+  //! output whose flips are to come
+  std::atomic<int64_t> m_lagChosenModelNs{0};
+  int64_t m_lagFrameModelNs = 0;
+  int64_t m_dvModelAheadNs = 0;
+  int64_t m_videoModelPendingNs = 0;
+  //! Hades: the flips against Kodi's display latency, per way (CMeasuredLatency), the name of the
+  //! GPU, mode and way each was measured for, and what is kept of it (CLatencyMemory: the setting)
+  CMeasuredLatency m_measured;
+  std::array<std::string, static_cast<size_t>(CMeasuredLatency::Way::COUNT)> m_measuredName;
+  std::array<unsigned long long, static_cast<size_t>(CMeasuredLatency::Way::COUNT)>
+      m_measuredJudged{};
+  //! ... why the frames of a way, enough of them, did not give a clear verdict (told when the
+  //! video ends, if they never did)
+  std::array<const char*, static_cast<size_t>(CMeasuredLatency::Way::COUNT)> m_measuredUnclear{};
+  std::chrono::steady_clock::time_point m_measuredJudgedAt;
+  std::map<std::string, int> m_latencyPending; //!< verdicts to keep at the next commit
+  std::set<std::string> m_latencyTold; //!< told in this video
+  std::string m_latencyMemory;
+  bool m_latencyMemoryRead = false;
+  uint64_t m_latencyKey = 0; //!< the GPU, driver and build (DVPathKey())
+  bool m_latencyKeyRead = false;
+  std::string m_latencyAppliedName; //!< what the correction taken last was for ...
+  int m_latencyApplied = 0; //!< ... and how many periods
+  //! ... and, for the render manager's call at every frame, the mode and way it last asked for and
+  //! their name
+  struct LatencyCache
+  {
+    uint32_t clock = 0, htotal = 0, vtotal = 0, hdisplay = 0, vdisplay = 0, flags = 0;
+    int way = -1;
+    std::string name;
+  } m_latencyCache;
+  CMeasuredLatency::Way MeasuredWay() const;
+  std::string MeasuredName(CMeasuredLatency::Way way);
+  std::string MeasuredWhere(CMeasuredLatency::Way way) const;
+  const std::string& LatencyMemory();
+  void MeasuredAdd(CMeasuredLatency::Way way, int64_t modelNs, int64_t flipNs);
+  void MeasuredJudge(bool now);
   CPresentLag m_dvAv;
   int64_t m_dvAvAheadNs = 0;
   CPresentLag m_videoAv;
