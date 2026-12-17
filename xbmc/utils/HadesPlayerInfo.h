@@ -92,8 +92,8 @@ struct Note
   std::string code; //!< dv_not_native, hdr_to_sdr, hdr_not_sent, frames_failed, step_down,
                     //!< fel_resync, rate_mismatch, audio_decoded, unknown_output
   std::string arg; //!< the reason, or the number, that the sentence has in it
-  //! what to do about it: tv, mode, choice, rate, hdr, sync, system, converteron, convertertry;
-  //! or empty
+  //! what to do about it: tv, mode, choice, rate, hdr, sync, system, converteron, convertertry,
+  //! port; or empty
   std::string todo;
 };
 
@@ -114,10 +114,13 @@ struct Summary
  *        or nothing that a person does here (empty)
  *
  * (Hades: and the setting of the DisplayPort to HDMI converter of the board,
- * videoscreen.hadesdvconverter (DV_CONVERTER::Decide()): turned off (converteroff), it goes back
- * to Automatic (converteron); a board that is not on the list of those where Dolby Vision was seen
- * working through it (converterunlisted) can try it with On, and go back to Automatic if the
- * picture goes (convertertry).)
+ * videoscreen.hadesdvconverter (DV_CONVERTER::Decide()), in the display settings: turned off
+ * (converteroff), it goes back to Automatic (converteron); a board that is not on the list of those
+ * where Dolby Vision was seen working through it (converterunlisted) can try it with On, and go back
+ * to Automatic if the picture goes (convertertry). The display on a connector that the driver calls
+ * DisplayPort with no converter that it takes (converter: an LSPCON or a dual-mode port on the
+ * board, a DisplayPort or USB-C adapter; or the driver says so of the link) is the connection: an
+ * HDMI output that the graphics card drives itself (port), not the TV input.)
  */
 inline std::string TodoForReason(const std::string& reason)
 {
@@ -125,8 +128,10 @@ inline std::string TodoForReason(const std::string& reason)
     return "converteron";
   if (reason == "converterunlisted")
     return "convertertry";
-  static const std::set<std::string> tv{"display", "lloff", "legacy", "invalid", "edid",
-                                        "driveredid", "sink", "converter", "frl"};
+  if (reason == "converter")
+    return "port";
+  static const std::set<std::string> tv{"display", "lloff",      "legacy", "invalid",
+                                        "edid",    "driveredid", "sink",   "frl"};
   static const std::set<std::string> mode{"mode", "refresh", "rate", "nomode", "noratemode", "link"};
   static const std::set<std::string> choice{"settings", "choice", "dualhdr", "view"};
   if (tv.count(reason))
