@@ -123,19 +123,17 @@ constexpr bool SplitsEyes(RenderStereoMode mode)
  *        compatibility 0): shown as it is its colours are wrong, so the bridge draws it whatever
  *        the way of showing it (in a way that mixes the eyes, the view of the left eye alone, in
  *        2D: the bridge's copy into the window takes no mask)
- * \param container what Container() gives for it
  *
- * Any other picture only where the eyes are not mixed, and where the user asked for it: SDR chosen
- * for 3D, or a gamut of SDR wider than BT.709. Automatic with BT.709, the default, keeps the 3D
- * that Hades drew before: HDR passed through, or Kodi's own tone mapping.
+ * Any other picture where the eyes are not mixed, as the same picture in 2D is: the rules of 2D then
+ * decide whether and how it is drawn (HDR passed through where the display takes it; mapped to SDR
+ * by the tone mapping method of the video, the reference method of the bridge by default, by Kodi's
+ * shaders with Kodi's own methods), in Automatic too, so that a 3D video is never mapped otherwise
+ * than in 2D. (Automatic with BT.709 kept Kodi's own tone mapping for 3D at first, which is not the
+ * default of 2D.) Where the eyes are mixed, Kodi's own way, which draws through the masks.
  */
-constexpr bool BridgeTakes(bool noPicture, Choice choice, int container, RenderStereoMode mode)
+constexpr bool BridgeTakes(bool noPicture, RenderStereoMode mode)
 {
-  if (noPicture)
-    return true;
-  if (MixesEyes(mode))
-    return false;
-  return ChoosesSdr(choice) || container != 0;
+  return noPicture || !MixesEyes(mode);
 }
 
 //! How the two views of a 3D picture lie in it: the layouts that Kodi draws each eye from a half
