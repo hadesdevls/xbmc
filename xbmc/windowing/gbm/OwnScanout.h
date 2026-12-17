@@ -163,6 +163,13 @@ struct OwnDmaBuf
  * (KODI::RENDERING::OutputFramebuffer()), "swapped" (Swap()), and Kodi's commit takes the front
  * buffer, as it takes one of the window's (CGBMSurface::LockFrontBuffer()).
  * GLES only. Made and destroyed on the render thread, with its GL context current.
+ *
+ * A framebuffer object holds the bottom row of the picture first, so a frame drawn into one of these
+ * buffers is upside down for the display. Where the plane can reflect it (rotation, reflect-y) it
+ * does (CDRMUtils::SetReflectY()); where it cannot (the 580 driver of NVIDIA), the frame is drawn
+ * into a framebuffer object of the same format that stands for the window, and the GPU flips it
+ * into the buffer that goes to the screen when the frame is swapped (flipOnGpu: one blit of the
+ * picture, which copies each value as it is).
  */
 class COwnScanout : public IOwnBuffers
 {
@@ -177,6 +184,8 @@ public:
    * \brief Buffers of this format, each imported into EGL, bound to a framebuffer object, and
    * checked: the framebuffer is complete, and keeps values of more than 8 bits (Probe())
    * \param modifiers those the plane takes for the format (none: linear, or the driver's choice)
+   * \param flipOnGpu the frames are drawn upright into a framebuffer object of their own and
+   * flipped into the buffers by the GPU (Swap()), checked before use with the rest (FlipProbe())
    * \param[out] failed which step failed, in plain words
    * \return nullptr when a step failed; nothing is left of what was made
    */
@@ -186,6 +195,7 @@ public:
                                              int height,
                                              uint32_t format,
                                              const std::vector<uint64_t>& modifiers,
+                                             bool flipOnGpu,
                                              std::string& failed);
 
   //! The format is one these buffers can be made of (10-bit or half-float RGB)
@@ -204,6 +214,16 @@ public:
   //! the same values, or the step that failed. The framebuffer is then cleared to black. The GL
   //! state that it touches is put back.
   static bool Probe(unsigned int framebuffer, bool floating, std::string& failed);
+  //! \brief The flip of the GPU: four pixels of the bottom row of \p frame, cleared to values that
+  //! 8 bits cannot hold, are blitted flipped into \p target (both width x height, of the same
+  //! format) and read back from its top row, where they have to be the same values, with the
+  //! bottom row of \p target still black (a copy that did not flip fails). \p target is then
+  //! cleared to black. The GL state that it touches is put back.
+  static bool FlipProbe(unsigned int frame, unsigned int target, int width, int height,
+                        bool floating, std::string& failed);
+  //! \brief The whole of \p source blitted, flipped from top to bottom, into \p target (the
+  //! scissor test is off for it, and put back)
+  static void FlipBlit(unsigned int source, unsigned int target, int width, int height);
 
   // IOwnBuffers (the GBM surface of the window, CGBMSurface)
   gbm_bo* LockFront() override;
@@ -219,6 +239,8 @@ public:
   bool BindBack();
   //! The window's framebuffer (0) is bound again, and stands for the window again
   static void UnbindAll();
+  //! The frames are flipped by the GPU (Create(): flipOnGpu)
+  bool FlipsOnGpu() const { return m_frameFramebuffer != 0; }
 
   //! The first buffer, for the driver's test before anything is shown through these
   gbm_bo* FirstBuffer() const { return m_buffers.empty() ? nullptr : m_buffers.front().bo; }
@@ -240,6 +262,11 @@ private:
     unsigned int framebuffer{0};
   };
   EGLDisplay m_display{EGL_NO_DISPLAY};
+  int m_width{0};
+  int m_height{0};
+  //! flipOnGpu: where the frame is drawn, upright, before it is flipped into a buffer (Swap())
+  unsigned int m_frameRenderbuffer{0};
+  unsigned int m_frameFramebuffer{0};
   uint32_t m_format{0};
   uint64_t m_modifier{0};
   std::vector<Buffer> m_buffers;
