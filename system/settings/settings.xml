@@ -3953,7 +3953,8 @@
         <control type="toggle" />
       </setting>
       <!-- Hades: the tone curve of Low-Latency: SMPTE ST 2094-10 Annex B.2 by default, the curve that the metadata
-           of Dolby Vision is published for; BT.2390, as before LibreELEC Hades 2.0, the user's choice -->
+           of Dolby Vision is published for; BT.2390, as before LibreELEC Hades 2.0, or libplacebo's spline, the
+           user's choice -->
       <setting id="videoscreen.hadesdvllcurve" type="integer" parent="videoscreen.hadesdvlowlatency" label="59844" help="64100">
         <requirement>
           <and>
@@ -3967,6 +3968,7 @@
           <options>
             <option label="64101">3</option> <!-- SMPTE ST 2094-10 -->
             <option label="59847">1</option> <!-- BT.2390 -->
+            <option label="59846">0</option> <!-- spline (libplacebo) -->
           </options>
         </constraints>
         <dependencies>
