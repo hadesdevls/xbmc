@@ -3827,6 +3827,20 @@
           </dependencies>
           <control type="toggle" />
         </setting>
+        <!-- Hades: a 48 Hz mode made of the display's own 24 Hz mode for video of 47.952 or 48 fps,
+             where the display announces none, asked about the first time
+             (KODI::WINDOWING::MODE48::CMode48) -->
+        <setting id="videoscreen.hadestry48hz" type="boolean" label="63202" help="63203">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>3</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
       </group>
       <group id="4" label="14232">
         <setting id="videoscreen.stereoscopicmode" type="integer" label="36500" help="36539">

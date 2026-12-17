@@ -39,12 +39,16 @@ bool CDRMLegacy::SetVideoMode(const RESOLUTION_INFO& res, struct gbm_bo* bo)
     CLog::LogF(LOGERROR, "failed to set crtc mode: {}x{}{} @ {} Hz", m_mode->hdisplay,
                m_mode->vdisplay, m_mode->flags & DRM_MODE_FLAG_INTERLACE ? "i" : "",
                m_mode->vrefresh);
+    // (Hades: a 48 Hz mode made for a video was refused: "Try 48 Hz on this display")
+    DoubledModeShown(false);
 
     return false;
   }
 
   CLog::LogF(LOGDEBUG, "set crtc mode: {}x{}{} @ {} Hz", m_mode->hdisplay, m_mode->vdisplay,
              m_mode->flags & DRM_MODE_FLAG_INTERLACE ? "i" : "", m_mode->vrefresh);
+  // (Hades: ... a 48 Hz mode made for a video is on the output: "Try 48 Hz on this display")
+  DoubledModeShown(true);
 
   return true;
 }

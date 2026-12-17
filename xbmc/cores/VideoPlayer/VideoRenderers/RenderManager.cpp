@@ -28,6 +28,7 @@
 #include "rendering/capture/CaptureService.h"
 #include "rendering/capture/VideoFrameCapture.h"
 #include "settings/AdvancedSettings.h"
+#include "settings/DisplaySettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "threads/SingleLock.h"
@@ -1478,7 +1479,9 @@ void CRenderManager::UpdateResolution()
         // corrected during playback (a container rate of 50 for 25p video) switches nothing.
         auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
         const RESOLUTION current = gfx.GetVideoResolution();
-        if (m_fileModeChosen && res != current)
+        // (Hades: not a 48 Hz mode made for a video of 47.952 or 48 fps, which is for that rate
+        // only: "Try 48 Hz on this display", windowing/Mode48Trial.h)
+        if (m_fileModeChosen && res != current && !CDisplaySettings::IsDoubled(current))
         {
           const RESOLUTION_INFO& now = gfx.GetResInfo(current);
           const RESOLUTION_INFO& next = gfx.GetResInfo(res);

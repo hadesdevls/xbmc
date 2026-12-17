@@ -770,6 +770,10 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
   // Hades: the request assembled with a modeset carried the selected mode in MODE_ID; the one
   // before it, which a refused test fell back to, left the mode as it was
   m_committedMode.Accepted((flags & DRM_MODE_ATOMIC_ALLOW_MODESET) != 0 && !fellBack, m_mode);
+  // Hades: ... a 48 Hz mode made for a video is on the output ("Try 48 Hz on this display"),
+  // whichever commit carried it (one that a change of mode was held for, too)
+  if ((flags & DRM_MODE_ATOMIC_ALLOW_MODESET) != 0 && !fellBack)
+    DoubledModeShown(true);
   // Hades: when a change of mode went out (FRL_MODE_CHANGE::Fallback())
   if (modeset && !fellBack)
     m_lastModesetAt = std::chrono::steady_clock::now();
@@ -1643,6 +1647,13 @@ void CDRMAtomic::SettleModeset(bool accepted, CModesetRetry::Clock::time_point n
     case CModesetRetry::Outcome::NONE:
       break;
   }
+  // Hades: what became of a 48 Hz mode made for a video ("Try 48 Hz on this display"): on the
+  // output, or refused past the quick retries (a refusal that the next frames take back is none)
+  if (outcome == CModesetRetry::Outcome::TAKEN)
+    DoubledModeShown(true);
+  else if (outcome == CModesetRetry::Outcome::GIVEN_UP ||
+           (outcome == CModesetRetry::Outcome::AGAIN && refusals > CModesetRetry::QUICK))
+    DoubledModeShown(false);
 }
 
 bool CDRMAtomic::InitDrm()

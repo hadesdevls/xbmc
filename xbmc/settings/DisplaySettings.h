@@ -12,6 +12,7 @@
 #include "settings/lib/ISettingCallback.h"
 #include "threads/CriticalSection.h"
 #include "utils/Observer.h"
+#include "windowing/Mode48.h"
 #include "windowing/Resolution.h"
 
 #include <map>
@@ -118,6 +119,37 @@ public:
   void ClearCalibrations();
   void ClearCustomResolutions();
 
+  /*!
+   * \brief Hades: a resolution made for a video ("Try 48 Hz on this display",
+   *        windowing/Mode48Trial.h), at a place of its own from RES_HADES_DOUBLED on, after
+   *        every place of the list: no loop over the list, nor any list of modes, meets it.
+   *        GetResolutionInfo() gives it; its mode is never changed nor taken away once made.
+   * \param question what the display is asked of it: the same mode of another question is
+   *        another one (a change of mode to it is what has the display asked)
+   * \param fallback Kodi's own choice for the video, which it stands in for
+   * \param start the choice that it was made for, of its size: fallback, or for native Dolby
+   *        Vision Kodi's choice without it (DoubledStart())
+   * \param current the resolution that the display is in: where it is the same one, made with
+   *        this list, it is the place, which stands in for fallback from start now (the display
+   *        does not change mode for the same one)
+   * \return its place (the same one for the same mode, question, fallback and start, with the
+   *         same list); RES_INVALID where no more can be made
+   */
+  RESOLUTION AddDoubled(const RESOLUTION_INFO& info,
+                        const std::string& question,
+                        RESOLUTION fallback,
+                        RESOLUTION start,
+                        RESOLUTION current);
+  //! Hades: res is the place of a resolution made for a video (AddDoubled()), or would be
+  static bool IsDoubled(RESOLUTION res);
+  //! Hades: ... one made with the list that the display has now (another list has other places)
+  bool IsLiveDoubled(RESOLUTION res) const;
+  //! Hades: Kodi's own choice that res stands in for; res itself where it is not one made
+  RESOLUTION DoubledFallback(RESOLUTION res) const;
+  //! Hades: the choice that res was made for, from which Kodi's choice goes on while the display is
+  //! in it; res itself where it is not one made
+  RESOLUTION DoubledStart(RESOLUTION res) const;
+
   float GetZoomAmount() const { return m_zoomAmount; }
   void SetZoomAmount(float zoomAmount) { m_zoomAmount = zoomAmount; }
   float GetPixelRatio() const { return m_pixelRatio; }
@@ -192,6 +224,8 @@ private:
   //! was replaced (ms of a steady clock)
   std::vector<ResolutionInfos> m_retired;
   std::vector<int64_t> m_retiredSince;
+  //! Hades: the resolutions made for a video (AddDoubled()), under m_critical
+  KODI::WINDOWING::MODE48::CDoubledModes<RESOLUTION_INFO> m_doubled;
 
   float m_zoomAmount{1.0f}; // current zoom amount
   float m_pixelRatio{1.0f}; // current pixel ratio

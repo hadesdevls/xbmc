@@ -135,6 +135,16 @@ public:
   //! Hades: select again a mode of the connector that GetSelectedMode() gave, of the size of the
   //! one selected now (after a SetMode() whose change of mode did not happen)
   void ReselectMode(const drmModeModeInfo* mode);
+  /*!
+   * \brief Hades: the resolution of the 48 Hz mode (with ntsc, 47.952 Hz) made of the mode at a
+   *        place of the connector, a 24 Hz mode of CTA-861 ("Try 48 Hz on this display",
+   *        windowing/Mode48.h): its strDoubledFrom says what SetMode() makes it of again, and it
+   *        has no strId. False where the mode at that place makes none. Any thread.
+   */
+  bool DoubledModeInfo(int place, bool ntsc, RESOLUTION_INFO& info);
+  //! Hades: what became of the 48 Hz mode that SetMode() selected last (MODE48::OUTCOME_*).
+  //! Any thread.
+  int DoubledModeOutcome() const { return m_doubledOutcome.load(std::memory_order_acquire); }
   //! Hades: the modes of the connector in use as Kodi read them: its resolutions are made of them
   //! (GetModes(), the place of a mode among them is the strId of its resolution)
   std::vector<drmModeModeInfo> GetConnectorModes() const;
@@ -505,6 +515,15 @@ protected:
   CDRMPlane* m_video_plane{nullptr};
   CDRMPlane* m_gui_plane{nullptr};
   drmModeModeInfo* m_mode = nullptr;
+  //! Hades: the 48 Hz modes that SetMode() makes for a video ("Try 48 Hz on this display",
+  //! windowing/Mode48.h), which are in no read of the connector: two, so that the one selected
+  //! before stays as it was for ReselectMode()
+  drmModeModeInfo m_doubled[2]{};
+  //! Hades: what became of the one selected last (MODE48::OUTCOME_*): DoubledModeShown()
+  std::atomic<int> m_doubledOutcome{0};
+  //! Hades: the selected mode, where it is a 48 Hz mode made for a video, is on the output
+  //! (shown) or the driver refused it: the first of the two counts (DoubledModeOutcome())
+  void DoubledModeShown(bool shown);
 
   int m_width = 0;
   int m_height = 0;

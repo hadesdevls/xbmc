@@ -76,6 +76,8 @@
 #include "utils/StringUtils.h"
 #include "utils/log.h"
 #include "windowing/GraphicContext.h"
+#include "windowing/Mode48.h"
+#include "windowing/Mode48Trial.h"
 #include "windowing/gbm/DVPlusModeStart.h"
 #include "windowing/gbm/HdmiVrrOff.h"
 #include "windowing/gbm/RgbRange.h"
@@ -350,6 +352,8 @@ bool CWinSystemGbm::InitWindowSystem()
     // (Hades: ... and the latencies it declares, for the lip sync with the sound on another
     // output: KODI::UTILS::ChooseLipSync())
     UTILS::CDrivenDisplayLatency::Set(UTILS::DeclaredLatencyOfEdid(edid));
+    // (Hades: ... and which display it is, for "Try 48 Hz on this display": MODE48::CMode48)
+    KODI::WINDOWING::MODE48::CMode48::SetDisplay(edid);
     // (Hades: ... and on which output, for the CEC adapter of that output)
     UTILS::CDrivenOutput::Set(DrivenOutputOf(m_DRM.get(), connector));
   }
@@ -3350,6 +3354,8 @@ bool CWinSystemGbm::AdoptDisplayEdid(const std::vector<uint8_t>& edid,
     // (Hades: ... and the latencies it declares, for the lip sync with the sound on another
     // output: KODI::UTILS::ChooseLipSync())
     UTILS::CDrivenDisplayLatency::Set(UTILS::DeclaredLatencyOfEdid(edid));
+    // (Hades: ... and which display it is, for "Try 48 Hz on this display": MODE48::CMode48)
+    KODI::WINDOWING::MODE48::CMode48::SetDisplay(edid);
     // (Hades: ... and on which output, for the CEC adapter of that output)
     UTILS::CDrivenOutput::Set(DrivenOutputOf(m_DRM.get(), connector));
   }
@@ -5336,6 +5342,8 @@ void CWinSystemGbm::AdoptOutput()
     // (Hades: ... and the latencies it declares, for the lip sync with the sound on another
     // output: KODI::UTILS::ChooseLipSync())
     UTILS::CDrivenDisplayLatency::Set(UTILS::DeclaredLatencyOfEdid(edid));
+    // (Hades: ... and which display it is, for "Try 48 Hz on this display": MODE48::CMode48)
+    KODI::WINDOWING::MODE48::CMode48::SetDisplay(edid);
     // (Hades: ... and on which output, for the CEC adapter of that output)
     UTILS::CDrivenOutput::Set(DrivenOutputOf(m_DRM.get(), connector));
   }
@@ -5999,6 +6007,38 @@ int64_t CWinSystemGbm::ResolutionClockKHz(RESOLUTION res) const
   if (mode.hdisplay != info.iScreenWidth || mode.vdisplay != info.iScreenHeight)
     return 0;
   return mode.clock;
+}
+
+bool CWinSystemGbm::DoubledMode(RESOLUTION base, bool ntsc, RESOLUTION_INFO& made) const
+{
+  // (the 24 Hz mode is the one at the place its strId says among the connector's, as
+  // ResolutionClockKHz() reads it)
+  if (!m_DRM || base < RES_DESKTOP || CDisplaySettings::IsDoubled(base))
+    return false;
+  const RESOLUTION_INFO info = CDisplaySettings::GetInstance().GetResolutionInfo(base);
+  if (info.strId.empty())
+    return false;
+  char* end = nullptr;
+  const long place = std::strtol(info.strId.c_str(), &end, 10);
+  if (!end || *end != '\0' || place < 0 || place > 4096)
+    return false;
+  RESOLUTION_INFO mode;
+  if (!m_DRM->DoubledModeInfo(static_cast<int>(place), ntsc, mode) ||
+      mode.iScreenWidth != info.iScreenWidth || mode.iScreenHeight != info.iScreenHeight)
+    return false;
+  // The resolution of the 24 Hz mode (its calibration, its size for the GUI), at the rate of the
+  // mode made of it, which is in no list
+  made = info;
+  made.fRefreshRate = mode.fRefreshRate;
+  made.strMode = mode.strMode;
+  made.strId.clear();
+  made.strDoubledFrom = mode.strDoubledFrom;
+  return true;
+}
+
+int CWinSystemGbm::DoubledModeOutcome() const
+{
+  return m_DRM ? m_DRM->DoubledModeOutcome() : KODI::WINDOWING::MODE48::OUTCOME_PENDING;
 }
 
 KODI::WINDOWING::VIDEO_SIZE::VrrLink CWinSystemGbm::VideoModeLink() const

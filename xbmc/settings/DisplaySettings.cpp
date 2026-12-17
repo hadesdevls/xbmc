@@ -39,6 +39,7 @@
 #include "utils/XMLUtils.h"
 #include "utils/log.h"
 #include "windowing/GraphicContext.h"
+#include "windowing/Mode48Trial.h"
 #include "windowing/WinSystem.h"
 
 #include <algorithm>
@@ -856,6 +857,13 @@ void CDisplaySettings::OnSettingChanged(const std::shared_ptr<const CSetting>& s
       winSystem->ScreenModeChosen(
           std::static_pointer_cast<const CSettingString>(setting)->GetValue());
   }
+  // Hades: "Try 48 Hz on this display" turned off: the answers of the displays go
+  // (windowing/Mode48Trial.h)
+  else if (settingId == CSettings::SETTING_VIDEOSCREEN_HADESTRY48HZ)
+  {
+    if (!std::static_pointer_cast<const CSettingBool>(setting)->GetValue())
+      KODI::WINDOWING::MODE48::CMode48::Forget();
+  }
 }
 
 void CDisplaySettings::SetMonitor(const std::string& monitor)
@@ -921,6 +929,13 @@ const RESOLUTION_INFO& CDisplaySettings::GetResolutionInfo(RESOLUTION resolution
 {
   if (resolution <= RES_INVALID)
     return EmptyResolution;
+  // Hades: one made for a video (AddDoubled())
+  if (IsDoubled(resolution))
+  {
+    std::unique_lock lock(m_critical);
+    const RESOLUTION_INFO* info = m_doubled.Of(resolution);
+    return info ? *info : EmptyResolution;
+  }
 
   return GetResolutionInfo((size_t)resolution);
 }
@@ -944,6 +959,15 @@ RESOLUTION_INFO& CDisplaySettings::GetResolutionInfo(RESOLUTION resolution)
     EmptyModifiableResolution = RESOLUTION_INFO();
     return EmptyModifiableResolution;
   }
+  // Hades: one made for a video (AddDoubled()), as a copy: it is never changed (a calibration
+  // made in it is not kept; it has the one of the 24 Hz mode that it is made of)
+  if (IsDoubled(resolution))
+  {
+    std::unique_lock lock(m_critical);
+    const RESOLUTION_INFO* info = m_doubled.Of(resolution);
+    EmptyModifiableResolution = info ? *info : RESOLUTION_INFO();
+    return EmptyModifiableResolution;
+  }
 
   return GetResolutionInfo((size_t)resolution);
 }
@@ -952,6 +976,45 @@ size_t CDisplaySettings::ResolutionInfoSize() const
 {
   std::unique_lock lock(m_critical);
   return m_resolutions.size();
+}
+
+static_assert(RES_HADES_DOUBLED == KODI::WINDOWING::MODE48::FIRST_DOUBLED,
+              "the places of the resolutions made for a video");
+
+RESOLUTION CDisplaySettings::AddDoubled(const RESOLUTION_INFO& info,
+                                        const std::string& question,
+                                        RESOLUTION fallback,
+                                        RESOLUTION start,
+                                        RESOLUTION current)
+{
+  std::unique_lock lock(m_critical);
+  const int res = m_doubled.Add(info, info.strDoubledFrom + "\n" + question,
+                                static_cast<int>(fallback), static_cast<int>(start),
+                                static_cast<int>(current));
+  return res < 0 ? RES_INVALID : static_cast<RESOLUTION>(res);
+}
+
+bool CDisplaySettings::IsDoubled(RESOLUTION res)
+{
+  return KODI::WINDOWING::MODE48::CDoubledModes<RESOLUTION_INFO>::Is(static_cast<int>(res));
+}
+
+bool CDisplaySettings::IsLiveDoubled(RESOLUTION res) const
+{
+  std::unique_lock lock(m_critical);
+  return m_doubled.Live(static_cast<int>(res));
+}
+
+RESOLUTION CDisplaySettings::DoubledFallback(RESOLUTION res) const
+{
+  std::unique_lock lock(m_critical);
+  return static_cast<RESOLUTION>(m_doubled.FallbackOf(static_cast<int>(res)));
+}
+
+RESOLUTION CDisplaySettings::DoubledStart(RESOLUTION res) const
+{
+  std::unique_lock lock(m_critical);
+  return static_cast<RESOLUTION>(m_doubled.StartOf(static_cast<int>(res)));
 }
 
 namespace
@@ -995,6 +1058,8 @@ void CDisplaySettings::ReplaceCustomResolutions(const std::vector<RESOLUTION_INF
   std::unique_lock lock(m_critical);
   RESOLUTION_LIST::Replace(m_resolutions, resolutions, desktop, RES_DESKTOP, RES_CUSTOM,
                            ListEntryOf, m_retired);
+  // Hades: a resolution made for a video with the list before is of its places (AddDoubled())
+  m_doubled.NewList();
   // Hades: ... and of the lists before, those that can no longer be read go (utils/RetiredKept.h)
   const int64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(
                           std::chrono::steady_clock::now().time_since_epoch())
@@ -1500,6 +1565,8 @@ void CDisplaySettings::ClearCustomResolutions()
 {
   // (Hades: under the lock of the list, as AddResolutionInfo())
   std::unique_lock lock(m_critical);
+  // Hades: a resolution made for a video with the list before is of its places (AddDoubled())
+  m_doubled.NewList();
   if (m_resolutions.size() > RES_CUSTOM)
   {
     std::vector<RESOLUTION_INFO>::iterator firstCustom = m_resolutions.begin()+RES_CUSTOM;

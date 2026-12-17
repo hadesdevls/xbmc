@@ -30067,6 +30067,42 @@ msgctxt "#63201"
 msgid "Off (the default): the picture and the sound go out as Kodi times them. On: where the picture goes to a display and the sound to another output (an analogue, S/PDIF or USB sound card, a Bluetooth device, or a receiver on an HDMI output of its own), the sound is delayed by the video latency that the display declares in its EDID, the time it takes to show the picture, so that the two meet. Nothing changes where the display plays the sound itself, where it declares no latency (many displays do not), or where Kodi cannot tell where the sound goes; the log says which. A display latency set in advancedsettings.xml is used in its place, and the audio offset of each video is added as always. A change counts from the next video. Warning: where the latency that the display declares is not that of the picture mode in use (a game mode, more or less processing), the sound is early or late by the difference: check it with a lip sync test, and correct it with the audio offset."
 msgstr ""
 
+#. Hades: label of setting "videoscreen.hadestry48hz"; translated in Estuary (#57822)
+#: system/settings/settings.xml
+msgctxt "#63202"
+msgid "Try 48 Hz on this display"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadestry48hz"; translated in Estuary (#57823)
+#: system/settings/settings.xml
+msgctxt "#63203"
+msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of the display's own 24 Hz mode (the same timing at twice the clock: the 48 Hz mode of CTA-861), for that video only and in 2D only. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back. Some drivers take only the modes that the display announces (NVIDIA's does): there nothing changes."
+msgstr ""
+
+#. Hades: heading of the question of the 48 Hz mode; translated in Estuary (#57824)
+#: xbmc/windowing/Mode48Trial.cpp
+msgctxt "#63204"
+msgid "48 Hz"
+msgstr ""
+
+#. Hades: text of the question of the 48 Hz mode; {0} is the number of seconds; translated in Estuary (#57825)
+#: xbmc/windowing/Mode48Trial.cpp
+msgctxt "#63205"
+msgid "The video is shown in a 48 Hz mode that the display does not announce. Is the picture right? Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
+msgstr ""
+
+#. Hades: "No" button of the question of the 48 Hz mode; translated in Estuary (#57826)
+#: xbmc/windowing/Mode48Trial.cpp
+msgctxt "#63206"
+msgid "Go back"
+msgstr ""
+
+#. Hades: "Yes" button of the question of the 48 Hz mode; translated in Estuary (#57827)
+#: xbmc/windowing/Mode48Trial.cpp
+msgctxt "#63207"
+msgid "Keep 48 Hz"
+msgstr ""
+
 #. Hades: notification when native output sends Dolby Vision Low-Latency because the display offers no other
 #. form (a TV input in its game mode); once while Kodi runs (the details are in the log); translated in Estuary
 #. (#55401)
