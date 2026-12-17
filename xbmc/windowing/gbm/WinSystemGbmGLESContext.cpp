@@ -5824,7 +5824,7 @@ std::string CWinSystemGbmGLESContext::LutWords(DISPLAY_LUT::Reason why)
       return CGUIUtils::GetHadesString(62814, 54814);
     case Reason::DISPLAY_MAPS:
       return CGUIUtils::GetHadesString(62815, 54815);
-    case Reason::KODI_RENDERER:
+    case Reason::PRIME_DECODER:
       return CGUIUtils::GetHadesString(62816, 54816);
     case Reason::OTHER_KIND:
       return CGUIUtils::GetHadesString(62817, 54817);
@@ -5848,11 +5848,19 @@ void CWinSystemGbmGLESContext::LutSay(const LutDecision& d)
   static const char* const outputs[] = {"no video", "HDR or Dolby Vision mapped to SDR", "an SDR video drawn by the bridge",
                                         "HDR mapped to the display", "Dolby Vision Low-Latency",
                                         "native Dolby Vision (TV-led)", "HDR that the display maps itself",
-                                        "an SDR video drawn by Kodi's renderer", "an HDR video drawn by Kodi's renderer"};
+                                        "an SDR picture drawn by Kodi's renderer",
+                                        "HDR that Kodi's renderer passes through to the display",
+                                        "a video of the DRM PRIME decoder"};
   static const char* const reasons[] = {"", "applied", "off", "native Dolby Vision is mapped by the TV, and its tunnel is bit-exact",
                                         "the display maps this HDR itself, after anything the player does",
-                                        "Kodi's own renderer draws it", "the file was made for another kind of picture",
+                                        "the DRM PRIME decoder (videoplayer.useprimedecoder) has its pictures drawn on a "
+                                        "plane of the display or by a renderer of its own, without Kodi's video shaders, "
+                                        "which apply the LUT",
+                                        "the file was made for another kind of picture",
                                         "the file could not be read", "this GPU could not draw it"};
+  static_assert(sizeof(outputs) / sizeof(*outputs) == static_cast<size_t>(Output::PRIME) + 1 &&
+                    sizeof(reasons) / sizeof(*reasons) == static_cast<size_t>(Reason::GPU_FAILED) + 1,
+                "a text for each output and reason of DisplayLut.h");
   const std::string told = StringUtils::Format("{}|{}|{}|{}", d.path, static_cast<int>(d.why),
                                                static_cast<int>(d.output), d.key);
   if (told == m_lutTold)
@@ -5875,9 +5883,55 @@ void CWinSystemGbmGLESContext::LutSay(const LutDecision& d)
       m_lutNoticed.insert(d.path + '|' + std::to_string(static_cast<int>(d.why))).second)
     CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Warning, CGUIUtils::GetHadesString(62813, 54813),
                                           FileName(d.path) + ": " + LutWords(d.why), 8000, false);
+  // a video of the DRM PRIME decoder, which no pass of Kodi's video shaders draws: the user is offered to turn that
+  // decoder off (once a run of Kodi; posted: the question blocks, and a frame is not the place for it)
+  if (d.why == Reason::PRIME_DECODER && !m_lutPrimeAsked.exchange(true))
+  {
+    if (const auto messenger = CServiceBroker::GetAppMessenger())
+    {
+      struct Call
+      {
+        KODI::MESSAGING::ThreadMessageCallback message;
+      };
+      auto* call = new Call{};
+      call->message.userptr = call;
+      call->message.callback = [](void* data)
+      {
+        std::unique_ptr<Call> owned(static_cast<Call*>(data));
+        if (auto* gbm = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
+          gbm->LutAskPrime();
+      };
+      messenger->PostMsg(TMSG_CALLBACK, -1, -1, &call->message);
+    }
+  }
 }
 
-std::string CWinSystemGbmGLESContext::LutLine(const std::string& signal)
+void CWinSystemGbmGLESContext::LutAskPrime()
+{
+  namespace HELPERS = KODI::MESSAGING::HELPERS;
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  if (g_application.IsStopping() || !settings ||
+      !settings->GetBool(CSettings::SETTING_VIDEOPLAYER_USEPRIMEDECODER))
+    return;
+  CLog::Log(LOGINFO, "3D LUT: the user is asked whether to turn the DRM PRIME decoder off, so that Kodi's renderer "
+                     "draws the videos and applies the LUT");
+  // (the default button is "No": a dialog that something else closes answers no, and the setting is left as it is)
+  const HELPERS::DialogResponse answer = HELPERS::ShowYesNoDialogText(
+      CVariant{CGUIUtils::GetHadesString(62813, 54813)}, CVariant{CGUIUtils::GetHadesString(62820, 54820)});
+  if (answer != HELPERS::DialogResponse::CHOICE_YES)
+  {
+    CLog::Log(LOGINFO, "3D LUT: the DRM PRIME decoder is left on (the user said no); the LUT is not applied to its "
+                       "videos");
+    return;
+  }
+  settings->SetBool(CSettings::SETTING_VIDEOPLAYER_USEPRIMEDECODER, false);
+  settings->Save();
+  CLog::Log(LOGINFO, "3D LUT: the DRM PRIME decoder is turned off (videoplayer.useprimedecoder), as the user asked: "
+                     "from the next video Kodi's renderer draws the videos and applies the LUT");
+}
+
+std::string CWinSystemGbmGLESContext::LutLine()
 {
   using namespace DISPLAY_LUT;
   LutDecision d;
@@ -5885,20 +5939,11 @@ std::string CWinSystemGbmGLESContext::LutLine(const std::string& signal)
     std::unique_lock lock(m_lutLock);
     d = m_lutNow;
   }
+  // (every renderer of a video decides on the LUT as it draws its first picture, or says why it does not apply it:
+  // the bridges, Kodi's own and the DRM PRIME decoder's; before that, nothing is to be said yet)
   if (d.made)
     return Line(d.path, d.why, LutWords(d.why));
-  // no bridge drew a picture of this video: Kodi's own renderer draws it; said where a LUT of its kind is chosen
-  if (signal.empty())
-    return {};
-  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
-  if (!settings || !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESLUT3D) ||
-      !settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESLUT3D))
-    return {};
-  const Kind kind = signal == "sdr" ? Kind::SDR : Kind::HDR;
-  const std::string path = DisplayLutPath(
-      kind, settings->GetString(kind == Kind::SDR ? CSettings::SETTING_VIDEOSCREEN_HADESLUT3DSDR
-                                                  : CSettings::SETTING_VIDEOSCREEN_HADESLUT3DHDR));
-  return Line(path, Reason::KODI_RENDERER, LutWords(Reason::KODI_RENDERER));
+  return {};
 }
 
 void CWinSystemGbmGLESContext::ConversionPassTimes(bool end)
@@ -7156,7 +7201,7 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
             picture != nullptr, DVBridgeRequested(picture), m_outputHandover.HoldsOutput());
   // Hades: whether the output of a video is set up (CDVStartSignal)
   m_videoOutputUp = picture != nullptr;
-  // Hades: no bridge has decided on a 3D LUT for this video yet (a video that none draws is Kodi's renderer's)
+  // Hades: no renderer has decided on a 3D LUT for this video yet (each one does as it draws its first picture)
   {
     std::unique_lock lock(m_lutLock);
     m_lutNow = {};
@@ -13231,7 +13276,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     info["hades.video.projector"] = PROJECTOR::PlayerInfoText();
 #ifdef HAVE_DVBRIDGE
     // Hades: the 3D LUT of the display: its file where it is applied, or why it is not (DisplayLut.h)
-    info["hades.video.lut"] = LutLine(info["hades.out.signal"]);
+    info["hades.video.lut"] = LutLine();
 #endif
     // the sound: the speakers that its layout lights (the bed of an object-based stream says what
     // is lit, not the channels of its core) and its badge
