@@ -62,7 +62,9 @@
 #include "resources/ResourcesComponent.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
+#include "settings/MediaSettings.h"
 #include "settings/SettingsComponent.h"
+#include "threads/Event.h"
 #include "threads/SingleLock.h"
 #include "utils/FontUtils.h"
 #include "utils/LibraryHdr.h"
@@ -1909,6 +1911,21 @@ void CVideoPlayer::Prepare()
   m_audioOutputNotified = false;
   m_audioRetries = 0;
   m_audioRetryArmed = false;
+  // Hades: a film or an episode that an add-on plays keeps its settings by what it is, not by its
+  // path (FilmMemory.h): which one it is, if any
+  {
+    m_film = {};
+    std::string why;
+    m_film.identity = KODI::FILMMEMORY::IdentityOfItem(m_item, why);
+    if (m_film.identity)
+      CLog::Log(LOGINFO,
+                "VideoPlayer: the settings of this video are kept for the {} (\"Remember the "
+                "settings of films from add-ons\"), not for its path",
+                m_film.identity->Describe());
+    else if (!why.empty())
+      CLog::Log(LOGINFO,
+                "VideoPlayer: the settings of this video are kept for its path, as in Kodi: {}", why);
+  }
 #ifdef HAVE_DVBRIDGE
   // a new video, before its input and streams open: the display is looked at again and, when it
   // changed, native Dolby Vision output disabled by a failure is tried with it (never during a
@@ -1920,8 +1937,11 @@ void CVideoPlayer::Prepare()
   DVBRIDGE::NewVideo();
   m_videoOnly = VideoOnlyState{};
   // Hades: and the output chosen for this file before, if any, is chosen again (the video settings
-  // of the player; it is checked when its video stream opens)
-  DVBRIDGE::FileOpened(m_item.GetPath().empty() ? m_item.GetDynPath() : m_item.GetPath());
+  // of the player; it is checked when its video stream opens); for a film or an episode that keeps
+  // its settings by what it is, the one chosen for it from any source (FilmMemoryItem.h)
+  DVBRIDGE::FileOpened(m_film.identity ? KODI::FILMMEMORY::OutputMemoryKey(*m_film.identity)
+                       : m_item.GetPath().empty() ? m_item.GetDynPath()
+                                                  : m_item.GetPath());
   m_dvNewFile = true;
   // Hades: and whether it is animation, by its genres, for the upscaler of animation
   // (videoplayer.hadesupscaleranime, UpscalerChoice.h)
@@ -1959,8 +1979,12 @@ void CVideoPlayer::Prepare()
 
   IPlayerCallback *cb = &m_callback;
   CFileItem fileItem = m_item;
+  // (Hades: the settings kept for a film are taken after these, RestoreFilmSettings())
+  auto settingsLoaded = std::make_shared<CEvent>(true);
+  m_film.settingsLoaded = settingsLoaded;
   m_outboundEvents->Submit([=]() {
     cb->RequestVideoSettings(fileItem);
+    settingsLoaded->Set();
   });
 
   if (!OpenInputStream())
@@ -2014,7 +2038,13 @@ void CVideoPlayer::Prepare()
   CreatePlayers();
 
   if (!discStateRestored && !deferDemux)
+  {
+    // Hades: the settings kept for the film or episode, now that its streams are known
+    RestoreFilmSettings();
     OpenDefaultStreams();
+    if (m_film.identity)
+      m_film.subtitleVisibleAtStart = m_VideoPlayerVideo->IsSubtitleEnabled();
+  }
 
   // Update stack and offsets in fileItem (for Blurays/DVDs)
   m_pInputStream->UpdateStack(fileItem);
@@ -4082,6 +4112,7 @@ void CVideoPlayer::OnExit()
   m_outboundEvents->Submit([=]() {
     cb->StoreVideoSettings(fileItem, vs);
   });
+  StoreFilmSettings(vs);
 
   CBookmark bookmark;
   bookmark.totalTimeInSeconds = 0;
@@ -4169,6 +4200,7 @@ void CVideoPlayer::HandleMessages()
       m_outboundEvents->Submit([=]() {
         cb->StoreVideoSettings(fileItem, vs);
       });
+      StoreFilmSettings(vs);
 
       CBookmark bookmark;
       bookmark.totalTimeInSeconds = 0;
@@ -8100,6 +8132,105 @@ void CVideoPlayer::SetVideoSettings(CVideoSettings& settings)
                                               settings.m_subtitleVerticalPositionSave);
   m_VideoPlayerVideo->EnableSubtitle(settings.m_SubtitleOn);
   m_VideoPlayerVideo->SetSubtitleDelay(static_cast<int>(-settings.m_SubtitleDelay * DVD_TIME_BASE));
+}
+
+namespace
+{
+//! Hades: the tracks of a type as the settings kept for films see them (FilmMemory.h)
+std::vector<KODI::FILMMEMORY::Track> FilmTracks(CSelectionStreams& streams, StreamType type)
+{
+  std::vector<KODI::FILMMEMORY::Track> tracks;
+  for (const auto& stream : streams.Get(type))
+    tracks.push_back(KODI::FILMMEMORY::TrackOf(stream));
+  KODI::FILMMEMORY::AssignPlaces(tracks);
+  return tracks;
+}
+
+std::optional<KODI::FILMMEMORY::Track> FilmTrack(const std::vector<KODI::FILMMEMORY::Track>& tracks,
+                                                 int index)
+{
+  for (const auto& track : tracks)
+  {
+    if (index >= 0 && track.index == index)
+      return track;
+  }
+  return std::nullopt;
+}
+} // unnamed namespace
+
+void CVideoPlayer::RestoreFilmSettings()
+{
+  if (!m_film.identity || !m_pDemuxer || !m_pInputStream)
+    return;
+  if (m_pInputStream->IsStreamType(DVDSTREAM_TYPE_DVD) ||
+      m_pInputStream->IsStreamType(DVDSTREAM_TYPE_BLURAY))
+  {
+    CLog::Log(LOGINFO, "VideoPlayer: a disc keeps its settings for its path, as in Kodi");
+    m_film.identity.reset();
+    return;
+  }
+  // the release that plays: its length and its video
+  m_film.release = {};
+  m_film.release.durationMs = m_pDemuxer->GetStreamLength();
+  const auto videos = m_SelectionStreams.Get(StreamType::VIDEO);
+  m_film.release.videoStreams = static_cast<int>(videos.size());
+  if (!videos.empty())
+    m_film.release.picture = KODI::FILMMEMORY::PictureOf(videos.front());
+  // the settings kept for its path come first (the queue of the callbacks has them: it holds
+  // nothing that waits for this thread); what is kept for the film goes over them
+  if (m_film.settingsLoaded && !m_film.settingsLoaded->Wait(5000ms))
+  {
+    CLog::Log(LOGWARNING,
+              "VideoPlayer: the settings kept for the path of this video were not read within "
+              "5 s: those kept for the {} are not taken, nor kept again at its end",
+              m_film.identity->Describe());
+    m_film.identity.reset();
+    return;
+  }
+  m_film.looked = true;
+  const auto audio = FilmTracks(m_SelectionStreams, StreamType::AUDIO);
+  const auto subtitles = FilmTracks(m_SelectionStreams, StreamType::SUBTITLE);
+  const CVideoSettings current = m_processInfo->GetVideoSettings();
+  const auto restored = m_callback.RestoreFilmSettings(*m_film.identity, m_film.release, current,
+                                                       audio, subtitles);
+  if (!restored)
+    return;
+  m_film.restored = true;
+  m_film.subtitleChosen = restored->subtitleChosen;
+  CVideoSettings settings = restored->settings;
+  SetVideoSettings(settings);
+}
+
+void CVideoPlayer::StoreFilmSettings(const CVideoSettings& vs)
+{
+  if (!m_film.identity || !m_film.looked)
+    return;
+  // (once for a file)
+  m_film.looked = false;
+  KODI::FILMMEMORY::Record record;
+  record.release = m_film.release;
+  record.settings = vs;
+  const bool visible = m_VideoPlayerVideo->IsSubtitleEnabled();
+  record.settings.m_SubtitleOn = visible;
+  // the audio track the user chose; the subtitle track chosen, or else the one open
+  record.audio =
+      FilmTrack(FilmTracks(m_SelectionStreams, StreamType::AUDIO), vs.m_AudioStream);
+  int subtitle = vs.m_SubtitleStream;
+  if (subtitle < 0 && m_CurrentSubtitle.id >= 0)
+    subtitle = m_SelectionStreams.TypeIndexOf(StreamType::SUBTITLE, m_CurrentSubtitle.source,
+                                              m_CurrentSubtitle.demuxerId, m_CurrentSubtitle.id);
+  record.subtitle = FilmTrack(FilmTracks(m_SelectionStreams, StreamType::SUBTITLE), subtitle);
+  // the user chose the subtitles: a track, or turned them off (Kodi's default has them on, and
+  // which track shows is left to the settings), or on or off from what the video started with, or
+  // a choice was taken again
+  record.subtitleChosen =
+      m_film.subtitleChosen || vs.m_SubtitleStream >= 0 ||
+      vs.m_SubtitleOn != CMediaSettings::GetInstance().GetDefaultVideoSettings().m_SubtitleOn ||
+      visible != m_film.subtitleVisibleAtStart;
+  IPlayerCallback* cb = &m_callback;
+  const KODI::FILMMEMORY::Identity identity = *m_film.identity;
+  const bool restored = m_film.restored;
+  m_outboundEvents->Submit([=]() { cb->StoreFilmSettings(identity, record, vs, restored); });
 }
 
 void CVideoPlayer::FrameMove()

@@ -50,6 +50,13 @@
           <default>false</default>
           <control type="toggle" />
         </setting>
+        <!-- Hades: the settings of films and episodes from add-ons kept by their ids, not by their
+             links (cores/VideoPlayer/FilmMemory.h) -->
+        <setting id="videoplayer.hadesfilmmemory" type="boolean" label="62650" help="62651">
+          <level>1</level>
+          <default>true</default>
+          <control type="toggle" />
+        </setting>
       </group>
       <group id="2" label="19177">
         <setting id="videoplayer.adjustrefreshrate" type="integer" label="170" help="36164">

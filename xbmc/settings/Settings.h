@@ -156,6 +156,8 @@ public:
   static constexpr auto SETTING_VIDEOPLAYER_HADES3DMVC = "videoplayer.hades3dmvc";
   //! Hades: ask which edition to play when a Matroska file has several (MatroskaEditionChoice)
   static constexpr auto SETTING_VIDEOPLAYER_HADESMKVEDITIONS = "videoplayer.hadesmkveditions";
+  //! Hades: the settings of films and episodes from add-ons kept by what they are (FilmMemory.h)
+  static constexpr auto SETTING_VIDEOPLAYER_HADESFILMMEMORY = "videoplayer.hadesfilmmemory";
   //! Hades: the frames chosen as many whole refresh periods later than Kodi's display latency says
   //! as their flips were measured to come sooner (MeasuredLatency.h); taken at the next video or seek
   static constexpr auto SETTING_VIDEOPLAYER_HADESMEASUREDLATENCY =
