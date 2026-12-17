@@ -417,10 +417,6 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.vrr),none)">$ADDON[skin.estuary 61904]</value>
 		<value>$ADDON[skin.estuary 61899]</value>
 	</variable>
-	<variable name="HadesTvAllmVar">
-		<value condition="String.IsEqual(Window(Home).Property(hades.tv.allm),yes)">$ADDON[skin.estuary 61914]</value>
-		<value>$ADDON[skin.estuary 61913]</value>
-	</variable>
 	<variable name="HadesTvAudioVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.tv.audio),none)">$ADDON[skin.estuary 61913]</value>
 		<value>$INFO[Window(Home).Property(hades.tv.audio)]</value>
@@ -433,9 +429,9 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.tv.dv),unread)">$ADDON[skin.estuary 61922]</value>
 		<value>$ADDON[skin.estuary 61913]</value>
 	</variable>
-	<variable name="HadesTvFreeSyncVar">
-		<value condition="String.IsEqual(Window(Home).Property(hades.tv.freesync),yes)">$ADDON[skin.estuary 61914]</value>
-		<value>$ADDON[skin.estuary 61913]</value>
+	<variable name="HadesTvFeaturesVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.tv.features),none)">$ADDON[skin.estuary 61913]</value>
+		<value>$INFO[Window(Home).Property(hades.tv.features)]</value>
 	</variable>
 	<variable name="HadesTvFrlVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.tv.frl),frl) + !String.IsEmpty(Window(Home).Property(hades.tv.frllanes))">$INFO[Window(Home).Property(hades.tv.frllanes)] $ADDON[skin.estuary 61897] $INFO[Window(Home).Property(hades.tv.frlgbps),, Gb/s]</value>
@@ -450,10 +446,6 @@
 	<variable name="HadesTvPathVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.tv.path),through)">$ADDON[skin.estuary 54522]$INFO[Window(Home).Property(hades.tv.address), (,)]</value>
 		<value>$ADDON[skin.estuary 54521]$INFO[Window(Home).Property(hades.tv.address), (,)]</value>
-	</variable>
-	<variable name="HadesTvQmsVar">
-		<value condition="String.IsEqual(Window(Home).Property(hades.tv.qms),yes)">$ADDON[skin.estuary 61914]</value>
-		<value>$ADDON[skin.estuary 61913]</value>
 	</variable>
 	<variable name="HadesTvVrrVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.tv.vrrmin),none)">$ADDON[skin.estuary 61913]</value>

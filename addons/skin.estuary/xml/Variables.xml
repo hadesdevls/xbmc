@@ -1485,7 +1485,7 @@
 	</variable>
 	<!-- Hades: what the TV declares in its EDID, on the system page of the player information (hades.tv.*, set by
 	     DeclaresOf() of WinSystemGbmGLESContext once per display change): the HDR formats, the Dolby Vision block, the
-	     range of HDMI VRR, the fastest FRL, ALLM, QMS and FreeSync -->
+	     range of HDMI VRR, the fastest FRL, and on one row ALLM, QMS and FreeSync (those declared) -->
 	<variable name="HadesTvHdrVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.tv.hdr),none)">$ADDON[skin.estuary 61913]</value>
 		<value>$INFO[Window(Home).Property(hades.tv.hdr)]</value>
@@ -1509,14 +1509,6 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.tv.frl),tmds)">$ADDON[skin.estuary 61915]$INFO[Window(Home).Property(hades.tv.tmdsmhz),$COMMA $ADDON[skin.estuary 61916] , MHz]</value>
 		<value>$ADDON[skin.estuary 61913]</value>
 	</variable>
-	<variable name="HadesTvAllmVar">
-		<value condition="String.IsEqual(Window(Home).Property(hades.tv.allm),yes)">$ADDON[skin.estuary 61914]</value>
-		<value>$ADDON[skin.estuary 61913]</value>
-	</variable>
-	<variable name="HadesTvQmsVar">
-		<value condition="String.IsEqual(Window(Home).Property(hades.tv.qms),yes)">$ADDON[skin.estuary 61914]</value>
-		<value>$ADDON[skin.estuary 61913]</value>
-	</variable>
 	<!-- Hades: whether the EDID comes from the TV itself or through a sound bar, an AV receiver or a switch (by the HDMI
 	     address that the EDID gives the PC: hades.tv.path, hades.tv.address), and the sound formats it declares
 	     (hades.tv.audio, the same names in every language): through such a device, what this page says is what that
@@ -1529,8 +1521,8 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.tv.audio),none)">$ADDON[skin.estuary 61913]</value>
 		<value>$INFO[Window(Home).Property(hades.tv.audio)]</value>
 	</variable>
-	<variable name="HadesTvFreeSyncVar">
-		<value condition="String.IsEqual(Window(Home).Property(hades.tv.freesync),yes)">$ADDON[skin.estuary 61914]</value>
-		<value>$ADDON[skin.estuary 61913]</value>
+	<variable name="HadesTvFeaturesVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.tv.features),none)">$ADDON[skin.estuary 61913]</value>
+		<value>$INFO[Window(Home).Property(hades.tv.features)]</value>
 	</variable>
 </includes>

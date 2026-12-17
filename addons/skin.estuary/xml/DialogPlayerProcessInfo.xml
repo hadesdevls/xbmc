@@ -3158,36 +3158,12 @@
 						<param name="valuemax" value="71"/>
 					</include>
 					<include content="HadesPanelRowWide">
-						<param name="name" value="ALLM"/>
-						<param name="value" value="$VAR[HadesTvAllmVar]"/>
+						<param name="name" value="$ADDON[skin.estuary 54524]"/>
+						<param name="value" value="$VAR[HadesTvFeaturesVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.tv.hdr))"/>
 						<param name="width" value="530"/>
-						<param name="namewidth" value="120"/>
-						<param name="valuewidth" value="410"/>
-						<param name="rowheight" value="32"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
-						<param name="valuemax" value="71"/>
-					</include>
-					<include content="HadesPanelRowWide">
-						<param name="name" value="QMS"/>
-						<param name="value" value="$VAR[HadesTvQmsVar]"/>
-						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.tv.hdr))"/>
-						<param name="width" value="530"/>
-						<param name="namewidth" value="120"/>
-						<param name="valuewidth" value="410"/>
-						<param name="rowheight" value="32"/>
-						<param name="valuetop" value="-2.5"/>
-						<param name="ruletop" value="-3.5"/>
-						<param name="valuemax" value="71"/>
-					</include>
-					<include content="HadesPanelRowWide">
-						<param name="name" value="FreeSync"/>
-						<param name="value" value="$VAR[HadesTvFreeSyncVar]"/>
-						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.tv.hdr))"/>
-						<param name="width" value="530"/>
-						<param name="namewidth" value="120"/>
-						<param name="valuewidth" value="410"/>
+						<param name="namewidth" value="190"/>
+						<param name="valuewidth" value="340"/>
 						<param name="rowheight" value="32"/>
 						<param name="valuetop" value="-2.5"/>
 						<param name="ruletop" value="-3.5"/>
@@ -3198,8 +3174,8 @@
 						<param name="value" value="$VAR[HadesTvAudioVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.tv.hdr))"/>
 						<param name="width" value="530"/>
-						<param name="namewidth" value="120"/>
-						<param name="valuewidth" value="410"/>
+						<param name="namewidth" value="90"/>
+						<param name="valuewidth" value="440"/>
 						<param name="rowheight" value="32"/>
 						<param name="valuetop" value="-2.5"/>
 						<param name="ruletop" value="-3.5"/>
@@ -3210,8 +3186,8 @@
 						<param name="value" value="$VAR[HadesTvPathVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.tv.hdr)) + !String.IsEmpty(Window(Home).Property(hades.tv.path))"/>
 						<param name="width" value="530"/>
-						<param name="namewidth" value="120"/>
-						<param name="valuewidth" value="410"/>
+						<param name="namewidth" value="125"/>
+						<param name="valuewidth" value="405"/>
 						<param name="rowheight" value="32"/>
 						<param name="valuetop" value="-2.5"/>
 						<param name="ruletop" value="-3.5"/>
