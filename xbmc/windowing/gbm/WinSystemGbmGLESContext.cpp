@@ -11678,6 +11678,10 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     return;
   if (shown && m_playerInfoShown && now - m_playerInfoTime < std::chrono::milliseconds(500))
     return;
+  // Hades: the first publication after the page opened runs on the thread that presents the
+  // frames, right after the page's first frame (which kodi.log times on its own, CGUIWindow): it
+  // is timed too, and said at INFO the first time and wherever it took a refresh or more
+  const bool opening = shown && !m_playerInfoShown;
   m_playerInfoShown = shown;
   m_playerInfoTime = now;
   CGUIWindow* home = windows.GetWindow(WINDOW_HOME);
@@ -12337,4 +12341,15 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     m_infoFlash.Update(now, flash);
   else
     m_infoFlash.Clear(flash);
+  if (opening)
+  {
+    static bool said = false; // (the thread that presents the frames only)
+    const double ms =
+        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - now).count();
+    CLog::Log(!said || ms >= 12.0 ? LOGINFO : LOGDEBUG,
+              "Player information: its values published in {:.1f} ms of the thread that presents "
+              "the frames, as it opened{}",
+              ms, page ? "" : " (for \"Check this setup\")");
+    said = true;
+  }
 }
