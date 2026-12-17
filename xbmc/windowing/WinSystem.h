@@ -89,6 +89,23 @@ public:
   //! \brief Video of more than 8 bits can go out through an output of floating-point components
   //! here: the setting for it is shown.
   virtual bool SupportsFloatOutput() const { return false; }
+  /*!
+   * \brief Whether the picture that is presented is somewhere else than in the window framebuffer
+   *
+   * With native Dolby Vision output the window framebuffer holds the transport: the picture
+   * packed for the HDMI link, which is no picture to look at. The picture itself, the video and
+   * the GUI over it, is then in a framebuffer of its own: floating-point components, full
+   * range, BT.2020 primaries and the PQ transfer, of the size of the output, its first row the
+   * top one.
+   */
+  virtual bool HasCaptureFramebuffer() const { return false; }
+  /*!
+   * \brief That framebuffer, as it is for the frame that is being drawn
+   * \param[out] width its size
+   * \param[out] height its size
+   * \return its name, or 0 when this frame has no such picture: a capture of it fails
+   */
+  virtual unsigned int GetCaptureFramebuffer(int& width, int& height) { return 0; }
   virtual bool MoveWindow(int topLeft, int topRight){return false;}
   virtual void FinishModeChange(RESOLUTION res){}
   virtual void FinishWindowResize(int newWidth, int newHeight) {ResizeWindow(newWidth, newHeight, -1, -1);}

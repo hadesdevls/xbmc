@@ -31,6 +31,15 @@ ImageColorMetadata GetOutputColorMetadata(CWinSystemBase& winSystem)
   using KODI::UTILS::Colorimetry;
   using KODI::UTILS::Eotf;
   ImageColorMetadata color;
+  // With native Dolby Vision output a capture is of the picture before it is packed for the
+  // link (CWinSystemBase::HasCaptureFramebuffer()), not of what the display mode says.
+  if (winSystem.HasCaptureFramebuffer())
+  {
+    color.primaries = AVCOL_PRI_BT2020;
+    color.transfer = AVCOL_TRC_SMPTE2084;
+    color.range = AVCOL_RANGE_JPEG;
+    return color;
+  }
   color.primaries = AVCOL_PRI_BT709;
   const Colorimetry colorimetry = winSystem.GetColorimetry();
   if (colorimetry == Colorimetry::BT2020_RGB || colorimetry == Colorimetry::BT2020_YCC ||
