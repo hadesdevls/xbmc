@@ -367,7 +367,9 @@ bool CAEStreamParser::TrySyncAC3(uint8_t* data,
         framesize = (320 * bitRate / 147 + (frmsizecod & 1 ? 1 : 0));
         break;
       case 2:
-        framesize = bitRate * 4;
+        // 32 kHz: 1536 samples are 48 ms, 3 words of 16 bits for each kb/s (A/52 table 5.18:
+        // 96 words at 32 kb/s); 4 made every frame a third too long, and no frame passed its CRC
+        framesize = bitRate * 3;
         break;
     }
 
