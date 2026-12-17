@@ -21,6 +21,7 @@
 
 const struct dvbridge_measured_params dvbridge_measured_default_params = {
     .cut = 0.05f, .motion = 2.5f, .step = 0.7f, .avg_step = 24, .max_step = 16, .min_step = 4, .avg_window = 192,
+    .avg_floor = DVBRIDGE_MEASURED_AVG_FLOOR,
 };
 
 struct scene {
@@ -230,14 +231,15 @@ static unsigned code(double v)
     return c < 0 ? 0 : c > 4095 ? 4095 : (unsigned)c;
 }
 
-/* level 1 of a scene, clamped as dovi_tool clamps a level 1 block for CM v2.9 (as dvbridge_hdr10plus.c) */
-static void codes(const struct scene *s, unsigned out[3])
+/* level 1 of a scene, clamped as dovi_tool clamps a level 1 block for CM v2.9 (as dvbridge_hdr10plus.c);
+ * Hades: the average to avg_floor (dovi_tool's 819 by default, dvbridge_measured_params) */
+static void codes(const struct scene *s, unsigned avg_floor, unsigned out[3])
 {
     const double mean = s->recent_n ? s->recent_sum / s->recent_n : s->n ? s->sum / s->n : 0;
     unsigned mn = code(s->min), mx = code(s->max), avg = code(mean);
     mn = mn > 12 ? 12 : mn;
     mx = mx < 2081 ? 2081 : mx;
-    avg = avg < 819 ? 819 : avg;
+    avg = avg < avg_floor ? avg_floor : avg;
     if (avg > mx - 1)
         avg = mx - 1;
     out[0] = mn;
@@ -326,7 +328,7 @@ static bool step(struct dvbridge_measured *m, unsigned i)
     }
     if (known.n) {
         unsigned c[3];
-        codes(&known, c);
+        codes(&known, m->p.avg_floor, c);
         if (cut || !m->sent.measured) {
             m->sent.min_pq = c[0];
             m->sent.max_pq = c[1];
@@ -399,7 +401,7 @@ struct AVDOVIMetadata *dvbridge_measured_placeholder(const struct AVMasteringDis
     const double peak = light && light->MaxCLL ? light->MaxCLL : av_q2d(mastering->max_luminance);
     struct scene s = {.max = pq(peak), .min = 0, .sum = light && light->MaxFALL ? pq(light->MaxFALL) : 0, .n = 1};
     unsigned c[3];
-    codes(&s, c);
+    codes(&s, DVBRIDGE_MEASURED_AVG_FLOOR, c); /* (static metadata, before anything is measured) */
     return dvbridge_profile81_metadata(c[0], c[1], c[2], NULL, mastering, light, false, size);
 }
 
