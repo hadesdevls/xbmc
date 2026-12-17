@@ -219,6 +219,8 @@ public:
     uint64_t unusable = 0; //!< joined packets whose LAYER_TIME the reader could not use
     size_t waited = 0; //!< the most base packets that waited when one was joined
     size_t queued = 0; //!< the most enhancement packets that waited when one was joined
+    //! Hades: of dropped, those before the first access unit joined after the start or a seek
+    uint64_t droppedFirst = 0;
     //! Hades: the decoding times of the enhancement track less those of the base track, in the
     //! time base of the base track, as last learned (0: none, or not learned; see CONFIRM)
     int64_t offset = 0;
@@ -452,5 +454,6 @@ private:
   bool m_layerRpu = false; //!< a packet of the second track had the RPU of a dual-layer stream
   bool m_verifyDone = false; //!< the packets said it (VERIFIED or REFUSED)
   int64_t m_offset = 0; //!< Hades: see CONFIRM
+  bool m_joinedSinceClear = false; //!< Hades: an access unit was joined since the last Clear()
   Counts m_counts;
 };
