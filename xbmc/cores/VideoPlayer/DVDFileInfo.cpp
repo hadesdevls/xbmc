@@ -266,6 +266,89 @@ int ConvertInOnePass(const AVFrame* picture, AVFrame* thumbnail, bool keep, bool
     sws.Drop();
   return res;
 }
+
+KeptSwsContext* KeptToneMappingContext()
+{
+  static auto* const kept = new KeptSwsContext;
+  return kept;
+}
+
+//! Hades: tone map an HDR picture to the thumbnail in three steps: the picture to RGBA64 in its
+//! own encoding, the tone mapping of that in place, and the scale to the thumbnail. In one context
+//! swscale converted the picture to RGBA64 and mapped it into a second RGBA64 picture, both at
+//! the size of the picture (66 MB each at 3840x2160), and a new context generated its 3D LUT for
+//! every thumbnail. The mapping is the same (perceptual, the same LUT) and done at the same size,
+//! before the scale, so highlights are mapped before they are averaged. The mapping step is a
+//! context of its own that holds only its LUT and is kept; its 3D LUT is applied pixel by pixel,
+//! which lets it write over its input.
+int ToneMapThumbnail(const AVFrame* picture, AVFrame* thumbnail, bool& kept)
+{
+  AVFrame* full = av_frame_alloc();
+  AVFrame* mapped = av_frame_alloc();
+  int res = full && mapped ? 0 : AVERROR(ENOMEM);
+
+  if (res >= 0)
+    res = av_frame_copy_props(full, picture);
+  if (res >= 0)
+  {
+    full->width = picture->width;
+    full->height = picture->height;
+    full->format = AV_PIX_FMT_RGBA64;
+    full->colorspace = AVCOL_SPC_RGB;
+    full->color_range = AVCOL_RANGE_JPEG;
+    full->chroma_location = AVCHROMA_LOC_UNSPECIFIED;
+    res = av_frame_get_buffer(full, 0);
+  }
+  if (res >= 0)
+  {
+    CThumbnailSws toRgb(nullptr);
+    res = toRgb.Get() ? 0 : AVERROR(ENOMEM);
+    if (res >= 0)
+    {
+      toRgb.Get()->flags = SWS_BILINEAR;
+      res = sws_scale_frame(toRgb.Get(), full, picture);
+    }
+  }
+  if (res >= 0)
+  {
+    mapped->width = full->width;
+    mapped->height = full->height;
+    mapped->format = AV_PIX_FMT_RGBA64;
+    mapped->data[0] = full->data[0];
+    mapped->linesize[0] = full->linesize[0];
+    mapped->colorspace = AVCOL_SPC_RGB;
+    mapped->color_range = AVCOL_RANGE_JPEG;
+    mapped->color_primaries = thumbnail->color_primaries;
+    mapped->color_trc = thumbnail->color_trc;
+
+    CThumbnailSws toneMap(KeptToneMappingContext());
+    kept = toneMap.IsKept();
+    res = toneMap.Get() ? 0 : AVERROR(ENOMEM);
+    if (res >= 0)
+    {
+      toneMap.Get()->flags = SWS_BILINEAR;
+      toneMap.Get()->intent = SWS_INTENT_PERCEPTUAL;
+      res = sws_scale_frame(toneMap.Get(), mapped, full);
+      if (res < 0)
+        toneMap.Drop();
+    }
+  }
+  if (res >= 0)
+  {
+    CThumbnailSws toThumbnail(nullptr);
+    res = toThumbnail.Get() ? 0 : AVERROR(ENOMEM);
+    if (res >= 0)
+    {
+      toThumbnail.Get()->flags = SWS_BILINEAR;
+      res = sws_scale_frame(toThumbnail.Get(), thumbnail, mapped);
+    }
+  }
+
+  // mapped borrows the buffer of full
+  av_frame_free(&mapped);
+  av_frame_free(&full);
+  return res;
+}
 #endif
 
 // The tone curve is ln(1 + k * nits) / ln(1 + k * peak) with
@@ -461,16 +544,16 @@ std::unique_ptr<CTexture> PictureToTexture(const VideoPicture& picture, const CD
 
   bool converted = false;
 
-  if (IsBT2020HDR(picture))
-    converted = ToneMapToTexture(picture, planes, stride, *result);
-
 #if LIBSWSCALE_BUILD >= AV_VERSION_INT(9, 0, 100)
-  // Hades: every picture that the tone mapping above did not convert keeps the colour management,
-  // BT.601 and BT.470 system B/G primaries (DVD, SD) among them: without it they are farther from
-  // the picture. Its 3D LUT is built once for a run of small pictures (KeptSmallPictureContext()).
+  // Hades: every picture keeps the colour management, BT.601 and BT.470 system B/G primaries (DVD,
+  // SD) among them: without it they are farther from the picture. Its 3D LUT is built once for a
+  // run of small pictures (KeptSmallPictureContext()). A PQ or HLG picture, with BT.2020 primaries
+  // or others, is tone mapped at its own size, before the scale (ToneMapThumbnail()).
   if (!converted)
   {
     const auto start = std::chrono::steady_clock::now();
+    const bool hdr = picture.color_transfer == AVCOL_TRC_SMPTE2084 ||
+                     picture.color_transfer == AVCOL_TRC_ARIB_STD_B67;
     AVFrame* srcFrame = av_frame_alloc();
     AVFrame* dstFrame = av_frame_alloc();
     if (srcFrame && dstFrame)
@@ -513,17 +596,19 @@ std::unique_ptr<CTexture> PictureToTexture(const VideoPicture& picture, const CD
       dstFrame->color_trc = AVCOL_TRC_BT709;
 
       bool kept = false;
-      const int res = ConvertInOnePass(
-          srcFrame, dstFrame, picture.iWidth * picture.iHeight <= KEPT_PICTURE_PIXELS, kept);
+      const int res =
+          hdr ? ToneMapThumbnail(srcFrame, dstFrame, kept)
+              : ConvertInOnePass(srcFrame, dstFrame,
+                                 picture.iWidth * picture.iHeight <= KEPT_PICTURE_PIXELS, kept);
       if (res < 0)
         CLog::LogF(LOGWARNING, "sws_scale_frame failed ({}), using legacy conversion", res);
       else
       {
         converted = true;
         const char* transfer = av_color_transfer_name(picture.color_transfer);
-        CLog::LogF(LOGDEBUG, "{}x{} picture ({}) to {}x{}: one pass, {} context, {} ms",
-                   picture.iWidth, picture.iHeight, transfer ? transfer : "unknown", nWidth,
-                   nHeight, kept ? "kept" : "new",
+        CLog::LogF(LOGDEBUG, "{}x{} picture ({}) to {}x{}: {}, {} context, {} ms", picture.iWidth,
+                   picture.iHeight, transfer ? transfer : "unknown", nWidth, nHeight,
+                   hdr ? "tone mapped in three steps" : "one pass", kept ? "kept" : "new",
                    std::chrono::duration_cast<std::chrono::milliseconds>(
                        std::chrono::steady_clock::now() - start)
                        .count());
@@ -533,6 +618,12 @@ std::unique_ptr<CTexture> PictureToTexture(const VideoPicture& picture, const CD
     av_frame_free(&dstFrame);
   }
 #endif
+
+  // Hades: a PQ or HLG BT.2020 picture that the colour management did not convert (an swscale
+  // older than 9.0.100, or a conversion that failed) is tone mapped at the size of the thumbnail,
+  // rather than converted below without a tone mapping
+  if (!converted && IsBT2020HDR(picture))
+    converted = ToneMapToTexture(picture, planes, stride, *result);
 
   if (!converted)
   {
