@@ -18,6 +18,18 @@
 #include <pthread.h>
 #include <stdlib.h>
 
+/* The light levels of a level 6 block as the block has them, like those of an HDR10 stream: the content may be
+ * brighter than the mastering display says. Only what cannot be a light level is left out: more than the signal can
+ * carry, or a frame average above the brightest pixel. Either may be 0, not known, with the other one given. */
+static void level6_light(struct dvbridge_hdr10_static *out, const AVDOVIDmData *l6)
+{
+    if (l6->l6.max_cll <= 10000) {
+        out->max_cll = l6->l6.max_cll;
+        if (l6->l6.max_fall <= (l6->l6.max_cll ? l6->l6.max_cll : 10000))
+            out->max_fall = l6->l6.max_fall;
+    }
+}
+
 bool dvbridge_hdr10_static(struct dvbridge_hdr10_static *out, const void *metadata, size_t bytes)
 {
     if (!out || !metadata || (uintptr_t)metadata % _Alignof(AVDOVIMetadata) ||
@@ -31,15 +43,7 @@ bool dvbridge_hdr10_static(struct dvbridge_hdr10_static *out, const void *metada
         out->level6 = true;
         out->max_luminance = l6->l6.max_luminance;
         out->min_luminance = l6->l6.min_luminance; /* 16 bits in the block */
-        /* The light levels as the block has them, like those of an HDR10 stream: the content may
-         * be brighter than the mastering display says. Only what cannot be a light level is left
-         * out: more than the signal can carry, or a frame average above the brightest pixel.
-         * Either may be 0, not known, with the other one given. */
-        if (l6->l6.max_cll <= 10000) {
-            out->max_cll = l6->l6.max_cll;
-            if (l6->l6.max_fall <= (l6->l6.max_cll ? l6->l6.max_cll : 10000))
-                out->max_fall = l6->l6.max_fall;
-        }
+        level6_light(out, l6);
         return true;
     }
     const AVDOVIColorMetadata *color = av_dovi_get_color(m);
@@ -53,6 +57,13 @@ bool dvbridge_hdr10_static(struct dvbridge_hdr10_static *out, const void *metada
     out->max_luminance = (unsigned)(max + 0.5f);
     /* a black level above what the field holds (6.5535 cd/m2) is not one a mastering display has */
     out->min_luminance = min * 10000 + 0.5f < 65535 ? (unsigned)(min * 10000 + 0.5f) : 65535;
+    /* Hades: a level 6 block of light levels alone, {0, 0, MaxCLL, MaxFALL}: they go with the range of the source,
+     * as a licensed decoder sends them in HDR10 (measured in 2.0: the range of the source as the mastering display and
+     * the light levels of the block; without the block, or with one of all four 0, none; the HDR10 metadata of the
+     * container and of the base layer left out). A block whose mastering display is there and cannot be one is left
+     * out whole, as before (not measured). */
+    if (l6 && l6->l6.max_luminance == 0 && l6->l6.min_luminance == 0)
+        level6_light(out, l6);
     return true;
 }
 
