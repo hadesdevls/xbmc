@@ -2036,7 +2036,11 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state,
   if (valid && !restore && !state.TransportLive() && state.CapturedLinkFromScratch() &&
       drm->IsActive())
   {
-    if (!drm->IsSelectedModeCommitted())
+    // (Hades: the mode on the output by what the kernel has, else by what Kodi's commits put there,
+    // whatever modeset is pending since: NVIDIA_DUAL_MODE::EntersInMode())
+    const std::optional<bool> onCrtc = drm->SelectedModeOnCrtc();
+    const bool committed = drm->SelectedModeOnOutput();
+    if (!NVIDIA_DUAL_MODE::EntersInMode(onCrtc, committed))
     {
       inPlace = false;
       if (state.TakeEntryNotice())
@@ -2044,15 +2048,26 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state,
         const auto* mode = drm->GetSelectedMode();
         CLog::Log(LOGWARNING,
                   "DVBridge: native Dolby Vision waits: the mode {}x{} ({} kHz) that it would go "
-                  "out in is not the one on the output yet (a modeset pending, or one that the "
-                  "driver refused), and on connector {} the transport does not go out with a "
-                  "change of mode",
+                  "out in is not the one on the output yet (a change of mode pending, or one that "
+                  "the driver refused: the kernel {}; Kodi's commits {}; a modeset {}pending), and "
+                  "on connector {} the transport does not go out with a change of mode",
                   mode ? mode->hdisplay : 0, mode ? mode->vdisplay : 0, mode ? mode->clock : 0,
+                  !onCrtc ? "could not be asked" : *onCrtc ? "has it" : "has another mode, or the output off",
+                  committed ? "put it there" : "did not put it there",
+                  drm->ModesetPending() ? "" : "not ",
                   drm->GetConnector() ? drm->GetConnector()->GetName() : "none");
       }
     }
     else if (state.TakeEntryRestart())
     {
+      // (Hades: a modeset pending that changes no mode, the colorimetry of the renderer of the
+      // video among them, goes out with this entry, which is a modeset in the mode on the output)
+      if (drm->ModesetPending())
+        CLog::Log(LOGINFO,
+                  "DVBridge: the mode that native Dolby Vision goes out in is the one on the "
+                  "output (the kernel {}); the modeset that is pending changes no mode and goes "
+                  "out with the entry",
+                  !onCrtc ? "could not be asked; Kodi's commits put it there" : "has it");
       drm->SetActive(false);
       const bool off = drm->FlipPageTransactional(stage(false) ? bo : nullptr, true);
       drm->SetActive(true);

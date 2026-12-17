@@ -54,4 +54,29 @@ inline bool LinkFromScratch(std::string_view type, std::optional<uint64_t> dualM
 {
   return type == "DP" && DrivenAsHdmi(type, dualModeTmds);
 }
+
+/*!
+ * Hades: whether native Dolby Vision enters now on a connector whose link it brings up from
+ * scratch (LinkFromScratch()): only in the mode on the output, never with a change of it.
+ * modeOnCrtc: what the kernel has now (the CRTC active and its MODE_ID the selected mode, by
+ * timing: CDRMAtomic::SelectedModeOnCrtc()), nullopt where it could not be read; modeCommitted:
+ * what Kodi's commits put there (CDRMAtomic::SelectedModeOnOutput(), CCommittedMode), whatever is
+ * pending since. The kernel's word goes first.
+ *
+ * 1.0 RC4 asked instead whether the selected mode was committed and no modeset was pending
+ * (CDRMAtomic::IsSelectedModeCommitted()). A modeset is asked for also by what changes no mode:
+ * the renderer of the video sets the colorimetry of its picture (CWinSystemGbm::SetColorimetry():
+ * the Colorspace property, SetActive(true)) after the change of mode has gone out alone and before
+ * the first frame of native output. While native output waits, nothing else commits: the modeset
+ * stayed pending, the entry waited for good, and native output ended after two seconds of frames,
+ * with every video (issue #4, HP ZBook 17 G6, 1.0 RC4: "native Dolby Vision waits: the mode
+ * 3840x2160 (296700 kHz) that it would go out in is not the one on the output yet", and the
+ * kernel's log has that mode set 0.8 s before). What is pending goes out with the entry, which is
+ * a modeset in the mode on the output. A change of mode that is pending, or that the driver refused
+ * (the kernel has the mode before it), keeps it waiting, as before.
+ */
+inline bool EntersInMode(std::optional<bool> modeOnCrtc, bool modeCommitted)
+{
+  return modeOnCrtc.value_or(modeCommitted);
+}
 } // namespace NVIDIA_DUAL_MODE
