@@ -49,6 +49,14 @@ bool dvbridge_gl_copy(struct dvbridge_gl_copier *copier, unsigned texture, unsig
  * around the area itself (Kodi's black bars); its pixels are then all written, also where the
  * rectangle does not cover them (a picture kept from another place). */
 #define DVBRIDGE_GL_COPY_AREA 1
+/* Hades: the levels that a copy into that framebuffer quantizes to: the highest code of a
+ * fixed-point framebuffer of up to 12 bits (1023 for 10 bits), 0 for a floating-point one or one of
+ * more bits (the values go as they are), -1 for one that a copy cannot write (incomplete,
+ * multisampled, sRGB, of unequal or of fewer than 8 bits per component). The same query as
+ * dvbridge_gl_copy() makes; GL errors left by earlier work are taken, and the framebuffer that was
+ * bound is bound again. */
+#define DVBRIDGE_GL_COPY_LEVELS 1
+int dvbridge_gl_copy_levels(unsigned framebuffer);
 struct dvbridge_gl_rect {
     int x, y, width, height;
 };
