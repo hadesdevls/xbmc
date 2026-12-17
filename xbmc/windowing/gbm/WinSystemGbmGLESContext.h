@@ -468,11 +468,17 @@ private:
   void ProbeOutputDepth();
   //! not asked, and nothing known of the link (a change of mode, another video, other signalling)
   void ResetOutputDepth();
+  //! Hades: one more transport frame, black, that marks the end of the signal (video/dveos;
+  //! DVBRIDGE::EndOfStreamFrame()), in a commit that waits for its flip; said in the log
+  void PresentDVEndOfStream();
   CDVBridgeState m_dvState;
   std::atomic<bool> m_dvRendererNative{false};
   std::atomic<bool> m_dvViewKeepsOrdinary{false};
   std::chrono::steady_clock::time_point m_dvRestoreRetry; //!< last retry of a failed restore
   unsigned int m_dvRestoreFailures = 0; //!< failed restorations in a row (log rate)
+  //! Hades: the frame that marks the end of the signal went (or was tried) before the restoration
+  //! that is pending (PresentDVEndOfStream(), video/dveos)
+  bool m_dvEndOfStreamSent = false;
   std::atomic<unsigned int> m_dvOutputRestores{0};
   //! EndDVBridgeAfterVideo(): the restoration waits for the change of mode, until then
   std::atomic<bool> m_dvEndDeferred{false};

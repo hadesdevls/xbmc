@@ -202,6 +202,11 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! dvbridge_render_time_passes()), to measure on a GPU what each part of a frame costs. Off, the
     //! default: nothing of it is made (each pass would begin and end a timer query)
     bool m_videoDVPassTimes;
+    //! Hades: native Dolby Vision is left with one more transport frame, black, whose metadata
+    //! packets mark the end of the signal (EOS, ETSI GS CCM 001 table 9), before the output is
+    //! restored (video/dveos; DVBRIDGE::EndOfStreamFrame()): a comparison for a display. Off, the
+    //! default: the output is restored as before, with no such frame
+    bool m_videoDVEndOfStream;
     //! Hades: the GPU programs of the ways a native Dolby Vision session can draw its frames are
     //! made ready before its first frame (video/dvwarmup; dvbridge_render_warm()). Off to have each
     //! made when a frame first needs it, as before

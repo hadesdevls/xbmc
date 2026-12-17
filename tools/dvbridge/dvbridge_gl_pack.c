@@ -532,3 +532,126 @@ restore:
     dvbridge_gl_state_restore(&state);
     return ok && glGetError() == GL_NO_ERROR;
 }
+
+/* Hades: the fragment shader of dvbridge_gl_eos_draw(): pack_gles300.frag with the codes of black
+ * in place of a picture */
+static const char EOS_FRAGMENT[] =
+    "#version 300 es\n"
+    "precision highp float;\n"
+    "precision highp int;\n"
+    "uniform uvec4 metadata_words[128];\n"
+    "uniform uint packet_count;\n"
+    "uniform uint flip_y;\n"
+    "uniform uvec3 black;\n"
+    "out vec4 color;\n"
+    "uint parity(uint value)\n"
+    "{\n"
+    "    value ^= value >> 16u;\n"
+    "    value ^= value >> 8u;\n"
+    "    value ^= value >> 4u;\n"
+    "    value ^= value >> 2u;\n"
+    "    value ^= value >> 1u;\n"
+    "    return value & 1u;\n"
+    "}\n"
+    "void main()\n"
+    "{\n"
+    "    ivec2 p = ivec2(gl_FragCoord.xy);\n"
+    "    if (flip_y != 0u) p.y = 2159 - p.y;\n"
+    "    uint y = black.x;\n"
+    "    uint c = (p.x & 1) == 0 ? black.y : black.z;\n"
+    "    uint index = uint(p.y * 3840 + p.x);\n"
+    "    uint packet = index / 3072u;\n"
+    "    if (packet < packet_count)\n"
+    "    {\n"
+    "        uint bit = index % 1024u;\n"
+    "        uint word = packet * 32u + bit / 32u;\n"
+    "        uint value = (metadata_words[word / 4u][int(word % 4u)] >> (31u - bit % 32u)) & 1u;\n"
+    "        c = (c & 4094u) | (value ^ parity(c >> 1u) ^ parity(y));\n"
+    "    }\n"
+    "    float b = float((y & 15u) | ((c & 15u) << 4u));\n"
+    "    color = vec4(float(c >> 4u), float(y >> 4u), b, 255.0) / 255.0;\n"
+    "}\n";
+
+struct dvbridge_gl_eos {
+    GLuint program, vao;
+    GLint words, count, flip, black;
+};
+
+struct dvbridge_gl_eos *dvbridge_gl_eos_create(void)
+{
+    GLuint vs = compile(GL_VERTEX_SHADER, COPY_VERTEX, NULL, false);
+    GLuint fs = compile(GL_FRAGMENT_SHADER, EOS_FRAGMENT, NULL, false);
+    struct dvbridge_gl_eos *e = vs && fs ? calloc(1, sizeof(*e)) : NULL;
+    if (!e) {
+        glDeleteShader(vs);
+        glDeleteShader(fs);
+        return NULL;
+    }
+    e->program = glCreateProgram();
+    glAttachShader(e->program, vs);
+    glAttachShader(e->program, fs);
+    glLinkProgram(e->program);
+    glDeleteShader(vs);
+    glDeleteShader(fs);
+    GLint linked;
+    glGetProgramiv(e->program, GL_LINK_STATUS, &linked);
+    e->words = glGetUniformLocation(e->program, "metadata_words");
+    e->count = glGetUniformLocation(e->program, "packet_count");
+    e->flip = glGetUniformLocation(e->program, "flip_y");
+    e->black = glGetUniformLocation(e->program, "black");
+    glGenVertexArrays(1, &e->vao);
+    if (!linked || e->words < 0 || e->count < 0 || e->flip < 0 || e->black < 0 || !e->vao) {
+        dvbridge_gl_eos_destroy(e);
+        return NULL;
+    }
+    return e;
+}
+
+void dvbridge_gl_eos_destroy(struct dvbridge_gl_eos *e)
+{
+    if (!e)
+        return;
+    glDeleteVertexArrays(1, &e->vao);
+    glDeleteProgram(e->program);
+    free(e);
+}
+
+bool dvbridge_gl_eos_draw(struct dvbridge_gl_eos *e, unsigned framebuffer, int width, int height,
+                          const uint32_t packets[512], unsigned count, const unsigned black[3],
+                          bool flip)
+{
+    if (!e || !packets || !black || !count || count > 16 || width != 3840 || height != 2160)
+        return false;
+    for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
+        ;
+    struct dvbridge_gl_state state;
+    dvbridge_gl_state_save(&state);
+    for (unsigned i = 0; i < sizeof(STATE_CAPS) / sizeof(*STATE_CAPS); ++i)
+        glDisable(STATE_CAPS[i]);
+    bool ok = false;
+    glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
+    GLint red, green, blue, samples, encoding;
+    glGetIntegerv(GL_RED_BITS, &red);
+    glGetIntegerv(GL_GREEN_BITS, &green);
+    glGetIntegerv(GL_BLUE_BITS, &blue);
+    glGetIntegerv(GL_SAMPLES, &samples);
+    glGetFramebufferAttachmentParameteriv(GL_FRAMEBUFFER,
+        framebuffer ? GL_COLOR_ATTACHMENT0 : GL_BACK,
+        GL_FRAMEBUFFER_ATTACHMENT_COLOR_ENCODING, &encoding);
+    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE ||
+        red != 8 || green != 8 || blue != 8 || samples > 1 || encoding != GL_LINEAR)
+        goto restore;
+    glViewport(0, 0, width, height);
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    glUseProgram(e->program);
+    glBindVertexArray(e->vao);
+    glUniform4uiv(e->words, 128, packets);
+    glUniform1ui(e->count, count);
+    glUniform1ui(e->flip, flip);
+    glUniform3ui(e->black, black[0], black[1], black[2]);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+    ok = glGetError() == GL_NO_ERROR;
+restore:
+    dvbridge_gl_state_restore(&state);
+    return ok && glGetError() == GL_NO_ERROR;
+}

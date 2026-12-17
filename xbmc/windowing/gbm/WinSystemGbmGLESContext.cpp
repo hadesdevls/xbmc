@@ -87,6 +87,7 @@ extern "C"
 #include <xf86drm.h>
 #include <xf86drmMode.h>
 #ifdef HAVE_DVBRIDGE
+#include "DVEndOfStream.h"
 #include "DVPassTimes.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "cores/VideoPlayer/DVDStreamInfo.h"
@@ -3400,6 +3401,37 @@ bool CWinSystemGbmGLESContext::DestroyWindow()
   return CWinSystemGbmEGLContext::DestroyWindow();
 }
 
+void CWinSystemGbmGLESContext::PresentDVEndOfStream()
+{
+  // (once for the restoration that follows: not again when it is refused and tried again)
+  m_dvEndOfStreamSent = true;
+  unsigned int packets = 0;
+  const char* why = nullptr;
+  bool shown = false;
+  if (!m_dvBridge)
+    why = "there is no bridge";
+  else if (m_dvBridge->DrawEndOfStream(0, m_nWidth, m_nHeight, true, packets, why))
+  {
+    // a transport frame like the others, in a commit that waits for its flip; the restoration
+    // follows it
+    glFinish();
+    shown = m_eglContext.TrySwapBuffers() && FlipDVBridgePage(m_dvState, false);
+    if (!shown)
+      why = "its commit was refused";
+  }
+  if (shown)
+    CLog::Log(LOGINFO,
+              "DVBridge: native Dolby Vision left with one more transport frame, black, whose {} "
+              "metadata packets have EOS set (video/dveos, a comparison), before the output is "
+              "restored",
+              packets);
+  else
+    CLog::Log(LOGWARNING,
+              "DVBridge: native Dolby Vision left without the frame that marks the end of the "
+              "signal (video/dveos): {}; the output is restored as it is without it",
+              why ? why : "not drawn");
+}
+
 bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset, bool withMode)
 {
   // (Any restoration ends the wait of EndDVBridgeAfterVideo(). One that ends it puts back, after the
@@ -3437,6 +3469,14 @@ bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset, bool withMode)
     // nvidia-drm applies a commit that waits at once, and waits for the flips before it only
     // then.
     WaitDVBridgeFlip();
+    // Hades: the end of the signal marked first by one more transport frame, as a comparison for a
+    // display (video/dveos, off: DVBRIDGE::EndOfStreamFrame())
+    const auto component = CServiceBroker::GetSettingsComponent();
+    const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
+    if (DVBRIDGE::EndOfStreamFrame(advanced && advanced->m_videoDVEndOfStream,
+                                   m_dvState.TransportLive(),
+                                   m_dvBridge && m_dvBridge->LowLatency(), m_dvEndOfStreamSent))
+      PresentDVEndOfStream();
     // Restore signaling with a clean ordinary framebuffer, never tunnel pixels.
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glDisable(GL_SCISSOR_TEST);
@@ -3466,6 +3506,7 @@ bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset, bool withMode)
     m_dvRestoreFailures = 0;
     m_dvRestoreRequeue = false;
     m_dvMovePending = false;
+    m_dvEndOfStreamSent = false;
     // The next back buffer can still hold a packed transport frame: the ordinary output starts
     // from black, never from tunnel pixels. Kodi's GUI relies on the scissor test staying on
     // (only ResetRenderSystem() and ApplyStateBlock() turn it on again).
