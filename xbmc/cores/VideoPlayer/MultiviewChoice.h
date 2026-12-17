@@ -1922,6 +1922,36 @@ inline bool Worked(Work& work, double busyMs, double fps, bool judged)
   return work.slowWindows >= WORK_SLOW_WINDOWS;
 }
 
+//! Hades: what the last window of Worked() measured, as the log says it (CMultiviewPacker::Paced())
+struct WorkSaid
+{
+  double waitedMs{0.0}; //!< the time the player waited for the decoder, a picture on average
+  double pictureMs{0.0}; //!< the time of a picture of the video
+  bool holdsBack{false}; //!< a slow window: the decoder holds the playback back (Worked())
+};
+
+/*!
+ * \brief Hades: the last window of Worked(), for the log
+ *
+ * What is measured is the time that the player waited in the decoder, not the time that a picture
+ * takes to decode: the decoder's threads, and the graphics card where it decodes the base view
+ * (HybridBase), work ahead while the player waits for other things (the display, its source), so
+ * that a decoder that keeps up keeps the player waiting a fraction of a millisecond. Said as a rate
+ * ("pictures of two views a second of its work"), that went from 74 to 17000 a second from one
+ * window to the next, and was read as the speed of the decoder of the processor alone, without the
+ * graphics card's share. As a time a picture next to the time of a picture of the video, it says
+ * what it is: only where the player waits longer than that (a slow window) is the decoder what holds
+ * the playback back, and only then is the time that of its work.
+ */
+inline WorkSaid SayWork(const Work& work, double fps)
+{
+  WorkSaid said;
+  said.waitedMs = work.rate > 0.0 && work.rate < 1.0e9 ? 1000.0 / work.rate : 0.0;
+  said.pictureMs = fps > 0.0 ? 1000.0 / fps : 0.0;
+  said.holdsBack = fps > 0.0 && work.rate < WORK_MARGIN * fps;
+  return said;
+}
+
 //! @}
 
 /*!
