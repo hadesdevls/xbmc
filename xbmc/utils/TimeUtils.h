@@ -28,8 +28,7 @@ public:
   static void UpdateFrameTime(bool flip);
   
   /*!
-   * @brief Returns the frame time in MS
-   * @note Not threadsafe
+   * @brief Return the latest frame time in milliseconds on any thread.
    */
   static unsigned int GetFrameTime();
 
@@ -54,8 +53,5 @@ public:
    * @param hhmmss Time string in the format HH:MM:SS
   */
   static std::string WithoutSeconds(const std::string& hhmmss);
-
-private:
-  static unsigned int frameTime;
 };
 
