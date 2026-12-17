@@ -3167,14 +3167,14 @@ msgstr "El brillo máximo de la tele en cd/m², medido o el que da su fabricante
 #: system/settings/settings.xml
 #. setting label "videoscreen.hadesdvsdrtarget" (core #41130)
 msgctxt "#32610"
-msgid "Dolby Vision to SDR: the display it is made for"
-msgstr "Dolby Vision a SDR: la pantalla para la que se hace"
+msgid "HDR to SDR: the display it is made for"
+msgstr "HDR a SDR: la pantalla para la que se hace"
 
 #: system/settings/settings.xml
 #. help of setting "videoscreen.hadesdvsdrtarget" (core #41131)
 msgctxt "#32611"
-msgid "On a display that takes no HDR, a Dolby Vision video is converted to ordinary SDR, and this says what kind of display that SDR is made for. Reference (the default): a display that shows white at 203 cd/m² with gamma 2.4, as the standards define for SDR made from HDR. Bright room: a display set brighter, white at 300 cd/m² with gamma 2.2, as many TVs in a lit living room: choose it if the picture looks too bright or washed out with Reference. Projector: a dimmer display, white at 100 cd/m²: choose it if the picture looks too dark with Reference. Nothing is clipped in any of them: what is brighter than the display's white is compressed. Applies from the next video."
-msgstr "En una pantalla que no admite HDR, un video Dolby Vision se convierte a SDR normal, y esto dice para qué tipo de pantalla se hace ese SDR. Referencia (lo predeterminado): una pantalla que muestra el blanco a 203 cd/m² con gamma 2,4, como definen los estándares para el SDR hecho a partir de HDR. Sala luminosa: una pantalla con más brillo, blanco a 300 cd/m² con gamma 2,2, como muchas teles en un living con luz: elegilo si la imagen se ve demasiado clara o lavada con Referencia. Proyector: una pantalla más tenue, blanco a 100 cd/m²: elegilo si la imagen se ve demasiado oscura con Referencia. En ninguna se recorta nada: lo más brillante que el blanco de la pantalla se comprime. Se aplica desde el siguiente video."
+msgid "On a display that takes no HDR, an HDR video is converted to ordinary SDR (Dolby Vision always; HDR10, HDR10+ and HLG with the tone mapping method \"Reference (BT.2390)\", the default), and this says what kind of display that SDR is made for. Reference (the default): a display that shows white at 203 cd/m² with gamma 2.4, as the standards define for SDR made from HDR. Bright room: a display set brighter, white at 300 cd/m² with gamma 2.2, as many TVs in a lit living room: choose it if the picture looks too bright or washed out with Reference. Projector: a dimmer display, white at 100 cd/m²: choose it if the picture looks too dark with Reference. Custom: the white and the gamma that you set below. Nothing is clipped in any of them: what is brighter than the display's white is compressed. Applies from the next video."
+msgstr "En una pantalla que no admite HDR, un video HDR se convierte a SDR normal (Dolby Vision siempre; HDR10, HDR10+ y HLG con el método de mapeo de tonos \"Referencia (BT.2390)\", el predeterminado), y esto dice para qué tipo de pantalla se hace ese SDR. Referencia (lo predeterminado): una pantalla que muestra el blanco a 203 cd/m² con gamma 2,4, como definen los estándares para el SDR hecho a partir de HDR. Sala luminosa: una pantalla con más brillo, blanco a 300 cd/m² con gamma 2,2, como muchas teles en un living con luz: elegilo si la imagen se ve demasiado clara o lavada con Referencia. Proyector: una pantalla más tenue, blanco a 100 cd/m²: elegilo si la imagen se ve demasiado oscura con Referencia. Personalizada: el blanco y la gamma que pongas abajo. En ninguna se recorta nada: lo más brillante que el blanco de la pantalla se comprime. Se aplica desde el siguiente video."
 
 #: system/settings/settings.xml
 #. value of setting "videoscreen.hadesdvsdrtarget": reference (core #41132)
@@ -3193,6 +3193,36 @@ msgstr "Sala luminosa"
 msgctxt "#32614"
 msgid "Projector"
 msgstr "Proyector"
+
+#: system/settings/settings.xml
+#. value of setting "videoscreen.hadesdvsdrtarget": custom (core #41135)
+msgctxt "#32615"
+msgid "Custom"
+msgstr "Personalizada"
+
+#: system/settings/settings.xml
+#. label of setting "videoscreen.hadesdvsdrwhite" (core #41136)
+msgctxt "#32616"
+msgid "Custom: white of the display"
+msgstr "Personalizada: blanco de la pantalla"
+
+#: system/settings/settings.xml
+#. help of setting "videoscreen.hadesdvsdrwhite" (core #41137)
+msgctxt "#32617"
+msgid "For \"Custom\": the white that your display shows in SDR, in nits (cd/m²), as measured or as its maker states it: about 100 for a projector or a display in a dark room, 200 to 300 for a TV in a lit room. The brighter the white, the lower the codes the picture is sent with, so that it keeps the brightness it was made for; the dimmer, the higher, and what is brighter than this white is compressed. 203 with gamma 2.4 is Reference, the same picture. Applies from the next video."
+msgstr "Para \"Personalizada\": el blanco que muestra tu pantalla en SDR, en nits (cd/m²), medido o como lo indica su fabricante: unos 100 para un proyector o una pantalla en una sala oscura, de 200 a 300 para una tele en una habitación con luz. Cuanto más brillante el blanco, más bajos los códigos con que sale la imagen, para que conserve el brillo para el que se hizo; cuanto más tenue, más altos, y lo más brillante que este blanco se comprime. 203 con gamma 2,4 es Referencia, la misma imagen. Se aplica desde el siguiente video."
+
+#: system/settings/settings.xml
+#. label of setting "videoscreen.hadesdvsdrgamma" (core #41138)
+msgctxt "#32618"
+msgid "Custom: gamma of the display"
+msgstr "Personalizada: gamma de la pantalla"
+
+#: system/settings/settings.xml
+#. help of setting "videoscreen.hadesdvsdrgamma" (core #41139)
+msgctxt "#32619"
+msgid "For \"Custom\": the gamma of your display in SDR, from 1.8 to 2.8: 2.4 for a reference display in a dark room (BT.1886), 2.2 for most TVs and monitors in a lit room. Set the one your display has: a lower value than your display's makes the mid-tones darker, a higher one lighter. 2.4 with white 203 is Reference, the same picture. Applies from the next video."
+msgstr "Para \"Personalizada\": la gamma de tu pantalla en SDR, de 1,8 a 2,8: 2,4 para una pantalla de referencia en una sala oscura (BT.1886), 2,2 para la mayoría de teles y monitores en una habitación con luz. Poné la que tiene tu pantalla: un valor más bajo que el suyo oscurece los tonos medios, uno más alto los aclara. 2,4 con blanco 203 es Referencia, la misma imagen. Se aplica desde el siguiente video."
 
 #: system/settings/settings.xml
 #. added to the label of "Video scaling method" (video settings): the Dolby Vision output is scaled by Hades, not by this (core #41140)

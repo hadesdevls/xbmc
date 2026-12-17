@@ -3485,6 +3485,17 @@ bool CWinSystemGbmGLESContext::Hdr10AdaptWanted(const VideoPicture& picture)
          m_dvConvertDisplay;
 }
 
+namespace
+{
+//! Hades: the EOTF of an SDR target, for the log
+std::string SdrEotfText(const dvbridge_hdr10_mapping& m)
+{
+  if (m.gamma != 0.0f)
+    return StringUtils::Format("a pure {:.1f} power as its EOTF", m.gamma);
+  return m.gamma22 ? "a pure 2.2 power as its EOTF" : "the BT.1886 EOTF";
+}
+} // namespace
+
 dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeHdr10AdaptMapping(const VideoPicture& picture)
 {
   dvbridge_hdr10_mapping mapping{};
@@ -4801,7 +4812,19 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
         settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVSDRTARGET)
             ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVSDRTARGET)
             : DVBRIDGE_SDR_TARGET_REFERENCE;
-    mapping = dvbridge_sdr_mapping_for(target, known ? xy : nullptr);
+    // (Hades: or a display of the white and the gamma set for a custom one; the reference's values give
+    // the reference's mapping, bit for bit)
+    if (target == DVBRIDGE_SDR_TARGET_CUSTOM)
+      mapping = dvbridge_sdr_mapping_custom(
+          settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVSDRWHITE)
+              ? static_cast<float>(settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVSDRWHITE))
+              : DVBRIDGE_SDR_WHITE,
+          settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVSDRGAMMA)
+              ? static_cast<float>(settings->GetNumber(CSettings::SETTING_VIDEOSCREEN_HADESDVSDRGAMMA))
+              : 2.4f,
+          known ? xy : nullptr);
+    else
+      mapping = dvbridge_sdr_mapping_for(target, known ? xy : nullptr);
   }
   else if (settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) &&
       settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) != 0 &&
@@ -4866,7 +4889,7 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
                 "HDR10+ metadata scene by scene, and by its own tone curve where it carries one "
                 "that can be used: the lines of its first picture say); the colours of the source "
                 "within {} (the tone mapping method of a reference display)",
-                mapping.gamma22 ? "a pure 2.2 power as its EOTF" : "the BT.1886 EOTF", mapping.peak,
+                SdrEotfText(mapping), mapping.peak,
                 mapping.source_known ? "the gamut of its mastering display"
                                      : "BT.2020 (its mastering display is not known)");
     else if (mapping.enabled && mapping.target == DVBRIDGE_HDR10_TARGET_SDR)
@@ -4875,7 +4898,7 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
                 "its SDR signal (BT.709, {}, its white at {} cd/m2 of the source), with the "
                 "BT.2390 curve, guided by each scene's level 1 metadata; the colours of the source "
                 "within {}",
-                mapping.gamma22 ? "a pure 2.2 power as its EOTF" : "the BT.1886 EOTF", mapping.peak,
+                SdrEotfText(mapping), mapping.peak,
                 mapping.source_known ? "the gamut of its mastering display"
                                      : "BT.2020 (its mastering display is not known)");
     else if (mapping.enabled)
