@@ -100,6 +100,10 @@ public:
   CDRMCrtc* GetCrtc() const { return m_crtc; }
   CDRMConnector* GetConnector() const { return m_connector; }
   const drmModeModeInfo* GetSelectedMode() const { return m_mode; }
+  //! Hades: the size of the resolution that was selected with the mode (SetMode()): what a commit
+  //! takes of its buffer on the plane (SRC_W, SRC_H)
+  int GetResolutionWidth() const { return m_width; }
+  int GetResolutionHeight() const { return m_height; }
   //! Hades: select again a mode of the connector that GetSelectedMode() gave, of the size of the
   //! one selected now (after a SetMode() whose change of mode did not happen)
   void ReselectMode(const drmModeModeInfo* mode);
