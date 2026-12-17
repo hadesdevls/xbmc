@@ -221,7 +221,7 @@ struct dvbridge_hdr10_mapping {
     /* Hades: the trim pass (level 2 or 8) of a picture's metadata is applied where one is for this
        display's peak
      * (dvbridge_trim_select(), dvbridge_trims.h). false where nothing sets it: as before, bit for
-     * bit. Off unless the user asks for it: dvbridge_hdr10_mapping_set_trims(). */
+     * bit. On by default for an HDR display, off for SDR: dvbridge_hdr10_mapping_set_trims(). */
     bool trims;
     /* Hades: where trims is false, why (DVBRIDGE_TRIMS_OFF_*): for a line of the log, once in a
      * stream, where a block of the metadata is for the display's peak and is not applied. Not a
@@ -250,8 +250,9 @@ enum {
 /* Hades: why the trim pass of a mapping is not drawn (dvbridge_hdr10_mapping::trims_off) */
 enum {
     DVBRIDGE_TRIMS_OFF_UNSAID = 0,   /* not said: the pass is on, or nothing set it */
-    DVBRIDGE_TRIMS_OFF_DEFAULT = 1,  /* not asked for: off by default (dvbridge_trims.h says why) */
+    DVBRIDGE_TRIMS_OFF_DEFAULT = 1,  /* not asked for: off by default (to SDR: DVBRIDGE_TRIM_PASS_SDR_DEFAULT) */
     DVBRIDGE_TRIMS_OFF_LEFT_OUT = 2, /* the trims are left out (of native output too) */
+    DVBRIDGE_TRIMS_OFF_ASKED = 3,    /* turned off by the user, where it is on by default (an HDR display) */
 };
 #define DVBRIDGE_HDR10_BLACK_MAX 1.0f
 /* Hades: the brightness of a plain PQ picture's mapping (dvbridge_hdr10_mapping::brightness): as mastered, the most
@@ -294,19 +295,30 @@ static inline bool dvbridge_hdr10_mapping_same(const struct dvbridge_hdr10_mappi
             return false;
     return true;
 }
-/* Hades: the trim pass of a mapping (trims, trims_off) from what the user set: drawn only where it is
- * asked for (asked: videoscreen.hadesdvtrimpass, off by default, because the trims are drawn on the
- * bridge's own curve, not on that of the licensed decoder they are made for, and a trim made for the one
- * does not do the same on the other: dvbridge_trims.h has the figures)
- * and the trims are not left out (left_out: videoscreen.hadesdvnotrims); where it is not drawn,
- * why. */
+/* Hades: the trim pass by default, by output: on where Dolby Vision is mapped to an HDR display (HDR10
+ * adjusted to it, Low-Latency: videoscreen.hadesdvtrimpasshdr), off where it is mapped to SDR
+ * (videoscreen.hadesdvtrimpass). The trims are drawn on the bridge's own curve, not on that of the licensed
+ * decoder they are made for, so they were measured against studios' own grades (Delta E ITP, one picture
+ * of every shot of a film): for 1000 cd/m2, they brought the picture mapped with each curve closer to the
+ * studio's HDR10 grade on average (with the spline, the curve by default, 8.90 against 9.68 without them);
+ * for SDR of 100 cd/m2, the only peak of SDR that the blocks of the films measured were for, they took the
+ * shadows, below 1 cd/m2, further from the studios' SDR grades in both films (by 1.75 and 2.72 with the
+ * curve by default there) */
+#define DVBRIDGE_TRIM_PASS_HDR_DEFAULT true
+#define DVBRIDGE_TRIM_PASS_SDR_DEFAULT false
+/* Hades: the trim pass of a mapping (trims, trims_off) from what the user set: drawn where it is asked
+ * for (asked: videoscreen.hadesdvtrimpasshdr for an HDR display, videoscreen.hadesdvtrimpass for SDR)
+ * and the trims are not left out (left_out: videoscreen.hadesdvnotrims); where it is not drawn, why:
+ * left out, turned off where it is on by default (on_by_default: DVBRIDGE_TRIM_PASS_HDR_DEFAULT,
+ * DVBRIDGE_TRIM_PASS_SDR_DEFAULT), or off by default. */
 static inline void dvbridge_hdr10_mapping_set_trims(struct dvbridge_hdr10_mapping *m, bool asked,
-                                                    bool left_out)
+                                                    bool left_out, bool on_by_default)
 {
     m->trims = asked && !left_out;
-    m->trims_off = m->trims  ? DVBRIDGE_TRIMS_OFF_UNSAID
-                   : left_out ? DVBRIDGE_TRIMS_OFF_LEFT_OUT
-                              : DVBRIDGE_TRIMS_OFF_DEFAULT;
+    m->trims_off = m->trims        ? DVBRIDGE_TRIMS_OFF_UNSAID
+                   : left_out      ? DVBRIDGE_TRIMS_OFF_LEFT_OUT
+                   : on_by_default ? DVBRIDGE_TRIMS_OFF_ASKED
+                                   : DVBRIDGE_TRIMS_OFF_DEFAULT;
 }
 /* Hades: the mapping of a picture to an SDR output: on, to DVBRIDGE_SDR_WHITE, in BT.709, with the
  * BT.2390 curve. source_xy as for any mapping (NULL: not known). */

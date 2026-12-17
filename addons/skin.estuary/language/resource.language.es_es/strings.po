@@ -3681,16 +3681,16 @@ msgid "BT.2390, libplacebo's knee"
 msgstr "BT.2390, codo de libplacebo"
 
 #: system/settings/settings.xml
-#. Setting label: the trim pass where Hades maps Dolby Vision to the display itself (core #61461)
+#. Setting label: the trim pass where Hades maps Dolby Vision to SDR (core #61461)
 msgctxt "#53461"
-msgid "Dolby Vision: apply the trims when adjusting to your display"
-msgstr "Dolby Vision: aplicar los trims al adaptar a tu pantalla"
+msgid "Dolby Vision: apply the trims when converting to SDR"
+msgstr "Dolby Vision: aplicar los trims al convertir a SDR"
 
 #: system/settings/settings.xml
-#. Setting help: the trim pass where Hades maps Dolby Vision to the display itself (core #61462)
+#. Setting help: the trim pass where Hades maps Dolby Vision to SDR (core #61462)
 msgctxt "#53462"
-msgid "Some Dolby Vision films carry trims made for exactly your display's peak brightness. Where LibreELEC Hades adjusts Dolby Vision to your display itself (shown as HDR10 adjusted to the display, as SDR, or in Low-Latency), this decides whether it applies them. Off (the default): it does not, and the picture is adjusted from each scene's brightness alone. On: they are applied to the brightness the way a licensed Dolby Vision player applies them (measured on one), but on LibreELEC Hades' own adjustment, which is not Dolby's, so a trim does not always do what it was made for: compared with studios' own versions of their films, it brought some pictures closer and took others a little further away. A TV that does Dolby Vision itself (native output) applies the trims on its own and is not affected by this. Nothing changes while \"Dolby Vision: ignore the studio's fine-tuning (trims)\" is on. Applies from the next video."
-msgstr "Algunas películas Dolby Vision traen trims hechos exactamente para el brillo máximo de tu pantalla. Donde LibreELEC Hades adapta él mismo el Dolby Vision a tu pantalla (mostrado como HDR10 adaptado a la pantalla, como SDR o en Low-Latency), esto decide si los aplica. Desactivado (por defecto): no los aplica, y la imagen se ajusta solo con el brillo de cada escena. Activado: se aplican al brillo como los aplica un reproductor Dolby Vision con licencia (medido en uno), pero sobre el ajuste propio de LibreELEC Hades, que no es el de Dolby, así que un trim no siempre hace aquello para lo que se hizo: comparado con las versiones que los estudios hicieron de sus películas, acercó unas imágenes y alejó un poco otras. Una TV que hace el Dolby Vision ella misma (salida nativa) aplica los trims por su cuenta y esto no la afecta. No cambia nada mientras «Dolby Vision: ignorar el ajuste fino del estudio (trims)» está activado. Se aplica desde el siguiente vídeo."
+msgid "Some Dolby Vision films carry trims for SDR, made for a display of 100 cd/m². Where LibreELEC Hades converts Dolby Vision to SDR, this decides whether it applies them. Off (the default): it does not, and the picture is adjusted from each scene's brightness alone: compared with studios' own SDR versions of their films, the trims took the darkest parts further away. On: they are applied the way a licensed Dolby Vision player applies them, where the SDR display is set to 100 cd/m² (\"Projector\", or \"Custom\" with a white of 100). Nothing changes while \"Dolby Vision: ignore the studio's fine-tuning (trims)\" is on. Applies from the next video."
+msgstr "Algunas películas Dolby Vision traen trims para SDR, hechos para una pantalla de 100 cd/m². Donde LibreELEC Hades convierte el Dolby Vision a SDR, esto decide si los aplica. Desactivado (por defecto): no los aplica, y la imagen se ajusta solo con el brillo de cada escena: comparado con las versiones SDR que los estudios hicieron de sus películas, los trims alejaron las partes más oscuras. Activado: se aplican como los aplica un reproductor Dolby Vision con licencia, donde la pantalla SDR está a 100 cd/m² («Proyector», o «Personalizada» con un blanco de 100). No cambia nada mientras «Dolby Vision: ignorar el ajuste fino del estudio (trims)» está activado. Se aplica desde el siguiente vídeo."
 
 #: xbmc/platform/posix/filesystem/PosixDirectory.cpp
 #. Hades: translated copy of core string #61800
@@ -3841,6 +3841,18 @@ msgstr "Escalador (más de 30 fps)"
 msgctxt "#60006"
 msgid "Upscaler for every video above 30 fps"
 msgstr "Escalador para todos los vídeos de más de 30 fps"
+
+#: system/settings/settings.xml
+#. Setting label: the trim pass where Hades maps Dolby Vision to an HDR display (core #60350)
+msgctxt "#60350"
+msgid "Dolby Vision: apply the trims when adjusting to an HDR display"
+msgstr "Dolby Vision: aplicar los trims al adaptar a una pantalla HDR"
+
+#: system/settings/settings.xml
+#. Setting help: the trim pass where Hades maps Dolby Vision to an HDR display (core #60351)
+msgctxt "#60351"
+msgid "Some Dolby Vision films carry trims made for exactly your display's peak brightness. Where LibreELEC Hades adjusts Dolby Vision to an HDR display itself (shown as HDR10 adjusted to the display, or in Low-Latency), this decides whether it applies them. On (the default): they are applied to the brightness the way a licensed Dolby Vision player applies them (measured on one), on LibreELEC Hades' own adjustment: compared with a studio's own HDR10 version of a film, they brought the picture closer. Off: the picture is adjusted from each scene's brightness alone. A TV that does Dolby Vision itself (native output) applies the trims on its own and is not affected by this. Nothing changes while \"Dolby Vision: ignore the studio's fine-tuning (trims)\" is on. Applies from the next video."
+msgstr "Algunas películas Dolby Vision traen trims hechos exactamente para el brillo máximo de tu pantalla. Donde LibreELEC Hades adapta él mismo el Dolby Vision a una pantalla HDR (mostrado como HDR10 adaptado a la pantalla o en Low-Latency), esto decide si los aplica. Activado (por defecto): se aplican al brillo como los aplica un reproductor Dolby Vision con licencia (medido en uno), sobre el ajuste propio de LibreELEC Hades: comparado con la versión HDR10 que un estudio hizo de su película, acercaron la imagen. Desactivado: la imagen se ajusta solo con el brillo de cada escena. Una TV que hace el Dolby Vision ella misma (salida nativa) aplica los trims por su cuenta y esto no la afecta. No cambia nada mientras «Dolby Vision: ignorar el ajuste fino del estudio (trims)» está activado. Se aplica desde el siguiente vídeo."
 
 #: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
 #. Hades: the button of the upscaler on the Video page of the player information, for a video of 1080p and above (core #62076)
@@ -5485,10 +5497,10 @@ msgid "mapped to your peak"
 msgstr "mapeado a tu pico"
 
 #: xbmc/settings/PictureDefaults.h
-#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvtrimpass on
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvtrimpasshdr off
 msgctxt "#54439"
-msgid "trims in the mapping"
-msgstr "trims en el mapeo"
+msgid "no trims in the mapping"
+msgstr "sin trims en el mapeo"
 
 #: xbmc/settings/PictureDefaults.h
 #. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadeshdr10adapt Always or Automatic

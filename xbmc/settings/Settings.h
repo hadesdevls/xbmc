@@ -551,12 +551,16 @@ public:
   //! Hades: native Dolby Vision is sent without the trims of its metadata (levels 2 and 8, and
   //! 10, the targets of level 8), for displays that map it better without them (some
   //! projectors); from the next video (CDVEngineSettings::trims). On, it also keeps the trims out
-  //! of the trim pass where Hades maps the picture (SETTING_VIDEOSCREEN_HADESDVTRIMPASS)
+  //! of the trim pass where Hades maps the picture (SETTING_VIDEOSCREEN_HADESDVTRIMPASSHDR,
+  //! SETTING_VIDEOSCREEN_HADESDVTRIMPASS)
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVNOTRIMS = "videoscreen.hadesdvnotrims";
-  //! Hades: the trim pass (level 2 or 8) where Hades maps Dolby Vision to the display itself (HDR10
-  //! adapted to it, SDR, Low-Latency); off by default (tools/dvbridge/dvbridge_trims.h says
-  //! why), nothing where SETTING_VIDEOSCREEN_HADESDVNOTRIMS is on; from the next video
+  //! Hades: the trim pass (level 2 or 8) where Hades maps Dolby Vision to an HDR display itself
+  //! (HDR10 adapted to it, Low-Latency); on by default (DVBRIDGE_TRIM_PASS_HDR_DEFAULT says why),
+  //! nothing where SETTING_VIDEOSCREEN_HADESDVNOTRIMS is on; from the next video
   //! (dvbridge_hdr10_mapping_set_trims())
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVTRIMPASSHDR = "videoscreen.hadesdvtrimpasshdr";
+  //! Hades: ... and where it maps it to SDR; off by default (DVBRIDGE_TRIM_PASS_SDR_DEFAULT). Before
+  //! LibreELEC Hades 2.0 it was for every output that Hades maps: a value set then stays, for SDR
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVTRIMPASS = "videoscreen.hadesdvtrimpass";
   //! Hades: the content mapping v4.0 of native output (DVBRIDGE_CM40_*: 0 as in the video, 1 added where
   //! there is none, 2 automatic, 3 version 2.9 only)
