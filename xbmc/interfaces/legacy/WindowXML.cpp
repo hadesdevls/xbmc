@@ -46,8 +46,8 @@ namespace XBMCAddon
      *  add behavior for a few more virtual functions that were unnecessary
      *  in the Window or WindowDialog.
      */
-#define checkedb(methcall) ( window.isNotNull() ? xwin-> methcall : false )
-#define checkedv(methcall) { if (window.isNotNull()) xwin-> methcall ; }
+#define checkedb(methcall) ( callbacksReady() ? xwin-> methcall : false )
+#define checkedv(methcall) { if (callbacksReady()) xwin-> methcall ; }
 
 
     //! @todo This should be done with template specialization
@@ -75,13 +75,13 @@ namespace XBMCAddon
     protected:
       // CGUIWindow
       bool LoadXML(const std::string &strPath, const std::string &strPathLower) override
-      { XBMC_TRACE; return up() ? CGUIMediaWindow::LoadXML(strPath,strPathLower) : xwin->LoadXML(strPath,strPathLower); }
+      { XBMC_TRACE; return up() ? CGUIMediaWindow::LoadXML(strPath,strPathLower) : checkedb(LoadXML(strPath, strPathLower)); }
 
       // CGUIMediaWindow
       void GetContextButtons(int itemNumber, CContextButtons &buttons) override
-      { XBMC_TRACE; if (up()) CGUIMediaWindow::GetContextButtons(itemNumber,buttons); else xwin->GetContextButtons(itemNumber,buttons); }
+      { XBMC_TRACE; if (up()) CGUIMediaWindow::GetContextButtons(itemNumber,buttons); else checkedv(GetContextButtons(itemNumber, buttons)); }
       bool Update(const std::string &strPath, bool) override
-      { XBMC_TRACE; return up() ? CGUIMediaWindow::Update(strPath) : xwin->Update(strPath); }
+      { XBMC_TRACE; return up() ? CGUIMediaWindow::Update(strPath) : checkedb(Update(strPath)); }
       void SetupShares() override { XBMC_TRACE; if(up()) CGUIMediaWindow::SetupShares(); else checkedv(SetupShares()); }
 
       friend class WindowXML;
@@ -145,16 +145,14 @@ namespace XBMCAddon
       m_scriptPath = scriptPath;
 //      sXMLFileName = strSkinPath;
 
-      interceptor = new WindowXMLInterceptor(this, lockingGetNextAvailableWindowId(),strSkinPath.c_str());
-      setWindow(interceptor);
-      interceptor->SetCoordsRes(res);
-    }
-
-    int WindowXML::lockingGetNextAvailableWindowId()
-    {
-      XBMC_TRACE;
+      // Reserve the ID and initialize the interceptor before adding it to
+      // the manager, in one critical section. The wrapper enables callbacks
+      // after the most derived window is constructed.
+      DelayedCallGuard delay(languageHook);
       std::unique_lock lock(CServiceBroker::GetWinSystem()->GetGfxContext());
-      return getNextAvailableWindowId();
+      interceptor = new WindowXMLInterceptor(this, getNextAvailableWindowId(), strSkinPath.c_str());
+      interceptor->SetCoordsRes(res);
+      setWindow(interceptor);
     }
 
     void WindowXML::addItem(const Alternative<String, const ListItem*>& item, int position)

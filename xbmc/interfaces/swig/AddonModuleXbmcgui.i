@@ -51,6 +51,21 @@ KODI_REGISTER_TYPE(XBMCAddon::xbmcgui::ControlSpin)
 KODI_REGISTER_TYPE(XBMCAddon::xbmcgui::ControlTextBox)
 KODI_REGISTER_TYPE(XBMCAddon::xbmcgui::ControlVideoWindow)
 
+// The manager can see the interceptor during construction. Only let it
+// forward virtual calls after the director and its wrapper are ready.
+%{
+static void KodiSwig_acquireWindow(XBMCAddon::xbmcgui::Window* window)
+{
+  KodiSwig_acquire(window);
+  if (window)
+    window->EnableCallbacks();
+}
+%}
+%feature("ref") XBMCAddon::xbmcgui::Window          "KodiSwig_acquireWindow($this);"
+%feature("ref") XBMCAddon::xbmcgui::WindowDialog    "KodiSwig_acquireWindow($this);"
+%feature("ref") XBMCAddon::xbmcgui::WindowXML       "KodiSwig_acquireWindow($this);"
+%feature("ref") XBMCAddon::xbmcgui::WindowXMLDialog "KodiSwig_acquireWindow($this);"
+
 // Window subclasses dispose() before Release; see kodi_addonclass.i
 %feature("unref") XBMCAddon::xbmcgui::Window          "KodiSwig_releaseWindow($this);"
 %feature("unref") XBMCAddon::xbmcgui::WindowDialog    "KodiSwig_releaseWindow($this);"

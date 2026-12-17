@@ -13,6 +13,7 @@
 #include "Control.h"
 #include "swighelper.h"
 
+#include <atomic>
 #include <limits.h>
 #include <mutex>
 #include <optional>
@@ -188,6 +189,9 @@ namespace XBMCAddon
     {
       friend class WindowDialogMixin;
       bool isDisposed = false;
+#ifndef SWIG
+      std::atomic<bool> m_callbacksReady{false};
+#endif
 
       void doAddControl(Control* pControl, CCriticalSection* gcontext, bool wait);
       void doRemoveControl(Control* pControl, bool wait);
@@ -277,6 +281,17 @@ namespace XBMCAddon
         return false;
       }
       SWIGHIDDENVIRTUAL void    dispose();
+
+      //! The bindings call this once the most derived window and its wrapper are constructed.
+      void EnableCallbacks() noexcept
+      {
+        m_callbacksReady.store(true, std::memory_order_release);
+      }
+
+      bool CallbacksReady() const noexcept
+      {
+        return m_callbacksReady.load(std::memory_order_acquire);
+      }
 
       /**
        * This is called from the InterceptorBase destructor to prevent further
