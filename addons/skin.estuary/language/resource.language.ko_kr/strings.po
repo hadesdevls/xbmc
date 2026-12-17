@@ -8527,3 +8527,95 @@ msgstr "없음 (각 설정 그대로)"
 #~ msgctxt "#31138"
 #~ msgid "Player process info"
 #~ msgstr "플레이어 프로세스 정보"
+
+msgctxt "#57713"
+msgid "Test interrupted. The previous result is unchanged."
+msgstr "테스트가 중단되었습니다. 이전 결과는 그대로 유지됩니다."
+
+msgctxt "#64564"
+msgid "SDR menus in BT.2020"
+msgstr "SDR 메뉴를 BT.2020으로 표시"
+
+msgctxt "#64565"
+msgid "Use this if your display expects SDR in BT.2020. Hades converts the menu colors when the display and the driver support BT.2020 RGB. Turn off Dolby Vision and HDR10 for the menus first. Video and its controls keep their own settings."
+msgstr "디스플레이가 BT.2020 색 공간의 SDR 신호를 요구하는 경우 이 옵션을 사용하세요. 디스플레이와 드라이버가 BT.2020 RGB를 지원하면 Hades가 메뉴 색상을 변환합니다. 먼저 메뉴용 Dolby Vision과 HDR10을 끄세요. 동영상과 재생 컨트롤은 각각의 설정을 유지합니다."
+
+msgctxt "#64566"
+msgid "Hades upscaler off"
+msgstr "Hades 업스케일러 꺼짐"
+
+msgctxt "#64567"
+msgid "Upscaler stopped (slow or failed)"
+msgstr "업스케일러 중지됨(처리 지연 또는 실패)"
+
+msgctxt "#64568"
+msgid "Scaling"
+msgstr "크기 조정"
+
+msgctxt "#64569"
+msgid "Upscaler skipped (too little zoom)"
+msgstr "업스케일러 건너뜀(확대 비율이 너무 낮음)"
+
+msgctxt "#64570"
+msgid "No upscaler over the HDR tunnel"
+msgstr "HDR 터널에서는 업스케일러 사용 안 함"
+
+msgctxt "#64571"
+msgid "Upscaler unused for this picture"
+msgstr "이 영상에서는 업스케일러 사용 안 함"
+
+msgctxt "#64572"
+msgid "Waiting for picture data"
+msgstr "영상 데이터 대기 중"
+
+msgctxt "#64573"
+msgid "Tones mapped by TV (TV-led DV)"
+msgstr "TV에서 톤 매핑 처리(TV-led DV)"
+
+msgctxt "#64574"
+msgid "No Hades tone curve"
+msgstr "Hades 톤 곡선 없음"
+
+msgctxt "#64575"
+msgid "HDR mapped by the display"
+msgstr "디스플레이에서 HDR 매핑 처리"
+
+msgctxt "#64576"
+msgid "HDR10+ within display range"
+msgstr "HDR10+가 디스플레이 범위 내에 있음"
+
+msgctxt "#64577"
+msgid "Tone curve from HDR10+ metadata"
+msgstr "HDR10+ 메타데이터의 톤 곡선"
+
+msgctxt "#64578"
+msgid "Curve (video)"
+msgstr "곡선(동영상)"
+
+msgctxt "#64579"
+msgid "Curve (profile)"
+msgstr "곡선(프로필)"
+
+msgctxt "#64580"
+msgid "Tone curve"
+msgstr "톤 곡선"
+
+msgctxt "#64581"
+msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
+msgstr "메뉴 색상이 올바르게 보이나요? SDR 메뉴를 BT.2020으로 계속 표시할까요? ‘예’를 선택하지 않으면 {0}초 후 메뉴가 BT.709로 돌아갑니다."
+
+msgctxt "#64582"
+msgid "Enter a value from {0} to {1} in steps of {2}."
+msgstr "{0}에서 {1} 사이의 값을 {2} 단위로 입력하세요."
+
+msgctxt "#64583"
+msgid "Use Dolby Vision for this video"
+msgstr "이 동영상에 Dolby Vision 사용"
+
+msgctxt "#64584"
+msgid "Return to SDR for this video"
+msgstr "이 동영상을 SDR로 다시 전환"
+
+msgctxt "#64585"
+msgid "Dolby Vision is unavailable for this video on the current display."
+msgstr "현재 디스플레이에서는 이 동영상에 Dolby Vision을 사용할 수 없습니다."

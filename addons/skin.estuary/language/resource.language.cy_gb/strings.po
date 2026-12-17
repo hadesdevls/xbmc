@@ -8499,3 +8499,95 @@ msgstr "Dim (pob gosodiad fel y mae)"
 #~ msgctxt "#31138"
 #~ msgid "Player process info"
 #~ msgstr "Gwybodaeth ar gynnydd chwaraewr"
+
+msgctxt "#57713"
+msgid "Test interrupted. The previous result is unchanged."
+msgstr "Torrwyd ar draws y prawf. Mae’r canlyniad blaenorol heb newid."
+
+msgctxt "#64564"
+msgid "SDR menus in BT.2020"
+msgstr "Dewislenni SDR yn BT.2020"
+
+msgctxt "#64565"
+msgid "Use this if your display expects SDR in BT.2020. Hades converts the menu colors when the display and the driver support BT.2020 RGB. Turn off Dolby Vision and HDR10 for the menus first. Video and its controls keep their own settings."
+msgstr "Defnyddiwch hwn os yw eich sgrin yn disgwyl SDR yn BT.2020. Mae Hades yn trosi lliwiau’r dewislenni pan fydd y sgrin a’r gyrrwr yn cefnogi BT.2020 RGB. Diffoddwch Dolby Vision a HDR10 ar gyfer y dewislenni yn gyntaf. Mae’r fideo a’i reolyddion yn cadw eu gosodiadau eu hunain."
+
+msgctxt "#64566"
+msgid "Hades upscaler off"
+msgstr "Uwchraddio cydraniad Hades wedi’i ddiffodd"
+
+msgctxt "#64567"
+msgid "Upscaler stopped (slow or failed)"
+msgstr "Uwchraddio wedi stopio (araf neu wall)"
+
+msgctxt "#64568"
+msgid "Scaling"
+msgstr "Graddio"
+
+msgctxt "#64569"
+msgid "Upscaler skipped (too little zoom)"
+msgstr "Hep uwchraddio (dim digon o chwyddo)"
+
+msgctxt "#64570"
+msgid "No upscaler over the HDR tunnel"
+msgstr "Dim uwchraddio drwy’r twnnel HDR"
+
+msgctxt "#64571"
+msgid "Upscaler unused for this picture"
+msgstr "Dim uwchraddio ar y llun hwn"
+
+msgctxt "#64572"
+msgid "Waiting for picture data"
+msgstr "Aros am ddata’r llun"
+
+msgctxt "#64573"
+msgid "Tones mapped by TV (TV-led DV)"
+msgstr "Y teledu sy’n addasu’r arlliwiau (TV-led DV)"
+
+msgctxt "#64574"
+msgid "No Hades tone curve"
+msgstr "Dim cromlin arlliwiau Hades"
+
+msgctxt "#64575"
+msgid "HDR mapped by the display"
+msgstr "HDR wedi’i addasu gan y sgrin"
+
+msgctxt "#64576"
+msgid "HDR10+ within display range"
+msgstr "HDR10+ o fewn ystod y sgrin"
+
+msgctxt "#64577"
+msgid "Tone curve from HDR10+ metadata"
+msgstr "Cromlin arlliwiau o fetadata HDR10+"
+
+msgctxt "#64578"
+msgid "Curve (video)"
+msgstr "Cromlin (fideo)"
+
+msgctxt "#64579"
+msgid "Curve (profile)"
+msgstr "Cromlin (proffil)"
+
+msgctxt "#64580"
+msgid "Tone curve"
+msgstr "Cromlin arlliwiau"
+
+msgctxt "#64581"
+msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
+msgstr "Ydy lliwiau’r dewislenni’n edrych yn iawn? Cadw’r dewislenni SDR yn BT.2020? Os na ddewiswch Ie, bydd y dewislenni’n dychwelyd i BT.709 ymhen {0} eiliad."
+
+msgctxt "#64582"
+msgid "Enter a value from {0} to {1} in steps of {2}."
+msgstr "Rhowch werth o {0} i {1} mewn camau o {2}."
+
+msgctxt "#64583"
+msgid "Use Dolby Vision for this video"
+msgstr "Defnyddio Dolby Vision ar gyfer y fideo hwn"
+
+msgctxt "#64584"
+msgid "Return to SDR for this video"
+msgstr "Dychwelyd i SDR ar gyfer y fideo hwn"
+
+msgctxt "#64585"
+msgid "Dolby Vision is unavailable for this video on the current display."
+msgstr "Nid yw Dolby Vision ar gael ar gyfer y fideo hwn ar y sgrin bresennol."

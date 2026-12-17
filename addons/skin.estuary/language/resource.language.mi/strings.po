@@ -8491,3 +8491,95 @@ msgstr "Aunoa (mā ngā here o ngā profile)"
 msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "Kore (ia tautuhinga pērā i tōna ahua)"
+
+msgctxt "#57713"
+msgid "Test interrupted. The previous result is unchanged."
+msgstr "I haukotia te whakamātautau. Kāore te hua o mua i rerekē."
+
+msgctxt "#64564"
+msgid "SDR menus in BT.2020"
+msgstr "Ngā tahua SDR ki te BT.2020"
+
+msgctxt "#64565"
+msgid "Use this if your display expects SDR in BT.2020. Hades converts the menu colors when the display and the driver support BT.2020 RGB. Turn off Dolby Vision and HDR10 for the menus first. Video and its controls keep their own settings."
+msgstr "Whakamahia tēnei mēnā ko te tohu SDR i te mokowā tae BT.2020 te tohu e hiahiatia ana e tō mata. Ka hurihia e Hades ngā tae o ngā tahua mēnā e tautoko ana te mata me te atekōkiri i te BT.2020 RGB. Tuatahi, whakawetohia a Dolby Vision me HDR10 mō ngā tahua. Ka mau tonu ngā tautuhinga ake o te ataata me ōna mana whakahaere."
+
+msgctxt "#64566"
+msgid "Hades upscaler off"
+msgstr "Kua weto te kaiwhakanui taumira o Hades"
+
+msgctxt "#64567"
+msgid "Upscaler stopped (slow or failed)"
+msgstr "Kua tū te kaiwhakanui (pōturi, rahua rānei)"
+
+msgctxt "#64568"
+msgid "Scaling"
+msgstr "Tauine"
+
+msgctxt "#64569"
+msgid "Upscaler skipped (too little zoom)"
+msgstr "Kua hipa te kaiwhakanui (he iti rawa te topa)"
+
+msgctxt "#64570"
+msgid "No upscaler over the HDR tunnel"
+msgstr "Kāore he kaiwhakanui taumira i te kauhanga HDR"
+
+msgctxt "#64571"
+msgid "Upscaler unused for this picture"
+msgstr "Kāore tēnei atahanga e whakanuia"
+
+msgctxt "#64572"
+msgid "Waiting for picture data"
+msgstr "E tatari ana ki ngā raraunga atahanga"
+
+msgctxt "#64573"
+msgid "Tones mapped by TV (TV-led DV)"
+msgstr "Mā te TV te wherikotanga e whakatika (TV-led DV)"
+
+msgctxt "#64574"
+msgid "No Hades tone curve"
+msgstr "Kāore he ānau wherikotanga o Hades"
+
+msgctxt "#64575"
+msgid "HDR mapped by the display"
+msgstr "Mā te mata te HDR e urutau"
+
+msgctxt "#64576"
+msgid "HDR10+ within display range"
+msgstr "Kei te awhe o te mata te HDR10+"
+
+msgctxt "#64577"
+msgid "Tone curve from HDR10+ metadata"
+msgstr "Ānau wherikotanga mai i ngā raraungameta HDR10+"
+
+msgctxt "#64578"
+msgid "Curve (video)"
+msgstr "Ānau (ataata)"
+
+msgctxt "#64579"
+msgid "Curve (profile)"
+msgstr "Ānau (kōtaha)"
+
+msgctxt "#64580"
+msgid "Tone curve"
+msgstr "Ānau wherikotanga"
+
+msgctxt "#64581"
+msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
+msgstr "Kei te tika te āhua o ngā tae o ngā tahua? Me pupuri ngā tahua SDR ki te BT.2020? Ki te kore e kōwhiria te “Āe”, ka hoki ngā tahua ki te BT.709 ā muri i te {0} hēkona."
+
+msgctxt "#64582"
+msgid "Enter a value from {0} to {1} in steps of {2}."
+msgstr "Tāurua he uara mai i te {0} ki te {1}, kia {2} te rahi o ia hipanga."
+
+msgctxt "#64583"
+msgid "Use Dolby Vision for this video"
+msgstr "Whakamahia a Dolby Vision mō tēnei ataata"
+
+msgctxt "#64584"
+msgid "Return to SDR for this video"
+msgstr "Hoki ki te SDR mō tēnei ataata"
+
+msgctxt "#64585"
+msgid "Dolby Vision is unavailable for this video on the current display."
+msgstr "Kāore a Dolby Vision e wātea ana mō tēnei ataata i te mata o nāianei."

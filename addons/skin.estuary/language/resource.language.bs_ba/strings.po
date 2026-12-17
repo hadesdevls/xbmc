@@ -8499,3 +8499,95 @@ msgstr "Nijedan (svaka postavka kakva jest)"
 #~ msgctxt "#31149"
 #~ msgid "Select genre fanart pack"
 #~ msgstr "Odaberite paket fanarta za žanr"
+
+msgctxt "#57713"
+msgid "Test interrupted. The previous result is unchanged."
+msgstr "Test je prekinut. Prethodni rezultat ostaje nepromijenjen."
+
+msgctxt "#64564"
+msgid "SDR menus in BT.2020"
+msgstr "SDR meniji u prostoru boja BT.2020"
+
+msgctxt "#64565"
+msgid "Use this if your display expects SDR in BT.2020. Hades converts the menu colors when the display and the driver support BT.2020 RGB. Turn off Dolby Vision and HDR10 for the menus first. Video and its controls keep their own settings."
+msgstr "Uključite ovu opciju ako ekran očekuje SDR signal u prostoru boja BT.2020. Hades pretvara boje menija ako ekran i upravljački program podržavaju BT.2020 RGB. Prvo isključite Dolby Vision i HDR10 za menije. Video i njegove kontrole zadržavaju vlastite postavke."
+
+msgctxt "#64566"
+msgid "Hades upscaler off"
+msgstr "Hades – povećanje rezolucije isključeno"
+
+msgctxt "#64567"
+msgid "Upscaler stopped (slow or failed)"
+msgstr "Povećanje zaustavljeno (spor rad ili greška)"
+
+msgctxt "#64568"
+msgid "Scaling"
+msgstr "Skaliranje"
+
+msgctxt "#64569"
+msgid "Upscaler skipped (too little zoom)"
+msgstr "Povećanje preskočeno (premali zum)"
+
+msgctxt "#64570"
+msgid "No upscaler over the HDR tunnel"
+msgstr "Bez povećanja kroz HDR tunel"
+
+msgctxt "#64571"
+msgid "Upscaler unused for this picture"
+msgstr "Za ovu sliku se ne koristi povećanje"
+
+msgctxt "#64572"
+msgid "Waiting for picture data"
+msgstr "Čekanje podataka o slici"
+
+msgctxt "#64573"
+msgid "Tones mapped by TV (TV-led DV)"
+msgstr "Televizor mapira tonove (TV-led DV)"
+
+msgctxt "#64574"
+msgid "No Hades tone curve"
+msgstr "Bez tonske krivulje sistema Hades"
+
+msgctxt "#64575"
+msgid "HDR mapped by the display"
+msgstr "Ekran mapira HDR"
+
+msgctxt "#64576"
+msgid "HDR10+ within display range"
+msgstr "HDR10+ je u rasponu ekrana"
+
+msgctxt "#64577"
+msgid "Tone curve from HDR10+ metadata"
+msgstr "Tonska krivulja iz metapodataka HDR10+"
+
+msgctxt "#64578"
+msgid "Curve (video)"
+msgstr "Krivulja (video)"
+
+msgctxt "#64579"
+msgid "Curve (profile)"
+msgstr "Krivulja (profil)"
+
+msgctxt "#64580"
+msgid "Tone curve"
+msgstr "Tonska krivulja"
+
+msgctxt "#64581"
+msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
+msgstr "Jesu li boje menija ispravne? Zadržati SDR menije u prostoru boja BT.2020? Ako ne odaberete „Da“, meniji će se vratiti na BT.709 za {0} sekundi."
+
+msgctxt "#64582"
+msgid "Enter a value from {0} to {1} in steps of {2}."
+msgstr "Unesite vrijednost od {0} do {1} u koracima od {2}."
+
+msgctxt "#64583"
+msgid "Use Dolby Vision for this video"
+msgstr "Koristi Dolby Vision za ovaj video"
+
+msgctxt "#64584"
+msgid "Return to SDR for this video"
+msgstr "Vrati se na SDR za ovaj video"
+
+msgctxt "#64585"
+msgid "Dolby Vision is unavailable for this video on the current display."
+msgstr "Dolby Vision nije dostupan za ovaj video na trenutnom ekranu."

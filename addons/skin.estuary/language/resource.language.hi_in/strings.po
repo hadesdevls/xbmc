@@ -8491,3 +8491,95 @@ msgstr "स्वचालित (प्रोफ़ाइलों की श�
 msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "कोई नहीं (हर सेटिंग जैसी है)"
+
+msgctxt "#57713"
+msgid "Test interrupted. The previous result is unchanged."
+msgstr "जाँच बीच में रुक गई। पिछला नतीजा बरकरार है।"
+
+msgctxt "#64564"
+msgid "SDR menus in BT.2020"
+msgstr "BT.2020 में SDR मेन्यू"
+
+msgctxt "#64565"
+msgid "Use this if your display expects SDR in BT.2020. Hades converts the menu colors when the display and the driver support BT.2020 RGB. Turn off Dolby Vision and HDR10 for the menus first. Video and its controls keep their own settings."
+msgstr "अगर आपके डिस्प्ले को BT.2020 में SDR चाहिए तो इसे चुनें। जब डिस्प्ले और ड्राइवर दोनों BT.2020 RGB का समर्थन करते हैं, तब Hades मेन्यू के रंग बदलता है। पहले मेन्यू के लिए Dolby Vision और HDR10 बंद करें। वीडियो और उसके कंट्रोल की सेटिंग अलग रहती हैं।"
+
+msgctxt "#64566"
+msgid "Hades upscaler off"
+msgstr "Hades अपस्केलर बंद है"
+
+msgctxt "#64567"
+msgid "Upscaler stopped (slow or failed)"
+msgstr "अपस्केलर रुक गया (धीमा था या विफल हुआ)"
+
+msgctxt "#64568"
+msgid "Scaling"
+msgstr "स्केलिंग"
+
+msgctxt "#64569"
+msgid "Upscaler skipped (too little zoom)"
+msgstr "ज़ूम बहुत कम होने से अपस्केलर नहीं चला"
+
+msgctxt "#64570"
+msgid "No upscaler over the HDR tunnel"
+msgstr "HDR टनल में अपस्केलर उपलब्ध नहीं"
+
+msgctxt "#64571"
+msgid "Upscaler unused for this picture"
+msgstr "इस चित्र में अपस्केलर इस्तेमाल नहीं हुआ"
+
+msgctxt "#64572"
+msgid "Waiting for picture data"
+msgstr "चित्र के डेटा का इंतज़ार है"
+
+msgctxt "#64573"
+msgid "Tones mapped by TV (TV-led DV)"
+msgstr "टोन मैपिंग टीवी पर (TV-led DV)"
+
+msgctxt "#64574"
+msgid "No Hades tone curve"
+msgstr "Hades का टोन कर्व लागू नहीं"
+
+msgctxt "#64575"
+msgid "HDR mapped by the display"
+msgstr "HDR मैपिंग डिस्प्ले पर"
+
+msgctxt "#64576"
+msgid "HDR10+ within display range"
+msgstr "HDR10+ डिस्प्ले की सीमा में"
+
+msgctxt "#64577"
+msgid "Tone curve from HDR10+ metadata"
+msgstr "HDR10+ मेटाडेटा का टोन कर्व"
+
+msgctxt "#64578"
+msgid "Curve (video)"
+msgstr "कर्व (वीडियो)"
+
+msgctxt "#64579"
+msgid "Curve (profile)"
+msgstr "कर्व (प्रोफ़ाइल)"
+
+msgctxt "#64580"
+msgid "Tone curve"
+msgstr "टोन कर्व"
+
+msgctxt "#64581"
+msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
+msgstr "क्या मेन्यू के रंग सही हैं? SDR मेन्यू BT.2020 में रखें? अगर आप «हाँ» नहीं चुनते तो मेन्यू {0} सेकंड बाद वापस BT.709 में आ जाएँगे।"
+
+msgctxt "#64582"
+msgid "Enter a value from {0} to {1} in steps of {2}."
+msgstr "{0} से {1} तक {2} के अंतराल में कोई मान डालें।"
+
+msgctxt "#64583"
+msgid "Use Dolby Vision for this video"
+msgstr "इस वीडियो के लिए Dolby Vision इस्तेमाल करें"
+
+msgctxt "#64584"
+msgid "Return to SDR for this video"
+msgstr "इस वीडियो के लिए SDR पर लौटें"
+
+msgctxt "#64585"
+msgid "Dolby Vision is unavailable for this video on the current display."
+msgstr "मौजूदा डिस्प्ले पर इस वीडियो के लिए Dolby Vision उपलब्ध नहीं है।"

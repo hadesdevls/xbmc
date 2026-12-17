@@ -8491,3 +8491,95 @@ msgstr "தானியங்கி (சுயவிவரங்களின் 
 msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "எதுவுமில்லை (ஒவ்வொரு அமைப்பும் இருப்பது போல)"
+
+msgctxt "#57713"
+msgid "Test interrupted. The previous result is unchanged."
+msgstr "சோதனை இடையில் நின்றது. முந்தைய முடிவு மாறவில்லை."
+
+msgctxt "#64564"
+msgid "SDR menus in BT.2020"
+msgstr "BT.2020 இல் SDR மெனுக்கள்"
+
+msgctxt "#64565"
+msgid "Use this if your display expects SDR in BT.2020. Hades converts the menu colors when the display and the driver support BT.2020 RGB. Turn off Dolby Vision and HDR10 for the menus first. Video and its controls keep their own settings."
+msgstr "திரை BT.2020 இல் SDR ஐ எதிர்பார்த்தால் இதைப் பயன்படுத்தவும். திரையும் இயக்கியும் BT.2020 RGB ஐ ஆதரித்தால் Hades மெனு நிறங்களை மாற்றும். முதலில் மெனுக்களுக்கு Dolby Vision மற்றும் HDR10 ஐ அணைக்கவும். காணொளியும் அதன் கட்டுப்பாடுகளும் தங்களின் அமைப்புகளைத் தக்கவைக்கும்."
+
+msgctxt "#64566"
+msgid "Hades upscaler off"
+msgstr "Hades தெளிவுத்திறன் உயர்த்தி அணைந்துள்ளது"
+
+msgctxt "#64567"
+msgid "Upscaler stopped (slow or failed)"
+msgstr "உயர்த்தி நின்றது (வேகம் குறைவு அல்லது பிழை)"
+
+msgctxt "#64568"
+msgid "Scaling"
+msgstr "அளவு மாற்றம்"
+
+msgctxt "#64569"
+msgid "Upscaler skipped (too little zoom)"
+msgstr "பெரிதாக்கம் குறைவாக உள்ளதால் உயர்த்தி தவிர்க்கப்பட்டது"
+
+msgctxt "#64570"
+msgid "No upscaler over the HDR tunnel"
+msgstr "HDR சுரங்கத்தில் உயர்த்தி கிடையாது"
+
+msgctxt "#64571"
+msgid "Upscaler unused for this picture"
+msgstr "இந்தப் படத்திற்கு உயர்த்தி பயன்படவில்லை"
+
+msgctxt "#64572"
+msgid "Waiting for picture data"
+msgstr "படத் தரவுக்காகக் காத்திருக்கிறது"
+
+msgctxt "#64573"
+msgid "Tones mapped by TV (TV-led DV)"
+msgstr "ஒளியளவைத் தொலைக்காட்சி பொருத்துகிறது (TV-led DV)"
+
+msgctxt "#64574"
+msgid "No Hades tone curve"
+msgstr "Hades ஒளியளவு வளைவு இல்லை"
+
+msgctxt "#64575"
+msgid "HDR mapped by the display"
+msgstr "HDR ஒளியளவைத் திரை பொருத்துகிறது"
+
+msgctxt "#64576"
+msgid "HDR10+ within display range"
+msgstr "திரையின் வரம்புக்குள் HDR10+"
+
+msgctxt "#64577"
+msgid "Tone curve from HDR10+ metadata"
+msgstr "HDR10+ மீத்தரவிலிருந்து ஒளியளவு வளைவு"
+
+msgctxt "#64578"
+msgid "Curve (video)"
+msgstr "வளைவு (காணொளி)"
+
+msgctxt "#64579"
+msgid "Curve (profile)"
+msgstr "வளைவு (சுயவிவரம்)"
+
+msgctxt "#64580"
+msgid "Tone curve"
+msgstr "ஒளியளவு வளைவு"
+
+msgctxt "#64581"
+msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
+msgstr "மெனு நிறங்கள் சரியாக உள்ளனவா? SDR மெனுக்களை BT.2020 இல் வைத்திருக்கவா? ஆம் என்பதைத் தேர்ந்தெடுக்காவிட்டால் {0} வினாடிகளில் மெனுக்கள் BT.709 க்குத் திரும்பும்."
+
+msgctxt "#64582"
+msgid "Enter a value from {0} to {1} in steps of {2}."
+msgstr "{0} முதல் {1} வரை {2} இடைவெளியில் ஒரு மதிப்பை உள்ளிடவும்."
+
+msgctxt "#64583"
+msgid "Use Dolby Vision for this video"
+msgstr "இந்தக் காணொளிக்கு Dolby Vision பயன்படுத்து"
+
+msgctxt "#64584"
+msgid "Return to SDR for this video"
+msgstr "இந்தக் காணொளிக்கு SDR க்குத் திரும்பு"
+
+msgctxt "#64585"
+msgid "Dolby Vision is unavailable for this video on the current display."
+msgstr "தற்போதைய திரையில் இந்தக் காணொளிக்கு Dolby Vision கிடைக்கவில்லை."

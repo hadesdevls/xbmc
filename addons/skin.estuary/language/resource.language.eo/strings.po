@@ -8491,3 +8491,95 @@ msgstr "Aŭtomate (laŭ la kondiĉoj de la profiloj)"
 msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "Neniu (ĉiu agordo kiel ĝi estas)"
+
+msgctxt "#57713"
+msgid "Test interrupted. The previous result is unchanged."
+msgstr "Testo interrompita. La antaŭa rezulto restas senŝanĝa."
+
+msgctxt "#64564"
+msgid "SDR menus in BT.2020"
+msgstr "SDR-menuoj en BT.2020"
+
+msgctxt "#64565"
+msgid "Use this if your display expects SDR in BT.2020. Hades converts the menu colors when the display and the driver support BT.2020 RGB. Turn off Dolby Vision and HDR10 for the menus first. Video and its controls keep their own settings."
+msgstr "Uzu ĉi tiun opcion se via ekrano atendas SDR en BT.2020. Hades konvertas la menukolorojn kiam la ekrano kaj la pelilo subtenas BT.2020 RGB. Unue malŝaltu Dolby Vision kaj HDR10 por la menuoj. La video kaj ĝiaj regiloj konservas siajn proprajn agordojn."
+
+msgctxt "#64566"
+msgid "Hades upscaler off"
+msgstr "Pligrandigo de Hades malŝaltita"
+
+msgctxt "#64567"
+msgid "Upscaler stopped (slow or failed)"
+msgstr "Pligrandigo ĉesigita (malrapido aŭ eraro)"
+
+msgctxt "#64568"
+msgid "Scaling"
+msgstr "Skalado"
+
+msgctxt "#64569"
+msgid "Upscaler skipped (too little zoom)"
+msgstr "Pligrandigo preterlasita (tro malgranda zomo)"
+
+msgctxt "#64570"
+msgid "No upscaler over the HDR tunnel"
+msgstr "Neniu pligrandigo tra la HDR-tunelo"
+
+msgctxt "#64571"
+msgid "Upscaler unused for this picture"
+msgstr "Neniu pligrandigo por ĉi tiu bildo"
+
+msgctxt "#64572"
+msgid "Waiting for picture data"
+msgstr "Atendante bildajn datumojn"
+
+msgctxt "#64573"
+msgid "Tones mapped by TV (TV-led DV)"
+msgstr "Tonoj adaptitaj de la televidilo (TV-led DV)"
+
+msgctxt "#64574"
+msgid "No Hades tone curve"
+msgstr "Neniu tonkurbo de Hades"
+
+msgctxt "#64575"
+msgid "HDR mapped by the display"
+msgstr "HDR adaptita de la ekrano"
+
+msgctxt "#64576"
+msgid "HDR10+ within display range"
+msgstr "HDR10+ en la gamo de la ekrano"
+
+msgctxt "#64577"
+msgid "Tone curve from HDR10+ metadata"
+msgstr "Tonkurbo el metadatumoj de HDR10+"
+
+msgctxt "#64578"
+msgid "Curve (video)"
+msgstr "Kurbo (video)"
+
+msgctxt "#64579"
+msgid "Curve (profile)"
+msgstr "Kurbo (profilo)"
+
+msgctxt "#64580"
+msgid "Tone curve"
+msgstr "Tonkurbo"
+
+msgctxt "#64581"
+msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
+msgstr "Ĉu la menukoloroj aspektas ĝustaj? Ĉu konservi la SDR-menuojn en BT.2020? Se vi ne elektos Jes, la menuoj revenos al BT.709 post {0} sekundoj."
+
+msgctxt "#64582"
+msgid "Enter a value from {0} to {1} in steps of {2}."
+msgstr "Enigu valoron de {0} ĝis {1} laŭ paŝoj de {2}."
+
+msgctxt "#64583"
+msgid "Use Dolby Vision for this video"
+msgstr "Uzi Dolby Vision por ĉi tiu video"
+
+msgctxt "#64584"
+msgid "Return to SDR for this video"
+msgstr "Reiri al SDR por ĉi tiu video"
+
+msgctxt "#64585"
+msgid "Dolby Vision is unavailable for this video on the current display."
+msgstr "Dolby Vision ne disponeblas por ĉi tiu video sur la nuna ekrano."

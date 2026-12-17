@@ -8491,3 +8491,95 @@ msgstr "Автомат (профайлуудын нөхцлөөр)"
 msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "Байхгүй (тохиргоо бүр хэвээр)"
+
+msgctxt "#57713"
+msgid "Test interrupted. The previous result is unchanged."
+msgstr "Туршилт тасалдлаа. Өмнөх үр дүн өөрчлөгдөөгүй."
+
+msgctxt "#64564"
+msgid "SDR menus in BT.2020"
+msgstr "BT.2020 өнгөний орон зай дахь SDR цэс"
+
+msgctxt "#64565"
+msgid "Use this if your display expects SDR in BT.2020. Hades converts the menu colors when the display and the driver support BT.2020 RGB. Turn off Dolby Vision and HDR10 for the menus first. Video and its controls keep their own settings."
+msgstr "Дэлгэц тань BT.2020 өнгөний орон зайд SDR дохио хүлээж авдаг бол энэ сонголтыг ашиглана уу. Дэлгэц болон драйвер BT.2020 RGB-г дэмждэг бол Hades цэсийн өнгийг хөрвүүлнэ. Эхлээд цэсийн Dolby Vision болон HDR10 тохиргоог унтраана уу. Видео болон тоглуулах удирдлагын тохиргоо тус тусдаа хэвээр үлдэнэ."
+
+msgctxt "#64566"
+msgid "Hades upscaler off"
+msgstr "Hades нягтрал өсгөгч унтарсан"
+
+msgctxt "#64567"
+msgid "Upscaler stopped (slow or failed)"
+msgstr "Нягтрал өсгөгч зогссон (удаан эсвэл алдаа гарсан)"
+
+msgctxt "#64568"
+msgid "Scaling"
+msgstr "Хэмжээ өөрчлөх"
+
+msgctxt "#64569"
+msgid "Upscaler skipped (too little zoom)"
+msgstr "Нягтрал өсгөгчийг алгассан (томролт хэт бага)"
+
+msgctxt "#64570"
+msgid "No upscaler over the HDR tunnel"
+msgstr "HDR туннелд нягтрал өсгөгч ашиглахгүй"
+
+msgctxt "#64571"
+msgid "Upscaler unused for this picture"
+msgstr "Энэ зурагт нягтрал өсгөгч ашиглаагүй"
+
+msgctxt "#64572"
+msgid "Waiting for picture data"
+msgstr "Зургийн өгөгдлийг хүлээж байна"
+
+msgctxt "#64573"
+msgid "Tones mapped by TV (TV-led DV)"
+msgstr "Зурагт өнгөний аясыг тохируулна (TV-led DV)"
+
+msgctxt "#64574"
+msgid "No Hades tone curve"
+msgstr "Hades өнгөний муруй байхгүй"
+
+msgctxt "#64575"
+msgid "HDR mapped by the display"
+msgstr "Дэлгэц HDR-ийг тохируулна"
+
+msgctxt "#64576"
+msgid "HDR10+ within display range"
+msgstr "HDR10+ дэлгэцийн хүрээнд байна"
+
+msgctxt "#64577"
+msgid "Tone curve from HDR10+ metadata"
+msgstr "HDR10+ мета өгөгдлөөс авсан өнгөний муруй"
+
+msgctxt "#64578"
+msgid "Curve (video)"
+msgstr "Муруй (видео)"
+
+msgctxt "#64579"
+msgid "Curve (profile)"
+msgstr "Муруй (профайл)"
+
+msgctxt "#64580"
+msgid "Tone curve"
+msgstr "Өнгөний муруй"
+
+msgctxt "#64581"
+msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
+msgstr "Цэсийн өнгө зөв харагдаж байна уу? SDR цэсийг BT.2020 горимд хэвээр үлдээх үү? “Тийм” гэж сонгохгүй бол {0} секундын дараа цэс BT.709 горимд буцна."
+
+msgctxt "#64582"
+msgid "Enter a value from {0} to {1} in steps of {2}."
+msgstr "{0}-аас {1} хүртэлх утгыг {2} алхмаар оруулна уу."
+
+msgctxt "#64583"
+msgid "Use Dolby Vision for this video"
+msgstr "Энэ видеонд Dolby Vision ашиглах"
+
+msgctxt "#64584"
+msgid "Return to SDR for this video"
+msgstr "Энэ видеог SDR горимд буцаах"
+
+msgctxt "#64585"
+msgid "Dolby Vision is unavailable for this video on the current display."
+msgstr "Одоогийн дэлгэц дээр энэ видеонд Dolby Vision ашиглах боломжгүй."

@@ -8489,3 +8489,95 @@ msgstr "ምንም (እያንዳንዱ ማሰናጃ እንዳለ)"
 #~ msgctxt "#31137"
 #~ msgid "PVR info"
 #~ msgstr "የ PVR መረጃ"
+
+msgctxt "#57713"
+msgid "Test interrupted. The previous result is unchanged."
+msgstr "ሙከራው ተቋርጧል። የቀድሞው ውጤት አልተቀየረም።"
+
+msgctxt "#64564"
+msgid "SDR menus in BT.2020"
+msgstr "የ SDR ምናሌዎች በ BT.2020"
+
+msgctxt "#64565"
+msgid "Use this if your display expects SDR in BT.2020. Hades converts the menu colors when the display and the driver support BT.2020 RGB. Turn off Dolby Vision and HDR10 for the menus first. Video and its controls keep their own settings."
+msgstr "ማሳያዎ SDR በ BT.2020 የሚጠብቅ ከሆነ ይጠቀሙበት። ማሳያውና ነጂው BT.2020 RGB ሲደግፉ Hades የምናሌውን ቀለሞች ይቀይራል። መጀመሪያ Dolby Vision እና HDR10 ለምናሌዎች ያጥፉ። ቪዲዮውና መቆጣጠሪያዎቹ የራሳቸውን ቅንብሮች ይጠብቃሉ።"
+
+msgctxt "#64566"
+msgid "Hades upscaler off"
+msgstr "የ Hades ጥራት ማሳደጊያ ጠፍቷል"
+
+msgctxt "#64567"
+msgid "Upscaler stopped (slow or failed)"
+msgstr "ጥራት ማሳደጊያው ቆሟል (ዘገምተኛ ወይም ስህተት)"
+
+msgctxt "#64568"
+msgid "Scaling"
+msgstr "መጠን ማስተካከያ"
+
+msgctxt "#64569"
+msgid "Upscaler skipped (too little zoom)"
+msgstr "ማሳደጊያው ተዘሏል (ማጉላቱ አነስተኛ ነው)"
+
+msgctxt "#64570"
+msgid "No upscaler over the HDR tunnel"
+msgstr "በ HDR መተላለፊያ ጥራት አይጨምርም"
+
+msgctxt "#64571"
+msgid "Upscaler unused for this picture"
+msgstr "ለዚህ ምስል ጥራት ማሳደጊያው አልሠራም"
+
+msgctxt "#64572"
+msgid "Waiting for picture data"
+msgstr "የምስል ውሂብ በመጠበቅ ላይ"
+
+msgctxt "#64573"
+msgid "Tones mapped by TV (TV-led DV)"
+msgstr "የብርሃን ደረጃዎችን ቴሌቪዥኑ ያስተካክላል (TV-led DV)"
+
+msgctxt "#64574"
+msgid "No Hades tone curve"
+msgstr "የ Hades የብርሃን ደረጃ ጥምዝ የለም"
+
+msgctxt "#64575"
+msgid "HDR mapped by the display"
+msgstr "ማሳያው HDR ያስተካክላል"
+
+msgctxt "#64576"
+msgid "HDR10+ within display range"
+msgstr "HDR10+ በማሳያው ክልል ውስጥ ነው"
+
+msgctxt "#64577"
+msgid "Tone curve from HDR10+ metadata"
+msgstr "የብርሃን ጥምዝ ከ HDR10+ ሜታዳታ"
+
+msgctxt "#64578"
+msgid "Curve (video)"
+msgstr "ጥምዝ (ቪዲዮ)"
+
+msgctxt "#64579"
+msgid "Curve (profile)"
+msgstr "ጥምዝ (መገለጫ)"
+
+msgctxt "#64580"
+msgid "Tone curve"
+msgstr "የብርሃን ደረጃ ጥምዝ"
+
+msgctxt "#64581"
+msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
+msgstr "የምናሌው ቀለሞች ትክክል ናቸው? የ SDR ምናሌዎች በ BT.2020 ይቆዩ? አዎ ካልመረጡ በ {0} ሰከንድ ውስጥ ወደ BT.709 ይመለሳሉ።"
+
+msgctxt "#64582"
+msgid "Enter a value from {0} to {1} in steps of {2}."
+msgstr "ከ {0} እስከ {1} በ {2} ደረጃ እሴት ያስገቡ።"
+
+msgctxt "#64583"
+msgid "Use Dolby Vision for this video"
+msgstr "ለዚህ ቪዲዮ Dolby Vision ተጠቀም"
+
+msgctxt "#64584"
+msgid "Return to SDR for this video"
+msgstr "ለዚህ ቪዲዮ ወደ SDR ተመለስ"
+
+msgctxt "#64585"
+msgid "Dolby Vision is unavailable for this video on the current display."
+msgstr "በአሁኑ ማሳያ ለዚህ ቪዲዮ Dolby Vision አይገኝም።"
