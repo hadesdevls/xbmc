@@ -171,7 +171,7 @@ void CSystemGUIInfo::UpdateFPS()
   if (fTimeSpan >= 1000.0f)
   {
     fTimeSpan /= 1000.0f;
-    m_fps = m_frameCounter / fTimeSpan;
+    m_fps.store(m_frameCounter / fTimeSpan, std::memory_order_relaxed);
     m_lastFPSTime = curTime;
     m_frameCounter = 0;
   }
@@ -325,7 +325,7 @@ bool CSystemGUIInfo::GetLabel(std::string& value,
       return true;
     }
     case SYSTEM_FPS:
-      value = StringUtils::Format("{:02.2f}", m_fps);
+      value = StringUtils::Format("{:02.2f}", m_fps.load(std::memory_order_relaxed));
       return true;
 #ifdef HAS_OPTICAL_DRIVE
     case SYSTEM_DVD_LABEL:
