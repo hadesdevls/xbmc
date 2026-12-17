@@ -154,6 +154,8 @@ public:
   //! renderer that measures the bars), and the bar under the picture that the subtitles may go into
   //! (render thread)
   bool SubtitleBarsOn() const { return m_subtitleBarsOn; }
+  //! Hades: ... and they go inside the picture, just above the bar (subtitles.hadesinpicture), not into it
+  bool SubtitlesInPicture() const { return m_subtitlesInPicture; }
   //! Hades: ... and the bars are measured: for subtitles in the black bars, or for the lens memory
   //! of a projector (network/ProjectorFeed.h)
   bool BarsMeasured() const { return m_barsMeasured; }
@@ -231,6 +233,8 @@ protected:
 
   //! Hades: subtitles in the black bars (SubtitleBars.h): the setting, and the bar of the video
   bool m_subtitleBarsOn = false;
+  //! Hades: SubtitlesInPicture()
+  bool m_subtitlesInPicture = false;
   //! Hades: the bars are measured (BarsMeasured())
   bool m_barsMeasured = false;
   KODI::SUBTITLES::BARS::CBarsHysteresis m_subtitleBars;

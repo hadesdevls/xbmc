@@ -881,6 +881,21 @@
         <setting id="subtitles.hadesinbars" type="boolean" label="62450" help="62451">
           <level>1</level>
           <default>false</default>
+          <dependencies>
+            <dependency type="enable" setting="subtitles.hadesinpicture">false</dependency>
+          </dependencies>
+          <control type="toggle" />
+        </setting>
+        <!-- Hades: subtitles inside the picture, just above the black bar under it, so that the bars stay black on a TV
+             that lifts the shadows where something is drawn over them (issue #40;
+             xbmc/cores/VideoPlayer/VideoRenderers/SubtitleBars.h, PlaceAbove()): off by default; the other way of
+             subtitles.hadesinbars, not together with it -->
+        <setting id="subtitles.hadesinpicture" type="boolean" label="63830" help="63831">
+          <level>1</level>
+          <default>false</default>
+          <dependencies>
+            <dependency type="enable" setting="subtitles.hadesinbars">false</dependency>
+          </dependencies>
           <control type="toggle" />
         </setting>
         <setting id="subtitles.fontname" type="string" label="14089" help="36185">

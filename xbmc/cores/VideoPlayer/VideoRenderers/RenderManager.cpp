@@ -1657,7 +1657,8 @@ void CRenderManager::L5BarsOf(const VideoPicture& picture, int& height, int& bot
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
   if (!PROJECTOR::BarsWanted() &&
-      (!settings || !settings->GetBool(CSettings::SETTING_SUBTITLES_HADESINBARS)))
+      (!settings || (!settings->GetBool(CSettings::SETTING_SUBTITLES_HADESINBARS) &&
+                     !settings->GetBool(CSettings::SETTING_SUBTITLES_HADESINPICTURE))))
     return;
   if (picture.doviMeasured || picture.doviFromHdr10Plus || !picture.doviMetadata.Data())
     return;
@@ -1688,7 +1689,8 @@ void CRenderManager::SubtitleBarsToOverlays()
     const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
     menu = player && player->IsInMenu();
   }
-  m_overlays.SetSubtitleBars(on, m_pRenderer->SubtitleBars(), menu);
+  m_overlays.SetSubtitleBars(on, m_pRenderer->SubtitleBars(), menu,
+                             m_pRenderer->SubtitlesInPicture());
 }
 
 bool CRenderManager::AddVideoPicture(const VideoPicture& picture, volatile std::atomic_bool& bStop, EINTERLACEMETHOD deintMethod, bool wait)
