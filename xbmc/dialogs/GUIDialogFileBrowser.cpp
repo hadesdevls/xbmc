@@ -438,17 +438,25 @@ void CGUIDialogFileBrowser::Update(const std::string &strDirectory)
     // directory implementation: only the outermost listing asks, releases it and ends the deferral
     const bool nested = m_listing;
     m_listing = true;
+    // A copy, so a retry can drop the credentials of the path
+    CURL url(pathToUrl);
     // Hades: for a server, a cancel (Back) does not wait for the listing to end
     // Keeps the directory implementation, which holds what it needs from the user (a login)
     using ListingResult = CVirtualDirectory::ListingResult;
     ListingResult listed =
-        m_rootDir.GetDirectoryKeepingGuiAlive(pathToUrl, items, m_useFileDirectories, true);
+        m_rootDir.GetDirectoryKeepingGuiAlive(url, items, m_useFileDirectories, true);
     // The listing runs on another thread, which can't ask, so ask here and list again until it
     // works or the user cancels
     while (!nested && listed == ListingResult::FAILED &&
            CServiceBroker::GetAppMessenger()->IsProcessThread() && m_rootDir.GetDirImpl() &&
            m_rootDir.GetDirImpl()->ProcessRequirements())
-      listed = m_rootDir.GetDirectoryKeepingGuiAlive(pathToUrl, items, m_useFileDirectories, true);
+    {
+      // A path with credentials skips the password manager, which holds the login just entered
+      url.SetDomain("");
+      url.SetUserName("");
+      url.SetPassword("");
+      listed = m_rootDir.GetDirectoryKeepingGuiAlive(url, items, m_useFileDirectories, true);
+    }
     if (!nested)
     {
       m_rootDir.ReleaseDirImpl();
