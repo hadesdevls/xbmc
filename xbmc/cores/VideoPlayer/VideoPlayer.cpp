@@ -2224,6 +2224,8 @@ void CVideoPlayer::Prepare()
   m_subtitleFilePlaced.reset(); // (Hades)
   m_CurrentAudio.lastdts = DVD_NOPTS_VALUE;
   m_CurrentVideo.lastdts = DVD_NOPTS_VALUE;
+  m_CurrentAudio.dispTime = 0;
+  m_CurrentVideo.dispTime = 0;
 
   // Hades: another file asked for already: the loop opens that one, and this one is not opened at
   // all (its state is clear: no position of it is saved when it is replaced)
