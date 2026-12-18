@@ -488,6 +488,12 @@ protected:
   uint32_t m_angle = 0;
   bool m_menu = false;
   bool m_isInMainMenu = false;
+  //! The loaded menu is a pop-up menu. libbluray reports this only when it changes, also across
+  //! playlists.
+  bool m_popupMenu = false;
+  //! The playlist counts as a menu in any title: it has shown an HDMV menu other than its pop-up,
+  //! and the disc hadn't so far played a possible main title without any menu
+  bool m_menuPlaylist = false;
   // Hades: written by the overlay callbacks (BD-J's on the JVM's graphics thread), read by the
   // player and the GUI
   std::atomic<bool> m_hasOverlay{false};
@@ -691,6 +697,10 @@ protected:
     std::chrono::steady_clock::time_point m_startWatchTime{};
     std::vector<PlaylistInformation> m_playedPlaylists;
     CCriticalSection m_statesLock;
+
+    //! Count the playlist as a menu, as it shows a menu other than its pop-up, unless the disc has
+    //! so far played a possible main title and no menu
+    void MarkMenuPlaylist();
 
     //! Hades: what Read() has returned since the disc was opened, in bytes
     uint64_t m_readPos{0};
