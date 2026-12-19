@@ -3373,6 +3373,12 @@ void CDVDDemuxFFmpeg::FlushInputSeek()
 #endif
 }
 
+bool CDVDDemuxFFmpeg::CanSeek()
+{
+  return m_pInput && (m_pInput->GetIPosTime() || m_pInput->Seek(0, DVDSTREAM_SEEK_POSSIBLE) ||
+                      m_pInput->IsStreamType(DVDSTREAM_TYPE_FFMPEG));
+}
+
 bool CDVDDemuxFFmpeg::SeekTime(double time, bool backwards, double* startpts)
 {
   bool hitEnd = false;
@@ -3407,7 +3413,7 @@ bool CDVDDemuxFFmpeg::SeekTime(double time, bool backwards, double* startpts)
     return true;
   }
 
-  if (!m_pInput->Seek(0, DVDSTREAM_SEEK_POSSIBLE) && !m_pInput->IsStreamType(DVDSTREAM_TYPE_FFMPEG))
+  if (!CanSeek())
   {
     CLog::Log(LOGDEBUG, "{} - input stream reports it is not seekable", __FUNCTION__);
     return false;

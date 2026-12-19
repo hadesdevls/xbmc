@@ -119,6 +119,7 @@ public:
   DemuxPacket* ReadInternal(bool keep);
 
   bool SeekTime(double time, bool backwards = false, double* startpts = NULL) override;
+  bool CanSeek() override;
   bool SeekByte(int64_t pos);
   //! Hades: a seek in time within the bytes [first, end) of the file (end -1: to its end), for a file whose
   //! times start again (KODI::VIDEOPLAYER::TIMELINE_MAP); the time is the demuxer's, as SeekTime()
