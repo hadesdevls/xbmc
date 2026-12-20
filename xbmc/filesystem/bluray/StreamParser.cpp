@@ -434,6 +434,11 @@ void CStreamParser::ConvertBlurayPlaylistInformation(const BlurayPlaylistInforma
     p.clips.emplace_back(clip.clip);
     p.clipDuration[clip.clip] = clip.duration;
   }
+  for (size_t i = 1; i < b.playItems.size(); ++i)
+  {
+    if (b.playItems[i].inTime == b.playItems[i - 1].outTime)
+      ++p.continuousJoins;
+  }
   p.dependentViewClips.reserve(b.extensionSubPlayItems.size());
   for (const SubPlayItemInformation& subPlayItem : b.extensionSubPlayItems)
   {

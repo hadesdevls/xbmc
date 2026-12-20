@@ -11,6 +11,7 @@
 #include "filesystem/bluray/StreamParser.h"
 #include "utils/StreamDetails.h"
 
+#include <chrono>
 #include <memory>
 #include <string>
 #include <utility>
@@ -141,6 +142,30 @@ TEST(TestStreamParser, StreamsComeFromThePlaylistNotTheSharedClip)
 
   EXPECT_EQ(AudioLanguagesOf(japanese), (std::vector<std::string>{"ja", "en"}));
   EXPECT_EQ(SubtitleLanguagesOf(japanese), (std::vector<std::string>{"ja", "en"}));
+}
+
+TEST(TestStreamParser, ClipsFollowingOnFromTheOneBeforeAreCounted)
+{
+  const auto continuousJoins{
+      [](const std::vector<std::pair<std::chrono::milliseconds, std::chrono::milliseconds>>& times)
+      {
+        BlurayPlaylistInformation b;
+        for (const auto& [inTime, outTime] : times)
+        {
+          PlayItemInformation& playItem{b.playItems.emplace_back()};
+          playItem.inTime = inTime;
+          playItem.outTime = outTime;
+        }
+
+        PlaylistInformation p;
+        CStreamParser::ConvertBlurayPlaylistInformation(b, p, {}, StreamDetails::DEFER);
+        return p.continuousJoins;
+      }};
+
+  EXPECT_EQ(continuousJoins({{10s, 20s}}), 0U);
+  EXPECT_EQ(continuousJoins({{10s, 20s}, {20s, 50s}, {50s, 90s}}), 2U);
+  EXPECT_EQ(continuousJoins({{20s, 50s}, {50s, 90s}, {10s, 20s}}), 1U);
+  EXPECT_EQ(continuousJoins({{10s, 20s}, {10s, 20s}}), 0U);
 }
 
 TEST(TestStreamParser, TheFirstStreamOfEachTypeIsFlaggedAsTheDefault)
