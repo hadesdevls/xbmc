@@ -353,7 +353,7 @@ void CGraphicContext::SetViewWindow(float left, float top, float right, float bo
   m_videoRect.y2 = ScaleFinalYCoord(right, bottom);
 }
 
-void CGraphicContext::SetFullScreenVideo(bool bOnOff)
+void CGraphicContext::SetFullScreenVideo(bool bOnOff, CEvent* abortEvent)
 {
   std::unique_lock lock(*this);
 
@@ -425,16 +425,16 @@ void CGraphicContext::SetFullScreenVideo(bool bOnOff)
         // often the one the video played in, 2160p60 for a film of 48 frames a second, which a
         // change that is not forced leaves as it is: the menus were drawn into the left half,
         // stretched by a display still in 3D, the left eye alone)
-        SetVideoResolution(targetResolutionOnStop, true);
+        SetVideoResolution(targetResolutionOnStop, true, abortEvent);
         CServiceBroker::GetGUI()->GetWindowManager().SendMessage(GUI_MSG_NOTIFY_ALL, 0, 0,
                                                                  GUI_MSG_RENDERER_RESET);
       }
       else
-        SetVideoResolution(targetResolutionOnStop, false);
+        SetVideoResolution(targetResolutionOnStop, false, abortEvent);
     }
   }
   else
-    SetVideoResolution(RES_WINDOW, false);
+    SetVideoResolution(RES_WINDOW, false, abortEvent);
 }
 
 bool CGraphicContext::IsFullScreenVideo() const
