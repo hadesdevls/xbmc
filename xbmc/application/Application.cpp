@@ -2723,6 +2723,8 @@ bool CApplication::PlayFile(CFileItem item, const std::string& player, bool bRes
   const auto appPlayer{GetComponent<CApplicationPlayer>()};
   const auto stackHelper{GetComponent<CApplicationStackHelper>()};
 
+  m_cancelPlayback = false;
+
   if (!bRestart)
   {
     appPlayer->SetPlaySpeed(1);
@@ -2782,6 +2784,10 @@ bool CApplication::PlayFile(CFileItem item, const std::string& player, bool bRes
   // the previous playing item's playback callback delay messages (previousMsgsIgnoredByNewPlaying)
   if (const int dMsgCount{RemovePreviousPlaybackMessages()}; dMsgCount > 0)
     CLog::LogF(LOGDEBUG, "Ignored {} playback thread messages", dMsgCount);
+
+  // The music can have queued its next song while this file was resolved
+  if (!bRestart)
+    m_nextPlaylistItem = -1;
 
   appPlayer->OpenFile(editionItem ? *editionItem : resolvedItem, appPlay.GetPlayerOptions(),
                       m_ServiceManager->GetPlayerCoreFactory(), appPlay.GetResolvedPlayer(), *this);

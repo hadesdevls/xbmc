@@ -134,6 +134,7 @@ private:
                 SortOrder order = SortOrder::ASCENDING,
                 SortAttribute sortAttributes = SortAttributeNone);
   bool PlayVideo();
+  void VideoStopped();
   bool PlayMotion();
   void EndMotion();
   void CloseMotionClip();
@@ -171,6 +172,8 @@ private:
   bool m_bPause;
   bool m_bPlayingVideo;
   int m_iVideoSlide = -1;
+  bool m_openingVideo = false; //!< The file of a video slide is being resolved
+  std::string m_videoPath; //!< Hades: what the last video slide plays (PlayVideo())
   bool m_bPlayingMotion = false;
   std::string m_motionClip;
   int m_iMotionSlide = -1;
