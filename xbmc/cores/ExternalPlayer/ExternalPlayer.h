@@ -12,6 +12,7 @@
 #include "cores/IPlayer.h"
 #include "threads/Thread.h"
 
+#include <atomic>
 #include <string>
 #include <vector>
 
@@ -61,7 +62,7 @@ private:
   void GetCustomRegexpReplacers(TiXmlElement *pRootElement, std::vector<std::string>& settings);
   void Process() override;
 
-  bool m_bAbortRequest;
+  std::atomic<bool> m_bAbortRequest;
   bool m_bIsPlaying;
   std::chrono::time_point<std::chrono::steady_clock> m_playbackStartTime;
   float m_speed;

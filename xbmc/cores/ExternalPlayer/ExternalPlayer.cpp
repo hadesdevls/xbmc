@@ -103,6 +103,9 @@ bool CExternalPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &opti
       else
         StopThread();
     }
+    // (a stop, and the question of a launcher, of the file before are not this one's: Kodi pull request 31553)
+    m_bAbortRequest = false;
+    m_dialog = nullptr;
     m_openId = options.openId;
     m_file = file;
     m_bIsPlaying = true;
@@ -477,6 +480,10 @@ bool CExternalPlayer::ExecuteAppW32(const char* strPath, const char* strSwitches
 bool CExternalPlayer::ExecuteAppLinux(const char* strSwitches)
 {
   CLog::Log(LOGINFO, "{}: {}", __FUNCTION__, strSwitches);
+
+  // (stopped while it was being launched)
+  if (m_bAbortRequest)
+    return false;
 
   int ret = system(strSwitches);
   if (ret != 0)
