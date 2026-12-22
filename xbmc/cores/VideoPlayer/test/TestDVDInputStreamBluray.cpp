@@ -9,13 +9,16 @@
 #include "FileItem.h"
 #include "cores/VideoPlayer/DVDInputStreams/DVDInputStreamBluray.h"
 #include "cores/VideoPlayer/IVideoPlayer.h"
+#include "media/MediaType.h"
 #include "utils/Variant.h"
+#include "video/VideoInfoTag.h"
 
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
 #include <optional>
+#include <string>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -123,10 +126,10 @@ public:
   }
 
   // As BD_EVENT_PLAYLIST does, which needs a disc to read the playlist from
-  void ChangePlaylist(uint32_t playlist, std::chrono::minutes duration)
+  void ChangePlaylist(uint32_t playlist, std::chrono::seconds duration)
   {
     m_playlistInfo.playlist = playlist;
-    m_playlistInfo.duration = static_cast<uint64_t>(duration.count()) * 60 * 90000;
+    m_playlistInfo.duration = static_cast<uint64_t>(duration.count()) * 90000;
     m_menuPlaylist = false;
   }
 
@@ -134,6 +137,14 @@ public:
   void RecordPlaylist() { SaveCurrentState({}); }
 
   bool PlaylistIsAMenu() const { return m_menuPlaylist; }
+
+  // What closing an item that played for this long makes of it
+  UpdateState Close(CFileItem& item, std::chrono::milliseconds time, bool stopped = true)
+  {
+    item.GetVideoInfoTag();
+    bool closed{stopped};
+    return UpdateItemFromSavedStates(item, static_cast<double>(time.count()), closed);
+  }
 
   // The playlist the disc is saved as having played when stopped, if a main title played
   std::optional<int> PlaylistSavedAtStop()
@@ -354,4 +365,90 @@ TEST(TestDVDInputStreamBluray, BdjMenuDoesNotMakeItsPlaylistAMenu)
   stream.Event(BD_EVENT_MENU, 1);
 
   EXPECT_EQ(stream.PlaylistSavedAtStop(), 801);
+}
+
+// The five minutes tell the main title from the clips a menu plays, of which there are none here
+TEST(TestDVDInputStreamBluray, AShortPlaylistThatIsTheItemIsWhatPlayed)
+{
+  using enum CDVDInputStream::UpdateState;
+  for (const std::string& path :
+       {std::string{"bluray://%2fmovies%2fFilm%2f/BDMV/PLAYLIST/00024.mpls"},
+        std::string{"/movies/Film/BDMV/PLAYLIST/00024.mpls"}})
+  {
+    SCOPED_TRACE(path);
+    TestMenuStream stream{false, 24};
+    stream.ChangePlaylist(24, 2min);
+
+    CFileItem stopped{path, false};
+    EXPECT_EQ(NONE, stream.Close(stopped, 1min));
+    EXPECT_TRUE(stopped.GetProperty("stopped_before_end").asBoolean(false));
+    EXPECT_EQ(path, stopped.GetDynPath());
+
+    CFileItem finished{path, false};
+    EXPECT_EQ(FINISHED, stream.Close(finished, 2min));
+  }
+}
+
+// Such as one that fails to open, or is stopped while it opens
+TEST(TestDVDInputStreamBluray, APlaylistThatNeverStartedIsNotPlayed)
+{
+  for (const std::chrono::minutes duration : {2min, 45min})
+  {
+    SCOPED_TRACE(duration.count());
+    TestMenuStream stream{false, 24};
+    stream.ChangePlaylist(24, duration);
+
+    CFileItem item{"bluray://%2fmovies%2fFilm%2f/BDMV/PLAYLIST/00024.mpls", false};
+    EXPECT_EQ(CDVDInputStream::UpdateState::NOT_PLAYED, stream.Close(item, 0ms));
+    EXPECT_FALSE(item.GetProperty("no_main_title").asBoolean(false));
+  }
+}
+
+// The last five seconds count as the end, but are much of a playlist this short
+TEST(TestDVDInputStreamBluray, AVeryShortPlaylistIsNotFinishedByAStopWellBeforeItsEnd)
+{
+  using enum CDVDInputStream::UpdateState;
+  const std::string path{"bluray://%2fmovies%2fFilm%2f/BDMV/PLAYLIST/00024.mpls"};
+  TestMenuStream stream{false, 24};
+  stream.ChangePlaylist(24, 12s);
+
+  CFileItem item{path, false};
+  EXPECT_EQ(NONE, stream.Close(item, 7500ms));
+  EXPECT_EQ(FINISHED, stream.Close(item, 11s));
+  // Its time can be some way off when it ends by itself
+  EXPECT_EQ(FINISHED, stream.Close(item, 7500ms, false));
+}
+
+// The trailer picked is saved as the movie's file, so that the movie plays it from then on
+TEST(TestDVDInputStreamBluray, AShortPlaylistOfALibraryMovieIsNotItsMainTitle)
+{
+  const std::string path{"bluray://%2fmovies%2fFilm%2f/BDMV/PLAYLIST/00024.mpls"};
+  TestMenuStream stream{false, 24};
+  stream.ChangePlaylist(24, 2min);
+
+  CFileItem movie{path, false};
+  movie.GetVideoInfoTag()->m_type = MediaTypeMovie;
+  EXPECT_EQ(CDVDInputStream::UpdateState::NOT_PLAYED, stream.Close(movie, 2min));
+
+  CFileItem episode{path, false};
+  episode.GetVideoInfoTag()->m_type = MediaTypeEpisode;
+  EXPECT_EQ(CDVDInputStream::UpdateState::FINISHED, stream.Close(episode, 2min));
+}
+
+// A trailer picked from a movie's disc doesn't make the movie watched
+TEST(TestDVDInputStreamBluray, AShortPlaylistPickedForAnItemIsNotItsMainTitle)
+{
+  const std::string path{"bluray://%2fmovies%2fFilm%2f/BDMV/PLAYLIST/00024.mpls"};
+  TestMenuStream stream{false, 24};
+  stream.ChangePlaylist(24, 2min);
+
+  CFileItem item{DISC_PATH, false};
+  item.SetDynPath(path);
+  item.SetProperty("original_listitem_url", DISC_PATH);
+  EXPECT_EQ(CDVDInputStream::UpdateState::NOT_PLAYED, stream.Close(item, 2min));
+
+  // Unless it is the one the item has already
+  item.SetDynPath(path);
+  item.SetProperty("original_listitem_url", path);
+  EXPECT_EQ(CDVDInputStream::UpdateState::FINISHED, stream.Close(item, 2min));
 }
