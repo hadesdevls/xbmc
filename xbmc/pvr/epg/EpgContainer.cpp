@@ -398,13 +398,25 @@ void CPVREpgContainer::Process()
       XbmcThreads::EndTime<> processTimeslice(
           1000ms); // max 1 sec per cycle, regardless of how many events are in the queue
 
+      // Changes for channels that are not loaded yet go back to the queue. Once there is one, only go
+      // through what was queued at the start, or this would try the same changes over and over again
+      // until the time is up.
+      bool bRequeued = false;
+      size_t iSeen = 0;
+      size_t iQueuedAtStart = 0;
+      {
+        std::unique_lock lock(m_epgTagChangesLock);
+        iQueuedAtStart = m_epgTagChanges.size();
+      }
+
       while (!InterruptUpdate())
       {
         CEpgTagStateChange change;
         std::shared_ptr<CPVREpg> epg;
         {
           std::unique_lock lock(m_epgTagChangesLock);
-          if (processTimeslice.IsTimePast() || m_epgTagChanges.empty())
+          if (processTimeslice.IsTimePast() || m_epgTagChanges.empty() ||
+              (bRequeued && iSeen >= iQueuedAtStart))
           {
             if (iProcessed > 0)
               CLog::LogFC(LOGDEBUG, LOGEPG, "Processed {} queued epg event changes.", iProcessed);
@@ -412,6 +424,7 @@ void CPVREpgContainer::Process()
             break;
           }
 
+          iSeen++;
           change = m_epgTagChanges.front();
           m_epgTagChanges.pop_front();
 
@@ -425,6 +438,7 @@ void CPVREpgContainer::Process()
           {
             // try later; channel might not have been loaded yet
             QueueEpgTagChange(key, change);
+            bRequeued = true;
             continue;
           }
         }
