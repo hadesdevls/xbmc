@@ -137,6 +137,8 @@ private:
   std::shared_ptr<const Route> m_route;
   uint64_t m_session{1};
   std::shared_ptr<std::atomic<bool>> m_allowed;
+  // The version it replaced, for the packets that still wait for the device.
+  std::shared_ptr<std::atomic<bool>> m_outgoing;
   std::unique_ptr<CPcmMix> m_exchange;
   std::atomic<bool> m_pending{false};
   // Engine only. Keep a previous pool alive until the last write returns.

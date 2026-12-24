@@ -223,6 +223,9 @@ void CPcmControl::RevokeLocked()
   if (m_allowed)
     m_allowed->store(false, std::memory_order_release);
   m_allowed.reset();
+  if (m_outgoing)
+    m_outgoing->store(false, std::memory_order_release);
+  m_outgoing.reset();
 }
 
 void CPcmControl::LeaveProfile()
@@ -362,9 +365,21 @@ bool CPcmControl::Queue(const Selection& next)
   if (m_session != m_boundSession || m_bound != m_route ||
       !m_sink.MatchesPcmOpening(m_output->opening))
     return false;
-  RevokeLocked();
   if (ready)
+  {
+    // The packets already queued were made with the previous version. Without
+    // its preamp the original can be much louder, so let them play until this
+    // version reaches the device. One the mixer never took has no packets.
+    if (!Pending())
+    {
+      if (m_outgoing)
+        m_outgoing->store(false, std::memory_order_release);
+      m_outgoing = std::move(m_allowed);
+    }
     m_allowed = ready->m_active;
+  }
+  else
+    RevokeLocked();
   m_exchange.swap(ready);
   m_pending.store(true, std::memory_order_release);
   return true;
