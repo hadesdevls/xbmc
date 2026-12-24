@@ -53,6 +53,11 @@ public:
   // does not wait.
   bool FlipPageTransactional(struct gbm_bo* bo, bool modeset, bool* ahead = nullptr);
   bool TestFramebuffer(struct gbm_bo* bo) override;
+  //! Hades: a frame alone, in a request of its own: this buffer on the output plane, as every
+  //! frame sets it, and nothing else. What is queued, and a modeset that is pending, stay for the
+  //! next commit. The commit waits for its flip. False when it cannot be made, or the driver
+  //! refuses it (nothing then changed).
+  bool FlipPageAlone(struct gbm_bo* bo);
   bool TakeFlipRefused() override { return std::exchange(m_flipRefused, false); }
   bool TakeFlipDropped() override { return std::exchange(m_flipDropped, false); }
   FloatRefusal RefusedForBuffer(struct gbm_bo* bo) override;
