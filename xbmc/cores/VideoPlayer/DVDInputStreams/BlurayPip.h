@@ -21,6 +21,8 @@
  * All times are in the units of the playlist, 1/45000 s.
  */
 
+#include "BlurayPipTail.h"
+
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
@@ -519,6 +521,7 @@ inline std::vector<Offer> Offers(const Item& item, unsigned int chosenAudio)
 struct State
 {
   std::shared_ptr<const Playlist> playlist;
+  std::shared_ptr<const CTail> tail; //!< the last pictures of the streams that come with the film
   Choice choice;
   size_t item{0}; //!< the play item that is read
 

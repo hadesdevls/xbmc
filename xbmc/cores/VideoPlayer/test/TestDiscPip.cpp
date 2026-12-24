@@ -6,6 +6,7 @@
  *  See LICENSES/README.md for more information.
  */
 
+#include "cores/VideoPlayer/DVDInputStreams/BlurayPipTail.h"
 #include "cores/VideoPlayer/DiscPipLevels.h"
 
 #include <algorithm>
@@ -19,6 +20,7 @@
 #include <gtest/gtest.h>
 
 using namespace KODI::DISCPIP;
+using KODI::BLURAYPIP::CTail;
 
 namespace
 {
@@ -85,6 +87,78 @@ double Peak(const std::vector<double>& samples)
   for (const double sample : samples)
     peak = std::max(peak, std::abs(sample));
   return peak;
+}
+
+//! One packet of 192 bytes
+Bytes Packet(uint16_t pid, bool begins, const Bytes& payload, uint32_t arrival)
+{
+  Bytes b{static_cast<uint8_t>(arrival >> 24),
+          static_cast<uint8_t>(arrival >> 16),
+          static_cast<uint8_t>(arrival >> 8),
+          static_cast<uint8_t>(arrival),
+          0x47,
+          static_cast<uint8_t>((begins ? 0x40 : 0) | pid >> 8),
+          static_cast<uint8_t>(pid)};
+  if (payload.size() == 184)
+    b.push_back(0x10);
+  else
+  {
+    b.push_back(0x30);
+    b.push_back(static_cast<uint8_t>(183 - payload.size()));
+    if (payload.size() < 183)
+    {
+      b.push_back(0);
+      b.resize(b.size() + 182 - payload.size(), 0xFF);
+    }
+  }
+  b.insert(b.end(), payload.begin(), payload.end());
+  EXPECT_EQ(b.size(), 192u);
+  return b;
+}
+
+//! A picture of a stream as a disc has it
+void Give(CTail& tail, uint16_t pid, const Bytes& data, int64_t pts, uint32_t& arrival, bool length)
+{
+  Bytes pes{0,
+            0,
+            1,
+            0xE0,
+            0,
+            0,
+            0x84,
+            0x80,
+            5,
+            static_cast<uint8_t>(0x21 | (pts >> 29 & 0xE)),
+            static_cast<uint8_t>(pts >> 22),
+            static_cast<uint8_t>(pts >> 14 | 1),
+            static_cast<uint8_t>(pts >> 7),
+            static_cast<uint8_t>(pts << 1 | 1)};
+  if (length)
+  {
+    pes[4] = static_cast<uint8_t>((data.size() + 8) >> 8);
+    pes[5] = static_cast<uint8_t>(data.size() + 8);
+  }
+  pes.insert(pes.end(), data.begin(), data.end());
+  for (size_t at = 0; at < pes.size(); at += 184, arrival += 1000)
+  {
+    const size_t size{std::min<size_t>(184, pes.size() - at)};
+    const auto from{pes.begin() + static_cast<std::ptrdiff_t>(at)};
+    // (a read may end inside a packet)
+    const Bytes packet{
+        Packet(pid, at == 0, {from, from + static_cast<std::ptrdiff_t>(size)}, arrival)};
+    const std::span<const uint8_t> bytes{packet};
+    tail.Read(bytes.first(5));
+    tail.Read(bytes.subspan(5, 80));
+    tail.Read(bytes.subspan(85));
+  }
+}
+
+Bytes Picture(uint8_t value, size_t size)
+{
+  Bytes b(size, value);
+  b[0] = b[1] = 0;
+  b[2] = 1;
+  return b;
 }
 } // unnamed namespace
 
@@ -609,4 +683,75 @@ TEST(TestDiscPipMixer, AFrameThatBeginsLoudHasNoStep)
       EXPECT_GE(out[n + 1], out[n] - 1e-6) << n;
     EXPECT_GT(mixer.Limited(), 0u);
   }
+}
+
+// ------------------------------------------------------------------- the last pictures of a window
+
+TEST(TestBlurayPipTail, ThoseAfterTheLastOne)
+{
+  // the last one says its length; or it does not, and its last packet is filled up; or that has
+  // just the bytes that a packet takes
+  enum class End
+  {
+    LENGTH,
+    FILLED,
+    EXACT
+  };
+  for (const End end : {End::LENGTH, End::FILLED, End::EXACT})
+  {
+    const bool length{end == End::LENGTH};
+    CTail tail;
+    uint32_t arrival{0};
+    std::vector<Bytes> pictures;
+    for (int n = 0; n < 12; ++n)
+    {
+      const size_t size{300 + 100 * static_cast<size_t>(n)};
+      pictures.push_back(
+          Picture(static_cast<uint8_t>(n + 1), end == End::EXACT && n == 11 ? 184 * 5 - 14 : size));
+      Give(tail, 0x1B00, pictures.back(), 90000 + 3754 * n, arrival, length);
+      Give(tail, 0x1B01, Picture(0xEE, 500), 1, arrival, length);
+      Give(tail, 0x1011, Picture(0xDD, 500), 1, arrival, length);
+    }
+    CTail::Picture before;
+    auto after{tail.After(0x1B00, pictures[9], before)};
+    // what may have more to come is whole once there is nothing for a while
+    ASSERT_EQ(after.size(), end == End::EXACT ? 1u : 2u);
+    EXPECT_EQ(before.pts, 90000 + 3754 * 9);
+    EXPECT_EQ(after[0].data, pictures[10]);
+    EXPECT_EQ(after[0].pts, 90000 + 3754 * 10);
+    arrival += 2700000;
+    Give(tail, 0x1011, Picture(0xDD, 500), 1, arrival, length);
+    after = tail.After(0x1B00, pictures[9], before);
+    ASSERT_EQ(after.size(), 2u);
+    EXPECT_EQ(after[1].data, pictures[11]);
+
+    // the two fields of a picture in one packet of the demuxer
+    Bytes both{pictures[8]};
+    both.insert(both.end(), pictures[9].begin(), pictures[9].end());
+    EXPECT_EQ(tail.After(0x1B00, both, before).size(), 2u);
+    EXPECT_EQ(before.pts, 90000 + 3754 * 8);
+
+    EXPECT_TRUE(tail.After(0x1B00, pictures[11], before).empty());
+    EXPECT_TRUE(tail.After(0x1B00, pictures[1], before).empty()); // too long ago
+    EXPECT_TRUE(tail.After(0x1B02, pictures[9], before).empty());
+    EXPECT_TRUE(tail.After(0x1B00, Bytes{}, before).empty());
+    tail.Clear();
+    EXPECT_TRUE(tail.After(0x1B00, pictures[9], before).empty());
+  }
+}
+
+TEST(TestBlurayPipTail, WhatIsNoStream)
+{
+  CTail tail;
+  tail.Read(Bytes(6144, 0x47));
+  tail.Read(Bytes(6144, 0xFF));
+  tail.Read(Bytes(100, 0x47));
+  tail.Clear();
+  Bytes packet{Packet(0x1B00, true, Bytes(184, 0x01), 0)};
+  tail.Read(packet);
+  packet[7] = 0x30; // a field of adaptation longer than the packet
+  packet[8] = 0xFF;
+  tail.Read(packet);
+  CTail::Picture before;
+  EXPECT_TRUE(tail.After(0x1B00, Bytes(184, 0x01), before).empty());
 }
