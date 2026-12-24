@@ -30,6 +30,21 @@
  */
 namespace KODI::VIDEOPLAYER::SUBTITLE_FILE_TIME
 {
+//! The ideal placement of a picture subtitle on the player's clock, in DVD_TIME_BASE units.
+struct Placement
+{
+  double cue;
+  double previous;
+  double title;
+  double picture;
+};
+
+constexpr Placement PlacementOf(double cue, double packetOffset, double titleShift,
+                                 double delay, double picture)
+{
+  return {cue, cue - packetOffset + delay, cue - titleShift + delay, picture};
+}
+
 //! A jump of the title's time against the player's. The player takes off a jump of its own times of
 //! a second or more (CVideoPlayer::CheckContinuity()): what is left smaller is a step it kept, which
 //! the comparison follows; a second or more is another playlist, whose time starts again.

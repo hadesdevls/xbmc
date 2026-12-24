@@ -1190,8 +1190,18 @@ void CVideoPlayerVideo::ProcessOverlays(const VideoPicture* pSource, double pts)
   // Hades: those on screen with the frame, forced or not (OnScreenWith(): a line of a subtitle
   // file at the frame's time on the title), kept with what they were picked with; the frame draws
   // the forced ones and the others where subtitles are shown, as before (Shown())
-  m_renderManager.AddOverlays(
-      KODI::VIDEOPLAYER::PickOverlays(*m_pOverlayContainer, pts, pSource->iDuration, choice));
+  std::vector<KODI::VIDEOPLAYER::SUBTITLE_FILE_TIME::Placement> pgsPlacements;
+  auto pick = KODI::VIDEOPLAYER::PickOverlays(
+      *m_pOverlayContainer, pts, pSource->iDuration, choice,
+      CServiceBroker::GetLogging().IsLogLevelLogged(LOGDEBUG) ? &pgsPlacements : nullptr);
+  m_renderManager.AddOverlays(std::move(pick));
+
+  for (const auto& p : pgsPlacements)
+    CLog::Log(LOGDEBUG,
+              "External PGS on Blu-ray: file cue {:.3f} s, previous placement {:.3f} s, "
+              "title placement {:.3f} s, change {:+.3f} ms, picture {:.3f} s",
+              p.cue / DVD_TIME_BASE, p.previous / DVD_TIME_BASE, p.title / DVD_TIME_BASE,
+              (p.title - p.previous) / DVD_MSEC_TO_TIME(1), p.picture / DVD_TIME_BASE);
 }
 
 void CVideoPlayerVideo::EnableSubtitle(bool bEnable)

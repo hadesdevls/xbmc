@@ -10,6 +10,7 @@
 
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 
+#include <atomic>
 #include <memory>
 #include <stdexcept>
 #include <vector>
@@ -197,11 +198,25 @@ class CDVDOverlayGroup : public CDVDOverlay
 public:
   ~CDVDOverlayGroup() override = default;
 
-  CDVDOverlayGroup()
-    : CDVDOverlay(DVDOVERLAY_TYPE_GROUP)
+  explicit CDVDOverlayGroup(bool externalPgs = false)
+    : CDVDOverlay(DVDOVERLAY_TYPE_GROUP), m_externalPgs(externalPgs)
   {
   }
 
-  CDVDOverlayGroup(const CDVDOverlayGroup& src) : CDVDOverlay(src), m_overlays(src.m_overlays) {}
+  CDVDOverlayGroup(const CDVDOverlayGroup& src)
+    : CDVDOverlay(src), m_overlays(src.m_overlays), m_externalPgs(src.m_externalPgs)
+  {
+  }
+
+  bool IsExternalPgs() const { return m_externalPgs; }
+  bool ReportPgsPlacementOnce()
+  {
+    return !m_pgsPlacementReported.exchange(true, std::memory_order_relaxed);
+  }
+
   VecOverlays m_overlays;
+
+private:
+  bool m_externalPgs{false};
+  std::atomic<bool> m_pgsPlacementReported{false};
 };

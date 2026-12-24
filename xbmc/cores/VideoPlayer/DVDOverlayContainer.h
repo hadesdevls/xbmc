@@ -81,7 +81,9 @@ public:
    *        of a subtitle file is on the file's time, the title's (KODI::VIDEOPLAYER::SUBTITLE_FILE_TIME);
    *        the others are on the player's time, pts
    */
-  double TimeFor(const CDVDOverlay& overlay, double pts) const;
+  double TimeFor(const CDVDOverlay& overlay,
+                 double pts,
+                 std::optional<double>* usedTitleShift = nullptr) const;
 
   /*!
    * \brief Hades: delete the lines of a subtitle file, which is read again from elsewhere

@@ -11,11 +11,14 @@
 #include "DVDCodecs/Overlay/DVDOverlay.h"
 #include "DVDOverlayContainer.h"
 #include "OverlayFrameMatch.h"
+#include "SubtitleFileTime.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -62,12 +65,13 @@ inline bool OnScreenWith(const CDVDOverlayContainer& container,
                          const CDVDOverlay& overlay,
                          double pts,
                          double duration,
-                         double delay)
+                         double delay,
+                         std::optional<double>* usedTitleShift = nullptr)
 {
   const double matchPts{OverlayMatchTime(pts, duration)};
   const double matchTime{overlay.bForced ? matchPts : matchPts - delay};
   return OverlayShownAt(overlay.iPTSStartTime, overlay.iPTSStopTime,
-                        container.TimeFor(overlay, matchTime));
+                        container.TimeFor(overlay, matchTime, usedTitleShift));
 }
 
 //! The overlays of the container on screen with a picture at pts that lasts duration, under the
@@ -75,7 +79,8 @@ inline bool OnScreenWith(const CDVDOverlayContainer& container,
 inline OverlayPick PickOverlays(CDVDOverlayContainer& container,
                                 double pts,
                                 double duration,
-                                const SubtitleChoice& choice)
+                                const SubtitleChoice& choice,
+                                std::vector<SUBTITLE_FILE_TIME::Placement>* pgsPlacements = nullptr)
 {
   OverlayPick pick;
   pick.valid = true;
@@ -90,8 +95,32 @@ inline OverlayPick PickOverlays(CDVDOverlayContainer& container,
   pick.generation = container.Generation();
   for (const std::shared_ptr<CDVDOverlay>& overlay : *container.GetOverlays())
   {
-    if (OnScreenWith(container, *overlay, pts, duration, choice.delay))
+    if (!pgsPlacements)
+    {
+      if (OnScreenWith(container, *overlay, pts, duration, choice.delay))
+        pick.candidates.push_back(overlay);
+      continue;
+    }
+
+    CDVDOverlayGroup* pgs = overlay->IsOverlayType(DVDOVERLAY_TYPE_GROUP)
+                                ? static_cast<CDVDOverlayGroup*>(overlay.get())
+                                : nullptr;
+    if (pgs && !pgs->IsExternalPgs())
+      pgs = nullptr;
+
+    std::optional<double> shift;
+    if (OnScreenWith(container, *overlay, pts, duration, choice.delay, pgs ? &shift : nullptr))
+    {
       pick.candidates.push_back(overlay);
+      if (pgs && shift && std::isfinite(*shift) && (choice.on || overlay->bForced) &&
+          std::isfinite(overlay->iPTSStartTime) && overlay->iPTSStartTime != DVD_NOPTS_VALUE &&
+          pgs->ReportPgsPlacementOnce())
+      {
+        pgsPlacements->push_back(SUBTITLE_FILE_TIME::PlacementOf(
+            overlay->iPTSStartTime, overlay->FileOffset(), *shift,
+            overlay->bForced ? 0.0 : choice.delay, pts));
+      }
+    }
   }
   return pick;
 }
