@@ -74,16 +74,10 @@ void CLibInputPointer::ProcessMotion(libinput_event_pointer *e)
   const double dx = libinput_event_pointer_get_dx(e);
   const double dy = libinput_event_pointer_get_dy(e);
 
-  m_pos.X += static_cast<int>(dx);
-  m_pos.Y += static_cast<int>(dy);
-
-  // limit the mouse to the screen width
-  m_pos.X = std::min(CServiceBroker::GetWinSystem()->GetGfxContext().GetWidth(), m_pos.X);
-  m_pos.X = std::max(0, m_pos.X);
-
-  // limit the mouse to the screen height
-  m_pos.Y = std::min(CServiceBroker::GetWinSystem()->GetGfxContext().GetHeight(), m_pos.Y);
-  m_pos.Y = std::max(0, m_pos.Y);
+  // Hades: the fraction of a pixel of each report is carried to the next one, rather than dropped
+  // (see LibInputPointerAxis.h); the pointer is kept to the screen as before
+  m_pos.X = m_axisX.Move(m_pos.X, dx, CServiceBroker::GetWinSystem()->GetGfxContext().GetWidth());
+  m_pos.Y = m_axisY.Move(m_pos.Y, dy, CServiceBroker::GetWinSystem()->GetGfxContext().GetHeight());
 
   XBMC_Event event = {};
 
@@ -104,6 +98,8 @@ void CLibInputPointer::ProcessMotionAbsolute(libinput_event_pointer *e)
 {
   m_pos.X = static_cast<int>(libinput_event_pointer_get_absolute_x_transformed(e, CServiceBroker::GetWinSystem()->GetGfxContext().GetWidth()));
   m_pos.Y = static_cast<int>(libinput_event_pointer_get_absolute_y_transformed(e, CServiceBroker::GetWinSystem()->GetGfxContext().GetHeight()));
+  m_axisX.Reset();
+  m_axisY.Reset();
 
   XBMC_Event event = {};
   event.type = XBMC_MOUSEMOTION;
