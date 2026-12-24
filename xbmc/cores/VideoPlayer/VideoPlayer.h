@@ -433,7 +433,10 @@ public:
   }
 
   //! \brief Note which offset sequence the subtitle stream just opened follows, if any.
-  void UpdateSubtitleOffsetSequence(const CDemuxStream* stream);
+  //! Hades: from the player's time `from` on (a play item joined), else for every picture from now
+  void UpdateSubtitleOffsetSequence(const CDemuxStream* stream, double from = DVD_NOPTS_VALUE);
+  //! Hades: the sequence named by the play item of a Blu-ray that a video packet is read from
+  void FollowSubtitleOffsetPlayItem(const DemuxPacket& packet);
 
 protected:
   bool IsBlurayInput() const;
@@ -1011,6 +1014,9 @@ protected:
   std::atomic<int> m_subtitleOffsetCarried{-1};
   //! Hades: the subtitle stream (uniqueId) whose depth kodi.log last told, or -1
   int m_subtitleOffsetLogStream{-1};
+  //! Hades: the play item of the Blu-ray whose playlist named m_subtitleOffsetSequence (player
+  //! thread): FollowSubtitleOffsetPlayItem()
+  uint32_t m_subtitleOffsetPlayItem{0};
 
   /*! Blu-ray 3D: the plane offsets of the title being played, filled in by the demuxer as
       the dependent view is read. Asked for by the render thread, so guarded. */
@@ -1034,6 +1040,10 @@ protected:
   //! Hades: the offset each picture shown was read with (under m_offsetMetadataSection):
   //! GetSubtitlePlaneOffset(), KODI::VIDEOPLAYER::PTS_OFFSET
   KODI::VIDEOPLAYER::PTS_OFFSET::CHistory m_offsetRead;
+  //! Hades: the offset sequence of the subtitle stream of each picture shown, as its play item
+  //! named it (under m_offsetMetadataSection): GetSubtitlePlaneOffset(),
+  //! KODI::VIDEOPLAYER::PTS_OFFSET::CSequenceHistory
+  KODI::VIDEOPLAYER::PTS_OFFSET::CSequenceHistory m_sequenceRead;
   //! Hades: m_offset_pts set anew: every picture from now on is read with it
   void OffsetReadAnew();
   //! Hades: the time of the title less the player's, of the pictures from each time of the player

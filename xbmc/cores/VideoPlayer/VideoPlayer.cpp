@@ -1253,6 +1253,7 @@ bool CVideoPlayer::OpenInputStream()
     if (const auto bluray = std::dynamic_pointer_cast<CDVDInputStreamBluray>(m_pInputStream))
       m_offsetMetadata = bluray->GetOffsetMetadata();
 #endif
+    m_sequenceRead.Reset(-1); // (Hades)
   }
   m_subtitleOffsetSequence = -1;
   m_subtitleOffsetCarried = -1;
@@ -1455,6 +1456,7 @@ void CVideoPlayer::CloseDemuxer()
   {
     std::unique_lock lock(m_offsetMetadataSection);
     m_offsetMetadata.reset();
+    m_sequenceRead.Reset(-1); // (Hades)
     m_subtitleOffsetSequence = -1;
     m_subtitleOffsetCarried = -1;
     m_subtitleOffsetLogStream = -1;
@@ -3067,6 +3069,9 @@ void CVideoPlayer::ProcessVideoData(CDemuxStream* pStream, DemuxPacket* pPacket)
   }
   if (checkcont && (m_CurrentVideo.avsync == CCurrentStream::AV_SYNC_CHECK))
     m_CurrentVideo.avsync = CCurrentStream::AV_SYNC_NONE;
+
+  // Hades: the depth of the subtitles of a 3D Blu-ray, as the play item of this picture names it
+  FollowSubtitleOffsetPlayItem(*pPacket);
 
   // Hades: on the title's timeline (a Blu-ray), for the lines of a subtitle file; told where it
   // differs by a frame or more from what was told (from the disc's menus, the clock of the clip).
@@ -7054,7 +7059,26 @@ bool CVideoPlayer::IsBlurayInput() const
 #endif
 }
 
-void CVideoPlayer::UpdateSubtitleOffsetSequence(const CDemuxStream* stream)
+void CVideoPlayer::FollowSubtitleOffsetPlayItem(const DemuxPacket& packet)
+{
+#if defined(HAVE_LIBBLURAY)
+  // Hades: a playlist names the sequence of a subtitle stream for each play item, and the next one,
+  // joined without the streams opened again, may name another: from the first packet read of it
+  // on, the pictures follow that one (those before, shown later, the one before)
+  if (m_CurrentSubtitle.id < 0 || !m_pDemuxer)
+    return;
+  const auto bluray = std::dynamic_pointer_cast<CDVDInputStreamBluray>(m_pInputStream);
+  if (!bluray || bluray->GetPlayItem() == m_subtitleOffsetPlayItem)
+    return;
+  const double from{packet.dts != DVD_NOPTS_VALUE ? packet.dts : packet.pts};
+  if (from == DVD_NOPTS_VALUE)
+    return;
+  UpdateSubtitleOffsetSequence(
+      m_pDemuxer->GetStream(m_CurrentSubtitle.demuxerId, m_CurrentSubtitle.id), from);
+#endif
+}
+
+void CVideoPlayer::UpdateSubtitleOffsetSequence(const CDemuxStream* stream, double from)
 {
   int sequence{-1};
   bool isBluray{false};
@@ -7066,6 +7090,8 @@ void CVideoPlayer::UpdateSubtitleOffsetSequence(const CDemuxStream* stream)
 #if defined(HAVE_LIBBLURAY)
   const auto bluray = std::dynamic_pointer_cast<CDVDInputStreamBluray>(m_pInputStream);
   isBluray = bluray != nullptr;
+  if (bluray)
+    m_subtitleOffsetPlayItem = bluray->GetPlayItem();
   if (bluray && stream && stream->dvdNavId > 0)
     sequence = bluray->GetSubtitleOffsetSequence(static_cast<unsigned int>(stream->dvdNavId), why);
   else if (bluray && stream && bluray->IsStereoscopic())
@@ -7116,6 +7142,14 @@ void CVideoPlayer::UpdateSubtitleOffsetSequence(const CDemuxStream* stream)
 
   // Hades: one line without debug logging each time the subtitle stream of a title that places
   // its subtitles in depth, or the sequence it follows, changes
+  // Hades: ... for the pictures of a play item joined from its first packet on, else for all
+  {
+    std::unique_lock lock(m_offsetMetadataSection);
+    if (from == DVD_NOPTS_VALUE)
+      m_sequenceRead.Reset(sequence);
+    else
+      m_sequenceRead.Changed(from, sequence);
+  }
   const int previous{m_subtitleOffsetSequence.exchange(sequence)};
   if (sequence != previous)
     m_subtitleOffsetCarried = -1;
@@ -7125,7 +7159,8 @@ void CVideoPlayer::UpdateSubtitleOffsetSequence(const CDemuxStream* stream)
 
   m_subtitleOffsetLogStream = streamId;
   const std::string name{isBluray && stream && stream->dvdNavId > 0
-                             ? StringUtils::Format("PID {:#06x}", stream->dvdNavId)
+                             ? StringUtils::Format("PID {:#06x} (play item {})", stream->dvdNavId,
+                                                   m_subtitleOffsetPlayItem)
                              : StringUtils::Format("stream {}", streamId)};
   const std::string language{stream && !stream->language.IsEmpty() ? stream->language.AsBcp47()
                                                                    : "-"};
@@ -7143,12 +7178,10 @@ void CVideoPlayer::UpdateSubtitleOffsetSequence(const CDemuxStream* stream)
 
 std::optional<int> CVideoPlayer::GetSubtitlePlaneOffset(double pts)
 {
-  const int sequence{m_subtitleOffsetSequence};
-  if (sequence < 0)
-    return std::nullopt;
-
   std::unique_lock lock(m_offsetMetadataSection);
-  if (!m_offsetMetadata)
+  // Hades: the sequence that the play item of this picture named (m_sequenceRead)
+  const int sequence{m_sequenceRead.At(pts)};
+  if (sequence < 0 || !m_offsetMetadata)
     return std::nullopt;
 
   // The store is keyed by the demuxer's timestamps and this is a presentation time, which
@@ -7164,6 +7197,9 @@ void CVideoPlayer::OffsetReadAnew()
 {
   std::unique_lock lock(m_offsetMetadataSection);
   m_offsetRead.Reset(m_offset_pts);
+  // (Hades: and what is read from now on follows the sequence of now, until a play item joined
+  // names another)
+  m_sequenceRead.Reset(m_subtitleOffsetSequence);
   // (Hades: and the title's time of what is read from now on is told again)
   m_titleShift.Anew();
 }
