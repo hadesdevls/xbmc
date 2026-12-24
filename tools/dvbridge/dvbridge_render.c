@@ -1192,6 +1192,22 @@ static bool hdr10_texture(struct dvbridge_renderer *r, pl_fmt fmt, pl_tex *tex, 
  * the matrix of BT.2020 for non-constant luminance, PQ or HLG, and its HDR10 metadata, which must
  * hold: every value from 0 (not known) to 10000 cd/m2, and the mastering display darker at black
  * than at white. */
+/* Hades: the signal of a plain picture, R'G'B' once converted from YCbCr, within [0, 1], before it is
+ * linearized and mapped: where its chroma is scaled up across an edge of two saturated colours, the
+ * values between them (and the lobes of the upscaler) fall outside it, up to PQ beyond 10000 cd/m2.
+ * The picture as it is (the output for HDR10) is clamped there anyway, at its output; the mapping
+ * now maps that same signal. */
+static struct pl_hook_res clamp_signal(void *priv, const struct pl_hook_params *p)
+{
+    bool *called = priv;
+    const struct pl_custom_shader shader = {
+        .input = PL_SHADER_SIG_COLOR, .output = PL_SHADER_SIG_COLOR,
+        .body = "color.rgb = clamp(color.rgb, 0.0, 1.0);\n",
+        .description = "the signal of a plain picture within [0, 1]"};
+    *called = p->stage == PL_HOOK_RGB && pl_shader_custom(p->sh, &shader);
+    return (struct pl_hook_res){.failed = !*called, .output = PL_HOOK_SIG_NONE};
+}
+
 static bool plain_color(struct dvbridge_color *out, const struct dvbridge_plain *p)
 {
     const float lumas[] = {p->max_luma, p->min_luma, p->max_cll, p->max_fall};
@@ -1297,6 +1313,11 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     const struct pl_hook *hooks[] = {&hook};
     params.hooks = hooks;
     params.num_hooks = 1;
+    /* Hades: a plain picture's signal held within [0, 1] first (clamp_signal()) */
+    bool signal_clamped = false;
+    const struct pl_hook signal_hook = {
+        .stages = PL_HOOK_RGB, .input = PL_HOOK_SIG_COLOR, .priv = &signal_clamped,
+        .hook = clamp_signal, .signature = 0x4456424844525347ULL};
     /* Hades: or mapped to the display, where that is asked for (dvbridge_render_hdr10_mapping()),
      * and then held within its peak (in an SDR signal the peak is 1.0, which the clamp to [0, 1]
      * holds it within) */
@@ -1316,12 +1337,18 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
         to_display.peak = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, r->hdr10_mapping.peak);
         params.hooks = display_hooks;
     }
+    /* (Hades: the hook of the output, either of them, and the one of a plain picture's signal) */
+    const struct pl_hook *plain_hooks[] = {params.hooks[0], &signal_hook};
+    if (plain) {
+        params.hooks = plain_hooks;
+        params.num_hooks = 2;
+    }
     /* from here on the texture drawn into may hold a part of this picture over an earlier one: the
      * one shown keeps its picture unless it is that texture */
     if (into == r->hdr10_shown)
         r->hdr10_whole = false;
     bool ok = pl_render_image(r->renderer, &image, &target, &params) &&
-              (peak_hook ? to_display.called : clamped);
+              (peak_hook ? to_display.called : clamped) && (!plain || signal_clamped);
     struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
     ok = ok && !(errors.errors & ~PL_RENDER_ERR_DOVI_COMPOSER) && !errors.num_disabled_hooks;
     if (ok) {
