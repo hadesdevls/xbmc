@@ -10,7 +10,9 @@
 
 #include "guilib/GUIDialog.h"
 
+#include <atomic>
 #include <cstdint>
+#include <functional>
 
 class IRunnable;
 class CEvent;
@@ -38,6 +40,28 @@ public:
    \return true if the event completed, false if cancelled.
    */
   static bool WaitOnEvent(CEvent &event, unsigned int displaytime = 100, bool allowCancel = true);
+
+  /*! \brief Hades: run work on a thread of its own while the calling thread waits as
+   WaitOnEvent() does (the interface drawn and taking input, the busy dialog after displaytime ms).
+   Unlike Wait(), whose thread is waited for after a cancel too (with the interface stopped until
+   the work returns), a cancelled wait does not wait for the work: it is left to end on its
+   thread, stop is set for work that can end early, and what it makes is not used. So the work
+   owns all it uses (captured by value or by a shared_ptr), never the caller's stack. Without a
+   thread for it, the work runs on the calling thread.
+   \param work what is run; stop becomes true when the wait is cancelled
+   \param displaytime the time in ms to wait prior to showing the busy dialog
+   \param allowCancel whether the user can cancel the wait
+   \return true if the work ended, false if the user cancelled the wait
+   */
+  static bool WaitDetached(std::function<void(const std::atomic<bool>& stop)> work,
+                           unsigned int displaytime,
+                           bool allowCancel);
+
+  /*! \brief Hades: Kodi is closing: wait for the work that WaitDetached() left running (a cancelled
+   wait), at most the timeout of the SMB and NFS clients and 2 s, before those clients go away
+   (CApplication::Stop()).
+   */
+  static void FinishDetached();
 
 private:
   CGUIDialogBusy();

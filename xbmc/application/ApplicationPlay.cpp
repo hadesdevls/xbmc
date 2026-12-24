@@ -22,6 +22,7 @@
 #include "filesystem/HttpSourceMemory.h"
 #include "messaging/ApplicationMessenger.h"
 #include "music/MusicFileItemClassify.h"
+#include "network/WakeOnAccess.h"
 #include "playlists/PlayList.h"
 #include "playlists/PlayListFileItemClassify.h"
 #include "settings/AdvancedSettings.h"
@@ -40,6 +41,7 @@
 #include "video/VideoInfoTag.h"
 #include "video/VideoUtils.h"
 
+#include <atomic>
 #include <chrono>
 #include <cstdint>
 #include <memory>
@@ -47,6 +49,94 @@
 
 using namespace KODI;
 using namespace XFILE;
+
+bool CApplicationPlay::AsksAServer(const std::string& path)
+{
+  const CURL url{path};
+  // an archive or a disc image (zip://, rar://, iso9660://, udf://...): the file that holds it
+  if (url.HasParentInHostname())
+    return AsksAServer(url.GetHostName());
+  return URIUtils::IsNetworkFilesystem(path);
+}
+
+namespace
+{
+/*!
+ * \brief CDirectoryFactory::Create() for an item to play, with the thread of the interface going on
+ * while a server is asked (Hades)
+ *
+ * To know which directory resolves the item, CDirectoryFactory::Create() asks the file system
+ * whether its path is a folder (CFile::Stat()) and, for some types of file (a disc image, an
+ * archive, a file of an audio decoder add-on), opens it to see whether it holds files. For a file
+ * on a server that is a request to the server, which takes as long as the server takes to answer,
+ * up to the timeout of its client; and SMB and NFS have one lock for their whole client, which a
+ * read of another file holds while its server does not answer (a video stopped a moment before,
+ * whose read still waits: CFileCache::CloseInBackground()). Asked on the thread of the interface,
+ * that was the interface frozen for all that time: 47 s in QEMU, playing again the video just
+ * stopped while its SMB server did not answer, with CFile::Stat() under
+ * CDirectoryFactory::Create() on the stack of that thread.
+ *
+ * For a path on a server (CApplicationPlay::AsksAServer()), on the thread of the interface, the
+ * directory is made on a thread of its own, and the thread of the interface waits for it as for
+ * the MIME type of a stream (FillInMimeTypeKeepingGuiAlive()): drawing and taking input, with the
+ * busy dialog after 100 ms. The wait can be cancelled (Back): the item is not played, as when the
+ * choice of a disc's playlist is cancelled, and the making of the directory is left to end on its
+ * thread, which frees what it made (CGUIDialogBusy::WaitDetached()). Wake-on-access, which shows
+ * its progress dialog only on this thread, is asked here first, as CDirectoryFactory::Create()
+ * would; that call then finds the host just woken and does not wake it again
+ * (CWakeOnAccess::FindOrTouchHostEntry()). What is asked and the directory made are the same:
+ * only the thread changes.
+ *
+ * Any other path, or on any other thread, is made where it was.
+ * \return false if the user cancelled the wait
+ */
+bool CreateDirectoryKeepingGuiAlive(const CFileItem& item, std::unique_ptr<IDirectory>& dir)
+{
+  const std::string path{item.GetDynPath()};
+  if (!CApplicationPlay::AsksAServer(path) || !CServiceBroker::GetAppMessenger()->IsProcessThread())
+  {
+    dir.reset(CDirectoryFactory::Create(item));
+    return true;
+  }
+
+  if (!CWakeOnAccess::GetInstance().WakeUpHost(CURL{path}))
+  {
+    // as CDirectoryFactory::Create() does when the host could not be woken
+    dir.reset();
+    return true;
+  }
+
+  struct Made
+  {
+    explicit Made(const CFileItem& toMake) : item(toMake) {}
+    const CFileItem item;
+    std::unique_ptr<IDirectory> dir;
+  };
+  const auto made = std::make_shared<Made>(item);
+  const auto start = std::chrono::steady_clock::now();
+  const bool ended = CGUIDialogBusy::WaitDetached(
+      [made](const std::atomic<bool>&) { made->dir.reset(CDirectoryFactory::Create(made->item)); },
+      100, true);
+  const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+                      std::chrono::steady_clock::now() - start)
+                      .count();
+  if (!ended)
+  {
+    CLog::Log(LOGINFO,
+              "CApplicationPlay: {} is not played: the wait for its server was cancelled after {} "
+              "ms",
+              CURL::GetRedacted(path), ms);
+    return false;
+  }
+  dir = std::move(made->dir);
+  if (ms >= 100)
+    CLog::Log(LOGINFO,
+              "CApplicationPlay: the server of {} said what it is in {} ms, the interface going on "
+              "meanwhile",
+              CURL::GetRedacted(path), ms);
+  return true;
+}
+} // namespace
 
 bool CApplicationPlay::ResolvePath()
 {
@@ -61,11 +151,20 @@ bool CApplicationPlay::ResolvePath()
   {
     itemResolveAttempt++;
 
-    if (const std::unique_ptr<IDirectory> dir{CDirectoryFactory::Create(m_item)};
-        dir && !dir->Resolve(m_item))
     {
-      CLog::LogF(LOGERROR, "Error resolving item. Item '{}' is not playable.", m_item.GetDynPath());
-      return false;
+      // (Hades: the interface goes on while a server is asked)
+      std::unique_ptr<IDirectory> dir;
+      if (!CreateDirectoryKeepingGuiAlive(m_item, dir))
+      {
+        m_cancelled = true;
+        return false;
+      }
+      if (dir && !dir->Resolve(m_item))
+      {
+        CLog::LogF(LOGERROR, "Error resolving item. Item '{}' is not playable.",
+                   m_item.GetDynPath());
+        return false;
+      }
     }
 
     std::string newDynPath{m_item.GetDynPath()};
@@ -524,8 +623,12 @@ CApplicationPlay::GatherPlaybackDetailsResult CApplicationPlay::GatherPlaybackDe
   bool isStack{item.IsStack()};
   if (isStack)
   {
-    if (!m_stackHelper.InitializeStack(item))
+    // (Hades: the user may cancel the wait for the server of the parts)
+    bool cancelled{false};
+    if (!m_stackHelper.InitializeStack(item, &cancelled))
     {
+      if (cancelled)
+        return GatherPlaybackDetailsResult::RESULT_CANCELLED;
       CLog::LogF(LOGERROR, "Failed to initialise stack for {}. Aborting playback.",
                  item.GetDynPath());
       return GatherPlaybackDetailsResult::RESULT_ERROR;
@@ -545,7 +648,8 @@ CApplicationPlay::GatherPlaybackDetailsResult CApplicationPlay::GatherPlaybackDe
     return GatherPlaybackDetailsResult::RESULT_ERROR; // non-game playlists not supported
 
   if (!ResolvePath())
-    return GatherPlaybackDetailsResult::RESULT_ERROR;
+    return m_cancelled ? GatherPlaybackDetailsResult::RESULT_CANCELLED
+                       : GatherPlaybackDetailsResult::RESULT_ERROR;
 
   // Hades: a disc image behind an address that does not say so (a streaming add-on's resolver)
   DetectDiscImage(m_item);

@@ -31,8 +31,10 @@ public:
   /*!
   \brief Initialize stack and times for each part.
   \param item the FileItem object that is the stack
+  \param cancelled (Hades) set to true when false is returned because the user cancelled the wait
+  for the server of the parts; may be null
   */
-  bool InitializeStack(const CFileItem& item);
+  bool InitializeStack(const CFileItem& item, bool* cancelled = nullptr);
 
   /*!
   \brief Initialize stack times for each part, start & end, total time, and current part number if resume offset is specified.
