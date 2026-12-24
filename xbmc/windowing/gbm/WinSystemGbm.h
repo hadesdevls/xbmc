@@ -702,8 +702,24 @@ protected:
   //! under it: m_dvLowLatencyOn is 2 then)
   bool DVLowLatencyAlways() const;
   //! Hades: native output is Low-Latency to a display that takes Dolby Vision Standard too, as
-  //! videoscreen.hadesdvllalways asks (NativeDVSignal())
+  //! videoscreen.hadesdvllalways asks (NativeDVSignal()), where its Low-Latency target can be used
+  //! (DVLowLatencyTargetUsable()): else Standard, which the display takes (issue #25)
   bool NativeDVLowLatencyOverStandard() const;
+  //! Hades: ... that fall back to Standard was told in the log for this video (DVNewVideo())
+  mutable std::atomic<bool> m_dvLlFellBackTold{false};
+  //! Hades: the videos started, for what is decided once a video from the settings read with it
+  //! (DVNewVideo())
+  std::atomic<unsigned int> m_dvVideoGeneration{0};
+  //! Hades: whether Dolby Vision Low-Latency can map to the target of this display: the peak and
+  //! primaries of its Dolby Vision block, or those set by hand (videoscreen.hadesdvllmanual). The
+  //! window system that maps the pictures says (CWinSystemGbmGLESContext); here, yes. A display
+  //! that offers Standard too then gets Standard (NativeDVLowLatencyOverStandard()); one that offers
+  //! Low-Latency only gets no native output ("lltarget"), and its Dolby Vision plays as on a display
+  //! without it (rebuilt as HDR10 where the settings say so), instead of being refused when its
+  //! first picture comes (which played its base layer as HDR10, without its enhancement layer).
+  virtual bool DVLowLatencyTargetUsable() const { return true; }
+  unsigned int DVVideoGeneration() const { return m_dvVideoGeneration.load(); }
+
   //! Hades: the peak that the display gives in its EDID (its HDR static metadata block), cd/m2; 0
   //! where it gives none (any thread)
   double DisplayHdrPeak() const;

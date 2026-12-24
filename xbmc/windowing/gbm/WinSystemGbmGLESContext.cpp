@@ -5043,10 +5043,11 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
   return mapping;
 }
 
-dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVLowLatencyMapping(const VideoPicture& picture)
+dvbridge_hdr10_mapping CWinSystemGbmGLESContext::DVLowLatencyTarget(const UTILS::DolbyVideoBlock& dv,
+                                                                    bool& manual) const
 {
   dvbridge_hdr10_mapping mapping{};
-  const UTILS::DolbyVideoBlock dv = DVDolbyVideoBlock();
+  manual = false;
   if (dv.valid && dv.lowLatency)
   {
     mapping.enabled = true;
@@ -5088,10 +5089,57 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVLowLatencyMapping(const V
                                ? settings->GetNumber(CSettings::SETTING_VIDEOSCREEN_HADESDVLLBLACK)
                                : 0.0;
       mapping.black = std::isfinite(black) ? static_cast<float>(std::clamp(black, 0.0, 0.5)) : 0.0f;
-      m_dvLowLatencyManual = true;
+      manual = true;
     }
-    else
-      m_dvLowLatencyManual = false;
+  }
+  return mapping;
+}
+
+bool CWinSystemGbmGLESContext::DVLowLatencyTargetUsable() const
+{
+  const UTILS::DolbyVideoBlock dv = DVDolbyVideoBlock();
+  // (no target of Low-Latency to judge: Low-Latency is not what the display takes)
+  if (!dv.valid || !dv.lowLatency)
+    return true;
+  const std::array<double, 10> key = {static_cast<double>(DVVideoGeneration()),
+                                      static_cast<double>(dv.version * 10000 + dv.targetMaxPq),
+                                      dv.targetMaxNits,
+                                      dv.redX,
+                                      dv.redY,
+                                      dv.greenX,
+                                      dv.greenY,
+                                      dv.blueX,
+                                      dv.blueY,
+                                      static_cast<double>(dv.targetMinPq) + dv.targetMinNits};
+  std::unique_lock lock(m_dvLlTargetLock);
+  if (m_dvLlTargetKnown && key == m_dvLlTargetKey)
+    return m_dvLlTargetUsable;
+  bool manual = false;
+  const dvbridge_hdr10_mapping mapping = DVLowLatencyTarget(dv, manual);
+  m_dvLlTargetUsable = dvbridge_hdr10_mapping_valid(&mapping);
+  m_dvLlTargetKnown = true;
+  m_dvLlTargetKey = key;
+  if (!m_dvLlTargetUsable)
+    CLog::Log(LOGWARNING,
+              "DVBridge: the display's Dolby Vision block gives a Low-Latency target that cannot be "
+              "used (peak {:.0f} cd/m2, primaries {:.4f},{:.4f} {:.4f},{:.4f} {:.4f},{:.4f}: {}): no "
+              "Low-Latency to this display",
+              mapping.peak, dv.redX, dv.redY, dv.greenX, dv.greenY, dv.blueX, dv.blueY,
+              !(mapping.peak >= DVBRIDGE_HDR10_PEAK_MIN && mapping.peak <= DVBRIDGE_HDR10_PEAK_MAX)
+                  ? "a peak that the mapping does not take"
+                  : "a primary or the white outside BT.2020 by more than the rounding of the block "
+                    "(DVBRIDGE_CUSTOM_SLACK), which the signal cannot carry");
+  return m_dvLlTargetUsable;
+}
+
+dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVLowLatencyMapping(const VideoPicture& picture)
+{
+  const UTILS::DolbyVideoBlock dv = DVDolbyVideoBlock();
+  bool manual = false;
+  dvbridge_hdr10_mapping mapping = DVLowLatencyTarget(dv, manual);
+  m_dvLowLatencyManual = manual;
+  if (mapping.enabled)
+  {
     if (picture.hasDisplayMetadata && picture.displayMetadata.has_primaries)
     {
       const auto& d = picture.displayMetadata;
