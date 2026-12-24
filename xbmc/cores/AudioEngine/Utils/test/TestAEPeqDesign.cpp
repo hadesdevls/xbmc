@@ -118,6 +118,8 @@ TEST(TestAEPeqDesign, RefusesAFilterThatThisRateCannotCarry)
                            "Channel: R\nFilter: ON PK Fc 22050 Hz Gain 3 dB Q 1";
   EXPECT_EQ(0u, line(text, LAYOUT, 48000));
   EXPECT_EQ(4u, line(text, LAYOUT, 44100));
+  // Above the rate itself, the formula would make a filter at another frequency.
+  EXPECT_EQ(1u, line("Filter: ON PK Fc 50000 Hz Gain -3 dB Q 1", LAYOUT, 48000));
   // It does not matter for a speaker that the output does not have.
   EXPECT_EQ(0u, line(text, std::span(LAYOUT).last(2), 44100));
   // So close to half the rate that rounding would leave it unstable.
