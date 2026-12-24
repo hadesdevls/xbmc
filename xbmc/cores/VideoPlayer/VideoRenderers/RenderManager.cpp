@@ -808,6 +808,9 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
         menu = player && player->IsInMenu();
       }
       m_pRenderer->SetActiveAreaZoom(zoom, menu);
+      // Hades: and the bar under its active area, for subtitles in the black bars
+      m_pRenderer->SetPictureL5Bars(m_Queue[m_presentsource].l5Height,
+                                    m_Queue[m_presentsource].l5Bottom);
     }
     SPresent& m = m_Queue[m_presentsource];
 
@@ -832,6 +835,7 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
     m_overlays.SetVideoRect(src, dst, view);
     // Hades: subtitles in pictures stay on the screen while the picture is zoomed to its area
     m_overlays.SetBitmapsKeptInView(m_pRenderer->ActiveAreaZoomed());
+    SubtitleBarsToOverlays();
     // Hades: the bitmap subtitles drawn with the video (RenderHDROverlays()) are placed in depth
     // as the others are
     m_overlays.SetSubtitlePlaneOffset(
@@ -859,6 +863,7 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
     m_pRenderer->GetVideoRect(src, dst, view);
     m_overlays.SetVideoRect(src, dst, view);
     m_overlays.SetBitmapsKeptInView(m_pRenderer->ActiveAreaZoomed());
+    SubtitleBarsToOverlays();
     m_overlays.SetSubtitlePlaneOffset(
         m_playerPort->GetSubtitlePlaneOffset(m_Queue[m_presentsource].pts));
     m_overlays.Render(m_presentsource);
@@ -1282,6 +1287,50 @@ ACTIVEAREA::Decision CRenderManager::ActiveAreaOf(const VideoPicture& picture)
 #endif
 }
 
+void CRenderManager::L5BarsOf(const VideoPicture& picture, int& height, int& bottom) const
+{
+  height = bottom = 0;
+#ifdef HAVE_DVBRIDGE
+  // Hades: subtitles in the black bars (SubtitleBars.h): the bar under the active area of a Dolby
+  // Vision picture of the video's own (not the level 5 block that Hades makes of HDR10 or HDR10+),
+  // read as the serializer reads it (dvbridge_l5_area()); offsets that the measurement of native
+  // output found picture across are no bar (dvbridge_l5check.h). Nothing is read with the setting off.
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  if (!settings || !settings->GetBool(CSettings::SETTING_SUBTITLES_HADESINBARS))
+    return;
+  if (picture.doviMeasured || picture.doviFromHdr10Plus || !picture.doviMetadata.Data())
+    return;
+  const int w = static_cast<int>(picture.iWidth);
+  const int h = static_cast<int>(picture.iHeight);
+  int area[4] = {};
+  unsigned int offsets[4] = {};
+  bool cut = false;
+  const char* none =
+      dvbridge_l5_area(picture.doviMetadata.Data(), picture.doviMetadata.Size(), w, h,
+                       CDVBridgeGLES::L5OfPicture(picture.doviVideo), area, &cut, offsets);
+  if (none || CDVBridgeGLES::L5LeftAside(picture.doviVideo, offsets) || area[3] <= area[1])
+    return;
+  height = h;
+  bottom = h - area[3];
+#endif
+}
+
+void CRenderManager::SubtitleBarsToOverlays()
+{
+  // Hades: subtitles in the black bars (SubtitleBars.h): the bar of the picture presented, with the
+  // setting; nothing moves while the disc is in its menu (CDVDInputStreamBluray::IsInMenu()), whose
+  // graphics are placed on the whole picture (asked only with the setting on)
+  const bool on = m_pRenderer->SubtitleBarsOn();
+  bool menu = false;
+  if (on)
+  {
+    const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+    menu = player && player->IsInMenu();
+  }
+  m_overlays.SetSubtitleBars(on, m_pRenderer->SubtitleBars(), menu);
+}
+
 bool CRenderManager::AddVideoPicture(const VideoPicture& picture, volatile std::atomic_bool& bStop, EINTERLACEMETHOD deintMethod, bool wait)
 {
   std::unique_lock lock(m_presentlock);
@@ -1347,6 +1396,7 @@ bool CRenderManager::AddVideoPicture(const VideoPicture& picture, volatile std::
   m.serial = ++m_addSerial; // (Hades: CSeekTrace)
   m.sideData = picture.sideData;
   m.zoom = ActiveAreaOf(picture); // (Hades: ActiveAreaZoom.h)
+  L5BarsOf(picture, m.l5Height, m.l5Bottom); // (Hades: SubtitleBars.h)
   m_queued.push_back(m_free.front());
   m_free.pop_front();
   m_playerPort->UpdateRenderBuffers(m_queued.size(), m_discard.size(), m_free.size());

@@ -20,6 +20,7 @@ set(HEADERS ActiveAreaZoom.h
             RenderFactory.h
             RenderFlags.h
             RenderQueueOrder.h
+            SubtitleBars.h
             VsyncPhase.h
             RenderInfo.h
             RenderManager.h
@@ -51,9 +52,11 @@ if(TARGET ${APP_NAME_LC}::OpenGLES AND ("android" IN_LIST CORE_PLATFORM_NAME_LC 
                             "x11" IN_LIST CORE_PLATFORM_NAME_LC OR
                             "wayland" IN_LIST CORE_PLATFORM_NAME_LC))
   list(APPEND SOURCES LinuxRendererGLES.cpp
-                      OverlayRendererGLES.cpp)
+                      OverlayRendererGLES.cpp
+                      SubtitleBarsGLES.cpp)
   list(APPEND HEADERS LinuxRendererGLES.h
-                      OverlayRendererGLES.cpp)
+                      OverlayRendererGLES.cpp
+                      SubtitleBarsGLES.h)
 endif()
 
 option(ENABLE_DVBRIDGE "Build experimental native DV bridge (requires patched dependencies)" OFF)
