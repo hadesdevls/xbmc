@@ -14,6 +14,7 @@
 #include "cores/AudioEngine/Interfaces/AE.h"
 #include "cores/AudioEngine/Utils/AEAudioFormat.h"
 #include "cores/AudioEngine/Utils/AEStreamData.h"
+#include "cores/AudioEngine/Utils/TrueHDSyncScale.h"
 #include "utils/XTimeUtils.h"
 #include "utils/log.h"
 
@@ -25,14 +26,6 @@ extern "C"
 }
 
 using namespace std::chrono_literals;
-
-namespace
-{
-// Hades: the audio engine scales the error of TrueHD passed through by this before it averages and
-// tells it (CActiveAE::RunStages(): "underestimate error for TrueHD passthrough"); the clock is told
-// the error itself
-constexpr double TRUEHD_ERROR_SCALE = 0.45;
-} // namespace
 
 CAudioSinkAE::CAudioSinkAE(CDVDClock *clock) : m_pClock(clock)
 {
@@ -123,7 +116,7 @@ unsigned int CAudioSinkAE::AddPackets(const DVDAudioFrame &audioframe)
       m_resampleRatio = info.rr;
       // Hades: where the sound is against the clock, in its own unit, for the A/V line
       m_heardError = m_bPassthrough && m_dataType == CAEStreamInfo::STREAM_TYPE_TRUEHD
-                         ? m_syncError / TRUEHD_ERROR_SCALE
+                         ? m_syncError / AE::TRUEHD_SYNC_ERROR_SCALE
                          : m_syncError;
       TellSyncError(true);
     }
