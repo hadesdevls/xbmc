@@ -15,6 +15,8 @@
 #include <iosfwd>
 #include <memory>
 #include <optional>
+#include <string>
+#include <string_view>
 
 namespace AE::PEQ
 {
@@ -40,7 +42,7 @@ enum class InputError
 
 class Selection;
 
-// The worker receives one request and a fresh, already opened local stream.
+// The worker receives one request. Both entry points share that single attempt.
 // It never holds a reference to the dialog, the selection or an audio buffer.
 class Import
 {
@@ -64,14 +66,25 @@ public:
 
 private:
   friend class Selection;
+#if defined(TARGET_LINUX)
+  friend Result LoadLocal(const Import& request, const std::string& path);
+#endif
   Import(Output output, const Limits& limits);
+  std::optional<Result> Claim() const;
+  Result MakePreview(std::string_view text) const;
   Output m_output;
   Limits m_limits;
   std::stop_source m_cancel;
   mutable std::atomic_flag m_started{};
 };
 
-// All selection operations run on the owner thread. The worker only calls Load.
+#if defined(TARGET_LINUX)
+// Worker only. Pass the absolute path on the selected local mount, without
+// aliases or URI translation. No path is saved with the resulting preview.
+[[nodiscard]] Import::Result LoadLocal(const Import& request, const std::string& path);
+#endif
+
+// All selection operations run on the owner thread. The worker only loads a preview.
 // Bind again on a device or user change, and unbind during logout and reopen.
 class Selection
 {
