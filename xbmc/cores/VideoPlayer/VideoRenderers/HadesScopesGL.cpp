@@ -148,7 +148,7 @@ uniform ivec3 uGrid; // width, height, density
 uniform vec3 uWeights;
 uniform mat3 uToXyz;
 uniform float uChartMin;
-uniform ivec2 uClip; // high, low
+uniform ivec4 uClip; // high, low, first row, end row
 uniform ivec2 uBlackWhite; // the codes the luminance is coded between
 #ifdef INPUT
 uniform highp sampler2D uPlane0;
@@ -307,7 +307,14 @@ void main()
         chart += 1u;
       }
     }
+#ifdef INPUT
     int row = y * 72 / height;
+#else
+    // Measure every sample for the graphs. Test clipping only in the picture.
+    if (y < uClip.z || y >= uClip.w)
+      continue;
+    int row = (y - uClip.z) * 72 / (uClip.w - uClip.z);
+#endif
     if (mc >= uClip.x)
     {
       atomicAdd(sHigh[row], 1u);
@@ -356,6 +363,8 @@ void main()
     atomicAdd(acc[4], sStat[4]);
     atomicAdd(acc[5], sStat[5]);
     atomicAdd(acc[6], sStat[6]);
+    if (column == 0)
+      acc[7] = uint(uGrid.x * (uClip.w - uClip.z));
   }
 }
 )";
@@ -697,7 +706,7 @@ void CEngine::SetCommon(GLuint program, const Params& p)
   glUniform3f(glGetUniformLocation(program, "uWeights"), p.weights[0], p.weights[1], p.weights[2]);
   glUniformMatrix3fv(glGetUniformLocation(program, "uToXyz"), 1, GL_TRUE, p.toXyz.data());
   glUniform1f(glGetUniformLocation(program, "uChartMin"), p.chartMin);
-  glUniform2i(glGetUniformLocation(program, "uClip"), p.highCode, p.lowCode);
+  glUniform4i(glGetUniformLocation(program, "uClip"), p.highCode, p.lowCode, p.clipFirst, p.clipEnd);
   glUniform2i(glGetUniformLocation(program, "uBlackWhite"), p.black, p.white);
 }
 
