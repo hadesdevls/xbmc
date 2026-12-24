@@ -22,6 +22,7 @@
 #include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
+#include "settings/lib/Setting.h"
 #include "utils/StringUtils.h"
 #include "utils/TimeUtils.h"
 #include "utils/URIUtils.h"
@@ -1599,4 +1600,20 @@ int CSMBFile::GetChunkSize()
   }
 
   return (64 * 1024);
+}
+
+int CSMBFile::GetLongChunkSize()
+{
+  // Hades: libsmbclient asks for all of a long read at once, and it waits for the answers once: over
+  // a network whose answers take 2 ms, reads of 128 KB give half of what those of 1 MB do, and less
+  // the slower it answers (#51). The size that the user chose, other than the default one, stays; and
+  // so do the 64 KB of SMB 2.0 and before.
+  constexpr int LONG_READ = 1024 * 1024;
+
+  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+  if (!settings || settings->GetInt(CSettings::SETTING_SMB_MINPROTOCOL) <= 2)
+    return 0;
+
+  const auto chunk = settings->GetSetting(CSettings::SETTING_SMB_CHUNKSIZE);
+  return chunk && chunk->IsDefault() ? LONG_READ : 0;
 }

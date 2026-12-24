@@ -233,6 +233,7 @@ public:
     int64_t forward = 0;
     int64_t maxForward = 0;
     double need = 0;
+    int64_t room = 0; // the most to write now in the zone that is written
   };
   //! the cache thread, by turns: the zone it fills next (it becomes the zone written: CachedDataEndPos(),
   //! GetMaxWriteSize(), WriteToCache()); once the reader stays in one place, the turns end

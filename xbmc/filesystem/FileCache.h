@@ -46,6 +46,7 @@ public:
   virtual int64_t Seek(int64_t position, int whence) = 0;
   virtual int64_t GetLength() = 0;
   virtual int GetChunkSize() = 0;
+  virtual int GetLongChunkSize() { return 0; } //!< (Hades: IFile::GetLongChunkSize())
   virtual int IoControl(IOControl request, void* param) = 0;
   virtual IFile* GetImplementation() = 0;
 };
@@ -149,6 +150,8 @@ public:
     std::atomic<int64_t> m_readPos{0}; // the reader's; the cache thread reads and sets it too
     int64_t m_writePos = 0;
     unsigned m_chunkSize = 0;
+    //! Hades: what the reads of the source grow to while they go on and on (IFile::GetLongChunkSize())
+    unsigned m_longChunkSize = 0;
     uint32_t m_writeRate = 0;
     uint32_t m_writeRateActual = 0;
     uint32_t m_writeRateLowSpeed = 0;

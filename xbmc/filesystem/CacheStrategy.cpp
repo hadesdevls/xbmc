@@ -1429,6 +1429,8 @@ CDoubleCache::STurn CDoubleCache::PlanTurn(size_t chunk, int64_t fileSize)
   turn.need = plan.need;
   m_turnForward = turn.forward;
   m_turnMaxForward = turn.maxForward;
+  if (plan.fill >= 0)
+    turn.room = runs[plan.fill].capacity - runs[plan.fill].ahead;
   if (plan.fill < 0)
     turn.action = STurn::Action::WAIT;
   else if (slots[plan.fill] != m_writeSlot)

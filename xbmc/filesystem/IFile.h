@@ -129,6 +129,13 @@ public:
    * It can also be used to indicate a file system is non buffered *
    * but accepts any read size, have it return the value 1         */
   virtual int  GetChunkSize() {return 0;}
+
+  /*!
+   * \brief Hades: the size that the reads of a file read on and on may grow to, each a round trip
+   *        to its server: in small ones, most of the time goes in waiting for its answers.
+   *        0: they stay at GetChunkSize()
+   */
+  virtual int GetLongChunkSize() { return 0; }
   virtual double GetDownloadSpeed() { return 0.0; }
 
   virtual bool Delete(const CURL& url) { return false; }

@@ -10,6 +10,7 @@
 
 #include "CircularCache.h"
 #include "File.h"
+#include "ReadSize.h"
 #include "ServiceBroker.h"
 #include "URL.h"
 #include "settings/AdvancedSettings.h"
@@ -30,6 +31,7 @@
 #include <condition_variable>
 #include <cstdlib>
 #include <inttypes.h>
+#include <limits>
 #include <memory>
 #include <stdexcept>
 #include <system_error>
@@ -89,6 +91,11 @@ public:
   int64_t Seek(int64_t position, int whence) override { return m_file.Seek(position, whence); }
   int64_t GetLength() override { return m_file.GetLength(); }
   int GetChunkSize() override { return m_file.GetChunkSize(); }
+  int GetLongChunkSize() override
+  {
+    IFile* file = m_file.GetImplementation();
+    return file ? file->GetLongChunkSize() : 0;
+  }
   int IoControl(IOControl request, void* param) override
   {
     return m_file.IoControl(request, param);
@@ -311,6 +318,12 @@ bool CFileCache::Open(const CURL& url)
     m_zones->FreeMoves(url.IsProtocol("smb") || url.IsProtocol("nfs"));
   }
 
+  // Hades: long reads, with room for several of them in each zone
+  m_longChunkSize = std::max(m_chunkSize, static_cast<unsigned>(std::max(m_source->GetLongChunkSize(), 0)));
+  if (m_forwardCacheSize > 0)
+    m_longChunkSize = static_cast<unsigned>(std::max<int64_t>(
+        m_chunkSize, std::min<int64_t>(m_longChunkSize, m_forwardCacheSize / 16)));
+
   m_readPos = 0;
   m_writePos = 0;
   m_writeRate = 1024 * 1024;
@@ -339,7 +352,7 @@ void CFileCache::Process()
   }
 
   // create our read buffer
-  std::unique_ptr<char[]> buffer(new char[m_chunkSize]);
+  std::unique_ptr<char[]> buffer(new char[m_longChunkSize]);
   if (buffer == nullptr)
   {
     CLog::Log(LOGERROR, "CFileCache::{} - <{}> failed to allocate read buffer", __FUNCTION__,
@@ -357,6 +370,10 @@ void CFileCache::Process()
 
   CWriteRate limiter;
   CWriteRate average;
+
+  // Hades: how much each read asks for
+  CReadSize readSize;
+  readSize.Set(m_chunkSize, m_longChunkSize);
 
   // Hades: by turns, the source goes to the end of the zone filled next (#51). false where it stops or
   // fails: then the turns end and, as after a seek that failed, the reader reads what is left where it
@@ -384,6 +401,7 @@ void CFileCache::Process()
       m_sourcePositionValid = false;
       return false;
     }
+    readSize.Moved();
     limiter.Move(m_writePos, position);
     average.Move(m_writePos, position);
     m_writePos = position;
@@ -476,6 +494,7 @@ void CFileCache::Process()
         m_seekError = 0;
         m_sourcePositionValid = true;
         m_sourceReopens = 0;
+        readSize.Sought(); // (Hades)
         // a new transfer: a stall before the seek, or a source given up on, is not this one's
         m_lastSourceData = std::chrono::steady_clock::now();
         m_sourceFailed = false;
@@ -498,6 +517,7 @@ void CFileCache::Process()
     // each in a long run (CDoubleCache::PlanTurn()), and the reads of the source follow the rate of the
     // stream by what the zones hold for the reader, not by the distance between two places (#51)
     bool byTurns = false;
+    int64_t room = std::numeric_limits<int64_t>::max(); // what the zone has, by turns
     if (m_zones)
     {
       m_zones->SetStreamRate(m_writeRate);
@@ -520,6 +540,7 @@ void CFileCache::Process()
       }
       if (!m_zones->InTurns())
         continue;
+      room = turn.room;
       if (useAdaptativeReadFactor && turn.maxForward > 0)
       {
         const double level = static_cast<double>(turn.forward) / turn.maxForward;
@@ -568,8 +589,12 @@ void CFileCache::Process()
       }
     }
 
-    const int64_t maxWrite = m_pCache->GetMaxWriteSize(m_chunkSize);
-    int64_t maxSourceRead = m_chunkSize;
+    // (Hades: a long read only where there is room for it)
+    const auto roomFor = static_cast<size_t>(readSize.Size());
+    const int64_t reads =
+        readSize.Next(std::min<int64_t>(room, m_pCache->GetMaxWriteSize(roomFor)));
+    const int64_t maxWrite = m_pCache->GetMaxWriteSize(static_cast<size_t>(reads));
+    int64_t maxSourceRead = reads;
     // Cap source read size by space available between current write position and EOF
     if (m_fileSize != 0)
       maxSourceRead = std::min(maxSourceRead, m_fileSize - m_writePos);
@@ -596,6 +621,7 @@ void CFileCache::Process()
               .count()));
       if (iRead > 0)
         m_sourceBytes.fetch_add(static_cast<uint64_t>(iRead));
+      readSize.Took(iRead, std::chrono::steady_clock::now() - readStart);
     }
     if (iRead <= 0)
     {

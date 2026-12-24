@@ -121,6 +121,7 @@ set(HEADERS AddonsDirectory.h
             PluginDirectory.h
             PluginRequest.h
             PluginFile.h
+            ReadSize.h
             RSSDirectory.h
             ResourceDirectory.h
             ResourceFile.h

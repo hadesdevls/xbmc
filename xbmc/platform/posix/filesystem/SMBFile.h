@@ -142,6 +142,7 @@ public:
   bool Delete(const CURL& url) override;
   bool Rename(const CURL& url, const CURL& urlnew) override;
   int GetChunkSize() override;
+  int GetLongChunkSize() override;
   int IoControl(IOControl request, void* param) override;
 
 protected:
