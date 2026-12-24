@@ -592,6 +592,9 @@ public:
   //!        its own place is within them, and the rest of them is made black. They differ only for
   //!        a picture kept from another place (shown again for one that could not be
   //!        reconstructed). nullptr: the place of the picture.
+  //! Hades: the stage of the last thing it could not do (Fail()), for the line of kodi.log where
+  //! the reconstruction of a video is given up (CWinSystemGbmGLESContext::DVConversionWhy())
+  const std::string& LastFailure() const { return m_lastFailure; }
   bool CopyConversion(unsigned int framebuffer,
                       int width,
                       int height,
@@ -660,6 +663,7 @@ public:
 
 private:
   bool Fail(const char* stage);
+  std::string m_lastFailure; //!< see LastFailure()
   void LogEarlyMask(bool packed);
   //! Hades: what the renderer noticed of the stream (its level 5 offsets read as those of a
   //! master, reserved levels left out, layers of another bit depth than their RPU), once each

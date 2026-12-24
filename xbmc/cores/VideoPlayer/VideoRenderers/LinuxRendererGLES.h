@@ -263,6 +263,11 @@ protected:
   //! again, as while paused, counts once; Hades: a frame with nothing to draw into the window does
   //! not count, DVBRIDGE::ConversionGiveUpCount)
   DVBRIDGE::ConversionGiveUpCount m_dvConvertGiveUp;
+  //! Hades: why the renderer itself gave the bridge nothing for the last picture, or none; and what
+  //! the line of kodi.log says where the reconstruction is given up (that, else the window's:
+  //! CWinSystemGbmGLESContext::DVConversionWhy())
+  const char* m_dvConvertWhy = nullptr;
+  std::string DVConversionFailure(bool field) const;
   //! The window system's count of late output restorations when this renderer was configured.
   unsigned int m_dvOutputRestores = 0;
   /*!
