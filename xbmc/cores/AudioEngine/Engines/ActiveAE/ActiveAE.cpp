@@ -2272,6 +2272,13 @@ void CActiveAE::DiscardStream(CActiveAEStream *stream)
         m_discardBufferPools.push_back((*it)->m_processingBuffers->GetResampleBuffers());
         m_discardBufferPools.push_back((*it)->m_processingBuffers->GetAtempoBuffers());
       }
+      // Hades: a stream still draining must not resume this one once it is gone
+      for (CActiveAEStream* other : m_streams)
+      {
+        std::unique_lock lock(other->m_streamLock);
+        if (other->m_streamSlave == stream)
+          other->m_streamSlave = nullptr;
+      }
       CLog::Log(LOGDEBUG, "CActiveAE::DiscardStream - audio stream deleted");
       m_stats.RemoveStream((*it)->m_id);
       delete (*it);
