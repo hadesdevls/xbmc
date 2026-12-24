@@ -33,6 +33,10 @@
  *   (the temporal reference), and says "film" only when a run of pictures shows the cadence
  *   exactly. Real video, a hard telecine, a stream of 29.97 progressive pictures without repeated
  *   fields, and a stream whose flags do not follow the cadence are never "film".
+ * - The cadence is the 2:3 pulldown of a film at 24 pictures per second into a sequence at 30:
+ *   only a sequence whose frame_rate_code says 30000/1001 (4: the film is at 24000/1001) or 30 (5:
+ *   the film is at 24) can be one (FilmRateOf()). A sequence at 25 or 50 with repeated fields is
+ *   no 3:2 pulldown, and one whose rate is not known is never "film".
  */
 
 namespace KODI::MPEG2
@@ -49,7 +53,31 @@ struct PictureFlags
   bool progressiveSequence = false; //!< of the sequence the picture is in
   bool hasExtension = false; //!< the picture coding extension was found
   bool groupStart = false; //!< a group of pictures or a sequence header came before it
+  //! frame_rate_code of the sequence header before it in its packet (0: none there; the detector
+  //! keeps the last one it had, CSoftTelecineDetector::Add())
+  int frameRateCode = 0;
 };
+
+/*!
+ * \brief The rate of the film that a sequence of this frame_rate_code carries with 2:3 pulldown:
+ *        24000/1001 in 30000/1001 (4), 24 in 30 (5); false for any other
+ */
+inline bool FilmRateOf(int frameRateCode, int& rate, int& scale)
+{
+  switch (frameRateCode)
+  {
+    case 4:
+      rate = 24000;
+      scale = 1001;
+      return true;
+    case 5:
+      rate = 24;
+      scale = 1;
+      return true;
+    default:
+      return false;
+  }
+}
 
 /*!
  * \brief Reads the pictures that a packet of an MPEG-2 video stream holds
@@ -59,7 +87,8 @@ struct PictureFlags
  * 000001B3 (sequence header), 000001B5 (extension), 000001B8 (group of pictures) and 00000100
  * (picture) matter here. The sequence extension sets progressive_sequence for the pictures after
  * it (state kept in \p progressiveSequence); a picture with no picture coding extension
- * (MPEG-1 video) is returned with hasExtension false.
+ * (MPEG-1 video) is returned with hasExtension false. A picture after a sequence header of the
+ * packet has its frame_rate_code (PictureFlags::frameRateCode).
  *
  * \param data the packet
  * \param size its size
@@ -75,6 +104,7 @@ inline size_t ParsePictures(const uint8_t* data,
 {
   size_t found = 0;
   bool groupStart = false;
+  int frameRateCode = 0;
   for (size_t i = 0; i + 4 <= size;)
   {
     if (data[i] != 0 || data[i + 1] != 0 || data[i + 2] != 1)
@@ -89,6 +119,10 @@ inline size_t ParsePictures(const uint8_t* data,
     if (code == 0xB3 || code == 0xB8)
     {
       groupStart = true;
+      // sequence header: horizontal and vertical size (12 bits each), aspect ratio (4),
+      // frame_rate_code (4)
+      if (code == 0xB3 && left >= 4)
+        frameRateCode = p[3] & 0x0F;
     }
     else if (code == 0x00 && left >= 2)
     {
@@ -96,6 +130,7 @@ inline size_t ParsePictures(const uint8_t* data,
       picture.temporalReference = (p[0] << 2) | (p[1] >> 6);
       picture.codingType = (p[1] >> 3) & 7;
       picture.progressiveSequence = progressiveSequence;
+      picture.frameRateCode = frameRateCode;
       picture.groupStart = groupStart;
       groupStart = false;
       pictures.push_back(picture);
@@ -136,7 +171,10 @@ inline size_t ParsePictures(const uint8_t* data,
  * - the fields follow each other in the order top, bottom, top, bottom across all the pictures
  *   (the first field of each is the other parity than the last field of the one before it);
  * - top_field_first changes between the pairs of pictures as the pulldown wants: four pictures
- *   have fields 3, 2, 3, 2 and the parity of the first field follows from the order above.
+ *   have fields 3, 2, 3, 2 and the parity of the first field follows from the order above;
+ * - every picture is of a sequence at 30000/1001 or at 30, the same for all (FilmRateOf()): the
+ *   frame_rate_code of the last sequence header, or the one that the container said
+ *   (SetFrameRateCode()) where the stream has carried none.
  * (repeat_first_field alternating gives the repeated field to half of the pictures.)
  *
  * "Film" starts after the first window that is and ends when a stretch of pictures that is long
@@ -167,9 +205,23 @@ public:
   {
     if (picture.groupStart && !m_group.empty())
       CloseGroup();
+    // (the frame rate of the sequence it is in: the last one that a sequence header said)
+    if (picture.frameRateCode)
+      m_frameRateCode = picture.frameRateCode;
     m_group.push_back(picture);
+    m_group.back().frameRateCode = m_frameRateCode;
     return m_verdict;
   }
+
+  //! \brief The frame_rate_code that the container says, for the pictures before the first
+  //!        sequence header in the stream (0: not known)
+  void SetFrameRateCode(int frameRateCode) { m_frameRateCode = frameRateCode; }
+
+  //! \brief The frame_rate_code of the last window that was film (FilmRateOf()), 0 before any
+  int FilmFrameRateCode() const { return m_filmFrameRateCode; }
+
+  //! \brief The frame_rate_code of the sequence of the last picture (0: not known)
+  int FrameRateCode() const { return m_frameRateCode; }
 
   //! \brief The pictures of the group that is open count too (at the end of the stream, or to
   //!        decide with what has been read)
@@ -195,11 +247,16 @@ public:
   {
     if (run.size() < WINDOW)
       return false;
+    int rate = 0;
+    int scale = 0;
     for (size_t i = 0; i < run.size(); ++i)
     {
       const PictureFlags& p = run[i];
       // (a field picture and a picture with no extension, MPEG-1 video, are not progressive frames)
       if (p.progressiveSequence || !p.progressiveFrame)
+        return false;
+      // 2:3 pulldown is of a sequence at 30000/1001 or 30, the same for all the pictures
+      if (!FilmRateOf(p.frameRateCode, rate, scale) || p.frameRateCode != run[0].frameRateCode)
         return false;
       if (i > 0)
       {
@@ -243,6 +300,7 @@ private:
       {
         m_verdict = Verdict::FILM;
         m_sinceFilm = 0;
+        m_filmFrameRateCode = window.front().frameRateCode;
       }
       else if (m_verdict == Verdict::FILM)
       {
@@ -259,5 +317,8 @@ private:
   Verdict m_verdict = Verdict::UNKNOWN;
   size_t m_count = 0;
   size_t m_sinceFilm = 0;
+  int m_frameRateCode = 0; //!< of the sequence of the pictures that come
+  int m_filmFrameRateCode = 0;
 };
+
 } // namespace KODI::MPEG2
