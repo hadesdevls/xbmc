@@ -88,6 +88,7 @@ public:
     CONFIGURE,
     UNCONFIGURE,
     STREAMING,
+    STREAMPAUSED, //!< Hades: the only stream is paused, not stopped (m_extPaused)
     APPFOCUSED,
     RESERVE,
     VOLUME,
@@ -239,8 +240,9 @@ protected:
   void ReturnBuffers(bool unwritten = false);
   //! Hades: how long a packet would take to play
   std::chrono::milliseconds PacketDuration(const CSoundPacket& packet) const;
-  //! Hades: m_extStreaming, which ends a pause that keeps its packets (m_extHeldPause)
-  void SetStreaming(bool streaming);
+  //! Hades: m_extStreaming, which ends a pause that keeps its packets (m_extHeldPause), and
+  //! m_extPaused (STREAMPAUSED: not streaming, and paused)
+  void SetStreaming(bool streaming, bool paused = false);
   //! Hades: the pause that goes before the first packet after a resume (m_resumeGap)
   void OutputResumeGap();
   //! Hades: tells the engine, as the state changes, when the output stops and what the sink puts
@@ -282,6 +284,10 @@ protected:
   std::chrono::milliseconds m_extSilenceTimeout;
   bool m_extAppFocused;
   bool m_extStreaming;
+  //! Hades: the only stream is paused, not stopped (STREAMPAUSED): the silence keeps the output open
+  //! for as long as the pause lasts, unless "Keep audio device alive" is off (SetSilenceTimer()), so
+  //! that a receiver does not have to find the stream again when it resumes
+  bool m_extPaused{false};
   //! Hades: a passthrough stream is paused with its packets kept (HOLD): the silence that keeps the
   //! device alive goes out as pause bursts, which keep the receiver on the stream, until it streams
   //! again (PassthroughPause.h, AsBursts())

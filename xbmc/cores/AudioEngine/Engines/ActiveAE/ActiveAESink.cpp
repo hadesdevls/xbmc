@@ -351,6 +351,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
           m_extError = false;
           m_extSilenceTimer.Set(0ms);
           m_extStreaming = false;
+          m_extPaused = false; // (Hades)
           m_extHeldPause = false; // (Hades)
           m_extPlaceWait = false; // (Hades)
           m_resumeGap.reset();
@@ -387,6 +388,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
           return;
 
         case CSinkControlProtocol::UNCONFIGURE:
+          m_extPaused = false; // (Hades)
           m_extHeldPause = false; // (Hades)
           m_extPlaceWait = false; // (Hades)
           m_resumeGap.reset();
@@ -496,12 +498,26 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
         }
 
         case CSinkControlProtocol::STREAMING:
-          SetStreaming(*(bool*)msg->data); // (Hades)
+        case CSinkControlProtocol::STREAMPAUSED: // (Hades)
+          SetStreaming(signal == CSinkControlProtocol::STREAMING && *reinterpret_cast<bool*>(msg->data),
+                       signal == CSinkControlProtocol::STREAMPAUSED); // (Hades)
           return;
 
         case CSinkControlProtocol::SETSILENCETIMEOUT:
-          m_silenceTimeOut = std::chrono::minutes(*reinterpret_cast<int*>(msg->data));
+        {
+          const std::chrono::minutes timeout{*reinterpret_cast<int*>(msg->data)};
+          const bool changed{timeout != m_silenceTimeOut};
+          m_silenceTimeOut = timeout;
+          // Hades: "Keep audio device alive" changed in a pause, which held the output for as long as
+          // it lasts: held no more once it is off (the output is let go, as at a pause with it off)
+          if (changed && m_extPaused &&
+              (m_state == S_TOP_CONFIGURED_PLAY || m_state == S_TOP_CONFIGURED_SILENCE))
+          {
+            SetSilenceTimer();
+            m_extTimeout = 0ms;
+          }
           return;
+        }
 
         // Hades: the receiver woken before the first frame (AsBursts())
         case CSinkControlProtocol::SETWAKERECEIVER:
@@ -572,7 +588,9 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
         switch (signal)
         {
         case CSinkControlProtocol::STREAMING:
-          SetStreaming(*(bool*)msg->data); // (Hades)
+        case CSinkControlProtocol::STREAMPAUSED: // (Hades)
+          SetStreaming(signal == CSinkControlProtocol::STREAMING && *reinterpret_cast<bool*>(msg->data),
+                       signal == CSinkControlProtocol::STREAMPAUSED); // (Hades)
           SetSilenceTimer();
           if (!m_extSilenceTimer.IsTimePast())
           {
@@ -658,7 +676,9 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
         switch (signal)
         {
         case CSinkControlProtocol::STREAMING:
-          SetStreaming(*(bool*)msg->data); // (Hades)
+        case CSinkControlProtocol::STREAMPAUSED: // (Hades)
+          SetStreaming(signal == CSinkControlProtocol::STREAMING && *reinterpret_cast<bool*>(msg->data),
+                       signal == CSinkControlProtocol::STREAMPAUSED); // (Hades)
           SetSilenceTimer();
           m_extTimeout = 0ms;
           return;
@@ -1707,9 +1727,10 @@ void CActiveAESink::ReturnBuffers(bool unwritten)
   }
 }
 
-void CActiveAESink::SetStreaming(bool streaming)
+void CActiveAESink::SetStreaming(bool streaming, bool paused)
 {
   m_extStreaming = streaming;
+  m_extPaused = paused;
   // (Hades: a stream that waited for its new place after a seek waits no more, PLACEWAIT)
   m_extPlaceWait = false;
   // (Hades: a pause that kept its sound ends when the stream streams again)
@@ -2266,7 +2287,15 @@ void CActiveAESink::SetSilenceTimer()
         (m_sinkFormat.m_streamInfo.m_type == CAEStreamInfo::STREAM_TYPE_DTSHD_MA ||
          m_sinkFormat.m_streamInfo.m_type == CAEStreamInfo::STREAM_TYPE_DTSHD);
 
-    m_extSilenceTimeout = (noSilenceOnPause) ? 0ms : m_silenceTimeOut;
+    if (noSilenceOnPause)
+      m_extSilenceTimeout = 0ms;
+    // Hades: a pause keeps the output open for as long as it lasts, unless it is kept alive for no
+    // time at all ("Off"): a receiver would otherwise have to find the stream again on the resume,
+    // and the sound would come back seconds after the picture
+    else if (m_extPaused && m_silenceTimeOut > std::chrono::minutes::zero())
+      m_extSilenceTimeout = XbmcThreads::EndTime<decltype(m_extSilenceTimeout)>::Max();
+    else
+      m_extSilenceTimeout = m_silenceTimeOut;
   }
   else
   {
