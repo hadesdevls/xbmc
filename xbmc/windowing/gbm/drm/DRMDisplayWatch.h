@@ -37,11 +37,17 @@ namespace GBM
  * This listens for the hot-plug events of the graphics devices (udev) and, after one, looks at
  * the outputs of all of them the way the start does. When a display has appeared that the start
  * would have chosen over the output in use (DRMOutputChoice.h: only a display that was not there
- * before, and only one that ranks higher), the user is asked, and Kodi is started again, which
- * is how it takes another output. A question that nobody answers moves Kodi too, when nothing
- * plays: the screen the question is on may be one that nobody sees (a laptop with its lid
- * closed). Where Kodi shows itself on no output, or has put its display to sleep, there is
- * nobody to ask.
+ * before, and only one that ranks higher), the user is asked, and Kodi moves to it. A question
+ * that nobody answers moves Kodi too, when nothing plays: the screen the question is on may be
+ * one that nobody sees (a laptop with its lid closed). Where Kodi shows itself on no output, or
+ * has put its display to sleep, there is nobody to ask.
+ *
+ * Hades: Kodi moves while it runs where the display is on an output of the graphics device in use
+ * and a start would take that very output (HowToTake()): the way a change of the Monitor setting
+ * moves it (CWinSystemGbm::MoveOutputTo(), fail-closed at each step). The interface stays where
+ * the user was, and what plays after a "yes" goes on. Where that is not so (another graphics
+ * device, Kodi on no output or with its display asleep), or the move cannot be made or is refused,
+ * Kodi is started again, which is how a start takes another output, as it always was.
  *
  * An offer of which nothing comes (the question cannot be put now, or it was shown and what
  * came back was no answer to it, or something plays) is made again later, after a new look:
@@ -70,6 +76,16 @@ class CDRMDisplayWatch : private CThread
 {
 public:
   /*!
+   * \brief Hades: moves Kodi to an output of the device in use while it runs, on the application
+   *        thread (CWinSystemGbm::MoveForDisplayWatch())
+   * \param output the name of the output ("HDMI-A-1")
+   * \param asked the user said to move (an answer, not the time of the question running out)
+   * \param[out] why what kept it from moving, for the log
+   */
+  using LiveMover =
+      std::function<DRMLiveMove(const std::string& output, bool asked, std::string& why)>;
+
+  /*!
    * \param inUse the output that Kodi shows itself on; one without a name when it shows itself
    * on none
    * \param node the node of the device of that output
@@ -78,12 +94,15 @@ public:
    * chosen, or when none was found; empty when that is not known (they are looked at then)
    * \param confirm (Hades) what this start does with a monitor to be kept or not
    * (BeginMonitorConfirm()): the question, once the interface is up
+   * \param moveLive (Hades) how Kodi moves to an output of its device while it runs; without it,
+   * a start of Kodi takes every display
    */
   CDRMDisplayWatch(DRMOutput inUse,
                    std::string node,
                    std::string asked,
                    DRMLook atStart,
-                   MONITOR_CONFIRM::Begin confirm = {});
+                   MONITOR_CONFIRM::Begin confirm = {},
+                   LiveMover moveLive = {});
   ~CDRMDisplayWatch() override;
 
   //! The settings name another output now (from any thread)
@@ -148,9 +167,14 @@ private:
   //! itself for it; none otherwise
   std::vector<std::string> NoDisplayNotice() const;
   //! Offers a display: asks the user, or starts Kodi again where there is nobody to ask
-  //! \return what became of it: settled, to be made again later, or Kodi is being started again
-  int Offer(const DRMOutput& output);
+  //! \param take (Hades) how Kodi takes it (HowToTake()), and \param whyNot why not while it
+  //! runs, where it is not so
+  //! \return what became of it: settled, to be made again later, Kodi moved to it while it runs,
+  //! or Kodi is being started again
+  int Offer(const DRMOutput& output, DRMTake take, const char* whyNot);
 
+  //! Hades: see LiveMover
+  const LiveMover m_moveLive;
   DRMOutput m_inUse;
   const std::string m_node;
   DRMLook m_seen;

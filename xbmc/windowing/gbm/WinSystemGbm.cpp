@@ -377,9 +377,21 @@ bool CWinSystemGbm::InitWindowSystem()
   m_monitorSetting = settings->GetString(CSettings::SETTING_VIDEOSCREEN_MONITOR);
   // (Hades: the value that Kodi shows itself with: what a change is noted down against)
   m_monitorWorking = confirm.active ? confirm.use : m_monitorSetting;
+  // Hades: a display that the watch takes on this device moves Kodi while it runs: done by the
+  // window system of then, on the application thread (none where Kodi has ended it)
+  CDRMDisplayWatch::LiveMover moveLive = [](const std::string& output, bool asked, std::string& why)
+  {
+    auto* gbm = dynamic_cast<CWinSystemGbm*>(CServiceBroker::GetWinSystem());
+    if (!gbm)
+    {
+      why = "there is no window system";
+      return DRMLiveMove::NOT_NOW;
+    }
+    return gbm->MoveForDisplayWatch(output, asked, why);
+  };
   m_displayWatch = std::make_unique<CDRMDisplayWatch>(
       inUse, m_DRM->GetNode(), m_monitorSetting,
-      nowhere ? seenWithoutDisplay : m_DRM->LookAtStart(), confirm);
+      nowhere ? seenWithoutDisplay : m_DRM->LookAtStart(), confirm, std::move(moveLive));
 
   CLog::Log(LOGDEBUG, "CWinSystemGbm::{} - initialized DRM", __FUNCTION__);
   return CWinSystemBase::InitWindowSystem();
@@ -3802,6 +3814,62 @@ CWinSystemGbm::OutputMoved CWinSystemGbm::MoveOutputTo(CDRMConnector* target, co
   CLog::Log(LOGERROR, "Monitor: Kodi cannot go back to {} ({})", from->GetName(),
             wrong.empty() ? "the driver refused it" : wrong);
   return OutputMoved::LOST;
+}
+
+DRMLiveMove CWinSystemGbm::MoveForDisplayWatch(const std::string& output,
+                                               bool asked,
+                                               std::string& why)
+{
+  const auto messenger = CServiceBroker::GetAppMessenger();
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  const auto gui = CServiceBroker::GetGUI();
+  const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+  // The conditions of a move for the Monitor setting (ChangeScreen()); music, which a start of Kodi
+  // would end, only where the user said to move
+  if (!messenger || !messenger->IsProcessThread())
+    why = "not on the thread that draws";
+  else if (!drm)
+    why = "the output is not set by atomic modesetting";
+  else if (!drm->IsActive())
+    why = "the display of Kodi sleeps";
+  else if (!gui || !gui->GetSkinInfo())
+    why = "the interface is not up";
+  else if (player && player->IsPlayingVideo())
+    why = "a video plays";
+  else if (player && player->IsPlaying() && !asked)
+    why = "something plays, and nobody said to move";
+  else if (OutputMoveBlocked())
+    why = "the output carries more than the interface";
+  if (!why.empty())
+    return DRMLiveMove::NOT_NOW;
+
+  // Where a start would take Kodi now, with the outputs of this device as the kernel has them (as a
+  // change of the Monitor setting asks it): that very output of this device, or nothing is moved
+  std::vector<std::vector<DRMOutput>> devices;
+  int here = -1;
+  const DRMMove move = m_DRM->OutputMoveFor(m_monitorSetting, true, devices, here);
+  if (move.kind != DRMMove::Kind::HERE || move.device != here || move.device < 0 ||
+      move.output < 0 || devices[move.device][move.output].name != output)
+  {
+    why = move.kind == DRMMove::Kind::ELSEWHERE ? "a start would take an output of another device"
+          : move.kind == DRMMove::Kind::STAY    ? "a start would leave Kodi where it is"
+                                                : "a start would take " +
+                                                      devices[move.device][move.output].name;
+    return DRMLiveMove::NOT_NOW;
+  }
+
+  switch (MoveOutputTo(m_DRM->GetOwnConnector(move.output), "a display was connected to it"))
+  {
+    case OutputMoved::MOVED:
+      return DRMLiveMove::MOVED;
+    case OutputMoved::STAYED:
+      why = "the driver would not take the move, or did not: Kodi is on the output it was on";
+      return DRMLiveMove::REFUSED;
+    case OutputMoved::LOST:
+      break;
+  }
+  why = "neither the move nor the way back went out";
+  return DRMLiveMove::LOST;
 }
 
 void CWinSystemGbm::AdoptOutput()

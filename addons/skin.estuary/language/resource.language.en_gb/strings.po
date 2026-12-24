@@ -3711,6 +3711,18 @@ msgctxt "#33001"
 msgid "At 3840x2160 and 50 or 60 Hz, HDMI 2.0 does not carry RGB at 10 bits, so the graphics driver sends HDR as YCbCr 4:2:0 at 10 bits (or RGB at 8 bits). With this on, an HDR10, HLG or HDR10+ video goes out as YCbCr 4:2:2 at 12 bits instead, inside the RGB 8-bit signal that Dolby Vision uses, with its HDR metadata as always: the colour of what Hades draws over the video (subtitles, the on-screen display) keeps twice the detail, and the video is carried exactly. It is used only where the display says it takes 4:2:2, the driver can send it and nothing else has the output (Intel and AMD graphics); anything it cannot take goes out as before, and the log says why. It applies with the next video. Off: HDR always goes out as before."
 msgstr ""
 
+#: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
+#. (core #41070)
+msgctxt "#33170"
+msgid "A display was connected to {0}. With no answer, Hades shows itself there in {1} seconds."
+msgstr ""
+
+#: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
+#. (core #41071)
+msgctxt "#33171"
+msgid "A display was connected to {0}. Hades can show itself there now."
+msgstr ""
+
 #: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
 #. Hades, the colour of the film in the player information: after primaries that the video does not state and Kodi chose by the size of the picture, in brackets: \"BT.709 (assumed)\"
 msgctxt "#32007"
