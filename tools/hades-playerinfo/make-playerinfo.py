@@ -6,13 +6,13 @@
 #  SPDX-License-Identifier: GPL-2.0-or-later
 #  See LICENSES/README.md for more information.
 #
-# Makes the player information of Hades (the overview page and the Dolby Vision pages that Estuary shows in its
+# Makes the player information of Hades (the overview page and the Dolby Vision page that Estuary shows in its
 # DialogPlayerProcessInfo.xml) available to every skin, from Estuary's own files, so that there is one source:
 #
 #   system/hades/HadesIncludes.xml          the variables and maps that those pages use, and their row includes,
 #                                           loaded after the includes of every skin (CSkinInfo::LoadIncludes(): a
 #                                           skin's own definitions of the same names come first);
-#   system/hades/DialogHadesPlayerInfo.xml  the two pages as a dialog of their own (CGUIDialogHadesPlayerInfo),
+#   system/hades/DialogHadesPlayerInfo.xml  the pages as a dialog of their own (CGUIDialogHadesPlayerInfo),
 #                                           for a skin that has none: includes expanded, Estuary's control defaults
 #                                           written into each control, Estuary's strings as $ADDON[skin.estuary n],
 #                                           its colours as values and its textures from system/hades;
@@ -225,8 +225,8 @@ overview = groups[0]
 kodi_pages = groups[1]
 if "5556" not in (overview.findtext("visible") or ""):
     fail("the first group of DialogPlayerProcessInfo.xml is not the overview page any more")
-# of Kodi's pages: the background, the two Dolby Vision pages (5555 and 5557) and their tabs with the overview's
-DV_PAGES = ("5555", "5557")
+# of Kodi's pages: the background, the Dolby Vision page (5555) and its tab with the overview's
+DV_PAGES = ("5555",)
 pages = copy.deepcopy(kodi_pages)
 for c in list(pages):
     vis = c.findtext("visible") or ""

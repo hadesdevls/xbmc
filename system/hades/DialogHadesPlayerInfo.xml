@@ -3019,81 +3019,6 @@
 				<left>50</left>
 				<top>-204</top>
 				<visible>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5555)</visible>
-				<control type="label">
-					<width>885</width>
-					<height>50</height>
-					<aligny>bottom</aligny>
-					<label>[COLOR FF12A0C7]$ADDON[skin.estuary 31651]:[/COLOR] $VAR[HadesDVOutputVar]</label>
-					<font>font14</font>
-					<shadowcolor>FF000000</shadowcolor>
-					<visible>true</visible>
-					<align>left</align>
-					<textcolor>FFF0F0F0</textcolor>
-					<disabledcolor>40FFFFFF</disabledcolor>
-					<selectedcolor>FFFFB70F</selectedcolor>
-					<scroll>false</scroll>
-					<scrollspeed>40</scrollspeed>
-				</control>
-				<control type="label">
-					<width>885</width>
-					<height>50</height>
-					<aligny>bottom</aligny>
-					<label>[COLOR FF12A0C7]$ADDON[skin.estuary 31681]:[/COLOR] $VAR[HadesDVReasonVar]</label>
-					<font>font14</font>
-					<shadowcolor>FF000000</shadowcolor>
-					<visible>!String.IsEqual(Window(Home).Property(hades.dv.state),native)</visible>
-					<align>left</align>
-					<textcolor>FFF0F0F0</textcolor>
-					<disabledcolor>40FFFFFF</disabledcolor>
-					<selectedcolor>FFFFB70F</selectedcolor>
-					<scroll>false</scroll>
-					<scrollspeed>40</scrollspeed>
-				</control>
-				<control type="label">
-					<width>885</width>
-					<height>50</height>
-					<aligny>bottom</aligny>
-					<label>$INFO[VideoPlayer.HdrDetail,[COLOR FF12A0C7]$ADDON[skin.estuary 31661]:[/COLOR] P]</label>
-					<font>font14</font>
-					<shadowcolor>FF000000</shadowcolor>
-					<visible>!String.IsEmpty(VideoPlayer.HdrDetail)</visible>
-					<align>left</align>
-					<textcolor>FFF0F0F0</textcolor>
-					<disabledcolor>40FFFFFF</disabledcolor>
-					<selectedcolor>FFFFB70F</selectedcolor>
-					<scroll>false</scroll>
-					<scrollspeed>40</scrollspeed>
-				</control>
-				<control type="label">
-					<width>885</width>
-					<height>50</height>
-					<aligny>bottom</aligny>
-					<label>[COLOR FF12A0C7]$ADDON[skin.estuary 31660]:[/COLOR] $VAR[HadesDVLayersVar]</label>
-					<font>font14</font>
-					<shadowcolor>FF000000</shadowcolor>
-					<visible>[String.IsEqual(Window(Home).Property(hades.dv.state),native) | String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) | String.IsEqual(Window(Home).Property(hades.dv.state),sdr)] + !String.IsEmpty(Window(Home).Property(hades.dv.layers))</visible>
-					<align>left</align>
-					<textcolor>FFF0F0F0</textcolor>
-					<disabledcolor>40FFFFFF</disabledcolor>
-					<selectedcolor>FFFFB70F</selectedcolor>
-					<scroll>false</scroll>
-					<scrollspeed>40</scrollspeed>
-				</control>
-				<control type="label">
-					<width>885</width>
-					<height>50</height>
-					<aligny>bottom</aligny>
-					<label>$INFO[Window(Home).Property(hades.dv.fel),[COLOR FF12A0C7]$ADDON[skin.estuary 31679]:[/COLOR] ]</label>
-					<font>font14</font>
-					<shadowcolor>FF000000</shadowcolor>
-					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.fel))</visible>
-					<align>left</align>
-					<textcolor>FFF0F0F0</textcolor>
-					<disabledcolor>40FFFFFF</disabledcolor>
-					<selectedcolor>FFFFB70F</selectedcolor>
-					<scroll>false</scroll>
-					<scrollspeed>40</scrollspeed>
-				</control>
 				<control type="button" id="5560">
 					<width>885</width>
 					<height>50</height>
@@ -3111,21 +3036,14 @@
 					<aligny>center</aligny>
 					<pulseonselect>no</pulseonselect>
 				</control>
-				<itemgap>0</itemgap>
-				<align>left</align>
-			</control>
-			<control type="grouplist">
-				<left>985</left>
-				<top>-204</top>
-				<visible>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5555)</visible>
 				<control type="label">
 					<width>885</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[Window(Home).Property(hades.dv.mode),[COLOR FF12A0C7]$ADDON[skin.estuary 31664]:[/COLOR] ]</label>
+					<label>[COLOR FF12A0C7]$ADDON[skin.estuary 32000]:[/COLOR] $VAR[HadesDVTransportVar]</label>
 					<font>font14</font>
 					<shadowcolor>FF000000</shadowcolor>
-					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.mode))</visible>
+					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.transport))</visible>
 					<align>left</align>
 					<textcolor>FFF0F0F0</textcolor>
 					<disabledcolor>40FFFFFF</disabledcolor>
@@ -3163,36 +3081,13 @@
 					<scroll>false</scroll>
 					<scrollspeed>40</scrollspeed>
 				</control>
-				<control type="label">
-					<width>885</width>
-					<height>50</height>
-					<aligny>bottom</aligny>
-					<label>[COLOR FF12A0C7]$ADDON[skin.estuary 31665]:[/COLOR] $VAR[HadesDVDepthVar]</label>
-					<font>font14</font>
-					<shadowcolor>FF000000</shadowcolor>
-					<visible>String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) + !String.IsEmpty(Window(Home).Property(hades.dv.depth))</visible>
-					<align>left</align>
-					<textcolor>FFF0F0F0</textcolor>
-					<disabledcolor>40FFFFFF</disabledcolor>
-					<selectedcolor>FFFFB70F</selectedcolor>
-					<scroll>false</scroll>
-					<scrollspeed>40</scrollspeed>
-				</control>
-				<control type="label">
-					<width>885</width>
-					<height>50</height>
-					<aligny>bottom</aligny>
-					<label>[COLOR FF12A0C7]$ADDON[skin.estuary 32000]:[/COLOR] $VAR[HadesDVTransportVar]</label>
-					<font>font14</font>
-					<shadowcolor>FF000000</shadowcolor>
-					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.transport))</visible>
-					<align>left</align>
-					<textcolor>FFF0F0F0</textcolor>
-					<disabledcolor>40FFFFFF</disabledcolor>
-					<selectedcolor>FFFFB70F</selectedcolor>
-					<scroll>false</scroll>
-					<scrollspeed>40</scrollspeed>
-				</control>
+				<itemgap>0</itemgap>
+				<align>left</align>
+			</control>
+			<control type="grouplist">
+				<left>985</left>
+				<top>-204</top>
+				<visible>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5555)</visible>
 				<control type="label">
 					<width>885</width>
 					<height>50</height>
@@ -3208,13 +3103,6 @@
 					<scroll>false</scroll>
 					<scrollspeed>40</scrollspeed>
 				</control>
-				<itemgap>0</itemgap>
-				<align>left</align>
-			</control>
-			<control type="grouplist">
-				<left>50</left>
-				<top>-204</top>
-				<visible>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5557)</visible>
 				<control type="label">
 					<width>885</width>
 					<height>50</height>
@@ -3234,117 +3122,7 @@
 					<width>885</width>
 					<height>50</height>
 					<aligny>bottom</aligny>
-					<label>$INFO[Window(Home).Property(hades.dv.l1),[COLOR FF12A0C7]$ADDON[skin.estuary 31662]:[/COLOR] , nits]</label>
-					<font>font14</font>
-					<shadowcolor>FF000000</shadowcolor>
-					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.l1))</visible>
-					<align>left</align>
-					<textcolor>FFF0F0F0</textcolor>
-					<disabledcolor>40FFFFFF</disabledcolor>
-					<selectedcolor>FFFFB70F</selectedcolor>
-					<scroll>false</scroll>
-					<scrollspeed>40</scrollspeed>
-				</control>
-				<control type="label">
-					<width>885</width>
-					<height>50</height>
-					<aligny>bottom</aligny>
-					<label>$INFO[Window(Home).Property(hades.dv.l6),[COLOR FF12A0C7]$ADDON[skin.estuary 31663]:[/COLOR] , nits · ]$INFO[Window(Home).Property(hades.dv.l2),[COLOR FF12A0C7]L2:[/COLOR] ]</label>
-					<font>font14</font>
-					<shadowcolor>FF000000</shadowcolor>
-					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.l6)) | !String.IsEmpty(Window(Home).Property(hades.dv.l2))</visible>
-					<align>left</align>
-					<textcolor>FFF0F0F0</textcolor>
-					<disabledcolor>40FFFFFF</disabledcolor>
-					<selectedcolor>FFFFB70F</selectedcolor>
-					<scroll>false</scroll>
-					<scrollspeed>40</scrollspeed>
-				</control>
-				<control type="label">
-					<width>885</width>
-					<height>50</height>
-					<label>$INFO[Window(Home).Property(hades.dv.l5),[COLOR FF12A0C7]L5:[/COLOR] ]</label>
-					<font>font14</font>
-					<shadowcolor>FF000000</shadowcolor>
-					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.l5))</visible>
-					<align>left</align>
-					<textcolor>FFF0F0F0</textcolor>
-					<disabledcolor>40FFFFFF</disabledcolor>
-					<selectedcolor>FFFFB70F</selectedcolor>
-					<scroll>false</scroll>
-					<scrollspeed>40</scrollspeed>
-				</control>
-				<itemgap>0</itemgap>
-				<align>left</align>
-			</control>
-			<control type="grouplist">
-				<left>985</left>
-				<top>-204</top>
-				<visible>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5557)</visible>
-				<control type="label">
-					<width>885</width>
-					<height>50</height>
-					<aligny>bottom</aligny>
-					<label>$INFO[Window(Home).Property(hades.dv.shown),[COLOR FF12A0C7]$ADDON[skin.estuary 31671]:[/COLOR] , $ADDON[skin.estuary 31672]]$INFO[Window(Home).Property(hades.dv.notshown),$COMMA , $ADDON[skin.estuary 31673]]</label>
-					<font>font14</font>
-					<shadowcolor>FF000000</shadowcolor>
-					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.shown))</visible>
-					<align>left</align>
-					<textcolor>FFF0F0F0</textcolor>
-					<disabledcolor>40FFFFFF</disabledcolor>
-					<selectedcolor>FFFFB70F</selectedcolor>
-					<scroll>false</scroll>
-					<scrollspeed>40</scrollspeed>
-				</control>
-				<control type="label">
-					<width>885</width>
-					<height>50</height>
-					<aligny>bottom</aligny>
-					<label>$INFO[Window(Home).Property(hades.dv.gap),[COLOR FF12A0C7]$ADDON[skin.estuary 31674]:[/COLOR] , ms]$INFO[Window(Home).Property(hades.dv.l1changes),  ·  [COLOR FF12A0C7]$ADDON[skin.estuary 31675]:[/COLOR] ]</label>
-					<font>font14</font>
-					<shadowcolor>FF000000</shadowcolor>
-					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.gap)) | !String.IsEmpty(Window(Home).Property(hades.dv.l1changes))</visible>
-					<align>left</align>
-					<textcolor>FFF0F0F0</textcolor>
-					<disabledcolor>40FFFFFF</disabledcolor>
-					<selectedcolor>FFFFB70F</selectedcolor>
-					<scroll>false</scroll>
-					<scrollspeed>40</scrollspeed>
-				</control>
-				<control type="label">
-					<width>885</width>
-					<height>50</height>
-					<aligny>bottom</aligny>
-					<label>$INFO[Window(Home).Property(hades.dv.gpu),[COLOR FF12A0C7]$ADDON[skin.estuary 31740]:[/COLOR] , ms]$INFO[Window(Home).Property(hades.dv.headroom),  ·  [COLOR FF12A0C7]$ADDON[skin.estuary 31741]:[/COLOR] , ms]</label>
-					<font>font14</font>
-					<shadowcolor>FF000000</shadowcolor>
-					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.gpu))</visible>
-					<align>left</align>
-					<textcolor>FFF0F0F0</textcolor>
-					<disabledcolor>40FFFFFF</disabledcolor>
-					<selectedcolor>FFFFB70F</selectedcolor>
-					<scroll>false</scroll>
-					<scrollspeed>40</scrollspeed>
-				</control>
-				<control type="label">
-					<width>885</width>
-					<height>50</height>
-					<label>$VAR[HadesDVPathVar,[COLOR FF12A0C7]$ADDON[skin.estuary 31742]:[/COLOR] ,  ·  ]$VAR[HadesDVAheadVar,[COLOR FF12A0C7]$ADDON[skin.estuary 31745]:[/COLOR] ]$INFO[Window(Home).Property(hades.dv.step),  ·  [COLOR FF12A0C7]$ADDON[skin.estuary 31746]:[/COLOR] ]</label>
-					<font>font14</font>
-					<shadowcolor>FF000000</shadowcolor>
-					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.step))</visible>
-					<align>left</align>
-					<textcolor>FFF0F0F0</textcolor>
-					<disabledcolor>40FFFFFF</disabledcolor>
-					<selectedcolor>FFFFB70F</selectedcolor>
-					<scroll>false</scroll>
-					<scrollspeed>40</scrollspeed>
-				</control>
-				<control type="label">
-					<width>885</width>
-					<height>50</height>
-					<aligny>bottom</aligny>
-					<label>$INFO[Window(Home).Property(hades.dv.passes),[COLOR FF12A0C7]$ADDON[skin.estuary 31749]:[/COLOR] ]</label>
+					<label>[COLOR FF12A0C7]$ADDON[skin.estuary 31749]:[/COLOR] $INFO[Window(Home).Property(hades.dv.passes)]</label>
 					<font>font14</font>
 					<shadowcolor>FF000000</shadowcolor>
 					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.passes))</visible>
@@ -3391,23 +3169,8 @@
 					<height>100</height>
 					<textoffsetx>40</textoffsetx>
 					<label>$ADDON[skin.estuary 31650]</label>
-					<visible>String.IsEqual(VideoPlayer.HdrType,dolbyvision)</visible>
+					<visible>!String.IsEmpty(Player.Process(videodvoutputchoice)) | [String.IsEqual(VideoPlayer.HdrType,dolbyvision) + [!String.IsEmpty(Window(Home).Property(hades.dv.transport)) | String.IsEqual(Window(Home).Property(hades.dv.vsif),hdmi14b) | !String.IsEmpty(Window(Home).Property(hades.dv.display)) | String.IsEqual(Window(Home).Property(hades.dv.state),native) | String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) | !String.IsEmpty(Window(Home).Property(hades.dv.passes))]]</visible>
 					<onfocus>SetProperty(HadesPlayerInfoPage,5555,Home)</onfocus>
-					<texturefocus border="21" colordiffuse="FF12A0C7">special://xbmc/system/hades/buttons-button-fo.png</texturefocus>
-					<texturenofocus border="21">special://xbmc/system/hades/buttons-button-nofo.png</texturenofocus>
-					<font>font13</font>
-					<textcolor>FFF0F0F0</textcolor>
-					<disabledcolor>40FFFFFF</disabledcolor>
-					<aligny>center</aligny>
-					<pulseonselect>no</pulseonselect>
-				</control>
-				<control type="button" id="5557">
-					<width>auto</width>
-					<height>100</height>
-					<textoffsetx>40</textoffsetx>
-					<label>$ADDON[skin.estuary 32170]</label>
-					<visible>String.IsEqual(VideoPlayer.HdrType,dolbyvision)</visible>
-					<onfocus>SetProperty(HadesPlayerInfoPage,5557,Home)</onfocus>
 					<texturefocus border="21" colordiffuse="FF12A0C7">special://xbmc/system/hades/buttons-button-fo.png</texturefocus>
 					<texturenofocus border="21">special://xbmc/system/hades/buttons-button-nofo.png</texturenofocus>
 					<font>font13</font>
