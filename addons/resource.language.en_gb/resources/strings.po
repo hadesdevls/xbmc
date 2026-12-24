@@ -34939,3 +34939,45 @@ msgstr ""
 msgctxt "#67004"
 msgid "Decide later"
 msgstr ""
+
+#. Hades, the page for a phone: the heading of what the TV says about a key that was made on another computer and put in the boot partition, which lets one phone see why the TV shows nothing
+#: xbmc/network/hadesweb/WebKey.cpp
+msgctxt "#67005"
+msgid "Key for one phone"
+msgstr ""
+
+#. Hades, the page for a phone: the question once the TV is seen again. {0:s} is the name of the phone; its answers are 67007 and 67008
+#: xbmc/network/hadesweb/WebKey.cpp
+msgctxt "#67006"
+msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to leave it?"
+msgstr ""
+
+#. Hades, the page for a phone: answer to 67006: it goes on until it ends by itself
+#: xbmc/network/hadesweb/WebKey.cpp
+msgctxt "#67007"
+msgid "Leave it"
+msgstr ""
+
+#. Hades, the page for a phone: answer to 67006: that phone does not get in any more
+#: xbmc/network/hadesweb/WebKey.cpp
+msgctxt "#67008"
+msgid "Take it away"
+msgstr ""
+
+#. Hades, the page for a phone: a key from the boot partition that no phone has used; a notice, and in the list of the phones
+#: xbmc/network/hadesweb/WebKey.cpp
+msgctxt "#67009"
+msgid "It was in the boot partition. No phone has come in with it yet."
+msgstr ""
+
+#. Hades, the page for a phone: what a phone that came with that key may do, in the list of the phones and on the page
+#: xbmc/network/hadesweb/HadesWeb.cpp
+msgctxt "#67010"
+msgid "Only for a TV that shows nothing"
+msgstr ""
+
+#. Hades, the page for a phone: before a key from the boot partition, or the phone that came with it, is taken away
+#: xbmc/dialogs/GUIDialogHadesPhone.cpp
+msgctxt "#67011"
+msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
+msgstr ""

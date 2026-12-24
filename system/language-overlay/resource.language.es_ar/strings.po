@@ -8251,3 +8251,31 @@ msgstr "Dejar esta"
 msgctxt "#67004"
 msgid "Decide later"
 msgstr "Decidir más tarde"
+
+msgctxt "#67005"
+msgid "Key for one phone"
+msgstr "Llave para un teléfono"
+
+msgctxt "#67006"
+msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to leave it?"
+msgstr "Este teléfono entró con la llave que había en la partición de arranque: {0:s}. Puede ver por qué la tele no se ve, sacar el informe y pedir la imagen segura, y nada más. Se termina solo en un día como mucho. ¿Querés dejarlo?"
+
+msgctxt "#67007"
+msgid "Leave it"
+msgstr "Dejarlo"
+
+msgctxt "#67008"
+msgid "Take it away"
+msgstr "Quitarlo"
+
+msgctxt "#67009"
+msgid "It was in the boot partition. No phone has come in with it yet."
+msgstr "Estaba en la partición de arranque. Todavía no entró ningún teléfono con ella."
+
+msgctxt "#67010"
+msgid "Only for a TV that shows nothing"
+msgstr "Solo para una tele que no se ve"
+
+msgctxt "#67011"
+msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
+msgstr "¿Quitar esta llave? Ya no entrará nadie con ella, y no cambia nada más."

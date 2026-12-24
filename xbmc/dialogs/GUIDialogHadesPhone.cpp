@@ -23,6 +23,7 @@
 #include "guilib/WindowIDs.h"
 #include "network/hadesweb/HadesWeb.h"
 #include "network/hadesweb/InputLevel.h"
+#include "network/hadesweb/WebKey.h"
 #include "pictures/Picture.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
@@ -346,6 +347,14 @@ void Change(const PhoneId& id)
     }
   }
 }
+
+//! What the list says of a key made on another computer (WebKey.h), until a phone comes with it and after
+Row AboutKey(const KEY::Lock& key)
+{
+  if (key.phones.All().empty())
+    return {Text(67005), Text(67009)};
+  return {NameOf(key.phones.All().front().name), Text(67010)};
+}
 } // namespace
 
 void CGUIDialogHadesPhone::ShowPhones()
@@ -356,13 +365,19 @@ void CGUIDialogHadesPhone::ShowPhones()
     CHadesWeb::Get().Settle();
     const std::vector<Phone> phones = CHadesWeb::Get().Phones();
     const std::vector<ActionKey> keys = CHadesWeb::Get().Keys();
-    if (phones.empty() && keys.empty())
+    // (of a door of its own, but it is here where somebody looks for who gets in)
+    auto rescue = KEY::Now();
+    if (rescue && !rescue->secret && rescue->phones.All().empty())
+      rescue.reset();
+    if (phones.empty() && keys.empty() && !rescue)
       return Toast(Text(66329));
     std::vector<Row> rows;
     for (const Phone& phone : phones)
       rows.push_back({NameOf(phone.name), About(phone)});
     for (const ActionKey& key : keys)
       rows.push_back({key.name, Text(66355)});
+    if (rescue)
+      rows.push_back(AboutKey(*rescue));
     if (rows.size() > 1)
       rows.push_back({Text(66333), Text(66357)});
     row = Choose(Text(66304), rows, -1, row);
@@ -377,12 +392,19 @@ void CGUIDialogHadesPhone::ShowPhones()
       if (CGUIDialogYesNo::ShowAndGetInput(CVariant{Text(66304)}, CVariant{StringUtils::Format(Text(66356), key.name)}))
         CHadesWeb::Get().RemoveKey(key.id);
     }
+    else if (rescue && chosen == phones.size() + keys.size())
+    {
+      if (CGUIDialogYesNo::ShowAndGetInput(CVariant{AboutKey(*rescue).text}, CVariant{Text(67011)}))
+        KEY::Remove();
+    }
     else if (CGUIDialogYesNo::ShowAndGetInput(CVariant{Text(66333)}, CVariant{Text(66338)}))
     {
       for (const Phone& phone : phones)
         CHadesWeb::Get().Remove(phone.id);
       for (const ActionKey& key : keys)
         CHadesWeb::Get().RemoveKey(key.id);
+      if (rescue)
+        KEY::Remove();
     }
   }
 }

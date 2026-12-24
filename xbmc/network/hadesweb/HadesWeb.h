@@ -81,6 +81,8 @@ public:
   static int64_t Clock();
   //! What a permission is called, on the TV
   static std::string LevelName(HADESWEB::Level level);
+  //! Asks systemd for a unit to start, or to stop
+  static bool Unit(const char* name, bool start);
   //! A notice where a phone wants what only one that administers may (CInputLevel::MaySetUp()). \return it may
   static bool MaySetUp();
 
@@ -115,8 +117,6 @@ private:
             HADESWEB::Result result,
             HADESWEB::Bytes&& given = {},
             HADESWEB::CChannel::What what = HADESWEB::CChannel::What::PICTURE);
-
-  static bool Unit(const char* name, bool start);
 
   HADESWEB::CService m_service{*this};
   std::atomic<int64_t> m_watching{0}; //!< since when, in seconds since 1970; 0: nothing plays

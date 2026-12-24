@@ -380,6 +380,8 @@ std::string CHadesWeb::LevelName(Level level)
 {
   switch (level)
   {
+    case Level::RESCUE:
+      return Text(67010);
     case Level::GUEST:
       return Text(66312);
     case Level::REMOTE:

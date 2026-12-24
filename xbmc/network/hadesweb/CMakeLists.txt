@@ -6,6 +6,7 @@ set(SOURCES Channel.cpp
             Service.cpp
             WebCalibration.cpp
             WebFilm.cpp
+            WebKey.cpp
             WebLibrary.cpp
             WebMoments.cpp
             WebPc.cpp
@@ -34,6 +35,7 @@ set(HEADERS Actions.h
             SettingsList.h
             SoundCurve.h
             Told.h
+            WebKey.h
             Windows.h
             rescue/Confine.h
             rescue/Helper.h
