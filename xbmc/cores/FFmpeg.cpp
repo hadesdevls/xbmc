@@ -13,6 +13,7 @@
 #include "settings/SettingsComponent.h"
 #include "threads/CriticalSection.h"
 #include "threads/Thread.h"
+#include "utils/LogPrivacy.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
 
@@ -24,6 +25,7 @@ extern "C"
 #include <cstring>
 #include <map>
 #include <mutex>
+#include <string_view>
 
 static thread_local CFFmpegLog* CFFmpegLogTls;
 
@@ -64,6 +66,37 @@ void CFFmpegLog::ClearLogLevel()
 
 static CCriticalSection m_logSection;
 std::map<const CThread*, std::string> g_logbuffer;
+
+namespace
+{
+/*!
+ * Hades: the messages of FFmpeg's HTTP protocol that carry the headers of a request or of its answer
+ * (at debug and trace level: "request: GET ..." with the headers sent, "HTTP reply header: ..." and
+ * "header='...'" with those received): their cookies and credentials stay out of the log, each
+ * line of them written as KODI::UTILS::LOG_PRIVACY::HttpLineForLog() writes a line of HTTP
+ */
+bool HttpHeaders(std::string_view item, std::string_view message)
+{
+  return (item == "http" || item == "https" || item == "httpproxy") &&
+         (message.starts_with("request: ") || message.starts_with("HTTP reply header: ") ||
+          message.starts_with("header='"));
+}
+
+std::string HttpHeadersLine(std::string_view line)
+{
+  for (const std::string_view lead : {std::string_view{"request: "}, std::string_view{"header='"}})
+  {
+    if (!line.starts_with(lead))
+      continue;
+    std::string_view rest = line.substr(lead.size());
+    const bool quoted = lead.ends_with('\'') && rest.ends_with('\'');
+    if (quoted)
+      rest.remove_suffix(1);
+    return std::string{lead} + KODI::UTILS::LOG_PRIVACY::HttpLineForLog(rest) + (quoted ? "'" : "");
+  }
+  return KODI::UTILS::LOG_PRIVACY::HttpLineForLog(line);
+}
+} // namespace
 
 void ff_flush_avutil_log_buffers(void)
 {
@@ -123,19 +156,26 @@ void ff_avutil_log(void* ptr, int level, const char* format, va_list va)
 
   std::string message = StringUtils::FormatV(format, va);
   std::string prefix = StringUtils::Format("ffmpeg[{}]: ", fmt::ptr(threadId));
+  std::string_view item;
   if (avc)
   {
     if (avc->item_name)
-      prefix += std::string("[") + avc->item_name(ptr) + "] ";
+      item = avc->item_name(ptr);
     else if (avc->class_name)
-      prefix += std::string("[") + avc->class_name + "] ";
+      item = avc->class_name;
+    if (!item.empty())
+      prefix += std::string("[") + std::string{item} + "] ";
   }
+  const bool headers = HttpHeaders(item, message); // Hades
 
   buffer += message;
   int pos, start = 0;
   while ((pos = buffer.find_first_of('\n', start)) >= 0)
   {
-    if (pos > start)
+    if (pos > start && headers)
+      CLog::Log(type, "{}{}", prefix,
+                HttpHeadersLine(std::string_view{buffer}.substr(start, pos - start)));
+    else if (pos > start)
       CLog::Log(type, "{}{}", prefix, buffer.substr(start, pos - start));
     start = pos+1;
   }
