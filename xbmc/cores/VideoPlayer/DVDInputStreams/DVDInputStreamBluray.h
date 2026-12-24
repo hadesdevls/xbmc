@@ -40,6 +40,10 @@ extern "C"
 #define BD_EVENT_MENU_OVERLAY -1
 #define BD_EVENT_MENU_ERROR   -2
 #define BD_EVENT_ENC_ERROR    -3
+// Hades: BD-J presentation timing. pData: const uint32_t*, the newest sequence number libbluray
+// holds after a read (the player stamps it with where the read is); nullptr: the input stream
+// waits inside a read for the BD-J application, release what the picture reached
+#define BD_EVENT_BDJ_PRESENTATION_STAMP -4
 
 #define HDMV_PID_VIDEO            0x1011
 #define HDMV_PID_VIDEO_SS         0x1012
@@ -270,6 +274,19 @@ public:
    */
   void SetBackgroundVisible(bool visible);
 
+  /*!
+   * \brief Hades: BD-J presentation timing (SamuriHL's libbluray patch 13).
+   *
+   * For a BD-J title libbluray holds the notifications its reader produces for the application
+   * (play marks, playitem and chapter changes, end of playlist, the presentation time and the
+   * read position) until the player says the picture got there. After each read the newest
+   * held sequence number goes to the player (BD_EVENT_BDJ_PRESENTATION_STAMP), which stamps it
+   * with the read position and releases it when its clock reaches the stamp. HDMV titles, file
+   * playback and a libbluray without it never hold anything.
+   */
+  void ReleaseBdjEvents(uint32_t seq);
+  void ReleaseAllBdjEvents();
+
   void SaveCurrentState(const CStreamDetails& details) override;
   UpdateState UpdateItemFromSavedStates(CFileItem& item, double time, bool& closed) override;
   void UpdateStack(CFileItem& item) override;
@@ -300,6 +317,12 @@ protected:
   std::atomic<bool> m_hasOverlay{false};
   //! Hades: the HAVi background plane is shown (no playlist open); read by OverlayFlush()
   std::atomic<bool> m_bgVisible{true};
+  //! Hades: BD-J presentation timing is on for this disc (navigation mode)
+  bool m_bdjTiming = false;
+  //! Hades: the last held sequence number handed to the player
+  uint32_t m_bdjStampedSeq = 0;
+  //! Hades: since when Read() waits for the picture to reach what the application waits for
+  std::chrono::steady_clock::time_point m_bdjWaitSince{};
   //! Hades: what was found for the BD-J titles of the disc when it was opened (none without)
   std::optional<KODI::BLURAYJAVA::BdjReport> m_bdjReport;
   //! Hades: a BD-J error of this disc was told to the user
@@ -340,6 +363,12 @@ protected:
   private:
     bool OpenStream(CFileItem &item);
     void SetupPlayerSettings();
+    //! Hades: a BD-J title is playing (presentation timing applies to those alone)
+    bool IsBdjTitle() const { return m_title && m_title->bdj; }
+    //! Hades: hand the newest held sequence number to the player after a read
+    void StampBdjPending();
+    //! Hades: Read() waits for the BD-J application: let the player release what was shown
+    void WaitForBdjPresentation();
     void FreeTitleInfo();
     void FreeClipInfo();
 
