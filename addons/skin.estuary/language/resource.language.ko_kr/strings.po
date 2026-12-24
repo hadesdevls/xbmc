@@ -4174,7 +4174,7 @@ msgstr "HDMI 2.0에서 HDR을 4:2:2 12비트로"
 #: system/settings/settings.xml
 #. Setting help: videoscreen.hadeshdr10tunnel (core #61401)
 msgctxt "#53001"
-msgid "At 3840x2160 and 50 or 60 Hz, HDMI 2.0 does not carry RGB at 10 bits, so the graphics driver sends HDR as YCbCr 4:2:0 at 10 bits (or RGB at 8 bits). With this on, an HDR10, HLG or HDR10+ video goes out as YCbCr 4:2:2 at 12 bits instead, with its HDR metadata as always: the display is told that it receives YCbCr 4:2:2, which HDMI carries at the speed of RGB at 8 bits, and Hades packs the picture in it the way it packs Dolby Vision. The colour of what Hades draws over the video (subtitles, the on-screen display) keeps twice the detail, and the video is carried exactly where the graphics card passes the pixels through unchanged. It is used only where the display says it takes 4:2:2, the driver can send it and nothing else has the output (Intel and AMD graphics), and not where \"Check the Dolby Vision output\" found that the card changes the pixels; anything it cannot take goes out as before, and the log says why. It applies with the next video. Off: HDR always goes out as before."
+msgid "At 3840x2160 and 50 or 60 Hz, HDMI 2.0 does not carry RGB at 10 bits, so the graphics driver sends HDR as YCbCr 4:2:0 at 10 bits (or RGB at 8 bits). Graphics or displays that stop at half that speed (Intel HD and UHD 600 graphics, among others) meet the same limit in films, at 24 Hz. With this on, an HDR10, HLG or HDR10+ video goes out as YCbCr 4:2:2 at 12 bits instead, with its HDR metadata as always: the display is told that it receives YCbCr 4:2:2, which HDMI carries at the speed of RGB at 8 bits, and Hades packs the picture in it the way it packs Dolby Vision. The colour of what Hades draws over the video (subtitles, the on-screen display) keeps twice the detail, and the video is carried exactly where the graphics card passes the pixels through unchanged. It is used only where the display says it takes 4:2:2, the driver can send it and nothing else has the output (Intel and AMD graphics), and not where \"Check the Dolby Vision output\" found that the card changes the pixels; anything it cannot take goes out as before, and the log says why. It applies with the next video. Off: HDR always goes out as before."
 msgstr "3840x2160 50 또는 60 Hz에서 HDMI 2.0은 RGB 10비트를 전송하지 못하므로 그래픽 드라이버가 HDR을 YCbCr 4:2:0 10비트(또는 RGB 8비트)로 보냅니다. 이 설정을 켜면 HDR10, HLG 또는 HDR10+ 비디오가 평소와 같은 HDR 메타데이터와 함께 YCbCr 4:2:2 12비트로 나갑니다. 디스플레이에는 YCbCr 4:2:2를 받는다고 알리며, HDMI는 이를 RGB 8비트와 같은 속도로 전송하고, Hades는 Dolby Vision을 담는 방식으로 화면을 담습니다. 비디오 위에 Hades가 그리는 것(자막, 온스크린 디스플레이)의 색은 두 배의 디테일을 유지하며, 그래픽 카드가 픽셀을 그대로 통과시키는 곳에서는 비디오가 정확하게 전달됩니다. 디스플레이가 4:2:2를 지원한다고 알리고, 드라이버가 보낼 수 있고, 다른 것이 출력을 쓰지 않는 경우(Intel과 AMD 그래픽)에만 사용되며, \"Dolby Vision 출력 확인\"에서 카드가 픽셀을 바꾸는 것으로 확인된 곳에서는 사용되지 않습니다. 처리할 수 없는 것은 전과 같이 나가며 이유는 로그에 기록됩니다. 다음 비디오부터 적용됩니다. 끔: HDR은 항상 전과 같이 나갑니다."
 
 #: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
@@ -4245,8 +4245,8 @@ msgstr "이 Intel 그래픽에서 HDMI로 HDR"
 #: system/settings/settings.xml
 #. Hades: help of setting "videoscreen.hadeshdrgmp" (core #61091)
 msgctxt "#52971"
-msgid "For experts. The HDMI port of this Intel graphics (HD and UHD 6xx) has no packet of its own to tell the TV that a picture is HDR, so Hades sends HDR10 and HLG videos as Dolby Vision to a TV that has Dolby Vision, and in SDR to one that does not. On: they go to the TV as HDR10 and HLG, with the HDR information in another packet of the graphics chip. It has been tried on one TV (an LG OLED, from an HD 630 through a passive DisplayPort to HDMI adapter), where it worked: if HDR videos then look washed out or pale, your TV does not take it, and you turn this off again. Off by default. Takes effect from the next start: Hades asks whether to restart now."
-msgstr "전문가용. 이 Intel 그래픽(HD 및 UHD 6xx)의 HDMI 포트에는 화면이 HDR임을 TV에 알리는 자체 패킷이 없으므로, Hades는 HDR10과 HLG 비디오를 Dolby Vision이 있는 TV에는 Dolby Vision으로, 없는 TV에는 SDR로 보냅니다. 켬: 그래픽 칩의 다른 패킷에 HDR 정보를 담아 HDR10과 HLG로 TV에 보냅니다. TV 한 대(HD 630에서 패시브 DisplayPort-HDMI 어댑터를 통한 LG OLED)에서 시험했으며 동작했습니다. HDR 비디오가 흐리거나 창백해 보이면 TV가 이를 지원하지 않는 것이므로 다시 끄세요. 기본값은 끔입니다. 다음 시작부터 적용됩니다. Hades가 지금 다시 시작할지 묻습니다."
+msgid "The HDMI port of this Intel graphics (HD and UHD 6xx) has no packet of its own to tell the TV that a picture is HDR. On: that information goes in another packet of the graphics chip, and HDR10 and HLG videos reach the TV as HDR. It has worked on the TVs and receivers tried so far. Off: Hades sends them as Dolby Vision to a TV that has Dolby Vision, and in SDR to one that does not. If HDR videos look washed out or pale, turn it off. On by default in a new installation; an installation of before 3.0.1 keeps what it had. Takes effect from the next start: Hades asks whether to restart now."
+msgstr "이 Intel 그래픽(HD 및 UHD 6xx)의 HDMI 포트에는 화면이 HDR임을 TV에 알리는 자체 패킷이 없습니다. 켬: 그 정보를 그래픽 칩의 다른 패킷에 담아 보내므로 HDR10과 HLG 비디오가 HDR로 TV에 전달됩니다. 지금까지 시험한 TV와 리시버에서는 잘 동작했습니다. 끔: Dolby Vision이 있는 TV에는 Dolby Vision으로, 없는 TV에는 SDR로 보냅니다. HDR 비디오가 색이 바래거나 흐리게 보이면 끄세요. 새로 설치하면 기본값은 켬이며, 3.0.1 이전에 설치한 경우에는 기존 설정이 유지됩니다. 다음 시작부터 적용됩니다. Hades가 지금 다시 시작할지 묻습니다."
 
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadesdvdce" (core #61092)
@@ -8054,7 +8054,7 @@ msgstr "블랙 올리기 (Dolby Vision, 가장 정밀하지는 않음)"
 #: system/settings/settings.xml
 #. Setting help of #64204 (core #64105)
 msgctxt "#64205"
-msgid "For experts, and not the most faithful: it changes the picture. With Dolby Vision that your TV maps itself (standard, not Low-Latency): raises the darkest tones of the picture itself before it is sent, by this many steps of its 12-bit signal at black and below it, by less and less above black, and not at all from four times as many steps above black on: everything brighter is sent exactly as the video has it. Black itself and the black bars are raised too. Unlike \"Black adjustment\", it does not depend on the TV applying the trims of the metadata, so it can act on any video; how each TV shows the raised tones has not been measured. One way to set it: raise this in small steps, such as 8, 16 or 32, until the detail near black is back, on a dark scene or on the test patterns \"Dolby Vision black\" (Show test patterns), then lower the TV's brightness until black is black again. 0, the default: the picture as the video has it. Takes effect from the next video."
+msgid "For experts, and not the most faithful: it changes the picture. With Dolby Vision that your TV maps itself (standard, not Low-Latency): raises the darkest tones of the picture itself before it is sent, by up to this many steps of its 12-bit signal just above black, by less and less the brighter they are, and not at all from four times as many steps above black on: everything brighter is sent exactly as the video has it. Black itself and the black bars stay as they are. Unlike \"Black adjustment\", it does not depend on the TV applying the trims of the metadata, so it can act on any video; how each TV shows the raised tones has not been measured. One way to set it: lower the TV's brightness until black is black, then raise this in small steps, such as 8, 16 or 32, until the detail near black is back, on a dark scene or on the test patterns \"Dolby Vision black\" (Show test patterns). 0, the default: the picture as the video has it. Takes effect from the next video."
 msgstr "전문가용이며 가장 정밀하지는 않습니다. 화면을 바꿉니다. TV가 직접 매핑하는 Dolby Vision(Standard, Low-Latency 아님)에서, 전송하기 전에 화면의 가장 어두운 톤을 직접 올립니다. 12비트 신호의 블랙과 그 아래에서 이 단계 수만큼, 블랙 위로 갈수록 점점 적게, 블랙 위 단계 수의 네 배부터는 전혀 올리지 않으며 그보다 밝은 것은 비디오가 가진 그대로 전송됩니다. 블랙 자체와 검은 띠도 올라갑니다. \"블랙 조정\"과 달리 TV가 메타데이터의 트림을 적용하는지에 의존하지 않으므로 모든 비디오에 작용할 수 있습니다. TV마다 올린 톤이 어떻게 보이는지는 측정하지 않았습니다. 설정 방법 하나: 어두운 장면이나 테스트 패턴 \"Dolby Vision 블랙\"(테스트 패턴 표시)에서 블랙 근처의 디테일이 돌아올 때까지 이 값을 8, 16, 32 같은 작은 단계로 올린 다음, 검은색이 다시 검게 보일 때까지 TV의 밝기를 낮추세요. 0(기본값): 비디오가 가진 그대로의 화면입니다. 다음 비디오부터 적용됩니다."
 
 #: xbmc/settings/PictureDefaults.h
@@ -8295,6 +8295,56 @@ msgstr "하이라이트 디테일 추가됨"
 msgctxt "#56882"
 msgid "specks left out"
 msgstr "작은 점 제외됨"
+
+#: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadeshdrrange" (core #64900)
+msgctxt "#56900"
+msgid "Colour range in HDR"
+msgstr "HDR의 색 범위"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadeshdrrange" (core #64901)
+msgctxt "#56901"
+msgid "The range of the colours sent with HDR, where the graphics card sends HDR in RGB. \"Same as SDR\" follows \"Colour range\" in System > Display. Some TVs take the range of HDR in their own way: if blacks look grey, or dark detail is lost, only with HDR, try \"Limited\" or \"Full\" here. Dolby Vision, and HDR that goes out as YCbCr, stay as they are. Applies with the next HDR video."
+msgstr "그래픽 카드가 HDR을 RGB로 보낼 때 함께 보내는 색의 범위입니다. “SDR과 동일”은 시스템 > 디스플레이의 “색 범위”를 따릅니다. 일부 TV는 HDR의 범위를 자체 방식으로 처리합니다. HDR에서만 검은색이 회색으로 보이거나 어두운 부분의 세부가 뭉개지면 여기에서 “제한” 또는 “전체”를 사용해 보세요. Dolby Vision과 YCbCr로 출력되는 HDR은 그대로입니다. 다음 HDR 비디오부터 적용됩니다."
+
+#: system/settings/settings.xml
+#. Hades: value 0 of setting "videoscreen.hadeshdrrange" (core #64902)
+msgctxt "#56902"
+msgid "Same as SDR"
+msgstr "SDR과 동일"
+
+#: system/settings/settings.xml
+#. Hades: value 1 of setting "videoscreen.hadeshdrrange" (core #64903)
+msgctxt "#56903"
+msgid "Full (0-255)"
+msgstr "전체 (0-255)"
+
+#: system/settings/settings.xml
+#. Hades: value 2 of setting "videoscreen.hadeshdrrange" (core #64904)
+msgctxt "#56904"
+msgid "Limited (16-235)"
+msgstr "제한 (16-235)"
+
+#. Hades: the button in the video settings of the player that sends the signal to the display again (core #64905)
+msgctxt "#56905"
+msgid "Send the signal to the display again"
+msgstr "디스플레이에 신호 다시 보내기"
+
+#. Hades: ... and its help (core #64906)
+msgctxt "#56906"
+msgid "Turns the output off for half a second and on again, as if the cable had been unplugged and plugged back. For a TV, a projector or an AV receiver that shows no picture, or a wrong one, after a change of mode. The video waits and goes on where it was. Without a picture to read this on: Ctrl+Shift+L on a keyboard, or hold the green key of the remote while a video plays full screen."
+msgstr "케이블을 뽑았다가 다시 꽂은 것처럼 출력을 0.5초 동안 끄고 다시 켭니다. 모드가 바뀐 뒤 TV, 프로젝터, AV 리시버에 화면이 나오지 않거나 잘못 나올 때 사용합니다. 비디오는 기다렸다가 멈춘 곳에서 이어집니다. 화면이 보이지 않을 때는 키보드에서 Ctrl+Shift+L을 누르거나, 전체 화면 재생 중에 리모컨의 녹색 버튼을 길게 누르세요."
+
+#. Hades: question after an HDR video that went out in SDR for want of "HDR over HDMI on this Intel graphics" (core #64907)
+msgctxt "#56907"
+msgid "Your TV can show HDR, and this video went to it in SDR. Hades can send HDR videos as HDR from this PC. Turn it on? You can turn it off again in Settings > System > HDR."
+msgstr "TV는 HDR을 표시할 수 있지만 이 비디오는 SDR로 전송되었습니다. Hades는 이 PC에서 HDR 비디오를 HDR로 보낼 수 있습니다. 켤까요? 설정 > 시스템 > HDR에서 다시 끌 수 있습니다."
+
+#. Hades: question after the first video that went out as HDR with it (core #64908)
+msgctxt "#56908"
+msgid "This video went to your TV as HDR. If it looked good, there is nothing to do. If its colours looked washed out or pale, HDR can be turned off for this PC, and videos go in SDR again. Turn it off?"
+msgstr "이 비디오는 HDR로 TV에 전송되었습니다. 화면이 괜찮았다면 아무것도 할 필요가 없습니다. 색이 바래거나 흐리게 보였다면 이 PC에서 HDR을 끄고 비디오를 다시 SDR로 보낼 수 있습니다. 끌까요?"
 
 #: system/settings/settings.xml
 #. Hades: label of setting "audiooutput.hadeswakereceiver" (core #65000)
@@ -8561,3 +8611,81 @@ msgstr "이 동영상을 SDR로 다시 전환"
 msgctxt "#64585"
 msgid "Dolby Vision is unavailable for this video on the current display."
 msgstr "현재 디스플레이에서는 이 동영상에 Dolby Vision을 사용할 수 없습니다."
+
+#. Hades: the player information, its heading: an SDR video whose display is told it is HDR10 ("SDR videos in HDR10")
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65750"
+msgid "SDR, sent as HDR10"
+msgstr "SDR, HDR10으로 전송"
+
+#. Hades: the player information, its heading: HDR10 whose light Hades fits to the display
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65751"
+msgid "HDR10, adapted to your TV"
+msgstr "HDR10, 내 TV에 맞춤"
+
+#. Hades: the player information, after the time of the graphics card with this information over the film: "9.8 ms with this panel"
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65752"
+msgid "with this panel"
+msgstr "이 패널 표시 시"
+
+#. Hades: the player information, the name of a row: whether the picture goes out together with its sound
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65753"
+msgid "Picture and sound"
+msgstr "화면과 소리"
+
+#. Hades: the player information, the row "Picture and sound" (#65753): both go out together; the difference follows, as "together (4 ms)"
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65754"
+msgid "together"
+msgstr "일치"
+
+#. Hades: the player information, the row "Picture and sound" (#65753): the picture goes out after its sound; the difference follows, as "picture late (120 ms)"
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65755"
+msgid "picture late"
+msgstr "화면이 늦음"
+
+#. Hades: the player information, the row "Picture and sound" (#65753): the picture goes out before its sound; the difference follows, as "picture early (60 ms)"
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65756"
+msgid "picture early"
+msgstr "화면이 빠름"
+
+#. Hades: the player information, the name of a row: the brightest that the TV says it is, in nits
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65757"
+msgid "Peak it declares"
+msgstr "신고된 최대 밝기"
+
+#. Hades: the player information, the name of a row: the picture that each eye gets of a 3D video
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65758"
+msgid "Each eye"
+msgstr "한쪽 눈"
+
+#. Hades: the player information, the row "Each eye" (#65758), after the size that each eye has in the video, as "1920x2160 (3840x2160 in the video)"
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65759"
+msgid "in the video"
+msgstr "비디오 원본"
+
+#. Hades: the player information, the connection: over how much arrives of the video, where only what it asks for arrives and more could
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65760"
+msgid "Arriving now, with room to spare"
+msgstr "지금 도착, 여유 있음"
+
+#. Hades: the player information, its "?": what the row with the focus is, "Picture and sound" (#65753)
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65761"
+msgid "Whether the picture leaves this device together with its sound. What a TV or a receiver delays either of them is not in it: \"Audio offset\", in the audio settings of the video, makes up for that."
+msgstr "화면이 소리와 함께 이 기기에서 나가는지 보여 줍니다. TV나 리시버에서 둘 중 하나가 지연되는 것은 포함되지 않습니다. 비디오 오디오 설정의 “오디오 싱크”로 이를 보정하세요."
+
+#. Hades: the player information, its "?": what the row with the focus is, "Each eye" (#65758)
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65762"
+msgid "What each eye gets on the screen of a 3D video and, in brackets, what it has in the video. Side by side and top and bottom share the screen between both eyes; frame packing gives each one a whole picture."
+msgstr "3D 비디오에서 한쪽 눈이 화면에서 받는 해상도이며, 괄호 안은 비디오에 담긴 해상도입니다. 좌우 방식과 상하 방식은 화면을 두 눈이 나눠 쓰고, 프레임 패킹은 눈마다 온전한 화면을 보냅니다."

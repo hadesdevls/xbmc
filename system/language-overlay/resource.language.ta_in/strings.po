@@ -9903,6 +9903,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "காணொளி முன்பு இருந்தபடியே உள்ளது."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "இந்த வரிசையை ஏற்ற முடியவில்லை"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "மீண்டும் முயல்கிறது..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "துணை-பயனுக்கு ஒரு கேள்வி உள்ளது"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "துணை-பயனைத் திற"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "துணை-பயன்களின் வரிசைகள்"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "திரைப்படங்கள், தொலைக்காட்சி நிகழ்ச்சிகள், காணொளிகள் ஆகியவற்றில் உங்கள் காணொளி துணை-பயன்களின் பட்டியல்கள்: புதியவை, பிரபலமானவை, வகைகள்... நீங்கள் தேர்ந்தெடுக்கும் வரை எதுவும் மாறாது."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "வரிசைகளைச் சேர்"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "தேடலைச் சேர்"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "இவை அனைத்தும், கட்டங்களாக"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "இங்குள்ள அனைத்தும்"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "துணை-பயனைத் தேர்க."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "ஒரு வரியில் என்ன உள்ளது என்று பார்க்க அதன் மேல் OK அழுத்தவும். நீங்கள் குறியிடுவது முகப்பில் தோன்றும்."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "எதைத் தேடுவது என்று கேட்கும்"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "இவற்றை எங்கே பார்க்க விரும்புகிறீர்கள்?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "பட்டியலில் அதற்கென உள்ள தனி உள்ளீட்டில்: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "முகப்பின் வரிசைகளைத் தேர்ந்தெடு"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "முகப்பின் வரிசைகளைத் திருத்து"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "{0:s} எங்கே செல்ல வேண்டும்?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "அங்கே இனி இடமில்லை. இன்னொன்றைச் சேர்க்க ஒரு வரிசையை நீக்கவும்."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "ஒவ்வொன்றும் அதன் பிரிவில்: திரைப்படங்கள், தொலைக்காட்சி நிகழ்ச்சிகள் அல்லது காணொளிகள்"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "வேறு இடத்தில் வை"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "நகர்த்த மேலே அல்லது கீழே அழுத்தவும், அங்கேயே விட OK அழுத்தவும்."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "ஒரு வரிசையைத் தேர்ந்தெடுத்து அதை நகர்த்தவும், பெயர் அல்லது இடத்தை மாற்றவும், அல்லது நீக்கவும்."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "இன்னும் காணொளி துணை-பயன்கள் எதுவும் இல்லை. ஒன்றை நிறுவினால், அதன் பட்டியல்கள் இங்கே இருக்கலாம்."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "நீங்கள் செய்த மாற்றங்களை வைத்துக்கொள்ள வேண்டுமா?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "இருந்தபடியே விடு"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "துணை-பயனிடம் கேட்கிறது..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "முகப்பில் காட்டு"
@@ -9922,10 +10030,6 @@ msgstr "Hades தேடலில் பயன்படுத்துவதை �
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "இக்கோப்புறையைப் பயன்படுத்து"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "ஒரு துணை-பயனின் கோப்புறையை முகப்பில் காட்டு"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -11226,10 +11330,6 @@ msgstr "இது வேலை செய்கிறது. உங்களு�
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "இது இன்னும் பயன்பாட்டில் உள்ளது, அகற்றப்படவில்லை"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "முகப்பிலும் Hades தேடலிலும் {0:d} கோப்புறைகளுக்கு இடம் உள்ளது. இன்னொன்றைச் சேர்க்க ஒன்றை நீக்கவும்."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

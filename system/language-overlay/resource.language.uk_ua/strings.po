@@ -363,6 +363,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Відео таке саме, як раніше."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "Цей ряд не вдалося завантажити"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "Ще одна спроба..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "Додаток має запитання"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "Відкрити додаток"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "Ряди з додатків"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "Списки ваших відеододатків у розділах «Фільми», «Серіали» та «Відео»: новинки, найпопулярніше, жанри... Нічого не зміниться, доки ви не виберете."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "Додати ряди"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "Додати пошук"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "Усі ці пункти плитками"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "Усе, що тут є"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "Виберіть додаток."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "Натисніть OK на рядку, щоб побачити, що в ньому. Позначене з’явиться на головному екрані."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "Запитує, що шукати"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "Де ви хочете їх бачити?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "В окремому пункті меню: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "Вибрати ряди головного екрана"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "Змінити ряди головного екрана"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "Куди розмістити {0:s}?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "Там більше немає місця. Приберіть один ряд, щоб додати інший."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "Кожен у свій розділ: «Фільми», «Серіали» чи «Відео»"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "Перемістити в інше місце"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "Натискайте вгору чи вниз, щоб пересунути, та OK, щоб залишити на місці."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "Виберіть ряд, щоб пересунути його, змінити назву чи місце або прибрати."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "Відеододатків ще немає. Коли ви встановите якийсь, його списки можуть бути тут."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "Зберегти зміни?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "Залишити, як було"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "Запит до додатка..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "На головний екран"
@@ -382,10 +490,6 @@ msgstr "Не використовувати в пошуку Hades"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "Вибрати цю теку"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "Показати теку додатка на головному екрані"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -1686,10 +1790,6 @@ msgstr "Працює. Зберегти короткий звіт, щоб піз�
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Пристрій ще використовується, тому його не вилучено"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "На головному екрані та в пошуку Hades є місце для {0:d} тек. Видаліть одну, щоб додати іншу."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

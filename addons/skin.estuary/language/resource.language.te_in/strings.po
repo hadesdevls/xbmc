@@ -4186,7 +4186,7 @@ msgstr "HDMI 2.0లో 12 బిట్‌ల వద్ద 4:2:2లో HDR"
 #: system/settings/settings.xml
 #. Setting help: videoscreen.hadeshdr10tunnel (core #61401)
 msgctxt "#53001"
-msgid "At 3840x2160 and 50 or 60 Hz, HDMI 2.0 does not carry RGB at 10 bits, so the graphics driver sends HDR as YCbCr 4:2:0 at 10 bits (or RGB at 8 bits). With this on, an HDR10, HLG or HDR10+ video goes out as YCbCr 4:2:2 at 12 bits instead, with its HDR metadata as always: the display is told that it receives YCbCr 4:2:2, which HDMI carries at the speed of RGB at 8 bits, and Hades packs the picture in it the way it packs Dolby Vision. The colour of what Hades draws over the video (subtitles, the on-screen display) keeps twice the detail, and the video is carried exactly where the graphics card passes the pixels through unchanged. It is used only where the display says it takes 4:2:2, the driver can send it and nothing else has the output (Intel and AMD graphics), and not where \"Check the Dolby Vision output\" found that the card changes the pixels; anything it cannot take goes out as before, and the log says why. It applies with the next video. Off: HDR always goes out as before."
+msgid "At 3840x2160 and 50 or 60 Hz, HDMI 2.0 does not carry RGB at 10 bits, so the graphics driver sends HDR as YCbCr 4:2:0 at 10 bits (or RGB at 8 bits). Graphics or displays that stop at half that speed (Intel HD and UHD 600 graphics, among others) meet the same limit in films, at 24 Hz. With this on, an HDR10, HLG or HDR10+ video goes out as YCbCr 4:2:2 at 12 bits instead, with its HDR metadata as always: the display is told that it receives YCbCr 4:2:2, which HDMI carries at the speed of RGB at 8 bits, and Hades packs the picture in it the way it packs Dolby Vision. The colour of what Hades draws over the video (subtitles, the on-screen display) keeps twice the detail, and the video is carried exactly where the graphics card passes the pixels through unchanged. It is used only where the display says it takes 4:2:2, the driver can send it and nothing else has the output (Intel and AMD graphics), and not where \"Check the Dolby Vision output\" found that the card changes the pixels; anything it cannot take goes out as before, and the log says why. It applies with the next video. Off: HDR always goes out as before."
 msgstr "3840x2160 మరియు 50 లేదా 60 Hz వద్ద, HDMI 2.0 10 బిట్‌ల వద్ద RGBని మోయదు, కాబట్టి గ్రాఫిక్స్ డ్రైవర్ HDRను 10 బిట్‌ల వద్ద YCbCr 4:2:0గా (లేదా 8 బిట్‌ల వద్ద RGBగా) పంపుతుంది. ఇది ఆన్‌లో ఉంటే, HDR10, HLG లేదా HDR10+ వీడియో బదులు 12 బిట్‌ల వద్ద YCbCr 4:2:2గా వెళ్తుంది, దాని HDR మెటాడేటాతో ఎప్పటిలాగే: డిస్‌ప్లేకు తాను YCbCr 4:2:2 అందుకుంటున్నానని చెప్పబడుతుంది, దాన్ని HDMI 8 బిట్‌ల వద్ద RGB వేగంతో మోస్తుంది, మరియు Hades Dolby Visionను ప్యాక్ చేసే విధంగానే చిత్రాన్ని అందులో ప్యాక్ చేస్తుంది. వీడియోపై Hades గీసే దాని రంగు (ఉపశీర్షికలు, తెరపై ప్రదర్శన) రెట్టింపు వివరాలను ఉంచుతుంది, మరియు గ్రాఫిక్స్ కార్డ్ పిక్సెల్‌లను మార్చకుండా పంపే చోట వీడియో ఖచ్చితంగా మోయబడుతుంది. డిస్‌ప్లే 4:2:2 తీసుకుంటుందని చెప్పిన, డ్రైవర్ దాన్ని పంపగల, మరియు అవుట్‌పుట్‌ను మరేదీ ఉపయోగించని చోట (Intel మరియు AMD గ్రాఫిక్స్) మాత్రమే ఇది ఉపయోగించబడుతుంది, మరియు \"Dolby Vision అవుట్‌పుట్‌ను తనిఖీ చేయి\" కార్డ్ పిక్సెల్‌లను మారుస్తుందని కనుగొన్న చోట కాదు; అది తీసుకోలేనిదేదైనా ముందులాగే వెళ్తుంది, మరియు లాగ్ ఎందుకో చెబుతుంది. ఇది తర్వాతి వీడియోతో వర్తిస్తుంది. ఆఫ్: HDR ఎల్లప్పుడూ ముందులాగే వెళ్తుంది."
 
 #: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
@@ -4257,8 +4257,8 @@ msgstr "ఈ Intel గ్రాఫిక్స్‌లో HDMI ద్వార�
 #: system/settings/settings.xml
 #. Hades: help of setting "videoscreen.hadeshdrgmp" (core #61091)
 msgctxt "#52971"
-msgid "For experts. The HDMI port of this Intel graphics (HD and UHD 6xx) has no packet of its own to tell the TV that a picture is HDR, so Hades sends HDR10 and HLG videos as Dolby Vision to a TV that has Dolby Vision, and in SDR to one that does not. On: they go to the TV as HDR10 and HLG, with the HDR information in another packet of the graphics chip. It has been tried on one TV (an LG OLED, from an HD 630 through a passive DisplayPort to HDMI adapter), where it worked: if HDR videos then look washed out or pale, your TV does not take it, and you turn this off again. Off by default. Takes effect from the next start: Hades asks whether to restart now."
-msgstr "నిపుణుల కోసం. ఈ Intel గ్రాఫిక్స్ (HD మరియు UHD 6xx) యొక్క HDMI పోర్ట్‌కు చిత్రం HDR అని టీవీకి చెప్పడానికి సొంత ప్యాకెట్ లేదు, కాబట్టి Hades HDR10 మరియు HLG వీడియోలను Dolby Vision ఉన్న టీవీకి Dolby Visionగా, లేని టీవీకి SDRలో పంపుతుంది. ఆన్: అవి గ్రాఫిక్స్ చిప్ యొక్క మరో ప్యాకెట్‌లో HDR సమాచారంతో HDR10 మరియు HLGగా టీవీకి వెళ్తాయి. ఇది ఒక టీవీలో (LG OLED, HD 630 నుండి పాసివ్ DisplayPort నుండి HDMI అడాప్టర్ ద్వారా) ప్రయత్నించబడింది, అక్కడ పనిచేసింది: HDR వీడియోలు అప్పుడు మసకబారినట్లు లేదా లేతగా కనిపిస్తే, మీ టీవీ దీన్ని తీసుకోదు, మరియు మీరు దీన్ని మళ్లీ ఆఫ్ చేస్తారు. డిఫాల్ట్‌గా ఆఫ్. తర్వాతి ప్రారంభం నుండి అమలులోకి వస్తుంది: ఇప్పుడు రీస్టార్ట్ చేయాలా అని Hades అడుగుతుంది."
+msgid "The HDMI port of this Intel graphics (HD and UHD 6xx) has no packet of its own to tell the TV that a picture is HDR. On: that information goes in another packet of the graphics chip, and HDR10 and HLG videos reach the TV as HDR. It has worked on the TVs and receivers tried so far. Off: Hades sends them as Dolby Vision to a TV that has Dolby Vision, and in SDR to one that does not. If HDR videos look washed out or pale, turn it off. On by default in a new installation; an installation of before 3.0.1 keeps what it had. Takes effect from the next start: Hades asks whether to restart now."
+msgstr "ఈ Intel గ్రాఫిక్స్ (HD మరియు UHD 6xx) యొక్క HDMI పోర్ట్‌కు చిత్రం HDR అని టీవీకి చెప్పడానికి సొంత ప్యాకెట్ లేదు. ఆన్: ఆ సమాచారం గ్రాఫిక్స్ చిప్ యొక్క మరో ప్యాకెట్‌లో వెళ్తుంది, HDR10 మరియు HLG వీడియోలు టీవీకి HDRగా చేరతాయి. ఇప్పటివరకు ప్రయత్నించిన టీవీలు, రిసీవర్లలో ఇది పనిచేసింది. ఆఫ్: Dolby Vision ఉన్న టీవీకి Hades వాటిని Dolby Visionగా, అది లేని టీవీకి SDRలో పంపుతుంది. HDR వీడియోలు మసకబారినట్లు లేదా వెలిసినట్లు కనిపిస్తే, దీన్ని ఆఫ్ చేయండి. కొత్త ఇన్‌స్టాలేషన్‌లో డిఫాల్ట్‌గా ఆన్; 3.0.1 కంటే ముందటి ఇన్‌స్టాలేషన్ తనకున్న అమరికనే ఉంచుకుంటుంది. తర్వాతి ప్రారంభం నుండి అమలులోకి వస్తుంది: ఇప్పుడు రీస్టార్ట్ చేయాలా అని Hades అడుగుతుంది."
 
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadesdvdce" (core #61092)
@@ -8066,7 +8066,7 @@ msgstr "నలుపును పైకి లేపు (Dolby Vision, అత్
 #: system/settings/settings.xml
 #. Setting help of #64204 (core #64105)
 msgctxt "#64205"
-msgid "For experts, and not the most faithful: it changes the picture. With Dolby Vision that your TV maps itself (standard, not Low-Latency): raises the darkest tones of the picture itself before it is sent, by this many steps of its 12-bit signal at black and below it, by less and less above black, and not at all from four times as many steps above black on: everything brighter is sent exactly as the video has it. Black itself and the black bars are raised too. Unlike \"Black adjustment\", it does not depend on the TV applying the trims of the metadata, so it can act on any video; how each TV shows the raised tones has not been measured. One way to set it: raise this in small steps, such as 8, 16 or 32, until the detail near black is back, on a dark scene or on the test patterns \"Dolby Vision black\" (Show test patterns), then lower the TV's brightness until black is black again. 0, the default: the picture as the video has it. Takes effect from the next video."
+msgid "For experts, and not the most faithful: it changes the picture. With Dolby Vision that your TV maps itself (standard, not Low-Latency): raises the darkest tones of the picture itself before it is sent, by up to this many steps of its 12-bit signal just above black, by less and less the brighter they are, and not at all from four times as many steps above black on: everything brighter is sent exactly as the video has it. Black itself and the black bars stay as they are. Unlike \"Black adjustment\", it does not depend on the TV applying the trims of the metadata, so it can act on any video; how each TV shows the raised tones has not been measured. One way to set it: lower the TV's brightness until black is black, then raise this in small steps, such as 8, 16 or 32, until the detail near black is back, on a dark scene or on the test patterns \"Dolby Vision black\" (Show test patterns). 0, the default: the picture as the video has it. Takes effect from the next video."
 msgstr "నిపుణుల కోసం, మరియు అత్యంత నమ్మకమైనది కాదు: ఇది చిత్రాన్ని మారుస్తుంది. మీ టీవీ స్వయంగా మ్యాప్ చేసే Dolby Visionతో (standard, Low-Latency కాదు): చిత్రం యొక్క అత్యంత ముదురు టోన్లను పంపే ముందే, నలుపు వద్ద మరియు దాని కింద దాని 12-బిట్ సిగ్నల్ యొక్క ఇన్ని మెట్లు, నలుపు పైన తక్కువ తక్కువగా, మరియు నలుపు పైన నాలుగు రెట్ల మెట్ల నుండి అస్సలు కాదు, పైకి లేపుతుంది: దానికంటే ప్రకాశవంతమైనది వీడియోలో ఉన్నట్లే పంపబడుతుంది. నలుపు మరియు నల్ల పట్టీలు కూడా పైకి లేపబడతాయి. \"నలుపు సర్దుబాటు (Dolby Vision)\" లాగా కాకుండా, ఇది టీవీ మెటాడేటా ట్రిమ్‌లను వర్తింపజేయడంపై ఆధారపడదు, కాబట్టి ఏ వీడియోపైనైనా పనిచేయగలదు; ప్రతి టీవీ పైకి లేపిన టోన్లను ఎలా చూపుతుందో కొలవబడలేదు. దీన్ని సెట్ చేయడానికి ఒక మార్గం: నలుపు దగ్గరి వివరాలు తిరిగి వచ్చే వరకు, ముదురు సన్నివేశంలో లేదా \"Dolby Vision నలుపు\" టెస్ట్ ప్యాటర్న్‌లలో (టెస్ట్ ప్యాటర్న్‌లను చూపించు), దీన్ని 8, 16 లేదా 32 వంటి చిన్న మెట్లలో పెంచండి, ఆపై నలుపు మళ్లీ నలుపుగా అయ్యే వరకు టీవీ ప్రకాశాన్ని తగ్గించండి. 0, డిఫాల్ట్: వీడియోలో ఉన్నట్లే చిత్రం. తర్వాతి వీడియో నుండి అమలులోకి వస్తుంది."
 
 #: xbmc/settings/PictureDefaults.h
@@ -8309,6 +8309,56 @@ msgid "specks left out"
 msgstr "చుక్కలు వదిలివేయబడ్డాయి"
 
 #: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadeshdrrange" (core #64900)
+msgctxt "#56900"
+msgid "Colour range in HDR"
+msgstr "HDRలో రంగు పరిధి"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadeshdrrange" (core #64901)
+msgctxt "#56901"
+msgid "The range of the colours sent with HDR, where the graphics card sends HDR in RGB. \"Same as SDR\" follows \"Colour range\" in System > Display. Some TVs take the range of HDR in their own way: if blacks look grey, or dark detail is lost, only with HDR, try \"Limited\" or \"Full\" here. Dolby Vision, and HDR that goes out as YCbCr, stay as they are. Applies with the next HDR video."
+msgstr "గ్రాఫిక్స్ కార్డ్ HDRను RGBలో పంపేటప్పుడు, HDRతో పంపే రంగుల పరిధి. “SDR లాగానే” అనేది సిస్టమ్ > డిస్‌ప్లేలోని “రంగు పరిధి”ని అనుసరిస్తుంది. కొన్ని టీవీలు HDR పరిధిని తమదైన రీతిలో తీసుకుంటాయి: కేవలం HDRలోనే నలుపు బూడిదరంగుగా కనిపిస్తే, లేదా చీకటి భాగాల వివరాలు పోతే, ఇక్కడ “పరిమిత” లేదా “పూర్తి” ప్రయత్నించండి. Dolby Vision, అలాగే YCbCrగా వెళ్లే HDR, ఉన్నట్లే ఉంటాయి. తర్వాతి HDR వీడియో నుండి వర్తిస్తుంది."
+
+#: system/settings/settings.xml
+#. Hades: value 0 of setting "videoscreen.hadeshdrrange" (core #64902)
+msgctxt "#56902"
+msgid "Same as SDR"
+msgstr "SDR లాగానే"
+
+#: system/settings/settings.xml
+#. Hades: value 1 of setting "videoscreen.hadeshdrrange" (core #64903)
+msgctxt "#56903"
+msgid "Full (0-255)"
+msgstr "పూర్తి (0-255)"
+
+#: system/settings/settings.xml
+#. Hades: value 2 of setting "videoscreen.hadeshdrrange" (core #64904)
+msgctxt "#56904"
+msgid "Limited (16-235)"
+msgstr "పరిమిత (16-235)"
+
+#. Hades: the button in the video settings of the player that sends the signal to the display again (core #64905)
+msgctxt "#56905"
+msgid "Send the signal to the display again"
+msgstr "డిస్‌ప్లేకు సిగ్నల్ మళ్లీ పంపు"
+
+#. Hades: ... and its help (core #64906)
+msgctxt "#56906"
+msgid "Turns the output off for half a second and on again, as if the cable had been unplugged and plugged back. For a TV, a projector or an AV receiver that shows no picture, or a wrong one, after a change of mode. The video waits and goes on where it was. Without a picture to read this on: Ctrl+Shift+L on a keyboard, or hold the green key of the remote while a video plays full screen."
+msgstr "కేబుల్ తీసి మళ్లీ పెట్టినట్లుగా, అవుట్‌పుట్‌ను అర సెకను ఆఫ్ చేసి మళ్లీ ఆన్ చేస్తుంది. మోడ్ మారాక చిత్రమే చూపని, లేదా తప్పుగా చూపే టీవీ, ప్రొజెక్టర్ లేదా AV రిసీవర్ కోసం. వీడియో ఆగి ఉండి, ఉన్న చోటు నుండే కొనసాగుతుంది. దీన్ని చదవడానికి చిత్రమే లేకపోతే: కీబోర్డ్‌పై Ctrl+Shift+L నొక్కండి, లేదా వీడియో పూర్తి తెరపై ప్లే అవుతున్నప్పుడు రిమోట్‌లోని ఆకుపచ్చ బటన్‌ను నొక్కి పట్టుకోండి."
+
+#. Hades: question after an HDR video that went out in SDR for want of "HDR over HDMI on this Intel graphics" (core #64907)
+msgctxt "#56907"
+msgid "Your TV can show HDR, and this video went to it in SDR. Hades can send HDR videos as HDR from this PC. Turn it on? You can turn it off again in Settings > System > HDR."
+msgstr "మీ టీవీ HDR చూపగలదు, కానీ ఈ వీడియో దానికి SDRలో వెళ్లింది. ఈ PC నుండి Hades HDR వీడియోలను HDRగా పంపగలదు. దీన్ని ఆన్ చేయాలా? అమరికలు > సిస్టమ్ > HDRలో మళ్లీ ఆఫ్ చేయవచ్చు."
+
+#. Hades: question after the first video that went out as HDR with it (core #64908)
+msgctxt "#56908"
+msgid "This video went to your TV as HDR. If it looked good, there is nothing to do. If its colours looked washed out or pale, HDR can be turned off for this PC, and videos go in SDR again. Turn it off?"
+msgstr "ఈ వీడియో మీ టీవీకి HDRగా వెళ్లింది. అది బాగా కనిపించి ఉంటే, ఏమీ చేయనవసరం లేదు. దాని రంగులు మసకబారినట్లు లేదా వెలిసినట్లు కనిపించి ఉంటే, ఈ PCకి HDRను ఆఫ్ చేయవచ్చు, వీడియోలు మళ్లీ SDRలో వెళ్తాయి. ఆఫ్ చేయాలా?"
+
+#: system/settings/settings.xml
 #. Hades: label of setting "audiooutput.hadeswakereceiver" (core #65000)
 msgctxt "#57000"
 msgid "Wake the receiver before the first sound (test)"
@@ -8525,3 +8575,81 @@ msgstr "ఈ వీడియోకు తిరిగి SDR వాడండి"
 msgctxt "#64585"
 msgid "Dolby Vision is unavailable for this video on the current display."
 msgstr "ప్రస్తుత డిస్‌ప్లేలో ఈ వీడియోకు Dolby Vision అందుబాటులో లేదు."
+
+#. Hades: the player information, its heading: an SDR video whose display is told it is HDR10 ("SDR videos in HDR10")
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65750"
+msgid "SDR, sent as HDR10"
+msgstr "SDR, HDR10గా పంపినది"
+
+#. Hades: the player information, its heading: HDR10 whose light Hades fits to the display
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65751"
+msgid "HDR10, adapted to your TV"
+msgstr "HDR10, మీ టీవీకి అనుకూలించబడింది"
+
+#. Hades: the player information, after the time of the graphics card with this information over the film: "9.8 ms with this panel"
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65752"
+msgid "with this panel"
+msgstr "ఈ ప్యానెల్‌తో"
+
+#. Hades: the player information, the name of a row: whether the picture goes out together with its sound
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65753"
+msgid "Picture and sound"
+msgstr "చిత్రం మరియు శబ్దం"
+
+#. Hades: the player information, the row "Picture and sound" (#65753): both go out together; the difference follows, as "together (4 ms)"
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65754"
+msgid "together"
+msgstr "ఒకేసారి"
+
+#. Hades: the player information, the row "Picture and sound" (#65753): the picture goes out after its sound; the difference follows, as "picture late (120 ms)"
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65755"
+msgid "picture late"
+msgstr "చిత్రం ఆలస్యం"
+
+#. Hades: the player information, the row "Picture and sound" (#65753): the picture goes out before its sound; the difference follows, as "picture early (60 ms)"
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65756"
+msgid "picture early"
+msgstr "చిత్రం ముందుగా"
+
+#. Hades: the player information, the name of a row: the brightest that the TV says it is, in nits
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65757"
+msgid "Peak it declares"
+msgstr "ప్రకటించే గరిష్ఠ ప్రకాశం"
+
+#. Hades: the player information, the name of a row: the picture that each eye gets of a 3D video
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65758"
+msgid "Each eye"
+msgstr "ప్రతి కన్ను"
+
+#. Hades: the player information, the row "Each eye" (#65758), after the size that each eye has in the video, as "1920x2160 (3840x2160 in the video)"
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65759"
+msgid "in the video"
+msgstr "వీడియోలో"
+
+#. Hades: the player information, the connection: over how much arrives of the video, where only what it asks for arrives and more could
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65760"
+msgid "Arriving now, with room to spare"
+msgstr "ఇప్పుడు వస్తోంది, ఇంకా వెసులుబాటు ఉంది"
+
+#. Hades: the player information, its "?": what the row with the focus is, "Picture and sound" (#65753)
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65761"
+msgid "Whether the picture leaves this device together with its sound. What a TV or a receiver delays either of them is not in it: \"Audio offset\", in the audio settings of the video, makes up for that."
+msgstr "చిత్రం దాని శబ్దంతో కలిసి ఈ పరికరం నుండి బయటకు వెళ్తుందా అనేది. టీవీ లేదా రిసీవర్ వీటిలో దేన్నైనా ఆలస్యం చేసేది ఇందులో ఉండదు: వీడియో ఆడియో అమరికలలోని “ఆడియో ఆఫ్సెట్” దాన్ని సరిచేస్తుంది."
+
+#. Hades: the player information, its "?": what the row with the focus is, "Each eye" (#65758)
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65762"
+msgid "What each eye gets on the screen of a 3D video and, in brackets, what it has in the video. Side by side and top and bottom share the screen between both eyes; frame packing gives each one a whole picture."
+msgstr "3D వీడియోలో ప్రతి కంటికి తెరపై లభించేది, అలాగే బ్రాకెట్లలో వీడియోలో దానికి ఉన్నది. ప్రక్క ప్రక్కన మరియు పైన-కింద పద్ధతులు తెరను రెండు కళ్లకు పంచుతాయి; ఫ్రేమ్ ప్యాకింగ్ ప్రతి కంటికి పూర్తి చిత్రాన్ని ఇస్తుంది."

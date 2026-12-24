@@ -17359,6 +17359,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "వీడియో మునుపటిలాగే ఉంది."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "ఈ వరుస లోడ్ కాలేదు"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "మళ్లీ ప్రయత్నిస్తోంది..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "యాడ్-ఆన్‌కు ఒక ప్రశ్న ఉంది"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "యాడ్-ఆన్‌ను తెరువు"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "యాడ్-ఆన్‌ల నుండి వరుసలు"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "చిత్రాలు, టీవీ షోలు, దృశ్యకాలలో మీ వీడియో యాడ్-ఆన్‌ల జాబితాలు: కొత్తవి, అత్యంత ప్రజాదరణ పొందినవి, శైలులు... మీరు ఎంచుకునే వరకు ఏమీ మారదు."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "వరుసలు జోడించు"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "శోధన జోడించు"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "ఇవన్నీ, టైల్స్‌గా"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "ఇక్కడ ఉన్నవన్నీ"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "ఒక యాడ్-ఆన్‌ను ఎంచుకోండి."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "ఒక పంక్తిలో ఏముందో చూడటానికి దానిపై OK నొక్కండి. మీరు టిక్ చేసేవి హోమ్‌లో కనిపిస్తాయి."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "ఏమి శోధించాలో అడుగుతుంది"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "వాటిని ఎక్కడ చూడాలనుకుంటున్నారు?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "మెనూలో దానికంటూ ఉన్న ప్రత్యేక అంశంలో: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "హోమ్ వరుసలను ఎంచుకో"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "హోమ్ వరుసలను సవరించు"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "{0:s} ఎక్కడికి వెళ్లాలి?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "అక్కడ ఇక చోటు లేదు. మరొకటి జోడించడానికి ఒక వరుసను తీసివేయండి."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "ప్రతిదీ దాని విభాగంలో: చిత్రాలు, టీవీ షోలు లేదా దృశ్యకాలు"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "వేరే చోట పెట్టు"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "దాన్ని కదపడానికి పైకి లేదా కిందకు నొక్కండి, అక్కడే ఉంచడానికి OK నొక్కండి."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "ఒక వరుసను ఎంచుకుని దాన్ని కదపండి, దాని పేరు లేదా స్థానం మార్చండి, లేదా తీసివేయండి."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "ఇంకా వీడియో యాడ్-ఆన్‌లు ఏవీ లేవు. మీరు ఒకటి ఇన్‌స్టాల్ చేస్తే, దాని జాబితాలు ఇక్కడ ఉండవచ్చు."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "మీరు చేసిన మార్పులను ఉంచాలనుకుంటున్నారా?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "ఉన్నట్లే వదిలేయి"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "యాడ్-ఆన్‌ను అడుగుతోంది..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "హోమ్‌లో చూపించు"
@@ -17378,10 +17486,6 @@ msgstr "Hades శోధనలో వాడటం ఆపు"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "ఈ ఫోల్డర్‌ను వాడు"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "యాడ్-ఆన్ ఫోల్డర్‌ను హోమ్‌లో చూపించు"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -18682,10 +18786,6 @@ msgstr "ఇది పనిచేస్తోంది. భవిష్యత్
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "ఇది ఇంకా వాడుకలో ఉంది, తొలగించబడలేదు"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "హోమ్‌లోనూ Hades శోధనలోనూ {0:d} ఫోల్డర్‌లకు చోటు ఉంది. మరొకటి జోడించడానికి ఒకదాన్ని తీసివేయండి."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

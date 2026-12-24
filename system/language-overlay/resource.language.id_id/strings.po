@@ -1183,6 +1183,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Video seperti sebelumnya."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "Baris ini tidak dapat dimuat"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "Mencoba lagi..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "Pengaya punya pertanyaan"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "Buka pengaya"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "Baris dari pengaya"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "Daftar dari pengaya video Anda di Film, Acara TV, dan Video: yang terbaru, yang terpopuler, genre... Tidak ada yang berubah sampai Anda memilih."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "Tambah baris"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "Tambah pencarian"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "Semuanya, sebagai ubin"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "Semua yang ada di sini"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "Pilih pengaya."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "Tekan OK pada satu baris untuk melihat isinya. Yang Anda centang muncul di Rumah."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "Menanyakan apa yang dicari"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "Di mana Anda ingin melihatnya?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "Di entri tersendiri pada menu: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "Pilih baris di Rumah"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "Edit baris di Rumah"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "{0:s} ditaruh di mana?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "Sudah tidak ada tempat di sana. Hapus satu baris untuk menambah yang lain."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "Masing-masing di bagiannya: Film, Acara TV, atau Video"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "Taruh di tempat lain"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "Tekan atas atau bawah untuk memindahkan, dan OK untuk menaruhnya di sana."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "Pilih baris untuk memindahkan, mengubah nama atau tempatnya, atau menghapusnya."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "Belum ada pengaya video. Setelah Anda memasangnya, daftarnya bisa ada di sini."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "Ingin menyimpan perubahan Anda?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "Biarkan seperti semula"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "Bertanya ke pengaya..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "Tampilkan di Rumah"
@@ -1202,10 +1310,6 @@ msgstr "Berhenti gunakan di pencarian Hades"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "Gunakan folder ini"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "Tampilkan folder pengaya di Rumah"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -2506,10 +2610,6 @@ msgstr "Berhasil. Apakah Anda ingin menyimpan laporan singkat, agar versi LibreE
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Masih digunakan dan tidak dilepas"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "Ada tempat untuk {0:d} folder di Rumah dan di pencarian Hades. Hapus satu untuk menambah yang lain."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

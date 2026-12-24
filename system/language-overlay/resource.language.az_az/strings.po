@@ -17059,6 +17059,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Video əvvəlki kimidir."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "Bu sıranı yükləmək mümkün olmadı"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "Yenidən cəhd edilir..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "Əlavənin sualı var"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "Əlavəni aç"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "Əlavələrdən sıralar"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "Video əlavələrinizin Filmlər, TV shows və Videolar siyahıları: ən yenilər, ən məşhurlar, janrlar... Siz seçməyincə heç nə dəyişmir."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "Sıra əlavə et"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "Axtarış əlavə et"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "Hamısı xanalar şəklində"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "Buradakı hər şey"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "Bir əlavə seçin."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "İçində nə olduğunu görmək üçün sətirdə OK düyməsini basın. İşarələdikləriniz Əsas ekranda görünəcək."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "Nə axtarılacağını soruşur"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "Onları harada görmək istəyirsiniz?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "Menyuda ayrıca bənddə: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "Əsas ekranın sıralarını seç"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "Əsas ekranın sıralarını dəyiş"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "{0:s} hara qoyulsun?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "Orada artıq yer yoxdur. Yenisini əlavə etmək üçün bir sıranı silin."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "Hər biri öz bölməsinə: Filmlər, TV shows və ya Videolar"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "Başqa yerə qoy"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "Köçürmək üçün yuxarı və ya aşağı, orada saxlamaq üçün OK basın."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "Köçürmək, adını və ya yerini dəyişmək, yaxud silmək üçün bir sıra seçin."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "Hələ video əlavə yoxdur. Birini quraşdırdıqda onun siyahıları burada ola bilər."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "Etdiyiniz dəyişikliklər saxlanılsın?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "Əvvəlki kimi saxla"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "Əlavədən soruşulur..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "Əsas ekranda göstər"
@@ -17078,10 +17186,6 @@ msgstr "Hades axtarışında istifadəni dayandır"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "Bu qovluqdan istifadə et"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "Əsas ekranda bir əlavənin qovluğunu göstər"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -18382,10 +18486,6 @@ msgstr "İşləyir. LibreELEC Hades-in gələcək versiyası sizinki kimi disple
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Hələ istifadə olunur və çıxarılmadı"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "Əsas ekranda və Hades axtarışında {0:d} qovluq üçün yer var. Başqasını əlavə etmək üçün birini silin."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

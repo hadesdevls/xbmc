@@ -679,6 +679,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Video on nagu enne."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "Seda rida ei saanud laadida"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "Proovin uuesti..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "Lisamoodulil on küsimus"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "Ava lisamoodul"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "Lisamoodulite read"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "Sinu videolisamoodulite loendid jaotistes Filmid, Sarjad ja Videod: uusimad, populaarseimad, žanrid... Midagi ei muutu enne, kui valid."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "Lisa ridu"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "Lisa otsing"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "Kõik need paanidena"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "Kõik, mis siin on"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "Vali lisamoodul."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "Vajuta real OK, et näha, mis seal on. Märgitu ilmub avalehele."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "Küsib, mida otsida"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "Kus sa neid näha tahad?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "Omaette kirjena menüüs: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "Vali avalehe read"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "Muuda avalehe ridu"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "Kuhu läheb {0:s}?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "Seal pole enam ruumi. Uue lisamiseks eemalda mõni rida."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "Igaüks oma jaotisse: Filmid, Sarjad või Videod"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "Pane teise kohta"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "Liigutamiseks vajuta üles või alla ja paika jätmiseks OK."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "Vali rida, et seda liigutada, muuta selle nime või kohta või see eemaldada."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "Videolisamooduleid veel pole. Kui mõne paigaldad, saavad selle loendid olla siin."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "Kas soovid muudatused alles jätta?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "Jäta nagu oli"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "Küsin lisamoodulilt..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "Näita avalehel"
@@ -698,10 +806,6 @@ msgstr "Lõpeta kasutamine Hadesi otsingus"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "Kasuta seda kausta"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "Näita lisamooduli kausta avalehel"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -2002,10 +2106,6 @@ msgstr "See töötab. Kas soovid salvestada lühikese aruande, et LibreELEC Hade
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "See on veel kasutusel ja seda ei eemaldatud"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "Avalehel ja Hadesi otsingus on ruumi {0:d} kaustale. Uue lisamiseks eemalda üks."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

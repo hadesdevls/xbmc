@@ -3379,6 +3379,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "O vídeo está como antes."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "Non se puido cargar esta fila"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "Tentando de novo..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "O complemento ten unha pregunta"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "Abrir o complemento"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "Filas dos complementos"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "As listas dos teus complementos de vídeo en Filmes, Series de TV e Vídeos: as novidades, o máis popular, os xéneros... Nada cambia ata que escollas."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "Engadir filas"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "Engadir unha busca"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "Todos estes, en mosaicos"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "Todo o que hai aquí"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "Escolle un complemento."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "Preme OK nunha liña para ver o que ten. O que marques aparece en Inicio."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "Pregunta que buscar"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "Onde queres velas?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "Nunha entrada propia no menú: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "Escoller as filas de Inicio"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "Editar as filas de Inicio"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "Onde vai {0:s}?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "Alí xa non hai sitio. Quita unha fila para engadir outra."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "Cada unha na súa sección: Filmes, Series de TV ou Vídeos"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "Poñer noutro sitio"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "Preme arriba ou abaixo para movela, e OK para deixala alí."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "Escolle unha fila para movela, cambiar o seu nome ou a súa posición, ou quitala."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "Aínda non hai complementos de vídeo. Cando instales un, as súas listas poderán estar aquí."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "Queres conservar o que cambiaches?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "Deixalo como estaba"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "Preguntando ao complemento..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "Amosar en Inicio"
@@ -3398,10 +3506,6 @@ msgstr "Deixar de usar na busca de Hades"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "Usar este cartafol"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "Amosar en Inicio un cartafol dun complemento"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -4702,10 +4806,6 @@ msgstr "Funciona. Queres gardar un informe curto, para que unha versión posteri
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Aínda está en uso e non se quitou"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "Hai sitio para {0:d} cartafoles en Inicio e na busca de Hades. Quita un para engadir outro."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

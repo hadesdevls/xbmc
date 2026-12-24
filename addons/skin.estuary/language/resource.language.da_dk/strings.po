@@ -4174,7 +4174,7 @@ msgstr "HDR i 4:2:2 ved 12 bit over HDMI 2.0"
 #: system/settings/settings.xml
 #. Setting help: videoscreen.hadeshdr10tunnel (core #61401)
 msgctxt "#53001"
-msgid "At 3840x2160 and 50 or 60 Hz, HDMI 2.0 does not carry RGB at 10 bits, so the graphics driver sends HDR as YCbCr 4:2:0 at 10 bits (or RGB at 8 bits). With this on, an HDR10, HLG or HDR10+ video goes out as YCbCr 4:2:2 at 12 bits instead, with its HDR metadata as always: the display is told that it receives YCbCr 4:2:2, which HDMI carries at the speed of RGB at 8 bits, and Hades packs the picture in it the way it packs Dolby Vision. The colour of what Hades draws over the video (subtitles, the on-screen display) keeps twice the detail, and the video is carried exactly where the graphics card passes the pixels through unchanged. It is used only where the display says it takes 4:2:2, the driver can send it and nothing else has the output (Intel and AMD graphics), and not where \"Check the Dolby Vision output\" found that the card changes the pixels; anything it cannot take goes out as before, and the log says why. It applies with the next video. Off: HDR always goes out as before."
+msgid "At 3840x2160 and 50 or 60 Hz, HDMI 2.0 does not carry RGB at 10 bits, so the graphics driver sends HDR as YCbCr 4:2:0 at 10 bits (or RGB at 8 bits). Graphics or displays that stop at half that speed (Intel HD and UHD 600 graphics, among others) meet the same limit in films, at 24 Hz. With this on, an HDR10, HLG or HDR10+ video goes out as YCbCr 4:2:2 at 12 bits instead, with its HDR metadata as always: the display is told that it receives YCbCr 4:2:2, which HDMI carries at the speed of RGB at 8 bits, and Hades packs the picture in it the way it packs Dolby Vision. The colour of what Hades draws over the video (subtitles, the on-screen display) keeps twice the detail, and the video is carried exactly where the graphics card passes the pixels through unchanged. It is used only where the display says it takes 4:2:2, the driver can send it and nothing else has the output (Intel and AMD graphics), and not where \"Check the Dolby Vision output\" found that the card changes the pixels; anything it cannot take goes out as before, and the log says why. It applies with the next video. Off: HDR always goes out as before."
 msgstr "Ved 3840x2160 og 50 eller 60 Hz bærer HDMI 2.0 ikke RGB ved 10 bit, så grafikdriveren sender HDR som YCbCr 4:2:0 ved 10 bit (eller RGB ved 8 bit). Når dette er slået til, sendes en HDR10-, HLG- eller HDR10+-video i stedet som YCbCr 4:2:2 ved 12 bit, med sine HDR-metadata som altid: skærmen får at vide, at den modtager YCbCr 4:2:2, som HDMI bærer med hastigheden for RGB ved 8 bit, og Hades pakker billedet i det på samme måde, som det pakker Dolby Vision. Farven på det, Hades tegner over videoen (undertekster, skærmvisningen), bevarer det dobbelte af detaljen, og videoen bæres nøjagtigt, hvor grafikkortet sender pixlerne uændret igennem. Det bruges kun, hvor skærmen siger, at den understøtter 4:2:2, driveren kan sende det, og intet andet har udgangen (Intel- og AMD-grafik), og ikke hvor “Kontroller Dolby Vision-udgangen” fandt, at kortet ændrer pixlerne; alt, den ikke kan tage, sendes som før, og loggen siger hvorfor. Det gælder fra den næste video. Fra: HDR sendes altid som før."
 
 #: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
@@ -4245,8 +4245,8 @@ msgstr "HDR over HDMI på denne Intel-grafik"
 #: system/settings/settings.xml
 #. Hades: help of setting "videoscreen.hadeshdrgmp" (core #61091)
 msgctxt "#52971"
-msgid "For experts. The HDMI port of this Intel graphics (HD and UHD 6xx) has no packet of its own to tell the TV that a picture is HDR, so Hades sends HDR10 and HLG videos as Dolby Vision to a TV that has Dolby Vision, and in SDR to one that does not. On: they go to the TV as HDR10 and HLG, with the HDR information in another packet of the graphics chip. It has been tried on one TV (an LG OLED, from an HD 630 through a passive DisplayPort to HDMI adapter), where it worked: if HDR videos then look washed out or pale, your TV does not take it, and you turn this off again. Off by default. Takes effect from the next start: Hades asks whether to restart now."
-msgstr "For eksperter. HDMI-porten på denne Intel-grafik (HD og UHD 6xx) har ingen egen pakke til at fortælle TV'et, at et billede er HDR, så Hades sender HDR10- og HLG-videoer som Dolby Vision til et TV, der har Dolby Vision, og i SDR til et, der ikke har. Til: de går til TV'et som HDR10 og HLG, med HDR-oplysningerne i en anden pakke i grafikchippen. Det er prøvet på ét TV (et LG OLED, fra en HD 630 gennem en passiv DisplayPort-til-HDMI-adapter), hvor det virkede: hvis HDR-videoer så ser udvaskede eller blege ud, understøtter dit TV det ikke, og du slår dette fra igen. Slået fra som standard. Træder i kraft fra næste start: Hades spørger, om det skal genstarte nu."
+msgid "The HDMI port of this Intel graphics (HD and UHD 6xx) has no packet of its own to tell the TV that a picture is HDR. On: that information goes in another packet of the graphics chip, and HDR10 and HLG videos reach the TV as HDR. It has worked on the TVs and receivers tried so far. Off: Hades sends them as Dolby Vision to a TV that has Dolby Vision, and in SDR to one that does not. If HDR videos look washed out or pale, turn it off. On by default in a new installation; an installation of before 3.0.1 keeps what it had. Takes effect from the next start: Hades asks whether to restart now."
+msgstr "HDMI-porten på denne Intel-grafik (HD og UHD 6xx) har ingen egen pakke til at fortælle TV'et, at et billede er HDR. Til: den oplysning sendes i en anden pakke i grafikchippen, og HDR10- og HLG-videoer når frem til TV'et som HDR. Det har virket på de TV og receivere, der er prøvet indtil nu. Fra: Hades sender dem som Dolby Vision til et TV, der har Dolby Vision, og i SDR til et, der ikke har. Hvis HDR-videoer ser udvaskede eller blege ud, så slå det fra. Slået til som standard ved en ny installation; en installation fra før 3.0.1 beholder det, den havde. Træder i kraft fra næste start: Hades spørger, om det skal genstarte nu."
 
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadesdvdce" (core #61092)
@@ -8054,7 +8054,7 @@ msgstr "Løft det sorte (Dolby Vision, ikke den mest nøjagtige)"
 #: system/settings/settings.xml
 #. Setting help of #64204 (core #64105)
 msgctxt "#64205"
-msgid "For experts, and not the most faithful: it changes the picture. With Dolby Vision that your TV maps itself (standard, not Low-Latency): raises the darkest tones of the picture itself before it is sent, by this many steps of its 12-bit signal at black and below it, by less and less above black, and not at all from four times as many steps above black on: everything brighter is sent exactly as the video has it. Black itself and the black bars are raised too. Unlike \"Black adjustment\", it does not depend on the TV applying the trims of the metadata, so it can act on any video; how each TV shows the raised tones has not been measured. One way to set it: raise this in small steps, such as 8, 16 or 32, until the detail near black is back, on a dark scene or on the test patterns \"Dolby Vision black\" (Show test patterns), then lower the TV's brightness until black is black again. 0, the default: the picture as the video has it. Takes effect from the next video."
+msgid "For experts, and not the most faithful: it changes the picture. With Dolby Vision that your TV maps itself (standard, not Low-Latency): raises the darkest tones of the picture itself before it is sent, by up to this many steps of its 12-bit signal just above black, by less and less the brighter they are, and not at all from four times as many steps above black on: everything brighter is sent exactly as the video has it. Black itself and the black bars stay as they are. Unlike \"Black adjustment\", it does not depend on the TV applying the trims of the metadata, so it can act on any video; how each TV shows the raised tones has not been measured. One way to set it: lower the TV's brightness until black is black, then raise this in small steps, such as 8, 16 or 32, until the detail near black is back, on a dark scene or on the test patterns \"Dolby Vision black\" (Show test patterns). 0, the default: the picture as the video has it. Takes effect from the next video."
 msgstr "For eksperter, og ikke den mest nøjagtige: det ændrer billedet. Med Dolby Vision, som dit TV selv tilpasser (standard, ikke Low-Latency): hæver billedets mørkeste toner, før det sendes, med så mange trin af dets 12-bit-signal ved sort og under, med mindre og mindre over sort og slet ikke fra fire gange så mange trin over sort: alt lysere sendes præcis, som videoen har det. Selve det sorte og de sorte bjælker hæves også. I modsætning til “Justering af sort” afhænger det ikke af, at TV'et anvender metadata's trims, så det kan virke på enhver video; hvordan hvert TV viser de hævede toner, er ikke målt. En måde at indstille den: hæv denne i små trin, som 8, 16 eller 32, til detaljen nær sort er tilbage, på en mørk scene eller på testmønstrene “Dolby Vision black” (Vis testmønstre), og sæt så TV'ets lysstyrke ned, til sort igen er sort. 0, standard: billedet, som videoen har det. Træder i kraft fra den næste video."
 
 #: xbmc/settings/PictureDefaults.h
@@ -8295,6 +8295,56 @@ msgstr "højlysdetalje tilføjet"
 msgctxt "#56882"
 msgid "specks left out"
 msgstr "pletter udeladt"
+
+#: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadeshdrrange" (core #64900)
+msgctxt "#56900"
+msgid "Colour range in HDR"
+msgstr "Farveområde i HDR"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadeshdrrange" (core #64901)
+msgctxt "#56901"
+msgid "The range of the colours sent with HDR, where the graphics card sends HDR in RGB. \"Same as SDR\" follows \"Colour range\" in System > Display. Some TVs take the range of HDR in their own way: if blacks look grey, or dark detail is lost, only with HDR, try \"Limited\" or \"Full\" here. Dolby Vision, and HDR that goes out as YCbCr, stay as they are. Applies with the next HDR video."
+msgstr "Området for de farver, der sendes med HDR, når grafikkortet sender HDR i RGB. ”Samme som SDR” følger ”Farveområde” i System > Skærm. Nogle TV håndterer området for HDR på deres egen måde: hvis sort ser gråt ud, eller mørke detaljer forsvinder, kun med HDR, så prøv ”Begrænset” eller ”Fuldt” her. Dolby Vision og HDR, der sendes ud som YCbCr, forbliver, som de er. Gælder fra den næste HDR-video."
+
+#: system/settings/settings.xml
+#. Hades: value 0 of setting "videoscreen.hadeshdrrange" (core #64902)
+msgctxt "#56902"
+msgid "Same as SDR"
+msgstr "Samme som SDR"
+
+#: system/settings/settings.xml
+#. Hades: value 1 of setting "videoscreen.hadeshdrrange" (core #64903)
+msgctxt "#56903"
+msgid "Full (0-255)"
+msgstr "Fuldt (0-255)"
+
+#: system/settings/settings.xml
+#. Hades: value 2 of setting "videoscreen.hadeshdrrange" (core #64904)
+msgctxt "#56904"
+msgid "Limited (16-235)"
+msgstr "Begrænset (16-235)"
+
+#. Hades: the button in the video settings of the player that sends the signal to the display again (core #64905)
+msgctxt "#56905"
+msgid "Send the signal to the display again"
+msgstr "Send signalet til skærmen igen"
+
+#. Hades: ... and its help (core #64906)
+msgctxt "#56906"
+msgid "Turns the output off for half a second and on again, as if the cable had been unplugged and plugged back. For a TV, a projector or an AV receiver that shows no picture, or a wrong one, after a change of mode. The video waits and goes on where it was. Without a picture to read this on: Ctrl+Shift+L on a keyboard, or hold the green key of the remote while a video plays full screen."
+msgstr "Slukker udgangen i et halvt sekund og tænder den igen, som hvis kablet var trukket ud og sat i igen. Til et TV, en projektor eller en AV-receiver, der viser intet billede eller et forkert efter et skift af tilstand. Videoen venter og fortsætter, hvor den var. Uden et billede at læse dette på: Ctrl+Shift+L på et tastatur, eller hold den grønne knap på fjernbetjeningen nede, mens en video afspilles i fuld skærm."
+
+#. Hades: question after an HDR video that went out in SDR for want of "HDR over HDMI on this Intel graphics" (core #64907)
+msgctxt "#56907"
+msgid "Your TV can show HDR, and this video went to it in SDR. Hades can send HDR videos as HDR from this PC. Turn it on? You can turn it off again in Settings > System > HDR."
+msgstr "Dit TV kan vise HDR, og denne video blev sendt til det i SDR. Hades kan sende HDR-videoer som HDR fra denne pc. Slå det til? Du kan slå det fra igen i Indstillinger > System > HDR."
+
+#. Hades: question after the first video that went out as HDR with it (core #64908)
+msgctxt "#56908"
+msgid "This video went to your TV as HDR. If it looked good, there is nothing to do. If its colours looked washed out or pale, HDR can be turned off for this PC, and videos go in SDR again. Turn it off?"
+msgstr "Denne video blev sendt til dit TV som HDR. Så det godt ud, skal du ikke gøre noget. Så farverne udvaskede eller blege ud, kan HDR slås fra på denne pc, og videoer sendes i SDR igen. Slå det fra?"
 
 #: system/settings/settings.xml
 #. Hades: label of setting "audiooutput.hadeswakereceiver" (core #65000)
@@ -8561,3 +8611,81 @@ msgstr "Skift tilbage til SDR for denne video"
 msgctxt "#64585"
 msgid "Dolby Vision is unavailable for this video on the current display."
 msgstr "Dolby Vision er ikke tilgængelig for denne video på den aktuelle skærm."
+
+#. Hades: the player information, its heading: an SDR video whose display is told it is HDR10 ("SDR videos in HDR10")
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65750"
+msgid "SDR, sent as HDR10"
+msgstr "SDR, sendt som HDR10"
+
+#. Hades: the player information, its heading: HDR10 whose light Hades fits to the display
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65751"
+msgid "HDR10, adapted to your TV"
+msgstr "HDR10, tilpasset til dit TV"
+
+#. Hades: the player information, after the time of the graphics card with this information over the film: "9.8 ms with this panel"
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65752"
+msgid "with this panel"
+msgstr "med dette panel"
+
+#. Hades: the player information, the name of a row: whether the picture goes out together with its sound
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65753"
+msgid "Picture and sound"
+msgstr "Billede og lyd"
+
+#. Hades: the player information, the row "Picture and sound" (#65753): both go out together; the difference follows, as "together (4 ms)"
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65754"
+msgid "together"
+msgstr "samtidig"
+
+#. Hades: the player information, the row "Picture and sound" (#65753): the picture goes out after its sound; the difference follows, as "picture late (120 ms)"
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65755"
+msgid "picture late"
+msgstr "billedet forsinket"
+
+#. Hades: the player information, the row "Picture and sound" (#65753): the picture goes out before its sound; the difference follows, as "picture early (60 ms)"
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65756"
+msgid "picture early"
+msgstr "billedet for tidligt"
+
+#. Hades: the player information, the name of a row: the brightest that the TV says it is, in nits
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65757"
+msgid "Peak it declares"
+msgstr "Oplyst spidsværdi"
+
+#. Hades: the player information, the name of a row: the picture that each eye gets of a 3D video
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65758"
+msgid "Each eye"
+msgstr "Hvert øje"
+
+#. Hades: the player information, the row "Each eye" (#65758), after the size that each eye has in the video, as "1920x2160 (3840x2160 in the video)"
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65759"
+msgid "in the video"
+msgstr "i videoen"
+
+#. Hades: the player information, the connection: over how much arrives of the video, where only what it asks for arrives and more could
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65760"
+msgid "Arriving now, with room to spare"
+msgstr "Kommer ind nu, med god margen"
+
+#. Hades: the player information, its "?": what the row with the focus is, "Picture and sound" (#65753)
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65761"
+msgid "Whether the picture leaves this device together with its sound. What a TV or a receiver delays either of them is not in it: \"Audio offset\", in the audio settings of the video, makes up for that."
+msgstr "Om billedet forlader denne enhed sammen med sin lyd. Det, som et TV eller en receiver forsinker en af delene, er ikke med: det retter ”Lydforsinkelse” i videoens lydindstillinger op på."
+
+#. Hades: the player information, its "?": what the row with the focus is, "Each eye" (#65758)
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65762"
+msgid "What each eye gets on the screen of a 3D video and, in brackets, what it has in the video. Side by side and top and bottom share the screen between both eyes; frame packing gives each one a whole picture."
+msgstr "Hvad hvert øje får på skærmen af en 3D-video, og i parentes, hvad det har i videoen. Side by side og top and bottom deler skærmen mellem begge øjne; frame packing giver hvert øje et helt billede."

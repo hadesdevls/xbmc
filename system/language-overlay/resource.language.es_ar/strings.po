@@ -5591,6 +5591,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "El video está como antes."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "No se pudo cargar esta fila"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "Probando otra vez..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "El add-on tiene una pregunta"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "Abrir el add-on"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "Filas de add-ons"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "Las listas de tus add-ons de video en Películas, Series y Videos: lo último, lo más popular, los géneros... Nada cambia hasta que elijas."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "Agregar filas"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "Agregar una búsqueda"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "Todos estos, como botones"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "Todo lo que hay acá"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "Elegí un add-on."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "Apretá OK en una línea para ver qué tiene. Lo que marques aparece en la pantalla de inicio."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "Pregunta qué buscar"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "¿Dónde querés verlas?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "En su propia entrada del menú: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "Elegir las filas de la pantalla de inicio"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "Editar las filas de la pantalla de inicio"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "¿Dónde va {0:s}?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "Ahí no entran más. Sacá una fila para agregar otra."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "Cada una en su sección: Películas, Series o Videos"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "Poner en otro lugar"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "Apretá arriba o abajo para moverla y OK para dejarla ahí."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "Elegí una fila para moverla, cambiarle el nombre o el lugar, o sacarla."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "Todavía no hay add-ons de video. Cuando instales uno, sus listas van a poder estar acá."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "¿Querés guardar lo que cambiaste?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "Dejarlo como estaba"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "Preguntándole al add-on..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "Mostrar en la pantalla de inicio"
@@ -5610,10 +5718,6 @@ msgstr "Dejar de usar en la búsqueda de Hades"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "Usar esta carpeta"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "Mostrar una carpeta de un complemento en la pantalla de inicio"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -6914,10 +7018,6 @@ msgstr "Funciona. ¿Querés guardar un informe corto, para que una versión post
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Todavía está en uso y no se quitó"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "Hay lugar para {0:d} carpetas entre la pantalla de inicio y la búsqueda de Hades. Quitá una para agregar otra."
 
 msgctxt "#66632"
 msgid "LibreELEC Hades keeps the peak brightness of your display in three settings: for Low-Latency, for tone mapping v4.0, and for HDR10 and Dolby Vision mapped to the display. This copies the value of one of them to another, and asks first. Nothing else changes."

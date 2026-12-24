@@ -1535,6 +1535,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Videoclipul este ca înainte."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "Acest rând nu a putut fi încărcat"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "Se încearcă din nou..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "Suplimentul are o întrebare"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "Deschide suplimentul"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "Rânduri din suplimente"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "Listele suplimentelor video în Filme artistice, Filme seriale și Videoclipuri: noutățile, cele mai populare, genurile... Nimic nu se schimbă până nu alegeți."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "Adaugă rânduri"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "Adaugă o căutare"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "Toate acestea, ca dale"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "Tot ce este aici"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "Alegeți un supliment."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "Apăsați OK pe o linie ca să vedeți ce conține. Ce bifați apare pe Acasă."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "Întreabă ce să caute"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "Unde doriți să le vedeți?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "Într-o intrare proprie în meniu: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "Alege rândurile de pe Acasă"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "Editează rândurile de pe Acasă"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "Unde merge {0:s}?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "Acolo nu mai este loc. Eliminați un rând ca să adăugați altul."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "Fiecare în secțiunea sa: Filme artistice, Filme seriale sau Videoclipuri"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "Pune în alt loc"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "Apăsați sus sau jos ca să-l mutați și OK ca să-l lăsați acolo."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "Alegeți un rând ca să-l mutați, să-i schimbați numele sau locul ori să-l eliminați."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "Încă nu există suplimente video. Când instalați unul, listele lui pot apărea aici."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "Doriți să păstrați ce ați schimbat?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "Lasă cum era"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "Se întreabă suplimentul..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "Afișează pe Acasă"
@@ -1554,10 +1662,6 @@ msgstr "Nu mai folosi în căutarea Hades"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "Folosește acest dosar"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "Afișează pe Acasă un dosar al unui supliment"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -2858,10 +2962,6 @@ msgstr "Funcționează. Vreți să salvați un raport scurt, ca o versiune viito
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Este încă în uz și nu a fost eliminat"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "Este loc pentru {0:d} dosare pe Acasă și în căutarea Hades. Eliminați unul ca să adăugați altul."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

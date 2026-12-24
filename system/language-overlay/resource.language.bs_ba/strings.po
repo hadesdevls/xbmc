@@ -1183,6 +1183,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Video je kao prije."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "Ovaj red nije moguće učitati"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "Pokušavam ponovo..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "Dodatak ima pitanje"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "Otvori dodatak"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "Redovi iz dodataka"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "Liste iz vaših video dodataka u sekcijama Filmovi, TV serije i Video: najnovije, najpopularnije, žanrovi... Ništa se ne mijenja dok ne izaberete."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "Dodaj redove"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "Dodaj pretragu"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "Sve ovo, kao pločice"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "Sve što ima ovdje"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "Izaberite dodatak."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "Pritisnite OK na stavci da vidite šta sadrži. Ono što označite pojavit će se na Početnoj."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "Pita šta tražiti"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "Gdje želite da ih vidite?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "U zasebnoj stavci menija: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "Izaberi redove Početne"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "Uredi redove Početne"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "Gdje ide {0:s}?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "Tamo više nema mjesta. Uklonite neki red da biste dodali novi."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "Svaki u svoju sekciju: Filmovi, TV serije ili Video"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "Premjesti na drugo mjesto"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "Pritiskajte gore ili dolje da ga pomjerite, a OK da ga tu ostavite."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "Izaberite red da ga pomjerite, promijenite mu naziv ili mjesto ili ga uklonite."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "Još nema video dodataka. Kada instalirate neki, njegove liste mogu biti ovdje."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "Želite li zadržati izmjene?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "Ostavi kako je bilo"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "Pitam dodatak..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "Prikaži na Početnoj"
@@ -1202,10 +1310,6 @@ msgstr "Prestani koristiti u Hades pretrazi"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "Koristi ovaj folder"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "Prikaži folder dodatka na Početnoj"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -2506,10 +2610,6 @@ msgstr "Radi. Želite li sačuvati kratak izvještaj, kako bi neka kasnija verzi
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Još se koristi i nije uklonjeno"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "Na Početnoj i u Hades pretrazi ima mjesta za {0:d} foldera. Uklonite jedan da biste dodali drugi."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

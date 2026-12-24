@@ -12179,6 +12179,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Videoin er sum áður."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "Hetta raðið kundi ikki lesast inn"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "Royni aftur..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "Víðkanin hevur ein spurning"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "Lat víðkanina upp"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "Røð frá víðkanum"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "Listarnir hjá tínum videovíðkanum í Filmar, Sjónvarpsrøð og Video: tað nýggjasta, tað best dámda, sløgini... Einki broytist, áðrenn tú velur."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "Legg røð afturat"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "Legg eina leiting afturat"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "Alt hetta, sum flísar"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "Alt her"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "Vel eina víðkan."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "Trýst OK á eina reglu at síggja, hvat hon hevur. Tað, sum tú krossar av, sæst á Heim."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "Spyr, hvat skal leitast eftir"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "Hvar vilt tú síggja tey?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "Í einum egnum punkti í valmyndini: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "Vel røðini á Heim"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "Broyt røðini á Heim"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "Hvar skal {0:s} vera?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "Har er ikki pláss fyri fleiri. Tak eitt rað burtur fyri at leggja eitt annað afturat."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "Hvørt í sínum parti: Filmar, Sjónvarpsrøð ella Video"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "Set ein annan stað"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "Trýst upp ella niður fyri at flyta tað, og OK fyri at lata tað vera har."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "Vel eitt rað fyri at flyta tað, broyta navnið ella plássið, ella taka tað burtur."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "Ongar videovíðkanir eru enn. Tá ið tú leggur eina inn, kunnu listar hennara vera her."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "Vilt tú varðveita broytingarnar?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "Lat tað vera, sum tað var"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "Spyr víðkanina..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "Vís á Heim"
@@ -12198,10 +12306,6 @@ msgstr "Gevst at brúka í Hades-leiting"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "Brúka hesa mappu"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "Vís eina mappu frá einari víðkan á Heim"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -13502,10 +13606,6 @@ msgstr "Tað virkar. Vilt tú goyma eina stutta frágreiðing, so ein seinni út
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Tað er enn í brúki og varð ikki tikið burtur"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "Pláss er fyri {0:d} mappum á Heim og í Hades-leiting. Tak eina burtur fyri at leggja eina aðra afturat."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

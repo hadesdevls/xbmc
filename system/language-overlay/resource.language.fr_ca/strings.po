@@ -3387,6 +3387,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "La vidéo est comme avant."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "Impossible de charger cette rangée"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "Nouvel essai..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "L'addiciel a une question"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "Ouvrir l'addiciel"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "Rangées des addiciels"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "Les listes de vos addiciels vidéo dans Films, Émissions de télé et Vidéos : les nouveautés, les plus populaires, les genres... Rien ne change avant que vous ayez choisi."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "Ajouter des rangées"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "Ajouter une recherche"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "Tous ceux-ci, en tuiles"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "Tout ce qui est ici"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "Choisissez un addiciel."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "Sur une ligne, appuyez sur OK pour voir son contenu. Ce que vous cochez apparaît sur l'accueil."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "Demande quoi chercher"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "Où voulez-vous les voir?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "Dans sa propre entrée du menu : {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "Choisir les rangées d'accueil"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "Changer les rangées d'accueil"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "Où va {0:s}?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "Il n'y a plus de place ici. Retirez une rangée pour en ajouter une autre."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "Chacune dans sa section : Films, Émissions de télé ou Vidéos"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "Mettre ailleurs"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "Appuyez sur haut ou bas pour la déplacer, puis sur OK pour la laisser là."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "Choisissez une rangée pour la déplacer, changer son nom ou son emplacement, ou la retirer."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "Il n'y a pas encore d'addiciels vidéo. Quand vous en installerez un, ses listes pourront être ici."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "Voulez-vous garder vos changements?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "Laisser comme avant"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "Demande à l'addiciel..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "Afficher sur l'accueil"
@@ -3406,10 +3514,6 @@ msgstr "Ne plus utiliser dans la recherche Hades"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "Utiliser ce dossier"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "Afficher un dossier d'un addiciel sur l'accueil"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -4710,10 +4814,6 @@ msgstr "Ça fonctionne. Voulez-vous enregistrer un court rapport, pour qu'une ve
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Il est encore utilisé et n'a pas été retiré"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "Il y a de la place pour {0:d} dossiers sur l'accueil et dans la recherche Hades. Retirez-en un pour en ajouter un autre."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

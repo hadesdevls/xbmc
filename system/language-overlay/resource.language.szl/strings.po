@@ -5571,6 +5571,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Wideo je take jak piyrwyj."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "Niy szło wladować tego rzyndu"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "Jeszcze roz sie prōbuje..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "Przidowek sie ô coś pytŏ"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "Ôtwōrz przidowek"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "Rzyndy ze przidowkōw"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "Listy ze twojich przidowkōw wideo we Filmach, Serialach i Wideo: nŏjnowsze, nŏjbarzij lubiane, gatōnki... Nic sie niy zmiyni, pōki niy wybieresz."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "Dodej rzyndy"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "Dodej szukanie"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "Wszyjske te, jako kafelki"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "Wszyjsko, co tu je"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "Ôbier przidowek."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "Naciś OK na linijce, coby uwidzieć, co mŏ we postrzodku. To, co zaznaczysz, pokŏże sie na Dōmie."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "Pytŏ, czego szukać"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "Kaj chcesz je widzieć?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "We włŏsnyj pozycyji we myni: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "Ôbier rzyndy Dōmu"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "Edytuj rzyndy Dōmu"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "Kaj mŏ iść {0:s}?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "Niy ma tam już placu. Usuń jedyn rzōnd, coby dodać drugi."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "Kŏżdy we swojim dziale: Filmy, Seriale abo Wideo"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "Przeniyś na inkszy plac"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "Naciskej do gōry abo na dōł, coby go posunōńć, i OK, coby go tam ôstawić."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "Ôbier rzōnd, coby go posunōńć, zmiynić mu miano abo plac, abo go usunōńć."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "Niy ma jeszcze przidowkōw wideo. Jak jaki zainstalujesz, jego listy mogōm być tukej."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "Chcesz spamiyntać to, coś zmiyniōł?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "Ôstŏw, jak bōło"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "Pytanie przidowka..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "Pokoż na Dōmie"
@@ -5590,10 +5698,6 @@ msgstr "Przestŏń używać we szukaniu Hades"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "Użyj tego katalogu"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "Pokoż katalog przidowka na Dōmie"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -6894,10 +6998,6 @@ msgstr "Dziŏła. Chcesz spamiyntać krōtki raport, coby pōźniyjszŏ wersyjŏ
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Dalij je używane i niy było wyjynte"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "Na Dōmie i we szukaniu Hades je plac na {0:d} katalogōw. Wyciep jedyn, coby dodać inkszy."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

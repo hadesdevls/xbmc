@@ -363,6 +363,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Видео такое же, как раньше."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "Этот ряд не удалось загрузить"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "Ещё одна попытка..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "У дополнения есть вопрос"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "Открыть дополнение"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "Ряды из дополнений"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "Списки ваших видеодополнений в разделах «Фильмы», «Сериалы» и «Видео»: новинки, самое популярное, жанры... Ничего не изменится, пока вы не выберете."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "Добавить ряды"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "Добавить поиск"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "Все эти пункты плитками"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "Всё, что здесь есть"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "Выберите дополнение."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "Нажмите OK на строке, чтобы увидеть, что в ней. Отмеченное появится на главном экране."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "Спрашивает, что искать"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "Где вы хотите их видеть?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "В отдельном пункте меню: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "Выбрать ряды главного экрана"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "Изменить ряды главного экрана"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "Куда поместить {0:s}?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "Там больше нет места. Уберите один ряд, чтобы добавить другой."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "Каждый в свой раздел: «Фильмы», «Сериалы» или «Видео»"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "Переместить в другое место"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "Нажимайте вверх или вниз, чтобы передвинуть, и OK, чтобы оставить на месте."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "Выберите ряд, чтобы передвинуть его, изменить название или место, или убрать его."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "Видеодополнений пока нет. Когда вы установите одно, его списки могут быть здесь."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "Сохранить изменения?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "Оставить как было"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "Запрос к дополнению..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "На главный экран"
@@ -382,10 +490,6 @@ msgstr "Не использовать в поиске Hades"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "Использовать эту папку"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "Показывать папку дополнения на главном экране"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -1686,10 +1790,6 @@ msgstr "Работает. Сохранить короткий отчёт, что
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Устройство ещё используется и не было извлечено"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "На главном экране и в поиске Hades есть место только для {0:d} папок. Удалите одну, чтобы добавить другую."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

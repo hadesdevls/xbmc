@@ -2415,6 +2415,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Vaizdo įrašas toks, koks buvo."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "Šios eilutės įkelti nepavyko"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "Bandoma dar kartą..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "Priedas kai ko klausia"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "Atidaryti priedą"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "Eilutės iš priedų"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "Jūsų vaizdo priedų sąrašai skyriuose „Filmai“, „TV laidos“ ir „Vaizdo įrašai“: naujausi, populiariausi, žanrai... Niekas nesikeičia, kol nepasirenkate."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "Pridėti eilučių"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "Pridėti paiešką"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "Visa tai kaip plytelės"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "Viskas, kas čia yra"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "Pasirinkite priedą."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "Paspauskite OK ant įrašo, kad pamatytumėte, kas jame yra. Tai, ką pažymėsite, bus rodoma pradžios ekrane."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "Klausia, ko ieškoti"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "Kur norite juos matyti?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "Atskirame meniu punkte: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "Pasirinkti pradžios ekrano eilutes"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "Redaguoti pradžios ekrano eilutes"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "Kur dėti {0:s}?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "Ten nebėra vietos. Norėdami pridėti kitą eilutę, vieną pašalinkite."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "Kiekvieną į savo skyrių: Filmai, TV laidos arba Vaizdo įrašai"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "Perkelti į kitą vietą"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "Spauskite aukštyn ar žemyn, kad ją perkeltumėte, ir OK, kad ten paliktumėte."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "Pasirinkite eilutę, kad ją perkeltumėte, pakeistumėte jos pavadinimą ar vietą arba ją pašalintumėte."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "Vaizdo priedų dar nėra. Kai kurį įdiegsite, čia galės būti jo sąrašai."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "Ar norite išsaugoti pakeitimus?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "Palikti kaip buvo"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "Klausiama priedo..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "Rodyti pradžios ekrane"
@@ -2434,10 +2542,6 @@ msgstr "Nebenaudoti Hades paieškoje"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "Naudoti šį aplanką"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "Rodyti priedo aplanką pradžios ekrane"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -3738,10 +3842,6 @@ msgstr "Veikia. Ar norite išsaugoti trumpą ataskaitą, kad vėlesnė LibreELEC
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Vis dar naudojama ir nebuvo pašalinta"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "Pradžios ekrane ir Hades paieškoje telpa {0:d} aplankai. Pašalinkite vieną, kad pridėtumėte kitą."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

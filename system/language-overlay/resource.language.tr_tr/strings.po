@@ -1639,6 +1639,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Video önceki gibi."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "Bu sıra yüklenemedi"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "Yeniden deneniyor..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "Eklentinin bir sorusu var"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "Eklentiyi aç"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "Eklentilerden sıralar"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "Video eklentilerinizin listeleri Filmler, TV programları ve Videolar bölümlerinde: en yeniler, en popülerler, türler... Siz seçene kadar hiçbir şey değişmez."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "Sıra ekle"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "Arama ekle"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "Hepsi kutucuk olarak"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "Buradaki her şey"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "Bir eklenti seçin."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "İçinde ne olduğunu görmek için satırda OK tuşuna basın. İşaretledikleriniz Ana sayfada görünür."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "Ne aranacağını sorar"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "Bunları nerede görmek istersiniz?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "Menüde kendi girdisinde: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "Ana sayfa sıralarını seç"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "Ana sayfa sıralarını düzenle"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "{0:s} nereye eklensin?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "Orada artık yer yok. Yenisini eklemek için bir sıra kaldırın."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "Her biri kendi bölümüne: Filmler, TV programları veya Videolar"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "Başka yere koy"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "Taşımak için yukarı ya da aşağı, orada bırakmak için OK tuşuna basın."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "Taşımak, adını veya yerini değiştirmek ya da kaldırmak için bir sıra seçin."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "Henüz video eklentisi yok. Bir tane yüklediğinizde listeleri burada olabilir."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "Değişiklikleriniz kalsın mı?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "Eskisi gibi bırak"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "Eklentiye soruluyor..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "Ana sayfada göster"
@@ -1658,10 +1766,6 @@ msgstr "Hades aramasında kullanmayı bırak"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "Bu klasörü kullan"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "Bir eklentinin klasörünü Ana sayfada göster"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -2962,10 +3066,6 @@ msgstr "Çalışıyor. LibreELEC Hades'in sonraki bir sürümü sizinki gibi ekr
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Hâlâ kullanımda ve kaldırılmadı"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "Ana sayfada ve Hades aramasında {0:d} klasörlük yer var. Başka bir tane eklemek için birini kaldırın."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

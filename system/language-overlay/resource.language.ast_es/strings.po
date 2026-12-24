@@ -14147,6 +14147,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "El videu ta como enantes."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "Nun se pudo cargar esta filera"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "Volviendo tentalo..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "El complementu tien una entruga"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "Abrir el complementu"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "Fileres de complementos"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "Les llistes de los tos complementos de videu en Películes, Programes de TV y Vídeos: les novedaes, lo más popular, los xéneros... Nun camuda nada hasta qu'escueyas."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "Amestar fileres"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "Amestar una gueta"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "Toos estos, en mosaicos"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "Too lo qu'hai equí"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "Escueyi un complementu."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "Primi OK nuna llinia pa ver lo que tien. Lo que marques apaez n'Aniciu."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "Entruga qué guetar"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "Ónde quies veles?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "Nuna entrada propia nel menú: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "Escoyer les fileres d'Aniciu"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "Editar les fileres d'Aniciu"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "Ónde va {0:s}?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "Ellí yá nun hai sitiu. Quita una filera p'amestar otra."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "Cada una na so seición: Películes, Programes de TV o Vídeos"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "Poner n'otru sitiu"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "Primi arriba o abaxo pa movela, y OK pa dexala ellí."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "Escueyi una filera pa movela, cambiar el so nome o'l so sitiu, o quitala."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "Entá nun hai complementos de videu. Cuando instales ún, les sos llistes van poder tar equí."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "Quies caltener lo que cambiesti?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "Dexalo como taba"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "Entrugando al complementu..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "Amosar n'Aniciu"
@@ -14166,10 +14274,6 @@ msgstr "Dexar d'usar na gueta de Hades"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "Usar esta carpeta"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "Amosar n'Aniciu una carpeta d'un complementu"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -15470,10 +15574,6 @@ msgstr "Funciona. ¿Quies guardar un informe curtiu, pa qu'una versión posterio
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Entá ta n'usu y nun se quitó"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "Hai sitiu pa {0:d} carpetes n'Aniciu y na gueta de Hades. Quita una p'amestar otra."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

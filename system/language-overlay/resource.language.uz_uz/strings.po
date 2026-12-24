@@ -15087,6 +15087,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Video avvalgidek."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "Bu qatorni yuklab bo'lmadi"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "Qayta urinilmoqda..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "Qo'shimchaning savoli bor"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "Qo'shimchani ochish"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "Qo'shimchalardan qatorlar"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "Video qo'shimchalaringizning Filmlar, TV shows va Video ro'yxatlari: eng yangilari, eng ommaboplari, janrlar... Siz tanlamaguningizcha hech narsa o'zgarmaydi."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "Qator qo'shish"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "Qidiruv qo'shish"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "Bularning hammasi plitkalarda"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "Bu yerdagi hammasi"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "Qo'shimchani tanlang."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "Ichida nima borligini ko'rish uchun satrda OK tugmasini bosing. Belgilaganlaringiz Uy ekranida ko'rinadi."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "Nimani qidirishni so'raydi"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "Ularni qayerda ko'rmoqchisiz?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "Menyuda alohida bandda: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "Uy ekrani qatorlarini tanlash"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "Uy ekrani qatorlarini tahrirlash"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "{0:s} qayerga joylansin?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "U yerda boshqa joy yo'q. Yangisini qo'shish uchun bitta qatorni olib tashlang."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "Har biri o'z bo'limiga: Filmlar, TV shows yoki Video"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "Boshqa joyga qo'yish"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "Ko'chirish uchun yuqori yoki pastni, shu yerda qoldirish uchun OK ni bosing."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "Ko'chirish, nomi yoki joyini o'zgartirish yoxud olib tashlash uchun qatorni tanlang."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "Hali video qo'shimchalar yo'q. Birortasini o'rnatsangiz, uning ro'yxatlari shu yerda bo'lishi mumkin."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "Kiritgan o'zgarishlaringiz saqlansinmi?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "Avvalgidek qoldirish"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "Qo'shimchadan so'ralmoqda..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "Uy ekraniga qo'shish"
@@ -15106,10 +15214,6 @@ msgstr "Hades qidiruvida foydalanishni to'xtatish"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "Shu jilddan foydalanish"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "Qo'shimcha jildini Uy ekranida ko'rsatish"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -16410,10 +16514,6 @@ msgstr "U ishlaydi. LibreELEC Hades ning keyingi versiyasi sizniki kabi ekranlar
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "U hali ishlatilmoqda va chiqarilmadi"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "Uy ekranida va Hades qidiruvida {0:d} ta jild uchun joy bor. Yana qo'shish uchun bittasini olib tashlang."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

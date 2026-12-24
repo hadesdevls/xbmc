@@ -371,6 +371,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Videon är som förut."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "Den här raden kunde inte läsas in"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "Försöker igen..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "Tillägget har en fråga"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "Öppna tillägget"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "Rader från tillägg"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "Listorna från dina videotillägg i Filmer, TV-serier och Videor: det senaste, det populäraste, genrerna... Inget ändras förrän du väljer."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "Lägg till rader"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "Lägg till en sökning"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "Alla dessa, som brickor"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "Allt här"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "Välj ett tillägg."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "Tryck OK på en rad för att se vad den innehåller. Det du bockar för visas på Hem."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "Frågar vad som ska sökas"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "Var vill du se dem?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "I en egen post i menyn: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "Välj raderna på Hem"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "Redigera raderna på Hem"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "Vart ska {0:s}?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "Det finns inte plats för fler där. Ta bort en rad för att lägga till en ny."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "Var och en i sin del: Filmer, TV-serier eller Videor"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "Lägg på en annan plats"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "Tryck upp eller ned för att flytta den, och OK för att lämna den där."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "Välj en rad för att flytta den, ändra dess namn eller plats, eller ta bort den."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "Det finns inga videotillägg än. När du installerar ett kan dess listor visas här."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "Vill du behålla det du har ändrat?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "Lämna som det var"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "Frågar tillägget..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "Visa på hemskärmen"
@@ -390,10 +498,6 @@ msgstr "Sluta använda i Hades-sökningen"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "Använd den här mappen"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "Visa en mapp från ett tillägg på hemskärmen"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -1694,10 +1798,6 @@ msgstr "Det fungerar. Vill du spara en kort rapport, så att en senare version a
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Den används fortfarande och togs inte bort"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "Det finns plats för {0:d} mappar på hemskärmen och i Hades-sökningen. Ta bort en för att lägga till en ny."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

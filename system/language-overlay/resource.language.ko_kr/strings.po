@@ -1183,6 +1183,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "비디오가 이전과 같습니다."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "이 줄을 불러올 수 없었습니다"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "다시 시도하는 중..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "애드온에서 묻는 것이 있습니다"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "애드온 열기"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "애드온의 줄"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "비디오 애드온의 목록을 영화, TV 쇼, 비디오에 표시합니다. 최신작, 인기작, 장르 등. 선택하기 전에는 아무것도 바뀌지 않습니다."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "줄 추가"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "검색 추가"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "모두 타일로 표시"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "여기의 모든 작품"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "애드온을 선택하세요."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "항목에서 OK를 누르면 내용이 보입니다. 체크한 것이 홈에 표시됩니다."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "검색어를 묻습니다"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "어디에 표시할까요?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "메뉴의 별도 항목에: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "홈의 줄 선택"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "홈의 줄 편집"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "{0:s}: 어디에 넣을까요?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "더 넣을 자리가 없습니다. 추가하려면 줄 하나를 삭제하세요."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "각각 해당 섹션에: 영화, TV 쇼 또는 비디오"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "다른 곳에 넣기"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "위아래 버튼으로 옮기고 OK를 눌러 그 자리에 놓으세요."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "줄을 선택해 옮기거나, 이름이나 위치를 바꾸거나, 삭제하세요."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "아직 비디오 애드온이 없습니다. 설치하면 그 목록을 여기에 표시할 수 있습니다."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "바꾼 내용을 저장할까요?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "이전 그대로 두기"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "애드온에 요청하는 중..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "홈에 표시"
@@ -1202,10 +1310,6 @@ msgstr "Hades 검색에서 사용 중지"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "이 폴더 사용"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "애드온의 폴더를 홈에 표시"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -2506,10 +2610,6 @@ msgstr "작동합니다. 이후 버전의 LibreELEC Hades가 이런 디스플레
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "아직 사용 중이어서 제거되지 않았습니다"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "홈과 Hades 검색에 폴더 {0:d}개까지 넣을 수 있습니다. 하나를 제거해야 더 추가할 수 있습니다."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

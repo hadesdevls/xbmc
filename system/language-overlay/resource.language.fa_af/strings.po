@@ -17851,6 +17851,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "ویدیو مانند پیش است."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "این ردیف لود نشد"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "دوباره کوشش می‌شود..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "افزونه سؤالی دارد"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "افزونه را باز کنید"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "ردیف‌ها از افزونه‌ها"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "لست‌های افزونه‌های ویدئوی شما در فیلم‌ها، سریال‌های تلویزیونی و ویدیوها: تازه‌ترین‌ها، مشهورترین‌ها، ژانرها... تا زمانی که انتخاب نکنید هیچ چیز تغییر نمی‌کند."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "علاوه کردن ردیف"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "علاوه کردن جستجو"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "تمام این‌ها به شکل کاشی"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "هر آنچه اینجاست"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "یک افزونه را انتخاب کنید."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "بالای یک سطر OK را فشار دهید تا ببینید چه دارد. چیزهایی که نشانی کنید در خانه دیده می‌شوند."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "می‌پرسد چه چیزی جستجو شود"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "می‌خواهید آن‌ها را در کجا ببینید؟"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "در یک گزینه جداگانه در مینو: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "ردیف‌های خانه را انتخاب کنید"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "ویرایش ردیف‌های خانه"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "{0:s} کجا برود؟"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "دیگر در آنجا جای نیست. برای علاوه کردن ردیف دیگر، یکی را حذف کنید."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "هر کدام در بخش خودش: فیلم‌ها، سریال‌های تلویزیونی یا ویدیوها"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "گذاشتن در جای دیگر"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "برای حرکت دادن آن بالا یا پایین را فشار دهید و برای ماندنش در همانجا OK را."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "یک ردیف را انتخاب کنید تا آن را حرکت دهید، نام یا جایش را تغییر دهید، یا حذفش کنید."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "تا حال هیچ افزونه ویدئو وجود ندارد. وقتی یکی را نصب کنید، لست‌هایش می‌تواند اینجا باشد."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "می‌خواهید تغییراتی را که آورده‌اید نگه دارید؟"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "همان‌طور که بود بماند"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "از افزونه پرسیده می‌شود..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "نمایش در خانه"
@@ -17870,10 +17978,6 @@ msgstr "توقف استفاده در جستجوی Hades"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "استفاده از این پوشه"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "نمایش پوشه‌ای از یک افزونه در خانه"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -19174,10 +19278,6 @@ msgstr "کار می‌کند. آیا می‌خواهید یک گزارش کوت�
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "هنوز در حال استفاده است و جدا نشد"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "در خانه و در جستجوی Hades جا برای {0:d} پوشه است. برای افزودن پوشه دیگر، یکی را بردارید."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

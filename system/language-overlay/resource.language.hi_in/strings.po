@@ -15815,6 +15815,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "वीडियो पहले जैसा है।"
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "यह पंक्ति लोड नहीं हो सकी"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "फिर कोशिश हो रही है..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "ऐड-ऑन का एक सवाल है"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "ऐड-ऑन खोलें"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "ऐड-ऑन की पंक्तियाँ"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "सिनेमा, टीवी शो और विडियो में आपके वीडियो ऐड-ऑन की सूचियाँ: सबसे नई, सबसे लोकप्रिय, शैलियाँ... जब तक आप न चुनें, कुछ नहीं बदलता।"
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "पंक्तियाँ जोड़ें"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "खोज जोड़ें"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "ये सभी, टाइलों के रूप में"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "यहाँ का सब कुछ"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "कोई ऐड-ऑन चुनें।"
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "किसी लाइन में क्या है, देखने के लिए उस पर OK दबाएँ। जिस पर निशान लगाएँगे, वह होम पर दिखेगा।"
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "पूछता है कि क्या खोजना है"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "आप इन्हें कहाँ देखना चाहते हैं?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "मेनू में इसकी अपनी प्रविष्टि में: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "होम की पंक्तियाँ चुनें"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "होम की पंक्तियाँ संपादित करें"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "{0:s} कहाँ रखें?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "वहाँ अब जगह नहीं है। दूसरी जोड़ने के लिए कोई पंक्ति हटाएँ।"
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "हर एक अपने भाग में: सिनेमा, टीवी शो या विडियो"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "दूसरी जगह रखें"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "खिसकाने के लिए ऊपर या नीचे दबाएँ, और वहीं छोड़ने के लिए OK।"
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "कोई पंक्ति चुनें ताकि उसे खिसकाएँ, उसका नाम या जगह बदलें, या उसे हटाएँ।"
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "अभी कोई वीडियो ऐड-ऑन नहीं है। कोई इंस्टॉल करने पर उसकी सूचियाँ यहाँ आ सकती हैं।"
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "क्या आप किए गए बदलाव रखना चाहते हैं?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "जैसा था वैसा रहने दें"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "ऐड-ऑन से पूछा जा रहा है..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "होम पर दिखाएँ"
@@ -15834,10 +15942,6 @@ msgstr "Hades खोज में उपयोग बंद करें"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "इस फ़ोल्डर का उपयोग करें"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "होम पर किसी ऐड-ऑन का फ़ोल्डर दिखाएँ"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -17138,10 +17242,6 @@ msgstr "यह काम करता है। क्या आप एक छ�
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "यह अब भी उपयोग में है और हटाया नहीं गया"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "होम पर और Hades खोज में {0:d} फ़ोल्डर की जगह है। दूसरा जोड़ने के लिए एक हटाएँ।"
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

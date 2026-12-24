@@ -363,6 +363,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "O vídeo está como antes."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "Não foi possível carregar esta fileira"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "Tentando de novo..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "O add-on tem uma pergunta"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "Abrir o add-on"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "Fileiras de add-ons"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "As listas dos seus add-ons de vídeo em Filmes, Seriados e Vídeos: os lançamentos, os mais populares, os gêneros... Nada muda até você escolher."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "Adicionar fileiras"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "Adicionar uma busca"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "Todos estes, em blocos"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "Tudo o que há aqui"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "Escolha um add-on."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "Pressione OK em uma linha para ver o que ela tem. O que você marcar aparece na tela inicial."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "Pergunta o que buscar"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "Onde você quer vê-las?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "Em uma entrada própria no menu: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "Escolher fileiras da tela inicial"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "Editar fileiras da tela inicial"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "Para onde vai {0:s}?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "Não há mais espaço ali. Remova uma fileira para adicionar outra."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "Cada uma na sua seção: Filmes, Seriados ou Vídeos"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "Colocar em outro lugar"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "Pressione para cima ou para baixo para mover, e OK para deixar ali."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "Escolha uma fileira para movê-la, mudar o nome ou a posição, ou removê-la."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "Ainda não há add-ons de vídeo. Quando você instalar um, as listas dele podem ficar aqui."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "Quer manter o que você alterou?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "Deixar como estava"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "Perguntando ao add-on..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "Mostrar na tela inicial"
@@ -382,10 +490,6 @@ msgstr "Parar de usar na busca do Hades"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "Usar esta pasta"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "Mostrar na tela inicial uma pasta de um add-on"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -1686,10 +1790,6 @@ msgstr "Funciona. Quer salvar um pequeno relatório, para que uma versão futura
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Ainda está em uso e não foi removido"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "Há lugar para {0:d} pastas na tela inicial e na busca do Hades. Remova uma para adicionar outra."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

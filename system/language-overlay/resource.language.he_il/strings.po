@@ -2039,6 +2039,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "הסרטון כפי שהיה קודם."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "לא ניתן היה לטעון את השורה הזו"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "מנסה שוב..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "להרחבה יש שאלה"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "פתח את ההרחבה"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "שורות מהרחבות"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "הרשימות של הרחבות הווידאו שלך בסרטים, בסדרות ובווידאו: החדשים ביותר, הפופולריים ביותר, הז'אנרים... שום דבר לא משתנה עד שתבחר."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "הוסף שורות"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "הוסף חיפוש"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "כל אלה, כאריחים"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "כל מה שיש כאן"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "בחר הרחבה."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "לחץ OK על שורה כדי לראות מה יש בה. מה שתסמן יופיע בבית."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "שואל מה לחפש"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "היכן תרצה לראות אותן?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "בפריט נפרד משלה בתפריט: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "בחר את שורות הבית"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "ערוך את שורות הבית"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "איפה לשים את {0:s}?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "אין שם יותר מקום. הסר שורה כדי להוסיף אחרת."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "כל אחת במדור שלה: סרטים, סדרות או וידאו"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "העבר למקום אחר"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "לחץ למעלה או למטה כדי להזיז אותה, ו-OK כדי להשאיר אותה שם."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "בחר שורה כדי להזיז אותה, לשנות את שמה או את מקומה, או להסיר אותה."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "אין עדיין הרחבות וידאו. כשתתקין אחת, הרשימות שלה יוכלו להופיע כאן."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "האם לשמור את מה ששינית?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "השאר כמו שהיה"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "שואל את ההרחבה..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "הצג בבית"
@@ -2058,10 +2166,6 @@ msgstr "הפסק להשתמש בחיפוש של Hades"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "השתמש בתיקייה זו"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "הצגת תיקייה של הרחבה בבית"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -3362,10 +3466,6 @@ msgstr "זה עובד. לשמור דוח קצר, כדי שגרסה מאוחרת 
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "עדיין בשימוש ולא הוסר"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "יש מקום ל-{0:d} תיקיות בבית ובחיפוש של Hades. הסר אחת כדי להוסיף אחרת."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

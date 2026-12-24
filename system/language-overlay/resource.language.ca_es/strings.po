@@ -2691,6 +2691,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "El vídeo està com abans."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "No s'ha pogut carregar aquesta fila"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "S'està tornant a provar..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "El complement té una pregunta"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "Obre el complement"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "Files de complements"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "Les llistes dels vostres complements de vídeo a Pel·lícules, Programes de TV i Vídeos: les novetats, els més populars, els gèneres... No canvia res fins que no trieu."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "Afegeix files"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "Afegeix una cerca"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "Tots aquests, en mosaics"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "Tot el que hi ha aquí"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "Trieu un complement."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "Premeu D'acord en una línia per veure què conté. El que marqueu apareix a l'inici."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "Demana què cal cercar"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "On les voleu veure?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "En una entrada pròpia del menú: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "Tria les files de l'inici"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "Edita les files de l'inici"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "On va {0:s}?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "Allà ja no hi ha lloc. Elimineu una fila per afegir-ne una altra."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "Cadascuna a la seva secció: Pel·lícules, Programes de TV o Vídeos"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "Posa-la en un altre lloc"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "Premeu amunt o avall per moure-la, i D'acord per deixar-la allà."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "Trieu una fila per moure-la, canviar-ne el nom o la posició, o eliminar-la."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "Encara no hi ha complements de vídeo. Quan n'instal·leu un, les seves llistes podran ser aquí."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "Voleu conservar els canvis que heu fet?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "Deixa-ho com estava"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "S'està consultant el complement..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "Mostra a l'inici"
@@ -2710,10 +2818,6 @@ msgstr "Deixa d'utilitzar a la cerca d'Hades"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "Utilitza aquesta carpeta"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "Mostra una carpeta d'un complement a l'inici"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -4014,10 +4118,6 @@ msgstr "Funciona. Voleu desar un informe curt, perquè una versió posterior de 
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Encara s'està utilitzant i no s'ha tret"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "Hi ha lloc per a {0:d} carpetes a la pantalla d'inici i a la cerca d'Hades. Suprimiu-ne una per afegir-ne una altra."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

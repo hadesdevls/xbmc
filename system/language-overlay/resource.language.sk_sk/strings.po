@@ -1191,6 +1191,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Video je ako predtým."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "Tento rad sa nepodarilo načítať"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "Skúša sa znova..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "Doplnok sa na niečo pýta"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "Otvoriť doplnok"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "Rady z doplnkov"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "Zoznamy z vašich video doplnkov v sekciách Filmy, Seriály a Videá: najnovšie, najobľúbenejšie, žánre... Kým si nevyberiete, nič sa nezmení."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "Pridať rady"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "Pridať vyhľadávanie"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "Všetky tieto ako dlaždice"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "Všetko, čo tu je"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "Vyberte doplnok."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "Stlačte OK na položke a uvidíte, čo obsahuje. To, čo označíte, sa zobrazí na Domove."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "Pýta sa, čo hľadať"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "Kde ich chcete vidieť?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "Vo vlastnej položke v ponuke: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "Vybrať rady pre Domov"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "Upraviť rady na Domove"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "Kam patrí {0:s}?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "Tam už nie je miesto. Ak chcete pridať ďalší rad, niektorý odstráňte."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "Každý do svojej sekcie: Filmy, Seriály alebo Videá"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "Dať na iné miesto"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "Stláčaním hore alebo dole ho posuniete a tlačidlom OK ho tam necháte."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "Vyberte rad, ktorý chcete posunúť, premenovať, premiestniť alebo odstrániť."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "Zatiaľ tu nie sú žiadne video doplnky. Keď nejaký nainštalujete, môžu tu byť jeho zoznamy."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "Chcete si ponechať vykonané zmeny?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "Nechať ako predtým"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "Pýtame sa doplnku..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "Zobraziť na Domove"
@@ -1210,10 +1318,6 @@ msgstr "Nepoužívať vo vyhľadávaní Hades"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "Použiť tento priečinok"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "Zobraziť priečinok doplnku na Domove"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -2514,10 +2618,6 @@ msgstr "Funguje to. Chcete uložiť krátke hlásenie, aby neskoršia verzia Lib
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Stále sa používa a nebolo odobraté"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "Na Domove a vo vyhľadávaní Hades je miesto pre {0:d} priečinkov. Ak chcete pridať ďalší, jeden odstráňte."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

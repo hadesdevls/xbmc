@@ -7499,6 +7499,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Il-vidjo qiegħed kif kien qabel."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "Din ir-ringiela ma setgħetx titgħabba"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "Qed nerġgħu nippruvaw..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "L-add-on għandu mistoqsija"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "Iftaħ l-add-on"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "Ringieli minn add-ons"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "Il-listi tal-add-ons tal-vidjo tiegħek f'Filmati, Xow Televiżiv u Vidjos: l-aktar ġodda, l-aktar popolari, il-ġeneri... Xejn ma jinbidel sakemm tagħżel."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "Żid ringieli"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "Żid tiftixa"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "Dawn kollha, bħala madum"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "Kollox hawn"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "Agħżel add-on."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "Agħfas OK fuq linja biex tara x'fiha. Dak li timmarka jidher fuq id-Dar."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "Jistaqsi x'tixtieq tfittex"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "Fejn tixtieq tarahom?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "F'daħla tagħha stess fil-menu: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "Agħżel ir-ringieli tad-Dar"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "Editja r-ringieli tad-Dar"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "Fejn imur {0:s}?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "M'hemmx aktar post hemm. Neħħi ringiela biex iżżid oħra."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "Kull waħda fit-taqsima tagħha: Filmati, Xow Televiżiv jew Vidjos"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "Poġġi f'post ieħor"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "Agħfas 'il fuq jew 'l isfel biex tmexxiha, u OK biex tħalliha hemm."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "Agħżel ringiela biex tmexxiha, tibdel isimha jew postha, jew tneħħiha."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "Għad m'hemmx add-ons tal-vidjo. Meta tinstalla wieħed, il-listi tiegħu jistgħu jkunu hawn."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "Tixtieq iżżomm dak li bdilt?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "Ħallih kif kien"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "Qed nistaqsu lill-add-on..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "Uri fuq id-Dar"
@@ -7518,10 +7626,6 @@ msgstr "Tużax aktar fit-tiftix ta' Hades"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "Uża dan il-fowlder"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "Uri fowlder ta' add-on fuq id-Dar"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -8822,10 +8926,6 @@ msgstr "Jaħdem. Tixtieq issalva rapport qasir, biex verżjoni aktar tard ta' Li
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Għadu qed jintuża u ma tneħħiex"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "Hemm lok għal {0:d} fowlders fuq id-Dar u fit-tiftix ta' Hades. Neħħi wieħed biex iżżid ieħor."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

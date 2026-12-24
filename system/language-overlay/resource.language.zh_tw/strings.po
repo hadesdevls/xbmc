@@ -907,6 +907,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "影片已恢復原樣。"
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "無法載入這一列"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "正在重試..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "附加元件有問題要詢問您"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "開啟附加元件"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "來自附加元件的列"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "在電影、電視劇和影片中顯示影片附加元件的清單：最新、最熱門、類型等。在您選擇之前不會有任何變更。"
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "新增列"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "新增搜尋"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "全部顯示為磚塊"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "這裡的所有內容"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "請選擇附加元件。"
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "在某一行按 OK 查看內容。勾選的項目會顯示在首頁。"
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "會詢問要搜尋什麼"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "您想在哪裡看到它們？"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "放在選單中的專屬項目：{0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "選擇首頁的列"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "編輯首頁的列"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "{0:s}要放在哪裡？"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "那裡已放不下了。請移除一列後再新增。"
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "各自放到所屬分類：電影、電視劇或影片"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "移到其他位置"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "按上下鍵移動，按 OK 放定。"
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "選擇一列即可移動、變更名稱或位置，或移除它。"
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "目前還沒有任何影片附加元件。安裝後，它的清單就能放在這裡。"
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "要保留您所做的變更嗎？"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "維持原狀"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "正在詢問附加元件..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "顯示於首頁"
@@ -926,10 +1034,6 @@ msgstr "停止用於 Hades 搜尋"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "使用此資料夾"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "在首頁顯示附加元件的資料夾"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -2230,10 +2334,6 @@ msgstr "可以正常運作。要儲存一份簡短報告，讓之後版本的 Li
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "仍在使用中，未移除"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "首頁和 Hades 搜尋中可容納 {0:d} 個資料夾。請移除一個才能再新增。"
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

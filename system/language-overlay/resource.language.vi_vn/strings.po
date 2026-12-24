@@ -5071,6 +5071,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Video như trước đây."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "Không tải được hàng này"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "Đang thử lại..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "Tiện ích có câu hỏi"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "Mở tiện ích"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "Hàng từ tiện ích"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "Danh sách của các tiện ích video trong Phim, Chương trình TV và Video: mới nhất, phổ biến nhất, thể loại... Không có gì thay đổi cho đến khi bạn chọn."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "Thêm hàng"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "Thêm tìm kiếm"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "Tất cả mục này, dạng ô"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "Mọi thứ ở đây"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "Chọn một tiện ích."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "Bấm OK trên một dòng để xem bên trong có gì. Mục bạn đánh dấu sẽ hiện trên Trang chính."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "Sẽ hỏi cần tìm gì"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "Bạn muốn xem chúng ở đâu?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "Trong một mục riêng trên menu: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "Chọn các hàng của Trang chính"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "Sửa các hàng của Trang chính"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "{0:s} nên đặt ở đâu?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "Ở đó không còn chỗ. Hãy xóa một hàng để thêm hàng khác."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "Mỗi hàng vào đúng phần: Phim, Chương trình TV hoặc Video"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "Đặt ở chỗ khác"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "Bấm lên hoặc xuống để di chuyển, và OK để đặt tại đó."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "Chọn một hàng để di chuyển, đổi tên hoặc vị trí, hoặc xóa."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "Chưa có tiện ích video nào. Khi bạn cài một tiện ích, danh sách của nó có thể ở đây."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "Bạn có muốn giữ những gì đã thay đổi?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "Để như trước"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "Đang hỏi tiện ích..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "Hiển thị trên màn hình chính"
@@ -5090,10 +5198,6 @@ msgstr "Ngừng dùng trong tìm kiếm Hades"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "Dùng thư mục này"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "Hiển thị một thư mục của tiện ích trên màn hình chính"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -6394,10 +6498,6 @@ msgstr "Đã hoạt động. Bạn có muốn lưu một báo cáo ngắn, để
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Vẫn đang được sử dụng nên chưa được tháo"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "Màn hình chính và tìm kiếm Hades có chỗ cho {0:d} thư mục. Hãy xóa một thư mục để thêm thư mục khác."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

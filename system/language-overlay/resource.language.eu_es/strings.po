@@ -3567,6 +3567,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Bideoa lehen bezala dago."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "Ezin izan da errenkada hau kargatu"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "Berriro saiatzen..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "Gehigarriak galdera bat du"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "Ireki gehigarria"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "Gehigarrien errenkadak"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "Zure bideo-gehigarrien zerrendak Filmak, TB saioak eta Bideoak ataletan: azkenak, ezagunenak, generoak... Ez da ezer aldatzen zuk aukeratu arte."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "Gehitu errenkadak"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "Gehitu bilaketa bat"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "Hauek denak, lauza gisa"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "Hemengo guztia"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "Aukeratu gehigarri bat."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "Sakatu OK lerro batean zer duen ikusteko. Markatzen duzuna hasieran agertuko da."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "Zer bilatu galdetzen du"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "Non ikusi nahi dituzu?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "Menuko sarrera propio batean: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "Aukeratu hasierako errenkadak"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "Editatu hasierako errenkadak"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "Nora doa {0:s}?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "Han ez dago leku gehiagorik. Kendu errenkada bat beste bat gehitzeko."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "Bakoitza bere atalean: Filmak, TB saioak edo Bideoak"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "Jarri beste leku batean"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "Sakatu gora edo behera mugitzeko, eta OK han uzteko."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "Aukeratu errenkada bat mugitzeko, izena edo lekua aldatzeko, edo kentzeko."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "Oraindik ez dago bideo-gehigarririk. Bat instalatzen duzunean, haren zerrendak hemen egon daitezke."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "Aldatu duzuna gorde nahi duzu?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "Utzi zegoen bezala"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "Gehigarriari galdetzen..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "Erakutsi hasieran"
@@ -3586,10 +3694,6 @@ msgstr "Utzi Hades bilaketan erabiltzeari"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "Erabili karpeta hau"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "Erakutsi gehigarri baten karpeta hasieran"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -4890,10 +4994,6 @@ msgstr "Badabil. Txosten labur bat gorde nahi duzu, LibreELEC Hades-en geroagoko
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Oraindik erabiltzen ari da, eta ez da kendu"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "{0:d} karpetarentzako lekua dago hasieran eta Hades bilaketan. Kendu bat beste bat gehitzeko."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

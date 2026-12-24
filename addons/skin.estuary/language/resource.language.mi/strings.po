@@ -4186,7 +4186,7 @@ msgstr "HDR i te 4:2:2 i te 12 paita mā te HDMI 2.0"
 #: system/settings/settings.xml
 #. Setting help: videoscreen.hadeshdr10tunnel (core #61401)
 msgctxt "#53001"
-msgid "At 3840x2160 and 50 or 60 Hz, HDMI 2.0 does not carry RGB at 10 bits, so the graphics driver sends HDR as YCbCr 4:2:0 at 10 bits (or RGB at 8 bits). With this on, an HDR10, HLG or HDR10+ video goes out as YCbCr 4:2:2 at 12 bits instead, with its HDR metadata as always: the display is told that it receives YCbCr 4:2:2, which HDMI carries at the speed of RGB at 8 bits, and Hades packs the picture in it the way it packs Dolby Vision. The colour of what Hades draws over the video (subtitles, the on-screen display) keeps twice the detail, and the video is carried exactly where the graphics card passes the pixels through unchanged. It is used only where the display says it takes 4:2:2, the driver can send it and nothing else has the output (Intel and AMD graphics), and not where \"Check the Dolby Vision output\" found that the card changes the pixels; anything it cannot take goes out as before, and the log says why. It applies with the next video. Off: HDR always goes out as before."
+msgid "At 3840x2160 and 50 or 60 Hz, HDMI 2.0 does not carry RGB at 10 bits, so the graphics driver sends HDR as YCbCr 4:2:0 at 10 bits (or RGB at 8 bits). Graphics or displays that stop at half that speed (Intel HD and UHD 600 graphics, among others) meet the same limit in films, at 24 Hz. With this on, an HDR10, HLG or HDR10+ video goes out as YCbCr 4:2:2 at 12 bits instead, with its HDR metadata as always: the display is told that it receives YCbCr 4:2:2, which HDMI carries at the speed of RGB at 8 bits, and Hades packs the picture in it the way it packs Dolby Vision. The colour of what Hades draws over the video (subtitles, the on-screen display) keeps twice the detail, and the video is carried exactly where the graphics card passes the pixels through unchanged. It is used only where the display says it takes 4:2:2, the driver can send it and nothing else has the output (Intel and AMD graphics), and not where \"Check the Dolby Vision output\" found that the card changes the pixels; anything it cannot take goes out as before, and the log says why. It applies with the next video. Off: HDR always goes out as before."
 msgstr "I te 3840x2160 me te 50, 60 Hz rānei, kāore te HDMI 2.0 e kawe i te RGB i te 10 paita, nō reira ka tuku te kaitaraiwa whakaahua i te HDR hei YCbCr 4:2:0 i te 10 paita (RGB i te 8 paita rānei). Ina kā tēnei, ka puta tētahi ataata HDR10, HLG, HDR10+ rānei hei YCbCr 4:2:2 i te 12 paita, me ōna raraunga HDR pērā i ngā wā katoa: ka kīia te whakaatu e whiwhi ana ia i te YCbCr 4:2:2, e kawea ana e te HDMI i te tere o te RGB i te 8 paita, ā, ka kōpaki a Hades i te pikitia ki roto i a ia pērā i tāna e kōpaki ai i te Dolby Vision. Ko te tae o tā Hades e tuhi ai i runga i te ataata (ngā hauraro, te whakaatu i te mata) ka pupuri i te taipitopito rua nei, ā, ka kawea pono te ataata ki hea e tukuna ana e te kāri whakaahua ngā pika kāore e rerekē. Ka whakamahia anake ki hea e kī ai te whakaatu e tango ana i te 4:2:2, e taea ai e te kaitaraiwa te tuku, ā, kāore he mea atu e whai ana i te huaputa (whakaahua Intel me AMD), kāore hoki ki hea i kitea e \"Tirohia te huaputa Dolby Vision\" e whakarerekē ana te kāri i ngā pika; ko tētahi mea kāore e taea te tango ka puta pērā i mua, ā, e kī ana te rārangi tuhinga he aha. Ka whai kaha mai i te ataata e whai ake nei. Weto: ka puta tonu te HDR pērā i mua."
 
 #: xbmc/windowing/gbm/drm/DRMDisplayWatch.cpp
@@ -4257,8 +4257,8 @@ msgstr "HDR mā te HDMI i runga i tēnei whakaahua Intel"
 #: system/settings/settings.xml
 #. Hades: help of setting "videoscreen.hadeshdrgmp" (core #61091)
 msgctxt "#52971"
-msgid "For experts. The HDMI port of this Intel graphics (HD and UHD 6xx) has no packet of its own to tell the TV that a picture is HDR, so Hades sends HDR10 and HLG videos as Dolby Vision to a TV that has Dolby Vision, and in SDR to one that does not. On: they go to the TV as HDR10 and HLG, with the HDR information in another packet of the graphics chip. It has been tried on one TV (an LG OLED, from an HD 630 through a passive DisplayPort to HDMI adapter), where it worked: if HDR videos then look washed out or pale, your TV does not take it, and you turn this off again. Off by default. Takes effect from the next start: Hades asks whether to restart now."
-msgstr "Mō ngā tohunga. Kāore he pūkete ake tō te tauranga HDMI o tēnei whakaahua Intel (HD me UHD 6xx) hei kī ki te TV he HDR tētahi pikitia, nō reira ka tuku a Hades i ngā ataata HDR10 me HLG hei Dolby Vision ki tētahi TV whai Dolby Vision, ā, hei SDR ki tētahi kāore. Kua kā: ka haere ki te TV hei HDR10 me HLG, me te mōhiohio HDR i tētahi atu pūkete o te maramara whakaahua. Kua whakamātauria i runga i tētahi TV kotahi (he LG OLED, mai i tētahi HD 630 mā tētahi kaiwhakawhiti DisplayPort ki HDMI passive), ā, i mahi: mēnā ka kōmāmā, ka mawhero rānei ngā ataata HDR, kāore tō TV e tango, ā, ka whakawetoa anō e koe. Weto i te taunoa. Ka whai kaha mai i te tīmatanga e whai ake nei: ka pātai a Hades mēnā me tīmata anō ināianei."
+msgid "The HDMI port of this Intel graphics (HD and UHD 6xx) has no packet of its own to tell the TV that a picture is HDR. On: that information goes in another packet of the graphics chip, and HDR10 and HLG videos reach the TV as HDR. It has worked on the TVs and receivers tried so far. Off: Hades sends them as Dolby Vision to a TV that has Dolby Vision, and in SDR to one that does not. If HDR videos look washed out or pale, turn it off. On by default in a new installation; an installation of before 3.0.1 keeps what it had. Takes effect from the next start: Hades asks whether to restart now."
+msgstr "Kāore he pūkete ake tō te tauranga HDMI o tēnei whakaahua Intel (HD me UHD 6xx) hei kī ki te TV he HDR tētahi pikitia. Kā: ka tukuna taua mōhiohio i tētahi atu pūkete o te maramara whakaahua, ā, ka tae ngā ataata HDR10 me HLG ki te TV hei HDR. Kua mahi tēnei i ngā TV me ngā pūwhiwhi kua whakamātauria i tēnei wā. Weto: ka tukuna ērā e Hades hei Dolby Vision ki te TV whai Dolby Vision, ā, hei SDR ki te TV kāore. Mēnā ka kōmāmā, ka mā haere rānei te āhua o ngā ataata HDR, whakawetoa tēnei. Ko te taunoa he kā mō te tāutanga hou; ka mau tonu i te tāutanga o mua atu i 3.0.1 tāna i whai ai. Ka whai mana mai i te tīmatanga e whai ake nei: ka pātai a Hades mēnā me tīmata anō ināianei."
 
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadesdvdce" (core #61092)
@@ -8066,7 +8066,7 @@ msgstr "Hāpai i te pango (Dolby Vision, ehara i te mea pono rawa)"
 #: system/settings/settings.xml
 #. Setting help of #64204 (core #64105)
 msgctxt "#64205"
-msgid "For experts, and not the most faithful: it changes the picture. With Dolby Vision that your TV maps itself (standard, not Low-Latency): raises the darkest tones of the picture itself before it is sent, by this many steps of its 12-bit signal at black and below it, by less and less above black, and not at all from four times as many steps above black on: everything brighter is sent exactly as the video has it. Black itself and the black bars are raised too. Unlike \"Black adjustment\", it does not depend on the TV applying the trims of the metadata, so it can act on any video; how each TV shows the raised tones has not been measured. One way to set it: raise this in small steps, such as 8, 16 or 32, until the detail near black is back, on a dark scene or on the test patterns \"Dolby Vision black\" (Show test patterns), then lower the TV's brightness until black is black again. 0, the default: the picture as the video has it. Takes effect from the next video."
+msgid "For experts, and not the most faithful: it changes the picture. With Dolby Vision that your TV maps itself (standard, not Low-Latency): raises the darkest tones of the picture itself before it is sent, by up to this many steps of its 12-bit signal just above black, by less and less the brighter they are, and not at all from four times as many steps above black on: everything brighter is sent exactly as the video has it. Black itself and the black bars stay as they are. Unlike \"Black adjustment\", it does not depend on the TV applying the trims of the metadata, so it can act on any video; how each TV shows the raised tones has not been measured. One way to set it: lower the TV's brightness until black is black, then raise this in small steps, such as 8, 16 or 32, until the detail near black is back, on a dark scene or on the test patterns \"Dolby Vision black\" (Show test patterns). 0, the default: the picture as the video has it. Takes effect from the next video."
 msgstr "Mō ngā tohunga, ā, ehara i te mea pono rawa: ka whakarerekē i te pikitia. Me te Dolby Vision e mapi ana tō TV mōna ake (paerewa, ehara i te Low-Latency): ka hāpai i ngā tangi pōuri rawa o te pikitia ake i mua i tōna tukunga, i te nui o ēnei taahiraa o tōna tohu 12-paita i te pango me raro iho i a ia, he iti haere i runga ake i te pango, ā, kāore rawa mai i te wā e whā ngā wā te nui o ngā taahiraa i runga ake i te pango: ka tukuna te katoa kanapa ake pērā tonu i tā te ataata. Ka hāpaitia te pango ake me ngā rārangi mangu hoki. Kāore i pērā i \"Whakatikatika pango\", kāore e whakawhirinaki ki te TV e whakamahi ana i ngā trims o ngā raraunga, nō reira ka taea te mahi i runga i tētahi ataata; kāore anō kia inea pēhea te whakaatu a ia TV i ngā tangi kua hāpaitia. Tētahi ara hei tautuhi: whakaarahia tēnei i ngā taahiraa iti, pērā i te 8, 16, 32 rānei, kia hoki mai te taipitopito e tata ana ki te pango, i runga i tētahi whakaaturanga pōuri, i runga rānei i ngā tauira whakamātau \"Dolby Vision pango\" (Whakaatu i ngā tauira whakamātau), kātahi whakaitihia te kanapa o te TV kia pango anō te pango. 0, te taunoa: te pikitia pērā i tā te ataata. Ka whai kaha mai i te ataata e whai ake nei."
 
 #: xbmc/settings/PictureDefaults.h
@@ -8309,6 +8309,56 @@ msgid "specks left out"
 msgstr "kua waihohia ngā ira iti"
 
 #: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadeshdrrange" (core #64900)
+msgctxt "#56900"
+msgid "Colour range in HDR"
+msgstr "Awhe tae i HDR"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadeshdrrange" (core #64901)
+msgctxt "#56901"
+msgid "The range of the colours sent with HDR, where the graphics card sends HDR in RGB. \"Same as SDR\" follows \"Colour range\" in System > Display. Some TVs take the range of HDR in their own way: if blacks look grey, or dark detail is lost, only with HDR, try \"Limited\" or \"Full\" here. Dolby Vision, and HDR that goes out as YCbCr, stay as they are. Applies with the next HDR video."
+msgstr "Te awhe o ngā tae ka tukuna me HDR, ina tuku te kāri whakaahua i HDR hei RGB. Ka whai a “Ōrite ki SDR” i te “Awhe tae” kei Pūnaha > Whakaatu. He rerekē te whakahaere a ētahi TV i te awhe o HDR: mēnā he kiwikiwi te āhua o te mangu, kua ngaro rānei ngā taipitopito pōuri, i HDR anake, whakamātauhia a “Whakawhāiti”, a “Katoa” rānei ki konei. Kāore a Dolby Vision, me te HDR ka puta hei YCbCr, e panoni. Ka whai mana mai i te ataata HDR e whai ake nei."
+
+#: system/settings/settings.xml
+#. Hades: value 0 of setting "videoscreen.hadeshdrrange" (core #64902)
+msgctxt "#56902"
+msgid "Same as SDR"
+msgstr "Ōrite ki SDR"
+
+#: system/settings/settings.xml
+#. Hades: value 1 of setting "videoscreen.hadeshdrrange" (core #64903)
+msgctxt "#56903"
+msgid "Full (0-255)"
+msgstr "Katoa (0-255)"
+
+#: system/settings/settings.xml
+#. Hades: value 2 of setting "videoscreen.hadeshdrrange" (core #64904)
+msgctxt "#56904"
+msgid "Limited (16-235)"
+msgstr "Whakawhāiti (16-235)"
+
+#. Hades: the button in the video settings of the player that sends the signal to the display again (core #64905)
+msgctxt "#56905"
+msgid "Send the signal to the display again"
+msgstr "Tukuna anō te tohu ki te mata"
+
+#. Hades: ... and its help (core #64906)
+msgctxt "#56906"
+msgid "Turns the output off for half a second and on again, as if the cable had been unplugged and plugged back. For a TV, a projector or an AV receiver that shows no picture, or a wrong one, after a change of mode. The video waits and goes on where it was. Without a picture to read this on: Ctrl+Shift+L on a keyboard, or hold the green key of the remote while a video plays full screen."
+msgstr "Ka whakaweto i te huaputa mō te hāwhe hēkona, ā, ka whakakā anō, me te mea i unuhia te taura, kātahi ka monoa anō. Mō te TV, te pirihimana, te pūwhiwhi AV rānei kāore e whakaatu pikitia, e whakaatu hē ana rānei, i muri i te panonitanga aratau. Ka tatari te ataata, ā, ka haere tonu i te wāhi i tū ai. Ki te kore he pikitia hei pānui i tēnei: pēhia a Ctrl+Shift+L i te papapātuhi, puritia rānei te pātene kākāriki o te mana mamao i te wā e pāho ana te ataata i te mata katoa."
+
+#. Hades: question after an HDR video that went out in SDR for want of "HDR over HDMI on this Intel graphics" (core #64907)
+msgctxt "#56907"
+msgid "Your TV can show HDR, and this video went to it in SDR. Hades can send HDR videos as HDR from this PC. Turn it on? You can turn it off again in Settings > System > HDR."
+msgstr "Ka taea e tō TV te whakaatu HDR, engari i tukuna tēnei ataata ki reira hei SDR. Ka taea e Hades te tuku i ngā ataata HDR hei HDR mai i tēnei rorohiko. Me whakakā? Ka taea anō e koe te whakaweto i Whakatūringi > Pūnaha > HDR."
+
+#. Hades: question after the first video that went out as HDR with it (core #64908)
+msgctxt "#56908"
+msgid "This video went to your TV as HDR. If it looked good, there is nothing to do. If its colours looked washed out or pale, HDR can be turned off for this PC, and videos go in SDR again. Turn it off?"
+msgstr "I tukuna tēnei ataata ki tō TV hei HDR. Mēnā i pai te āhua, kāore he mahi. Mēnā i kōmāmā, i mā haere rānei ngā tae, ka taea te whakaweto i HDR mō tēnei rorohiko, ā, ka tukuna anō ngā ataata hei SDR. Me whakaweto?"
+
+#: system/settings/settings.xml
 #. Hades: label of setting "audiooutput.hadeswakereceiver" (core #65000)
 msgctxt "#57000"
 msgid "Wake the receiver before the first sound (test)"
@@ -8525,3 +8575,81 @@ msgstr "Hoki ki te SDR mō tēnei ataata"
 msgctxt "#64585"
 msgid "Dolby Vision is unavailable for this video on the current display."
 msgstr "Kāore a Dolby Vision e wātea ana mō tēnei ataata i te mata o nāianei."
+
+#. Hades: the player information, its heading: an SDR video whose display is told it is HDR10 ("SDR videos in HDR10")
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65750"
+msgid "SDR, sent as HDR10"
+msgstr "SDR, i tukuna hei HDR10"
+
+#. Hades: the player information, its heading: HDR10 whose light Hades fits to the display
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65751"
+msgid "HDR10, adapted to your TV"
+msgstr "HDR10, kua urutau ki tō TV"
+
+#. Hades: the player information, after the time of the graphics card with this information over the film: "9.8 ms with this panel"
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65752"
+msgid "with this panel"
+msgstr "me tēnei paewhiri"
+
+#. Hades: the player information, the name of a row: whether the picture goes out together with its sound
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65753"
+msgid "Picture and sound"
+msgstr "Pikitia me te oro"
+
+#. Hades: the player information, the row "Picture and sound" (#65753): both go out together; the difference follows, as "together (4 ms)"
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65754"
+msgid "together"
+msgstr "ngātahi"
+
+#. Hades: the player information, the row "Picture and sound" (#65753): the picture goes out after its sound; the difference follows, as "picture late (120 ms)"
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65755"
+msgid "picture late"
+msgstr "tōmuri te pikitia"
+
+#. Hades: the player information, the row "Picture and sound" (#65753): the picture goes out before its sound; the difference follows, as "picture early (60 ms)"
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65756"
+msgid "picture early"
+msgstr "tōmua te pikitia"
+
+#. Hades: the player information, the name of a row: the brightest that the TV says it is, in nits
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65757"
+msgid "Peak it declares"
+msgstr "Teitei e kīia ana"
+
+#. Hades: the player information, the name of a row: the picture that each eye gets of a 3D video
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65758"
+msgid "Each eye"
+msgstr "Ia karu"
+
+#. Hades: the player information, the row "Each eye" (#65758), after the size that each eye has in the video, as "1920x2160 (3840x2160 in the video)"
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65759"
+msgid "in the video"
+msgstr "i te ataata"
+
+#. Hades: the player information, the connection: over how much arrives of the video, where only what it asks for arrives and more could
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65760"
+msgid "Arriving now, with room to spare"
+msgstr "E tae mai ana, he toenga anō"
+
+#. Hades: the player information, its "?": what the row with the focus is, "Picture and sound" (#65753)
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65761"
+msgid "Whether the picture leaves this device together with its sound. What a TV or a receiver delays either of them is not in it: \"Audio offset\", in the audio settings of the video, makes up for that."
+msgstr "Mēnā ka puta ngātahi te pikitia me tōna oro i tēnei pūrere. Kāore te whakaroa a te TV, a te pūwhiwhi rānei i tētahi o rāua i roto: ko “Ororongo wāhikē”, i ngā tautuhinga ororongo o te ataata, hei whakatika i tērā."
+
+#. Hades: the player information, its "?": what the row with the focus is, "Each eye" (#65758)
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#65762"
+msgid "What each eye gets on the screen of a 3D video and, in brackets, what it has in the video. Side by side and top and bottom share the screen between both eyes; frame packing gives each one a whole picture."
+msgstr "Te mea ka riro i ia karu i te mata mai i te ataata 3D, ā, kei roto i ngā taiapa, te mea kei a ia i te ataata. Ka wehea te mata mā ngā karu e rua i te āhua taha ki te taha me runga ki raro; ka hoatu e frame packing he pikitia katoa ki ia karu."

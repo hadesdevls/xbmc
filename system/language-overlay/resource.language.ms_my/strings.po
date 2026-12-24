@@ -3451,6 +3451,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Video adalah seperti sebelumnya."
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "Baris ini tidak dapat dimuatkan"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "Sedang mencuba semula..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "Tambahan ada soalan"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "Buka tambahan"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "Baris daripada tambahan"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "Senarai tambahan video anda dalam Cereka, Rancangan TV dan Video: yang terbaharu, paling popular, genre... Tiada apa berubah sehingga anda memilih."
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "Tambah baris"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "Tambah carian"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "Semua ini, sebagai jubin"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "Semua yang ada di sini"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "Pilih satu tambahan."
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "Tekan OK pada satu baris untuk melihat isinya. Yang anda tandakan akan muncul di Rumah."
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "Bertanya apa hendak dicari"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "Di mana anda mahu melihatnya?"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "Dalam entri tersendiri di menu: {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "Pilih baris di Rumah"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "Sunting baris di Rumah"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "Di mana {0:s} patut diletakkan?"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "Tiada lagi ruang di situ. Buang satu baris untuk menambah yang lain."
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "Setiap satu di bahagiannya: Cereka, Rancangan TV atau Video"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "Letak di tempat lain"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "Tekan atas atau bawah untuk mengalihkannya, dan OK untuk meletakkannya di situ."
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "Pilih baris untuk mengalihnya, menukar nama atau tempatnya, atau membuangnya."
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "Belum ada tambahan video. Apabila anda memasangnya, senarainya boleh berada di sini."
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "Mahu simpan perubahan anda?"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "Biarkan seperti sebelumnya"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "Sedang bertanya kepada tambahan..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "Tunjuk di Rumah"
@@ -3470,10 +3578,6 @@ msgstr "Henti guna dalam carian Hades"
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "Guna folder ini"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "Tunjuk folder tambahan di Rumah"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -4774,10 +4878,6 @@ msgstr "Ia berfungsi. Mahu menyimpan laporan pendek, supaya versi LibreELEC Hade
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Masih digunakan dan tidak dikeluarkan"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "Ada ruang untuk {0:d} folder di Rumah dan dalam carian Hades. Buang satu untuk menambah yang lain."
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"

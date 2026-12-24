@@ -13843,6 +13843,114 @@ msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "ဗီဒီယိုသည် ယခင်အတိုင်းဖြစ်သည်။"
 
+msgctxt "#65950"
+msgid "This row could not be loaded"
+msgstr "ဤအတန်းကို ဖွင့်၍မရခဲ့ပါ"
+
+msgctxt "#65951"
+msgid "Trying again..."
+msgstr "ထပ်ကြိုးစားနေသည်..."
+
+msgctxt "#65952"
+msgid "The add-on has a question"
+msgstr "Add-on က မေးစရာရှိသည်"
+
+msgctxt "#65953"
+msgid "Open the add-on"
+msgstr "Add-on ဖွင့်မည်"
+
+msgctxt "#65954"
+msgid "Rows from add-ons"
+msgstr "Add-on များမှ အတန်းများ"
+
+msgctxt "#65955"
+msgid "The lists of your video add-ons in Movies, TV shows and Videos: the latest, the most popular, the genres... Nothing changes until you choose."
+msgstr "ရုပ်ရှင်များ၊ TV shows နှင့် ဗီဒီယိုများထဲရှိ ဗီဒီယို add-on စာရင်းများ- နောက်ဆုံးထွက်၊ လူကြိုက်များဆုံး၊ အမျိုးအစား...။ သင်မရွေးမချင်း ဘာမျှ မပြောင်းပါ။"
+
+msgctxt "#65956"
+msgid "Add rows"
+msgstr "အတန်း ထည့်မည်"
+
+msgctxt "#65957"
+msgid "Add a search"
+msgstr "ရှာဖွေမှု ထည့်မည်"
+
+msgctxt "#65958"
+msgid "All of these, as tiles"
+msgstr "ဤအားလုံး အကွက်များဖြင့်"
+
+msgctxt "#65959"
+msgid "Everything here"
+msgstr "ဤနေရာရှိ အားလုံး"
+
+msgctxt "#65960"
+msgid "Choose an add-on."
+msgstr "Add-on တစ်ခု ရွေးပါ။"
+
+msgctxt "#65961"
+msgid "Press OK on a line to see what it has. What you tick appears on Home."
+msgstr "အထဲတွင် ဘာရှိသည်ကြည့်ရန် စာကြောင်းပေါ်တွင် OK နှိပ်ပါ။ အမှန်ခြစ်ထားသည်များ ပင်မတွင် ပေါ်မည်။"
+
+msgctxt "#65962"
+msgid "Asks what to search"
+msgstr "ရှာမည့်အရာကို မေးသည်"
+
+msgctxt "#65963"
+msgid "Where do you want to see them?"
+msgstr "၎င်းတို့ကို ဘယ်မှာ ကြည့်ချင်ပါသလဲ။"
+
+msgctxt "#65964"
+msgid "In an entry of its own in the menu: {0:s}"
+msgstr "မီနူးရှိ သီးသန့်အချက်တစ်ခုတွင်- {0:s}"
+
+msgctxt "#65965"
+msgid "Choose the rows of Home"
+msgstr "ပင်မ၏ အတန်းများ ရွေးမည်"
+
+msgctxt "#65966"
+msgid "Edit the rows of Home"
+msgstr "ပင်မ၏ အတန်းများ ပြင်မည်"
+
+msgctxt "#65968"
+msgid "Where does {0:s} go?"
+msgstr "{0:s} ကို ဘယ်မှာ ထားမလဲ။"
+
+msgctxt "#65969"
+msgid "There is no more room there. Remove a row to add another."
+msgstr "ထိုနေရာတွင် နေရာမရှိတော့ပါ။ အသစ်ထည့်ရန် အတန်းတစ်ခု ဖယ်ရှားပါ။"
+
+msgctxt "#65970"
+msgid "Each one in its section: Movies, TV shows or Videos"
+msgstr "တစ်ခုစီ သက်ဆိုင်ရာအပိုင်းတွင်- ရုပ်ရှင်များ၊ TV shows သို့မဟုတ် ဗီဒီယိုများ"
+
+msgctxt "#65971"
+msgid "Put in another place"
+msgstr "အခြားနေရာသို့ ထားမည်"
+
+msgctxt "#65972"
+msgid "Press up or down to move it, and OK to leave it there."
+msgstr "ရွှေ့ရန် အပေါ် သို့မဟုတ် အောက် နှိပ်ပြီး ထိုနေရာတွင်ထားရန် OK နှိပ်ပါ။"
+
+msgctxt "#65973"
+msgid "Choose a row to move it, change its name or its place, or remove it."
+msgstr "ရွှေ့ရန်၊ အမည် သို့မဟုတ် နေရာပြောင်းရန်၊ သို့မဟုတ် ဖယ်ရှားရန် အတန်းတစ်ခု ရွေးပါ။"
+
+msgctxt "#65974"
+msgid "There are no video add-ons yet. When you install one, its lists can be here."
+msgstr "ဗီဒီယို add-on မရှိသေးပါ။ တစ်ခုထည့်သွင်းပါက ၎င်း၏စာရင်းများ ဤနေရာတွင် ရှိနိုင်သည်။"
+
+msgctxt "#65975"
+msgid "Do you want to keep what you changed?"
+msgstr "ပြောင်းထားသည်များကို သိမ်းထားလိုပါသလား။"
+
+msgctxt "#65976"
+msgid "Leave it as it was"
+msgstr "ယခင်အတိုင်း ထားမည်"
+
+msgctxt "#65977"
+msgid "Asking the add-on..."
+msgstr "Add-on ကို မေးနေသည်..."
+
 msgctxt "#66000"
 msgid "Show on Home"
 msgstr "ပင်မတွင် ပြမည်"
@@ -13862,10 +13970,6 @@ msgstr "Hades ရှာဖွေမှုတွင် မသုံးတော�
 msgctxt "#66004"
 msgid "Use this folder"
 msgstr "ဤဖိုလ်ဒါကို သုံးမည်"
-
-msgctxt "#66005"
-msgid "Show a folder of an add-on on Home"
-msgstr "Add-on တစ်ခု၏ ဖိုလ်ဒါကို ပင်မတွင် ပြမည်"
 
 msgctxt "#66006"
 msgid "Use an add-on in Hades search"
@@ -15166,10 +15270,6 @@ msgstr "အလုပ်လုပ်ပါသည်။ LibreELEC Hades ၏ နေ
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "အသုံးပြုနေဆဲဖြစ်၍ မဖယ်ရှားခဲ့ပါ"
-
-msgctxt "#66631"
-msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
-msgstr "ပင်မနှင့် Hades ရှာဖွေမှုတွင် ဖိုလ်ဒါ {0:d} ခုအတွက် နေရာရှိသည်။ အခြားတစ်ခု ထည့်ရန် တစ်ခုကို ဖယ်ရှားပါ။"
 
 msgctxt "#66634"
 msgid "HDR10, not HDR10+"
