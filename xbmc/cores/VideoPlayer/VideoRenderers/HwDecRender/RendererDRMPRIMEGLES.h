@@ -83,10 +83,10 @@ private:
   bool m_hdrFboActive{false};
 
   // Limited-range path: per-plane EGL import + standard YUV2RGB shader.
-  // Set at Configure time when the user has limited-range output enabled
-  // AND the buffer's source fourcc can be imported by CDRMPRIMETextureYUV
-  // AND the shader compiles. If null, Render() falls through to the OES
-  // path (which always outputs full-range RGB).
+  // Keep the shader ready for a change to limited range during playback.
+  uint32_t m_sourceFourcc{0};
+  AVColorSpace m_primeMatrix{AVCOL_SPC_UNSPECIFIED};
+  bool m_primeFullRange{false};
   std::unique_ptr<Shaders::GLES::BaseYUV2RGBGLSLShader> m_yuvShader;
 
   struct BUFFER

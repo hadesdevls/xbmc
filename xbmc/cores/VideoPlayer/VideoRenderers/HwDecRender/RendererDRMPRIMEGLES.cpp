@@ -33,6 +33,62 @@
 
 using namespace KODI::UTILS::EGL;
 
+namespace
+{
+uint32_t PrimeFourcc(const VideoPicture& picture)
+{
+  uint32_t sourceFourcc = 0;
+  auto* drmBuf = dynamic_cast<CVideoBufferDRMPRIME*>(picture.videoBuffer);
+  if (drmBuf && drmBuf->AcquireDescriptor())
+  {
+    auto* desc = drmBuf->GetDescriptor();
+    if (desc && desc->nb_layers == 1)
+      sourceFourcc = desc->layers[0].format;
+    drmBuf->ReleaseDescriptor();
+  }
+  return sourceFourcc;
+}
+
+// The imported planes determine both the channel layout and the position
+// of the samples in a 16-bit texture. The codec profile can differ.
+struct PrimeSamples
+{
+  EShaderFormat shader;
+  int bits;
+  int textureBits;
+};
+
+constexpr PrimeSamples SamplesForPrime(uint32_t fourcc)
+{
+  switch (fourcc)
+  {
+    case DRM_FORMAT_P010:
+      return {SHADER_NV12_RRG, 10, 8};
+    case DRM_FORMAT_P012:
+      return {SHADER_NV12_RRG, 12, 8};
+    case DRM_FORMAT_P016:
+      return {SHADER_NV12_RRG, 16, 8};
+    case DRM_FORMAT_YUV420:
+      // YV12_HI samples three red channels, also for three R8 textures.
+      return {SHADER_YV12_10, 8, 8};
+#if defined(DRM_FORMAT_S010)
+    case DRM_FORMAT_S010:
+      return {SHADER_YV12_10, 10, 10};
+#endif
+#if defined(DRM_FORMAT_S012)
+    case DRM_FORMAT_S012:
+      return {SHADER_YV12_12, 12, 12};
+#endif
+#if defined(DRM_FORMAT_S016)
+    case DRM_FORMAT_S016:
+      return {SHADER_YV12_16, 16, 16};
+#endif
+    default:
+      return {SHADER_NV12_RRG, 8, 8};
+  }
+}
+} // namespace
+
 CRendererDRMPRIMEGLES::~CRendererDRMPRIMEGLES()
 {
   UnInit();
@@ -143,15 +199,8 @@ bool CRendererDRMPRIMEGLES::Configure(const VideoPicture& picture,
   //    here when the source fourcc is one we can per-plane import.
   m_yuvShader.reset();
 
-  uint32_t sourceFourcc = 0;
-  auto* drmBuf = dynamic_cast<CVideoBufferDRMPRIME*>(picture.videoBuffer);
-  if (drmBuf && drmBuf->AcquireDescriptor())
-  {
-    auto* desc = drmBuf->GetDescriptor();
-    if (desc && desc->nb_layers == 1)
-      sourceFourcc = desc->layers[0].format;
-    drmBuf->ReleaseDescriptor();
-  }
+  const uint32_t sourceFourcc = PrimeFourcc(picture);
+  m_sourceFourcc = sourceFourcc;
 
   if (CDRMPRIMETextureYUV::SupportsFormat(sourceFourcc))
   {
@@ -159,70 +208,18 @@ bool CRendererDRMPRIMEGLES::Configure(const VideoPicture& picture,
     // Both src and dst primaries equal disables the in-shader primary-matrix
     // path (`if (dstPrimaries != srcPrimaries)`); we want pass-through, same
     // as the OES path does. No tone mapping either.
-    //! @todo SHADER_YV12_10 is the WRONG token here for 8-bit YUV420 content.
-    //! The EShaderFormat enum conflates two things: the shader sampling
-    //! pattern (.r/.g/.a legacy CPU-upload vs .r/.r/.r per-plane R8/R16) and
-    //! the source bit depth. Per-plane EGL import always wants the
-    //! single-channel sampling pattern (XBMC_YV12_HI define) regardless of
-    //! bit depth, but the only way to get that today is to pick one of
-    //! SHADER_YV12_9 / _10 / _12 / _14 / _16. Picking _10 here just routes
-    //! through the right shader define; the actual bit depth is handled by
-    //! SetColParams below. Clean up by either (a) adding a
-    //! SHADER_YV12_PLANAR enum value that activates XBMC_YV12_HI without
-    //! implying a bit depth, or (b) dropping 3-plane YUV420 from this path
-    //! entirely (NV12/P010/P012/P016 via SHADER_NV12_RRG cover the realistic
-    //! DRMPRIME cases).
-    //! @todo SHADER_YV12_10 is the WRONG token here for 8-bit YUV420 content.
-    //! The EShaderFormat enum conflates two things: the shader sampling
-    //! pattern (.r/.g/.a legacy CPU-upload vs .r/.r/.r per-plane R8/R16) and
-    //! the source bit depth. Per-plane EGL import always wants the
-    //! single-channel sampling pattern (XBMC_YV12_HI define) regardless of
-    //! bit depth, but the only way to get that today is to pick one of
-    //! SHADER_YV12_9 / _10 / _12 / _14 / _16. Picking _10 here just routes
-    //! through the right shader define; the actual bit depth is handled by
-    //! SetColParams below. Clean up by either (a) adding a
-    //! SHADER_YV12_PLANAR enum value that activates XBMC_YV12_HI without
-    //! implying a bit depth, or (b) dropping 3-plane YUV420 from this path
-    //! entirely (NV12/P010/P012/P016 via SHADER_NV12_RRG cover the realistic
-    //! DRMPRIME cases).
-    const bool planar3 = (sourceFourcc == DRM_FORMAT_YUV420
-#if defined(DRM_FORMAT_S010)
-                          || sourceFourcc == DRM_FORMAT_S010
-#endif
-#if defined(DRM_FORMAT_S012)
-                          || sourceFourcc == DRM_FORMAT_S012
-#endif
-#if defined(DRM_FORMAT_S016)
-                          || sourceFourcc == DRM_FORMAT_S016
-#endif
-    );
-    EShaderFormat fmt = planar3 ? SHADER_YV12_10 : SHADER_NV12_RRG;
+    const auto samples = SamplesForPrime(sourceFourcc);
     auto shader = std::make_unique<YUV2RGBProgressiveShader>(
-        fmt, picture.color_primaries, picture.color_primaries,
+        samples.shader, picture.color_primaries, picture.color_primaries,
         /*toneMap*/ false, VS_TONEMAPMETHOD_OFF);
     if (shader->CompileAndLink())
     {
-      // P010/P012/P016 are MSB-aligned -> textureBits=8 (no rescale).
-      // S010/S012/S016 are LSB-aligned -> textureBits=colorBits (matrix rescales).
-      const bool lsbAligned =
-#if defined(DRM_FORMAT_S010)
-          sourceFourcc == DRM_FORMAT_S010 ||
-#endif
-#if defined(DRM_FORMAT_S012)
-          sourceFourcc == DRM_FORMAT_S012 ||
-#endif
-#if defined(DRM_FORMAT_S016)
-          sourceFourcc == DRM_FORMAT_S016 ||
-#endif
-          false;
-      const int textureBits = lsbAligned ? picture.colorBits : 8;
-      shader->SetColParams(picture.color_space, picture.colorBits, picture.color_range != 1,
-                           textureBits);
+      m_primeMatrix = AVCOL_SPC_UNSPECIFIED;
       m_yuvShader = std::move(shader);
       CLog::Log(LOGINFO,
                 "RendererDRMPRIMEGLES::Configure: limited-range YUV path "
                 "available (src bits {}, src {} range, fourcc {:#x})",
-                picture.colorBits, picture.color_range ? "full" : "limited", sourceFourcc);
+                samples.bits, picture.color_range ? "full" : "limited", sourceFourcc);
     }
     else
     {
@@ -465,7 +462,9 @@ bool CRendererDRMPRIMEGLES::ConfigChanged(const VideoPicture& picture)
   if (picture.videoBuffer->GetFormat() != m_format)
     return true;
 
-  return false;
+  // AV_PIX_FMT_DRM_PRIME can represent different plane layouts.
+  const uint32_t fourcc = PrimeFourcc(picture);
+  return fourcc != m_sourceFourcc && CDRMPRIMETextureYUV::SupportsFormat(fourcc);
 }
 
 void CRendererDRMPRIMEGLES::Render(unsigned int flags, int index)
@@ -513,10 +512,20 @@ void CRendererDRMPRIMEGLES::Render(unsigned int flags, int index)
     const CSizeInt texSize = yuvTexture->GetTextureSize();
     m_yuvShader->SetWidth(texSize.Width());
     m_yuvShader->SetHeight(texSize.Height());
+    // Resolve an unspecified matrix with the actual dimensions. A new
+    // matrix or range does not require recompiling the shader.
+    const auto& picture = buffer->GetPicture();
+    const bool full = picture.color_range == 1;
+    if (picture.color_space == AVCOL_SPC_UNSPECIFIED || picture.color_space != m_primeMatrix ||
+        full != m_primeFullRange)
+    {
+      const auto samples = SamplesForPrime(m_sourceFourcc);
+      m_yuvShader->SetColParams(picture.color_space, samples.bits, !full, samples.textureBits);
+      m_primeMatrix = picture.color_space;
+      m_primeFullRange = full;
+    }
     m_yuvShader->SetAlpha(1.0f);
     m_yuvShader->SetMatrices(glMatrixProject.Get(), glMatrixModview.Get());
-    // SetConvertFullColorRange(false) was set at Configure time -> matrix
-    // produces limited-range RGB. No per-frame setter needed.
     m_yuvShader->Enable();
 
     GLubyte idx[4] = {0, 1, 3, 2};
