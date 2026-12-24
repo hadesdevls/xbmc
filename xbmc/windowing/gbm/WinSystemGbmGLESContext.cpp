@@ -13612,6 +13612,16 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
                             : !native && m_dvMenusSdr                          ? "sdrdv"
                             : !native && m_dvMenusVideo.load() == 2            ? "own"
                                                                                : "sdr";
+  // Older skins show a row for every nonempty mode and have no label for an unknown
+  // interface. Leave the mode empty. Report it in the reason and keep the block version
+  // in the display properties. A different reason, such as the user's choice, takes priority.
+  std::string dvDisplay = DisplayDolbyVisionSupport();
+  if (dvDisplay == "unread")
+  {
+    dvDisplay.clear();
+    if (reason == "display" || reason == "legacy")
+      reason = "unread";
+  }
   std::map<std::string, std::string> info{
       {"hades.dv.menus", menus},
       {"hades.dv.state", native         ? "native"
@@ -13619,7 +13629,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
                          : converted    ? "hdr10"
                                         : ""},
       {"hades.dv.reason", reason},
-      {"hades.dv.display", DisplayDolbyVisionSupport()},
+      {"hades.dv.display", std::move(dvDisplay)},
       {"hades.dv.layers", ""},
       {"hades.dv.cm", ""},
       {"hades.dv.l1", ""},
@@ -16552,17 +16562,17 @@ std::map<std::string, std::string> DeclaresOf(const KODI::UTILS::CDisplayInfo* d
     hdr.emplace_back(display->HDR10PlusVersion() >= 1 ? "HDR10+" : "HDR10+ (v0)");
   keys["hades.tv.hdr"] = hdr.empty() ? "none" : StringUtils::Join(hdr, ", ");
   // (Standard with the Dolby vendor InfoFrame, Low-Latency, or only the older signalling of HDMI
-  // 1.4b; "unread": a block that is not taken, see CDisplayInfo::DolbyVisionBlockInvalid())
+  // 1.4b. "unread" covers invalid blocks and interfaces that Hades cannot interpret.)
   const KODI::UTILS::DolbyVideoBlock& dv = display->GetDolbyVideoBlock();
   if (!dv.valid)
     keys["hades.tv.dv"] = display->SupportsDolbyVision() ? "unread" : "none";
   else
   {
-    keys["hades.tv.dv"] = dv.standard && dv.lowLatency               ? "stdll"
-                          : dv.standard                              ? "std"
-                          : dv.lowLatency                            ? "ll"
-                          : display->SupportsLegacyDolbyVisionOnly() ? "old"
-                                                                     : "unread";
+    keys["hades.tv.dv"] = dv.ModeUnknown()             ? "unread"
+                          : dv.standard && dv.lowLatency ? "stdll"
+                          : dv.standard                  ? "std"
+                          : dv.lowLatency                ? "ll"
+                                                        : "old";
     keys["hades.tv.dvversion"] = std::to_string(dv.version);
   }
   const KODI::UTILS::HdmiForumSink& forum = display->GetHdmiForumSink();

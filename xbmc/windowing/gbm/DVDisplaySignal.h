@@ -146,10 +146,9 @@ inline const char* Reason(const UTILS::CDisplayInfo* info, Signal signal)
 
 /*!
  * \brief What the display offers of Dolby Vision, for the Display row of the player information
- *        (hades.dv.display): standard, invalid (a block that is not read), legacy (the older
- *        signalling only), lowlatency (a block without the Standard mode), part (no block in an
- *        EDID that was not read whole: the block may be in what is missing), none; "" without
- *        display information
+ *        standard, invalid (unreadable block), unread (unrecognized interface), legacy
+ *        (older signaling only), lowlatency (Low-Latency only), part (no block in a partial
+ *        EDID), none, or "" without display information
  */
 inline const char* DisplayState(const UTILS::CDisplayInfo* info)
 {
@@ -159,9 +158,11 @@ inline const char* DisplayState(const UTILS::CDisplayInfo* info)
     return "standard";
   if (info->DolbyVisionBlockInvalid())
     return "invalid";
+  if (info->GetDolbyVideoBlock().ModeUnknown())
+    return "unread";
   if (info->SupportsLegacyDolbyVisionOnly())
     return "legacy";
-  if (info->SupportsDolbyVision())
+  if (info->SupportsLowLatencyDolbyVisionOnly())
     return "lowlatency";
   return info->EdidMissingBlocks() || info->BaseBlockCopy() ? "part" : "none";
 }

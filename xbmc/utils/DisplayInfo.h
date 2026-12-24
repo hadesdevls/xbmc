@@ -123,6 +123,10 @@ struct DolbyVideoBlock
   //! ... the version of Dolby Vision display management of that block: of version 1, its field + 2
   //! (as dmVersion); of version 0, its major version (2: the blocks known say 2.8 and 2.12)
   unsigned int hdmi14bDmVersion = 0;
+
+  //! The block can be read but none of the interfaces it describes is understood.
+  //! HDMI 1.4b is recognizable even if the link cannot carry it.
+  bool ModeUnknown() const { return valid && !standard && !lowLatency && !hdmi14bAsked; }
 };
 
 //! Hades: what a display declares in its HDMI Forum block (the HF-VSDB of HDMI 2.1, or the HF-SCDB

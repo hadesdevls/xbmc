@@ -807,6 +807,7 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),failed)">$ADDON[skin.estuary 51654]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),edid)">$ADDON[skin.estuary 51688]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),display)">$ADDON[skin.estuary 51655]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),unread)">$ADDON[skin.estuary 61922]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),nodv)">$ADDON[skin.estuary 61170]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),edidpart)">$ADDON[skin.estuary 61171]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),lloff)">$ADDON[skin.estuary 51926]</value>
@@ -1599,7 +1600,7 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.tv.dv),std)">Standard$INFO[Window(Home).Property(hades.tv.dvversion), (v,)]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.tv.dv),ll)">$ADDON[skin.estuary 61920]$INFO[Window(Home).Property(hades.tv.dvversion), (v,)]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.tv.dv),old)">$ADDON[skin.estuary 61921]$INFO[Window(Home).Property(hades.tv.dvversion), (v,)]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.tv.dv),unread)">$ADDON[skin.estuary 61922]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.tv.dv),unread)">$ADDON[skin.estuary 61922]$INFO[Window(Home).Property(hades.tv.dvversion), (v,)]</value>
 		<value>$ADDON[skin.estuary 61913]</value>
 	</variable>
 	<variable name="HadesTvVrrVar">

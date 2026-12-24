@@ -277,11 +277,8 @@ public:
   //! lldriver (the driver cannot send it); hdmi14bdriver (the HDMI 1.4b signalling is turned on for
   //! a display that asks for it, and the driver cannot send it).
   std::string NativeDVOutputReason() const;
-  //! The Dolby Vision support the display advertises: standard, invalid (a Dolby Vision block that
-  //! is not read: an EDID block that is not valid, or several), legacy (Dolby Vision Standard with
-  //! the older signalling only, HDMI 1.4b), lowlatency (DV without the Standard interface), none, or
-  //! empty without
-  //! display information.
+  //! The Dolby Vision modes the display advertises. See DV_DISPLAY::DisplayState().
+  //! An unrecognized interface is distinct from a display that offers only Low-Latency.
   std::string DisplayDolbyVisionSupport() const;
   //! Hades: the version of Dolby Vision display management of the display's block that advertises
   //! Dolby Vision Standard (2 and up), 0 without one or without display information: which content

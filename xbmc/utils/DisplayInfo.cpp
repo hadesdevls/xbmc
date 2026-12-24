@@ -695,7 +695,9 @@ void CDisplayInfo::LogInfo() const
                        "management {}: {}",
               m_dolbyVideo.version, m_dolbyVideo.length + 1,
               m_dolbyVideo.dmVersion ? std::to_string(m_dolbyVideo.dmVersion) + ".x" : "-",
-              m_dolbyVideo.standard
+              m_dolbyVideo.ModeUnknown()
+                  ? "unrecognized interface"
+              : m_dolbyVideo.standard
                   ? (m_dolbyVideo.at2160p60 ? "standard" : "standard, 2160p up to 30 Hz")
               // Hades: (sent where its setting is on: SignalOf(), DVDisplaySignal.h)
               : SupportsLegacyDolbyVisionOnly()
