@@ -116,6 +116,8 @@ struct Mode
   uint16_t vtotal{0};
   uint16_t vscan{0};
   uint32_t flags{0};
+
+  bool operator==(const Mode&) const = default;
 };
 
 /*!

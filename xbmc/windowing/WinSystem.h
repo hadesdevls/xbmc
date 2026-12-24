@@ -257,9 +257,10 @@ public:
   /*!
    * \brief Hades: whether the display says that it takes stereoscopic 3D
    *
-   * What it said when Kodi started on it, as with what it says of HDR. Asked, from any thread,
-   * by what decides when a video is opened whether the second view of a video of two views is
-   * decoded (KODI::MULTIVIEW::Allowed()).
+   * What it said when Kodi started on it, as with what it says of HDR; where the window system
+   * looks at a display again later (GBM: at one with Dolby Vision, when a video starts), what
+   * it said then. Asked, from any thread, by what decides when a video is opened whether the
+   * second view of a video of two views is decoded (KODI::MULTIVIEW::Allowed()).
    */
   virtual bool HasStereoDisplay() { return false; }
 
