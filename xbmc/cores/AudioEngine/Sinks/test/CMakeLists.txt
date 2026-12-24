@@ -2,7 +2,8 @@ set(SOURCES TestActiveAEDeviceChange.cpp
             TestActiveAEDeviceChangePace.cpp
             TestActiveAEErrorRetry.cpp
             TestActiveAEFollowDisplay.cpp
-            TestActiveAEKeptOutputs.cpp)
+            TestActiveAEKeptOutputs.cpp
+            TestActiveAESuspendedChanges.cpp)
 
 if(MACOSX)
   list(APPEND SOURCES TestAESinkDARWINOSX.cpp)

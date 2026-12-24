@@ -282,6 +282,13 @@ public:
   virtual void DeviceChange() {}
 
   /*!
+   * \brief Hades: an ELD changed (what a display says of its audio); asListed: every ELD that the
+   *        last listing of the outputs read is now as it was read, by its bytes. An engine that does
+   *        not tell them apart takes it as any device change.
+   */
+  virtual void EldChange(bool /*asListed*/) { DeviceChange(); }
+
+  /*!
    * \brief Notify AE that the system default output device changed
    */
   virtual void DefaultDeviceChange() {}
