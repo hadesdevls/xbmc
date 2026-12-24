@@ -39,6 +39,7 @@
 #include "settings/DisplaySettings.h"
 #include "settings/HadesPcmSound.h"
 #include "settings/HadesProfilesKodi.h"
+#include "settings/HadesSafeSignalKodi.h"
 #include "settings/MediaSettings.h"
 #include "settings/MediaSourceSettings.h"
 #include "settings/PlayerSettings.h"
@@ -279,8 +280,10 @@ bool CSettings::Load(const std::string &file)
 {
   CXBMCTinyXML xmlDoc;
   bool updated = false;
-  if (!XFILE::CFile::Exists(file) || !xmlDoc.LoadFile(file) ||
-      !Load(xmlDoc.RootElement(), updated))
+  const bool there = XFILE::CFile::Exists(file) && xmlDoc.LoadFile(file);
+  // Hades: with the safe picture, where a phone asked for it while Kodi did not run
+  const bool safe = there && KODI::SETTINGS::SAFE_SIGNAL::AtLoad(xmlDoc.RootElement(), file);
+  if (!there || !Load(xmlDoc.RootElement(), updated))
   {
     CLog::Log(LOGERROR, "CSettings: unable to load settings from {}, creating new default settings",
               file);
@@ -291,7 +294,7 @@ bool CSettings::Load(const std::string &file)
       return false;
   }
   // if the settings had to be updated, we need to save the changes
-  else if (updated)
+  else if (updated || safe)
     return Save(file);
 
   return true;

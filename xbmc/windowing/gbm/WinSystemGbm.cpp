@@ -65,6 +65,7 @@
 #include "resources/ResourcesComponent.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/DisplaySettings.h"
+#include "settings/HadesSafeSignalKodi.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "settings/lib/Setting.h"
@@ -6157,6 +6158,13 @@ std::string CWinSystemGbm::ScreenModeFor(const std::string& setting)
   {
     m_displayModesRead = true;
     m_displayModes.Parse(KODI::UTILS::ReadSmallFile(DISPLAY_MODES_FILE, 64 * 1024));
+  }
+  // (the safe picture is of whatever display there is: HadesSafeSignal.h)
+  if (KODI::SETTINGS::SAFE_SIGNAL::On())
+  {
+    if (m_displayModes.Remember(key, setting))
+      WriteDisplayModes();
+    return setting;
   }
   // (Kodi on one display only, so far: the mode of the settings is that display's, as always)
   if (m_displayModes.Empty())

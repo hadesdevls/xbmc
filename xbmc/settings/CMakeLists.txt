@@ -7,6 +7,7 @@ set(SOURCES AdvancedSettings.cpp
             HadesRoom.cpp
             HadesSpeakers.cpp
             HadesProfilesKodi.cpp
+            HadesSafeSignalKodi.cpp
             LibExportSettings.cpp
             MediaSettings.cpp
             MediaSourceSettings.cpp
@@ -43,6 +44,8 @@ set(HEADERS AdvancedSettings.h
             HadesProfiles.h
             HadesProfilesFile.h
             HadesProfilesKodi.h
+            HadesSafeSignal.h
+            HadesSafeSignalKodi.h
             ISubSettings.h
             LibExportSettings.h
             MediaSettings.h
