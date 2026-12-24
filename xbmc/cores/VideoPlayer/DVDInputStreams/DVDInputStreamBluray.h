@@ -9,6 +9,7 @@
 #pragma once
 
 #include "BlurayStateSerializer.h"
+#include "BlurayTitleTime.h"
 #include "DVDInputStream.h"
 #include "cores/VideoPlayer/DVDDemuxers/BlurayOffsetMetadata.h"
 #include "filesystem/BlurayJava.h"
@@ -149,6 +150,20 @@ public:
    * \return True if the stream is the default audio or subtitle stream, false otherwise
    */
   bool IsDefaultStream(int pid) const;
+
+  /*!
+   * \brief Hades: how many bytes Read() has returned since the disc was opened.
+   */
+  uint64_t GetReadPos() const { return m_readPos; }
+
+  /*!
+   * \brief Hades: the play item that a byte returned by Read() was read from, for the timeline of
+   *        a playlist played directly (see BlurayTitleTime.h).
+   * \param readPos Where the byte is in what Read() has returned since the disc was opened
+   * \return Its IN time and where it starts in the title; nothing in navigation mode, and for
+   *         bytes read without title information
+   */
+  std::optional<KODI::BLURAYTIMELINE::ClipTime> GetClipTime(uint64_t readPos) const;
 
   /*!
    * \brief Whether the playing title carries a stereoscopic (MVC) sub-path.
@@ -381,6 +396,12 @@ protected:
     bool HasGivenUpReading() const;
 
     /*!
+     * \brief Hades: the bytes Read() returns from now on are of the play item being played (m_clip):
+     *        a playlist played directly. \p restart after a seek, which leaves nothing read before.
+     */
+    void BeginClipSpan(bool restart);
+
+    /*!
      * \brief Read the clip information of a play item of the playlist being played.
      * \param playItem The index of the play item, as BD_EVENT_PLAYITEM reports it
      */
@@ -460,4 +481,9 @@ protected:
     std::chrono::steady_clock::time_point m_startWatchTime{};
     std::vector<PlaylistInformation> m_playedPlaylists;
     CCriticalSection m_statesLock;
+
+    //! Hades: what Read() has returned since the disc was opened, in bytes
+    uint64_t m_readPos{0};
+    //! Hades: where the bytes of each play item begin in that (a playlist played directly)
+    KODI::BLURAYTIMELINE::CClipSpans m_clipSpans;
 };

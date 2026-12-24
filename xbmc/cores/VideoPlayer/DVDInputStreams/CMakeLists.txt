@@ -31,7 +31,8 @@ set(HEADERS BlurayStateSerializer.h
 if(TARGET ${APP_NAME_LC}::Bluray)
   list(APPEND SOURCES DVDInputStreamBluray.cpp
                       DVDInputStreamBlurayFile.cpp)
-  list(APPEND HEADERS DVDInputStreamBluray.h
+  list(APPEND HEADERS BlurayTitleTime.h
+                      DVDInputStreamBluray.h
                       DVDInputStreamBlurayFile.h)
 endif()
 
