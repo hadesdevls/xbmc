@@ -15518,3 +15518,31 @@ msgstr "Зургийн захын яг дотор талд"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Зургийн захын яг гадна талд"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Тайлсан дүрсний өргөн (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Тайлсан дүрсний өндөр (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Эхний кадрын давтамж (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Видео дэлгээсийн төрөл"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Аль ч"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Дараалсан"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Салаавчилсан"

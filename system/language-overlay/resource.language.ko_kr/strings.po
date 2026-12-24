@@ -934,3 +934,31 @@ msgstr "영상 경계 바로 안쪽"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "영상 경계 바로 바깥쪽"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "디코딩된 너비 (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "디코딩된 높이 (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "재생 시작 시 프레임 속도 (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "영상 주사 방식"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "제한 없음"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "프로그레시브"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "인터레이스"

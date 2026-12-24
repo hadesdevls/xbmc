@@ -5282,3 +5282,31 @@ msgstr "Ĝuste ene de la bildrando"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Ĝuste ekster la bildrando"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Malkodita larĝo (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Malkodita alto (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Komenca bildrapido (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Skanspeco de video"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Ajna"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Progresema"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Interplektita"

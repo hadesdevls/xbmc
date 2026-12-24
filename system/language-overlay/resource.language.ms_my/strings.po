@@ -3202,3 +3202,31 @@ msgstr "Di dalam gambar, rapat ke tepi"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Di luar gambar, rapat ke tepi"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Lebar selepas penyahkodan (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Tinggi selepas penyahkodan (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Kadar bingkai awal (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Jenis imbasan video"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Mana-mana"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Progresif"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Berjalin"

@@ -1390,3 +1390,31 @@ msgstr "Görüntü kenarının hemen içinde"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Görüntü kenarının hemen dışında"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Kod çözme sonrası genişlik (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Kod çözme sonrası yükseklik (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Başlangıç kare hızı (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Video tarama türü"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Tümü"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Aşamalı"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Geçmeli"

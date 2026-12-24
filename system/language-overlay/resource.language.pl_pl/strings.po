@@ -114,3 +114,31 @@ msgstr "W obrębie obrazu, tuż przy krawędzi"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Tuż poza obrazem"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Szerokość po dekodowaniu (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Wysokość po dekodowaniu (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Początkowa liczba klatek (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Sposób skanowania obrazu"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Bez ograniczeń"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Bez przeplotu"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Z przeplotem"

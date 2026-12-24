@@ -5246,3 +5246,31 @@ msgstr "ในภาพชิดขอบ"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "นอกภาพชิดขอบ"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "ความกว้างหลังถอดรหัส (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "ความสูงหลังถอดรหัส (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "อัตราเฟรมเมื่อเริ่มเล่น (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "ประเภทการสแกนวิดีโอ"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "ทั้งหมด"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "โปรเกรสซีฟ"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "อินเทอร์เลซ"

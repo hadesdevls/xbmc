@@ -17602,3 +17602,31 @@ msgstr "داخل تصویر، درست کنار لبه"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "بیرون از تصویر، درست کنار لبه"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "عرض پس از کدگشایی (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "ارتفاع پس از کدگشایی (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "نرخ فریم آغازین (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "نوع پویش ویدئو"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "هر مقدار"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "پیش‌رونده"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "درهم‌تنیده"

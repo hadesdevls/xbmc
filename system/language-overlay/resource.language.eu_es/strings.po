@@ -3318,3 +3318,31 @@ msgstr "Irudiaren barruan, ertzaren ondoan"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Iruditik kanpo, ertzaren ondoan"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Deskodetutako zabalera (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Deskodetutako altuera (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Hasierako fotograma-tasa (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Bideoaren ekorketa mota"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Edozein"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Progresiboa"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Lerroartekatua"

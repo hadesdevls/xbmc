@@ -230,3 +230,31 @@ msgstr "Aivan kuvan reunan sisäpuolella"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Aivan kuvan reunan ulkopuolella"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Leveys purun jälkeen (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Korkeus purun jälkeen (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Kuvataajuus alussa (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Videon pyyhkäisytapa"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Mikä tahansa"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Lomittamaton"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Lomitettu"

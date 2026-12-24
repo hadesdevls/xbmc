@@ -178,6 +178,12 @@ std::string CProcessInfo::GetVideoStereoMode()
   return m_videoStereoMode;
 }
 
+CProcessInfo::PictureFlags CProcessInfo::GetPictureFlags(const std::string& stereoMode) const
+{
+  std::unique_lock lock(m_videoCodecSection);
+  return {m_videoIsInterlaced, m_videoStereoMode != stereoMode};
+}
+
 void CProcessInfo::SetVideoDimensions(int width, int height)
 {
   std::unique_lock lock(m_videoCodecSection);

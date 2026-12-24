@@ -942,3 +942,31 @@ msgstr "Vnútri obrazu, tesne pri okraji"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Mimo obrazu, tesne pri okraji"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Šírka po dekódovaní (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Výška po dekódovaní (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Počiatočná snímková frekvencia (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Spôsob riadkovania videa"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Bez obmedzenia"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Progresívne"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Prekladané"

@@ -4578,3 +4578,31 @@ msgstr "Attēlā, tieši pie malas"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Ārpus attēla, tieši pie malas"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Platums pēc dekodēšanas (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Augstums pēc dekodēšanas (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Sākotnējais kadru ātrums (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Video izvērses veids"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Bez ierobežojuma"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Progresīvā"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Ar rindpārleci"

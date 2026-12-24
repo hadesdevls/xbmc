@@ -381,12 +381,31 @@ std::string ValueName(const CSettings& settings, const std::string& id, int valu
   return std::to_string(value);
 }
 
+//! These strings use Kodi's core translations, also with other skins.
+std::string VideoLabel(uint32_t id)
+{
+  return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(id);
+}
+
+std::string ScanName(Scan scan)
+{
+  return VideoLabel(scan == Scan::PROGRESSIVE ? 65835 : scan == Scan::INTERLACED ? 65836 : 65834);
+}
+
 std::string Summary(const Profile& p)
 {
   const std::string sets = p.sets.size() == 1 ? Text(60652)
                                               : StringUtils::Format(Text(60651), p.sets.size());
-  return StringUtils::Format(Text(60650), p.name, FormatName(p.format), PeakName(p.peak),
-                             DisplayName(p.display), sets);
+  std::string format = FormatName(p.format);
+  if (p.video.width || p.video.height)
+    format += " " + (p.video.width ? std::to_string(p.video.width) : "*") + "×" +
+              (p.video.height ? std::to_string(p.video.height) : "*");
+  if (p.video.milliFps)
+    format += " " + RateText(p.video.milliFps) + " fps";
+  if (p.video.scan != Scan::UNSPECIFIED)
+    format += " " + ScanName(p.video.scan);
+  return StringUtils::Format(Text(60650), p.name, format, PeakName(p.peak), DisplayName(p.display),
+                             sets);
 }
 
 //! A choice in Kodi's list dialog; -1 where none was made (the dialog closed otherwise too)
@@ -531,6 +550,67 @@ bool ChooseDisplay(Display& display)
   return true;
 }
 
+//! A dimension may be limited on its own. For example, 3840 pixels wide includes cropped films.
+bool ChooseSize(unsigned int& pixels, bool width)
+{
+  const std::string heading = VideoLabel(width ? 65830 : 65831);
+  static constexpr std::array<unsigned int, 7> widths{720, 1280, 1920, 2560, 3840, 4096, 7680};
+  static constexpr std::array<unsigned int, 7> heights{480, 576, 720, 1080, 1440, 2160, 4320};
+  const auto& sizes = width ? widths : heights;
+  std::vector<std::string> items{VideoLabel(65834)};
+  int selected = 0;
+  for (const auto size : sizes)
+  {
+    if (pixels == size)
+      selected = static_cast<int>(items.size());
+    items.push_back(std::to_string(size));
+  }
+  if (pixels && !selected)
+    selected = static_cast<int>(items.size());
+  items.push_back(CGUIUtils::GetHadesString(61135, 52615));
+  const int chosen = Choose(heading, items, selected);
+  if (chosen < 0 || static_cast<size_t>(chosen) >= items.size())
+    return false;
+  if (static_cast<size_t>(chosen) == items.size() - 1)
+  {
+    const auto typed = AskNumber(heading, 1, MAX_PIXELS, static_cast<int>(pixels));
+    if (!typed)
+      return false;
+    pixels = static_cast<unsigned int>(*typed);
+  }
+  else
+    pixels = chosen ? sizes[static_cast<size_t>(chosen - 1)] : 0;
+  return true;
+}
+
+bool ChooseRate(int& milliFps)
+{
+  std::vector<std::string> items;
+  int selected = 0;
+  for (const int rate : PLAYBACK_RATES)
+  {
+    if (milliFps == rate)
+      selected = static_cast<int>(items.size());
+    items.push_back(rate ? RateText(rate) : VideoLabel(65834));
+  }
+  const int chosen = Choose(VideoLabel(65832), items, selected);
+  if (chosen < 0 || static_cast<size_t>(chosen) >= PLAYBACK_RATES.size())
+    return false;
+  milliFps = PLAYBACK_RATES[static_cast<size_t>(chosen)];
+  return true;
+}
+
+bool ChooseScan(Scan& scan)
+{
+  const int chosen = Choose(VideoLabel(65833), {ScanName(Scan::UNSPECIFIED), ScanName(Scan::PROGRESSIVE),
+                                                ScanName(Scan::INTERLACED)},
+                            static_cast<int>(scan));
+  if (chosen < 0 || chosen > static_cast<int>(Scan::INTERLACED))
+    return false;
+  scan = static_cast<Scan>(chosen);
+  return true;
+}
+
 //! At most this many values of a number on a step are offered as a list (ChooseValue())
 constexpr int STEPPED_LIST = 32;
 
@@ -636,6 +716,13 @@ void EditProfile(CSettings& settings, std::vector<Profile>& profiles, size_t ind
                                    StringUtils::Format(Text(60578), FormatName(p.format)),
                                    StringUtils::Format(Text(60579), PeakName(p.peak)),
                                    StringUtils::Format(Text(60580), DisplayName(p.display))};
+    const auto pixels = [](unsigned int n) { return n ? std::to_string(n) : VideoLabel(65834); };
+    items.push_back(VideoLabel(65830) + ": " + pixels(p.video.width));
+    items.push_back(VideoLabel(65831) + ": " + pixels(p.video.height));
+    items.push_back(VideoLabel(65832) + ": " +
+                    (p.video.milliFps ? RateText(p.video.milliFps) : VideoLabel(65834)));
+    items.push_back(VideoLabel(65833) + ": " + ScanName(p.video.scan));
+    const int settingsAt = static_cast<int>(items.size());
     for (const Set& s : p.sets)
       items.push_back(SettingName(settings, s.setting) + ": " + ValueName(settings, s.setting, s.value));
     const int addAt = static_cast<int>(items.size());
@@ -671,9 +758,17 @@ void EditProfile(CSettings& settings, std::vector<Profile>& profiles, size_t ind
       changed = ChoosePeak(next.peak);
     else if (chosen == 3)
       changed = ChooseDisplay(next.display);
-    else if (chosen < addAt)
+    else if (chosen == 4)
+      changed = ChooseSize(next.video.width, true);
+    else if (chosen == 5)
+      changed = ChooseSize(next.video.height, false);
+    else if (chosen == 6)
+      changed = ChooseRate(next.video.milliFps);
+    else if (chosen == 7)
+      changed = ChooseScan(next.video.scan);
+    else if (chosen >= settingsAt && chosen < addAt)
     {
-      const size_t at = static_cast<size_t>(chosen - 4);
+      const size_t at = static_cast<size_t>(chosen - settingsAt);
       const int what = Choose(SettingName(settings, next.sets[at].setting), {Text(60658), Text(60585)});
       if (what == 0)
       {

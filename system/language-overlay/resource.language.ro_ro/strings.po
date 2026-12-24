@@ -1286,3 +1286,31 @@ msgstr "În imagine, chiar lângă margine"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "În afara imaginii, chiar lângă margine"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Lățime după decodare (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Înălțime după decodare (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Frecvența inițială a cadrelor (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Tip de scanare video"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Oricare"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Progresivă"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Întrețesută"

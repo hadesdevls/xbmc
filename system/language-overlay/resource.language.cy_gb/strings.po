@@ -7310,3 +7310,31 @@ msgstr "Ychydig y tu mewn i ymyl y llun"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Ychydig y tu allan i ymyl y llun"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Lled wedi'i ddatgodio (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Uchder wedi'i ddatgodio (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Cyfradd fframiau gychwynnol (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Math o sgan fideo"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Unrhyw un"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Blaengar"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Rhyngblethedig"

@@ -934,3 +934,31 @@ msgstr "Unutar slike, tik uz rub"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Izvan slike, tik uz rub"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Dekodirana širina (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Dekodirana visina (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Početna brzina kadrova (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Način iscrtavanja videa"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Bez ograničenja"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Progresivno"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Isprepleteno"

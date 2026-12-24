@@ -9654,3 +9654,31 @@ msgstr "படத்துக்குள் ஓரத்தை ஒட்டி"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "படத்துக்கு வெளியே ஓரத்தை ஒட்டி"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "குறிவிலக்கிய அகலம் (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "குறிவிலக்கிய உயரம் (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "தொடக்கச் சட்டக வீதம் (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "காணொளி வருடல் வகை"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "எதுவும்"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "முற்போக்கு"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "இடைப்பின்னியது"

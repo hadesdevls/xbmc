@@ -30901,3 +30901,45 @@ msgstr ""
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr ""
+
+#. Hades: optional video conditions in the picture profile editor
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr ""
+
+#. Hades: optional video conditions in the picture profile editor
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr ""
+
+#. Hades: optional video conditions in the picture profile editor
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr ""
+
+#. Hades: optional video conditions in the picture profile editor
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr ""
+
+#. Hades: optional video conditions in the picture profile editor
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#65834"
+msgid "Any"
+msgstr ""
+
+#. Hades: optional video conditions in the picture profile editor
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#65835"
+msgid "Progressive"
+msgstr ""
+
+#. Hades: optional video conditions in the picture profile editor
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr ""

@@ -4822,3 +4822,31 @@ msgstr "Trong hình ảnh, sát mép"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Ngoài hình ảnh, sát mép"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Chiều rộng sau giải mã (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Chiều cao sau giải mã (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Tốc độ khung hình ban đầu (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Kiểu quét video"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Bất kỳ"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Quét liên tục"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Quét xen kẽ"

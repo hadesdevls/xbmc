@@ -114,3 +114,31 @@ msgstr "У межах зображення, біля самого краю"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "За межами зображення, біля самого краю"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Ширина після декодування (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Висота після декодування (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Початкова частота кадрів (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Тип розгортки відео"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Без обмежень"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Прогресивна"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Черезрядкова"

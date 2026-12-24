@@ -114,3 +114,31 @@ msgstr "A képen belül, közvetlenül a szélnél"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "A képen kívül, közvetlenül a szélnél"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Dekódolt szélesség (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Dekódolt magasság (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Kezdeti képkockasebesség (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Videó pásztázási módja"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Bármely"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Progresszív"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Váltottsoros"

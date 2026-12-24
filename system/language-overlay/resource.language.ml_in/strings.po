@@ -17826,3 +17826,31 @@ msgstr "ചിത്രത്തിനുള്ളിൽ അരികിനോ�
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "ചിത്രത്തിന് പുറത്ത് അരികിനോട് ചേർന്ന്"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "ഡീകോഡ് ചെയ്ത വീതി (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "ഡീകോഡ് ചെയ്ത ഉയരം (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "ആരംഭത്തിലെ ഫ്രെയിം നിരക്ക് (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "വീഡിയോ സ്കാൻ തരം"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "ഏതും"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "പ്രോഗ്രസീവ്"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "ഇന്റർലേസ്ഡ്"

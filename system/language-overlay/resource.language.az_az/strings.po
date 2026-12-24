@@ -16810,3 +16810,31 @@ msgstr "Şəklin içində, kənara bitişik"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Şəklin xaricində, kənara bitişik"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Dekodlaşdırılmış en (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Dekodlaşdırılmış hündürlük (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "İlkin kadr tezliyi (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Videonun skan növü"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "İstənilən"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Proqressiv"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Növbəli sətirli"

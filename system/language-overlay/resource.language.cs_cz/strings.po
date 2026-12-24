@@ -114,3 +114,31 @@ msgstr "Uvnitř obrazu, těsně u okraje"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Mimo obraz, těsně u okraje"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Šířka po dekódování (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Výška po dekódování (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Počáteční snímková frekvence (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Způsob řádkování videa"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Bez omezení"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Progresivní"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Prokládané"

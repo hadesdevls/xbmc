@@ -234,6 +234,8 @@ void CVideoPlayerVideo::OpenStream(CDVDStreamInfo& hint, std::unique_ptr<CDVDVid
   m_iDroppedRequest = 0;
   m_iLateFrames = 0;
 
+  // Do not match a profile on the fallback 25 fps.
+  m_profileRateFallback = false;
   if( m_fFrameRate > 120 || m_fFrameRate < 5 )
   {
     CLog::Log(LOGERROR,
@@ -241,6 +243,7 @@ void CVideoPlayerVideo::OpenStream(CDVDStreamInfo& hint, std::unique_ptr<CDVDVid
               "trust timestamps",
               (int)m_fFrameRate);
     m_fFrameRate = 25;
+    m_profileRateFallback = true;
   }
 
   // use aspect in stream if available
@@ -1293,6 +1296,18 @@ CVideoPlayerVideo::EOutputState CVideoPlayerVideo::OutputPicture(const VideoPict
 {
   m_bAbortOutput = false;
 
+  const auto [decodedInterlaced, stereoChanged] = m_processInfo.GetPictureFlags(pPicture->stereoMode);
+  double config_framerate = m_bFpsInvalid ? 0.0 : m_fFrameRate;
+  // (Hades: not for a film put back together from its fields, FieldCadence.h: its mode was chosen
+  // for the film, once for the whole stream, whatever a frame of it says)
+  if (decodedInterlaced && !m_filmCadence)
+  {
+    if (MathUtils::FloatEquals(config_framerate, 25.0, 0.02))
+      config_framerate = 50.0;
+    else if (MathUtils::FloatEquals(config_framerate, 29.97, 0.02))
+      config_framerate = 59.94;
+  }
+
   // Hades: the picture profile of the video (settings/HadesProfilesKodi.h), decided once with its first
   // picture, before its renderer is set up: the window system reads it for every picture of the video
   {
@@ -1304,26 +1319,25 @@ CVideoPlayerVideo::EOutputState CVideoPlayerVideo::OutputPicture(const VideoPict
     {
       m_profilesDecided = true;
       m_profilesVideo = video;
-      KODI::SETTINGS::PROFILES::DecideFor(video, ProfileFactsOf(*pPicture, m_hints));
+      auto facts = ProfileFactsOf(*pPicture, m_hints);
+      // Only the initial configuration is known before the renderer starts. Do not mistake
+      // a still or a variable-rate stream for a fixed rate, or a display mode for the video.
+      const float rate = m_profileRateFallback || m_hints.hadesStills || m_hints.vfr
+                             ? 0.0f
+                             : static_cast<float>(config_framerate);
+      facts.video = KODI::SETTINGS::PROFILES::FirstPicture(
+          pPicture->iWidth, pPicture->iHeight, rate, m_filmCadence,
+          decodedInterlaced || m_hints.interlaced || (pPicture->iFlags & DVP_FLAG_INTERLACED),
+          m_hints.progressive || m_hints.softTelecine);
+      KODI::SETTINGS::PROFILES::DecideFor(video, facts);
     }
   }
 
-  if (m_processInfo.GetVideoStereoMode() != pPicture->stereoMode)
+  if (stereoChanged)
   {
     m_processInfo.SetVideoStereoMode(pPicture->stereoMode);
     // signal about changes in video parameters
     m_messageParent.Put(std::make_shared<CDVDMsg>(CDVDMsg::PLAYER_AVCHANGE));
-  }
-
-  double config_framerate = m_bFpsInvalid ? 0.0 : m_fFrameRate;
-  // (Hades: not for a film put back together from its fields, FieldCadence.h: its mode was chosen
-  // for the film, once for the whole stream, whatever a frame of it says)
-  if (m_processInfo.GetVideoInterlaced() && !m_filmCadence)
-  {
-    if (MathUtils::FloatEquals(config_framerate, 25.0, 0.02))
-      config_framerate = 50.0;
-    else if (MathUtils::FloatEquals(config_framerate, 29.97, 0.02))
-      config_framerate = 59.94;
   }
 
   int sorient = m_processInfo.GetVideoSettings().m_Orientation;
@@ -1337,7 +1351,7 @@ CVideoPlayerVideo::EOutputState CVideoPlayerVideo::OutputPicture(const VideoPict
   if (!m_renderManager.Configure(*pPicture, static_cast<float>(config_framerate), orientation,
                                  m_pVideoCodec->GetAllowedReferences(),
                                  m_hints.progressive &&
-                                     (m_filmCadence || (!m_processInfo.GetVideoInterlaced() &&
+                                     (m_filmCadence || (!decodedInterlaced &&
                                                         !(pPicture->iFlags & DVP_FLAG_INTERLACED))),
                                  m_pVideoCodec->GetLookAheadReferences()))
   {

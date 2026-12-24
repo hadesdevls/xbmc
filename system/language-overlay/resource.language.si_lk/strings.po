@@ -13738,3 +13738,31 @@ msgstr "රූපය තුළ, දාරය අසලම"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "රූපයෙන් පිටත, දාරය අසලම"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "විකේතනය කළ පළල (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "විකේතනය කළ උස (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "ආරම්භක රාමු අනුපාතය (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "වීඩියෝ පරිලෝකන වර්ගය"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "ඕනෑම"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "ප්‍රගාමී"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "අන්තර්ග්‍රථිත"

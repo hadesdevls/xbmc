@@ -114,3 +114,31 @@ msgstr "Dentro da imagem, junto à borda"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Fora da imagem, junto à borda"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Largura decodificada (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Altura decodificada (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Taxa de quadros inicial (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Tipo de varredura do vídeo"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Qualquer"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Progressivo"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Entrelaçado"

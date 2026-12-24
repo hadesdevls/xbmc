@@ -10514,3 +10514,31 @@ msgstr "Brenda figurës, ngjitur me skajin"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Jashtë figurës, ngjitur me skajin"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Gjerësia pas dekodimit (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Lartësia pas dekodimit (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Shpejtësia fillestare e kuadrove (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Lloji i skanimit të videos"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Pa kufizime"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Progresiv"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "I ndërthurur"

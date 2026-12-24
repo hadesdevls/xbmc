@@ -14838,3 +14838,31 @@ msgstr "Tasvir ichida, chetiga yaqin"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Tasvir tashqarisida, chetiga yaqin"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Dekodlangan kenglik (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Dekodlangan balandlik (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Boshlangʻich kadrlar tezligi (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Videoni skanerlash turi"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Istalgan"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Progressiv"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Satrlararo"

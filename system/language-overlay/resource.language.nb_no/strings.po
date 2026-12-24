@@ -2770,3 +2770,31 @@ msgstr "Like innenfor bildekanten"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Like utenfor bildekanten"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Dekodet bredde (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Dekodet høyde (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Bildefrekvens ved start (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Skannetype for video"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Uansett"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Progressiv"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Linjeflettet"

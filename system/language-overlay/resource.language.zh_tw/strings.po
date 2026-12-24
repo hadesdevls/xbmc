@@ -658,3 +658,31 @@ msgstr "緊貼畫面邊緣內側"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "緊貼畫面邊緣外側"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "解碼後寬度 (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "解碼後高度 (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "起始影格率 (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "影片掃描方式"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "不限"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "循序掃描"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "交錯掃描"

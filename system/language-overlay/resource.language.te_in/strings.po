@@ -17110,3 +17110,31 @@ msgstr "చిత్రం లోపల అంచుకు ఆనుకుని
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "చిత్రం వెలుపల అంచుకు ఆనుకుని"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "డీకోడ్ చేసిన వెడల్పు (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "డీకోడ్ చేసిన ఎత్తు (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "ప్రారంభ ఫ్రేమ్ రేటు (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "వీడియో స్కాన్ రకం"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "ఏదైనా"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "ప్రోగ్రెసివ్"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "ఇంటర్లేస్డ్"

@@ -15566,3 +15566,31 @@ msgstr "तस्वीर के भीतर, किनारे से सट
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "तस्वीर के बाहर, किनारे से सटाकर"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "डिकोड की गई चौड़ाई (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "डिकोड की गई ऊँचाई (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "शुरुआती फ़्रेम दर (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "वीडियो स्कैन का प्रकार"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "कोई भी"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "प्रोग्रेसिव"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "इंटरलेस्ड"

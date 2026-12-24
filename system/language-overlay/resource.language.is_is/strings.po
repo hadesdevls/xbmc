@@ -962,3 +962,31 @@ msgstr "Rétt innan við myndbrúnina"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Rétt utan við myndbrúnina"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Breidd eftir afkóðun (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Hæð eftir afkóðun (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Rammatíðni við upphaf (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Skönnun myndskeiðs"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Ótakmarkað"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Framsækið"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Fléttað"

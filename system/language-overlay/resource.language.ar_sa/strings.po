@@ -1674,3 +1674,31 @@ msgstr "داخل الصورة بمحاذاة الحافة"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "خارج الصورة بمحاذاة الحافة"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "العرض بعد فك الترميز (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "الارتفاع بعد فك الترميز (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "معدل الإطارات عند البدء (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "نوع مسح الفيديو"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "أي قيمة"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "تقدمي"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "متداخل"

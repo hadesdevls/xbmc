@@ -2602,3 +2602,31 @@ msgstr "映像のすぐ内側"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "映像のすぐ外側"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "デコード後の幅 (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "デコード後の高さ (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "再生開始時のフレームレート (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "映像の走査方式"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "指定なし"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "プログレッシブ"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "インターレース"

@@ -176,6 +176,7 @@ protected:
   //! Hades: the video whose picture profile was decided (settings/HadesProfilesKodi.h), once a video with
   //! its first picture
   bool m_profilesDecided{false};
+  bool m_profileRateFallback{false}; //!< A rejected rate cannot select a picture profile
   unsigned int m_profilesVideo{0};
   KODI::VIDEOPLAYER::CFilmTimer m_filmTimer;
   CDeclaredFrameRate m_declaredFrameRate; //!< Hades: see TakeDeclaredFrameRate()

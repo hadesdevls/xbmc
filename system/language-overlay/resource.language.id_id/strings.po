@@ -934,3 +934,31 @@ msgstr "Di dalam gambar, tepat di tepi"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Di luar gambar, tepat di tepi"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Lebar setelah dekode (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Tinggi setelah dekode (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Laju bingkai awal (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Jenis pemindaian video"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Apa saja"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Progresif"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Interlaced"

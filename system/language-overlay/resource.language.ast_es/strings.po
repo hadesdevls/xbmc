@@ -13898,3 +13898,31 @@ msgstr "Xusto dientro de la imaxe"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Xusto fuera de la imaxe"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Anchor descodificáu (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Altor descodificáu (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Frecuencia inicial de cuadros (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Tipu de barríu del videu"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Cualquiera"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Progresivu"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Entrellazáu"

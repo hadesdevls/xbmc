@@ -114,3 +114,31 @@ msgstr "Knapp innerhalb des Bildes"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Knapp außerhalb des Bildes"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Dekodierte Breite (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Dekodierte Höhe (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Bildrate beim Start (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Zeilenverfahren"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Beliebig"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Vollbilder"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Halbbilder"

@@ -114,3 +114,31 @@ msgstr "Dentro l’immagine, a filo del bordo"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Fuori dall’immagine, a filo del bordo"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Larghezza decodificata (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Altezza decodificata (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Frequenza iniziale dei fotogrammi (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Tipo di scansione video"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Qualsiasi"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Progressiva"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Interlacciata"

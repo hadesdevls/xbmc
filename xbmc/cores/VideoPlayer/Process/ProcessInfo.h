@@ -42,6 +42,13 @@ public:
   std::string GetVideoPixelFormat();
   void SetVideoStereoMode(const std::string &mode);
   std::string GetVideoStereoMode();
+  //! Hades: one read for the renderer, the profile and the stereo change notification.
+  struct PictureFlags
+  {
+    bool interlaced;
+    bool stereoChanged;
+  };
+  PictureFlags GetPictureFlags(const std::string& stereoMode) const;
   void SetVideoDimensions(int width, int height);
   void GetVideoDimensions(int &width, int &height);
   void SetVideoFps(float fps);

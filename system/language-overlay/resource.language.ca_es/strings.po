@@ -2442,3 +2442,31 @@ msgstr "Just dins de la imatge"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Just fora de la imatge"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Amplada descodificada (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Alçada descodificada (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Freqüència inicial de fotogrames (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Tipus d'escombratge del vídeo"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Qualsevol"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Progressiu"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Entrellaçat"

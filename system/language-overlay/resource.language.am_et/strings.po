@@ -10802,3 +10802,31 @@ msgstr "በምስሉ ውስጥ፣ ጠርዙ አጠገብ"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "ከምስሉ ውጭ፣ ጠርዙ አጠገብ"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "የተፈታው ምስል ስፋት (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "የተፈታው ምስል ቁመት (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "የመጀመሪያ የፍሬም ፍጥነት (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "የቪዲዮ ቅኝት ዓይነት"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "ማንኛውም"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "ፕሮግሬሲቭ"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "ኢንተርሌስድ"

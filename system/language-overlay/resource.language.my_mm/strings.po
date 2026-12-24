@@ -13594,3 +13594,31 @@ msgstr "ပုံအနားကပ်လျက် အတွင်းဘက်"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "ပုံအနားကပ်လျက် အပြင်ဘက်"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "ဒီကုဒ်ဖြည်ပြီး အကျယ် (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "ဒီကုဒ်ဖြည်ပြီး အမြင့် (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "စဖွင့်ချိန် ဖရိမ်နှုန်း (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "ဗီဒီယို စကင်ဖတ်နည်း"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "မည်သည့်တန်ဖိုးမဆို"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "ပရိုဂရက်စစ်"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "အင်တာလေ့စ်"

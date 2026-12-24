@@ -430,3 +430,31 @@ msgstr "Pildi sees, kohe serva ääres"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Väljaspool pilti, kohe serva ääres"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Laius pärast dekodeerimist (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Kõrgus pärast dekodeerimist (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Algne kaadrisagedus (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Video laotusviis"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Piiranguta"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Täiskaadrilaotus"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Ülerealaotus"

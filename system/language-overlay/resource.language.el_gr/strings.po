@@ -5614,3 +5614,31 @@ msgstr "Μέσα στην εικόνα, δίπλα στο άκρο"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Έξω από την εικόνα, δίπλα στο άκρο"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Πλάτος μετά την αποκωδικοποίηση (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Ύψος μετά την αποκωδικοποίηση (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Αρχικός ρυθμός καρέ (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Τύπος σάρωσης βίντεο"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Χωρίς περιορισμό"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Προοδευτική"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Πεπλεγμένη"

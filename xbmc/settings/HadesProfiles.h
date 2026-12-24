@@ -9,6 +9,7 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <functional>
@@ -21,7 +22,7 @@
 /*!
  * \file
  * \brief Hades: picture profiles. A profile is a name, the videos it is for (their format, the peak of
- *        the display they were mastered on, and the display they play on) and the values that some
+ *        the display they were mastered on, the display they play on and the first picture) and the values some
  *        settings of the picture take for those videos, in place of their own. One profile at most applies
  *        to a video: the first of the list whose conditions the video meets. It is decided once, with the
  *        first picture of the video, and said in kodi.log and in the player information.
@@ -39,8 +40,9 @@
 namespace KODI::SETTINGS::PROFILES
 {
 
-//! The version of the text, its first field
+//! Use v1 unless a condition needs the first picture. Older readers reject the complete v2 list.
 constexpr std::string_view VERSION = "v1";
+constexpr std::string_view PICTURE_VERSION = "v2";
 //! At most this many profiles, settings in a profile, bytes of a name and bytes of the text
 constexpr size_t MAX_PROFILES = 16;
 constexpr size_t MAX_SETTINGS = 15; // (every one of Settings(), once)
@@ -269,6 +271,71 @@ struct Set
   bool operator==(const Set&) const = default;
 };
 
+//! Decoded dimensions before scaling, initial renderer rate and scan of the video.
+//! Zero or UNSPECIFIED means no condition in a rule and unknown in the first picture.
+//! Only a rule without the corresponding condition matches an unknown value.
+enum class Scan
+{
+  UNSPECIFIED,
+  PROGRESSIVE,
+  INTERLACED,
+};
+
+constexpr int MAX_PIXELS = 65535;
+constexpr std::array<int, 16> PLAYBACK_RATES{
+    0, 23976, 24000, 25000, 29970, 30000, 47952, 48000,
+    50000, 59940, 60000, 95904, 96000, 100000, 119880, 120000};
+
+struct VideoSpec
+{
+  unsigned int width = 0;
+  unsigned int height = 0;
+  int milliFps = 0;
+  Scan scan = Scan::UNSPECIFIED;
+
+  bool operator==(const VideoSpec&) const = default;
+
+  bool Matches(const VideoSpec& video) const
+  {
+    return (!width || width == video.width) && (!height || height == video.height) &&
+           (!milliFps || milliFps == video.milliFps) &&
+           (scan == Scan::UNSPECIFIED || scan == video.scan);
+  }
+};
+
+//! The rate is already the one Kodi configures, including its handling of fields. Never double
+//! it again or infer a rate from a display mode. Keep a film reconstructed from fields at its
+//! own cadence. Without a positive indication of either scan, leave it unknown.
+inline VideoSpec FirstPicture(unsigned int width,
+                              unsigned int height,
+                              float configuredFps,
+                              bool reconstructed,
+                              bool interlaced,
+                              bool progressive)
+{
+  const int rate = configuredFps >= 5.0f && configuredFps <= 120.0f
+                       ? static_cast<int>(std::lround(static_cast<double>(configuredFps) * 1000.0))
+                       : 0;
+  const Scan scan = reconstructed ? Scan::PROGRESSIVE
+                    : interlaced  ? Scan::INTERLACED
+                    : progressive ? Scan::PROGRESSIVE
+                                  : Scan::UNSPECIFIED;
+  return {width, height, rate, scan};
+}
+
+//! In fps, keeping 23.976 separate from 24 and 59.94 from 60.
+inline std::string RateText(int milliFps)
+{
+  if (milliFps <= 0)
+    return {};
+  if (milliFps % 1000 == 0)
+    return std::to_string(milliFps / 1000);
+  std::string fraction = std::to_string(1000 + milliFps % 1000).substr(1);
+  while (fraction.back() == '0')
+    fraction.pop_back();
+  return std::to_string(milliFps / 1000) + "." + fraction;
+}
+
 struct Profile
 {
   std::string name;
@@ -276,6 +343,7 @@ struct Profile
   PeakRange peak;
   Display display;
   std::vector<Set> sets;
+  VideoSpec video;
 
   bool operator==(const Profile&) const = default;
 };
@@ -484,6 +552,10 @@ inline bool ValidName(std::string_view name)
  *
  * The text is "v1", then one field per profile, each after a ';':
  *   name ',' format ',' peak ',' display ',' setting '=' value ( '+' setting '=' value )*
+ * In v2, each profile has one extra part just before its settings:
+ *   width ':' height ':' milliFps ':' scan
+ * Width and height are 1 to MAX_PIXELS decoded pixels. The rate is a positive value of
+ * PLAYBACK_RATES, in thousandths of a frame per second. Scan is p or i. Each can be '*' (any).
  * - name: its bytes, those other than letters, digits, ' ', '.', '_' and '-' as %XX (upper case hex);
  *   1 to MAX_NAME bytes of UTF-8 without control characters, '[' or ']' (ValidName())
  * - format: a key of Formats()
@@ -511,16 +583,17 @@ inline std::optional<std::vector<Profile>> Parse(std::string_view text, std::str
   if (text.size() > MAX_TEXT)
     return fail("longer than " + std::to_string(MAX_TEXT) + " bytes");
   const std::vector<std::string_view> fields = Split(text, ';');
-  if (fields[0] != VERSION)
-    return fail("not of version " + std::string(VERSION));
+  const bool picture = fields[0] == PICTURE_VERSION;
+  if (!picture && fields[0] != VERSION)
+    return fail("unknown version");
   if (fields.size() - 1 > MAX_PROFILES)
     return fail("more than " + std::to_string(MAX_PROFILES) + " profiles");
   for (size_t i = 1; i < fields.size(); ++i)
   {
     const std::string at = "profile " + std::to_string(i) + ": ";
     const std::vector<std::string_view> parts = Split(fields[i], ',');
-    if (parts.size() != 5)
-      return fail(at + "not five parts");
+    if (parts.size() != (picture ? 6u : 5u))
+      return fail(at + (picture ? "not six parts" : "not five parts"));
     Profile p;
     const std::optional<std::string> name = Decode(parts[0]);
     if (!name || !ValidName(*name))
@@ -561,7 +634,33 @@ inline std::optional<std::vector<Profile>> Parse(std::string_view text, std::str
         return fail(at + "its display");
       p.display = {false, *maker, *product, *model};
     }
-    const std::vector<std::string_view> sets = Split(parts[4], '+');
+    if (picture)
+    {
+      const auto values = Split(parts[4], ':');
+      if (values.size() != 4)
+        return fail(at + "its video conditions");
+      const auto field = [](std::string_view item, int limit) -> std::optional<int>
+      {
+        if (item == "*")
+          return 0;
+        const auto n = Number(item, limit);
+        return n && *n > 0 ? n : std::nullopt;
+      };
+      const auto width = field(values[0], MAX_PIXELS);
+      const auto height = field(values[1], MAX_PIXELS);
+      const auto rate = field(values[2], PLAYBACK_RATES.back());
+      if (!width || !height || !rate ||
+          !std::binary_search(PLAYBACK_RATES.begin(), PLAYBACK_RATES.end(), *rate))
+        return fail(at + "its dimensions or playback rate");
+      const auto scan = values[3];
+      if (scan != "*" && scan != "p" && scan != "i")
+        return fail(at + "its scan type");
+      p.video = {static_cast<unsigned int>(*width), static_cast<unsigned int>(*height), *rate,
+                 scan == "p" ? Scan::PROGRESSIVE
+                 : scan == "i" ? Scan::INTERLACED
+                               : Scan::UNSPECIFIED};
+    }
+    const std::vector<std::string_view> sets = Split(parts.back(), '+');
     if (sets.size() > MAX_SETTINGS)
       return fail(at + "more than " + std::to_string(MAX_SETTINGS) + " settings");
     for (const std::string_view s : sets)
@@ -582,6 +681,9 @@ inline std::optional<std::vector<Profile>> Parse(std::string_view text, std::str
     }
     profiles.push_back(std::move(p));
   }
+  if (picture && std::none_of(profiles.begin(), profiles.end(),
+                              [](const Profile& p) { return p.video != VideoSpec{}; }))
+    return fail("v2 without a video condition");
   return profiles;
 }
 
@@ -591,7 +693,9 @@ inline std::string Serialize(const std::vector<Profile>& profiles)
   using namespace DETAIL;
   if (profiles.empty())
     return {};
-  std::string text(VERSION);
+  const bool picture = std::any_of(profiles.begin(), profiles.end(),
+                                   [](const Profile& p) { return p.video != VideoSpec{}; });
+  std::string text(picture ? PICTURE_VERSION : VERSION);
   for (const Profile& p : profiles)
   {
     text += ';' + Encode(p.name) + ',' + KeyOf(p.format).key + ',';
@@ -606,6 +710,15 @@ inline std::string Serialize(const std::vector<Profile>& profiles)
     else
       text += Hex4Of(p.display.maker) + ':' + Hex4Of(p.display.product) + ':' + Encode(p.display.model);
     text += ',';
+    if (picture)
+    {
+      const auto field = [](auto n) { return n ? std::to_string(n) : "*"; };
+      text += field(p.video.width) + ':' + field(p.video.height) + ':' + field(p.video.milliFps) + ':';
+      text += p.video.scan == Scan::PROGRESSIVE ? 'p'
+              : p.video.scan == Scan::INTERLACED ? 'i'
+                                                : '*';
+      text += ',';
+    }
     for (size_t i = 0; i < p.sets.size(); ++i)
       text += (i ? "+" : "") + p.sets[i].setting + '=' + std::to_string(p.sets[i].value);
   }
@@ -624,6 +737,7 @@ struct Facts
   std::string peakFrom;
   //! the display it plays on (any: not known)
   Display display;
+  VideoSpec video;
 };
 
 //! A setting that the profile of a video sets, and the value it had
@@ -642,6 +756,8 @@ struct Decision
   int profile = -1; //!< the one that applies (its index), or -1
   std::string name; //!< its name
   bool forced = false; //!< chosen for the video by hand, not by its conditions
+  bool checkedVideo = false; //!< a first-picture condition was evaluated
+  VideoSpec matched; //!< the first-picture conditions of the winning automatic rule
   std::vector<Applied> applied; //!< the settings it sets
   std::vector<std::string> notApplied; //!< those of its settings that it does not set, and why
 };
@@ -686,7 +802,15 @@ inline Decision Decide(const Facts& facts,
       const Profile& p = profiles[i];
       if (FormatMatches(p.format, facts.kind) && PeakMatches(p.peak, facts.peak) &&
           DisplayMatches(p.display, facts.display))
-        d.profile = static_cast<int>(i);
+      {
+        if (p.video != VideoSpec{})
+          d.checkedVideo = true;
+        if (p.video.Matches(facts.video))
+        {
+          d.profile = static_cast<int>(i);
+          d.matched = p.video;
+        }
+      }
     }
   }
   if (d.profile < 0)
@@ -763,6 +887,17 @@ inline std::string FactsText(const Facts& f)
   return text;
 }
 
+//! The first picture in the log. A missing value is unknown in the picture, any in a rule.
+inline std::string VideoText(const VideoSpec& video, const std::string& missing)
+{
+  return (video.width ? std::to_string(video.width) : missing) + "x" +
+         (video.height ? std::to_string(video.height) : missing) + ", " +
+         (video.milliFps ? RateText(video.milliFps) : missing) + " fps, " +
+         (video.scan == Scan::PROGRESSIVE ? "progressive"
+          : video.scan == Scan::INTERLACED ? "interlaced"
+                                           : missing);
+}
+
 /*!
  * \brief The line of kodi.log of a video: what it is, the profile that applies (or that none does, and
  *        why), and each setting it sets with the value it had
@@ -774,6 +909,8 @@ inline std::string LogLine(const Facts& facts, const Decision& d)
     return line + "off (Settings > System > Dolby Vision, expert level), " + std::to_string(d.count) +
            (d.count == 1 ? " profile" : " profiles") + " kept";
   line += "for this " + FactsText(facts) + ", ";
+  if (d.checkedVideo)
+    line += "first picture " + VideoText(facts.video, "unknown") + ", ";
   if (d.profile < 0 && d.forced)
     return line + "no profile, as chosen for it by hand (" + std::to_string(d.count) +
            (d.count == 1 ? " profile)" : " profiles)") + "; every setting is its own";
@@ -782,6 +919,8 @@ inline std::string LogLine(const Facts& facts, const Decision& d)
            (d.count == 1 ? " profile)" : " profiles)") + "; every setting is its own";
   line += "profile " + std::to_string(d.profile + 1) + " \"" + d.name + "\" " +
           (d.forced ? "chosen for it" : "applies");
+  if (d.checkedVideo)
+    line += " (first match, " + VideoText(d.matched, "any") + ")";
   if (d.applied.empty())
     line += ", and sets nothing";
   else

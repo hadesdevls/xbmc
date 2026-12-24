@@ -934,3 +934,31 @@ msgstr "Унутар слике, уз саму ивицу"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Ван слике, уз саму ивицу"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Декодирана ширина (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Декодирана висина (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Почетни број кадрова у секунди (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Начин исцртавања видеа"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Било који"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Прогресивно"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Преплетено"

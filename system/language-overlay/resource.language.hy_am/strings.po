@@ -16250,3 +16250,31 @@ msgstr "Պատկերի ներսում՝ անմիջապես եզրի մոտ"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Պատկերից դուրս՝ անմիջապես եզրի մոտ"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Ապակոդավորված լայնություն (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Ապակոդավորված բարձրություն (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Կադրերի սկզբնական հաճախություն (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Տեսանյութի փռման տեսակը"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Ցանկացած"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Առաջադիմական"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Միջտողային"

@@ -122,3 +122,31 @@ msgstr "Precis innanför bildkanten"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Precis utanför bildkanten"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Avkodad bredd (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Avkodad höjd (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Bildfrekvens vid start (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Videons skanningstyp"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Alla"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Progressiv"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Sammanflätad"

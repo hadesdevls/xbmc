@@ -3138,3 +3138,31 @@ msgstr "Dans l’image, tout près du bord"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Hors de l’image, tout près du bord"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Largeur après décodage (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Hauteur après décodage (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Cadence initiale (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Balayage vidéo"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Sans restriction"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Progressif"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Entrelacé"

@@ -2502,3 +2502,31 @@ msgstr "В картината, точно до края"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Извън картината, точно до края"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Ширина след декодиране (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Височина след декодиране (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Начална кадрова честота (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Вид на развивката"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Без ограничение"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Прогресивна"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Презредова"

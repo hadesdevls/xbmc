@@ -7250,3 +7250,31 @@ msgstr "Ġewwa l-immaġni, mat-tarf"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Barra l-immaġni, mat-tarf"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Wisa’ wara d-dekodifikazzjoni (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Għoli wara d-dekodifikazzjoni (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Rata inizjali tal-frejms (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Tip ta’ skennjar tal-vidjo"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Kwalunkwe"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Progressiv"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Interlaċċat"

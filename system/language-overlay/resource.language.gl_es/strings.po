@@ -3130,3 +3130,31 @@ msgstr "Xusto dentro da imaxe"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Xusto fóra da imaxe"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Largura descodificada (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Altura descodificada (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Frecuencia inicial de fotogramas (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Tipo de varrido do vídeo"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Calquera"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Progresivo"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Entrelazado"

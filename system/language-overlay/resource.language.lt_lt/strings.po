@@ -2166,3 +2166,31 @@ msgstr "Viduje, prie pat vaizdo krašto"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Išorėje, prie pat vaizdo krašto"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Plotis po dekodavimo (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Aukštis po dekodavimo (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Pradinis kadrų dažnis (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Vaizdo skleistinės tipas"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Be apribojimų"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Progresinė"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Pakaitinė"

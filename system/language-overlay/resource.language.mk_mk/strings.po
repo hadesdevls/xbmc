@@ -8210,3 +8210,31 @@ msgstr "Во сликата, веднаш до работ"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Надвор од сликата, веднаш до работ"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Декодирана ширина (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Декодирана висина (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Почетна стапка на кадри (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Вид на скенирање на видеото"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Без ограничување"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Прогресивно"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Преплетено"

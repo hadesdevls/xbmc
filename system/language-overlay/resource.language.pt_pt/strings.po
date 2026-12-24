@@ -3102,3 +3102,31 @@ msgstr "Dentro da imagem, junto ao limite"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Fora da imagem, junto ao limite"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Largura descodificada (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Altura descodificada (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Taxa inicial de fotogramas (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Tipo de varrimento do vídeo"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Qualquer"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Progressivo"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Entrelaçado"

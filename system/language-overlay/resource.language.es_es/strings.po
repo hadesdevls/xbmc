@@ -114,3 +114,31 @@ msgstr "Justo dentro de la imagen"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Justo fuera de la imagen"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Ancho decodificado (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Alto decodificado (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Frecuencia inicial de vídeo (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Tipo de barrido del vídeo"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Cualquiera"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Progresivo"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Entrelazado"

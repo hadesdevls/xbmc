@@ -1694,3 +1694,31 @@ msgstr "Lige inden for billedkanten"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Lige uden for billedkanten"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Afkodet bredde (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Afkodet højde (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Billedhastighed ved start (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Videoens scanningstype"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Alle"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Progressiv"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Interlaced"

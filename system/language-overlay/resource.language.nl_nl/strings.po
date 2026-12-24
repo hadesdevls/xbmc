@@ -1442,3 +1442,31 @@ msgstr "Net binnen de beeldrand"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Net buiten de beeldrand"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Gedecodeerde breedte (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Gedecodeerde hoogte (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Beeldsnelheid bij de start (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Scanmethode van de video"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Alle"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Progressief"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Interlaced"

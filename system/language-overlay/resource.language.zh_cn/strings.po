@@ -114,3 +114,31 @@ msgstr "紧靠画面边缘内侧"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "紧靠画面边缘外侧"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "解码后宽度 (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "解码后高度 (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "初始帧率 (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "视频扫描方式"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "不限"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "逐行"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "隔行"

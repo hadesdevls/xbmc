@@ -9966,3 +9966,31 @@ msgstr "Kei roto tonu i te tapa o te pikitia"
 msgctxt "#65829"
 msgid "Just outside the picture"
 msgstr "Kei waho tonu i te tapa o te pikitia"
+
+msgctxt "#65830"
+msgid "Decoded width (pixels)"
+msgstr "Whānui whai muri i te wetewaehere (px)"
+
+msgctxt "#65831"
+msgid "Decoded height (pixels)"
+msgstr "Teitei whai muri i te wetewaehere (px)"
+
+msgctxt "#65832"
+msgid "Initial playback rate (fps)"
+msgstr "Auau tāpare i te tīmatanga (fps)"
+
+msgctxt "#65833"
+msgid "Video scan type"
+msgstr "Momo matawai ataata"
+
+msgctxt "#65834"
+msgid "Any"
+msgstr "Ahakoa he aha"
+
+msgctxt "#65835"
+msgid "Progressive"
+msgstr "Matawai raupapa"
+
+msgctxt "#65836"
+msgid "Interlaced"
+msgstr "Matawai tuitui"
