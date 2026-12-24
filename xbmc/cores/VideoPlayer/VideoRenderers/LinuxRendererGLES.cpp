@@ -709,10 +709,13 @@ void CLinuxRendererGLES::SubtitleBarsTick(int index)
     m_barsSettingRead = now;
     const auto component = CServiceBroker::GetSettingsComponent();
     const auto settings = component ? component->GetSettings() : nullptr;
-    // (Hades: or inside the picture, just above the bar: the bar is found the same way)
-    const bool inBars = settings && settings->GetBool(CSettings::SETTING_SUBTITLES_HADESINBARS);
-    const bool inPicture =
-        !inBars && settings && settings->GetBool(CSettings::SETTING_SUBTITLES_HADESINPICTURE);
+    // (Hades: or inside the picture, just above the bar: the bar is found the same way; 2.0, one
+    // setting for the two)
+    namespace BARS = KODI::SUBTITLES::BARS;
+    const BARS::Mode mode =
+        BARS::ModeOf(settings ? settings->GetInt(CSettings::SETTING_SUBTITLES_HADESBARS) : 0);
+    const bool inBars = mode == BARS::Mode::IN_BAR;
+    const bool inPicture = mode == BARS::Mode::IN_PICTURE;
     const bool on = inBars || inPicture;
     m_subtitleBarsOn = on;
     m_subtitlesInPicture = inPicture;

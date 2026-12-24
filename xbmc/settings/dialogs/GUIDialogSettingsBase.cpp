@@ -610,8 +610,8 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // the test patterns (System > Display, or Picture calibration)
   if (labelId >= 63800 && labelId <= 63802)
     return CGUIUtils::GetHadesString(labelId, 55800 + (labelId - 63800));
-  // subtitles inside the picture (Player > Subtitles), the black adjustment of Dolby Vision (System > Display)
-  if (labelId >= 63830 && labelId <= 63833)
+  // the black adjustment of Dolby Vision (System > Display)
+  if (labelId >= 63832 && labelId <= 63833)
     return CGUIUtils::GetHadesString(labelId, 55830 + (labelId - 63830));
   // the categories Dolby Vision, HDR, Projector and Picture calibration (System): labels, help
   if ((labelId >= 63700 && labelId <= 63707) || (labelId >= 63710 && labelId <= 63712))
@@ -878,9 +878,10 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
     return CGUIUtils::GetHadesString(labelId, 54120 + (labelId - 62120));
   // Hades: the gamut of the SDR output of HDR mapped to SDR (System > Display): label, help (Estuary: the core id
   // less 8000)
-  // (2.0) the groups of System > HDR (SDR output, menus and subtitles in HDR, HDR10 and HDR10+ for your display) and the
-  // gamut of the SDR output of an SDR video: the same numbers in Estuary
-  if (labelId >= 64551 && labelId <= 64555)
+  // (2.0) the groups of System > HDR (SDR output, menus and subtitles in HDR, HDR10 and HDR10+ for your display), the
+  // gamut of the SDR output of an SDR video, and subtitles in films with black bars and their margin (Player >
+  // Subtitles): the same numbers in Estuary
+  if (labelId >= 64551 && labelId <= 64562)
     return CGUIUtils::GetHadesString(labelId, labelId);
   if (labelId == 62470 || labelId == 62471)
     return CGUIUtils::GetHadesString(labelId, labelId - 8000);
@@ -895,9 +896,6 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // the zoom to the active area of a Dolby Vision video (Player > Videos): label, help (Estuary:
   // the core id less 8000)
   if (labelId == 62260 || labelId == 62261)
-    return CGUIUtils::GetHadesString(labelId, labelId - 8000);
-  // subtitles in the black bars (Player > Subtitles): label, help (Estuary: the core id less 8000)
-  if (labelId == 62450 || labelId == 62451)
     return CGUIUtils::GetHadesString(labelId, labelId - 8000);
   // passthrough placed at its start, and multichannel PCM whatever the display declares (System >
   // Audio, expert): label, help (Estuary: the core id less 8000)

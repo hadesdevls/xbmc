@@ -1658,8 +1658,9 @@ void CRenderManager::L5BarsOf(const VideoPicture& picture, int& height, int& bot
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
   if (!PROJECTOR::BarsWanted() &&
-      (!settings || (!settings->GetBool(CSettings::SETTING_SUBTITLES_HADESINBARS) &&
-                     !settings->GetBool(CSettings::SETTING_SUBTITLES_HADESINPICTURE))))
+      (!settings ||
+       KODI::SUBTITLES::BARS::ModeOf(settings->GetInt(CSettings::SETTING_SUBTITLES_HADESBARS)) ==
+           KODI::SUBTITLES::BARS::Mode::POSITION))
     return;
   if (picture.doviMeasured || picture.doviFromHdr10Plus || !picture.doviMetadata.Data())
     return;

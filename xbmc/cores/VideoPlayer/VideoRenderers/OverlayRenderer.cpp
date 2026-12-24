@@ -635,9 +635,9 @@ void CRenderer::RepositionBitmapSubtitles(std::vector<SRenderItem>& items) const
         continue;
       SGroup& g = groups[i];
       const float gap = SUBTITLES::BARS::GapOf(m_rv.Height());
-      // (Hades: or inside the picture, just above the bar, where it reaches into it: subtitles.hadesinpicture)
-      const SUBTITLES::BARS::Place place =
-          BarsPlace(g.rect.Height(), "picture", static_cast<float>(m_subtitleVerticalMargin));
+      // (Hades: or inside the picture, just above the bar, where it reaches into it, by the margin from the
+      // bars: subtitles.hadesbars, subtitles.hadesbarsmargin)
+      const SUBTITLES::BARS::Place place = BarsPlace(g.rect.Height(), "picture", BarsPictureMargin());
       const float bottom =
           m_barsInPicture ? SUBTITLES::BARS::GroupBottomAbove(place, g.rect.y2)
                           : SUBTITLES::BARS::GroupBottom(place, g.rect.Height(), m_barsTallest, gap);
@@ -682,8 +682,7 @@ void CRenderer::RepositionBitmapSubtitles(std::vector<SRenderItem>& items) const
     if (m_barsInPicture && !groups.empty() && groups.front().toTop)
     {
       SGroup& g = groups.front();
-      const SUBTITLES::BARS::Place place =
-          BarsPlaceTop(g.rect.Height(), static_cast<float>(m_subtitleVerticalMargin));
+      const SUBTITLES::BARS::Place place = BarsPlaceTop(g.rect.Height(), BarsPictureMargin());
       if (place.below)
         topBelow = place.blockTop;
       const float next = groups.size() > 1 ? groups[1].rect.y1 : m_rv.y2;
@@ -895,9 +894,11 @@ std::optional<double> CRenderer::BarsTextPosition(const CDVDOverlayLibass& overl
   const float frame = m_rv.Height();
   const BARS::TextSize text = BARS::TextOf(static_cast<int>(style.fontSize), style.lineSpacing,
                                            style.fontBorderSize, style.shadowSize, border, frame);
-  // (Hades: inside the picture, the vertical margin of the subtitles above the bottom of the picture, as
-  // "Bottom of video" leaves it under a picture without bars: subtitles.hadesinpicture)
-  const float margin = static_cast<float>(style.marginVertical) / 720.0f * frame;
+  // (Hades: inside the picture, the margin from the bars above the bottom of the picture, as "Bottom of
+  // video" leaves the vertical margin under a picture without bars: subtitles.hadesbars and, 2.0, its own
+  // margin, subtitles.hadesbarsmargin, in the units of the vertical margin)
+  const float margin = BARS::TextMarginOf(SUBTITLES::STYLE::VIEWPORT_HEIGHT,
+                                          static_cast<double>(m_barsMarginPerc), frame);
   const BARS::Place place = BarsPlace(text.twoLines, "text", margin);
   if (!place.inBar && !place.above)
     return std::nullopt;
@@ -1286,6 +1287,7 @@ void CRenderer::LoadSettings()
   m_subtitleVerticalMarginPerc = verticalMarginPerc;
   m_bitmapZoomPerc = settings->GetBitmapZoomPerc();
   m_bitmapPosition = settings->IsBitmapPositionEnabled();
+  m_barsMarginPerc = settings->GetBarsMarginPerc(); // (Hades, 2.0)
 
   // Hades: the light and the saturation of a bitmap subtitle are put into its texture when it is
   // made (OVERLAY::BitmapSubtitleLight(), BitmapSubtitleSaturation()), so a change makes them again

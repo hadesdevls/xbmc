@@ -210,6 +210,11 @@ public:
       \return True if bitmap subtitles must be repositioned, otherwise false */
   bool IsBitmapPositionEnabled() const;
 
+  /*! \brief Hades (2.0): how far from the black bars subtitles inside the picture sit
+      (subtitles.hadesbarsmargin), in the units of the vertical margin
+      \return The margin in % */
+  float GetBarsMarginPerc() const;
+
   /*! \brief Get the light of bitmap subtitles (Hades)
       \return The share of their light that is drawn, in %, 100 meaning as authored */
   int GetBitmapBrightnessPerc() const;
