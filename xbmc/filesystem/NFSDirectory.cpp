@@ -9,6 +9,7 @@
 #include "NFSDirectory.h"
 
 #include "FileItemList.h"
+#include "NFSLinkPaths.h"
 #include "utils/URIUtils.h"
 #include "utils/XTimeUtils.h"
 #include "utils/log.h"
@@ -106,11 +107,13 @@ void SetDirentFromStat(struct nfsdirent& dirent, const nfs_stat_64& targetStat)
 // path only if it is a file that libnfs resolves by that path to the same file: libnfs resolves an
 // absolute link from the link's folder on NFSv4, and on NFSv3 drops the rest of a path that goes
 // through one, so a file inside a linked folder couldn't be opened.
+// Hades: formerUrl gets the URL that a relative link was listed under, which the libraries may have.
 // Locks the context for each call made on it.
 bool ResolveSymlink(CNfsContext& context,
                     const std::string& dirName,
                     struct nfsdirent& dirent,
-                    std::string& targetUrl)
+                    std::string& targetUrl,
+                    std::string& formerUrl)
 {
   const std::string fullpath{dirName + dirent.name};
   nfs_stat_64 targetStat{};
@@ -134,14 +137,20 @@ bool ResolveSymlink(CNfsContext& context,
     }
     lock.unlock();
     SetDirentFromStat(dirent, targetStat);
-    return true;
   }
-  lock.unlock();
+  else
+    lock.unlock();
 
   CURL url;
   url.SetPort(2049);
   url.SetProtocol("nfs");
   url.SetHostName(context.GetConnectedIp());
+  if (link[0] != '/')
+  {
+    url.SetFileName(context.GetConnectedExport() + dirName + link);
+    formerUrl = url.Get();
+    return true;
+  }
   url.SetFileName(link);
   if (gNfsConnection.stat(url, &targetStat) != 0)
   {
@@ -263,6 +272,7 @@ bool CNFSDirectory::GetDirectory(const CURL& url, CFileItemList &items)
   URIUtils::AddSlashAtEnd(strDirName);
 
   std::vector<std::shared_ptr<CFileItem>> fileItems;
+  CNfsLinkPaths linkPaths;
   struct nfsdirent* cachedDirent = nullptr;
   while ((cachedDirent = nfs_readdir(context->GetNfsContext(), nfsdir)) != nullptr)
   {
@@ -278,10 +288,22 @@ bool CNFSDirectory::GetDirectory(const CURL& url, CFileItemList &items)
     if (dirent.type == NF3LNK)
     {
       std::string targetUrl;
-      if (!ResolveSymlink(*context, strDirName, dirent, targetUrl))
+      std::string formerUrl;
+      if (!ResolveSymlink(*context, strDirName, dirent, targetUrl, formerUrl))
         continue;
       if (!targetUrl.empty())
         path = std::move(targetUrl);
+      else if (!formerUrl.empty())
+      {
+        std::string ownPath{path};
+        if (dirent.type == NF3DIR)
+        {
+          URIUtils::AddSlashAtEnd(formerUrl);
+          URIUtils::AddSlashAtEnd(ownPath);
+        }
+        if (linkPaths.KeepsTarget(formerUrl, ownPath))
+          path = std::move(formerUrl);
+      }
     }
 
     const bool isDir = dirent.type == NF3DIR;

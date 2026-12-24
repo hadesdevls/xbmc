@@ -185,9 +185,11 @@ endif()
 
 if(TARGET ${APP_NAME_LC}::NFS)
   list(APPEND SOURCES NFSDirectory.cpp
-                      NFSFile.cpp)
+                      NFSFile.cpp
+                      NFSLinkPaths.cpp)
   list(APPEND HEADERS NFSDirectory.h
-                      NFSFile.h)
+                      NFSFile.h
+                      NFSLinkPaths.h)
 endif()
 
 if(ENABLE_UPNP)
