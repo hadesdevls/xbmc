@@ -115,6 +115,7 @@ private:
     return std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
   }
   int64_t Watching() override { return 0; }
+  bool TakesFiles() override { return false; } //!< (it has no use for one, and little memory)
   void Look() override;
   void Log(const std::string& line) override { std::fprintf(stderr, "hades-rescue: %s\n", line.c_str()); }
 

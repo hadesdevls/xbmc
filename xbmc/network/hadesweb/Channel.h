@@ -98,6 +98,8 @@ public:
   //! The time, in seconds since 1970, and when the video that plays began (0: none)
   virtual int64_t Time() = 0;
   virtual int64_t Watching() = 0;
+  //! There is somebody here for the files that phones send: with nobody, none is kept
+  virtual bool TakesFiles() { return true; }
 };
 
 //! Of one thread, the one that has the socket of the porter

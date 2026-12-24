@@ -406,6 +406,8 @@ void CChannel::Ordered(uint32_t exchange, View box, int64_t now)
     return result(Result::LEVEL);
   if (order->op == Op::MORE)
     return session->rest.empty() ? result(Result::NOTHING) : AnswerWithRest(*session, exchange, n);
+  if (order->op == Op::UPLOAD && !m_host.TakesFiles())
+    return result(Result::NOTHING);
   if (order->op == Op::UPLOAD)
   {
     // (one file at a time, from its beginning: the first piece leaves the one before)

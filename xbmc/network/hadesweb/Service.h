@@ -45,6 +45,7 @@ public:
   virtual void Log(const std::string& line) = 0;
   //! The porter finds this one from now on: whoever answered the phones meanwhile is not needed (rescue/Rescue.cpp)
   virtual void AtTheDoor() {}
+  virtual bool TakesFiles() { return true; }
 };
 
 /*!
@@ -113,6 +114,7 @@ private:
   void PhonesChanged() override { m_save = true; }
   int64_t Time() override { return m_app.Time(); }
   int64_t Watching() override { return m_app.Watching(); }
+  bool TakesFiles() override { return m_app.TakesFiles(); }
 
   static constexpr size_t MOST_WAITING = 2 * 1024 * 1024; //!< bytes that the porter does not take
 
