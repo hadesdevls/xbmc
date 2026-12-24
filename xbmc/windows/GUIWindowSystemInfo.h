@@ -10,6 +10,12 @@
 
 #include "guilib/GUIWindow.h"
 
+#if defined(TARGET_LINUX)
+#include "utils/BackgroundReading.h"
+
+#include "platform/linux/HwmonSensors.h"
+#endif
+
 #include <string>
 #include <vector>
 
@@ -25,7 +31,13 @@ private:
   void ResetLabels();
   void SetControlLabel(int id, const char *format, int label, int info);
   void LoadPrivacyPolicy();
+  void SetSensorLabels(int id);
   std::vector<std::string> m_diskUsage;
   bool m_privacyPolicyLoaded{false};
+#if defined(TARGET_LINUX)
+  //! Hades: the fans and temperatures of the PC, read away from the thread that draws: a drive can
+  //! take its time to answer
+  KODI::UTILS::CBackgroundReading<std::vector<KODI::PLATFORM::LINUX::HWMON::Reading>> m_sensors;
+#endif
 };
 

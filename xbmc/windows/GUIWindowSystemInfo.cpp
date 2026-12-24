@@ -9,12 +9,14 @@
 #include "GUIWindowSystemInfo.h"
 
 #include "GUIInfoManager.h"
+#include "LangInfo.h"
 #include "ServiceBroker.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIMessage.h"
 #include "guilib/GUIUtils.h"
 #include "guilib/WindowIDs.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
+#include "jobs/JobManager.h"
 #include "pvr/PVRManager.h"
 #include "rendering/RenderSystem.h"
 #include "resources/LocalizeStrings.h"
@@ -24,7 +26,13 @@
 #include "utils/ProductName.h"
 #include "utils/StringUtils.h"
 #include "utils/SystemInfo.h"
+#include "utils/Temperature.h"
 #include "windowing/WinSystem.h"
+
+#include <chrono>
+#include <functional>
+#include <memory>
+#include <utility>
 
 constexpr int CONTROL_TEXT_START = 2;
 constexpr int CONTROL_TEXT_END = 13; // 12 lines
@@ -47,8 +55,27 @@ constexpr int CONTROL_GROUP_SYSTEM_BAR = 104;
 constexpr int CONTROL_START = CONTROL_BT_STORAGE;
 constexpr int CONTROL_END = CONTROL_BT_DONATE;
 
+#if defined(TARGET_LINUX)
+namespace
+{
+bool RunAside(std::function<void()> task)
+{
+  const auto jobs = CServiceBroker::GetJobManager();
+  return jobs && jobs->AddJob(new CLambdaJob<std::function<void()>>(std::move(task)), nullptr,
+                              CJob::PRIORITY_LOW) != 0;
+}
+} // namespace
+#endif
+
 CGUIWindowSystemInfo::CGUIWindowSystemInfo(void) :
     CGUIWindow(WINDOW_SYSTEM_INFORMATION, "SettingsSystemInfo.xml")
+#if defined(TARGET_LINUX)
+    ,
+    m_sensors([sensors = std::make_shared<KODI::PLATFORM::LINUX::HWMON::CSensors>()]
+              { return sensors->Read(); },
+              std::chrono::seconds(2),
+              RunAside)
+#endif
 {
   m_section = CONTROL_BT_DEFAULT;
   m_loadType = KEEP_IN_MEMORY;
@@ -251,6 +278,7 @@ void CGUIWindowSystemInfo::FrameMove()
       if (cpuFreq > 0)
         SetControlLabel(i++, "{} {}", 13284, SYSTEM_CPUFREQUENCY);
     }
+    SetSensorLabels(i);
   }
 
   else if (m_section == CONTROL_BT_PVR)
@@ -302,6 +330,30 @@ void CGUIWindowSystemInfo::SetControlLabel(int id, const char *format, int label
       format, CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(label),
       CServiceBroker::GetGUI()->GetInfoManager().GetLabel(info, INFO::DEFAULT_CONTEXT));
   SET_CONTROL_LABEL(id, tmpStr);
+}
+
+void CGUIWindowSystemInfo::SetSensorLabels(int id)
+{
+#if defined(TARGET_LINUX)
+  // Hades: the fans and temperatures of the PC (HwmonSensors.h), in the lines that are left, of
+  // which the skins show some 85 characters
+  const auto readings = m_sensors.Get(false);
+  if (!readings)
+    return;
+  const auto lines = KODI::PLATFORM::LINUX::HWMON::Lines(
+      *readings, CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(13300), 85,
+      [](double celsius)
+      { return g_langInfo.GetTemperatureAsString(CTemperature::CreateFromCelsius(celsius)); });
+  for (const auto& line : lines)
+  {
+    if (id > CONTROL_TEXT_END)
+      break;
+    SET_CONTROL_LABEL(id++, line);
+  }
+  // (a sensor that was there and gives nothing now leaves no line behind)
+  while (id <= CONTROL_TEXT_END)
+    SET_CONTROL_LABEL(id++, "");
+#endif
 }
 
 void CGUIWindowSystemInfo::LoadPrivacyPolicy()

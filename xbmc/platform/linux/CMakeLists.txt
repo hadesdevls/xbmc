@@ -14,6 +14,7 @@ set(HEADERS AppParamParserLinux.h
             GPUInfoLinux.h
             HadesBootState.h
             HadesFirmwareBoot.h
+            HwmonSensors.h
             OptionalsReg.h
             PlatformLinux.h
             SysfsPath.h
