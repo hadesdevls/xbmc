@@ -505,6 +505,7 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
       DVBRIDGE::ConversionTargetOf(hints, m_processInfo.GetVideoSettings().m_ToneMapMethod);
   m_dvConvert = target != DVBRIDGE::ConversionTarget::NONE;
   m_dvConvertSdr = target == DVBRIDGE::ConversionTarget::SDR;
+  m_dvHdr10RefusedSeen = false;
   // ... and never natively, where the user chose another output for this video: its pictures say
   // so, and keep it while the output they were decoded for is still the one in use
   m_dvNoNative = !DVBRIDGE::NativeAllowed(DVBRIDGE::GetOutputChoice());
@@ -3128,6 +3129,24 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
               : DVBRIDGE::BaseLayerTransferOf(m_hints.dovi.dv_profile,
                                               m_hints.dovi.dv_bl_signal_compatibility_id);
   pVideoPicture->doviBaseRefused = false;
+  // Hades: the output did not take HDR10 for a picture of this stream rebuilt for it: its target is
+  // decided again, once, with the output that cannot take HDR10 (DVBRIDGE::ConversionHdr10Refused()):
+  // SDR where the stream can be rebuilt for it, else given up as before
+  if (m_dvConvert && !m_dvConvertSdr && !m_dvHdr10RefusedSeen &&
+      DVBRIDGE::ConversionHdr10WasRefused())
+  {
+    m_dvHdr10RefusedSeen = true;
+    if (DVBRIDGE::ConversionTargetOf(m_hints, m_processInfo.GetVideoSettings().m_ToneMapMethod) ==
+        DVBRIDGE::ConversionTarget::SDR)
+    {
+      m_dvConvertSdr = true;
+      CLog::Log(LOGINFO, "DV: the output did not take HDR10: this stream is rebuilt and mapped to "
+                         "SDR from this picture on");
+    }
+    else
+      DVBRIDGE::ConversionFailed("the output did not take HDR10, and this stream is not rebuilt "
+                                 "for SDR");
+  }
   pVideoPicture->doviConvertSdr = m_dvConvertSdr;
   pVideoPicture->doviNoNative = m_dvNoNative;
   pVideoPicture->hdrAsSdrChosen = m_hdrAsSdrChosen;
