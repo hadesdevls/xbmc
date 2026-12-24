@@ -77,6 +77,19 @@ std::shared_ptr<Listing> List(const std::string& url)
   return listing;
 }
 
+// A folder that asks what to search has no titles for a row, and only listing it tells. One that
+// does not answer now can do it later, so that alone is no reason against it.
+bool CanBeRow(int profile, const std::string& url, const std::string& label)
+{
+  const auto listing = List(url);
+  if (!listing || profile != ActiveProfile())
+    return false;
+  if (!listing->request->text->Asked())
+    return true;
+  Select(profile, label, {Text(66018)});
+  return false;
+}
+
 // An entry that runs the add-on without a folder, such as "New search". A title to play can look
 // like one, but it says what it is.
 bool IsAction(const CFileItem& item)
@@ -252,7 +265,9 @@ std::optional<Config> AddFolder(int profile, const Config& saved)
   {
     row = Select(profile, note.name.empty() ? source.label : note.name,
                  {Text(66007), Text(66008)});
-    if (row < 0)
+    // The walk through an add-on listed the folder already.
+    if (row < 0 || (row == 0 && source.kind == Source::Kind::FAVOURITE &&
+                    !CanBeRow(profile, source.url, source.label)))
       return std::nullopt;
   }
   auto config = saved;
@@ -353,6 +368,8 @@ std::optional<Edited> Edit(int profile, const Config& saved, size_t position)
     return Edited{std::move(*config), index + 1};
   }
   const auto edit = static_cast<Pins::Edit>(edits[choice]);
+  if (edit == Pins::Edit::ROW && !CanBeRow(profile, source->url, source->label))
+    return std::nullopt;
   Edited result{saved, std::nullopt};
   if (!result.config.pins.Change(index, edit))
     return std::nullopt;
@@ -422,8 +439,9 @@ void TogglePlace(const CFileItem& item, const std::string& folder, Place place)
     if (place == Place::HOME)
     {
       note = MakeNote(url, {}, label, Sources({}));
-      row = Select(profile, note->name.empty() ? label : note->name, {Text(66007), Text(66008)});
-      if (row < 0)
+      const auto title = note->name.empty() ? label : note->name;
+      row = Select(profile, title, {Text(66007), Text(66008)});
+      if (row < 0 || (row == 0 && !CanBeRow(profile, url, title)))
         return;
     }
     else if (IsAction(item))
