@@ -1585,11 +1585,12 @@ void CDVDDemuxFFmpeg::ReportDVLayers()
         counts.offsets, counts.unconfirmed);
   CLog::Log(LOGINFO,
             "CDVDDemuxFFmpeg: Dolby Vision in two tracks so far: {} access units joined and {} "
-            "without their enhancement layer; {} enhancement packets had no base packet and {} were "
-            "not unit streams; at most {} base and {} enhancement packets waited for the other "
-            "layer; the time of {} enhancement access units could not be used (they are presented "
+            "without their enhancement layer; {} enhancement packets had no base packet ({} of "
+            "them before the first access unit joined after the start or a seek) and {} were not "
+            "unit streams; at most {} base and {} enhancement packets waited for the other layer; "
+            "the time of {} enhancement access units could not be used (they are presented "
             "before the start time of the file){}",
-            counts.joined, counts.alone, counts.dropped, counts.malformed,
+            counts.joined, counts.alone, counts.dropped, counts.droppedFirst, counts.malformed,
             counts.waited, counts.queued, counts.unusable, offset);
 }
 

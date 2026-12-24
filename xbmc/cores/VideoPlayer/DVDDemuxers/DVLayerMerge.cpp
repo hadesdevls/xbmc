@@ -684,6 +684,7 @@ void CDVLayerMerge::Clear()
   m_silent = m_absent ? m_silentAfter : 0;
   m_end = false;
   // (Hades: the offset of the decoding times stays, and is checked again: CONFIRM)
+  m_joinedSinceClear = false;
 }
 
 void CDVLayerMerge::SetSilent(unsigned int packets)
@@ -1264,7 +1265,10 @@ bool CDVLayerMerge::Pop(AVPacket* packet, bool end)
     {
       av_packet_free(&it->packet);
       m_counts.dropped++;
+      if (!m_joinedSinceClear)
+        m_counts.droppedFirst++;
     }
+    m_joinedSinceClear = true;
     AVPacket* enhancement = match->packet;
     m_enhancement.waiting.erase(m_enhancement.waiting.begin(), match + 1);
 
