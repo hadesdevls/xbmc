@@ -13,6 +13,7 @@ set(SOURCES DVDOverlayCodec.cpp
 set(HEADERS DVDOverlay.h
             DVDOverlayCodec.h
             DVDOverlayCodecFFmpeg.h
+            PgsRange.h
             DVDOverlayCodecFFmpegUtils.h
             DVDOverlayStereoUtils.h
             DVDOverlayCodecSSA.h
