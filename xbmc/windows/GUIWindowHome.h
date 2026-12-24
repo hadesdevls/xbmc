@@ -9,10 +9,12 @@
 #pragma once
 
 #include "guilib/GUIWindow.h"
+#include "guilib/WindowIDs.h"
 #include "interfaces/IAnnouncer.h"
 #include "jobs/IJobCallback.h"
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -41,9 +43,23 @@ public:
 
   void OnJobComplete(unsigned int jobID, bool success, CJob *job) override;
 private:
+  // One trip into Videos or the player. Keep only digests, never a listing or a URL.
+  struct SourceReturn
+  {
+    int profile;
+    int window;
+    bool row;
+    std::string source;
+    std::string item;
+    bool returning{false};
+  };
+
+  void OnWindowUnload() override { ClearSources(); }
+  void SourceMessage(const CGUIMessage& message);
   void InitSources();
-  void ClearSources();
-  void ShowSource(size_t position, bool focus);
+  void ClearSources(int nextWindowID = WINDOW_INVALID);
+  void ShowSource(size_t position, bool focus, const SourceReturn* back = nullptr);
+  void RestoreSourceItem();
   bool CurrentSource() const;
   void DetachSource();
 
@@ -52,6 +68,9 @@ private:
   size_t m_sourcePosition{0};
   unsigned int m_sourceFocus{0};
   std::string m_sourceKey;
+  std::optional<SourceReturn> m_sourceReturn;
+  std::string m_restoreItem;
+  unsigned int m_enableFrames{0};
   bool m_editingSources{false};
 
   int m_updateRA; // flag for which recently added items needs to be queried

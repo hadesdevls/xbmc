@@ -44,6 +44,8 @@ CGUIWindowHome::~CGUIWindowHome(void)
 
 bool CGUIWindowHome::OnAction(const CAction &action)
 {
+  if (!m_restoreItem.empty())
+    m_restoreItem.clear();
   if (m_sourcePosition)
   {
     if (action.GetID() == ACTION_NAV_BACK || action.GetID() == ACTION_PREVIOUS_MENU ||
@@ -86,8 +88,11 @@ void CGUIWindowHome::OnInitWindow()
 
 void CGUIWindowHome::OnDeinitWindow(int nextWindowID)
 {
-  ClearSources();
+  const bool leavingSource = m_sourcePosition != 0;
+  ClearSources(nextWindowID);
   CGUIWindow::OnDeinitWindow(nextWindowID);
+  if (leavingSource)
+    m_lastControlID = 0; // The old source controls will be hidden on a fresh activation.
 }
 
 void CGUIWindowHome::Announce(ANNOUNCEMENT::AnnouncementFlag flag,
@@ -178,7 +183,15 @@ bool CGUIWindowHome::OnMessage(CGUIMessage& message)
 {
   switch ( message.GetMessage() )
   {
+  case GUI_MSG_WINDOW_INIT:
+  case GUI_MSG_FOCUSED:
+    if (m_sourceReturn || !m_restoreItem.empty())
+      SourceMessage(message);
+    break;
+
   case GUI_MSG_NOTIFY_ALL:
+    if (message.GetParam1() == GUI_MSG_UPDATE_SOURCES)
+      m_sourceReturn.reset();
     if (message.GetParam1() == GUI_MSG_WINDOW_RESET)
     {
       if (IsActive())
