@@ -553,6 +553,30 @@ bool PAPlayer::QueueNextFileEx(const CFileItem& file, bool fadeIn, bool reopenCu
     delete si;
     return false;
   }
+  // Gapless, unless they crossfade: the engine resumes this stream when the one before it has
+  // drained. Only now, because that one can end while this one is still read, and a stream that
+  // already plays never fills its buffer. A song that the listener opens (no fadeIn) does not wait
+  // for the end of the last one.
+  StreamInfo* before = m_currentStream;
+  if (!before && fadeIn && !m_finishing.empty())
+    before = m_finishing.back();
+  if (before && !m_upcomingCrossfadeMS)
+  {
+    before->m_stream->RegisterSlave(si->m_stream.get());
+    if (before->m_stream->IsDrained())
+    {
+      // Too late: ProcessStream() starts it
+      before->m_stream->RegisterSlave(nullptr);
+      si->m_stream->Pause();
+    }
+    else
+    {
+      CLog::Log(LOGDEBUG,
+                "PAPlayer::QueueNextFileEx - Slaved to the stream before it, for a gapless start");
+      si->m_isSlaved = true;
+      si->m_slavedTo = before;
+    }
+  }
   m_streams.push_back(si);
   //update the current stream to start playing the next track at the correct frame.
   UpdateStreamInfoPlayNextAtFrame(m_currentStream, m_upcomingCrossfadeMS);
@@ -618,17 +642,6 @@ inline bool PAPlayer::PrepareStream(StreamInfo *si)
   else
     // Clipping protection (when enabled in AE) by audio limiting, applied just where needed
     si->m_stream->SetAmplification(gain);
-
-  /* if its not the first stream and crossfade is not enabled */
-  if (m_currentStream && m_currentStream != si && !m_upcomingCrossfadeMS)
-  {
-    /* slave the stream for gapless */
-    CLog::Log(LOGDEBUG,
-              "PAPlayer::PrepareStream - Slaved to the stream playing now, for a gapless start");
-    si->m_isSlaved = true;
-    si->m_slavedTo = m_currentStream;
-    m_currentStream->m_stream->RegisterSlave(si->m_stream.get());
-  }
 
   /* fill the stream's buffer */
   while (si->m_pcmFramesLeft != 0 && si->m_stream->IsBuffering())
