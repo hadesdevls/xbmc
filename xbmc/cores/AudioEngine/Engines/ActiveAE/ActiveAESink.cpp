@@ -612,8 +612,16 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
           // streaming message overtakes the first packet. Otherwise
           // the clock can add a pause for that period and the sink can
           // still send a second one before the packet reaches it.
-          const bool prime = m_extPlaceWait && m_state == S_TOP_CONFIGURED_IDLE && m_needIecPack &&
-                             m_requestedFormat.m_dataFormat == AE_FMT_RAW;
+          // The same with PCM, wherever it starts on a stopped output: the
+          // player starts its clock by that delay, and a packet that was
+          // here by now went out without the period (CountPriming()), up
+          // to 50 ms ahead of the picture, which is under Kodi's threshold.
+          // (The gap of a resume is measured as it goes out.)
+          const bool primePcm = m_state == S_TOP_CONFIGURED_IDLE && !m_resumeGap &&
+                                m_requestedFormat.m_dataFormat != AE_FMT_RAW;
+          const bool prime = primePcm || (m_extPlaceWait && m_state == S_TOP_CONFIGURED_IDLE &&
+                                          m_needIecPack &&
+                                          m_requestedFormat.m_dataFormat == AE_FMT_RAW);
           const bool wasPaused = m_extPaused; // (Hades)
           SetStreaming(signal == CSinkControlProtocol::STREAMING && *reinterpret_cast<bool*>(msg->data),
                        signal == CSinkControlProtocol::STREAMPAUSED); // (Hades)
@@ -637,8 +645,11 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
             else
             {
               m_state = S_TOP_CONFIGURED_PLAY;
-              m_extTimeout = std::chrono::milliseconds(delay / 2);
+              // (a stream that did not wait paused has more silence until its first packet, as
+              // S_TOP_CONFIGURED_SILENCE has it)
+              m_extTimeout = std::chrono::milliseconds(primePcm && !firstPacketDue ? 0 : delay / 2);
             }
+            m_firstPacketDue = false;
             return;
           }
           if (firstPacketDue && !m_firstPacketDue)
@@ -1017,12 +1028,10 @@ void CActiveAESink::CountPriming()
     }
     m_stats->SinkStops(seconds);
   }
-  // A stopped output told that a stream streams (STREAMING in S_TOP_CONFIGURED_IDLE) streams its
-  // silence instead: it writes a period of it when no packet comes first, counted as it writes,
-  // and a packet that comes first goes out with nothing before it. The period counted as it
-  // stopped was then in the delay of every reading until the output started, and none went out:
-  // under load, the readings of a PCM start on a reopened output were short by 50 ms, and its
-  // average by 5 to 20 ms, a start that stayed that far ahead for the whole film.
+  // A stopped output told that a stream streams (STREAMING in S_TOP_CONFIGURED_IDLE) puts that
+  // period out there and then for PCM. Where it does not (passthrough, the gap of a resume), it
+  // streams its silence instead: it writes a period of it when no packet comes first, counted as it
+  // writes, and a packet that comes first goes out with nothing before it.
   else if (m_state == S_TOP_CONFIGURED_SILENCE)
     m_stats->SinkPrimes(0.0);
 }
