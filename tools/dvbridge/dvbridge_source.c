@@ -1016,20 +1016,20 @@ static const char PICTURE[] =
     "    return vec4(float(r) / 255.0, float(g) / 255.0, float(b) / 255.0, 255.0 / 255.0);\n" \
     "}\n" \
     /* Hades: the black lifted (dvbridge_source_black_lift(), 0: not), a choice that is not the most */ \
-    /* faithful: the luma code y raised by black_lift at the code of black (black.x) and below it, */ \
-    /* less and less above it, and not at all from 4 black_lift above black on. Integers: the codes */ \
-    /* of dvbridge_black_lift_code() (dvbridge_gl_pack.h). */ \
+    /* faithful: the luma code y raised by about black_lift just above the code of black (black.x), */ \
+    /* which stays as it is, less and less higher up, and not at all from 4 black_lift above black */ \
+    /* on. Integers: the codes of dvbridge_black_lift_code() (dvbridge_gl_pack.h). */ \
     "uniform highp uint black_lift;\n" \
     "highp uint ccm_lift(highp uint y)\n" \
     "{\n" \
-    "    if (black_lift == 0u)\n" \
-    "        return y;\n" \
     "    highp uint b = uint(max(black.x, 0));\n" \
-    "    if (y < b)\n" \
-    "        return y + black_lift;\n" \
+    "    if (black_lift == 0u || y <= b)\n" \
+    "        return y;\n" \
+    "    highp uint d = y - b;\n" \
     "    highp uint span = 4u * black_lift;\n" \
-    "    highp uint r = span - min(y - b, span);\n" \
-    "    return y + (r * r + 8u * black_lift) / (16u * black_lift);\n" \
+    "    highp uint r = span - min(d, span);\n" \
+    "    highp uint up = (r * r + 8u * black_lift) / (16u * black_lift);\n" \
+    "    return y + (d < 4u ? (up * d + 2u) / 4u : up);\n" \
     "}\n" \
     /* Hades: more brightness (dvbridge_source_brighter(), 0 0 0: none), a choice that is not the */ \
     /* most faithful: the luma code y of a scene that it takes up, on its curve (its knee, the */ \

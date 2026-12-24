@@ -47,22 +47,24 @@ bool dvbridge_gl_pack(struct dvbridge_gl_packer *packer, unsigned pq_texture,
 /* Hades: the black lifted in the pixels of standard (TV-led) output, a choice that is not the most
  * faithful (videoscreen.hadesdvblacklift, issue #37): the 12-bit luma code y of every pixel, before
  * the metadata bit is put into its chroma (whose scrambling takes this luma, ETSI GS CCM 001 V1.1.1
- * clause 6.4.2), raised by lift at the code of black and below it, less and less above it (the
+ * clause 6.4.2), raised by about lift just above the code of black, less and less higher up (the
  * square of the distance left to 4 lift codes above black), and not at all from 4 lift codes above
- * black on: the codes that are 4 lift or more above black are those of the picture. Integers, so
+ * black on: the codes that are 4 lift or more above black are those of the picture. (3.0.1) Black
+ * itself and what is below it stay as they are, the black bars too: raised, a TV showed them lighter
+ * than black wherever its own mapping took them up. The four codes above black, the first step of a
+ * picture of 10 bits, take a quarter of it more each, so that no code jumps. Integers, so
  * every packer on every GPU makes the same codes: this function, the shaders of the source
  * transport (dvbridge_source.c, CCM_HELPERS), of pack_gles300.frag and of the direct way
  * (pack_active_area() of dvbridge_render.c, whose black is 256). Never lower (y' >= y), never
- * decreasing (a step of y moves y' by 0 or 1 above black), the same order of codes. lift 0: y. */
+ * decreasing: the same order of codes. lift 0: y. */
 #define DVBRIDGE_BLACK_LIFT_MAX 256
 static inline unsigned dvbridge_black_lift_code(unsigned y, unsigned black, unsigned lift)
 {
-    if (!lift)
+    if (!lift || y <= black)
         return y;
-    if (y < black)
-        return y + lift;
-    const unsigned span = 4u * lift, d = y - black < span ? y - black : span, r = span - d;
-    return y + (r * r + 8u * lift) / (16u * lift);
+    const unsigned d = y - black, span = 4u * lift, r = d < span ? span - d : 0u;
+    const unsigned up = (r * r + 8u * lift) / (16u * lift);
+    return y + (d < 4u ? (up * d + 2u) / 4u : up);
 }
 /* Hades: the lift of dvbridge_gl_pack() from now on (0 to DVBRIDGE_BLACK_LIFT_MAX; 0, the default: the
  * picture's codes); never that of the packings without metadata (Low-Latency) */

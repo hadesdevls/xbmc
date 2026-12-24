@@ -534,7 +534,7 @@ static struct pl_hook_res skip_inactive_area(struct active_mask *mask, const str
     mask->early_called = true;
 
     /* The shader's variables, in this order; only the first when not packed. */
-    const struct pl_shader_var vars[5] = {
+    const struct pl_shader_var vars[4] = {
         /* The active picture on the raster: x0, y0, x1, y1. */
         { .var = pl_var_vec4("early_area"), .data = mask->rect, .dynamic = true },
         /* The 512 packet words (16 packets of 32), as uvec4 dv_words[128]. */
@@ -551,8 +551,6 @@ static struct pl_hook_res skip_inactive_area(struct active_mask *mask, const str
         },
         /* The number of packets. */
         { .var = pl_var_uint("dv_count"), .data = &mask->count, .dynamic = true },
-        /* Hades: the black lifted, in luma codes (0: not). */
-        { .var = pl_var_uint("dv_lift"), .data = &mask->lift, .dynamic = true },
         /* Hades: more brightness, its curve in luma codes (0 0 0: none); the bars are black, which it leaves. */
         {
             .var = {.name = "dv_bright", .type = PL_VAR_UINT, .dim_v = 3, .dim_m = 1, .dim_a = 1},
@@ -581,25 +579,16 @@ static struct pl_hook_res skip_inactive_area(struct active_mask *mask, const str
          */
         "        uint sk_i = uint(sk_pos.y) * 3840u + uint(sk_pos.x);\n"
         /*
-         * Hades: with the black lifted (dv_lift), luma code 256 + dv_lift
-         * (pack_active_area() makes that of black), and the bit of a pixel
-         * that carries one scrambled with the parity of that luma (6.4.2;
-         * chroma bits 11..1 hold one set bit); a pixel that carries none
-         * keeps chroma code 2048. Without the lift, the same bytes: the
-         * parity of luma 256 cancels that of the chroma.
+         * Scrambled with the parity of luma and chroma it is itself (6.4.2):
+         * the one set bit of luma 256 cancels that of chroma 2048. Hades:
+         * with the black lifted too, which leaves black, and so the bars, as
+         * they are (dvbridge_black_lift_code()).
          */
-        "        uint sk_luma = 256u + dv_lift;\n"
         "        uint sk_bit = 0u;\n"
         "        if (sk_i < 3072u * dv_count) {\n"
         "            uint sk_b = sk_i % 3072u % 1024u;\n"
         "            uint sk_w = sk_i / 3072u * 32u + sk_b / 32u;\n"
         "            sk_bit = (dv_words[sk_w / 4u][sk_w % 4u] >> (31u - sk_b % 32u)) & 1u;\n"
-        "            uint sk_s = sk_luma;\n"
-        "            sk_s ^= sk_s >> 8u;\n"
-        "            sk_s ^= sk_s >> 4u;\n"
-        "            sk_s ^= sk_s >> 2u;\n"
-        "            sk_s ^= sk_s >> 1u;\n"
-        "            sk_bit ^= 1u ^ (sk_s & 1u);\n"
         "        }\n"
         /*
          * The transport of black: luma code 256 (0x100), chroma code 2048
@@ -608,8 +597,7 @@ static struct pl_hook_res skip_inactive_area(struct active_mask *mask, const str
          * bits 11..4 = 16, blue = chroma bits 3..0 above luma bits 3..0 =
          * bit * 16.
          */
-        "        return vec4(128.0, float((sk_luma >> 4u) & 0xFFu),\n"
-        "                    float((sk_bit << 4u) | (sk_luma & 0xFu)), 255.0) / 255.0;\n"
+        "        return vec4(128.0, 16.0, float(sk_bit << 4u), 255.0) / 255.0;\n"
         "    }\n"
         "}\n";
 
@@ -628,7 +616,7 @@ static struct pl_hook_res skip_inactive_area(struct active_mask *mask, const str
         .input = PL_SHADER_SIG_COLOR,
         .output = PL_SHADER_SIG_COLOR,
         .variables = vars,
-        .num_variables = packed ? 5 : 1,
+        .num_variables = packed ? 4 : 1,
     };
 
     mask->failed = pl_shader_is_compute(p->sh) || !pl_shader_custom(p->sh, &shader);
@@ -765,14 +753,12 @@ static struct pl_hook_res pack_active_area(void *priv, const struct pl_hook_para
          * metadata bit: the codes of dvbridge_black_lift_code() (dvbridge_gl_pack.h)
          * with black at 256, as pack_gles300.frag makes them.
          */
-        "    if (dv_lift != 0u) {\n"
-        "        if (pk_luma < 256u) {\n"
-        "            pk_luma += dv_lift;\n"
-        "        } else {\n"
-        "            uint pk_span = 4u * dv_lift;\n"
-        "            uint pk_r = pk_span - min(pk_luma - 256u, pk_span);\n"
-        "            pk_luma += (pk_r * pk_r + 8u * dv_lift) / (16u * dv_lift);\n"
-        "        }\n"
+        "    if (dv_lift != 0u && pk_luma > 256u) {\n"
+        "        uint pk_d = pk_luma - 256u;\n"
+        "        uint pk_span = 4u * dv_lift;\n"
+        "        uint pk_r = pk_span - min(pk_d, pk_span);\n"
+        "        uint pk_up = (pk_r * pk_r + 8u * dv_lift) / (16u * dv_lift);\n"
+        "        pk_luma += pk_d < 4u ? (pk_up * pk_d + 2u) / 4u : pk_up;\n"
         "    }\n";
     static const char chroma[] =
         /*

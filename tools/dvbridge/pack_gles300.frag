@@ -291,18 +291,16 @@ void main()
     }
 
     // Hades: Step 3a: the black lifted (black_lift, 0 by default), before the
-    // metadata bit, whose scrambling takes this luma: raised by black_lift at
-    // black (256) and below it, less and less above it, and not at all from
-    // 4 black_lift above black on. Integers: the codes of
-    // dvbridge_black_lift_code() (dvbridge_gl_pack.h).
-    if (black_lift != 0u) {
-        if (luma < 256u) {
-            luma += black_lift;
-        } else {
-            uint span = 4u * black_lift;
-            uint r = span - min(luma - 256u, span);
-            luma += (r * r + 8u * black_lift) / (16u * black_lift);
-        }
+    // metadata bit, whose scrambling takes this luma: raised by about
+    // black_lift just above black (256), which stays as it is, less and less
+    // higher up, and not at all from 4 black_lift above black on. Integers:
+    // the codes of dvbridge_black_lift_code() (dvbridge_gl_pack.h).
+    if (black_lift != 0u && luma > 256u) {
+        uint d = luma - 256u;
+        uint span = 4u * black_lift;
+        uint r = span - min(d, span);
+        uint up = (r * r + 8u * black_lift) / (16u * black_lift);
+        luma += d < 4u ? (up * d + 2u) / 4u : up;
     }
 
     // Step 4: the chroma of the pair, from E and its own luma YE.

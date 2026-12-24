@@ -909,7 +909,8 @@ void dvbridge_render_set_form(struct dvbridge_renderer *renderer, int l5, unsign
 /* Hades: the black adjustment of standard output (dvbridge_set_black_step()) */
 void dvbridge_render_set_black_step(struct dvbridge_renderer *renderer, int step);
 /* Hades: the black lifted in the pixels of standard (TV-led) output, a choice that is not the most faithful
- * (videoscreen.hadesdvblacklift, issue #37): lift codes of 12 bits at black, 0 to DVBRIDGE_BLACK_LIFT_MAX
+ * (videoscreen.hadesdvblacklift, issue #37): lift codes of 12 bits just above black, which stays as it is with
+ * the bars (3.0.1: pure black came out grey, and the picture had to be darkened on the TV), 0 to DVBRIDGE_BLACK_LIFT_MAX
  * (dvbridge_black_lift_code() of dvbridge_gl_pack.h), in every transport of a frame with metadata: the source
  * transport (dvbridge_source_black_lift()), the converted one (dvbridge_gl_packer_black_lift()) and the direct
  * way (its packing and the bars it writes first); never in Low-Latency, whose picture is mapped to the display.

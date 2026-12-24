@@ -5450,7 +5450,8 @@
           <control type="spinner" format="integer" />
         </setting>
         <!-- Hades: the black lifted in the pixels of standard (TV-led) output (issue #37), a choice that is not
-             the most faithful: the luma of every pixel raised near black before the metadata bit is put into its
+             the most faithful: the luma of every pixel raised just above black, which stays as it is (3.0.1,
+             with the bars), before the metadata bit is put into its
              chroma (tools/dvbridge/dvbridge_gl_pack.h, dvbridge_black_lift_code()), in every transport of
              standard output, never in Low-Latency; 0 by default, the picture as the video has it -->
         <setting id="videoscreen.hadesdvblacklift" type="integer" label="64104" help="64105">
