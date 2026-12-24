@@ -12,6 +12,7 @@
 #include "File.h"
 #include "ServiceBroker.h"
 #include "URL.h"
+#include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "threads/SystemClock.h"
@@ -26,10 +27,13 @@
 
 #include <algorithm>
 #include <cassert>
+#include <condition_variable>
 #include <cstdlib>
 #include <inttypes.h>
 #include <memory>
 #include <stdexcept>
+#include <system_error>
+#include <thread>
 
 #ifdef TARGET_POSIX
 #include "platform/posix/ConvUtils.h"
@@ -1084,4 +1088,144 @@ int CFileCache::IoControl(IOControl request, void* param)
     return m_sourceFailed ? 1 : 0;
 
   return -1;
+}
+
+namespace
+{
+//! Hades: how long whoever closes a cached file waits for the cache thread to stop. The thread stops
+//! at its next look at m_bStop, within a few ms; only a call to its source that does not return (a
+//! server that stopped answering: SMB, NFS) holds it longer, until the source answers or its client
+//! gives up (CFileCache::CloseUnlessHeld()).
+constexpr auto CLOSE_WAIT = std::chrono::milliseconds(250);
+
+//! Hades: the caches being closed on threads of their own (CFileCache::CloseInBackground()). Never
+//! freed, so that a close that outlives CFileCache::FinishClosing() does not touch a freed object.
+struct BackgroundCloses
+{
+  std::mutex lock;
+  std::condition_variable ended;
+  int count = 0;
+  bool finishing = false; //!< Kodi is closing: no close goes to the background any more
+};
+
+BackgroundCloses& Closes()
+{
+  static BackgroundCloses* closes = new BackgroundCloses;
+  return *closes;
+}
+} // namespace
+
+bool CFileCache::CloseUnlessHeld()
+{
+  // told to stop, without waiting, and then waited for a moment
+  StopThread(false);
+  if (IsRunning() && !Join(CLOSE_WAIT))
+  {
+    // the reader goes away with its file: what it gave for its reads is not kept (only its reads,
+    // on its own thread, use it)
+    m_readAbort = nullptr;
+    m_readWait = nullptr;
+    return false;
+  }
+  Close();
+  return true;
+}
+
+void CFileCache::CloseInBackground(std::unique_ptr<CFileCache> cache)
+{
+  if (!cache)
+    return;
+
+  BackgroundCloses& closes = Closes();
+  {
+    std::unique_lock lock(closes.lock);
+    if (closes.finishing)
+    {
+      lock.unlock();
+      CLog::Log(LOGINFO, "CFileCache::{} - <{}> Kodi is closing: the file is closed now",
+                __FUNCTION__, cache->m_sourcePath);
+      cache->Close();
+      return;
+    }
+    ++closes.count;
+  }
+
+  const std::string path = cache->m_sourcePath;
+  CLog::Log(LOGINFO,
+            "CFileCache::{} - <{}> the cache did not stop within {} ms, held in a call to its "
+            "source: the file is closed in the background, once the source answers or its client "
+            "gives up",
+            __FUNCTION__, path, CLOSE_WAIT.count());
+  try
+  {
+    std::thread(
+        [cache = std::move(cache), path]() mutable
+        {
+          const auto start = std::chrono::steady_clock::now();
+          try
+          {
+            cache->Close();
+            cache.reset();
+          }
+          catch (...)
+          {
+            CLog::Log(LOGERROR, "CFileCache::CloseInBackground - <{}> unhandled exception", path);
+          }
+          CLog::Log(LOGINFO, "CFileCache::CloseInBackground - <{}> closed, {} ms later", path,
+                    std::chrono::duration_cast<std::chrono::milliseconds>(
+                        std::chrono::steady_clock::now() - start)
+                        .count());
+          BackgroundCloses& closes = Closes();
+          {
+            std::unique_lock lock(closes.lock);
+            --closes.count;
+          }
+          closes.ended.notify_all();
+        })
+        .detach();
+  }
+  catch (const std::system_error& e)
+  {
+    // no thread: the cache went with the function that was to close it, which closed it here
+    CLog::Log(LOGERROR,
+              "CFileCache::{} - <{}> no thread to close the file ({}): it was closed here",
+              __FUNCTION__, path, e.what());
+    {
+      std::unique_lock lock(closes.lock);
+      --closes.count;
+    }
+    closes.ended.notify_all();
+  }
+}
+
+void CFileCache::FinishClosing()
+{
+  BackgroundCloses& closes = Closes();
+  std::unique_lock lock(closes.lock);
+  closes.finishing = true;
+  if (closes.count == 0)
+    return;
+
+  // a call to a server that does not answer returns at the timeout of its client (SMB, NFS)
+  int64_t timeout = 30;
+  if (const auto component = CServiceBroker::GetSettingsComponent(); component)
+  {
+    const auto advanced = component->GetAdvancedSettings();
+    if (advanced)
+      timeout = std::max<int64_t>(advanced->m_sambaclienttimeout,
+                                  static_cast<int64_t>(advanced->m_nfsTimeout));
+  }
+  const std::chrono::seconds limit(timeout + 2);
+  CLog::Log(LOGINFO,
+            "CFileCache::{} - {} file(s) closing in the background: waited for (at most {} s)",
+            __FUNCTION__, closes.count, limit.count());
+  const auto start = std::chrono::steady_clock::now();
+  if (closes.ended.wait_for(lock, limit, [&closes] { return closes.count == 0; }))
+    CLog::Log(LOGINFO, "CFileCache::{} - closed in {} ms", __FUNCTION__,
+              std::chrono::duration_cast<std::chrono::milliseconds>(
+                  std::chrono::steady_clock::now() - start)
+                  .count());
+  else
+    CLog::Log(LOGWARNING, "CFileCache::{} - {} file(s) did not close within {} s: left",
+              __FUNCTION__, closes.count, limit.count());
 }
