@@ -35,7 +35,8 @@ set(HEADERS BluraySecondaryStreams.h
 if(TARGET ${APP_NAME_LC}::Bluray)
   list(APPEND SOURCES DVDInputStreamBluray.cpp
                       DVDInputStreamBlurayFile.cpp)
-  list(APPEND HEADERS BlurayGraphicsRange.h
+  list(APPEND HEADERS BlurayGraphicsImage.h
+                      BlurayGraphicsRange.h
                       BlurayJoin.h
                       BlurayMenuState.h
                       BlurayPreroll.h

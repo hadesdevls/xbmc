@@ -8,6 +8,7 @@
 
 #include "DVDInputStreamBluray.h"
 
+#include "BlurayGraphicsImage.h"
 #include "BlurayGraphicsRange.h"
 #include "BlurayJoin.h"
 #include "BlurayMenuState.h"
@@ -1771,7 +1772,16 @@ void CDVDInputStreamBluray::OverlayCallback(const BD_OVERLAY * const ov)
     OverlayClear(plane, ov->x, ov->y, ov->w, ov->h);
 
   /* uncompress and draw bitmap */
-  if (ov->img && ov->cmd == BD_OVERLAY_DRAW)
+  if (ov->img && ov->cmd == BD_OVERLAY_DRAW && !ov->palette)
+  {
+    // Hades: the pixels of HDMV are indexes into a palette; one without it has no colours, and
+    // taken as an image without a palette its bytes would be read as ARGB, four for each pixel
+    if (!m_hdmvImageRefused.exchange(true))
+      CLog::Log(LOGWARNING,
+                "CDVDInputStreamBluray - an image of the disc's graphics came without its palette: "
+                "not drawn (said once)");
+  }
+  else if (ov->img && ov->cmd == BD_OVERLAY_DRAW)
   {
     SOverlay overlay = std::make_shared<CDVDOverlayImage>();
     // Hades: the graphics of the disc's menu, as the group that carries them says; the renderer
@@ -1795,24 +1805,32 @@ void CDVDInputStreamBluray::OverlayCallback(const BD_OVERLAY * const ov)
       overlay->palette = KODI::BLURAYGRAPHICS::PaletteFromSource(*source, range, matrix);
       overlay->paletteSource = std::move(source);
     }
-    else
-      overlay->palette.clear();
 
-    const BD_PG_RLE_ELEM *rlep = ov->img;
-    size_t bytes = ov->w * ov->h;
-    overlay->pixels.resize(bytes);
-
-    for (size_t i = 0; i < bytes; i += rlep->len, rlep++)
-      memset(overlay->pixels.data() + i, rlep->color, rlep->len);
-
-    overlay->linesize = ov->w;
-    overlay->x = ov->x;
-    overlay->y = ov->y;
-    overlay->height = ov->h;
-    overlay->width = ov->w;
-    overlay->source_height = plane.h;
-    overlay->source_width = plane.w;
-    plane.o.push_back(overlay);
+    // Hades: the sizes are the disc's, 16 bits each way: only the part that the plane shows is
+    // made (BlurayGraphicsImage.h), never pixels of the size the disc gives. A disc's graphics lie
+    // inside their plane, so what a disc shows is made as before.
+    const KODI::BLURAYGRAPHICS::PartShown part =
+        KODI::BLURAYGRAPHICS::ShownOf(ov->x, ov->y, ov->w, ov->h, plane.w, plane.h);
+    if (part.width != ov->w || part.height != ov->h)
+    {
+      if (!m_hdmvImageCut.exchange(true))
+        CLog::Log(LOGWARNING,
+                  "CDVDInputStreamBluray - an image of the disc's graphics of {}x{} at {},{} goes "
+                  "past its plane of {}x{}: only its {}x{} inside it is drawn (said once)",
+                  ov->w, ov->h, ov->x, ov->y, plane.w, plane.h, part.width, part.height);
+    }
+    if (!part.Empty())
+    {
+      KODI::BLURAYGRAPHICS::PixelsShown(ov->img, ov->w, ov->h, part, overlay->pixels);
+      overlay->linesize = static_cast<int>(part.width);
+      overlay->x = ov->x;
+      overlay->y = ov->y;
+      overlay->height = static_cast<int>(part.height);
+      overlay->width = static_cast<int>(part.width);
+      overlay->source_height = plane.h;
+      overlay->source_width = plane.w;
+      plane.o.push_back(overlay);
+    }
   }
 
   // (Hades: no time of these is on the clock of a clip, so a seamless join that keeps the streams
