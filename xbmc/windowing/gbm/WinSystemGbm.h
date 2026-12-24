@@ -22,6 +22,7 @@
 #include "drm/DRMWake.h"
 #include "messaging/ApplicationMessenger.h"
 #include "settings/lib/ISettingCallback.h"
+#include "windowing/WholeMultiple.h"
 #include "threads/CriticalSection.h"
 #include "threads/SystemClock.h"
 #include "utils/DisplayInfo.h"
@@ -247,6 +248,10 @@ public:
   CHDRCapabilities GetDisplayHDRCapabilities() const override;
   bool SupportsHDRYCbCr420Choice() const override { return m_hdrYCbCr420Choice; }
   bool SupportsHDRDepthChoice() const override { return m_hdrDepthChoice; }
+  //! Hades: what is known with certainty of the depth of the link with HDR10 on in the mode of
+  //! this resolution, on this display, with the settings as they are now (WholeMultiple.h): for
+  //! the whole-number multiples of the frame rate in the whitelist. Any thread.
+  KODI::WINDOWING::WholeMultipleDepthFact HdrDepthInMode(const RESOLUTION_INFO& info) const;
   //! Hades: where the display asks for the HDMI 1.4b Dolby Vision signalling
   //! (DV_DISPLAY::OffersHdmi14b(), of the display information of the Dolby Vision decisions)
   bool SupportsDVHdmi14bChoice() const override;
@@ -546,6 +551,19 @@ protected:
   //! Hades: the connector is driven by nvidia-drm with "max bpc" and NV_OUTPUT_BPC, and the setting
   //! of the depth of HDR is shown (SupportsHDRDepthChoice()); read when the output is chosen
   std::atomic<bool> m_hdrDepthChoice{false};
+  //! Hades: the depth of the link with HDR10 on in the modes of this display, as its driver said
+  //! it (WholeMultiple.h); m_edidHash is the display (its EDID, SetStereoEdid())
+  KODI::WINDOWING::WholeMultipleDepthKey HdrDepthKey(uint32_t clock,
+                                                    uint32_t hdisplay,
+                                                    uint32_t vdisplay,
+                                                    uint32_t htotal,
+                                                    uint32_t vtotal,
+                                                    uint32_t flags) const;
+  void RememberHdrDepth(const drmModeModeInfo& mode, unsigned int bpc, const char* how);
+  bool HdrDepthRemembered(const drmModeModeInfo& mode) const;
+  std::atomic<uint64_t> m_edidHash{0};
+  mutable std::mutex m_hdrDepthLock;
+  KODI::WINDOWING::WholeMultipleDepthMemory m_hdrDepthMemory;
   //! Hades: the depth of the link to the display (LinkDepth.h): the output, as read when Kodi
   //! takes it (ReadLinkDepthOutput())
   LinkDepthOutput m_linkDepth;
