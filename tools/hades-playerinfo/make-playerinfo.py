@@ -43,6 +43,8 @@ RENAMES = {
     "AudioCodecVar": "HadesAudioCodecVar",
     "SubtitleCodecVar": "HadesSubtitleCodecVar",
     "VideoHWDecoder": "HadesVideoHWDecoderVar",
+    "VideoResolutionTypeVar": "HadesVideoResolutionTypeVar",
+    "DefaultResolutionMap": "HadesResolutionMap",
     "DefaultCodecMap": "HadesCodecMap",
     "DefaultAltAudioMap": "HadesAltAudioMap",
     "DefaultHdrMap": "HadesHdrMap",

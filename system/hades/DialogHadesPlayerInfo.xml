@@ -2756,7 +2756,7 @@
 							<aligny>center</aligny>
 							<font>font12</font>
 							<textcolor>FFEEF1F6</textcolor>
-							<label>$INFO[VideoPlayer.VideoResolution] $VAR[VideoResolutionTypeVar]</label>
+							<label>$INFO[VideoPlayer.VideoResolution] $VAR[HadesVideoResolutionTypeVar]</label>
 							<scroll estuary="false">true</scroll>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>

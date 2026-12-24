@@ -544,19 +544,10 @@
 		<value condition="Player.Process(videohwdecoder)">HW</value>
 		<value>SW</value>
 	</variable>
-	<variable name="VideoResolutionTypeVar">
-		<value condition="Window.IsActive(fullscreenvideo)">$MAP[DefaultResolutionMap, VideoPlayer.VideoResolution]</value>
-		<value>$MAP[DefaultResolutionMap, ListItem.VideoResolution]</value>
+	<variable name="HadesVideoResolutionTypeVar">
+		<value condition="Window.IsActive(fullscreenvideo)">$MAP[HadesResolutionMap, VideoPlayer.VideoResolution]</value>
+		<value>$MAP[HadesResolutionMap, ListItem.VideoResolution]</value>
 	</variable>
-	<map name="DefaultResolutionMap">
-		<entry key="480">SD</entry>
-		<entry key="540">SD</entry>
-		<entry key="576">SD</entry>
-		<entry key="720">HD</entry>
-		<entry key="1080">HD</entry>
-		<entry key="4K">UHD</entry>
-		<entry key="8K">UHD</entry>
-	</map>
 	<map name="HadesAltAudioMap" ref="HadesCodecMap">
 		<entry key="dtshd_ma_x">DTS-HD MA / DTS:X</entry>
 		<entry key="dtshd_ma_x_imax">DTS-HD MA / DTS:X IMAX</entry>
@@ -654,6 +645,15 @@
 		<entry key="hdr10plus">HDR10+</entry>
 		<entry key="hdr10">HDR10</entry>
 		<entry key="hlg">HLG</entry>
+	</map>
+	<map name="HadesResolutionMap">
+		<entry key="480">SD</entry>
+		<entry key="540">SD</entry>
+		<entry key="576">SD</entry>
+		<entry key="720">HD</entry>
+		<entry key="1080">HD</entry>
+		<entry key="4K">UHD</entry>
+		<entry key="8K">UHD</entry>
 	</map>
 	<include name="HadesLevelCell">
 		<param name="left">0</param>
