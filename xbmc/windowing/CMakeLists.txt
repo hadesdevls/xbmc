@@ -1,4 +1,5 @@
 set(SOURCES GraphicContext.cpp
+            Mode48Trial.cpp
             OSScreenSaver.cpp
             Resolution.cpp
             WindowSystemFactory.cpp
@@ -6,6 +7,8 @@ set(SOURCES GraphicContext.cpp
 
 set(HEADERS ExactRateElsewhere.h
             GraphicContext.h
+            Mode48.h
+            Mode48Trial.h
             MonitorChoice.h
             OSScreenSaver.h
             Resolution.h

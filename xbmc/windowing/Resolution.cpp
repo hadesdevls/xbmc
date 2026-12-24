@@ -19,6 +19,7 @@
 #include "utils/Variant.h"
 #include "utils/log.h"
 #include "windowing/ExactRateElsewhere.h"
+#include "windowing/Mode48Trial.h"
 #include "windowing/VideoSizeMode.h"
 #include "windowing/WinSystem.h"
 #include "windowing/gbm/VrrVideo.h" // (Hades: pure, no GBM of its own)
@@ -158,6 +159,26 @@ void AdjustToVideoSize(int width, int height, bool nativeDV, RESOLUTION& res)
   res = taken;
 }
 
+// Hades: "Try 48 Hz on this display" (windowing/Mode48Trial.h): the resolution that a video in
+// Kodi's choice res gets without native Dolby Vision, at the size that "Adjust display resolution"
+// gives it (AdjustToVideoSize(), without its log: that video is not played): the 48 Hz mode of a
+// native Dolby Vision video is the one that it gets without it
+RESOLUTION SizedWithoutDV(int width, int height, RESOLUTION res)
+{
+  namespace SIZE = KODI::WINDOWING::VIDEO_SIZE;
+  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+  if (SIZE::NotLooked(settings->GetBool(SETTING_VIDEOPLAYER_HADESADJUSTRESOLUTION),
+                      CResolutionUtils::HasWhitelist(), false, width, height))
+    return res;
+  const RESOLUTION_INFO info = CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo(res);
+  const SIZE::Mode chosen{info.iScreenWidth, info.iScreenHeight, info.fRefreshRate,
+                          info.dwFlags & D3DPRESENTFLAG_MODEMASK};
+  std::vector<RESOLUTION> candidates;
+  const std::vector<SIZE::Mode> modes = DisplayModes(candidates);
+  const int place = SIZE::Choose(modes, chosen, width, height);
+  return place < 0 ? res : candidates[static_cast<size_t>(place)];
+}
+
 } // namespace
 
 EdgeInsets::EdgeInsets(float l, float t, float r, float b) : left(l), top(t), right(r), bottom(b)
@@ -191,7 +212,12 @@ RESOLUTION CResolutionUtils::ChooseBestResolution(float fps,
                                                  bool progressive,
                                                  KODI::WINDOWING::WholeMultipleVideo video)
 {
-  RESOLUTION res = CServiceBroker::GetWinSystem()->GetGfxContext().GetVideoResolution();
+  // (Hades: where the display is in a 48 Hz mode made for the video before, Kodi's choice goes on
+  // from the choice that it was made for, of its size: Kodi's own choice that it stood in for, or
+  // for native Dolby Vision, that choice without it (windowing/Mode48Trial.h), so that the same
+  // video chosen again gets the same mode)
+  RESOLUTION res = CDisplaySettings::GetInstance().DoubledStart(
+      CServiceBroker::GetWinSystem()->GetGfxContext().GetVideoResolution());
   float weight = 0.0f;
   g_wholeMultipleKept = RES_INVALID;
 
@@ -223,14 +249,19 @@ RESOLUTION CResolutionUtils::ChooseBestResolution(float fps,
     }
   }
 
+  bool byOverride = true; // (Hades: for "Try 48 Hz on this display", below)
   if (!FindResolutionFromOverride(fps, width, is3D, res, weight, false)) //find a refreshrate from overrides
   {
     if (!FindResolutionFromOverride(fps, width, is3D, res, weight, true)) //if that fails find it from a fallback
     {
+      byOverride = false;
       FindResolutionFromWhitelist(fps, width, height, is3D, progressive, nativeDV, video,
                                   res); //find a refreshrate from whitelist
     }
   }
+  // (Hades: ... before the size of native Dolby Vision's transport, for "Try 48 Hz on this
+  // display", below)
+  const RESOLUTION beforeTransport = res;
 
 #ifdef HAVE_DVBRIDGE
   // Kodi's choice above is exactly the one for any other stream. Native Dolby Vision output needs
@@ -289,6 +320,21 @@ RESOLUTION CResolutionUtils::ChooseBestResolution(float fps,
       return gui;
     }
   }
+
+  // Hades: "Try 48 Hz on this display" (expert, off by default): for a video of 47.952 or 48 fps
+  // in 2D, a 48 Hz mode made of the display's own 24 Hz mode in place of Kodi's whole choice,
+  // where the display announces none (windowing/Mode48Trial.h). Off, res as it is. Never where
+  // VRR took the video (above), nor in place of a mode kept as a whole-number multiple or chosen
+  // by an override. Native Dolby Vision goes in no 48 Hz mode (DVBRIDGE::IsTransportMode()), as
+  // in one that the display announces: such a video is decided in the mode that it gets without
+  // Dolby Vision (Kodi's choice before its transport, at the size that "Adjust display resolution"
+  // gives it), and gets the same 48 Hz mode as without it (Dolby Vision never changes the cadence).
+  res = KODI::WINDOWING::MODE48::CMode48::Choose(
+      res,
+      [res, beforeTransport, nativeDV, width, height]
+      { return nativeDV ? SizedWithoutDV(width, height, beforeTransport) : res; },
+      fps, is3D, nativeDV, video != KODI::WINDOWING::WholeMultipleVideo::SDR, byOverride,
+      WholeMultipleKept() != RES_INVALID);
 
   CLog::Log(LOGINFO, "Display resolution ADJUST : {} ({}) (weight: {:.3f})",
             CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo(res).strMode, res, weight);

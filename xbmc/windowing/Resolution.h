@@ -26,6 +26,10 @@ enum RESOLUTION
   RES_WINDOW         = 15,
   RES_DESKTOP        = 16,          // Desktop resolution
   RES_CUSTOM         = 16 + 1,      // First additional resolution
+  //! Hades: the first place of a resolution made for a video (CDisplaySettings::AddDoubled(),
+  //! windowing/Mode48.h), after every place of the list; here also so that the enum holds the
+  //! places from it on
+  RES_HADES_DOUBLED  = 0x48000,
 };
 
 struct OVERSCAN
@@ -114,6 +118,10 @@ struct RESOLUTION_INFO
 
   //!< Resolution ID
   std::string strId;
+
+  //! Hades: what a 48 Hz mode made for a video is made of ("Try 48 Hz on this display",
+  //! MODE48::DoubledFrom()); it has no strId, as it is no mode of the list. Empty for any other.
+  std::string strDoubledFrom;
 
 public:
   RESOLUTION_INFO(int width = 1280, int height = 720, float aspect = 0, const std::string &mode = "");
