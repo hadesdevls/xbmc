@@ -43,6 +43,8 @@ extern "C"
 
     //! @brief PTS offset correction applied to the PTS and DTS.
     double m_ptsOffsetCorrection{0};
+    //! @brief The sum of all the corrections applied to the PTS and DTS of this packet.
+    double m_ptsOffset{0};
 
     //! @brief Empty packet replacing input the demuxer read and dropped.
     bool m_inputDropped{false};

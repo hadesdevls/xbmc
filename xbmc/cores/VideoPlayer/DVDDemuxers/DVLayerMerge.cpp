@@ -9,6 +9,10 @@
 #include "DVLayerMerge.h"
 
 #include <algorithm>
+#include <charconv>
+#include <cinttypes>
+#include <cmath>
+#include <cstdio>
 #include <cstring>
 #include <iterator>
 #include <limits>
@@ -18,7 +22,9 @@ extern "C"
 #include <libavcodec/defs.h>
 #include <libavformat/avformat.h>
 #include <libavutil/avutil.h>
+#include <libavutil/dict.h>
 #include <libavutil/mathematics.h>
+#include <libavutil/mem.h>
 }
 
 namespace
@@ -351,6 +357,153 @@ bool CDVLayerMerge::Append(AVPacket* base, const uint8_t* enhancement, size_t si
   return true;
 }
 
+void CDVLayerMerge::SetTimeBases(AVRational base, AVRational enhancement)
+{
+  m_timeBase = base;
+  m_enhancementTimeBase = enhancement;
+}
+
+// What the packet already has in its strings metadata stays. False when it could not be set:
+// the packet then has what it had, or no strings metadata at all.
+bool CDVLayerMerge::SetLayerTime(AVPacket* packet, const char* value)
+{
+  AVDictionary* dictionary = nullptr;
+  size_t size = 0;
+  bool set = false;
+  const uint8_t* old = av_packet_get_side_data(packet, AV_PKT_DATA_STRINGS_METADATA, &size);
+  if ((!old || av_packet_unpack_dictionary(old, size, &dictionary) >= 0) &&
+      av_dict_set(&dictionary, LAYER_TIME, value, 0) >= 0)
+  {
+    uint8_t* data = av_packet_pack_dictionary(dictionary, &size);
+    if (data)
+    {
+      av_packet_side_data_remove(packet->side_data, &packet->side_data_elems,
+                                 AV_PKT_DATA_STRINGS_METADATA);
+      set = av_packet_add_side_data(packet, AV_PKT_DATA_STRINGS_METADATA, data, size) >= 0;
+      if (!set)
+        av_free(data);
+    }
+  }
+  av_dict_free(&dictionary);
+  return set;
+}
+
+// See LAYER_TIME.
+void CDVLayerMerge::AttachLayerTime(AVPacket* base, int64_t enhancementPts) const
+{
+  if (m_timeBase.num <= 0 || m_timeBase.den <= 0 || m_enhancementTimeBase.num <= 0 ||
+      m_enhancementTimeBase.den <= 0 || base->pts == AV_NOPTS_VALUE ||
+      enhancementPts == AV_NOPTS_VALUE)
+    return;
+
+  // av_rescale_q() gives AV_NOPTS_VALUE for what does not fit
+  const int64_t pts = av_cmp_q(m_enhancementTimeBase, m_timeBase) == 0
+                          ? enhancementPts
+                          : av_rescale_q(enhancementPts, m_enhancementTimeBase, m_timeBase);
+  const int64_t limit = av_rescale(MAX_LAYER_APART, m_timeBase.den, m_timeBase.num);
+  if (pts == AV_NOPTS_VALUE || limit <= 0)
+    return;
+
+  const bool later = pts > base->pts;
+  const uint64_t apart = later ? static_cast<uint64_t>(pts) - static_cast<uint64_t>(base->pts)
+                               : static_cast<uint64_t>(base->pts) - static_cast<uint64_t>(pts);
+  if (apart > static_cast<uint64_t>(limit))
+    return;
+
+  char value[80];
+  std::snprintf(value, sizeof(value), "%s%" PRIu64 " %d %d", later || apart == 0 ? "" : "-", apart,
+                m_timeBase.num, m_timeBase.den);
+  SetLayerTime(base, value);
+}
+
+namespace
+{
+// "<difference> <numerator> <denominator>": decimal, one space between them, nothing else, as
+// the module that takes the entry reads it (parse_layer_time() in dvbridge_fel.c).
+bool ParseLayerTime(const char* text, int64_t& apart, int& num, int& den)
+{
+  const char* const end = text + std::strlen(text);
+  auto read = std::from_chars(text, end, apart);
+  // (the module reads the sign and then the number: the least value is none to it)
+  if (read.ec != std::errc() || read.ptr == end || *read.ptr != ' ' ||
+      apart == std::numeric_limits<int64_t>::min())
+    return false;
+  read = std::from_chars(read.ptr + 1, end, num);
+  if (read.ec != std::errc() || read.ptr == end || *read.ptr != ' ')
+    return false;
+  read = std::from_chars(read.ptr + 1, end, den);
+  return read.ec == std::errc() && read.ptr == end && num > 0 && den > 0;
+}
+} // namespace
+
+bool CDVLayerMerge::CheckLayerTime(AVPacket* packet,
+                                   const std::function<double(int64_t)>& microseconds)
+{
+  if (packet->pts == AV_NOPTS_VALUE)
+    return true;
+
+  // The difference as AttachLayerTime() wrote it, in the time base of the packet. An entry in
+  // another time base is one that was set right here before (a reader may keep a packet and
+  // look at it again): its difference is not one to add to the time of the packet.
+  size_t size = 0;
+  AVDictionary* dictionary = nullptr;
+  int64_t apart = 0;
+  int num = 0;
+  int den = 0;
+  bool written = false;
+  const uint8_t* data = av_packet_get_side_data(packet, AV_PKT_DATA_STRINGS_METADATA, &size);
+  if (data && av_packet_unpack_dictionary(data, size, &dictionary) >= 0)
+  {
+    const AVDictionaryEntry* entry = av_dict_get(dictionary, LAYER_TIME, nullptr, 0);
+    written = entry && ParseLayerTime(entry->value, apart, num, den) &&
+              av_cmp_q(AVRational{num, den}, m_timeBase) == 0;
+  }
+  av_dict_free(&dictionary);
+  if (!written)
+    return true;
+
+  // Both times as the reader has them, to a microsecond for the arithmetic: pictures are
+  // thousands of them apart.
+  const int64_t most = std::numeric_limits<int64_t>::max() - 1;
+  const int64_t least = std::numeric_limits<int64_t>::min() + 1;
+  const bool fits = apart >= 0 ? packet->pts <= most - apart : packet->pts >= least - apart;
+  bool usable = false;
+  if (fits)
+  {
+    // The base picture that is presented with the access unit has the time that the reader
+    // makes of the time of the access unit. A time that the reader also gives to the time
+    // after it is one that it makes of many (Kodi's: 0, of every time in the half second
+    // before the start), and names no picture.
+    const int64_t unit = packet->pts + apart;
+    const double layer = microseconds(unit);
+    if (microseconds(unit + 1) != layer)
+    {
+      const double wanted = static_cast<double>(apart) * num / den * 1e6;
+      const double found = layer - microseconds(packet->pts);
+      if (std::abs(found - wanted) < 1.0)
+        return true;
+
+      // The reader moved the two apart: the difference between its two times is the one that
+      // holds.
+      if (std::abs(found) <= MAX_LAYER_APART * 1e6)
+      {
+        char value[80];
+        std::snprintf(value, sizeof(value), "%lld 1 1000000", std::llround(found));
+        usable = SetLayerTime(packet, value);
+      }
+    }
+  }
+  if (usable)
+    return true;
+
+  // never a difference that names another picture: when the entry cannot be changed, it goes
+  if (!SetLayerTime(packet, LAYER_TIME_UNUSABLE))
+    av_packet_side_data_remove(packet->side_data, &packet->side_data_elems,
+                               AV_PKT_DATA_STRINGS_METADATA);
+  m_counts.unusable++;
+  return false;
+}
+
 // Two packets are of the same access unit when their decoding times are the same: exactly for
 // two times of their own, within the slack when one of them follows from the unit before it.
 bool CDVLayerMerge::SameUnit(const Waiting& a, const Waiting& b)
@@ -421,7 +574,10 @@ bool CDVLayerMerge::Pop(AVPacket* packet, bool end)
 
     if (Append(base.packet, enhancement->data,
                static_cast<size_t>(std::max(enhancement->size, 0))))
+    {
       m_counts.joined++;
+      AttachLayerTime(base.packet, enhancement->pts);
+    }
     else
     {
       m_counts.malformed++;
@@ -438,6 +594,10 @@ bool CDVLayerMerge::Pop(AVPacket* packet, bool end)
 
 int CDVLayerMerge::Read(AVFormatContext* context, int base, int enhancement, AVPacket* packet)
 {
+  if (base >= 0 && enhancement >= 0 && static_cast<unsigned int>(base) < context->nb_streams &&
+      static_cast<unsigned int>(enhancement) < context->nb_streams)
+    SetTimeBases(context->streams[base]->time_base, context->streams[enhancement]->time_base);
+
   while (true)
   {
     if (Pop(packet, m_end))

@@ -2,7 +2,9 @@
 /* Split and hardware-decode the enhancement layer; pair surfaces by exact presentation time. */
 #include "dvbridge_fel.h"
 #include <libavcodec/bsf.h>
+#include <libavutil/dict.h>
 #include <libavutil/hwcontext.h>
+#include <libavutil/mathematics.h>
 #include <limits.h>
 #include <stdlib.h>
 #include <string.h>
@@ -15,6 +17,19 @@
 #define SURFACES_MAX 32
 /* Base pictures between two attempts to open an enhancement decoder that failed to open. */
 #define OPEN_RETRY_PICTURES 240
+/* Hades: in a stream that gives the times of its enhancement access units, more of them without
+ * one than UNTIMED_MAX, with never UNTIMED_CLEAR in a row that have one in between: the stream is
+ * paired by picture order from then on. A few are holes in the layer; many are a stream that
+ * times only some of its access units, which picture order pairs and times do not. Only those
+ * count that picture order would pair: the packet has its own time, and the stream says nothing
+ * of the time of its enhancement access unit. */
+#define UNTIMED_MAX 8
+#define UNTIMED_CLEAR 240
+/* Seconds between the presentation times of the two layers of a packet; more is no time
+ * (CDVLayerMerge::MAX_LAYER_APART). */
+#define LAYER_APART_MAX 10
+/* The times of this many base packets are kept, to know a time that two of them had. */
+#define BASE_TIMES_MAX MAP_MAX
 /* Independently coded layers can have different decode
  * order and IDR boundaries. Use FFmpeg's HEVC parser rather than assigning
  * the BL packet timestamp blindly to the encapsulated EL access unit. */
@@ -123,6 +138,26 @@ struct dvbridge_fel {
     bool opened, failed, draining, sent_eof, eof;
     struct picture_order base_order, enhancement_order;
     int64_t packet_order[QUEUE_MAX];
+    /* Hades: DVBRIDGE_FEL_LAYER_TIME. The time that the stream gave each queued access unit,
+     * and whether the pictures are paired by those times. */
+    int64_t packet_time[QUEUE_MAX];
+    bool timed;
+    bool order_only;   /* too many access units came without a time: by picture order for good */
+    int64_t tolerance; /* of a time that was converted on its way here */
+    int64_t apart_max; /* LAYER_APART_MAX in the time base */
+    unsigned untimed;  /* access units without a time while timed: not decoded */
+    unsigned untimed_recent, timed_run; /* for UNTIMED_MAX and UNTIMED_CLEAR */
+    /* The times of the last base packets, and whether two of them had the time that stands for
+     * 0 (dvbridge_fel_time_zero()): a time that two packets had is not the time of one
+     * picture. */
+    int64_t base_pts[BASE_TIMES_MAX];
+    unsigned next_base_pts;
+    int64_t zero;
+    bool zero_twice;
+    /* base pictures that went out without the layer by an answer 2 of dvbridge_fel_take() that
+     * only a stream paired by its times gets: their enhancement picture was not decoded, or
+     * their time was not theirs alone */
+    unsigned passed_missing, passed_ambiguous;
     struct { int64_t order, pts; } times[MAP_MAX];
     unsigned num_times;
     bool synchronizing;
@@ -134,6 +169,114 @@ struct dvbridge_fel {
     AVRational time_base;
     unsigned open_wait; /* base pictures to wait before opening the decoder again */
 };
+
+/* Hades: whether two times are the same but for what a time may lose on its way here. */
+static bool same_time(int64_t a, int64_t b, int64_t tolerance)
+{
+    return (a > b ? (uint64_t)a - (uint64_t)b : (uint64_t)b - (uint64_t)a) <= (uint64_t)tolerance;
+}
+
+/* Hades: the times of the base packets that have come are forgotten. zero_too: also that any
+ * of them had the time that stands for 0; else one that had it counts on, and so does that two
+ * had it (dvbridge_fel_base_flushed()). */
+static void forget_base_times(struct dvbridge_fel *f, bool zero_too)
+{
+    bool zero = false;
+    for (unsigned i = 0; i < BASE_TIMES_MAX; ++i) {
+        zero |= f->base_pts[i] != AV_NOPTS_VALUE &&
+                same_time(f->base_pts[i], f->zero, f->tolerance);
+        f->base_pts[i] = AV_NOPTS_VALUE;
+    }
+    f->next_base_pts = 0;
+    if (zero_too)
+        f->zero_twice = false;
+    else if (zero)
+        f->base_pts[f->next_base_pts++] = f->zero;
+}
+
+/* Hades: takes the time of a base packet among those of the last ones, and returns whether one of
+ * them had it. When it is the time that stands for 0, that is remembered (zero_twice). */
+static bool note_base_time(struct dvbridge_fel *f, int64_t pts)
+{
+    if (pts == AV_NOPTS_VALUE)
+        return false;
+    bool again = false;
+    for (unsigned i = 0; i < BASE_TIMES_MAX && !again; ++i)
+        again = f->base_pts[i] != AV_NOPTS_VALUE && same_time(pts, f->base_pts[i], f->tolerance);
+    f->base_pts[f->next_base_pts++ % BASE_TIMES_MAX] = pts;
+    if (again && same_time(pts, f->zero, f->tolerance))
+        f->zero_twice = true;
+    return again;
+}
+
+/* A decimal number of at most max; *text is left at what follows it. */
+static bool parse_number(const char **text, int64_t max, int64_t *value)
+{
+    const char *p = *text;
+    int64_t v = 0;
+    if (*p < '0' || *p > '9')
+        return false;
+    for (; *p >= '0' && *p <= '9'; ++p) {
+        if (v > (max - (*p - '0')) / 10)
+            return false;
+        v = v * 10 + (*p - '0');
+    }
+    *text = p;
+    *value = v;
+    return true;
+}
+
+/* "<difference> <numerator> <denominator>": decimal, one space between them, nothing else. */
+static bool parse_layer_time(const char *text, int64_t *difference, AVRational *base)
+{
+    int64_t magnitude, num, den;
+    const bool negative = *text == '-';
+    if (negative)
+        ++text;
+    if (!parse_number(&text, INT64_MAX, &magnitude) || *text != ' ')
+        return false;
+    ++text;
+    if (!parse_number(&text, INT_MAX, &num) || *text != ' ')
+        return false;
+    ++text;
+    if (!parse_number(&text, INT_MAX, &den) || *text || !num || !den)
+        return false;
+    *difference = negative ? -magnitude : magnitude;
+    *base = (AVRational){(int)num, (int)den};
+    return true;
+}
+
+/* Hades: the presentation time of the enhancement access unit of a packet, when the stream
+ * gives it (DVBRIDGE_FEL_LAYER_TIME); AV_NOPTS_VALUE otherwise.
+ * said: the packet has the entry, whatever is in it: the stream times this access unit. When
+ * the time is not usable (DVBRIDGE_FEL_LAYER_TIME_UNUSABLE), the access unit is a hole in the
+ * layer and no sign of a stream that leaves the times of its access units out. */
+static int64_t layer_time(const struct dvbridge_fel *f, const AVPacket *packet, bool *said)
+{
+    size_t size = 0;
+    AVDictionary *dictionary = NULL;
+    int64_t time = AV_NOPTS_VALUE;
+    *said = false;
+    if (f->order_only)
+        return time;
+    const uint8_t *data = av_packet_get_side_data(packet, AV_PKT_DATA_STRINGS_METADATA, &size);
+    if (data && av_packet_unpack_dictionary(data, size, &dictionary) >= 0) {
+        const AVDictionaryEntry *entry = av_dict_get(dictionary, DVBRIDGE_FEL_LAYER_TIME, NULL, 0);
+        int64_t difference;
+        AVRational base;
+        *said = entry != NULL;
+        if (entry && packet->pts != AV_NOPTS_VALUE &&
+            parse_layer_time(entry->value, &difference, &base)) {
+            /* av_rescale_q() gives INT64_MIN for what does not fit */
+            int64_t apart = av_rescale_q(difference, base, f->time_base);
+            if (apart >= -f->apart_max && apart <= f->apart_max &&
+                (apart >= 0 ? packet->pts <= INT64_MAX - apart : packet->pts >= INT64_MIN - apart))
+                time = packet->pts + apart;
+        }
+    }
+    av_dict_free(&dictionary);
+    return time;
+}
 
 static enum AVPixelFormat hardware_format(AVCodecContext *ctx, const enum AVPixelFormat *formats)
 {
@@ -179,6 +322,7 @@ void dvbridge_fel_reset(struct dvbridge_fel *f)
     f->synchronizing = true;
     f->anchor_pts = AV_NOPTS_VALUE;
     f->preroll_packets = 0;
+    forget_base_times(f, false);
     struct picture_order *orders[] = {&f->base_order, &f->enhancement_order};
     for (unsigned i = 0; i < 2; ++i) {
         struct picture_order *order = orders[i];
@@ -224,6 +368,11 @@ struct dvbridge_fel *dvbridge_fel_create(const AVCodecParameters *p, AVRational 
     f->synchronizing = true;
     f->anchor_pts = AV_NOPTS_VALUE;
     f->time_base = time_base;
+    f->tolerance = av_rescale_q(1, (AVRational){1, 2000}, time_base); /* half a millisecond */
+    f->apart_max = av_rescale_q(LAYER_APART_MAX, (AVRational){1, 1}, time_base);
+    if (f->apart_max < 0) /* a time base in which it does not fit */
+        f->apart_max = INT64_MAX;
+    forget_base_times(f, true);
     /* Hades: the RPU stays with the enhancement access unit (el_rpu), and the decoder attaches
      * it to the enhancement picture: it is the metadata of that picture, which is not the base
      * picture of the same packet when the layers are coded in different picture order. */
@@ -278,9 +427,11 @@ static bool receive_frames(struct dvbridge_fel *f)
             av_frame_free(&frame);
             return false;
         }
+        /* Hades: by times from the stream, the same but for what a time may lose on its way */
         for (unsigned i = 0; i < f->num_frames; ++i) {
-            if (f->frames[i]->pts == frame->pts) {
+            if (same_time(f->frames[i]->pts, frame->pts, f->timed ? f->tolerance : 0)) {
                 av_frame_free(&frame);
+                f->reason = "two enhancement pictures have the same time";
                 return false;
             }
         }
@@ -300,30 +451,36 @@ static bool pump(struct dvbridge_fel *f)
     while (f->num_packets && f->num_frames < QUEUE_MAX) {
         AVPacket *packet = f->packets[0];
         unsigned match = 0;
-        while (match < f->num_times && f->times[match].order != f->packet_order[0])
+        /* Hades: an access unit that the stream gave its time has it; any other one takes the
+         * time of the base picture of its picture order. */
+        const bool timed = f->packet_time[0] != AV_NOPTS_VALUE;
+        while (!timed && match < f->num_times && f->times[match].order != f->packet_order[0])
             ++match;
-        if (match == f->num_times) {
+        if (!timed && match == f->num_times) {
             if (f->draining) {
                 f->reason = "an enhancement picture has no base picture at the end of the stream";
                 goto fail;
             }
             break; /* A reference EL picture can precede its corresponding BL. */
         }
-        packet->pts = f->times[match].pts;
+        packet->pts = timed ? f->packet_time[0] : f->times[match].pts;
         packet->dts = AV_NOPTS_VALUE;
         int result = avcodec_send_packet(f->decoder, packet);
         if (result == AVERROR(EAGAIN))
             break;
         if (result < 0)
             goto fail;
-        --f->num_times;
-        memmove(f->times + match, f->times + match + 1,
-                (f->num_times - match) * sizeof(*f->times));
+        if (!timed) {
+            --f->num_times;
+            memmove(f->times + match, f->times + match + 1,
+                    (f->num_times - match) * sizeof(*f->times));
+        }
         f->packet_bytes -= packet->size;
         av_packet_free(&packet);
         --f->num_packets;
         memmove(f->packets, f->packets + 1, f->num_packets * sizeof(*f->packets));
         memmove(f->packet_order, f->packet_order + 1, f->num_packets * sizeof(*f->packet_order));
+        memmove(f->packet_time, f->packet_time + 1, f->num_packets * sizeof(*f->packet_time));
         if (!receive_frames(f))
             goto fail;
     }
@@ -392,25 +549,67 @@ bool dvbridge_fel_device(struct dvbridge_fel *f, AVBufferRef *device, bool pictu
 
 bool dvbridge_fel_submit(struct dvbridge_fel *f, const AVPacket *packet)
 {
-    if (!f || !packet || f->failed || f->draining || packet->size <= 0 ||
-        packet->pts == AV_NOPTS_VALUE)
+    if (!f || !packet || packet->size <= 0)
         return false;
-    int64_t base_identity;
-    if (f->num_times == MAP_MAX) {
-        f->reason = "too many base pictures wait for their enhancement pictures";
+    /* Hades: the time of a base packet counts whatever becomes of the packet here (the layer
+     * has failed and waits to be started again, is being drained, or fails with this packet):
+     * its picture comes out of the base decoder all the same. */
+    const bool again = note_base_time(f, packet->pts);
+    if (f->failed || f->draining)
+        return false;
+    /* By picture order every base packet needs its time, which an enhancement picture takes.
+     * Hades: with times from the stream, a packet without one only leaves its own enhancement
+     * access unit without one; its picture has no time to be paired by, which the caller
+     * knows. */
+    if (packet->pts == AV_NOPTS_VALUE && !f->timed) {
+        f->reason = "a base packet has no presentation time";
         goto fail;
     }
-    if (!picture_identity(&f->base_order, packet, &base_identity)) {
-        f->reason = "the base-layer picture order could not be parsed";
-        goto fail;
-    }
-    for (unsigned i = 0; i < f->num_times; ++i)
-        if (f->times[i].order == base_identity) {
-            f->reason = "two base pictures have the same picture order";
+    int64_t base_identity = 0;
+    /* Hades: from the first packet that brings the time of its enhancement access unit on, the
+     * pictures are paired by those times, and nothing is kept, or asked of the base layer, by
+     * picture order. A layer that was started by picture order before that packet starts
+     * again. */
+    bool said;
+    const int64_t time = layer_time(f, packet, &said);
+    if (time != AV_NOPTS_VALUE && !f->timed) {
+        f->timed = true;
+        f->num_times = 0;
+        if (!f->synchronizing) {
+            f->reason = "the stream gives the times of its enhancement pictures from here on";
             goto fail;
         }
-    f->times[f->num_times].order = base_identity;
-    f->times[f->num_times++].pts = packet->pts;
+    }
+    /* Hades: by times, the time of a base picture has to be of that picture alone. One that
+     * another of the last base packets had is not. When it is the time that stands for 0, it
+     * is what Kodi's demuxer makes of every time in the half second before the start time of
+     * a file: no picture of that time is paired from here on, and the layer goes on. Any
+     * other time that comes twice says that the times of the stream went back (a splice):
+     * what the layer holds is of the times before, some of which come again for other
+     * pictures, and it starts again. The times are kept from the first packet on, also while
+     * the stream has not given the time of an enhancement access unit yet: two packets of
+     * time 0 before that leave it as little the time of one picture. */
+    if (again && f->timed && !same_time(packet->pts, f->zero, f->tolerance)) {
+        f->reason = "a base packet has the time of an earlier one";
+        goto fail;
+    }
+    if (!f->timed) {
+        if (f->num_times == MAP_MAX) {
+            f->reason = "too many base pictures wait for their enhancement pictures";
+            goto fail;
+        }
+        if (!picture_identity(&f->base_order, packet, &base_identity)) {
+            f->reason = "the base-layer picture order could not be parsed";
+            goto fail;
+        }
+        for (unsigned i = 0; i < f->num_times; ++i)
+            if (f->times[i].order == base_identity) {
+                f->reason = "two base pictures have the same picture order";
+                goto fail;
+            }
+        f->times[f->num_times].order = base_identity;
+        f->times[f->num_times++].pts = packet->pts;
+    }
     AVPacket *copy = av_packet_clone(packet);
     if (!copy)
         goto fail;
@@ -437,13 +636,61 @@ bool dvbridge_fel_submit(struct dvbridge_fel *f, const AVPacket *packet)
             continue;
         }
         if (f->num_packets == QUEUE_MAX || copy->size <= 0 ||
-            (size_t)copy->size > PACKET_BYTES_MAX - f->packet_bytes ||
-            !picture_identity(&f->enhancement_order, copy, &f->packet_order[f->num_packets])) {
+            (size_t)copy->size > PACKET_BYTES_MAX - f->packet_bytes) {
             av_packet_free(&copy);
-            f->reason = "the enhancement queue is full or its picture order could not be parsed";
+            f->reason = "the enhancement queue is full";
             goto fail;
         }
-        if (f->synchronizing) {
+        if (!picture_identity(&f->enhancement_order, copy, &f->packet_order[f->num_packets])) {
+            av_packet_free(&copy);
+            /* Hades: while the layer waits for a picture to start at, an access unit that cannot
+             * be read is one that cannot start it, like any other. After a seek the parser may
+             * have the parameter sets of the layer only from its next random-access picture on:
+             * a stream of two tracks brings them with those pictures and nowhere else. */
+            if (f->synchronizing) {
+                f->num_times = 0;
+                ++f->preroll_packets;
+                continue;
+            }
+            f->reason = "the picture order of an enhancement picture could not be parsed";
+            goto fail;
+        }
+        if (f->timed && time == AV_NOPTS_VALUE) {
+            /* Hades: an access unit without a time in a stream that gives them. It cannot be
+             * paired, so it is not decoded: its base picture goes out without the layer, and so
+             * do the ones whose enhancement pictures refer to it, which FFmpeg's decoder
+             * refuses. Towards pairing by picture order it counts only when picture order
+             * would pair it (see UNTIMED_MAX). */
+            av_packet_free(&copy);
+            ++f->untimed;
+            if (packet->pts == AV_NOPTS_VALUE || said)
+                continue;
+            f->timed_run = 0;
+            if (++f->untimed_recent > UNTIMED_MAX) {
+                f->timed = false;
+                f->order_only = true;
+                f->reason = "many enhancement pictures come without their time; the stream is "
+                            "paired by picture order from here on";
+                goto fail;
+            }
+            continue;
+        }
+        if (f->timed && ++f->timed_run >= UNTIMED_CLEAR)
+            f->untimed_recent = 0;
+        if (f->synchronizing && f->timed) {
+            /* Hades: with its time, any random-access picture of the layer starts it: the time
+             * says which base picture it belongs to, whatever the picture orders are. What the
+             * layer presents before that picture cannot be decoded from it, or is not known to
+             * be: those base pictures go out without the layer. */
+            if (f->enhancement_order.parser->key_frame != 1) {
+                av_packet_free(&copy);
+                ++f->preroll_packets;
+                continue;
+            }
+            f->anchor_pts = time < INT64_MIN + f->tolerance ? time : time - f->tolerance;
+            f->synchronizing = false;
+        }
+        else if (f->synchronizing) {
             const AVCodecParserContext *bp = f->base_order.parser;
             const AVCodecParserContext *ep = f->enhancement_order.parser;
             bool common_key = bp->key_frame == 1 && ep->key_frame == 1 &&
@@ -465,11 +712,13 @@ bool dvbridge_fel_submit(struct dvbridge_fel *f, const AVPacket *packet)
             f->anchor_pts = packet->pts;
             f->synchronizing = false;
         }
-        else if (f->packet_order[f->num_packets] != base_identity) {
+        else if (f->timed ? !same_time(time, packet->pts, f->tolerance)
+                          : f->packet_order[f->num_packets] != base_identity) {
             /* evidence for the log: the layers are not coded in the same picture order */
             if (!f->order_mismatches++)
                 f->first_mismatch_pts = packet->pts;
         }
+        f->packet_time[f->num_packets] = time;
         f->packet_bytes += copy->size;
         f->packets[f->num_packets++] = copy;
     }
@@ -498,23 +747,43 @@ int dvbridge_fel_take(struct dvbridge_fel *f, int64_t pts, AVFrame **frame)
         return -1;
     if (f->synchronizing || (f->anchor_pts != AV_NOPTS_VALUE && pts < f->anchor_pts))
         return 2; /* Preroll before a recoverable EL picture, not a substitute. */
+    /* Hades: a time that the stream gave was converted on its way here, and so was the time of
+     * the base picture, each rounded on its own. Pictures are much farther apart than that. The
+     * time that stands for 0, when two base packets had it, is not the time of one picture:
+     * what the layer has for it is dropped. */
+    const int64_t slack = f->timed ? f->tolerance : 0;
+    const bool ambiguous = f->timed && f->zero_twice && same_time(pts, f->zero, f->tolerance);
     for (unsigned i = 0; i < f->num_frames;) {
         AVFrame *candidate = f->frames[i];
-        if (candidate->pts > pts) {
+        if (candidate->pts > pts && candidate->pts - pts > slack) {
             ++i;
             continue;
         }
         --f->num_frames;
         memmove(f->frames + i, f->frames + i + 1,
                 (f->num_frames - i) * sizeof(*f->frames));
-        if (candidate->pts == pts) {
+        if (!ambiguous && (candidate->pts >= pts || pts - candidate->pts <= slack)) {
+            candidate->pts = pts;
             *frame = candidate;
             return 1;
         }
         av_frame_free(&candidate);
     }
     /* A later decoded EL frame does not prove the requested one is missing.
-     * Keep bounded lookahead and never substitute a neighbouring surface. */
+     * Keep bounded lookahead and never substitute a neighbouring surface.
+     * Hades: by times from the stream it does. Each access unit went to the decoder with its
+     * own time, and the decoder gives its pictures in the order they are presented: one of a
+     * later time that waits says that the one asked for was not decoded (its access unit had
+     * no time, or refers to one that had none). The base picture goes out without the layer,
+     * and the layer goes on. Both are counted, for the log. */
+    if (ambiguous) {
+        ++f->passed_ambiguous;
+        return 2;
+    }
+    if (f->timed && f->num_frames) {
+        ++f->passed_missing;
+        return 2;
+    }
     return f->eof || f->num_frames == QUEUE_MAX ? -1 : 0;
 }
 
@@ -536,6 +805,37 @@ const char *dvbridge_fel_reason(const struct dvbridge_fel *f)
 unsigned dvbridge_fel_preroll_packets(const struct dvbridge_fel *f)
 {
     return f ? f->preroll_packets : 0;
+}
+
+bool dvbridge_fel_timed(const struct dvbridge_fel *f)
+{
+    return f && f->timed;
+}
+
+unsigned dvbridge_fel_untimed(const struct dvbridge_fel *f)
+{
+    return f ? f->untimed : 0;
+}
+
+void dvbridge_fel_time_zero(struct dvbridge_fel *f, int64_t zero)
+{
+    if (!f || f->zero == zero)
+        return;
+    f->zero = zero;
+    forget_base_times(f, true);
+}
+
+void dvbridge_fel_base_flushed(struct dvbridge_fel *f)
+{
+    if (f)
+        forget_base_times(f, true);
+}
+
+unsigned dvbridge_fel_passed(const struct dvbridge_fel *f, unsigned *ambiguous)
+{
+    if (ambiguous)
+        *ambiguous = f ? f->passed_ambiguous : 0;
+    return f ? f->passed_missing : 0;
 }
 
 unsigned dvbridge_fel_order_mismatches(const struct dvbridge_fel *f, int64_t *first_pts)
