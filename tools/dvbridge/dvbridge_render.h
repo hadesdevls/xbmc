@@ -14,6 +14,32 @@ void dvbridge_renderer_reset(struct dvbridge_renderer *renderer);
 bool dvbridge_render_rgb(struct dvbridge_renderer *renderer, const struct pl_frame *source,
                         const void *metadata, size_t bytes, double pts, double el_pts,
                         struct dvbridge_geometry geometry);
+/* Hades: where a picture is drawn for output as HDR10: the part of the source that is shown, in
+ * its samples, and its place in the target, in pixels from the top left. */
+struct dvbridge_view {
+    float src_x0, src_y0, src_x1, src_y1;
+    int dst_x, dst_y, dst_width, dst_height;
+};
+/* Hades: the reconstruction alone, for output as HDR10: the picture as its metadata describes
+ * it, in BT.2020 with the PQ transfer and full range, within [0, 1]. Nothing of the Dolby Vision
+ * transport is prepared, so the metadata does not have to be what the transport carries, and the
+ * target is not the 3840x2160 raster: a float texture of the given size that the renderer keeps
+ * (first row at the top), in which only the place of the picture is written. pts and el_pts as
+ * for dvbridge_render_rgb(): the enhancement layer counts when they are the same. */
+#define DVBRIDGE_RENDER_HDR10 1
+bool dvbridge_render_hdr10(struct dvbridge_renderer *renderer, const struct pl_frame *source,
+                          const void *metadata, size_t bytes, double pts, double el_pts,
+                          struct dvbridge_view view, int width, int height);
+/* The texture of the last dvbridge_render_hdr10() when it succeeded, or NULL. It goes to the
+ * output with dvbridge_gl_copy(). */
+pl_tex dvbridge_render_hdr10_texture(const struct dvbridge_renderer *renderer);
+/* ... or the picture before it: the texture still holds a whole picture, the last one that was
+ * drawn, also after a dvbridge_render_hdr10() that failed before it drew anything. NULL when it
+ * holds none. For a frame that could not be reconstructed, in place of nothing. */
+pl_tex dvbridge_render_hdr10_last(const struct dvbridge_renderer *renderer);
+/* Hades: a renderer for dvbridge_render_hdr10() alone, without the 3840x2160 picture that the
+ * transport is packed from (132 MB that such a renderer never uses). */
+struct dvbridge_renderer *dvbridge_renderer_create_hdr10(pl_gpu gpu, pl_log log);
 /* Optional full-raster, overlay-free fast path. The caller owns an exact RGBA8
  * linear target; all other layouts keep the separate full-precision path. */
 bool dvbridge_render_packed(struct dvbridge_renderer *renderer, const struct pl_frame *source,

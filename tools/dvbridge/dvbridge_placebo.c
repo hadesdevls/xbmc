@@ -4,6 +4,44 @@
 #include "dvbridge_metadata.h"
 #include <libplacebo/utils/libav.h>
 
+bool dvbridge_hdr10_static(struct dvbridge_hdr10_static *out, const void *metadata, size_t bytes)
+{
+    if (!out || !metadata || (uintptr_t)metadata % _Alignof(AVDOVIMetadata) ||
+        !dvbridge_dv_bounds(metadata, bytes))
+        return false;
+    *out = (struct dvbridge_hdr10_static){0};
+    const AVDOVIMetadata *m = metadata;
+    const AVDOVIDmData *l6 = av_dovi_find_level(m, 6);
+    if (l6 && l6->l6.max_luminance > 0 && l6->l6.max_luminance <= 10000 &&
+        l6->l6.min_luminance < l6->l6.max_luminance * 10000u) {
+        out->level6 = true;
+        out->max_luminance = l6->l6.max_luminance;
+        out->min_luminance = l6->l6.min_luminance; /* 16 bits in the block */
+        /* The light levels as the block has them, like those of an HDR10 stream: the content may
+         * be brighter than the mastering display says. Only what cannot be a light level is left
+         * out: more than the signal can carry, or a frame average above the brightest pixel.
+         * Either may be 0, not known, with the other one given. */
+        if (l6->l6.max_cll <= 10000) {
+            out->max_cll = l6->l6.max_cll;
+            if (l6->l6.max_fall <= (l6->l6.max_cll ? l6->l6.max_cll : 10000))
+                out->max_fall = l6->l6.max_fall;
+        }
+        return true;
+    }
+    const AVDOVIColorMetadata *color = av_dovi_get_color(m);
+    if (color->source_max_pq == 0 || color->source_max_pq > 4095 ||
+        color->source_min_pq >= color->source_max_pq)
+        return false;
+    const float max = pl_hdr_rescale(PL_HDR_PQ, PL_HDR_NITS, color->source_max_pq / 4095.0f);
+    const float min = pl_hdr_rescale(PL_HDR_PQ, PL_HDR_NITS, color->source_min_pq / 4095.0f);
+    if (!(max >= 1) || max > 10000 || !(min >= 0) || min >= max)
+        return false;
+    out->max_luminance = (unsigned)(max + 0.5f);
+    /* a black level above what the field holds (6.5535 cd/m2) is not one a mastering display has */
+    out->min_luminance = min * 10000 + 0.5f < 65535 ? (unsigned)(min * 10000 + 0.5f) : 65535;
+    return true;
+}
+
 bool dvbridge_map_color(struct dvbridge_color *out, const void *metadata,
                        size_t bytes, bool enhancement_layer_paired, bool *residual_omitted)
 {
