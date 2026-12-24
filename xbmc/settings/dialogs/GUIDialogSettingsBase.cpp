@@ -883,6 +883,10 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // subtitles in the black bars (Player > Subtitles): label, help (Estuary: the core id less 8000)
   if (labelId == 62450 || labelId == 62451)
     return CGUIUtils::GetHadesString(labelId, labelId - 8000);
+  // passthrough placed at its start (System > Audio, expert): label, help (Estuary: the core id
+  // less 8000)
+  if (labelId == 63460 || labelId == 63461)
+    return CGUIUtils::GetHadesString(labelId, labelId - 8000);
   // Hades: the depth of subtitles and menus over a 3D video (Player > Subtitles): label, help, the
   // value Fixed (Estuary: the core id less 8000)
   if (labelId >= 62390 && labelId <= 62392)

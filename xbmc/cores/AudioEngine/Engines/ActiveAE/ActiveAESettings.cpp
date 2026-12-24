@@ -62,7 +62,8 @@ CActiveAESettings::CActiveAESettings(CActiveAE &ae) : m_audioEngine(ae)
              CSettings::SETTING_AUDIOOUTPUT_DTSHDCOREFALLBACK,
              CSettings::SETTING_AUDIOOUTPUT_HADESPCMLIMIT,
              CSettings::SETTING_AUDIOOUTPUT_HADESSURROUNDTODOLBY,
-             CSettings::SETTING_AUDIOOUTPUT_HADESLIGHTFORSOUND});
+             CSettings::SETTING_AUDIOOUTPUT_HADESLIGHTFORSOUND,
+             CSettings::SETTING_AUDIOOUTPUT_HADESPLACESTART});
 
   settings->GetSettingsManager()->RegisterSettingOptionsFiller("aequalitylevels", SettingOptionsAudioQualityLevelsFiller);
   settings->GetSettingsManager()->RegisterSettingOptionsFiller("audiodevices", SettingOptionsAudioDevicesFiller);
