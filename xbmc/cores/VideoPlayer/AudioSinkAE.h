@@ -15,6 +15,7 @@
 
 #include <atomic>
 #include <mutex>
+#include <optional>
 
 #include "PlatformDefs.h"
 
@@ -45,6 +46,12 @@ public:
   double GetCacheTotal(); // returns total time a stream can buffer
   double GetMaxDelay(); // returns total time of audio in AE for the stream
   double GetDelay(); // returns the time it takes to play a packet if we add one at this time
+  //! Hades: GetDelay() as the player is told that the stream is ready to start (SYNC_WAITSYNC)
+  double GetDelayToStart();
+  //! Hades: that delay as it is now, for the thread of the player that starts the clock from it; the
+  //! output puts nothing more before the sound (IAEStream::GetStartDelay()). nullopt without a stream
+  //! that waits for its start, and while the audio thread uses it: nothing waits here
+  std::optional<double> GetStartDelay();
   double GetSyncError();
   void SetSyncErrorCorrection(double correction);
 
@@ -89,6 +96,8 @@ protected:
   //! Hades: the DTS repetition period of the stream passed through (CAEStreamInfo::m_dtsPeriod)
   unsigned int m_dtsPeriod{0};
   bool m_bPaused;
+  //! Hades: what the stream had cached at GetDelayToStart(), s, until it starts
+  std::optional<double> m_cachedToStart;
 
   std::atomic_bool m_bAbort;
   std::atomic_bool m_bClosing{false}; // (Hades: AbortForClose())

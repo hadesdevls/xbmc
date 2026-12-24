@@ -73,6 +73,7 @@ public:
   std::string GetPlayerInfo() override;
   int GetAudioChannels() override;
 
+  std::optional<double> GetStartDelay() override { return m_audioSink.GetStartDelay(); } // (Hades)
   double GetCurrentPts() override
   {
     std::unique_lock lock(m_info_section);

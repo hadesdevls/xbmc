@@ -10,6 +10,7 @@
 
 #include "DVDClock.h"
 
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -128,6 +129,9 @@ public:
   virtual std::string GetPlayerInfo() = 0;
   virtual int GetAudioChannels() = 0;
   virtual double GetCurrentPts() = 0;
+  //! Hades: the delay of SStartMsg (cachetime) as it is now, for a clock that starts from it at once;
+  //! nullopt where it is not known better than that
+  virtual std::optional<double> GetStartDelay() { return std::nullopt; }
   bool IsStalled() const override = 0;
   virtual bool IsPassthrough() const = 0;
   virtual float GetDynamicRangeAmplification() const = 0;

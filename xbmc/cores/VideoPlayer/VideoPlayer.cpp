@@ -3909,7 +3909,14 @@ void CVideoPlayer::HandlePlaySpeed()
         if (m_pInputStream->IsRealtime())
           clock = m_CurrentAudio.starttime - m_CurrentAudio.cachetotal - DVD_MSEC_TO_TIME(400);
         else
-          clock = m_CurrentAudio.starttime - m_CurrentAudio.cachetime;
+        {
+          // Hades: the delay as it is now, not as it was when the audio was ready
+          std::optional<double> delay;
+          if (m_playSpeed != DVD_PLAYSPEED_PAUSE &&
+              m_CurrentAudio.syncState == IDVDStreamPlayer::SYNC_WAITSYNC)
+            delay = m_VideoPlayerAudio->GetStartDelay();
+          clock = m_CurrentAudio.starttime - delay.value_or(m_CurrentAudio.cachetime);
+        }
 
         if (m_CurrentVideo.starttime != DVD_NOPTS_VALUE && (m_CurrentVideo.packets > 0))
         {

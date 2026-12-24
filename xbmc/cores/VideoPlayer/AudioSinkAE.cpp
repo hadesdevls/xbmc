@@ -54,6 +54,7 @@ bool CAudioSinkAE::Create(const DVDAudioFrame &audioframe, AVCodecID codec, bool
   // if passthrough isset do something else
   std::unique_lock lock(m_critSection);
   m_bClosing = false; // (Hades)
+  m_cachedToStart.reset(); // (Hades)
   unsigned int options = needresampler && !audioframe.passthrough ? AESTREAM_FORCE_RESAMPLE : 0;
   options |= AESTREAM_PAUSED;
 
@@ -90,6 +91,7 @@ void CAudioSinkAE::Destroy(bool finish)
   }
 
   m_pAudioStream = NULL;
+  m_cachedToStart.reset(); // (Hades)
   m_sampleRate = 0;
   m_iBitsPerSample = 0;
   m_bPassthrough = false;
@@ -229,6 +231,7 @@ void CAudioSinkAE::Pause()
 void CAudioSinkAE::Resume()
 {
   std::unique_lock lock(m_critSection);
+  m_cachedToStart.reset(); // (Hades)
   if (m_pAudioStream)
     m_pAudioStream->Resume();
   if (m_bPaused && m_playingPts != DVD_NOPTS_VALUE && m_pClock)
@@ -248,11 +251,34 @@ double CAudioSinkAE::GetDelay()
   return delay * DVD_TIME_BASE;
 }
 
+double CAudioSinkAE::GetDelayToStart()
+{
+  std::unique_lock lock(m_critSection);
+  if (m_pAudioStream)
+    m_cachedToStart = m_pAudioStream->GetCacheTime();
+  return GetDelay();
+}
+
+// Hades: the stream waits, for as long as the video takes to be ready, and the output meanwhile takes
+// silence, a period after another where it is kept alive: what it has before the sound changes all
+// the time, by up to a period (50 ms). The delay of the start message was the one of another moment,
+// and the sound started anywhere within a period of the picture, ahead or late.
+std::optional<double> CAudioSinkAE::GetStartDelay()
+{
+  std::unique_lock lock(m_critSection, std::try_to_lock);
+  if (!lock || !m_pAudioStream || !m_bPaused || !m_cachedToStart)
+    return std::nullopt;
+  // (what was added to the stream after that message goes after the sound whose time it gave)
+  const double added = m_pAudioStream->GetCacheTime() - *m_cachedToStart;
+  return (m_pAudioStream->GetStartDelay() - added) * DVD_TIME_BASE;
+}
+
 void CAudioSinkAE::Flush()
 {
   m_bAbort = true;
 
   std::unique_lock lock(m_critSection);
+  m_cachedToStart.reset(); // (Hades)
   if (m_pAudioStream)
   {
     m_pAudioStream->Flush();

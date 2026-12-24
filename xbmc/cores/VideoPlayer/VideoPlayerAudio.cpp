@@ -1072,7 +1072,7 @@ bool CVideoPlayerAudio::ProcessDecoderOutput(DVDAudioFrame &audioframe)
       SStartMsg msg;
       msg.player = VideoPlayer_AUDIO;
       msg.cachetotal = m_audioSink.GetMaxDelay() * DVD_TIME_BASE;
-      msg.cachetime = m_audioSink.GetDelay();
+      msg.cachetime = m_audioSink.GetDelayToStart(); // (Hades: GetStartDelay())
       msg.timestamp =
           (audioframe.hasTimestamp || m_hasAudioTimestamp) ? audioframe.pts : DVD_NOPTS_VALUE;
       m_messageParent.Put(std::make_shared<CDVDMsgType<SStartMsg>>(CDVDMsg::PLAYER_STARTED, msg));
