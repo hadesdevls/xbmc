@@ -3922,6 +3922,33 @@
         </dependencies>
         <control type="toggle" />
       </setting>
+      <!-- Hades: the tone curve of Low-Latency: SMPTE ST 2094-10 Annex B.2 by default, the curve that the metadata
+           of Dolby Vision is published for; BT.2390, as before LibreELEC Hades 2.0, the user's choice -->
+      <setting id="videoscreen.hadesdvllcurve" type="integer" parent="videoscreen.hadesdvlowlatency" label="59844" help="64100">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>3</default> <!-- SMPTE ST 2094-10 -->
+        <constraints>
+          <options>
+            <option label="64101">3</option> <!-- SMPTE ST 2094-10 -->
+            <option label="59847">1</option> <!-- BT.2390 -->
+          </options>
+        </constraints>
+        <dependencies>
+          <dependency type="enable">
+            <and>
+              <condition setting="videoscreen.hadesdvnative" operator="is">true</condition>
+              <condition setting="videoscreen.hadesdvlowlatency" operator="is">true</condition>
+            </and>
+          </dependency>
+        </dependencies>
+        <control type="spinner" format="string" />
+      </setting>
       <setting id="videoscreen.hadesdvllmanual" type="boolean" parent="videoscreen.hadesdvlowlatency" label="60968" help="60969">
         <requirement>
           <and>
@@ -4465,7 +4492,10 @@
         </constraints>
         <control type="spinner" format="string" />
       </setting>
-      <setting id="videoscreen.hadesdvhdr10curve" type="integer" parent="videoscreen.hadesdvhdr10map" label="59844" help="59845">
+      <!-- Hades: the curve of the pictures mapped to the display as HDR10: automatic by default (SMPTE ST 2094-10 for
+           Dolby Vision, whose level 1 guides it and whose trims are made for it; BT.2390 for HDR10, HDR10+ and HLG, as
+           before); BT.2390 for all, as before LibreELEC Hades 2.0, and the others, the user's choice -->
+      <setting id="videoscreen.hadesdvhdr10curve" type="integer" parent="videoscreen.hadesdvhdr10map" label="59844" help="64103">
         <requirement>
           <and>
             <condition>HAVE_GBM</condition>
@@ -4482,9 +4512,10 @@
           <dependency type="enable" setting="videoscreen.hadesdvhdr10map" operator="!is">0</dependency>
         </dependencies>
         <level>3</level>
-        <default>1</default> <!-- BT.2390 -->
+        <default>3</default> <!-- automatic: SMPTE ST 2094-10 for Dolby Vision, BT.2390 for the others -->
         <constraints>
           <options>
+            <option label="64102">3</option> <!-- automatic -->
             <option label="59847">1</option> <!-- BT.2390 -->
             <option label="61460">2</option> <!-- BT.2390 with libplacebo's knee -->
             <option label="59846">0</option> <!-- spline -->

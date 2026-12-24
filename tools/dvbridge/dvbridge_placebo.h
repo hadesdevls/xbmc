@@ -38,7 +38,8 @@ bool dvbridge_hdr10_static(struct dvbridge_hdr10_static *out, const void *metada
 
 /* Hades: the picture for output as HDR10 mapped to the display it goes to, for displays that map
  * HDR10 poorly (projectors above all). Off (the default): the picture as it was mastered, which
- * the display maps; nothing of this is used. On: libplacebo's own tone mapping (the BT.2390 EETF
+ * the display maps; nothing of this is used. On: libplacebo's own tone mapping (Hades: for Dolby
+ * Vision, the curve of SMPTE ST 2094-10 Annex B.2 by default; the BT.2390 EETF
  * with the knee of the report, or with libplacebo's knee where the user chooses it, or libplacebo's
  * spline) guided scene by scene by the level 1 metadata of the picture (the maximum and the average
  * of the shot, in PQ), and its perceptual gamut mapping, to the peak and the gamut of the display,
@@ -65,6 +66,17 @@ enum dvbridge_hdr10_curve {
      * report's 1.5 maxLum - 0.5): what the display could show as mastered comes out darker, and
      * what is above its peak keeps more of its gradation. A choice of the user, never a default. */
     DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO = 2,
+    /* Hades: the curve of SMPTE ST 2094-10 Annex B.2, the public description of the display mapping that
+     * Dolby Vision's metadata is made for: Lm = (c1 + c2 L) / (1 + c3 L) in cd/m2 through three points, the
+     * scene's minimum to the display's black, its average to an adaptation point, its maximum to the display's
+     * peak (libplacebo's pl_tone_map_st2094_10; the adaptation point is libplacebo's st2094_pick_knee(), as the
+     * standard's own example (equation 4) is no curve with a display black of 0: dvbridge_display_mapping() says
+     * why). Unlike BT.2390, it does not end flat at the peak: what is brightest in the scene keeps its
+     * gradation (a scene of 4000 cd/m2 on a display of 1000: its last 1000 cd/m2 span about 90 cd/m2 instead of
+     * 2), and the middle tones of a scene brighter than the display come out darker, as the level 2 trims of
+     * the metadata take them to be (they are defined on this curve, ST 2094-10 B.3). For Dolby Vision only: its
+     * level 1 gives the average of each scene, which an HDR10 picture lacks. */
+    DVBRIDGE_HDR10_CURVE_ST2094_10 = 3,
 };
 /* Hades: the knee of the BT.2390 curve, where the EETF of ITU-R BT.2390 puts it: KS = 1.5 maxLum - 0.5 (Report
  * ITU-R BT.2408-9 (03/2026) Annex 5, step 2, the text that BT.2390-12 now refers to for display mapping). It is the
@@ -79,14 +91,21 @@ static inline const char *dvbridge_hdr10_curve_name(enum dvbridge_hdr10_curve cu
     return curve == DVBRIDGE_HDR10_CURVE_BT2390 ? "BT.2390"
            : curve == DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO
                ? "BT.2390 (with libplacebo's knee, KS = 2 maxLum - 1, as chosen)"
-               : "spline";
+           : curve == DVBRIDGE_HDR10_CURVE_ST2094_10 ? "SMPTE ST 2094-10 (Annex B.2)"
+                                                      : "spline";
 }
-/* Hades: the curve of the setting videoscreen.hadesdvhdr10curve: 1 BT.2390 (the report's knee),
- * 2 BT.2390 with libplacebo's knee, any other value the spline (as before: anything but 1 was the
- * spline) */
-static inline enum dvbridge_hdr10_curve dvbridge_hdr10_curve_of_setting(int value)
+/* Hades: the value of videoscreen.hadesdvhdr10curve that picks the curve by the picture: SMPTE ST 2094-10
+ * for Dolby Vision, BT.2390 for HDR10, HDR10+ and HLG (the default) */
+#define DVBRIDGE_HDR10_CURVE_SETTING_AUTO 3
+/* Hades: the curve of the setting videoscreen.hadesdvhdr10curve for a picture of Dolby Vision
+ * (dolby_vision) or not: 3 (DVBRIDGE_HDR10_CURVE_SETTING_AUTO) SMPTE ST 2094-10 for Dolby Vision and
+ * BT.2390 for the others, 1 BT.2390 (the report's knee), 2 BT.2390 with libplacebo's knee, any other
+ * value the spline (as before: anything but 1 was the spline) */
+static inline enum dvbridge_hdr10_curve dvbridge_hdr10_curve_of_setting(int value, bool dolby_vision)
 {
-    return value == 1   ? DVBRIDGE_HDR10_CURVE_BT2390
+    return value == DVBRIDGE_HDR10_CURVE_SETTING_AUTO
+               ? (dolby_vision ? DVBRIDGE_HDR10_CURVE_ST2094_10 : DVBRIDGE_HDR10_CURVE_BT2390)
+           : value == 1 ? DVBRIDGE_HDR10_CURVE_BT2390
            : value == 2 ? DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO
                         : DVBRIDGE_HDR10_CURVE_SPLINE;
 }
