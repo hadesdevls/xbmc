@@ -21,6 +21,7 @@ endif()
 
 set(HEADERS BlurayOffsetMetadata.h
             DemuxMultiSource.h
+            DemuxReadStall.h
             DVDDemux.h
             DVDDemuxBXA.h
             DVDDemuxCC.h
