@@ -68,10 +68,10 @@ public:
   void SendMessage(std::shared_ptr<CDVDMsg> pMsg, int priority = 0) override;
   void FlushMessages() override;
 
-  void EnableSubtitle(bool bEnable) override { m_bRenderSubs = bEnable; }
+  void EnableSubtitle(bool bEnable) override;
   bool IsSubtitleEnabled() override { return m_bRenderSubs; }
   double GetSubtitleDelay() override { return m_iSubtitleDelay; }
-  void SetSubtitleDelay(double delay) override { m_iSubtitleDelay = delay; }
+  void SetSubtitleDelay(double delay) override;
   bool IsStalled() const override { return m_stalled; }
   bool IsRewindStalled() const override { return m_rewindStalled; }
   double GetCurrentPts() override;

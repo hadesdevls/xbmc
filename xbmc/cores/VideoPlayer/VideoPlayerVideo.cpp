@@ -14,6 +14,7 @@
 #include "DVDCodecs/Video/DVDVideoCodecFFmpeg.h"
 #include "LiveBitrateGap.h"
 #include "OverlayFrameMatch.h"
+#include "OverlaySelection.h"
 #include "RepeatedField.h"
 #include "ServiceBroker.h"
 #include "StereoEyeSize.h"
@@ -96,6 +97,12 @@ CVideoPlayerVideo::CVideoPlayerVideo(CDVDClock* pClock,
   m_iFrameRateErr = 0;
   m_iFrameRateLength = 0;
   m_bFpsInvalid = false;
+
+  // Hades: the render manager picks the overlays again for the pictures it holds while the clock
+  // stands (OverlaySelection.h): from these overlays, subtitles hidden and not delayed, as here
+  m_renderManager.SetOverlayContainer(m_pOverlayContainer);
+  m_renderManager.SetSubtitlesShown(m_bRenderSubs);
+  m_renderManager.SetSubtitleDelay(m_iSubtitleDelay);
 }
 
 CVideoPlayerVideo::~CVideoPlayerVideo()
@@ -1167,6 +1174,10 @@ void CVideoPlayerVideo::Flush(bool sync)
 
 void CVideoPlayerVideo::ProcessOverlays(const VideoPicture* pSource, double pts)
 {
+  // Hades: whether subtitles are shown and their delay as the render manager has them, with which
+  // it picks again for the pictures it holds while the clock stands (OverlaySelection.h)
+  const KODI::VIDEOPLAYER::SubtitleChoice choice{m_renderManager.SubtitleChoiceNow()};
+
   // Hades: a frame takes the overlays whose start is nearer its time than the next frame's, not
   // only those that start at or before it (OverlayFrameMatch.h); the render manager still gets
   // the frame's own time
@@ -1174,45 +1185,27 @@ void CVideoPlayerVideo::ProcessOverlays(const VideoPicture* pSource, double pts)
 
   // remove any overlays that are out of time
   if (m_syncState == IDVDStreamPlayer::SYNC_INSYNC)
-    m_pOverlayContainer->CleanUp(matchPts - m_iSubtitleDelay);
+    m_pOverlayContainer->CleanUp(matchPts - choice.delay);
 
-  VecOverlays overlays;
+  // Hades: those on screen with the frame, forced or not (OnScreenWith(): a line of a subtitle
+  // file at the frame's time on the title), kept with what they were picked with; the frame draws
+  // the forced ones and the others where subtitles are shown, as before (Shown())
+  m_renderManager.AddOverlays(
+      KODI::VIDEOPLAYER::PickOverlays(*m_pOverlayContainer, pts, pSource->iDuration, choice));
+}
 
-  {
-    std::unique_lock lock(*m_pOverlayContainer);
+void CVideoPlayerVideo::EnableSubtitle(bool bEnable)
+{
+  m_bRenderSubs = bEnable;
+  // Hades: ... and a picture held for the screen while the clock stands shows it
+  // (OverlaySelection.h)
+  m_renderManager.SetSubtitlesShown(bEnable);
+}
 
-    VecOverlays* pVecOverlays = m_pOverlayContainer->GetOverlays();
-    auto it = pVecOverlays->begin();
-
-    //Check all overlays and render those that should be rendered, based on time and forced
-    //Both forced and subs should check timing
-    while (it != pVecOverlays->end())
-    {
-      std::shared_ptr<CDVDOverlay>& pOverlay = *it++;
-      if(!pOverlay->bForced && !m_bRenderSubs)
-        continue;
-
-      const double matchTime = pOverlay->bForced ? matchPts : matchPts - m_iSubtitleDelay;
-
-      // (Hades: a line of a subtitle file at the picture's time on the title: TimeFor())
-      if (KODI::VIDEOPLAYER::OverlayShownAt(pOverlay->iPTSStartTime, pOverlay->iPTSStopTime,
-                                            m_pOverlayContainer->TimeFor(*pOverlay, matchTime)))
-      {
-        if(pOverlay->IsOverlayType(DVDOVERLAY_TYPE_GROUP))
-          overlays.insert(overlays.end(),
-                          static_cast<CDVDOverlayGroup&>(*pOverlay).m_overlays.begin(),
-                          static_cast<CDVDOverlayGroup&>(*pOverlay).m_overlays.end());
-        else
-          overlays.push_back(pOverlay);
-      }
-    }
-
-    for(it = overlays.begin(); it != overlays.end(); ++it)
-    {
-      double pts2 = (*it)->bForced ? pts : pts - m_iSubtitleDelay;
-      m_renderManager.AddOverlay(*it, pts2);
-    }
-  }
+void CVideoPlayerVideo::SetSubtitleDelay(double delay)
+{
+  m_iSubtitleDelay = delay;
+  m_renderManager.SetSubtitleDelay(delay); // (Hades: OverlaySelection.h)
 }
 
 namespace

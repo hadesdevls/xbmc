@@ -12,6 +12,7 @@
 #include "threads/CriticalSection.h"
 
 #include <atomic>
+#include <cstdint>
 #include <limits>
 #include <memory>
 #include <optional>
@@ -56,6 +57,20 @@ public:
   void CleanUp(double pts); // validates all overlays against current pts
 
   /*!
+   * \brief Hades: the number of the changes of the overlays held, one more for each overlay added,
+   *        taken out or replaced (OverlaySelection.h: a picture held for the screen while the
+   *        clock stands picks again)
+   */
+  uint64_t Changes() const { return m_changes; }
+
+  /*!
+   * \brief Hades: the number of the changes that took overlays out or replaced them for another
+   *        reason than their time (another track, a flush, a button of a disc's menu): a picture
+   *        held for the screen shows no more of them (OverlaySelection.h, PickAgain())
+   */
+  uint64_t Generation() const { return m_generation; }
+
+  /*!
    * \brief Hades: the time of the title less the player's, of the picture shown now (a Blu-ray),
    *        or std::nullopt where no title tells one. From the player's thread.
    */
@@ -89,7 +104,17 @@ public:
 private:
   VecOverlays::iterator Remove(VecOverlays::iterator itOverlay); // removes a specific overlay
 
+  //! Hades: overlays taken out or replaced for another reason than their time (Generation())
+  void NewGeneration()
+  {
+    ++m_generation;
+    ++m_changes;
+  }
+
   VecOverlays m_overlays;
   //! Hades: SetTitleShift(), NaN for none
   std::atomic<double> m_titleShift{std::numeric_limits<double>::quiet_NaN()};
+  //! Hades: Changes() and Generation(), changed under the lock of the container
+  std::atomic<uint64_t> m_changes{0};
+  std::atomic<uint64_t> m_generation{0};
 };
