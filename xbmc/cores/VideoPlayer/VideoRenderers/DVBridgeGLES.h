@@ -308,11 +308,17 @@ public:
   {
     return m_layerImportFailures.exchange(0, std::memory_order_relaxed);
   }
-  //! Hades: the GPU time of each pass of the frames, where advancedsettings.xml asks for it
-  //! (<video><dvpasstimes>true</dvpasstimes></video>, read when the bridge is first initialized): the
-  //! passes since the last call, the most time first, up to max (dvbridge_render_take_pass_times());
-  //! empty where the passes are not timed
+  //! Hades: the GPU time of each pass of the frames that were timed: one in PASS_SAMPLE_EVERY, or every
+  //! one where advancedsettings.xml asks for it (<video><dvpasstimes>true</dvpasstimes></video>, read
+  //! when the bridge is first initialized; PassSampleEvery()): the passes since the last call, the most
+  //! time first, up to max (dvbridge_render_take_pass_times()); empty where the passes are not timed
+  //! (a GL without GL_EXT_disjoint_timer_query)
   std::vector<dvbridge_pass_time> TakePassTimes(unsigned int max);
+  //! ... the frames are timed one in so many (1: every one; 0: none)
+  unsigned int PassSampleEvery() const { return m_passTimes ? m_passEvery : 0; }
+  //! ... one frame in 8 by default: the times of the passes, which the player information and the log
+  //! say, on any GPU without a setting, and nothing of it in the other seven frames
+  static constexpr unsigned int PASS_SAMPLE_EVERY = 8;
   //! ... the times since the last call are not to be trusted (GL_GPU_DISJOINT_EXT): dropped
   void PassTimesLost();
   //! Hades: how the level 5 block that the display is sent describes what was drawn over the
@@ -718,6 +724,13 @@ private:
   bool m_sourceWanted = false; //!< see UseSourceTransport()
   bool m_iptWanted = false; //!< see UseIpt()
   bool m_passTimes = false; //!< Hades: the passes are timed (TakePassTimes())
+  unsigned int m_passEvery = PASS_SAMPLE_EVERY; //!< Hades: ... one frame in so many (SamplePasses())
+  unsigned int m_passFrame = 0; //!< Hades: ... the frames counted for it
+  //! Hades: whether this frame's passes are timed, one frame in m_passEvery: called as each frame
+  //! begins to be drawn (dvbridge_render_sample_passes())
+  void SamplePasses();
+  //! Hades: the passes timed, one frame in PASS_SAMPLE_EVERY or every one (as Initialize() is made)
+  void TimePasses(bool everyFrame);
   //! Hades: the check of the GUI cache (advancedsettings.xml dvguicachecheck): frames, tiles copied,
   //! tiles packed into it and tiles copied that were not the bytes packed again, since the last line
   bool m_guiCacheCheck = false;

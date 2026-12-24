@@ -821,4 +821,10 @@ unsigned dvbridge_render_take_pass_times(struct dvbridge_renderer *renderer, str
                                          unsigned max);
 /* the times of the window are not to be trusted (the GL said GL_GPU_DISJOINT_EXT): dropped */
 void dvbridge_render_pass_times_lost(struct dvbridge_renderer *renderer);
+/* while on: whether the passes of the frames from now on are timed. A frame that is not is drawn without a query of
+ * its time, of libplacebo's passes (pl_opengl_pause_timers(), libplacebo-9947) and of the bridge's own, so that the
+ * times taken of some frames cost the others nothing; the times already taken are read back as they come. Timed,
+ * every frame, where this is never called. */
+#define DVBRIDGE_RENDER_SAMPLE_PASSES 1
+void dvbridge_render_sample_passes(struct dvbridge_renderer *renderer, bool now);
 #endif

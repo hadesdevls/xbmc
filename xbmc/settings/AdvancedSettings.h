@@ -241,10 +241,10 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! a test on a GPU: at most this many frames in each native output. 0, the default: none, and
     //! nothing of the check is made
     int m_videoDVVerify;
-    //! Hades: the GPU time of each pass of native Dolby Vision frames, in the 10-s line of the log and
-    //! on the Dolby Vision page of the player information (video/dvpasstimes;
-    //! dvbridge_render_time_passes()), to measure on a GPU what each part of a frame costs. Off, the
-    //! default: nothing of it is made (each pass would begin and end a timer query)
+    //! Hades: the GPU time of each pass of the frames that the bridge draws (in the 10-s lines of the
+    //! log and on the System page of the player information) taken in every frame (video/dvpasstimes;
+    //! dvbridge_render_time_passes()), for a measure of each frame. Off, the default: one frame in
+    //! CDVBridgeGLES::PASS_SAMPLE_EVERY is timed, and the others begin no timer query
     bool m_videoDVPassTimes;
     //! Hades: native Dolby Vision is left with one more transport frame, black, whose metadata
     //! packets mark the end of the signal (EOS, ETSI GS CCM 001 table 9), before the output is

@@ -22,9 +22,11 @@ namespace GBM
 {
 
 /*!
- * \brief What the log and the player information say of the GPU time of each pass of native Dolby
- *        Vision frames, where advancedsettings.xml asks for it (<video><dvpasstimes>true</dvpasstimes>
- *        </video>; CDVBridgeGLES::TakePassTimes(), dvbridge_passtime.h)
+ * \brief What the log and the player information say of the GPU time of each pass of the frames that
+ *        the bridge draws (native Dolby Vision; Dolby Vision converted, HDR10 adapted to the display, the
+ *        upscaler): one frame in CDVBridgeGLES::PASS_SAMPLE_EVERY is timed, or every one where
+ *        advancedsettings.xml asks for it (<video><dvpasstimes>true</dvpasstimes></video>;
+ *        CDVBridgeGLES::TakePassTimes(), dvbridge_passtime.h)
  *
  * The passes of a window come the most time first (their sum), merged by name. A pass is named by
  * libplacebo's description of it (its steps, separated by commas) or, for the bridge's own passes,
@@ -83,12 +85,16 @@ struct CDVPassTimes
   static double Average(const dvbridge_pass_time& p) { return p.count ? p.sum_ms / p.count : 0.0; }
 
   //! The end of the 10-s line of the log: "; GPU time by pass, the most first (average / longest ms,
-  //! times): "<name>" 3.10 / 4.02 x240; ..."; empty without passes
-  static std::string Line(const std::vector<dvbridge_pass_time>& passes)
+  //! times; one frame in 8 timed): "<name>" 3.10 / 4.02 x30; ..."; empty without passes. every: the
+  //! frames are timed one in so many (1: every one, and nothing is said of it)
+  static std::string Line(const std::vector<dvbridge_pass_time>& passes, unsigned int every = 1)
   {
     if (passes.empty())
       return {};
-    std::string text = "; GPU time by pass, the most first (average / longest ms, times):";
+    std::string text = "; GPU time by pass, the most first (average / longest ms, times";
+    if (every > 1)
+      text += "; one frame in " + std::to_string(every) + " timed";
+    text += "):";
     char buffer[DVBRIDGE_PASS_NAME + 64];
     for (size_t i = 0; i < passes.size(); ++i)
     {
