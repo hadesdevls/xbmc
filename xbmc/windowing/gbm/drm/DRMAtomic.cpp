@@ -182,8 +182,9 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
   {
     // (the output that Kodi left, on whichever CRTC; the others, with their CRTCs: the one Kodi
     // left when it is another one, and one that a display it moves to was still driven by; and
-    // on the CRTC of the move, every plane but the one that shows Kodi: TestOutputMove() asked
-    // the driver for the same)
+    // on the CRTC of the move, every plane but the one that shows Kodi, and every output but the
+    // one it moves to, that CRTC being one that fed another display (MoveCrtc()), which would
+    // show Kodi too: TestOutputMove() asked the driver for the same)
     if (m_moveFrom != m_connector)
       AddProperty(m_moveFrom, "CRTC_ID", 0);
     DisableOtherOutputs(flags);
@@ -195,6 +196,12 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
         AddProperty(plane.get(), "CRTC_ID", 0);
         AddProperty(plane.get(), "FB_ID", 0);
       }
+    }
+    for (const auto& connector : GetConnectors())
+    {
+      if (connector.get() != m_connector &&
+          connector->GetPropertyValue("CRTC_ID").value_or(0) == m_crtc->GetId())
+        AddProperty(connector.get(), "CRTC_ID", 0);
     }
     tells = false;
   }
@@ -598,7 +605,8 @@ bool CDRMAtomic::TestOutputMove(const OutputMove& move, struct gbm_bo* bo, std::
     add(crtc.get(), "ACTIVE", 0);
     add(crtc.get(), "MODE_ID", 0);
   }
-  // the output in use leaves its CRTC, and the planes of the CRTC of the move but its own go off
+  // the output in use leaves its CRTC, and the planes of the CRTC of the move but its own go off,
+  // and the outputs that it feeds but the one Kodi moves to (one that fed another display)
   add(m_connector, "CRTC_ID", 0);
   for (const auto& plane : m_planes)
   {
@@ -608,6 +616,12 @@ bool CDRMAtomic::TestOutputMove(const OutputMove& move, struct gbm_bo* bo, std::
       add(plane.get(), "CRTC_ID", 0);
       add(plane.get(), "FB_ID", 0);
     }
+  }
+  for (const auto& connector : GetConnectors())
+  {
+    if (connector.get() != move.connector &&
+        connector->GetPropertyValue("CRTC_ID").value_or(0) == move.crtc->GetId())
+      add(connector.get(), "CRTC_ID", 0);
   }
   // the output it moves to, in the mode of its display, and the buffer on its plane
   add(move.connector, "CRTC_ID", move.crtc->GetCrtcId());
