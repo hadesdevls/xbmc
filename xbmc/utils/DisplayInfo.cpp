@@ -94,6 +94,51 @@ DolbyVideoBlock ScanDolbyVideo(const std::vector<uint8_t>& edid)
   }
   return result;
 }
+
+// 2160p at 50 or 60 Hz offered only as YCbCr 4:2:0 (a YCbCr 4:2:0 Video Data Block with one of
+// those modes) by an EDID without an HDMI Forum block: what fits in the HDMI 1.4 rate. Read from
+// the raw EDID, as the Dolby block above.
+bool ScanUhd420Only(const std::vector<uint8_t>& edid)
+{
+  static constexpr uint8_t magic[8] = {0, 255, 255, 255, 255, 255, 255, 0};
+  const size_t size = edid.size();
+  if (size < 128 || size % 128 || !std::equal(std::begin(magic), std::end(magic), edid.begin()))
+    return false;
+  bool uhd420 = false;
+  bool hdmiForum = false;
+  for (size_t block = 1; block < size / 128; ++block)
+  {
+    const uint8_t* b = edid.data() + block * 128;
+    if (b[0] != 0x02 || b[1] < 3)
+      continue;
+    const unsigned int end = b[2];
+    if (end < 4 || end > 127)
+      continue;
+    for (unsigned int pos = 4; pos < end;)
+    {
+      const unsigned int tag = b[pos] >> 5;
+      const unsigned int len = b[pos] & 31;
+      const uint8_t* data = b + pos + 1;
+      if (pos + len + 1 > end)
+        return false;
+      // HDMI Forum vendor-specific data block (OUI C4-5D-D8) or sink capability data block
+      if ((tag == 3 && len >= 3 && data[0] == 0xd8 && data[1] == 0x5d && data[2] == 0xc4) ||
+          (tag == 7 && len >= 1 && data[0] == 0x79))
+        hdmiForum = true;
+      // YCbCr 4:2:0 Video Data Block: 2160p50/60 at 16:9, 256:135 and 64:27
+      if (tag == 7 && len >= 2 && data[0] == 0x0e)
+      {
+        for (unsigned int i = 1; i < len; ++i)
+        {
+          const unsigned int vic = data[i];
+          uhd420 |= vic == 96 || vic == 97 || vic == 101 || vic == 102 || vic == 106 || vic == 107;
+        }
+      }
+      pos += len + 1;
+    }
+  }
+  return uhd420 && !hdmiForum;
+}
 } // namespace
 
 void CDisplayInfo::DiInfoDeleter::operator()(di_info* p)
@@ -119,6 +164,7 @@ CDisplayInfo::CDisplayInfo(const std::vector<uint8_t>& edid)
   m_info.reset(di_info_parse_edid(edid.data(), edid.size()));
   m_dolbyVideo = ScanDolbyVideo(edid);
   m_dolbyVision = m_dolbyVideo.valid;
+  m_uhd420Only = ScanUhd420Only(edid);
 }
 
 CDisplayInfo::~CDisplayInfo() = default;

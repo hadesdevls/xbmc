@@ -177,6 +177,8 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
   if (!m_bRenderCreated)
     return;
 
+  NotifyLimitedInput();
+
 #ifdef HAVE_DVBRIDGE
   PublishDVInfo(false);
   if (m_dvState.Captured())
