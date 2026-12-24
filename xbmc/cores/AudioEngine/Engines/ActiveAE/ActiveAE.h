@@ -22,6 +22,7 @@
 #include "threads/Timer.h"
 
 #include <atomic>
+#include <deque>
 #include <list>
 #include <map>
 #include <memory>
@@ -237,7 +238,8 @@ public:
   void SinkFlushed();
   //! Hades: whether the output runs, and when it last started after it stopped (SinkStops())
   bool SinkRunning(std::chrono::steady_clock::time_point& startedAt);
-  void AddSamples(int samples, const std::list<CActiveAEStream*>& streams);
+  //! \param shortBy Hades: how much less than a packet (s) each of them lasts (RawBuffered())
+  void AddSamples(int samples, const std::list<CActiveAEStream*>& streams, double shortBy = 0.0);
   void GetDelay(AEDelayStatus& status);
   //! Hades: GetDelay() for the start of a placed stream (CActiveAE::StartError()). From then until
   //! the sink takes its next packet, the sink holds the silence of its own that it would put before
@@ -278,6 +280,11 @@ protected:
   float m_sinkCacheTotal;
   float m_sinkLatency;
   int m_bufferedSamples;
+  //! Hades: what the packets of passthrough that the sink has not taken last (s): each counts as a
+  //! frame of the stream, but for a pause that is shorter, in the order in which the sink takes them
+  double RawBuffered() const;
+  void RetireSamples(int samples);
+  std::deque<double> m_rawShort;
   unsigned int m_sinkSampleRate;
   AEDelayStatus m_sinkDelay;
   //! Hades: what the sink writes, or has still to write, of its own sound (its silence, the gap

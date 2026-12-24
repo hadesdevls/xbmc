@@ -43,6 +43,7 @@
 #include <cstring>
 #include <memory>
 #include <mutex>
+#include <numeric>
 
 using namespace AE;
 using namespace ActiveAE;
@@ -136,6 +137,13 @@ double LeaveOutPassed(std::deque<CSampleBuffer*>& kept, double aheadMs, double p
     kept.pop_front();
   }
   return aheadMs;
+}
+
+// How much less than a packet (s) one of passthrough lasts: a pause is as long as it says
+// (CEngineStats::RawBuffered())
+double ShortBy(const CSoundPacket& pkt, double packetMs)
+{
+  return pkt.nb_samples > 0 ? 0.0 : (packetMs - pkt.pause_burst_ms) / 1000;
 }
 
 void KeepMixTail(CSampleBuffer& buffer, int frames)
@@ -274,6 +282,7 @@ void CEngineStats::Reset(unsigned int sampleRate, bool pcm, bool sinkFlushed)
   }
   m_sinkSampleRate = sampleRate;
   m_bufferedSamples = 0;
+  m_rawShort.clear();
   m_silenceHeld = false;
   // Hades: not m_suspended: a reset of the figures of the output is no end of a suspension. A flush
   // of the only stream resets them (FlushEngine()), and the player flushes its audio as it closes a
@@ -296,7 +305,7 @@ void CEngineStats::UpdateSinkDelay(const AEDelayStatus& status, int samples, dou
     CLog::Log(LOGERROR, "CEngineStats::UpdateSinkDelay - inconsistency in buffer time");
   }
   else
-    m_bufferedSamples -= samples;
+    RetireSamples(samples);
 }
 
 void CEngineStats::SinkGap(const AEDelayStatus& status, double ownPending)
@@ -317,7 +326,7 @@ void CEngineStats::SinkFailed(int samples)
   if (samples > m_bufferedSamples)
     CLog::Log(LOGERROR, "CEngineStats::SinkFailed - inconsistency in buffer time");
   else
-    m_bufferedSamples -= samples;
+    RetireSamples(samples);
 }
 
 // Hades: the sink writes its own sound (its silence while a stream is paused or none sends, the
@@ -398,15 +407,40 @@ bool CEngineStats::SinkRunning(std::chrono::steady_clock::time_point& startedAt)
   return !m_sinkStopped;
 }
 
-void CEngineStats::AddSamples(int samples, const std::list<CActiveAEStream*>& streams)
+void CEngineStats::AddSamples(int samples,
+                              const std::list<CActiveAEStream*>& streams,
+                              double shortBy)
 {
   std::unique_lock lock(m_lock);
   m_bufferedSamples += samples;
+  if (!m_pcmOutput)
+    m_rawShort.insert(m_rawShort.end(), samples, shortBy);
 
   for (auto stream : streams)
   {
     UpdateStream(stream);
   }
+}
+
+void CEngineStats::RetireSamples(int samples)
+{
+  // (m_lock held)
+  m_bufferedSamples -= samples;
+  if (!m_pcmOutput)
+    m_rawShort.erase(m_rawShort.begin(),
+                     m_rawShort.begin() + std::min<size_t>(samples, m_rawShort.size()));
+}
+
+// Hades: passthrough is counted in packets, and a pause that corrects the sync may be shorter than
+// one: the last of each correction is what was left of the error. Counted as a packet until the
+// sink wrote it, it put the sound of the next measures later than it was, by up to a packet: a start
+// that was put right by more than 200 ms, which is measured again, was then moved off its place by
+// that much (E-AC-3 372 ms ahead: 12 ms, with a packet left out for it).
+double CEngineStats::RawBuffered() const
+{
+  // (m_lock held)
+  return static_cast<double>(m_bufferedSamples) * m_sinkFormat.m_streamInfo.GetDuration() / 1000 -
+         std::accumulate(m_rawShort.begin(), m_rawShort.end(), 0.0);
 }
 
 void CEngineStats::GetDelay(AEDelayStatus& status)
@@ -460,8 +494,7 @@ void CEngineStats::GetDelayLocked(AEDelayStatus& status)
   if (m_pcmOutput)
     status.delay += static_cast<double>(m_bufferedSamples) / m_sinkSampleRate;
   else
-    status.delay +=
-        static_cast<double>(m_bufferedSamples) * m_sinkFormat.m_streamInfo.GetDuration() / 1000;
+    status.delay += RawBuffered();
 }
 
 void CEngineStats::AddStream(unsigned int streamid)
@@ -538,8 +571,7 @@ void CEngineStats::GetDelay(AEDelayStatus& status, CActiveAEStream *stream)
   if (m_pcmOutput)
     status.delay += static_cast<double>(m_bufferedSamples) / m_sinkSampleRate;
   else
-    status.delay +=
-        static_cast<double>(m_bufferedSamples) * m_sinkFormat.m_streamInfo.GetDuration() / 1000;
+    status.delay += RawBuffered();
 
   for (auto &str : m_streamStats)
   {
@@ -592,8 +624,7 @@ void CEngineStats::GetSyncInfo(CAESyncInfo& info, CActiveAEStream *stream)
   if (m_pcmOutput)
     status.delay += static_cast<double>(m_bufferedSamples) / m_sinkSampleRate;
   else
-    status.delay +=
-        static_cast<double>(m_bufferedSamples) * m_sinkFormat.m_streamInfo.GetDuration() / 1000;
+    status.delay += RawBuffered();
 
   status.delay += static_cast<double>(m_sinkLatency);
 
@@ -2968,7 +2999,8 @@ bool CActiveAE::ResumeRawStream(CActiveAEStream* stream)
   double leftMs = gap.aheadMs; // (until the last of it has played)
   for (CSampleBuffer* buffer : hold.packets)
   {
-    m_stats.AddSamples(1, m_streams);
+    m_stats.AddSamples(1, m_streams,
+                       ShortBy(*buffer->pkt, stream->m_format.m_streamInfo.GetDuration()));
     m_sinkBuffers->m_inputSamples.push_back(buffer);
     leftMs += buffer->pkt->nb_samples > 0 ? stream->m_format.m_streamInfo.GetDuration()
                                           : buffer->pkt->pause_burst_ms;
@@ -4515,7 +4547,8 @@ bool CActiveAE::RunStages()
           // meanwhile, and a correction went on past the error (CActiveAESink::OutputSamples() does
           // not count it either)
           const bool counted{buffer->pkt->nb_samples > 0 || buffer->pkt->pause_burst_ms > 0};
-          m_stats.AddSamples(counted ? 1 : 0, m_streams);
+          m_stats.AddSamples(counted ? 1 : 0, m_streams,
+                             ShortBy(*buffer->pkt, (*it)->m_format.m_streamInfo.GetDuration()));
           m_sinkBuffers->m_inputSamples.push_back(buffer);
         }
       }
