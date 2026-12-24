@@ -521,7 +521,7 @@ static struct dvbridge_lut *parse_3dl(const char *bytes, size_t size, struct dvb
             bool two = false;
             if (!uniform && n > 2 && ((top + 1) & top) == 0 && (top + 1) % (n - 1) == 0) {
                 const long step = (top + 1) / (n - 1);
-                two = true;
+                two = step > 1; /* with a step of 1 the last two points are the same, and nothing is between them */
                 for (int i = 0; i < n - 1 && two; ++i)
                     two = shaper[i] == (long)i * step;
             }
@@ -901,12 +901,13 @@ static struct dvbridge_lut *parse_madvr(const uint8_t *bytes, size_t size, char 
     int number_of_line = 0;
     while (params_size && next_line(&params, &line, &number_of_line)) {
         double a, b, xy[8];
+        /* (a range of less than one code has no width once it is a float) */
         if (keyword(&line, "Input_Range", &rest) && number(&rest, &a) && number(&rest, &b) && a >= 0 && b <= 255 &&
-            b > a) {
+            b - a >= 1) {
             lut->in = (struct dvbridge_lut_range){(float)a, (float)b};
             lut->range_declared = true;
         } else if (keyword(&line, "Output_Range", &rest) && number(&rest, &a) && number(&rest, &b) && a >= 0 &&
-                   b <= 255 && b > a) {
+                   b <= 255 && b - a >= 1) {
             lut->out = (struct dvbridge_lut_range){(float)a, (float)b};
             lut->range_declared = true;
         } else if (keyword(&line, "Input_Primaries", &rest)) {
