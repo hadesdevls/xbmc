@@ -464,15 +464,17 @@ int CCueDocument::ExtractTimeFromIndex(std::string_view index, int& tick)
   };
 
   uint32_t minutes{}, seconds{}, frames{};
-  if (!readField(minutes) || !readField(seconds) || seconds >= 60)
+  if (!readField(minutes) || !readField(seconds))
     return -1;
 
-  constexpr uint32_t framesPerSecond = 75;
   const auto [last, error] = std::from_chars(current, end, frames);
-  if (error != std::errc{} || last != end || frames >= framesPerSecond)
+  if (error != std::errc{} || (last != end && *last != ' ' && *last != '\t'))
     return -1;
 
+  // Some programs round up to second 60 or frame 75, or leave a note after the time. The
+  // position is still clear, and a refusal would leave the whole album as a single track.
   // Count whole CUE frames first. Keep the existing truncation at the millisecond boundary.
+  constexpr uint32_t framesPerSecond = 75;
   const int64_t totalFrames = (int64_t{minutes} * 60 + seconds) * framesPerSecond + frames;
   const int64_t milliseconds = totalFrames * 1000 / framesPerSecond;
   if (milliseconds > std::numeric_limits<int>::max())

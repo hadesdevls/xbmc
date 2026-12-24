@@ -206,7 +206,7 @@ TEST(TestCueDocument, RejectInvalidIndexWithoutLeavingPartialTracks)
   CCueDocument doc;
   for (const auto* suffix : {"", "0 00:01:00", " 01:00", " :01:00", " 01::00", " 01:00:",
                              " -1:00:00", " 00:-1:00", " 00:00:-1", " 1x:00:00", " 00:1x:00",
-                             " 00:00:1x", " 00:60:00", " 00:00:75", " 35791:23:49",
+                             " 00:00:1x", " 00:00:01x note", " 35791:23:49",
                              " 4294967296:00:00", " 00:4294967296:00", " 00:00:4294967296"})
   {
     SCOPED_TRACE(suffix);
@@ -220,6 +220,28 @@ TEST(TestCueDocument, RejectInvalidIndexWithoutLeavingPartialTracks)
   ASSERT_EQ(songs.size(), 2U);
   EXPECT_EQ(songs[0].iEndOffset, 26);
   EXPECT_EQ(songs[1].iStartOffset, 26);
+}
+
+TEST(TestCueDocument, CarrySecondsAndFramesOutOfRange)
+{
+  // Programs that round a position up write these. The album must still be split.
+  CCueDocument doc;
+  ASSERT_TRUE(doc.ParseTag("FILE \"album.flac\" WAVE\n"
+                           "  TRACK 01 AUDIO\n"
+                           "    INDEX 01 00:00:75\n"
+                           "  TRACK 02 AUDIO\n"
+                           "    INDEX 01 00:60:00\n"
+                           "  TRACK 03 AUDIO\n"
+                           "    INDEX 01 01:59:76 ; moved\n"
+                           "  TRACK 04 AUDIO\n"
+                           "    INDEX 01 02:75:80\t// moved"));
+
+  std::vector<CSong> songs;
+  doc.GetSongs(songs);
+  constexpr std::array boundaries{1000, 60000, 120013, 196066};
+  ASSERT_EQ(songs.size(), boundaries.size());
+  for (size_t i = 0; i < songs.size(); ++i)
+    EXPECT_EQ(songs[i].iStartOffset, boundaries[i]);
 }
 
 TEST(TestCueDocument, DoNotCloseATrackWithAnIndexFromAnotherFile)
