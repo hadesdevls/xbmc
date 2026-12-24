@@ -494,6 +494,8 @@ constexpr std::string_view HADES_RESET[] = {
     // System > Internet access (2.0)
     "network.hadesaddonlookup",
     "network.hadesminimaluseragent",
+    // Media > Pictures
+    "pictures.hadesmotionphotos",
 };
 
 // The settings of Hades that the reset keeps, and why.
