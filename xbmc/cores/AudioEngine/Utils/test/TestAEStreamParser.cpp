@@ -96,6 +96,7 @@ std::vector<CAEStreamInfo::DataType> Parse(std::vector<uint8_t> stream,
     const size_t available = std::min(chunk, stream.size() - pos);
     const int used =
         parser.AddData(stream.data() + pos, static_cast<unsigned int>(available), &out, &outSize);
+    delete[] out;
     if (outSize > 0)
       types.push_back(parser.GetDataType());
     if (used <= 0 && outSize == 0)
@@ -488,6 +489,7 @@ TEST(TestAEStreamParser, ADtsHeaderWithTheLastArrangementIsTaken)
   uint8_t* out = nullptr;
   unsigned int outSize = 0;
   parser.AddData(stream.data(), static_cast<unsigned int>(stream.size()), &out, &outSize);
+  delete[] out;
   ASSERT_GT(outSize, 0u);
   EXPECT_EQ(CAEStreamInfo::STREAM_TYPE_DTS_512, parser.GetDataType());
   EXPECT_EQ(9u, parser.GetStreamInfo().m_channels); // 8 and the LFE
@@ -859,5 +861,101 @@ TEST(TestAEStreamParser, AFrameThatIsNoNextDependentIsNotJoined)
     EXPECT_EQ(units[0], out[0]);
     EXPECT_EQ(std::vector<uint8_t>(units[1].begin(), units[1].end() - odd.size()), out[1])
         << (sameSubstream ? "the same substream" : "other blocks");
+  }
+}
+
+namespace
+{
+using NextAC3 = CAEStreamParser::NextAC3;
+
+std::vector<uint8_t> TakeEac3(CAEStreamParser& parser,
+                               uint8_t* data,
+                               unsigned int length,
+                               NextAC3 next = NextAC3::UNKNOWN)
+{
+  parser.SetNextAC3(next);
+  uint8_t* buffer = nullptr;
+  unsigned int size = 0;
+  EXPECT_EQ(static_cast<int>(length), parser.AddData(data, length, &buffer, &size));
+  std::vector<uint8_t> out;
+  if (size)
+  {
+    EXPECT_EQ(size, parser.GetStreamInfo().m_frameSize);
+    out.assign(buffer, buffer + size);
+  }
+  delete[] buffer;
+  return out;
+}
+} // namespace
+
+TEST(TestAEStreamParser, Eac3KeepsTheUnitAcrossEverySplit)
+{
+  auto unit = Eac3Units(1, 3).front();
+  CAEStreamParser parser;
+  parser.SetExpectedType(CAEStreamInfo::STREAM_TYPE_EAC3);
+  for (unsigned int cut = 1; cut < unit.size(); ++cut)
+  {
+    SCOPED_TRACE(cut);
+    parser.Reset();
+    auto* rest = unit.data() + cut;
+    const unsigned int length = static_cast<unsigned int>(unit.size()) - cut;
+    const auto next = CAEStreamParser::NextAC3Header(rest, length);
+    ASSERT_TRUE(TakeEac3(parser, unit.data(), cut, next).empty());
+    ASSERT_EQ(unit, TakeEac3(parser, rest, length));
+    EXPECT_EQ(0u, parser.GetBufferSize());
+  }
+}
+
+TEST(TestAEStreamParser, AQueuedFragmentCanBeShorterThanItsHeader)
+{
+  auto unit = Eac3Units(1, 2).front();
+  for (unsigned int bytes = 1; bytes <= 8; ++bytes)
+  {
+    SCOPED_TRACE(bytes);
+    CAEStreamParser parser;
+    parser.SetExpectedType(CAEStreamInfo::STREAM_TYPE_EAC3);
+    auto* second = unit.data() + 768;
+    const auto hint = CAEStreamParser::NextAC3Header(second, bytes);
+    ASSERT_TRUE(TakeEac3(parser, unit.data(), 768, hint).empty());
+    ASSERT_TRUE(TakeEac3(parser, second, bytes).empty());
+    EXPECT_EQ(unit, TakeEac3(parser, second + bytes, 320 - bytes));
+  }
+}
+
+TEST(TestAEStreamParser, ADependentAfterASeekCannotStartAUnit)
+{
+  auto orphan = Eac3Substream(1, 1, 320, 0x42);
+  const auto decoy = Eac3Substream(0, 0, 128, 0x27);
+  std::copy(decoy.begin(), decoy.end(), orphan.begin() + 40);
+  auto good = Eac3Units(1, 1).front();
+  CAEStreamParser parser;
+  parser.SetExpectedType(CAEStreamInfo::STREAM_TYPE_EAC3);
+  ASSERT_TRUE(TakeEac3(parser, good.data(), 512).empty());
+  parser.Reset();
+  ASSERT_TRUE(TakeEac3(parser, orphan.data(), 63).empty());
+  ASSERT_TRUE(TakeEac3(parser, orphan.data() + 63, 257, NextAC3::INDEPENDENT).empty());
+  EXPECT_EQ(good, TakeEac3(parser, good.data(), static_cast<unsigned int>(good.size())));
+  EXPECT_EQ(0u, parser.GetBufferSize());
+}
+
+TEST(TestAEStreamParser, OnlyCompleteBufferedUnitsCanDrain)
+{
+  auto units = Eac3Units(3, 0);
+  auto block = units[0];
+  Append(block, units[1]);
+  Append(block, units[2]);
+  CAEStreamParser parser;
+  parser.SetExpectedType(CAEStreamInfo::STREAM_TYPE_EAC3);
+  ASSERT_EQ(units[0], TakeEac3(parser, block.data(), static_cast<unsigned int>(block.size())));
+  ASSERT_EQ(units[1], TakeEac3(parser, nullptr, 0));
+  ASSERT_TRUE(TakeEac3(parser, nullptr, 0).empty());
+  EXPECT_EQ(units[2], TakeEac3(parser, nullptr, 0, NextAC3::INDEPENDENT));
+  EXPECT_TRUE(TakeEac3(parser, nullptr, 0, NextAC3::INDEPENDENT).empty());
+  EXPECT_EQ(0u, parser.GetBufferSize());
+  for (unsigned int bytes = 0; bytes < 512; ++bytes)
+  {
+    parser.Reset();
+    ASSERT_TRUE(TakeEac3(parser, units[0].data(), bytes, NextAC3::INDEPENDENT).empty())
+        << bytes;
   }
 }

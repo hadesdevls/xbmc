@@ -97,10 +97,29 @@ bool CAEStreamInfo::operator==(const CAEStreamInfo& info) const
 
 void CAEStreamParser::Reset()
 {
+  m_nextAC3 = m_following = NextAC3::UNKNOWN;
   m_skipBytes = 0;
   m_bufferSize = 0;
   m_needBytes = 0;
   m_hasSync = false;
+}
+
+CAEStreamParser::NextAC3 CAEStreamParser::NextAC3Header(const uint8_t* data, unsigned int size)
+{
+  if (!data || !size || data[0] != 0x0b || (size > 1 && data[1] != 0x77))
+    return NextAC3::UNKNOWN;
+  if (size < 6)
+    return NextAC3::PARTIAL;
+
+  const unsigned int bsid = data[5] >> 3;
+  if (bsid <= 10)
+    return (data[4] >> 6) < 3 && (data[4] & 0x3f) <= 37 ? NextAC3::INDEPENDENT
+                                                      : NextAC3::UNKNOWN;
+  const unsigned int type = data[2] >> 6;
+  if (bsid > 16 || type == 3 || (data[4] & 0xf0) == 0xf0 ||
+      (((data[2] & 7) << 8) | data[3]) < 3)
+    return NextAC3::UNKNOWN;
+  return type == 1 ? NextAC3::DEPENDENT : NextAC3::INDEPENDENT;
 }
 
 int CAEStreamParser::AddData(uint8_t* data,
@@ -108,7 +127,36 @@ int CAEStreamParser::AddData(uint8_t* data,
                              uint8_t** buffer,
                              unsigned int* bufferSize)
 {
-  if (size == 0)
+  // In sync, read an E-AC-3 unit directly from the demuxer's packet. Only
+  // bytes that survive this call need to go through the accumulation buffer.
+  if (m_expectedType == CAEStreamInfo::STREAM_TYPE_EAC3 && m_hasSync && !m_bufferSize &&
+      size >= 8 && size <= sizeof(m_buffer) && data[0] == 0x0b && data[1] == 0x77 &&
+      (data[5] >> 3) > 10 && (data[2] >> 6) != 1 && (!buffer || *buffer != data))
+  {
+    m_nextAC3 = m_following;
+    if (TrySyncAC3(data, size, false, false))
+    {
+      m_bufferSize = size;
+      if (m_needBytes || m_fsize > size)
+      {
+        // Check the span here too. Never copy a declared length past
+        // the end of the input, even if the joiner asks for no more.
+        m_needBytes = std::max(m_needBytes, m_fsize);
+        m_fsize = 0;
+        memcpy(m_buffer, data, size);
+        if (bufferSize)
+          *bufferSize = 0;
+      }
+      else
+        GetPacket(buffer, bufferSize, data);
+      return size;
+    }
+  }
+
+  // GetData can ask for another unit from a packet already taken in full.
+  bool buffered = size == 0 && m_expectedType == CAEStreamInfo::STREAM_TYPE_EAC3 &&
+                  m_bufferSize >= 8 && !m_skipBytes;
+  if (size == 0 && !buffered)
   {
     if (bufferSize)
       *bufferSize = 0;
@@ -142,22 +190,31 @@ int CAEStreamParser::AddData(uint8_t* data,
     unsigned int room = sizeof(m_buffer) - m_bufferSize;
     while (true)
     {
-      if (!size)
+      if (!size && !buffered)
       {
         if (bufferSize)
           *bufferSize = 0;
         return consumed;
       }
 
-      unsigned int copy = std::min(room, size);
-      memcpy(m_buffer + m_bufferSize, data, copy);
-      m_bufferSize += copy;
-      consumed += copy;
-      data += copy;
-      size -= copy;
-      room -= copy;
+      buffered = false;
+      const unsigned int copy = std::min(room, size);
+      if (copy)
+      {
+        memcpy(m_buffer + m_bufferSize, data, copy);
+        m_bufferSize += copy;
+        consumed += copy;
+        data += copy;
+        size -= copy;
+        room -= copy;
+      }
 
-      if (m_needBytes > m_bufferSize)
+      // If a packet exceeds our buffer, its own remainder comes first.
+      m_nextAC3 = size && m_expectedType == CAEStreamInfo::STREAM_TYPE_EAC3
+                      ? NextAC3Header(data, size)
+                      : m_following;
+      if (m_needBytes > m_bufferSize &&
+          !(m_nextAC3 == NextAC3::INDEPENDENT && m_needBytes == m_bufferSize + 8))
         continue;
 
       m_needBytes = 0;
@@ -209,8 +266,15 @@ int CAEStreamParser::AddData(uint8_t* data,
   }
 }
 
-void CAEStreamParser::GetPacket(uint8_t** buffer, unsigned int* bufferSize)
+void CAEStreamParser::GetPacket(uint8_t** buffer, unsigned int* bufferSize, const uint8_t* input)
 {
+  if (!input)
+    input = m_buffer;
+
+  // Count the whole E-AC-3 unit once, including every dependent, even after sync.
+  if (m_info.m_type == CAEStreamInfo::STREAM_TYPE_EAC3)
+    m_info.m_frameSize = m_fsize;
+
   // if the caller wants the packet
   if (buffer)
   {
@@ -227,14 +291,15 @@ void CAEStreamParser::GetPacket(uint8_t** buffer, unsigned int* bufferSize)
     }
 
     // copy the data into the buffer and update the size
-    memcpy(*buffer, m_buffer, size);
+    memcpy(*buffer, input, size);
     if (bufferSize)
       *bufferSize = size;
   }
 
   // remove the parsed data from the buffer
   m_bufferSize -= m_fsize;
-  memmove(m_buffer, m_buffer + m_fsize, m_bufferSize);
+  if (m_bufferSize)
+    memmove(m_buffer, input + m_fsize, m_bufferSize);
   m_fsize = 0;
   m_coreSize = 0;
 }
@@ -433,7 +498,8 @@ bool CAEStreamParser::TrySyncAC3(uint8_t* data,
     if (strmtyp == 3)
       return false;
 
-    if (strmtyp != 1 && wantEAC3dependent)
+    // A dependent syncframe never starts a unit, including after a seek.
+    if ((strmtyp == 1) != wantEAC3dependent)
       return false;
 
     unsigned int framesize = (((data[2] & 0x7) << 8) | data[3]) + 1;
@@ -460,20 +526,20 @@ bool CAEStreamParser::TrySyncAC3(uint8_t* data,
     m_fsize = framesize << 1;
     m_info.m_repeat = MAX_EAC3_BLOCKS / blocks;
 
-    // EAC3 can have a dependent stream too
-    if (!wantEAC3dependent)
+    // A following independent frame or an explicit end proves the last
+    // syncframe stands alone. A queue timeout is not an end of stream.
+    if (!wantEAC3dependent && !(size == m_fsize && m_nextAC3 == NextAC3::INDEPENDENT))
     {
       unsigned int fsizeMain = m_fsize;
       unsigned int reqBytes = fsizeMain + 8;
       if (size < reqBytes)
       {
         // not enough data to check for E-AC3 dependent frame, request more
-        m_needBytes = reqBytes;
+        m_needBytes = size < fsizeMain ? fsizeMain : reqBytes;
         m_fsize = 0;
         // no need to resync => return true
         return true;
       }
-      m_info.m_frameSize = fsizeMain;
       if (TrySyncAC3(data + fsizeMain, size - fsizeMain, resyncing, true))
       {
         // concatenate the main and dependent frames
@@ -491,7 +557,6 @@ bool CAEStreamParser::TrySyncAC3(uint8_t* data,
     m_info.m_channels = AC3Channels[acmod] + lfeon;
     m_syncFunc = &CAEStreamParser::SyncAC3;
     m_info.m_type = CAEStreamInfo::STREAM_TYPE_EAC3;
-    m_info.m_frameSize += m_fsize;
 
     CLog::Log(LOGINFO, "CAEStreamParser::TrySyncAC3 - E-AC3 stream detected ({} channels, {}Hz)",
               m_info.m_channels, m_info.m_sampleRate);
@@ -507,9 +572,14 @@ void CAEStreamParser::JoinMoreDependents(const uint8_t* data,
   // (ETSI TS 102 366 annex E: a stream of more than 7.1 channels has two or more). Only the first
   // was joined: the next one went on as a frame of its own, and each of them as a burst of its own.
   // The ones that follow it are joined too: of E-AC-3, dependent, each of a substream after the one
-  // before, of the sample rate and the blocks of the first. Where the data has no header after it,
-  // the frame goes on as before, and so does one of a single dependent frame: nothing more is
-  // waited for. Only the rest of a frame whose header is there is waited for, as for any frame.
+  // before, of the sample rate and the blocks of the first. Revisit the headers
+  // when the rest of the first dependent arrives, just as for later ones.
+  if (m_fsize > size)
+  {
+    m_needBytes = m_fsize;
+    m_fsize = 0;
+    return;
+  }
   const uint8_t* first = data + mainSize;
   unsigned int substream = (first[2] >> 3) & 0x7;
   unsigned int more = 0;
@@ -534,6 +604,17 @@ void CAEStreamParser::JoinMoreDependents(const uint8_t* data,
     substream = nextSubstream;
     ++more;
   }
+  // Keep a partial header. With no trailing bytes, wait only if the
+  // next queued bytes could still belong to a dependent frame.
+  const unsigned int tail = size - m_fsize;
+  const auto after = tail ? NextAC3Header(data + m_fsize, tail) : m_nextAC3;
+  if (tail < 8 && m_fsize <= sizeof(m_buffer) - 8 &&
+      (after == NextAC3::DEPENDENT || after == NextAC3::PARTIAL))
+  {
+    m_needBytes = m_fsize + 8;
+    m_fsize = 0;
+    return;
+  }
   if (more && !m_moreDependentsTold)
   {
     m_moreDependentsTold = true;
@@ -550,6 +631,21 @@ unsigned int CAEStreamParser::SyncAC3(uint8_t* data, unsigned int size)
 
   for (; size - skip > 7; ++skip, ++data)
   {
+    // Do not search the payload of an orphan for another sync word.
+    if (data[0] == 0x0b && (data[2] >> 6) == 1 &&
+        NextAC3Header(data, size - skip) == NextAC3::DEPENDENT)
+    {
+      const unsigned int bytes = ((((data[2] & 7) << 8) | data[3]) + 1) * 2;
+      if (size - skip < bytes + 8)
+      {
+        m_hasSync = false;
+        m_needBytes = bytes + 8;
+        return skip;
+      }
+      skip += bytes - 1;
+      data += bytes - 1;
+      continue;
+    }
     bool resyncing = (skip != 0);
     if (TrySyncAC3(data, size - skip, resyncing, false))
       return skip;

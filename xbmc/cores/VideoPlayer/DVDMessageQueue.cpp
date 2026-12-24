@@ -161,8 +161,11 @@ MsgQueueReturnCode CDVDMessageQueue::Put(const std::shared_ptr<CDVDMsg>& pMsg,
 
 MsgQueueReturnCode CDVDMessageQueue::Get(std::shared_ptr<CDVDMsg>& pMsg,
                                          std::chrono::milliseconds timeout,
-                                         int& priority)
+                                         int& priority,
+                                         std::shared_ptr<CDVDMsgDemuxerPacket>* following)
 {
+  if (following)
+    following->reset();
   std::unique_lock lock(m_section);
 
   int ret = 0;
@@ -184,8 +187,8 @@ MsgQueueReturnCode CDVDMessageQueue::Get(std::shared_ptr<CDVDMsg>& pMsg,
 
       if (item.message->IsType(CDVDMsg::DEMUXER_PACKET) && item.priority == 0)
       {
-        DemuxPacket* packet =
-            std::static_pointer_cast<CDVDMsgDemuxerPacket>(item.message)->GetPacket();
+        // The queue owns this message throughout the read.
+        DemuxPacket* packet = static_cast<CDVDMsgDemuxerPacket*>(item.message.get())->GetPacket();
         if (packet)
         {
           m_iDataSize -= packet->iSize;
@@ -194,6 +197,22 @@ MsgQueueReturnCode CDVDMessageQueue::Get(std::shared_ptr<CDVDMsg>& pMsg,
 
       pMsg = std::move(item.message);
       msgs.pop_back();
+      // Take a reference under the existing lock. Do not consume the next packet,
+      // wait for it, or look past a control message or a discarded packet.
+      if (following && priority == 0 && !msgs.empty() &&
+          pMsg->IsType(CDVDMsg::DEMUXER_PACKET) &&
+          msgs.back().message->IsType(CDVDMsg::DEMUXER_PACKET))
+      {
+        auto* current = static_cast<CDVDMsgDemuxerPacket*>(pMsg.get());
+        auto* next = static_cast<CDVDMsgDemuxerPacket*>(msgs.back().message.get());
+        const auto* a = current->GetPacket();
+        const auto* b = next->GetPacket();
+        if (a && b && !current->GetPacketDrop() && !next->GetPacketDrop() &&
+            !a->m_inputDropped && !b->m_inputDropped &&
+            a->iStreamId == b->iStreamId && a->demuxerId == b->demuxerId &&
+            a->iGroupId == b->iGroupId)
+          *following = std::static_pointer_cast<CDVDMsgDemuxerPacket>(msgs.back().message);
+      }
       UpdateTimeBack();
       ret = MSGQ_OK;
       break;

@@ -57,6 +57,18 @@ public:
 
   int AddData(uint8_t *data, unsigned int size, uint8_t **buffer = NULL, unsigned int *bufferSize = 0);
 
+  //! What immediately follows the bytes of this packet, when already available.
+  //! A queued header is only a hint to keep a unit. It is never consumed here.
+  enum class NextAC3 : uint8_t
+  {
+    UNKNOWN,
+    PARTIAL,
+    DEPENDENT,
+    INDEPENDENT,
+  };
+  static NextAC3 NextAC3Header(const uint8_t* data, unsigned int size);
+  void SetNextAC3(NextAC3 next) { m_following = next; }
+
   void SetCoreOnly(bool value) { m_coreOnly = value; }
   void SetDTSHDMA(bool value) { m_dtsHDMA = value; }
   /*!
@@ -87,6 +99,8 @@ private:
   CAEStreamInfo m_info;
   bool m_coreOnly = false;
   CAEStreamInfo::DataType m_expectedType = CAEStreamInfo::STREAM_TYPE_NULL;
+  NextAC3 m_following{NextAC3::UNKNOWN};
+  NextAC3 m_nextAC3{NextAC3::UNKNOWN};
   unsigned int m_needBytes = 0;
   ParseFunc m_syncFunc;
   bool m_hasSync = false;
@@ -99,7 +113,7 @@ private:
   int m_substreams = 0;       /* used for TrueHD  */
   AVCRC m_crcTrueHD[1024];  /* TrueHD crc table */
 
-  void GetPacket(uint8_t **buffer, unsigned int *bufferSize);
+  void GetPacket(uint8_t** buffer, unsigned int* bufferSize, const uint8_t* input = nullptr);
   unsigned int DetectType(uint8_t *data, unsigned int size);
   bool AllowsAC3() const;
   bool AllowsDTS() const;

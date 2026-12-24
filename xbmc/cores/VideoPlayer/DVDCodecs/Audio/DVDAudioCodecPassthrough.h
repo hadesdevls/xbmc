@@ -16,6 +16,7 @@
 #include "cores/AudioEngine/Utils/EAC3Burst.h"
 #include "cores/AudioEngine/Utils/TrueHDTimes.h"
 
+#include <deque>
 #include <list>
 #include <memory>
 #include <optional>
@@ -35,6 +36,8 @@ public:
   bool AddData(const DemuxPacket &packet) override;
   void GetData(DVDAudioFrame &frame) override;
   void Reset() override;
+  void SetNextPacket(const DemuxPacket* next) override;
+  void EndOfStream() override;
   AEAudioFormat GetFormat() override { return m_format; }
   bool NeedPassthrough() override { return true; }
   std::string GetName() override { return m_codecName; }
@@ -53,6 +56,14 @@ private:
   void DialnormSummary();
   void PublishDialnormSent(std::optional<int> sent);
   CAEStreamParser m_parser;
+  uint64_t m_parsedBytes{0}; //!< Byte position after the input accepted by the parser
+  struct PacketTime
+  {
+    uint64_t start;
+    double pts;
+  };
+  //! Engaged only for E-AC-3. No history outside the unconsumed input.
+  std::optional<std::deque<PacketTime>> m_eac3Packets;
   uint8_t* m_buffer = nullptr;
   unsigned int m_bufferSize = 0;
   unsigned int m_dataSize = 0;
@@ -73,7 +84,6 @@ private:
   //! unit of those packed for a RAW device, and the time of what comes out next (DVD_NOPTS_VALUE
   //! while none is known)
   AE::CTrueHDTimes m_trueHDTimes;
-  uint64_t m_trueHDParsed = 0;
   int64_t m_trueHDFirstUnit = 0;
   double m_trueHDPts = DVD_NOPTS_VALUE;
   bool m_deviceIsRAW{false};

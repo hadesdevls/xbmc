@@ -73,6 +73,12 @@ public:
    */
   virtual bool AddData(const DemuxPacket &packet) = 0;
 
+  //! Optional lookahead for a packet split across substreams. Never retain the pointer.
+  virtual void SetNextPacket(const DemuxPacket*) {}
+
+  //! The queued input has ended normally. A reset or a pause is not an end.
+  virtual void EndOfStream() {}
+
   /*
    * the data is valid until the next call
    */

@@ -63,10 +63,12 @@ public:
    * msg,       message type from DVDMessage.h
    * timeout,   timeout in msec
    * priority,  minimum priority to get, outputs returned packets priority
+   * following, the next queued packet of the same stream, if adjacent and playable
    */
   MsgQueueReturnCode Get(std::shared_ptr<CDVDMsg>& pMsg,
                          std::chrono::milliseconds timeout,
-                         int& priority);
+                         int& priority,
+                         std::shared_ptr<CDVDMsgDemuxerPacket>* following = nullptr);
   MsgQueueReturnCode Get(std::shared_ptr<CDVDMsg>& pMsg, std::chrono::milliseconds timeout)
   {
     int priority = 0;

@@ -34,6 +34,8 @@ constexpr auto TRUEHD_BUF_SIZE = 61440;
 CDVDAudioCodecPassthrough::CDVDAudioCodecPassthrough(CProcessInfo &processInfo, CAEStreamInfo::DataType streamType) :
   CDVDAudioCodec(processInfo)
 {
+  if (streamType == CAEStreamInfo::STREAM_TYPE_EAC3)
+    m_eac3Packets.emplace();
   m_format.m_streamInfo.m_type = streamType;
   m_deviceIsRAW = processInfo.WantsRawPassthrough();
 
@@ -102,7 +104,9 @@ bool CDVDAudioCodecPassthrough::Open(CDVDStreamInfo &hints, CDVDCodecOptions &op
   m_currentPts = DVD_NOPTS_VALUE;
   m_nextPts = DVD_NOPTS_VALUE;
   m_trueHDTimes.Reset();
-  m_trueHDParsed = 0;
+  m_parsedBytes = 0;
+  if (m_eac3Packets)
+    m_eac3Packets->clear();
   m_trueHDPts = DVD_NOPTS_VALUE;
   m_eac3Burst.Reset();
   return true;
@@ -125,14 +129,33 @@ void CDVDAudioCodecPassthrough::Dispose()
   m_bufferSize = 0;
 }
 
+void CDVDAudioCodecPassthrough::SetNextPacket(const DemuxPacket* next)
+{
+  if (m_eac3Packets && !m_backlogSize)
+    m_parser.SetNextAC3(next && next->iSize > 0
+                           ? CAEStreamParser::NextAC3Header(next->pData, next->iSize)
+                           : CAEStreamParser::NextAC3::UNKNOWN);
+}
+
+void CDVDAudioCodecPassthrough::EndOfStream()
+{
+  if (m_eac3Packets)
+    m_parser.SetNextAC3(CAEStreamParser::NextAC3::INDEPENDENT);
+}
+
 bool CDVDAudioCodecPassthrough::AddData(const DemuxPacket &packet)
 {
+  // A priority message may have interrupted GetData. Ask the player to
+  // retry after draining the old packet instead of overwriting its output.
+  if (m_eac3Packets && packet.pData && (m_dataSize || m_backlogSize))
+    return false;
+
   if (m_backlogSize)
   {
     m_dataSize = m_bufferSize;
     unsigned int consumed = m_parser.AddData(m_backlogBuffer, m_backlogSize, &m_buffer, &m_dataSize);
     m_bufferSize = std::max(m_bufferSize, m_dataSize);
-    m_trueHDParsed += consumed;
+    m_parsedBytes += consumed;
     if (consumed != m_backlogSize)
     {
       memmove(m_backlogBuffer, m_backlogBuffer+consumed, m_backlogSize-consumed);
@@ -148,7 +171,21 @@ bool CDVDAudioCodecPassthrough::AddData(const DemuxPacket &packet)
                                        ? std::optional<double>(packet.pts / DVD_TIME_BASE)
                                        : std::nullopt);
 
-  if (pData)
+  if (m_eac3Packets && pData && iSize > 0)
+  {
+    // A partial header can belong to the next unit while the previous
+    // one is still buffered. Keep the packet containing each start.
+    auto& packets = *m_eac3Packets;
+    const uint64_t oldest = m_parsedBytes - m_parser.GetBufferSize();
+    const PacketTime stamp{m_parsedBytes + m_backlogSize, packet.pts};
+    while (packets.size() > 1 && packets[1].start <= oldest)
+      packets.pop_front();
+    if (oldest == stamp.start && !packets.empty())
+      packets.front() = stamp;
+    else
+      packets.push_back(stamp);
+  }
+  else if (pData)
   {
     if (m_currentPts == DVD_NOPTS_VALUE)
     {
@@ -176,7 +213,7 @@ bool CDVDAudioCodecPassthrough::AddData(const DemuxPacket &packet)
     m_dataSize = m_bufferSize;
     int used = m_parser.AddData(pData, iSize, &m_buffer, &m_dataSize);
     m_bufferSize = std::max(m_bufferSize, m_dataSize);
-    m_trueHDParsed += used;
+    m_parsedBytes += used;
 
     // Hades: kept where the buffer can hold it (ReserveBacklog())
     if (used != iSize && ReserveBacklog(static_cast<std::size_t>(iSize - used)))
@@ -192,9 +229,29 @@ bool CDVDAudioCodecPassthrough::AddData(const DemuxPacket &packet)
     m_backlogSize += iSize;
   }
 
+  if (m_eac3Packets && !pData && !m_dataSize && !m_backlogSize && m_parser.GetBufferSize() >= 8)
+  {
+    m_dataSize = m_bufferSize;
+    m_parser.AddData(nullptr, 0, &m_buffer, &m_dataSize);
+    m_bufferSize = std::max(m_bufferSize, m_dataSize);
+  }
+
   if (!m_dataSize)
     return true;
 
+  if (m_eac3Packets)
+  {
+    const uint64_t start = m_parsedBytes - m_parser.GetBufferSize() - m_dataSize;
+    auto& packets = *m_eac3Packets;
+    while (packets.size() > 1 && packets[1].start <= start)
+      packets.pop_front();
+    m_currentPts = DVD_NOPTS_VALUE;
+    if (!packets.empty() && packets.front().start <= start)
+    {
+      m_currentPts = packets.front().pts;
+      packets.front().pts = DVD_NOPTS_VALUE;
+    }
+  }
   Dialnorm();
 
   m_format.m_dataFormat = AE_FMT_RAW;
@@ -225,7 +282,7 @@ bool CDVDAudioCodecPassthrough::AddData(const DemuxPacket &packet)
     const double unitSeconds = AE::CTrueHDTimes::UnitSeconds(m_parser.GetSampleRate());
     const double frameSeconds = 24 * unitSeconds;
     const int64_t unit = m_trueHDTimes.AddUnit(
-        m_trueHDParsed - m_parser.GetBufferSize() - m_dataSize, m_dataSize, unitSeconds);
+        m_parsedBytes - m_parser.GetBufferSize() - m_dataSize, m_dataSize, unitSeconds);
 
     if (m_deviceIsRAW) // RAW
     {
@@ -290,6 +347,7 @@ void CDVDAudioCodecPassthrough::JoinEAC3()
       }
       std::memcpy(m_buffer, m_eac3Burst.Data(), m_eac3Burst.Size());
       m_dataSize = m_eac3Burst.Size();
+      m_format.m_streamInfo.m_frameSize = m_dataSize;
       m_currentPts = m_eac3Burst.Time().value_or(DVD_NOPTS_VALUE);
       return;
   }
@@ -442,8 +500,18 @@ void CDVDAudioCodecPassthrough::GetData(DVDAudioFrame &frame)
 
 int CDVDAudioCodecPassthrough::GetData(uint8_t** dst)
 {
-  if (!m_dataSize)
+  // Several complete units can arrive in one packet. A burst of short
+  // frames may need more than one of them before there is output.
+  while (!m_dataSize)
+  {
+    const auto held = m_parser.GetBufferSize();
+    const auto backlog = m_backlogSize;
+    if (m_eac3Packets && !backlog && held < 8)
+      break;
     AddData(DemuxPacket());
+    if (!m_eac3Packets || (m_backlogSize >= backlog && m_parser.GetBufferSize() >= held))
+      break;
+  }
 
   if (m_format.m_streamInfo.m_type == CAEStreamInfo::STREAM_TYPE_TRUEHD)
     *dst = m_trueHDBuffer.data();
@@ -468,7 +536,9 @@ void CDVDAudioCodecPassthrough::Reset()
   // Hades: nor the MAT frame that was being filled, which came out after a seek with the sound
   // from before it and with the time of what comes after it
   m_trueHDTimes.Reset();
-  m_trueHDParsed = 0;
+  m_parsedBytes = 0;
+  if (m_eac3Packets)
+    m_eac3Packets->clear();
   m_trueHDPts = DVD_NOPTS_VALUE;
   if (m_packerMAT)
     m_packerMAT->Reset();

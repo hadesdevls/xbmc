@@ -407,7 +407,11 @@ void CVideoPlayerAudio::Close(bool bWaitForBuffers, bool end)
 
   // wait until buffers are empty
   if (bWait)
+  {
+    // Finish the last complete unit on the audio thread, before the drain barrier.
+    m_messageQueue.Put(std::make_shared<CDVDMsg>(CDVDMsg::GENERAL_EOF));
     m_messageQueue.WaitUntilEmpty();
+  }
 
   // send abort message to the audio queue
   m_messageQueue.Abort();
@@ -543,7 +547,11 @@ void CVideoPlayerAudio::Process()
       timeout = 0ms;
     }
 
-    MsgQueueReturnCode ret = m_messageQueue.Get(pMsg, timeout, priority);
+    std::shared_ptr<CDVDMsgDemuxerPacket> following;
+    const bool eac3 = m_pAudioCodec && m_streaminfo.codec == AV_CODEC_ID_EAC3 &&
+                      m_pAudioCodec->NeedPassthrough();
+    MsgQueueReturnCode ret =
+        m_messageQueue.Get(pMsg, timeout, priority, eac3 && !priority ? &following : nullptr);
 
     onlyPrioMsgs = false;
 
@@ -659,6 +667,11 @@ void CVideoPlayerAudio::Process()
     else if (pMsg->IsType(CDVDMsg::GENERAL_EOF))
     {
       CLog::Log(LOGDEBUG, "CVideoPlayerAudio - CDVDMsg::GENERAL_EOF");
+      if (eac3)
+      {
+        m_pAudioCodec->EndOfStream();
+        onlyPrioMsgs = true;
+      }
     }
     else if (pMsg->IsType(CDVDMsg::PLAYER_SETSPEED))
     {
@@ -741,6 +754,9 @@ void CVideoPlayerAudio::Process()
         onlyPrioMsgs = true;
         continue;
       }
+
+      if (eac3)
+        m_pAudioCodec->SetNextPacket(following ? following->GetPacket() : nullptr);
 
       if (!m_pAudioCodec->AddData(*pPacket))
       {
