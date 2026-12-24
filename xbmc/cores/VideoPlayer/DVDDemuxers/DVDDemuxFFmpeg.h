@@ -20,6 +20,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <functional>
 #include <map>
 #include <memory>
 #include <optional>
@@ -132,6 +133,15 @@ public:
 #endif
 
   bool Aborted();
+
+  /*!
+   * \brief Hades: a check that the demuxer asks, with every read and seek of its input, whether
+   *        what it reads for is not wanted any more (a library scan or a loader of the lists that
+   *        is stopped, Kodi closing). When it answers true the demuxer is aborted as by Abort(),
+   *        the open or the read returns, and Read() answers null. Set before Open(): the open
+   *        reads too. The check is called from the thread that reads, and must be cheap.
+   */
+  void SetCancelCheck(std::function<bool()> check) { m_cancelCheck = std::move(check); }
 
   /*!
    * \brief Hades: around each read of the input by libavformat (dvd_file_read()). The time that a
@@ -266,6 +276,8 @@ protected:
   XbmcThreads::EndTime<> m_timeout;
   //! Hades: Abort() was called; Aborted() answers true from then on, whatever sets m_timeout
   std::atomic<bool> m_abortRequested{false};
+  //! Hades: SetCancelCheck()
+  std::function<bool()> m_cancelCheck;
   //! Hades: InputReadBegins() and InputReadEnded()
   bool m_inputLocalFile{false};
   CDemuxReadStall m_readStall;
