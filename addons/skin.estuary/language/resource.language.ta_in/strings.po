@@ -4057,23 +4057,11 @@ msgctxt "#57822"
 msgid "Try 48 Hz on this display"
 msgstr "இந்தத் திரையில் 48 Hz முயற்சி"
 
-#: system/settings/settings.xml
-#. Hades: help of setting "videoscreen.hadestry48hz" (core #63203)
-msgctxt "#57823"
-msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of the display's own 24 Hz mode (the same timing at twice the clock: the 48 Hz mode of CTA-861), for that video only and in 2D only. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back. Some drivers take only the modes that the display announces (NVIDIA's does): there nothing changes."
-msgstr "அணைவில் (இயல்புநிலை): 47.952 அல்லது 48 fps காணொளி, திரை அறிவிக்கும் முறைகளில் Kodi தேர்ந்தெடுக்கும் முறையில் இயங்கும். இயக்கம்: அந்த அளவில் திரை 48 Hz முறையை அறிவிக்காத இடத்தில், அத்தகைய காணொளிக்குத் திரையின் சொந்த 24 Hz முறையிலிருந்து செய்த ஒரு முறை கிடைக்கும் (அதே நேரக்கணக்கு, இரு மடங்கு கடிகாரத்தில்: CTA-861-இன் 48 Hz முறை), அந்தக் காணொளிக்கு மட்டும், 2D-இல் மட்டும். ஒரு திரையில், ஒரு அளவில், SDR அல்லது HDR-க்கு முதல் முறை, படம் சரியாக உள்ளதா என்று Kodi கேட்கும், 15 விநாடிகள் பதில் இல்லையெனில் தானாகவே தன் சொந்தத் தேர்வுக்குத் திரும்பும்; பதில் அந்தத் திரைக்காக நினைவில் வைக்கப்படும். அமைப்பை அணைத்தால் ஒவ்வொரு பதிலும் மறக்கப்படும்: மீண்டும் இயக்கினால் மீண்டும் கேட்கும். Kodi-யின் தேர்வு ஏற்கெனவே ஒவ்வொரு படத்தையும் சம எண்ணிக்கையில் காட்டும் இடத்தில் இல்லை, advancedsettings.xml-இன் புதுப்பிப்பு வீத மேலெழுதலுடன் இல்லை, \"VRR உடன் காணொளி அதன் சொந்த வீதத்தில்\" காணொளியை இயக்கும் இடத்தில் இல்லை; அனுமதிப் பட்டியல் இருந்தால், அதில் அந்த அளவின் 24 Hz முறை இருக்கும் இடத்தில் மட்டும். நேட்டிவ் Dolby Vision 48 Hz-இல் அனுப்பப்படாது (எந்த 48 Hz முறையிலும் போல). ஆபத்து: திரை அறிவிக்காத முறையில் திரை படம் காட்டாமல் போகலாம், அல்லது தவறான படம் காட்டலாம்: 15 விநாடிகள் காத்திருங்கள், அல்லது பின்செல் பட்டனை அழுத்துங்கள். சில இயக்கிகள் திரை அறிவிக்கும் முறைகளை மட்டுமே ஏற்கும் (NVIDIA-வின் இயக்கி அப்படித்தான்): அங்கே எதுவும் மாறாது."
-
 #: xbmc/windowing/Mode48Trial.cpp
 #. Hades: heading of the question of the 48 Hz mode (core #63204)
 msgctxt "#57824"
 msgid "48 Hz"
 msgstr "48 Hz"
-
-#: xbmc/windowing/Mode48Trial.cpp
-#. Hades: text of the question of the 48 Hz mode; {0} is the number of seconds (core #63205)
-msgctxt "#57825"
-msgid "The video is shown in a 48 Hz mode that the display does not announce. Is the picture right? Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
-msgstr "திரை அறிவிக்காத 48 Hz முறையில் காணொளி காட்டப்படுகிறது. படம் சரியாக உள்ளதா? பதில் இல்லையெனில், {0} விநாடிகளில் Kodi தன் சொந்தத் தேர்வுக்குத் திரும்பும். பதில் இந்தத் திரைக்காக நினைவில் வைக்கப்படும்."
 
 #: xbmc/windowing/Mode48Trial.cpp
 #. Hades: "No" button of the question of the 48 Hz mode (core #63206)

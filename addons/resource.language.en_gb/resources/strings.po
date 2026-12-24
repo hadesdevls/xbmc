@@ -30324,22 +30324,10 @@ msgctxt "#63202"
 msgid "Try 48 Hz on this display"
 msgstr ""
 
-#. Hades: help of setting "videoscreen.hadestry48hz"; translated in Estuary (#57823)
-#: system/settings/settings.xml
-msgctxt "#63203"
-msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of the display's own 24 Hz mode (the same timing at twice the clock: the 48 Hz mode of CTA-861), for that video only and in 2D only. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back. Some drivers take only the modes that the display announces (NVIDIA's does): there nothing changes."
-msgstr ""
-
 #. Hades: heading of the question of the 48 Hz mode; translated in Estuary (#57824)
 #: xbmc/windowing/Mode48Trial.cpp
 msgctxt "#63204"
 msgid "48 Hz"
-msgstr ""
-
-#. Hades: text of the question of the 48 Hz mode; {0} is the number of seconds; translated in Estuary (#57825)
-#: xbmc/windowing/Mode48Trial.cpp
-msgctxt "#63205"
-msgid "The video is shown in a 48 Hz mode that the display does not announce. Is the picture right? Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
 msgstr ""
 
 #. Hades: "No" button of the question of the 48 Hz mode; translated in Estuary (#57826)
@@ -34678,6 +34666,21 @@ msgstr ""
 #. Hades: the player information, a 3D video of two views (second_view, paced)
 msgctxt "#66954"
 msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
+msgstr ""
+
+#. Hades: the question of "Try 48 Hz on this display" (videoscreen.hadestry48hz)
+msgctxt "#66955"
+msgid "The video is shown in a 48 Hz mode that the display does not announce. Keep it only if the whole picture is steady and its colours are right, in the video and in this window: some displays show nothing, and others a picture broken into lines or with wrong colours. Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
+msgstr ""
+
+#. Hades: a notice of "Try 48 Hz on this display" (videoscreen.hadestry48hz)
+msgctxt "#66956"
+msgid "Kodi is back in its own choice. The next video of 48 fps tries another form of 48 Hz on this display."
+msgstr ""
+
+#. Hades: the help of "Try 48 Hz on this display" (videoscreen.hadestry48hz)
+msgctxt "#66957"
+msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of a mode of the display's own, for that video only. Two forms are tried, one after the other: the display's 60 Hz mode at four fifths of its speed, which needs the least of the cable and the display, only where the display's own description allows it; and, with the next such video, its 24 Hz mode at twice its speed. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. A 3D video gets it only where the display is switched to 3D with its remote: with Switch the display to 3D (HDMI) at Automatic, keep 2160p or Off, unless the display takes that 3D by itself. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 60 or 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back."
 msgstr ""
 
 #. Hades, the page for a phone: the heading of the question about the safe picture

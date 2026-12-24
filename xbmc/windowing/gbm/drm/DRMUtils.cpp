@@ -383,7 +383,8 @@ CDRMUtils::~CDRMUtils()
 namespace
 {
 // Hades: "Try 48 Hz on this display" (windowing/Mode48.h): the 48 Hz mode (with ntsc, 47.952 Hz)
-// made of a 24 Hz mode of CTA-861, the same timing at twice its clock
+// made of a mode of the display: of a 24 Hz mode of CTA-861, the same timing at twice its clock, or
+// of a 60 Hz one, the same timing at four fifths of it
 bool MakeDoubled(const drmModeModeInfo& base, bool ntsc, drmModeModeInfo& made)
 {
   using namespace KODI::WINDOWING;
@@ -398,11 +399,11 @@ bool MakeDoubled(const drmModeModeInfo& base, bool ntsc, drmModeModeInfo& made)
   timing.vsyncEnd = base.vsync_end;
   timing.vtotal = base.vtotal;
   timing.flags = base.flags;
-  const std::optional<MODE48::Timing> doubled = MODE48::Doubled(timing, ntsc);
-  if (!doubled)
+  const std::optional<MODE48::Timing> timing48 = MODE48::Made(timing, ntsc);
+  if (!timing48)
     return false;
   made = base;
-  made.clock = static_cast<uint32_t>(doubled->clock);
+  made.clock = static_cast<uint32_t>(timing48->clock);
   // (rounded, as the kernel gives the 1/1.001 variant of a mode: drm_mode_vrefresh())
   made.vrefresh = 48;
   made.type = DRM_MODE_TYPE_USERDEF;
@@ -423,19 +424,11 @@ bool CDRMUtils::SetMode(const RESOLUTION_INFO& res)
   }
 
   // Hades: a 48 Hz mode made for a video ("Try 48 Hz on this display"), which is in no list: made
-  // again of the 24 Hz mode it was made of, which must still be at its place
+  // again of the mode it was made of, which must still be at its place
   if (!res.strDoubledFrom.empty())
   {
-    int place = -1;
-    int clock = 0;
-    bool ntsc = false;
     drmModeModeInfo* slot = m_mode == &m_doubled[0] ? &m_doubled[1] : &m_doubled[0];
-    const drmModeModeInfo* base = nullptr;
-    if (KODI::WINDOWING::MODE48::ParseDoubledFrom(res.strDoubledFrom, place, clock, ntsc) &&
-        place < m_connector->GetModesCount())
-      base = m_connector->GetModeForIndex(place);
-    if (!base || static_cast<int>(base->clock) != clock || base->hdisplay != res.iScreenWidth ||
-        base->vdisplay != res.iScreenHeight || !MakeDoubled(*base, ntsc, *slot))
+    if (!DoubledModeOf(res, *slot))
     {
       CLog::LogF(LOGERROR, "the 48 Hz mode {} cannot be made: the mode it was made of is no "
                            "longer at its place ({})",
@@ -474,6 +467,20 @@ void CDRMUtils::ReselectMode(const drmModeModeInfo* mode)
       return;
     }
   }
+}
+
+bool CDRMUtils::DoubledModeOf(const RESOLUTION_INFO& res, drmModeModeInfo& made) const
+{
+  int place = -1;
+  int clock = 0;
+  bool ntsc = false;
+  const drmModeModeInfo* base = nullptr;
+  if (m_connector &&
+      KODI::WINDOWING::MODE48::ParseDoubledFrom(res.strDoubledFrom, place, clock, ntsc) &&
+      place < m_connector->GetModesCount())
+    base = m_connector->GetModeForIndex(place);
+  return base && static_cast<int>(base->clock) == clock && base->hdisplay == res.iScreenWidth &&
+         base->vdisplay == res.iScreenHeight && MakeDoubled(*base, ntsc, made);
 }
 
 bool CDRMUtils::DoubledModeInfo(int place, bool ntsc, RESOLUTION_INFO& info)

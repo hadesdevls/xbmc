@@ -94,6 +94,7 @@
 #include "cores/VideoPlayer/VideoRenderers/UpscalerChoice.h"
 #endif
 #include "windowing/GraphicContext.h"
+#include "windowing/Mode48Trial.h"
 #include "windowing/VideoModeChange.h"
 #include "windowing/WinSystem.h"
 
@@ -7236,6 +7237,7 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
     // file that is opened while another still plays, which reuses the open video stream
     // (m_CurrentVideo.id >= 0).
     m_dvNewFile = false;
+    KODI::WINDOWING::MODE48::CMode48::NewVideo(); // (Hades: "Try 48 Hz on this display")
     // (what can be chosen for its output in the video settings depends on its profile)
     DVBRIDGE::VideoStreamOpened(hint);
     nativeDV = DVBRIDGE::WantsNativeOutputMode(hint);

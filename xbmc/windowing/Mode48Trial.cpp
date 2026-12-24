@@ -10,6 +10,7 @@
 
 #include "ServiceBroker.h"
 #include "application/Application.h"
+#include "dialogs/GUIDialogKaiToast.h"
 #include "dialogs/GUIDialogYesNo.h"
 #include "filesystem/File.h"
 #include "guilib/GUIComponent.h"
@@ -18,6 +19,8 @@
 #include "guilib/WindowIDs.h"
 #include "jobs/JobManager.h"
 #include "messaging/helpers/DialogHelper.h"
+#include "resources/LocalizeStrings.h"
+#include "resources/ResourcesComponent.h"
 #include "settings/DisplaySettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
@@ -60,6 +63,9 @@ struct Asked
   std::string key;
   //! its job is under way (the mode was set): another change to the same mode joins it
   bool followed{false};
+  //! the display was not asked about the other shape of 48 Hz either: a refusal leaves that one for
+  //! the next video
+  bool otherLeft{false};
 };
 
 struct State
@@ -67,6 +73,8 @@ struct State
   std::mutex lock;
   //! the display in use: the SHA-256 of its EDID; empty: not known
   std::string display;
+  //! ... and what that says that a mode it does not announce has to stay inside of
+  Limits limits;
   CAnswers answers;
   bool read{false};
   std::optional<Asked> asked;
@@ -74,6 +82,8 @@ struct State
   std::map<int, std::string> keyOf;
   //! the answers were forgotten this many times (an answer given before that counts no more)
   unsigned int forgets{0};
+  //! a shape was refused since the last video began (CMode48::NewVideo())
+  bool justRefused{false};
   //! what the log said last of a choice (each re-choice during a video would say it again)
   std::string told;
 };
@@ -119,19 +129,52 @@ void WriteAnswers(const CAnswers& answers)
               ANSWERS_FILE);
 }
 
+//! After a refusal that leaves the other shape of 48 Hz to ask about: said, so that the next question
+//! is no surprise
+void SayOtherLeft()
+{
+  const auto& strings = CServiceBroker::GetResourcesComponent().GetLocalizeStrings();
+  CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Info,
+                                        CGUIUtils::GetHadesString(63204, 57824),
+                                        strings.Get(66956));
+}
+
 //! The answer for key, where the answers were not forgotten since forgets; false: they were
 bool Record(const std::string& key, Answer answer, unsigned int forgets)
 {
   State& s = TheState();
   std::unique_lock lock(s.lock);
+  const bool otherLeft = s.asked && s.asked->key == key && s.asked->otherLeft;
   if (s.asked && s.asked->key == key)
     s.asked.reset();
   if (s.forgets != forgets)
     return false;
+  if (answer == Answer::REFUSED)
+  {
+    s.justRefused = true;
+    if (otherLeft)
+      SayOtherLeft();
+  }
   ReadAnswers(s);
   if (s.answers.Set(key, answer))
     WriteAnswers(s.answers);
   return true;
+}
+
+//! What the EDID says against a mode made of a 60 Hz one (WithinLimits()); nullptr: nothing
+const char* OutOfLimits(const RESOLUTION_INFO& made, const Limits& limits)
+{
+  int place = 0;
+  int clock = 0;
+  bool ntsc = false;
+  if (!ParseDoubledFrom(made.strDoubledFrom, place, clock, ntsc))
+    return "it is no mode";
+  // (its base is one of them, which its size and clock tell)
+  for (const Timing& t : CTA_60HZ)
+    if (t.clock == clock && t.hdisplay == made.iScreenWidth && t.vdisplay == made.iScreenHeight)
+      if (const std::optional<Timing> timing = FourFifths(t, ntsc))
+        return WithinLimits(*timing, limits);
+  return "it is no mode";
 }
 
 //! The question of key is over without an answer (it is asked again the next time, and the log
@@ -247,7 +290,7 @@ void Follow(const std::string& key, bool ask, unsigned int forgets)
     GoBack(key);
     return;
   }
-  std::string text = CGUIUtils::GetHadesString(63205, 57825);
+  std::string text = CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(66955);
   StringUtils::Replace(text, "{0}", std::to_string(ASK_SECONDS));
   CLog::Log(LOGINFO, "48 Hz: the mode is on the output; the user is asked whether to keep it ({} s, {})",
             ASK_SECONDS, key);
@@ -288,9 +331,18 @@ void CMode48::SetDisplay(const std::vector<uint8_t>& edid)
   std::string display;
   if (!edid.empty())
     display = UTILITY::CDigest::Calculate(UTILITY::CDigest::Type::SHA256, edid.data(), edid.size());
+  const Limits limits = LimitsOf(edid);
   State& s = TheState();
   std::unique_lock lock(s.lock);
   s.display = std::move(display);
+  s.limits = limits;
+}
+
+void CMode48::NewVideo()
+{
+  State& s = TheState();
+  std::unique_lock lock(s.lock);
+  s.justRefused = false;
 }
 
 RESOLUTION CMode48::Choose(RESOLUTION res,
@@ -318,7 +370,14 @@ RESOLUTION CMode48::Choose(RESOLUTION res,
   CWinSystemBase* winSystem = CServiceBroker::GetWinSystem();
   const CDisplaySettings& display = CDisplaySettings::GetInstance();
   RESOLUTION_INFO chosen;
-  RESOLUTION_INFO made;
+  // (the mode of each shape that a mode of the display makes)
+  struct Found
+  {
+    bool base{false};
+    RESOLUTION_INFO made;
+  };
+  Found of60;
+  Found of24;
   const RESOLUTION sizedRes = (Is48(fps) || Is47952(fps)) && winSystem && res >= RES_DESKTOP &&
                                        !CDisplaySettings::IsDoubled(res) && sized
                                    ? sized()
@@ -347,9 +406,12 @@ RESOLUTION CMode48::Choose(RESOLUTION res,
         q.announced = true;
     }
 
-    // The 24 Hz mode at that size that the 48 Hz mode is made of: the first of them that makes one
-    // (a display may list a 24 Hz mode of other totals too), of the whitelist, where the user has one
-    // (a user who leaves out every 24 Hz mode of a size wants no film rate there)
+    // A 3D video keeps the mode in which the display is told of its 3D
+    q.told3D = is3D && winSystem->StereoIsTold(sizedRes);
+
+    // The mode at that size that each shape is made of: the first of them that makes one (a display
+    // may list a 24 or 60 Hz mode of other totals too), of the whitelist, where the user has one (a
+    // user who leaves out every 24 Hz mode of a size wants no film rate there)
     const std::vector<CVariant> whitelist =
         settings->GetList(CSettings::SETTING_VIDEOSCREEN_WHITELIST);
     std::vector<RESOLUTION> candidates;
@@ -361,12 +423,14 @@ RESOLUTION CMode48::Choose(RESOLUTION res,
     for (const RESOLUTION r : candidates)
     {
       const RESOLUTION_INFO& info = display.GetResolutionInfo(r);
-      if (r >= RES_DESKTOP && sameSize(info) && std::fabs(info.fRefreshRate - 24.0f) < 0.001f &&
-          winSystem->DoubledMode(r, !Is48(fps), made))
-      {
-        q.base = true;
-        break;
-      }
+      if (r < RES_DESKTOP || !sameSize(info))
+        continue;
+      const Shape shape =
+          std::fabs(info.fRefreshRate - BaseRate(Shape::OF_60HZ)) < 0.001f ? Shape::OF_60HZ
+                                                                           : Shape::OF_24HZ;
+      Found& found = shape == Shape::OF_60HZ ? of60 : of24;
+      if (!found.base && std::fabs(info.fRefreshRate - BaseRate(shape)) < 0.001f)
+        found.base = winSystem->DoubledMode(r, !Is48(fps), found.made);
     }
   }
 
@@ -374,12 +438,29 @@ RESOLUTION CMode48::Choose(RESOLUTION res,
   std::unique_lock lock(s.lock);
   ReadAnswers(s);
   q.known = !s.display.empty();
-  const std::string key =
-      q.known && q.base ? KeyOf(s.display, made.iScreenWidth, made.iScreenHeight, hdr) : "";
-  q.answer = key.empty() ? Answer::NONE : s.answers.Of(key);
-  // (a question whose mode was never set gives way: the video it was for did not get it)
-  q.otherAsked = s.asked && s.asked->followed && s.asked->key != key;
-  const Decision decision = Decide(q);
+  const auto keyFor = [&s, &q, hdr](const Found& found, Shape shape)
+  {
+    return q.known && found.base ? KeyOf(s.display, found.made.iScreenWidth,
+                                         found.made.iScreenHeight, hdr, shape)
+                                 : std::string();
+  };
+  const std::string key60 = keyFor(of60, Shape::OF_60HZ);
+  const std::string key24 = keyFor(of24, Shape::OF_24HZ);
+  q.of60 = {of60.base, of60.base ? OutOfLimits(of60.made, s.limits) : nullptr,
+            key60.empty() ? Answer::NONE : s.answers.Of(key60)};
+  // (that one is a mode of CTA-861, which a display may take whatever its EDID says: it is asked)
+  q.of24 = {of24.base, nullptr, key24.empty() ? Answer::NONE : s.answers.Of(key24)};
+  q.justRefused = s.justRefused;
+  // (a question whose mode was never set gives way: the video it was for did not get it. One that is
+  // open about this display, size and kind is followed: the video chosen again stays in its mode.)
+  const bool open = s.asked && s.asked->followed;
+  q.otherAsked = open && s.asked->key != key60 && s.asked->key != key24;
+  Decision decision = Decide(q);
+  if (decision.verdict == Verdict::ASK && open && s.asked->key == key24)
+    decision.shape = Shape::OF_24HZ;
+  const Found& found = decision.shape == Shape::OF_60HZ ? of60 : of24;
+  const RESOLUTION_INFO& made = found.made;
+  const std::string& key = decision.shape == Shape::OF_60HZ ? key60 : key24;
 
   RESOLUTION result = res;
   if (decision.verdict != Verdict::NO)
@@ -397,7 +478,9 @@ RESOLUTION CMode48::Choose(RESOLUTION res,
     }
     s.keyOf[static_cast<int>(doubled)] = key;
     if (decision.verdict == Verdict::ASK && !(s.asked && s.asked->key == key))
-      s.asked = Asked{key, false};
+      s.asked = Asked{key, false,
+                      decision.shape == Shape::OF_60HZ && q.of24.base &&
+                          q.of24.answer == Answer::NONE};
     result = doubled;
   }
 
@@ -411,9 +494,13 @@ RESOLUTION CMode48::Choose(RESOLUTION res,
                                  kodis.empty() ? "" : " " + kodis, decision.why);
     else
       told = StringUtils::Format(
-          "48 Hz (\"Try 48 Hz on this display\"): {}, made of the display's 24 Hz mode, instead of "
-          "Kodi's choice {}: {}{}",
-          made.strMode, kodis, decision.why,
+          "48 Hz (\"Try 48 Hz on this display\"): {}, made of the display's {:.0f} Hz mode ({}), "
+          "instead of Kodi's choice {}: {}{}{}",
+          made.strMode, BaseRate(decision.shape),
+          decision.shape == Shape::OF_60HZ ? "the same timing at four fifths of its clock"
+                                           : "at twice its clock, the 48 Hz mode of CTA-861",
+          kodis, decision.why,
+          is3D ? "; its two halves go out as they are, and the display is switched to 3D by hand" : "",
           nativeDV ? "; native Dolby Vision goes in no 48 Hz mode: the video goes without it, in the "
                      "mode that it gets without it, as in a 48 Hz mode that the display announces"
                    : "");
@@ -442,8 +529,13 @@ void CMode48::Changed(RESOLUTION res, bool made)
               "mode is not tried again on this display at this size ({}) until the setting is "
               "turned off and on",
               key);
+    s.justRefused = true;
     if (ask)
+    {
+      if (s.asked->otherLeft)
+        SayOtherLeft();
       s.asked.reset();
+    }
     ReadAnswers(s);
     if (s.answers.Set(key, Answer::REFUSED))
       WriteAnswers(s.answers);
@@ -470,6 +562,7 @@ void CMode48::Forget()
     s.read = true;
     ++s.forgets;
     s.asked.reset();
+    s.justRefused = false;
     s.told.clear();
     WriteAnswers(s.answers);
   }

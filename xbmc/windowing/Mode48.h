@@ -15,6 +15,7 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <vector>
 
 /*!
  * \brief Hades: "Try 48 Hz on this display" (videoscreen.hadestry48hz, expert, off by default)
@@ -27,17 +28,28 @@
  * 2750 x 1125) gives VIC 111 (148.5 MHz). 47.952 Hz is that mode at its clock divided by 1.001, as
  * Linux makes the 1/1.001 variant of a mode of CTA-861 (cea_mode_alternate_clock()).
  *
+ * That mode needs the clock of 2160p at 60 Hz, 594 MHz, for 48 pictures: its lines are longer
+ * (5500 pixels with the blanking, where 60 Hz has 4400). Over HDMI 2.0 (600 MHz) it leaves no room
+ * for 10 bits in RGB, and a display that takes 60 Hz may not take it. The other shape (Shape) is the
+ * display's own 60 Hz mode, the same timing at four fifths of its clock: 475.2 MHz at 2160p, which
+ * is 594 MHz with 10 bits, and 118.8 MHz at 1080p. It is no mode of CTA-861, but a display that
+ * locks to the clock and the totals it is given shows it; it is tried first, only inside what the
+ * EDID says (Limits), and the 48 Hz mode of CTA-861 after it. A display that kept one gets that one.
+ *
  * With the setting on, such a video gets that mode, made when Kodi chooses the mode for it out of
- * the display's own 24 Hz mode. It is put in no list, of the connector or of Kodi: no other choice,
+ * the display's own mode. It is put in no list, of the connector or of Kodi: no other choice,
  * menu or list meets it. The first time on a display (an EDID), at a size and for SDR or for HDR,
  * Kodi asks whether the picture is right, and goes back to its own choice by itself after 15
  * seconds without an answer; the answer is kept for that display. A refusal, or no answer, is not
- * asked again there until the setting is turned off (which forgets every answer) and on again.
+ * asked again there until the setting is turned off (which forgets every answer) and on again; the
+ * other shape, where the display has not been asked about it, is asked with the next video.
  *
  * Only what is decided is here, with nothing of Kodi in it, so that it can be tested by itself:
  * - Doubled(): the 48 Hz (or 47.952 Hz) timing made of a 24 Hz one, only where it is a 48 Hz
- *   timing of CTA-861;
- * - Decide(): whether a video gets it, is asked about, or not;
+ *   timing of CTA-861; FourFifths(): the one made of a 60 Hz one; Made(): the one of the two that a
+ *   mode makes;
+ * - LimitsOf(), WithinLimits(): what the EDID says that keeps the display from the second;
+ * - Decide(): whether a video gets one, which, is asked about it, or not;
  * - CAnswers: the answers of the displays, kept as text;
  * - CDoubledModes: the resolutions made, each at a place of its own after every place of the list.
  */
@@ -137,9 +149,157 @@ inline std::optional<Timing> Doubled(const Timing& base, bool ntsc)
 }
 
 /*!
+ * \brief The 60 Hz timings of CTA-861 that FourFifths() makes a 48 Hz one of (CTA-861-I, table 3; as
+ *        Linux has them, drm_edid.c), one of each where several VICs share it: a display names them by
+ *        the VIC or in a detailed timing of its own
+ */
+inline constexpr Timing CTA_60HZ[] = {
+    // VIC 16, 76
+    {148500, 1920, 2008, 2052, 2200, 1080, 1084, 1089, 1125, FLAG_PHSYNC | FLAG_PVSYNC},
+    // VIC 97, 107
+    {594000, 3840, 4016, 4104, 4400, 2160, 2168, 2178, 2250, FLAG_PHSYNC | FLAG_PVSYNC},
+    // VIC 102
+    {594000, 4096, 4184, 4272, 4400, 2160, 2168, 2178, 2250, FLAG_PHSYNC | FLAG_PVSYNC},
+};
+
+/*!
+ * \brief The timing of 48 Hz (or, with ntsc, 47.952 Hz) made of a 60 Hz one of CTA-861 (CTA_60HZ): the
+ *        same timing at four fifths of the clock (594 MHz gives 475.2); with ntsc, that divided by
+ *        1.001 and rounded to the nearest kHz (474725), as Doubled() does
+ * \param base a mode of exactly 60 Hz; the 59.94 Hz variant is not one
+ */
+inline std::optional<Timing> FourFifths(const Timing& base, bool ntsc)
+{
+  for (const Timing& t : CTA_60HZ)
+  {
+    if (!SameTiming(base, t))
+      continue;
+    Timing made = base;
+    made.clock = base.clock / 5 * 4;
+    if (ntsc)
+      made.clock = static_cast<int>((static_cast<int64_t>(made.clock) * 1000 + 500) / 1001);
+    return made;
+  }
+  return std::nullopt;
+}
+
+//! The two shapes of the mode, by what it is made of
+enum class Shape
+{
+  //! the display's 60 Hz mode at four fifths of its clock: FourFifths()
+  OF_60HZ,
+  //! the display's 24 Hz mode at twice its clock, the 48 Hz mode of CTA-861: Doubled()
+  OF_24HZ,
+};
+
+//! The refresh rate of the mode of the display that a shape is made of
+inline constexpr float BaseRate(Shape shape)
+{
+  return shape == Shape::OF_60HZ ? 60.0f : 24.0f;
+}
+
+//! The timing of 48 Hz (with ntsc, 47.952 Hz) that a mode of the display makes, whichever its shape: a
+//! mode is of 24 Hz or of 60 Hz, so it makes one or none
+inline std::optional<Timing> Made(const Timing& base, bool ntsc)
+{
+  if (const std::optional<Timing> doubled = Doubled(base, ntsc))
+    return doubled;
+  return FourFifths(base, ntsc);
+}
+
+/*!
+ * \brief What the EDID says that a mode it does not announce has to stay inside of
+ *
+ * Of the range limits (the display descriptor 0xFD) only the lowest rates are kept: a mode of the
+ * shape of 60 Hz has fewer lines a second and a lower clock than the 60 Hz mode, which the display
+ * announces, so it is under every highest one that its own modes are under.
+ */
+struct Limits
+{
+  bool hdmi{false}; //!< it has a vendor block of HDMI (else DisplayPort, or DVI: no limit of TMDS)
+  int tmdsKHz{0}; //!< the highest TMDS clock that it says, in kHz
+  bool frl{false}; //!< it takes FRL, which carries more
+  int minHz{0}; //!< the lowest refresh rate of its range limits; 0: it says none
+  int minLineKHz{0}; //!< the lowest line rate of them; 0: it says none
+};
+
+//! ... read from the raw EDID
+inline Limits LimitsOf(const std::vector<uint8_t>& edid)
+{
+  Limits limits;
+  if (edid.size() < 128)
+    return limits;
+  for (std::size_t at = 54; at + 18 <= 126; at += 18)
+  {
+    const uint8_t* d = &edid[at];
+    if (d[0] != 0 || d[1] != 0 || d[2] != 0 || d[3] != 0xFD)
+      continue;
+    // (EDID 1.4: 255 is added to a rate whose flag says so)
+    limits.minHz = d[5] + ((d[4] & 0x03) == 0x03 ? 255 : 0);
+    limits.minLineKHz = d[7] + ((d[4] & 0x0C) == 0x0C ? 255 : 0);
+  }
+  for (std::size_t b = 128; b + 128 <= edid.size(); b += 128)
+  {
+    const uint8_t* e = &edid[b];
+    if (e[0] != 0x02)
+      continue;
+    const unsigned int end = e[2] < 128 ? e[2] : 127;
+    for (unsigned int i = 4; i < end;)
+    {
+      const unsigned int tag = e[i] >> 5;
+      const unsigned int length = e[i] & 31;
+      const uint8_t* d = e + i + 1;
+      if (i + 1 + length > end)
+        break;
+      int tmds = 0;
+      if (tag == 3 && length >= 5 && d[0] == 0x03 && d[1] == 0x0C && d[2] == 0x00)
+      {
+        // (HDMI 1.4b: Max_TMDS_Clock, in steps of 5 MHz; one that says none takes 165 MHz)
+        limits.hdmi = true;
+        tmds = length >= 7 && d[6] != 0 ? d[6] * 5000 : 165000;
+      }
+      else if ((tag == 3 && length >= 7 && d[0] == 0xD8 && d[1] == 0x5D && d[2] == 0xC4) ||
+               (tag == 7 && length >= 7 && d[0] == 0x79))
+      {
+        // (HDMI 2.x: Max_TMDS_Character_Rate, 0 where it is not over 340 MHz; Max_FRL_Rate. In the
+        // vendor block or, the same bytes, in the sink capability data block of HDMI 2.1)
+        limits.hdmi = true;
+        tmds = d[4] * 5000;
+        limits.frl = limits.frl || (d[6] >> 4) != 0;
+      }
+      if (tmds > limits.tmdsKHz)
+        limits.tmdsKHz = tmds;
+      i += 1 + length;
+    }
+  }
+  return limits;
+}
+
+/*!
+ * \brief Whether a mode made of the 60 Hz one is inside what the EDID says; nullptr where it is, else
+ *        why it is not, for the log
+ *
+ * A rate is compared with 1 % to spare (a display that says 48 Hz takes 47.952). A display whose 2160p
+ * at 60 Hz is YCbCr 4:2:0 only has a TMDS clock under that of the mode, which is where it ends.
+ */
+inline const char* WithinLimits(const Timing& made, const Limits& limits)
+{
+  if (made.htotal <= 0 || made.vtotal <= 0)
+    return "it is no mode";
+  if (limits.hdmi && !limits.frl && made.clock > limits.tmdsKHz)
+    return "the display says a lower TMDS clock than that mode needs";
+  const double lineKHz = static_cast<double>(made.clock) / made.htotal;
+  if (lineKHz * 1000.0 / made.vtotal < limits.minHz * 0.99)
+    return "the display says that its refresh rates begin above 48 Hz";
+  if (lineKHz < limits.minLineKHz * 0.99)
+    return "the display says that its line rates begin above the one of that mode";
+  return nullptr;
+}
+
+/*!
  * \brief What a resolution of the mode says it is made of (RESOLUTION_INFO::strDoubledFrom): the
- *        place of the 24 Hz mode among the connector's, its clock, and 1000 or 1001 (48 or
- *        47.952 Hz)
+ *        place of the display's mode among the connector's, its clock (which tells the shape: Made()),
+ *        and 1000 or 1001 (48 or 47.952 Hz)
  */
 inline std::string DoubledFrom(int place, int clock, bool ntsc)
 {
@@ -196,6 +356,18 @@ enum class Answer
   REFUSED,
 };
 
+//! What there is of one shape of the mode for a video, for Decide()
+struct Candidate
+{
+  //! the display has a mode at that size that it is made of (one that the whitelist has, where the
+  //! user has one)
+  bool base{false};
+  //! what the EDID says against it (WithinLimits()); nullptr: nothing
+  const char* limit{nullptr};
+  //! what the display answered for it, for that size and kind
+  Answer answer{Answer::NONE};
+};
+
 //! Kodi's choice for the video and what is known of the display, for Decide()
 struct Query
 {
@@ -203,6 +375,9 @@ struct Query
   bool setting{false};
   float fps{0.0f};
   bool is3D{false};
+  //! ... and the display is told of its 3D in a mode that it announces for it, at the rate of Kodi's
+  //! choice (CWinSystemBase::StereoIsTold()): it switches to 3D by itself there
+  bool told3D{false};
   //! Kodi's choice came from a refresh rate override of advancedsettings.xml, or kept the mode the
   //! display is in as a whole-number multiple (WholeMultiple.h): the user's own rule
   bool byOverride{false};
@@ -214,15 +389,15 @@ struct Query
   //! the display has a mode at the video's rate at that size: it announces it, and Kodi's choice
   //! is its own
   bool announced{false};
-  //! the display has a 24 Hz mode of CTA-861 at that size that Doubled() makes the mode of (one
-  //! that the whitelist has, where the user has one)
-  bool base{false};
+  //! the two shapes of the mode
+  Candidate of60;
+  Candidate of24;
   //! the display is known by its EDID
   bool known{false};
-  //! what it answered for that size and kind
-  Answer answer{Answer::NONE};
-  //! a question is open for another display, size or kind
+  //! a question is open for another display, size, kind or shape
   bool otherAsked{false};
+  //! one shape was refused since this video began: the other is asked with the next one
+  bool justRefused{false};
 };
 
 enum class Verdict
@@ -240,6 +415,8 @@ struct Decision
   Verdict verdict{Verdict::NO};
   //! why, for the log
   const char* why{""};
+  //! which one, for USE and ASK
+  Shape shape{Shape::OF_60HZ};
 };
 
 //! Whether a video gets the 48 Hz mode. With the setting off (its default), nothing else is read.
@@ -249,8 +426,10 @@ inline Decision Decide(const Query& q)
     return {Verdict::NO, "off"};
   if (!Is48(q.fps) && !Is47952(q.fps))
     return {Verdict::NO, "the video is not of 47.952 or 48 fps"};
-  if (q.is3D)
-    return {Verdict::NO, "a 3D video: 3D goes in the modes that the display announces for it"};
+  if (q.is3D && q.told3D)
+    return {Verdict::NO, "a 3D video, and the display switches to 3D by itself in a mode that it "
+                         "announces for it (\"Switch the display to 3D (HDMI)\": \"Automatic, keep "
+                         "2160p\" or \"Off\" leaves that to its remote)"};
   if (q.byOverride)
     return {Verdict::NO, "a refresh rate override of advancedsettings.xml chose the mode"};
   if (q.wholeMultipleKept)
@@ -266,27 +445,45 @@ inline Decision Decide(const Query& q)
   }
   if (q.announced)
     return {Verdict::NO, "the display announces a mode at the video's rate at that size"};
-  if (!q.base)
-    return {Verdict::NO, "the display has no 24 Hz mode of CTA-861 at that size whose 48 Hz mode "
-                         "CTA-861 has (in the whitelist, where there is one)"};
+  if (!q.of60.base && !q.of24.base)
+    return {Verdict::NO, "the display has no 60 Hz mode of CTA-861 at that size, nor a 24 Hz one whose "
+                         "48 Hz mode CTA-861 has (in the whitelist, where there is one)"};
   if (!q.known)
     return {Verdict::NO, "the display is not known by its EDID"};
-  if (q.answer == Answer::REFUSED)
-    return {Verdict::NO, "the display did not keep it (refused, no answer, or the driver did not "
-                         "take it); turn the setting off and on to ask again"};
-  if (q.answer == Answer::KEPT)
-    return {Verdict::USE, "the display kept it"};
+
+  // One that the display kept, then one that it was not asked about, the shape of 60 Hz first each
+  // time: it needs less clock
+  const auto has = [](const Candidate& c, Answer answer) { return c.base && c.answer == answer; };
+  if (has(q.of60, Answer::KEPT))
+    return {Verdict::USE, "the display kept it", Shape::OF_60HZ};
+  if (has(q.of24, Answer::KEPT))
+    return {Verdict::USE, "the display kept it", Shape::OF_24HZ};
+  const bool ask60 = has(q.of60, Answer::NONE) && !q.of60.limit;
+  const bool ask24 = has(q.of24, Answer::NONE) && !q.of24.limit;
+  if (!ask60 && !ask24)
+  {
+    if (has(q.of60, Answer::REFUSED) || has(q.of24, Answer::REFUSED))
+      return {Verdict::NO, "the display did not keep it (refused, no answer, or the driver did not "
+                           "take it); turn the setting off and on to ask again"};
+    return {Verdict::NO, q.of60.base && q.of60.limit ? q.of60.limit : q.of24.limit};
+  }
+  if (q.justRefused)
+    return {Verdict::NO, "one shape of 48 Hz was not kept in this video: the other one is asked with "
+                         "the next video of 47.952 or 48 fps"};
   if (q.otherAsked)
     return {Verdict::NO, "a question about another mode is open"};
-  return {Verdict::ASK, "the first time on this display at this size: it is asked"};
+  return {Verdict::ASK, "the first time on this display at this size: it is asked",
+          ask60 ? Shape::OF_60HZ : Shape::OF_24HZ};
 }
 
 //! The key of an answer: the display (the SHA-256 of its EDID), the size, SDR or HDR (the video
-//! gets the mode with its own signal, which is asked about apart)
-inline std::string KeyOf(const std::string& display, int width, int height, bool hdr)
+//! gets the mode with its own signal, which is asked about apart), and the shape, which the 48 Hz
+//! mode of CTA-861 does not say (the answers kept before there were two)
+inline std::string KeyOf(
+    const std::string& display, int width, int height, bool hdr, Shape shape = Shape::OF_24HZ)
 {
   return display + '/' + std::to_string(width) + 'x' + std::to_string(height) +
-         (hdr ? "/HDR" : "/SDR");
+         (hdr ? "/HDR" : "/SDR") + (shape == Shape::OF_60HZ ? "/of-60-Hz" : "");
 }
 
 /*!

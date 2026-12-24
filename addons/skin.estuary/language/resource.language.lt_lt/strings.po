@@ -4045,23 +4045,11 @@ msgctxt "#57822"
 msgid "Try 48 Hz on this display"
 msgstr "Išbandyti 48 Hz šiame ekrane"
 
-#: system/settings/settings.xml
-#. Hades: help of setting "videoscreen.hadestry48hz" (core #63203)
-msgctxt "#57823"
-msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of the display's own 24 Hz mode (the same timing at twice the clock: the 48 Hz mode of CTA-861), for that video only and in 2D only. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back. Some drivers take only the modes that the display announces (NVIDIA's does): there nothing changes."
-msgstr "Išjungta (numatyta): 47,952 ar 48 kadr./s vaizdo įrašas rodomas režimu, kurį Kodi parenka iš ekrano skelbiamų. Įjungta: kai ekranas tokio dydžio 48 Hz režimo neskelbia, toks vaizdo įrašas gauna režimą, sudarytą iš paties ekrano 24 Hz režimo (ta pati laiko seka dvigubu taktu: CTA-861 48 Hz režimas), tik tam vaizdo įrašui ir tik 2D. Pirmą kartą ekrane, tokio dydžio ir SDR ar HDR vaizdui, Kodi paklausia, ar vaizdas teisingas, o po 15 sekundžių be atsakymo pats grįžta prie savo pasirinkimo; atsakymas šiam ekranui įsimenamas. Išjungus nustatymą visi atsakymai pamirštami: vėl įjungus, klausiama iš naujo. Ne ten, kur Kodi pasirinkimas jau rodo kiekvieną vaizdą po tiek pat kartų, ne su advancedsettings.xml atnaujinimo dažnio nepaisymu ir ne ten, kur vaizdo įrašą groja „Vaizdo įrašas savo dažniu su VRR“; su baltuoju sąrašu tik ten, kur yra to dydžio 24 Hz režimas. Savasis Dolby Vision 48 Hz režimu nesiunčiamas (kaip ir bet kuriuo 48 Hz režimu). Rizika: režimu, kurio ekranas neskelbia, ekranas gali nerodyti jokio vaizdo arba rodyti klaidingą: palaukite 15 sekundžių arba paspauskite Atgal. Kai kurios tvarkyklės priima tik ekrano skelbiamus režimus (NVIDIA tvarkyklė taip daro): ten nieko nekeičiama."
-
 #: xbmc/windowing/Mode48Trial.cpp
 #. Hades: heading of the question of the 48 Hz mode (core #63204)
 msgctxt "#57824"
 msgid "48 Hz"
 msgstr "48 Hz"
-
-#: xbmc/windowing/Mode48Trial.cpp
-#. Hades: text of the question of the 48 Hz mode; {0} is the number of seconds (core #63205)
-msgctxt "#57825"
-msgid "The video is shown in a 48 Hz mode that the display does not announce. Is the picture right? Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
-msgstr "Vaizdo įrašas rodomas 48 Hz režimu, kurio ekranas neskelbia. Ar vaizdas teisingas? Neatsakius Kodi po {0} s grįš prie savo pasirinkimo. Atsakymas šiam ekranui įsimenamas."
 
 #: xbmc/windowing/Mode48Trial.cpp
 #. Hades: "No" button of the question of the 48 Hz mode (core #63206)

@@ -172,13 +172,17 @@ public:
   //! ("Adjust display resolution", windowing/VideoSizeMode.h). Any thread.
   virtual int64_t ResolutionClockKHz(RESOLUTION res) const { return 0; }
   //! \brief Hades: "Try 48 Hz on this display" (windowing/Mode48Trial.h): the resolution of the
-  //! 48 Hz mode (with ntsc, 47.952 Hz) made of the display's own mode of base, a 24 Hz mode of
+  //! 48 Hz mode (with ntsc, 47.952 Hz) made of the display's own mode of base, a 24 or 60 Hz mode of
   //! CTA-861, with what it is made of in strDoubledFrom and no strId; false where none can be
   //! made (by default). Any thread.
   virtual bool DoubledMode(RESOLUTION base, bool ntsc, RESOLUTION_INFO& made) const
   {
     return false;
   }
+  //! \brief Hades: whether a 3D video in a resolution goes out in a mode in which the display is told
+  //! of its 3D, and switches to it by itself, drawn side by side or one above the other
+  //! (STEREO::Told()); false: its halves go out as they are, and it is switched by hand. Any thread.
+  virtual bool StereoIsTold(RESOLUTION res) const { return false; }
   //! \brief Hades: what became of the mode made last that was set (MODE48::OUTCOME_*): not known
   //! yet, on the output, or refused by the driver. Any thread.
   virtual int DoubledModeOutcome() const { return 0; }

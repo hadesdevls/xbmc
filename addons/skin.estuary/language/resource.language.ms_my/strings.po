@@ -4045,23 +4045,11 @@ msgctxt "#57822"
 msgid "Try 48 Hz on this display"
 msgstr "Cuba 48 Hz pada paparan ini"
 
-#: system/settings/settings.xml
-#. Hades: help of setting "videoscreen.hadestry48hz" (core #63203)
-msgctxt "#57823"
-msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of the display's own 24 Hz mode (the same timing at twice the clock: the 48 Hz mode of CTA-861), for that video only and in 2D only. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back. Some drivers take only the modes that the display announces (NVIDIA's does): there nothing changes."
-msgstr "Mati (lalai): video 47.952 atau 48 fps dimainkan dalam mod yang dipilih Kodi daripada mod yang diumumkan paparan. Hidup: apabila paparan tidak mengumumkan mod 48 Hz pada saiz itu, video sedemikian mendapat mod yang dibuat daripada mod 24 Hz paparan itu sendiri (masa yang sama dengan jam dua kali ganda: mod 48 Hz CTA-861), untuk video itu sahaja dan dalam 2D sahaja. Kali pertama pada sesebuah paparan, pada sesuatu saiz dan untuk SDR atau HDR, Kodi bertanya sama ada gambar itu betul, dan kembali kepada pilihannya sendiri selepas 15 saat tanpa jawapan; jawapan itu disimpan untuk paparan tersebut. Mematikan tetapan ini melupakan semua jawapan: apabila dihidupkan semula, ia bertanya semula. Tidak berlaku apabila pilihan Kodi sudah menunjukkan setiap gambar bilangan kali yang sama, mahupun dengan pengatasan kadar segar semula dalam advancedsettings.xml, mahupun apabila \"Video pada kadarnya sendiri dengan VRR\" memainkan video itu; dengan senarai putih, hanya apabila ia mempunyai mod 24 Hz pada saiz itu. Dolby Vision asli tidak dihantar pada 48 Hz (seperti pada mana-mana mod 48 Hz). Risiko: dalam mod yang tidak diumumkannya, paparan mungkin tidak menunjukkan gambar, atau menunjukkan gambar yang salah: tunggu 15 saat, atau tekan Kembali. Sesetengah pemacu hanya menerima mod yang diumumkan paparan (pemacu NVIDIA begitu): di sana tiada apa yang berubah."
-
 #: xbmc/windowing/Mode48Trial.cpp
 #. Hades: heading of the question of the 48 Hz mode (core #63204)
 msgctxt "#57824"
 msgid "48 Hz"
 msgstr "48 Hz"
-
-#: xbmc/windowing/Mode48Trial.cpp
-#. Hades: text of the question of the 48 Hz mode; {0} is the number of seconds (core #63205)
-msgctxt "#57825"
-msgid "The video is shown in a 48 Hz mode that the display does not announce. Is the picture right? Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
-msgstr "Video ditunjukkan dalam mod 48 Hz yang tidak diumumkan paparan. Adakah gambar itu betul? Tanpa jawapan, Kodi kembali kepada pilihannya sendiri dalam {0} saat. Jawapan itu disimpan untuk paparan ini."
 
 #: xbmc/windowing/Mode48Trial.cpp
 #. Hades: "No" button of the question of the 48 Hz mode (core #63206)

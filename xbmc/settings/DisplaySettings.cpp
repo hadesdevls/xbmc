@@ -1058,7 +1058,7 @@ RESOLUTION_INFO& CDisplaySettings::GetResolutionInfo(RESOLUTION resolution)
     return EmptyModifiableResolution;
   }
   // Hades: one made for a video (AddDoubled()), as a copy: it is never changed (a calibration
-  // made in it is not kept; it has the one of the 24 Hz mode that it is made of)
+  // made in it is not kept; it has the one of the mode that it is made of)
   if (IsDoubled(resolution))
   {
     std::unique_lock lock(m_critical);

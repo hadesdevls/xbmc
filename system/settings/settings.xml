@@ -4058,10 +4058,10 @@
           </dependencies>
           <control type="toggle" />
         </setting>
-        <!-- Hades: a 48 Hz mode made of the display's own 24 Hz mode for video of 47.952 or 48 fps,
-             where the display announces none, asked about the first time
+        <!-- Hades: a 48 Hz mode made of the display's own 60 or 24 Hz mode for video of 47.952 or
+             48 fps, where the display announces none, asked about the first time
              (KODI::WINDOWING::MODE48::CMode48) -->
-        <setting id="videoscreen.hadestry48hz" type="boolean" label="63202" help="63203">
+        <setting id="videoscreen.hadestry48hz" type="boolean" label="63202" help="66957">
           <requirement>
             <and>
               <condition>HAVE_GBM</condition>

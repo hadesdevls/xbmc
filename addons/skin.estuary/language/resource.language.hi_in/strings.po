@@ -4057,23 +4057,11 @@ msgctxt "#57822"
 msgid "Try 48 Hz on this display"
 msgstr "इस डिस्प्ले पर 48 Hz आज़माएँ"
 
-#: system/settings/settings.xml
-#. Hades: help of setting "videoscreen.hadestry48hz" (core #63203)
-msgctxt "#57823"
-msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of the display's own 24 Hz mode (the same timing at twice the clock: the 48 Hz mode of CTA-861), for that video only and in 2D only. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back. Some drivers take only the modes that the display announces (NVIDIA's does): there nothing changes."
-msgstr "बंद (डिफ़ॉल्ट): 47.952 या 48 fps का वीडियो उस मोड में चलता है जिसे Kodi उन मोड में से चुनता है जो डिस्प्ले बताता है। चालू: जहाँ डिस्प्ले उस आकार पर कोई 48 Hz मोड नहीं बताता, वहाँ ऐसे वीडियो को डिस्प्ले के अपने 24 Hz मोड से बना एक मोड मिलता है (वही टाइमिंग, दोगुनी क्लॉक पर: CTA-861 का 48 Hz मोड), सिर्फ़ उसी वीडियो के लिए और सिर्फ़ 2D में। किसी डिस्प्ले पर, किसी आकार पर और SDR या HDR के लिए पहली बार, Kodi पूछता है कि क्या तस्वीर ठीक है, और 15 सेकंड तक जवाब न मिलने पर अपने आप अपने चुनाव पर लौट जाता है; जवाब उस डिस्प्ले के लिए याद रखा जाता है। सेटिंग बंद करने पर हर जवाब भुला दिया जाता है: फिर चालू करने पर वह दोबारा पूछता है। वहाँ नहीं, जहाँ Kodi का चुनाव पहले से हर तस्वीर को बराबर बार दिखाता है, न advancedsettings.xml के रिफ़्रेश दर ओवरराइड के साथ, न वहाँ जहाँ \"VRR के साथ वीडियो अपने रेट पर\" वीडियो चलाता है; व्हाइटलिस्ट के साथ, केवल वहाँ जहाँ उसमें उस आकार का 24 Hz मोड हो। नेटिव Dolby Vision 48 Hz पर नहीं भेजा जाता (किसी भी 48 Hz मोड की तरह)। जोखिम: जो मोड डिस्प्ले नहीं बताता उसमें डिस्प्ले पर कोई तस्वीर न दिखे, या गलत दिखे: 15 सेकंड रुकें, या बैक दबाएँ। कुछ ड्राइवर केवल वही मोड लेते हैं जो डिस्प्ले बताता है (NVIDIA का ऐसा ही है): वहाँ कुछ नहीं बदलता।"
-
 #: xbmc/windowing/Mode48Trial.cpp
 #. Hades: heading of the question of the 48 Hz mode (core #63204)
 msgctxt "#57824"
 msgid "48 Hz"
 msgstr "48 Hz"
-
-#: xbmc/windowing/Mode48Trial.cpp
-#. Hades: text of the question of the 48 Hz mode; {0} is the number of seconds (core #63205)
-msgctxt "#57825"
-msgid "The video is shown in a 48 Hz mode that the display does not announce. Is the picture right? Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
-msgstr "वीडियो ऐसे 48 Hz मोड में दिखाया जा रहा है जिसे डिस्प्ले नहीं बताता। क्या तस्वीर ठीक है? जवाब न मिलने पर Kodi {0} सेकंड में अपने चुनाव पर लौट जाएगा। जवाब इस डिस्प्ले के लिए याद रखा जाता है।"
 
 #: xbmc/windowing/Mode48Trial.cpp
 #. Hades: "No" button of the question of the 48 Hz mode (core #63206)

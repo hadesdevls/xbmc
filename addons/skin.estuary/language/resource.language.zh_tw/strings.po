@@ -4045,23 +4045,11 @@ msgctxt "#57822"
 msgid "Try 48 Hz on this display"
 msgstr "在此顯示器上嘗試 48 Hz"
 
-#: system/settings/settings.xml
-#. Hades: help of setting "videoscreen.hadestry48hz" (core #63203)
-msgctxt "#57823"
-msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of the display's own 24 Hz mode (the same timing at twice the clock: the 48 Hz mode of CTA-861), for that video only and in 2D only. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back. Some drivers take only the modes that the display announces (NVIDIA's does): there nothing changes."
-msgstr "關閉（預設）：47.952 或 48 fps 的影片，以 Kodi 在顯示器所宣告的模式中選出的模式播放。開啟：若顯示器沒有宣告該尺寸的 48 Hz 模式，就只為該影片、且只在 2D 下，用顯示器自己的 24 Hz 模式做出一個（時序相同、時脈加倍：即 CTA-861 的 48 Hz 模式）。在每個顯示器上，每種尺寸、每種 SDR 或 HDR 的第一次，Kodi 會詢問畫面是否正常；15 秒內沒有回答，就自動回到 Kodi 自己的選擇；回答會為該顯示器保存。關閉此設定會清除所有回答；再次開啟後會重新詢問。若 Kodi 的選擇本來就讓每張畫面顯示相同次數、advancedsettings.xml 覆寫了更新率，或由「以 VRR 依影片自身頻率播放」播放該影片，則不適用；有白名單時，只有白名單中有該尺寸的 24 Hz 模式才適用。原生 Dolby Vision 不會以 48 Hz 傳送（任何 48 Hz 模式皆然）。風險：在顯示器沒有宣告的模式下，顯示器可能沒有畫面，或畫面不對：請等待 15 秒，或按返回。有些驅動程式只接受顯示器所宣告的模式（NVIDIA 的驅動程式即是如此）：在那裡不會有任何變化。"
-
 #: xbmc/windowing/Mode48Trial.cpp
 #. Hades: heading of the question of the 48 Hz mode (core #63204)
 msgctxt "#57824"
 msgid "48 Hz"
 msgstr "48 Hz"
-
-#: xbmc/windowing/Mode48Trial.cpp
-#. Hades: text of the question of the 48 Hz mode; {0} is the number of seconds (core #63205)
-msgctxt "#57825"
-msgid "The video is shown in a 48 Hz mode that the display does not announce. Is the picture right? Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
-msgstr "影片正以顯示器沒有宣告的 48 Hz 模式顯示。畫面正常嗎？若沒有回答，Kodi 將在 {0} 秒後回到它自己的選擇。回答會為此顯示器保存。"
 
 #: xbmc/windowing/Mode48Trial.cpp
 #. Hades: "No" button of the question of the 48 Hz mode (core #63206)

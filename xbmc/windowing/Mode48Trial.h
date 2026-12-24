@@ -30,6 +30,11 @@ public:
   //! it is known by the SHA-256 of the EDID; empty: not known
   static void SetDisplay(const std::vector<uint8_t>& edid);
 
+  //! Another video begins: a shape of 48 Hz that was refused in the one before leaves the other shape
+  //! to ask about from now on (CVideoPlayer::OpenVideoStream(); not in the same video, whose mode may
+  //! be chosen again in the middle of it)
+  static void NewVideo();
+
   /*!
    * \brief The resolution for a video, at the end of Kodi's choice
    *        (CResolutionUtils::ChooseBestResolution()): res, Kodi's choice, or the 48 Hz mode made for
@@ -43,6 +48,8 @@ public:
    *        the 48 Hz mode that it gets without it, so that Dolby Vision never changes the cadence;
    *        Kodi's choice goes on from it while the display is in the mode made
    *        (CDisplaySettings::DoubledStart())
+   * \param is3D a 3D video: only where the display is told of no 3D for it (CWinSystemBase::
+   *        StereoIsTold()), as its two halves go out as they are in the mode made
    * \param nativeDV the video is for native Dolby Vision output (said in the log)
    * \param hdr the video goes out with an HDR signal, or may (not known to be SDR)
    * \param byOverride a refresh rate override of advancedsettings.xml chose res

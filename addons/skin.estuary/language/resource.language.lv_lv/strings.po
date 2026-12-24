@@ -4049,23 +4049,11 @@ msgctxt "#57822"
 msgid "Try 48 Hz on this display"
 msgstr "Izmēģināt 48 Hz uz šī ekrāna"
 
-#: system/settings/settings.xml
-#. Hades: help of setting "videoscreen.hadestry48hz" (core #63203)
-msgctxt "#57823"
-msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of the display's own 24 Hz mode (the same timing at twice the clock: the 48 Hz mode of CTA-861), for that video only and in 2D only. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back. Some drivers take only the modes that the display announces (NVIDIA's does): there nothing changes."
-msgstr "Izslēgts (noklusējums): video ar 47,952 vai 48 kadriem/s tiek atskaņots režīmā, ko Kodi izvēlas no tiem, kurus ekrāns norāda. Ieslēgts: ja ekrāns šādā izmērā nenorāda 48 Hz režīmu, šāds video saņem režīmu, kas veidots no paša ekrāna 24 Hz režīma (tā pati laika shēma ar divreiz ātrāku pulksteni: CTA-861 48 Hz režīms), tikai šim video un tikai 2D. Pirmo reizi uz ekrāna, šādā izmērā un SDR vai HDR attēlam Kodi jautā, vai attēls ir pareizs, un pēc 15 sekundēm bez atbildes pats atgriežas pie savas izvēles; atbilde tiek saglabāta šim ekrānam. Izslēdzot iestatījumu, visas atbildes tiek aizmirstas: ieslēdzot atkal, tas jautā no jauna. Ne tur, kur Kodi izvēle jau rāda katru attēlu vienādu reižu skaitu, ne ar atsvaidzes frekvences aizstāšanu advancedsettings.xml, ne tur, kur video atskaņo „Video ar savu biežumu ar VRR“; ar balto sarakstu tikai tur, kur tam ir šī izmēra 24 Hz režīms. Dolby Vision dabiskajā veidā 48 Hz netiek sūtīts (kā nevienā 48 Hz režīmā). Risks: režīmā, ko ekrāns nenorāda, ekrāns var nerādīt nekādu attēlu vai rādīt nepareizu: pagaidiet 15 sekundes vai nospiediet Atpakaļ. Daži draiveri ņem tikai tos režīmus, ko ekrāns norāda (NVIDIA draiveris tā dara): tur nekas nemainās."
-
 #: xbmc/windowing/Mode48Trial.cpp
 #. Hades: heading of the question of the 48 Hz mode (core #63204)
 msgctxt "#57824"
 msgid "48 Hz"
 msgstr "48 Hz"
-
-#: xbmc/windowing/Mode48Trial.cpp
-#. Hades: text of the question of the 48 Hz mode; {0} is the number of seconds (core #63205)
-msgctxt "#57825"
-msgid "The video is shown in a 48 Hz mode that the display does not announce. Is the picture right? Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
-msgstr "Video tiek rādīts 48 Hz režīmā, ko ekrāns nenorāda. Vai attēls ir pareizs? Bez atbildes Kodi pēc {0} s atgriezīsies pie savas izvēles. Atbilde tiek saglabāta šim ekrānam."
 
 #: xbmc/windowing/Mode48Trial.cpp
 #. Hades: "No" button of the question of the 48 Hz mode (core #63206)

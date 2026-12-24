@@ -323,9 +323,10 @@ RESOLUTION CResolutionUtils::ChooseBestResolution(float fps,
     }
   }
 
-  // Hades: "Try 48 Hz on this display" (expert, off by default): for a video of 47.952 or 48 fps
-  // in 2D, a 48 Hz mode made of the display's own 24 Hz mode in place of Kodi's whole choice,
-  // where the display announces none (windowing/Mode48Trial.h). Off, res as it is. Never where
+  // Hades: "Try 48 Hz on this display" (expert, off by default): for a video of 47.952 or 48 fps,
+  // in 2D or in 3D that the display is not told of, a 48 Hz mode made of the display's own 60 Hz or
+  // 24 Hz mode in place of Kodi's whole choice, where the display announces none
+  // (windowing/Mode48Trial.h). Off, res as it is. Never where
   // VRR took the video (above), nor in place of a mode kept as a whole-number multiple or chosen
   // by an override. Native Dolby Vision goes in no 48 Hz mode (DVBRIDGE::IsTransportMode()), as
   // in one that the display announces: such a video is decided in the mode that it gets without

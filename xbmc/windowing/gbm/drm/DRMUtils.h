@@ -137,11 +137,14 @@ public:
   void ReselectMode(const drmModeModeInfo* mode);
   /*!
    * \brief Hades: the resolution of the 48 Hz mode (with ntsc, 47.952 Hz) made of the mode at a
-   *        place of the connector, a 24 Hz mode of CTA-861 ("Try 48 Hz on this display",
+   *        place of the connector, a 24 or 60 Hz mode of CTA-861 ("Try 48 Hz on this display",
    *        windowing/Mode48.h): its strDoubledFrom says what SetMode() makes it of again, and it
    *        has no strId. False where the mode at that place makes none. Any thread.
    */
   bool DoubledModeInfo(int place, bool ntsc, RESOLUTION_INFO& info);
+  //! Hades: ... the mode itself of such a resolution, made again of the mode of the connector that it
+  //! was made of; false where that is no longer at its place. On the thread that sets modes.
+  bool DoubledModeOf(const RESOLUTION_INFO& res, drmModeModeInfo& made) const;
   //! Hades: what became of the 48 Hz mode that SetMode() selected last (MODE48::OUTCOME_*).
   //! Any thread.
   int DoubledModeOutcome() const { return m_doubledOutcome.load(std::memory_order_acquire); }

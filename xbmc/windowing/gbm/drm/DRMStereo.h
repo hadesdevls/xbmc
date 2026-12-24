@@ -488,6 +488,15 @@ inline Choice Choose(std::span<const Offer> offers,
   return DETAIL::ChooseAtRate(offers, own, 2.0 * own.refresh, arrangement, allowed);
 }
 
+//! Hades: whether the display is told of a 3D picture in the mode that Kodi chose, or in the one that
+//! Choose() takes for it, drawn either way (a mode made for a video, "Try 48 Hz on this display", is
+//! told of none)
+inline bool Told(std::span<const Offer> offers, int base, const Allowed& allowed)
+{
+  return Choose(offers, base, Arrangement::SIDE_BY_SIDE, allowed).layout != Layout::NONE ||
+         Choose(offers, base, Arrangement::TOP_AND_BOTTOM, allowed).layout != Layout::NONE;
+}
+
 /*!
  * \brief Hades: the 2D mode for side by side with each eye whole, for a mode of the display: twice as
  * wide, as tall, at its refresh rate and as progressive as it, and a frame that holds two whole
@@ -1006,6 +1015,31 @@ inline bool FormatNamed(const Mode& mode, bool aviCtaVic)
 inline bool DriverTells(const Mode& mode, bool plain, bool aviCtaVic)
 {
   return !plain || !FormatNamed(mode, aviCtaVic);
+}
+
+/*!
+ * \brief Hades: the half layouts that the HDMI vendor InfoFrame from Kodi tells of in the 2D modes of
+ *        the display, for the timings that its EDID says it takes in that layout, where the driver
+ *        lists no mode for it
+ * \param offers Offers() of modes
+ * \param aviCtaVic the connector has NVIDIA_3D_AVI_CTA_VIC (FormatNamed())
+ */
+inline void AddInfoFrameOffers(std::vector<Offer>& offers,
+                               std::span<const Mode> modes,
+                               const Edid3D& edid,
+                               bool aviCtaVic)
+{
+  for (Offer& offer : offers)
+  {
+    if (offer.base < 0 || static_cast<std::size_t>(offer.base) >= modes.size())
+      continue;
+    const Mode& mode = modes[static_cast<std::size_t>(offer.base)];
+    const uint8_t vic = FormatNamed(mode, aviCtaVic) ? VicOf(mode) : uint8_t{0};
+    offer.infoFrameTopAndBottom =
+        offer.topAndBottom < 0 && Supports(edid, vic, Layout::TOP_AND_BOTTOM);
+    offer.infoFrameSideBySide =
+        offer.sideBySide < 0 && Supports(edid, vic, Layout::SIDE_BY_SIDE_HALF);
+  }
 }
 
 /*!

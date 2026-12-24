@@ -369,6 +369,7 @@ public:
   void ForgetVideoAtOwnRate() override;
   int64_t ResolutionClockKHz(RESOLUTION res) const override;
   bool DoubledMode(RESOLUTION base, bool ntsc, RESOLUTION_INFO& made) const override;
+  bool StereoIsTold(RESOLUTION res) const override;
   int DoubledModeOutcome() const override;
   KODI::WINDOWING::VIDEO_SIZE::VrrLink VideoModeLink() const override;
   std::string ScreenModeFor(const std::string& setting) override;
@@ -1560,6 +1561,17 @@ private:
                        STEREO::Allowed& allowed,
                        const char*& reason,
                        bool drawing) const;
+  //! Hades: whether the driver takes the HDMI vendor InfoFrame of a half layout from Kodi
+  //! (nvidia-drm), in every mode or in none of 2160p at 24 to 30 Hz (STEREO::FormatNamed())
+  enum class StereoInfoFrame
+  {
+    NONE,
+    NOT_2160P_30HZ,
+    ALL_FORMATS,
+  };
+  //! ... asked of the connector, by the thread that draws only; kept for the others
+  StereoInfoFrame LookAtStereoInfoFrame() const;
+  mutable std::atomic<StereoInfoFrame> m_stereoInfoFrameTells{StereoInfoFrame::NONE};
   //! Hades: the 2D modes of the display, for the outputs of 3D that are 2D modes (interlaced, side by
   //! side with each eye whole: STEREO::OwnSizeMode(), STEREO::WholeEyesMode()), with what the
   //! whitelist allows; whatever "Switch the display to 3D (HDMI)" says, which is about the 3D modes

@@ -600,6 +600,8 @@ void CWinSystemGbm::MakeResolutions(const RESOLUTION_INFO* desktop)
       declared = STEREO::DeclaredLayouts(m_stereoModes);
       edidDeclares = STEREO::EdidLayouts(m_stereoEdid);
     }
+    // (kept for the threads that ask: StereoIsTold())
+    LookAtStereoInfoFrame();
     // (2160p at 24 to 30 Hz: STEREO::FormatNamed())
     const bool aviCtaVic = m_DRM->GetConnector() &&
                            m_DRM->GetConnector()->SupportsProperty(STEREO::NVIDIA_3D_AVI_CTA_VIC);
@@ -1188,10 +1190,24 @@ bool CWinSystemGbm::GetStereoOffers(std::vector<STEREO::Offer>& offers,
   // question of another thread, which is about frame packing.)
   // (Hades: an HDMI connector, or a dual-mode DisplayPort one that the card drives as HDMI now,
   // NVIDIA_DUAL_MODE::DrivenAsHdmi(): nvidia-drm takes the vendor InfoFrame there too)
-  CDRMConnector* connector = m_DRM->GetConnector();
+  const StereoInfoFrame infoFrame = drawing ? LookAtStereoInfoFrame() : StereoInfoFrame::NONE;
+  // (in a mode that HDMI has a format number of its own for, 2160p at 24 to 30 Hz, only where
+  // the driver names its format by its CTA-861 number next to the layout, STEREO::FormatNamed():
+  // a 3D layout is told only with that number in the AVI InfoFrame, as the kernel does for a mode
+  // with a 3D layout, drm_mode_hdmi_vic(). The commit leaves such a mode untold elsewhere as
+  // well, NextInfoFrameStep(): driverTells.)
+  if (infoFrame != StereoInfoFrame::NONE && allowed.infoFrame && edid.read)
+    STEREO::AddInfoFrameOffers(offers, modes, edid, infoFrame == StereoInfoFrame::ALL_FORMATS);
+  return true;
+}
+
+CWinSystemGbm::StereoInfoFrame CWinSystemGbm::LookAtStereoInfoFrame() const
+{
+  CDRMConnector* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+  if (!connector)
+    return StereoInfoFrame::NONE;
   std::optional<uint64_t> dualModeTmds;
-  if (drawing && connector->GetType() == "DP" &&
-      connector->SupportsProperty(NVIDIA_DUAL_MODE::PROPERTY))
+  if (connector->GetType() == "DP" && connector->SupportsProperty(NVIDIA_DUAL_MODE::PROPERTY))
   {
     // (from the kernel, which writes it when it looks at the display: once after each such look,
     // CDetectedProperty, as the handover reads it)
@@ -1199,28 +1215,33 @@ bool CWinSystemGbm::GetStereoOffers(std::vector<STEREO::Offer>& offers,
     dualModeTmds = kept.Get(connector->GetId(), [connector]
                             { return connector->ReadPropertyValue(NVIDIA_DUAL_MODE::PROPERTY); });
   }
-  if (drawing && allowed.infoFrame && edid.read &&
-      NVIDIA_DUAL_MODE::DrivenAsHdmi(connector->GetType(), dualModeTmds) &&
+  StereoInfoFrame told = StereoInfoFrame::NONE;
+  if (NVIDIA_DUAL_MODE::DrivenAsHdmi(connector->GetType(), dualModeTmds) &&
       connector->SupportsProperty("NV_HDMI_VSIF_METADATA"))
+    told = connector->SupportsProperty(STEREO::NVIDIA_3D_AVI_CTA_VIC)
+               ? StereoInfoFrame::ALL_FORMATS
+               : StereoInfoFrame::NOT_2160P_30HZ;
+  m_stereoInfoFrameTells = told;
+  return told;
+}
+
+bool CWinSystemGbm::StereoIsTold(RESOLUTION res) const
+{
+  const RESOLUTION_INFO entry = CDisplaySettings::GetInstance().GetResolutionInfo(res);
+  std::vector<STEREO::Offer> offers;
+  STEREO::Allowed allowed;
+  const char* reason = nullptr;
+  if (entry.strId.empty() || !GetStereoOffers(offers, allowed, reason, false))
+    return false;
+  if (const StereoInfoFrame infoFrame = m_stereoInfoFrameTells;
+      infoFrame != StereoInfoFrame::NONE && allowed.infoFrame)
   {
-    // (in a mode that HDMI has a format number of its own for, 2160p at 24 to 30 Hz, only where
-    // the driver names its format by its CTA-861 number next to the layout, STEREO::FormatNamed():
-    // a 3D layout is told only with that number in the AVI InfoFrame, as the kernel does for a mode
-    // with a 3D layout, drm_mode_hdmi_vic(). The commit leaves such a mode untold elsewhere as
-    // well, NextInfoFrameStep(): driverTells.)
-    const bool aviCtaVic = connector->SupportsProperty(STEREO::NVIDIA_3D_AVI_CTA_VIC);
-    for (STEREO::Offer& offer : offers)
-    {
-      const uint8_t vic = STEREO::FormatNamed(modes[offer.base], aviCtaVic)
-                              ? STEREO::VicOf(modes[offer.base])
-                              : uint8_t{0};
-      offer.infoFrameTopAndBottom =
-          offer.topAndBottom < 0 && STEREO::Supports(edid, vic, STEREO::Layout::TOP_AND_BOTTOM);
-      offer.infoFrameSideBySide =
-          offer.sideBySide < 0 && STEREO::Supports(edid, vic, STEREO::Layout::SIDE_BY_SIDE_HALF);
-    }
+    std::unique_lock lock(m_infoLock);
+    if (m_stereoEdid.read)
+      STEREO::AddInfoFrameOffers(offers, m_stereoModes, m_stereoEdid,
+                                 infoFrame == StereoInfoFrame::ALL_FORMATS);
   }
-  return true;
+  return STEREO::Told(offers, std::atoi(entry.strId.c_str()), allowed);
 }
 
 void CWinSystemGbm::MarkWhitelisted(std::vector<STEREO::Offer>& offers)
@@ -1358,6 +1379,12 @@ bool CWinSystemGbm::GetStereoOutputMode(RESOLUTION res,
   // The mode of the connector behind the resolution (CDRMUtils::GetModes() puts its index in
   // strId). A resolution without one is no mode of this output.
   const RESOLUTION_INFO entry = CDisplaySettings::GetInstance().GetResolutionInfo(res);
+  if (!entry.strDoubledFrom.empty())
+    TellStereoOutput(StringUtils::Format(
+        "none for {}, the 48 Hz mode made for this video (\"Try 48 Hz on this display\"): the display "
+        "announces no 3D there. The two halves go out as they are, each picture once, and the "
+        "display is switched to 3D by hand",
+        entry.strMode));
   if (entry.strId.empty())
     return false;
   const int base = std::atoi(entry.strId.c_str());
@@ -2006,6 +2033,12 @@ bool CWinSystemGbm::SetStereoModeInPlace(RESOLUTION_INFO& res)
   const drmModeModeInfo* mode = connector && index >= 0 && index < connector->GetModesCount()
                                     ? connector->GetModeForIndex(index)
                                     : nullptr;
+  // (a 48 Hz mode made for the video, "Try 48 Hz on this display", has no place among them: it is made
+  // again, to be compared. Without it, the mode that the display is in was set once more each time
+  // the eyes were drawn another way in it.)
+  drmModeModeInfo made;
+  if (!mode && selected && !res.strDoubledFrom.empty() && m_DRM->DoubledModeOf(res, made))
+    mode = &made;
   auto& gfx = GetGfxContext();
   const RenderStereoMode drawn = gfx.GetStereoMode();
   const bool split = IsSplitStereoMode(drawn) && gfx.GetNextStereoMode() == drawn;
@@ -4414,6 +4447,11 @@ bool CWinSystemGbm::OtherTiming(const RESOLUTION_INFO& res) const
 {
   const CDRMConnector* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
   const drmModeModeInfo* now = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
+  // (a 48 Hz mode made for the video, "Try 48 Hz on this display", has no place among the modes of
+  // the connector: it goes out with the HDR signalling of its video as any other mode does)
+  if (drmModeModeInfo made; now && !res.strDoubledFrom.empty())
+    return m_DRM->DoubledModeOf(res, made) &&
+           !CCommittedMode<drmModeModeInfo>::SameTiming(made, *now);
   const int index = std::atoi(res.strId.c_str());
   if (!connector || !now || res.strId.empty() || index < 0 || index >= connector->GetModesCount())
     return false;
@@ -4512,6 +4550,11 @@ bool CWinSystemGbm::OtherThanOnOutput(const RESOLUTION_INFO& res) const
   const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   const CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
   const int index = std::atoi(res.strId.c_str());
+  // (Hades: as OtherTiming())
+  if (drmModeModeInfo made; connector && !res.strDoubledFrom.empty())
+    return drm->DoubledModeOf(res, made) &&
+           CCommittedMode<drmModeModeInfo>::Differs(made, drm->ModeOnOutput(),
+                                                    drm->GetSelectedMode());
   if (!connector || res.strId.empty() || index < 0 || index >= connector->GetModesCount())
     return false;
   return CCommittedMode<drmModeModeInfo>::Differs(*connector->GetModeForIndex(index),
@@ -7084,7 +7127,7 @@ int64_t CWinSystemGbm::ResolutionClockKHz(RESOLUTION res) const
 
 bool CWinSystemGbm::DoubledMode(RESOLUTION base, bool ntsc, RESOLUTION_INFO& made) const
 {
-  // (the 24 Hz mode is the one at the place its strId says among the connector's, as
+  // (the mode it is made of is the one at the place its strId says among the connector's, as
   // ResolutionClockKHz() reads it)
   if (!m_DRM || base < RES_DESKTOP || CDisplaySettings::IsDoubled(base))
     return false;
@@ -7099,7 +7142,7 @@ bool CWinSystemGbm::DoubledMode(RESOLUTION base, bool ntsc, RESOLUTION_INFO& mad
   if (!m_DRM->DoubledModeInfo(static_cast<int>(place), ntsc, mode) ||
       mode.iScreenWidth != info.iScreenWidth || mode.iScreenHeight != info.iScreenHeight)
     return false;
-  // The resolution of the 24 Hz mode (its calibration, its size for the GUI), at the rate of the
+  // The resolution of that mode (its calibration, its size for the GUI), at the rate of the
   // mode made of it, which is in no list
   made = info;
   made.fRefreshRate = mode.fRefreshRate;

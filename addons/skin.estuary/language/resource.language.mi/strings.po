@@ -4057,23 +4057,11 @@ msgctxt "#57822"
 msgid "Try 48 Hz on this display"
 msgstr "Tāmata te 48 Hz i konei"
 
-#: system/settings/settings.xml
-#. Hades: help of setting "videoscreen.hadestry48hz" (core #63203)
-msgctxt "#57823"
-msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of the display's own 24 Hz mode (the same timing at twice the clock: the 48 Hz mode of CTA-861), for that video only and in 2D only. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back. Some drivers take only the modes that the display announces (NVIDIA's does): there nothing changes."
-msgstr "Weto (te taunoa): ka purei te ataata 47.952, 48 fps rānei i te aratau e kōwhiri ai a Kodi i roto i ērā e kī ana te whakaaturanga. Kua whakahohea: ina kāore te whakaaturanga e kī i tētahi aratau 48 Hz i taua rahi, ka whiwhi taua ataata i tētahi aratau i hangaia mai i te aratau 24 Hz o te whakaaturanga ake (te wā ōrite i te tākaro e rua nei te tere: te aratau 48 Hz o CTA-861), mō taua ataata anake, ā, i te 2D anake. I te wā tuatahi i runga i tētahi whakaaturanga, i tētahi rahi, mō SDR, HDR rānei, ka pātai a Kodi mēnā e tika ana te pikitia, ā, ka hoki mōna ake ki tāna ake kōwhiri i muri i te 15 hēkona kāore he whakautu; ka tiakina te whakautu mō taua whakaaturanga. Mā te whakaweto i te tautuhinga nei ka warewaretia ngā whakautu katoa: ina whakahohea anō, ka pātai anō. Kāore e whai pānga ina whakaatu kē tā Kodi kōwhiri i ia pikitia i te tini ōrite o ngā wā, kāore hoki ina he whakakāhoretanga tere whakahōu i te advancedsettings.xml, kāore hoki ina purei \"Ataata i tōna ake tere me te VRR\" i te ataata; me tētahi rārangi whakaaetanga, i hea anake he aratau 24 Hz o taua rahi. Kāore te Dolby Vision taketake e tukuna i te 48 Hz (pērā i ia aratau 48 Hz). Tūraru: i tētahi aratau kāore ia e kī, tērā pea kāore te whakaaturanga e whakaatu i tētahi pikitia, he hē rānei te pikitia: tatari 15 hēkona, pēhia rānei a Hoki. E whakaae ana ētahi kaiwhakahaere kāri ki ngā aratau anake e kī ana te whakaaturanga (pērā i tō NVIDIA): ki reira kāore he mea e rerekē."
-
 #: xbmc/windowing/Mode48Trial.cpp
 #. Hades: heading of the question of the 48 Hz mode (core #63204)
 msgctxt "#57824"
 msgid "48 Hz"
 msgstr "48 Hz"
-
-#: xbmc/windowing/Mode48Trial.cpp
-#. Hades: text of the question of the 48 Hz mode; {0} is the number of seconds (core #63205)
-msgctxt "#57825"
-msgid "The video is shown in a 48 Hz mode that the display does not announce. Is the picture right? Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
-msgstr "Kei te whakaatuhia te ataata i tētahi aratau 48 Hz kāore te whakaaturanga e kī. E tika ana te pikitia? Mēnā kāore he whakautu, ka hoki a Kodi ki tāna ake kōwhiri i roto i te {0} hēkona. Ka tiakina te whakautu mō tēnei whakaaturanga."
 
 #: xbmc/windowing/Mode48Trial.cpp
 #. Hades: "No" button of the question of the 48 Hz mode (core #63206)
