@@ -26,6 +26,7 @@ public:
   void DoRender() override;
 
 protected:
+  void UpdateResolutions(bool opening);
   unsigned int FindCurrentResolution();
   void NextControl();
   void ResetControls();
