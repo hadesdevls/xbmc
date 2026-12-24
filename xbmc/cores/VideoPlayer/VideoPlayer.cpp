@@ -946,10 +946,14 @@ bool CVideoPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &options
   m_bCloseRequest = false;
   m_renderManager.PreInit();
 
+  // Hades: what the start says, taken before the thread starts: the thread writes m_item
+  // (SetMimeTypeForInternetFile(), Process())
+  const CFileItem started{m_item};
+
   Create();
   m_messenger.Init();
 
-  m_callback.OnPlayBackStarted(m_item);
+  m_callback.OnPlayBackStartedOf(options.openId, started);
 
   return true;
 }
@@ -4237,13 +4241,15 @@ void CVideoPlayer::OnExit()
 
   bool error = m_error;
   bool close = m_bCloseRequest;
+  // Hades: of this open (IPlayerCallback::OnPlayBack...Of())
+  const unsigned int openId = m_playerOptions.openId;
   m_outboundEvents->Submit([=]() {
     if (close)
-      cb->OnPlayBackStopped();
+      cb->OnPlayBackStoppedOf(openId);
     else if (error)
-      cb->OnPlayBackError();
+      cb->OnPlayBackErrorOf(openId);
     else
-      cb->OnPlayBackEnded();
+      cb->OnPlayBackEndedOf(openId);
   });
 }
 
@@ -4311,9 +4317,10 @@ void CVideoPlayer::HandleMessages()
 
       m_processInfo->SetPlayTimes(0,0,0,0);
 
-      m_outboundEvents->Submit([this]() {
-        m_callback.OnPlayBackStarted(m_item);
-      });
+      // Hades: the item as it is now, and its open: this thread changes m_item while the
+      // notification waits (the next file asked for)
+      m_outboundEvents->Submit([cb, started = m_item, openId = m_playerOptions.openId]()
+                               { cb->OnPlayBackStartedOf(openId, started); });
 
       FlushBuffers(DVD_NOPTS_VALUE, true, true);
       m_renderManager.Flush(false, false);
@@ -5123,9 +5130,8 @@ void CVideoPlayer::SignalStreamsReady()
 
   IPlayerCallback *cb = &m_callback;
   CFileItem fileItem = m_item;
-  m_outboundEvents->Submit([=]() {
-    cb->OnAVStarted(fileItem);
-  });
+  const unsigned int openId = m_playerOptions.openId; // (Hades)
+  m_outboundEvents->Submit([=]() { cb->OnAVStartedOf(openId, fileItem); });
   m_State.streamsReady = true;
 }
 
