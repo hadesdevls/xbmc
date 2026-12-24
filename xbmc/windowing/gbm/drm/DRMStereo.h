@@ -789,6 +789,52 @@ constexpr InfoFramePayload NoLayoutInfoFrame()
   return {4, {0x03, 0x0C, 0x00, 0x00}};
 }
 
+//! What is done about the HDMI vendor InfoFrame that a driver takes from its user, with the
+//! commit of a mode
+enum class InfoFrameStep
+{
+  LEAVE, //!< nothing is given or taken: what the driver has from here, if anything, stays
+  GIVE_LAYOUT, //!< the driver is given the InfoFrame of the half layout that is wanted
+  GIVE_NO_LAYOUT, //!< the driver is given the InfoFrame that says "no 3D"
+  TAKE_AWAY, //!< the property is emptied
+};
+
+/*!
+ * \brief What is done about that InfoFrame with the commit of a mode
+ * \param held the half layout whose InfoFrame the driver has from here; none: it has none of a
+ *        layout
+ * \param holdsNoLayout the driver has the InfoFrame that says "no 3D" from here (and none of a
+ *        layout)
+ * \param wanted the half layout that the display is to be told of with this mode; none: none
+ * \param driverTells the driver sends a vendor InfoFrame of its own for this mode, which one
+ *        from here would be sent in place of: a mode with a 3D layout, or one that HDMI has a
+ *        format number of its own for (HasHdmiVic())
+ * \param noLayoutRefused the driver did not take the InfoFrame that says "no 3D" before
+ *
+ * - A layout is told from here only in a mode for which the driver tells nothing itself.
+ * - The InfoFrame of a layout that is no longer wanted never stays. Its place is taken by the
+ *   one that says "no 3D", so that the display is told that the layout ended; where the driver
+ *   tells the display itself, or did not take that InfoFrame before, the property is emptied.
+ * - The one that says "no 3D" stays in the modes that follow, until a layout is wanted again
+ *   or a mode comes for which the driver tells the display itself.
+ * - Where the driver has nothing from here and no layout is wanted, nothing is touched.
+ */
+constexpr InfoFrameStep NextInfoFrameStep(
+    Layout held, bool holdsNoLayout, Layout wanted, bool driverTells, bool noLayoutRefused)
+{
+  if (driverTells || HalfLayoutInfoFrame(wanted).size == 0)
+    wanted = Layout::NONE;
+
+  if (wanted != Layout::NONE)
+    return !holdsNoLayout && wanted == held ? InfoFrameStep::LEAVE : InfoFrameStep::GIVE_LAYOUT;
+  if (holdsNoLayout)
+    return driverTells ? InfoFrameStep::TAKE_AWAY : InfoFrameStep::LEAVE;
+  if (HalfLayoutInfoFrame(held).size == 0)
+    return InfoFrameStep::LEAVE;
+  return driverTells || noLayoutRefused ? InfoFrameStep::TAKE_AWAY
+                                        : InfoFrameStep::GIVE_NO_LAYOUT;
+}
+
 } // namespace STEREO
 } // namespace GBM
 } // namespace WINDOWING
