@@ -2679,8 +2679,8 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
       // GPU had)
       if (m_guiFbo.BeginRender())
       {
-        glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
-        glClear(GL_COLOR_BUFFER_BIT);
+        // (Hades: all of it, the right eye of a 3D output too: ClearWhole())
+        ClearWhole(width, height, 0.0f, 0.0f, 0.0f, 0.0f);
         m_guiFbo.EndRender();
         m_guiFboClean = true;
       }
@@ -2735,10 +2735,11 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
     return false;
 
   // Clear only when the FBO holds stale content; idle frames are already clean.
+  // (Hades: all of it, whatever viewport and scissor box the frame before left: in a 3D output
+  // those of the left eye's place, and the right eye of the FBO was never cleared: ClearWhole())
   if (!m_guiFboClean)
   {
-    glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
-    glClear(GL_COLOR_BUFFER_BIT);
+    ClearWhole(width, height, 0.0f, 0.0f, 0.0f, 0.0f);
     m_guiFboClean = true;
   }
 
