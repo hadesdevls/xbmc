@@ -12,9 +12,11 @@
 #define DVBRIDGE_PLACEBO_H
 #include <stdbool.h>
 #include <stddef.h>
+#include <string.h>
 #include <libplacebo/colorspace.h>
 #include <libplacebo/shaders/colorspace.h>
 #include "dvbridge_core.h"
+#include "dvbridge_shape.h"
 #include "dvbridge_trims.h"
 #include "dvbridge_gl_pack.h" /* (Hades: dvbridge_brighter_start_step(); no GL in it) */
 
@@ -252,6 +254,14 @@ struct dvbridge_hdr10_mapping {
      * of the highlights that the curve compresses, 0 to DVBRIDGE_HDR10_DETAIL_MAX. 0 where nothing sets it: none,
      * as before, bit for bit. */
     float highlight_detail;
+    /* Hades: the curve of the mapping touched up by hand (dvbridge_shape.h). All zero where nothing sets it: as
+     * before, bit for bit. */
+    struct dvbridge_shape shape;
+    /* Hades: the primaries that the user measured of the display (CIE 1931 xy of red, green, blue and white), of an SDR
+     * target: what the display shows of its container. Of an HDR10 target they are DVBRIDGE_HDR10_GAMUT_CUSTOM and
+     * target_xy. false where nothing sets it: the display shows all of the container, as before, bit for bit. */
+    bool sdr_own;
+    float sdr_xy[8];
 };
 /* Hades: dvbridge_hdr10_mapping::expand */
 enum {
@@ -299,7 +309,8 @@ static inline bool dvbridge_hdr10_mapping_same(const struct dvbridge_hdr10_mappi
         a->target != b->target || a->source_known != b->source_known || a->black != b->black ||
         a->gamma22 != b->gamma22 || a->gamma != b->gamma || a->trims != b->trims ||
         a->trims_off != b->trims_off || a->expand != b->expand || a->brightness != b->brightness ||
-        a->highlight_detail != b->highlight_detail)
+        a->highlight_detail != b->highlight_detail || a->sdr_own != b->sdr_own ||
+        memcmp(&a->shape, &b->shape, sizeof(a->shape)))
         return false;
     /* (the shape of brighter than mastered, by its steps, where it is on) */
     if ((a->expand == DVBRIDGE_EXPAND_HIGHLIGHTS || a->expand == DVBRIDGE_EXPAND_MIDTONES) &&
@@ -308,7 +319,8 @@ static inline bool dvbridge_hdr10_mapping_same(const struct dvbridge_hdr10_mappi
         return false;
     for (int i = 0; i < 8; ++i)
         if ((a->source_known && a->source_xy[i] != b->source_xy[i]) ||
-            (a->gamut == DVBRIDGE_HDR10_GAMUT_CUSTOM && a->target_xy[i] != b->target_xy[i]))
+            (a->gamut == DVBRIDGE_HDR10_GAMUT_CUSTOM && a->target_xy[i] != b->target_xy[i]) ||
+            (a->sdr_own && a->sdr_xy[i] != b->sdr_xy[i]))
             return false;
     return true;
 }
@@ -446,6 +458,14 @@ enum dvbridge_ll_gamut {
  * the least) */
 #define DVBRIDGE_LL_MIN_AREA 0.40f
 enum dvbridge_ll_gamut dvbridge_ll_gamut_of(const float given[6], float out[6], const char **why);
+/* Hades: the primaries that the user measured of the display (red, green, blue and white, CIE 1931 xy) taken into the
+ * mapping: no colour that it maps goes outside of them. Of an HDR10 target they are its gamut, as the primaries of a
+ * Dolby VSVDB are (dvbridge_ll_gamut_of()); of an SDR one, the part of its container that the display shows (nothing
+ * changes for a display that shows all of it). The white is only asked to be one, inside the triangle: the picture's stays
+ * D65, which the fine adjustment (dvbridge_fine.h) is for. false: they are no gamut that a display can have, the
+ * mapping is as it was, and *why says why (a fixed text) */
+#define DVBRIDGE_OWN_COLOURS 1
+bool dvbridge_hdr10_mapping_set_own(struct dvbridge_hdr10_mapping *m, const float xy[8], const char **why);
 /* Hades: how far the point is outside the spectral locus of the CIE 1931 standard observer (0 inside) */
 float dvbridge_xy_outside_locus(float x, float y);
 /* Hades: the primaries xy (red, green, blue) that are outside BT.2020, each taken onto the nearest point of BT.2020's

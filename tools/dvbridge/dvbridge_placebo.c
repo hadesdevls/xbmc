@@ -348,6 +348,50 @@ bool dvbridge_hdr10_custom_xy(const struct dvbridge_hdr10_mapping *m, float xy[8
     return pl_primaries_valid(&p);
 }
 
+bool dvbridge_hdr10_mapping_set_own(struct dvbridge_hdr10_mapping *m, const float xy[8], const char **why)
+{
+    float own[6];
+    memcpy(own, xy, sizeof(own));
+    if (dvbridge_ll_gamut_of(xy, own, why) == DVBRIDGE_LL_GAMUT_REFUSED)
+        return false;
+    const float triangle[6] = {xy[0], xy[1], xy[2], xy[3], xy[4], xy[5]};
+    if (!(xy[6] > 0.0f && xy[6] < 1.0f && xy[7] > 0.0f && xy[7] < 1.0f) ||
+        outside_triangle(triangle, xy[6], xy[7]) > 0.0f) {
+        *why = "a white that is not inside the triangle of its primaries";
+        return false;
+    }
+    /* (primaries within BT.2020 are as they were given: dvbridge_ll_gamut_of() says so of them alone) */
+    const struct pl_raw_primaries *bt = pl_raw_primaries_get(PL_COLOR_PRIM_BT_2020);
+    const struct pl_raw_primaries d = {.red = {own[0], own[1]}, .green = {own[2], own[3]}, .blue = {own[4], own[5]},
+                                       .white = {0.3127f, 0.3290f}};
+    if (!pl_primaries_valid(&d) || !pl_primaries_compatible(&d, bt)) {
+        *why = "primaries that are not a triangle of red, green and blue with D65 inside it";
+        return false;
+    }
+    if (m->target == DVBRIDGE_HDR10_TARGET_HDR10) {
+        m->gamut = DVBRIDGE_HDR10_GAMUT_CUSTOM;
+        memcpy(m->target_xy, own, sizeof(own));
+        m->target_xy[6] = 0.3127f;
+        m->target_xy[7] = 0.3290f;
+        return true;
+    }
+    const struct pl_raw_primaries *c = pl_raw_primaries_get(dvbridge_sdr_primaries(m));
+    const float container[6] = {c->red.x, c->red.y, c->green.x, c->green.y, c->blue.x, c->blue.y};
+    bool all = true;
+    for (int i = 0; i < 3; ++i)
+        all = all && outside_triangle(own, container[2 * i], container[2 * i + 1]) <= 0.001f;
+    m->sdr_own = !all;
+    if (all)
+        return true;
+    for (int i = 0; i < 3; ++i)
+        if (outside_triangle(container, own[2 * i], own[2 * i + 1]) > 0.0f)
+            nearest_on_edges(container, own[2 * i], own[2 * i + 1], &own[2 * i], &own[2 * i + 1]);
+    memcpy(m->sdr_xy, own, sizeof(own));
+    m->sdr_xy[6] = 0.3127f;
+    m->sdr_xy[7] = 0.3290f;
+    return true;
+}
+
 bool dvbridge_hdr10_mapping_valid(const struct dvbridge_hdr10_mapping *m)
 {
     if (!m)
@@ -390,6 +434,15 @@ bool dvbridge_hdr10_mapping_valid(const struct dvbridge_hdr10_mapping *m)
     if (m->brightness < DVBRIDGE_HDR10_BRIGHTNESS_MASTERED || m->brightness > DVBRIDGE_HDR10_BRIGHTNESS_STOP ||
         !(m->highlight_detail >= 0.0f && m->highlight_detail <= DVBRIDGE_HDR10_DETAIL_MAX))
         return false;
+    /* Hades: a curve by hand that rises; and the display's own primaries, of an SDR target, a triangle */
+    if (!dvbridge_shape_valid(&m->shape))
+        return false;
+    if (m->sdr_own) {
+        const struct pl_raw_primaries own = {.red = {m->sdr_xy[0], m->sdr_xy[1]}, .green = {m->sdr_xy[2], m->sdr_xy[3]},
+                                             .blue = {m->sdr_xy[4], m->sdr_xy[5]}, .white = {m->sdr_xy[6], m->sdr_xy[7]}};
+        if (m->target != DVBRIDGE_HDR10_TARGET_SDR || !pl_primaries_valid(&own))
+            return false;
+    }
     if (m->source_known) {
         for (int i = 0; i < 8; ++i)
             if (!(m->source_xy[i] > 0.0f && m->source_xy[i] < 1.0f))
@@ -1219,6 +1272,9 @@ void dvbridge_display_mapping(const struct dvbridge_hdr10_mapping *m, const int 
     else
         dvbridge_hdr10_gamut_xy(m->gamut, xy);
     const bool sdr = m->target == DVBRIDGE_HDR10_TARGET_SDR;
+    /* Hades: what the display shows of the container of an SDR signal, where the user measured it */
+    if (sdr && m->sdr_own)
+        memcpy(xy, m->sdr_xy, sizeof(xy));
     *target = (struct pl_color_space){
         .primaries = sdr ? dvbridge_sdr_primaries(m) : PL_COLOR_PRIM_BT_2020,
         .transfer = sdr ? dvbridge_sdr_transfer(m) : PL_COLOR_TRC_PQ,

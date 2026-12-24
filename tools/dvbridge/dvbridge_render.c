@@ -2580,6 +2580,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
         r->ll_curve_held = curve && r->ll_curve_failed;
         if (r->ll_curve_tried)
             map_hdr10plus(r, &r->ll_mapping, &image.color, &ll_color, &r->ll_hdr10plus, true);
+        dvbridge_shape_apply(&r->ll_mapping.shape, &image.color, &target.color, &ll_color);
         params.color_map_params = &ll_color;
         mask.low_latency = true;
         mask.peak = pl_hdr_rescale(PL_HDR_NITS, PL_HDR_PQ, r->ll_mapping.peak);
@@ -4362,6 +4363,8 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
         /* Hades: ... and with the trades of its mapping that the user asked for (map_trades()) */
         if (plain && !plain->hlg)
             map_trades(&r->hdr10_mapping, plain, &image.color, &mapping);
+        /* Hades: ... and the curve that all of that makes touched up by hand (dvbridge_shape.h) */
+        dvbridge_shape_apply(&r->hdr10_mapping.shape, &image.color, &target.color, &mapping);
         params.color_map_params = &mapping;
         if (!plain)
             trim_prepare(r, &r->hdr10_mapping, metadata, bytes, &trim);
