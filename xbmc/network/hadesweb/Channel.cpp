@@ -34,6 +34,7 @@ constexpr uint8_t PARTS = 0, ANSWERS = 1;
 constexpr size_t SID = 16;
 constexpr size_t HEAD = 1 + SID; // what is sealed too: the type and the session
 constexpr size_t FILL = 64;
+constexpr size_t MOST_SAID = CChannel::MOST_PACKET - 2 * FILL; // of JSON in a part, before it is filled
 constexpr size_t MOST_NAME = 256;
 constexpr size_t MOST_MEETINGS = 4;
 constexpr int MOST_WAITING = 4;
@@ -576,22 +577,26 @@ void CChannel::Tell(std::string_view section, Level least, std::string json)
   Section& s = m_sections[std::string(section)];
   if (s.revision && s.json == json && s.least == least)
     return;
-  s.json = std::move(json);
+  // (one that does not go in a packet, or is nothing, would take the rest with it: nobody is told that one)
+  s.json = json.empty() || json.size() > MOST_SAID - MOST_NAME ? "null" : std::move(json);
   s.least = least;
   s.revision = ++m_revision;
 }
 
-//! What changed since this session was told, in one message
+//! What changed since this session was told: in one message, or as many as it takes
 void CChannel::Update(Session& session, int64_t now)
 {
   const Phone* phone = m_phones.Find(session.phone);
   if (session.stream == NO_EXCHANGE || session.stranger || !phone)
     return;
   std::string out;
-  const auto add = [&out](std::string_view name, std::string_view json)
+  const auto add = [&](std::string_view name, std::string_view json)
   {
+    const std::string key = JsonString(name);
+    if (!out.empty() && out.size() + key.size() + json.size() + 3 > MOST_SAID)
+      Say(session, std::exchange(out, {}) + "}", now);
     out += out.empty() ? "{" : ",";
-    out += JsonString(name);
+    out += key;
     out += ':';
     out += json;
   };
