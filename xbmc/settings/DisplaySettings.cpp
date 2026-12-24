@@ -502,6 +502,7 @@ constexpr std::string_view HADES_RESET[] = {
     "videoscreen.hadeshdrrgb12",
     "videoscreen.hadeshdr420",
     "videoscreen.hadescolorformat",
+    "videoscreen.hadeshdrrange",
     "videoscreen.hadesmaxbpc",
     "videoscreen.hadespassivedeep",
     "videoscreen.hadesfloatoutput",

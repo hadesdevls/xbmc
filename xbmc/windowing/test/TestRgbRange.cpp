@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <optional>
+#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -470,4 +471,149 @@ TEST(TestRgbRange, AValueThatIsNoChoiceIsAuto)
   EXPECT_EQ(CRgbRange::ChoiceOf(1), FUL);
   EXPECT_EQ(CRgbRange::ChoiceOf(2), LIM);
   EXPECT_EQ(CRgbRange::ChoiceOf(3), AUT);
+}
+
+namespace
+{
+using HdrChoice = CRgbRange::HdrChoice;
+
+/*!
+ * The same output with the colour range of HDR (videoscreen.hadeshdrrange): the commits that start and
+ * end the signalling of HDR allow a mode set, and those of the video between them do not
+ */
+struct HdrOutput : Output
+{
+  Choice sdr = AUT;
+  HdrChoice hdrChoice = HdrChoice::SAME;
+  bool hdr = false;
+  int range = 0; //!< the values of the property that Kodi put in a request
+
+  bool Compresses() const
+  {
+    return CRgbRange::KodiCompresses(applied < 0 ? sdr : CRgbRange::ChoiceOf(applied), connector);
+  }
+
+  void Commit(bool mayModeset)
+  {
+    // StageRgbRange()
+    const auto now = CRgbRange::ChoiceNow(hdr, hdrChoice, sdr, connector, requests);
+    if (CRgbRange::Settled(now.choice, connector, requests))
+      applied = static_cast<int>(now.Applied());
+    const auto step =
+        CRgbRange::Stage(now.choice, connector, requests, false, false, mayModeset, videoPlays);
+    bool refusedNow = false;
+    if (step.value)
+    {
+      ++range;
+      refusedNow = std::find(refused.begin(), refused.end(), *step.value) != refused.end();
+      if (!refusedNow)
+        connector.kernel = *step.value;
+    }
+    // RgbRangeCommitted()
+    CRgbRange::Count(CRgbRange::AfterCommit(step.value, connector.kernel, refusedNow), step.value,
+                     connector, requests, now.ofHdr);
+    const auto after = CRgbRange::ChoiceNow(hdr, hdrChoice, sdr, connector, requests);
+    if (CRgbRange::Settled(after.choice, connector, requests))
+      applied = static_cast<int>(after.Applied());
+  }
+
+  void Signal(bool on)
+  {
+    hdr = on;
+    videoPlays = on;
+    Commit(true);
+    Commit(false);
+  }
+};
+} // namespace
+
+TEST(TestRgbRange, HdrHasTheRangeOfSdrByDefault)
+{
+  for (const Choice sdr : {AUT, FUL, LIM})
+  {
+    HdrOutput out;
+    out.sdr = sdr;
+    out.Commit(true);
+    const auto kernel = out.connector.kernel;
+    const int range = out.range;
+    out.Signal(true);
+    out.Signal(false);
+    EXPECT_EQ(out.connector.kernel, kernel);
+    EXPECT_EQ(out.range, range);
+    EXPECT_FALSE(out.Compresses());
+  }
+}
+
+TEST(TestRgbRange, HdrHasItsOwnRange)
+{
+  for (const Choice sdr : {AUT, FUL, LIM})
+    for (const HdrChoice choice : {HdrChoice::FULL, HdrChoice::LIMITED})
+    {
+      HdrOutput out;
+      out.sdr = sdr;
+      out.hdrChoice = choice;
+      out.Commit(true);
+      const auto kernel = out.connector.kernel;
+      for (int video = 0; video < 2; ++video)
+      {
+        out.Signal(true);
+        EXPECT_EQ(out.connector.kernel, choice == HdrChoice::FULL ? FULL : LIMITED);
+        // the driver makes the range that it tells the display: Kodi draws full range
+        EXPECT_FALSE(out.Compresses());
+        // nor while a transport has "Full" on the connector meanwhile
+        const auto held = std::exchange(out.connector.kernel, FULL);
+        EXPECT_FALSE(out.Compresses() && choice == HdrChoice::LIMITED && sdr != LIM);
+        out.connector.kernel = held;
+        out.Signal(false);
+        EXPECT_EQ(out.connector.kernel, kernel);
+        EXPECT_FALSE(out.Compresses());
+      }
+      EXPECT_EQ(out.modeSets, 0); // both went with the commits of HDR
+    }
+}
+
+TEST(TestRgbRange, ARefusedRangeOfHdrLeavesThatOfSdr)
+{
+  // the driver takes no "Limited 16:235": HDR goes out as SDR does, and what SDR asks is not touched
+  HdrOutput out;
+  out.sdr = FUL;
+  out.hdrChoice = HdrChoice::LIMITED;
+  out.refused = {LIMITED};
+  out.Commit(true);
+  for (int video = 0; video < 3; ++video)
+  {
+    out.Signal(true);
+    EXPECT_FALSE(out.Compresses());
+    out.Signal(false);
+  }
+  EXPECT_TRUE(out.requests.HdrGivenUp());
+  EXPECT_FALSE(out.requests.GivenUp());
+  EXPECT_EQ(out.connector.kernel, FULL);
+  EXPECT_EQ(CRgbRange::ChoiceNow(true, HdrChoice::LIMITED, FUL, out.connector, out.requests),
+            (CRgbRange::InEffect{FUL, false}));
+  // another choice asks again
+  out.requests.NewSetting();
+  EXPECT_FALSE(out.requests.HdrGivenUp());
+
+  // where Kodi compresses the range of SDR itself, the video opens with that and HDR keeps it
+  HdrOutput own;
+  own.sdr = LIM;
+  own.hdrChoice = HdrChoice::FULL;
+  own.refused = {LIMITED};
+  own.Commit(true);
+  own.Commit(true);
+  own.Commit(true);
+  EXPECT_TRUE(own.Compresses());
+  own.Signal(true);
+  EXPECT_TRUE(own.Compresses());
+  EXPECT_EQ(own.connector.kernel, FULL);
+
+  // and a connector without the property, or without one of its values, has no such setting
+  CRgbRange::Connector none;
+  EXPECT_FALSE(CRgbRange::HdrChoiceMade(none));
+  CRgbRange::Connector noFull{AUTOMATIC, std::nullopt, LIMITED, AUTOMATIC};
+  EXPECT_FALSE(CRgbRange::HdrChoiceMade(noFull));
+  EXPECT_EQ(CRgbRange::ChoiceNow(true, HdrChoice::LIMITED, AUT, noFull, {}),
+            (CRgbRange::InEffect{AUT, false}));
+  EXPECT_EQ(CRgbRange::HdrChoiceOf(7), HdrChoice::SAME);
 }

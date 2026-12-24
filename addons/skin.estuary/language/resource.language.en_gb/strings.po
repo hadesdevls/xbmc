@@ -8496,6 +8496,36 @@ msgid "specks left out"
 msgstr ""
 
 #: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadeshdrrange" (core #64900)
+msgctxt "#56900"
+msgid "Colour range in HDR"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadeshdrrange" (core #64901)
+msgctxt "#56901"
+msgid "The range of the colours sent with HDR, where the graphics card sends HDR in RGB. \"Same as SDR\" follows \"Colour range\" in System > Display. Some TVs take the range of HDR in their own way: if blacks look grey, or dark detail is lost, only with HDR, try \"Limited\" or \"Full\" here. Dolby Vision, and HDR that goes out as YCbCr, stay as they are. Applies with the next HDR video."
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: value 0 of setting "videoscreen.hadeshdrrange" (core #64902)
+msgctxt "#56902"
+msgid "Same as SDR"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: value 1 of setting "videoscreen.hadeshdrrange" (core #64903)
+msgctxt "#56903"
+msgid "Full (0-255)"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: value 2 of setting "videoscreen.hadeshdrrange" (core #64904)
+msgctxt "#56904"
+msgid "Limited (16-235)"
+msgstr ""
+
+#: system/settings/settings.xml
 #. Hades: label of setting "audiooutput.hadeswakereceiver" (core #65000)
 msgctxt "#57000"
 msgid "Wake the receiver before the first sound (test)"

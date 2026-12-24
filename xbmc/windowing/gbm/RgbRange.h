@@ -77,6 +77,14 @@ namespace GBM
  * "Automatic" with Auto as it does its "Limited 16:235", and gives up after REFUSALS refusals (Kodi
  * draws full range all along). Kodi's boolean setting becomes Limited once (Migrated()).
  *
+ * While the output signals HDR the range may be another one (videoscreen.hadeshdrrange, Same as for
+ * SDR by default): some TVs take the range of an HDR signal otherwise than that of an SDR one (issue
+ * #79). It goes in the commit that starts the HDR signalling, which is a mode set, and the range of
+ * SDR comes back in the one that ends it. Kodi never compresses the range for it: where the driver
+ * does not make it (no property, "Limited 16:235" or "Full" refused REFUSALS times), HDR goes out
+ * with the range of SDR, so that the picture and what the display is told always agree. HDR over the
+ * tunnel and native Dolby Vision keep the range of their transport (ChoiceNow()).
+ *
  * Nothing of DRM is here: a test runs it on the host (TestRgbRange.cpp).
  */
 class CRgbRange
@@ -103,6 +111,22 @@ public:
     if (value < static_cast<int>(Choice::AUTO) || value > static_cast<int>(Choice::LIMITED))
       return Choice::AUTO;
     return static_cast<Choice>(value);
+  }
+
+  //! Hades: the colour range while the output signals HDR (videoscreen.hadeshdrrange, with the
+  //! values of its setting)
+  enum class HdrChoice
+  {
+    SAME = 0, //!< the colour range of SDR
+    FULL = 1,
+    LIMITED = 2,
+  };
+
+  static HdrChoice HdrChoiceOf(int value)
+  {
+    if (value < static_cast<int>(HdrChoice::SAME) || value > static_cast<int>(HdrChoice::LIMITED))
+      return HdrChoice::SAME;
+    return static_cast<HdrChoice>(value);
   }
 
   /*!
@@ -137,7 +161,10 @@ public:
     //! the kernel has "Full" because Kodi asked for it (Full, or Limited in place of "Limited
     //! 16:235"): it is taken back with Auto, as Kodi's "Limited 16:235" is
     bool ownFull = false;
+    //! commits refused with the range of HDR in them, where it is not that of SDR
+    unsigned int hdrRefused = 0;
 
+    bool HdrGivenUp() const { return hdrRefused >= REFUSALS; }
     bool GivenUp() const { return refused >= REFUSALS; }
     bool FullGivenUp() const { return fullRefused >= REFUSALS; }
     //! the choice changed: what it asks for is asked again, whatever the other one met
@@ -145,8 +172,46 @@ public:
     {
       refused = 0;
       fullRefused = 0;
+      hdrRefused = 0;
     }
   };
+
+  //! The choice that holds for what the output signals
+  struct InEffect
+  {
+    Choice choice = Choice::AUTO;
+    bool ofHdr = false; //!< that of HDR, and not the same as that of SDR
+
+    //! Who compresses the range follows this one (UseLimitedColor()): Kodi never does it for the
+    //! range of HDR, which is only ever the driver's
+    Choice Applied() const { return ofHdr ? Choice::FULL : choice; }
+    bool operator==(const InEffect&) const = default;
+  };
+
+  /*!
+   * \brief Hades: the choice that holds now: the one of HDR (hdrChoice) while the output signals HDR
+   *        (hdr), where the driver makes both ranges and Kodi does not compress the range of SDR
+   *        itself; else the one of SDR
+   */
+  static InEffect ChoiceNow(bool hdr,
+                            HdrChoice hdrChoice,
+                            Choice sdr,
+                            const Connector& connector,
+                            const Requests& requests)
+  {
+    if (!hdr || hdrChoice == HdrChoice::SAME || requests.HdrGivenUp() || !HdrChoiceMade(connector))
+      return {sdr, false};
+    if (sdr == Choice::LIMITED && requests.GivenUp())
+      return {sdr, false};
+    const Choice choice = hdrChoice == HdrChoice::FULL ? Choice::FULL : Choice::LIMITED;
+    return {choice, choice != sdr};
+  }
+
+  //! The driver makes both ranges on this connector: the setting of HDR is shown
+  static bool HdrChoiceMade(const Connector& connector)
+  {
+    return connector.automatic && connector.full && connector.limited && connector.kernel;
+  }
 
   //! The driver compresses the range of the RGB output: the kernel has "Limited 16:235"
   static bool KernelLimits(const Connector& connector)
@@ -295,27 +360,32 @@ public:
    * \brief Hades: what came of a commit (outcome, for staged; connector as the kernel has it
    *        after it) counted in requests. "Full" taken leaves the refusals of "Limited 16:235" as
    *        they are: asking for it again would set a mode for every try. A "Full" taken is Kodi's
-   *        own (Full, or Limited in place of "Limited 16:235"): Auto takes it back.
+   *        own (Full, or Limited in place of "Limited 16:235"): Auto takes it back. A refusal of the
+   *        range of HDR (ofHdr) says nothing of that of SDR: it has a count of its own.
    */
   static void Count(Outcome outcome,
                     std::optional<uint64_t> staged,
                     const Connector& connector,
-                    Requests& requests)
+                    Requests& requests,
+                    bool ofHdr = false)
   {
     const bool full = staged && connector.full && *staged == *connector.full;
     if (outcome == Outcome::TAKEN)
     {
-      if (full)
-      {
+      if (ofHdr)
+        requests.hdrRefused = 0;
+      else if (full)
         requests.fullRefused = 0;
-        requests.ownFull = true;
-      }
       else
         requests.refused = 0;
+      if (full)
+        requests.ownFull = true;
     }
     else if (outcome == Outcome::REFUSED)
     {
-      if (full)
+      if (ofHdr)
+        ++requests.hdrRefused;
+      else if (full)
         ++requests.fullRefused;
       else
         ++requests.refused;

@@ -6283,6 +6283,29 @@
         </dependencies>
         <control type="spinner" format="string" />
       </setting>
+      <!-- Hades: the colour range of RGB while HDR is sent, for a TV that takes it otherwise than that of
+           SDR. The driver makes it (the property "Broadcast RGB"); by default that of System > Display. -->
+      <setting id="videoscreen.hadeshdrrange" type="integer" label="64900" help="64901">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>0</default>
+        <constraints>
+          <options>
+            <option label="64902">0</option> <!-- as SDR -->
+            <option label="64903">1</option> <!-- full -->
+            <option label="64904">2</option> <!-- limited -->
+          </options>
+        </constraints>
+        <dependencies>
+          <dependency type="visible" on="property" name="supportshdrrange"/>
+        </dependencies>
+        <control type="spinner" format="string" />
+      </setting>
       <setting id="videoscreen.hadesmaxbpc" type="integer" label="61317" help="61318">
         <requirement>
           <and>

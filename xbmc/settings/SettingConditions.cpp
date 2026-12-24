@@ -180,6 +180,14 @@ bool SupportsOutputFormatChoice(const std::string& /*condition*/,
   return winSystem && winSystem->SupportsOutputFormatChoice();
 }
 
+bool SupportsHdrRangeChoice(const std::string& /*condition*/,
+                            const std::string& /*value*/,
+                            const SettingConstPtr& /*setting*/)
+{
+  const auto* winSystem = CServiceBroker::GetWinSystem();
+  return winSystem && winSystem->SupportsHdrRangeChoice();
+}
+
 bool SupportsMaxBitsChoice(const std::string& /*condition*/,
                            const std::string& /*value*/,
                            const SettingConstPtr& /*setting*/)
@@ -749,6 +757,7 @@ void CSettingConditions::Initialize()
   m_complexConditions.try_emplace("offersdvdce", OffersBootOptionDVDce);
   m_complexConditions.try_emplace("offerspconaudio", OffersBootOptionPconAudio);
   m_complexConditions.try_emplace("supportsoutputformat", SupportsOutputFormatChoice);
+  m_complexConditions.try_emplace("supportshdrrange", SupportsHdrRangeChoice);
   m_complexConditions.try_emplace("supportshdr10tunnel", SupportsHdr10TunnelChoice);
   m_complexConditions.try_emplace("supportsdeeprgb", SupportsDeepRgbChoice);
   m_complexConditions.try_emplace("supportsmaxbits", SupportsMaxBitsChoice);

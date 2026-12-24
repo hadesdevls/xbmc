@@ -347,6 +347,7 @@ public:
   bool SupportsHDRYCbCr420Choice() const override { return m_hdrYCbCr420Choice; }
   bool SupportsHDRDepthChoice() const override { return m_hdrDepthChoice; }
   bool SupportsOutputFormatChoice() const override { return m_outputFormatChoice; }
+  bool SupportsHdrRangeChoice() const override { return m_hdrRangeChoice; }
   bool SupportsHdr10TunnelChoice() const override { return m_hdr10TunnelProperty; }
   bool SupportsDeepRgbChoice() const override
   {
@@ -896,12 +897,15 @@ protected:
   //! after the commit, with a line of the log for each mode and range (RgbRangeCommitted()), and
   //! read again with each output (ReadRgbRangeOutput())
   std::optional<uint64_t> m_rgbRangeStaged;
+  bool m_rgbRangeStagedOfHdr = false; //!< ... for the range of HDR (CRgbRange::InEffect)
   //! what came of Kodi's requests of the range on this output (refusals, Kodi's own "Full")
   CRgbRange::Requests m_rgbRange;
   //! the choice that who compresses the range follows (UseLimitedColor()): the one that the
   //! kernel has (CRgbRange::Settled()); -1 none yet (the choice itself), else a CRgbRange::Choice
   std::atomic<int> m_rgbRangeApplied{-1};
-  std::optional<CRgbRange::Choice> m_rgbRangeSetting;
+  std::optional<std::pair<CRgbRange::Choice, CRgbRange::HdrChoice>> m_rgbRangeSetting;
+  //! the connector has both ranges: the setting of the one of HDR is shown
+  bool m_hdrRangeChoice = false;
   std::string m_rgbRangeTold;
   std::string m_rgbRangeDriver;
   void StageRgbRange();
@@ -934,6 +938,10 @@ protected:
   //! Kodi's "Colour range" (videoscreen.colorrange of Kodi's b4fd1ce; where the settings do not
   //! have it, its boolean "Use limited colour range (16-235)": Limited or Auto)
   CRgbRange::Choice RangeChoice() const;
+  //! Hades: the colour range of HDR (videoscreen.hadeshdrrange), and the choice that holds for what
+  //! the request of the next commit signals (CRgbRange::ChoiceNow()), on the thread that commits
+  CRgbRange::HdrChoice HdrRangeChoice() const;
+  CRgbRange::InEffect RangeChoiceNow(const CRgbRange::Connector& range) const;
   //! Kodi's boolean made the colour range once (CRgbRange::Migrated()), and the colour range shown
   //! in its place (InitWindowSystem())
   void SetUpColourRangeSetting();

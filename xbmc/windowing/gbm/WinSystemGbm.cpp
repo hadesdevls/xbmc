@@ -5656,6 +5656,23 @@ CRgbRange::Choice CWinSystemGbm::RangeChoice() const
                                                                         : CRgbRange::Choice::AUTO;
 }
 
+CRgbRange::HdrChoice CWinSystemGbm::HdrRangeChoice() const
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  if (!settings || !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESHDRRANGE))
+    return CRgbRange::HdrChoice::SAME;
+  return CRgbRange::HdrChoiceOf(settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDRRANGE));
+}
+
+CRgbRange::InEffect CWinSystemGbm::RangeChoiceNow(const CRgbRange::Connector& range) const
+{
+  // (the InfoFrame that says SDR in BT.2020 is no HDR)
+  const bool hdr = m_queuedHdrMetadata.value_or(0) != 0 && !SdrSignalQueued();
+  return CRgbRange::ChoiceNow(hdr, hdr ? HdrRangeChoice() : CRgbRange::HdrChoice::SAME,
+                              RangeChoice(), range, m_rgbRange);
+}
+
 namespace
 {
 const char* RangeChoiceName(CRgbRange::Choice choice)
@@ -8123,6 +8140,8 @@ void CWinSystemGbm::ReadRgbRangeOutput()
   m_rgbRangeSetting.reset();
   m_rgbRangeTold.clear();
   m_rgbRangeDriver.clear();
+  m_hdrRangeChoice =
+      m_DRM && CRgbRange::HdrChoiceMade(RgbRangeOf(m_DRM->GetConnector()));
   if (!m_DRM)
     return;
   if (drmVersionPtr version = drmGetVersion(m_DRM->GetFileDescriptor()))
@@ -8140,17 +8159,21 @@ void CWinSystemGbm::StageRgbRange()
   CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
   if (!connector)
     return;
-  const CRgbRange::Choice setting = RangeChoice();
   // (a change of the choice is asked again on an output where the driver refused the other)
-  if (m_rgbRangeSetting != setting)
+  if (const auto settings = std::make_pair(RangeChoice(), HdrRangeChoice());
+      m_rgbRangeSetting != settings)
   {
-    m_rgbRangeSetting = setting;
+    m_rgbRangeSetting = settings;
     m_rgbRange.NewSetting();
   }
   const CRgbRange::Connector range = RgbRangeOf(connector);
+  // Hades: the range of HDR goes in the commit that starts the signalling of HDR, and that of SDR in
+  // the one that ends it (both allow a mode set: SetHDR())
+  const CRgbRange::InEffect inEffect = RangeChoiceNow(range);
+  const CRgbRange::Choice setting = inEffect.choice;
   // (who compresses follows the setting once the kernel has what it asks for: UseLimitedColor())
   if (CRgbRange::Settled(setting, range, m_rgbRange))
-    m_rgbRangeApplied = static_cast<int>(setting);
+    m_rgbRangeApplied = static_cast<int>(inEffect.Applied());
   const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
   const CRgbRange::Step step =
       CRgbRange::Stage(setting, range, m_rgbRange, NativeDVOutputInUse(),
@@ -8159,6 +8182,7 @@ void CWinSystemGbm::StageRgbRange()
   if (!step.value || !drm->AddProperty(connector, CRgbRange::PROPERTY, *step.value))
     return;
   m_rgbRangeStaged = step.value;
+  m_rgbRangeStagedOfHdr = inEffect.ofHdr;
   if (!step.allowModeset)
     return;
   drm->AllowModeset();
@@ -8384,7 +8408,7 @@ void CWinSystemGbm::HandBackIntents(COutputHandover& state)
     {
       CRgbRange::Connector range = RgbRangeOf(connector);
       range.kernel = found;
-      if (const auto value = CRgbRange::AtHandBack(RangeChoice(), range, m_rgbRange))
+      if (const auto value = CRgbRange::AtHandBack(RangeChoiceNow(range).choice, range, m_rgbRange))
       {
         intents.emplace_back(CRgbRange::PROPERTY, *value);
         // (Kodi's own "Full", chosen or in place of "Limited 16:235": taken back with Auto)
@@ -8463,11 +8487,19 @@ void CWinSystemGbm::RgbRangeCommitted()
         value ? connector->GetPropertyEnumName(CRgbRange::PROPERTY, *value) : std::nullopt;
     return text ? "\"" + *text + "\"" : std::string("nothing readable");
   };
-  const CRgbRange::Choice setting = RangeChoice();
-  const bool limited = setting == CRgbRange::Choice::LIMITED;
   const auto outcome = CRgbRange::AfterCommit(staged, range.kernel, drm->LastCommitRefused());
-  CRgbRange::Count(outcome, staged, range, m_rgbRange);
-  if (outcome == CRgbRange::Outcome::REFUSED)
+  CRgbRange::Count(outcome, staged, range, m_rgbRange, m_rgbRangeStagedOfHdr);
+  // (after the count: a range of HDR that the driver refused leaves the one of SDR)
+  const CRgbRange::InEffect inEffect = RangeChoiceNow(range);
+  const CRgbRange::Choice setting = inEffect.choice;
+  const bool limited = setting == CRgbRange::Choice::LIMITED;
+  if (outcome == CRgbRange::Outcome::REFUSED && m_rgbRangeStagedOfHdr)
+    CLog::Log(LOGWARNING,
+              "RGB range: the driver refused the commit with Broadcast RGB {} for HDR on {}: {}",
+              name(staged), connector->GetName(),
+              m_rgbRange.HdrGivenUp() ? "HDR goes out with the colour range of SDR on this output"
+                                      : "it is asked again with the next mode set");
+  else if (outcome == CRgbRange::Outcome::REFUSED)
   {
     const bool full = range.full && *staged == *range.full;
     if (full && m_rgbRange.FullGivenUp() && setting == CRgbRange::Choice::FULL)
@@ -8501,7 +8533,7 @@ void CWinSystemGbm::RgbRangeCommitted()
   }
   // who compresses follows the choice once the kernel has what it asks for (UseLimitedColor())
   if (CRgbRange::Settled(setting, range, m_rgbRange))
-    m_rgbRangeApplied = static_cast<int>(setting);
+    m_rgbRangeApplied = static_cast<int>(inEffect.Applied());
 
   // Once for each mode and range: what Kodi asks for, the property and its value, and who
   // compresses the range. (Native Dolby Vision says what its transport sends.)
@@ -8509,13 +8541,13 @@ void CWinSystemGbm::RgbRangeCommitted()
     return;
   const int applied = m_rgbRangeApplied;
   const bool kodiCompresses =
-      CRgbRange::KodiCompresses(applied < 0 ? setting : CRgbRange::ChoiceOf(applied), range);
+      CRgbRange::KodiCompresses(applied < 0 ? inEffect.Applied() : CRgbRange::ChoiceOf(applied), range);
   const auto* mode = m_DRM->GetSelectedMode();
   const std::string told = StringUtils::Format(
       "{}|{}|{}x{}|{}|{}x{}|{}|{}|{}|{}|{}", connector->GetName(), m_rgbRangeDriver,
       mode ? mode->hdisplay : 0, mode ? mode->vdisplay : 0, mode ? mode->clock : 0,
       mode ? mode->htotal : 0, mode ? mode->vtotal : 0, range.kernel.value_or(UINT64_MAX),
-      static_cast<int>(setting),
+      static_cast<int>(setting) + (inEffect.ofHdr ? 10 : 0),
       m_rgbRange.GivenUp(), m_rgbRange.FullGivenUp(), kodiCompresses);
   if (told == m_rgbRangeTold)
     return;
@@ -8524,11 +8556,11 @@ void CWinSystemGbm::RgbRangeCommitted()
                              ? mode->clock * 1000.0 / (mode->htotal * mode->vtotal)
                              : 0;
   const std::string where =
-      StringUtils::Format("RGB range: {} ({}), {}x{} at {:.3f} Hz: the colour range is {}",
+      StringUtils::Format("RGB range: {} ({}), {}x{} at {:.3f} Hz: the colour range is {}{}",
                           connector->GetName(),
                           m_rgbRangeDriver.empty() ? "unknown driver" : m_rgbRangeDriver,
                           mode ? mode->hdisplay : 0, mode ? mode->vdisplay : 0, refresh,
-                          RangeChoiceName(setting));
+                          RangeChoiceName(setting), inEffect.ofHdr ? " for HDR" : "");
   const bool automatic = range.automatic && range.kernel && *range.kernel == *range.automatic;
   const char* const automaticRule =
       automatic ? " (at \"Automatic\": Intel's limited range on every TV mode, AMD's on the TV modes "

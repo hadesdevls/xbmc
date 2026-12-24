@@ -979,6 +979,9 @@ std::string CGUIDialogSettingsBase::SettingText(uint32_t labelId)
   // Hades: the colour format and the bits of the link: labels, helps, values
   if (labelId >= 61310 && labelId <= 61322)
     return CGUIUtils::GetHadesString(labelId, 52910 + (labelId - 61310));
+  // Hades: the colour range in HDR (label, help, values), and the signal sent to the display again (label, help)
+  if (labelId >= 64900 && labelId <= 64906)
+    return CGUIUtils::GetHadesString(labelId, 56900 + (labelId - 64900));
   // Hades: the test of Dolby Vision through a display converter: label, help
   if (labelId >= 60700 && labelId <= 60701)
     return CGUIUtils::GetHadesString(labelId, 57700 + (labelId - 60700));

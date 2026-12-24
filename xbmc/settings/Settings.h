@@ -575,6 +575,9 @@ public:
   //! 1 RGB, 2 YCbCr 4:4:4, 3 YCbCr 4:2:2, 4 YCbCr 4:2:0 (the connector property "color format" of
   //! Linux 7.3, amdgpu); OutputFormat.h
   static constexpr auto SETTING_VIDEOSCREEN_HADESCOLORFORMAT = "videoscreen.hadescolorformat";
+  //! Hades: the colour range of RGB while HDR is signalled: 0 the one of SDR (videoscreen.colorrange),
+  //! 1 full, 2 limited (CRgbRange::ChoiceNow())
+  static constexpr auto SETTING_VIDEOSCREEN_HADESHDRRANGE = "videoscreen.hadeshdrrange";
   //! Hades: HDR10, HLG and HDR10+ over the tunnel as YCbCr 4:2:2 at 12 bits where the ordinary
   //! output would send 4:2:0 or RGB at 8 bits (3840x2160 at 50 and 60 Hz over HDMI 2.0):
   //! HDR10Tunnel.h

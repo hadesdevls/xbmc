@@ -30757,6 +30757,36 @@ msgctxt "#64866"
 msgid "For experts, with \"HDR10 mapped scene by scene\" and hardware decoding (VA-API). A light that comes into a scene is measured 2 pictures before it is shown, and the mapping rises toward it over those pictures. On: it is measured 4 pictures before, so the mapping changes more gently and less often within a shot. Most useful on projectors and dim displays, where the mapping changes the most. Costs 2 more decoded pictures in video memory (about 50 MB for 4K). Off by default. Applies from the next video."
 msgstr ""
 
+#. Hades: label of setting "videoscreen.hadeshdrrange"; translated in Estuary (#56900)
+#: system/settings/settings.xml
+msgctxt "#64900"
+msgid "Colour range in HDR"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadeshdrrange"; translated in Estuary (#56901)
+#: system/settings/settings.xml
+msgctxt "#64901"
+msgid "The range of the colours sent with HDR, where the graphics card sends HDR in RGB. \"Same as SDR\" follows \"Colour range\" in System > Display. Some TVs take the range of HDR in their own way: if blacks look grey, or dark detail is lost, only with HDR, try \"Limited\" or \"Full\" here. Dolby Vision, and HDR that goes out as YCbCr, stay as they are. Applies with the next HDR video."
+msgstr ""
+
+#. Hades: value 0 of setting "videoscreen.hadeshdrrange"; translated in Estuary (#56902)
+#: system/settings/settings.xml
+msgctxt "#64902"
+msgid "Same as SDR"
+msgstr ""
+
+#. Hades: value 1 of setting "videoscreen.hadeshdrrange"; translated in Estuary (#56903)
+#: system/settings/settings.xml
+msgctxt "#64903"
+msgid "Full (0-255)"
+msgstr ""
+
+#. Hades: value 2 of setting "videoscreen.hadeshdrrange"; translated in Estuary (#56904)
+#: system/settings/settings.xml
+msgctxt "#64904"
+msgid "Limited (16-235)"
+msgstr ""
+
 #. Hades: label of setting "audiooutput.hadeswakereceiver"; translated in Estuary (#57000)
 #: system/settings/settings.xml
 msgctxt "#65000"
