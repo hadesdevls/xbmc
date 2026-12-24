@@ -389,6 +389,17 @@ void CWinSystemGbmEGLContext::CheckFloatOutput(bool rendered)
   // modeset is allowed again, and what the refused commit carried is queued again. (With an
   // 8-bit output a refused commit is left as Kodi leaves it.) Whether the output is on is not
   // touched: SetActive(true) would turn on a display that is meant to be off.
+  // Hades: ... where the refusal was about the buffer, or that is not known. A request that the
+  // driver refuses also with an 8-bit buffer in place of the frame's (one that the request before
+  // it takes), such as a mode the link cannot carry or an output that the driver cannot turn on,
+  // is left as with an 8-bit output: the video goes on through the half-float one.
+  if (RefusalAboutBuffer() == FloatRefusal::NOT_BUFFER)
+  {
+    CLog::LogF(LOGINFO, "the driver refused a commit with the half-float output, and refuses it "
+                        "with an 8-bit buffer too: it is not held against the half-float output");
+    return;
+  }
+
   // Counted once: when the 8-bit output cannot be put back, this comes again with every refusal.
   const bool first = !m_floatOutputBlocked;
   if (first)
@@ -405,6 +416,42 @@ void CWinSystemGbmEGLContext::CheckFloatOutput(bool rendered)
   SetOutputPlaneFormat(bo);
   m_DRM->AllowModeset();
   RequeueOutputProperties();
+}
+
+FloatRefusal CWinSystemGbmEGLContext::RefusalAboutBuffer()
+{
+  // Hades: an 8-bit buffer of the output, as the 8-bit output would be made (CreateOutputSurface():
+  // the first 8-bit format of the planes, with its modifiers, the size of the window), only to be
+  // named in a test, and gone after it
+  const outputformat* eight = nullptr;
+  for (const auto& format : m_DRM->GetOutputFormats())
+  {
+    if (format.active && format.bpp == 8)
+    {
+      eight = &format;
+      break;
+    }
+  }
+  if (!eight)
+    return FloatRefusal::UNKNOWN;
+  std::vector<uint64_t> modifiers = eight->modifiers;
+  int width = m_nWidth;
+  if (m_DRM->FramePackedBufferDemands(eight->drm, width))
+    modifiers = {DRM_FORMAT_MOD_LINEAR};
+  struct gbm_bo* bo = nullptr;
+#if defined(HAS_GBM_MODIFIERS)
+  if (!modifiers.empty())
+    bo = gbm_bo_create_with_modifiers(m_GBM->GetDevice().Get(), width, m_nHeight, eight->drm,
+                                      modifiers.data(), modifiers.size());
+#endif
+  if (!bo)
+    bo = gbm_bo_create(m_GBM->GetDevice().Get(), width, m_nHeight, eight->drm,
+                       GBM_BO_USE_SCANOUT | GBM_BO_USE_RENDERING);
+  if (!bo)
+    return FloatRefusal::UNKNOWN;
+  const FloatRefusal about = m_DRM->RefusedForBuffer(bo);
+  gbm_bo_destroy(bo);
+  return about;
 }
 
 bool CWinSystemGbmEGLContext::CreateOutputSurface(uint32_t format, struct gbm_bo*& bo)

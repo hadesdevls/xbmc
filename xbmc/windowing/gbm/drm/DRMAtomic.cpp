@@ -252,6 +252,12 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     m_flipRefused = m_flipRefused || tells;
     m_flipDropped = m_flipDropped || m_active;
     m_lastCommitRefused = true; // (Hades: what this request carried does not go out)
+    // Hades: what the driver refused, to be asked again with another buffer (RefusedForBuffer())
+    if (tells)
+    {
+      m_refusedTest.reset(drmModeAtomicDuplicate(m_req->Get()));
+      m_refusedFlags = flags;
+    }
     auto oldRequest = m_atomicRequestQueue.front().get();
     CDRMAtomicRequest::LogAtomicDiff(m_req, oldRequest);
     m_req = oldRequest;
@@ -276,7 +282,10 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
       CLog::LogF(LOGERROR, "atomic commit failed: {}", strerror(error));
       // not when the driver was only busy with the commit before this one
       if (error != EBUSY && tells)
+      {
         m_flipRefused = true;
+        m_refusedTest.reset(); // (Hades: its test passed: nothing to ask again)
+      }
       m_flipDropped = m_flipDropped || m_active;
     }
     return reject();
@@ -353,6 +362,45 @@ void CDRMAtomic::FinishRequest(bool accepted)
   m_atomicRequestQueue.emplace_back(std::make_unique<CDRMAtomicRequest>());
   m_req = m_atomicRequestQueue.back().get();
   m_propertyFailure = false;
+}
+
+FloatRefusal CDRMAtomic::RefusedForBuffer(struct gbm_bo* bo)
+{
+  // Hades: the refused request, and the one it fell back to (the front of the queue, which the
+  // driver took), each asked again with bo in place of the buffer of the frame, a modeset allowed
+  // (as the commit that would follow with bo allows one), and none of the fences of that commit:
+  // its in-fence is closed by now. A property that a request names twice goes with the value it
+  // was added with last (drmModeAtomicCommit()).
+  auto refused = std::move(m_refusedTest);
+  CDRMPlane* plane = m_gui_plane ? m_gui_plane : m_video_plane;
+  struct drm_fb* fb = bo ? DrmFbGetFromBo(bo) : nullptr;
+  if (!refused || !plane || !fb || !m_crtc || m_atomicRequestQueue.empty())
+    return FloatRefusal::UNKNOWN;
+  const uint32_t fbProperty = plane->GetPropertyId("FB_ID");
+  const uint32_t inFence = plane->GetPropertyId("IN_FENCE_FD");
+  const uint32_t outFence = m_crtc->GetPropertyId("OUT_FENCE_PTR");
+  const auto ask = [&](drmModeAtomicReqPtr request) -> std::optional<bool>
+  {
+    std::unique_ptr<drmModeAtomicReq, AtomicReqFree> copy(drmModeAtomicDuplicate(request));
+    if (!copy || !fbProperty ||
+        drmModeAtomicAddProperty(copy.get(), plane->GetId(), fbProperty, fb->fb_id) < 0 ||
+        (inFence &&
+         drmModeAtomicAddProperty(copy.get(), plane->GetId(), inFence, static_cast<uint64_t>(-1)) <
+             0) ||
+        (outFence && drmModeAtomicAddProperty(copy.get(), m_crtc->GetId(), outFence, 0) < 0))
+      return std::nullopt;
+    const int flags = (m_refusedFlags & ~DRM_MODE_ATOMIC_NONBLOCK) | DRM_MODE_ATOMIC_TEST_ONLY |
+                      DRM_MODE_ATOMIC_ALLOW_MODESET;
+    return drmModeAtomicCommit(m_fd, copy.get(), flags, nullptr) == 0;
+  };
+  const auto before = ask(m_atomicRequestQueue.front()->Get());
+  const FloatRefusal about =
+      JudgeFloatRefusal(before, before == true ? ask(refused.get()) : std::nullopt);
+  CLog::LogF(LOGDEBUG, "the refused request with an 8-bit buffer in place of the frame's: {}",
+             about == FloatRefusal::BUFFER       ? "taken"
+             : about == FloatRefusal::NOT_BUFFER ? "refused too"
+                                                 : "not known");
+  return about;
 }
 
 bool CDRMAtomic::FlipPageTransactional(struct gbm_bo* bo, bool modeset, bool* ahead)
@@ -438,6 +486,7 @@ void CDRMAtomic::FlipPage(struct gbm_bo* bo, bool rendered, bool videoLayer, boo
       m_flipRefused = m_flipRefused || m_active;
       m_flipDropped = m_flipDropped || m_active;
       m_lastCommitRefused = true; // (Hades)
+      m_refusedTest.reset();
       return;
     }
 
