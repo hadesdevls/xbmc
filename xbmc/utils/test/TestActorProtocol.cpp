@@ -8,7 +8,10 @@
 
 #include "utils/ActorProtocol.h"
 
+#include <atomic>
+#include <chrono>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -115,4 +118,44 @@ TEST(TestActorProtocol, PurgeInReturnsMessagesToFreeQueue)
   EXPECT_EQ(first, msg);
   msg->Release();
   EXPECT_FALSE(protocol.ReceiveInMessage(&msg));
+}
+
+TEST(TestActorProtocol, ReplyToASenderThatStoppedWaitingGoesNowhere)
+{
+  using namespace std::chrono_literals;
+  Protocol protocol("test");
+  Message* reply = nullptr;
+  EXPECT_FALSE(protocol.SendOutMessageSync(SIGNAL_A, &reply, 10ms));
+  EXPECT_EQ(nullptr, reply);
+
+  Message* msg;
+  ASSERT_TRUE(protocol.ReceiveOutMessage(&msg));
+  EXPECT_FALSE(msg->Reply(SIGNAL_B));
+  msg->Release();
+  EXPECT_FALSE(protocol.ReceiveInMessage(&msg));
+}
+
+TEST(TestActorProtocol, ReplyToAWaitingSenderIsDelivered)
+{
+  using namespace std::chrono_literals;
+  Protocol protocol("test");
+  std::atomic<bool> delivered{false};
+  std::thread answer(
+      [&protocol, &delivered]()
+      {
+        Message* msg;
+        while (!protocol.ReceiveOutMessage(&msg))
+          std::this_thread::sleep_for(1ms);
+        delivered = msg->Reply(SIGNAL_B);
+        msg->Release();
+      });
+
+  Message* reply = nullptr;
+  const bool answered = protocol.SendOutMessageSync(SIGNAL_A, &reply, 5s);
+  answer.join();
+  ASSERT_TRUE(answered);
+  ASSERT_NE(nullptr, reply);
+  EXPECT_EQ(SIGNAL_B, reply->signal);
+  reply->Release();
+  EXPECT_TRUE(delivered);
 }
