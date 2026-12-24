@@ -4505,7 +4505,11 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
   // the video's rate at any resolution (Automatic()); "Always" takes any display (Decide())
   const std::vector<double> refreshes = DisplayRefreshes();
   const bool hasMode = DisplayHasModeFor(refreshes, fps);
-  if (automatic && !Automatic(true, gui == menus, menusInfo.fRefreshRate, fps, hasMode))
+  // (Kodi's choice from the mode of the video's size, where a first answer put the output: KodiStays())
+  const bool kodiStays =
+      KodiStays(gui == menus, sized > RES_INVALID,
+                sized > RES_INVALID && GetGfxContext().GetVideoResolution() == sized);
+  if (automatic && !Automatic(true, kodiStays, menusInfo.fRefreshRate, fps, hasMode))
   {
     bool tellMode = false;
     {
