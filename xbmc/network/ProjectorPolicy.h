@@ -31,14 +31,26 @@
  *    the lens moves once at its start, not twice). A shape of the current class ends a wait.
  *  - The end of a video is taken after STOP_SECONDS without one (the next of a playlist comes in
  *    between); then, if the user wants it, the memory of narrower pictures (the interface is 16:9).
+ *  - Each class has a lens memory (or none: the lens is not moved for it) and, on a JVC, an anamorphic
+ *    mode (or none: it is left as it is), taken together; the memory first, as a JVC's installation
+ *    mode holds an anamorphic mode of its own.
  *
  * The picture mode by the kind of signal (CSignalFollow): 3D where the output is 3D; Dolby Vision
  * where the output is native Dolby Vision, or a Dolby Vision video sent as HDR10 (a projector without
  * Dolby Vision: the user may want a mode without the projector's own tone mapping for the picture
- * that Hades mapped to it); HDR10 (and HDR10+) and HLG by the output; SDR otherwise, the interface
- * included. A kind is taken once it has lasted SIGNAL_SECONDS (the projector locks onto the new
- * signal first, and its own choice of mode for it comes before Hades' one), and each kind once: a
- * mode the user then chooses on the projector stays until the signal changes.
+ * that Hades mapped to it); HDR10 (and HDR10+) and HLG by the output; SDR otherwise. An SDR output
+ * is, where the user gave them a mode of their own (KindOf()): the menus while no video plays, SDR
+ * in BT.2020 or in DCI-P3 while the video is drawn into that gamut (an SDR video of BT.2020, or HDR
+ * mapped to SDR in it); SDR otherwise, as before. A kind is taken once it has lasted SIGNAL_SECONDS
+ * (the projector locks onto the new signal first, and its own choice of mode for it comes before
+ * Hades' one), and each kind once: a mode the user then chooses on the projector stays until the
+ * signal changes (a video paused with its controls shown is still the video).
+ *
+ * The player controls inside the picture of a film wider than the screen (SafeBand()): where the
+ * projector shows a scope picture (the lens memory or the anamorphic mode of a wide class taken),
+ * the 16:9 frame reaches beyond a 2.35:1 to 2.40:1 screen above and below it (zoomed by the lens,
+ * or stretched by the anamorphic mode). The controls, the notices and the subtitles are then kept in
+ * a band of the shape of the picture (2.40:1 at least, the narrowest band of a scope screen).
  */
 
 #include <string>
@@ -46,17 +58,25 @@
 namespace PROJECTOR
 {
 
-//! The user's settings of the lens memory
+//! an anamorphic mode left as it is (JVC: 0 off, 1 to 4 A to D)
+constexpr int NO_ANAMORPHIC = -1;
+
+//! The user's settings of the lens memory (Hades: and of the anamorphic mode)
 struct LensSettings
 {
+  //! 0: none (the lens is not moved for these pictures)
   int narrowMemory = 1;
   double wideFrom = 2.10;
   int wideMemory = 2;
-  //! 0: no third memory
+  //! 0: none
   int widestMemory = 0;
   double widestFrom = 2.50;
   double holdSeconds = 10.0;
   bool backAtStop = true;
+  //! the anamorphic mode of each class (NO_ANAMORPHIC: left as it is)
+  int narrowAnamorphic = NO_ANAMORPHIC;
+  int wideAnamorphic = NO_ANAMORPHIC;
+  int widestAnamorphic = NO_ANAMORPHIC;
 };
 
 constexpr double BAND = 0.03;
@@ -66,10 +86,12 @@ constexpr double SIGNAL_SECONDS = 3.0;
 //! a frame within this of 16:9 says nothing of the shape of its picture
 constexpr double SIXTEEN_NINE_TOLERANCE = 0.05;
 
-//! The class of a shape (0 narrower, 1 wide, 2 widest), current the class now (-1: none)
+//! The class of a shape (0 narrower, 1 wide, 2 widest), current the class now (-1: none); the
+//! widest pictures are a class of their own where a memory or an anamorphic mode is set for them
 inline int ClassOf(double ratio, const LensSettings& s, int current)
 {
-  const bool third = s.widestMemory > 0 && s.widestFrom > s.wideFrom;
+  const bool third =
+      (s.widestMemory > 0 || s.widestAnamorphic != NO_ANAMORPHIC) && s.widestFrom > s.wideFrom;
   const auto raw = [&](double r)
   {
     return third && r >= s.widestFrom ? 2 : r >= s.wideFrom ? 1 : 0;
@@ -84,6 +106,11 @@ inline int ClassOf(double ratio, const LensSettings& s, int current)
 inline int MemoryOfClass(int c, const LensSettings& s)
 {
   return c == 2 ? s.widestMemory : c == 1 ? s.wideMemory : s.narrowMemory;
+}
+
+inline int AnamorphicOfClass(int c, const LensSettings& s)
+{
+  return c == 2 ? s.widestAnamorphic : c == 1 ? s.wideAnamorphic : s.narrowAnamorphic;
 }
 
 //! The shape of the picture presented (ProjectorFeed.h)
@@ -101,8 +128,10 @@ struct Shape
 //! What the lens should be at
 struct LensWanted
 {
-  //! 0: nothing yet
+  //! 0: nothing yet, or no memory for the class
   int memory = 0;
+  //! NO_ANAMORPHIC: nothing yet, or none for the class
+  int anamorphic = NO_ANAMORPHIC;
   int shapeClass = -1;
   double ratio = 0.0;
   //! why it was taken (a fixed text, for the log)
@@ -134,8 +163,9 @@ public:
         m_stopTaken = true;
         m_knownTaken = false;
         m_candidate = -1;
-        if (s.backAtStop && (m_now.shapeClass != 0 || m_now.memory != s.narrowMemory))
-          Take(0, s.narrowMemory, 0.0, WHY_STOP);
+        if (s.backAtStop && (m_now.shapeClass != 0 || m_now.memory != s.narrowMemory ||
+                             m_now.anamorphic != s.narrowAnamorphic))
+          Take(0, s.narrowMemory, s.narrowAnamorphic, 0.0, WHY_STOP);
       }
       return m_now;
     }
@@ -153,7 +183,8 @@ public:
       m_candidate = -1;
     }
     const int c = ClassOf(shape.ratio, s, m_now.shapeClass);
-    if (c == m_now.shapeClass && MemoryOfClass(c, s) == m_now.memory)
+    if (c == m_now.shapeClass && MemoryOfClass(c, s) == m_now.memory &&
+        AnamorphicOfClass(c, s) == m_now.anamorphic)
     {
       m_candidate = -1;
       if (shape.known)
@@ -170,7 +201,8 @@ public:
     const double hold = shape.known && !m_knownTaken ? START_SECONDS : s.holdSeconds;
     if (now - m_since >= hold)
     {
-      Take(c, MemoryOfClass(c, s), shape.ratio, m_knownTaken ? WHY_SHAPE : WHY_START);
+      Take(c, MemoryOfClass(c, s), AnamorphicOfClass(c, s), shape.ratio,
+           m_knownTaken ? WHY_SHAPE : WHY_START);
       m_candidate = -1;
       if (shape.known)
         m_knownTaken = true;
@@ -182,10 +214,11 @@ public:
   void Reset() { *this = CLensFollow(); }
 
 private:
-  void Take(int c, int memory, double ratio, const char* why)
+  void Take(int c, int memory, int anamorphic, double ratio, const char* why)
   {
     m_now.shapeClass = c;
     m_now.memory = memory;
+    m_now.anamorphic = anamorphic;
     m_now.ratio = ratio;
     m_now.why = why;
     m_now.changed = true;

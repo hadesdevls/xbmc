@@ -305,6 +305,18 @@ const char* MemoryOwnName(Brand brand, int memory)
   return "";
 }
 
+int AnamorphicModesOf(Brand brand)
+{
+  // (JVC's INVS: Off and A to D on the models of 2024 and 2025; see ProjectorLink.h)
+  return brand == Brand::JVC ? 5 : 0;
+}
+
+const char* AnamorphicName(int value)
+{
+  static const char* const NAMES[] = {"Off", "A", "B", "C", "D"};
+  return value >= 0 && value < 5 ? NAMES[value] : "";
+}
+
 Address ReadAddress(const std::string& text)
 {
   Address address;
@@ -1175,6 +1187,15 @@ Result CSession::SetPictureMode(int code)
       break;
   }
   return {Failure::NOT_AVAILABLE, "no projector chosen"};
+}
+
+Result CSession::SetAnamorphic(int value)
+{
+  if (value < 0 || value >= AnamorphicModesOf(m_brand))
+    return {Failure::NOT_AVAILABLE,
+            "no anamorphic mode " + std::to_string(value) + " with " + BrandName(m_brand)};
+  // (JVC: INVS, "0" off and "1" to "4" A to D; the only protocol here that has it)
+  return JvcOperation("INVS", std::to_string(value), m_timeouts.modeMs);
 }
 
 } // namespace PROJECTOR
