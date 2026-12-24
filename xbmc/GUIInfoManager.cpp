@@ -13358,22 +13358,12 @@ void CGUIInfoManager::OnApplicationMessage(KODI::MESSAGING::ThreadMessage* pMsg)
   }
 }
 
-void CGUIInfoManager::RegisterInfoProvider(IGUIInfoProvider* provider)
+void CGUIInfoManager::RegisterInfoProvider(std::shared_ptr<IGUIInfoProvider> provider)
 {
-  if (!CServiceBroker::GetWinSystem())
-    return;
-
-  std::unique_lock lock(CServiceBroker::GetWinSystem()->GetGfxContext());
-
-  m_infoProviders.RegisterProvider(provider, false);
+  m_infoProviders.RegisterProvider(std::move(provider), false);
 }
 
-void CGUIInfoManager::UnregisterInfoProvider(IGUIInfoProvider* provider)
+void CGUIInfoManager::UnregisterInfoProvider(const IGUIInfoProvider* provider)
 {
-  if (!CServiceBroker::GetWinSystem())
-    return;
-
-  std::unique_lock lock(CServiceBroker::GetWinSystem()->GetGfxContext());
-
   m_infoProviders.UnregisterProvider(provider);
 }

@@ -192,7 +192,7 @@ CPVRManager::CPVRManager()
     m_recordings(std::make_shared<CPVRRecordings>()),
     m_timers(std::make_shared<CPVRTimers>()),
     m_addons(std::make_shared<CPVRClients>()),
-    m_guiInfo(std::make_unique<CPVRGUIInfo>()),
+    m_guiInfo(std::make_shared<CPVRGUIInfo>()),
     m_components(std::make_shared<CPVRComponentRegistration>()),
     m_epgContainer(std::make_unique<CPVREpgContainer>(m_events)),
     m_pendingUpdates(std::make_unique<CPVRManagerJobQueue>()),
@@ -349,7 +349,7 @@ void CPVRManager::ResetProperties()
   m_channelGroups = std::make_shared<CPVRChannelGroupsContainer>();
   m_recordings = std::make_shared<CPVRRecordings>();
   m_timers = std::make_shared<CPVRTimers>();
-  m_guiInfo = std::make_unique<CPVRGUIInfo>();
+  m_guiInfo = std::make_shared<CPVRGUIInfo>();
   m_parentalTimer = std::make_unique<CStopWatch>();
   m_knownClients.clear();
 }

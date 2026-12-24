@@ -158,15 +158,16 @@ public:
   int RegisterSkinVariableString(const INFO::CSkinVariableString* info);
   int TranslateSkinVariableString(const std::string& name, int context);
 
-  /*! \brief register a guiinfo provider
-   \param the guiinfo provider to register
+  /*! \brief register a guiinfo provider, on any thread
+   \param the guiinfo provider to register, owned with the list of providers: a thread that is still
+   calling it once it is unregistered keeps it alive until it is done
    */
-  void RegisterInfoProvider(KODI::GUILIB::GUIINFO::IGUIInfoProvider* provider);
+  void RegisterInfoProvider(std::shared_ptr<KODI::GUILIB::GUIINFO::IGUIInfoProvider> provider);
 
-  /*! \brief unregister a guiinfo provider
+  /*! \brief unregister a guiinfo provider, on any thread
    \param the guiinfo provider to unregister
    */
-  void UnregisterInfoProvider(KODI::GUILIB::GUIINFO::IGUIInfoProvider* provider);
+  void UnregisterInfoProvider(const KODI::GUILIB::GUIINFO::IGUIInfoProvider* provider);
 
   /*! \brief get access to the registered guiinfo providers
    \return the guiinfo providers

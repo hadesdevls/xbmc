@@ -39,7 +39,8 @@ class CPVREpgInfoTag;
 
 class CPVRGUIInfo : public KODI::GUILIB::GUIINFO::CGUIInfoProvider,
                     private CThread,
-                    public CPowerState
+                    public CPowerState,
+                    public std::enable_shared_from_this<CPVRGUIInfo>
 {
 public:
   CPVRGUIInfo();
