@@ -739,18 +739,30 @@ void CSMB::SetActivityTime()
 
 /* The following two function is used to keep track on how many Opened files/directories there are.
    This makes the idle timer not count if a movie is paused for example */
+// Hades: without the lock. A read of a share holds it for as long as the server takes to answer
+// (up to the client timeout, 30 s, and more while the file is reopened), and a folder is made
+// (CSMBDirectory()) on the thread of the interface when a window lists a share: the interface
+// stopped for that long just to count the folder. The count is atomic; CheckIfIdle() still looks at
+// it under the lock before it closes the context, and every use of the context takes the lock and
+// makes the context again if it was closed (Init()), so a count that changes in between only makes
+// a context that is closed be made again, as it was when the count waited for the lock.
 void CSMB::AddActiveConnection()
 {
-  std::unique_lock lock(*this);
   m_OpenConnections++;
 }
 void CSMB::AddIdleConnection()
 {
-  std::unique_lock lock(*this);
-  m_OpenConnections--;
   /* If we close a file we reset the idle timer so that we don't have any weird behaviours if a user
      leaves the movie paused for a long while and then press stop */
+  // Hades: the timer first, so that CheckIfIdle() never sees no connection with an old timer
   m_IdleTimeout = 180;
+  m_OpenConnections--;
+}
+
+bool CSMB::IsBusy()
+{
+  std::unique_lock lock(*this, std::try_to_lock);
+  return !lock.owns_lock();
 }
 
 CURL CSMB::GetResolvedUrl(const CURL& url)
