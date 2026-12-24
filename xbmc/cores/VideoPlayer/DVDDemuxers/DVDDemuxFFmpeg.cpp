@@ -800,6 +800,7 @@ void CDVDDemuxFFmpeg::Dispose()
   m_dvFromHdr10Plus.clear();
   m_dvHdrBefore.clear();
   m_dvMeasured.clear();
+  m_dvWithoutStatistics.clear(); // (Hades: as the other maps of ProbeHdr10Plus())
   m_dvNotJoined.clear();
 #endif
 
