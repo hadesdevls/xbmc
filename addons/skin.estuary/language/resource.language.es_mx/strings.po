@@ -7371,3 +7371,15 @@ msgstr "detalle de altas luces añadido"
 msgctxt "#56882"
 msgid "specks left out"
 msgstr "puntos diminutos fuera"
+
+#: system/settings/settings.xml
+#. Hades: label of setting "audiooutput.hadeswakereceiver" (core #65000)
+msgctxt "#57000"
+msgid "Wake the receiver before the first sound (test)"
+msgstr "Despertar al receptor antes del primer sonido (prueba)"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "audiooutput.hadeswakereceiver" (core #65001)
+msgctxt "#57001"
+msgid "For experts, with passthrough (AC-3, E-AC-3, DTS, TrueHD). Off (the default, as in Kodi): when passthrough sound starts on an audio output that was stopped (the first video, or after a while without sound), the receiver or sound bar gets about a fifth of a second of silence as plain zeros before the first sound, and some take that for the end of a stream. On: that silence goes out as pause signals of the format that is coming (IEC 61937 pause bursts), as Kodi already sends during a pause, so a receiver that misses the first moment of the sound can lock on to the stream before it. It adds no wait and changes nothing else. Applies from the next video."
+msgstr "Para expertos, con el paso directo (AC-3, E-AC-3, DTS y TrueHD). Desactivado (el valor por defecto, como en Kodi): cuando el sonido en paso directo empieza en una salida de audio que estaba parada (el primer video, o tras un rato sin sonido), el receptor o la barra de sonido recibe cerca de una quinta parte de segundo de silencio en forma de ceros antes del primer sonido, y algunos lo toman por el final de un flujo. Activado: ese silencio sale como señales de pausa del formato que llega (ráfagas de pausa IEC 61937), como Kodi ya hace durante una pausa, de modo que un receptor que pierde el primer instante del sonido puede engancharse al flujo antes. No añade ninguna espera ni cambia nada más. Se aplica desde el siguiente video."

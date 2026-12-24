@@ -29654,3 +29654,15 @@ msgstr ""
 msgctxt "#64866"
 msgid "For experts, with \"HDR10 mapped scene by scene\" and hardware decoding (VA-API). A light that comes into a scene is measured 2 pictures before it is shown, and the mapping rises toward it over those pictures. On: it is measured 4 pictures before, so the mapping changes more gently and less often within a shot. Most useful on projectors and dim displays, where the mapping changes the most. Costs 2 more decoded pictures in video memory (about 50 MB for 4K). Off by default. Applies from the next video."
 msgstr ""
+
+#. Hades: label of setting "audiooutput.hadeswakereceiver"; translated in Estuary (#57000)
+#: system/settings/settings.xml
+msgctxt "#65000"
+msgid "Wake the receiver before the first sound (test)"
+msgstr ""
+
+#. Hades: help of setting "audiooutput.hadeswakereceiver"; translated in Estuary (#57001)
+#: system/settings/settings.xml
+msgctxt "#65001"
+msgid "For experts, with passthrough (AC-3, E-AC-3, DTS, TrueHD). Off (the default, as in Kodi): when passthrough sound starts on an audio output that was stopped (the first video, or after a while without sound), the receiver or sound bar gets about a fifth of a second of silence as plain zeros before the first sound, and some take that for the end of a stream. On: that silence goes out as pause signals of the format that is coming (IEC 61937 pause bursts), as Kodi already sends during a pause, so a receiver that misses the first moment of the sound can lock on to the stream before it. It adds no wait and changes nothing else. Applies from the next video."
+msgstr ""

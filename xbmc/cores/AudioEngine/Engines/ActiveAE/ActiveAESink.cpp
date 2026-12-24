@@ -495,6 +495,11 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
           m_silenceTimeOut = std::chrono::minutes(*reinterpret_cast<int*>(msg->data));
           return;
 
+        // Hades: the receiver woken before the first frame (AsBursts())
+        case CSinkControlProtocol::SETWAKERECEIVER:
+          m_wakeReceiver = *reinterpret_cast<bool*>(msg->data);
+          return;
+
         case CSinkControlProtocol::SETNOISETYPE:
           m_streamNoise = *(bool*)msg->data;
           return;
@@ -2008,9 +2013,10 @@ unsigned int CActiveAESink::OutputSamples(CSampleBuffer* samples)
       {
         // construct a pause burst if we have already output valid audio
         // (Hades: also while a pause keeps the sound of the stream, or while the stream waits
-        // for its new place after a seek, PassthroughPause.h)
+        // for its new place after a seek, and, with the receiver woken, before the first frame
+        // on an output just opened, PassthroughPause.h)
         bool burst = AE::PTPAUSE::AsBursts(m_extStreaming, m_extHeldPause || m_extPlaceWait,
-                                           m_packer->HasPackedAudio());
+                                           m_packer->HasPackedAudio(), m_wakeReceiver);
         if (!m_packer->PackPause(m_sinkFormat.m_streamInfo, samples->pkt->pause_burst_ms, burst))
           skipSwap = true;
       }

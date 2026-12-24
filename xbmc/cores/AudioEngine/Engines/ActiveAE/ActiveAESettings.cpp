@@ -64,7 +64,8 @@ CActiveAESettings::CActiveAESettings(CActiveAE &ae) : m_audioEngine(ae)
              CSettings::SETTING_AUDIOOUTPUT_HADESBEYONDELD,
              CSettings::SETTING_AUDIOOUTPUT_HADESSURROUNDTODOLBY,
              CSettings::SETTING_AUDIOOUTPUT_HADESLIGHTFORSOUND,
-             CSettings::SETTING_AUDIOOUTPUT_HADESPLACESTART});
+             CSettings::SETTING_AUDIOOUTPUT_HADESPLACESTART,
+             CSettings::SETTING_AUDIOOUTPUT_HADESWAKERECEIVER});
 
   settings->GetSettingsManager()->RegisterSettingOptionsFiller("aequalitylevels", SettingOptionsAudioQualityLevelsFiller);
   settings->GetSettingsManager()->RegisterSettingOptionsFiller("audiodevices", SettingOptionsAudioDevicesFiller);
