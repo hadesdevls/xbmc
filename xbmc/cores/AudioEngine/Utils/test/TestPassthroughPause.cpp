@@ -219,12 +219,13 @@ TEST(TestPassthroughPause, TheSilenceOfAPauseStaysUnderTheSoundThatWasThere)
 TEST(TestPassthroughPause, PauseBurstsWhileTheSoundIsKept)
 {
   for (const bool streaming : {false, true})
-    for (const uint8_t first : {uint8_t{0}, uint8_t{0x72}, uint8_t{0xF8}})
+    for (const bool packed : {false, true})
     {
-      // not held: as Kodi has it (bool burst = m_extStreaming && (m_packer->GetBuffer()[0] != 0))
-      EXPECT_EQ(streaming && first != 0, AsBursts(streaming, false, first));
+      // not held: as Kodi has it (bool burst = m_extStreaming && (m_packer->GetBuffer()[0] != 0)),
+      // with whether a frame was packed kept apart from what the packer made last
+      EXPECT_EQ(streaming && packed, AsBursts(streaming, false, packed));
       // held: pause bursts once the stream was packed
-      EXPECT_EQ(first != 0, AsBursts(streaming, true, first));
+      EXPECT_EQ(packed, AsBursts(streaming, true, packed));
     }
 }
 
@@ -252,7 +253,7 @@ TEST(TestPassthroughPause, WhatGoesOutAroundAPauseIsIEC61937)
     // paused, the sound kept: not streaming, held
     for (int i = 0; i < 3; ++i)
     {
-      const bool burst = AsBursts(false, true, packer.GetBuffer()[0]);
+      const bool burst = AsBursts(false, true, packer.HasPackedAudio());
       EXPECT_TRUE(burst);
       EXPECT_EQ(i == 0, packer.PackPause(info, f.frameMs, burst)); // then the same one again
       ExpectPause(packer.GetBuffer(), packer.GetSize(), periodBytes, f.frameMs, rate, f.repetition,
@@ -262,7 +263,7 @@ TEST(TestPassthroughPause, WhatGoesOutAroundAPauseIsIEC61937)
     // resumed: streaming; a gap of 7 ms and of a frame, then the stream
     for (const int piece : {7, f.frameMs})
     {
-      const bool burst = AsBursts(true, false, packer.GetBuffer()[0]);
+      const bool burst = AsBursts(true, false, packer.HasPackedAudio());
       EXPECT_TRUE(burst);
       packer.PackPause(info, piece, burst);
       ExpectPause(packer.GetBuffer(), packer.GetSize(), periodBytes, piece, rate, f.repetition,
@@ -286,7 +287,7 @@ TEST(TestPassthroughPause, APauseThatDoesNotKeepTheSoundSendsZerosAsBefore)
     frame[5] = 0;
     CAEBitstreamPacker packer;
     packer.Pack(info, frame.data(), static_cast<int>(frame.size()));
-    const bool burst = AsBursts(false, false, packer.GetBuffer()[0]);
+    const bool burst = AsBursts(false, false, packer.HasPackedAudio());
     EXPECT_FALSE(burst);
     packer.PackPause(info, f.frameMs, burst);
     ASSERT_GT(packer.GetSize(), 0u);
@@ -295,9 +296,8 @@ TEST(TestPassthroughPause, APauseThatDoesNotKeepTheSoundSendsZerosAsBefore)
   }
 }
 
-// A pause that kept the sound and is let go (a seek, a stop): the packer re-uses its last pause of
-// the same length whatever it is asked for, so the sink resets it (HOLDDROPPED) for the silence
-// that follows to be zeros, as after a pause that keeps nothing.
+// A pause that kept the sound and is let go (a seek, a stop): the silence that follows is zeros, as
+// after a pause that keeps nothing (the packer packs it again: it was pause bursts of the same length)
 TEST(TestPassthroughPause, ThePauseBurstsOfAPauseLetGoAreNotSentOn)
 {
   for (const Format& f : FORMATS)
@@ -308,16 +308,50 @@ TEST(TestPassthroughPause, ThePauseBurstsOfAPauseLetGoAreNotSentOn)
     frame[5] = 0;
     CAEBitstreamPacker packer;
     packer.Pack(info, frame.data(), static_cast<int>(frame.size()));
-    ASSERT_TRUE(packer.PackPause(info, f.frameMs, AsBursts(false, true, packer.GetBuffer()[0])));
+    ASSERT_TRUE(packer.PackPause(info, f.frameMs, AsBursts(false, true, packer.HasPackedAudio())));
     ASSERT_EQ(0xF872, Word(packer.GetBuffer(), 0));
-    // let go, not reset: the pause bursts again
-    EXPECT_FALSE(packer.PackPause(info, f.frameMs, AsBursts(false, false, packer.GetBuffer()[0])));
-    EXPECT_EQ(0xF872, Word(packer.GetBuffer(), 0));
-    // reset: zeros
-    packer.Reset();
-    EXPECT_TRUE(packer.PackPause(info, f.frameMs, AsBursts(false, false, packer.GetBuffer()[0])));
+    // let go: zeros, packed again although the pause is as long
+    EXPECT_TRUE(packer.PackPause(info, f.frameMs, AsBursts(false, false, packer.HasPackedAudio())));
     ASSERT_GT(packer.GetSize(), 0u);
     const uint8_t* b = packer.GetBuffer();
     EXPECT_TRUE(std::all_of(b, b + packer.GetSize(), [](uint8_t v) { return v == 0; }));
+  }
+}
+
+// A seek, or a pause that kept nothing, with the device kept alive: the sink sends its silence as
+// zeros while nothing streams, and then, the stream streaming again, the packets that the sync
+// turns into pauses while it measures, as long as a frame (as its silence is). Those go out as
+// pause bursts, as before the seek: Kodi sent them as zeros until the first frame, the zeros of
+// the silence kept as the last thing packed (its first byte, 0, read as "nothing packed yet") and
+// sent on as the pause asked for (the same length).
+TEST(TestPassthroughPause, PausesAfterTheSilenceOfASeekArePauseBursts)
+{
+  for (const Format& f : FORMATS)
+  {
+    SCOPED_TRACE(f.dataType);
+    CAEStreamInfo info = Info(f);
+    const unsigned int rate = CAEBitstreamPacker::GetOutputRate(info);
+    const unsigned int frameSize = CAEBitstreamPacker::GetOutputChannelMap(info).Count() * 2;
+    const unsigned int periodBytes = f.repetition * frameSize;
+    std::vector<uint8_t> frame(f.frameBytes, 0x5A);
+    frame[5] = 0;
+    CAEBitstreamPacker packer;
+    packer.Reset();
+    packer.Pack(info, frame.data(), static_cast<int>(frame.size()));
+    // the seek: nothing streams, the silence of the sink (a frame long) is zeros
+    const bool silence = AsBursts(false, false, packer.HasPackedAudio());
+    EXPECT_FALSE(silence);
+    ASSERT_TRUE(packer.PackPause(info, f.frameMs, silence));
+    const uint8_t* b = packer.GetBuffer();
+    EXPECT_TRUE(std::all_of(b, b + packer.GetSize(), [](uint8_t v) { return v == 0; }));
+    // streaming again: the pauses of the sync, a frame long, are pause bursts
+    for (int i = 0; i < 2; ++i)
+    {
+      const bool burst = AsBursts(true, false, packer.HasPackedAudio());
+      EXPECT_TRUE(burst);
+      EXPECT_EQ(i == 0, packer.PackPause(info, f.frameMs, burst)); // then the same one again
+      ExpectPause(packer.GetBuffer(), packer.GetSize(), periodBytes, f.frameMs, rate, f.repetition,
+                  info.m_sampleRate);
+    }
   }
 }
