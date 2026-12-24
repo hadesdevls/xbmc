@@ -8492,6 +8492,16 @@ msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "Bat ere ez (ezarpen bakoitza dagoen bezala)"
 
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60803"
+msgid "Picture profile (this folder)"
+msgstr "Irudi-profila (karpeta hau)"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60804"
+msgid "Use the folder setting or automatic selection"
+msgstr "Erabili karpetaren ezarpena edo hautaketa automatikoa"
+
 #~ msgctxt "#31025"
 #~ msgid "No favourites found. You can add any item from media views to this list by using the context menu."
 #~ msgstr "Ez da gogokorik aurkitu. Elementuak gehitu ditzakezu edozein multimedia ikuspegitik zerrenda honetara laster-menua erabiliz."

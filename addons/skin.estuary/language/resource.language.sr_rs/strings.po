@@ -8492,6 +8492,16 @@ msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "Ниједан (свако подешавање како јесте)"
 
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60803"
+msgid "Picture profile (this folder)"
+msgstr "Профил слике (ова фасцикла)"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60804"
+msgid "Use the folder setting or automatic selection"
+msgstr "Користи поставку фасцикле или аутоматски избор"
+
 #~ msgctxt "#31025"
 #~ msgid "No favourites found. You can add any item from media views to this list by using the context menu."
 #~ msgstr "Омиљено није пронађено. Можете додати било коју ставку из приказа медија овој листи коришћењем менија опција."

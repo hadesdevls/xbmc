@@ -8504,6 +8504,16 @@ msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "Չկա (յուրաքանչյուր կարգավորում ինչպես կա)"
 
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60803"
+msgid "Picture profile (this folder)"
+msgstr "Պատկերի պրոֆիլ (այս պանակի համար)"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60804"
+msgid "Use the folder setting or automatic selection"
+msgstr "Օգտագործել պանակի կարգավորումը կամ ավտոմատ ընտրությունը"
+
 msgctxt "#57713"
 msgid "Test interrupted. The previous result is unchanged."
 msgstr "Փորձարկումն ընդհատվեց։ Նախորդ արդյունքը չի փոխվել։"

@@ -8504,6 +8504,16 @@ msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "කිසිවක් නැත (සෑම සැකසුමක්ම ඇති ලෙසම)"
 
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60803"
+msgid "Picture profile (this folder)"
+msgstr "රූප පැතිකඩ (මෙම ෆෝල්ඩරය)"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60804"
+msgid "Use the folder setting or automatic selection"
+msgstr "ෆෝල්ඩරයේ සැකසුම භාවිත කරන්න හෝ ස්වයංක්‍රීයව තෝරන්න"
+
 msgctxt "#57713"
 msgid "Test interrupted. The previous result is unchanged."
 msgstr "පරීක්ෂණය අතරමඟ නතර විය. පෙර ප්‍රතිඵලය වෙනස් වී නැත."

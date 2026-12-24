@@ -8492,6 +8492,16 @@ msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "Keines (jede Einstellung, wie sie ist)"
 
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60803"
+msgid "Picture profile (this folder)"
+msgstr "Bildprofil (dieser Ordner)"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60804"
+msgid "Use the folder setting or automatic selection"
+msgstr "Ordnereinstellung verwenden oder automatisch auswählen"
+
 #~ msgctxt "#31025"
 #~ msgid "No favourites found. You can add any item from media views to this list by using the context menu."
 #~ msgstr "Keine Favoriten gefunden. Es kann jeder beliebige Eintrag aus den Medienansichten via Kontextmenü zu den Favoriten hinzugefügt werden."

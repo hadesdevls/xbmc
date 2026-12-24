@@ -8492,6 +8492,16 @@ msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "Không có (mỗi cài đặt như hiện có)"
 
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60803"
+msgid "Picture profile (this folder)"
+msgstr "Hồ sơ hình ảnh (thư mục này)"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60804"
+msgid "Use the folder setting or automatic selection"
+msgstr "Dùng thiết lập của thư mục hoặc chọn tự động"
+
 #~ msgctxt "#31025"
 #~ msgid "No favourites found. You can add any item from media views to this list by using the context menu."
 #~ msgstr "Không tìm thấy yêu thích. Bạn có thể thêm bất kỳ mục nào từ chế độ xem đa phương tiện vào danh sách này bằng cách sử dụng menu ngữ cảnh."

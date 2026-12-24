@@ -8450,6 +8450,16 @@ msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "Ninguno (cada ajuste como está)"
 
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60803"
+msgid "Picture profile (this folder)"
+msgstr "Perfil de imagen (esta carpeta)"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60804"
+msgid "Use the folder setting or automatic selection"
+msgstr "Usar el ajuste de la carpeta o la selección automática"
+
 #. Hades: display settings and playback information
 msgctxt "#57713"
 msgid "Test interrupted. The previous result is unchanged."

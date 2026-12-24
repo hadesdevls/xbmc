@@ -756,6 +756,7 @@ struct Decision
   int profile = -1; //!< the one that applies (its index), or -1
   std::string name; //!< its name
   bool forced = false; //!< chosen for the video by hand, not by its conditions
+  bool byFolder = false; //!< a manual selection inherited from the containing folder
   bool checkedVideo = false; //!< a first-picture condition was evaluated
   VideoSpec matched; //!< the first-picture conditions of the winning automatic rule
   Format format = Format::ANY_HDR;
@@ -846,7 +847,9 @@ inline std::string ProfileReason(const Decision& d, const Word& word)
   if (!d.on || (!d.count && !d.forced))
     return {};
 
-  const std::string mode = d.forced ? word(413, "Manual") : word(52116, "Automatic");
+  const std::string mode = d.byFolder ? word(60803, "Picture profile (this folder)")
+                           : d.forced ? word(413, "Manual")
+                                      : word(52116, "Automatic");
   if (d.profile < 0)
     return mode + " · " + word(60802, "None (each setting as it is)");
 
@@ -972,6 +975,8 @@ inline std::string LogLine(const Facts& facts, const Decision& d)
     return line + "off (Settings > System > Dolby Vision, expert level), " + std::to_string(d.count) +
            (d.count == 1 ? " profile" : " profiles") + " kept";
   line += "for this " + FactsText(facts) + ", ";
+  if (d.byFolder)
+    line += "folder selection, ";
   if (d.checkedVideo)
     line += "first picture " + VideoText(facts.video, "unknown") + ", ";
   if (d.profile < 0 && d.forced)
@@ -1001,6 +1006,57 @@ inline std::string LogLine(const Facts& facts, const Decision& d)
   }
   return line;
 }
+
+//! Use the exact containing folder, including its source and final separator. A library
+//! item can name a real file. An add-on or redirect resolving to a file cannot establish
+//! that the other files served from the same location belong to the same collection.
+inline std::string PictureFolder(std::string_view item,
+                                 std::string_view played,
+                                 std::string_view original)
+{
+  if (played.empty() || played.back() == '/' ||
+      (item != played && !item.starts_with("videodb://")) ||
+      (!original.empty() && original != played && !original.starts_with("videodb://")) ||
+      played.find_first_of("\\?#|\r\n") != std::string_view::npos ||
+      played.find('\0') != std::string_view::npos)
+    return {};
+
+  // Only plain local files and explicit SMB or NFS paths. Keep the server, port,
+  // share and case intact. Never infer a folder from a host or from a session URL.
+  size_t root = 0;
+  if (played.starts_with("smb://") || played.starts_with("nfs://"))
+  {
+    root = played.find('/', 6);
+    if (root == std::string_view::npos || root == 6 ||
+        played.substr(6, root - 6).find_first_of("@% ") != std::string_view::npos)
+      return {};
+    // Encoded separators or dot segments can change which component is the file.
+    for (size_t pos = played.find('%'); pos != std::string_view::npos;
+         pos = played.find('%', pos + 1))
+    {
+      const auto code = played.substr(pos + 1, 2);
+      if (code == "2f" || code == "2F" || code == "5c" || code == "5C" || code == "2e" ||
+          code == "2E" || code == "25" || code == "00")
+        return {};
+    }
+  }
+  else if (played.front() != '/')
+    return {};
+
+  const size_t slash = played.rfind('/');
+  const auto path = played.substr(root);
+  if (slash == root || path.find("//") != std::string_view::npos ||
+      path.find("/./") != std::string_view::npos || path.find("/../") != std::string_view::npos ||
+      path.ends_with("/.") || path.ends_with("/.."))
+    return {};
+  return std::string(played.substr(0, slash + 1));
+}
+
+enum class Scope
+{
+  VIDEO,
+  FOLDER
+};
 
 //! The profile chosen by hand for a film: none, or the one of this name
 struct Chosen
@@ -1038,7 +1094,7 @@ inline int ForcedOf(const std::optional<Chosen>& chosen,
       return static_cast<int>(i);
   if (why)
     *why = "the profile chosen for it by hand, \"" + chosen->name +
-           "\", is no longer there: it is decided by the conditions of the profiles";
+           "\", is no longer there";
   return -1;
 }
 
@@ -1046,10 +1102,15 @@ inline int ForcedOf(const std::optional<Chosen>& chosen,
 inline std::vector<Chosen> ManualChoices(const std::vector<Profile>& profiles,
                                          const std::optional<Chosen>& chosen,
                                          std::string (*variantOf)(const Profile&),
-                                         int& current)
+                                         int& current,
+                                         const std::optional<Chosen>& folder = {},
+                                         int* folderRow = nullptr)
 {
   const int forced = ForcedOf(chosen, profiles, nullptr, variantOf);
   current = forced == NO_PROFILE ? NO_PROFILE : -1;
+  const int inherited = ForcedOf(folder, profiles, nullptr, variantOf);
+  if (folderRow)
+    *folderRow = inherited == NO_PROFILE ? NO_PROFILE : -1;
   std::vector<Chosen> choices;
   choices.reserve(profiles.size());
   for (size_t i = 0; i < profiles.size(); ++i)
@@ -1065,6 +1126,8 @@ inline std::vector<Chosen> ManualChoices(const std::vector<Profile>& profiles,
     }
     if (forced == static_cast<int>(i))
       current = static_cast<int>(choices.size());
+    if (folderRow && inherited == static_cast<int>(i))
+      *folderRow = static_cast<int>(choices.size());
     choices.push_back(std::move(option));
   }
   return choices;

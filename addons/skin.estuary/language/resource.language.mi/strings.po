@@ -8504,6 +8504,16 @@ msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "Kore (ia tautuhinga pērā i tōna ahua)"
 
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60803"
+msgid "Picture profile (this folder)"
+msgstr "Profile pikitia (tēnei kōpaki)"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60804"
+msgid "Use the folder setting or automatic selection"
+msgstr "Whakamahia te tautuhinga o te kōpaki, te kōwhiringa aunoa rānei"
+
 msgctxt "#57713"
 msgid "Test interrupted. The previous result is unchanged."
 msgstr "I haukotia te whakamātautau. Kāore te hua o mua i rerekē."

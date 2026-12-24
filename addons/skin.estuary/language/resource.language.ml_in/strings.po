@@ -8504,6 +8504,16 @@ msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "ഒന്നുമില്ല (ഓരോ ക്രമീകരണവും ഉള്ളതുപോലെ)"
 
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60803"
+msgid "Picture profile (this folder)"
+msgstr "ചിത്ര പ്രൊഫൈൽ (ഈ ഫോൾഡർ)"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60804"
+msgid "Use the folder setting or automatic selection"
+msgstr "ഫോൾഡറിന്റെ ക്രമീകരണം ഉപയോഗിക്കുക അല്ലെങ്കിൽ സ്വയമേവ തിരഞ്ഞെടുക്കുക"
+
 msgctxt "#57713"
 msgid "Test interrupted. The previous result is unchanged."
 msgstr "പരിശോധന തടസ്സപ്പെട്ടു. മുമ്പത്തെ ഫലത്തിന് മാറ്റമില്ല."

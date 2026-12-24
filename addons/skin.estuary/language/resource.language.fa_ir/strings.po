@@ -8503,6 +8503,16 @@ msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "هیچ (هر تنظیم همان‌طور که هست)"
 
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60803"
+msgid "Picture profile (this folder)"
+msgstr "پروفایل تصویر (این پوشه)"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60804"
+msgid "Use the folder setting or automatic selection"
+msgstr "استفاده از تنظیم پوشه یا انتخاب خودکار"
+
 #~ msgctxt "#31149"
 #~ msgid "Select genre fanart pack"
 #~ msgstr "گزینش بستهٔ هنر هواداری سبک"

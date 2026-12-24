@@ -8504,6 +8504,16 @@ msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "ఏదీ లేదు (ప్రతి అమరిక ఉన్నట్లే)"
 
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60803"
+msgid "Picture profile (this folder)"
+msgstr "చిత్ర ప్రొఫైల్ (ఈ ఫోల్డర్)"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60804"
+msgid "Use the folder setting or automatic selection"
+msgstr "ఫోల్డర్ సెట్టింగ్‌ను ఉపయోగించండి లేదా ఆటోమేటిక్‌గా ఎంచుకోండి"
+
 msgctxt "#57713"
 msgid "Test interrupted. The previous result is unchanged."
 msgstr "పరీక్ష మధ్యలో ఆగిపోయింది. మునుపటి ఫలితం మారలేదు."

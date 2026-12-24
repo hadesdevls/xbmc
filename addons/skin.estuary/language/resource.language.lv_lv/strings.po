@@ -8496,6 +8496,16 @@ msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "Nav (katrs iestatījums kā ir)"
 
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60803"
+msgid "Picture profile (this folder)"
+msgstr "Attēla profils (šī mape)"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60804"
+msgid "Use the folder setting or automatic selection"
+msgstr "Izmantot mapes iestatījumu vai automātisko izvēli"
+
 #~ msgctxt "#31137"
 #~ msgid "PVR info"
 #~ msgstr "PVR info"

@@ -2161,7 +2161,12 @@ void CVideoPlayer::Prepare()
   DVBRIDGE::FileOpened(keptBy, directory);
   // ... and the picture profile chosen for it by hand before, if any, by the same key
   // (settings/HadesProfilesKodi.h)
-  KODI::SETTINGS::PROFILES::FileOpened(keptBy, directory);
+  const auto pictureFolder =
+      m_film.identity ? std::string{}
+                      : KODI::SETTINGS::PROFILES::PictureFolder(
+                            m_item.GetPath(), m_item.GetDynPath(),
+                            m_item.GetProperty("original_listitem_url").asString());
+  KODI::SETTINGS::PROFILES::FileOpened(keptBy, directory, pictureFolder);
   m_dvNewFile = true;
   // Hades: and whether it is animation, by its genres or by the folder of animation of the settings
   // (2.0), for the upscaler of animation (videoplayer.hadesupscaleranime, UpscalerChoice.h)

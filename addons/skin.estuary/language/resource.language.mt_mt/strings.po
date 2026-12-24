@@ -8503,6 +8503,16 @@ msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "L-ebda wieħed (kull issettjar kif inhu)"
 
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60803"
+msgid "Picture profile (this folder)"
+msgstr "Profil tal-immaġni (dan il-fowlder)"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60804"
+msgid "Use the folder setting or automatic selection"
+msgstr "Uża l-issettjar tal-fowlder jew l-għażla awtomatika"
+
 msgctxt "#57713"
 msgid "Test interrupted. The previous result is unchanged."
 msgstr "It-test ġie interrott. Ir-riżultat ta’ qabel ma nbidilx."

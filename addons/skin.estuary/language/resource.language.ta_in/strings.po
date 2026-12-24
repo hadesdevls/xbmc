@@ -8504,6 +8504,16 @@ msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "எதுவுமில்லை (ஒவ்வொரு அமைப்பும் இருப்பது போல)"
 
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60803"
+msgid "Picture profile (this folder)"
+msgstr "பட சுயவிவரம் (இந்தக் கோப்புறை)"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60804"
+msgid "Use the folder setting or automatic selection"
+msgstr "கோப்புறையின் அமைப்பைப் பயன்படுத்தவும் அல்லது தானாகத் தேர்ந்தெடுக்கவும்"
+
 msgctxt "#57713"
 msgid "Test interrupted. The previous result is unchanged."
 msgstr "சோதனை இடையில் நின்றது. முந்தைய முடிவு மாறவில்லை."

@@ -43,26 +43,26 @@ constexpr const char* SETTING_TEXT = "videoscreen.hadesprofilestext";
  * \param path what the file is kept by: its path, or what it is for a film that keeps its settings by
  *        what it is (the same as the output chosen for it, DVBRIDGE::FileOpened())
  * \param directory the profile selected when the player opened the file
+ * \param folder the exact parent of a file with a stable source, or empty
  */
-void FileOpened(const std::string& path, const std::shared_ptr<const std::string>& directory);
+void FileOpened(const std::string& path,
+                const std::shared_ptr<const std::string>& directory,
+                const std::string& folder);
 
 /*!
- * \brief The profile chosen by hand for the file that plays (none: by the conditions of the profiles)
- */
-std::optional<Chosen> ChosenForFile(uint64_t& generation);
-
-/*!
- * \brief Chooses by hand for the file that plays (nothing: by the conditions of the profiles), keeps it
- *        for the file, and decides the video that plays again with it: what the window system reads for
+ * \brief Choose for this video or its folder. A video inherits the folder choice when it has
+ *        none of its own. If neither applies, the conditions decide as usual. What the window system reads for
  *        each picture takes it from the next one (DVBRIDGE::PictureProfileChanged() for what native
  *        Dolby Vision output reads when it starts)
  * \param generation the revision shown in this dialog, advanced after an accepted edit
  * \return false if the dialog no longer belongs to the active film and profile
  */
-bool ChooseForFile(const std::optional<Chosen>& chosen, uint64_t& generation);
+bool ChooseForFile(const std::optional<Chosen>& chosen,
+                   uint64_t& generation,
+                   Scope scope = Scope::VIDEO);
 
-//! The choices in display order and the selected row. Empty when profiles are off.
-std::vector<Chosen> ChoicesInUse(int& current, uint64_t& generation);
+//! Both rows use one revision of the same list. A missing folder row means no eligible source.
+std::vector<Chosen> ChoicesInUse(int& current, uint64_t& generation, std::optional<int>& folderRow);
 
 /*!
  * \brief Decides the profile of a video and says it in kodi.log (the video thread, with the first picture

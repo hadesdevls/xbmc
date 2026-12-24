@@ -65,10 +65,13 @@ Kept g_kept[2];
 // Serialize the two parts of a choice. No file operation holds the picture lock.
 std::mutex g_memoryLock;
 KODI::FILMMEMORY::CFilmChoiceFile<CChosenMemory> g_chosenMemory{"hades-picture-profile.txt"};
-// (under g_lock) the key of the file that plays, and what was chosen for it
+KODI::FILMMEMORY::CFilmChoiceFile<CChosenMemory> g_folderMemory{"hades-picture-folder.txt"};
+// (under g_lock) the keys of the playing file and its folder. Only the digests survive opening.
 std::string g_fileKey;
+std::string g_folderKey;
 std::shared_ptr<const std::string> g_fileDirectory;
 std::optional<Chosen> g_chosen;
+std::optional<Chosen> g_chosenFolder;
 uint64_t g_chosenGeneration = 0; //!< counts what is chosen by hand (DecideFor() takes the last)
 bool g_fileDecided = false; //!< a video of the file that plays was decided (g_kept[0] is of it)
 
@@ -149,7 +152,7 @@ static void DecideProfile(unsigned int video,
   for (;;)
   {
     // the profile chosen by hand for the file that plays, if any (FileOpened(), ChooseForFile())
-    std::optional<Chosen> chosen;
+    std::optional<Chosen> chosen, folder;
     uint64_t generation = 0;
     {
       std::unique_lock lock(g_lock);
@@ -159,16 +162,25 @@ static void DecideProfile(unsigned int video,
       if (expectedChoice && *expectedChoice != g_chosenGeneration)
         return;
       chosen = g_chosen;
+      folder = g_chosenFolder;
       generation = g_chosenGeneration;
     }
     std::string gone;
     const int forced = on ? ForcedOf(chosen, profiles, &gone, VariantOf) : -1;
     if (!gone.empty())
       CLog::Log(LOGINFO, "Picture profiles: {}", gone);
-    decision = std::make_shared<const Decision>(Decide(
+    // Only -1 inherits. The explicit "None" at either level keeps each setting as it is.
+    gone.clear();
+    const int inherited = on && forced == -1 ? ForcedOf(folder, profiles, &gone, VariantOf) : -1;
+    if (!gone.empty())
+      CLog::Log(LOGINFO, "Picture profiles: folder: {}", gone);
+    Decision result = Decide(
         facts, profiles, on,
         [&settings](const std::string& id, int value) { return ValidFor(*settings, id, value); },
-        [&settings](const std::string& id) { return CurrentOf(*settings, id); }, forced));
+        [&settings](const std::string& id) { return CurrentOf(*settings, id); },
+        inherited != -1 ? inherited : forced);
+    result.byFolder = inherited != -1;
+    decision = std::make_shared<const Decision>(std::move(result));
     std::unique_lock lock(g_lock);
     // (chosen by hand again meanwhile: decided again with it)
     if (generation != g_chosenGeneration)
@@ -198,20 +210,41 @@ void DecideFor(unsigned int video, const Facts& facts)
   DecideProfile(video, facts, std::nullopt);
 }
 
-void FileOpened(const std::string& path, const std::shared_ptr<const std::string>& directory)
+void FileOpened(const std::string& path,
+                const std::shared_ptr<const std::string>& directory,
+                const std::string& folder)
 {
   const std::string key = path.empty() ? std::string{}
                                        : KODI::UTILITY::CDigest::Calculate(
                                              KODI::UTILITY::CDigest::Type::SHA256, path);
-  std::optional<Chosen> chosen;
+  std::string folderKey;
+  if (!key.empty() && !folder.empty())
+  {
+    const auto settings = SettingsNow();
+    if (settings && settings->GetSetting(SETTING_ON) && settings->GetBool(SETTING_ON))
+      folderKey = KODI::UTILITY::CDigest::Calculate(KODI::UTILITY::CDigest::Type::SHA256, folder);
+  }
+
+  std::optional<Chosen> chosen, folderChoice;
   {
     std::unique_lock memoryLock(g_memoryLock);
     g_chosenMemory.Open(directory);
     if (!key.empty() && g_chosenMemory.Current())
       chosen = g_chosenMemory.Find(key);
+    // Do not inherit a folder choice when a read error could have hidden a film override.
+    if (!folderKey.empty())
+    {
+      g_folderMemory.Open(directory);
+      if (g_chosenMemory.Ready() && g_folderMemory.Ready())
+        folderChoice = g_folderMemory.Find(folderKey);
+      else
+        folderKey.clear();
+    }
 
     std::unique_lock lock(g_lock);
     g_fileKey = key;
+    g_folderKey = std::move(folderKey);
+    g_chosenFolder = std::move(folderChoice);
     g_fileDirectory = directory;
     g_chosen = chosen;
     ++g_chosenGeneration;
@@ -222,15 +255,31 @@ void FileOpened(const std::string& path, const std::shared_ptr<const std::string
               ChosenText(chosen));
 }
 
-std::optional<Chosen> ChosenForFile(uint64_t& generation)
+struct Selections
+{
+  std::optional<Chosen> video;
+  std::optional<Chosen> folder;
+  bool hasFolder{false};
+};
+
+static Selections ChosenForFile(uint64_t& generation)
 {
   std::unique_lock lock(g_lock);
   generation = g_chosenGeneration;
-  return g_fileDirectory == CSpecialProtocol::ProfileDirectory() ? g_chosen : std::nullopt;
+  if (g_fileDirectory != CSpecialProtocol::ProfileDirectory())
+    return {};
+  return {g_chosen, g_chosenFolder, !g_folderKey.empty()};
 }
 
-bool ChooseForFile(const std::optional<Chosen>& chosen, uint64_t& generation)
+bool ChooseForFile(const std::optional<Chosen>& chosen, uint64_t& generation, Scope scope)
 {
+  const bool forFolder = scope == Scope::FOLDER;
+  if (forFolder)
+  {
+    const auto settings = SettingsNow();
+    if (!settings || !settings->GetSetting(SETTING_ON) || !settings->GetBool(SETTING_ON))
+      return false;
+  }
   unsigned int video = 0;
   Facts facts;
   bool again = false;
@@ -243,8 +292,10 @@ bool ChooseForFile(const std::optional<Chosen>& chosen, uint64_t& generation)
       std::unique_lock lock(g_lock);
       if (g_fileKey.empty() || generation != g_chosenGeneration)
         return false;
-      key = g_fileKey;
-      g_chosen = chosen;
+      if (forFolder && (g_folderKey.empty() || !g_folderMemory.Ready()))
+        return false;
+      key = forFolder ? g_folderKey : g_fileKey;
+      (forFolder ? g_chosenFolder : g_chosen) = chosen;
       generation = ++g_chosenGeneration;
       // The first picture already uses the choice if the video has not started yet.
       if (g_fileDecided && g_kept[0].decision)
@@ -254,15 +305,20 @@ bool ChooseForFile(const std::optional<Chosen>& chosen, uint64_t& generation)
         again = true;
       }
     }
-    g_chosenMemory.Keep(key, chosen);
+    if (forFolder)
+      g_folderMemory.Keep(key, chosen);
+    else
+      g_chosenMemory.Keep(key, chosen);
   }
   CLog::Log(LOGINFO,
-            "Picture profiles: the user chose for this file: {}; what is read for each picture takes it "
+            "Picture profiles: the user chose for this {}: {}; when applicable, each picture takes it "
             "from the next one, and native Dolby Vision output reads again what it read when it started; a "
             "mapping that Hades set up with the video (Dolby Vision as HDR10 or SDR, Low-Latency, HDR10 "
             "adapted to the display: its curve, trim pass and brighter than mastered) takes it from the "
             "next video",
-            ChosenText(chosen));
+            forFolder ? "folder" : "file",
+            chosen ? ChosenText(chosen)
+                   : forFolder ? "by the conditions of the profiles" : "folder or automatic");
   // the video that plays, decided again with it
   if (again)
     DecideProfile(video, facts, generation);
@@ -270,13 +326,17 @@ bool ChooseForFile(const std::optional<Chosen>& chosen, uint64_t& generation)
   return generation == g_chosenGeneration && g_fileDirectory == CSpecialProtocol::ProfileDirectory();
 }
 
-std::vector<Chosen> ChoicesInUse(int& current, uint64_t& generation)
+std::vector<Chosen> ChoicesInUse(int& current, uint64_t& generation, std::optional<int>& folderRow)
 {
+  folderRow.reset();
   const auto chosen = ChosenForFile(generation);
   const auto settings = SettingsNow();
   if (!settings || !settings->GetSetting(SETTING_ON) || !settings->GetBool(SETTING_ON))
     return {};
-  return ManualChoices(Saved(*settings, nullptr), chosen, VariantOf, current);
+  if (chosen.hasFolder)
+    folderRow = -1;
+  return ManualChoices(Saved(*settings, nullptr), chosen.video, VariantOf, current, chosen.folder,
+                       folderRow ? &*folderRow : nullptr);
 }
 
 std::shared_ptr<const Decision> DecisionOf(unsigned int video)

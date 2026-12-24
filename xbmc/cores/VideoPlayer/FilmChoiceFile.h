@@ -29,6 +29,8 @@ public:
     return m_directory && m_directory == CSpecialProtocol::ProfileDirectory();
   }
 
+  bool Ready() const { return m_loaded && Current(); }
+
   void Open(const std::shared_ptr<const std::string>& directory)
   {
     if (m_directory == directory && m_loaded)

@@ -81,6 +81,7 @@
 #define SETTING_VIDEO_HADES_DV_OUTPUT     "video.hadesdvoutput"
 // Hades: the picture profile of the video that plays (settings/HadesProfilesKodi.h)
 #define SETTING_VIDEO_HADES_PICTURE_PROFILE "video.hadespictureprofile"
+#define SETTING_VIDEO_HADES_FOLDER_PROFILE "video.hadesfolderprofile"
 #endif
 
 CGUIDialogVideoSettings::CGUIDialogVideoSettings()
@@ -132,7 +133,13 @@ void CGUIDialogVideoSettings::OnSettingChanged(const std::shared_ptr<const CSett
   {
     const int value = std::static_pointer_cast<const CSettingInt>(setting)->GetValue();
     if (value != m_pictureProfile)
-      ChoosePictureProfile(value);
+      ChoosePictureProfile(value, KODI::SETTINGS::PROFILES::Scope::VIDEO);
+  }
+  else if (settingId == SETTING_VIDEO_HADES_FOLDER_PROFILE && m_folderProfile)
+  {
+    const int value = std::static_pointer_cast<const CSettingInt>(setting)->GetValue();
+    if (value != *m_folderProfile)
+      ChoosePictureProfile(value, KODI::SETTINGS::PROFILES::Scope::FOLDER);
   }
 #endif
   else if (settingId == SETTING_VIDEO_VIEW_MODE)
@@ -669,14 +676,15 @@ void CGUIDialogVideoSettings::AddPictureProfile(const std::shared_ptr<CSettingGr
   const auto appPlayer = components.GetComponent<CApplicationPlayer>();
   if (!group || !appPlayer || !appPlayer->IsPlayingVideo())
     return;
-  m_pictureProfiles =
-      KODI::SETTINGS::PROFILES::ChoicesInUse(m_pictureProfile, m_pictureProfileGeneration);
+  m_pictureProfiles = KODI::SETTINGS::PROFILES::ChoicesInUse(
+      m_pictureProfile, m_pictureProfileGeneration, m_folderProfile);
   if (m_pictureProfiles.empty())
     return;
 
   // Keep the labels and the values on the same snapshot while the dialog is open.
   IntegerSettingOptions list;
-  list.emplace_back(CGUIUtils::GetHadesString(60801, 60801), PROFILE_AUTOMATIC);
+  const int automatic = m_folderProfile ? 60804 : 60801;
+  list.emplace_back(CGUIUtils::GetHadesString(automatic, automatic), PROFILE_AUTOMATIC);
   // Number all entries together so a name like "2. Night" cannot imitate another row.
   const bool number = std::any_of(m_pictureProfiles.begin(), m_pictureProfiles.end(),
                                   [](const auto& item) { return !item.variant.empty(); });
@@ -689,9 +697,15 @@ void CGUIDialogVideoSettings::AddPictureProfile(const std::shared_ptr<CSettingGr
   list.emplace_back(CGUIUtils::GetHadesString(60802, 60802), PROFILE_NONE);
   AddList(group, SETTING_VIDEO_HADES_PICTURE_PROFILE, 60800, SettingLevel::Basic, m_pictureProfile,
           list, 60800);
+  if (m_folderProfile)
+  {
+    list.front().label = CGUIUtils::GetHadesString(60801, 60801);
+    AddList(group, SETTING_VIDEO_HADES_FOLDER_PROFILE, 60803, SettingLevel::Basic, *m_folderProfile,
+            list, 60803);
+  }
 }
 
-void CGUIDialogVideoSettings::ChoosePictureProfile(int value)
+void CGUIDialogVideoSettings::ChoosePictureProfile(int value, KODI::SETTINGS::PROFILES::Scope scope)
 {
   using KODI::SETTINGS::PROFILES::Chosen;
   std::optional<Chosen> chosen;
@@ -701,12 +715,15 @@ void CGUIDialogVideoSettings::ChoosePictureProfile(int value)
     chosen = m_pictureProfiles[static_cast<size_t>(value)];
   else if (value != PROFILE_AUTOMATIC)
     return;
-  if (!KODI::SETTINGS::PROFILES::ChooseForFile(chosen, m_pictureProfileGeneration))
+  if (!KODI::SETTINGS::PROFILES::ChooseForFile(chosen, m_pictureProfileGeneration, scope))
   {
     Close();
     return;
   }
-  m_pictureProfile = value;
+  if (scope == KODI::SETTINGS::PROFILES::Scope::FOLDER)
+    m_folderProfile = value;
+  else
+    m_pictureProfile = value;
   DVBRIDGE::PictureProfileChanged();
 }
 

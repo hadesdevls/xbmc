@@ -8498,6 +8498,16 @@ msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "ምንም (እያንዳንዱ ማሰናጃ እንዳለ)"
 
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60803"
+msgid "Picture profile (this folder)"
+msgstr "የምስል መገለጫ (ይህ አቃፊ)"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60804"
+msgid "Use the folder setting or automatic selection"
+msgstr "የአቃፊውን ቅንብር ይጠቀሙ ወይም በራስ ሰር ይምረጡ"
+
 #~ msgctxt "#31137"
 #~ msgid "PVR info"
 #~ msgstr "የ PVR መረጃ"

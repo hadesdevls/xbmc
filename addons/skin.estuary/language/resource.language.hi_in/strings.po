@@ -8504,6 +8504,16 @@ msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "कोई नहीं (हर सेटिंग जैसी है)"
 
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60803"
+msgid "Picture profile (this folder)"
+msgstr "पिक्चर प्रोफ़ाइल (यह फ़ोल्डर)"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60804"
+msgid "Use the folder setting or automatic selection"
+msgstr "फ़ोल्डर की सेटिंग या स्वचालित चयन का उपयोग करें"
+
 msgctxt "#57713"
 msgid "Test interrupted. The previous result is unchanged."
 msgstr "जाँच बीच में रुक गई। पिछला नतीजा बरकरार है।"

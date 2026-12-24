@@ -8496,6 +8496,16 @@ msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "Нема (секоја поставка како што е)"
 
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60803"
+msgid "Picture profile (this folder)"
+msgstr "Профил на слика (оваа папка)"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60804"
+msgid "Use the folder setting or automatic selection"
+msgstr "Користи ја поставката на папката или автоматски избор"
+
 #~ msgctxt "#31112"
 #~ msgid "Toggle audio stream"
 #~ msgstr "Промени аудио стрим"

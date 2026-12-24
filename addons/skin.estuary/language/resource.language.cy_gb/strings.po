@@ -8504,6 +8504,16 @@ msgctxt "#60802"
 msgid "None (each setting as it is)"
 msgstr "Dim (pob gosodiad fel y mae)"
 
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60803"
+msgid "Picture profile (this folder)"
+msgstr "Proffil llun (y ffolder hon)"
+
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#60804"
+msgid "Use the folder setting or automatic selection"
+msgstr "Defnyddio gosodiad y ffolder neu ddewis yn awtomatig"
+
 #~ msgctxt "#31137"
 #~ msgid "PVR info"
 #~ msgstr "Manylion y PVR"
