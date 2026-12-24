@@ -213,6 +213,7 @@ void CAdvancedSettings::Initialize()
   m_videoDVVerify = 0;
   m_videoDVPassTimes = false;
   m_videoDVEndOfStream = false;
+  m_videoDVStartSignal = true;
   m_videoDVMmrTable = false;
   m_videoDVWarmup = true;
   m_videoSmoothPercentToTimeSeeking = true;
@@ -732,6 +733,7 @@ void CAdvancedSettings::ParseSettingsFile(const std::string &file)
     XMLUtils::GetInt(pElement, "dvverify", m_videoDVVerify, 0, 1000000);
     XMLUtils::GetBoolean(pElement, "dvpasstimes", m_videoDVPassTimes);
     XMLUtils::GetBoolean(pElement, "dveos", m_videoDVEndOfStream);
+    XMLUtils::GetBoolean(pElement, "dvstartsignal", m_videoDVStartSignal);
     XMLUtils::GetBoolean(pElement, "dvmmrtable", m_videoDVMmrTable);
     XMLUtils::GetBoolean(pElement, "dvwarmup", m_videoDVWarmup);
     XMLUtils::GetBoolean(pElement, "smoothpercenttotimeseeking", m_videoSmoothPercentToTimeSeeking);

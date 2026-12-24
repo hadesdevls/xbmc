@@ -29,6 +29,7 @@
 #include "DVGuiLevel.h"
 #include "DVGuiStep.h"
 #include "DVModeMove.h"
+#include "DVStartSignal.h"
 #include "DVPathChoice.h"
 #include "DVPresentStall.h"
 #include "DVRepeatKeep.h"
@@ -111,7 +112,7 @@ public:
   //! (not while the restoration waits for the change of mode after a video: no frame is there)
   bool HasCaptureFramebuffer() const override
   {
-    return m_dvState.Captured() && !m_dvEndDeferred && !m_dvHandOver;
+    return m_dvState.Captured() && !m_dvEndDeferred && !m_dvHandOver && !m_dvStartWaits;
   }
   unsigned int GetCaptureFramebuffer(int& width, int& height) override;
   //! Route the HDR overlays that Kodi draws right after the video into the Dolby Vision PQ
@@ -507,6 +508,24 @@ private:
   //! ... the output is kept for a video whose renderer is not configured yet, until then
   std::atomic<bool> m_dvHandOver{false};
   std::chrono::steady_clock::time_point m_dvHandOverUntil{};
+  //! Hades: the change of mode for a video that opens goes out with the Dolby Vision signal set up
+  //! for it, before its first picture (CDVStartSignal): true when it went out, and the mode with it
+  //! (or, where its commit was refused, with the restoration of the ordinary output)
+  bool DVStartSignal(const RESOLUTION_INFO& res);
+  //! ... nothing of it was committed: the native output that it began is let go without a commit
+  void DVStartRelease();
+  CDVStartSignal m_dvStart;
+  //! ... the output that it set up waits for the video, until its renderer takes it
+  //! (SetVideoOutput()), the player stops, or CDVStartSignal::WAIT_MS pass
+  std::atomic<bool> m_dvStartWaits{false};
+  //! ... when it went out, and whether the first frame of the video and the display back after it
+  //! are still to be timed in the log
+  std::chrono::steady_clock::time_point m_dvStartAt{};
+  bool m_dvStartFirstFrame = false;
+  bool m_dvStartReset = false;
+  //! Hades: the output of a video is set up: SetVideoOutput() with a picture, and none without one
+  //! since (CDVStartSignal)
+  bool m_videoOutputUp = false;
   //! Hades: a change of mode for the video that opens (VideoPlayer) is held for the output of that
   //! video (CModeChangeHold, START): it is the one that VideoPlayer told of, and res is that change
   bool HoldsModeForVideo(const RESOLUTION_INFO& res);
