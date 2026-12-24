@@ -133,8 +133,8 @@ inline std::string TodoForReason(const std::string& reason)
     return "convertertry";
   if (reason == "converter")
     return "port";
-  static const std::set<std::string> tv{"display", "lloff",      "legacy", "invalid",
-                                        "edid",    "driveredid", "sink",   "frl"};
+  static const std::set<std::string> tv{"display",    "lloff", "legacy", "invalid", "edid",
+                                        "driveredid", "sink",  "frl",    "nodv",    "edidpart"};
   static const std::set<std::string> mode{"mode", "refresh", "rate", "nomode", "noratemode", "link"};
   static const std::set<std::string> choice{"settings", "choice", "dualhdr", "view"};
   if (tv.count(reason))

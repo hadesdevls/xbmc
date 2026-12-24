@@ -568,7 +568,8 @@ protected:
   mutable std::string m_dvOutputStatus;
   mutable std::string m_dvOutputReason;
   //! Hades: the shape of the EDID last written to the log where native output did not take the
-  //! display for it, "display" or "invalid" (CDisplayInfo::EdidShape(); under m_dvOutputStatusLock)
+  //! display for it, for a reason of DV_DISPLAY::LogsEdidShape() (CDisplayInfo::EdidShape();
+  //! under m_dvOutputStatusLock)
   mutable std::string m_dvEdidShapeLogged;
   //! Hades: the reason code of the failure that disabled native output, from what the driver
   //! said of its refusal (DisableNativeDVOutput()); empty when it said nothing (under
