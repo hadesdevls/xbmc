@@ -40,6 +40,17 @@ std::string View(const Pin& pin)
   return Text(pin.search ? 137 : (pin.row ? 66007 : 66008));
 }
 
+// Home and the search share their places. A folder that has one can change to the other.
+bool HasRoom(const Pins& pins, const std::string& url)
+{
+  return pins.Count() < Pins::MAX_PINS || pins.Find(Key(url)) < pins.Count();
+}
+
+std::string NoRoom()
+{
+  return StringUtils::Format(Text(66631), Pins::MAX_PINS);
+}
+
 struct Listing
 {
   std::shared_ptr<CPluginRequest> request = std::make_shared<CPluginRequest>();
@@ -310,7 +321,7 @@ std::optional<Edited> Edit(int profile, const Config& saved, size_t position)
     auto it = std::ranges::find(sources, pins[i].key, &Source::key);
     entries.push_back((it == sources.end() ? Text(10005) : it->label) + " / " + View(pins[i]));
   }
-  if (pins.Count() < Pins::MAX_PINS && !sources.empty())
+  if (!sources.empty())
     entries.push_back(Text(15019));
 
   if (entries.empty())
@@ -325,6 +336,11 @@ std::optional<Edited> Edit(int profile, const Config& saved, size_t position)
   const auto index = static_cast<size_t>(selected);
   if (index == pins.Count())
   {
+    if (pins.Count() >= Pins::MAX_PINS)
+    {
+      Select(profile, Text(15019), {NoRoom()});
+      return std::nullopt;
+    }
     auto config = AddFolder(profile, saved);
     if (!config)
       return std::nullopt;
@@ -436,6 +452,12 @@ void TogglePlace(const CFileItem& item, const std::string& folder, Place place)
   {
     std::optional<Note> note;
     int row = -1;
+    // (what the walk through an add-on chooses is another folder: see below)
+    if ((place == Place::HOME || IsAction(item)) && !HasRoom(config.pins, url))
+    {
+      Notify(label, NoRoom());
+      return;
+    }
     if (place == Place::HOME)
     {
       note = MakeNote(url, {}, label, Sources({}));
@@ -455,9 +477,10 @@ void TogglePlace(const CFileItem& item, const std::string& folder, Place place)
       note->kind = Note::Kind::FOLDER;
       note->name = label;
     }
+    const bool room = HasRoom(config.pins, note->url);
     if (!Put(config, *note, row == 0, place == Place::SEARCH))
     {
-      Notify(label, Text(66020));
+      Notify(label, room ? Text(66020) : NoRoom());
       return;
     }
     name = note->name.empty() ? label : note->name;

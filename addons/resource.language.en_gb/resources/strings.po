@@ -32249,6 +32249,12 @@ msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr ""
 
+#. Hades: when a folder of an add-on is to be put on Home or in the search of Hades and every place is taken. {0:d} is how many there are.
+#: xbmc/windows/HomeEditor.cpp
+msgctxt "#66631"
+msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
+msgstr ""
+
 #. Hades: help of "Copy peak brightness" (#60805) in the settings of Dolby Vision
 #: system/settings/settings.xml
 msgctxt "#66632"
