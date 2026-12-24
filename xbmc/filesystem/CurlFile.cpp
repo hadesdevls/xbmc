@@ -656,7 +656,13 @@ void CCurlFile::SetCommonOptions(CReadState* state, bool failOnError /* = true *
   g_curlInterface.easy_setopt(h, CURLOPT_HTTP200ALIASES, state->m_curlAliasList);
 
   if (!m_verifyPeer)
+  {
+    // Without the peer check the chain isn't verified, so the name check that libcurl would
+    // still do protects nothing (any certificate can carry any name), and since curl 8.24.0 it
+    // refuses a certificate that has its name only in the common name
     g_curlInterface.easy_setopt(h, CURLOPT_SSL_VERIFYPEER, 0);
+    g_curlInterface.easy_setopt(h, CURLOPT_SSL_VERIFYHOST, 0);
+  }
 
   g_curlInterface.easy_setopt(m_state->m_easyHandle, CURLOPT_URL, m_url.c_str());
   g_curlInterface.easy_setopt(m_state->m_easyHandle, CURLOPT_TRANSFERTEXT, CURL_OFF);
