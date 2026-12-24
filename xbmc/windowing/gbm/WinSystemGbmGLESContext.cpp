@@ -15096,6 +15096,17 @@ std::string ActiveAreaZoomText(KODI::WINDOWING::SCREEN_SHAPE::NativeFit fit)
   return EstuaryWord(54283, "Not used: the level 5 data do not fit the picture");
 }
 
+// Hades: hades.dv.l1 as the player information writes it large, each figure under its name (nits)
+void LightFigures(std::map<std::string, std::string>& info,
+                  double black,
+                  double average,
+                  double peak)
+{
+  info["hades.dv.l1black"] = StringUtils::Format("{:.4f}", black);
+  info["hades.dv.l1average"] = StringUtils::Format("{:.0f}", average);
+  info["hades.dv.l1peak"] = StringUtils::Format("{:.0f}", peak);
+}
+
 // Hades: the values of the player information that are lit when they change (the Dolby Vision
 // metadata, the output, the colour of the picture, the audio format): not the counters that move
 // with every beat (the last 10 s, the GPU, the memory, the bit rates), which would be lit for ever
@@ -15290,9 +15301,14 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       {"hades.dv.guistep", ""},
       {"hades.dv.passes", ""},
       // Hades: for the overview page of the player information
+      {"hades.dv.l1black", ""},
+      {"hades.dv.l1average", ""},
+      {"hades.dv.l1peak", ""},
       {"hades.dv.l1pq", ""},
       {"hades.dv.l1trimmed", ""},
       {"hades.dv.source", ""},
+      {"hades.dv.sourceblack", ""},
+      {"hades.dv.sourcepeak", ""},
       {"hades.dv.l2targets", ""},
       {"hades.dv.blocks", ""},
       {"hades.dv.sent", ""},
@@ -15394,6 +15410,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     const auto& l1 = m_convertLight; // (min, max, avg)
     info["hades.dv.l1"] = StringUtils::Format("{:.4f} / {:.0f} / {:.0f}", PQToNits(l1[0]),
                                               PQToNits(l1[2]), PQToNits(l1[1]));
+    LightFigures(info, PQToNits(l1[0]), PQToNits(l1[2]), PQToNits(l1[1]));
     info["hades.dv.l1pq"] = StringUtils::Format("{} / {} / {}", l1[0], l1[2], l1[1]);
   }
   if (native && m_dvBridge && m_dvBridge->GetPresentedDetail().valid)
@@ -15435,8 +15452,11 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
                                 : d.hdr10PlusCurve ? "hdr10pluscurve"
                                                    : "hdr10plus";
     if (d.l1[0] >= 0)
+    {
       info["hades.dv.l1"] = StringUtils::Format("{:.4f} / {:.0f} / {:.0f}", PQToNits(d.l1[0]),
                                                 PQToNits(d.l1[1]), PQToNits(d.l1[2]));
+      LightFigures(info, PQToNits(d.l1[0]), PQToNits(d.l1[1]), PQToNits(d.l1[2]));
+    }
     // (Hades: ... and what the trims of level 3 make of it, where they change it)
     if (d.l1Trimmed[0] >= 0.0f)
       info["hades.dv.l1trimmed"] = StringUtils::Format(
@@ -15459,8 +15479,12 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     if (d.l1[0] >= 0)
       info["hades.dv.l1pq"] = StringUtils::Format("{} / {} / {}", d.l1[0], d.l1[1], d.l1[2]);
     if (d.source[0] >= 0)
+    {
       info["hades.dv.source"] = StringUtils::Format("{:.4f} / {:.0f}", PQToNits(d.source[0]),
                                                     PQToNits(d.source[1]));
+      info["hades.dv.sourceblack"] = StringUtils::Format("{:.4f}", PQToNits(d.source[0]));
+      info["hades.dv.sourcepeak"] = StringUtils::Format("{:.0f}", PQToNits(d.source[1]));
+    }
     std::string targets;
     const int trims = std::min(d.l2Trims, static_cast<int>(CDVBridgeGLES::PresentedDetail::MAX_BLOCKS));
     for (int i = 0; i < trims; ++i)
