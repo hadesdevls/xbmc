@@ -869,6 +869,10 @@ void CAddonMgr::CancelAddonChange(const std::string& id, bool restored)
     AddonEvents::Load event(id);
     m_unloadEvents.HandleEvent(event);
 
+    // Its service and its PVR clients were stopped for the change and start again
+    if (!IsAddonDisabled(id))
+      m_events.Publish(AddonEvents::ReInstalled(id));
+
     // OnPreInstall can take the active skin down before the file swap.
     // Restore it only if it is still selected and no other skin is active.
     AddonPtr skin;
