@@ -366,10 +366,13 @@ bool PAPlayer::QueueNextFileEx(const CFileItem &file, bool fadeIn)
     std::unique_lock lock(m_streamsLock);
     if (m_currentStream)
     {
+      // Consecutive songs can share a decoder only for the same source. The file name
+      // alone omits the server, while a library path can differ for songs in one file.
+      const auto& nextPath = file.GetDynPath();
       if (!(cuePercent && percent > 0) && m_currentStream->m_prepareTriggered &&
           !m_currentStream->m_playNextTriggered && file.GetStartOffset() &&
           file.GetStartOffset() == m_currentStream->m_fileItem->GetEndOffset() &&
-          file.GetDynURL().GetFileName() == m_currentStream->m_fileItem->GetDynURL().GetFileName())
+          !nextPath.empty() && nextPath == m_currentStream->m_fileItem->GetDynPath())
       {
         m_currentStream->m_nextFileItem = std::make_unique<CFileItem>(file);
         m_upcomingCrossfadeMS = 0;
