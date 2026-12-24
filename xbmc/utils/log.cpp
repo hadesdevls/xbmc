@@ -19,6 +19,7 @@
 #include "settings/SettingsContainer.h"
 #include "settings/lib/Setting.h"
 #include "settings/lib/SettingsManager.h"
+#include "utils/LogAddress.h"
 #include "utils/Map.h"
 #include "utils/StringUtils.h"
 #include "utils/URIUtils.h"
@@ -325,7 +326,8 @@ void CLog::FormatAndLogInternal(spdlog::level::level_enum level,
   if (level < m_defaultLogger->level())
     return;
 
-  auto message = fmt::vformat(format, args);
+  // Hades: without the keys of the addresses in it (LogAddress.h), whoever writes them
+  auto message = KODI::UTILS::LOG_PRIVACY::TextForLog(fmt::vformat(format, args));
   FormatLineBreaks(message);
   GetLoggerById(component)->log(level, message);
 }
@@ -338,7 +340,7 @@ void CLog::FormatAndLogInternal(const std::string& loggerName,
   if (level < m_defaultLogger->level())
     return;
 
-  auto message = fmt::vformat(format, args);
+  auto message = KODI::UTILS::LOG_PRIVACY::TextForLog(fmt::vformat(format, args));
   FormatLineBreaks(message);
   GetLogger(loggerName)->log(level, message);
 }
