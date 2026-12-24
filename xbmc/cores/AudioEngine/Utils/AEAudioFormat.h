@@ -44,7 +44,7 @@ struct AEAudioFormat
   unsigned int m_frameSize;
 
   /**
-   * Stream info of raw passthrough
+   * Original PCM source or passthrough stream information
    */
   CAEStreamInfo m_streamInfo;
 

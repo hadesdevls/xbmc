@@ -9,6 +9,7 @@
 #include "DVDAudioCodecFFmpeg.h"
 
 #include "../../DVDStreamInfo.h"
+#include "AudioPcmSource.h"
 #include "DVDCodecs/DVDCodecs.h"
 #include "ServiceBroker.h"
 #include "cores/AudioEngine/Utils/AEUtil.h"
@@ -303,6 +304,8 @@ void CDVDAudioCodecFFmpeg::GetData(DVDAudioFrame &frame)
   m_format.m_channelLayout = output.layout;
   m_format.m_sampleRate =
       m_pFrame->sample_rate > 0 ? m_pFrame->sample_rate : m_pCodecContext->sample_rate;
+  m_format.m_streamInfo.m_pcmSource =
+      PcmSourceForRate(m_pCodecContext->codec_id, m_format.m_sampleRate);
   m_format.m_frameSize = output.layout.Count() * CAEUtil::DataFormatToBits(output.dataFormat) >> 3;
 
   frame.passthrough = false;
@@ -316,6 +319,7 @@ void CDVDAudioCodecFFmpeg::GetData(DVDAudioFrame &frame)
 
   frame.bits_per_sample = CAEUtil::DataFormatToBits(frame.format.m_dataFormat);
   frame.format.m_sampleRate = m_format.m_sampleRate;
+  frame.format.m_streamInfo.m_pcmSource = m_format.m_streamInfo.m_pcmSource;
   frame.matrix_encoding = GetMatrixEncoding();
   frame.audio_service_type = GetAudioServiceType();
   frame.profile = GetProfile();

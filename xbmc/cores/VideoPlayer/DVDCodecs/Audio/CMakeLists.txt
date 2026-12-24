@@ -3,6 +3,7 @@ set(SOURCES AudioFrameChannels.cpp
             DVDAudioCodecPassthrough.cpp)
 
 set(HEADERS AudioFrameChannels.h
+            AudioPcmSource.h
             DVDAudioCodec.h
             DVDAudioCodecFFmpeg.h
             DVDAudioCodecPassthrough.h)

@@ -81,6 +81,7 @@ protected:
 
   AEDataFormat m_dataFormat;
   unsigned int m_sampleRate;
+  CAEStreamInfo::PcmSource m_pcmSource{CAEStreamInfo::PcmSource::OTHER};
   int m_iBitsPerSample;
   bool m_bPassthrough;
   CAEChannelInfo m_channelLayout;

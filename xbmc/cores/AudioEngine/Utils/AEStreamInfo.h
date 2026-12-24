@@ -43,6 +43,15 @@ public:
   unsigned int m_sampleRate;
   unsigned int m_channels;
   bool m_dataIsLE = true;
+  // The two sources selectable for integer downsampling. These flags
+  // describe the stream before conversion, independently of the carrier.
+  enum class PcmSource : uint8_t
+  {
+    OTHER = 0,
+    DSD64 = 1,
+    PCM_352 = 2
+  };
+  PcmSource m_pcmSource{PcmSource::OTHER};
   unsigned int m_dtsPeriod = 0;
   unsigned int m_repeat = 0;
   unsigned int m_frameSize = 0;

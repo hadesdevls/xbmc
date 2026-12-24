@@ -68,6 +68,7 @@ bool CAudioSinkAE::Create(const DVDAudioFrame &audioframe, AVCodecID codec, bool
 
   m_dataFormat = audioframe.format.m_dataFormat;
   m_sampleRate = audioframe.format.m_sampleRate;
+  m_pcmSource = audioframe.format.m_streamInfo.m_pcmSource;
   m_iBitsPerSample = audioframe.bits_per_sample;
   m_bPassthrough = audioframe.passthrough;
   m_channelLayout = audioframe.format.m_channelLayout;
@@ -281,6 +282,7 @@ bool CAudioSinkAE::IsValidFormat(const DVDAudioFrame &audioframe)
 
   if (m_dataFormat != audioframe.format.m_dataFormat ||
       m_sampleRate != audioframe.format.m_sampleRate ||
+      m_pcmSource != audioframe.format.m_streamInfo.m_pcmSource ||
       m_iBitsPerSample != audioframe.bits_per_sample ||
       m_channelLayout != audioframe.format.m_channelLayout)
     return false;
