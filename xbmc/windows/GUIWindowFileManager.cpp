@@ -576,13 +576,22 @@ void CGUIWindowFileManager::OnClick(int iList, int iItem)
 
   if (!pItem->IsFolder() && pItem->IsFileFolder(FileFolderType::MASK_ALL))
   {
-    XFILE::IFileDirectory *pFileDirectory = NULL;
-    pFileDirectory = XFILE::CFileDirectoryFactory::Create(pItem->GetURL(), pItem.get(), "");
-    if(pFileDirectory)
+    // (Hades: the interface goes on while a server is asked; Back cancels the click)
+    bool isFileFolder{false};
+    if (!XFILE::CFileDirectoryFactory::CreateKeepingGuiAlive(*pItem, "", isFileFolder))
+      return;
+    if (isFileFolder)
       pItem->SetFolder(true);
     else if (pItem->IsFolder())
       pItem->SetFolder(false);
-    delete pFileDirectory;
+    // the list may have changed while the server was asked: the click goes on only for the item
+    // it was for, still at its place
+    if (m_vecItems[iList]->Get(iItem) != pItem)
+    {
+      CLog::Log(LOGINFO, "CGUIWindowFileManager::OnClick - {} is no longer in the list: not opened",
+                CURL::GetRedacted(pItem->GetPath()));
+      return;
+    }
   }
 
   if (pItem->IsFolder())
