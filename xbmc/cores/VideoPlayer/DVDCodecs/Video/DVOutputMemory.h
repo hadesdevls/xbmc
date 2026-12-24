@@ -23,7 +23,8 @@ class CDVOutputMemory
 {
 public:
   static constexpr std::size_t LIMIT = 1000;
-  static constexpr int MAX_CHOICE = 4;
+  //! (Hades: 5, OutputChoice::HDR10PLUS, for a video with both Dolby Vision and HDR10+)
+  static constexpr int MAX_CHOICE = 5;
 
   //! A key as this memory takes it
   static bool ValidKey(const std::string& key)
