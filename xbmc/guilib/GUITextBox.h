@@ -42,6 +42,11 @@ public:
   float GetHeight() const override;
   void SetMinHeight(float minHeight);
 
+  /*! \brief Hades: whether a text at rest ends at the last line that fits in the box, with an ellipsis if more follows
+
+   A text box draws each line that begins inside it, so the last one can be cut through its letters. */
+  void SetWholeLines(bool wholeLines) { m_wholeLines = wholeLines; }
+
   void SetPageControl(int pageControl);
 
   bool CanFocus() const override;
@@ -64,12 +69,18 @@ protected:
   void UpdatePageControl();
   void ScrollToOffset(int offset, bool autoScroll = false);
   unsigned int GetRows() const;
+  bool TextFollows(size_t line) const;
+  const vecText& EndedLine(size_t line);
   int GetCurrentPage() const;
   int GetNumPages() const;
 
   // auto-height
   float m_minHeight;
   float m_renderHeight;
+
+  bool m_wholeLines{false};
+  int m_endedLine{-1}; // the line that m_endedText ends, -1 for none
+  vecText m_endedText;
 
   // offset of text in the control for scrolling
   unsigned int m_offset;

@@ -57,6 +57,7 @@ CGUITextBox::CGUITextBox(const CGUITextBox& from)
   m_autoScrollDelay = from.m_autoScrollDelay;
   m_minHeight = from.m_minHeight;
   m_renderHeight = from.m_renderHeight;
+  m_wholeLines = from.m_wholeLines;
   m_autoScrollRepeatAnim = NULL;
   if (from.m_autoScrollRepeatAnim)
     m_autoScrollRepeatAnim = new CAnimation(*from.m_autoScrollRepeatAnim);
@@ -106,6 +107,14 @@ void CGUITextBox::UpdateInfo(const CGUIListItem *item)
   float maxHeight = m_height ? m_height : textHeight;
   m_renderHeight = m_minHeight ? CLAMP(textHeight, m_minHeight, maxHeight) : m_height;
   m_itemsPerPage = (unsigned int)(m_renderHeight / m_itemHeight);
+  if (m_wholeLines)
+  {
+    // The height of a line has room for the tallest accents and the deepest tails of its font. Without
+    // the last of it the letters are still whole.
+    constexpr float SPARE = 0.12f;
+    m_itemsPerPage = std::max(1U, static_cast<unsigned int>(m_renderHeight / m_itemHeight + SPARE));
+    m_endedLine = -1;
+  }
 
   UpdatePageControl();
 }
@@ -239,6 +248,17 @@ void CGUITextBox::Render()
       m_font->Begin();
       int current = offset;
 
+      // while the lines move they come and go at the edges, as those of a text without whole lines
+      const bool autoScrolls =
+          m_autoScrollTime &&
+          m_autoScrollDelayTime > static_cast<unsigned int>(m_autoScrollDelay);
+      const bool whole = m_wholeLines && m_scrollSpeed == 0.0f && !autoScrolls;
+      int last = offset + static_cast<int>(m_itemsPerPage) - 1;
+      // the line that tells that more follows is one with text, not the space between two paragraphs
+      while (whole && last > offset && last < static_cast<int>(m_lines.size()) &&
+             m_lines[last].m_text.empty())
+        --last;
+
       // set the main text color
       if (!m_colors.empty())
         m_colors[0] = m_label.textColor;
@@ -251,8 +271,16 @@ void CGUITextBox::Render()
         if (!lineString.m_text.empty() && lineString.m_carriageReturn)
           align &= ~XBFONT_JUSTIFIED; // last line of a paragraph shouldn't be justified
 
-        m_font->DrawVScrollingText(posX, posY, m_colors, m_label.shadowColor, lineString.m_text,
-                                   align, m_width, m_scrollSpeed != 0.0f);
+        // (a page control tells that more follows, and the next page would begin after the words left out)
+        const bool ends = whole && current == last && !m_pageControl && TextFollows(current);
+        if (ends)
+          align = (align & ~XBFONT_JUSTIFIED) | XBFONT_TRUNCATED;
+
+        m_font->DrawVScrollingText(posX, posY, m_colors, m_label.shadowColor,
+                                   ends ? EndedLine(current) : lineString.m_text, align, m_width,
+                                   m_scrollSpeed != 0.0f);
+        if (whole && current == last)
+          break;
         posY += m_itemHeight;
         current++;
       }
@@ -306,6 +334,65 @@ bool CGUITextBox::OnMessage(CGUIMessage& message)
   }
 
   return CGUIControl::OnMessage(message);
+}
+
+bool CGUITextBox::TextFollows(size_t line) const
+{
+  return std::any_of(m_lines.begin() + std::min(line + 1, m_lines.size()), m_lines.end(),
+                     [](const CGUIString& following) { return !following.m_text.empty(); });
+}
+
+const vecText& CGUITextBox::EndedLine(size_t line)
+{
+  if (m_endedLine == static_cast<int>(line))
+    return m_endedText;
+
+  m_endedLine = static_cast<int>(line);
+  m_endedText = m_lines[line].m_text;
+
+  // The letters are already in the order in which they are drawn, so a text of a right-to-left script
+  // ends at its left.
+  const auto letter = [](character_t c) { return c & 0xffff; };
+  const auto rightToLeft = [letter](character_t c)
+  {
+    const character_t l = letter(c);
+    return (l >= 0x590 && l < 0x900) || (l >= 0xfb1d && l < 0xfe00) || (l >= 0xfe70 && l < 0xff00);
+  };
+  const auto space = [letter](character_t c) { return letter(c) == L' '; };
+  const auto loose = [letter](character_t c)
+  {
+    const character_t l = letter(c);
+    return l == L' ' || l == L'.' || l == L',' || l == L';' || l == L':' || l == L'-' ||
+           l == 0x2026;
+  };
+  const auto letters = m_endedText.end() - m_endedText.begin() -
+                       std::count_if(m_endedText.begin(), m_endedText.end(), space);
+  const bool left =
+      std::count_if(m_endedText.begin(), m_endedText.end(), rightToLeft) * 2 > letters;
+  if (left)
+    std::reverse(m_endedText.begin(), m_endedText.end());
+
+  const float width = std::max(m_width, 0.0f);
+  while (!m_endedText.empty())
+  {
+    while (!m_endedText.empty() && loose(m_endedText.back()))
+      m_endedText.pop_back();
+
+    vecText ended = m_endedText;
+    ended.insert(ended.end(), 3, (ended.empty() ? 0 : ended.back() & 0xffff0000) | L'.');
+    const auto before = std::find_if(m_endedText.rbegin(), m_endedText.rend(), space);
+    if (before == m_endedText.rend() || !m_font || m_font->GetTextWidth(ended) <= width)
+    {
+      // (of a single word wider than the box, the font leaves out what does not fit)
+      m_endedText = std::move(ended);
+      break;
+    }
+    m_endedText.erase(before.base(), m_endedText.end()); // without its last word
+  }
+
+  if (left)
+    std::reverse(m_endedText.begin(), m_endedText.end());
+  return m_endedText;
 }
 
 float CGUITextBox::GetHeight() const

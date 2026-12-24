@@ -903,6 +903,7 @@ CGUIControl* CGUIControlFactory::Create(int parentID,
   bool randomized = false;
   bool loop = true;
   bool wrapMultiLine = false;
+  bool wholeLines = false;
   ORIENTATION orientation = VERTICAL;
   bool showOnePage = true;
   bool scrollOut = true;
@@ -1149,6 +1150,7 @@ CGUIControl* CGUIControlFactory::Create(int parentID,
   GetString(pControlNode, "label2", strLabel2);
 
   XMLUtils::GetBoolean(pControlNode, "wrapmultiline", wrapMultiLine);
+  XMLUtils::GetBoolean(pControlNode, "wholelines", wholeLines);
   XMLUtils::GetInt(pControlNode, "urlset", iUrlSet);
 
   if (XMLUtils::GetString(pControlNode, "orientation", strTmp))
@@ -1671,6 +1673,7 @@ CGUIControl* CGUIControlFactory::Create(int parentID,
         tcontrol->SetInfo(infoLabels[0]);
       tcontrol->SetAutoScrolling(pControlNode);
       tcontrol->SetMinHeight(minHeight);
+      tcontrol->SetWholeLines(wholeLines);
 
       break;
     }
