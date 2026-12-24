@@ -118,8 +118,11 @@ TEST_F(TestAEPeqControl, NothingFromOneUserReachesTheNext)
   EXPECT_EQ(Choice{}, control.Get().choice);
   EXPECT_FALSE(control.Pending());
   EXPECT_EQ(0.5f, Play());
-  EXPECT_TRUE(control.Set(Session(), On("Preamp: -3 dB")));
+  // What the next one had saved is no change of today.
+  EXPECT_FALSE(control.Restore(old, On("Preamp: -10 dB")));
+  ASSERT_TRUE(control.Restore(Session(), On("Preamp: -3 dB")));
   EXPECT_EQ(Lowered(-3), Play());
+  EXPECT_FALSE(control.Get().previous);
 }
 
 TEST_F(TestAEPeqControl, AnOutputThatCannotUseThemPlaysWithoutFilters)

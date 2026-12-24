@@ -81,7 +81,10 @@ void Edit(Dialog& dialog)
   if (!control || !(*action == Action::UNDO ? control->Undo(state.session)
                                             : control->Set(state.session, std::move(next))))
     return;
-  if (control->Get().unusable)
+  const auto now = control->Get();
+  if (!dialog.Save(now.choice))
+    dialog.NotSaved();
+  if (now.unusable)
     dialog.Unusable();
 }
 } // namespace AE::PEQ::EDITOR

@@ -49,6 +49,8 @@ public:
 
   // False, and nothing changes, if that session has ended.
   bool Set(uint64_t session, Choice choice);
+  // The same for what the user chose another day. There is nothing to undo.
+  bool Restore(uint64_t session, Choice choice);
   bool Undo(uint64_t session);
   // The user has gone. Nothing that was started for this one can be set later.
   void Leave();

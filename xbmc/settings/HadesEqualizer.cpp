@@ -11,6 +11,7 @@
 #include "HadesPcmEditor.h"
 #include "ServiceBroker.h"
 #include "cores/AudioEngine/Engines/ActiveAE/ActiveAE.h"
+#include "cores/AudioEngine/Utils/AEPeqStore.h"
 #include "dialogs/GUIDialogBusy.h"
 #include "dialogs/GUIDialogFileBrowser.h"
 #include "dialogs/GUIDialogSelect.h"
@@ -29,6 +30,7 @@
 #include "storage/MediaManager.h"
 #include "utils/StringUtils.h"
 #include "utils/Variant.h"
+#include "utils/log.h"
 
 #include <algorithm>
 #include <atomic>
@@ -79,15 +81,24 @@ int Select(const std::string& title, const std::vector<std::string>& items, int 
   return list->IsConfirmed() && index >= 0 && static_cast<size_t>(index) < items.size() ? index : -1;
 }
 
+Control* Equalizer()
+{
+  auto* engine = dynamic_cast<ActiveAE::CActiveAE*>(CServiceBroker::GetActiveAE());
+  return engine ? &engine->Equalizer() : nullptr;
+}
+
+// Of the profile that is loaded now.
+std::string File()
+{
+  return CSpecialProtocol::TranslatePath("special://profile/hades-pcm-equalizer.txt");
+}
+
 struct Dialog
 {
   std::shared_ptr<const std::string> session;
+  std::string file;
 
-  Control* Engine() const
-  {
-    auto* engine = dynamic_cast<ActiveAE::CActiveAE*>(CServiceBroker::GetActiveAE());
-    return engine && session == Session() ? &engine->Equalizer() : nullptr;
-  }
+  Control* Engine() const { return session == Session() ? Equalizer() : nullptr; }
 
   std::optional<Action> Choose(const std::vector<Action>& actions, const Control::State& state) const
   {
@@ -151,6 +162,21 @@ struct Dialog
 
   void Neutral() const { Message(Label(65817)); }
   void Unusable() const { Message(Label(65849)); }
+  void NotSaved() const { Message(Label(65819)); }
+
+  // The disk can take a while to confirm.
+  bool Save(const Choice& choice) const
+  {
+    auto done = std::make_shared<bool>(false);
+#if defined(TARGET_LINUX)
+    CGUIDialogBusy::WaitDetached([path = file, choice, done](const std::atomic<bool>&)
+                                 { *done = SaveChoice(path, choice); },
+                                 100, false);
+#endif
+    if (!*done)
+      CLog::Log(LOGWARNING, "PCM equalizer: cannot save {}", file);
+    return *done;
+  }
 
   bool Review(const Filters& filters, const Control::State& state, bool apply) const
   {
@@ -242,14 +268,36 @@ void ShowEqualizer()
 
   const auto settings = CServiceBroker::GetSettingsComponent();
   const auto profiles = settings ? settings->GetProfileManager() : nullptr;
-  Dialog dialog{Session()};
-  if (dialog.session && profiles && profiles->GetReadyProfileId() >= 0)
-    EDITOR::Edit(dialog);
+  Dialog dialog{Session(), File()};
+  if (!dialog.session || !profiles || profiles->GetReadyProfileId() < 0)
+    return;
+#if defined(TARGET_LINUX)
+  const auto* control = dialog.Engine();
+  if (control && !control->Get().choice.filters && LoadChoice(dialog.file).damaged)
+    Message(Label(65818));
+#endif
+  EDITOR::Edit(dialog);
+}
+
+void EnterProfile()
+{
+#if defined(TARGET_LINUX)
+  auto* control = Equalizer();
+  if (!control)
+    return;
+  const auto session = control->Get().session;
+  const auto file = File();
+  auto saved = LoadChoice(file);
+  if (saved.damaged)
+    CLog::Log(LOGWARNING, "PCM equalizer: {} is damaged and is not used", file);
+  else if (saved.choice.filters && control->Restore(session, std::move(saved.choice)))
+    CLog::Log(LOGINFO, "PCM equalizer: {}", control->Get().choice.on ? "on" : "off");
+#endif
 }
 
 void LeaveProfile()
 {
-  if (auto* engine = dynamic_cast<ActiveAE::CActiveAE*>(CServiceBroker::GetActiveAE()))
-    engine->Equalizer().Leave();
+  if (auto* control = Equalizer())
+    control->Leave();
 }
 } // namespace AE::PEQ

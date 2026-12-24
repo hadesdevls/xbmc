@@ -607,6 +607,8 @@ void CProfileManager::FinishProfileWindow(bool skinAvailable)
 
   auto& windows = CServiceBroker::GetGUI()->GetWindowManager();
   windows.EndProfileSwitch();
+  if (!loginOnly)
+    AE::PEQ::EnterProfile();
   if (loginOnly || !skinAvailable)
   {
     // Leave a way back to the profile picker if settings are locked or
@@ -647,8 +649,9 @@ void CProfileManager::LogOff()
 
   CNetworkBase &networkManager = CServiceBroker::GetNetwork();
 
-  AE::PEQ::LeaveProfile();
+  // Without its preamp the sound could be much louder until it stops.
   g_application.StopPlaying();
+  AE::PEQ::LeaveProfile();
 
   if (CMusicLibraryQueue::GetInstance().IsScanningLibrary())
     CMusicLibraryQueue::GetInstance().StopLibraryScanning();

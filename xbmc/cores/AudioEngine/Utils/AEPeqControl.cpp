@@ -52,6 +52,17 @@ bool Control::Set(uint64_t session, Choice choice)
   return true;
 }
 
+bool Control::Restore(uint64_t session, Choice choice)
+{
+  std::lock_guard lock(m_lock);
+  if (session != m_state.session)
+    return false;
+  m_state.choice = std::move(choice);
+  m_state.previous.reset();
+  Offer();
+  return true;
+}
+
 bool Control::Undo(uint64_t session)
 {
   std::lock_guard lock(m_lock);

@@ -7,6 +7,7 @@ set(SOURCES TestAEBackCentre.cpp
             TestAEPeqDesign.cpp
             TestAEPeqImport.cpp
             TestAEPeqProcessor.cpp
+            TestAEPeqStore.cpp
             TestAEPeqText.cpp
             TestAESoftClamp.cpp
             TestAEStreamParser.cpp

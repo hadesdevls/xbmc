@@ -15,6 +15,10 @@ namespace AE::PEQ
 inline constexpr auto SETTING = "audiooutput.hadesequalizer";
 void ShowEqualizer();
 
+// Once the profile of a user is loaded: what this one chose last time. It is
+// read once, and not again for each sound.
+void EnterProfile();
+
 // Before a user signs out or another profile loads. The filters of this one
 // stop, and what a dialog or a file still being read brings later is refused.
 void LeaveProfile();
