@@ -139,6 +139,7 @@ public:
   bool BeginGuiComposite(bool guiWillRender) override;
   void EndGuiComposite() override;
   void CompositeGui() override;
+  bool GuiPassUncomposited() const override;
 #ifdef HAVE_DVBRIDGE
   // (Hades: not while native Dolby Vision has the output)
   bool VideoLayerInEachEye() const override { return !m_outputHandover.HoldsOutput(); }
@@ -861,6 +862,9 @@ private:
   unsigned int m_guiPassElements{0};
   // Whether the GUI render pass will run this frame; set by BeginGuiComposite.
   bool m_guiWillRender{true};
+  //! Hades: the GUI pass of this frame runs, and BeginGuiComposite() did not set it up to be
+  //! composited over the video (GuiPassUncomposited())
+  bool m_guiPassUncomposited{false};
   //! Hades: the GUI pass of this frame is left out and its GUI is the FBO of the frame before
   //! (CDVGuiReuse; the content of m_guiFboClean is that of the last frame drawn)
   bool m_guiReusing{false};

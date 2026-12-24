@@ -78,6 +78,11 @@ public:
   virtual void MeasureAhead(int idx) {}
 #endif
   virtual bool IsGuiLayer() { return true; }
+  //! Hades: the video is drawn after the GUI pass because the window system composites the GUI
+  //! over it in the window's buffer (HDR passed through, SDR in a wide container), not because it
+  //! goes to a plane or an output of its own. A frame whose GUI is not composited draws it in the
+  //! GUI pass instead (KODI::RENDERING::VideoInGuiPass())
+  virtual bool UnderGuiComposite() { return false; }
   //! True when video never reaches the framebuffer: a DRM plane, an Android
   //! SurfaceView, the Amlogic video layer. Such a renderer must produce its
   //! own capture frame; every other renderer is served by reading the framebuffer.
