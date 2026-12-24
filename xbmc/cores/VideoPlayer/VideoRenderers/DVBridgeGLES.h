@@ -966,6 +966,7 @@ private:
   //! Hades: a prepared frame took the picture of the frame before it (Reused()), and the log said
   //! so in this video (Prepare(); Reset() forgets it)
   bool m_reusedSaid = false;
+  bool m_layerTimeSaid = false; //!< Hades: that a layer came with another time than its picture, once a video
   //! Hades: what the log said of how the mapping to the display takes the PQ curves (LogNotes())
   int m_pqTablesSaid = 0;
   unsigned m_guiCacheFrames = 0;

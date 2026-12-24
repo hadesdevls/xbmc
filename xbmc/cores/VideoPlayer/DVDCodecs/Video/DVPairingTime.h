@@ -11,6 +11,7 @@
 extern "C"
 {
 #include <libavutil/avutil.h>
+#include <libavutil/frame.h>
 }
 
 #include <algorithm>
@@ -105,6 +106,18 @@ public:
     const Entry& entry = m_entries[number % PACKETS];
     return number && entry.number == number ? entry.time : AV_NOPTS_VALUE;
   }
+
+  /*!
+   * \brief The enhancement picture that was found by those times goes on with the time of its base picture
+   * \param layer the enhancement picture
+   * \param picture the time that the base picture has for the renderer (VideoPicture::doviSourcePts)
+   *
+   * The bridge adds a layer only to the picture of the same time (dvbridge_render_rgb()), so that one left from
+   * another picture is never added, and it has the player's times. Those are not the times above: they are moved
+   * where the times of the stream jump, and Kodi cuts them to whole microseconds where these are rounded, so that
+   * one picture in fifty of a Matroska film was a microsecond off, and went out without its layer.
+   */
+  static void Paired(AVFrame& layer, int64_t picture) { layer.pts = picture; }
 
   //! The decoder is flushed: a seek, whose times may be any
   void Flush()

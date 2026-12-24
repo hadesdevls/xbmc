@@ -790,6 +790,7 @@ void CDVBridgeGLES::Reset()
   m_prepared = m_packed = false;
   m_direct = false;
   m_reusedSaid = false;
+  m_layerTimeSaid = false;
   m_sourceWhyLogged = nullptr;
   m_refusalsCount = 0;
   // (resetting the renderer destroys what libplacebo had cached, and it checks for errors then)
@@ -864,6 +865,16 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
     {
       bl.frame.enhancement_layer = &el.frame;
       elPts = enhancement->pts;
+      // Hades (3.0.1): the bridge does not add a layer of another time than its picture's, and before this nothing
+      // but the count of the pictures without it said so
+      if (elPts != base.pts && !m_layerTimeSaid)
+      {
+        m_layerTimeSaid = true;
+        CLog::Log(LOGWARNING,
+                  "DVBridge: an enhancement picture came with the time {:.0f} us for a picture of {:.0f} us: it is "
+                  "not added to it (said once in a video)",
+                  elPts, base.pts);
+      }
     }
     else
     {

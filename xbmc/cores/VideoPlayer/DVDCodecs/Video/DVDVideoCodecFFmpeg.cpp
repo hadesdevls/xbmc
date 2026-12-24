@@ -2561,6 +2561,7 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
                   timed ? "the presentation times of the two tracks" : "picture order count");
       }
       UseLayerDVMetadata(*base, enhancement);
+      CDVPairingTime::Paired(*enhancement, base->doviSourcePts);
       base->doviEnhancement = {enhancement, [](AVFrame* f) { av_frame_free(&f); }};
       pVideoPicture->CopyRef(*base);
       m_dvPending.pop_front();
