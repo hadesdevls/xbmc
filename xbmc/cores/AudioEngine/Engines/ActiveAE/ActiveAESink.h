@@ -71,6 +71,9 @@ struct SinkHeldRaw
   //! nothing of the stream was written since it last resumed: its first packet has not had its gap
   //! (SinkResumeGap), and what the device holds is not its sound
   bool gapPending{false};
+  //! the stream had given the sink nothing more, and what it had given has played out, or has the
+  //! silence of the sink after it: its next sound does not go right after what the device holds
+  bool ranDry{false};
 };
 
 //! Hades: a PCM stream is paused with its sound kept (HOLDPCM, PcmPause.h): the answer of the sink,
@@ -85,6 +88,7 @@ struct SinkHeldPcm
   unsigned int tookBack{0}; //!< the frames that the device gave back, its own silence among them
   bool canTakeBack{false}; //!< whether it can give back (IAESink::TakeBack()); else it plays out
   bool gapPending{false}; //!< as SinkHeldRaw::gapPending
+  bool ranDry{false}; //!< as SinkHeldRaw::ranDry
 };
 
 class CSinkControlProtocol : public Protocol
@@ -264,9 +268,13 @@ protected:
   //! Hades: tells the engine, as the state changes, when the output stops and what the sink puts
   //! before the next packet that it takes (CEngineStats::SinkStops())
   void CountPriming();
-  //! Hades: while a pause keeps the sound, how long the silence that keeps the device alive waits
-  //! before its next frame (PassthroughPause.h, HeldSilenceWaitMs()); nullopt: now
+  //! Hades: while a pause keeps the sound, and at the resume until its first packet goes out, how
+  //! long the silence that keeps the device alive waits before its next frame (PassthroughPause.h,
+  //! HeldSilenceWaitMs() and LowSilenceWaitMs()); nullopt: now
   std::optional<std::chrono::milliseconds> HeldSilenceWait();
+  //! Hades: whether the stream that a pause holds had run dry (SinkHeldRaw::ranDry); device: what the
+  //! device holds as the pause comes
+  bool RanDry(const AEDelayStatus& device) const;
   //! Hades: HOLDPCM (PcmPause.h)
   void HoldPcm(Message* msg);
   //! Hades: the silence before the first frame of a PCM stream that resumed from a pause that kept
@@ -319,6 +327,14 @@ protected:
   bool m_wakeReceiver{false};
   //! Hades: it resumed: the pause to put before the next packet written (RESUMEGAP)
   std::optional<SinkResumeGap> m_resumeGap;
+  //! Hades: the silence that keeps the device alive is kept low (PassthroughPause.h,
+  //! LowSilenceWaitMs()): at a pause that came with the stream run dry (SinkHeldRaw::ranDry), and
+  //! from a resume until its sound flows
+  bool m_lowSilence{false};
+  //! Hades: a stream has written to the output since it was opened or flushed, and the silence of
+  //! the sink has gone after it
+  bool m_streamWrote{false};
+  bool m_silenceAfter{false};
   //! Hades: of the gap before a resumed stream, what is left to write after the piece being
   //! written (s, OutputResumeGap(); CEngineStats::SinkWrites())
   double m_ownAfter{0.0};

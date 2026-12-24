@@ -442,6 +442,8 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
             return;
           }
           m_sink->GetDelay(held.device);
+          held.ranDry = !held.gapPending && RanDry(held.device);
+          m_lowSilence = held.ranDry;
           SetHeldPause();
           msg->Reply(CSinkControlProtocol::ACC, &held, sizeof(held));
           return;
@@ -461,6 +463,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
           {
             memcpy(&gap, msg->data, sizeof(gap));
             m_resumeGap = gap;
+            m_lowSilence = true;
           }
           return;
         }
@@ -1896,8 +1899,24 @@ void CActiveAESink::SetHeldPause()
     m_state = S_TOP_CONFIGURED_PLAY;
 }
 
+bool CActiveAESink::RanDry(const AEDelayStatus& device) const
+{
+  return m_streamWrote && (m_silenceAfter || device.GetDelay() <= 0);
+}
+
 std::optional<std::chrono::milliseconds> CActiveAESink::HeldSilenceWait()
 {
+  // Hades: silence kept low (m_lowSilence)
+  if (m_lowSilence && m_sink && (m_needIecPack || m_requestedFormat.m_dataFormat != AE_FMT_RAW))
+  {
+    AEDelayStatus status;
+    m_sink->GetDelay(status);
+    const auto wait = AE::PTPAUSE::LowSilenceWaitMs(status.GetDelay() * 1000,
+                                                    m_sink->GetCacheTotal() * 1000);
+    if (!wait)
+      return std::nullopt;
+    return std::chrono::milliseconds(static_cast<int>(std::ceil(*wait)));
+  }
   // Hades: PCM on an output that could not give back what it held (PcmPause.h)
   if (m_extHeldPause && m_sink && m_requestedFormat.m_dataFormat != AE_FMT_RAW && m_heldPcmMs &&
       m_sinkFormat.m_sampleRate > 0 && m_sampleOfSilence.pkt)
@@ -2018,6 +2037,8 @@ void CActiveAESink::WakeForOrder()
 
 void CActiveAESink::LetHeldPcmGo()
 {
+  m_lowSilence = false;
+  m_streamWrote = false;
   m_unwrittenHead.clear();
   m_heldPcmMs.reset();
 }
@@ -2048,6 +2069,7 @@ void CActiveAESink::HoldPcm(Message* msg)
   held.canTakeBack = m_canTakeBack;
   AEDelayStatus status;
   m_sink->GetDelay(status);
+  held.ranDry = !held.gapPending && RanDry(status);
   std::vector<uint8_t> frames;
   if (m_canTakeBack)
   {
@@ -2065,6 +2087,9 @@ void CActiveAESink::HoldPcm(Message* msg)
   frames.insert(frames.end(), m_unwrittenHead.begin(), m_unwrittenHead.end());
   m_unwrittenHead.clear();
   held.frames = static_cast<unsigned int>(frames.size() / held.frameSize);
+  // (what the device gave back of the sound goes on from there)
+  held.ranDry &= frames.empty();
+  m_lowSilence = held.ranDry;
 
   std::vector<uint8_t> reply(sizeof(held) + frames.size());
   memcpy(reply.data(), &held, sizeof(held));
@@ -2262,7 +2287,12 @@ unsigned int CActiveAESink::OutputSamples(CSampleBuffer* samples)
   if (own)
     m_stats->SinkWrites(ownLeft(totalFrames));
   else
+  {
     m_stats->SinkTakes(); // (Hades: CEngineStats::SinkSilenceMayStart())
+    m_streamWrote |= totalFrames > 0;
+  }
+  if (totalFrames > 0)
+    m_silenceAfter = own;
 
   int framesOrPackets;
 
@@ -2344,6 +2374,10 @@ unsigned int CActiveAESink::OutputSamples(CSampleBuffer* samples)
                        (samples->pkt->nb_samples > 0 || samples->pkt->pause_burst_ms > 0)};
     m_stats->UpdateSinkDelay(status, counted ? 1 : 0, ownLeft(0));
   }
+
+  // Hades: the sound flows again (m_lowSilence)
+  if (!own && status.GetDelay() * 1000 > AE::PTPAUSE::LOW_SILENCE_MS)
+    m_lowSilence = false;
 
   // Hades: a sound (anything but the sink's own silence) went to the device: the output is played
   // out when it is closed, until that has been heard (CSinkSound)

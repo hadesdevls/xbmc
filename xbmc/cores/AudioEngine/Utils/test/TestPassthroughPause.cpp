@@ -271,6 +271,19 @@ TEST(TestPassthroughPause, TheSilenceOfAPauseStaysUnderTheSoundThatWasThere)
   EXPECT_TRUE(HeldSilenceWaitMs(10.0, 40.0, 20.0));
 }
 
+TEST(TestPassthroughPause, SilenceKeptLow)
+{
+  // written once the device is down to 100 ms, whatever it can hold
+  EXPECT_FALSE(LowSilenceWaitMs(0.0, 200.0));
+  EXPECT_FALSE(LowSilenceWaitMs(100.0, 500.0));
+  ASSERT_TRUE(LowSilenceWaitMs(120.0, 200.0));
+  EXPECT_NEAR(20.0, *LowSilenceWaitMs(120.0, 200.0), 1e-9);
+  // one that holds less than twice that: half of it
+  EXPECT_FALSE(LowSilenceWaitMs(30.0, 60.0));
+  ASSERT_TRUE(LowSilenceWaitMs(40.0, 60.0));
+  EXPECT_NEAR(10.0, *LowSilenceWaitMs(40.0, 60.0), 1e-9);
+}
+
 TEST(TestPassthroughPause, PauseBurstsWhileTheSoundIsKept)
 {
   for (const bool streaming : {false, true})

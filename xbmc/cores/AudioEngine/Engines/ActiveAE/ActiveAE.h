@@ -546,6 +546,11 @@ protected:
   bool PlaysOutPcmStream(const CActiveAEStream* stream) const;
   //! Hades: resumes a stream paused by HoldPcmStream() (from ResumeRawStream())
   bool ResumePcmStream(CActiveAEStream* stream);
+  //! Hades: a pause came once the player had run out of data (RawHold::ranDry), and the resume of it
+  void HoldDryStream(CActiveAEStream* stream, bool pcm);
+  void ResumeDryStream(CActiveAEStream* stream);
+  //! Hades: a stream resumed in sync with only leftMs of its sound until it needs more of the player
+  void PlaceAfterThinResume(CActiveAEStream* stream, double leftMs);
   //! Hades: the sink gives back what the device had not played and what it had not written
   //! (HOLDPCM), in order; false when it did not
   bool SinkHoldPcm(SinkHeldPcm& held,

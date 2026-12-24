@@ -183,6 +183,24 @@ inline std::optional<double> HeldSilenceWaitMs(double deviceMs, double cacheMs, 
   return deviceMs + frameMs - target;
 }
 
+//! What the device holds at the least, ms, while the silence of the sink is kept low: about what it
+//! holds at a pause of E-AC-3 (HeldSilenceWaitMs()), enough that a thread held up does not let it run
+//! dry
+constexpr double LOW_SILENCE_MS = 100.0;
+
+//! The silence that the device holds plays before the next sound of the stream. Where that sound
+//! has no time to it (the stream had run dry at the pause), all of that silence puts it late, and it
+//! is kept low: the sink writes its next piece once the device is down to LOW_SILENCE_MS (half of
+//! what it can hold, cacheMs, where that is less). For passthrough and for PCM (PcmPause.h).
+//! nullopt: write it now; else, ms to wait first.
+inline std::optional<double> LowSilenceWaitMs(double deviceMs, double cacheMs)
+{
+  const double least = std::min(LOW_SILENCE_MS, cacheMs / 2);
+  if (deviceMs <= least)
+    return std::nullopt;
+  return deviceMs - least;
+}
+
 //! Whether the sink packs a pause as IEC 61937 pause bursts (else as zeros, which the receiver
 //! takes for the end of the stream): while a stream plays, and while a stream is paused with its
 //! sound kept (held), once the sink has packed a frame of the stream (packedAudio,

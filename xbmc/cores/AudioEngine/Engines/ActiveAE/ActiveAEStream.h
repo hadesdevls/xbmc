@@ -407,6 +407,9 @@ protected:
   //! has started the output, which was stopped
   bool m_placingPcm{false};
   bool m_placingStartedOutput{false};
+  //! Hades: the stream resumed from a pause that came once it had run dry (RawHold::ranDry): its next
+  //! sound is placed as it goes out, PCM too, whatever the setting says (CActiveAE::PlacesStart())
+  bool m_placeResume{false};
   //! Hades: a correction of the sync of a passthrough stream that is under way: since when, the
   //! pauses it put in and the packets it left out (CActiveAE::SyncStream(); each a cut in the sound)
   bool m_rawAdjusting{false};
@@ -447,6 +450,9 @@ protected:
     AEAudioFormat format;
     //! of a PCM stream: the output gave back all but a few ms, and gives its silence back as well
     bool givesBack{false};
+    //! the player had run out of data: nothing was kept, and where the next sound goes is measured
+    //! as it comes (SinkHeldRaw::ranDry)
+    bool ranDry{false};
   };
   std::optional<RawHold> m_rawHold;
   //! Hades: where the picture was to be, ms, when the first of the sound kept at the last pause

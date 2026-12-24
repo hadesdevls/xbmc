@@ -2464,6 +2464,7 @@ void CActiveAE::FlushRequested(Message* msg)
 void CActiveAE::SFlushStream(CActiveAEStream *stream)
 {
   DropRawHold(stream, "the stream was flushed (a seek, or another track)"); // (Hades)
+  stream->m_placeResume = false; // (Hades)
   while (!stream->m_processingSamples.empty())
   {
     stream->m_processingSamples.front()->Return();
@@ -2702,6 +2703,14 @@ bool CActiveAE::HoldRawStream(CActiveAEStream* stream)
     return true;
   }
 
+  if (held.ranDry && std::none_of(kept.begin(), kept.end(), [](const CSampleBuffer* buffer)
+                                  { return buffer->pkt->nb_samples > 0; }))
+  {
+    releaseAll();
+    HoldDryStream(stream, false);
+    return true;
+  }
+
   CActiveAEStream::RawHold hold;
   const unsigned int frameMs =
       static_cast<unsigned int>(stream->m_format.m_streamInfo.GetDuration());
@@ -2779,10 +2788,66 @@ bool CActiveAE::HoldRawStream(CActiveAEStream* stream)
   return true;
 }
 
+// Hades: the player ran out of data and pauses to fill its cache (CVideoPlayer, CACHESTATE_FULL), or
+// the user paused right then. Nothing is left of the stream to keep, and the device holds the
+// silence that the sink has written since. Taken for sound that plays with the picture stopped, as
+// at any other pause, that silence put the next sound after itself: 200 to 300 ms late at each of
+// these resumes, put back about half a second later with that much of the sound cut out, or by the
+// clock of the player, which moved the picture. The next sound is placed by its own time instead, as
+// it comes, and the sink keeps its silence low meanwhile (PassthroughPause.h, LowSilenceWaitMs()).
+void CActiveAE::HoldDryStream(CActiveAEStream* stream, bool pcm)
+{
+  CActiveAEStream::RawHold hold;
+  hold.pcm = pcm;
+  hold.ranDry = true;
+  hold.at = std::chrono::steady_clock::now();
+  stream->m_rawHold = std::move(hold);
+  stream->m_rawResumeCheck = false;
+  stream->m_rawLandedAt.reset();
+  CLog::Log(LOGINFO,
+            "ActiveAE - the {} stream is paused with none of its sound left to keep (the player had "
+            "run out of data): its next sound is placed as it comes",
+            pcm ? "PCM" : "passthrough");
+}
+
+void CActiveAE::ResumeDryStream(CActiveAEStream* stream)
+{
+  const auto paused = std::chrono::duration_cast<std::chrono::milliseconds>(
+      std::chrono::steady_clock::now() - stream->m_rawHold->at);
+  CLog::Log(LOGINFO,
+            "ActiveAE - the {} stream resumes after {} ms from a pause that came once it had run "
+            "out of data",
+            stream->m_rawHold->pcm ? "PCM" : "passthrough", paused.count());
+  stream->m_rawHold.reset();
+  stream->m_placeResume = true;
+}
+
+// Hades: the player was about to run dry at the pause. What was left plays out at the resume before
+// it can give more, and the silence that the sink puts after it makes the next sound late: that one
+// is placed as it comes too, which does nothing to it when it comes in time.
+void CActiveAE::PlaceAfterThinResume(CActiveAEStream* stream, double leftMs)
+{
+  constexpr double THIN_RESUME_MS = 100.0;
+  if (leftMs >= THIN_RESUME_MS || stream->m_syncState != CAESyncInfo::AESyncState::SYNC_INSYNC ||
+      !stream->m_processingBuffers->m_inputSamples.empty() ||
+      !stream->m_processingBuffers->m_outputSamples.empty())
+    return;
+  stream->m_placeResume = true;
+  if (PlacesStart(stream))
+    stream->m_syncState = CAESyncInfo::AESyncState::SYNC_START;
+  else
+    stream->m_placeResume = false;
+}
+
 bool CActiveAE::ResumeRawStream(CActiveAEStream* stream)
 {
   if (!stream->m_rawHold)
     return false;
+  if (stream->m_rawHold->ranDry)
+  {
+    ResumeDryStream(stream);
+    return false;
+  }
   if (stream->m_rawHold->pcm) // (Hades: PcmPause.h)
     return ResumePcmStream(stream);
 
@@ -2876,10 +2941,13 @@ bool CActiveAE::ResumeRawStream(CActiveAEStream* stream)
 
   // What the sink had not written goes back to it as it was, in its order: the sync decided it
   // before the pause, and decides from the packet after it, as it would have.
+  double leftMs = gap.aheadMs; // (until the last of it has played)
   for (CSampleBuffer* buffer : hold.packets)
   {
     m_stats.AddSamples(1, m_streams);
     m_sinkBuffers->m_inputSamples.push_back(buffer);
+    leftMs += buffer->pkt->nb_samples > 0 ? stream->m_format.m_streamInfo.GetDuration()
+                                          : buffer->pkt->pause_burst_ms;
   }
   hold.packets.clear();
   letGoFreePools();
@@ -2926,6 +2994,7 @@ bool CActiveAE::ResumeRawStream(CActiveAEStream* stream)
                 2 * static_cast<int>(stream->m_format.m_streamInfo.GetDuration()) + 1)));
       break;
   }
+  PlaceAfterThinResume(stream, leftMs);
   stream->m_rawClockRead = PTPAUSE::ClockRead{now, clockMs};
 
   CLog::Log(LOGINFO,
@@ -3132,6 +3201,12 @@ bool CActiveAE::HoldPcmStream(CActiveAEStream* stream)
     return true;
   }
 
+  if (held.ranDry && frames.empty())
+  {
+    HoldDryStream(stream, true);
+    return true;
+  }
+
   // copies of it, in the format of the sink, in a pool of their own: the pools of the engine go
   // back to work (the sounds of the interface, the stream that the player feeds)
   CActiveAEStream::RawHold hold;
@@ -3276,8 +3351,10 @@ bool CActiveAE::ResumePcmStream(CActiveAEStream* stream)
   sinkDelay.SetDelay(std::max(0.0, gap.aheadMs) / 1000);
   m_stats.UpdateSinkDelay(sinkDelay, 0);
   const size_t copies = hold.packets.size();
+  double leftMs = gap.aheadMs; // (until the last of it has played)
   for (CSampleBuffer* buffer : hold.packets)
   {
+    leftMs += 1000.0 * buffer->pkt->nb_samples / hold.format.m_sampleRate;
     m_stats.AddSamples(buffer->pkt->nb_samples, m_streams);
     m_sink.m_dataPort.SendOutMessage(CSinkDataProtocol::SAMPLE, &buffer, sizeof(CSampleBuffer*));
   }
@@ -3314,6 +3391,7 @@ bool CActiveAE::ResumePcmStream(CActiveAEStream* stream)
             std::max<std::chrono::milliseconds>(hold.averageLeft, std::chrono::milliseconds(100)));
       break;
   }
+  PlaceAfterThinResume(stream, leftMs);
   stream->m_rawClockRead = PTPAUSE::ClockRead{now, clockMs};
 
   CLog::Log(
@@ -4480,8 +4558,9 @@ bool CActiveAE::PlacesStart(const CActiveAEStream* stream) const
     return false;
   // decoded sound, to the sample (PlacePcmStart()), with the setting; not when it is encoded
   // (MODE_TRANSCODE): its frames of 1536 samples are only put right whole
+  // (Hades: and at a resume that found it run dry, always)
   if (m_mode == MODE_PCM)
-    return m_settings.placeStart;
+    return m_settings.placeStart || stream->m_placeResume;
   if (m_mode != MODE_RAW)
     return false;
   // Passthrough always (1.3.1). Measured as Kodi has it, every packet of the stream went out as a
@@ -4595,6 +4674,7 @@ CSampleBuffer* CActiveAE::PlacePcmStart(CActiveAEStream* stream)
   {
     m_stats.ReleaseSilence();
     stream->m_placingPcm = false;
+    stream->m_placeResume = false;
     stream->m_syncState = CAESyncInfo::AESyncState::SYNC_MUTE;
     stream->m_syncError.Flush(100ms);
     CLog::Log(LOGWARNING,
@@ -4605,6 +4685,7 @@ CSampleBuffer* CActiveAE::PlacePcmStart(CActiveAEStream* stream)
   const auto inPlace = [&](double error, bool leftToTheClock)
   {
     stream->m_placingPcm = false;
+    stream->m_placeResume = false;
     stream->m_syncState = CAESyncInfo::AESyncState::SYNC_INSYNC;
     stream->m_syncError.Flush(1000ms);
     stream->m_resampleIntegral = 0;
@@ -4700,7 +4781,10 @@ CSampleBuffer* CActiveAE::PlacePcmStart(CActiveAEStream* stream)
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
   const double playerMoves = advanced ? advanced->m_maxPassthroughOffSyncDuration : 50.0;
-  if (!stream->m_resampleMode && -error > playerMoves && -error <= MAX_LATE_START_MS)
+  // (not at the resume of a stream that had run dry: the picture has shown what that sound went
+  // with, and it does not go back for it)
+  if (!stream->m_resampleMode && !stream->m_placeResume && -error > playerMoves &&
+      -error <= MAX_LATE_START_MS)
   {
     inPlace(error, true);
     return nullptr;
@@ -4769,6 +4853,7 @@ CActiveAE::SyncResult CActiveAE::SyncStream(CActiveAEStream* stream)
     stream->m_placingPcm = false; // (Hades)
     CLog::Log(LOGDEBUG,"ActiveAE - start sync of audio stream");
     placeNow = PlacesStart(stream); // (Hades: below)
+    stream->m_placeResume &= placeNow; // (Hades)
     // Hades: decoded sound (PCM) placed at its start (PlacePcmStart())
     if (placeNow && m_mode == MODE_PCM)
     {
@@ -4880,6 +4965,7 @@ CActiveAE::SyncResult CActiveAE::SyncStream(CActiveAEStream* stream)
   // has it (below, when it lands).
   if (placeNow)
   {
+    stream->m_placeResume = false;
     if (const std::optional<double> start = StartError(stream))
     {
       // (scaled, as every error of TrueHD is compared here; a pause is as long as it unscaled)
