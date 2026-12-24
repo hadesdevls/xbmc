@@ -35,6 +35,7 @@
 #include "network/dacp/dacp.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
+#include "utils/AudioPlaybackTime.h"
 #include "utils/EndianSwap.h"
 #include "utils/StringUtils.h"
 #include "utils/SystemInfo.h"
@@ -407,6 +408,7 @@ void* CAirTunesServer::AudioOutputFunctions::audio_init(void *cls, int bits, int
   item->SetMimeType("audio/x-xbmc-pcm");
   m_streamStarted = true;
   m_sampleRate = samplerate;
+  m_cachedEndTime = 0; // Do not carry an undelivered update into the next session.
 
   CServiceBroker::GetAppMessenger()->PostMsg(TMSG_MEDIA_PLAY, 0, 0, static_cast<void*>(item));
 
@@ -434,19 +436,15 @@ void CAirTunesServer::AudioOutputFunctions::audio_remote_control_id(void *cls, c
 
 void CAirTunesServer::InformPlayerAboutPlayTimes()
 {
-  if (m_cachedEndTime > 0)
+  if (m_cachedEndTime > 0 && m_sampleRate > 0)
   {
-    unsigned int duration = m_cachedEndTime - m_cachedStartTime;
-    unsigned int position = m_cachedCurrentTime - m_cachedStartTime;
-    duration /= m_sampleRate;
-    position /= m_sampleRate;
-
     auto& components = CServiceBroker::GetAppComponents();
     const auto appPlayer = components.GetComponent<CApplicationPlayer>();
     if (appPlayer->IsPlaying())
     {
-      appPlayer->SetTime(position * 1000);
-      appPlayer->SetTotalTime(duration * 1000);
+      using KODI::UTILS::AUDIO_TIME::RtpMilliseconds;
+      appPlayer->SetTime(RtpMilliseconds(m_cachedStartTime, m_cachedCurrentTime, m_sampleRate));
+      appPlayer->SetTotalTime(RtpMilliseconds(m_cachedStartTime, m_cachedEndTime, m_sampleRate));
 
       // reset play times now that we have informed the player
       m_cachedEndTime = 0;

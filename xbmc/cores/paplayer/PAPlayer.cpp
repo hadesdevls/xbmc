@@ -12,7 +12,6 @@
 #include "ICodec.h"
 #include "ServiceBroker.h"
 #include "URL.h"
-#include "Util.h"
 #include "cores/AudioEngine/Interfaces/AE.h"
 #include "cores/AudioEngine/Interfaces/AEStream.h"
 #include "cores/AudioEngine/Utils/AEStreamData.h"
@@ -27,10 +26,12 @@
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "threads/SystemClock.h"
+#include "utils/AudioPlaybackTime.h"
 #include "utils/log.h"
 #include "video/Bookmark.h"
 
 #include <algorithm>
+#include <cmath>
 #include <memory>
 #include <mutex>
 
@@ -40,6 +41,8 @@ using namespace std::chrono_literals;
 #define TIME_TO_CACHE_NEXT_FILE 5000 /* 5 seconds before end of song, start caching the next song */
 #define FAST_XFADE_TIME           80 /* 80 milliseconds */
 #define MAX_SKIP_XFADE_TIME     2000 /* max 2 seconds crossfade on track skip */
+
+namespace AudioTime = KODI::UTILS::AUDIO_TIME;
 
 // PAP: Psycho-acoustic Audio Player
 // Supporting all open  audio codec standards.
@@ -346,7 +349,7 @@ bool PAPlayer::QueueNextFileEx(const CFileItem &file, bool fadeIn)
   // Start stream at zero offset
   si->m_startOffset = 0;
   //File item start offset defines where in song to resume
-  double starttime = CUtil::ConvertMilliSecsToSecs(si->m_fileItem->GetStartOffset());
+  int64_t resumeMs = si->m_fileItem->GetStartOffset();
 
   // Music from cuesheet => "item_start" and offset match
   // Start offset defines where this song starts in file of multiple songs
@@ -355,7 +358,7 @@ bool PAPlayer::QueueNextFileEx(const CFileItem &file, bool fadeIn)
   {
     // Start stream at offset from cuesheet
     si->m_startOffset = si->m_fileItem->GetStartOffset();
-    starttime = 0; // No resume point
+    resumeMs = 0; // No resume point
   }
 
   if (!si->m_decoder.Create(file, si->m_startOffset, m_preferredAudioStream, &m_abortReads))
@@ -434,24 +437,24 @@ bool PAPlayer::QueueNextFileEx(const CFileItem &file, bool fadeIn)
       (si->m_fileItem->GetProperty("StartPercent").asDouble() > 0) &&
       (si->m_fileItem->GetProperty("StartPercent").asDouble() <= 100))
   {
-    si->m_seekFrame =
-        si->m_audioFormat.m_sampleRate *
-        CUtil::ConvertMilliSecsToSecs(static_cast<int>(+(static_cast<double>(
-            streamTotalTime * (si->m_fileItem->GetProperty("StartPercent").asDouble() / 100.0)))));
+    const double target = std::trunc(
+        streamTotalTime * (si->m_fileItem->GetProperty("StartPercent").asDouble() / 100.0));
+    si->m_seekFrame = AudioTime::FrameForPosition(target, si->m_audioFormat.m_sampleRate);
   }
-  else if (starttime > 0)
-    si->m_seekFrame = si->m_audioFormat.m_sampleRate * starttime;
+  else if (resumeMs > 0)
+    si->m_seekFrame = AudioTime::FrameForPosition(resumeMs, si->m_audioFormat.m_sampleRate);
   else if (si->m_fileItem->HasProperty("audiobook_bookmark"))
-    si->m_seekFrame = si->m_audioFormat.m_sampleRate *
-                      CUtil::ConvertMilliSecsToSecs(
-                          si->m_fileItem->GetProperty("audiobook_bookmark").asInteger());
+    si->m_seekFrame = AudioTime::FrameForPosition(
+        si->m_fileItem->GetProperty("audiobook_bookmark").asInteger(), si->m_audioFormat.m_sampleRate);
 
   si->m_prepareNextAtFrame = 0;
   // cd drives don't really like it to be crossfaded or prepared
   if (!MUSIC::IsCDDA(file))
   {
     if (streamTotalTime >= TIME_TO_CACHE_NEXT_FILE + m_defaultCrossfadeMS)
-      si->m_prepareNextAtFrame = (int)((streamTotalTime - TIME_TO_CACHE_NEXT_FILE - m_defaultCrossfadeMS) * si->m_audioFormat.m_sampleRate / 1000.0f);
+      si->m_prepareNextAtFrame = AudioTime::WholeFrames(
+          streamTotalTime - TIME_TO_CACHE_NEXT_FILE - m_defaultCrossfadeMS,
+          si->m_audioFormat.m_sampleRate);
   }
 
   if (m_currentStream && ((m_currentStream->m_audioFormat.m_dataFormat == AE_FMT_RAW) || (si->m_audioFormat.m_dataFormat == AE_FMT_RAW)))
@@ -502,10 +505,9 @@ void PAPlayer::UpdateStreamInfoPlayNextAtFrame(StreamInfo *si, unsigned int cros
     int64_t streamTotalTime = si->m_decoder.TotalTime();
     if (si->m_endOffset)
       streamTotalTime = si->m_endOffset - si->m_startOffset;
-    if (streamTotalTime < crossFadingTime)
-      si->m_playNextAtFrame = (int)((streamTotalTime / 2) * si->m_audioFormat.m_sampleRate / 1000.0f);
-    else
-      si->m_playNextAtFrame = (int)((streamTotalTime - crossFadingTime) * si->m_audioFormat.m_sampleRate / 1000.0f);
+    const int64_t start = streamTotalTime < crossFadingTime ? streamTotalTime / 2
+                                                            : streamTotalTime - crossFadingTime;
+    si->m_playNextAtFrame = AudioTime::WholeFrames(start, si->m_audioFormat.m_sampleRate);
   }
 }
 
@@ -852,8 +854,9 @@ inline bool PAPlayer::ProcessStream(StreamInfo *si, double &freeBufferTime)
     /* if its a direct seek */
     if (si->m_seekFrame > -1)
     {
-      time = (int64_t)((float)si->m_seekFrame / (float)si->m_audioFormat.m_sampleRate * 1000.0f);
-      si->m_framesSent = (int)(si->m_seekFrame - ((float)si->m_startOffset * (float)si->m_audioFormat.m_sampleRate) / 1000.0f);
+      const unsigned int rate = si->m_audioFormat.m_sampleRate;
+      time = static_cast<int64_t>(AudioTime::Milliseconds(si->m_seekFrame, rate));
+      si->m_framesSent = AudioTime::FrameForPosition(time - si->m_startOffset, rate);
       si->m_seekFrame  = -1;
       m_playerGUIData.m_time = time; //update for GUI
       si->m_seekNextAtFrame = 0;
@@ -862,9 +865,12 @@ inline bool PAPlayer::ProcessStream(StreamInfo *si, double &freeBufferTime)
     /* if its FF/RW */
     else
     {
-      si->m_framesSent      += si->m_audioFormat.m_sampleRate * (m_playbackSpeed  - 1);
-      si->m_seekNextAtFrame  = si->m_framesSent + si->m_audioFormat.m_sampleRate / 2;
-      time = (int64_t)(((float)si->m_framesSent / (float)si->m_audioFormat.m_sampleRate * 1000.0f) + (float)si->m_startOffset);
+      // Use a signed product for rewind, even though the sample rate is unsigned.
+      const unsigned int rate = si->m_audioFormat.m_sampleRate;
+      si->m_framesSent += static_cast<int64_t>(rate) * (m_playbackSpeed - 1);
+      si->m_seekNextAtFrame = si->m_framesSent + rate / 2;
+      time = static_cast<int64_t>(AudioTime::Milliseconds(si->m_framesSent, rate)) +
+             si->m_startOffset;
     }
 
     /* if we are seeking back before the start of the track start normal playback */
@@ -882,8 +888,9 @@ inline bool PAPlayer::ProcessStream(StreamInfo *si, double &freeBufferTime)
   int status = si->m_decoder.GetStatus();
   if (status == STATUS_ENDED || status == STATUS_NO_FILE ||
       si->m_decoder.ReadSamples(PACKET_SIZE) == RET_ERROR ||
-      ((si->m_endOffset) && (si->m_framesSent >= (si->m_endOffset - si->m_startOffset) *
-                                                     si->m_audioFormat.m_sampleRate / 1000)))
+      (si->m_endOffset &&
+       si->m_framesSent >= AudioTime::WholeFrames(si->m_endOffset - si->m_startOffset,
+                                                  si->m_audioFormat.m_sampleRate)))
   {
     if (si == m_currentStream && si->m_nextFileItem)
     {
@@ -907,7 +914,9 @@ inline bool PAPlayer::ProcessStream(StreamInfo *si, double &freeBufferTime)
       // calculate time when to prepare next stream
       si->m_prepareNextAtFrame = 0;
       if (streamTotalTime >= TIME_TO_CACHE_NEXT_FILE + m_defaultCrossfadeMS)
-        si->m_prepareNextAtFrame = (int)((streamTotalTime - TIME_TO_CACHE_NEXT_FILE - m_defaultCrossfadeMS) * si->m_audioFormat.m_sampleRate / 1000.0f);
+        si->m_prepareNextAtFrame = AudioTime::WholeFrames(
+            streamTotalTime - TIME_TO_CACHE_NEXT_FILE - m_defaultCrossfadeMS,
+            si->m_audioFormat.m_sampleRate);
 
       si->m_prepareTriggered = false;
       si->m_playNextAtFrame = 0;
@@ -1097,13 +1106,12 @@ void PAPlayer::SetSpeed(float speed)
 int64_t PAPlayer::GetTimeInternal()
 {
   std::unique_lock lock(m_streamsLock);
-  if (!m_currentStream)
+  if (!m_currentStream || !m_currentStream->m_audioFormat.m_sampleRate)
     return 0;
 
-  double time = ((double)m_currentStream->m_framesSent / (double)m_currentStream->m_audioFormat.m_sampleRate);
-  if (m_currentStream->m_stream)
-    time -= m_currentStream->m_stream->GetDelay();
-  time = time * 1000.0;
+  const double delay = m_currentStream->m_stream ? m_currentStream->m_stream->GetDelay() : 0.0;
+  const double time = AudioTime::Milliseconds(m_currentStream->m_framesSent,
+                                               m_currentStream->m_audioFormat.m_sampleRate, delay);
 
   m_playerGUIData.m_time = (int64_t)time; //update for GUI
   CDataCacheCore::GetInstance().SetPlayTimes(0, time, 0, m_playerGUIData.m_totalTime);
@@ -1131,14 +1139,18 @@ void PAPlayer::ApplyPendingTime()
   if (!m_currentStream)
     return;
 
+  const unsigned int rate = m_currentStream->m_audioFormat.m_sampleRate;
+  if (!rate)
+    return;
+
   const int64_t time = m_newForcedPlayerTime.exchange(-1, std::memory_order_relaxed);
   if (time == -1)
     return;
 
-  m_currentStream->m_framesSent = time / 1000 * m_currentStream->m_audioFormat.m_sampleRate;
-
-  if (m_currentStream->m_stream)
-    m_currentStream->m_framesSent += m_currentStream->m_stream->GetDelay() * m_currentStream->m_audioFormat.m_sampleRate;
+  const double delay = m_currentStream->m_stream ? m_currentStream->m_stream->GetDelay() : 0.0;
+  const int64_t frames = AudioTime::FrameForPosition(time, rate, delay);
+  if (frames >= 0)
+    m_currentStream->m_framesSent = frames;
 }
 
 void PAPlayer::SetTime(int64_t time)
@@ -1257,12 +1269,18 @@ void PAPlayer::SeekTime(int64_t iTime /*=0*/)
   if (!m_currentStream)
     return;
 
-  int64_t seekOffset = iTime - GetTimeInternal();
+  const int64_t frame = AudioTime::FrameForPosition(
+      static_cast<double>(iTime) + m_currentStream->m_startOffset,
+      m_currentStream->m_audioFormat.m_sampleRate);
+  if (frame < 0)
+    return;
+
+  const int64_t seekOffset = iTime - GetTimeInternal();
 
   if (m_playbackSpeed != 1)
     SetSpeed(1);
 
-  m_currentStream->m_seekFrame = (int)((float)m_currentStream->m_audioFormat.m_sampleRate * ((float)iTime + (float)m_currentStream->m_startOffset) / 1000.0f);
+  m_currentStream->m_seekFrame = frame;
   m_callback.OnPlayBackSeek(iTime, seekOffset);
 }
 
@@ -1710,9 +1728,8 @@ void PAPlayer::ProcessAudioStreamChange(std::unique_lock<CCriticalSection>& lock
 
   // Rebase the frame counter onto the new sample rate before priming the new sink. It counts
   // from the start of the track, not the start of the file.
-  si->m_framesSent = static_cast<int>(
-      ((currentTime - si->m_startOffset) * static_cast<int64_t>(si->m_audioFormat.m_sampleRate)) /
-      1000);
+  si->m_framesSent =
+      AudioTime::FrameForPosition(currentTime - si->m_startOffset, si->m_audioFormat.m_sampleRate);
   si->m_seekFrame = -1;
   si->m_seekNextAtFrame = 0;
 
@@ -1728,9 +1745,9 @@ void PAPlayer::ProcessAudioStreamChange(std::unique_lock<CCriticalSection>& lock
   const bool waitingToDrain = si->m_waitOnDrain && si->m_audioFormat.m_dataFormat == AE_FMT_RAW;
   if (!waitingToDrain && streamTotalTime >= TIME_TO_CACHE_NEXT_FILE + m_defaultCrossfadeMS)
   {
-    si->m_prepareNextAtFrame =
-        static_cast<int>((streamTotalTime - TIME_TO_CACHE_NEXT_FILE - m_defaultCrossfadeMS) *
-                         si->m_audioFormat.m_sampleRate / 1000.0f);
+    si->m_prepareNextAtFrame = AudioTime::WholeFrames(
+        streamTotalTime - TIME_TO_CACHE_NEXT_FILE - m_defaultCrossfadeMS,
+        si->m_audioFormat.m_sampleRate);
   }
 
   UpdateStreamInfoPlayNextAtFrame(si, m_upcomingCrossfadeMS);
