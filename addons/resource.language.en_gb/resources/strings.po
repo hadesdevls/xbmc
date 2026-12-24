@@ -33445,6 +33445,7 @@ msgstr ""
 #: xbmc/settings/HadesEqualizer.cpp
 msgctxt "#66654"
 msgid "{0} will use the general equalizer again. Its separate one will be deleted."
+msgstr ""
 
 #. Hades: setting: Player > Discs
 msgctxt "#66660"
