@@ -10,6 +10,8 @@
 #include "cores/AudioEngine/Utils/EAC3Burst.h"
 
 #include <numeric>
+#include <optional>
+#include <type_traits>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -191,19 +193,257 @@ TEST(TestEAC3Burst, TheFirstBurstBeginsASet)
   EXPECT_EQ(Result::PART, burst.Add(a.data(), a.size(), 3, 20.0, 32.0 / 3, true));
 }
 
-//! A stream that marks no set: the first burst begins once a set would have begun, as before
+//! A stream that marks no set: the frames kept while a set was sought are the first burst, with the
+//! time of the first of them; no frame is lost to the search
 TEST(TestEAC3Burst, AStreamThatMarksNoSet)
 {
   for (const unsigned int perBurst : {2u, 3u, 6u})
   {
     CEAC3Burst burst;
-    const auto frame = Frame(7, 100);
+    std::vector<uint8_t> expected;
+    for (unsigned int i = 0; i < perBurst; ++i)
+    {
+      const auto frame = Frame(static_cast<uint8_t>(i + 1), 100);
+      expected.insert(expected.end(), frame.begin(), frame.end());
+      ASSERT_TRUE(burst.SeeksSet(perBurst));
+      EXPECT_EQ(i + 1 < perBurst ? Result::BEFORE_SET : Result::BURST,
+                burst.Add(frame.data(), frame.size(), perBurst, 50.0 + i, 1.0, false));
+    }
+    EXPECT_EQ(expected, std::vector<uint8_t>(burst.Data(), burst.Data() + burst.Size()));
+    EXPECT_DOUBLE_EQ(50.0, *burst.Time());
+    // the next burst follows it, and is not asked
+    EXPECT_FALSE(burst.SeeksSet(perBurst));
     for (unsigned int i = 0; i + 1 < perBurst; ++i)
-      EXPECT_EQ(Result::BEFORE_SET, burst.Add(frame.data(), frame.size(), perBurst, 0.0, 1.0, false));
-    for (unsigned int i = 0; i + 1 < perBurst; ++i)
-      EXPECT_EQ(Result::PART, burst.Add(frame.data(), frame.size(), perBurst, 0.0, 1.0, false));
-    EXPECT_EQ(Result::BURST, burst.Add(frame.data(), frame.size(), perBurst, 0.0, 1.0, false));
+      EXPECT_EQ(Result::PART, burst.Add(expected.data(), 100, perBurst, std::nullopt, 1.0, false));
+    EXPECT_EQ(Result::BURST, burst.Add(expected.data(), 100, perBurst, std::nullopt, 1.0, false));
   }
+}
+
+namespace
+{
+//! The grouper of the bursts before the first one began a set: every frame from a start is in a
+//! burst, in groups of perBurst
+class CGroupsOfFrames
+{
+public:
+  Result Add(const uint8_t* frame,
+             unsigned int size,
+             unsigned int perBurst,
+             std::optional<double> time,
+             double frameTime)
+  {
+    if (perBurst != m_perBurst)
+    {
+      Reset();
+      m_perBurst = perBurst;
+    }
+    if (perBurst <= 1)
+      return Result::FRAME;
+    if (m_frames == 0)
+    {
+      m_data.clear();
+      m_time.reset();
+      m_tooLarge = false;
+    }
+    if (!m_time && time)
+      m_time = *time - m_frames * frameTime;
+    if (m_data.size() + size > CEAC3Burst::MAX_SIZE)
+      m_tooLarge = true;
+    else if (!m_tooLarge)
+      m_data.insert(m_data.end(), frame, frame + size);
+    if (++m_frames < perBurst)
+      return Result::PART;
+    m_frames = 0;
+    return m_tooLarge ? Result::TOO_LARGE : Result::BURST;
+  }
+  void Reset()
+  {
+    m_frames = 0;
+    m_perBurst = 0;
+    m_data.clear();
+    m_time.reset();
+    m_tooLarge = false;
+  }
+  std::vector<uint8_t> Bytes() const { return m_data; }
+  std::optional<double> Time() const { return m_time; }
+
+protected:
+  std::vector<uint8_t> m_data;
+  unsigned int m_frames{0};
+  unsigned int m_perBurst{0};
+  std::optional<double> m_time;
+  bool m_tooLarge{false};
+};
+
+//! ... and the first search for the first frame of a set: up to perBurst - 1 frames after a start
+//! were not sent, whether a set came or not
+class CDroppingSearch : public CGroupsOfFrames
+{
+public:
+  bool SeeksSet(unsigned int perBurst) const
+  {
+    return perBurst > 1 && (perBurst != m_perBurst || (m_frames == 0 && m_seekLeft > 0));
+  }
+  Result Add(const uint8_t* frame,
+             unsigned int size,
+             unsigned int perBurst,
+             std::optional<double> time,
+             double frameTime,
+             bool beginsSet)
+  {
+    if (perBurst != m_perBurst)
+    {
+      Reset();
+      m_perBurst = perBurst;
+      m_seekLeft = perBurst > 1 ? perBurst - 1 : 0;
+    }
+    if (perBurst > 1 && m_frames == 0 && m_seekLeft > 0)
+    {
+      if (!beginsSet)
+      {
+        --m_seekLeft;
+        return Result::BEFORE_SET;
+      }
+      m_seekLeft = 0;
+    }
+    return CGroupsOfFrames::Add(frame, size, perBurst, time, frameTime);
+  }
+  void Reset()
+  {
+    CGroupsOfFrames::Reset();
+    m_seekLeft = 0;
+  }
+
+private:
+  unsigned int m_seekLeft{0};
+};
+
+//! A burst that went out: its bytes and its time
+struct SentBurst
+{
+  std::vector<uint8_t> bytes;
+  std::optional<double> time;
+  bool operator==(const SentBurst& other) const
+  {
+    return bytes == other.bytes && time == other.time;
+  }
+};
+
+//! A frame of a stream (its first byte, its size, its time and whether it begins a set), or a seek
+struct StreamStep
+{
+  bool seek;
+  uint8_t value;
+  unsigned int size;
+  std::optional<double> time;
+  bool marked;
+};
+
+//! What a grouper sends of a stream, asked as the passthrough codec asks it (JoinEAC3()): whether a
+//! frame begins a set only while the grouper seeks one. A burst too large to send is a burst without
+//! bytes.
+template<typename Grouper>
+std::vector<SentBurst> Sent(const std::vector<StreamStep>& steps, unsigned int perBurst)
+{
+  Grouper grouper;
+  std::vector<SentBurst> sent;
+  const double frameTime = 32.0 / perBurst;
+  for (const StreamStep& step : steps)
+  {
+    if (step.seek)
+    {
+      grouper.Reset();
+      continue;
+    }
+    const auto frame = Frame(step.value, step.size);
+    Result result;
+    if constexpr (std::is_same_v<Grouper, CGroupsOfFrames>)
+      result = grouper.Add(frame.data(), step.size, perBurst, step.time, frameTime);
+    else
+      result = grouper.Add(frame.data(), step.size, perBurst, step.time, frameTime,
+                           !grouper.SeeksSet(perBurst) || step.marked);
+    if (result == Result::BURST)
+    {
+      if constexpr (std::is_same_v<Grouper, CEAC3Burst>)
+        sent.push_back({std::vector<uint8_t>(grouper.Data(), grouper.Data() + grouper.Size()),
+                        grouper.Time()});
+      else
+        sent.push_back({grouper.Bytes(), grouper.Time()});
+    }
+    else if (result == Result::TOO_LARGE)
+      sent.push_back({{}, std::nullopt});
+  }
+  return sent;
+}
+
+//! A stream of perBurst frames a burst: \p count frames from frame \p first, the first of a set
+//! every perBurst frames from \p phase (none when it is negative); every fifth frame has no time
+void AddFrames(std::vector<StreamStep>& steps,
+               unsigned int perBurst,
+               unsigned int first,
+               unsigned int count,
+               int phase)
+{
+  const double frameTime = 32.0 / perBurst;
+  for (unsigned int i = first; i < first + count; ++i)
+  {
+    const std::optional<double> time =
+        i % 5 == 4 ? std::nullopt : std::optional<double>(1000.0 + i * frameTime);
+    const bool marked = phase >= 0 && i % perBurst == static_cast<unsigned int>(phase);
+    steps.push_back({false, static_cast<uint8_t>(i), 60 + i % 7, time, marked});
+  }
+}
+} // namespace
+
+//! A stream that marks no set goes out as before the search: the same bursts, bytes and times, at
+//! a start, after seeks that land anywhere in a burst, and at its end (where what is left is not a
+//! burst)
+TEST(TestEAC3Burst, UnmarkedFramesAreTheBurstsOfBefore)
+{
+  for (const unsigned int perBurst : {2u, 3u, 6u})
+    for (unsigned int land = 0; land < perBurst; ++land)
+    {
+      std::vector<StreamStep> steps;
+      AddFrames(steps, perBurst, 0, 3 * perBurst + land, -1);
+      steps.push_back({true, 0, 0, std::nullopt, false});
+      AddFrames(steps, perBurst, 100 + land, 2 * perBurst + 1, -1);
+      steps.push_back({true, 0, 0, std::nullopt, false});
+      AddFrames(steps, perBurst, 200, perBurst - 1, -1);
+      const auto now = Sent<CEAC3Burst>(steps, perBurst);
+      const auto before = Sent<CGroupsOfFrames>(steps, perBurst);
+      EXPECT_EQ(before.size(), now.size()) << perBurst << " " << land;
+      EXPECT_TRUE(before == now) << perBurst << " " << land;
+    }
+  // six frames of one block after a seek are one burst, and twelve two
+  for (const unsigned int count : {6u, 12u})
+  {
+    std::vector<StreamStep> steps;
+    AddFrames(steps, 6, 0, 9, -1);
+    steps.push_back({true, 0, 0, std::nullopt, false});
+    AddFrames(steps, 6, 50, count, -1);
+    EXPECT_EQ(1 + count / 6, Sent<CEAC3Burst>(steps, 6).size()) << count;
+  }
+}
+
+//! A stream that marks its sets goes out as the search sent it: the first burst after a start and
+//! after a seek begins a set, wherever they land, with the same bytes and times
+TEST(TestEAC3Burst, MarkedFramesAreTheBurstsOfTheSearch)
+{
+  for (const unsigned int perBurst : {2u, 3u, 6u})
+    for (unsigned int phase = 0; phase < perBurst; ++phase)
+      for (unsigned int land = 0; land < perBurst; ++land)
+      {
+        std::vector<StreamStep> steps;
+        AddFrames(steps, perBurst, 0, 4 * perBurst + 1, static_cast<int>(phase));
+        steps.push_back({true, 0, 0, std::nullopt, false});
+        AddFrames(steps, perBurst, 100 + land, 3 * perBurst, static_cast<int>(phase));
+        steps.push_back({true, 0, 0, std::nullopt, false});
+        AddFrames(steps, perBurst, 200 + land, perBurst + 1, static_cast<int>(phase));
+        const auto now = Sent<CEAC3Burst>(steps, perBurst);
+        const auto search = Sent<CDroppingSearch>(steps, perBurst);
+        EXPECT_EQ(search.size(), now.size()) << perBurst << " " << phase << " " << land;
+        EXPECT_TRUE(search == now) << perBurst << " " << phase << " " << land;
+      }
 }
 
 //! A burst that would not fit is not sent, and the next one is whole

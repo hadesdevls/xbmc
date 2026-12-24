@@ -33,7 +33,9 @@ namespace AE
  * in a stream converted from AC-3): a converter to AC-3 begins a frame there. After a start, a seek
  * or a change of the stream, the first burst begins with the first frame of a set, so that each
  * burst is a set as the encoder made it. The frames before it are not sent: fewer than a burst, as a
- * set is that long. Where the stream marks no set, the burst begins after as many, as before.
+ * set is that long. They are kept until it comes, and where none of the frames of a burst is the
+ * first of a set (a stream that marks none), they are that burst, as when nothing was sought: no
+ * frame is lost to the search, and no burst waits for it.
  */
 class CEAC3Burst
 {
@@ -47,7 +49,9 @@ public:
     PART, //!< kept, for a burst that is not complete
     BURST, //!< a burst is complete: Data(), Size() and Time() until the next Add() or Reset()
     TOO_LARGE, //!< the burst would not fit, and nothing of it is sent
-    BEFORE_SET, //!< before the first frame of a set of six blocks, after a start: not sent
+    //! kept while the first frame of a set of six blocks is sought, after a start: not sent where
+    //! one comes, and the burst where none of its frames is one
+    BEFORE_SET,
   };
 
   /*!
@@ -56,7 +60,7 @@ public:
    */
   bool SeeksSet(unsigned int perBurst) const
   {
-    return perBurst > 1 && (perBurst != m_perBurst || (m_frames == 0 && m_seekLeft > 0));
+    return perBurst > 1 && (perBurst != m_perBurst || m_seeking);
   }
 
   /*!
@@ -78,19 +82,16 @@ public:
     {
       Reset();
       m_perBurst = perBurst;
-      m_seekLeft = perBurst > 1 ? perBurst - 1 : 0;
+      m_seeking = perBurst > 1;
     }
     if (perBurst <= 1)
       return Result::FRAME;
 
-    if (m_frames == 0 && m_seekLeft > 0)
+    // the first frame of a set: the burst begins with it, and what was kept before it is not sent
+    if (m_seeking && beginsSet)
     {
-      if (!beginsSet)
-      {
-        --m_seekLeft;
-        return Result::BEFORE_SET;
-      }
-      m_seekLeft = 0;
+      m_seeking = false;
+      m_frames = 0;
     }
 
     if (m_frames == 0)
@@ -107,7 +108,9 @@ public:
       m_data.insert(m_data.end(), frame, frame + size);
 
     if (++m_frames < perBurst)
-      return Result::PART;
+      return m_seeking ? Result::BEFORE_SET : Result::PART;
+    // (none of the frames of the burst began a set: they are the burst, and the next one follows)
+    m_seeking = false;
     m_frames = 0;
     return m_tooLarge ? Result::TOO_LARGE : Result::BURST;
   }
@@ -117,7 +120,7 @@ public:
   {
     m_frames = 0;
     m_perBurst = 0;
-    m_seekLeft = 0;
+    m_seeking = false;
     m_data.clear();
     m_time.reset();
     m_tooLarge = false;
@@ -132,7 +135,7 @@ private:
   std::vector<uint8_t> m_data;
   unsigned int m_frames{0};
   unsigned int m_perBurst{0};
-  unsigned int m_seekLeft{0}; //!< frames that may still go before the first of a set
+  bool m_seeking{false}; //!< the first frame of a set is sought: what is kept may be before it
   std::optional<double> m_time;
   bool m_tooLarge{false};
 };
