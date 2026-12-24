@@ -665,6 +665,8 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
   dvbridge_render_set_display_management(m_renderer, m_displayManagement);
   // ... and whether the display is sent the trims (SendTrims())
   dvbridge_render_send_trims(m_renderer, m_trimsWanted);
+  // ... and the form of the metadata (SetMetadataForm())
+  dvbridge_render_set_form(m_renderer, m_l5Form, m_formWanted);
   pl_opengl_wrap_params output{};
   output.width = 3840;
   output.height = 2160;
@@ -1021,6 +1023,36 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
                                                   ? "as composed (the composer's picture, ICtCp)"
                                                   : "as composed (the composer's picture, YCbCr)")
                                            : "converted to BT.2020");
+      // Hades: the blocks of metadata that the display is sent, in their order, and the form of
+      // them where it is not Hades' own (SetMetadataForm(): to compare with licensed players)
+      if (!m_lowLatencyOn && reading.packets)
+      {
+        std::string levels;
+        for (unsigned int i = 0; i < static_cast<unsigned int>(m_pendingDetail.sentCount) &&
+                                 i < static_cast<unsigned int>(PresentedDetail::MAX_BLOCKS);
+             ++i)
+          levels += (i ? " " : "") + std::to_string(static_cast<unsigned int>(m_pendingDetail.sent[i]));
+        std::string form;
+        if (reading.l5_left_out)
+          form += m_l5Form == DVBRIDGE_L5_NONE
+                      ? "; no level 5 block, as licensed set-top boxes send (the setting)"
+                  : m_l5Form == DVBRIDGE_L5_UNMADE
+                      ? "; no level 5 block: the video has none, and none is made for the bars that the "
+                        "player puts around the picture (the setting)"
+                      : "; no level 5 block: the video has none to send as it is (the setting)";
+        if (reading.l5_as_given)
+          form += "; the level 5 block as the video has it, nothing taken out for what is drawn "
+                  "over the bars (the setting)";
+        form += reading.level_order ? "; the blocks in the order of their level"
+                                    : "; the blocks in the order of the video";
+        if (reading.l254_zeroed)
+          form += "; level 254 sent with version 0, as licensed set-top boxes (the setting)";
+        if (reading.l3_added)
+          form += "; a neutral level 3 added to content mapping v2.9, as licensed set-top boxes "
+                  "(the setting)";
+        CLog::Log(LOGINFO, "DVBridge: the display is sent the metadata blocks of levels {}{}",
+                  levels.empty() ? std::string("(none)") : levels, form);
+      }
       m_reportedFrame = true;
     }
   }
@@ -1964,6 +1996,15 @@ void CDVBridgeGLES::SendTrims(bool send)
 {
   m_trimsWanted = send;
   dvbridge_render_send_trims(m_renderer, send);
+}
+
+void CDVBridgeGLES::SetMetadataForm(int l5, bool levelOrder, bool l254Zero, bool l3Neutral)
+{
+  m_l5Form = l5;
+  m_formWanted = (levelOrder ? DVBRIDGE_FORM_LEVEL_ORDER : 0u) |
+                 (l254Zero ? DVBRIDGE_FORM_L254_ZERO : 0u) |
+                 (l3Neutral ? DVBRIDGE_FORM_L3_NEUTRAL : 0u);
+  dvbridge_render_set_form(m_renderer, l5, m_formWanted);
 }
 
 unsigned int CDVBridgeGLES::TakeL1Changes()
