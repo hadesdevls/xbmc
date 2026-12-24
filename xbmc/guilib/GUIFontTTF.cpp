@@ -1175,8 +1175,11 @@ std::vector<CGUIFontTTF::Glyph> CGUIFontTTF::GetHarfBuzzShapedGlyphs(
   scripts.reserve(text.size());
   for (const auto& character : text)
   {
-    scripts.emplace_back(
-        hb_unicode_script(ufuncs, static_cast<hb_codepoint_t>(0xffffffff & character)));
+    const hb_script_t script =
+        hb_unicode_script(ufuncs, static_cast<hb_codepoint_t>(0xffffffff & character));
+    // (a text without a script of its own keeps these two: they are one, or a mark is shaped apart from
+    // the character that it goes with, and a family of emoji is drawn as its members)
+    scripts.emplace_back(script == HB_SCRIPT_INHERITED ? HB_SCRIPT_COMMON : script);
   }
 
   // HB_SCRIPT_COMMON or HB_SCRIPT_INHERITED should be replaced with previous script
