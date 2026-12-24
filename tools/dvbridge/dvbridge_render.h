@@ -234,8 +234,16 @@ bool dvbridge_render_source_planes(const struct dvbridge_renderer *renderer, uns
 bool dvbridge_render_direct_fits(const struct dvbridge_renderer *renderer,
                                  struct dvbridge_geometry geometry);
 /* Packs the last picture of dvbridge_render_rgb() (and what was drawn over it in its texture)
- * into a 3840x2160 framebuffer, in its transport: packer is the one of the converted transport */
+ * into a 3840x2160 framebuffer, in its transport: packer is the one of the converted transport.
+ * cover: whether something was drawn over the picture, and so how the level 5 block that the
+ * display is sent describes it (dvbridge_candidate_cover()): nothing was (as prepared, the film's
+ * active area); something was, and the edges of the active picture it goes beyond are measured on
+ * the GPU (the call waits for it); something was, and the area is taken out on every edge that has
+ * bars (where the caller does not wait for the GPU). */
+#define DVBRIDGE_COVER_NONE 0
+#define DVBRIDGE_COVER_MEASURE 1
+#define DVBRIDGE_COVER_BARS 2
 struct dvbridge_gl_packer;
 bool dvbridge_render_pack(struct dvbridge_renderer *renderer, struct dvbridge_gl_packer *packer,
-                          unsigned framebuffer, int width, int height, bool flip_y);
+                          unsigned framebuffer, int width, int height, bool flip_y, int cover);
 #endif

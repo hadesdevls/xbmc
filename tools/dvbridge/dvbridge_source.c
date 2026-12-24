@@ -412,6 +412,50 @@ static const char PACK[] =
     "    color = vec4(float(c >> 4u), float(y >> 4u), float((y & 15u) | ((c & 15u) << 4u)), 255.0) / 255.0;\n"
     "}\n";
 
+/* 5. The edges drawn over (dvbridge_source_cover()): one point for each pixel of the bars, which lands
+ * on the single pixel of the target where something was drawn over that pixel and outside it where
+ * nothing was, with the edges that the pixel lies beyond as its colour; blended by their maximum, the
+ * target holds the edges of all. The pixels of the bars, in the order of i: the rows above the active
+ * picture, the rows below it, and the columns on its left and right in its rows. */
+static const char COVER_VERTEX[] =
+    "#version 300 es\n"
+    "precision highp float;\n"
+    "precision highp int;\n"
+    "uniform highp sampler2D drawn;\n"
+    "uniform ivec4 active_rect;\n" /* x0, y0, x1, y1 */
+    "flat out vec4 edges;\n"
+    "void main()\n"
+    "{\n"
+    "    int i = gl_VertexID;\n"
+    "    int above = 3840 * active_rect.y, below = 3840 * (2160 - active_rect.w);\n"
+    "    int left = active_rect.x, sides = left + 3840 - active_rect.z;\n"
+    "    ivec2 p;\n"
+    "    if (i < above) {\n"
+    "        p = ivec2(i % 3840, i / 3840);\n"
+    "    } else if (i < above + below) {\n"
+    "        i -= above;\n"
+    "        p = ivec2(i % 3840, active_rect.w + i / 3840);\n"
+    "    } else {\n"
+    "        i -= above + below;\n"
+    "        int s = i % sides;\n"
+    "        p = ivec2(s < left ? s : active_rect.z + s - left, active_rect.y + i / sides);\n"
+    "    }\n"
+    "    edges = vec4(p.x < active_rect.x, p.x >= active_rect.z, p.y < active_rect.y,\n"
+    "                 p.y >= active_rect.w);\n"
+    "    bool covered = texelFetch(drawn, p, 0).a != 2.0;\n"
+    "    gl_Position = covered ? vec4(0.0, 0.0, 0.0, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);\n"
+    "    gl_PointSize = 1.0;\n"
+    "}\n";
+static const char COVER_FRAGMENT[] =
+    "#version 300 es\n"
+    "precision highp float;\n"
+    "flat in vec4 edges;\n"
+    "out vec4 color;\n"
+    "void main()\n"
+    "{\n"
+    "    color = edges;\n"
+    "}\n";
+
 struct texture {
     GLuint texture, framebuffer;
     int w, h;
@@ -427,8 +471,9 @@ static const char *const COMMON_NAMES[] = {"luma_plane", "chroma_rows", "picture
     "affine"};
 
 struct dvbridge_source_packer {
-    GLuint pack, picture, resite, rows, vao, sampler;
-    struct texture resited, chroma;
+    GLuint pack, picture, resite, rows, cover, vao, sampler;
+    struct texture resited, chroma, edges;
+    GLint cover_drawn, cover_active;
     /* what the rows of `chroma` are of (dvbridge_source_rows()) */
     bool rows_made;
     int rows_of[8], rows_half;
@@ -462,9 +507,9 @@ static GLuint compile(GLenum type, const char *source)
     return shader;
 }
 
-static GLuint link(const char *fragment)
+static GLuint link_with(const char *vertex, const char *fragment)
 {
-    GLuint vs = compile(GL_VERTEX_SHADER, VERTEX), fs = compile(GL_FRAGMENT_SHADER, fragment);
+    GLuint vs = compile(GL_VERTEX_SHADER, vertex), fs = compile(GL_FRAGMENT_SHADER, fragment);
     GLuint program = 0;
     if (vs && fs) {
         program = glCreateProgram();
@@ -481,6 +526,11 @@ static GLuint link(const char *fragment)
     glDeleteShader(vs);
     glDeleteShader(fs);
     return program;
+}
+
+static GLuint link(const char *fragment)
+{
+    return link_with(VERTEX, fragment);
 }
 
 /* the locations of the uniforms of a program, in the order of their names; false if one is missing */
@@ -516,7 +566,11 @@ struct dvbridge_source_packer *dvbridge_source_packer_create(void)
     p->picture = link(PICTURE);
     p->resite = link(RESITE);
     p->rows = link(ROWS);
-    if (!p->pack || !p->picture || !p->resite || !p->rows ||
+    p->cover = link_with(COVER_VERTEX, COVER_FRAGMENT);
+    p->cover_drawn = p->cover ? glGetUniformLocation(p->cover, "drawn") : -1;
+    p->cover_active = p->cover ? glGetUniformLocation(p->cover, "active_rect") : -1;
+    if (!p->pack || !p->picture || !p->resite || !p->rows || !p->cover || p->cover_drawn < 0 ||
+        p->cover_active < 0 ||
         !locate(p->pack, &p->pc.luma, COMMON_NAMES, COUNT(COMMON_NAMES)) ||
         !locate(p->picture, &p->cc.luma, COMMON_NAMES, COUNT(COMMON_NAMES)) ||
         !locate(p->pack, &p->u.drawn, pack, COUNT(pack)) ||
@@ -549,12 +603,14 @@ void dvbridge_source_packer_destroy(struct dvbridge_source_packer *p)
         return;
     texture_destroy(&p->resited);
     texture_destroy(&p->chroma);
+    texture_destroy(&p->edges);
     glDeleteVertexArrays(1, &p->vao);
     glDeleteSamplers(1, &p->sampler);
     glDeleteProgram(p->pack);
     glDeleteProgram(p->picture);
     glDeleteProgram(p->resite);
     glDeleteProgram(p->rows);
+    glDeleteProgram(p->cover);
     free(p);
 }
 
@@ -794,5 +850,50 @@ bool dvbridge_source_pack(struct dvbridge_source_packer *p,
     glUniform1ui(p->u.count, count);
     glUniform1ui(p->u.flip, flip_y);
     glDrawArrays(GL_TRIANGLES, 0, 3);
+    return end(&state, true);
+}
+
+bool dvbridge_source_cover(struct dvbridge_source_packer *p, unsigned layer,
+                           const unsigned margins[4], unsigned *edges)
+{
+    if (!p || !layer || !margins || !edges || margins[0] + margins[1] >= 3840 ||
+        margins[2] + margins[3] >= 2160)
+        return false;
+    *edges = 0;
+    const int x0 = (int)margins[0], x1 = 3840 - (int)margins[1];
+    const int y0 = (int)margins[2], y1 = 2160 - (int)margins[3];
+    const int points = 3840 * y0 + 3840 * (2160 - y1) + (x0 + 3840 - x1) * (y1 - y0);
+    if (!points)
+        return true; /* no bars */
+    struct dvbridge_gl_state state;
+    begin(p, &state);
+    /* (what dvbridge_gl_state does not keep, and this pass changes) */
+    GLint equation[2] = {GL_FUNC_ADD, GL_FUNC_ADD}, alignment = 4;
+    GLfloat clear[4] = {0};
+    glGetIntegerv(GL_BLEND_EQUATION_RGB, &equation[0]);
+    glGetIntegerv(GL_BLEND_EQUATION_ALPHA, &equation[1]);
+    glGetIntegerv(GL_PACK_ALIGNMENT, &alignment);
+    glGetFloatv(GL_COLOR_CLEAR_VALUE, clear);
+    if (!target(&p->edges, GL_RGBA8, 1, 1))
+        return end(&state, false);
+    glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    glUseProgram(p->cover);
+    bind(p, 0, layer);
+    glUniform1i(p->cover_drawn, 0);
+    glUniform4i(p->cover_active, x0, y0, x1, y1);
+    glEnable(GL_BLEND);
+    glBlendEquation(GL_MAX);
+    glBlendFunc(GL_ONE, GL_ONE);
+    glDrawArrays(GL_POINTS, 0, points);
+    glDisable(GL_BLEND);
+    uint8_t rgba[4] = {0};
+    glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    glReadPixels(0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+    for (int i = 0; i < 4; ++i)
+        *edges |= (rgba[i] >= 128 ? 1u : 0u) << i;
+    glBlendEquationSeparate((GLenum)equation[0], (GLenum)equation[1]);
+    glPixelStorei(GL_PACK_ALIGNMENT, alignment);
+    glClearColor(clear[0], clear[1], clear[2], clear[3]);
     return end(&state, true);
 }
