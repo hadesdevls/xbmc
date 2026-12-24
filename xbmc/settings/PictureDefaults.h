@@ -79,7 +79,7 @@ inline const std::vector<Entry>& Entries()
       {"videoscreen.hadesdvcm40", DV_NATIVE, 3, 54422, "v4.0 left out"},
       {"videoscreen.hadesdvcm40manual", DV_NATIVE, 1, 54423, "v4.0 peak by hand"},
       {"videoscreen.hadesdvl5form", DV_NATIVE, ANY_VALUE, 54424, "active area changed"},
-      {"videoscreen.hadesdvlevelorder", DV_NATIVE, 0, 54425, "blocks reordered"},
+      {"videoscreen.hadesdvlevelorder", DV_NATIVE, 1, 54425, "blocks reordered"},
       {"videoscreen.hadesdvl254zero", DV_NATIVE, 1, 54426, "level 254 changed"},
       {"videoscreen.hadesdvl3neutral", DV_NATIVE, 1, 54427, "level 3 added"},
       // how it is sent
