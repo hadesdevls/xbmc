@@ -505,7 +505,7 @@ TEST(TestAEPcmChannels, ProfilesKeepTheThreeFieldsOfEachDescriptorTogether)
         for (unsigned int ch = 1; ch <= 8; ++ch)
         {
           const unsigned int wide =
-              ((ch <= 2 ? 0x78 : 0) | (ch <= limit && (sizes & 4) ? mask : 0)) & linkMask;
+              ((ch <= 2 ? 0x7f : 0) | (ch <= limit && (sizes & 4) ? mask : 0)) & linkMask;
           const unsigned int narrow =
               ((ch <= 2 ? 0x7f : 4) | (ch <= limit && (sizes & 1) ? mask : 0)) & linkMask;
           const auto choice = modes.ForChannels(ch, fallback);
@@ -516,6 +516,21 @@ TEST(TestAEPcmChannels, ProfilesKeepTheThreeFieldsOfEachDescriptorTogether)
       }
     }
   }
+}
+
+TEST(TestAEPcmChannels, StereoKeepsTheRatesOfBasicAudio)
+{
+  // LPCM of 24 bits at 48 kHz alone, for eight channels
+  const auto eld = Eld("TV", {0x0f, 0x04, 0x07});
+  const auto modes = PcmProfilesOfEld(eld.data(), eld.size(), {});
+  const auto stereo = modes.ForChannels(2, {});
+  EXPECT_FALSE(stereo.in16Bits);
+  EXPECT_EQ(44100u, PcmRateForDisplay(44100, stereo.rates));
+  EXPECT_EQ(48000u, PcmRateForDisplay(96000, stereo.rates));
+  // Basic audio promises nothing for more channels.
+  const auto surround = modes.ForChannels(6, {});
+  EXPECT_FALSE(surround.in16Bits);
+  EXPECT_EQ(48000u, PcmRateForDisplay(44100, surround.rates));
 }
 
 TEST(TestAEPcmChannels, ProfilesKeepOnlyValidDeviceData)

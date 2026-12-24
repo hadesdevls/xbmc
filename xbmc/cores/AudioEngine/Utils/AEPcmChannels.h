@@ -351,8 +351,14 @@ constexpr PcmProfiles PcmProfilesOfEld(const uint8_t* eld,
     return {};
   // Basic audio guarantees 16-bit stereo only. The other layouts have to be
   // listed by a descriptor, even at 48 kHz.
-  profiles.narrow[0] |= BASIC_AUDIO_RATES & offered;
-  profiles.narrow[1] |= BASIC_AUDIO_RATES & offered;
+  for (unsigned int ch = 0; ch < 2; ++ch)
+  {
+    profiles.narrow[ch] |= BASIC_AUDIO_RATES & offered;
+    // A display that lists 24-bit stereo at 48 kHz alone still takes 44.1 kHz, and the
+    // codec offers it. Music on CD keeps its rate there instead of being resampled.
+    if (profiles.wide[ch])
+      profiles.wide[ch] |= BASIC_AUDIO_RATES & offered;
+  }
   return profiles;
 }
 
