@@ -797,6 +797,7 @@ void CActiveAESink::Process()
       m_bStateMachineSelfTrigger = false;
       // self trigger state machine
       StateMachine(msg->signal, port, msg);
+      CountPriming(); // (Hades)
       if (!m_bStateMachineSelfTrigger)
       {
         msg->Release();
@@ -820,6 +821,7 @@ void CActiveAESink::Process()
     if (gotMsg)
     {
       StateMachine(msg->signal, port, msg);
+      CountPriming(); // (Hades)
       if (!m_bStateMachineSelfTrigger)
       {
         msg->Release();
@@ -842,12 +844,42 @@ void CActiveAESink::Process()
       port = 0;
       // signal timeout to state machine
       StateMachine(msg->signal, port, msg);
+      CountPriming(); // (Hades)
       if (!m_bStateMachineSelfTrigger)
       {
         msg->Release();
         msg = nullptr;
       }
     }
+  }
+}
+
+// Hades: a stopped output (S_TOP_CONFIGURED_IDLE) or a closed one (S_TOP_CONFIGURED_SUSPEND) takes
+// one period of the sink's own silence before the next packet: OutputSamples(&m_sampleOfSilence) as
+// the packet comes, as Kodi has it. The engine is told as the output stops, and counts it until the
+// sink writes (CEngineStats::SinkStops()). (Without the IEC packer, passthrough pauses are the
+// device's own, AddPause(), and are not counted while they are written either.)
+void CActiveAESink::CountPriming()
+{
+  if (m_state == m_primingState)
+    return;
+  m_primingState = m_state;
+  if (!m_stats)
+    return;
+  if (m_state == S_TOP_UNCONFIGURED)
+    m_stats->SinkStops(0.0);
+  else if (m_state == S_TOP_CONFIGURED_IDLE || m_state == S_TOP_CONFIGURED_SUSPEND)
+  {
+    double seconds{0.0};
+    if (m_sampleOfSilence.pkt && m_sinkFormat.m_sampleRate > 0)
+    {
+      if (m_requestedFormat.m_dataFormat != AE_FMT_RAW)
+        seconds =
+            static_cast<double>(m_sampleOfSilence.pkt->nb_samples) / m_sinkFormat.m_sampleRate;
+      else if (m_needIecPack)
+        seconds = m_sampleOfSilence.pkt->pause_burst_ms / 1000;
+    }
+    m_stats->SinkStops(seconds);
   }
 }
 

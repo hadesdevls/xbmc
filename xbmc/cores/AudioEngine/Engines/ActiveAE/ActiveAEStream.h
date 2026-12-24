@@ -48,6 +48,7 @@ public:
     m_lastError = 0.0;
     m_count  = 0;
     m_timer.Set(interval);
+    ForgetStopped();
   }
 
   void SetErrorInterval(std::chrono::milliseconds interval = std::chrono::milliseconds(100))
@@ -55,10 +56,50 @@ public:
     m_buffer = 0.0;
     m_count = 0;
     m_timer.Set(interval);
+    ForgetStopped();
+  }
+
+  //! Hades: a reading taken while the output is stopped (CEngineStats::SinkRunning()), at that
+  //! time. It is taken as if the output started then; it starts when the sink writes, later by as
+  //! long as the sink takes to open the device and to write (the period of silence that it puts
+  //! first is in the delay already). Settle() moves it by that time once the output has started;
+  //! until then the average is not taken (Get()).
+  void AddStopped(double error, std::chrono::steady_clock::time_point at)
+  {
+    Add(error);
+    m_stoppedCount++;
+    m_stoppedErrors += error;
+    m_stoppedAtSum += std::chrono::duration<double, std::milli>(at.time_since_epoch()).count();
+    if (m_stoppedCount == 1)
+      m_stoppedSince = at;
+  }
+  //! Hades: the output started at that time: the readings taken before (AddStopped()) are moved
+  //! by the time from each to it (later: the sound behind by that much more)
+  void Settle(std::chrono::steady_clock::time_point startedAt)
+  {
+    if (!m_stoppedCount)
+      return;
+    const double start{
+        std::chrono::duration<double, std::milli>(startedAt.time_since_epoch()).count()};
+    m_buffer -= m_stoppedCount * start - m_stoppedAtSum;
+    ForgetStopped();
   }
 
   bool Get(double& error, std::chrono::milliseconds interval = std::chrono::milliseconds(100))
   {
+    // Hades: not with readings that wait for the output to start (AddStopped()), unless it has
+    // not started in a second: they are then left out (it could not be opened)
+    if (m_stoppedCount && m_timer.IsTimePast())
+    {
+      if (std::chrono::steady_clock::now() - m_stoppedSince < std::chrono::seconds(1))
+      {
+        error = m_lastError;
+        return false;
+      }
+      m_buffer -= m_stoppedErrors;
+      m_count -= m_stoppedCount;
+      ForgetStopped();
+    }
     if(m_timer.IsTimePast())
     {
       error = Get();
@@ -97,7 +138,11 @@ public:
   //! Hades: a passthrough packet left out for the sync moves the error by exactly its frame: the
   //! readings summed so far for the next average, each taken before it, are moved as much
   //! (CActiveAE::SyncStream())
-  void MoveReadings(double correction) { m_buffer += correction * m_count; }
+  void MoveReadings(double correction)
+  {
+    m_buffer += correction * m_count;
+    m_stoppedErrors += correction * m_stoppedCount;
+  }
 
   //! Hades: the time that the average under way still has (a pause of passthrough keeps it)
   std::chrono::milliseconds GetTimeLeft() const { return m_timer.GetTimeLeft(); }
@@ -114,6 +159,18 @@ protected:
   double m_lastError;
   int m_count;
   XbmcThreads::EndTime<> m_timer;
+  //! Hades: the readings that wait for the output to start (AddStopped()): how many, their sum,
+  //! the sum of their times (ms of steady_clock) and the time of the first
+  void ForgetStopped()
+  {
+    m_stoppedCount = 0;
+    m_stoppedErrors = 0.0;
+    m_stoppedAtSum = 0.0;
+  }
+  int m_stoppedCount{0};
+  double m_stoppedErrors{0.0};
+  double m_stoppedAtSum{0.0};
+  std::chrono::steady_clock::time_point m_stoppedSince{};
 };
 
 class CActiveAEStreamBuffers
