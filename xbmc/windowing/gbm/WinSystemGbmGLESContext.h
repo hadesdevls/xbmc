@@ -452,6 +452,9 @@ private:
   bool m_guiReusing{false};
   //! Hades: a frame whose GUI was drawn was composited since the FBO was made (CDVGuiReuse::Facts)
   bool m_guiSeen{false};
+  //! Hades: RenderDVBridge() ran in this frame, and in the frame before it
+  bool m_guiVideoNow{false};
+  bool m_guiVideoLast{false};
   CDVGuiReuse m_dvGuiReuse;
   CDVGuiReuse::Facts GuiReuseFacts() const;
   void DVGuiReuseTell();
