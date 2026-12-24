@@ -135,6 +135,16 @@ static bool CheckFont(std::string& strPath, const std::string& newPath, const st
   return true;
 }
 
+std::string GUIFontManager::GetFontIdent(
+    const std::string& filename, float size, float aspect, bool border, int weight)
+{
+  std::string ident =
+      StringUtils::Format("{}_{:f}_{:f}{}", filename, size, aspect, border ? "_border" : "");
+  if (weight > 0)
+    ident += StringUtils::Format("_w{}", weight);
+  return ident;
+}
+
 CGUIFont* GUIFontManager::LoadTTF(const std::string& strFontName,
                                   const std::string& strFilename,
                                   KODI::UTILS::COLOR::Color textColor,
@@ -145,7 +155,8 @@ CGUIFont* GUIFontManager::LoadTTF(const std::string& strFontName,
                                   float lineSpacing,
                                   float aspect,
                                   const RESOLUTION_INFO* sourceRes,
-                                  bool preserveAspect)
+                                  bool preserveAspect,
+                                  int weight)
 {
   CWinSystemBase* const winSystem = CServiceBroker::GetWinSystem();
   if (!winSystem)
@@ -198,14 +209,13 @@ CGUIFont* GUIFontManager::LoadTTF(const std::string& strFontName,
   }
 
   // check if we already have this font file loaded (font object could differ only by color or style)
-  const std::string fontIdent =
-      StringUtils::Format("{}_{:f}_{:f}{}", strFilename, newSize, aspect, border ? "_border" : "");
+  const std::string fontIdent = GetFontIdent(strFilename, newSize, aspect, border, weight);
 
   CGUIFontTTF* pFontFile = GetFontFile(fontIdent);
   if (!pFontFile)
   {
     pFontFile = CGUIFontTTF::CreateGUIFontTTF(fontIdent);
-    bool bFontLoaded = pFontFile->Load(strPath, newSize, aspect, 1.0f, border);
+    bool bFontLoaded = pFontFile->Load(strPath, newSize, aspect, 1.0f, border, weight);
 
     if (!bFontLoaded)
     {
@@ -241,6 +251,7 @@ CGUIFont* GUIFontManager::LoadTTF(const std::string& strFontName,
   fontInfo.sourceRes = *sourceRes;
   fontInfo.preserveAspect = preserveAspect;
   fontInfo.border = border;
+  fontInfo.weight = weight;
   m_vecFontInfo.emplace_back(fontInfo);
 
   return pNewFont;
@@ -299,13 +310,14 @@ void GUIFontManager::ReloadTTFFonts(void)
     RescaleFontSizeAndAspect(winSystem->GetGfxContext(), &newSize, &aspect, fontInfo.sourceRes,
                              fontInfo.preserveAspect);
 
-    const std::string fontIdent = StringUtils::Format("{}_{:f}_{:f}{}", strFilename, newSize,
-                                                      aspect, fontInfo.border ? "_border" : "");
+    const std::string fontIdent =
+        GetFontIdent(strFilename, newSize, aspect, fontInfo.border, fontInfo.weight);
     CGUIFontTTF* pFontFile = GetFontFile(fontIdent);
     if (!pFontFile)
     {
       pFontFile = CGUIFontTTF::CreateGUIFontTTF(fontIdent);
-      if (!pFontFile || !pFontFile->Load(strPath, newSize, aspect, 1.0f, fontInfo.border))
+      if (!pFontFile || !pFontFile->Load(strPath, newSize, aspect, 1.0f, fontInfo.border,
+                                         fontInfo.weight))
       {
         delete pFontFile;
         // This font could not be re-rasterised, but the rest still can. It
@@ -403,7 +415,7 @@ CGUIFont* GUIFontManager::GetDefaultFont(bool border)
       OrigFontInfo fontInfo = m_vecFontInfo[font13index];
       font13border = LoadTTF("__defaultborder__", fontInfo.fileName, KODI::UTILS::COLOR::BLACK, 0,
                              fontInfo.size, font13->GetStyle(), true, 1.0f, fontInfo.aspect,
-                             &fontInfo.sourceRes, fontInfo.preserveAspect);
+                             &fontInfo.sourceRes, fontInfo.preserveAspect, fontInfo.weight);
     }
     return font13border;
   }
@@ -595,6 +607,7 @@ void GUIFontManager::LoadFonts(const TiXmlNode* fontNode)
     KODI::UTILS::COLOR::Color shadowColor = 0;
     KODI::UTILS::COLOR::Color textColor = 0;
     int iStyle = FONT_STYLE_NORMAL;
+    int weight = 0;
 
     XMLUtils::GetString(fontNode, "name", fontName);
     XMLUtils::GetInt(fontNode, "size", iSize);
@@ -604,11 +617,12 @@ void GUIFontManager::LoadFonts(const TiXmlNode* fontNode)
     CGUIControlFactory::GetColor(fontNode, "color", textColor);
     XMLUtils::GetString(fontNode, "filename", fileName);
     GetStyle(fontNode, iStyle);
+    XMLUtils::GetInt(fontNode, "weight", weight);
 
     if (!fontName.empty() && URIUtils::HasExtension(fileName, ".ttf"))
     {
       LoadTTF(fontName, fileName, textColor, shadowColor, iSize, iStyle, false, lineSpacing,
-              aspect);
+              aspect, nullptr, false, weight);
     }
     fontNode = fontNode->NextSibling("font");
   }

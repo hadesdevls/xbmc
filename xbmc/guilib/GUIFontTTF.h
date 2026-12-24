@@ -93,7 +93,8 @@ public:
             float height = 20.0f,
             float aspect = 1.0f,
             float lineSpacing = 1.0f,
-            bool border = false);
+            bool border = false,
+            int weight = 0);
 
   void Begin();
   void End();

@@ -51,6 +51,7 @@
 
 #include FT_FREETYPE_H
 #include FT_GLYPH_H
+#include FT_MULTIPLE_MASTERS_H
 #include FT_OUTLINE_H
 #include FT_STROKER_H
 
@@ -110,7 +111,8 @@ public:
   FT_Face GetFont(const std::string& filename,
                   float size,
                   float aspect,
-                  std::vector<uint8_t>& memoryBuf)
+                  std::vector<uint8_t>& memoryBuf,
+                  int weight = 0)
   {
     // don't have it yet - create it
     if (!m_library)
@@ -163,8 +165,43 @@ public:
       return nullptr;
     }
 
+    if (weight > 0)
+      SetWeight(face, weight);
+
     return face;
   };
+
+  /*!
+   \brief Hades: sets the weight of a variable font, one file with every weight between two. Without it such a font is
+   drawn at its default weight, and "bold" is that one with its outlines made thicker. A font without the axis stays as
+   it is.
+   */
+  void SetWeight(FT_Face face, int weight)
+  {
+    if (!FT_HAS_MULTIPLE_MASTERS(face))
+      return;
+
+    FT_MM_Var* master = nullptr;
+    if (FT_Get_MM_Var(face, &master))
+      return;
+
+    std::vector<FT_Fixed> coords(master->num_axis);
+    bool found = false;
+    for (FT_UInt i = 0; i < master->num_axis; ++i)
+    {
+      const FT_Var_Axis& axis = master->axis[i];
+      coords[i] = axis.def;
+      if (axis.tag == FT_MAKE_TAG('w', 'g', 'h', 't'))
+      {
+        coords[i] = std::clamp<FT_Fixed>(static_cast<FT_Fixed>(weight) * 65536, axis.minimum,
+                                         axis.maximum);
+        found = true;
+      }
+    }
+    if (found)
+      FT_Set_Var_Design_Coordinates(face, master->num_axis, coords.data());
+    FT_Done_MM_Var(m_library, master);
+  }
 
   FT_Stroker GetStroker()
   {
@@ -382,12 +419,16 @@ void CGUIFontTTF::Clear()
   m_fontFileInMemory.clear();
 }
 
-bool CGUIFontTTF::Load(
-    const std::string& strFilename, float height, float aspect, float lineSpacing, bool border)
+bool CGUIFontTTF::Load(const std::string& strFilename,
+                       float height,
+                       float aspect,
+                       float lineSpacing,
+                       bool border,
+                       int weight)
 {
   // we now know that this object is unique - only the GUIFont objects are non-unique, so no need
   // for reference tracking these fonts
-  m_face = g_freeTypeLibrary.GetFont(strFilename, height, aspect, m_fontFileInMemory);
+  m_face = g_freeTypeLibrary.GetFont(strFilename, height, aspect, m_fontFileInMemory, weight);
   if (!m_face)
     return false;
 

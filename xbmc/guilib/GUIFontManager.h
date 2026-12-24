@@ -45,6 +45,7 @@ struct OrigFontInfo
   RESOLUTION_INFO sourceRes;
   bool preserveAspect;
   bool border;
+  int weight; // Hades: of a variable font, 0 for its default one
 };
 
 struct FontMetadata
@@ -90,7 +91,8 @@ public:
                     float lineSpacing = 1.0f,
                     float aspect = 1.0f,
                     const RESOLUTION_INFO* res = nullptr,
-                    bool preserveAspect = false);
+                    bool preserveAspect = false,
+                    int weight = 0);
   CGUIFont* GetFont(const std::string& strFontName, bool fallback = true);
 
   /*! \brief return a default font
@@ -133,6 +135,8 @@ protected:
   void LoadFonts(const TiXmlNode* fontNode);
   CGUIFontTTF* GetFontFile(const std::string& fontIdent);
   static void GetStyle(const TiXmlNode* fontNode, int& iStyle);
+  static std::string GetFontIdent(
+      const std::string& filename, float size, float aspect, bool border, int weight);
 
   std::vector<std::unique_ptr<CGUIFont>> m_vecFonts;
   std::vector<std::unique_ptr<CGUIFontTTF>> m_vecFontFiles;
