@@ -19,6 +19,7 @@
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
 #include "guilib/WindowIDs.h"
+#include "jobs/JobManager.h"
 #include "messaging/ApplicationMessenger.h"
 #include "messaging/helpers/DialogHelper.h"
 #include "messaging/helpers/DialogOKHelper.h"
@@ -274,6 +275,80 @@ struct Dialog
   }
 };
 } // namespace
+
+namespace
+{
+//! After what was chosen is heard: the disk can take a while. The job saves what is wanted when it runs.
+void SaveSoon(const Control::Change& change)
+{
+#if defined(TARGET_LINUX)
+  const auto file = File(change.whose);
+  g_saves.Want(file, change.choice);
+  CServiceBroker::GetJobManager()->Submit(
+      [file]
+      {
+        if (!g_saves.Write(file))
+          CLog::Log(LOGWARNING, "PCM equalizer: cannot save {}", file);
+      },
+      CJob::PRIORITY_NORMAL);
+#endif
+}
+
+//! What an order changed: true if there was something to change
+bool Kept(const std::optional<Control::Change>& change)
+{
+  if (change)
+    SaveSoon(*change);
+  return change.has_value();
+}
+
+Control* Usable()
+{
+  const auto settings = CServiceBroker::GetSettingsComponent();
+  const auto profiles = settings ? settings->GetProfileManager() : nullptr;
+  return Session() && profiles && profiles->GetReadyProfileId() >= 0 ? Equalizer() : nullptr;
+}
+} // namespace
+
+std::optional<Control::State> StateNow()
+{
+  const auto* control = Usable();
+  return control ? std::optional(control->Get()) : std::nullopt;
+}
+
+bool Choose(Choice choice)
+{
+  auto* control = Usable();
+  return control && Kept(control->Set(control->Get().session, std::move(choice)));
+}
+
+bool ChooseOwn(const std::string& name, std::optional<Choice> choice)
+{
+  auto* control = Usable();
+  if (!control)
+    return false;
+  const auto state = control->Get();
+  if (state.place.key.empty() || state.place.name != name || state.own)
+    return false;
+  if (!choice)
+    choice = state.choice;
+  return choice->filters && Kept(control->Set(state.session, state.place.key, std::move(*choice)));
+}
+
+bool ChooseGeneral(const std::string& name)
+{
+  auto* control = Usable();
+  if (!control)
+    return false;
+  const auto state = control->Get();
+  return state.own && state.place.name == name && Kept(control->Set(state.session, state.place.key, {}));
+}
+
+bool Undo()
+{
+  auto* control = Usable();
+  return control && Kept(control->Undo(control->Get().session));
+}
 
 CEqualizerSettings& CEqualizerSettings::GetInstance()
 {
