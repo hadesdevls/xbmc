@@ -53,9 +53,14 @@ endif()
 
 if(ENABLE_DVBRIDGE)
   list(APPEND SOURCES DVLayerMerge.cpp
-                      DVHdr10Plus.cpp)
+                      DVHdr10Plus.cpp
+                      DoviL1Graph.cpp
+                      DoviL1GraphDraw.cpp
+                      DoviRpuL1.cpp)
   list(APPEND HEADERS DVLayerMerge.h
                       DVHdr10Plus.h
+                      DoviL1Graph.h
+                      DoviRpuL1.h
                       StreamGroupStreams.h)
 endif()
 
