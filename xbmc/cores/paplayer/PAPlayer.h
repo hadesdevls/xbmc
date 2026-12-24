@@ -165,6 +165,7 @@ private:
   bool QueueNextFileEx(const CFileItem& file, bool fadeIn, bool reopenCue = false);
   void SoftStart(bool wait = false);
   void SoftStop(bool wait = false, bool close = true);
+  bool StartsAfterDrain(const StreamInfo* si) const;
   void CloseAllStreams(bool fade = true);
   void ProcessStreams(double &freeBufferTime);
   bool PrepareStream(StreamInfo *si);
