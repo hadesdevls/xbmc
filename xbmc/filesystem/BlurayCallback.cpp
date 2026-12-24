@@ -15,6 +15,8 @@
 #include "utils/URIUtils.h"
 #include "utils/log.h"
 
+#include <string_view>
+
 using namespace XFILE;
 
 struct SDirState
@@ -25,7 +27,12 @@ struct SDirState
 
 void CBlurayCallback::bluray_logger(const char* msg)
 {
-  CLog::Log(LOGDEBUG, "CBlurayCallback::Logger - {}", msg);
+  // Hades: libbluray says whether Blu-ray Java (BD-J) menus can run, and why not, only in lines
+  // of bdj.c, and with the mask that Kodi sets (DBG_CRIT | DBG_BLURAY | DBG_NAV) only the
+  // critical ones of that file reach here: a few per disc. They answer "why is there no menu",
+  // so they go to the log without debug logging.
+  const bool bdj = msg && std::string_view(msg).starts_with("bdj.c:");
+  CLog::Log(bdj ? LOGINFO : LOGDEBUG, "CBlurayCallback::Logger - {}", msg);
 }
 
 void CBlurayCallback::dir_close(BD_DIR_H *dir)

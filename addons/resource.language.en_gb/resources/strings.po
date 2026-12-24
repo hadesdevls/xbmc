@@ -25586,7 +25586,29 @@ msgctxt "#39865"
 msgid "Hades could not save which monitor to start on next, so it does not restart and stays on {0}."
 msgstr ""
 
-#empty strings from id 39866 to 39869
+#. Hades: why Blu-ray Java (BD-J) menus cannot run: there is no Java runtime; translated in Estuary (#32119)
+#: xbmc/filesystem/BlurayJava.cpp
+msgctxt "#39866"
+msgid "Blu-ray Java menus need a Java runtime: install \"JRE for BD-J menus\" from the LibreELEC Add-ons repository (Add-ons > Install from repository > LibreELEC Add-ons), then restart Kodi."
+msgstr ""
+
+#. Hades: why Blu-ray Java (BD-J) menus cannot run: the Java runtime add-on was installed after Kodi started; translated in Estuary (#32120)
+#: xbmc/filesystem/BlurayJava.cpp
+msgctxt "#39867"
+msgid "\"JRE for BD-J menus\" is installed, but Kodi was started before it: restart Kodi (or the system) so that Blu-ray Java menus can use it."
+msgstr ""
+
+#. Hades: why Blu-ray Java (BD-J) menus cannot run: no Java runtime loads ("{0}" is the folder it was loaded from, JAVA_HOME); translated in Estuary (#32121)
+#: xbmc/filesystem/BlurayJava.cpp
+msgctxt "#39868"
+msgid "No Java runtime could be loaded from {0}: reinstall \"JRE for BD-J menus\" from the LibreELEC Add-ons repository, or correct JAVA_HOME."
+msgstr ""
+
+#. Hades: why Blu-ray Java (BD-J) menus cannot run: Java is there, the Java part of this libbluray is not ("{0}" is the version of libbluray); translated in Estuary (#32122)
+#: xbmc/filesystem/BlurayJava.cpp
+msgctxt "#39869"
+msgid "Java is there, but not the Java part of libbluray {0} (libbluray-j2se-{0}.jar) that this system needs, so Blu-ray Java menus cannot run: the jar of another libbluray version cannot be used."
+msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesdvlowlatency"; translated in Estuary (#31920)
 #: system/settings/settings.xml
