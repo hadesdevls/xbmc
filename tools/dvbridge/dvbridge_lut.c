@@ -30,6 +30,7 @@ static void say(char *why, size_t why_size, const char *fmt, ...)
     va_start(ap, fmt);
     vsnprintf(why, why_size, fmt, ap);
     va_end(ap);
+    dvbridge_lut_plain(why);
 }
 
 static bool blank(char c)

@@ -222,6 +222,14 @@ struct dvbridge_lut *dvbridge_lut_step_table(int size);
 /* a number between at and end, as the C locale writes it, and nothing else */
 bool dvbridge_lut_number(const char *at, const char *end, double *out);
 void dvbridge_lut_step_sign(struct dvbridge_lut *lut);
+/* What is said of a file quotes parts of it, which may be in any encoding or be cut in the middle of a letter: in plain
+ * ASCII, a '?' for each byte that is not. It goes to a screen, to a log and to a phone, which take no other text */
+static inline void dvbridge_lut_plain(char *text)
+{
+    for (; *text; ++text)
+        if (*text < 0x20 || *text > 0x7e)
+            *text = '?';
+}
 /* ... and one that is arithmetic (dvbridge_lut::math; the text stays the caller's, for as long as the step is used),
  * signed: its values are not part of the signature, which is that of the shader */
 struct dvbridge_lut *dvbridge_lut_step_math(const char *math, void (*at)(const float (*values)[4], double c[3]),

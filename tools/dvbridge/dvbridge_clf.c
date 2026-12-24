@@ -201,6 +201,7 @@ static bool fail(struct xml *x, const char *fmt, ...)
         va_start(ap, fmt);
         vsnprintf(x->why, x->why_size, fmt, ap);
         va_end(ap);
+        dvbridge_lut_plain(x->why);
     }
     x->failed = true;
     return false;
