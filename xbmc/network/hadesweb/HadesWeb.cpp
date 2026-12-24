@@ -804,7 +804,14 @@ void CHadesWeb::Gather()
   if (!gui || !player || !settings || !Running())
     return m_service.Looked([](CChannel&, int64_t) {});
   const int64_t clock = Clock();
-  std::vector<std::tuple<std::string, Level, std::string>> sections;
+  struct Section
+  {
+    std::string name;
+    Level least;
+    std::string json;
+    std::optional<std::pair<Level, std::string>> more{};
+  };
+  std::vector<Section> sections;
 
   // what plays
   CVariant now(CVariant::VariantTypeObject);
@@ -925,7 +932,6 @@ void CHadesWeb::Gather()
   const HADESWEB::Front asks{front, CInputLevel::SystemAsks(), AsksForText(), CInputLevel::TvAsks()};
   CVariant focus(CVariant::VariantTypeObject);
   focus["window"] = InWords(*gui);
-  focus["text"] = CGUIInfoLabel::GetLabel("$INFO[System.CurrentControl]", INFO::DEFAULT_CONTEXT);
   const int active = gui->GetWindowManager().GetActiveWindow() & WINDOW_ID_MASK;
   focus["full"] = gui->GetWindowManager().GetTopmostModalDialog() == WINDOW_INVALID && !player->IsInMenu() &&
                   (active == WINDOW_FULLSCREEN_VIDEO || active == WINDOW_FULLSCREEN_LIVETV || active == WINDOW_VISUALISATION);
@@ -934,7 +940,11 @@ void CHadesWeb::Gather()
     ++needs;
   focus["needs"] = needs;
   focus["question"] = Check(Level::ADMINISTER, Op::OK, asks) == Result::QUESTION;
-  sections.emplace_back("focus", Level::REMOTE, JsonToTell(focus));
+  // (what the control says can be a name, an address or a value of a window that the phone may not use: only that there is
+  // such a window is told to it)
+  const std::string without = JsonToTell(focus);
+  focus["text"] = CGUIInfoLabel::GetLabel("$INFO[System.CurrentControl]", INFO::DEFAULT_CONTEXT);
+  sections.push_back({"focus", Level::REMOTE, without, std::pair(static_cast<Level>(needs), JsonToTell(focus))});
 
   // a text that the TV asks for: what is there already goes too, unless it is a password
   CVariant ask(CVariant::VariantTypeNull);
@@ -986,7 +996,7 @@ void CHadesWeb::Gather()
   m_service.Looked(
       [sections = std::move(sections)](CChannel& channel, int64_t)
       {
-        for (const auto& [name, least, json] : sections)
-          channel.Tell(name, least, json);
+        for (const auto& [name, least, json, more] : sections)
+          channel.Tell(name, least, json, more);
       });
 }

@@ -135,8 +135,9 @@ public:
   //! when the phone has gone, or when there are too many
   bool Answer(uint64_t serial, std::optional<Level> level);
 
-  //! A part of what the phones are told, in JSON; least: who may know it
-  void Tell(std::string_view section, Level least, std::string json);
+  //! A part of what the phones are told, in JSON; least: who may know it. \param more what a phone is told in its place
+  //! that may know that too, and from which permission on
+  void Tell(std::string_view section, Level least, std::string json, std::optional<std::pair<Level, std::string>> more = {});
   void Flush(int64_t now);
   bool Listened() const;
 
@@ -169,7 +170,7 @@ private:
     uint32_t stream{NO_EXCHANGE};
     int64_t said{0};
     int waiting{0}; //!< orders that are being carried out
-    std::map<std::string, uint64_t, std::less<>> told; //!< the revision of each section
+    std::map<std::string, uint64_t, std::less<>> told; //!< the revision of each section, twice, and one where it was more
     std::string me;
     Bytes rest; //!< of an answer that did not go in one packet, from restAt on
     size_t restAt{0};
@@ -200,6 +201,7 @@ private:
   {
     Level least{Level::GUEST};
     std::string json;
+    std::optional<std::pair<Level, std::string>> more;
     uint64_t revision{0};
   };
   struct Waiting

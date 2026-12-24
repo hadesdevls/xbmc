@@ -572,13 +572,17 @@ void CChannel::Stream(uint32_t exchange, View box, int64_t now)
     Update(*session, now);
 }
 
-void CChannel::Tell(std::string_view section, Level least, std::string json)
+void CChannel::Tell(std::string_view section, Level least, std::string json, std::optional<std::pair<Level, std::string>> more)
 {
-  Section& s = m_sections[std::string(section)];
-  if (s.revision && s.json == json && s.least == least)
-    return;
   // (one that does not go in a packet, or is nothing, would take the rest with it: nobody is told that one)
-  s.json = json.empty() || json.size() > MOST_SAID - MOST_NAME ? "null" : std::move(json);
+  for (std::string* one : {&json, more ? &more->second : &json})
+    if (one->empty() || one->size() > MOST_SAID - MOST_NAME)
+      *one = "null";
+  Section& s = m_sections[std::string(section)];
+  if (s.revision && s.json == json && s.least == least && s.more == more)
+    return;
+  s.json = std::move(json);
+  s.more = std::move(more);
   s.least = least;
   s.revision = ++m_revision;
 }
@@ -625,10 +629,14 @@ void CChannel::Update(Session& session, int64_t now)
         session.told.erase(told);
       }
     }
-    else if (told == session.told.end() || told->second != section.revision)
+    else
     {
-      add(name, section.json);
-      session.told[name] = section.revision;
+      const bool more = section.more && phone->level >= section.more->first;
+      if (const uint64_t revision = 2 * section.revision + more; told == session.told.end() || told->second != revision)
+      {
+        add(name, more ? section.more->second : section.json);
+        session.told[name] = revision;
+      }
     }
   }
   if (!out.empty())
