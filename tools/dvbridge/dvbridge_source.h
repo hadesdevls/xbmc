@@ -152,16 +152,23 @@ bool dvbridge_source_pack(struct dvbridge_source_packer *packer,
  * (it could not be made on this GPU, or not drawn): the transport converted them as before. */
 bool dvbridge_source_pairs_missed(const struct dvbridge_source_packer *packer);
 
-/* Hades: the simplified rounding under the GUI (dvbridge_source.c, PICTURE_FLAG and PAIRS_SIMPLE),
- * which a caller asks for where frames with GUI elements of a profile 5 picture do not keep up:
- * the pixels drawn over a picture whose decoding is not affine are converted without the
- * correction of the round trip of the picture under them, which changes a code by one in values
- * close to a half. Asked for from the next dvbridge_source_picture() on, until asked otherwise;
- * nothing else is drawn another way. can_simplify: its programs were made (else the rounding is
- * the exact one whatever is asked); simplified: the last dvbridge_source_pack() drew it. */
-void dvbridge_source_simplify(struct dvbridge_source_packer *packer, bool simplify);
-bool dvbridge_source_can_simplify(const struct dvbridge_source_packer *packer);
-bool dvbridge_source_simplified(const struct dvbridge_source_packer *packer);
+/* Hades: the level of the conversion of the pixels drawn over a picture whose decoding is not
+ * affine (pass 8 of dvbridge_source.c), which a caller asks for where the frames with GUI elements
+ * of a profile 5 picture do not keep up: 0, the default, pass 8 as it was; 1, the picture under
+ * each pixel taken from pass 3 (PICTURE_CORR, PAIRS_CORR: the same codes, and a target of
+ * 132.7 MB); 2, the simplified rounding (PICTURE_FLAG, PAIRS_SIMPLE: without the correction of the
+ * round trip of the picture under the pixel, which changes a code by one in values close to a
+ * half, and a target of 8.3 MB). Asked for from the next dvbridge_source_picture() on, until asked
+ * otherwise; where a level cannot be drawn (its programs, its target), the highest below it.
+ * top: the highest level whose programs were made; drawn: the level the last
+ * dvbridge_source_pack() drew pass 8 at (0 where it did not draw it); release: the targets of
+ * levels 1 and 2 freed (made again when a picture is drawn at them); targets: their texture
+ * names (0: none), for the tests. */
+void dvbridge_source_gui_level(struct dvbridge_source_packer *packer, int level);
+int dvbridge_source_gui_top(const struct dvbridge_source_packer *packer);
+int dvbridge_source_gui_drawn(const struct dvbridge_source_packer *packer);
+void dvbridge_source_gui_release(struct dvbridge_source_packer *packer);
+void dvbridge_source_gui_targets(const struct dvbridge_source_packer *packer, unsigned names[2]);
 
 /* The edges of the active picture beyond which something was drawn over a picture of the composed
  * way (layer: its alpha is 2 where nothing was), as a mask: 1 left, 2 right, 4 top, 8 bottom (the
