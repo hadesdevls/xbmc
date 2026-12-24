@@ -8020,6 +8020,23 @@ constexpr std::array<InfoMap, 3> container_str = {{
 ///     @skinning_v22 **[New Infolabel]** \link ListItem_HdrDetail `ListItem.HdrDetail`\endlink
 ///     <p>
 ///   }
+///   \table_row3{   <b>`ListItem.DvProfile`</b>,
+///                  \anchor ListItem_DvProfile
+///                  _string_,
+///     @return Hades: the Dolby Vision profile of the item's video with the names of p3i's
+///     CoreELEC: profile, compatibility of its base layer and, for profile 7, its enhancement
+///     layer ("5.0"\, "7.6 FEL"\, "7.6 MEL"\, "7.6 EL" where it is not known\, "8.1"\, "8.4"),
+///     from the HDR detail that the library keeps. Empty for a video that is not Dolby Vision.
+///     <p>
+///   }
+///   \table_row3{   <b>`ListItem.HdrTypeAlt`</b>,
+///                  \anchor ListItem_HdrTypeAlt
+///                  _string_,
+///     @return Hades: the other HDR type of the item's Dolby Vision video, as p3i's CoreELEC
+///     names it: `hdr10plus` where it carries HDR10+ too\, `hlg` for a base layer in HLG (the
+///     second video stream that the library keeps of it). Empty otherwise.
+///     <p>
+///   }
 ///   \table_row3{   <b>`ListItem.SongVideoURL`</b>,
 ///                  \anchor ListItem_SongVideoURL
 ///                  _string_,
@@ -8132,7 +8149,7 @@ constexpr std::array<InfoMap, 3> container_str = {{
 ///
 /// -----------------------------------------------------------------------------
 // clang-format off
-constexpr std::array<InfoMap, 238> listitem_labels = {{
+constexpr std::array<InfoMap, 240> listitem_labels = {{
     {"thumb",                         LISTITEM_THUMB},
     {"icon",                          LISTITEM_ICON},
     {"actualicon",                    LISTITEM_ACTUAL_ICON},
@@ -8358,6 +8375,8 @@ constexpr std::array<InfoMap, 238> listitem_labels = {{
     {"albumstatus",                   LISTITEM_ALBUMSTATUS},
     {"isautoupdateable",              LISTITEM_ISAUTOUPDATEABLE},
     {"hdrtype",                       LISTITEM_VIDEO_HDR_TYPE},
+    {"dvprofile",                     LISTITEM_VIDEO_DV_PROFILE},
+    {"hdrtypealt",                    LISTITEM_VIDEO_HDR_TYPE_ALT},
     {"songvideourl",                  LISTITEM_SONG_VIDEO_URL},
     {"hasvideoversions",              LISTITEM_HASVIDEOVERSIONS},
     {"isvideoextra",                  LISTITEM_ISVIDEOEXTRA},

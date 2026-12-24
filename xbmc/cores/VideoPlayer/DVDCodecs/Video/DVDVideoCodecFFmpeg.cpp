@@ -24,6 +24,7 @@
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "utils/CPUInfo.h"
+#include "utils/DolbyVisionLibrary.h"
 #include "utils/DolbyVisionRpu.h"
 #include "utils/StringUtils.h"
 #include "utils/XTimeUtils.h"
@@ -2548,22 +2549,10 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
         CheckDVBaseLayer(pVideoPicture, *hdr, *av_dovi_get_color(dovi));
 #endif
 
-      if (hdr != nullptr && hdr->el_spatial_resampling_filter_flag == 1 &&
-          hdr->disable_residual_flag == 0)
-      {
-        pVideoPicture->strDVELType = "MEL";
-        for (int i = 0; i < 3; i++)
-        {
-          if (mapping != nullptr &&
-              (mapping->nlq[i].nlq_offset != 0 || mapping->nlq[i].vdr_in_max != 8388608 ||
-               mapping->nlq[i].linear_deadzone_slope != 0 ||
-               mapping->nlq[i].linear_deadzone_threshold != 0))
-          {
-            pVideoPicture->strDVELType = "FEL";
-            break;
-          }
-        }
-      }
+      // Hades: whether the picture has a residual, by the rule that draws it (the bridge's and
+      // libplacebo's): the denominator of the RPU's own coefficients, not always 23, and a residual
+      // that the RPU disables is none (MEL). Only the library reads it, for a profile 7 stream.
+      pVideoPicture->strDVELType = std::string(KODI::UTILS::DOLBYVISION::ElType(hdr, mapping));
     }
 #ifdef HAVE_DVBRIDGE
     // Hades: made from the picture's own HDR10+ metadata (FFmpeg makes none of an RPU there is not)
