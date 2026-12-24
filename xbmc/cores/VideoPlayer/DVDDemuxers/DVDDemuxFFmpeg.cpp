@@ -3149,6 +3149,16 @@ std::string CDVDDemuxFFmpeg::GetFileName()
     return "";
 }
 
+void CDVDDemuxFFmpeg::UseEditionChapters(size_t index)
+{
+  std::vector<ChapterFFmpeg> chapters;
+  for (const MKV_EDITIONS::ChapterMark& mark :
+       MKV_EDITIONS::EditionChapters(m_mkvEditions, index, GetStreamLength()))
+    chapters.push_back({std::chrono::milliseconds(mark.startMs),
+                        std::chrono::milliseconds(mark.endMs), mark.name});
+  m_chapters = std::move(chapters);
+}
+
 int CDVDDemuxFFmpeg::GetChapterCount()
 {
   std::shared_ptr<CDVDInputStream::IChapter> ich = std::dynamic_pointer_cast<CDVDInputStream::IChapter>(m_pInput);

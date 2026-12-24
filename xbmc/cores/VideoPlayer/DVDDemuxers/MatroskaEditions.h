@@ -11,7 +11,8 @@
 // The editions of a Matroska file, as the demuxer exports them (the read-only "editions" option of
 // FFmpeg's matroska demuxer, ffmpeg-9940), and what playing one of them means for Kodi.
 //
-// An edition that is not ordered plays the whole file: its chapters are only marks. An ordered edition
+// An edition that is not ordered plays the whole file but its disabled chapters (RFC 9559: their
+// content is skipped), which are cut out; its other chapters are marks. An ordered edition
 // plays its enabled chapters, in their order; when they are parts of this same file, in ascending order
 // and without overlap, that is the whole file with the parts in between cut out, which Kodi's edit
 // decision list does (cuts with a seek). An ordered edition that uses parts of other files (segment
@@ -26,6 +27,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -202,8 +204,30 @@ inline Plan PlanEdition(const File& file, size_t index, int64_t fileDurationMs)
   }
   if (!ed.ordered)
   {
+    // RFC 9559: the content of a disabled chapter is skipped, in any edition
+    std::vector<Cut> skip;
+    for (const Chapter& ch : ed.chapters)
+      if (!ch.enabled && ch.startNs >= 0 && ch.endNs > ch.startNs)
+      {
+        const int64_t s = NsToMs(ch.startNs);
+        const int64_t e = fileDurationMs > 0 ? std::min(NsToMs(ch.endNs), fileDurationMs) : NsToMs(ch.endNs);
+        if (e - s >= MIN_CUT_MS)
+          skip.push_back({s, e});
+      }
+    std::sort(skip.begin(), skip.end(),
+              [](const Cut& a, const Cut& b) { return a.startMs < b.startMs; });
+    for (const Cut& c : skip)
+    {
+      if (!plan.cuts.empty() && c.startMs <= plan.cuts.back().endMs)
+        plan.cuts.back().endMs = std::max(plan.cuts.back().endMs, c.endMs);
+      else
+        plan.cuts.push_back(c);
+    }
+    int64_t cutMs = 0;
+    for (const Cut& c : plan.cuts)
+      cutMs += c.endMs - c.startMs;
     plan.offered = true;
-    plan.durationMs = std::max<int64_t>(fileDurationMs, 0);
+    plan.durationMs = std::max<int64_t>(fileDurationMs - cutMs, 0);
     return plan;
   }
 
@@ -311,8 +335,11 @@ inline std::vector<std::string> Describe(const File& file, int64_t fileDurationM
                        std::to_string(ed.chapters.size()) + " chapter(s): ";
     if (!plan.offered)
       line += std::string("not offered, ") + ReasonName(plan.reason);
-    else if (!ed.ordered)
+    else if (!ed.ordered && plan.cuts.empty())
       line += "the whole file, " + FormatMs(plan.durationMs);
+    else if (!ed.ordered)
+      line += "the whole file but its disabled chapters, " + FormatMs(plan.durationMs) + " with " +
+              std::to_string(plan.cuts.size()) + " cut(s)";
     else
       line += FormatMs(plan.durationMs) + " with " + std::to_string(plan.cuts.size()) + " cut(s)";
     out.push_back(line);
@@ -350,6 +377,126 @@ inline Choice Chosen(const File& file, int64_t requestedIndex, uint64_t requeste
   }
   choice.play = true;
   return choice;
+}
+
+// --- the chapters of an edition
+
+struct ChapterMark
+{
+  std::string name;
+  int64_t startMs;
+  int64_t endMs;
+};
+
+// The chapters Kodi lists for an edition, in file time (Kodi maps them to the time of the edition
+// with its cuts): its enabled chapters that are not hidden and have a start, by start; the end is
+// the chapter's own, else where the next one starts, else the end of the file.
+inline std::vector<ChapterMark> EditionChapters(const File& file, size_t index, int64_t fileDurationMs)
+{
+  using namespace DETAIL;
+  std::vector<ChapterMark> out;
+  if (index >= file.editions.size())
+    return out;
+  std::vector<const Chapter*> list;
+  for (const Chapter& ch : file.editions[index].chapters)
+    if (ch.enabled && !ch.hidden && ch.startNs >= 0)
+      list.push_back(&ch);
+  std::stable_sort(list.begin(), list.end(),
+                   [](const Chapter* a, const Chapter* b) { return a->startNs < b->startNs; });
+  for (size_t i = 0; i < list.size(); i++)
+  {
+    int64_t end = list[i]->endNs > list[i]->startNs ? NsToMs(list[i]->endNs)
+                  : i + 1 < list.size()              ? NsToMs(list[i + 1]->startNs)
+                                                     : std::max<int64_t>(fileDurationMs, 0);
+    out.push_back({list[i]->title, NsToMs(list[i]->startNs), end});
+  }
+  return out;
+}
+
+// --- positions saved while an edition played (resume point, bookmarks)
+//
+// Kodi saves a position in the time of what plays (the file without its cuts) and restores it with
+// the cuts of the session that restores it. With editions those can differ, so the edition a
+// position was saved with goes with it, in the player state that Kodi already saves with resume
+// points and bookmarks (no new database field): "<hadesmkvedition>UID</hadesmkvedition>", or "none"
+// for a file with editions played as it is stored.
+
+struct Saved
+{
+  bool chosen = false;
+  uint64_t uid = 0;
+};
+
+constexpr const char* STATE_OPEN = "<hadesmkvedition>";
+constexpr const char* STATE_CLOSE = "</hadesmkvedition>";
+
+inline std::string StateTag(const Saved& s)
+{
+  return std::string(STATE_OPEN) + (s.chosen ? std::to_string(s.uid) : std::string("none")) + STATE_CLOSE;
+}
+
+// The whole state must be the tag (a state of another player, a disc or a stack is not ours).
+inline std::optional<Saved> ParseStateTag(const std::string& state)
+{
+  const std::string open(STATE_OPEN), close(STATE_CLOSE);
+  if (state.size() <= open.size() + close.size() || state.compare(0, open.size(), open) != 0 ||
+      state.compare(state.size() - close.size(), close.size(), close) != 0)
+    return std::nullopt;
+  const std::string v = state.substr(open.size(), state.size() - open.size() - close.size());
+  Saved s;
+  if (v == "none")
+    return s;
+  if (!DETAIL::ToU64(v.c_str(), s.uid))
+    return std::nullopt;
+  s.chosen = true;
+  return s;
+}
+
+// The same arithmetic as CEdl::GetTimeWithoutCuts() and CEdl::GetTimeAfterRestoringCuts(), for cuts
+// in ascending order that do not overlap.
+inline int64_t RemoveCuts(const std::vector<Cut>& cuts, int64_t t)
+{
+  int64_t cut = 0;
+  for (const Cut& c : cuts)
+  {
+    if (t >= c.startMs && t < c.endMs)
+      cut += t - c.startMs - 1;
+    else if (t >= c.startMs)
+      cut += c.endMs - c.startMs;
+  }
+  return t - cut;
+}
+
+inline int64_t RestoreCuts(const std::vector<Cut>& cuts, int64_t t)
+{
+  for (const Cut& c : cuts)
+    if (t > c.startMs + 1)
+      t += c.endMs - c.startMs;
+  return t;
+}
+
+// Where in the file a position saved with `saved` is. otherCuts: the cuts that do not come from an
+// edition (edit decision list files), which were there when it was saved too. Nothing when that
+// edition is not in this file or cannot be played: the position cannot be placed.
+inline std::optional<int64_t> FileTimeOfSaved(const File& file,
+                                              const Saved& saved,
+                                              std::vector<Cut> otherCuts,
+                                              int64_t savedMs,
+                                              int64_t fileDurationMs)
+{
+  if (saved.chosen)
+  {
+    size_t i = 0;
+    while (i < file.editions.size() && file.editions[i].uid != saved.uid)
+      i++;
+    const Plan plan = PlanEdition(file, i, fileDurationMs); // not in the file: not offered
+    if (!plan.offered)
+      return std::nullopt;
+    otherCuts.insert(otherCuts.end(), plan.cuts.begin(), plan.cuts.end());
+  }
+  std::sort(otherCuts.begin(), otherCuts.end(),
+            [](const Cut& a, const Cut& b) { return a.startMs < b.startMs; });
+  return RestoreCuts(otherCuts, savedMs);
 }
 
 } // namespace MKV_EDITIONS

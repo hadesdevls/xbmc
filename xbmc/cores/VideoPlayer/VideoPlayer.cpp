@@ -1019,6 +1019,39 @@ bool CVideoPlayer::OpenInputStream()
   return true;
 }
 
+std::optional<std::chrono::milliseconds> CVideoPlayer::EditionSavedPosition(
+    const std::string& state, std::chrono::milliseconds saved)
+{
+  // Hades: Kodi restores a saved position with the cuts of this session; a position saved with
+  // another edition of the file (or with none) is placed in the file with the cuts it was saved
+  // with. Nothing for a state that is not an edition, for a file without editions to choose from,
+  // and for the same edition (the cuts that saved it are the ones in the list).
+  const auto tag = MKV_EDITIONS::ParseStateTag(state);
+  if (!tag || m_editionStateTag.empty() || state == m_editionStateTag)
+    return std::nullopt;
+  const auto* ffmpeg = dynamic_cast<CDVDDemuxFFmpeg*>(m_pDemuxer.get());
+  if (!ffmpeg)
+    return std::nullopt;
+  std::vector<MKV_EDITIONS::Cut> other;
+  for (const EDL::Edit& edit : m_Edl.GetRawEditList())
+    if (edit.action == EDL::Action::CUT &&
+        std::ranges::none_of(m_editionCuts, [&edit](const EDL::Edit& e)
+                             { return e.start == edit.start && e.end == edit.end; }))
+      other.push_back({edit.start.count(), edit.end.count()});
+  const auto fileTime = MKV_EDITIONS::FileTimeOfSaved(ffmpeg->GetMatroskaEditions(), *tag, other,
+                                                      saved.count(), m_pDemuxer->GetStreamLength());
+  if (!fileTime)
+  {
+    CLog::Log(LOGINFO,
+              "MKV editions: a position saved with {} cannot be placed in this file: from the start",
+              state);
+    return 0ms;
+  }
+  CLog::Log(LOGINFO, "MKV editions: a position saved with {} at {} is at {} of the file", state,
+            MKV_EDITIONS::FormatMs(saved.count()), MKV_EDITIONS::FormatMs(*fileTime));
+  return std::chrono::milliseconds(*fileTime);
+}
+
 bool CVideoPlayer::OpenDemuxStream()
 {
   CloseDemuxer();
@@ -1060,7 +1093,9 @@ bool CVideoPlayer::OpenDemuxStream()
   // Hades: the edition of a Matroska file chosen before playback, checked against this demuxer;
   // an ordered one plays as the file with the parts it leaves out cut (added to the edit list below)
   m_editionCuts.clear();
-  if (const auto* ffmpeg = dynamic_cast<CDVDDemuxFFmpeg*>(m_pDemuxer.get());
+  m_editionStateTag.clear();
+  m_seekStateTag.reset();
+  if (auto* ffmpeg = dynamic_cast<CDVDDemuxFFmpeg*>(m_pDemuxer.get());
       ffmpeg && !ffmpeg->GetMatroskaEditions().editions.empty())
   {
     const CVariant index = m_item.GetProperty(MKV_EDITIONS::PROPERTY_INDEX);
@@ -1081,9 +1116,18 @@ bool CVideoPlayer::OpenDemuxStream()
       for (const MKV_EDITIONS::Cut& cut : choice.plan.cuts)
         CLog::Log(LOGINFO, "MKV editions: cut {} - {}", MKV_EDITIONS::FormatMs(cut.startMs),
                   MKV_EDITIONS::FormatMs(cut.endMs));
+      // the chapter list of the edition (Kodi maps its times with the cuts, as with any cut)
+      ffmpeg->UseEditionChapters(choice.index);
+      CLog::Log(LOGINFO, "MKV editions: the chapter list is that of the edition: {} chapter(s)",
+                ffmpeg->GetChapterCount());
     }
     else if (!index.isNull())
       CLog::Log(LOGINFO, "MKV editions: {}: the file plays as it is stored", choice.why);
+
+    // where there is a choice, positions are saved with the edition that plays (or "none")
+    if (MKV_EDITIONS::Offered(editions, m_pDemuxer->GetStreamLength()).size() >= 2)
+      m_editionStateTag = MKV_EDITIONS::StateTag(
+          {choice.play, choice.play ? editions.editions[choice.index].uid : 0});
   }
 
   m_SelectionStreams.Clear(StreamType::NONE, STREAM_SOURCE_DEMUX);
@@ -1643,9 +1687,12 @@ void CVideoPlayer::Prepare()
     }
     else
     {
-      starttime =
-          m_Edl.GetTimeAfterRestoringCuts(std::chrono::duration_cast<std::chrono::milliseconds>(
-              std::chrono::seconds(static_cast<int>(m_playerOptions.starttime))));
+      const std::chrono::milliseconds saved{std::chrono::duration_cast<std::chrono::milliseconds>(
+          std::chrono::seconds(static_cast<int>(m_playerOptions.starttime)))};
+      starttime = m_Edl.GetTimeAfterRestoringCuts(saved);
+      // Hades: a resume point saved with another edition of the file (or with none)
+      if (const auto fileTime = EditionSavedPosition(m_playerOptions.state, saved))
+        starttime = *fileTime;
     }
     CLog::Log(LOGDEBUG, "{} - Start position set to last stopped position: {}", __FUNCTION__,
               starttime.count());
@@ -3494,6 +3541,18 @@ void CVideoPlayer::HandleMessages()
                        .count()
                  : time;
 
+      // Hades: the seek of a bookmark saved with another edition of the file (or with none)
+      if (m_seekStateTag && !msg.GetRelative())
+      {
+        if (msg.GetRestore())
+        {
+          if (const auto fileTime = EditionSavedPosition(
+                  *m_seekStateTag, std::chrono::milliseconds(std::lround(msg.GetTime()))))
+            time = static_cast<double>(fileTime->count());
+        }
+        m_seekStateTag.reset();
+      }
+
       bool accurate = msg.GetAccurate();
       bool backward = msg.GetBackward();
 
@@ -3871,6 +3930,12 @@ void CVideoPlayer::HandleMessages()
       SetCaching(CACHESTATE_FLUSH);
 
       auto pMsgPlayerSetState = std::static_pointer_cast<CDVDMsgPlayerSetState>(pMsg);
+
+      // Hades: the state of a bookmark names the edition its time was saved with; the seek that
+      // follows it (CGUIDialogVideoBookmarks::GotoBookmark()) is placed in the file with it
+      if (!std::dynamic_pointer_cast<CDVDInputStream::IMenus>(m_pInputStream) &&
+          MKV_EDITIONS::ParseStateTag(pMsgPlayerSetState->GetState()))
+        m_seekStateTag = pMsgPlayerSetState->GetState();
 
       if (std::shared_ptr<CDVDInputStream::IMenus> ptr = std::dynamic_pointer_cast<CDVDInputStream::IMenus>(m_pInputStream))
       {
@@ -6723,6 +6788,10 @@ void CVideoPlayer::UpdatePlayState(double timeout)
 
     m_processInfo->SetStateRealtime(realtime);
   }
+
+  // Hades: the edition that plays, saved with resume points and bookmarks (EditionSavedPosition())
+  if (!pMenu && !m_editionStateTag.empty())
+    state.player_state = m_editionStateTag;
 
   if (m_Edl.HasCuts())
   {
