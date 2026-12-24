@@ -108,6 +108,11 @@ public:
    *        with the display's peak of UseContentMapping(), and the metadata describe that picture; 0 none.
    *        GraphicsRangeInUse() says what was taken: the caller expands the video by that curve, and only where
    *        its top is not 0.
+   *
+   * Hades: with Low-Latency (SetLowLatency()), which sends no metadata, the frame is the GUI as it is drawn,
+   * packed as a picture of Low-Latency is (dvbridge_render_graphics() without metadata): the display shows it
+   * as it is sent. An SDR video under it is expanded to the peak of the display's Low-Latency target, the
+   * mapping's, instead of that of UseContentMapping(); the range says so the same way.
    */
   bool PrepareGraphics(int whitePercent, bool newScene, int expand = 0);
   //! ... what the metadata of the last frame of graphics prepared say (for the log; the curve of an SDR video
@@ -911,9 +916,11 @@ private:
   unsigned int m_plainMapped = 0; //!< Hades: pictures not reconstructed, mapped (PreparePlain())
   unsigned int m_plainFailed = 0; //!< ... that could not be
   //! Hades: the metadata of the frames of graphics (PrepareGraphics()): their white, whether they start a
-  //! scene, and the time of the last frame
+  //! scene, and the time of the last frame; whether they are made, and for Low-Latency (no metadata then)
   AVDOVIMetadata* m_graphics = nullptr;
   size_t m_graphicsSize = 0;
+  bool m_graphicsMade = false;
+  bool m_graphicsLowLatency = false;
   int m_graphicsWhite = 0;
   bool m_graphicsScene = false;
   //! ... the expansion of an SDR video under the GUI that they were made for, with the display's peak, what they
