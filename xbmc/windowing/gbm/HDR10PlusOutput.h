@@ -47,6 +47,10 @@ namespace GBM
  * like that HDR10+ stops for the video, and the output is HDR10. A new video tries again
  * (NewVideo()).
  *
+ * A payload is never queued in a request that changes the HDR signalling or the mode (Output::alone),
+ * and a test that fails with one is made again without it (Without()), so that a refusal takes
+ * nothing else of the request with it.
+ *
  * Only what is decided is here, with nothing of DRM in it, so that a test can run it.
  */
 class CHDR10PlusOutput
@@ -71,6 +75,10 @@ public:
     bool pq = false; //!< the HDR of the video is signalled, as PQ
     bool display = false; //!< the display declares HDR10+
     bool driver = false; //!< the connector has HDR10PLUS_VSIF
+    //! the request of the frame carries no change of the HDR signalling and no modeset. A payload
+    //! is never queued with one: a driver that refuses it would take the HDR10 or the mode of the
+    //! video with it (CDRMAtomic falls back to the request before). The next frame sends it.
+    bool alone = true;
   };
 
   //! What to queue for a frame (payload: its HDR10+ metadata, nothing without)
@@ -78,8 +86,21 @@ public:
   {
     const bool on = output.pq && output.display && output.driver && !m_refused;
     if (on && payload)
-      return m_queued == payload ? Step::NOTHING : Step::SEND;
+      return m_queued == payload || !output.alone ? Step::NOTHING : Step::SEND;
     return m_queued ? Step::CLEAR : Step::NOTHING;
+  }
+
+  /*!
+   * \brief A test of a request failed whose HDR10PLUS_VSIF is inRequest: the value to put there
+   *        instead, so that the request is tested again without the InfoFrame (0: the frame goes
+   *        out as HDR10), or nothing when the request sends none. CDRMAtomic then falls back to
+   *        the request before only for what remains; the refusal counts here (Committed()).
+   */
+  static std::optional<uint64_t> Without(std::optional<uint64_t> inRequest)
+  {
+    if (!inRequest || *inRequest == 0)
+      return std::nullopt;
+    return 0;
   }
 
   //! value was queued for HDR10PLUS_VSIF (a blob id, 0 for none), for payload (nothing for none)

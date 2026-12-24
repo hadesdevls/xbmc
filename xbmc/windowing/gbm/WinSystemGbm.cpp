@@ -2462,6 +2462,9 @@ void CWinSystemGbm::SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& o
   output.pq = m_eotf == KODI::UTILS::Eotf::PQ;
   output.display = info && info->SupportsHDR10Plus();
   output.driver = connector->SupportsProperty(CHDR10PlusOutput::PROPERTY);
+  output.alone = !drm->ModesetPending() &&
+                 !drm->RequestValue(connector, "HDR_OUTPUT_METADATA") &&
+                 !drm->RequestValue(connector, "Colorspace");
 
   if (payload && output.pq && output.display && !output.driver &&
       !(m_hdr10PlusTold & TOLD_NO_DRIVER))

@@ -65,6 +65,13 @@ public:
   //! Hades: the next commit would carry more than a framebuffer: properties added since the last
   //! one, or a modeset that is pending
   bool HasPendingRequest() const { return m_need_modeset || (m_req && !m_req->Empty()); }
+  //! Hades: the next commit is a modeset (the first one, or one asked for)
+  bool ModesetPending() const { return m_need_modeset; }
+  //! Hades: the value of a property in the request being built, nothing when it does not carry it
+  std::optional<uint64_t> RequestValue(CDRMObject* object, const char* name) const
+  {
+    return m_req ? m_req->Value(object, name) : std::nullopt;
+  }
   //! Hades: the last commit did not go out as it was asked: the driver refused it, or its test
   //! (the frame then went out with the request before it), or there was no framebuffer
   bool LastCommitRefused() const { return m_lastCommitRefused; }
@@ -158,6 +165,8 @@ private:
     bool AddProperty(CDRMObject* object, const char* name, uint64_t value);
     //! Hades: the objects of which this request names the property (FenceFallback())
     std::vector<CDRMObject*> Naming(const char* name) const;
+    //! Hades: the value of a property in this request, nothing when it does not carry it
+    std::optional<uint64_t> Value(CDRMObject* object, const char* name) const;
     //! Hades: the blob of the mode that this request carries lives as long as it does (a blob
     //! that is destroyed gives its id back to the kernel, which gives it to the next one)
     void KeepModeBlob(CDRMPropertyBlob blob) { m_modeBlob = std::move(blob); }
