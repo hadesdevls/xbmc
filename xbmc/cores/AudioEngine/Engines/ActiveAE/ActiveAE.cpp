@@ -212,6 +212,11 @@ void CEngineStats::UpdateStream(CActiveAEStream *stream)
       float delay = 0;
       str.m_syncState = stream->m_syncState;
       str.m_syncError = stream->m_syncError.GetLastError(str.m_errorTime);
+      // Hades: the engine alone measures TrueHD scaled down, and what it tells is the error as it
+      // is. Scaled, the player let its clock be 111 ms off where it allows 50, and moved it by less
+      // than half of that.
+      if (!m_pcmOutput && m_sinkFormat.m_streamInfo.m_type == CAEStreamInfo::STREAM_TYPE_TRUEHD)
+        str.m_syncError /= TRUEHD_SYNC_ERROR_SCALE;
       if (stream->m_processingBuffers)
       {
         str.m_resampleRatio = stream->m_processingBuffers->GetRR();
