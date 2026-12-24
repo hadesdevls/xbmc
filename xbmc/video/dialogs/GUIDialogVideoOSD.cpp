@@ -34,7 +34,7 @@ CGUIDialogVideoOSD::~CGUIDialogVideoOSD(void) = default;
 
 void CGUIDialogVideoOSD::UpdateVisibility()
 {
-  // A mouse-opened bar must survive a picker even if the picker opens
+  // A mouse-opened bar must survive a dialog even if the dialog opens
   // on the deadline. The dialog checks its timer before FrameMove().
   if (m_autoClosing && m_active && !m_closing)
   {
@@ -48,15 +48,9 @@ void CGUIDialogVideoOSD::UpdateVisibility()
         windows.IsWindowActive(WINDOW_DIALOG_PVR_OSD_CHANNELS) ||
         windows.IsWindowActive(WINDOW_DIALOG_PVR_CHANNEL_GUIDE) ||
         windows.IsWindowActive(WINDOW_DIALOG_OSD_TELETEXT) ||
-        (windows.GetTopmostModalDialog() != GetID() &&
-         (windows.IsWindowActive(WINDOW_DIALOG_SELECT_AUDIO_STREAM) ||
-          windows.IsWindowActive(WINDOW_DIALOG_SELECT_SUBTITLE_STREAM) ||
-          windows.IsWindowActive(WINDOW_DIALOG_SELECT_VIDEO_STREAM) ||
-          windows.IsWindowActive(WINDOW_DIALOG_PLAYER_PROCESS_INFO) ||
-          windows.IsWindowActive(WINDOW_DIALOG_HADES_PLAYER_INFO) ||
-          // Other skins may assign 1101 to an unrelated dialog.
-          (windows.IsWindowActive(WINDOW_HOME + 1101) &&
-           windows.IsWindowActive("Custom_1101_SettingsDialog.xml")))))
+        // Hades: any other dialog over it that takes the keys, those of a skin included. What only
+        // shows something (the volume, a skin's window with a condition to be visible) is modeless.
+        windows.GetTopmostModalDialog() != GetID())
       ResetAutoClose();
   }
   CGUIDialog::UpdateVisibility();
