@@ -15,6 +15,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 /*!
@@ -45,6 +46,9 @@ constexpr size_t MAX_PROFILES = 16;
 constexpr size_t MAX_SETTINGS = 10;
 constexpr size_t MAX_NAME = 40;
 constexpr size_t MAX_TEXT = 16384;
+//! Decide(): no profile for the video, chosen for it by hand ("None" in the video settings of the
+//! player)
+constexpr int NO_PROFILE = -2;
 
 /*!
  * \brief The settings that a profile can set, in the order the editor offers them: each is read after
@@ -627,8 +631,8 @@ struct Decision
  *        maximum and step; a boolean takes 0 and 1)
  * \param current the value of a setting now (a boolean as 1 or 0), or nothing where this Kodi has no
  *        such setting
- * \param forced a profile chosen for the video by hand (its index), or -1: the first whose conditions
- *        the video meets
+ * \param forced a profile chosen for the video by hand (its index), NO_PROFILE (none chosen by hand),
+ *        or -1: the first whose conditions the video meets
  */
 inline Decision Decide(const Facts& facts,
                        const std::vector<Profile>& profiles,
@@ -642,6 +646,12 @@ inline Decision Decide(const Facts& facts,
   d.count = profiles.size();
   if (!on)
     return d;
+  // (no profile, chosen by hand: every setting its own)
+  if (forced == NO_PROFILE)
+  {
+    d.forced = true;
+    return d;
+  }
   if (forced >= 0 && static_cast<size_t>(forced) < profiles.size())
   {
     d.profile = forced;
@@ -742,6 +752,9 @@ inline std::string LogLine(const Facts& facts, const Decision& d)
     return line + "off (Settings > System > Dolby Vision, expert level), " + std::to_string(d.count) +
            (d.count == 1 ? " profile" : " profiles") + " kept";
   line += "for this " + FactsText(facts) + ", ";
+  if (d.profile < 0 && d.forced)
+    return line + "no profile, as chosen for it by hand (" + std::to_string(d.count) +
+           (d.count == 1 ? " profile)" : " profiles)") + "; every setting is its own";
   if (d.profile < 0)
     return line + "no profile applies (" + std::to_string(d.count) +
            (d.count == 1 ? " profile)" : " profiles)") + "; every setting is its own";
@@ -764,5 +777,149 @@ inline std::string LogLine(const Facts& facts, const Decision& d)
   }
   return line;
 }
+
+//! The profile chosen by hand for a film: none, or the one of this name
+struct Chosen
+{
+  bool none = false; //!< no profile
+  std::string name; //!< else the profile of this name
+  bool operator==(const Chosen& other) const { return none == other.none && name == other.name; }
+};
+
+/*!
+ * \brief The profile chosen by hand for a video in the video settings of the player ("Picture profile
+ *        (this video)"), or nothing where it is to be chosen by the conditions of the profiles; and why
+ *        not, where the profile chosen is no longer there
+ * A profile is kept by its name, not its place: moved in the list, it is still the one chosen; renamed
+ * or removed, the video is decided by the conditions again.
+ */
+inline int ForcedOf(const std::optional<Chosen>& chosen,
+                    const std::vector<Profile>& profiles,
+                    std::string* why = nullptr)
+{
+  if (!chosen)
+    return -1;
+  if (chosen->none)
+    return NO_PROFILE;
+  for (size_t i = 0; i < profiles.size(); ++i)
+    if (profiles[i].name == chosen->name)
+      return static_cast<int>(i);
+  if (why)
+    *why = "the profile chosen for it by hand, \"" + chosen->name +
+           "\", is no longer there: it is decided by the conditions of the profiles";
+  return -1;
+}
+
+/*!
+ * \brief The profiles chosen by hand for films, kept from one playback of a film to the next, as the
+ *        output chosen for it (DVOutputMemory.h)
+ * A film is named by a key, the SHA-256 of its path (or of what it is, for a film that keeps its
+ * settings by what it is) in hexadecimal: the paths, which name films, are written nowhere. One line
+ * per film, the most recent first: "<key> -" for no profile, "<key> =<name>" for the profile of that
+ * name, written as in the text of the profiles (DETAIL::Encode(), one way only). What is not such a
+ * line, and a key that comes again, is left out; past LIMIT films the oldest are forgotten.
+ */
+class CChosenMemory
+{
+public:
+  static constexpr size_t LIMIT = 1000;
+
+  static bool ValidKey(std::string_view key)
+  {
+    if (key.size() != 64)
+      return false;
+    for (const char c : key)
+    {
+      if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')))
+        return false;
+    }
+    return true;
+  }
+
+  //! What a text says (what was kept before is replaced)
+  void Parse(std::string_view text)
+  {
+    m_entries.clear();
+    for (const std::string_view line : DETAIL::Split(text, '\n'))
+    {
+      if (m_entries.size() >= LIMIT)
+        break;
+      if (line.size() < 66 || line[64] != ' ')
+        continue;
+      const std::string_view key = line.substr(0, 64);
+      const std::string_view what = line.substr(65);
+      if (!ValidKey(key) || Find(key))
+        continue;
+      Chosen chosen;
+      if (what == "-")
+        chosen.none = true;
+      else if (what.size() > 1 && what[0] == '=')
+      {
+        const std::optional<std::string> name = DETAIL::Decode(what.substr(1));
+        if (!name || name->empty() || name->size() > MAX_NAME)
+          continue;
+        chosen.name = *name;
+      }
+      else
+        continue;
+      m_entries.emplace_back(std::string(key), std::move(chosen));
+    }
+  }
+
+  //! The text that says what is kept
+  std::string Text() const
+  {
+    std::string text;
+    for (const auto& [key, chosen] : m_entries)
+      text += key + (chosen.none ? " -" : " =" + DETAIL::Encode(chosen.name)) + "\n";
+    return text;
+  }
+
+  //! What is kept for a film, if anything
+  std::optional<Chosen> Find(std::string_view key) const
+  {
+    for (const auto& [kept, chosen] : m_entries)
+    {
+      if (kept == key)
+        return chosen;
+    }
+    return std::nullopt;
+  }
+
+  /*!
+   * \brief Keeps what is chosen for a film, as the most recent; nothing (automatic) forgets the film
+   * \return whether what is kept changed (the text is to be written again)
+   */
+  bool Keep(std::string_view key, const std::optional<Chosen>& chosen)
+  {
+    if (!ValidKey(key) ||
+        (chosen && !chosen->none && (chosen->name.empty() || chosen->name.size() > MAX_NAME)))
+      return false;
+    if (chosen && !m_entries.empty() && m_entries.front().first == key &&
+        m_entries.front().second == *chosen)
+      return false;
+    bool changed = false;
+    for (auto it = m_entries.begin(); it != m_entries.end(); ++it)
+    {
+      if (it->first == key)
+      {
+        m_entries.erase(it);
+        changed = true;
+        break;
+      }
+    }
+    if (!chosen)
+      return changed;
+    m_entries.insert(m_entries.begin(), {std::string(key), *chosen});
+    if (m_entries.size() > LIMIT)
+      m_entries.resize(LIMIT);
+    return true;
+  }
+
+  size_t Size() const { return m_entries.size(); }
+
+private:
+  std::vector<std::pair<std::string, Chosen>> m_entries;
+};
 
 } // namespace KODI::SETTINGS::PROFILES
