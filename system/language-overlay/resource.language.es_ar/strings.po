@@ -6135,6 +6135,22 @@ msgctxt "#66341"
 msgid "That permission is only given with the remote control of the TV"
 msgstr "Ese permiso solo se da con el control remoto de la tele"
 
+msgctxt "#66342"
+msgid "Does the picture look right?"
+msgstr "¿Se ve bien la imagen?"
+
+msgctxt "#66343"
+msgid "If nobody says so in 15 seconds, it goes back to how it was."
+msgstr "Si nadie lo dice en 15 segundos, vuelve a como estaba."
+
+msgctxt "#66344"
+msgid "It looks right"
+msgstr "Se ve bien"
+
+msgctxt "#66345"
+msgid "Go back"
+msgstr "Volver"
+
 msgctxt "#66346"
 msgid "The PC goes to sleep in a minute. To keep watching, press any key of the remote control."
 msgstr "La computadora se duerme en un minuto. Para seguir viendo, apretá cualquier tecla del control remoto."

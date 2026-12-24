@@ -32183,6 +32183,30 @@ msgctxt "#66341"
 msgid "That permission is only given with the remote control of the TV"
 msgstr ""
 
+#. Hades: a question, with 66343 under it: the picture has just been changed from a phone
+#: xbmc/network/hadesweb/WebSettings.cpp
+msgctxt "#66342"
+msgid "Does the picture look right?"
+msgstr ""
+
+#. Hades: under the question 66342
+#: xbmc/network/hadesweb/WebSettings.cpp
+msgctxt "#66343"
+msgid "If nobody says so in 15 seconds, it goes back to how it was."
+msgstr ""
+
+#. Hades: the answer yes to 66342
+#: xbmc/network/hadesweb/WebSettings.cpp
+msgctxt "#66344"
+msgid "It looks right"
+msgstr ""
+
+#. Hades: the answer no to 66342
+#: xbmc/network/hadesweb/WebSettings.cpp
+msgctxt "#66345"
+msgid "Go back"
+msgstr ""
+
 #. Hades: a notice, a minute before the PC goes to sleep because a phone asked for it
 #: xbmc/network/hadesweb/WebFilm.cpp
 msgctxt "#66346"

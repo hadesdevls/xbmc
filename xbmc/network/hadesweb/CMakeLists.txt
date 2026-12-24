@@ -5,17 +5,20 @@ set(SOURCES Channel.cpp
             Phones.cpp
             Service.cpp
             WebFilm.cpp
-            WebLibrary.cpp)
+            WebLibrary.cpp
+            WebSettings.cpp)
 
 set(HEADERS Actions.h
             Channel.h
             HadesWeb.h
+            History.h
             InputLevel.h
             Noise.h
             Orders.h
             Parts.h
             Phones.h
             Service.h
+            SettingsList.h
             Windows.h)
 
 core_add_library(network_hadesweb)

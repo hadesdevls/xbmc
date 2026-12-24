@@ -133,4 +133,27 @@ void InPieces(std::function<bool()> piece)
       CJob::PRIORITY_NORMAL);
 }
 
+CHistory& History()
+{
+  static CHistory history;
+  return history;
+}
+
+void Step(int way, const CAnswer& answer)
+{
+  auto& history = History();
+  const auto changes = way < 0 ? history.Back() : history.Again();
+  if (changes.empty())
+    return answer(Result::NOTHING);
+  std::vector<std::pair<std::string, std::string>> to;
+  for (const Change& change : changes)
+    to.emplace_back(change.id, way < 0 ? change.before : change.after);
+  const Result can = CheckSettings(to);
+  answer(can);
+  if (can == Result::DONE)
+    return PutSettings(to, false);
+  // (it cannot be now: the way there is not lost)
+  way < 0 ? history.Again() : history.Back();
+}
+
 } // namespace HADESWEB::PARTS

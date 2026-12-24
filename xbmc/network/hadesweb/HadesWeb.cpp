@@ -284,6 +284,7 @@ void CHadesWeb::Stop()
   // (and nothing of what the phones had asked for stays: no notice, no timer, nothing measured)
   PARTS::StopLibrary();
   PARTS::StopFilm();
+  PARTS::StopSettings();
   const std::lock_guard lock(m_mutex);
   m_meeting.stage = Meeting::Stage::CLOSED;
   ++m_meeting.serial;
@@ -547,6 +548,21 @@ void CHadesWeb::Perform(uint64_t ticket, Level level, const Order& order)
     }
   }
   // (what is asked of a part is not a key of a remote control: nothing on the TV has to be awake for it)
+  switch (order.op)
+  {
+    case Op::SETTINGS:
+    case Op::SETTING_TO:
+    case Op::SETTING_NORMAL:
+    case Op::SETTINGS_NORMAL:
+    case Op::SETTING_KEEP:
+    case Op::SETTINGS_FIND:
+    case Op::PICTURE_SAFE:
+      return PARTS::Settings(order, answer);
+    case Op::CHANGE_STEP:
+      return PARTS::Step(order.number, answer);
+    default:
+      break;
+  }
   const auto in = [op = static_cast<int>(order.op)](Op first, Op last)
   { return op >= static_cast<int>(first) && op <= static_cast<int>(last); };
   if (in(Op::AUDIO_TRACK, Op::RESTART))
@@ -838,6 +854,7 @@ void CHadesWeb::Gather()
   { sections.emplace_back(name, least, Json(what)); };
   PARTS::TellFilm(tell);
   PARTS::TellLibrary(tell);
+  PARTS::TellSettings(tell);
 
   m_service.Looked(
       [sections = std::move(sections)](CChannel& channel, int64_t)

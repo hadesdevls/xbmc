@@ -10,6 +10,7 @@
 
 #include "Actions.h"
 #include "Channel.h"
+#include "History.h"
 #include "Orders.h"
 
 #include <cstdint>
@@ -70,6 +71,29 @@ void OnApplication(std::function<void()> what);
  */
 void InPieces(std::function<bool()> piece);
 constexpr int64_t PIECE_MS = 2;
+
+//! What was changed from here, of the settings and of the picture
+CHistory& History();
+//! Puts back (-1), or does again (1), what was changed last
+void Step(int way, const CAnswer& answer);
+
+// ---- the settings of the picture, the sound and the subtitles (WebSettings.cpp)
+void Settings(const Order& order, const CAnswer& answer);
+void TellSettings(const Tell& tell);
+//! Whether each of them [name, value] is one that a phone may change, and a value that it takes
+Result CheckSettings(const std::vector<std::pair<std::string, std::string>>& values);
+//! Changes them, once checked. It may not return until somebody at the TV answers
+void PutSettings(const std::vector<std::pair<std::string, std::string>>& values, bool remember);
+//! Its value now, only of those that are offered
+std::optional<std::string> SettingValue(const std::string& id);
+std::string SettingName(const std::string& id);
+//! All that the page is told of it, whether the TV shows it now or not
+CVariant SettingTold(const std::string& id);
+//! The same of one that a picture profile gives, also where it is only of the profiles ("only")
+CVariant ControlTold(const std::string& id);
+void StopSettings();
+//! What is asked at the TV about a setting that may leave the screen black: Op::SETTING_KEEP
+Result KeepSetting(bool keep);
 
 // ---- the film that plays: its tracks, its subtitles, and when it all goes to sleep (WebFilm.cpp)
 void Film(const Order& order, const CAnswer& answer);
