@@ -1874,6 +1874,13 @@ constexpr std::array<InfoMap, 10> weather = {{
 ///     action switchdisplay (LibreELEC Hades).
 ///     <p>
 ///   }
+///   \table_row3{   <b>`System.StereoEyesSwapped`</b>,
+///                  \anchor System_StereoEyesSwapped
+///                  _boolean_,
+///     @return **True** if each eye of a 3D output is given the picture of the other one, as the action stereoswapeyes
+///     does until it is asked again or Kodi ends (LibreELEC Hades).
+///     <p>
+///   }
 ///   \table_row3{   <b>`System.SwitchDisplayLabel`</b>,
 ///                  \anchor System_SwitchDisplayLabel
 ///                  _string_,
@@ -2332,7 +2339,7 @@ constexpr std::array<InfoMap, 10> weather = {{
 ///     <p>
 ///   }
 // clang-format off
-constexpr std::array<InfoMap, 80> system_labels = {{
+constexpr std::array<InfoMap, 81> system_labels = {{
     {"hasnetwork",              SYSTEM_ETHERNET_LINK_ACTIVE},
     {"hasmediadvd",             SYSTEM_MEDIA_DVD},
     {"hasmediaaudiocd",         SYSTEM_MEDIA_AUDIO_CD},
@@ -2356,6 +2363,7 @@ constexpr std::array<InfoMap, 80> system_labels = {{
     {"canreboottowindows",      SYSTEM_CAN_REBOOT_TO_WINDOWS}, // Hades
     {"canreboottoothersystem",  SYSTEM_CAN_REBOOT_TO_OTHER}, // Hades
     {"canswitchdisplay",        SYSTEM_CAN_SWITCH_DISPLAY}, // Hades
+    {"stereoeyesswapped",       SYSTEM_STEREO_EYES_SWAPPED}, // Hades
     {"screensaveractive",       SYSTEM_SCREENSAVER_ACTIVE},
     {"dpmsactive",              SYSTEM_DPMS_ACTIVE},
     {"cputemperature",          SYSTEM_CPU_TEMPERATURE}, // labels from here

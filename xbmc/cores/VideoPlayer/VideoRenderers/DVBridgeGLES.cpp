@@ -2990,7 +2990,8 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
   // reconstructed is tried again (what failed may have passed), and counts once.
   RequestConversion(base.video, ConversionPath::REBUILT);
   const bool again = serial != 0 && serial == m_convertSerial && width == m_convertAskedWidth &&
-                     height == m_convertAskedHeight && SameView(view, m_convertAsked);
+                     height == m_convertAskedHeight && SameView(view, m_convertAsked) &&
+                     base.view == m_convertAskedEye;
   m_convertDrawnNow = false;
   if (again && m_convertDrawn && m_convertPath == m_convertRequest)
     return true;
@@ -3001,6 +3002,7 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
   SamplePasses();
   m_convertSerial = serial;
   m_convertAsked = view;
+  m_convertAskedEye = base.view;
   m_convertAskedWidth = width;
   m_convertAskedHeight = height;
   // A failed import leaves the other path's picture intact for this serial.
@@ -3172,13 +3174,15 @@ bool CDVBridgeGLES::PreparePlain(const Layer& base,
   }
   RequestConversion(base.video, path);
   const bool again = serial != 0 && serial == m_convertSerial && width == m_convertAskedWidth &&
-                     height == m_convertAskedHeight && SameView(view, m_convertAsked);
+                     height == m_convertAskedHeight && SameView(view, m_convertAsked) &&
+                     base.view == m_convertAskedEye;
   m_convertDrawnNow = false;
   if (again && m_convertDrawn && m_convertPath == m_convertRequest)
     return true;
   SamplePasses();
   m_convertSerial = serial;
   m_convertAsked = view;
+  m_convertAskedEye = base.view;
   m_convertAskedWidth = width;
   m_convertAskedHeight = height;
   // A failed import leaves the other path's picture intact for this serial.

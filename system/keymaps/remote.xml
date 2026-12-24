@@ -209,6 +209,9 @@
            sends the colour keys (F2 is red). While a video plays the red key does nothing else (the
            global map opens the TV channels), and it is what the Harmony map has (customcontroller.Harmony.xml) -->
       <red>PlayerProcessInfo</red>
+      <!-- Hades: the blue key held swaps the eyes of a 3D picture, for glasses that take one for the other as they
+           are turned on; a short press does what it did -->
+      <blue mod="longpress">StereoSwapEyes</blue>
       <info>Info</info>
       <guide>ActivateWindow(TVGuide)</guide>
       <teletext>ActivateWindow(Teletext)</teletext>

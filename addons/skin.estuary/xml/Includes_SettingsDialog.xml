@@ -367,6 +367,15 @@
 			<onclick>StereoModeToMono</onclick>
 			<selected>Integer.IsEqual(System.StereoscopicMode,9)</selected>
 		</control>
+		<!-- Hades: for glasses that show each eye the picture of the other one (ACTION_STEREO_SWAP_EYES) -->
+		<control type="radiobutton" id="22104">
+			<include>DialogSettingButton</include>
+			<radioposx>590</radioposx>
+			<label>$LOCALIZE[66958]</label>
+			<onclick>StereoSwapEyes</onclick>
+			<selected>System.StereoEyesSwapped</selected>
+			<visible>Integer.IsGreater(System.StereoscopicMode,0) + !Integer.IsEqual(System.StereoscopicMode,9)</visible>
+		</control>
 	</include>
 	<include name="SettingsDialogGameContent">
 		<control type="button" id="22101">

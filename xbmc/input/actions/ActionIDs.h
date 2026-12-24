@@ -493,6 +493,9 @@ constexpr const int ACTION_SWITCH_DISPLAY = 299;
 //! Hades: the next picture-in-picture commentary of the disc that plays, or none
 constexpr const int ACTION_DISC_COMMENTARY = 298;
 
+//! Hades: each eye of a 3D output is given the picture of the other one, until pressed again or Kodi ends
+constexpr const int ACTION_STEREO_SWAP_EYES = 297;
+
 // Voice actions
 constexpr const int ACTION_VOICE_RECOGNIZE = 300;
 

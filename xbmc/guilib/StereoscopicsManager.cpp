@@ -685,6 +685,33 @@ bool CStereoscopicsManager::OnMessage(CGUIMessage &message)
   return false;
 }
 
+void CStereoscopicsManager::SwapEyes()
+{
+  auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+  auto& strings = CServiceBroker::GetResourcesComponent().GetLocalizeStrings();
+  uint32_t told = 66963; // nothing is shown in 3D now
+  if (KODI::GUILIB::STEREO_OUTPUT::TwoEyes(gfx.GetStereoMode()))
+  {
+    const bool swapped = !gfx.EyesSwapped();
+    gfx.SetEyesSwapped(swapped);
+    // (all of the next frames: also what the buffers hold of the ones before, and a video that is paused)
+    if (CGUIComponent* gui = CServiceBroker::GetGUI())
+      gui->GetWindowManager().MarkDirty();
+    CLog::Log(LOGINFO, "StereoscopicsManager: {}",
+              swapped ? "the eyes are swapped, until they are swapped again or Kodi ends: each view goes "
+                        "to the place of the other eye"
+                      : "the eyes are no longer swapped");
+    told = swapped ? 66961 : 66962;
+  }
+  CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Info, strings.Get(36501),
+                                        strings.Get(told));
+}
+
+bool CStereoscopicsManager::EyesSwapped() const
+{
+  return CServiceBroker::GetWinSystem()->GetGfxContext().EyesSwapped();
+}
+
 bool CStereoscopicsManager::OnAction(const CAction &action)
 {
   RenderStereoMode mode = GetStereoMode();
@@ -758,6 +785,11 @@ bool CStereoscopicsManager::OnAction(const CAction &action)
     {
       SetStereoModeByUser(RenderStereoMode::MONO);
     }
+    return true;
+  }
+  else if (action.GetID() == ACTION_STEREO_SWAP_EYES) // (Hades)
+  {
+    SwapEyes();
     return true;
   }
   else if (action.GetID() == ACTION_STEREOMODE_SET)

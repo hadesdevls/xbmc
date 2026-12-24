@@ -338,4 +338,33 @@ void CalibrationOfEye(Info& frame,
       frame.fPixelRatio *= 2.0f;
   }
 }
+
+/*!
+ * \brief (Hades) Whether each eye is given a picture of its own in this mode: any 3D mode but the one
+ * that shows a 3D video in 2D
+ */
+constexpr bool TwoEyes(RenderStereoMode mode)
+{
+  return mode != RenderStereoMode::OFF && mode != RenderStereoMode::MONO &&
+         mode != RenderStereoMode::UNDEFINED;
+}
+
+/*!
+ * \brief (Hades) The eye whose place a view goes to: its own, or the other one's with the eyes swapped
+ * (ACTION_STEREO_SWAP_EYES)
+ *
+ * Active glasses that follow the flashes of the picture (DLP-Link) may take one eye for the other each
+ * time they are turned on. Everything drawn is right then, and seen the wrong way round: the film, the
+ * subtitles over it and the menus. So the views stay what they are, each with its half of the video and
+ * its side of the depth of the subtitles and of the menus, and only the place where each goes is the
+ * other one's: the half of the frame, the lines, the colours of an anaglyph (CGraphicContext::
+ * StereoCorrection(), CRenderSystemBase::SetStereoMode()). A film whose own two pictures are the wrong way
+ * round is another matter, a setting of that film (STEREO_EYE::Inverted()).
+ */
+constexpr RenderStereoView PlaceOf(RenderStereoView view, bool swapped)
+{
+  if (!swapped || view == RenderStereoView::OFF)
+    return view;
+  return view == RenderStereoView::LEFT ? RenderStereoView::RIGHT : RenderStereoView::LEFT;
+}
 } // namespace KODI::GUILIB::STEREO_OUTPUT

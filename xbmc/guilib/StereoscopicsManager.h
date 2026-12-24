@@ -78,6 +78,14 @@ public:
    * @return True if action could be handled, false otherwise.
    */
   bool OnAction(const CAction &action);
+  /*!
+   * \brief Hades: each eye is given the picture of the other one, until this is asked again or Kodi ends
+   *        (ACTION_STEREO_SWAP_EYES), and it is said on the screen; only said, that nothing is, while no
+   *        3D is shown (on the GUI thread)
+   */
+  void SwapEyes();
+  //! Hades: whether they are swapped now
+  bool EyesSwapped() const;
 
 private:
   RenderStereoMode GetNextSupportedStereoMode(const RenderStereoMode currentMode,

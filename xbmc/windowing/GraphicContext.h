@@ -184,6 +184,10 @@ public:
   //! \brief Hades: the stereoscopic mode that is drawn from the next frame on: another than
   //! GetStereoMode() while a change of it waits for that frame
   RenderStereoMode GetNextStereoMode() const { return m_nextStereoMode; }
+  //! \brief Hades: each view of a 3D output goes to the place of the other eye, until told otherwise or
+  //! Kodi ends (KODI::GUILIB::STEREO_OUTPUT::PlaceOf()); set between frames, on the thread that draws
+  void SetEyesSwapped(bool swapped) { m_eyesSwapped = swapped; }
+  bool EyesSwapped() const { return m_eyesSwapped; }
   void RestoreCameraPosition();
   void SetStereoFactor(float factor);
   void RestoreStereoFactor();
@@ -342,6 +346,7 @@ protected:
   RenderStereoView m_stereoView = RenderStereoView::OFF;
   RenderStereoMode m_stereoMode = RenderStereoMode::OFF;
   RenderStereoMode m_nextStereoMode = RenderStereoMode::OFF;
+  std::atomic<bool> m_eyesSwapped{false}; //!< Hades: SetEyesSwapped() (the skin reads it from others)
   //! Hades: SetGuiDepthOverVideo(), ApplyGuiDepthOverVideo() and NoteGuiOverVideo(), all on the
   //! render thread (the last one is read by the player too)
   float m_guiDepthOverVideo{0.0f};

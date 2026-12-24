@@ -16,6 +16,8 @@
 #include "dialogs/GUIDialogYesNo.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
+#include "guilib/StereoOutputChoice.h"
+#include "guilib/StereoscopicsManager.h"
 #include "messaging/ApplicationMessenger.h"
 #include "messaging/helpers/DialogOKHelper.h"
 #include "network/ProjectorControl.h"
@@ -74,6 +76,7 @@
 
 #define SETTING_VIDEO_STEREOSCOPICMODE    "video.stereoscopicmode"
 #define SETTING_VIDEO_STEREOSCOPICINVERT  "video.stereoscopicinvert"
+#define SETTING_VIDEO_HADES_SWAP_EYES     "video.hadesswapeyes"
 
 #define SETTING_VIDEO_MAKE_DEFAULT        "video.save"
 #define SETTING_VIDEO_CALIBRATION         "video.calibration"
@@ -262,6 +265,9 @@ void CGUIDialogVideoSettings::OnSettingChanged(const std::shared_ptr<const CSett
     vs.m_StereoInvert = std::static_pointer_cast<const CSettingBool>(setting)->GetValue();
     appPlayer->SetVideoSettings(vs);
   }
+  // Hades: the eyes of everything that is drawn, until Kodi ends (not kept with the video)
+  else if (settingId == SETTING_VIDEO_HADES_SWAP_EYES)
+    CServiceBroker::GetGUI()->GetStereoscopicsManager().SwapEyes();
 }
 
 void CGUIDialogVideoSettings::OnSettingAction(const std::shared_ptr<const CSetting>& setting)
@@ -568,7 +574,15 @@ void CGUIDialogVideoSettings::InitializeSettings()
   entries.emplace_back(36503, static_cast<int>(RenderStereoMode::SPLIT_HORIZONTAL));
   entries.emplace_back(36504, static_cast<int>(RenderStereoMode::SPLIT_VERTICAL));
   AddSpinner(groupStereoscopic, SETTING_VIDEO_STEREOSCOPICMODE, 36535, SettingLevel::Basic, videoSettings.m_StereoMode, entries);
-  AddToggle(groupStereoscopic, SETTING_VIDEO_STEREOSCOPICINVERT, 36536, SettingLevel::Basic, videoSettings.m_StereoInvert);
+  // (Hades: its help says when it is this one, and when it is the one after it)
+  AddToggle(groupStereoscopic, SETTING_VIDEO_STEREOSCOPICINVERT, 36536, SettingLevel::Basic, videoSettings.m_StereoInvert,
+            false, true, 66960);
+  // Hades: ... for the glasses, only while 3D is shown
+  AddToggle(groupStereoscopic, SETTING_VIDEO_HADES_SWAP_EYES, 66958, SettingLevel::Basic,
+            CServiceBroker::GetGUI()->GetStereoscopicsManager().EyesSwapped(), false,
+            KODI::GUILIB::STEREO_OUTPUT::TwoEyes(
+                CServiceBroker::GetWinSystem()->GetGfxContext().GetStereoMode()),
+            66959);
 
   // general settings
   AddButton(groupSaveAsDefault, SETTING_VIDEO_MAKE_DEFAULT, 12376, SettingLevel::Basic);

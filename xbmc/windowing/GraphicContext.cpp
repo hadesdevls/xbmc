@@ -267,20 +267,23 @@ bool InterlacedAsTopAndBottom()
 CPoint CGraphicContext::StereoCorrection(const CPoint &point) const
 {
   CPoint res(point);
+  // (Hades: the other eye's place with the eyes swapped)
+  const bool second{KODI::GUILIB::STEREO_OUTPUT::PlaceOf(m_stereoView, m_eyesSwapped) ==
+                    RenderStereoView::RIGHT};
 
   // (Hades: and interlaced, drawn so: KODI::GUILIB::STEREO_OUTPUT::DrawnTopAndBottom())
   if (KODI::GUILIB::STEREO_OUTPUT::DrawnTopAndBottom(m_stereoMode, InterlacedAsTopAndBottom()))
   {
     const RESOLUTION_INFO info = GetResInfo();
 
-    if (m_stereoView == RenderStereoView::RIGHT)
+    if (second)
       res.y += info.iHeight + info.iBlanking;
   }
   if (m_stereoMode == RenderStereoMode::SPLIT_VERTICAL)
   {
     const RESOLUTION_INFO info = GetResInfo();
 
-    if (m_stereoView == RenderStereoView::RIGHT)
+    if (second)
       res.x += info.iWidth  + info.iBlanking;
   }
   return res;
@@ -966,7 +969,9 @@ void CGraphicContext::SetStereoView(RenderStereoView view)
   m_viewStack.push(viewport);
 
   viewport = StereoCorrection(viewport);
-  CServiceBroker::GetRenderSystem()->SetStereoMode(m_stereoMode, m_stereoView);
+  // (Hades: the colours of the other eye with the eyes swapped)
+  CServiceBroker::GetRenderSystem()->SetStereoMode(
+      m_stereoMode, KODI::GUILIB::STEREO_OUTPUT::PlaceOf(m_stereoView, m_eyesSwapped));
   CServiceBroker::GetRenderSystem()->SetViewPort(viewport);
   CServiceBroker::GetRenderSystem()->SetScissors(viewport);
 }

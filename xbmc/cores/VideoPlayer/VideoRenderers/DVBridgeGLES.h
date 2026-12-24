@@ -70,6 +70,10 @@ public:
     //! Hades: a picture of a 3D video whose two views lie in it side by side (1) or one above the other (2)
     //! (KODI::UTILS::STEREO3D::Packing), which the window system draws a view at a time; 0 any other
     int stereo = 0;
+    //! Hades: which view of a 3D picture this is, 1 the left one and 2 the right one; 0 a whole picture. The
+    //! picture kept for a place is shown again only for the same view: with the eyes swapped while the video
+    //! is paused, the place holds the picture of the other one
+    int view = 0;
   };
 
   CDVBridgeGLES() = default;
@@ -1007,6 +1011,7 @@ private:
   //! and whether it was reconstructed
   unsigned int m_convertSerial = 0;
   dvbridge_view m_convertAsked{};
+  int m_convertAskedEye = 0; //!< Hades: Layer::view of the picture asked
   int m_convertAskedWidth = 0;
   int m_convertAskedHeight = 0;
   bool m_convertDrawn = false;

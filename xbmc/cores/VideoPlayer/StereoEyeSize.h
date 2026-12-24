@@ -28,6 +28,34 @@ inline bool TopAndBottom(std::string_view mode)
 }
 
 /*!
+ * \brief The layout of a video with its two views the other way round, for a film made or marked so
+ *        ("Invert stereoscopic 3D mode (flip eyes)", CVideoSettings::m_StereoInvert)
+ *
+ * Kodi inverted only the layout that the user had set for the video by hand: for one that the file, its
+ * name or the decoder gives (MVC and MV-HEVC too) the setting did nothing.
+ * \return the same for a layout without another way round, 2D for one
+ */
+inline std::string_view Inverted(std::string_view mode)
+{
+  constexpr std::string_view LAYOUTS[][2]{
+      {"left_right", "right_left"},
+      {"top_bottom", "bottom_top"},
+      {"checkerboard_lr", "checkerboard_rl"},
+      {"row_interleaved_lr", "row_interleaved_rl"},
+      {"col_interleaved_lr", "col_interleaved_rl"},
+      {"block_lr", "block_rl"},
+  };
+  for (const auto& layout : LAYOUTS)
+  {
+    if (mode == layout[0])
+      return layout[1];
+    if (mode == layout[1])
+      return layout[0];
+  }
+  return mode;
+}
+
+/*!
  * \brief The display size of a picture of two views is the size of one eye: the renderer takes its
  *        aspect for the eye's (CBaseRenderer::ManageRenderArea()). That holds for a half frame of
  *        side by side or top and bottom, for a container that gives the size of one eye, and for

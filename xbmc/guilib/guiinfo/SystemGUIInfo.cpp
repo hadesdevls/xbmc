@@ -19,6 +19,7 @@
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPowerHandling.h"
 #include "guilib/GUIComponent.h"
+#include "guilib/StereoscopicsManager.h"
 #include "guilib/GUIUtils.h"
 #include "guilib/GUIWindowManager.h"
 #include "guilib/guiinfo/GUIInfo.h"
@@ -675,6 +676,10 @@ bool CSystemGUIInfo::GetBool(bool& value,
       value = !CServiceBroker::GetWinSystem()->SwitchDisplayLabel().empty();
       return true;
     }
+    case SYSTEM_STEREO_EYES_SWAPPED:
+      // Hades: the eyes of a 3D output swapped (ACTION_STEREO_SWAP_EYES)
+      value = CServiceBroker::GetGUI()->GetStereoscopicsManager().EyesSwapped();
+      return true;
     case SYSTEM_CAN_REBOOT_TO_OTHER:
       // Hades: the entry of another system in the power menu
 #if defined(TARGET_LINUX)

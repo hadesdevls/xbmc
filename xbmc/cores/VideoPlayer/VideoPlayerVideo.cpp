@@ -976,13 +976,9 @@ bool CVideoPlayerVideo::ProcessDecoderOutput(double &frametime, double &pts)
       {
         case RenderStereoMode::SPLIT_VERTICAL:
           stereoMode = "left_right";
-          if (m_processInfo.GetVideoSettings().m_StereoInvert)
-            stereoMode = "right_left";
           break;
         case RenderStereoMode::SPLIT_HORIZONTAL:
           stereoMode = "top_bottom";
-          if (m_processInfo.GetVideoSettings().m_StereoInvert)
-            stereoMode = "bottom_top";
           break;
         default:
           stereoMode = m_hints.stereo_mode;
@@ -993,6 +989,10 @@ bool CVideoPlayerVideo::ProcessDecoderOutput(double &frametime, double &pts)
         m_picture.stereoMode = stereoMode;
       }
     }
+
+    // Hades: the eyes of the film the other way round, whoever gave its layout (STEREO_EYE::Inverted())
+    if (m_processInfo.GetVideoSettings().m_StereoInvert)
+      m_picture.stereoMode = KODI::STEREO_EYE::Inverted(m_picture.stereoMode);
 
     // Hades: one eye of a full frame of side by side or top and bottom given the size of the whole
     // frame (StereoEyeSize.h)

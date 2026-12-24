@@ -286,6 +286,7 @@ int CWinSystemGbmGLESContext::RenderStereoParts(
       continue;
     CDVBridgeGLES::Layer part = layer;
     part.stereo = 0;
+    part.view = parts[i].view + 1;
     part.width = parts[i].size.width;
     part.height = parts[i].size.height;
     // (once for a picture shown for more than one refresh: the part already holds this view of it)
