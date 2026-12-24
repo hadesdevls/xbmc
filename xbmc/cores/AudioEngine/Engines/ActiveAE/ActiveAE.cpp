@@ -4635,6 +4635,7 @@ CActiveAE::SyncResult CActiveAE::SyncStream(CActiveAEStream* stream)
   {
     stream->m_resampleIntegral = 0;
     stream->m_processingBuffers->SetRR(stream->CalcResampleRatio(0.0), m_settings.atempoThreshold);
+    stream->m_syncError.SetErrorInterval(100ms);
   }
 
   if (stream->m_syncState == CAESyncInfo::AESyncState::SYNC_START)
