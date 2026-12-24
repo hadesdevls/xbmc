@@ -494,6 +494,9 @@ private:
   //! Hades: a change of mode for the video that opens (VideoPlayer) is held for the output of that
   //! video (CModeChangeHold, START): it is the one that VideoPlayer told of, and res is that change
   bool HoldsModeForVideo(const RESOLUTION_INFO& res);
+  //! Hades: what a change of mode to res carries for the depth of the link (LinkDepth.h): the
+  //! video that opens and asked for it, where it did
+  LinkContent LinkContentOfMode(const RESOLUTION_INFO& res) override;
   //! Hades: ... STOP: the end of the HDR signalling of a video that stopped waits for the change
   //! of mode that follows (SetVideoOutput() without a picture)
   void HoldEndOfVideo();

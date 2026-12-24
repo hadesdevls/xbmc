@@ -252,11 +252,12 @@ bool CWinSystemGbm::InitWindowSystem()
   CDRMConnector* connector = m_DRM->GetConnector();
   // Hades: the driver of this output takes the choice of HDR in YCbCr 4:2:0 (SetHDR())
   m_hdrYCbCr420Choice = connector && connector->SupportsProperty(DVBRIDGE::LINK::HDR_YCBCR420);
-  // Hades: ... and the depth of HDR on the link (SetHDR(), HDRDepthFor())
+  // Hades: ... and the depth of HDR on the link (SetHDR(), LinkDepth.h)
   m_hdrDepthChoice = connector && connector->SupportsProperty("NV_OUTPUT_BPC") &&
                      connector->GetRangePropertyLimits("max bpc");
+  // Hades: ... and of SDR (LinkDepth.h)
   if (connector)
-    TakeHDRDepthLeftover(*connector);
+    ReadLinkDepthOutput(*connector);
   if (connector)
   {
     std::vector<uint8_t> edid = connector->GetEDID();
@@ -608,6 +609,11 @@ bool CWinSystemGbm::SetFullScreen(bool fullScreen, RESOLUTION_INFO& res, bool bl
   // Hades: where the driver is told of a half 3D layout by the HDMI vendor InfoFrame
   // (nvidia-drm), it is given, or taken away, with the commit of this mode
   PrepareStereoInfoFrame(res);
+
+  // Hades: ... and the depth of the link for what this mode will carry (LinkDepth.h), in its
+  // commit: another mode sets the head again anyway
+  if (const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM))
+    QueueLinkDepth(LinkContentOfMode(res), !drm->SelectedModeOnOutput(), "with the change of mode");
 
   struct gbm_bo* bo = nullptr;
 
@@ -1891,6 +1897,12 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state,
     const bool staged = state.Stage(*drm, restoring);
     if (staged && restoring && m_dvRestoreRequeue)
       RequeueOutputProperties();
+    // Hades: ... and the depth of the link for what the ordinary output carries after it, or for
+    // the video whose change of mode it goes with (LinkDepth.h): the end of the transport sets the
+    // head again anyway. The transport put back the depth it found; SDR of 8 bits goes on at 8.
+    if (staged && restoring)
+      QueueLinkDepth(m_linkNextContent.value_or(CurrentLinkContent()), true,
+                     "with the end of native Dolby Vision", true);
     return staged;
   };
   bool valid = bo != nullptr;
@@ -3120,7 +3132,7 @@ void CWinSystemGbm::AdoptOutput()
   m_hdrYCbCr420Choice = connector->SupportsProperty(DVBRIDGE::LINK::HDR_YCBCR420);
   m_hdrDepthChoice = connector->SupportsProperty("NV_OUTPUT_BPC") &&
                      connector->GetRangePropertyLimits("max bpc");
-  TakeHDRDepthLeftover(*connector);
+  ReadLinkDepthOutput(*connector);
   const std::vector<uint8_t> edid = connector->GetEDID();
   std::shared_ptr<const UTILS::CDisplayInfo> info;
   if (!edid.empty())
@@ -3446,7 +3458,12 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
     return false;
 
   if (!settings->GetBool(SETTING_WINSYSTEM_IS_HDR_DISPLAY))
+  {
+    // (Hades: the depth of the link for the picture, as below; HDR signalling is never sent then)
+    const bool signalled = m_queuedHdrMetadata.value_or(0) != 0;
+    QueuePictureLinkDepth(videoPicture, false, signalled, signalled);
     return false;
+  }
 
   auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   if (!drm)
@@ -3589,6 +3606,8 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
     }
   } request{*this, *drm, *connector, hdr_metadata, *settings};
 
+  // (Hades: whether HDR is signalled before this request, for the depth of the link below)
+  const bool signalledBefore = m_queuedHdrMetadata.value_or(0) != 0;
   const CHDRSignal::Outcome outcome =
       CHDRSignal::Request(m_eotf, m_hdrBlob, m_queuedHdrMetadata, want, display, !videoPicture,
                           request, &m_hdrBefore, drm->RequestGeneration());
@@ -3602,50 +3621,178 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
                           "(HDR_OUTPUT_METADATA was not added to the request): the output keeps "
                           "it, and so does the state of Kodi");
 
-  // Hades: the depth of the link for HDR where the user chose 8 bits (videoscreen.hadeshdrdepth),
-  // in the request that signals it; back to the maximum with the first modeset after it
-  {
-    const auto limits = connector->GetRangePropertyLimits("max bpc");
-    const HDRDepthStep step =
-        HDRDepthFor(m_hdrDepthChoice && limits.has_value(),
-                    settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDRDEPTH), outcome.Sent(),
-                    m_hdrDepthCapped, drm->ModesetPending(), limits ? limits->second : 0);
-    if (step.maxBpc && drm->AddProperty(connector, "max bpc", *step.maxBpc))
-    {
-      if (step.capped && !m_hdrDepthCapped)
-        CLog::Log(LOGINFO, "HDR output: the link is held at 8 bits for HDR, as the setting \"HDR "
-                           "output depth\" asks");
-      else if (!step.capped && m_hdrDepthCapped)
-        CLog::Log(LOGINFO, "HDR output: the link is no longer held at 8 bits (max bpc {})",
-                  *step.maxBpc);
-      m_hdrDepthCapped = step.capped;
-    }
-    else if (!step.maxBpc)
-      m_hdrDepthCapped = step.capped;
-  }
+  // Hades: the depth of the link for what this request leaves on the output (LinkDepth.h): HDR (8
+  // bits where the user chose that: videoscreen.hadeshdrdepth), an SDR picture of 8 bits or of
+  // more, or the GUI once the video goes. A lower one goes with the request that turns the HDR
+  // signalling on or off, or with the change of mode that waits for it, which set the head again
+  // anyway.
+  QueuePictureLinkDepth(videoPicture, outcome.Sent(), signalledBefore,
+                        m_queuedHdrMetadata.value_or(0) != 0);
 
   return outcome.Sent();
 }
 
-// Hades: "max bpc" at 8 where the choice of the depth of HDR is (an output of nvidia-drm with
-// NV_OUTPUT_BPC) when Kodi takes the output: what a session before left while it held HDR there
-// (Kodi stopped in the middle of a video). Nothing else in Kodi sets it to 8 outside native Dolby
-// Vision, whose leftovers CDVBridgeState::ClearLeftover() puts back: it is put back to the maximum
-// with the first modeset (HDRDepthFor()), as at the end of HDR.
-void CWinSystemGbm::TakeHDRDepthLeftover(CDRMConnector& connector)
+void CWinSystemGbm::QueuePictureLinkDepth(const VideoPicture* picture,
+                                          bool hdrSent,
+                                          bool signalledBefore,
+                                          bool signalledAfter)
 {
-  m_hdrDepthCapped = false;
-  if (!m_hdrDepthChoice)
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  if (!drm)
     return;
+  // (more than 8 bits: the picture, or the buffer it is drawn in; where a video of 10 bits is drawn
+  // in a buffer of 8, its link keeps the drivers' choice all the same, which loses nothing)
+  const bool deep = picture && (picture->colorBits > 8 || OutputBufferDeep());
+  QueueLinkDepth(LinkContentOfPicture(picture != nullptr, hdrSent, deep),
+                 HDRRequestSetsHead(signalledBefore, signalledAfter, !drm->SelectedModeOnOutput()),
+                 picture ? "with the output of the video" : "as the video goes");
+}
+
+// Hades: what Kodi does with the depth of the link of this output (LinkDepth.h), read when it takes
+// the output, as m_hdrDepthChoice is
+void CWinSystemGbm::ReadLinkDepthOutput(CDRMConnector& connector)
+{
+  m_linkDepth = {};
+  m_linkBpc.reset();
+  m_linkHeldForHdr = false;
+  m_linkNewOutput = true;
+  m_linkWaitTold = false;
+  m_linkNextContent.reset();
   const auto limits = connector.GetRangePropertyLimits("max bpc");
-  const auto value = connector.ReadPropertyValue("max bpc");
-  if (limits && value && *value == 8 && limits->second > 8)
+  if (!limits || limits->second < 8)
+    return;
+  std::string driver;
+  if (drmVersionPtr version = drmGetVersion(m_DRM->GetFileDescriptor()))
   {
-    m_hdrDepthCapped = true;
-    CLog::Log(LOGINFO, "HDR output: {} was left at 8 bits (max bpc) by a session before; it is put "
-                       "back to {} with the next change of mode",
-              connector.GetName(), limits->second);
+    if (version->name)
+      driver = version->name;
+    drmFreeVersion(version);
   }
+  const std::string type = connector.GetType();
+  if (m_hdrDepthChoice)
+  {
+    // nvidia-drm with NV_OUTPUT_BPC: an HDMI connector, or a dual-mode DisplayPort one that it
+    // drives as HDMI (read again with each request: QueueLinkDepth())
+    m_linkDepth.managed = true;
+    const auto dualMode = type == "DP" && connector.SupportsProperty(NVIDIA_DUAL_MODE::PROPERTY)
+                              ? connector.ReadPropertyValue(NVIDIA_DUAL_MODE::PROPERTY)
+                              : std::nullopt;
+    m_linkDepth.sdrAt8 = NVIDIA_DUAL_MODE::DrivenAsHdmi(type, dualMode);
+  }
+  else if ((driver == "i915" || driver == "xe") && type == "HDMI-A" && limits->first <= 8)
+  {
+    m_linkDepth.managed = true;
+    m_linkDepth.sdrAt8 = true;
+  }
+  m_linkDepth.maximum = limits->second;
+  const auto value = connector.ReadPropertyValue("max bpc");
+  if (!m_linkDepth.managed)
+    CLog::Log(LOGINFO, "Output depth: {} ({}): \"max bpc\" is left as the driver has it ({})",
+              connector.GetName(), driver.empty() ? "unknown driver" : driver,
+              value ? std::to_string(*value) : std::string("not readable"));
+  else
+    CLog::Log(LOGINFO,
+              "Output depth: {} ({}): Kodi sets \"max bpc\" for what it shows: {}; HDR, and SDR of "
+              "more than 8 bits, at the depth the driver takes ({}); it has {} now",
+              connector.GetName(), driver.empty() ? "unknown driver" : driver,
+              m_linkDepth.sdrAt8 ? "SDR of 8 bits at 8 bits, as Windows sends it"
+                                 : "SDR at the depth the driver takes (no HDMI link)",
+              m_linkDepth.maximum,
+              value ? std::to_string(*value) : std::string("nothing readable"));
+}
+
+LinkContent CWinSystemGbm::CurrentLinkContent() const
+{
+  if (m_queuedHdrMetadata.value_or(0) != 0)
+    return LinkContent::HDR;
+  return OutputBufferDeep() ? LinkContent::SDR_DEEP : LinkContent::SDR;
+}
+
+void CWinSystemGbm::QueueLinkDepth(LinkContent content,
+                                   bool setsHead,
+                                   const char* with,
+                                   bool transportEnds)
+{
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
+  if (!connector || !m_linkDepth.managed)
+    return;
+  // (native Dolby Vision stages the depth of its transport with each frame, and puts back the one
+  // it found: the renderer of its video that goes, SetHDR(nullptr), does not change it meanwhile)
+  if (NativeDVOutputInUse() && !transportEnds)
+    return;
+  // (the first commit on an output sets its head again: the one at Kodi's start, or after a move)
+  setsHead = setsHead || std::exchange(m_linkNewOutput, false);
+  // (a dual-mode DisplayPort connector of nvidia-drm is driven as HDMI or as DisplayPort by what is
+  // plugged into it)
+  if (m_hdrDepthChoice && connector->GetType() == "DP")
+  {
+    const auto dualMode = connector->SupportsProperty(NVIDIA_DUAL_MODE::PROPERTY)
+                              ? connector->ReadPropertyValue(NVIDIA_DUAL_MODE::PROPERTY)
+                              : std::nullopt;
+    m_linkDepth.sdrAt8 = NVIDIA_DUAL_MODE::DrivenAsHdmi("DP", dualMode);
+  }
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  const int hdrSetting = m_hdrDepthChoice && settings
+                             ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDRDEPTH)
+                             : 0;
+  const uint64_t current =
+      drm->RequestValue(connector, "max bpc")
+          .value_or(connector->GetPropertyValue("max bpc").value_or(m_linkDepth.maximum));
+  const LinkDepthStep step = LinkDepthFor(m_linkDepth, content, hdrSetting, current, setsHead);
+  const char* const what = content == LinkContent::HDR  ? "HDR"
+                           : content == LinkContent::DV ? "native Dolby Vision"
+                                                        : "SDR";
+  if (step.waits)
+  {
+    if (!std::exchange(m_linkWaitTold, true))
+      CLog::Log(LOGINFO,
+                "Output depth: {} would go out at 8 bits on {}; the link keeps its depth (\"max "
+                "bpc\" {}) until the next change of mode or of the HDR signalling, so that this "
+                "commit does not set the display up again",
+                what, connector->GetName(), current);
+    return;
+  }
+  bool heldAt8 = LinkHeldAt8(current);
+  if (step.maxBpc)
+  {
+    if (!drm->AddProperty(connector, "max bpc", *step.maxBpc))
+    {
+      CLog::Log(LOGWARNING,
+                "Output depth: \"max bpc\" {} could not be added to the request on {}: the link "
+                "keeps its depth ({})",
+                *step.maxBpc, connector->GetName(), current);
+      return;
+    }
+    m_linkBpc = *step.maxBpc;
+    m_linkWaitTold = false;
+    heldAt8 = LinkHeldAt8(*step.maxBpc);
+    if (step.raises)
+      drm->AllowModeset();
+    if (content == LinkContent::HDR && hdrSetting == 8)
+      CLog::Log(LOGINFO, "HDR output: the link is held at 8 bits for HDR, as the setting \"HDR "
+                         "output depth\" asks");
+    else if (heldAt8)
+      CLog::Log(LOGINFO,
+                "Output depth: {} goes out at 8 bits on {} (\"max bpc\" 8, it had {}) {}: {}; the "
+                "kernel log says how the link goes",
+                what, connector->GetName(), current, with,
+                content == LinkContent::DV
+                    ? "the depth of the transport of native Dolby Vision, which sets it itself"
+                    : "its picture has 8 bits per component, which go out as they are, as Windows "
+                      "sends SDR");
+    else
+      CLog::Log(
+          LOGINFO,
+          "Output depth: {} goes out on {} at the depth the driver takes for the display and "
+          "the mode (\"max bpc\" {}, it had {}) {}{}{}; the kernel log says how the link goes",
+          what, connector->GetName(), *step.maxBpc, current, with,
+          content == LinkContent::SDR_DEEP ? ": the picture has more than 8 bits per component"
+                                           : "",
+          step.raises ? ", which makes this commit a modeset" : "");
+  }
+  m_linkHeldForHdr = content == LinkContent::HDR && hdrSetting == 8 && heldAt8;
 }
 
 void CWinSystemGbm::RequeueOutputProperties()
@@ -3666,9 +3813,11 @@ void CWinSystemGbm::RequeueOutputProperties()
   // (Hades: ... and with HDR metadata, what SetHDR() takes away with them)
   if (m_queuedHdrMetadata && *m_queuedHdrMetadata)
     DropEndedStereoInfoFrame();
-  // (Hades: ... and the depth that it holds HDR at, HDRDepthFor())
-  if (m_hdrDepthCapped && m_queuedHdrMetadata && *m_queuedHdrMetadata)
-    drm->AddProperty(connector, "max bpc", 8);
+  // (Hades: ... and the depth of the link that Kodi asked for last, LinkDepth.h. Not while native
+  // Dolby Vision has the output: its transport stages its own with each frame, and its end puts the
+  // depth after it, QueueLinkDepth().)
+  if (m_linkBpc && !NativeDVOutputInUse())
+    drm->AddProperty(connector, "max bpc", *m_linkBpc);
   drm->AllowModeset();
 }
 

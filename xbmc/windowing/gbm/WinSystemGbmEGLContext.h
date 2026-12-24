@@ -40,6 +40,9 @@ public:
   int GetBufferAge() override { return m_eglContext.GetBufferAge(); }
   int GetOutputBitDepth() const override { return m_eglContext.GetConfigAttrib(EGL_RED_SIZE); }
   bool HasFloatOutput() const override;
+  //! Hades: the window's buffer has more than 8 bits per component (the depth of the link,
+  //! LinkDepth.h)
+  bool OutputBufferDeep() const override;
   bool SupportsFloatOutput() const override { return m_floatOutputSupported; }
   //! \brief A new video starts (any thread): a half-float output that failed in the last one
   //! is tried again with it
