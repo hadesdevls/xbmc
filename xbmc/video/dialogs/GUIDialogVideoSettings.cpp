@@ -669,7 +669,8 @@ void CGUIDialogVideoSettings::AddPictureProfile(const std::shared_ptr<CSettingGr
   const auto appPlayer = components.GetComponent<CApplicationPlayer>();
   if (!group || !appPlayer || !appPlayer->IsPlayingVideo())
     return;
-  m_pictureProfiles = KODI::SETTINGS::PROFILES::ChoicesInUse(m_pictureProfile);
+  m_pictureProfiles =
+      KODI::SETTINGS::PROFILES::ChoicesInUse(m_pictureProfile, m_pictureProfileGeneration);
   if (m_pictureProfiles.empty())
     return;
 
@@ -700,10 +701,12 @@ void CGUIDialogVideoSettings::ChoosePictureProfile(int value)
     chosen = m_pictureProfiles[static_cast<size_t>(value)];
   else if (value != PROFILE_AUTOMATIC)
     return;
+  if (!KODI::SETTINGS::PROFILES::ChooseForFile(chosen, m_pictureProfileGeneration))
+  {
+    Close();
+    return;
+  }
   m_pictureProfile = value;
-  // kept for the file, and the video that plays decided again with it: what is read for each picture
-  // takes it from the next one, and what native Dolby Vision output read when it started is read again
-  KODI::SETTINGS::PROFILES::ChooseForFile(chosen);
   DVBRIDGE::PictureProfileChanged();
 }
 

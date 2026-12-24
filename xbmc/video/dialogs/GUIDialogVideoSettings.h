@@ -15,6 +15,7 @@
 #include "settings/HadesProfiles.h"
 #endif
 
+#include <cstdint>
 #include <string>
 #include <utility>
 #include <vector>
@@ -106,5 +107,6 @@ private:
   int m_pictureProfile = -1; //!< Hades: the picture profile chosen (-1 automatic, -2 none, or its place)
 #ifdef HAVE_DVBRIDGE
   std::vector<KODI::SETTINGS::PROFILES::Chosen> m_pictureProfiles;
+  uint64_t m_pictureProfileGeneration{0};
 #endif
 };

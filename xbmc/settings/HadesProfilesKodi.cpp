@@ -69,7 +69,7 @@ KODI::FILMMEMORY::CFilmChoiceFile<CChosenMemory> g_chosenMemory{"hades-picture-p
 std::string g_fileKey;
 std::shared_ptr<const std::string> g_fileDirectory;
 std::optional<Chosen> g_chosen;
-unsigned int g_chosenGeneration = 0; //!< counts what is chosen by hand (DecideFor() takes the last)
+uint64_t g_chosenGeneration = 0; //!< counts what is chosen by hand (DecideFor() takes the last)
 bool g_fileDecided = false; //!< a video of the file that plays was decided (g_kept[0] is of it)
 
 std::string ChosenText(const std::optional<Chosen>& chosen)
@@ -132,7 +132,9 @@ std::vector<Profile> Saved(const CSettings& settings, std::string* why)
 }
 } // namespace
 
-void DecideFor(unsigned int video, const Facts& facts)
+static void DecideProfile(unsigned int video,
+                          const Facts& facts,
+                          std::optional<uint64_t> expectedChoice)
 {
   const auto directory = CSpecialProtocol::ProfileDirectory();
   const auto settings = SettingsNow();
@@ -148,10 +150,13 @@ void DecideFor(unsigned int video, const Facts& facts)
   {
     // the profile chosen by hand for the file that plays, if any (FileOpened(), ChooseForFile())
     std::optional<Chosen> chosen;
-    unsigned int generation = 0;
+    uint64_t generation = 0;
     {
       std::unique_lock lock(g_lock);
       if (g_fileDirectory && g_fileDirectory != directory)
+        return;
+      // A delayed menu update must not reuse the previous film's facts for the next film.
+      if (expectedChoice && *expectedChoice != g_chosenGeneration)
         return;
       chosen = g_chosen;
       generation = g_chosenGeneration;
@@ -188,6 +193,11 @@ void DecideFor(unsigned int video, const Facts& facts)
     CLog::Log(LOGINFO, "{}", LogLine(facts, *decision));
 }
 
+void DecideFor(unsigned int video, const Facts& facts)
+{
+  DecideProfile(video, facts, std::nullopt);
+}
+
 void FileOpened(const std::string& path, const std::shared_ptr<const std::string>& directory)
 {
   const std::string key = path.empty() ? std::string{}
@@ -212,13 +222,14 @@ void FileOpened(const std::string& path, const std::shared_ptr<const std::string
               ChosenText(chosen));
 }
 
-std::optional<Chosen> ChosenForFile()
+std::optional<Chosen> ChosenForFile(uint64_t& generation)
 {
   std::unique_lock lock(g_lock);
+  generation = g_chosenGeneration;
   return g_fileDirectory == CSpecialProtocol::ProfileDirectory() ? g_chosen : std::nullopt;
 }
 
-void ChooseForFile(const std::optional<Chosen>& chosen)
+bool ChooseForFile(const std::optional<Chosen>& chosen, uint64_t& generation)
 {
   unsigned int video = 0;
   Facts facts;
@@ -226,15 +237,15 @@ void ChooseForFile(const std::optional<Chosen>& chosen)
   {
     std::unique_lock memoryLock(g_memoryLock);
     if (!g_chosenMemory.Current())
-      return;
+      return false;
     std::string key;
     {
       std::unique_lock lock(g_lock);
-      if (g_fileKey.empty())
-        return;
+      if (g_fileKey.empty() || generation != g_chosenGeneration)
+        return false;
       key = g_fileKey;
       g_chosen = chosen;
-      ++g_chosenGeneration;
+      generation = ++g_chosenGeneration;
       // The first picture already uses the choice if the video has not started yet.
       if (g_fileDecided && g_kept[0].decision)
       {
@@ -254,15 +265,18 @@ void ChooseForFile(const std::optional<Chosen>& chosen)
             ChosenText(chosen));
   // the video that plays, decided again with it
   if (again)
-    DecideFor(video, facts);
+    DecideProfile(video, facts, generation);
+  std::unique_lock lock(g_lock);
+  return generation == g_chosenGeneration && g_fileDirectory == CSpecialProtocol::ProfileDirectory();
 }
 
-std::vector<Chosen> ChoicesInUse(int& current)
+std::vector<Chosen> ChoicesInUse(int& current, uint64_t& generation)
 {
+  const auto chosen = ChosenForFile(generation);
   const auto settings = SettingsNow();
   if (!settings || !settings->GetSetting(SETTING_ON) || !settings->GetBool(SETTING_ON))
     return {};
-  return ManualChoices(Saved(*settings, nullptr), ChosenForFile(), VariantOf, current);
+  return ManualChoices(Saved(*settings, nullptr), chosen, VariantOf, current);
 }
 
 std::shared_ptr<const Decision> DecisionOf(unsigned int video)

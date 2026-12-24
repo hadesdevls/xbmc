@@ -12,6 +12,7 @@
 #include "settings/PictureDefaults.h"
 #include "settings/lib/ISettingCallback.h"
 
+#include <cstdint>
 #include <limits>
 #include <memory>
 #include <optional>
@@ -48,18 +49,20 @@ void FileOpened(const std::string& path, const std::shared_ptr<const std::string
 /*!
  * \brief The profile chosen by hand for the file that plays (none: by the conditions of the profiles)
  */
-std::optional<Chosen> ChosenForFile();
+std::optional<Chosen> ChosenForFile(uint64_t& generation);
 
 /*!
  * \brief Chooses by hand for the file that plays (nothing: by the conditions of the profiles), keeps it
  *        for the file, and decides the video that plays again with it: what the window system reads for
  *        each picture takes it from the next one (DVBRIDGE::PictureProfileChanged() for what native
  *        Dolby Vision output reads when it starts)
+ * \param generation the revision shown in this dialog, advanced after an accepted edit
+ * \return false if the dialog no longer belongs to the active film and profile
  */
-void ChooseForFile(const std::optional<Chosen>& chosen);
+bool ChooseForFile(const std::optional<Chosen>& chosen, uint64_t& generation);
 
 //! The choices in display order and the selected row. Empty when profiles are off.
-std::vector<Chosen> ChoicesInUse(int& current);
+std::vector<Chosen> ChoicesInUse(int& current, uint64_t& generation);
 
 /*!
  * \brief Decides the profile of a video and says it in kodi.log (the video thread, with the first picture
