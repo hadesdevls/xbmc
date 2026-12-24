@@ -60,6 +60,7 @@
 #include "DVStartSignal.h"
 #include "DVStepDown.h"
 #include "cores/VideoPlayer/VideoRenderers/ChromaStepDown.h"
+#include "GPUClockRaise.h"
 #include "GpuDisjoint.h"
 #include "DVVerify.h"
 #include "HDR10Adapt.h"
@@ -780,6 +781,15 @@ public:
   //! the clock sync, half a period less (CMeasuredLatency::Later()). Nothing where nothing was
   //! measured. Told in the log once a video, and when it changes. Main thread.
   double MeasuredLatencyMs(bool clockSync);
+  /*!
+   * \brief Hades: the render manager chose a picture of a video that plays at its own speed: how
+   * many it skipped for it, and how many wait after it. Where the drawing does not keep up and the
+   * clock of the GPU is low, it is raised for that video if it helps (GPUPOWER::CClockRaise).
+   */
+  void VideoPictureChosen(int skipped, int waiting);
+  //! ... the queue was emptied (a seek), or the video ended
+  void VideoPicturesFlushed() { m_paceWindow.Restart(); }
+  void VideoPicturesEnded();
   //! The display latency that Kodi takes now, in ms (as CRenderManager::PrepareNextRender())
   double LagLatencyMs();
   //! Hades: the render manager configured a stream (newVideo) or flushed for a seek: what was
@@ -1172,6 +1182,10 @@ private:
   std::unique_ptr<GPUPOWER::CGPUPowerProfile> m_gpuPower;
   unsigned int m_gpuPowerSerial{0}; //!< the last converted picture told to it as drawn
 #ifdef HAVE_DVBRIDGE
+  //! Hades: how the pictures of the video keep up, second by second (VideoPictureChosen())
+  GPUPOWER::CPaceWindow m_paceWindow;
+  //! A window of the fidelity step-down, for the clock of the GPU
+  void GpuPowerPace(const CDVStepDown::Step& step);
   std::unique_ptr<CDVBridgeGLES> m_dvBridge;
   //! Hades: HDR10 measured as Dolby Vision (DVMeasurePicture(), DVMeasuredMetadata()): the
   //! measurement on the GPU and the decisions made of it, the epoch that tells the measurements of

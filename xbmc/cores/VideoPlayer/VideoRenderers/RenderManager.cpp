@@ -678,6 +678,13 @@ void CRenderManager::UnInit()
   m_overlays.UnInit();
   m_debugRenderer.Dispose();
 
+#ifdef HAVE_DVBRIDGE
+  // (Hades: the video ended: what was raised of the clock of the GPU for it goes back)
+  if (auto* const window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+          CServiceBroker::GetWinSystem()))
+    window->VideoPicturesEnded();
+#endif
+
   m_captureBlit.reset();
   m_stereoDepth.Release();
   m_overlays.SetMeasuredSubtitleDepth(std::nullopt);
@@ -747,6 +754,7 @@ bool CRenderManager::Flush(bool wait, bool saveBuffers)
               CServiceBroker::GetWinSystem()))
       {
         dvWindow->DVBridgeFlushed();
+        dvWindow->VideoPicturesFlushed();
         // (Hades: ... and a seek takes what was measured of the display latency until it, where
         // the picture changes anyway: CMeasuredLatency)
         dvWindow->VideoLatencyCommit(false);
@@ -2200,13 +2208,15 @@ void CRenderManager::PrepareNextRender()
   // Hades: when the player's clock calls for the frame chosen, by the steady clock, for the window
   // system to tell how long after it the frame was flipped (CPresentLag). Only while the clock runs
   // at the speed of the video: paused, or fast, there is no such time.
-  const auto chosen = [&](double pts)
+  const auto chosen = [&](double pts, int skipped)
   {
     const double speed = m_dvdClock.GetClockSpeed();
     if (isPaused || pts == DVD_NOPTS_VALUE || speed < 0.9 || speed > 1.1)
       return;
     if (auto* dvWindow = gbmWindow)
     {
+      // (Hades: how the pictures keep up, for the clock of the GPU: GPUPOWER::CPaceWindow)
+      dvWindow->VideoPictureChosen(skipped, static_cast<int>(m_queued.size()));
       const int64_t nowNs = std::chrono::duration_cast<std::chrono::nanoseconds>(
                                 std::chrono::steady_clock::now().time_since_epoch())
                                 .count();
@@ -2307,7 +2317,7 @@ void CRenderManager::PrepareNextRender()
     m_queued.pop_front();
     m_presentpts = m_Queue[idx].pts - m_displayLatency;
 #ifdef HAVE_DVBRIDGE
-    chosen(m_Queue[idx].pts);
+    chosen(m_Queue[idx].pts, m_QueueSkip - skippedBefore);
 #endif
     SeekFrameChosen(idx);
     m_presentevent.notifyAll();
@@ -2327,7 +2337,7 @@ void CRenderManager::PrepareNextRender()
     m_queued.pop_front();
     m_presentpts = m_Queue[m_presentsource].pts - m_displayLatency - frametime / 2;
 #ifdef HAVE_DVBRIDGE
-    chosen(m_Queue[m_presentsource].pts);
+    chosen(m_Queue[m_presentsource].pts, 0);
 #endif
     SeekFrameChosen(m_presentsource);
     m_presentevent.notifyAll();

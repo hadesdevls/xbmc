@@ -332,6 +332,7 @@ constexpr std::string_view HADES_RESET[] = {
     "videoscreen.hadeschromaedges",
     "videoscreen.hadessharpness",
     "videoplayer.hadesfilmfields",
+    "videoplayer.hadesgpuclock",
     "videoplayer.hades3dmvc",
     "videoplayer.hades3dmvcbase",
     // Player > Discs

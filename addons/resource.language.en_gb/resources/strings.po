@@ -34492,3 +34492,15 @@ msgstr ""
 msgctxt "#66930"
 msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
 msgstr ""
+
+#. Hades: label of setting "videoplayer.hadesgpuclock"
+#: system/settings/settings.xml
+msgctxt "#66950"
+msgid "Raise the clock of the graphics card when a video falls behind"
+msgstr ""
+
+#. Hades: help of setting "videoplayer.hadesgpuclock"
+#: system/settings/settings.xml
+msgctxt "#66951"
+msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
+msgstr ""

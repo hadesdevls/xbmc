@@ -109,13 +109,14 @@ public:
     return CDVStepDown::Chosen(m_forced, m_automatic, s.level);
   }
 
-  //! The GPU time of a new picture; a window that ends with it decides (the step for the log)
-  Step Timed(const Frame& frame, double ms, double periodMs)
+  //! The GPU time of a new picture; a window that ends with it decides (the step for the log).
+  //! hold: the clock of the GPU may still be raised (CDVStepDown::Measured())
+  Step Timed(const Frame& frame, double ms, double periodMs, bool hold = false)
   {
     if (!Measuring() || !frame.valid)
       return Step();
     return m_step.Measured(frame.format, frame.level, ms, periodMs, Pace::WAITING, false, true,
-                           frame.ladder);
+                           frame.ladder, hold);
   }
 
   //! The commit of this pass carries a new picture (frame), or none (a picture drawn again, or nothing rebuilt)

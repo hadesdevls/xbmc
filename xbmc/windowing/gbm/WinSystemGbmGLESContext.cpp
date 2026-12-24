@@ -435,6 +435,9 @@ bool CWinSystemGbmGLESContext::InitWindowSystem()
       {
         wanted.profile = component->GetAdvancedSettings()->m_videoDVGpuProfile;
         wanted.forceHigh = component->GetAdvancedSettings()->m_videoDVGpuForceHigh;
+        const auto settings = component->GetSettings();
+        wanted.raise = settings && settings->GetSetting(CSettings::SETTING_VIDEOPLAYER_HADESGPUCLOCK) &&
+                       settings->GetBool(CSettings::SETTING_VIDEOPLAYER_HADESGPUCLOCK);
       }
       return wanted;
     };
@@ -15863,9 +15866,11 @@ void CWinSystemGbmGLESContext::ConvTimerCollect()
     m_glGetQueryObjectui64vEXT(timer.end, GL_QUERY_RESULT_EXT, &finish);
     if (finish <= start)
       continue;
-    ConvStepReport(
-        m_convStep.Timed(timer.frame, static_cast<double>(finish - start) / 1e6, periodMs),
-        timer.frame.format);
+    // (Hades: a higher clock of the GPU first, where it may help: GPUPOWER::CClockRaise)
+    const auto step = m_convStep.Timed(timer.frame, static_cast<double>(finish - start) / 1e6,
+                                       periodMs, m_gpuPower && m_gpuPower->MayHelp());
+    GpuPowerPace(step);
+    ConvStepReport(step, timer.frame.format);
   }
 }
 
@@ -16397,10 +16402,14 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
       m_dvPath.Now()[timer.layered].Interrupted();
     // Hades: the fidelity step-down level of its format, where Kodi chooses it
     if (m_dvStepForced < 0 && m_dvStepAuto)
-      DVStepReport(m_dvStep.Now()[timer.layered].Measured(timer.load, timer.step, ms, periodMs,
-                                                          DVStepPace(), comparing, timer.direct,
-                                                          timer.ladder),
-                   timer.layered, timer.load);
+    {
+      // (Hades: a higher clock of the GPU first, where it may help: GPUPOWER::CClockRaise)
+      const auto step = m_dvStep.Now()[timer.layered].Measured(
+          timer.load, timer.step, ms, periodMs, DVStepPace(), comparing, timer.direct, timer.ladder,
+          m_gpuPower && m_gpuPower->MayHelp());
+      GpuPowerPace(step);
+      DVStepReport(step, timer.layered, timer.load);
+    }
   }
 }
 
@@ -16671,6 +16680,38 @@ const std::string& CWinSystemGbmGLESContext::LatencyMemory()
       m_latencyMemory = settings->GetString(CSettings::SETTING_VIDEOSCREEN_HADESLATENCY);
   }
   return m_latencyMemory;
+}
+
+void CWinSystemGbmGLESContext::VideoPictureChosen(int skipped, int waiting)
+{
+  if (!m_gpuPower)
+    return;
+  const double now =
+      std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
+  if (const auto report = m_paceWindow.Chosen(now, skipped, waiting))
+    m_gpuPower->Pace(*report);
+}
+
+void CWinSystemGbmGLESContext::VideoPicturesEnded()
+{
+  m_paceWindow.Restart();
+  if (m_gpuPower)
+    m_gpuPower->VideoEnded();
+}
+
+void CWinSystemGbmGLESContext::GpuPowerPace(const CDVStepDown::Step& step)
+{
+  // (only a window that ended has something to say)
+  if (!m_gpuPower || step.frames == 0)
+    return;
+  GPUPOWER::PaceReport report;
+  report.from = GPUPOWER::PaceReport::From::BRIDGE;
+  report.behind = step.behind;
+  report.lowers = step.held;
+  report.lowered = step.from > 0;
+  report.late = step.presented ? static_cast<double>(step.lost) / step.presented : 0.0;
+  report.gpuMs = step.averageMs;
+  m_gpuPower->Pace(report);
 }
 
 double CWinSystemGbmGLESContext::MeasuredLatencyMs(bool clockSync)

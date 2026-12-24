@@ -7838,3 +7838,11 @@ msgstr "Al apagarse, se enfría durante un rato antes de poder encenderse otra v
 msgctxt "#66930"
 msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
 msgstr "Lo que poca gente cambia: está desde el principio si tus ajustes están en el nivel Avanzado o Experto."
+
+msgctxt "#66950"
+msgid "Raise the clock of the graphics card when a video falls behind"
+msgstr "Subir el reloj de la tarjeta gráfica cuando un video se retrasa"
+
+msgctxt "#66951"
+msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
+msgstr "Solo para gráficas de AMD. Algunas, sobre todo las que forman parte del procesador, se quedan con el reloj bajo mientras se reproduce un video exigente, y se pierden imágenes. Cuando Hades lo mide, sube el reloj para ese video, comprueba que ayuda y lo deshace si no es así. El reloj vuelve a lo que era cuando el video termina o se pone en pausa. Las imágenes son las mismas; mientras tanto, el PC gasta más energía. Nada cambia para un video que se reproduce bien."

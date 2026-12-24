@@ -95,6 +95,12 @@ namespace GBM
  * keep up after all, it goes down again with that measurement, and the wait doubles. A format of
  * less work is a format of its own, at level 0 until it is found not to keep up.
  *
+ * Hades: the clock of the GPU before the fidelity. Where a higher clock may still make the frames
+ * keep up (GPUPOWER::CClockRaise, amdgpu alone), Measured() is told to hold: a format that would go
+ * down stays where it is, and the window says so (Step::held), for the clock to be raised. It goes
+ * down with the next window that is behind once nothing more is to be had from the clock, and after
+ * HOLD_WINDOWS of them whatever is said.
+ *
  * What is known stays from one video to the next, and Known() and Recall() keep it from one
  * session to the next for the same GPU, driver and build, as the ways of drawing are kept: the
  * frames of a format that a GPU cannot draw faithfully in time are drawn at the level found before
@@ -148,6 +154,8 @@ public:
     double estimateMs = 0; //!< FITS: what the level above would take now
     std::array<double, LEVELS> knownMs{}; //!< what each level of the format took (0: not known)
     unsigned int ladder = 1; //!< the levels that change anything for the format
+    bool behind = false; //!< the frames of the window did not keep up
+    bool held = false; //!< ... and the format would have gone down, but was told to hold
   };
 
   //! A ladder as the renderer gives it (bit n: level n draws another picture than the level of the
@@ -273,6 +281,7 @@ public:
    * \param ladder Hades: the levels that changed anything for it, as the renderer told them once it
    *        was drawn (dvbridge_render_step_levels()): it counts for that ladder of its format, and
    *        only at the level of that ladder. 0: the ladder its format's frames came with last
+   * \param hold Hades: a higher clock may still make the frames keep up: the format does not go down
    * \return when a window ends with it: a change of level of its format, or what it found
    */
   Step Measured(uint64_t format,
@@ -282,7 +291,8 @@ public:
                 Pace pace,
                 bool comparing,
                 bool direct,
-                unsigned int ladder = 0)
+                unsigned int ladder = 0,
+                bool hold = false)
   {
     if (format == 0 || !(ms > 0) || !std::isfinite(ms) || !(periodMs > 0) || !std::isfinite(periodMs))
       return Step();
@@ -341,7 +351,7 @@ public:
     w.over += ms > LOADED_WAITING * periodMs ? 1 : 0;
     if (++w.count < WINDOW)
       return Step();
-    return Decide(f);
+    return Decide(f, hold);
   }
 
   /*!
@@ -531,6 +541,8 @@ private:
   //! when the level it went up to did not keep up, up to about an hour of film
   static constexpr unsigned int RELEASE_WAIT = 1440;
   static constexpr unsigned int RELEASE_MAX_WAIT = 64 * RELEASE_WAIT;
+  //! Hades: the windows in a row that a format is held at most (CClockRaise tries for 12 s, twice)
+  static constexpr unsigned int HOLD_WINDOWS = 16;
   //! the most that Known() writes for a time, in hundredths of a millisecond (a second)
   static constexpr uint64_t MAX_HUNDREDTHS = 100000;
 
@@ -565,6 +577,7 @@ private:
     Window window;
     unsigned int skip = CHANGE_SKIP; //!< its next measured frames that are left out
     unsigned int behind = 0; //!< windows in a row that were behind, at its level
+    unsigned int held = 0; //!< Hades: ... of those, the ones that it was held for
     //! no level keeps up, at the refresh period and pace of then: it is at the fastest
     bool exhausted = false;
     double exhaustedPeriodMs = 0;
@@ -715,7 +728,7 @@ private:
   }
 
   //! A window of the format has ended
-  Step Decide(Format& f)
+  Step Decide(Format& f, bool hold)
   {
     const Window w = f.window;
     f.window = Window();
@@ -771,6 +784,7 @@ private:
         (!SamePeriod(f.exhaustedPeriodMs, w.periodMs) || f.exhaustedPace != w.pace))
       f.exhausted = false;
 
+    step.behind = behind;
     if (behind)
     {
       // Frame ahead can still be had: it comes first. (Frames that keep up the way that waits can
@@ -780,6 +794,15 @@ private:
       // One window that is behind could have been slow for another reason
       if (!beyond && ++f.behind < 2)
         return step;
+      // Hades: a higher clock first (the next window that is behind is enough, once it is known)
+      if (hold && f.held < HOLD_WINDOWS)
+      {
+        ++f.held;
+        f.behind = 1;
+        step.held = true;
+        return step;
+      }
+      f.held = 0;
       f.behind = 0;
       // A level it went up to that does not keep up after all: it waits longer before it goes up
       // again
@@ -808,6 +831,7 @@ private:
     }
 
     f.behind = 0;
+    f.held = 0;
     if (!known)
       return step;
     // it keeps up here

@@ -172,6 +172,8 @@ public:
       "videoplayer.hadesmeasuredlatency";
   //! Hades: films in the fields of interlaced video are put back together (FieldCadence.h)
   static constexpr auto SETTING_VIDEOPLAYER_HADESFILMFIELDS = "videoplayer.hadesfilmfields";
+  //! Hades: the clock of an AMD GPU raised for a video that does not keep up (GPUPOWER::CClockRaise)
+  static constexpr auto SETTING_VIDEOPLAYER_HADESGPUCLOCK = "videoplayer.hadesgpuclock";
   static constexpr auto SETTING_VIDEOPLAYER_CONVERTDOVI = "videoplayer.convertdovi";
   static constexpr auto SETTING_VIDEOPLAYER_ALLOWEDHDRFORMATS = "videoplayer.allowedhdrformats";
   static constexpr auto SETTING_VIDEOPLAYER_DOVIZEROLEVEL5 = "videoplayer.dovizerolevel5";

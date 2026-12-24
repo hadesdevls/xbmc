@@ -441,6 +441,12 @@
           <default>true</default>
           <control type="toggle" />
         </setting>
+        <!-- Hades: only for an AMD GPU, and only for a video that does not keep up (GPUClockRaise.h) -->
+        <setting id="videoplayer.hadesgpuclock" type="boolean" label="66950" help="66951">
+          <level>2</level>
+          <default>true</default>
+          <control type="toggle" />
+        </setting>
         <setting id="videoplayer.usesuperresolution" type="boolean" label="13417" help="39194">
           <requirement>HAS_DX</requirement>
           <dependencies>
