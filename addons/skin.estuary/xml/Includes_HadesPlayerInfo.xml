@@ -1,128 +1,263 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Hades: the parts of the overview page of the player information (DialogPlayerProcessInfo.xml).
+<!-- Hades: the parts of the pages of the player information (DialogPlayerProcessInfo.xml), key O.
      Coordinates are those of Estuary's 1920x1080 skin, which Kodi scales to the GUI resolution.
-     A column is a vertical grouplist of these, 590 wide: a hidden part takes no room. What a row
-     is named goes in the smaller grey font, its value in the larger white one. -->
+     The panel is static and opaque: nothing in it fades or moves while it is open, and no value is
+     worked out here per frame (the sentence, the badges, the table of the levels and the speakers are
+     decided by the window system and given as properties, hades.* of the Home window). A name is in
+     the smaller grey font, its value in the larger white one; a value that just changed is drawn
+     again over itself in the lighter blue while hades.f.<key> is 1 (Flash rows).
+     The colours are written out because the panel must not be translucent over bright HDR video. -->
 <includes>
-	<!-- The heading of a section of a column; top: the room above it -->
-	<include name="HadesInfoHeading">
+	<!-- The heading of a column: what it is in small capitals, and its name under it -->
+	<include name="HadesPanelHeading">
+		<param name="kicker"></param>
 		<param name="label"></param>
 		<param name="visible">true</param>
-		<param name="top">0</param>
+		<param name="width">530</param>
 		<definition>
 			<control type="group">
-				<top>$PARAM[top]</top>
-				<width>590</width>
-				<height>46</height>
+				<width>$PARAM[width]</width>
+				<height>76</height>
 				<visible>$PARAM[visible]</visible>
 				<control type="label">
 					<left>0</left>
-					<top>4</top>
-					<width>590</width>
-					<height>34</height>
+					<top>0</top>
+					<width>$PARAM[width]</width>
+					<height>26</height>
 					<aligny>center</aligny>
-					<font>font25_title</font>
-					<textcolor>button_focus</textcolor>
-					<shadowcolor>black</shadowcolor>
-					<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
+					<font>font20_title</font>
+					<textcolor>FF8C99A5</textcolor>
+					<label>[UPPERCASE]$PARAM[kicker][/UPPERCASE]</label>
 				</control>
-				<control type="image">
+				<control type="label">
 					<left>0</left>
-					<top>40</top>
-					<width>590</width>
-					<height>1</height>
-					<texture colordiffuse="40FFFFFF">colors/white.png</texture>
+					<top>26</top>
+					<width>$PARAM[width]</width>
+					<height>40</height>
+					<aligny>center</aligny>
+					<font>font30_title</font>
+					<textcolor>FFEEF2F5</textcolor>
+					<label>$PARAM[label]</label>
 				</control>
 			</control>
 		</definition>
 	</include>
 	<!-- A row: what it is on the left, its value on the right -->
-	<include name="HadesInfoRow">
+	<include name="HadesPanelRow">
 		<param name="name"></param>
 		<param name="value"></param>
 		<param name="visible">true</param>
 		<param name="font">font12</param>
+		<param name="width">530</param>
+		<param name="namewidth">200</param>
+		<param name="valuewidth">330</param>
+		<param name="height">36</param>
 		<definition>
 			<control type="group">
-				<width>590</width>
-				<height>30</height>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
 				<visible>$PARAM[visible]</visible>
 				<control type="label">
 					<left>0</left>
 					<top>0</top>
-					<width>250</width>
-					<height>30</height>
+					<width>$PARAM[namewidth]</width>
+					<height>$PARAM[height]</height>
 					<aligny>center</aligny>
 					<font>font10</font>
-					<textcolor>grey</textcolor>
-					<shadowcolor>black</shadowcolor>
+					<textcolor>FF8C99A5</textcolor>
 					<label>$PARAM[name]</label>
 				</control>
 				<control type="label">
-					<left>250</left>
+					<left>$PARAM[namewidth]</left>
 					<top>0</top>
-					<width>340</width>
-					<height>30</height>
+					<width>$PARAM[valuewidth]</width>
+					<height>$PARAM[height]</height>
 					<align>right</align>
 					<aligny>center</aligny>
 					<font>$PARAM[font]</font>
-					<textcolor>white</textcolor>
-					<shadowcolor>black</shadowcolor>
+					<textcolor>FFEEF2F5</textcolor>
 					<label>$PARAM[value]</label>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<bottom>0</bottom>
+					<width>$PARAM[width]</width>
+					<height>1</height>
+					<texture colordiffuse="FF1B2227">colors/white.png</texture>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- The same, and the value is drawn again in the lighter blue while hades.f.<flash> is 1 (the value
+	     changed a moment ago) -->
+	<include name="HadesPanelRowFlash">
+		<param name="name"></param>
+		<param name="value"></param>
+		<param name="visible">true</param>
+		<param name="font">font12</param>
+		<param name="width">530</param>
+		<param name="namewidth">200</param>
+		<param name="valuewidth">330</param>
+		<param name="height">36</param>
+		<param name="flash"></param>
+		<definition>
+			<control type="group">
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
+				<visible>$PARAM[visible]</visible>
+				<control type="label">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[namewidth]</width>
+					<height>$PARAM[height]</height>
+					<aligny>center</aligny>
+					<font>font10</font>
+					<textcolor>FF8C99A5</textcolor>
+					<label>$PARAM[name]</label>
+				</control>
+				<control type="label">
+					<left>$PARAM[namewidth]</left>
+					<top>0</top>
+					<width>$PARAM[valuewidth]</width>
+					<height>$PARAM[height]</height>
+					<align>right</align>
+					<aligny>center</aligny>
+					<font>$PARAM[font]</font>
+					<textcolor>FFEEF2F5</textcolor>
+					<label>$PARAM[value]</label>
+					<visible>!String.IsEqual(Window(Home).Property(hades.f.$PARAM[flash]),1)</visible>
+				</control>
+				<control type="label">
+					<left>$PARAM[namewidth]</left>
+					<top>0</top>
+					<width>$PARAM[valuewidth]</width>
+					<height>$PARAM[height]</height>
+					<align>right</align>
+					<aligny>center</aligny>
+					<font>$PARAM[font]</font>
+					<textcolor>FF5FC6E2</textcolor>
+					<label>$PARAM[value]</label>
+					<visible>String.IsEqual(Window(Home).Property(hades.f.$PARAM[flash]),1)</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<bottom>0</bottom>
+					<width>$PARAM[width]</width>
+					<height>1</height>
+					<texture colordiffuse="FF1B2227">colors/white.png</texture>
 				</control>
 			</control>
 		</definition>
 	</include>
 	<!-- A row for a long value: what it is, and under it its value across the column -->
-	<include name="HadesInfoRowWide">
+	<include name="HadesPanelRowWide">
 		<param name="name"></param>
 		<param name="value"></param>
 		<param name="visible">true</param>
+		<param name="font">font12</param>
+		<param name="width">530</param>
 		<definition>
 			<control type="group">
-				<width>590</width>
-				<height>58</height>
+				<width>$PARAM[width]</width>
+				<height>66</height>
 				<visible>$PARAM[visible]</visible>
 				<control type="label">
 					<left>0</left>
 					<top>0</top>
-					<width>590</width>
-					<height>28</height>
+					<width>$PARAM[width]</width>
+					<height>30</height>
 					<aligny>center</aligny>
 					<font>font10</font>
-					<textcolor>grey</textcolor>
-					<shadowcolor>black</shadowcolor>
+					<textcolor>FF8C99A5</textcolor>
 					<label>$PARAM[name]</label>
 				</control>
 				<control type="label">
 					<left>0</left>
-					<top>26</top>
-					<width>590</width>
-					<height>30</height>
+					<top>28</top>
+					<width>$PARAM[width]</width>
+					<height>36</height>
 					<align>right</align>
 					<aligny>center</aligny>
-					<font>font12</font>
-					<textcolor>white</textcolor>
-					<shadowcolor>black</shadowcolor>
+					<font>$PARAM[font]</font>
+					<textcolor>FFEEF2F5</textcolor>
 					<label>$PARAM[value]</label>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<bottom>0</bottom>
+					<width>$PARAM[width]</width>
+					<height>1</height>
+					<texture colordiffuse="FF1B2227">colors/white.png</texture>
 				</control>
 			</control>
 		</definition>
 	</include>
 	<!-- A line across a column, for a note -->
-	<include name="HadesInfoNote">
+	<include name="HadesPanelNote">
 		<param name="label"></param>
 		<param name="visible">true</param>
+		<param name="width">530</param>
 		<definition>
 			<control type="label">
-				<width>590</width>
-				<height>30</height>
+				<width>$PARAM[width]</width>
+				<height>36</height>
 				<aligny>center</aligny>
-				<font>font12</font>
-				<textcolor>grey</textcolor>
-				<shadowcolor>black</shadowcolor>
+				<font>font10</font>
+				<textcolor>FF8C99A5</textcolor>
 				<label>$PARAM[label]</label>
 				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
+	<!-- One speaker of the layout of the sound: lit while hades.audio.spk (";FL;FR;...;") names it, and
+	     drawn dim while it does not; "dim" false draws nothing for a speaker that is not lit (the ones
+	     that few layouts have) -->
+	<include name="HadesSpeaker">
+		<param name="x">0</param>
+		<param name="y">0</param>
+		<param name="id"></param>
+		<param name="label"></param>
+		<param name="dim">true</param>
+		<definition>
+			<control type="group">
+				<left>$PARAM[x]</left>
+				<top>$PARAM[y]</top>
+				<width>72</width>
+				<height>48</height>
+				<control type="group">
+					<visible>String.Contains(Window(Home).Property(hades.audio.spk),;$PARAM[id];)</visible>
+					<control type="image">
+						<width>72</width>
+						<height>48</height>
+						<texture colordiffuse="FF12A0C7">colors/white.png</texture>
+					</control>
+					<control type="label">
+						<width>72</width>
+						<height>48</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF061015</textcolor>
+						<label>$PARAM[label]</label>
+					</control>
+				</control>
+				<control type="group">
+					<visible>$PARAM[dim] + !String.Contains(Window(Home).Property(hades.audio.spk),;$PARAM[id];)</visible>
+					<control type="image">
+						<width>72</width>
+						<height>48</height>
+						<texture colordiffuse="FF222A30">colors/white.png</texture>
+					</control>
+					<control type="label">
+						<width>72</width>
+						<height>48</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF5B6875</textcolor>
+						<label>$PARAM[label]</label>
+					</control>
+				</control>
 			</control>
 		</definition>
 	</include>
