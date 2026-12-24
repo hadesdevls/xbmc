@@ -15,6 +15,7 @@
 #include "cores/VideoPlayer/VideoRenderers/FrameBufferObject.h"
 #include "rendering/gles/RenderSystemGLES.h"
 #include "utils/EGLUtils.h"
+#include "utils/PlayerInfoPublishing.h"
 
 #include <array>
 #include <atomic>
@@ -629,11 +630,16 @@ private:
   int m_compositeWhiteFailed{0};
   //! Hades: publish what the display and the audio output are sent, and the load of the
   //! system, as hades.out.*, hades.audio.*, hades.video.* and hades.sys.* properties of the Home
-  //! window, for the overview page of the player information. Only while that dialog is visible
-  //! (nothing else reads them), at most twice a second, and every one empty once it closes, so
-  //! that it never shows what was true at an earlier moment.
+  //! window, for the overview page of the player information. Only while that dialog is visible,
+  //! or while "Check this setup" of the LibreELEC settings plays one of its clips (nothing else
+  //! reads them), at most twice a second, and every one empty once neither reads them, so that
+  //! they never show what was true at an earlier moment.
   void PublishPlayerInfo();
-  bool m_playerInfoShown{false};
+  bool m_playerInfoShown{false}; //!< the values are published (the page, or the check)
+  bool m_playerInfoPage{false}; //!< the page itself is shown (what changes on it is lit)
+  //! Hades: whether "Check this setup" plays one of its clips (the property of the Home window that
+  //! it sets, KODI::UTILS::PLAYERINFO::CHECK_RUNNING_PROPERTY), looked at twice a second at most
+  KODI::UTILS::PLAYERINFO::CPolledFlag m_checkRunning;
   std::chrono::steady_clock::time_point m_playerInfoTime{};
   std::map<std::string, std::string> m_playerInfoPublished;
   //! Hades: the values of the player information that changed a moment ago (lit for 750 ms of the
