@@ -183,8 +183,11 @@ bool CGUIWindowHome::OnMessage(CGUIMessage& message)
 {
   switch ( message.GetMessage() )
   {
-  case GUI_MSG_WINDOW_INIT:
   case GUI_MSG_FOCUSED:
+    if (m_sourcePosition && message.GetSenderId() == GetID())
+      m_sourceFocus = 0; // The user moved before the scheduled focus change.
+    [[fallthrough]];
+  case GUI_MSG_WINDOW_INIT:
     if (m_sourceReturn || !m_restoreItem.empty())
       SourceMessage(message);
     break;

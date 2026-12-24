@@ -60,6 +60,7 @@ private:
   void ClearSources(int nextWindowID = WINDOW_INVALID);
   void ShowSource(size_t position, bool focus, const SourceReturn* back = nullptr);
   void RestoreSourceItem();
+  bool DeferDefaultFocus(int previousControl) override;
   bool CurrentSource() const;
   void DetachSource();
 

@@ -225,6 +225,9 @@ public:
 
   virtual void OnDeinitWindow(int nextWindowID);
 protected:
+  //! Let a window finish a pending focus transfer when the old control disappears.
+  virtual bool DeferDefaultFocus(int /*previousControl*/) { return false; }
+
   EVENT_RESULT OnMouseEvent(const CPoint& point, const KODI::MOUSE::CMouseEvent& event) override;
 
   /*!

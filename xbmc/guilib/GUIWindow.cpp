@@ -426,7 +426,7 @@ void CGUIWindow::DoProcess(unsigned int currentTime, CDirtyRegionList &dirtyregi
     // and fallback to default control if not
     CGUIControl* focusedControl = GetFocusedControl();
     if (focusedControl && !focusedControl->CanFocus() &&
-        focusedControl->GetID() != m_defaultControl)
+        focusedControl->GetID() != m_defaultControl && !DeferDefaultFocus(focusedControl->GetID()))
       SET_CONTROL_FOCUS(m_defaultControl, 0);
   }
 }

@@ -596,6 +596,14 @@ void CGUIWindowHome::RestoreSourceItem()
   OnMessage(focus);
 }
 
+bool CGUIWindowHome::DeferDefaultFocus(int previousControl)
+{
+  // Visiting the menu during a row change queues its onfocus action,
+  // which would clear the new section after FrameMove selects it.
+  return m_sourcePosition &&
+         (m_sourceFocus || (previousControl == ID_ROW && GetFirstFocusableControl(ID_SOURCE)));
+}
+
 void CGUIWindowHome::FrameMove()
 {
   if (m_sourcePosition && !CurrentSource())
