@@ -55,6 +55,8 @@ struct dvbridge_renderer {
     pl_tex hdr10[2];
     int hdr10_shown;
     bool hdr10_ready, hdr10_whole;
+    /* Hades: the pictures are kept as 10-bit codes (dvbridge_render_hdr10_store()) */
+    bool hdr10_codes;
     /* Hades: its mapping to the display (dvbridge_render_hdr10_mapping()); off when calloc'd */
     struct dvbridge_hdr10_mapping hdr10_mapping;
     struct dvbridge_context *context;
@@ -1286,15 +1288,33 @@ bool dvbridge_render_packed(struct dvbridge_renderer *r, const struct pl_frame *
 
 /* Hades: the picture stays within [0, 1]: a floating-point target does not clamp what is
  * written to it. */
+/* Hades: a picture kept as 10-bit codes (dvbridge_render_hdr10_store()) is quantized at the end of
+ * the output hook as the copy does it (COPY_FRAGMENT, dvbridge_gl_pack.c): the level nearest the
+ * value, written 1/256 of a step above it so that a texture that rounds and one that cuts off store
+ * that level; the copy reads it back and writes the same level. The same arithmetic, on a uniform
+ * as there. */
+#define QUANTIZE_CODES "color.rgb = (floor(color.rgb * dvbridge_levels + 0.5) + 0.00390625) / dvbridge_levels;\n"
+
+struct picture_clamp {
+    bool called;
+    bool codes;   /* quantized to the codes of 10 bits */
+    float levels; /* 1023 */
+};
+
 static struct pl_hook_res clamp_picture(void *priv, const struct pl_hook_params *p)
 {
-    bool *called = priv;
-    static const struct pl_custom_shader shader = {
+    struct picture_clamp *c = priv;
+    struct pl_shader_var var = {.var = pl_var_float("dvbridge_levels"), .data = &c->levels,
+                                .dynamic = true};
+    const struct pl_custom_shader shader = {
         .input = PL_SHADER_SIG_COLOR, .output = PL_SHADER_SIG_COLOR,
-        .body = "color = clamp(color, 0.0, 1.0);",
-        .description = "DV picture within the range of an HDR10 output"};
-    *called = p->stage == PL_HOOK_OUTPUT && pl_shader_custom(p->sh, &shader);
-    return (struct pl_hook_res){.failed = !*called, .output = PL_HOOK_SIG_NONE};
+        .body = c->codes ? "color = clamp(color, 0.0, 1.0);\n" QUANTIZE_CODES
+                         : "color = clamp(color, 0.0, 1.0);",
+        .variables = &var, .num_variables = c->codes ? 1 : 0,
+        .description = c->codes ? "DV picture within the range of an HDR10 output, as 10-bit codes"
+                                : "DV picture within the range of an HDR10 output"};
+    c->called = p->stage == PL_HOOK_OUTPUT && pl_shader_custom(p->sh, &shader);
+    return (struct pl_hook_res){.failed = !c->called, .output = PL_HOOK_SIG_NONE};
 }
 
 /* Hades: the same, and no channel above the peak of the display that the picture is mapped to
@@ -1305,19 +1325,26 @@ static struct pl_hook_res clamp_picture(void *priv, const struct pl_hook_params 
 struct display_clamp {
     bool called;
     float peak; /* in PQ */
+    bool codes; /* Hades: quantized to the codes of 10 bits (clamp_picture()) */
+    float levels;
 };
 
 static struct pl_hook_res clamp_to_display(void *priv, const struct pl_hook_params *p)
 {
     struct display_clamp *c = priv;
-    struct pl_shader_var var = {.var = pl_var_float("dvbridge_peak"), .data = &c->peak,
-                                .dynamic = true};
+    struct pl_shader_var vars[] = {
+        {.var = pl_var_float("dvbridge_peak"), .data = &c->peak, .dynamic = true},
+        {.var = pl_var_float("dvbridge_levels"), .data = &c->levels, .dynamic = true}};
     const struct pl_custom_shader shader = {
         .input = PL_SHADER_SIG_COLOR, .output = PL_SHADER_SIG_COLOR,
-        .body = "color = clamp(color, 0.0, 1.0);\n"
-                "color.rgb = min(color.rgb, vec3(dvbridge_peak));",
-        .variables = &var, .num_variables = 1,
-        .description = "DV picture within the peak of the display it is mapped to"};
+        .body = c->codes ? "color = clamp(color, 0.0, 1.0);\n"
+                           "color.rgb = min(color.rgb, vec3(dvbridge_peak));\n" QUANTIZE_CODES
+                         : "color = clamp(color, 0.0, 1.0);\n"
+                           "color.rgb = min(color.rgb, vec3(dvbridge_peak));",
+        .variables = vars, .num_variables = c->codes ? 2 : 1,
+        .description = c->codes ? "DV picture within the peak of the display it is mapped to, as "
+                                  "10-bit codes"
+                                : "DV picture within the peak of the display it is mapped to"};
     c->called = p->stage == PL_HOOK_OUTPUT && pl_shader_custom(p->sh, &shader);
     return (struct pl_hook_res){.failed = !c->called, .output = PL_HOOK_SIG_NONE};
 }
@@ -1515,10 +1542,36 @@ bool dvbridge_render_gamut_table(const struct dvbridge_renderer *r, struct dvbri
     return true;
 }
 
-/* Hades: a texture of the picture for output as HDR10, of that size (made again when it is of another) */
+/* Hades: the format of a picture kept as 10-bit codes (dvbridge_render_hdr10_store()), or NULL */
+static pl_fmt hdr10_codes_format(pl_gpu gpu)
+{
+    pl_fmt fmt = pl_find_named_fmt(gpu, "rgb10a2");
+    const enum pl_fmt_caps caps = PL_FMT_CAP_RENDERABLE | PL_FMT_CAP_SAMPLEABLE;
+    return fmt && fmt->type == PL_FMT_UNORM && fmt->num_components == 4 &&
+                   fmt->component_depth[0] == 10 && fmt->component_depth[1] == 10 &&
+                   fmt->component_depth[2] == 10 && (fmt->caps & caps) == caps
+               ? fmt
+               : NULL;
+}
+
+bool dvbridge_render_hdr10_store(struct dvbridge_renderer *r, int levels, bool limited)
+{
+    if (!r)
+        return false;
+    const bool codes = levels == 1023 && !limited && hdr10_codes_format(r->gpu);
+    /* a picture kept in the other form is not copied to this target */
+    if (codes != r->hdr10_codes)
+        r->hdr10_whole = false;
+    r->hdr10_codes = codes;
+    return codes;
+}
+
+/* Hades: a texture of the picture for output as HDR10, of that size and format (made again when it
+ * is of another) */
 static bool hdr10_texture(struct dvbridge_renderer *r, pl_fmt fmt, pl_tex *tex, int width, int height)
 {
-    if (*tex && (*tex)->params.w == width && (*tex)->params.h == height)
+    if (*tex && (*tex)->params.w == width && (*tex)->params.h == height &&
+        (*tex)->params.format == fmt)
         return true;
     return pl_tex_recreate(r->gpu, tex, pl_tex_params(.w = width, .h = height, .format = fmt,
                                                        .sampleable = true, .renderable = true));
@@ -1593,15 +1646,17 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     r->residual_drawn = paired && mapped.dovi.nlq_active;
     /* The format of the picture that the transport is packed from. A half-float one would be half
      * the memory, and it is not as good: stored in one by a software renderer, the picture came
-     * out up to half a code of 1023 below this one (the values were cut off, not rounded). */
-    pl_fmt fmt = pl_find_fmt(r->gpu, PL_FMT_FLOAT, 4, 32, 32,
-                             PL_FMT_CAP_RENDERABLE | PL_FMT_CAP_SAMPLEABLE);
+     * out up to half a code of 1023 below this one (the values were cut off, not rounded).
+     * Hades: or the codes of a 10-bit target in full range (dvbridge_render_hdr10_store()) */
+    pl_fmt fmt = r->hdr10_codes ? hdr10_codes_format(r->gpu)
+                                : pl_find_fmt(r->gpu, PL_FMT_FLOAT, 4, 32, 32,
+                                              PL_FMT_CAP_RENDERABLE | PL_FMT_CAP_SAMPLEABLE);
     if (!fmt)
         return false;
     /* Hades: a whole picture of another size is of no use any more (it is never copied to an output
-     * of another size, CDVBridgeGLES::CopyConversion()) */
+     * of another size, CDVBridgeGLES::CopyConversion()), nor one of the other form */
     const pl_tex held = r->hdr10[r->hdr10_shown];
-    if (!held || held->params.w != width || held->params.h != height)
+    if (!held || held->params.w != width || held->params.h != height || held->params.format != fmt)
         r->hdr10_whole = false;
     /* the texture to draw into: the other one while the one shown holds a whole picture */
     int into = r->hdr10_shown;
@@ -1646,10 +1701,11 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     params.dovi_ccm_composed = &ccm_composed;
     /* (the levels step down the reconstruction: a plain picture has none) */
     step_down(&params, plain ? 0 : r->step);
-    bool clamped = false;
+    struct picture_clamp clamped = {.codes = r->hdr10_codes, .levels = 1023.0f};
     const struct pl_hook hook = {
         .stages = PL_HOOK_OUTPUT, .input = PL_HOOK_SIG_COLOR, .priv = &clamped,
-        .hook = clamp_picture, .signature = 0x4456424844523130ULL};
+        .hook = clamp_picture,
+        .signature = r->hdr10_codes ? 0x4456424844523132ULL : 0x4456424844523130ULL};
     const struct pl_hook *hooks[] = {&hook};
     params.hooks = hooks;
     params.num_hooks = 1;
@@ -1662,10 +1718,11 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
      * and then held within its peak (in an SDR signal the peak is 1.0, which the clamp to [0, 1]
      * holds it within) */
     struct pl_color_map_params mapping;
-    struct display_clamp to_display = {0};
+    struct display_clamp to_display = {.codes = r->hdr10_codes, .levels = 1023.0f};
     const struct pl_hook display_hook = {
         .stages = PL_HOOK_OUTPUT, .input = PL_HOOK_SIG_COLOR, .priv = &to_display,
-        .hook = clamp_to_display, .signature = 0x4456424844523131ULL};
+        .hook = clamp_to_display,
+        .signature = r->hdr10_codes ? 0x4456424844523133ULL : 0x4456424844523131ULL};
     const struct pl_hook *display_hooks[] = {&display_hook};
     const bool peak_hook =
         r->hdr10_mapping.enabled && r->hdr10_mapping.target != DVBRIDGE_HDR10_TARGET_SDR;
@@ -1689,7 +1746,7 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
         r->hdr10_whole = false;
     time_render(r, &params);
     bool ok = pl_render_image(r->renderer, &image, &target, &params) &&
-              (peak_hook ? to_display.called : clamped) && (!plain || signal_clamped);
+              (peak_hook ? to_display.called : clamped.called) && (!plain || signal_clamped);
     struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
     ok = ok && !(errors.errors & ~PL_RENDER_ERR_DOVI_COMPOSER) && !errors.num_disabled_hooks;
     r->base_sdr_refused = r->base_sdr && !plain && !ccm_composed;
