@@ -593,14 +593,18 @@ bool dvbridge_level1_effective(const void *metadata, size_t bytes, struct dvbrid
     out->offset[0] = (int)l3->l3.min_pq_offset - 2048;
     out->offset[1] = (int)l3->l3.max_pq_offset - 2048;
     out->offset[2] = (int)l3->l3.avg_pq_offset - 2048;
-    const double mn = l1->l1.min_pq / 4095.0 + out->offset[0] / 2048.0;
+    /* Hades: a minimum that its offset takes below 0 is taken as 0, the rest of the block kept (struct
+     * dvbridge_level1: what a licensed decoder does) */
+    double mn = l1->l1.min_pq / 4095.0 + out->offset[0] / 2048.0;
+    mn = mn < 0.0 ? 0.0 : mn;
     const double mx = l1->l1.max_pq / 4095.0 + out->offset[1] / 2048.0;
     const double av = l1->l1.avg_pq / 4095.0 + out->offset[2] / 2048.0;
-    if (!(0 <= mn && mn < av && av < mx && mx <= 1))
+    if (!(mn < av && av < mx && mx <= 1))
         return true; /* ST 2094-10 6.1.9: the level 1 block alone */
     out->applied = true;
     /* (an offset of 0 leaves the value of level 1 as it is, bit for bit) */
     out->min += out->offset[0] / 2048.0f;
+    out->min = out->min < 0.0f ? 0.0f : out->min;
     out->max += out->offset[1] / 2048.0f;
     out->avg += out->offset[2] / 2048.0f;
     return true;
@@ -645,12 +649,11 @@ bool dvbridge_trim_select(const void *metadata, size_t bytes, float peak, struct
     }
     /* Hades: where no level 2 block is for the display, a level 8 one (content mapping v4.0), its target from the
      * level 10 block of its index or from the predefined targets that are published (dvbridge_trims.h); the same
-     * rule of one code and of a tie. A level 2 block for the display goes first (not in metadata of content mapping
-     * v4.0, above). */
+     * rule of one code, and of several such blocks the first in the order of the metadata, whatever their primaries
+     * (as a licensed decoder takes them, dvbridge_trims.h). A level 2 block for the display goes first (not in
+     * metadata of content mapping v4.0, above). */
     int best8 = -1;
     unsigned best8_target = 0;
-    bool tie8 = false;
-    best_distance = 2;
     for (int i = 0; i < m->num_ext_blocks; ++i) {
         const AVDOVIDmData *e = av_dovi_get_ext(m, i);
         if (e->level != 8)
@@ -673,16 +676,10 @@ bool dvbridge_trim_select(const void *metadata, size_t bytes, float peak, struct
         if (best >= 0 && !tie)
             continue; /* listed only: a level 2 block is for the display */
         const unsigned distance = target > want ? target - want : want - target;
-        if (distance > 1)
+        if (distance > 1 || best8 >= 0)
             continue;
-        if (best8 < 0 || distance < best_distance) {
-            best8 = i;
-            best8_target = target;
-            best_distance = distance;
-            tie8 = false;
-        } else if (distance == best_distance) {
-            tie8 = true;
-        }
+        best8 = i;
+        best8_target = target;
     }
     const struct dvbridge_trim listed = *out;
     if (best >= 0 && !tie) {
@@ -693,7 +690,7 @@ bool dvbridge_trim_select(const void *metadata, size_t bytes, float peak, struct
             out->level = 2;
         else
             *out = (struct dvbridge_trim){0};
-    } else if (best8 >= 0 && !tie8) {
+    } else if (best8 >= 0) {
         const AVDOVIDmData *e = av_dovi_get_ext(m, best8);
         const unsigned code[5] = {e->l8.trim_slope, e->l8.trim_offset, e->l8.trim_power,
                                   e->l8.trim_chroma_weight, e->l8.trim_saturation_gain};
