@@ -785,6 +785,25 @@
 		<value condition="Window.IsActive(fullscreenvideo)">$MAP[DefaultHdrMap, VideoPlayer.HdrType]</value>
 		<value>$MAP[DefaultHdrMap, ListItem.HdrType]</value>
 	</variable>
+	<variable name="HadesDVOutputVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),native)">$LOCALIZE[31652]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),failed)">$LOCALIZE[31653]: $LOCALIZE[31654]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),display)">$LOCALIZE[31653]: $LOCALIZE[31655]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),output)">$LOCALIZE[31653]: $LOCALIZE[31656]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),range)">$LOCALIZE[31653]: $LOCALIZE[31657]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.reason),mode)">$LOCALIZE[31653]: $LOCALIZE[31658]</value>
+		<value>$LOCALIZE[31653]: $LOCALIZE[31659]</value>
+	</variable>
+	<variable name="HadesDVLayersVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.layers),FEL)">BL + EL (FEL)</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.layers),MEL)">BL + EL (MEL)</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.layers),BL)">BL</value>
+	</variable>
+	<variable name="HadesDVDisplayVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.display),standard)">$LOCALIZE[31668]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.display),lowlatency)">$LOCALIZE[31669]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.display),none)">$LOCALIZE[31670]</value>
+	</variable>
 	<variable name="VideoHDRType1Var">
 		<value>$MAP[DefaultHdrMap, ListItem.Property(HdrType.1)]</value>
 	</variable>
