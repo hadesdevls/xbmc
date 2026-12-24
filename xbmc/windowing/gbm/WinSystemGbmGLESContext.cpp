@@ -1010,6 +1010,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
       m_dvPlusClock.Lost();
 #endif
     CWinSystemGbm::FlipPage(rendered, videoLayer, async);
+    TellWindowBuffers();
 #ifdef HAVE_DVBRIDGE
     // Hades: the frame of this commit, whose flip comes before the next commit (async), or came
     // with this one, which waited for it (CPresentLag); a line a minute while a video plays
@@ -1182,6 +1183,25 @@ void CWinSystemGbmGLESContext::OutputLeftOff()
   m_flipOutputOff = true;
   m_flipOutputTry = std::chrono::steady_clock::now();
   m_flipOutputWait = 1s;
+}
+
+void CWinSystemGbmGLESContext::TellWindowBuffers()
+{
+  // (the window of this output: a new one, made for another size, is said again)
+  auto& surface = m_GBM->GetDevice().GetSurface();
+  const size_t held = surface.MostHeld();
+  if (held == 0 || m_windowBuffersTold == &surface)
+    return;
+  m_windowBuffersTold = &surface;
+  const char* backend = gbm_device_get_backend_name(m_GBM->GetDevice().Get());
+  // A frame presented a frame ahead is drawn while the buffer on the screen and the one queued
+  // for its flip are kept: a third one (NVIDIA's egl-gbm gave two before nvidia_egl-gbm-9001)
+  CLog::Log(LOGINFO, "GBM: the window lets Kodi hold {} of its buffers at once (GBM backend {}): {}",
+            held, backend ? backend : "unknown",
+            held >= 3 ? "a frame can be drawn while the one on the screen and the one queued for "
+                        "its flip are kept"
+                      : "a frame is drawn only once the flip of the one before has come, and "
+                        "Dolby Vision is never presented a frame ahead on this output");
 }
 
 void CWinSystemGbmGLESContext::FlipOutputOn()
@@ -6615,7 +6635,14 @@ void CWinSystemGbmGLESContext::DVAheadEnd(bool presented, const DVFlip& flip)
         m_dvPresentStall.Flipped(); // (Hades: it came in time)
       }
       ahead = false;
-      DVAheadFailed("the output has no third buffer", true);
+      // (Hades: and how many the window lets Kodi hold, as the ordinary output saw: TellWindowBuffers())
+      const size_t held = surface.MostHeld();
+      const std::string why = StringUtils::Format(
+          "the output has no third buffer: the GBM implementation has none left to draw the next "
+          "frame into while the one on the screen and the one queued for its flip are kept; the "
+          "window lets Kodi hold {} of its buffers at once",
+          held > 0 ? std::to_string(held) : std::string("2"));
+      DVAheadFailed(why.c_str(), true);
     }
   }
   if (ahead != m_dvAheadShown)
