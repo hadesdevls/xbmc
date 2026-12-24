@@ -33,4 +33,9 @@ set(HEADERS DemuxMultiSource.h
             DVDDemuxVobsub.h
             DVDFactoryDemuxer.h)
 
+if(ENABLE_DVBRIDGE)
+  list(APPEND SOURCES DVLayerMerge.cpp)
+  list(APPEND HEADERS DVLayerMerge.h)
+endif()
+
 core_add_library(dvddemuxers)
