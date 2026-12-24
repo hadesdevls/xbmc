@@ -11,6 +11,7 @@
 #include "DVDVideoCodec.h"
 #include "DVDVideoPP.h"
 #include "DrainRestart.h"
+#include "HdrStaticMetadata.h"
 #include "cores/VideoPlayer/DVDCodecs/DVDCodecs.h"
 #include "cores/VideoPlayer/DVDStreamInfo.h"
 #include "utils/HDR10PlusVsif.h"
@@ -82,6 +83,10 @@ protected:
   CDrainRestart m_drainRestart;
   //! Hades: HDR10+ across pictures without metadata of their own
   KODI::UTILS::HDR10PLUS::CGap m_hdr10PlusGap;
+  //! Hades: the HDR10 static metadata that the stream carried in band, for its pictures that come
+  //! without it (HdrStaticMetadata.h); kept when the decoder of the same stream is reset or opened
+  //! again (Reopen())
+  VIDEOPLAYER::HDR_STATIC::CInBandHdrMetadata m_inBandHdr;
 #ifdef HAVE_DVBRIDGE
   std::shared_ptr<dvbridge_fel> m_dvFel;
   std::deque<std::shared_ptr<VideoPicture>> m_dvPending;
@@ -157,9 +162,6 @@ protected:
                         const AVDOVIColorMetadata& color);
   bool m_dvBaseTold{false};
   bool m_dvBaseDeclaredPq{false};
-  //! The last HDR10 static metadata that the stream carried in band (see GetPictureCommon())
-  std::optional<AVMasteringDisplayMetadata> m_dvDisplayMetadata;
-  std::optional<AVContentLightMetadata> m_dvLightMetadata;
   //! Hades: the Dolby Vision of the stream is made from its HDR10+ metadata
   //! (CDVDStreamInfo::doviFromHdr10Plus), picture by picture (MakeHdr10PlusMetadata()), with what is
   //! kept of the scene (dvbridge_hdr10plus_next())

@@ -8,6 +8,7 @@ set(HEADERS AddonVideoCodec.h
             DVDVideoCodecFFmpeg.h
             DVDVideoPP.h
             DrainRestart.h
+            HdrStaticMetadata.h
             MultiviewPacker.h)
 
 if(TARGET ffmpeg::libpostproc)
