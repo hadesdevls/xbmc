@@ -128,6 +128,7 @@
 #include "pvr/guilib/PVRGUIActionsPlayback.h"
 #include "pvr/guilib/PVRGUIActionsPowerManagement.h"
 #include "rendering/RenderSystem.h"
+#include "rendering/StereoViews.h"
 #include "rendering/capture/CaptureMetadata.h"
 #include "rendering/capture/CapturePixels.h"
 #include "rendering/capture/CaptureService.h"
@@ -977,24 +978,15 @@ void CApplication::Render()
   const bool guiWillRender = appPower->GetRenderGUI() && !m_skipGuiRender;
   bool compositing = CServiceBroker::GetWinSystem()->BeginGuiComposite(guiWillRender);
 
+  // Hades: the eyes of a 3D output (KODI::RENDERING::STEREO_VIEWS::ForEachView())
+  auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+  const auto setView = [&gfx](RenderStereoView view) { gfx.SetStereoView(view); };
+
   if (guiWillRender)
   {
-    if (CServiceBroker::GetWinSystem()->GetGfxContext().GetStereoMode() != RenderStereoMode::OFF)
-    {
-      CServiceBroker::GetWinSystem()->GetGfxContext().SetStereoView(RenderStereoView::LEFT);
-      hasRendered |= CServiceBroker::GetGUI()->GetWindowManager().Render();
-
-      if (CServiceBroker::GetWinSystem()->GetGfxContext().GetStereoMode() != RenderStereoMode::MONO)
-      {
-        CServiceBroker::GetWinSystem()->GetGfxContext().SetStereoView(RenderStereoView::RIGHT);
-        hasRendered |= CServiceBroker::GetGUI()->GetWindowManager().Render();
-      }
-      CServiceBroker::GetWinSystem()->GetGfxContext().SetStereoView(RenderStereoView::OFF);
-    }
-    else
-    {
-      hasRendered |= CServiceBroker::GetGUI()->GetWindowManager().Render();
-    }
+    KODI::RENDERING::STEREO_VIEWS::ForEachView(
+        gfx.GetStereoMode(), setView,
+        [&hasRendered] { hasRendered |= CServiceBroker::GetGUI()->GetWindowManager().Render(); });
     // execute post rendering actions (finalize window closing)
     CServiceBroker::GetGUI()->GetWindowManager().AfterRender();
 
@@ -1005,7 +997,17 @@ void CApplication::Render()
     CServiceBroker::GetWinSystem()->EndGuiComposite();
 
   // render video layer
-  CServiceBroker::GetGUI()->GetWindowManager().RenderEx();
+  // Hades: where the window system composites the GUI over the video (HDR), the video is drawn
+  // here, after the GUI pass, and in each eye of a 3D output as that pass is: each eye's half or
+  // view of the picture into the place of that eye. It was drawn once with the view OFF: the whole
+  // picture, both eyes of it, into the place of the left eye. Not where the video goes into an
+  // output of its own (native Dolby Vision, which no 3D output has): once, as before.
+  if (compositing && CServiceBroker::GetWinSystem()->VideoLayerInEachEye())
+    KODI::RENDERING::STEREO_VIEWS::ForEachView(
+        gfx.GetStereoMode(), setView,
+        [] { CServiceBroker::GetGUI()->GetWindowManager().RenderEx(); });
+  else
+    CServiceBroker::GetGUI()->GetWindowManager().RenderEx();
 
   if (compositing)
     CServiceBroker::GetWinSystem()->CompositeGui();
