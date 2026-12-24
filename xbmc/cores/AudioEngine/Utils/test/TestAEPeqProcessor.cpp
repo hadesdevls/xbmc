@@ -163,4 +163,59 @@ TEST(TestAEPeqProcessor, AStaleRendererCannotRestartItself)
     EXPECT_FALSE(effect->Render(OUTPUT, planes, 1).Matches(0, 17));
   }
 }
+
+TEST(TestAEPeqProcessor, InsertedSilenceDoesNotPlayOrConsumeTheFilterTail)
+{
+  for (const bool planar : {false, true})
+  {
+    auto effect = Start();
+    auto reference = Start();
+    ASSERT_TRUE(effect && reference);
+    // One frame of program followed by two frames inserted for synchronization.
+    std::array<float, 6> src{1.f}, dst{};
+    dst.fill(5.f);
+    const Plane packed[]{{src, dst}};
+    const Plane split[]{{std::span(src).first(3), std::span(dst).first(3)},
+                        {std::span(src).last(3), std::span(dst).last(3)}};
+    const auto planes = planar ? std::span<const Plane>(split) : std::span<const Plane>(packed);
+    const std::array<float, 4> original{1.f, 0.f, 0.f, 0.f};
+    std::array<float, 4> expected{};
+    const Plane both[]{{original, expected}};
+    ASSERT_TRUE(reference->Render(OUTPUT, both, 2).Matches(0, 17));
+    ASSERT_NE(0.f, expected[2]);
+    ASSERT_TRUE(effect->RenderProgram(OUTPUT, planes, 3, 1).Matches(0, 17));
+    EXPECT_EQ(expected[0], dst[0]);
+    for (size_t i = 1; i < dst.size(); ++i)
+      EXPECT_EQ(0.f, dst[i]);
+
+    src.fill(0.f);
+    EXPECT_FALSE(effect->RenderProgram(OUTPUT, planes, 3, 0).Matches(0, 17));
+    // A zero in the recording itself is real program. It carries the filter's response.
+    ASSERT_TRUE(effect->RenderProgram(OUTPUT, planes, 3, 3).Matches(0, 17));
+    EXPECT_EQ(expected[2], dst[0]);
+  }
+}
+
+TEST(TestAEPeqProcessor, RequiresACompleteDisjointBlockIncludingSyncPadding)
+{
+  auto effect = Start();
+  ASSERT_TRUE(effect);
+  std::array<float, 6> src{1.f}, dst{};
+  const Plane both[]{{src, dst}};
+  const Plane shortOut[]{{src, std::span(dst).first(2)}};
+  const Plane alias[]{{std::span(src).first(4), std::span(src).last(4)}};
+  EXPECT_FALSE(effect->RenderProgram(OUTPUT, both, 2, 3).Matches(0, 17));
+  EXPECT_FALSE(effect->RenderProgram(OUTPUT, shortOut, 2, 1).Matches(0, 17));
+  EXPECT_FALSE(effect->RenderProgram(OUTPUT, alias, 2, 1).Matches(0, 17));
+  EXPECT_EQ(0.f, src[2]);
+  src[3] = 0.5f;
+  EXPECT_FALSE(effect->RenderProgram(OUTPUT, both, 2, 1).Matches(0, 17));
+  src.fill(0.f);
+  ASSERT_TRUE(effect->RenderProgram(OUTPUT, both, 2, 2).Matches(0, 17));
+  EXPECT_EQ(0.f, dst[0]);
+  auto other = OUTPUT;
+  ++other.opening;
+  EXPECT_FALSE(effect->RenderProgram(other, both, 2, 0).Matches(other.account, other.opening));
+  EXPECT_FALSE(effect->RenderProgram(OUTPUT, both, 2, 2).Matches(0, 17));
+}
 } // namespace

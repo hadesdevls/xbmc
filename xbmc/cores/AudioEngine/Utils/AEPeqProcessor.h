@@ -48,6 +48,12 @@ public:
   // are disjoint. Supply only program audio before GUI sounds and volume.
   // A default stamp means deliver the original, ignoring all scratch data.
   [[nodiscard]] Stamp Render(const Output& current, std::span<const Plane> planes, size_t frames);
+  // Only the leading program frames belong to the filter clock. A pause
+  // inserted for sync is delivered as silence, without consuming history.
+  [[nodiscard]] Stamp RenderProgram(const Output& current,
+                                    std::span<const Plane> planes,
+                                    size_t frames,
+                                    size_t programFrames);
   void Discontinuity();
 
 private:

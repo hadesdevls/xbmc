@@ -67,12 +67,25 @@ void Processor::Discontinuity()
 
 Stamp Processor::Render(const Output& current, std::span<const Plane> planes, size_t frames)
 {
+  return RenderProgram(current, planes, frames, frames);
+}
+
+Stamp Processor::RenderProgram(const Output& current,
+                               std::span<const Plane> planes,
+                               size_t frames,
+                               size_t programFrames)
+{
   if (m_retired || m_output != current)
   {
     m_retired = true;
     return {};
   }
-  if (!frames)
+  if (programFrames > frames)
+  {
+    Discontinuity();
+    return {};
+  }
+  if (!programFrames)
     return {};
 
   const size_t count = m_states.size();
@@ -84,13 +97,28 @@ Stamp Processor::Render(const Output& current, std::span<const Plane> planes, si
     return {};
   }
 
+  if (programFrames < frames)
+  {
+    for (const auto& plane : planes)
+    {
+      const auto padding =
+          plane.original.subspan(programFrames * stride, (frames - programFrames) * stride);
+      if (std::any_of(padding.begin(), padding.end(), [](float value) { return value != 0.f; }))
+      {
+        Discontinuity();
+        return {};
+      }
+      std::copy(padding.begin(), padding.end(), plane.processed.data() + programFrames * stride);
+    }
+  }
+
   for (size_t channel = 0; channel < count; ++channel)
   {
     const auto& path = m_profile->paths[channel];
     auto& states = m_states[channel];
     const auto& plane = planes[stride == 1 ? channel : 0];
     const size_t first = stride == 1 ? 0 : channel;
-    for (size_t frame = 0, i = first; frame < frames; ++frame, i += stride)
+    for (size_t frame = 0, i = first; frame < programFrames; ++frame, i += stride)
     {
       const float original = plane.original[i];
       if (!(std::abs(original) <= 1.0f))
