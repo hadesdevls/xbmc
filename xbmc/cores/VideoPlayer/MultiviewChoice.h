@@ -1039,15 +1039,18 @@ constexpr bool Allowed(int setting, bool stereoDisplay)
  *        profile 5 does: "None, Dolby Vision proprietary 10 bit", IPT-PQ-C2 of SMPTE ST 2128)
  *
  * Such a picture is no picture by itself: shown as it is, its colours are wrong (green and
- * purple). Only the Dolby Vision bridge rebuilds it, one picture at a time and not a picture of
- * two eyes, and no display takes Dolby Vision in 3D over HDMI. So its base view plays alone, in
+ * purple). Only the Dolby Vision bridge rebuilds it, and no display takes Dolby Vision in 3D over
+ * HDMI. Hades: the bridge rebuilds a 3D picture a view at a time, each view as the same picture in
+ * 2D (KODI::UTILS::STEREO3D), where the window system can copy the views out
+ * (CWinSystemBase::RebuildsDolbyVisionIn3D(): rebuiltIn3D); both views are decoded then, and the
+ * film goes out in 3D, rebuilt as HDR10 or mapped to SDR. Elsewhere its base view plays alone, in
  * 2D, rebuilt with its metadata (DVBRIDGE::BaseLayerIsNoPicture()). A profile 20 stream whose
  * base layer is HLG (compatibility 4) is a picture by itself, and goes as any other stream of two
  * views.
  */
-constexpr bool KeptToOneView(int dvProfile, int dvCompatibility)
+constexpr bool KeptToOneView(int dvProfile, int dvCompatibility, bool rebuiltIn3D = false)
 {
-  return dvProfile == 20 && dvCompatibility == 0;
+  return dvProfile == 20 && dvCompatibility == 0 && !rebuiltIn3D;
 }
 
 /*!
@@ -1196,6 +1199,8 @@ struct Track
   //! 0 without): KeptToOneView()
   int dvProfile{0};
   int dvCompatibility{0};
+  //! Hades: such a stream can be rebuilt in 3D here (KeptToOneView())
+  bool rebuiltIn3D{false};
 };
 
 /*!
@@ -1215,7 +1220,7 @@ inline std::optional<BaseEye> TwoViews(const Track& track)
   }
   if (track.hevc)
   {
-    if (KeptToOneView(track.dvProfile, track.dvCompatibility) ||
+    if (KeptToOneView(track.dvProfile, track.dvCompatibility, track.rebuiltIn3D) ||
         !MvHevcSecondLayer(track.extradata, track.extradataSize))
       return std::nullopt;
     return BaseEyeOfHevcContainer(track.layout, track.inverted, track.stereoMode);

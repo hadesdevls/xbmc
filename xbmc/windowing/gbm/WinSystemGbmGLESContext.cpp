@@ -2462,15 +2462,19 @@ KODI::UTILS::SDRWIDE::Facts CWinSystemGbmGLESContext::SdrWideFacts(bool mapped, 
   return f;
 }
 
-int CWinSystemGbmGLESContext::SdrMappedContainer(std::string* why) const
+int CWinSystemGbmGLESContext::SdrMappedContainer(std::string* why, bool stereo) const
 {
   namespace SDRWIDE = KODI::UTILS::SDRWIDE;
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
-  const SDRWIDE::Container asked = SDRWIDE::ContainerOfSetting(
+  const int setting =
       settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESSDRHDRGAMUT)
           ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESSDRHDRGAMUT)
-          : 0);
+          : 0;
+  // (Hades: a picture of a 3D video, in the gamut that the choice for 3D video asks for, where it asks for one:
+  // KODI::UTILS::STEREO3D::Container())
+  const SDRWIDE::Container asked = SDRWIDE::ContainerOfSetting(
+      stereo ? KODI::UTILS::STEREO3D::Container(Stereo3DChoice(), setting) : setting);
   if (asked == SDRWIDE::Container::BT709)
     return 0;
   const SDRWIDE::Why w = SDRWIDE::Check(SdrWideFacts(true, static_cast<int>(asked)));
@@ -3734,15 +3738,37 @@ DVBRIDGE::ConversionTarget DVBRIDGE::ConversionTargetOf(const CDVDStreamInfo& st
   const ConversionSetting setting = ConversionSettingNow();
   // (Hades: SDR, the user's choice for the video, maps it to SDR also on an output that takes HDR10,
   // where it can be reconstructed so: DVConversionToSdrChosen())
-  const OutputChoice choice = GetOutputChoice();
+  OutputChoice choice = GetOutputChoice();
+  // Hades: a 3D video (KODI::UTILS::STEREO3D): mapped to SDR where the choice for 3D video asks for SDR and none was
+  // made for the video itself (as the user's choice of SDR for a video does), and reconstructed where the bridge
+  // draws its pictures a view at a time (StereoBridgeTakes(): one whose base layer is no picture by itself, a Dolby
+  // Vision 3D film of profile 20; another only where SDR was asked for). Every other 3D video as before: not
+  // reconstructed. Its two views decoded (MV-HEVC) come side by side, each of the stream's own size.
+  const bool stereo = !stream.stereo_mode.empty() && stream.stereo_mode != "mono";
+  bool stereoKept = stereo;
+  if (stereo)
+  {
+    namespace S = KODI::UTILS::STEREO3D;
+    if (choice == OutputChoice::AUTOMATIC && S::ChoosesSdr(window->Stereo3DChoice()) &&
+        window->HdrAsSdrChoosable())
+      choice = OutputChoice::SDR;
+    const S::Packing packing = S::PackingOf(stream.stereo_mode);
+    const S::Size view = stream.multiview ? S::Size{stream.width, stream.height}
+                                          : S::ViewSize(packing, stream.width, stream.height);
+    stereoKept =
+        packing == S::Packing::NONE ||
+        !window->StereoBridgeTakes(
+            BaseLayerIsNoPicture(stream.dovi.dv_profile, stream.dovi.dv_bl_signal_compatibility_id),
+            view.width, view.height);
+  }
   return ConversionTargetOf(
       window->SupportsDVConversion(),
       window->SupportsDVConversionToSdr() ||
           (choice == OutputChoice::SDR && window->DVConversionToSdrChosen()),
       setting, IsReferenceToneMapMethod(toneMapMethod), choice, stream.dovi.dv_profile,
       stream.dovi.dv_bl_signal_compatibility_id, stream.dovi.el_present_flag != 0,
-      (stream.codecOptions & CODEC_FORCE_SOFTWARE) != 0, stream.interlaced,
-      !stream.stereo_mode.empty(), setting != ConversionSetting::EVERY && window->DVPlusPossible());
+      (stream.codecOptions & CODEC_FORCE_SOFTWARE) != 0, stream.interlaced, stereoKept,
+      setting != ConversionSetting::EVERY && window->DVPlusPossible());
 }
 
 bool DVBRIDGE::ConversionEligible(const CDVDStreamInfo& stream, int toneMapMethod)
@@ -3885,12 +3911,19 @@ bool DVBRIDGE::WantsConversion(const VideoPicture* picture, int toneMapMethod)
   // still takes that; to SDR, by the tone mapping method of the video now: SdrConversionHolds())
   auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
   // (Hades: nor a picture whose base layer cannot be composed: VideoPicture::doviBaseRefused)
+  // (Hades: a picture of a 3D video where the bridge draws it a view at a time: StereoPictureTaken(); mapped to SDR
+  // on an output that takes HDR where the choice for 3D video asks for it, HdrAsSdr())
   return window && picture && picture->doviConvert && !picture->doviBaseRefused &&
          picture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION &&
-         !(picture->iFlags & DVP_FLAG_INTERLACED) && picture->stereoMode.empty() &&
+         !(picture->iFlags & DVP_FLAG_INTERLACED) &&
+         (picture->stereoMode.empty() ||
+          window->StereoPictureTaken(*picture, !picture->doviBaseIsPicture)) &&
          (picture->doviConvertSdr
               ? (window->SupportsDVConversionToSdr() ||
-                 (picture->hdrAsSdrChosen && window->DVConversionToSdrChosen())) &&
+                 ((picture->hdrAsSdrChosen ||
+                   (!picture->stereoMode.empty() &&
+                    KODI::UTILS::STEREO3D::ChoosesSdr(window->Stereo3DChoice()))) &&
+                  window->DVConversionToSdrChosen())) &&
                     SdrConversionHolds(picture->doviBaseIsPicture,
                                        IsReferenceToneMapMethod(toneMapMethod))
               : window->SupportsDVConversion());
@@ -3921,7 +3954,9 @@ bool DVBRIDGE::WantsPlainMapping(const VideoPicture* picture, int toneMapMethod)
       picture->color_transfer == AVCOL_TRC_SMPTE2084,
       picture->color_transfer == AVCOL_TRC_ARIB_STD_B67,
       picture->color_primaries == AVCOL_PRI_BT2020, picture->color_space == AVCOL_SPC_BT2020_NCL,
-      peak, (picture->iFlags & DVP_FLAG_INTERLACED) != 0, !picture->stereoMode.empty());
+      peak, (picture->iFlags & DVP_FLAG_INTERLACED) != 0,
+      // (Hades: a picture of a 3D video where the bridge draws it a view at a time: StereoPictureTaken())
+      !picture->stereoMode.empty() && !window->StereoPictureTaken(*picture, false));
 }
 
 bool DVBRIDGE::WantsHdr10Adapt(const VideoPicture* picture)
@@ -3967,6 +4002,31 @@ bool CWinSystemGbmGLESContext::HdrAsSdr(const VideoPicture& picture) const
     return true;
   }
   const int setting = m_hdrAsSdr.load(std::memory_order_relaxed);
+  // Hades: a picture of a 3D video, on an output that takes its HDR: as the choice for 3D video says
+  // (videoscreen.hades3dcolour), over "Play HDR videos as SDR"; Automatic leaves it to that setting
+  if ((pq || hlg) && !picture.stereoMode.empty() && picture.stereoMode != "mono" &&
+      HdrAsSdrChoosable())
+  {
+    namespace S = KODI::UTILS::STEREO3D;
+    const S::Choice choice = Stereo3DChoice();
+    if (choice != S::Choice::AUTOMATIC)
+    {
+      const bool dolbyVision = picture.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION;
+      const bool bySetting = setting != static_cast<int>(DVBRIDGE::HdrAsSdr::NEVER) &&
+                             DVBRIDGE::HdrAsSdrFor(setting, dolbyVision, pq, hlg);
+      const bool sdr = S::AsSdr(choice, bySetting);
+      if (!m_stereo3dChoiceTold.exchange(true))
+        CLog::Log(LOGINFO,
+                  "3D video: this {} 3D video goes out {}, as chosen for 3D video "
+                  "(videoscreen.hades3dcolour: {}){}",
+                  dolbyVision ? "Dolby Vision"
+                  : hlg       ? "HLG"
+                              : "PQ (HDR10 or HDR10+)",
+                  sdr ? "as SDR, without HDR signalling" : "as HDR", S::ChoiceName(choice),
+                  sdr != bySetting ? ", not as \"Play HDR videos as SDR\" says" : "");
+      return sdr;
+    }
+  }
   if (setting == static_cast<int>(DVBRIDGE::HdrAsSdr::NEVER))
     return false;
   if (!DVBRIDGE::HdrAsSdrFor(setting, picture.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION, pq,
@@ -4315,6 +4375,10 @@ void CWinSystemGbmGLESContext::DVConversionNewVideo()
                      ? asSdr
                      : static_cast<int>(DVBRIDGE::HdrAsSdr::NEVER);
     m_hdrAsSdrTold = false;
+    // Hades: ... and the choice for 3D video, as it is now, for this video (KODI::UTILS::STEREO3D)
+    m_stereo3dChoice = Stereo3DChoiceSetting();
+    m_stereo3dChoiceTold = false;
+    NoteStereoVideo("", "");
   }
   // Hades: HDR10 adapted to the display is decided again for each video
   m_hdr10Adapt.Reset();
@@ -5271,6 +5335,19 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
                                                  uintptr_t epoch,
                                                  bool showsBase)
 {
+  // Hades: a picture of a 3D video, a view at a time (RenderStereoParts()): each view is a picture of its own
+  // there, without an enhancement layer (a 3D one has none); the textures of the views are let go with the
+  // first picture of another video
+  if (layer.stereo != 0 && m_stereoRole == KODI::UTILS::STEREO3D::Role::NONE)
+    return RenderStereoParts(
+        layer, source, dest,
+        [&](const CDVBridgeGLES::Layer& view, const CRect& from, const CRect& to)
+        {
+          return RenderDVConversion(view, nullptr, metadata, from, to, serial, false, epoch,
+                                    showsBase);
+        });
+  if (layer.stereo == 0 && m_stereoRole == KODI::UTILS::STEREO3D::Role::NONE)
+    StereoPartsLetGo();
   // Where the picture goes: the part of the source that Kodi shows, at the place Kodi gives it.
   const DVBRIDGE::ConversionPlace place =
       DVBRIDGE::PlaceConversion(source.x1, source.y1, source.x2, source.y2, dest.x1, dest.y1,
@@ -5308,12 +5385,18 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   const bool layerAsked = enhancement != nullptr && !layerNotDecoded;
   const uint64_t format = m_convLoad.Take(
       static_cast<int>(layer.width), static_cast<int>(layer.height), -1, -1, -1, -1, layerAsked);
-  const int stepLevel = ConvStepLevel(format, m_dvConvertBridge->StepLevels(layerAsked));
+  // (Hades: the views of a 3D picture after the first of its frame at the level of the first: KODI::UTILS::STEREO3D::Role)
+  const int stepLevel = KODI::UTILS::STEREO3D::TimerBegins(m_stereoRole)
+                            ? ConvStepLevel(format, m_dvConvertBridge->StepLevels(layerAsked))
+                            : m_stereoLevel;
+  m_stereoLevel = stepLevel;
   m_dvConvertBridge->SetStepLevel(stepLevel);
   // Hades: the 3D LUT of the display for what the picture goes out as (DisplayLut.h): mapped to SDR, the LUT for SDR;
   // mapped to the display as HDR10, the LUT for HDR; HDR10 not mapped (the display maps it), none
   m_dvConvertBridge->SetLut(LutFor(ConversionLutOutput(), ConversionSdrGamut()));
-  ConvTimerMark(true);
+  // (Hades: the views of a 3D picture timed together, from the first to the last of the frame)
+  if (KODI::UTILS::STEREO3D::TimerBegins(m_stereoRole))
+    ConvTimerMark(true);
   const bool reconstructed = m_dvConvertBridge->PrepareConversion(
       layer, enhancement, metadata, view, m_nWidth, m_nHeight, serial, layerNotDecoded, epoch);
   LutDrawn(reconstructed, m_dvConvertBridge->LutApplied(), m_dvConvertBridge->LutFailed());
@@ -5327,11 +5410,14 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   // one it does not cover is made black. It was copied at its own place: over the bars where that
   // place was the larger, and with what the buffer held before around it where it was the smaller.
   const dvbridge_gl_rect area{place.dstX, place.dstY, place.dstWidth, place.dstHeight};
-  if ((!reconstructed && !DVBRIDGE::ConversionRepeats(
-                             m_dvConvertBridge->ConvertedEpoch() == epoch, showsBase)) ||
+  // (Hades: never for a view of a 3D picture: the picture before may be of the other eye)
+  if ((!reconstructed &&
+       (m_stereoRole != KODI::UTILS::STEREO3D::Role::NONE ||
+        !DVBRIDGE::ConversionRepeats(m_dvConvertBridge->ConvertedEpoch() == epoch, showsBase))) ||
       !m_dvConvertBridge->CopyConversion(0, m_nWidth, m_nHeight, UseLimitedColor(), &area))
   {
-    ConvTimerMark(false);
+    if (KODI::UTILS::STEREO3D::TimerEnds(m_stereoRole))
+      ConvTimerMark(false);
     // (Hades: nothing reconstructed in this frame, for the player information)
     m_dvConvertBridge->ConversionNotShown();
     return -1;
@@ -5348,7 +5434,8 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
       frame.level = m_dvConvertBridge->StepLevel();
       frame.ladder = m_dvConvertBridge->StepLevels(residual);
     }
-    ConvTimerMark(false, frame);
+    if (KODI::UTILS::STEREO3D::TimerEnds(m_stereoRole))
+      ConvTimerMark(false, frame);
     m_convStepDrawn = frame;
   }
   m_dvConvertShown = std::chrono::steady_clock::now();
@@ -5360,7 +5447,8 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
     m_gpuPower->Drawn(GPUPOWER::Drawing::CONVERSION);
   }
   // Hades: Dolby Vision sent as HDR10+: this picture measured, once (DVConversionHDR10Plus())
-  if (reconstructed)
+  // (Hades: not a view of a 3D picture, which goes out as HDR10: CLinuxRendererGLES::RenderUpdate())
+  if (reconstructed && m_stereoRole == KODI::UTILS::STEREO3D::Role::NONE)
     DVPlusMeasure(layer, metadata);
   // Hades: the depth of the output it goes out through, asked once it has gone out (of HDR10: the
   // question is that of its HDR signalling, which an SDR output has none of)
@@ -5403,6 +5491,14 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
                                                  const CRect& dest,
                                                  unsigned int serial)
 {
+  // Hades: a picture of a 3D video, a view at a time, as a reconstructed one (RenderDVConversion())
+  if (layer.stereo != 0 && m_stereoRole == KODI::UTILS::STEREO3D::Role::NONE)
+    return RenderStereoParts(
+        layer, source, dest,
+        [&](const CDVBridgeGLES::Layer& view, const CRect& from, const CRect& to)
+        { return RenderPlainMapping(view, plain, from, to, serial); });
+  if (layer.stereo == 0 && m_stereoRole == KODI::UTILS::STEREO3D::Role::NONE)
+    StereoPartsLetGo();
   // As a reconstructed picture is drawn (RenderDVConversion()): the part of the source that Kodi
   // shows, at the place Kodi gives it, into the window alone
   const DVBRIDGE::ConversionPlace place =
@@ -5463,8 +5559,10 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
       m_dvConvertBridge->PreparePlain(layer, plain, view, m_nWidth, m_nHeight, serial);
   LutDrawn(mapped, m_dvConvertBridge->LutApplied(), m_dvConvertBridge->LutFailed());
   // ... or the picture before it, mapped whole, where this one could not be (none: Kodi draws it)
+  // (Hades: never the one before for a view of a 3D picture: it may be of the other eye)
   const dvbridge_gl_rect area{place.dstX, place.dstY, place.dstWidth, place.dstHeight};
   const bool copied =
+      (mapped || m_stereoRole == KODI::UTILS::STEREO3D::Role::NONE) &&
       m_dvConvertBridge->CopyConversion(0, m_nWidth, m_nHeight, UseLimitedColor(), &area);
   if (adapted)
   {
@@ -12747,6 +12845,8 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       {"hades.out.mode", ""},
       {"hades.out.stereo", ""},
       {"hades.out.mode3d", ""},
+      {"hades.out.stereo3d", ""},
+      {"hades.out.stereo3dby", ""},
       {"hades.out.modeplain", ""},
       {"hades.out.signal", ""},
       {"hades.out.colorspace", ""},
@@ -12902,6 +13002,11 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       // (... and the mode again where there is a 3D output, which never goes with VRR: the overview
       // says the mode and the 3D output in one line, HadesOvModeVar)
       info["hades.out.mode3d"] = shown3d == STEREO::Shown::NONE ? "" : info["hades.out.mode"];
+      // (Hades: ... and what a 3D video goes out as there, and whether the choice for 3D video made it: NoteStereoVideo())
+      info["hades.out.stereo3d"] =
+          shown3d == STEREO::Shown::NONE ? "" : m_stereo3dSignal.load(std::memory_order_relaxed);
+      info["hades.out.stereo3dby"] =
+          info["hades.out.stereo3d"].empty() ? "" : m_stereo3dBy.load(std::memory_order_relaxed);
       // (... and without the mark of VRR for the System page, whose VRR row, just above, says it:
       // the mode row there has no room for both)
       std::string plain = info["hades.out.mode"];

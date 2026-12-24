@@ -604,6 +604,8 @@ public:
   //! side, the display is given the mode that says so, or is told by the vendor InfoFrame
   //! (0: never, 1: where the display and the driver have it). See DRMStereo.h.
   static constexpr auto SETTING_VIDEOSCREEN_HADES3DOUTPUT = "videoscreen.hades3doutput";
+  // Hades: how a 3D video goes out: Automatic, HDR, SDR in BT.2020, SDR in BT.709 (KODI::UTILS::STEREO3D)
+  static constexpr auto SETTING_VIDEOSCREEN_HADES3DCOLOUR = "videoscreen.hades3dcolour";
   //! Hades: HDMI VRR left to the driver (true, the default) or left off in every mode set that
   //! Kodi makes (false), where nvidia-drm has NV_HDMI_VRR_OFF (windowing/gbm/HdmiVrrOff.h)
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDMIVRR = "videoscreen.hadeshdmivrr";
