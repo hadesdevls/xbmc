@@ -29,8 +29,8 @@ namespace GBM
  * the HDR one, and change it with a flip and never with a change of mode, gives its connectors
  * HDR10PLUS_VSIF: a blob of the 27 bytes of its payload (KODI::UTILS::HDR10PLUS), 0 for none.
  * The Hades patches give it: nvidia-open-kernel-modules-9020 (Turing, Ampere and Ada over HDMI,
- * Ada over DisplayPort, T239 and Blackwell over both), and linux-9980 (the property, in DRM) with
- * linux-9981 (amdgpu, DCN: HDMI and DisplayPort) and linux-9982 (i915 and xe: HDMI, where no HDMI
+ * Ada over DisplayPort, T239 and Blackwell over both), and linux-9952 (the property, in DRM) with
+ * linux-9953 (amdgpu, DCN: HDMI and DisplayPort) and linux-9954 (i915 and xe: HDMI, where no HDMI
  * VIC or 3D is signalled, so not at 2160p24, 25 or 30). A driver refuses, in the commit, what it
  * cannot send.
  *
@@ -55,7 +55,7 @@ namespace GBM
  * but in the one that sets the mode and the HDR signalling of the video together, with its first
  * frame (Output::withMode: the commit that ends the hold of the change of mode, CModeChangeHold).
  * i915 sends HDR10+ at 2160p24, 25 and 30 only where the commit of the mode carries it: it signals
- * the mode with its CTA VIC then (linux-9982). A test that fails with a payload is made again
+ * the mode with its CTA VIC then (linux-9954). A test that fails with a payload is made again
  * without it (Without()), so that a refusal takes nothing else of the request with it.
  *
  * Only what is decided is here, with nothing of DRM in it, so that a test can run it.

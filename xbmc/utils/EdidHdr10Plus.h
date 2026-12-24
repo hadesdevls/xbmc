@@ -26,7 +26,7 @@ namespace UTILS
  * The block: a CTA-861 data block of extended tag 1 (vendor-specific video), IEEE OUI 90-84-8B
  * (least significant byte first), then a byte whose bits 1 and 0 are the application version.
  * Read from the raw EDID with the walk of i915 (intel_hdr10plus_edid_version() of the Hades kernel,
- * linux-9999, which a host test runs on the same EDIDs), because libdisplay-info 0.4.0 keeps a block
+ * linux-9972, which a host test runs on the same EDIDs), because libdisplay-info 0.4.0 keeps a block
  * of version 1 only ("We were expecting application version 1", cta.c): a display of version 0
  * would not be seen as one at all. Amlogic reads the same bits (hdmi_tx_edid.c,
  * application_version = dat[pos] & 0x3). A CTA extension whose data block collection does not
