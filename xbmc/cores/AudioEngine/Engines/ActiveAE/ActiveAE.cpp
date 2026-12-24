@@ -3916,7 +3916,11 @@ bool CActiveAE::RunStages()
               nb_loops = out->pkt->nb_samples;
             }
 
-            for(int i=0; i<nb_loops; i++)
+            // Sync may have shortened this stream. Keep the limiter for a last
+            // single frame, but never mix or advance the fade past the valid data.
+            const bool runLimiter = nb_loops > 1;
+            nb_loops = std::min(nb_loops, mix->pkt->nb_samples);
+            for (int i = 0; i < nb_loops; ++i)
             {
               if ((*it)->m_fadingSamples > 0)
               {
@@ -3936,7 +3940,7 @@ bool CActiveAE::RunStages()
 
               // volume for stream
               float volume = (*it)->m_volume * (*it)->m_rgain;
-              if(nb_loops > 1)
+              if (runLimiter)
                 volume *= (*it)->m_limiter.Run((float**)mix->pkt->data, mix->pkt->config.channels, i*nb_floats, mix->pkt->planes > 1);
 
               for(int j=0; j<out->pkt->planes && j<mix->pkt->planes; j++)
