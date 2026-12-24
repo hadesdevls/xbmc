@@ -31340,3 +31340,88 @@ msgstr ""
 msgctxt "#66022"
 msgid "Added to Hades search"
 msgstr ""
+
+#. Hades: the player information, page Playback, where the video comes from
+#: xbmc/utils/PlaybackWatch.cpp
+msgctxt "#66100"
+msgid "This device"
+msgstr ""
+
+#. Hades: the player information, page Playback, where the video comes from
+#: xbmc/utils/PlaybackWatch.cpp
+msgctxt "#66101"
+msgid "Home network"
+msgstr ""
+
+#. Hades: the player information, page Playback: how the connection does against what the video needs
+#: xbmc/utils/PlaybackWatch.cpp
+msgctxt "#66102"
+msgid "More than enough"
+msgstr ""
+
+#. Hades: the player information, page Playback: how the connection does against what the video needs
+#: xbmc/utils/PlaybackWatch.cpp
+msgctxt "#66103"
+msgid "Just enough"
+msgstr ""
+
+#. Hades: the player information, page Playback: how the connection does against what the video needs
+#: xbmc/utils/PlaybackWatch.cpp
+msgctxt "#66104"
+msgid "Not enough"
+msgstr ""
+
+#. Hades: the player information, page Playback: nothing is left to arrive
+#: xbmc/utils/PlaybackWatch.cpp
+msgctxt "#66105"
+msgid "The whole video has arrived"
+msgstr ""
+
+#. Hades: the player information, page Playback: {0:s} a length of time, {1:s} the minute of the video ("0:00:04 at 0:41:07")
+#: xbmc/utils/PlaybackWatch.cpp
+msgctxt "#66112"
+msgid "{0:s} at {1:s}"
+msgstr ""
+
+#. Hades: the player information, page Playback: {1:d} how many times (two or more), {0:s} the minute of the video of the last one
+#: xbmc/utils/PlaybackWatch.cpp
+msgctxt "#66115"
+msgid "{1:d} times, last at {0:s}"
+msgstr ""
+
+#. Hades: the player information, page Playback: {0:s} the minute of the video
+#: xbmc/utils/PlaybackWatch.cpp
+msgctxt "#66116"
+msgid "Once, at {0:s}"
+msgstr ""
+
+#. Hades: the player information, page Playback, note under the rows
+#: xbmc/utils/PlaybackWatch.cpp
+msgctxt "#66118"
+msgid "This source does not say how much arrives"
+msgstr ""
+
+#. Hades: the player information, page Playback, something that happened: {0:d} how many pictures were not shown
+#: xbmc/utils/PlaybackWatch.cpp
+msgctxt "#66121"
+msgid "Pictures lost: {0:d}"
+msgstr ""
+
+#. Hades: the player information, page Playback, something that happened
+#: xbmc/utils/PlaybackWatch.cpp
+msgctxt "#66122"
+msgid "Waited for data"
+msgstr ""
+
+#. Hades: the player information, page Playback, something that happened
+#: xbmc/utils/PlaybackWatch.cpp
+msgctxt "#66123"
+msgid "Sound and picture synchronised again"
+msgstr ""
+
+#. Hades: the player information, page Playback, something that happened: some pictures of Dolby Vision FEL without their second layer
+#: xbmc/utils/PlaybackWatch.cpp
+msgctxt "#66124"
+msgid "Enhancement layer briefly missing"
+msgstr ""
+

@@ -5762,3 +5762,60 @@ msgstr "Και τα δύο δίνουν την ίδια εικόνα με αυτ
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Το βίντεο είναι όπως πριν."
+
+msgctxt "#66100"
+msgid "This device"
+msgstr "Αυτή η συσκευή"
+
+msgctxt "#66101"
+msgid "Home network"
+msgstr "Οικιακό δίκτυο"
+
+msgctxt "#66102"
+msgid "More than enough"
+msgstr "Υπεραρκετά"
+
+msgctxt "#66103"
+msgid "Just enough"
+msgstr "Μόλις αρκετά"
+
+msgctxt "#66104"
+msgid "Not enough"
+msgstr "Δεν αρκεί"
+
+msgctxt "#66105"
+msgid "The whole video has arrived"
+msgstr "Έφτασε όλο το βίντεο"
+
+msgctxt "#66112"
+msgid "{0:s} at {1:s}"
+msgstr "{0:s} στο {1:s}"
+
+msgctxt "#66115"
+msgid "{1:d} times, last at {0:s}"
+msgstr "{1:d} φορές, η τελευταία στο {0:s}"
+
+msgctxt "#66116"
+msgid "Once, at {0:s}"
+msgstr "Μία φορά, στο {0:s}"
+
+msgctxt "#66118"
+msgid "This source does not say how much arrives"
+msgstr "Αυτή η πηγή δεν λέει πόσα φτάνουν"
+
+msgctxt "#66121"
+msgid "Pictures lost: {0:d}"
+msgstr "Χαμένες εικόνες: {0:d}"
+
+msgctxt "#66122"
+msgid "Waited for data"
+msgstr "Περίμενε δεδομένα"
+
+msgctxt "#66123"
+msgid "Sound and picture synchronised again"
+msgstr "Ήχος και εικόνα ξανά σε συγχρονισμό"
+
+msgctxt "#66124"
+msgid "Enhancement layer briefly missing"
+msgstr "Το επίπεδο βελτίωσης έλειψε για λίγο"
+

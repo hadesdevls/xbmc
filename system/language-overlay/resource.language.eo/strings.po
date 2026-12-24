@@ -5430,3 +5430,60 @@ msgstr "Ambaŭ donas la saman bildon ĉe ĉi tiu videaĵo."
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "La videaĵo estas kiel antaŭe."
+
+msgctxt "#66100"
+msgid "This device"
+msgstr "Ĉi tiu aparato"
+
+msgctxt "#66101"
+msgid "Home network"
+msgstr "Hejma reto"
+
+msgctxt "#66102"
+msgid "More than enough"
+msgstr "Pli ol sufiĉe"
+
+msgctxt "#66103"
+msgid "Just enough"
+msgstr "Ĝuste sufiĉe"
+
+msgctxt "#66104"
+msgid "Not enough"
+msgstr "Ne sufiĉe"
+
+msgctxt "#66105"
+msgid "The whole video has arrived"
+msgstr "La tuta videaĵo alvenis"
+
+msgctxt "#66112"
+msgid "{0:s} at {1:s}"
+msgstr "{0:s} ĉe {1:s}"
+
+msgctxt "#66115"
+msgid "{1:d} times, last at {0:s}"
+msgstr "{1:d} fojojn, laste ĉe {0:s}"
+
+msgctxt "#66116"
+msgid "Once, at {0:s}"
+msgstr "Unu fojon, ĉe {0:s}"
+
+msgctxt "#66118"
+msgid "This source does not say how much arrives"
+msgstr "Ĉi tiu fonto ne diras, kiom alvenas"
+
+msgctxt "#66121"
+msgid "Pictures lost: {0:d}"
+msgstr "Perditaj bildoj: {0:d}"
+
+msgctxt "#66122"
+msgid "Waited for data"
+msgstr "Atendis datumojn"
+
+msgctxt "#66123"
+msgid "Sound and picture synchronised again"
+msgstr "Sono kaj bildo denove sinkronigitaj"
+
+msgctxt "#66124"
+msgid "Enhancement layer briefly missing"
+msgstr "La pliboniga tavolo mankis momente"
+

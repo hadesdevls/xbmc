@@ -107,8 +107,9 @@ extern "C"
 #include "utils/HDRUtils.h"
 #include "utils/HadesPlayerInfo.h"
 #include "utils/LimitedRange.h"
-#include "utils/PlayerInfoPicture.h"
 #include "utils/MemUtils.h"
+#include "utils/PlaybackWatch.h"
+#include "utils/PlayerInfoPicture.h"
 #include "utils/SdrWide.h"
 #include "utils/SoundOutputs.h"
 #include "utils/SpeakerPlan.h"
@@ -14350,6 +14351,9 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     m_outputSent = std::move(output);
   }
   AnnouncePlaybackMode(info);
+  // Hades: ... what arrives from the source and what happened to the video, page or no page
+  if (!force)
+    WatchPlayback(info, now);
   // Hades: the playback summary, looked at with these values (twice a second at most, and at once
   // where a change of the output forces them)
   PublishPlaybackSummary(info, now);
@@ -14486,6 +14490,30 @@ void CWinSystemGbmGLESContext::PublishPlaybackSummary(const std::map<std::string
                 published("hades.audio.path"), published("hades.audio.format"));
     }
   }
+}
+
+void CWinSystemGbmGLESContext::WatchPlayback(const std::map<std::string, std::string>& info,
+                                             std::chrono::steady_clock::time_point now)
+{
+  const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+  KODI::UTILS::CPlaybackWatch::Facts facts;
+  if (player && player->IsPlayingVideo())
+  {
+    facts.video = DVBRIDGE::VideoNumber();
+    if (!m_outputSent.empty())
+    {
+      const std::string name = m_outputSent == "dolbyvision" ? "Dolby Vision"
+                               : m_outputSent == "hdr10plus" ? "HDR10+"
+                                                             : m_outputSent;
+      facts.output = StringUtils::Format("{}  {}x{}  {:.3f} Hz",
+                                         name == m_outputSent ? StringUtils::ToUpper(name) : name,
+                                         m_nWidth, m_nHeight, m_fRefreshRate);
+    }
+    const auto layers = info.find("hades.dv.layers");
+    facts.layerMissing = layers != info.end() && layers->second == "FELGAP";
+    facts.seeks = m_dvStepSeeks.load(std::memory_order_relaxed);
+  }
+  KODI::UTILS::CPlaybackWatch::Get().Look(facts, now);
 }
 
 void CWinSystemGbmGLESContext::AnnouncePlaybackMode(const std::map<std::string, std::string>& info)
@@ -17223,6 +17251,8 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
       {"hades.pic.ids", ""},
       {"hades.pic.profile", ""},
       {"hades.pic.reason", ""}};
+  // Hades: ... and what the player saw of the source and of the video since it began
+  KODI::UTILS::CPlaybackWatch::Declare(info);
   const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
   const bool videoPlaying = shown && player && player->IsPlayingVideo();
   const auto sound = shown && player && (videoPlaying || player->IsPlayingAudio())
@@ -17911,6 +17941,10 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
     // ... and what sent it as Dolby Vision to a display that takes HDR10+ (1.2.3: "Always")
     input.hdr10PlusOver = DVBRIDGE::Hdr10PlusAsDolbyVisionOverNow();
     const Summary summary = Decide(input);
+#ifdef HAVE_DVBRIDGE
+    if (publishing.values)
+      KODI::UTILS::CPlaybackWatch::Get().Publish(info);
+#endif
     info["hades.sum.state"] = SeverityName(summary.state);
     info["hades.sum.code"] = summary.code;
     info["hades.sum.arg"] = summary.arg;

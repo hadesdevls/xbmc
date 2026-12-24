@@ -53,6 +53,7 @@ set(SOURCES ActorProtocol.cpp
             Mp4ChplReader.cpp
             Observer.cpp
             POUtils.cpp
+            PlaybackWatch.cpp
             PlayerUtils.cpp
             ProgressiveVideo.cpp
             RecentlyAddedJob.cpp
@@ -106,6 +107,7 @@ set(HEADERS ActorProtocol.h
             CPUInfo.h
             ColorUtils.h
             ComponentContainer.h
+            ConnectionMeter.h
             ContentUtils.h
             Crc32.h
             CSSUtils.h
@@ -174,8 +176,10 @@ set(HEADERS ActorProtocol.h
             Observer.h
             params_check_macros.h
             POUtils.h
+            PlaybackLedger.h
             PlaybackMode.h
             PlaybackSummary.h
+            PlaybackWatch.h
             PlayerInfoPublishing.h
             PlayerUtils.h
             ProductName.h

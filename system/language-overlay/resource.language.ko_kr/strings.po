@@ -1082,3 +1082,60 @@ msgstr "이 비디오에서는 둘 다 같은 화면입니다."
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "비디오가 이전과 같습니다."
+
+msgctxt "#66100"
+msgid "This device"
+msgstr "이 기기"
+
+msgctxt "#66101"
+msgid "Home network"
+msgstr "홈 네트워크"
+
+msgctxt "#66102"
+msgid "More than enough"
+msgstr "넉넉함"
+
+msgctxt "#66103"
+msgid "Just enough"
+msgstr "겨우 충분함"
+
+msgctxt "#66104"
+msgid "Not enough"
+msgstr "부족함"
+
+msgctxt "#66105"
+msgid "The whole video has arrived"
+msgstr "동영상이 모두 도착함"
+
+msgctxt "#66112"
+msgid "{0:s} at {1:s}"
+msgstr "{0:s} ({1:s} 지점)"
+
+msgctxt "#66115"
+msgid "{1:d} times, last at {0:s}"
+msgstr "{1:d}회, 마지막은 {0:s}"
+
+msgctxt "#66116"
+msgid "Once, at {0:s}"
+msgstr "한 번, {0:s}"
+
+msgctxt "#66118"
+msgid "This source does not say how much arrives"
+msgstr "이 소스는 얼마나 도착하는지 알려 주지 않음"
+
+msgctxt "#66121"
+msgid "Pictures lost: {0:d}"
+msgstr "손실된 화면: {0:d}"
+
+msgctxt "#66122"
+msgid "Waited for data"
+msgstr "데이터를 기다림"
+
+msgctxt "#66123"
+msgid "Sound and picture synchronised again"
+msgstr "소리와 화면을 다시 동기화함"
+
+msgctxt "#66124"
+msgid "Enhancement layer briefly missing"
+msgstr "향상 레이어가 잠시 없었음"
+

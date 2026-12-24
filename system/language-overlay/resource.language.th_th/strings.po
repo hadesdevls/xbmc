@@ -5394,3 +5394,60 @@ msgstr "ทั้งสองให้ภาพเหมือนกันกั
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "วิดีโอเป็นเหมือนก่อนหน้านี้"
+
+msgctxt "#66100"
+msgid "This device"
+msgstr "อุปกรณ์นี้"
+
+msgctxt "#66101"
+msgid "Home network"
+msgstr "เครือข่ายในบ้าน"
+
+msgctxt "#66102"
+msgid "More than enough"
+msgstr "เกินพอ"
+
+msgctxt "#66103"
+msgid "Just enough"
+msgstr "พอดี"
+
+msgctxt "#66104"
+msgid "Not enough"
+msgstr "ไม่พอ"
+
+msgctxt "#66105"
+msgid "The whole video has arrived"
+msgstr "วิดีโอมาครบแล้ว"
+
+msgctxt "#66112"
+msgid "{0:s} at {1:s}"
+msgstr "{0:s} ที่ {1:s}"
+
+msgctxt "#66115"
+msgid "{1:d} times, last at {0:s}"
+msgstr "{1:d} ครั้ง ล่าสุดที่ {0:s}"
+
+msgctxt "#66116"
+msgid "Once, at {0:s}"
+msgstr "หนึ่งครั้ง ที่ {0:s}"
+
+msgctxt "#66118"
+msgid "This source does not say how much arrives"
+msgstr "แหล่งนี้ไม่บอกว่าเข้ามาเท่าใด"
+
+msgctxt "#66121"
+msgid "Pictures lost: {0:d}"
+msgstr "ภาพที่หาย: {0:d}"
+
+msgctxt "#66122"
+msgid "Waited for data"
+msgstr "รอข้อมูล"
+
+msgctxt "#66123"
+msgid "Sound and picture synchronised again"
+msgstr "เสียงและภาพตรงกันอีกครั้ง"
+
+msgctxt "#66124"
+msgid "Enhancement layer briefly missing"
+msgstr "เลเยอร์เสริมหายไปชั่วครู่"
+

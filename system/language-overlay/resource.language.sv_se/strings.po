@@ -270,3 +270,60 @@ msgstr "Båda ger samma bild med den här videon."
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Videon är som förut."
+
+msgctxt "#66100"
+msgid "This device"
+msgstr "Den här enheten"
+
+msgctxt "#66101"
+msgid "Home network"
+msgstr "Hemnätverk"
+
+msgctxt "#66102"
+msgid "More than enough"
+msgstr "Mer än tillräckligt"
+
+msgctxt "#66103"
+msgid "Just enough"
+msgstr "Precis tillräckligt"
+
+msgctxt "#66104"
+msgid "Not enough"
+msgstr "Räcker inte"
+
+msgctxt "#66105"
+msgid "The whole video has arrived"
+msgstr "Hela videon har kommit fram"
+
+msgctxt "#66112"
+msgid "{0:s} at {1:s}"
+msgstr "{0:s} vid {1:s}"
+
+msgctxt "#66115"
+msgid "{1:d} times, last at {0:s}"
+msgstr "{1:d} gånger, senast vid {0:s}"
+
+msgctxt "#66116"
+msgid "Once, at {0:s}"
+msgstr "En gång, vid {0:s}"
+
+msgctxt "#66118"
+msgid "This source does not say how much arrives"
+msgstr "Den här källan anger inte hur mycket som kommer"
+
+msgctxt "#66121"
+msgid "Pictures lost: {0:d}"
+msgstr "Tappade bilder: {0:d}"
+
+msgctxt "#66122"
+msgid "Waited for data"
+msgstr "Väntade på data"
+
+msgctxt "#66123"
+msgid "Sound and picture synchronised again"
+msgstr "Ljud och bild synkade igen"
+
+msgctxt "#66124"
+msgid "Enhancement layer briefly missing"
+msgstr "Förbättringslagret saknades en stund"
+

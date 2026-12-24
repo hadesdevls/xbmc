@@ -10950,3 +10950,60 @@ msgstr "ሁለቱም በዚህ ቪዲዮ ላይ ተመሳሳይ ምስል ይሰ
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "ቪዲዮው እንደበፊቱ ነው።"
+
+msgctxt "#66100"
+msgid "This device"
+msgstr "ይህ መሣሪያ"
+
+msgctxt "#66101"
+msgid "Home network"
+msgstr "የቤት አውታረ መረብ"
+
+msgctxt "#66102"
+msgid "More than enough"
+msgstr "ከበቂ በላይ"
+
+msgctxt "#66103"
+msgid "Just enough"
+msgstr "ልክ በቂ"
+
+msgctxt "#66104"
+msgid "Not enough"
+msgstr "በቂ አይደለም"
+
+msgctxt "#66105"
+msgid "The whole video has arrived"
+msgstr "ቪዲዮው ሙሉ በሙሉ ደርሷል"
+
+msgctxt "#66112"
+msgid "{0:s} at {1:s}"
+msgstr "{0:s} በ{1:s}"
+
+msgctxt "#66115"
+msgid "{1:d} times, last at {0:s}"
+msgstr "{1:d} ጊዜ፣ የመጨረሻው በ{0:s}"
+
+msgctxt "#66116"
+msgid "Once, at {0:s}"
+msgstr "አንድ ጊዜ፣ በ{0:s}"
+
+msgctxt "#66118"
+msgid "This source does not say how much arrives"
+msgstr "ይህ ምንጭ ምን ያህል እንደሚደርስ አይናገርም"
+
+msgctxt "#66121"
+msgid "Pictures lost: {0:d}"
+msgstr "የጠፉ ምስሎች፦ {0:d}"
+
+msgctxt "#66122"
+msgid "Waited for data"
+msgstr "ውሂብ ጠብቋል"
+
+msgctxt "#66123"
+msgid "Sound and picture synchronised again"
+msgstr "ድምፅና ምስል እንደገና ተመሳስለዋል"
+
+msgctxt "#66124"
+msgid "Enhancement layer briefly missing"
+msgstr "የማሻሻያ ንብርብር ለአፍታ ጎድሎ ነበር"
+

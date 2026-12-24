@@ -262,3 +262,60 @@ msgstr "对此视频，两者的画面相同。"
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "视频已恢复原样。"
+
+msgctxt "#66100"
+msgid "This device"
+msgstr "本设备"
+
+msgctxt "#66101"
+msgid "Home network"
+msgstr "家庭网络"
+
+msgctxt "#66102"
+msgid "More than enough"
+msgstr "绰绰有余"
+
+msgctxt "#66103"
+msgid "Just enough"
+msgstr "刚好够用"
+
+msgctxt "#66104"
+msgid "Not enough"
+msgstr "不够"
+
+msgctxt "#66105"
+msgid "The whole video has arrived"
+msgstr "整个视频已到达"
+
+msgctxt "#66112"
+msgid "{0:s} at {1:s}"
+msgstr "{0:s}，位于 {1:s}"
+
+msgctxt "#66115"
+msgid "{1:d} times, last at {0:s}"
+msgstr "{1:d} 次，最近一次在 {0:s}"
+
+msgctxt "#66116"
+msgid "Once, at {0:s}"
+msgstr "一次，在 {0:s}"
+
+msgctxt "#66118"
+msgid "This source does not say how much arrives"
+msgstr "此来源未说明到达了多少"
+
+msgctxt "#66121"
+msgid "Pictures lost: {0:d}"
+msgstr "丢失画面：{0:d}"
+
+msgctxt "#66122"
+msgid "Waited for data"
+msgstr "等待过数据"
+
+msgctxt "#66123"
+msgid "Sound and picture synchronised again"
+msgstr "声音与画面已重新同步"
+
+msgctxt "#66124"
+msgid "Enhancement layer briefly missing"
+msgstr "增强层短暂缺失"
+

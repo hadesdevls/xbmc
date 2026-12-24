@@ -15666,3 +15666,60 @@ msgstr "Энэ видеонд хоёулаа ижил зураг өгнө."
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Видео өмнөх шигээ байна."
+
+msgctxt "#66100"
+msgid "This device"
+msgstr "Энэ төхөөрөмж"
+
+msgctxt "#66101"
+msgid "Home network"
+msgstr "Гэрийн сүлжээ"
+
+msgctxt "#66102"
+msgid "More than enough"
+msgstr "Хангалттай илүү"
+
+msgctxt "#66103"
+msgid "Just enough"
+msgstr "Яг таарч байна"
+
+msgctxt "#66104"
+msgid "Not enough"
+msgstr "Хүрэлцэхгүй"
+
+msgctxt "#66105"
+msgid "The whole video has arrived"
+msgstr "Видео бүхэлдээ ирсэн"
+
+msgctxt "#66112"
+msgid "{0:s} at {1:s}"
+msgstr "{0:s}, {1:s}-д"
+
+msgctxt "#66115"
+msgid "{1:d} times, last at {0:s}"
+msgstr "{1:d} удаа, сүүлд {0:s}-д"
+
+msgctxt "#66116"
+msgid "Once, at {0:s}"
+msgstr "Нэг удаа, {0:s}-д"
+
+msgctxt "#66118"
+msgid "This source does not say how much arrives"
+msgstr "Энэ эх сурвалж хэр их ирж байгааг хэлдэггүй"
+
+msgctxt "#66121"
+msgid "Pictures lost: {0:d}"
+msgstr "Алдагдсан зураг: {0:d}"
+
+msgctxt "#66122"
+msgid "Waited for data"
+msgstr "Өгөгдөл хүлээсэн"
+
+msgctxt "#66123"
+msgid "Sound and picture synchronised again"
+msgstr "Дуу, дүрс дахин нийцсэн"
+
+msgctxt "#66124"
+msgid "Enhancement layer briefly missing"
+msgstr "Сайжруулах давхарга түр алга болсон"
+

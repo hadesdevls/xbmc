@@ -9802,3 +9802,60 @@ msgstr "இந்தக் காணொளியில் இரண்டும�
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "காணொளி முன்பு இருந்தபடியே உள்ளது."
+
+msgctxt "#66100"
+msgid "This device"
+msgstr "இந்தச் சாதனம்"
+
+msgctxt "#66101"
+msgid "Home network"
+msgstr "வீட்டு நெட்வொர்க்"
+
+msgctxt "#66102"
+msgid "More than enough"
+msgstr "தேவைக்கு மேல்"
+
+msgctxt "#66103"
+msgid "Just enough"
+msgstr "சரியாகப் போதும்"
+
+msgctxt "#66104"
+msgid "Not enough"
+msgstr "போதவில்லை"
+
+msgctxt "#66105"
+msgid "The whole video has arrived"
+msgstr "முழு காணொளியும் வந்துவிட்டது"
+
+msgctxt "#66112"
+msgid "{0:s} at {1:s}"
+msgstr "{0:s}, {1:s} இல்"
+
+msgctxt "#66115"
+msgid "{1:d} times, last at {0:s}"
+msgstr "{1:d} முறை, கடைசியாக {0:s} இல்"
+
+msgctxt "#66116"
+msgid "Once, at {0:s}"
+msgstr "ஒருமுறை, {0:s} இல்"
+
+msgctxt "#66118"
+msgid "This source does not say how much arrives"
+msgstr "எவ்வளவு வருகிறது என்பதை இந்த மூலம் சொல்வதில்லை"
+
+msgctxt "#66121"
+msgid "Pictures lost: {0:d}"
+msgstr "இழந்த படங்கள்: {0:d}"
+
+msgctxt "#66122"
+msgid "Waited for data"
+msgstr "தரவுக்காகக் காத்திருந்தது"
+
+msgctxt "#66123"
+msgid "Sound and picture synchronised again"
+msgstr "ஒலியும் படமும் மீண்டும் ஒத்திசைந்தன"
+
+msgctxt "#66124"
+msgid "Enhancement layer briefly missing"
+msgstr "மேம்பாட்டு அடுக்கு ஒரு கணம் இல்லை"
+

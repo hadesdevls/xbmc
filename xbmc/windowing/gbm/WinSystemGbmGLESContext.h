@@ -1029,6 +1029,9 @@ private:
   void PublishPlaybackSummary(const std::map<std::string, std::string>& info,
                               std::chrono::steady_clock::time_point now);
   KODI::UTILS::PLAYBACK_SUMMARY::CSummary m_playSummary;
+  //! Hades: what CPlaybackWatch looks at, twice a second (info: what was just published)
+  void WatchPlayback(const std::map<std::string, std::string>& info,
+                     std::chrono::steady_clock::time_point now);
   std::string m_playStatePublished; //!< hades.play.state as published
   std::string m_playIdPublished; //!< hades.play.id as published
   //! What the display is sent (hades.out.hdrtype), "sdr" on a connector that cannot send HDR

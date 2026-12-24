@@ -13886,3 +13886,60 @@ msgstr "මෙම වීඩියෝව සමඟ දෙකම එකම රූ�
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "වීඩියෝව පෙර පරිදිම ය."
+
+msgctxt "#66100"
+msgid "This device"
+msgstr "මෙම උපාංගය"
+
+msgctxt "#66101"
+msgid "Home network"
+msgstr "නිවසේ ජාලය"
+
+msgctxt "#66102"
+msgid "More than enough"
+msgstr "අවශ්‍ය ප්‍රමාණයට වඩා"
+
+msgctxt "#66103"
+msgid "Just enough"
+msgstr "යන්තම් ප්‍රමාණවත්"
+
+msgctxt "#66104"
+msgid "Not enough"
+msgstr "ප්‍රමාණවත් නැත"
+
+msgctxt "#66105"
+msgid "The whole video has arrived"
+msgstr "සම්පූර්ණ වීඩියෝව පැමිණ ඇත"
+
+msgctxt "#66112"
+msgid "{0:s} at {1:s}"
+msgstr "{0:s}, {1:s} හිදී"
+
+msgctxt "#66115"
+msgid "{1:d} times, last at {0:s}"
+msgstr "වාර {1:d}, අවසාන වරට {0:s} හිදී"
+
+msgctxt "#66116"
+msgid "Once, at {0:s}"
+msgstr "එක් වරක්, {0:s} හිදී"
+
+msgctxt "#66118"
+msgid "This source does not say how much arrives"
+msgstr "කොපමණ පැමිණෙනවාදැයි මෙම මූලාශ්‍රය නොකියයි"
+
+msgctxt "#66121"
+msgid "Pictures lost: {0:d}"
+msgstr "අහිමි රූප: {0:d}"
+
+msgctxt "#66122"
+msgid "Waited for data"
+msgstr "දත්ත සඳහා රැඳී සිටියේය"
+
+msgctxt "#66123"
+msgid "Sound and picture synchronised again"
+msgstr "ශබ්දය සහ රූපය යළි සමමුහුර්ත විය"
+
+msgctxt "#66124"
+msgid "Enhancement layer briefly missing"
+msgstr "වැඩිදියුණු ස්තරය මොහොතකට නොතිබිණි"
+

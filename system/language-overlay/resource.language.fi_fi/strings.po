@@ -378,3 +378,60 @@ msgstr "Molemmat antavat saman kuvan tällä videolla."
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Video on kuten ennen."
+
+msgctxt "#66100"
+msgid "This device"
+msgstr "Tämä laite"
+
+msgctxt "#66101"
+msgid "Home network"
+msgstr "Kotiverkko"
+
+msgctxt "#66102"
+msgid "More than enough"
+msgstr "Enemmän kuin tarpeeksi"
+
+msgctxt "#66103"
+msgid "Just enough"
+msgstr "Juuri tarpeeksi"
+
+msgctxt "#66104"
+msgid "Not enough"
+msgstr "Ei tarpeeksi"
+
+msgctxt "#66105"
+msgid "The whole video has arrived"
+msgstr "Koko video on saapunut"
+
+msgctxt "#66112"
+msgid "{0:s} at {1:s}"
+msgstr "{0:s} kohdassa {1:s}"
+
+msgctxt "#66115"
+msgid "{1:d} times, last at {0:s}"
+msgstr "{1:d} kertaa, viimeksi {0:s}"
+
+msgctxt "#66116"
+msgid "Once, at {0:s}"
+msgstr "Kerran, {0:s}"
+
+msgctxt "#66118"
+msgid "This source does not say how much arrives"
+msgstr "Tämä lähde ei kerro, paljonko saapuu"
+
+msgctxt "#66121"
+msgid "Pictures lost: {0:d}"
+msgstr "Kadonneita kuvia: {0:d}"
+
+msgctxt "#66122"
+msgid "Waited for data"
+msgstr "Odotti dataa"
+
+msgctxt "#66123"
+msgid "Sound and picture synchronised again"
+msgstr "Ääni ja kuva tahdistettu uudelleen"
+
+msgctxt "#66124"
+msgid "Enhancement layer briefly missing"
+msgstr "Parannuskerros puuttui hetken"
+

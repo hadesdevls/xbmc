@@ -10114,3 +10114,60 @@ msgstr "He rite te pikitia o ngā mea e rua i tēnei ataata."
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Kei te rite te ataata ki mua."
+
+msgctxt "#66100"
+msgid "This device"
+msgstr "Tēnei pūrere"
+
+msgctxt "#66101"
+msgid "Home network"
+msgstr "Whatunga kāinga"
+
+msgctxt "#66102"
+msgid "More than enough"
+msgstr "He nui noa atu"
+
+msgctxt "#66103"
+msgid "Just enough"
+msgstr "Ka rawaka noa"
+
+msgctxt "#66104"
+msgid "Not enough"
+msgstr "Kāore i te rawaka"
+
+msgctxt "#66105"
+msgid "The whole video has arrived"
+msgstr "Kua tae katoa mai te ataata"
+
+msgctxt "#66112"
+msgid "{0:s} at {1:s}"
+msgstr "{0:s} i te {1:s}"
+
+msgctxt "#66115"
+msgid "{1:d} times, last at {0:s}"
+msgstr "{1:d} ngā wā, nō muri i te {0:s}"
+
+msgctxt "#66116"
+msgid "Once, at {0:s}"
+msgstr "Kotahi te wā, i te {0:s}"
+
+msgctxt "#66118"
+msgid "This source does not say how much arrives"
+msgstr "Kāore tēnei puna e kī ana e hia ngā mea e tae mai ana"
+
+msgctxt "#66121"
+msgid "Pictures lost: {0:d}"
+msgstr "Whakaahua ngaro: {0:d}"
+
+msgctxt "#66122"
+msgid "Waited for data"
+msgstr "I tatari raraunga"
+
+msgctxt "#66123"
+msgid "Sound and picture synchronised again"
+msgstr "Kua hono anō te oro me te whakaahua"
+
+msgctxt "#66124"
+msgid "Enhancement layer briefly missing"
+msgstr "I ngaro te paparanga whakapai mō te wā poto"
+

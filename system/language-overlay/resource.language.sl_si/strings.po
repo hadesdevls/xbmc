@@ -1438,3 +1438,60 @@ msgstr "Oba dasta s tem videom enako sliko."
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Video je tak kot prej."
+
+msgctxt "#66100"
+msgid "This device"
+msgstr "Ta naprava"
+
+msgctxt "#66101"
+msgid "Home network"
+msgstr "Domače omrežje"
+
+msgctxt "#66102"
+msgid "More than enough"
+msgstr "Več kot dovolj"
+
+msgctxt "#66103"
+msgid "Just enough"
+msgstr "Ravno dovolj"
+
+msgctxt "#66104"
+msgid "Not enough"
+msgstr "Premalo"
+
+msgctxt "#66105"
+msgid "The whole video has arrived"
+msgstr "Prispel je ves video"
+
+msgctxt "#66112"
+msgid "{0:s} at {1:s}"
+msgstr "{0:s} pri {1:s}"
+
+msgctxt "#66115"
+msgid "{1:d} times, last at {0:s}"
+msgstr "{1:d}-krat, nazadnje pri {0:s}"
+
+msgctxt "#66116"
+msgid "Once, at {0:s}"
+msgstr "Enkrat, pri {0:s}"
+
+msgctxt "#66118"
+msgid "This source does not say how much arrives"
+msgstr "Ta vir ne pove, koliko prihaja"
+
+msgctxt "#66121"
+msgid "Pictures lost: {0:d}"
+msgstr "Izgubljene slike: {0:d}"
+
+msgctxt "#66122"
+msgid "Waited for data"
+msgstr "Čakanje na podatke"
+
+msgctxt "#66123"
+msgid "Sound and picture synchronised again"
+msgstr "Zvok in slika znova usklajena"
+
+msgctxt "#66124"
+msgid "Enhancement layer briefly missing"
+msgstr "Izboljševalna plast je za hip manjkala"
+

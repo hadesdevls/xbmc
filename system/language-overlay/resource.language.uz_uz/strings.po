@@ -14986,3 +14986,60 @@ msgstr "Bu videoda ikkalasi ham bir xil tasvir beradi."
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Video avvalgidek."
+
+msgctxt "#66100"
+msgid "This device"
+msgstr "Bu qurilma"
+
+msgctxt "#66101"
+msgid "Home network"
+msgstr "Uy tarmogʻi"
+
+msgctxt "#66102"
+msgid "More than enough"
+msgstr "Ortigʻi bilan yetarli"
+
+msgctxt "#66103"
+msgid "Just enough"
+msgstr "Zoʻrgʻa yetadi"
+
+msgctxt "#66104"
+msgid "Not enough"
+msgstr "Yetmaydi"
+
+msgctxt "#66105"
+msgid "The whole video has arrived"
+msgstr "Video toʻliq keldi"
+
+msgctxt "#66112"
+msgid "{0:s} at {1:s}"
+msgstr "{0:s}, {1:s} da"
+
+msgctxt "#66115"
+msgid "{1:d} times, last at {0:s}"
+msgstr "{1:d} marta, oxirgisi {0:s} da"
+
+msgctxt "#66116"
+msgid "Once, at {0:s}"
+msgstr "Bir marta, {0:s} da"
+
+msgctxt "#66118"
+msgid "This source does not say how much arrives"
+msgstr "Bu manba qancha kelayotganini aytmaydi"
+
+msgctxt "#66121"
+msgid "Pictures lost: {0:d}"
+msgstr "Yoʻqolgan tasvirlar: {0:d}"
+
+msgctxt "#66122"
+msgid "Waited for data"
+msgstr "Maʼlumot kutildi"
+
+msgctxt "#66123"
+msgid "Sound and picture synchronised again"
+msgstr "Ovoz va tasvir qayta moslashtirildi"
+
+msgctxt "#66124"
+msgid "Enhancement layer briefly missing"
+msgstr "Yaxshilash qatlami bir lahza yoʻq edi"
+

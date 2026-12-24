@@ -2314,3 +2314,60 @@ msgstr "Abu su šiuo vaizdo įrašu duoda tą patį vaizdą."
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Vaizdo įrašas toks, koks buvo."
+
+msgctxt "#66100"
+msgid "This device"
+msgstr "Šis įrenginys"
+
+msgctxt "#66101"
+msgid "Home network"
+msgstr "Namų tinklas"
+
+msgctxt "#66102"
+msgid "More than enough"
+msgstr "Daugiau nei pakanka"
+
+msgctxt "#66103"
+msgid "Just enough"
+msgstr "Vos pakanka"
+
+msgctxt "#66104"
+msgid "Not enough"
+msgstr "Nepakanka"
+
+msgctxt "#66105"
+msgid "The whole video has arrived"
+msgstr "Visas vaizdo įrašas gautas"
+
+msgctxt "#66112"
+msgid "{0:s} at {1:s}"
+msgstr "{0:s} ties {1:s}"
+
+msgctxt "#66115"
+msgid "{1:d} times, last at {0:s}"
+msgstr "Kartų: {1:d}, paskutinį ties {0:s}"
+
+msgctxt "#66116"
+msgid "Once, at {0:s}"
+msgstr "Kartą, ties {0:s}"
+
+msgctxt "#66118"
+msgid "This source does not say how much arrives"
+msgstr "Šis šaltinis nesako, kiek ateina"
+
+msgctxt "#66121"
+msgid "Pictures lost: {0:d}"
+msgstr "Prarasta vaizdų: {0:d}"
+
+msgctxt "#66122"
+msgid "Waited for data"
+msgstr "Laukta duomenų"
+
+msgctxt "#66123"
+msgid "Sound and picture synchronised again"
+msgstr "Garsas ir vaizdas vėl suderinti"
+
+msgctxt "#66124"
+msgid "Enhancement layer briefly missing"
+msgstr "Trumpam trūko pagerinimo sluoksnio"
+

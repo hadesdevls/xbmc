@@ -3466,3 +3466,60 @@ msgstr "Biek irudi bera ematen dute bideo honekin."
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Bideoa lehen bezala dago."
+
+msgctxt "#66100"
+msgid "This device"
+msgstr "Gailu hau"
+
+msgctxt "#66101"
+msgid "Home network"
+msgstr "Etxeko sarea"
+
+msgctxt "#66102"
+msgid "More than enough"
+msgstr "Soberan"
+
+msgctxt "#66103"
+msgid "Just enough"
+msgstr "Justu-justu"
+
+msgctxt "#66104"
+msgid "Not enough"
+msgstr "Ez da nahikoa"
+
+msgctxt "#66105"
+msgid "The whole video has arrived"
+msgstr "Bideo osoa iritsi da"
+
+msgctxt "#66112"
+msgid "{0:s} at {1:s}"
+msgstr "{0:s}, {1:s} unean"
+
+msgctxt "#66115"
+msgid "{1:d} times, last at {0:s}"
+msgstr "{1:d} aldiz, azkena {0:s} unean"
+
+msgctxt "#66116"
+msgid "Once, at {0:s}"
+msgstr "Behin, {0:s} unean"
+
+msgctxt "#66118"
+msgid "This source does not say how much arrives"
+msgstr "Iturburu honek ez du esaten zenbat iristen den"
+
+msgctxt "#66121"
+msgid "Pictures lost: {0:d}"
+msgstr "Galdutako irudiak: {0:d}"
+
+msgctxt "#66122"
+msgid "Waited for data"
+msgstr "Datuen zain egon da"
+
+msgctxt "#66123"
+msgid "Sound and picture synchronised again"
+msgstr "Soinua eta irudia berriro sinkronizatuta"
+
+msgctxt "#66124"
+msgid "Enhancement layer briefly missing"
+msgstr "Hobekuntza-geruza falta izan da une batez"
+

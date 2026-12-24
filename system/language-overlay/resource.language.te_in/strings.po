@@ -17258,3 +17258,60 @@ msgstr "ఈ వీడియోతో రెండూ ఒకే చిత్ర�
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "వీడియో మునుపటిలాగే ఉంది."
+
+msgctxt "#66100"
+msgid "This device"
+msgstr "ఈ పరికరం"
+
+msgctxt "#66101"
+msgid "Home network"
+msgstr "ఇంటి నెట్‌వర్క్"
+
+msgctxt "#66102"
+msgid "More than enough"
+msgstr "కావలసినదానికంటే ఎక్కువ"
+
+msgctxt "#66103"
+msgid "Just enough"
+msgstr "సరిగ్గా సరిపోతుంది"
+
+msgctxt "#66104"
+msgid "Not enough"
+msgstr "సరిపోదు"
+
+msgctxt "#66105"
+msgid "The whole video has arrived"
+msgstr "మొత్తం వీడియో వచ్చేసింది"
+
+msgctxt "#66112"
+msgid "{0:s} at {1:s}"
+msgstr "{0:s}, {1:s} వద్ద"
+
+msgctxt "#66115"
+msgid "{1:d} times, last at {0:s}"
+msgstr "{1:d} సార్లు, చివరిగా {0:s} వద్ద"
+
+msgctxt "#66116"
+msgid "Once, at {0:s}"
+msgstr "ఒకసారి, {0:s} వద్ద"
+
+msgctxt "#66118"
+msgid "This source does not say how much arrives"
+msgstr "ఎంత వస్తోందో ఈ మూలం చెప్పదు"
+
+msgctxt "#66121"
+msgid "Pictures lost: {0:d}"
+msgstr "కోల్పోయిన చిత్రాలు: {0:d}"
+
+msgctxt "#66122"
+msgid "Waited for data"
+msgstr "డేటా కోసం వేచి ఉంది"
+
+msgctxt "#66123"
+msgid "Sound and picture synchronised again"
+msgstr "ధ్వని, చిత్రం మళ్లీ సమకాలీకరించబడ్డాయి"
+
+msgctxt "#66124"
+msgid "Enhancement layer briefly missing"
+msgstr "మెరుగుదల పొర క్షణం పాటు లేదు"
+

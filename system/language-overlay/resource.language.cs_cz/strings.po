@@ -262,3 +262,60 @@ msgstr "Oba dávají u tohoto videa stejný obraz."
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Video je jako předtím."
+
+msgctxt "#66100"
+msgid "This device"
+msgstr "Toto zařízení"
+
+msgctxt "#66101"
+msgid "Home network"
+msgstr "Domácí síť"
+
+msgctxt "#66102"
+msgid "More than enough"
+msgstr "Víc než dost"
+
+msgctxt "#66103"
+msgid "Just enough"
+msgstr "Jen tak tak"
+
+msgctxt "#66104"
+msgid "Not enough"
+msgstr "Nestačí"
+
+msgctxt "#66105"
+msgid "The whole video has arrived"
+msgstr "Celé video už dorazilo"
+
+msgctxt "#66112"
+msgid "{0:s} at {1:s}"
+msgstr "{0:s} v {1:s}"
+
+msgctxt "#66115"
+msgid "{1:d} times, last at {0:s}"
+msgstr "{1:d}×, naposledy v {0:s}"
+
+msgctxt "#66116"
+msgid "Once, at {0:s}"
+msgstr "Jednou, v {0:s}"
+
+msgctxt "#66118"
+msgid "This source does not say how much arrives"
+msgstr "Tento zdroj neříká, kolik přichází"
+
+msgctxt "#66121"
+msgid "Pictures lost: {0:d}"
+msgstr "Ztracené snímky: {0:d}"
+
+msgctxt "#66122"
+msgid "Waited for data"
+msgstr "Čekalo se na data"
+
+msgctxt "#66123"
+msgid "Sound and picture synchronised again"
+msgstr "Zvuk a obraz znovu synchronizovány"
+
+msgctxt "#66124"
+msgid "Enhancement layer briefly missing"
+msgstr "Na okamžik chyběla vylepšující vrstva"
+

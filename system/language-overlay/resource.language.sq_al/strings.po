@@ -10662,3 +10662,60 @@ msgstr "Të dy japin të njëjtën figurë me këtë video."
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Videoja është si më parë."
+
+msgctxt "#66100"
+msgid "This device"
+msgstr "Kjo pajisje"
+
+msgctxt "#66101"
+msgid "Home network"
+msgstr "Rrjeti i shtëpisë"
+
+msgctxt "#66102"
+msgid "More than enough"
+msgstr "Më se e mjaftueshme"
+
+msgctxt "#66103"
+msgid "Just enough"
+msgstr "Mezi mjafton"
+
+msgctxt "#66104"
+msgid "Not enough"
+msgstr "Nuk mjafton"
+
+msgctxt "#66105"
+msgid "The whole video has arrived"
+msgstr "E gjithë videoja ka mbërritur"
+
+msgctxt "#66112"
+msgid "{0:s} at {1:s}"
+msgstr "{0:s} në {1:s}"
+
+msgctxt "#66115"
+msgid "{1:d} times, last at {0:s}"
+msgstr "{1:d} herë, e fundit në {0:s}"
+
+msgctxt "#66116"
+msgid "Once, at {0:s}"
+msgstr "Një herë, në {0:s}"
+
+msgctxt "#66118"
+msgid "This source does not say how much arrives"
+msgstr "Ky burim nuk tregon sa po vjen"
+
+msgctxt "#66121"
+msgid "Pictures lost: {0:d}"
+msgstr "Figura të humbura: {0:d}"
+
+msgctxt "#66122"
+msgid "Waited for data"
+msgstr "Priti të dhëna"
+
+msgctxt "#66123"
+msgid "Sound and picture synchronised again"
+msgstr "Zëri dhe figura u sinkronizuan sërish"
+
+msgctxt "#66124"
+msgid "Enhancement layer briefly missing"
+msgstr "Shtresa përmirësuese mungoi për një çast"
+

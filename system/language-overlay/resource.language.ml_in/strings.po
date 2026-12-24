@@ -17974,3 +17974,60 @@ msgstr "ഈ വീഡിയോയിൽ രണ്ടും ഒരേ ചിത�
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "വീഡിയോ മുമ്പത്തെപ്പോലെയാണ്."
+
+msgctxt "#66100"
+msgid "This device"
+msgstr "ഈ ഉപകരണം"
+
+msgctxt "#66101"
+msgid "Home network"
+msgstr "വീട്ടിലെ നെറ്റ്‌വർക്ക്"
+
+msgctxt "#66102"
+msgid "More than enough"
+msgstr "ആവശ്യത്തിലധികം"
+
+msgctxt "#66103"
+msgid "Just enough"
+msgstr "കഷ്ടിച്ച് മതി"
+
+msgctxt "#66104"
+msgid "Not enough"
+msgstr "പോരാ"
+
+msgctxt "#66105"
+msgid "The whole video has arrived"
+msgstr "മുഴുവൻ വീഡിയോയും എത്തി"
+
+msgctxt "#66112"
+msgid "{0:s} at {1:s}"
+msgstr "{0:s}, {1:s}-ൽ"
+
+msgctxt "#66115"
+msgid "{1:d} times, last at {0:s}"
+msgstr "{1:d} തവണ, അവസാനം {0:s}-ൽ"
+
+msgctxt "#66116"
+msgid "Once, at {0:s}"
+msgstr "ഒരിക്കൽ, {0:s}-ൽ"
+
+msgctxt "#66118"
+msgid "This source does not say how much arrives"
+msgstr "എത്ര എത്തുന്നുവെന്ന് ഈ ഉറവിടം പറയുന്നില്ല"
+
+msgctxt "#66121"
+msgid "Pictures lost: {0:d}"
+msgstr "നഷ്ടമായ ചിത്രങ്ങൾ: {0:d}"
+
+msgctxt "#66122"
+msgid "Waited for data"
+msgstr "ഡാറ്റയ്ക്കായി കാത്തു"
+
+msgctxt "#66123"
+msgid "Sound and picture synchronised again"
+msgstr "ശബ്ദവും ചിത്രവും വീണ്ടും യോജിപ്പിച്ചു"
+
+msgctxt "#66124"
+msgid "Enhancement layer briefly missing"
+msgstr "മെച്ചപ്പെടുത്തൽ പാളി അല്പനേരം ഇല്ലായിരുന്നു"
+

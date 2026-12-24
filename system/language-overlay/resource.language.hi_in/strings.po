@@ -15714,3 +15714,60 @@ msgstr "इस वीडियो में दोनों एक ही चि
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "वीडियो पहले जैसा है।"
+
+msgctxt "#66100"
+msgid "This device"
+msgstr "यह डिवाइस"
+
+msgctxt "#66101"
+msgid "Home network"
+msgstr "घर का नेटवर्क"
+
+msgctxt "#66102"
+msgid "More than enough"
+msgstr "ज़रूरत से ज़्यादा"
+
+msgctxt "#66103"
+msgid "Just enough"
+msgstr "बस काफ़ी"
+
+msgctxt "#66104"
+msgid "Not enough"
+msgstr "काफ़ी नहीं"
+
+msgctxt "#66105"
+msgid "The whole video has arrived"
+msgstr "पूरा वीडियो आ चुका है"
+
+msgctxt "#66112"
+msgid "{0:s} at {1:s}"
+msgstr "{0:s}, {1:s} पर"
+
+msgctxt "#66115"
+msgid "{1:d} times, last at {0:s}"
+msgstr "{1:d} बार, आख़िरी {0:s} पर"
+
+msgctxt "#66116"
+msgid "Once, at {0:s}"
+msgstr "एक बार, {0:s} पर"
+
+msgctxt "#66118"
+msgid "This source does not say how much arrives"
+msgstr "यह स्रोत नहीं बताता कि कितना आ रहा है"
+
+msgctxt "#66121"
+msgid "Pictures lost: {0:d}"
+msgstr "खोए चित्र: {0:d}"
+
+msgctxt "#66122"
+msgid "Waited for data"
+msgstr "डेटा का इंतज़ार किया"
+
+msgctxt "#66123"
+msgid "Sound and picture synchronised again"
+msgstr "आवाज़ और चित्र फिर से मिलाए गए"
+
+msgctxt "#66124"
+msgid "Enhancement layer briefly missing"
+msgstr "एन्हांसमेंट परत पल भर ग़ायब रही"
+

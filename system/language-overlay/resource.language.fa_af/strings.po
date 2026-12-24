@@ -17750,3 +17750,60 @@ msgstr "هر دو با این ویدیو همان تصویر را می‌دهن�
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "ویدیو مانند پیش است."
+
+msgctxt "#66100"
+msgid "This device"
+msgstr "این دستگاه"
+
+msgctxt "#66101"
+msgid "Home network"
+msgstr "شبکهٔ خانگی"
+
+msgctxt "#66102"
+msgid "More than enough"
+msgstr "بیش از اندازهٔ کافی"
+
+msgctxt "#66103"
+msgid "Just enough"
+msgstr "به‌سختی کافی"
+
+msgctxt "#66104"
+msgid "Not enough"
+msgstr "ناکافی"
+
+msgctxt "#66105"
+msgid "The whole video has arrived"
+msgstr "همهٔ ویدئو رسیده است"
+
+msgctxt "#66112"
+msgid "{0:s} at {1:s}"
+msgstr "{0:s} در {1:s}"
+
+msgctxt "#66115"
+msgid "{1:d} times, last at {0:s}"
+msgstr "{1:d} بار، آخرین در {0:s}"
+
+msgctxt "#66116"
+msgid "Once, at {0:s}"
+msgstr "یک بار، در {0:s}"
+
+msgctxt "#66118"
+msgid "This source does not say how much arrives"
+msgstr "این منبع نمی‌گوید چه مقدار می‌رسد"
+
+msgctxt "#66121"
+msgid "Pictures lost: {0:d}"
+msgstr "تصویرهای از دست رفته: {0:d}"
+
+msgctxt "#66122"
+msgid "Waited for data"
+msgstr "منتظر داده ماند"
+
+msgctxt "#66123"
+msgid "Sound and picture synchronised again"
+msgstr "صدا و تصویر دوباره هماهنگ شد"
+
+msgctxt "#66124"
+msgid "Enhancement layer briefly missing"
+msgstr "لایهٔ بهبود لحظه‌ای نبود"
+
