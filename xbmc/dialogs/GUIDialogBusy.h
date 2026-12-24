@@ -67,7 +67,9 @@ private:
   CGUIDialogBusy();
   ~CGUIDialogBusy() override;
 
-  void Open_Internal(bool bProcessRenderLoop, const std::string& param = "") override;
+  void Open_Internal(bool bProcessRenderLoop,
+                     const std::string& param = "",
+                     const std::atomic<bool>* abandoned = nullptr) override;
   bool OnBack(int actionID) override;
   void DoProcess(unsigned int currentTime, CDirtyRegionList& dirtyregions) override;
   void Render() override;

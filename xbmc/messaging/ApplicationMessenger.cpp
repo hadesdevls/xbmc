@@ -336,8 +336,13 @@ int CApplicationMessenger::SendMsgAbortable(uint32_t messageId,
   auto waitEvent = std::make_shared<CEvent>(true);
   auto result = std::make_shared<std::atomic<int>>(-1);
   auto claimed = std::make_shared<std::atomic<bool>>(false);
+  // The cancellation belongs to the message. The window can be reused or
+  // already open for a different thread when this request is dispatched.
+  const auto abandoned =
+      messageId == TMSG_GUI_DIALOG_OPEN ? std::make_shared<std::atomic<bool>>(false) : nullptr;
   ThreadMessage* msg =
       new ThreadMessage{messageId, param1, param2, payload.get(), std::move(strParam), {}};
+  msg->dialogAbandoned = abandoned;
   msg->payloadOwner = std::move(payload);
   msg->waitEvent = waitEvent;
   msg->result = result;
@@ -355,8 +360,10 @@ int CApplicationMessenger::SendMsgAbortable(uint32_t messageId,
              : XbmcThreads::CEventGroup{waitEvent.get(), &abortEvent};
   if (group.wait() != waitEvent.get())
   {
-    // drop it, unless the app thread has already taken it
-    claimed->exchange(true);
+    // Drop a queued message. If dispatch started, the render loop can
+    // observe the cancellation even if the window has yet to initialize.
+    if (claimed->exchange(true) && abandoned)
+      abandoned->store(true);
     return -1;
   }
   return *result;

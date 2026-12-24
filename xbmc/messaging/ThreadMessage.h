@@ -83,7 +83,8 @@ public:
       claimed(std::move(other.claimed)),
       callbackDiscard(other.callbackDiscard),
       callbackData(other.callbackData),
-      payloadOwner(std::move(other.payloadOwner))
+      payloadOwner(std::move(other.payloadOwner)),
+      dialogAbandoned(std::move(other.dialogAbandoned))
   {
   }
 
@@ -104,6 +105,7 @@ public:
     callbackDiscard = other.callbackDiscard;
     callbackData = other.callbackData;
     payloadOwner = other.payloadOwner;
+    dialogAbandoned = other.dialogAbandoned;
     return *this;
   }
 
@@ -124,8 +126,11 @@ public:
     callbackDiscard = other.callbackDiscard;
     callbackData = other.callbackData;
     payloadOwner = std::move(other.payloadOwner);
+    dialogAbandoned = std::move(other.dialogAbandoned);
     return *this;
   }
+
+  const std::atomic<bool>* DialogAbandoned() const { return dialogAbandoned.get(); }
 
   uint32_t dwMessage;
   int param1;
@@ -158,6 +163,8 @@ protected:
   void* callbackData = nullptr;
   //! keeps lpVoid alive for a sender that stopped waiting
   std::shared_ptr<void> payloadOwner;
+  //! One opening of a dialog. The same window may be opened again by another thread.
+  std::shared_ptr<std::atomic<bool>> dialogAbandoned;
 };
 }
 }
