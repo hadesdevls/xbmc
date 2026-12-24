@@ -11,7 +11,9 @@
 #include "Guide.h"
 
 #include <functional>
+#include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 /*!
@@ -65,6 +67,11 @@ struct Sheet
 using Words = std::function<std::string(unsigned int id)>;
 
 Sheet SheetOf(const State& state, const Words& words);
+
+//! What a choice goes by on the way to a page and back: "pick.3" (HADESWEB::IsName())
+std::string NameOf(const Pressed& pressed);
+//! The choice of a sheet with that name (and that file, Press::FILE), if it is there and can be chosen
+std::optional<Pressed> PressedOn(const Sheet& sheet, std::string_view name, std::string_view text);
 
 //! The models that work, for who has none
 std::string Models();

@@ -19,6 +19,7 @@ namespace
 {
 constexpr unsigned int NO = 106;
 constexpr unsigned int YES = 107;
+constexpr unsigned int PAUSED = 112;
 constexpr unsigned int SAVE = 190;
 constexpr unsigned int NEXT = 209;
 constexpr unsigned int CANCEL = 222;
@@ -183,6 +184,7 @@ Sheet SheetOf(const State& s, const Words& w)
       out.title = w(67040);
       out.text = w(67061);
       out.note = s.left >= 0.0 ? minutes : "";
+      out.part = s.of > 0 && (s.step == Step::MEASURING) && s.stage != Stage::CHECK ? 100 * s.done / s.of : -1;
       add(Press::BACK, w(67152));
       break;
     case Step::AIMED:
@@ -264,7 +266,7 @@ Sheet SheetOf(const State& s, const Words& w)
       add(Press::BACK, w(PREVIOUS));
       break;
     case Step::PAUSED:
-      out.title = w(67152);
+      out.title = w(PAUSED);
       out.text = minutes;
       out.part = s.stage != Stage::CHECK && s.of > 0 ? 100 * s.done / s.of : -1;
       add(Press::NEXT, w(RESUME));
@@ -338,6 +340,21 @@ Sheet SheetOf(const State& s, const Words& w)
       break;
   }
   return out;
+}
+
+std::string NameOf(const Pressed& pressed)
+{
+  static constexpr std::array NAMES{"next",   "back", "close",   "pick",   "file",     "again", "compare", "keep",
+                                    "report", "undo", "colours", "window", "advanced", "gamma", "adapt",   "forget"};
+  static_assert(NAMES.size() == static_cast<size_t>(Press::FORGET) + 1);
+  return std::string(NAMES[static_cast<size_t>(pressed.what)]) + '.' + std::to_string(pressed.number);
+}
+
+std::optional<Pressed> PressedOn(const Sheet& sheet, std::string_view name, std::string_view text)
+{
+  const auto one = std::ranges::find_if(sheet.choices, [&](const Choice& c)
+                                        { return c.can && NameOf(c.does) == name && c.does.text == text; });
+  return one == sheet.choices.end() ? std::nullopt : std::optional(one->does);
 }
 
 } // namespace KODI::WINDOWING::GBM::MEASURE

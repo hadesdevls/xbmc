@@ -35350,7 +35350,7 @@ msgstr ""
 #. Hades, the calibration with a colour meter: title
 #: xbmc/windowing/gbm/measure/GuideWords.cpp
 msgctxt "#67152"
-msgid "Paused"
+msgid "Pause"
 msgstr ""
 
 #. Hades, the calibration with a colour meter: {0:s}: minutes

@@ -20,6 +20,7 @@
 #include "application/Application.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
+#include "application/ApplicationPowerHandling.h"
 #include "dialogs/GUIDialogKaiToast.h"
 #include "filesystem/CurlFile.h"
 #include "filesystem/IFileTypes.h"
@@ -77,6 +78,8 @@ constexpr const char* OWN = "special://masterprofile/hades-meter/";
 constexpr const char* RECORDS = "records";
 constexpr const char* CODES_FILE = "codes";
 constexpr size_t MOST_FILES = 24; //!< as many as the page keeps
+constexpr std::array<std::string_view, 1> REPORTS{".txt"};
+constexpr size_t MOST_REPORT = 512 * 1024;
 constexpr std::array<const char*, 2> CLIPS{"/usr/share/hades/patterns/hades-meter-sdr.mkv",
                                            "/usr/share/hades/patterns/hades-meter-hdr10.mkv"};
 constexpr auto MOST_START = 25s; //!< a TV that changes to HDR takes some of them
@@ -283,22 +286,7 @@ public:
   Screen Display() override
   {
     Screen screen;
-    Now(
-        [&screen]
-        {
-          auto* output = Output();
-          const auto settings = Settings();
-          if (!output || !settings)
-          {
-            screen.sdr = screen.hdr = "no-gpu";
-            return;
-          }
-          screen.name = Name();
-          const bool hdr = output->IsHDRDisplay();
-          screen.sdr = hdr && settings->GetInt(AS_HDR) != 0 ? "as-hdr" : "";
-          screen.hdr = hdr ? "" : "none";
-          screen.adapts = settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDR10ADAPT) != 0;
-        });
+    Now([&screen] { screen = DisplayNow(); });
     return screen;
   }
 
@@ -407,31 +395,14 @@ public:
   Undo CanUndo(bool hdr) override
   {
     Undo undo;
-    Now(
-        [&undo, hdr]
-        {
-          CShelf shelf;
-          MEASURE::Recover(shelf, Key());
-          CRecords records;
-          records.Parse(shelf.Read());
-          const Record* one = records.Last(Key(), hdr);
-          undo.there = one && IsInUse(*one, [&shelf](std::string_view id) { return shelf.Get(id); });
-          undo.when = undo.there ? one->when : "";
-        });
+    Now([&undo, hdr] { undo = UndoNow(hdr); });
     return undo;
   }
 
   bool GoBack(bool hdr) override
   {
     bool good = false;
-    Now(
-        [&good, hdr]
-        {
-          CShelf shelf;
-          good = MEASURE::GoBack(shelf, Key(), hdr);
-          CLog::Log(LOGINFO, "Colour meter: the picture of {} goes back to what it was before its calibration: {}",
-                    hdr ? "HDR" : "SDR", good ? "done" : "it could not be written");
-        });
+    Now([&good, hdr] { good = GoBackNow(hdr); });
     return good;
   }
 
@@ -492,10 +463,7 @@ public:
     return good ? std::string{} : leave("write");
   }
 
-  std::vector<std::string> Files() override
-  {
-    return NamesIn(FILES, std::array<std::string_view, 2>{".ccss", ".ccmx"});
-  }
+  std::vector<std::string> Files() override { return Corrections(); }
 
   bool File(const std::string& name, std::string& data) override
   {
@@ -556,6 +524,47 @@ public:
   void Changed() override
   {
     m_session.Later([this] { m_session.Follow(); });
+  }
+
+  // ---- the same, of whoever is on the application thread already
+  static Screen DisplayNow()
+  {
+    Screen screen;
+    auto* output = Output();
+    const auto settings = Settings();
+    if (!output || !settings)
+    {
+      screen.sdr = screen.hdr = "no-gpu";
+      return screen;
+    }
+    screen.name = Name();
+    const bool hdr = output->IsHDRDisplay();
+    screen.sdr = hdr && settings->GetInt(AS_HDR) != 0 ? "as-hdr" : "";
+    screen.hdr = hdr ? "" : "none";
+    screen.adapts = settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESHDR10ADAPT) != 0;
+    return screen;
+  }
+
+  static Undo UndoNow(bool hdr)
+  {
+    CShelf shelf;
+    MEASURE::Recover(shelf, Key());
+    CRecords records;
+    records.Parse(shelf.Read());
+    const Record* one = records.Last(Key(), hdr);
+    Undo undo;
+    undo.there = one && IsInUse(*one, [&shelf](std::string_view id) { return shelf.Get(id); });
+    undo.when = undo.there ? one->when : "";
+    return undo;
+  }
+
+  static bool GoBackNow(bool hdr)
+  {
+    CShelf shelf;
+    const bool good = MEASURE::GoBack(shelf, Key(), hdr);
+    CLog::Log(LOGINFO, "Colour meter: the picture of {} goes back to what it was before its calibration: {}",
+              hdr ? "HDR" : "SDR", good ? "done" : "it could not be written");
+    return good;
   }
 
   //! Carries out something on the application thread, and waits for it. false: it stops, and it was not
@@ -752,9 +761,43 @@ State CSession::Now() const
   return m_run ? m_run->guide.Now() : State{};
 }
 
-Sheet CSession::NowInWords() const
+Sheet CSession::InWords(const State& state)
 {
-  return SheetOf(Now(), Text);
+  return SheetOf(state, Text);
+}
+
+bool CSession::Can()
+{
+  return Output() != nullptr;
+}
+
+Sheet CSession::Offer() const
+{
+  State state;
+  state.step = Step::WELCOME;
+  state.plugged = Plugged();
+  state.codes = HasCodes();
+  state.undo = {CWorld::UndoNow(false), CWorld::UndoNow(true)};
+  return InWords(state);
+}
+
+bool CSession::Begin(const Pressed& pressed)
+{
+  bool good = false;
+  if (pressed.what == Press::UNDO)
+    good = CWorld::GoBackNow(pressed.number == 1);
+  else if (pressed.what == Press::FORGET)
+    good = ForgetCodes();
+  else
+    return pressed.what == Press::NEXT && Open(pressed);
+  ++m_changes;
+  return good;
+}
+
+std::vector<std::string> CSession::Plugged() const
+{
+  const std::lock_guard lock(m_lock);
+  return m_names;
 }
 
 bool CSession::Do(const Pressed& pressed, unsigned int screen)
@@ -767,9 +810,9 @@ bool CSession::Do(const Pressed& pressed, unsigned int screen)
   return run && run->guide.Do(pressed, screen);
 }
 
-bool CSession::Open()
+bool CSession::Open(std::optional<Pressed> first)
 {
-  if (m_stopping)
+  if (m_stopping || !Can())
     return false;
   // (one that has just ended goes first)
   Follow();
@@ -782,11 +825,17 @@ bool CSession::Open()
   }
   m_moving = m_covered = m_ours = false;
   CLog::Log(LOGINFO, "Colour meter: the guide is opened");
+  // (from a phone, or by the meter that is plugged in, nobody has touched the remote control)
+  if (const auto power = CServiceBroker::GetAppComponents().GetComponent<CApplicationPowerHandling>())
+  {
+    power->ResetScreenSaver();
+    power->WakeUpScreenSaverAndDPMS();
+  }
   run->thread = std::thread(
-      [guide = &run->guide]
+      [guide = &run->guide, first = std::move(first)]
       {
         pthread_setname_np(pthread_self(), "ColourMeter");
-        guide->Run();
+        guide->Run(first);
       });
   return true;
 }
@@ -808,6 +857,7 @@ void CSession::Follow()
     }
     if (run->thread.joinable())
       run->thread.join();
+    ++m_changes;
     CLog::Log(LOGINFO, "Colour meter: the guide is closed");
     if (window && window->IsDialogRunning())
       window->Close();
@@ -873,18 +923,20 @@ void CSession::LookAtUsb()
   const bool other = m_looked && now != m_plugged;
   m_plugged = std::move(now);
   m_looked = true;
+  {
+    const std::lock_guard lock(m_lock);
+    m_names.clear();
+    for (const auto& [place, name] : m_plugged)
+      m_names.push_back(name);
+  }
   if (!other)
     return;
+  ++m_changes;
   Later(
       [this, added]
       {
-        std::shared_ptr<Run> run;
-        {
-          const std::lock_guard lock(m_lock);
-          run = m_run;
-        }
-        if (run)
-          return run->guide.Poke();
+        if (IsOpen())
+          return Poke();
         auto* gui = CServiceBroker::GetGUI();
         if (added.empty() || !gui || !Output())
           return;
@@ -925,10 +977,67 @@ std::string CSession::GiveCodes(std::string_view archive)
     return "bad";
   if (!MakeFolder(OWN) || !CODES::Save(Path(OWN, CODES_FILE), codes))
     return "write";
+  Poke();
+  return {};
+}
+
+void CSession::Poke()
+{
+  ++m_changes;
   const std::lock_guard lock(m_lock);
   if (m_run)
     m_run->guide.Poke();
+}
+
+std::vector<std::string> CSession::Corrections()
+{
+  return NamesIn(FILES, HADESWEB::METER_ENDS);
+}
+
+std::vector<std::string> CSession::Reports()
+{
+  return NamesIn(FILES, REPORTS);
+}
+
+std::string CSession::Report(const std::string& name)
+{
+  const std::vector<std::string> names = Reports();
+  return std::ranges::find(names, name) == names.end() ? std::string{} : ReadWhole(Path(FILES, name), MOST_REPORT);
+}
+
+std::string CSession::GiveCorrection(std::string& name, std::string_view text)
+{
+  // (hades-meter reads it whole when it is chosen, with the meter that it is for: here, that it is one of them)
+  const std::string_view end = text.size() > CMeterLink::MOST_FILE ? std::string_view{} : HADESWEB::EndOfCorrection(text);
+  if (end.empty())
+    return "read";
+  static std::mutex one; // (two phones at once)
+  const std::lock_guard lock(one);
+  const std::string clean = HADESWEB::CleanFileName(name, end);
+  // (the same file again is the one that is there)
+  if (ReadWhole(Path(FILES, clean), CMeterLink::MOST_FILE) != text)
+  {
+    if (Corrections().size() >= MOST_FILES)
+      return "many";
+    name = FreeName(name, end);
+    if (!MakeFolder(FILES) || !WriteWhole(Path(FILES, name), text))
+      return "write";
+  }
+  else
+    name = clean;
+  Poke();
   return {};
+}
+
+bool CSession::Remove(const std::string& name)
+{
+  const std::vector<std::string> corrections = Corrections(), reports = Reports();
+  if (std::ranges::find(corrections, name) == corrections.end() && std::ranges::find(reports, name) == reports.end())
+    return false;
+  if (unlink(Path(FILES, name).c_str()) != 0)
+    return false;
+  Poke();
+  return true;
 }
 
 bool CSession::HasCodes()

@@ -31,6 +31,23 @@ inline constexpr size_t MOST_SHOWN = 64; //!< files of the folder that are told,
 //! What the names of the files end in (the setting takes the same ones)
 inline constexpr std::array<std::string_view, 5> ENDS{".cube", ".3dl", ".3dlut", ".cal", ".clf"};
 
+//! What those of the corrections for a meter end in: they are of what it reads, not of the picture
+inline constexpr std::array<std::string_view, 2> METER_ENDS{".ccss", ".ccmx"};
+
+/*!
+ * \brief ... by the word that it begins with; empty: it is none of them
+ *
+ * Only that. What is in it is for hades-meter, which reads it whole away from everything else.
+ */
+inline std::string_view EndOfCorrection(std::string_view text)
+{
+  if (text.find('\0') != std::string_view::npos)
+    return {};
+  text.remove_prefix(std::min(text.find_first_not_of(" \t\r\n"), text.size()));
+  const bool alone = text.size() > 4 && std::string_view(" \t\r\n").find(text[4]) != std::string_view::npos;
+  return !alone ? std::string_view{} : text.starts_with("CCSS") ? METER_ENDS[0] : text.starts_with("CCMX") ? METER_ENDS[1] : std::string_view{};
+}
+
 //! ... by the format that was found in it (dvbridge_lut.h: DVBRIDGE_LUT_*)
 inline constexpr std::string_view EndOf(int format)
 {
@@ -61,12 +78,11 @@ inline std::string CleanFileName(std::string_view name, std::string_view end)
 {
   if (const size_t folder = name.find_last_of("/\\"); folder != std::string_view::npos)
     name.remove_prefix(folder + 1);
-  for (const std::string_view one : ENDS)
-    if (EndsIn(name, one))
-    {
-      name.remove_suffix(one.size());
-      break;
-    }
+  const auto its = [&name](std::string_view one) { return EndsIn(name, one); };
+  if (const auto one = std::ranges::find_if(ENDS, its); one != ENDS.end())
+    name.remove_suffix(one->size());
+  else if (const auto other = std::ranges::find_if(METER_ENDS, its); other != METER_ENDS.end())
+    name.remove_suffix(other->size());
   std::string out;
   for (const char c : name)
   {

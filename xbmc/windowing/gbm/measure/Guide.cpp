@@ -275,8 +275,9 @@ bool CGuide::Clean()
 
 // ------------------------------------------------------------------------------------------- its steps
 
-void CGuide::Run()
+void CGuide::Run(std::optional<Pressed> first)
 {
+  m_first = std::move(first);
   Step step = Step::WELCOME;
   while (step != Step::CLOSED && !m_quit)
     step = Take(step);
@@ -339,6 +340,8 @@ Step CGuide::Welcome()
 {
   Clean();
   Enter(Step::WELCOME);
+  if (const auto first = std::exchange(m_first, std::nullopt))
+    Do(*first);
   for (;;)
   {
     const std::vector<std::string> plugged = m_world.Plugged();
@@ -910,9 +913,15 @@ Step CGuide::Trouble(const std::string& word, Step again, Step back)
   Enter(Step::TROUBLE);
   for (;;)
   {
-    const Press what = Wait({Press::AGAIN, Press::NEXT, Press::BACK, Press::REPORT}).what;
+    const Press what = Wait({Press::AGAIN, Press::NEXT, Press::BACK, Press::REPORT}, 0.0, true).what;
     if (what == Press::REPORT)
       Report();
+    else if (what == Press::PICK)
+    {
+      // (the codes that could not be brought were given from the page)
+      if (word.starts_with("codes-") && m_world.HasCodes())
+        return Step::BUSY;
+    }
     else
       return what == Press::CLOSE ? Step::CLOSED : what == Press::BACK ? back : again;
   }

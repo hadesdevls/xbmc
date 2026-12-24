@@ -184,6 +184,14 @@ enum class Op : uint8_t
   RESTART_KODI = 192, //!< Kodi alone, also when it does not answer
   START_CLEAN = 193, //!< 1 the PC again, with Kodi as it comes and what there is kept aside; 0 back to it
 
+  // the guide that calibrates the display with a colour meter (windowing/gbm/measure/Session.h): one, for the TV and for the
+  // phones
+  METER = 200, //!< its first screen, for while it is closed, and the files that it has
+  METER_DO = 201, //!< "17.pick.3": what is chosen, on which of its screens; and the name of a file, where it is one
+  METER_GIVE = 202, //!< "correction" for a meter and its name, or "codes" of one; it takes what was uploaded
+  METER_OUT = 203, //!< one of those files, or a report
+  METER_REPORT = 204, //!< the text of a report
+
   // the picture by hand (windowing/gbm/PictureByHand.h); the values of the film are tried as any other (Op::TRY)
   HAND = 210, //!< what the display is corrected with, and the curves that there are
   HAND_PUT = 211, //!< "sdr.black", "hdr.temperature"... and its value; "colours"; "greys.sdr" and a file: of the display
@@ -227,6 +235,7 @@ inline constexpr size_t MOST_PIECE = 32 * 1024;
 inline constexpr uint32_t MOST_FILE = 2 * 1024 * 1024; //!< of the text of subtitles, profiles, filters...
 inline constexpr uint32_t MOST_MOMENT = 64 * 1024; //!< ... of a moment: a name and up to 40 values
 inline constexpr uint32_t MOST_LUT = 16 * 1024 * 1024; //!< ... of a calibration (a .cube of 65 points a side is of 7 to 11 MB)
+inline constexpr uint32_t MOST_METER = 8 * 1024 * 1024; //!< ... for a colour meter (measure/Codes.h: BYTES)
 inline constexpr uint32_t MOST_ROOM = 64 * 1024 * 1024; //!< ... of the correction of a room (AERoomFile.h: MAX_BYTES)
 inline constexpr uint32_t MOST_UPLOAD = MOST_ROOM; //!< ... of any file
 inline constexpr int32_t DAY = 24 * 60 * 60;
@@ -356,6 +365,12 @@ inline constexpr std::array RULES{
     Rule{Op::SCREEN_SEEN, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 0, 1},
     Rule{Op::RESTART_KODI, Level::REMOTE, Arg::NONE, Needs::NOTHING},
     Rule{Op::START_CLEAN, Level::ADMINISTER, Arg::NUMBER, Needs::NOTHING, 0, 1},
+
+    Rule{Op::METER, Level::PICTURE, Arg::NONE, Needs::NOTHING},
+    Rule{Op::METER_DO, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
+    Rule{Op::METER_GIVE, Level::PICTURE, Arg::NAMED, Needs::NOTHING, 0, 0, MOST_METER},
+    Rule{Op::METER_OUT, Level::PICTURE, Arg::WORDS, Needs::NOTHING},
+    Rule{Op::METER_REPORT, Level::PICTURE, Arg::WORDS, Needs::NOTHING},
 
     Rule{Op::HAND, Level::PICTURE, Arg::NONE, Needs::NOTHING},
     Rule{Op::HAND_PUT, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
@@ -504,7 +519,7 @@ inline bool OnlyLooks(Op op)
                              Op::SIGNAL, Op::PAST,   Op::PROFILES_OUT, Op::EQUALIZER,     Op::PC,   Op::LOG,
                              Op::REPORT, Op::PHONES, Op::REPORT_PART,  Op::MOMENTS,
                              Op::KEYS,   Op::PROJECTOR, Op::CALIBRATION, Op::CALIBRATION_HALF, Op::SCREEN,
-                             Op::ROOM,   Op::HAND,   Op::HAND_LINES};
+                             Op::ROOM,   Op::HAND,   Op::HAND_LINES,   Op::METER,         Op::METER_REPORT};
   return std::ranges::find(LOOKS, op) != LOOKS.end();
 }
 

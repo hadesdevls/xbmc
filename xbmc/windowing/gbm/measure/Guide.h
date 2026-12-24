@@ -18,6 +18,7 @@
 #include <functional>
 #include <initializer_list>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -219,7 +220,9 @@ class CGuide
 public:
   CGuide(IWorld& world, IMeter& meter) : m_world(world), m_meter(meter) {}
 
-  void Run(); //!< all of it, until it is closed (the thread's)
+  //! All of it, until it is closed (the thread's). \param first what was pressed on its first screen already: a page that
+  //! shows it while the guide is closed (CSession::Offer())
+  void Run(std::optional<Pressed> first = std::nullopt);
   //! Any thread: what was pressed, on which screen (State::screen; 0: whichever it is). False: it is not of it any more
   bool Do(const Pressed& pressed, unsigned int screen = 0);
   void Poke(); //!< any thread: a meter was plugged in or out
@@ -288,6 +291,7 @@ private:
   std::atomic<bool> m_stop{false}; //!< the measurement ends
   std::atomic<bool> m_pause{false};
   // (the thread's)
+  std::optional<Pressed> m_first;
   int m_playing = -1; //!< which video is on: 0 SDR, 1 HDR
   double m_bright = 0.6; //!< seconds that a reading of something bright takes
   Result m_result;

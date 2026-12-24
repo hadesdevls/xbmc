@@ -172,6 +172,10 @@ Result CalibrationAgain(const std::string& text);
 std::string CalibrationPath(const std::string& name);
 std::string CalibrationName(const std::string& path);
 
+// ---- the display, calibrated with a colour meter: the guide of the TV (WebMeter.cpp)
+void Meter(const Order& order, const CAnswer& answer);
+void TellMeter(const Tell& tell);
+
 // ---- the picture by hand: what corrects the display, and the curves (WebHand.cpp)
 void Hand(const Order& order, const CAnswer& answer);
 //! It is another number where any of it is another thing: the page asks again

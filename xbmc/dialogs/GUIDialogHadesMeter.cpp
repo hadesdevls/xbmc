@@ -111,7 +111,7 @@ int CGUIDialogHadesMeter::List() const
 
 void CGUIDialogHadesMeter::Show()
 {
-  Sheet sheet = CSession::Get().NowInWords();
+  Sheet sheet = CSession::InWords(CSession::Get().Now());
   const bool another = !m_shown || sheet.screen != m_sheet.screen;
   const auto put = [this](const char* name, const std::string& before, const std::string& now)
   {

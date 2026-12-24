@@ -16,8 +16,10 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 /*!
  * \file
@@ -35,13 +37,34 @@ class CSession
 public:
   static CSession& Get();
 
-  //! Opens the guide, or its window if it was open. The application thread. false: this build, or this screen, cannot
-  bool Open();
+  static bool Can(); //!< whether what is on the screen is drawn by Hades: nothing can be measured elsewhere
+  //! Opens the guide, or its window if it was open. The application thread. \param first CGuide::Run()
+  bool Open(std::optional<Pressed> first = std::nullopt);
   bool IsOpen() const;
   //! What is seen now (CLOSED if it is not open); any thread
   State Now() const;
-  Sheet NowInWords() const;
+  static Sheet InWords(const State& state);
   bool Do(const Pressed& pressed, unsigned int screen);
+
+  //! What a page says while the guide is closed: its first screen, that is not opened for it. The application thread
+  Sheet Offer() const;
+  //! ... and what is pressed there: what needs nobody at the TV is done, and the rest opens the guide
+  bool Begin(const Pressed& pressed);
+  std::vector<std::string> Plugged() const; //!< the meters that there are, for people; any thread
+  unsigned int Changes() const { return m_changes; } //!< another number where Offer(), or one of its files, is another
+
+  /*!
+   * \name What there is of the guide with the files of calibration (any thread): the corrections of a meter that somebody
+   *        gives (.ccss, .ccmx), and its reports (.txt)
+   */
+  //!@{
+  static std::vector<std::string> Corrections();
+  static std::vector<std::string> Reports();
+  static std::string Report(const std::string& name); //!< its text; empty: there is none
+  //! `name`: the one that it came with, and then the one that it has. Empty, or "read", "many", "write"
+  std::string GiveCorrection(std::string& name, std::string_view text);
+  bool Remove(const std::string& name);
+  //!@}
 
   //! The USB devices are others (any thread, one at a time): a meter that was not there is said on the TV, or opens the
   //! guide where nothing is on its way
@@ -71,9 +94,12 @@ private:
 
   void Follow(); //!< its window is there, or not, as the guide says (the application thread)
   void Later(std::function<void()> what);
+  void Poke(); //!< the guide, if it is open, looks again
 
-  mutable std::mutex m_lock; //!< of m_run
+  mutable std::mutex m_lock; //!< of m_run and m_names
   std::shared_ptr<Run> m_run;
+  std::vector<std::string> m_names; //!< Plugged()
+  std::atomic<unsigned int> m_changes{0};
   std::atomic<bool> m_stopping{false};
   std::atomic<bool> m_covered{false};
   std::atomic<bool> m_moving{false}; //!< its window is closed by the guide, that opens it again

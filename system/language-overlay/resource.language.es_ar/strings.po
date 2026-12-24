@@ -8597,8 +8597,8 @@ msgid "There will be only colours on the screen. Leave the meter where it is and
 msgstr "En la pantalla solo va a haber colores. Dejá el medidor donde está y la sala a oscuras. Cualquier botón hace una pausa, y no cambia nada hasta que guardes el resultado."
 
 msgctxt "#67152"
-msgid "Paused"
-msgstr "En pausa"
+msgid "Pause"
+msgstr "Pausa"
 
 msgctxt "#67153"
 msgid "About {0:s} min left. Nothing has changed."

@@ -9,6 +9,7 @@ set(SOURCES Channel.cpp
             WebHand.cpp
             WebKey.cpp
             WebLibrary.cpp
+            WebMeter.cpp
             WebMoments.cpp
             WebPc.cpp
             WebPicture.cpp
