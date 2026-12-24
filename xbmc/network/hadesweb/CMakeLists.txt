@@ -32,6 +32,7 @@ set(HEADERS Actions.h
             Service.h
             SettingsList.h
             SoundCurve.h
+            Told.h
             Windows.h
             rescue/Helper.h)
 

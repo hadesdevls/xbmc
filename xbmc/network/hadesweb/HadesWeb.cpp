@@ -13,6 +13,7 @@
 #include "InputLevel.h"
 #include "Parts.h"
 #include "ServiceBroker.h"
+#include "Told.h"
 #include "Windows.h"
 #include "application/Application.h"
 #include "application/ApplicationComponents.h"
@@ -69,7 +70,6 @@
 using namespace HADESWEB;
 using namespace KODI::MESSAGING;
 using KODI::GUILIB::GUIINFO::CGUIInfoLabel;
-using HADESWEB::PARTS::Json;
 using HADESWEB::PARTS::OnApplication;
 using HADESWEB::PARTS::Text;
 
@@ -865,7 +865,7 @@ void CHadesWeb::Gather()
     if (const std::string cover = PARTS::PictureName(item); !cover.empty())
       now["cover"] = StringUtils::Format("{:x}", std::hash<std::string>{}(cover));
   }
-  sections.emplace_back("now", Level::GUEST, Json(now));
+  sections.emplace_back("now", Level::GUEST, JsonToTell(now));
 
   // ... and its chapters, for the bar of its time: where each one begins, in seconds, and its name
   const int chapters = plays ? player->GetChapterCount() : 0;
@@ -882,7 +882,7 @@ void CHadesWeb::Gather()
       mark.push_back(HADESWEB::CleanName(name));
       marks.push_back(std::move(mark));
     }
-    m_marks = Json(marks);
+    m_marks = JsonToTell(marks);
   }
   sections.emplace_back("marks", Level::GUEST, m_marks);
 
@@ -907,7 +907,7 @@ void CHadesWeb::Gather()
     add("channels", "hades.audio.channels");
     add("rate", "hades.audio.rate");
   }
-  sections.emplace_back("out", Level::GUEST, Json(out));
+  sections.emplace_back("out", Level::GUEST, JsonToTell(out));
 
   // the volume
   const auto volume = CServiceBroker::GetAppComponents().GetComponent<CApplicationVolumeHandling>();
@@ -918,7 +918,7 @@ void CHadesWeb::Gather()
   sound["muted"] = (volume->IsMuted() && !theirs) || CServiceBroker::GetPeripherals().IsMuted();
   if (!receiver)
     sound["level"] = static_cast<int>(volume->GetVolumePercent() + 0.5f);
-  sections.emplace_back("vol", Level::GUEST, Json(sound));
+  sections.emplace_back("vol", Level::GUEST, JsonToTell(sound));
 
   // what has the focus, and what a phone needs to use it
   const std::vector<InFront> front = InFrontNow();
@@ -934,7 +934,7 @@ void CHadesWeb::Gather()
     ++needs;
   focus["needs"] = needs;
   focus["question"] = Check(Level::ADMINISTER, Op::OK, asks) == Result::QUESTION;
-  sections.emplace_back("focus", Level::REMOTE, Json(focus));
+  sections.emplace_back("focus", Level::REMOTE, JsonToTell(focus));
 
   // a text that the TV asks for: what is there already goes too, unless it is a password
   CVariant ask(CVariant::VariantTypeNull);
@@ -961,15 +961,15 @@ void CHadesWeb::Gather()
   }
   m_asked = keyboard || numeric;
   // (who may not write there is not told what it is about either)
-  sections.emplace_back("ask", static_cast<Level>(needs), Json(ask));
+  sections.emplace_back("ask", static_cast<Level>(needs), JsonToTell(ask));
 
   CVariant tv(CVariant::VariantTypeObject);
   tv["name"] = settings->GetSettings()->GetString(CSettings::SETTING_SERVICES_DEVICENAME);
-  sections.emplace_back("tv", Level::GUEST, Json(tv));
+  sections.emplace_back("tv", Level::GUEST, JsonToTell(tv));
 
   // ... and what each part has to say
   const PARTS::Tell tell = [&sections](const char* name, Level least, const CVariant& what)
-  { sections.emplace_back(name, least, Json(what)); };
+  { sections.emplace_back(name, least, JsonToTell(what)); };
   PARTS::TellFilm(tell);
   PARTS::TellLibrary(tell);
   PARTS::TellSettings(tell);

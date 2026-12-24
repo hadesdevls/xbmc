@@ -8,11 +8,11 @@
 
 #include "Parts.h"
 #include "ServiceBroker.h"
+#include "Told.h"
 #include "jobs/JobManager.h"
 #include "messaging/ApplicationMessenger.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
-#include "utils/JSONVariantWriter.h"
 #include "utils/Variant.h"
 
 #include <atomic>
@@ -70,9 +70,7 @@ std::string Text(uint32_t id)
 
 std::string Json(const CVariant& value)
 {
-  std::string out;
-  CJSONVariantWriter::Write(value, out, true);
-  return out;
+  return JsonOf(value);
 }
 
 int64_t Clock()
