@@ -9,6 +9,7 @@
 #pragma once
 
 #include "interfaces/generic/ILanguageInvoker.h"
+#include "threads/CriticalSection.h"
 #include "threads/Thread.h"
 
 #include <chrono>
@@ -67,6 +68,8 @@ private:
   CScriptInvocationManager *m_invocationManager;
   std::string m_script;
   std::vector<std::string> m_args;
+
+  CCriticalSection m_stopSection;
 
   mutable std::mutex m_mutex;
   std::condition_variable m_condition;
