@@ -212,7 +212,9 @@ void CDiscSoftTelecineScan::Run(const CFileItem& item,
   callbacks.pf_seek = cbSeek;
 
   // (where Kodi, closing, gave the scan up meanwhile, it parks here: nothing that it read with is
-  // closed, KODI::DISC::BeginFinish())
+  // closed, KODI::DISC::BeginFinish(); and where it gave the scan up while it closed them, a close
+  // that did not come back in time, it parks once they are: what is left to do then, the library
+  // let go and the item it read freed, is Kodi's)
   const auto finish = [&]
   {
     KODI::DISC::BeginFinish();
@@ -220,6 +222,7 @@ void CDiscSoftTelecineScan::Run(const CFileItem& item,
       dll.dvdnav_close(nav);
     if (image)
       image->file.Close();
+    KODI::DISC::ParkIfAbandoned();
   };
 
   if (!dll.Load())
