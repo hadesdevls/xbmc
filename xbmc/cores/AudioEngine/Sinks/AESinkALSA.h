@@ -13,6 +13,7 @@
 #include "threads/CriticalSection.h"
 
 #include <chrono>
+#include <stddef.h>
 #include <stdint.h>
 
 #include <alsa/asoundlib.h>
@@ -58,7 +59,26 @@ private:
   snd_pcm_chmap_t* SelectALSAChannelMap(const CAEChannelInfo& info);
 
   void GetAESParams(const AEAudioFormat& format, std::string& params);
-  void HandleError(const char* name, int err);
+  void Prepare(const char* operation);
+  enum class Recovery
+  {
+    RETRY,
+    WAIT,
+    RESET,
+    FAILED
+  };
+  struct WriteResult
+  {
+    snd_pcm_sframes_t count;
+    snd_pcm_state_t state;
+  };
+  WriteResult Write(const uint8_t* buffer, size_t pos, size_t end) const;
+  unsigned int FinishWrite(const uint8_t* buffer,
+                           size_t offset,
+                           size_t end,
+                           size_t pos,
+                           WriteResult result);
+  Recovery HandleError(const char* name, int err, size_t pos);
 
   std::string m_initDevice;
   AEAudioFormat m_initFormat;
@@ -66,6 +86,7 @@ private:
   unsigned int m_bufferSize = 0;
   double m_formatSampleRateMul = 0.0;
   bool m_passthrough = false;
+  bool m_started = false;
   //! Hades: underruns that the device played past, and failures to tell the delay, since the last
   //! line about them (GetDelay(); at most one line a second)
   unsigned int m_delayEvents = 0;
@@ -77,7 +98,6 @@ private:
   snd_pcm_t *m_pcm;
   int m_timeout = 0;
   // support fragmentation, e.g. looping in the sink to get a certain amount of data onto the device
-  bool m_fragmented = false;
   unsigned int m_originalPeriodSize = AE_MIN_PERIODSIZE;
 
   struct ALSAConfig

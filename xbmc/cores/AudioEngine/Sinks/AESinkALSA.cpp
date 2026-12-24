@@ -17,6 +17,7 @@
 #include "cores/AudioEngine/Utils/AECardPlace.h"
 #include "cores/AudioEngine/Utils/AEChannelsBeyondEld.h"
 #include "cores/AudioEngine/Utils/AEELDParser.h"
+#include "cores/AudioEngine/Utils/AEPackIEC61937.h"
 #include "cores/AudioEngine/Utils/AEPcmChannels.h"
 #include "cores/AudioEngine/Utils/AEUtil.h"
 #include "platform/Platform.h"
@@ -805,7 +806,7 @@ bool CAESinkALSA::Initialize(AEAudioFormat &format, std::string &device)
 
   // we want it blocking
   snd_pcm_nonblock(m_pcm, 0);
-  snd_pcm_prepare (m_pcm);
+  Prepare("Initialize");
 
   if (m_passthrough && inconfig.channels != outconfig.channels)
   {
@@ -1046,14 +1047,12 @@ bool CAESinkALSA::InitializeHW(const ALSAConfig &inconfig, ALSAConfig &outconfig
   outconfig.sampleRate   = sampleRate;
 
   /* if periodSize is too small Audio Engine might starve */
-  m_fragmented = false;
   unsigned int fragments = 1;
   if (periodSize < AE_MIN_PERIODSIZE)
   {
     fragments = std::ceil((double) AE_MIN_PERIODSIZE / periodSize);
     CLog::Log(LOGDEBUG, "Audio Driver reports too low periodSize {} - will use {} fragments",
               (int)periodSize, (int)fragments);
-    m_fragmented = true;
   }
 
   m_originalPeriodSize   = periodSize;
@@ -1110,6 +1109,7 @@ void CAESinkALSA::Stop()
   if (!m_pcm)
     return;
   snd_pcm_drop(m_pcm);
+  m_started = false;
 }
 
 void CAESinkALSA::GetDelay(AEDelayStatus& status)
@@ -1172,7 +1172,52 @@ double CAESinkALSA::GetCacheTotal()
   return (double)m_bufferSize * m_formatSampleRateMul;
 }
 
-unsigned int CAESinkALSA::AddPackets(uint8_t **data, unsigned int frames, unsigned int offset)
+namespace
+{
+constexpr unsigned int MAX_RECOVERY_ATTEMPTS{4};
+
+// ActiveAE keeps the packed buffer until it has written the entire
+// packet. After prepare(), an incomplete payload needs its preamble
+// again, even when the packet spans several AddPackets() calls. Once
+// the payload is complete, sending the padding must not repeat audio.
+size_t RestartFrame(const uint8_t* data, size_t frame, const AEAudioFormat& format)
+{
+  const size_t width = format.m_frameSize;
+  if (!frame || (width != 4 && width != 16))
+    return frame;
+
+  // There is at least one preceding frame and one still to write.
+  // The sink can receive either byte order, including for cached pauses.
+  const bool be = data[0] == 0xf8;
+  const auto word = [data, be](size_t i)
+  {
+    return be ? (data[i] << 8) | data[i + 1] : (data[i + 1] << 8) | data[i];
+  };
+  if (word(0) == 0 && word(2) == 0)
+    return frame; // silence
+  if (word(0) != 0xf872 || word(2) != 0x4e1f)
+    return 0; // a full-size DTS frame with no IEC header
+
+  const auto type = word(4) & 0x1f;
+  if (type == 3) // PackPause() repeats short bursts and pads the final fraction with zeros.
+  {
+    const auto stream = format.m_streamInfo.m_type;
+    const bool four = stream == CAEStreamInfo::STREAM_TYPE_EAC3 ||
+                      stream == CAEStreamInfo::STREAM_TYPE_TRUEHD;
+    const size_t period = four ? 4 : 3;
+    const size_t start = frame - frame % period;
+    return data[start * width] ? start : frame;
+  }
+
+  // PackAC3() and PackDTS() count bits. E-AC-3, DTS-HD and MAT count bytes.
+  size_t bytes = word(6);
+  if (type == 1 || (type >= 0x0b && type <= 0x0d))
+    bytes = (bytes + 7) / 8;
+  return frame * width < IEC61937_DATA_OFFSET + bytes ? 0 : frame;
+}
+} // namespace
+
+unsigned int CAESinkALSA::AddPackets(uint8_t** data, unsigned int frames, unsigned int offset)
 {
   if (!m_pcm)
   {
@@ -1180,82 +1225,172 @@ unsigned int CAESinkALSA::AddPackets(uint8_t **data, unsigned int frames, unsign
     return INT_MAX;
   }
 
-  void *buffer = data[0]+offset*m_format.m_frameSize;
-  unsigned int amount = 0;
-  int64_t data_left = (int64_t) frames;
-  int frames_written = 0;
+  if (!frames)
+    return 0;
+  const size_t end = static_cast<size_t>(offset) + frames;
+  size_t pos = offset;
+  // A reset can coincide with the last frame of a period. Only the caller
+  // knows whether that was also the end of the packet. A nonzero offset
+  // after prepare means there is more of that same packet to send.
+  if (!m_started && offset && m_passthrough) [[unlikely]]
+    pos = RestartFrame(data[0], pos, m_format);
 
-  while (data_left > 0)
+  const auto result = Write(data[0], pos, end);
+  if (result.state == SND_PCM_STATE_RUNNING && pos + result.count == end) [[likely]]
   {
-    if (m_fragmented)
-      amount = std::min((unsigned int) data_left, m_originalPeriodSize);
-    else // take care as we can come here a second time if the sink does not eat all data
-      amount = (unsigned int) data_left;
-
-    int ret = snd_pcm_writei(m_pcm, buffer, amount);
-    if (ret < 0)
-    {
-      CLog::Log(LOGERROR, "CAESinkALSA - snd_pcm_writei({}) {} - trying to recover", ret,
-                snd_strerror(ret));
-      ret = snd_pcm_recover(m_pcm, ret, 1);
-      if(ret < 0)
-      {
-        HandleError("snd_pcm_writei(1)", ret);
-        ret = snd_pcm_writei(m_pcm, buffer, amount);
-        if (ret < 0)
-        {
-          HandleError("snd_pcm_writei(2)", ret);
-          ret = 0;
-        }
-      }
-    }
-
-    if ( ret > 0 && snd_pcm_state(m_pcm) == SND_PCM_STATE_PREPARED)
-      snd_pcm_start(m_pcm);
-
-    if (ret <= 0)
-      break;
-
-    frames_written += ret;
-    data_left -= ret;
-    buffer = data[0]+offset*m_format.m_frameSize + frames_written*m_format.m_frameSize;
+    m_started = true;
+    return frames;
   }
-  return frames_written;
+  return FinishWrite(data[0], offset, end, pos, result);
 }
 
-void CAESinkALSA::HandleError(const char* name, int err)
+CAESinkALSA::WriteResult CAESinkALSA::Write(const uint8_t* buffer, size_t pos, size_t end) const
 {
-  switch(err)
+  const auto amount = std::min<size_t>(end - pos, m_originalPeriodSize);
+  const auto n = snd_pcm_writei(m_pcm, buffer + pos * m_format.m_frameSize, amount);
+  return {n, n > 0 ? snd_pcm_state(m_pcm) : SND_PCM_STATE_OPEN};
+}
+
+unsigned int CAESinkALSA::FinishWrite(const uint8_t* buffer,
+                                       size_t offset,
+                                       size_t end,
+                                       size_t pos,
+                                       WriteResult result)
+{
+  unsigned int errors = 0;
+  for (;;)
   {
-    case -EPIPE:
-      CLog::Log(LOGERROR, "CAESinkALSA::HandleError({}) - underrun", name);
-      if ((err = snd_pcm_prepare(m_pcm)) < 0)
-        CLog::Log(LOGERROR, "CAESinkALSA::HandleError({}) - snd_pcm_prepare returned {} ({})", name,
-                  err, snd_strerror(err));
+    const auto [n, state] = result;
+    if (state == SND_PCM_STATE_RUNNING) [[likely]]
+    {
+      m_started = true;
+      pos += n;
+    }
+    else
+    {
+      int error = 0;
+      bool pending = false;
+      const char* operation = "snd_pcm_writei";
+      if (n > 0) [[likely]]
+      {
+        operation = "snd_pcm_state";
+        if (state == SND_PCM_STATE_XRUN)
+        {
+          // ALSA may return a positive count even on an underrun.
+          pos += n;
+          error = -EPIPE;
+        }
+        else if (state == SND_PCM_STATE_SUSPENDED)
+        {
+          // Suspension can race a write, even the very last one. A
+          // prepared stream still needs to start after it resumes.
+          if (m_started)
+            pos += n;
+          else
+            pending = true;
+          error = -ESTRPIPE;
+        }
+        else if (state == SND_PCM_STATE_PREPARED)
+          pending = true;
+        else
+          return INT_MAX;
+      }
+      else
+        error = static_cast<int>(n);
+
+      // An interrupted start retries just the start. A reset loses the data.
+      do
+      {
+        if (pending && !error)
+        {
+          operation = "snd_pcm_start";
+          error = snd_pcm_start(m_pcm);
+          if (error >= 0)
+          {
+            m_started = true;
+            pos += n;
+            break;
+          }
+        }
+
+        // Even repeated short writes followed by underruns must terminate.
+        if (++errors > MAX_RECOVERY_ATTEMPTS)
+          return INT_MAX;
+
+        const auto action = HandleError(operation, error, pos);
+        if (action == Recovery::FAILED)
+          return INT_MAX;
+        if (action == Recovery::WAIT)
+        {
+          if (!pending && pos >= offset && error != -ESTRPIPE)
+            return static_cast<unsigned int>(pos - offset); // the caller has a bounded retry
+
+          // A pending start, incomplete replay or suspended final write
+          // can't be returned. Retry only the blocked operation.
+          if (errors == MAX_RECOVERY_ATTEMPTS)
+            return INT_MAX;
+          KODI::TIME::Sleep(1ms);
+          if (error == -ESTRPIPE)
+          {
+            operation = nullptr; // the suspension was already logged
+            continue;
+          }
+        }
+        else if (action == Recovery::RESET)
+        {
+          m_started = false;
+          if (m_passthrough && pos < end)
+            pos = RestartFrame(buffer, pos, m_format);
+          break;
+        }
+        else if (pending && snd_pcm_state(m_pcm) == SND_PCM_STATE_RUNNING)
+        {
+          m_started = true;
+          pos += n;
+          break;
+        }
+        error = 0;
+      } while (pending || error);
+    }
+    if (pos == end)
       break;
-
-    case -ESTRPIPE:
-      CLog::Log(LOGINFO, "CAESinkALSA::HandleError({}) - Resuming after suspend", name);
-
-      /* try to resume the stream */
-      while((err = snd_pcm_resume(m_pcm)) == -EAGAIN)
-        KODI::TIME::Sleep(1ms);
-
-      /* if the hardware doesn't support resume, prepare the stream */
-      if (err == -ENOSYS)
-        if ((err = snd_pcm_prepare(m_pcm)) < 0)
-          CLog::Log(LOGERROR, "CAESinkALSA::HandleError({}) - snd_pcm_prepare returned {} ({})",
-                    name, err, snd_strerror(err));
-      break;
-
-    default:
-      CLog::Log(LOGERROR, "CAESinkALSA::HandleError({}) - snd_pcm_writei returned {} ({})", name,
-                err, snd_strerror(err));
-      if ((err = snd_pcm_prepare(m_pcm)) < 0)
-        CLog::Log(LOGERROR, "CAESinkALSA::HandleError({}) - snd_pcm_prepare returned {} ({})", name,
-                  err, snd_strerror(err));
-      break;
+    result = Write(buffer, pos, end);
   }
+
+  // A replayed prefix belongs to an earlier period. Count it only once.
+  return static_cast<unsigned int>(pos - offset);
+}
+
+CAESinkALSA::Recovery CAESinkALSA::HandleError(const char* name, int err, size_t pos)
+{
+  if (!err || err == -EAGAIN)
+    return Recovery::WAIT;
+  if (err == -EINTR)
+    return Recovery::RETRY;
+
+  if (name)
+    CLog::Log(LOGERROR, "CAESinkALSA - {}({}) {} - trying to recover at frame {} ({})", name, err,
+              snd_strerror(err), pos, m_passthrough ? "passthrough" : "PCM");
+  if (err == -ESTRPIPE)
+  {
+    // snd_pcm_recover() may wait indefinitely for resume. A successful
+    // resume, unlike prepare, preserves the position in the packet.
+    err = snd_pcm_resume(m_pcm);
+    if (err >= 0)
+      return Recovery::RETRY;
+    if (err == -EAGAIN || err == -EINTR)
+      return Recovery::WAIT;
+  }
+  if (err == -ENODEV)
+    return Recovery::FAILED;
+
+  err = snd_pcm_prepare(m_pcm);
+  if (err < 0)
+  {
+    CLog::Log(LOGERROR, "CAESinkALSA - snd_pcm_prepare returned {} ({})", err, snd_strerror(err));
+    return Recovery::FAILED;
+  }
+  return Recovery::RESET;
 }
 
 // Hades: a pause of PCM that keeps its sound (PcmPause.h) takes back what the device has not played,
@@ -1280,13 +1415,24 @@ unsigned int CAESinkALSA::TakeBack(unsigned int frames)
   return taken > 0 ? static_cast<unsigned int>(taken) : 0;
 }
 
+// Hardware setup has already prepared the device once. Even if the
+// explicit prepare fails, the stream can still be writable. Report the
+// failure now and let the next write handle the actual device state.
+void CAESinkALSA::Prepare(const char* operation)
+{
+  m_started = false;
+  if (const int err = snd_pcm_prepare(m_pcm); err < 0)
+    CLog::Log(LOGWARNING, "CAESinkALSA::{} - snd_pcm_prepare returned {} ({})", operation, err,
+              snd_strerror(err));
+}
+
 void CAESinkALSA::Drain()
 {
   if (!m_pcm)
     return;
 
   snd_pcm_drain(m_pcm);
-  snd_pcm_prepare(m_pcm);
+  Prepare("Drain");
 }
 
 void CAESinkALSA::AppendParams(std::string &device, const std::string &params)
