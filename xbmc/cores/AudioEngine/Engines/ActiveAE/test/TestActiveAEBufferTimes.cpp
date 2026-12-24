@@ -60,6 +60,78 @@ CSampleBuffer* Filled(CActiveAEBufferPool& input, int frames)
 }
 } // namespace
 
+TEST(TestActiveAEBufferTimes, ShortPcmPeriods)
+{
+  // The request is in milliseconds. A packet shorter than one must
+  // advance the reservation by its samples, not by a whole millisecond.
+  EXPECT_EQ(CActiveAEBufferPool::BufferCount(Pcm(48000, 24), 10), 20u);
+  EXPECT_EQ(CActiveAEBufferPool::BufferCount(Pcm(44100, 44), 10), 11u);
+  EXPECT_EQ(CActiveAEBufferPool::BufferCount(Pcm(192000, 128), 10), 15u);
+  EXPECT_EQ(CActiveAEBufferPool::BufferCount(Pcm(768000, 512), 6000), 9000u);
+  EXPECT_EQ(CActiveAEBufferPool::BufferCount(Pcm(48000, 24), 0), 5u);
+
+  CActiveAEBufferPool pool(Pcm(48000, 24));
+  ASSERT_TRUE(pool.Create(10));
+  ASSERT_EQ(pool.m_freeSamples.size(), 20u);
+  EXPECT_EQ(pool.m_freeSamples.front()->pkt->max_nb_samples, 24);
+}
+
+TEST(TestActiveAEBufferTimes, KeepWholeMillisecondReservations)
+{
+  EXPECT_EQ(CActiveAEBufferPool::BufferCount(Pcm(48000, 48), 10), 10u);
+  EXPECT_EQ(CActiveAEBufferPool::BufferCount(Pcm(48000, 96), 25), 13u);
+  EXPECT_EQ(CActiveAEBufferPool::BufferCount(Pcm(48000, 512), 200), 20u);
+  EXPECT_EQ(CActiveAEBufferPool::BufferCount(Pcm(48000, 512), 10), 5u);
+
+  auto raw = Pcm(192000, 0);
+  raw.m_dataFormat = AE_FMT_RAW;
+  raw.m_streamInfo.m_sampleRate = 48000;
+  raw.m_streamInfo.m_type = CAEStreamInfo::STREAM_TYPE_AC3;
+  EXPECT_EQ(CActiveAEBufferPool::BufferCount(raw, 200), 7u);
+  raw.m_streamInfo.m_type = CAEStreamInfo::STREAM_TYPE_TRUEHD;
+  EXPECT_EQ(CActiveAEBufferPool::BufferCount(raw, 200), 10u);
+  raw.m_streamInfo.m_sampleRate = 44100;
+  EXPECT_EQ(CActiveAEBufferPool::BufferCount(raw, 420), 20u);
+  raw.m_streamInfo.m_type = CAEStreamInfo::STREAM_TYPE_DTS_512;
+  raw.m_streamInfo.m_sampleRate = 48000;
+  EXPECT_EQ(CActiveAEBufferPool::BufferCount(raw, 200), 20u);
+}
+
+TEST(TestActiveAEBufferTimes, ShortRawPeriod)
+{
+  // A synthetic duration at the shortest carrier period the packer accepts.
+  auto raw = Pcm(192000, 0);
+  raw.m_dataFormat = AE_FMT_RAW;
+  raw.m_streamInfo.m_sampleRate = 192000;
+  raw.m_streamInfo.m_type = CAEStreamInfo::STREAM_TYPE_DTSHD_MA;
+  raw.m_streamInfo.m_dtsSamples = 128;
+  raw.m_streamInfo.m_dtsPeriod = 512;
+  EXPECT_EQ(CActiveAEBufferPool::BufferCount(raw, 10), 15u);
+  EXPECT_TRUE(CActiveAEBufferPool::HasPeriod(raw));
+  EXPECT_FALSE(CActiveAEBufferPool::HasSinkPeriod(raw));
+  raw.m_frames = 512;
+  EXPECT_TRUE(CActiveAEBufferPool::HasSinkPeriod(raw));
+}
+
+TEST(TestActiveAEBufferTimes, MissingPeriod)
+{
+  EXPECT_EQ(CActiveAEBufferPool::BufferCount(Pcm(48000, 0), 10), 0u);
+  EXPECT_EQ(CActiveAEBufferPool::BufferCount(Pcm(0, 48), 10), 0u);
+  auto raw = Pcm(48000, 0);
+  raw.m_dataFormat = AE_FMT_RAW;
+  raw.m_streamInfo.m_sampleRate = 48000;
+  EXPECT_EQ(CActiveAEBufferPool::BufferCount(raw, 10), 0u);
+  raw.m_streamInfo.m_type = CAEStreamInfo::STREAM_TYPE_DTSHD;
+  raw.m_streamInfo.m_dtsSamples = 0;
+  ASSERT_EQ(CActiveAEBufferPool::BufferCount(raw, 10), 0u);
+  CActiveAEBufferPool pool(raw);
+  EXPECT_FALSE(pool.Create(10));
+  EXPECT_TRUE(pool.m_allSamples.empty());
+  raw.m_streamInfo.m_dtsSamples = 512;
+  raw.m_streamInfo.m_sampleRate = 0;
+  EXPECT_EQ(CActiveAEBufferPool::BufferCount(raw, 10), 0u);
+}
+
 // A frame of DTS is 10.667 ms: its time goes on as it is, and a buffer without a time has none
 TEST(TestActiveAEBufferTimes, PassedOnAsTheyAre)
 {
@@ -86,7 +158,9 @@ TEST(TestActiveAEBufferTimes, PassedOnAsTheyAre)
     CSampleBuffer* buffer = pool.m_outputSamples[i];
     EXPECT_EQ(Has(buffer->timestamp), times[i].has_value()) << i;
     if (times[i])
+    {
       EXPECT_DOUBLE_EQ(Ms(buffer->timestamp), *times[i]) << i;
+    }
     buffer->Return();
   }
   pool.m_outputSamples.clear();
@@ -185,7 +259,7 @@ TEST(TestActiveAEBufferTimes, ThroughAtempo)
       // (past the start of the filter, which builds up from silence)
       if (k >= 8 && Has(out->timestamp) && out->pkt->nb_samples > 0 && frames[1] > 0.25f)
       {
-        const double index = frames[0] / frames[1] * 0.5 * SCALE - 1;
+        const double index = static_cast<double>(frames[0] / frames[1]) * 0.5 * SCALE - 1;
         const double truth = start + index * 1000 / 48000;
         const double told = Ms(out->timestamp) - static_cast<double>(out->pkt_start_offset) * 1000 /
                                                      out->pkt->config.sample_rate;

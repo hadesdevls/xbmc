@@ -12,6 +12,7 @@
 #include "cores/AudioEngine/Utils/AEAudioFormat.h"
 
 #include <cmath>
+#include <cstdint>
 #include <deque>
 #include <memory>
 #include <optional>
@@ -70,6 +71,14 @@ class CActiveAEBufferPool
 public:
   explicit CActiveAEBufferPool(const AEAudioFormat& format);
   virtual ~CActiveAEBufferPool();
+  //! Zero if the format has no usable period.
+  static uint64_t BufferCount(const AEAudioFormat& format, unsigned int timeMs);
+  static bool HasPeriod(const AEAudioFormat& format) { return BufferCount(format, 0) != 0; }
+  // A raw pool supplies its own packet size. The device still needs a positive write size.
+  static bool HasSinkPeriod(const AEAudioFormat& format)
+  {
+    return format.m_frames != 0 && HasPeriod(format);
+  }
   virtual bool Create(unsigned int totaltime);
   CSampleBuffer *GetFreeBuffer();
   void ReturnBuffer(CSampleBuffer *buffer);

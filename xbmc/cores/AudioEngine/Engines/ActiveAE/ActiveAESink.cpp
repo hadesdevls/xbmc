@@ -1619,6 +1619,14 @@ void CActiveAESink::OpenSink(bool drain)
     return;
   }
 
+  if (!CActiveAEBufferPool::HasSinkPeriod(m_sinkFormat))
+  {
+    CLog::LogF(LOGERROR, "the output returned an invalid audio period");
+    CloseSink(false);
+    m_extError = true;
+    return;
+  }
+
   // Hades: the device that opened, as the list of outputs names it: the one that the sink gives back
   // where the list has it, otherwise the one it was asked to open. The sink gives back the device as
   // it opened it (ALSA: "hdmi:CARD=NVidia,DEV=0,AES0=0x06,AES1=0x82,AES2=0x00,AES3=0x09";

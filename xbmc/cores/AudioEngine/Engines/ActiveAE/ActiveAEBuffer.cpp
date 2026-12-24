@@ -16,6 +16,7 @@
 #include "cores/AudioEngine/Utils/AudioSettingsLive.h"
 #include "utils/log.h"
 
+#include <algorithm>
 #include <memory>
 #include <string>
 
@@ -104,8 +105,51 @@ void CActiveAEBufferPool::ReturnBuffer(CSampleBuffer *buffer)
   m_freeSamples.push_back(buffer);
 }
 
+uint64_t CActiveAEBufferPool::BufferCount(const AEAudioFormat& format, unsigned int timeMs)
+{
+  if (!format.m_sampleRate)
+    return 0;
+
+  // Keep the historical capacity for periods of at least one millisecond.
+  // The pause queues also use whole milliseconds to reserve their copies.
+  uint64_t requested = timeMs;
+  uint64_t period;
+  if (format.m_dataFormat == AE_FMT_RAW)
+  {
+    if (!format.m_streamInfo.m_sampleRate)
+      return 0;
+    const double ms = format.m_streamInfo.GetDuration();
+    // PackDTSHD accepts periods from 512 at up to 4 x 192 kHz for DTS-HD MA.
+    constexpr double MIN_RAW_MS = 512.0 * 1000 / (4 * 192000);
+    if (!std::isfinite(ms) || ms < MIN_RAW_MS)
+      return 0;
+    if (ms < 1)
+      return std::max<uint64_t>(5, static_cast<uint64_t>(std::ceil(timeMs / ms)));
+    period = static_cast<uint64_t>(ms);
+  }
+  else
+  {
+    if (!format.m_frames)
+      return 0;
+    const uint64_t scaledFrames = uint64_t{format.m_frames} * 1000;
+    period = scaledFrames / format.m_sampleRate;
+    if (!period)
+    {
+      // Both sides in thousandths of a frame. Rounding the period up
+      // to 1 ms would reserve only half the audio for a 0.5 ms period.
+      requested *= format.m_sampleRate;
+      period = scaledFrames;
+    }
+  }
+  return std::max<uint64_t>(5, requested / period + (requested % period != 0));
+}
+
 bool CActiveAEBufferPool::Create(unsigned int totaltime)
 {
+  const uint64_t count = BufferCount(m_format, totaltime);
+  if (!count)
+    return false;
+
   CSampleBuffer *buffer;
   SampleConfig config;
   config.fmt = CAEUtil::GetAVSampleFormat(m_format.m_dataFormat);
@@ -115,14 +159,7 @@ bool CActiveAEBufferPool::Create(unsigned int totaltime)
   config.sample_rate = m_format.m_sampleRate;
   config.channel_layout = CAEUtil::GetAVChannelLayout(m_format.m_channelLayout);
 
-  unsigned int time = 0;
-  unsigned int buffertime = (m_format.m_frames*1000) / m_format.m_sampleRate;
-  if (m_format.m_dataFormat == AE_FMT_RAW)
-  {
-    buffertime = m_format.m_streamInfo.GetDuration();
-  }
-  unsigned int n = 0;
-  while (time < totaltime || n < 5)
+  for (uint64_t i = 0; i < count; ++i)
   {
     buffer = new CSampleBuffer();
     buffer->pool = this;
@@ -130,8 +167,6 @@ bool CActiveAEBufferPool::Create(unsigned int totaltime)
 
     m_allSamples.push_back(buffer);
     m_freeSamples.push_back(buffer);
-    time += buffertime;
-    n++;
   }
 
   return true;
@@ -164,7 +199,11 @@ CActiveAEBufferPoolResample::~CActiveAEBufferPoolResample()
 bool CActiveAEBufferPoolResample::Create(
     unsigned int totaltime, bool remap, bool upmix, bool normalize, float sublevel)
 {
-  CActiveAEBufferPool::Create(totaltime);
+  if (!CActiveAEBufferPool::Create(totaltime))
+  {
+    m_resamplerFailed = true;
+    return false;
+  }
 
   m_remap = remap;
   m_stereoUpmix = upmix;
@@ -511,12 +550,13 @@ CActiveAEBufferPoolAtempo::~CActiveAEBufferPoolAtempo()
 
 bool CActiveAEBufferPoolAtempo::Create(unsigned int totaltime)
 {
-  CActiveAEBufferPool::Create(totaltime);
+  const bool created = CActiveAEBufferPool::Create(totaltime);
 
+  // GetDelay can still query this stage before the engine handles the error.
   m_pTempoFilter = std::make_unique<CActiveAEFilter>();
   m_pTempoFilter->Init(CAEUtil::GetAVSampleFormat(m_format.m_dataFormat), m_format.m_sampleRate, CAEUtil::GetAVChannelLayout(m_format.m_channelLayout));
 
-  return true;
+  return created;
 }
 
 void CActiveAEBufferPoolAtempo::ChangeFilter()

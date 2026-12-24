@@ -181,6 +181,13 @@ std::string SoundPacketText(const CSoundPacket* packet)
                              packet->config.sample_rate);
 }
 
+// Keep the existing conversion, but never round a short period down to zero frames.
+unsigned int FramesAtRate(const AEAudioFormat& period, unsigned int rate)
+{
+  const float frames = period.m_frames * (static_cast<float>(rate) / period.m_sampleRate);
+  return std::max(1u, static_cast<unsigned int>(frames));
+}
+
 //! \brief Retry interval for a sink that will not open, doubling to a ceiling.
 //! A device that returns announces itself, so only a fault that clears by itself needs the
 //! interval to stay short.
@@ -2008,6 +2015,13 @@ void CActiveAE::Configure(AEAudioFormat *desiredFmt)
       //! @todo adjust to decoder
       sinkInputFormat = outputFormat;
     }
+    if (!CActiveAEBufferPool::HasPeriod(outputFormat))
+    {
+      CLog::Log(LOGERROR, "ActiveAE - no valid period for the audio buffers");
+      m_sinkInitFailed = true;
+      m_extError = true;
+      return;
+    }
     m_internalFormat = outputFormat;
 
     std::list<CActiveAEStream*>::iterator it;
@@ -2016,7 +2030,7 @@ void CActiveAE::Configure(AEAudioFormat *desiredFmt)
       if (!(*it)->m_inputBuffers)
       {
         // align input buffers with period of sink or encoder
-        (*it)->m_format.m_frames = m_internalFormat.m_frames * ((float)(*it)->m_format.m_sampleRate / m_internalFormat.m_sampleRate);
+        (*it)->m_format.m_frames = FramesAtRate(m_internalFormat, (*it)->m_format.m_sampleRate);
 
         // create buffer pool
         (*it)->m_inputBuffers = std::make_unique<CActiveAEBufferPool>((*it)->m_format);
@@ -2076,9 +2090,7 @@ void CActiveAE::Configure(AEAudioFormat *desiredFmt)
         vizFormat.m_channelLayout = AE_CH_LAYOUT_2_0;
         vizFormat.m_dataFormat = AE_FMT_FLOAT;
         vizFormat.m_sampleRate = 44100;
-        vizFormat.m_frames =
-            m_internalFormat.m_frames *
-            (static_cast<float>(vizFormat.m_sampleRate) / m_internalFormat.m_sampleRate);
+        vizFormat.m_frames = FramesAtRate(m_internalFormat, vizFormat.m_sampleRate);
 
         // input buffers
         m_vizBuffersInput = std::make_unique<CActiveAEBufferPool>(m_internalFormat);
@@ -7140,6 +7152,11 @@ IAE::StreamPtr CActiveAE::MakeStream(AEAudioFormat& audioFormat,
 
   AEAudioFormat format = audioFormat;
   format.m_frames = format.m_sampleRate / 10;
+  if (!CActiveAEBufferPool::HasPeriod(format))
+  {
+    CLog::Log(LOGERROR, "ActiveAE - cannot open a stream without a valid audio period");
+    return nullptr;
+  }
 
   if (format.m_dataFormat != AE_FMT_RAW)
   {
