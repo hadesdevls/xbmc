@@ -74,6 +74,14 @@ namespace GBM
  *    itself (CarriesGood()).
  *  - Never a commit where the link is Good or the connector has no such property, and none where
  *    it cannot be read (the connector is gone).
+ *  - A commit that the driver refuses while native output (Dolby Vision, or HDR over its tunnel)
+ *    has the output ends native output at once, and the ordinary output comes back
+ *    (EndsNativeOutput()): that commit is the output as it is, so the driver no longer takes what
+ *    native output asked of it, and kept, the display would stay without a picture until the
+ *    video ends. So it is on i915 where the LSPCON of the board, a MegaChips MCDP2800, carries
+ *    Dolby Vision in its level-shifter mode and the chip did not settle in that mode: the driver
+ *    puts it back in its protocol converter mode and marks the link Bad, and the output that
+ *    follows is DisplayPort, on which it refuses the tunnel (DVBRIDGE_REFUSED "converter").
  */
 namespace LINK_STATUS
 {
@@ -312,6 +320,13 @@ struct Look
   int error{0}; //!< of the commit, where one was made
   unsigned int attempt{0}; //!< the number of that commit (1 to ATTEMPTS)
 };
+
+//! Whether native output ends after a look: the driver refused the commit of the output as it is
+//! (only a commit has an error) while native output has the output (nativeOutput)
+inline bool EndsNativeOutput(const Look& look, bool nativeOutput)
+{
+  return nativeOutput && look.error != 0;
+}
 
 /*!
  * \brief Reads the link of the connector and does what Decide() says: a commit of link-status Good

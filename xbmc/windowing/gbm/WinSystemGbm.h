@@ -121,8 +121,11 @@ public:
    *        frame by the thread that draws, which makes Kodi's commits; the link is read only after a
    *        hot-plug event of the device, once after each change of mode of Kodi's, and when a look
    *        that this asked for is due. Nothing at all otherwise.
+   * \return true where the driver refused that commit while native output has the output: native
+   *         output is disabled (DisableNativeDVOutput(), with what the driver said of it), and the
+   *         caller gives the output back to the ordinary one now (LINK_STATUS::EndsNativeOutput())
    */
-  void LookAtLinkStatus();
+  bool LookAtLinkStatus();
   //! Hades: a commit of the ordinary output that is due and waits for a frame (CDRMAtomic::CommitDue():
   //! a change of mode that the driver refused, asked for again; the outputs that Kodi does not use
   //! turned off): where this pass draws none (frameComes false), the interface is marked dirty, so
