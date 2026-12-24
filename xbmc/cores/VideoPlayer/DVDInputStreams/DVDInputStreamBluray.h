@@ -430,11 +430,12 @@ protected:
 
     /*!
      * \brief Hades: navigation mode, libbluray tells the play item in m_event with the read that
-     *        returned \p readBytes. Whether it is the next play item of the playlist joined
-     *        seamlessly with the same streams, which goes on without the player opening its
-     *        streams again (BlurayJoin.h); said for each join with the play item before.
+     *        returned \p readBytes (\p fromRead; otherwise with the events of a key press).
+     *        Whether it is the next play item of the playlist joined seamlessly with the same
+     *        streams, which goes on without the player opening its streams again (BlurayJoin.h);
+     *        said for each join with the play item before.
      */
-    bool KeepStreamsAtJoin(int readBytes);
+    bool KeepStreamsAtJoin(int readBytes, bool fromRead);
 
     /*!
      * \brief Hades: navigation mode, the play item \p item is the one being read: kept on the
