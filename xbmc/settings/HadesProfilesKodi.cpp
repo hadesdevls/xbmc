@@ -13,6 +13,7 @@
 #include "dialogs/GUIDialogFileBrowser.h"
 #include "dialogs/GUIDialogNumeric.h"
 #include "dialogs/GUIDialogSelect.h"
+#include "filesystem/File.h"
 #include "filesystem/SpecialProtocol.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIKeyboardFactory.h"
@@ -25,18 +26,19 @@
 #include "resources/ResourcesComponent.h"
 #include "settings/HadesProfilesFile.h"
 #include "settings/PictureDefaultsSetting.h"
+#include "settings/SettingControl.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "settings/dialogs/GUIDialogSettingsBase.h"
 #include "settings/lib/Setting.h"
 #include "storage/MediaManager.h"
-#include "filesystem/File.h"
 #include "utils/Digest.h"
 #include "utils/DisplayIdentity.h"
 #include "utils/StringUtils.h"
 #include "utils/Variant.h"
 #include "utils/log.h"
 
+#include <algorithm>
 #include <mutex>
 #include <string>
 #include <utility>
@@ -129,8 +131,8 @@ std::optional<int> CurrentOf(const CSettings& settings, const std::string& id)
   return std::nullopt;
 }
 
-//! Whether a value is one that the setting offers: its options, or its minimum and maximum; a boolean
-//! takes 0 and 1
+//! Whether a value is one that the setting offers: its options, or its minimum and maximum on its step
+//! (as the settings window steps through them); a boolean takes 0 and 1
 bool ValidFor(const CSettings& settings, const std::string& id, int value)
 {
   const std::shared_ptr<CSetting> s = settings.GetSetting(id);
@@ -138,9 +140,13 @@ bool ValidFor(const CSettings& settings, const std::string& id, int value)
     return false;
   if (s->GetType() == SettingType::Boolean)
     return value == 0 || value == 1;
-  if (s->GetType() == SettingType::Integer)
-    return std::static_pointer_cast<CSettingInt>(s)->CheckValidity(value);
-  return false;
+  if (s->GetType() != SettingType::Integer)
+    return false;
+  const auto si = std::static_pointer_cast<CSettingInt>(s);
+  if (!si->CheckValidity(value))
+    return false;
+  return !si->GetTranslatableOptions().empty() || si->GetStep() <= 1 ||
+         (value - si->GetMinimum()) % si->GetStep() == 0;
 }
 
 //! The profiles saved; none where the text is not read (and why)
@@ -382,17 +388,23 @@ std::string DisplayName(const Display& display)
   return StringUtils::Format(Text(60649), name);
 }
 
-//! A value of a setting as the settings window says it
+//! A value of a setting as the settings window says it: the label of its option, or the number with
+//! the unit of its spinner ("400 cd/m2", "60 %")
 std::string ValueName(const CSettings& settings, const std::string& id, int value)
 {
   const std::shared_ptr<CSetting> s = settings.GetSetting(id);
   if (s && s->GetType() == SettingType::Boolean)
     return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(value ? 16041 : 351);
   if (s && s->GetType() == SettingType::Integer)
+  {
     for (const TranslatableIntegerSettingOption& o :
          std::static_pointer_cast<CSettingInt>(s)->GetTranslatableOptions())
       if (o.value == value)
         return Label(o.label);
+    const auto spinner = std::dynamic_pointer_cast<const CSettingControlSpinner>(s->GetControl());
+    if (spinner && spinner->GetFormatLabel() > -1)
+      return StringUtils::Format(Label(spinner->GetFormatLabel()), value);
+  }
   return std::to_string(value);
 }
 
@@ -546,6 +558,9 @@ bool ChooseDisplay(Display& display)
   return true;
 }
 
+//! At most this many values of a number on a step are offered as a list (ChooseValue())
+constexpr int STEPPED_LIST = 32;
+
 //! A value for a setting from those it offers; nothing where none was chosen
 std::optional<int> ChooseValue(const CSettings& settings, const std::string& id, int now)
 {
@@ -575,11 +590,29 @@ std::optional<int> ChooseValue(const CSettings& settings, const std::string& id,
     const int chosen = Choose(SettingName(settings, id), items, selected);
     return chosen < 0 ? std::nullopt : std::optional<int>(options[static_cast<size_t>(chosen)].value);
   }
-  // (a number from its minimum to its maximum, of its step: the black lifted)
+  // (a number from its minimum to its maximum, on its step: a list where it has a few of them, as the
+  // settings window steps through them, such as where brighter than mastered starts and how much of
+  // its rise it gives; else typed, such as the black lifted)
+  const int step = std::max(si->GetStep(), 1);
+  const int count = (si->GetMaximum() - si->GetMinimum()) / step + 1;
+  if (step > 1 && count >= 2 && count <= STEPPED_LIST)
+  {
+    std::vector<std::string> items;
+    int selected = 0;
+    for (int i = 0; i < count; ++i)
+    {
+      const int v = si->GetMinimum() + i * step;
+      items.push_back(ValueName(settings, id, v));
+      if (v == now)
+        selected = i;
+    }
+    const int chosen = Choose(SettingName(settings, id), items, selected);
+    return chosen < 0 ? std::nullopt : std::optional<int>(si->GetMinimum() + chosen * step);
+  }
   const auto value = AskNumber(StringUtils::Format("{} ({}-{})", SettingName(settings, id), si->GetMinimum(),
                                                    si->GetMaximum()),
                                si->GetMinimum(), si->GetMaximum(), now);
-  if (!value || !si->CheckValidity(*value))
+  if (!value || !ValidFor(settings, id, *value))
   {
     if (value)
       Tell(Text(60653));
