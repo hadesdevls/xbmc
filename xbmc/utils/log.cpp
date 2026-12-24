@@ -31,6 +31,10 @@
 #include <spdlog/sinks/dist_sink.h>
 #include <spdlog/sinks/dup_filter_sink.h>
 
+#if defined(TARGET_LINUX) && !defined(TARGET_ANDROID)
+#include "platform/linux/QueuedLogSink.h"
+#endif
+
 namespace
 {
 constexpr unsigned char Utf8Bom[3] = {0xEF, 0xBB, 0xBF};
@@ -83,6 +87,16 @@ constexpr auto componentMap = make_map<int, ComponentInfo>({
 });
 // clang-format on
 
+// Hades: on Linux a thread of its own writes the file, so that a slow disk never stops the one that says
+// something, such as the one of the sound (QueuedLogSink.h)
+spdlog::sink_ptr CreateFileSink(const spdlog_filename_t& file)
+{
+#if defined(TARGET_LINUX) && !defined(TARGET_ANDROID)
+  if (auto queue = CLogQueue::Create(file))
+    return std::make_shared<CQueuedLogSink>(std::move(queue));
+#endif
+  return std::make_shared<spdlog::sinks::basic_file_sink_st>(file, false);
+}
 } // unnamed namespace
 
 CLog::CLog()
@@ -155,6 +169,11 @@ void CLog::Initialize(const std::string& path)
   const std::string filePath = filePathBase + LogFileExtension;
   const std::string oldFilePath = filePathBase + ".old" + LogFileExtension;
 
+#if defined(TARGET_LINUX) && !defined(TARGET_ANDROID)
+  // Hades: the last lines of a Kodi that crashed or was killed, if they are not in its log yet
+  CLogQueue::Finish(filePath);
+#endif
+
   // handle old.log by deleting an existing old.log and renaming the last log to old.log
   XFILE::CFile::Delete(oldFilePath);
   XFILE::CFile::Rename(filePath, oldFilePath);
@@ -169,10 +188,9 @@ void CLog::Initialize(const std::string& path)
   // create the file sink within a duplicate filter sink
   auto duplicateFilterSink =
       std::make_shared<spdlog::sinks::dup_filter_sink_st>(std::chrono::seconds(10));
-  auto basicFileSink = std::make_shared<spdlog::sinks::basic_file_sink_st>(
-      m_platform->GetLogFilename(filePath), false);
-  basicFileSink->set_pattern(LogPattern);
-  duplicateFilterSink->add_sink(basicFileSink);
+  auto fileSink = CreateFileSink(m_platform->GetLogFilename(filePath));
+  fileSink->set_pattern(LogPattern);
+  duplicateFilterSink->add_sink(fileSink);
   m_fileSink = duplicateFilterSink;
 
   // add it to the existing sinks

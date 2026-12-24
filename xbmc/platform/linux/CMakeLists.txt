@@ -3,6 +3,7 @@ set(SOURCES AppParamParserLinux.cpp
             GPUInfoLinux.cpp
             HadesBootState.cpp
             HadesFirmwareBoot.cpp
+            LogQueue.cpp
             MemUtils.cpp
             OptionalsReg.cpp
             PlatformLinux.cpp
@@ -15,8 +16,10 @@ set(HEADERS AppParamParserLinux.h
             HadesBootState.h
             HadesFirmwareBoot.h
             HwmonSensors.h
+            LogQueue.h
             OptionalsReg.h
             PlatformLinux.h
+            QueuedLogSink.h
             SysfsPath.h
             TimeUtils.h)
 
