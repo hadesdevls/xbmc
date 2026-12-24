@@ -25,7 +25,8 @@ namespace XBMCAddon
       XBMC_TRACE;
       w->EnableCallbacks();
       CServiceBroker::GetAppMessenger()->SendMsg(TMSG_GUI_PYTHON_DIALOG, HACK_CUSTOM_ACTION_OPENING,
-                                                 0, static_cast<void*>(w->window->get()));
+                                                 w->iWindowId,
+                                                 static_cast<void*>(w->window->get()));
     }
 
     void WindowDialogMixin::close()
@@ -35,7 +36,8 @@ namespace XBMCAddon
       w->PulseActionEvent();
 
       CServiceBroker::GetAppMessenger()->SendMsg(TMSG_GUI_PYTHON_DIALOG, HACK_CUSTOM_ACTION_CLOSING,
-                                                 0, static_cast<void*>(w->window->get()));
+                                                 w->iWindowId,
+                                                 static_cast<void*>(w->window->get()));
 
       w->iOldWindowId = 0;
     }

@@ -1243,7 +1243,13 @@ void CGUIWindowManager::OnApplicationMessage(ThreadMessage* pMsg)
     // This hack is not much better but at least I don't need to make ApplicationMessenger
     //  know about Addon (Python) specific classes.
     CAction caction(pMsg->param1);
-    static_cast<CGUIWindow*>(pMsg->lpVoid)->OnAction(caction);
+    // Hades: a script that lets go of its dialog while it fades out asks for it to be closed, and
+    // waits. A skin that is loaded before that is read has closed and deleted the dialog already
+    const auto it = m_mapWindows.find(pMsg->param2);
+    if (it == m_mapWindows.end() || it->second.get() != static_cast<CGUIWindow*>(pMsg->lpVoid))
+      break;
+    const std::shared_ptr<CGUIWindow> window = it->second;
+    window->OnAction(caction);
   }
   break;
 #endif
