@@ -132,6 +132,28 @@ void End(const char* why);
 bool Keep(bool second);
 } // namespace COMPARE
 
+//! The profiles for whoever edits them elsewhere than on the TV, with the words of the editor
+namespace LIST
+{
+std::vector<Profile> All();
+//! In place of all of them. \return false: refused, and nothing changed
+bool Replace(const std::vector<Profile>& profiles);
+//! As the text of a file; what the file brings is checked whole before, and those there are kept for the editor's own
+//! way back. \return what is wrong with it, or empty
+std::string Import(const std::string& bytes);
+std::string FileText();
+
+bool Valid(const Set& set);
+std::string NameOf(Format format);
+std::string NameOf(const PeakRange& peak);
+std::string NameOf(const Display& display);
+std::string NameOf(const VideoSpec& video); //!< empty: of any size and rate
+std::string SettingName(const std::string& id);
+std::string ValueName(const Set& set);
+//! What the video that plays is, for a condition of a profile
+std::optional<Facts> PlayingFacts();
+} // namespace LIST
+
 /*!
  * \brief The settings of the profiles: the text is refused where it is not read whole (Kodi keeps the
  *        one before), and the editor opens from its action

@@ -50,6 +50,8 @@
 #include <utility>
 #include <vector>
 
+#include <unistd.h>
+
 using namespace KODI::MESSAGING;
 
 namespace KODI::SETTINGS::PROFILES
@@ -1514,6 +1516,111 @@ CProfilesSettings& CProfilesSettings::GetInstance()
   static CProfilesSettings instance;
   return instance;
 }
+
+namespace LIST
+{
+std::vector<Profile> All()
+{
+  const auto settings = SettingsNow();
+  return settings ? Saved(*settings, nullptr) : std::vector<Profile>();
+}
+
+bool Replace(const std::vector<Profile>& profiles)
+{
+  const auto settings = SettingsNow();
+  const std::string text = Serialize(profiles);
+  const auto back = Parse(text);
+  // (read back before it is kept, as the editor does; and a text that is not read now is not lost for this)
+  std::string why;
+  return settings && back && *back == profiles && profiles.size() <= MAX_PROFILES && text.size() <= MAX_TEXT &&
+         (Saved(*settings, &why), why.empty()) &&
+         std::ranges::all_of(profiles, [](const Profile& p) { return std::ranges::all_of(p.sets, Valid); }) &&
+         settings->SetString(SETTING_TEXT, text);
+}
+
+std::string Import(const std::string& bytes)
+{
+  const auto settings = SettingsNow();
+  FILES::Read read = FILES::FromBytes(bytes, false);
+  if (settings)
+    FILES::CheckValues(read, ValidIn(*settings));
+  if (!settings || read.refusal != FILES::Refusal::NONE)
+    return RefusalText(read.refusal);
+  // (through a file of its own, so that the way back is the one of the editor)
+  const std::string file = CSpecialProtocol::TranslatePath("special://temp/hades-picture-profiles-phone.txt");
+  unlink(file.c_str());
+  if (!FILES::CreateLocal(file, bytes, nullptr, 0600))
+    return RefusalText(FILES::Refusal::UNREADABLE);
+  const std::string current = settings->GetSetting(SETTING_TEXT) ? settings->GetString(SETTING_TEXT) : std::string();
+  const FILES::Result result = FILES::Import(
+      file, BackupPath(), current, ValidIn(*settings), [](const std::vector<Profile>&) { return FILES::Answer::YES; },
+      [](const std::vector<Profile>& profiles) { return Replace(profiles); },
+      [&settings](const std::string& previous)
+      { return settings->SetString(SETTING_TEXT, previous) && settings->GetString(SETTING_TEXT) == previous; });
+  unlink(file.c_str());
+  if (result.outcome != FILES::Outcome::DONE)
+    return RefusalText(FILES::Refusal::UNREADABLE);
+  CLog::Log(LOGINFO, "Picture profiles: {} came from a phone; those before are kept in {}", result.read.profiles.size(),
+            BackupPath());
+  return "";
+}
+
+std::string FileText()
+{
+  return FILES::FileText(All());
+}
+
+bool Valid(const Set& set)
+{
+  const auto settings = SettingsNow();
+  return settings && ValidFor(*settings, set.setting, set.value);
+}
+
+std::string NameOf(Format format)
+{
+  return FormatName(format);
+}
+
+std::string NameOf(const PeakRange& peak)
+{
+  return PeakName(peak);
+}
+
+std::string NameOf(const Display& display)
+{
+  return DisplayName(display);
+}
+
+std::string NameOf(const VideoSpec& video)
+{
+  std::string text;
+  if (video.width || video.height)
+    text = (video.width ? std::to_string(video.width) : "*") + "×" + (video.height ? std::to_string(video.height) : "*");
+  if (video.milliFps)
+    text += (text.empty() ? "" : " · ") + RateText(video.milliFps) + " fps";
+  if (video.scan != Scan::UNSPECIFIED)
+    text += (text.empty() ? "" : " · ") + ScanName(video.scan);
+  return text;
+}
+
+std::string SettingName(const std::string& id)
+{
+  const auto settings = SettingsNow();
+  return settings ? PROFILES::SettingName(*settings, id) : id;
+}
+
+std::string ValueName(const Set& set)
+{
+  const auto settings = SettingsNow();
+  return settings ? PROFILES::ValueName(*settings, set.setting, set.value) : std::to_string(set.value);
+}
+
+std::optional<Facts> PlayingFacts()
+{
+  std::unique_lock lock(g_lock);
+  return g_fileDecided && g_kept[0].decision ? std::optional(g_kept[0].facts) : std::nullopt;
+}
+} // namespace LIST
 
 bool CProfilesSettings::OnSettingChanging(const std::shared_ptr<const CSetting>& setting)
 {
