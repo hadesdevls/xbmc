@@ -46,6 +46,9 @@ public:
     m_restartNotice = true;
   }
   bool Captured() const { return !m_saved.empty(); }
+  //! Hades: why the last Capture() did not capture the output (what the output lacks, or what
+  //! stands in the way), for the log; empty after one that did
+  const std::string& CaptureFailure() const { return m_captureFailure; }
   //! The backend of the captured output (NONE when nothing is captured).
   Backend CapturedBackend() const { return m_backend; }
   //! True once per capture, so that a refused restart of the output, retried once a second while
@@ -71,5 +74,6 @@ private:
   bool m_transportLive = false;
   Backend m_backend = Backend::NONE;
   bool m_restartNotice = true;
+  std::string m_captureFailure;
 };
 }
