@@ -1980,6 +1980,117 @@
 					</control>
 				</control>
 				<control type="group">
+					<width>590</width>
+					<height>30</height>
+					<visible>!String.IsEmpty(Window(Home).Property(hades.out.hdr10plus))</visible>
+					<control type="label">
+						<left>0</left>
+						<top>0</top>
+						<width>250</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FFA0A0A0</textcolor>
+						<shadowcolor>FF000000</shadowcolor>
+						<label>$ADDON[skin.estuary 32060]</label>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll>false</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>250</left>
+						<top>0</top>
+						<width>340</width>
+						<height>30</height>
+						<align>right</align>
+						<aligny>center</aligny>
+						<font>font12</font>
+						<textcolor>FFF0F0F0</textcolor>
+						<shadowcolor>FF000000</shadowcolor>
+						<label>$INFO[Window(Home).Property(hades.out.hdr10plus.average)] / $INFO[Window(Home).Property(hades.out.hdr10plus.p99),, nits]</label>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll>false</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+				</control>
+				<control type="group">
+					<width>590</width>
+					<height>30</height>
+					<visible>!String.IsEmpty(Window(Home).Property(hades.out.hdr10plus))</visible>
+					<control type="label">
+						<left>0</left>
+						<top>0</top>
+						<width>250</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FFA0A0A0</textcolor>
+						<shadowcolor>FF000000</shadowcolor>
+						<label>$ADDON[skin.estuary 32061]</label>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll>false</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>250</left>
+						<top>0</top>
+						<width>340</width>
+						<height>30</height>
+						<align>right</align>
+						<aligny>center</aligny>
+						<font>font12</font>
+						<textcolor>FFF0F0F0</textcolor>
+						<shadowcolor>FF000000</shadowcolor>
+						<label>$VAR[HadesOutHdr10PlusTargetVar]</label>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll>false</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+				</control>
+				<control type="group">
+					<width>590</width>
+					<height>30</height>
+					<visible>!String.IsEmpty(Window(Home).Property(hades.out.hdr10plus))</visible>
+					<control type="label">
+						<left>0</left>
+						<top>0</top>
+						<width>250</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FFA0A0A0</textcolor>
+						<shadowcolor>FF000000</shadowcolor>
+						<label>$ADDON[skin.estuary 32062]</label>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll>false</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>250</left>
+						<top>0</top>
+						<width>340</width>
+						<height>30</height>
+						<align>right</align>
+						<aligny>center</aligny>
+						<font>font12</font>
+						<textcolor>FFF0F0F0</textcolor>
+						<shadowcolor>FF000000</shadowcolor>
+						<label>$VAR[HadesOutHdr10PlusCurveVar]</label>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll>false</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+				</control>
+				<control type="group">
 					<top>0</top>
 					<width>590</width>
 					<height>46</height>

@@ -117,8 +117,28 @@ public:
   {
     m_queued = payload;
     m_recent[m_next] = value;
+    m_recentPayloads[m_next] = payload;
     m_next = (m_next + 1) % m_recent.size();
     m_pending = true;
+  }
+
+  /*!
+   * \brief Hades: the payload that the display is sent, for the player information: the one queued
+   *        last with the value that the kernel keeps for HDR10PLUS_VSIF (after the last commit
+   *        that it took: CDRMObject::GetPropertyValue()); nothing for 0, or for a value that was
+   *        not queued here. (The newest first: a blob id can come back once its blob is gone.)
+   */
+  std::optional<Payload> Sent(std::optional<uint64_t> kernel) const
+  {
+    if (!kernel || *kernel == 0)
+      return std::nullopt;
+    for (std::size_t i = 1; i <= m_recent.size(); ++i)
+    {
+      const std::size_t at = (m_next + m_recent.size() - i) % m_recent.size();
+      if (m_recent[at] == *kernel)
+        return m_recentPayloads[at];
+    }
+    return std::nullopt;
   }
 
   //! A commit was made; kernel is HDR10PLUS_VSIF as the kernel keeps it after it. True when this
@@ -161,6 +181,7 @@ public:
   {
     m_queued.reset();
     m_recent.fill(UINT64_MAX);
+    m_recentPayloads.fill(std::nullopt);
     m_pending = false;
     m_unseen = 0;
     m_refused = false;
@@ -208,6 +229,7 @@ public:
 private:
   std::optional<Payload> m_queued;
   std::array<uint64_t, 4> m_recent{UINT64_MAX, UINT64_MAX, UINT64_MAX, UINT64_MAX};
+  std::array<std::optional<Payload>, 4> m_recentPayloads{}; //!< Hades: the payload of each (Sent())
   std::size_t m_next = 0;
   bool m_pending = false;
   unsigned int m_unseen = 0;
