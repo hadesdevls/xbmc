@@ -298,7 +298,7 @@ protected:
   //! Hades: a passthrough stream waits for its new place after a seek (PLACEWAIT): its silence goes
   //! out as pause bursts, as at a pause that kept its packets, until a stream streams again
   bool m_extPlaceWait{false};
-  //! Hades: a PCM stream that waited paused goes on, on a stopped output, and neither its first
+  //! Hades: a stream that waited paused goes on, on a stopped output, and neither its first
   //! packet nor the period of silence before it has been written yet
   bool m_firstPacketDue{false};
   //! Hades: the silence before the first frame packed on an output just opened goes out as pause

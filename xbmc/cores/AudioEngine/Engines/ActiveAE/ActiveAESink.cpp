@@ -606,23 +606,21 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
         {
           // The delay read while waiting at a seek includes the idle
           // device's first IEC period. Keep that promise even when the
-          // streaming message overtakes the first TrueHD packet. Otherwise
+          // streaming message overtakes the first packet. Otherwise
           // the clock can add a pause for that period and the sink can
           // still send a second one before the packet reaches it.
           const bool prime = m_extPlaceWait && m_state == S_TOP_CONFIGURED_IDLE && m_needIecPack &&
-                             m_requestedFormat.m_dataFormat == AE_FMT_RAW &&
-                             m_requestedFormat.m_streamInfo.m_type == CAEStreamInfo::STREAM_TYPE_TRUEHD;
+                             m_requestedFormat.m_dataFormat == AE_FMT_RAW;
           const bool wasPaused = m_extPaused; // (Hades)
           SetStreaming(signal == CSinkControlProtocol::STREAMING && *reinterpret_cast<bool*>(msg->data),
                        signal == CSinkControlProtocol::STREAMPAUSED); // (Hades)
           SetSilenceTimer();
-          // Hades: a PCM stream that waited paused goes on, and its first packet is on its way: a few
-          // ms where it has a tempo, as its filter takes some sound in before it gives any. The
-          // player starts its clock counting on what the output has by now, so no more silence goes
-          // before that packet unless it is late: past half of what the output has left, as between
-          // two packets. A stopped output has one period to go first (CountPriming(), below).
-          const bool firstPacketDue =
-              wasPaused && m_extStreaming && m_requestedFormat.m_dataFormat != AE_FMT_RAW;
+          // Hades: a stream that waited paused goes on, and its first packet is on its way: a few ms
+          // where it has a tempo, as its filter takes some sound in before it gives any. The player
+          // starts its clock counting on what the output has by now, so no more silence goes before
+          // that packet unless it is late: past half of what the output has left, as between two
+          // packets. A stopped output has one period to go first (CountPriming(), below).
+          const bool firstPacketDue = wasPaused && m_extStreaming;
           m_firstPacketDue = firstPacketDue && m_state == S_TOP_CONFIGURED_IDLE;
           if (prime && m_extStreaming && !m_extSilenceTimer.IsTimePast())
           {
