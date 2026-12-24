@@ -12136,7 +12136,9 @@ const char* BitstreamName(CAEStreamInfo::DataType type)
 // (hades.tv.*, which the skin says in words): its HDR formats (the EOTFs of its HDR static metadata
 // block, and HDR10+ by its block of any application version), its Dolby Vision block (the modes it
 // offers and its version, as CDisplayInfo reads it for the decisions), what its HDMI Forum block
-// declares (the VRR range, the fastest FRL or TMDS only, ALLM, QMS) and AMD's block of FreeSync.
+// declares (the VRR range, the fastest FRL or TMDS only, ALLM, QMS) and AMD's block of FreeSync; and whether the
+// EDID comes from the display or through a sound bar, an AV receiver or a switch, by its HDMI address, with the
+// sound formats it declares, since through such a device what is declared above is that device's (EdidHdmiPath.h).
 // Nothing without display information (no EDID that could be read): the page says so.
 std::map<std::string, std::string> DeclaresOf(const KODI::UTILS::CDisplayInfo* display)
 {
@@ -12195,6 +12197,15 @@ std::map<std::string, std::string> DeclaresOf(const KODI::UTILS::CDisplayInfo* d
   keys["hades.tv.allm"] = forum.allm ? "yes" : "no";
   keys["hades.tv.qms"] = forum.qms ? "yes" : "no";
   keys["hades.tv.freesync"] = display->DeclaresFreeSync() ? "yes" : "no";
+  // ("direct", "through", or nothing where the address says nothing: an EDID without HDMI VSDB, 0.0.0.0, F.F.F.F)
+  const KODI::UTILS::EdidHdmiPath& path = display->GetHdmiPath();
+  if (path.Between() >= 0)
+  {
+    keys["hades.tv.path"] = path.Between() == 0 ? "direct" : "through";
+    keys["hades.tv.address"] = path.AddressText();
+  }
+  const std::string audio = path.AudioText();
+  keys["hades.tv.audio"] = audio.empty() ? "none" : audio;
   return keys;
 }
 } // namespace
@@ -12299,6 +12310,9 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
       {"hades.tv.allm", ""},
       {"hades.tv.qms", ""},
       {"hades.tv.freesync", ""},
+      {"hades.tv.path", ""},
+      {"hades.tv.address", ""},
+      {"hades.tv.audio", ""},
       // (Hades: HDR10+, the video's and what the display is sent of it)
       {"hades.video.hdr10plus", ""},
       {"hades.out.hdr10plus", ""},
