@@ -30,6 +30,9 @@ namespace AE::PCM
 {
 //! CTA-861 audio format code of linear PCM in a short audio descriptor
 constexpr unsigned int FORMAT_LPCM = 1;
+//! CTA-861 audio format codes of Dolby Digital (AC-3) and Dolby Digital Plus (E-AC-3)
+constexpr unsigned int FORMAT_AC3 = 2;
+constexpr unsigned int FORMAT_EAC3 = 10;
 
 /*!
  * \brief The most channels of linear PCM that short audio descriptors (3 bytes each) declare
@@ -53,22 +56,56 @@ constexpr unsigned int MaxChannelsOfSads(const uint8_t* sads, size_t count)
 }
 
 /*!
- * \brief The same, from an ELD (version 2, CEA-861-D, as the HDA HDMI codec reads it)
+ * \brief The most channels that the short audio descriptors of one format declare
+ * \return 0 when none is of that format
+ */
+constexpr unsigned int MaxChannelsOfFormat(const uint8_t* sads, size_t count, unsigned int format)
+{
+  if (!sads)
+    return 0;
+
+  unsigned int most = 0;
+  for (size_t i = 0; i < count; ++i)
+  {
+    const uint8_t first = sads[3 * i];
+    if (((first >> 3) & 0xF) == format && (first & 0x7) + 1u > most)
+      most = (first & 0x7) + 1u;
+  }
+  return most;
+}
+
+/*!
+ * \brief Where the short audio descriptors of an ELD are (version 2, CEA-861-D, as the HDA HDMI
+ * codec reads it)
+ * \param count set to how many there are
+ * \return nullptr when the ELD is not of that version, or its descriptors do not fit in it
+ */
+constexpr const uint8_t* SadsOfEld(const uint8_t* eld, size_t length, size_t& count)
+{
+  count = 0;
+  // (the fixed part: 20 bytes, then the monitor name, then the descriptors)
+  if (!eld || length < 20)
+    return nullptr;
+  const unsigned int version = (eld[0] & 0xF8) >> 3;
+  if (version != 2 && version != 31)
+    return nullptr;
+  const size_t nameLength = eld[4] & 0x1F;
+  const size_t sads = (eld[5] & 0xF0) >> 4;
+  if (nameLength > 16 || 20 + nameLength + 3 * sads > length)
+    return nullptr;
+  count = sads;
+  return eld + 20 + nameLength;
+}
+
+/*!
+ * \brief The most channels of linear PCM, from an ELD
  * \return 0 when the ELD is not of that version, or its descriptors do not fit in it
  */
 constexpr unsigned int MaxChannelsOfEld(const uint8_t* eld, size_t length)
 {
-  // (the fixed part: 20 bytes, then the monitor name, then the descriptors)
-  if (!eld || length < 20)
-    return 0;
-  const unsigned int version = (eld[0] & 0xF8) >> 3;
-  if (version != 2 && version != 31)
-    return 0;
-  const size_t nameLength = eld[4] & 0x1F;
-  const size_t count = (eld[5] & 0xF0) >> 4;
-  if (nameLength > 16 || 20 + nameLength + 3 * count > length)
-    return 0;
-  return MaxChannelsOfSads(eld + 20 + nameLength, count);
+  size_t count = 0;
+  const uint8_t* sads = SadsOfEld(eld, length, count);
+  return sads ? MaxChannelsOfSads(sads, count) : 0;
 }
 
 //! The number of channels of a channel setting (audiooutput.channels: an AEStdChLayout, 0 is 1.0,
@@ -105,9 +142,27 @@ struct DisplayAudio
 {
   //! the most channels of linear PCM (MaxChannelsOfEld()); 0, not known
   unsigned int pcm{0};
+  //! the most channels of Dolby Digital, and of Dolby Digital Plus (MaxChannelsOfFormat()); 0, not
+  //! declared
+  unsigned int ac3{0};
+  unsigned int eac3{0};
 
   constexpr bool operator==(const DisplayAudio&) const = default;
 };
+
+//! What a display takes, from its ELD (all 0 for an ELD that is not of version 2)
+constexpr DisplayAudio DisplayAudioOfEld(const uint8_t* eld, size_t length)
+{
+  size_t count = 0;
+  const uint8_t* sads = SadsOfEld(eld, length, count);
+  if (!sads)
+    return {};
+  DisplayAudio audio;
+  audio.pcm = MaxChannelsOfSads(sads, count);
+  audio.ac3 = MaxChannelsOfFormat(sads, count, FORMAT_AC3);
+  audio.eac3 = MaxChannelsOfFormat(sads, count, FORMAT_EAC3);
+  return audio;
+}
 
 /*!
  * \brief The audio data that the engine takes for an output, at one listing of the outputs
@@ -132,5 +187,79 @@ inline DisplayAudio KeepWhileAway(const DisplayAudio& read, bool displayThere, D
   if (displayThere)
     kept = read;
   return kept;
+}
+
+//! What decoded multichannel sound goes out as, for a display that takes stereo PCM only
+enum class DolbyEncode
+{
+  NONE, //!< PCM, mixed down to the channels the display takes, as Kodi does with "Number of channels" at 2.0
+  AC3, //!< encoded to Dolby Digital 5.1 and passed through
+  EAC3, //!< encoded to Dolby Digital Plus 5.1 and passed through
+};
+
+//! Why (for the log)
+enum class DolbyWhy
+{
+  NOT_THE_CASE, //!< "Number of channels" is 2.0 or less, or the display takes more than 2 channels of PCM
+  ENCODED,
+  SETTING_OFF, //!< "Surround as Dolby when the display takes only stereo PCM" is off
+  NO_PASSTHROUGH, //!< passthrough, or Dolby Digital passthrough, is off
+  NO_DOLBY, //!< the display declares no Dolby Digital (Plus) in more than 2 channels
+  NO_ENCODER, //!< no encoder of what the display takes opens
+};
+
+struct DolbyChoice
+{
+  DolbyEncode encode{DolbyEncode::NONE};
+  DolbyWhy why{DolbyWhy::NOT_THE_CASE};
+};
+
+//! What the choice is made of (CActiveAE::LoadSettings())
+struct StereoDisplayCase
+{
+  bool enabled{true}; //!< the setting audiooutput.hadessurroundtodolby
+  int setting{0}; //!< "Number of channels" (an AEStdChLayout)
+  int limited{0}; //!< the same, limited to the display (LimitLayout())
+  bool passthrough{false};
+  bool ac3Passthrough{false};
+  bool eac3Passthrough{false};
+  DisplayAudio display; //!< of the passthrough output
+};
+
+/*!
+ * \brief Decoded multichannel sound for a display of stereo PCM that takes Dolby in more channels
+ *
+ * A TV that declares PCM in 2 channels and Dolby Digital (Plus) in 6 or 8, as an LG C5 does when it
+ * declares its own audio, while its sound bar on eARC takes what it passes on (2026-10-21: TrueHD
+ * Atmos passed through played on the bar, and a DTS track, which the TV does not take, was decoded
+ * and mixed down to stereo). Where "Number of channels" asks for more than 2 and the display takes
+ * 2 channels of PCM, a multichannel track that Kodi decodes is encoded to Dolby Digital Plus 5.1
+ * (where the display declares it in more than 2 channels and its passthrough is on), else to Dolby
+ * Digital 5.1 (where the display declares it in more than 2 channels), and passed through, as
+ * "Enable Dolby Digital transcoding" does for "Number of channels" at 2.0. Fail closed: nothing
+ * declared, passthrough or Dolby Digital passthrough off, or no encoder that opens, and it is mixed
+ * down to stereo PCM as before. A display that takes the channels of the setting in PCM gets PCM.
+ *
+ * \param eac3Opens, ac3Opens whether the encoder of each opens (CActiveAE::EncoderOpens())
+ */
+constexpr DolbyChoice DolbyForStereoDisplay(const StereoDisplayCase& c, bool eac3Opens, bool ac3Opens)
+{
+  const unsigned int limited = ChannelsOfLayout(c.limited);
+  if (ChannelsOfLayout(c.setting) <= 2 || limited == 0 || limited > 2)
+    return {DolbyEncode::NONE, DolbyWhy::NOT_THE_CASE};
+  if (!c.enabled)
+    return {DolbyEncode::NONE, DolbyWhy::SETTING_OFF};
+  if (!c.passthrough || !c.ac3Passthrough)
+    return {DolbyEncode::NONE, DolbyWhy::NO_PASSTHROUGH};
+
+  const bool eac3 = c.eac3Passthrough && c.display.eac3 > 2;
+  const bool ac3 = c.display.ac3 > 2;
+  if (!eac3 && !ac3)
+    return {DolbyEncode::NONE, DolbyWhy::NO_DOLBY};
+  if (eac3 && eac3Opens)
+    return {DolbyEncode::EAC3, DolbyWhy::ENCODED};
+  if (ac3 && ac3Opens)
+    return {DolbyEncode::AC3, DolbyWhy::ENCODED};
+  return {DolbyEncode::NONE, DolbyWhy::NO_ENCODER};
 }
 } // namespace AE::PCM

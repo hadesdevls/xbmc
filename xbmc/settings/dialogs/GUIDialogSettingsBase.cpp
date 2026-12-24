@@ -568,7 +568,7 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
     return CGUIUtils::GetHadesString(labelId, 31701 + (labelId - 39987));
   if (labelId == 39890 || labelId == 39891)
     return CGUIUtils::GetHadesString(labelId, 31960 + (labelId - 39890));
-  if (labelId == 39880 || labelId == 39881)
+  if (labelId >= 39880 && labelId <= 39883)
     return CGUIUtils::GetHadesString(labelId, 32110 + (labelId - 39880));
   if (labelId == 39962 || labelId == 39963)
     return CGUIUtils::GetHadesString(labelId, 31747 + (labelId - 39962));

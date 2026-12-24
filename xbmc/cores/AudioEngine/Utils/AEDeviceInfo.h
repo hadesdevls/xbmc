@@ -59,6 +59,9 @@ public:
   //! Hades: the most channels of linear PCM that the display of an HDMI or DisplayPort output
   //! takes, by its audio data (ELD; AE::PCM::MaxChannelsOfEld()); 0 when not known
   unsigned int m_maxPcmChannels{0};
+  //! Hades: the most channels of Dolby Digital and of Dolby Digital Plus that it declares; 0, none
+  unsigned int m_maxAc3Channels{0};
+  unsigned int m_maxEac3Channels{0};
 
   operator std::string();
   static std::string DeviceTypeToString(enum AEDeviceType deviceType);

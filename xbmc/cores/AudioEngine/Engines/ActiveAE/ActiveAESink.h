@@ -125,8 +125,8 @@ public:
   void Start();
   void Dispose();
   AEDeviceType GetDeviceType(const std::string &device);
-  //! Hades: what the display of an output takes by its audio data (CAEDeviceInfo::m_maxPcmChannels),
-  //! as the last listing of the outputs read them
+  //! Hades: what the display of an output takes by its audio data (CAEDeviceInfo::m_maxPcmChannels,
+  //! m_maxAc3Channels, m_maxEac3Channels), as the last listing of the outputs read them
   //! \param displayThere set to whether the driver said that a display was there (a valid ELD)
   //! \return false when the output is not in the list
   bool GetDisplayAudio(const std::string& device,
