@@ -47,9 +47,12 @@ namespace
 thread_local bool t_showing = false;
 
 // The strings of these settings and messages are core ones, translated in Estuary from 32970 on
-// (CGUIUtils::GetHadesString(), CGUIDialogSettingsBase::GetLocalizedString())
+// (CGUIUtils::GetHadesString(), CGUIDialogSettingsBase::GetLocalizedString()); those of the sound
+// behind a converter, 42160 and 42161, at 32978 and 32979
 std::string Text(uint32_t core)
 {
+  if (core >= 42160 && core <= 42161)
+    return CGUIUtils::GetHadesString(core, 32978 + (core - 42160));
   return CGUIUtils::GetHadesString(core, 32970 + (core - 41090));
 }
 
@@ -149,7 +152,8 @@ void CBootOptions::Read(CDRMConnector& connector)
 {
   std::string name;
   const BO::Option* named = nullptr;
-  if (const auto value = connector.GetPropertyValue(BO::PROPERTY))
+  // (as the kernel has it now: on a DisplayPort connector it follows each detect, linux-9892)
+  if (const auto value = connector.ReadPropertyValue(BO::PROPERTY))
   {
     if (const auto enumName = connector.GetPropertyEnumName(BO::PROPERTY, *value))
       name = *enumName;

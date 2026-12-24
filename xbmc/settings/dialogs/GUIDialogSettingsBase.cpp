@@ -627,6 +627,10 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // BootOptions.cpp)
   if (labelId >= 41090 && labelId <= 41093)
     return CGUIUtils::GetHadesString(labelId, 32970 + (labelId - 41090));
+  // the sound behind a DisplayPort to HDMI converter, a kernel option of the boot menus (System >
+  // Audio): label and help
+  if (labelId >= 42160 && labelId <= 42161)
+    return CGUIUtils::GetHadesString(labelId, 32978 + (labelId - 42160));
   // HDR10 and HDR10+ adapted to the display (System > Display): label, help
   if (labelId == 40984 || labelId == 40985)
     return CGUIUtils::GetHadesString(labelId, 32280 + (labelId - 40984));
