@@ -34,6 +34,15 @@
 #include <memory>
 #include <utility>
 
+#if defined(TARGET_LINUX)
+#include <cerrno>
+#include <string>
+
+#include <spawn.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#endif
+
 constexpr int CONTROL_TEXT_START = 2;
 constexpr int CONTROL_TEXT_END = 13; // 12 lines
 
@@ -64,6 +73,20 @@ bool RunAside(std::function<void()> task)
   return jobs && jobs->AddJob(new CLambdaJob<std::function<void()>>(std::move(task)), nullptr,
                               CJob::PRIORITY_LOW) != 0;
 }
+
+//! Hades: where it cannot (a Kodi without the rights, a kernel without the driver), the page has
+//! what the other drivers give
+void LoadDriver(const std::string& driver)
+{
+  const char* const argv[] = {"modprobe", "-q", "--", driver.c_str(), nullptr};
+  pid_t pid{0};
+  int status{0};
+  if (posix_spawnp(&pid, argv[0], nullptr, nullptr, const_cast<char* const*>(argv), environ) != 0)
+    return;
+  while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
+  {
+  }
+}
 } // namespace
 #endif
 
@@ -71,7 +94,8 @@ CGUIWindowSystemInfo::CGUIWindowSystemInfo(void) :
     CGUIWindow(WINDOW_SYSTEM_INFORMATION, "SettingsSystemInfo.xml")
 #if defined(TARGET_LINUX)
     ,
-    m_sensors([sensors = std::make_shared<KODI::PLATFORM::LINUX::HWMON::CSensors>()]
+    m_sensors([sensors = std::make_shared<KODI::PLATFORM::LINUX::HWMON::CSensors>(
+                   "/sys", LoadDriver)]
               { return sensors->Read(); },
               std::chrono::seconds(2),
               RunAside)

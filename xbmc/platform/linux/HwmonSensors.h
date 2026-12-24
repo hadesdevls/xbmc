@@ -50,8 +50,10 @@ struct Reading
 /*!
  * \brief The fans and temperatures of the PC, read from the hwmon devices that the kernel has.
  *
- * It only reads: no driver is loaded for it, nothing is written and no fan is controlled. Many
- * boards need a driver that nothing loads by itself, and then give nothing here.
+ * It only reads: nothing is written and no fan is controlled. The drivers of the SATA drives and of
+ * the DDR5 memory modules are loaded by nothing else, and are asked for by the first reading that
+ * finds one of these in the PC: whoever never looks has neither. Many boards need a driver too, one
+ * that has to search the PC for its chip: it is not asked for, and they give nothing here.
  *
  * A chip of a motherboard has inputs that go nowhere on most boards, and they still give a number.
  * So only what names itself is taken: a drive, a memory module, the input that the driver calls the
@@ -65,11 +67,18 @@ struct Reading
 class CSensors
 {
 public:
-  explicit CSensors(std::string sys = "/sys") : m_sys(std::move(sys)) {}
+  //! Loads a driver of the kernel by its name, and returns when it has looked for its devices
+  using Loader = std::function<void(const std::string& driver)>;
+
+  explicit CSensors(std::string sys = "/sys", Loader load = {})
+    : m_sys(std::move(sys)), m_load(std::move(load))
+  {
+  }
 
   //! In the order of Kind, and within one in the order of the kernel. One thread at a time.
   std::vector<Reading> Read()
   {
+    LoadDrivers();
     std::vector<Reading> readings;
     for (const auto& device : Devices())
     {
@@ -99,6 +108,41 @@ private:
   static constexpr double TEMPERATURE_MAX = 110.0;
   static constexpr double FAN_MIN = 60.0;
   static constexpr double FAN_MAX = 20000.0;
+
+  //! Asks once for each driver that a device of this PC needs to say its temperature
+  void LoadDrivers()
+  {
+    struct Driver
+    {
+      const char* name;
+      const char* devices;
+      const char* attribute;
+      std::string_view value;
+    };
+    // the disks of a SATA port (those of a USB bridge name themselves), and the hub of a DDR5 module
+    // that the driver of the bus found by what the firmware says of the memory
+    static constexpr std::array<Driver, 2> DRIVERS = {{
+        {"drivetemp", "/class/scsi_disk", "/device/vendor", "ATA"},
+        {"spd5118", "/bus/i2c/devices", "/name", "spd5118"},
+    }};
+    if (!m_load)
+      return;
+    for (const auto& driver : DRIVERS)
+    {
+      if (m_asked.contains(driver.name))
+        continue;
+      std::error_code error;
+      std::filesystem::directory_iterator it(m_sys + driver.devices, error);
+      for (; !error && it != std::filesystem::directory_iterator(); it.increment(error))
+      {
+        if (Text(it->path().string() + driver.attribute) != driver.value)
+          continue;
+        m_asked.insert(driver.name);
+        m_load(driver.name);
+        break;
+      }
+    }
+  }
 
   //! The hwmon devices, by their number
   std::vector<std::string> Devices() const
@@ -218,6 +262,8 @@ private:
   }
 
   std::string m_sys;
+  Loader m_load;
+  std::set<std::string> m_asked; //!< the drivers that were asked for
   std::set<std::string> m_turned; //!< the fans that have turned
 };
 
