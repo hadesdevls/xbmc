@@ -25,10 +25,11 @@ struct dvbridge_color {
 
 /* Hades: what an HDR10 output says of a picture reconstructed with this metadata, which is the
  * picture as it was mastered. From the level 6 block when the metadata has one. Without it, the
- * luminance range of the source as the metadata gives it, and the light levels not known.
+ * luminance range of the source as the metadata gives it, and the light levels not known; with
+ * one of light levels alone ({0, 0, MaxCLL, MaxFALL}), that range and those light levels.
  * Every value fits the 16 bits it has in the HDMI infoframe. */
 struct dvbridge_hdr10_static {
-    bool level6;            /* taken from a level 6 block */
+    bool level6;            /* the mastering display taken from a level 6 block */
     unsigned max_luminance; /* of the mastering display, cd/m2: 1 to 10000 */
     unsigned min_luminance; /* ... in 0.0001 cd/m2: at most 65535 */
     unsigned max_cll;       /* cd/m2, at most 10000; 0: not known */
