@@ -296,6 +296,8 @@ private:
     UNANSWERED,
   };
   std::atomic<DVDepth> m_outDepth{DVDepth::UNKNOWN};
+  //! Hades: the depth that nvidia-drm said for the output with HDR on (NV_OUTPUT_BPC), 0 if none
+  std::atomic<unsigned int> m_outNvidiaBpc{0};
   unsigned int m_outDepthWaits{0}; //!< swaps that the question has waited for the HDR signalling
   //! the HDR signalling the question is about (render thread: FlipPage() asks again when it changes)
   KODI::UTILS::Eotf m_outDepthEotf{KODI::UTILS::Eotf::TRADITIONAL_SDR};

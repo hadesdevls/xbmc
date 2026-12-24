@@ -1516,6 +1516,7 @@ std::string HDRShallowWhy()
 void CWinSystemGbmGLESContext::ResetOutputDepth()
 {
   m_outDepth = DVDepth::UNKNOWN;
+  m_outNvidiaBpc = 0;
   std::unique_lock lock(m_outLinkLock);
   m_outLink = {};
 }
@@ -1534,6 +1535,47 @@ void CWinSystemGbmGLESContext::ProbeOutputDepth()
   const char* what = m_outDepthEotf == KODI::UTILS::Eotf::HLG ? "HLG" : "HDR10";
   if (converting)
     what = "Dolby Vision rebuilt as HDR10";
+  // Hades: nvidia-drm says the depth at which NVKMS drives the connector (NV_OUTPUT_BPC,
+  // nvidia-open-kernel-modules-9013), set with each commit that sets the head again, as the one
+  // that brings the HDR signalling does there. That depth exactly; the format is not said.
+  if (connector && connector->SupportsProperty("NV_OUTPUT_BPC"))
+  {
+    const auto hdr = connector->ReadPropertyValue("HDR_OUTPUT_METADATA");
+    const auto bpc =
+        hdr && *hdr ? connector->ReadPropertyValue("NV_OUTPUT_BPC") : std::optional<uint64_t>{};
+    if (!bpc || !*bpc)
+    {
+      if (++m_outDepthWaits >= WAITS)
+      {
+        m_outDepth = DVDepth::UNANSWERED;
+        CLog::Log(LOGINFO, "{}: the depth of {} is not known: the driver did not say it", prefix,
+                  what);
+      }
+      return;
+    }
+    m_outDepthWaits = 0;
+    m_outNvidiaBpc = static_cast<unsigned int>(*bpc);
+    m_outDepth = *bpc >= 10 ? DVDepth::DEEP : DVDepth::EIGHT;
+    const auto* mode = drm->GetSelectedMode();
+    const std::string where =
+        mode ? StringUtils::Format("{}x{} @ {:.3f} Hz", mode->hdisplay, mode->vdisplay,
+                                   mode->htotal && mode->vtotal
+                                       ? mode->clock * 1000.0 /
+                                             (static_cast<double>(mode->htotal) * mode->vtotal)
+                                       : 0.0)
+             : std::string("this mode");
+    if (*bpc >= 10)
+      CLog::Log(LOGINFO, "{}: {} goes out at {} bits in {}, as the driver says (NV_OUTPUT_BPC)",
+                prefix, what, *bpc, where);
+    else
+      CLog::Log(LOGWARNING,
+                "{}: {} goes out at {} bits in {}, as the driver says (NV_OUTPUT_BPC): it chose no "
+                "more for this display and mode (over HDMI: a display without deep colour, a "
+                "graphics card without 10 bits over HDMI and a display without 12, or a mode that "
+                "does not fit at more); it plays as it would without this question",
+                prefix, what, *bpc, where);
+    return;
+  }
   if (!connector || !connector->SupportsProperty(guard))
   {
     m_outDepth = DVDepth::UNANSWERED;
@@ -2745,6 +2787,10 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       info["hades.dv.depth"] = std::to_string(link.bpc);
       info["hades.dv.depthformat"] = DVBRIDGE::LINK::DisplayName(link.format);
     }
+    // Hades: nvidia-drm said the depth (NV_OUTPUT_BPC), without the format
+    else if (const unsigned int nvidiaBpc = m_outNvidiaBpc;
+             nvidiaBpc && (depth == DVDepth::DEEP || depth == DVDepth::EIGHT))
+      info["hades.dv.depth"] = std::to_string(nvidiaBpc);
     else
       info["hades.dv.depth"] = depth == DVDepth::DEEP ? "10" : depth == DVDepth::EIGHT ? "8" : "";
     if (depth == DVDepth::EIGHT)
@@ -4225,6 +4271,13 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
         {
           info["hades.out.depthkind"] = "fixed";
           info["hades.out.depth"] = "8";
+        }
+        // Hades: the depth NVKMS drives the output at, where nvidia-drm says it
+        // (NV_OUTPUT_BPC, nvidia-open-kernel-modules-9013)
+        else if (const auto said = connector->ReadPropertyValue("NV_OUTPUT_BPC"); said && *said)
+        {
+          info["hades.out.depthkind"] = "reported";
+          info["hades.out.depth"] = std::to_string(*said);
         }
         else if (const int most = NvidiaOutputDepthLimit(connector->GetType() == "HDMI-A"))
         {
