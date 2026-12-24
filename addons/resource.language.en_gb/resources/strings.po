@@ -25502,7 +25502,13 @@ msgctxt "#39856"
 msgid "Stop playback to change the monitor."
 msgstr ""
 
-#empty strings from id 39857 to 39869
+#. Hades: notification when another monitor is chosen in the settings while nothing plays but the output is still finishing a change (the end of a video, a change of mode); translated in Estuary (#31728)
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#39857"
+msgid "The output is still finishing a change. Wait a moment and try again."
+msgstr ""
+
+#empty strings from id 39858 to 39869
 
 #. Hades: label of setting "videoscreen.hadesdvlowlatency"; translated in Estuary (#31920)
 #: system/settings/settings.xml

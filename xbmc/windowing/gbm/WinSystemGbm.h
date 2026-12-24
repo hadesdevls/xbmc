@@ -234,7 +234,10 @@ public:
    *        Where it would take an output of another device, or the move cannot be made while Kodi
    *        runs, the user is asked whether to start Kodi again now, which takes it (DONE: the
    *        setting names it from then on). Nothing changes where a start would take the output in
-   *        use (DONE). While something plays the setting keeps what it had (REFUSED).
+   *        use (DONE). While something plays (a video or music), the setting keeps what it had,
+   *        and no start of Kodi is offered either: it would end what plays (REFUSED). The same is
+   *        done while the output still finishes a change of its own (OutputMoveBlocked()), with
+   *        a notification that says so.
    */
   ScreenChange ChangeScreen(const std::string& screen, bool reverting) override;
 
