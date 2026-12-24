@@ -66,6 +66,15 @@ struct Settings
   int fast = SAME_AS_OTHERS;
 };
 
+//! (3.0) The four settings for a video, each with the value that value(id) says it has: the one that its picture
+//! profile gives, else the one that is saved
+template<typename Value>
+Settings SettingsBy(const Value& value)
+{
+  return {value("videoplayer.hadesupscalerhd"), value("videoplayer.hadesupscalersd"),
+          value("videoplayer.hadesupscaleranime"), value("videoplayer.hadesupscalerfast")};
+}
+
 //! Which setting decided
 enum class From
 {
@@ -117,6 +126,18 @@ inline int Choose(const Settings& s, int width, int height, bool animation, floa
   if (from)
     *from = hd ? From::HD : From::SD;
   return hd ? s.hd : s.sd;
+}
+
+//! (3.0) Whether a change of one of the settings can change the upscaler of a video: it is of the kind that the setting
+//! is for, and none that goes before it has its own choice for it
+inline bool IsFor(From which, const Settings& s, int width, int height, bool animation, float fps)
+{
+  if (which == From::ANIME)
+    return animation;
+  const bool fast = fps > FAST_MIN_FPS;
+  if ((animation && s.anime != SAME_AS_OTHERS) || (which == From::FAST && !fast))
+    return false;
+  return which == From::FAST || ((!fast || s.fast == SAME_AS_OTHERS) && IsHd(width, height) == (which == From::HD));
 }
 
 //! (2.0) The size a video is drawn at, for the choice of its upscaler (ShadersRun(); CLinuxRendererGLES, from

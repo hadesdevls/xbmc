@@ -144,6 +144,8 @@ protected:
   // Returns 0 if scaling is below hqscalers threshold.
   // Otherwise returns the scale factor: < 1.0 = downscale, > 1.0 = upscale.
   float ScalingAboveThreshold() const;
+  //! Hades: that threshold, in %: what the picture profile of the video gives, else the setting
+  int ScalersFrom() const;
   static const int FIELD_FULL{0};
   static const int FIELD_TOP{1};
   static const int FIELD_BOT{2};
@@ -345,8 +347,9 @@ protected:
   //! The upscaler that the settings give this picture (by its size, and whether the file is
   //! animation), and which setting gave it; KODI::UPSCALER::OFF: Kodi's own scaling
   int UpscaleMethod(const VideoPicture& picture, KODI::UPSCALER::From* from = nullptr) const;
-  //! The four settings of the upscalers as they are now (UpscalerChoice.h)
-  KODI::UPSCALER::Settings UpscaleSettings() const;
+  //! The four settings of the upscalers as they are now for a video, by its number: what its picture profile gives,
+  //! else what is saved (UpscalerChoice.h)
+  KODI::UPSCALER::Settings UpscaleSettings(unsigned int video) const;
   //! The frame rate that UpscaleMethod() takes: the render manager's, or the one of Configure() until it gives one
   float UpscaleFps() const;
   //! The picture is drawn as it is by the bridge, with the upscaler: nothing else of the bridge draws
@@ -441,6 +444,7 @@ protected:
   //! where that changes while it plays
   int Stretch43() override;
   int m_stretch43{ViewModeNormal}; //!< what the view mode was last set with
+  int m_scalersFrom{-1}; //!< ScalersFrom() when the scaler was last chosen; -1: not chosen yet
   //! Whether the edges of the chroma of a video are to be cleaned: its picture profile, else the setting
   bool ChromaEdgesAsked(unsigned int video) const;
   //! The planes of the picture of this buffer with its bands smoothed (m_extrasGl), once a picture, for the pictures of

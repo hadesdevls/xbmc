@@ -52,6 +52,11 @@ inline bool Reaches(Route route, std::string_view setting)
   // (how a 4:3 video fills the screen is the place of the picture, whatever goes out)
   if (setting == "videoplayer.stretch43")
     return true;
+  // (the upscalers take every picture but the one that goes on bit for bit; Kodi's own scalers, those that Kodi draws)
+  if (setting.starts_with("videoplayer.hadesupscaler"))
+    return route != Route::HDR_TUNNEL;
+  if (setting == "videoplayer.hqscalers")
+    return route == Route::UNKNOWN || route == Route::AS_IT_IS;
   if (!setting.starts_with("videoscreen."))
     return false;
   setting.remove_prefix(12);

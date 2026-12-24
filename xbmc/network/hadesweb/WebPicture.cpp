@@ -6,7 +6,6 @@
  *  See LICENSES/README.md for more information.
  */
 
-
 #include "FileItem.h"
 #include "Parts.h"
 #include "ServiceBroker.h"
@@ -15,6 +14,7 @@
 #include "application/ApplicationPlayer.h"
 #include "cores/DataCacheCore.h"
 #include "cores/VideoPlayer/VideoRenderers/HadesScopesService.h"
+#include "cores/VideoPlayer/VideoRenderers/UpscalerChoice.h"
 #include "filesystem/File.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIUtils.h"
@@ -98,7 +98,8 @@ bool TurnedByKodi()
 
 /*!
  * Whether a setting can change the picture of this film: what its way out reads (COMPARE::Reaches()), but for what the
- * film itself leaves out: the bands are of SDR, the 4:3 of 4:3, and a sharpness of its own goes before that of a profile
+ * film itself leaves out: the bands are of SDR, the 4:3 of 4:3, a sharpness of its own goes before that of a profile,
+ * and of the upscalers it has the one of its kind
  */
 bool ReachesFilm(COMPARE::Route route, const std::string& id, Kind kind)
 {
@@ -111,6 +112,20 @@ bool ReachesFilm(COMPARE::Route route, const std::string& id, Kind kind)
   const CVideoSettings own = Player()->GetVideoSettings();
   if (id == CSettings::SETTING_VIDEOSCREEN_HADESSHARPNESS)
     return !(own.m_Sharpness > 0.0f);
+  using KODI::UPSCALER::From;
+  static const std::map<std::string, From> UPSCALERS = {{CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERHD, From::HD},
+                                                        {CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERSD, From::SD},
+                                                        {CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERANIME, From::ANIME},
+                                                        {CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERFAST, From::FAST}};
+  if (const auto upscaler = UPSCALERS.find(id); upscaler != UPSCALERS.end())
+  {
+    const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+    const auto now = [&settings](const char* of) { return Override(of, Video()).value_or(settings->GetInt(of)); };
+    CDataCacheCore& cache = CServiceBroker::GetDataCacheCore();
+    return KODI::UPSCALER::IsFor(upscaler->second, KODI::UPSCALER::SettingsBy(now), cache.GetVideoWidth(),
+                                 cache.GetVideoHeight(),
+                                 KODI::UPSCALER::PlayingAnimation().load(std::memory_order_relaxed), cache.GetVideoFps());
+  }
   if (id != CSettings::SETTING_VIDEOPLAYER_STRETCH43)
     return true;
   VideoStreamInfo info;

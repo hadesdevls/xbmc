@@ -45,7 +45,7 @@ constexpr std::string_view VERSION = "v1";
 constexpr std::string_view PICTURE_VERSION = "v2";
 //! At most this many profiles, settings in a profile, bytes of a name and bytes of the text
 constexpr size_t MAX_PROFILES = 16;
-constexpr size_t MAX_SETTINGS = 19; // (every one of Settings(), once)
+constexpr size_t MAX_SETTINGS = 24; // (every one of Settings(), once)
 constexpr size_t MAX_NAME = 40;
 constexpr size_t MAX_TEXT = 16384;
 //! Decide(): no profile for the video, chosen for it by hand ("None" in the video settings of the
@@ -64,9 +64,11 @@ constexpr int NO_PROFILE = -2;
  * adapted to the display, none of them the most faithful. (3.0) And what a picture is given besides being
  * drawn as it is, SDR ones too (VideoRenderers/PictureExtras.h): the edges of its colour cleaned, the bands
  * of 8-bit SDR smoothed, its sharpness (in %, which the video settings keep for each video; the setting is
- * only here), and how a 4:3 one fills the screen, more stretched at its sides among others. What carries the
- * picture is not of a profile (the transport of HDR, its depth, the menus and SDR videos in Dolby Vision): it
- * changes how a video goes out, not how it looks.
+ * only here), and how a 4:3 one fills the screen, more stretched at its sides among others. And how it is made
+ * larger: the upscaler of each kind of video (VideoRenderers/UpscalerChoice.h), and from how much larger on Kodi's
+ * own good scalers take it. What carries the picture is not of a profile (the transport of HDR, its depth, the menus
+ * and SDR videos in Dolby Vision): it changes how a video goes out, not how it looks. The list only grows, at its
+ * end: every profile that was kept is still read.
  */
 inline const std::vector<std::string>& Settings()
 {
@@ -80,7 +82,9 @@ inline const std::vector<std::string>& Settings()
       "videoscreen.hadeshdr10brightness",  "videoscreen.hadeshdr10highlights",
       "videoscreen.hadeshdr10specks",      "videoscreen.hadeschromaedges",
       "videoscreen.hadesdeband",           "videoscreen.hadessharpness",
-      "videoplayer.stretch43",
+      "videoplayer.stretch43",             "videoplayer.hadesupscalerhd",
+      "videoplayer.hadesupscalersd",       "videoplayer.hadesupscalerfast",
+      "videoplayer.hadesupscaleranime",    "videoplayer.hqscalers",
   };
   return settings;
 }

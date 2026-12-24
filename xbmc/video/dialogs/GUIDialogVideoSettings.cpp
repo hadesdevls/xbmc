@@ -936,9 +936,9 @@ void CGUIDialogVideoSettings::SelectDVOutput()
 namespace
 {
 // Hades: the setting of the upscaler that decides the video that plays (UpscalerChoice.h: the one
-// that the renderer reads for it), and which of the three it is; false when no video plays or the
-// settings are not there
-bool UpscalerSettingNow(std::string& id, KODI::UPSCALER::From& from)
+// that the renderer reads for it), which of the four it is, and the value that the video has: that of its
+// picture profile where that one sets it; false when no video plays or the settings are not there
+bool UpscalerSettingNow(std::string& id, KODI::UPSCALER::From& from, int& value)
 {
   namespace U = KODI::UPSCALER;
   const auto& components = CServiceBroker::GetAppComponents();
@@ -956,13 +956,14 @@ bool UpscalerSettingNow(std::string& id, KODI::UPSCALER::From& from)
   const int height = cache.GetVideoHeight();
   if (width <= 0 || height <= 0)
     return false;
-  U::Settings s;
-  s.hd = settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERHD);
-  s.sd = settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERSD);
-  s.anime = settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERANIME);
-  s.fast = settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERFAST);
-  U::Choose(s, width, height, U::PlayingAnimation().load(std::memory_order_relaxed),
-            cache.GetVideoFps(), &from);
+  const U::Settings s = U::SettingsBy(
+      [&](const char* of)
+      {
+        const auto profile = KODI::SETTINGS::PROFILES::Override(of, DVBRIDGE::VideoNumber());
+        return profile ? *profile : settings->GetInt(of);
+      });
+  value = U::Choose(s, width, height, U::PlayingAnimation().load(std::memory_order_relaxed),
+                    cache.GetVideoFps(), &from);
   switch (from)
   {
     case U::From::HD:
@@ -1057,16 +1058,18 @@ std::string CGUIDialogVideoSettings::UpscalerChoiceName()
 {
   std::string id;
   KODI::UPSCALER::From from = KODI::UPSCALER::From::HD;
-  if (!UpscalerSettingNow(id, from))
+  int value = KODI::UPSCALER::OFF;
+  if (!UpscalerSettingNow(id, from, value))
     return {};
-  return UpscalerValueName(CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(id));
+  return UpscalerValueName(value);
 }
 
 std::string CGUIDialogVideoSettings::UpscalerScopeName()
 {
   std::string id;
   KODI::UPSCALER::From from = KODI::UPSCALER::From::HD;
-  if (!UpscalerSettingNow(id, from))
+  int value = KODI::UPSCALER::OFF;
+  if (!UpscalerSettingNow(id, from, value))
     return {};
   return UpscalerScope(from, false);
 }
@@ -1079,7 +1082,8 @@ void CGUIDialogVideoSettings::SelectUpscaler()
   // as when it is made in the settings; it applies at once, as there)
   std::string id;
   KODI::UPSCALER::From from = KODI::UPSCALER::From::HD;
-  if (!UpscalerSettingNow(id, from))
+  int value = KODI::UPSCALER::OFF;
+  if (!UpscalerSettingNow(id, from, value))
   {
     CLog::Log(LOGINFO, "Upscaler: a change was asked for, but no video plays, or the settings of "
                        "the upscalers are not there");
@@ -1124,6 +1128,12 @@ void CGUIDialogVideoSettings::SelectUpscaler()
             "Upscaler: {} set to {} from the player information, for every video of its "
             "kind (it applies at once)",
             id, UpscalerValueName(values[chosen]));
+  // (the picture profile of this video sets it too: the choice is kept, and this video goes on as its profile says)
+  const auto decision = KODI::SETTINGS::PROFILES::DecisionOf(DVBRIDGE::VideoNumber());
+  if (decision && decision->profile >= 0 && KODI::SETTINGS::PROFILES::ValueFor(*decision, id))
+    KODI::MESSAGING::HELPERS::ShowOKDialogText(
+        CVariant{UpscalerScope(from, true)},
+        CVariant{StringUtils::Format(CGUIUtils::GetHadesString(60661, 52661), decision->name)});
 }
 
 void CGUIDialogVideoSettings::ChooseDVOutput(int value)

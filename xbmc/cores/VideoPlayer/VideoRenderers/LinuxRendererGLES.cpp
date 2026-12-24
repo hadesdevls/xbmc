@@ -132,6 +132,12 @@ const ChromaTimerQueries& ChromaQueries()
 }
 
 #ifdef HAVE_DVBRIDGE
+// Hades: the video that a picture is of, by the number it was decoded with (that of now where it has none)
+unsigned int VideoOf(const VideoPicture& picture)
+{
+  return picture.doviVideo ? picture.doviVideo : DVBRIDGE::VideoNumber();
+}
+
 // Hades: an SDR picture that goes out in Dolby Vision with the menus (videoscreen.hadesdvsdrvideo) is drawn into
 // the framebuffer that the window system gives for it, under their GUI
 // (CWinSystemGbmGLESContext::BeginDVMenusSdrVideo()), and the framebuffer of the GUI is bound again after it
@@ -634,7 +640,7 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
       {
         // (Hades, 2.0: what it is handed over with, for a change of the settings while the video plays:
         // FollowNativeUpscaler())
-        m_upscaleSettingsAsked = UpscaleSettings();
+        m_upscaleSettingsAsked = UpscaleSettings(VideoOf(picture));
         m_upscalePicture.SetParams(picture);
         const char* nativeWhy = nullptr;
         const bool nativeUp = WantsNativeUpscale(picture, &nativeWhy);
@@ -1656,23 +1662,23 @@ void CLinuxRendererGLES::TellHdr10Plus(int index)
 int CLinuxRendererGLES::UpscaleMethod(const VideoPicture& picture, KODI::UPSCALER::From* from) const
 {
   namespace U = KODI::UPSCALER;
-  return U::Choose(UpscaleSettings(), static_cast<int>(picture.iWidth), static_cast<int>(picture.iHeight),
+  return U::Choose(UpscaleSettings(VideoOf(picture)), static_cast<int>(picture.iWidth), static_cast<int>(picture.iHeight),
                    U::PlayingAnimation().load(std::memory_order_relaxed), UpscaleFps(), from);
 }
 
-KODI::UPSCALER::Settings CLinuxRendererGLES::UpscaleSettings() const
+KODI::UPSCALER::Settings CLinuxRendererGLES::UpscaleSettings(unsigned int video) const
 {
   // (no settings: all off, as by default)
-  KODI::UPSCALER::Settings s;
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
   if (!settings)
-    return s;
-  s.hd = settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERHD);
-  s.sd = settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERSD);
-  s.anime = settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERANIME);
-  s.fast = settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERFAST);
-  return s;
+    return {};
+  return KODI::UPSCALER::SettingsBy(
+      [&](const char* id)
+      {
+        const auto profile = KODI::SETTINGS::PROFILES::Override(id, video);
+        return profile ? *profile : settings->GetInt(id);
+      });
 }
 
 float CLinuxRendererGLES::UpscaleFps() const
@@ -1812,7 +1818,7 @@ bool CLinuxRendererGLES::WantsNativeUpscale(const VideoPicture& picture, const c
 void CLinuxRendererGLES::FollowNativeUpscaler()
 {
   namespace U = KODI::UPSCALER;
-  const U::Settings now = UpscaleSettings();
+  const U::Settings now = UpscaleSettings(VideoOf(m_upscalePicture));
   U::From from = U::From::HD;
   const int method = U::ChangedForVideo(
       m_upscaleSettingsAsked, m_upscaleMethodAsked.load(std::memory_order_relaxed), now,
@@ -2189,6 +2195,12 @@ void CLinuxRendererGLES::ExtrasTake(int index, bool field)
   // how a 4:3 video fills the screen, where its picture profile or the setting changed (Stretch43() keeps what is used)
   if (const int before = m_stretch43; m_videoSettings.m_ViewMode == ViewModeNormal && Stretch43() != before)
     SetViewMode(ViewModeNormal);
+  // from how much larger on Kodi's good scalers draw it, changed as well: the scaler is chosen again
+  if (m_scalersFrom >= 0 && ScalersFrom() != m_scalersFrom)
+  {
+    m_reloadShaders = true;
+    m_scalingMethodGui = VS_SCALINGMETHOD_MAX;
+  }
 
   // the pictures that the shaders of this renderer draw (the others are the bridge's: PictureSharpness()), but for one
   // that its curve stretches, which the upscaler does not draw (Render())
@@ -3186,6 +3198,7 @@ void CLinuxRendererGLES::UpdateVideoFilter()
     m_reloadShaders = true;
 
   const ESCALINGMETHOD previousMethod = m_scalingMethod;
+  m_scalersFrom = ScalersFrom();
   m_scalingMethodGui = m_videoSettings.m_ScalingMethod;
   m_scalingMethod = m_scalingMethodGui;
   m_lastViewRect = viewRect;
@@ -5218,6 +5231,16 @@ bool CLinuxRendererGLES::SupportsMultiPassRendering()
   return true;
 }
 
+int CLinuxRendererGLES::ScalersFrom() const
+{
+  constexpr auto id = CSettings::SETTING_VIDEOPLAYER_HQSCALERS;
+#ifdef HAVE_DVBRIDGE
+  if (const auto profile = KODI::SETTINGS::PROFILES::Override(id, DVBRIDGE::VideoNumber()))
+    return *profile;
+#endif
+  return CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(id);
+}
+
 float CLinuxRendererGLES::ScalingAboveThreshold() const
 {
   // Empty until ManageRenderArea has run, then the per-eye crop of a stereo source
@@ -5233,10 +5256,8 @@ float CLinuxRendererGLES::ScalingAboveThreshold() const
   float scaleY = m_destRect.Height() / source.Height();
   float scaleFactor = (scaleX + scaleY) / 2.0f;
   float scalePercent = fabs(1.0f - scaleFactor) * 100;
-  int minScale = CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
-      CSettings::SETTING_VIDEOPLAYER_HQSCALERS);
 
-  if (scalePercent < minScale)
+  if (scalePercent < ScalersFrom())
     return 0.0f;
 
   // < 1.0 = downscale, > 1.0 = upscale
