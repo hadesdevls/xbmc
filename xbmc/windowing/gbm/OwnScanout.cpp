@@ -11,14 +11,23 @@
 #include "rendering/OutputFramebuffer.h"
 #include "utils/log.h"
 
+#include <algorithm>
 #include <cerrno>
+#include <chrono>
 #include <cmath>
 #include <cstring>
 
+#include <drm_fourcc.h>
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <unistd.h>
+#include <xf86drm.h>
+
 #include "system_gl.h"
 
-#include <drm_fourcc.h>
-#include <unistd.h>
+#ifndef GL_BGRA_EXT
+#define GL_BGRA_EXT 0x80E1
+#endif
 
 using namespace KODI::WINDOWING::GBM;
 
@@ -74,6 +83,108 @@ void ProbeColour(int pixel, int bits)
                  PROBE_CODES[pixel][2] / 1023.0f, 1.0f);
 }
 
+// (Hades) A dumb buffer of the driver, of 32 bits a pixel, as a buffer of GBM: made on the DRM file
+// of the GBM device, given a dma-buf, its handle closed at once (the dma-buf holds the memory:
+// drm_gem_prime_export() takes a reference of the object), and imported into GBM by the dma-buf, so
+// that the buffer of GBM holds the only handle of it on that file and gbm_bo_destroy() closes nothing
+// else. Its pitch is the driver's (DRM_IOCTL_MODE_CREATE_DUMB).
+gbm_bo* MakeDumb(gbm_device* device,
+                 int drmFd,
+                 int width,
+                 int height,
+                 uint32_t format,
+                 uint32_t& pitch,
+                 std::string& failed)
+{
+  drm_mode_create_dumb create{};
+  create.width = static_cast<uint32_t>(width);
+  create.height = static_cast<uint32_t>(height);
+  create.bpp = 32;
+  if (drmIoctl(drmFd, DRM_IOCTL_MODE_CREATE_DUMB, &create) != 0)
+  {
+    failed = "the driver could not make a dumb buffer of " + std::to_string(width) + "x" +
+             std::to_string(height) + " (" + std::strerror(errno) + ")";
+    return nullptr;
+  }
+  int fd = -1;
+  const int exported = drmPrimeHandleToFD(drmFd, create.handle, DRM_CLOEXEC | DRM_RDWR, &fd);
+  const int exportError = errno;
+  drm_mode_destroy_dumb destroy{};
+  destroy.handle = create.handle;
+  drmIoctl(drmFd, DRM_IOCTL_MODE_DESTROY_DUMB, &destroy);
+  if (exported != 0 || fd < 0)
+  {
+    failed = std::string("the dumb buffer has no dma-buf (") + std::strerror(exportError) + ")";
+    return nullptr;
+  }
+
+  gbm_bo* bo = nullptr;
+#if defined(HAS_GBM_MODIFIERS)
+  gbm_import_fd_modifier_data data{};
+  data.width = create.width;
+  data.height = create.height;
+  data.format = format;
+  data.num_fds = 1;
+  data.fds[0] = fd;
+  data.strides[0] = static_cast<int>(create.pitch);
+  data.offsets[0] = 0;
+  data.modifier = DRM_FORMAT_MOD_LINEAR;
+  bo = gbm_bo_import(device, GBM_BO_IMPORT_FD_MODIFIER, &data,
+                     GBM_BO_USE_SCANOUT | GBM_BO_USE_RENDERING);
+#else
+  gbm_import_fd_data data{};
+  data.fd = fd;
+  data.width = create.width;
+  data.height = create.height;
+  data.stride = create.pitch;
+  data.format = format;
+  bo = gbm_bo_import(device, GBM_BO_IMPORT_FD, &data, GBM_BO_USE_SCANOUT | GBM_BO_USE_RENDERING);
+#endif
+  const int importError = errno;
+  // (GBM holds the buffer by its own handle now: the descriptor is not needed any more)
+  close(fd);
+  if (!bo)
+  {
+    failed =
+        std::string("GBM could not import the dumb buffer (") + std::strerror(importError) + ")";
+    return nullptr;
+  }
+  pitch = create.pitch;
+  return bo;
+}
+
+// (Hades) The buffer of GBM made of a dumb buffer, mapped for the processor to write into
+uint8_t* MapDumb(int drmFd, gbm_bo* bo, size_t size, std::string& failed)
+{
+  drm_mode_map_dumb map{};
+  map.handle = gbm_bo_get_handle(bo).u32;
+  if (drmIoctl(drmFd, DRM_IOCTL_MODE_MAP_DUMB, &map) != 0)
+  {
+    failed = std::string("the dumb buffer cannot be mapped (") + std::strerror(errno) + ")";
+    return nullptr;
+  }
+  void* address = mmap(nullptr, size, PROT_READ | PROT_WRITE, MAP_SHARED, drmFd,
+                       static_cast<off_t>(map.offset));
+  if (address == MAP_FAILED)
+  {
+    failed = std::string("the dumb buffer cannot be mapped (") + std::strerror(errno) + ")";
+    return nullptr;
+  }
+  return static_cast<uint8_t*>(address);
+}
+
+bool HasGLExtension(const char* name)
+{
+  const char* list = reinterpret_cast<const char*>(glGetString(GL_EXTENSIONS));
+  if (!list)
+    return false;
+  const size_t length = std::strlen(name);
+  for (const char* at = std::strstr(list, name); at; at = std::strstr(at + length, name))
+    if ((at == list || at[-1] == ' ') && (at[length] == ' ' || at[length] == '\0'))
+      return true;
+  return false;
+}
+
 float HalfToFloat(uint16_t half)
 {
   const int exponent = (half >> 10) & 0x1f;
@@ -118,6 +229,59 @@ int COwnScanout::Bits(uint32_t format)
 bool COwnScanout::IsFloat(uint32_t format)
 {
   return Bits(format) == 16;
+}
+
+std::optional<bool> COwnScanout::MemoryIsBgra(uint32_t format)
+{
+  switch (format)
+  {
+    case DRM_FORMAT_ARGB8888:
+    case DRM_FORMAT_XRGB8888:
+      return true;
+    case DRM_FORMAT_ABGR8888:
+    case DRM_FORMAT_XBGR8888:
+      return false;
+    default:
+      return std::nullopt;
+  }
+}
+
+bool COwnScanout::CopyRowsFlipped(const uint8_t* rows,
+                                  int width,
+                                  int height,
+                                  bool rowsBgra,
+                                  uint32_t format,
+                                  uint8_t* target,
+                                  uint32_t pitch)
+{
+  const std::optional<bool> bgra = MemoryIsBgra(format);
+  const size_t rowBytes = static_cast<size_t>(width) * 4;
+  if (!bgra || !rows || !target || width <= 0 || height <= 0 || pitch < rowBytes)
+    return false;
+  const bool swap = *bgra != rowsBgra;
+  std::vector<uint8_t> row(swap ? rowBytes : 0);
+  for (int r = 0; r < height; ++r)
+  {
+    // (row 0 of what glReadPixels() gives is the bottom row of the picture)
+    const uint8_t* from = rows + static_cast<size_t>(r) * rowBytes;
+    uint8_t* to = target + static_cast<size_t>(height - 1 - r) * pitch;
+    if (!swap)
+    {
+      std::memcpy(to, from, rowBytes);
+      continue;
+    }
+    // (red and blue exchanged in a row of its own, then written whole: the buffer may be memory
+    // of the card, written through a write-combined mapping)
+    for (size_t i = 0; i < rowBytes; i += 4)
+    {
+      row[i] = from[i + 2];
+      row[i + 1] = from[i + 1];
+      row[i + 2] = from[i];
+      row[i + 3] = from[i + 3];
+    }
+    std::memcpy(to, row.data(), rowBytes);
+  }
+  return true;
 }
 
 EGLImageKHR COwnScanout::ImportDmaBuf(EGLDisplay display, const OwnDmaBuf& buffer,
@@ -562,7 +726,9 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
                                                  const std::vector<uint64_t>& modifiers,
                                                  bool flipOnGpu,
                                                  bool linear,
-                                                 std::string& failed)
+                                                 std::string& failed,
+                                                 Memory memory,
+                                                 int drmFd)
 {
   if (!Supported(format))
   {
@@ -576,12 +742,28 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
   own->m_height = height;
   own->m_format = format;
 
+  own->m_memory = memory;
+  if (memory == Memory::DUMB && (drmFd < 0 || !flipOnGpu || bits != 8 || !MemoryIsBgra(format)))
+  {
+    failed = "dumb buffers are made only of 8 bits, with the DRM file, flipped by the GPU or "
+             "copied (the format " +
+             FourCC(format) + ")";
+    return nullptr;
+  }
+
   for (unsigned int i = 0; i < BUFFERS; ++i)
   {
     own->m_buffers.emplace_back();
     Buffer& buffer = own->m_buffers.back();
+    // (Hades: the driver's dumb buffers, made and given to GBM: MakeDumb())
+    if (memory == Memory::DUMB)
+    {
+      buffer.bo = MakeDumb(device, drmFd, width, height, format, buffer.pitch, failed);
+      if (!buffer.bo)
+        return nullptr;
+    }
 #if defined(HAS_GBM_MODIFIERS)
-    if (!modifiers.empty())
+    if (!buffer.bo && !modifiers.empty())
       buffer.bo = gbm_bo_create_with_modifiers2(device, width, height, format, modifiers.data(),
                                                 static_cast<unsigned int>(modifiers.size()),
                                                 GBM_BO_USE_SCANOUT | GBM_BO_USE_RENDERING);
@@ -637,14 +819,49 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
       own->m_modifier = dmabuf.modifier;
 
     // (EGL keeps what it needs of the buffer: the descriptor is closed after the import)
-    buffer.image = ImportDmaBuf(display, dmabuf, failed);
+    // (Hades: a dumb buffer that EGL cannot draw into is copied into by the processor: below)
+    std::string drawFailed;
+    buffer.image = ImportDmaBuf(display, dmabuf, drawFailed);
     close(fd);
-    if (buffer.image == EGL_NO_IMAGE_KHR)
-      return nullptr;
-    if (!MakeTarget(buffer.image, buffer.renderbuffer, buffer.framebuffer, failed))
-      return nullptr;
-    if (!Probe(buffer.framebuffer, bits, failed))
-      return nullptr;
+    const bool drawn =
+        buffer.image != EGL_NO_IMAGE_KHR &&
+        MakeTarget(buffer.image, buffer.renderbuffer, buffer.framebuffer, drawFailed) &&
+        Probe(buffer.framebuffer, bits, drawFailed);
+    if (!drawn)
+    {
+      if (memory != Memory::DUMB)
+      {
+        failed = drawFailed;
+        return nullptr;
+      }
+      own->m_copy = true;
+      own->m_copyReason = drawFailed;
+    }
+  }
+
+  // (Hades) Dumb buffers that EGL cannot draw into: each one mapped, black, and written by the
+  // processor from the frame read back (CopyOut()); the EGL images and framebuffers made of some of
+  // them are given back, so that every frame goes the same way
+  if (own->m_copy)
+  {
+    own->ReleaseTargets();
+    for (Buffer& buffer : own->m_buffers)
+    {
+      buffer.mapSize = static_cast<size_t>(buffer.pitch) * static_cast<size_t>(height);
+      buffer.map = MapDumb(drmFd, buffer.bo, buffer.mapSize, failed);
+      if (!buffer.map)
+      {
+        buffer.mapSize = 0;
+        failed = "EGL could not draw into the dumb buffers (" + own->m_copyReason +
+                 "), and copying into them failed too: " + failed;
+        return nullptr;
+      }
+      // (opaque black, as the probe of a buffer drawn into leaves it)
+      const uint32_t black = 0xff000000u;
+      for (size_t offset = 0; offset + 4 <= buffer.mapSize; offset += 4)
+        std::memcpy(buffer.map + offset, &black, 4);
+    }
+    own->m_readBgra = *MemoryIsBgra(format) && HasGLExtension("GL_EXT_read_format_bgra");
   }
 
   if (flipOnGpu)
@@ -685,10 +902,151 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
     own->m_frameFramebuffer = fb;
     if (!Probe(fb, bits, failed))
       return nullptr;
-    if (!FlipProbe(fb, own->m_buffers.front().framebuffer, width, height, bits, failed))
+    // (Hades: or the copy of the processor, where the frames go that way)
+    if (own->m_copy
+            ? !own->CopyProbe(failed)
+            : !FlipProbe(fb, own->m_buffers.front().framebuffer, width, height, bits, failed))
       return nullptr;
   }
   return own;
+}
+
+void COwnScanout::ReleaseTargets()
+{
+  const auto destroy =
+      reinterpret_cast<PFNEGLDESTROYIMAGEKHRPROC>(eglGetProcAddress("eglDestroyImageKHR"));
+  for (auto& buffer : m_buffers)
+  {
+    if (buffer.framebuffer)
+    {
+      if (KODI::RENDERING::OutputFramebuffer() == buffer.framebuffer)
+        KODI::RENDERING::SetOutputFramebuffer(0);
+      glDeleteFramebuffers(1, &buffer.framebuffer);
+      buffer.framebuffer = 0;
+    }
+    if (buffer.renderbuffer)
+    {
+      glDeleteRenderbuffers(1, &buffer.renderbuffer);
+      buffer.renderbuffer = 0;
+    }
+    if (buffer.image != EGL_NO_IMAGE_KHR && destroy)
+      destroy(m_display, buffer.image);
+    buffer.image = EGL_NO_IMAGE_KHR;
+  }
+}
+
+bool COwnScanout::CopyOut(unsigned int index, std::string& failed)
+{
+  if (index >= m_buffers.size() || !m_buffers[index].map || !m_frameFramebuffer)
+  {
+    failed = "there is no buffer to copy the frame into";
+    return false;
+  }
+  GLint read = 0, packAlignment = 4, packBuffer = 0;
+  glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read);
+  glGetIntegerv(GL_PACK_ALIGNMENT, &packAlignment);
+  glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &packBuffer);
+  while (glGetError() != GL_NO_ERROR)
+  {
+  }
+  glBindFramebuffer(GL_READ_FRAMEBUFFER, m_frameFramebuffer);
+  glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+  glPixelStorei(GL_PACK_ALIGNMENT, 4);
+  m_rows.resize(static_cast<size_t>(m_width) * static_cast<size_t>(m_height) * 4);
+  glReadPixels(0, 0, m_width, m_height, m_readBgra ? GL_BGRA_EXT : GL_RGBA, GL_UNSIGNED_BYTE,
+               m_rows.data());
+  const GLenum error = glGetError();
+  glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(read));
+  glBindBuffer(GL_PIXEL_PACK_BUFFER, static_cast<GLuint>(packBuffer));
+  glPixelStorei(GL_PACK_ALIGNMENT, packAlignment);
+  if (error != GL_NO_ERROR)
+  {
+    char text[96];
+    snprintf(text, sizeof(text), "the frame could not be read back (GL error 0x%x)", error);
+    failed = text;
+    return false;
+  }
+  const Buffer& buffer = m_buffers[index];
+  if (!CopyRowsFlipped(m_rows.data(), m_width, m_height, m_readBgra, m_format, buffer.map,
+                       buffer.pitch))
+  {
+    failed = "the frame does not fit the buffer";
+    return false;
+  }
+  return true;
+}
+
+bool COwnScanout::CopyProbe(std::string& failed)
+{
+  GLint draw = 0, read = 0, box[4]{};
+  GLfloat clear[4]{};
+  GLboolean mask[4]{};
+  glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw);
+  glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read);
+  const GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST);
+  glGetIntegerv(GL_SCISSOR_BOX, box);
+  glGetFloatv(GL_COLOR_CLEAR_VALUE, clear);
+  glGetBooleanv(GL_COLOR_WRITEMASK, mask);
+
+  // Black, then the four pixels in the bottom row of the frame, as FlipProbe() draws them
+  glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+  glBindFramebuffer(GL_FRAMEBUFFER, m_frameFramebuffer);
+  glDisable(GL_SCISSOR_TEST);
+  glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+  glClear(GL_COLOR_BUFFER_BIT);
+  glEnable(GL_SCISSOR_TEST);
+  for (int pixel = 0; pixel < 4; ++pixel)
+  {
+    glScissor(pixel, 0, 1, 1);
+    ProbeColour(pixel, 8);
+    glClear(GL_COLOR_BUFFER_BIT);
+  }
+  glDisable(GL_SCISSOR_TEST);
+
+  bool same = CopyOut(0, failed);
+  // (the top row of the buffer has the pixels, its bottom row is black; the bytes of a pixel as the
+  // format lays them)
+  const Buffer& buffer = m_buffers.front();
+  const bool bgra = *MemoryIsBgra(m_format);
+  for (int pass = 0; same && pass < 2; ++pass)
+  {
+    const uint8_t* row =
+        buffer.map + static_cast<size_t>(pass == 0 ? 0 : m_height - 1) * buffer.pitch;
+    for (int pixel = 0; same && pixel < 4; ++pixel)
+      for (int c = 0; c < 3; ++c)
+      {
+        const unsigned int value = row[pixel * 4 + (bgra ? 2 - c : c)];
+        const unsigned int expected = pass == 0 ? PROBE_BYTES[pixel][c] : 0;
+        if (value != expected)
+        {
+          char text[200];
+          snprintf(text, sizeof(text),
+                   "the copy of a frame into the buffer did not give the values written (%u for "
+                   "%u in the %s row, pixel %d component %d)",
+                   value, expected, pass == 0 ? "top" : "bottom", pixel, c);
+          failed = text;
+          same = false;
+          break;
+        }
+      }
+  }
+
+  // Black, before anything is shown through them
+  glBindFramebuffer(GL_FRAMEBUFFER, m_frameFramebuffer);
+  glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+  glClear(GL_COLOR_BUFFER_BIT);
+  const uint32_t black = 0xff000000u;
+  for (size_t offset = 0; offset + 4 <= buffer.mapSize; offset += 4)
+    std::memcpy(buffer.map + offset, &black, 4);
+
+  glBindFramebuffer(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(draw));
+  glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(read));
+  glColorMask(mask[0], mask[1], mask[2], mask[3]);
+  glClearColor(clear[0], clear[1], clear[2], clear[3]);
+  glScissor(box[0], box[1], box[2], box[3]);
+  if (scissor)
+    glEnable(GL_SCISSOR_TEST);
+  return same;
 }
 
 COwnScanout::~COwnScanout()
@@ -717,6 +1075,9 @@ COwnScanout::~COwnScanout()
       glDeleteRenderbuffers(1, &buffer.renderbuffer);
     if (buffer.image != EGL_NO_IMAGE_KHR && destroy)
       destroy(m_display, buffer.image);
+    // (Hades: the mapping of a dumb buffer that the frames were copied into)
+    if (buffer.map)
+      munmap(buffer.map, buffer.mapSize);
     // (the framebuffer of the kernel made for it goes with it: CDRMUtils::DrmFbGetFromBo())
     if (buffer.bo)
       gbm_bo_destroy(buffer.bo);
@@ -744,7 +1105,27 @@ bool COwnScanout::Swap(bool finish)
   // The frame was drawn upright into the framebuffer of its own: the GPU flips it into the buffer
   // that was chosen for it, which goes to the screen (a frame with no buffer chosen is not
   // flipped anywhere: below)
-  if (m_frameFramebuffer && m_ring.BackIndex() >= 0)
+  // (Hades: or, where the GPU cannot draw into the buffers, read back and copied by the processor;
+  // what it costs is said once, after 240 frames)
+  if (m_copy && m_ring.BackIndex() >= 0)
+  {
+    const auto start = std::chrono::steady_clock::now();
+    std::string failed;
+    if (!CopyOut(static_cast<unsigned int>(m_ring.BackIndex()), failed))
+      CLog::Log(LOGERROR, "COwnScanout: a frame could not be copied into its buffer: {}", failed);
+    const double ms =
+        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+    m_copyMs += ms;
+    m_copyMaxMs = std::max(m_copyMaxMs, ms);
+    if (++m_copies == 240)
+      CLog::Log(LOGINFO,
+                "3D output: the frames of the frame-packed mode are read back and copied by the "
+                "processor into the buffer that goes to the screen: {:.2f} ms a frame on average, "
+                "{:.2f} ms at most, over 240 frames of {}x{} ({}, {})",
+                m_copyMs / 240.0, m_copyMaxMs, m_width, m_height, FourCC(m_format),
+                m_readBgra ? "read as BGRA" : "read as RGBA, red and blue exchanged");
+  }
+  else if (m_frameFramebuffer && m_ring.BackIndex() >= 0)
     FlipBlit(m_frameFramebuffer, m_buffers[m_ring.BackIndex()].framebuffer, m_width, m_height);
   if (finish)
     glFinish();
