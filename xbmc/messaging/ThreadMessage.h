@@ -144,7 +144,7 @@ public:
   }
 protected:
   std::shared_ptr<CEvent> waitEvent;
-  std::shared_ptr<int> result;
+  std::shared_ptr<std::atomic<int>> result;
   //! set by whichever of processing or an aborting sender gets there first
   std::shared_ptr<std::atomic<bool>> claimed;
   //! keeps lpVoid alive for a sender that stopped waiting

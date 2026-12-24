@@ -1198,7 +1198,12 @@ void CGUIWindowManager::OnApplicationMessage(ThreadMessage* pMsg)
       return;
 
     if (pMsg->lpVoid)
-      pMsg->SetResult(dialog->ShowAndGetInput(*static_cast<HELPERS::DialogYesNoMessage*>(pMsg->lpVoid)));
+    {
+      // a copy, as the sender goes on if Kodi is stopped with the dialog open
+      const HELPERS::DialogYesNoMessage options{
+          *static_cast<HELPERS::DialogYesNoMessage*>(pMsg->lpVoid)};
+      pMsg->SetResult(dialog->ShowAndGetInput(options));
+    }
     else
     {
       HELPERS::DialogYesNoMessage options;
@@ -1221,7 +1226,11 @@ void CGUIWindowManager::OnApplicationMessage(ThreadMessage* pMsg)
       return;
 
     if (pMsg->lpVoid)
-      dialogOK->ShowAndGetInput(*static_cast<HELPERS::DialogOKMessage*>(pMsg->lpVoid));
+    {
+      // a copy, as the sender goes on if Kodi is stopped with the dialog open
+      const HELPERS::DialogOKMessage options{*static_cast<HELPERS::DialogOKMessage*>(pMsg->lpVoid)};
+      dialogOK->ShowAndGetInput(options);
+    }
     else
     {
       HELPERS::DialogOKMessage options;
