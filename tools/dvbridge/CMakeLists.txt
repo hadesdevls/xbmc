@@ -13,7 +13,7 @@ pkg_check_modules(DVDrm REQUIRED IMPORTED_TARGET libdrm)
 pkg_check_modules(DVVa REQUIRED IMPORTED_TARGET libva)
 add_library(dvbridge_core STATIC dvbridge_core.c dvbridge_placebo.c dvbridge_render.c
                                 dvbridge_gl_frame.c dvbridge_gl_pack.c dvbridge_fel.c dvbridge_dmabuf.c
-                                dvbridge_cache.c dvbridge_verify.c
+                                dvbridge_cache.c dvbridge_verify.c dvbridge_guimask.c
                                 dvbridge_source.c dvbridge_probe.c dvbridge_hdr10plus.c
                                 dvbridge_measure.c dvbridge_measured.c
                                 dvbridge_dvplus.c dvbridge_dvplus_gl.c dvbridge_graphics.c)
