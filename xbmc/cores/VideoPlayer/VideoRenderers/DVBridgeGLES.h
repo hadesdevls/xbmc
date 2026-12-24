@@ -43,6 +43,8 @@ public:
     //! one in SMPTE ST 2084 where its RPU declares that, or not at all
     //! (dvbridge_render_set_base_transfer())
     int baseTransfer = DVBRIDGE_BASE_PQ;
+    //! Hades: the video the picture is of (VideoPicture::doviVideo); 0 not known (the video of now)
+    unsigned int video = 0;
   };
 
   CDVBridgeGLES() = default;
@@ -311,6 +313,8 @@ public:
   //! mapping v4.0 is made again for it, once (its decision lasts the video otherwise, also through
   //! the ends and starts of native output and a renderer made again)
   static void ContentMappingNewVideo();
+  //! ... and the count of them: the video of now (DVBRIDGE::VideoNumber())
+  static unsigned int ContentMappingVideo();
   //! Hades: whether the display is sent the trims of the metadata (levels 2 and 8, and 10) from
   //! the next frame on (dvbridge_render_send_trims()); true until said otherwise
   void SendTrims(bool send);
@@ -586,9 +590,10 @@ private:
   //! Hades: the decision of the automatic choice of the video of now, kept here for a renderer that is
   //! made again within the video (KeepCm40Decision(), Cm40Video())
   dvbridge_cm40_decision m_cm40Decision{};
-  //! Hades: the frames prepared now are of the video of now (menus: of the menus), and the decision
-  //! kept for it; and the decision of the frame committed, kept
-  void Cm40Video(bool menus);
+  //! Hades: the frames prepared now are of the video of their picture (Layer::video; 0, and the menus: the
+  //! video of now; dvbridge_cm40_video_of()), and the decision kept for it; and the decision of the frame
+  //! committed, kept
+  void Cm40Video(unsigned int picture, bool menus);
   void KeepCm40Decision();
   bool m_conversion = false; //!< set up by InitializeConversion()
   dvbridge_gl_copier* m_copier = nullptr;

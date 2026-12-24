@@ -216,6 +216,9 @@ constexpr OpenedOutput OutputOfStream(bool nativeDV, bool hdrType, bool pqOrHlg)
 //! A new video starts (VideoPlayer, once per file, before its input and streams open): the display
 //! is looked at again and, when it changed, native output disabled by a failure is tried with it.
 void NewVideo();
+//! Hades: the count of NewVideo() (any thread): the number of the video of now. A picture takes it with
+//! its stream (VideoPicture::doviVideo)
+unsigned int VideoNumber();
 //! The video opened (its input and demuxer): after a failure, it counts towards trying native
 //! output again.
 void VideoOpened();

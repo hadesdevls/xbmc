@@ -60,6 +60,7 @@ void VideoPicture::Reset()
 #ifdef HAVE_DVBRIDGE
   doviSourceTimed = false;
   doviSourceEpoch = 0;
+  doviVideo = 0;
   doviConvert = false;
   doviBaseIsPicture = false;
   doviBaseTransfer = 0;

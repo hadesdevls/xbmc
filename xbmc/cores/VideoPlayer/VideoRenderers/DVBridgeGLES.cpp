@@ -637,7 +637,7 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
   if (!m_renderer || !metadata.Data())
     return Fail("renderer-or-metadata-missing");
   TakeStaleGLErrors("a picture is prepared");
-  Cm40Video(false);
+  Cm40Video(base.video, false);
   // Hades: a base layer in BT.1886 (profile 8.2): composed as ETSI GS CCM 001 clause 5.5 says, or
   // not drawn (libplacebo says why); one in HLG (profile 8.4): as one in SMPTE ST 2084 where its RPU
   // declares that, or not drawn
@@ -1262,7 +1262,7 @@ bool CDVBridgeGLES::PrepareHardware(const Layer& base, const AVFrame* enhancemen
                                   bool layerWithoutResidual, bool layerNotDecoded)
 {
   m_prepared = m_packed = false;
-  Cm40Video(false);
+  Cm40Video(base.video, false);
   // Hades: a layer whose RPU says that it carries no residual is left aside, as before; it comes for
   // the log alone (ReportLayers())
   const AVFrame* aside = layerWithoutResidual ? enhancement : nullptr;
@@ -1419,7 +1419,7 @@ bool CDVBridgeGLES::PrepareGraphics(int whitePercent, bool newScene)
   m_pendingDetail = {};
   if (!m_renderer || m_lowLatencyOn)
     return Fail("graphics-unavailable");
-  Cm40Video(true);
+  Cm40Video(0, true);
   // the metadata of this white (dvbridge_graphics_metadata()), made again only when it changes; the first frame
   // of a white starts a scene
   if (!m_graphics || m_graphicsWhite != whitePercent || m_graphicsScene != newScene)
@@ -1689,6 +1689,11 @@ void CDVBridgeGLES::ContentMappingNewVideo()
   ++g_cm40Video;
 }
 
+unsigned int CDVBridgeGLES::ContentMappingVideo()
+{
+  return g_cm40Video.load();
+}
+
 // (DVBridgeLayers.h names the layouts of dvbridge_gl_layout in this order)
 static_assert(DVBRIDGE_NV12 == 0 && DVBRIDGE_P010 == 1 && DVBRIDGE_P012 == 2 && DVBRIDGE_P016 == 3 &&
               DVBRIDGE_YUV420P10 == 4 && DVBRIDGE_YUV444P10 == 5);
@@ -1779,7 +1784,8 @@ void CDVBridgeGLES::ReportLayers(const Layer& base,
   // Hades: once a video, in the log without debugging (an idea from CroqueMr's build): what each layer
   // of it is as the bridge has it and what the decoder made of the enhancement layer, with what the RPU
   // of its first picture drawn says of how the picture is composed
-  if (!DVBRIDGE_LAYERS::FirstOfVideo(g_layersVideo, g_cm40Video.load()))
+  if (!DVBRIDGE_LAYERS::FirstOfVideo(g_layersVideo,
+                                      dvbridge_cm40_video_of(base.video, g_cm40Video.load())))
     return;
   DVBRIDGE_LAYERS::Shape enhancement;
   if (layer)
@@ -1798,11 +1804,13 @@ void CDVBridgeGLES::ReportLayers(const Layer& base,
                                       metadata.Size()));
 }
 
-void CDVBridgeGLES::Cm40Video(bool menus)
+void CDVBridgeGLES::Cm40Video(unsigned int picture, bool menus)
 {
   if (!m_renderer)
     return;
-  const unsigned int video = g_cm40Video.load();
+  // (the video of the picture, not the one of now: the last picture of a video drawn after the next
+  // one opened does not decide for it)
+  const unsigned int video = dvbridge_cm40_video_of(menus ? 0 : picture, g_cm40Video.load());
   // (the decision kept here, for a renderer made again within this video; dvbridge_set_cm40_video()
   // takes it only where the renderer's own is not of this video)
   dvbridge_render_set_cm40_video(m_renderer, video, menus,
