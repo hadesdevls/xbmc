@@ -184,10 +184,18 @@ public:
   void Skipped() { ++m_counts.passesSkipped; }
 
   //! The composite of a frame was drawn under that many scissor rectangles
-  void Scissored(unsigned int rects)
+  void Scissored(unsigned int rects, bool native = true)
   {
-    ++m_counts.scissored;
-    m_counts.rects += rects;
+    if (native)
+    {
+      ++m_counts.scissored;
+      m_counts.rects += rects;
+    }
+    else
+    {
+      ++m_hdrScissored;
+      m_hdrRects += rects;
+    }
   }
 
   //! The reason that the last ask said no, told once when it changes (empty: nothing to tell)
@@ -219,10 +227,15 @@ public:
   {
     if (!m_hdrFrames)
       return std::string();
-    const std::string s = "HDR GUI: last span: " + std::to_string(m_hdrFrames) +
-                          " frames with the GUI composited over the picture, the GUI pass of " +
-                          std::to_string(m_hdrSkipped) + " of them left out (video/dvguireuse)";
-    m_hdrFrames = m_hdrSkipped = 0;
+    std::string s = "HDR GUI: last span: " + std::to_string(m_hdrFrames) +
+                    " frames with the GUI composited over the picture, the GUI pass of " +
+                    std::to_string(m_hdrSkipped) + " of them left out (video/dvguireuse)";
+    if (m_hdrScissored)
+      s += "; " + std::to_string(m_hdrScissored) + " composites drawn under " +
+           std::to_string(m_hdrRects) +
+           " scissor rectangles of the tile mask of the GUI (the same quad, only where the GUI "
+           "reaches; video/dvguiscissor)";
+    m_hdrFrames = m_hdrSkipped = m_hdrScissored = m_hdrRects = 0;
     return s;
   }
 
@@ -255,7 +268,7 @@ public:
   void Restart()
   {
     m_told = false;
-    m_hdrFrames = m_hdrSkipped = 0;
+    m_hdrFrames = m_hdrSkipped = m_hdrScissored = m_hdrRects = 0;
   }
 
 private:
@@ -265,6 +278,8 @@ private:
   bool m_told = false; //!< the first ask of an output is told whatever it says
   unsigned int m_hdrFrames = 0;
   unsigned int m_hdrSkipped = 0;
+  unsigned int m_hdrScissored = 0;
+  unsigned int m_hdrRects = 0;
 };
 
 } // namespace GBM
