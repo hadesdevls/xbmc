@@ -4130,6 +4130,12 @@ msgid "Dolby Vision Low-Latency: measured as it is sent; Hades maps it to the di
 msgstr ""
 
 #: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page of the player information: the display needs Dolby Vision Low-Latency or the older HDMI 1.4b signalling, and it is behind a DisplayPort to HDMI converter, through which only the Standard form goes
+msgctxt "#57860"
+msgid "DV Low-Latency and HDMI 1.4b do not go through a display converter"
+msgstr ""
+
+#: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information (converteroff)
 msgctxt "#52905"
 msgid "the display converter is turned off in the settings"
