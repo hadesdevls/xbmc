@@ -1565,16 +1565,23 @@ bool CDRMUtils::SoundOutputsChanged() const
   return m_otherOutputsDone && KODI::UTILS::CSoundOutputsInUse::Generation() != m_soundGeneration;
 }
 
+bool CDRMUtils::SoundWaitOver() const
+{
+  return m_soundWaitSince && std::chrono::steady_clock::now() - *m_soundWaitSince >= SOUND_WAIT;
+}
+
 bool CDRMUtils::WaitsForSoundOutputs()
 {
   // (30 s at most: then every output that can carry sound and has a display stays on, which is
   // what KEEP_OUTPUTS::OutputsForSound() keeps while the engine has said nothing)
-  if (m_otherOutputsDone || KODI::UTILS::CSoundOutputsInUse::Generation() != 0 ||
-      m_soundWaits >= SOUND_WAITS)
+  if (m_otherOutputsDone || KODI::UTILS::CSoundOutputsInUse::Generation() != 0 || SoundWaitOver())
     return false;
-  if (m_soundWaits++ == 0)
+  if (!m_soundWaitSince)
+  {
+    m_soundWaitSince = std::chrono::steady_clock::now();
     CLog::LogF(LOGINFO, "the audio engine has not said yet which audio output it uses: the outputs "
                         "that Kodi does not use are turned off once it has (30 s at most)");
+  }
   return true;
 }
 
@@ -1587,7 +1594,7 @@ void CDRMUtils::DecideSoundBeforeMove()
     return;
   }
   // (as the turning off of the outputs that Kodi does not use waits: WaitsForSoundOutputs())
-  if (KODI::UTILS::CSoundOutputsInUse::Generation() == 0 && m_soundWaits < SOUND_WAITS)
+  if (KODI::UTILS::CSoundOutputsInUse::Generation() == 0 && !SoundWaitOver())
   {
     if (!m_moveBeforeSoundTold)
       CLog::LogF(LOGINFO, "the audio engine has not said yet which audio output it uses: in this "

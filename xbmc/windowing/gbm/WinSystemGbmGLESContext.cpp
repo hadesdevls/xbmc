@@ -581,6 +581,9 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
   LookForWake();
   // Hades: the modes of the display, where a hot-plug event of the device came (nothing otherwise)
   LookAtModes();
+  // Hades: ... and a frame for a commit that is due, where this pass draws none (a change of mode
+  // that the driver refused, the outputs that Kodi does not use turned off)
+  AskFrameForCommit(rendered || videoLayer);
   // Hades: ... and its link, where it came back on a scrambled HDMI link of nvidia-drm
   LookForRelink();
   // Hades: ... and whether the display locked onto HDR of more than 8 bits that the parameters of
