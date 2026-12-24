@@ -21,6 +21,7 @@
 #include "cores/VideoPlayer/VideoRenderers/HwDecRender/RendererDRMPRIMEGLES.h"
 #include "cores/VideoPlayer/VideoRenderers/LinuxRendererGLES.h"
 #include "cores/VideoPlayer/VideoRenderers/RenderFactory.h"
+#include "drm/DRMAtomic.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindow.h"
 #include "guilib/GUIWindowManager.h"
@@ -57,7 +58,6 @@ extern "C"
 #ifdef HAVE_DVBRIDGE
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "cores/VideoPlayer/DVDStreamInfo.h"
-#include "drm/DRMAtomic.h"
 #include "rendering/capture/CaptureService.h"
 
 #include <linux/sync_file.h>
@@ -84,6 +84,17 @@ int GuiReferenceWhite()
     return 100;
   return std::clamp(settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESGUIWHITE), 25, 300);
 }
+
+// Hades: how long the flip of the frame before is waited for on the ordinary path. It comes with
+// the next refresh once the GPU has finished that frame, in tens of milliseconds; one that has
+// not come by then does not come (FlipStalled()).
+constexpr std::chrono::milliseconds FLIP_STALL_WAIT{2000};
+// Stalls this close to each other are one failure that goes on
+constexpr auto FLIP_STALL_WINDOW = std::chrono::seconds(10);
+// The output is turned off and on again for it at most once in this time, and at most this many
+// times while Kodi runs
+constexpr auto FLIP_RESET_INTERVAL = std::chrono::seconds(60);
+constexpr unsigned int FLIP_RESETS_MAX = 3;
 
 #ifdef HAVE_DVBRIDGE
 // How long the flip of a commit is waited for: it comes with the next refresh once the GPU has
@@ -412,13 +423,23 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
       if (async)
       {
         int fd = m_eglFence->FlushFence();
-        m_DRM->SetInFenceFd(fd);
 
-        m_eglFence->WaitSyncCPU();
+        // Hades: the flip of the frame before, for a bounded time. One that never comes used to
+        // stop Kodi here for good, with nothing on the screen (FlipStalled()). The fence of this
+        // frame goes to its own commit, after that: a commit that FlipStalled() makes would
+        // take it (and close it).
+        if (m_eglFence->WaitSyncCPU(FLIP_STALL_WAIT))
+          FlipCame();
+        else if (FlipStalled())
+          async = false;
+        m_DRM->SetInFenceFd(fd);
       }
 #endif
     }
 
+    // Hades: an output that FlipStalled() turned off and could not turn on again
+    if (m_flipOutputOff)
+      FlipOutputOn();
     CWinSystemGbm::FlipPage(rendered, videoLayer, async);
   }
   else
@@ -437,6 +458,120 @@ void CWinSystemGbmGLESContext::SendDisplayReset()
     m_dispReset = false;
     CWinSystemGbm::OnResetDisplay();
   }
+}
+
+bool CWinSystemGbmGLESContext::FlipStalled()
+{
+  // A flip that never comes. Seen once with nvidia-drm, after a change of mode in which the
+  // driver lost the notification of the display engine ("Lost display notification ...;
+  // continuing"): no flip came after it, and Kodi waited for one for good, with no picture and
+  // no way to reach it but the power switch. The kernel takes a commit that does not wait only
+  // once the flip before it has come (EBUSY otherwise). One that waits is applied at once, and
+  // nvidia-drm completes the flips that have not come after 3 s ("Flip event timeout on head"),
+  // which signals their fences: Kodi goes on. When flips still do not come after that, the
+  // output is turned off and on again, as when the screen is blanked and woken, which sets the
+  // display engine and the link up again. (With the drivers that use the kernel's helpers, a
+  // commit that waits first waits for the GPU to finish the frame, and the GPU waits for the flip
+  // before it, WaitSyncGPU(): there a flip that never comes still stops Kodi, now in the commit.)
+  // An output that is off on purpose (blanked) has no flip to wait for, and none is made to come.
+  // (Only atomic commits bring a fence of their flip.)
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  if (!drm || !drm->IsActive())
+    return false;
+  const auto now = std::chrono::steady_clock::now();
+  m_flipStalls =
+      m_flipStalls && now - m_flipStallLast < FLIP_STALL_WINDOW ? m_flipStalls + 1 : 1;
+  m_flipStallLast = now;
+  ++m_flipStallsSeen;
+  const bool reset = m_flipStalls >= 2 && m_flipResets < FLIP_RESETS_MAX &&
+                     (!m_flipResets || now - m_flipResetLast >= FLIP_RESET_INTERVAL);
+  // The first 20, then one in 100: while the display engine does not come back, every frame
+  // stalls
+  if (m_flipStallsSeen <= 20 || m_flipStallsSeen % 100 == 0)
+    CLog::Log(LOGERROR,
+              "The flip of the frame before did not come within {} ms ({} in a row, {} since "
+              "Kodi started): {}",
+              FLIP_STALL_WAIT.count(), m_flipStalls, m_flipStallsSeen,
+              reset ? "the output is turned off and on again, and the commit of this frame waits"
+                    : "the commit of this frame waits (the driver then completes the flips that "
+                      "have not come)");
+  if (reset)
+  {
+    m_flipResetLast = now;
+    ++m_flipResets;
+    // The output off first: that commit waits, and the flips that have not come are completed
+    // with it, and the fences that the GPU waits for (WaitSyncGPU()) with them. Only then are the
+    // display resources told that the display is lost, as for a change of mode: a renderer that
+    // is flushed for it waits for the GPU (glFinish()), which would wait for good before. They are
+    // told that it is back once the configured delay has passed (SendDisplayReset()).
+    // (what the driver accepted is what the properties of the CRTC hold)
+    const auto on = [&drm]
+    { return drm->GetCrtc() && drm->GetCrtc()->GetPropertyValue("ACTIVE").value_or(0) != 0; };
+    Hide();
+    // When the driver did not take the output off, nothing has completed the flips: the display
+    // resources are not told (the commit of this frame, which waits, completes them)
+    if (!on())
+      OnLostDevice();
+    else
+      CLog::Log(LOGERROR, "The output could not be turned off: the commit of this frame waits");
+    Show(true);
+    // The driver can refuse to turn it on (Kodi then commits what it had, the output off, and does
+    // not ask again): it is asked again until it is on (FlipOutputOn())
+    if (!on())
+    {
+      CLog::Log(LOGERROR, "The output could not be turned on again: it is asked to again, after "
+                          "1 s and then less often, up to once a minute");
+      m_flipOutputOff = true;
+      m_flipOutputTry = now;
+      m_flipOutputWait = 1s;
+      drm->AllowModeset();
+    }
+    const auto delay =
+        std::chrono::milliseconds(CServiceBroker::GetSettingsComponent()->GetSettings()->GetInt(
+                                      "videoscreen.delayrefreshchange") *
+                                  100);
+    if (delay > 0ms)
+      m_dispResetTimer.Set(delay);
+  }
+  return true;
+}
+
+void CWinSystemGbmGLESContext::FlipCame()
+{
+  if (!m_flipStalls || std::chrono::steady_clock::now() - m_flipStallLast < FLIP_STALL_WINDOW)
+    return;
+  CLog::Log(LOGINFO,
+            "Flips come again: none has stalled for {} s since the last of {} in a row (the "
+            "output was turned off and on again {} times since Kodi started)",
+            std::chrono::duration_cast<std::chrono::seconds>(FLIP_STALL_WINDOW).count(),
+            m_flipStalls, m_flipResets);
+  m_flipStalls = 0;
+}
+
+void CWinSystemGbmGLESContext::FlipOutputOn()
+{
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  // meant to be off now (blanked): it is not turned on
+  if (!drm || !drm->IsActive())
+  {
+    m_flipOutputOff = false;
+    return;
+  }
+  // (what the driver accepted is what the properties of the CRTC hold)
+  if (drm->GetCrtc() && drm->GetCrtc()->GetPropertyValue("ACTIVE").value_or(0) != 0)
+  {
+    CLog::Log(LOGINFO, "The output is on again");
+    m_flipOutputOff = false;
+    return;
+  }
+  // 1, 2, 4 ... 60 s apart: each refusal is logged by the commit (with what it asked for)
+  const auto now = std::chrono::steady_clock::now();
+  if (now - m_flipOutputTry < m_flipOutputWait)
+    return;
+  m_flipOutputTry = now;
+  m_flipOutputWait = std::min<std::chrono::steady_clock::duration>(2 * m_flipOutputWait, 60s);
+  // the commit of this frame asks for it, with its mode, and waits
+  drm->AllowModeset();
 }
 
 bool CWinSystemGbmGLESContext::SetGuiCompositing(int colorTransfer)
