@@ -291,6 +291,10 @@ bool CGUIMediaWindow::Load(TiXmlElement *pRootElement)
   TiXmlElement *element = pRootElement->FirstChildElement("views");
   const char* const skipParent = element ? element->Attribute("skipparent") : nullptr;
   m_skipParentItem = skipParent && StringUtils::EqualsNoCase(skipParent, "true");
+  const char* const hideParent = element ? element->Attribute("hideparent") : nullptr;
+  m_hideParentOf.clear();
+  if (hideParent)
+    m_hideParentOf = StringUtils::Split(hideParent, ",");
   if (element && element->FirstChild())
   { // format is <views>50,29,51,95</views>
     const std::string &allViews = element->FirstChild()->ValueStr();
@@ -1156,6 +1160,12 @@ bool CGUIMediaWindow::Update(const std::string &strDirectory, bool updateFilterP
     // an error message.
     return false;
   }
+
+  // Hades: a skin can leave ".." out of what it draws with a cover each. Every GetDirectory() has said
+  // the content by now, and a list with nothing else gets it back (OnFilterItems())
+  if (!m_vecItems->IsEmpty() && m_vecItems->Get(0)->IsParentFolder() &&
+      std::ranges::find(m_hideParentOf, m_vecItems->GetContent()) != m_hideParentOf.end())
+    m_vecItems->Remove(0);
 
   if (URIUtils::IsLibraryFolder(pathNoFilter) &&
       m_vecItems->GetProperty("library.filter").asBoolean() &&

@@ -218,6 +218,7 @@ protected:
   };
 
   bool m_skipParentItem{false}; //!< Hades: <views skipparent="true">
+  std::vector<std::string> m_hideParentOf; //!< Hades: <views hideparent="movies,tvshows">
   bool m_isFirstEntry{false}; //!< Hades: no selection was known when the last one was restored
 
   // save control state on window exit
