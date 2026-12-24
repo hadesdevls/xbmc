@@ -1079,7 +1079,11 @@ std::string CActiveAESink::FollowDisplay(const std::string& device,
                                displays->driven, displays->lightOthers, decided,
                                displays->chosenByUser, displays->rememberedChosen)
                          : -1;
-    if (other < 0)
+    // Hades: the user's output kept lit for its sound stays the output while its display is away
+    // (issue #43)
+    if (other < 0 && displays && INTERNAL::KeptWhileItsDisplayIsAway(outputs, dev.name, *displays))
+      decided = INTERNAL::DisplayInUseChoice::KEPT_WHILE_AWAY;
+    else if (other < 0)
       other = INTERNAL::FollowedDisplayOutput(
           outputs, dev.name, NamesDisplayOutput(dev),
           was.driver == sink.m_sinkName ? was.name : std::string(), family);

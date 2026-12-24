@@ -880,3 +880,131 @@ TEST(TestActiveAEFollowDisplay, ThePortOfTheUserIsJudgedOnlyWhereItIsKnown)
   EXPECT_FALSE(RelearnedDisplay(outputs, "hdmi:CARD=PCH,DEV=0", PIONEER).has_value());
   EXPECT_FALSE(RelearnedDisplay(outputs, "hdmi:CARD=PCH,DEV=7", LG_B7).has_value());
 }
+
+namespace
+{
+// Issue #43: an RX 7800 XT, an AV receiver on DEV=1 and a projector, the display in use, on DEV=3
+const DisplayIdentity MARANTZ = Display("MJI", 0x0001, "marantz-AVR");
+const DisplayIdentity XGIMI = Display("XGM", 0x0002, "XGIMI TV");
+const char* AVR = "hdmi:CARD=HDMI,DEV=1";
+
+std::vector<FollowCandidate> Issue43(FollowCandidate::Display receiver = PRESENT)
+{
+  return {Card(AVR, "hdmi:HDMI", receiver, MARANTZ),
+          Card("hdmi:CARD=HDMI,DEV=3", "hdmi:HDMI", PRESENT, XGIMI)};
+}
+
+// the passthrough setting as the report's log is reached: DEV=1, the user's choice, kept with the
+// projector (the display its number had when it was first seen), the display of the audio output
+// kept on
+SoundDisplays Passthrough43(bool lightOthers = true)
+{
+  SoundDisplays d;
+  d.remembered = XGIMI;
+  d.rememberedChosen = false;
+  d.driven = XGIMI;
+  d.lightOthers = lightOthers;
+  d.chosenByUser = true;
+  return d;
+}
+
+// the audio output setting: DEV=1, kept with the receiver as the user chose it
+RememberedDisplay Audio43()
+{
+  RememberedDisplay r;
+  r.device = std::string("ALSA:") + AVR;
+  r.identity = MARANTZ;
+  r.chosen = true;
+  return r;
+}
+
+int Decide43(const std::vector<FollowCandidate>& outputs,
+             const SoundDisplays& d,
+             DisplayInUseChoice& choice)
+{
+  return OutputForDisplayInUse(outputs, AVR, true, d.remembered, d.driven, d.lightOthers, choice,
+                               d.chosenByUser, d.rememberedChosen);
+}
+} // namespace
+
+TEST(TestActiveAEFollowDisplay, Issue43TheLogOfTheReport)
+{
+  // the only state in which both displays are there and the passthrough output in use is DEV=3
+  // while the audio output, on the same setting, is DEV=1
+  DisplayInUseChoice choice = DisplayInUseChoice::NONE;
+  EXPECT_EQ(1, Decide43(Issue43(), Passthrough43(), choice));
+  EXPECT_TRUE(choice == DisplayInUseChoice::REMEMBERED);
+  SoundDisplays audio = Passthrough43();
+  audio.remembered = MARANTZ;
+  audio.rememberedChosen = true;
+  EXPECT_EQ(-1, Decide43(Issue43(), audio, choice));
+  // with nothing kept, or the receiver kept, the passthrough output would have stayed too
+  SoundDisplays none = Passthrough43();
+  none.remembered = {};
+  EXPECT_EQ(-1, Decide43(Issue43(), none, choice));
+  SoundDisplays receiver = Passthrough43();
+  receiver.remembered = MARANTZ;
+  EXPECT_EQ(-1, Decide43(Issue43(), receiver, choice));
+}
+
+TEST(TestActiveAEFollowDisplay, Issue43ThePassthroughSettingTakesTheChoiceOfTheAudioOutput)
+{
+  using ActiveAE::INTERNAL::TakeTheOtherSettingsChoice;
+  const std::string device = std::string("ALSA:") + AVR;
+  DisplayInUseChoice choice = DisplayInUseChoice::NONE;
+  for (const bool lightOthers : {true, false})
+  {
+    SoundDisplays d = Passthrough43(lightOthers);
+    EXPECT_TRUE(TakeTheOtherSettingsChoice(d, device, Audio43(), true, true));
+    EXPECT_TRUE(KODI::UTILS::SameDisplay(d.remembered, MARANTZ));
+    EXPECT_TRUE(d.rememberedChosen);
+    EXPECT_EQ(-1, Decide43(Issue43(), d, choice)) << lightOthers;
+  }
+  // (without it, with the setting off too, the passthrough output went to the projector)
+  EXPECT_EQ(1, Decide43(Issue43(), Passthrough43(false), choice));
+  // not taken: this setting's own display is the user's choice
+  SoundDisplays own = Passthrough43();
+  own.rememberedChosen = true;
+  EXPECT_FALSE(TakeTheOtherSettingsChoice(own, device, Audio43(), true, true));
+  EXPECT_TRUE(KODI::UTILS::SameDisplay(own.remembered, XGIMI));
+  // ... the other setting names another output, is not the user's, keeps no display or one that
+  // was not chosen, or keeps it for another output
+  SoundDisplays d = Passthrough43();
+  EXPECT_FALSE(TakeTheOtherSettingsChoice(d, device, Audio43(), false, true));
+  EXPECT_FALSE(TakeTheOtherSettingsChoice(d, device, Audio43(), true, false));
+  EXPECT_FALSE(TakeTheOtherSettingsChoice(d, device, std::nullopt, true, true));
+  RememberedDisplay firstSeen = Audio43();
+  firstSeen.chosen = false;
+  EXPECT_FALSE(TakeTheOtherSettingsChoice(d, device, firstSeen, true, true));
+  RememberedDisplay elsewhere = Audio43();
+  elsewhere.device = "ALSA:hdmi:CARD=HDMI,DEV=3";
+  EXPECT_FALSE(TakeTheOtherSettingsChoice(d, device, elsewhere, true, true));
+  EXPECT_TRUE(KODI::UTILS::SameDisplay(d.remembered, XGIMI));
+  EXPECT_FALSE(d.rememberedChosen);
+}
+
+TEST(TestActiveAEFollowDisplay, Issue43TheChosenOutputStaysWhileItsDisplayIsAway)
+{
+  using ActiveAE::INTERNAL::KeptWhileItsDisplayIsAway;
+  const std::vector<FollowCandidate> away = Issue43(ABSENT);
+  SoundDisplays d = Passthrough43();
+  d.remembered = MARANTZ;
+  d.rememberedChosen = true;
+  DisplayInUseChoice choice = DisplayInUseChoice::NONE;
+  // nothing decided by the displays (the receiver is on no output now) ...
+  EXPECT_EQ(-1, Decide43(away, d, choice));
+  // ... and the old rule took the projector, the only output with a display
+  EXPECT_EQ(1, FollowedDisplayOutput(away, AVR, true, "", "hdmi:HDMI"));
+  // chosen and kept on for its sound: it stays
+  EXPECT_TRUE(KeptWhileItsDisplayIsAway(away, AVR, d));
+  // not so without the setting that keeps it on, for a setting that the user did not choose, with
+  // its display there, or for an output that is not listed at all (a graphics chip that is off)
+  SoundDisplays dark = d;
+  dark.lightOthers = false;
+  EXPECT_FALSE(KeptWhileItsDisplayIsAway(away, AVR, dark));
+  SoundDisplays automatic = d;
+  automatic.chosenByUser = false;
+  EXPECT_FALSE(KeptWhileItsDisplayIsAway(away, AVR, automatic));
+  EXPECT_FALSE(KeptWhileItsDisplayIsAway(Issue43(), AVR, d));
+  EXPECT_FALSE(KeptWhileItsDisplayIsAway(away, "hdmi:CARD=HDMI,DEV=5", d));
+}
