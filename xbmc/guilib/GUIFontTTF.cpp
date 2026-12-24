@@ -12,6 +12,9 @@
 #include "ServiceBroker.h"
 #include "Texture.h"
 #include "URL.h"
+#include "FileItem.h"
+#include "FileItemList.h"
+#include "filesystem/Directory.h"
 #include "filesystem/File.h"
 #include "filesystem/SpecialProtocol.h"
 #include "rendering/RenderSystem.h"
@@ -21,9 +24,12 @@
 #include "windowing/GraphicContext.h"
 #include "windowing/WinSystem.h"
 
+#include <algorithm>
 #include <math.h>
 #include <memory>
+#include <mutex>
 #include <queue>
+#include <unordered_map>
 #include <utility>
 
 // stuff for freetype
@@ -191,6 +197,113 @@ private:
 XBMC_GLOBAL_REF(CFreeTypeLibrary, g_freeTypeLibrary); // our freetype library
 #define g_freeTypeLibrary XBMC_GLOBAL_USE(CFreeTypeLibrary)
 
+namespace
+{
+/*!
+ \brief The font files that draw the letters that the font of a text has no glyph for.
+
+ Kodi draws each text with one font file, and HarfBuzz shapes it with that file alone, so the letters of a script
+ that the file does not have come out as boxes, in any language of the interface: the default font of Estuary has no
+ Chinese, Japanese, Korean, Arabic, Indic, Myanmar, Ethiopic or Thai letters, and Kodi has no way of choosing another
+ font for a language. These files fill in, letter by letter: Kodi's own arial.ttf (Chinese, Japanese, Korean, Arabic)
+ first, then the files of the folders media/Fonts/fallback of Kodi and of the user, each in the order of their names.
+ Which file has a letter is asked of a face of each file that is opened once, the first time that a letter is looked
+ for (and the answer kept); a font makes its own face of a file, at its size, the first time it draws a letter of it.
+ Nothing of this runs while every letter of a text is in its font.
+ */
+class CFallbackFonts
+{
+public:
+  //! The number of the first file (from 1) that has a glyph for the letter, 0 if none does
+  unsigned int FileOf(wchar_t letter)
+  {
+    std::unique_lock lock(m_lock);
+    if (!m_listed)
+      List();
+    const auto known = m_known.find(letter);
+    if (known != m_known.end())
+      return known->second;
+    unsigned int file = 0;
+    for (size_t i = 0; i < m_files.size() && !file; ++i)
+    {
+      if (!m_files[i].m_probe && !m_files[i].m_failed)
+      {
+        std::vector<uint8_t> memory;
+        m_files[i].m_probe = g_freeTypeLibrary.GetFont(m_files[i].m_path, 12.0f, 1.0f, memory);
+        m_files[i].m_failed = !m_files[i].m_probe;
+        if (m_files[i].m_probe)
+          m_files[i].m_memory = std::move(memory);
+        else
+          CLog::Log(LOGWARNING, "CFallbackFonts: {} cannot be read as a font", m_files[i].m_path);
+      }
+      if (m_files[i].m_probe && FT_Get_Char_Index(m_files[i].m_probe, letter))
+        file = static_cast<unsigned int>(i + 1);
+    }
+    m_known.emplace(letter, file);
+    return file;
+  }
+
+  //! The path of a file (from 1)
+  std::string PathOf(unsigned int file)
+  {
+    std::unique_lock lock(m_lock);
+    return file >= 1 && file <= m_files.size() ? m_files[file - 1].m_path : std::string();
+  }
+
+  size_t Count()
+  {
+    std::unique_lock lock(m_lock);
+    if (!m_listed)
+      List();
+    return m_files.size();
+  }
+
+private:
+  struct File
+  {
+    explicit File(std::string path) : m_path(std::move(path)) {}
+    std::string m_path;
+    FT_Face m_probe{nullptr};
+    std::vector<uint8_t> m_memory;
+    bool m_failed{false};
+  };
+
+  void List()
+  {
+    m_listed = true;
+    const std::string arial = "special://xbmc/media/Fonts/arial.ttf";
+    if (XFILE::CFile::Exists(arial))
+      m_files.emplace_back(arial);
+    for (const char* folder : {"special://xbmc/media/Fonts/fallback/", "special://home/media/Fonts/fallback/"})
+    {
+      CFileItemList items;
+      if (!XFILE::CDirectory::Exists(folder) ||
+          !XFILE::CDirectory::GetDirectory(folder, items, ".ttf|.otf", XFILE::DIR_FLAG_NO_FILE_DIRS))
+        continue;
+      std::vector<std::string> paths;
+      for (int i = 0; i < items.Size(); ++i)
+        if (!items[i]->IsFolder())
+          paths.push_back(items[i]->GetPath());
+      std::sort(paths.begin(), paths.end());
+      for (const auto& path : paths)
+        m_files.emplace_back(path);
+    }
+    std::string names;
+    for (const auto& file : m_files)
+      names += (names.empty() ? "" : ", ") + file.m_path;
+    CLog::Log(LOGINFO, "CFallbackFonts: {} files for the letters that a font does not have{}{}", m_files.size(),
+              m_files.empty() ? "" : ": ", names);
+  }
+
+  std::mutex m_lock;
+  bool m_listed{false};
+  std::vector<File> m_files;
+  std::unordered_map<wchar_t, unsigned int> m_known;
+};
+
+CFallbackFonts g_fallbackFonts;
+} // namespace
+
 CGUIFontTTF::CGUIFontTTF(const std::string& fontIdent)
   : m_fontIdent(fontIdent),
     m_staticCache(*this),
@@ -232,6 +345,7 @@ void CGUIFontTTF::ClearCharacterCache()
   m_posX = m_textureWidth;
   m_posY = -static_cast<int>(GetTextureLineHeight());
   m_textureHeight = 0;
+  m_glyphsBottom = 0;
 }
 
 void CGUIFontTTF::Clear()
@@ -249,6 +363,15 @@ void CGUIFontTTF::Clear()
   if (m_face)
     g_freeTypeLibrary.ReleaseFont(m_face);
   m_face = nullptr;
+  for (auto& fallback : m_fallbacks)
+  {
+    if (fallback.m_hbFont)
+      hb_font_destroy(fallback.m_hbFont);
+    if (fallback.m_face)
+      g_freeTypeLibrary.ReleaseFont(fallback.m_face);
+  }
+  m_fallbacks.clear();
+  m_glyphsBottom = 0;
   if (m_stroker)
     g_freeTypeLibrary.ReleaseStroker(m_stroker);
   m_stroker = nullptr;
@@ -271,6 +394,7 @@ bool CGUIFontTTF::Load(
   m_hbFont = hb_ft_font_create(m_face, 0);
   if (!m_hbFont)
     return false;
+  m_aspect = aspect;
   /*
    the values used are described below
 
@@ -492,7 +616,7 @@ void CGUIFontTTF::DrawTextInternal(CGraphicContext& context,
         if ((ch & 0xffff) == static_cast<character_t>('\t'))
           nextWidth += GetTabSpaceLength();
         else
-          nextWidth += c->m_advance;
+          nextWidth += Advance(*itRGlyph, *c);
 
         if (maxPixelWidth > 0 && nextWidth > maxPixelWidth)
         {
@@ -520,7 +644,7 @@ void CGUIFontTTF::DrawTextInternal(CGraphicContext& context,
         if ((ch & 0xffff) == static_cast<character_t>('\t'))
           nextWidth += GetTabSpaceLength();
         else
-          nextWidth += c->m_advance;
+          nextWidth += Advance(glyph, *c);
 
         if (maxPixelWidth > 0 && nextWidth > maxPixelWidth)
           break;
@@ -553,7 +677,7 @@ void CGUIFontTTF::DrawTextInternal(CGraphicContext& context,
         {
           if ((text[glyph.m_glyphInfo.cluster] & 0xffff) == L' ')
             numSpaces += 1;
-          linePixels += ch->m_advance;
+          linePixels += Advance(glyph, *ch);
         }
       }
       if (numSpaces > 0)
@@ -591,13 +715,13 @@ void CGUIFontTTF::DrawTextInternal(CGraphicContext& context,
         float nextCursorX = cursorX;
 
         if (alignment & XBFONT_TRUNCATED)
-          nextCursorX += ch->m_advance + ellipsesWidth;
+          nextCursorX += Advance(*itGlyph, *ch) + ellipsesWidth;
 
         if (nextCursorX > maxPixelWidth)
           break;
       }
 
-      cursorX += ch->m_advance;
+      cursorX += Advance(*itGlyph, *ch);
 
       if ((alignment & XBFONT_JUSTIFIED) && (text[itGlyph->m_glyphInfo.cluster] & 0xffff) == L' ')
         cursorX += spacePerSpaceCharacter;
@@ -631,7 +755,7 @@ void CGUIFontTTF::DrawTextInternal(CGraphicContext& context,
       if (alignment & XBFONT_TRUNCATED)
       {
         // Check if we will be exceeded the max allowed width
-        if (cursorX + ch->m_advance + ellipsesWidth > maxPixelWidth)
+        if (cursorX + Advance(*itGlyph, *ch) + ellipsesWidth > maxPixelWidth)
         {
           // Yup. Let's draw the ellipses, then bail
           // Perhaps we should really bail to the next line in this case??
@@ -674,12 +798,12 @@ void CGUIFontTTF::DrawTextInternal(CGraphicContext& context,
       if (alignment & XBFONT_JUSTIFIED)
       {
         if ((text[itGlyph->m_glyphInfo.cluster] & 0xffff) == L' ')
-          cursorX += ch->m_advance + spacePerSpaceCharacter;
+          cursorX += Advance(*itGlyph, *ch) + spacePerSpaceCharacter;
         else
-          cursorX += ch->m_advance;
+          cursorX += Advance(*itGlyph, *ch);
       }
       else
-        cursorX += ch->m_advance;
+        cursorX += Advance(*itGlyph, *ch);
       characters.pop();
     }
     if (hardwareClipping)
@@ -733,11 +857,11 @@ float CGUIFontTTF::GetTextWidthInternal(std::span<const character_t> text,
       // and not advance distance - this makes sure that italic text isn't
       // choped on the end (as render width is larger than advance then).
       if (std::next(it) == glyphs.end())
-        width += std::max(c->m_right - c->m_left + c->m_offsetX, c->m_advance);
+        width += std::max(c->m_right - c->m_left + c->m_offsetX, Advance(*it, *c));
       else if ((ch & 0xffff) == static_cast<character_t>('\t'))
         width += GetTabSpaceLength();
       else
-        width += c->m_advance;
+        width += Advance(*it, *c);
     }
   }
 
@@ -758,8 +882,8 @@ size_t CGUIFontTTF::GetFittingLengthInternal(std::span<const character_t> text, 
     if (c)
     {
       advance =
-          (ch & 0xffff) == static_cast<character_t>('\t') ? GetTabSpaceLength() : c->m_advance;
-      renderWidth = std::max(c->m_right - c->m_left + c->m_offsetX, c->m_advance);
+          (ch & 0xffff) == static_cast<character_t>('\t') ? GetTabSpaceLength() : Advance(*it, *c);
+      renderWidth = std::max(c->m_right - c->m_left + c->m_offsetX, Advance(*it, *c));
     }
 
     // Like GetTextWidthInternal(), the last glyph of the prefix counts with its render width
@@ -824,7 +948,6 @@ std::vector<CGUIFontTTF::Glyph> CGUIFontTTF::GetHarfBuzzShapedGlyphs(
   }
 
   std::vector<hb_script_t> scripts;
-  std::vector<RunInfo> runs;
   hb_unicode_funcs_t* ufuncs = hb_unicode_funcs_get_default();
   hb_script_t lastScript{HB_SCRIPT_INVALID};
   int lastScriptIndex = -1;
@@ -857,22 +980,44 @@ std::vector<CGUIFontTTF::Glyph> CGUIFontTTF::GetHarfBuzzShapedGlyphs(
     }
   }
 
-  lastScript = scripts[0];
+  // The text is shaped with the font, as it always was. Only when that leaves a letter without a glyph (a box: a script
+  // that the font does not have) is it shaped again, each letter with the face that has it (FacesOf): the usual text
+  // costs what it did.
+  if (!ShapeRuns(text, scripts, {}, glyphs))
+    return glyphs;
+  const std::vector<unsigned int> faces = FacesOf(text);
+  if (faces.empty())
+    return glyphs;
+  glyphs.clear();
+  ShapeRuns(text, scripts, faces, glyphs);
+  return glyphs;
+}
+
+bool CGUIFontTTF::ShapeRuns(std::span<const character_t> text,
+                            const std::vector<hb_script_t>& scripts,
+                            const std::vector<unsigned int>& faces,
+                            std::vector<Glyph>& glyphs)
+{
+  std::vector<RunInfo> runs;
+  hb_script_t lastScript = scripts[0];
+  unsigned int lastFace = faces.empty() ? 0 : faces[0];
   int lastRunStart = 0;
 
   for (unsigned int i = 0; i <= static_cast<unsigned int>(scripts.size()); ++i)
   {
-    if (i == scripts.size() || scripts[i] != lastScript)
+    if (i == scripts.size() || scripts[i] != lastScript || (!faces.empty() && faces[i] != lastFace))
     {
       RunInfo run{};
       run.m_startOffset = lastRunStart;
       run.m_endOffset = i;
       run.m_script = lastScript;
+      run.m_face = lastFace;
       runs.emplace_back(run);
 
       if (i < scripts.size())
       {
         lastScript = scripts[i];
+        lastFace = faces.empty() ? 0 : faces[i];
         lastRunStart = i;
       }
       else
@@ -882,6 +1027,7 @@ std::vector<CGUIFontTTF::Glyph> CGUIFontTTF::GetHarfBuzzShapedGlyphs(
     }
   }
 
+  bool missing = false;
   for (auto& run : runs)
   {
     run.m_buffer = hb_buffer_create();
@@ -894,20 +1040,98 @@ std::vector<CGUIFontTTF::Glyph> CGUIFontTTF::GetHarfBuzzShapedGlyphs(
     }
 
     hb_buffer_set_content_type(run.m_buffer, HB_BUFFER_CONTENT_TYPE_UNICODE);
-    hb_shape(m_hbFont, run.m_buffer, nullptr, 0);
+    const FallbackFace* fallback = run.m_face ? GetFallbackFace(run.m_face) : nullptr;
+    hb_shape(fallback ? fallback->m_hbFont : m_hbFont, run.m_buffer, nullptr, 0);
     unsigned int glyphCount;
     run.m_glyphInfos = hb_buffer_get_glyph_infos(run.m_buffer, &glyphCount);
     run.m_glyphPositions = hb_buffer_get_glyph_positions(run.m_buffer, &glyphCount);
 
     for (size_t k = 0; k < glyphCount; k++)
     {
+      // (the cluster is the index of the letter in the text, as added above)
+      if (run.m_glyphInfos[k].codepoint == 0 && run.m_glyphInfos[k].cluster < text.size() &&
+          (0xffff & text[run.m_glyphInfos[k].cluster]) >= 0x20)
+        missing = true;
+      if (fallback)
+        run.m_glyphInfos[k].codepoint |= run.m_face << FALLBACK_FACE_SHIFT;
       glyphs.emplace_back(run.m_glyphInfos[k], run.m_glyphPositions[k]);
     }
 
     hb_buffer_destroy(run.m_buffer);
   }
 
-  return glyphs;
+  return missing;
+}
+
+std::vector<unsigned int> CGUIFontTTF::FacesOf(std::span<const character_t> text)
+{
+  // The face of each letter: the font's own, or, for a letter that it has no glyph for, the first fallback face that has
+  // one (CFallbackFonts); a mark or a joiner goes with the letter before it when that face has it, so that the letters
+  // of a cluster are shaped together.
+  hb_unicode_funcs_t* ufuncs = hb_unicode_funcs_get_default();
+  std::vector<unsigned int> faces(text.size(), 0);
+  bool fallback = false;
+  for (size_t i = 0; i < text.size(); ++i)
+  {
+    const wchar_t letter = static_cast<wchar_t>(0xffff & text[i]);
+    const bool own = letter < 0x20 || FT_Get_Char_Index(m_face, letter) != 0;
+    faces[i] = own ? 0 : FaceOf(letter);
+    const auto category = hb_unicode_general_category(ufuncs, letter);
+    if (i > 0 && faces[i - 1] != 0 && faces[i] != faces[i - 1] &&
+        (category == HB_UNICODE_GENERAL_CATEGORY_NON_SPACING_MARK ||
+         category == HB_UNICODE_GENERAL_CATEGORY_SPACING_MARK ||
+         category == HB_UNICODE_GENERAL_CATEGORY_ENCLOSING_MARK ||
+         category == HB_UNICODE_GENERAL_CATEGORY_FORMAT))
+    {
+      const FallbackFace* before = GetFallbackFace(faces[i - 1]);
+      if (before && FT_Get_Char_Index(before->m_face, letter))
+        faces[i] = faces[i - 1];
+    }
+    fallback = fallback || faces[i] != 0;
+  }
+  if (!fallback)
+    faces.clear();
+  return faces;
+}
+
+float CGUIFontTTF::Advance(const Glyph& glyph, const Character& c)
+{
+  // (c.m_glyphIndex carries the face, as the glyph index of ShapeRuns(); 0 for a glyph that could not be drawn)
+  if (!(c.m_glyphIndex >> FALLBACK_FACE_SHIFT))
+    return c.m_advance;
+  return static_cast<float>(
+      MathUtils::round_int(static_cast<double>(glyph.m_glyphPosition.x_advance) / 64));
+}
+
+unsigned int CGUIFontTTF::FaceOf(wchar_t letter)
+{
+  const unsigned int file = g_fallbackFonts.FileOf(letter);
+  return file && GetFallbackFace(file) ? file : 0;
+}
+
+CGUIFontTTF::FallbackFace* CGUIFontTTF::GetFallbackFace(unsigned int face)
+{
+  if (face == 0)
+    return nullptr;
+  if (m_fallbacks.size() < face)
+    m_fallbacks.resize(std::max<size_t>(face, g_fallbackFonts.Count()));
+  FallbackFace& fallback = m_fallbacks[face - 1];
+  if (!fallback.m_tried)
+  {
+    fallback.m_tried = true;
+    const std::string path = g_fallbackFonts.PathOf(face);
+    fallback.m_face = g_freeTypeLibrary.GetFont(path, m_height, m_aspect, fallback.m_memory);
+    if (fallback.m_face)
+      fallback.m_hbFont = hb_ft_font_create(fallback.m_face, nullptr);
+    if (!fallback.m_hbFont && fallback.m_face)
+    {
+      g_freeTypeLibrary.ReleaseFont(fallback.m_face);
+      fallback.m_face = nullptr;
+    }
+    CLog::Log(LOGDEBUG, "CGUIFontTTF: {} at {:.1f}: {} {}", m_fontIdent, m_height,
+              fallback.m_face ? "using" : "cannot use", path);
+  }
+  return fallback.m_face ? &fallback : nullptr;
 }
 
 CGUIFontTTF::Character* CGUIFontTTF::GetCharacter(character_t chr, FT_UInt glyphIndex)
@@ -922,6 +1146,14 @@ CGUIFontTTF::Character* CGUIFontTTF::GetCharacter(character_t chr, FT_UInt glyph
 
   if (!glyphIndex)
     glyphIndex = FT_Get_Char_Index(m_face, letter);
+  // (a letter that the font has no glyph for is drawn by a fallback face, as in a shaped text)
+  if (!glyphIndex && letter >= 0x20)
+  {
+    const unsigned int face = FaceOf(letter);
+    const FallbackFace* fallback = GetFallbackFace(face);
+    if (fallback)
+      glyphIndex = (face << FALLBACK_FACE_SHIFT) | FT_Get_Char_Index(fallback->m_face, letter);
+  }
 
   // quick access to the most frequently used glyphs
   if (glyphIndex < MAX_GLYPH_IDX)
@@ -1008,8 +1240,13 @@ CGUIFontTTF::Character* CGUIFontTTF::GetCharacter(character_t chr, FT_UInt glyph
 
 bool CGUIFontTTF::CacheCharacter(FT_UInt glyphIndex, uint32_t style, Character* ch)
 {
+  // (the face of the glyph: the font's own, or a fallback face, by the number above FALLBACK_FACE_SHIFT)
+  const FallbackFace* fallback = GetFallbackFace(glyphIndex >> FALLBACK_FACE_SHIFT);
+  if ((glyphIndex >> FALLBACK_FACE_SHIFT) && !fallback)
+    return false;
+  FT_Face face = fallback ? fallback->m_face : m_face;
   FT_Glyph glyph = nullptr;
-  if (FT_Load_Glyph(m_face, glyphIndex, FT_LOAD_TARGET_LIGHT))
+  if (FT_Load_Glyph(face, glyphIndex & ((1u << FALLBACK_FACE_SHIFT) - 1), FT_LOAD_TARGET_LIGHT))
   {
     CLog::LogF(LOGDEBUG, "Failed to load glyph {:x}", glyphIndex);
     return false;
@@ -1017,15 +1254,15 @@ bool CGUIFontTTF::CacheCharacter(FT_UInt glyphIndex, uint32_t style, Character* 
 
   // make bold if applicable
   if (style & FONT_STYLE_BOLD)
-    SetGlyphStrength(m_face->glyph, GLYPH_STRENGTH_BOLD);
+    SetGlyphStrength(face->glyph, GLYPH_STRENGTH_BOLD);
   // and italics if applicable
   if (style & FONT_STYLE_ITALICS)
-    ObliqueGlyph(m_face->glyph);
+    ObliqueGlyph(face->glyph);
   // and light if applicable
   if (style & FONT_STYLE_LIGHT)
-    SetGlyphStrength(m_face->glyph, GLYPH_STRENGTH_LIGHT);
+    SetGlyphStrength(face->glyph, GLYPH_STRENGTH_LIGHT);
   // grab the glyph
-  if (FT_Get_Glyph(m_face->glyph, &glyph))
+  if (FT_Get_Glyph(face->glyph, &glyph))
   {
     CLog::LogF(LOGDEBUG, "Failed to get glyph {:x}", glyphIndex);
     return false;
@@ -1054,7 +1291,11 @@ bool CGUIFontTTF::CacheCharacter(FT_UInt glyphIndex, uint32_t style, Character* 
                          SPACING_BETWEEN_CHARACTERS_IN_TEXTURE) > static_cast<int>(m_textureWidth))
     { // no space - gotta drop to the next line (which means creating a new texture and copying it across)
       m_posX = 1;
-      m_posY += GetTextureLineHeight();
+      // (below every glyph so far: one of a fallback face can be taller than the cell of the font)
+      m_posY = std::max(m_posY + static_cast<int>(GetTextureLineHeight()),
+                        m_glyphsBottom > 0
+                            ? m_glyphsBottom + static_cast<int>(SPACING_BETWEEN_CHARACTERS_IN_TEXTURE)
+                            : 0);
       if (bitGlyph->left < 0)
         m_posX += -bitGlyph->left;
 
@@ -1089,6 +1330,21 @@ bool CGUIFontTTF::CacheCharacter(FT_UInt glyphIndex, uint32_t style, Character* 
       CLog::LogF(LOGDEBUG, "no texture to cache character to");
       return false;
     }
+
+    // a glyph taller than the cell of the font (one of a fallback face) needs the texture to reach below it
+    if (m_posY + static_cast<int>(bitmap.rows) > static_cast<int>(m_textureHeight))
+    {
+      unsigned int newHeight = m_posY + bitmap.rows;
+      std::unique_ptr<CTexture> newTexture =
+          newHeight > m_renderSystem->GetMaxTextureSize() ? nullptr : ReallocTexture(newHeight);
+      if (!newTexture)
+      {
+        FT_Done_Glyph(glyph);
+        CLog::LogF(LOGDEBUG, "No room in the cache texture for a glyph {} pixels high", bitmap.rows);
+        return false;
+      }
+      m_texture = std::move(newTexture);
+    }
   }
 
   // set the character in our table
@@ -1101,7 +1357,7 @@ bool CGUIFontTTF::CacheCharacter(FT_UInt glyphIndex, uint32_t style, Character* 
   ch->m_right = ch->m_left + bitmap.width;
   ch->m_bottom = ch->m_top + bitmap.rows;
   ch->m_advance =
-      static_cast<float>(MathUtils::round_int(static_cast<double>(m_face->glyph->advance.x) / 64));
+      static_cast<float>(MathUtils::round_int(static_cast<double>(face->glyph->advance.x) / 64));
 
   // we need only render if we actually have some pixels
   if (!isEmptyGlyph)
@@ -1112,6 +1368,7 @@ bool CGUIFontTTF::CacheCharacter(FT_UInt glyphIndex, uint32_t style, Character* 
     unsigned int x2 = std::min(x1 + bitmap.width, m_textureWidth);
     unsigned int y2 = std::min(y1 + bitmap.rows, m_textureHeight);
     m_maxFontHeight = std::max(m_maxFontHeight, y2);
+    m_glyphsBottom = std::max(m_glyphsBottom, static_cast<int>(y2));
     CopyCharToTexture(bitGlyph, x1, y1, x2, y2);
 
     m_posX += SPACING_BETWEEN_CHARACTERS_IN_TEXTURE +
@@ -1269,8 +1526,9 @@ void CGUIFontTTF::SetGlyphStrength(FT_GlyphSlot slot, int glyphStrength)
   if (slot->format != FT_GLYPH_FORMAT_OUTLINE)
     return;
 
-  /* some reasonable strength */
-  FT_Pos strength = FT_MulFix(m_face->units_per_EM, m_face->size->metrics.y_scale) / glyphStrength;
+  /* some reasonable strength (of the face of the glyph: the font's own or a fallback face) */
+  FT_Pos strength =
+      FT_MulFix(slot->face->units_per_EM, slot->face->size->metrics.y_scale) / glyphStrength;
 
   FT_BBox bbox_before, bbox_after;
   FT_Outline_Get_CBox(&slot->outline, &bbox_before);
