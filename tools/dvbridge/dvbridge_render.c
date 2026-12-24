@@ -39,9 +39,14 @@ static struct pl_hook_res pack_active_area(void *priv, const struct pl_hook_para
          .data=mask->packets, .dynamic=true},
         {.var=pl_var_uint("packet_count"), .data=&mask->count, .dynamic=true},
         {.var=pl_var_uint("flip_y"), .data=&mask->flip, .dynamic=true}};
+    /* Hades: "enable", not "require". libplacebo writes the prelude into every stage of the
+     * program, and a driver may have subgroups in fragment shaders only (Mesa's zink reports
+     * that): "require" then fails the vertex shader, and with it the whole direct way, on a GPU
+     * that could draw it. Where the fragment shader does not have them, the swap below is not
+     * declared and the shader does not compile: the frame is drawn the other way, as before. */
     struct pl_custom_shader shader = {
-        .prelude="#extension GL_KHR_shader_subgroup_basic : require\n"
-                 "#extension GL_KHR_shader_subgroup_quad : require\n",
+        .prelude="#extension GL_KHR_shader_subgroup_basic : enable\n"
+                 "#extension GL_KHR_shader_subgroup_quad : enable\n",
         .input=PL_SHADER_SIG_COLOR, .output=PL_SHADER_SIG_COLOR,
         .description="Exact full-raster DV transport without intermediate image",
         .variables=vars, .num_variables=4,
