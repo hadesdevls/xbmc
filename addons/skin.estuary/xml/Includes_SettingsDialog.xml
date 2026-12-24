@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <includes>
-	<!-- Hades: the controls of a projector and the picture by hand are used with the film in view: at the side of it, and nothing darkened -->
-	<expression name="HadesControlsOverFilm">[Window.IsActive(hadesprojector) + Player.HasVideo] | [Window.IsActive(hadespicture) + Player.HasVideo]</expression>
+	<!-- Hades: the controls of a projector and the picture by hand are used with the picture in view, a film or the interface: at the side, and nothing darkened -->
+	<expression name="HadesControlsOverFilm">Window.IsActive(hadesprojector) | Window.IsActive(hadespicture)</expression>
 	<include name="DialogSettingsMiddle">
 		<control type="group">
 			<top>105</top>
