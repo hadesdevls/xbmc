@@ -80,6 +80,10 @@ namespace
 // Consecutive Dolby Vision pictures without their RPU after which the stream leaves native output
 // (a single one is not drawn; many would end in DisableNativeDVOutput(), until a later video).
 constexpr unsigned int DV_MISSING_RPU_MAX = 12;
+// Hades: ... where its base layer is no picture by itself (DVBRIDGE::BaseLayerNeverShown()) and an
+// RPU was read before: it is composed the same way on either output, so that a gap of less than two
+// seconds is not worth two changes of the output
+constexpr unsigned int DV_MISSING_RPU_MAX_NEVER = 48;
 
 // Consecutive pictures with Dolby Vision metadata after which a stream that left native output
 // because the metadata was missing returns to it (2 s at 24 fps). It doubles each time the stream
@@ -1494,6 +1498,9 @@ void CDVDVideoCodecFFmpeg::Dispose()
   m_dvOrderLogged = false;
   m_dvOrdinary = false;
   m_dvMissingRpu = 0;
+  m_dvRpuRead = false;
+  m_dvLastOwn.Reset();
+  m_dvWithoutOwn.Reset();
   m_dvPresentRpu = 0;
   m_dvLate = 0;
   m_dvLateInRow = 0;
@@ -2099,6 +2106,33 @@ void CDVDVideoCodecFFmpeg::MakeMeasuredMetadata(VideoPicture* picture)
   }
 }
 
+// Hades: a picture whose base layer is no picture by itself (profiles 5, 10.0 and 20.0) and whose metadata
+// (RPU) have been missing for a while: composed with the curves and the matrices of the last picture
+// that had them, or as IPT-PQ-c2 is where none of the stream had, and with nothing of a scene
+void CDVDVideoCodecFFmpeg::ComposeWithoutOwnMetadata(VideoPicture* picture)
+{
+  if (!m_dvWithoutOwn.Data())
+  {
+    size_t size = m_dvLastOwn.Size();
+    AVDOVIMetadata* made =
+        m_dvLastOwn.Data()
+            ? dvbridge_without_scene(reinterpret_cast<const AVDOVIMetadata*>(m_dvLastOwn.Data()), size)
+            : nullptr;
+    if (!made)
+      made = dvbridge_ipt_placeholder(
+          picture->hasDisplayMetadata ? &picture->displayMetadata : nullptr,
+          picture->hasLightMetadata ? &picture->lightMetadata : nullptr,
+          m_hints.dovi.dv_profile == 20, &size);
+    if (made)
+      m_dvWithoutOwn.Assign(reinterpret_cast<const uint8_t*>(made), size);
+    av_free(made);
+  }
+  if (!m_dvWithoutOwn.Data())
+    return;
+  picture->doviMetadata = m_dvWithoutOwn;
+  picture->doviRpuRepeated = true;
+}
+
 void CDVDVideoCodecFFmpeg::CheckNativeDVPicture(VideoPicture* picture)
 {
   // Hades: an HLG picture that is not to go out natively (no native output was had for the video)
@@ -2124,26 +2158,47 @@ void CDVDVideoCodecFFmpeg::CheckNativeDVPicture(VideoPicture* picture)
     m_dvDecoderTold = true;
     DVBRIDGE::DecoderTook(m_pHardware != nullptr, picture->doviFromCpu, m_hints);
   }
+  // Hades: a base layer that is no picture by itself is never shown as it is: what its ordinary
+  // output shows is that picture composed (DVBRIDGE::BaseLayerNeverShown())
+  m_dvRpuRead = m_dvRpuRead || picture->doviMetadata.Data() != nullptr;
+  picture->doviBaseNever = DVBRIDGE::BaseLayerNeverShown(
+      m_hints.dovi.dv_profile, m_hints.dovi.dv_bl_signal_compatibility_id, m_dvRpuRead,
+      picture->color_space == AVCOL_SPC_BT2020_NCL &&
+          picture->color_transfer == AVCOL_TRC_SMPTE2084 && picture->color_range != 1);
+  const bool own = picture->doviMetadata.Data() != nullptr && !picture->doviRpuRepeated;
+  if (picture->doviBaseNever && own)
+  {
+    m_dvLastOwn = picture->doviMetadata;
+    m_dvWithoutOwn.Reset();
+  }
   // Pictures without Dolby Vision metadata cannot be drawn natively (a single one is only not
   // drawn). When the metadata stays missing, this stream uses the ordinary output, and it
   // returns to native output as soon as the metadata is steadily back. Native output is not
   // disabled. A picture that carries the previous RPU again (its access unit had
   // none) is still drawn with it, but counts as missing: a stretch without RPUs must not go on
-  // with stale metadata. Except where the base layer is no picture by itself (profile 5, in
-  // IPTPQc2): it has no ordinary rendition, so the previous RPU is the best there is.
-  const bool repeatedIsMissing = !DVBRIDGE::BaseLayerIsNoPicture(
-      m_hints.dovi.dv_profile, m_hints.dovi.dv_bl_signal_compatibility_id);
-  if (!picture->doviMetadata.Data() || (picture->doviRpuRepeated && repeatedIsMissing))
+  // with stale metadata.
+  if (!own)
   {
+    const unsigned int most = picture->doviBaseNever && m_dvLastOwn.Data()
+                                  ? DV_MISSING_RPU_MAX_NEVER
+                                  : DV_MISSING_RPU_MAX;
     m_dvPresentRpu = 0;
-    if (!m_dvOrdinary && ++m_dvMissingRpu == DV_MISSING_RPU_MAX)
+    if (!m_dvOrdinary && ++m_dvMissingRpu == most)
     {
-      CLog::Log(LOGWARNING, "DV: {} consecutive pictures came without their own Dolby Vision "
-                            "metadata (RPU); ordinary output until the metadata is back",
-                DV_MISSING_RPU_MAX);
+      CLog::Log(LOGWARNING,
+                "DV: {} consecutive pictures came without their own Dolby Vision metadata (RPU); "
+                "ordinary output until the metadata is back{}",
+                most,
+                !picture->doviBaseNever ? ""
+                : m_dvLastOwn.Data()
+                    ? ": the base layer is no picture by itself, and it is composed as the last "
+                      "one that had its metadata (its colours are approximate)"
+                    : ": the base layer is no picture by itself, none of this stream had them, and "
+                      "it is composed as IPT-PQ-c2 (its colours are approximate)");
       if (m_dvRpuReturns)
         m_dvRpuBack = std::min(m_dvRpuBack * 2, DV_RPU_BACK_MAX);
       m_dvOrdinary = true;
+      DVBRIDGE::MetadataMissing(true, picture->doviBaseNever);
     }
   }
   else
@@ -2161,7 +2216,21 @@ void CDVDVideoCodecFFmpeg::CheckNativeDVPicture(VideoPicture* picture)
       ++m_dvRpuReturns;
       m_dvOrdinary = false;
       m_dvBackAfterReset = false;
+      DVBRIDGE::MetadataMissing(false, picture->doviBaseNever);
     }
+  }
+  // Hades: ... whose ordinary output is that it is rebuilt, as where native output is not to be had.
+  // The first pictures without metadata of their own keep those of the last one, which FFmpeg gives
+  // them (none after a seek), or are not drawn where none ever came; from then on what those say of
+  // their scene is left out: it is another one by now
+  if (picture->doviBaseNever)
+  {
+    if (!own && (m_dvOrdinary || m_dvMissingRpu >= DV_MISSING_RPU_MAX ||
+                 (m_dvLastOwn.Data() && !picture->doviMetadata.Data())))
+      ComposeWithoutOwnMetadata(picture);
+    if (m_dvOrdinary && m_dvConvert)
+      picture->doviNoNative = true;
+    return;
   }
   if (!m_dvOrdinary)
     return;

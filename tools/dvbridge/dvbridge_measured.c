@@ -649,6 +649,70 @@ struct AVDOVIMetadata *dvbridge_measured_placeholder_hlg(size_t *size)
     return dvbridge_measured_placeholder(&mastering, NULL, size);
 }
 
+struct AVDOVIMetadata *dvbridge_without_scene(const struct AVDOVIMetadata *last, size_t size)
+{
+    if (!last || size < sizeof(*last) || last->num_ext_blocks < 0 ||
+        last->num_ext_blocks > AV_DOVI_MAX_EXT_BLOCKS || last->ext_block_offset > size ||
+        last->ext_block_size < sizeof(AVDOVIDmData) ||
+        (size - last->ext_block_offset) / last->ext_block_size < (size_t)last->num_ext_blocks)
+        return NULL;
+    AVDOVIMetadata *m = av_memdup(last, size);
+    if (!m)
+        return NULL;
+    int kept = 0;
+    for (int i = 0; i < m->num_ext_blocks; ++i) {
+        const AVDOVIDmData *e = av_dovi_get_ext(m, i);
+        const int level = e->level;
+        if ((level >= 1 && level <= 5) || level == 8 || level == 10)
+            continue;
+        if (kept != i)
+            memcpy(av_dovi_get_ext(m, kept), e, m->ext_block_size);
+        ++kept;
+    }
+    m->num_ext_blocks = kept;
+    av_dovi_get_color(m)->scene_refresh_flag = 0;
+    return m;
+}
+
+struct AVDOVIMetadata *dvbridge_ipt_placeholder(const struct AVMasteringDisplayMetadata *mastering,
+                                                const struct AVContentLightMetadata *light, bool narrow, size_t *size)
+{
+    AVMasteringDisplayMetadata unknown = {0};
+    unknown.has_luminance = 1;
+    unknown.max_luminance = (AVRational){4000, 1};
+    unknown.min_luminance = (AVRational){0, 1};
+    if (!size)
+        return NULL;
+    AVDOVIMetadata *base = dvbridge_profile81_metadata(0, 0, 0, NULL, mastering, light, false, size);
+    if (!base)
+        base = dvbridge_profile81_metadata(0, 0, 0, NULL, &unknown, light, false, size);
+    AVDOVIMetadata *m = dvbridge_without_scene(base, *size);
+    av_free(base);
+    if (!m)
+        return NULL;
+    AVDOVIRpuDataHeader *h = av_dovi_get_header(m);
+    h->vdr_rpu_profile = 0;
+    h->bl_video_full_range_flag = 1;
+    AVDOVIDataMapping *map = av_dovi_get_mapping(m);
+    for (int c = 0; narrow && c < 3; ++c) {
+        /* the composer takes a code of 10 bits as code / 1024 and gives 1 as 4095 / 4096 */
+        const double range = c ? 896 : 876, one = 1 << h->coef_log2_denom;
+        map->curves[c].poly_coef[0][0] = (int64_t)floor(-64 / range * one);
+        map->curves[c].poly_coef[0][1] = (int64_t)floor(1024 / range * 4095 / 4096 * one);
+    }
+    /* as every RPU of profile 5 has them (dovi_tool writes the same): the matrix of IPT to L'M'S', and that of the
+     * crosstalk of 2 % between them */
+    static const int ycc[9] = {8192, 799, 1681, 8192, -933, 1091, 8192, 267, -5545};
+    AVDOVIColorMetadata *col = av_dovi_get_color(m);
+    for (int i = 0; i < 9; ++i) {
+        col->ycc_to_rgb_matrix[i] = (AVRational){ycc[i], 8192};
+        col->rgb_to_lms_matrix[i] = (AVRational){i % 4 ? -349 : 17081, 16384};
+    }
+    col->ycc_to_rgb_offset[0] = (AVRational){0, 1 << 28};
+    col->signal_color_space = 2;
+    return m;
+}
+
 bool dvbridge_measured_apply(struct AVDOVIMetadata *m, size_t size, const struct dvbridge_measured_l1 *l1)
 {
     if (!m || !l1 || size < sizeof(*m) || m->num_ext_blocks < 0 || m->num_ext_blocks > AV_DOVI_MAX_EXT_BLOCKS ||

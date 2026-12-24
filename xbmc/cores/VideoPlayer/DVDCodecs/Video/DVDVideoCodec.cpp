@@ -68,6 +68,7 @@ void VideoPicture::Reset()
   doviVideo = 0;
   doviConvert = false;
   doviBaseIsPicture = false;
+  doviBaseNever = false;
   doviBaseTransfer = 0;
   doviBaseRefused = false;
   doviConvertSdr = false;

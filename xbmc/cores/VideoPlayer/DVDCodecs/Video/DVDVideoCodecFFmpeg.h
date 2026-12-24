@@ -104,6 +104,12 @@ protected:
   bool m_dvOrderLogged{false};
   bool m_dvOrdinary{false}; //!< RPU missing: ordinary output until the metadata is back
   unsigned int m_dvMissingRpu{0}; //!< consecutive DV pictures without their RPU
+  bool m_dvRpuRead{false}; //!< Hades: an RPU was read since the stream opened (BaseLayerNeverShown())
+  //! Hades: of a stream whose base layer is never shown, the metadata of the last picture that had
+  //! its own, and those that its pictures get where theirs have been missing for a while
+  CDVMetadataBuffer m_dvLastOwn;
+  CDVMetadataBuffer m_dvWithoutOwn;
+  void ComposeWithoutOwnMetadata(VideoPicture* picture);
   unsigned int m_dvPresentRpu{0}; //!< consecutive DV pictures with their RPU, while ordinary
   unsigned int m_dvRpuBack{48}; //!< pictures with their RPU needed to return to native output
   unsigned int m_dvRpuReturns{0}; //!< returns to native output after the RPU was missing

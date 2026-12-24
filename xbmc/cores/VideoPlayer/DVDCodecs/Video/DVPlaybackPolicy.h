@@ -1588,6 +1588,32 @@ constexpr ConversionGivenUp ConversionGivenUpOf(int profile, int compatibility)
 }
 
 /*!
+ * \brief Hades: whether the base layer of a picture is never shown by itself, in any way of drawing
+ *        (VideoPicture::doviBaseNever)
+ *
+ * For a stream set up for native output or for the reconstruction. Where its base layer is no
+ * picture by itself (BaseLayerIsNoPicture()), a picture that comes without its metadata (RPU) is
+ * drawn as the last one that had them, or not at all where none had: the last one drawn stays. A
+ * stream that goes on without them plays on: after 12 pictures it is composed without what those
+ * metadata say of their scene, and where they do not come back it leaves native output for the
+ * ordinary one of such a stream, rebuilt, and says that its colours are approximate
+ * (CDVDVideoCodecFFmpeg::CheckNativeDVPicture(), MetadataMissing()).
+ * Before, its decoder said after 12 such pictures that they were HDR10, and in an output mode for
+ * native output the first of them already went to Kodi's own way: green and purple.
+ *
+ * But for one of profile 5 or 10 of which no RPU was ever read, and whose pictures say themselves
+ * that they are what HDR10 is (YCbCr of BT.2020, PQ, limited range), which none in IPTPQc2 says: a
+ * video coded again as HDR10 whose file kept the record of its source. It plays as that, as before.
+ * \param rpuRead an RPU of the stream was read since its decoder opened
+ * \param saysHdr10 what the picture says of its own colours
+ */
+constexpr bool BaseLayerNeverShown(int profile, int compatibility, bool rpuRead, bool saysHdr10)
+{
+  return BaseLayerIsNoPicture(profile, compatibility) &&
+         (profile == 20 || rpuRead || !saysHdr10);
+}
+
+/*!
  * \brief Hades: what CWinSystemGbmGLESContext::RenderDVConversion() returns where nothing of the
  *        picture was to be drawn into the window in this frame
  *
@@ -2308,6 +2334,12 @@ DecoderShortfall DecoderShortfallNow();
 //! next video (NewVideo())
 void BaseLayerRefused();
 bool BaseLayerRefusedNow();
+//! Hades: the pictures of the video that plays have come without their metadata (RPU) for so long that
+//! it went to its ordinary output, or they are back (its decoder): for the player information; and
+//! where its base layer is no picture by itself (approximate) the person is told, once a video, that
+//! the colours are approximate
+void MetadataMissing(bool missing, bool approximate);
+bool MetadataMissingNow();
 
 /*!
  * \brief Hades: whether Kodi's DRM PRIME decoder can decode a stream that no decoder of this build

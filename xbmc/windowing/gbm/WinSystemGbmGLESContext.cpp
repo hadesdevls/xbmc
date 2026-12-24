@@ -4035,6 +4035,10 @@ std::string g_dvHdr10PlusOver;
 std::atomic<bool> g_dvHdr10PlusWhyTold{false};
 // Hades: a picture of it was refused for its base layer (DVBRIDGE::BaseLayerRefused())
 std::atomic<bool> g_dvBaseRefused{false};
+// Hades: the pictures of the video come without their metadata (DVBRIDGE::MetadataMissing()), and the
+// person was told
+std::atomic<bool> g_dvMetadataMissing{false};
+std::atomic<bool> g_dvMetadataMissingTold{false};
 // Hades: ... and, for the labels named as in the CoreELEC builds (guilib/guiinfo/CoreELECLabels.h,
 // the properties hades.src.*), what the stream is as the demuxer says it and its Dolby Vision
 // configuration record (DVBRIDGE::VideoStreamOpened())
@@ -4266,6 +4270,8 @@ void DVBRIDGE::NewVideo()
   }
   g_dvDecoderShortfall = static_cast<int>(DecoderShortfall::NONE);
   g_dvBaseRefused = false;
+  g_dvMetadataMissing = false;
+  g_dvMetadataMissingTold = false;
   if (auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
   {
     window->VideoStarted(window->DVNewVideo());
@@ -4427,6 +4433,7 @@ bool DVBRIDGE::StreamOutputMayBeHlg()
 void DVBRIDGE::VideoStreamOpened(const CDVDStreamInfo& stream)
 {
   g_dvStreamProfile = static_cast<int>(stream.dovi.dv_profile);
+  g_dvMetadataMissing = false; // (its decoder begins to count again)
   // Hades: 3D, which native output never carries (StreamIs3D())
   g_dvStreamStereo = KODI::UTILS::STEREO3D::IsStereo(stream.stereo_mode);
   g_dvStreamCompatibility = static_cast<int>(stream.dovi.dv_bl_signal_compatibility_id);
@@ -4497,6 +4504,20 @@ void DVBRIDGE::BaseLayerRefused()
 bool DVBRIDGE::BaseLayerRefusedNow()
 {
   return g_dvBaseRefused;
+}
+
+void DVBRIDGE::MetadataMissing(bool missing, bool approximate)
+{
+  g_dvMetadataMissing = missing;
+  if (missing && approximate && !g_dvMetadataMissingTold.exchange(true))
+    CGUIDialogKaiToast::QueueNotification(
+        CGUIDialogKaiToast::Warning, "Dolby Vision",
+        CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(67106), 12000);
+}
+
+bool DVBRIDGE::MetadataMissingNow()
+{
+  return g_dvMetadataMissing;
 }
 
 void DVBRIDGE::DecoderTook(bool hardware, bool cpuPictures, const CDVDStreamInfo& stream)

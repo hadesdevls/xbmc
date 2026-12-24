@@ -8315,3 +8315,7 @@ msgstr "Las películas 3D vistas en 2D salen en Dolby Vision hacia esta pantalla
 msgctxt "#67105"
 msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
 msgstr "Esta entrada de la tele no ofrece ahora Dolby Vision, o la salida nativa de Dolby Vision está apagada. En muchas teles vuelve cuando la entrada deja el modo de juego. Entonces activa esto otra vez. Mientras tanto estas películas salen como hasta ahora."
+
+msgctxt "#67106"
+msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
+msgstr "En esta parte del archivo faltan los datos con los que este video Dolby Vision hace sus colores. Los colores son aproximados hasta que vuelvan."

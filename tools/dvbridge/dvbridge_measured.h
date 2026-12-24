@@ -184,6 +184,18 @@ struct AVDOVIMetadata *dvbridge_measured_placeholder(const struct AVMasteringDis
  * 1 from that
  * peak until the picture is measured. */
 struct AVDOVIMetadata *dvbridge_measured_placeholder_hlg(size_t *size);
+/* Hades: what a picture in IPT-PQ-c2 (the base layer of profiles 5, 10.0 and 20.0) is composed with while the metadata
+ * of its own (RPU) are missing: those of the last picture that had them, without what they say of its scene (the
+ * blocks of levels 1 to 5, 8 and 10; the ones that say something of the whole film stay). NULL without memory or
+ * for metadata that cannot be read. */
+struct AVDOVIMetadata *dvbridge_without_scene(const struct AVDOVIMetadata *last, size_t size);
+/* ... and where none ever came: the matrices of IPT-PQ-c2, which are the same in every such film, and the codes taken
+ * as they are, in full range; or, narrow, from the narrow range of BT.2100 to the full one, as the RPU of the 3D films
+ * made for the Vision Pro does (profile 20; that of dovi_tool's tests gives these very coefficients). The source range
+ * is that of the mastering display, or up to 4000 cd/m2 where none is known, so that nothing is clipped. The colours
+ * are approximate: what the film's own curves did to them is not known. */
+struct AVDOVIMetadata *dvbridge_ipt_placeholder(const struct AVMasteringDisplayMetadata *mastering,
+                                                const struct AVContentLightMetadata *light, bool narrow, size_t *size);
 /* The metadata of a picture made from those, as it is presented: its level 1 block, its scene refresh and its level
  * 5 block (added, or replaced) from l1. false: they cannot take it (no level 1 block, no room). */
 bool dvbridge_measured_apply(struct AVDOVIMetadata *metadata, size_t size, const struct dvbridge_measured_l1 *l1);

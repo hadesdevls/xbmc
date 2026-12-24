@@ -35035,3 +35035,11 @@ msgstr ""
 msgctxt "#67105"
 msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
 msgstr ""
+
+#. Hades: notification of a Dolby Vision video whose pictures come without the metadata (RPU) that they are
+#. composed with, and whose base layer is no picture by itself: it plays on, composed as the last picture
+#. that had them (the details are in the log)
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+msgctxt "#67106"
+msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
+msgstr ""

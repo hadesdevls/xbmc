@@ -126,6 +126,9 @@ public:
   //! (DVBRIDGE::BaseLayerIsKnownPicture(): not profile 5), which may be shown where nothing
   //! reconstructed can be (DVBRIDGE::ConversionShowsBase())
   bool doviBaseIsPicture = false;
+  //! Hades: ... it is no picture by itself, and no way of drawing shows it
+  //! (DVBRIDGE::BaseLayerNeverShown()): the picture is drawn with its metadata or not at all
+  bool doviBaseNever = false;
   //! Hades: the transfer of the base layer of the stream (DVBRIDGE::BaseLayerTransferOf(): SDR in
   //! BT.1886 for profile 8.2, HLG for profile 8.4, else PQ), which the bridge composes as ETSI GS
   //! CCM 001 says, or not at all

@@ -2663,6 +2663,7 @@ void CLinuxRendererGLES::AddVideoPicture(const VideoPicture &picture, int index)
   buf.doviEpoch = picture.doviSourceEpoch;
   buf.doviVideo = picture.doviVideo;
   buf.doviBaseIsPicture = picture.doviBaseIsPicture;
+  buf.doviBaseNever = picture.doviBaseNever;
   buf.doviBaseTransfer = picture.doviBaseTransfer;
 #endif
   buf.doviPts = picture.doviSourcePts == AV_NOPTS_VALUE ? DVD_NOPTS_VALUE :
@@ -4028,6 +4029,18 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
   // does not draw that base layer in the wrong colours
   else if (DVBRIDGE::ConversionWithheld())
   {
+    AfterRenderHook(index);
+    return false;
+  }
+  // Hades: neither rebuilt nor sent natively, and its base layer is never shown by itself: nothing
+  // below draws it, in false colours (DVBRIDGE::BaseLayerNeverShown()). A picture that came without
+  // its metadata is counted by the decoder; one that has them, here
+  if (m_buffers[index].doviBaseNever && (!m_dvRequested || m_hdr10Tunnel))
+  {
+    if (m_buffers[index].doviMetadata.Data() &&
+        m_dvConvertGiveUp.Drawn(-1, m_buffers[index].doviSerial))
+      DVBRIDGE::ConversionFailed(DVConversionFailure(false).c_str(),
+                                 DVBRIDGE::ConversionGiveUpCause::PICTURES);
     AfterRenderHook(index);
     return false;
   }
