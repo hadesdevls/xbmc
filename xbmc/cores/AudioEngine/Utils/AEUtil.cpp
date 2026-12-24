@@ -14,11 +14,13 @@
 #include "utils/TimeUtils.h"
 #include "utils/log.h"
 
+#include <algorithm>
 #include <bit>
 #include <cassert>
+#include <cmath>
 
 #if defined(HAVE_SSE) && defined(__SSE__)
-#include <xmmintrin.h>
+#include <immintrin.h>
 #endif
 
 void AEDelayStatus::SetDelay(double d)
@@ -317,118 +319,79 @@ void CAEUtil::SSEMulAddArray(float *data, float *add, const float mul, uint32_t 
 
 inline float CAEUtil::SoftClamp(const float x)
 {
-#if 1
-    /*
-       This is a rational function to approximate a tanh-like soft clipper.
-       It is based on the pade-approximation of the tanh function with tweaked coefficients.
-       See: http://www.musicdsp.org/showone.php?id=238
-    */
-    if (x < -3.0f)
-      return -1.0f;
-    else if (x >  3.0f)
-      return 1.0f;
-    float y = x * x;
-    return x * (27.0f + y) / (27.0f + 9.0f * y);
-#else
-    /* slower method using tanh, but more accurate */
-
-    static const double k = 0.9f;
-    /* perform a soft clamp */
-    if (x >  k)
-      x = (float) (tanh((x - k) / (1 - k)) * (1 - k) + k);
-    else if (x < -k)
-      x = (float) (tanh((x + k) / (1 - k)) * (1 - k) - k);
-
-    /* hard clamp anything still outside the bounds */
-    if (x >  1.0f)
-      return  1.0f;
-    if (x < -1.0f)
-      return -1.0f;
-
-    /* return the final sample */
-    return x;
-#endif
+  // Rational approximation to tanh (http://www.musicdsp.org/showone.php?id=238).
+  // The result can round past one just inside the endpoints.
+  if (std::isnan(x))
+    return std::copysign(0.0f, x);
+  if (x <= -3.0f)
+    return -1.0f;
+  if (x >= 3.0f)
+    return 1.0f;
+  const float square = x * x;
+  return std::clamp(x * (27.0f + square) / (27.0f + 9.0f * square), -1.0f, 1.0f);
 }
 
-void CAEUtil::ClampArray(float *data, uint32_t count)
+#if defined(HAVE_SSE) && defined(__SSE__) && defined(__x86_64__) && defined(__GNUC__)
+namespace
 {
-#if !defined(HAVE_SSE) || !defined(__SSE__)
-  for (uint32_t i = 0; i < count; ++i)
-    data[i] = SoftClamp(data[i]);
-
-#else
-  const __m128 c1 = _mm_set_ps1(27.0f);
-  const __m128 c2 = _mm_set_ps1(27.0f + 9.0f);
-
-  /* work around invalid alignment */
-  while (((uintptr_t)data & 0xF) && count > 0)
+// Match SoftClamp without requiring AVX on machines that lack it.
+__attribute__((target("avx"))) void ClampBlocks(float* data, uint32_t count)
+{
+  const __m256 a = _mm256_set1_ps(27.0f);
+  const __m256 b = _mm256_set1_ps(9.0f);
+  const __m256 sign = _mm256_set1_ps(-0.0f);
+  while (count >= 8)
   {
-    data[0] = SoftClamp(data[0]);
-    ++data;
-    --count;
+    const __m256 samples = _mm256_loadu_ps(data);
+    const __m256 magnitude = _mm256_andnot_ps(sign, samples);
+    const __m256 valid = _mm256_max_ps(magnitude, _mm256_setzero_ps());
+    const __m256 v = _mm256_min_ps(valid, _mm256_set1_ps(3.0f));
+    const __m256 square = _mm256_mul_ps(v, v);
+    const __m256 numerator = _mm256_mul_ps(v, _mm256_add_ps(a, square));
+    const __m256 denominator = _mm256_add_ps(a, _mm256_mul_ps(b, square));
+    const __m256 limited =
+        _mm256_min_ps(_mm256_div_ps(numerator, denominator), _mm256_set1_ps(1.0f));
+    _mm256_storeu_ps(data, _mm256_or_ps(_mm256_and_ps(samples, sign), limited));
+    data += 8;
+    count -= 8;
   }
+}
+} // namespace
+#endif
 
-  uint32_t even = count & ~0x3;
-  for (uint32_t i = 0; i < even; i+=4, data+=4)
+void CAEUtil::ClampArray(float* data, uint32_t count)
+{
+#if defined(HAVE_SSE) && defined(__SSE__)
+#if defined(__x86_64__) && defined(__GNUC__)
+  // Small or per-channel blocks do not amortize the wider loop.
+  if (count >= 128 && __builtin_cpu_supports("avx"))
   {
-    /* tanh approx clamp */
-    __m128 dt = _mm_load_ps(data);
-    __m128 tmp     = _mm_mul_ps(dt, dt);
-    *(__m128*)data = _mm_div_ps(
-      _mm_mul_ps(
-        dt,
-        _mm_add_ps(c1, tmp)
-      ),
-      _mm_add_ps(c2, tmp)
-    );
-  }
-
-  if (even != count)
-  {
-    uint32_t odd = count - even;
-    if (odd == 1)
-      data[0] = SoftClamp(data[0]);
-    else
-    {
-      __m128 dt;
-      __m128 tmp;
-      __m128 out;
-      if (odd == 2)
-      {
-        /* tanh approx clamp */
-        dt  = _mm_setr_ps(data[0], data[1], 0, 0);
-        tmp = _mm_mul_ps(dt, dt);
-        out = _mm_div_ps(
-          _mm_mul_ps(
-            dt,
-            _mm_add_ps(c1, tmp)
-          ),
-          _mm_add_ps(c2, tmp)
-        );
-
-        data[0] = ((float*)&out)[0];
-        data[1] = ((float*)&out)[1];
-      }
-      else
-      {
-        /* tanh approx clamp */
-        dt  = _mm_setr_ps(data[0], data[1], data[2], 0);
-        tmp = _mm_mul_ps(dt, dt);
-        out = _mm_div_ps(
-          _mm_mul_ps(
-            dt,
-            _mm_add_ps(c1, tmp)
-          ),
-          _mm_add_ps(c2, tmp)
-        );
-
-        data[0] = ((float*)&out)[0];
-        data[1] = ((float*)&out)[1];
-        data[2] = ((float*)&out)[2];
-      }
-    }
+    ClampBlocks(data, count);
+    data += count & ~7u;
+    count &= 7u;
   }
 #endif
+  // Run the same curve for all channels, including unaligned planes and
+  // the scalar tail. Bound the input before squaring it.
+  const __m128 a = _mm_set1_ps(27.0f);
+  const __m128 b = _mm_set1_ps(9.0f);
+  const __m128 sign = _mm_set1_ps(-0.0f);
+  while (count >= 4)
+  {
+    const __m128 samples = _mm_loadu_ps(data);
+    const __m128 magnitude = _mm_andnot_ps(sign, samples);
+    const __m128 v = _mm_min_ps(_mm_max_ps(magnitude, _mm_setzero_ps()), _mm_set1_ps(3.0f));
+    const __m128 square = _mm_mul_ps(v, v);
+    const __m128 numerator = _mm_mul_ps(v, _mm_add_ps(a, square));
+    const __m128 denominator = _mm_add_ps(a, _mm_mul_ps(b, square));
+    const __m128 limited = _mm_min_ps(_mm_div_ps(numerator, denominator), _mm_set1_ps(1.0f));
+    _mm_storeu_ps(data, _mm_or_ps(_mm_and_ps(samples, sign), limited));
+    data += 4;
+    count -= 4;
+  }
+#endif
+  for (uint32_t i = 0; i < count; ++i)
+    data[i] = SoftClamp(data[i]);
 }
 
 bool CAEUtil::S16NeedsByteSwap(AEDataFormat in, AEDataFormat out)
