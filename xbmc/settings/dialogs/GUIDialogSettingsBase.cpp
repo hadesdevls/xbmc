@@ -589,6 +589,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // the finer gamut mapping table (System > Display, "Dolby Vision engine"): label, help
   if (labelId == 39230 || labelId == 39231)
     return CGUIUtils::GetHadesString(labelId, 31755 + (labelId - 39230));
+  // BD-Live (Player > Discs, Blu-ray): label, help
+  if (labelId == 39886 || labelId == 39887)
+    return CGUIUtils::GetHadesString(labelId, 32289 + (labelId - 39886));
   // the image based subtitles (Player > Subtitles): the group, labels, help
   if (labelId >= 39220 && labelId <= 39226)
     return CGUIUtils::GetHadesString(labelId, 32290 + (labelId - 39220));
