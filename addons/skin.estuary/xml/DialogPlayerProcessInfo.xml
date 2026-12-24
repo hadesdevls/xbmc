@@ -442,7 +442,18 @@
 				<top>-220</top>
 				<height>330</height>
 				<texture border="40">dialogs/dialog-bg-nobo.png</texture>
-				<visible>!String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5556)</visible>
+				<visible>!String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5556) + !String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5555)</visible>
+			</control>
+
+			<!-- Hades: the lists of the Dolby Vision page have up to eight rows of 44 from 16 below
+			     the panel's top: a row of panel more than the other pages -->
+			<control type="image">
+				<left>0</left>
+				<width>100%</width>
+				<top>-220</top>
+				<height>374</height>
+				<texture border="40">dialogs/dialog-bg-nobo.png</texture>
+				<visible>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5555)</visible>
 			</control>
 			<control type="grouplist">
 				<left>50</left>
@@ -886,6 +897,17 @@
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>
 					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.fel))</visible>
+				</control>
+				<!-- Hades: Kodi's video scaling method is not what scales a picture that the Dolby Vision
+				     engine draws, natively or rebuilt as HDR10 -->
+				<control type="label">
+					<width>885</width>
+					<height>44</height>
+					<aligny>bottom</aligny>
+					<label>[COLOR button_focus]$LOCALIZE[31871]:[/COLOR] $LOCALIZE[31872]</label>
+					<font>font14</font>
+					<shadowcolor>black</shadowcolor>
+					<visible>String.IsEqual(Window(Home).Property(hades.dv.state),native) | String.IsEqual(Window(Home).Property(hades.dv.state),hdr10)</visible>
 				</control>
 				<control type="label">
 					<width>885</width>
