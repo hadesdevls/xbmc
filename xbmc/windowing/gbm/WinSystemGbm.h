@@ -17,6 +17,7 @@
 #include "HDROutputRead.h"
 #include "HDRSignal.h"
 #include "HdrMoreBits.h"
+#include "DVRefusedRun.h"
 #include "LinkDepth.h"
 #include "OutputFormat.h"
 #include "ResolutionInPlace.h"
@@ -154,6 +155,8 @@ public:
     //! out: it was refused with its fences, and then committed without them, the way that
     //! waits (what FlipDVBridgePage() returns is whether that one was accepted)
     bool refused = false;
+    //! out: the frame was committed, and the driver took it neither way: it is not shown
+    bool rejected = false;
     //! in: the HDR tunnel can enter with this video's HDR metadata
     bool entryReady = true;
   };
@@ -236,11 +239,14 @@ public:
   //! a refusal (NativeDVOutputReason()), as "capture"; "failed" without one
   void DisableNativeDVOutput(const char* reason, const char* code = nullptr);
   //! Hades: HDR over the tunnel failed on this display: it is not tried again until the display
-  //! changes
+  //! changes, but once with the next video where the driver refused its frames
+  //! (CHdr10TunnelRetry)
   //! (the failure of Dolby Vision is a different one: a tunnel that fails must not cost Dolby
   //! Vision its
   //! retries). Told in the log with what the driver said of it.
-  void DisableHdr10Tunnel(const char* reason, const char* code = nullptr);
+  void DisableHdr10Tunnel(const char* reason,
+                          const char* code = nullptr,
+                          bool refusedByDriver = false);
   bool Hdr10TunnelDisabled() const { return m_hdr10TunnelDisabled.load(); }
   //! Hades: the output that native output has captured is the one of HDR over the tunnel: what
   //! fails
@@ -656,6 +662,7 @@ protected:
   //! Hades: the connector has DVBRIDGE_HDR10_TUNNEL_LAB (ReadOutputFormat())
   bool m_hdr10TunnelProperty = false;
   std::atomic<bool> m_hdr10TunnelDisabled{false};
+  CHdr10TunnelRetry m_hdr10TunnelRetry; //!< Hades: under m_dvRetryLock
   std::string
       m_formatProperty; //!< "color format" (Linux 7.3) or NV_CONNECTOR_COLOR_FORMAT (NVIDIA)
   bool m_formatNvidia = false;

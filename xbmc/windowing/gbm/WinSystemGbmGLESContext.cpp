@@ -851,6 +851,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
     const auto presentStart = std::chrono::steady_clock::now();
     bool presented = false;
     bool presentedAhead = false; //!< Hades: ... and its commit did not wait for its flip
+    bool refused = false; //!< Hades: ... or the driver refused it
     // Hades: the commit of this frame changes nothing but the picture (CDVPresentStall): the
     // output carries the transport already, and Kodi has asked for nothing else since
     bool plainFrame = false;
@@ -1028,6 +1029,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         AnnounceHeldModeChange(true);
         presented = FlipDVBridgePage(m_outputHandover, false, &flip);
         presentedAhead = presented && flip.ahead;
+        refused = flip.rejected;
         // Hades: a frame ahead that is the first after a seek: the time between its flip and the
         // one before it is the seek's (DVAheadFlipped())
         if (presentedAhead)
@@ -1218,7 +1220,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         m_dvStats.notShown++;
       if (m_dvSignalling && now - m_dvStats.start >= std::chrono::seconds(10))
         LogDVStats("last 10 s");
-      DVBridgeFrameShown(presented, m_dvFramePts, m_tunnelSerial);
+      DVBridgeFrameShown(presented, m_dvFramePts, m_tunnelSerial, refused);
     }
     else
     {
@@ -13648,6 +13650,7 @@ bool CWinSystemGbmGLESContext::DVMenusAfterVideo()
   m_dvVerifyPending = false;
   m_dvVerifyShownCopied = false;
   m_dvFailedFrames = 0;
+  m_dvRefusedRun.Reset();
   m_dvShownTime = {};
   m_dvLastShownPts = DVD_NOPTS_VALUE;
   m_dvWorked = false;
@@ -15000,6 +15003,7 @@ bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset, bool withMode)
   m_dvVerifyPending = false;
   m_dvVerifyShownCopied = false;
   m_dvFailedFrames = 0;
+  m_dvRefusedRun.Reset();
   m_dvShownTime = {};
   m_dvLastShownPts = DVD_NOPTS_VALUE;
   m_dvWorked = false;
@@ -18459,6 +18463,7 @@ bool CWinSystemGbmGLESContext::DVPresentStalled(bool plain, double presentMs, bo
   // As for frames that cannot be shown (DVBridgeFrameShown()): the ordinary output now, and the
   // renderer is configured again for it with the next picture
   m_dvFailedFrames = 0;
+  m_dvRefusedRun.Reset();
   m_dvShownTime = {};
   m_dvLastShownPts = DVD_NOPTS_VALUE;
   m_dvWorked = false;
@@ -18468,10 +18473,15 @@ bool CWinSystemGbmGLESContext::DVPresentStalled(bool plain, double presentMs, bo
   return true;
 }
 
-void CWinSystemGbmGLESContext::DVBridgeFrameShown(bool shown, double pts, unsigned int tunnelSerial)
+void CWinSystemGbmGLESContext::DVBridgeFrameShown(bool shown,
+                                                  double pts,
+                                                  unsigned int tunnelSerial,
+                                                  bool refused)
 {
   // Give up only on a sustained failure: 24 frames in a row that could not be shown, over at
   // least two seconds, so that a short hiccup (start, seek) never disables native output.
+  // Hades: or two seconds in which the driver refused every commit, also of one picture
+  // (CDVRefusedRun)
   constexpr unsigned int minFailedFrames = 24;
   constexpr auto minFailureTime = std::chrono::seconds(2);
   // Hades: a frame not drawn because native output is left for the link is no failure of it
@@ -18480,6 +18490,7 @@ void CWinSystemGbmGLESContext::DVBridgeFrameShown(bool shown, double pts, unsign
   if (shown)
   {
     m_dvFailedFrames = 0;
+    m_dvRefusedRun.Reset();
     m_dvLastFailedPts = DVD_NOPTS_VALUE;
     m_tunnelLastFailed = 0;
     if (tunnelSerial || m_outputHandover.HeldHdr10Tunnel())
@@ -18509,36 +18520,50 @@ void CWinSystemGbmGLESContext::DVBridgeFrameShown(bool shown, double pts, unsign
     }
     return;
   }
+  const auto now = std::chrono::steady_clock::now();
+  const bool refusing =
+      refused && m_dvRefusedRun.Refused(std::chrono::duration_cast<std::chrono::milliseconds>(
+                                            now.time_since_epoch())
+                                            .count());
   // Count the same picture only once, even when its time is missing. Two pictures
   // on opposite sides of a seek may have the same timestamp but different serials.
-  if (m_dvFailedFrames && (tunnelSerial ? tunnelSerial == m_tunnelLastFailed
-                                       : !m_tunnelLastFailed && pts != DVD_NOPTS_VALUE &&
-                                             pts == m_dvLastFailedPts))
+  const bool same = m_dvFailedFrames && (tunnelSerial ? tunnelSerial == m_tunnelLastFailed
+                                                      : !m_tunnelLastFailed && pts != DVD_NOPTS_VALUE &&
+                                                            pts == m_dvLastFailedPts);
+  if (same && !refusing)
     return;
   m_tunnelLastFailed = tunnelSerial;
   m_dvLastFailedPts = pts;
   const bool tunnel = tunnelSerial || m_outputHandover.HeldHdr10Tunnel();
-  if (tunnel)
-    Hdr10TunnelGuardFrame(0.0, true);
-  const auto now = std::chrono::steady_clock::now();
-  if (m_dvFailedFrames++ == 0)
-    m_dvFirstFailedFrame = now;
+  if (!same)
+  {
+    if (tunnel)
+      Hdr10TunnelGuardFrame(0.0, true);
+    if (m_dvFailedFrames++ == 0)
+      m_dvFirstFailedFrame = now;
+  }
   // Frames that cannot be shown, three in a row, start the minute of working output again.
   if (m_dvFailedFrames >= 3)
   {
     m_dvShownTime = {};
     m_dvLastShownPts = DVD_NOPTS_VALUE;
   }
-  if (m_dvFailedFrames < minFailedFrames || now - m_dvFirstFailedFrame < minFailureTime ||
+  if ((!refusing &&
+       (m_dvFailedFrames < minFailedFrames || now - m_dvFirstFailedFrame < minFailureTime)) ||
       (tunnel ? Hdr10TunnelDisabled() : NativeDVOutputDisabled()))
     return;
+  // (Hades: whether the driver refused the last of them: the tunnel has another try then)
+  const bool byDriver = m_dvRefusedRun.Any();
   m_dvFailedFrames = 0;
+  m_dvRefusedRun.Reset();
   m_dvShownTime = {};
   m_dvLastShownPts = DVD_NOPTS_VALUE;
   m_dvWorked = false;
   if (tunnel)
   {
-    DisableHdr10Tunnel("its frames could not be shown for two seconds");
+    DisableHdr10Tunnel(byDriver ? "the driver refused its frames for two seconds"
+                                : "its frames could not be shown for two seconds",
+                       nullptr, byDriver);
     if (m_outputHandover.HoldsOutput())
       EndDVBridge();
     return;

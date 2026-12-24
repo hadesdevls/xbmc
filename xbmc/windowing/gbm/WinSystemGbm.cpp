@@ -3637,22 +3637,27 @@ void CWinSystemGbm::DisplayTunnelFacts(bool hlg, bool& ycbcr422, bool& hdr) cons
         info->SupportsEOTF(hlg ? KODI::UTILS::Eotf::HLG : KODI::UTILS::Eotf::PQ);
 }
 
-void CWinSystemGbm::DisableHdr10Tunnel(const char* reason, const char* code)
+void CWinSystemGbm::DisableHdr10Tunnel(const char* reason, const char* code, bool refusedByDriver)
 {
   const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   const std::vector<std::string> refused = drm ? drm->DVRefused() : std::vector<std::string>{};
-  if (m_hdr10TunnelDisabled.exchange(true))
-    return;
+  bool again = false;
+  {
+    std::unique_lock lock(m_dvRetryLock);
+    if (m_hdr10TunnelDisabled.exchange(true))
+      return;
+    again = m_hdr10TunnelRetry.Failed(refusedByDriver);
+  }
   CLog::Log(
       LOGERROR,
       "DVBridge: HDR over the tunnel is turned off: {}{}{}; the video continues on the ordinary "
-      "output, and it is not tried again until the display changes (Dolby Vision is not "
-      "affected)",
+      "output, and it is {} (Dolby Vision is not affected)",
       reason,
       refused.empty() ? std::string()
                       : " (the driver refused it for: " + DVBRIDGE::REFUSED::Join(refused) +
                             "; the kernel log says what it found)",
-      code ? std::string(" [") + code + "]" : std::string());
+      code ? std::string(" [") + code + "]" : std::string(),
+      again ? "tried once more with the next video" : "not tried again until the display changes");
 }
 
 void CWinSystemGbm::DisableNativeDVOutput(const char* reason, const char* code)
@@ -3777,6 +3782,10 @@ bool CWinSystemGbm::DVNewVideo()
 void CWinSystemGbm::DVVideoOpened()
 {
   std::unique_lock lock(m_dvRetryLock);
+  // Hades: ... and HDR over the tunnel, once, after the driver refused its frames
+  if (m_hdr10TunnelRetry.VideoOpened() && m_hdr10TunnelDisabled.exchange(false))
+    CLog::Log(LOGINFO, "DVBridge: HDR over the tunnel is tried once more from this video on, after "
+                       "the driver refused its frames");
   if (!m_dvDisabled)
     return;
   if (m_dvRetryWait > 1)
@@ -4175,9 +4184,10 @@ void CWinSystemGbm::AdoptDisplayAfterHotplug(const std::vector<uint8_t>& edid)
 
 void CWinSystemGbm::ForgetDisplayFailures(const char* video)
 {
+  std::unique_lock lock(m_dvRetryLock);
+  m_hdr10TunnelRetry.Forget();
   if (m_hdr10TunnelDisabled.exchange(false))
     CLog::Log(LOGINFO, "DVBridge: HDR over the tunnel is tried again, after the display changed");
-  std::unique_lock lock(m_dvRetryLock);
   m_dvRetryBackoff = 0;
   m_dvRetryWait = 0;
   if (!m_dvDisabled.exchange(false))
@@ -4290,6 +4300,7 @@ bool CWinSystemGbm::FlipDVBridgePage(COutputHandover& state,
   bool accepted = false;
   bool inPlace = true;
   bool ahead = false;
+  bool waits = false; // (Hades: nothing is committed, for the mode on the output: below)
   // nvidia-drm: leaving the transport raises the depth from 8 bpc to the driver's choice on the
   // same mode, which NVKMS applies to the running head, and moves the HDMI link from an
   // unscrambled to a scrambled TMDS rate at 2160p24 to 30. Once (RTX 4080, LG C5) the TV lost
@@ -4373,6 +4384,7 @@ bool CWinSystemGbm::FlipDVBridgePage(COutputHandover& state,
     if (!NVIDIA_DUAL_MODE::EntersInMode(onCrtc, committed))
     {
       inPlace = false;
+      waits = true;
       if (state.TakeEntryNotice())
       {
         const auto* mode = drm->GetSelectedMode();
@@ -4501,7 +4513,11 @@ bool CWinSystemGbm::FlipDVBridgePage(COutputHandover& state,
     }
   }
   if (flip)
+  {
     flip->ahead = accepted && ahead;
+    // Hades: (not a frame that could not be staged, which says nothing of the driver)
+    flip->rejected = valid && !waits && !accepted;
+  }
   surface.CompleteTransactionalBuffer(accepted, accepted && ahead);
   if (accepted && restore)
   {

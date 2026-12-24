@@ -56,6 +56,7 @@
 #include "DVPathChoice.h"
 #include "DVPlusClock.h"
 #include "DVPresentStall.h"
+#include "DVRefusedRun.h"
 #include "DVRepeatKeep.h"
 #include "DVStartSignal.h"
 #include "DVStepDown.h"
@@ -806,7 +807,11 @@ public:
   void TellHdmi14bStart() const;
   //! Outcome of one Dolby Vision frame; enough failures in a row fall back to the ordinary output.
   //! pts identifies the picture (DVD_NOPTS_VALUE if unknown): one drawn again counts once
-  void DVBridgeFrameShown(bool shown, double pts, unsigned int tunnelSerial = 0);
+  //! \param refused (Hades) not shown because the driver refused its commit (DVFlip::rejected)
+  void DVBridgeFrameShown(bool shown,
+                          double pts,
+                          unsigned int tunnelSerial = 0,
+                          bool refused = false);
   //! The renderer was flushed (seek, stream change); counted in the DV statistics. Main thread.
   void DVBridgeFlushed()
   {
@@ -2222,6 +2227,7 @@ private:
   bool m_dvWorked = false; //!< DVOutputWorked() reported for this native output
   double m_dvLastFailedPts = DVD_NOPTS_VALUE;
   std::chrono::steady_clock::time_point m_dvFirstFailedFrame;
+  CDVRefusedRun m_dvRefusedRun; //!< Hades: ... and those that the driver refused, by their time
   //! Hades: whether the frames that the kernel takes reach the display (their flips come)
   CDVPresentStall m_dvPresentStall;
   //! ... told of a frame whose commit was taken (plain: it changed nothing but the picture; ahead:
