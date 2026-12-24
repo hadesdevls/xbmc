@@ -371,6 +371,10 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
       // ahead (see CDVAhead): the kernel waits for the GPU, by the fence of the frame, and
       // the commit returns at once.
       bool ahead = DVAheadWanted();
+      // Hades: a frame that makes a change of mode that was held is told before its commit
+      // (CHeldModeAnnouncement), which flushes the renderer: its GPU work is finished first
+      if (m_modeAnnounce.Pending() == CHeldModeAnnouncement::Step::BEFORE_NEXT)
+        ahead = false;
       if (!ahead)
         glFinish();
       const bool swapped = m_eglContext.TrySwapBuffers();
@@ -430,7 +434,9 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         flip.ahead = ahead;
         const auto atomic = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
         plainFrame = m_dvState.TransportLive() && atomic && !atomic->HasPendingRequest();
+        AnnounceHeldModeChange(true);
         presented = FlipDVBridgePage(m_dvState, false, &flip);
+        HeldModeChangeCommitted(presented, true);
         DVAheadEnd(presented, flip);
         if (presented && !m_dvSignalling)
         {
@@ -577,6 +583,12 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
 
   if (rendered || videoLayer)
   {
+#ifdef HAVE_DVBRIDGE
+    // Hades: the commit of this frame makes a change of mode that was held (the deadline of the
+    // hold passed, or the output of the video is set up): the other subsystems are told of it now,
+    // before it, and that the display is back after it (CHeldModeAnnouncement)
+    AnnounceHeldModeChange(false);
+#endif
     // A frame committed without waiting reaches the screen a vblank later
     bool async = !videoLayer && m_eglFence && !m_lowLatencyPresentation;
     if (rendered)
@@ -624,6 +636,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
       FlipOutputOn();
     CWinSystemGbm::FlipPage(rendered, videoLayer, async);
 #ifdef HAVE_DVBRIDGE
+    HeldModeChangeCommitted(true, false);
     // Hades: the depth and the format at which HDR leaves (and a Dolby Vision picture rebuilt
     // as HDR10 with it), once its signalling has gone out (the commit above carried it, or one
     // before it did); asked again when the signalling changes. Not during native Dolby Vision:
