@@ -782,7 +782,7 @@ namespace XBMCAddon
     bool Control::isVisible()
     {
       DelayedCallGuard dcguard(languageHook);
-      XBMCAddonUtils::GuiLock(languageHook, false);
+      XBMCAddonUtils::GuiLock lock(languageHook, false);
       if (pGUIControl)
         return pGUIControl->IsVisible();
       else
@@ -1171,10 +1171,11 @@ namespace XBMCAddon
 
     void ControlEdit::setType(int type, const String& heading)
     {
+      XBMCAddonUtils::GuiLock lock(languageHook, false);
       if (pGUIControl)
       {
-        XBMCAddonUtils::GuiLock(languageHook, false);
-        static_cast<CGUIEditControl*>(pGUIControl)->SetInputType(static_cast<CGUIEditControl::INPUT_TYPE>(type), CVariant{heading});
+        static_cast<CGUIEditControl*>(pGUIControl)
+            ->SetInputType(static_cast<CGUIEditControl::INPUT_TYPE>(type), CVariant{heading});
       }
     }
 
