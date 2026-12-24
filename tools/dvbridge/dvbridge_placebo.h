@@ -132,6 +132,10 @@ bool dvbridge_hdr10_static_mapped(struct dvbridge_hdr10_static *out, const void 
  * resynchronizes the layer. */
 bool dvbridge_map_color(struct dvbridge_color *out, const void *metadata,
                        size_t bytes, bool enhancement_layer_paired, bool *residual_omitted);
+/* Hades: why dvbridge_map_color() does not map these metadata, a fixed text (the same reason is the
+ * same text, for a log that says each once); NULL where it maps them. Not the refusal of a FEL
+ * picture without its layer and without residual_omitted. */
+const char *dvbridge_map_color_refused(const void *metadata, size_t bytes);
 /* Hades: the level 1 of the metadata with the offsets of their level 3 block added where SMPTE ST
  * 2094-10:2021 6.1.9 allows it (struct dvbridge_level1 in dvbridge_core.h). Without a level 3 block, or
  * with one whose sums break 6.1.9, min, max and avg are those of level 1 exactly as libplacebo maps them
