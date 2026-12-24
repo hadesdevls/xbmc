@@ -2374,6 +2374,17 @@ bool CWinSystemGbm::ModeFromScratch() const
   return (!advanced || advanced->m_videoDualModeRestart) && DVLinkFromScratch();
 }
 
+bool CWinSystemGbm::OtherThanOnOutput(const RESOLUTION_INFO& res) const
+{
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  const CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
+  const int index = std::atoi(res.strId.c_str());
+  if (!connector || res.strId.empty() || index < 0 || index >= connector->GetModesCount())
+    return false;
+  return CCommittedMode<drmModeModeInfo>::Differs(*connector->GetModeForIndex(index),
+                                                  drm->ModeOnOutput(), drm->GetSelectedMode());
+}
+
 bool CWinSystemGbm::ModeChangeRestarts(const RESOLUTION_INFO& res) const
 {
   const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
@@ -2384,7 +2395,7 @@ bool CWinSystemGbm::ModeChangeRestarts(const RESOLUTION_INFO& res) const
   const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
   return NVIDIA_DUAL_MODE::ModeChangeRestarts(
       connector->GetType(), connector->ReadPropertyValue(NVIDIA_DUAL_MODE::PROPERTY),
-      !advanced || advanced->m_videoDualModeRestart, drm->IsActive(), OtherTiming(res));
+      !advanced || advanced->m_videoDualModeRestart, drm->IsActive(), OtherThanOnOutput(res));
 }
 
 void CWinSystemGbm::FlipModeFromScratch(const RESOLUTION_INFO& res)
@@ -2397,25 +2408,40 @@ void CWinSystemGbm::FlipModeFromScratch(const RESOLUTION_INFO& res)
   // NVKMS brings the head and the link up from scratch in the new mode, as when native Dolby Vision
   // leaves (FlipDVBridgePage()). A refusal of the first commit falls back to the request before it
   // (the head on, the mode before): the second one then makes the change in place, as before.
+  // (Hades: the pixel clocks of the mode on the output and of the new one, and how long the output
+  // was off, for the log: a TV that gets the same clock back after a short gap may not take it for
+  // a new signal)
+  const drmModeModeInfo* was = drm->ModeOnOutput();
+  const int clockBefore = was ? static_cast<int>(was->clock) : 0;
+  const drmModeModeInfo* next = drm->GetSelectedMode();
+  const int clockAfter = next ? static_cast<int>(next->clock) : 0;
   drm->SetActive(false);
   FlipPage(true, false, false);
+  const auto offAt = std::chrono::steady_clock::now();
   const bool off = !drm->LastCommitRefused() && !on();
   drm->SetActive(true);
   FlipPage(false, false, false);
+  const auto offMs =
+      std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - offAt)
+          .count();
   if (on())
   {
     if (off)
       CLog::Log(LOGINFO,
                 "The change of mode to {}x{} @ {:.3f} Hz went out with the output turned off and on "
-                "again on connector {}, so that its link starts from scratch in the new mode (a "
-                "dual-mode DisplayPort connector that the graphics card drives as HDMI; "
-                "advancedsettings.xml: dualmoderestart)",
-                res.iScreenWidth, res.iScreenHeight, res.fRefreshRate, name);
+                "again on connector {} (off for {} ms; pixel clock {} kHz before, {} kHz after), so "
+                "that its link starts from scratch in the new mode (a dual-mode DisplayPort "
+                "connector that the graphics card drives as HDMI; advancedsettings.xml: "
+                "dualmoderestart)",
+                res.iScreenWidth, res.iScreenHeight, res.fRefreshRate, name, offMs, clockBefore,
+                clockAfter);
     else
       CLog::Log(LOGWARNING,
                 "Turning the output off for the change of mode to {}x{} @ {:.3f} Hz was refused on "
-                "connector {}: the mode went out in place, as before",
-                res.iScreenWidth, res.iScreenHeight, res.fRefreshRate, name);
+                "connector {} (pixel clock {} kHz before, {} kHz after): the mode went out in place, "
+                "as before",
+                res.iScreenWidth, res.iScreenHeight, res.fRefreshRate, name, clockBefore,
+                clockAfter);
     return;
   }
   // The driver can refuse to turn it on: it is asked again with the frames after it, after 1 s and

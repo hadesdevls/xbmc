@@ -57,6 +57,27 @@ public:
     return m_known && selected && !modesetPending && SameTiming(m_mode, *selected);
   }
 
+  //! Hades: the mode on the output as Kodi's commits put it there; nullptr where that is not known
+  const Mode* Known() const { return m_known ? &m_mode : nullptr; }
+
+  /*!
+   * \brief Hades: whether next is another mode than the one on the output: than the committed one
+   *        where that is known, else than the selected one (onOutput, Known(); selected,
+   *        CDRMUtils::GetSelectedMode()). The selected mode alone does not say it: a change of
+   *        resolution makes a new window, which selects the mode of res (CWinSystemGbmEGLContext::
+   *        CreateNewWindow()) before CWinSystemGbm::SetFullScreen() asks whether the change of mode
+   *        goes out with the head turned off and on. Asked of the selected mode, a change from
+   *        1920x1080 at 120 Hz to 3840x2160 at 23.976 Hz on the dual-mode DP-2 of an HP ZBook 17 G6
+   *        (issue #4, 1.0 RC5) was no change, and went out in place: the TV went on showing it as
+   *        the 120 Hz signal before it (both at 297 MHz).
+   */
+  static bool Differs(const Mode& next, const Mode* onOutput, const Mode* selected)
+  {
+    if (onOutput)
+      return !SameTiming(*onOutput, next);
+    return selected && !SameTiming(*selected, next);
+  }
+
   static bool SameTiming(const Mode& a, const Mode& b)
   {
     return a.clock == b.clock && a.hdisplay == b.hdisplay && a.hsync_start == b.hsync_start &&
