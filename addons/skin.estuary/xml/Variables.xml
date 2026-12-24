@@ -927,6 +927,14 @@
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.out.display))">$INFO[Window(Home).Property(hades.out.display)]</value>
 		<value>$ADDON[skin.estuary 51853]</value>
 	</variable>
+	<!-- Hades: the content type that the AVI InfoFrame tells the display (hades.out.content) -->
+	<variable name="HadesOutContentVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.content),cinema)">$ADDON[skin.estuary 54545]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.content),game)">$ADDON[skin.estuary 54546]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.content),graphics)">$ADDON[skin.estuary 54547]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.content),photo)">$ADDON[skin.estuary 54548]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.content),none)">$ADDON[skin.estuary 54549]</value>
+	</variable>
 	<variable name="HadesOutColorspaceVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.colorspace),Default)">$ADDON[skin.estuary 51826]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.colorspace),BT2020_RGB)">BT.2020 RGB</value>
