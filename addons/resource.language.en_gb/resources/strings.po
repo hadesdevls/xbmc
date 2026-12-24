@@ -28908,3 +28908,15 @@ msgstr ""
 msgctxt "#62868"
 msgid "As the settings say (no native Dolby Vision in 3D)"
 msgstr ""
+
+#. Hades: heading of a notification while a video buffers: its network source sends less than the video takes; translated in Estuary (#54928)
+#: xbmc/cores/VideoPlayer/VideoPlayer.cpp
+msgctxt "#62869"
+msgid "The source is slower than this video"
+msgstr ""
+
+#. Hades: notification while a video buffers: the first {} is what the source sends, the second what the video takes on average, both in Mbit/s; translated in Estuary (#54929)
+#: xbmc/cores/VideoPlayer/VideoPlayer.cpp
+msgctxt "#62870"
+msgid "It sends {} Mbit/s; this video takes {} Mbit/s. Playback stops now and then to wait for it."
+msgstr ""

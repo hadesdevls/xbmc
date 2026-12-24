@@ -1092,6 +1092,8 @@ bool CVideoPlayer::OpenInputStream()
   // Hades: and what the closed one held for its BD-J application, or showed with no picture
   m_bdjStamps.clear();
   m_renderManager.SetDiscMenuWithoutPicture(nullptr);
+  // Hades: and what was measured of its source (SourceRate.h)
+  m_buffering = BufferingState{};
 
   CLog::Log(LOGINFO, "Creating InputStream");
 
@@ -3037,6 +3039,62 @@ void CVideoPlayer::InputWaitEnded()
   m_inputWait = InputWaitState{};
 }
 
+void CVideoPlayer::WatchBuffering(bool ends)
+{
+  // Hades: SourceRate.h. What came from the source: where the input is, and what the cache holds
+  // ahead of it, against the same at the first pass of the buffering.
+  XFILE::SCacheStatus status;
+  const int64_t position = m_pInputStream ? m_pInputStream->Seek(0, SEEK_CUR) : -1;
+  if (position < 0 || !m_pInputStream->GetCacheStatus(&status))
+  {
+    m_buffering.since.reset();
+    return;
+  }
+  const int64_t bytes = position + static_cast<int64_t>(status.forward);
+  const auto now = std::chrono::steady_clock::now();
+  if (!m_buffering.since)
+  {
+    if (!ends)
+    {
+      m_buffering.since = now;
+      m_buffering.startBytes = bytes;
+    }
+    return;
+  }
+  const int64_t ms =
+      std::chrono::duration_cast<std::chrono::milliseconds>(now - *m_buffering.since).count();
+  const int64_t sent = bytes - m_buffering.startBytes;
+  const double needed = SOURCE_RATE::Mbits(status.maxrate, 1000);
+  if (ends)
+  {
+    m_buffering.since.reset();
+    m_buffering.startBytes = -1;
+    if (ms >= 1000 && sent >= 0)
+      CLog::Log(LOGINFO,
+                "VideoPlayer: the player buffered for {} ms; its source sent {:.1f} MB meanwhile "
+                "({:.1f} Mbit/s), and this video takes {:.1f} Mbit/s on average{}",
+                ms, static_cast<double>(sent) / 1e6, SOURCE_RATE::Mbits(sent, ms), needed,
+                SOURCE_RATE::Mbits(sent, ms) < needed ? ": the source is slower than the video"
+                                                      : "");
+    return;
+  }
+  if (m_buffering.told || !SOURCE_RATE::Slower(ms, sent, status.maxrate))
+    return;
+  m_buffering.told = true;
+  const double rate = SOURCE_RATE::Mbits(sent, ms);
+  CLog::Log(LOGINFO,
+            "VideoPlayer: the source sent {:.1f} Mbit/s in the {} ms that the player has buffered, "
+            "less than the {:.1f} Mbit/s that this video takes on average: playback waits for it, "
+            "and the user is told (once a file)",
+            rate, ms, needed);
+  CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Info,
+                                        CGUIUtils::GetHadesString(62869, 54928),
+                                        StringUtils::Format(CGUIUtils::GetHadesString(62870, 54929),
+                                                            StringUtils::Format("{:.1f}", rate),
+                                                            StringUtils::Format("{:.1f}", needed)),
+                                        8000, false);
+}
+
 void CVideoPlayer::HandlePlaySpeed()
 {
   const bool isInMenu = IsInMenuInternal();
@@ -3048,6 +3106,8 @@ void CVideoPlayer::HandlePlaySpeed()
 
   if (m_caching == CACHESTATE_FULL)
   {
+    // Hades: what the source sends while the player buffers (SourceRate.h)
+    WatchBuffering(false);
     CacheInfo cache = GetCachingTimes();
     if (cache.valid)
     {
@@ -4948,6 +5008,10 @@ void CVideoPlayer::HandleMessages()
 
 void CVideoPlayer::SetCaching(ECacheState state)
 {
+  // Hades: a buffering ends, or a seek begins another one (SourceRate.h)
+  if (state == CACHESTATE_FLUSH || (m_caching == CACHESTATE_FULL && state != CACHESTATE_FULL))
+    WatchBuffering(true);
+
   if(state == CACHESTATE_FLUSH)
   {
     CacheInfo cache = GetCachingTimes();
@@ -8042,7 +8106,11 @@ void CVideoPlayer::UpdatePlayState(double timeout)
 
   if (cache.valid)
   {
-    state.cache_level = std::max(0.0, std::min(1.0, cache.level));
+    // Hades: while the player buffers, how far it got to playing on; the read-ahead level of the
+    // cache alone stays at 0 while a slow source sends, and the skin showed nothing (SourceRate.h)
+    state.cache_level = state.caching
+                            ? SOURCE_RATE::Progress(cache.level, cache.time, m_messageQueueTimeSize)
+                            : std::max(0.0, std::min(1.0, cache.level));
     state.cache_offset = cache.offset;
     state.cache_time = cache.time;
   }
