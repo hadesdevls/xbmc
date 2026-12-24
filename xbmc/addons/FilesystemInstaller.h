@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include <functional>
+#include <set>
 #include <string>
 
 /*!
@@ -28,14 +30,31 @@ public:
   bool Restore();
   void Commit();
 
+  //! Leave the folders as they are for the next start, which can still tell which one is which.
+  void Keep() { m_keep = true; }
+
+  //! The name of the folders that this one uses until Commit()
+  const std::string& GetName() const { return m_name; }
+
+  //! Whether the add-on has files that this one is going to replace
+  bool HasPrevious() const;
+
+  //! Do at the next start what Restore() would have done.
+  static bool Undo(const std::string& addonId, const std::string& name, bool isInstalled);
+
+  //! Delete the folders that replaced or removed add-ons have left, except those of these names.
+  static void DeleteLeftovers(const std::set<std::string, std::less<>>& needed);
+
   bool UnInstallFromFilesystem(const std::string& addonPath) const;
 
 private:
   std::string m_addonFolder;
   std::string m_tempFolder;
+  std::string m_name;
   std::string m_destination;
   std::string m_staged;
   std::string m_previous;
   bool m_ready{false};
   bool m_replaced{false};
+  bool m_keep{false};
 };

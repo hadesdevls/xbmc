@@ -17,6 +17,7 @@
 #include "addons/AddonBuilder.h"
 #include "addons/AddonDatabase.h"
 #include "addons/AddonEvents.h"
+#include "addons/AddonInstallJournal.h"
 #include "addons/AddonInstaller.h"
 #include "addons/AddonRepos.h"
 #include "addons/AddonSystemSettings.h"
@@ -148,6 +149,8 @@ bool CAddonMgr::Init()
     m_updateRules = std::make_unique<CAddonUpdateRules>();
     return false;
   }
+
+  CAddonInstallJournal::Recover(*m_database);
 
   if (!FindAddons())
     return false;

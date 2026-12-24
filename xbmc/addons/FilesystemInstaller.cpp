@@ -21,6 +21,10 @@ using namespace XFILE;
 
 namespace
 {
+// An add-on that is not in place yet, and one that no longer is
+constexpr const char* STAGED = ".new";
+constexpr const char* PREVIOUS = ".old";
+
 bool UnpackArchive(std::string path, const std::string& dest)
 {
   if (!URIUtils::IsProtocol(path, "zip"))
@@ -57,7 +61,7 @@ CFilesystemInstaller::~CFilesystemInstaller()
 {
   // Only the new, unpacked files are disposable. A failed restore may
   // have left the user's previous version in m_previous.
-  if (!m_staged.empty() && !m_replaced && !CDirectory::RemoveRecursive(m_staged))
+  if (!m_staged.empty() && !m_replaced && !m_keep && !CDirectory::RemoveRecursive(m_staged))
     CLog::Log(LOGWARNING, "Failed to remove staged add-on files in '{}'", m_staged);
 }
 
@@ -66,7 +70,8 @@ bool CFilesystemInstaller::Prepare(const std::string& archive, const std::string
   if (!m_staged.empty())
     return false;
   m_destination = URIUtils::AddFileToFolder(m_addonFolder, addonId);
-  const auto path = URIUtils::AddFileToFolder(m_tempFolder, StringUtils::CreateUUID());
+  m_name = StringUtils::CreateUUID();
+  const auto path = URIUtils::AddFileToFolder(m_tempFolder, m_name + STAGED);
   if (CDirectory::Exists(path) || !CDirectory::Create(path))
     return false;
   m_staged = path;
@@ -86,7 +91,7 @@ bool CFilesystemInstaller::Replace()
   m_ready = false;
   if (CDirectory::Exists(m_destination))
   {
-    const auto previous = URIUtils::AddFileToFolder(m_tempFolder, StringUtils::CreateUUID());
+    const auto previous = URIUtils::AddFileToFolder(m_tempFolder, m_name + PREVIOUS);
     if (CDirectory::Exists(previous) || !CFile::Rename(m_destination, previous))
     {
       CLog::Log(LOGERROR, "Failed to move old add-on files from '{}' to '{}'", m_destination,
@@ -135,9 +140,70 @@ void CFilesystemInstaller::Commit()
   m_previous.clear();
 }
 
+bool CFilesystemInstaller::HasPrevious() const
+{
+  return CDirectory::Exists(m_destination);
+}
+
+bool CFilesystemInstaller::Undo(const std::string& addonId,
+                                const std::string& name,
+                                bool isInstalled)
+{
+  const CFilesystemInstaller folders;
+  const auto destination = URIUtils::AddFileToFolder(folders.m_addonFolder, addonId);
+  const auto staged = URIUtils::AddFileToFolder(folders.m_tempFolder, name + STAGED);
+  const auto previous = URIUtils::AddFileToFolder(folders.m_tempFolder, name + PREVIOUS);
+
+  // The previous one has not been moved, or is back
+  if (isInstalled && !CDirectory::Exists(previous, false))
+    return true;
+
+  if (CDirectory::Exists(destination, false))
+  {
+    // The new one is not there yet: that is another one
+    if (CDirectory::Exists(staged, false))
+      return true;
+    if (!CFile::Rename(destination, staged))
+    {
+      CLog::Log(LOGERROR, "Cannot move the new files of '{}' aside", destination);
+      return false;
+    }
+  }
+  if (isInstalled && !CFile::Rename(previous, destination))
+  {
+    CLog::Log(LOGERROR, "Cannot restore '{}' from '{}'", destination, previous);
+    return false;
+  }
+  return true;
+}
+
+void CFilesystemInstaller::DeleteLeftovers(const std::set<std::string, std::less<>>& needed)
+{
+  CFileItemList items;
+  CDirectory::GetDirectory(CFilesystemInstaller().m_tempFolder, items, "",
+                           DIR_FLAG_NO_FILE_DIRS | DIR_FLAG_BYPASS_CACHE);
+  for (const auto& item : items)
+  {
+    std::string path = item->GetPath();
+    URIUtils::RemoveSlashAtEnd(path);
+    std::string name = URIUtils::GetFileName(path);
+    if (!item->IsFolder() || !(name.ends_with(STAGED) || name.ends_with(PREVIOUS)))
+      continue;
+
+    name.erase(name.size() - std::string_view(STAGED).size());
+    if (needed.contains(name))
+      continue;
+
+    CLog::Log(LOGINFO, "Deleting the files that an installation has left in '{}'", path);
+    if (!CDirectory::RemoveRecursive(item->GetPath()))
+      CLog::Log(LOGWARNING, "Failed to delete '{}'", path);
+  }
+}
+
 bool CFilesystemInstaller::UnInstallFromFilesystem(const std::string& addonFolder) const
 {
-  const std::string tempFolder = URIUtils::AddFileToFolder(m_tempFolder, StringUtils::CreateUUID());
+  const std::string tempFolder =
+      URIUtils::AddFileToFolder(m_tempFolder, StringUtils::CreateUUID() + PREVIOUS);
   if (!CFile::Rename(addonFolder, tempFolder))
   {
     CLog::Log(LOGERROR, "Failed to move old addon files from '{}' to '{}'", addonFolder,

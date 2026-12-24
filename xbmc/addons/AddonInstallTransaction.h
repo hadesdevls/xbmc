@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include "addons/AddonInstallJournal.h"
+
 #include <memory>
 #include <string>
 #include <utility>
@@ -25,8 +27,9 @@ enum class AddonDisabledReason;
  * \brief Installs an add-on and all that it needs, or nothing.
  *
  * Every package is unpacked before the first change. If one of the add-ons can't be replaced or
- * loaded, all of them are again what they were: installed or not, with their files and their record,
- * enabled or disabled.
+ * loaded, all of them are again what they were: installed or not, with their files and their
+ * record, enabled or disabled. So they are at the next start if this one, or the power, ends in
+ * between (CAddonInstallJournal).
  */
 class CAddonInstallTransaction
 {
@@ -78,6 +81,7 @@ private:
 
   std::vector<Item> m_items;
   std::vector<std::pair<std::string, AddonDisabledReason>> m_disabled; // before Apply()
+  CAddonInstallJournal m_journal;
   AddonPtr m_failed;
   bool m_failedInUse{false};
 };

@@ -4,6 +4,7 @@ set(SOURCES Addon.cpp
             AddonDatabase.cpp
             AddonDependencies.cpp
             AddonInstaller.cpp
+            AddonInstallJournal.cpp
             AddonInstallTransaction.cpp
             AddonManager.cpp
             AddonRepos.cpp
@@ -43,6 +44,7 @@ set(HEADERS Addon.h
             AddonDatabase.h
             AddonDependencies.h
             AddonInstaller.h
+            AddonInstallJournal.h
             AddonInstallTransaction.h
             AddonManager.h
             AddonProvider.h

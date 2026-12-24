@@ -69,6 +69,15 @@ bool CAddonInstallTransaction::Apply(const std::vector<std::string>& needed)
   for (const auto& item : m_items)
     remember(item.addon->ID());
 
+  std::vector<CAddonInstallJournal::Entry> entries;
+  for (const auto& item : m_items)
+    entries.emplace_back(item.addon->ID(), item.files->GetName(), item.files->HasPrevious());
+  if (!m_journal.Write(entries, m_disabled))
+  {
+    m_failed = m_items.back().addon;
+    return false;
+  }
+
   // The add-on that is asked for comes last: it isn't stopped in vain if another one is in use
   for (auto& item : m_items)
   {
@@ -89,6 +98,10 @@ bool CAddonInstallTransaction::Apply(const std::vector<std::string>& needed)
 
   if (!Enable())
     return false;
+
+  // From here on it is installed
+  if (!m_journal.Remove())
+    return Fail(m_items.back().addon, false);
 
   for (auto& item : m_items)
   {
@@ -152,6 +165,13 @@ void CAddonInstallTransaction::RollBack()
   {
     if (m_items[i].unloaded)
       manager.CancelAddonChange(m_items[i].addon->ID(), restored[i]);
+  }
+
+  // What can't be undone now is undone at the next start
+  if (std::ranges::find(restored, false) != restored.end() || !m_journal.Remove())
+  {
+    for (const auto& item : m_items)
+      item.files->Keep();
   }
 }
 } // namespace ADDON
