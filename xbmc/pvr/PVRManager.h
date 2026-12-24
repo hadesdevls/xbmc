@@ -413,6 +413,8 @@ private:
    */
   void ResetProperties();
 
+  std::shared_ptr<CPVRGUIInfo> GUIInfo() const;
+
   /*!
    * @brief Destroy PVRManager's objects.
    */
