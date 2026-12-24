@@ -8974,6 +8974,8 @@ bool CWinSystemGbmGLESContext::BeginDVBridge(bool hdr10Tunnel, int guiTransfer)
                                               CSettings::SETTING_VIDEOSCREEN_HADESDVAVIBT2020,
                                               false));
   }
+  // Hades: ... and a display whose Dolby Vision block is not known, which its user tries or saw
+  m_outputHandover.SetDisplayTried(DVDolbyVideoBlock().tried);
   // Hades: ... and the content type of the AVI InfoFrame (ContentType.h): "No Data" for Dolby
   // Vision that the TV processes (ITC 0, as licensed players send it), Cinema for Low-Latency
   if (!m_outputHandover.HoldsOutput())

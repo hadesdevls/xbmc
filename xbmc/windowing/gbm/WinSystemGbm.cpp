@@ -26,7 +26,9 @@
 #include "FileItem.h"
 #include "dialogs/GUIDialogKaiToast.h"
 #include "dialogs/GUIDialogProgress.h"
+#include "dialogs/GUIDialogTextViewer.h"
 #include "dialogs/GUIDialogYesNo.h"
+#include "dialogs/HadesPanelActions.h"
 #include "drm/DRMAtomic.h"
 #include "drm/DRMDisplayWatch.h"
 #include "drm/DRMMonitorConfirm.h"
@@ -77,6 +79,7 @@
 #include "utils/Map.h"
 #include "utils/SmallFile.h"
 #include "utils/StringUtils.h"
+#include "utils/SystemInfo.h"
 #include "utils/log.h"
 #include "windowing/GraphicContext.h"
 #include "windowing/Mode48.h"
@@ -2272,6 +2275,14 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
              "InfoFrame, which is turned on in the settings, and the output driver cannot send it "
              "(it has no DVBRIDGE_DV_HDMI14B_LAB or NV_HDMI_DV_HDMI14B)";
   }
+  else if (info->DolbyVisionTried() && !COutputHandover::SupportsUnread(*connector))
+  {
+    // Hades: its user saw Dolby Vision on this display from another output, or with another kernel
+    code = "unread";
+    reason = "the display's Dolby Vision block is of a version that is not known, and this output "
+             "cannot send Dolby Vision to it: its driver has no DVBRIDGE_DV_UNREAD_LAB, or a "
+             "DisplayPort to HDMI converter is behind it";
+  }
   // (Hades: i915/xe take the Dolby Vision blocks of the rule of SupportsStandardDolbyVision() since
   // linux-9938, as amdgpu does: no more "driveredid" here for them. The code still comes from
   // the driver when it refuses for its EDID: DVBRIDGE::REFUSED::Code().)
@@ -2302,6 +2313,9 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
     code = "rate";
     reason = hdmi14b ? "the display takes Dolby Vision at 2160p up to 30 Hz only (its Dolby Vision "
                        "block does not advertise 2160p60)"
+             : info->DolbyVisionTried()
+                 ? "a display whose Dolby Vision block is not known is sent Dolby Vision at 2160p up "
+                   "to 30 Hz only"
                      : "the display takes Dolby Vision at 2160p up to 30 Hz only (its version 1 "
                        "block does not advertise 2160p60)";
   }
@@ -2393,6 +2407,10 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
                            "1.4b vendor InfoFrame (\"Dolby Vision for older TVs (HDMI "
                            "1.4b)\", System > Dolby Vision, is on)"
                          : "") +
+                (info->DolbyVisionTried()
+                     ? ", to a display whose Dolby Vision block is of a version that is not known "
+                       "(\"Try Dolby Vision on this display\", System > Dolby Vision, is on for it)"
+                     : "") +
                 (rasters != DVBRIDGE::Rasters::ONLY_2160 && mode &&
                          DVBRIDGE::IsRaster1080(mode->hdisplay, mode->vdisplay)
                      ? ", at 1920x1080 (\"Dolby Vision at 1080p\", System > Dolby Vision, is on for "
@@ -2535,11 +2553,15 @@ constexpr TriedSetting TRIED_SETTINGS[] = {
      "Dolby Vision at 1920x1080", 66590, 66592, 66593, 66594, 66595, 66596, 66599},
     {DV_TRIAL::Way::HDR10PLUS_DP, CSettings::SETTING_VIDEOSCREEN_HADESHDR10PLUSDP,
      "HDR10+ over DisplayPort", 66600, 66602, 66603, 66604, 66605, 66596, 66606},
+    {DV_TRIAL::Way::DISPLAY, CSettings::SETTING_VIDEOSCREEN_HADESDVTRYDISPLAY,
+     "Dolby Vision on a display whose Dolby Vision block is not known", 66608, 66610, 66611, 66612,
+     66613, 66596, 66614},
 };
 
 const TriedSetting& TriedSettingOf(DV_TRIAL::Way way)
 {
-  return way == DV_TRIAL::Way::HDR10PLUS_DP ? TRIED_SETTINGS[1] : TRIED_SETTINGS[0];
+  return *std::find_if(std::begin(TRIED_SETTINGS), std::end(TRIED_SETTINGS) - 1,
+                       [way](const TriedSetting& tried) { return tried.way == way; });
 }
 
 //! The answers of the trials of a way of sending native output (DV_TRIAL::ReadKept()), with the
@@ -2591,6 +2613,7 @@ void CWinSystemGbm::ReadDVConverterOutput(CDRMConnector& connector)
     ++m_dvConverterChanges;
     m_dvConverterKeptRead = false;
   }
+  m_dvTryDisplayChoice = COutputHandover::SupportsUnread(connector);
   RefreshDVConverter(connector, true);
 }
 
@@ -2677,6 +2700,7 @@ void CWinSystemGbm::SetDVConverterDisplay(const std::vector<uint8_t>& edid)
   // (the answers of the trials are of the display)
   m_dvRaster1080On = -1;
   m_hdr10PlusDpOn = -1;
+  m_dvDisplayOn = -1;
 }
 
 std::pair<std::string, std::string> CWinSystemGbm::DVConverterSeen() const
@@ -3009,7 +3033,9 @@ bool CWinSystemGbm::TriedSettingOn(DV_TRIAL::Way way) const
   if (m_dvTrial.load() == way)
     return true;
   std::atomic<int>& latched =
-      way == DV_TRIAL::Way::HDR10PLUS_DP ? m_hdr10PlusDpOn : m_dvRaster1080On;
+      way == DV_TRIAL::Way::HDR10PLUS_DP ? m_hdr10PlusDpOn
+      : way == DV_TRIAL::Way::DISPLAY    ? m_dvDisplayOn
+                                         : m_dvRaster1080On;
   int on = latched;
   if (on < 0)
   {
@@ -3041,10 +3067,14 @@ void CWinSystemGbm::TriedSettingChanged(const std::string& setting, bool on)
   if (!on)
   {
     KeepDVTrial(tried->way, false);
-    // (HDR10+ stops with the next frame, and the video goes on as HDR10. The size of a video that
-    // plays stays as it is: that setting is read again with the next one)
+    // (HDR10+ stops with the next frame, and the video goes on as HDR10. A video that plays as Dolby
+    // Vision goes on as it is: its settings are read again with the next one)
+    const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
     if (tried->way == DV_TRIAL::Way::HDR10PLUS_DP)
       m_hdr10PlusDpOn = 0;
+    // (with none, what the display takes is told anew at once: the menus, add-ons)
+    else if (tried->way == DV_TRIAL::Way::DISPLAY && !(player && player->IsPlaying()))
+      m_dvDisplayOn = 0;
     return;
   }
   // The trial starts once the change of the setting is done, on the thread of the GUI. The window
@@ -3091,6 +3121,8 @@ void CWinSystemGbm::TrySetting(DV_TRIAL::Way way)
     refused = DVConverterString(60709);
   else if (way == DV_TRIAL::Way::HDR10PLUS_DP && !SupportsHdr10PlusDpChoice())
     refused = text(66607);
+  else if (way == DV_TRIAL::Way::DISPLAY && (DVTurnedOff() || !SupportsDVTryDisplayChoice()))
+    refused = text(66615);
   else if (way == DV_TRIAL::Way::RASTER_1080 &&
            (DVTurnedOff() || NativeDVSignal() != DV_DISPLAY::Signal::STANDARD))
     refused = text(66597);
@@ -3109,6 +3141,7 @@ void CWinSystemGbm::TrySetting(DV_TRIAL::Way way)
       {tried.what, heading, text(tried.explain), text(tried.waiting), text(tried.question)}, reason);
   m_dvRaster1080On = -1;
   m_hdr10PlusDpOn = -1;
+  m_dvDisplayOn = -1;
   if (end == DV_TRIAL::End::NO_NATIVE)
   {
     KODI::MESSAGING::HELPERS::ShowOKDialogText(
@@ -3131,6 +3164,35 @@ void CWinSystemGbm::TrySetting(DV_TRIAL::Way way)
   CGUIDialogKaiToast::QueueNotification(
       kept ? CGUIDialogKaiToast::Info : CGUIDialogKaiToast::Warning, heading,
       text(kept ? tried.kept : tried.left));
+  if (kept && way == DV_TRIAL::Way::DISPLAY)
+    OfferDVDisplayReport(heading);
+}
+
+// Hades: a display whose Dolby Vision block is not known shows Dolby Vision: what would let the next
+// version know it by itself, in a file that the person sees and may give to somebody. Nothing is sent.
+void CWinSystemGbm::OfferDVDisplayReport(const std::string& heading)
+{
+  const auto text = [](uint32_t id)
+  { return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(id); };
+  bool closed = false;
+  const auto info = DVDisplayInfo();
+  if (!info ||
+      !CGUIDialogYesNo::ShowAndGetInput(CVariant{heading}, CVariant{text(66616)}, closed,
+                                        CVariant{106}, CVariant{107}, 0) ||
+      closed)
+    return;
+  const std::string path = CHadesPanelActions::SaveReport(
+      "display",
+      DV_TRIAL::ReportText({CSysInfo::GetOsPrettyNameWithVersion(),
+                            m_DRM->DriverName() + ", kernel " + CSysInfo::GetKernelVersionFull(),
+                            info->GetMake(), info->GetModel(),
+                            StringUtils::Format("{}x{}", m_dvRaster.width, m_dvRaster.height),
+                            info->EdidShape()}));
+  CGUIDialogKaiToast::QueueNotification(
+      path.empty() ? CGUIDialogKaiToast::Error : CGUIDialogKaiToast::Info, heading,
+      path.empty() ? text(66020) : StringUtils::Format(text(66136), path));
+  if (!path.empty())
+    CGUIDialogTextViewer::ShowForFile(path, true);
 }
 
 int CWinSystemGbm::DVConverterUse() const
@@ -3463,10 +3525,11 @@ bool CWinSystemGbm::DVNewVideo()
       CLog::Log(LOGINFO, "DVBridge: Dolby Vision Low-Latency is {} in the settings",
                 now ? "turned on" : "turned off");
   }
-  // Hades: and Dolby Vision at 1920x1080 (DVRasters()), and HDR10+ over DisplayPort
-  // (HDR10PlusSends())
+  // Hades: and Dolby Vision at 1920x1080 (DVRasters()), HDR10+ over DisplayPort (HDR10PlusSends())
+  // and a display whose Dolby Vision block is not known (DVDisplayInfo())
   m_dvRaster1080On = -1;
   m_hdr10PlusDpOn = -1;
+  m_dvDisplayOn = -1;
   // Hades: and the HDMI 1.4b signalling
   {
     const bool before = m_dvHdmi14bOn > 0;
@@ -7509,6 +7572,14 @@ bool CWinSystemGbm::SupportsAmdHdr10PlusVrr() const
   return info && info->SupportsHDR10Plus();
 }
 
+bool CWinSystemGbm::SupportsDVTryDisplayChoice() const
+{
+  // (the display as its EDID says it, not as tried: DVDisplayInfo())
+  std::unique_lock lock(m_infoLock);
+  return m_dvTryDisplayChoice && m_dvInfo && m_dvInfo->DolbyVisionUnknownVersion() &&
+         m_dvInfo->SupportsRGBQuantizationSelection();
+}
+
 bool CWinSystemGbm::SupportsHdr10PlusDpChoice() const
 {
   if (!m_hdr10PlusDpChoice)
@@ -9839,8 +9910,27 @@ std::shared_ptr<const KODI::UTILS::CDisplayInfo> CWinSystemGbm::DisplayInfo() co
 
 std::shared_ptr<const KODI::UTILS::CDisplayInfo> CWinSystemGbm::DVDisplayInfo() const
 {
+  std::shared_ptr<const UTILS::CDisplayInfo> info;
+  {
+    std::unique_lock lock(m_infoLock);
+    info = m_dvInfo;
+  }
+  // Hades: a display whose Dolby Vision block is not known, while its user tries it and once they saw
+  // Dolby Vision on it: as one that takes the Standard mode. (Every other display: the block alone is
+  // asked, no setting is read. m_infoLock is not held while the setting is.)
+  if (!info || !info->DolbyVisionUnknownVersion() || !TriedSettingOn(DV_TRIAL::Way::DISPLAY))
+    return info;
   std::unique_lock lock(m_infoLock);
-  return m_dvInfo;
+  if (m_dvTriedOf != info)
+  {
+    std::shared_ptr<UTILS::CDisplayInfo> tried = UTILS::CDisplayInfo::Create(info->Edid(), false);
+    if (!tried)
+      return info;
+    tried->TakeDolbyVisionAsTried();
+    m_dvTried = tried;
+    m_dvTriedOf = info;
+  }
+  return m_dvTried;
 }
 
 unsigned int CWinSystemGbm::DVMenusHotplugs() const

@@ -39,6 +39,10 @@ public:
   //! key, with the player information closed, it opens first
   static void Share();
 
+  //! A report as text, in a file of its own where those of LibreELEC Hades go
+  //! (hades-<what>-<date>.txt). \return its path; empty where it could not be written (said in the log)
+  static std::string SaveReport(const std::string& what, const std::string& text);
+
   //! The values of the page were published: a Share() that waited for them goes on
   static void Published();
   //! The page closed: the code goes with it

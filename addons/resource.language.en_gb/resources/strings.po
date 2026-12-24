@@ -32345,6 +32345,60 @@ msgctxt "#66607"
 msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
 msgstr ""
 
+#. Hades: label of setting "videoscreen.hadesdvtrydisplay", and the heading of its trial
+#: system/settings/settings.xml
+msgctxt "#66608"
+msgid "Try Dolby Vision on this display"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvtrydisplay"
+#: system/settings/settings.xml
+msgctxt "#66609"
+msgid "Your display says that it has Dolby Vision, in a form that LibreELEC Hades does not know yet. This sends it the standard form, which it may well show. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only, and Dolby Vision videos then go out as Dolby Vision, up to 4K at 30 Hz. It has not been tried on a real display yet."
+msgstr ""
+
+#. Hades: the trial of Dolby Vision on a display whose Dolby Vision block is not known, what it does
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#66610"
+msgid "A Dolby Vision test pattern will play on this display for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr ""
+
+#. Hades: the trial of Dolby Vision on a display whose Dolby Vision block is not known, while it waits for the signal
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#66611"
+msgid "Setting up Dolby Vision. The screen may go dark for a moment: the picture comes back by itself."
+msgstr ""
+
+#. Hades: the trial of Dolby Vision on a display whose Dolby Vision block is not known, the question (it goes away by itself after 15 seconds)
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#66612"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes keeps Dolby Vision on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr ""
+
+#. Hades: the trial of Dolby Vision on a display whose Dolby Vision block is not known, after a Yes
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#66613"
+msgid "Dolby Vision is on for this display"
+msgstr ""
+
+#. Hades: the trial of Dolby Vision on a display whose Dolby Vision block is not known, nothing went out ({0}: the reason code of the player information)
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#66614"
+msgid "Dolby Vision did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr ""
+
+#. Hades: Dolby Vision on a display whose Dolby Vision block is not known: the display in use does not need it, or native output is off
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#66615"
+msgid "There is nothing to try now: this display already gets the Dolby Vision that it says it takes, or native Dolby Vision output is off. Your videos go on as they are."
+msgstr ""
+
+#. Hades: after a Yes for a display whose Dolby Vision block is not known: a report of it is offered (Yes saves it in a file and shows it)
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#66616"
+msgid "It works. Do you want to save a short report, so that a later version of LibreELEC Hades can know displays like yours by itself?[CR][CR]It says the maker and the model of the display, what the display declares of Dolby Vision, your graphics driver and that you saw the pattern. It has no serial number and nothing about you. Nothing is sent: it is a file that you see next, and you decide whether to share it."
+msgstr ""
+
 #. Hades: Notice after "Remove safely" (#13420) on a removable drive, when it could not be unmounted. The name of the drive is above.
 #: xbmc/storage/MediaManager.cpp
 msgctxt "#66630"

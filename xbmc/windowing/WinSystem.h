@@ -219,12 +219,15 @@ public:
   //! \brief Hades: the output is a DisplayPort connector that can carry Dolby Vision through the
   //! converter of its board (DVBRIDGE_DV_CONVERTER): the setting for it is shown.
   virtual bool SupportsDVConverterChoice() const { return false; }
+  //! \brief Hades: the display has a Dolby Vision block of a version that is not known, and the
+  //! output can send Dolby Vision Standard to it all the same: the setting that tries it is shown.
+  virtual bool SupportsDVTryDisplayChoice() const { return false; }
   //! \brief Hades: the test of Dolby Vision through the converter behind the output (a setting
   //! action, on the thread of the GUI): nothing where the window system has no such output.
   virtual void TestDVConverter() {}
   //! \brief Hades: a setting that is tried with the display in use when it is turned on (\p setting:
-  //! videoscreen.hadesdv1080, videoscreen.hadeshdr10plusdp) was turned on or off, by the user or by
-  //! a reset (on the thread of the change).
+  //! videoscreen.hadesdv1080, videoscreen.hadeshdr10plusdp, videoscreen.hadesdvtrydisplay) was
+  //! turned on or off, by the user or by a reset (on the thread of the change).
   virtual void TriedSettingChanged(const std::string& setting, bool on) {}
   //! \brief Hades: the connector of the output names, in HADES_BOOT_OPTION, the kernel option
   //! of the boot menus that the setting \p setting changes (windowing/gbm/drm/BootOption.h): the

@@ -354,6 +354,7 @@ public:
   bool SupportsVrrVideoChoice() const override { return m_vrrVideoChoice; }
   bool SupportsAmdHdr10PlusVrr() const override;
   bool SupportsHdr10PlusDpChoice() const override;
+  bool SupportsDVTryDisplayChoice() const override;
   bool SupportsContentTypeChoice() const override { return m_contentTypeChoice; }
   bool TakeVideoAtOwnRate(float fps,
                           bool is3D,
@@ -1140,11 +1141,16 @@ protected:
   mutable std::atomic<int> m_dvRaster1080On{-1};
   //! Hades: ... and HDR10+ through a DisplayPort connector of i915 or xe: videoscreen.hadeshdr10plusdp
   mutable std::atomic<int> m_hdr10PlusDpOn{-1};
-  //! ... either of them, with its trial while it runs
+  //! Hades: ... and native output to this display, whose Dolby Vision block is not known:
+  //! videoscreen.hadesdvtrydisplay (DVDisplayInfo())
+  mutable std::atomic<int> m_dvDisplayOn{-1};
+  //! ... any of them, with its trial while it runs
   bool TriedSettingOn(DV_TRIAL::Way way) const;
   //! ... the setting is turned on after that Yes: no trial (the thread of the GUI)
   bool m_dvTrialAnswered{false};
   void TrySetting(DV_TRIAL::Way way);
+  //! ... and after the Yes of a display whose block is not known, a report of it is offered
+  void OfferDVDisplayReport(const std::string& heading);
   //! ... and the size that native output was last taken in (BeginDVBridge())
   DVBRIDGE::RasterSize m_dvRaster;
   //! Hades: Dolby Vision Low-Latency is turned on in the settings (videoscreen.hadesdvlowlatency),
@@ -1216,6 +1222,9 @@ protected:
   std::atomic<bool> m_dvConverterChoice{false};
   //! Hades: the output sends HDR10+ only on request (SupportsHdr10PlusDpChoice()); read with it
   std::atomic<bool> m_hdr10PlusDpChoice{false};
+  //! Hades: the output can send Dolby Vision to a display whose block is not known
+  //! (SupportsDVTryDisplayChoice()); read when the output is chosen (ReadDVConverterOutput())
+  std::atomic<bool> m_dvTryDisplayChoice{false};
   void ReadDVConverterOutput(CDRMConnector& connector);
   //! Hades: the converter behind the output read again (when the output is taken, after each
   //! hot-plug event, around its test): whether the setting for it is shown, who it is, what its
@@ -1706,11 +1715,14 @@ private:
   std::shared_ptr<const UTILS::CDisplayInfo> DisplayInfo() const;
   //! The display information for the Dolby Vision decisions: the one of Kodi's start, replaced when
   //! a video starts and the display's EDID changed (CheckDisplayChange). Read through
-  //! DVDisplayInfo(), from any thread.
+  //! DVDisplayInfo(), from any thread. Hades: that is the one of m_dvTried for a display whose block
+  //! is not known, while its user tries it and once they saw it (TriedSettingOn()).
   std::shared_ptr<const UTILS::CDisplayInfo> DVDisplayInfo() const;
   mutable std::mutex m_infoLock;
   mutable std::shared_ptr<const UTILS::CDisplayInfo> m_info;
   mutable std::shared_ptr<const UTILS::CDisplayInfo> m_dvInfo;
+  mutable std::shared_ptr<const UTILS::CDisplayInfo> m_dvTried;
+  mutable std::shared_ptr<const UTILS::CDisplayInfo> m_dvTriedOf; //!< the m_dvInfo it is made of
 };
 
 } // namespace GBM

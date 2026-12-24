@@ -37,12 +37,15 @@ enum class Way
   //! HDR10+ through a DisplayPort connector of i915 or xe (CHDR10PlusOutput::OnRequest(),
   //! videoscreen.hadeshdr10plusdp)
   HDR10PLUS_DP,
+  //! to a display whose Dolby Vision block is of a version that nobody here knows
+  //! (CDisplayInfo::DolbyVisionUnknownVersion(), videoscreen.hadesdvtrydisplay)
+  DISPLAY,
 };
 
 //! What is tried is a way of sending native Dolby Vision
 constexpr bool IsNative(Way way)
 {
-  return way == Way::CONVERTER || way == Way::RASTER_1080;
+  return way == Way::CONVERTER || way == Way::RASTER_1080 || way == Way::DISPLAY;
 }
 
 //! How it ended
@@ -67,6 +70,7 @@ constexpr std::string_view NameOf(Way way)
 {
   return way == Way::RASTER_1080    ? "1080p"
          : way == Way::HDR10PLUS_DP ? "hdr10plus"
+         : way == Way::DISPLAY      ? "display"
                                     : std::string_view();
 }
 
@@ -118,7 +122,7 @@ inline Kept ReadKept(std::string_view text)
     if (end == std::string_view::npos)
       break;
     text = text.substr(end + 1);
-    for (const Way way : {Way::RASTER_1080, Way::HDR10PLUS_DP})
+    for (const Way way : {Way::RASTER_1080, Way::HDR10PLUS_DP, Way::DISPLAY})
     {
       const size_t space = line.find(' ');
       if (space != std::string_view::npos && EntryOf(way, line.substr(space + 1)) == line)
@@ -134,6 +138,29 @@ inline std::string WriteKept(const Kept& kept)
   for (const std::string& entry : kept)
     text += entry + "\n";
   return text;
+}
+
+//! What is said, to whoever the person gives it, of a display that showed Dolby Vision although its
+//! block is not known: this and nothing else, in English whatever the language of the interface.
+//! Nothing names the person, the device on its network or the display's serial number.
+struct DisplayReport
+{
+  std::string system; //!< LibreELEC Hades and its version
+  std::string driver; //!< of the graphics card, and the kernel
+  std::string make;
+  std::string model;
+  std::string size; //!< what went out
+  std::string edid; //!< its shape and its Dolby Vision block (CDisplayInfo::EdidShape())
+};
+
+inline std::string ReportText(const DisplayReport& report)
+{
+  return "A display with a Dolby Vision block of an unknown version shows Dolby Vision\n\n"
+         "System: " + report.system + "\nGraphics driver: " + report.driver +
+         "\nDisplay: " + report.make + " " + report.model +
+         "\nSent: Dolby Vision Standard at " + report.size +
+         "\nSeen: the test pattern, with its colours right (the person said Yes)\nEDID: " +
+         report.edid + "\n";
 }
 
 } // namespace KODI::WINDOWING::GBM::DV_TRIAL

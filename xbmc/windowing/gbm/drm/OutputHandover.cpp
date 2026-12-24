@@ -48,6 +48,7 @@ using OS::TRANSPORT::KERNEL_DV;
 using OS::TRANSPORT::KERNEL_HDMI14B;
 using OS::TRANSPORT::KERNEL_HDR_TUNNEL;
 using OS::TRANSPORT::KERNEL_LOW_LATENCY;
+using OS::TRANSPORT::KERNEL_UNREAD;
 using OS::TRANSPORT::NVIDIA_HDMI14B;
 using OS::TRANSPORT::NVIDIA_LOW_LATENCY;
 using OS::TRANSPORT::NVIDIA_VSIF;
@@ -55,7 +56,7 @@ static_assert(OS::TRANSPORT::ROTATE_0 == DRM_MODE_ROTATE_0);
 
 //! The signals that say the transport is on, per kind of driver
 constexpr const char* KERNEL_SIGNALS[] = {KERNEL_DV, KERNEL_LOW_LATENCY, KERNEL_HDMI14B,
-                                          KERNEL_HDR_TUNNEL};
+                                          KERNEL_HDR_TUNNEL, KERNEL_UNREAD};
 constexpr const char* NVIDIA_SIGNALS[] = {NVIDIA_VSIF, NVIDIA_LOW_LATENCY, NVIDIA_HDMI14B};
 
 //! What nvidia-drm needs on a connector for native output
@@ -322,6 +323,17 @@ bool COutputHandover::SupportsHdmi14b(CDRMConnector& connector)
     default:
       return false;
   }
+}
+
+bool COutputHandover::SupportsUnread(CDRMConnector& connector)
+{
+  // (never through a display converter: the kernel refuses it there)
+  const auto converter = ReadConverter(connector);
+  if (converter.unreadable || DV_CONVERTER::Behind(converter.value))
+    return false;
+  const Driver driver = DriverFor(connector, &converter);
+  return driver == Driver::NVIDIA_DRM ||
+         (driver == Driver::KMS_PROPERTIES && connector.SupportsProperty(KERNEL_UNREAD));
 }
 
 unsigned int COutputHandover::Hdmi14bVic(const drmModeModeInfo& mode)
@@ -596,6 +608,8 @@ bool COutputHandover::TakeOver(
   kind.aviBt2020 = m_aviBt2020 && standard &&
                    (driver == Driver::NVIDIA_DRM || connector->SupportsProperty(KERNEL_AVI_BT2020));
   m_aviBt2020Taken = kind.aviBt2020;
+  // Hades: a display that the kernel would refuse for its block, tried or seen by its user
+  kind.unread = m_displayTried && standard && driver == Driver::KMS_PROPERTIES;
   // Hades: the content type of the AVI InfoFrame (SetContentType()), where the connector has it
   kind.contentType =
       m_contentType && connector->SupportsProperty("content type") ? m_contentType : nullptr;

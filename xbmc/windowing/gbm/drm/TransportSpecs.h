@@ -28,6 +28,9 @@ constexpr const char* KERNEL_HDR_TUNNEL = "DVBRIDGE_HDR10_TUNNEL_LAB";
 //! Hades: BT.2020 in the AVI InfoFrame of the Standard tunnel (i915/xe, amdgpu; a setting, not a
 //! signal: it says nothing of whether the tunnel is on)
 constexpr const char* KERNEL_AVI_BT2020 = "DVBRIDGE_DV_AVI_BT2020_LAB";
+//! Hades: the Standard tunnel to a display whose Dolby Vision block is of an unknown version, as its
+//! user asked (i915/xe, amdgpu: linux-9869)
+constexpr const char* KERNEL_UNREAD = "DVBRIDGE_DV_UNREAD_LAB";
 constexpr const char* NVIDIA_VSIF = "NV_HDMI_VSIF_METADATA";
 constexpr const char* NVIDIA_LOW_LATENCY = "NV_HDMI_DV_LOW_LATENCY";
 constexpr const char* NVIDIA_HDMI14B = "NV_HDMI_DV_HDMI14B";
@@ -51,6 +54,9 @@ struct Kind
   //! Hades: BT.2020 in the AVI InfoFrame of the Standard tunnel, as licensed players send it
   //! (COutputHandover::SetAviBt2020()); never with the three above
   bool aviBt2020{false};
+  //! Hades: the display is one that the kernel would refuse for its block, and that its user tries or
+  //! saw (COutputHandover::SetDisplayTried(); the kernel's backends only); never with the first three
+  bool unread{false};
   uint32_t signal{0}; //!< nvidia-drm: the blob of the vendor InfoFrame (made by the caller)
   //! Hades: the value of "content type" in the transport (CONTENT_TYPE::ForTransport(): "No
   //! Data" for Dolby Vision that the TV processes, which every driver of Hades sends as ITC 0;
@@ -82,6 +88,8 @@ inline std::vector<Spec> TransportSpecs(const Kind& kind)
       number(CONNECTOR, KERNEL_LOW_LATENCY, 1, true);
     if (kind.hdmi14b)
       number(CONNECTOR, KERNEL_HDMI14B, 1, true);
+    if (kind.unread)
+      number(CONNECTOR, KERNEL_UNREAD, 1, true);
     // HDR over the tunnel: the kernel requires the HDR metadata that Kodi sets for the stream, and
     // sends no Dolby VSIF. Otherwise HDR_OUTPUT_METADATA goes to 0, and may not be there: i915
     // offers the tunnel from display version 9 on and attaches it to an HDMI connector from

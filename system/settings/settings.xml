@@ -4445,6 +4445,24 @@
         </dependencies>
         <control type="toggle" />
       </setting>
+      <!-- Hades: shown only where the display has a Dolby Vision block of a version that is not known, and the
+           output can send it the Standard mode all the same. Turned on, it is tried with that display, and
+           stays on only after a Yes (windowing/gbm/WinSystemGbm.cpp, TrySetting()) -->
+      <setting id="videoscreen.hadesdvtrydisplay" type="boolean" label="66608" help="66609">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>2</level>
+        <default>false</default>
+        <dependencies>
+          <dependency type="enable" setting="videoscreen.hadesdvnative" operator="is">true</dependency>
+          <dependency type="visible" on="property" name="supportsdvtrydisplay"/>
+        </dependencies>
+        <control type="toggle" />
+      </setting>
       <!-- Hades: native output at 1920x1080 where there is no mode of 3840x2160 for the video. Turned on, it is
            tried with the display in use, and stays on only after a Yes (windowing/gbm/WinSystemGbm.cpp,
            TrySetting()) -->

@@ -154,12 +154,13 @@ inline const char* DisplayState(const UTILS::CDisplayInfo* info)
 {
   if (!info)
     return "";
+  // (Hades: also where its user saw the Standard mode there: what the block says is not known)
+  if (info->GetDolbyVideoBlock().ModeUnknown())
+    return "unread";
   if (info->SupportsStandardDolbyVision())
     return "standard";
   if (info->DolbyVisionBlockInvalid())
     return "invalid";
-  if (info->GetDolbyVideoBlock().ModeUnknown())
-    return "unread";
   if (info->SupportsLegacyDolbyVisionOnly())
     return "legacy";
   if (info->SupportsLowLatencyDolbyVisionOnly())

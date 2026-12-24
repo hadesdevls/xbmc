@@ -264,40 +264,50 @@ void Write()
   if (!home)
     return;
   const std::string text = Report(*home);
+  const std::string path = CHadesPanelActions::SaveReport("playback", text);
+  if (path.empty())
+  {
+    Toast(Text(66020));
+    return;
+  }
+  CHadesPanelActions::Closed(); // (the code of before)
+  g_shareImage = SaveCode(text);
+  // (on two lines: the folder, and the name in it)
+  const size_t name = path.rfind('/') + 1;
+  home->SetProperty("hades.share.file", path.substr(0, name) + "[CR]" + path.substr(name));
+  home->SetProperty("hades.share.image", g_shareImage);
+  g_focusTries = 4;
+  FocusShare();
+  CLog::Log(LOGINFO, "Player information: the text of the playback is in {} ({} bytes){}", path,
+            text.size(), g_shareImage.empty() ? ", without its code" : "");
+  Toast(StringUtils::Format(Text(66136), path));
+}
+} // namespace
+
+std::string CHadesPanelActions::SaveReport(const std::string& what, const std::string& text)
+{
   // where the reports of LibreELEC Hades go, which are shared over the network; else Kodi's own
   // folder of temporaries
   std::error_code error;
   const std::string folder = std::filesystem::is_directory("/storage/logfiles", error)
                                  ? "/storage/logfiles/"
                                  : "special://temp/";
-  char name[64] = {};
+  char date[32] = {};
   const std::time_t now = std::time(nullptr);
   std::tm local{};
   localtime_r(&now, &local);
-  std::strftime(name, sizeof(name), "hades-playback-%Y%m%d-%H%M%S.txt", &local);
-  const std::string path = folder + name;
+  std::strftime(date, sizeof(date), "%Y%m%d-%H%M%S", &local);
+  const std::string path =
+      CSpecialProtocol::TranslatePath(folder + "hades-" + what + "-" + date + ".txt");
   XFILE::CFile file;
   if (!file.OpenForWrite(path, false) ||
       file.Write(text.data(), text.size()) != static_cast<ssize_t>(text.size()))
   {
-    CLog::Log(LOGERROR, "Player information: the text of the playback could not be written to {}",
-              path);
-    Toast(Text(66020));
-    return;
+    CLog::Log(LOGERROR, "The report could not be written to {}", path);
+    return {};
   }
-  file.Close();
-  CHadesPanelActions::Closed(); // (the code of before)
-  g_shareImage = SaveCode(text);
-  // (on two lines: the folder, and the name in it)
-  home->SetProperty("hades.share.file", CSpecialProtocol::TranslatePath(folder) + "[CR]" + name);
-  home->SetProperty("hades.share.image", g_shareImage);
-  g_focusTries = 4;
-  FocusShare();
-  CLog::Log(LOGINFO, "Player information: the text of the playback is in {} ({} bytes){}", path,
-            text.size(), g_shareImage.empty() ? ", without its code" : "");
-  Toast(StringUtils::Format(Text(66136), CSpecialProtocol::TranslatePath(path)));
+  return path;
 }
-} // namespace
 
 CHadesPanelActions::Labels CHadesPanelActions::LabelsOf(const REMEDY::Remedy& remedy)
 {

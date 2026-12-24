@@ -979,6 +979,42 @@ msgctxt "#66607"
 msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
 msgstr "Esta conexión ya envía HDR10+ por sí sola, o la pantalla no dice ahora que lo admita. Tus vídeos HDR siguen como están."
 
+msgctxt "#66608"
+msgid "Try Dolby Vision on this display"
+msgstr "Probar Dolby Vision en esta pantalla"
+
+msgctxt "#66609"
+msgid "Your display says that it has Dolby Vision, in a form that LibreELEC Hades does not know yet. This sends it the standard form, which it may well show. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only, and Dolby Vision videos then go out as Dolby Vision, up to 4K at 30 Hz. It has not been tried on a real display yet."
+msgstr "Tu pantalla dice que tiene Dolby Vision, en una forma que LibreELEC Hades todavía no conoce. Esto le envía la forma estándar, que muy bien puede mostrar. Al activarlo se reproduce una carta de prueba durante unos segundos y se te pregunta si la ves bien. Si la pantalla se queda oscura, no hagas nada: todo vuelve solo y esto se queda apagado. Tu sí se guarda solo para esta pantalla, y desde entonces los vídeos en Dolby Vision salen en Dolby Vision, hasta 4K a 30 Hz. Todavía no se ha probado en una pantalla real."
+
+msgctxt "#66610"
+msgid "A Dolby Vision test pattern will play on this display for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Se va a reproducir una carta de prueba en Dolby Vision en esta pantalla durante unos segundos.[CR][CR]Si la ves con sus colores bien, elige Sí cuando se te pregunte. Si la pantalla se queda oscura o los colores se ven mal, no hagas nada: todo vuelve solo."
+
+msgctxt "#66611"
+msgid "Setting up Dolby Vision. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Preparando Dolby Vision. La pantalla puede quedarse oscura un momento: la imagen vuelve sola."
+
+msgctxt "#66612"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes keeps Dolby Vision on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "¿Ves la carta de prueba, con sus colores bien? Si tu tele muestra el tipo de señal, debería decir Dolby Vision.[CR]Sí deja activado Dolby Vision para esta pantalla. Sin respuesta, todo vuelve en 15 segundos."
+
+msgctxt "#66613"
+msgid "Dolby Vision is on for this display"
+msgstr "Dolby Vision está activado para esta pantalla"
+
+msgctxt "#66614"
+msgid "Dolby Vision did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Dolby Vision no ha salido esta vez (la información del reproductor dice: {0}). Todo está como antes, y el registro dice más."
+
+msgctxt "#66615"
+msgid "There is nothing to try now: this display already gets the Dolby Vision that it says it takes, or native Dolby Vision output is off. Your videos go on as they are."
+msgstr "No hay nada que probar ahora: esta pantalla ya recibe el Dolby Vision que dice que admite, o la salida nativa de Dolby Vision está apagada. Tus vídeos siguen como están."
+
+msgctxt "#66616"
+msgid "It works. Do you want to save a short report, so that a later version of LibreELEC Hades can know displays like yours by itself?[CR][CR]It says the maker and the model of the display, what the display declares of Dolby Vision, your graphics driver and that you saw the pattern. It has no serial number and nothing about you. Nothing is sent: it is a file that you see next, and you decide whether to share it."
+msgstr "Funciona. ¿Quieres guardar un informe corto, para que una versión posterior de LibreELEC Hades conozca por sí sola las pantallas como la tuya?[CR][CR]Dice la marca y el modelo de la pantalla, lo que ella declara de Dolby Vision, tu controlador gráfico y que has visto la carta. No lleva número de serie ni nada sobre ti. No se envía nada: es un archivo que ves a continuación, y tú decides si lo compartes."
+
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Todavía está en uso y no se ha quitado"

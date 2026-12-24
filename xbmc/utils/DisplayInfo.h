@@ -124,9 +124,16 @@ struct DolbyVideoBlock
   //! (as dmVersion); of version 0, its major version (2: the blocks known say 2.8 and 2.12)
   unsigned int hdmi14bDmVersion = 0;
 
+  //! Hades: the block is not understood, and the display is sent the Standard mode because its user
+  //! saw it there (CDisplayInfo::TakeDolbyVisionAsTried())
+  bool tried = false;
+
   //! The block can be read but none of the interfaces it describes is understood.
   //! HDMI 1.4b is recognizable even if the link cannot carry it.
-  bool ModeUnknown() const { return valid && !standard && !lowLatency && !hdmi14bAsked; }
+  bool ModeUnknown() const
+  {
+    return valid && (tried || (!standard && !lowLatency && !hdmi14bAsked));
+  }
 };
 
 //! Hades: what a display declares in its HDMI Forum block (the HF-VSDB of HDMI 2.1, or the HF-SCDB
@@ -218,6 +225,19 @@ public:
   {
     return m_dolbyVideo.standard ? m_dolbyVideo.dmVersion : 0;
   }
+  //! Hades: the only Dolby VSVDB is of a version that came after those known here (0 to 2): it says
+  //! nothing that can be read, and the display may take the Standard mode all the same. The rule of
+  //! the kernel's DVBRIDGE_DV_UNREAD_LAB (drm_dvbridge.h, linux-9869).
+  bool DolbyVisionUnknownVersion() const { return m_dolbyVideo.valid && m_dolbyVideo.version > 2; }
+  //! Hades: ... from here on such a display takes the Standard mode, up to 2160p at 30 Hz, with a
+  //! display management of a version not known: on a copy of its own, for the display whose user
+  //! tries it or saw it (videoscreen.hadesdvtrydisplay, CWinSystemGbm::DVDisplayInfo())
+  void TakeDolbyVisionAsTried()
+  {
+    if (DolbyVisionUnknownVersion())
+      m_dolbyVideo.standard = m_dolbyVideo.tried = true;
+  }
+  bool DolbyVisionTried() const { return m_dolbyVideo.tried; }
   //! The EDID has a Dolby Vision block that the rule above does not read: in an EDID block that is
   //! skipped (not valid), several different Dolby Vision blocks, or one too short.
   bool DolbyVisionBlockInvalid() const { return m_dolbyVision && !m_dolbyVideo.valid; }

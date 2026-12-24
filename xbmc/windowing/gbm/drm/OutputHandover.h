@@ -91,6 +91,10 @@ public:
   //! DVBRIDGE_DV_HDMI14B_LAB; nvidia-drm: NV_HDMI_DV_HDMI14B, nvidia-open-kernel-modules-9045 and
   //! nvidia-legacy-open-9058)
   static bool SupportsHdmi14b(CDRMConnector& connector);
+  //! Hades: ... and the Standard tunnel to a display whose Dolby Vision block is of an unknown version
+  //! (the kernel: DVBRIDGE_DV_UNREAD_LAB, linux-9869; nvidia-drm does not look at the block). Never
+  //! through a display converter.
+  static bool SupportsUnread(CDRMConnector& connector);
   //! The HDMI_VIC of a mode, which that InfoFrame names (DV_HDMI14B::HdmiVic())
   static unsigned int Hdmi14bVic(const drmModeModeInfo& mode);
 
@@ -173,6 +177,9 @@ public:
   //! and clamp of NVT_COLORIMETRY_BT2020RGB are those of NVT_COLORIMETRY_RGB). Not with
   //! Low-Latency, the HDMI 1.4b signalling or HDR over the tunnel, which have their own.
   void SetAviBt2020(bool on) { m_aviBt2020 = on; }
+  //! Hades: the display is one whose user tries it, or saw it (CDisplayInfo::DolbyVisionTried()): the
+  //! kernel is told so with the Standard tunnel, from the next TakeOver()
+  void SetDisplayTried(bool on) { m_displayTried = on; }
   //! Hades: the value of "content type" that the transport sets (an enum name of the property,
   //! CONTENT_TYPE::EnumName(); nullptr: none), as the output is taken
   void SetContentType(const char* name) { m_contentType = name; }
@@ -220,6 +227,7 @@ private:
   bool m_hdrIntentNoticeDue = true; //!< Hades: see TakeHdrIntentNotice()
   std::string m_takeOverFailure;
   bool m_aviBt2020{false}; //!< Hades: see SetAviBt2020()
+  bool m_displayTried{false}; //!< Hades: see SetDisplayTried()
   const char* m_contentType{nullptr}; //!< Hades: see SetContentType()
   bool m_aviBt2020Taken{false};
   bool m_lowLatency = false;
