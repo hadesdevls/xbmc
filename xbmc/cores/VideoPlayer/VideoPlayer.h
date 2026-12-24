@@ -607,6 +607,11 @@ protected:
   void UpdateContentState();
 
   void UpdateFileItemStreamDetails(CFileItem& item, UpdateStreamDetails update);
+  /*!
+   * \brief Hades: what this playback found of the HDR of its video, put on \p item for the
+   *        details that the library keeps of it (video/PlayedVideoHdr.h)
+   */
+  void AttachPlayedVideo(CFileItem& item) const;
   int GetPreviousChapter();
   std::optional<std::chrono::milliseconds> GetChapterPosMs(int chapterIdx = -1) const;
   // Translate a 1-based visible chapter number (as seen by GetChapter()/GetChapterCount())

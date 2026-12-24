@@ -23,13 +23,61 @@
 #include "music/MusicFileItemClassify.h"
 #include "music/tags/MusicInfoTag.h"
 #include "network/upnp/UPnP.h"
+#include "utils/LibraryHdr.h"
 #include "utils/Variant.h"
 #include "video/Bookmark.h"
+#include "video/PlayedVideoHdr.h"
 #include "video/VideoDatabase.h"
 #include "video/VideoFileItemClassify.h"
 
 using namespace KODI;
 using namespace KODI::VIDEO;
+
+namespace
+{
+/*!
+ * \brief Hades: whether the details of a file are of the very video that played: not of a .strm,
+ *        an add-on's item or a stream, which can be another video at each playback
+ */
+bool DetailsOfPlayedFile(const std::string& path)
+{
+  return !URIUtils::HasExtension(path, ".strm") && !URIUtils::IsPlugin(path) &&
+         !URIUtils::IsInternetStream(path) && !URIUtils::IsUPnP(path);
+}
+
+void LogPlayedHdr(const KODI::UTILS::LIBRARYHDR::Decision& d,
+                  const KODI::UTILS::LIBRARYHDR::Played& played)
+{
+  using namespace KODI::UTILS::LIBRARYHDR;
+  switch (d.verdict)
+  {
+    case Verdict::REFINED:
+      CLog::Log(LOGINFO,
+                "CSaveFileState: the library's details of the video now say {} (they said {}), "
+                "as its playback found",
+                Describe(d.after), Describe(d.before));
+      break;
+    case Verdict::CONTRADICTED:
+      CLog::Log(LOGINFO,
+                "CSaveFileState: the playback found {}, the library's details of the video say "
+                "{}: they are kept as they are",
+                Describe(played.hdr), Describe(d.before));
+      break;
+    case Verdict::OTHER_VIDEO:
+      CLog::Log(LOGINFO,
+                "CSaveFileState: the playback was of a video ({} {}x{}) other than the one of the "
+                "library's details: they are kept as they are",
+                played.codec, played.width, played.height);
+      break;
+    case Verdict::SAME:
+    case Verdict::NOT_ONE_VIDEO:
+      CLog::Log(LOGDEBUG, "CSaveFileState: the playback found {}, the details say {}{}",
+                Describe(played.hdr), Describe(d.before),
+                d.verdict == Verdict::SAME ? "" : " (they are not of one video stream)");
+      break;
+  }
+}
+} // namespace
 
 std::string CSaveFileState::ProgressTrackingFileOf(const CFileItem& item)
 {
@@ -135,6 +183,8 @@ void CSaveFileState::DoWork(CFileItem& item, CBookmark& bookmark, bool updatePla
               return false;
             }()};
 
+        // Hades: what the playback found of the HDR of its video (CVideoPlayer::OnExit())
+        const auto played = KODI::VIDEO::PLAYEDHDR::Take(item);
         // A disc's play count stays on the drive's file, which SetPlayCount writes, not on its id
         const bool discInDrive{progressTrackingFile.starts_with("removable://")};
 
@@ -240,11 +290,30 @@ void CSaveFileState::DoWork(CFileItem& item, CBookmark& bookmark, bool updatePla
           CFileItem dbItem(item);
 
           // Check whether the item's db streamdetails need updating
-          if (!videodatabase.GetStreamDetails(dbItem) ||
-              (dbItem.GetVideoInfoTag()->m_streamDetails !=
-                   item.GetVideoInfoTag()->m_streamDetails &&
-               dbItem.GetVideoInfoTag()->m_streamDetails.ShouldUpdateWithNewDetails(
-                   item.GetVideoInfoTag()->m_streamDetails)))
+          bool store = !videodatabase.GetStreamDetails(dbItem) ||
+                       (dbItem.GetVideoInfoTag()->m_streamDetails !=
+                            item.GetVideoInfoTag()->m_streamDetails &&
+                        dbItem.GetVideoInfoTag()->m_streamDetails.ShouldUpdateWithNewDetails(
+                            item.GetVideoInfoTag()->m_streamDetails));
+
+          // Hades: the details that are stored, or that the library has, say what the playback
+          // found of the HDR of the video where it adds to them (PlayedVideoHdr.h), and nothing
+          // else of them changes
+          if (played)
+          {
+            CStreamDetails details{store ? item.GetVideoInfoTag()->m_streamDetails
+                                         : dbItem.GetVideoInfoTag()->m_streamDetails};
+            const KODI::UTILS::LIBRARYHDR::Decision d{KODI::VIDEO::PLAYEDHDR::Refine(
+                details, *played, DetailsOfPlayedFile(progressTrackingFile))};
+            LogPlayedHdr(d, *played);
+            if (d.verdict == KODI::UTILS::LIBRARYHDR::Verdict::REFINED)
+            {
+              item.GetVideoInfoTag()->m_streamDetails = details;
+              store = true;
+            }
+          }
+
+          if (store)
           {
             videodatabase.BeginTransaction();
 
