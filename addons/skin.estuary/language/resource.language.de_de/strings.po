@@ -2390,7 +2390,7 @@ msgstr "Ersatzverfahren für dieses Video"
 #. Hades, row: the L5 active area sent to the display, taken out beyond the film's to what is drawn over its bars (the GUI, subtitles)
 msgctxt "#52005"
 msgid "L5 sent (with the overlays)"
-msgstr "L5 gesendet (mit Overlays)"
+msgstr "L5 gesendet (Overlays)"
 
 #: system/settings/settings.xml
 #. Hades, value of setting "videoscreen.hadesdvtransport": the composer's picture in IPT-PQ-c2, as licensed players are reported to send it (an expert choice); also on the Dolby Vision page of the player information; the core string #59898
@@ -5097,10 +5097,6 @@ msgstr "Dekodierung"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row: blocks of Dolby Vision metadata sent
-msgctxt "#52768"
-msgid "Metadata sent"
-msgstr "Gesendete Metadaten"
-
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row: GPU time per frame
 msgctxt "#52769"

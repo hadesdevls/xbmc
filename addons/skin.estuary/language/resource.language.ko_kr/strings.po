@@ -5097,10 +5097,6 @@ msgstr "디코딩"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row: blocks of Dolby Vision metadata sent
-msgctxt "#52768"
-msgid "Metadata sent"
-msgstr "전송된 메타데이터"
-
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row: GPU time per frame
 msgctxt "#52769"

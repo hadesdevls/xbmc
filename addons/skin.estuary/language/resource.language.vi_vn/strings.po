@@ -5097,10 +5097,6 @@ msgstr "Giải mã"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row: blocks of Dolby Vision metadata sent
-msgctxt "#52768"
-msgid "Metadata sent"
-msgstr "Siêu dữ liệu đã gửi"
-
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row: GPU time per frame
 msgctxt "#52769"

@@ -1643,6 +1643,11 @@
 	<!-- Hades: the CPU in the bar of the player information: its use and its temperature, as the GPU. On a PC without a
 	     temperature sensor of its CPU, Kodi gives "Not available" (string 10005) for System.CPUTemperature: that text
 	     does not fit the box of the bar, after the use or alone, so the bar shows the use alone there -->
+	<!-- the button of the Dolby Vision page of the player information: what it goes to -->
+	<variable name="HadesPanelValuesVar">
+		<value condition="Skin.HasSetting(HadesPanelAllValues)">$ADDON[skin.estuary 55722]</value>
+		<value>$LOCALIZE[67404]</value>
+	</variable>
 	<variable name="HadesBarCpuVar">
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.cpu)) + !String.IsEqual(System.CPUTemperature,$LOCALIZE[10005])">$INFO[Window(Home).Property(hades.sys.cpu),,%]$INFO[System.CPUTemperature,$COMMA ,]</value>
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.cpu))">$INFO[Window(Home).Property(hades.sys.cpu),,%]</value>

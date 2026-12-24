@@ -3859,3 +3859,31 @@ msgstr "sonido {0:s} s antes"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Dibuja la luz de una película Dolby Vision en la página Dolby Vision de la información de reproducción (tecla O): el fotograma más brillante y la luz media de cada momento, sacados de los metadatos de cada fotograma. Si la película está en un disco de este equipo, se dibuja entera: se lee una vez en segundo plano, con la prioridad más baja y a una velocidad limitada, y el resultado se guarda para la próxima vez. Si viene de tu red o de internet, se dibuja a medida que la ves, sin leer nada más."
+
+msgctxt "#67401"
+msgid "Light of this scene"
+msgstr "Luz de esta escena"
+
+msgctxt "#67403"
+msgid "Dropped / skipped, in all"
+msgstr "Descartadas / saltadas, total"
+
+msgctxt "#67404"
+msgid "See every value (L1 to L255, RPU)"
+msgstr "Ver todos los valores (L1 a L255, RPU)"
+
+msgctxt "#67407"
+msgid "Your sound"
+msgstr "Tu sonido"
+
+msgctxt "#67408"
+msgid ", as far as it has played"
+msgstr ", hasta donde has visto"
+
+msgctxt "#67410"
+msgid "Ceiling"
+msgstr "Techo"
+
+msgctxt "#67409"
+msgid "Pictures lost"
+msgstr "Imágenes perdidas"

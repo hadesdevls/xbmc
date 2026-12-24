@@ -333,7 +333,7 @@ msgstr "Ожидание данных"
 
 msgctxt "#66123"
 msgid "Sound and picture synchronised again"
-msgstr "Звук и изображение снова синхронны"
+msgstr "Звук и картинка снова синхронны"
 
 msgctxt "#66124"
 msgid "Enhancement layer briefly missing"

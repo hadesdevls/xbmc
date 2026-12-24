@@ -395,6 +395,10 @@
 		<value condition="VideoPlayer.HasSubtitles + VideoPlayer.SubtitlesEnabled">$LOCALIZE[305]$VAR[HadesSubtitleCodecVar, (,)]</value>
 		<value>$ADDON[skin.estuary 52796]</value>
 	</variable>
+	<variable name="HadesPanelValuesVar">
+		<value condition="Skin.HasSetting(HadesPanelAllValues)">$ADDON[skin.estuary 55722]</value>
+		<value>$LOCALIZE[67404]</value>
+	</variable>
 	<variable name="HadesPathHealthVar">
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.shown))">$ADDON[skin.estuary 51671]: $INFO[Window(Home).Property(hades.dv.shown),, $ADDON[skin.estuary 51672]]$INFO[Window(Home).Property(hades.dv.notshown),$COMMA , $ADDON[skin.estuary 51673]]</value>
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.play.dropped))">$ADDON[skin.estuary 52750] $INFO[Window(Home).Property(hades.play.dropped)], $ADDON[skin.estuary 52751] $INFO[Window(Home).Property(hades.play.skipped)]</value>
@@ -778,7 +782,7 @@
 		<param name="visible">true</param>
 		<definition>
 			<control type="grouplist">
-				<width>530</width>
+				<width>560</width>
 				<height min="36" max="400">auto</height>
 				<orientation>vertical</orientation>
 				<itemgap>0</itemgap>
@@ -787,12 +791,12 @@
 				<control type="group">
 					<left>0</left>
 					<top>0</top>
-					<width>94</width>
+					<width>106</width>
 					<height>0</height>
 					<control type="label">
 						<left>0</left>
 						<top>0</top>
-						<width>94</width>
+						<width>106</width>
 						<height>36</height>
 						<aligny>center</aligny>
 						<font>HadesPanel</font>
@@ -801,10 +805,10 @@
 					</control>
 				</control>
 				<control type="textbox">
-					<left>94</left>
+					<left>106</left>
 					<top>1</top>
-					<width>436</width>
-					<height min="1" max="73">auto</height>
+					<width>454</width>
+					<height min="1" max="78">auto</height>
 					<font>HadesPanel</font>
 					<textcolor>FFF7F6F2</textcolor>
 					<label>$PARAM[text]</label>
@@ -812,7 +816,7 @@
 				<control type="image">
 					<left>0</left>
 					<top>0</top>
-					<width>530</width>
+					<width>560</width>
 					<height>1</height>
 					<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 				</control>
@@ -823,11 +827,11 @@
 		<param name="kicker" />
 		<param name="label" />
 		<param name="visible">true</param>
-		<param name="width">530</param>
+		<param name="width">560</param>
 		<definition>
 			<control type="group">
 				<width>$PARAM[width]</width>
-				<height>48</height>
+				<height>42</height>
 				<visible>$PARAM[visible]</visible>
 				<control type="label">
 					<left>0</left>
@@ -836,12 +840,12 @@
 					<height>36</height>
 					<aligny>center</aligny>
 					<font>HadesPanelHead</font>
-					<textcolor>FFA3A8B2</textcolor>
+					<textcolor>FFFFDEB3</textcolor>
 					<label>$PARAM[label]</label>
 				</control>
 				<control type="image">
 					<left>0</left>
-					<top>40</top>
+					<top>37</top>
 					<width>$PARAM[width]</width>
 					<height>1</height>
 					<texture colordiffuse="20FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
@@ -852,12 +856,12 @@
 	<include name="HadesPanelNote">
 		<param name="label" />
 		<param name="visible">true</param>
-		<param name="width">530</param>
+		<param name="width">560</param>
 		<definition>
 			<control type="textbox">
 				<top>4</top>
 				<width>$PARAM[width]</width>
-				<height min="36" max="66">auto</height>
+				<height min="36" max="76">auto</height>
 				<font>HadesPanel</font>
 				<textcolor>FFA3A8B2</textcolor>
 				<label>$PARAM[label]</label>
@@ -870,7 +874,7 @@
 		<param name="value" />
 		<param name="visible">true</param>
 		<param name="font">HadesPanelValue</param>
-		<param name="width">530</param>
+		<param name="width">560</param>
 		<param name="namewidth">250</param>
 		<param name="valuewidth">280</param>
 		<param name="height">36</param>
@@ -934,7 +938,7 @@
 		<param name="value" />
 		<param name="visible">true</param>
 		<param name="font">HadesPanelValue</param>
-		<param name="width">530</param>
+		<param name="width">560</param>
 		<param name="namewidth">250</param>
 		<param name="valuewidth">280</param>
 		<param name="height">36</param>
@@ -1013,7 +1017,7 @@
 		<param name="value" />
 		<param name="visible">true</param>
 		<param name="font">HadesPanel</param>
-		<param name="width">530</param>
+		<param name="width">560</param>
 		<param name="flash" />
 		<param name="namewidth">170</param>
 		<param name="valuewidth">360</param>
@@ -1099,7 +1103,7 @@
 		<param name="value" />
 		<param name="visible">true</param>
 		<param name="font">HadesPanelValue</param>
-		<param name="width">530</param>
+		<param name="width">560</param>
 		<param name="namewidth">240</param>
 		<param name="valuewidth">290</param>
 		<param name="rowheight">32</param>

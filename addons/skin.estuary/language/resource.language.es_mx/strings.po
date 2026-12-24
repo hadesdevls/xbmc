@@ -919,7 +919,7 @@ msgstr "Perfil"
 #. Level 1 metadata: minimum, average and maximum luminance
 msgctxt "#51662"
 msgid "L1 min / avg / max"
-msgstr "L1 mín. / prom. / máx."
+msgstr "L1 mín / prom / máx"
 
 #: /xml/DialogPlayerProcessInfo.xml
 #. Level 6 metadata: maximum content and frame-average light level
@@ -2375,7 +2375,7 @@ msgstr "respaldo para este video"
 #. Hades, row: the L5 active area sent to the display, taken out beyond the film's to what is drawn over its bars (the GUI, subtitles)
 msgctxt "#52005"
 msgid "L5 sent (with the overlays)"
-msgstr "L5 enviado (con lo dibujado)"
+msgstr "L5 enviado (dibujado)"
 
 #: system/settings/settings.xml
 #. Hades, value of setting "videoscreen.hadesdvtransport": the composer's picture in IPT-PQ-c2, as licensed players are reported to send it (an expert choice); also on the Dolby Vision page of the player information; the core string #59898
@@ -5055,10 +5055,6 @@ msgstr "Decodificación"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row: blocks of Dolby Vision metadata sent
-msgctxt "#52768"
-msgid "Metadata sent"
-msgstr "Metadatos enviados"
-
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, row: GPU time per frame
 msgctxt "#52769"
@@ -5884,7 +5880,7 @@ msgstr "de {0} a {1}"
 #. Hades, row of the video page: the zoom to the active area of a Dolby Vision video (videoplayer.hadesactiveareazoom), what it does now
 msgctxt "#54280"
 msgid "Active area zoom"
-msgstr "Zoom al área activa"
+msgstr "Zoom del área"
 
 #: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
 #. Hades, value of the row "Active area zoom": {0} the area, as "1920x804 (2.39:1)"; {1} how many times larger the picture is drawn, as "1.34"

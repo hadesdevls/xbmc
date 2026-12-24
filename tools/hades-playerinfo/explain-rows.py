@@ -41,7 +41,7 @@ TERMS = {
     E % 51661: "profile",
     E % 51662: "l1", "L1 PQ": "l1", E % 51675: "l1",
     E % 51837: "trims", E % 52805: "trims", E % 52090: "trims",
-    E % 52768: "rpu", E % 51842: "rpu", E % 51843: "rpu", E % 51844: "rpu", E % 61891: "rpu", "RPU": "rpu",
+    E % 51842: "rpu", E % 51843: "rpu", E % 51844: "rpu", E % 61891: "rpu", "RPU": "rpu",
     E % 61889: "mapped",
     # the sound: how it leaves, its objects, the level of its dialogue
     E % 51816: "sent", E % 52777: "sent", E % 51817: "sent",
