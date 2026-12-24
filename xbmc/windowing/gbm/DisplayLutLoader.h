@@ -119,6 +119,18 @@ public:
     return got;
   }
 
+  //! Hades: the table of one kind let go (nothing of it is chosen any more; render thread)
+  void Drop(int kind)
+  {
+    Ptr gone;
+    std::unique_lock lock(m_lock);
+    if (kind < 0 || kind >= static_cast<int>(m_slots.size()))
+      return;
+    gone = std::move(m_slots[kind].table);
+    m_slots[kind] = Slot();
+    lock.unlock();
+  }
+
   //! Every table let go (the setting is off; render thread); a read in progress is let go of when it ends
   void Clear()
   {

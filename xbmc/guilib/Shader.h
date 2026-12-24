@@ -30,6 +30,8 @@ namespace Shaders {
     virtual bool LoadSource(const std::string& filename, const std::string& prefix = "");
     virtual bool AppendSource(const std::string& filename);
     virtual bool InsertSource(const std::string& filename, const std::string& loc);
+    //! Hades: ... and a text that is not in a file
+    bool InsertText(const std::string& text, const std::string& loc);
     bool OK() const { return m_compiled; }
 
     const std::string& GetName() const { return m_filenames; }

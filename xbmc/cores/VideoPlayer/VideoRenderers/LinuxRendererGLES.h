@@ -423,6 +423,8 @@ protected:
   //! layout, bits and shift); false: a layout it does not read. A renderer that fills them otherwise
   //! (CRendererVAAPIGLES) says its own
   virtual bool ScopesPlanes(HADES_SCOPES::InputSource& in) const;
+  //! ... the table of that LUT on the GPU (false: this GPU does not take it, and why)
+  bool Lut3dTable(const dvbridge_lut* lut, std::string& why);
   //! After it is drawn: whether the shader that wrote it to the window applied the LUT, to the window system
   //! (CWinSystemGbmGLESContext::LutDrawn(): kodi.log and the player information)
   void Lut3dDrawn();
@@ -499,9 +501,14 @@ protected:
   //! ... and the one that this GPU did not take
   const void* m_lut3dFailedOf = nullptr;
   uint64_t m_lut3dFailedSig = 0;
-  //! the shaders are made with it (and with its 1D LUT: Hades, gles_lut3d_curve.frag)
+  //! the shaders are made with it (and with its 1D LUT: Hades, gles_lut3d_curve.frag), or with other steps of the
+  //! picture by hand, or with both: what their text depends on (CLut3dGLES::Shape()), and that of one that this GPU did
+  //! not make
   bool m_lut3dShaders = false;
-  bool m_lut3dCurveShaders = false;
+  uint64_t m_lut3dShape = 0;
+  uint64_t m_lut3dFailedShape = 0;
+  //! the signature of the chain that the shaders have (its values: a picture of others is another one, RepeatKeyOf())
+  uint64_t m_lut3dSteps = 0;
   //! Hades: those shaders dither into the 8-bit window where Kodi's own dither is off (LutDitherTexture())
   bool m_lutDither = false;
   //! Hades (2.0): ... and into the 8 bits that an Intel link carries of HDR from the 10-bit window, in the scale of

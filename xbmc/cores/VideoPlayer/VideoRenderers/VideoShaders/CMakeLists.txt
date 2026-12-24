@@ -46,3 +46,8 @@ if(TARGET ${APP_NAME_LC}::OpenGLES AND ("android" IN_LIST CORE_PLATFORM_NAME_LC 
 endif()
 
 core_add_library(videoshaders)
+if(ENABLE_DVBRIDGE)
+  # Hades: the steps of the picture by hand in Kodi's own shaders (tools/dvbridge/dvbridge_lut_glsl.h)
+  target_link_libraries(${CORE_LIBRARY} PRIVATE dvbridge_core)
+  target_compile_definitions(${CORE_LIBRARY} PRIVATE HAVE_DVBRIDGE=1)
+endif()

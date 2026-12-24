@@ -342,6 +342,8 @@ int CRendererVAAPIGLES::RenderPlainMapping(int idx)
   // the tunnel, which draws the picture as it is: RenderHdr10Tunnel())
   dvbridge_plain plain = PlainColourOf(buffer);
   PlainHdr10Plus(buffer.hdr10PlusDynamic, buffer.m_srcColTransfer, plain);
+  // Hades (3.0): ... and the peak that the user typed for the film, where one is
+  window->FilmPeakInto(buffer.doviVideo, plain);
   // Hades: ... and its own scene, measured, where it is mapped by it (videoscreen.hadeshdr10scenes)
   if (buffer.sceneMeasured && !plain.hdr10plus.present)
   {

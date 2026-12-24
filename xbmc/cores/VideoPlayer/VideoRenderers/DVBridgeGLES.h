@@ -27,6 +27,7 @@ extern "C"
 #include "dvbridge_gl_frame.h"
 #include "dvbridge_gl_pack.h"
 #include "dvbridge_graphics.h"
+#include "dvbridge_lut.h"
 #include "dvbridge_placebo.h"
 #include "dvbridge_render.h"
 #include "dvbridge_upscale.h"
@@ -647,13 +648,16 @@ public:
   //! folder for this bridge's GPU, once, and kept until another one is asked for. 0 (OFF): none, and
   //! every picture is drawn as before. false: it could not be loaded (why says why), and there is none.
   bool SetUpscaler(int method, std::string& why);
-  //! Hades: the 3D LUT of the display (dvbridge_lut.h; DisplayLut.h chooses which), the last step of the colour of the
-  //! pictures that this bridge maps to the display or draws as they are, from the next picture on (one that is asked
-  //! for again is drawn again); nullptr: none, every picture as before, bit for bit. The caller keeps it while it is
-  //! set, and a renderer made again takes it. Never applied to native Dolby Vision that the TV maps, nor to HDR over
-  //! the tunnel, whatever is set (dvbridge_render_set_lut()). half: the left half of each picture without it, to compare
-  void SetLut(const dvbridge_lut* lut, bool half = false);
-  //! Hades: ... the last picture drawn had it
+  //! Hades: the last steps of the colour of the pictures that this bridge maps to the display or draws as they are (the
+  //! film's own colour by hand, the fine adjustment of the display, its 3D LUT and its greys: dvbridge_lut_chain), from
+  //! the next picture on (one that is asked for again is drawn again); nullptr: none, every picture as before, bit for
+  //! bit. The caller keeps them while they are set, and a renderer made again takes them. Never applied to native Dolby
+  //! Vision that the TV maps, nor to HDR over the tunnel, whatever is set (dvbridge_render_set_luts()). half: the left
+  //! half of each picture without the display's, to compare
+  void SetLuts(const dvbridge_lut_chain* chain, bool half = false);
+  //! Hades: the picture kept is drawn again where it is asked for again (what it is drawn with changed)
+  void DrawAgain() { m_convertSerial = 0; }
+  //! Hades: ... the last picture drawn had them
   bool LutApplied() const { return m_renderer && dvbridge_render_lut_applied(m_renderer); }
   //! Hades: ... a render with it failed on this GPU: the pictures are drawn without it until another one is set
   bool LutFailed() const { return m_renderer && dvbridge_render_lut_failed(m_renderer); }
@@ -882,7 +886,8 @@ private:
   //! another mapping maps it (destroyed before the upscaler and the 3D LUT that they may draw with)
   std::array<dvbridge_renderer*, 2> m_aside{};
   //! Hades: the 3D LUT of the display (SetLut()); the caller's
-  const dvbridge_lut* m_lut = nullptr;
+  dvbridge_lut_chain m_luts{};
+  uint64_t m_lutSignature = 0; //!< of m_luts (0: none)
   bool m_lutHalf{false}; //!< ... and the left half of the picture without it
   //! Hades: SetSharpness()
   float m_sharpness = 0.0f;

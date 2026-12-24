@@ -595,10 +595,10 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
   UseGamutAheadSetting();
   if (m_renderer)
     TimePasses(everyFrame);
-  // Hades: the 3D LUT of the display, where one is set (SetLut(); Low-Latency only)
+  // Hades: the last steps of the colour, where any is set (SetLuts(); Low-Latency only)
   if (m_renderer)
   {
-    dvbridge_render_set_lut(m_renderer, m_lut);
+    dvbridge_render_set_luts(m_renderer, &m_luts);
     dvbridge_render_set_lut_half(m_renderer, m_lutHalf);
   }
   // To measure on hardware what it saves, advancedsettings.xml can turn off the writing of the
@@ -2943,10 +2943,10 @@ bool CDVBridgeGLES::InitializeConversion(bool allowSoftware)
   m_renderer = dvbridge_renderer_create_hdr10(m_gl->gpu, m_log);
   if (m_renderer)
     TimePasses(everyFrame);
-  // Hades: the 3D LUT of the display, where one is set (SetLut())
+  // Hades: the last steps of the colour, where any is set (SetLuts())
   if (m_renderer)
   {
-    dvbridge_render_set_lut(m_renderer, m_lut);
+    dvbridge_render_set_luts(m_renderer, &m_luts);
     dvbridge_render_set_lut_half(m_renderer, m_lutHalf);
   }
   if (m_renderer)
@@ -3338,19 +3338,23 @@ void CDVBridgeGLES::DropAside()
   }
 }
 
-void CDVBridgeGLES::SetLut(const dvbridge_lut* lut, bool half)
+void CDVBridgeGLES::SetLuts(const dvbridge_lut_chain* chain, bool half)
 {
-  half = half && lut;
-  if (lut == m_lut && half == m_lutHalf)
+  // (by their values too: a step freed and another made may be at the same address)
+  const uint64_t signature = dvbridge_lut_chain_signature(chain);
+  half = half && signature != 0;
+  if (signature == m_lutSignature && half == m_lutHalf &&
+      (!signature || std::equal(std::begin(chain->part), std::end(chain->part), std::begin(m_luts.part))))
     return;
-  m_lut = lut;
+  m_luts = signature ? *chain : dvbridge_lut_chain{};
+  m_lutSignature = signature;
   m_lutHalf = half;
   if (m_renderer)
   {
-    dvbridge_render_set_lut(m_renderer, lut);
+    dvbridge_render_set_luts(m_renderer, &m_luts);
     dvbridge_render_set_lut_half(m_renderer, half);
   }
-  // a picture that is asked for again is drawn again, with it or without it
+  // a picture that is asked for again is drawn again, with them or without them
   m_convertSerial = 0;
 }
 
@@ -3579,7 +3583,8 @@ bool CDVBridgeGLES::ConversionOutputAdapted(const VideoPicture& picture,
     output.lightMetadata.MaxFALL = 0;
   }
   float xy[8];
-  if (dvbridge_hdr10_gamut_xy(mapping.gamut, xy))
+  // (Hades: or the display's own, as the user measured them)
+  if (dvbridge_hdr10_gamut_xy(mapping.gamut, xy) || dvbridge_hdr10_custom_xy(&mapping, xy))
   {
     const auto q = [](float v) { return av_make_q(static_cast<int>(std::lround(v * 50000)), 50000); };
     output.hasDisplayMetadata = true;
@@ -3634,7 +3639,7 @@ bool CDVBridgeGLES::ConversionOutput(const VideoPicture& picture,
                                       picture.doviMetadata.Size(), mapping))
       return picture.doviMetadata.Data() != nullptr;
     float xy[8];
-    if (dvbridge_hdr10_gamut_xy(mapping->gamut, xy))
+    if (dvbridge_hdr10_gamut_xy(mapping->gamut, xy) || dvbridge_hdr10_custom_xy(mapping, xy))
     {
       // in the units of the HDR10 metadata (0.00002), as the SEI carries them
       const auto q = [](float v) { return av_make_q(static_cast<int>(std::lround(v * 50000)), 50000); };

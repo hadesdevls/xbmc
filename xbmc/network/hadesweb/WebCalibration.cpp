@@ -288,6 +288,8 @@ const char* ReasonId(Reason why)
       return "gpu";
     case Reason::LOADING:
       return "loading";
+    case Reason::IN_HDR:
+      return "inhdr";
     case Reason::NONE:
       break;
   }

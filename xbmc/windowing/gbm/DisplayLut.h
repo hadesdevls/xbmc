@@ -73,6 +73,7 @@ enum class Output
   KODI_SDR, //!< an SDR picture drawn by Kodi's own renderer (an SDR video; HDR tone mapped to SDR by its shaders)
   KODI_HDR, //!< HDR that Kodi's own renderer passes through to the display, which maps it
   PRIME, //!< a video of the DRM PRIME decoder (a plane of the display, or its own renderer: no pass for a LUT)
+  SDR_IN_HDR, //!< an SDR picture that goes out inside HDR10 or Dolby Vision: not the SDR that the display was adjusted for
 };
 
 //! Why a LUT is not applied (NONE: it is, or there is nothing to say)
@@ -90,6 +91,7 @@ enum class Reason
   //! Hades: its file is being read off the render thread (DisplayLutLoader.h), or Kodi's renderer is putting its table
   //! on the GPU: the picture goes without it until it is ready (nothing is said on screen)
   LOADING,
+  IN_HDR, //!< an SDR picture that goes out inside HDR (Output::SDR_IN_HDR)
 };
 
 //! The kind of LUT that an output takes, and whether the bridge draws it at all
@@ -118,6 +120,8 @@ inline Take TakeOf(Output output)
       return {false, Kind::HDR, Reason::DISPLAY_MAPS};
     case Output::PRIME:
       return {false, Kind::SDR, Reason::PRIME_DECODER};
+    case Output::SDR_IN_HDR:
+      return {false, Kind::SDR, Reason::IN_HDR};
     case Output::NONE:
     default:
       return {false, Kind::SDR, Reason::NONE};
@@ -332,13 +336,13 @@ inline std::string PathFor(const CDisplayLutMemory& memory,
 //! first and last characters, with "..." between them (the whole path is in kodi.log)
 constexpr size_t LINE_NAME = 32;
 
-//! A name of at most LINE_NAME bytes: a longer one cut in the middle, between whole UTF-8 characters
-inline std::string ShortName(const std::string& name)
+//! A name of at most so many bytes: a longer one cut in the middle, between whole UTF-8 characters
+inline std::string ShortName(const std::string& name, size_t most = LINE_NAME)
 {
-  if (name.size() <= LINE_NAME)
+  if (name.size() <= most)
     return name;
   const auto lead = [&name](size_t at) { return at >= name.size() || (name[at] & 0xC0) != 0x80; };
-  size_t head = (LINE_NAME - 3) / 2, tail = name.size() - (LINE_NAME - 3 - head);
+  size_t head = (most - 3) / 2, tail = name.size() - (most - 3 - head);
   while (head > 0 && !lead(head))
     --head;
   while (tail < name.size() && !lead(tail))
@@ -349,12 +353,14 @@ inline std::string ShortName(const std::string& name)
 //! What the player information says of the LUT, in one line: the name of its file where it is applied, why it is not
 //! where it is not (the caller gives the words of a reason, Estuary's; the file is in kodi.log); empty where nothing is
 //! to be said (off, or no LUT of the kind for this display)
-inline std::string Line(const std::string& path, Reason why, const std::string& words)
+//! \param besides (3.0) a word for what else corrects the display, set by hand, after the name of a file that is applied
+//!        (the name is shorter then: the same line)
+inline std::string Line(const std::string& path, Reason why, const std::string& words, const std::string& besides = "")
 {
   if (path.empty() || why == Reason::NONE || why == Reason::OFF)
     return {};
   if (why == Reason::APPLIED)
-    return ShortName(FileName(path));
+    return besides.empty() ? ShortName(FileName(path)) : ShortName(FileName(path), LINE_NAME - 10) + " + " + besides;
   return words;
 }
 

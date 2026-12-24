@@ -157,7 +157,7 @@ void ConvolutionFilterShader::OnCompiledAndLinked()
   }
   // Hades: the 3D LUT of the display, where this shader applies it
   if (m_lut3d)
-    CLut3dGLES::Locate(ProgramHandle(), m_lut3dHandles);
+    m_lut3d->Locate(ProgramHandle(), m_lut3dHandles);
 
   CConvolutionKernel kernel(m_method, 256);
 

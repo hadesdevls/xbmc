@@ -101,16 +101,24 @@ bool CShader::InsertSource(const std::string& filename, const std::string& loc)
   }
   getline(file, temp, '\0');
 
-  size_t locPos = m_source.find(loc);
+  if (!InsertText(temp, loc))
+    return false;
+
+  m_filenames.append(" " + filename);
+
+  return true;
+}
+
+bool CShader::InsertText(const std::string& text, const std::string& loc)
+{
+  const size_t locPos = m_source.find(loc);
   if (locPos == std::string::npos)
   {
     CLog::Log(LOGERROR, "CShader::InsertSource - could not find location {}", loc);
     return false;
   }
 
-  m_source.insert(locPos, temp);
-
-  m_filenames.append(" " + filename);
+  m_source.insert(locPos, text);
 
   return true;
 }

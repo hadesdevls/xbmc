@@ -61,6 +61,7 @@ extern "C"
 {
 #include "dvbridge_lut.h"
 #include "dvbridge_lut_atlas.h"
+#include "dvbridge_lut_glsl.h"
 }
 #endif
 
@@ -1962,54 +1963,12 @@ int CLinuxRendererGLES::RenderUpscaled(int idx)
 
 // Hades: the 3D LUT of the display for the pictures that this renderer draws itself (windowing/gbm/DisplayLut.h,
 // VideoShaders/Lut3dGLES.h)
-void CLinuxRendererGLES::Lut3dTake()
+bool CLinuxRendererGLES::Lut3dTable(const dvbridge_lut* lut, std::string& why)
 {
-  m_lut3dTaken = false;
-  m_lut3dRefused = false;
-  auto* window =
-      dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
-  // a picture drawn elsewhere than into the window (a capture: a screenshot, a measure of the picture) takes no LUT,
-  // as the bridges draw none there (they draw into the window alone), and nothing is said of it
-  GLint target = 0;
-  glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &target);
-  // (the window: the framebuffer that stands for it, KODI::RENDERING::OutputFramebuffer())
-  // (Hades: nor does an SDR picture that goes out in HDR10: the LUT for SDR is of the SDR of the display)
-  if (!window || m_sdrAsHdr10 || target != static_cast<GLint>(KODI::RENDERING::OutputFramebuffer()))
-  {
-    m_lut3d.SetSignal(!m_fullRange, false);
-    return;
-  }
-  m_lut3dTaken = true;
-  // what the picture goes out as: HDR passed through to the display, which maps it (none); anything else that this
-  // renderer draws goes out as SDR (an SDR video, HDR tone mapped by Kodi's shaders, HLG drawn as SDR), in the
-  // primaries that the shaders draw it in (BT.709, or the BT.2020 or wider container of an SDR output)
-  namespace LUT = KODI::WINDOWING::GBM::DISPLAY_LUT;
-  LUT::Gamut gamut = LUT::GAMUT_BT709;
-  switch (DrawnPrimaries())
-  {
-    case AVCOL_PRI_BT2020:
-      gamut = LUT::GAMUT_BT2020;
-      break;
-    case AVCOL_PRI_SMPTE432:
-      gamut = LUT::GAMUT_P3_D65;
-      break;
-    default:
-      break;
-  }
-  const dvbridge_lut* lut =
-      window->LutFor(m_passthroughHDR ? LUT::Output::KODI_HDR : LUT::Output::KODI_SDR, gamut);
-  // (one that this GPU did not take is not tried again until another one is chosen: drawn without it, and said)
-  if (lut && lut == m_lut3dFailedOf && lut->pl.signature == m_lut3dFailedSig)
-  {
-    m_lut3dRefused = true;
-    lut = nullptr;
-  }
-  // its table on the GPU, once for each LUT, a part in each frame (LUT_PART_BYTES at most) and straight from the LUT
+  // once for each LUT, a part in each frame (LUT_PART_BYTES at most) and straight from the LUT
   // (no copy of it is made): the pictures go without it until all of it is there, and the player information says it
   // is loading
-  m_lut3dPending = false;
-  std::string why;
-  if (lut && !(m_lut3d.Started() && lut == m_lut3dOf && lut->pl.signature == m_lut3dSig))
+  if (!(m_lut3d.Started() && lut == m_lut3dOf && lut->pl.signature == m_lut3dSig))
   {
     m_lut3d.Release();
     m_lut3dOf = nullptr;
@@ -2041,7 +2000,7 @@ void CLinuxRendererGLES::Lut3dTake()
       m_lut3dMs = 0;
     }
   }
-  if (lut && m_lut3d.Started() && !m_lut3d.Valid())
+  if (m_lut3d.Started() && !m_lut3d.Valid())
   {
     // the next slices of blue, each straight from the LUT
     const auto start = std::chrono::steady_clock::now();
@@ -2078,7 +2037,62 @@ void CLinuxRendererGLES::Lut3dTake()
     else if (m_lut3d.Started())
       m_lut3dPending = true;
   }
-  if (lut && !m_lut3d.Started())
+  return m_lut3d.Started();
+}
+
+void CLinuxRendererGLES::Lut3dTake()
+{
+  m_lut3dTaken = false;
+  m_lut3dRefused = false;
+  auto* window =
+      dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  // a picture drawn elsewhere than into the window (a capture: a screenshot, a measure of the picture) takes no LUT,
+  // as the bridges draw none there (they draw into the window alone), and nothing is said of it
+  GLint target = 0;
+  glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &target);
+  // (the window: the framebuffer that stands for it, KODI::RENDERING::OutputFramebuffer())
+  // (Hades: an SDR picture that goes out inside HDR10 or Dolby Vision is drawn into the framebuffer that is converted
+  // into it, and takes only the colour that the user gives the film: the rest is of the SDR of the display)
+  const bool inHdr = m_sdrAsHdr10 || m_sdrInMenus;
+  if (!window || (target != static_cast<GLint>(KODI::RENDERING::OutputFramebuffer()) &&
+                  !(inHdr && window->SdrPictureInHdr())))
+  {
+    m_lut3d.SetSignal(!m_fullRange, false);
+    return;
+  }
+  m_lut3dTaken = true;
+  // what the picture goes out as: HDR passed through to the display, which maps it (none); anything else that this
+  // renderer draws goes out as SDR (an SDR video, HDR tone mapped by Kodi's shaders, HLG drawn as SDR), in the
+  // primaries that the shaders draw it in (BT.709, or the BT.2020 or wider container of an SDR output)
+  namespace LUT = KODI::WINDOWING::GBM::DISPLAY_LUT;
+  LUT::Gamut gamut = LUT::GAMUT_BT709;
+  switch (DrawnPrimaries())
+  {
+    case AVCOL_PRI_BT2020:
+      gamut = LUT::GAMUT_BT2020;
+      break;
+    case AVCOL_PRI_SMPTE432:
+      gamut = LUT::GAMUT_P3_D65;
+      break;
+    default:
+      break;
+  }
+  const dvbridge_lut_chain* steps = window->LutFor(inHdr              ? LUT::Output::SDR_IN_HDR
+                                                   : m_passthroughHDR ? LUT::Output::KODI_HDR
+                                                                      : LUT::Output::KODI_SDR,
+                                                   gamut, m_iYUVRenderBuffer >= 0 ? m_buffers[m_iYUVRenderBuffer].doviVideo : 0);
+  dvbridge_lut_chain now = steps ? *steps : dvbridge_lut_chain{};
+  // the 3D LUT of the display, where there is one of a table or a curve, by its own shader; the rest by the others
+  const dvbridge_lut* lut = dvbridge_lut_glsl_plain_file(&now) ? now.part[DVBRIDGE_LUT_PART_FILE] : nullptr;
+  // (one that this GPU did not take is not tried again until another one is chosen: drawn without it, and said)
+  if (lut && lut == m_lut3dFailedOf && lut->pl.signature == m_lut3dFailedSig)
+  {
+    m_lut3dRefused = true;
+    lut = nullptr;
+  }
+  m_lut3dPending = false;
+  std::string why;
+  if (lut && !Lut3dTable(lut, why))
   {
     CLog::Log(LOGWARNING, "3D LUT: Kodi's renderer cannot apply it: {}; the pictures are drawn without it", why);
     m_lut3dFailedOf = lut;
@@ -2088,10 +2102,42 @@ void CLinuxRendererGLES::Lut3dTake()
     m_lut3dSig = 0;
     lut = nullptr;
   }
-  const bool want = lut != nullptr && m_lut3d.Valid();
-  // (Hades: and with its 1D LUT where it has one: a LUT that takes the place of another in one frame changes the
-  // shaders where one has a 1D LUT and the other none)
-  const bool curve = want && m_lut3d.HasCurve();
+  if (!lut && m_lut3d.Started())
+  {
+    m_lut3d.Release();
+    m_lut3dOf = nullptr;
+    m_lut3dSig = 0;
+  }
+  // (until all of its table is there, the rest goes without it)
+  if (dvbridge_lut_glsl_plain_file(&now) && !(lut && m_lut3d.Valid()))
+    now.part[DVBRIDGE_LUT_PART_FILE] = nullptr;
+  GLint maxSize = 0;
+  glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxSize);
+  if (const uint64_t signature = dvbridge_lut_chain_signature(&now);
+      signature && signature == m_lut3dFailedShape)
+  {
+    m_lut3dRefused = true;
+    now = {};
+  }
+  if (!m_lut3d.TakeSteps(&now, maxSize, LUT_PART_BYTES, why))
+  {
+    CLog::Log(LOGWARNING, "Picture by hand: Kodi's renderer cannot apply it: {}; the pictures are drawn without it", why);
+    m_lut3dFailedShape = dvbridge_lut_chain_signature(&now);
+    m_lut3dRefused = true;
+    now = {};
+  }
+  m_lut3dSteps = dvbridge_lut_chain_signature(&now);
+  m_lut3dPending = m_lut3dPending || m_lut3d.StepsPending();
+  // (a shader that this GPU did not make is not tried again with other values of the same steps)
+  uint64_t shape = m_lut3d.Shape();
+  if (shape && shape == m_lut3dFailedShape)
+  {
+    m_lut3dRefused = true;
+    shape = 0;
+  }
+  // (Hades: made again for each shape: a LUT that takes the place of another in one frame changes the shaders where one
+  // has a 1D LUT and the other none)
+  const bool want = shape != 0;
   // Hades: a picture that the LUT changes is dithered where it goes into a window of 8 bits, as the bridge's copy
   // dithers the pictures it maps (dvbridge_gl_pack.c): its values fall between the codes of the window, and rounded a
   // slow gradient through a calibration is up to 0.38 of a code off over a block of 16 pixels, in bands (dithered:
@@ -2105,18 +2151,12 @@ void CLinuxRendererGLES::Lut3dTake()
     glGetIntegerv(GL_RED_BITS, &redBits);
     lutDither = redBits == 8 && LutDitherTexture();
   }
-  if (!lut && m_lut3d.Started())
-  {
-    m_lut3d.Release();
-    m_lut3dOf = nullptr;
-    m_lut3dSig = 0;
-  }
   // the shaders made again with it or without it where it comes or goes (the setting, the LUT of another display, the
   // video going out as HDR), the scaler of a second pass too: once, as for a change of the scaling method
-  if (want != m_lut3dShaders || curve != m_lut3dCurveShaders || lutDither != m_lutDither)
+  if (want != m_lut3dShaders || shape != m_lut3dShape || lutDither != m_lutDither)
   {
     m_lut3dShaders = want;
-    m_lut3dCurveShaders = curve;
+    m_lut3dShape = shape;
     m_lutDither = lutDither;
     m_reloadShaders = true;
     m_scalingMethodGui = VS_SCALINGMETHOD_MAX;
@@ -2137,7 +2177,7 @@ void CLinuxRendererGLES::Lut3dDrawn()
   // the shader that wrote the picture to the window: the scaler of a second pass, or the YUV shader of the picture
   // or of its field
   bool applied = false;
-  if (m_lut3dShaders && m_lut3d.Valid())
+  if (m_lut3dShaders && m_lut3d.Shape() != 0)
   {
     if (m_renderQuality == RQ_MULTIPASS)
       applied = m_pVideoFilterShader && m_pVideoFilterShader->HasLut3d();
@@ -2552,16 +2592,25 @@ bool CLinuxRendererGLES::LutDitherTexture()
 
 const CLut3dGLES* CLinuxRendererGLES::Lut3dShaders() const
 {
-  return m_lut3dShaders && m_lut3d.Valid() ? &m_lut3d : nullptr;
+  return m_lut3dShaders && m_lut3d.Shape() != 0 ? &m_lut3d : nullptr;
 }
 
 void CLinuxRendererGLES::Lut3dShaderFailed(const char* which)
 {
   // once for each LUT: drawn without it from the next picture on, until another one is chosen (Lut3dTake())
-  if (m_lut3dFailedOf == m_lut3dOf && m_lut3dFailedSig == m_lut3dSig)
+  // (Hades: with other steps besides it, all of them: another value of one is the same shader)
+  if (m_lut3dShape > 2)
+  {
+    if (std::exchange(m_lut3dFailedShape, m_lut3dShape) == m_lut3dShape)
+      return;
+  }
+  else if (m_lut3dFailedOf == m_lut3dOf && m_lut3dFailedSig == m_lut3dSig)
     return;
-  m_lut3dFailedOf = m_lut3dOf;
-  m_lut3dFailedSig = m_lut3dSig;
+  else
+  {
+    m_lut3dFailedOf = m_lut3dOf;
+    m_lut3dFailedSig = m_lut3dSig;
+  }
   CLog::Log(LOGWARNING,
             "3D LUT: {} could not be made with it on this GPU (the log of the shader is above): the pictures are "
             "drawn without it",
@@ -3763,7 +3812,8 @@ void CLinuxRendererGLES::UnInit()
   // Hades: the table of the 3D LUT let go (the shaders are made again when the renderer is validated again)
   m_lut3d.Release();
   m_lut3dShaders = false;
-  m_lut3dCurveShaders = false;
+  m_lut3d.ReleaseSteps();
+  m_lut3dShape = 0;
   m_lutDither = false;
   m_lut3dOf = nullptr;
   m_lut3dSig = 0;
@@ -4342,6 +4392,7 @@ bool CLinuxRendererGLES::RepeatKeyOf(int index, KODI::REPEAT::RepeatKey& key)
   key.inputs.Add(static_cast<int>(m_intermediateFormat)).Add(m_fbo.fbo.Texture());
 #ifdef HAVE_DVBRIDGE
   key.inputs.Add(m_lut3dOf).Add(m_lut3dSig).Add(m_lut3dShaders).Add(m_lut3d.Valid()).Add(m_lut3d.From());
+  key.inputs.Add(m_lut3d.Shape()).Add(m_lut3dSteps);
   // Hades: ... and what it has besides (PictureExtras.h)
   key.inputs.Add(m_bandsOn).Add(m_sharpTarget).Add(m_sharpTarget ? m_sharpness : 0.0f).Add(m_sharpLink).Add(m_stretch);
 #endif
@@ -5857,7 +5908,7 @@ bool CLinuxRendererGLES::CaptureVideoOwnSize(KODI::RENDERING::CAPTURE::CaptureRe
       m_pYUVProgShader->SetAlpha(1.0f);
       RenderSinglePass(index, FIELD_FULL);
 #ifdef HAVE_DVBRIDGE
-      m_lut3d.SetSignal(!m_fullRange, m_lut3dShaders && m_lut3d.Valid());
+      m_lut3d.SetSignal(!m_fullRange, m_lut3dShaders);
 #endif
       restoreRotatedCoords();
       glMatrixProject.PopLoad();

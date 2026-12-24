@@ -19,7 +19,8 @@ namespace KODI::WINDOWING::GBM
  * The display was told of the mapping when the video started: its peak, its gamut and whether it goes out
  * as HDR10 or SDR stay as they are until the renderer is configured again, whatever the settings say
  * meanwhile. Only what a picture profile can give changes while the video plays: the curve, the trims,
- * brighter than mastered with its shape, and the brightness and the highlights of a plain HDR10 picture.
+ * brighter than mastered with its shape, the brightness and the highlights of a plain HDR10 picture, and what the
+ * user sets by hand (PictureByHandKodi.h).
  *
  * \param inUse the mapping in use
  * \param read the same mapping, made again now
@@ -39,6 +40,19 @@ inline dvbridge_hdr10_mapping MappingWithProfile(const dvbridge_hdr10_mapping& i
   made.expand_held = read.expand_held;
   made.brightness = read.brightness;
   made.highlight_detail = read.highlight_detail;
+  // (3.0) the shape of the curve, and the display's own colours as the user measured them: with them, or the gamut that
+  // was in use without them
+  made.shape = read.shape;
+  if (made.target == DVBRIDGE_HDR10_TARGET_SDR)
+  {
+    made.sdr_own = read.sdr_own;
+    std::copy(std::begin(read.sdr_xy), std::end(read.sdr_xy), std::begin(made.sdr_xy));
+  }
+  else if (read.gamut == DVBRIDGE_HDR10_GAMUT_CUSTOM || inUse.gamut == DVBRIDGE_HDR10_GAMUT_CUSTOM)
+  {
+    made.gamut = read.gamut;
+    std::copy(std::begin(read.target_xy), std::end(read.target_xy), std::begin(made.target_xy));
+  }
   return dvbridge_hdr10_mapping_valid(&made) ? made : inUse;
 }
 

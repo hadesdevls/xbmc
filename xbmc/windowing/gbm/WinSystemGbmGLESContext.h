@@ -40,6 +40,7 @@
 #include "DVAhead.h"
 #include "DisplayLut.h"
 #include "DisplayLutLoader.h"
+#include "PictureByHandKodi.h"
 #include "DVConvertStep.h"
 #include "DVEngineSettings.h"
 #include "DVGuiLevel.h"
@@ -552,16 +553,26 @@ public:
   //! composed (any thread)
   bool ConversionComposesCCM() const;
   /*!
-   * \brief Hades: the 3D LUT of the display (DisplayLut.h, videoscreen.hadeslut3d*) for a picture that goes out as
-   *        output (render thread): the LUT of its kind chosen for the display in use, read from its file (once, and
-   *        again where the file or its range changes) and checked against what the picture goes out as; nullptr
-   *        where none is to be applied, and the reason kept for the player information and kodi.log (LutDrawn()).
+   * \brief Hades: the last steps of the colour of a picture that goes out as output (render thread), kept until it is
+   *        asked again: the 3D LUT of the display (DisplayLut.h, videoscreen.hadeslut3d*), of its kind and chosen for the
+   *        display in use, read from its file (once, and again where the file or its range changes) and checked against
+   *        what the picture goes out as; and (3.0) the rest of the picture by hand (PictureByHandKodi.h): the film's own
+   *        colour, the fine adjustment of the display and its greys. nullptr where none is to be applied, and the reason
+   *        kept for the player information and kodi.log (LutDrawn()).
    *        Asked by the bridges, by Kodi's own renderer (CLinuxRendererGLES) for what it draws into the window, and by
    *        the renderers of the DRM PRIME decoder, which apply none (Output::PRIME)
    * \param sdrOutput the gamut of an SDR output (the container of HDR mapped to SDR, or of Kodi's SDR in BT.2020;
    *        BT.709 for any other SDR)
+   * \param video the video that the picture is of (VideoPicture::doviVideo), for the values of its profile; 0: that of now
    */
-  const dvbridge_lut* LutFor(DISPLAY_LUT::Output output, DISPLAY_LUT::Gamut sdrOutput = DISPLAY_LUT::GAMUT_BT709);
+  const dvbridge_lut_chain* LutFor(DISPLAY_LUT::Output output,
+                                   DISPLAY_LUT::Gamut sdrOutput = DISPLAY_LUT::GAMUT_BT709,
+                                   unsigned int video = 0);
+  //! Hades (3.0): the adjustment of the display for SDR is the one of what goes out now (else, the one for HDR)
+  bool OutputTakesSdrAdjustment() const;
+  //! Hades: an SDR picture is being drawn into the framebuffer that is converted into HDR (HDR10, or Dolby Vision with
+  //! the menus)
+  bool SdrPictureInHdr() const { return m_dvMenusSdrBound; }
   //! Hades: whether the GPU lost its time (GL_GPU_DISJOINT_EXT) since this reader of GPU times last asked: the state
   //! is read once a frame and told to every reader (CGpuDisjoint), Kodi's renderer among them; render thread
   bool GpuDisjointLost(CGpuDisjoint::Reader& reader);
@@ -600,6 +611,14 @@ public:
     std::string detail; //!< OTHER_KIND, UNREADABLE, GPU_FAILED: why, in English
   };
   LutTold LutNow() const;
+  //! Hades (3.0): ... and what became of each part of the picture by hand (PictureByHand.h), in the order of BY_HAND::Part
+  //! (any thread); of a video that plays, or with none what is set
+  struct HandTold
+  {
+    BY_HAND::State state = BY_HAND::State::CENTRE;
+    std::string detail; //!< NOT_USABLE: why, in English
+  };
+  std::array<HandTold, BY_HAND::PARTS> HandNow() const;
   //! Hades: HDR10 mapped by its own scene, measured (videoscreen.hadeshdr10scenes,
   //! dvbridge_scene_map.h), as the setting was when the video started (any thread)
   bool SceneMappingWanted() const { return m_sceneWanted.load(std::memory_order_relaxed); }
@@ -615,6 +634,9 @@ public:
   //! Hades: ... and, as it is presented, its scene into plain.scene (render thread): nothing where
   //! nothing is measured yet, and the picture is mapped by its static metadata
   void SceneOf(const CDVBridgeGLES::Layer& layer, dvbridge_plain& plain);
+  //! Hades (3.0): the peak of an HDR10 film that the user typed (videoscreen.hadesfilmpeak), instead of the one that its
+  //! static metadata say, before SceneOf() (render thread); nothing where none is typed
+  void FilmPeakInto(unsigned int video, dvbridge_plain& plain);
   //! No renderer draws that way any more: what it took is given back (render thread)
   void EndDVConversion();
   //! It failed: not used again in this video (any thread). Hades: where the base layer of the stream
@@ -1401,7 +1423,7 @@ private:
     std::string path;
     int range = -1;
   };
-  LutAsked m_lutAsked[2];
+  LutAsked m_lutAsked[4]; //!< the 3D LUTs for SDR and for HDR, and the greys for each
   //! a file read and converted (the loader's thread): the table, or null and why; the bytes of the file go before it
   //! returns
   static std::shared_ptr<dvbridge_lut> ReadLutFile(const std::string& path, int range, std::string& why);
@@ -1414,10 +1436,39 @@ private:
     DISPLAY_LUT::Reason why = DISPLAY_LUT::Reason::NONE;
     std::string detail; //!< (OTHER_KIND, UNREADABLE: why, in English)
     std::chrono::steady_clock::time_point when;
-    const dvbridge_lut* table = nullptr; //!< APPLIED: the table given (the loader keeps it until LutFor() changes it)
   };
   mutable std::mutex m_lutLock; //!< m_lutNow: decided on the render thread, read by the player information
   LutDecision m_lutNow;
+  // Hades (3.0): the rest of the picture by hand (PictureByHandKodi.h) for the picture drawn last (with m_lutLock): what
+  // is asked for of it and what became of it
+  struct HandDecision
+  {
+    bool made = false;
+    DISPLAY_LUT::Output output = DISPLAY_LUT::Output::NONE;
+    bool fine = false; //!< the fine adjustment of the display is out of its centre
+    bool fineBad = false;
+    bool colour = false; //!< ... and the film's own colour
+    std::string greys;
+    DISPLAY_LUT::Reason greysWhy = DISPLAY_LUT::Reason::OFF;
+    std::string greysDetail;
+    BY_HAND::Facts facts; //!< what the state of each part comes from (all but the 3D LUT's and what is below)
+    std::array<std::string, BY_HAND::PARTS> why; //!< NOT_USABLE: why, in English
+    bool applied = false; //!< the last picture had the steps that LutFor() gave
+    bool failed = false; //!< ... or this GPU could not draw them
+  };
+  HandDecision m_handNow;
+  //! (the render thread's, and with no video any) the facts of what is decided, and why a part cannot be used
+  BY_HAND::Facts HandFacts(const LutDecision& file, const HandDecision& hand, bool mapped, unsigned int video) const;
+  std::string HandWhy(BY_HAND::Part part, const HandDecision& hand, unsigned int video) const;
+  // (the render thread's) the steps that LutFor() gave last, those of them that are worked out, and what they are of
+  dvbridge_lut_chain m_handChain{};
+  BY_HAND::CSteps m_handSteps;
+  unsigned int m_handSeen = 0;
+  unsigned int m_handVideo = 0;
+  dvbridge_hdr10_mapping m_handMapping{};
+  std::atomic<unsigned int> m_handChanges{1}; //!< PictureByHandChanged()
+  unsigned int m_handHdr10 = 0; //!< the video whose light is that of HDR10's static metadata (FilmPeakInto())
+  unsigned int m_handMeasured = 0; //!< ... and the one whose scenes are measured (SceneOf())
   std::atomic<int64_t> m_lutHalfUntil{0}; //!< ShowLutHalf(): the steady clock's
   std::string m_lutTold;
   std::set<std::string> m_lutNoticed;
@@ -1433,6 +1484,9 @@ private:
   //! the line of the player information (hades.video.lut): what the renderer of the video decided (nothing before it
   //! drew its first picture)
   std::string LutLine();
+  //! Hades (3.0): ... and the rest of what corrects the display by hand (hades.video.byhand): what is in use, or why none
+  //! of what is set is; nothing where nothing is set
+  std::string HandLine() const;
   //! what the conversion bridge draws now goes out as (m_dvConvertMapping), and the gamut of an SDR output of it
   DISPLAY_LUT::Output ConversionLutOutput() const;
   DISPLAY_LUT::Gamut ConversionSdrGamut() const;
@@ -1474,6 +1528,19 @@ private:
   uint64_t m_sceneEpoch = 0;
   std::deque<double> m_sceneSubmitted;
   double m_scenePts = DVD_NOPTS_VALUE;
+  // Hades (3.0): what the user set by hand of the film's peak and of the times of its scenes (render thread), read again
+  // where any of the picture by hand changed (m_handChanges) or the video is another one
+  struct FilmByHand
+  {
+    unsigned int changes = 0;
+    unsigned int video = 0;
+    KODI::WINDOWING::GBM::BY_HAND::Speeds speeds;
+    float peak = 0.0f;
+  };
+  const FilmByHand& FilmNow(unsigned int video);
+  FilmByHand m_film;
+  //! Hades (3.0): what a mapping has of the picture by hand, to kodi.log
+  static void HandTell(const char* what, const dvbridge_hdr10_mapping& mapping);
   dvbridge_scene_map m_sceneMap{};
   unsigned int m_sceneFrames = 0, m_sceneLate = 0;
   bool m_sceneTold = false;
@@ -1924,6 +1991,8 @@ public:
   //! Hades: a picture profile was chosen by hand for the video of now (DVBRIDGE::PictureProfileChanged(),
   //! any thread): what native output read of it when it started is read again with its next frame
   void DVProfileChanged();
+  //! Hades (3.0): a value of the picture by hand changed (CWinSystemGbm::OnSettingChanged(), any thread)
+  void PictureByHandChanged() override;
   //! Hades: how the picture of the video goes out now (DVBRIDGE::PictureProfileRoute())
   KODI::SETTINGS::PROFILES::COMPARE::Route PictureProfileRoute() const;
 
