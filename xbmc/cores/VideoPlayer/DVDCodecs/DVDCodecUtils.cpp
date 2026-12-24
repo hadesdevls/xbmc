@@ -37,12 +37,14 @@ double CDVDCodecUtils::NormalizeFrameduration(double frameduration, bool *match)
 {
   //if the duration is within 20 microseconds of a common duration, use that
   // clang-format off
-  constexpr std::array<double, 8> durations = {
+  constexpr std::array<double, 10> durations = {
     DVD_TIME_BASE * 1.001 / 24.0,
     DVD_TIME_BASE / 24.0,
     DVD_TIME_BASE / 25.0,
     DVD_TIME_BASE * 1.001 / 30.0,
     DVD_TIME_BASE / 30.0,
+    DVD_TIME_BASE * 1.001 / 48.0,
+    DVD_TIME_BASE / 48.0,
     DVD_TIME_BASE / 50.0,
     DVD_TIME_BASE * 1.001 / 60.0,
     DVD_TIME_BASE / 60.0

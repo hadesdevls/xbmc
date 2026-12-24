@@ -172,8 +172,12 @@ const TestSnapRate testSnapRates[] = {
   {23976, 1000, 23.976, false, 23976, 1000},
   // near-standard but not millisecond-quantised: not the muxer fingerprint
   {2497, 100, 25.0, false, 2497, 100},
-  // legitimate non-standard rates
+  // 48 and 48/1.001 (high frame rate films), quantised to 21 ms
+  {1000, 21, 48.0, true, 48, 1},
+  {1000, 21, 47.952, true, 48000, 1001},
+  {1000, 21, 47.619, false, 1000, 21},
   {48, 1, 48.0, false, 48, 1},
+  // legitimate non-standard rates
   {120, 1, 120.0, false, 120, 1},
   // whole-millisecond durations that map to no standard rate
   {1000, 41, 24.0, false, 1000, 41},
