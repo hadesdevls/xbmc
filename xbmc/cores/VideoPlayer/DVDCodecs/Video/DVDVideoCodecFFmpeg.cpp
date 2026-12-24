@@ -438,6 +438,9 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
       DVBRIDGE::GetOutputChoice(), hints.dovi.dv_profile, hints.dovi.dv_bl_signal_compatibility_id,
       !hints.doviMeasured && !hints.doviFromHdr10Plus);
   m_dvMeasured = hints.doviMeasured || m_dvMeasuredInPlace;
+  // Hades: ... an HLG one converted to PQ, only where the demuxer measured it so (a stream of HDR10 that
+  // says it too, or one whose own metadata are measured in place, never)
+  m_dvHlg = hints.doviFromHlg && hints.doviMeasured && !m_dvMeasuredInPlace;
   m_dvMeasuredPlaceholderTold = false;
   m_dvMeasuredPlaceholder.clear();
   if (m_dvMeasured)
@@ -513,7 +516,15 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
                                   "none, measured from the picture"
                                 : "",
               m_dvNativeOutput ? "" : " (not now: it is not sent natively, and plays as HDR10+)");
-  if (m_dvMeasured)
+  if (m_dvHlg)
+    CLog::Log(LOGINFO,
+              "DV: this is an HLG video sent as Dolby Vision profile 8.1 (HLG as Dolby Vision, "
+              "videoscreen.hadeshlgasdv): its picture is converted to PQ as the BT.2100 reference "
+              "display shows HLG (1000 cd/m2, system gamma 1.2) and its Dolby Vision metadata are "
+              "measured from that picture as it plays{}",
+              m_dvNativeOutput ? ""
+                               : " (not now: it is not sent natively, and plays as the HLG it is)");
+  else if (m_dvMeasured)
     CLog::Log(LOGINFO, "DV: its Dolby Vision metadata are measured from the picture as it plays{}{}",
               m_dvMeasuredInPlace ? ", in place of its own, as the user chose for this video (its "
                                     "RPU and its enhancement layer are left aside)"
@@ -966,6 +977,7 @@ void CDVDVideoCodecFFmpeg::Dispose()
   dvbridge_hdr10plus_scene_destroy(m_dvHdr10PlusScene);
   m_dvHdr10PlusScene = nullptr;
   m_dvMeasured = false;
+  m_dvHlg = false;
   m_dvMeasuredInPlace = false;
   m_dvMeasuredPlaceholder.clear();
 #endif
@@ -1459,7 +1471,18 @@ void CDVDVideoCodecFFmpeg::MakeHdr10PlusMetadata(VideoPicture* picture)
 // luminance of the mastering display there are none: the picture goes to the ordinary output.
 void CDVDVideoCodecFFmpeg::MakeMeasuredMetadata(VideoPicture* picture)
 {
-  if (m_dvMeasuredPlaceholder.empty() && picture->hasDisplayMetadata &&
+  // Hades: an HLG video has no mastering display to take the source range from: that of the BT.2100
+  // reference display, 1000 cd/m2, which its picture is made for
+  if (m_dvHlg && m_dvMeasuredPlaceholder.empty())
+  {
+    size_t size = 0;
+    AVDOVIMetadata* made = dvbridge_measured_placeholder_hlg(&size);
+    if (made)
+      m_dvMeasuredPlaceholder.assign(reinterpret_cast<const uint8_t*>(made),
+                                     reinterpret_cast<const uint8_t*>(made) + size);
+    av_free(made);
+  }
+  else if (m_dvMeasuredPlaceholder.empty() && picture->hasDisplayMetadata &&
       picture->displayMetadata.has_luminance)
   {
     size_t size = 0;
@@ -1487,6 +1510,17 @@ void CDVDVideoCodecFFmpeg::MakeMeasuredMetadata(VideoPicture* picture)
 
 void CDVDVideoCodecFFmpeg::CheckNativeDVPicture(VideoPicture* picture)
 {
+  // Hades: an HLG picture that is not to go out natively (no native output was had for the video) is
+  // the ordinary HLG picture it is: no Dolby Vision metadata, the HLG type (the output signals HLG
+  // from its transfer), as if the setting were off. The same where the metadata are missing, below.
+  if (m_dvHlg && picture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION && !m_dvNativeOutput)
+  {
+    picture->doviMetadata.Reset();
+    picture->doviMeasured = false;
+    picture->doviBaseTransfer = DVBRIDGE::BASE_LAYER_PQ;
+    picture->hdrType = StreamHdrType::HDR_TYPE_HLG;
+    return;
+  }
   if (!(m_dvNativeOutput || m_dvConvert) ||
       picture->hdrType != StreamHdrType::HDR_TYPE_DOLBYVISION)
     return;
@@ -1541,6 +1575,12 @@ void CDVDVideoCodecFFmpeg::CheckNativeDVPicture(VideoPicture* picture)
   picture->doviMetadata.Reset();
   picture->doviEnhancement.reset();
   picture->doviLayerNotDecoded = false;
+  // (Hades: an HLG picture is HLG again, as plain)
+  if (m_dvHlg)
+  {
+    picture->doviMeasured = false;
+    picture->doviBaseTransfer = DVBRIDGE::BASE_LAYER_PQ;
+  }
   if (picture->color_transfer == AVCOL_TRC_SMPTE2084)
     picture->hdrType = StreamHdrType::HDR_TYPE_HDR10;
   else if (picture->color_transfer == AVCOL_TRC_ARIB_STD_B67)
@@ -2605,8 +2645,10 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
   pVideoPicture->doviConvert = m_dvConvert;
   pVideoPicture->doviBaseIsPicture = DVBRIDGE::BaseLayerIsKnownPicture(
       m_hints.dovi.dv_profile, m_hints.dovi.dv_bl_signal_compatibility_id);
-  pVideoPicture->doviBaseTransfer = DVBRIDGE::BaseLayerTransferOf(
-      m_hints.dovi.dv_profile, m_hints.dovi.dv_bl_signal_compatibility_id);
+  pVideoPicture->doviBaseTransfer =
+      m_dvHlg ? DVBRIDGE::BASE_LAYER_HLG_TO_PQ
+              : DVBRIDGE::BaseLayerTransferOf(m_hints.dovi.dv_profile,
+                                              m_hints.dovi.dv_bl_signal_compatibility_id);
   pVideoPicture->doviBaseRefused = false;
   pVideoPicture->doviConvertSdr = m_dvConvertSdr;
   pVideoPicture->doviNoNative = m_dvNoNative;

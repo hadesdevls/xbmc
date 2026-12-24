@@ -78,6 +78,7 @@ void CDVDStreamInfo::Clear()
   doviELConfig = {};
   doviFromHdr10Plus = false;
   doviMeasured = false;
+  doviFromHlg = false;
 #endif
 
   channels   = 0;
@@ -174,7 +175,7 @@ bool CDVDStreamInfo::Equal(const CDVDStreamInfo& right, int compare)
     return false;
 #ifdef HAVE_DVBRIDGE
   if (doviFromHdr10Plus != right.doviFromHdr10Plus || doviMeasured != right.doviMeasured ||
-      doviHdr10PlusWins != right.doviHdr10PlusWins)
+      doviFromHlg != right.doviFromHlg || doviHdr10PlusWins != right.doviHdr10PlusWins)
     return false;
 #endif
 
@@ -266,6 +267,7 @@ void CDVDStreamInfo::Assign(const CDVDStreamInfo& right, bool withextradata)
   doviELConfig = withextradata ? right.doviELConfig : FFmpegExtraData{};
   doviFromHdr10Plus = right.doviFromHdr10Plus;
   doviMeasured = right.doviMeasured;
+  doviFromHlg = right.doviFromHlg;
   doviHdr10Plus = right.doviHdr10Plus;
   doviHdr10PlusWins = right.doviHdr10PlusWins;
 #endif
@@ -356,6 +358,7 @@ void CDVDStreamInfo::Assign(const CDemuxStream& right, bool withextradata)
     doviELConfig = withextradata ? stream->doviELConfig : FFmpegExtraData{};
     doviFromHdr10Plus = stream->doviFromHdr10Plus;
     doviMeasured = stream->doviMeasured;
+    doviFromHlg = stream->doviFromHlg;
     doviHdr10Plus = stream->doviHdr10Plus;
     doviHdr10PlusWins = stream->doviHdr10PlusWins;
 #endif

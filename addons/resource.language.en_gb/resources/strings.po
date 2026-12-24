@@ -27269,3 +27269,15 @@ msgstr ""
 msgctxt "#41140"
 msgid "(not used by Dolby Vision output)"
 msgstr ""
+
+#. Hades: setting label "videoscreen.hadeshlgasdv"
+#: system/settings/settings.xml
+msgctxt "#41150"
+msgid "HLG as Dolby Vision"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadeshlgasdv"
+#: system/settings/settings.xml
+msgctxt "#41151"
+msgid "For a display that takes Dolby Vision. An HLG video is sent as Dolby Vision instead of as HLG. Hades converts its picture to PQ as ITU-R BT.2100 says an HLG picture is shown on its reference display (1000 cd/m² and a system gamma of 1.2), and measures the peak, the average and the darkest level of each scene from that picture, as \"HDR10 as Dolby Vision, measured\" does. This changes the picture on purpose: the display maps it with its Dolby Vision processing instead of its HLG one, so brightness and contrast will not be those of its HLG mode, and the metadata are not the studio's (an HLG video has none). Use it for an output that cannot send HLG but can carry Dolby Vision, or to see how the display shows an HLG video in Dolby Vision. HDR10, HDR10+ and Dolby Vision videos are not affected, nor is an HLG video where Dolby Vision is not available. Off: HLG plays as HLG. Applies from the next video."
+msgstr ""

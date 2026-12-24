@@ -172,6 +172,11 @@ protected:
   //! Hades: HDR10 measured as Dolby Vision (CDVDStreamInfo::doviMeasured): the metadata that each
   //! picture carries until the window system measures it (dvbridge_measured_placeholder()), made once
   bool m_dvMeasured{false};
+  //! Hades: ... of an HLG stream (CDVDStreamInfo::doviFromHlg, HLG as Dolby Vision): its pictures go
+  //! to the bridge as HLG to be converted to PQ (VideoPicture::doviBaseTransfer), their metadata
+  //! are those of a source of 1000 cd/m2 (dvbridge_measured_placeholder_hlg()) until measured; where
+  //! native output is not had they are given back as the HLG pictures they are
+  bool m_dvHlg{false};
   //! Hades: ... in place of the stream's own Dolby Vision metadata, as the user chose for the video
   //! (DVBRIDGE::OutputChoice::MEASURED): its RPU and its enhancement layer are left aside
   bool m_dvMeasuredInPlace{false};
