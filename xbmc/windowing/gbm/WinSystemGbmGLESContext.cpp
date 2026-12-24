@@ -16857,6 +16857,9 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary)
 #ifdef HAVE_DVBRIDGE
   const unsigned int detailsVideo = publishing.values ? DVBRIDGE::VideoNumber() : 0;
 #endif
+  // Keep the reader record outside the page map. A page alone or a summary
+  // should not allocate or look up a key for it.
+  std::string readerPicture;
   // Every key is always set, empty when it does not apply or is not known; all of them once the
   // dialog closes.
   std::map<std::string, std::string> info{
@@ -16947,7 +16950,6 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary)
       {"hades.video.upscalerscope", ""},
       {"hades.video.scaling", ""},
       {"hades.video.tonemap", ""},
-      {"hades.video.picture", ""},
       {"hades.video.sdrwhite", ""},
       {"hades.video.sdrgamma", ""},
       {"hades.video.color", ""},
@@ -17710,7 +17712,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary)
       // Readers need the whole decision under one revision, including the
       // processing of this picture. A summary or a page alone needs no copy.
       if (checking && publishing.values)
-        info["hades.video.picture"] = PictureDetails(
+        readerPicture = PictureDetails(
             hdrType, info["hades.video.hdr10plus"] == "yes", profile, compat, dv("hades.dv.layers"),
             videoWidth, videoHeight, videoFps, processing, input.signal, modeHz, decision.get());
 #endif
@@ -17739,6 +17741,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary)
   {
     m_detailsHomeEpoch = detailsEpoch;
     m_playerInfoPublished.clear();
+    m_readerPicture.clear();
   }
   const bool summaryKept =
       m_playSummary.GetState() != KODI::UTILS::PLAYBACK_SUMMARY::State::NONE;
@@ -17758,6 +17761,13 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary)
       home->SetProperty(key, value);
       published = value;
     }
+  }
+  // A summary by itself leaves all detail fields alone. Clear the record
+  // once when the last reader leaves, even if the page stays open.
+  if ((!summary || publishing.values) && readerPicture != m_readerPicture)
+  {
+    home->SetProperty("hades.video.picture", readerPicture);
+    m_readerPicture = std::move(readerPicture);
   }
 #ifdef HAVE_DVBRIDGE
   if (publishing.values && m_playSummary.CanSample(detailsVideo) &&
