@@ -9,9 +9,9 @@
 #pragma once
 
 #include "AudioDecoder.h"
+#include "PendingJobs.h"
 #include "cores/AudioEngine/Interfaces/AE.h"
 #include "cores/IPlayer.h"
-#include "jobs/IJobCallback.h"
 #include "threads/CriticalSection.h"
 #include "threads/Thread.h"
 
@@ -24,7 +24,7 @@ class IAEStream;
 class CFileItem;
 class CProcessInfo;
 
-class PAPlayer : public IPlayer, public CThread, public IJobCallback
+class PAPlayer : public IPlayer, public CThread
 {
 friend class CQueueNextFileJob;
 public:
@@ -55,9 +55,6 @@ public:
   int GetAudioStreamCount() const override;
   int GetAudioStream() override;
   void SetAudioStream(int iStream) override;
-
-  // implementation of IJobCallback
-  void OnJobComplete(unsigned int jobID, bool success, CJob *job) override;
 
   struct
   {
@@ -143,8 +140,7 @@ private:
   mutable CCriticalSection m_streamsLock; /* lock for the stream list */
   StreamList          m_streams;             /* playing streams */
   StreamList          m_finishing;           /* finishing streams */
-  int m_jobCounter = 0;
-  CEvent              m_jobEvent;
+  PAPLAYER::CPendingJobs m_jobs; /* (Hades) the jobs given to the job manager */
   /* Hades: true while CloseFile() runs: a read of a decoder that waits for its source (a pipe of
      AirTunes, a network cache) ends, and an open or a stream that fails because of it does not
      advance the playlist */
