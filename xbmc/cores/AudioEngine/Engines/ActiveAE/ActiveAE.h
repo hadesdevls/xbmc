@@ -318,6 +318,11 @@ protected:
   void UnconfigureSink();
   void Dispose();
   void LoadSettings();
+  //! \brief The device to use for a configured one (CActiveAESink::FollowDisplay()), logged when
+  //! it changes.
+  std::string FollowDisplay(const std::string& device,
+                            const std::string& inUse,
+                            bool passthrough) const;
   void ValidateOutputDevices(bool saveChanges);
   void HandleDeviceCountChange(const std::string& driver, bool defaultDeviceChanged);
   bool NeedReconfigureBuffers();
