@@ -173,6 +173,13 @@ public:
    */
   //! the cache thread of CFileCache knows the turns (PlanTurn()): without it the cache keeps one zone
   void AllowTurns() { m_turnsAllowed = true; }
+  /*!
+   * Hades: a move of the source costs no request (a read of SMB or NFS says where it reads). Then a
+   * reader that waits has its zone filled at once, instead of after the one that is filled has some
+   * seconds ahead: after a jump of the user, every place starts empty and the reader waits in each,
+   * and those seconds, once for each place, were most of the wait (#51).
+   */
+  void FreeMoves(bool free) { m_freeMoves = free; }
   //! the bytes per second at which the stream is read (CFileCache's m_writeRate; 0: not known)
   void SetStreamRate(uint32_t rate) { m_streamRate = rate; }
   bool InTurns() const { return m_turns; }
@@ -198,6 +205,8 @@ public:
     bool back = false; // the zone written before the one written now: the source goes back to it
                        // without a new request (CCurlFile keeps the connection it left, where the
                        // host allows two)
+    bool worth = false; // where a move of the source is free (FreeMoves()): the zone written got
+                        // enough in this turn for the source to go to the one the reader waits in
   };
   struct STurnPlan
   {
@@ -305,6 +314,10 @@ protected:
   std::atomic<size_t> m_readSlot{0};
   size_t m_writeSlot = 0; // (the cache thread)
   size_t m_backSlot = MAX_ZONES; // (the cache thread) the zone written before it
+  bool m_freeMoves = false; // (FreeMoves())
+  // (the cache thread) the zone it filled at the last PlanTurn(), and where that turn began in it
+  size_t m_turnSlot = MAX_ZONES;
+  int64_t m_turnFrom = 0;
   CCriticalSection m_turnsLock;
   std::atomic<bool> m_turns{false};
   bool m_turnsAllowed = false;

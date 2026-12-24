@@ -70,6 +70,10 @@ constexpr double UNKNOWN_RATE = 1 << 20;
 constexpr double TURN_SHORT = 3.0;
 constexpr double TURN_SAFE = 6.0;
 constexpr double TURN_FULL = 30.0;
+// where a move of the source is free (FreeMoves()), what a zone gets at least before the source goes
+// to the one the reader waits in: a server with a hard disk moves its heads at each, some 15 ms, in
+// which a fast network sends less than that
+constexpr int64_t TURN_WORTH = 2 << 20;
 // how far past the end of its data a CCircularCache waits for the data at a seek (Seek())
 constexpr int64_t NEAR_END = 100000;
 // when the reader left a zone: never, for a zone that holds no place of the file it read
@@ -1104,8 +1108,9 @@ int64_t CDoubleCache::GetForwardSize()
 // (TURN_SHORT) once the zone filled is safe (TURN_SAFE): the source moves seldom, and a zone the
 // reader is about to need is not left short; but where the reader waits in the zone written before,
 // the source goes back to it at once, as without turns (CCurlFile still has the connection it left
-// there, where the host allows two: no new request). Then the shortest one of those under half of
-// their time (or short), or none until one is.
+// there, where the host allows two: no new request); and where a move is no request at all
+// (FreeMoves()), it goes to any zone the reader waits in, once the one filled got TURN_WORTH. Then
+// the shortest one of those under half of their time (or short), or none until one is.
 CDoubleCache::STurnPlan CDoubleCache::PlanTurns(const std::vector<STurnZone>& zones, int64_t chunk)
 {
   STurnPlan plan;
@@ -1157,7 +1162,7 @@ CDoubleCache::STurnPlan CDoubleCache::PlanTurns(const std::vector<STurnZone>& zo
   if (writing >= 0 && fillable[writing] && zones[writing].ahead < target[writing])
   {
     const int other = shortest([&](size_t i) { return static_cast<int>(i) != writing; });
-    if (other >= 0 && zones[other].waiting && zones[other].back)
+    if (other >= 0 && zones[other].waiting && (zones[other].back || zones[writing].worth))
       plan.fill = other;
     else
       plan.fill = other >= 0 && time[other] < TURN_SHORT && time[writing] >= TURN_SAFE ? other : writing;
@@ -1379,6 +1384,13 @@ CDoubleCache::STurn CDoubleCache::PlanTurn(size_t chunk, int64_t fileSize)
     zone->SetHold(hold);
   }
 
+  // where this turn began in the zone that is written (or where a seek of the reader left it)
+  if (m_turnSlot != m_writeSlot || zones[m_writeSlot].end < m_turnFrom)
+  {
+    m_turnSlot = m_writeSlot;
+    m_turnFrom = zones[m_writeSlot].end;
+  }
+
   std::vector<STurnZone> runs;
   std::vector<size_t> slots;
   const size_t reading = m_places[m_place].slot < MAX_ZONES ? zones[m_places[m_place].slot].run
@@ -1402,7 +1414,9 @@ CDoubleCache::STurn CDoubleCache::PlanTurn(size_t chunk, int64_t fileSize)
     z.writing = w == m_writeSlot;
     z.reading = w == reading;
     z.waiting = z.reading && m_readerWaits;
-    z.back = w == m_backSlot;
+    // (where a move is free, going back is one like any other: each has to be worth it)
+    z.back = !m_freeMoves && w == m_backSlot;
+    z.worth = m_freeMoves && z.writing && zones[w].end - m_turnFrom >= TURN_WORTH;
     runs.push_back(z);
     slots.push_back(w);
   }

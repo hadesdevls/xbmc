@@ -305,7 +305,11 @@ bool CFileCache::Open(const CURL& url)
   // Hades: the zones of a video read in several places by turns are filled by turns (Process())
   m_zones = dynamic_cast<CDoubleCache*>(m_pCache.get());
   if (m_zones)
+  {
     m_zones->AllowTurns();
+    // a read of SMB or NFS says where it reads: the source moves without a request
+    m_zones->FreeMoves(url.IsProtocol("smb") || url.IsProtocol("nfs"));
+  }
 
   m_readPos = 0;
   m_writePos = 0;
