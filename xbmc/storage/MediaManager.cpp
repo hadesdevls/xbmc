@@ -1320,6 +1320,9 @@ void CMediaManager::DiscArrived()
 {
   DiscGone();
 
+  if (IsAudio())
+    return; // It is read as it is, and never mounted
+
   uint64_t change{0};
   {
     std::unique_lock lock(m_discInfoSection);
@@ -1337,6 +1340,10 @@ void CMediaManager::DiscArrived()
             if (change != m_discChanges)
               return;
           }
+          // Kodi waits for its jobs to close
+          if (const auto jobManager{CServiceBroker::GetJobManager()};
+              !jobManager || !jobManager->IsRunning())
+            return;
           if (const auto mountPoints{GetDiscMountPoints(TranslateDevicePath(""))};
               !mountPoints.empty())
           {
