@@ -295,6 +295,38 @@ TEST(TestBlurayPip, PartsOfAFileOfItsOwn)
   EXPECT_EQ(SegmentsOf(playlist, apart, Clock::FILM).size(), 1u);
 }
 
+TEST(TestBlurayPip, WhereTheCommentaryIs)
+{
+  Playlist playlist{*Parse(Mpls())};
+  const auto spans{[&playlist](unsigned int video, unsigned int audio, bool own)
+                   {
+                     State state;
+                     state.playlist = std::make_shared<const Playlist>(playlist);
+                     state.choice.videoOn = video != 0;
+                     state.choice.audioOn = audio != 0;
+                     state.choice.video = video;
+                     state.choice.audio = audio;
+                     return SpansOf(state, own);
+                   }};
+  const Item& item{playlist.items[1]};
+  const int64_t from{static_cast<int64_t>(item.start)};
+  const Span all{from, from + item.out - item.in};
+  EXPECT_TRUE(SpansOf({}, true).empty());
+  EXPECT_TRUE(spans(0, 0, true).empty());
+  // with the film: the whole play item, and none of the one before it
+  EXPECT_EQ(spans(1, 0, false), std::vector<Span>{all});
+  // with a clock of its own: while it plays
+  EXPECT_EQ(spans(2, 0, true), std::vector<Span>{all});
+  EXPECT_TRUE(spans(2, 0, false).empty());
+  // in a file of its own that goes with the film: its parts
+  playlist.subPaths[1].type = SUB_PATH_SYNC_PIP;
+  std::vector<SubItem>& items{playlist.subPaths[1].items};
+  items = {{{"00005", "00006"}, 5000, 9000, 1, 90000 + 45000},
+           {{"00005", "00006"}, 9000, 9000 + 45000 * 9999, 1, 90000 + 45000 * 2}};
+  EXPECT_EQ(spans(2, 0, false),
+            (std::vector<Span>{{from + 45000, from + 45000 + 4000}, {from + 90000, all.to}}));
+}
+
 TEST(TestBlurayPip, SubtitlesOfTheWindow)
 {
   const auto playlist{Parse(Mpls())};
@@ -316,6 +348,7 @@ TEST(TestBlurayPip, SubtitlesOfTheWindow)
 TEST(TestBlurayPip, WhatCanBeTurnedOn)
 {
   State state;
+  EXPECT_EQ(state.TextWith(2, 0x1200), 0u);
   EXPECT_TRUE(state.OffersNow().empty());
   state.playlist = std::make_shared<const Playlist>(*Parse(Mpls()));
   EXPECT_TRUE(state.OffersNow().empty()); // nothing in the first play item
@@ -324,6 +357,12 @@ TEST(TestBlurayPip, WhatCanBeTurnedOn)
   EXPECT_EQ(state.playlist->items[1].video[1].audio, std::vector<uint8_t>{1});
   EXPECT_EQ(state.OffersNow(), (std::vector<Offer>{{1, 1}, {2, 1}}));
   EXPECT_EQ(state.ChosenNow(), 0u);
+  // with subtitles in the language of those of the film
+  const Stream& english{state.playlist->items[1].filmText.at(0)};
+  EXPECT_EQ(state.TextWith(2, english.pid), TextFor(state.playlist->items[1], 2, english.language));
+  EXPECT_NE(state.TextWith(2, english.pid), 0u);
+  EXPECT_EQ(state.TextWith(1, english.pid), 0u);
+  EXPECT_EQ(state.TextWith(2, -1), 0u);
   state.choice.video = 1;
   EXPECT_EQ(state.ChosenNow(), 0u);
   state.choice.videoOn = true;

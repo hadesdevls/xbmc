@@ -18,10 +18,12 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <vector>
 
 struct DemuxPacket;
 class CDemuxStream;
+class CDiscPipText;
 class CDiscPipWindow;
 class CDVDClock;
 class CDVDOverlayContainer;
@@ -35,7 +37,8 @@ class CTitleShift;
 
 /*!
  * \brief Hades: the picture-in-picture commentary of a Blu-ray: a window over the film
- *        (CDiscPipWindow) and a sound with that of the film (CDiscPipSound).
+ *        (CDiscPipWindow), a sound with that of the film (CDiscPipSound) and subtitles in the place
+ *        of the film's (CDiscPipText).
  *
  * It is made while the option is on (disc.secondaryvideo), when a playlist has such a commentary,
  * and each part of it is there while the disc has it on. The packets that it takes have the times
@@ -65,15 +68,18 @@ public:
   {
     double read; //!< the time of the last picture that was read; DVD_NOPTS_VALUE: none yet
     bool inSync; //!< it plays: it does not wait for what is to be read
-    int width; //!< of its picture
-    int height;
+    bool ownSubtitles; //!< the user has subtitles that are not of the disc: those are shown
+    const CDVDStreamInfo& video;
   };
 
   //! The playlist that plays and what the disc chose
   void Choose(const KODI::BLURAYPIP::State& state);
 
+  //! Whether a stream of the film's clip, by its PID, is of a commentary
+  bool Takes(int pid) const;
+
   /*!
-   * \brief A packet of a secondary stream, which is taken, chosen or not: one that is chosen later
+   * \brief A packet of such a stream, which is taken, chosen or not: one that is chosen later
    *        is there at once, and not when what the player has read ahead is over
    * \param packet with the times of the player's clock
    * \param titleShift the time of the title less that of the player, for this packet
@@ -110,6 +116,11 @@ private:
   bool IsChosen(const Kept& kept, StreamType type, int& lastPid) const;
   void GiveWindow(const Kept& kept);
   void GiveSound(const Kept& kept);
+  void GiveText(const Kept& kept);
+  //! \param other it is another one that is chosen
+  void UpdateText(bool other);
+  //! Tells where they are in the place of the film's
+  void PlaceText();
   void EndSound();
   bool SetWindowSpeed();
   void Tell(bool shown, bool heard);
@@ -140,6 +151,8 @@ private:
   bool HasFiles(KODI::BLURAYPIP::Clock clock) const;
   //! Whether a part of the commentary has a clock of its own
   bool IsOwn(StreamType type) const;
+  //! Whether there is one with a clock of its own that is not over
+  bool OwnPlays() const;
   //! What those with a clock of their own were given is void: they are read again from where it is.
   //! \param held the picture on the screen stays until then
   void OwnAgain(bool held);
@@ -155,10 +168,16 @@ private:
   KODI::BLURAYPIP::State m_state;
   std::unique_ptr<CDiscPipWindow> m_window;
   std::shared_ptr<CDiscPipSound> m_sound;
+  std::unique_ptr<CDiscPipText> m_text;
+  std::set<int> m_textPids; //!< of the subtitles that come with the film
+  std::shared_ptr<const CDVDStreamInfo> m_film;
+  bool m_ownSubtitles{false}; //!< Film::ownSubtitles
   std::map<int, Known> m_known; //!< by PID
   std::deque<Kept> m_kept; //!< as they were read, from a moment before now
   int m_videoPid{-1}; //!< of the last packet that the window was given
   int m_audioPid{-1};
+  int m_textPid{-1};
+  std::optional<bool> m_textOwn; //!< OwnPlays() when PlaceText() told where they are; none: not yet
   int m_speed;
   bool m_normal{true}; //!< that speed is one at which the film is heard, or a pause
   bool m_fell{false}; //!< the machine did not cope: no window until it is turned on again

@@ -47,6 +47,7 @@ struct OverlayPick
   double duration{0.0}; //!< how long it lasts
   bool on{false}; //!< SubtitleChoice::on
   double delay{0.0}; //!< SubtitleChoice::delay
+  bool pipText{false}; //!< those of a commentary, in the place of the film's
   uint64_t choice{0}; //!< SubtitleChoice::stamp
   uint64_t changes{0}; //!< CDVDOverlayContainer::Changes()
   uint64_t generation{0}; //!< CDVDOverlayContainer::Generation()
@@ -99,8 +100,23 @@ inline OverlayPick PickOverlays(CDVDOverlayContainer& container,
     if (OnScreenWith(container, *overlay, pts, duration, choice.delay))
       pick.candidates.push_back(overlay);
   }
+  // ... and its subtitles, which are shown in the place of the others while there is a commentary.
+  // Where subtitles are hidden, the forced ones are the film's
+  const VecOverlays* const pipText{
+      choice.on ? container.GetPipTextAt(OverlayMatchTime(pts, duration)) : nullptr};
+  pick.pipText = pipText != nullptr;
+  if (pipText)
+  {
+    for (const std::shared_ptr<CDVDOverlay>& overlay : *pipText)
+    {
+      if (OnScreenWith(container, *overlay, pts, duration, choice.delay))
+        pick.candidates.push_back(overlay);
+    }
+  }
   for (const std::shared_ptr<CDVDOverlay>& overlay : *container.GetOverlays())
   {
+    if (pipText && !overlay->IsDiscMenu())
+      continue;
     if (!pgsPlacements)
     {
       if (OnScreenWith(container, *overlay, pts, duration, choice.delay))
@@ -178,10 +194,14 @@ inline OverlayPick PickAgain(CDVDOverlayContainer& container,
 
   std::unique_lock lock(container);
   OverlayPick pick{PickOverlays(container, before.pts, before.duration, choice)};
-  if (pick.generation != before.generation || pick.delay != before.delay)
+  if (pick.generation != before.generation || pick.delay != before.delay ||
+      pick.pipText != before.pipText)
     return pick;
 
-  const VecOverlays& held{*container.GetOverlays()};
+  VecOverlays held{*container.GetOverlays()};
+  held.insert(held.end(), container.GetPip().begin(), container.GetPip().end());
+  if (const VecOverlays* const pipText{container.GetPipText()})
+    held.insert(held.end(), pipText->begin(), pipText->end());
   VecOverlays candidates;
   for (const std::shared_ptr<CDVDOverlay>& overlay : before.candidates)
   {

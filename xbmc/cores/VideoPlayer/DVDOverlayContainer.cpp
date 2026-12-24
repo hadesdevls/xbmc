@@ -16,6 +16,7 @@
 #include <cmath>
 #include <memory>
 #include <mutex>
+#include <utility>
 
 CDVDOverlayContainer::~CDVDOverlayContainer()
 {
@@ -57,6 +58,74 @@ void CDVDOverlayContainer::ProcessAndAddOverlayIfValid(const std::shared_ptr<CDV
   ++m_changes; // (Hades: Changes())
 }
 
+void CDVDOverlayContainer::ShowPipText(bool on)
+{
+  std::unique_lock lock(*this);
+  if (on == (m_pipText != nullptr))
+    return;
+  m_pipText = on ? std::make_unique<CDVDOverlayContainer>() : nullptr;
+  m_pipTextParts.reset();
+  NewGeneration();
+}
+
+void CDVDOverlayContainer::SetPipTextParts(std::vector<std::pair<double, double>> parts)
+{
+  std::unique_lock lock(*this);
+  if (!m_pipText || m_pipTextParts == parts)
+    return;
+  m_pipTextParts = std::move(parts);
+  NewGeneration();
+}
+
+const VecOverlays* CDVDOverlayContainer::GetPipTextAt(double pts) const
+{
+  const double title{pts + m_titleShift};
+  if (m_pipText && m_pipTextParts && !std::isnan(title) &&
+      std::ranges::none_of(*m_pipTextParts, [title](const auto& part)
+                           { return title >= part.first && title < part.second; }))
+    return nullptr;
+  return GetPipText();
+}
+
+void CDVDOverlayContainer::AddPipText(const std::shared_ptr<CDVDOverlay>& overlay)
+{
+  std::unique_lock lock(*this);
+  if (!m_pipText)
+    return;
+  m_pipText->ProcessAndAddOverlayIfValid(overlay);
+  ++m_changes;
+}
+
+void CDVDOverlayContainer::FlushPipText()
+{
+  std::unique_lock lock(*this);
+  if (!m_pipText || m_pipText->GetSize() == 0)
+    return;
+  m_pipText->Clear();
+  NewGeneration();
+}
+
+void CDVDOverlayContainer::HoldPipText(double pts)
+{
+  std::unique_lock lock(*this);
+  if (!m_pipText || m_pipText->GetSize() == 0)
+    return;
+  VecOverlays& held{*m_pipText->GetOverlays()};
+  std::erase_if(held,
+                [pts](const auto& overlay)
+                {
+                  return overlay->iPTSStartTime > pts ||
+                         (overlay->iPTSStopTime != 0 && overlay->iPTSStopTime <= pts);
+                });
+  // (the player's clock may go back: they are on the screen wherever that goes)
+  for (const auto& overlay : held)
+  {
+    overlay->iPTSStartTime = std::numeric_limits<double>::lowest();
+    overlay->iPTSStopTime = 0;
+  }
+  NewGeneration();
+}
+
 VecOverlays* CDVDOverlayContainer::GetOverlays()
 {
   return &m_overlays;
@@ -72,6 +141,8 @@ VecOverlays::iterator CDVDOverlayContainer::Remove(VecOverlays::iterator itOverl
 void CDVDOverlayContainer::CleanUp(double pts)
 {
   std::unique_lock lock(*this);
+  if (m_pipText) // (Hades)
+    m_pipText->CleanUp(pts);
 
   auto it = m_overlays.begin();
   while (it != m_overlays.end())
@@ -161,6 +232,8 @@ void CDVDOverlayContainer::Clear()
   std::unique_lock lock(*this);
   m_overlays.clear();
   m_pip.clear(); // (Hades)
+  if (m_pipText)
+    m_pipText->Clear();
   NewGeneration(); // (Hades)
 }
 

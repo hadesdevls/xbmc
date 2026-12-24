@@ -815,6 +815,9 @@ void CDVDInputStreamBluray::TellUserChoice()
                 told > 0    ? ""
                 : told == 0 ? " (the disc had it already, or does not let it be changed now)"
                             : " (libbluray did not take it)");
+      // the commentary that plays has them in the same language; where it does not, the film's
+      if (m_pipWanted && m_userPgVisible && m_pip.ChosenNow() != 0)
+        TellPipText(m_pip.TextWith(m_pip.choice.video, pid));
     }
     else
       CLog::Log(LOGINFO,
@@ -1176,6 +1179,8 @@ void CDVDInputStreamBluray::ProcessEvent() {
   case BD_EVENT_SECONDARY_VIDEO:
   case BD_EVENT_SECONDARY_VIDEO_SIZE:
   case BD_EVENT_SECONDARY_VIDEO_STREAM:
+  case BD_EVENT_PIP_PG_TEXTST:
+  case BD_EVENT_PIP_PG_TEXTST_STREAM:
 #if defined(BLURAY_GAIN_OVERALL) // (Hades: of its libbluray)
   case BD_EVENT_SECONDARY_VIDEO_CLIP_POSITION:
   case BD_EVENT_SECONDARY_VIDEO_CLIP_SIZE:
@@ -2543,6 +2548,12 @@ void CDVDInputStreamBluray::UpdatePip(const BD_EVENT& event)
     case BD_EVENT_SECONDARY_AUDIO_STREAM:
       choice.audio = event.param;
       break;
+    case BD_EVENT_PIP_PG_TEXTST:
+      choice.textOn = event.param != 0;
+      break;
+    case BD_EVENT_PIP_PG_TEXTST_STREAM:
+      choice.text = event.param;
+      break;
 #if defined(BLURAY_GAIN_OVERALL)
     case BD_EVENT_SECONDARY_VIDEO_CLIP_POSITION:
       // (the size comes next, and with it they are in use)
@@ -2590,7 +2601,16 @@ void CDVDInputStreamBluray::UpdatePip(const BD_EVENT& event)
   TellPip();
 }
 
-CDVDInputStreamBluray::Commentary CDVDInputStreamBluray::NextCommentary()
+void CDVDInputStreamBluray::TellPipText(unsigned int text)
+{
+#if defined(BLURAY_GAIN_OVERALL)
+  if (text != 0 || m_pip.choice.textOn)
+    bd_select_stream(m_bd, BLURAY_PIP_PG_TEXTST_STREAM, text != 0 ? text : m_pip.choice.text,
+                     text != 0 ? 1 : 0);
+#endif
+}
+
+CDVDInputStreamBluray::Commentary CDVDInputStreamBluray::NextCommentary(int subtitles)
 {
 #if defined(BLURAY_GAIN_OVERALL)
   if (!m_bd)
@@ -2608,6 +2628,8 @@ CDVDInputStreamBluray::Commentary CDVDInputStreamBluray::NextCommentary()
       on ? offers[next - 1] : KODI::BLURAYPIP::Offer{m_pip.choice.video, m_pip.choice.audio}};
   const bool video{on ? offer.video != 0 : m_pip.choice.videoOn};
   const bool audio{on ? offer.audio != 0 : m_pip.choice.audioOn};
+  // with subtitles, in the language of those that are shown
+  const unsigned int text{on ? m_pip.TextWith(offer.video, subtitles) : 0};
 
   // (the register is written as a menu of the disc does, and comes back in the events)
   int told{0};
@@ -2622,6 +2644,8 @@ CDVDInputStreamBluray::Commentary CDVDInputStreamBluray::NextCommentary()
             told > 0 ? "the disc is told" : "the disc does not let it be changed now");
   if (told <= 0)
     return Commentary::REFUSED;
+  // (where the disc does not let these be changed, the commentary is without them)
+  TellPipText(text);
   TakeUserInputEvents();
   return Commentary::CHANGED;
 #else

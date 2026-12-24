@@ -16,6 +16,8 @@
 #include <limits>
 #include <memory>
 #include <optional>
+#include <utility>
+#include <vector>
 
 class CDVDInputStreamNavigator;
 class CDVDDemuxSPU;
@@ -52,6 +54,22 @@ public:
   void ClearPip();
   //! The one at pts stays until the next one that is added, and the others go
   void HoldPip(double pts);
+
+  /*!
+   * \brief Hades: ... and its subtitles (CDiscPipText). While they are on, a picture shows them and
+   *        not those that this has, which go on as they were; the menus of the disc are always shown
+   */
+  void ShowPipText(bool on);
+  //! Where in the title (from, to) those are; until this is told, everywhere
+  void SetPipTextParts(std::vector<std::pair<double, double>> parts);
+  void AddPipText(const std::shared_ptr<CDVDOverlay>& overlay);
+  void FlushPipText();
+  //! Those at pts stay until the next ones that are added, and the others go
+  void HoldPipText(double pts);
+  //! nullptr while they are not on
+  const VecOverlays* GetPipText() const { return m_pipText ? m_pipText->GetOverlays() : nullptr; }
+  //! ... and, at a time of the player's clock, where there is none
+  const VecOverlays* GetPipTextAt(double pts) const;
   bool ContainsOverlayType(DVDOverlayType type);
 
   void Clear(); // clear the fifo and delete all overlays
@@ -127,6 +145,8 @@ private:
 
   VecOverlays m_overlays;
   VecOverlays m_pip; //!< Hades: AddPip()
+  std::unique_ptr<CDVDOverlayContainer> m_pipText; //!< Hades: ShowPipText()
+  std::optional<std::vector<std::pair<double, double>>> m_pipTextParts;
   //! Hades: SetTitleShift(), NaN for none
   std::atomic<double> m_titleShift{std::numeric_limits<double>::quiet_NaN()};
   //! Hades: Changes() and Generation(), changed under the lock of the container

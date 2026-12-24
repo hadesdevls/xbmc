@@ -11,7 +11,9 @@
 #include "DVDClock.h"
 #include "DVDDemuxers/DVDDemux.h"
 #include "DVDDemuxers/DVDDemuxUtils.h"
+#include "DVDInputStreams/BluraySecondaryStreams.h"
 #include "DVDStreamInfo.h"
+#include "DiscPipText.h"
 #include "DiscPipWindow.h"
 #include "IVideoPlayer.h"
 #include "PtsOffsetHistory.h"
@@ -67,6 +69,8 @@ const Stream* ChosenOf(const Item& item, const Choice& choice, StreamType type)
       return Chosen(item.video, choice.videoOn, choice.video);
     case StreamType::AUDIO:
       return Chosen(item.audio, choice.audioOn, choice.audio);
+    case StreamType::SUBTITLE:
+      return choice.textOn ? TextOf(item, choice.text) : nullptr;
     default:
       return nullptr;
   }
@@ -119,13 +123,19 @@ void CDiscPip::Choose(const State& state)
     m_item = 0;
     m_filmElsewhere = true;
     m_anyFile = false;
+    m_textPids.clear();
     if (state.playlist)
     {
       for (const Item& item : state.playlist->items)
       {
-        for (const auto* streams : {&item.video, &item.audio})
+        for (const auto* streams : {&item.video, &item.audio, &item.text})
           m_anyFile |= std::ranges::any_of(*streams, [](const Stream& s)
                                            { return !s.WithFilm() && s.readable; });
+        for (const Stream& text : item.text)
+        {
+          if (text.WithFilm())
+            m_textPids.insert(text.pid);
+        }
       }
     }
   }
@@ -178,6 +188,43 @@ void CDiscPip::Choose(const State& state)
     if (other && m_normal)
       std::ranges::for_each(m_kept, [&](const Kept& kept) { GiveSound(kept); });
   }
+  UpdateText(before.text != choice.text);
+}
+
+void CDiscPip::UpdateText(bool other)
+{
+  if (!m_state.On() || m_ownSubtitles || !Offered(m_state, StreamType::SUBTITLE))
+  {
+    m_text.reset();
+    return;
+  }
+  const bool on{m_text != nullptr};
+  if (!m_text)
+    m_text = std::make_unique<CDiscPipText>(m_overlays);
+  m_textOwn.reset();
+  PlaceText();
+  if (on && !other)
+    return;
+  m_text->Flush();
+  CLog::Log(LOGINFO, "CDiscPip: the subtitles of the commentary are on (number {})",
+            m_state.choice.text);
+  std::ranges::for_each(m_kept, [&](const Kept& kept) { GiveText(kept); });
+}
+
+void CDiscPip::PlaceText()
+{
+  const bool own{OwnPlays()};
+  if (!m_text || std::exchange(m_textOwn, own) == own)
+    return;
+  std::vector<std::pair<double, double>> parts;
+  for (const Span& span : SpansOf(m_state, own))
+    parts.emplace_back(FromPlaylistTime(span.from), FromPlaylistTime(span.to));
+  m_text->SetParts(std::move(parts));
+}
+
+bool CDiscPip::Takes(int pid) const
+{
+  return KODI::BLURAYSTREAMS::IsSecondary(pid) || m_textPids.contains(pid);
 }
 
 const std::shared_ptr<const CDVDStreamInfo>& CDiscPip::HintsOf(const CDemuxStream& stream)
@@ -202,6 +249,7 @@ void CDiscPip::Add(
             filmHeight};
   GiveWindow(kept);
   GiveSound(kept);
+  GiveText(kept);
 
   m_kept.push_back(std::move(kept));
   const double from{m_clock.GetClock() - KEPT};
@@ -240,6 +288,12 @@ void CDiscPip::GiveSound(const Kept& kept)
     m_sound->Add(kept.packet);
 }
 
+void CDiscPip::GiveText(const Kept& kept)
+{
+  if (m_text && m_film && IsChosen(kept, StreamType::SUBTITLE, m_textPid))
+    m_text->Add(kept.packet, *m_film);
+}
+
 void CDiscPip::Flush()
 {
   m_kept.clear();
@@ -255,6 +309,10 @@ void CDiscPip::Flush()
     m_window->Flush();
   if (m_sound)
     m_sound->Flush();
+  if (m_text && IsOwn(StreamType::SUBTITLE))
+    m_text->Hold(m_now);
+  else if (m_text)
+    m_text->Flush();
 }
 
 void CDiscPip::SetSpeed(int speed, bool tempo)
@@ -312,6 +370,8 @@ void CDiscPip::OwnAgain(bool held)
     held ? m_window->Hold(m_now) : m_window->Flush();
   if (m_sound && IsOwn(StreamType::AUDIO))
     m_sound->Flush();
+  if (m_text && IsOwn(StreamType::SUBTITLE))
+    held ? m_text->Hold(m_now) : m_text->Flush();
 }
 
 std::vector<CDiscPip::File> CDiscPip::FilesOf(size_t item, Clock clock) const
@@ -322,10 +382,21 @@ std::vector<CDiscPip::File> CDiscPip::FilesOf(size_t item, Clock clock) const
     return files;
   const Playlist& playlist{*m_state.playlist};
   const Item& now{playlist.items[item]};
-  for (const StreamType type : {StreamType::VIDEO, StreamType::AUDIO})
+  // (all of the subtitles that are in a file which is read are read with it: another one is chosen,
+  // or none, with nothing else begun again)
+  std::vector<std::pair<StreamType, const Stream*>> streams;
+  if (m_window)
+    streams.emplace_back(StreamType::VIDEO, ChosenOf(now, m_state.choice, StreamType::VIDEO));
+  if (m_sound)
+    streams.emplace_back(StreamType::AUDIO, ChosenOf(now, m_state.choice, StreamType::AUDIO));
+  const Stream* chosen{m_text ? ChosenOf(now, m_state.choice, StreamType::SUBTITLE) : nullptr};
+  for (const Stream& text : now.text)
   {
-    const bool shown{type == StreamType::VIDEO ? m_window != nullptr : m_sound != nullptr};
-    const Stream* stream{shown ? ChosenOf(now, m_state.choice, type) : nullptr};
+    if (text.coding == 0x90)
+      streams.emplace_back(StreamType::SUBTITLE, &text);
+  }
+  for (const auto& [type, stream] : streams)
+  {
     if (!stream || stream->WithFilm() || ClockOf(playlist, item, *stream) != clock)
       continue;
     std::vector<Segment> segments{SegmentsOf(playlist, *stream, clock)};
@@ -336,7 +407,7 @@ std::vector<CDiscPip::File> CDiscPip::FilesOf(size_t item, Clock clock) const
         std::ranges::find_if(files, [&](const File& file) { return file.segments == segments; })};
     if (same != files.end())
       same->streams.push_back(wanted);
-    else
+    else if (type != StreamType::SUBTITLE || stream == chosen)
       files.push_back({clock,
                        std::move(segments),
                        clock == Clock::OWN && playlist.subPaths[stream->subPath].repeat,
@@ -402,7 +473,15 @@ void CDiscPip::Give(File& file, double until, const Film& film)
     if (packet.hints->type == StreamType::VIDEO)
     {
       if (m_window)
-        m_window->Add(std::move(packet), film.width, film.height);
+        m_window->Add(std::move(packet), film.video.width, film.video.height);
+    }
+    else if (packet.hints->type == StreamType::SUBTITLE)
+    {
+      const size_t item{own ? m_filesOfOwn.value_or(m_item) : m_item};
+      const Stream* text{
+          ChosenOf(m_state.playlist->items[item], m_state.choice, StreamType::SUBTITLE)};
+      if (m_text && text && !text->WithFilm() && text->pid == packet.pid)
+        m_text->Add(packet, film.video);
     }
     else if (m_sound && m_normal)
       m_sound->Add(std::move(packet));
@@ -458,6 +537,8 @@ void CDiscPip::FollowFilm(const Film& film)
         m_window->Flush();
       if (m_sound && file.Has(StreamType::AUDIO))
         m_sound->Flush();
+      if (m_text && file.Has(StreamType::SUBTITLE))
+        m_text->Flush();
     }
     file.reader->Begin(from);
     file.begun = true;
@@ -489,6 +570,7 @@ void CDiscPip::FollowOwn(const Film& film)
         })};
     const bool window{IsOwn(StreamType::VIDEO)};
     const bool sound{IsOwn(StreamType::AUDIO)};
+    const bool text{IsOwn(StreamType::SUBTITLE)};
     if (Change(std::move(files), Clock::OWN))
     {
       if (!same)
@@ -497,6 +579,8 @@ void CDiscPip::FollowOwn(const Film& film)
         m_window->Flush();
       if (m_sound && sound && !IsOwn(StreamType::AUDIO))
         m_sound->Flush();
+      if (m_text && text && !IsOwn(StreamType::SUBTITLE))
+        m_text->Flush();
       OwnAgain(same);
     }
   }
@@ -526,15 +610,20 @@ void CDiscPip::FollowOwn(const Film& film)
   TellTime();
 }
 
+bool CDiscPip::OwnPlays() const
+{
+  return std::ranges::any_of(m_files,
+                             [&](const File& file)
+                             {
+                               return file.clock == Clock::OWN &&
+                                      (file.repeat ||
+                                       m_own.Path() < FromPlaylistTime(file.segments.back().End()));
+                             });
+}
+
 void CDiscPip::TellTime()
 {
-  const bool over{std::ranges::none_of(
-      m_files,
-      [&](const File& file)
-      {
-        return file.clock == Clock::OWN &&
-               (file.repeat || m_own.Path() < FromPlaylistTime(file.segments.back().End()));
-      })};
+  const bool over{!OwnPlays()};
   if (over ? !m_timeTold : m_timeTold && std::abs(m_own.Path() - *m_timeTold) < TELL)
     return;
   m_timeTold = over ? std::nullopt : std::optional<double>(m_own.Path());
@@ -543,6 +632,14 @@ void CDiscPip::TellTime()
 
 void CDiscPip::Look(const Film& film)
 {
+  if (!m_film || m_film->colorTransferCharacteristic != film.video.colorTransferCharacteristic)
+    m_film = std::make_shared<const CDVDStreamInfo>(film.video);
+  if (std::exchange(m_ownSubtitles, film.ownSubtitles) != film.ownSubtitles)
+  {
+    UpdateText(false);
+    m_filesOfFilm.reset();
+    m_filesOfOwn.reset();
+  }
   if (m_anyFile && m_state.playlist)
   {
     FollowFilm(film);
@@ -555,6 +652,7 @@ void CDiscPip::Look(const Film& film)
                                             strings.Get(66677));
     }
   }
+  PlaceText();
   m_now = m_clock.GetClock();
   if (m_window)
   {

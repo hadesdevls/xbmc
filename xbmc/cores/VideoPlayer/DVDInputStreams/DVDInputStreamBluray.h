@@ -148,7 +148,8 @@ public:
   };
   //! Hades: the next picture-in-picture commentary of the play item, or none after the last one,
   //! as a menu of the disc would choose it
-  Commentary NextCommentary();
+  //! \param subtitles the PID of those of the film that are shown; -1: none
+  Commentary NextCommentary(int subtitles);
   /*!
    * \brief Hades: a clip that has a commentary, to be read beside the film, and what is in its
    *        CLIPINF file. From any thread, while the disc is open
@@ -707,6 +708,8 @@ protected:
     //! Hades: ... of the playlist m_playlist, read from the disc
     void ReadPip();
     void TellPip();
+    //! Hades: ... the subtitles of the commentary, as a number of PSR 2; 0: none
+    void TellPipText(unsigned int text);
     //! Hades: ... as libbluray tells it: the BD_EVENT_SECONDARY_* (PSR 14) and those of BD-J
     void UpdatePip(const BD_EVENT& event);
 

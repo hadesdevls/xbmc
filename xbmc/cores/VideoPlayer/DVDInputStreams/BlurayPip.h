@@ -360,8 +360,9 @@ inline bool Readable(const std::vector<SubPath>& paths, const Stream& s)
   return s.subPath < paths.size() &&
          (paths[s.subPath].type == SUB_PATH_SYNC_PIP ||
           paths[s.subPath].type == SUB_PATH_ASYNC_PIP) &&
-         std::ranges::any_of(paths[s.subPath].items, [&](const SubItem& item)
-                             { return s.subClip < item.clips.size() && item.out > item.in; });
+         std::ranges::any_of(
+             paths[s.subPath].items, [&](const SubItem& item)
+             { return s.subClip < item.clips.size() && item.out > item.in; });
 }
 } // namespace DETAIL
 
@@ -603,6 +604,8 @@ struct Choice
   bool audioOn{false};
   unsigned int video{0}; //!< from 1
   unsigned int audio{0}; //!< from 1
+  bool textOn{false}; //!< its subtitles, in the place of those of the film
+  unsigned int text{0}; //!< see TextOf()
   unsigned int size{0}; //!< see Window()
   Rect part; //!< the part of the picture that a Java program shows, in its pixels; empty: all of it
   //! What a Java program does with one that has a clock of its own: how many times it started it,
@@ -718,5 +721,64 @@ struct State
     }
     return 0;
   }
+
+  //! The subtitles of a window (from 1) in the language of those of the film with that PID, as a
+  //! number of PSR 2; 0: none
+  unsigned int TextWith(unsigned int video, int filmText) const
+  {
+    if (!playlist || item >= playlist->items.size())
+      return 0;
+    const Item& now{playlist->items[item]};
+    const auto chosen{std::ranges::find(now.filmText, filmText, &Stream::pid)};
+    return chosen == now.filmText.end() ? 0 : TextFor(now, video, chosen->language);
+  }
 };
+
+//! A part of the playlist, on its clock
+struct Span
+{
+  int64_t from{0};
+  int64_t to{0};
+
+  bool operator==(const Span&) const = default;
+};
+
+/*!
+ * \brief Where the commentary that is on is: the play items that it comes with, and the parts of
+ *        a file of its own that goes with the film
+ * \param own whether one with a clock of its own plays now, which is wherever the film is
+ */
+inline std::vector<Span> SpansOf(const State& state, bool own)
+{
+  std::vector<Span> spans;
+  if (!state.playlist)
+    return spans;
+  const auto add{[&spans](int64_t from, int64_t to)
+                 {
+                   if (from < to && std::ranges::find(spans, Span{from, to}) == spans.end())
+                     spans.push_back({from, to});
+                 }};
+  for (size_t n = 0; n < state.playlist->items.size(); ++n)
+  {
+    const Item& item{state.playlist->items[n]};
+    const int64_t from{static_cast<int64_t>(item.start)};
+    const int64_t to{from + item.out - item.in};
+    for (const Stream* stream : {Chosen(item.video, state.choice.videoOn, state.choice.video),
+                                 Chosen(item.audio, state.choice.audioOn, state.choice.audio)})
+    {
+      if (!stream)
+        continue;
+      if (stream->WithFilm())
+        add(from, to);
+      else if (ClockOf(*state.playlist, n, *stream) == Clock::OWN)
+        add(from, own ? to : from);
+      else
+      {
+        for (const Segment& segment : SegmentsOf(*state.playlist, *stream, Clock::FILM))
+          add(std::max(from, segment.at), std::min(to, segment.End()));
+      }
+    }
+  }
+  return spans;
+}
 } // namespace KODI::BLURAYPIP

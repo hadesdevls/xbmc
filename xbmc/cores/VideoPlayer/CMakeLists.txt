@@ -9,6 +9,7 @@ set(SOURCES AudioSinkAE.cpp
             DiscPip.cpp
             DiscPipFile.cpp
             DiscPipSound.cpp
+            DiscPipText.cpp
             DiscPipWindow.cpp
             Edl.cpp
             Edl/EdlParserFactory.cpp
@@ -56,6 +57,7 @@ set(HEADERS AudioSinkAE.h
             DiscPipFilm.h
             DiscPipLevels.h
             DiscPipSound.h
+            DiscPipText.h
             DiscPipWindow.h
             DrainProgress.h
             FileBitRate.h

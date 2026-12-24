@@ -3162,7 +3162,7 @@ void CVideoPlayer::ProcessPacket(CDemuxStream* pStream, DemuxPacket* pPacket)
 bool CVideoPlayer::GiveDiscPip(const CDemuxStream& stream, DemuxPacket* packet)
 {
   UpdateDiscPip();
-  if (!m_discPip || !KODI::BLURAYSTREAMS::IsSecondary(stream.dvdNavId) ||
+  if (!m_discPip || !m_discPip->Takes(stream.dvdNavId) ||
       STREAM_SOURCE_MASK(stream.source) != STREAM_SOURCE_DEMUX || m_CurrentVideo.id < 0)
     return false;
 
@@ -3228,8 +3228,9 @@ void CVideoPlayer::UpdateDiscPip()
     m_discPip->Look(
         {.read = m_CurrentVideo.id < 0 ? DVD_NOPTS_VALUE : m_CurrentVideo.dts,
          .inSync = m_caching == CACHESTATE_DONE && plays(m_CurrentVideo) && plays(m_CurrentAudio),
-         .width = m_CurrentVideo.hint.width,
-         .height = m_CurrentVideo.hint.height});
+         .ownSubtitles = m_CurrentSubtitle.id >= 0 &&
+                         STREAM_SOURCE_MASK(m_CurrentSubtitle.source) != STREAM_SOURCE_DEMUX,
+         .video = m_CurrentVideo.hint});
   }
 }
 
@@ -3249,7 +3250,15 @@ void CVideoPlayer::NextDiscCommentary()
   if (!bluray)
     return;
   using Answer = CDVDInputStreamBluray::Commentary;
-  const Answer answer{bluray->NextCommentary()};
+  int subtitles{-1};
+  if (m_CurrentSubtitle.id >= 0 && m_VideoPlayerVideo->IsSubtitleEnabled() && m_pDemuxer &&
+      STREAM_SOURCE_MASK(m_CurrentSubtitle.source) == STREAM_SOURCE_DEMUX)
+  {
+    if (const CDemuxStream* shown{
+            m_pDemuxer->GetStream(m_CurrentSubtitle.demuxerId, m_CurrentSubtitle.id)})
+      subtitles = shown->dvdNavId;
+  }
+  const Answer answer{bluray->NextCommentary(subtitles)};
   if (answer == Answer::CHANGED)
   {
     UpdateDiscPip();
