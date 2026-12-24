@@ -32,6 +32,7 @@
 #include <vector>
 
 #include <cxxabi.h>
+#include <dirent.h>
 #include <dlfcn.h>
 #include <elf.h>
 #include <fcntl.h>
@@ -83,11 +84,11 @@ struct ThreadState
 };
 
 // "running", or "-1 sp pc", or "number six-arguments sp pc" (all but the number in hex)
-ThreadState ReadState()
+ThreadState ReadState(int tid)
 {
   ThreadState state;
   char path[64];
-  std::snprintf(path, sizeof(path), "/proc/self/task/%d/syscall", s_tid);
+  std::snprintf(path, sizeof(path), "/proc/self/task/%d/syscall", tid);
   const int fd = open(path, O_RDONLY | O_CLOEXEC);
   if (fd < 0)
     return state;
@@ -166,7 +167,7 @@ constexpr Call CALLS[] = {
 };
 
 // "read on /storage/x", "futex", "system call 999"
-std::string DescribeCall(const ThreadState& state)
+std::string DescribeCall(const ThreadState& state, bool showFile = true)
 {
   for (const Call& call : CALLS)
   {
@@ -175,7 +176,7 @@ std::string DescribeCall(const ThreadState& state)
 
     std::string text = call.name;
     // not for the "current directory" of the calls that take a directory
-    if (call.file && state.argument < 0x7fffffffULL)
+    if (showFile && call.file && state.argument < 0x7fffffffULL)
     {
       char path[64];
       char target[256];
@@ -200,6 +201,7 @@ struct Mapping
 {
   uintptr_t start;
   uintptr_t end;
+  bool stack; //!< writable, private, anonymous, non-executable mapping
   bool code; //!< can be read and executed
   std::string path; //!< of a file, else empty
 };
@@ -227,7 +229,9 @@ public:
           start >= end)
         continue;
 
-      Mapping mapping{start, end, perms[0] == 'r' && perms[2] == 'x', {}};
+      const bool stack = std::strcmp(perms, "rw-p") == 0 && name > 0 &&
+                         (line[name] == '\0' || std::strncmp(line + name, "[anon:", 6) == 0);
+      Mapping mapping{start, end, stack, perms[0] == 'r' && perms[2] == 'x', {}};
       if (name > 0 && line[name] == '/')
       {
         mapping.path = line + name;
@@ -444,14 +448,17 @@ bool BehindCall(uintptr_t value, const CMaps& maps)
 // The stack of the watched thread, from where the thread is towards its start. While the thread
 // waits, nothing changes it; when it goes on in the middle of the reading, what is read is no
 // longer one stack, and addresses of calls that never were together can be among the result.
-std::vector<uintptr_t> ReturnAddresses(uintptr_t sp, const CMaps& maps)
+std::vector<uintptr_t> ReturnAddresses(uintptr_t sp,
+                                       const CMaps& maps,
+                                       uintptr_t start,
+                                       uintptr_t end)
 {
   std::vector<uintptr_t> found;
   const uintptr_t first = (sp + 7) & ~uintptr_t{7};
-  if (sp < s_stackStart || first >= s_stackEnd)
+  if (sp < start || first < sp || first >= end)
     return found;
 
-  std::vector<uintptr_t> words(std::min(s_stackEnd - first, SCAN_BYTES) / sizeof(uintptr_t));
+  std::vector<uintptr_t> words(std::min(end - first, SCAN_BYTES) / sizeof(uintptr_t));
   const size_t read =
       ReadMemory(first, words.data(), words.size() * sizeof(uintptr_t)) / sizeof(uintptr_t);
   for (size_t i = 0; i < read && found.size() < SHOWN_FRAMES; ++i)
@@ -460,6 +467,109 @@ std::vector<uintptr_t> ReturnAddresses(uintptr_t sp, const CMaps& maps)
       found.push_back(words[i]);
   }
   return found;
+}
+
+// Do not log another thread's arguments, file names, thread name or absolute addresses.
+// Only identify code in the program and in system libraries. Use the map, not the loader.
+std::string PeerLocation(const CMaps& maps, uintptr_t address)
+{
+  const Mapping* mapping = maps.Find(address);
+  if (!mapping || !mapping->code || mapping->path.empty())
+    return "?";
+  if (mapping->path == s_ownPath || mapping->path.starts_with("/usr/lib/") ||
+      mapping->path.starts_with("/lib/"))
+    return Module(maps, address);
+  return "other";
+}
+
+void ReportThreads(const CMaps& maps, const ThreadState& main, const std::atomic<bool>& stop)
+{
+  DIR* tasks = opendir("/proc/self/task");
+  if (!tasks)
+  {
+    CLog::Log(LOGINFO, "GUI: cannot list the other threads");
+    return;
+  }
+
+  std::vector<int> tids;
+  while (const dirent* entry = readdir(tasks))
+  {
+    // This directory in procfs has just the thread IDs and the dot entries.
+    if (entry->d_name[0] != '.')
+      tids.push_back(std::atoi(entry->d_name));
+  }
+  closedir(tasks);
+
+  const int watcher = gettid();
+  std::map<unsigned long long, size_t> futexes;
+  std::map<int, std::vector<uintptr_t>> calls;
+  CLog::Log(LOGINFO, "GUI: {} threads, interface {}, watcher {}. Stack entries are possible "
+                     "call sites. Futex numbers group waits within this report only.",
+            tids.size(), s_tid, watcher);
+  for (const int tid : tids)
+  {
+    if (stop)
+      return;
+    if (tid == watcher)
+    {
+      CLog::Log(LOGINFO, "GUI: thread {} reporting", tid);
+      continue;
+    }
+
+    const ThreadState state = tid == s_tid ? main : ReadState(tid);
+    if (state.kind != ThreadState::Kind::WAITING)
+    {
+      CLog::Log(LOGINFO, "GUI: thread {} {}", tid,
+                state.kind == ThreadState::Kind::RUNNING ? "running" : "ended or unavailable");
+      continue;
+    }
+
+    std::string wait = state.call < 0 ? "outside a system call" : DescribeCall(state, false);
+    if (state.call == 202)
+    {
+      const auto group = futexes.try_emplace(state.argument, futexes.size() + 1).first;
+      wait += " #" + std::to_string(group->second);
+    }
+    if (tid == s_tid)
+    {
+      CLog::Log(LOGINFO, "GUI: thread {} interface, {}", tid, wait);
+      continue;
+    }
+
+    // Another thread can exit at any time. Do not ask pthread for its attributes.
+    // Stay inside the anonymous mapping containing the sampled stack pointer.
+    const Mapping* stack = maps.Find(state.sp);
+    std::string list;
+    if (stack && stack->stack)
+    {
+      const auto addresses = ReturnAddresses(state.sp, maps, stack->start, stack->end);
+      for (const uintptr_t address : addresses)
+      {
+        list += " " + PeerLocation(maps, address - 1);
+        const Mapping* code = maps.Find(address - 1);
+        if (code && !s_ownPath.empty() && code->path == s_ownPath)
+          calls[tid].push_back(address - 1);
+      }
+    }
+    CLog::Log(LOGINFO, "GUI: thread {} {}, at {}, stack:{}", tid, wait,
+              PeerLocation(maps, state.pc), list.empty() ? " unavailable" : list);
+  }
+
+  // Resolve names only after every stack has been reported. Limit disk access to Kodi.
+  for (const auto& [tid, addresses] : calls)
+  {
+    std::string names;
+    for (const uintptr_t address : addresses)
+    {
+      if (stop)
+        return;
+      const std::string name = Symbol(maps, address);
+      if (!name.empty())
+        names += " " + name;
+    }
+    if (!names.empty())
+      CLog::Log(LOGINFO, "GUI: thread {} Kodi calls:{}", tid, names);
+  }
 }
 
 int64_t ProcessorTimeMs()
@@ -587,12 +697,12 @@ void CGUIStallWatch::Report(int64_t stalledMs)
   // A thread that runs has no place where it waits: look again for a moment.
   const int64_t usedBefore = ProcessorTimeMs();
   const int64_t lookedAt = Now();
-  ThreadState state = ReadState();
+  ThreadState state = ReadState(s_tid);
   int looks = 1;
   while (state.kind == ThreadState::Kind::RUNNING && looks < LOOKS && !m_bStop)
   {
     CThread::Sleep(BETWEEN_LOOKS);
-    state = ReadState();
+    state = ReadState(s_tid);
     ++looks;
   }
 
@@ -600,12 +710,14 @@ void CGUIStallWatch::Report(int64_t stalledMs)
   if (m_bStop)
     return;
 
+  const CMaps maps;
   if (state.kind == ThreadState::Kind::UNKNOWN)
   {
     CLog::Log(LOGINFO,
               "GUI: no pass of the interface loop for {} ms; the kernel does not say where its "
               "thread is",
               stalledMs);
+    ReportThreads(maps, state, m_bStop);
     return;
   }
 
@@ -618,6 +730,7 @@ void CGUIStallWatch::Report(int64_t stalledMs)
               "read from a thread that waits",
               stalledMs, looks, usedBefore >= 0 && usedAfter >= 0 ? usedAfter - usedBefore : -1,
               Now() - lookedAt);
+    ReportThreads(maps, state, m_bStop);
     return;
   }
 
@@ -630,12 +743,13 @@ void CGUIStallWatch::Report(int64_t stalledMs)
               "system call (memory that is being read in, for example)",
               stalledMs);
 
-  const CMaps maps;
-  const std::vector<uintptr_t> addresses = ReturnAddresses(state.sp, maps);
+  const std::vector<uintptr_t> addresses =
+      ReturnAddresses(state.sp, maps, s_stackStart, s_stackEnd);
   if (addresses.empty())
   {
     CLog::Log(LOGINFO, "GUI:   no return address was found on its stack (it is at {})",
               Module(maps, state.pc));
+    ReportThreads(maps, state, m_bStop);
     return;
   }
 
@@ -648,6 +762,7 @@ void CGUIStallWatch::Report(int64_t stalledMs)
             "GUI:   it is at {}; return addresses on its stack, innermost first (calls that "
             "already returned can be among them):{}",
             Module(maps, state.pc), list);
+  ReportThreads(maps, state, m_bStop);
 
   for (size_t i = 0; i < addresses.size() && !m_bStop; ++i)
   {
