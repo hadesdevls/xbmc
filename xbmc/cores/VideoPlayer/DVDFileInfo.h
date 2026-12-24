@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -48,16 +49,34 @@ public:
   */
   static bool CanExtract(const CFileItem& fileItem);
 
-  // Probe the files streams and store the info in the VideoInfoTag
-  static bool GetFileStreamDetails(CFileItem* pItem);
+  /*!
+   * @brief Probe the files streams and store the info in the VideoInfoTag
+   * @param stop Hades: when it becomes true, from any thread, the open, the seek and the reads of
+   *        the probe return at once, nothing is stored in the item, and the answer is false. It has
+   *        to outlive the call. Null: nothing stops the probe but StopReadings()
+   * @return true if the stream details have changed
+   */
+  static bool GetFileStreamDetails(CFileItem* pItem, const std::atomic<bool>* stop = nullptr);
 
-  static bool GetFileDuration(const std::string& path, int& duration);
+  //! @param stop as of GetFileStreamDetails()
+  static bool GetFileDuration(const std::string& path,
+                              int& duration,
+                              const std::atomic<bool>* stop = nullptr);
+
+  /*!
+   * @brief Hades: Kodi is closing. From now on, and for good, every open, seek and read of a file
+   *        by this class returns at once (the demuxers it makes are given a cancel check): a read
+   *        of a file that does not answer would otherwise be waited for by the job that extracts a
+   *        thumbnail, and by the scanner, until Kodi is killed. Called from any thread.
+   */
+  static void StopReadings();
 
 private:
   static bool DemuxerToStreamDetails(const std::shared_ptr<CDVDInputStream>& pInputStream,
                                      CDVDDemux* pDemux,
                                      CStreamDetails& details,
-                                     const std::string& path = "");
+                                     const std::string& path = "",
+                                     const std::atomic<bool>* stop = nullptr);
 
   /** \brief Probe the file's internal and external streams and store the info in the StreamDetails parameter.
   *   \param[out] details The file's StreamDetails consisting of internal streams and external subtitle streams.
