@@ -13,8 +13,8 @@ namespace KODI::SETTINGS::HADES
 
 /*!
  * \brief A boolean setting of Hades taken over by a setting with more values (the expert settings of
- *        native Dolby Vision output, CDVEngineSettings; "Video at its own rate with VRR",
- *        VRR_VIDEO::Mode)
+ *        native Dolby Vision output, CDVEngineSettings; "Play HDR10+ videos as Dolby Vision",
+ *        DVBRIDGE::Hdr10PlusMode; "Video at its own rate with VRR", VRR_VIDEO::Mode)
  *
  * The boolean is kept, hidden, with the value that an earlier build would read from it (toOld()). A
  * boolean that says something else than the new setting at its default says (never set, or set back
