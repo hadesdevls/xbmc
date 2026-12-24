@@ -235,6 +235,12 @@ public:
   const PresentedDetail& GetPresentedDetail() const { return m_presentedDetail; }
   //! Presented frames whose L1 differed from the previous presented frame, since the last call.
   unsigned int TakeL1Changes();
+  //! Hades: the pictures of the enhancement layer that could not be imported (PrepareHardware(),
+  //! drawn without the layer) since the last call
+  unsigned int TakeLayerImportFailures()
+  {
+    return m_layerImportFailures.exchange(0, std::memory_order_relaxed);
+  }
   //! Hades: the GPU time of each pass of the frames, where advancedsettings.xml asks for it
   //! (<video><dvpasstimes>true</dvpasstimes></video>, read when the bridge is first initialized): the
   //! passes since the last call, the most time first, up to max (dvbridge_render_take_pass_times());
@@ -579,6 +585,7 @@ private:
   PresentedDetail m_pendingDetail;
   PresentedDetail m_presentedDetail;
   unsigned int m_l1Changes = 0;
+  std::atomic<unsigned int> m_layerImportFailures{0}; //!< Hades: TakeLayerImportFailures()
   unsigned m_pendingInfo = 0;
   unsigned int m_framebuffer = 0;
   bool m_sourceWanted = false; //!< see UseSourceTransport()

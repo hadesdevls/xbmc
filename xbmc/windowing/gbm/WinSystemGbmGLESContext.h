@@ -324,6 +324,11 @@ public:
     m_dvDiscards.fetch_add(1, std::memory_order_relaxed);
     m_dvStepSeeks.fetch_add(1, std::memory_order_relaxed);
   }
+  //! Hades: a picture of the base layer could not be imported for the GPU (with VAAPI, its surface
+  //! not exported or its textures not made: CVaapiTexturePool::Get()), and is not drawn; counted
+  //! in the DV statistics, since kodi.log folds the repeated warning into "Skipped N duplicate
+  //! messages". Any thread.
+  void DVBaseImportFailed() { m_dvBaseImportFailures.fetch_add(1, std::memory_order_relaxed); }
   //! Hades: the render manager chose a frame for the screen, whose time by the player's clock is
   //! dueNs (steady clock, CPresentLag). Main thread, before the pass that presents it.
   //! Hades: ... and soundNs, when its sound is played (the clock with its adjustment to the
@@ -855,6 +860,7 @@ private:
   } m_dvStats;
   void LogDVStats(const char* period);
   std::atomic<unsigned int> m_dvDiscards{0};
+  std::atomic<unsigned int> m_dvBaseImportFailures{0}; //!< Hades: DVBaseImportFailed()
   //! GPU time of the Dolby Vision work of a frame, from before PrepareHardware() to after the
   //! pack: GL timestamps (GL_EXT_disjoint_timer_query) read back on a later frame, never waited
   //! for. The queries exist while native output is captured.
