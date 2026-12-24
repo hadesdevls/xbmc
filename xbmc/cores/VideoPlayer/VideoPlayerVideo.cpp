@@ -15,6 +15,7 @@
 #include "LiveBitrateGap.h"
 #include "OverlayFrameMatch.h"
 #include "OverlaySelection.h"
+#include "PendingPicture.h"
 #include "RepeatedField.h"
 #include "ServiceBroker.h"
 #include "StereoEyeSize.h"
@@ -421,24 +422,16 @@ void CVideoPlayerVideo::Process()
 
   while (!m_bStop)
   {
-    auto timeout = std::chrono::duration_cast<std::chrono::milliseconds>(
+    const auto timeout = std::chrono::duration_cast<std::chrono::milliseconds>(
         std::chrono::duration<double, std::micro>(m_stalled ? frametime : frametime * 10));
-    int iPriority = 0;
-
-    if (m_syncState == IDVDStreamPlayer::SYNC_WAITSYNC)
-      iPriority = 1;
-
-    if (m_paused)
-      iPriority = 1;
-
-    if (onlyPrioMsgs)
-    {
-      iPriority = 1;
-      timeout = 1ms;
-    }
+    // Hades: a picture kept for the renderer goes out before another packet is taken, whatever messages
+    // come meanwhile (PendingPicture.h); otherwise as before
+    auto take = KODI::VIDEOPLAYER::PENDING_PICTURE::NextMessage(
+        m_syncState == IDVDStreamPlayer::SYNC_WAITSYNC, m_paused, onlyPrioMsgs,
+        m_outputSate == OUTPUT_AGAIN && m_picture.videoBuffer, timeout);
 
     std::shared_ptr<CDVDMsg> pMsg;
-    MsgQueueReturnCode ret = GetMessage(pMsg, timeout, iPriority);
+    MsgQueueReturnCode ret = GetMessage(pMsg, take.timeout, take.priority);
 
     onlyPrioMsgs = false;
 
@@ -488,7 +481,7 @@ void CVideoPlayerVideo::Process()
       }
 
       // if we only wanted priority messages, this isn't a stall
-      if (iPriority)
+      if (take.priority)
         continue;
 
       // Hades: a stream of stills (CDVDStreamInfo::hadesStills): its next picture is in the decoder or the

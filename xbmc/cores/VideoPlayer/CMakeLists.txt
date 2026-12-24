@@ -93,6 +93,7 @@ set(HEADERS AudioSinkAE.h
             Interface/InputStreamConstants.h
             Interface/TimingConstants.h
             BufferWait.h
+            PendingPicture.h
             LiveBitrateGap.h)
 
 if("webos" IN_LIST CORE_PLATFORM_NAME_LC)
