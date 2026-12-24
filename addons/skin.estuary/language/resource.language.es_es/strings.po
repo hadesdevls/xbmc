@@ -4002,3 +4002,15 @@ msgstr "Los niveles se ven mientras se reproduce un vídeo Dolby Vision."
 msgctxt "#32816"
 msgid "Composer (bits BL/EL/result, maps Y/Cb/Cr)"
 msgstr "Compositor (bits BL/EL/res., mapas Y/Cb/Cr)"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, value: the video is decoded by the graphics card, then its interface in brackets
+msgctxt "#32817"
+msgid "Graphics card"
+msgstr "Tarjeta gráfica"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, value: the video is decoded by the processor
+msgctxt "#32818"
+msgid "Processor (software)"
+msgstr "Procesador (software)"

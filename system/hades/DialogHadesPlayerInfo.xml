@@ -663,7 +663,7 @@
 					<control type="group">
 						<width>540</width>
 						<height>44</height>
-						<visible>!String.IsEmpty(Player.Process(videodecoder))</visible>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.video.decoding))</visible>
 						<control type="label">
 							<left>0</left>
 							<top>0</top>
@@ -688,7 +688,7 @@
 							<aligny>center</aligny>
 							<font>font12</font>
 							<textcolor>FFEEF2F5</textcolor>
-							<label>$INFO[Player.Process(videodecoder)]$VAR[HadesVideoHWDecoderVar, (,)]</label>
+							<label>$VAR[HadesOvDecodingVar]</label>
 							<disabledcolor>40FFFFFF</disabledcolor>
 							<selectedcolor>FFFFB70F</selectedcolor>
 							<scroll>false</scroll>
