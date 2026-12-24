@@ -129,10 +129,13 @@ Result ProfilesAgain(const std::string& text);
 //! The profile with that name for the video that plays; empty: as the rules say
 Result ChooseProfile(const std::string& name);
 
-// ---- the sound: the equalizer and the test of the speakers (WebSound.cpp)
+// ---- the sound: the equalizer (WebSound.cpp), and the speakers: a sound in each one, its level, its distance and its
+// bass (WebSpeakers.cpp)
 void Sound(const Order& order, const CAnswer& answer);
 void TellSound(const Tell& tell);
-void StopSound();
+void Speakers(const Order& order, const CAnswer& answer);
+void TellSpeakers(const Tell& tell);
+void StopSpeakers();
 
 // ---- a screen that shows nothing, and the safe picture (WebScreen.cpp)
 void Screen(const Order& order, const CAnswer& answer);

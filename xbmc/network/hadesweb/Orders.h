@@ -130,8 +130,10 @@ enum class Op : uint8_t
   EQUALIZER_ON = 145,
   EQUALIZER_IN = 146, //!< a file of filters: it takes what was uploaded
   EQUALIZER_UNDO = 147,
-  SPEAKER = 148, //!< a voice in that speaker
+  SPEAKER = 148, //!< a voice in that speaker; -1: silence
   EQUALIZER_OWN = 149, //!< "own": one for this output alone, or "general"; and the output that the page showed
+  SPEAKERS_PUT = 155, //!< one value of the speakers: which one; the value, whether it goes on (0, 1), and the output that the page showed
+  SPEAKERS_DO = 156, //!< "on", "off", "undo", "normal"; and that output
 
   // the PC
   PC = 160,
@@ -295,7 +297,9 @@ inline constexpr std::array RULES{
     Rule{Op::EQUALIZER_IN, Level::PICTURE, Arg::NAMED, Needs::NOTHING, 0, 0, MOST_FILE},
     Rule{Op::EQUALIZER_UNDO, Level::PICTURE, Arg::NONE, Needs::NOTHING},
     Rule{Op::EQUALIZER_OWN, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
-    Rule{Op::SPEAKER, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 0, 15},
+    Rule{Op::SPEAKER, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, -1, 15},
+    Rule{Op::SPEAKERS_PUT, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
+    Rule{Op::SPEAKERS_DO, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
 
     Rule{Op::PC, Level::ADMINISTER, Arg::NONE, Needs::NOTHING},
     Rule{Op::LOG, Level::ADMINISTER, Arg::NUMBER, Needs::NOTHING, 0, 1},

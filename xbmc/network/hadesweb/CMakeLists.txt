@@ -13,7 +13,8 @@ set(SOURCES Channel.cpp
             WebProjector.cpp
             WebScreen.cpp
             WebSettings.cpp
-            WebSound.cpp)
+            WebSound.cpp
+            WebSpeakers.cpp)
 
 set(HEADERS Actions.h
             CalibrationFiles.h

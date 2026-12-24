@@ -12,8 +12,6 @@
 #include "SoundCurve.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
-#include "cores/AudioEngine/Interfaces/AE.h"
-#include "cores/AudioEngine/Interfaces/AEStream.h"
 #include "cores/AudioEngine/Utils/AEChannelInfo.h"
 #include "cores/AudioEngine/Utils/AEPeqDesign.h"
 #include "cores/AudioEngine/Utils/AEPeqImport.h"
@@ -22,22 +20,16 @@
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "utils/Variant.h"
-#include "utils/log.h"
 
 #include <algorithm>
-#include <atomic>
 #include <cmath>
-#include <cstdint>
 #include <memory>
 #include <optional>
 #include <string>
-#include <thread>
 #include <tuple>
 #include <utility>
 #include <variant>
 #include <vector>
-
-using namespace std::chrono_literals;
 
 namespace HADESWEB::PARTS
 {
@@ -182,86 +174,6 @@ void Import(const Order& order, const CAnswer& answer)
       CJob::PRIORITY_NORMAL);
 }
 
-// ---------------------------------------------------------------------------------- a voice in each speaker
-
-std::atomic<int> g_voice{0}; //!< the last one that was asked for: the others stop
-std::atomic<int> g_speaks{-1}; //!< the speaker that sounds now
-
-/*!
- * A soft hiss in one speaker, for a second and a half: noise with as much in each octave, 20 dB under the loudest that
- * there is, that comes and goes in 60 ms.
- */
-void Speak(CAEChannelInfo layout, unsigned int speaker, int serial)
-{
-  AEAudioFormat format;
-  format.m_dataFormat = AE_FMT_FLOATP;
-  format.m_sampleRate = RATE;
-  format.m_channelLayout = layout;
-  auto* engine = CServiceBroker::GetActiveAE();
-  auto stream = engine ? engine->MakeStream(format) : nullptr;
-  if (!stream)
-    return;
-  constexpr unsigned int BLOCK = 1024, LENGTH = RATE * 3 / 2, FADE = RATE * 60 / 1000;
-  std::vector<float> silence(BLOCK), noise(BLOCK);
-  std::vector<const uint8_t*> planes(layout.Count(), reinterpret_cast<const uint8_t*>(silence.data()));
-  planes[speaker] = reinterpret_cast<const uint8_t*>(noise.data());
-  uint32_t random = 0x9E3779B9;
-  double b0 = 0, b1 = 0, b2 = 0;
-  for (unsigned int at = 0; at < LENGTH && g_voice == serial; at += BLOCK)
-  {
-    for (unsigned int i = 0; i < BLOCK; ++i)
-    {
-      random ^= random << 13;
-      random ^= random >> 17;
-      random ^= random << 5;
-      const double white = static_cast<double>(random) / 2147483648.0 - 1.0;
-      // (Kellet's economical filter: -3 dB per octave)
-      b0 = 0.99765 * b0 + white * 0.0990460;
-      b1 = 0.96300 * b1 + white * 0.2965164;
-      b2 = 0.57000 * b2 + white * 1.0526913;
-      const unsigned int now = at + i, left = now < LENGTH ? LENGTH - now : 0;
-      const double fade = std::min({1.0, now / static_cast<double>(FADE), left / static_cast<double>(FADE)});
-      noise[i] = static_cast<float>(std::clamp((b0 + b1 + b2 + white * 0.1848) * 0.06 * fade, -0.5, 0.5));
-    }
-    for (unsigned int done = 0, waits = 0; done < BLOCK && g_voice == serial;)
-    {
-      const unsigned int took = stream->AddData(planes.data(), done, BLOCK - done, nullptr);
-      done += took;
-      waits = took ? 0 : waits + 1;
-      // (an output that went away takes nothing: nobody hears the rest)
-      if (waits > 200)
-        return stream.get_deleter().setFinish(false);
-      if (waits)
-        std::this_thread::sleep_for(10ms);
-    }
-  }
-  if (g_voice == serial)
-    stream->Drain(true);
-  else
-    stream.get_deleter().setFinish(false);
-}
-
-void Voice(int speaker, const CAnswer& answer)
-{
-  const CAEChannelInfo layout = Speakers();
-  // (never over a film: and one that goes out as it is in its file has the output for itself)
-  if (Player()->IsPlaying())
-    return answer(Result::NOTHING);
-  if (speaker >= static_cast<int>(layout.Count()))
-    return answer(Result::NOT_THAT);
-  const int serial = ++g_voice;
-  g_speaks = speaker;
-  CServiceBroker::GetJobManager()->Submit(
-      [layout, speaker, serial]
-      {
-        Speak(layout, static_cast<unsigned int>(speaker), serial);
-        if (g_voice == serial)
-          g_speaks = -1;
-      },
-      CJob::PRIORITY_NORMAL);
-  answer(Result::DONE);
-}
-
 int g_changes = 0;
 } // namespace
 
@@ -291,8 +203,6 @@ void Sound(const Order& order, const CAnswer& answer)
       ++g_changes;
       return answer((order.name == "own" ? AE::PEQ::ChooseOwn(order.text) : AE::PEQ::ChooseGeneral(order.text)) ? Result::DONE
                                                                                                                : Result::NOTHING);
-    case Op::SPEAKER:
-      return Voice(order.number, answer);
     default:
       return;
   }
@@ -300,7 +210,7 @@ void Sound(const Order& order, const CAnswer& answer)
 
 void TellSound(const Tell& tell)
 {
-  CVariant out(CVariant::VariantTypeObject), speakers(CVariant::VariantTypeArray);
+  CVariant out(CVariant::VariantTypeObject);
   // (the choice of now, by where it is: another one is another object. And whose it is)
   static std::optional<std::tuple<std::shared_ptr<const AE::PEQ::Filters>, std::string, bool, bool>> last;
   const auto state = AE::PEQ::StateNow();
@@ -313,18 +223,7 @@ void TellSound(const Tell& tell)
   out["v"] = g_changes;
   out["eq"] = !state || !filters ? "none" : state->choice.on ? "on" : "off";
   out["asis"] = Player()->IsPlaying() && Player()->IsPassthrough();
-  out["speaks"] = g_speaks.load();
-  const CAEChannelInfo layout = Speakers();
-  for (unsigned int i = 0; i < layout.Count(); ++i)
-    speakers.push_back(CAEChannelInfo::GetChName(layout[i]));
-  out["speakers"] = std::move(speakers);
   tell("sound", Level::PICTURE, out);
-}
-
-void StopSound()
-{
-  ++g_voice;
-  g_speaks = -1;
 }
 
 } // namespace HADESWEB::PARTS
