@@ -463,6 +463,19 @@ const char *dvbridge_map_color_refused(const void *metadata, size_t bytes);
  * (pl_map_avdovi_metadata(): code / 4095.0f). false where the metadata do not read or have no level 1. */
 #define DVBRIDGE_LEVEL1_EFFECTIVE 1
 bool dvbridge_level1_effective(const void *metadata, size_t bytes, struct dvbridge_level1 *out);
+/* Hades: the scene of metadata that Hades made itself (dvbridge_set_own_metadata()) kept to the source display, for
+ * the mapping of its picture (Low-Latency): level1 is what dvbridge_level1_effective() read of them. Measured from the
+ * pixels, or taken from HDR10+, its maximum goes past the mastering display where the picture never did: the chroma of
+ * 4:2:0 is shared by four pixels, and at the edge of a saturated light it puts more into a component than the master
+ * had (up to 83 codes of 4095 on eight pictures at 3840x2160 of an open test film mastered at 1000 cd/m2, and up to
+ * 229 on smaller ones). The curve then made room for that light and darkened all of the picture: mapped to 1000
+ * cd/m2, that film came out 5.1 Delta E ITP from its master on average, and with the maximum kept to the mastering
+ * display 3.8, as with the studio's own metadata; to 600 cd/m2 it came from 4.0 to 2.4 from the picture that those
+ * give. A maximum over twice the mastering display's peak is left as it is: there the content is brighter than its
+ * static metadata say, and its lights are kept. The metadata sent in standard output have a bound of their own
+ * (dvbridge_dv::own_metadata). false: nothing to keep, and level1 is as it was. */
+#define DVBRIDGE_LEVEL1_BOUND 1
+bool dvbridge_level1_bound(const void *metadata, size_t bytes, struct dvbridge_level1 *level1);
 /* Hades: the trim pass of the metadata of a picture for a display whose peak is `peak` cd/m2
  * (dvbridge_trims.h says which block and why). false: the metadata do not read. true: out->found
  * says

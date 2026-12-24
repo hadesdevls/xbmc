@@ -587,6 +587,24 @@ bool dvbridge_map_color(struct dvbridge_color *out, const void *metadata,
     return true;
 }
 
+bool dvbridge_level1_bound(const void *metadata, size_t bytes, struct dvbridge_level1 *level1)
+{
+    if (!level1 || !metadata || (uintptr_t)metadata % _Alignof(AVDOVIMetadata) ||
+        !dvbridge_dv_readable(metadata, bytes))
+        return false;
+    /* (not below 2081, the lowest maximum that such a block is made with) */
+    const unsigned source = av_dovi_get_color(metadata)->source_max_pq;
+    const unsigned top = source < 2081 ? 2081 : source;
+    if (top > 4095 || !(level1->max > top / 4095.0f) ||
+        dvbridge_dv_pq_nits(level1->max) > 2.0 * dvbridge_dv_pq_nits(top / 4095.0))
+        return false;
+    level1->max = top / 4095.0f;
+    if (level1->avg > (top - 1) / 4095.0f)
+        level1->avg = (top - 1) / 4095.0f;
+    level1->bounded = true;
+    return true;
+}
+
 bool dvbridge_level1_effective(const void *metadata, size_t bytes, struct dvbridge_level1 *out)
 {
     if (!out || !metadata || (uintptr_t)metadata % _Alignof(AVDOVIMetadata) ||
@@ -1089,7 +1107,7 @@ void dvbridge_display_mapping(const struct dvbridge_hdr10_mapping *m, const int 
      * the level 3 offsets of the streams at hand (the averages under the floors of content mapping v2.9,
      * and black shots) BT.2390, spline and SDR give the same bytes; an offset that a colourist sets
      * moves the mapping as it moves level 1. */
-    if (level1 && level1->applied) {
+    if (level1 && (level1->applied || level1->bounded)) {
         source->hdr.max_pq_y = level1->max;
         source->hdr.avg_pq_y = level1->avg;
     }

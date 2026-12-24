@@ -160,9 +160,9 @@ struct dvbridge_dv {
      * output. Their maximum is sent at most at the source display's, and not below 2081 (the lowest maximum of a level
      * 1 block that dovi_tool makes, ExtMetadataBlockLevel1::clamp_values_int()), with the average below it as
      * dovi_tool has it (at most the maximum - 1). An RPU of the video goes as it is, as a licensed player sends it.
-     * The display maps only what it is sent: with Low-Latency, where Hades maps the picture, the level 1 block of the
-     * metadata keeps the brightest of the scene (the payload is not sent). Set for each frame from its context
-     * (dvbridge_set_own_metadata()). */
+     * The display maps only what it is sent: with Low-Latency, where Hades maps the picture, the payload is not sent,
+     * and the mapping keeps the scene to the source display by a rule of its own (dvbridge_level1_bound()). Set for
+     * each frame from its context (dvbridge_set_own_metadata()). */
     bool own_metadata;
     /* Hades: the v4.0 part of the metadata is left out for the rest of the stream, as for a display
      * of display management 2 or 3: a frame of it had a block of that part that cannot be carried

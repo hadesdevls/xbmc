@@ -209,6 +209,8 @@ struct dvbridge_renderer {
      * the display's peak (dvbridge_render_set_cm40()), the serializer's, kept here for the reuse key */
     int brighter, brighter_start, brighter_held;
     unsigned display_peak;
+    /* Hades: the metadata are Hades' own (dvbridge_render_set_own_metadata()), for the mapping (level1_noted()) */
+    bool own_metadata;
     struct dvbridge_context *context;
     struct dvbridge_candidate *pending;
     /* Hades: why the metadata of the last render could not be mapped or sent (dvbridge_render_refused()) */
@@ -3036,7 +3038,8 @@ static const int *gamut_table_size(struct dvbridge_renderer *r)
  * and the offsets noted for the log, once each in a stream: of the first picture whose offsets are
  * added, and of the first whose offsets 6.1.9 refuses. NULL where the metadata have no level 1.
  * Hades: ... with the clip trim of level 8 that the mapping takes (dvbridge_level1_clip()), noted for the first
- * picture that has one. */
+ * picture that has one.
+ * Hades: metadata that Hades made: the scene kept to the source display (dvbridge_level1_bound()). */
 static const struct dvbridge_level1 *level1_noted(struct dvbridge_renderer *r,
                                                   const struct dvbridge_hdr10_mapping *m, const void *metadata,
                                                   size_t bytes, struct dvbridge_level1 *level1)
@@ -3047,6 +3050,8 @@ static const struct dvbridge_level1 *level1_noted(struct dvbridge_renderer *r,
         r->notes.level3 = *level1;
     else if (level1->level3 && !level1->applied && note(r, NOTE_LEVEL3_REFUSED))
         r->notes.level3_not_used = *level1;
+    if (r->own_metadata)
+        dvbridge_level1_bound(metadata, bytes, level1);
     dvbridge_level1_clip(metadata, bytes, m, level1);
     if (level1->clip != 0.0f && note(r, NOTE_CLIP)) {
         r->notes.clip = *level1;
@@ -5137,8 +5142,10 @@ void dvbridge_render_send_trims(struct dvbridge_renderer *r, bool send)
 
 void dvbridge_render_set_own_metadata(struct dvbridge_renderer *r, bool own)
 {
-    if (r)
+    if (r) {
+        r->own_metadata = own;
         dvbridge_set_own_metadata(r->context, own);
+    }
 }
 
 void dvbridge_render_set_black_step(struct dvbridge_renderer *r, int step)

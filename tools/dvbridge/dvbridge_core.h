@@ -375,6 +375,7 @@ struct dvbridge_level1 {
     unsigned l1[3];      /* the level 1 block: min, max, avg (codes of 4095) */
     int offset[3];       /* the level 3 block: the min, max and avg offsets in its codes, less 2048 */
     float min, max, avg; /* PQ in [0, 1]: level 1 + level 3 where applied, else level 1 */
+    bool bounded;        /* Hades: max and avg are kept to the source display (dvbridge_level1_bound()) */
     /* Hades: the clip trim of level 8 in the mapping to a display (dvbridge_level1_clip(), dvbridge_trims.h):
      * clip_code, the codes of the one or two blocks taken (0 where none); clip_weight, the share of each that the
      * display's target takes; clip, what they add to max (PQ), never past 1. 0 where none: the mapping reads max as
