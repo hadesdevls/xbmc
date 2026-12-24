@@ -3836,7 +3836,7 @@ void CWinSystemGbmGLESContext::CompositeGui()
     previousScissor = glIsEnabled(GL_SCISSOR_TEST);
     glDisable(GL_SCISSOR_TEST);
     glBindFramebuffer(GL_FRAMEBUFFER, target);
-    glViewport(0, 0, DVBRIDGE::TRANSPORT_WIDTH, DVBRIDGE::TRANSPORT_HEIGHT);
+    glViewport(0, 0, m_dvRaster.width, m_dvRaster.height);
     // Hades: the GUI goes over the bars too: they are cleared again before the next picture
     m_dvBridge->PQTextureDrawn();
   }
@@ -4117,6 +4117,20 @@ bool DVBRIDGE::DisplayTakesRate(double refresh)
 {
   auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
   return !window || window->NativeDVTakesRate(refresh);
+}
+
+DVBRIDGE::Rasters DVBRIDGE::RastersNow()
+{
+  auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  return window ? window->DVRasters() : Rasters::ONLY_2160;
+}
+
+DVBRIDGE::RasterSize DVBRIDGE::RasterNow()
+{
+  auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  return window ? RasterOfWindow(static_cast<int>(window->GetWidth()),
+                                 static_cast<int>(window->GetHeight()), window->DVRasters())
+                : RasterSize();
 }
 
 namespace
@@ -8885,12 +8899,19 @@ bool CWinSystemGbmGLESContext::BeginDVBridge(bool hdr10Tunnel, int guiTransfer)
     return DVBridgeBeginRejected("the-output-of-the-other-kind-could-not-be-put-back");
   if (hdr10Tunnel ? Hdr10TunnelDisabled() : NativeDVOutputDisabled())
     return DVBridgeBeginRejected("disabled-after-a-failure");
-  if (m_nWidth != DVBRIDGE::TRANSPORT_WIDTH || m_nHeight != DVBRIDGE::TRANSPORT_HEIGHT ||
-      GetOutputBitDepth() != 8 ||
+  // Hades: the size that native output goes out in: 3840x2160, or 1920x1080 in a window of that size
+  // where the user turned it on (DVRasters()); never HDR over the tunnel, nor from one to the other
+  // with the output held
+  const DVBRIDGE::RasterSize raster =
+      hdr10Tunnel ? DVBRIDGE::RasterSize()
+                  : DVBRIDGE::RasterOfWindow(m_nWidth, m_nHeight, DVRasters());
+  if (m_nWidth != raster.width || m_nHeight != raster.height || GetOutputBitDepth() != 8 ||
       m_renderableType != EGL_OPENGL_ES3_BIT)
     return DVBridgeBeginRejected("output-mode-depth-or-gles3");
   if (m_outputHandover.HoldsOutput())
   {
+    if (raster.width != m_dvRaster.width)
+      return DVBridgeBeginRejected("another-size-than-the-output-was-taken-in");
     if (!m_dvBridge || !m_guiCompositing || !m_compositeShader)
       return DVBridgeBeginRejected("gui-compositing");
     // Hades: a picture profile chosen by hand for the video of now: what this output read of it
@@ -8924,6 +8945,9 @@ bool CWinSystemGbmGLESContext::BeginDVBridge(bool hdr10Tunnel, int guiTransfer)
     m_dvBridge = std::make_unique<CDVBridgeGLES>();
   if (!m_dvBridge->Initialize())
     return DVBridgeBeginRejected("bridge-initialize");
+  if (!m_dvBridge->SetRaster(raster.width, raster.height))
+    return DVBridgeBeginRejected("raster");
+  m_dvRaster = raster;
   // (a bridge kept from an earlier native output: the window surface may be another one)
   m_dvBridge->UpdateScanout();
   // Hades: Dolby Vision Low-Latency, where the display offers no other and it is turned on: the
@@ -9822,8 +9846,8 @@ unsigned int CWinSystemGbmGLESContext::GetCaptureFramebuffer(int& width, int& he
   // Hades: the capture reads the whole picture (it may have been made where the GUI reaches only)
   if (!m_dvBridge->CompletePicture())
     return 0;
-  width = DVBRIDGE::TRANSPORT_WIDTH;
-  height = DVBRIDGE::TRANSPORT_HEIGHT;
+  width = m_dvRaster.width;
+  height = m_dvRaster.height;
   return m_dvBridge->GetPQFramebuffer();
 }
 
@@ -10821,7 +10845,7 @@ bool CWinSystemGbmGLESContext::BeginDVBridgeHDROverlays()
   m_dvBridge->PQTextureDrawn();
   // (Hades: and they are drawn over the picture: see PresentRender())
   m_dvDrawnOver = true;
-  glViewport(0, 0, DVBRIDGE::TRANSPORT_WIDTH, DVBRIDGE::TRANSPORT_HEIGHT);
+  glViewport(0, 0, m_dvRaster.width, m_dvRaster.height);
   glDisable(GL_SCISSOR_TEST);
   // The PQ texture stores the logical top at row zero (see CompositeGui()): flip the clip-space
   // Y of the current projection, leaving the screen coordinates of the overlays unchanged.
@@ -10843,19 +10867,19 @@ void CWinSystemGbmGLESContext::EndDVBridgeHDROverlays(
   const float sh = static_cast<float>(GetGfxContext().GetHeight());
   if (drawn && sw > 0.0f && sh > 0.0f)
   {
-    const float sx = DVBRIDGE::TRANSPORT_WIDTH / sw, sy = DVBRIDGE::TRANSPORT_HEIGHT / sh;
+    const float sx = m_dvRaster.width / sw, sy = m_dvRaster.height / sh;
     const auto at = [](float v, int lo, int hi) { return std::clamp(static_cast<int>(v), lo, hi); };
-    m_dvOverlayBox = {at(std::floor((*drawn)[0] * sx) - 2, 0, DVBRIDGE::TRANSPORT_WIDTH),
-                      at(std::floor((*drawn)[1] * sy) - 2, 0, DVBRIDGE::TRANSPORT_HEIGHT),
-                      at(std::ceil((*drawn)[2] * sx) + 2, 0, DVBRIDGE::TRANSPORT_WIDTH),
-                      at(std::ceil((*drawn)[3] * sy) + 2, 0, DVBRIDGE::TRANSPORT_HEIGHT)};
+    m_dvOverlayBox = {at(std::floor((*drawn)[0] * sx) - 2, 0, m_dvRaster.width),
+                      at(std::floor((*drawn)[1] * sy) - 2, 0, m_dvRaster.height),
+                      at(std::ceil((*drawn)[2] * sx) + 2, 0, m_dvRaster.width),
+                      at(std::ceil((*drawn)[3] * sy) + 2, 0, m_dvRaster.height)};
     m_dvOverlaysOver = true;
   }
   else if (!drawn)
     m_dvOverlaysEmpty = true;
   else
   {
-    m_dvOverlayBox = {0, 0, DVBRIDGE::TRANSPORT_WIDTH, DVBRIDGE::TRANSPORT_HEIGHT};
+    m_dvOverlayBox = {0, 0, m_dvRaster.width, m_dvRaster.height};
     m_dvOverlaysOver = true;
   }
   glMatrixProject.PopLoad();
@@ -10880,12 +10904,12 @@ void CWinSystemGbmGLESContext::SetDVBridgeSubtitles(const std::optional<std::arr
     m_dvBridge->SetSubtitles(nullptr, stream);
     return;
   }
-  const float sx = DVBRIDGE::TRANSPORT_WIDTH / sw, sy = DVBRIDGE::TRANSPORT_HEIGHT / sh;
+  const float sx = m_dvRaster.width / sw, sy = m_dvRaster.height / sh;
   const auto at = [](float v, int lo, int hi) { return std::clamp(static_cast<int>(v), lo, hi); };
-  const std::array<int, 4> box{at(std::floor((*drawn)[0] * sx) - 2, 0, DVBRIDGE::TRANSPORT_WIDTH),
-                               at(std::floor((*drawn)[1] * sy) - 2, 0, DVBRIDGE::TRANSPORT_HEIGHT),
-                               at(std::ceil((*drawn)[2] * sx) + 2, 0, DVBRIDGE::TRANSPORT_WIDTH),
-                               at(std::ceil((*drawn)[3] * sy) + 2, 0, DVBRIDGE::TRANSPORT_HEIGHT)};
+  const std::array<int, 4> box{at(std::floor((*drawn)[0] * sx) - 2, 0, m_dvRaster.width),
+                               at(std::floor((*drawn)[1] * sy) - 2, 0, m_dvRaster.height),
+                               at(std::ceil((*drawn)[2] * sx) + 2, 0, m_dvRaster.width),
+                               at(std::ceil((*drawn)[3] * sy) + 2, 0, m_dvRaster.height)};
   m_dvBridge->SetSubtitles(box.data(), stream);
 }
 
@@ -11070,9 +11094,11 @@ bool CWinSystemGbmGLESContext::DVStartSignal(const RESOLUTION_INFO& res)
   change.busy = m_modeHold.Holding() != CModeChangeHold::Kind::NONE ||
                 m_outputHandover.HoldsOutput() || m_dvEndDeferred || m_dvMovePending ||
                 m_dvHandOver || m_dvStartWaits || m_guiCompositing;
-  change.windowFits = m_nWidth == DVBRIDGE::TRANSPORT_WIDTH &&
-                      m_nHeight == DVBRIDGE::TRANSPORT_HEIGHT && GetOutputBitDepth() == 8 &&
-                      m_renderableType == EGL_OPENGL_ES3_BIT;
+  // (Hades: the window is of the size that native output has in that mode)
+  const DVBRIDGE::RasterSize raster =
+      DVBRIDGE::RasterOfWindow(res.iScreenWidth, res.iScreenHeight, DVRasters());
+  change.windowFits = m_nWidth == raster.width && m_nHeight == raster.height &&
+                      GetOutputBitDepth() == 8 && m_renderableType == EGL_OPENGL_ES3_BIT;
   if (const auto refusal = m_dvStart.Refuses(change); refusal != CDVStartSignal::Refusal::NONE)
   {
     CLog::Log(LOGINFO,
@@ -11208,7 +11234,10 @@ bool CWinSystemGbmGLESContext::DVModeMoves(const RESOLUTION_INFO& res)
   state.transportLive = m_outputHandover.TransportOn();
   state.disabled = NativeDVOutputDisabled();
   state.joins = state.captured && DVModeChangeJoins(m_outputHandover, res);
-  state.transportMode = state.joins && DVTransportModeOf(res);
+  // (Hades: and of the size that native output was taken in)
+  state.transportMode = state.joins && DVTransportModeOf(res) &&
+                        res.iScreenWidth == m_dvRaster.width &&
+                        res.iScreenHeight == m_dvRaster.height;
   state.rendererNative = m_dvRendererNative;
   state.endWaits = m_dvEndDeferred;
   state.nativeOpens = nativeOpens;
@@ -11464,6 +11493,10 @@ void CWinSystemGbmGLESContext::DVCoverMaskUpdate(bool wanted)
       if (!dvbridge_guimask_raster_box(m_coverTiles.data(), columns, rows, m_coverWidth,
                                        m_coverHeight, m_coverBox.data()))
         m_coverBox = {0, 0, 0, 0};
+      // (Hades: a box of the raster of 3840x2160, taken outwards to the one of 1920x1080)
+      else if (m_dvRaster.width != DVBRIDGE::TRANSPORT_WIDTH)
+        m_coverBox = {m_coverBox[0] / 2, m_coverBox[1] / 2, (m_coverBox[2] + 1) / 2,
+                      (m_coverBox[3] + 1) / 2};
       m_coverGen = serial;
       m_coverKnown = true;
     }
@@ -11500,8 +11533,7 @@ void CWinSystemGbmGLESContext::DVCoverMaskUpdate(bool wanted)
 
 bool CWinSystemGbmGLESContext::DVCoverBox(std::array<int, 4>& box)
 {
-  static constexpr std::array<int, 4> RASTER{0, 0, DVBRIDGE::TRANSPORT_WIDTH,
-                                             DVBRIDGE::TRANSPORT_HEIGHT};
+  const std::array<int, 4> RASTER{0, 0, m_dvRaster.width, m_dvRaster.height};
   box = {0, 0, 0, 0};
   const auto add = [&box](const std::array<int, 4>& b)
   {
@@ -12337,6 +12369,7 @@ bool CWinSystemGbmGLESContext::DVMenusAfterVideo()
   a.signal = !m_outputHandover.HeldHdr10Tunnel() && HeldSignalIsNow() &&
              (!m_outputHandover.HeldLowLatency() || DVMenusLowLatencyMapping(nullptr));
   a.live = m_outputHandover.TransportOn() && m_dvSignalling;
+  // (Hades: at 3840x2160, which is what a window of that size holds the output in)
   a.window = m_nWidth == DVBRIDGE::TRANSPORT_WIDTH && m_nHeight == DVBRIDGE::TRANSPORT_HEIGHT &&
              m_renderableType == EGL_OPENGL_ES3_BIT && !s.stereo;
   // the mode that Kodi goes back to, where it sets one (else the mode of the video stays, which carries the
@@ -16679,6 +16712,9 @@ bool CWinSystemGbmGLESContext::DVVerifyOn()
 {
   // Hades: <video><dvverify>N</dvverify></video> in advancedsettings.xml, read for each native
   // output: at most N of its frames are checked. Without it nothing of the check is made.
+  // (Hades: 3840x2160 alone: the check compares with another way of drawing, which 1920x1080 lacks)
+  if (m_dvRaster.width != DVBRIDGE::TRANSPORT_WIDTH)
+    return false;
   if (!m_dvVerifyRead)
   {
     m_dvVerifyRead = true;

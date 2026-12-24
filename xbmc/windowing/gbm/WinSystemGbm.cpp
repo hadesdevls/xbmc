@@ -1934,13 +1934,21 @@ double ModeRate(const drmModeModeInfo& mode)
   return mode.htotal && mode.vtotal ? mode.clock * 1000.0 / mode.htotal / mode.vtotal : 0.0;
 }
 
-bool IsDVTransportMode(const drmModeModeInfo& mode)
+bool IsDVTransportMode(const drmModeModeInfo& mode, DVBRIDGE::Rasters rasters)
 {
   // (nor a mode with a 3D layout: the display takes what it is given in one as two eyes)
   return DVBRIDGE::IsTransportMode(
       mode.hdisplay, mode.vdisplay, ModeRate(mode),
       (mode.flags &
-       (DRM_MODE_FLAG_INTERLACE | DRM_MODE_FLAG_DBLSCAN | DRM_MODE_FLAG_3D_MASK)) != 0);
+       (DRM_MODE_FLAG_INTERLACE | DRM_MODE_FLAG_DBLSCAN | DRM_MODE_FLAG_3D_MASK)) != 0,
+      rasters);
+}
+
+// Hades: the one size that native output has now, or is asked about (DVBRIDGE::RasterSize)
+DVBRIDGE::Rasters OnlyRaster(int width, int height)
+{
+  return DVBRIDGE::IsRaster1080(width, height) ? DVBRIDGE::Rasters::ONLY_1080
+                                               : DVBRIDGE::Rasters::ONLY_2160;
 }
 
 bool DVModeInterlacedOr3D(const drmModeModeInfo& mode)
@@ -1967,15 +1975,18 @@ std::vector<DVBRIDGE::ModeTraits> DVModesOf(const CDRMConnector& connector)
   return modes;
 }
 
-DVBRIDGE::TransportModes OfferedDVTransportModes(const CDRMConnector& connector, double refresh)
+DVBRIDGE::TransportModes OfferedDVTransportModes(const CDRMConnector& connector,
+                                                 double refresh,
+                                                 DVBRIDGE::Rasters rasters)
 {
-  return DVBRIDGE::TransportModesOf(DVModesOf(connector), refresh);
+  return DVBRIDGE::TransportModesOf(DVModesOf(connector), refresh, rasters);
 }
 
 // Hades: ... and the refresh rates at which they offer it (DVBRIDGE::TransportRatesOf())
-std::vector<double> OfferedDVTransportRates(const CDRMConnector& connector)
+std::vector<double> OfferedDVTransportRates(const CDRMConnector& connector,
+                                            DVBRIDGE::Rasters rasters)
 {
-  return DVBRIDGE::TransportRatesOf(DVModesOf(connector));
+  return DVBRIDGE::TransportRatesOf(DVModesOf(connector), rasters);
 }
 
 // The refresh rate is not adjusted to the video: the output keeps the current one.
@@ -2099,6 +2110,9 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
   const DV_DISPLAY::Signal signal = NativeDVSignal();
   const bool lowLatency = signal == DV_DISPLAY::Signal::LOW_LATENCY;
   const bool hdmi14b = signal == DV_DISPLAY::Signal::HDMI14B;
+  // Hades: ... and the sizes that it may go out in: 3840x2160, unless the user turned 1920x1080 on
+  // and saw it on this display
+  const DVBRIDGE::Rasters rasters = DVRasters();
   // (Hades: the setting of the converter, latched with the others when a video starts, which
   // COutputHandover::DriverOf() follows)
   DVConverterUse();
@@ -2274,7 +2288,14 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
   }
   else if (!DV_DISPLAY::Takes2160p60(*info, signal) && mode &&
            DVBRIDGE::TransportRateNeeds2160p60(ModeRate(*mode)) &&
-           (!anyMode || RefreshRateFixed()))
+           (!anyMode || RefreshRateFixed()) &&
+           // (Hades: at 1920x1080 the display takes every rate: where that is the mode in use, or
+           // the output has one at this rate)
+           !(rasters != DVBRIDGE::Rasters::ONLY_2160 &&
+             (anyMode ? OfferedDVTransportModes(*connector, ModeRate(*mode),
+                                                DVBRIDGE::Rasters::ONLY_1080) ==
+                            DVBRIDGE::TransportModes::AT_RATE
+                      : DVBRIDGE::IsRaster1080(mode->hdisplay, mode->vdisplay))))
   {
     // Also when the mode is another one for this reason (no 3840x2160 mode is chosen above 30 Hz
     // for such a display), and before a video when the refresh rate is not adjusted to it.
@@ -2292,17 +2313,21 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
   // changes, where the output has a transport mode at that rate ("noratemode" where it has none).
   else if (const char* modeCode = DVBRIDGE::ModeReason(
                anyMode, RefreshRateFixed(), mode != nullptr, mode ? ModeRate(*mode) : 0.0,
-               mode && IsDVTransportMode(*mode), mode && DVModeInterlacedOr3D(*mode),
-               [connector, mode] {
-                 return OfferedDVTransportModes(*connector, mode ? ModeRate(*mode) : 0.0);
+               mode && IsDVTransportMode(*mode, rasters), mode && DVModeInterlacedOr3D(*mode),
+               [connector, mode, rasters] {
+                 return OfferedDVTransportModes(*connector, mode ? ModeRate(*mode) : 0.0, rasters);
                });
            *modeCode)
   {
     code = modeCode;
     const std::string_view which = modeCode;
     if (which == "nomode")
-      reason = "the output offers no 3840x2160 progressive mode at 23.976 to 60 Hz (an HDMI 1.4 "
-               "port, cable, adapter or TV input, or a DisplayPort dual-mode adapter, limits it)";
+      reason = rasters == DVBRIDGE::Rasters::ONLY_2160
+                   ? "the output offers no 3840x2160 progressive mode at 23.976 to 60 Hz (an HDMI "
+                     "1.4 port, cable, adapter or TV input, or a DisplayPort dual-mode adapter, "
+                     "limits it)"
+                   : "the output offers no 3840x2160 or 1920x1080 progressive mode at 23.976 to "
+                     "60 Hz";
     else if (which == "refresh")
       reason = "the refresh rate is not adjusted to the video, and the one set is not 23.976 to 60 "
                "Hz; turn on \"Adjust display refresh rate\" (Settings > Player > Videos)";
@@ -2310,11 +2335,18 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
     {
       // Hades: the rate in use and the rates at which the output has the transport, from the
       // driver's own modes (DVBRIDGE::NoRateModeReason())
-      reasonText = DVBRIDGE::NoRateModeReason(ModeRate(*mode), OfferedDVTransportRates(*connector));
+      reasonText = DVBRIDGE::NoRateModeReason(
+          ModeRate(*mode), OfferedDVTransportRates(*connector, rasters), rasters);
       reason = reasonText.c_str();
     }
-    else
+    else if (rasters == DVBRIDGE::Rasters::ONLY_2160)
       reason = "the output mode is not 3840x2160 progressive at 23.976 to 60 Hz";
+    else
+    {
+      reasonText = StringUtils::Format("the output mode is not {} progressive at 23.976 to 60 Hz",
+                                       DVBRIDGE::RasterText(rasters));
+      reason = reasonText.c_str();
+    }
   }
   m_dvCheckRefuses = checkRefuses;
   if (anyMode)
@@ -2360,7 +2392,12 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
                 (hdmi14b ? ", with the older signalling that the display asks for, the HDMI "
                            "1.4b vendor InfoFrame (\"Dolby Vision for older TVs (HDMI "
                            "1.4b)\", System > Dolby Vision, is on)"
-                         : "");
+                         : "") +
+                (rasters != DVBRIDGE::Rasters::ONLY_2160 && mode &&
+                         DVBRIDGE::IsRaster1080(mode->hdisplay, mode->vdisplay)
+                     ? ", at 1920x1080 (\"Dolby Vision at 1080p\", System > Dolby Vision, is on for "
+                       "this display)"
+                     : "");
   {
     std::unique_lock lock(m_dvOutputStatusLock);
     m_dvOutputReason = code;
@@ -2394,11 +2431,12 @@ bool CWinSystemGbm::NativeDVOutputReachable() const
   // transport modes at other rates only), where no video reaches one.
   const auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
   const auto* mode = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
+  const DVBRIDGE::Rasters rasters = DVRasters();
   return !(connector && mode &&
            DVBRIDGE::RefreshRateKeepsFromTransport(
-               RefreshRateFixed(), ModeRate(*mode), IsDVTransportMode(*mode),
-               DVModeInterlacedOr3D(*mode),
-               [connector, mode] { return OfferedDVTransportModes(*connector, ModeRate(*mode)); }));
+               RefreshRateFixed(), ModeRate(*mode), IsDVTransportMode(*mode, rasters),
+               DVModeInterlacedOr3D(*mode), [connector, mode, rasters]
+               { return OfferedDVTransportModes(*connector, ModeRate(*mode), rasters); }));
 }
 
 bool CWinSystemGbm::DVTurnedOff() const
@@ -2418,6 +2456,39 @@ bool CWinSystemGbm::DVTurnedOff() const
       m_dvTurnedOff = off;
   }
   return off > 0;
+}
+
+DVBRIDGE::Rasters CWinSystemGbm::DVRasters() const
+{
+#ifdef HAVE_DVBRIDGE
+  if (m_dvTrial.load() == DV_TRIAL::Way::RASTER_1080)
+    return DVBRIDGE::Rasters::ONLY_1080;
+  int on = m_dvRaster1080On;
+  if (on < 0)
+  {
+    // not read yet since the last video started, or since another display came
+    const auto component = CServiceBroker::GetSettingsComponent();
+    const auto settings = component ? component->GetSettings() : nullptr;
+    on = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDV1080) &&
+                 settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDV1080)
+             ? 1
+             : 0;
+    // (the file of the answers is read only where the setting is on)
+    if (on && !DVTrialKept(DV_TRIAL::Way::RASTER_1080))
+    {
+      on = 0;
+      CLog::Log(LOGINFO, "DVBridge: Dolby Vision at 1920x1080 is on in the settings, and nobody "
+                         "said that this display shows it: 3840x2160 alone. Turning the setting "
+                         "off and on again tries it with this display");
+    }
+    if (settings)
+      m_dvRaster1080On = on;
+  }
+  // (the Standard signal alone goes out in that size)
+  if (on > 0 && NativeDVSignal() == DV_DISPLAY::Signal::STANDARD)
+    return DVBRIDGE::Rasters::BOTH;
+#endif
+  return DVBRIDGE::Rasters::ONLY_2160;
 }
 
 #ifdef HAVE_DVBRIDGE
@@ -2448,15 +2519,33 @@ std::vector<DV_CONVERTER::Kept> ReadDVConverterTests()
       std::string_view(reinterpret_cast<const char*>(bytes.data()), bytes.size()));
 }
 
-bool WriteDVConverterTests(const std::vector<DV_CONVERTER::Kept>& kept)
+bool WriteDVText(const char* path, const std::string& text)
 {
-  const std::string text = DV_CONVERTER::WriteKept(kept);
   XFILE::CFile file;
-  if (!file.OpenForWrite(DV_CONVERTER_TESTS, true))
+  if (!file.OpenForWrite(path, true))
     return false;
   const bool written = file.Write(text.data(), text.size()) == static_cast<ssize_t>(text.size());
   file.Close();
   return written;
+}
+
+bool WriteDVConverterTests(const std::vector<DV_CONVERTER::Kept>& kept)
+{
+  return WriteDVText(DV_CONVERTER_TESTS, DV_CONVERTER::WriteKept(kept));
+}
+
+//! The answers of the trials of a way of sending native output (DV_TRIAL::ReadKept()), with the
+//! profile
+constexpr const char* DV_TRIAL_ANSWERS = "special://profile/hades-dv-displays.txt";
+
+DV_TRIAL::Kept ReadDVTrialAnswers()
+{
+  std::vector<uint8_t> bytes;
+  XFILE::CFile file;
+  if (!XFILE::CFile::Exists(DV_TRIAL_ANSWERS) || file.LoadFile(DV_TRIAL_ANSWERS, bytes) < 0)
+    return {};
+  return DV_TRIAL::ReadKept(
+      std::string_view(reinterpret_cast<const char*>(bytes.data()), bytes.size()));
 }
 
 //! The display that a test is kept by: the first 16 hexadecimal digits of the SHA-256 of its EDID
@@ -2577,6 +2666,8 @@ void CWinSystemGbm::SetDVConverterDisplay(const std::vector<uint8_t>& edid)
   ++m_dvConverterChanges;
   m_dvConverterDisplay = display;
   UpdateDVConverterTested();
+  // (the answers of the trials are of the display)
+  m_dvRaster1080On = -1;
 }
 
 std::pair<std::string, std::string> CWinSystemGbm::DVConverterSeen() const
@@ -2615,6 +2706,32 @@ CWinSystemGbm::DVTrialOutput CWinSystemGbm::DVTrialOutputNow()
   now.link.changes = m_dvConverterChanges;
   return now;
 }
+
+namespace
+{
+// Hades: a mode of 1920x1080 that native output can have: the output offers it, and the whitelist,
+// which native output keeps to (CResolutionUtils::FindDVTransportResolution()), has it
+bool OffersDVRaster1080(const CDRMConnector& connector)
+{
+  if (OfferedDVTransportModes(connector, 0.0, DVBRIDGE::Rasters::ONLY_1080) ==
+      DVBRIDGE::TransportModes::NONE)
+    return false;
+  const auto whitelist = CServiceBroker::GetSettingsComponent()->GetSettings()->GetList(
+      CSettings::SETTING_VIDEOSCREEN_WHITELIST);
+  return whitelist.empty() ||
+         std::any_of(whitelist.begin(), whitelist.end(),
+                     [](const CVariant& mode)
+                     {
+                       auto& display = CDisplaySettings::GetInstance();
+                       const RESOLUTION_INFO info =
+                           display.GetResolutionInfo(display.GetResFromString(mode.asString()));
+                       return DVBRIDGE::IsTransportMode(
+                           info.iScreenWidth, info.iScreenHeight, info.fRefreshRate,
+                           (info.dwFlags & D3DPRESENTFLAG_INTERLACED) != 0,
+                           DVBRIDGE::Rasters::ONLY_1080);
+                     });
+}
+} // namespace
 
 // Hades: a trial of a way of sending native Dolby Vision (DVTrial.h), on the thread of the GUI. The
 // Dolby Vision test pattern plays with that way allowed; once native output went out, a question
@@ -2864,6 +2981,111 @@ void CWinSystemGbm::TestDVConverter()
       DVConverterString(works ? 60706 : 60707));
 }
 
+bool CWinSystemGbm::DVTrialKept(DV_TRIAL::Way way) const
+{
+  std::unique_lock lock(m_dvConverterLock);
+  return DV_TRIAL::IsKept(ReadDVTrialAnswers(), way, m_dvConverterDisplay);
+}
+
+bool CWinSystemGbm::KeepDVTrial(DV_TRIAL::Way way, bool yes)
+{
+  std::unique_lock lock(m_dvConverterLock);
+  const DV_TRIAL::Kept before = ReadDVTrialAnswers();
+  const DV_TRIAL::Kept after = DV_TRIAL::Answer(before, way, m_dvConverterDisplay, yes);
+  return after == before || WriteDVText(DV_TRIAL_ANSWERS, DV_TRIAL::WriteKept(after));
+}
+
+void CWinSystemGbm::DVRaster1080Changed(bool on)
+{
+  if (m_dvRaster1080Answered)
+    return;
+  if (!on)
+  {
+    // (what plays goes on as it is: the setting is read again with the next video)
+    KeepDVTrial(DV_TRIAL::Way::RASTER_1080, false);
+    return;
+  }
+  // The trial starts once the change of the setting is done, on the thread of the GUI. The window
+  // system is the one of then (none where Kodi has ended it).
+  const auto messenger = CServiceBroker::GetAppMessenger();
+  if (!messenger)
+    return;
+  struct Call
+  {
+    KODI::MESSAGING::ThreadMessageCallback message;
+  };
+  auto* call = new Call{};
+  call->message.userptr = call;
+  // (freed if Kodi stops before it is run)
+  call->message.discard = [](void* data) { delete static_cast<Call*>(data); };
+  call->message.callback = [](void* data)
+  {
+    std::unique_ptr<Call> owned(static_cast<Call*>(data));
+    if (auto* gbm = dynamic_cast<CWinSystemGbm*>(CServiceBroker::GetWinSystem()))
+      gbm->TryDVRaster1080();
+  };
+  messenger->PostMsg(TMSG_CALLBACK, -1, -1, &call->message);
+}
+
+// Hades: "Dolby Vision at 1080p" was turned on: its trial with the display in use (RunDVTrial()).
+// The setting is off while it runs, and on again only after a Yes that could be kept, so a power cut
+// or a Kodi that ends in the middle finds it off.
+void CWinSystemGbm::TryDVRaster1080()
+{
+  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+  if (m_dvTrial.load() != DV_TRIAL::Way::NONE ||
+      !settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDV1080))
+    return;
+  settings->SetBool(CSettings::SETTING_VIDEOSCREEN_HADESDV1080, false);
+
+  const auto text = [](uint32_t id)
+  { return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(id); };
+  const std::string heading = text(66590);
+  const DVTrialOutput output = DVTrialOutputNow();
+  const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+  std::string refused;
+  if (output.link.display.empty())
+    refused = DVConverterString(60709);
+  else if (DVTurnedOff() || NativeDVSignal() != DV_DISPLAY::Signal::STANDARD)
+    refused = text(66597);
+  else if (!OffersDVRaster1080(*output.drm->GetConnector()))
+    refused = text(66598);
+  else if (player && player->IsPlaying())
+    refused = DVConverterString(60711);
+  if (!refused.empty())
+  {
+    KODI::MESSAGING::HELPERS::ShowOKDialogText(CVariant{heading}, CVariant{refused});
+    return;
+  }
+  std::string reason;
+  const DV_TRIAL::End end =
+      RunDVTrial(DV_TRIAL::Way::RASTER_1080, output,
+                 {"at 1920x1080", heading, text(66592), text(66593), text(66594)}, reason);
+  m_dvRaster1080On = -1;
+  if (end == DV_TRIAL::End::NO_NATIVE)
+  {
+    KODI::MESSAGING::HELPERS::ShowOKDialogText(
+        CVariant{heading},
+        CVariant{StringUtils::Format(text(66599), reason.empty() ? "-" : reason)});
+    return;
+  }
+  if (!DV_TRIAL::Answered(end))
+    return;
+  const bool kept = end == DV_TRIAL::End::YES && KeepDVTrial(DV_TRIAL::Way::RASTER_1080, true);
+  if (end == DV_TRIAL::End::YES && !kept)
+    CLog::Log(LOGWARNING, "DVBridge: the answer could not be written to {}: Dolby Vision at "
+                          "1920x1080 stays off", DV_TRIAL_ANSWERS);
+  if (kept)
+  {
+    m_dvRaster1080Answered = true;
+    settings->SetBool(CSettings::SETTING_VIDEOSCREEN_HADESDV1080, true);
+    m_dvRaster1080Answered = false;
+  }
+  CGUIDialogKaiToast::QueueNotification(
+      kept ? CGUIDialogKaiToast::Info : CGUIDialogKaiToast::Warning, heading,
+      text(kept ? 66595 : 66596));
+}
+
 int CWinSystemGbm::DVConverterUse() const
 {
   int use = m_dvConverterUse;
@@ -2906,6 +3128,10 @@ void CWinSystemGbm::NoteDVTrial(bool, const std::string&)
 }
 
 void CWinSystemGbm::TestDVConverter()
+{
+}
+
+void CWinSystemGbm::DVRaster1080Changed(bool)
 {
 }
 
@@ -3185,6 +3411,8 @@ bool CWinSystemGbm::DVNewVideo()
       CLog::Log(LOGINFO, "DVBridge: Dolby Vision Low-Latency is {} in the settings",
                 now ? "turned on" : "turned off");
   }
+  // Hades: and Dolby Vision at 1920x1080 (DVRasters())
+  m_dvRaster1080On = -1;
   // Hades: and the HDMI 1.4b signalling
   {
     const bool before = m_dvHdmi14bOn > 0;
@@ -3645,12 +3873,12 @@ const char* CWinSystemGbm::DVEndOfStreamUnfit() const
     return "there is no mode of an atomic output";
   DVBRIDGE::EndOfStreamOutput out;
   out.modeOnOutput = drm->IsSelectedModeCommitted();
-  out.transportMode = IsDVTransportMode(*mode);
+  out.transportMode = IsDVTransportMode(*mode, OnlyRaster(m_dvRaster.width, m_dvRaster.height));
   out.windowWidth = m_nWidth;
   out.windowHeight = m_nHeight;
   out.sourceWidth = drm->GetResolutionWidth();
   out.sourceHeight = drm->GetResolutionHeight();
-  return DVBRIDGE::EndOfStreamUnfit(out, DVBRIDGE::TRANSPORT_WIDTH, DVBRIDGE::TRANSPORT_HEIGHT);
+  return DVBRIDGE::EndOfStreamUnfit(out, m_dvRaster.width, m_dvRaster.height);
 }
 
 bool CWinSystemGbm::RequeueHdr10TunnelEntry()
@@ -3726,10 +3954,11 @@ bool CWinSystemGbm::FlipDVBridgePage(COutputHandover& state,
   {
     const auto mode = drm->GetSelectedMode();
     const auto format = gbm_bo_get_format(bo);
-    valid = gbm_bo_get_width(bo) == DVBRIDGE::TRANSPORT_WIDTH &&
-            gbm_bo_get_height(bo) == DVBRIDGE::TRANSPORT_HEIGHT &&
+    // (Hades: of the size that native output was taken in)
+    valid = static_cast<int>(gbm_bo_get_width(bo)) == m_dvRaster.width &&
+            static_cast<int>(gbm_bo_get_height(bo)) == m_dvRaster.height &&
             (format == DRM_FORMAT_XRGB8888 || format == DRM_FORMAT_ARGB8888) && mode &&
-            IsDVTransportMode(*mode);
+            IsDVTransportMode(*mode, OnlyRaster(m_dvRaster.width, m_dvRaster.height));
   }
   bool accepted = false;
   bool inPlace = true;
@@ -3971,7 +4200,10 @@ bool CWinSystemGbm::DVTransportModeOf(const RESOLUTION_INFO& res) const
   if (!connector || index < 0 || index >= connector->GetModesCount())
     return false;
   const drmModeModeInfo& mode = *connector->GetModeForIndex(index);
-  return IsDVTransportMode(mode) && NativeDVTakesRate(ModeRate(mode));
+  // (Hades: at 1920x1080 the display takes every rate of the transport)
+  return IsDVTransportMode(mode, DVRasters()) &&
+         (DVBRIDGE::IsRaster1080(mode.hdisplay, mode.vdisplay) ||
+          NativeDVTakesRate(ModeRate(mode)));
 }
 
 CModeChangeHold::Change CWinSystemGbm::ModeChangeOf(const RESOLUTION_INFO& res) const

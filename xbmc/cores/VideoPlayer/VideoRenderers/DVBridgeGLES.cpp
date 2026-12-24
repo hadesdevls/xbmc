@@ -462,8 +462,10 @@ void CDVBridgeGLES::UpdateScanout()
       GL_FRAMEBUFFER_ATTACHMENT_COLOR_ENCODING, &encoding);
   glGetFramebufferAttachmentParameteriv(GL_FRAMEBUFFER, GL_BACK,
       GL_FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE, &type);
+  // (Hades: nor one of 1920x1080, whose frames are never drawn directly: SetRaster())
   const bool usable = glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE &&
-                      red == 8 && green == 8 && blue == 8 && samples <= 1 && encoding == GL_LINEAR;
+                      red == 8 && green == 8 && blue == 8 && samples <= 1 &&
+                      encoding == GL_LINEAR && !m_raster1080;
   // What libplacebo took of the window when it was wrapped (gl_fb_query(): the type and the depth
   // of each component, the components without bits left out)
   bool same = false;
@@ -1908,7 +1910,8 @@ bool CDVBridgeGLES::DrawEndOfStream(unsigned int framebuffer,
     why = "the metadata of the last frame are no longer there";
   else if (!dvbridge_eos_packets(words, count, eos, black))
     why = "the packets of the last frame are not those of a frame";
-  else if (!m_eos && !(m_eos = dvbridge_gl_eos_create()))
+  else if (!m_eos &&
+           !(m_eos = m_raster1080 ? dvbridge_gl_eos_create_1080() : dvbridge_gl_eos_create()))
     why = "its GPU program could not be made";
   else if (!dvbridge_gl_eos_draw(m_eos, framebuffer, width, height, eos, count, black, flipY))
     why = "it could not be drawn";
@@ -1962,7 +1965,8 @@ bool CDVBridgeGLES::DrawStartSignal(unsigned int framebuffer,
       why = "its metadata gave no packets";
     else if (!dvbridge_eos_packets(words, count, marked, black))
       why = "its packets are not those of a frame";
-    else if (!m_eos && !(m_eos = dvbridge_gl_eos_create()))
+    else if (!m_eos &&
+           !(m_eos = m_raster1080 ? dvbridge_gl_eos_create_1080() : dvbridge_gl_eos_create()))
       why = "its GPU program could not be made";
     else if (!dvbridge_gl_eos_draw(m_eos, framebuffer, width, height, words, count, black, flipY))
       why = "it could not be drawn";
@@ -2188,6 +2192,36 @@ void CDVBridgeGLES::UseIpt(bool use)
 {
   m_iptWanted = use;
   dvbridge_render_use_ipt(m_renderer, use);
+}
+
+bool CDVBridgeGLES::SetRaster(int width, int height)
+{
+  const bool raster1080 = width == 1920 && height == 1080;
+  if (!raster1080 && (width != 3840 || height != 2160))
+    return false;
+  if (raster1080 == m_raster1080)
+    return true;
+  if (!m_renderer)
+    return false;
+  dvbridge_gl_packer* const packer =
+      raster1080 ? dvbridge_gl_packer_create_1080(DVBRIDGE_VERTEX, DVBRIDGE_FRAGMENT)
+                 : dvbridge_gl_packer_create(DVBRIDGE_VERTEX, DVBRIDGE_FRAGMENT);
+  if (!packer || !dvbridge_render_set_raster(m_renderer, width, height))
+  {
+    dvbridge_gl_packer_destroy(packer);
+    return Fail("raster");
+  }
+  dvbridge_gl_packer_destroy(m_packer);
+  m_packer = packer;
+  // (made again for this size when a video ends: DrawEndOfStream())
+  dvbridge_gl_eos_destroy(m_eos);
+  m_eos = nullptr;
+  m_raster1080 = raster1080;
+  CLog::Log(LOGINFO, "DVBridge: native output goes out at {}x{}{}", width, height,
+            raster1080 ? ", with its signal converted to BT.2020 (the composer's own signal goes out "
+                         "at 3840x2160 only)"
+                       : "");
+  return true;
 }
 
 bool CDVBridgeGLES::SetTunnel(bool on)

@@ -219,6 +219,9 @@ public:
   //! \brief Hades: the test of Dolby Vision through the converter behind the output (a setting
   //! action, on the thread of the GUI): nothing where the window system has no such output.
   virtual void TestDVConverter() {}
+  //! \brief Hades: "Dolby Vision at 1080p" (videoscreen.hadesdv1080) was turned on or off, by the
+  //! user or by a reset (on the thread of the change): turned on, it is tried with the display in use.
+  virtual void DVRaster1080Changed(bool on) {}
   //! \brief Hades: the connector of the output names, in HADES_BOOT_OPTION, the kernel option
   //! of the boot menus that the setting \p setting changes (windowing/gbm/drm/BootOption.h): the
   //! setting is shown.

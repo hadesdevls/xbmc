@@ -29,6 +29,7 @@
 #include "FrlKeep.h"
 #include "ModeChangeHold.h"
 #endif
+#include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "drm/DRMObject.h"
 #include "drm/DRMUtils.h"
 #include "drm/DVConverter.h"
@@ -411,6 +412,10 @@ public:
   //! Hades: the test of Dolby Vision through the converter behind the output (DVConverter.h), from
   //! its setting: a test pattern, and a question that goes away by itself after 15 seconds
   void TestDVConverter() override;
+  //! Hades: videoscreen.hadesdv1080 changed: turned on, its trial with the display in use starts
+  void DVRaster1080Changed(bool on) override;
+  //! Hades: the sizes that native output may go out in now (DVBRIDGE::Rasters). Any thread.
+  DVBRIDGE::Rasters DVRasters() const;
   //! Hades: the connector names the kernel option of the boot menus of that setting (read when the
   //! output is chosen: CBootOptions)
   bool OffersBootOption(std::string_view setting) const override
@@ -1123,6 +1128,14 @@ protected:
   //! when the last video started (DVNewVideo()), or when first asked: -1 not read yet
   mutable std::atomic<int> m_dvTurnedOff{-1};
   bool DVTurnedOff() const;
+  //! Hades: native output may go out at 1920x1080 on this display: videoscreen.hadesdv1080, and the
+  //! Yes of its trial, read as m_dvTurnedOff is: -1 not read yet
+  mutable std::atomic<int> m_dvRaster1080On{-1};
+  //! ... the setting is turned on after that Yes: no trial (the thread of the GUI)
+  bool m_dvRaster1080Answered{false};
+  void TryDVRaster1080();
+  //! ... and the size that native output was last taken in (BeginDVBridge())
+  DVBRIDGE::RasterSize m_dvRaster;
   //! Hades: Dolby Vision Low-Latency is turned on in the settings (videoscreen.hadesdvlowlatency),
   //! read as m_dvTurnedOff is: -1 not read yet
   mutable std::atomic<int> m_dvLowLatencyOn{-1};
@@ -1229,6 +1242,10 @@ protected:
                            const DVTrialOutput& output,
                            const DVTrialTexts& texts,
                            std::string& reason);
+  //! ... its answer for the display in use, kept with the profile (DV_TRIAL::Kept); false where it
+  //! could not be written
+  bool DVTrialKept(DV_TRIAL::Way way) const;
+  bool KeepDVTrial(DV_TRIAL::Way way, bool yes);
   //! Hades: a trial notes whether native output went out, and why not (from the publication of the
   //! Dolby Vision page, on the thread that presents)
   void NoteDVTrial(bool native, const std::string& reason);

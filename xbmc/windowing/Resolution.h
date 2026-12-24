@@ -150,11 +150,13 @@ public:
       bool progressive = false,
       KODI::WINDOWING::WholeMultipleVideo video = KODI::WINDOWING::WholeMultipleVideo::UNKNOWN);
 #ifdef HAVE_DVBRIDGE
-  //! A Dolby Vision transport mode: 3840x2160 progressive at 23.976 to 60 Hz, not 3D.
+  //! A Dolby Vision transport mode: 3840x2160 progressive at 23.976 to 60 Hz, not 3D. Hades: and
+  //! 1920x1080 at those rates, where native output may go out in that size (DVBRIDGE::Rasters).
   static bool IsDVTransportResolution(RESOLUTION resolution);
   //! If resolution is not a Dolby Vision transport mode, replace it by the transport mode with
   //! this refresh rate, among the whitelisted modes (all display modes without a whitelist, or
-  //! when useWhitelist is false). Returns whether resolution is (now) a transport mode.
+  //! when useWhitelist is false). Returns whether resolution is (now) a transport mode. Hades:
+  //! one of 1920x1080 only where none of 3840x2160 is there.
   static bool FindDVTransportResolution(float refresh, bool useWhitelist, RESOLUTION& resolution);
   //! The mode for a new stream when the refresh-rate adjustment is off: the current one, the
   //! transport mode with its refresh rate for native Dolby Vision, and the GUI mode again for

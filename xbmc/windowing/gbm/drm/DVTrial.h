@@ -95,15 +95,6 @@ inline Kept Answer(Kept kept, Way way, std::string_view display, bool yes)
   return kept;
 }
 
-//! \p kept without any answer of a way (its setting was turned off)
-inline Kept Forget(Kept kept, Way way)
-{
-  const std::string start = std::string(NameOf(way)) + " ";
-  if (start.size() > 1)
-    std::erase_if(kept, [&start](const std::string& entry) { return entry.starts_with(start); });
-  return kept;
-}
-
 //! The file: an entry a line. A line of another form is left out (edited by hand, or cut short).
 inline Kept ReadKept(std::string_view text)
 {

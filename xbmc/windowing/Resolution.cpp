@@ -349,16 +349,27 @@ bool CResolutionUtils::IsDVTransportResolution(RESOLUTION resolution)
       CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo(resolution);
   return !(info.dwFlags & (D3DPRESENTFLAG_MODE3DSBS | D3DPRESENTFLAG_MODE3DTB)) &&
          DVBRIDGE::IsTransportMode(info.iScreenWidth, info.iScreenHeight, info.fRefreshRate,
-                                   (info.dwFlags & D3DPRESENTFLAG_INTERLACED) != 0);
+                                   (info.dwFlags & D3DPRESENTFLAG_INTERLACED) != 0,
+                                   DVBRIDGE::RastersNow());
 }
 
 bool CResolutionUtils::FindDVTransportResolution(float refresh, bool useWhitelist,
                                                  RESOLUTION& resolution)
 {
   auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
-  if (IsDVTransportResolution(resolution))
+  // Hades: a mode of 1920x1080 that carries it (DVBRIDGE::Rasters) stays only where there is none of
+  // 3840x2160 at its rate
+  const auto is1080 = [&gfx](RESOLUTION r)
+  {
+    const RESOLUTION_INFO info = gfx.GetResInfo(r);
+    return DVBRIDGE::IsRaster1080(info.iScreenWidth, info.iScreenHeight);
+  };
+  const DVBRIDGE::Rasters rasters = DVBRIDGE::RastersNow();
+  const bool carries = IsDVTransportResolution(resolution);
+  if (carries && !is1080(resolution))
     return true;
-  if (!DVBRIDGE::DisplayTakesRate(refresh))
+  const bool takes2160 = DVBRIDGE::DisplayTakesRate(refresh);
+  if (!takes2160 && rasters == DVBRIDGE::Rasters::ONLY_2160)
   {
     CLog::Log(LOGINFO,
               "[DV] the display takes Dolby Vision at 2160p up to 30 Hz only: {} stays, without "
@@ -378,21 +389,39 @@ bool CResolutionUtils::FindDVTransportResolution(float refresh, bool useWhitelis
     for (const auto& mode : whitelist)
       candidates.push_back(CDisplaySettings::GetInstance().GetResFromString(mode.asString()));
 
+  RESOLUTION smaller = carries ? resolution : RES_INVALID;
   for (const RESOLUTION r : candidates)
   {
     if (IsDVTransportResolution(r) &&
         MathUtils::FloatEquals(gfx.GetResInfo(r).fRefreshRate, refresh, 0.01f))
     {
+      if (is1080(r))
+      {
+        if (smaller == RES_INVALID)
+          smaller = r;
+        continue;
+      }
+      if (!takes2160)
+        continue;
       CLog::Log(LOGINFO, "[DV] native Dolby Vision output: {} instead of {}, same refresh rate",
                 gfx.GetResInfo(r).strMode, gfx.GetResInfo(resolution).strMode);
       resolution = r;
       return true;
     }
   }
+  if (smaller != RES_INVALID)
+  {
+    if (smaller != resolution)
+      CLog::Log(LOGINFO,
+                "[DV] native Dolby Vision output at 1920x1080: {} instead of {}, same refresh rate",
+                gfx.GetResInfo(smaller).strMode, gfx.GetResInfo(resolution).strMode);
+    resolution = smaller;
+    return true;
+  }
   CLog::Log(LOGINFO,
-            "[DV] no 3840x2160 mode at {:.3f} Hz in the {}: {} stays, without native Dolby Vision",
-            refresh, whitelist.empty() ? "display modes" : "whitelist",
-            gfx.GetResInfo(resolution).strMode);
+            "[DV] no {} mode at {:.3f} Hz in the {}: {} stays, without native Dolby Vision",
+            DVBRIDGE::RasterText(rasters), refresh,
+            whitelist.empty() ? "display modes" : "whitelist", gfx.GetResInfo(resolution).strMode);
   return false;
 }
 

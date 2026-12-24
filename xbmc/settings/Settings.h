@@ -573,6 +573,7 @@ public:
   //! Hades: native output with the older signalling, the HDMI 1.4b vendor InfoFrame, where the
   //! display asks for it (TVs of 2016); off by default, from the next video
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVHDMI14B = "videoscreen.hadesdvhdmi14b";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDV1080 = "videoscreen.hadesdv1080";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVMENUS = "videoscreen.hadesdvmenus";
   //! Hades: the Dolby Vision signals that the user kept the menus in, and those that they did not
   //! (CDVMenusKeep; never shown)

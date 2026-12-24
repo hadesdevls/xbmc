@@ -466,6 +466,13 @@ public:
   {
     return m_lowLatencyOn && dvbridge_hdr10_mapping_same(&m_lowLatency, &mapping);
   }
+  //! Hades (since 3.0): the raster of the output, 3840x2160 or 1920x1080
+  //! (dvbridge_render_set_raster()), with the packer of its size: asked for as the output is taken,
+  //! and nothing is done where it is the one in use. False where it cannot be: native output does
+  //! not start.
+  bool SetRaster(int width, int height);
+  int RasterWidth() const { return m_raster1080 ? 1920 : 3840; }
+  int RasterHeight() const { return m_raster1080 ? 1080 : 2160; }
   //! Hades: HDR over the tunnel (dvbridge_render_set_tunnel()): the pictures of PrepareTunnel() are
   //! drawn as
   //! they are into the picture of the transport that the GUI is drawn over, and packed with no
@@ -912,6 +919,8 @@ private:
   unsigned m_guiCacheFrames = 0;
   unsigned long long m_guiCacheTiles[3] = {0, 0, 0};
   bool m_guiCacheDiffered = false;
+  //! Hades: see SetRaster()
+  bool m_raster1080 = false;
   //! Hades: see SetTunnel()
   bool m_tunnelOn = false;
   unsigned int m_tunnelDrawn = 0;

@@ -26,10 +26,12 @@ namespace DVBRIDGE
 {
 
 //! source_* the part of the picture that Kodi shows (in its samples), dest_* where it draws it (in
-//! pixels of the raster); false where nothing of it lands on the raster
+//! pixels of the raster); false where nothing of it lands on the raster; raster_* the size of it
+//! (Hades: 1920x1080 where native output goes out so)
 inline bool ViewGeometry(int width, int height, double source_x1, double source_y1,
                          double source_x2, double source_y2, double dest_x1, double dest_y1,
-                         double dest_x2, double dest_y2, dvbridge_geometry& geometry)
+                         double dest_x2, double dest_y2, dvbridge_geometry& geometry,
+                         int raster_width = 3840, int raster_height = 2160)
 {
   if (width < 1 || height < 1 || width > 3840 || height > 2160 || !(source_x2 > source_x1) ||
       !(source_y2 > source_y1) || !(dest_x2 > dest_x1) || !(dest_y2 > dest_y1) ||
@@ -39,10 +41,12 @@ inline bool ViewGeometry(int width, int height, double source_x1, double source_
     return false;
   // the place: within the raster, its edges moved inwards to whole pixels (and even columns) by at
   // most a pixel (two for a column); a hundredth of a pixel of slack for Kodi's float arithmetic
-  const int left = std::clamp(2 * static_cast<int>(std::ceil(dest_x1 / 2.0 - 0.01)), 0, 3840);
-  const int right = std::clamp(2 * static_cast<int>(std::floor(dest_x2 / 2.0 + 0.01)), 0, 3840);
-  const int top = std::clamp(static_cast<int>(std::ceil(dest_y1 - 0.01)), 0, 2160);
-  const int bottom = std::clamp(static_cast<int>(std::floor(dest_y2 + 0.01)), 0, 2160);
+  const int left =
+      std::clamp(2 * static_cast<int>(std::ceil(dest_x1 / 2.0 - 0.01)), 0, raster_width);
+  const int right =
+      std::clamp(2 * static_cast<int>(std::floor(dest_x2 / 2.0 + 0.01)), 0, raster_width);
+  const int top = std::clamp(static_cast<int>(std::ceil(dest_y1 - 0.01)), 0, raster_height);
+  const int bottom = std::clamp(static_cast<int>(std::floor(dest_y2 + 0.01)), 0, raster_height);
   if (right - left < 2 || bottom - top < 2)
     return false;
   // the part of the picture at those edges, by Kodi's map from its destination to its source

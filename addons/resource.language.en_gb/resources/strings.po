@@ -32237,6 +32237,66 @@ msgctxt "#66488"
 msgid "A video in 3D stays on its display. Turn 3D off first, then switch."
 msgstr ""
 
+#. Hades: label of setting "videoscreen.hadesdv1080", and the heading of its trial
+#: system/settings/settings.xml
+msgctxt "#66590"
+msgid "Dolby Vision at 1080p"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdv1080"
+#: system/settings/settings.xml
+msgctxt "#66591"
+msgid "For a display or a connection that has Dolby Vision but no 4K mode at the rate of the video: the video goes out as Dolby Vision at 1920x1080. Where there is a 4K mode, it is used, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr ""
+
+#. Hades: the trial of Dolby Vision at 1080p, what it does
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#66592"
+msgid "A Dolby Vision test pattern will play at 1080p for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr ""
+
+#. Hades: the trial of Dolby Vision at 1080p, while it waits for the signal
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#66593"
+msgid "Setting up Dolby Vision at 1080p. The screen may go dark for a moment: the picture comes back by itself."
+msgstr ""
+
+#. Hades: the trial of Dolby Vision at 1080p, the question (it goes away by itself after 15 seconds)
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#66594"
+msgid "Do you see the test pattern, with its colours right?[CR]Yes keeps Dolby Vision at 1080p on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr ""
+
+#. Hades: the trial of Dolby Vision at 1080p, after a Yes
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#66595"
+msgid "Dolby Vision at 1080p is on for this display"
+msgstr ""
+
+#. Hades: the trial of Dolby Vision at 1080p, after a No or no answer
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#66596"
+msgid "It stays off, and everything is as before"
+msgstr ""
+
+#. Hades: Dolby Vision at 1080p, the display declares no standard Dolby Vision now, or native output is off
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#66597"
+msgid "This TV input is not offering standard Dolby Vision now, which is the kind that goes out at 1080p. On many TVs it comes back when the input leaves its game mode. Then turn this on again."
+msgstr ""
+
+#. Hades: Dolby Vision at 1080p, the output has no 1920x1080 mode, or the whitelist of modes leaves it out
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#66598"
+msgid "There is no 1080p mode to use now. If the whitelist (Settings > System > Display) has modes chosen, add the 1080p ones to it and turn this on again."
+msgstr ""
+
+#. Hades: the trial of Dolby Vision at 1080p, nothing went out ({0}: the reason code of the player information)
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#66599"
+msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr ""
+
 #. Hades: Notice after "Remove safely" (#13420) on a removable drive, when it could not be unmounted. The name of the drive is above.
 #: xbmc/storage/MediaManager.cpp
 msgctxt "#66630"

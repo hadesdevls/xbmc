@@ -1285,6 +1285,8 @@ bool CLinuxRendererGLES::DVGeometry(dvbridge_geometry& geometry) const
   // raster. Hades: zoom (a cropped source), stretching, pixels that are not square or a shift out
   // of the raster draw the part of the picture that Kodi shows where Kodi draws it, natively too
   // (a view in the geometry: DVBRIDGE::ViewGeometry()); they kept the ordinary output.
+  // Hades: in a window of 1920x1080 that native output may go out in, that is the raster.
+  const DVBRIDGE::RasterSize raster = DVBRIDGE::RasterNow();
   if (m_sourceWidth == 0 || m_sourceHeight == 0 ||
       !DVBRIDGE::SourceFitsRaster(static_cast<int>(m_sourceWidth),
                                   static_cast<int>(m_sourceHeight)))
@@ -1292,30 +1294,30 @@ bool CLinuxRendererGLES::DVGeometry(dvbridge_geometry& geometry) const
   const double aspect = static_cast<double>(m_sourceHeight) / m_sourceWidth;
   if (m_sourceRect.x1 != 0 || m_sourceRect.y1 != 0 || m_sourceRect.Width() != m_sourceWidth ||
       m_sourceRect.Height() != m_sourceHeight || m_destRect.x1 < -0.5f || m_destRect.y1 < -0.5f ||
-      m_destRect.x2 > 3840.5f || m_destRect.y2 > 2160.5f ||
+      m_destRect.x2 > raster.width + 0.5f || m_destRect.y2 > raster.height + 0.5f ||
       std::abs(static_cast<double>(m_destRect.Width()) * aspect -
                static_cast<double>(m_destRect.Height())) > 1.5)
     return DVBRIDGE::ViewGeometry(static_cast<int>(m_sourceWidth), static_cast<int>(m_sourceHeight),
                                   m_sourceRect.x1, m_sourceRect.y1, m_sourceRect.x2,
                                   m_sourceRect.y2, m_destRect.x1, m_destRect.y1, m_destRect.x2,
-                                  m_destRect.y2, geometry);
+                                  m_destRect.y2, geometry, raster.width, raster.height);
   // The 4:2:2 transport needs an even horizontal position and width (for example a 3586-pixel
   // wide picture pillarboxed at x = 127): move each side inwards to an even column, at most one
   // pixel, and take the height from that width, centred where Kodi placed the picture.
   const int left =
-      std::clamp(2 * static_cast<int>(std::ceil(m_destRect.x1 / 2.0f - 0.01f)), 0, 3840);
+      std::clamp(2 * static_cast<int>(std::ceil(m_destRect.x1 / 2.0f - 0.01f)), 0, raster.width);
   const int right =
-      std::clamp(2 * static_cast<int>(std::floor(m_destRect.x2 / 2.0f + 0.01f)), 0, 3840);
+      std::clamp(2 * static_cast<int>(std::floor(m_destRect.x2 / 2.0f + 0.01f)), 0, raster.width);
   const int width = right - left;
   if (width <= 0)
     return false;
-  const int height = std::min(2160, static_cast<int>(std::lround(width * aspect)));
+  const int height = std::min(raster.height, static_cast<int>(std::lround(width * aspect)));
   if (height <= 0)
     return false;
   const int top =
       std::clamp(static_cast<int>(std::lround(
                      static_cast<double>(m_destRect.y1 + m_destRect.y2) / 2.0 - height / 2.0)),
-                 0, 2160 - height);
+                 0, raster.height - height);
   // (no view: the whole picture, as before)
   geometry = {
       static_cast<int>(m_sourceWidth), static_cast<int>(m_sourceHeight), left, top, width, height,

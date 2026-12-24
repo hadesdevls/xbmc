@@ -145,13 +145,73 @@ constexpr bool CpuPicturesEligible(int profile, bool enhancementLayer, bool ownM
 // over it are this size (one place for what was written in seven)
 constexpr int TRANSPORT_WIDTH = 3840;
 constexpr int TRANSPORT_HEIGHT = 2160;
+// Hades (since 3.0): ... and of the smaller one, where it is asked for (Rasters)
+constexpr int TRANSPORT_WIDTH_1080 = 1920;
+constexpr int TRANSPORT_HEIGHT_1080 = 1080;
+
+/*!
+ * \brief Hades (since 3.0): the sizes that native output may go out in
+ *
+ * ETSI GS CCM 001 counts the bits of the tunnel over the picture that is sent, whatever its size
+ * (6.4.1), and the kernel backends accept its 1920x1080 modes too (VICs 16 and 31 to 34). Nobody
+ * has said that a display takes it there, so 1920x1080 is used only where the user turned it on
+ * and saw it on the display in use (videoscreen.hadesdv1080, CWinSystemGbm::DVRasters()).
+ */
+enum class Rasters
+{
+  ONLY_2160 = 0, //!< 3840x2160, as always
+  BOTH = 1, //!< ... and 1920x1080, where no mode of 3840x2160 is there for the video
+  ONLY_1080 = 2, //!< its trial: only a mode of 1920x1080 counts
+};
+
+//! ... in words, for the log
+constexpr const char* RasterText(Rasters rasters)
+{
+  return rasters == Rasters::ONLY_2160 ? "3840x2160"
+         : rasters == Rasters::BOTH    ? "3840x2160 or 1920x1080"
+                                       : "1920x1080";
+}
+
+//! The size is the smaller one
+constexpr bool IsRaster1080(int width, int height)
+{
+  return width == TRANSPORT_WIDTH_1080 && height == TRANSPORT_HEIGHT_1080;
+}
+
+//! The sizes that native output may go out in now (the window system's answer, as DisplayTakesRate())
+Rasters RastersNow();
+
+//! ... and the one of the window, which the picture is placed on: 3840x2160, but in a window of
+//! 1920x1080 where native output may go out in that size
+struct RasterSize
+{
+  int width = TRANSPORT_WIDTH;
+  int height = TRANSPORT_HEIGHT;
+};
+constexpr RasterSize RasterOfWindow(int width, int height, Rasters rasters)
+{
+  if (rasters == Rasters::ONLY_1080 ||
+      (rasters == Rasters::BOTH && IsRaster1080(width, height)))
+    return {TRANSPORT_WIDTH_1080, TRANSPORT_HEIGHT_1080};
+  return {};
+}
+RasterSize RasterNow();
 
 // Native Dolby Vision Standard output is sent as 3840x2160 progressive at a CTA rate from 23.976
 // to 60 Hz (VICs 93 to 97 and their 1000/1001 variants): Dolby Vision Standard over HDMI goes up
-// to 60 Hz, and the kernel backends accept only these timings.
-inline bool IsTransportMode(int width, int height, double refresh, bool interlaced)
+// to 60 Hz, and the kernel backends accept only these timings. Hades: and as 1920x1080 at the same
+// rates, where rasters has it.
+inline bool IsTransportMode(int width,
+                            int height,
+                            double refresh,
+                            bool interlaced,
+                            Rasters rasters = Rasters::ONLY_2160)
 {
-  if (width != TRANSPORT_WIDTH || height != TRANSPORT_HEIGHT || interlaced)
+  const bool sized = IsRaster1080(width, height)
+                         ? rasters != Rasters::ONLY_2160
+                         : width == TRANSPORT_WIDTH && height == TRANSPORT_HEIGHT &&
+                               rasters != Rasters::ONLY_1080;
+  if (!sized || interlaced)
     return false;
   for (const double rate :
        {24000.0 / 1001, 24.0, 25.0, 30000.0 / 1001, 30.0, 50.0, 60000.0 / 1001, 60.0})
@@ -207,12 +267,14 @@ enum class TransportModes
  * (DVBRIDGE::REFUSED::Code()). The rate is matched as Kodi matches the refresh rate of a resolution
  * (CResolutionUtils::FindDVTransportResolution(): 0.01 Hz).
  */
-inline TransportModes TransportModesOf(const std::vector<ModeTraits>& modes, double refresh)
+inline TransportModes TransportModesOf(const std::vector<ModeTraits>& modes,
+                                       double refresh,
+                                       Rasters rasters = Rasters::ONLY_2160)
 {
   bool any = false;
   for (const auto& mode : modes)
   {
-    if (!IsTransportMode(mode.width, mode.height, mode.refresh, mode.interlacedOr3D))
+    if (!IsTransportMode(mode.width, mode.height, mode.refresh, mode.interlacedOr3D, rasters))
       continue;
     if (std::abs(mode.refresh - refresh) < 0.01)
       return TransportModes::AT_RATE;
@@ -225,12 +287,13 @@ inline TransportModes TransportModesOf(const std::vector<ModeTraits>& modes, dou
  * \brief Hades: the refresh rates at which a list of modes offers native output, lowest first and
  *        each once (matched as TransportModesOf() matches a rate: 0.01 Hz)
  */
-inline std::vector<double> TransportRatesOf(const std::vector<ModeTraits>& modes)
+inline std::vector<double> TransportRatesOf(const std::vector<ModeTraits>& modes,
+                                            Rasters rasters = Rasters::ONLY_2160)
 {
   std::vector<double> rates;
   for (const auto& mode : modes)
   {
-    if (!IsTransportMode(mode.width, mode.height, mode.refresh, mode.interlacedOr3D))
+    if (!IsTransportMode(mode.width, mode.height, mode.refresh, mode.interlacedOr3D, rasters))
       continue;
     if (std::none_of(rates.begin(), rates.end(),
                      [&mode](double rate) { return std::abs(rate - mode.refresh) < 0.01; }))
@@ -267,21 +330,25 @@ inline std::string RateText(double rate)
  * every output, Intel graphics of display version 9, also on NVIDIA and AMD, and also for a mode at
  * 120 Hz, where it is the rate of the mode and not the port that keeps native output away.)
  */
-inline std::string NoRateModeReason(double rate, const std::vector<double>& offered)
+inline std::string NoRateModeReason(double rate,
+                                    const std::vector<double>& offered,
+                                    Rasters rasters = Rasters::ONLY_2160)
 {
+  const std::string size = RasterText(rasters);
   if (offered.empty())
-    return "the output offers no 3840x2160 mode at the " + RateText(rate) +
+    return "the output offers no " + size + " mode at the " + RateText(rate) +
            " Hz in use; Dolby Vision does not take another refresh rate than the video gets";
   std::string list;
   for (size_t i = 0; i < offered.size(); ++i)
     list += (i == 0 ? "" : i + 1 == offered.size() ? " and " : ", ") + RateText(offered[i]);
   if (!IsTransportMode(TRANSPORT_WIDTH, TRANSPORT_HEIGHT, rate, false))
     return "the output mode in use is at " + RateText(rate) +
-           " Hz, and Dolby Vision goes out at 3840x2160 at 23.976 to 60 Hz only (this output "
+           " Hz, and Dolby Vision goes out at " + size +
+           " at 23.976 to 60 Hz only (this output "
            "offers it at " +
            list + " Hz); Dolby Vision does not take another refresh rate than the video gets";
-  const bool upTo30 = offered.back() < 30.5 && rate > 30.5;
-  return "this output offers 3840x2160 at " + list + " Hz only, not at the " + RateText(rate) +
+  const bool upTo30 = rasters == Rasters::ONLY_2160 && offered.back() < 30.5 && rate > 30.5;
+  return "this output offers " + size + " at " + list + " Hz only, not at the " + RateText(rate) +
          " Hz in use" +
          (upTo30 ? " (an HDMI link of 300 MHz, from an HDMI 1.4 port, cable, adapter or TV input, "
                    "reaches 30 Hz at 3840x2160)"
@@ -416,7 +483,8 @@ inline bool TransportRateNeeds2160p60(double refresh)
   return refresh > 30.5;
 }
 
-//! The display takes native output at this refresh rate (see TransportRateNeeds2160p60).
+//! The display takes native output at this refresh rate (see TransportRateNeeds2160p60), at
+//! 3840x2160: at 1920x1080 it takes every one of the transport.
 bool DisplayTakesRate(double refresh);
 
 //! Native output now, in the current output mode (the renderer's question).

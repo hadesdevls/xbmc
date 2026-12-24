@@ -799,7 +799,8 @@ void CSettings::InitializeISettingCallbacks()
        CSettings::SETTING_VIDEOSCREEN_10BITSURFACES, CSettings::SETTING_VIDEOSCREEN_HADESRESET,
        CSettings::SETTING_VIDEOSCREEN_HADESPATTERNS,
        CSettings::SETTING_VIDEOSCREEN_HADESDVCONVERTERTEST,
-       CSettings::SETTING_VIDEOSCREEN_HADESTRY48HZ});
+       CSettings::SETTING_VIDEOSCREEN_HADESTRY48HZ,
+       CSettings::SETTING_VIDEOSCREEN_HADESDV1080});
   GetSettingsManager()->RegisterCallback(&AE::PEQ::CEqualizerSettings::GetInstance(),
                                          {AE::PEQ::SETTING});
   // Hades: the picture profiles: their text is read before it is kept, and their editor opens

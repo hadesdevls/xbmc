@@ -372,6 +372,7 @@ constexpr std::string_view HADES_RESET[] = {
     "videoscreen.hadesdvllgamut",
     "videoscreen.hadesdvllblack",
     "videoscreen.hadesdvhdmi14b",
+    "videoscreen.hadesdv1080",
     "videoscreen.hadesdvconverter",
     "videoscreen.hadesdvdce",
     "videoscreen.hadesdvnotrims",
@@ -887,6 +888,13 @@ void CDisplaySettings::OnSettingChanged(const std::shared_ptr<const CSetting>& s
   {
     if (!std::static_pointer_cast<const CSettingBool>(setting)->GetValue())
       KODI::WINDOWING::MODE48::CMode48::Forget();
+  }
+  // Hades: "Dolby Vision at 1080p": turned on, it is tried with the display in use
+  else if (settingId == CSettings::SETTING_VIDEOSCREEN_HADESDV1080)
+  {
+    if (CWinSystemBase* winSystem = CServiceBroker::GetWinSystem())
+      winSystem->DVRaster1080Changed(
+          std::static_pointer_cast<const CSettingBool>(setting)->GetValue());
   }
 }
 
