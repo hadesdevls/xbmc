@@ -249,6 +249,9 @@ protected:
   double SelectAspect(AVStream* st, bool& forced);
 
   StreamHdrType DetermineHdrType(AVStream* pStream);
+  //! Hades: a HEVC stream whose VUI says PQ or HLG where its container says another transfer is
+  //! taken with the colour its decoder gives its pictures
+  void TakeDecoderColour(AVStream* pStream);
 
   CCriticalSection m_critSection;
   std::map<int, CDemuxStream*> m_streams;
