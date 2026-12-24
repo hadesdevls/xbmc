@@ -13,6 +13,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <string_view>
 
 namespace KODI
 {
@@ -30,9 +31,9 @@ namespace GBM
  * HDR10PLUS_VSIF: a blob of the 27 bytes of its payload (KODI::UTILS::HDR10PLUS), 0 for none.
  * The Hades patches give it: nvidia-open-kernel-modules-9020 (Turing, Ampere and Ada over HDMI,
  * Ada over DisplayPort, T239 and Blackwell over both), and linux-9952 (the property, in DRM) with
- * linux-9953 (amdgpu, DCN: HDMI and DisplayPort) and linux-9954 (i915 and xe: HDMI, where no HDMI
- * VIC or 3D is signalled, so not at 2160p24, 25 or 30). A driver refuses, in the commit, what it
- * cannot send.
+ * linux-9953 (amdgpu, DCN: HDMI and DisplayPort), linux-9954 (i915 and xe: HDMI, where no HDMI
+ * VIC or 3D is signalled, so not at 2160p24, 25 or 30) and linux-9867 (i915 and xe: DisplayPort, in
+ * any mode, only on request: OnRequest()). A driver refuses, in the commit, what it cannot send.
  *
  * The payload of a frame goes out only while the HDR of its video is signalled as PQ (HDR10:
  * HDR10+ is HDR10 and its metadata), the display declares HDR10+ (its HDR10+ vendor-specific
@@ -83,7 +84,7 @@ public:
     bool display = false; //!< the display declares HDR10+ (a block of any application version)
     //! Hades: the application version of the display's block, -1 without one (VersionFits())
     int receiverVersion = -1;
-    bool driver = false; //!< the connector has HDR10PLUS_VSIF
+    bool driver = false; //!< the connector has HDR10PLUS_VSIF, and sends it (OnRequest())
     //! the request of the frame carries no change of the HDR signalling and no modeset. A payload
     //! is never queued with one: a driver that refuses it would take the HDR10 or the mode of the
     //! video with it (CDRMAtomic falls back to the request before). The next frame sends it.
@@ -93,6 +94,18 @@ public:
     //! fails with it is made again without it, Without())
     bool withMode = false;
   };
+
+  /*!
+   * \brief Hades (since 3.0): the connector, of the type that DRM names it by, sends HDR10+ only
+   *        where the person asked for it and saw it on the display in use: DisplayPort of i915 and
+   *        xe, where the display is mostly behind a DisplayPort to HDMI converter (an adapter, a
+   *        USB-C hub, the chip of a mini PC), and what the converter makes of the packet nobody can
+   *        tell from here. The other connectors send it by themselves, as they did.
+   */
+  static bool OnRequest(std::string_view driver, std::string_view connectorType)
+  {
+    return (driver == "i915" || driver == "xe") && !connectorType.starts_with("HDMI");
+  }
 
   //! Hades: the application version of a payload (PB4, bits 7 and 6)
   static int PayloadVersion(const Payload& payload) { return payload[3] >> 6; }

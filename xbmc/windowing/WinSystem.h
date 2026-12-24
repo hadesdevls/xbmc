@@ -146,6 +146,9 @@ public:
   //! VRR (vrr_capable is 1): the setting for it is shown.
   virtual bool SupportsVrrVideoChoice() const { return false; }
   virtual bool SupportsAmdHdr10PlusVrr() const { return false; }
+  //! \brief Hades: the output is a connector that sends HDR10+ only on request, and its display
+  //! declares HDR10+: the setting for it is shown.
+  virtual bool SupportsHdr10PlusDpChoice() const { return false; }
   //! \brief Hades: whether a video goes at its own rate with VRR in the mode of the menus, which
   //! gui is then set to: Kodi's choice of a mode ends there (CResolutionUtils::ChooseBestResolution()).
   //! Asked before Kodi's choice (automatic false: the setting at "Always") and after it, with gui
@@ -219,9 +222,10 @@ public:
   //! \brief Hades: the test of Dolby Vision through the converter behind the output (a setting
   //! action, on the thread of the GUI): nothing where the window system has no such output.
   virtual void TestDVConverter() {}
-  //! \brief Hades: "Dolby Vision at 1080p" (videoscreen.hadesdv1080) was turned on or off, by the
-  //! user or by a reset (on the thread of the change): turned on, it is tried with the display in use.
-  virtual void DVRaster1080Changed(bool on) {}
+  //! \brief Hades: a setting that is tried with the display in use when it is turned on (\p setting:
+  //! videoscreen.hadesdv1080, videoscreen.hadeshdr10plusdp) was turned on or off, by the user or by
+  //! a reset (on the thread of the change).
+  virtual void TriedSettingChanged(const std::string& setting, bool on) {}
   //! \brief Hades: the connector of the output names, in HADES_BOOT_OPTION, the kernel option
   //! of the boot menus that the setting \p setting changes (windowing/gbm/drm/BootOption.h): the
   //! setting is shown.

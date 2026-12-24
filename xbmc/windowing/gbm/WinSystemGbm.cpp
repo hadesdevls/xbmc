@@ -2463,29 +2463,9 @@ DVBRIDGE::Rasters CWinSystemGbm::DVRasters() const
 #ifdef HAVE_DVBRIDGE
   if (m_dvTrial.load() == DV_TRIAL::Way::RASTER_1080)
     return DVBRIDGE::Rasters::ONLY_1080;
-  int on = m_dvRaster1080On;
-  if (on < 0)
-  {
-    // not read yet since the last video started, or since another display came
-    const auto component = CServiceBroker::GetSettingsComponent();
-    const auto settings = component ? component->GetSettings() : nullptr;
-    on = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDV1080) &&
-                 settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDV1080)
-             ? 1
-             : 0;
-    // (the file of the answers is read only where the setting is on)
-    if (on && !DVTrialKept(DV_TRIAL::Way::RASTER_1080))
-    {
-      on = 0;
-      CLog::Log(LOGINFO, "DVBridge: Dolby Vision at 1920x1080 is on in the settings, and nobody "
-                         "said that this display shows it: 3840x2160 alone. Turning the setting "
-                         "off and on again tries it with this display");
-    }
-    if (settings)
-      m_dvRaster1080On = on;
-  }
   // (the Standard signal alone goes out in that size)
-  if (on > 0 && NativeDVSignal() == DV_DISPLAY::Signal::STANDARD)
+  if (TriedSettingOn(DV_TRIAL::Way::RASTER_1080) &&
+      NativeDVSignal() == DV_DISPLAY::Signal::STANDARD)
     return DVBRIDGE::Rasters::BOTH;
 #endif
   return DVBRIDGE::Rasters::ONLY_2160;
@@ -2500,8 +2480,10 @@ namespace
 {
 //! Hades: the tests of a converter that are kept (DV_CONVERTER::ReadKept()), with the profile
 constexpr const char* DV_CONVERTER_TESTS = "special://profile/hades-dv-converters.txt";
-//! ... and the test pattern of the trials of native output (the package hades-patterns)
+//! ... and the test pattern of the trials of native output (the package hades-patterns), and the same
+//! one in HDR10+
 constexpr const char* DV_TRIAL_PATTERN = "/usr/share/hades/patterns/hades-converter-dv81.mkv";
+constexpr const char* HDR10PLUS_TRIAL_PATTERN = "/usr/share/hades/patterns/hades-trial-hdr10plus.mkv";
 
 std::vector<DV_CONVERTER::Kept> ReadDVConverterTests()
 {
@@ -2532,6 +2514,32 @@ bool WriteDVText(const char* path, const std::string& text)
 bool WriteDVConverterTests(const std::vector<DV_CONVERTER::Kept>& kept)
 {
   return WriteDVText(DV_CONVERTER_TESTS, DV_CONVERTER::WriteKept(kept));
+}
+
+//! A setting that is tried with the display in use when it is turned on, and what its trial says
+struct TriedSetting
+{
+  DV_TRIAL::Way way;
+  const char* id;
+  const char* what; //!< for the log
+  uint32_t heading;
+  uint32_t explain;
+  uint32_t waiting;
+  uint32_t question;
+  uint32_t kept; //!< after a Yes
+  uint32_t left; //!< after a No
+  uint32_t notOut; //!< it did not go out, with why
+};
+constexpr TriedSetting TRIED_SETTINGS[] = {
+    {DV_TRIAL::Way::RASTER_1080, CSettings::SETTING_VIDEOSCREEN_HADESDV1080,
+     "Dolby Vision at 1920x1080", 66590, 66592, 66593, 66594, 66595, 66596, 66599},
+    {DV_TRIAL::Way::HDR10PLUS_DP, CSettings::SETTING_VIDEOSCREEN_HADESHDR10PLUSDP,
+     "HDR10+ over DisplayPort", 66600, 66602, 66603, 66604, 66605, 66596, 66606},
+};
+
+const TriedSetting& TriedSettingOf(DV_TRIAL::Way way)
+{
+  return way == DV_TRIAL::Way::HDR10PLUS_DP ? TRIED_SETTINGS[1] : TRIED_SETTINGS[0];
 }
 
 //! The answers of the trials of a way of sending native output (DV_TRIAL::ReadKept()), with the
@@ -2668,6 +2676,7 @@ void CWinSystemGbm::SetDVConverterDisplay(const std::vector<uint8_t>& edid)
   UpdateDVConverterTested();
   // (the answers of the trials are of the display)
   m_dvRaster1080On = -1;
+  m_hdr10PlusDpOn = -1;
 }
 
 std::pair<std::string, std::string> CWinSystemGbm::DVConverterSeen() const
@@ -2733,9 +2742,9 @@ bool OffersDVRaster1080(const CDRMConnector& connector)
 }
 } // namespace
 
-// Hades: a trial of a way of sending native Dolby Vision (DVTrial.h), on the thread of the GUI. The
-// Dolby Vision test pattern plays with that way allowed; once native output went out, a question
-// that goes away by itself after 15 seconds asks whether the pattern shows, and only a Yes counts.
+// Hades: a trial of a way of sending native Dolby Vision or HDR10+ (DVTrial.h), on the thread of the
+// GUI. The test pattern plays with that way allowed; once it went out (NoteDVTrial()), a question that
+// goes away by itself after 15 seconds asks whether the pattern shows, and only a Yes counts.
 // While it waits, a progress dialog draws the frames: the video starts under it, and a screen that
 // stays black goes back by itself. What it allows is allowed in memory only, until it ends.
 DV_TRIAL::End CWinSystemGbm::RunDVTrial(DV_TRIAL::Way way,
@@ -2746,6 +2755,7 @@ DV_TRIAL::End CWinSystemGbm::RunDVTrial(DV_TRIAL::Way way,
   using namespace std::chrono_literals;
   using DV_TRIAL::End;
   reason.clear();
+  const char* const pattern = DV_TRIAL::IsNative(way) ? DV_TRIAL_PATTERN : HDR10PLUS_TRIAL_PATTERN;
   const unsigned int events = output.link.hotplugs;
   const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
   auto sameLink = [&]()
@@ -2764,7 +2774,7 @@ DV_TRIAL::End CWinSystemGbm::RunDVTrial(DV_TRIAL::Way way,
   auto chart = [&]()
   {
     const auto item = g_application.CurrentFileItemPtr();
-    return item && item->GetPath() == DV_TRIAL_PATTERN;
+    return item && item->GetPath() == pattern;
   };
   auto interrupted = [&]()
   {
@@ -2801,10 +2811,10 @@ DV_TRIAL::End CWinSystemGbm::RunDVTrial(DV_TRIAL::Way way,
   auto* gui = CServiceBroker::GetGUI();
   auto* progress =
       gui ? gui->GetWindowManager().GetWindow<CGUIDialogProgress>(WINDOW_DIALOG_PROGRESS) : nullptr;
-  if (!progress || !XFILE::CFile::Exists(DV_TRIAL_PATTERN))
+  if (!progress || !XFILE::CFile::Exists(pattern))
   {
-    CLog::Log(LOGERROR, "DVBridge: the trial of Dolby Vision {}: {}", texts.what,
-              progress ? std::string(DV_TRIAL_PATTERN) + " is not there"
+    CLog::Log(LOGERROR, "DVBridge: the trial of {}: {}", texts.what,
+              progress ? std::string(pattern) + " is not there"
                        : std::string("no progress dialog"));
     CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Error, texts.heading,
                                           CGUIUtils::GetHadesString(63809, 55809));
@@ -2812,7 +2822,7 @@ DV_TRIAL::End CWinSystemGbm::RunDVTrial(DV_TRIAL::Way way,
   }
 
   CLog::Log(LOGINFO,
-            "DVBridge: the trial of Dolby Vision {} with this display starts: its test pattern "
+            "DVBridge: the trial of {} with this display starts: its test pattern "
             "goes out that way, and nothing is kept unless the person says Yes",
             texts.what);
   {
@@ -2822,12 +2832,12 @@ DV_TRIAL::End CWinSystemGbm::RunDVTrial(DV_TRIAL::Way way,
   m_dvTrialNative = false;
   m_dvTrial = way;
   COutputHandover::SetConverterTrial(way == DV_TRIAL::Way::CONVERTER);
-  CFileItem item(DV_TRIAL_PATTERN, false);
+  CFileItem item(pattern, false);
   item.SetLabel(texts.heading);
   CServiceBroker::GetAppMessenger()->PostMsg(TMSG_MEDIA_PLAY, 0, 0,
                                              static_cast<void*>(new CFileItem(item)));
 
-  // until native output went out, 20 seconds at most (the frames are drawn meanwhile)
+  // until it went out, 20 seconds at most (the frames are drawn meanwhile)
   progress->SetHeading(CVariant{texts.heading});
   progress->SetText(CVariant{texts.waiting});
   progress->ShowProgressBar(false);
@@ -2894,15 +2904,14 @@ DV_TRIAL::End CWinSystemGbm::RunDVTrial(DV_TRIAL::Way way,
   if (!native)
   {
     CLog::Log(LOGINFO,
-              "DVBridge: the trial of Dolby Vision {} ended without native output ({}): nothing "
-              "is kept",
-              texts.what,
+              "DVBridge: the trial of {} ended without {} ({}): nothing is kept",
+              texts.what, DV_TRIAL::IsNative(way) ? "native output" : "HDR10+ on the output",
               reason.empty() ? std::string("no reason was given")
                              : "the reason of the player information: " + reason);
     return End::NO_NATIVE;
   }
   const bool works = DV_CONVERTER::TestConfirmed(native, yes, dismissed);
-  CLog::Log(LOGINFO, "DVBridge: the trial of Dolby Vision {} with this display: {}", texts.what,
+  CLog::Log(LOGINFO, "DVBridge: the trial of {} with this display: {}", texts.what,
             works ? "Yes" : "No, or no answer in 15 seconds");
   return works ? End::YES : End::NO;
 }
@@ -2941,7 +2950,7 @@ void CWinSystemGbm::TestDVConverter()
   std::string reason;
   const DV_TRIAL::End end = RunDVTrial(
       DV_TRIAL::Way::CONVERTER, output,
-      {"through the converter " + described, heading,
+      {"Dolby Vision through the converter " + described, heading,
        StringUtils::Format(DVConverterString(60702), described), DVConverterString(60704),
        DVConverterString(60705)},
       reason);
@@ -2995,14 +3004,47 @@ bool CWinSystemGbm::KeepDVTrial(DV_TRIAL::Way way, bool yes)
   return after == before || WriteDVText(DV_TRIAL_ANSWERS, DV_TRIAL::WriteKept(after));
 }
 
-void CWinSystemGbm::DVRaster1080Changed(bool on)
+bool CWinSystemGbm::TriedSettingOn(DV_TRIAL::Way way) const
 {
-  if (m_dvRaster1080Answered)
+  if (m_dvTrial.load() == way)
+    return true;
+  std::atomic<int>& latched =
+      way == DV_TRIAL::Way::HDR10PLUS_DP ? m_hdr10PlusDpOn : m_dvRaster1080On;
+  int on = latched;
+  if (on < 0)
+  {
+    // not read yet since the last video started, or since another display came
+    const TriedSetting& tried = TriedSettingOf(way);
+    const auto component = CServiceBroker::GetSettingsComponent();
+    const auto settings = component ? component->GetSettings() : nullptr;
+    on = settings && settings->GetSetting(tried.id) && settings->GetBool(tried.id) ? 1 : 0;
+    // (the file of the answers is read only where the setting is on)
+    if (on && !DVTrialKept(way))
+    {
+      on = 0;
+      CLog::Log(LOGINFO, "DVBridge: {} is on in the settings, and nobody said that this display "
+                         "shows it: it is not used. Turning the setting off and on again tries it "
+                         "with this display", tried.what);
+    }
+    if (settings)
+      latched = on;
+  }
+  return on > 0;
+}
+
+void CWinSystemGbm::TriedSettingChanged(const std::string& setting, bool on)
+{
+  const auto tried = std::find_if(std::begin(TRIED_SETTINGS), std::end(TRIED_SETTINGS),
+                                  [&](const TriedSetting& t) { return setting == t.id; });
+  if (tried == std::end(TRIED_SETTINGS) || m_dvTrialAnswered)
     return;
   if (!on)
   {
-    // (what plays goes on as it is: the setting is read again with the next video)
-    KeepDVTrial(DV_TRIAL::Way::RASTER_1080, false);
+    KeepDVTrial(tried->way, false);
+    // (HDR10+ stops with the next frame, and the video goes on as HDR10. The size of a video that
+    // plays stays as it is: that setting is read again with the next one)
+    if (tried->way == DV_TRIAL::Way::HDR10PLUS_DP)
+      m_hdr10PlusDpOn = 0;
     return;
   }
   // The trial starts once the change of the setting is done, on the thread of the GUI. The window
@@ -3013,8 +3055,9 @@ void CWinSystemGbm::DVRaster1080Changed(bool on)
   struct Call
   {
     KODI::MESSAGING::ThreadMessageCallback message;
+    DV_TRIAL::Way way;
   };
-  auto* call = new Call{};
+  auto* call = new Call{{}, tried->way};
   call->message.userptr = call;
   // (freed if Kodi stops before it is run)
   call->message.discard = [](void* data) { delete static_cast<Call*>(data); };
@@ -3022,33 +3065,36 @@ void CWinSystemGbm::DVRaster1080Changed(bool on)
   {
     std::unique_ptr<Call> owned(static_cast<Call*>(data));
     if (auto* gbm = dynamic_cast<CWinSystemGbm*>(CServiceBroker::GetWinSystem()))
-      gbm->TryDVRaster1080();
+      gbm->TrySetting(owned->way);
   };
   messenger->PostMsg(TMSG_CALLBACK, -1, -1, &call->message);
 }
 
-// Hades: "Dolby Vision at 1080p" was turned on: its trial with the display in use (RunDVTrial()).
-// The setting is off while it runs, and on again only after a Yes that could be kept, so a power cut
-// or a Kodi that ends in the middle finds it off.
-void CWinSystemGbm::TryDVRaster1080()
+// Hades: a setting that is tried with the display in use (TRIED_SETTINGS) was turned on: its trial
+// (RunDVTrial()). The setting is off while it runs, and on again only after a Yes that could be kept,
+// so a power cut or a Kodi that ends in the middle finds it off.
+void CWinSystemGbm::TrySetting(DV_TRIAL::Way way)
 {
+  const TriedSetting& tried = TriedSettingOf(way);
   const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
-  if (m_dvTrial.load() != DV_TRIAL::Way::NONE ||
-      !settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDV1080))
+  if (m_dvTrial.load() != DV_TRIAL::Way::NONE || !settings->GetBool(tried.id))
     return;
-  settings->SetBool(CSettings::SETTING_VIDEOSCREEN_HADESDV1080, false);
+  settings->SetBool(tried.id, false);
 
   const auto text = [](uint32_t id)
   { return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(id); };
-  const std::string heading = text(66590);
+  const std::string heading = text(tried.heading);
   const DVTrialOutput output = DVTrialOutputNow();
   const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
   std::string refused;
   if (output.link.display.empty())
     refused = DVConverterString(60709);
-  else if (DVTurnedOff() || NativeDVSignal() != DV_DISPLAY::Signal::STANDARD)
+  else if (way == DV_TRIAL::Way::HDR10PLUS_DP && !SupportsHdr10PlusDpChoice())
+    refused = text(66607);
+  else if (way == DV_TRIAL::Way::RASTER_1080 &&
+           (DVTurnedOff() || NativeDVSignal() != DV_DISPLAY::Signal::STANDARD))
     refused = text(66597);
-  else if (!OffersDVRaster1080(*output.drm->GetConnector()))
+  else if (way == DV_TRIAL::Way::RASTER_1080 && !OffersDVRaster1080(*output.drm->GetConnector()))
     refused = text(66598);
   else if (player && player->IsPlaying())
     refused = DVConverterString(60711);
@@ -3058,32 +3104,33 @@ void CWinSystemGbm::TryDVRaster1080()
     return;
   }
   std::string reason;
-  const DV_TRIAL::End end =
-      RunDVTrial(DV_TRIAL::Way::RASTER_1080, output,
-                 {"at 1920x1080", heading, text(66592), text(66593), text(66594)}, reason);
+  const DV_TRIAL::End end = RunDVTrial(
+      way, output,
+      {tried.what, heading, text(tried.explain), text(tried.waiting), text(tried.question)}, reason);
   m_dvRaster1080On = -1;
+  m_hdr10PlusDpOn = -1;
   if (end == DV_TRIAL::End::NO_NATIVE)
   {
     KODI::MESSAGING::HELPERS::ShowOKDialogText(
         CVariant{heading},
-        CVariant{StringUtils::Format(text(66599), reason.empty() ? "-" : reason)});
+        CVariant{StringUtils::Format(text(tried.notOut), reason.empty() ? "-" : reason)});
     return;
   }
   if (!DV_TRIAL::Answered(end))
     return;
-  const bool kept = end == DV_TRIAL::End::YES && KeepDVTrial(DV_TRIAL::Way::RASTER_1080, true);
+  const bool kept = end == DV_TRIAL::End::YES && KeepDVTrial(way, true);
   if (end == DV_TRIAL::End::YES && !kept)
-    CLog::Log(LOGWARNING, "DVBridge: the answer could not be written to {}: Dolby Vision at "
-                          "1920x1080 stays off", DV_TRIAL_ANSWERS);
+    CLog::Log(LOGWARNING, "DVBridge: the answer could not be written to {}: {} stays off",
+              DV_TRIAL_ANSWERS, tried.what);
   if (kept)
   {
-    m_dvRaster1080Answered = true;
-    settings->SetBool(CSettings::SETTING_VIDEOSCREEN_HADESDV1080, true);
-    m_dvRaster1080Answered = false;
+    m_dvTrialAnswered = true;
+    settings->SetBool(tried.id, true);
+    m_dvTrialAnswered = false;
   }
   CGUIDialogKaiToast::QueueNotification(
       kept ? CGUIDialogKaiToast::Info : CGUIDialogKaiToast::Warning, heading,
-      text(kept ? 66595 : 66596));
+      text(kept ? tried.kept : tried.left));
 }
 
 int CWinSystemGbm::DVConverterUse() const
@@ -3131,7 +3178,12 @@ void CWinSystemGbm::TestDVConverter()
 {
 }
 
-void CWinSystemGbm::DVRaster1080Changed(bool)
+bool CWinSystemGbm::TriedSettingOn(DV_TRIAL::Way) const
+{
+  return false;
+}
+
+void CWinSystemGbm::TriedSettingChanged(const std::string&, bool)
 {
 }
 
@@ -3411,8 +3463,10 @@ bool CWinSystemGbm::DVNewVideo()
       CLog::Log(LOGINFO, "DVBridge: Dolby Vision Low-Latency is {} in the settings",
                 now ? "turned on" : "turned off");
   }
-  // Hades: and Dolby Vision at 1920x1080 (DVRasters())
+  // Hades: and Dolby Vision at 1920x1080 (DVRasters()), and HDR10+ over DisplayPort
+  // (HDR10PlusSends())
   m_dvRaster1080On = -1;
+  m_hdr10PlusDpOn = -1;
   // Hades: and the HDMI 1.4b signalling
   {
     const bool before = m_dvHdmi14bOn > 0;
@@ -7455,6 +7509,14 @@ bool CWinSystemGbm::SupportsAmdHdr10PlusVrr() const
   return info && info->SupportsHDR10Plus();
 }
 
+bool CWinSystemGbm::SupportsHdr10PlusDpChoice() const
+{
+  if (!m_hdr10PlusDpChoice)
+    return false;
+  const auto info = DisplayInfo();
+  return info && info->SupportsHDR10Plus();
+}
+
 KODI::WINDOWING::GBM::VRR_VIDEO::Mode CWinSystemGbm::VrrVideoMode() const
 {
   // (off, the default, where it cannot be read)
@@ -8168,7 +8230,8 @@ CDVPlusModeStart::MidVideo CWinSystemGbm::HDR10PlusStartMidVideo(std::string& wh
   what =
       StringUtils::Format("{} at {}x{} {:.3f} Hz", driver, mode->hdisplay, mode->vdisplay, refresh);
   const CDVPlusModeStart::MidVideo how = CDVPlusModeStart::ForMidVideo(
-      CDVPlusModeStart::NeededFor(driver, mode->hdisplay, mode->vdisplay, refresh),
+      !HDR10PlusOnRequest(*drm->GetConnector()) &&
+          CDVPlusModeStart::NeededFor(driver, mode->hdisplay, mode->vdisplay, refresh),
       HDR10PlusChangesAviAfterMode(), m_ctaVicKept.Kept(CtaVicMode()));
   if (how == CDVPlusModeStart::MidVideo::MODE_AGAIN)
   {
@@ -8203,10 +8266,20 @@ int CWinSystemGbm::HDR10PlusOutputVersion() const
 {
   CDRMConnector* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
   const auto info = DisplayInfo();
-  if (!info || !info->DeclaresHDR10Plus() || !connector ||
-      !connector->SupportsProperty(CHDR10PlusOutput::PROPERTY))
+  if (!info || !info->DeclaresHDR10Plus() || !connector || !HDR10PlusSends(*connector))
     return -1;
   return std::min(info->HDR10PlusVersion(), 1);
+}
+
+bool CWinSystemGbm::HDR10PlusOnRequest(CDRMConnector& connector) const
+{
+  return CHDR10PlusOutput::OnRequest(m_DRM->DriverName(), connector.GetType());
+}
+
+bool CWinSystemGbm::HDR10PlusSends(CDRMConnector& connector) const
+{
+  return connector.SupportsProperty(CHDR10PlusOutput::PROPERTY) &&
+         (!HDR10PlusOnRequest(connector) || TriedSettingOn(DV_TRIAL::Way::HDR10PLUS_DP));
 }
 
 void CWinSystemGbm::ResetHDR10Plus()
@@ -8285,7 +8358,7 @@ void CWinSystemGbm::SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& o
   // (Hades: a block of any application version, and the payload only of one it takes)
   output.display = info && info->DeclaresHDR10Plus();
   output.receiverVersion = info ? info->HDR10PlusVersion() : -1;
-  output.driver = connector->SupportsProperty(CHDR10PlusOutput::PROPERTY);
+  output.driver = HDR10PlusSends(*connector);
   const bool modeset = drm->ModesetPending();
   const auto hdr = drm->RequestValue(connector, "HDR_OUTPUT_METADATA");
   // A light-only update can share the packet. Its fallback preserves the packet.
@@ -8316,9 +8389,14 @@ void CWinSystemGbm::SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& o
       !(m_hdr10PlusTold & TOLD_NO_DRIVER))
   {
     m_hdr10PlusTold |= TOLD_NO_DRIVER;
-    CLog::Log(LOGINFO, "HDR10+: the display declares HDR10+, but its driver has no {} on this "
-                       "connector: the video goes out as HDR10",
-              CHDR10PlusOutput::PROPERTY);
+    if (connector->SupportsProperty(CHDR10PlusOutput::PROPERTY))
+      CLog::Log(LOGINFO, "HDR10+: the display declares HDR10+, and it goes out over DisplayPort only "
+                         "where \"HDR10+ over DisplayPort\" is on for this display: the video goes "
+                         "out as HDR10");
+    else
+      CLog::Log(LOGINFO, "HDR10+: the display declares HDR10+, but its driver has no {} on this "
+                         "connector: the video goes out as HDR10",
+                CHDR10PlusOutput::PROPERTY);
   }
 
   // Hades: metadata of a version the display does not take go out as nothing (VersionFits())
@@ -8402,7 +8480,12 @@ void CWinSystemGbm::HDR10PlusCommitted()
     if (const auto error = drm->TakeHDR10PlusTestError())
       m_hdr10Plus.TestFailed(*error);
   }
-  if (!m_hdr10Plus.Committed(connector->GetPropertyValue(CHDR10PlusOutput::PROPERTY)))
+  const bool refused =
+      m_hdr10Plus.Committed(connector->GetPropertyValue(CHDR10PlusOutput::PROPERTY));
+  // Hades: the trial of HDR10+ over DisplayPort waits for it, and says why not
+  if (m_dvTrial.load() == DV_TRIAL::Way::HDR10PLUS_DP)
+    NoteDVTrial(HDR10PlusSent().has_value(), refused ? "refused" : HdrNotSentCode());
+  if (!refused)
     return;
   // Hades: where the commit of the mode went without metadata on a driver that signals the mode
   // otherwise with HDR10+, that is the likely reason (CDVPlusModeStart)
@@ -8420,7 +8503,8 @@ void CWinSystemGbm::HDR10PlusCommitted()
     const double refresh = mode && mode->htotal && mode->vtotal
                                ? mode->clock * 1000.0 / (mode->htotal * mode->vtotal)
                                : 0;
-    if (mode && CDVPlusModeStart::NeededFor(driver, mode->hdisplay, mode->vdisplay, refresh))
+    if (mode && !HDR10PlusOnRequest(*connector) &&
+        CDVPlusModeStart::NeededFor(driver, mode->hdisplay, mode->vdisplay, refresh))
       likely = StringUtils::Format(
           ". The likely reason: {} ({}x{} at {:.3f} Hz), and {} sends HDR10+ at this mode only "
           "where a commit of the mode carries it (it then names the mode by its CTA VIC in place "
@@ -9072,6 +9156,9 @@ void CWinSystemGbm::ReadOutputFormat(CDRMConnector& connector)
       m_DRM->DriverName(), connector.GetType(),
       connector.GetPropertyValue(VRR_VIDEO::AMD_HDR10PLUS_VRR),
       connector.SupportsProperty(CHDR10PlusOutput::PROPERTY), m_vrrVideoChoice);
+  // Hades: it sends HDR10+, on request only: the setting for it is shown (SupportsHdr10PlusDpChoice())
+  m_hdr10PlusDpChoice =
+      connector.SupportsProperty(CHDR10PlusOutput::PROPERTY) && HDR10PlusOnRequest(connector);
   if (connector.SupportsProperty("vrr_capable"))
     CLog::Log(LOGINFO, "VRR video: {} {} variable refresh (vrr_capable {})", connector.GetName(),
               m_vrrVideoChoice ? "offers" : "does not offer",
@@ -9851,8 +9938,7 @@ CHDRCapabilities CWinSystemGbm::GetDisplayHDRCapabilities() const
 
   // Hades: HDR10+ where its dynamic metadata goes out with each frame (SetHDR10Plus())
   CDRMConnector* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
-  if (info->SupportsHDR10Plus() && connector &&
-      connector->SupportsProperty(CHDR10PlusOutput::PROPERTY))
+  if (info->SupportsHDR10Plus() && connector && HDR10PlusSends(*connector))
     caps.SetHDR10Plus();
 
 #ifdef HAVE_DVBRIDGE

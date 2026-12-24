@@ -353,6 +353,7 @@ public:
   bool SupportsHdmiVrrChoice() const override { return m_hdmiVrrChoice; }
   bool SupportsVrrVideoChoice() const override { return m_vrrVideoChoice; }
   bool SupportsAmdHdr10PlusVrr() const override;
+  bool SupportsHdr10PlusDpChoice() const override;
   bool SupportsContentTypeChoice() const override { return m_contentTypeChoice; }
   bool TakeVideoAtOwnRate(float fps,
                           bool is3D,
@@ -412,8 +413,9 @@ public:
   //! Hades: the test of Dolby Vision through the converter behind the output (DVConverter.h), from
   //! its setting: a test pattern, and a question that goes away by itself after 15 seconds
   void TestDVConverter() override;
-  //! Hades: videoscreen.hadesdv1080 changed: turned on, its trial with the display in use starts
-  void DVRaster1080Changed(bool on) override;
+  //! Hades: videoscreen.hadesdv1080 or videoscreen.hadeshdr10plusdp changed: turned on, its trial
+  //! with the display in use starts
+  void TriedSettingChanged(const std::string& setting, bool on) override;
   //! Hades: the sizes that native output may go out in now (DVBRIDGE::Rasters). Any thread.
   DVBRIDGE::Rasters DVRasters() const;
   //! Hades: the connector names the kernel option of the boot menus of that setting (read when the
@@ -593,6 +595,11 @@ protected:
   //! version its block declares, 1 at most (what Kodi codes), where the connector has
   //! HDR10PLUS_VSIF; -1 where none may (CHDR10PlusOutput::VersionFits())
   int HDR10PlusOutputVersion() const;
+  //! Hades: that connector sends HDR10+: it has HDR10PLUS_VSIF and, where it takes a request
+  //! (HDR10PlusOnRequest()), that is on for this display. HDR10+ on its way out asks this once a
+  //! frame: no setting and no file is read for it but once a video.
+  bool HDR10PlusSends(CDRMConnector& connector) const;
+  bool HDR10PlusOnRequest(CDRMConnector& connector) const;
   //! Hades: the request of this frame is the commit of the mode of the video, with its HDR
   //! signalling: an HDR10+ payload goes with it (CHDR10PlusOutput::WithMode())
   bool HDR10PlusWithModeNow() const;
@@ -1131,9 +1138,13 @@ protected:
   //! Hades: native output may go out at 1920x1080 on this display: videoscreen.hadesdv1080, and the
   //! Yes of its trial, read as m_dvTurnedOff is: -1 not read yet
   mutable std::atomic<int> m_dvRaster1080On{-1};
+  //! Hades: ... and HDR10+ through a DisplayPort connector of i915 or xe: videoscreen.hadeshdr10plusdp
+  mutable std::atomic<int> m_hdr10PlusDpOn{-1};
+  //! ... either of them, with its trial while it runs
+  bool TriedSettingOn(DV_TRIAL::Way way) const;
   //! ... the setting is turned on after that Yes: no trial (the thread of the GUI)
-  bool m_dvRaster1080Answered{false};
-  void TryDVRaster1080();
+  bool m_dvTrialAnswered{false};
+  void TrySetting(DV_TRIAL::Way way);
   //! ... and the size that native output was last taken in (BeginDVBridge())
   DVBRIDGE::RasterSize m_dvRaster;
   //! Hades: Dolby Vision Low-Latency is turned on in the settings (videoscreen.hadesdvlowlatency),
@@ -1203,6 +1214,8 @@ protected:
   //! Hades: the connector has DVBRIDGE_DV_CONVERTER, and the setting for it is shown
   //! (SupportsDVConverterChoice()); read when the output is chosen (ReadDVConverterOutput())
   std::atomic<bool> m_dvConverterChoice{false};
+  //! Hades: the output sends HDR10+ only on request (SupportsHdr10PlusDpChoice()); read with it
+  std::atomic<bool> m_hdr10PlusDpChoice{false};
   void ReadDVConverterOutput(CDRMConnector& connector);
   //! Hades: the converter behind the output read again (when the output is taken, after each
   //! hot-plug event, around its test): whether the setting for it is shown, who it is, what its
@@ -1230,14 +1243,14 @@ protected:
   //! ... what it says
   struct DVTrialTexts
   {
-    std::string what; //!< the way, for the log ("at 1920x1080")
+    std::string what; //!< the way, for the log ("Dolby Vision at 1920x1080")
     std::string heading;
     std::string explain; //!< what will happen, before it starts
-    std::string waiting; //!< while native output is set up
+    std::string waiting; //!< while the output is set up
     std::string question; //!< does the pattern show? (15 seconds)
   };
-  //! ... and the trial itself, on the thread of the GUI; reason: why native output did not go out,
-  //! the code of the player information
+  //! ... and the trial itself, on the thread of the GUI; reason: why it did not go out, the code of
+  //! the player information
   DV_TRIAL::End RunDVTrial(DV_TRIAL::Way way,
                            const DVTrialOutput& output,
                            const DVTrialTexts& texts,
@@ -1247,7 +1260,7 @@ protected:
   bool DVTrialKept(DV_TRIAL::Way way) const;
   bool KeepDVTrial(DV_TRIAL::Way way, bool yes);
   //! Hades: a trial notes whether native output went out, and why not (from the publication of the
-  //! Dolby Vision page, on the thread that presents)
+  //! Dolby Vision page, on the thread that presents), or HDR10+ (HDR10PlusCommitted())
   void NoteDVTrial(bool native, const std::string& reason);
   mutable std::mutex m_dvConverterLock;
   std::optional<uint64_t> m_dvConverterVerdict; //!< DVBRIDGE_DV_CONVERTER as last read
@@ -1261,7 +1274,7 @@ protected:
   std::string m_dvConverterSaid; //!< the state that the log said last
   uint64_t m_dvConverterChanges{0}; //!< output, converter, display or loss of native video, under the lock
   std::atomic<DV_TRIAL::Way> m_dvTrial{DV_TRIAL::Way::NONE}; //!< the trial that runs
-  std::atomic<bool> m_dvTrialNative{false}; //!< ... and native output went out
+  std::atomic<bool> m_dvTrialNative{false}; //!< ... and native output (or HDR10+) went out
   std::string m_dvTrialReason; //!< ... or why not, last (under m_dvConverterLock)
   //! Hades: the settings of the kernel options of the boot menus (BootOptions.h)
   CBootOptions m_bootOptions;

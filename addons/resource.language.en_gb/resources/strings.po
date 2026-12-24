@@ -32297,6 +32297,54 @@ msgctxt "#66599"
 msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
 msgstr ""
 
+#. Hades: label of setting "videoscreen.hadeshdr10plusdp", and the heading of its trial
+#: system/settings/settings.xml
+msgctxt "#66600"
+msgid "HDR10+ over DisplayPort"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadeshdr10plusdp"
+#: system/settings/settings.xml
+msgctxt "#66601"
+msgid "For a TV that takes HDR10+ and is connected through an adapter, a USB-C hub or the HDMI port of a mini PC: HDR10+ videos go out with their metadata for each scene. Without this they go out as HDR10, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr ""
+
+#. Hades: the trial of HDR10+ over DisplayPort, what it does
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#66602"
+msgid "An HDR10+ test pattern will play for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr ""
+
+#. Hades: the trial of HDR10+ over DisplayPort, while it waits for the signal
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#66603"
+msgid "Setting up HDR10+. The screen may go dark for a moment: the picture comes back by itself."
+msgstr ""
+
+#. Hades: the trial of HDR10+ over DisplayPort, the question (it goes away by itself after 15 seconds)
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#66604"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say HDR10+.[CR]Yes keeps HDR10+ on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr ""
+
+#. Hades: the trial of HDR10+ over DisplayPort, after a Yes
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#66605"
+msgid "HDR10+ is on for this display"
+msgstr ""
+
+#. Hades: the trial of HDR10+ over DisplayPort, it did not go out. {:s} is a short word for whoever reads the log
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#66606"
+msgid "The test pattern went out as HDR10, without HDR10+, so there was nothing to judge. This stays off and your HDR videos look as before. Reason, for a report: {:s}"
+msgstr ""
+
+#. Hades: HDR10+ over DisplayPort, the display in use does not ask for it
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#66607"
+msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
+msgstr ""
+
 #. Hades: Notice after "Remove safely" (#13420) on a removable drive, when it could not be unmounted. The name of the drive is above.
 #: xbmc/storage/MediaManager.cpp
 msgctxt "#66630"

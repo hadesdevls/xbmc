@@ -712,6 +712,7 @@ public:
   //! 2 always
   static constexpr auto SETTING_VIDEOSCREEN_HADESVRRVIDEOMODE = "videoscreen.hadesvrrvideomode";
   static constexpr auto SETTING_VIDEOSCREEN_HADESAMDHDR10PLUSVRR = "videoscreen.hadesamdhdr10plusvrr";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESHDR10PLUSDP = "videoscreen.hadeshdr10plusdp";
   //! Hades: the boolean that it took over (on was "always"), kept hidden for earlier builds
   static constexpr auto SETTING_VIDEOSCREEN_HADESVRRVIDEO = "videoscreen.hadesvrrvideo";
   //! Hades: network control of a home-cinema projector (network/ProjectorControl.h)

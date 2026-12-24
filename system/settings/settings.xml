@@ -3661,6 +3661,23 @@
           </dependencies>
           <control type="toggle" />
         </setting>
+        <!-- Hades: shown only where the output is a DisplayPort connector of an Intel graphics card
+             that can send HDR10+ and its display declares it; turned on, it is tried with that display
+             (windowing/gbm/WinSystemGbm.cpp, TrySetting()) -->
+        <setting id="videoscreen.hadeshdr10plusdp" type="boolean" label="66600" help="66601">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>3</level>
+          <default>false</default>
+          <dependencies>
+            <dependency type="visible" on="property" name="supportshdr10plusdp"/>
+          </dependencies>
+          <control type="toggle" />
+        </setting>
         <!-- Hades: taken over by videoscreen.hadesvrrvideomode (on: "always"); kept, hidden, as earlier
              builds read it -->
         <setting id="videoscreen.hadesvrrvideo" type="boolean">
@@ -4430,7 +4447,7 @@
       </setting>
       <!-- Hades: native output at 1920x1080 where there is no mode of 3840x2160 for the video. Turned on, it is
            tried with the display in use, and stays on only after a Yes (windowing/gbm/WinSystemGbm.cpp,
-           TryDVRaster1080()) -->
+           TrySetting()) -->
       <setting id="videoscreen.hadesdv1080" type="boolean" label="66590" help="66591">
         <requirement>
           <and>

@@ -15,12 +15,12 @@
 #include <vector>
 
 /*
- * Hades (since 3.0): the trial of a way of sending native Dolby Vision that nobody can promise for
- * the display in use (CWinSystemGbm::RunDVTrial()). The person starts it, the Dolby Vision test
- * pattern goes out that way for a few seconds, and a question that goes away by itself asks whether
- * it shows. What the trial allows is allowed in memory only, while it runs: a power cut, a Kodi that
- * ends, a display that goes or nobody at the remote control leave everything as it was. Only a Yes
- * is kept, for that display.
+ * Hades (since 3.0): the trial of a way of sending native Dolby Vision, or HDR10+, that nobody can
+ * promise for the display in use (CWinSystemGbm::RunDVTrial()). The person starts it, a test pattern
+ * goes out that way for a few seconds, and a question that goes away by itself asks whether it shows.
+ * What the trial allows is allowed in memory only, while it runs: a power cut, a Kodi that ends, a
+ * display that goes or nobody at the remote control leave everything as it was. Only a Yes is kept,
+ * for that display.
  *
  * Pure, so that a host test can ask it; the converter behind the output keeps its own answers, with
  * who the converter is (DVConverter.h).
@@ -34,7 +34,16 @@ enum class Way
   NONE = 0,
   CONVERTER, //!< through the DisplayPort to HDMI converter behind the output (DVConverter.h)
   RASTER_1080, //!< at 1920x1080 (DVBRIDGE::Rasters, videoscreen.hadesdv1080)
+  //! HDR10+ through a DisplayPort connector of i915 or xe (CHDR10PlusOutput::OnRequest(),
+  //! videoscreen.hadeshdr10plusdp)
+  HDR10PLUS_DP,
 };
+
+//! What is tried is a way of sending native Dolby Vision
+constexpr bool IsNative(Way way)
+{
+  return way == Way::CONVERTER || way == Way::RASTER_1080;
+}
 
 //! How it ended
 enum class End
@@ -42,7 +51,7 @@ enum class End
   LEFT, //!< the person left it, or Kodi ends: nothing is said
   INTERRUPTED, //!< the output, the video or the question changed (said): nothing is known
   NO_PATTERN, //!< the test pattern could not be played (said)
-  NO_NATIVE, //!< native output did not go out
+  NO_NATIVE, //!< native output (or HDR10+) did not go out
   NO, //!< it did, and the person said No, or nothing
   YES, //!< it did, and the person said Yes
 };
@@ -56,7 +65,9 @@ constexpr bool Answered(End end)
 //! The name of a way in the file of the answers; empty for one that keeps none there
 constexpr std::string_view NameOf(Way way)
 {
-  return way == Way::RASTER_1080 ? "1080p" : std::string_view();
+  return way == Way::RASTER_1080    ? "1080p"
+         : way == Way::HDR10PLUS_DP ? "hdr10plus"
+                                    : std::string_view();
 }
 
 //! The answers kept, the latest last: "<way> <display>" of every Yes that stands
@@ -107,7 +118,7 @@ inline Kept ReadKept(std::string_view text)
     if (end == std::string_view::npos)
       break;
     text = text.substr(end + 1);
-    for (const Way way : {Way::RASTER_1080})
+    for (const Way way : {Way::RASTER_1080, Way::HDR10PLUS_DP})
     {
       const size_t space = line.find(' ');
       if (space != std::string_view::npos && EntryOf(way, line.substr(space + 1)) == line)

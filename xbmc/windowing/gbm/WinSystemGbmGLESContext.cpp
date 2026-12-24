@@ -988,7 +988,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         if (presented && !m_dvSignalling)
         {
           // Only an accepted video frame starts the question of a trial. A menu is insufficient.
-          if (m_dvTrial.load() != DV_TRIAL::Way::NONE && m_dvPrepared.valid &&
+          if (DV_TRIAL::IsNative(m_dvTrial.load()) && m_dvPrepared.valid &&
               !m_outputHandover.HeldHdr10Tunnel() && !m_dvMenus)
             NoteDVTrial(true, {});
           m_dvSignalling = true;
@@ -6665,7 +6665,8 @@ bool CWinSystemGbmGLESContext::DVPlusModeStart(const CDVBridgeGLES::Layer& layer
       mode && mode->htotal && mode->vtotal ? mode->clock * 1000.0 / (mode->htotal * mode->vtotal)
                                            : 0;
   const bool intel =
-      mode && CDVPlusModeStart::NeededFor(driver, mode->hdisplay, mode->vdisplay, refresh);
+      mode && !HDR10PlusOnRequest(*m_DRM->GetConnector()) &&
+      CDVPlusModeStart::NeededFor(driver, mode->hdisplay, mode->vdisplay, refresh);
   // (nvidia-drm where its driver would put the CTA VIC in the AVI InfoFrame at the first HDR10+ frame)
   const bool nvidia = HDR10PlusChangesAviAfterMode();
   if (CDVPlusModeStart::For(intel || nvidia, true, false) != CDVPlusModeStart::Then::WAIT)
@@ -9586,7 +9587,7 @@ void CWinSystemGbmGLESContext::DVNativeOutputEnds(bool restored)
   if (m_dvSignalling)
   {
     LogDVStats("until the end");
-    if (m_dvTrial.load() != DV_TRIAL::Way::NONE)
+    if (DV_TRIAL::IsNative(m_dvTrial.load()))
       NoteDVTrial(false, {});
     m_dvSignalling = false;
     if (restored)
@@ -14251,7 +14252,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   if (!native && reason != "settings" && DVBRIDGE::StreamIs3D() && g_dvStreamProfile != 0)
     reason = "stereo";
   // Hades: a trial (RunDVTrial()) waits for native output, and says why not
-  if (m_dvTrial.load(std::memory_order_acquire) != DV_TRIAL::Way::NONE && !native &&
+  if (DV_TRIAL::IsNative(m_dvTrial.load(std::memory_order_acquire)) && !native &&
       !reason.empty())
     NoteDVTrial(false, reason);
   // Hades: Dolby Vision for the menus (CDVMenus): this video took the output from them (dv), it is an SDR video

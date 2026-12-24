@@ -947,6 +947,38 @@ msgctxt "#66599"
 msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
 msgstr "Dolby Vision a 1080p no ha salido esta vez (la información del reproductor dice: {0}). Todo está como antes, y el registro dice más."
 
+msgctxt "#66600"
+msgid "HDR10+ over DisplayPort"
+msgstr "HDR10+ por DisplayPort"
+
+msgctxt "#66601"
+msgid "For a TV that takes HDR10+ and is connected through an adapter, a USB-C hub or the HDMI port of a mini PC: HDR10+ videos go out with their metadata for each scene. Without this they go out as HDR10, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Para una tele que admite HDR10+ y está conectada con un adaptador, un concentrador USB-C o el HDMI de un mini PC: los vídeos HDR10+ salen con sus metadatos de cada escena. Sin esto salen en HDR10, como siempre. Al activarlo se reproduce una carta de prueba durante unos segundos y se te pregunta si la ves bien. Si la pantalla se queda oscura, no hagas nada: todo vuelve solo y esto se queda apagado. Tu sí se guarda solo para esta pantalla. Todavía no se ha probado en una pantalla real."
+
+msgctxt "#66602"
+msgid "An HDR10+ test pattern will play for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Se va a reproducir una carta de prueba en HDR10+ durante unos segundos.[CR][CR]Si la ves con sus colores bien, elige Sí cuando se te pregunte. Si la pantalla se queda oscura o los colores se ven mal, no hagas nada: todo vuelve solo."
+
+msgctxt "#66603"
+msgid "Setting up HDR10+. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Preparando HDR10+. La pantalla puede quedarse oscura un momento: la imagen vuelve sola."
+
+msgctxt "#66604"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say HDR10+.[CR]Yes keeps HDR10+ on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "¿Ves la carta de prueba, con sus colores bien? Si tu tele muestra el tipo de señal, debería decir HDR10+.[CR]Sí deja activado HDR10+ para esta pantalla. Sin respuesta, todo vuelve en 15 segundos."
+
+msgctxt "#66605"
+msgid "HDR10+ is on for this display"
+msgstr "HDR10+ está activado para esta pantalla"
+
+msgctxt "#66606"
+msgid "The test pattern went out as HDR10, without HDR10+, so there was nothing to judge. This stays off and your HDR videos look as before. Reason, for a report: {:s}"
+msgstr "La carta de prueba salió en HDR10, sin HDR10+, así que no había nada que juzgar. Esto se queda apagado y tus vídeos HDR se ven como antes. Motivo, por si envías un informe: {:s}"
+
+msgctxt "#66607"
+msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
+msgstr "Esta conexión ya envía HDR10+ por sí sola, o la pantalla no dice ahora que lo admita. Tus vídeos HDR siguen como están."
+
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Todavía está en uso y no se ha quitado"

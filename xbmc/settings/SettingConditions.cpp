@@ -215,6 +215,14 @@ bool SupportsAmdHdr10PlusVrr(const std::string& /*condition*/,
   return winSystem && winSystem->SupportsAmdHdr10PlusVrr();
 }
 
+bool SupportsHdr10PlusDpChoice(const std::string& /*condition*/,
+                            const std::string& /*value*/,
+                            const SettingConstPtr& /*setting*/)
+{
+  const auto* winSystem = CServiceBroker::GetWinSystem();
+  return winSystem && winSystem->SupportsHdr10PlusDpChoice();
+}
+
 // Hades: the setting of HDMI VRR in Kodi's mode sets, where the connector has NV_HDMI_VRR_OFF
 bool SupportsHdmiVrrChoice(const std::string& /*condition*/,
                            const std::string& /*value*/,
@@ -740,6 +748,7 @@ void CSettingConditions::Initialize()
   m_complexConditions.try_emplace("supportscontenttype", SupportsContentTypeChoice);
   m_complexConditions.try_emplace("supportsvrrvideo", SupportsVrrVideoChoice);
   m_complexConditions.try_emplace("supportsamdhdr10plusvrr", SupportsAmdHdr10PlusVrr);
+  m_complexConditions.try_emplace("supportshdr10plusdp", SupportsHdr10PlusDpChoice);
   m_complexConditions.try_emplace("supportsdvmenus", SupportsDVMenusChoice);
   m_complexConditions.try_emplace("supportsdv", SupportsDVDisplay);
   m_complexConditions.try_emplace("hadesexpertlevel", IsSettingLevelExpert);
