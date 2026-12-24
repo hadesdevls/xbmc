@@ -27,7 +27,9 @@
 //   Atmos by joint object coding: the flag FFmpeg's decoder reads for its Atmos profile,
 //   ac3_parser.c), or that carries object audio metadata (OAMD, AudioPresentation.h): its objects
 //   come with metadata that changing the frame could break. The player also tells it when its
-//   demuxer says the profile is Atmos (CDialnormOverride::SetAtmos()).
+//   demuxer says the profile is Atmos (CStream::SetAtmos()), and once a frame shows objects the
+//   rest of the stream is left too: frames of one stream with and without the change would make
+//   the receiver raise and lower the sound.
 // - DTS core (16-bit big-endian words, sync 0x7FFE8001): the dialogue normalisation gain is
 //   carried by VERNUM and DIALNORM together (ETSI TS 102 114 V1.6.1, 5.4.2, table 5-20): with
 //   VERNUM 7, -DIALNORM dB; with VERNUM 6, -(16 + DIALNORM) dB. Both are written as VERNUM 7 and
@@ -702,6 +704,9 @@ public:
     }
     else
       r = m_rewriter.Rewrite(data, size);
+    // the same volume from here on: what follows of the stream is left too
+    if (r.skip == Skip::ATMOS)
+      m_atmos = true;
     if (r.changed)
       ++m_rewritten;
     m_last = r;
