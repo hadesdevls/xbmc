@@ -29,6 +29,7 @@
 #include "drm/DRMObject.h"
 #include "drm/DRMUtils.h"
 #include "drm/DRMWake.h"
+#include "drm/LinkStatus.h"
 #include "messaging/ApplicationMessenger.h"
 #include "settings/lib/ISettingCallback.h"
 #include "threads/CriticalSection.h"
@@ -106,6 +107,15 @@ public:
   //! the thread that draws, which posts the look to the application thread (RefreshModes()).
   //! While no such event came, nothing at all is done.
   void LookAtModes();
+  /*!
+   * \brief Hades: the link of the output, where the kernel marks it Bad (link-status, after a link
+   *        training that failed): set up again as the kernel asks, by a commit that sets it Good and
+   *        changes nothing else, a modeset of the output as it is (LinkStatus.h). Called for every
+   *        frame by the thread that draws, which makes Kodi's commits; the link is read only after a
+   *        hot-plug event of the device, once after each change of mode of Kodi's, and when a look
+   *        that this asked for is due. Nothing at all otherwise.
+   */
+  void LookAtLinkStatus();
   //! Hades: a commit of the ordinary output that is due and waits for a frame (CDRMAtomic::CommitDue():
   //! a change of mode that the driver refused, asked for again; the outputs that Kodi does not use
   //! turned off): where this pass draws none (frameComes false), the interface is marked dirty, so
@@ -1177,6 +1187,17 @@ private:
   std::chrono::steady_clock::time_point m_modesNext;
   //! Hades: what a due look waited for, as written last
   std::string m_modesWaitTold;
+  //! Hades: LookAtLinkStatus(): the commits made for the link, the connector they are for, its
+  //! property and the values of Good and Bad (none: it has no such property, nothing is done)
+  LINK_STATUS::CRetrain m_linkRetrain;
+  uint32_t m_linkConnector{0};
+  uint32_t m_linkProperty{0};
+  std::optional<LINK_STATUS::Values> m_linkValues;
+  //! ... the hot-plug events that it looked after, the change of mode of Kodi's that it saw last,
+  //! and when the link is read after it
+  unsigned int m_linkHotplugs{0};
+  std::optional<std::chrono::steady_clock::time_point> m_linkModesetSeen;
+  std::optional<std::chrono::steady_clock::time_point> m_linkModesetLook;
   //! ... the user is asked whether to start Kodi again now, which shows it on that monitor (the
   //! start that takes it, now or later, asks whether to keep it: ArmMonitorConfirm())
   //! \param text the core and the Estuary ids of the question, which takes the monitor as {0}
