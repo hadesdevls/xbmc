@@ -193,6 +193,13 @@
       <menu>OSD</menu>
       <contentsmenu>OSD</contentsmenu>
       <rootmenu>OSD</rootmenu>
+      <!-- Hades: a long press of a menu key opens the player information, as the title and red keys do, for remotes
+           without colour keys; a TV remote over CEC sends its menu key as "Contents menu" or "Root menu"
+           (PeripheralCecAdapter.cpp), and a long press where the TV tells how long it is held. A short press is the
+           OSD, as before -->
+      <menu mod="longpress">PlayerProcessInfo</menu>
+      <contentsmenu mod="longpress">PlayerProcessInfo</contentsmenu>
+      <rootmenu mod="longpress">PlayerProcessInfo</rootmenu>
       <start>OSD</start>
       <select>OSD</select>
       <title>PlayerProcessInfo</title>
@@ -242,6 +249,10 @@
       <menu>OSD</menu>
       <contentsmenu>OSD</contentsmenu>
       <rootmenu>OSD</rootmenu>
+      <!-- Hades: a long press of a menu key opens the player information, as in FullscreenVideo -->
+      <menu mod="longpress">PlayerProcessInfo</menu>
+      <contentsmenu mod="longpress">PlayerProcessInfo</contentsmenu>
+      <rootmenu mod="longpress">PlayerProcessInfo</rootmenu>
     </remote>
   </FullscreenInfo>
   <PlayerControls>
