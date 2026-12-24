@@ -3082,7 +3082,10 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
   pVideoPicture->qstride = 0;
   pVideoPicture->qscale_type = 0;
 
-  pVideoPicture->hdrType = m_hints.hdrType;
+  // (Hades: or the type of its transfer, where the stream says nothing of HDR: HdrTypeOfPicture())
+  pVideoPicture->hdrType = KODI::UTILS::HdrTypeOfPicture(
+      m_hints.hdrType, m_hints.colorTransferCharacteristic, m_hints.dovi.dv_profile,
+      pVideoPicture->color_transfer);
   // Hades: what this picture is, not what one before it was: the other HDR type (HDR10+ of a
   // Dolby Vision picture, below) and the layer of its Dolby Vision are set only where the picture
   // has them, and the player gives the same VideoPicture for every picture it decodes

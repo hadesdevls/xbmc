@@ -13,6 +13,8 @@
 #include "DVDStreamInfo.h"
 #include "cores/FFmpeg.h"
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
+#include "utils/HdrColour.h"
+#include "utils/ProgressiveVideo.h"
 #include "utils/StreamUtils.h"
 #include "utils/log.h"
 
@@ -35,6 +37,36 @@ namespace
 constexpr int EMPTY_PACKET_RETRIES = 32;
 // from entry, half the player's EMPTY_PACKET_GRACE, so a read that only retried never looks blocked
 constexpr auto EMPTY_PACKET_RETRY_CAP = 500us;
+
+// Hades: an add-on may say nothing of the HDR of a stream (a manifest without it) whose HEVC
+// parameter sets do: its decoder gives every picture the colour of their VUI
+// (PROGRESSIVE_VIDEO::HevcVuiColour()). Taken before the stream opens, the display changes once for
+// it, to the mode of the video with its HDR; otherwise the mode went out for an SDR video, and the
+// HDR of its first picture was another change.
+void TakeHdrOfParameterSets(CDemuxStreamVideo& stream)
+{
+  if (stream.codec != AV_CODEC_ID_HEVC || !stream.extraData)
+    return;
+  const auto vui =
+      PROGRESSIVE_VIDEO::HevcVuiColour(stream.extraData.GetData(), stream.extraData.GetSize());
+  if (!vui)
+    return;
+  const auto transfer = static_cast<AVColorTransferCharacteristic>(vui->transfer);
+  const StreamHdrType type = KODI::UTILS::HdrTypeOfPicture(
+      stream.hdr_type, stream.colorTransferCharacteristic, stream.dovi.dv_profile, transfer);
+  if (type == stream.hdr_type)
+    return;
+  stream.hdr_type = type;
+  stream.colorTransferCharacteristic = transfer;
+  if (stream.colorPrimaries == AVCOL_PRI_UNSPECIFIED)
+    stream.colorPrimaries = static_cast<AVColorPrimaries>(vui->primaries);
+  if (stream.colorSpace == AVCOL_SPC_UNSPECIFIED)
+    stream.colorSpace = static_cast<AVColorSpace>(vui->matrix);
+  CLog::Log(LOGINFO,
+            "CDVDDemuxClient: stream {}: the add-on says nothing of its HDR, and its HEVC sequence "
+            "parameter set says {}: taken as that",
+            stream.uniqueId, type == StreamHdrType::HDR_TYPE_HLG ? "HLG" : "PQ (HDR10)");
+}
 } // namespace
 
 class CDemuxStreamClientInternal
@@ -200,6 +232,8 @@ bool CDVDDemuxClient::ParsePacket(DemuxPacket* pkt)
       st->changes++;
       st->disabled = false;
       st->extraData = std::move(retExtraData);
+      if (auto* video = dynamic_cast<CDemuxStreamVideo*>(st))
+        TakeHdrOfParameterSets(*video);
       stream->m_parser_split = false;
       change = true;
       CLog::LogF(LOGDEBUG, "split extradata");
@@ -665,6 +699,8 @@ void CDVDDemuxClient::SetStreamProps(CDemuxStream *stream, std::map<int, std::sh
   toStream->externalInterfaces = stream->externalInterfaces;
   toStream->language = stream->language;
   toStream->name = stream->name;
+  if (auto* video = dynamic_cast<CDemuxStreamVideo*>(toStream.get()))
+    TakeHdrOfParameterSets(*video);
 
   CLog::Log(LOGDEBUG, "CDVDDemuxClient::RequestStream(): added/updated stream {} with codec_id {}",
             toStream->uniqueId, toStream->codec);

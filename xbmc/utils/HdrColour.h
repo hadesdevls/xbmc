@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include "cores/VideoPlayer/Interface/StreamInfo.h"
+
 extern "C"
 {
 #include <libavutil/pixfmt.h>
@@ -48,6 +50,34 @@ inline bool InferHdrColour(AVColorTransferCharacteristic transfer,
     taken = true;
   }
   return taken;
+}
+
+/*!
+ * \brief Hades: the HDR type of a picture, or of the pictures that the parameter sets of a stream announce
+ *
+ * The type of a stream comes from its container or its manifest. A manifest may say nothing of HDR while the pictures
+ * are PQ or HLG: the display was sent HDR, by the transfer of the pictures, but the type stayed "none", and what asks
+ * for it was left out (the dynamic metadata of HDR10+ above all). Such a stream takes the type of the transfer of its
+ * pictures. One that has a type keeps it, as does one that says another transfer (SDR) or that is Dolby Vision by its
+ * configuration.
+ * \param type the type that the stream says
+ * \param said the transfer that the stream says
+ * \param dvProfile its Dolby Vision profile, 0 for none
+ * \param transfer the transfer of the pictures
+ */
+inline StreamHdrType HdrTypeOfPicture(StreamHdrType type,
+                                      AVColorTransferCharacteristic said,
+                                      unsigned int dvProfile,
+                                      AVColorTransferCharacteristic transfer)
+{
+  if (type != StreamHdrType::HDR_TYPE_NONE || dvProfile != 0 ||
+      (said != AVCOL_TRC_UNSPECIFIED && said != AVCOL_TRC_RESERVED0))
+    return type;
+  if (transfer == AVCOL_TRC_SMPTE2084)
+    return StreamHdrType::HDR_TYPE_HDR10;
+  if (transfer == AVCOL_TRC_ARIB_STD_B67)
+    return StreamHdrType::HDR_TYPE_HLG;
+  return type;
 }
 
 } // namespace UTILS

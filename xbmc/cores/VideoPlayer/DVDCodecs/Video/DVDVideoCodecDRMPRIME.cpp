@@ -666,7 +666,10 @@ void CDVDVideoCodecDRMPRIME::SetPictureParams(VideoPicture* pVideoPicture)
             m_pCodecContext->profile == AV_PROFILE_H264_HIGH_10_INTRA))
     pVideoPicture->colorBits = 10;
 
-  pVideoPicture->hdrType = m_hints.hdrType;
+  // (Hades: or the type of its transfer, where the stream says nothing of HDR: HdrTypeOfPicture())
+  pVideoPicture->hdrType = KODI::UTILS::HdrTypeOfPicture(
+      m_hints.hdrType, m_hints.colorTransferCharacteristic, m_hints.dovi.dv_profile,
+      pVideoPicture->color_transfer);
   pVideoPicture->hdrTypeAlt = StreamHdrType::HDR_TYPE_NONE;
 
   pVideoPicture->hdr10PlusVsif.reset();
