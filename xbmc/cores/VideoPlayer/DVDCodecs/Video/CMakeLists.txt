@@ -7,6 +7,7 @@ set(HEADERS AddonVideoCodec.h
             DVDVideoCodec.h
             DVDVideoCodecFFmpeg.h
             DVDVideoPP.h
+            DVPairingTime.h
             DrainRestart.h
             HdrStaticMetadata.h
             MultiviewPacker.h)

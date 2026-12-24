@@ -10,6 +10,7 @@
 
 #include "DVDVideoCodec.h"
 #include "DVDVideoPP.h"
+#include "DVPairingTime.h"
 #include "DrainRestart.h"
 #include "HdrStaticMetadata.h"
 #include "cores/VideoPlayer/DVDCodecs/DVDCodecs.h"
@@ -123,6 +124,8 @@ protected:
   double m_dvPtsOffset{0};
   bool m_dvPtsOffsetKnown{false};
   uintptr_t m_dvEpoch{1};
+  //! Hades: the times that the pictures of the two layers are paired by
+  CDVPairingTime m_dvPairing;
   //! Hades: the video the pictures are of (VideoPicture::doviVideo): DVBRIDGE::VideoNumber() when the first
   //! packet came after the decoder was opened or reset by the player (m_dvVideoTaken)
   unsigned int m_dvVideo{0};

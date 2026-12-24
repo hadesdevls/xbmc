@@ -78,6 +78,9 @@ public:
     double ptsOffset = 0.0; //!< DemuxPacket::m_ptsOffset
     bool recoveryPoint = false; //!< DemuxPacket::recoveryPoint
     bool decodeOnly = false; //!< DemuxPacket::decodeOnly
+    //! the times of the packet as the demuxer gave it, as FFmpeg's (CDVPairingTime)
+    int64_t demuxPts = AV_NOPTS_VALUE;
+    int64_t demuxDts = AV_NOPTS_VALUE;
   };
 
   //! A packet kept: a copy of the packet as the decoder was given it (data and side data), what came

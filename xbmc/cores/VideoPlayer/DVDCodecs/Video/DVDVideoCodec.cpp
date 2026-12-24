@@ -63,7 +63,7 @@ void VideoPicture::Reset()
   doviMetadata.Reset();
   doviSourcePts = AV_NOPTS_VALUE;
 #ifdef HAVE_DVBRIDGE
-  doviSourceTimed = false;
+  doviPairingTime = AV_NOPTS_VALUE;
   doviSourceEpoch = 0;
   doviVideo = 0;
   doviConvert = false;

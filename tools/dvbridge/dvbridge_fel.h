@@ -137,8 +137,11 @@ unsigned dvbridge_fel_untimed(const struct dvbridge_fel *fel);
 /* The time, as the base packets bring it, of what the reader of the stream gives as time 0; it
  * is 0 until this is called. A reader may give 0 for many times (Kodi's does, for every time in
  * the half second before the start time of a file), and a caller that moves the times of the
- * packets afterwards says here where that 0 has gone, before the packets that have it. The
- * times of the base packets before a change are forgotten: they were on another scale. */
+ * packets afterwards says here where that 0 has gone, before the packets that have it.
+ * Hades: it moves them where the times of the stream go back (the next clip of a disc), so that
+ * every time after that place is later than all of the ones before it (CDVPairingTime of
+ * DVPairingTime.h). The layer goes on through it: the base pictures from before the place are
+ * still asked for, by their times. */
 void dvbridge_fel_time_zero(struct dvbridge_fel *fel, int64_t zero);
 /* The base decoder was flushed (a seek): no picture of a base packet from before it is asked
  * for any more, and what is known of the times of those packets is forgotten.

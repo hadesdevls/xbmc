@@ -64,6 +64,13 @@ extern "C"
     //! its time as the demuxer gives it (pts, else dts); DVD_NOPTS_VALUE where the input does not
     //! know it. With the disc's menus the packets keep the clock of their clip, and the two differ.
     double titleShift{DVD_NOPTS_VALUE};
+
+    //! @brief Hades: the times of this packet as the demuxer gave it, when the player took them away because
+    //! it does not know yet whether they jumped (CVideoPlayer::CheckContinuity()); DVD_NOPTS_VALUE otherwise:
+    //! then they are pts and dts with m_ptsOffset added. For what has to know which picture of the stream
+    //! this is, and not when it is shown (DVDCodecs/Video/DVPairingTime.h).
+    double unsurePts{DVD_NOPTS_VALUE};
+    double unsureDts{DVD_NOPTS_VALUE};
   };
 
 #ifdef __cplusplus

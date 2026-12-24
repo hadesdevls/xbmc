@@ -4575,6 +4575,10 @@ bool CVideoPlayer::CheckContinuity(CCurrentStream& current, DemuxPacket* pPacket
     else
     {
       // not sure yet - flags the packets as unknown until we get confirmation on another audio/video packet
+      // (Hades: the times of the demuxer stay with the packet, for the pairing of the two layers of Dolby Vision)
+      pPacket->unsureDts = pPacket->dts + pPacket->m_ptsOffset;
+      if (pPacket->pts != DVD_NOPTS_VALUE)
+        pPacket->unsurePts = pPacket->pts + pPacket->m_ptsOffset;
       pPacket->dts = DVD_NOPTS_VALUE;
       pPacket->pts = DVD_NOPTS_VALUE;
     }

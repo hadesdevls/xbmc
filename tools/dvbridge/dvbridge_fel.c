@@ -237,6 +237,9 @@ struct dvbridge_fel {
     unsigned next_base_pts;
     int64_t zero;
     bool zero_twice;
+    /* Hades: the time that stood for 0 before, when two packets had it: their pictures may still be in the base
+     * decoder; AV_NOPTS_VALUE otherwise (no_one_time()) */
+    int64_t zero_before;
     /* base pictures that went out without the layer by an answer 2 of dvbridge_fel_take() that
      * only a stream paired by its times gets: their enhancement picture was not decoded, or
      * their time was not theirs alone */
@@ -388,9 +391,10 @@ static void forget_base_times(struct dvbridge_fel *f, bool zero_too)
         f->base_pts[i] = AV_NOPTS_VALUE;
     }
     f->next_base_pts = 0;
-    if (zero_too)
+    if (zero_too) {
         f->zero_twice = false;
-    else if (zero)
+        f->zero_before = AV_NOPTS_VALUE;
+    } else if (zero)
         f->base_pts[f->next_base_pts++] = f->zero;
 }
 
@@ -407,6 +411,14 @@ static bool note_base_time(struct dvbridge_fel *f, int64_t pts)
     if (again && same_time(pts, f->zero, f->tolerance))
         f->zero_twice = true;
     return again;
+}
+
+/* Hades: whether a time is the one that stands for 0 and two base packets had it: in a stream paired by its times it is
+ * the time of no picture (dvbridge_fel_time_zero()). */
+static bool no_one_time(const struct dvbridge_fel *f, int64_t pts)
+{
+    return f->timed && ((f->zero_twice && same_time(pts, f->zero, f->tolerance)) ||
+                        (f->zero_before != AV_NOPTS_VALUE && same_time(pts, f->zero_before, f->tolerance)));
 }
 
 /* A decimal number of at most max; *text is left at what follows it. */
@@ -716,8 +728,7 @@ static const AVBufferRef *ring_find(const struct dvbridge_fel *f, const struct d
         return NULL;
     /* A demuxer may collapse several packets to its time zero. A dependent
      * RPU with that timestamp no longer identifies a unique interpretation. */
-    if ((f->rpu.use_prev || f->rpu.compressed) && f->timed && f->zero_twice &&
-        same_time(carrier, f->zero, f->tolerance))
+    if ((f->rpu.use_prev || f->rpu.compressed) && no_one_time(f, carrier))
         return NULL;
     for (unsigned i = 0; i < RING_MAX; ++i) {
         const unsigned k = (f->next_ring - i - 1) % RING_MAX;
@@ -2226,7 +2237,7 @@ int dvbridge_fel_layer_rpu(struct dvbridge_fel *f, int64_t pts, AVFrame **frame)
     if (!f || !frame || *frame || pts == AV_NOPTS_VALUE)
         return 0;
     const int64_t slack = f->timed ? f->tolerance : 0;
-    if (f->timed && f->zero_twice && same_time(pts, f->zero, f->tolerance))
+    if (no_one_time(f, pts))
         return 0;
     own_drop_before(f, pts, slack);
     const int i = own_find(f, pts, slack);
@@ -2265,7 +2276,7 @@ int dvbridge_fel_take(struct dvbridge_fel *f, int64_t pts, AVFrame **frame)
      * time that stands for 0, when two base packets had it, is not the time of one picture:
      * what the layer has for it is dropped. */
     const int64_t slack = f->timed ? f->tolerance : 0;
-    const bool ambiguous = f->timed && f->zero_twice && same_time(pts, f->zero, f->tolerance);
+    const bool ambiguous = no_one_time(f, pts);
     /* Hades: the enhancement access unit of this picture was not decoded (dvbridge_mel.h): its
      * mark answers. Base pictures are asked for in the order they are presented, so a mark of an
      * earlier time is one whose picture is not asked for (it could not be paired): dropped. */
@@ -2385,12 +2396,13 @@ void dvbridge_fel_time_zero(struct dvbridge_fel *f, int64_t zero)
     /* Hades: (the places where the layer comes late are moved with the times) */
     for (unsigned i = 0; i < f->num_places; ++i)
         f->places[i].pts += zero - f->zero;
+    /* Hades: what is known of the packets before stays: their times are all before the ones that come, and their
+     * pictures are still to come out of the decoders. (After a flush nothing of them is left to keep:
+     * dvbridge_fel_base_flushed().) */
+    if (f->zero_twice)
+        f->zero_before = f->zero;
+    f->zero_twice = false;
     f->zero = zero;
-    forget_base_times(f, true);
-    /* Both carriers and pending RPUs belong to the previous timeline. */
-    forget_ring(f);
-    own_forget(f);
-    f->last_base = AV_NOPTS_VALUE;
 }
 
 void dvbridge_fel_base_flushed(struct dvbridge_fel *f)

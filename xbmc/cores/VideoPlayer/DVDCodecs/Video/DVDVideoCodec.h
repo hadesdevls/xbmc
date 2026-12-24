@@ -103,13 +103,12 @@ public:
   CDVMetadataBuffer doviMetadata;
   int64_t doviSourcePts = AV_NOPTS_VALUE;
 #ifdef HAVE_DVBRIDGE
-  //! doviSourcePts is the presentation time of the packet of the picture, and not a time that
-  //! the decoder made up for a packet without one: only then is the picture paired with an
-  //! enhancement picture
-  bool doviSourceTimed = false;
-  //! how often the player had moved the times of the stream when the packet of the picture
-  //! came (CDVDVideoCodecFFmpeg::AddData()): pictures and enhancement pictures of different
-  //! counts are not paired by their times
+  //! Hades: the time by which the picture is paired with its enhancement picture: that of its packet as
+  //! the demuxer gave it (CDVPairingTime), and never one that the player moved or that the decoder made
+  //! up; AV_NOPTS_VALUE when the packet had none, and for a stream without an enhancement layer
+  int64_t doviPairingTime = AV_NOPTS_VALUE;
+  //! how often the player had moved the times of the stream, or the decoder was reset, when the packet of
+  //! the picture came (CDVDVideoCodecFFmpeg::AddData())
   uintptr_t doviSourceEpoch = 0;
   //! Hades: the video the picture is of (DVBRIDGE::VideoNumber() when the first packet came after its
   //! decoder was opened or reset: CDVDVideoCodecFFmpeg::AddData()); 0 not known. The Dolby Vision bridge
