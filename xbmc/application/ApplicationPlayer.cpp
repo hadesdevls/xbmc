@@ -42,8 +42,9 @@ void CApplicationPlayer::ClosePlayer()
 {
   m_seekHandler.ResetAndClearSeekStepValue();
   m_nextItem.pItem.reset();
-  std::shared_ptr<IPlayer> player = GetInternal();
-  if (player)
+  // (Hades: no copy of the player is kept here: ResetPlayer() destroys it at once when nothing
+  // else holds it)
+  if (HasPlayer())
   {
     CloseFile();
     ResetPlayer();
@@ -52,9 +53,55 @@ void CApplicationPlayer::ClosePlayer()
 
 void CApplicationPlayer::ResetPlayer()
 {
-  // we need to do this directly on the member
-  std::unique_lock lock(m_playerLock);
+  std::shared_ptr<IPlayer> player;
+  {
+    // we need to do this directly on the member
+    std::unique_lock lock(m_playerLock);
+    player = LetGoOfPlayer();
+  }
+  // (Hades: destroyed here, outside the lock: a destructor waits for the player's threads)
+}
+
+std::shared_ptr<IPlayer> CApplicationPlayer::LetGoOfPlayer()
+{
+  // Hades: a player is destroyed on the application thread. One that another thread still holds
+  // (a control of a script or of JSON-RPC took it, GetInternal()) would otherwise be destroyed on
+  // that thread as it lets go: the destructor closes the file again, and its renderer then waits
+  // 2 s for this thread (CRenderManager::UnInit()), which that thread's caller waits for. Such a
+  // player is kept until nothing else holds it, and destroyed then by FrameMove(). The caller
+  // holds m_playerLock, and destroys what this returns once it has let go of the lock.
+  std::shared_ptr<IPlayer> player = std::move(m_pPlayer);
   m_pPlayer.reset();
+  if (player && player.use_count() > 1)
+  {
+    CLog::LogF(LOGINFO, "another thread still holds the player: it is destroyed once it lets go");
+    m_retiredPlayers.push_back(std::move(player));
+  }
+  return player;
+}
+
+void CApplicationPlayer::DestroyRetiredPlayers()
+{
+  // Hades: the players that LetGoOfPlayer() kept, once only this holds them: destroyed here, on
+  // the application thread, outside the lock (nothing can take them again: only this list has them)
+  std::vector<std::shared_ptr<IPlayer>> destroy;
+  {
+    std::unique_lock lock(m_playerLock);
+    if (m_retiredPlayers.empty())
+      return;
+    for (auto it = m_retiredPlayers.begin(); it != m_retiredPlayers.end();)
+    {
+      if (it->use_count() == 1)
+      {
+        destroy.push_back(std::move(*it));
+        it = m_retiredPlayers.erase(it);
+      }
+      else
+        ++it;
+    }
+  }
+  if (!destroy.empty())
+    CLog::LogF(LOGINFO, "{} player(s) let go of by the other thread: destroyed", destroy.size());
 }
 
 void CApplicationPlayer::CloseFile(bool reopen)
@@ -125,8 +172,13 @@ bool CApplicationPlayer::OpenFile(const CFileItem& item, const CPlayerOptions& o
       CloseFile();
       if (player->m_name != newPlayer)
       {
-        std::unique_lock lock(m_playerLock);
-        m_pPlayer.reset();
+        // (Hades: the copy here first, so that LetGoOfPlayer() sees who else holds it)
+        player.reset();
+        std::shared_ptr<IPlayer> old;
+        {
+          std::unique_lock lock(m_playerLock);
+          old = LetGoOfPlayer();
+        }
       }
       return true;
     }
@@ -134,10 +186,11 @@ bool CApplicationPlayer::OpenFile(const CFileItem& item, const CPlayerOptions& o
   else if (player && player->m_name != newPlayer)
   {
     CloseFile();
+    player.reset();
+    std::shared_ptr<IPlayer> old;
     {
       std::unique_lock lock(m_playerLock);
-      m_pPlayer.reset();
-      player.reset();
+      old = LetGoOfPlayer();
     }
   }
 
@@ -904,6 +957,8 @@ bool CApplicationPlayer::SupportsTempo() const
 
 void CApplicationPlayer::FrameMove()
 {
+  DestroyRetiredPlayers(); // (Hades)
+
   std::shared_ptr<IPlayer> player = GetInternal();
   if (player)
   {
