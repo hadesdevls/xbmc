@@ -7423,9 +7423,33 @@ msgctxt "#66105"
 msgid "The whole video has arrived"
 msgstr "Il-vidjow wasal kollu"
 
+msgctxt "#66106"
+msgid "Arriving now"
+msgstr "Dieħel issa"
+
+msgctxt "#66107"
+msgid "The video needs"
+msgstr "Il-vidjow jeħtieġ"
+
+msgctxt "#66109"
+msgid "Fastest seen"
+msgstr "L-aktar veloċi li deher"
+
+msgctxt "#66110"
+msgid "Saved ahead"
+msgstr "Merfugħ bil-quddiem"
+
+msgctxt "#66111"
+msgid "Least saved ahead"
+msgstr "L-inqas merfugħ"
+
 msgctxt "#66112"
 msgid "{0:s} at {1:s}"
 msgstr "{0:s} f'{1:s}"
+
+msgctxt "#66113"
+msgid "Ran out of data"
+msgstr "Spiċċa bla data"
 
 msgctxt "#66115"
 msgid "{1:d} times, last at {0:s}"
@@ -7435,9 +7459,17 @@ msgctxt "#66116"
 msgid "Once, at {0:s}"
 msgstr "Darba, f'{0:s}"
 
+msgctxt "#66117"
+msgid "Would run out in"
+msgstr "Jispiċċa fi"
+
 msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Dan is-sors ma jgħidx kemm qed jasal"
+
+msgctxt "#66119"
+msgid "Since it began"
+msgstr "Mill-bidu"
 
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
@@ -7479,6 +7511,10 @@ msgctxt "#66133"
 msgid "Bottom right"
 msgstr "Isfel lemin"
 
+msgctxt "#66134"
+msgid "Hidden for this video: the graphics card needs its time for the picture"
+msgstr "Moħbija għal dan il-vidjow: il-karta grafika teħtieġ il-ħin tagħha għall-istampa"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Aqsam dan id-daqq"
@@ -7486,6 +7522,10 @@ msgstr "Aqsam dan id-daqq"
 msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "Salvat fi {0:s}"
+
+msgctxt "#66137"
+msgid "Without the title, its address or anything about you"
+msgstr "Mingħajr it-titlu, l-indirizz tiegħu jew xi ħaġa dwarek"
 
 msgctxt "#66138"
 msgid "Show the player information of Hades first"
@@ -7495,10 +7535,106 @@ msgctxt "#66139"
 msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
 msgstr "F'dehra li m'għandhiex din, it-tasta O tiftaħ l-informazzjoni tad-daqq ta' Hades, u għafsa oħra dik tad-dehra. Meta jkun mitfi, isir bil-kontra."
 
+msgctxt "#66140"
+msgid "The connection brings less than this video needs"
+msgstr "Il-konnessjoni ġġib inqas milli jeħtieġ dan il-vidjow"
+
+msgctxt "#66141"
+msgid "Choose a version of the video with a lower bitrate"
+msgstr "Agħżel verżjoni tal-vidjow b'rata tal-bits aktar baxxa"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Salvat. Dak li ma jinbidilx mill-ewwel japplika mill-vidjow li jmiss"
 
+msgctxt "#66143"
+msgid "Go through the rows: each one is explained here"
+msgstr "Għaddi mir-ringieli: kull wieħed jiġi spjegat hawn"
+
 msgctxt "#66144"
 msgid "{0:d} lost"
 msgstr "{0:d} mitlufa"
+
+msgctxt "#66145"
+msgid "Change it here"
+msgstr "Ibdlu hawn"
+
+msgctxt "#66150"
+msgid "The part of the screen with picture, without the black bars."
+msgstr "Il-parti tal-iskrin bl-istampa, mingħajr il-strixxi suwed."
+
+msgctxt "#66151"
+msgid "The screen on which the film was finished, in nits: its darkest and its brightest point."
+msgstr "L-iskrin li fuqu tlesta l-film, f'nits: l-iktar punt skur u l-iktar wieħed jgħajjat."
+
+msgctxt "#66152"
+msgid "MaxCLL: the brightest point of the film. MaxFALL: the average of its brightest picture."
+msgstr "MaxCLL: l-iktar punt qawwi tal-film. MaxFALL: il-medja tal-iktar stampa qawwija tiegħu."
+
+msgctxt "#66153"
+msgid "BL is the base picture. FEL adds a second layer with real detail; that of MEL has nothing to add."
+msgstr "BL hija l-istampa bażi. FEL iżid it-tieni saff b'dettall veru; dak ta' MEL m'għandu xejn x'iżid."
+
+msgctxt "#66154"
+msgid "How the TV must turn the signal into light: SDR, HDR10, HLG or Dolby Vision."
+msgstr "Kif it-TV għandu jibdel is-sinjal f'dawl: SDR, HDR10, HLG jew Dolby Vision."
+
+msgctxt "#66155"
+msgid "Standard: the TV adapts the picture to its screen. Low-Latency: Hades does it before sending it."
+msgstr "Standard: it-TV jadatta l-istampa għall-iskrin tiegħu. Low-Latency: jagħmilha Hades qabel jibgħatha."
+
+msgctxt "#66156"
+msgid "The kind of Dolby Vision: 7, from Ultra HD Blu-ray, has two layers; 5 and 8 have one."
+msgstr "It-tip ta' Dolby Vision: 7, minn Ultra HD Blu-ray, għandu żewġ saffi; 5 u 8 għandhom wieħed."
+
+msgctxt "#66157"
+msgid "The darkest, average and brightest point of each scene, with which the picture is adapted to the TV."
+msgstr "L-iktar punt skur, il-medju u l-iktar wieħed qawwi ta' kull xena, li bihom l-istampa tiġi adattata għat-TV."
+
+msgctxt "#66158"
+msgid "Corrections that the colourist made by hand for screens less bright than that of the film."
+msgstr "Korrezzjonijiet li l-kolorista għamel bl-idejn għal skrins inqas qawwija minn dak tal-film."
+
+msgctxt "#66159"
+msgid "The instructions that come with each picture and say how to adapt it to the TV."
+msgstr "L-istruzzjonijiet li jiġu ma' kull stampa u jgħidu kif tiġi adattata għat-TV."
+
+msgctxt "#66160"
+msgid "Hades has fitted the brightness and colours of the film to what this TV can show."
+msgstr "Hades adatta d-dawl u l-kuluri tal-film għal dak li dan it-TV jista' juri."
+
+msgctxt "#66161"
+msgid "Passthrough: the sound goes out untouched and the receiver decodes it. PCM: Kodi has decoded it."
+msgstr "Passthrough: il-ħoss joħroġ mhux mittiefes u jiddekowdjah ir-riċevitur. PCM: iddekowdjah Kodi."
+
+msgctxt "#66162"
+msgid "Objects: sounds with their own place in the room. Bed: the sound of the fixed speakers."
+msgstr "Oġġetti: ħsejjes b'posthom fil-kamra. Bażi: il-ħoss tal-ispikers fissi."
+
+msgctxt "#66163"
+msgid "How loud the voices were recorded: it serves to make every film sound at a similar volume."
+msgstr "Kemm ġew irrekordjati qawwija l-ilħna: iservi biex il-films kollha jinstemgħu simili."
+
+msgctxt "#66164"
+msgid "How the picture travels through the cable: TMDS, up to 18 Gb/s; FRL, of HDMI 2.1, up to 48 Gb/s."
+msgstr "Kif l-istampa tgħaddi mill-kejbil: TMDS, sa 18 Gb/s; FRL, ta' HDMI 2.1, sa 48 Gb/s."
+
+msgctxt "#66165"
+msgid "Bits for each colour: with more, skies and shadows are smooth, without steps."
+msgstr "Bits għal kull kulur: b'aktar, is-smewwiet u d-dellijiet huma lixxi, mingħajr taraġ."
+
+msgctxt "#66166"
+msgid "The TV follows the pace of the pictures. It is made for games; films do not need it."
+msgstr "It-TV isegwi r-ritmu tal-istampi. Magħmul għal-logħob; il-films m'għandhomx bżonnu."
+
+msgctxt "#66167"
+msgid "The time that the graphics card has left in each picture. If there is none, pictures are lost."
+msgstr "Il-ħin li jifdal lill-karta grafika f'kull stampa. Jekk ma jifdalx, jintilfu stampi."
+
+msgctxt "#66168"
+msgid "If the graphics card does not keep up, Hades draws more simply for a while so as not to lose pictures."
+msgstr "Jekk il-karta grafika ma tlaħħaqx, Hades ipinġi b'mod aktar sempliċi għal ftit biex ma jitilfux stampi."
+
+msgctxt "#66169"
+msgid "Video that has already arrived: what would still play if the connection stopped now."
+msgstr "Vidjow li diġà wasal: dak li jkompli jindaqq kieku l-konnessjoni tieqaf issa."

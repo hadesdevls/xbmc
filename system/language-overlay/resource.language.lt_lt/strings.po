@@ -2339,9 +2339,33 @@ msgctxt "#66105"
 msgid "The whole video has arrived"
 msgstr "Visas vaizdo įrašas gautas"
 
+msgctxt "#66106"
+msgid "Arriving now"
+msgstr "Ateina dabar"
+
+msgctxt "#66107"
+msgid "The video needs"
+msgstr "Vaizdo įrašui reikia"
+
+msgctxt "#66109"
+msgid "Fastest seen"
+msgstr "Greičiausiai iki šiol"
+
+msgctxt "#66110"
+msgid "Saved ahead"
+msgstr "Atsargoje"
+
+msgctxt "#66111"
+msgid "Least saved ahead"
+msgstr "Mažiausia atsarga"
+
 msgctxt "#66112"
 msgid "{0:s} at {1:s}"
 msgstr "{0:s} ties {1:s}"
+
+msgctxt "#66113"
+msgid "Ran out of data"
+msgstr "Pritrūko duomenų"
 
 msgctxt "#66115"
 msgid "{1:d} times, last at {0:s}"
@@ -2351,9 +2375,17 @@ msgctxt "#66116"
 msgid "Once, at {0:s}"
 msgstr "Kartą, ties {0:s}"
 
+msgctxt "#66117"
+msgid "Would run out in"
+msgstr "Baigtųsi po"
+
 msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Šis šaltinis nesako, kiek ateina"
+
+msgctxt "#66119"
+msgid "Since it began"
+msgstr "Nuo pradžios"
 
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
@@ -2395,6 +2427,10 @@ msgctxt "#66133"
 msgid "Bottom right"
 msgstr "Apačioje dešinėje"
 
+msgctxt "#66134"
+msgid "Hidden for this video: the graphics card needs its time for the picture"
+msgstr "Šiam vaizdo įrašui paslėpta: vaizdo plokštei reikia laiko vaizdui"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Bendrinti šį atkūrimą"
@@ -2402,6 +2438,10 @@ msgstr "Bendrinti šį atkūrimą"
 msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "Įrašyta į {0:s}"
+
+msgctxt "#66137"
+msgid "Without the title, its address or anything about you"
+msgstr "Be pavadinimo, jo adreso ir nieko apie jus"
 
 msgctxt "#66138"
 msgid "Show the player information of Hades first"
@@ -2411,10 +2451,106 @@ msgctxt "#66139"
 msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
 msgstr "Apvalkale, kuriame jos nėra, klavišas O atveria „Hades“ atkūrimo informaciją, o antras paspaudimas – apvalkalo. Kai išjungta, yra atvirkščiai."
 
+msgctxt "#66140"
+msgid "The connection brings less than this video needs"
+msgstr "Ryšys atneša mažiau, nei reikia šiam vaizdo įrašui"
+
+msgctxt "#66141"
+msgid "Choose a version of the video with a lower bitrate"
+msgstr "Pasirinkite vaizdo įrašo versiją su mažesne bitų sparta"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Įrašyta. Kas nepasikeičia iškart, galioja nuo kito vaizdo įrašo"
 
+msgctxt "#66143"
+msgid "Go through the rows: each one is explained here"
+msgstr "Eikite per eilutes: kiekviena paaiškinta čia"
+
 msgctxt "#66144"
 msgid "{0:d} lost"
 msgstr "{0:d} prarasta"
+
+msgctxt "#66145"
+msgid "Change it here"
+msgstr "Pakeisti čia"
+
+msgctxt "#66150"
+msgid "The part of the screen with picture, without the black bars."
+msgstr "Ekrano dalis su vaizdu, be juodų juostų."
+
+msgctxt "#66151"
+msgid "The screen on which the film was finished, in nits: its darkest and its brightest point."
+msgstr "Ekranas, kuriame užbaigtas filmas, nitais: jo tamsiausias ir ryškiausias taškas."
+
+msgctxt "#66152"
+msgid "MaxCLL: the brightest point of the film. MaxFALL: the average of its brightest picture."
+msgstr "MaxCLL: ryškiausias filmo taškas. MaxFALL: jo ryškiausio vaizdo vidurkis."
+
+msgctxt "#66153"
+msgid "BL is the base picture. FEL adds a second layer with real detail; that of MEL has nothing to add."
+msgstr "BL yra pagrindinis vaizdas. FEL prideda antrą sluoksnį su tikromis detalėmis; MEL sluoksnis neturi ko pridėti."
+
+msgctxt "#66154"
+msgid "How the TV must turn the signal into light: SDR, HDR10, HLG or Dolby Vision."
+msgstr "Kaip televizorius turi paversti signalą šviesa: SDR, HDR10, HLG ar Dolby Vision."
+
+msgctxt "#66155"
+msgid "Standard: the TV adapts the picture to its screen. Low-Latency: Hades does it before sending it."
+msgstr "Standard: televizorius pritaiko vaizdą savo ekranui. Low-Latency: tai daro „Hades“ prieš siųsdamas."
+
+msgctxt "#66156"
+msgid "The kind of Dolby Vision: 7, from Ultra HD Blu-ray, has two layers; 5 and 8 have one."
+msgstr "Dolby Vision rūšis: 7, iš Ultra HD Blu-ray, turi du sluoksnius; 5 ir 8 – vieną."
+
+msgctxt "#66157"
+msgid "The darkest, average and brightest point of each scene, with which the picture is adapted to the TV."
+msgstr "Tamsiausias, vidutinis ir ryškiausias kiekvienos scenos taškas; pagal juos vaizdas pritaikomas televizoriui."
+
+msgctxt "#66158"
+msgid "Corrections that the colourist made by hand for screens less bright than that of the film."
+msgstr "Pataisos, kurias koloristas atliko ranka mažiau ryškiems ekranams nei filmo."
+
+msgctxt "#66159"
+msgid "The instructions that come with each picture and say how to adapt it to the TV."
+msgstr "Nurodymai, kurie ateina su kiekvienu vaizdu ir sako, kaip jį pritaikyti televizoriui."
+
+msgctxt "#66160"
+msgid "Hades has fitted the brightness and colours of the film to what this TV can show."
+msgstr "„Hades“ pritaikė filmo ryškumą ir spalvas tam, ką gali parodyti šis televizorius."
+
+msgctxt "#66161"
+msgid "Passthrough: the sound goes out untouched and the receiver decodes it. PCM: Kodi has decoded it."
+msgstr "Passthrough: garsas išeina nepaliestas ir jį dekoduoja imtuvas. PCM: jį dekodavo „Kodi“."
+
+msgctxt "#66162"
+msgid "Objects: sounds with their own place in the room. Bed: the sound of the fixed speakers."
+msgstr "Objektai: garsai, turintys savo vietą kambaryje. Pagrindas: nejudančių garsiakalbių garsas."
+
+msgctxt "#66163"
+msgid "How loud the voices were recorded: it serves to make every film sound at a similar volume."
+msgstr "Kaip garsiai įrašyti balsai: dėl to visi filmai skamba panašiai garsiai."
+
+msgctxt "#66164"
+msgid "How the picture travels through the cable: TMDS, up to 18 Gb/s; FRL, of HDMI 2.1, up to 48 Gb/s."
+msgstr "Kaip vaizdas keliauja kabeliu: TMDS, iki 18 Gb/s; FRL, iš HDMI 2.1, iki 48 Gb/s."
+
+msgctxt "#66165"
+msgid "Bits for each colour: with more, skies and shadows are smooth, without steps."
+msgstr "Bitai kiekvienai spalvai: kai jų daugiau, dangus ir šešėliai tolygūs, be laiptelių."
+
+msgctxt "#66166"
+msgid "The TV follows the pace of the pictures. It is made for games; films do not need it."
+msgstr "Televizorius seka vaizdų tempą. Tai skirta žaidimams; filmams nereikia."
+
+msgctxt "#66167"
+msgid "The time that the graphics card has left in each picture. If there is none, pictures are lost."
+msgstr "Laikas, kuris lieka vaizdo plokštei su kiekvienu vaizdu. Jei nelieka, vaizdai prarandami."
+
+msgctxt "#66168"
+msgid "If the graphics card does not keep up, Hades draws more simply for a while so as not to lose pictures."
+msgstr "Jei vaizdo plokštė nespėja, „Hades“ kurį laiką piešia paprasčiau, kad vaizdai neprarastų."
+
+msgctxt "#66169"
+msgid "Video that has already arrived: what would still play if the connection stopped now."
+msgstr "Jau gautas vaizdas: kas dar būtų rodoma, jei ryšys dabar sustotų."

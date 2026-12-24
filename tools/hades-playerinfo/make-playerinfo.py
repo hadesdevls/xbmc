@@ -7,7 +7,7 @@
 #  See LICENSES/README.md for more information.
 #
 # Makes the player information of Hades (the pages that Estuary shows in its DialogPlayerProcessInfo.xml: overview,
-# video, Dolby Vision, audio and system, with the tabs that choose them) available to every skin, from Estuary's own files, so that there is one source:
+# video, Dolby Vision, audio, system and playback, with the tabs that choose them) available to every skin, from Estuary's own files, so that there is one source:
 #
 #   system/hades/HadesIncludes.xml          the variables and maps that those pages use, and their row includes,
 #                                           loaded after the includes of every skin (CSkinInfo::LoadIncludes(): a
@@ -194,6 +194,13 @@ def expand_includes(e):
     out = []
     for c in list(e):
         if c.tag == "include":
+            # (a part that the caller of a row takes or leaves by a parameter: CGUIIncludes leaves out an include whose
+            # condition is false. Any other condition is for Kodi to evaluate, and no page has one)
+            taken = (c.get("condition") or "true").strip()
+            if taken not in ("true", "false"):
+                fail("the condition %r of an include is not one that can be known here" % taken)
+            if taken == "false":
+                continue
             name = c.get("content") or (c.text or "").strip()
             for x in expand(name, params_of(c)):
                 expand_includes(x)
@@ -289,8 +296,8 @@ for page in list(panel):
 for b in list(tabs[0]):
     if b.tag == "control" and b.get("id") == "5551":
         tabs[0].remove(b)
-if [b.get("id") for b in tabs[0] if b.tag == "control"] != ["5556", "5557", "5555", "5558", "5559"]:
-    fail("the tabs of the pages are not the five of Estuary's panel")
+if [b.get("id") for b in tabs[0] if b.tag == "control"] != ["5556", "5557", "5555", "5558", "5559", "5554"]:
+    fail("the tabs of the pages are not the six of Estuary's panel")
 
 window = ET.Element("window")
 ET.SubElement(window, "depth").text = CONSTANTS.get("DepthOSD", "0.40")
@@ -299,7 +306,11 @@ dc.text = "5556"
 for a in dialog_src.findall("animation"):
     window.append(copy.deepcopy(a))
 ET.SubElement(window, "onload").text = "SetProperty(%s,5556,Home)" % PAGE_PROPERTY[1]
-ET.SubElement(window, "onunload").text = "ClearProperty(%s,Home)" % PAGE_PROPERTY[1]
+# (opened on the page of the playback: ActivateWindow(hadesplayerinfo,playback))
+ET.SubElement(window, "onload", {"condition": "String.IsEqual(Window(Home).Property(hades.info.open),playback)"}).text = \
+    "SetFocus(5554)"
+for name in (PAGE_PROPERTY[1], "HadesPanelTerm", "hades.info.open"):
+    ET.SubElement(window, "onunload").text = "ClearProperty(%s,Home)" % name
 out_controls = ET.SubElement(window, "controls")
 out_controls.append(panel)
 expand_includes(out_controls)
@@ -407,7 +418,10 @@ outputs["README.txt"] = (
     "unmodified, with where they come from and their licences (upscalers/SOURCES.md).\n"
     "\n"
     "The folder scopes is not made by the script either: the window of the video analyser of Hades\n"
-    "(CGUIDialogHadesScopes) for every skin, written for Hades: Copyright (C) 2026 Hades, GPL-2.0-or-later.\n")
+    "(CGUIDialogHadesScopes) for every skin, written for Hades: Copyright (C) 2026 Hades, GPL-2.0-or-later.\n"
+    "\n"
+    "Neither is the folder overlays: the windows that go over the video in every skin (CGUIDialogHadesOverlay,\n"
+    "CGUIDialogHadesMiniInfo), written for Hades under the same licence.\n")
 
 check = "--check" in sys.argv
 stale = []
@@ -425,8 +439,9 @@ for name, data in outputs.items():
             with open(path, "wb" if mode == "rb" else "w", **({} if mode == "rb" else {"encoding": "utf-8"})) as f:
                 f.write(data)
 # (folders of system/hades that another part of Hades puts there, which the script leaves alone: the mpv shaders of
-# the upscalers, tools/dvbridge/dvbridge_upscale.c; the window of the video analyser, CGUIDialogHadesScopes)
-OTHERS = {"upscalers", "scopes"}
+# the upscalers, tools/dvbridge/dvbridge_upscale.c; the window of the video analyser, CGUIDialogHadesScopes; the ones
+# that go over the video, CGUIDialogHadesOverlay and CGUIDialogHadesMiniInfo)
+OTHERS = {"upscalers", "scopes", "overlays"}
 extra = sorted(set(os.listdir(OUT)) - set(outputs) - OTHERS) if os.path.isdir(OUT) else []
 print("make-playerinfo: %d variables, %d maps, %d includes, %d textures; %s" % (
     len(used_vars), len(maps_out), len(INCLUDES), len(TEXTURES),

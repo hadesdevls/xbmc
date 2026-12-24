@@ -17283,9 +17283,33 @@ msgctxt "#66105"
 msgid "The whole video has arrived"
 msgstr "మొత్తం వీడియో వచ్చేసింది"
 
+msgctxt "#66106"
+msgid "Arriving now"
+msgstr "ఇప్పుడు వస్తోంది"
+
+msgctxt "#66107"
+msgid "The video needs"
+msgstr "వీడియోకు కావలసినది"
+
+msgctxt "#66109"
+msgid "Fastest seen"
+msgstr "అత్యధిక వేగం"
+
+msgctxt "#66110"
+msgid "Saved ahead"
+msgstr "ముందస్తు నిల్వ"
+
+msgctxt "#66111"
+msgid "Least saved ahead"
+msgstr "అతి తక్కువ నిల్వ"
+
 msgctxt "#66112"
 msgid "{0:s} at {1:s}"
 msgstr "{0:s}, {1:s} వద్ద"
+
+msgctxt "#66113"
+msgid "Ran out of data"
+msgstr "డేటా అయిపోయింది"
 
 msgctxt "#66115"
 msgid "{1:d} times, last at {0:s}"
@@ -17295,9 +17319,17 @@ msgctxt "#66116"
 msgid "Once, at {0:s}"
 msgstr "ఒకసారి, {0:s} వద్ద"
 
+msgctxt "#66117"
+msgid "Would run out in"
+msgstr "అయిపోయే సమయం"
+
 msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "ఎంత వస్తోందో ఈ మూలం చెప్పదు"
+
+msgctxt "#66119"
+msgid "Since it began"
+msgstr "మొదలైనప్పటి నుండి"
 
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
@@ -17339,6 +17371,10 @@ msgctxt "#66133"
 msgid "Bottom right"
 msgstr "కింద కుడి"
 
+msgctxt "#66134"
+msgid "Hidden for this video: the graphics card needs its time for the picture"
+msgstr "ఈ వీడియోకు దాచబడింది: గ్రాఫిక్స్ కార్డుకు చిత్రం కోసం సమయం కావాలి"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "ఈ ప్లేబ్యాక్‌ను పంచుకోండి"
@@ -17346,6 +17382,10 @@ msgstr "ఈ ప్లేబ్యాక్‌ను పంచుకోండి"
 msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "{0:s} లో సేవ్ అయింది"
+
+msgctxt "#66137"
+msgid "Without the title, its address or anything about you"
+msgstr "శీర్షిక, దాని చిరునామా, మీ గురించి ఏదీ లేకుండా"
 
 msgctxt "#66138"
 msgid "Show the player information of Hades first"
@@ -17355,10 +17395,106 @@ msgctxt "#66139"
 msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
 msgstr "అది లేని స్కిన్‌లో O కీ Hades ప్లేబ్యాక్ సమాచారాన్ని, రెండోసారి నొక్కితే స్కిన్ సమాచారాన్ని తెరుస్తుంది. ఆఫ్‌లో ఉంటే తారుమారు అవుతుంది."
 
+msgctxt "#66140"
+msgid "The connection brings less than this video needs"
+msgstr "ఈ వీడియోకు కావలసినదానికంటే కనెక్షన్ తక్కువ తెస్తోంది"
+
+msgctxt "#66141"
+msgid "Choose a version of the video with a lower bitrate"
+msgstr "తక్కువ బిట్‌రేట్ ఉన్న వీడియో వెర్షన్‌ను ఎంచుకోండి"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "సేవ్ అయింది. వెంటనే మారనివి తదుపరి వీడియో నుండి వర్తిస్తాయి"
 
+msgctxt "#66143"
+msgid "Go through the rows: each one is explained here"
+msgstr "వరుసల మధ్య కదలండి: ప్రతిదీ ఇక్కడ వివరించబడుతుంది"
+
 msgctxt "#66144"
 msgid "{0:d} lost"
 msgstr "{0:d} కోల్పోయాయి"
+
+msgctxt "#66145"
+msgid "Change it here"
+msgstr "ఇక్కడ మార్చండి"
+
+msgctxt "#66150"
+msgid "The part of the screen with picture, without the black bars."
+msgstr "నల్ల పట్టీలు లేకుండా, తెరలో చిత్రం ఉన్న భాగం."
+
+msgctxt "#66151"
+msgid "The screen on which the film was finished, in nits: its darkest and its brightest point."
+msgstr "సినిమాను పూర్తి చేసిన తెర, నిట్లలో: దాని అత్యంత చీకటి, అత్యంత ప్రకాశవంతమైన బిందువు."
+
+msgctxt "#66152"
+msgid "MaxCLL: the brightest point of the film. MaxFALL: the average of its brightest picture."
+msgstr "MaxCLL: సినిమాలో అత్యంత ప్రకాశవంతమైన బిందువు. MaxFALL: దాని అత్యంత ప్రకాశవంతమైన చిత్రపు సగటు."
+
+msgctxt "#66153"
+msgid "BL is the base picture. FEL adds a second layer with real detail; that of MEL has nothing to add."
+msgstr "BL ప్రాథమిక చిత్రం. FEL నిజమైన వివరాలతో రెండో పొరను జోడిస్తుంది; MEL పొరకు జోడించడానికి ఏమీ లేదు."
+
+msgctxt "#66154"
+msgid "How the TV must turn the signal into light: SDR, HDR10, HLG or Dolby Vision."
+msgstr "టీవీ సిగ్నల్‌ను కాంతిగా ఎలా మార్చాలి: SDR, HDR10, HLG లేదా Dolby Vision."
+
+msgctxt "#66155"
+msgid "Standard: the TV adapts the picture to its screen. Low-Latency: Hades does it before sending it."
+msgstr "Standard: టీవీ చిత్రాన్ని తన తెరకు తగ్గట్టు మారుస్తుంది. Low-Latency: పంపే ముందు Hades చేస్తుంది."
+
+msgctxt "#66156"
+msgid "The kind of Dolby Vision: 7, from Ultra HD Blu-ray, has two layers; 5 and 8 have one."
+msgstr "Dolby Vision రకం: Ultra HD Blu-ray లోని 7 కు రెండు పొరలు; 5, 8 కు ఒకటి."
+
+msgctxt "#66157"
+msgid "The darkest, average and brightest point of each scene, with which the picture is adapted to the TV."
+msgstr "ప్రతి సన్నివేశపు అత్యంత చీకటి, సగటు, అత్యంత ప్రకాశవంతమైన బిందువు; వీటితో చిత్రం టీవీకి సర్దుబాటు అవుతుంది."
+
+msgctxt "#66158"
+msgid "Corrections that the colourist made by hand for screens less bright than that of the film."
+msgstr "సినిమా తెరకంటే తక్కువ ప్రకాశం ఉన్న తెరల కోసం కలరిస్ట్ చేత్తో చేసిన సవరణలు."
+
+msgctxt "#66159"
+msgid "The instructions that come with each picture and say how to adapt it to the TV."
+msgstr "ప్రతి చిత్రంతో వచ్చి, దాన్ని టీవీకి ఎలా సర్దాలో చెప్పే సూచనలు."
+
+msgctxt "#66160"
+msgid "Hades has fitted the brightness and colours of the film to what this TV can show."
+msgstr "సినిమా ప్రకాశాన్ని, రంగులను ఈ టీవీ చూపగలిగినదానికి Hades సర్దింది."
+
+msgctxt "#66161"
+msgid "Passthrough: the sound goes out untouched and the receiver decodes it. PCM: Kodi has decoded it."
+msgstr "Passthrough: ధ్వని మారకుండా వెళ్తుంది, రిసీవర్ డీకోడ్ చేస్తుంది. PCM: Kodi డీకోడ్ చేసింది."
+
+msgctxt "#66162"
+msgid "Objects: sounds with their own place in the room. Bed: the sound of the fixed speakers."
+msgstr "ఆబ్జెక్టులు: గదిలో తమకంటూ చోటున్న ధ్వనులు. బెడ్: స్థిరమైన స్పీకర్ల ధ్వని."
+
+msgctxt "#66163"
+msgid "How loud the voices were recorded: it serves to make every film sound at a similar volume."
+msgstr "స్వరాలు ఎంత గట్టిగా రికార్డ్ అయ్యాయి: అన్ని సినిమాలు ఒకే స్థాయిలో వినిపించడానికి."
+
+msgctxt "#66164"
+msgid "How the picture travels through the cable: TMDS, up to 18 Gb/s; FRL, of HDMI 2.1, up to 48 Gb/s."
+msgstr "చిత్రం కేబుల్‌లో ఎలా వెళ్తుంది: TMDS, 18 Gb/s వరకు; HDMI 2.1 లోని FRL, 48 Gb/s వరకు."
+
+msgctxt "#66165"
+msgid "Bits for each colour: with more, skies and shadows are smooth, without steps."
+msgstr "ప్రతి రంగుకు బిట్లు: ఎక్కువైతే ఆకాశం, నీడలు మెట్లు లేకుండా మృదువుగా ఉంటాయి."
+
+msgctxt "#66166"
+msgid "The TV follows the pace of the pictures. It is made for games; films do not need it."
+msgstr "టీవీ చిత్రాల వేగాన్ని అనుసరిస్తుంది. ఇది ఆటల కోసం; సినిమాలకు అవసరం లేదు."
+
+msgctxt "#66167"
+msgid "The time that the graphics card has left in each picture. If there is none, pictures are lost."
+msgstr "ప్రతి చిత్రంలో గ్రాఫిక్స్ కార్డుకు మిగిలే సమయం. ఏమీ మిగలకపోతే చిత్రాలు కోల్పోతాయి."
+
+msgctxt "#66168"
+msgid "If the graphics card does not keep up, Hades draws more simply for a while so as not to lose pictures."
+msgstr "గ్రాఫిక్స్ కార్డు అందుకోలేకపోతే, చిత్రాలు కోల్పోకుండా Hades కాసేపు సరళంగా గీస్తుంది."
+
+msgctxt "#66169"
+msgid "Video that has already arrived: what would still play if the connection stopped now."
+msgstr "ఇప్పటికే వచ్చిన వీడియో: కనెక్షన్ ఇప్పుడు ఆగినా ఇంకా నడిచేది."

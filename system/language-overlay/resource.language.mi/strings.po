@@ -10139,9 +10139,33 @@ msgctxt "#66105"
 msgid "The whole video has arrived"
 msgstr "Kua tae katoa mai te ataata"
 
+msgctxt "#66106"
+msgid "Arriving now"
+msgstr "E tae mai ana ināianei"
+
+msgctxt "#66107"
+msgid "The video needs"
+msgstr "Te hiahia o te ataata"
+
+msgctxt "#66109"
+msgid "Fastest seen"
+msgstr "Te mea tere rawa"
+
+msgctxt "#66110"
+msgid "Saved ahead"
+msgstr "Kua penapena"
+
+msgctxt "#66111"
+msgid "Least saved ahead"
+msgstr "Te penapena iti rawa"
+
 msgctxt "#66112"
 msgid "{0:s} at {1:s}"
 msgstr "{0:s} i te {1:s}"
+
+msgctxt "#66113"
+msgid "Ran out of data"
+msgstr "Kua pau ngā raraunga"
 
 msgctxt "#66115"
 msgid "{1:d} times, last at {0:s}"
@@ -10151,9 +10175,17 @@ msgctxt "#66116"
 msgid "Once, at {0:s}"
 msgstr "Kotahi te wā, i te {0:s}"
 
+msgctxt "#66117"
+msgid "Would run out in"
+msgstr "Ka pau i roto i"
+
 msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Kāore tēnei puna e kī ana e hia ngā mea e tae mai ana"
+
+msgctxt "#66119"
+msgid "Since it began"
+msgstr "Mai i te tīmatanga"
 
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
@@ -10195,6 +10227,10 @@ msgctxt "#66133"
 msgid "Bottom right"
 msgstr "Raro matau"
 
+msgctxt "#66134"
+msgid "Hidden for this video: the graphics card needs its time for the picture"
+msgstr "Kua huna mō tēnei ataata: me whai wā te kāri whakairoiro mō te whakaahua"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Tohaina tēnei purei"
@@ -10202,6 +10238,10 @@ msgstr "Tohaina tēnei purei"
 msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "Kua tiakina ki {0:s}"
+
+msgctxt "#66137"
+msgid "Without the title, its address or anything about you"
+msgstr "Kāore te taitara, tōna wāhitau, tētahi mea rānei mōu"
 
 msgctxt "#66138"
 msgid "Show the player information of Hades first"
@@ -10211,10 +10251,106 @@ msgctxt "#66139"
 msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
 msgstr "I roto i te kiri kāore nei i a ia, ka huakina e te pātuhi O ngā mōhiohio purei a Hades, ā, mā te pēhi tuarua ko ā te kiri. Ina weto, ka huri kōaro."
 
+msgctxt "#66140"
+msgid "The connection brings less than this video needs"
+msgstr "He iti ake tā te hononga e kawe ana i tā tēnei ataata e hiahia ana"
+
+msgctxt "#66141"
+msgid "Choose a version of the video with a lower bitrate"
+msgstr "Kōwhiria he putanga o te ataata he iti iho te auau moka"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Kua tiakina. Ko ngā mea kāore e huri tonu ka whai mana i te ataata e whai ake ana"
 
+msgctxt "#66143"
+msgid "Go through the rows: each one is explained here"
+msgstr "Haere i ngā rārangi: ka whakamāramahia ia mea ki konei"
+
 msgctxt "#66144"
 msgid "{0:d} lost"
 msgstr "{0:d} kua ngaro"
+
+msgctxt "#66145"
+msgid "Change it here"
+msgstr "Hurihia ki konei"
+
+msgctxt "#66150"
+msgid "The part of the screen with picture, without the black bars."
+msgstr "Te wāhanga o te mata he whakaahua kei roto, kāore ngā tāhei pango."
+
+msgctxt "#66151"
+msgid "The screen on which the film was finished, in nits: its darkest and its brightest point."
+msgstr "Te mata i whakaotihia ai te kiriata, ki te nit: tōna pito pōuri rawa me tōna pito kanapa rawa."
+
+msgctxt "#66152"
+msgid "MaxCLL: the brightest point of the film. MaxFALL: the average of its brightest picture."
+msgstr "MaxCLL: te pito kanapa rawa o te kiriata. MaxFALL: te toharite o tōna whakaahua kanapa rawa."
+
+msgctxt "#66153"
+msgid "BL is the base picture. FEL adds a second layer with real detail; that of MEL has nothing to add."
+msgstr "Ko BL te whakaahua taketake. Ka tāpiri a FEL i te paparanga tuarua he taipitopito tūturu; kāore he mea hei tāpiri mā tā MEL."
+
+msgctxt "#66154"
+msgid "How the TV must turn the signal into light: SDR, HDR10, HLG or Dolby Vision."
+msgstr "Me pēhea te pouaka whakaata e huri ai i te tohu hei mārama: SDR, HDR10, HLG, Dolby Vision rānei."
+
+msgctxt "#66155"
+msgid "Standard: the TV adapts the picture to its screen. Low-Latency: Hades does it before sending it."
+msgstr "Standard: mā te pouaka whakaata te whakaahua e whakarite ki tōna mata. Low-Latency: mā Hades i mua i te tuku."
+
+msgctxt "#66156"
+msgid "The kind of Dolby Vision: 7, from Ultra HD Blu-ray, has two layers; 5 and 8 have one."
+msgstr "Te momo Dolby Vision: e rua ngā paparanga o te 7, nō Ultra HD Blu-ray; kotahi tō te 5 me te 8."
+
+msgctxt "#66157"
+msgid "The darkest, average and brightest point of each scene, with which the picture is adapted to the TV."
+msgstr "Te pito pōuri rawa, te toharite me te pito kanapa rawa o ia kapeka, hei whakarite i te whakaahua ki te pouaka whakaata."
+
+msgctxt "#66158"
+msgid "Corrections that the colourist made by hand for screens less bright than that of the film."
+msgstr "He whakatikatika nā te kaitae i mahi ā-ringa mō ngā mata iti iho te kanapa i tō te kiriata."
+
+msgctxt "#66159"
+msgid "The instructions that come with each picture and say how to adapt it to the TV."
+msgstr "Ngā tohutohu ka haere mai me ia whakaahua, e kī ana me pēhea te whakarite ki te pouaka whakaata."
+
+msgctxt "#66160"
+msgid "Hades has fitted the brightness and colours of the film to what this TV can show."
+msgstr "Kua whakaritea e Hades te kanapa me ngā tae o te kiriata ki tā tēnei pouaka whakaata e taea ai."
+
+msgctxt "#66161"
+msgid "Passthrough: the sound goes out untouched and the receiver decodes it. PCM: Kodi has decoded it."
+msgstr "Passthrough: ka puta te oro me te kore e pāngia, ā, mā te kaiwhiwhi e wetewaehere. PCM: nā Kodi i wetewaehere."
+
+msgctxt "#66162"
+msgid "Objects: sounds with their own place in the room. Bed: the sound of the fixed speakers."
+msgstr "Ngā ahanoa: he oro kei a rātou anō tō rātou wāhi i te rūma. Te papa: te oro o ngā tukuoro pūmau."
+
+msgctxt "#66163"
+msgid "How loud the voices were recorded: it serves to make every film sound at a similar volume."
+msgstr "Te kaha o ngā reo i te hopunga: kia ōrite ai te rōrahi o ngā kiriata katoa."
+
+msgctxt "#66164"
+msgid "How the picture travels through the cable: TMDS, up to 18 Gb/s; FRL, of HDMI 2.1, up to 48 Gb/s."
+msgstr "Te haere o te whakaahua mā te taura: TMDS, tae atu ki te 18 Gb/s; FRL, nō HDMI 2.1, tae atu ki te 48 Gb/s."
+
+msgctxt "#66165"
+msgid "Bits for each colour: with more, skies and shadows are smooth, without steps."
+msgstr "Ngā moka mō ia tae: ki te nui ake, ka mōhani te rangi me ngā atarangi, kāore he taumata."
+
+msgctxt "#66166"
+msgid "The TV follows the pace of the pictures. It is made for games; films do not need it."
+msgstr "Ka whai te pouaka whakaata i te tere o ngā whakaahua. I hangaia mō ngā kēmu; kāore ngā kiriata e hiahia."
+
+msgctxt "#66167"
+msgid "The time that the graphics card has left in each picture. If there is none, pictures are lost."
+msgstr "Te wā e toe ana ki te kāri whakairoiro i ia whakaahua. Ki te kore, ka ngaro ngā whakaahua."
+
+msgctxt "#66168"
+msgid "If the graphics card does not keep up, Hades draws more simply for a while so as not to lose pictures."
+msgstr "Ki te kore te kāri whakairoiro e tere, ka māmā ake te tuhi a Hades mō te wā poto kia kore ai e ngaro ngā whakaahua."
+
+msgctxt "#66169"
+msgid "Video that has already arrived: what would still play if the connection stopped now."
+msgstr "Ataata kua tae kē mai: te mea ka purei tonu mēnā ka mutu te hononga ināianei."

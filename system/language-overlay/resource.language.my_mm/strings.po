@@ -13767,9 +13767,33 @@ msgctxt "#66105"
 msgid "The whole video has arrived"
 msgstr "ဗီဒီယိုအားလုံး ရောက်ပြီ"
 
+msgctxt "#66106"
+msgid "Arriving now"
+msgstr "ယခုရောက်နေ"
+
+msgctxt "#66107"
+msgid "The video needs"
+msgstr "ဗီဒီယိုလိုအပ်ချက်"
+
+msgctxt "#66109"
+msgid "Fastest seen"
+msgstr "အမြန်ဆုံး"
+
+msgctxt "#66110"
+msgid "Saved ahead"
+msgstr "ကြိုသိမ်းထား"
+
+msgctxt "#66111"
+msgid "Least saved ahead"
+msgstr "အနည်းဆုံးသိမ်းထား"
+
 msgctxt "#66112"
 msgid "{0:s} at {1:s}"
 msgstr "{0:s}၊ {1:s} တွင်"
+
+msgctxt "#66113"
+msgid "Ran out of data"
+msgstr "ဒေတာကုန်သွား"
 
 msgctxt "#66115"
 msgid "{1:d} times, last at {0:s}"
@@ -13779,9 +13803,17 @@ msgctxt "#66116"
 msgid "Once, at {0:s}"
 msgstr "တစ်ကြိမ်၊ {0:s} တွင်"
 
+msgctxt "#66117"
+msgid "Would run out in"
+msgstr "ကုန်မည့်အချိန်"
+
 msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "ဤရင်းမြစ်က မည်မျှရောက်သည်ကို မပြောပါ"
+
+msgctxt "#66119"
+msgid "Since it began"
+msgstr "စတင်ချိန်မှစ၍"
 
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
@@ -13823,6 +13855,10 @@ msgctxt "#66133"
 msgid "Bottom right"
 msgstr "ညာဘက်အောက်"
 
+msgctxt "#66134"
+msgid "Hidden for this video: the graphics card needs its time for the picture"
+msgstr "ဤဗီဒီယိုအတွက် ဖျောက်ထားသည်: ဂရပ်ဖစ်ကတ်သည် ပုံအတွက် အချိန်လိုသည်"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "ဤဖွင့်ခြင်းကို မျှဝေရန်"
@@ -13830,6 +13866,10 @@ msgstr "ဤဖွင့်ခြင်းကို မျှဝေရန်"
 msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "{0:s} တွင် သိမ်းပြီး"
+
+msgctxt "#66137"
+msgid "Without the title, its address or anything about you"
+msgstr "ခေါင်းစဉ်၊ လိပ်စာ၊ သင့်အကြောင်း မပါဘဲ"
 
 msgctxt "#66138"
 msgid "Show the player information of Hades first"
@@ -13839,10 +13879,106 @@ msgctxt "#66139"
 msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
 msgstr "၎င်းမရှိသော စကင်တွင် O ခလုတ်က Hades ၏ ဖွင့်မှုအချက်အလက်ကို၊ ဒုတိယအကြိမ်နှိပ်လျှင် စကင်၏အချက်အလက်ကို ဖွင့်သည်။ ပိတ်ထားလျှင် ပြောင်းပြန်ဖြစ်သည်။"
 
+msgctxt "#66140"
+msgid "The connection brings less than this video needs"
+msgstr "ချိတ်ဆက်မှုက ဤဗီဒီယိုလိုသည်ထက် နည်းသည်"
+
+msgctxt "#66141"
+msgid "Choose a version of the video with a lower bitrate"
+msgstr "ဘစ်နှုန်းနိမ့်သော ဗီဒီယိုဗားရှင်းကို ရွေးပါ"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "သိမ်းပြီး။ ချက်ချင်းမပြောင်းသည်များ နောက်ဗီဒီယိုမှစ၍ သက်ရောက်မည်"
 
+msgctxt "#66143"
+msgid "Go through the rows: each one is explained here"
+msgstr "အတန်းများကို ရွှေ့ကြည့်ပါ: တစ်ခုစီကို ဤနေရာတွင် ရှင်းပြသည်"
+
 msgctxt "#66144"
 msgid "{0:d} lost"
 msgstr "{0:d} ဆုံးရှုံး"
+
+msgctxt "#66145"
+msgid "Change it here"
+msgstr "ဤနေရာတွင် ပြောင်းပါ"
+
+msgctxt "#66150"
+msgid "The part of the screen with picture, without the black bars."
+msgstr "အနက်ရောင်ဘားများမပါ၊ မျက်နှာပြင်၏ ပုံပါသောအပိုင်း။"
+
+msgctxt "#66151"
+msgid "The screen on which the film was finished, in nits: its darkest and its brightest point."
+msgstr "ရုပ်ရှင်ကို အပြီးသတ်ခဲ့သော မျက်နှာပြင်၊ nit ဖြင့်: အမှောင်ဆုံးနှင့် အလင်းဆုံးအမှတ်။"
+
+msgctxt "#66152"
+msgid "MaxCLL: the brightest point of the film. MaxFALL: the average of its brightest picture."
+msgstr "MaxCLL: ရုပ်ရှင်၏ အလင်းဆုံးအမှတ်။ MaxFALL: အလင်းဆုံးပုံ၏ ပျမ်းမျှ။"
+
+msgctxt "#66153"
+msgid "BL is the base picture. FEL adds a second layer with real detail; that of MEL has nothing to add."
+msgstr "BL သည် အခြေခံပုံ။ FEL က အသေးစိတ်အစစ်ပါသော ဒုတိယလွှာကို ထပ်ထည့်သည်၊ MEL ၏လွှာတွင် ထည့်စရာမရှိပါ။"
+
+msgctxt "#66154"
+msgid "How the TV must turn the signal into light: SDR, HDR10, HLG or Dolby Vision."
+msgstr "တီဗီက အချက်ပြကို အလင်းသို့ ပြောင်းပုံ: SDR, HDR10, HLG သို့မဟုတ် Dolby Vision။"
+
+msgctxt "#66155"
+msgid "Standard: the TV adapts the picture to its screen. Low-Latency: Hades does it before sending it."
+msgstr "Standard: တီဗီက ပုံကို မိမိမျက်နှာပြင်နှင့် ညှိသည်။ Low-Latency: Hades က မပို့မီ ညှိသည်။"
+
+msgctxt "#66156"
+msgid "The kind of Dolby Vision: 7, from Ultra HD Blu-ray, has two layers; 5 and 8 have one."
+msgstr "Dolby Vision အမျိုးအစား: Ultra HD Blu-ray မှ 7 တွင် နှစ်လွှာ၊ 5 နှင့် 8 တွင် တစ်လွှာ။"
+
+msgctxt "#66157"
+msgid "The darkest, average and brightest point of each scene, with which the picture is adapted to the TV."
+msgstr "မြင်ကွင်းတစ်ခုစီ၏ အမှောင်ဆုံး၊ ပျမ်းမျှနှင့် အလင်းဆုံးအမှတ်၊ ၎င်းတို့ဖြင့် ပုံကို တီဗီနှင့် ညှိသည်။"
+
+msgctxt "#66158"
+msgid "Corrections that the colourist made by hand for screens less bright than that of the film."
+msgstr "ရုပ်ရှင်၏မျက်နှာပြင်ထက် မှိန်သော မျက်နှာပြင်များအတွက် အရောင်ပညာရှင်က လက်ဖြင့်ပြင်ဆင်ချက်များ။"
+
+msgctxt "#66159"
+msgid "The instructions that come with each picture and say how to adapt it to the TV."
+msgstr "ပုံတစ်ပုံစီနှင့်အတူပါလာပြီး တီဗီနှင့် ညှိပုံကို ပြောသော ညွှန်ကြားချက်များ။"
+
+msgctxt "#66160"
+msgid "Hades has fitted the brightness and colours of the film to what this TV can show."
+msgstr "Hades က ရုပ်ရှင်၏ အလင်းနှင့်အရောင်များကို ဤတီဗီ ပြနိုင်သည်နှင့် ညှိပေးထားသည်။"
+
+msgctxt "#66161"
+msgid "Passthrough: the sound goes out untouched and the receiver decodes it. PCM: Kodi has decoded it."
+msgstr "Passthrough: အသံ မပြောင်းဘဲထွက်ပြီး ရီစီဗာက ဖြေသည်။ PCM: Kodi က ဖြေပြီး။"
+
+msgctxt "#66162"
+msgid "Objects: sounds with their own place in the room. Bed: the sound of the fixed speakers."
+msgstr "အရာဝတ္ထုများ: အခန်းတွင်း ကိုယ်ပိုင်နေရာရှိသော အသံများ။ အခြေခံ: ပုံသေစပီကာများ၏ အသံ။"
+
+msgctxt "#66163"
+msgid "How loud the voices were recorded: it serves to make every film sound at a similar volume."
+msgstr "အသံများကို မည်မျှကျယ်စွာ ဖမ်းခဲ့သည်: ရုပ်ရှင်တိုင်း တူညီသောအကျယ်ဖြင့် ကြားစေရန်။"
+
+msgctxt "#66164"
+msgid "How the picture travels through the cable: TMDS, up to 18 Gb/s; FRL, of HDMI 2.1, up to 48 Gb/s."
+msgstr "ပုံသည် ကြိုးမှဖြတ်သွားပုံ: TMDS, 18 Gb/s အထိ; HDMI 2.1 ၏ FRL, 48 Gb/s အထိ။"
+
+msgctxt "#66165"
+msgid "Bits for each colour: with more, skies and shadows are smooth, without steps."
+msgstr "အရောင်တစ်ခုစီ၏ ဘစ်: များလျှင် ကောင်းကင်နှင့်အရိပ်များ အဆင့်မထင်ဘဲ ချောမွေ့သည်။"
+
+msgctxt "#66166"
+msgid "The TV follows the pace of the pictures. It is made for games; films do not need it."
+msgstr "တီဗီက ပုံများ၏အရှိန်ကို လိုက်သည်။ ဂိမ်းများအတွက်ဖြစ်ပြီး ရုပ်ရှင်များ မလိုပါ။"
+
+msgctxt "#66167"
+msgid "The time that the graphics card has left in each picture. If there is none, pictures are lost."
+msgstr "ပုံတစ်ပုံစီတွင် ဂရပ်ဖစ်ကတ်၌ ကျန်သောအချိန်။ မကျန်လျှင် ပုံများ ဆုံးရှုံးသည်။"
+
+msgctxt "#66168"
+msgid "If the graphics card does not keep up, Hades draws more simply for a while so as not to lose pictures."
+msgstr "ဂရပ်ဖစ်ကတ် မမီလျှင် ပုံများမဆုံးရှုံးစေရန် Hades က ခဏ ပိုရိုးရှင်းစွာ ဆွဲသည်။"
+
+msgctxt "#66169"
+msgid "Video that has already arrived: what would still play if the connection stopped now."
+msgstr "ရောက်ပြီးသား ဗီဒီယို: ချိတ်ဆက်မှု ယခုရပ်လျှင်ပင် ဆက်ဖွင့်နိုင်မည့်အပိုင်း။"

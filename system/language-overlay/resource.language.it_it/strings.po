@@ -287,9 +287,33 @@ msgctxt "#66105"
 msgid "The whole video has arrived"
 msgstr "Il video è arrivato per intero"
 
+msgctxt "#66106"
+msgid "Arriving now"
+msgstr "Arriva ora"
+
+msgctxt "#66107"
+msgid "The video needs"
+msgstr "Il video richiede"
+
+msgctxt "#66109"
+msgid "Fastest seen"
+msgstr "Il più veloce visto"
+
+msgctxt "#66110"
+msgid "Saved ahead"
+msgstr "Scorta"
+
+msgctxt "#66111"
+msgid "Least saved ahead"
+msgstr "Scorta minima"
+
 msgctxt "#66112"
 msgid "{0:s} at {1:s}"
 msgstr "{0:s} a {1:s}"
+
+msgctxt "#66113"
+msgid "Ran out of data"
+msgstr "Rimasto senza dati"
 
 msgctxt "#66115"
 msgid "{1:d} times, last at {0:s}"
@@ -299,9 +323,17 @@ msgctxt "#66116"
 msgid "Once, at {0:s}"
 msgstr "Una volta, a {0:s}"
 
+msgctxt "#66117"
+msgid "Would run out in"
+msgstr "Finirebbe tra"
+
 msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Questa sorgente non dice quanto arriva"
+
+msgctxt "#66119"
+msgid "Since it began"
+msgstr "Dall'inizio"
 
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
@@ -343,6 +375,10 @@ msgctxt "#66133"
 msgid "Bottom right"
 msgstr "In basso a destra"
 
+msgctxt "#66134"
+msgid "Hidden for this video: the graphics card needs its time for the picture"
+msgstr "Nascosta per questo video: la scheda grafica ha bisogno del suo tempo per l'immagine"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Condividi questa riproduzione"
@@ -350,6 +386,10 @@ msgstr "Condividi questa riproduzione"
 msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "Salvato in {0:s}"
+
+msgctxt "#66137"
+msgid "Without the title, its address or anything about you"
+msgstr "Senza il titolo, il suo indirizzo né nulla su di te"
 
 msgctxt "#66138"
 msgid "Show the player information of Hades first"
@@ -359,10 +399,106 @@ msgctxt "#66139"
 msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
 msgstr "In una skin che non le ha, il tasto O apre le informazioni di riproduzione di Hades e una seconda pressione quelle della skin. Se disattivato, è il contrario."
 
+msgctxt "#66140"
+msgid "The connection brings less than this video needs"
+msgstr "La connessione porta meno di quanto richiede questo video"
+
+msgctxt "#66141"
+msgid "Choose a version of the video with a lower bitrate"
+msgstr "Scegli una versione del video con un bitrate più basso"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Salvato. Ciò che non cambia subito vale dal prossimo video"
 
+msgctxt "#66143"
+msgid "Go through the rows: each one is explained here"
+msgstr "Scorri le righe: ognuna è spiegata qui"
+
 msgctxt "#66144"
 msgid "{0:d} lost"
 msgstr "{0:d} perse"
+
+msgctxt "#66145"
+msgid "Change it here"
+msgstr "Cambia qui"
+
+msgctxt "#66150"
+msgid "The part of the screen with picture, without the black bars."
+msgstr "La parte dello schermo con l'immagine, senza le bande nere."
+
+msgctxt "#66151"
+msgid "The screen on which the film was finished, in nits: its darkest and its brightest point."
+msgstr "Lo schermo su cui è stato completato il film, in nit: il punto più scuro e quello più luminoso."
+
+msgctxt "#66152"
+msgid "MaxCLL: the brightest point of the film. MaxFALL: the average of its brightest picture."
+msgstr "MaxCLL: il punto più luminoso del film. MaxFALL: la media della sua immagine più luminosa."
+
+msgctxt "#66153"
+msgid "BL is the base picture. FEL adds a second layer with real detail; that of MEL has nothing to add."
+msgstr "BL è l'immagine di base. FEL aggiunge un secondo livello con dettaglio reale; quello di MEL non ha nulla da aggiungere."
+
+msgctxt "#66154"
+msgid "How the TV must turn the signal into light: SDR, HDR10, HLG or Dolby Vision."
+msgstr "Come il TV deve trasformare il segnale in luce: SDR, HDR10, HLG o Dolby Vision."
+
+msgctxt "#66155"
+msgid "Standard: the TV adapts the picture to its screen. Low-Latency: Hades does it before sending it."
+msgstr "Standard: il TV adatta l'immagine al suo schermo. Low-Latency: lo fa Hades prima di inviarla."
+
+msgctxt "#66156"
+msgid "The kind of Dolby Vision: 7, from Ultra HD Blu-ray, has two layers; 5 and 8 have one."
+msgstr "Il tipo di Dolby Vision: il 7, degli Ultra HD Blu-ray, ha due livelli; il 5 e l'8 ne hanno uno."
+
+msgctxt "#66157"
+msgid "The darkest, average and brightest point of each scene, with which the picture is adapted to the TV."
+msgstr "Il punto più scuro, quello medio e quello più luminoso di ogni scena, con cui l'immagine si adatta al TV."
+
+msgctxt "#66158"
+msgid "Corrections that the colourist made by hand for screens less bright than that of the film."
+msgstr "Correzioni fatte a mano dal colorist per schermi meno luminosi di quello del film."
+
+msgctxt "#66159"
+msgid "The instructions that come with each picture and say how to adapt it to the TV."
+msgstr "Le istruzioni che accompagnano ogni immagine e dicono come adattarla al TV."
+
+msgctxt "#66160"
+msgid "Hades has fitted the brightness and colours of the film to what this TV can show."
+msgstr "Hades ha adattato la luminosità e i colori del film a ciò che questo TV può mostrare."
+
+msgctxt "#66161"
+msgid "Passthrough: the sound goes out untouched and the receiver decodes it. PCM: Kodi has decoded it."
+msgstr "Passthrough: l'audio esce intatto e lo decodifica il ricevitore. PCM: lo ha decodificato Kodi."
+
+msgctxt "#66162"
+msgid "Objects: sounds with their own place in the room. Bed: the sound of the fixed speakers."
+msgstr "Oggetti: suoni con un proprio posto nella stanza. Letto: il suono dei diffusori fissi."
+
+msgctxt "#66163"
+msgid "How loud the voices were recorded: it serves to make every film sound at a similar volume."
+msgstr "A che volume sono state registrate le voci: serve perché tutti i film suonino simili."
+
+msgctxt "#66164"
+msgid "How the picture travels through the cable: TMDS, up to 18 Gb/s; FRL, of HDMI 2.1, up to 48 Gb/s."
+msgstr "Come viaggia l'immagine nel cavo: TMDS, fino a 18 Gb/s; FRL, di HDMI 2.1, fino a 48 Gb/s."
+
+msgctxt "#66165"
+msgid "Bits for each colour: with more, skies and shadows are smooth, without steps."
+msgstr "Bit di ogni colore: con più bit, cieli e ombre sono morbidi, senza gradini."
+
+msgctxt "#66166"
+msgid "The TV follows the pace of the pictures. It is made for games; films do not need it."
+msgstr "Il TV segue il ritmo delle immagini. È fatto per i giochi; i film non ne hanno bisogno."
+
+msgctxt "#66167"
+msgid "The time that the graphics card has left in each picture. If there is none, pictures are lost."
+msgstr "Il tempo che avanza alla scheda grafica in ogni immagine. Se non ne avanza, si perdono immagini."
+
+msgctxt "#66168"
+msgid "If the graphics card does not keep up, Hades draws more simply for a while so as not to lose pictures."
+msgstr "Se la scheda grafica non sta al passo, Hades disegna in modo più semplice per un po' per non perdere immagini."
+
+msgctxt "#66169"
+msgid "Video that has already arrived: what would still play if the connection stopped now."
+msgstr "Video già arrivato: ciò che si vedrebbe ancora se la connessione si fermasse ora."

@@ -287,9 +287,33 @@ msgctxt "#66105"
 msgid "The whole video has arrived"
 msgstr "A teljes videó megérkezett"
 
+msgctxt "#66106"
+msgid "Arriving now"
+msgstr "Most érkezik"
+
+msgctxt "#66107"
+msgid "The video needs"
+msgstr "A videó igénye"
+
+msgctxt "#66109"
+msgid "Fastest seen"
+msgstr "Leggyorsabb eddig"
+
+msgctxt "#66110"
+msgid "Saved ahead"
+msgstr "Tartalék"
+
+msgctxt "#66111"
+msgid "Least saved ahead"
+msgstr "Legkisebb tartalék"
+
 msgctxt "#66112"
 msgid "{0:s} at {1:s}"
 msgstr "{0:s} ennél: {1:s}"
+
+msgctxt "#66113"
+msgid "Ran out of data"
+msgstr "Elfogyott az adat"
 
 msgctxt "#66115"
 msgid "{1:d} times, last at {0:s}"
@@ -299,9 +323,17 @@ msgctxt "#66116"
 msgid "Once, at {0:s}"
 msgstr "Egyszer, ennél: {0:s}"
 
+msgctxt "#66117"
+msgid "Would run out in"
+msgstr "Elfogyna ennyi idő alatt"
+
 msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Ez a forrás nem közli, mennyi érkezik"
+
+msgctxt "#66119"
+msgid "Since it began"
+msgstr "A kezdet óta"
 
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
@@ -343,6 +375,10 @@ msgctxt "#66133"
 msgid "Bottom right"
 msgstr "Jobb alsó"
 
+msgctxt "#66134"
+msgid "Hidden for this video: the graphics card needs its time for the picture"
+msgstr "Ennél a videónál rejtve: a videokártyának kell az ideje a képhez"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Lejátszás megosztása"
@@ -350,6 +386,10 @@ msgstr "Lejátszás megosztása"
 msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "Mentve ide: {0:s}"
+
+msgctxt "#66137"
+msgid "Without the title, its address or anything about you"
+msgstr "A cím, annak elérhetősége és bármilyen rólad szóló adat nélkül"
 
 msgctxt "#66138"
 msgid "Show the player information of Hades first"
@@ -359,10 +399,106 @@ msgctxt "#66139"
 msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
 msgstr "Olyan felületen, amelyben nincs meg, az O billentyű a Hades lejátszási adatait nyitja meg, a második megnyomás pedig a felületét. Kikapcsolva fordítva van."
 
+msgctxt "#66140"
+msgid "The connection brings less than this video needs"
+msgstr "A kapcsolat kevesebbet hoz, mint amennyi ehhez a videóhoz kell"
+
+msgctxt "#66141"
+msgid "Choose a version of the video with a lower bitrate"
+msgstr "Válaszd a videó kisebb bitsebességű változatát"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Mentve. Ami nem változik azonnal, a következő videótól érvényes"
 
+msgctxt "#66143"
+msgid "Go through the rows: each one is explained here"
+msgstr "Menj végig a sorokon: itt mindegyik magyarázatot kap"
+
 msgctxt "#66144"
 msgid "{0:d} lost"
 msgstr "{0:d} elveszett"
+
+msgctxt "#66145"
+msgid "Change it here"
+msgstr "Módosítás itt"
+
+msgctxt "#66150"
+msgid "The part of the screen with picture, without the black bars."
+msgstr "A képernyő képet tartalmazó része, a fekete sávok nélkül."
+
+msgctxt "#66151"
+msgid "The screen on which the film was finished, in nits: its darkest and its brightest point."
+msgstr "A képernyő, amelyen a filmet befejezték, nitben: a legsötétebb és a legfényesebb pontja."
+
+msgctxt "#66152"
+msgid "MaxCLL: the brightest point of the film. MaxFALL: the average of its brightest picture."
+msgstr "MaxCLL: a film legfényesebb pontja. MaxFALL: a legfényesebb képének átlaga."
+
+msgctxt "#66153"
+msgid "BL is the base picture. FEL adds a second layer with real detail; that of MEL has nothing to add."
+msgstr "A BL az alapkép. A FEL valódi részletekkel teli második réteget ad hozzá; a MEL rétegének nincs mit hozzáadnia."
+
+msgctxt "#66154"
+msgid "How the TV must turn the signal into light: SDR, HDR10, HLG or Dolby Vision."
+msgstr "Hogyan alakítsa a tévé a jelet fénnyé: SDR, HDR10, HLG vagy Dolby Vision."
+
+msgctxt "#66155"
+msgid "Standard: the TV adapts the picture to its screen. Low-Latency: Hades does it before sending it."
+msgstr "Standard: a tévé igazítja a képet a kijelzőjéhez. Low-Latency: a Hades teszi ezt küldés előtt."
+
+msgctxt "#66156"
+msgid "The kind of Dolby Vision: 7, from Ultra HD Blu-ray, has two layers; 5 and 8 have one."
+msgstr "A Dolby Vision fajtája: a 7-es, Ultra HD Blu-rayről, kétrétegű; az 5-ös és a 8-as egyrétegű."
+
+msgctxt "#66157"
+msgid "The darkest, average and brightest point of each scene, with which the picture is adapted to the TV."
+msgstr "Minden jelenet legsötétebb, átlagos és legfényesebb pontja; ezekkel igazodik a kép a tévéhez."
+
+msgctxt "#66158"
+msgid "Corrections that the colourist made by hand for screens less bright than that of the film."
+msgstr "Javítások, amelyeket a colorist kézzel végzett a film kijelzőjénél kevésbé fényes kijelzőkhöz."
+
+msgctxt "#66159"
+msgid "The instructions that come with each picture and say how to adapt it to the TV."
+msgstr "Az utasítások, amelyek minden képpel jönnek, és megmondják, hogyan kell a tévéhez igazítani."
+
+msgctxt "#66160"
+msgid "Hades has fitted the brightness and colours of the film to what this TV can show."
+msgstr "A Hades a film fényerejét és színeit ahhoz igazította, amit ez a tévé meg tud mutatni."
+
+msgctxt "#66161"
+msgid "Passthrough: the sound goes out untouched and the receiver decodes it. PCM: Kodi has decoded it."
+msgstr "Passthrough: a hang érintetlenül megy ki, és az erősítő dekódolja. PCM: a Kodi dekódolta."
+
+msgctxt "#66162"
+msgid "Objects: sounds with their own place in the room. Bed: the sound of the fixed speakers."
+msgstr "Objektumok: hangok saját hellyel a szobában. Alap: a rögzített hangszórók hangja."
+
+msgctxt "#66163"
+msgid "How loud the voices were recorded: it serves to make every film sound at a similar volume."
+msgstr "Milyen hangosan vették fel a beszédet: ettől szól minden film hasonló hangerővel."
+
+msgctxt "#66164"
+msgid "How the picture travels through the cable: TMDS, up to 18 Gb/s; FRL, of HDMI 2.1, up to 48 Gb/s."
+msgstr "Hogyan jut át a kép a kábelen: TMDS, legfeljebb 18 Gb/s; FRL, HDMI 2.1, legfeljebb 48 Gb/s."
+
+msgctxt "#66165"
+msgid "Bits for each colour: with more, skies and shadows are smooth, without steps."
+msgstr "Bitek színenként: ha több van, az ég és az árnyékok simák, lépcsők nélkül."
+
+msgctxt "#66166"
+msgid "The TV follows the pace of the pictures. It is made for games; films do not need it."
+msgstr "A tévé követi a képek ütemét. Játékokhoz készült; a filmeknek nincs rá szükségük."
+
+msgctxt "#66167"
+msgid "The time that the graphics card has left in each picture. If there is none, pictures are lost."
+msgstr "Az idő, ami a videokártyának képenként megmarad. Ha nem marad, képek vesznek el."
+
+msgctxt "#66168"
+msgid "If the graphics card does not keep up, Hades draws more simply for a while so as not to lose pictures."
+msgstr "Ha a videokártya nem győzi, a Hades egy ideig egyszerűbben rajzol, hogy ne vesszenek el képek."
+
+msgctxt "#66169"
+msgid "Video that has already arrived: what would still play if the connection stopped now."
+msgstr "Már megérkezett videó: ami még lejátszódna, ha a kapcsolat most leállna."

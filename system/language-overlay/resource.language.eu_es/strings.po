@@ -3491,9 +3491,33 @@ msgctxt "#66105"
 msgid "The whole video has arrived"
 msgstr "Bideo osoa iritsi da"
 
+msgctxt "#66106"
+msgid "Arriving now"
+msgstr "Orain iristen"
+
+msgctxt "#66107"
+msgid "The video needs"
+msgstr "Bideoak behar du"
+
+msgctxt "#66109"
+msgid "Fastest seen"
+msgstr "Ikusitako azkarrena"
+
+msgctxt "#66110"
+msgid "Saved ahead"
+msgstr "Erreserban"
+
+msgctxt "#66111"
+msgid "Least saved ahead"
+msgstr "Erreserba txikiena"
+
 msgctxt "#66112"
 msgid "{0:s} at {1:s}"
 msgstr "{0:s}, {1:s} unean"
+
+msgctxt "#66113"
+msgid "Ran out of data"
+msgstr "Daturik gabe geratu da"
 
 msgctxt "#66115"
 msgid "{1:d} times, last at {0:s}"
@@ -3503,9 +3527,17 @@ msgctxt "#66116"
 msgid "Once, at {0:s}"
 msgstr "Behin, {0:s} unean"
 
+msgctxt "#66117"
+msgid "Would run out in"
+msgstr "Agortuko litzateke"
+
 msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Iturburu honek ez du esaten zenbat iristen den"
+
+msgctxt "#66119"
+msgid "Since it began"
+msgstr "Hasi zenetik"
 
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
@@ -3547,6 +3579,10 @@ msgctxt "#66133"
 msgid "Bottom right"
 msgstr "Behean eskuinean"
 
+msgctxt "#66134"
+msgid "Hidden for this video: the graphics card needs its time for the picture"
+msgstr "Ezkutuan bideo honetan: txartel grafikoak bere denbora behar du irudirako"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Partekatu erreprodukzio hau"
@@ -3554,6 +3590,10 @@ msgstr "Partekatu erreprodukzio hau"
 msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "Hemen gorde da: {0:s}"
+
+msgctxt "#66137"
+msgid "Without the title, its address or anything about you"
+msgstr "Izenbururik, helbiderik eta zuri buruzko ezer gabe"
 
 msgctxt "#66138"
 msgid "Show the player information of Hades first"
@@ -3563,10 +3603,106 @@ msgctxt "#66139"
 msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
 msgstr "Halakorik ez duen azal batean, O teklak Hadesen erreprodukzio-informazioa irekitzen du, eta bigarren sakatzeak azalarena. Itzalita dagoenean, alderantziz da."
 
+msgctxt "#66140"
+msgid "The connection brings less than this video needs"
+msgstr "Konexioak bideo honek behar duena baino gutxiago dakar"
+
+msgctxt "#66141"
+msgid "Choose a version of the video with a lower bitrate"
+msgstr "Aukeratu bit-tasa txikiagoko bideoaren bertsio bat"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Gordeta. Berehala aldatzen ez dena hurrengo bideotik aurrera aplikatzen da"
 
+msgctxt "#66143"
+msgid "Go through the rows: each one is explained here"
+msgstr "Joan errenkadaz errenkada: bakoitza hemen azaltzen da"
+
 msgctxt "#66144"
 msgid "{0:d} lost"
 msgstr "{0:d} galduta"
+
+msgctxt "#66145"
+msgid "Change it here"
+msgstr "Aldatu hemen"
+
+msgctxt "#66150"
+msgid "The part of the screen with picture, without the black bars."
+msgstr "Pantailaren irudia duen zatia, barra beltzik gabe."
+
+msgctxt "#66151"
+msgid "The screen on which the film was finished, in nits: its darkest and its brightest point."
+msgstr "Filma amaitu zeneko pantaila, nitetan: bere punturik ilunena eta argiena."
+
+msgctxt "#66152"
+msgid "MaxCLL: the brightest point of the film. MaxFALL: the average of its brightest picture."
+msgstr "MaxCLL: filmaren punturik argiena. MaxFALL: haren irudirik argienaren batezbestekoa."
+
+msgctxt "#66153"
+msgid "BL is the base picture. FEL adds a second layer with real detail; that of MEL has nothing to add."
+msgstr "BL oinarrizko irudia da. FELek benetako xehetasuna duen bigarren geruza bat gehitzen du; MELenak ez du zer gehiturik."
+
+msgctxt "#66154"
+msgid "How the TV must turn the signal into light: SDR, HDR10, HLG or Dolby Vision."
+msgstr "Telebistak seinalea argi nola bihurtu behar duen: SDR, HDR10, HLG edo Dolby Vision."
+
+msgctxt "#66155"
+msgid "Standard: the TV adapts the picture to its screen. Low-Latency: Hades does it before sending it."
+msgstr "Standard: telebistak irudia bere pantailara egokitzen du. Low-Latency: Hadesek egiten du bidali aurretik."
+
+msgctxt "#66156"
+msgid "The kind of Dolby Vision: 7, from Ultra HD Blu-ray, has two layers; 5 and 8 have one."
+msgstr "Dolby Vision mota: 7ak, Ultra HD Blu-raykoak, bi geruza ditu; 5ak eta 8ak, bat."
+
+msgctxt "#66157"
+msgid "The darkest, average and brightest point of each scene, with which the picture is adapted to the TV."
+msgstr "Eszena bakoitzaren punturik ilunena, batez bestekoa eta argiena; horiekin egokitzen da irudia telebistara."
+
+msgctxt "#66158"
+msgid "Corrections that the colourist made by hand for screens less bright than that of the film."
+msgstr "Koloristak eskuz egindako zuzenketak, filmarena baino distira gutxiagoko pantailetarako."
+
+msgctxt "#66159"
+msgid "The instructions that come with each picture and say how to adapt it to the TV."
+msgstr "Irudi bakoitzarekin datozen argibideak, telebistara nola egokitu esaten dutenak."
+
+msgctxt "#66160"
+msgid "Hades has fitted the brightness and colours of the film to what this TV can show."
+msgstr "Hadesek filmaren distira eta koloreak telebista honek erakuts dezakeenera egokitu ditu."
+
+msgctxt "#66161"
+msgid "Passthrough: the sound goes out untouched and the receiver decodes it. PCM: Kodi has decoded it."
+msgstr "Passthrough: soinua ukitu gabe ateratzen da eta hargailuak deskodetzen du. PCM: Kodik deskodetu du."
+
+msgctxt "#66162"
+msgid "Objects: sounds with their own place in the room. Bed: the sound of the fixed speakers."
+msgstr "Objektuak: gelan beren lekua duten soinuak. Oinarria: bozgorailu finkoen soinua."
+
+msgctxt "#66163"
+msgid "How loud the voices were recorded: it serves to make every film sound at a similar volume."
+msgstr "Ahotsak zer bolumenetan grabatu ziren: film guztiek antzera entzun daitezen balio du."
+
+msgctxt "#66164"
+msgid "How the picture travels through the cable: TMDS, up to 18 Gb/s; FRL, of HDMI 2.1, up to 48 Gb/s."
+msgstr "Irudia kablean zehar nola doan: TMDS, 18 Gb/s arte; FRL, HDMI 2.1ekoa, 48 Gb/s arte."
+
+msgctxt "#66165"
+msgid "Bits for each colour: with more, skies and shadows are smooth, without steps."
+msgstr "Kolore bakoitzaren bitak: gehiagorekin, zeruak eta itzalak leunak dira, mailarik gabe."
+
+msgctxt "#66166"
+msgid "The TV follows the pace of the pictures. It is made for games; films do not need it."
+msgstr "Telebistak irudien erritmoari jarraitzen dio. Jokoetarako egina da; filmek ez dute behar."
+
+msgctxt "#66167"
+msgid "The time that the graphics card has left in each picture. If there is none, pictures are lost."
+msgstr "Txartel grafikoari irudi bakoitzean geratzen zaion denbora. Geratzen ez bada, irudiak galtzen dira."
+
+msgctxt "#66168"
+msgid "If the graphics card does not keep up, Hades draws more simply for a while so as not to lose pictures."
+msgstr "Txartel grafikoa iristen ez bada, Hadesek modu errazagoan marrazten du pixka batean, irudirik ez galtzeko."
+
+msgctxt "#66169"
+msgid "Video that has already arrived: what would still play if the connection stopped now."
+msgstr "Dagoeneko iritsi den bideoa: konexioa orain geldituko balitz ikusten jarraituko litzatekeena."

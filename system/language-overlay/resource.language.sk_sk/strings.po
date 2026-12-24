@@ -1115,9 +1115,33 @@ msgctxt "#66105"
 msgid "The whole video has arrived"
 msgstr "Celé video už prišlo"
 
+msgctxt "#66106"
+msgid "Arriving now"
+msgstr "Práve prichádza"
+
+msgctxt "#66107"
+msgid "The video needs"
+msgstr "Video potrebuje"
+
+msgctxt "#66109"
+msgid "Fastest seen"
+msgstr "Najrýchlejšie"
+
+msgctxt "#66110"
+msgid "Saved ahead"
+msgstr "V zásobe"
+
+msgctxt "#66111"
+msgid "Least saved ahead"
+msgstr "Najmenšia zásoba"
+
 msgctxt "#66112"
 msgid "{0:s} at {1:s}"
 msgstr "{0:s} v {1:s}"
+
+msgctxt "#66113"
+msgid "Ran out of data"
+msgstr "Došli dáta"
 
 msgctxt "#66115"
 msgid "{1:d} times, last at {0:s}"
@@ -1127,9 +1151,17 @@ msgctxt "#66116"
 msgid "Once, at {0:s}"
 msgstr "Raz, v {0:s}"
 
+msgctxt "#66117"
+msgid "Would run out in"
+msgstr "Došlo by za"
+
 msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Tento zdroj nehovorí, koľko prichádza"
+
+msgctxt "#66119"
+msgid "Since it began"
+msgstr "Od začiatku"
 
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
@@ -1171,6 +1203,10 @@ msgctxt "#66133"
 msgid "Bottom right"
 msgstr "Vpravo dole"
 
+msgctxt "#66134"
+msgid "Hidden for this video: the graphics card needs its time for the picture"
+msgstr "Pri tomto videu skryté: grafická karta potrebuje svoj čas na obraz"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Zdieľať toto prehrávanie"
@@ -1178,6 +1214,10 @@ msgstr "Zdieľať toto prehrávanie"
 msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "Uložené do {0:s}"
+
+msgctxt "#66137"
+msgid "Without the title, its address or anything about you"
+msgstr "Bez názvu, jeho adresy a čohokoľvek o vás"
 
 msgctxt "#66138"
 msgid "Show the player information of Hades first"
@@ -1187,10 +1227,106 @@ msgctxt "#66139"
 msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
 msgstr "Vo vzhľade, ktorý ich nemá, kláves O otvorí informácie o prehrávaní z Hades a druhé stlačenie tie zo vzhľadu. Keď je vypnuté, je to naopak."
 
+msgctxt "#66140"
+msgid "The connection brings less than this video needs"
+msgstr "Pripojenie dodáva menej, než toto video potrebuje"
+
+msgctxt "#66141"
+msgid "Choose a version of the video with a lower bitrate"
+msgstr "Zvoľte verziu videa s nižším dátovým tokom"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Uložené. Čo sa nezmení hneď, platí od ďalšieho videa"
 
+msgctxt "#66143"
+msgid "Go through the rows: each one is explained here"
+msgstr "Prechádzajte riadky: každý je tu vysvetlený"
+
 msgctxt "#66144"
 msgid "{0:d} lost"
 msgstr "{0:d} stratených"
+
+msgctxt "#66145"
+msgid "Change it here"
+msgstr "Zmeniť tu"
+
+msgctxt "#66150"
+msgid "The part of the screen with picture, without the black bars."
+msgstr "Časť obrazovky s obrazom, bez čiernych pruhov."
+
+msgctxt "#66151"
+msgid "The screen on which the film was finished, in nits: its darkest and its brightest point."
+msgstr "Obrazovka, na ktorej bol film dokončený, v nitoch: jej najtmavší a najjasnejší bod."
+
+msgctxt "#66152"
+msgid "MaxCLL: the brightest point of the film. MaxFALL: the average of its brightest picture."
+msgstr "MaxCLL: najjasnejší bod filmu. MaxFALL: priemer jeho najjasnejšej snímky."
+
+msgctxt "#66153"
+msgid "BL is the base picture. FEL adds a second layer with real detail; that of MEL has nothing to add."
+msgstr "BL je základný obraz. FEL pridáva druhú vrstvu so skutočnými detailmi; vrstva MEL nemá čo pridať."
+
+msgctxt "#66154"
+msgid "How the TV must turn the signal into light: SDR, HDR10, HLG or Dolby Vision."
+msgstr "Ako má televízor premeniť signál na svetlo: SDR, HDR10, HLG alebo Dolby Vision."
+
+msgctxt "#66155"
+msgid "Standard: the TV adapts the picture to its screen. Low-Latency: Hades does it before sending it."
+msgstr "Standard: televízor prispôsobí obraz svojej obrazovke. Low-Latency: urobí to Hades pred odoslaním."
+
+msgctxt "#66156"
+msgid "The kind of Dolby Vision: 7, from Ultra HD Blu-ray, has two layers; 5 and 8 have one."
+msgstr "Druh Dolby Vision: 7, z Ultra HD Blu-ray, má dve vrstvy; 5 a 8 majú jednu."
+
+msgctxt "#66157"
+msgid "The darkest, average and brightest point of each scene, with which the picture is adapted to the TV."
+msgstr "Najtmavší, priemerný a najjasnejší bod každej scény, ktorými sa obraz prispôsobuje televízoru."
+
+msgctxt "#66158"
+msgid "Corrections that the colourist made by hand for screens less bright than that of the film."
+msgstr "Úpravy, ktoré kolorista urobil ručne pre obrazovky menej jasné než tá od filmu."
+
+msgctxt "#66159"
+msgid "The instructions that come with each picture and say how to adapt it to the TV."
+msgstr "Pokyny, ktoré prichádzajú s každou snímkou a hovoria, ako ju prispôsobiť televízoru."
+
+msgctxt "#66160"
+msgid "Hades has fitted the brightness and colours of the film to what this TV can show."
+msgstr "Hades prispôsobil jas a farby filmu tomu, čo tento televízor dokáže zobraziť."
+
+msgctxt "#66161"
+msgid "Passthrough: the sound goes out untouched and the receiver decodes it. PCM: Kodi has decoded it."
+msgstr "Passthrough: zvuk odchádza nedotknutý a dekóduje ho receiver. PCM: dekódoval ho Kodi."
+
+msgctxt "#66162"
+msgid "Objects: sounds with their own place in the room. Bed: the sound of the fixed speakers."
+msgstr "Objekty: zvuky s vlastným miestom v miestnosti. Základ: zvuk pevných reproduktorov."
+
+msgctxt "#66163"
+msgid "How loud the voices were recorded: it serves to make every film sound at a similar volume."
+msgstr "Ako hlasno boli nahrané hlasy: vďaka tomu znejú všetky filmy podobne hlasno."
+
+msgctxt "#66164"
+msgid "How the picture travels through the cable: TMDS, up to 18 Gb/s; FRL, of HDMI 2.1, up to 48 Gb/s."
+msgstr "Ako obraz putuje káblom: TMDS, až 18 Gb/s; FRL, z HDMI 2.1, až 48 Gb/s."
+
+msgctxt "#66165"
+msgid "Bits for each colour: with more, skies and shadows are smooth, without steps."
+msgstr "Bity na každú farbu: keď ich je viac, obloha a tiene sú plynulé, bez schodov."
+
+msgctxt "#66166"
+msgid "The TV follows the pace of the pictures. It is made for games; films do not need it."
+msgstr "Televízor sleduje tempo snímok. Je to pre hry; filmy to nepotrebujú."
+
+msgctxt "#66167"
+msgid "The time that the graphics card has left in each picture. If there is none, pictures are lost."
+msgstr "Čas, ktorý grafickej karte zostáva pri každej snímke. Keď nezostáva, snímky sa strácajú."
+
+msgctxt "#66168"
+msgid "If the graphics card does not keep up, Hades draws more simply for a while so as not to lose pictures."
+msgstr "Keď grafická karta nestíha, Hades chvíľu kreslí jednoduchšie, aby sa snímky nestrácali."
+
+msgctxt "#66169"
+msgid "Video that has already arrived: what would still play if the connection stopped now."
+msgstr "Video, ktoré už prišlo: čo by sa ešte prehralo, keby sa pripojenie teraz zastavilo."

@@ -287,9 +287,33 @@ msgctxt "#66105"
 msgid "The whole video has arrived"
 msgstr "Відео надійшло повністю"
 
+msgctxt "#66106"
+msgid "Arriving now"
+msgstr "Надходить зараз"
+
+msgctxt "#66107"
+msgid "The video needs"
+msgstr "Відео потребує"
+
+msgctxt "#66109"
+msgid "Fastest seen"
+msgstr "Найшвидше досі"
+
+msgctxt "#66110"
+msgid "Saved ahead"
+msgstr "У запасі"
+
+msgctxt "#66111"
+msgid "Least saved ahead"
+msgstr "Найменший запас"
+
 msgctxt "#66112"
 msgid "{0:s} at {1:s}"
 msgstr "{0:s} на {1:s}"
+
+msgctxt "#66113"
+msgid "Ran out of data"
+msgstr "Дані скінчилися"
 
 msgctxt "#66115"
 msgid "{1:d} times, last at {0:s}"
@@ -299,9 +323,17 @@ msgctxt "#66116"
 msgid "Once, at {0:s}"
 msgstr "Один раз, на {0:s}"
 
+msgctxt "#66117"
+msgid "Would run out in"
+msgstr "Скінчилося б за"
+
 msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Це джерело не повідомляє, скільки надходить"
+
+msgctxt "#66119"
+msgid "Since it began"
+msgstr "Від початку"
 
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
@@ -343,6 +375,10 @@ msgctxt "#66133"
 msgid "Bottom right"
 msgstr "Унизу праворуч"
 
+msgctxt "#66134"
+msgid "Hidden for this video: the graphics card needs its time for the picture"
+msgstr "Приховано для цього відео: відеокарті потрібен час на зображення"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Поділитися цим відтворенням"
@@ -350,6 +386,10 @@ msgstr "Поділитися цим відтворенням"
 msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "Збережено в {0:s}"
+
+msgctxt "#66137"
+msgid "Without the title, its address or anything about you"
+msgstr "Без назви, її адреси й будь-чого про вас"
 
 msgctxt "#66138"
 msgid "Show the player information of Hades first"
@@ -359,10 +399,106 @@ msgctxt "#66139"
 msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
 msgstr "В обкладинці, де їх немає, клавіша O відкриває відомості про відтворення Hades, а друге натискання — відомості обкладинки. Якщо вимкнено, навпаки."
 
+msgctxt "#66140"
+msgid "The connection brings less than this video needs"
+msgstr "З'єднання дає менше, ніж потребує це відео"
+
+msgctxt "#66141"
+msgid "Choose a version of the video with a lower bitrate"
+msgstr "Виберіть версію відео з нижчим бітрейтом"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Збережено. Що не зміниться одразу, діятиме з наступного відео"
 
+msgctxt "#66143"
+msgid "Go through the rows: each one is explained here"
+msgstr "Переходьте між рядками: кожен пояснено тут"
+
 msgctxt "#66144"
 msgid "{0:d} lost"
 msgstr "{0:d} втрачено"
+
+msgctxt "#66145"
+msgid "Change it here"
+msgstr "Змінити тут"
+
+msgctxt "#66150"
+msgid "The part of the screen with picture, without the black bars."
+msgstr "Частина екрана із зображенням, без чорних смуг."
+
+msgctxt "#66151"
+msgid "The screen on which the film was finished, in nits: its darkest and its brightest point."
+msgstr "Екран, на якому завершували фільм, у нітах: його найтемніша й найяскравіша точка."
+
+msgctxt "#66152"
+msgid "MaxCLL: the brightest point of the film. MaxFALL: the average of its brightest picture."
+msgstr "MaxCLL: найяскравіша точка фільму. MaxFALL: середня яскравість найяскравішого кадру."
+
+msgctxt "#66153"
+msgid "BL is the base picture. FEL adds a second layer with real detail; that of MEL has nothing to add."
+msgstr "BL — базове зображення. FEL додає другий шар зі справжніми деталями; шару MEL нема чого додати."
+
+msgctxt "#66154"
+msgid "How the TV must turn the signal into light: SDR, HDR10, HLG or Dolby Vision."
+msgstr "Як телевізор має перетворювати сигнал на світло: SDR, HDR10, HLG або Dolby Vision."
+
+msgctxt "#66155"
+msgid "Standard: the TV adapts the picture to its screen. Low-Latency: Hades does it before sending it."
+msgstr "Standard: телевізор пристосовує зображення до свого екрана. Low-Latency: Hades робить це до надсилання."
+
+msgctxt "#66156"
+msgid "The kind of Dolby Vision: 7, from Ultra HD Blu-ray, has two layers; 5 and 8 have one."
+msgstr "Вид Dolby Vision: 7, з Ultra HD Blu-ray, має два шари; 5 і 8 — один."
+
+msgctxt "#66157"
+msgid "The darkest, average and brightest point of each scene, with which the picture is adapted to the TV."
+msgstr "Найтемніша, середня й найяскравіша точка кожної сцени; за ними зображення пристосовується до телевізора."
+
+msgctxt "#66158"
+msgid "Corrections that the colourist made by hand for screens less bright than that of the film."
+msgstr "Поправки, які колорист зробив вручну для екранів, менш яскравих за екран фільму."
+
+msgctxt "#66159"
+msgid "The instructions that come with each picture and say how to adapt it to the TV."
+msgstr "Вказівки, що йдуть із кожним кадром і кажуть, як пристосувати його до телевізора."
+
+msgctxt "#66160"
+msgid "Hades has fitted the brightness and colours of the film to what this TV can show."
+msgstr "Hades пристосував яскравість і кольори фільму до того, що може показати цей телевізор."
+
+msgctxt "#66161"
+msgid "Passthrough: the sound goes out untouched and the receiver decodes it. PCM: Kodi has decoded it."
+msgstr "Passthrough: звук виходить недоторканим, його декодує ресивер. PCM: його декодував Kodi."
+
+msgctxt "#66162"
+msgid "Objects: sounds with their own place in the room. Bed: the sound of the fixed speakers."
+msgstr "Об'єкти: звуки зі своїм місцем у кімнаті. Основа: звук нерухомих колонок."
+
+msgctxt "#66163"
+msgid "How loud the voices were recorded: it serves to make every film sound at a similar volume."
+msgstr "Наскільки гучно записано голоси: завдяки цьому всі фільми звучать приблизно однаково."
+
+msgctxt "#66164"
+msgid "How the picture travels through the cable: TMDS, up to 18 Gb/s; FRL, of HDMI 2.1, up to 48 Gb/s."
+msgstr "Як зображення йде кабелем: TMDS, до 18 Гбіт/с; FRL, з HDMI 2.1, до 48 Гбіт/с."
+
+msgctxt "#66165"
+msgid "Bits for each colour: with more, skies and shadows are smooth, without steps."
+msgstr "Біти на кожен колір: що їх більше, то плавніші небо й тіні, без сходинок."
+
+msgctxt "#66166"
+msgid "The TV follows the pace of the pictures. It is made for games; films do not need it."
+msgstr "Телевізор іде за темпом кадрів. Це зроблено для ігор; фільмам не потрібно."
+
+msgctxt "#66167"
+msgid "The time that the graphics card has left in each picture. If there is none, pictures are lost."
+msgstr "Час, що лишається відеокарті на кожному кадрі. Якщо його немає, кадри втрачаються."
+
+msgctxt "#66168"
+msgid "If the graphics card does not keep up, Hades draws more simply for a while so as not to lose pictures."
+msgstr "Якщо відеокарта не встигає, Hades якийсь час малює простіше, щоб не втрачати кадрів."
+
+msgctxt "#66169"
+msgid "Video that has already arrived: what would still play if the connection stopped now."
+msgstr "Уже отримане відео: що йшло б далі, якби з'єднання зараз зупинилося."

@@ -11,7 +11,10 @@
 	<depth>0.40</depth>
 	<defaultcontrol always="true">5556</defaultcontrol>
 	<onload>SetProperty(HadesPlayerInfoPage,5556,Home)</onload>
+	<onload condition="String.IsEqual(Window(Home).Property(hades.info.open),playback)">SetFocus(5554)</onload>
 	<onunload>ClearProperty(HadesPlayerInfoPage,Home)</onunload>
+	<onunload>ClearProperty(HadesPanelTerm,Home)</onunload>
+	<onunload>ClearProperty(hades.info.open,Home)</onunload>
 	<controls>
 		<control type="group">
 			<left>80</left>
@@ -75,23 +78,39 @@
 			<control type="label">
 				<left>100</left>
 				<top>16</top>
-				<width>900</width>
+				<width>694</width>
 				<height>64</height>
 				<aligny>center</aligny>
 				<font>font37</font>
 				<textcolor>FFEEF1F6</textcolor>
+				<scroll>true</scroll>
 				<label>$VAR[HadesSumHeadVar]</label>
-				<visible>!String.IsEmpty(Window(Home).Property(hades.sum.state))</visible>
+				<visible>!String.IsEmpty(Window(Home).Property(hades.sum.state)) + [Control.IsVisible(5555) | Control.IsVisible(5551)]</visible>
 				<align>left</align>
 				<disabledcolor>40FFFFFF</disabledcolor>
 				<selectedcolor>FFFFB70F</selectedcolor>
-				<scroll estuary="false">true</scroll>
+				<scrollspeed>40</scrollspeed>
+			</control>
+			<control type="label">
+				<left>100</left>
+				<top>16</top>
+				<width>850</width>
+				<height>64</height>
+				<aligny>center</aligny>
+				<font>font37</font>
+				<textcolor>FFEEF1F6</textcolor>
+				<scroll>true</scroll>
+				<label>$VAR[HadesSumHeadVar]</label>
+				<visible>!String.IsEmpty(Window(Home).Property(hades.sum.state)) + !Control.IsVisible(5555) + !Control.IsVisible(5551)</visible>
+				<align>left</align>
+				<disabledcolor>40FFFFFF</disabledcolor>
+				<selectedcolor>FFFFB70F</selectedcolor>
 				<scrollspeed>40</scrollspeed>
 			</control>
 			<control type="label">
 				<left>44</left>
 				<top>16</top>
-				<width>956</width>
+				<width>736</width>
 				<height>64</height>
 				<aligny>center</aligny>
 				<font>font37</font>
@@ -145,11 +164,43 @@
 				<font>font10</font>
 				<textcolor>FFA9B6CC</textcolor>
 				<label>$VAR[HadesSumTodoVar]</label>
-				<visible>!String.IsEmpty(Window(Home).Property(hades.sum.todo))</visible>
+				<visible>!String.IsEmpty(Window(Home).Property(hades.sum.todo)) + String.IsEmpty(Window(Home).Property(hades.fix.name))</visible>
 				<align>left</align>
 				<disabledcolor>40FFFFFF</disabledcolor>
 				<selectedcolor>FFFFB70F</selectedcolor>
 				<scroll estuary="false">true</scroll>
+				<scrollspeed>40</scrollspeed>
+			</control>
+			<control type="label">
+				<left>100</left>
+				<top>104</top>
+				<width>1336</width>
+				<height>30</height>
+				<aligny>center</aligny>
+				<font>font10</font>
+				<textcolor>FFA9B6CC</textcolor>
+				<scroll>true</scroll>
+				<label>$VAR[HadesSumTodoVar]</label>
+				<visible>!String.IsEmpty(Window(Home).Property(hades.sum.todo)) + !String.IsEmpty(Window(Home).Property(hades.fix.name))</visible>
+				<align>left</align>
+				<disabledcolor>40FFFFFF</disabledcolor>
+				<selectedcolor>FFFFB70F</selectedcolor>
+				<scrollspeed>40</scrollspeed>
+			</control>
+			<control type="label">
+				<left>100</left>
+				<top>104</top>
+				<width>1336</width>
+				<height>30</height>
+				<aligny>center</aligny>
+				<font>font10</font>
+				<textcolor>FFA9B6CC</textcolor>
+				<scroll>true</scroll>
+				<label>$INFO[Window(Home).Property(hades.fix.name)]$INFO[Window(Home).Property(hades.fix.value),: ]</label>
+				<visible>String.IsEmpty(Window(Home).Property(hades.sum.todo)) + !String.IsEmpty(Window(Home).Property(hades.fix.name))</visible>
+				<align>left</align>
+				<disabledcolor>40FFFFFF</disabledcolor>
+				<selectedcolor>FFFFB70F</selectedcolor>
 				<scrollspeed>40</scrollspeed>
 			</control>
 			<control type="label">
@@ -162,7 +213,7 @@
 				<textcolor>FF8C93A1</textcolor>
 				<scroll>true</scroll>
 				<label>+ $INFO[Window(Home).Property(hades.sum.more)] $ADDON[skin.estuary 52737]$INFO[Window(Home).Property(hades.pic.reason),  ·  $ADDON[skin.estuary 52576]  ,]$INFO[Window(Home).Property(hades.pic.profile),  ·  ,]</label>
-				<visible>String.IsEmpty(Window(Home).Property(hades.sum.todo)) + String.IsEmpty(Window(Home).Property(hades.pic.changed)) + !String.IsEmpty(Window(Home).Property(hades.sum.more)) + !String.IsEqual(Window(Home).Property(hades.sum.more),0)</visible>
+				<visible>String.IsEmpty(Window(Home).Property(hades.sum.todo)) + String.IsEmpty(Window(Home).Property(hades.fix.name)) + String.IsEmpty(Window(Home).Property(hades.pic.changed)) + !String.IsEmpty(Window(Home).Property(hades.sum.more)) + !String.IsEqual(Window(Home).Property(hades.sum.more),0)</visible>
 				<align>left</align>
 				<disabledcolor>40FFFFFF</disabledcolor>
 				<selectedcolor>FFFFB70F</selectedcolor>
@@ -178,7 +229,7 @@
 				<textcolor>FFA9B6CC</textcolor>
 				<scroll>true</scroll>
 				<label>$ADDON[skin.estuary 52576]  $INFO[Window(Home).Property(hades.pic.reason)]$INFO[Window(Home).Property(hades.pic.profile),  ·  ,]</label>
-				<visible>String.IsEmpty(Window(Home).Property(hades.sum.todo)) + String.IsEmpty(Window(Home).Property(hades.pic.changed)) + [String.IsEmpty(Window(Home).Property(hades.sum.more)) | String.IsEqual(Window(Home).Property(hades.sum.more),0)] + !String.IsEmpty(Window(Home).Property(hades.pic.reason))</visible>
+				<visible>String.IsEmpty(Window(Home).Property(hades.sum.todo)) + String.IsEmpty(Window(Home).Property(hades.fix.name)) + String.IsEmpty(Window(Home).Property(hades.pic.changed)) + [String.IsEmpty(Window(Home).Property(hades.sum.more)) | String.IsEqual(Window(Home).Property(hades.sum.more),0)] + !String.IsEmpty(Window(Home).Property(hades.pic.reason))</visible>
 				<align>left</align>
 				<disabledcolor>40FFFFFF</disabledcolor>
 				<selectedcolor>FFFFB70F</selectedcolor>
@@ -194,11 +245,44 @@
 				<textcolor>FFFFDEB3</textcolor>
 				<scroll>true</scroll>
 				<label>$ADDON[skin.estuary 54448] $INFO[Window(Home).Property(hades.pic.changed)]$INFO[Window(Home).Property(hades.pic.reason),  ·  $ADDON[skin.estuary 52576]  ,]$INFO[Window(Home).Property(hades.pic.profile),  ·  ,]</label>
-				<visible>String.IsEmpty(Window(Home).Property(hades.sum.todo)) + !String.IsEmpty(Window(Home).Property(hades.pic.changed))</visible>
+				<visible>String.IsEmpty(Window(Home).Property(hades.sum.todo)) + String.IsEmpty(Window(Home).Property(hades.fix.name)) + !String.IsEmpty(Window(Home).Property(hades.pic.changed))</visible>
 				<align>left</align>
 				<disabledcolor>40FFFFFF</disabledcolor>
 				<selectedcolor>FFFFB70F</selectedcolor>
 				<scrollspeed>40</scrollspeed>
+			</control>
+			<control type="button" id="5564">
+				<left>1456</left>
+				<top>104</top>
+				<width>260</width>
+				<height>34</height>
+				<font>font10</font>
+				<textoffsetx>16</textoffsetx>
+				<align>center</align>
+				<aligny>center</aligny>
+				<textcolor>FFEEF1F6</textcolor>
+				<focusedcolor>FF0D0E12</focusedcolor>
+				<label>$LOCALIZE[66145]</label>
+				<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+				<texturenofocus colordiffuse="FF15181E">special://xbmc/system/hades/colors-white.png</texturenofocus>
+				<ondown condition="Control.IsVisible(5701)">5701</ondown>
+				<ondown condition="Control.IsVisible(5562)">5562</ondown>
+				<ondown condition="Control.IsVisible(5563)">5563</ondown>
+				<ondown condition="Control.IsVisible(5561) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701)">5561</ondown>
+				<ondown condition="!Control.IsVisible(5561) + Control.IsVisible(5600) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701)">5600</ondown>
+				<ondown condition="!Control.IsVisible(5561) + !Control.IsVisible(5600) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701)">Close</ondown>
+				<onclick>PlayerControl(HadesRemedy)</onclick>
+				<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
+				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5556)">5556</onup>
+				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5551)">5551</onup>
+				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5557)">5557</onup>
+				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5555)">5555</onup>
+				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5558)">5558</onup>
+				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5559)">5559</onup>
+				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5554)">5554</onup>
+				<visible>!String.IsEmpty(Window(Home).Property(hades.fix.name))</visible>
+				<disabledcolor>40FFFFFF</disabledcolor>
+				<pulseonselect>no</pulseonselect>
 			</control>
 			<control type="image">
 				<left>44</left>
@@ -472,7 +556,10 @@
 						<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
 						<aspectratio>stretch</aspectratio>
 					</control>
-					<control type="grouplist">
+					<control type="grouplist" id="5711">
+						<onup>5712</onup>
+						<onleft>0</onleft>
+						<onright>5712</onright>
 						<left>44</left>
 						<top>386</top>
 						<width>540</width>
@@ -521,6 +608,28 @@
 								<height>1</height>
 								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="button" id="5601">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>44</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 52760]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,area,Home)</onfocus>
+								<onup>5556</onup>
+								<ondown>5602</ondown>
+								<onleft>0</onleft>
+								<onright>5712</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
 							</control>
 						</control>
 						<control type="grouplist">
@@ -625,6 +734,28 @@
 								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 								<aspectratio>stretch</aspectratio>
 							</control>
+							<control type="button" id="5602">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>44</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 51836]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,mastering,Home)</onfocus>
+								<onup>5601</onup>
+								<ondown>5603</ondown>
+								<onleft>0</onleft>
+								<onright>5712</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
+							</control>
 						</control>
 						<control type="group">
 							<width>540</width>
@@ -667,6 +798,28 @@
 								<height>1</height>
 								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="button" id="5603">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>44</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 51833]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,mastering,Home)</onfocus>
+								<onup>5602</onup>
+								<ondown>5600</ondown>
+								<onleft>0</onleft>
+								<onright>5712</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
 							</control>
 						</control>
 						<control type="group">
@@ -757,7 +910,10 @@
 						</control>
 						<align>left</align>
 					</control>
-					<control type="grouplist">
+					<control type="grouplist" id="5712">
+						<onup>5713</onup>
+						<onleft>5711</onleft>
+						<onright>5713</onright>
 						<left>610</left>
 						<top>386</top>
 						<width>540</width>
@@ -898,6 +1054,28 @@
 								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 								<aspectratio>stretch</aspectratio>
 							</control>
+							<control type="button" id="5604">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>44</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 51660]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,layers,Home)</onfocus>
+								<onup>5556</onup>
+								<ondown>5605</ondown>
+								<onleft>5711</onleft>
+								<onright>5713</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
+							</control>
 						</control>
 						<control type="grouplist">
 							<width>540</width>
@@ -925,6 +1103,28 @@
 									<selectedcolor>FFFFB70F</selectedcolor>
 									<scroll estuary="false">true</scroll>
 									<scrollspeed>40</scrollspeed>
+								</control>
+								<control type="button" id="5605">
+									<left>0</left>
+									<top>0</top>
+									<width min="60" max="400">auto</width>
+									<height>44</height>
+									<font>font10</font>
+									<textoffsetx>8</textoffsetx>
+									<align>left</align>
+									<aligny>center</aligny>
+									<textcolor>00FFFFFF</textcolor>
+									<focusedcolor>FF0D0E12</focusedcolor>
+									<label>$ADDON[skin.estuary 52768]</label>
+									<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+									<texturenofocus />
+									<onfocus>SetProperty(HadesPanelTerm,rpu,Home)</onfocus>
+									<onup>5604</onup>
+									<ondown>5606</ondown>
+									<onleft>5711</onleft>
+									<onright>5713</onright>
+									<disabledcolor>40FFFFFF</disabledcolor>
+									<pulseonselect>no</pulseonselect>
 								</control>
 							</control>
 							<control type="textbox">
@@ -989,6 +1189,28 @@
 								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 								<aspectratio>stretch</aspectratio>
 							</control>
+							<control type="button" id="5606">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>44</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 52769]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,headroom,Home)</onfocus>
+								<onup>5605</onup>
+								<ondown>5600</ondown>
+								<onleft>5711</onleft>
+								<onright>5713</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
+							</control>
 						</control>
 						<control type="group">
 							<width>540</width>
@@ -1035,7 +1257,10 @@
 						</control>
 						<align>left</align>
 					</control>
-					<control type="grouplist">
+					<control type="grouplist" id="5713">
+						<onup>5714</onup>
+						<onleft>5712</onleft>
+						<onright>0</onright>
 						<left>1176</left>
 						<top>386</top>
 						<width>540</width>
@@ -1085,6 +1310,28 @@
 								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 								<aspectratio>stretch</aspectratio>
 							</control>
+							<control type="button" id="5607">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>44</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 52773]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,eotf,Home)</onfocus>
+								<onup>5556</onup>
+								<ondown>5608</ondown>
+								<onleft>5712</onleft>
+								<onright>0</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
+							</control>
 						</control>
 						<control type="group">
 							<width>540</width>
@@ -1127,6 +1374,28 @@
 								<height>1</height>
 								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="button" id="5608">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>44</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 52775]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,signalling,Home)</onfocus>
+								<onup>5607</onup>
+								<ondown>5609</ondown>
+								<onleft>5712</onleft>
+								<onright>0</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
 							</control>
 						</control>
 						<control type="group">
@@ -1171,6 +1440,28 @@
 								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 								<aspectratio>stretch</aspectratio>
 							</control>
+							<control type="button" id="5609">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>44</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 51833]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,mastering,Home)</onfocus>
+								<onup>5608</onup>
+								<ondown>5610</ondown>
+								<onleft>5712</onleft>
+								<onright>0</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
+							</control>
 						</control>
 						<control type="group">
 							<width>540</width>
@@ -1213,6 +1504,28 @@
 								<height>1</height>
 								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="button" id="5610">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>44</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>MaxCLL / MaxFALL</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,light,Home)</onfocus>
+								<onup>5609</onup>
+								<ondown>5611</ondown>
+								<onleft>5712</onleft>
+								<onright>0</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
 							</control>
 						</control>
 						<control type="group">
@@ -1347,6 +1660,28 @@
 								<height>1</height>
 								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="button" id="5611">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>44</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 52777]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,sent,Home)</onfocus>
+								<onup>5610</onup>
+								<ondown>5600</ondown>
+								<onleft>5712</onleft>
+								<onright>0</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
 							</control>
 						</control>
 						<align>left</align>
@@ -1614,7 +1949,10 @@
 						<texture colordiffuse="FFFFDEB3">special://xbmc/system/hades/buttons-roundbutton-fo.png</texture>
 						<aspectratio>stretch</aspectratio>
 					</control>
-					<control type="grouplist">
+					<control type="grouplist" id="5714">
+						<onup>5715</onup>
+						<onleft>0</onleft>
+						<onright>5715</onright>
 						<left>44</left>
 						<top>336</top>
 						<width>540</width>
@@ -1663,6 +2001,28 @@
 								<height>1</height>
 								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="button" id="5612">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>38</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 52760]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,area,Home)</onfocus>
+								<onup>5556</onup>
+								<ondown>5613</ondown>
+								<onleft>0</onleft>
+								<onright>5715</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
 							</control>
 						</control>
 						<control type="grouplist">
@@ -1767,6 +2127,28 @@
 								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 								<aspectratio>stretch</aspectratio>
 							</control>
+							<control type="button" id="5613">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>38</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 51836]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,mastering,Home)</onfocus>
+								<onup>5612</onup>
+								<ondown>5614</ondown>
+								<onleft>0</onleft>
+								<onright>5715</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
+							</control>
 						</control>
 						<control type="group">
 							<width>540</width>
@@ -1809,6 +2191,28 @@
 								<height>1</height>
 								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="button" id="5614">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>38</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 51833]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,mastering,Home)</onfocus>
+								<onup>5613</onup>
+								<ondown>5600</ondown>
+								<onleft>0</onleft>
+								<onright>5715</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
 							</control>
 						</control>
 						<control type="group">
@@ -1899,7 +2303,10 @@
 						</control>
 						<align>left</align>
 					</control>
-					<control type="grouplist">
+					<control type="grouplist" id="5715">
+						<onup>5716</onup>
+						<onleft>5714</onleft>
+						<onright>5716</onright>
 						<left>610</left>
 						<top>336</top>
 						<width>540</width>
@@ -2040,6 +2447,28 @@
 								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 								<aspectratio>stretch</aspectratio>
 							</control>
+							<control type="button" id="5615">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>38</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 51660]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,layers,Home)</onfocus>
+								<onup>5556</onup>
+								<ondown>5616</ondown>
+								<onleft>5714</onleft>
+								<onright>5716</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
+							</control>
 						</control>
 						<control type="grouplist">
 							<width>540</width>
@@ -2067,6 +2496,28 @@
 									<selectedcolor>FFFFB70F</selectedcolor>
 									<scroll estuary="false">true</scroll>
 									<scrollspeed>40</scrollspeed>
+								</control>
+								<control type="button" id="5616">
+									<left>0</left>
+									<top>0</top>
+									<width min="60" max="400">auto</width>
+									<height>38</height>
+									<font>font10</font>
+									<textoffsetx>8</textoffsetx>
+									<align>left</align>
+									<aligny>center</aligny>
+									<textcolor>00FFFFFF</textcolor>
+									<focusedcolor>FF0D0E12</focusedcolor>
+									<label>$ADDON[skin.estuary 52768]</label>
+									<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+									<texturenofocus />
+									<onfocus>SetProperty(HadesPanelTerm,rpu,Home)</onfocus>
+									<onup>5615</onup>
+									<ondown>5617</ondown>
+									<onleft>5714</onleft>
+									<onright>5716</onright>
+									<disabledcolor>40FFFFFF</disabledcolor>
+									<pulseonselect>no</pulseonselect>
 								</control>
 							</control>
 							<control type="textbox">
@@ -2115,6 +2566,28 @@
 									<selectedcolor>FFFFB70F</selectedcolor>
 									<scroll estuary="false">true</scroll>
 									<scrollspeed>40</scrollspeed>
+								</control>
+								<control type="button" id="5617">
+									<left>0</left>
+									<top>0</top>
+									<width min="60" max="400">auto</width>
+									<height>38</height>
+									<font>font10</font>
+									<textoffsetx>8</textoffsetx>
+									<align>left</align>
+									<aligny>center</aligny>
+									<textcolor>00FFFFFF</textcolor>
+									<focusedcolor>FF0D0E12</focusedcolor>
+									<label>$ADDON[skin.estuary 61889]</label>
+									<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+									<texturenofocus />
+									<onfocus>SetProperty(HadesPanelTerm,mapped,Home)</onfocus>
+									<onup>5616</onup>
+									<ondown>5618</ondown>
+									<onleft>5714</onleft>
+									<onright>5716</onright>
+									<disabledcolor>40FFFFFF</disabledcolor>
+									<pulseonselect>no</pulseonselect>
 								</control>
 							</control>
 							<control type="textbox">
@@ -2179,6 +2652,28 @@
 								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 								<aspectratio>stretch</aspectratio>
 							</control>
+							<control type="button" id="5618">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>38</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 52769]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,headroom,Home)</onfocus>
+								<onup>5617</onup>
+								<ondown>5600</ondown>
+								<onleft>5714</onleft>
+								<onright>5716</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
+							</control>
 						</control>
 						<control type="group">
 							<width>540</width>
@@ -2225,7 +2720,10 @@
 						</control>
 						<align>left</align>
 					</control>
-					<control type="grouplist">
+					<control type="grouplist" id="5716">
+						<onup>5556</onup>
+						<onleft>5715</onleft>
+						<onright>0</onright>
 						<left>1176</left>
 						<top>336</top>
 						<width>540</width>
@@ -2275,6 +2773,28 @@
 								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 								<aspectratio>stretch</aspectratio>
 							</control>
+							<control type="button" id="5619">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>38</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 52773]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,eotf,Home)</onfocus>
+								<onup>5556</onup>
+								<ondown>5620</ondown>
+								<onleft>5715</onleft>
+								<onright>0</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
+							</control>
 						</control>
 						<control type="group">
 							<width>540</width>
@@ -2317,6 +2837,28 @@
 								<height>1</height>
 								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="button" id="5620">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>38</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 52775]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,signalling,Home)</onfocus>
+								<onup>5619</onup>
+								<ondown>5621</ondown>
+								<onleft>5715</onleft>
+								<onright>0</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
 							</control>
 						</control>
 						<control type="group">
@@ -2361,6 +2903,28 @@
 								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 								<aspectratio>stretch</aspectratio>
 							</control>
+							<control type="button" id="5621">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>38</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 51833]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,mastering,Home)</onfocus>
+								<onup>5620</onup>
+								<ondown>5622</ondown>
+								<onleft>5715</onleft>
+								<onright>0</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
+							</control>
 						</control>
 						<control type="group">
 							<width>540</width>
@@ -2403,6 +2967,28 @@
 								<height>1</height>
 								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 								<aspectratio>stretch</aspectratio>
+							</control>
+							<control type="button" id="5622">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>38</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>MaxCLL / MaxFALL</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,light,Home)</onfocus>
+								<onup>5621</onup>
+								<ondown>5623</ondown>
+								<onleft>5715</onleft>
+								<onright>0</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
 							</control>
 						</control>
 						<control type="group">
@@ -2538,6 +3124,28 @@
 								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 								<aspectratio>stretch</aspectratio>
 							</control>
+							<control type="button" id="5623">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>38</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 52777]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,sent,Home)</onfocus>
+								<onup>5622</onup>
+								<ondown>5600</ondown>
+								<onleft>5715</onleft>
+								<onright>0</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
+							</control>
 						</control>
 						<align>left</align>
 					</control>
@@ -2545,7 +3153,10 @@
 			</control>
 			<control type="group">
 				<visible>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5557)</visible>
-				<control type="grouplist">
+				<control type="grouplist" id="5721">
+					<onup>5722</onup>
+					<onleft>0</onleft>
+					<onright>5722</onright>
 					<left>44</left>
 					<top>156</top>
 					<width>530</width>
@@ -2932,6 +3543,28 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
+						<control type="button" id="5624">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>32</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 52760]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,area,Home)</onfocus>
+							<onup>5557</onup>
+							<ondown>5625</ondown>
+							<onleft>0</onleft>
+							<onright>5722</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
 					</control>
 					<control type="grouplist">
 						<width>530</width>
@@ -3198,6 +3831,28 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
+						<control type="button" id="5625">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>32</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 51833]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,mastering,Home)</onfocus>
+							<onup>5624</onup>
+							<ondown>5626</ondown>
+							<onleft>0</onleft>
+							<onright>5722</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
 					</control>
 					<control type="group">
 						<width>530</width>
@@ -3258,6 +3913,28 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
+						<control type="button" id="5626">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>32</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 52764]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,light,Home)</onfocus>
+							<onup>5625</onup>
+							<ondown>5600</ondown>
+							<onleft>0</onleft>
+							<onright>5722</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
 					</control>
 					<control type="group">
 						<width>530</width>
@@ -3304,7 +3981,10 @@
 					</control>
 					<align>left</align>
 				</control>
-				<control type="grouplist">
+				<control type="grouplist" id="5722">
+					<onup>5723</onup>
+					<onleft>5721</onleft>
+					<onright>5723</onright>
 					<left>615</left>
 					<top>156</top>
 					<width>530</width>
@@ -3458,6 +4138,28 @@
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
+						</control>
+						<control type="button" id="5627">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>32</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 52773]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,eotf,Home)</onfocus>
+							<onup>5557</onup>
+							<ondown>5628</ondown>
+							<onleft>5721</onleft>
+							<onright>5723</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
 						</control>
 					</control>
 					<control type="group">
@@ -3782,6 +4484,28 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
+						<control type="button" id="5628">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>32</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 52775]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,signalling,Home)</onfocus>
+							<onup>5627</onup>
+							<ondown>5600</ondown>
+							<onleft>5721</onleft>
+							<onright>5723</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
 					</control>
 					<control type="group">
 						<width>530</width>
@@ -3936,7 +4660,10 @@
 					</control>
 					<align>left</align>
 				</control>
-				<control type="grouplist">
+				<control type="grouplist" id="5723">
+					<onup>5557</onup>
+					<onleft>5722</onleft>
+					<onright>0</onright>
 					<left>1186</left>
 					<top>156</top>
 					<width>530</width>
@@ -4355,6 +5082,28 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
+						<control type="button" id="5629">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>32</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 51833]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,mastering,Home)</onfocus>
+							<onup>5557</onup>
+							<ondown>5630</ondown>
+							<onleft>5722</onleft>
+							<onright>0</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
 					</control>
 					<control type="group">
 						<width>530</width>
@@ -4457,6 +5206,28 @@
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
+						</control>
+						<control type="button" id="5630">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>32</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>MaxCLL / MaxFALL</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,light,Home)</onfocus>
+							<onup>5629</onup>
+							<ondown>5631</ondown>
+							<onleft>5722</onleft>
+							<onright>0</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
 						</control>
 					</control>
 					<control type="group">
@@ -4665,6 +5436,28 @@
 								<selectedcolor>FFFFB70F</selectedcolor>
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
+							</control>
+							<control type="button" id="5631">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>32</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 61889]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,mapped,Home)</onfocus>
+								<onup>5630</onup>
+								<ondown>5600</ondown>
+								<onleft>5722</onleft>
+								<onright>0</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
 							</control>
 						</control>
 						<control type="textbox">
@@ -6342,7 +7135,10 @@
 					<texture colordiffuse="FF2A2E37">special://xbmc/system/hades/colors-white.png</texture>
 					<aspectratio>stretch</aspectratio>
 				</control>
-				<control type="grouplist">
+				<control type="grouplist" id="5731">
+					<onup>5732</onup>
+					<onleft>0</onleft>
+					<onright>5732</onright>
 					<left>44</left>
 					<top>300</top>
 					<width>530</width>
@@ -6500,6 +7296,28 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
+						<control type="button" id="5632">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>30</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 51661]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,profile,Home)</onfocus>
+							<onup>5555</onup>
+							<ondown>5633</ondown>
+							<onleft>0</onleft>
+							<onright>5732</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
 					</control>
 					<control type="group">
 						<width>530</width>
@@ -6560,6 +7378,28 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
+						<control type="button" id="5633">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>30</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 51660]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,layers,Home)</onfocus>
+							<onup>5632</onup>
+							<ondown>5634</ondown>
+							<onleft>0</onleft>
+							<onright>5732</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
 					</control>
 					<control type="group">
 						<width>530</width>
@@ -6602,6 +7442,28 @@
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
+						</control>
+						<control type="button" id="5634">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>30</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 51835]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,layers,Home)</onfocus>
+							<onup>5633</onup>
+							<ondown>5635</ondown>
+							<onleft>0</onleft>
+							<onright>5732</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
 						</control>
 					</control>
 					<control type="group">
@@ -6646,6 +7508,28 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
+						<control type="button" id="5635">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>30</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 61884]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,layers,Home)</onfocus>
+							<onup>5634</onup>
+							<ondown>5636</ondown>
+							<onleft>0</onleft>
+							<onright>5732</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
 					</control>
 					<control type="grouplist">
 						<width>530</width>
@@ -6673,6 +7557,28 @@
 								<selectedcolor>FFFFB70F</selectedcolor>
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
+							</control>
+							<control type="button" id="5636">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>30</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 61885]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,layers,Home)</onfocus>
+								<onup>5635</onup>
+								<ondown>5637</ondown>
+								<onleft>0</onleft>
+								<onright>5732</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
 							</control>
 						</control>
 						<control type="textbox">
@@ -6871,6 +7777,28 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
+						<control type="button" id="5637">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>30</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 51928]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,signalling,Home)</onfocus>
+							<onup>5636</onup>
+							<ondown>5600</ondown>
+							<onleft>0</onleft>
+							<onright>5732</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
 					</control>
 					<control type="grouplist">
 						<width>530</width>
@@ -6922,7 +7850,10 @@
 					</control>
 					<align>left</align>
 				</control>
-				<control type="grouplist">
+				<control type="grouplist" id="5732">
+					<onup>5733</onup>
+					<onleft>5731</onleft>
+					<onright>5733</onright>
 					<left>615</left>
 					<top>300</top>
 					<width>530</width>
@@ -6989,6 +7920,28 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
+						<control type="button" id="5638">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>30</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 51836]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,mastering,Home)</onfocus>
+							<onup>5555</onup>
+							<ondown>5639</ondown>
+							<onleft>5731</onleft>
+							<onright>5733</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
 					</control>
 					<control type="group">
 						<width>530</width>
@@ -7048,6 +8001,28 @@
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
+						</control>
+						<control type="button" id="5639">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>30</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 51662]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,l1,Home)</onfocus>
+							<onup>5638</onup>
+							<ondown>5640</ondown>
+							<onleft>5731</onleft>
+							<onright>5733</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
 						</control>
 					</control>
 					<control type="group">
@@ -7109,6 +8084,28 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
+						<control type="button" id="5640">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>30</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>L1 PQ</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,l1,Home)</onfocus>
+							<onup>5639</onup>
+							<ondown>5641</ondown>
+							<onleft>5731</onleft>
+							<onright>5733</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
 					</control>
 					<control type="group">
 						<width>530</width>
@@ -7168,6 +8165,28 @@
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
+						</control>
+						<control type="button" id="5641">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>30</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 51837]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,trims,Home)</onfocus>
+							<onup>5640</onup>
+							<ondown>5642</ondown>
+							<onleft>5731</onleft>
+							<onright>5733</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
 						</control>
 					</control>
 					<control type="group">
@@ -7349,6 +8368,28 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
+						<control type="button" id="5642">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>30</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 51839]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,area,Home)</onfocus>
+							<onup>5641</onup>
+							<ondown>5643</ondown>
+							<onleft>5731</onleft>
+							<onright>5733</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
 					</control>
 					<control type="group">
 						<width>530</width>
@@ -7408,6 +8449,28 @@
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
+						</control>
+						<control type="button" id="5643">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>30</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 51840]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,area,Home)</onfocus>
+							<onup>5642</onup>
+							<ondown>5644</ondown>
+							<onleft>5731</onleft>
+							<onright>5733</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
 						</control>
 					</control>
 					<control type="group">
@@ -7469,6 +8532,28 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
+						<control type="button" id="5644">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>30</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 51841]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,area,Home)</onfocus>
+							<onup>5643</onup>
+							<ondown>5645</ondown>
+							<onleft>5731</onleft>
+							<onright>5733</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
 					</control>
 					<control type="group">
 						<width>530</width>
@@ -7528,6 +8613,28 @@
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
+						</control>
+						<control type="button" id="5645">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>30</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 52005]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,area,Home)</onfocus>
+							<onup>5644</onup>
+							<ondown>5646</ondown>
+							<onleft>5731</onleft>
+							<onright>5733</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
 						</control>
 					</control>
 					<control type="group">
@@ -7589,6 +8696,28 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
+						<control type="button" id="5646">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>30</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 51663]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,light,Home)</onfocus>
+							<onup>5645</onup>
+							<ondown>5647</ondown>
+							<onleft>5731</onleft>
+							<onright>5733</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
 					</control>
 					<control type="group">
 						<width>530</width>
@@ -7648,6 +8777,28 @@
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
+						</control>
+						<control type="button" id="5647">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>30</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 52805]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,trims,Home)</onfocus>
+							<onup>5646</onup>
+							<ondown>5648</ondown>
+							<onleft>5731</onleft>
+							<onright>5733</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
 						</control>
 					</control>
 					<control type="group">
@@ -7838,10 +8989,35 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
+						<control type="button" id="5648">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>30</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 51675]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,l1,Home)</onfocus>
+							<onup>5647</onup>
+							<ondown>5600</ondown>
+							<onleft>5731</onleft>
+							<onright>5733</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
 					</control>
 					<align>left</align>
 				</control>
-				<control type="grouplist">
+				<control type="grouplist" id="5733">
+					<onup>5555</onup>
+					<onleft>5732</onleft>
+					<onright>0</onright>
 					<left>1186</left>
 					<top>300</top>
 					<width>530</width>
@@ -8116,6 +9292,28 @@
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
 							</control>
+							<control type="button" id="5649">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>30</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 51842]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,rpu,Home)</onfocus>
+								<onup>5555</onup>
+								<ondown>5650</ondown>
+								<onleft>5732</onleft>
+								<onright>0</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
+							</control>
 						</control>
 						<control type="textbox">
 							<left>240</left>
@@ -8163,6 +9361,28 @@
 								<selectedcolor>FFFFB70F</selectedcolor>
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
+							</control>
+							<control type="button" id="5650">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>30</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 51843]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,rpu,Home)</onfocus>
+								<onup>5649</onup>
+								<ondown>5651</ondown>
+								<onleft>5732</onleft>
+								<onright>0</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
 							</control>
 						</control>
 						<control type="textbox">
@@ -8239,6 +9459,28 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
+						<control type="button" id="5651">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>30</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 51844]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,rpu,Home)</onfocus>
+							<onup>5650</onup>
+							<ondown>5652</ondown>
+							<onleft>5732</onleft>
+							<onright>0</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
 					</control>
 					<control type="grouplist">
 						<width>530</width>
@@ -8266,6 +9508,28 @@
 								<selectedcolor>FFFFB70F</selectedcolor>
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
+							</control>
+							<control type="button" id="5652">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>30</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 61891]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,rpu,Home)</onfocus>
+								<onup>5651</onup>
+								<ondown>5653</ondown>
+								<onleft>5732</onleft>
+								<onright>0</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
 							</control>
 						</control>
 						<control type="textbox">
@@ -8341,6 +9605,28 @@
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
+						</control>
+						<control type="button" id="5653">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>30</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 52090]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,trims,Home)</onfocus>
+							<onup>5652</onup>
+							<ondown>5654</ondown>
+							<onleft>5732</onleft>
+							<onright>0</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
 						</control>
 					</control>
 					<control type="group">
@@ -8428,6 +9714,28 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
+						<control type="button" id="5654">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>30</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>RPU</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,rpu,Home)</onfocus>
+							<onup>5653</onup>
+							<ondown>5655</ondown>
+							<onleft>5732</onleft>
+							<onright>0</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
 					</control>
 					<control type="group">
 						<width>530</width>
@@ -8470,6 +9778,28 @@
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
+						</control>
+						<control type="button" id="5655">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>30</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>RPU</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,rpu,Home)</onfocus>
+							<onup>5654</onup>
+							<ondown>5656</ondown>
+							<onleft>5732</onleft>
+							<onright>0</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
 						</control>
 					</control>
 					<control type="group">
@@ -8514,6 +9844,28 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
+						<control type="button" id="5656">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>30</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>RPU</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,rpu,Home)</onfocus>
+							<onup>5655</onup>
+							<ondown>5657</ondown>
+							<onleft>5732</onleft>
+							<onright>0</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
 					</control>
 					<control type="group">
 						<width>530</width>
@@ -8556,6 +9908,28 @@
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
+						</control>
+						<control type="button" id="5657">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>30</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>RPU</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,rpu,Home)</onfocus>
+							<onup>5656</onup>
+							<ondown>5658</ondown>
+							<onleft>5732</onleft>
+							<onright>0</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
 						</control>
 					</control>
 					<control type="group">
@@ -8600,6 +9974,28 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
+						<control type="button" id="5658">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>30</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>RPU</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,rpu,Home)</onfocus>
+							<onup>5657</onup>
+							<ondown>5659</ondown>
+							<onleft>5732</onleft>
+							<onright>0</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
 					</control>
 					<control type="group">
 						<width>530</width>
@@ -8642,6 +10038,28 @@
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
+						</control>
+						<control type="button" id="5659">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>30</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>RPU</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,rpu,Home)</onfocus>
+							<onup>5658</onup>
+							<ondown>5600</ondown>
+							<onleft>5732</onleft>
+							<onright>0</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
 						</control>
 					</control>
 					<align>left</align>
@@ -8766,7 +10184,10 @@
 			</control>
 			<control type="group">
 				<visible>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5558)</visible>
-				<control type="grouplist">
+				<control type="grouplist" id="5741">
+					<onup>5742</onup>
+					<onleft>0</onleft>
+					<onright>5742</onright>
 					<left>44</left>
 					<top>156</top>
 					<width>530</width>
@@ -9004,6 +10425,28 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
+						<control type="button" id="5660">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>32</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 52241]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,objects,Home)</onfocus>
+							<onup>5558</onup>
+							<ondown>5661</ondown>
+							<onleft>0</onleft>
+							<onright>5742</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
 					</control>
 					<control type="group">
 						<width>530</width>
@@ -9047,6 +10490,28 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
+						<control type="button" id="5661">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>32</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 52244]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,dialogue,Home)</onfocus>
+							<onup>5660</onup>
+							<ondown>5662</ondown>
+							<onleft>0</onleft>
+							<onright>5742</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
 					</control>
 					<control type="group">
 						<width>530</width>
@@ -9089,6 +10554,28 @@
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
+						</control>
+						<control type="button" id="5662">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>32</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 52364]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,dialogue,Home)</onfocus>
+							<onup>5661</onup>
+							<ondown>5600</ondown>
+							<onleft>0</onleft>
+							<onright>5742</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
 						</control>
 					</control>
 					<control type="group">
@@ -9368,7 +10855,10 @@
 					</control>
 					<align>left</align>
 				</control>
-				<control type="grouplist">
+				<control type="grouplist" id="5742">
+					<onup>5558</onup>
+					<onleft>5741</onleft>
+					<onright>0</onright>
 					<left>615</left>
 					<top>156</top>
 					<width>530</width>
@@ -9474,6 +10964,28 @@
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
 							</control>
+							<control type="button" id="5663">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>32</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 51816]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,sent,Home)</onfocus>
+								<onup>5558</onup>
+								<ondown>5664</ondown>
+								<onleft>5741</onleft>
+								<onright>0</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
+							</control>
 						</control>
 						<control type="textbox">
 							<left>160</left>
@@ -9533,6 +11045,28 @@
 								<selectedcolor>FFFFB70F</selectedcolor>
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
+							</control>
+							<control type="button" id="5664">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>32</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 51817]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,sent,Home)</onfocus>
+								<onup>5663</onup>
+								<ondown>5665</ondown>
+								<onleft>5741</onleft>
+								<onright>0</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
 							</control>
 						</control>
 						<control type="textbox">
@@ -9687,6 +11221,28 @@
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
+						</control>
+						<control type="button" id="5665">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>32</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 52364]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,dialogue,Home)</onfocus>
+							<onup>5664</onup>
+							<ondown>5600</ondown>
+							<onleft>5741</onleft>
+							<onright>0</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
 						</control>
 					</control>
 					<control type="grouplist">
@@ -12634,7 +14190,10 @@
 			</control>
 			<control type="group">
 				<visible>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5559)</visible>
-				<control type="grouplist">
+				<control type="grouplist" id="5751">
+					<onup>5752</onup>
+					<onleft>0</onleft>
+					<onright>5752</onright>
 					<left>44</left>
 					<top>156</top>
 					<width>530</width>
@@ -12712,6 +14271,28 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
+						<control type="button" id="5666">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>32</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 51740]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,headroom,Home)</onfocus>
+							<onup>5559</onup>
+							<ondown>5667</ondown>
+							<onleft>0</onleft>
+							<onright>5752</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
 					</control>
 					<control type="group">
 						<width>530</width>
@@ -12754,6 +14335,28 @@
 							<height>1</height>
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
+						</control>
+						<control type="button" id="5667">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>32</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 51741]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,headroom,Home)</onfocus>
+							<onup>5666</onup>
+							<ondown>5668</ondown>
+							<onleft>0</onleft>
+							<onright>5752</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
 						</control>
 					</control>
 					<control type="grouplist">
@@ -12929,6 +14532,28 @@
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
 							</control>
+							<control type="button" id="5668">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>32</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 51851]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,stepdown,Home)</onfocus>
+								<onup>5667</onup>
+								<ondown>5600</ondown>
+								<onleft>0</onleft>
+								<onright>5752</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
+							</control>
 						</control>
 						<control type="textbox">
 							<left>250</left>
@@ -13103,7 +14728,10 @@
 					</control>
 					<align>left</align>
 				</control>
-				<control type="grouplist">
+				<control type="grouplist" id="5752">
+					<onup>5753</onup>
+					<onleft>5751</onleft>
+					<onright>5753</onright>
 					<left>615</left>
 					<top>156</top>
 					<width>530</width>
@@ -13209,6 +14837,28 @@
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
 							</control>
+							<control type="button" id="5669">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>32</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 61896]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,link,Home)</onfocus>
+								<onup>5559</onup>
+								<ondown>5670</ondown>
+								<onleft>5751</onleft>
+								<onright>5753</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
+							</control>
 						</control>
 						<control type="textbox">
 							<left>240</left>
@@ -13256,6 +14906,28 @@
 								<selectedcolor>FFFFB70F</selectedcolor>
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
+							</control>
+							<control type="button" id="5670">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>32</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 61900]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,depth,Home)</onfocus>
+								<onup>5669</onup>
+								<ondown>5671</ondown>
+								<onleft>5751</onleft>
+								<onright>5753</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
 							</control>
 						</control>
 						<control type="textbox">
@@ -13305,6 +14977,28 @@
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
 							</control>
+							<control type="button" id="5671">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>32</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 51832]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,depth,Home)</onfocus>
+								<onup>5670</onup>
+								<ondown>5672</ondown>
+								<onleft>5751</onleft>
+								<onright>5753</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
+							</control>
 						</control>
 						<control type="textbox">
 							<left>240</left>
@@ -13352,6 +15046,28 @@
 								<selectedcolor>FFFFB70F</selectedcolor>
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
+							</control>
+							<control type="button" id="5672">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>32</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>VRR</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,vrr,Home)</onfocus>
+								<onup>5671</onup>
+								<ondown>5673</ondown>
+								<onleft>5751</onleft>
+								<onright>5753</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
 							</control>
 						</control>
 						<control type="textbox">
@@ -13587,6 +15303,28 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
+						<control type="button" id="5673">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>32</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$ADDON[skin.estuary 51864]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,ahead,Home)</onfocus>
+							<onup>5672</onup>
+							<ondown>5600</ondown>
+							<onleft>5751</onleft>
+							<onright>5753</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
 					</control>
 					<control type="group">
 						<width>530</width>
@@ -13676,7 +15414,10 @@
 					</control>
 					<align>left</align>
 				</control>
-				<control type="grouplist">
+				<control type="grouplist" id="5753">
+					<onup>5559</onup>
+					<onleft>5752</onleft>
+					<onright>0</onright>
 					<left>1186</left>
 					<top>156</top>
 					<width>530</width>
@@ -13835,6 +15576,28 @@
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
 							</control>
+							<control type="button" id="5674">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>32</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 61911]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,vrr,Home)</onfocus>
+								<onup>5559</onup>
+								<ondown>5675</ondown>
+								<onleft>5752</onleft>
+								<onright>0</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
+							</control>
 						</control>
 						<control type="textbox">
 							<left>170</left>
@@ -13882,6 +15645,28 @@
 								<selectedcolor>FFFFB70F</selectedcolor>
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
+							</control>
+							<control type="button" id="5675">
+								<left>0</left>
+								<top>0</top>
+								<width min="60" max="400">auto</width>
+								<height>32</height>
+								<font>font10</font>
+								<textoffsetx>8</textoffsetx>
+								<align>left</align>
+								<aligny>center</aligny>
+								<textcolor>00FFFFFF</textcolor>
+								<focusedcolor>FF0D0E12</focusedcolor>
+								<label>$ADDON[skin.estuary 61912]</label>
+								<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+								<texturenofocus />
+								<onfocus>SetProperty(HadesPanelTerm,link,Home)</onfocus>
+								<onup>5674</onup>
+								<ondown>5600</ondown>
+								<onleft>5752</onleft>
+								<onright>0</onright>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<pulseonselect>no</pulseonselect>
 							</control>
 						</control>
 						<control type="textbox">
@@ -14349,6 +16134,1027 @@
 					<align>left</align>
 				</control>
 			</control>
+			<control type="group">
+				<visible>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5554)</visible>
+				<control type="image">
+					<left>44</left>
+					<top>166</top>
+					<width>540</width>
+					<height>184</height>
+					<texture colordiffuse="FF14171C">special://xbmc/system/hades/colors-white.png</texture>
+					<aspectratio>stretch</aspectratio>
+				</control>
+				<control type="image">
+					<left>44</left>
+					<top>166</top>
+					<width>540</width>
+					<height>2</height>
+					<texture colordiffuse="FF2A2E37">special://xbmc/system/hades/colors-white.png</texture>
+					<aspectratio>stretch</aspectratio>
+				</control>
+				<control type="label">
+					<left>68</left>
+					<top>190</top>
+					<width>492</width>
+					<height>26</height>
+					<aligny>center</aligny>
+					<font>font20_title</font>
+					<textcolor>FFA9B6CC</textcolor>
+					<label>[UPPERCASE]$ADDON[skin.estuary 54520][/UPPERCASE]</label>
+					<align>left</align>
+					<disabledcolor>40FFFFFF</disabledcolor>
+					<selectedcolor>FFFFB70F</selectedcolor>
+					<scroll estuary="false">true</scroll>
+					<scrollspeed>40</scrollspeed>
+				</control>
+				<control type="label">
+					<left>68</left>
+					<top>220</top>
+					<width>492</width>
+					<height>48</height>
+					<aligny>center</aligny>
+					<font>font32</font>
+					<textcolor>$VAR[HadesConnColorVar]</textcolor>
+					<label>$INFO[Window(Home).Property(hades.conn.state)]</label>
+					<visible>!String.IsEmpty(Window(Home).Property(hades.conn.state))</visible>
+					<align>left</align>
+					<disabledcolor>40FFFFFF</disabledcolor>
+					<selectedcolor>FFFFB70F</selectedcolor>
+					<scroll estuary="false">true</scroll>
+					<scrollspeed>40</scrollspeed>
+				</control>
+				<control type="label">
+					<left>68</left>
+					<top>220</top>
+					<width>492</width>
+					<height>48</height>
+					<aligny>center</aligny>
+					<font>font32</font>
+					<textcolor>FFEEF1F6</textcolor>
+					<label>$INFO[Window(Home).Property(hades.conn.from)]</label>
+					<visible>String.IsEmpty(Window(Home).Property(hades.conn.state)) + !String.IsEmpty(Window(Home).Property(hades.conn.from))</visible>
+					<align>left</align>
+					<disabledcolor>40FFFFFF</disabledcolor>
+					<selectedcolor>FFFFB70F</selectedcolor>
+					<scroll estuary="false">true</scroll>
+					<scrollspeed>40</scrollspeed>
+				</control>
+				<control type="label">
+					<left>68</left>
+					<top>220</top>
+					<width>492</width>
+					<height>48</height>
+					<aligny>center</aligny>
+					<font>font32</font>
+					<textcolor>FFEEF1F6</textcolor>
+					<label>$ADDON[skin.estuary 51853]</label>
+					<visible>String.IsEmpty(Window(Home).Property(hades.conn.state)) + String.IsEmpty(Window(Home).Property(hades.conn.from))</visible>
+					<align>left</align>
+					<disabledcolor>40FFFFFF</disabledcolor>
+					<selectedcolor>FFFFB70F</selectedcolor>
+					<scroll estuary="false">true</scroll>
+					<scrollspeed>40</scrollspeed>
+				</control>
+				<control type="label">
+					<left>68</left>
+					<top>276</top>
+					<width>492</width>
+					<height>28</height>
+					<aligny>center</aligny>
+					<font>font10</font>
+					<textcolor>FFB6BDC9</textcolor>
+					<label>$INFO[Window(Home).Property(hades.conn.from)]</label>
+					<visible>!String.IsEmpty(Window(Home).Property(hades.conn.state)) + !String.IsEmpty(Window(Home).Property(hades.conn.from))</visible>
+					<align>left</align>
+					<disabledcolor>40FFFFFF</disabledcolor>
+					<selectedcolor>FFFFB70F</selectedcolor>
+					<scroll estuary="false">true</scroll>
+					<scrollspeed>40</scrollspeed>
+				</control>
+				<control type="textbox">
+					<left>68</left>
+					<top>272</top>
+					<width>492</width>
+					<height>65</height>
+					<font>font10</font>
+					<textcolor>FFB6BDC9</textcolor>
+					<label>$INFO[Window(Home).Property(hades.conn.note)]</label>
+					<visible>String.IsEmpty(Window(Home).Property(hades.conn.state)) + !String.IsEmpty(Window(Home).Property(hades.conn.note))</visible>
+					<align>left</align>
+				</control>
+				<control type="image">
+					<left>610</left>
+					<top>166</top>
+					<width>540</width>
+					<height>184</height>
+					<texture colordiffuse="FF14171C">special://xbmc/system/hades/colors-white.png</texture>
+					<aspectratio>stretch</aspectratio>
+				</control>
+				<control type="image">
+					<left>610</left>
+					<top>166</top>
+					<width>540</width>
+					<height>2</height>
+					<texture colordiffuse="FF2A2E37">special://xbmc/system/hades/colors-white.png</texture>
+					<aspectratio>stretch</aspectratio>
+				</control>
+				<control type="group">
+					<visible>!String.IsEmpty(Window(Home).Property(hades.conn.arriving)) + !String.IsEmpty(Window(Home).Property(hades.conn.takes))</visible>
+					<control type="label">
+						<left>634</left>
+						<top>190</top>
+						<width>250</width>
+						<height>28</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF8C93A1</textcolor>
+						<label>$LOCALIZE[66106]</label>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>884</left>
+						<top>190</top>
+						<width>242</width>
+						<height>28</height>
+						<align>right</align>
+						<aligny>center</aligny>
+						<font>font12</font>
+						<textcolor>FFEEF1F6</textcolor>
+						<label>$INFO[Window(Home).Property(hades.conn.arriving)]</label>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="progress">
+						<left>634</left>
+						<top>226</top>
+						<width>492</width>
+						<height>10</height>
+						<info>Window(Home).Property(hades.conn.arrivingbar)</info>
+						<texturebg colordiffuse="FF2A2E37">special://xbmc/system/hades/colors-white.png</texturebg>
+						<midtexture colordiffuse="$VAR[HadesConnColorVar]">special://xbmc/system/hades/colors-white.png</midtexture>
+						<lefttexture />
+						<righttexture />
+						<overlaytexture />
+					</control>
+					<control type="label">
+						<left>634</left>
+						<top>262</top>
+						<width>250</width>
+						<height>28</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF8C93A1</textcolor>
+						<label>$LOCALIZE[66107]</label>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>884</left>
+						<top>262</top>
+						<width>242</width>
+						<height>28</height>
+						<align>right</align>
+						<aligny>center</aligny>
+						<font>font12</font>
+						<textcolor>FFEEF1F6</textcolor>
+						<label>$INFO[Window(Home).Property(hades.conn.takes)]</label>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="progress">
+						<left>634</left>
+						<top>298</top>
+						<width>492</width>
+						<height>10</height>
+						<info>Window(Home).Property(hades.conn.takesbar)</info>
+						<texturebg colordiffuse="FF2A2E37">special://xbmc/system/hades/colors-white.png</texturebg>
+						<midtexture colordiffuse="FF8C93A1">special://xbmc/system/hades/colors-white.png</midtexture>
+						<lefttexture />
+						<righttexture />
+						<overlaytexture />
+					</control>
+				</control>
+				<control type="group">
+					<visible>String.IsEmpty(Window(Home).Property(hades.conn.arriving)) | String.IsEmpty(Window(Home).Property(hades.conn.takes))</visible>
+					<control type="label">
+						<left>634</left>
+						<top>190</top>
+						<width>492</width>
+						<height>26</height>
+						<aligny>center</aligny>
+						<font>font20_title</font>
+						<textcolor>FFA9B6CC</textcolor>
+						<label>[UPPERCASE]$LOCALIZE[66107][/UPPERCASE]</label>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>634</left>
+						<top>220</top>
+						<width>492</width>
+						<height>48</height>
+						<aligny>center</aligny>
+						<font>font32</font>
+						<textcolor>FFEEF1F6</textcolor>
+						<label>$INFO[Window(Home).Property(hades.conn.takes)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.conn.takes))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>634</left>
+						<top>220</top>
+						<width>492</width>
+						<height>48</height>
+						<aligny>center</aligny>
+						<font>font32</font>
+						<textcolor>FFEEF1F6</textcolor>
+						<label>$ADDON[skin.estuary 51853]</label>
+						<visible>String.IsEmpty(Window(Home).Property(hades.conn.takes))</visible>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+				</control>
+				<control type="grouplist" id="5761">
+					<onup>5554</onup>
+					<onleft>0</onleft>
+					<onright>0</onright>
+					<left>44</left>
+					<top>386</top>
+					<width>540</width>
+					<height>334</height>
+					<orientation>vertical</orientation>
+					<itemgap>0</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<control type="group">
+						<width>540</width>
+						<height>44</height>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.conn.ahead))</visible>
+						<control type="label">
+							<left>0</left>
+							<top>0</top>
+							<width>300</width>
+							<height>44</height>
+							<aligny>center</aligny>
+							<font>font10</font>
+							<textcolor>FF8C93A1</textcolor>
+							<label>$LOCALIZE[66110]</label>
+							<align>left</align>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scroll estuary="false">true</scroll>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="label">
+							<left>300</left>
+							<top>0</top>
+							<width>240</width>
+							<height>44</height>
+							<align>right</align>
+							<aligny>center</aligny>
+							<font>font12</font>
+							<textcolor>FFEEF1F6</textcolor>
+							<label>$INFO[Window(Home).Property(hades.conn.ahead)]</label>
+							<scroll estuary="false">true</scroll>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="image">
+							<left>0</left>
+							<bottom>0</bottom>
+							<width>540</width>
+							<height>1</height>
+							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
+							<aspectratio>stretch</aspectratio>
+						</control>
+						<control type="button" id="5676">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>44</height>
+							<font>font10</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0D0E12</focusedcolor>
+							<label>$LOCALIZE[66110]</label>
+							<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,ahead,Home)</onfocus>
+							<onup>5554</onup>
+							<ondown>5600</ondown>
+							<onleft>0</onleft>
+							<onright>0</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
+					</control>
+					<control type="group">
+						<width>540</width>
+						<height>44</height>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.conn.least))</visible>
+						<control type="label">
+							<left>0</left>
+							<top>0</top>
+							<width>300</width>
+							<height>44</height>
+							<aligny>center</aligny>
+							<font>font10</font>
+							<textcolor>FF8C93A1</textcolor>
+							<label>$LOCALIZE[66111]</label>
+							<align>left</align>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scroll estuary="false">true</scroll>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="label">
+							<left>300</left>
+							<top>0</top>
+							<width>240</width>
+							<height>44</height>
+							<align>right</align>
+							<aligny>center</aligny>
+							<font>font12</font>
+							<textcolor>FFEEF1F6</textcolor>
+							<label>$INFO[Window(Home).Property(hades.conn.least)]</label>
+							<scroll estuary="false">true</scroll>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="image">
+							<left>0</left>
+							<bottom>0</bottom>
+							<width>540</width>
+							<height>1</height>
+							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
+							<aspectratio>stretch</aspectratio>
+						</control>
+					</control>
+					<control type="group">
+						<width>540</width>
+						<height>44</height>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.conn.emptyin))</visible>
+						<control type="label">
+							<left>0</left>
+							<top>0</top>
+							<width>300</width>
+							<height>44</height>
+							<aligny>center</aligny>
+							<font>font10</font>
+							<textcolor>FF8C93A1</textcolor>
+							<label>$LOCALIZE[66117]</label>
+							<align>left</align>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scroll estuary="false">true</scroll>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="label">
+							<left>300</left>
+							<top>0</top>
+							<width>240</width>
+							<height>44</height>
+							<align>right</align>
+							<aligny>center</aligny>
+							<font>font12</font>
+							<textcolor>FFEEF1F6</textcolor>
+							<label>$INFO[Window(Home).Property(hades.conn.emptyin)]</label>
+							<scroll estuary="false">true</scroll>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="image">
+							<left>0</left>
+							<bottom>0</bottom>
+							<width>540</width>
+							<height>1</height>
+							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
+							<aspectratio>stretch</aspectratio>
+						</control>
+					</control>
+					<control type="group">
+						<width>540</width>
+						<height>44</height>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.conn.fastest))</visible>
+						<control type="label">
+							<left>0</left>
+							<top>0</top>
+							<width>300</width>
+							<height>44</height>
+							<aligny>center</aligny>
+							<font>font10</font>
+							<textcolor>FF8C93A1</textcolor>
+							<label>$LOCALIZE[66109]</label>
+							<align>left</align>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scroll estuary="false">true</scroll>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="label">
+							<left>300</left>
+							<top>0</top>
+							<width>240</width>
+							<height>44</height>
+							<align>right</align>
+							<aligny>center</aligny>
+							<font>font12</font>
+							<textcolor>FFEEF1F6</textcolor>
+							<label>$INFO[Window(Home).Property(hades.conn.fastest)]</label>
+							<scroll estuary="false">true</scroll>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="image">
+							<left>0</left>
+							<bottom>0</bottom>
+							<width>540</width>
+							<height>1</height>
+							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
+							<aspectratio>stretch</aspectratio>
+						</control>
+					</control>
+					<align>left</align>
+				</control>
+				<control type="button" id="5701">
+					<left>610</left>
+					<top>386</top>
+					<width>540</width>
+					<height>56</height>
+					<font>font10</font>
+					<textoffsetx>24</textoffsetx>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textcolor>FFEEF1F6</textcolor>
+					<focusedcolor>FF0D0E12</focusedcolor>
+					<label>$LOCALIZE[66128]</label>
+					<label2>$INFO[Window(Home).Property(hades.mini.corner)]</label2>
+					<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+					<texturenofocus colordiffuse="FF15181E">special://xbmc/system/hades/colors-white.png</texturenofocus>
+					<onup condition="Control.IsVisible(5564)">5564</onup>
+					<onup condition="!Control.IsVisible(5564)">5554</onup>
+					<ondown>5702</ondown>
+					<onclick>PlayerControl(HadesMiniLine)</onclick>
+					<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
+					<visible>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5554)</visible>
+					<disabledcolor>40FFFFFF</disabledcolor>
+					<pulseonselect>no</pulseonselect>
+				</control>
+				<control type="button" id="5702">
+					<left>610</left>
+					<top>450</top>
+					<width>540</width>
+					<height>56</height>
+					<font>font10</font>
+					<textoffsetx>24</textoffsetx>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textcolor>FFEEF1F6</textcolor>
+					<focusedcolor>FF0D0E12</focusedcolor>
+					<label>$LOCALIZE[66135]</label>
+					<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+					<texturenofocus colordiffuse="FF15181E">special://xbmc/system/hades/colors-white.png</texturenofocus>
+					<onup>5701</onup>
+					<ondown condition="Control.IsVisible(5561)">5561</ondown>
+					<ondown condition="!Control.IsVisible(5561)">5600</ondown>
+					<onclick>PlayerControl(HadesSharePlayback)</onclick>
+					<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
+					<visible>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5554)</visible>
+					<disabledcolor>40FFFFFF</disabledcolor>
+					<pulseonselect>no</pulseonselect>
+				</control>
+				<control type="textbox">
+					<left>634</left>
+					<top>516</top>
+					<width>492</width>
+					<height>65</height>
+					<font>font10</font>
+					<textcolor>FF8C93A1</textcolor>
+					<label>$LOCALIZE[66137]</label>
+					<align>left</align>
+				</control>
+				<control type="textbox">
+					<left>634</left>
+					<top>600</top>
+					<width>492</width>
+					<height>65</height>
+					<font>font10</font>
+					<textcolor>FFEEF1F6</textcolor>
+					<label>$INFO[Window(Home).Property(hades.share.file)]</label>
+					<visible>!String.IsEmpty(Window(Home).Property(hades.share.file))</visible>
+					<align>left</align>
+				</control>
+				<control type="textbox">
+					<left>634</left>
+					<top>600</top>
+					<width>492</width>
+					<height>65</height>
+					<font>font10</font>
+					<textcolor>FFF2A23C</textcolor>
+					<label>$LOCALIZE[66134]</label>
+					<visible>!String.IsEmpty(Window(Home).Property(hades.mini.gaveway)) + String.IsEmpty(Window(Home).Property(hades.share.file))</visible>
+					<align>left</align>
+				</control>
+				<control type="group">
+					<visible>![!String.IsEmpty(Window(Home).Property(hades.share.image)) + Control.HasFocus(5702)]</visible>
+					<control type="image">
+						<left>1176</left>
+						<top>166</top>
+						<width>540</width>
+						<height>184</height>
+						<texture colordiffuse="FF14171C">special://xbmc/system/hades/colors-white.png</texture>
+						<aspectratio>stretch</aspectratio>
+					</control>
+					<control type="image">
+						<left>1176</left>
+						<top>166</top>
+						<width>540</width>
+						<height>2</height>
+						<texture colordiffuse="FF2A2E37">special://xbmc/system/hades/colors-white.png</texture>
+						<aspectratio>stretch</aspectratio>
+					</control>
+					<control type="label">
+						<left>1200</left>
+						<top>190</top>
+						<width>492</width>
+						<height>26</height>
+						<aligny>center</aligny>
+						<font>font20_title</font>
+						<textcolor>FFA9B6CC</textcolor>
+						<label>[UPPERCASE]$LOCALIZE[66119][/UPPERCASE]</label>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="label">
+						<left>1200</left>
+						<top>220</top>
+						<width>492</width>
+						<height>48</height>
+						<aligny>center</aligny>
+						<font>font32</font>
+						<textcolor>FFEEF1F6</textcolor>
+						<label>$INFO[Window(Home).Property(hades.ev.lost)]</label>
+						<align>left</align>
+						<disabledcolor>40FFFFFF</disabledcolor>
+						<selectedcolor>FFFFB70F</selectedcolor>
+						<scroll estuary="false">true</scroll>
+						<scrollspeed>40</scrollspeed>
+					</control>
+					<control type="textbox">
+						<left>1200</left>
+						<top>272</top>
+						<width>492</width>
+						<height>65</height>
+						<font>font10</font>
+						<textcolor>FFB6BDC9</textcolor>
+						<label>$LOCALIZE[66113]: $INFO[Window(Home).Property(hades.conn.out)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.conn.out))</visible>
+						<align>left</align>
+					</control>
+					<control type="grouplist">
+						<left>1176</left>
+						<top>386</top>
+						<width>540</width>
+						<height>334</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<usecontrolcoords>true</usecontrolcoords>
+						<control type="grouplist">
+							<width>530</width>
+							<height min="36" max="400">auto</height>
+							<orientation>vertical</orientation>
+							<itemgap>0</itemgap>
+							<usecontrolcoords>true</usecontrolcoords>
+							<visible>!String.IsEmpty(Window(Home).Property(hades.ev.1.text))</visible>
+							<control type="group">
+								<left>0</left>
+								<top>0</top>
+								<width>94</width>
+								<height>0</height>
+								<control type="label">
+									<left>0</left>
+									<top>0</top>
+									<width>94</width>
+									<height>36</height>
+									<aligny>center</aligny>
+									<font>font10</font>
+									<textcolor>FF8C93A1</textcolor>
+									<label>$INFO[Window(Home).Property(hades.ev.1.time)]</label>
+									<align>left</align>
+									<disabledcolor>40FFFFFF</disabledcolor>
+									<selectedcolor>FFFFB70F</selectedcolor>
+									<scroll estuary="false">true</scroll>
+									<scrollspeed>40</scrollspeed>
+								</control>
+							</control>
+							<control type="textbox">
+								<left>94</left>
+								<top>1</top>
+								<width>436</width>
+								<height min="1" max="65">auto</height>
+								<font>font10</font>
+								<textcolor>FFEEF1F6</textcolor>
+								<label>$INFO[Window(Home).Property(hades.ev.1.text)]</label>
+								<align>left</align>
+							</control>
+							<control type="image">
+								<left>0</left>
+								<top>0</top>
+								<width>530</width>
+								<height>1</height>
+								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<align>left</align>
+						</control>
+						<control type="grouplist">
+							<width>530</width>
+							<height min="36" max="400">auto</height>
+							<orientation>vertical</orientation>
+							<itemgap>0</itemgap>
+							<usecontrolcoords>true</usecontrolcoords>
+							<visible>!String.IsEmpty(Window(Home).Property(hades.ev.2.text))</visible>
+							<control type="group">
+								<left>0</left>
+								<top>0</top>
+								<width>94</width>
+								<height>0</height>
+								<control type="label">
+									<left>0</left>
+									<top>0</top>
+									<width>94</width>
+									<height>36</height>
+									<aligny>center</aligny>
+									<font>font10</font>
+									<textcolor>FF8C93A1</textcolor>
+									<label>$INFO[Window(Home).Property(hades.ev.2.time)]</label>
+									<align>left</align>
+									<disabledcolor>40FFFFFF</disabledcolor>
+									<selectedcolor>FFFFB70F</selectedcolor>
+									<scroll estuary="false">true</scroll>
+									<scrollspeed>40</scrollspeed>
+								</control>
+							</control>
+							<control type="textbox">
+								<left>94</left>
+								<top>1</top>
+								<width>436</width>
+								<height min="1" max="65">auto</height>
+								<font>font10</font>
+								<textcolor>FFEEF1F6</textcolor>
+								<label>$INFO[Window(Home).Property(hades.ev.2.text)]</label>
+								<align>left</align>
+							</control>
+							<control type="image">
+								<left>0</left>
+								<top>0</top>
+								<width>530</width>
+								<height>1</height>
+								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<align>left</align>
+						</control>
+						<control type="grouplist">
+							<width>530</width>
+							<height min="36" max="400">auto</height>
+							<orientation>vertical</orientation>
+							<itemgap>0</itemgap>
+							<usecontrolcoords>true</usecontrolcoords>
+							<visible>!String.IsEmpty(Window(Home).Property(hades.ev.3.text))</visible>
+							<control type="group">
+								<left>0</left>
+								<top>0</top>
+								<width>94</width>
+								<height>0</height>
+								<control type="label">
+									<left>0</left>
+									<top>0</top>
+									<width>94</width>
+									<height>36</height>
+									<aligny>center</aligny>
+									<font>font10</font>
+									<textcolor>FF8C93A1</textcolor>
+									<label>$INFO[Window(Home).Property(hades.ev.3.time)]</label>
+									<align>left</align>
+									<disabledcolor>40FFFFFF</disabledcolor>
+									<selectedcolor>FFFFB70F</selectedcolor>
+									<scroll estuary="false">true</scroll>
+									<scrollspeed>40</scrollspeed>
+								</control>
+							</control>
+							<control type="textbox">
+								<left>94</left>
+								<top>1</top>
+								<width>436</width>
+								<height min="1" max="65">auto</height>
+								<font>font10</font>
+								<textcolor>FFEEF1F6</textcolor>
+								<label>$INFO[Window(Home).Property(hades.ev.3.text)]</label>
+								<align>left</align>
+							</control>
+							<control type="image">
+								<left>0</left>
+								<top>0</top>
+								<width>530</width>
+								<height>1</height>
+								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<align>left</align>
+						</control>
+						<control type="grouplist">
+							<width>530</width>
+							<height min="36" max="400">auto</height>
+							<orientation>vertical</orientation>
+							<itemgap>0</itemgap>
+							<usecontrolcoords>true</usecontrolcoords>
+							<visible>!String.IsEmpty(Window(Home).Property(hades.ev.4.text))</visible>
+							<control type="group">
+								<left>0</left>
+								<top>0</top>
+								<width>94</width>
+								<height>0</height>
+								<control type="label">
+									<left>0</left>
+									<top>0</top>
+									<width>94</width>
+									<height>36</height>
+									<aligny>center</aligny>
+									<font>font10</font>
+									<textcolor>FF8C93A1</textcolor>
+									<label>$INFO[Window(Home).Property(hades.ev.4.time)]</label>
+									<align>left</align>
+									<disabledcolor>40FFFFFF</disabledcolor>
+									<selectedcolor>FFFFB70F</selectedcolor>
+									<scroll estuary="false">true</scroll>
+									<scrollspeed>40</scrollspeed>
+								</control>
+							</control>
+							<control type="textbox">
+								<left>94</left>
+								<top>1</top>
+								<width>436</width>
+								<height min="1" max="65">auto</height>
+								<font>font10</font>
+								<textcolor>FFEEF1F6</textcolor>
+								<label>$INFO[Window(Home).Property(hades.ev.4.text)]</label>
+								<align>left</align>
+							</control>
+							<control type="image">
+								<left>0</left>
+								<top>0</top>
+								<width>530</width>
+								<height>1</height>
+								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<align>left</align>
+						</control>
+						<control type="grouplist">
+							<width>530</width>
+							<height min="36" max="400">auto</height>
+							<orientation>vertical</orientation>
+							<itemgap>0</itemgap>
+							<usecontrolcoords>true</usecontrolcoords>
+							<visible>!String.IsEmpty(Window(Home).Property(hades.ev.5.text))</visible>
+							<control type="group">
+								<left>0</left>
+								<top>0</top>
+								<width>94</width>
+								<height>0</height>
+								<control type="label">
+									<left>0</left>
+									<top>0</top>
+									<width>94</width>
+									<height>36</height>
+									<aligny>center</aligny>
+									<font>font10</font>
+									<textcolor>FF8C93A1</textcolor>
+									<label>$INFO[Window(Home).Property(hades.ev.5.time)]</label>
+									<align>left</align>
+									<disabledcolor>40FFFFFF</disabledcolor>
+									<selectedcolor>FFFFB70F</selectedcolor>
+									<scroll estuary="false">true</scroll>
+									<scrollspeed>40</scrollspeed>
+								</control>
+							</control>
+							<control type="textbox">
+								<left>94</left>
+								<top>1</top>
+								<width>436</width>
+								<height min="1" max="65">auto</height>
+								<font>font10</font>
+								<textcolor>FFEEF1F6</textcolor>
+								<label>$INFO[Window(Home).Property(hades.ev.5.text)]</label>
+								<align>left</align>
+							</control>
+							<control type="image">
+								<left>0</left>
+								<top>0</top>
+								<width>530</width>
+								<height>1</height>
+								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<align>left</align>
+						</control>
+						<control type="grouplist">
+							<width>530</width>
+							<height min="36" max="400">auto</height>
+							<orientation>vertical</orientation>
+							<itemgap>0</itemgap>
+							<usecontrolcoords>true</usecontrolcoords>
+							<visible>!String.IsEmpty(Window(Home).Property(hades.ev.6.text))</visible>
+							<control type="group">
+								<left>0</left>
+								<top>0</top>
+								<width>94</width>
+								<height>0</height>
+								<control type="label">
+									<left>0</left>
+									<top>0</top>
+									<width>94</width>
+									<height>36</height>
+									<aligny>center</aligny>
+									<font>font10</font>
+									<textcolor>FF8C93A1</textcolor>
+									<label>$INFO[Window(Home).Property(hades.ev.6.time)]</label>
+									<align>left</align>
+									<disabledcolor>40FFFFFF</disabledcolor>
+									<selectedcolor>FFFFB70F</selectedcolor>
+									<scroll estuary="false">true</scroll>
+									<scrollspeed>40</scrollspeed>
+								</control>
+							</control>
+							<control type="textbox">
+								<left>94</left>
+								<top>1</top>
+								<width>436</width>
+								<height min="1" max="65">auto</height>
+								<font>font10</font>
+								<textcolor>FFEEF1F6</textcolor>
+								<label>$INFO[Window(Home).Property(hades.ev.6.text)]</label>
+								<align>left</align>
+							</control>
+							<control type="image">
+								<left>0</left>
+								<top>0</top>
+								<width>530</width>
+								<height>1</height>
+								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<align>left</align>
+						</control>
+						<control type="grouplist">
+							<width>530</width>
+							<height min="36" max="400">auto</height>
+							<orientation>vertical</orientation>
+							<itemgap>0</itemgap>
+							<usecontrolcoords>true</usecontrolcoords>
+							<visible>!String.IsEmpty(Window(Home).Property(hades.ev.7.text))</visible>
+							<control type="group">
+								<left>0</left>
+								<top>0</top>
+								<width>94</width>
+								<height>0</height>
+								<control type="label">
+									<left>0</left>
+									<top>0</top>
+									<width>94</width>
+									<height>36</height>
+									<aligny>center</aligny>
+									<font>font10</font>
+									<textcolor>FF8C93A1</textcolor>
+									<label>$INFO[Window(Home).Property(hades.ev.7.time)]</label>
+									<align>left</align>
+									<disabledcolor>40FFFFFF</disabledcolor>
+									<selectedcolor>FFFFB70F</selectedcolor>
+									<scroll estuary="false">true</scroll>
+									<scrollspeed>40</scrollspeed>
+								</control>
+							</control>
+							<control type="textbox">
+								<left>94</left>
+								<top>1</top>
+								<width>436</width>
+								<height min="1" max="65">auto</height>
+								<font>font10</font>
+								<textcolor>FFEEF1F6</textcolor>
+								<label>$INFO[Window(Home).Property(hades.ev.7.text)]</label>
+								<align>left</align>
+							</control>
+							<control type="image">
+								<left>0</left>
+								<top>0</top>
+								<width>530</width>
+								<height>1</height>
+								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<align>left</align>
+						</control>
+						<control type="grouplist">
+							<width>530</width>
+							<height min="36" max="400">auto</height>
+							<orientation>vertical</orientation>
+							<itemgap>0</itemgap>
+							<usecontrolcoords>true</usecontrolcoords>
+							<visible>!String.IsEmpty(Window(Home).Property(hades.ev.8.text))</visible>
+							<control type="group">
+								<left>0</left>
+								<top>0</top>
+								<width>94</width>
+								<height>0</height>
+								<control type="label">
+									<left>0</left>
+									<top>0</top>
+									<width>94</width>
+									<height>36</height>
+									<aligny>center</aligny>
+									<font>font10</font>
+									<textcolor>FF8C93A1</textcolor>
+									<label>$INFO[Window(Home).Property(hades.ev.8.time)]</label>
+									<align>left</align>
+									<disabledcolor>40FFFFFF</disabledcolor>
+									<selectedcolor>FFFFB70F</selectedcolor>
+									<scroll estuary="false">true</scroll>
+									<scrollspeed>40</scrollspeed>
+								</control>
+							</control>
+							<control type="textbox">
+								<left>94</left>
+								<top>1</top>
+								<width>436</width>
+								<height min="1" max="65">auto</height>
+								<font>font10</font>
+								<textcolor>FFEEF1F6</textcolor>
+								<label>$INFO[Window(Home).Property(hades.ev.8.text)]</label>
+								<align>left</align>
+							</control>
+							<control type="image">
+								<left>0</left>
+								<top>0</top>
+								<width>530</width>
+								<height>1</height>
+								<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
+								<aspectratio>stretch</aspectratio>
+							</control>
+							<align>left</align>
+						</control>
+						<align>left</align>
+					</control>
+				</control>
+				<control type="group">
+					<visible>!String.IsEmpty(Window(Home).Property(hades.share.image)) + Control.HasFocus(5702)</visible>
+					<control type="image">
+						<left>1176</left>
+						<top>166</top>
+						<width>540</width>
+						<height>540</height>
+						<texture colordiffuse="FFFFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+						<aspectratio>stretch</aspectratio>
+					</control>
+					<control type="image">
+						<left>1186</left>
+						<top>176</top>
+						<width>520</width>
+						<height>520</height>
+						<texture>$INFO[Window(Home).Property(hades.share.image)]</texture>
+						<aspectratio>keep</aspectratio>
+					</control>
+				</control>
+			</control>
 			<control type="image">
 				<left>44</left>
 				<top>736</top>
@@ -14360,7 +17166,7 @@
 			<control type="grouplist">
 				<left>44</left>
 				<top>750</top>
-				<width>890</width>
+				<width>864</width>
 				<height>60</height>
 				<orientation>horizontal</orientation>
 				<itemgap>22</itemgap>
@@ -14730,7 +17536,7 @@
 				<align>left</align>
 			</control>
 			<control type="group">
-				<left>948</left>
+				<left>912</left>
 				<top>763</top>
 				<visible>!String.IsEmpty(Player.Process(videodvoutputchoice))</visible>
 				<control type="image">
@@ -14758,9 +17564,9 @@
 				</control>
 			</control>
 			<control type="button" id="5561">
-				<left>1016</left>
+				<left>976</left>
 				<top>750</top>
-				<width>700</width>
+				<width>680</width>
 				<height>56</height>
 				<font>font10</font>
 				<textoffsetx>24</textoffsetx>
@@ -14774,15 +17580,20 @@
 				<texturenofocus colordiffuse="FF15181E">special://xbmc/system/hades/colors-white.png</texturenofocus>
 				<ondown>Close</ondown>
 				<onclick>PlayerControl(HadesDVOutput)</onclick>
-				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5556) + !Control.IsVisible(5563)">5556</onup>
 				<onup condition="Control.IsVisible(5563)">5563</onup>
-				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5557) + !Control.IsVisible(5562)">5557</onup>
 				<onup condition="Control.IsVisible(5562)">5562</onup>
-				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5555)">5555</onup>
-				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5558)">5558</onup>
-				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5559)">5559</onup>
-				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5551)">5551</onup>
+				<onup condition="Control.IsVisible(5701)">5702</onup>
+				<onup condition="Control.IsVisible(5564) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701)">5564</onup>
+				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5556) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701) + !Control.IsVisible(5564)">5556</onup>
+				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5551) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701) + !Control.IsVisible(5564)">5551</onup>
+				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5557) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701) + !Control.IsVisible(5564)">5557</onup>
+				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5555) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701) + !Control.IsVisible(5564)">5555</onup>
+				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5558) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701) + !Control.IsVisible(5564)">5558</onup>
+				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5559) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701) + !Control.IsVisible(5564)">5559</onup>
+				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5554) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701) + !Control.IsVisible(5564)">5554</onup>
 				<onup condition="String.IsEmpty(Window(Home).Property(HadesPlayerInfoPage))">5550</onup>
+				<onright>5600</onright>
+				<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
 				<visible>!String.IsEmpty(Player.Process(videodvoutputchoice))</visible>
 				<disabledcolor>40FFFFFF</disabledcolor>
 				<pulseonselect>no</pulseonselect>
@@ -14806,7 +17617,7 @@
 			<control type="label">
 				<left>522</left>
 				<top>688</top>
-				<width>458</width>
+				<width>446</width>
 				<height>32</height>
 				<font>font10</font>
 				<aligny>center</aligny>
@@ -14820,9 +17631,9 @@
 				<scrollspeed>40</scrollspeed>
 			</control>
 			<control type="button" id="5562">
-				<left>1016</left>
+				<left>976</left>
 				<top>664</top>
-				<width>700</width>
+				<width>740</width>
 				<height>56</height>
 				<font>font10</font>
 				<textoffsetx>24</textoffsetx>
@@ -14835,9 +17646,11 @@
 				<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
 				<texturenofocus colordiffuse="FF15181E">special://xbmc/system/hades/colors-white.png</texturenofocus>
 				<ondown condition="Control.IsVisible(5561)">5561</ondown>
-				<ondown condition="!Control.IsVisible(5561)">Close</ondown>
+				<ondown condition="!Control.IsVisible(5561)">5600</ondown>
 				<onclick>PlayerControl(HadesUpscaler)</onclick>
-				<onup>5557</onup>
+				<onup condition="Control.IsVisible(5564)">5564</onup>
+				<onup condition="!Control.IsVisible(5564)">5557</onup>
+				<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
 				<visible>[String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5557) + !String.IsEmpty(Window(Home).Property(hades.video.upscaler))]</visible>
 				<disabledcolor>40FFFFFF</disabledcolor>
 				<pulseonselect>no</pulseonselect>
@@ -14858,32 +17671,89 @@
 				<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
 				<texturenofocus colordiffuse="FF15181E">special://xbmc/system/hades/colors-white.png</texturenofocus>
 				<ondown condition="Control.IsVisible(5561)">5561</ondown>
-				<ondown condition="!Control.IsVisible(5561)">Close</ondown>
+				<ondown condition="!Control.IsVisible(5561)">5600</ondown>
 				<onright condition="Control.IsVisible(5561)">5561</onright>
 				<onclick>PlayerControl(HadesRestorePicture)</onclick>
-				<onup>5556</onup>
+				<onup condition="Control.IsVisible(5564)">5564</onup>
+				<onup condition="!Control.IsVisible(5564)">5556</onup>
+				<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
 				<visible>[String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5556) + !String.IsEmpty(Window(Home).Property(hades.pic.changed))]</visible>
 				<disabledcolor>40FFFFFF</disabledcolor>
 				<pulseonselect>no</pulseonselect>
 			</control>
+			<control type="togglebutton" id="5600">
+				<left>1664</left>
+				<top>750</top>
+				<width>52</width>
+				<height>56</height>
+				<font>font12</font>
+				<textoffsetx>4</textoffsetx>
+				<align>center</align>
+				<aligny>center</aligny>
+				<textcolor>FFB6BDC9</textcolor>
+				<focusedcolor>FF0D0E12</focusedcolor>
+				<label>?</label>
+				<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+				<texturenofocus colordiffuse="FF15181E">special://xbmc/system/hades/colors-white.png</texturenofocus>
+				<usealttexture>!String.IsEmpty(Window(Home).Property(HadesPanelTerm))</usealttexture>
+				<alttexturenofocus colordiffuse="FF3A3F4A">special://xbmc/system/hades/colors-white.png</alttexturenofocus>
+				<alttexturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</alttexturefocus>
+				<onfocus>SetProperty(HadesPanelTerm,help,Home)</onfocus>
+				<onclick>Action(up)</onclick>
+				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5556)">5711</onup>
+				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5557)">5721</onup>
+				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5555)">5731</onup>
+				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5558)">5741</onup>
+				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5559)">5751</onup>
+				<onup condition="String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5554)">5761</onup>
+				<ondown>Close</ondown>
+				<onleft condition="Control.IsVisible(5561)">5561</onleft>
+				<visible>!String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5551)</visible>
+				<disabledcolor>40FFFFFF</disabledcolor>
+				<pulseonselect>no</pulseonselect>
+			</control>
+			<control type="group">
+				<visible>!String.IsEmpty(Window(Home).Property(HadesPanelTerm))</visible>
+				<control type="image">
+					<left>40</left>
+					<top>737</top>
+					<width>1616</width>
+					<height>83</height>
+					<texture colordiffuse="FF0D0E12">special://xbmc/system/hades/colors-white.png</texture>
+					<aspectratio>stretch</aspectratio>
+				</control>
+				<control type="textbox">
+					<left>44</left>
+					<top>742</top>
+					<width>1596</width>
+					<height>71</height>
+					<font>font12</font>
+					<textcolor>FFEEF1F6</textcolor>
+					<label>$VAR[HadesTermVar]</label>
+					<align>left</align>
+				</control>
+			</control>
 			<control type="grouplist" id="5550">
 				<right>44</right>
 				<top>18</top>
-				<width>1000</width>
+				<width>908</width>
 				<height>52</height>
 				<align>right</align>
 				<orientation>horizontal</orientation>
-				<itemgap>4</itemgap>
+				<itemgap>2</itemgap>
 				<onup>Close</onup>
-				<ondown condition="Control.IsVisible(5562)">5562</ondown>
-				<ondown condition="Control.IsVisible(5563)">5563</ondown>
-				<ondown condition="Control.IsVisible(5561) + !Control.IsVisible(5562) + !Control.IsVisible(5563)">5561</ondown>
-				<ondown condition="!Control.IsVisible(5561) + !Control.IsVisible(5562) + !Control.IsVisible(5563)">Close</ondown>
+				<ondown condition="Control.IsVisible(5564)">5564</ondown>
+				<ondown condition="Control.IsVisible(5701) + !Control.IsVisible(5564)">5701</ondown>
+				<ondown condition="Control.IsVisible(5562) + !Control.IsVisible(5564)">5562</ondown>
+				<ondown condition="Control.IsVisible(5563) + !Control.IsVisible(5564)">5563</ondown>
+				<ondown condition="Control.IsVisible(5561) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701) + !Control.IsVisible(5564)">5561</ondown>
+				<ondown condition="!Control.IsVisible(5561) + Control.IsVisible(5600) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701) + !Control.IsVisible(5564)">5600</ondown>
+				<ondown condition="!Control.IsVisible(5561) + !Control.IsVisible(5600) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701) + !Control.IsVisible(5564)">Close</ondown>
 				<control type="togglebutton" id="5556">
-					<width min="110">auto</width>
+					<width min="84">auto</width>
 					<height>52</height>
 					<font>font12</font>
-					<textoffsetx>26</textoffsetx>
+					<textoffsetx>16</textoffsetx>
 					<align>center</align>
 					<aligny>center</aligny>
 					<textcolor>FFB6BDC9</textcolor>
@@ -14896,15 +17766,16 @@
 					<alttexturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</alttexturefocus>
 					<visible>Player.HasVideo</visible>
 					<onfocus>SetProperty(HadesPlayerInfoPage,5556,Home)</onfocus>
+					<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
 					<onclick condition="!String.IsEmpty(Player.Process(videodvoutputchoice))">PlayerControl(HadesDVOutput)</onclick>
 					<disabledcolor>40FFFFFF</disabledcolor>
 					<pulseonselect>no</pulseonselect>
 				</control>
 				<control type="togglebutton" id="5557">
-					<width min="100">auto</width>
+					<width min="84">auto</width>
 					<height>52</height>
 					<font>font12</font>
-					<textoffsetx>26</textoffsetx>
+					<textoffsetx>16</textoffsetx>
 					<align>center</align>
 					<aligny>center</aligny>
 					<textcolor>FFB6BDC9</textcolor>
@@ -14917,15 +17788,16 @@
 					<alttexturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</alttexturefocus>
 					<visible>Player.HasVideo</visible>
 					<onfocus>SetProperty(HadesPlayerInfoPage,5557,Home)</onfocus>
+					<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
 					<onclick condition="!String.IsEmpty(Window(Home).Property(hades.video.upscaler))">PlayerControl(HadesUpscaler)</onclick>
 					<disabledcolor>40FFFFFF</disabledcolor>
 					<pulseonselect>no</pulseonselect>
 				</control>
 				<control type="togglebutton" id="5555">
-					<width min="110">auto</width>
+					<width min="84">auto</width>
 					<height>52</height>
 					<font>font12</font>
-					<textoffsetx>26</textoffsetx>
+					<textoffsetx>16</textoffsetx>
 					<align>center</align>
 					<aligny>center</aligny>
 					<textcolor>FFB6BDC9</textcolor>
@@ -14938,15 +17810,16 @@
 					<alttexturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</alttexturefocus>
 					<visible>!String.IsEmpty(Player.Process(videodvoutputchoice)) | [String.IsEqual(VideoPlayer.HdrType,dolbyvision) + [!String.IsEmpty(Window(Home).Property(hades.dv.transport)) | String.IsEqual(Window(Home).Property(hades.dv.vsif),hdmi14b) | !String.IsEmpty(Window(Home).Property(hades.dv.display)) | String.IsEqual(Window(Home).Property(hades.dv.reason),unread) | String.IsEqual(Window(Home).Property(hades.dv.state),native) | String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) | !String.IsEmpty(Window(Home).Property(hades.dv.passes))]]</visible>
 					<onfocus>SetProperty(HadesPlayerInfoPage,5555,Home)</onfocus>
+					<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
 					<onclick condition="!String.IsEmpty(Player.Process(videodvoutputchoice))">PlayerControl(HadesDVOutput)</onclick>
 					<disabledcolor>40FFFFFF</disabledcolor>
 					<pulseonselect>no</pulseonselect>
 				</control>
 				<control type="togglebutton" id="5558">
-					<width min="100">auto</width>
+					<width min="84">auto</width>
 					<height>52</height>
 					<font>font12</font>
-					<textoffsetx>26</textoffsetx>
+					<textoffsetx>16</textoffsetx>
 					<align>center</align>
 					<aligny>center</aligny>
 					<textcolor>FFB6BDC9</textcolor>
@@ -14958,14 +17831,15 @@
 					<alttexturenofocus colordiffuse="FF20242C">special://xbmc/system/hades/colors-white.png</alttexturenofocus>
 					<alttexturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</alttexturefocus>
 					<onfocus>SetProperty(HadesPlayerInfoPage,5558,Home)</onfocus>
+					<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
 					<disabledcolor>40FFFFFF</disabledcolor>
 					<pulseonselect>no</pulseonselect>
 				</control>
 				<control type="togglebutton" id="5559">
-					<width min="100">auto</width>
+					<width min="84">auto</width>
 					<height>52</height>
 					<font>font12</font>
-					<textoffsetx>26</textoffsetx>
+					<textoffsetx>16</textoffsetx>
 					<align>center</align>
 					<aligny>center</aligny>
 					<textcolor>FFB6BDC9</textcolor>
@@ -14977,6 +17851,28 @@
 					<alttexturenofocus colordiffuse="FF20242C">special://xbmc/system/hades/colors-white.png</alttexturenofocus>
 					<alttexturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</alttexturefocus>
 					<onfocus>SetProperty(HadesPlayerInfoPage,5559,Home)</onfocus>
+					<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
+					<disabledcolor>40FFFFFF</disabledcolor>
+					<pulseonselect>no</pulseonselect>
+				</control>
+				<control type="togglebutton" id="5554">
+					<width min="84">auto</width>
+					<height>52</height>
+					<font>font12</font>
+					<textoffsetx>16</textoffsetx>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>FFB6BDC9</textcolor>
+					<focusedcolor>FF0D0E12</focusedcolor>
+					<label>$ADDON[skin.estuary 61888]</label>
+					<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+					<texturenofocus />
+					<usealttexture>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5554)</usealttexture>
+					<alttexturenofocus colordiffuse="FF20242C">special://xbmc/system/hades/colors-white.png</alttexturenofocus>
+					<alttexturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</alttexturefocus>
+					<visible>Player.HasVideo</visible>
+					<onfocus>SetProperty(HadesPlayerInfoPage,5554,Home)</onfocus>
+					<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
 					<disabledcolor>40FFFFFF</disabledcolor>
 					<pulseonselect>no</pulseonselect>
 				</control>

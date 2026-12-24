@@ -6,11 +6,14 @@
 	     away. No fades: the panel is static while it is open, and it is there at once. Opened as
 	     ActivateWindow(playerprocessinfo,dolbyvision) (a key of the keymaps: holding Y on a game controller, Shift+O
 	     on a keyboard), use the Dolby Vision page (5555) if visible. Asking for a hidden tab clears the
-	     previous focus, so fall back to the overview on videos without that page. -->
-	<onload condition="Player.HasVideo + [!Control.IsVisible(5555) | !String.IsEqual(Window(Home).Property(hades.info.open),dolbyvision)]">SetFocus(5556)</onload>
+	     previous focus, so fall back to the overview on videos without that page. Opened as
+	     ActivateWindow(playerprocessinfo,playback), it shows the page of the playback (5554). -->
+	<onload condition="Player.HasVideo + [!Control.IsVisible(5555) | !String.IsEqual(Window(Home).Property(hades.info.open),dolbyvision)] + !String.IsEqual(Window(Home).Property(hades.info.open),playback)">SetFocus(5556)</onload>
 	<onload condition="Player.HasVideo + Control.IsVisible(5555) + String.IsEqual(Window(Home).Property(hades.info.open),dolbyvision)">SetFocus(5555)</onload>
+	<onload condition="Player.HasVideo + String.IsEqual(Window(Home).Property(hades.info.open),playback)">SetFocus(5554)</onload>
 	<onunload>ClearProperty(PlayerInfoDialogFocus,Home)</onunload>
 	<onunload>ClearProperty(hades.info.open,Home)</onunload>
+	<onunload>ClearProperty(HadesPanelTerm,Home)</onunload>
 	<controls>
 		<!-- Hades: the player information, key O (design B, the path of the signal). One opaque panel (the picture
 		     behind it may be bright HDR, and text on a translucent panel would be washed out) in one frame for every
@@ -77,21 +80,35 @@
 					<visible>String.IsEqual(Window(Home).Property(hades.sum.state),warn)</visible>
 				</control>
 			</control>
+			<!-- (as wide as the tabs leave it: with that of Dolby Vision or of live TV, and without them) -->
 			<control type="label">
 				<left>100</left>
 				<top>16</top>
-				<width>900</width>
+				<width>694</width>
 				<height>64</height>
 				<aligny>center</aligny>
 				<font>font37</font>
 				<textcolor>FFEEF1F6</textcolor>
+				<scroll>true</scroll>
 				<label>$VAR[HadesSumHeadVar]</label>
-				<visible>!String.IsEmpty(Window(Home).Property(hades.sum.state))</visible>
+				<visible>!String.IsEmpty(Window(Home).Property(hades.sum.state)) + [Control.IsVisible(5555) | Control.IsVisible(5551)]</visible>
+			</control>
+			<control type="label">
+				<left>100</left>
+				<top>16</top>
+				<width>850</width>
+				<height>64</height>
+				<aligny>center</aligny>
+				<font>font37</font>
+				<textcolor>FFEEF1F6</textcolor>
+				<scroll>true</scroll>
+				<label>$VAR[HadesSumHeadVar]</label>
+				<visible>!String.IsEmpty(Window(Home).Property(hades.sum.state)) + !Control.IsVisible(5555) + !Control.IsVisible(5551)</visible>
 			</control>
 			<control type="label">
 				<left>44</left>
 				<top>16</top>
-				<width>956</width>
+				<width>736</width>
 				<height>64</height>
 				<aligny>center</aligny>
 				<font>font37</font>
@@ -130,7 +147,31 @@
 				<font>font10</font>
 				<textcolor>FFA9B6CC</textcolor>
 				<label>$VAR[HadesSumTodoVar]</label>
-				<visible>!String.IsEmpty(Window(Home).Property(hades.sum.todo))</visible>
+				<visible>!String.IsEmpty(Window(Home).Property(hades.sum.todo)) + String.IsEmpty(Window(Home).Property(hades.fix.name))</visible>
+			</control>
+			<control type="label">
+				<left>100</left>
+				<top>104</top>
+				<width>1336</width>
+				<height>30</height>
+				<aligny>center</aligny>
+				<font>font10</font>
+				<textcolor>FFA9B6CC</textcolor>
+				<scroll>true</scroll>
+				<label>$VAR[HadesSumTodoVar]</label>
+				<visible>!String.IsEmpty(Window(Home).Property(hades.sum.todo)) + !String.IsEmpty(Window(Home).Property(hades.fix.name))</visible>
+			</control>
+			<control type="label">
+				<left>100</left>
+				<top>104</top>
+				<width>1336</width>
+				<height>30</height>
+				<aligny>center</aligny>
+				<font>font10</font>
+				<textcolor>FFA9B6CC</textcolor>
+				<scroll>true</scroll>
+				<label>$INFO[Window(Home).Property(hades.fix.name)]$INFO[Window(Home).Property(hades.fix.value),: ]</label>
+				<visible>String.IsEmpty(Window(Home).Property(hades.sum.todo)) + !String.IsEmpty(Window(Home).Property(hades.fix.name))</visible>
 			</control>
 			<control type="label">
 				<left>100</left>
@@ -142,7 +183,7 @@
 				<textcolor>FF8C93A1</textcolor>
 				<scroll>true</scroll>
 				<label>+ $INFO[Window(Home).Property(hades.sum.more)] $ADDON[skin.estuary 52737]$INFO[Window(Home).Property(hades.pic.reason),  ·  $ADDON[skin.estuary 52576]  ,]$INFO[Window(Home).Property(hades.pic.profile),  ·  ,]</label>
-				<visible>String.IsEmpty(Window(Home).Property(hades.sum.todo)) + String.IsEmpty(Window(Home).Property(hades.pic.changed)) + !String.IsEmpty(Window(Home).Property(hades.sum.more)) + !String.IsEqual(Window(Home).Property(hades.sum.more),0)</visible>
+				<visible>String.IsEmpty(Window(Home).Property(hades.sum.todo)) + String.IsEmpty(Window(Home).Property(hades.fix.name)) + String.IsEmpty(Window(Home).Property(hades.pic.changed)) + !String.IsEmpty(Window(Home).Property(hades.sum.more)) + !String.IsEqual(Window(Home).Property(hades.sum.more),0)</visible>
 			</control>
 			<!-- A profile may set the same values as the defaults. Keep its reason separate from the
 			     list of changes, and leave the whole line to any action the viewer needs to take. -->
@@ -156,7 +197,7 @@
 				<textcolor>FFA9B6CC</textcolor>
 				<scroll>true</scroll>
 				<label>$ADDON[skin.estuary 52576]  $INFO[Window(Home).Property(hades.pic.reason)]$INFO[Window(Home).Property(hades.pic.profile),  ·  ,]</label>
-				<visible>String.IsEmpty(Window(Home).Property(hades.sum.todo)) + String.IsEmpty(Window(Home).Property(hades.pic.changed)) + [String.IsEmpty(Window(Home).Property(hades.sum.more)) | String.IsEqual(Window(Home).Property(hades.sum.more),0)] + !String.IsEmpty(Window(Home).Property(hades.pic.reason))</visible>
+				<visible>String.IsEmpty(Window(Home).Property(hades.sum.todo)) + String.IsEmpty(Window(Home).Property(hades.fix.name)) + String.IsEmpty(Window(Home).Property(hades.pic.changed)) + [String.IsEmpty(Window(Home).Property(hades.sum.more)) | String.IsEqual(Window(Home).Property(hades.sum.more),0)] + !String.IsEmpty(Window(Home).Property(hades.pic.reason))</visible>
 			</control>
 			<!-- Hades: where nothing is to be done, the settings of the user that change the picture of this video
 			     from the film, in their words (hades.pic.changed: the first three and how many more); the button under
@@ -172,7 +213,44 @@
 				<textcolor>FFFFDEB3</textcolor>
 				<scroll>true</scroll>
 				<label>$ADDON[skin.estuary 54448] $INFO[Window(Home).Property(hades.pic.changed)]$INFO[Window(Home).Property(hades.pic.reason),  ·  $ADDON[skin.estuary 52576]  ,]$INFO[Window(Home).Property(hades.pic.profile),  ·  ,]</label>
-				<visible>String.IsEmpty(Window(Home).Property(hades.sum.todo)) + !String.IsEmpty(Window(Home).Property(hades.pic.changed))</visible>
+				<visible>String.IsEmpty(Window(Home).Property(hades.sum.todo)) + String.IsEmpty(Window(Home).Property(hades.fix.name)) + !String.IsEmpty(Window(Home).Property(hades.pic.changed))</visible>
+			</control>
+			<!-- Hades: where a setting of Hades or Kodi is what keeps the video from arriving as it was made
+			     (utils/PlaybackRemedy.h), the button that changes it from here, in a dialog over the video that says
+			     its name (PlayerControl(HadesRemedy)). On every page, beside the advice that it is about, or the name
+			     of the setting where there is no advice; down from the tabs comes here first. Nothing where no
+			     setting does, or where the level of the settings or the lock of the profile keeps it from the
+			     viewer. -->
+			<control type="button" id="5564">
+				<left>1456</left>
+				<top>104</top>
+				<width>260</width>
+				<height>34</height>
+				<font>font10</font>
+				<textoffsetx>16</textoffsetx>
+				<align>center</align>
+				<aligny>center</aligny>
+				<textcolor>FFEEF1F6</textcolor>
+				<focusedcolor>FF0D0E12</focusedcolor>
+				<label>$LOCALIZE[66145]</label>
+				<texturefocus colordiffuse="FFFFDEB3">colors/white.png</texturefocus>
+				<texturenofocus colordiffuse="FF15181E">colors/white.png</texturenofocus>
+				<ondown condition="Control.IsVisible(5701)">5701</ondown>
+				<ondown condition="Control.IsVisible(5562)">5562</ondown>
+				<ondown condition="Control.IsVisible(5563)">5563</ondown>
+				<ondown condition="Control.IsVisible(5561) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701)">5561</ondown>
+				<ondown condition="!Control.IsVisible(5561) + Control.IsVisible(5600) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701)">5600</ondown>
+				<ondown condition="!Control.IsVisible(5561) + !Control.IsVisible(5600) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701)">Close</ondown>
+				<onclick>PlayerControl(HadesRemedy)</onclick>
+				<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
+				<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5556)">5556</onup>
+				<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5551)">5551</onup>
+				<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5557)">5557</onup>
+				<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5555)">5555</onup>
+				<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5558)">5558</onup>
+				<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5559)">5559</onup>
+				<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5554)">5554</onup>
+				<visible>!String.IsEmpty(Window(Home).Property(hades.fix.name))</visible>
 			</control>
 			<control type="image">
 				<left>44</left>
@@ -381,7 +459,8 @@
 						<texture colordiffuse="FFFFDEB3">buttons/roundbutton-fo.png</texture>
 					</control>
 					<!-- the film -->
-					<control type="grouplist">
+					<control type="grouplist" id="5711">
+						<onup>5712</onup><onleft>0</onleft><onright>5712</onright>
 						<left>44</left>
 						<top>386</top>
 						<width>540</width>
@@ -390,6 +469,7 @@
 						<itemgap>0</itemgap>
 						<usecontrolcoords>true</usecontrolcoords>
 						<include content="HadesPanelRow">
+							<param name="explained" value="true"/><param name="id" value="5601"/><param name="term" value="area"/><param name="up" value="5556"/><param name="down" value="5602"/><param name="before" value="0"/><param name="after" value="5712"/>
 							<param name="name" value="$ADDON[skin.estuary 52760]"/>
 							<param name="value" value="$INFO[Window(Home).Property(hades.video.area)]"/>
 							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.area))"/>
@@ -411,6 +491,7 @@
 							<param name="valuemax" value="96"/>
 						</include>
 						<include content="HadesPanelRow">
+							<param name="explained" value="true"/><param name="id" value="5602"/><param name="term" value="mastering"/><param name="up" value="5601"/><param name="down" value="5603"/><param name="before" value="0"/><param name="after" value="5712"/>
 							<param name="name" value="$ADDON[skin.estuary 51836]"/>
 							<param name="value" value="$INFO[Window(Home).Property(hades.dv.source),, nits]"/>
 							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.source))"/>
@@ -420,6 +501,7 @@
 							<param name="height" value="44"/>
 						</include>
 						<include content="HadesPanelRow">
+							<param name="explained" value="true"/><param name="id" value="5603"/><param name="term" value="mastering"/><param name="up" value="5602"/><param name="down" value="5600"/><param name="before" value="0"/><param name="after" value="5712"/>
 							<param name="name" value="$ADDON[skin.estuary 51833]"/>
 							<param name="value" value="$INFO[Window(Home).Property(hades.src.mastering),, nits]"/>
 							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.src.mastering)) + String.IsEmpty(Window(Home).Property(hades.dv.source))"/>
@@ -449,7 +531,8 @@
 						</include>
 					</control>
 					<!-- Hades -->
-					<control type="grouplist">
+					<control type="grouplist" id="5712">
+						<onup>5713</onup><onleft>5711</onleft><onright>5713</onright>
 						<left>610</left>
 						<top>386</top>
 						<width>540</width>
@@ -480,6 +563,7 @@
 							<param name="valuemax" value="65"/>
 						</include>
 						<include content="HadesPanelRow">
+							<param name="explained" value="true"/><param name="id" value="5604"/><param name="term" value="layers"/><param name="up" value="5556"/><param name="down" value="5605"/><param name="before" value="5711"/><param name="after" value="5713"/>
 							<param name="name" value="$ADDON[skin.estuary 51660]"/>
 							<param name="value" value="$VAR[HadesDVLayersShortVar]"/>
 							<param name="visible" value="[String.IsEqual(Window(Home).Property(hades.dv.state),native) | String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) | String.IsEqual(Window(Home).Property(hades.dv.state),sdr)] + !String.IsEmpty(Window(Home).Property(hades.dv.layers))"/>
@@ -490,6 +574,7 @@
 							<param name="font" value="font10"/>
 						</include>
 						<include content="HadesPanelRowWide">
+							<param name="explained" value="true"/><param name="id" value="5605"/><param name="term" value="rpu"/><param name="up" value="5604"/><param name="down" value="5606"/><param name="before" value="5711"/><param name="after" value="5713"/>
 							<param name="name" value="$ADDON[skin.estuary 52768]"/>
 							<param name="value" value="$INFO[Window(Home).Property(hades.dv.sent)]"/>
 							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.sent))"/>
@@ -503,6 +588,7 @@
 							<param name="valuemax" value="65"/>
 						</include>
 						<include content="HadesPanelRow">
+							<param name="explained" value="true"/><param name="id" value="5606"/><param name="term" value="headroom"/><param name="up" value="5605"/><param name="down" value="5600"/><param name="before" value="5711"/><param name="after" value="5713"/>
 							<param name="name" value="$ADDON[skin.estuary 52769]"/>
 							<param name="value" value="$INFO[Window(Home).Property(hades.dv.gpu),, ms]$INFO[Window(Home).Property(hades.dv.headroom), (, ms $ADDON[skin.estuary 52795])]"/>
 							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.gpu))"/>
@@ -523,7 +609,8 @@
 						</include>
 					</control>
 					<!-- your TV -->
-					<control type="grouplist">
+					<control type="grouplist" id="5713">
+						<onup>5714</onup><onleft>5712</onleft><onright>0</onright>
 						<left>1176</left>
 						<top>386</top>
 						<width>540</width>
@@ -532,6 +619,7 @@
 						<itemgap>0</itemgap>
 						<usecontrolcoords>true</usecontrolcoords>
 						<include content="HadesPanelRow">
+							<param name="explained" value="true"/><param name="id" value="5607"/><param name="term" value="eotf"/><param name="up" value="5556"/><param name="down" value="5608"/><param name="before" value="5712"/><param name="after" value="0"/>
 							<param name="name" value="$ADDON[skin.estuary 52773]"/>
 							<param name="value" value="$VAR[HadesOvEotfVar]"/>
 							<param name="visible" value="String.IsEqual(Window(Home).Property(hades.out.signal),dv) | !String.IsEmpty(Player.Process(videooutputeotf))"/>
@@ -541,6 +629,7 @@
 							<param name="height" value="44"/>
 						</include>
 						<include content="HadesPanelRow">
+							<param name="explained" value="true"/><param name="id" value="5608"/><param name="term" value="signalling"/><param name="up" value="5607"/><param name="down" value="5609"/><param name="before" value="5712"/><param name="after" value="0"/>
 							<param name="name" value="$ADDON[skin.estuary 52775]"/>
 							<param name="value" value="$VAR[HadesOvSignallingVar]"/>
 							<param name="visible" value="String.IsEqual(Window(Home).Property(hades.out.signal),dv)"/>
@@ -551,6 +640,7 @@
 							<param name="height" value="44"/>
 						</include>
 						<include content="HadesPanelRow">
+							<param name="explained" value="true"/><param name="id" value="5609"/><param name="term" value="mastering"/><param name="up" value="5608"/><param name="down" value="5610"/><param name="before" value="5712"/><param name="after" value="0"/>
 							<param name="name" value="$ADDON[skin.estuary 51833]"/>
 							<param name="value" value="$VAR[HadesOutMasteringVar]"/>
 							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.cll))"/>
@@ -560,6 +650,7 @@
 							<param name="height" value="44"/>
 						</include>
 						<include content="HadesPanelRow">
+							<param name="explained" value="true"/><param name="id" value="5610"/><param name="term" value="light"/><param name="up" value="5609"/><param name="down" value="5611"/><param name="before" value="5712"/><param name="after" value="0"/>
 							<param name="name" value="MaxCLL / MaxFALL"/>
 							<param name="value" value="$VAR[HadesOutCllVar]"/>
 							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.cll))"/>
@@ -591,6 +682,7 @@
 							<param name="valuemax" value="65"/>
 						</include>
 						<include content="HadesPanelRow">
+							<param name="explained" value="true"/><param name="id" value="5611"/><param name="term" value="sent"/><param name="up" value="5610"/><param name="down" value="5600"/><param name="before" value="5712"/><param name="after" value="0"/>
 							<param name="name" value="$ADDON[skin.estuary 52777]"/>
 							<param name="value" value="$VAR[HadesAudioSignalVar]"/>
 							<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec) + !String.IsEmpty(Window(Home).Property(hades.audio.channels))"/>
@@ -798,7 +890,8 @@
 						<texture colordiffuse="FFFFDEB3">buttons/roundbutton-fo.png</texture>
 					</control>
 					<!-- the film -->
-					<control type="grouplist">
+					<control type="grouplist" id="5714">
+						<onup>5715</onup><onleft>0</onleft><onright>5715</onright>
 						<left>44</left>
 						<top>336</top>
 						<width>540</width>
@@ -807,6 +900,7 @@
 						<itemgap>0</itemgap>
 						<usecontrolcoords>true</usecontrolcoords>
 						<include content="HadesPanelRow">
+							<param name="explained" value="true"/><param name="id" value="5612"/><param name="term" value="area"/><param name="up" value="5556"/><param name="down" value="5613"/><param name="before" value="0"/><param name="after" value="5715"/>
 							<param name="name" value="$ADDON[skin.estuary 52760]"/>
 							<param name="value" value="$INFO[Window(Home).Property(hades.video.area)]"/>
 							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.area))"/>
@@ -828,6 +922,7 @@
 							<param name="valuemax" value="96"/>
 						</include>
 						<include content="HadesPanelRow">
+							<param name="explained" value="true"/><param name="id" value="5613"/><param name="term" value="mastering"/><param name="up" value="5612"/><param name="down" value="5614"/><param name="before" value="0"/><param name="after" value="5715"/>
 							<param name="name" value="$ADDON[skin.estuary 51836]"/>
 							<param name="value" value="$INFO[Window(Home).Property(hades.dv.source),, nits]"/>
 							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.source))"/>
@@ -837,6 +932,7 @@
 							<param name="height" value="38"/>
 						</include>
 						<include content="HadesPanelRow">
+							<param name="explained" value="true"/><param name="id" value="5614"/><param name="term" value="mastering"/><param name="up" value="5613"/><param name="down" value="5600"/><param name="before" value="0"/><param name="after" value="5715"/>
 							<param name="name" value="$ADDON[skin.estuary 51833]"/>
 							<param name="value" value="$INFO[Window(Home).Property(hades.src.mastering),, nits]"/>
 							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.src.mastering)) + String.IsEmpty(Window(Home).Property(hades.dv.source))"/>
@@ -866,7 +962,8 @@
 						</include>
 					</control>
 					<!-- Hades -->
-					<control type="grouplist">
+					<control type="grouplist" id="5715">
+						<onup>5716</onup><onleft>5714</onleft><onright>5716</onright>
 						<left>610</left>
 						<top>336</top>
 						<width>540</width>
@@ -897,6 +994,7 @@
 							<param name="valuemax" value="65"/>
 						</include>
 						<include content="HadesPanelRow">
+							<param name="explained" value="true"/><param name="id" value="5615"/><param name="term" value="layers"/><param name="up" value="5556"/><param name="down" value="5616"/><param name="before" value="5714"/><param name="after" value="5716"/>
 							<param name="name" value="$ADDON[skin.estuary 51660]"/>
 							<param name="value" value="$VAR[HadesDVLayersShortVar]"/>
 							<param name="visible" value="[String.IsEqual(Window(Home).Property(hades.dv.state),native) | String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) | String.IsEqual(Window(Home).Property(hades.dv.state),sdr)] + !String.IsEmpty(Window(Home).Property(hades.dv.layers))"/>
@@ -907,6 +1005,7 @@
 							<param name="font" value="font10"/>
 						</include>
 						<include content="HadesPanelRowWide">
+							<param name="explained" value="true"/><param name="id" value="5616"/><param name="term" value="rpu"/><param name="up" value="5615"/><param name="down" value="5617"/><param name="before" value="5714"/><param name="after" value="5716"/>
 							<param name="name" value="$ADDON[skin.estuary 52768]"/>
 							<param name="value" value="$INFO[Window(Home).Property(hades.dv.sent)]"/>
 							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.sent))"/>
@@ -920,6 +1019,7 @@
 							<param name="valuemax" value="65"/>
 						</include>
 						<include content="HadesPanelRowWide">
+							<param name="explained" value="true"/><param name="id" value="5617"/><param name="term" value="mapped"/><param name="up" value="5616"/><param name="down" value="5618"/><param name="before" value="5714"/><param name="after" value="5716"/>
 							<param name="name" value="$ADDON[skin.estuary 61889]"/>
 							<param name="value" value="$VAR[HadesOutAdaptVar]"/>
 							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.adapt))"/>
@@ -933,6 +1033,7 @@
 							<param name="valuemax" value="96"/>
 						</include>
 						<include content="HadesPanelRow">
+							<param name="explained" value="true"/><param name="id" value="5618"/><param name="term" value="headroom"/><param name="up" value="5617"/><param name="down" value="5600"/><param name="before" value="5714"/><param name="after" value="5716"/>
 							<param name="name" value="$ADDON[skin.estuary 52769]"/>
 							<param name="value" value="$INFO[Window(Home).Property(hades.dv.gpu),, ms]$INFO[Window(Home).Property(hades.dv.headroom), (, ms $ADDON[skin.estuary 52795])]"/>
 							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.gpu))"/>
@@ -953,7 +1054,8 @@
 						</include>
 					</control>
 					<!-- your TV -->
-					<control type="grouplist">
+					<control type="grouplist" id="5716">
+						<onup>5556</onup><onleft>5715</onleft><onright>0</onright>
 						<left>1176</left>
 						<top>336</top>
 						<width>540</width>
@@ -962,6 +1064,7 @@
 						<itemgap>0</itemgap>
 						<usecontrolcoords>true</usecontrolcoords>
 						<include content="HadesPanelRow">
+							<param name="explained" value="true"/><param name="id" value="5619"/><param name="term" value="eotf"/><param name="up" value="5556"/><param name="down" value="5620"/><param name="before" value="5715"/><param name="after" value="0"/>
 							<param name="name" value="$ADDON[skin.estuary 52773]"/>
 							<param name="value" value="$VAR[HadesOvEotfVar]"/>
 							<param name="visible" value="String.IsEqual(Window(Home).Property(hades.out.signal),dv) | !String.IsEmpty(Player.Process(videooutputeotf))"/>
@@ -971,6 +1074,7 @@
 							<param name="height" value="38"/>
 						</include>
 						<include content="HadesPanelRow">
+							<param name="explained" value="true"/><param name="id" value="5620"/><param name="term" value="signalling"/><param name="up" value="5619"/><param name="down" value="5621"/><param name="before" value="5715"/><param name="after" value="0"/>
 							<param name="name" value="$ADDON[skin.estuary 52775]"/>
 							<param name="value" value="$VAR[HadesOvSignallingVar]"/>
 							<param name="visible" value="String.IsEqual(Window(Home).Property(hades.out.signal),dv)"/>
@@ -981,6 +1085,7 @@
 							<param name="height" value="38"/>
 						</include>
 						<include content="HadesPanelRow">
+							<param name="explained" value="true"/><param name="id" value="5621"/><param name="term" value="mastering"/><param name="up" value="5620"/><param name="down" value="5622"/><param name="before" value="5715"/><param name="after" value="0"/>
 							<param name="name" value="$ADDON[skin.estuary 51833]"/>
 							<param name="value" value="$VAR[HadesOutMasteringVar]"/>
 							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.cll))"/>
@@ -990,6 +1095,7 @@
 							<param name="height" value="38"/>
 						</include>
 						<include content="HadesPanelRow">
+							<param name="explained" value="true"/><param name="id" value="5622"/><param name="term" value="light"/><param name="up" value="5621"/><param name="down" value="5623"/><param name="before" value="5715"/><param name="after" value="0"/>
 							<param name="name" value="MaxCLL / MaxFALL"/>
 							<param name="value" value="$VAR[HadesOutCllVar]"/>
 							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.cll))"/>
@@ -1021,6 +1127,7 @@
 							<param name="valuemax" value="65"/>
 						</include>
 						<include content="HadesPanelRow">
+							<param name="explained" value="true"/><param name="id" value="5623"/><param name="term" value="sent"/><param name="up" value="5622"/><param name="down" value="5600"/><param name="before" value="5715"/><param name="after" value="0"/>
 							<param name="name" value="$ADDON[skin.estuary 52777]"/>
 							<param name="value" value="$VAR[HadesAudioSignalVar]"/>
 							<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec) + !String.IsEmpty(Window(Home).Property(hades.audio.channels))"/>
@@ -1037,7 +1144,8 @@
 			<!-- ================= video ================= -->
 			<control type="group">
 				<visible>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5557)</visible>
-				<control type="grouplist">
+				<control type="grouplist" id="5721">
+					<onup>5722</onup><onleft>0</onleft><onright>5722</onright>
 					<left>44</left>
 					<top>156</top>
 					<width>530</width>
@@ -1101,6 +1209,7 @@
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowFlash">
+						<param name="explained" value="true"/><param name="id" value="5624"/><param name="term" value="area"/><param name="up" value="5557"/><param name="down" value="5625"/><param name="before" value="0"/><param name="after" value="5722"/>
 						<param name="name" value="$ADDON[skin.estuary 52760]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.video.area)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.area))"/>
@@ -1151,6 +1260,7 @@
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowFlash">
+						<param name="explained" value="true"/><param name="id" value="5625"/><param name="term" value="mastering"/><param name="up" value="5624"/><param name="down" value="5626"/><param name="before" value="0"/><param name="after" value="5722"/>
 						<param name="name" value="$ADDON[skin.estuary 51833]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.src.mastering),, nits]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.src.mastering))"/>
@@ -1159,6 +1269,7 @@
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowFlash">
+						<param name="explained" value="true"/><param name="id" value="5626"/><param name="term" value="light"/><param name="up" value="5625"/><param name="down" value="5600"/><param name="before" value="0"/><param name="after" value="5722"/>
 						<param name="name" value="$ADDON[skin.estuary 52764]"/>
 						<param name="value" value="$VAR[HadesSrcCllVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.src.cll))"/>
@@ -1176,7 +1287,8 @@
 						<param name="height" value="32"/>
 					</include>
 				</control>
-				<control type="grouplist">
+				<control type="grouplist" id="5722">
+					<onup>5723</onup><onleft>5721</onleft><onright>5723</onright>
 					<left>615</left>
 					<top>156</top>
 					<width>530</width>
@@ -1197,6 +1309,7 @@
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowFlash">
+						<param name="explained" value="true"/><param name="id" value="5627"/><param name="term" value="eotf"/><param name="up" value="5557"/><param name="down" value="5628"/><param name="before" value="5721"/><param name="after" value="5723"/>
 						<param name="name" value="$ADDON[skin.estuary 52773]"/>
 						<param name="value" value="$VAR[HadesOvEotfVar]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.out.signal),dv) | !String.IsEmpty(Player.Process(videooutputeotf))"/>
@@ -1269,6 +1382,7 @@
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="explained" value="true"/><param name="id" value="5628"/><param name="term" value="signalling"/><param name="up" value="5627"/><param name="down" value="5600"/><param name="before" value="5721"/><param name="after" value="5723"/>
 						<param name="name" value="$ADDON[skin.estuary 52775]"/>
 						<param name="value" value="$VAR[HadesOvSignallingVar]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.out.signal),dv)"/>
@@ -1316,7 +1430,8 @@
 						<param name="valuemax" value="96"/>
 					</include>
 				</control>
-				<control type="grouplist">
+				<control type="grouplist" id="5723">
+					<onup>5557</onup><onleft>5722</onleft><onright>0</onright>
 					<left>1186</left>
 					<top>156</top>
 					<width>530</width>
@@ -1398,6 +1513,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRowFlash">
+						<param name="explained" value="true"/><param name="id" value="5629"/><param name="term" value="mastering"/><param name="up" value="5557"/><param name="down" value="5630"/><param name="before" value="5722"/><param name="after" value="0"/>
 						<param name="name" value="$ADDON[skin.estuary 51833]"/>
 						<param name="value" value="$VAR[HadesOutMasteringVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.cll))"/>
@@ -1413,6 +1529,7 @@
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowFlash">
+						<param name="explained" value="true"/><param name="id" value="5630"/><param name="term" value="light"/><param name="up" value="5629"/><param name="down" value="5631"/><param name="before" value="5722"/><param name="after" value="0"/>
 						<param name="name" value="MaxCLL / MaxFALL"/>
 						<param name="value" value="$VAR[HadesOutCllVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.cll))"/>
@@ -1449,6 +1566,7 @@
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowWide">
+						<param name="explained" value="true"/><param name="id" value="5631"/><param name="term" value="mapped"/><param name="up" value="5630"/><param name="down" value="5600"/><param name="before" value="5722"/><param name="after" value="0"/>
 						<param name="name" value="$ADDON[skin.estuary 61889]"/>
 						<param name="value" value="$VAR[HadesOutAdaptVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.adapt))"/>
@@ -2039,7 +2157,8 @@
 					<height>1</height>
 					<texture colordiffuse="FF2A2E37">colors/white.png</texture>
 				</control>
-				<control type="grouplist">
+				<control type="grouplist" id="5731">
+					<onup>5732</onup><onleft>0</onleft><onright>5732</onright>
 					<left>44</left>
 					<top>300</top>
 					<width>530</width>
@@ -2071,6 +2190,7 @@
 						<param name="valuemax" value="65"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="explained" value="true"/><param name="id" value="5632"/><param name="term" value="profile"/><param name="up" value="5555"/><param name="down" value="5633"/><param name="before" value="0"/><param name="after" value="5732"/>
 						<param name="name" value="$ADDON[skin.estuary 51661]"/>
 						<param name="value" value="$INFO[VideoPlayer.HdrDetail,P]"/>
 						<param name="visible" value="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + !String.IsEmpty(VideoPlayer.HdrDetail)"/>
@@ -2080,6 +2200,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRowFlash">
+						<param name="explained" value="true"/><param name="id" value="5633"/><param name="term" value="layers"/><param name="up" value="5632"/><param name="down" value="5634"/><param name="before" value="0"/><param name="after" value="5732"/>
 						<param name="name" value="$ADDON[skin.estuary 51660]"/>
 						<param name="value" value="$VAR[HadesDVLayersShortVar]"/>
 						<param name="visible" value="[String.IsEqual(Window(Home).Property(hades.dv.state),native) | String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) | String.IsEqual(Window(Home).Property(hades.dv.state),sdr)] + !String.IsEmpty(Window(Home).Property(hades.dv.layers))"/>
@@ -2090,6 +2211,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="explained" value="true"/><param name="id" value="5634"/><param name="term" value="layers"/><param name="up" value="5633"/><param name="down" value="5635"/><param name="before" value="0"/><param name="after" value="5732"/>
 						<param name="name" value="$ADDON[skin.estuary 51835]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.fel),, (10 s)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.fel))"/>
@@ -2099,6 +2221,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="explained" value="true"/><param name="id" value="5635"/><param name="term" value="layers"/><param name="up" value="5634"/><param name="down" value="5636"/><param name="before" value="0"/><param name="after" value="5732"/>
 						<param name="name" value="$ADDON[skin.estuary 61884]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.composebits)]$INFO[Window(Home).Property(hades.dv.composeout),$COMMA $ADDON[skin.estuary 61893] ,]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.composebits))"/>
@@ -2108,6 +2231,7 @@
 						<param name="height" value="30"/>
 					</include>
 					<include content="HadesPanelRowWide">
+						<param name="explained" value="true"/><param name="id" value="5636"/><param name="term" value="layers"/><param name="up" value="5635"/><param name="down" value="5637"/><param name="before" value="0"/><param name="after" value="5732"/>
 						<param name="name" value="$ADDON[skin.estuary 61885]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.composemaps)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.composemaps))"/>
@@ -2153,6 +2277,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="explained" value="true"/><param name="id" value="5637"/><param name="term" value="signalling"/><param name="up" value="5636"/><param name="down" value="5600"/><param name="before" value="0"/><param name="after" value="5732"/>
 						<param name="name" value="$ADDON[skin.estuary 51928]"/>
 						<param name="value" value="$ADDON[skin.estuary 51929]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.vsif),hdmi14b)"/>
@@ -2176,7 +2301,8 @@
 						<param name="valuemax" value="65"/>
 					</include>
 				</control>
-				<control type="grouplist">
+				<control type="grouplist" id="5732">
+					<onup>5733</onup><onleft>5731</onleft><onright>5733</onright>
 					<left>615</left>
 					<top>300</top>
 					<width>530</width>
@@ -2185,6 +2311,7 @@
 					<itemgap>0</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
 					<include content="HadesPanelRowFlash">
+						<param name="explained" value="true"/><param name="id" value="5638"/><param name="term" value="mastering"/><param name="up" value="5555"/><param name="down" value="5639"/><param name="before" value="5731"/><param name="after" value="5733"/>
 						<param name="name" value="$ADDON[skin.estuary 51836]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.source),, nits]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.source))"/>
@@ -2195,6 +2322,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRowFlash">
+						<param name="explained" value="true"/><param name="id" value="5639"/><param name="term" value="l1"/><param name="up" value="5638"/><param name="down" value="5640"/><param name="before" value="5731"/><param name="after" value="5733"/>
 						<param name="name" value="$ADDON[skin.estuary 51662]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l1),, nits]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l1))"/>
@@ -2206,6 +2334,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRowFlash">
+						<param name="explained" value="true"/><param name="id" value="5640"/><param name="term" value="l1"/><param name="up" value="5639"/><param name="down" value="5641"/><param name="before" value="5731"/><param name="after" value="5733"/>
 						<param name="name" value="L1 PQ"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l1pq)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l1pq))"/>
@@ -2216,6 +2345,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRowFlash">
+						<param name="explained" value="true"/><param name="id" value="5641"/><param name="term" value="trims"/><param name="up" value="5640"/><param name="down" value="5642"/><param name="before" value="5731"/><param name="after" value="5733"/>
 						<param name="name" value="$ADDON[skin.estuary 51837]"/>
 						<param name="value" value="$VAR[HadesDVL2Var]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l2))"/>
@@ -2247,6 +2377,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRowFlash">
+						<param name="explained" value="true"/><param name="id" value="5642"/><param name="term" value="area"/><param name="up" value="5641"/><param name="down" value="5643"/><param name="before" value="5731"/><param name="after" value="5733"/>
 						<param name="name" value="$ADDON[skin.estuary 51839]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l5)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l5))"/>
@@ -2257,6 +2388,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRowFlash">
+						<param name="explained" value="true"/><param name="id" value="5643"/><param name="term" value="area"/><param name="up" value="5642"/><param name="down" value="5644"/><param name="before" value="5731"/><param name="after" value="5733"/>
 						<param name="name" value="$ADDON[skin.estuary 51840]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l5sent)]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.l5origin),rpu)"/>
@@ -2267,6 +2399,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRowFlash">
+						<param name="explained" value="true"/><param name="id" value="5644"/><param name="term" value="area"/><param name="up" value="5643"/><param name="down" value="5645"/><param name="before" value="5731"/><param name="after" value="5733"/>
 						<param name="name" value="$ADDON[skin.estuary 51841]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l5sent)]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.l5origin),picture)"/>
@@ -2277,6 +2410,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRowFlash">
+						<param name="explained" value="true"/><param name="id" value="5645"/><param name="term" value="area"/><param name="up" value="5644"/><param name="down" value="5646"/><param name="before" value="5731"/><param name="after" value="5733"/>
 						<param name="name" value="$ADDON[skin.estuary 52005]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l5sent)]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.l5origin),drawn)"/>
@@ -2288,6 +2422,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRowFlash">
+						<param name="explained" value="true"/><param name="id" value="5646"/><param name="term" value="light"/><param name="up" value="5645"/><param name="down" value="5647"/><param name="before" value="5731"/><param name="after" value="5733"/>
 						<param name="name" value="$ADDON[skin.estuary 51663]"/>
 						<param name="value" value="$VAR[HadesDVL6Var]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l6))"/>
@@ -2298,6 +2433,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRowFlash">
+						<param name="explained" value="true"/><param name="id" value="5647"/><param name="term" value="trims"/><param name="up" value="5646"/><param name="down" value="5648"/><param name="before" value="5731"/><param name="after" value="5733"/>
 						<param name="name" value="$ADDON[skin.estuary 52805]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l8)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l8))"/>
@@ -2337,6 +2473,7 @@
 						<param name="height" value="30"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="explained" value="true"/><param name="id" value="5648"/><param name="term" value="l1"/><param name="up" value="5647"/><param name="down" value="5600"/><param name="before" value="5731"/><param name="after" value="5733"/>
 						<param name="name" value="$ADDON[skin.estuary 51675]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l1changes)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l1changes))"/>
@@ -2346,7 +2483,8 @@
 						<param name="height" value="30"/>
 					</include>
 				</control>
-				<control type="grouplist">
+				<control type="grouplist" id="5733">
+					<onup>5555</onup><onleft>5732</onleft><onright>0</onright>
 					<left>1186</left>
 					<top>300</top>
 					<width>530</width>
@@ -2399,6 +2537,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRowWide">
+						<param name="explained" value="true"/><param name="id" value="5649"/><param name="term" value="rpu"/><param name="up" value="5555"/><param name="down" value="5650"/><param name="before" value="5732"/><param name="after" value="0"/>
 						<param name="name" value="$ADDON[skin.estuary 51842]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.blocks)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.blocks))"/>
@@ -2412,6 +2551,7 @@
 						<param name="valuemax" value="65"/>
 					</include>
 					<include content="HadesPanelRowText">
+						<param name="explained" value="true"/><param name="id" value="5650"/><param name="term" value="rpu"/><param name="up" value="5649"/><param name="down" value="5651"/><param name="before" value="5732"/><param name="after" value="0"/>
 						<param name="name" value="$ADDON[skin.estuary 51843]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.sent)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.sent))"/>
@@ -2425,6 +2565,7 @@
 						<param name="valuemax" value="65"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="explained" value="true"/><param name="id" value="5651"/><param name="term" value="rpu"/><param name="up" value="5650"/><param name="down" value="5652"/><param name="before" value="5732"/><param name="after" value="0"/>
 						<param name="name" value="$ADDON[skin.estuary 51844]"/>
 						<param name="value" value="$VAR[HadesDVNotSentVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.notsent))"/>
@@ -2435,6 +2576,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRowText">
+						<param name="explained" value="true"/><param name="id" value="5652"/><param name="term" value="rpu"/><param name="up" value="5651"/><param name="down" value="5653"/><param name="before" value="5732"/><param name="after" value="0"/>
 						<param name="name" value="$ADDON[skin.estuary 61891]"/>
 						<param name="value" value="$VAR[HadesDVCmSentVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.cmsent))"/>
@@ -2448,6 +2590,7 @@
 						<param name="valuemax" value="65"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="explained" value="true"/><param name="id" value="5653"/><param name="term" value="trims"/><param name="up" value="5652"/><param name="down" value="5654"/><param name="before" value="5732"/><param name="after" value="0"/>
 						<param name="name" value="$ADDON[skin.estuary 52090]"/>
 						<param name="value" value="$ADDON[skin.estuary 52091]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.trims),out) + String.IsEmpty(Window(Home).Property(hades.dv.brighter))"/>
@@ -2470,6 +2613,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="explained" value="true"/><param name="id" value="5654"/><param name="term" value="rpu"/><param name="up" value="5653"/><param name="down" value="5655"/><param name="before" value="5732"/><param name="after" value="0"/>
 						<param name="name" value="RPU"/>
 						<param name="value" value="$ADDON[skin.estuary 52092]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.origin),hdr10plus)"/>
@@ -2480,6 +2624,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="explained" value="true"/><param name="id" value="5655"/><param name="term" value="rpu"/><param name="up" value="5654"/><param name="down" value="5656"/><param name="before" value="5732"/><param name="after" value="0"/>
 						<param name="name" value="RPU"/>
 						<param name="value" value="$ADDON[skin.estuary 53130]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.origin),hdr10pluscurve)"/>
@@ -2490,6 +2635,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="explained" value="true"/><param name="id" value="5656"/><param name="term" value="rpu"/><param name="up" value="5655"/><param name="down" value="5657"/><param name="before" value="5732"/><param name="after" value="0"/>
 						<param name="name" value="RPU"/>
 						<param name="value" value="$ADDON[skin.estuary 60354]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.origin),hdr10plusfits)"/>
@@ -2500,6 +2646,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="explained" value="true"/><param name="id" value="5657"/><param name="term" value="rpu"/><param name="up" value="5656"/><param name="down" value="5658"/><param name="before" value="5732"/><param name="after" value="0"/>
 						<param name="name" value="RPU"/>
 						<param name="value" value="$ADDON[skin.estuary 52093]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.origin),measured)"/>
@@ -2510,6 +2657,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="explained" value="true"/><param name="id" value="5658"/><param name="term" value="rpu"/><param name="up" value="5657"/><param name="down" value="5659"/><param name="before" value="5732"/><param name="after" value="0"/>
 						<param name="name" value="RPU"/>
 						<param name="value" value="$ADDON[skin.estuary 52273]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.origin),measuredauto)"/>
@@ -2520,6 +2668,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="explained" value="true"/><param name="id" value="5659"/><param name="term" value="rpu"/><param name="up" value="5658"/><param name="down" value="5600"/><param name="before" value="5732"/><param name="after" value="0"/>
 						<param name="name" value="RPU"/>
 						<param name="value" value="$ADDON[skin.estuary 52632]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.origin),measuredhlg)"/>
@@ -2624,7 +2773,8 @@
 			<!-- ================= audio ================= -->
 			<control type="group">
 				<visible>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5558)</visible>
-				<control type="grouplist">
+				<control type="grouplist" id="5741">
+					<onup>5742</onup><onleft>0</onleft><onright>5742</onright>
 					<left>44</left>
 					<top>156</top>
 					<width>530</width>
@@ -2669,6 +2819,7 @@
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="explained" value="true"/><param name="id" value="5660"/><param name="term" value="objects"/><param name="up" value="5558"/><param name="down" value="5661"/><param name="before" value="0"/><param name="after" value="5742"/>
 						<param name="name" value="$ADDON[skin.estuary 52241]"/>
 						<param name="value" value="$VAR[HadesAudioObjectsVar]"/>
 						<param name="visible" value="!String.IsEmpty(Player.Process(audio.object.count))"/>
@@ -2678,6 +2829,7 @@
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="explained" value="true"/><param name="id" value="5661"/><param name="term" value="dialogue"/><param name="up" value="5660"/><param name="down" value="5662"/><param name="before" value="0"/><param name="after" value="5742"/>
 						<param name="name" value="$ADDON[skin.estuary 52244]"/>
 						<param name="value" value="$INFO[Player.Process(audiodialoguelevel)]$INFO[Player.Process(audiodialnormsent), ($ADDON[skin.estuary 52365] ,)]"/>
 						<param name="visible" value="!String.IsEmpty(Player.Process(audiodialoguelevel))"/>
@@ -2688,6 +2840,7 @@
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="explained" value="true"/><param name="id" value="5662"/><param name="term" value="dialogue"/><param name="up" value="5661"/><param name="down" value="5600"/><param name="before" value="0"/><param name="after" value="5742"/>
 						<param name="name" value="$ADDON[skin.estuary 52364]"/>
 						<param name="value" value="$INFO[Player.Process(audiodialnormgain)]$INFO[Player.Process(audiodialnormsent), ($ADDON[skin.estuary 52365] ,)]"/>
 						<param name="visible" value="!String.IsEmpty(Player.Process(audiodialnormgain))"/>
@@ -2754,7 +2907,8 @@
 						<param name="valuemax" value="186"/>
 					</include>
 				</control>
-				<control type="grouplist">
+				<control type="grouplist" id="5742">
+					<onup>5558</onup><onleft>5741</onleft><onright>0</onright>
 					<left>615</left>
 					<top>156</top>
 					<width>530</width>
@@ -2778,6 +2932,7 @@
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowText">
+						<param name="explained" value="true"/><param name="id" value="5663"/><param name="term" value="sent"/><param name="up" value="5558"/><param name="down" value="5664"/><param name="before" value="5741"/><param name="after" value="0"/>
 						<param name="name" value="$ADDON[skin.estuary 51816]"/>
 						<param name="value" value="$VAR[HadesAudioOutVar]"/>
 						<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec)"/>
@@ -2791,6 +2946,7 @@
 						<param name="valuemax" value="96"/>
 					</include>
 					<include content="HadesPanelRowWide">
+						<param name="explained" value="true"/><param name="id" value="5664"/><param name="term" value="sent"/><param name="up" value="5663"/><param name="down" value="5665"/><param name="before" value="5741"/><param name="after" value="0"/>
 						<param name="name" value="$ADDON[skin.estuary 51817]"/>
 						<param name="value" value="$VAR[HadesAudioSignalVar]"/>
 						<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec) + !String.IsEmpty(Window(Home).Property(hades.audio.channels))"/>
@@ -2824,6 +2980,7 @@
 						<param name="valuemax" value="65"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="explained" value="true"/><param name="id" value="5665"/><param name="term" value="dialogue"/><param name="up" value="5664"/><param name="down" value="5600"/><param name="before" value="5741"/><param name="after" value="0"/>
 						<param name="name" value="$ADDON[skin.estuary 52364]"/>
 						<param name="value" value="$ADDON[skin.estuary 52365]"/>
 						<param name="visible" value="!String.IsEmpty(Player.Process(audiodialnormsent))"/>
@@ -3169,7 +3326,8 @@
 			<!-- ================= system ================= -->
 			<control type="group">
 				<visible>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5559)</visible>
-				<control type="grouplist">
+				<control type="grouplist" id="5751">
+					<onup>5752</onup><onleft>0</onleft><onright>5752</onright>
 					<left>44</left>
 					<top>156</top>
 					<width>530</width>
@@ -3183,6 +3341,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="explained" value="true"/><param name="id" value="5666"/><param name="term" value="headroom"/><param name="up" value="5559"/><param name="down" value="5667"/><param name="before" value="0"/><param name="after" value="5752"/>
 						<param name="namewidth" value="270"/>
 						<param name="valuewidth" value="260"/>
 						<param name="name" value="$ADDON[skin.estuary 51740]"/>
@@ -3192,6 +3351,7 @@
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="explained" value="true"/><param name="id" value="5667"/><param name="term" value="headroom"/><param name="up" value="5666"/><param name="down" value="5668"/><param name="before" value="0"/><param name="after" value="5752"/>
 						<param name="namewidth" value="270"/>
 						<param name="valuewidth" value="260"/>
 						<param name="name" value="$ADDON[skin.estuary 51741]"/>
@@ -3232,6 +3392,7 @@
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowText">
+						<param name="explained" value="true"/><param name="id" value="5668"/><param name="term" value="stepdown"/><param name="up" value="5667"/><param name="down" value="5600"/><param name="before" value="0"/><param name="after" value="5752"/>
 						<param name="name" value="$ADDON[skin.estuary 51851]"/>
 						<param name="value" value="$VAR[HadesInfoDVStepVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.step))"/>
@@ -3279,7 +3440,8 @@
 						<param name="height" value="32"/>
 					</include>
 				</control>
-				<control type="grouplist">
+				<control type="grouplist" id="5752">
+					<onup>5753</onup><onleft>5751</onleft><onright>5753</onright>
 					<left>615</left>
 					<top>156</top>
 					<width>530</width>
@@ -3300,6 +3462,7 @@
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowWide">
+						<param name="explained" value="true"/><param name="id" value="5669"/><param name="term" value="link"/><param name="up" value="5559"/><param name="down" value="5670"/><param name="before" value="5751"/><param name="after" value="5753"/>
 						<param name="name" value="$ADDON[skin.estuary 61896]"/>
 						<param name="value" value="$VAR[HadesSysLinkVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.link))"/>
@@ -3312,6 +3475,7 @@
 						<param name="valuemax" value="71"/>
 					</include>
 					<include content="HadesPanelRowWide">
+						<param name="explained" value="true"/><param name="id" value="5670"/><param name="term" value="depth"/><param name="up" value="5669"/><param name="down" value="5671"/><param name="before" value="5751"/><param name="after" value="5753"/>
 						<param name="name" value="$ADDON[skin.estuary 61900]"/>
 						<param name="value" value="$VAR[HadesSysFormatVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.link))"/>
@@ -3324,6 +3488,7 @@
 						<param name="valuemax" value="71"/>
 					</include>
 					<include content="HadesPanelRowWide">
+						<param name="explained" value="true"/><param name="id" value="5671"/><param name="term" value="depth"/><param name="up" value="5670"/><param name="down" value="5672"/><param name="before" value="5751"/><param name="after" value="5753"/>
 						<param name="name" value="$ADDON[skin.estuary 51832]"/>
 						<param name="value" value="$VAR[HadesOutDepthVar]"/>
 						<param name="font" value="font10"/>
@@ -3336,6 +3501,7 @@
 						<param name="valuemax" value="65"/>
 					</include>
 					<include content="HadesPanelRowWide">
+						<param name="explained" value="true"/><param name="id" value="5672"/><param name="term" value="vrr"/><param name="up" value="5671"/><param name="down" value="5673"/><param name="before" value="5751"/><param name="after" value="5753"/>
 						<param name="name" value="VRR"/>
 						<param name="value" value="$VAR[HadesSysVrrVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.vrr))"/>
@@ -3392,6 +3558,7 @@
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="explained" value="true"/><param name="id" value="5673"/><param name="term" value="ahead"/><param name="up" value="5672"/><param name="down" value="5600"/><param name="before" value="5751"/><param name="after" value="5753"/>
 						<param name="namewidth" value="270"/>
 						<param name="valuewidth" value="260"/>
 						<param name="name" value="$ADDON[skin.estuary 51864]"/>
@@ -3421,7 +3588,8 @@
 						<param name="height" value="32"/>
 					</include>
 				</control>
-				<control type="grouplist">
+				<control type="grouplist" id="5753">
+					<onup>5559</onup><onleft>5752</onleft><onright>0</onright>
 					<left>1186</left>
 					<top>156</top>
 					<width>530</width>
@@ -3459,6 +3627,7 @@
 						<param name="valuemax" value="71"/>
 					</include>
 					<include content="HadesPanelRowWide">
+						<param name="explained" value="true"/><param name="id" value="5674"/><param name="term" value="vrr"/><param name="up" value="5559"/><param name="down" value="5675"/><param name="before" value="5752"/><param name="after" value="0"/>
 						<param name="name" value="$ADDON[skin.estuary 61911]"/>
 						<param name="value" value="$VAR[HadesTvVrrVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.tv.hdr))"/>
@@ -3471,6 +3640,7 @@
 						<param name="valuemax" value="71"/>
 					</include>
 					<include content="HadesPanelRowWide">
+						<param name="explained" value="true"/><param name="id" value="5675"/><param name="term" value="link"/><param name="up" value="5674"/><param name="down" value="5600"/><param name="before" value="5752"/><param name="after" value="0"/>
 						<param name="name" value="$ADDON[skin.estuary 61912]"/>
 						<param name="value" value="$VAR[HadesTvFrlVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.tv.hdr))"/>
@@ -3710,6 +3880,439 @@
 				</control>
 			</control>
 
+			<!-- ================= the playback: what arrives, what has happened, the line and the report ================= -->
+			<!-- Hades: three cards, as on the overview. How the video arrives (hades.conn.*: utils/ConnectionMeter.h; what
+			     the source does not say is not there), what arrives against what the video needs, and what has happened since
+			     it began (hades.ev.*: utils/PlaybackLedger.h), the last first under its card. The two buttons are the line of
+			     text that stays over the video (videoscreen.hadesminiline) and a report of this playback in a file, which
+			     the code on the right gives to a phone while its button has the focus. -->
+			<control type="group">
+				<visible>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5554)</visible>
+				<control type="image">
+					<left>44</left>
+					<top>166</top>
+					<width>540</width>
+					<height>184</height>
+					<texture colordiffuse="FF14171C">colors/white.png</texture>
+				</control>
+				<control type="image">
+					<left>44</left>
+					<top>166</top>
+					<width>540</width>
+					<height>2</height>
+					<texture colordiffuse="FF2A2E37">colors/white.png</texture>
+				</control>
+				<control type="label">
+					<left>68</left>
+					<top>190</top>
+					<width>492</width>
+					<height>26</height>
+					<aligny>center</aligny>
+					<font>font20_title</font>
+					<textcolor>FFA9B6CC</textcolor>
+					<label>[UPPERCASE]$ADDON[skin.estuary 54520][/UPPERCASE]</label>
+				</control>
+				<control type="label">
+					<left>68</left>
+					<top>220</top>
+					<width>492</width>
+					<height>48</height>
+					<aligny>center</aligny>
+					<font>font32</font>
+					<textcolor>$VAR[HadesConnColorVar]</textcolor>
+					<label>$INFO[Window(Home).Property(hades.conn.state)]</label>
+					<visible>!String.IsEmpty(Window(Home).Property(hades.conn.state))</visible>
+				</control>
+				<control type="label">
+					<left>68</left>
+					<top>220</top>
+					<width>492</width>
+					<height>48</height>
+					<aligny>center</aligny>
+					<font>font32</font>
+					<textcolor>FFEEF1F6</textcolor>
+					<label>$INFO[Window(Home).Property(hades.conn.from)]</label>
+					<visible>String.IsEmpty(Window(Home).Property(hades.conn.state)) + !String.IsEmpty(Window(Home).Property(hades.conn.from))</visible>
+				</control>
+				<control type="label">
+					<left>68</left>
+					<top>220</top>
+					<width>492</width>
+					<height>48</height>
+					<aligny>center</aligny>
+					<font>font32</font>
+					<textcolor>FFEEF1F6</textcolor>
+					<label>$ADDON[skin.estuary 51853]</label>
+					<visible>String.IsEmpty(Window(Home).Property(hades.conn.state)) + String.IsEmpty(Window(Home).Property(hades.conn.from))</visible>
+				</control>
+				<control type="label">
+					<left>68</left>
+					<top>276</top>
+					<width>492</width>
+					<height>28</height>
+					<aligny>center</aligny>
+					<font>font10</font>
+					<textcolor>FFB6BDC9</textcolor>
+					<label>$INFO[Window(Home).Property(hades.conn.from)]</label>
+					<visible>!String.IsEmpty(Window(Home).Property(hades.conn.state)) + !String.IsEmpty(Window(Home).Property(hades.conn.from))</visible>
+				</control>
+				<control type="textbox">
+					<left>68</left>
+					<top>272</top>
+					<width>492</width>
+					<height>65</height>
+					<font>font10</font>
+					<textcolor>FFB6BDC9</textcolor>
+					<label>$INFO[Window(Home).Property(hades.conn.note)]</label>
+					<visible>String.IsEmpty(Window(Home).Property(hades.conn.state)) + !String.IsEmpty(Window(Home).Property(hades.conn.note))</visible>
+				</control>
+				<control type="image">
+					<left>610</left>
+					<top>166</top>
+					<width>540</width>
+					<height>184</height>
+					<texture colordiffuse="FF14171C">colors/white.png</texture>
+				</control>
+				<control type="image">
+					<left>610</left>
+					<top>166</top>
+					<width>540</width>
+					<height>2</height>
+					<texture colordiffuse="FF2A2E37">colors/white.png</texture>
+				</control>
+				<control type="group">
+					<visible>!String.IsEmpty(Window(Home).Property(hades.conn.arriving)) + !String.IsEmpty(Window(Home).Property(hades.conn.takes))</visible>
+					<control type="label">
+						<left>634</left>
+						<top>190</top>
+						<width>250</width>
+						<height>28</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF8C93A1</textcolor>
+						<label>$LOCALIZE[66106]</label>
+					</control>
+					<control type="label">
+						<left>884</left>
+						<top>190</top>
+						<width>242</width>
+						<height>28</height>
+						<align>right</align>
+						<aligny>center</aligny>
+						<font>font12</font>
+						<textcolor>FFEEF1F6</textcolor>
+						<label>$INFO[Window(Home).Property(hades.conn.arriving)]</label>
+					</control>
+					<control type="progress">
+						<left>634</left>
+						<top>226</top>
+						<width>492</width>
+						<height>10</height>
+						<info>Window(Home).Property(hades.conn.arrivingbar)</info>
+						<texturebg colordiffuse="FF2A2E37">colors/white.png</texturebg>
+						<midtexture colordiffuse="$VAR[HadesConnColorVar]">colors/white.png</midtexture>
+					</control>
+					<control type="label">
+						<left>634</left>
+						<top>262</top>
+						<width>250</width>
+						<height>28</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF8C93A1</textcolor>
+						<label>$LOCALIZE[66107]</label>
+					</control>
+					<control type="label">
+						<left>884</left>
+						<top>262</top>
+						<width>242</width>
+						<height>28</height>
+						<align>right</align>
+						<aligny>center</aligny>
+						<font>font12</font>
+						<textcolor>FFEEF1F6</textcolor>
+						<label>$INFO[Window(Home).Property(hades.conn.takes)]</label>
+					</control>
+					<control type="progress">
+						<left>634</left>
+						<top>298</top>
+						<width>492</width>
+						<height>10</height>
+						<info>Window(Home).Property(hades.conn.takesbar)</info>
+						<texturebg colordiffuse="FF2A2E37">colors/white.png</texturebg>
+						<midtexture colordiffuse="FF8C93A1">colors/white.png</midtexture>
+					</control>
+				</control>
+				<control type="group">
+					<visible>String.IsEmpty(Window(Home).Property(hades.conn.arriving)) | String.IsEmpty(Window(Home).Property(hades.conn.takes))</visible>
+					<control type="label">
+						<left>634</left>
+						<top>190</top>
+						<width>492</width>
+						<height>26</height>
+						<aligny>center</aligny>
+						<font>font20_title</font>
+						<textcolor>FFA9B6CC</textcolor>
+						<label>[UPPERCASE]$LOCALIZE[66107][/UPPERCASE]</label>
+					</control>
+					<control type="label">
+						<left>634</left>
+						<top>220</top>
+						<width>492</width>
+						<height>48</height>
+						<aligny>center</aligny>
+						<font>font32</font>
+						<textcolor>FFEEF1F6</textcolor>
+						<label>$INFO[Window(Home).Property(hades.conn.takes)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.conn.takes))</visible>
+					</control>
+					<control type="label">
+						<left>634</left>
+						<top>220</top>
+						<width>492</width>
+						<height>48</height>
+						<aligny>center</aligny>
+						<font>font32</font>
+						<textcolor>FFEEF1F6</textcolor>
+						<label>$ADDON[skin.estuary 51853]</label>
+						<visible>String.IsEmpty(Window(Home).Property(hades.conn.takes))</visible>
+					</control>
+				</control>
+				<control type="grouplist" id="5761">
+					<onup>5554</onup><onleft>0</onleft><onright>0</onright>
+					<left>44</left>
+					<top>386</top>
+					<width>540</width>
+					<height>334</height>
+					<orientation>vertical</orientation>
+					<itemgap>0</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<include content="HadesPanelRow">
+						<param name="explained" value="true"/><param name="id" value="5676"/><param name="term" value="ahead"/><param name="up" value="5554"/><param name="down" value="5600"/><param name="before" value="0"/><param name="after" value="0"/>
+						<param name="name" value="$LOCALIZE[66110]"/>
+						<param name="value" value="$INFO[Window(Home).Property(hades.conn.ahead)]"/>
+						<param name="width" value="540"/>
+						<param name="namewidth" value="300"/>
+						<param name="valuewidth" value="240"/>
+						<param name="height" value="44"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.conn.ahead))"/>
+					</include>
+					<include content="HadesPanelRow">
+						<param name="name" value="$LOCALIZE[66111]"/>
+						<param name="value" value="$INFO[Window(Home).Property(hades.conn.least)]"/>
+						<param name="width" value="540"/>
+						<param name="namewidth" value="300"/>
+						<param name="valuewidth" value="240"/>
+						<param name="height" value="44"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.conn.least))"/>
+					</include>
+					<include content="HadesPanelRow">
+						<param name="name" value="$LOCALIZE[66117]"/>
+						<param name="value" value="$INFO[Window(Home).Property(hades.conn.emptyin)]"/>
+						<param name="width" value="540"/>
+						<param name="namewidth" value="300"/>
+						<param name="valuewidth" value="240"/>
+						<param name="height" value="44"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.conn.emptyin))"/>
+					</include>
+					<include content="HadesPanelRow">
+						<param name="name" value="$LOCALIZE[66109]"/>
+						<param name="value" value="$INFO[Window(Home).Property(hades.conn.fastest)]"/>
+						<param name="width" value="540"/>
+						<param name="namewidth" value="300"/>
+						<param name="valuewidth" value="240"/>
+						<param name="height" value="44"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.conn.fastest))"/>
+					</include>
+				</control>
+				<control type="button" id="5701">
+					<left>610</left>
+					<top>386</top>
+					<width>540</width>
+					<height>56</height>
+					<font>font10</font>
+					<textoffsetx>24</textoffsetx>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textcolor>FFEEF1F6</textcolor>
+					<focusedcolor>FF0D0E12</focusedcolor>
+					<label>$LOCALIZE[66128]</label>
+					<label2>$INFO[Window(Home).Property(hades.mini.corner)]</label2>
+					<texturefocus colordiffuse="FFFFDEB3">colors/white.png</texturefocus>
+					<texturenofocus colordiffuse="FF15181E">colors/white.png</texturenofocus>
+					<onup condition="Control.IsVisible(5564)">5564</onup>
+					<onup condition="!Control.IsVisible(5564)">5554</onup>
+					<ondown>5702</ondown>
+					<onclick>PlayerControl(HadesMiniLine)</onclick>
+					<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
+					<visible>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5554)</visible>
+				</control>
+				<control type="button" id="5702">
+					<left>610</left>
+					<top>450</top>
+					<width>540</width>
+					<height>56</height>
+					<font>font10</font>
+					<textoffsetx>24</textoffsetx>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textcolor>FFEEF1F6</textcolor>
+					<focusedcolor>FF0D0E12</focusedcolor>
+					<label>$LOCALIZE[66135]</label>
+					<texturefocus colordiffuse="FFFFDEB3">colors/white.png</texturefocus>
+					<texturenofocus colordiffuse="FF15181E">colors/white.png</texturenofocus>
+					<onup>5701</onup>
+					<ondown condition="Control.IsVisible(5561)">5561</ondown>
+					<ondown condition="!Control.IsVisible(5561)">5600</ondown>
+					<onclick>PlayerControl(HadesSharePlayback)</onclick>
+					<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
+					<visible>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5554)</visible>
+				</control>
+				<control type="textbox">
+					<left>634</left>
+					<top>516</top>
+					<width>492</width>
+					<height>65</height>
+					<font>font10</font>
+					<textcolor>FF8C93A1</textcolor>
+					<label>$LOCALIZE[66137]</label>
+				</control>
+				<control type="textbox">
+					<left>634</left>
+					<top>600</top>
+					<width>492</width>
+					<height>65</height>
+					<font>font10</font>
+					<textcolor>FFEEF1F6</textcolor>
+					<label>$INFO[Window(Home).Property(hades.share.file)]</label>
+					<visible>!String.IsEmpty(Window(Home).Property(hades.share.file))</visible>
+				</control>
+				<control type="textbox">
+					<left>634</left>
+					<top>600</top>
+					<width>492</width>
+					<height>65</height>
+					<font>font10</font>
+					<textcolor>FFF2A23C</textcolor>
+					<label>$LOCALIZE[66134]</label>
+					<visible>!String.IsEmpty(Window(Home).Property(hades.mini.gaveway)) + String.IsEmpty(Window(Home).Property(hades.share.file))</visible>
+				</control>
+				<control type="group">
+					<visible>![!String.IsEmpty(Window(Home).Property(hades.share.image)) + Control.HasFocus(5702)]</visible>
+					<control type="image">
+						<left>1176</left>
+						<top>166</top>
+						<width>540</width>
+						<height>184</height>
+						<texture colordiffuse="FF14171C">colors/white.png</texture>
+					</control>
+					<control type="image">
+						<left>1176</left>
+						<top>166</top>
+						<width>540</width>
+						<height>2</height>
+						<texture colordiffuse="FF2A2E37">colors/white.png</texture>
+					</control>
+					<control type="label">
+						<left>1200</left>
+						<top>190</top>
+						<width>492</width>
+						<height>26</height>
+						<aligny>center</aligny>
+						<font>font20_title</font>
+						<textcolor>FFA9B6CC</textcolor>
+						<label>[UPPERCASE]$LOCALIZE[66119][/UPPERCASE]</label>
+					</control>
+					<control type="label">
+						<left>1200</left>
+						<top>220</top>
+						<width>492</width>
+						<height>48</height>
+						<aligny>center</aligny>
+						<font>font32</font>
+						<textcolor>FFEEF1F6</textcolor>
+						<label>$INFO[Window(Home).Property(hades.ev.lost)]</label>
+					</control>
+					<control type="textbox">
+						<left>1200</left>
+						<top>272</top>
+						<width>492</width>
+						<height>65</height>
+						<font>font10</font>
+						<textcolor>FFB6BDC9</textcolor>
+						<label>$LOCALIZE[66113]: $INFO[Window(Home).Property(hades.conn.out)]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.conn.out))</visible>
+					</control>
+					<control type="grouplist">
+						<left>1176</left>
+						<top>386</top>
+						<width>540</width>
+						<height>334</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<usecontrolcoords>true</usecontrolcoords>
+						<include content="HadesPanelEvent">
+							<param name="time" value="$INFO[Window(Home).Property(hades.ev.1.time)]"/>
+							<param name="text" value="$INFO[Window(Home).Property(hades.ev.1.text)]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.ev.1.text))"/>
+						</include>
+						<include content="HadesPanelEvent">
+							<param name="time" value="$INFO[Window(Home).Property(hades.ev.2.time)]"/>
+							<param name="text" value="$INFO[Window(Home).Property(hades.ev.2.text)]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.ev.2.text))"/>
+						</include>
+						<include content="HadesPanelEvent">
+							<param name="time" value="$INFO[Window(Home).Property(hades.ev.3.time)]"/>
+							<param name="text" value="$INFO[Window(Home).Property(hades.ev.3.text)]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.ev.3.text))"/>
+						</include>
+						<include content="HadesPanelEvent">
+							<param name="time" value="$INFO[Window(Home).Property(hades.ev.4.time)]"/>
+							<param name="text" value="$INFO[Window(Home).Property(hades.ev.4.text)]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.ev.4.text))"/>
+						</include>
+						<include content="HadesPanelEvent">
+							<param name="time" value="$INFO[Window(Home).Property(hades.ev.5.time)]"/>
+							<param name="text" value="$INFO[Window(Home).Property(hades.ev.5.text)]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.ev.5.text))"/>
+						</include>
+						<include content="HadesPanelEvent">
+							<param name="time" value="$INFO[Window(Home).Property(hades.ev.6.time)]"/>
+							<param name="text" value="$INFO[Window(Home).Property(hades.ev.6.text)]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.ev.6.text))"/>
+						</include>
+						<include content="HadesPanelEvent">
+							<param name="time" value="$INFO[Window(Home).Property(hades.ev.7.time)]"/>
+							<param name="text" value="$INFO[Window(Home).Property(hades.ev.7.text)]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.ev.7.text))"/>
+						</include>
+						<include content="HadesPanelEvent">
+							<param name="time" value="$INFO[Window(Home).Property(hades.ev.8.time)]"/>
+							<param name="text" value="$INFO[Window(Home).Property(hades.ev.8.text)]"/>
+							<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.ev.8.text))"/>
+						</include>
+					</control>
+				</control>
+				<control type="group">
+					<visible>!String.IsEmpty(Window(Home).Property(hades.share.image)) + Control.HasFocus(5702)</visible>
+					<control type="image">
+						<left>1176</left>
+						<top>166</top>
+						<width>540</width>
+						<height>540</height>
+						<texture colordiffuse="FFFFFFFF">colors/white.png</texture>
+					</control>
+					<control type="image">
+						<left>1186</left>
+						<top>176</top>
+						<width>520</width>
+						<height>520</height>
+						<texture>$INFO[Window(Home).Property(hades.share.image)]</texture>
+						<aspectratio>keep</aspectratio>
+					</control>
+				</control>
+			</control>
+
 			<!-- the bar: the same on every page, in the same place -->
 			<control type="image">
 				<left>44</left>
@@ -3721,7 +4324,7 @@
 			<control type="grouplist">
 				<left>44</left>
 				<top>750</top>
-				<width>890</width>
+				<width>864</width>
 				<height>60</height>
 				<orientation>horizontal</orientation>
 				<itemgap>22</itemgap>
@@ -3990,7 +4593,7 @@
 			</control>
 				<!-- the key that does it: OK, on the button or on the tab -->
 				<control type="group">
-					<left>948</left>
+					<left>912</left>
 					<top>763</top>
 					<visible>!String.IsEmpty(Player.Process(videodvoutputchoice))</visible>
 					<control type="image">
@@ -4013,9 +4616,9 @@
 					</control>
 				</control>
 				<control type="button" id="5561">
-					<left>1016</left>
+					<left>976</left>
 					<top>750</top>
-					<width>700</width>
+					<width>680</width>
 					<height>56</height>
 					<font>font10</font>
 					<textoffsetx>24</textoffsetx>
@@ -4029,15 +4632,20 @@
 					<texturenofocus colordiffuse="FF15181E">colors/white.png</texturenofocus>
 					<ondown>Close</ondown>
 					<onclick>PlayerControl(HadesDVOutput)</onclick>
-					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5556) + !Control.IsVisible(5563)">5556</onup>
 					<onup condition="Control.IsVisible(5563)">5563</onup>
-					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5557) + !Control.IsVisible(5562)">5557</onup>
 					<onup condition="Control.IsVisible(5562)">5562</onup>
-					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5555)">5555</onup>
-					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5558)">5558</onup>
-					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5559)">5559</onup>
-					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5551)">5551</onup>
+					<onup condition="Control.IsVisible(5701)">5702</onup>
+					<onup condition="Control.IsVisible(5564) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701)">5564</onup>
+					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5556) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701) + !Control.IsVisible(5564)">5556</onup>
+					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5551) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701) + !Control.IsVisible(5564)">5551</onup>
+					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5557) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701) + !Control.IsVisible(5564)">5557</onup>
+					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5555) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701) + !Control.IsVisible(5564)">5555</onup>
+					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5558) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701) + !Control.IsVisible(5564)">5558</onup>
+					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5559) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701) + !Control.IsVisible(5564)">5559</onup>
+					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5554) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701) + !Control.IsVisible(5564)">5554</onup>
 					<onup condition="String.IsEmpty(Window(Home).Property(PlayerInfoDialogFocus))">5550</onup>
+					<onright>5600</onright>
+					<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
 					<visible>!String.IsEmpty(Player.Process(videodvoutputchoice))</visible>
 				</control>
 				<control type="label">
@@ -4054,7 +4662,7 @@
 				<control type="label">
 					<left>522</left>
 					<top>688</top>
-					<width>458</width>
+					<width>446</width>
 					<height>32</height>
 					<font>font10</font>
 					<aligny>center</aligny>
@@ -4069,9 +4677,9 @@
 				     asks for it too. No column of the page reaches it (skin_check). The button of the output of this video
 				     stays in the bar, as on every page: up from that one comes here, down from here goes to it -->
 				<control type="button" id="5562">
-					<left>1016</left>
+					<left>976</left>
 					<top>664</top>
-					<width>700</width>
+					<width>740</width>
 					<height>56</height>
 					<font>font10</font>
 					<textoffsetx>24</textoffsetx>
@@ -4084,9 +4692,11 @@
 					<texturefocus colordiffuse="FFFFDEB3">colors/white.png</texturefocus>
 					<texturenofocus colordiffuse="FF15181E">colors/white.png</texturenofocus>
 					<ondown condition="Control.IsVisible(5561)">5561</ondown>
-					<ondown condition="!Control.IsVisible(5561)">Close</ondown>
+					<ondown condition="!Control.IsVisible(5561)">5600</ondown>
 					<onclick>PlayerControl(HadesUpscaler)</onclick>
-					<onup>5557</onup>
+					<onup condition="Control.IsVisible(5564)">5564</onup>
+					<onup condition="!Control.IsVisible(5564)">5557</onup>
+					<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
 					<visible>[String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5557) + !String.IsEmpty(Window(Home).Property(hades.video.upscaler))]</visible>
 				</control>
 				<!-- Hades: on the overview page, under the column of the film and as high as the button of the upscaler
@@ -4114,11 +4724,67 @@
 					<texturefocus colordiffuse="FFFFDEB3">colors/white.png</texturefocus>
 					<texturenofocus colordiffuse="FF15181E">colors/white.png</texturenofocus>
 					<ondown condition="Control.IsVisible(5561)">5561</ondown>
-					<ondown condition="!Control.IsVisible(5561)">Close</ondown>
+					<ondown condition="!Control.IsVisible(5561)">5600</ondown>
 					<onright condition="Control.IsVisible(5561)">5561</onright>
 					<onclick>PlayerControl(HadesRestorePicture)</onclick>
-					<onup>5556</onup>
+					<onup condition="Control.IsVisible(5564)">5564</onup>
+					<onup condition="!Control.IsVisible(5564)">5556</onup>
+					<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
 					<visible>[String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5556) + !String.IsEmpty(Window(Home).Property(hades.pic.changed))]</visible>
+				</control>
+
+				<!-- Hades: "?" goes to the rows of the page: up, or OK, puts the focus on the first one that has a term
+				     (FEL, L5, FRL...), whose meaning takes the place of the bar while it is there; up and down go through
+				     them, left and right to the next column. The focus never comes to the rows by itself: who only looks,
+				     or wants the button of the output, does what they always did. -->
+				<control type="togglebutton" id="5600">
+					<left>1664</left>
+					<top>750</top>
+					<width>52</width>
+					<height>56</height>
+					<font>font12</font>
+					<textoffsetx>4</textoffsetx>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>FFB6BDC9</textcolor>
+					<focusedcolor>FF0D0E12</focusedcolor>
+					<label>?</label>
+					<texturefocus colordiffuse="FFFFDEB3">colors/white.png</texturefocus>
+					<texturenofocus colordiffuse="FF15181E">colors/white.png</texturenofocus>
+					<usealttexture>!String.IsEmpty(Window(Home).Property(HadesPanelTerm))</usealttexture>
+					<alttexturenofocus colordiffuse="FF3A3F4A">colors/white.png</alttexturenofocus>
+					<alttexturefocus colordiffuse="FFFFDEB3">colors/white.png</alttexturefocus>
+					<onfocus>SetProperty(HadesPanelTerm,help,Home)</onfocus>
+					<onclick>Action(up)</onclick>
+					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5556)">5711</onup>
+					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5557)">5721</onup>
+					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5555)">5731</onup>
+					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5558)">5741</onup>
+					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5559)">5751</onup>
+					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5554)">5761</onup>
+					<ondown>Close</ondown>
+					<onleft condition="Control.IsVisible(5561)">5561</onleft>
+					<visible>!String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5551)</visible>
+				</control>
+				<!-- what the row in focus means, over the bar and its buttons -->
+				<control type="group">
+					<visible>!String.IsEmpty(Window(Home).Property(HadesPanelTerm))</visible>
+					<control type="image">
+						<left>40</left>
+						<top>737</top>
+						<width>1616</width>
+						<height>83</height>
+						<texture colordiffuse="FF0D0E12">colors/white.png</texture>
+					</control>
+					<control type="textbox">
+						<left>44</left>
+						<top>742</top>
+						<width>1596</width>
+						<height>71</height>
+						<font>font12</font>
+						<textcolor>FFEEF1F6</textcolor>
+						<label>$VAR[HadesTermVar]</label>
+					</control>
 				</control>
 
 			<!-- the tabs: left and right choose the page; each sets the page that is shown. The focus is the one block of
@@ -4129,26 +4795,31 @@
 			<control type="grouplist" id="5550">
 				<right>44</right>
 				<top>18</top>
-				<width>1000</width>
+				<width>908</width>
 				<height>52</height>
 				<align>right</align>
 				<orientation>horizontal</orientation>
-				<itemgap>4</itemgap>
+				<itemgap>2</itemgap>
 				<onup>Close</onup>
 				<!-- Down goes to the button of the bar, on every page, where it is shown, and closes the panel where
 				     it is not. Kodi runs every action of a direction whose condition holds and only then moves the
 				     focus (CGUIAction::ExecuteActions(), CGUIWindow::OnMove()): a Close without a condition next to
 				     the move closed the panel before the button had the focus. On the Video page, down goes first to
-				     the button of its upscaler, above the bar; the conditions exclude each other for the same reason. -->
-				<ondown condition="Control.IsVisible(5562)">5562</ondown>
-				<ondown condition="Control.IsVisible(5563)">5563</ondown>
-				<ondown condition="Control.IsVisible(5561) + !Control.IsVisible(5562) + !Control.IsVisible(5563)">5561</ondown>
-				<ondown condition="!Control.IsVisible(5561) + !Control.IsVisible(5562) + !Control.IsVisible(5563)">Close</ondown>
+				     the button of its upscaler, above the bar; the conditions exclude each other for the same reason. The
+				     button of the setting to change, on any page, comes before all of them; where there is no button at
+				     all, down goes to "?", and from there it closes the panel. -->
+				<ondown condition="Control.IsVisible(5564)">5564</ondown>
+				<ondown condition="Control.IsVisible(5701) + !Control.IsVisible(5564)">5701</ondown>
+				<ondown condition="Control.IsVisible(5562) + !Control.IsVisible(5564)">5562</ondown>
+				<ondown condition="Control.IsVisible(5563) + !Control.IsVisible(5564)">5563</ondown>
+				<ondown condition="Control.IsVisible(5561) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701) + !Control.IsVisible(5564)">5561</ondown>
+				<ondown condition="!Control.IsVisible(5561) + Control.IsVisible(5600) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701) + !Control.IsVisible(5564)">5600</ondown>
+				<ondown condition="!Control.IsVisible(5561) + !Control.IsVisible(5600) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701) + !Control.IsVisible(5564)">Close</ondown>
 				<control type="togglebutton" id="5556">
-					<width min="110">auto</width>
+					<width min="84">auto</width>
 					<height>52</height>
 					<font>font12</font>
-					<textoffsetx>26</textoffsetx>
+					<textoffsetx>16</textoffsetx>
 					<align>center</align>
 					<aligny>center</aligny>
 					<textcolor>FFB6BDC9</textcolor>
@@ -4161,13 +4832,14 @@
 					<alttexturefocus colordiffuse="FFFFDEB3">colors/white.png</alttexturefocus>
 					<visible>Player.HasVideo</visible>
 					<onfocus>SetProperty(PlayerInfoDialogFocus,5556,Home)</onfocus>
+					<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
 					<onclick condition="!String.IsEmpty(Player.Process(videodvoutputchoice))">PlayerControl(HadesDVOutput)</onclick>
 				</control>
 				<control type="togglebutton" id="5551">
-					<width min="100">auto</width>
+					<width min="84">auto</width>
 					<height>52</height>
 					<font>font12</font>
-					<textoffsetx>26</textoffsetx>
+					<textoffsetx>16</textoffsetx>
 					<align>center</align>
 					<aligny>center</aligny>
 					<textcolor>FFB6BDC9</textcolor>
@@ -4180,12 +4852,13 @@
 					<alttexturefocus colordiffuse="FFFFDEB3">colors/white.png</alttexturefocus>
 					<visible>VideoPlayer.Content(livetv)</visible>
 					<onfocus>SetProperty(PlayerInfoDialogFocus,5551,Home)</onfocus>
+					<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
 				</control>
 				<control type="togglebutton" id="5557">
-					<width min="100">auto</width>
+					<width min="84">auto</width>
 					<height>52</height>
 					<font>font12</font>
-					<textoffsetx>26</textoffsetx>
+					<textoffsetx>16</textoffsetx>
 					<align>center</align>
 					<aligny>center</aligny>
 					<textcolor>FFB6BDC9</textcolor>
@@ -4198,13 +4871,14 @@
 					<alttexturefocus colordiffuse="FFFFDEB3">colors/white.png</alttexturefocus>
 					<visible>Player.HasVideo</visible>
 					<onfocus>SetProperty(PlayerInfoDialogFocus,5557,Home)</onfocus>
+					<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
 					<onclick condition="!String.IsEmpty(Window(Home).Property(hades.video.upscaler))">PlayerControl(HadesUpscaler)</onclick>
 				</control>
 				<control type="togglebutton" id="5555">
-					<width min="110">auto</width>
+					<width min="84">auto</width>
 					<height>52</height>
 					<font>font12</font>
-					<textoffsetx>26</textoffsetx>
+					<textoffsetx>16</textoffsetx>
 					<align>center</align>
 					<aligny>center</aligny>
 					<textcolor>FFB6BDC9</textcolor>
@@ -4217,13 +4891,14 @@
 					<alttexturefocus colordiffuse="FFFFDEB3">colors/white.png</alttexturefocus>
 					<visible>!String.IsEmpty(Player.Process(videodvoutputchoice)) | [String.IsEqual(VideoPlayer.HdrType,dolbyvision) + [!String.IsEmpty(Window(Home).Property(hades.dv.transport)) | String.IsEqual(Window(Home).Property(hades.dv.vsif),hdmi14b) | !String.IsEmpty(Window(Home).Property(hades.dv.display)) | String.IsEqual(Window(Home).Property(hades.dv.reason),unread) | String.IsEqual(Window(Home).Property(hades.dv.state),native) | String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) | !String.IsEmpty(Window(Home).Property(hades.dv.passes))]]</visible>
 					<onfocus>SetProperty(PlayerInfoDialogFocus,5555,Home)</onfocus>
+					<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
 					<onclick condition="!String.IsEmpty(Player.Process(videodvoutputchoice))">PlayerControl(HadesDVOutput)</onclick>
 				</control>
 				<control type="togglebutton" id="5558">
-					<width min="100">auto</width>
+					<width min="84">auto</width>
 					<height>52</height>
 					<font>font12</font>
-					<textoffsetx>26</textoffsetx>
+					<textoffsetx>16</textoffsetx>
 					<align>center</align>
 					<aligny>center</aligny>
 					<textcolor>FFB6BDC9</textcolor>
@@ -4235,12 +4910,13 @@
 					<alttexturenofocus colordiffuse="FF20242C">colors/white.png</alttexturenofocus>
 					<alttexturefocus colordiffuse="FFFFDEB3">colors/white.png</alttexturefocus>
 					<onfocus>SetProperty(PlayerInfoDialogFocus,5558,Home)</onfocus>
+					<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
 				</control>
 				<control type="togglebutton" id="5559">
-					<width min="100">auto</width>
+					<width min="84">auto</width>
 					<height>52</height>
 					<font>font12</font>
-					<textoffsetx>26</textoffsetx>
+					<textoffsetx>16</textoffsetx>
 					<align>center</align>
 					<aligny>center</aligny>
 					<textcolor>FFB6BDC9</textcolor>
@@ -4252,6 +4928,26 @@
 					<alttexturenofocus colordiffuse="FF20242C">colors/white.png</alttexturenofocus>
 					<alttexturefocus colordiffuse="FFFFDEB3">colors/white.png</alttexturefocus>
 					<onfocus>SetProperty(PlayerInfoDialogFocus,5559,Home)</onfocus>
+					<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
+				</control>
+				<control type="togglebutton" id="5554">
+					<width min="84">auto</width>
+					<height>52</height>
+					<font>font12</font>
+					<textoffsetx>16</textoffsetx>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>FFB6BDC9</textcolor>
+					<focusedcolor>FF0D0E12</focusedcolor>
+					<label>$ADDON[skin.estuary 61888]</label>
+					<texturefocus colordiffuse="FFFFDEB3">colors/white.png</texturefocus>
+					<texturenofocus/>
+					<usealttexture>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5554)</usealttexture>
+					<alttexturenofocus colordiffuse="FF20242C">colors/white.png</alttexturenofocus>
+					<alttexturefocus colordiffuse="FFFFDEB3">colors/white.png</alttexturefocus>
+					<visible>Player.HasVideo</visible>
+					<onfocus>SetProperty(PlayerInfoDialogFocus,5554,Home)</onfocus>
+					<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
 				</control>
 			</control>
 		</control>

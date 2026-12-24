@@ -31377,10 +31377,46 @@ msgctxt "#66105"
 msgid "The whole video has arrived"
 msgstr ""
 
+#. Hades: the player information, page Playback, name of a row: how much data arrives now ("82.4 Mb/s")
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+msgctxt "#66106"
+msgid "Arriving now"
+msgstr ""
+
+#. Hades: the player information, page Playback, name of a row: the bitrate of the video ("64.1 Mb/s on average · 71.0 Mb/s now")
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+msgctxt "#66107"
+msgid "The video needs"
+msgstr ""
+
+#. Hades: the player information, page Playback, name of a row: the most that has arrived in a second
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+msgctxt "#66109"
+msgid "Fastest seen"
+msgstr ""
+
+#. Hades: the player information, page Playback, name of a row: the time of video that has arrived and was not played yet ("0:02:10")
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+msgctxt "#66110"
+msgid "Saved ahead"
+msgstr ""
+
+#. Hades: the player information, page Playback, name of a row: the least that there was of it
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+msgctxt "#66111"
+msgid "Least saved ahead"
+msgstr ""
+
 #. Hades: the player information, page Playback: {0:s} a length of time, {1:s} the minute of the video ("0:00:04 at 0:41:07")
 #: xbmc/utils/PlaybackWatch.cpp
 msgctxt "#66112"
 msgid "{0:s} at {1:s}"
+msgstr ""
+
+#. Hades: the player information, page Playback, name of a row: when the video stopped because no data had arrived
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+msgctxt "#66113"
+msgid "Ran out of data"
 msgstr ""
 
 #. Hades: the player information, page Playback: {1:d} how many times (two or more), {0:s} the minute of the video of the last one
@@ -31395,10 +31431,22 @@ msgctxt "#66116"
 msgid "Once, at {0:s}"
 msgstr ""
 
+#. Hades: the player information, page Playback, name of a row: the time that what is saved would last at this pace
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+msgctxt "#66117"
+msgid "Would run out in"
+msgstr ""
+
 #. Hades: the player information, page Playback, note under the rows
 #: xbmc/utils/PlaybackWatch.cpp
 msgctxt "#66118"
 msgid "This source does not say how much arrives"
+msgstr ""
+
+#. Hades: the player information, page Playback, heading of a column: what has happened since the video began
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+msgctxt "#66119"
+msgid "Since it began"
 msgstr ""
 
 #. Hades: the player information, page Playback, something that happened: {0:d} how many pictures were not shown
@@ -31461,6 +31509,12 @@ msgctxt "#66133"
 msgid "Bottom right"
 msgstr ""
 
+#. Hades: the player information, page Playback, under the button of #66128: the line of text over the video
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+msgctxt "#66134"
+msgid "Hidden for this video: the graphics card needs its time for the picture"
+msgstr ""
+
 #. Hades: the player information, page Playback, button: writes a text about the playback and shows it as a QR code
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 msgctxt "#66135"
@@ -31471,6 +31525,12 @@ msgstr ""
 #: xbmc/dialogs/HadesPanelActions.cpp
 msgctxt "#66136"
 msgid "Saved in {0:s}"
+msgstr ""
+
+#. Hades: the player information, page Playback, under the button of #66135: what the text leaves out
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+msgctxt "#66137"
+msgid "Without the title, its address or anything about you"
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadesplayerinfofirst". Keep Hades
@@ -31485,14 +31545,158 @@ msgctxt "#66139"
 msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
 msgstr ""
 
+#. Hades: the player information, the line under the heading
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66140"
+msgid "The connection brings less than this video needs"
+msgstr ""
+
+#. Hades: the player information, what to do about #66140
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66141"
+msgid "Choose a version of the video with a lower bitrate"
+msgstr ""
+
 #. Hades: notice after a setting is changed from the player information
 #: xbmc/dialogs/HadesPanelActions.cpp
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr ""
 
+#. Hades: the player information, while the button "?" has the focus
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66143"
+msgid "Go through the rows: each one is explained here"
+msgstr ""
+
 #. Hades: the line of text over the video: {0:d} how many pictures were not shown
 #: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
 msgctxt "#66144"
 msgid "{0:d} lost"
+msgstr ""
+
+#. Hades: the player information, button beside the advice: changes the setting that the advice is about, in a dialog over the video
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+msgctxt "#66145"
+msgid "Change it here"
+msgstr ""
+
+#. Hades: the player information, the row Picture area explained in a sentence or two (up to two lines). Keep the names of formats
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66150"
+msgid "The part of the screen with picture, without the black bars."
+msgstr ""
+
+#. Hades: the player information, the row Mastering display explained in a sentence or two (up to two lines). Keep the names of formats
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66151"
+msgid "The screen on which the film was finished, in nits: its darkest and its brightest point."
+msgstr ""
+
+#. Hades: the player information, the row MaxCLL / MaxFALL explained in a sentence or two (up to two lines). Keep the names of formats
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66152"
+msgid "MaxCLL: the brightest point of the film. MaxFALL: the average of its brightest picture."
+msgstr ""
+
+#. Hades: the player information, the row Layers explained in a sentence or two (up to two lines). Keep the names of formats
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66153"
+msgid "BL is the base picture. FEL adds a second layer with real detail; that of MEL has nothing to add."
+msgstr ""
+
+#. Hades: the player information, the row HDMI EOTF explained in a sentence or two (up to two lines). Keep the names of formats
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66154"
+msgid "How the TV must turn the signal into light: SDR, HDR10, HLG or Dolby Vision."
+msgstr ""
+
+#. Hades: the player information, the row Signalling explained in a sentence or two (up to two lines). Keep the names of formats
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66155"
+msgid "Standard: the TV adapts the picture to its screen. Low-Latency: Hades does it before sending it."
+msgstr ""
+
+#. Hades: the player information, the row Profile explained in a sentence or two (up to two lines). Keep the names of formats
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66156"
+msgid "The kind of Dolby Vision: 7, from Ultra HD Blu-ray, has two layers; 5 and 8 have one."
+msgstr ""
+
+#. Hades: the player information, the row L1 explained in a sentence or two (up to two lines). Keep the names of formats
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66157"
+msgid "The darkest, average and brightest point of each scene, with which the picture is adapted to the TV."
+msgstr ""
+
+#. Hades: the player information, the row L2 trims explained in a sentence or two (up to two lines). Keep the names of formats
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66158"
+msgid "Corrections that the colourist made by hand for screens less bright than that of the film."
+msgstr ""
+
+#. Hades: the player information, the row Metadata sent explained in a sentence or two (up to two lines). Keep the names of formats
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66159"
+msgid "The instructions that come with each picture and say how to adapt it to the TV."
+msgstr ""
+
+#. Hades: the player information, the row Adapted to the TV explained in a sentence or two (up to two lines). Keep the names of formats
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66160"
+msgid "Hades has fitted the brightness and colours of the film to what this TV can show."
+msgstr ""
+
+#. Hades: the player information, the row Sent as explained in a sentence or two (up to two lines). Keep the names of formats
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66161"
+msgid "Passthrough: the sound goes out untouched and the receiver decodes it. PCM: Kodi has decoded it."
+msgstr ""
+
+#. Hades: the player information, the row Atmos explained in a sentence or two (up to two lines). Keep the names of formats
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66162"
+msgid "Objects: sounds with their own place in the room. Bed: the sound of the fixed speakers."
+msgstr ""
+
+#. Hades: the player information, the row Dialogue level explained in a sentence or two (up to two lines). Keep the names of formats
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66163"
+msgid "How loud the voices were recorded: it serves to make every film sound at a similar volume."
+msgstr ""
+
+#. Hades: the player information, the row Link explained in a sentence or two (up to two lines). Keep the names of formats
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66164"
+msgid "How the picture travels through the cable: TMDS, up to 18 Gb/s; FRL, of HDMI 2.1, up to 48 Gb/s."
+msgstr ""
+
+#. Hades: the player information, the row Output depth explained in a sentence or two (up to two lines). Keep the names of formats
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66165"
+msgid "Bits for each colour: with more, skies and shadows are smooth, without steps."
+msgstr ""
+
+#. Hades: the player information, the row VRR explained in a sentence or two (up to two lines). Keep the names of formats
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66166"
+msgid "The TV follows the pace of the pictures. It is made for games; films do not need it."
+msgstr ""
+
+#. Hades: the player information, the row Headroom explained in a sentence or two (up to two lines). Keep the names of formats
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66167"
+msgid "The time that the graphics card has left in each picture. If there is none, pictures are lost."
+msgstr ""
+
+#. Hades: the player information, the row Fidelity step-down explained in a sentence or two (up to two lines). Keep the names of formats
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66168"
+msgid "If the graphics card does not keep up, Hades draws more simply for a while so as not to lose pictures."
+msgstr ""
+
+#. Hades: the player information, the row Saved ahead explained in a sentence or two (up to two lines). Keep the names of formats
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66169"
+msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr ""

@@ -15691,9 +15691,33 @@ msgctxt "#66105"
 msgid "The whole video has arrived"
 msgstr "Видео бүхэлдээ ирсэн"
 
+msgctxt "#66106"
+msgid "Arriving now"
+msgstr "Одоо ирж буй"
+
+msgctxt "#66107"
+msgid "The video needs"
+msgstr "Видеонд хэрэгтэй"
+
+msgctxt "#66109"
+msgid "Fastest seen"
+msgstr "Хамгийн хурдан"
+
+msgctxt "#66110"
+msgid "Saved ahead"
+msgstr "Нөөцөд"
+
+msgctxt "#66111"
+msgid "Least saved ahead"
+msgstr "Хамгийн бага нөөц"
+
 msgctxt "#66112"
 msgid "{0:s} at {1:s}"
 msgstr "{0:s}, {1:s}-д"
+
+msgctxt "#66113"
+msgid "Ran out of data"
+msgstr "Өгөгдөл дууссан"
 
 msgctxt "#66115"
 msgid "{1:d} times, last at {0:s}"
@@ -15703,9 +15727,17 @@ msgctxt "#66116"
 msgid "Once, at {0:s}"
 msgstr "Нэг удаа, {0:s}-д"
 
+msgctxt "#66117"
+msgid "Would run out in"
+msgstr "Дуусах хугацаа"
+
 msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Энэ эх сурвалж хэр их ирж байгааг хэлдэггүй"
+
+msgctxt "#66119"
+msgid "Since it began"
+msgstr "Эхэлснээс хойш"
 
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
@@ -15747,6 +15779,10 @@ msgctxt "#66133"
 msgid "Bottom right"
 msgstr "Баруун доод"
 
+msgctxt "#66134"
+msgid "Hidden for this video: the graphics card needs its time for the picture"
+msgstr "Энэ видеонд нуусан: видео карт дүрсэд цаг хэрэгтэй"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Энэ тоглуулалтыг хуваалцах"
@@ -15754,6 +15790,10 @@ msgstr "Энэ тоглуулалтыг хуваалцах"
 msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "{0:s}-д хадгалсан"
+
+msgctxt "#66137"
+msgid "Without the title, its address or anything about you"
+msgstr "Нэр, хаяг болон таны тухай юу ч үгүй"
 
 msgctxt "#66138"
 msgid "Show the player information of Hades first"
@@ -15763,10 +15803,106 @@ msgctxt "#66139"
 msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
 msgstr "Үүнгүй арьсанд O товч Hades-ийн тоглуулалтын мэдээллийг, хоёр дахь дарелт арьсныхыг нээнэ. Унтраалттай бол эсрэгээрээ."
 
+msgctxt "#66140"
+msgid "The connection brings less than this video needs"
+msgstr "Холболт энэ видеонд хэрэгтэйгээс бага авчирч байна"
+
+msgctxt "#66141"
+msgid "Choose a version of the video with a lower bitrate"
+msgstr "Бага битийн хурдтай хувилбарыг сонгоно уу"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Хадгалсан. Шууд өөрчлөгдөөгүй нь дараагийн видеоноос хэрэгжинэ"
 
+msgctxt "#66143"
+msgid "Go through the rows: each one is explained here"
+msgstr "Мөрүүдээр явна уу: тус бүрийг энд тайлбарлана"
+
 msgctxt "#66144"
 msgid "{0:d} lost"
 msgstr "{0:d} алдагдсан"
+
+msgctxt "#66145"
+msgid "Change it here"
+msgstr "Энд өөрчлөх"
+
+msgctxt "#66150"
+msgid "The part of the screen with picture, without the black bars."
+msgstr "Хар зурвасгүй, дэлгэцийн дүрстэй хэсэг."
+
+msgctxt "#66151"
+msgid "The screen on which the film was finished, in nits: its darkest and its brightest point."
+msgstr "Кино дууссан дэлгэц, нитээр: хамгийн харанхуй ба хамгийн тод цэг."
+
+msgctxt "#66152"
+msgid "MaxCLL: the brightest point of the film. MaxFALL: the average of its brightest picture."
+msgstr "MaxCLL: киноны хамгийн тод цэг. MaxFALL: хамгийн тод зургийн дундаж."
+
+msgctxt "#66153"
+msgid "BL is the base picture. FEL adds a second layer with real detail; that of MEL has nothing to add."
+msgstr "BL бол үндсэн дүрс. FEL жинхэнэ нарийвчлалтай хоёр дахь давхарга нэмдэг; MEL-ийнхэд нэмэх юм байхгүй."
+
+msgctxt "#66154"
+msgid "How the TV must turn the signal into light: SDR, HDR10, HLG or Dolby Vision."
+msgstr "ТВ дохиог гэрэл болгох арга: SDR, HDR10, HLG эсвэл Dolby Vision."
+
+msgctxt "#66155"
+msgid "Standard: the TV adapts the picture to its screen. Low-Latency: Hades does it before sending it."
+msgstr "Standard: ТВ дүрсийг өөрийн дэлгэцэд тохируулна. Low-Latency: Hades илгээхээс өмнө хийнэ."
+
+msgctxt "#66156"
+msgid "The kind of Dolby Vision: 7, from Ultra HD Blu-ray, has two layers; 5 and 8 have one."
+msgstr "Dolby Vision-ий төрөл: Ultra HD Blu-ray-ийн 7 хоёр давхаргатай; 5 ба 8 нэгтэй."
+
+msgctxt "#66157"
+msgid "The darkest, average and brightest point of each scene, with which the picture is adapted to the TV."
+msgstr "Үзэгдэл бүрийн хамгийн харанхуй, дундаж, хамгийн тод цэг; эдгээрээр дүрсийг ТВ-д тохируулна."
+
+msgctxt "#66158"
+msgid "Corrections that the colourist made by hand for screens less bright than that of the film."
+msgstr "Киноныхоос бага тод дэлгэцэд зориулж өнгөний мэргэжилтний гараар хийсэн засвар."
+
+msgctxt "#66159"
+msgid "The instructions that come with each picture and say how to adapt it to the TV."
+msgstr "Зураг бүртэй хамт ирж, ТВ-д хэрхэн тохируулахыг хэлдэг заавар."
+
+msgctxt "#66160"
+msgid "Hades has fitted the brightness and colours of the film to what this TV can show."
+msgstr "Hades киноны тод байдал, өнгийг энэ ТВ-ийн харуулж чадахад тохируулсан."
+
+msgctxt "#66161"
+msgid "Passthrough: the sound goes out untouched and the receiver decodes it. PCM: Kodi has decoded it."
+msgstr "Passthrough: дуу хөндөгдөөгүй гарч, хүлээн авагч тайлна. PCM: Kodi тайлсан."
+
+msgctxt "#66162"
+msgid "Objects: sounds with their own place in the room. Bed: the sound of the fixed speakers."
+msgstr "Объект: өрөөнд өөрийн байртай дуу. Суурь: тогтмол чанга яригчийн дуу."
+
+msgctxt "#66163"
+msgid "How loud the voices were recorded: it serves to make every film sound at a similar volume."
+msgstr "Хоолойг хэр чанга бичсэн: бүх кино ижил чанга сонсогдоход тусалдаг."
+
+msgctxt "#66164"
+msgid "How the picture travels through the cable: TMDS, up to 18 Gb/s; FRL, of HDMI 2.1, up to 48 Gb/s."
+msgstr "Дүрс кабелиар дамжих арга: TMDS, 18 Gb/s хүртэл; HDMI 2.1-ийн FRL, 48 Gb/s хүртэл."
+
+msgctxt "#66165"
+msgid "Bits for each colour: with more, skies and shadows are smooth, without steps."
+msgstr "Өнгө бүрийн бит: олон бол тэнгэр, сүүдэр шатгүй зөөлөн болно."
+
+msgctxt "#66166"
+msgid "The TV follows the pace of the pictures. It is made for games; films do not need it."
+msgstr "ТВ зургийн хэмнэлийг дагадаг. Тоглоомд зориулсан; кинонд хэрэггүй."
+
+msgctxt "#66167"
+msgid "The time that the graphics card has left in each picture. If there is none, pictures are lost."
+msgstr "Зураг бүрт видео картад үлдэх хугацаа. Үлдэхгүй бол зураг алдагдана."
+
+msgctxt "#66168"
+msgid "If the graphics card does not keep up, Hades draws more simply for a while so as not to lose pictures."
+msgstr "Видео карт гүйцэхгүй бол Hades зураг алдахгүйн тулд түр хялбараар зурна."
+
+msgctxt "#66169"
+msgid "Video that has already arrived: what would still play if the connection stopped now."
+msgstr "Аль хэдийн ирсэн видео: холболт одоо зогссон ч үргэлжлэн тоглох хэсэг."

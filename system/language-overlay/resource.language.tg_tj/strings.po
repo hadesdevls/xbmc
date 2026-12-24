@@ -9919,9 +9919,33 @@ msgctxt "#66105"
 msgid "The whole video has arrived"
 msgstr "Тамоми видео расид"
 
+msgctxt "#66106"
+msgid "Arriving now"
+msgstr "Ҳоло мерасад"
+
+msgctxt "#66107"
+msgid "The video needs"
+msgstr "Видео талаб мекунад"
+
+msgctxt "#66109"
+msgid "Fastest seen"
+msgstr "Тезтарин"
+
+msgctxt "#66110"
+msgid "Saved ahead"
+msgstr "Дар захира"
+
+msgctxt "#66111"
+msgid "Least saved ahead"
+msgstr "Захираи камтарин"
+
 msgctxt "#66112"
 msgid "{0:s} at {1:s}"
 msgstr "{0:s} дар {1:s}"
+
+msgctxt "#66113"
+msgid "Ran out of data"
+msgstr "Маълумот тамом шуд"
 
 msgctxt "#66115"
 msgid "{1:d} times, last at {0:s}"
@@ -9931,9 +9955,17 @@ msgctxt "#66116"
 msgid "Once, at {0:s}"
 msgstr "Як маротиба, дар {0:s}"
 
+msgctxt "#66117"
+msgid "Would run out in"
+msgstr "Тамом мешавад баъди"
+
 msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Ин манбаъ намегӯяд, ки чӣ қадар мерасад"
+
+msgctxt "#66119"
+msgid "Since it began"
+msgstr "Аз оғоз"
 
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
@@ -9975,6 +10007,10 @@ msgctxt "#66133"
 msgid "Bottom right"
 msgstr "Поёни рост"
 
+msgctxt "#66134"
+msgid "Hidden for this video: the graphics card needs its time for the picture"
+msgstr "Барои ин видео пинҳон аст: ба корти графикӣ барои тасвир вақт лозим"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Мубодилаи ин пахш"
@@ -9982,6 +10018,10 @@ msgstr "Мубодилаи ин пахш"
 msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "Дар {0:s} захира шуд"
+
+msgctxt "#66137"
+msgid "Without the title, its address or anything about you"
+msgstr "Бе ном, суроғаи он ё чизе дар бораи шумо"
 
 msgctxt "#66138"
 msgid "Show the player information of Hades first"
@@ -9991,10 +10031,106 @@ msgctxt "#66139"
 msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
 msgstr "Дар пӯсте, ки онро надорад, тугмаи O маълумоти пахши Hades-ро мекушояд ва зеркунии дуюм аз они пӯстро. Вақте хомӯш аст, баръакс."
 
+msgctxt "#66140"
+msgid "The connection brings less than this video needs"
+msgstr "Пайваст камтар аз он меорад, ки ин видео талаб мекунад"
+
+msgctxt "#66141"
+msgid "Choose a version of the video with a lower bitrate"
+msgstr "Версияи видеоро бо битрейти пасттар интихоб кунед"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Захира шуд. Он чи фавран тағйир намеёбад, аз видеои оянда амал мекунад"
 
+msgctxt "#66143"
+msgid "Go through the rows: each one is explained here"
+msgstr "Аз рӯйи сатрҳо гузаред: ҳар яке дар ин ҷо шарҳ дода мешавад"
+
 msgctxt "#66144"
 msgid "{0:d} lost"
 msgstr "{0:d} гумшуда"
+
+msgctxt "#66145"
+msgid "Change it here"
+msgstr "Дар ин ҷо тағйир диҳед"
+
+msgctxt "#66150"
+msgid "The part of the screen with picture, without the black bars."
+msgstr "Қисми экран, ки тасвир дорад, бе рахҳои сиёҳ."
+
+msgctxt "#66151"
+msgid "The screen on which the film was finished, in nits: its darkest and its brightest point."
+msgstr "Экране, ки филм дар он тайёр шуд, бо нит: нуқтаи торикатарин ва равшантарини он."
+
+msgctxt "#66152"
+msgid "MaxCLL: the brightest point of the film. MaxFALL: the average of its brightest picture."
+msgstr "MaxCLL: равшантарин нуқтаи филм. MaxFALL: миёнаи равшантарин тасвири он."
+
+msgctxt "#66153"
+msgid "BL is the base picture. FEL adds a second layer with real detail; that of MEL has nothing to add."
+msgstr "BL тасвири асосӣ аст. FEL қабати дуюмро бо ҷузъиёти воқеӣ меафзояд; қабати MEL чизе барои афзудан надорад."
+
+msgctxt "#66154"
+msgid "How the TV must turn the signal into light: SDR, HDR10, HLG or Dolby Vision."
+msgstr "Телевизор сигналро чӣ гуна ба нур табдил диҳад: SDR, HDR10, HLG ё Dolby Vision."
+
+msgctxt "#66155"
+msgid "Standard: the TV adapts the picture to its screen. Low-Latency: Hades does it before sending it."
+msgstr "Standard: телевизор тасвирро ба экрани худ мутобиқ мекунад. Low-Latency: Hades инро пеш аз фиристодан мекунад."
+
+msgctxt "#66156"
+msgid "The kind of Dolby Vision: 7, from Ultra HD Blu-ray, has two layers; 5 and 8 have one."
+msgstr "Навъи Dolby Vision: 7 аз Ultra HD Blu-ray ду қабат дорад; 5 ва 8 як қабат."
+
+msgctxt "#66157"
+msgid "The darkest, average and brightest point of each scene, with which the picture is adapted to the TV."
+msgstr "Нуқтаи торикатарин, миёна ва равшантарини ҳар саҳна, ки бо онҳо тасвир ба телевизор мутобиқ мешавад."
+
+msgctxt "#66158"
+msgid "Corrections that the colourist made by hand for screens less bright than that of the film."
+msgstr "Ислоҳҳое, ки колорист бо даст барои экранҳои камтар равшан аз экрани филм кардааст."
+
+msgctxt "#66159"
+msgid "The instructions that come with each picture and say how to adapt it to the TV."
+msgstr "Дастурҳое, ки бо ҳар тасвир меоянд ва мегӯянд, ки онро ба телевизор чӣ гуна мутобиқ кунанд."
+
+msgctxt "#66160"
+msgid "Hades has fitted the brightness and colours of the film to what this TV can show."
+msgstr "Hades равшанӣ ва рангҳои филмро ба он чи ин телевизор нишон дода метавонад, мутобиқ кард."
+
+msgctxt "#66161"
+msgid "Passthrough: the sound goes out untouched and the receiver decodes it. PCM: Kodi has decoded it."
+msgstr "Passthrough: садо бетағйир мебарояд ва ресивер онро рамзкушоӣ мекунад. PCM: Kodi рамзкушоӣ кард."
+
+msgctxt "#66162"
+msgid "Objects: sounds with their own place in the room. Bed: the sound of the fixed speakers."
+msgstr "Объектҳо: садоҳое, ки дар хона ҷойи худро доранд. Асос: садои баландгӯякҳои собит."
+
+msgctxt "#66163"
+msgid "How loud the voices were recorded: it serves to make every film sound at a similar volume."
+msgstr "Овозҳо чӣ қадар баланд сабт шудаанд: барои он ки ҳамаи филмҳо якхела баланд шунида шаванд."
+
+msgctxt "#66164"
+msgid "How the picture travels through the cable: TMDS, up to 18 Gb/s; FRL, of HDMI 2.1, up to 48 Gb/s."
+msgstr "Тасвир аз кабел чӣ гуна мегузарад: TMDS, то 18 Gb/s; FRL-и HDMI 2.1, то 48 Gb/s."
+
+msgctxt "#66165"
+msgid "Bits for each colour: with more, skies and shadows are smooth, without steps."
+msgstr "Битҳо барои ҳар ранг: ҳар қадар зиёд, осмон ва сояҳо бе зина ҳамвортаранд."
+
+msgctxt "#66166"
+msgid "The TV follows the pace of the pictures. It is made for games; films do not need it."
+msgstr "Телевизор ба суръати тасвирҳо пайравӣ мекунад. Барои бозиҳо сохта шудааст; ба филмҳо лозим нест."
+
+msgctxt "#66167"
+msgid "The time that the graphics card has left in each picture. If there is none, pictures are lost."
+msgstr "Вақте, ки ба корти графикӣ дар ҳар тасвир мемонад. Агар намонад, тасвирҳо гум мешаванд."
+
+msgctxt "#66168"
+msgid "If the graphics card does not keep up, Hades draws more simply for a while so as not to lose pictures."
+msgstr "Агар корти графикӣ нарасад, Hades муддате соддатар мекашад, то тасвирҳо гум нашаванд."
+
+msgctxt "#66169"
+msgid "Video that has already arrived: what would still play if the connection stopped now."
+msgstr "Видеои аллакай расида: он чи боз пахш мешуд, агар пайваст ҳоло қатъ мегашт."

@@ -18026,6 +18026,11 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
     input.hdr10PlusAsDv = DVBRIDGE::Hdr10PlusAsDolbyVisionWhyNow();
     // ... and what sent it as Dolby Vision to a display that takes HDR10+ (1.2.3: "Always")
     input.hdr10PlusOver = DVBRIDGE::Hdr10PlusAsDolbyVisionOverNow();
+#ifdef HAVE_DVBRIDGE
+    // Hades: less arrives from the source than the video takes, and not all of it is here
+    input.sourceShort =
+        KODI::UTILS::CPlaybackWatch::Get().Meter().Now() == KODI::UTILS::CONNECTION::State::SHORT;
+#endif
     const Summary summary = Decide(input);
 #ifdef HAVE_DVBRIDGE
     if (publishing.values)

@@ -3375,9 +3375,33 @@ msgctxt "#66105"
 msgid "The whole video has arrived"
 msgstr "Seluruh video sudah tiba"
 
+msgctxt "#66106"
+msgid "Arriving now"
+msgstr "Tiba sekarang"
+
+msgctxt "#66107"
+msgid "The video needs"
+msgstr "Video memerlukan"
+
+msgctxt "#66109"
+msgid "Fastest seen"
+msgstr "Terpantas setakat ini"
+
+msgctxt "#66110"
+msgid "Saved ahead"
+msgstr "Simpanan"
+
+msgctxt "#66111"
+msgid "Least saved ahead"
+msgstr "Simpanan terkecil"
+
 msgctxt "#66112"
 msgid "{0:s} at {1:s}"
 msgstr "{0:s} pada {1:s}"
+
+msgctxt "#66113"
+msgid "Ran out of data"
+msgstr "Kehabisan data"
 
 msgctxt "#66115"
 msgid "{1:d} times, last at {0:s}"
@@ -3387,9 +3411,17 @@ msgctxt "#66116"
 msgid "Once, at {0:s}"
 msgstr "Sekali, pada {0:s}"
 
+msgctxt "#66117"
+msgid "Would run out in"
+msgstr "Akan habis dalam"
+
 msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Sumber ini tidak memberitahu berapa yang tiba"
+
+msgctxt "#66119"
+msgid "Since it began"
+msgstr "Sejak bermula"
 
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
@@ -3431,6 +3463,10 @@ msgctxt "#66133"
 msgid "Bottom right"
 msgstr "Kanan bawah"
 
+msgctxt "#66134"
+msgid "Hidden for this video: the graphics card needs its time for the picture"
+msgstr "Disembunyikan untuk video ini: kad grafik memerlukan masanya untuk gambar"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Kongsi main balik ini"
@@ -3438,6 +3474,10 @@ msgstr "Kongsi main balik ini"
 msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "Disimpan di {0:s}"
+
+msgctxt "#66137"
+msgid "Without the title, its address or anything about you"
+msgstr "Tanpa tajuk, alamatnya atau apa-apa tentang anda"
 
 msgctxt "#66138"
 msgid "Show the player information of Hades first"
@@ -3447,10 +3487,106 @@ msgctxt "#66139"
 msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
 msgstr "Dalam kulit yang tidak memilikinya, kekunci O membuka maklumat main balik Hades, dan tekanan kedua membuka yang milik kulit. Apabila dimatikan, sebaliknya."
 
+msgctxt "#66140"
+msgid "The connection brings less than this video needs"
+msgstr "Sambungan membawa kurang daripada keperluan video ini"
+
+msgctxt "#66141"
+msgid "Choose a version of the video with a lower bitrate"
+msgstr "Pilih versi video dengan kadar bit lebih rendah"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Disimpan. Yang tidak berubah serta-merta berkuat kuasa mulai video berikutnya"
 
+msgctxt "#66143"
+msgid "Go through the rows: each one is explained here"
+msgstr "Telusuri baris-barisnya: setiap satunya dijelaskan di sini"
+
 msgctxt "#66144"
 msgid "{0:d} lost"
 msgstr "{0:d} hilang"
+
+msgctxt "#66145"
+msgid "Change it here"
+msgstr "Ubah di sini"
+
+msgctxt "#66150"
+msgid "The part of the screen with picture, without the black bars."
+msgstr "Bahagian skrin yang mempunyai gambar, tanpa jalur hitam."
+
+msgctxt "#66151"
+msgid "The screen on which the film was finished, in nits: its darkest and its brightest point."
+msgstr "Skrin tempat filem disiapkan, dalam nit: titik paling gelap dan paling cerahnya."
+
+msgctxt "#66152"
+msgid "MaxCLL: the brightest point of the film. MaxFALL: the average of its brightest picture."
+msgstr "MaxCLL: titik paling cerah dalam filem. MaxFALL: purata gambar paling cerahnya."
+
+msgctxt "#66153"
+msgid "BL is the base picture. FEL adds a second layer with real detail; that of MEL has nothing to add."
+msgstr "BL ialah gambar asas. FEL menambah lapisan kedua dengan perincian sebenar; lapisan MEL tiada apa-apa untuk ditambah."
+
+msgctxt "#66154"
+msgid "How the TV must turn the signal into light: SDR, HDR10, HLG or Dolby Vision."
+msgstr "Cara TV menukar isyarat kepada cahaya: SDR, HDR10, HLG atau Dolby Vision."
+
+msgctxt "#66155"
+msgid "Standard: the TV adapts the picture to its screen. Low-Latency: Hades does it before sending it."
+msgstr "Standard: TV menyesuaikan gambar dengan skrinnya. Low-Latency: Hades melakukannya sebelum dihantar."
+
+msgctxt "#66156"
+msgid "The kind of Dolby Vision: 7, from Ultra HD Blu-ray, has two layers; 5 and 8 have one."
+msgstr "Jenis Dolby Vision: 7, daripada Ultra HD Blu-ray, ada dua lapisan; 5 dan 8 ada satu."
+
+msgctxt "#66157"
+msgid "The darkest, average and brightest point of each scene, with which the picture is adapted to the TV."
+msgstr "Titik paling gelap, purata dan paling cerah setiap babak, untuk menyesuaikan gambar dengan TV."
+
+msgctxt "#66158"
+msgid "Corrections that the colourist made by hand for screens less bright than that of the film."
+msgstr "Pembetulan yang dibuat juruwarna dengan tangan untuk skrin yang kurang cerah daripada skrin filem."
+
+msgctxt "#66159"
+msgid "The instructions that come with each picture and say how to adapt it to the TV."
+msgstr "Arahan yang datang bersama setiap gambar dan memberitahu cara menyesuaikannya dengan TV."
+
+msgctxt "#66160"
+msgid "Hades has fitted the brightness and colours of the film to what this TV can show."
+msgstr "Hades telah menyesuaikan kecerahan dan warna filem dengan keupayaan TV ini."
+
+msgctxt "#66161"
+msgid "Passthrough: the sound goes out untouched and the receiver decodes it. PCM: Kodi has decoded it."
+msgstr "Passthrough: bunyi keluar tanpa disentuh dan penerima menyahkodnya. PCM: Kodi telah menyahkodnya."
+
+msgctxt "#66162"
+msgid "Objects: sounds with their own place in the room. Bed: the sound of the fixed speakers."
+msgstr "Objek: bunyi dengan tempatnya sendiri di dalam bilik. Dasar: bunyi pembesar suara tetap."
+
+msgctxt "#66163"
+msgid "How loud the voices were recorded: it serves to make every film sound at a similar volume."
+msgstr "Sekuat mana suara dirakam: supaya semua filem kedengaran pada kelantangan yang serupa."
+
+msgctxt "#66164"
+msgid "How the picture travels through the cable: TMDS, up to 18 Gb/s; FRL, of HDMI 2.1, up to 48 Gb/s."
+msgstr "Cara gambar melalui kabel: TMDS, hingga 18 Gb/s; FRL, daripada HDMI 2.1, hingga 48 Gb/s."
+
+msgctxt "#66165"
+msgid "Bits for each colour: with more, skies and shadows are smooth, without steps."
+msgstr "Bit bagi setiap warna: lebih banyak, langit dan bayang lebih licin, tanpa tangga."
+
+msgctxt "#66166"
+msgid "The TV follows the pace of the pictures. It is made for games; films do not need it."
+msgstr "TV mengikut rentak gambar. Ia dibuat untuk permainan; filem tidak memerlukannya."
+
+msgctxt "#66167"
+msgid "The time that the graphics card has left in each picture. If there is none, pictures are lost."
+msgstr "Masa yang tinggal bagi kad grafik pada setiap gambar. Jika tiada, gambar hilang."
+
+msgctxt "#66168"
+msgid "If the graphics card does not keep up, Hades draws more simply for a while so as not to lose pictures."
+msgstr "Jika kad grafik tidak sempat, Hades melukis lebih ringkas seketika supaya gambar tidak hilang."
+
+msgctxt "#66169"
+msgid "Video that has already arrived: what would still play if the connection stopped now."
+msgstr "Video yang sudah tiba: yang masih akan dimainkan jika sambungan berhenti sekarang."

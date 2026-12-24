@@ -96,6 +96,9 @@ struct SummaryInput
   bool bufferingLost = false;
   //! Hades: how busy the graphics are, in percent (hades.sys.gpu); -1: not known
   int gpuBusy = -1;
+  //! Hades: the source gives less than the video takes, measured (utils/ConnectionMeter.h: SHORT),
+  //! and the end of the file is not here yet
+  bool sourceShort = false;
   int stepLevel = 0; //!< the level of simplification of the drawing of native Dolby Vision
   bool felGap = false; //!< the FEL residual was omitted for this picture
   //! the display rate against the video's (FitRate(): exact, multiple, near, mismatch), or empty
@@ -310,6 +313,9 @@ inline std::vector<Note> Notes(const SummaryInput& in)
                     in.hdrNotSent == "noprop" && in.hdrGmpOffered ? "hdrgmp" : "hdr"});
   if (in.failed > 0)
     warn.push_back({Severity::WARN, "frames_failed", std::to_string(in.failed), "system"});
+  // Hades: ... or a video that will stop to wait for its source: another version is the remedy
+  if (in.sourceShort)
+    warn.push_back({Severity::WARN, "source_slow", "", "lowerbitrate"});
   // Hades: frames that Kodi lost, only where the loss is sustained in steady playback (CLostFrames:
   // never a start, a seek, a pause, a new mode or a stream that buffers), named by its cause where
   // one can be seen: the graphics busy; a display rate that does not fit the video is said by

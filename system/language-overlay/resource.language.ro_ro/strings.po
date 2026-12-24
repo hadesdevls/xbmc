@@ -1459,9 +1459,33 @@ msgctxt "#66105"
 msgid "The whole video has arrived"
 msgstr "Tot videoclipul a sosit"
 
+msgctxt "#66106"
+msgid "Arriving now"
+msgstr "Sosește acum"
+
+msgctxt "#66107"
+msgid "The video needs"
+msgstr "Videoclipul cere"
+
+msgctxt "#66109"
+msgid "Fastest seen"
+msgstr "Cel mai rapid văzut"
+
+msgctxt "#66110"
+msgid "Saved ahead"
+msgstr "În rezervă"
+
+msgctxt "#66111"
+msgid "Least saved ahead"
+msgstr "Rezerva minimă"
+
 msgctxt "#66112"
 msgid "{0:s} at {1:s}"
 msgstr "{0:s} la {1:s}"
+
+msgctxt "#66113"
+msgid "Ran out of data"
+msgstr "Rămas fără date"
 
 msgctxt "#66115"
 msgid "{1:d} times, last at {0:s}"
@@ -1471,9 +1495,17 @@ msgctxt "#66116"
 msgid "Once, at {0:s}"
 msgstr "O dată, la {0:s}"
 
+msgctxt "#66117"
+msgid "Would run out in"
+msgstr "S-ar termina în"
+
 msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Această sursă nu spune cât sosește"
+
+msgctxt "#66119"
+msgid "Since it began"
+msgstr "De la început"
 
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
@@ -1515,6 +1547,10 @@ msgctxt "#66133"
 msgid "Bottom right"
 msgstr "Dreapta jos"
 
+msgctxt "#66134"
+msgid "Hidden for this video: the graphics card needs its time for the picture"
+msgstr "Ascunsă pentru acest videoclip: placa grafică are nevoie de timpul ei pentru imagine"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Partajează această redare"
@@ -1522,6 +1558,10 @@ msgstr "Partajează această redare"
 msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "Salvat în {0:s}"
+
+msgctxt "#66137"
+msgid "Without the title, its address or anything about you"
+msgstr "Fără titlu, adresa lui sau ceva despre dvs."
 
 msgctxt "#66138"
 msgid "Show the player information of Hades first"
@@ -1531,10 +1571,106 @@ msgctxt "#66139"
 msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
 msgstr "Într-un aspect care nu le are, tasta O deschide informațiile de redare ale Hades, iar a doua apăsare pe cele ale aspectului. Dacă este dezactivat, e invers."
 
+msgctxt "#66140"
+msgid "The connection brings less than this video needs"
+msgstr "Conexiunea aduce mai puțin decât cere acest videoclip"
+
+msgctxt "#66141"
+msgid "Choose a version of the video with a lower bitrate"
+msgstr "Alegeți o versiune a videoclipului cu o rată de biți mai mică"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Salvat. Ce nu se schimbă imediat se aplică de la următorul videoclip"
 
+msgctxt "#66143"
+msgid "Go through the rows: each one is explained here"
+msgstr "Parcurgeți rândurile: fiecare este explicat aici"
+
 msgctxt "#66144"
 msgid "{0:d} lost"
 msgstr "{0:d} pierdute"
+
+msgctxt "#66145"
+msgid "Change it here"
+msgstr "Modificați aici"
+
+msgctxt "#66150"
+msgid "The part of the screen with picture, without the black bars."
+msgstr "Partea ecranului cu imagine, fără benzile negre."
+
+msgctxt "#66151"
+msgid "The screen on which the film was finished, in nits: its darkest and its brightest point."
+msgstr "Ecranul pe care a fost finalizat filmul, în niți: punctul cel mai întunecat și cel mai luminos."
+
+msgctxt "#66152"
+msgid "MaxCLL: the brightest point of the film. MaxFALL: the average of its brightest picture."
+msgstr "MaxCLL: cel mai luminos punct al filmului. MaxFALL: media celei mai luminoase imagini."
+
+msgctxt "#66153"
+msgid "BL is the base picture. FEL adds a second layer with real detail; that of MEL has nothing to add."
+msgstr "BL este imaginea de bază. FEL adaugă un al doilea strat cu detaliu real; cel al MEL nu are nimic de adăugat."
+
+msgctxt "#66154"
+msgid "How the TV must turn the signal into light: SDR, HDR10, HLG or Dolby Vision."
+msgstr "Cum trebuie să transforme televizorul semnalul în lumină: SDR, HDR10, HLG sau Dolby Vision."
+
+msgctxt "#66155"
+msgid "Standard: the TV adapts the picture to its screen. Low-Latency: Hades does it before sending it."
+msgstr "Standard: televizorul adaptează imaginea la ecranul său. Low-Latency: Hades o face înainte de trimitere."
+
+msgctxt "#66156"
+msgid "The kind of Dolby Vision: 7, from Ultra HD Blu-ray, has two layers; 5 and 8 have one."
+msgstr "Tipul de Dolby Vision: 7, de pe Ultra HD Blu-ray, are două straturi; 5 și 8 au unul."
+
+msgctxt "#66157"
+msgid "The darkest, average and brightest point of each scene, with which the picture is adapted to the TV."
+msgstr "Punctul cel mai întunecat, cel mediu și cel mai luminos al fiecărei scene, cu care imaginea se adaptează la TV."
+
+msgctxt "#66158"
+msgid "Corrections that the colourist made by hand for screens less bright than that of the film."
+msgstr "Corecții făcute manual de colorist pentru ecrane mai puțin luminoase decât cel al filmului."
+
+msgctxt "#66159"
+msgid "The instructions that come with each picture and say how to adapt it to the TV."
+msgstr "Instrucțiunile care vin cu fiecare imagine și spun cum să fie adaptată la televizor."
+
+msgctxt "#66160"
+msgid "Hades has fitted the brightness and colours of the film to what this TV can show."
+msgstr "Hades a potrivit luminozitatea și culorile filmului la ce poate arăta acest televizor."
+
+msgctxt "#66161"
+msgid "Passthrough: the sound goes out untouched and the receiver decodes it. PCM: Kodi has decoded it."
+msgstr "Passthrough: sunetul iese neatins și îl decodează receiverul. PCM: l-a decodat Kodi."
+
+msgctxt "#66162"
+msgid "Objects: sounds with their own place in the room. Bed: the sound of the fixed speakers."
+msgstr "Obiecte: sunete cu locul lor propriu în cameră. Bază: sunetul boxelor fixe."
+
+msgctxt "#66163"
+msgid "How loud the voices were recorded: it serves to make every film sound at a similar volume."
+msgstr "Cât de tare au fost înregistrate vocile: ajută ca toate filmele să sune la un volum asemănător."
+
+msgctxt "#66164"
+msgid "How the picture travels through the cable: TMDS, up to 18 Gb/s; FRL, of HDMI 2.1, up to 48 Gb/s."
+msgstr "Cum trece imaginea prin cablu: TMDS, până la 18 Gb/s; FRL, din HDMI 2.1, până la 48 Gb/s."
+
+msgctxt "#66165"
+msgid "Bits for each colour: with more, skies and shadows are smooth, without steps."
+msgstr "Biți pentru fiecare culoare: cu mai mulți, cerul și umbrele sunt line, fără trepte."
+
+msgctxt "#66166"
+msgid "The TV follows the pace of the pictures. It is made for games; films do not need it."
+msgstr "Televizorul urmează ritmul imaginilor. Este făcut pentru jocuri; filmele nu au nevoie."
+
+msgctxt "#66167"
+msgid "The time that the graphics card has left in each picture. If there is none, pictures are lost."
+msgstr "Timpul care îi rămâne plăcii grafice la fiecare imagine. Dacă nu rămâne deloc, se pierd imagini."
+
+msgctxt "#66168"
+msgid "If the graphics card does not keep up, Hades draws more simply for a while so as not to lose pictures."
+msgstr "Dacă placa grafică nu ține pasul, Hades desenează mai simplu un timp, ca să nu piardă imagini."
+
+msgctxt "#66169"
+msgid "Video that has already arrived: what would still play if the connection stopped now."
+msgstr "Video deja sosit: ce s-ar mai reda dacă conexiunea s-ar opri acum."

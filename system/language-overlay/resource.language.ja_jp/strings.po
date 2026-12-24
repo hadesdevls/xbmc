@@ -2775,9 +2775,33 @@ msgctxt "#66105"
 msgid "The whole video has arrived"
 msgstr "動画はすべて届いています"
 
+msgctxt "#66106"
+msgid "Arriving now"
+msgstr "現在の受信"
+
+msgctxt "#66107"
+msgid "The video needs"
+msgstr "動画に必要な量"
+
+msgctxt "#66109"
+msgid "Fastest seen"
+msgstr "最速"
+
+msgctxt "#66110"
+msgid "Saved ahead"
+msgstr "先読み"
+
+msgctxt "#66111"
+msgid "Least saved ahead"
+msgstr "最少の先読み"
+
 msgctxt "#66112"
 msgid "{0:s} at {1:s}"
 msgstr "{0:s}（{1:s} の時点）"
+
+msgctxt "#66113"
+msgid "Ran out of data"
+msgstr "データ切れ"
 
 msgctxt "#66115"
 msgid "{1:d} times, last at {0:s}"
@@ -2787,9 +2811,17 @@ msgctxt "#66116"
 msgid "Once, at {0:s}"
 msgstr "1 回、{0:s}"
 
+msgctxt "#66117"
+msgid "Would run out in"
+msgstr "なくなるまで"
+
 msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "このソースは受信量を知らせません"
+
+msgctxt "#66119"
+msgid "Since it began"
+msgstr "開始してから"
 
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
@@ -2831,6 +2863,10 @@ msgctxt "#66133"
 msgid "Bottom right"
 msgstr "右下"
 
+msgctxt "#66134"
+msgid "Hidden for this video: the graphics card needs its time for the picture"
+msgstr "この動画では非表示：グラフィックカードの時間を映像に使います"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "この再生を共有"
@@ -2838,6 +2874,10 @@ msgstr "この再生を共有"
 msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "{0:s} に保存しました"
+
+msgctxt "#66137"
+msgid "Without the title, its address or anything about you"
+msgstr "タイトル、アドレス、個人の情報は含みません"
 
 msgctxt "#66138"
 msgid "Show the player information of Hades first"
@@ -2847,10 +2887,106 @@ msgctxt "#66139"
 msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
 msgstr "これがないスキンでは、O キーで Hades の再生情報が開き、もう一度押すとスキンのものが開きます。オフでは逆になります。"
 
+msgctxt "#66140"
+msgid "The connection brings less than this video needs"
+msgstr "接続から届く量が、この動画に必要な量より少ない"
+
+msgctxt "#66141"
+msgid "Choose a version of the video with a lower bitrate"
+msgstr "ビットレートの低い版を選んでください"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "保存しました。すぐに変わらないものは次の動画から有効になります"
 
+msgctxt "#66143"
+msgid "Go through the rows: each one is explained here"
+msgstr "行を移動すると、それぞれの説明がここに出ます"
+
 msgctxt "#66144"
 msgid "{0:d} lost"
 msgstr "{0:d} 欠落"
+
+msgctxt "#66145"
+msgid "Change it here"
+msgstr "ここで変更"
+
+msgctxt "#66150"
+msgid "The part of the screen with picture, without the black bars."
+msgstr "黒帯を除いた、画面の中で映像がある部分。"
+
+msgctxt "#66151"
+msgid "The screen on which the film was finished, in nits: its darkest and its brightest point."
+msgstr "映画の仕上げに使われた画面（ニト）：最も暗い点と最も明るい点。"
+
+msgctxt "#66152"
+msgid "MaxCLL: the brightest point of the film. MaxFALL: the average of its brightest picture."
+msgstr "MaxCLL：映画で最も明るい点。MaxFALL：最も明るい画像の平均。"
+
+msgctxt "#66153"
+msgid "BL is the base picture. FEL adds a second layer with real detail; that of MEL has nothing to add."
+msgstr "BL は基本の映像。FEL は実際の細部を持つ 2 層目を加えます。MEL の 2 層目には加えるものがありません。"
+
+msgctxt "#66154"
+msgid "How the TV must turn the signal into light: SDR, HDR10, HLG or Dolby Vision."
+msgstr "テレビが信号をどう光に変えるか：SDR、HDR10、HLG、Dolby Vision。"
+
+msgctxt "#66155"
+msgid "Standard: the TV adapts the picture to its screen. Low-Latency: Hades does it before sending it."
+msgstr "Standard：テレビが映像を自分の画面に合わせます。Low-Latency：Hades が送る前に行います。"
+
+msgctxt "#66156"
+msgid "The kind of Dolby Vision: 7, from Ultra HD Blu-ray, has two layers; 5 and 8 have one."
+msgstr "Dolby Vision の種類：Ultra HD Blu-ray の 7 は 2 層、5 と 8 は 1 層です。"
+
+msgctxt "#66157"
+msgid "The darkest, average and brightest point of each scene, with which the picture is adapted to the TV."
+msgstr "各シーンの最も暗い点、平均、最も明るい点。これで映像をテレビに合わせます。"
+
+msgctxt "#66158"
+msgid "Corrections that the colourist made by hand for screens less bright than that of the film."
+msgstr "映画の画面より暗い画面のために、カラリストが手で行った補正。"
+
+msgctxt "#66159"
+msgid "The instructions that come with each picture and say how to adapt it to the TV."
+msgstr "各画像に付いてくる、テレビへの合わせ方の指示。"
+
+msgctxt "#66160"
+msgid "Hades has fitted the brightness and colours of the film to what this TV can show."
+msgstr "Hades が映画の明るさと色を、このテレビで表示できる範囲に合わせました。"
+
+msgctxt "#66161"
+msgid "Passthrough: the sound goes out untouched and the receiver decodes it. PCM: Kodi has decoded it."
+msgstr "Passthrough：音声はそのまま出力され、AV アンプが復号します。PCM：Kodi が復号しました。"
+
+msgctxt "#66162"
+msgid "Objects: sounds with their own place in the room. Bed: the sound of the fixed speakers."
+msgstr "オブジェクト：部屋の中に自分の位置を持つ音。ベッド：固定スピーカーの音。"
+
+msgctxt "#66163"
+msgid "How loud the voices were recorded: it serves to make every film sound at a similar volume."
+msgstr "声が録音された大きさ：どの映画も同じくらいの音量で聞こえるようにするためのものです。"
+
+msgctxt "#66164"
+msgid "How the picture travels through the cable: TMDS, up to 18 Gb/s; FRL, of HDMI 2.1, up to 48 Gb/s."
+msgstr "映像がケーブルを通る方法：TMDS は最大 18 Gb/s、HDMI 2.1 の FRL は最大 48 Gb/s。"
+
+msgctxt "#66165"
+msgid "Bits for each colour: with more, skies and shadows are smooth, without steps."
+msgstr "各色のビット数：多いほど空や影が段差なく滑らかになります。"
+
+msgctxt "#66166"
+msgid "The TV follows the pace of the pictures. It is made for games; films do not need it."
+msgstr "テレビが画像の間隔に合わせます。ゲーム用で、映画には必要ありません。"
+
+msgctxt "#66167"
+msgid "The time that the graphics card has left in each picture. If there is none, pictures are lost."
+msgstr "グラフィックカードが各画像で残している時間。残りがないと画像が失われます。"
+
+msgctxt "#66168"
+msgid "If the graphics card does not keep up, Hades draws more simply for a while so as not to lose pictures."
+msgstr "グラフィックカードが追いつかないとき、Hades は画像を失わないよう、しばらく簡単な方法で描きます。"
+
+msgctxt "#66169"
+msgid "Video that has already arrived: what would still play if the connection stopped now."
+msgstr "すでに届いた動画：今接続が止まっても再生できる分。"

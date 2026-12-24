@@ -15739,9 +15739,33 @@ msgctxt "#66105"
 msgid "The whole video has arrived"
 msgstr "पूरा वीडियो आ चुका है"
 
+msgctxt "#66106"
+msgid "Arriving now"
+msgstr "अभी आ रहा है"
+
+msgctxt "#66107"
+msgid "The video needs"
+msgstr "वीडियो को चाहिए"
+
+msgctxt "#66109"
+msgid "Fastest seen"
+msgstr "अब तक सबसे तेज़"
+
+msgctxt "#66110"
+msgid "Saved ahead"
+msgstr "आगे सहेजा हुआ"
+
+msgctxt "#66111"
+msgid "Least saved ahead"
+msgstr "सबसे कम सहेजा"
+
 msgctxt "#66112"
 msgid "{0:s} at {1:s}"
 msgstr "{0:s}, {1:s} पर"
+
+msgctxt "#66113"
+msgid "Ran out of data"
+msgstr "डेटा ख़त्म हुआ"
 
 msgctxt "#66115"
 msgid "{1:d} times, last at {0:s}"
@@ -15751,9 +15775,17 @@ msgctxt "#66116"
 msgid "Once, at {0:s}"
 msgstr "एक बार, {0:s} पर"
 
+msgctxt "#66117"
+msgid "Would run out in"
+msgstr "इतने में ख़त्म होगा"
+
 msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "यह स्रोत नहीं बताता कि कितना आ रहा है"
+
+msgctxt "#66119"
+msgid "Since it began"
+msgstr "शुरू से अब तक"
 
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
@@ -15795,6 +15827,10 @@ msgctxt "#66133"
 msgid "Bottom right"
 msgstr "नीचे दाएँ"
 
+msgctxt "#66134"
+msgid "Hidden for this video: the graphics card needs its time for the picture"
+msgstr "इस वीडियो के लिए छिपी: ग्राफ़िक्स कार्ड को चित्र के लिए समय चाहिए"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "यह प्लेबैक साझा करें"
@@ -15802,6 +15838,10 @@ msgstr "यह प्लेबैक साझा करें"
 msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "{0:s} में सहेजा गया"
+
+msgctxt "#66137"
+msgid "Without the title, its address or anything about you"
+msgstr "शीर्षक, उसका पता या आपके बारे में कुछ भी नहीं"
 
 msgctxt "#66138"
 msgid "Show the player information of Hades first"
@@ -15811,10 +15851,106 @@ msgctxt "#66139"
 msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
 msgstr "जिस स्किन में यह नहीं है, उसमें O कुंजी Hades की प्लेबैक जानकारी खोलती है और दूसरी बार दबाने पर स्किन की। बंद होने पर उल्टा होता है।"
 
+msgctxt "#66140"
+msgid "The connection brings less than this video needs"
+msgstr "कनेक्शन इस वीडियो की ज़रूरत से कम ला रहा है"
+
+msgctxt "#66141"
+msgid "Choose a version of the video with a lower bitrate"
+msgstr "वीडियो का कम बिटरेट वाला संस्करण चुनें"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "सहेजा गया। जो तुरंत नहीं बदलता वह अगले वीडियो से लागू होगा"
 
+msgctxt "#66143"
+msgid "Go through the rows: each one is explained here"
+msgstr "पंक्तियों में आगे-पीछे जाएँ: हर एक यहाँ समझाई गई है"
+
 msgctxt "#66144"
 msgid "{0:d} lost"
 msgstr "{0:d} खोए"
+
+msgctxt "#66145"
+msgid "Change it here"
+msgstr "यहाँ बदलें"
+
+msgctxt "#66150"
+msgid "The part of the screen with picture, without the black bars."
+msgstr "स्क्रीन का वह हिस्सा जिसमें चित्र है, काली पट्टियों के बिना।"
+
+msgctxt "#66151"
+msgid "The screen on which the film was finished, in nits: its darkest and its brightest point."
+msgstr "वह स्क्रीन जिस पर फ़िल्म पूरी हुई, निट में: उसका सबसे गहरा और सबसे चमकीला बिंदु।"
+
+msgctxt "#66152"
+msgid "MaxCLL: the brightest point of the film. MaxFALL: the average of its brightest picture."
+msgstr "MaxCLL: फ़िल्म का सबसे चमकीला बिंदु। MaxFALL: उसके सबसे चमकीले चित्र का औसत।"
+
+msgctxt "#66153"
+msgid "BL is the base picture. FEL adds a second layer with real detail; that of MEL has nothing to add."
+msgstr "BL मूल चित्र है। FEL असली बारीकी वाली दूसरी परत जोड़ता है; MEL की परत के पास जोड़ने को कुछ नहीं।"
+
+msgctxt "#66154"
+msgid "How the TV must turn the signal into light: SDR, HDR10, HLG or Dolby Vision."
+msgstr "टीवी सिग्नल को रोशनी में कैसे बदले: SDR, HDR10, HLG या Dolby Vision।"
+
+msgctxt "#66155"
+msgid "Standard: the TV adapts the picture to its screen. Low-Latency: Hades does it before sending it."
+msgstr "Standard: टीवी चित्र को अपनी स्क्रीन के अनुसार ढालता है। Low-Latency: Hades यह भेजने से पहले करता है।"
+
+msgctxt "#66156"
+msgid "The kind of Dolby Vision: 7, from Ultra HD Blu-ray, has two layers; 5 and 8 have one."
+msgstr "Dolby Vision का प्रकार: Ultra HD Blu-ray वाले 7 में दो परतें हैं; 5 और 8 में एक।"
+
+msgctxt "#66157"
+msgid "The darkest, average and brightest point of each scene, with which the picture is adapted to the TV."
+msgstr "हर दृश्य का सबसे गहरा, औसत और सबसे चमकीला बिंदु, जिनसे चित्र टीवी के अनुसार ढलता है।"
+
+msgctxt "#66158"
+msgid "Corrections that the colourist made by hand for screens less bright than that of the film."
+msgstr "फ़िल्म की स्क्रीन से कम चमकीली स्क्रीनों के लिए कलरिस्ट के हाथ से किए सुधार।"
+
+msgctxt "#66159"
+msgid "The instructions that come with each picture and say how to adapt it to the TV."
+msgstr "हर चित्र के साथ आने वाले निर्देश, जो बताते हैं कि उसे टीवी के अनुसार कैसे ढालें।"
+
+msgctxt "#66160"
+msgid "Hades has fitted the brightness and colours of the film to what this TV can show."
+msgstr "Hades ने फ़िल्म की चमक और रंग इस टीवी की क्षमता के अनुसार ढाले हैं।"
+
+msgctxt "#66161"
+msgid "Passthrough: the sound goes out untouched and the receiver decodes it. PCM: Kodi has decoded it."
+msgstr "Passthrough: आवाज़ जस की तस जाती है और रिसीवर उसे डिकोड करता है। PCM: Kodi ने डिकोड की।"
+
+msgctxt "#66162"
+msgid "Objects: sounds with their own place in the room. Bed: the sound of the fixed speakers."
+msgstr "ऑब्जेक्ट: कमरे में अपनी जगह वाली आवाज़ें। बेड: स्थिर स्पीकरों की आवाज़।"
+
+msgctxt "#66163"
+msgid "How loud the voices were recorded: it serves to make every film sound at a similar volume."
+msgstr "आवाज़ें कितनी तेज़ रिकॉर्ड हुईं: इससे सभी फ़िल्में लगभग एक जैसी तेज़ सुनाई देती हैं।"
+
+msgctxt "#66164"
+msgid "How the picture travels through the cable: TMDS, up to 18 Gb/s; FRL, of HDMI 2.1, up to 48 Gb/s."
+msgstr "चित्र केबल से कैसे जाता है: TMDS, 18 Gb/s तक; HDMI 2.1 का FRL, 48 Gb/s तक।"
+
+msgctxt "#66165"
+msgid "Bits for each colour: with more, skies and shadows are smooth, without steps."
+msgstr "हर रंग के बिट: ज़्यादा होने पर आसमान और छायाएँ बिना सीढ़ियों के मुलायम होती हैं।"
+
+msgctxt "#66166"
+msgid "The TV follows the pace of the pictures. It is made for games; films do not need it."
+msgstr "टीवी चित्रों की गति के साथ चलता है। यह खेलों के लिए है; फ़िल्मों को ज़रूरत नहीं।"
+
+msgctxt "#66167"
+msgid "The time that the graphics card has left in each picture. If there is none, pictures are lost."
+msgstr "हर चित्र में ग्राफ़िक्स कार्ड के पास बचा समय। कुछ न बचे तो चित्र खो जाते हैं।"
+
+msgctxt "#66168"
+msgid "If the graphics card does not keep up, Hades draws more simply for a while so as not to lose pictures."
+msgstr "ग्राफ़िक्स कार्ड पीछे रह जाए तो Hades कुछ देर सरल ढंग से बनाता है ताकि चित्र न खोएँ।"
+
+msgctxt "#66169"
+msgid "Video that has already arrived: what would still play if the connection stopped now."
+msgstr "आ चुका वीडियो: कनेक्शन अभी रुक जाए तो भी जो चलता रहेगा।"

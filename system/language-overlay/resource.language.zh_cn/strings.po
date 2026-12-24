@@ -287,9 +287,33 @@ msgctxt "#66105"
 msgid "The whole video has arrived"
 msgstr "整个视频已到达"
 
+msgctxt "#66106"
+msgid "Arriving now"
+msgstr "当前到达"
+
+msgctxt "#66107"
+msgid "The video needs"
+msgstr "视频需要"
+
+msgctxt "#66109"
+msgid "Fastest seen"
+msgstr "最快速度"
+
+msgctxt "#66110"
+msgid "Saved ahead"
+msgstr "已预存"
+
+msgctxt "#66111"
+msgid "Least saved ahead"
+msgstr "最少预存"
+
 msgctxt "#66112"
 msgid "{0:s} at {1:s}"
 msgstr "{0:s}，位于 {1:s}"
+
+msgctxt "#66113"
+msgid "Ran out of data"
+msgstr "数据耗尽"
 
 msgctxt "#66115"
 msgid "{1:d} times, last at {0:s}"
@@ -299,9 +323,17 @@ msgctxt "#66116"
 msgid "Once, at {0:s}"
 msgstr "一次，在 {0:s}"
 
+msgctxt "#66117"
+msgid "Would run out in"
+msgstr "预计耗尽时间"
+
 msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "此来源未说明到达了多少"
+
+msgctxt "#66119"
+msgid "Since it began"
+msgstr "自开始以来"
 
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
@@ -343,6 +375,10 @@ msgctxt "#66133"
 msgid "Bottom right"
 msgstr "右下"
 
+msgctxt "#66134"
+msgid "Hidden for this video: the graphics card needs its time for the picture"
+msgstr "此视频已隐藏：显卡需要把时间留给画面"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "分享本次播放"
@@ -350,6 +386,10 @@ msgstr "分享本次播放"
 msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "已保存到 {0:s}"
+
+msgctxt "#66137"
+msgid "Without the title, its address or anything about you"
+msgstr "不含标题、地址或任何与您有关的内容"
 
 msgctxt "#66138"
 msgid "Show the player information of Hades first"
@@ -359,10 +399,106 @@ msgctxt "#66139"
 msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
 msgstr "在没有它的皮肤中，O 键会打开 Hades 的播放信息，再按一次则打开皮肤自己的。关闭时顺序相反。"
 
+msgctxt "#66140"
+msgid "The connection brings less than this video needs"
+msgstr "连接提供的数据少于此视频所需"
+
+msgctxt "#66141"
+msgid "Choose a version of the video with a lower bitrate"
+msgstr "请选择码率更低的视频版本"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "已保存。未立即改变的部分从下一个视频起生效"
 
+msgctxt "#66143"
+msgid "Go through the rows: each one is explained here"
+msgstr "浏览各行：每一行都会在此说明"
+
 msgctxt "#66144"
 msgid "{0:d} lost"
 msgstr "丢失 {0:d}"
+
+msgctxt "#66145"
+msgid "Change it here"
+msgstr "在此更改"
+
+msgctxt "#66150"
+msgid "The part of the screen with picture, without the black bars."
+msgstr "屏幕中有画面的部分，不含黑边。"
+
+msgctxt "#66151"
+msgid "The screen on which the film was finished, in nits: its darkest and its brightest point."
+msgstr "制作影片时所用的屏幕，以尼特计：最暗点和最亮点。"
+
+msgctxt "#66152"
+msgid "MaxCLL: the brightest point of the film. MaxFALL: the average of its brightest picture."
+msgstr "MaxCLL：影片中最亮的点。MaxFALL：最亮画面的平均亮度。"
+
+msgctxt "#66153"
+msgid "BL is the base picture. FEL adds a second layer with real detail; that of MEL has nothing to add."
+msgstr "BL 是基础画面。FEL 增加带有真实细节的第二层；MEL 的第二层没有可增加的内容。"
+
+msgctxt "#66154"
+msgid "How the TV must turn the signal into light: SDR, HDR10, HLG or Dolby Vision."
+msgstr "电视应如何把信号变成光：SDR、HDR10、HLG 或 Dolby Vision。"
+
+msgctxt "#66155"
+msgid "Standard: the TV adapts the picture to its screen. Low-Latency: Hades does it before sending it."
+msgstr "Standard：由电视把画面适配到自己的屏幕。Low-Latency：由 Hades 在发送前完成。"
+
+msgctxt "#66156"
+msgid "The kind of Dolby Vision: 7, from Ultra HD Blu-ray, has two layers; 5 and 8 have one."
+msgstr "Dolby Vision 的类型：来自 Ultra HD Blu-ray 的 7 有两层；5 和 8 只有一层。"
+
+msgctxt "#66157"
+msgid "The darkest, average and brightest point of each scene, with which the picture is adapted to the TV."
+msgstr "每个场景最暗、平均和最亮的点，画面据此适配电视。"
+
+msgctxt "#66158"
+msgid "Corrections that the colourist made by hand for screens less bright than that of the film."
+msgstr "调色师为亮度低于影片所用屏幕的屏幕手工做的修正。"
+
+msgctxt "#66159"
+msgid "The instructions that come with each picture and say how to adapt it to the TV."
+msgstr "随每幅画面而来的指令，说明如何把它适配到电视。"
+
+msgctxt "#66160"
+msgid "Hades has fitted the brightness and colours of the film to what this TV can show."
+msgstr "Hades 已把影片的亮度和色彩调整到这台电视能显示的范围。"
+
+msgctxt "#66161"
+msgid "Passthrough: the sound goes out untouched and the receiver decodes it. PCM: Kodi has decoded it."
+msgstr "Passthrough：声音原样输出，由功放解码。PCM：已由 Kodi 解码。"
+
+msgctxt "#66162"
+msgid "Objects: sounds with their own place in the room. Bed: the sound of the fixed speakers."
+msgstr "对象：在房间中有各自位置的声音。声床：固定扬声器的声音。"
+
+msgctxt "#66163"
+msgid "How loud the voices were recorded: it serves to make every film sound at a similar volume."
+msgstr "人声录制时的响度：用来让每部影片的音量相近。"
+
+msgctxt "#66164"
+msgid "How the picture travels through the cable: TMDS, up to 18 Gb/s; FRL, of HDMI 2.1, up to 48 Gb/s."
+msgstr "画面如何通过线缆传输：TMDS，最高 18 Gb/s；HDMI 2.1 的 FRL，最高 48 Gb/s。"
+
+msgctxt "#66165"
+msgid "Bits for each colour: with more, skies and shadows are smooth, without steps."
+msgstr "每种颜色的位数：越多，天空和阴影越平滑，没有色阶。"
+
+msgctxt "#66166"
+msgid "The TV follows the pace of the pictures. It is made for games; films do not need it."
+msgstr "电视跟随画面的节奏。它是为游戏设计的，影片不需要。"
+
+msgctxt "#66167"
+msgid "The time that the graphics card has left in each picture. If there is none, pictures are lost."
+msgstr "显卡处理每幅画面后剩余的时间。若没有剩余，就会丢失画面。"
+
+msgctxt "#66168"
+msgid "If the graphics card does not keep up, Hades draws more simply for a while so as not to lose pictures."
+msgstr "如果显卡跟不上，Hades 会暂时用更简单的方式绘制，以免丢失画面。"
+
+msgctxt "#66169"
+msgid "Video that has already arrived: what would still play if the connection stopped now."
+msgstr "已到达的视频：如果连接现在停止，仍能继续播放的部分。"

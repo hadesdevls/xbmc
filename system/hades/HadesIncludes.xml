@@ -92,6 +92,11 @@
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.cpu))">$INFO[Window(Home).Property(hades.sys.cpu),,%]</value>
 		<value condition="!String.IsEqual(System.CPUTemperature,$LOCALIZE[10005])">$INFO[System.CPUTemperature]</value>
 	</variable>
+	<variable name="HadesConnColorVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.conn.code),short)">FFF2A23C</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.conn.code),tight)">FFFFDEB3</value>
+		<value>FFEEF1F6</value>
+	</variable>
 	<variable name="HadesDVAheadVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.ahead),yes)">$LOCALIZE[107]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.ahead),no)">$LOCALIZE[106]</value>
@@ -435,6 +440,7 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),frames_skipped)">$INFO[Window(Home).Property(hades.sum.arg)] $ADDON[skin.estuary 52753]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),frames_gpu)">$ADDON[skin.estuary 52755] $INFO[Window(Home).Property(hades.sum.arg)] %.</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),frames_buffering)">$ADDON[skin.estuary 52757]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),source_slow)">$LOCALIZE[66140].</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),step_down)">$ADDON[skin.estuary 52715]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),fel_resync)">$ADDON[skin.estuary 52716]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),rate_mismatch)">$ADDON[skin.estuary 52717]</value>
@@ -461,6 +467,7 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),converteron)">$ADDON[skin.estuary 52748]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),convertertry)">$ADDON[skin.estuary 52749]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),port)">$ADDON[skin.estuary 52729]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),lowerbitrate)">$LOCALIZE[66141].</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),system)">$ADDON[skin.estuary 52736]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),hdrassdr)">$ADDON[skin.estuary 52597]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),ratemode)">$ADDON[skin.estuary 52756]</value>
@@ -497,6 +504,29 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.vrr),offered)">$ADDON[skin.estuary 61902]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.vrr),none)">$ADDON[skin.estuary 61904]</value>
 		<value>$ADDON[skin.estuary 61899]</value>
+	</variable>
+	<variable name="HadesTermVar">
+		<value condition="String.IsEqual(Window(Home).Property(HadesPanelTerm),help)">$LOCALIZE[66143]</value>
+		<value condition="String.IsEqual(Window(Home).Property(HadesPanelTerm),area)">$LOCALIZE[66150]</value>
+		<value condition="String.IsEqual(Window(Home).Property(HadesPanelTerm),mastering)">$LOCALIZE[66151]</value>
+		<value condition="String.IsEqual(Window(Home).Property(HadesPanelTerm),light)">$LOCALIZE[66152]</value>
+		<value condition="String.IsEqual(Window(Home).Property(HadesPanelTerm),layers)">$LOCALIZE[66153]</value>
+		<value condition="String.IsEqual(Window(Home).Property(HadesPanelTerm),eotf)">$LOCALIZE[66154]</value>
+		<value condition="String.IsEqual(Window(Home).Property(HadesPanelTerm),signalling)">$LOCALIZE[66155]</value>
+		<value condition="String.IsEqual(Window(Home).Property(HadesPanelTerm),profile)">$LOCALIZE[66156]</value>
+		<value condition="String.IsEqual(Window(Home).Property(HadesPanelTerm),l1)">$LOCALIZE[66157]</value>
+		<value condition="String.IsEqual(Window(Home).Property(HadesPanelTerm),trims)">$LOCALIZE[66158]</value>
+		<value condition="String.IsEqual(Window(Home).Property(HadesPanelTerm),rpu)">$LOCALIZE[66159]</value>
+		<value condition="String.IsEqual(Window(Home).Property(HadesPanelTerm),mapped)">$LOCALIZE[66160]</value>
+		<value condition="String.IsEqual(Window(Home).Property(HadesPanelTerm),sent)">$LOCALIZE[66161]</value>
+		<value condition="String.IsEqual(Window(Home).Property(HadesPanelTerm),objects)">$LOCALIZE[66162]</value>
+		<value condition="String.IsEqual(Window(Home).Property(HadesPanelTerm),dialogue)">$LOCALIZE[66163]</value>
+		<value condition="String.IsEqual(Window(Home).Property(HadesPanelTerm),link)">$LOCALIZE[66164]</value>
+		<value condition="String.IsEqual(Window(Home).Property(HadesPanelTerm),depth)">$LOCALIZE[66165]</value>
+		<value condition="String.IsEqual(Window(Home).Property(HadesPanelTerm),vrr)">$LOCALIZE[66166]</value>
+		<value condition="String.IsEqual(Window(Home).Property(HadesPanelTerm),headroom)">$LOCALIZE[66167]</value>
+		<value condition="String.IsEqual(Window(Home).Property(HadesPanelTerm),stepdown)">$LOCALIZE[66168]</value>
+		<value condition="String.IsEqual(Window(Home).Property(HadesPanelTerm),ahead)">$LOCALIZE[66169]</value>
 	</variable>
 	<variable name="HadesTvAudioVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.tv.audio),none)">$ADDON[skin.estuary 61913]</value>
@@ -723,6 +753,53 @@
 			</control>
 		</definition>
 	</include>
+	<include name="HadesPanelEvent">
+		<param name="time" />
+		<param name="text" />
+		<param name="visible">true</param>
+		<definition>
+			<control type="grouplist">
+				<width>530</width>
+				<height min="36" max="400">auto</height>
+				<orientation>vertical</orientation>
+				<itemgap>0</itemgap>
+				<usecontrolcoords>true</usecontrolcoords>
+				<visible>$PARAM[visible]</visible>
+				<control type="group">
+					<left>0</left>
+					<top>0</top>
+					<width>94</width>
+					<height>0</height>
+					<control type="label">
+						<left>0</left>
+						<top>0</top>
+						<width>94</width>
+						<height>36</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF8C93A1</textcolor>
+						<label>$PARAM[time]</label>
+					</control>
+				</control>
+				<control type="textbox">
+					<left>94</left>
+					<top>1</top>
+					<width>436</width>
+					<height min="1" max="65">auto</height>
+					<font>font10</font>
+					<textcolor>FFEEF1F6</textcolor>
+					<label>$PARAM[text]</label>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>530</width>
+					<height>1</height>
+					<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
+			</control>
+		</definition>
+	</include>
 	<include name="HadesPanelHeading">
 		<param name="kicker" />
 		<param name="label" />
@@ -779,6 +856,13 @@
 		<param name="valuewidth">280</param>
 		<param name="height">36</param>
 		<param name="scroll">false</param>
+		<param name="explained">false</param>
+		<param name="id">0</param>
+		<param name="term" />
+		<param name="up">0</param>
+		<param name="down">0</param>
+		<param name="before">0</param>
+		<param name="after">0</param>
 		<definition>
 			<control type="group">
 				<width>$PARAM[width]</width>
@@ -813,6 +897,16 @@
 					<height>1</height>
 					<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 				</control>
+				<include content="HadesPanelTerm" condition="$PARAM[explained]">
+					<param name="id" value="$PARAM[id]" />
+					<param name="term" value="$PARAM[term]" />
+					<param name="up" value="$PARAM[up]" />
+					<param name="down" value="$PARAM[down]" />
+					<param name="before" value="$PARAM[before]" />
+					<param name="after" value="$PARAM[after]" />
+					<param name="name" value="$PARAM[name]" />
+					<param name="height" value="$PARAM[height]" />
+				</include>
 			</control>
 		</definition>
 	</include>
@@ -827,6 +921,13 @@
 		<param name="height">36</param>
 		<param name="flash" />
 		<param name="scroll">false</param>
+		<param name="explained">false</param>
+		<param name="id">0</param>
+		<param name="term" />
+		<param name="up">0</param>
+		<param name="down">0</param>
+		<param name="before">0</param>
+		<param name="after">0</param>
 		<definition>
 			<control type="group">
 				<width>$PARAM[width]</width>
@@ -875,6 +976,16 @@
 					<height>1</height>
 					<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 				</control>
+				<include content="HadesPanelTerm" condition="$PARAM[explained]">
+					<param name="id" value="$PARAM[id]" />
+					<param name="term" value="$PARAM[term]" />
+					<param name="up" value="$PARAM[up]" />
+					<param name="down" value="$PARAM[down]" />
+					<param name="before" value="$PARAM[before]" />
+					<param name="after" value="$PARAM[after]" />
+					<param name="name" value="$PARAM[name]" />
+					<param name="height" value="$PARAM[height]" />
+				</include>
 			</control>
 		</definition>
 	</include>
@@ -891,6 +1002,13 @@
 		<param name="valuetop">-1</param>
 		<param name="ruletop">-2</param>
 		<param name="valuemax">96</param>
+		<param name="explained">false</param>
+		<param name="id">0</param>
+		<param name="term" />
+		<param name="up">0</param>
+		<param name="down">0</param>
+		<param name="before">0</param>
+		<param name="after">0</param>
 		<definition>
 			<control type="grouplist">
 				<width>$PARAM[width]</width>
@@ -914,6 +1032,16 @@
 						<textcolor>FF8C93A1</textcolor>
 						<label>$PARAM[name]</label>
 					</control>
+					<include content="HadesPanelTerm" condition="$PARAM[explained]">
+						<param name="id" value="$PARAM[id]" />
+						<param name="term" value="$PARAM[term]" />
+						<param name="up" value="$PARAM[up]" />
+						<param name="down" value="$PARAM[down]" />
+						<param name="before" value="$PARAM[before]" />
+						<param name="after" value="$PARAM[after]" />
+						<param name="name" value="$PARAM[name]" />
+						<param name="height" value="$PARAM[rowheight]" />
+					</include>
 				</control>
 				<control type="textbox">
 					<left>$PARAM[namewidth]</left>
@@ -959,6 +1087,13 @@
 		<param name="valuetop">-2.5</param>
 		<param name="ruletop">-3.5</param>
 		<param name="valuemax">71</param>
+		<param name="explained">false</param>
+		<param name="id">0</param>
+		<param name="term" />
+		<param name="up">0</param>
+		<param name="down">0</param>
+		<param name="before">0</param>
+		<param name="after">0</param>
 		<definition>
 			<control type="grouplist">
 				<width>$PARAM[width]</width>
@@ -982,6 +1117,16 @@
 						<textcolor>FF8C93A1</textcolor>
 						<label>$PARAM[name]</label>
 					</control>
+					<include content="HadesPanelTerm" condition="$PARAM[explained]">
+						<param name="id" value="$PARAM[id]" />
+						<param name="term" value="$PARAM[term]" />
+						<param name="up" value="$PARAM[up]" />
+						<param name="down" value="$PARAM[down]" />
+						<param name="before" value="$PARAM[before]" />
+						<param name="after" value="$PARAM[after]" />
+						<param name="name" value="$PARAM[name]" />
+						<param name="height" value="$PARAM[rowheight]" />
+					</include>
 				</control>
 				<control type="textbox">
 					<left>$PARAM[namewidth]</left>
@@ -1000,6 +1145,38 @@
 					<height>1</height>
 					<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="HadesPanelTerm">
+		<param name="id">0</param>
+		<param name="term" />
+		<param name="up">0</param>
+		<param name="down">0</param>
+		<param name="before">0</param>
+		<param name="after">0</param>
+		<param name="name" />
+		<param name="height">36</param>
+		<definition>
+			<control type="button" id="$PARAM[id]">
+				<left>0</left>
+				<top>0</top>
+				<width min="60" max="400">auto</width>
+				<height>$PARAM[height]</height>
+				<font>font10</font>
+				<textoffsetx>8</textoffsetx>
+				<align>left</align>
+				<aligny>center</aligny>
+				<textcolor>00FFFFFF</textcolor>
+				<focusedcolor>FF0D0E12</focusedcolor>
+				<label>$PARAM[name]</label>
+				<texturefocus colordiffuse="FFFFDEB3">special://xbmc/system/hades/colors-white.png</texturefocus>
+				<texturenofocus />
+				<onfocus>SetProperty(HadesPanelTerm,$PARAM[term],Home)</onfocus>
+				<onup>$PARAM[up]</onup>
+				<ondown>$PARAM[down]</ondown>
+				<onleft>$PARAM[before]</onleft>
+				<onright>$PARAM[after]</onright>
 			</control>
 		</definition>
 	</include>

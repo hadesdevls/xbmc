@@ -403,9 +403,33 @@ msgctxt "#66105"
 msgid "The whole video has arrived"
 msgstr "Koko video on saapunut"
 
+msgctxt "#66106"
+msgid "Arriving now"
+msgstr "Saapuu nyt"
+
+msgctxt "#66107"
+msgid "The video needs"
+msgstr "Video tarvitsee"
+
+msgctxt "#66109"
+msgid "Fastest seen"
+msgstr "Nopein havaittu"
+
+msgctxt "#66110"
+msgid "Saved ahead"
+msgstr "Varastossa"
+
+msgctxt "#66111"
+msgid "Least saved ahead"
+msgstr "Pienin varasto"
+
 msgctxt "#66112"
 msgid "{0:s} at {1:s}"
 msgstr "{0:s} kohdassa {1:s}"
+
+msgctxt "#66113"
+msgid "Ran out of data"
+msgstr "Data loppui"
 
 msgctxt "#66115"
 msgid "{1:d} times, last at {0:s}"
@@ -415,9 +439,17 @@ msgctxt "#66116"
 msgid "Once, at {0:s}"
 msgstr "Kerran, {0:s}"
 
+msgctxt "#66117"
+msgid "Would run out in"
+msgstr "Loppuisi ajassa"
+
 msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Tämä lähde ei kerro, paljonko saapuu"
+
+msgctxt "#66119"
+msgid "Since it began"
+msgstr "Alusta lähtien"
 
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
@@ -459,6 +491,10 @@ msgctxt "#66133"
 msgid "Bottom right"
 msgstr "Alhaalla oikealla"
 
+msgctxt "#66134"
+msgid "Hidden for this video: the graphics card needs its time for the picture"
+msgstr "Piilotettu tässä videossa: näytönohjain tarvitsee aikansa kuvaan"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Jaa tämä toisto"
@@ -466,6 +502,10 @@ msgstr "Jaa tämä toisto"
 msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "Tallennettu: {0:s}"
+
+msgctxt "#66137"
+msgid "Without the title, its address or anything about you"
+msgstr "Ilman nimeä, sen osoitetta tai mitään sinusta"
 
 msgctxt "#66138"
 msgid "Show the player information of Hades first"
@@ -475,10 +515,106 @@ msgctxt "#66139"
 msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
 msgstr "Teemassa, jossa niitä ei ole, O-näppäin avaa Hadesin toistotiedot ja toinen painallus teeman omat. Kun tämä on pois, järjestys on päinvastainen."
 
+msgctxt "#66140"
+msgid "The connection brings less than this video needs"
+msgstr "Yhteys tuo vähemmän kuin tämä video tarvitsee"
+
+msgctxt "#66141"
+msgid "Choose a version of the video with a lower bitrate"
+msgstr "Valitse videosta versio, jossa on pienempi bittinopeus"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Tallennettu. Se, mikä ei muutu heti, tulee voimaan seuraavasta videosta"
 
+msgctxt "#66143"
+msgid "Go through the rows: each one is explained here"
+msgstr "Siirry riviltä toiselle: jokainen selitetään tässä"
+
 msgctxt "#66144"
 msgid "{0:d} lost"
 msgstr "{0:d} kadonnut"
+
+msgctxt "#66145"
+msgid "Change it here"
+msgstr "Muuta tässä"
+
+msgctxt "#66150"
+msgid "The part of the screen with picture, without the black bars."
+msgstr "Näytön osa, jossa on kuvaa, ilman mustia palkkeja."
+
+msgctxt "#66151"
+msgid "The screen on which the film was finished, in nits: its darkest and its brightest point."
+msgstr "Näyttö, jolla elokuva viimeisteltiin, niteinä: sen tummin ja kirkkain kohta."
+
+msgctxt "#66152"
+msgid "MaxCLL: the brightest point of the film. MaxFALL: the average of its brightest picture."
+msgstr "MaxCLL: elokuvan kirkkain kohta. MaxFALL: sen kirkkaimman kuvan keskiarvo."
+
+msgctxt "#66153"
+msgid "BL is the base picture. FEL adds a second layer with real detail; that of MEL has nothing to add."
+msgstr "BL on peruskuva. FEL lisää toisen kerroksen, jossa on todellisia yksityiskohtia; MELin kerroksella ei ole lisättävää."
+
+msgctxt "#66154"
+msgid "How the TV must turn the signal into light: SDR, HDR10, HLG or Dolby Vision."
+msgstr "Miten television on muutettava signaali valoksi: SDR, HDR10, HLG tai Dolby Vision."
+
+msgctxt "#66155"
+msgid "Standard: the TV adapts the picture to its screen. Low-Latency: Hades does it before sending it."
+msgstr "Standard: televisio sovittaa kuvan näyttöönsä. Low-Latency: Hades tekee sen ennen lähetystä."
+
+msgctxt "#66156"
+msgid "The kind of Dolby Vision: 7, from Ultra HD Blu-ray, has two layers; 5 and 8 have one."
+msgstr "Dolby Visionin tyyppi: 7, Ultra HD Blu-raylta, sisältää kaksi kerrosta; 5 ja 8 yhden."
+
+msgctxt "#66157"
+msgid "The darkest, average and brightest point of each scene, with which the picture is adapted to the TV."
+msgstr "Jokaisen kohtauksen tummin, keskimääräinen ja kirkkain kohta, joilla kuva sovitetaan televisioon."
+
+msgctxt "#66158"
+msgid "Corrections that the colourist made by hand for screens less bright than that of the film."
+msgstr "Korjauksia, jotka värimäärittelijä teki käsin näytöille, jotka ovat elokuvan näyttöä himmeämpiä."
+
+msgctxt "#66159"
+msgid "The instructions that come with each picture and say how to adapt it to the TV."
+msgstr "Ohjeet, jotka tulevat jokaisen kuvan mukana ja kertovat, miten se sovitetaan televisioon."
+
+msgctxt "#66160"
+msgid "Hades has fitted the brightness and colours of the film to what this TV can show."
+msgstr "Hades on sovittanut elokuvan kirkkauden ja värit siihen, mitä tämä televisio voi näyttää."
+
+msgctxt "#66161"
+msgid "Passthrough: the sound goes out untouched and the receiver decodes it. PCM: Kodi has decoded it."
+msgstr "Passthrough: ääni lähtee koskemattomana ja vastaanotin purkaa sen. PCM: Kodi on purkanut sen."
+
+msgctxt "#66162"
+msgid "Objects: sounds with their own place in the room. Bed: the sound of the fixed speakers."
+msgstr "Objektit: ääniä, joilla on oma paikkansa huoneessa. Pohja: kiinteiden kaiuttimien ääni."
+
+msgctxt "#66163"
+msgid "How loud the voices were recorded: it serves to make every film sound at a similar volume."
+msgstr "Miten kovaa puhe on äänitetty: sen avulla kaikki elokuvat kuulostavat yhtä kovilta."
+
+msgctxt "#66164"
+msgid "How the picture travels through the cable: TMDS, up to 18 Gb/s; FRL, of HDMI 2.1, up to 48 Gb/s."
+msgstr "Miten kuva kulkee kaapelissa: TMDS, enintään 18 Gb/s; FRL, HDMI 2.1, enintään 48 Gb/s."
+
+msgctxt "#66165"
+msgid "Bits for each colour: with more, skies and shadows are smooth, without steps."
+msgstr "Bittejä väriä kohden: kun niitä on enemmän, taivas ja varjot ovat pehmeitä, ilman portaita."
+
+msgctxt "#66166"
+msgid "The TV follows the pace of the pictures. It is made for games; films do not need it."
+msgstr "Televisio seuraa kuvien tahtia. Se on tehty peleille; elokuvat eivät tarvitse sitä."
+
+msgctxt "#66167"
+msgid "The time that the graphics card has left in each picture. If there is none, pictures are lost."
+msgstr "Aika, joka näytönohjaimelle jää jokaisessa kuvassa. Jos sitä ei jää, kuvia katoaa."
+
+msgctxt "#66168"
+msgid "If the graphics card does not keep up, Hades draws more simply for a while so as not to lose pictures."
+msgstr "Jos näytönohjain ei pysy perässä, Hades piirtää hetken yksinkertaisemmin, jottei kuvia katoa."
+
+msgctxt "#66169"
+msgid "Video that has already arrived: what would still play if the connection stopped now."
+msgstr "Jo saapunut video: se, mikä vielä toistuisi, jos yhteys pysähtyisi nyt."

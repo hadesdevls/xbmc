@@ -7483,9 +7483,33 @@ msgctxt "#66105"
 msgid "The whole video has arrived"
 msgstr "Mae'r fideo cyfan wedi cyrraedd"
 
+msgctxt "#66106"
+msgid "Arriving now"
+msgstr "Yn cyrraedd nawr"
+
+msgctxt "#66107"
+msgid "The video needs"
+msgstr "Mae angen ar y fideo"
+
+msgctxt "#66109"
+msgid "Fastest seen"
+msgstr "Cyflymaf a welwyd"
+
+msgctxt "#66110"
+msgid "Saved ahead"
+msgstr "Wrth gefn"
+
+msgctxt "#66111"
+msgid "Least saved ahead"
+msgstr "Lleiaf wrth gefn"
+
 msgctxt "#66112"
 msgid "{0:s} at {1:s}"
 msgstr "{0:s} ar {1:s}"
+
+msgctxt "#66113"
+msgid "Ran out of data"
+msgstr "Heb ddata"
 
 msgctxt "#66115"
 msgid "{1:d} times, last at {0:s}"
@@ -7495,9 +7519,17 @@ msgctxt "#66116"
 msgid "Once, at {0:s}"
 msgstr "Unwaith, ar {0:s}"
 
+msgctxt "#66117"
+msgid "Would run out in"
+msgstr "Byddai'n dod i ben mewn"
+
 msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Nid yw'r ffynhonnell hon yn dweud faint sy'n cyrraedd"
+
+msgctxt "#66119"
+msgid "Since it began"
+msgstr "Ers y dechrau"
 
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
@@ -7539,6 +7571,10 @@ msgctxt "#66133"
 msgid "Bottom right"
 msgstr "Gwaelod de"
 
+msgctxt "#66134"
+msgid "Hidden for this video: the graphics card needs its time for the picture"
+msgstr "Cudd ar gyfer y fideo hwn: mae angen ei amser ar y cerdyn graffeg i'r llun"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Rhannu'r chwarae hwn"
@@ -7546,6 +7582,10 @@ msgstr "Rhannu'r chwarae hwn"
 msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "Cadwyd yn {0:s}"
+
+msgctxt "#66137"
+msgid "Without the title, its address or anything about you"
+msgstr "Heb y teitl, ei gyfeiriad na dim amdanoch chi"
 
 msgctxt "#66138"
 msgid "Show the player information of Hades first"
@@ -7555,10 +7595,106 @@ msgctxt "#66139"
 msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
 msgstr "Mewn croen nad yw'n ei chynnwys, mae'r fysell O yn agor gwybodaeth chwarae Hades, ac ail wasgiad yn agor un y croen. Pan fydd hyn wedi'i ddiffodd, mae fel arall."
 
+msgctxt "#66140"
+msgid "The connection brings less than this video needs"
+msgstr "Mae'r cysylltiad yn dod â llai nag sydd ei angen ar y fideo hwn"
+
+msgctxt "#66141"
+msgid "Choose a version of the video with a lower bitrate"
+msgstr "Dewiswch fersiwn o'r fideo â chyfradd didau is"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Cadwyd. Mae'r hyn nad yw'n newid ar unwaith yn dod i rym o'r fideo nesaf"
 
+msgctxt "#66143"
+msgid "Go through the rows: each one is explained here"
+msgstr "Ewch drwy'r rhesi: eglurir pob un yma"
+
 msgctxt "#66144"
 msgid "{0:d} lost"
 msgstr "{0:d} ar goll"
+
+msgctxt "#66145"
+msgid "Change it here"
+msgstr "Newid yma"
+
+msgctxt "#66150"
+msgid "The part of the screen with picture, without the black bars."
+msgstr "Y rhan o'r sgrin sydd â llun, heb y bariau du."
+
+msgctxt "#66151"
+msgid "The screen on which the film was finished, in nits: its darkest and its brightest point."
+msgstr "Y sgrin y gorffennwyd y ffilm arni, mewn nits: ei phwynt tywyllaf a'i phwynt disgleiriaf."
+
+msgctxt "#66152"
+msgid "MaxCLL: the brightest point of the film. MaxFALL: the average of its brightest picture."
+msgstr "MaxCLL: pwynt disgleiriaf y ffilm. MaxFALL: cyfartaledd ei llun disgleiriaf."
+
+msgctxt "#66153"
+msgid "BL is the base picture. FEL adds a second layer with real detail; that of MEL has nothing to add."
+msgstr "BL yw'r llun sylfaenol. Mae FEL yn ychwanegu ail haen â manylion go iawn; nid oes gan un MEL ddim i'w ychwanegu."
+
+msgctxt "#66154"
+msgid "How the TV must turn the signal into light: SDR, HDR10, HLG or Dolby Vision."
+msgstr "Sut mae'r teledu i droi'r signal yn olau: SDR, HDR10, HLG neu Dolby Vision."
+
+msgctxt "#66155"
+msgid "Standard: the TV adapts the picture to its screen. Low-Latency: Hades does it before sending it."
+msgstr "Standard: y teledu sy'n addasu'r llun i'w sgrin. Low-Latency: Hades sy'n gwneud hynny cyn ei anfon."
+
+msgctxt "#66156"
+msgid "The kind of Dolby Vision: 7, from Ultra HD Blu-ray, has two layers; 5 and 8 have one."
+msgstr "Y math o Dolby Vision: mae gan 7, o Ultra HD Blu-ray, ddwy haen; un sydd gan 5 ac 8."
+
+msgctxt "#66157"
+msgid "The darkest, average and brightest point of each scene, with which the picture is adapted to the TV."
+msgstr "Pwynt tywyllaf, cyfartalog a disgleiriaf pob golygfa, y mae'r llun yn cael ei addasu i'r teledu â nhw."
+
+msgctxt "#66158"
+msgid "Corrections that the colourist made by hand for screens less bright than that of the film."
+msgstr "Cywiriadau a wnaeth y lliwiwr â llaw ar gyfer sgriniau llai disglair na sgrin y ffilm."
+
+msgctxt "#66159"
+msgid "The instructions that come with each picture and say how to adapt it to the TV."
+msgstr "Y cyfarwyddiadau sy'n dod gyda phob llun ac yn dweud sut i'w addasu i'r teledu."
+
+msgctxt "#66160"
+msgid "Hades has fitted the brightness and colours of the film to what this TV can show."
+msgstr "Mae Hades wedi addasu disgleirdeb a lliwiau'r ffilm i'r hyn y gall y teledu hwn ei ddangos."
+
+msgctxt "#66161"
+msgid "Passthrough: the sound goes out untouched and the receiver decodes it. PCM: Kodi has decoded it."
+msgstr "Passthrough: mae'r sain yn mynd allan heb ei chyffwrdd a'r derbynnydd yn ei dadgodio. PCM: Kodi sydd wedi'i dadgodio."
+
+msgctxt "#66162"
+msgid "Objects: sounds with their own place in the room. Bed: the sound of the fixed speakers."
+msgstr "Gwrthrychau: seiniau â'u lle eu hunain yn yr ystafell. Gwely: sain y seinyddion sefydlog."
+
+msgctxt "#66163"
+msgid "How loud the voices were recorded: it serves to make every film sound at a similar volume."
+msgstr "Pa mor uchel y recordiwyd y lleisiau: mae'n helpu pob ffilm i swnio ar lefel debyg."
+
+msgctxt "#66164"
+msgid "How the picture travels through the cable: TMDS, up to 18 Gb/s; FRL, of HDMI 2.1, up to 48 Gb/s."
+msgstr "Sut mae'r llun yn teithio drwy'r cebl: TMDS, hyd at 18 Gb/s; FRL, HDMI 2.1, hyd at 48 Gb/s."
+
+msgctxt "#66165"
+msgid "Bits for each colour: with more, skies and shadows are smooth, without steps."
+msgstr "Didau ar gyfer pob lliw: gyda mwy, mae'r awyr a'r cysgodion yn llyfn, heb risiau."
+
+msgctxt "#66166"
+msgid "The TV follows the pace of the pictures. It is made for games; films do not need it."
+msgstr "Mae'r teledu'n dilyn cyflymder y lluniau. Ar gyfer gemau y'i gwnaed; nid oes ei angen ar ffilmiau."
+
+msgctxt "#66167"
+msgid "The time that the graphics card has left in each picture. If there is none, pictures are lost."
+msgstr "Yr amser sydd gan y cerdyn graffeg dros ben ym mhob llun. Os nad oes dim, collir lluniau."
+
+msgctxt "#66168"
+msgid "If the graphics card does not keep up, Hades draws more simply for a while so as not to lose pictures."
+msgstr "Os na all y cerdyn graffeg ddal i fyny, mae Hades yn tynnu'n symlach am ychydig rhag colli lluniau."
+
+msgctxt "#66169"
+msgid "Video that has already arrived: what would still play if the connection stopped now."
+msgstr "Fideo sydd eisoes wedi cyrraedd: yr hyn a fyddai'n dal i chwarae pe bai'r cysylltiad yn stopio nawr."

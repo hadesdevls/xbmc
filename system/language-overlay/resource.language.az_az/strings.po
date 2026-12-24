@@ -16983,9 +16983,33 @@ msgctxt "#66105"
 msgid "The whole video has arrived"
 msgstr "Video bütünlüklə gəlib"
 
+msgctxt "#66106"
+msgid "Arriving now"
+msgstr "İndi gələn"
+
+msgctxt "#66107"
+msgid "The video needs"
+msgstr "Videonun tələbi"
+
+msgctxt "#66109"
+msgid "Fastest seen"
+msgstr "Görülən ən sürətli"
+
+msgctxt "#66110"
+msgid "Saved ahead"
+msgstr "Ehtiyatda"
+
+msgctxt "#66111"
+msgid "Least saved ahead"
+msgstr "Ən az ehtiyat"
+
 msgctxt "#66112"
 msgid "{0:s} at {1:s}"
 msgstr "{0:s}, {1:s} anında"
+
+msgctxt "#66113"
+msgid "Ran out of data"
+msgstr "Məlumat bitdi"
 
 msgctxt "#66115"
 msgid "{1:d} times, last at {0:s}"
@@ -16995,9 +17019,17 @@ msgctxt "#66116"
 msgid "Once, at {0:s}"
 msgstr "Bir dəfə, {0:s}"
 
+msgctxt "#66117"
+msgid "Would run out in"
+msgstr "Bu müddətə bitər"
+
 msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Bu mənbə nə qədər gəldiyini demir"
+
+msgctxt "#66119"
+msgid "Since it began"
+msgstr "Başlayandan bəri"
 
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
@@ -17039,6 +17071,10 @@ msgctxt "#66133"
 msgid "Bottom right"
 msgstr "Aşağı sağda"
 
+msgctxt "#66134"
+msgid "Hidden for this video: the graphics card needs its time for the picture"
+msgstr "Bu videoda gizlidir: qrafik kartına təsvir üçün vaxt lazımdır"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Bu oynatmanı paylaş"
@@ -17046,6 +17082,10 @@ msgstr "Bu oynatmanı paylaş"
 msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "Saxlanıldı: {0:s}"
+
+msgctxt "#66137"
+msgid "Without the title, its address or anything about you"
+msgstr "Başlıq, onun ünvanı və sizin haqqınızda heç nə olmadan"
 
 msgctxt "#66138"
 msgid "Show the player information of Hades first"
@@ -17055,10 +17095,106 @@ msgctxt "#66139"
 msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
 msgstr "Bu olmayan üzlükdə O düyməsi Hades oynatma məlumatını, ikinci basış isə üzlüyünkünü açır. Sönülü olanda tərsinə olur."
 
+msgctxt "#66140"
+msgid "The connection brings less than this video needs"
+msgstr "Bağlantı bu videonun tələb etdiyindən az gətirir"
+
+msgctxt "#66141"
+msgid "Choose a version of the video with a lower bitrate"
+msgstr "Videonun daha aşağı bit sürətli versiyasını seçin"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Saxlanıldı. Dərhal dəyişməyənlər növbəti videodan tətbiq olunur"
 
+msgctxt "#66143"
+msgid "Go through the rows: each one is explained here"
+msgstr "Sətirlər arasında gəzin: hər biri burada izah olunur"
+
 msgctxt "#66144"
 msgid "{0:d} lost"
 msgstr "{0:d} itib"
+
+msgctxt "#66145"
+msgid "Change it here"
+msgstr "Burada dəyiş"
+
+msgctxt "#66150"
+msgid "The part of the screen with picture, without the black bars."
+msgstr "Ekranın təsvir olan hissəsi, qara zolaqlar olmadan."
+
+msgctxt "#66151"
+msgid "The screen on which the film was finished, in nits: its darkest and its brightest point."
+msgstr "Filmin tamamlandığı ekran, nitlə: ən qaranlıq və ən parlaq nöqtəsi."
+
+msgctxt "#66152"
+msgid "MaxCLL: the brightest point of the film. MaxFALL: the average of its brightest picture."
+msgstr "MaxCLL: filmin ən parlaq nöqtəsi. MaxFALL: ən parlaq təsvirinin ortası."
+
+msgctxt "#66153"
+msgid "BL is the base picture. FEL adds a second layer with real detail; that of MEL has nothing to add."
+msgstr "BL əsas təsvirdir. FEL həqiqi detallı ikinci qat əlavə edir; MEL-inkinin əlavə edəcəyi bir şey yoxdur."
+
+msgctxt "#66154"
+msgid "How the TV must turn the signal into light: SDR, HDR10, HLG or Dolby Vision."
+msgstr "TV siqnalı işığa necə çevirməlidir: SDR, HDR10, HLG və ya Dolby Vision."
+
+msgctxt "#66155"
+msgid "Standard: the TV adapts the picture to its screen. Low-Latency: Hades does it before sending it."
+msgstr "Standard: TV təsviri öz ekranına uyğunlaşdırır. Low-Latency: bunu göndərməzdən əvvəl Hades edir."
+
+msgctxt "#66156"
+msgid "The kind of Dolby Vision: 7, from Ultra HD Blu-ray, has two layers; 5 and 8 have one."
+msgstr "Dolby Vision növü: Ultra HD Blu-ray-dən olan 7 iki qatlıdır; 5 və 8 bir qatlıdır."
+
+msgctxt "#66157"
+msgid "The darkest, average and brightest point of each scene, with which the picture is adapted to the TV."
+msgstr "Hər səhnənin ən qaranlıq, orta və ən parlaq nöqtəsi; təsvir TV-yə bunlarla uyğunlaşdırılır."
+
+msgctxt "#66158"
+msgid "Corrections that the colourist made by hand for screens less bright than that of the film."
+msgstr "Koloristin filmin ekranından az parlaq ekranlar üçün əl ilə etdiyi düzəlişlər."
+
+msgctxt "#66159"
+msgid "The instructions that come with each picture and say how to adapt it to the TV."
+msgstr "Hər təsvirlə gələn və onu TV-yə necə uyğunlaşdırmağı deyən göstərişlər."
+
+msgctxt "#66160"
+msgid "Hades has fitted the brightness and colours of the film to what this TV can show."
+msgstr "Hades filmin parlaqlığını və rənglərini bu TV-nin göstərə biləcəyinə uyğunlaşdırıb."
+
+msgctxt "#66161"
+msgid "Passthrough: the sound goes out untouched and the receiver decodes it. PCM: Kodi has decoded it."
+msgstr "Passthrough: səs toxunulmadan çıxır və onu resiver açır. PCM: onu Kodi açıb."
+
+msgctxt "#66162"
+msgid "Objects: sounds with their own place in the room. Bed: the sound of the fixed speakers."
+msgstr "Obyektlər: otaqda öz yeri olan səslər. Əsas: sabit dinamiklərin səsi."
+
+msgctxt "#66163"
+msgid "How loud the voices were recorded: it serves to make every film sound at a similar volume."
+msgstr "Səslərin nə qədər ucadan yazıldığı: bütün filmlərin oxşar ucalıqda səslənməsinə kömək edir."
+
+msgctxt "#66164"
+msgid "How the picture travels through the cable: TMDS, up to 18 Gb/s; FRL, of HDMI 2.1, up to 48 Gb/s."
+msgstr "Təsvirin kabeldən necə keçdiyi: TMDS, 18 Gb/s-ə qədər; HDMI 2.1-in FRL-i, 48 Gb/s-ə qədər."
+
+msgctxt "#66165"
+msgid "Bits for each colour: with more, skies and shadows are smooth, without steps."
+msgstr "Hər rəng üçün bitlər: çox olanda səma və kölgələr pilləsiz, hamar olur."
+
+msgctxt "#66166"
+msgid "The TV follows the pace of the pictures. It is made for games; films do not need it."
+msgstr "TV təsvirlərin tempini izləyir. Oyunlar üçün yaradılıb; filmlərə lazım deyil."
+
+msgctxt "#66167"
+msgid "The time that the graphics card has left in each picture. If there is none, pictures are lost."
+msgstr "Hər təsvirdə qrafik kartına qalan vaxt. Qalmırsa, təsvirlər itir."
+
+msgctxt "#66168"
+msgid "If the graphics card does not keep up, Hades draws more simply for a while so as not to lose pictures."
+msgstr "Qrafik kartı çatdırmırsa, Hades təsvir itirməmək üçün bir müddət daha sadə çəkir."
+
+msgctxt "#66169"
+msgid "Video that has already arrived: what would still play if the connection stopped now."
+msgstr "Artıq gəlmiş video: bağlantı indi dayansa, hələ oynayacaq hissə."

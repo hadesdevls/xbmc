@@ -5787,9 +5787,33 @@ msgctxt "#66105"
 msgid "The whole video has arrived"
 msgstr "Έφτασε όλο το βίντεο"
 
+msgctxt "#66106"
+msgid "Arriving now"
+msgstr "Φτάνουν τώρα"
+
+msgctxt "#66107"
+msgid "The video needs"
+msgstr "Το βίντεο χρειάζεται"
+
+msgctxt "#66109"
+msgid "Fastest seen"
+msgstr "Το ταχύτερο ως τώρα"
+
+msgctxt "#66110"
+msgid "Saved ahead"
+msgstr "Σε απόθεμα"
+
+msgctxt "#66111"
+msgid "Least saved ahead"
+msgstr "Μικρότερο απόθεμα"
+
 msgctxt "#66112"
 msgid "{0:s} at {1:s}"
 msgstr "{0:s} στο {1:s}"
+
+msgctxt "#66113"
+msgid "Ran out of data"
+msgstr "Έμεινε χωρίς δεδομένα"
 
 msgctxt "#66115"
 msgid "{1:d} times, last at {0:s}"
@@ -5799,9 +5823,17 @@ msgctxt "#66116"
 msgid "Once, at {0:s}"
 msgstr "Μία φορά, στο {0:s}"
 
+msgctxt "#66117"
+msgid "Would run out in"
+msgstr "Θα τελείωνε σε"
+
 msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "Αυτή η πηγή δεν λέει πόσα φτάνουν"
+
+msgctxt "#66119"
+msgid "Since it began"
+msgstr "Από την αρχή"
 
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
@@ -5843,6 +5875,10 @@ msgctxt "#66133"
 msgid "Bottom right"
 msgstr "Κάτω δεξιά"
 
+msgctxt "#66134"
+msgid "Hidden for this video: the graphics card needs its time for the picture"
+msgstr "Κρυφή σε αυτό το βίντεο: η κάρτα γραφικών χρειάζεται τον χρόνο της για την εικόνα"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "Κοινή χρήση αυτής της αναπαραγωγής"
@@ -5850,6 +5886,10 @@ msgstr "Κοινή χρήση αυτής της αναπαραγωγής"
 msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "Αποθηκεύτηκε στο {0:s}"
+
+msgctxt "#66137"
+msgid "Without the title, its address or anything about you"
+msgstr "Χωρίς τον τίτλο, τη διεύθυνσή του ή κάτι για εσάς"
 
 msgctxt "#66138"
 msgid "Show the player information of Hades first"
@@ -5859,10 +5899,106 @@ msgctxt "#66139"
 msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
 msgstr "Σε κέλυφος που δεν τις έχει, το πλήκτρο O ανοίγει τις πληροφορίες αναπαραγωγής του Hades και ένα δεύτερο πάτημα εκείνες του κελύφους. Όταν είναι ανενεργό, γίνεται το αντίθετο."
 
+msgctxt "#66140"
+msgid "The connection brings less than this video needs"
+msgstr "Η σύνδεση φέρνει λιγότερα από όσα χρειάζεται αυτό το βίντεο"
+
+msgctxt "#66141"
+msgid "Choose a version of the video with a lower bitrate"
+msgstr "Επιλέξτε μια έκδοση του βίντεο με χαμηλότερο ρυθμό bit"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Αποθηκεύτηκε. Ό,τι δεν αλλάξει αμέσως ισχύει από το επόμενο βίντεο"
 
+msgctxt "#66143"
+msgid "Go through the rows: each one is explained here"
+msgstr "Μετακινηθείτε στις γραμμές: καθεμία εξηγείται εδώ"
+
 msgctxt "#66144"
 msgid "{0:d} lost"
 msgstr "{0:d} χαμένες"
+
+msgctxt "#66145"
+msgid "Change it here"
+msgstr "Αλλαγή εδώ"
+
+msgctxt "#66150"
+msgid "The part of the screen with picture, without the black bars."
+msgstr "Το μέρος της οθόνης με εικόνα, χωρίς τις μαύρες μπάρες."
+
+msgctxt "#66151"
+msgid "The screen on which the film was finished, in nits: its darkest and its brightest point."
+msgstr "Η οθόνη στην οποία ολοκληρώθηκε η ταινία, σε nits: το πιο σκοτεινό και το πιο φωτεινό σημείο της."
+
+msgctxt "#66152"
+msgid "MaxCLL: the brightest point of the film. MaxFALL: the average of its brightest picture."
+msgstr "MaxCLL: το πιο φωτεινό σημείο της ταινίας. MaxFALL: ο μέσος όρος της πιο φωτεινής εικόνας της."
+
+msgctxt "#66153"
+msgid "BL is the base picture. FEL adds a second layer with real detail; that of MEL has nothing to add."
+msgstr "BL είναι η βασική εικόνα. Το FEL προσθέτει δεύτερο επίπεδο με πραγματική λεπτομέρεια· του MEL δεν έχει τίποτα να προσθέσει."
+
+msgctxt "#66154"
+msgid "How the TV must turn the signal into light: SDR, HDR10, HLG or Dolby Vision."
+msgstr "Πώς πρέπει η τηλεόραση να κάνει το σήμα φως: SDR, HDR10, HLG ή Dolby Vision."
+
+msgctxt "#66155"
+msgid "Standard: the TV adapts the picture to its screen. Low-Latency: Hades does it before sending it."
+msgstr "Standard: η τηλεόραση προσαρμόζει την εικόνα στην οθόνη της. Low-Latency: το κάνει το Hades πριν τη στείλει."
+
+msgctxt "#66156"
+msgid "The kind of Dolby Vision: 7, from Ultra HD Blu-ray, has two layers; 5 and 8 have one."
+msgstr "Το είδος του Dolby Vision: το 7, από Ultra HD Blu-ray, έχει δύο επίπεδα· τα 5 και 8 έχουν ένα."
+
+msgctxt "#66157"
+msgid "The darkest, average and brightest point of each scene, with which the picture is adapted to the TV."
+msgstr "Το πιο σκοτεινό, το μέσο και το πιο φωτεινό σημείο κάθε σκηνής, με τα οποία η εικόνα προσαρμόζεται στην τηλεόραση."
+
+msgctxt "#66158"
+msgid "Corrections that the colourist made by hand for screens less bright than that of the film."
+msgstr "Διορθώσεις που έκανε ο colorist με το χέρι για οθόνες λιγότερο φωτεινές από της ταινίας."
+
+msgctxt "#66159"
+msgid "The instructions that come with each picture and say how to adapt it to the TV."
+msgstr "Οι οδηγίες που έρχονται με κάθε εικόνα και λένε πώς να προσαρμοστεί στην τηλεόραση."
+
+msgctxt "#66160"
+msgid "Hades has fitted the brightness and colours of the film to what this TV can show."
+msgstr "Το Hades προσάρμοσε τη φωτεινότητα και τα χρώματα της ταινίας σε όσα μπορεί να δείξει αυτή η τηλεόραση."
+
+msgctxt "#66161"
+msgid "Passthrough: the sound goes out untouched and the receiver decodes it. PCM: Kodi has decoded it."
+msgstr "Passthrough: ο ήχος βγαίνει ανέπαφος και τον αποκωδικοποιεί ο δέκτης. PCM: τον αποκωδικοποίησε το Kodi."
+
+msgctxt "#66162"
+msgid "Objects: sounds with their own place in the room. Bed: the sound of the fixed speakers."
+msgstr "Αντικείμενα: ήχοι με δική τους θέση στο δωμάτιο. Βάση: ο ήχος των σταθερών ηχείων."
+
+msgctxt "#66163"
+msgid "How loud the voices were recorded: it serves to make every film sound at a similar volume."
+msgstr "Πόσο δυνατά ηχογραφήθηκαν οι φωνές: έτσι όλες οι ταινίες ακούγονται εξίσου δυνατά."
+
+msgctxt "#66164"
+msgid "How the picture travels through the cable: TMDS, up to 18 Gb/s; FRL, of HDMI 2.1, up to 48 Gb/s."
+msgstr "Πώς περνά η εικόνα από το καλώδιο: TMDS, έως 18 Gb/s· FRL, του HDMI 2.1, έως 48 Gb/s."
+
+msgctxt "#66165"
+msgid "Bits for each colour: with more, skies and shadows are smooth, without steps."
+msgstr "Bit για κάθε χρώμα: με περισσότερα, ο ουρανός και οι σκιές είναι ομαλά, χωρίς σκαλοπάτια."
+
+msgctxt "#66166"
+msgid "The TV follows the pace of the pictures. It is made for games; films do not need it."
+msgstr "Η τηλεόραση ακολουθεί τον ρυθμό των εικόνων. Είναι για παιχνίδια· οι ταινίες δεν το χρειάζονται."
+
+msgctxt "#66167"
+msgid "The time that the graphics card has left in each picture. If there is none, pictures are lost."
+msgstr "Ο χρόνος που μένει στην κάρτα γραφικών σε κάθε εικόνα. Αν δεν μένει, χάνονται εικόνες."
+
+msgctxt "#66168"
+msgid "If the graphics card does not keep up, Hades draws more simply for a while so as not to lose pictures."
+msgstr "Αν η κάρτα γραφικών δεν προλαβαίνει, το Hades σχεδιάζει πιο απλά για λίγο ώστε να μη χαθούν εικόνες."
+
+msgctxt "#66169"
+msgid "Video that has already arrived: what would still play if the connection stopped now."
+msgstr "Βίντεο που έχει ήδη φτάσει: ό,τι θα έπαιζε ακόμη αν η σύνδεση σταματούσε τώρα."

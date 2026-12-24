@@ -3416,7 +3416,7 @@ msgstr "Videos HLG, HDR10 y HDR10+"
 #. Hades, heading: an HDR video sent as SDR because the user chose so (videoscreen.hadeshdrassdr)
 msgctxt "#52595"
 msgid "SDR, as chosen in the display settings"
-msgstr "SDR, como se eligió en la configuración de pantalla"
+msgstr "SDR, como se eligió en la configuración"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, the sentence of the overview page: an HDR video sent as SDR because the user chose so ("Play HDR videos as SDR", #52590)
@@ -4849,7 +4849,7 @@ msgstr "SDR, como se hizo la película"
 #. Hades, heading: an HDR video whose display is not told
 msgctxt "#52707"
 msgid "SDR: the TV is not told this video is HDR"
-msgstr "SDR: a la TV no se le dice que este video es HDR"
+msgstr "SDR: la TV no sabe que este video es HDR"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, heading while nothing is playing that has a sentence

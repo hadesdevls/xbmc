@@ -1963,9 +1963,33 @@ msgctxt "#66105"
 msgid "The whole video has arrived"
 msgstr "כל הסרטון הגיע"
 
+msgctxt "#66106"
+msgid "Arriving now"
+msgstr "מגיע כעת"
+
+msgctxt "#66107"
+msgid "The video needs"
+msgstr "הסרטון צריך"
+
+msgctxt "#66109"
+msgid "Fastest seen"
+msgstr "המהיר ביותר שנמדד"
+
+msgctxt "#66110"
+msgid "Saved ahead"
+msgstr "שמור מראש"
+
+msgctxt "#66111"
+msgid "Least saved ahead"
+msgstr "השמור הנמוך ביותר"
+
 msgctxt "#66112"
 msgid "{0:s} at {1:s}"
 msgstr "{0:s} ב-{1:s}"
+
+msgctxt "#66113"
+msgid "Ran out of data"
+msgstr "נגמרו הנתונים"
 
 msgctxt "#66115"
 msgid "{1:d} times, last at {0:s}"
@@ -1975,9 +1999,17 @@ msgctxt "#66116"
 msgid "Once, at {0:s}"
 msgstr "פעם אחת, ב-{0:s}"
 
+msgctxt "#66117"
+msgid "Would run out in"
+msgstr "ייגמר בעוד"
+
 msgctxt "#66118"
 msgid "This source does not say how much arrives"
 msgstr "המקור הזה לא מציין כמה מגיע"
+
+msgctxt "#66119"
+msgid "Since it began"
+msgstr "מאז ההתחלה"
 
 msgctxt "#66121"
 msgid "Pictures lost: {0:d}"
@@ -2019,6 +2051,10 @@ msgctxt "#66133"
 msgid "Bottom right"
 msgstr "למטה מימין"
 
+msgctxt "#66134"
+msgid "Hidden for this video: the graphics card needs its time for the picture"
+msgstr "מוסתרת בסרטון הזה: כרטיס המסך צריך את הזמן שלו לתמונה"
+
 msgctxt "#66135"
 msgid "Share this playback"
 msgstr "שתף את הניגון הזה"
@@ -2026,6 +2062,10 @@ msgstr "שתף את הניגון הזה"
 msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "נשמר ב-{0:s}"
+
+msgctxt "#66137"
+msgid "Without the title, its address or anything about you"
+msgstr "בלי השם, הכתובת שלו או משהו עליך"
 
 msgctxt "#66138"
 msgid "Show the player information of Hades first"
@@ -2035,10 +2075,106 @@ msgctxt "#66139"
 msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
 msgstr "במעטפת שאין בה מידע כזה, המקש O פותח את מידע הניגון של Hades, ולחיצה שנייה את זה של המעטפת. כשזה כבוי, להפך."
 
+msgctxt "#66140"
+msgid "The connection brings less than this video needs"
+msgstr "החיבור מביא פחות ממה שהסרטון הזה צריך"
+
+msgctxt "#66141"
+msgid "Choose a version of the video with a lower bitrate"
+msgstr "בחר גרסה של הסרטון עם קצב סיביות נמוך יותר"
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "נשמר. מה שלא משתנה מיד יחול מהסרטון הבא"
 
+msgctxt "#66143"
+msgid "Go through the rows: each one is explained here"
+msgstr "עבור בין השורות: כל אחת מוסברת כאן"
+
 msgctxt "#66144"
 msgid "{0:d} lost"
 msgstr "{0:d} אבדו"
+
+msgctxt "#66145"
+msgid "Change it here"
+msgstr "שנה כאן"
+
+msgctxt "#66150"
+msgid "The part of the screen with picture, without the black bars."
+msgstr "החלק של המסך שיש בו תמונה, בלי הפסים השחורים."
+
+msgctxt "#66151"
+msgid "The screen on which the film was finished, in nits: its darkest and its brightest point."
+msgstr "המסך שעליו הושלם הסרט, בניטים: הנקודה הכהה ביותר והבהירה ביותר שלו."
+
+msgctxt "#66152"
+msgid "MaxCLL: the brightest point of the film. MaxFALL: the average of its brightest picture."
+msgstr "MaxCLL: הנקודה הבהירה ביותר בסרט. MaxFALL: הממוצע של התמונה הבהירה ביותר בו."
+
+msgctxt "#66153"
+msgid "BL is the base picture. FEL adds a second layer with real detail; that of MEL has nothing to add."
+msgstr "BL היא תמונת הבסיס. FEL מוסיף שכבה שנייה עם פירוט אמיתי; לשכבה של MEL אין מה להוסיף."
+
+msgctxt "#66154"
+msgid "How the TV must turn the signal into light: SDR, HDR10, HLG or Dolby Vision."
+msgstr "איך הטלוויזיה צריכה להפוך את האות לאור: SDR, HDR10, HLG או Dolby Vision."
+
+msgctxt "#66155"
+msgid "Standard: the TV adapts the picture to its screen. Low-Latency: Hades does it before sending it."
+msgstr "Standard: הטלוויזיה מתאימה את התמונה למסך שלה. Low-Latency: Hades עושה זאת לפני השליחה."
+
+msgctxt "#66156"
+msgid "The kind of Dolby Vision: 7, from Ultra HD Blu-ray, has two layers; 5 and 8 have one."
+msgstr "סוג Dolby Vision: ל-7, מ-Ultra HD Blu-ray, יש שתי שכבות; ל-5 ול-8 יש אחת."
+
+msgctxt "#66157"
+msgid "The darkest, average and brightest point of each scene, with which the picture is adapted to the TV."
+msgstr "הנקודה הכהה, הממוצעת והבהירה ביותר בכל סצנה, שלפיהן התמונה מותאמת לטלוויזיה."
+
+msgctxt "#66158"
+msgid "Corrections that the colourist made by hand for screens less bright than that of the film."
+msgstr "תיקונים שמומחה הצבע עשה ביד למסכים בהירים פחות מזה של הסרט."
+
+msgctxt "#66159"
+msgid "The instructions that come with each picture and say how to adapt it to the TV."
+msgstr "ההוראות שמגיעות עם כל תמונה ואומרות איך להתאים אותה לטלוויזיה."
+
+msgctxt "#66160"
+msgid "Hades has fitted the brightness and colours of the film to what this TV can show."
+msgstr "Hades התאים את הבהירות והצבעים של הסרט למה שהטלוויזיה הזו יכולה להציג."
+
+msgctxt "#66161"
+msgid "Passthrough: the sound goes out untouched and the receiver decodes it. PCM: Kodi has decoded it."
+msgstr "Passthrough: הקול יוצא כמו שהוא והרסיבר מפענח אותו. PCM: Kodi פענח אותו."
+
+msgctxt "#66162"
+msgid "Objects: sounds with their own place in the room. Bed: the sound of the fixed speakers."
+msgstr "אובייקטים: צלילים עם מקום משלהם בחדר. בסיס: הקול של הרמקולים הקבועים."
+
+msgctxt "#66163"
+msgid "How loud the voices were recorded: it serves to make every film sound at a similar volume."
+msgstr "כמה חזק הוקלטו הקולות: זה גורם לכל הסרטים להישמע בעוצמה דומה."
+
+msgctxt "#66164"
+msgid "How the picture travels through the cable: TMDS, up to 18 Gb/s; FRL, of HDMI 2.1, up to 48 Gb/s."
+msgstr "איך התמונה עוברת בכבל: TMDS, עד 18 Gb/s; FRL, של HDMI 2.1, עד 48 Gb/s."
+
+msgctxt "#66165"
+msgid "Bits for each colour: with more, skies and shadows are smooth, without steps."
+msgstr "סיביות לכל צבע: עם יותר, השמיים והצללים חלקים, בלי מדרגות."
+
+msgctxt "#66166"
+msgid "The TV follows the pace of the pictures. It is made for games; films do not need it."
+msgstr "הטלוויזיה עוקבת אחר קצב התמונות. זה נועד למשחקים; סרטים לא צריכים את זה."
+
+msgctxt "#66167"
+msgid "The time that the graphics card has left in each picture. If there is none, pictures are lost."
+msgstr "הזמן שנשאר לכרטיס המסך בכל תמונה. אם לא נשאר, תמונות אובדות."
+
+msgctxt "#66168"
+msgid "If the graphics card does not keep up, Hades draws more simply for a while so as not to lose pictures."
+msgstr "אם כרטיס המסך לא עומד בקצב, Hades מצייר פשוט יותר לזמן מה כדי לא לאבד תמונות."
+
+msgctxt "#66169"
+msgid "Video that has already arrived: what would still play if the connection stopped now."
+msgstr "וידאו שכבר הגיע: מה שעוד ינוגן אם החיבור ייעצר עכשיו."
