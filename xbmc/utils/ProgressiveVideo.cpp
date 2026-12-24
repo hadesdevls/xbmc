@@ -552,8 +552,9 @@ HevcSpsRead ReadHevcSps(std::span<const uint8_t> nal)
   if (fieldSeq)
     return {{false, "HEVC: field_seq_flag is 1, the pictures are fields"}, colour};
   if (frameFieldInfo)
-    return {{false, "HEVC: frame_field_info_present_flag is 1, picture timing may signal fields"},
-            colour};
+    return {
+        {false, "HEVC: frame_field_info_present_flag is 1, picture timing may signal fields", true},
+        colour};
   return {{true, "HEVC: no field_seq_flag and no frame_field_info_present_flag"}, colour};
 }
 
@@ -645,6 +646,9 @@ Result CheckHevc(std::span<const uint8_t> data)
     return {false, "HEVC: hvcC ends early"};
 
   Result result{false, "HEVC: no sequence parameter set in the extradata"};
+  // Hades: a set whose only bar is frame_field_info_present_flag leaves it to the picture timing
+  // (byPictureTiming), unless another set says more
+  std::optional<Result> byTiming;
   for (const auto& nal : nals)
   {
     if (nal.size() < 3 || ((nal[0] >> 1) & 0x3f) != HEVC_NAL_SPS)
@@ -654,10 +658,90 @@ Result CheckHevc(std::span<const uint8_t> data)
     if ((((nal[0] & 1) << 5) | (nal[1] >> 3)) != 0) // nuh_layer_id
       return {false, "HEVC: a sequence parameter set of another layer"};
     result = HevcSps(nal);
-    if (!result.progressive)
+    if (result.byPictureTiming)
+      byTiming = result;
+    else if (!result.progressive)
       return result;
   }
-  return result;
+  return byTiming.value_or(result);
+}
+
+// Hades: the NAL units of an access unit: each with a length field of lengthSize bytes (1 to 4, as
+// its hvcC says), or an Annex B byte stream (lengthSize 0)
+std::vector<std::span<const uint8_t>> AccessUnitNals(std::span<const uint8_t> data, int lengthSize)
+{
+  if (lengthSize == 0)
+    return AnnexBNals(data);
+  std::vector<std::span<const uint8_t>> nals;
+  if (lengthSize < 1 || lengthSize > 4)
+    return nals;
+  const size_t fieldSize = static_cast<size_t>(lengthSize);
+  size_t pos = 0;
+  while (data.size() - pos >= fieldSize)
+  {
+    size_t length = 0;
+    for (size_t i = 0; i < fieldSize; i++)
+      length = (length << 8) | data[pos + i];
+    pos += fieldSize;
+    if (length > data.size() - pos)
+      break;
+    nals.push_back(data.subspan(pos, length));
+    pos += length;
+  }
+  return nals;
+}
+
+constexpr unsigned int HEVC_NAL_SEI_PREFIX = 39;
+constexpr unsigned int HEVC_SEI_PIC_TIMING = 1;
+
+// Hades: an ff_byte coded value of a SEI message (payloadType, payloadSize): 0xFF bytes and the last
+// one, summed; false where the RBSP ends first
+bool SeiValue(std::span<const uint8_t> rbsp, size_t& pos, size_t& value)
+{
+  value = 0;
+  while (pos < rbsp.size())
+  {
+    const uint8_t byte = rbsp[pos++];
+    value += byte;
+    if (byte != 0xFF)
+      return true;
+  }
+  return false;
+}
+
+// Hades: the pic_timing of a prefix SEI NAL unit of the base layer, as FFmpeg's HEVC decoder reads
+// it with frame_field_info_present_flag (hevc/sei.c, decode_nal_sei_pic_timing()): pic_struct u(4),
+// source_scan_type u(2), duplicate_flag u(1)
+void ReadSeiPictureTiming(std::span<const uint8_t> nal, PROGRESSIVE_VIDEO::PictureTiming& timing)
+{
+  const std::vector<uint8_t> rbsp = Rbsp(nal.subspan(2));
+  size_t pos = 0;
+  // (messages up to the rbsp_trailing_bits)
+  while (pos < rbsp.size() && !(rbsp.size() - pos == 1 && rbsp[pos] == 0x80))
+  {
+    size_t type = 0;
+    size_t size = 0;
+    if (!SeiValue(rbsp, pos, type) || !SeiValue(rbsp, pos, size) || size > rbsp.size() - pos)
+      return;
+    if (type == HEVC_SEI_PIC_TIMING && size > 0)
+    {
+      CRbspReader br(std::span<const uint8_t>(rbsp).subspan(pos, size));
+      const uint32_t picStruct = br.Bits(4);
+      const uint32_t sourceScanType = br.Bits(2);
+      if (!br.Failed())
+      {
+        const bool frame = PROGRESSIVE_VIDEO::WholeProgressiveFrame(picStruct, sourceScanType);
+        if (!timing.found || (timing.wholeFrames && !frame))
+        {
+          timing.picStruct = picStruct;
+          timing.sourceScanType = sourceScanType;
+        }
+        timing.wholeFrames = (!timing.found || timing.wholeFrames) && frame;
+        timing.found = true;
+      }
+    }
+    pos += size;
+  }
 }
 } // namespace
 
@@ -680,6 +764,31 @@ Result Check(AVCodecID codec, const uint8_t* extradata, size_t size)
     default:
       return {false, "codec with interlaced coding, not inspected"};
   }
+}
+
+int HevcLengthSize(const uint8_t* extradata, size_t size)
+{
+  // (an hvcC record, as HevcNals() takes one: lengthSizeMinusOne in its byte 21)
+  if (extradata && size >= 23 &&
+      (extradata[0] == 1 || (extradata[0] == 0 && (extradata[1] != 0 || extradata[2] > 1))))
+    return (extradata[21] & 3) + 1;
+  return 0;
+}
+
+PictureTiming HevcPictureTiming(const uint8_t* data, size_t size, int lengthSize)
+{
+  PictureTiming timing;
+  if (!data || size == 0)
+    return timing;
+  for (const auto& nal : AccessUnitNals(std::span<const uint8_t>(data, size), lengthSize))
+  {
+    // (a prefix SEI of the base layer: nuh_layer_id 0)
+    if (nal.size() < 3 || ((nal[0] >> 1) & 0x3f) != HEVC_NAL_SEI_PREFIX ||
+        (((nal[0] & 1) << 5) | (nal[1] >> 3)) != 0)
+      continue;
+    ReadSeiPictureTiming(nal, timing);
+  }
+  return timing;
 }
 
 std::optional<Colour> HevcVuiColour(const uint8_t* extradata, size_t size)
