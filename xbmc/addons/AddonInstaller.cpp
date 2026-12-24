@@ -17,6 +17,7 @@
 #include "Util.h"
 #include "addons/AddonManager.h"
 #include "addons/AddonRepos.h"
+#include "addons/PackageCacheMark.h"
 #include "addons/Repository.h"
 #include "addons/RepositoryUpdater.h"
 #include "addons/addoninfo/AddonInfo.h"
@@ -771,8 +772,32 @@ bool CAddonInstallJob::DoWork()
         }
       }
 
+      // Hades: without a digest, a package of the cache is installed as it is only for the add-on,
+      // version, repository and address it was fetched for, and only while it is the same file
+      // (PackageCacheMark.h); anything else is fetched again
+      const PACKAGE_CACHE::Source source{m_addon->ID(), m_addon->Version().asString(),
+                                         m_repo ? m_repo->ID() : std::string{}, path};
+      const bool sourceIsCache = path == package;
+      bool fetchAgain = false;
+      if (hash.Empty() && !sourceIsCache && CFile::Exists(package))
+      {
+        std::string kept;
+        db.GetPackageHash(m_addon->ID(), package, kept);
+        if (!PACKAGE_CACHE::MayReuse(
+                kept, source, CUtil::GetFileDigest(package, KODI::UTILITY::CDigest::Type::SHA256)))
+        {
+          CLog::Log(LOGINFO,
+                    "CAddonInstallJob[{}]: {} in the cache was not fetched for this version and "
+                    "source, fetching it again",
+                    m_addon->ID(), URIUtils::GetFileName(package));
+          db.RemovePackage(package);
+          CFile::Delete(package);
+          fetchAgain = true;
+        }
+      }
+
       // zip passed in - download + extract
-      if (!CFile::Exists(package) && !DownloadPackage(path, packagePath))
+      if ((fetchAgain || !CFile::Exists(package)) && !DownloadPackage(path, packagePath))
       {
         CFile::Delete(package);
 
@@ -814,6 +839,29 @@ bool CAddonInstallJob::DoWork()
         CFile::Delete(package);
         ReportInstallError(m_addon->ID(), URIUtils::GetFileName(package));
         return false;
+      }
+
+      // Hades: the package must hold the add-on and version asked for. Another one would replace the
+      // files of this add-on and then fail to load as it (CAddonMgr::FindAddon())
+      if (temp->ID() != m_addon->ID() || temp->Version() != m_addon->Version())
+      {
+        CLog::Log(LOGERROR, "CAddonInstallJob[{}]: package {} holds {} {}, not version {} of it",
+                  m_addon->ID(), package, temp->ID(), temp->Version().asString(),
+                  m_addon->Version().asString());
+        db.RemovePackage(package);
+        CFile::Delete(package);
+        ReportInstallError(m_addon->ID(), URIUtils::GetFileName(package));
+        return false;
+      }
+
+      // Hades: what a package fetched without a digest was fetched for (PackageCacheMark.h)
+      if (hash.Empty() && !sourceIsCache)
+      {
+        db.RemovePackage(package);
+        const std::string mark = PACKAGE_CACHE::Mark(
+            source, CUtil::GetFileDigest(package, KODI::UTILITY::CDigest::Type::SHA256));
+        if (!mark.empty())
+          db.AddPackage(m_addon->ID(), package, mark);
       }
 
       installFrom = package;
