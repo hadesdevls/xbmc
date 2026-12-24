@@ -18,9 +18,8 @@
  * - the curves of the signals (PQ, HLG, SDR at its mapped display gamma or BT.1886) and their primaries;
  * - Accumulate(): what the compute shader of HadesScopesGL.cpp does with every sample, written
  *   once more for the CPU, the reference that the tests hold the shader to;
- * - the numbers read from the counters (peak, percentiles, average, clipped parts), the history of a film;
- * - the pictures of the graphs (histogram, waveform, chromaticity, history, clip marks), drawn on
- *   the CPU into ARGB images that the dialog shows (GUIDialogHadesScopes);
+ * - the numbers read from the counters (peak, percentiles, average, clipped parts). The graphs that are
+ *   drawn from them are in HadesScopesDraw.h;
  * - Cadence: when a pass may run, so that a frame of the video is never put at risk by it.
  *
  * A sample is a pixel of the picture as a 10-bit code per channel (0-1023) in the signal of the
@@ -60,24 +59,42 @@ constexpr int GROUP_SIZE = 64; //!< invocations of a work group (one waveform co
 
 enum Word : uint32_t
 {
-  W_TOTAL = 0, //!< samples of the picture, without the black bars of a film: of every number and of the chart
+  W_TOTAL = 0, //!< samples of the picture, without the black bars of a film: nothing of a pass has those
   W_MAX_CODE = 1, //!< the greatest code of the brightest channel
   W_MIN_CODE_INV = 2, //!< 1023 less the smallest code of the brightest channel
   W_MAX_Y = 3, //!< the greatest code of the luminance
   W_CIE_TOTAL = 4, //!< samples that went to the chart
   W_HIGH_TOTAL = 5, //!< samples at the limit of the highlights
   W_LOW_TOTAL = 6, //!< samples at black
-  W_GRID_TOTAL = 7, //!< samples of the waveform, which shows the bars too
   HEADER_WORDS = 16
 };
 constexpr uint32_t OFF_HIST_Y = HEADER_WORDS; //!< histogram of the luminance, CODES words
 constexpr uint32_t OFF_HIST_MAX = OFF_HIST_Y + CODES; //!< histogram of the brightest channel
-constexpr uint32_t OFF_WAVE = OFF_HIST_MAX + CODES; //!< [plane][column][level]
-constexpr uint32_t OFF_CIE = OFF_WAVE + WAVE_PLANES * WAVE_COLUMNS * WAVE_LEVELS; //!< [y bin][x bin]
+//! [plane][column][level], two levels a word (WaveCount()): a column has 16384 samples at most
+constexpr uint32_t OFF_WAVE = OFF_HIST_MAX + CODES;
+constexpr uint32_t OFF_CIE = OFF_WAVE + WAVE_PLANES * WAVE_COLUMNS * WAVE_LEVELS / 2; //!< [y bin][x bin]
 constexpr uint32_t OFF_CLIP_HIGH = OFF_CIE + CIE_BINS * CIE_BINS; //!< [row][column]
 constexpr uint32_t OFF_CLIP_LOW = OFF_CLIP_HIGH + CLIP_COLUMNS * CLIP_ROWS;
-constexpr uint32_t WORDS = OFF_CLIP_LOW + CLIP_COLUMNS * CLIP_ROWS;
+//! [row][column] of the blocks of the picture: the least and the greatest luminance of the samples of each (SpanOf())
+constexpr int DETAIL_COLUMNS = WAVE_COLUMNS;
+constexpr int DETAIL_ROWS = 144;
+constexpr uint32_t OFF_SPAN = OFF_CLIP_LOW + CLIP_COLUMNS * CLIP_ROWS;
+constexpr uint32_t WORDS = OFF_SPAN + DETAIL_COLUMNS * DETAIL_ROWS;
 constexpr size_t BYTES = WORDS * sizeof(uint32_t);
+
+//! The samples of a column of the waveform at a level
+inline uint32_t WaveCount(const uint32_t* acc, int plane, int column, int level)
+{
+  const auto at = static_cast<uint32_t>((plane * WAVE_COLUMNS + column) * WAVE_LEVELS + level);
+  return acc[OFF_WAVE + at / 2] >> (at % 2 * 16) & 0xFFFFu;
+}
+
+//! The least and the greatest code of the luminance in a block; {0, -1}: no sample there
+inline std::pair<int, int> SpanOf(const uint32_t* acc, int column, int row)
+{
+  const uint32_t word = acc[OFF_SPAN + static_cast<uint32_t>(row * DETAIL_COLUMNS + column)];
+  return word == 0 ? std::pair{0, -1} : std::pair{1023 - static_cast<int>(word >> 16), static_cast<int>(word & 0xFFFFu)};
+}
 
 enum class Transfer
 {
@@ -497,6 +514,15 @@ inline int ClipRowOf(const Params& p, int y)
 {
   return (y - p.clipFirst) * CLIP_ROWS / (p.clipEnd - p.clipFirst);
 }
+inline int DetailRowOf(const Params& p, int y)
+{
+  return (y - p.clipFirst) * DETAIL_ROWS / (p.clipEnd - p.clipFirst);
+}
+//! The samples that say what a block spans: of a dense grid one in two, as a chessboard. A block has 32 of them still
+inline bool ToSpan(const Params& p, int x, int y)
+{
+  return p.density < 4 || ((x ^ y) & 1) == 0;
+}
 
 /*!
  * \brief One sample counted: what the compute shader does for each, the reference it is held to
@@ -505,6 +531,9 @@ inline int ClipRowOf(const Params& p, int y)
  */
 inline void AccumulateSample(uint32_t* acc, const Params& p, int x, int y, int r, int g, int b)
 {
+  // the bars are no part of the film: no number and no graph has them
+  if (y < p.clipFirst || y >= p.clipEnd)
+    return;
   const float lr = p.table[r];
   const float lg = p.table[g];
   const float lb = p.table[b];
@@ -512,21 +541,23 @@ inline void AccumulateSample(uint32_t* acc, const Params& p, int x, int y, int r
   const int yc = CodeOfLinear(p.table, lum, p.black, p.white);
   const int mc = std::max(r, std::max(g, b));
   const int column = ColumnOf(p, x);
-  acc[W_GRID_TOTAL]++;
-  const uint32_t wave = OFF_WAVE + static_cast<uint32_t>(column) * WAVE_LEVELS;
-  acc[wave + 0 * WAVE_COLUMNS * WAVE_LEVELS + (yc >> 2)]++;
-  acc[wave + 1 * WAVE_COLUMNS * WAVE_LEVELS + (r >> 2)]++;
-  acc[wave + 2 * WAVE_COLUMNS * WAVE_LEVELS + (g >> 2)]++;
-  acc[wave + 3 * WAVE_COLUMNS * WAVE_LEVELS + (b >> 2)]++;
-  // the bars are no part of the film: only the waveform, which shows where they are, has them
-  if (y < p.clipFirst || y >= p.clipEnd)
-    return;
   acc[W_TOTAL]++;
   acc[W_MAX_CODE] = std::max<uint32_t>(acc[W_MAX_CODE], static_cast<uint32_t>(mc));
   acc[W_MIN_CODE_INV] = std::max<uint32_t>(acc[W_MIN_CODE_INV], static_cast<uint32_t>(1023 - mc));
   acc[W_MAX_Y] = std::max<uint32_t>(acc[W_MAX_Y], static_cast<uint32_t>(yc));
   acc[OFF_HIST_Y + yc]++;
   acc[OFF_HIST_MAX + mc]++;
+  const std::array<int, WAVE_PLANES> levels{yc >> 2, r >> 2, g >> 2, b >> 2};
+  for (int plane = 0; plane < WAVE_PLANES; ++plane)
+  {
+    const auto at = static_cast<uint32_t>((plane * WAVE_COLUMNS + column) * WAVE_LEVELS + levels[static_cast<size_t>(plane)]);
+    acc[OFF_WAVE + at / 2] += 1u << (at % 2 * 16);
+  }
+  if (ToSpan(p, x, y))
+  {
+    uint32_t& span = acc[OFF_SPAN + static_cast<uint32_t>(DetailRowOf(p, y) * DETAIL_COLUMNS + column)];
+    span = std::max(span >> 16, static_cast<uint32_t>(1023 - yc)) << 16 | std::max(span & 0xFFFFu, static_cast<uint32_t>(yc));
+  }
   if (ToChart(x, y) && lum > p.chartMin)
   {
     const float cx = p.toXyz[0] * lr + p.toXyz[1] * lg + p.toXyz[2] * lb;
@@ -633,7 +664,7 @@ inline Stats StatsOf(const uint32_t* acc, const Signal& s)
   return st;
 }
 
-//! The last HISTORY sampled pictures. Repeated passes over a held picture update its point.
+//! The light of a pass, and when in the film
 struct HistoryPoint
 {
   float outPeak = 0.0f; //!< cd/m2
@@ -641,35 +672,6 @@ struct HistoryPoint
   float inPeak = -1.0f; //!< -1: no input measured
   float inAverage = -1.0f;
   double second = -1.0; //!< whole second of video, or -1 when there is no timestamp
-};
-constexpr int HISTORY = 240;
-class History
-{
-public:
-  void Add(const HistoryPoint& p, bool replace = false)
-  {
-    if (replace && m_count > 0)
-    {
-      m_points[(m_next + HISTORY - 1) % HISTORY] = p;
-      return;
-    }
-    m_points[m_next] = p;
-    m_next = (m_next + 1) % HISTORY;
-    m_count = std::min(m_count + 1, HISTORY);
-  }
-  void Clear()
-  {
-    m_next = 0;
-    m_count = 0;
-  }
-  int Count() const { return m_count; }
-  //! i from 0, the oldest
-  const HistoryPoint& At(int i) const { return m_points[(m_next - m_count + i + HISTORY) % HISTORY]; }
-
-private:
-  std::array<HistoryPoint, HISTORY> m_points{};
-  int m_next = 0;
-  int m_count = 0;
 };
 
 /*!
@@ -684,7 +686,8 @@ private:
  * gets, rarer; below 3 % it gets denser again. Late frames that keep following passes at the
  * lightest, rarest passes stop them: Stopped(), and the dialog says why. Late frames that hold every
  * pass off for more than a second, one after the other (Late()), the dialog says too: what it shows is
- * from before them. In pause no frame comes late: a pass a second runs also where they were stopped.
+ * from before them. In pause no frame comes late: a pass runs at once, then one a second (the picture is
+ * the same, but the settings that draw it may change), also where they were stopped.
  */
 class Cadence
 {
@@ -734,6 +737,10 @@ public:
       Lighter(now);
     }
     m_lastFrame = paused ? -1 : now;
+    // the picture that a pause leaves on the screen is measured at once: the numbers are of what is seen
+    if (paused && !m_paused)
+      m_lastPass = -1;
+    m_paused = paused;
     if (m_framesSincePass >= 0)
       m_framesSincePass++;
     if (m_stopped && !paused)
@@ -818,6 +825,7 @@ private:
   int m_framesSincePass = -1;
   int m_latesAfterPass = 0;
   bool m_stopped = false;
+  bool m_paused = false;
   uint64_t m_passes = 0;
   uint64_t m_frames = 0;
   uint64_t m_lates = 0;
@@ -852,89 +860,10 @@ struct Image
 
 namespace DRAW
 {
-constexpr uint32_t GRID = 0x60FFFFFF;
-constexpr uint32_t LABEL = 0xC0FFFFFF;
-constexpr uint32_t PEAK = 0xFF40E0FF; //!< the peak
-constexpr uint32_t LIMIT = 0xFFFF4040; //!< the output limit
-constexpr uint32_t LUMA = 0xFFFFD040;
-constexpr uint32_t FILL = 0xE0B8B8B8;
-constexpr uint32_t INPUT = 0xA0808080;
-constexpr uint32_t GAMUT_709 = 0xFFFFFFFF; //!< the triangle of BT.709
-constexpr uint32_t GAMUT_P3 = 0xFFFFE040; //!< the triangle of P3-D65
-constexpr uint32_t GAMUT_2020 = 0xFF40E0FF; //!< the triangle of BT.2020
-constexpr uint32_t AVERAGE = 0xFFFFFFFF; //!< the output's average over time (its peak: LUMA)
-constexpr uint32_t IN_PEAK = 0xC0A0A0A0; //!< the input's peak over time
-constexpr uint32_t IN_AVERAGE = 0xC0606060; //!< the input's average over time
-
 inline uint32_t Argb(double a, double r, double g, double b)
 {
   const auto c = [](double v) { return static_cast<uint32_t>(std::clamp(v, 0.0, 1.0) * 255.0 + 0.5); };
   return c(a) << 24 | c(r) << 16 | c(g) << 8 | c(b);
-}
-
-inline void Line(Image& img, int x0, int y0, int x1, int y1, uint32_t color)
-{
-  const int dx = std::abs(x1 - x0);
-  const int dy = -std::abs(y1 - y0);
-  const int sx = x0 < x1 ? 1 : -1;
-  const int sy = y0 < y1 ? 1 : -1;
-  int err = dx + dy;
-  while (true)
-  {
-    img.Put(x0, y0, color);
-    if (x0 == x1 && y0 == y1)
-      break;
-    const int e2 = 2 * err;
-    if (e2 >= dy)
-    {
-      err += dy;
-      x0 += sx;
-    }
-    if (e2 <= dx)
-    {
-      err += dx;
-      y0 += sy;
-    }
-  }
-}
-
-//! Digits and a point, 5 x 7 (the rows from the top, the bits from the left)
-inline const uint8_t* Glyph(char c)
-{
-  static const uint8_t DIGITS[10][7] = {
-      {0x0E, 0x11, 0x13, 0x15, 0x19, 0x11, 0x0E}, {0x04, 0x0C, 0x04, 0x04, 0x04, 0x04, 0x0E},
-      {0x0E, 0x11, 0x01, 0x02, 0x04, 0x08, 0x1F}, {0x1F, 0x02, 0x04, 0x02, 0x01, 0x11, 0x0E},
-      {0x02, 0x06, 0x0A, 0x12, 0x1F, 0x02, 0x02}, {0x1F, 0x10, 0x1E, 0x01, 0x01, 0x11, 0x0E},
-      {0x06, 0x08, 0x10, 0x1E, 0x11, 0x11, 0x0E}, {0x1F, 0x01, 0x02, 0x04, 0x08, 0x08, 0x08},
-      {0x0E, 0x11, 0x11, 0x0E, 0x11, 0x11, 0x0E}, {0x0E, 0x11, 0x11, 0x0F, 0x01, 0x02, 0x0C}};
-  static const uint8_t POINT[7] = {0, 0, 0, 0, 0, 0x0C, 0x0C};
-  if (c >= '0' && c <= '9')
-    return DIGITS[c - '0'];
-  if (c == '.')
-    return POINT;
-  return nullptr;
-}
-
-//! A number at (x, y) (its top left), each dot scale x scale pixels
-inline void Text(Image& img, int x, int y, const std::string& text, uint32_t color, int scale = 1)
-{
-  for (char c : text)
-  {
-    const uint8_t* g = Glyph(c);
-    if (g)
-      for (int row = 0; row < 7; ++row)
-        for (int col = 0; col < 5; ++col)
-          if (g[row] & (0x10 >> col))
-            for (int dy = 0; dy < scale; ++dy)
-              for (int dx = 0; dx < scale; ++dx)
-                img.Put(x + col * scale + dx, y + row * scale + dy, color);
-    x += 6 * scale;
-  }
-}
-
-inline int TextWidth(const std::string& text, int scale = 1)
-{
-  return static_cast<int>(text.size()) * 6 * scale - scale;
 }
 } // namespace DRAW
 
@@ -962,127 +891,12 @@ inline std::vector<Mark> MarksOf(const Signal& s)
   return marks;
 }
 
-/*!
- * \brief A histogram into rows top to top + height of an image: the brightest channel filled, the
- *        luminance as a line, the scale of the signal across (256 columns of 4 codes), counts on a
- *        logarithmic height, the peak and the limit as lines
- */
-inline void DrawHistogram(Image& img,
-                          int top,
-                          int height,
-                          const uint32_t* acc,
-                          const Signal& s,
-                          int peakCode,
-                          int limitCode)
-{
-  constexpr int BINS = 256;
-  std::array<double, BINS> fill{};
-  std::array<double, BINS> luma{};
-  double most = 1.0;
-  for (int b = 0; b < BINS; ++b)
-  {
-    for (int c = b * 4; c < b * 4 + 4; ++c)
-    {
-      fill[b] += acc[OFF_HIST_MAX + c];
-      luma[b] += acc[OFF_HIST_Y + c];
-    }
-    most = std::max({most, fill[b], luma[b]});
-  }
-  const double scale = std::log1p(most);
-  const auto xOf = [&](double code) { return static_cast<int>(code * img.width / 1024.0); };
-  const auto hOf = [&](double n) { return static_cast<int>(std::log1p(n) / scale * (height - 2)); };
-  for (const Mark& m : MarksOf(s))
-  {
-    const int x = xOf(m.code);
-    for (int y = top; y < top + height; y += 2)
-      img.Put(x, y, DRAW::GRID);
-    DRAW::Text(img, std::min(x + 2, img.width - DRAW::TextWidth(m.text)), top + 1, m.text, DRAW::LABEL);
-  }
-  int lastY = -1;
-  for (int x = 0; x < img.width; ++x)
-  {
-    const int b = std::min(BINS - 1, x * BINS / img.width);
-    const int h = hOf(fill[b]);
-    for (int y = 0; y < h; ++y)
-      img.Put(x, top + height - 1 - y, DRAW::FILL);
-    const int ly = top + height - 1 - hOf(luma[b]);
-    if (luma[b] > 0)
-      DRAW::Line(img, x, lastY >= 0 ? lastY : ly, x, ly, DRAW::LUMA);
-    lastY = luma[b] > 0 ? ly : -1;
-  }
-  if (limitCode >= 0 && limitCode < 1023)
-    DRAW::Line(img, xOf(limitCode + 0.5), top, xOf(limitCode + 0.5), top + height - 1, DRAW::LIMIT);
-  if (peakCode >= 0)
-    DRAW::Line(img, xOf(peakCode + 0.5), top, xOf(peakCode + 0.5), top + height - 1, DRAW::PEAK);
-}
-
 enum class WaveMode
 {
   LUMA,
   RGB,
   PARADE
 };
-
-/*!
- * \brief The waveform: a column of the picture across, its codes up; the brightness of a dot by
- *        how many of the column's samples are there
- * \param samplesPerColumn the samples of a waveform column (density x rows)
- */
-inline void DrawWaveform(Image& img, const uint32_t* acc, WaveMode mode, int samplesPerColumn, const Signal& s)
-{
-  const double gain = 96.0 / std::max(samplesPerColumn, 1);
-  const auto level = [&](int plane, int column, int lev)
-  {
-    const uint32_t n = acc[OFF_WAVE + (static_cast<uint32_t>(plane) * WAVE_COLUMNS + column) * WAVE_LEVELS + lev];
-    return n ? 1.0 - std::exp(-gain * n) : 0.0;
-  };
-  for (int y = 0; y < img.height; ++y)
-  {
-    const int lev = std::clamp((img.height - 1 - y) * WAVE_LEVELS / img.height, 0, WAVE_LEVELS - 1);
-    for (int x = 0; x < img.width; ++x)
-    {
-      double r = 0.0, g = 0.0, b = 0.0;
-      if (mode == WaveMode::PARADE)
-      {
-        const int third = img.width / 3;
-        const int part = std::min(2, x / std::max(third, 1));
-        const int column = std::clamp((x - part * third) * WAVE_COLUMNS / std::max(third, 1), 0, WAVE_COLUMNS - 1);
-        const double v = level(1 + part, column, lev);
-        (part == 0 ? r : part == 1 ? g : b) = v;
-        if (part > 0 && x == part * third)
-          r = g = b = 0.35;
-      }
-      else
-      {
-        const int column = std::clamp(x * WAVE_COLUMNS / img.width, 0, WAVE_COLUMNS - 1);
-        if (mode == WaveMode::LUMA)
-        {
-          const double v = level(0, column, lev);
-          r = 0.85 * v;
-          g = v;
-          b = 0.85 * v;
-        }
-        else
-        {
-          r = level(1, column, lev);
-          g = level(2, column, lev);
-          b = level(3, column, lev);
-        }
-      }
-      const double a = std::max({r, g, b});
-      if (a > 0.0)
-        img.Put(x, y, DRAW::Argb(std::min(1.0, 0.25 + a), r / a, g / a, b / a));
-    }
-  }
-  for (const Mark& m : MarksOf(s))
-  {
-    const int y = img.height - 1 - (m.code >> 2) * img.height / WAVE_LEVELS;
-    for (int x = 0; x < img.width; x += 3)
-      if (!(img.Get(x, y) >> 24))
-        img.Put(x, y, DRAW::GRID);
-    DRAW::Text(img, 2, std::clamp(y - 8, 0, img.height - 7), m.text, DRAW::LABEL);
-  }
-}
 
 //! The spectral locus of the CIE 1931 2-degree observer, 380 to 700 nm (x, y)
 inline const std::vector<std::array<double, 2>>& Locus()
@@ -1101,138 +915,12 @@ inline const std::vector<std::array<double, 2>>& Locus()
 }
 
 /*!
- * \brief The chromaticity chart: the locus, the triangles of BT.709 (white), P3-D65 (yellow) and
- *        BT.2020 (cyan), D65, and the cells the samples fell in: those of the output in their own
- *        colour, those of the input alone in grey
- * \param input the input's counters, or nullptr
- */
-inline void DrawChromaticity(Image& img, const uint32_t* output, const uint32_t* input)
-{
-  const auto px = [&](double x) { return static_cast<int>(x / CIE_X_SPAN * img.width); };
-  const auto py = [&](double y) { return img.height - 1 - static_cast<int>(y / CIE_Y_SPAN * img.height); };
-  Mat3 toRgb{};
-  Invert(RgbToXyz(Primaries::BT709), toRgb);
-  double most = 1.0;
-  for (int i = 0; i < CIE_BINS * CIE_BINS; ++i)
-    most = std::max({most, static_cast<double>(output[OFF_CIE + i]),
-                     input ? static_cast<double>(input[OFF_CIE + i]) : 0.0});
-  const double scale = std::log1p(most);
-  for (int y = 0; y < img.height; ++y)
-  {
-    const int by = std::clamp((img.height - 1 - y) * CIE_BINS / img.height, 0, CIE_BINS - 1);
-    for (int x = 0; x < img.width; ++x)
-    {
-      const int bx = std::clamp(x * CIE_BINS / img.width, 0, CIE_BINS - 1);
-      const uint32_t n = output[OFF_CIE + by * CIE_BINS + bx];
-      if (n)
-      {
-        const double cx = (bx + 0.5) * CIE_X_SPAN / CIE_BINS;
-        const double cy = (by + 0.5) * CIE_Y_SPAN / CIE_BINS;
-        const double X = cx / cy;
-        const double Z = (1.0 - cx - cy) / cy;
-        double r = std::max(0.0, toRgb[0] * X + toRgb[1] + toRgb[2] * Z);
-        double g = std::max(0.0, toRgb[3] * X + toRgb[4] + toRgb[5] * Z);
-        double b = std::max(0.0, toRgb[6] * X + toRgb[7] + toRgb[8] * Z);
-        const double top = std::max({r, g, b, 1e-6});
-        const double v = 0.35 + 0.65 * std::log1p(n) / scale;
-        img.Put(x, y, DRAW::Argb(1.0, std::pow(r / top, 1 / 2.2) * v, std::pow(g / top, 1 / 2.2) * v,
-                                 std::pow(b / top, 1 / 2.2) * v));
-      }
-      else if (input && input[OFF_CIE + by * CIE_BINS + bx])
-        img.Put(x, y, DRAW::INPUT);
-    }
-  }
-  const auto& locus = Locus();
-  for (size_t i = 0; i + 1 < locus.size(); ++i)
-    DRAW::Line(img, px(locus[i][0]), py(locus[i][1]), px(locus[i + 1][0]), py(locus[i + 1][1]), 0xB0FFFFFF);
-  DRAW::Line(img, px(locus.front()[0]), py(locus.front()[1]), px(locus.back()[0]), py(locus.back()[1]), 0x80FFFFFF);
-  const std::array<std::pair<Primaries, uint32_t>, 3> gamuts = {
-      std::make_pair(Primaries::BT709, DRAW::GAMUT_709), std::make_pair(Primaries::P3D65, DRAW::GAMUT_P3),
-      std::make_pair(Primaries::BT2020, DRAW::GAMUT_2020)};
-  for (const auto& [p, color] : gamuts)
-  {
-    const auto c = ChromaticitiesOf(p);
-    for (int i = 0; i < 3; ++i)
-    {
-      const int j = (i + 1) % 3;
-      DRAW::Line(img, px(c[2 * i]), py(c[2 * i + 1]), px(c[2 * j]), py(c[2 * j + 1]), color);
-    }
-  }
-  const int wx = px(0.3127), wy = py(0.3290);
-  DRAW::Line(img, wx - 3, wy, wx + 3, wy, 0xFFFFFFFF);
-  DRAW::Line(img, wx, wy - 3, wx, wy + 3, 0xFFFFFFFF);
-}
-
-/*!
- * \brief The history: the output's peak (yellow) and average (white), the input's (grey) where
- *        measured, the newest on the right; up, the scale of PQ in cd/m2 where any of it is HDR,
- *        else IRE
- */
-inline void DrawHistory(Image& img,
-                        const History& h,
-                        bool hdr,
-                        double sdrWhite,
-                        double sdrGamma = 2.4)
-{
-  Signal axis;
-  axis.transfer = hdr ? Transfer::PQ : Transfer::SDR;
-  axis.sdrWhite = sdrWhite;
-  axis.sdrGamma = sdrGamma;
-  const auto yOfNorm = [&](double v)
-  { return std::clamp(img.height - 1 - static_cast<int>(v * (img.height - 1)), 0, img.height - 1); };
-  const auto yOf = [&](double nits)
-  { return yOfNorm(NormOfLinear(axis, LinearOfNits(axis, std::max(nits, 0.0)))); };
-  for (const Mark& m : MarksOf(axis))
-  {
-    const int y = yOfNorm(NormOfCode(axis, m.code));
-    for (int x = 0; x < img.width; x += 3)
-      img.Put(x, y, DRAW::GRID);
-    DRAW::Text(img, 2, std::clamp(y - 8, 0, img.height - 7), m.text, DRAW::LABEL);
-  }
-  const int n = h.Count();
-  if (n < 1)
-    return;
-  const auto xOf = [&](int i) { return img.width - 1 - (n - 1 - i) * img.width / HISTORY; };
-  // Tick at a change of video second. The horizontal spacing is by measurement, not wall
-  // time. At a reduced sampling rate an unobserved second has no tick or invented values.
-  for (int i = 1; i < n; ++i)
-  {
-    const double before = h.At(i - 1).second;
-    const double now = h.At(i).second;
-    if (before >= 0.0 && now >= 0.0 && before != now)
-      DRAW::Line(img, xOf(i), 0, xOf(i), 3, DRAW::LABEL);
-  }
-  const auto plot = [&](float HistoryPoint::*value, uint32_t color)
-  {
-    int lastX = -1, lastY = -1;
-    for (int i = 0; i < n; ++i)
-    {
-      const float v = h.At(i).*value;
-      if (v < 0.0f)
-      {
-        lastX = -1;
-        continue;
-      }
-      const int x = xOf(i), y = yOf(v);
-      if (lastX >= 0)
-        DRAW::Line(img, lastX, lastY, x, y, color);
-      else
-        img.Put(x, y, color);
-      lastX = x;
-      lastY = y;
-    }
-  };
-  plot(&HistoryPoint::inAverage, DRAW::IN_AVERAGE);
-  plot(&HistoryPoint::inPeak, DRAW::IN_PEAK);
-  plot(&HistoryPoint::outAverage, DRAW::AVERAGE);
-  plot(&HistoryPoint::outPeak, DRAW::LUMA);
-}
-
-/*!
  * \brief The cells of the picture where something is at its limit: mark(column, row, whether it is that of the
- *        highlights, or else black) for each one with at least 2 % of its samples there
+ *        highlights, or else black) for each one with enough of its samples there. The same for the marks over the video
+ *        and for who looks from elsewhere
  * \return whether there is any
  */
+constexpr double MARKED = 0.125; //!< how much of a cell is at a limit, for it to be marked: with less it would seem much more
 template<class Mark>
 bool ForClipped(const uint32_t* acc, const Params& p, Mark&& mark)
 {
@@ -1242,32 +930,20 @@ bool ForClipped(const uint32_t* acc, const Params& p, Mark&& mark)
   bool any = false;
   for (int r = 0; r < CLIP_ROWS; ++r)
   {
-    const double samples = static_cast<double>(rows[r]) * 2 * p.density;
-    if (samples <= 0.0)
+    const double least = MARKED * rows[r] * 2 * p.density;
+    if (least <= 0.0)
       continue;
     for (int c = 0; c < CLIP_COLUMNS; ++c)
     {
-      const uint32_t high = acc[OFF_CLIP_HIGH + r * CLIP_COLUMNS + c];
-      const uint32_t low = acc[OFF_CLIP_LOW + r * CLIP_COLUMNS + c];
-      if (high >= 0.02 * samples || low >= 0.02 * samples)
+      const bool high = acc[OFF_CLIP_HIGH + r * CLIP_COLUMNS + c] >= least;
+      if (high || acc[OFF_CLIP_LOW + r * CLIP_COLUMNS + c] >= least)
       {
-        mark(c, r, high >= 0.02 * samples);
+        mark(c, r, high);
         any = true;
       }
     }
   }
   return any;
-}
-
-/*!
- * \brief The clip marks, a pixel a cell (CLIP_COLUMNS x CLIP_ROWS), drawn stretched over the video:
- *        red at the limit of the highlights, blue at black; clear elsewhere
- * \return whether any cell is marked
- */
-inline bool DrawClipMarks(Image& img, const uint32_t* acc, const Params& p)
-{
-  img.Reset(CLIP_COLUMNS, CLIP_ROWS, 0);
-  return ForClipped(acc, p, [&img](int c, int r, bool high) { img.Put(c, r, high ? 0x90FF2020 : 0x902060FF); });
 }
 
 /*!

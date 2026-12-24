@@ -70,7 +70,10 @@ struct Context
   double seconds = -1.0;
   Signal output;
   Signal input;
+  unsigned int video = 0;
   double limitNits = 0.0;
+  int triangle = -1;
+  double masteringNits = 0.0;
   bool displayMaps = false;
   bool lowLatency = false;
   bool dolbyVisionMapped = false;
@@ -108,7 +111,6 @@ public:
       return;
     m_stop = false;
     m_late = false;
-    m_history.Clear();
     m_last.reset();
     m_thread = std::thread([this] { Run(); });
   }
@@ -145,6 +147,23 @@ public:
       m_redraw = true;
     }
     m_wake.notify_all();
+  }
+  void Show(const Want& want)
+  {
+    {
+      std::unique_lock lock(m_mutex);
+      if (want == m_want)
+        return;
+      m_want = want;
+      m_redraw = true;
+    }
+    m_wake.notify_all();
+  }
+  std::vector<FilmSecond> FilmSeen(int from)
+  {
+    std::unique_lock lock(m_mutex);
+    const auto& all = m_film.Seconds();
+    return {std::ranges::lower_bound(all, from, {}, &FilmSecond::at), all.end()};
   }
   //! A state without a pass (nothing to read, no compute)
   void Say(State state, const std::string& why)
@@ -214,7 +233,6 @@ public:
     picture = m_picture;
     return true;
   }
-  std::atomic<WaveMode> m_mode{WaveMode::LUMA};
   std::atomic<unsigned> m_for{0}; //!< who looks (Holder): what is made is only what one of them needs
 
 private:
@@ -236,9 +254,10 @@ private:
       }
       if (epoch != lastEpoch)
       {
-        // Only the worker touches the raw counters and history while running.
+        // Only the worker touches the raw counters and what it made of them while running.
         m_last.reset();
-        m_history.Clear();
+        m_scale.Clear();
+        m_verdict.Clear();
         lastEpoch = epoch;
       }
       if (pass)
@@ -251,51 +270,12 @@ private:
     }
   }
 
+  //! What a pass says, once: another view, or another size of it, only draws it again
   void Add(const std::pair<Pass, Context>& item)
   {
-    // Read each histogram once. A change of waveform only redraws these readings.
     const auto& [p, c] = item;
-    m_outStats = StatsOf(p.outputCounts.data(), c.output);
-    m_inStats = p.hasInput ? StatsOf(p.inputCounts.data(), c.input) : Stats{};
-    m_compareStats = p.hasCompare && c.compare == Compare::MEASURED
-                         ? StatsOf(p.compareCounts.data(), c.compareSignal)
-                         : Stats{};
-    if (!m_outStats.valid)
-      return;
-    bool replace = false;
-    if (m_last)
-    {
-      const Context& old = m_last->second;
-      const bool hadInput = m_last->first.hasInput;
-      // Never join different signals or read an old peak against a different axis. A missing
-      // input on the same scale leaves a gap in its trace, not a zero or a repeated reading.
-      if (old.output != c.output || old.displayMaps != c.displayMaps || old.lowLatency != c.lowLatency ||
-          (hadInput && p.hasInput && (old.input != c.input || old.inputComposed != c.inputComposed)) ||
-          (!c.output.Hdr() && (hadInput && old.input.Hdr()) != (p.hasInput && c.input.Hdr())))
-        m_history.Clear();
-      else
-        replace = c.serial != 0 && c.serial == old.serial && !old.clippingPending;
-    }
-    // (bars seen and not yet sure: the averages have them in)
-    if (c.clippingPending)
-      return;
-    HistoryPoint point;
-    point.outPeak = static_cast<float>(m_outStats.peakNits);
-    point.outAverage = static_cast<float>(m_outStats.averageNits);
-    if (p.hasInput && m_inStats.valid)
-    {
-      point.inPeak = static_cast<float>(m_inStats.peakNits);
-      point.inAverage = static_cast<float>(m_inStats.averageNits);
-    }
-    if (std::isfinite(c.seconds) && c.seconds >= 0.0)
-      point.second = std::floor(c.seconds);
-    m_history.Add(point, replace);
-  }
-
-  void Draw(const std::pair<Pass, Context>& item, uint64_t epoch)
-  {
-    const Pass& p = item.first;
-    const Context& c = item.second;
+    const uint32_t* out = p.outputCounts.data();
+    const uint32_t* in = p.hasInput ? p.inputCounts.data() : nullptr;
     Shown s;
     s.state = State::MEASURED;
     s.output = c.output;
@@ -306,17 +286,19 @@ private:
     s.dolbyVisionMapped = c.dolbyVisionMapped;
     s.inputComposed = p.hasInput && c.inputComposed;
     s.limitNits = c.limitNits;
-    s.outStats = m_outStats;
-    s.inStats = m_inStats;
+    s.triangle = c.triangle;
+    s.masteringNits = c.masteringNits;
+    // Read each histogram once.
+    s.outStats = StatsOf(out, c.output);
+    s.inStats = in ? StatsOf(in, c.input) : Stats{};
     // (a comparison drawn aside counts only where it came back with the pass)
     s.compare = c.compare == Compare::MEASURED && !p.hasCompare ? Compare::NONE : c.compare;
     if (s.compare == Compare::MEASURED)
     {
       s.compareSignal = c.compareSignal;
-      s.compareStats = m_compareStats;
+      s.compareStats = StatsOf(p.compareCounts.data(), c.compareSignal);
       s.compareSceneKept = c.compareSceneKept;
     }
-    s.mode = m_mode;
     s.gpuMs = p.gpuUs >= 0.0 ? p.gpuUs / 1000.0 : -1.0;
     s.cpuMs = p.cpuUs / 1000.0;
     s.intervalMs = c.intervalMs;
@@ -331,34 +313,165 @@ private:
     s.videoX2 = c.x2;
     s.videoY2 = c.y2;
     s.place = c.place;
+    // Never join different signals. A picture that is held is measured again, and is the same one.
+    const Context* old = m_last ? &m_last->second : nullptr;
+    const bool same = old && old->output == c.output && old->displayMaps == c.displayMaps &&
+                      old->lowLatency == c.lowLatency && old->input == c.input && m_last->first.hasInput == p.hasInput;
+    const bool held = same && c.serial != 0 && c.serial == old->serial && !old->clippingPending;
+    if (!same)
+    {
+      m_scale.Clear();
+      m_verdict.Clear();
+    }
+    // (another film starts with nothing seen, though its own first pictures are not kept yet)
+    if (c.video != m_filmOf)
+    {
+      std::unique_lock lock(m_mutex);
+      m_film.Clear();
+      m_filmOf = c.video;
+    }
+    if (s.outStats.valid)
+    {
+      const double most = std::max(s.outStats.peakNits, s.inStats.valid ? s.inStats.peakNits : 0.0);
+      if (!held)
+        m_seconds += c.intervalMs / 1000.0;
+      s.scale.percent = !c.output.Hdr() && (!in || !c.input.Hdr());
+      s.scale.topNits = m_scale.Take(most, c.limitNits, m_seconds);
+      // the light that each light of the film has become. The display maps native Dolby Vision itself: what goes to it
+      // is the film, and what it makes of it nobody here sees
+      if (in && s.inStats.valid)
+      {
+        m_curve = CurveNumbers(in, c.input, out, c.output);
+        s.lines = LinesOf(m_curve, in, c.input, c.output, s.scale);
+        Verdict now = VerdictOf(m_curve);
+        if (s.scale.percent)
+          now.from = s.scale.At(s.scale.Of(c.input, now.from));
+        if (now.told == Told::SAME && c.input.Hdr() == c.output.Hdr())
+          Settle(s.inStats, s.outStats);
+        // (HDR10 as it comes: what the display does with what it cannot show is its own)
+        if (now.told == Told::SAME && c.output.Hdr() && c.limitNits > 0.0 && s.outStats.peakNits > 1.05 * c.limitNits)
+          now = {Told::BEYOND, c.limitNits};
+        s.verdict = m_verdict.Take(now);
+      }
+      else
+        m_curve.clear();
+      const bool film = in && s.inStats.valid;
+      s.shares = SharesOf(film ? in : out, film ? c.input : c.output, c.masteringNits);
+      constexpr std::array<Primaries, 3> GAMUTS{Primaries::BT709, Primaries::P3D65, Primaries::BT2020};
+      for (size_t i = 0; i < GAMUTS.size(); ++i)
+      {
+        s.outInside[i] = InsidePercent(out, GAMUTS[i]);
+        if (film)
+          s.inInside[i] = InsidePercent(in, GAMUTS[i]);
+      }
+      m_detail = c.clippingPending ? Detail{} : DetailOf(out, p.output, film ? in : nullptr, c.input);
+      if (m_detail.compared)
+        s.lostPercent = m_detail.lostPercent;
+      s.anyMarks = m_detail.any;
+      // (bars seen and not yet sure: the averages have them in)
+      if (!c.clippingPending && !held)
+      {
+        HistoryPoint point;
+        point.outPeak = static_cast<float>(s.outStats.peakNits);
+        point.outAverage = static_cast<float>(AverageOf(c.output, s.outStats));
+        if (film)
+        {
+          point.inPeak = static_cast<float>(s.inStats.peakNits);
+          point.inAverage = static_cast<float>(AverageOf(c.input, s.inStats));
+        }
+        point.second = c.seconds;
+        std::unique_lock lock(m_mutex);
+        // (in percent, where nothing of it is in HDR: the past stays where it was drawn)
+        if (s.scale.percent && !m_filmOut.Hdr() && m_filmOut != c.output)
+          m_film.Rescale(m_filmOut, c.output);
+        m_filmOut = c.output;
+        m_film.Add(point);
+      }
+    }
+    if (!m_film.Seconds().empty())
+    {
+      s.filmPeak = m_film.Peak(true) > 0.0 ? m_film.Peak(true) : -1.0;
+      s.filmAverage = m_film.Average(true, c.input);
+      s.shownPeak = m_film.Peak(false);
+      s.shownAverage = m_film.Average(false, c.output);
+      s.seenSeconds = static_cast<int>(m_film.Seconds().size());
+      s.lastSecond = m_film.Seconds().back().at;
+    }
+    s.filmScale.percent = s.scale.percent;
+    s.filmScale.topNits = AutoScale::StepFor(std::max(s.filmPeak, s.shownPeak), c.limitNits);
+    m_made = std::move(s);
+  }
+
+  void Draw(const std::pair<Pass, Context>& item, uint64_t epoch)
+  {
+    const Pass& p = item.first;
+    const Context& c = item.second;
     if (m_for & AFAR)
-      TellAfar(p, s, c.seconds, epoch);
+      TellAfar(p, m_made, c.seconds, epoch);
     if (!(m_for & DIALOG))
       return;
-    const int limitCode = c.output.transfer == Transfer::PQ && c.limitNits > 0.0
-                              ? CodeOfNits(c.output, c.limitNits)
-                              : CodeOfNorm(c.output, 1.0);
-    // (the sizes of the places that the dialog shows them in, DialogHadesScopes.xml: drawn a pixel a
-    // pixel at 1080p)
-    s.histogram.Reset(HISTOGRAM_WIDTH, HISTOGRAM_HEIGHT);
-    if (p.hasInput)
+    Shown s = m_made;
+    Want want;
     {
-      const int half = (HISTOGRAM_HEIGHT - 8) / 2;
-      DrawHistogram(s.histogram, 0, half, p.inputCounts.data(), c.input, s.inStats.maxCode, -1);
-      DrawHistogram(s.histogram, HISTOGRAM_HEIGHT - half, half, p.outputCounts.data(), c.output,
-                    s.outStats.maxCode, limitCode);
+      std::unique_lock lock(m_mutex);
+      want = m_want;
     }
-    else
-      DrawHistogram(s.histogram, 0, HISTOGRAM_HEIGHT, p.outputCounts.data(), c.output,
-                    s.outStats.maxCode, limitCode);
-    s.waveform.Reset(WAVEFORM_WIDTH, WAVEFORM_HEIGHT);
-    DrawWaveform(s.waveform, p.outputCounts.data(), s.mode, p.output.density * p.output.height, c.output);
-    s.chart.Reset(CHART_WIDTH, CHART_HEIGHT);
-    DrawChromaticity(s.chart, p.outputCounts.data(), p.hasInput ? p.inputCounts.data() : nullptr);
-    s.history.Reset(HISTORY_WIDTH, HISTORY_HEIGHT);
-    DrawHistory(s.history, m_history, c.output.Hdr() || (p.hasInput && c.input.Hdr()),
-                c.output.sdrWhite, c.output.sdrGamma);
-    s.anyMarks = !s.clippingPending && DrawClipMarks(s.marks, p.outputCounts.data(), p.output);
+    if (want.fixedScale)
+    {
+      s.scale.topNits = s.filmScale.topNits = AutoScale::STEPS.back();
+      if (p.hasInput && !m_curve.empty())
+        s.lines = LinesOf(m_curve, p.inputCounts.data(), c.input, c.output, s.scale);
+    }
+    const uint32_t* out = p.outputCounts.data();
+    const uint32_t* in = p.hasInput && s.inStats.valid ? p.inputCounts.data() : nullptr;
+    auto made = std::make_shared<Drawn>();
+    if (s.outStats.valid)
+    {
+      if (const auto [w, h] = want.Of(Graph::LIGHT); w > 0 && h > 0)
+      {
+        const int up = std::max(1, static_cast<int>(std::lround(h * LIGHT_SIDE))), gap = std::max(1, h - 2 * up);
+        if (in)
+        {
+          made->film.Reset(w, up);
+          DrawShape(made->film, ShapeOf(in, c.input, s.scale, w), true, 0.8);
+          made->moved.Reset(w, gap);
+          made->stay.Reset(w, 1);
+          DrawLines(made->moved, made->stay, s.lines, want.wide);
+        }
+        else if (s.displayMaps && !s.lowLatency)
+        {
+          // what goes to a display that maps it is the film
+          made->film.Reset(w, up);
+          DrawShape(made->film, ShapeOf(out, c.output, s.scale, w), true, 0.8);
+        }
+        if (in || !s.displayMaps || s.lowLatency)
+        {
+          made->display.Reset(w, up);
+          const double reach = ReachOf(c.output, c.limitNits, s.scale);
+          DrawShape(made->display, ShapeOf(out, c.output, s.scale, w), false, 1.0, reach > 0.0 ? s.scale.Of(c.output, reach) : 1.0);
+        }
+      }
+      made->mode = want.mode;
+      if (const auto [w, h] = want.Of(Graph::WAVE); w > 0 && h > 0)
+        DrawWave(made->wave, out, c.output, s.scale, want.mode, h);
+      if (want.Of(Graph::COLOURS).first > 0)
+        DrawCells(made->cells, out, in);
+      if (const auto [w, h] = want.Of(Graph::FILM); w > 0 && h > 0)
+      {
+        if (s.filmPeak >= 0.0)
+          made->filmPeak.Reset(w, h);
+        made->displayPeak.Reset(w, h);
+        made->average.Reset(w, h);
+        DrawFilm(made->filmPeak, made->displayPeak, made->average, m_film.Seconds(), c.input, c.output, s.filmScale,
+                 std::max(want.length, s.lastSecond + 1.0));
+      }
+      if (const auto [w, h] = want.Of(Graph::MARKS); w > 0 && h > 0 && m_detail.any)
+      {
+        made->marks.Reset(w, h);
+        DrawMarks(made->marks, m_detail, 6);
+      }
+    }
+    s.drawn = std::move(made);
     std::unique_lock lock(m_mutex);
     if (m_stop || epoch != m_epoch)
       return;
@@ -379,11 +492,9 @@ private:
     if (p.hasInput)
     {
       afar.numbers.histogramIn = HistogramNumbers(p.inputCounts.data());
-      afar.numbers.curve = CurveNumbers(p.inputCounts.data(), s.input, out, s.output);
+      afar.numbers.curve = m_curve;
     }
     afar.numbers.chart = ChartNumbers(out);
-    for (int i = 0; i < m_history.Count(); ++i)
-      afar.history.push_back(m_history.At(i));
     std::vector<uint8_t> clipped;
     if (!p.small[0].pixels.empty() && !s.clippingPending && (!s.displayMaps || s.lowLatency))
       clipped = ClipNumbers(out, p.output);
@@ -410,8 +521,17 @@ private:
   bool m_late = false; //!< Late()
   std::unique_ptr<std::pair<Pass, Context>> m_queue;
   std::unique_ptr<std::pair<Pass, Context>> m_last; //!< (the drawing thread's own)
-  Stats m_outStats, m_inStats, m_compareStats; //!< only the worker reads these, with m_last
-  History m_history;
+  // only the worker's: what was made of m_last
+  Shown m_made;
+  std::vector<std::array<float, 2>> m_curve;
+  Detail m_detail;
+  AutoScale m_scale;
+  SteadyVerdict m_verdict;
+  double m_seconds = 0.0; //!< measured, of a picture that moves: the clock of m_scale
+  FilmLight m_film; //!< written with m_mutex, by the worker alone. It outlives a window that closes
+  unsigned int m_filmOf = 0; //!< the video of m_film
+  Signal m_filmOut; //!< the output of its last second
+  Want m_want;
   Shown m_shown;
   Afar m_afar;
   AfarPicture m_picture;
@@ -674,6 +794,20 @@ Signal OutputSignal(CWinSystemBase& ws, double& limitNits)
   return s;
 }
 
+//! Which colours the display has, where it says: a TV with Dolby Vision declares its primaries for who maps to it
+int DisplayTriangle([[maybe_unused]] const CWinSystemBase& ws)
+{
+#ifdef HAVE_DVBRIDGE
+  if (const auto* gbm = dynamic_cast<const KODI::WINDOWING::GBM::CWinSystemGbm*>(&ws))
+    if (const auto info = gbm->DeclaredDisplay())
+    {
+      const auto& dv = info->GetDolbyVideoBlock();
+      return dv.valid ? TriangleOf({dv.redX, dv.redY, dv.greenX, dv.greenY, dv.blueX, dv.blueY}) : -1;
+    }
+#endif
+  return -1;
+}
+
 void Log(Service& s, const char* when)
 {
   const Cadence& c = s.cadence;
@@ -690,7 +824,7 @@ void Log(Service& s, const char* when)
 }
 } // namespace
 
-static void OpenFor(Holder who, WaveMode mode)
+static void OpenFor(Holder who)
 {
   Service& s = Get();
   if (s.drawer.m_for & who)
@@ -699,8 +833,6 @@ static void OpenFor(Holder who, WaveMode mode)
   if (s.open)
   {
     // (somebody has it open already: what was measured last is made for this one too)
-    if (who == DIALOG)
-      s.drawer.m_mode = mode;
     s.drawer.Redraw();
     return;
   }
@@ -712,7 +844,6 @@ static void OpenFor(Holder who, WaveMode mode)
   s.gpuSum = s.cpuSum = 0.0;
   s.timed = s.back = 0;
   EndFrame(s);
-  s.drawer.m_mode = mode;
   s.drawer.Start();
   s.open = true;
   g_active = true;
@@ -735,9 +866,9 @@ static void CloseFor(Holder who)
     LetGo(s);
 }
 
-void Open(WaveMode mode)
+void Open()
 {
-  OpenFor(DIALOG, mode);
+  OpenFor(DIALOG);
 }
 
 void Close()
@@ -747,7 +878,7 @@ void Close()
 
 void OpenAfar()
 {
-  OpenFor(AFAR, WaveMode::LUMA);
+  OpenFor(AFAR);
 }
 
 void CloseAfar()
@@ -791,16 +922,14 @@ bool TakePicture(AfarPicture& picture, uint64_t generation)
   return Get().drawer.TakePicture(picture, generation);
 }
 
-void SetMode(WaveMode mode)
+std::vector<FilmSecond> FilmSeen(int from)
 {
-  Service& s = Get();
-  s.drawer.m_mode = mode;
-  s.drawer.Redraw();
+  return Get().drawer.FilmSeen(from);
 }
 
-WaveMode Mode()
+void Show(const Want& want)
 {
-  return Get().drawer.m_mode;
+  Get().drawer.Show(want);
 }
 
 bool Take(Shown& shown, uint64_t generation)
@@ -935,8 +1064,11 @@ void TapOutput(CBaseRenderer& renderer, uint64_t serial, uint64_t boundary, doub
   }
   Context c;
   c.serial = serial;
+  c.video = video;
   c.seconds = seconds;
+  c.masteringNits = renderer.MasteringPeak();
   c.output = OutputSignal(*ws, c.limitNits);
+  c.triangle = DisplayTriangle(*ws);
   c.displayMaps = ws->HasCaptureFramebuffer();
   const int density = std::min(s.cadence.Density(), MaxDensityFor(x1 - x0));
   Params params = ParamsOf(c.output, density, RowsFor(density, x1 - x0, y1 - y0), c.limitNits);
@@ -999,6 +1131,10 @@ void TapOutput(CBaseRenderer& renderer, uint64_t serial, uint64_t boundary, doub
 #ifdef HAVE_DVBRIDGE
   const auto& components = CServiceBroker::GetAppComponents();
   const auto player = components.GetComponent<CApplicationPlayer>();
+  // (the time that the person sees, where that of the stream starts elsewhere)
+  if (player)
+    if (const double now = static_cast<double>(player->GetTime()) / 1000.0; !(std::abs(now - c.seconds) < 2.0))
+      c.seconds = now;
   if (player && !c.displayMaps)
   {
     VideoStreamInfo info;

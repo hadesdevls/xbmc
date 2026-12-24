@@ -8,12 +8,14 @@
 
 #pragma once
 
+#include "HadesScopesDraw.h"
 #include "HadesScopesFrames.h"
 #include "HadesScopesNumbers.h"
 
 #include <array>
 #include <atomic>
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -42,15 +44,42 @@ inline bool IsActive()
   return g_active.load(std::memory_order_relaxed);
 }
 
-//! The sizes of the pictures of the graphs (DialogHadesScopes.xml has places of these sizes, at 1080p)
-constexpr int HISTOGRAM_WIDTH = 480;
-constexpr int HISTOGRAM_HEIGHT = 176;
-constexpr int HISTORY_WIDTH = 480;
-constexpr int HISTORY_HEIGHT = 104;
-constexpr int WAVEFORM_WIDTH = 640;
-constexpr int WAVEFORM_HEIGHT = 288;
-constexpr int CHART_WIDTH = 256;
-constexpr int CHART_HEIGHT = 288;
+//! The graphs, and the part of the picture that is at a limit
+enum class Graph
+{
+  LIGHT, //!< the light of the film, that of the display, and where each one goes
+  WAVE,
+  COLOURS,
+  FILM, //!< the light of the whole film
+  MARKS
+};
+constexpr size_t GRAPHS = 5;
+
+//! What the window shows: only this is drawn, at the size that it has on the screen
+struct Want
+{
+  std::array<std::pair<int, int>, GRAPHS> size{}; //!< pixels wide and high; 0: that graph is not shown
+  WaveMode mode = WaveMode::RGB;
+  bool fixedScale = false; //!< the whole of the scale (10,000 cd/m2), whatever the picture has
+  double wide = 1.7; //!< pixels of a line
+  double length = 0.0; //!< seconds of the film
+
+  std::pair<int, int>& Of(Graph graph) { return size[static_cast<size_t>(graph)]; }
+  const std::pair<int, int>& Of(Graph graph) const { return size[static_cast<size_t>(graph)]; }
+  bool operator==(const Want&) const = default;
+};
+
+//! The graphs drawn. The window only gives them their place and their colour
+struct Drawn
+{
+  WaveMode mode = WaveMode::RGB; //!< of the waveform
+  Mask film, display; //!< Graph::LIGHT: the light of each
+  Mask moved, stay; //!< ... and the lines between them (stay: a row)
+  Image wave;
+  Image cells; //!< Graph::COLOURS
+  Mask filmPeak, displayPeak, average; //!< Graph::FILM
+  Mask marks; //!< Graph::MARKS; empty where nothing is at a limit
+};
 
 //! How the picture as the settings saved would map it compares, where a picture profile changed the
 //! settings of the mapping of this picture (Shown::compare)
@@ -91,14 +120,25 @@ struct Shown
   Stats outStats;
   Stats inStats;
   double limitNits = 0.0; //!< the display's peak where it is known (PQ)
-  WaveMode mode = WaveMode::LUMA;
-  Image histogram;
-  Image waveform;
-  Image chart;
-  Image history;
-  Image marks;
-  bool clippingPending = false; //!< Keep the plots but withhold both percentages and the mask.
+  int triangle = -1; //!< which of TRIANGLES the display is, by the primaries that it declares; -1: none, or not known
+  double masteringNits = 0.0; //!< the peak of the display that the film was mastered on; 0: it does not say
+  Scale scale; //!< of the graphs of the scene
+  std::vector<Line> lines; //!< where each light goes: of what is measured, none where the film was not
+  Verdict verdict; //!< ... in words
+  Shares shares; //!< of the film, or of what goes out where the film was not measured
+  //! how much of the colour is inside BT.709, P3 and BT.2020 in percent: as it goes out, and in the film
+  std::array<double, 3> outInside{-1.0, -1.0, -1.0};
+  std::array<double, 3> inInside{-1.0, -1.0, -1.0};
+  double lostPercent = -1.0; //!< of the picture that loses detail; -1: the film was not measured
   bool anyMarks = false;
+  // the whole film, as far as it was seen
+  Scale filmScale;
+  double filmPeak = -1.0, filmAverage = -1.0; //!< cd/m2 in the film (-1: never measured)
+  double shownPeak = -1.0, shownAverage = -1.0; //!< ... and as it went out
+  int seenSeconds = 0;
+  int lastSecond = -1; //!< the furthest that was seen
+  std::shared_ptr<const Drawn> drawn; //!< (never from afar)
+  bool clippingPending = false; //!< Keep the plots but withhold the percentages and the marks.
   //! the picture on the screen (pixels of the output, the first row the top)
   float videoX1 = 0.0f, videoY1 = 0.0f, videoX2 = 0.0f, videoY2 = 0.0f;
   //! ... with the black bars that the video carries, in parts of the width and the height of the output: left, top, right,
@@ -118,7 +158,7 @@ struct Shown
 };
 
 //! The dialog opens (GUI thread, the render thread in Kodi)
-void Open(WaveMode mode);
+void Open();
 //! ... and closes
 void Close();
 
@@ -143,10 +183,8 @@ struct Afar
 {
   double seconds = -1.0; //!< the time in the video of the picture that was measured, or less than 0
   uint64_t generation = 0;
-  //! what it is of, without the pictures of the graphs (Shown::histogram, waveform, chart, history, marks: empty)
-  Shown shown;
+  Shown shown; //!< what it is of, without the graphs (Shown::drawn)
   Numbers numbers;
-  std::vector<HistoryPoint> history;
 };
 //! The newest, if newer than generation (any thread)
 bool TakeAfar(Afar& afar, uint64_t generation);
@@ -163,8 +201,11 @@ struct AfarPicture
   std::array<float, 2> rows{0.0f, 1.0f};
 };
 bool TakePicture(AfarPicture& picture, uint64_t generation);
-void SetMode(WaveMode mode);
-WaveMode Mode();
+//! What was seen of the film that plays, by the second, from this one on (any thread): as long as the analyser has been
+//! open for anybody, and kept while the same video plays
+std::vector<FilmSecond> FilmSeen(int from = 0);
+//! What the window shows now (GUI thread); what was measured last is drawn again where it is not what it was
+void Show(const Want& want);
 //! The newest of what is shown, if newer than generation
 bool Take(Shown& shown, uint64_t generation);
 

@@ -8,42 +8,42 @@
 
 #pragma once
 
+#include "cores/VideoPlayer/VideoRenderers/HadesScopesService.h"
 #include "guilib/GUIDialog.h"
 #include "utils/ColorUtils.h"
+#include "utils/Geometry.h"
 
 #include <array>
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <vector>
 
+class CGUILabelControl;
 class CTexture;
 
-namespace HADES_SCOPES
-{
-enum class WaveMode;
-struct Image;
-struct Shown;
-} // namespace HADES_SCOPES
-
 /*!
- * \brief The video analyser of Hades: what the video that plays measures, over it
+ * \brief The video analyser of Hades: the light of the video that plays, over it
  *
- * An expert setting, off by default (videoplayer.hadesscopes, Player > Videos); with it off nothing of
- * this is seen and nothing of it runs. On, PlayerControl(HadesScopes) (Shift+V on a keyboard, a button
- * of the video OSD of Estuary) opens it with the waveform of the luminance, then shows RGB, then the RGB
- * parade, then closes it; ActivateWindow(hadesscopes) opens it too. It is modeless: the keys of the
- * player keep working under it. Back dismisses the analyzer first. A skin or remote can also
- * select a view directly without replaying the cycle. The player information (the key O) has a button that opens it
- * for one time with the setting off too (since 3.0).
+ * Its first view is the light of the scene: that of the film above, that of the screen below, and between them where each
+ * light goes. The others are the light across the picture, the colours, the light of the whole film, and all of them at
+ * once. Left and right change the view, up and down its size (a plate in a corner, the usual one, a large one), OK paints
+ * over the picture where it is at a limit, and Back closes. As a plate in a corner it takes only up, down (the next corner)
+ * and Back: the rest stays with the player. The view, the size and the corner are remembered.
  *
- * What it shows is measured on the render thread and drawn into pictures on a thread of its own
- * (cores/VideoPlayer/VideoRenderers/HadesScopesService.h), and only while it is open. The pictures are
- * drawn as the interface is drawn, into the places that its window gives them (controls 10 to 13 of
- * DialogHadesScopes.xml), and the clip marks over the picture of the video: with native Dolby Vision
- * they go into the picture as the menus do, and nothing changes the signal or its metadata.
+ * An expert setting allows it, off by default (videoplayer.hadesscopes, Player > Videos); with it off nothing of this is
+ * seen and nothing of it runs. On, PlayerControl(HadesScopes) (Shift+V on a keyboard, a button of the video OSD of
+ * Estuary) opens it and closes it; the player information (the key O) has a button that opens it for one time with the
+ * setting off too.
  *
- * Its window is the skin's DialogHadesScopes.xml if it has one, else that of system/hades, in the
- * coordinates of 1080p; its words are the properties hades.scopes.* of the dialog.
+ * What it shows is measured on the render thread and drawn on a thread of its own
+ * (cores/VideoPlayer/VideoRenderers/HadesScopesService.h), only while it is open, and only the graphs that are seen, at
+ * the size that they have on the screen. The window says where each goes (the controls PLACE_* of DialogHadesScopes.xml)
+ * and this gives it its colour. With native Dolby Vision all of it goes into the picture as the menus do, and nothing
+ * changes the signal or its metadata.
+ *
+ * Its window is the skin's DialogHadesScopes.xml if it has one, else that of system/hades, in the coordinates of 1080p;
+ * its words are the properties hades.scopes.* of the dialog.
  */
 class CGUIDialogHadesScopes : public CGUIDialog
 {
@@ -58,16 +58,25 @@ public:
 
   //! It may be open: the setting is on, or Ask() opened it, and a video plays in the window of the full screen video
   static bool Allowed();
-  //! Closed, the luminance, RGB, the RGB parade, closed (PlayerControl(HadesScopes)); nothing where it
-  //! is not allowed
-  static void Cycle();
+  //! Opens it as it was last, or closes it (PlayerControl(HadesScopes)); nothing where it is not allowed
+  static void Toggle();
 
   enum class View
   {
-    KEEP,
-    LUMA,
-    RGB,
-    PARADE
+    KEEP, //!< the one that was last
+    LIGHT,
+    WAVE, //!< red, green and blue together
+    WAVE_LUMA, //!< the light alone
+    WAVE_APART, //!< the light, red, green and blue side by side
+    COLOURS,
+    FILM,
+    ALL
+  };
+  enum class Size
+  {
+    SMALL,
+    NORMAL,
+    LARGE
   };
   //! Its button of the player information: open, whatever the setting says, until it is closed
   static void Ask();
@@ -75,6 +84,9 @@ public:
   static void Select(View view);
   //! A back action may belong to a disc or to another dialog.
   static bool Dismiss(bool fromBack = false);
+  //! The keys that it takes from the full screen video while it is open (CGUIWindowFullScreen::OnAction(): a window that
+  //! is not modal is given none)
+  static bool OnPlayerAction(const CAction& action);
 
   bool CanBeActivated() const override;
   void FrameMove() override;
@@ -83,35 +95,87 @@ public:
 
 protected:
   bool LoadXML(const std::string& strPath, const std::string& strLowerPath) override;
+  void OnWindowLoaded() override;
   void OnInitWindow() override;
   void OnDeinitWindow(int nextWindowID) override;
 
 private:
   static CGUIDialogHadesScopes* Current();
-  static HADES_SCOPES::WaveMode Waveform(View view);
-  void SetWaveform(HADES_SCOPES::WaveMode mode, bool opening);
-  void SetWaveformTitle(HADES_SCOPES::WaveMode mode);
-  void SetMeasurement(const char* value);
-  static inline bool m_asked = false; //!< Ask() opened it
-  View m_initialView{View::LUMA};
-  std::string m_measurement;
-  bool m_hasWaveform{false};
 
-  struct Graph
+  //! A place of the window that a graph is drawn in, and the words beside it, which move with what they say
+  struct Place
   {
-    int control = 0; //!< the control whose place it is drawn in
+    HADES_SCOPES::Graph graph{};
+    int control = 0;
+    std::vector<CGUILabelControl*> ticks;
+    CGUILabelControl* accent = nullptr;
+    bool over = false; //!< ... which is over the light, that is drawn after the words of the window
+  };
+  //! Something drawn, on the GPU: how much of each pixel is covered, or its colours
+  struct Picture
+  {
     std::unique_ptr<CTexture> texture;
+    void Take(const HADES_SCOPES::Mask& mask);
+    void Take(const HADES_SCOPES::Image& image);
+    void Draw(const CRect& where, KODI::UTILS::COLOR::Color color) const;
+    //! Its left half, or its right one
+    void DrawHalf(const CRect& where, KODI::UTILS::COLOR::Color color, bool second) const;
   };
 
-  void Show(const HADES_SCOPES::Shown& shown);
-  void Words(const HADES_SCOPES::Shown& shown);
-  static void Upload(Graph& graph, const HADES_SCOPES::Image& image);
-  static void Draw(const Graph& graph, const CRect& where, KODI::UTILS::COLOR::Color color);
-  CRect PlaceOf(const Graph& graph);
+  void Remember() const;
+  void Recall();
+  void Changed();
+  void SetView(View view);
+  void Step(int by);
+  void Resize(int by);
+  void NextCorner();
+  bool Key(const CAction& action);
+  void SetMeasurement(const char* value);
+  void Set(const char* name, const std::string& value);
 
-  std::array<Graph, 4> m_graphs;
-  Graph m_marks;
-  CRect m_video; //!< where the clip marks go: the picture of the video on the screen
+  void Arrange();
+  bool MakesRoom() const;
+  void ArrangeTabs();
+  void ArrangeLegend(float end);
+  std::array<bool, 3> NamedIn(int chart);
+  void ArrangeNames();
+  void ArrangePill();
+  void ArrangeWords();
+  const Place* Shows(HADES_SCOPES::Graph graph);
+  CRect RegionOf(int control);
+  void AskFor();
+  void Move(int control, float x, float y);
+
+  void Take(const HADES_SCOPES::Shown& shown);
+  void Words();
+  void Numbers();
+  std::string Sentence() const;
+
+  void DrawLight(const CRect& where, uint32_t alpha);
+  void DrawTicks(const CRect& where, bool across, uint32_t alpha);
+  void DrawBar(const CRect& where, uint32_t colour, bool roundFirst = true, bool roundLast = true);
+  void DrawColours(int control, uint32_t alpha);
+  void DrawFilm(const CRect& where, uint32_t alpha);
+
+  static inline bool m_asked = false; //!< Ask() opened it
+  View m_view = View::LIGHT;
+  Size m_size = Size::NORMAL;
+  int m_corner = 2;
+  bool m_paint = false; //!< where the picture is at a limit is painted over it
+  std::string m_measurement;
+
+  std::vector<Place> m_places;
+  Picture m_film, m_display, m_moved, m_stay, m_wave, m_cells, m_frame, m_filmPeak, m_displayPeak, m_average, m_marks,
+      m_arrow, m_dot, m_hatch;
+  std::pair<int, int> m_frameSize{};
+  HADES_SCOPES::Shown m_shown;
+  CRect m_video; //!< the picture of the video on the screen, without its black bars
   uint64_t m_generation = 0;
   bool m_changed = false;
+  bool m_arranged = false;
+  int64_t m_second = -1; //!< of the film, that its graph was last drawn at
+  std::array<float, 4> m_placed{}; //!< what Arrange() placed the plate by
+  unsigned int m_hintUntil = 0;
+  unsigned int m_wordsAt = 0;
+  bool m_wordsDue = false;
 };

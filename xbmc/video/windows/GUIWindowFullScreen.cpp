@@ -92,6 +92,9 @@ bool CGUIWindowFullScreen::OnAction(const CAction &action)
        action.GetID() == ACTION_SHOW_GUI) &&
       CGUIDialogHadesScopes::Dismiss(true))
     return true;
+  // (the arrows and OK are the analyser's while it is open; the rest stays with the video)
+  if (CGUIDialogHadesScopes::OnPlayerAction(action))
+    return true;
 #endif
   switch (action.GetID())
   {

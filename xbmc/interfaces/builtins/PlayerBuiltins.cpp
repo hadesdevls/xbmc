@@ -320,21 +320,30 @@ static int PlayerControl(const std::vector<std::string>& params)
     CHadesPanelActions::MiniLine();
   else if (paramlow == "hadesshareplayback")
     CHadesPanelActions::Share();
-  // Hades: the video analyser (videoplayer.hadesscopes, an expert setting, off by default): it opens
-  // with the waveform of the luminance, then shows RGB, the RGB parade, and closes
-  // (dialogs/GUIDialogHadesScopes.h); nothing while the setting is off
+  // Hades: the video analyser (videoplayer.hadesscopes, an expert setting, off by default): opened as it
+  // was last, or closed (dialogs/GUIDialogHadesScopes.h); nothing while the setting is off
   else if (paramlow == "hadesscopes")
   {
-    CGUIDialogHadesScopes::Cycle();
+    CGUIDialogHadesScopes::Toggle();
   }
   else if (paramlow == "hadesscopesopen")
     CGUIDialogHadesScopes::Select(CGUIDialogHadesScopes::View::KEEP);
+  // (a view of it: the light, the colours, the whole film, all of them, and the waveform of the light, of red,
+  // green and blue together, or of each beside the others)
+  else if (paramlow == "hadesscopeslight")
+    CGUIDialogHadesScopes::Select(CGUIDialogHadesScopes::View::LIGHT);
+  else if (paramlow == "hadesscopescolours")
+    CGUIDialogHadesScopes::Select(CGUIDialogHadesScopes::View::COLOURS);
+  else if (paramlow == "hadesscopesfilm")
+    CGUIDialogHadesScopes::Select(CGUIDialogHadesScopes::View::FILM);
+  else if (paramlow == "hadesscopesall")
+    CGUIDialogHadesScopes::Select(CGUIDialogHadesScopes::View::ALL);
   else if (paramlow == "hadesscopesluma")
-    CGUIDialogHadesScopes::Select(CGUIDialogHadesScopes::View::LUMA);
+    CGUIDialogHadesScopes::Select(CGUIDialogHadesScopes::View::WAVE_LUMA);
   else if (paramlow == "hadesscopesrgb")
-    CGUIDialogHadesScopes::Select(CGUIDialogHadesScopes::View::RGB);
+    CGUIDialogHadesScopes::Select(CGUIDialogHadesScopes::View::WAVE);
   else if (paramlow == "hadesscopesparade")
-    CGUIDialogHadesScopes::Select(CGUIDialogHadesScopes::View::PARADE);
+    CGUIDialogHadesScopes::Select(CGUIDialogHadesScopes::View::WAVE_APART);
   // (its button of the player information: for this video, also with the setting off)
   else if (paramlow == "hadesscopespanel")
     CHadesPanelActions::Analyser();

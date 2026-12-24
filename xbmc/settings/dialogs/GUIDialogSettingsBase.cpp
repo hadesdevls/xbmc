@@ -1041,8 +1041,8 @@ std::string CGUIDialogSettingsBase::SettingText(uint32_t labelId)
   // labels, help (the same numbers in Estuary)
   if (labelId >= 60490 && labelId <= 60493)
     return CGUIUtils::GetHadesString(labelId, labelId);
-  // ... and (2.0) the video analyser (Player > Videos): label, help (the same numbers in Estuary)
-  if (labelId == 60750 || labelId == 60751)
+  // ... and (2.0) the video analyser (Player > Videos): label (the same number in Estuary)
+  if (labelId == 60750)
     return CGUIUtils::GetHadesString(labelId, labelId);
   // SDR videos of BT.2020 sent as they are (System > Display): label, help
   if (labelId == 62120 || labelId == 62121)

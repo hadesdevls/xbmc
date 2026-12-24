@@ -646,6 +646,11 @@ public:
   // Hades: the line of the player information that stays over a video: 0 off, else its corner
   // (utils/MiniInfo.h)
   static constexpr auto SETTING_VIDEOSCREEN_HADESMINILINE = "videoscreen.hadesminiline";
+  // Hades: the video analyser (dialogs/GUIDialogHadesScopes.h): its corner where it is small, its scale (0: as the
+  // scene, 1: always the whole of it), and how it was when it was closed ("view,size,paint")
+  static constexpr auto SETTING_VIDEOPLAYER_HADESSCOPESCORNER = "videoplayer.hadesscopescorner";
+  static constexpr auto SETTING_VIDEOPLAYER_HADESSCOPESSCALE = "videoplayer.hadesscopesscale";
+  static constexpr auto SETTING_VIDEOPLAYER_HADESSCOPESLAST = "videoplayer.hadesscopeslast";
   // Hades: in a skin without the pages of Hades, they open first, and the skin's own with the
   // second press (CGUIDialogPlayerProcessInfo::Open_Internal())
   static constexpr auto SETTING_VIDEOSCREEN_HADESPLAYERINFOFIRST =

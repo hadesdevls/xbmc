@@ -8347,3 +8347,207 @@ msgstr "\"Dolby Vision para películas 3D vistas en 2D\" está apagado"
 msgctxt "#67108"
 msgid "this part of the file has no Dolby Vision data"
 msgstr "esta parte del archivo no tiene datos de Dolby Vision"
+
+msgctxt "#67200"
+msgid "Light"
+msgstr "Luz"
+
+msgctxt "#67201"
+msgid "Wave"
+msgstr "Onda"
+
+msgctxt "#67202"
+msgid "Colours"
+msgstr "Colores"
+
+msgctxt "#67203"
+msgid "Film"
+msgstr "Película"
+
+msgctxt "#67204"
+msgid "All"
+msgstr "Todo"
+
+msgctxt "#67205"
+msgid "The light of this scene"
+msgstr "La luz de esta escena"
+
+msgctxt "#67206"
+msgid "The light, by areas"
+msgstr "La luz, por zonas"
+
+msgctxt "#67207"
+msgid "From left to right, as the picture. Higher is brighter."
+msgstr "De izquierda a derecha, como la imagen. Más alto, más luz."
+
+msgctxt "#67208"
+msgid "The colours of this scene"
+msgstr "Los colores de esta escena"
+
+msgctxt "#67209"
+msgid "The light of the whole film"
+msgstr "La luz de toda la película"
+
+msgctxt "#67210"
+msgid "In the film"
+msgstr "En la película"
+
+msgctxt "#67211"
+msgid "On your screen"
+msgstr "En tu pantalla"
+
+msgctxt "#67212"
+msgid "Brightest"
+msgstr "Lo más brillante"
+
+msgctxt "#67213"
+msgid "Average"
+msgstr "En promedio"
+
+msgctxt "#67214"
+msgid "Your screen reaches here"
+msgstr "Tu pantalla llega hasta acá"
+
+msgctxt "#67215"
+msgid "At the limit: {0} % of the picture"
+msgstr "Al límite: {0} % de la imagen"
+
+msgctxt "#67216"
+msgid "{0} % loses detail"
+msgstr "El {0} % pierde detalle"
+
+msgctxt "#67217"
+msgid "Hades lowers what is above {0}. The rest goes out as in the film."
+msgstr "Hades baja lo que pasa de {0}. Lo demás sale como en la película."
+
+msgctxt "#67218"
+msgid "It goes out as in the film."
+msgstr "Sale como en la película."
+
+msgctxt "#67219"
+msgid "Hades lowers all of the light."
+msgstr "Hades baja toda la luz."
+
+msgctxt "#67220"
+msgid "Hades raises all of the light."
+msgstr "Hades sube toda la luz."
+
+msgctxt "#67221"
+msgid "Hades raises what is below {0}. The rest goes out as in the film."
+msgstr "Hades sube lo que no llega a {0}. Lo demás sale como en la película."
+
+msgctxt "#67222"
+msgid "Hades lowers what is below {0}. The rest goes out as in the film."
+msgstr "Hades baja lo que no llega a {0}. Lo demás sale como en la película."
+
+msgctxt "#67223"
+msgid "Hades raises what is above {0}. The rest goes out as in the film."
+msgstr "Hades sube lo que pasa de {0}. Lo demás sale como en la película."
+
+msgctxt "#67224"
+msgid "Hades raises some of the light and lowers some."
+msgstr "Hades sube una parte de la luz y baja otra."
+
+msgctxt "#67225"
+msgid "Dolby Vision: your TV adapts the light. This is the film, as it is sent to it."
+msgstr "Dolby Vision: tu tele adapta la luz. Esto es la película, como se le envía."
+
+msgctxt "#67226"
+msgid "This is the light that goes out. That of the film cannot be measured in this video."
+msgstr "Esta es la luz que sale. La de la película no se puede medir en este video."
+
+msgctxt "#67227"
+msgid "The whole film, as far as you have seen it"
+msgstr "La película entera, hasta donde la viste"
+
+msgctxt "#67228"
+msgid "not seen yet"
+msgstr "por ver"
+
+msgctxt "#67229"
+msgid "Shadows {0} %  ·  Midtones {1} %  ·  Highlights {2} %"
+msgstr "Sombras {0} %  ·  Medios tonos {1} %  ·  Altas luces {2} %"
+
+msgctxt "#67230"
+msgid "Shadows below {0}, highlights above {1}"
+msgstr "Sombras por debajo de {0}, altas luces por encima de {1}"
+
+msgctxt "#67231"
+msgid "Each point is a colour of the picture. A screen can show those inside its triangle."
+msgstr "Cada punto es un color de la imagen. Una pantalla puede dar los que caen dentro de su triángulo."
+
+msgctxt "#67232"
+msgid "Inside {0}: {1} %"
+msgstr "Dentro de {0}: {1} %"
+
+msgctxt "#67233"
+msgid "Left, right: view  ·  Up, down: size  ·  OK: mark the limits  ·  Back: close"
+msgstr "Izquierda, derecha: vista  ·  Arriba, abajo: tamaño  ·  OK: marcar los límites  ·  Atrás: cerrar"
+
+msgctxt "#67234"
+msgid "without the profile: {0}"
+msgstr "sin el perfil: {0}"
+
+msgctxt "#67235"
+msgid "It goes out as in the film. What is above {0}, your TV adapts itself."
+msgstr "Sale como en la película. Lo que pasa de {0} lo adapta tu tele."
+
+msgctxt "#67236"
+msgid "95, 99 and 99.9 % of the picture below:"
+msgstr "El 95, el 99 y el 99,9 % de la imagen por debajo de:"
+
+msgctxt "#67238"
+msgid "Red"
+msgstr "Rojo"
+
+msgctxt "#67239"
+msgid "Green"
+msgstr "Verde"
+
+msgctxt "#67240"
+msgid "Blue"
+msgstr "Azul"
+
+msgctxt "#67241"
+msgid "Analyser: corner when small"
+msgstr "Analizador: esquina cuando es chico"
+
+msgctxt "#67242"
+msgid "Where the video analyser goes when it is small. The key \"down\" moves it to the next corner too."
+msgstr "Dónde va el analizador de video cuando es chico. La tecla «abajo» también lo lleva a la esquina siguiente."
+
+msgctxt "#67243"
+msgid "Analyser: scale of the light"
+msgstr "Analizador: escala de la luz"
+
+msgctxt "#67244"
+msgid "How far the graphs of the video analyser go. As the scene: up to what the scene has, so that a dark one is seen large too; it grows at once and shrinks slowly. Always whole: up to 10,000 nits, to compare one scene with another. An SDR video always goes from 0 to 100 %."
+msgstr "Hasta dónde llegan los gráficos del analizador de video. Según la escena: hasta la luz que tenga, para que una oscura también se vea grande; crece al instante y se achica despacio. Siempre entera: hasta 10.000 nits, para comparar una escena con otra. Un video SDR va siempre de 0 a 100 %."
+
+msgctxt "#67245"
+msgid "As the scene"
+msgstr "Según la escena"
+
+msgctxt "#67246"
+msgid "Always whole"
+msgstr "Siempre entera"
+
+msgctxt "#67247"
+msgid "100 % of your screen"
+msgstr "El 100 % de tu pantalla"
+
+msgctxt "#67248"
+msgid "Sent to your TV"
+msgstr "Enviado a tu tele"
+
+msgctxt "#67249"
+msgid "Shows, over the video that plays, the light of the film and that of your screen: where each brightness goes, how it is spread over the picture, its colours and how the light of the whole film has been so far. Left and right change the view, up and down the size, OK marks where the picture is at a limit, and Back closes it. It is opened with Shift+V on a keyboard, with its button in the bar of the video in Estuary and LibreELEC Hades, or from the player information (key O), which offers it even with this off. It never changes the picture nor the Dolby Vision signal, and it stops by itself where it would cost frames. Closed, it does nothing."
+msgstr "Muestra, encima del video que se ve, la luz de la película y la de tu pantalla: a dónde va cada brillo, cómo se reparte por la imagen, sus colores y cómo fue hasta ahora la luz de toda la película. Izquierda y derecha cambian de vista, arriba y abajo el tamaño, OK marca dónde la imagen está al límite y Atrás lo cierra. Se abre con Mayús+V en un teclado, con su botón en la barra del video de Estuary y de LibreELEC Hades, o desde la información del reproductor (tecla O), que lo ofrece aunque esto esté apagado. Nunca cambia la imagen ni la señal de Dolby Vision, y se detiene solo donde costaría cuadros. Cerrado, no hace nada."
+
+msgctxt "#67250"
+msgid "Hades lowers some of the light."
+msgstr "Hades baja una parte de la luz."
+
+msgctxt "#67251"
+msgid "Hades raises some of the light."
+msgstr "Hades sube una parte de la luz."

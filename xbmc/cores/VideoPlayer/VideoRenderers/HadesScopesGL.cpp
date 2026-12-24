@@ -125,6 +125,7 @@ std::string Constants()
   def("OFF_CIE", OFF_CIE);
   def("OFF_CLIP_HIGH", OFF_CLIP_HIGH);
   def("OFF_CLIP_LOW", OFF_CLIP_LOW);
+  def("OFF_SPAN", OFF_SPAN);
   def("WORDS", WORDS);
   return s;
 }
@@ -172,9 +173,11 @@ uniform highp sampler2D uSource;
 
 shared uint sHistY[1024];
 shared uint sHistM[1024];
-shared uint sWave[1024];
+shared uint sWave[768]; // red, green, blue: the light is sHistY
 shared uint sHigh[72];
 shared uint sLow[72];
+shared uint sLeast[144]; // 1023 less the least code of the luminance of a block
+shared uint sMost[144];
 shared uint sStat[7];
 
 float lutAt(int c)
@@ -250,7 +253,13 @@ void main()
   {
     sHistY[i] = 0u;
     sHistM[i] = 0u;
+  }
+  for (uint i = t; i < 768u; i += 64u)
     sWave[i] = 0u;
+  for (uint i = t; i < 144u; i += 64u)
+  {
+    sLeast[i] = 0u;
+    sMost[i] = 0u;
   }
   for (uint i = t; i < 72u; i += 64u)
   {
@@ -272,6 +281,9 @@ void main()
   {
     int x = column * k + int(i % uint(k));
     int y = int(i / uint(k));
+    // the black bars are no part of the film: in no number and in no graph
+    if (y < uClip.z || y >= uClip.w)
+      continue;
     ivec3 c = sampleAt(x, y);
     float lr = lutAt(c.r);
     float lg = lutAt(c.g);
@@ -279,13 +291,15 @@ void main()
     float lum = uWeights.x * lr + uWeights.y * lg + uWeights.z * lb;
     int yc = codeOf(lum);
     int mc = max(c.r, max(c.g, c.b));
-    atomicAdd(sWave[yc >> 2], 1u);
-    atomicAdd(sWave[256 + (c.r >> 2)], 1u);
-    atomicAdd(sWave[512 + (c.g >> 2)], 1u);
-    atomicAdd(sWave[768 + (c.b >> 2)], 1u);
-    // the black bars of a film: in the waveform, and in no number
-    if (y < uClip.z || y >= uClip.w)
-      continue;
+    atomicAdd(sWave[c.r >> 2], 1u);
+    atomicAdd(sWave[256 + (c.g >> 2)], 1u);
+    atomicAdd(sWave[512 + (c.b >> 2)], 1u);
+    if (k < 4 || ((x ^ y) & 1) == 0)
+    {
+      int block = (y - uClip.z) * 144 / (uClip.w - uClip.z);
+      atomicMax(sLeast[block], uint(1023 - yc));
+      atomicMax(sMost[block], uint(yc));
+    }
     total += 1u;
     maxM = max(maxM, uint(mc));
     minInv = max(minInv, uint(1023 - mc));
@@ -341,9 +355,28 @@ void main()
       atomicAdd(acc[OFF_HIST_Y + i], sHistY[i]);
     if (sHistM[i] != 0u)
       atomicAdd(acc[OFF_HIST_MAX + i], sHistM[i]);
-    // (this column is this group's alone)
-    acc[OFF_WAVE + ((i >> 8) * 256u + uint(column)) * 256u + (i & 255u)] = sWave[i];
   }
+  // (this column is this group's alone: two levels a word)
+  for (uint i = t; i < 512u; i += 64u)
+  {
+    uint level = (i & 127u) * 2u;
+    uint plane = i >> 7;
+    uint word;
+    if (plane == 0u)
+    {
+      uint c = level * 4u;
+      word = sHistY[c] + sHistY[c + 1u] + sHistY[c + 2u] + sHistY[c + 3u];
+      word |= (sHistY[c + 4u] + sHistY[c + 5u] + sHistY[c + 6u] + sHistY[c + 7u]) << 16;
+    }
+    else
+    {
+      uint c = (plane - 1u) * 256u + level;
+      word = sWave[c] | sWave[c + 1u] << 16;
+    }
+    acc[OFF_WAVE + (plane * 256u + uint(column)) * 128u + (level >> 1)] = word;
+  }
+  for (uint i = t; i < 144u; i += 64u)
+    acc[OFF_SPAN + i * 256u + uint(column)] = sLeast[i] << 16 | sMost[i];
   for (uint i = t; i < 72u; i += 64u)
   {
     uint cell = i * 128u + uint(column >> 1);
@@ -361,8 +394,6 @@ void main()
     atomicAdd(acc[4], sStat[4]);
     atomicAdd(acc[5], sStat[5]);
     atomicAdd(acc[6], sStat[6]);
-    if (column == 0)
-      acc[7] = uint(uGrid.x * uGrid.y);
   }
 }
 )";

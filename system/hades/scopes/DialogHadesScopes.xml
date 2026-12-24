@@ -1,169 +1,1773 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  The video analyser of LibreELEC Hades (CGUIDialogHadesScopes), for every skin that has no dialog of its own,
-  in the coordinates of 1080p. Written for Hades: Copyright (C) 2026 Hades. SPDX-License-Identifier: GPL-2.0-or-later
-  A band along the bottom of the picture, in rows: the titles; the graphs (the histogram over the history, the
-  waveform, the chromaticity chart) with the numbers on the right; under the graphs, what the lines of the history
-  and of the chart are, each name in the colour of its lines; the MaxRGB percentiles; how often it measures and what it
-  costs, or why it does not, and the picture profile of the video. Controls 10 to 13 are the places the dialog
-  draws its pictures in, a pixel a pixel at 1080p (HadesScopesService.h: their sizes); their own texture is the
-  dark ground under them. The words are the properties hades.scopes.* of the dialog.
+  The video analyser of LibreELEC Hades (CGUIDialogHadesScopes), for every skin that has no DialogHadesScopes.xml of its
+  own, in the coordinates of 1080p. Written for Hades: Copyright (C) 2026 Hades. SPDX-License-Identifier: GPL-2.0-or-later
+
+  Three groups that the dialog places: 900 the plate, 950 the plate in a corner, 960 the line of words beside either, or on the picture.
+  The images with a number of four digits are the places of the graphs, which the dialog draws over them in the pixels of
+  the screen: 1000 the light of the scene, 2000 the waveform, 3000 the colours, 4000 the whole film; a hundred more is
+  the large one, two hundred the corner, three hundred the one among the others. Next to a place, the label of the next
+  number is copied for each word of its scale and the one after it is that of the display or of the present. 922 to 954
+  are the numbers and the arrows between them, 930 and 970 to 978 the words that say whose each colour is and their dots,
+  3010 and 3110 the bars of the colours, 903 the sign of a pause, 963 what the strokes on the picture are, 931 that of the shadows and the highlights, 905 to 915 the views. All the words
+  are the properties hades.scopes.* of the dialog.
 -->
 <window>
+	<animation effect="fade" time="180">WindowOpen</animation>
+	<animation effect="fade" time="150">WindowClose</animation>
 	<controls>
-		<control type="group">
-			<left>0</left>
-			<top>646</top>
-			<width>1920</width>
-			<height>434</height>
-			<animation effect="fade" time="150">WindowOpen</animation>
-			<animation effect="fade" time="150">WindowClose</animation>
+		<control type="group" id="900">
+			<left>48</left>
+			<top>690</top>
+			<width>1824</width>
+			<height>580</height>
+			<visible>!String.IsEqual(Window.Property(hades.scopes.size),small)</visible>
+			<control type="image" id="901">
+				<left>0</left>
+				<top>0</top>
+				<width>1824</width>
+				<height>342</height>
+				<texture border="37" colordiffuse="F2111217">special://xbmc/system/hades/shapes/r37.png</texture>
+			</control>
+			<control type="label" id="902">
+				<left>36</left>
+				<top>28</top>
+				<width>1120</width>
+				<height>42</height>
+				<font>HadesScopeTitle</font>
+				<textcolor>FFF7F6F2</textcolor>
+				<aligny>center</aligny>
+				<label>$INFO[Window.Property(hades.scopes.title)]</label>
+			</control>
+			<control type="image" id="903">
+				<left>36</left>
+				<top>40</top>
+				<width>16</width>
+				<height>20</height>
+				<visible>!String.IsEmpty(Window.Property(hades.scopes.paused))</visible>
+				<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+			</control>
+			<control type="image" id="905">
+				<left>1240</left>
+				<top>22</top>
+				<width>560</width>
+				<height>54</height>
+				<texture border="22" colordiffuse="12FFFFFF">special://xbmc/system/hades/shapes/r22.png</texture>
+			</control>
+			<control type="image" id="906">
+				<left>1245</left>
+				<top>27</top>
+				<width>100</width>
+				<height>44</height>
+				<texture border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</texture>
+			</control>
+			<control type="label" id="911">
+				<left>1245</left>
+				<top>27</top>
+				<width>100</width>
+				<height>44</height>
+				<font>HadesScopeTab</font>
+				<textcolor>FFD9DBE0</textcolor>
+				<align>center</align>
+				<aligny>center</aligny>
+				<label></label>
+			</control>
+			<control type="label" id="912">
+				<left>1245</left>
+				<top>27</top>
+				<width>100</width>
+				<height>44</height>
+				<font>HadesScopeTab</font>
+				<textcolor>FFD9DBE0</textcolor>
+				<align>center</align>
+				<aligny>center</aligny>
+				<label></label>
+			</control>
+			<control type="label" id="913">
+				<left>1245</left>
+				<top>27</top>
+				<width>100</width>
+				<height>44</height>
+				<font>HadesScopeTab</font>
+				<textcolor>FFD9DBE0</textcolor>
+				<align>center</align>
+				<aligny>center</aligny>
+				<label></label>
+			</control>
+			<control type="label" id="914">
+				<left>1245</left>
+				<top>27</top>
+				<width>100</width>
+				<height>44</height>
+				<font>HadesScopeTab</font>
+				<textcolor>FFD9DBE0</textcolor>
+				<align>center</align>
+				<aligny>center</aligny>
+				<label></label>
+			</control>
+			<control type="label" id="915">
+				<left>1245</left>
+				<top>27</top>
+				<width>100</width>
+				<height>44</height>
+				<font>HadesScopeTab</font>
+				<textcolor>FFD9DBE0</textcolor>
+				<align>center</align>
+				<aligny>center</aligny>
+				<label></label>
+			</control>
+			<control type="label">
+				<left>36</left>
+				<top>72</top>
+				<width>440</width>
+				<height>72</height>
+				<visible>[String.IsEqual(Window.Property(hades.scopes.view),light) | String.IsEqual(Window.Property(hades.scopes.view),wave) | String.IsEqual(Window.Property(hades.scopes.view),film)]</visible>
+				<font>HadesScopeSay</font>
+				<textcolor>FFA9AEB8</textcolor>
+				<aligny>top</aligny>
+				<wrapmultiline>true</wrapmultiline>
+				<label>$INFO[Window.Property(hades.scopes.say)]</label>
+			</control>
+			<control type="group" id="920">
+				<left>36</left>
+				<top>154</top>
+				<width>460</width>
+				<height>190</height>
+				<visible>[String.IsEqual(Window.Property(hades.scopes.view),light) | String.IsEqual(Window.Property(hades.scopes.view),wave) | String.IsEqual(Window.Property(hades.scopes.view),film) | String.IsEqual(Window.Property(hades.scopes.view),all)]</visible>
+				<control type="grouplist">
+					<left>0</left>
+					<top>0</top>
+					<width>460</width>
+					<height>26</height>
+					<orientation>horizontal</orientation>
+					<itemgap>14</itemgap>
+					<control type="label">
+						<height>26</height>
+						<width min="1" max="300">auto</width>
+						<font>HadesScopeLabel</font>
+						<textcolor>FFA9AEB8</textcolor>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.brightest)]</label>
+					</control>
+					<control type="label">
+						<height>26</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.without.peak))</visible>
+						<width min="1" max="300">auto</width>
+						<font>HadesScopeLabel</font>
+						<textcolor>FFFFDEB3</textcolor>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.without.peak)]</label>
+					</control>
+				</control>
+				<control type="grouplist">
+					<left>0</left>
+					<top>27</top>
+					<width>460</width>
+					<height>62</height>
+					<orientation>horizontal</orientation>
+					<itemgap>6</itemgap>
+					<control type="label" id="922">
+						<left>0</left>
+						<top>0</top>
+						<width>100</width>
+						<height>62</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.peak.film))</visible>
+						<font>HadesScopeBig</font>
+						<textcolor>FFA9B4C8</textcolor>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.peak.film)]</label>
+					</control>
+					<control type="label">
+						<height>82</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.peak.film)) + !String.IsEmpty(Window.Property(hades.scopes.unit.film))</visible>
+						<width min="1" max="80">auto</width>
+						<font>HadesScopeUnit</font>
+						<textcolor>FFA9AEB8</textcolor>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.unit.film)]</label>
+					</control>
+					<control type="image" id="923">
+						<left>0</left>
+						<top>0</top>
+						<width>54</width>
+						<height>62</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.both))</visible>
+						<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+					</control>
+					<control type="label" id="924">
+						<left>0</left>
+						<top>0</top>
+						<width>100</width>
+						<height>62</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.peak.screen))</visible>
+						<font>HadesScopeBig</font>
+						<textcolor>FFF7F6F2</textcolor>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.peak.screen)]</label>
+					</control>
+					<control type="label">
+						<height>82</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.peak.screen))</visible>
+						<width min="1" max="80">auto</width>
+						<font>HadesScopeUnit</font>
+						<textcolor>FFA9AEB8</textcolor>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.unit.screen)]</label>
+					</control>
+				</control>
+				<control type="grouplist">
+					<left>0</left>
+					<top>104</top>
+					<width>460</width>
+					<height>26</height>
+					<orientation>horizontal</orientation>
+					<itemgap>14</itemgap>
+					<control type="label">
+						<height>26</height>
+						<width min="1" max="300">auto</width>
+						<font>HadesScopeLabel</font>
+						<textcolor>FFA9AEB8</textcolor>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.averages)]</label>
+					</control>
+					<control type="label">
+						<height>26</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.without.average))</visible>
+						<width min="1" max="300">auto</width>
+						<font>HadesScopeLabel</font>
+						<textcolor>FFFFDEB3</textcolor>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.without.average)]</label>
+					</control>
+				</control>
+				<control type="grouplist">
+					<left>0</left>
+					<top>131</top>
+					<width>460</width>
+					<height>44</height>
+					<orientation>horizontal</orientation>
+					<itemgap>6</itemgap>
+					<control type="label" id="926">
+						<left>0</left>
+						<top>0</top>
+						<width>100</width>
+						<height>44</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.average.film))</visible>
+						<font>HadesScopeSecond</font>
+						<textcolor>FFA9B4C8</textcolor>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.average.film)]</label>
+					</control>
+					<control type="label">
+						<height>52</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.average.film)) + !String.IsEmpty(Window.Property(hades.scopes.unit.film))</visible>
+						<width min="1" max="80">auto</width>
+						<font>HadesScopeUnit</font>
+						<textcolor>FFA9AEB8</textcolor>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.unit.film)]</label>
+					</control>
+					<control type="image" id="927">
+						<left>0</left>
+						<top>0</top>
+						<width>39</width>
+						<height>44</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.both))</visible>
+						<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+					</control>
+					<control type="label" id="928">
+						<left>0</left>
+						<top>0</top>
+						<width>100</width>
+						<height>44</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.average.screen))</visible>
+						<font>HadesScopeSecond</font>
+						<textcolor>FFF7F6F2</textcolor>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.average.screen)]</label>
+					</control>
+					<control type="label">
+						<height>52</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.average.screen))</visible>
+						<width min="1" max="80">auto</width>
+						<font>HadesScopeUnit</font>
+						<textcolor>FFA9AEB8</textcolor>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.unit.screen)]</label>
+					</control>
+				</control>
+			</control>
+			<control type="group">
+				<left>0</left>
+				<top>0</top>
+				<width>1824</width>
+				<height>80</height>
+				<visible>[String.IsEqual(Window.Property(hades.scopes.view),light) | String.IsEqual(Window.Property(hades.scopes.view),film) | String.IsEqual(Window.Property(hades.scopes.view),all)]</visible>
+				<control type="grouplist" id="930">
+					<left>520</left>
+					<top>36</top>
+					<width>640</width>
+					<height>26</height>
+					<orientation>horizontal</orientation>
+					<itemgap>10</itemgap>
+					<control type="image" id="970">
+						<left>0</left>
+						<top>0</top>
+						<width>14</width>
+						<height>28</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.peak.film))</visible>
+						<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+					</control>
+					<control type="label">
+						<height>26</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.peak.film))</visible>
+						<width min="1" max="300">auto</width>
+						<font>HadesScopeLabel</font>
+						<textcolor>FFA9AEB8</textcolor>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.infilm)]</label>
+					</control>
+					<control type="image">
+						<width>8</width>
+						<height>1</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.peak.film)) + !String.IsEmpty(Window.Property(hades.scopes.peak.screen))</visible>
+					</control>
+					<control type="image" id="971">
+						<left>0</left>
+						<top>0</top>
+						<width>14</width>
+						<height>28</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.peak.screen))</visible>
+						<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+					</control>
+					<control type="label">
+						<height>26</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.peak.screen))</visible>
+						<width min="1" max="300">auto</width>
+						<font>HadesScopeLabel</font>
+						<textcolor>FFA9AEB8</textcolor>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.onscreen)]</label>
+					</control>
+					<control type="image">
+						<width>8</width>
+						<height>1</height>
+						<visible>String.IsEqual(Window.Property(hades.scopes.view),film)</visible>
+					</control>
+					<control type="image" id="972">
+						<left>0</left>
+						<top>0</top>
+						<width>14</width>
+						<height>28</height>
+						<visible>String.IsEqual(Window.Property(hades.scopes.view),film)</visible>
+						<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+					</control>
+					<control type="label">
+						<height>26</height>
+						<visible>String.IsEqual(Window.Property(hades.scopes.view),film)</visible>
+						<width min="1" max="300">auto</width>
+						<font>HadesScopeLabel</font>
+						<textcolor>FFA9AEB8</textcolor>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.averages)]</label>
+					</control>
+				</control>
+			</control>
+			<control type="group">
+				<left>0</left>
+				<top>0</top>
+				<width>1824</width>
+				<height>580</height>
+				<visible>String.IsEqual(Window.Property(hades.scopes.view),light) + String.IsEqual(Window.Property(hades.scopes.size),normal)</visible>
+				<control type="image" id="1000">
+					<left>520</left>
+					<top>92</top>
+					<width>1236</width>
+					<height>206</height>
+					<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
+				<control type="label" id="1001">
+					<left>520</left>
+					<top>300</top>
+					<width>120</width>
+					<height>26</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFA9AEB8</textcolor>
+					<align>center</align>
+					<aligny>center</aligny>
+					<label></label>
+				</control>
+				<control type="label" id="1002">
+					<left>520</left>
+					<top>229</top>
+					<width>320</width>
+					<height>26</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFFFDEB3</textcolor>
+					<aligny>center</aligny>
+					<label></label>
+				</control>
+			</control>
+			<control type="group">
+				<left>0</left>
+				<top>0</top>
+				<width>1824</width>
+				<height>580</height>
+				<visible>String.IsEqual(Window.Property(hades.scopes.view),light) + String.IsEqual(Window.Property(hades.scopes.size),large)</visible>
+				<control type="image" id="1100">
+					<left>520</left>
+					<top>92</top>
+					<width>1236</width>
+					<height>278</height>
+					<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
+				<control type="label" id="1101">
+					<left>520</left>
+					<top>372</top>
+					<width>120</width>
+					<height>26</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFA9AEB8</textcolor>
+					<align>center</align>
+					<aligny>center</aligny>
+					<label></label>
+				</control>
+				<control type="label" id="1102">
+					<left>520</left>
+					<top>274</top>
+					<width>320</width>
+					<height>26</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFFFDEB3</textcolor>
+					<aligny>center</aligny>
+					<label></label>
+				</control>
+			</control>
+			<control type="group">
+				<left>0</left>
+				<top>0</top>
+				<width>1824</width>
+				<height>580</height>
+				<visible>String.IsEqual(Window.Property(hades.scopes.view),wave) + String.IsEqual(Window.Property(hades.scopes.size),normal)</visible>
+				<control type="image" id="2000">
+					<left>540</left>
+					<top>96</top>
+					<width>1248</width>
+					<height>206</height>
+					<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
+				<control type="label" id="2001">
+					<left>440</left>
+					<top>96</top>
+					<width>90</width>
+					<height>26</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFA9AEB8</textcolor>
+					<align>right</align>
+					<aligny>center</aligny>
+					<label></label>
+				</control>
+				<control type="label" id="2002">
+					<left>440</left>
+					<top>96</top>
+					<width>90</width>
+					<height>26</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFFFDEB3</textcolor>
+					<align>right</align>
+					<aligny>center</aligny>
+					<label></label>
+				</control>
+				<control type="group">
+					<left>540</left>
+					<top>306</top>
+					<width>1248</width>
+					<height>26</height>
+					<visible>String.IsEqual(Window.Property(hades.scopes.mode),apart)</visible>
+					<control type="label">
+						<left>0</left>
+						<top>0</top>
+						<width>312</width>
+						<height>26</height>
+						<font>HadesScopeTick</font>
+						<textcolor>FFF7F6F2</textcolor>
+						<align>center</align>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.light)]</label>
+					</control>
+					<control type="label">
+						<left>312</left>
+						<top>0</top>
+						<width>312</width>
+						<height>26</height>
+						<font>HadesScopeTick</font>
+						<textcolor>FFFF9A8C</textcolor>
+						<align>center</align>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.red)]</label>
+					</control>
+					<control type="label">
+						<left>624</left>
+						<top>0</top>
+						<width>312</width>
+						<height>26</height>
+						<font>HadesScopeTick</font>
+						<textcolor>FF8FE0A0</textcolor>
+						<align>center</align>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.green)]</label>
+					</control>
+					<control type="label">
+						<left>936</left>
+						<top>0</top>
+						<width>312</width>
+						<height>26</height>
+						<font>HadesScopeTick</font>
+						<textcolor>FF90B4FF</textcolor>
+						<align>center</align>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.blue)]</label>
+					</control>
+				</control>
+			</control>
+			<control type="group">
+				<left>0</left>
+				<top>0</top>
+				<width>1824</width>
+				<height>580</height>
+				<visible>String.IsEqual(Window.Property(hades.scopes.view),wave) + String.IsEqual(Window.Property(hades.scopes.size),large)</visible>
+				<control type="image" id="2100">
+					<left>540</left>
+					<top>96</top>
+					<width>1248</width>
+					<height>264</height>
+					<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
+				<control type="label" id="2101">
+					<left>440</left>
+					<top>96</top>
+					<width>90</width>
+					<height>26</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFA9AEB8</textcolor>
+					<align>right</align>
+					<aligny>center</aligny>
+					<label></label>
+				</control>
+				<control type="label" id="2102">
+					<left>440</left>
+					<top>96</top>
+					<width>90</width>
+					<height>26</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFFFDEB3</textcolor>
+					<align>right</align>
+					<aligny>center</aligny>
+					<label></label>
+				</control>
+				<control type="group">
+					<left>540</left>
+					<top>364</top>
+					<width>1248</width>
+					<height>26</height>
+					<visible>String.IsEqual(Window.Property(hades.scopes.mode),apart)</visible>
+					<control type="label">
+						<left>0</left>
+						<top>0</top>
+						<width>312</width>
+						<height>26</height>
+						<font>HadesScopeTick</font>
+						<textcolor>FFF7F6F2</textcolor>
+						<align>center</align>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.light)]</label>
+					</control>
+					<control type="label">
+						<left>312</left>
+						<top>0</top>
+						<width>312</width>
+						<height>26</height>
+						<font>HadesScopeTick</font>
+						<textcolor>FFFF9A8C</textcolor>
+						<align>center</align>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.red)]</label>
+					</control>
+					<control type="label">
+						<left>624</left>
+						<top>0</top>
+						<width>312</width>
+						<height>26</height>
+						<font>HadesScopeTick</font>
+						<textcolor>FF8FE0A0</textcolor>
+						<align>center</align>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.green)]</label>
+					</control>
+					<control type="label">
+						<left>936</left>
+						<top>0</top>
+						<width>312</width>
+						<height>26</height>
+						<font>HadesScopeTick</font>
+						<textcolor>FF90B4FF</textcolor>
+						<align>center</align>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.blue)]</label>
+					</control>
+				</control>
+			</control>
+			<control type="group">
+				<left>0</left>
+				<top>0</top>
+				<width>1824</width>
+				<height>580</height>
+				<visible>String.IsEqual(Window.Property(hades.scopes.view),colours)</visible>
+				<control type="label">
+					<left>36</left>
+					<top>72</top>
+					<width>400</width>
+					<height>220</height>
+					<font>HadesScopeSay</font>
+					<textcolor>FFA9AEB8</textcolor>
+					<aligny>top</aligny>
+					<wrapmultiline>true</wrapmultiline>
+					<label>$INFO[Window.Property(hades.scopes.say)]</label>
+				</control>
+				<control type="grouplist">
+					<left>940</left>
+					<top>96</top>
+					<width>848</width>
+					<height>26</height>
+					<orientation>horizontal</orientation>
+					<itemgap>10</itemgap>
+					<control type="image" id="974">
+						<left>0</left>
+						<top>0</top>
+						<width>14</width>
+						<height>28</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.peak.film))</visible>
+						<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+					</control>
+					<control type="label">
+						<height>26</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.peak.film))</visible>
+						<width min="1" max="300">auto</width>
+						<font>HadesScopeLabel</font>
+						<textcolor>FFA9AEB8</textcolor>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.infilm)]</label>
+					</control>
+					<control type="image">
+						<width>8</width>
+						<height>1</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.peak.film)) + !String.IsEmpty(Window.Property(hades.scopes.peak.screen))</visible>
+					</control>
+					<control type="image" id="975">
+						<left>0</left>
+						<top>0</top>
+						<width>14</width>
+						<height>28</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.peak.screen))</visible>
+						<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+					</control>
+					<control type="label">
+						<height>26</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.peak.screen))</visible>
+						<width min="1" max="300">auto</width>
+						<font>HadesScopeLabel</font>
+						<textcolor>FFA9AEB8</textcolor>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.onscreen)]</label>
+					</control>
+				</control>
+			</control>
+			<control type="group">
+				<left>0</left>
+				<top>0</top>
+				<width>1824</width>
+				<height>580</height>
+				<visible>String.IsEqual(Window.Property(hades.scopes.view),colours) + String.IsEqual(Window.Property(hades.scopes.size),normal)</visible>
+				<control type="image" id="3000">
+					<left>460</left>
+					<top>20</top>
+					<width>440</width>
+					<height>360</height>
+					<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
+				<control type="grouplist" id="3020">
+					<left>0</left>
+					<top>0</top>
+					<width>130</width>
+					<height>26</height>
+					<orientation>horizontal</orientation>
+					<itemgap>8</itemgap>
+					<control type="label">
+						<height>26</height>
+						<width min="1" max="100">auto</width>
+						<font>HadesScopeTick</font>
+						<textcolor>99F7F6F2</textcolor>
+						<aligny>center</aligny>
+						<label>BT.709</label>
+					</control>
+					<control type="image" id="3025">
+						<width>12</width>
+						<height>28</height>
+						<visible>String.IsEqual(Window.Property(hades.scopes.triangle),709)</visible>
+						<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+					</control>
+				</control>
+				<control type="grouplist" id="3021">
+					<left>0</left>
+					<top>0</top>
+					<width>130</width>
+					<height>26</height>
+					<orientation>horizontal</orientation>
+					<itemgap>8</itemgap>
+					<control type="label">
+						<height>26</height>
+						<width min="1" max="100">auto</width>
+						<font>HadesScopeTick</font>
+						<textcolor>FFF7F6F2</textcolor>
+						<aligny>center</aligny>
+						<label>P3</label>
+					</control>
+					<control type="image" id="3026">
+						<width>12</width>
+						<height>28</height>
+						<visible>String.IsEqual(Window.Property(hades.scopes.triangle),p3)</visible>
+						<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+					</control>
+				</control>
+				<control type="grouplist" id="3022">
+					<left>0</left>
+					<top>0</top>
+					<width>130</width>
+					<height>26</height>
+					<orientation>horizontal</orientation>
+					<itemgap>8</itemgap>
+					<control type="label">
+						<height>26</height>
+						<width min="1" max="100">auto</width>
+						<font>HadesScopeTick</font>
+						<textcolor>8CF7F6F2</textcolor>
+						<aligny>center</aligny>
+						<label>BT.2020</label>
+					</control>
+					<control type="image" id="3027">
+						<width>12</width>
+						<height>28</height>
+						<visible>String.IsEqual(Window.Property(hades.scopes.triangle),2020)</visible>
+						<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+					</control>
+				</control>
+				<control type="label">
+					<left>940</left>
+					<top>140</top>
+					<width>130</width>
+					<height>52</height>
+					<font>HadesScopeSay</font>
+					<textcolor>FFF7F6F2</textcolor>
+					<aligny>center</aligny>
+					<label>BT.709</label>
+				</control>
+				<control type="image" id="3010">
+					<left>1070</left>
+					<top>148</top>
+					<width>622</width>
+					<height>36</height>
+					<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
+				<control type="label">
+					<left>1698</left>
+					<top>140</top>
+					<width>90</width>
+					<height>26</height>
+					<font>HadesScopeLabel</font>
+					<textcolor>FFA9B4C8</textcolor>
+					<align>right</align>
+					<aligny>center</aligny>
+					<label>$INFO[Window.Property(hades.scopes.inside.709.film)]</label>
+				</control>
+				<control type="label">
+					<left>1698</left>
+					<top>166</top>
+					<width>90</width>
+					<height>26</height>
+					<font>HadesScopeLabel</font>
+					<textcolor>FFF7F6F2</textcolor>
+					<align>right</align>
+					<aligny>center</aligny>
+					<label>$INFO[Window.Property(hades.scopes.inside.709.screen)]</label>
+				</control>
+				<control type="label">
+					<left>940</left>
+					<top>220</top>
+					<width>130</width>
+					<height>52</height>
+					<font>HadesScopeSay</font>
+					<textcolor>FFF7F6F2</textcolor>
+					<aligny>center</aligny>
+					<label>P3</label>
+				</control>
+				<control type="image" id="3011">
+					<left>1070</left>
+					<top>228</top>
+					<width>622</width>
+					<height>36</height>
+					<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
+				<control type="label">
+					<left>1698</left>
+					<top>220</top>
+					<width>90</width>
+					<height>26</height>
+					<font>HadesScopeLabel</font>
+					<textcolor>FFA9B4C8</textcolor>
+					<align>right</align>
+					<aligny>center</aligny>
+					<label>$INFO[Window.Property(hades.scopes.inside.p3.film)]</label>
+				</control>
+				<control type="label">
+					<left>1698</left>
+					<top>246</top>
+					<width>90</width>
+					<height>26</height>
+					<font>HadesScopeLabel</font>
+					<textcolor>FFF7F6F2</textcolor>
+					<align>right</align>
+					<aligny>center</aligny>
+					<label>$INFO[Window.Property(hades.scopes.inside.p3.screen)]</label>
+				</control>
+				<control type="label">
+					<left>940</left>
+					<top>300</top>
+					<width>130</width>
+					<height>52</height>
+					<font>HadesScopeSay</font>
+					<textcolor>FFF7F6F2</textcolor>
+					<aligny>center</aligny>
+					<label>BT.2020</label>
+				</control>
+				<control type="image" id="3012">
+					<left>1070</left>
+					<top>308</top>
+					<width>622</width>
+					<height>36</height>
+					<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
+				<control type="label">
+					<left>1698</left>
+					<top>300</top>
+					<width>90</width>
+					<height>26</height>
+					<font>HadesScopeLabel</font>
+					<textcolor>FFA9B4C8</textcolor>
+					<align>right</align>
+					<aligny>center</aligny>
+					<label>$INFO[Window.Property(hades.scopes.inside.2020.film)]</label>
+				</control>
+				<control type="label">
+					<left>1698</left>
+					<top>326</top>
+					<width>90</width>
+					<height>26</height>
+					<font>HadesScopeLabel</font>
+					<textcolor>FFF7F6F2</textcolor>
+					<align>right</align>
+					<aligny>center</aligny>
+					<label>$INFO[Window.Property(hades.scopes.inside.2020.screen)]</label>
+				</control>
+			</control>
+			<control type="group">
+				<left>0</left>
+				<top>0</top>
+				<width>1824</width>
+				<height>580</height>
+				<visible>String.IsEqual(Window.Property(hades.scopes.view),colours) + String.IsEqual(Window.Property(hades.scopes.size),large)</visible>
+				<control type="image" id="3100">
+					<left>460</left>
+					<top>20</top>
+					<width>440</width>
+					<height>376</height>
+					<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
+				<control type="grouplist" id="3120">
+					<left>0</left>
+					<top>0</top>
+					<width>130</width>
+					<height>26</height>
+					<orientation>horizontal</orientation>
+					<itemgap>8</itemgap>
+					<control type="label">
+						<height>26</height>
+						<width min="1" max="100">auto</width>
+						<font>HadesScopeTick</font>
+						<textcolor>99F7F6F2</textcolor>
+						<aligny>center</aligny>
+						<label>BT.709</label>
+					</control>
+					<control type="image" id="3125">
+						<width>12</width>
+						<height>28</height>
+						<visible>String.IsEqual(Window.Property(hades.scopes.triangle),709)</visible>
+						<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+					</control>
+				</control>
+				<control type="grouplist" id="3121">
+					<left>0</left>
+					<top>0</top>
+					<width>130</width>
+					<height>26</height>
+					<orientation>horizontal</orientation>
+					<itemgap>8</itemgap>
+					<control type="label">
+						<height>26</height>
+						<width min="1" max="100">auto</width>
+						<font>HadesScopeTick</font>
+						<textcolor>FFF7F6F2</textcolor>
+						<aligny>center</aligny>
+						<label>P3</label>
+					</control>
+					<control type="image" id="3126">
+						<width>12</width>
+						<height>28</height>
+						<visible>String.IsEqual(Window.Property(hades.scopes.triangle),p3)</visible>
+						<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+					</control>
+				</control>
+				<control type="grouplist" id="3122">
+					<left>0</left>
+					<top>0</top>
+					<width>130</width>
+					<height>26</height>
+					<orientation>horizontal</orientation>
+					<itemgap>8</itemgap>
+					<control type="label">
+						<height>26</height>
+						<width min="1" max="100">auto</width>
+						<font>HadesScopeTick</font>
+						<textcolor>8CF7F6F2</textcolor>
+						<aligny>center</aligny>
+						<label>BT.2020</label>
+					</control>
+					<control type="image" id="3127">
+						<width>12</width>
+						<height>28</height>
+						<visible>String.IsEqual(Window.Property(hades.scopes.triangle),2020)</visible>
+						<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+					</control>
+				</control>
+				<control type="label">
+					<left>940</left>
+					<top>146</top>
+					<width>130</width>
+					<height>52</height>
+					<font>HadesScopeSay</font>
+					<textcolor>FFF7F6F2</textcolor>
+					<aligny>center</aligny>
+					<label>BT.709</label>
+				</control>
+				<control type="image" id="3110">
+					<left>1070</left>
+					<top>154</top>
+					<width>622</width>
+					<height>36</height>
+					<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
+				<control type="label">
+					<left>1698</left>
+					<top>146</top>
+					<width>90</width>
+					<height>26</height>
+					<font>HadesScopeLabel</font>
+					<textcolor>FFA9B4C8</textcolor>
+					<align>right</align>
+					<aligny>center</aligny>
+					<label>$INFO[Window.Property(hades.scopes.inside.709.film)]</label>
+				</control>
+				<control type="label">
+					<left>1698</left>
+					<top>172</top>
+					<width>90</width>
+					<height>26</height>
+					<font>HadesScopeLabel</font>
+					<textcolor>FFF7F6F2</textcolor>
+					<align>right</align>
+					<aligny>center</aligny>
+					<label>$INFO[Window.Property(hades.scopes.inside.709.screen)]</label>
+				</control>
+				<control type="label">
+					<left>940</left>
+					<top>236</top>
+					<width>130</width>
+					<height>52</height>
+					<font>HadesScopeSay</font>
+					<textcolor>FFF7F6F2</textcolor>
+					<aligny>center</aligny>
+					<label>P3</label>
+				</control>
+				<control type="image" id="3111">
+					<left>1070</left>
+					<top>244</top>
+					<width>622</width>
+					<height>36</height>
+					<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
+				<control type="label">
+					<left>1698</left>
+					<top>236</top>
+					<width>90</width>
+					<height>26</height>
+					<font>HadesScopeLabel</font>
+					<textcolor>FFA9B4C8</textcolor>
+					<align>right</align>
+					<aligny>center</aligny>
+					<label>$INFO[Window.Property(hades.scopes.inside.p3.film)]</label>
+				</control>
+				<control type="label">
+					<left>1698</left>
+					<top>262</top>
+					<width>90</width>
+					<height>26</height>
+					<font>HadesScopeLabel</font>
+					<textcolor>FFF7F6F2</textcolor>
+					<align>right</align>
+					<aligny>center</aligny>
+					<label>$INFO[Window.Property(hades.scopes.inside.p3.screen)]</label>
+				</control>
+				<control type="label">
+					<left>940</left>
+					<top>326</top>
+					<width>130</width>
+					<height>52</height>
+					<font>HadesScopeSay</font>
+					<textcolor>FFF7F6F2</textcolor>
+					<aligny>center</aligny>
+					<label>BT.2020</label>
+				</control>
+				<control type="image" id="3112">
+					<left>1070</left>
+					<top>334</top>
+					<width>622</width>
+					<height>36</height>
+					<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
+				<control type="label">
+					<left>1698</left>
+					<top>326</top>
+					<width>90</width>
+					<height>26</height>
+					<font>HadesScopeLabel</font>
+					<textcolor>FFA9B4C8</textcolor>
+					<align>right</align>
+					<aligny>center</aligny>
+					<label>$INFO[Window.Property(hades.scopes.inside.2020.film)]</label>
+				</control>
+				<control type="label">
+					<left>1698</left>
+					<top>352</top>
+					<width>90</width>
+					<height>26</height>
+					<font>HadesScopeLabel</font>
+					<textcolor>FFF7F6F2</textcolor>
+					<align>right</align>
+					<aligny>center</aligny>
+					<label>$INFO[Window.Property(hades.scopes.inside.2020.screen)]</label>
+				</control>
+			</control>
+			<control type="group">
+				<left>0</left>
+				<top>0</top>
+				<width>1824</width>
+				<height>580</height>
+				<visible>String.IsEqual(Window.Property(hades.scopes.view),film) + String.IsEqual(Window.Property(hades.scopes.size),normal)</visible>
+				<control type="image" id="4000">
+					<left>520</left>
+					<top>100</top>
+					<width>1268</width>
+					<height>194</height>
+					<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
+				<control type="label" id="4001">
+					<left>520</left>
+					<top>302</top>
+					<width>480</width>
+					<height>26</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFA9AEB8</textcolor>
+					<align>center</align>
+					<aligny>center</aligny>
+					<label></label>
+				</control>
+				<control type="label" id="4002">
+					<left>520</left>
+					<top>302</top>
+					<width>160</width>
+					<height>26</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFFFDEB3</textcolor>
+					<align>center</align>
+					<aligny>center</aligny>
+					<label></label>
+				</control>
+			</control>
+			<control type="group">
+				<left>0</left>
+				<top>0</top>
+				<width>1824</width>
+				<height>580</height>
+				<visible>String.IsEqual(Window.Property(hades.scopes.view),film) + String.IsEqual(Window.Property(hades.scopes.size),large)</visible>
+				<control type="image" id="4100">
+					<left>520</left>
+					<top>100</top>
+					<width>1268</width>
+					<height>264</height>
+					<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
+				<control type="label" id="4101">
+					<left>520</left>
+					<top>372</top>
+					<width>480</width>
+					<height>26</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFA9AEB8</textcolor>
+					<align>center</align>
+					<aligny>center</aligny>
+					<label></label>
+				</control>
+				<control type="label" id="4102">
+					<left>520</left>
+					<top>372</top>
+					<width>160</width>
+					<height>26</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFFFDEB3</textcolor>
+					<align>center</align>
+					<aligny>center</aligny>
+					<label></label>
+				</control>
+			</control>
+			<control type="group">
+				<left>36</left>
+				<top>410</top>
+				<width>1752</width>
+				<height>158</height>
+				<visible>String.IsEqual(Window.Property(hades.scopes.size),large) + !String.IsEqual(Window.Property(hades.scopes.view),all)</visible>
+				<control type="label">
+					<left>0</left>
+					<top>0</top>
+					<width>860</width>
+					<height>28</height>
+					<font>HadesScopeLabel</font>
+					<textcolor>FFF7F6F2</textcolor>
+					<aligny>center</aligny>
+					<scroll>true</scroll>
+					<label>$INFO[Window.Property(hades.scopes.shares)]</label>
+				</control>
+				<control type="label">
+					<left>880</left>
+					<top>0</top>
+					<width>872</width>
+					<height>28</height>
+					<font>HadesScopeLabel</font>
+					<textcolor>FFA9AEB8</textcolor>
+					<align>right</align>
+					<aligny>center</aligny>
+					<scroll>true</scroll>
+					<label>$INFO[Window.Property(hades.scopes.cuts)]</label>
+				</control>
+				<control type="image" id="931">
+					<left>0</left>
+					<top>34</top>
+					<width>1752</width>
+					<height>10</height>
+					<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>53</top>
+					<width>860</width>
+					<height>26</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFA9AEB8</textcolor>
+					<aligny>center</aligny>
+					<scroll>true</scroll>
+					<label>$INFO[Window.Property(hades.scopes.signals)]</label>
+				</control>
+				<control type="label">
+					<left>880</left>
+					<top>53</top>
+					<width>872</width>
+					<height>26</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFA9AEB8</textcolor>
+					<align>right</align>
+					<aligny>center</aligny>
+					<scroll>true</scroll>
+					<label>$INFO[Window.Property(hades.scopes.clipped)]</label>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>79</top>
+					<width>1752</width>
+					<height>26</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFA9AEB8</textcolor>
+					<aligny>center</aligny>
+					<scroll>true</scroll>
+					<label>$INFO[Window.Property(hades.scopes.below)]</label>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>105</top>
+					<width>860</width>
+					<height>26</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFA9AEB8</textcolor>
+					<aligny>center</aligny>
+					<scroll>true</scroll>
+					<label>$INFO[Window.Property(hades.scopes.cost)]</label>
+				</control>
+				<control type="label">
+					<left>880</left>
+					<top>105</top>
+					<width>872</width>
+					<height>26</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFA9AEB8</textcolor>
+					<align>right</align>
+					<aligny>center</aligny>
+					<scroll>true</scroll>
+					<label>$INFO[Window.Property(hades.scopes.profile)]</label>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>131</top>
+					<width>1752</width>
+					<height>26</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFA9AEB8</textcolor>
+					<aligny>center</aligny>
+					<scroll>true</scroll>
+					<label>$INFO[Window.Property(hades.scopes.compare)]</label>
+				</control>
+			</control>
+			<control type="group">
+				<left>0</left>
+				<top>0</top>
+				<width>1824</width>
+				<height>580</height>
+				<visible>String.IsEqual(Window.Property(hades.scopes.view),all)</visible>
+				<control type="image" id="1300">
+					<left>36</left>
+					<top>84</top>
+					<width>986</width>
+					<height>196</height>
+					<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
+				<control type="label" id="1301">
+					<left>36</left>
+					<top>282</top>
+					<width>120</width>
+					<height>26</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFA9AEB8</textcolor>
+					<align>center</align>
+					<aligny>center</aligny>
+					<label></label>
+				</control>
+				<control type="label" id="1302">
+					<left>36</left>
+					<top>214</top>
+					<width>320</width>
+					<height>26</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFFFDEB3</textcolor>
+					<aligny>center</aligny>
+					<label></label>
+				</control>
+				<control type="label">
+					<left>1066</left>
+					<top>84</top>
+					<width>340</width>
+					<height>26</height>
+					<font>HadesScopeLabel</font>
+					<textcolor>FFA9AEB8</textcolor>
+					<aligny>center</aligny>
+					<label>$INFO[Window.Property(hades.scopes.coloursheading)]</label>
+				</control>
+				<control type="image" id="3300">
+					<left>1070</left>
+					<top>108</top>
+					<width>330</width>
+					<height>208</height>
+					<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
+				<control type="grouplist" id="3321">
+					<left>0</left>
+					<top>0</top>
+					<width>130</width>
+					<height>26</height>
+					<orientation>horizontal</orientation>
+					<itemgap>8</itemgap>
+					<control type="label">
+						<height>26</height>
+						<width min="1" max="100">auto</width>
+						<font>HadesScopeTick</font>
+						<textcolor>FFF7F6F2</textcolor>
+						<aligny>center</aligny>
+						<label>P3</label>
+					</control>
+					<control type="image" id="3326">
+						<width>12</width>
+						<height>28</height>
+						<visible>String.IsEqual(Window.Property(hades.scopes.triangle),p3)</visible>
+						<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+					</control>
+				</control>
+				<control type="label">
+					<left>1384</left>
+					<top>274</top>
+					<width>416</width>
+					<height>28</height>
+					<font>HadesScopeSay</font>
+					<textcolor>FFF7F6F2</textcolor>
+					<aligny>center</aligny>
+					<scroll>true</scroll>
+					<label>$INFO[Window.Property(hades.scopes.insidep3)]</label>
+				</control>
+				<control type="label">
+					<left>36</left>
+					<top>322</top>
+					<width>840</width>
+					<height>26</height>
+					<font>HadesScopeLabel</font>
+					<textcolor>FFA9AEB8</textcolor>
+					<aligny>center</aligny>
+					<label>$INFO[Window.Property(hades.scopes.waveheading)]</label>
+				</control>
+				<control type="image" id="2300">
+					<left>100</left>
+					<top>366</top>
+					<width>776</width>
+					<height>176</height>
+					<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
+				<control type="label" id="2301">
+					<left>14</left>
+					<top>366</top>
+					<width>76</width>
+					<height>26</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFA9AEB8</textcolor>
+					<align>right</align>
+					<aligny>center</aligny>
+					<label></label>
+				</control>
+				<control type="label" id="2302">
+					<left>14</left>
+					<top>366</top>
+					<width>76</width>
+					<height>26</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFFFDEB3</textcolor>
+					<align>right</align>
+					<aligny>center</aligny>
+					<label></label>
+				</control>
+				<control type="label">
+					<left>930</left>
+					<top>322</top>
+					<width>858</width>
+					<height>26</height>
+					<font>HadesScopeLabel</font>
+					<textcolor>FFA9AEB8</textcolor>
+					<aligny>center</aligny>
+					<scroll>true</scroll>
+					<label>$INFO[Window.Property(hades.scopes.filmheading)]</label>
+				</control>
+				<control type="image" id="4300">
+					<left>930</left>
+					<top>362</top>
+					<width>858</width>
+					<height>172</height>
+					<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
+				<control type="label" id="4301">
+					<left>930</left>
+					<top>540</top>
+					<width>480</width>
+					<height>26</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFA9AEB8</textcolor>
+					<align>center</align>
+					<aligny>center</aligny>
+					<label></label>
+				</control>
+				<control type="label" id="4302">
+					<left>930</left>
+					<top>540</top>
+					<width>160</width>
+					<height>26</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFFFDEB3</textcolor>
+					<align>center</align>
+					<aligny>center</aligny>
+					<label></label>
+				</control>
+			</control>
+		</control>
+		<control type="group" id="950">
+			<left>1392</left>
+			<top>170</top>
+			<width>480</width>
+			<height>196</height>
+			<visible>String.IsEqual(Window.Property(hades.scopes.size),small)</visible>
 			<control type="image">
 				<left>0</left>
 				<top>0</top>
-				<width>1920</width>
-				<height>434</height>
-				<texture colordiffuse="D80D0E12">special://xbmc/system/hades/colors-white.png</texture>
-				<aspectratio>stretch</aspectratio>
+				<width>480</width>
+				<height>196</height>
+				<texture border="28" colordiffuse="F2111217">special://xbmc/system/hades/shapes/r28.png</texture>
 			</control>
-			<control type="image">
+			<control type="group">
 				<left>0</left>
 				<top>0</top>
-				<width>1920</width>
-				<height>2</height>
-				<texture colordiffuse="66DBE6FF">special://xbmc/system/hades/colors-white.png</texture>
-				<aspectratio>stretch</aspectratio>
-			</control>
-			<!-- the titles -->
-			<control type="label">
-				<left>24</left>
-				<top>8</top>
 				<width>480</width>
-				<height>30</height>
-				<font>font10</font>
-				<textcolor>FFDBE6FF</textcolor>
-				<label>$INFO[Window.Property(hades.scopes.histogram)]</label>
+				<height>196</height>
+				<visible>!String.IsEqual(Window.Property(hades.scopes.view),colours)</visible>
+				<control type="grouplist">
+					<left>28</left>
+					<top>18</top>
+					<width>432</width>
+					<height>26</height>
+					<orientation>horizontal</orientation>
+					<itemgap>9</itemgap>
+					<control type="image" id="977">
+						<left>0</left>
+						<top>0</top>
+						<width>14</width>
+						<height>28</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.peak.film))</visible>
+						<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+					</control>
+					<control type="label">
+						<height>26</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.peak.film))</visible>
+						<width min="1" max="300">auto</width>
+						<font>HadesScopeLabel</font>
+						<textcolor>FFA9AEB8</textcolor>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.infilm)]</label>
+					</control>
+					<control type="image">
+						<width>8</width>
+						<height>1</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.peak.film)) + !String.IsEmpty(Window.Property(hades.scopes.peak.screen))</visible>
+					</control>
+					<control type="image" id="978">
+						<left>0</left>
+						<top>0</top>
+						<width>14</width>
+						<height>28</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.peak.screen))</visible>
+						<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+					</control>
+					<control type="label">
+						<height>26</height>
+						<visible>!String.IsEmpty(Window.Property(hades.scopes.peak.screen))</visible>
+						<width min="1" max="300">auto</width>
+						<font>HadesScopeLabel</font>
+						<textcolor>FFA9AEB8</textcolor>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hades.scopes.onscreen)]</label>
+					</control>
+				</control>
+				<control type="group">
+					<left>28</left>
+					<top>46</top>
+					<width>432</width>
+					<height>60</height>
+					<control type="grouplist">
+						<left>0</left>
+						<top>0</top>
+						<width>460</width>
+						<height>56</height>
+						<orientation>horizontal</orientation>
+						<itemgap>6</itemgap>
+						<control type="label" id="952">
+							<left>0</left>
+							<top>0</top>
+							<width>100</width>
+							<height>56</height>
+							<visible>!String.IsEmpty(Window.Property(hades.scopes.peak.film))</visible>
+							<font>HadesScopeCorner</font>
+							<textcolor>FFA9B4C8</textcolor>
+							<aligny>center</aligny>
+							<label>$INFO[Window.Property(hades.scopes.peak.film)]</label>
+						</control>
+						<control type="label">
+							<height>70</height>
+							<visible>!String.IsEmpty(Window.Property(hades.scopes.peak.film)) + !String.IsEmpty(Window.Property(hades.scopes.unit.film))</visible>
+							<width min="1" max="80">auto</width>
+							<font>HadesScopeUnit</font>
+							<textcolor>FFA9AEB8</textcolor>
+							<aligny>center</aligny>
+							<label>$INFO[Window.Property(hades.scopes.unit.film)]</label>
+						</control>
+						<control type="image" id="953">
+							<left>0</left>
+							<top>0</top>
+							<width>45</width>
+							<height>56</height>
+							<visible>!String.IsEmpty(Window.Property(hades.scopes.both))</visible>
+							<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+						</control>
+						<control type="label" id="954">
+							<left>0</left>
+							<top>0</top>
+							<width>100</width>
+							<height>56</height>
+							<visible>!String.IsEmpty(Window.Property(hades.scopes.peak.screen))</visible>
+							<font>HadesScopeCorner</font>
+							<textcolor>FFF7F6F2</textcolor>
+							<aligny>center</aligny>
+							<label>$INFO[Window.Property(hades.scopes.peak.screen)]</label>
+						</control>
+						<control type="label">
+							<height>70</height>
+							<visible>!String.IsEmpty(Window.Property(hades.scopes.peak.screen))</visible>
+							<width min="1" max="80">auto</width>
+							<font>HadesScopeUnit</font>
+							<textcolor>FFA9AEB8</textcolor>
+							<aligny>center</aligny>
+							<label>$INFO[Window.Property(hades.scopes.unit.screen)]</label>
+						</control>
+					</control>
+				</control>
 			</control>
-			<control type="label">
-				<left>528</left>
-				<top>8</top>
-				<width>640</width>
-				<height>30</height>
-				<font>font10</font>
-				<textcolor>FFDBE6FF</textcolor>
-				<label>$INFO[Window.Property(hades.scopes.waveform)]</label>
-			</control>
-			<control type="label">
-				<left>1192</left>
-				<top>8</top>
-				<width>256</width>
-				<height>30</height>
-				<font>font10</font>
-				<textcolor>FFDBE6FF</textcolor>
-				<label>$INFO[Window.Property(hades.scopes.chart)]</label>
-			</control>
-			<control type="label">
-				<left>1472</left>
-				<top>8</top>
-				<width>424</width>
-				<height>30</height>
-				<font>font10</font>
-				<textcolor>FFDBE6FF</textcolor>
-				<label>$INFO[Window.Property(hades.scopes.heading)]</label>
-			</control>
-			<!-- the places of the pictures: the histogram, the waveform, the chart, the history -->
-			<control type="image" id="10">
-				<left>24</left>
-				<top>42</top>
+			<control type="group">
+				<left>0</left>
+				<top>0</top>
 				<width>480</width>
-				<height>176</height>
-				<texture colordiffuse="FF050608">special://xbmc/system/hades/colors-white.png</texture>
-				<aspectratio>stretch</aspectratio>
+				<height>196</height>
+				<visible>[String.IsEqual(Window.Property(hades.scopes.view),light) | String.IsEqual(Window.Property(hades.scopes.view),all)]</visible>
+				<control type="image" id="1200">
+					<left>28</left>
+					<top>110</top>
+					<width>424</width>
+					<height>74</height>
+					<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
 			</control>
-			<control type="image" id="13">
-				<left>24</left>
-				<top>226</top>
+			<control type="group">
+				<left>0</left>
+				<top>0</top>
 				<width>480</width>
-				<height>104</height>
-				<texture colordiffuse="FF050608">special://xbmc/system/hades/colors-white.png</texture>
-				<aspectratio>stretch</aspectratio>
+				<height>196</height>
+				<visible>String.IsEqual(Window.Property(hades.scopes.view),wave)</visible>
+				<control type="image" id="2200">
+					<left>28</left>
+					<top>110</top>
+					<width>424</width>
+					<height>74</height>
+					<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
 			</control>
-			<control type="image" id="11">
-				<left>528</left>
-				<top>42</top>
-				<width>640</width>
-				<height>288</height>
-				<texture colordiffuse="FF050608">special://xbmc/system/hades/colors-white.png</texture>
-				<aspectratio>stretch</aspectratio>
-			</control>
-			<control type="image" id="12">
-				<left>1192</left>
-				<top>42</top>
-				<width>256</width>
-				<height>288</height>
-				<texture colordiffuse="FF050608">special://xbmc/system/hades/colors-white.png</texture>
-				<aspectratio>stretch</aspectratio>
-			</control>
-			<!-- what the lines of the history are (under it) and those of the chart (under the chart, to its right edge) -->
-			<control type="label">
-				<left>24</left>
-				<top>334</top>
+			<control type="group">
+				<left>0</left>
+				<top>0</top>
 				<width>480</width>
-				<height>30</height>
-				<font>font10</font>
-				<textcolor>99FFFFFF</textcolor>
-				<label>$INFO[Window.Property(hades.scopes.history)]</label>
+				<height>196</height>
+				<visible>String.IsEqual(Window.Property(hades.scopes.view),film)</visible>
+				<control type="image" id="4200">
+					<left>28</left>
+					<top>114</top>
+					<width>424</width>
+					<height>68</height>
+					<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
 			</control>
-			<control type="label">
-				<left>528</left>
-				<top>334</top>
-				<width>920</width>
-				<height>30</height>
-				<font>font10</font>
-				<align>right</align>
-				<textcolor>99FFFFFF</textcolor>
-				<label>$INFO[Window.Property(hades.scopes.chartlegend)]</label>
+			<control type="group">
+				<left>0</left>
+				<top>0</top>
+				<width>480</width>
+				<height>196</height>
+				<visible>String.IsEqual(Window.Property(hades.scopes.view),colours)</visible>
+				<control type="image" id="3200">
+					<left>211</left>
+					<top>14</top>
+					<width>240</width>
+					<height>168</height>
+					<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
+				<control type="grouplist" id="3220">
+					<left>0</left>
+					<top>0</top>
+					<width>130</width>
+					<height>26</height>
+					<orientation>horizontal</orientation>
+					<itemgap>8</itemgap>
+					<control type="label">
+						<height>26</height>
+						<width min="1" max="100">auto</width>
+						<font>HadesScopeTick</font>
+						<textcolor>99F7F6F2</textcolor>
+						<aligny>center</aligny>
+						<label>BT.709</label>
+					</control>
+					<control type="image" id="3225">
+						<width>12</width>
+						<height>28</height>
+						<visible>String.IsEqual(Window.Property(hades.scopes.triangle),709)</visible>
+						<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+					</control>
+				</control>
+				<control type="grouplist" id="3221">
+					<left>0</left>
+					<top>0</top>
+					<width>130</width>
+					<height>26</height>
+					<orientation>horizontal</orientation>
+					<itemgap>8</itemgap>
+					<control type="label">
+						<height>26</height>
+						<width min="1" max="100">auto</width>
+						<font>HadesScopeTick</font>
+						<textcolor>FFF7F6F2</textcolor>
+						<aligny>center</aligny>
+						<label>P3</label>
+					</control>
+					<control type="image" id="3226">
+						<width>12</width>
+						<height>28</height>
+						<visible>String.IsEqual(Window.Property(hades.scopes.triangle),p3)</visible>
+						<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+					</control>
+				</control>
+				<control type="label">
+					<left>28</left>
+					<top>24</top>
+					<width>240</width>
+					<height>24</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFA9AEB8</textcolor>
+					<aligny>center</aligny>
+					<label>BT.709</label>
+				</control>
+				<control type="label">
+					<left>28</left>
+					<top>46</top>
+					<width>110</width>
+					<height>28</height>
+					<font>HadesScopeSay</font>
+					<textcolor>FFA9B4C8</textcolor>
+					<aligny>center</aligny>
+					<label>$INFO[Window.Property(hades.scopes.inside.709.film)]</label>
+				</control>
+				<control type="label">
+					<left>138</left>
+					<top>46</top>
+					<width>110</width>
+					<height>28</height>
+					<font>HadesScopeSay</font>
+					<textcolor>FFF7F6F2</textcolor>
+					<aligny>center</aligny>
+					<label>$INFO[Window.Property(hades.scopes.inside.709.screen)]</label>
+				</control>
+				<control type="label">
+					<left>28</left>
+					<top>76</top>
+					<width>240</width>
+					<height>24</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFA9AEB8</textcolor>
+					<aligny>center</aligny>
+					<label>P3</label>
+				</control>
+				<control type="label">
+					<left>28</left>
+					<top>98</top>
+					<width>110</width>
+					<height>28</height>
+					<font>HadesScopeSay</font>
+					<textcolor>FFA9B4C8</textcolor>
+					<aligny>center</aligny>
+					<label>$INFO[Window.Property(hades.scopes.inside.p3.film)]</label>
+				</control>
+				<control type="label">
+					<left>138</left>
+					<top>98</top>
+					<width>110</width>
+					<height>28</height>
+					<font>HadesScopeSay</font>
+					<textcolor>FFF7F6F2</textcolor>
+					<aligny>center</aligny>
+					<label>$INFO[Window.Property(hades.scopes.inside.p3.screen)]</label>
+				</control>
+				<control type="label">
+					<left>28</left>
+					<top>128</top>
+					<width>240</width>
+					<height>24</height>
+					<font>HadesScopeTick</font>
+					<textcolor>FFA9AEB8</textcolor>
+					<aligny>center</aligny>
+					<label>BT.2020</label>
+				</control>
+				<control type="label">
+					<left>28</left>
+					<top>150</top>
+					<width>110</width>
+					<height>28</height>
+					<font>HadesScopeSay</font>
+					<textcolor>FFA9B4C8</textcolor>
+					<aligny>center</aligny>
+					<label>$INFO[Window.Property(hades.scopes.inside.2020.film)]</label>
+				</control>
+				<control type="label">
+					<left>138</left>
+					<top>150</top>
+					<width>110</width>
+					<height>28</height>
+					<font>HadesScopeSay</font>
+					<textcolor>FFF7F6F2</textcolor>
+					<aligny>center</aligny>
+					<label>$INFO[Window.Property(hades.scopes.inside.2020.screen)]</label>
+				</control>
 			</control>
-			<!-- the numbers: ten lines fit; more, rare, scroll slowly instead of being cut -->
-			<control type="textbox">
-				<left>1472</left>
-				<top>42</top>
-				<width>424</width>
-				<height>322</height>
-				<font>font10</font>
-				<textcolor>FFFFFFFF</textcolor>
-				<autoscroll delay="4000" time="2000" repeat="6000">true</autoscroll>
-				<label>$INFO[Window.Property(hades.scopes.numbers)]</label>
+		</control>
+		<control type="group" id="960">
+			<left>1466</left>
+			<top>618</top>
+			<width>1824</width>
+			<height>58</height>
+			<visible>!String.IsEmpty(Window.Property(hades.scopes.pill))</visible>
+			<control type="image" id="961">
+				<left>0</left>
+				<top>0</top>
+				<width>406</width>
+				<height>58</height>
+				<texture border="28" colordiffuse="F2111217">special://xbmc/system/hades/shapes/r28.png</texture>
 			</control>
-			<!-- MaxRGB percentiles of the video, in the units of each signal -->
-			<control type="label">
-				<left>24</left>
-				<top>366</top>
-				<width>1872</width>
-				<height>30</height>
-				<font>font10</font>
-				<textcolor>FFDBE6FF</textcolor>
-				<label>$INFO[Window.Property(hades.scopes.percentiles)]</label>
+			<control type="label" id="962">
+				<left>28</left>
+				<top>0</top>
+				<width>1768</width>
+				<height>58</height>
+				<font>HadesScopeSay</font>
+				<textcolor>FFF7F6F2</textcolor>
+				<aligny>center</aligny>
+				<label>$INFO[Window.Property(hades.scopes.pill)]</label>
 			</control>
-			<!-- how often it measures and what it costs, or why it does not; the picture profile on the right -->
-			<control type="label">
-				<left>24</left>
-				<top>400</top>
-				<width>1180</width>
-				<height>30</height>
-				<font>font10</font>
-				<textcolor>99FFFFFF</textcolor>
-				<label>$INFO[Window.Property(hades.scopes.status)]</label>
-			</control>
-			<control type="label">
-				<left>1224</left>
-				<top>400</top>
-				<width>672</width>
-				<height>30</height>
-				<font>font10</font>
-				<align>right</align>
-				<textcolor>FFFFFFFF</textcolor>
-				<label>$INFO[Window.Property(hades.scopes.profile)]</label>
+			<control type="image" id="963">
+				<left>28</left>
+				<top>19</top>
+				<width>20</width>
+				<height>20</height>
+				<visible>!String.IsEmpty(Window.Property(hades.scopes.painted))</visible>
+				<texture colordiffuse="00FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
 			</control>
 		</control>
 	</controls>

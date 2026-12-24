@@ -637,16 +637,10 @@ std::mutex g_photoLock;
 std::shared_ptr<const Photo> g_photo; //!< made once for all the phones
 uint64_t g_making = 0;
 
-//! The light of the film as far as somebody measured it, a second at a time
-struct Second
-{
-  int at{0};
-  std::array<float, 4> light{-1.0f, -1.0f, -1.0f, -1.0f}; //!< cd/m2 out: the greatest, the average; and in
-  int late{0};
-};
-std::vector<Second> g_past;
-std::string g_pastOf;
-uint64_t g_pastSeen = 0;
+//! The frames of the film that were late or lost, by the second that they were in. Its light the analyser keeps itself
+//! (HADES_SCOPES::FilmSeen()), whether it is this page that looks or the TV
+std::map<int, int> g_lost;
+std::string g_lostOf;
 int g_lateSeen = 0;
 
 void Remember()
@@ -656,33 +650,19 @@ void Remember()
   const std::string film = Player()->IsPlayingVideo() ? g_application.CurrentFile() : "";
   const auto& cache = CServiceBroker::GetDataCacheCore();
   const int late = cache.GetVideoDropped() + cache.GetVideoSkipped();
-  if (film != g_pastOf)
+  if (film != g_lostOf)
   {
-    g_past.clear();
-    g_pastOf = film;
+    g_lost.clear();
+    g_lostOf = film;
     g_lateSeen = late;
   }
-  HADES_SCOPES::Afar afar;
-  if (film.empty() || !HADES_SCOPES::TakeAfar(afar, g_pastSeen))
-    return;
-  g_pastSeen = afar.generation;
-  for (const auto& point : afar.history)
+  if (late > g_lateSeen && !film.empty())
   {
-    if (point.second < 0.0)
-      continue;
-    const int second = static_cast<int>(point.second);
-    auto it = std::ranges::lower_bound(g_past, second, {}, &Second::at);
-    if (it == g_past.end() || it->at != second)
-      it = g_past.insert(it, Second{second});
-    const std::array<float, 4> now{point.outPeak, point.outAverage, point.inPeak, point.inAverage};
-    for (size_t i = 0; i < now.size(); ++i)
-      it->light[i] = std::max(it->light[i], now[i]);
-  }
-  if (late > g_lateSeen && !g_past.empty())
-  {
+    const auto seen = HADES_SCOPES::FilmSeen();
     const int at = static_cast<int>(Player()->GetTime() / 1000);
-    auto it = std::ranges::lower_bound(g_past, at, {}, &Second::at);
-    (it == g_past.end() ? g_past.back() : *it).late += late - g_lateSeen;
+    const auto it = std::ranges::lower_bound(seen, at, {}, &HADES_SCOPES::FilmSecond::at);
+    if (!seen.empty())
+      g_lost[(it == seen.end() ? seen.back() : *it).at] += late - g_lateSeen;
   }
   g_lateSeen = late;
 }
@@ -691,13 +671,14 @@ CVariant Past(int from)
 {
   Remember();
   CVariant out(CVariant::VariantTypeObject), points(CVariant::VariantTypeArray);
-  for (auto it = std::ranges::lower_bound(g_past, from, {}, &Second::at); it != g_past.end(); ++it)
+  for (const HADES_SCOPES::FilmSecond& second : HADES_SCOPES::FilmSeen(from))
   {
     CVariant one(CVariant::VariantTypeArray);
-    one.push_back(it->at);
-    for (const float light : it->light)
+    one.push_back(second.at);
+    for (const float light : {second.outPeak, second.outAverage, second.inPeak, second.inAverage})
       one.push_back(light < 0 ? -1.0 : std::round(static_cast<double>(light) * 10.0) / 10.0);
-    one.push_back(it->late);
+    const auto lost = g_lost.find(second.at);
+    one.push_back(lost == g_lost.end() ? 0 : lost->second);
     points.push_back(std::move(one));
   }
   out["p"] = std::move(points);
@@ -1172,8 +1153,8 @@ void StopPicture()
   if (g_watch)
     g_watch->Stop(true);
   g_watch.reset();
-  g_past.clear();
-  g_pastOf.clear();
+  g_lost.clear();
+  g_lostOf.clear();
   const std::lock_guard lock(g_photoLock);
   g_photo.reset();
   g_making = 0;

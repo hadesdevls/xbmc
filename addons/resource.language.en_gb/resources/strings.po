@@ -27581,118 +27581,10 @@ msgctxt "#60750"
 msgid "Video analyser"
 msgstr ""
 
-#. Hades (2.0): help of setting "videoplayer.hadesscopes"; translated in Estuary (#60751)
-#: system/settings/settings.xml
-msgctxt "#60751"
-msgid "For experts. A video analyser over the video that plays: a histogram of its brightness in cd/m² (HDR) or IRE (SDR), with its peak and the peak of your display; the waveform; its colours on the CIE 1931 chart, with the gamuts BT.709, P3 and BT.2020; its peak and average over time; the picture as it comes in against the picture as it goes out, where Hades maps it; where it is clipped, in red (highlights) and blue (shadows), over the picture; and the picture profile that applies. Shift+V on a keyboard, or its button in the video OSD of Estuary, opens it with the waveform of the brightness, then shows RGB, then the RGB parade, then closes it. It measures on the graphics card a few times a second, less often where a frame would be at risk, and never changes the picture or the Dolby Vision signal: it is drawn as the menus are. Off by default."
-msgstr ""
-
-#. Hades (2.0): the analyser: the title of the histogram of an HDR output; translated in Estuary (#60752)
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-msgctxt "#60752"
-msgid "Histogram (cd/m²)"
-msgstr ""
-
-#. Hades (2.0): the analyser: the title of the histogram of an SDR output; translated in Estuary (#60753)
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-msgctxt "#60753"
-msgid "Histogram (IRE)"
-msgstr ""
-
-#. Hades (2.0): the analyser: the title of the histogram with the input measured; translated in Estuary (#60754)
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-msgctxt "#60754"
-msgid "Histogram: the input above, the output below"
-msgstr ""
-
-#. Hades (2.0): the analyser: the title of the waveform of the brightness; translated in Estuary (#60755)
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-msgctxt "#60755"
-msgid "Waveform: brightness"
-msgstr ""
-
-#. Hades (2.0): the analyser: the title of the RGB waveform; translated in Estuary (#60756)
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-msgctxt "#60756"
-msgid "Waveform: RGB"
-msgstr ""
-
-#. Hades (2.0): the analyser: the title of the RGB parade; translated in Estuary (#60757)
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-msgctxt "#60757"
-msgid "Waveform: RGB parade"
-msgstr ""
-
-#. Hades (2.0): the analyser: the title of the chromaticity chart; translated in Estuary (#60758)
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-msgctxt "#60758"
-msgid "Chromaticity (CIE 1931)"
-msgstr ""
-
-#. Hades (2.0): the analyser: what the lines of the chart are, each name in their colour ({0} to {3} start a colour, {4} ends it); translated in Estuary (#60759)
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-msgctxt "#60759"
-msgid "{0}BT.709{4} · {1}P3-D65{4} · {2}BT.2020{4} · {3}the input only{4}"
-msgstr ""
-
-#. Hades (2.0): the analyser: what the lines of the history are, each name in their colour ({0} to {2} start a colour, {3} ends it); translated in Estuary (#60760)
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-msgctxt "#60760"
-msgid "Over time: {0}peak{3}, {1}average{3}, {2}the input{3}"
-msgstr ""
-
-#. Hades (2.0): the analyser: the picture as it goes out; translated in Estuary (#60761)
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-msgctxt "#60761"
-msgid "Output"
-msgstr ""
-
-#. Hades (2.0): the analyser: the picture as it comes in; translated in Estuary (#60762)
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-msgctxt "#60762"
-msgid "Input"
-msgstr ""
-
-#. Hades (2.0): the analyser: the numbers of an HDR picture ({0} peak, {1} the level 99.9 % of it is below, {2} average); translated in Estuary (#60763)
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-msgctxt "#60763"
-msgid "Peak {0} cd/m², 99.9 % below {1}, average {2}"
-msgstr ""
-
-#. Hades (2.0): the analyser: the numbers of an SDR picture ({0} peak, {1} average); translated in Estuary (#60764)
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-msgctxt "#60764"
-msgid "Peak {0} IRE, average {1} IRE"
-msgstr ""
-
-#. Hades (2.0): the analyser: the peak that the display declares; translated in Estuary (#60765)
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-msgctxt "#60765"
-msgid "Display peak {0} cd/m² (red line)"
-msgstr ""
-
 #. Hades (2.0): the analyser: the part of the picture at the limit of its highlights and at black; translated in Estuary (#60766)
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 msgctxt "#60766"
 msgid "Clipped: highlights {0} %, shadows {1} %"
-msgstr ""
-
-#. Hades (2.0): the analyser: what is measured with native Dolby Vision; translated in Estuary (#60767)
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-msgctxt "#60767"
-msgid "Native Dolby Vision: measured as it is sent; the display maps it"
-msgstr ""
-
-#. Hades (2.0): the analyser: the input of a Dolby Vision video that Hades maps; translated in Estuary (#60768)
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-msgctxt "#60768"
-msgid "Input: Dolby Vision, not measured here"
-msgstr ""
-
-#. Hades (2.0): the analyser: the input of a video that Kodi draws itself; translated in Estuary (#60769)
-#: xbmc/dialogs/GUIDialogHadesScopes.cpp
-msgctxt "#60769"
-msgid "Input: measured where Hades maps the picture"
 msgstr ""
 
 #. Hades (2.0): the analyser: a video on a plane of its own; translated in Estuary (#60770)
@@ -35081,4 +34973,310 @@ msgstr ""
 #: addons/skin.estuary/xml/Variables.xml
 msgctxt "#67108"
 msgid "this part of the file has no Dolby Vision data"
+msgstr ""
+
+#. Hades (3.0): the video analyser: its first view, a tab: the light of the scene; one short word
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67200"
+msgid "Light"
+msgstr ""
+
+#. Hades (3.0): the video analyser: a view, a tab: the light across the picture (a waveform); one short word
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67201"
+msgid "Wave"
+msgstr ""
+
+#. Hades (3.0): the video analyser: a view, a tab: the colours of the scene; one short word
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67202"
+msgid "Colours"
+msgstr ""
+
+#. Hades (3.0): the video analyser: a view, a tab: the light of the whole film; one short word
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67203"
+msgid "Film"
+msgstr ""
+
+#. Hades (3.0): the video analyser: a view, a tab: all the graphs at once; one short word
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67204"
+msgid "All"
+msgstr ""
+
+#. Hades (3.0): the video analyser: title of #67200
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67205"
+msgid "The light of this scene"
+msgstr ""
+
+#. Hades (3.0): the video analyser: title of #67201
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67206"
+msgid "The light, by areas"
+msgstr ""
+
+#. Hades (3.0): the video analyser: under #67206: how to read it, in two short lines
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67207"
+msgid "From left to right, as the picture. Higher is brighter."
+msgstr ""
+
+#. Hades (3.0): the video analyser: title of #67202
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67208"
+msgid "The colours of this scene"
+msgstr ""
+
+#. Hades (3.0): the video analyser: title of #67203
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67209"
+msgid "The light of the whole film"
+msgstr ""
+
+#. Hades (3.0): the video analyser: what a colour of the graphs is: the light that the film has
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67210"
+msgid "In the film"
+msgstr ""
+
+#. Hades (3.0): the video analyser: what a colour of the graphs is: the light that goes to the display
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67211"
+msgid "On your screen"
+msgstr ""
+
+#. Hades (3.0): the video analyser: over a number: the brightest light of the scene
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67212"
+msgid "Brightest"
+msgstr ""
+
+#. Hades (3.0): the video analyser: over a number: the average light of the scene
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67213"
+msgid "Average"
+msgstr ""
+
+#. Hades (3.0): the video analyser: beside a line: the brightest light that the display can give
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67214"
+msgid "Your screen reaches here"
+msgstr ""
+
+#. Hades (3.0): the video analyser: how much of the picture is at the brightest that there is. {0}: a number
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67215"
+msgid "At the limit: {0} % of the picture"
+msgstr ""
+
+#. Hades (3.0): the video analyser: after #67215: how much of it was not the same in the film and comes out the same. {0}: a number
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67216"
+msgid "{0} % loses detail"
+msgstr ""
+
+#. Hades (3.0): the video analyser: what Hades does with the light. {0}: a light, "170 nits"
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67217"
+msgid "Hades lowers what is above {0}. The rest goes out as in the film."
+msgstr ""
+
+#. Hades (3.0): the video analyser: what Hades does with the light: nothing
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67218"
+msgid "It goes out as in the film."
+msgstr ""
+
+#. Hades (3.0): the video analyser: what Hades does with the light
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67219"
+msgid "Hades lowers all of the light."
+msgstr ""
+
+#. Hades (3.0): the video analyser: what Hades does with the light
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67220"
+msgid "Hades raises all of the light."
+msgstr ""
+
+#. Hades (3.0): the video analyser: what Hades does with the light. {0}: a light, "5 nits"
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67221"
+msgid "Hades raises what is below {0}. The rest goes out as in the film."
+msgstr ""
+
+#. Hades (3.0): the video analyser: what Hades does with the light. {0}: a light, "5 nits"
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67222"
+msgid "Hades lowers what is below {0}. The rest goes out as in the film."
+msgstr ""
+
+#. Hades (3.0): the video analyser: what Hades does with the light. {0}: a light, "170 nits"
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67223"
+msgid "Hades raises what is above {0}. The rest goes out as in the film."
+msgstr ""
+
+#. Hades (3.0): the video analyser: what Hades does with the light
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67224"
+msgid "Hades raises some of the light and lowers some."
+msgstr ""
+
+#. Hades (3.0): the video analyser: native Dolby Vision: the display maps the picture, so only what it is sent is known
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67225"
+msgid "Dolby Vision: your TV adapts the light. This is the film, as it is sent to it."
+msgstr ""
+
+#. Hades (3.0): the video analyser: the light of the film was not measured, only what goes to the display
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67226"
+msgid "This is the light that goes out. That of the film cannot be measured in this video."
+msgstr ""
+
+#. Hades (3.0): the video analyser: over the graph of the light of the film by its time, which has only what was seen
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67227"
+msgid "The whole film, as far as you have seen it"
+msgstr ""
+
+#. Hades (3.0): the video analyser: in the part of the graph of #67227 that is empty
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67228"
+msgid "not seen yet"
+msgstr ""
+
+#. Hades (3.0): the video analyser: how much of the picture is dark, in between and bright. {0}, {1}, {2}: numbers
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67229"
+msgid "Shadows {0} %  ·  Midtones {1} %  ·  Highlights {2} %"
+msgstr ""
+
+#. Hades (3.0): the video analyser: where #67229 cuts. {0}, {1}: lights, "5 nits"
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67230"
+msgid "Shadows below {0}, highlights above {1}"
+msgstr ""
+
+#. Hades (3.0): the video analyser: under #67208: how to read it
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67231"
+msgid "Each point is a colour of the picture. A screen can show those inside its triangle."
+msgstr ""
+
+#. Hades (3.0): the video analyser: how much of the colour of the picture a kind of display has. {0}: "P3", {1}: a number
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67232"
+msgid "Inside {0}: {1} %"
+msgstr ""
+
+#. Hades (3.0): the video analyser: its keys, for a few seconds after it opens
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67233"
+msgid "Left, right: view  ·  Up, down: size  ·  OK: mark the limits  ·  Back: close"
+msgstr ""
+
+#. Hades (3.0): the video analyser: beside #67212 and #67213: the same number if the picture profile were not on. {0}: a number
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67234"
+msgid "without the profile: {0}"
+msgstr ""
+
+#. Hades (3.0): the video analyser: on top of the light, where an HDR video goes out untouched and is brighter than what the TV declares. {0} is that light, as "800 nits"
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67235"
+msgid "It goes out as in the film. What is above {0}, your TV adapts itself."
+msgstr ""
+
+#. Hades (3.0): the video analyser: before three lights, "120 / 340 / 900 nits": those that 95, 99 and 99.9 % of the picture are below
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67236"
+msgid "95, 99 and 99.9 % of the picture below:"
+msgstr ""
+
+#. Hades (3.0): the video analyser: the red of the picture, over its waveform
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67238"
+msgid "Red"
+msgstr ""
+
+#. Hades (3.0): the video analyser: the green of the picture, over its waveform
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67239"
+msgid "Green"
+msgstr ""
+
+#. Hades (3.0): the video analyser: the blue of the picture, over its waveform
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67240"
+msgid "Blue"
+msgstr ""
+
+#. Hades (3.0): setting "videoplayer.hadesscopescorner"
+#: system/settings/settings.xml
+msgctxt "#67241"
+msgid "Analyser: corner when small"
+msgstr ""
+
+#. Hades (3.0): help of setting "videoplayer.hadesscopescorner"
+#: system/settings/settings.xml
+msgctxt "#67242"
+msgid "Where the video analyser goes when it is small. The key \"down\" moves it to the next corner too."
+msgstr ""
+
+#. Hades (3.0): setting "videoplayer.hadesscopesscale"
+#: system/settings/settings.xml
+msgctxt "#67243"
+msgid "Analyser: scale of the light"
+msgstr ""
+
+#. Hades (3.0): help of setting "videoplayer.hadesscopesscale"
+#: system/settings/settings.xml
+msgctxt "#67244"
+msgid "How far the graphs of the video analyser go. As the scene: up to what the scene has, so that a dark one is seen large too; it grows at once and shrinks slowly. Always whole: up to 10,000 nits, to compare one scene with another. An SDR video always goes from 0 to 100 %."
+msgstr ""
+
+#. Hades (3.0): value of setting "videoplayer.hadesscopesscale"
+#: system/settings/settings.xml
+msgctxt "#67245"
+msgid "As the scene"
+msgstr ""
+
+#. Hades (3.0): value of setting "videoplayer.hadesscopesscale"
+#: system/settings/settings.xml
+msgctxt "#67246"
+msgid "Always whole"
+msgstr ""
+
+#. Hades (3.0): the video analyser: on the scale of the light, in nits, where the white of a screen without HDR is (#67211 says its numbers in percent of it)
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67247"
+msgid "100 % of your screen"
+msgstr ""
+
+#. Hades (3.0): the video analyser: whose a colour of the graphs is, instead of #67211, where the video is brighter than what the TV declares: what is sent to it, which is not all on it
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67248"
+msgid "Sent to your TV"
+msgstr ""
+
+#. Hades (3.0): help of setting "videoplayer.hadesscopes"
+#: system/settings/settings.xml
+msgctxt "#67249"
+msgid "Shows, over the video that plays, the light of the film and that of your screen: where each brightness goes, how it is spread over the picture, its colours and how the light of the whole film has been so far. Left and right change the view, up and down the size, OK marks where the picture is at a limit, and Back closes it. It is opened with Shift+V on a keyboard, with its button in the bar of the video in Estuary and LibreELEC Hades, or from the player information (key O), which offers it even with this off. It never changes the picture nor the Dolby Vision signal, and it stops by itself where it would cost frames. Closed, it does nothing."
+msgstr ""
+
+#. Hades (3.0): in the video analyser: only some of the light, here and there, goes down
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67250"
+msgid "Hades lowers some of the light."
+msgstr ""
+
+#. Hades (3.0): in the video analyser: only some of the light, here and there, goes up
+#: xbmc/dialogs/GUIDialogHadesScopes.cpp
+msgctxt "#67251"
+msgid "Hades raises some of the light."
 msgstr ""
