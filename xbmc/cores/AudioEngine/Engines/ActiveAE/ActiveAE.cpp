@@ -474,7 +474,9 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
           CActiveAEStream *stream;
           stream = *(CActiveAEStream**)msg->data;
           stream->m_drain = true;
-          stream->m_processingBuffers->SetDrain(true);
+          // a stream that was made while the sink could not be opened has no buffers
+          if (stream->m_processingBuffers)
+            stream->m_processingBuffers->SetDrain(true);
           msg->Reply(CActiveAEDataProtocol::ACC);
           stream->m_streamPort->SendInMessage(CActiveAEDataProtocol::STREAMDRAINED);
           return;
@@ -1313,12 +1315,17 @@ void CActiveAE::Configure(AEAudioFormat *desiredFmt)
   const AESinkDevice dev = CAESinkFactory::ParseDevice(device);
   const bool requestedDefaultDevice = IsDefaultDevice(dev);
 
-  if ((!CompareFormat(m_sinkRequestFormat, m_sinkFormat) &&
+  // After an InitSink() that failed, m_sinkRequestFormat already holds the request that failed:
+  // compared with itself, the next attempt would not open the sink, and would configure the
+  // buffers and the resamplers for the format of a sink that is no longer there.
+  if (m_sinkInitFailed ||
+      (!CompareFormat(m_sinkRequestFormat, m_sinkFormat) &&
        !CompareFormat(m_sinkRequestFormat, oldSinkRequestFormat)) ||
       m_currDevice.compare(dev.name) != 0 || m_settings.driver.compare(dev.driver) != 0)
   {
     FlushEngine();
-    if (!InitSink())
+    m_sinkInitFailed = !InitSink();
+    if (m_sinkInitFailed)
       return;
     m_settings.driver = dev.driver;
     m_currDevice = dev.name;
