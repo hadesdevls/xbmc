@@ -2577,6 +2577,21 @@
 						<param name="width" value="530"/>
 						<param name="height" value="32"/>
 					</include>
+					<!-- (Hades 1.2.3: the speakers that the display or the device before it accepts, which device that is and that
+					     the speakers it has are not said: up to six lines, here, where the column has the room) -->
+					<include content="HadesPanelRowText">
+						<param name="name" value="$ADDON[skin.estuary 54935]"/>
+						<param name="value" value="$VAR[HadesAudioDeclVar]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.audio.decl)) | !String.IsEmpty(Window(Home).Property(hades.audio.declwhy)) | !String.IsEmpty(Window(Home).Property(hades.audio.objects))"/>
+						<param name="font" value="font10"/>
+						<param name="width" value="530"/>
+						<param name="namewidth" value="130"/>
+						<param name="valuewidth" value="400"/>
+						<param name="rowheight" value="32"/>
+						<param name="valuetop" value="-1"/>
+						<param name="ruletop" value="-2"/>
+						<param name="valuemax" value="186"/>
+					</include>
 				</control>
 				<control type="grouplist">
 					<left>615</left>
@@ -2666,19 +2681,6 @@
 						<param name="width" value="530"/>
 						<param name="namewidth" value="250"/>
 						<param name="valuewidth" value="280"/>
-						<param name="rowheight" value="32"/>
-						<param name="valuetop" value="-1"/>
-						<param name="ruletop" value="-2"/>
-						<param name="valuemax" value="96"/>
-					</include>
-					<include content="HadesPanelRowText">
-						<param name="name" value="$ADDON[skin.estuary 54935]"/>
-						<param name="value" value="$VAR[HadesAudioDeclVar]"/>
-						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.audio.decl)) | !String.IsEmpty(Window(Home).Property(hades.audio.declwhy)) | !String.IsEmpty(Window(Home).Property(hades.audio.objects))"/>
-						<param name="font" value="font10"/>
-						<param name="width" value="530"/>
-						<param name="namewidth" value="130"/>
-						<param name="valuewidth" value="400"/>
 						<param name="rowheight" value="32"/>
 						<param name="valuetop" value="-1"/>
 						<param name="ruletop" value="-2"/>

@@ -49,6 +49,23 @@
  * A receiver of CTA-861-D declares 5.1 as FL/FR, LFE, FC, RL/RR and 7.1 with RLC/RRC as well (the
  * channel allocation of HDMI's PCM carries 7.1 so): RL/RR are its surrounds then, RLC/RRC its backs.
  * Where LS/RS or SiL/SiR are declared, those are the surrounds and BL/BR the backs.
+ * The two bits that CTA-861-H deprecates (F16, RLC/RRC; F33, TpLS/TpRS: "must be 0", libdisplay-info
+ * 0.4.0 parse_speaker_alloc() reads neither in a block of revision 3) place no speaker of their own:
+ * RLC/RRC are the backs only in the form of CTA-861-D, where nothing else names the backs (no LS/RS,
+ * no SiL/SiR); where the surrounds are named, the backs are BL/BR's alone. TpLS/TpRS is never placed:
+ * the top sides are TpSiL/TpSiR's. A block that sets it has it named with the speakers the plan has no
+ * place for (DeclaredOffPlan()), so that nothing it says is lost.
+ *
+ * What declares them (DeclarerOf()): an EDID says which device it is of only through the physical
+ * address of its HDMI vendor block (HDMI 1.4b 8.3.2, CEC's A.B.C.D, one level for each device on the
+ * way down from the TV, which is 0.0.0.0). A source at depth 2 or more (x.y.0.0, y not 0) is
+ * connected through a repeater, a sound bar, an AV receiver or a switch, and that device gives the
+ * source an EDID of its own: the name and the picture of the display it passes on, its own sound
+ * (the audio blocks are that device's). At depth 1 the source is on the display itself, and the
+ * display's audio blocks are its own or those of a device on its eARC or ARC, which a TV forwards:
+ * the EDID cannot tell which. An EDID without that address (DisplayPort, an ELD) says nothing of it.
+ * None of these blocks says which speakers the device really has: a speaker allocation is what it
+ * accepts; only a Room Configuration or Speaker Location Data Block (CTA-861-G) says the room.
  *
  * Kodi's channels name a 5.1 surround pair BL/BR or SL/SR as its decoder has them: on the plan both
  * are the surrounds (SL/SR), and BL/BR the backs only where the sides are there too.
@@ -95,6 +112,9 @@ struct EdidAudio
   std::vector<uint8_t> located;
   //! read from an ELD: its first byte of the allocation alone, no height
   bool fromEld = false;
+  //! the physical address of its HDMI vendor block (A.B.C.D as 0xABCD; HDMI 1.4b 8.3.2), 0xFFFF where
+  //! it has none
+  uint16_t physicalAddress = 0xFFFF;
 };
 
 /*!
@@ -149,6 +169,11 @@ inline EdidAudio AudioOfEdid(std::span<const uint8_t> edid)
           at += coordinates ? 5 : 2;
         }
       }
+      // (the HDMI vendor block, 00-0C-03 sent least significant byte first, and its physical address,
+      // the first one only)
+      else if (tag == 3 && length >= 5 && b[i + 1] == 0x03 && b[i + 2] == 0x0C && b[i + 3] == 0x00 &&
+               audio.physicalAddress == 0xFFFF)
+        audio.physicalAddress = static_cast<uint16_t>((b[i + 4] << 8) | b[i + 5]);
       else if (tag == 1)
       {
         for (std::size_t s = i + 1; s + 3 <= i + 1 + length; s += 3)
@@ -243,8 +268,9 @@ inline Places Declared(const Allocation& a)
   const bool sides = Bit(a, 1, 3) || Bit(a, 1, 6);
   if (sides)
   {
+    // (CTA-861-G and later: the backs are BL/BR; RLC/RRC, deprecated, places nothing then)
     pair("SL", "SR");
-    if (rlrr || rlcrrc)
+    if (rlrr)
       pair("BL", "BR");
   }
   else
@@ -262,7 +288,8 @@ inline Places Declared(const Allocation& a)
     p.insert("TFC");
   if (Bit(a, 1, 5))
     p.insert("TBC");
-  if (Bit(a, 1, 7) || Bit(a, 2, 3))
+  // (TpLS/TpRS, byte 3 bit 3, deprecated by CTA-861-H: not placed, DeclaredOffPlan() names it)
+  if (Bit(a, 1, 7))
     pair("TSL", "TSR");
   if (Bit(a, 2, 0))
     pair("TBL", "TBR");
@@ -281,6 +308,8 @@ inline std::vector<std::string> DeclaredOffPlan(const Allocation& a)
     off.emplace_back("BtFC");
   if (Bit(a, 2, 2))
     off.emplace_back("BtFL/BtFR");
+  if (Bit(a, 2, 3))
+    off.emplace_back("TpLS/TpRS (deprecated)");
   if (Bit(a, 2, 4))
     off.emplace_back("LSd/RSd");
   return off;
@@ -367,6 +396,76 @@ inline Places DeclaredPlaces(const EdidAudio& audio, std::vector<std::string>& o
   return p;
 }
 
+/*!
+ * \brief The speakers that the device says it has in the room: its Room Configuration Data Block and
+ *        the named places of its Speaker Location Data Block (not its speaker allocation, which is
+ *        what it accepts); nothing where it has neither
+ */
+inline std::optional<Places> RoomPlaces(const EdidAudio& audio)
+{
+  if (!audio.room && audio.located.empty())
+    return std::nullopt;
+  Places p;
+  if (audio.room)
+    p = Declared(*audio.room);
+  std::vector<std::string> off;
+  for (const std::string& place : Located(audio.located, off))
+    p.insert(place);
+  return p;
+}
+
+//! Which device the speakers of an EDID are declared by, as far as its physical address tells
+enum class Declarer
+{
+  //! the EDID gives no address (DisplayPort, an ELD, no HDMI vendor block): the device it names
+  NAMED,
+  //! depth 2 or more: a device between the source and the display (a sound bar, an AV receiver, a
+  //! switch), whose own audio blocks these are, though the name is the display's
+  REPEATER,
+  //! depth 1: the display, or a device on its eARC or ARC that it forwards; the EDID cannot tell
+  DISPLAY_OR_ITS_ARC,
+};
+
+//! The depth of a physical address: 1 for A.0.0.0, 2 for A.B.0.0...; 0 for 0.0.0.0 and for one with
+//! a level of 0 before one that is not (not valid), or 0xFFFF (none)
+inline int PhysicalDepth(uint16_t address)
+{
+  if (address == 0xFFFF)
+    return 0;
+  int depth = 0;
+  bool ended = false;
+  for (int n = 3; n >= 0; --n)
+  {
+    const int level = (address >> (4 * n)) & 0xF;
+    if (level == 0)
+      ended = true;
+    else if (ended)
+      return 0;
+    else
+      ++depth;
+  }
+  return depth;
+}
+
+inline Declarer DeclarerOf(const EdidAudio& audio)
+{
+  if (audio.fromEld)
+    return Declarer::NAMED;
+  const int depth = PhysicalDepth(audio.physicalAddress);
+  return depth >= 2 ? Declarer::REPEATER : depth == 1 ? Declarer::DISPLAY_OR_ITS_ARC : Declarer::NAMED;
+}
+
+//! The address as CEC writes it, "2.2.0.0"; empty for none
+inline std::string PhysicalAddressText(uint16_t address)
+{
+  if (address == 0xFFFF)
+    return "";
+  std::string s;
+  for (int n = 3; n >= 0; --n)
+    s += std::to_string((address >> (4 * n)) & 0xF) + (n ? "." : "");
+  return s;
+}
+
 //! What is known of the sound output that the sink plays to, for DeclaredBy()
 struct SinkFacts
 {
@@ -400,6 +499,10 @@ struct SinkDeclared
   //! output), "eld" (the ELD alone: no heights)
   std::string from;
   EdidAudio audio; //!< what was read, for the objects it declares
+  //! which device declares them (DeclarerOf()), where any are
+  Declarer declarer = Declarer::NAMED;
+  //! the speakers it says it has in the room (RoomPlaces()): none where it says nothing of them
+  std::optional<Places> room;
 };
 
 /*!
@@ -443,7 +546,11 @@ inline SinkDeclared DeclaredBy(const SinkFacts& facts)
   if (places.empty())
     d.why = "none";
   else
+  {
     d.places = places;
+    d.declarer = DeclarerOf(d.audio);
+    d.room = RoomPlaces(d.audio);
+  }
   return d;
 }
 

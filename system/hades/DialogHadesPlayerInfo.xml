@@ -8972,6 +8972,66 @@
 							<aspectratio>stretch</aspectratio>
 						</control>
 					</control>
+					<control type="grouplist">
+						<width>530</width>
+						<height min="32" max="400">auto</height>
+						<orientation>vertical</orientation>
+						<itemgap>0</itemgap>
+						<usecontrolcoords>true</usecontrolcoords>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.audio.decl)) | !String.IsEmpty(Window(Home).Property(hades.audio.declwhy)) | !String.IsEmpty(Window(Home).Property(hades.audio.objects))</visible>
+						<control type="group">
+							<left>0</left>
+							<top>0</top>
+							<width>130</width>
+							<height>0</height>
+							<control type="label">
+								<left>0</left>
+								<top>0</top>
+								<width>130</width>
+								<height>32</height>
+								<aligny>center</aligny>
+								<font>font10</font>
+								<textcolor>FF8C93A1</textcolor>
+								<label>$ADDON[skin.estuary 54935]</label>
+								<align>left</align>
+								<disabledcolor>40FFFFFF</disabledcolor>
+								<selectedcolor>FFFFB70F</selectedcolor>
+								<scroll estuary="false">true</scroll>
+								<scrollspeed>40</scrollspeed>
+							</control>
+						</control>
+						<control type="textbox">
+							<left>130</left>
+							<top>-1</top>
+							<width>400</width>
+							<height min="1" max="186">auto</height>
+							<align>right</align>
+							<font>font10</font>
+							<textcolor>FFEEF1F6</textcolor>
+							<label>$VAR[HadesAudioDeclVar]</label>
+							<visible>!String.IsEqual(Window(Home).Property(hades.f.),1)</visible>
+						</control>
+						<control type="textbox">
+							<left>130</left>
+							<top>-1</top>
+							<width>400</width>
+							<height min="1" max="186">auto</height>
+							<align>right</align>
+							<font>font10</font>
+							<textcolor>FFFFDEB3</textcolor>
+							<label>$VAR[HadesAudioDeclVar]</label>
+							<visible>String.IsEqual(Window(Home).Property(hades.f.),1)</visible>
+						</control>
+						<control type="image">
+							<left>0</left>
+							<top>-2</top>
+							<width>530</width>
+							<height>1</height>
+							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
+							<aspectratio>stretch</aspectratio>
+						</control>
+						<align>left</align>
+					</control>
 					<align>left</align>
 				</control>
 				<control type="grouplist">
@@ -9343,66 +9403,6 @@
 							<font>font10</font>
 							<textcolor>FFFFDEB3</textcolor>
 							<label>$VAR[HadesAudioSentVar]</label>
-							<visible>String.IsEqual(Window(Home).Property(hades.f.),1)</visible>
-						</control>
-						<control type="image">
-							<left>0</left>
-							<top>-2</top>
-							<width>530</width>
-							<height>1</height>
-							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
-							<aspectratio>stretch</aspectratio>
-						</control>
-						<align>left</align>
-					</control>
-					<control type="grouplist">
-						<width>530</width>
-						<height min="32" max="400">auto</height>
-						<orientation>vertical</orientation>
-						<itemgap>0</itemgap>
-						<usecontrolcoords>true</usecontrolcoords>
-						<visible>!String.IsEmpty(Window(Home).Property(hades.audio.decl)) | !String.IsEmpty(Window(Home).Property(hades.audio.declwhy)) | !String.IsEmpty(Window(Home).Property(hades.audio.objects))</visible>
-						<control type="group">
-							<left>0</left>
-							<top>0</top>
-							<width>130</width>
-							<height>0</height>
-							<control type="label">
-								<left>0</left>
-								<top>0</top>
-								<width>130</width>
-								<height>32</height>
-								<aligny>center</aligny>
-								<font>font10</font>
-								<textcolor>FF8C93A1</textcolor>
-								<label>$ADDON[skin.estuary 54935]</label>
-								<align>left</align>
-								<disabledcolor>40FFFFFF</disabledcolor>
-								<selectedcolor>FFFFB70F</selectedcolor>
-								<scroll estuary="false">true</scroll>
-								<scrollspeed>40</scrollspeed>
-							</control>
-						</control>
-						<control type="textbox">
-							<left>130</left>
-							<top>-1</top>
-							<width>400</width>
-							<height min="1" max="96">auto</height>
-							<align>right</align>
-							<font>font10</font>
-							<textcolor>FFEEF1F6</textcolor>
-							<label>$VAR[HadesAudioDeclVar]</label>
-							<visible>!String.IsEqual(Window(Home).Property(hades.f.),1)</visible>
-						</control>
-						<control type="textbox">
-							<left>130</left>
-							<top>-1</top>
-							<width>400</width>
-							<height min="1" max="96">auto</height>
-							<align>right</align>
-							<font>font10</font>
-							<textcolor>FFFFDEB3</textcolor>
-							<label>$VAR[HadesAudioDeclVar]</label>
 							<visible>String.IsEqual(Window(Home).Property(hades.f.),1)</visible>
 						</control>
 						<control type="image">

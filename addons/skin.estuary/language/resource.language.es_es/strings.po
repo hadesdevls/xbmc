@@ -6672,3 +6672,45 @@ msgstr "No se envía como Dolby Vision: se eligió otra salida para este vídeo.
 msgctxt "#54960"
 msgid "To send it as Dolby Vision, choose Dolby Vision with the button below, or in \"HDR output (this video)\" in the player settings."
 msgstr "Para enviarlo como Dolby Vision, elige Dolby Vision con el botón de abajo o en \"Salida HDR (este vídeo)\" en los ajustes del reproductor."
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information, the speakers: the layout of the speakers declared follows: what the display or receiver accepts, not the speakers it has (SpeakerPlan.h)
+msgctxt "#54961"
+msgid "accepts up to"
+msgstr "admite hasta"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information, the speakers: the device that the PC is connected through (a sound bar, a receiver, a switch), before the name of the display it passes on (SpeakerPlan.h)
+msgctxt "#54962"
+msgid "the device between this PC and"
+msgstr "el aparato entre este PC y"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information, the speakers: the same, where the display has no name (SpeakerPlan.h)
+msgctxt "#54963"
+msgid "the device between this PC and the display"
+msgstr "el aparato entre este PC y la pantalla"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information, the speakers: after the name of the display: the EDID cannot tell its own speakers from those of a device on its eARC or ARC (SpeakerPlan.h)
+msgctxt "#54964"
+msgid "or the device on its eARC/ARC"
+msgstr "o el aparato de su eARC/ARC"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information, the speakers: the same, where the display has no name (SpeakerPlan.h)
+msgctxt "#54965"
+msgid "the display or the device on its eARC/ARC"
+msgstr "la pantalla o el aparato de su eARC/ARC"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information, the speakers: the speakers that the device says it has in the room (Room Configuration or Speaker Location Data Block) follow (SpeakerPlan.h)
+msgctxt "#54966"
+msgid "its speakers:"
+msgstr "sus altavoces:"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information, the speakers: the device declares no Room Configuration or Speaker Location Data Block: which speakers it really has is not known (SpeakerPlan.h)
+msgctxt "#54967"
+msgid "it does not say which speakers it has"
+msgstr "no dice qué altavoces tiene"
