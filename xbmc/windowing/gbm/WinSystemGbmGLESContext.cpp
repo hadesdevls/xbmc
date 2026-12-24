@@ -4450,7 +4450,12 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
       known = true;
     }
     // (primaries that are no gamut are left out: then the BT.2020 of the signal)
-    mapping = dvbridge_sdr_mapping(known ? xy : nullptr);
+    // (Hades: for the display that videoscreen.hadesdvsdrtarget says it is shown on: Reference, the
+    // output as it was, unless the user chose another)
+    const int target = settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVSDRTARGET)
+                           ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVSDRTARGET)
+                           : DVBRIDGE_SDR_TARGET_REFERENCE;
+    mapping = dvbridge_sdr_mapping_for(target, known ? xy : nullptr);
   }
   else if (settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) &&
       settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) != 0 &&

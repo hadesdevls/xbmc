@@ -159,6 +159,9 @@ bool dvbridge_hdr10_mapping_valid(const struct dvbridge_hdr10_mapping *m)
     if (!(m->black >= 0.0f && m->black <= DVBRIDGE_HDR10_BLACK_MAX) ||
         (m->black > 0.0f && m->target != DVBRIDGE_HDR10_TARGET_HDR10))
         return false;
+    /* Hades: the 2.2 EOTF is of an SDR target only */
+    if (m->gamma22 && m->target != DVBRIDGE_HDR10_TARGET_SDR)
+        return false;
     /* Hades: an SDR output is BT.709 (Kodi signals no other gamut there) */
     if (m->target != DVBRIDGE_HDR10_TARGET_HDR10 &&
         (m->target != DVBRIDGE_HDR10_TARGET_SDR || m->gamut != DVBRIDGE_HDR10_GAMUT_BT709))
@@ -178,6 +181,11 @@ bool dvbridge_hdr10_mapping_valid(const struct dvbridge_hdr10_mapping *m)
 
 struct dvbridge_hdr10_mapping dvbridge_sdr_mapping(const float *source_xy)
 {
+    return dvbridge_sdr_mapping_for(DVBRIDGE_SDR_TARGET_REFERENCE, source_xy);
+}
+
+struct dvbridge_hdr10_mapping dvbridge_sdr_mapping_for(int sdr_target, const float *source_xy)
+{
     struct dvbridge_hdr10_mapping m = {
         .enabled = true,
         .peak = DVBRIDGE_SDR_WHITE,
@@ -185,6 +193,12 @@ struct dvbridge_hdr10_mapping dvbridge_sdr_mapping(const float *source_xy)
         .curve = DVBRIDGE_HDR10_CURVE_BT2390,
         .target = DVBRIDGE_HDR10_TARGET_SDR,
     };
+    if (sdr_target == DVBRIDGE_SDR_TARGET_BRIGHT_ROOM) {
+        m.peak = DVBRIDGE_SDR_WHITE_BRIGHT_ROOM;
+        m.gamma22 = true;
+    } else if (sdr_target == DVBRIDGE_SDR_TARGET_PROJECTOR) {
+        m.peak = DVBRIDGE_SDR_WHITE_PROJECTOR;
+    }
     if (source_xy) {
         m.source_known = true;
         for (int i = 0; i < 8; ++i)

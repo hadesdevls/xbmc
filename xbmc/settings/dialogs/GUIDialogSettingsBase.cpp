@@ -626,6 +626,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // the black of the display for Dolby Vision Low-Latency (System > Display): label, help
   if (labelId >= 40980 && labelId <= 40983)
     return CGUIUtils::GetHadesString(labelId, 32276 + (labelId - 40980));
+  // the display that Dolby Vision mapped to SDR is made for (System > Display): label, help, values
+  if (labelId >= 41130 && labelId <= 41134)
+    return CGUIUtils::GetHadesString(labelId, 32610 + (labelId - 41130));
   // the peak of the content mapping v4.0 set by hand (System > Display): labels, help
   if (labelId >= 41120 && labelId <= 41123)
     return CGUIUtils::GetHadesString(labelId, 32600 + (labelId - 41120));

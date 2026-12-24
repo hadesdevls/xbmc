@@ -2351,6 +2351,7 @@ void CDVBridgeGLES::SetConversionMapping(const dvbridge_hdr10_mapping& mapping)
       (!mapping.enabled ||
        (mapping.peak == m_convertMapping.peak && mapping.gamut == m_convertMapping.gamut &&
         mapping.curve == m_convertMapping.curve && mapping.target == m_convertMapping.target &&
+        mapping.gamma22 == m_convertMapping.gamma22 &&
         mapping.source_known == m_convertMapping.source_known &&
         (!mapping.source_known ||
          std::equal(std::begin(mapping.source_xy), std::end(mapping.source_xy),

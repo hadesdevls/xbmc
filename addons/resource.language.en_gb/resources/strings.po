@@ -27233,3 +27233,33 @@ msgstr ""
 msgctxt "#41123"
 msgid "The peak brightness of the TV in cd/m², as measured or as its maker states it. Used only while \"Tone mapping v4.0: set the TV's peak by hand\" is on. Applies from the next video."
 msgstr ""
+
+#. Hades: setting label "videoscreen.hadesdvsdrtarget"
+#: system/settings/settings.xml
+msgctxt "#41130"
+msgid "Dolby Vision to SDR: the display it is made for"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvsdrtarget"
+#: system/settings/settings.xml
+msgctxt "#41131"
+msgid "On a display that takes no HDR, a Dolby Vision video is converted to ordinary SDR, and this says what kind of display that SDR is made for. Reference (the default): a display that shows white at 203 cd/m² with gamma 2.4, as the standards define for SDR made from HDR. Bright room: a display set brighter, white at 300 cd/m² with gamma 2.2, as many TVs in a lit living room: choose it if the picture looks too bright or washed out with Reference. Projector: a dimmer display, white at 100 cd/m²: choose it if the picture looks too dark with Reference. Nothing is clipped in any of them: what is brighter than the display's white is compressed. Applies from the next video."
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvsdrtarget": reference
+#: system/settings/settings.xml
+msgctxt "#41132"
+msgid "Reference"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvsdrtarget": bright room
+#: system/settings/settings.xml
+msgctxt "#41133"
+msgid "Bright room"
+msgstr ""
+
+#. Hades: value of setting "videoscreen.hadesdvsdrtarget": projector
+#: system/settings/settings.xml
+msgctxt "#41134"
+msgid "Projector"
+msgstr ""
