@@ -584,12 +584,24 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
             ? m_mode->clock * 1000.0 / (static_cast<double>(m_mode->htotal) * m_mode->vtotal)
             : 0.0;
     const bool slow = CModesetReport::Slow(ms);
+    // Hades: ... and how soon after the change of mode before it, where that was less than 10 s
+    // ago: two in a row reach the display while it still sets itself up for the first (the LG C5
+    // sends its hot-plug about 2.3 s after each), as at the end of native Dolby Vision on
+    // 2026-11-19 10:04:06-07, after which the TV stayed black
+    std::string after;
+    if (m_lastModesetAt)
+    {
+      const auto since =
+          std::chrono::duration_cast<std::chrono::milliseconds>(commitStart - *m_lastModesetAt);
+      if (since < std::chrono::seconds(10))
+        after = StringUtils::Format("; {} ms after the change of mode before it", since.count());
+    }
     CLog::Log(slow ? LOGWARNING : LOGINFO,
               "Change of mode on {} to {}x{} @ {:.3f} Hz{}: the driver took its commit in {:.0f} "
-              "ms; the output went over {} and goes over {} now{}",
+              "ms; the output went over {} and goes over {} now{}{}",
               m_connector->GetName(), m_mode ? m_mode->hdisplay : 0, m_mode ? m_mode->vdisplay : 0,
               hz, m_active ? "" : " (output off)", ms, CModesetReport::LinkText(linkBefore),
-              CModesetReport::LinkText(linkAfter),
+              CModesetReport::LinkText(linkAfter), after,
               slow ? " (slow: nvidia-drm waits up to 3 s for the flip of a commit, and NVIDIA's "
                      "driver up to 3 s for the display engine to finish a mode set; the kernel "
                      "log says what they did, in its lines \"Hades: head\")"
