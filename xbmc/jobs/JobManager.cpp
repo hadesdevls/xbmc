@@ -448,6 +448,13 @@ void CJobManager::UnPauseJobs()
   std::unique_lock lock(m_section);
   m_pauseJobs = false;
 
+  // Hades: not where nothing is queued. CApplication::ProcessSlow() calls this every 500 ms while
+  // no video plays, and with an empty queue StartWorkers() only set m_jobEvent: every idle worker
+  // woke twice a second for nothing, and none of them ever reached the 30 s without a job that
+  // ends it (GetNextJob()).
+  if (CountQueuedJobs() == 0)
+    return;
+
   // Nothing was made to run what was queued while paused, so it would sit until something else
   // was asked for
   StartWorkers(CJob::PRIORITY_LOW_PAUSABLE);
