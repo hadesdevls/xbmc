@@ -12552,7 +12552,13 @@ void CWinSystemGbmGLESContext::DVMenusCarrySdr(const VideoPicture& picture)
 
 bool CWinSystemGbmGLESContext::BeginDVMenusSdrVideo()
 {
-  if (!m_dvMenus || !m_dvMenusSdr || m_dvMenusSdrBound || m_dvMenusSdrFboFailed)
+  return m_dvMenus && m_dvMenusSdr &&
+         BindSdrVideoFbo("under the menus in Dolby Vision: they end, and it goes out in SDR");
+}
+
+bool CWinSystemGbmGLESContext::BindSdrVideoFbo(const char* whose)
+{
+  if (m_dvMenusSdrBound || m_dvMenusSdrFboFailed)
     return false;
   GLint previous = 0;
   glGetIntegerv(GL_FRAMEBUFFER_BINDING, &previous);
@@ -12568,9 +12574,8 @@ bool CWinSystemGbmGLESContext::BeginDVMenusSdrVideo()
       m_dvMenusSdrFbo.Cleanup();
       m_dvMenusSdrFboFailed = true;
       glBindFramebuffer(GL_FRAMEBUFFER, previous);
-      CLog::Log(LOGWARNING, "DVBridge: no framebuffer of 10 bits could be made for the SDR video under the "
-                            "menus in Dolby Vision ({}x{}): they end, and it goes out in SDR",
-                m_nWidth, m_nHeight);
+      CLog::Log(LOGWARNING, "DVBridge: no framebuffer of 10 bits ({}x{}) could be made for the SDR video {}",
+                m_nWidth, m_nHeight, whose);
       return false;
     }
     m_dvMenusSdrFboWidth = m_nWidth;
@@ -12607,8 +12612,15 @@ void CWinSystemGbmGLESContext::EndDVMenusSdrVideo()
 
 void CWinSystemGbmGLESContext::DVMenusDrawSdrVideo(const dvbridge_graphics_range* expand)
 {
-  const auto target = m_dvBridge ? m_dvBridge->GetPQFramebuffer() : 0;
-  if (!target || !m_compositeShader)
+  // (into the logical orientation of the picture of the bridge, its first row the top: CompositeGui())
+  if (const auto target = m_dvBridge ? m_dvBridge->GetPQFramebuffer() : 0)
+    DrawSdrVideoInto(target, DVBRIDGE::TRANSPORT_WIDTH, DVBRIDGE::TRANSPORT_HEIGHT, true, expand);
+}
+
+void CWinSystemGbmGLESContext::DrawSdrVideoInto(
+    GLuint target, int width, int height, bool topFirst, const dvbridge_graphics_range* expand)
+{
+  if (!m_compositeShader)
     return;
   GLint previousFramebuffer = 0;
   GLint previousViewport[4]{};
@@ -12619,16 +12631,18 @@ void CWinSystemGbmGLESContext::DVMenusDrawSdrVideo(const dvbridge_graphics_range
   glDisable(GL_SCISSOR_TEST);
   glDisable(GL_BLEND);
   glBindFramebuffer(GL_FRAMEBUFFER, target);
-  glViewport(0, 0, DVBRIDGE::TRANSPORT_WIDTH, DVBRIDGE::TRANSPORT_HEIGHT);
+  glViewport(0, 0, width, height);
   // the colour of the picture only: its alpha stays that of a pixel that nothing is drawn over (2, as
-  // dvbridge_render_graphics() clears it), and the GUI is composited over it as over the black (CompositeGui())
-  glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_FALSE);
+  // dvbridge_render_graphics() clears it), and the GUI is composited over it as over the black (CompositeGui()). The
+  // window's alpha is that of the picture, as an HDR video that its renderer draws there leaves it
+  glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, topFirst ? GL_FALSE : GL_TRUE);
   glActiveTexture(GL_TEXTURE0);
   glBindTexture(GL_TEXTURE_2D, m_dvMenusSdrFbo.Texture());
-  // the same conversion as the GUI's, into the same logical orientation (CompositeGui())
+  // the same conversion as the GUI's, into the same orientation (CompositeGui())
   const float w = static_cast<float>(m_dvMenusSdrFboWidth);
   const float h = static_cast<float>(m_dvMenusSdrFboHeight);
-  GLfloat proj[16] = {2.0f / w, 0, 0, 0, 0, 2.0f / h, 0, 0, 0, 0, -1, 0, -1.0f, -1.0f, 0, 1};
+  const float down = topFirst ? 1.0f : -1.0f;
+  GLfloat proj[16] = {2.0f / w, 0, 0, 0, 0, down * 2.0f / h, 0, 0, 0, 0, -1, 0, -1.0f, -down, 0, 1};
   m_compositeShader->SetProjection(proj);
   // Hades: ... expanded to HDR by the curve that its metadata describe (videoscreen.hadesdvsdrexpand); the GUI
   // composited after it never is
@@ -12693,9 +12707,8 @@ bool Hdr10MenusAsSdrSetting()
 
 // the picture whose HDR signalling and colorimetry the display is told for them: PQ in BT.2020, with the static
 // metadata of CHdr10Menus::MetadataOf() (in the units that SetHDR() converts them from)
-void Hdr10MenusPicture(VideoPicture& picture, int whitePercent, int width, int height)
+void Hdr10PictureOf(VideoPicture& picture, const CHdr10Menus::Metadata& m, int width, int height)
 {
-  const CHdr10Menus::Metadata m = CHdr10Menus::MetadataOf(whitePercent);
   picture.color_transfer = AVCOL_TRC_SMPTE2084;
   picture.color_primaries = AVCOL_PRI_BT2020;
   picture.m_originalColorPrimaries = AVCOL_PRI_BT2020;
@@ -12721,6 +12734,11 @@ void Hdr10MenusPicture(VideoPicture& picture, int whitePercent, int width, int h
   picture.lightMetadata = {};
   picture.lightMetadata.MaxCLL = m.maxCll;
   picture.lightMetadata.MaxFALL = m.maxFall;
+}
+
+void Hdr10MenusPicture(VideoPicture& picture, int whitePercent, int width, int height)
+{
+  Hdr10PictureOf(picture, CHdr10Menus::MetadataOf(whitePercent), width, height);
 }
 } // namespace
 

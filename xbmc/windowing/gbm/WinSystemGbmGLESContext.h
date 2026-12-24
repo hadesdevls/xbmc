@@ -1696,6 +1696,11 @@ private:
   //! ... its picture converted into the frame of the menus, expanded by the curve of expand where not nullptr
   void DVMenusDrawSdrVideo(const dvbridge_graphics_range* expand);
   void DVMenusReleaseSdrFbo();
+  //! ... what both ways of an SDR video under the GUI share (the menus in Dolby Vision, and SDR in HDR10): that
+  //! framebuffer bound, cleared once in a pass of the GUI, for what whose says; and its picture converted into
+  //! target, whose first row is the top of the picture (topFirst) or its last, as the window's
+  bool BindSdrVideoFbo(const char* whose);
+  void DrawSdrVideoInto(GLuint target, int width, int height, bool topFirst, const dvbridge_graphics_range* expand);
   //! Hades: turning the setting on is kept only if the user says so (CDVMenusKeep): the first frame
   //! of the menus that reached the display, and the application thread's question
   //! (DVMenusAskKeep())
