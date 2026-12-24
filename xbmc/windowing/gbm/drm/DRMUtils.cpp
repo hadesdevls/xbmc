@@ -1142,6 +1142,8 @@ bool CDRMUtils::FindCrtc()
       continue;
     m_orig_crtc = crtc;
     m_crtc = m_orig_crtc;
+    // (Hades: the output that it drives, which the end of Kodi gives it back with its mode)
+    m_origConnectorId = *m_connector->GetConnectorId();
     // Hades: an output that was left in a mode with a 3D layout (by a Kodi that ended while it
     // showed 3D) is not taken to be in a mode: Kodi starts in the preferred one, which is one
     // of its list, as where the output has no mode (FindPreferredMode()).
@@ -1177,9 +1179,11 @@ bool CDRMUtils::RestoreOriginalMode()
   drmModeModeInfo mode = *m_orig_crtc->GetMode();
   mode.flags &= ~DRM_MODE_FLAG_3D_MASK;
 
+  // Hades: to the output that Kodi took over when it started, also when it moved to another one
+  // since (CWinSystemGbm::ChangeScreen()): the mode is of that output
+  uint32_t connector = m_origConnectorId ? m_origConnectorId : *m_connector->GetConnectorId();
   auto ret = drmModeSetCrtc(m_fd, m_orig_crtc->GetCrtcId(), m_orig_crtc->GetBufferId(),
-                            m_orig_crtc->GetX(), m_orig_crtc->GetY(), m_connector->GetConnectorId(),
-                            1, &mode);
+                            m_orig_crtc->GetX(), m_orig_crtc->GetY(), &connector, 1, &mode);
 
   if (ret)
   {
@@ -1276,6 +1280,7 @@ void CDRMUtils::DestroyDrm()
   m_orig_crtc = nullptr;
   m_video_plane = nullptr;
   m_gui_plane = nullptr;
+  m_moveFrom = nullptr;
 }
 
 RESOLUTION_INFO CDRMUtils::GetResolutionInfo(drmModeModeInfoPtr mode)
@@ -1556,41 +1561,217 @@ uint32_t CDRMUtils::ScanoutHeight() const
   return static_cast<uint32_t>(STEREO::ScanoutHeight(StereoModeOf(*m_mode)));
 }
 
-bool CDRMUtils::WouldUseAnotherOutput(const std::string& asked)
+std::vector<DRMOutput> CDRMUtils::OwnOutputs(bool now, bool dolbyVision)
 {
-  if (!m_connector)
-    return false;
-
-  // The outputs of this device as they are now, and those of the other devices as they were
-  // when this one was chosen (no device is opened for this), in the order in which the devices
-  // are looked at when Kodi starts.
   const std::string device = m_deviceName.empty() ? DriverOf(m_fd) : m_deviceName;
-  std::vector<DRMOutput> own;
+  std::vector<DRMOutput> outputs;
+  for (const auto& connector : m_connectors)
+  {
+    DRMOutput output = Describe(*connector, device, false);
+    std::vector<uint8_t> edid;
+    // Without a probe of the output (that would read its display, which can take its driver a
+    // while): what the kernel knows of it now. A display that was connected since Kodi started is
+    // known by it too; an output that the kernel does not know any more has nothing connected.
+    drmModeConnectorPtr current =
+        now ? drmModeGetConnectorCurrent(m_fd, *connector->GetConnectorId()) : nullptr;
+    if (now && !current)
+    {
+      output.connected = false;
+      output.usable = false;
+      output.model.clear();
+    }
+    else if (current)
+    {
+      output.connected = current->connection == DRM_MODE_CONNECTED;
+      output.usable = output.connected && current->encoder_id > 0;
+      const uint32_t edidProperty = connector->GetPropertyId("EDID");
+      for (int i = 0; edidProperty && output.connected && i < current->count_props; ++i)
+      {
+        if (current->props[i] != edidProperty || current->prop_values[i] == 0)
+          continue;
+        if (drmModePropertyBlobPtr blob = drmModeGetPropertyBlob(m_fd, current->prop_values[i]))
+        {
+          const auto* bytes = static_cast<const uint8_t*>(blob->data);
+          edid.assign(bytes, bytes + blob->length);
+          drmModeFreePropertyBlob(blob);
+        }
+      }
+      drmModeFreeConnector(current);
+      output.model = EdidDisplayName(edid);
+    }
+    else if (output.connected && dolbyVision)
+      edid = connector->GetEDID();
+
+    // (the display of an output that Kodi turned off is looked at too: a start would take it)
+    if (dolbyVision && output.connected && output.type == "HDMI-A" && !output.nonDesktop &&
+        !edid.empty())
+    {
+      const auto info = KODI::UTILS::CDisplayInfo::Create(edid, false);
+      output.dolbyVision = info && info->SupportsStandardDolbyVision();
+    }
+    outputs.emplace_back(output);
+  }
+  return outputs;
+}
+
+DRMMove CDRMUtils::OutputMoveFor(const std::string& asked,
+                                 bool now,
+                                 std::vector<std::vector<DRMOutput>>& devices,
+                                 int& here)
+{
+  devices.clear();
+  here = -1;
+  if (!m_connector)
+    return {};
+
+  // The outputs of this device, and those of the other devices as they were when this one was
+  // chosen (no device is opened for this), in the order in which the devices are looked at when
+  // Kodi starts.
+  const std::vector<DRMOutput> own = OwnOutputs(now, true);
   int current = -1;
   for (std::size_t i = 0; i < m_connectors.size(); ++i)
   {
     if (m_connectors[i].get() == m_connector)
       current = static_cast<int>(i);
-
-    DRMOutput output = Describe(*m_connectors[i], device, true);
-    // (the display of an output that Kodi turned off is looked at too: it will be on by then)
-    if (output.connected && !output.usable && output.type == "HDMI-A" && !output.nonDesktop)
-    {
-      const auto info = KODI::UTILS::CDisplayInfo::Create(m_connectors[i]->GetEDID());
-      output.dolbyVision = info && info->SupportsStandardDolbyVision();
-    }
-    own.emplace_back(output);
   }
 
   const std::size_t before =
       std::min(static_cast<std::size_t>(m_devicePosition), m_otherOutputs.size());
   const auto position = m_otherOutputs.begin() + static_cast<std::ptrdiff_t>(before);
-  std::vector<std::vector<DRMOutput>> devices(m_otherOutputs.begin(), position);
-  const int here = static_cast<int>(devices.size());
+  devices.assign(m_otherOutputs.begin(), position);
+  here = static_cast<int>(devices.size());
   devices.emplace_back(own);
   devices.insert(devices.end(), position, m_otherOutputs.end());
 
-  return WouldChooseAnother(devices, here, current, asked);
+  return MoveFor(devices, here, current, asked);
+}
+
+bool CDRMUtils::PlanOutputMove(CDRMConnector* connector, OutputMove& move, std::string& why)
+{
+  move = {};
+  if (!connector || connector == m_connector || !m_crtc || !m_gui_plane)
+  {
+    why = "it is the one in use, or Kodi shows itself on none";
+    return false;
+  }
+  if (!connector->Refresh())
+  {
+    why = "it cannot be read";
+    return false;
+  }
+  if (!connector->IsConnected())
+  {
+    why = "nothing is connected to it now";
+    return false;
+  }
+
+  // The mode its display prefers, of its modes without a 3D layout, or else the largest
+  // (FindPreferredMode(), which is what a start takes where the console left none)
+  int index = -1;
+  for (int i = 0, area = 0; i < connector->GetModesCount(); i++)
+  {
+    const drmModeModeInfo* mode = connector->GetModeForIndex(i);
+    if (mode->flags & DRM_MODE_FLAG_3D_MASK)
+      continue;
+    if (mode->type & DRM_MODE_TYPE_PREFERRED)
+    {
+      index = i;
+      break;
+    }
+    if (mode->hdisplay * mode->vdisplay > area)
+    {
+      index = i;
+      area = mode->hdisplay * mode->vdisplay;
+    }
+  }
+  if (index < 0)
+  {
+    why = "its display has no mode";
+    return false;
+  }
+
+  // A CRTC that can drive it: the one in use, where it can (what shows Kodi stays then)
+  uint32_t possible = 0;
+  const std::vector<uint32_t> encoders = connector->GetEncoderIds();
+  for (const auto& encoder : m_encoders)
+  {
+    if (std::ranges::find(encoders, encoder->GetEncoderId()) != encoders.end())
+      possible |= encoder->GetPossibleCrtcsMask();
+  }
+  const int crtcIndex =
+      MoveCrtc(possible, static_cast<int>(m_crtc->GetOffset()), static_cast<int>(m_crtcs.size()));
+  if (crtcIndex < 0)
+  {
+    why = "no CRTC of the device can drive it";
+    return false;
+  }
+  move.crtc = m_crtcs[crtcIndex].get();
+  for (const auto& encoder : m_encoders)
+  {
+    if (std::ranges::find(encoders, encoder->GetEncoderId()) != encoders.end() &&
+        (encoder->GetPossibleCrtcsMask() & (uint32_t{1} << crtcIndex)))
+    {
+      move.encoder = encoder.get();
+      break;
+    }
+  }
+
+  // The plane that shows Kodi there, which takes what it shows now (its format and modifier):
+  // the one in use, where that is on the same CRTC
+  const RESOLUTION_INFO res = GetResolutionInfo(connector->GetModeForIndex(index));
+  const PlaneType type = HasQuirk(QUIRK_NEEDSPRIMARY) ? PLANE_TYPE_PRIMARY : PLANE_TYPE_ANY;
+  const uint32_t format = m_gui_plane->GetFormat();
+  const uint64_t modifier = m_gui_plane->GetModifier();
+  if (move.crtc == m_crtc &&
+      m_gui_plane->Check(res.iWidth, res.iHeight, format, modifier, m_crtc, type))
+    move.plane = m_gui_plane;
+  for (const auto& plane : m_planes)
+  {
+    if (!move.plane && plane->Check(res.iWidth, res.iHeight, format, modifier, move.crtc, type))
+      move.plane = plane.get();
+  }
+  if (!move.encoder || !move.plane)
+  {
+    why = !move.encoder ? "it has no encoder for that CRTC"
+                        : "no plane of that CRTC takes what Kodi shows";
+    return false;
+  }
+
+  move.connector = connector;
+  move.modeIndex = index;
+  move.mode = *connector->GetModeForIndex(index);
+  move.width = res.iWidth;
+  move.height = res.iHeight;
+  return true;
+}
+
+void CDRMUtils::MoveOutput(const OutputMove& move)
+{
+  // (the next commit of a mode takes the output in use off its CRTC)
+  m_moveFrom = m_connector;
+  m_moveResult.reset();
+
+  if (move.crtc != m_crtc)
+    m_old_crtc = m_crtc;
+  m_connector = move.connector;
+  m_encoder = move.encoder;
+  m_crtc = move.crtc;
+  if (move.plane != m_gui_plane)
+  {
+    move.plane->SetFormat(m_gui_plane->GetFormat());
+    move.plane->SetModifier(m_gui_plane->GetModifier());
+    m_gui_plane = move.plane;
+  }
+  // (Kodi moves while it shows its interface only: no plane is a video's)
+  m_video_plane = nullptr;
+  m_mode = m_connector->GetModeForIndex(move.modeIndex);
+  m_width = move.width;
+  m_height = move.height;
+  AllowModeset();
+
+  CLog::LogF(LOGINFO, "Kodi shows itself on {} from the next commit, CRTC {}, in {}x{}{} @ {} Hz",
+             m_connector->GetName(), m_crtc->GetCrtcId(), m_mode->hdisplay, m_mode->vdisplay,
+             m_mode->flags & DRM_MODE_FLAG_INTERLACE ? "i" : "", m_mode->vrefresh);
 }
 
 DRMOutput CDRMUtils::OutputInUse()
@@ -1631,28 +1812,25 @@ DRMLook CDRMUtils::LookAtOutputs()
   return look;
 }
 
-std::vector<DRMOutputOption> CDRMUtils::GetOfferedOutputs()
+std::vector<DRMOutputOption> CDRMUtils::GetOfferedOutputs(bool now)
 {
   // The connected outputs of this device, as they always were offered, and after them those of
   // the other graphics devices, as they were when this one was chosen (no device is opened for
-  // this: it is asked whenever the settings are shown, also while a video plays). One of those
-  // is used from the next start of Kodi on. Where two devices have a connected output of the
-  // same name, each is offered with its device. Hades: each is shown by the name of its display
-  // (OfferedOutputs()); what is kept when one is chosen is its name, as before.
-  std::vector<std::vector<DRMOutput>> devices(1);
-  const std::string device = m_deviceName.empty() ? DriverOf(m_fd) : m_deviceName;
-  for (const auto& connector : m_connectors)
-    devices.front().emplace_back(Describe(*connector, device, false));
-
+  // this: it is asked whenever the settings are shown, also while a video plays). Where two
+  // devices have a connected output of the same name, each is offered with its device. Hades:
+  // each is shown by the name of its display (OfferedOutputs()); what is kept when one is chosen
+  // is its name, as before. Those of this device are as they are now where now is given (a
+  // display connected since Kodi started is offered too: Kodi can move to it while it runs).
+  std::vector<std::vector<DRMOutput>> devices(1, OwnOutputs(now, false));
   devices.insert(devices.end(), m_otherOutputs.begin(), m_otherOutputs.end());
 
   return OfferedOutputs(devices);
 }
 
-std::vector<std::string> CDRMUtils::GetConnectedConnectorNames()
+std::vector<std::string> CDRMUtils::GetConnectedConnectorNames(bool now)
 {
   std::vector<std::string> names;
-  for (const DRMOutputOption& option : GetOfferedOutputs())
+  for (const DRMOutputOption& option : GetOfferedOutputs(now))
     names.emplace_back(option.value);
   return names;
 }

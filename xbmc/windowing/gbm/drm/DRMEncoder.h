@@ -28,6 +28,8 @@ public:
 
   uint32_t GetEncoderId() const { return m_encoder->encoder_id; }
   uint32_t GetCrtcId() const { return m_encoder->crtc_id; }
+  //! Hades: the CRTCs that it can drive, by their index (possible_crtcs)
+  uint32_t GetPossibleCrtcsMask() const { return m_encoder->possible_crtcs; }
   std::vector<CDRMCrtc*> GetPossibleCrtcs(const std::vector<std::unique_ptr<CDRMCrtc>>& crtcs,
                                           CDRMCrtc* preferred = nullptr) const;
 

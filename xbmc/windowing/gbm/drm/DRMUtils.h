@@ -19,6 +19,7 @@
 #include "windowing/gbm/GBMUtils.h"
 
 #include <atomic>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -111,10 +112,12 @@ public:
   void ReleaseVideoPlane() { m_video_plane = nullptr; }
   bool HasQuirk(int quirk) const { return m_drm_quirks & quirk; }
 
-  std::vector<std::string> GetConnectedConnectorNames();
+  //! \param now (Hades) the outputs of this device as they are now (OwnOutputs()), not as Kodi
+  //!        read them last
+  std::vector<std::string> GetConnectedConnectorNames(bool now = false);
   //! Hades: the same outputs, each with what the settings show it by (OfferedOutputs()): the
   //! value of each is its name of GetConnectedConnectorNames()
-  std::vector<DRMOutputOption> GetOfferedOutputs();
+  std::vector<DRMOutputOption> GetOfferedOutputs(bool now = false);
   //! With several graphics devices: whether the one that is open was chosen among them for its
   //! display (OpenDrm()); and a way to have the first one that has a display taken from then on,
   //! as it was before that choice existed, for when the one that was chosen cannot be started.
@@ -124,9 +127,72 @@ public:
     m_useFirstDevice = true;
     m_chosenAmongDevices = false;
   }
-  //! Whether, with this output named in the settings, Kodi would show itself on another output
-  //! than the one in use when it is started again
-  bool WouldUseAnotherOutput(const std::string& asked);
+  /*!
+   * \brief Hades: where the Monitor setting takes Kodi with this output named in it, against where
+   *        it is (MoveFor() of DRMOutputChoice.h: where a start of Kodi would take it)
+   * \param now the outputs of this device as they are now (OwnOutputs()); as Kodi last read them
+   *        otherwise. Those of the other devices are as they were when this one was chosen: no
+   *        device is opened for this.
+   * \param[out] devices those outputs, in the order in which the devices are looked at when Kodi
+   *        starts, each with what it is shown by (model)
+   * \param[out] here which of them are of this device
+   */
+  DRMMove OutputMoveFor(const std::string& asked,
+                        bool now,
+                        std::vector<std::vector<DRMOutput>>& devices,
+                        int& here);
+  /*!
+   * \brief Hades: the outputs of this device, in its order
+   * \param now as they are now, without a probe (what the kernel knows: connected, driven, the
+   *        EDID of the display); else as Kodi read them last
+   * \param dolbyVision whether the display of an HDMI output takes Dolby Vision Standard is read
+   *        from its EDID too
+   */
+  std::vector<DRMOutput> OwnOutputs(bool now, bool dolbyVision);
+  //! Hades: the output of this device at a place of OwnOutputs(); nullptr where there is none
+  CDRMConnector* GetOwnConnector(int index) const
+  {
+    return index >= 0 && index < static_cast<int>(m_connectors.size())
+               ? m_connectors[index].get()
+               : nullptr;
+  }
+
+  /*!
+   * \brief Hades: Kodi moves to another output of this device while it runs
+   * (CWinSystemGbm::ChangeScreen()), and what it moves with
+   */
+  struct OutputMove
+  {
+    CDRMConnector* connector{nullptr}; //!< the output it moves to
+    CDRMEncoder* encoder{nullptr}; //!< an encoder that can drive it from crtc
+    CDRMCrtc* crtc{nullptr}; //!< the one in use, where it can drive that output (MoveCrtc())
+    //! the plane that shows Kodi there: the one in use, where crtc is the one in use
+    CDRMPlane* plane{nullptr};
+    int modeIndex{-1}; //!< the mode its display prefers, as a start of Kodi takes it
+    drmModeModeInfo mode{}; //!< ... that mode
+    int width{0}; //!< the size of the window in that mode
+    int height{0};
+  };
+  /*!
+   * \brief Hades: the move to an output of this device, which is read again first (its display
+   *        probed: what Kodi knew of it may be of when it started)
+   * \param[out] why what stands in the way, for the log, when there is no move to it
+   * \return false where the output is the one in use, or has nothing connected to it, no mode,
+   *         no CRTC that can drive it or no plane that takes what Kodi shows
+   */
+  bool PlanOutputMove(CDRMConnector* connector, OutputMove& move, std::string& why);
+  /*!
+   * \brief Hades: Kodi uses that output from now on. The next commit of a mode makes the move:
+   *        the output in use leaves its CRTC, every other output of the device goes off, and it
+   *        is not given up for the request before it, which is of the other output (CDRMAtomic).
+   *        Its result is told once (TakeMoveResult()).
+   */
+  void MoveOutput(const OutputMove& move);
+  /*!
+   * \brief Hades: whether the driver took the commit that made the last move (MoveOutput()):
+   *        nothing while that commit has not been made; told once
+   */
+  std::optional<bool> TakeMoveResult() { return std::exchange(m_moveResult, std::nullopt); }
   //! The output that Kodi shows itself on, as the choice among the outputs looks at it
   //! (DRMOutputChoice.h); one without a name when Kodi shows itself on none
   //! (whether its display takes Dolby Vision is not looked at: the caller knows its display)
@@ -238,6 +304,12 @@ protected:
 
   std::vector<std::unique_ptr<CDRMPlane>> m_planes;
 
+  //! Hades: the next commit of a mode makes a move (MoveOutput()), and takes this output, the
+  //! one in use before it, off its CRTC; nullptr when there is none to make
+  CDRMConnector* m_moveFrom{nullptr};
+  //! Hades: what became of the commit that made the last move (TakeMoveResult())
+  std::optional<bool> m_moveResult;
+
 private:
   //! The selected mode is frame packed, and the driver makes the eyes out of the lines of the
   //! one buffer (see FramePackedBufferDemands())
@@ -275,6 +347,9 @@ private:
   std::vector<int> m_otherDeviceFds;
   DRMLook m_lookAtStart; //!< see LookAtStart()
   std::string m_node; //!< see GetNode()
+  //! Hades: the output that Kodi took over when it started, which the end of Kodi puts back in the
+  //! mode it was in (RestoreOriginalMode()), also after a move to another output
+  uint32_t m_origConnectorId{0};
   std::vector<std::unique_ptr<CDRMConnector>> m_connectors;
   std::vector<std::unique_ptr<CDRMEncoder>> m_encoders;
   std::vector<std::unique_ptr<CDRMCrtc>> m_crtcs;
