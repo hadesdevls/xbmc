@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "OwnScanout.h"
 #include "WinSystemGbm.h"
 #include "utils/EGLFence.h"
 #include "utils/EGLUtils.h"
@@ -15,6 +16,8 @@
 
 #include <atomic>
 #include <memory>
+#include <set>
+#include <string>
 
 namespace KODI
 {
@@ -35,10 +38,23 @@ public:
   bool DestroyWindow() override;
   void SetDirtyRegions(const CDirtyRegionList& dirtyRegions) override
   {
-    m_eglContext.SetDamagedRegions(dirtyRegions);
+    // (Hades: not in the window while the frames go into buffers of Kodi's own, OwnScanoutOn())
+    if (!OwnScanoutOn())
+      m_eglContext.SetDamagedRegions(dirtyRegions);
   }
-  int GetBufferAge() override { return m_eglContext.GetBufferAge(); }
-  int GetOutputBitDepth() const override { return m_eglContext.GetConfigAttrib(EGL_RED_SIZE); }
+  //! Hades: 0 (nothing of an earlier frame is kept) for buffers of Kodi's own, and for the first
+  //! frames of the window after them: what EGL counts of the window knows nothing of the frames
+  //! that went out through those
+  int GetBufferAge() override
+  {
+    return OwnScanoutOn() || m_ownFullFrames > 0 ? 0 : m_eglContext.GetBufferAge();
+  }
+  int GetOutputBitDepth() const override
+  {
+    if (const int bits = m_ownBits)
+      return bits;
+    return m_eglContext.GetConfigAttrib(EGL_RED_SIZE);
+  }
   bool HasFloatOutput() const override;
   //! Hades: the window's buffer has more than 8 bits per component (the depth of the link,
   //! LinkDepth.h)
@@ -65,6 +81,10 @@ public:
   bool HasContext() override;
 
   bool SetVideoOutput(const VideoPicture* videoPicture) override;
+
+  //! Hades: the frames go out through buffers that Kodi allocates itself (COwnScanout), not
+  //! through the window of EGL: output of more than 8 bits where EGL has no window of them
+  bool OwnScanoutOn() const { return m_ownScanout != nullptr; }
 
 protected:
   CWinSystemGbmEGLContext(EGLenum platform, std::string const& platformExtension)
@@ -99,6 +119,49 @@ protected:
   //! \brief Hades: what the refusal that CheckFloatOutput() was told of was about: asked of the
   //! driver with an 8-bit buffer of the output in place of the frame's (RefusedForBuffer())
   FloatRefusal RefusalAboutBuffer();
+
+  // Hades: output of more than 8 bits through buffers of Kodi's own (COwnScanout)
+  //! \brief The frame drawn is presented: the window's buffers are swapped (eglSwapBuffers()), or
+  //! the frame is done in Kodi's own buffer, which Kodi's commit takes next
+  bool SwapOutputBuffers();
+  //! \brief The buffer the next frame is drawn into is bound (Kodi's own buffers only; the
+  //! window's otherwise, as it is). When none is free the output goes back to the window.
+  void BindOwnBack();
+  //! \brief Video of this depth goes out through Kodi's own buffers here: the switch of
+  //! advancedsettings.xml says so, or nvidia-drm has planes and no EGL window of that depth
+  bool OwnScanoutWanted(int bitDepth);
+  //! \brief Kodi's own buffers made, checked and put in place of the window's
+  bool OwnScanoutStart(int bitDepth);
+  //! \brief Back to the window's buffers (which stayed, unswapped); a failure keeps Kodi's own
+  //! from this video, as a half-float output that failed
+  void OwnScanoutStop(const std::string& why, bool failed);
+  //! \brief Once in every presentation pass: Kodi's own buffers that went are destroyed once they
+  //! are off the screen
+  void OwnScanoutRetire(bool rendered, bool refused);
+
+  //! Kodi's own buffers in use
+  std::shared_ptr<COwnScanout> m_ownScanout;
+  //! ... their bits and whether they are half floats, for other threads (0: none in use)
+  std::atomic<int> m_ownBits{0};
+  std::atomic<bool> m_ownFloat{false};
+  //! Kodi's own buffers that went, until they are off the screen and out of Kodi's queue
+  std::vector<std::shared_ptr<COwnScanout>> m_ownRetired;
+  unsigned int m_ownRetiredFlips{0};
+  //! Frames of the window still to draw in full (GetBufferAge())
+  unsigned int m_ownFullFrames{0};
+  //! Kodi's own buffers are not tried in this video (they failed in it)
+  bool m_ownBlocked{false};
+  //! The videos in a row in which they failed; the videos still to start before they are tried
+  //! again (as the half-float output: FLOAT_OUTPUT_ATTEMPTS, FLOAT_OUTPUT_WAIT)
+  unsigned int m_ownFailures{0};
+  unsigned int m_ownWait{0};
+  //! A flip of Kodi's own buffers was taken in this video
+  bool m_ownShown{false};
+  //! Display, mode and format for which they could not be made or checked: not tried again
+  std::set<std::string> m_ownFailedKeys;
+  //! The format and the modifier of the plane with the window's buffers, put back with them
+  uint32_t m_ownWindowFormat{0};
+  uint64_t m_ownWindowModifier{0};
 
   EGLint m_renderableType{0};
   bool m_highBitDepthReported{false};
