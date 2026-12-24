@@ -60,8 +60,26 @@ bool dvbridge_fel_layer_metadata(const AVFrame *enhancement, const uint8_t *base
 bool dvbridge_fel_failed(const struct dvbridge_fel *fel);
 /* Decoder reached EOF and no enhancement surface remains to pair. */
 bool dvbridge_fel_exhausted(const struct dvbridge_fel *fel);
-/* Why the enhancement layer failed (static string), for the log. */
+/* Why the enhancement layer failed, for the log: a static string, or (Hades) one of the module's own that stays until
+ * the module is next reset or destroyed. */
 const char *dvbridge_fel_reason(const struct dvbridge_fel *fel);
+/* Hades: the surfaces of the enhancement layer. Each picture its decoder makes holds a surface of the pool of that
+ * decoder until nothing holds the picture any more: the decoder (its reference pictures, and those it has not given
+ * yet), the module's queue (pictures that wait for their base pictures) and the pictures on their way to the screen
+ * with their base pictures (the renderer holds a few). A fixed pool whose surfaces are all held has none for the next
+ * picture, which then cannot be decoded: the module says so (dvbridge_fel_reason(): "no free surface for the
+ * enhancement layer: ..."), and the layer starts again as after any failure. The most surfaces any pool of the layer
+ * may have (nvidia-vaapi-driver's limit for a decoder context). */
+#define DVBRIDGE_FEL_SURFACES_MAX 32
+struct dvbridge_fel_surfaces {
+    unsigned live;      /* held now */
+    unsigned peak;      /* held at most at once, since the stream was opened */
+    unsigned pool;      /* the size of the fixed pool of the decoder; 0 for a pool that grows as surfaces are
+                           needed, or none yet */
+    unsigned none_free; /* pictures of the layer that found no free surface */
+    unsigned uncounted; /* pictures whose surface could not be counted (live and peak are low by as many) */
+};
+void dvbridge_fel_surface_counts(const struct dvbridge_fel *fel, struct dvbridge_fel_surfaces *out);
 /* Enhancement packets discarded while waiting for a random-access point since the last reset. */
 unsigned dvbridge_fel_preroll_packets(const struct dvbridge_fel *fel);
 /* Enhancement pictures whose picture order differed from the base picture carrying them, and
