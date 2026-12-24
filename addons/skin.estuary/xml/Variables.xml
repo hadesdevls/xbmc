@@ -1305,6 +1305,7 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),hlg)">$ADDON[skin.estuary 32705]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),sdr)">$ADDON[skin.estuary 32706]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),hdr_lost)">$ADDON[skin.estuary 32707]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),hdr_as_sdr)">$ADDON[skin.estuary 32595]</value>
 		<value>$ADDON[skin.estuary 32708]</value>
 	</variable>
 	<variable name="HadesHdrWhyVar">
@@ -1331,6 +1332,7 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),rate_mismatch)">$ADDON[skin.estuary 32717]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),audio_decoded)">$ADDON[skin.estuary 32718]$VAR[HadesAudioWhyVar].</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),unknown_output)">$ADDON[skin.estuary 32719]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),hdr_as_sdr)">$ADDON[skin.estuary 32596]</value>
 	</variable>
 	<variable name="HadesSumTodoVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),tv)">$ADDON[skin.estuary 32730]</value>
@@ -1345,6 +1347,7 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),convertertry)">$ADDON[skin.estuary 32749]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),port)">$ADDON[skin.estuary 32729]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),system)">$ADDON[skin.estuary 32736]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),hdrassdr)">$ADDON[skin.estuary 32597]</value>
 	</variable>
 	<variable name="HadesOvDecodingVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.video.decoding),hw)">$ADDON[skin.estuary 32817]$INFO[Window(Home).Property(hades.video.api), (,)]</value>

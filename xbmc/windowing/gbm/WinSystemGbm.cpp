@@ -4518,9 +4518,13 @@ bool CWinSystemGbm::SetHDR(const VideoPicture* videoPicture)
   SettleHDR();
 
   // Only enable HDR for PQ (HDR10/HDR10+/DV) or HLG transfer functions
+  // (Hades: and not for a picture that the user chose to send as SDR, HdrSentAsSdr(): it is taken
+  // as an SDR picture is, and HDR signalling queued before for the output is taken away)
   std::optional<KODI::UTILS::Eotf> want;
-  if (videoPicture && (videoPicture->color_transfer == AVCOL_TRC_SMPTE2084 ||
-                       videoPicture->color_transfer == AVCOL_TRC_ARIB_STD_B67))
+  if (videoPicture &&
+      (videoPicture->color_transfer == AVCOL_TRC_SMPTE2084 ||
+       videoPicture->color_transfer == AVCOL_TRC_ARIB_STD_B67) &&
+      !HdrSentAsSdr(*videoPicture))
     want = KODI::UTILS::GetEOTF(*videoPicture);
   const KODI::UTILS::Eotf eotf = want.value_or(KODI::UTILS::Eotf::TRADITIONAL_SDR);
 
