@@ -103,6 +103,10 @@ struct dvbridge_dvplus;
 struct dvbridge_dvplus_gl;
 struct dvbridge_dvplus_picture;
 struct dvbridge_dvplus_stats;
+namespace HADES_SCOPES
+{
+struct OutputSource;
+}
 #endif
 
 class CGuiCompositeShaderGLES;
@@ -304,9 +308,10 @@ public:
     return m_outputHandover.HoldsOutput() && !m_dvEndDeferred && !m_dvHandOver && !m_dvStartWaits;
   }
   unsigned int GetCaptureFramebuffer(int& width, int& height) override;
-  //! Hades: in a frame that was packed as it was drawn, the framebuffer that GetCaptureFramebuffer() gave in the last one
-  //! that was made as a picture, with that picture; 0 in any other frame (render thread)
-  unsigned int KeptCaptureFramebuffer() const;
+  //! Hades (3.0.1): where the video analyser reads the picture of this frame of native Dolby Vision, or of HDR over the
+  //! tunnel, whose region it has set (render thread; dvbridge_render_sent()). \return false where there is nothing to
+  //! read, or the output is not width x height
+  bool SentPicture(HADES_SCOPES::OutputSource& out, int width, int height) const;
   //! Hades: with native Dolby Vision, the metadata of the picture of that framebuffer: the one
   //! composed as the RPU says (its source display and its L6), or in Low-Latency the one mapped to
   //! the display (its peak); HDR over the tunnel and the ordinary output: the window system's

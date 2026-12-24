@@ -31,6 +31,8 @@
 
 #include "utils/LimitedRange.h"
 
+#include "HadesScopesRoom.h"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -54,7 +56,7 @@ constexpr double CIE_Y_SPAN = 0.9;
 constexpr int CIE_EVERY = 8; //!< one sample in 8 goes to the chart ((x + 5 y) % 8 == 0)
 constexpr int CLIP_COLUMNS = 128; //!< cells of the clip marks (two waveform columns wide)
 constexpr int CLIP_ROWS = 72;
-constexpr int MAX_DENSITY = 8; //!< columns of the picture per waveform column, at most
+constexpr int MAX_DENSITY = 15; //!< columns of the picture per waveform column, at most: every one of 3840
 constexpr int GROUP_SIZE = 64; //!< invocations of a work group (one waveform column)
 
 enum Word : uint32_t
@@ -675,19 +677,29 @@ struct HistoryPoint
 };
 
 /*!
- * \brief When a pass runs (all times in microseconds of a steady clock)
+ * \brief When a pass runs, and of how many samples (times in microseconds of a steady clock)
  *
- * While the analyser is open, Frame() is asked on every frame drawn, after the video: a pass is
- * started only where it says NONE. A frame that came late (more than 1.5 refresh periods after
- * the one before) holds every pass off for a second, and the time between passes doubles (to 2 s
- * at most); after 10 s without a late frame or a costly pass it is back to a quarter of a second.
- * Cost() takes the measured time of a pass (GPU and render thread): above a tenth of a refresh
- * period the pass gets lighter (fewer samples: the density halves), and when it is as light as it
- * gets, rarer; below 3 % it gets denser again. Late frames that keep following passes at the
- * lightest, rarest passes stop them: Stopped(), and the dialog says why. Late frames that hold every
- * pass off for more than a second, one after the other (Late()), the dialog says too: what it shows is
- * from before them. In pause no frame comes late: a pass runs at once, then one a second (the picture is
- * the same, but the settings that draw it may change), also where they were stopped.
+ * While the analyser is open, Frame() is asked on every frame drawn: a pass is started only where it says NONE. Every
+ * picture of the film is measured once, as it comes. What gives way for that is how many samples it is measured with
+ * (Density(): columns of the picture for each of the waveform's, and as many rows), from all of them down to 256 x 144,
+ * and only then how many pictures are left out: STEPS, one after the other.
+ *
+ * What a pass takes is known from those before it (Cost()), and what the film takes from its own (Tick::filmUs): the
+ * richest step that leaves the film its time is the one in use, so that a frame does not have to come late to find out.
+ * One that does (more than 1.5 refresh periods after the one before) right after a pass means a step down, no pass for a
+ * moment, and a wait before the next step up that doubles each time (a film has late frames of its own: where both
+ * together leave a good part of the period, it takes two of them). Late frames that go on following the passes of the
+ * last step stop them: Stopped(), and the dialog says why. Late frames that hold every pass off for more than a second,
+ * one after the other (Late()), the dialog says too: what it shows is from before them.
+ *
+ * What it takes goes up a step at a time, RAMP_US apart, and not in the SETTLE_US after a pause: a GPU that rests at its
+ * lowest clock answers more work all at once with a change of its clocks, which can hold up a frame of the film by itself.
+ * And where what passes were known to take leaves no time for one, one is tried again after a while (RETRY_US, twice as
+ * long each time): with none, what is known of them would never change.
+ *
+ * In pause no frame comes late and the GPU has nothing else to do: the picture is measured at once with all the samples
+ * that fit in a refresh, and then once a second (it is the same, but the settings that draw it may change), also where
+ * the passes were stopped.
  */
 class Cadence
 {
@@ -695,31 +707,61 @@ public:
   enum class Skip
   {
     NONE, //!< measure on this frame
-    WAIT, //!< not yet time
+    WAIT, //!< not yet time: this picture was measured, or one that is left out, or whoever looks has enough
     LATE, //!< a frame came late a moment ago
     BUSY, //!< the passes before have not come back
     NOT_READY, //!< the programs are being made
     STOPPED, //!< measuring would cost frames on this GPU
-    NO_ROOM //!< the film leaves no time for one (FilmRoom)
+    NO_ROOM //!< the film leaves no time for one
   };
-  static constexpr int64_t BASE_US = 250000;
+  struct Step
+  {
+    int density;
+    int every; //!< one of so many pictures
+  };
+  static constexpr std::array<Step, 11> STEPS{{{MAX_DENSITY, 1}, {8, 1}, {4, 1}, {2, 1}, {1, 1}, {1, 2}, {1, 3}, {1, 6}, {1, 12}, {1, 24}, {1, 48}}};
+  static constexpr size_t FIRST = 4; //!< every picture, with the fewest samples: from there up as soon as it is known to fit
+  static constexpr size_t LAST = STEPS.size() - 1;
+  static constexpr size_t UNTIMED = 1; //!< the richest where the GPU does not say what a pass takes
+
   static constexpr int64_t PAUSED_US = 1000000;
-  static constexpr int64_t MAX_US = 2000000;
-  static constexpr int64_t COOL_US = 1000000;
-  static constexpr int64_t CLEAN_US = 10000000;
+  static constexpr int64_t COOL_US = 300000; //!< no pass for so long after a late frame
+  static constexpr int64_t UP_US = 8000000; //!< a step up so long after a late frame, and twice as long each time
+  static constexpr int64_t MOST_UP_US = 300000000;
+  static constexpr int64_t RAMP_US = 400000; //!< between two steps to more samples, whatever fits
+  static constexpr int64_t SETTLE_US = 1000000; //!< no pass for so long after a pause
+  static constexpr int64_t RETRY_US = 3000000; //!< without time for a pass: another is tried after so long
+  static constexpr int64_t CLEAN_US = 30000000; //!< after so long (or twice that wait) without one, as if there had been none
   static constexpr int64_t LATE_SAID_US = 1000000; //!< passes held off by late frames this long: Late()
-  static constexpr double COSTLY = 0.10; //!< of a refresh period, that a pass should not take
+  static constexpr double FREE = 0.9; //!< of a refresh period, that a frame and a pass may take together
+  static constexpr double FREE_AHEAD = 1.3; //!< ... presented a frame ahead, which has two for one that is slow
+  static constexpr double SHARE = 0.85; //!< ... that both take of all the time there is, one frame with another
+  static constexpr double UNKNOWN = 0.65; //!< ... that the film is taken to need where nobody times it
   static constexpr int LATE_AFTER_PASS_FRAMES = 3; //!< a late frame this soon after a pass is its
-  static constexpr int STOP_AFTER = 3; //!< late frames after the lightest, rarest passes that stop it
-  static constexpr int STOP_AFTER_AFAR = 2; //!< ... after any pass, where only somebody afar looks
+  static constexpr double ROOMY = 0.6; //!< ... but where both took no more than this of the period: only the second of two
+  static constexpr int64_t ROOMY_US = 10000000; //!< ... that are no further apart than this. A film has others of its own
+  static constexpr int STOP_AFTER = 3; //!< late frames after passes of the last step that stop it
+  static constexpr size_t DOWN_AFAR = 3; //!< steps down at a late frame where only somebody afar looks: three stop it
+
+  //! A frame, as the render thread has it
+  struct Tick
+  {
+    int64_t now = 0;
+    double periodUs = 0.0;
+    bool paused = false;
+    bool busy = false;
+    bool ready = true;
+    uint64_t picture = 0; //!< the number of its picture, the same while it is shown; 0: not known
+    bool wanted = true; //!< whoever looks can take another
+    bool afar = false; //!< only somebody afar looks: the film on the screen goes first
+    double filmUs = -1.0; //!< what a frame of the film takes of the GPU; less than 0: not known
+    bool ahead = false; //!< frames are presented a frame ahead
+  };
 
   explicit Cadence(int maxDensity = MAX_DENSITY) { SetMaxDensity(maxDensity); }
 
-  void SetMaxDensity(int maxDensity)
-  {
-    m_maxDensity = std::clamp(maxDensity, 1, MAX_DENSITY);
-    m_density = std::min(m_density, m_maxDensity);
-  }
+  //! The most that the picture gives (MaxDensityFor())
+  void SetMaxDensity(int maxDensity) { m_maxDensity = std::clamp(maxDensity, 1, MAX_DENSITY); }
 
   //! It was stopped before in this video for somebody afar: the first late frame after a pass is enough now
   void Wary() { m_wary = true; }
@@ -731,13 +773,13 @@ public:
   {
     const bool back = told && m_stoppedNow;
     if (told && m_blamed)
-      m_latesAfterPass--;
-    if (back || otherVideo)
-      m_stopped = false;
+      m_now = m_before;
     if (otherVideo)
     {
+      m_now = {};
       m_wary = false;
-      m_latesAfterPass = 0;
+      m_costs = {};
+      m_withFrame = {};
     }
     m_blamed = m_stoppedNow = false;
     m_framesSincePass = -1;
@@ -745,95 +787,218 @@ public:
     return back;
   }
 
-  //! \param least the time between two passes while the film plays is not less than this (0: the dialog is open; else
-  //!        only somebody afar looks, who needs fewer, and the film on the screen goes first: the second late frame
-  //!        right after a pass stops it). Every frame is told whatever it is: one that is not is taken for a late one
-  //! \param room whether a pass fits beside the film (in pause it does)
-  Skip Frame(int64_t now, double periodUs, bool paused, bool busy, bool ready, int64_t least = 0, bool room = true)
+  //! Every frame is told, whatever it is: one that is not is taken for a late one
+  Skip Frame(const Tick& t)
   {
     m_frames++;
     m_blamed = m_stoppedNow = false;
     // (in pause no frame of the video can come late: a GPU that has no time while it plays has it then)
-    if (!paused && m_lastFrame >= 0 && periodUs > 0.0 &&
-        static_cast<double>(now - m_lastFrame) > 1.5 * periodUs)
+    if (!t.paused && m_lastFrame >= 0 && t.periodUs > 0.0 &&
+        static_cast<double>(t.now - m_lastFrame) > 1.5 * t.periodUs)
+      LateFrame(t);
+    m_lastFrame = t.paused ? -1 : t.now;
+    if (t.paused != m_paused)
     {
-      m_lates++;
-      m_lateAt = now;
-      if (m_framesSincePass >= 0 && m_framesSincePass < LATE_AFTER_PASS_FRAMES)
+      m_pausedDensity = 0;
+      if (!t.paused)
       {
-        m_latesAfterPass++;
-        m_blamed = true;
-        if (least > 0 ? m_latesAfterPass >= (m_wary ? 1 : STOP_AFTER_AFAR)
-                      : m_density == 1 && m_interval >= MAX_US && m_latesAfterPass >= STOP_AFTER)
-        {
-          m_stoppedNow = !m_stopped;
-          m_stopped = true;
-        }
+        // (from the least again: what passes took while nothing else was drawn says little)
+        m_settleUntil = t.now + SETTLE_US;
+        m_now.step = std::max(m_now.step, FIRST);
+        m_now.since = m_settleUntil;
       }
-      Lighter(now);
     }
-    m_lastFrame = paused ? -1 : now;
-    // the picture that a pause leaves on the screen is measured at once: the numbers are of what is seen
-    if (paused && !m_paused)
-      m_lastPass = -1;
-    m_paused = paused;
+    m_paused = t.paused;
     if (m_framesSincePass >= 0)
       m_framesSincePass++;
-    if (m_stopped && !paused)
-      return Count(Skip::STOPPED, now);
-    if (m_backedOffAt >= 0 && now - m_backedOffAt >= CLEAN_US)
+    if (t.picture == 0 || t.picture != m_picture)
+      m_pictures++;
+    m_picture = t.picture;
+    if (m_now.stopped && !t.paused)
+      return Count(Skip::STOPPED, t.now);
+    if (!t.ready)
+      return Count(Skip::NOT_READY, t.now);
+    int density = 0;
+    if (t.paused)
     {
-      m_interval = BASE_US;
-      m_backedOffAt = -1;
-      m_latesAfterPass = 0;
+      density = PausedDensity(t.periodUs);
+      if (density <= m_pausedDensity && t.now - m_lastPass < PAUSED_US)
+        return Count(Skip::WAIT, t.now);
     }
-    if (!ready)
-      return Count(Skip::NOT_READY, now);
-    if (!paused && m_lateAt >= 0 && now - m_lateAt < COOL_US)
-      return Count(Skip::LATE, now);
-    const int64_t interval = paused ? PAUSED_US : std::max({m_interval, BASE_US, least});
-    if (m_lastPass >= 0 && now - m_lastPass < interval)
-      return Count(Skip::WAIT, now);
-    if (busy)
-      return Count(Skip::BUSY, now);
-    if (!paused && !room)
-      return Count(Skip::NO_ROOM, now);
+    else
+    {
+      if (m_lateAt >= 0 && t.now - m_lateAt < COOL_US)
+        return Count(Skip::LATE, t.now);
+      if (t.now < m_settleUntil)
+        return Count(Skip::WAIT, t.now);
+      if (!Choose(t) && !Retry(t))
+        return Count(Skip::NO_ROOM, t.now);
+      density = DensityOf(m_now.step);
+      if (!t.wanted || (m_passes > 0 && m_pictures - m_passPicture < static_cast<uint64_t>(STEPS[m_now.step].every)))
+        return Count(Skip::WAIT, t.now);
+    }
+    if (t.busy)
+      return Count(Skip::BUSY, t.now);
+    m_density = density;
+    if (t.paused)
+      m_pausedDensity = density;
     m_lateSince = -1;
-    m_lastPass = now;
+    m_interval = m_lastPass >= 0 ? t.now - m_lastPass : 0;
+    m_lastPass = t.now;
+    m_passPicture = m_pictures;
     m_framesSincePass = 0;
     m_passes++;
     return Skip::NONE;
   }
 
-  //! The time a pass took, once known
-  void Cost(int64_t now, double gpuUs, double cpuUs, double periodUs)
+  //! What a pass of that density took, once known. \param gpuUs less than 0: the GPU does not say
+  //! \param withFrameUs ... of it, what its frame waited for
+  void Cost(int density, double gpuUs, double withFrameUs)
   {
-    if (periodUs <= 0.0)
+    if (gpuUs < 0.0)
       return;
-    const double cost = gpuUs + cpuUs;
-    if (cost > COSTLY * periodUs)
-    {
-      m_costly++;
-      Lighter(now);
-    }
-    else if (cost < 0.03 * periodUs && m_density < m_maxDensity && m_backedOffAt < 0)
-      m_density = std::min(m_density * 2, m_maxDensity);
+    const size_t at = Costs(density);
+    // (one that is well under those before it: what made them long is over)
+    if (m_costs[at].Known() && gpuUs < 0.5 * m_costs[at].High())
+      m_costs[at] = {};
+    m_costs[at].Take(gpuUs);
+    m_withFrame.Take(withFrameUs);
   }
+  //! The GPU says nothing of what passes take: only late frames tell
+  void Untimed() { m_untimed = true; }
 
-  int Density() const { return m_density; }
-  int64_t Interval() const { return m_interval; }
-  bool Stopped() const { return m_stopped; }
+  //! The time that a pass may take beside the film, one a picture
+  static double RoomUs(double periodUs, double filmUs) { return SHARE * periodUs - FilmUs(periodUs, filmUs); }
+
+  int Density() const { return m_density; } //!< of the last pass that was started
+  int64_t Interval() const { return m_interval; } //!< ... from the one before it
+  size_t StepNow() const { return m_now.step; }
+  bool Stopped() const { return m_now.stopped; }
   bool StoppedNow() const { return m_stoppedNow; } //!< by the last frame told
   uint64_t Passes() const { return m_passes; }
   uint64_t Frames() const { return m_frames; }
   uint64_t Lates() const { return m_lates; }
-  uint64_t Costly() const { return m_costly; }
   uint64_t Skipped(Skip why) const { return m_skipped[static_cast<int>(why)]; }
   //! Whether late frames, or a film that leaves no time, held off every pass from more than LATE_SAID_US before \p now
   //! (the time of the last frame asked) to it
   bool Late(int64_t now) const { return m_lateSince >= 0 && now - m_lateSince > LATE_SAID_US; }
 
 private:
+  //! What late frames change, and a cut takes back
+  struct Now
+  {
+    size_t step = FIRST;
+    int64_t upWait = 0; //!< without a late frame yet: as soon as it is known to fit
+    int64_t since = -1; //!< of the last step
+    int latesAtLast = 0;
+    int64_t doubt = -1; //!< the last late frame after a pass
+    bool stopped = false;
+  };
+
+  static double FilmUs(double periodUs, double filmUs) { return filmUs >= 0.0 ? filmUs : UNKNOWN * periodUs; }
+  static size_t Costs(int density)
+  {
+    size_t at = 0;
+    while (at < FIRST && STEPS[at].density > density)
+      ++at;
+    return at;
+  }
+  int DensityOf(size_t step) const { return std::min(STEPS[step].density, m_maxDensity); }
+
+  //! What a pass of a step takes, by those that are known; less than 0: nothing is
+  double CostOf(size_t step) const
+  {
+    const size_t at = Costs(DensityOf(step));
+    if (m_costs[at].Known())
+      return m_costs[at].High();
+    const auto times = [&](size_t of) { return static_cast<double>(DensityOf(at)) / DensityOf(of); };
+    // (with more samples: as many times longer as there are more of them; with fewer, not all that shorter)
+    for (size_t of = at + 1; of <= FIRST; ++of)
+      if (m_costs[of].Known())
+        return m_costs[of].High() * times(of) * times(of);
+    for (size_t of = at; of-- > 0;)
+      if (m_costs[of].Known())
+        return m_costs[of].High() * times(of);
+    return -1.0;
+  }
+  bool Fits(size_t step, const Tick& t) const
+  {
+    if (t.periodUs <= 0.0)
+      return true;
+    const double pass = CostOf(step);
+    const double film = FilmUs(t.periodUs, t.filmUs);
+    if (pass < 0.0)
+      return step >= (m_untimed ? UNTIMED : FIRST) && film <= SHARE * t.periodUs;
+    const int every = STEPS[step].every;
+    return film + std::max(m_withFrame.High(), 0.0) <= (t.ahead ? FREE_AHEAD : FREE) * t.periodUs &&
+           film + pass <= (t.ahead && every > 1 ? FREE_AHEAD : FREE) * t.periodUs &&
+           film + pass / every <= SHARE * t.periodUs;
+  }
+  //! The step for this frame. \return false where nothing fits and the film goes first
+  bool Choose(const Tick& t)
+  {
+    if (m_lateAt >= 0 && t.now - m_lateAt >= std::max(CLEAN_US, 2 * m_now.upWait))
+    {
+      m_lateAt = -1;
+      m_now.upWait = 0;
+      m_now.latesAtLast = 0;
+    }
+    const size_t was = m_now.step;
+    while (m_now.step < LAST && !Fits(m_now.step, t))
+      ++m_now.step;
+    if (m_now.step == was && m_now.step > 0 && Fits(m_now.step - 1, t) &&
+        (m_now.since < 0 || t.now - m_now.since >= std::max(m_now.upWait, m_now.step > FIRST ? 0 : RAMP_US)))
+      --m_now.step;
+    if (m_now.step != was)
+      m_now.since = t.now;
+    // (who opened it on the screen wants to see something of it, and late frames say when it is too much)
+    return !t.afar || Fits(m_now.step, t);
+  }
+  //! Nothing fits by what is known: whether it is time to find out again, with the least there is
+  bool Retry(const Tick& t)
+  {
+    if (m_retryAt < 0 || t.now - m_retryAt > 2 * m_retryWait)
+    {
+      // (the first in a while)
+      m_retryWait = m_retryAt < 0 ? RETRY_US : m_retryWait;
+      m_retryAt = t.now + m_retryWait;
+      return false;
+    }
+    if (t.now < m_retryAt)
+      return false;
+    m_retryWait = std::min(2 * m_retryWait, MOST_UP_US);
+    m_retryAt = t.now + m_retryWait;
+    m_costs = {};
+    m_withFrame = {};
+    return Fits(m_now.step, t);
+  }
+  int PausedDensity(double periodUs) const
+  {
+    for (size_t step = 0; step < FIRST; ++step)
+      if (const double cost = CostOf(step); cost >= 0.0 ? cost <= periodUs : m_untimed && step >= UNTIMED)
+        return DensityOf(step);
+    return DensityOf(FIRST);
+  }
+  void LateFrame(const Tick& t)
+  {
+    m_lates++;
+    m_lateAt = t.now;
+    if (m_framesSincePass < 0 || m_framesSincePass >= LATE_AFTER_PASS_FRAMES)
+      return;
+    m_framesSincePass = -1; // (one pass, one step: what it holds up may be two frames)
+    m_before = m_now;
+    m_blamed = true;
+    const double pass = CostOf(m_now.step);
+    const bool roomy = pass >= 0.0 && t.filmUs >= 0.0 && t.filmUs + pass <= ROOMY * t.periodUs;
+    const int64_t doubt = std::exchange(m_now.doubt, t.now);
+    if (roomy && (doubt < 0 || t.now - doubt > ROOMY_US))
+      return;
+    if (!m_now.stopped && ((t.afar && m_wary) || (m_now.step == LAST && ++m_now.latesAtLast >= (t.afar ? 1 : STOP_AFTER))))
+      m_stoppedNow = m_now.stopped = true;
+    m_now.step = std::min(m_now.step + (t.afar ? DOWN_AFAR : 1), LAST);
+    m_now.upWait = std::clamp(2 * m_now.upWait, UP_US, MOST_UP_US);
+    m_now.since = t.now;
+  }
   Skip Count(Skip why, int64_t now)
   {
     m_skipped[static_cast<int>(why)]++;
@@ -844,34 +1009,34 @@ private:
       m_lateSince = now;
     return why;
   }
-  void Lighter(int64_t now)
-  {
-    if (m_density > 1)
-      m_density /= 2;
-    else
-      m_interval = std::min(m_interval * 2, MAX_US);
-    m_backedOffAt = now;
-  }
 
   int m_maxDensity = MAX_DENSITY;
-  int m_density = MAX_DENSITY;
-  int64_t m_interval = BASE_US;
+  Now m_now;
+  Now m_before; //!< the last late frame that was a pass's
+  int m_density = 1;
+  int m_pausedDensity = 0; //!< of the last pass in this pause
+  std::array<LastTimes, FIRST + 1> m_costs; //!< by the densities of the steps
+  LastTimes m_withFrame;
+  bool m_untimed = false;
+  int64_t m_interval = 0;
   int64_t m_lastFrame = -1;
   int64_t m_lastPass = -1;
   int64_t m_lateAt = -1;
   int64_t m_lateSince = -1;
-  int64_t m_backedOffAt = -1;
+  int64_t m_settleUntil = -1; //!< no pass before it: the video goes on after a pause
+  int64_t m_retryAt = -1; //!< Retry(): when the next is
+  int64_t m_retryWait = RETRY_US;
   int m_framesSincePass = -1;
-  int m_latesAfterPass = 0;
-  bool m_stopped = false;
   bool m_wary = false;
   bool m_blamed = false; //!< the last frame told: late right after a pass
   bool m_stoppedNow = false; //!< ... and it stopped them
   bool m_paused = false;
+  uint64_t m_picture = 0; //!< the number of the last one
+  uint64_t m_pictures = 0;
+  uint64_t m_passPicture = 0; //!< how many there were at the last pass
   uint64_t m_passes = 0;
   uint64_t m_frames = 0;
   uint64_t m_lates = 0;
-  uint64_t m_costly = 0;
   std::array<uint64_t, 7> m_skipped{};
 };
 
@@ -990,14 +1155,14 @@ bool ForClipped(const uint32_t* acc, const Params& p, Mark&& mark)
 
 /*!
  * \brief The grid of samples for a picture of this size: rows as many as keep its shape, at most
- *        2048 of them
+ *        2160 of them
  */
 inline int RowsFor(int density, double pictureWidth, double pictureHeight)
 {
   if (pictureWidth <= 0.0 || pictureHeight <= 0.0)
     return 0;
   const double rows = WAVE_COLUMNS * density * pictureHeight / pictureWidth;
-  return std::clamp(static_cast<int>(rows + 0.5), 1, 2048);
+  return std::clamp(static_cast<int>(rows + 0.5), 1, 2160);
 }
 
 //! The most columns per waveform column that a picture this wide gives (each a column of its own)

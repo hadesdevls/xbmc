@@ -3837,6 +3837,15 @@ static void active_rect(int out[4], int width, int height, int x, int y, const u
     out[3] = -larger((int)margins[3] - 2160, -(y + height));
 }
 
+unsigned dvbridge_source_rows_texture(const struct dvbridge_source_packer *p, int width, int height, int x, int y,
+                                      const unsigned margins[4], int active[4])
+{
+    if (!p || !rows_of(p, width, height, x, y, margins))
+        return 0;
+    active_rect(active, width, height, x, y, margins);
+    return p->rows_ipt ? p->ipt_rows.texture : p->chroma.texture;
+}
+
 /* the uniforms of COMMON; the luma on unit 0, the rows on unit 1 */
 static void set_common(struct dvbridge_source_packer *p, const struct common_uniforms *u,
                        const struct dvbridge_source_params *params, unsigned luma, int width,

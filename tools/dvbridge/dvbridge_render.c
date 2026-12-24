@@ -6348,6 +6348,73 @@ bool dvbridge_render_source_planes(const struct dvbridge_renderer *r, unsigned t
     return textures[0] && textures[1];
 }
 
+/* the narrow range of ITU-R BT.2100 at 12 bits, luma 256 to 3760 and chroma 2048 +- 1792, with the matrix of BT.2020 for
+ * non-constant luminance: the converted transport, Low-Latency and HDR over the tunnel (dvbridge_gl_pack.c, and
+ * pack_active_area() above) */
+static void converted_sent(struct dvbridge_sent *sent)
+{
+    const float y = 4096.0f / 3504.0f, c = 4096.0f / 3584.0f;
+    const float kr = 0.2627f, kb = 0.0593f, kg = 1.0f - kr - kb;
+    const float to_rgb[9] = {
+        y, 0.0f, c * 2.0f * (1.0f - kr),
+        y, -c * 2.0f * (1.0f - kb) * kb / kg, -c * 2.0f * (1.0f - kr) * kr / kg,
+        y, c * 2.0f * (1.0f - kb), 0.0f,
+    };
+    memcpy(sent->to_rgb, to_rgb, sizeof(to_rgb));
+    sent->offset[0] = 256.0f / 4096.0f;
+    sent->offset[1] = sent->offset[2] = 0.5f;
+    sent->affine = 1;
+    sent->black[0] = 256;
+    sent->black[1] = sent->black[2] = 2048;
+}
+
+bool dvbridge_render_sent(const struct dvbridge_renderer *r, struct dvbridge_sent *sent)
+{
+    if (!sent)
+        return false;
+    memset(sent, 0, sizeof(*sent));
+    if (!r || !r->ready)
+        return false;
+    sent->raster[0] = sent->active[2] = sent->picture[2] = raster_w(r);
+    sent->raster[1] = sent->active[3] = sent->picture[3] = raster_h(r);
+    const struct dvbridge_source_params *tp = r->source ? transport_params(r) : NULL;
+    if (tp) {
+        if (tp->bits != 12)
+            return false;
+        memcpy(sent->to_rgb, tp->ycc_forward, sizeof(sent->to_rgb));
+        memcpy(sent->offset, tp->offset, sizeof(sent->offset));
+        memcpy(sent->lms, tp->lms_forward, sizeof(sent->lms));
+        memcpy(sent->black, tp->black, sizeof(sent->black));
+        sent->affine = tp->affine;
+    } else
+        converted_sent(sent);
+    sent->packed = r->packed;
+    if (r->packed)
+        return true;
+    /* (as the packing of each of them does: source_pack(), dvbridge_render_pack()) */
+    if (!r->low_latency && !r->tunnel_frame) {
+        const unsigned black = sent->black[0] > 0 ? (unsigned)sent->black[0] : 0u;
+        sent->black_lift = r->black_lift;
+        if (sent->to_rgb[0] > 0.0f)
+            brighter_codes(r, black, tp ? 4096.0 / (double)tp->ycc_forward[0] : 3504.0, sent->brighter);
+    }
+    if (!tp) {
+        sent->rgb = r->rgb ? pl_opengl_unwrap(r->gpu, r->rgb, NULL, NULL, NULL) : 0;
+        return sent->rgb != 0;
+    }
+    unsigned margins[4];
+    if (!r->pending || !dvbridge_active_area(r->pending, margins))
+        return false;
+    sent->picture[0] = r->pack_x;
+    sent->picture[1] = r->pack_y;
+    sent->picture[2] = r->pack_w;
+    sent->picture[3] = r->pack_h;
+    sent->luma = r->pack_luma;
+    sent->rows = dvbridge_source_rows_texture(r->source_packer, r->pack_w, r->pack_h, r->pack_x, r->pack_y, margins,
+                                              sent->active);
+    return sent->luma && sent->rows;
+}
+
 void dvbridge_render_gui_level(struct dvbridge_renderer *r, int level)
 {
     if (r) {

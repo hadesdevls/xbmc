@@ -969,6 +969,30 @@ bool dvbridge_render_source(const struct dvbridge_renderer *renderer, const char
 /* The GL textures of the composed planes of the last picture, where it goes out in the source
  * transport: the luma and the chroma (Cb, Cr at 4:2:0), h / 2^12 (for the host test) */
 bool dvbridge_render_source_planes(const struct dvbridge_renderer *renderer, unsigned textures[2]);
+/* Hades (3.0.1): where the last picture prepared is as it leaves for the display, and how it is read, for who measures
+ * it (the video analyser) without a picture drawn for that. One of three:
+ * - packed: the codes of the transport are in the target that it was drawn into (the direct ways: dvbridge_render_direct(),
+ *   dvbridge_render_plain_packed()), as HDMI carries YCbCr 4:2:2 of 12 bits in RGB888 (ccm_rgb888() of
+ *   dvbridge_source.c), black_lift and brighter in them already;
+ * - luma and rows: the planes that the packer of the source transport takes, whose codes are read as its COMMON does;
+ * - rgb: the picture of PQ R'G'B' that the packer of the converted transport takes (HDR over the tunnel too).
+ * The codes c (luma, Cb, Cr) are R'G'B' = to_rgb (c / 4096 - offset), in PQ BT.2020 where affine is set; else that is
+ * the T' of the DM header: PQ OETF(lms (PQ EOTF(T' within 0 and 1))). The textures are the renderer's: as they are until
+ * the next picture is prepared, but that rgb takes what is drawn over the picture. */
+struct dvbridge_sent {
+    int packed;
+    unsigned luma, rows, rgb;
+    int raster[2];  /* its width and height */
+    int picture[4]; /* x, y, width and height of the picture on it */
+    int active[4];  /* x0, y0, x1, y1: black outside */
+    int black[3];   /* the codes of black */
+    int affine;
+    float to_rgb[9], offset[3], lms[9]; /* row-major */
+    /* what the packer does to the luma code after the picture (dvbridge_black_lift_code(), dvbridge_brighter_code()): of
+     * a picture that is not packed; 0: nothing */
+    unsigned black_lift, brighter[3];
+};
+bool dvbridge_render_sent(const struct dvbridge_renderer *renderer, struct dvbridge_sent *sent);
 /* Hades: the level of the conversion of the pixels drawn over a picture of profile 5 that goes
  * out in the source transport (dvbridge_source_gui_level()), asked for from the next frame on: 0,
  * the default; 1, the same bytes another way; 2, the simplified rounding (a code apart in values

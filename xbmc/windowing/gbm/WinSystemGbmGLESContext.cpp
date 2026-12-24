@@ -45,6 +45,7 @@
 #ifdef HAVE_DVBRIDGE
 #include "ProfileMapping.h"
 #include "cores/VideoPlayer/VideoRenderers/ActiveAreaZoom.h"
+#include "cores/VideoPlayer/VideoRenderers/HadesScopesGL.h"
 #include "cores/VideoPlayer/VideoRenderers/HadesScopesInput.h"
 #include "cores/VideoPlayer/VideoRenderers/HadesScopesService.h"
 #include "cores/VideoPlayer/VideoRenderers/HwDecRender/DVViewGeometry.h"
@@ -745,6 +746,14 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
 {
   if (!m_bRenderCreated)
     return;
+#ifdef HAVE_DVBRIDGE
+  // Hades (3.0.1): what the video analyser took of this frame is counted once it is on its way to the display, whatever
+  // way it went (nothing while it is closed)
+  struct CCount
+  {
+    ~CCount() { HADES_SCOPES::Delivered(); }
+  } count;
+#endif
   // Hades: GL_GPU_DISJOINT_EXT is read again by the first reader of GPU times after this (CGpuDisjoint)
   m_gpuDisjoint.Frame();
   // Hades (3.0): the colour that a meter waits for is in this frame (Measure())
@@ -927,6 +936,8 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
       // (CHeldModeAnnouncement), which flushes the renderer: its GPU work is finished first
       if (m_modeAnnounce.Pending() == CHeldModeAnnouncement::Step::BEFORE_NEXT)
         ahead = false;
+      // Hades (3.0.1): the signal that the video analyser reads, copied before it is gone; not of the frame's time
+      HADES_SCOPES::Leaves();
       const bool swapped = SwapOutputBuffers();
       // The fence is made after the swap, so that it also stands for what the swap itself has
       // the GPU do with the buffer.
@@ -940,7 +951,11 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
       // NVIDIA may not. (It finished the work before the swap, as the fork had it, and what the
       // swap has the GPU do with the buffer was not waited for.)
       if (!ahead && swapped)
+      {
         glFinish();
+        // Hades (3.0.1): and while the commit waits for the flip, the GPU counts for the video analyser
+        HADES_SCOPES::Delivered();
+      }
       // Hades: the refresh with which the commit of the last picture kept on the screen in place
       // of a frame presented a frame ahead would have been flipped (KeepDVBridgeFrame()): waited
       // for here, as that flip would be. (Not the same as the flip of a frame, below: then there
@@ -3977,6 +3992,7 @@ void CWinSystemGbmGLESContext::CompositeGui()
       }
       return;
     }
+    HADES_SCOPES::DrawnOver();
     glGetIntegerv(GL_FRAMEBUFFER_BINDING, &previousFramebuffer);
     glGetIntegerv(GL_VIEWPORT, previousViewport);
     // The GUI covers the whole picture, black bars included, whatever scissor rectangle is set.
@@ -10281,22 +10297,15 @@ int CWinSystemGbmGLESContext::RenderHdr10Tunnel(const CDVBridgeGLES::Layer& laye
     m_dvBridge->SetLuts(LutFor(DISPLAY_LUT::Output::HDR_DISPLAY_MAPS));
   // Hades (3.0): packed as it is drawn, the same bytes in a pass less, where nothing is over the picture
   // (CHdr10TunnelAtOnce)
-  // (Hades: not in a frame that the video analyser reads: HADES_SCOPES::NeedsPicture())
   const bool alone = PictureAlone(FrameCaptured());
-  const bool analysed = alone && HADES_SCOPES::IsActive() && layer.stereo == 0 &&
-                        m_stereoRole == KODI::UTILS::STEREO3D::Role::NONE &&
-                        HADES_SCOPES::NeedsPicture(true);
-  const bool atOnce =
-      m_hdr10TunnelAtOnce.Takes(serial, alone && !analysed, m_hdr10TunnelGuard.KeepsUp());
+  const bool atOnce = m_hdr10TunnelAtOnce.Takes(serial, alone, m_hdr10TunnelGuard.KeepsUp());
   m_dvFrame = m_dvBridge && m_dvBridge->PrepareTunnel(layer, plain, view, serial, atOnce);
   LutDrawn(m_dvFrame, false, false);
   // Hades: a picture drawn again that took what its frame before made (CDVBridgeGLES::Reused())
   // costs less than a picture: the guard of the tunnel does not take its time
   const bool reused = m_dvFrame && m_dvBridge->Reused();
-  // (nor that of one composed for the video analyser)
   DVFilmFrame(!reused, alone);
-  DVGpuTimerTag(false, false, false, false, false, 0, !reused && !analysed, false, 0, false, 0,
-                false, false, false);
+  DVGpuTimerTag(false, false, false, false, false, 0, !reused, false, 0, false, 0, false, false, false);
   if (!m_dvFrame)
   {
     m_dvShown = {};
@@ -10889,10 +10898,44 @@ unsigned int CWinSystemGbmGLESContext::GetCaptureFramebuffer(int& width, int& he
   return m_dvBridge->GetPQFramebuffer();
 }
 
-unsigned int CWinSystemGbmGLESContext::KeptCaptureFramebuffer() const
+bool CWinSystemGbmGLESContext::SentPicture(HADES_SCOPES::OutputSource& out, int width, int height) const
 {
-  return HasCaptureFramebuffer() && m_dvFrame && m_dvBridge && m_dvBridge->Direct() ? m_dvBridge->KeptPQFramebuffer()
-                                                                                     : 0;
+  dvbridge_sent sent;
+  if (!HasCaptureFramebuffer() || !m_dvFrame || !m_dvBridge || !m_dvBridge->Sent(sent) || sent.raster[0] != width ||
+      sent.raster[1] != height)
+    return false;
+  using Kind = HADES_SCOPES::OutputSource::Kind;
+  const auto copy = [](const auto& from, auto& to) { std::ranges::copy(from, to.begin()); };
+  copy(sent.to_rgb, out.sent.toRgb);
+  copy(sent.offset, out.sent.offset);
+  copy(sent.lms, out.sent.lms);
+  copy(sent.black, out.sent.black);
+  copy(sent.active, out.sent.active);
+  copy(sent.brighter, out.sent.brighter);
+  out.sent.affine = sent.affine != 0;
+  out.sent.lift = sent.black_lift;
+  if (sent.packed)
+  {
+    // (in the window's buffer until it is swapped)
+    out.kind = Kind::PACKED;
+    out.framebuffer = 0;
+    out.height = sent.raster[1];
+    return true;
+  }
+  if (sent.luma)
+  {
+    out.kind = Kind::PLANES;
+    out.luma = sent.luma;
+    out.rows = sent.rows;
+    out.planeX = sent.picture[0];
+    out.planeY = sent.picture[1];
+    return true;
+  }
+  out.kind = Kind::PICTURE;
+  out.texture = sent.rgb;
+  out.framebuffer = m_dvBridge->GetPQFramebuffer();
+  out.topFirst = true;
+  return out.framebuffer != 0;
 }
 
 // Hades: HDR10 measured as Dolby Vision (videoscreen.hadesdvfromhdr10, dvbridge_measured.h). The
@@ -11430,16 +11473,9 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     DVMeasuredMetadata(layer, metadata);
   // A frame that a capture waits for (a screenshot, the thumbnail of a bookmark) is composed
   // like one with GUI elements, so that there is a picture to read (GetCaptureFramebuffer()).
-  // Hades (3.0): and so is one with nothing over it that the video analyser reads for somebody who
-  // looks from a phone (a few of them a second at most): with the film full screen there was no
-  // picture for it, and nothing was measured until something was over the film. As a capture, it is
-  // not one of the frames whose time chooses the way or the level of the others.
-  const bool photographed = FrameCaptured();
-  const bool alone = PictureAlone(photographed);
-  const bool analyserAsked = alone && HADES_SCOPES::IsActive() && layer.stereo == 0;
-  const bool analysed = analyserAsked && HADES_SCOPES::NeedsPicture(false, m_dvBridge && m_dvBridge->LowLatency());
-  const bool captured = photographed || analysed;
-  const bool overlayFree = alone && !analysed;
+  // (Hades: the video analyser reads the signal itself: SentPicture())
+  const bool captured = FrameCaptured();
+  const bool overlayFree = PictureAlone(captured);
   // Hades: GUI elements over the picture (not subtitles alone, nor a capture): the frames whose
   // pixels drawn over can be converted above level 0 (CDVGuiLevel)
   const bool guiElements =
@@ -11595,7 +11631,10 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
       m_dvExtraWork = true;
     }
   }
-  if (DVKeepsPicture(frame))
+  // (Hades: but one that the video analyser measures in a pause is drawn again: what is on its way to the display is read)
+  const bool keeps = DVKeepsPicture(frame);
+  const bool analyserAsked = keeps && HADES_SCOPES::IsActive() && layer.stereo == 0;
+  if (keeps && !(analyserAsked && HADES_SCOPES::Due()))
   {
     m_dvRepeat = true;
     // (as for a frame that draws it: what tells a picture that stands still)
@@ -11810,10 +11849,8 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   // Hades: level 5 offsets that say bars where the picture has content: a few pictures measured (not
   // one that stands still, nor one whose metadata are made here: HDR10 measured, HDR10+ sent as it)
   DVCheckL5(layer, metadata, still || measuredPicture || hdr10Plus != 0);
-  // (Hades: nor one drawn with the upscaler, above; nor one in which the video analyser reads the picture that the one
-  // before it was made as: somebody who looks from a phone changes nothing of what is chosen for the film)
-  const bool analyserReads = HADES_SCOPES::ReadsPicture();
-  const bool measured = overlayFree && !still && !upscaling && !analyserReads;
+  // (Hades: nor one drawn with the upscaler, above)
+  const bool measured = overlayFree && !still && !upscaling;
   // Hades: a frame with something drawn over it that took the picture of its frame before as
   // that one made it (CDVBridgeGLES::Reused(): a pause with the OSD over it, a picture shown for
   // another refresh) costs less than a picture: like one that stands still, it is not measured,
@@ -11850,9 +11887,9 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
         guiFrame && !still && !reused && !upscaling && !guiMeasured && CDVGuiStep::Applies(m_dvStepBase, ladder);
     if (guiFrame && still)
       m_dvGuiStep.Interrupted();
-    DVFilmFrame(!still && !reused && !analyserReads, alone);
+    DVFilmFrame(!still && !reused, overlayFree);
     DVGpuTimerTag(measured, pathMeasured, direct, m_dvBridge->Direct(), layered, load,
-                  !still && !reused && !analysed && !analyserReads, comparing, ladder, guiMeasured, guiTop,
+                  !still && !reused, comparing, ladder, guiMeasured, guiTop,
                   m_dvBridge->GuiConverts(), !guiElements && !still, guiStepMeasured,
                   upscaling && m_dvFrame);
     // what its presentation is told with (DVStepPresented())
@@ -11896,6 +11933,7 @@ bool CWinSystemGbmGLESContext::BeginDVBridgeHDROverlays()
   // reaches only (RenderDVBridge(), SetDrawnOver()): made whole first
   if (!m_dvBridge->CompletePicture())
     return false;
+  HADES_SCOPES::DrawnOver();
   const auto target = m_dvBridge->GetPQFramebuffer();
   if (!target)
     return false;

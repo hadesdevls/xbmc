@@ -15,6 +15,7 @@
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
 #include "cores/VideoPlayer/Interface/StreamInfo.h"
+#include "filesystem/File.h"
 #include "messaging/ApplicationMessenger.h"
 #include "rendering/RenderSystemTypes.h"
 #include "rendering/capture/CaptureMetadata.h"
@@ -69,6 +70,7 @@ struct Context
   uint64_t serial = 0;
   bool clippingPending = false;
   double seconds = -1.0;
+  bool lightAsked = false; //!< the light of each picture is kept, and the curve does not say it
   Signal output;
   Signal input;
   unsigned int video = 0;
@@ -97,7 +99,11 @@ enum Holder : unsigned
   DIALOG = 1,
   AFAR = 2
 };
-constexpr int64_t AFAR_EVERY_US = 480000; //!< between two passes that only somebody afar looks at
+//! Only somebody afar looks: as many pictures as are taken there, and no more than so often. Where none is taken for a
+//! while, one now and then
+constexpr int64_t AFAR_LEAST_US = 38000;
+constexpr int64_t AFAR_EVERY_US = 480000;
+constexpr unsigned AFAR_AHEAD = 3; //!< passes on their way that nobody took yet: what a picture takes to get there
 constexpr int64_t PICTURE_ASKED_US = 3000000;
 
 //! The thread that makes the numbers and the pictures (alive while the analyser is open)
@@ -132,7 +138,17 @@ public:
     m_afar = Afar{};
     m_picture = AfarPicture{};
     m_late = false;
+    m_ahead = 0;
   }
+  //! The pass before is not drawn yet
+  bool Behind()
+  {
+    std::unique_lock lock(m_mutex);
+    return m_queue != nullptr;
+  }
+  //! For somebody afar: a pass is started, and whether there are not enough of them on their way
+  void AfarStarted() { m_ahead++; }
+  bool AfarWants() const { return m_ahead < AFAR_AHEAD; }
   void Post(std::unique_ptr<std::pair<Pass, Context>> pass)
   {
     {
@@ -224,6 +240,7 @@ public:
     if (m_afar.generation == generation)
       return false;
     afar = m_afar;
+    m_ahead = 0;
     return true;
   }
   bool TakePicture(AfarPicture& picture, uint64_t generation)
@@ -232,8 +249,11 @@ public:
     if (m_picture.generation == generation || m_picture.now.pixels.empty())
       return false;
     picture = m_picture;
+    m_ahead = 0;
     return true;
   }
+  //! The light of a picture, for those who look at them one by one (CLastPictures)
+  std::function<void(double seconds, const CurveLight& light)> m_light;
   std::atomic<unsigned> m_for{0}; //!< who looks (Holder): what is made is only what one of them needs
 
 private:
@@ -352,7 +372,7 @@ private:
         // (HDR10 as it comes: what the display does with what it cannot show is its own)
         if (now.told == Told::SAME && c.output.Hdr() && c.limitNits > 0.0 && s.outStats.peakNits > 1.05 * c.limitNits)
           now = {Told::BEYOND, c.limitNits};
-        s.verdict = m_verdict.Take(now);
+        s.verdict = m_verdict.Take(now, m_seconds);
       }
       else
         m_curve.clear();
@@ -370,6 +390,14 @@ private:
         s.lostPercent = m_detail.lostPercent;
       s.anyMarks = m_detail.any;
       // (bars seen and not yet sure: the averages have them in)
+      if (c.lightAsked && !held && m_light)
+      {
+        CurveLight light;
+        light.film = static_cast<float>(film ? s.inStats.peakNits : c.displayMaps && !c.lowLatency ? s.outStats.peakNits : -1.0);
+        light.shown = c.displayMaps && !c.lowLatency ? -1.0f : static_cast<float>(s.outStats.peakNits);
+        light.counted = -1.0f;
+        m_light(c.seconds, light);
+      }
       if (!c.clippingPending && !held)
       {
         HistoryPoint point;
@@ -460,13 +488,35 @@ private:
         DrawCells(made->cells, out, in);
       if (const auto [w, h] = want.Of(Graph::FILM); w > 0 && h > 0)
       {
-        if (s.filmPeak >= 0.0)
-          made->filmPeak.Reset(w, h);
-        made->displayPeak.Reset(w, h);
-        made->average.Reset(w, h);
-        DrawFilm(made->filmPeak, made->displayPeak, made->average, m_film.Seconds(), c.input, c.output, s.filmScale,
-                 std::max(want.length, s.lastSecond + 1.0));
+        const FilmKey key{m_filmOf,
+                          {w, h},
+                          s.filmPeak >= 0.0,
+                          s.filmScale.percent,
+                          s.filmScale.topNits,
+                          std::max(want.length, s.lastSecond + 1.0),
+                          m_film.Seconds().size(),
+                          c.input,
+                          c.output};
+        const auto now = std::chrono::steady_clock::now();
+        if (!m_whole || !(key == m_wholeOf) || (m_film.Changes() != m_wholeChanges && now - m_wholeAt >= WHOLE_EVERY))
+        {
+          auto whole = std::make_shared<WholeFilm>();
+          whole->serial = ++m_wholeSerial;
+          if (key.film)
+            whole->filmPeak.Reset(w, h);
+          whole->displayPeak.Reset(w, h);
+          whole->average.Reset(w, h);
+          DrawFilm(whole->filmPeak, whole->displayPeak, whole->average, m_film.Seconds(), c.input, c.output, s.filmScale,
+                   key.length);
+          m_whole = std::move(whole);
+          m_wholeOf = key;
+          m_wholeChanges = m_film.Changes();
+          m_wholeAt = now;
+        }
+        made->whole = m_whole;
       }
+      else
+        m_whole.reset();
       if (const auto [w, h] = want.Of(Graph::MARKS); w > 0 && h > 0 && m_detail.any)
       {
         made->marks.Reset(w, h);
@@ -525,6 +575,7 @@ private:
   bool m_redraw = false;
   uint64_t m_epoch = 0; //!< Protected by m_mutex, independent of display notifications.
   bool m_late = false; //!< Late()
+  std::atomic<unsigned> m_ahead{0}; //!< passes started for somebody afar since one was taken
   std::unique_ptr<std::pair<Pass, Context>> m_queue;
   std::unique_ptr<std::pair<Pass, Context>> m_last; //!< (the drawing thread's own)
   // only the worker's: what was made of m_last
@@ -537,6 +588,27 @@ private:
   FilmLight m_film; //!< written with m_mutex, by the worker alone. It outlives a window that closes
   unsigned int m_filmOf = 0; //!< the video of m_film
   Signal m_filmOut; //!< the output of its last second
+  //! What the graph of m_film was drawn for: it is drawn again at once where this changes (a second more of the film too),
+  //! and otherwise, while its last second grows, every so often
+  struct FilmKey
+  {
+    unsigned int video = 0;
+    std::pair<int, int> size{};
+    bool film = false;
+    bool percent = false;
+    double topNits = 0.0;
+    double length = 0.0;
+    size_t seconds = 0;
+    Signal input;
+    Signal output;
+    bool operator==(const FilmKey&) const = default;
+  };
+  static constexpr std::chrono::milliseconds WHOLE_EVERY{250};
+  std::shared_ptr<const WholeFilm> m_whole; //!< (the drawing thread's own, as the rest of these)
+  FilmKey m_wholeOf;
+  uint64_t m_wholeChanges = 0;
+  uint64_t m_wholeSerial = 0; //!< (never again the same while the program runs)
+  std::chrono::steady_clock::time_point m_wholeAt;
   Want m_want;
   Shown m_shown;
   Afar m_afar;
@@ -550,24 +622,25 @@ FilmRoom g_room;
 struct Service
 {
   std::atomic<bool> open{false}; //!< for anybody (drawer.m_for)
+  std::atomic<bool> used{false}; //!< since Kodi started
   int64_t passAt = 0; //!< of the last pass that was started
   std::mutex sizeLock;
   CSmallSize size; //!< of the small picture: AskPicture() (sizeLock)
   size_t sizeNow = 0; //!< ... of the last pass that gave it
-  uint64_t strained = 0; //!< the frames late and the costly passes that the cadence knew of when it was made
-  bool pictureLast = false; //!< the last pass gave it: one of two does, where the passes are for the dialog too
+  uint64_t strained = 0; //!< the frames late that the cadence knew of when it was made
   bool pictureNow = false; //!< this frame's does
+  uint64_t serial = 0; //!< the picture of this frame (Drawing())
   std::atomic<int64_t> lastAsked{INT64_MIN / 2}; //!< AskLastPictures(): when
   std::mutex lastLock;
   CLastPictures last; //!< (lastLock)
   uint64_t lastSerial = 0; //!< of the last picture that went into it
+  bool lastOfCurve = false; //!< ... from the curve
   std::unique_ptr<CEngine> engine; //!< made on the render thread, at its first frame open
   bool failed = false;
   std::string why;
   Cadence cadence;
   std::optional<unsigned int> stoppedIn; //!< the video where a late frame stopped it for somebody afar alone
   bool decided = false; //!< this frame asked the cadence
-  bool madeForIt = false; //!< it is made as a picture only for somebody afar (NeedsPicture())
   bool saidLate = false; //!< the drawer was told that frames are late (CDrawer::Late())
   bool due = false;
   bool inputMeasured = false;
@@ -586,18 +659,16 @@ struct Service
   //! lets go of what the window system keeps for TapAside() (its pictures drawn aside), with the engine
   std::function<void()> asideRelease;
   std::map<uint64_t, Context> contexts;
-  //! A picture made in the frame before this one for somebody afar, which this one reads (ReadKept())
-  struct Kept
+  //! What this frame's pass is of, from TapOutput() to Delivered()
+  struct Taken
   {
     Context context;
-    Params params;
-    OutputSource source;
-    std::optional<Small> small;
     double cpuUs = 0.0;
   };
-  std::optional<Kept> kept;
+  std::optional<Taken> taken;
   CDrawer drawer;
   double gpuSum = 0.0;
+  double withFrameSum = 0.0;
   double cpuSum = 0.0;
   uint64_t timed = 0;
   uint64_t back = 0;
@@ -611,7 +682,7 @@ struct Service
     // Fences can still return. Keep collecting their costs, but no picture
     // from before this transition can supply a matching context.
     contexts.clear();
-    kept.reset();
+    taken.reset();
     drawer.Say(state, reason);
     // (the light of the last pictures is not measured: it goes on while the measuring rests for the film's sake)
     if (state == State::STOPPED)
@@ -639,6 +710,14 @@ struct Service
     return serial > boundary;
   }
 
+  Service()
+  {
+    drawer.m_light = [this](double seconds, const CurveLight& light)
+    {
+      const std::lock_guard lock(lastLock);
+      last.Add(seconds, light);
+    };
+  }
   ~Service()
   {
     // (at exit there may be no GL context: whatever is left is the process's to free)
@@ -659,6 +738,12 @@ double PeriodUs()
   return fps > 1.0f ? 1e6 / static_cast<double>(fps) : 1e6 / 60.0;
 }
 
+//! What a frame of the film takes of the GPU; less than 0: not known
+double FilmUs()
+{
+  return g_room.Film() * 1000.0;
+}
+
 //! The number of the video that plays
 unsigned int VideoNow()
 {
@@ -676,9 +761,8 @@ bool Paused()
   return player && player->IsPausedPlayback();
 }
 
-//! Asks the cadence once a frame: true where this frame measures. \param apart this frame would be made as a picture for
-//! it, and read in the next one (ReadKept())
-bool Decide(Service& s, bool apart = false)
+//! Asks the cadence once a frame: true where this frame measures
+bool Decide(Service& s)
 {
   if (s.decided)
     return s.due;
@@ -686,16 +770,23 @@ bool Decide(Service& s, bool apart = false)
   s.due = false;
   if (!s.engine || s.failed)
     return false;
-  const int64_t now = NowUs();
   const bool afar = s.drawer.m_for == AFAR;
   if (afar && s.stoppedIn == VideoNow())
     s.cadence.Wary();
-  // (only from afar: half as often as the dialog, whose time it is not, and only where the film leaves time for it)
-  const bool makesPicture = CServiceBroker::GetWinSystem()->HasCaptureFramebuffer();
-  const bool room =
-      !afar || g_room.Fits(PeriodUs() / 1000.0, makesPicture, apart, makesPicture && s.engine->Timed());
-  const Cadence::Skip skip = s.cadence.Frame(now, PeriodUs(), Paused(), s.engine->Busy(), s.engine->Ready(),
-                                             afar ? AFAR_EVERY_US : 0, room);
+  Cadence::Tick tick;
+  tick.now = NowUs();
+  tick.periodUs = PeriodUs();
+  tick.paused = Paused();
+  if (s.drawer.m_for & AFAR)
+    s.engine->WantSmall();
+  tick.ready = s.engine->Ready();
+  tick.busy = s.engine->Busy() || s.drawer.Behind();
+  tick.picture = s.serial;
+  tick.wanted = !afar || tick.now - s.passAt >= (s.drawer.AfarWants() ? AFAR_LEAST_US : AFAR_EVERY_US);
+  tick.afar = afar;
+  tick.filmUs = FilmUs();
+  tick.ahead = g_room.Ahead();
+  const Cadence::Skip skip = s.cadence.Frame(tick);
   if (!s.engine->Initialised())
   {
     // (a program that did not link: Ready() let everything go)
@@ -712,7 +803,7 @@ bool Decide(Service& s, bool apart = false)
       s.stoppedIn = VideoNow();
   }
   // frames late for more than a second: the dialog says that what it shows is from before them
-  if (s.cadence.Late(now) != s.saidLate)
+  if (s.cadence.Late(tick.now) != s.saidLate)
   {
     s.saidLate = !s.saidLate;
     s.drawer.Late(s.saidLate);
@@ -723,14 +814,16 @@ bool Decide(Service& s, bool apart = false)
     const std::lock_guard lock(s.sizeLock);
     // (a frame that came late since the last one that was large: the film goes first)
     if (s.sizeNow && s.cadence.Lates() != s.strained)
-      s.size.Costly(s.sizeNow, now);
-    const auto size = s.drawer.m_for & AFAR ? s.size.Now(now) : std::nullopt;
-    const bool asked = size.has_value();
+      s.size.Costly(s.sizeNow, tick.now);
+    const auto size = s.drawer.m_for & AFAR ? s.size.Now(tick.now) : std::nullopt;
     s.strained = s.cadence.Lates();
     s.sizeNow = size.value_or(0);
-    s.pictureNow = asked && (now - s.passAt >= AFAR_EVERY_US || !s.pictureLast);
-    s.pictureLast = s.pictureNow;
-    s.passAt = now;
+    s.pictureNow = size.has_value() && (s.drawer.AfarWants() || tick.now - s.passAt >= AFAR_EVERY_US);
+    if (s.pictureNow || afar)
+    {
+      s.passAt = tick.now;
+      s.drawer.AfarStarted();
+    }
   }
   return s.due;
 }
@@ -738,7 +831,6 @@ bool Decide(Service& s, bool apart = false)
 void EndFrame(Service& s)
 {
   s.decided = false;
-  s.madeForIt = false;
   s.due = false;
   s.inputMeasured = false;
   s.inputUs = 0.0;
@@ -756,33 +848,13 @@ void LetGo(Service& s)
     s.engine->Release();
   s.engine.reset();
   s.contexts.clear();
-  s.kept.reset();
+  s.taken.reset();
   if (s.asideRelease)
   {
     s.asideRelease();
     s.asideRelease = nullptr;
   }
   g_active = false;
-}
-
-//! The pass of the picture that the frame before this one was made as, in this one: the two are more than the film leaves
-//! in one frame on some GPUs. False where this frame is made as a picture too, which took its place
-bool ReadKept(Service& s, [[maybe_unused]] CWinSystemBase& ws)
-{
-#ifdef HAVE_DVBRIDGE
-  const auto kept = std::exchange(s.kept, std::nullopt);
-  const auto* gbm = kept ? dynamic_cast<const KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(&ws) : nullptr;
-  if (!gbm || gbm->KeptCaptureFramebuffer() != kept->source.framebuffer)
-    return false;
-  const int64_t start = NowUs();
-  if (kept->small)
-    s.engine->AskSmall(*kept->small, false);
-  if (!s.engine->MeasureOutput(kept->source, kept->params))
-    s.engine->Abandon();
-  else if (const uint64_t id = s.engine->Submit(static_cast<double>(NowUs() - start) + kept->cpuUs))
-    s.contexts[id] = kept->context;
-#endif
-  return true;
 }
 
 //! The input of this frame from its planes (or a picture drawn aside: compare, into the comparison's
@@ -816,18 +888,26 @@ std::pair<double, double> PictureShown(CBaseRenderer& renderer, CGraphicContext&
 }
 
 //! The light of the picture that was just drawn, once each, while somebody looks at them one by one
-void KeepLight(Service& s, CWinSystemBase& ws, uint64_t serial, double seconds)
+//! \return whether it is asked for and the curve does not say it: what is measured does then
+bool KeepLight(Service& s, CWinSystemBase& ws, uint64_t serial, double seconds)
 {
 #ifdef HAVE_DVBRIDGE
-  if (NowUs() - s.lastAsked > PICTURE_ASKED_US || serial == s.lastSerial || seconds < 0.0)
-    return;
+  if (NowUs() - s.lastAsked > PICTURE_ASKED_US || seconds < 0.0)
+    return false;
+  if (serial == s.lastSerial)
+    return !s.lastOfCurve;
   s.lastSerial = serial;
+  s.lastOfCurve = false;
   if (auto* gbm = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(&ws))
     if (const auto light = gbm->LightOfCurve())
     {
+      s.lastOfCurve = true;
       const std::lock_guard lock(s.lastLock);
       s.last.Add(seconds, *light);
     }
+  return !s.lastOfCurve;
+#else
+  return false;
 #endif
 }
 
@@ -881,23 +961,30 @@ void Log(Service& s, const char* when)
   const Cadence& c = s.cadence;
   CLog::Log(LOGINFO,
             "Hades: the video analyser {}: {} frames, {} passes ({} back), skipped: {} waiting, {} after "
-            "a late frame, {} busy, {} not ready, {} stopped, {} without time; {} late frames, {} costly passes; a pass "
-            "{:.2f} ms on the GPU ({} timed), {:.2f} ms on the render thread; {} columns a waveform "
-            "column, one every {} ms",
+            "a late frame, {} busy, {} not ready, {} stopped, {} without time; {} late frames; a pass "
+            "{:.2f} ms on the GPU ({} timed), {:.2f} of them with its frame, {:.2f} ms on the render thread; a frame of the "
+            "film {:.2f} ms; {} columns a waveform column, one of {} pictures, one every {} ms",
             when, c.Frames(), c.Passes(), s.back, c.Skipped(Cadence::Skip::WAIT),
             c.Skipped(Cadence::Skip::LATE), c.Skipped(Cadence::Skip::BUSY),
             c.Skipped(Cadence::Skip::NOT_READY), c.Skipped(Cadence::Skip::STOPPED),
             c.Skipped(Cadence::Skip::NO_ROOM), c.Lates(),
-            c.Costly(), s.timed ? s.gpuSum / s.timed / 1000.0 : -1.0, s.timed,
-            s.back ? s.cpuSum / s.back / 1000.0 : 0.0, c.Density(), c.Interval() / 1000);
+            s.timed ? s.gpuSum / s.timed / 1000.0 : -1.0, s.timed, s.timed ? s.withFrameSum / s.timed / 1000.0 : -1.0,
+            s.back ? s.cpuSum / s.back / 1000.0 : 0.0, g_room.Film(), c.Density(), Cadence::STEPS[c.StepNow()].every,
+            c.Interval() / 1000);
 }
 } // namespace
+
+//! There where the analyser was opened once: who never looks at it waits for nothing of it (Prepare())
+constexpr const char* USED_FILE = "special://masterprofile/hades-analyser-used";
 
 static void OpenFor(Holder who)
 {
   Service& s = Get();
   if (s.drawer.m_for & who)
     return;
+  if (!s.used.exchange(true) && !XFILE::CFile::Exists(USED_FILE))
+    if (XFILE::CFile file; file.OpenForWrite(USED_FILE, true))
+      file.Close();
   s.drawer.m_for |= who;
   if (s.open)
   {
@@ -910,7 +997,8 @@ static void OpenFor(Holder who)
   s.failed = false;
   s.why.clear();
   s.contexts.clear();
-  s.gpuSum = s.cpuSum = 0.0;
+  s.gpuSum = s.withFrameSum = s.cpuSum = 0.0;
+  s.passAt = 0;
   s.timed = s.back = 0;
   EndFrame(s);
   s.drawer.Start();
@@ -1006,6 +1094,55 @@ bool Take(Shown& shown, uint64_t generation)
   return Get().drawer.Take(shown, generation);
 }
 
+void Prepare()
+{
+  Service& s = Get();
+  if (s.open || s.engine || CEngine::HasPrograms())
+    return;
+  if (!s.used && !XFILE::CFile::Exists(USED_FILE))
+    return;
+  const int64_t start = NowUs();
+  CEngine engine;
+  std::string why;
+  if (!engine.Init(why))
+    return;
+  engine.WantSmall();
+  constexpr int64_t MOST_US = 1000000;
+  while (engine.Initialised() && !engine.Ready() && NowUs() - start < MOST_US)
+    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+  // a pass of a picture of its own, so that nothing is left for the first one of the film
+  constexpr int WIDTH = 512, HEIGHT = 288;
+  GLint read = 0, draw = 0, texture = 0;
+  glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read);
+  glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw);
+  glGetIntegerv(GL_TEXTURE_BINDING_2D, &texture);
+  GLuint picture = 0, framebuffer = 0;
+  glGenTextures(1, &picture);
+  glBindTexture(GL_TEXTURE_2D, picture);
+  glTexStorage2D(GL_TEXTURE_2D, 1, GL_RGB10_A2, WIDTH, HEIGHT);
+  glGenFramebuffers(1, &framebuffer);
+  glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
+  glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, picture, 0);
+  if (engine.Initialised() && engine.Ready() && glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE)
+  {
+    OutputSource out;
+    out.framebuffer = framebuffer;
+    out.x1 = WIDTH;
+    out.y1 = HEIGHT;
+    const Signal signal;
+    engine.AskSmall(SmallOf(signal, WIDTH, HEIGHT, 0.0), false);
+    if (engine.Take(out, ParamsOf(signal, 1, RowsFor(1, WIDTH, HEIGHT), 0.0)) && engine.Count(0.0))
+      glFinish();
+  }
+  glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(read));
+  glBindFramebuffer(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(draw));
+  glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(texture));
+  glDeleteFramebuffers(1, &framebuffer);
+  glDeleteTextures(1, &picture);
+  CLog::Log(LOGINFO, "Hades: the programs of the video analyser were made before the video, in {} ms",
+            (NowUs() - start) / 1000);
+}
+
 void TapOutput(CBaseRenderer& renderer, uint64_t serial, uint64_t boundary, double seconds)
 {
   Service& s = Get();
@@ -1036,6 +1173,8 @@ void TapOutput(CBaseRenderer& renderer, uint64_t serial, uint64_t boundary, doub
     }
     CLog::Log(LOGINFO, "Hades: the video analyser measures with OpenGL ES 3.1 compute ({}timed)",
               s.engine->Timed() ? "" : "not ");
+    if (!s.engine->Timed())
+      s.cadence.Untimed();
 #ifdef HAVE_DVBRIDGE
     // (no period before its first timers is its own)
     if (const auto* gbm = dynamic_cast<const KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(ws))
@@ -1067,22 +1206,23 @@ void TapOutput(CBaseRenderer& renderer, uint64_t serial, uint64_t boundary, doub
   {
     s.back++;
     s.cpuSum += pass.cpuUs;
+    // (a large picture that takes long is made smaller, before anything of what is measured is)
+    bool forSize = false;
     if (pass.gpuUs >= 0.0)
     {
       s.gpuSum += pass.gpuUs;
+      s.withFrameSum += pass.withFrameUs;
       s.timed++;
-      g_room.Pass(pass.gpuUs / 1000.0);
+      // (what the first one takes is not what a pass does: the driver finishes the programs and their buffers in it)
+      const bool first = s.back == 1;
+      if (!first && pass.small[0].width > SMALL_WIDTHS.front() && pass.gpuUs > Cadence::RoomUs(PeriodUs(), FilmUs()))
+      {
+        const std::lock_guard lock(s.sizeLock);
+        forSize = s.size.Costly(pass.small[0].width > SMALL_WIDTHS[1] ? 2 : 1, NowUs());
+      }
+      if (!forSize && !first)
+        s.cadence.Cost(pass.output.density, pass.gpuUs, pass.withFrameUs);
     }
-    const double cost = std::max(pass.gpuUs, 0.0) + pass.cpuUs;
-    // (a large picture that takes long is made smaller, before anything of what is measured is)
-    bool forSize = false;
-    if (cost > Cadence::COSTLY * PeriodUs() && pass.small[0].width > SMALL_WIDTHS.front())
-    {
-      const std::lock_guard lock(s.sizeLock);
-      forSize = s.size.Costly(pass.small[0].width > SMALL_WIDTHS[1] ? 2 : 1, NowUs());
-    }
-    if (!forSize)
-      s.cadence.Cost(NowUs(), std::max(pass.gpuUs, 0.0), pass.cpuUs, PeriodUs());
     const auto it = s.contexts.find(pass.id);
     if (it == s.contexts.end())
       continue;
@@ -1097,10 +1237,8 @@ void TapOutput(CBaseRenderer& renderer, uint64_t serial, uint64_t boundary, doub
     EndFrame(s);
     return;
   }
-  // (a picture made for somebody afar, whose place that of this frame took: this one is read, where there is time)
-  if (s.kept && !ReadKept(s, *ws) && g_room.Fits(PeriodUs() / 1000.0, true, false, true))
-    s.decided = s.due = true;
-  KeepLight(s, *ws, serial, seconds);
+  s.serial = serial;
+  const bool lightAsked = KeepLight(s, *ws, serial, seconds);
   // bars found or gone in this very frame: its input was measured with those of the one before
   const auto picture = PictureShown(renderer, gfx);
   const bool moved = picture != std::exchange(s.picture, picture);
@@ -1131,8 +1269,10 @@ void TapOutput(CBaseRenderer& renderer, uint64_t serial, uint64_t boundary, doub
     EndFrame(s);
     return;
   }
+  s.cadence.SetMaxDensity(MaxDensityFor(x1 - x0));
   Context c;
   c.serial = serial;
+  c.lightAsked = lightAsked;
   c.video = video;
   c.seconds = seconds;
   c.masteringNits = renderer.MasteringPeak();
@@ -1162,17 +1302,16 @@ void TapOutput(CBaseRenderer& renderer, uint64_t serial, uint64_t boundary, doub
   {
     out.x0 = x0;
     out.x1 = x1;
+#ifdef HAVE_DVBRIDGE
     if (displayMaps)
     {
-      // native Dolby Vision: the picture before it is packed, its first row the top (as
-      // CCaptureBlit reads it); a frame drawn without one gives nothing
-      int width = 0, height = 0;
-      out.framebuffer = ws->GetCaptureFramebuffer(width, height);
+      // native Dolby Vision (and HDR10 sent through it): the signal, or the picture that it is packed from
       out.y0 = y0;
       out.y1 = y1;
-      out.topFirst = true;
-      return out.framebuffer != 0 && height == fbHeight;
+      const auto* gbm = dynamic_cast<const KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(ws);
+      return gbm && gbm->SentPicture(out, fbWidth, fbHeight);
     }
+#endif
     GLint draw = 0;
     glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw);
     out.framebuffer = static_cast<unsigned int>(draw);
@@ -1180,12 +1319,9 @@ void TapOutput(CBaseRenderer& renderer, uint64_t serial, uint64_t boundary, doub
     out.y1 = fbHeight - y0;
     return true;
   };
-  // (native Dolby Vision for somebody afar: this frame was made as a picture for it, which is work enough for one)
-  const bool later = displayMaps && s.madeForIt && !s.inputMeasured && !Paused();
-  OutputSource keptSource;
-  if (small && !later)
+  if (small)
     s.engine->AskSmall(*small, false);
-  if (later ? !find(keptSource) : !s.engine->MeasureOutput(find, params))
+  if (!s.engine->Take(find, params))
   {
     s.engine->Abandon();
     EndFrame(s);
@@ -1224,16 +1360,58 @@ void TapOutput(CBaseRenderer& renderer, uint64_t serial, uint64_t boundary, doub
     }
   }
 #endif
-  if (later)
-  {
-    s.kept = Service::Kept{c, params, keptSource, small, static_cast<double>(NowUs() - start)};
-    EndFrame(s);
-    return;
-  }
-  const uint64_t id = s.engine->Submit(static_cast<double>(NowUs() - start) + s.inputUs);
-  if (id)
-    s.contexts[id] = c;
+  // (counted once the frame is on its way: Delivered())
+  s.taken = Service::Taken{std::move(c), static_cast<double>(NowUs() - start) + s.inputUs};
   EndFrame(s);
+}
+
+void Drawing(uint64_t serial)
+{
+  Service& s = Get();
+  if (!s.open || CServiceBroker::GetWinSystem()->GetGfxContext().GetStereoView() == RenderStereoView::RIGHT)
+    return;
+  s.serial = serial;
+  // (a frame that was taken and never went out)
+  if (s.taken && s.taken->context.serial != serial)
+  {
+    s.taken.reset();
+    if (s.engine)
+      s.engine->Abandon();
+  }
+}
+
+static void Keep(bool over)
+{
+  if (!IsActive())
+    return;
+  Service& s = Get();
+  if (s.taken && s.engine && !s.engine->Keep(over))
+    s.taken.reset();
+}
+
+void DrawnOver()
+{
+  Keep(true);
+}
+
+void Leaves()
+{
+  Keep(false);
+}
+
+void Delivered()
+{
+  if (!IsActive())
+    return;
+  Service& s = Get();
+  const auto taken = std::exchange(s.taken, std::nullopt);
+  if (!taken || !s.engine)
+    return;
+  const int64_t start = NowUs();
+  const uint64_t id = s.engine->Id();
+  if (s.engine->Count(taken->cpuUs))
+    s.contexts[id] = taken->context;
+  s.cpuSum += static_cast<double>(NowUs() - start);
 }
 
 #ifdef HAVE_DVBRIDGE
@@ -1344,31 +1522,12 @@ void FramesForgotten()
   g_room.Another();
 }
 
-bool ReadsPicture()
-{
-  return IsActive() && Get().kept.has_value();
-}
-
-bool NeedsPicture(bool afterInput, bool input)
+bool Due()
 {
   if (!IsActive())
     return false;
   Service& s = Get();
-  if (!s.open || !s.engine || s.failed)
-    return false;
-  // (measured in the left eye, as TapOutput() measures it)
-  if (CServiceBroker::GetWinSystem()->GetGfxContext().GetStereoView() == RenderStereoView::RIGHT)
-    return false;
-  // a frame that measured and never came to its output: dropped (TapInput() of this frame asked first)
-  if (s.decided && !afterInput)
-  {
-    s.engine->Abandon();
-    EndFrame(s);
-  }
-  const bool apart = !afterInput && !input && s.drawer.m_for == AFAR;
-  const bool due = Decide(s, apart);
-  s.madeForIt = due && apart;
-  return due;
+  return s.open && Decide(s);
 }
 
 bool TapAside(const AsideAsk& ask,
@@ -1386,7 +1545,7 @@ bool TapAside(const AsideAsk& ask,
   if (!s.asideRelease && release)
     s.asideRelease = release;
   const int64_t start = NowUs();
-  // a frame that measured and never came to its output: dropped (TapInput() of this frame asked first)
+  // a frame that measured and never came to its output: dropped (this frame was asked before: TapInput(), Due())
   if (s.decided && !ask.afterInput)
   {
     s.engine->Abandon();

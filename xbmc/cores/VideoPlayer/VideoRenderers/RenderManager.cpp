@@ -332,6 +332,9 @@ bool CRenderManager::Configure()
 
     m_pRenderer->SetBufferSize(m_QueueSize);
     m_pRenderer->Update();
+    // Hades: before the first picture, where nothing waits for it (HadesScopesService.h)
+    if (!m_startSkips.FirstShown())
+      HADES_SCOPES::Prepare();
 
     m_playerPort->UpdateRenderInfo(info);
     m_playerPort->UpdateGuiRender(true);
@@ -1207,6 +1210,11 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
         PROJECTOR::FeedGamut(m_pRenderer->SdrGamutOut());
     }
     SPresent& m = m_Queue[m_presentsource];
+#ifdef HAVE_DVBRIDGE
+    // Hades: the video analyser, while it is open, measures each picture once
+    if (HADES_SCOPES::IsActive())
+      HADES_SCOPES::Drawing(m.serial);
+#endif
 
     if( m.presentmethod == PRESENT_METHOD_BOB )
       PresentFields(clear, flags, alpha);

@@ -191,6 +191,7 @@ private:
   Picture m_film, m_display, m_moved, m_stay, m_wave, m_cells, m_frame, m_filmPeak, m_displayPeak, m_average, m_marks,
       m_arrow, m_dot, m_hatch;
   std::pair<int, int> m_frameSize{};
+  uint64_t m_wholeSerial = 0; //!< of m_filmPeak, m_displayPeak and m_average (HADES_SCOPES::WholeFilm); 0: none
   HADES_SCOPES::Shown m_shown;
   CRect m_video; //!< the picture of the video on the screen, without its black bars
   uint64_t m_generation = 0;

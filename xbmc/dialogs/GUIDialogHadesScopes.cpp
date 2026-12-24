@@ -524,6 +524,7 @@ void CGUIDialogHadesScopes::OnDeinitWindow(int nextWindowID)
                            &m_displayPeak, &m_average, &m_marks, &m_arrow, &m_dot})
     picture->texture.reset();
   m_frameSize = {};
+  m_wholeSerial = 0;
   m_shown = {};
   CGUIDialog::OnDeinitWindow(nextWindowID);
 }
@@ -708,9 +709,15 @@ void CGUIDialogHadesScopes::Take(const Shown& shown)
   m_stay.Take(drawn.stay);
   m_wave.Take(drawn.wave);
   m_cells.Take(drawn.cells);
-  m_filmPeak.Take(drawn.filmPeak);
-  m_displayPeak.Take(drawn.displayPeak);
-  m_average.Take(drawn.average);
+  // (that of the whole film only where it was drawn again: it is the largest of them)
+  static const WholeFilm NO_FILM;
+  if (const WholeFilm& whole = drawn.whole ? *drawn.whole : NO_FILM; whole.serial != m_wholeSerial)
+  {
+    m_wholeSerial = whole.serial;
+    m_filmPeak.Take(whole.filmPeak);
+    m_displayPeak.Take(whole.displayPeak);
+    m_average.Take(whole.average);
+  }
   m_marks.Take(drawn.marks);
   m_shown.drawn.reset(); // (it is on the GPU)
   m_video = CRect(shown.videoX1, shown.videoY1, shown.videoX2, shown.videoY2);

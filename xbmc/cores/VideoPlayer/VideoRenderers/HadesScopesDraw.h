@@ -434,27 +434,29 @@ inline double Rounded(double value)
   return std::round(value / unit) * unit;
 }
 
-//! What is said does not change with every pass: another thing once it has been so for three of them, and a light that is
+//! What is said does not change with every pass: another thing once it has been so for a moment, and a light that is
 //! still about the same stays as it was said
 class SteadyVerdict
 {
 public:
-  static constexpr int PASSES = 3;
-  Verdict Take(const Verdict& now)
+  static constexpr double HOLD_S = 0.6;
+  //! \param seconds measured, of a picture that moves
+  Verdict Take(const Verdict& now, double seconds)
   {
     if (now.told == m_said.told)
     {
-      m_times = 0;
+      m_since = -1.0;
       if (std::abs(now.from - m_said.from) > 0.12 * m_said.from)
         m_said.from = Rounded(now.from);
       return m_said;
     }
-    m_times = now.told == m_next ? m_times + 1 : 1;
+    if (now.told != m_next || m_since < 0.0 || seconds < m_since)
+      m_since = seconds;
     m_next = now.told;
-    if (m_times >= PASSES || m_said.told == Told::NOTHING)
+    if (seconds - m_since >= HOLD_S || m_said.told == Told::NOTHING)
     {
       m_said = {now.told, Rounded(now.from)};
-      m_times = 0;
+      m_since = -1.0;
     }
     return m_said;
   }
@@ -463,7 +465,7 @@ public:
 private:
   Verdict m_said;
   Told m_next = Told::NOTHING;
-  int m_times = 0;
+  double m_since = -1.0; //!< when m_next was first
 };
 
 //! From a line to the next, at least: so many times as wide as they are
@@ -556,26 +558,41 @@ inline void DrawWave(Image& img, const uint32_t* acc, const Signal& s, const Sca
     const double n = upTo(edges[static_cast<size_t>(y)]) - upTo(edges[static_cast<size_t>(y) + 1]);
     return n <= 0.0 ? 0.0 : std::max(0.05, 1.0 - std::exp(-0.12 * n / samples * img.height));
   };
-  const auto load = [&](int plane, int column)
+  // the rows that have something of it: the first, and the one after the last (most of a column is empty)
+  const auto load = [&](int plane, int column) -> std::pair<int, int>
   {
+    int least = WAVE_LEVELS, most = -1;
     for (int l = 0; l < WAVE_LEVELS; ++l)
     {
       double n = 0.0;
       for (int c = 0; c < together; ++c)
         n += WaveCount(acc, plane, column * together + c, l);
+      if (n > 0.0)
+      {
+        least = std::min(least, l);
+        most = l;
+      }
       sum[static_cast<size_t>(l) + 1] = sum[static_cast<size_t>(l)] + n;
     }
+    // (edges goes down: a row has something where it goes from under the end of the most to over the least)
+    const auto under = std::ranges::partition_point(edges, [&](double edge) { return edge >= most + 1.0; });
+    const auto over = std::ranges::partition_point(edges, [&](double edge) { return edge > least; });
+    return {std::max(static_cast<int>(under - edges.begin()) - 1, 0),
+            std::min(static_cast<int>(over - edges.begin()), img.height)};
   };
   for (int x = 0; x < img.width; ++x)
   {
     std::ranges::fill(colour, std::array<double, 3>{});
     std::ranges::fill(amount, 0.0);
+    int from = img.height, to = 0;
     const int first = apart ? x / each : mode == WaveMode::LUMA ? 0 : 1;
     const int end = apart ? first + 1 : mode == WaveMode::LUMA ? 1 : WAVE_PLANES;
     for (int plane = first; plane < end; ++plane)
     {
-      load(plane, x % each);
-      for (int y = 0; y < img.height; ++y)
+      const auto [top, foot] = load(plane, x % each);
+      from = std::min(from, top);
+      to = std::max(to, foot);
+      for (int y = top; y < foot; ++y)
       {
         const double v = seen(y);
         for (size_t i = 0; i < 3; ++i)
@@ -583,7 +600,7 @@ inline void DrawWave(Image& img, const uint32_t* acc, const Signal& s, const Sca
         amount[static_cast<size_t>(y)] = std::max(amount[static_cast<size_t>(y)], v);
       }
     }
-    for (int y = 0; y < img.height; ++y)
+    for (int y = from; y < to; ++y)
     {
       const double v = amount[static_cast<size_t>(y)];
       if (v <= 0.0)

@@ -38,8 +38,8 @@ class CBaseRenderer;
 namespace HADES_SCOPES
 {
 
-//! The time that a frame of the film took on the GPU, once it is known, open or not (render thread): whoever looks from a
-//! phone gets a picture where it fits beside the film (FilmRoom). \param ahead it is presented a frame ahead
+//! The time that a frame of the film took on the GPU, once it is known, open or not (render thread): the passes take what
+//! it leaves (Cadence). \param ahead it is presented a frame ahead
 void FrameTimed(double ms, FilmFrame how, bool ahead);
 //! ... what the frames took says nothing of those that come: another way out
 void FramesForgotten();
@@ -76,6 +76,14 @@ struct Want
   bool operator==(const Want&) const = default;
 };
 
+//! The light of the whole film (Graph::FILM), which a picture more hardly changes: drawn again a few times a second,
+//! not with each picture, as it is as wide as the screen
+struct WholeFilm
+{
+  uint64_t serial = 0; //!< another one is another drawing
+  Mask filmPeak, displayPeak, average;
+};
+
 //! The graphs drawn. The window only gives them their place and their colour
 struct Drawn
 {
@@ -84,7 +92,7 @@ struct Drawn
   Mask moved, stay; //!< ... and the lines between them (stay: a row)
   Image wave;
   Image cells; //!< Graph::COLOURS
-  Mask filmPeak, displayPeak, average; //!< Graph::FILM
+  std::shared_ptr<const WholeFilm> whole; //!< Graph::FILM; none where it is not shown
   Mask marks; //!< Graph::MARKS; empty where nothing is at a limit
 };
 
@@ -171,7 +179,8 @@ void Close();
 
 /*!
  * Somebody looks from elsewhere than the TV ("Hades in your browser"), with the dialog or without it: only the numbers
- * are made then, twice a second, and the picture small where it is asked for. The same thread as Open().
+ * are made then, and the picture small where it is asked for. As many as are taken (TakeAfar(), TakePicture()), up to
+ * one for each picture of the film. The same thread as Open().
  */
 void OpenAfar();
 void CloseAfar();
@@ -216,9 +225,25 @@ void Show(const Want& want);
 //! The newest of what is shown, if newer than generation
 bool Take(Shown& shown, uint64_t generation);
 
+//! Before the first picture of a video (the render thread): what the GPU has to have ready for the analyser is made
+//! here, where nothing waits for it, if the analyser was ever used on this system
+void Prepare();
+
 //! The render thread, after the video is drawn and nothing over it (CRenderManager::Render())
 //! The number of the displayed picture, the last number before a flush and the video's time.
 void TapOutput(CBaseRenderer& renderer, uint64_t serial, uint64_t boundary, double seconds);
+/*
+ * The frame around it (render thread; the first is asked where IsActive(), the others look at it themselves). What a pass
+ * reads is counted when the frame does not wait for it any more:
+ */
+//! Its picture is about to be drawn: the number of it
+void Drawing(uint64_t serial);
+//! Something is about to be drawn over the picture that TapOutput() took
+void DrawnOver();
+//! It is ready, and its framebuffer is about to be swapped
+void Leaves();
+//! It is on its way to the display: the GPU has nothing else to do for it
+void Delivered();
 
 struct InputSource;
 /*!

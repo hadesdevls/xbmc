@@ -425,6 +425,11 @@ bool dvbridge_source_ipt_setup(struct dvbridge_source_params *ipt,
                                const struct dvbridge_source_params *src);
 /* Hades: whether the passes of the IPT tunnel were made on this GPU */
 bool dvbridge_source_can_ipt(const struct dvbridge_source_packer *packer);
+/* Hades (3.0.1): for who reads the codes of a picture as the packer reads them (dvbridge_render_sent()): the texture
+ * of the rows of 4:2:2 chroma that the next pack takes (GL_RGBA16UI: rows 2 i in rg and 2 i + 1 in ba of row i), and
+ * where the active picture is, x0, y0, x1, y1 on the raster. 0: none were made for a picture of this place */
+unsigned dvbridge_source_rows_texture(const struct dvbridge_source_packer *packer, int width, int height, int x,
+                                      int y, const unsigned margins[4], int active[4]);
 
 /* Hades: the rows of 4:2:2 of dvbridge_source_rows() made by a compute shader (OpenGL ES 3.1) that
  * fetches the rows of 4:2:0 that a workgroup of 32 columns by 8 of its rows reads into shared memory

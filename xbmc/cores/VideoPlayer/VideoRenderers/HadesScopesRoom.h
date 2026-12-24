@@ -11,7 +11,7 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
-#include <functional>
+#include <utility>
 
 namespace HADES_SCOPES
 {
@@ -24,85 +24,65 @@ enum class FilmFrame
   COVERED //!< with the menus or subtitles over it: a picture too
 };
 
+//! The last times of a kind
+class LastTimes
+{
+public:
+  void Take(double time)
+  {
+    m_last[m_next] = time;
+    m_next = (m_next + 1) % m_last.size();
+    m_known = std::min(m_known + 1, m_last.size());
+  }
+  bool Known() const { return m_known > 0; }
+  //! The longest of them but one, as a single one says little; less than 0 where there is none
+  double High() const
+  {
+    double most = -1.0, next = -1.0;
+    for (size_t i = 0; i < m_known; ++i)
+      if (m_last[i] > most)
+        next = std::exchange(most, m_last[i]);
+      else
+        next = std::max(next, m_last[i]);
+    return m_known > 3 ? next : most;
+  }
+
+private:
+  std::array<double, 8> m_last{};
+  size_t m_known = 0;
+  size_t m_next = 0;
+};
+
 /*!
- * \brief Whether there is time for a pass beside the film, before it is started (times in milliseconds of the GPU)
+ * \brief What the frames of the film take of the GPU, in milliseconds, for who works beside them (Cadence)
  *
- * Cadence finds that a pass was too much once a frame came late. Somebody who looks from a phone is not to cost the film
- * even that one: what its frames take is known already (the timers of native Dolby Vision and of the conversion bridge),
- * so a pass that would not fit beside them is not started. A pass can cost more than itself: native Dolby Vision packs a
- * frame as it draws it, and one that is measured has to be made as a picture first, as one with the menus over it is.
+ * It is known before anybody looks (the timers of native Dolby Vision and of the conversion bridge), and it depends on
+ * how a frame is drawn: one with the menus over it takes much more. What counts is how they are drawn now.
  */
 class FilmRoom
 {
 public:
-  static constexpr double FREE = 0.9; //!< of a refresh period, that a frame with a pass may take
-  static constexpr double FREE_AHEAD = 1.3; //!< ... presented a frame ahead, which has two for one that is slow
-  static constexpr double TRIED = 0.25; //!< a film that takes less: a picture is made of it to see what it takes
-  static constexpr double PASS_UNKNOWN = 0.15; //!< a pass, before one came back
-  static constexpr double PASS_ALONE = 0.5; //!< one that takes more is not started where the film is not timed
-  static constexpr int COVERED_FOR = 48; //!< frames after the last with something over it, that it still counts
-
   //! What a frame of the film took. \param ahead it is presented a frame ahead
   void Frame(double ms, FilmFrame how, bool ahead)
   {
-    (how == FilmFrame::DIRECT ? m_direct : how == FilmFrame::PICTURE ? m_picture : m_covered).Take(ms);
-    if (how == FilmFrame::COVERED)
-      m_uncovered = 0;
-    else if (m_covered.known && ++m_uncovered >= COVERED_FOR)
-      m_covered = {};
+    auto& times = m_times[static_cast<size_t>(how)];
+    // (menus that come back: what they took a while ago says little)
+    if (how != m_how && how == FilmFrame::COVERED)
+      times = {};
+    times.Take(ms);
+    m_how = how;
     m_ahead = ahead;
   }
-  void Pass(double ms) { m_pass.Take(ms); }
   //! Another way out, or another film: what the frames take is not known yet
-  void Another()
-  {
-    m_direct = m_picture = m_covered = {};
-    m_ahead = false;
-  }
+  void Another() { *this = {}; }
 
-  //! \param makesPicture a frame that is measured is a picture first; \param apart ... made for it, and the pass runs in
-  //! the frame after it; \param timed the frames of the film are: nothing is started before one of them was
-  bool Fits(double periodMs, bool makesPicture, bool apart, bool timed) const
-  {
-    const double room = periodMs * (m_ahead ? FREE_AHEAD : FREE);
-    const double pass = m_pass.known ? m_pass.High() : PASS_UNKNOWN * periodMs;
-    const Times& film = m_direct.known ? m_direct : m_picture.known ? m_picture : m_covered;
-    if (!film.known)
-      return !timed && pass <= PASS_ALONE * periodMs;
-    if (!makesPicture)
-      return film.High() + pass <= room;
-    if (!apart)
-      return std::max({film.High(), m_picture.High(), m_covered.High()}) + pass <= room;
-    if (film.High() + pass > room)
-      return false;
-    if (m_picture.known)
-      return m_picture.High() <= room;
-    return film.High() <= TRIED * periodMs || (m_covered.known && m_covered.High() <= room);
-  }
+  //! Less than 0: not known
+  double Film() const { return m_times[static_cast<size_t>(m_how)].High(); }
+  bool Ahead() const { return m_ahead; }
 
 private:
-  //! The last times of a kind
-  struct Times
-  {
-    std::array<double, 8> last{};
-    size_t known = 0;
-    size_t next = 0;
-    void Take(double ms)
-    {
-      last[next] = ms;
-      next = (next + 1) % last.size();
-      known = std::min(known + 1, last.size());
-    }
-    //! The longest of them but one, as a single one says little; 0 where there is none
-    double High() const
-    {
-      auto sorted = last;
-      std::sort(sorted.begin(), sorted.begin() + known, std::greater<>());
-      return sorted[known > 3 ? 1 : 0];
-    }
-  };
-  Times m_direct, m_picture, m_covered, m_pass;
-  int m_uncovered = 0;
+  std::array<LastTimes, 3> m_times; //!< (FilmFrame)
+  FilmFrame m_how = FilmFrame::DIRECT;
   bool m_ahead = false;
 };
 
