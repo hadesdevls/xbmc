@@ -14,6 +14,7 @@
 #include "utils/EGLUtils.h"
 
 #include <chrono>
+#include <map>
 #include <memory>
 #ifdef HAVE_DVBRIDGE
 #include "cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h"
@@ -127,6 +128,20 @@ private:
     std::chrono::steady_clock::time_point lastShown;
   } m_dvStats;
   void LogDVStats(const char* period);
+  //! The last complete 10-s window of DVStats, for the player information.
+  struct DVWindow
+  {
+    bool valid = false;
+    unsigned int shown = 0;
+    unsigned int notShown = 0;
+    double gapMaxMs = 0;
+    unsigned int l1Changes = 0;
+  } m_dvLastWindow;
+  //! Publish what native Dolby Vision output is doing as hades.dv.* properties of the Home
+  //! window (read by the player information dialog), at most twice a second unless forced.
+  void PublishDVInfo(bool force);
+  std::chrono::steady_clock::time_point m_dvPublishTime;
+  std::map<std::string, std::string> m_dvPublished;
 #endif
 };
 
