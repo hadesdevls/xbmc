@@ -647,6 +647,21 @@ inline Plan PlanOf(Path path,
 }
 
 /*!
+ * \brief The matrix that swr_build_matrix2() is given: the whole block of 64 x 64 coefficients that
+ *        libswresample writes, whatever the layouts
+ *
+ * libswresample (rematrix.c of FFmpeg 9.1) scales every coefficient of a block of SWR_CH_MAX x
+ * SWR_CH_MAX (64, internal to it) when it normalises a matrix whose rows add up to more than maxval
+ * and when it applies rematrix_volume: matrix[stride * out + in] for out and in up to 64, not up to
+ * the channels of the layouts. A matrix of the input's channels times the output's (16 doubles for
+ * 7.1 to stereo, with a stride of 8) was overrun by over 500 doubles: the heap of Kodi corrupted each
+ * time the Audio page opened over a sound that the downmix folds, and Kodi crashed then or later
+ * (in HarfBuzz shaping a label, in a std::map). Folded() reads it with this stride.
+ */
+inline constexpr std::size_t SWR_MATRIX_STRIDE = 64;
+inline constexpr std::size_t SWR_MATRIX_SIZE = SWR_MATRIX_STRIDE * SWR_MATRIX_STRIDE;
+
+/*!
  * \brief What a downmix folds into what: for each channel of the input that the output does not
  *        have, the output channels that it goes into, by a matrix as libswresample builds it
  *        (swr_build_matrix2(): matrix[out * stride + in], the weight of input in in output out)
