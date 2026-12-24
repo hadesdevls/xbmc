@@ -11886,6 +11886,19 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
                                 : heldOff && *heldOff ? "held"
                                 : capable             ? (*capable ? "offered" : "none")
                                                       : "unknown";
+        // Hades: VRR did not come on, and the mode the video plays in has no whole multiple of its
+        // rate (a display without a mode at it): not "the mode follows the video", but that no
+        // mode is at its rate (the row of the mode says the rate it plays at)
+        if (info["hades.out.vrr"] == "fixed")
+        {
+          const double refresh = GetGfxContext().GetResInfo().fRefreshRate;
+          const double fps = VrrVideoRefusedFps();
+          if (fps > 0.0 && refresh > 0.0 &&
+              !KODI::WINDOWING::GBM::VRR_VIDEO::WholeMultipleOf(refresh, fps))
+          {
+            info["hades.out.vrr"] = "nomode";
+          }
+        }
       }
       if (const auto colorspace = value("Colorspace"))
         info["hades.out.colorspace"] =
