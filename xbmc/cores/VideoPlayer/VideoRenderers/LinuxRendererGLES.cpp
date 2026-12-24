@@ -3285,9 +3285,8 @@ void CLinuxRendererGLES::UpdateVideoFilter()
   }
 
   // Viewport-only change doesn't need shader reload -- only method changes do
-  if (m_scalingMethod != m_videoSettings.m_ScalingMethod)
-    m_reloadShaders = true;
-
+  // (Hades: told below, by the method used: "Auto" was compared here with the one it had chosen, which it
+  // never is, and each change of zoom loaded the shaders again)
   const ESCALINGMETHOD previousMethod = m_scalingMethod;
   m_scalersFrom = ScalersFrom();
   m_scalingMethodGui = m_videoSettings.m_ScalingMethod;
