@@ -5940,6 +5940,30 @@ msgctxt "#54241"
 msgid "The PC could not be set to start Windows next, so it was not restarted. Nothing was changed. To go to Windows, restart and choose it in the boot menu of the PC."
 msgstr "PC가 다음에 Windows를 시작하도록 설정할 수 없어 다시 시작하지 않았습니다. 아무것도 바뀌지 않았습니다. Windows로 가려면 다시 시작한 뒤 PC의 부팅 메뉴에서 선택하세요."
 
+#. Hades: label of the entry of the power menu for the only other system of the PC (System.RebootToOtherSystemLabel), and heading of its messages; {0} is the name of that system, such as SteamOS (core #62242)
+#: xbmc/guilib/guiinfo/SystemGUIInfo.cpp
+msgctxt "#54242"
+msgid "Restart into {0}"
+msgstr "다시 시작: {0}"
+
+#. Hades: label of the entry of the power menu where the PC has several other systems, and heading of the list of them (core #62243)
+#: xbmc/guilib/guiinfo/SystemGUIInfo.cpp
+msgctxt "#54243"
+msgid "Restart into another system"
+msgstr "다른 시스템으로 다시 시작"
+
+#. Hades: question of builtin RebootToOtherSystem for a system that nobody has allowed yet, with the buttons Yes and No; {0} is its name (core #62244)
+#: xbmc/interfaces/builtins/SystemBuiltins.cpp
+msgctxt "#54244"
+msgid "The seal of LibreELEC Hades does not let any program choose another system for this PC, so a person has to allow {0} once. With Yes, the PC restarts, asks you on the screen to press its power button (or to type a code), and then starts that system."
+msgstr "LibreELEC Hades의 봉인은 어떤 프로그램도 이 PC의 다른 시스템을 선택하지 못하게 하므로, 사람이 다음 시스템을 한 번 허용해야 합니다: {0}. 예를 선택하면 PC가 다시 시작하고, PC의 전원 버튼을 누르라고(또는 코드를 입력하라고) 화면에 표시한 다음 그 시스템을 시작합니다."
+
+#. Hades: message of builtin RebootToOtherSystem when the firmware does not take the next start; {0} is the name of the system (core #62245)
+#: xbmc/interfaces/builtins/SystemBuiltins.cpp
+msgctxt "#54245"
+msgid "The PC could not be set to start {0} next, so it was not restarted. Nothing was changed. To go to {0}, restart and choose it in the boot menu of the PC."
+msgstr "PC가 다음에 이 시스템을 시작하도록 설정할 수 없어 다시 시작하지 않았습니다: {0}. 아무것도 바뀌지 않았습니다. {0} 시스템으로 가려면 다시 시작한 뒤 PC의 부팅 메뉴에서 선택하세요."
+
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadesguicurve" (core #62190)
 msgctxt "#54190"

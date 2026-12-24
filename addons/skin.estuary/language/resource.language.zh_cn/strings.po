@@ -5940,6 +5940,30 @@ msgctxt "#54241"
 msgid "The PC could not be set to start Windows next, so it was not restarted. Nothing was changed. To go to Windows, restart and choose it in the boot menu of the PC."
 msgstr "无法设置电脑下次启动 Windows，因此没有重新启动。没有任何更改。要进入 Windows，请重新启动并在电脑的引导菜单中选择它。"
 
+#. Hades: label of the entry of the power menu for the only other system of the PC (System.RebootToOtherSystemLabel), and heading of its messages; {0} is the name of that system, such as SteamOS (core #62242)
+#: xbmc/guilib/guiinfo/SystemGUIInfo.cpp
+msgctxt "#54242"
+msgid "Restart into {0}"
+msgstr "重新启动到 {0}"
+
+#. Hades: label of the entry of the power menu where the PC has several other systems, and heading of the list of them (core #62243)
+#: xbmc/guilib/guiinfo/SystemGUIInfo.cpp
+msgctxt "#54243"
+msgid "Restart into another system"
+msgstr "重新启动到其他系统"
+
+#. Hades: question of builtin RebootToOtherSystem for a system that nobody has allowed yet, with the buttons Yes and No; {0} is its name (core #62244)
+#: xbmc/interfaces/builtins/SystemBuiltins.cpp
+msgctxt "#54244"
+msgid "The seal of LibreELEC Hades does not let any program choose another system for this PC, so a person has to allow {0} once. With Yes, the PC restarts, asks you on the screen to press its power button (or to type a code), and then starts that system."
+msgstr "LibreELEC Hades 的密封不允许任何程序为这台电脑选择其他系统，因此需要有人批准 {0} 一次。选择“是”后，电脑会重新启动，在屏幕上请您按下电脑的电源按钮（或输入一个代码），然后启动该系统。"
+
+#. Hades: message of builtin RebootToOtherSystem when the firmware does not take the next start; {0} is the name of the system (core #62245)
+#: xbmc/interfaces/builtins/SystemBuiltins.cpp
+msgctxt "#54245"
+msgid "The PC could not be set to start {0} next, so it was not restarted. Nothing was changed. To go to {0}, restart and choose it in the boot menu of the PC."
+msgstr "无法设置电脑下次启动 {0}，因此没有重新启动。没有任何更改。要进入 {0}，请重新启动并在电脑的引导菜单中选择它。"
+
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadesguicurve" (core #62190)
 msgctxt "#54190"

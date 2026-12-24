@@ -5940,6 +5940,30 @@ msgctxt "#54241"
 msgid "The PC could not be set to start Windows next, so it was not restarted. Nothing was changed. To go to Windows, restart and choose it in the boot menu of the PC."
 msgstr "Δεν ήταν δυνατό να οριστεί ο υπολογιστής να ξεκινήσει τα Windows στη συνέχεια, οπότε δεν έγινε επανεκκίνηση. Δεν άλλαξε τίποτα. Για να πάτε στα Windows, κάντε επανεκκίνηση και επιλέξτε τα στο μενού εκκίνησης του υπολογιστή."
 
+#. Hades: label of the entry of the power menu for the only other system of the PC (System.RebootToOtherSystemLabel), and heading of its messages; {0} is the name of that system, such as SteamOS (core #62242)
+#: xbmc/guilib/guiinfo/SystemGUIInfo.cpp
+msgctxt "#54242"
+msgid "Restart into {0}"
+msgstr "Επανεκκίνηση στο {0}"
+
+#. Hades: label of the entry of the power menu where the PC has several other systems, and heading of the list of them (core #62243)
+#: xbmc/guilib/guiinfo/SystemGUIInfo.cpp
+msgctxt "#54243"
+msgid "Restart into another system"
+msgstr "Επανεκκίνηση σε άλλο σύστημα"
+
+#. Hades: question of builtin RebootToOtherSystem for a system that nobody has allowed yet, with the buttons Yes and No; {0} is its name (core #62244)
+#: xbmc/interfaces/builtins/SystemBuiltins.cpp
+msgctxt "#54244"
+msgid "The seal of LibreELEC Hades does not let any program choose another system for this PC, so a person has to allow {0} once. With Yes, the PC restarts, asks you on the screen to press its power button (or to type a code), and then starts that system."
+msgstr "Η σφράγιση του LibreELEC Hades δεν αφήνει κανένα πρόγραμμα να επιλέξει άλλο σύστημα για αυτόν τον υπολογιστή, οπότε ένα άτομο πρέπει να επιτρέψει το {0} μία φορά. Με το Ναι, ο υπολογιστής επανεκκινείται, σας ζητά στην οθόνη να πατήσετε το κουμπί λειτουργίας του (ή να πληκτρολογήσετε έναν κωδικό) και μετά ξεκινά εκείνο το σύστημα."
+
+#. Hades: message of builtin RebootToOtherSystem when the firmware does not take the next start; {0} is the name of the system (core #62245)
+#: xbmc/interfaces/builtins/SystemBuiltins.cpp
+msgctxt "#54245"
+msgid "The PC could not be set to start {0} next, so it was not restarted. Nothing was changed. To go to {0}, restart and choose it in the boot menu of the PC."
+msgstr "Δεν ήταν δυνατό να οριστεί ο υπολογιστής να ξεκινήσει το {0} στη συνέχεια, οπότε δεν έγινε επανεκκίνηση. Δεν άλλαξε τίποτα. Για να πάτε στο {0}, κάντε επανεκκίνηση και επιλέξτε το στο μενού εκκίνησης του υπολογιστή."
+
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadesguicurve" (core #62190)
 msgctxt "#54190"

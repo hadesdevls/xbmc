@@ -28951,6 +28951,30 @@ msgctxt "#62241"
 msgid "The PC could not be set to start Windows next, so it was not restarted. Nothing was changed. To go to Windows, restart and choose it in the boot menu of the PC."
 msgstr ""
 
+#: xbmc/guilib/guiinfo/SystemGUIInfo.cpp
+#. Hades: label of the entry of the power menu for the only other system of the PC (System.RebootToOtherSystemLabel), and heading of its messages; {0} is the name of that system, such as SteamOS; translated in Estuary (#54242)
+msgctxt "#62242"
+msgid "Restart into {0}"
+msgstr ""
+
+#: xbmc/guilib/guiinfo/SystemGUIInfo.cpp
+#. Hades: label of the entry of the power menu where the PC has several other systems, and heading of the list of them; translated in Estuary (#54243)
+msgctxt "#62243"
+msgid "Restart into another system"
+msgstr ""
+
+#: xbmc/interfaces/builtins/SystemBuiltins.cpp
+#. Hades: question of builtin RebootToOtherSystem for a system that nobody has allowed yet, with the buttons Yes and No; {0} is its name; translated in Estuary (#54244)
+msgctxt "#62244"
+msgid "The seal of LibreELEC Hades does not let any program choose another system for this PC, so a person has to allow {0} once. With Yes, the PC restarts, asks you on the screen to press its power button (or to type a code), and then starts that system."
+msgstr ""
+
+#: xbmc/interfaces/builtins/SystemBuiltins.cpp
+#. Hades: message of builtin RebootToOtherSystem when the firmware does not take the next start; {0} is the name of the system; translated in Estuary (#54245)
+msgctxt "#62245"
+msgid "The PC could not be set to start {0} next, so it was not restarted. Nothing was changed. To go to {0}, restart and choose it in the boot menu of the PC."
+msgstr ""
+
 #. Hades: label of setting "videoplayer.hadesactiveareazoom"; translated in Estuary (#54260)
 #: system/settings/settings.xml
 msgctxt "#62260"

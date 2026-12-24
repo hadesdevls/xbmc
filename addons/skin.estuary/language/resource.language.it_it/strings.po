@@ -5940,6 +5940,30 @@ msgctxt "#54241"
 msgid "The PC could not be set to start Windows next, so it was not restarted. Nothing was changed. To go to Windows, restart and choose it in the boot menu of the PC."
 msgstr "Non è stato possibile impostare il PC per avviare Windows al prossimo avvio, quindi non è stato riavviato. Non è stato modificato nulla. Per passare a Windows, riavvia e sceglilo nel menu di avvio del PC."
 
+#. Hades: label of the entry of the power menu for the only other system of the PC (System.RebootToOtherSystemLabel), and heading of its messages; {0} is the name of that system, such as SteamOS (core #62242)
+#: xbmc/guilib/guiinfo/SystemGUIInfo.cpp
+msgctxt "#54242"
+msgid "Restart into {0}"
+msgstr "Riavvia in {0}"
+
+#. Hades: label of the entry of the power menu where the PC has several other systems, and heading of the list of them (core #62243)
+#: xbmc/guilib/guiinfo/SystemGUIInfo.cpp
+msgctxt "#54243"
+msgid "Restart into another system"
+msgstr "Riavvia in un altro sistema"
+
+#. Hades: question of builtin RebootToOtherSystem for a system that nobody has allowed yet, with the buttons Yes and No; {0} is its name (core #62244)
+#: xbmc/interfaces/builtins/SystemBuiltins.cpp
+msgctxt "#54244"
+msgid "The seal of LibreELEC Hades does not let any program choose another system for this PC, so a person has to allow {0} once. With Yes, the PC restarts, asks you on the screen to press its power button (or to type a code), and then starts that system."
+msgstr "Il sigillo di LibreELEC Hades non lascia scegliere a nessun programma un altro sistema per questo PC, quindi una persona deve consentire {0} una volta. Con Sì, il PC si riavvia, ti chiede sullo schermo di premere il suo pulsante di accensione (o di digitare un codice) e poi avvia quel sistema."
+
+#. Hades: message of builtin RebootToOtherSystem when the firmware does not take the next start; {0} is the name of the system (core #62245)
+#: xbmc/interfaces/builtins/SystemBuiltins.cpp
+msgctxt "#54245"
+msgid "The PC could not be set to start {0} next, so it was not restarted. Nothing was changed. To go to {0}, restart and choose it in the boot menu of the PC."
+msgstr "Non è stato possibile impostare il PC per avviare {0} al prossimo avvio, quindi non è stato riavviato. Non è stato modificato nulla. Per passare a {0}, riavvia e sceglilo nel menu di avvio del PC."
+
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadesguicurve" (core #62190)
 msgctxt "#54190"

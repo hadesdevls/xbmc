@@ -8,6 +8,9 @@
 
 #include "platform/linux/HadesBootState.h"
 
+#include <string>
+#include <vector>
+
 #include <gtest/gtest.h>
 
 using namespace KODI::PLATFORM::LINUX::HADESBOOT;
@@ -24,6 +27,18 @@ constexpr const char* ASUS = "uefi=yes\n"
                              "windows=0000\n"
                              "windows_name=Windows Boot Manager\n"
                              "writable=yes\n";
+
+const std::string SUM_A(64, 'a');
+const std::string SUM_1(64, '1');
+
+// a PC as ASUS with other systems, each on a line "other=" with this value
+BootState With(const std::vector<std::string>& others)
+{
+  std::string text = ASUS;
+  for (const std::string& other : others)
+    text += "other=" + other + "\n";
+  return ParseBootState(text);
+}
 } // namespace
 
 TEST(TestHadesBootState, PcOfTheUser)
@@ -128,6 +143,106 @@ TEST(TestHadesBootState, AnswerBeforeReboot)
   EXPECT_EQ(ParseKeepResult("", 0).error, "no answer");
   EXPECT_EQ(ParseKeepResult("sh: can't open\n", 127).error, "exit 127");
   EXPECT_EQ(ParseKeepResult("bootnext=none\nkept=junk\n", 0).outcome, O::FAILED);
+}
+
+TEST(TestHadesBootState, OtherSystems)
+{
+  const BootState s = With({"0004|" + SUM_A + "|yes|SteamOS",
+                            "0007|" + SUM_1 + "|ask|Fedora (\\EFI\\fedora\\shimx64.efi)"});
+  ASSERT_EQ(s.others.size(), 2u);
+  EXPECT_EQ(s.others[0].number, "0004");
+  EXPECT_EQ(s.others[0].sum, SUM_A);
+  EXPECT_TRUE(s.others[0].allowed);
+  EXPECT_EQ(s.others[0].name, "SteamOS");
+  EXPECT_EQ(s.others[1].number, "0007");
+  EXPECT_EQ(s.others[1].sum, SUM_1);
+  EXPECT_FALSE(s.others[1].allowed);
+  EXPECT_EQ(s.others[1].name, "Fedora (\\EFI\\fedora\\shimx64.efi)");
+  EXPECT_TRUE(OffersOthers(s));
+  EXPECT_TRUE(OffersWindows(s));
+  EXPECT_EQ(DescribeOthers(s),
+            "'Restart into another system' is shown: Boot0004 \"SteamOS\", Boot0007 \"Fedora "
+            "(\\EFI\\fedora\\shimx64.efi)\" (allowed at the PC first)");
+  // (Windows is offered as before, and says nothing of them)
+  EXPECT_EQ(Describe(s), Describe(ParseBootState(ASUS)));
+}
+
+TEST(TestHadesBootState, OtherSystemsNotOffered)
+{
+  const std::string steam = "0004|" + SUM_A + "|yes|SteamOS";
+  EXPECT_FALSE(OffersOthers(With({})));
+  EXPECT_NE(DescribeOthers(With({})).find("is not shown"), std::string::npos);
+  EXPECT_FALSE(OffersOthers(ParseBootState("uefi=yes\nwritable=no\nother=" + steam + "\n")));
+  EXPECT_FALSE(OffersOthers(ParseBootState("uefi=no\nwritable=yes\nother=" + steam + "\n")));
+  EXPECT_TRUE(OffersOthers(ParseBootState("uefi=yes\nwritable=yes\nother=" + steam + "\n")));
+  // (each of these lines is not one of the helper, or says that it cannot be set)
+  for (const std::string& line : std::vector<std::string>{
+           "0004|" + SUM_A + "|no|SteamOS", "0004|" + SUM_A + "|YES|SteamOS",
+           "0004|" + SUM_A + "||SteamOS", "0004|" + SUM_A + "|yes|", "0004|" + SUM_A + "|yes",
+           "004|" + SUM_A + "|yes|SteamOS", "000a|" + SUM_A + "|yes|SteamOS",
+           "0004|" + SUM_A + "a|yes|SteamOS", "0004|" + SUM_A.substr(1) + "|yes|SteamOS",
+           "0004|" + std::string(64, 'A') + "|yes|SteamOS",
+           "0004|" + SUM_A.substr(1) + "g|yes|SteamOS", "0004;id|" + SUM_A + "|yes|SteamOS",
+           "0004|$(reboot)" + SUM_A.substr(9) + "|yes|SteamOS", "0004", "|||", ""})
+    EXPECT_TRUE(With({line}).others.empty()) << line;
+  // (and one of them does not hide the next)
+  EXPECT_EQ(With({"0004", steam}).others.size(), 1u);
+}
+
+TEST(TestHadesBootState, NamesOfOtherSystems)
+{
+  // a name is text, never markup of a label; one without its end cut, as every value
+  EXPECT_EQ(With({"0004|" + SUM_A + "|yes|[B]Steam[CR]OS"}).others.at(0).name, "(B)Steam(CR)OS");
+  EXPECT_EQ(With({"0004|" + SUM_A + "|yes|a=b|c"}).others.at(0).name, "a=b|c");
+  EXPECT_EQ(With({"0004|" + SUM_A + "|yes|" + std::string(500, 'x')}).others.at(0).name.size(),
+            120u);
+}
+
+TEST(TestHadesBootState, WordsForAnotherSystem)
+{
+  OtherSystem system{"0004", SUM_A, true, "SteamOS"};
+  EXPECT_EQ(ArgumentsForOther(system), "other 0004 " + SUM_A);
+  system.allowed = false;
+  EXPECT_EQ(ArgumentsForOther(system), "allow 0004 " + SUM_A);
+  // (nothing is run for a number or a SHA-256 that is not one, and the name is never in the words)
+  EXPECT_EQ(ArgumentsForOther({"4; reboot", SUM_A, true, "SteamOS"}), "");
+  EXPECT_EQ(ArgumentsForOther({"", SUM_A, true, "SteamOS"}), "");
+  EXPECT_EQ(ArgumentsForOther({"0004", "", true, "SteamOS"}), "");
+  EXPECT_EQ(ArgumentsForOther({"0004", SUM_A.substr(1) + ";", true, "SteamOS"}), "");
+  EXPECT_EQ(ArgumentsForOther({"0004", SUM_A + "\n", true, "SteamOS"}), "");
+}
+
+TEST(TestHadesBootState, AnswerForAnotherSystem)
+{
+  OtherSystem system{"0004", SUM_A, true, "SteamOS"};
+  EXPECT_TRUE(ParseOtherResult("bootnext=0004\n", 0, system).done);
+  EXPECT_TRUE(ParseOtherResult("bootnext=0004\n", -1, system).done);
+  SetResult r = ParseOtherResult("bootnext=0007\n", 0, system);
+  EXPECT_FALSE(r.done);
+  EXPECT_EQ(r.error, "answered for Boot0007");
+  EXPECT_FALSE(ParseOtherResult("request=0004\n", 0, system).done);
+  EXPECT_FALSE(ParseOtherResult("bootnext=0004\n", 1, system).done);
+  r = ParseOtherResult("error=not-allowed\n", 1, system);
+  EXPECT_FALSE(r.done);
+  EXPECT_EQ(r.error, "not-allowed");
+  system.allowed = false;
+  EXPECT_TRUE(ParseOtherResult("request=0004\n", 0, system).done);
+  // (a next start that was set is not a request that was left: the PC would not ask)
+  EXPECT_FALSE(ParseOtherResult("bootnext=0004\n", 0, system).done);
+  EXPECT_FALSE(ParseOtherResult("request=0004\nerror=not-written\n", 0, system).done);
+  EXPECT_FALSE(ParseOtherResult("", 0, system).done);
+}
+
+TEST(TestHadesBootState, EntrySums)
+{
+  EXPECT_TRUE(IsEntrySum(SUM_A));
+  EXPECT_TRUE(IsEntrySum("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"));
+  EXPECT_FALSE(IsEntrySum(""));
+  EXPECT_FALSE(IsEntrySum(SUM_A.substr(1)));
+  EXPECT_FALSE(IsEntrySum(SUM_A + "a"));
+  EXPECT_FALSE(IsEntrySum(std::string(64, 'F')));
+  EXPECT_FALSE(IsEntrySum(std::string(64, 'g')));
+  EXPECT_FALSE(IsEntrySum(std::string(63, 'a') + "\n"));
 }
 
 TEST(TestHadesBootState, EntryNumbers)

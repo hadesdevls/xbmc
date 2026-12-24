@@ -8,6 +8,10 @@
 
 #pragma once
 
+#include "HadesBootState.h"
+
+#include <vector>
+
 namespace KODI::PLATFORM::LINUX::HADESBOOT
 {
 /*!
@@ -32,12 +36,31 @@ bool CanRebootToWindows();
 bool SetWindowsForNextStart();
 
 /*!
+ * \brief The other systems of the PC that "Restart into another system" of the power menu offers
+ *        (System.CanRebootToOtherSystem, builtin RebootToOtherSystem): empty where there is none, or while the file of
+ *        CanRebootToWindows is not there. What it says is that of the start: once it is not empty, it does not change.
+ *
+ * They start once, as Windows does. But sealed (security/hades/seal.c), the kernel lets no program choose one, so that
+ * what the PC starts is never up to an add-on: each is allowed once by a person at the PC, at a start of this system
+ * and before the seal.
+ */
+const std::vector<OtherSystem>& OtherSystems();
+
+/*!
+ * \brief Makes the next start ready for one of them: sets it to that system, and only that start, where that is
+ *        allowed; if not, leaves the request that the next start of this system makes to the person at the PC, who then
+ *        goes on to that system with a yes. True when done, and then the PC is to be restarted, which is not done here.
+ *        Says what happened in kodi.log.
+ */
+bool PrepareOtherSystem(const OtherSystem& system);
+
+/*!
  * \brief "Reboot" comes back to this system (CPowerManager::Reboot, before the restart).
  *
  * Where this start was one start of Hades (from the boot menu of the firmware, or by BootNext) and the boot order
  * starts Windows first, a plain restart would end in Windows. Like the restarts that the system makes itself, "Reboot"
  * sets BootNext to the entry that this start came from (BootCurrent). Nothing is written when a plain restart starts
- * this system already, when the next start was chosen already in this start ("Restart into Windows"), when the
+ * this system already, when the next start was chosen already in this start (Windows or another system), when the
  * firmware does not say which entry this start came from, or on a start by BIOS. Says in kodi.log where the restart
  * goes. It never stops the restart.
  */

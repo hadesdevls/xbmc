@@ -5940,6 +5940,30 @@ msgctxt "#54241"
 msgid "The PC could not be set to start Windows next, so it was not restarted. Nothing was changed. To go to Windows, restart and choose it in the boot menu of the PC."
 msgstr "Не ўдалося зрабіць так, каб наступным запусцілася Windows, таму ПК не перазапушчаны. Нічога не змененае. Каб перайсці ў Windows, перазапусціце і абярыце яе ў меню загрузкі ПК."
 
+#. Hades: label of the entry of the power menu for the only other system of the PC (System.RebootToOtherSystemLabel), and heading of its messages; {0} is the name of that system, such as SteamOS (core #62242)
+#: xbmc/guilib/guiinfo/SystemGUIInfo.cpp
+msgctxt "#54242"
+msgid "Restart into {0}"
+msgstr "Перазапусціць у {0}"
+
+#. Hades: label of the entry of the power menu where the PC has several other systems, and heading of the list of them (core #62243)
+#: xbmc/guilib/guiinfo/SystemGUIInfo.cpp
+msgctxt "#54243"
+msgid "Restart into another system"
+msgstr "Перазапусціць у іншую сістэму"
+
+#. Hades: question of builtin RebootToOtherSystem for a system that nobody has allowed yet, with the buttons Yes and No; {0} is its name (core #62244)
+#: xbmc/interfaces/builtins/SystemBuiltins.cpp
+msgctxt "#54244"
+msgid "The seal of LibreELEC Hades does not let any program choose another system for this PC, so a person has to allow {0} once. With Yes, the PC restarts, asks you on the screen to press its power button (or to type a code), and then starts that system."
+msgstr "Пячатка LibreELEC Hades не дазваляе ніякай праграме выбіраць іншую сістэму для гэтага ПК, таму чалавек павінен адзін раз дазволіць {0}. Калі выбраць «Так», ПК перазапусціцца, папросіць на экране націснуць яго кнопку сілкавання (або ўвесці код), а потым запусціць гэтую сістэму."
+
+#. Hades: message of builtin RebootToOtherSystem when the firmware does not take the next start; {0} is the name of the system (core #62245)
+#: xbmc/interfaces/builtins/SystemBuiltins.cpp
+msgctxt "#54245"
+msgid "The PC could not be set to start {0} next, so it was not restarted. Nothing was changed. To go to {0}, restart and choose it in the boot menu of the PC."
+msgstr "Не ўдалося зрабіць так, каб наступнай запусцілася сістэма {0}, таму ПК не перазапушчаны. Нічога не змененае. Каб перайсці ў {0}, перазапусціце і абярыце гэтую сістэму ў меню загрузкі ПК."
+
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadesguicurve" (core #62190)
 msgctxt "#54190"

@@ -5952,6 +5952,30 @@ msgctxt "#54241"
 msgid "The PC could not be set to start Windows next, so it was not restarted. Nothing was changed. To go to Windows, restart and choose it in the boot menu of the PC."
 msgstr "తర్వాత Windows ప్రారంభం కావడానికి PCని సెట్ చేయలేకపోయింది, కాబట్టి రీస్టార్ట్ కాలేదు. ఏదీ మారలేదు. Windowsకు వెళ్లడానికి, రీస్టార్ట్ చేసి PC బూట్ మెనూలో దాన్ని ఎంచుకోండి."
 
+#. Hades: label of the entry of the power menu for the only other system of the PC (System.RebootToOtherSystemLabel), and heading of its messages; {0} is the name of that system, such as SteamOS (core #62242)
+#: xbmc/guilib/guiinfo/SystemGUIInfo.cpp
+msgctxt "#54242"
+msgid "Restart into {0}"
+msgstr "రీస్టార్ట్: {0}"
+
+#. Hades: label of the entry of the power menu where the PC has several other systems, and heading of the list of them (core #62243)
+#: xbmc/guilib/guiinfo/SystemGUIInfo.cpp
+msgctxt "#54243"
+msgid "Restart into another system"
+msgstr "మరో సిస్టమ్‌లోకి రీస్టార్ట్ చేయి"
+
+#. Hades: question of builtin RebootToOtherSystem for a system that nobody has allowed yet, with the buttons Yes and No; {0} is its name (core #62244)
+#: xbmc/interfaces/builtins/SystemBuiltins.cpp
+msgctxt "#54244"
+msgid "The seal of LibreELEC Hades does not let any program choose another system for this PC, so a person has to allow {0} once. With Yes, the PC restarts, asks you on the screen to press its power button (or to type a code), and then starts that system."
+msgstr "LibreELEC Hades సీల్ ఈ PC కోసం మరో సిస్టమ్‌ను ఎంచుకోవడానికి ఏ ప్రోగ్రామ్‌నూ అనుమతించదు, కాబట్టి ఒక వ్యక్తి {0} సిస్టమ్‌ను ఒకసారి అనుమతించాలి. అవును ఎంచుకుంటే, PC రీస్టార్ట్ అయి, దాని పవర్ బటన్ నొక్కమని (లేదా కోడ్ టైప్ చేయమని) స్క్రీన్‌పై అడిగి, తర్వాత ఆ సిస్టమ్‌ను ప్రారంభిస్తుంది."
+
+#. Hades: message of builtin RebootToOtherSystem when the firmware does not take the next start; {0} is the name of the system (core #62245)
+#: xbmc/interfaces/builtins/SystemBuiltins.cpp
+msgctxt "#54245"
+msgid "The PC could not be set to start {0} next, so it was not restarted. Nothing was changed. To go to {0}, restart and choose it in the boot menu of the PC."
+msgstr "తర్వాత {0} ప్రారంభం కావడానికి PCని సెట్ చేయలేకపోయింది, కాబట్టి రీస్టార్ట్ కాలేదు. ఏదీ మారలేదు. {0} సిస్టమ్‌కు వెళ్లడానికి, రీస్టార్ట్ చేసి PC బూట్ మెనూలో దాన్ని ఎంచుకోండి."
+
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadesguicurve" (core #62190)
 msgctxt "#54190"

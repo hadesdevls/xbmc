@@ -8,7 +8,6 @@
 
 #include "HadesFirmwareBoot.h"
 
-#include "HadesBootState.h"
 #include "utils/log.h"
 
 #include <chrono>
@@ -34,21 +33,20 @@ constexpr const char* KEEP_THIS_START =
 
 std::mutex g_lock;
 bool g_read{false};
-bool g_offers{false};
+BootState g_state; // (not changed any more once it is read)
 bool g_saidMissing{false};
 std::chrono::steady_clock::time_point g_lastTry{};
-} // namespace
 
-bool CanRebootToWindows()
+// What the firmware said at the start of the system; nothing offered while it is not known. With g_lock held.
+const BootState& State()
 {
-  std::lock_guard<std::mutex> lock(g_lock);
   if (g_read)
-    return g_offers;
+    return g_state;
   // (asked for every frame while the power menu is open: the file is looked for at most every 10 s)
   const auto now = std::chrono::steady_clock::now();
   if (g_lastTry != std::chrono::steady_clock::time_point{} &&
       now - g_lastTry < std::chrono::seconds(10))
-    return false;
+    return g_state;
   g_lastTry = now;
   std::ifstream file(STATE_FILE);
   if (!file)
@@ -56,27 +54,25 @@ bool CanRebootToWindows()
     if (!g_saidMissing)
       CLog::Log(LOGINFO,
                 "Hades boot: no {} (hades-bootnext.service has not written it): 'Restart into "
-                "Windows' is not "
-                "shown for now",
+                "Windows' is not shown for now, nor any other system",
                 STATE_FILE);
     g_saidMissing = true;
-    return false;
+    return g_state;
   }
   std::string text;
   text.assign(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
-  if (text.size() > 8192)
-    text.resize(8192);
-  const BootState state = ParseBootState(text);
+  // (a line of about 200 characters for each other system: far more than a firmware has entries for)
+  if (text.size() > 65536)
+    text.resize(65536);
+  g_state = ParseBootState(text);
   g_read = true;
-  g_offers = OffersWindows(state);
-  CLog::Log(LOGINFO, "Hades boot: {}", Describe(state));
-  return g_offers;
+  CLog::Log(LOGINFO, "Hades boot: {}", Describe(g_state));
+  CLog::Log(LOGINFO, "Hades boot: {}", DescribeOthers(g_state));
+  return g_state;
 }
 
-namespace
-{
-// Runs one of the fixed commands above; what it says goes to output. The exit status, -1 when it is not known, and
-// -2 when the command could not be started.
+// Runs one of the fixed commands above, or that of PrepareOtherSystem; what it says goes to output. The exit status, -1
+// when it is not known, and -2 when the command could not be started.
 int Run(const char* command, std::string& output)
 {
   FILE* p = popen(command, "r");
@@ -91,6 +87,20 @@ int Run(const char* command, std::string& output)
   return WIFEXITED(rc) ? WEXITSTATUS(rc) : 128;
 }
 } // namespace
+
+bool CanRebootToWindows()
+{
+  std::lock_guard<std::mutex> lock(g_lock);
+  return OffersWindows(State());
+}
+
+const std::vector<OtherSystem>& OtherSystems()
+{
+  static const std::vector<OtherSystem> none;
+  std::lock_guard<std::mutex> lock(g_lock);
+  const BootState& state = State();
+  return OffersOthers(state) ? state.others : none;
+}
 
 bool SetWindowsForNextStart()
 {
@@ -114,6 +124,38 @@ bool SetWindowsForNextStart()
     CLog::Log(LOGWARNING,
               "Hades boot: 'Restart into Windows' not done ({}); the PC is not restarted",
               result.error);
+  return result.done;
+}
+
+bool PrepareOtherSystem(const OtherSystem& system)
+{
+  // (the number and the SHA-256 are checked digit by digit: nothing else reaches the command, not the name either)
+  const std::string arguments = ArgumentsForOther(system);
+  SetResult result;
+  if (arguments.empty())
+    result.error = "not an entry of the firmware";
+  else
+  {
+    // The helper looks the entry up again in the firmware, and takes it only as it was.
+    std::string output;
+    const int status =
+        Run(("/bin/sh " + std::string(HELPER) + " " + arguments + " 2>&1").c_str(), output);
+    result = ParseOtherResult(output, status == -2 ? 127 : status, system);
+  }
+  if (!result.done)
+    CLog::Log(LOGWARNING,
+              "Hades boot: restart into Boot{} \"{}\" not done ({}); the PC is not restarted",
+              system.number, system.name, result.error);
+  else if (system.allowed)
+    CLog::Log(LOGINFO,
+              "Hades boot: BootNext={} \"{}\" set, and the firmware gives it back; the PC restarts "
+              "into it once, and goes by its boot order after that",
+              system.number, system.name);
+  else
+    CLog::Log(LOGINFO,
+              "Hades boot: the next start of this system asks at the PC whether it may start "
+              "Boot{} \"{}\", and goes on to it with a yes",
+              system.number, system.name);
   return result.done;
 }
 

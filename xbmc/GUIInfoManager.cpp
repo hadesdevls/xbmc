@@ -1832,6 +1832,20 @@ constexpr std::array<InfoMap, 10> weather = {{
 ///     to, once (LibreELEC Hades: builtin RebootToWindows).
 ///     <p>
 ///   }
+///   \table_row3{   <b>`System.CanRebootToOtherSystem`</b>,
+///                  \anchor System_CanRebootToOtherSystem
+///                  _boolean_,
+///     @return **True** if the UEFI firmware of the PC has a boot entry of another system (SteamOS, another Linux)
+///     that the next start can be set to, once (LibreELEC Hades: builtin RebootToOtherSystem).
+///     <p>
+///   }
+///   \table_row3{   <b>`System.RebootToOtherSystemLabel`</b>,
+///                  \anchor System_RebootToOtherSystemLabel
+///                  _string_,
+///     @return The label of the entry of the power menu for the builtin RebootToOtherSystem: it names the system where
+///     there is one, and says "Restart into another system" where there are several (LibreELEC Hades).
+///     <p>
+///   }
 ///   \table_row3{   <b>`System.ScreenSaverActive`</b>,
 ///                  \anchor System_ScreenSaverActive
 ///                  _boolean_,
@@ -2283,7 +2297,7 @@ constexpr std::array<InfoMap, 10> weather = {{
 ///     <p>
 ///   }
 // clang-format off
-constexpr std::array<InfoMap, 76> system_labels = {{
+constexpr std::array<InfoMap, 78> system_labels = {{
     {"hasnetwork",              SYSTEM_ETHERNET_LINK_ACTIVE},
     {"hasmediadvd",             SYSTEM_MEDIA_DVD},
     {"hasmediaaudiocd",         SYSTEM_MEDIA_AUDIO_CD},
@@ -2305,6 +2319,7 @@ constexpr std::array<InfoMap, 76> system_labels = {{
     {"canhibernate",            SYSTEM_CAN_HIBERNATE},
     {"canreboot",               SYSTEM_CAN_REBOOT},
     {"canreboottowindows",      SYSTEM_CAN_REBOOT_TO_WINDOWS}, // Hades
+    {"canreboottoothersystem",  SYSTEM_CAN_REBOOT_TO_OTHER}, // Hades
     {"screensaveractive",       SYSTEM_SCREENSAVER_ACTIVE},
     {"dpmsactive",              SYSTEM_DPMS_ACTIVE},
     {"cputemperature",          SYSTEM_CPU_TEMPERATURE}, // labels from here
@@ -2360,6 +2375,7 @@ constexpr std::array<InfoMap, 76> system_labels = {{
     {"supportscpuusage",        SYSTEM_SUPPORTS_CPU_USAGE},
     {"supportedhdrtypes",       SYSTEM_SUPPORTED_HDR_TYPES},
     {"isscreensaverinhibited",  SYSTEM_IS_SCREENSAVER_INHIBITED},
+    {"reboottoothersystemlabel", SYSTEM_REBOOT_TO_OTHER_LABEL}, // Hades
 }};
 // clang-format on
 

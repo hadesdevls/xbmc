@@ -5940,6 +5940,30 @@ msgctxt "#54241"
 msgid "The PC could not be set to start Windows next, so it was not restarted. Nothing was changed. To go to Windows, restart and choose it in the boot menu of the PC."
 msgstr "A PC-t nem sikerült úgy beállítani, hogy legközelebb a Windows induljon, ezért nem indult újra. Semmi sem változott. A Windowsra váltáshoz indítsd újra a gépet, és válaszd azt a PC rendszerindító menüjében."
 
+#. Hades: label of the entry of the power menu for the only other system of the PC (System.RebootToOtherSystemLabel), and heading of its messages; {0} is the name of that system, such as SteamOS (core #62242)
+#: xbmc/guilib/guiinfo/SystemGUIInfo.cpp
+msgctxt "#54242"
+msgid "Restart into {0}"
+msgstr "Újraindítás ide: {0}"
+
+#. Hades: label of the entry of the power menu where the PC has several other systems, and heading of the list of them (core #62243)
+#: xbmc/guilib/guiinfo/SystemGUIInfo.cpp
+msgctxt "#54243"
+msgid "Restart into another system"
+msgstr "Újraindítás másik rendszerbe"
+
+#. Hades: question of builtin RebootToOtherSystem for a system that nobody has allowed yet, with the buttons Yes and No; {0} is its name (core #62244)
+#: xbmc/interfaces/builtins/SystemBuiltins.cpp
+msgctxt "#54244"
+msgid "The seal of LibreELEC Hades does not let any program choose another system for this PC, so a person has to allow {0} once. With Yes, the PC restarts, asks you on the screen to press its power button (or to type a code), and then starts that system."
+msgstr "A LibreELEC Hades pecsétje egyetlen programnak sem engedi, hogy másik rendszert válasszon ennek a PC-nek, ezért egy embernek egyszer engedélyeznie kell ezt: {0}. Az Igen választásakor a PC újraindul, a képernyőn kéri a bekapcsológombja megnyomását (vagy egy kód beírását), majd elindítja azt a rendszert."
+
+#. Hades: message of builtin RebootToOtherSystem when the firmware does not take the next start; {0} is the name of the system (core #62245)
+#: xbmc/interfaces/builtins/SystemBuiltins.cpp
+msgctxt "#54245"
+msgid "The PC could not be set to start {0} next, so it was not restarted. Nothing was changed. To go to {0}, restart and choose it in the boot menu of the PC."
+msgstr "A PC-t nem sikerült úgy beállítani, hogy legközelebb ez induljon: {0}, ezért nem indult újra. Semmi sem változott. Ha erre váltanál: {0}, indítsd újra a gépet, és válaszd azt a PC rendszerindító menüjében."
+
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadesguicurve" (core #62190)
 msgctxt "#54190"

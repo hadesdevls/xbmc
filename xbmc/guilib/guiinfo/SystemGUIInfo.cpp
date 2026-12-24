@@ -19,6 +19,7 @@
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPowerHandling.h"
 #include "guilib/GUIComponent.h"
+#include "guilib/GUIUtils.h"
 #include "guilib/GUIWindowManager.h"
 #include "guilib/guiinfo/GUIInfo.h"
 #include "guilib/guiinfo/GUIInfoHelper.h"
@@ -456,6 +457,20 @@ bool CSystemGUIInfo::GetLabel(std::string& value,
       value = g_langInfo.GetRegionLocale();
       return true;
     }
+    case SYSTEM_REBOOT_TO_OTHER_LABEL:
+    {
+      // Hades: the entry of the power menu for the builtin RebootToOtherSystem
+#if defined(TARGET_LINUX)
+      const auto& systems = KODI::PLATFORM::LINUX::HADESBOOT::OtherSystems();
+      if (systems.size() == 1)
+        value = StringUtils::Format(CGUIUtils::GetHadesString(62242, 54242), systems.front().name);
+      else
+        value = CGUIUtils::GetHadesString(62243, 54243);
+      return true;
+#else
+      return false;
+#endif
+    }
     default:
       break;
   }
@@ -642,6 +657,15 @@ bool CSystemGUIInfo::GetBool(bool& value,
 #if defined(TARGET_LINUX)
       value = CServiceBroker::GetPowerManager().CanReboot() &&
               KODI::PLATFORM::LINUX::HADESBOOT::CanRebootToWindows();
+#else
+      value = false;
+#endif
+      return true;
+    case SYSTEM_CAN_REBOOT_TO_OTHER:
+      // Hades: the entry of another system in the power menu
+#if defined(TARGET_LINUX)
+      value = CServiceBroker::GetPowerManager().CanReboot() &&
+              !KODI::PLATFORM::LINUX::HADESBOOT::OtherSystems().empty();
 #else
       value = false;
 #endif

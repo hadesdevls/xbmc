@@ -8,7 +8,10 @@
 
 #include "HadesBootState.h"
 
+#include <algorithm>
+#include <array>
 #include <cstddef>
+#include <optional>
 
 namespace KODI::PLATFORM::LINUX::HADESBOOT
 {
@@ -44,6 +47,47 @@ std::string Entry(const std::string& number, const std::string& name)
     return "none";
   return "Boot" + number + (name.empty() ? "" : " \"" + name + "\"");
 }
+
+// "<entry>|<SHA-256>|<state>|<name>": nothing when a part is not as the helper writes it, or it is not to be offered
+std::optional<OtherSystem> Other(std::string_view value)
+{
+  std::array<std::string_view, 3> parts;
+  for (std::string_view& part : parts)
+  {
+    const size_t end = value.find('|');
+    if (end == std::string_view::npos)
+      return std::nullopt;
+    part = value.substr(0, end);
+    value.remove_prefix(end + 1);
+  }
+  const auto& [number, sum, state] = parts;
+  OtherSystem s{std::string(number), std::string(sum), state == "yes", Value(value)};
+  if (!IsEntryNumber(number) || !IsEntrySum(sum) || (state != "yes" && state != "ask") ||
+      s.name.empty())
+    return std::nullopt;
+  // (a name of the firmware is never markup of a label)
+  std::replace(s.name.begin(), s.name.end(), '[', '(');
+  std::replace(s.name.begin(), s.name.end(), ']', ')');
+  return s;
+}
+
+// the answer of the helper, with the entry on the line of that key
+SetResult Answer(std::string_view output, int exitStatus, std::string_view entry)
+{
+  SetResult r;
+  Lines(output,
+        [&r, entry](std::string_view key, std::string_view value)
+        {
+          if (key == entry)
+            r.bootNext = Value(value);
+          else if (key == "error")
+            r.error = Value(value);
+        });
+  r.done = IsEntryNumber(r.bootNext) && r.error.empty() && (exitStatus == 0 || exitStatus == -1);
+  if (!r.done && r.error.empty())
+    r.error = exitStatus > 0 ? "exit " + std::to_string(exitStatus) : "no answer";
+  return r;
+}
 } // namespace
 
 bool IsEntryNumber(std::string_view value)
@@ -54,6 +98,13 @@ bool IsEntryNumber(std::string_view value)
     if (!((c >= '0' && c <= '9') || (c >= 'A' && c <= 'F')))
       return false;
   return true;
+}
+
+bool IsEntrySum(std::string_view value)
+{
+  return value.size() == 64 &&
+         std::all_of(value.begin(), value.end(),
+                     [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); });
 }
 
 BootState ParseBootState(std::string_view text)
@@ -82,6 +133,11 @@ BootState ParseBootState(std::string_view text)
             s.windows = v;
           else if (key == "windows_name")
             s.windowsName = v;
+          else if (key == "other")
+          {
+            if (auto other = Other(value))
+              s.others.push_back(std::move(*other));
+          }
         });
   return s;
 }
@@ -89,6 +145,11 @@ BootState ParseBootState(std::string_view text)
 bool OffersWindows(const BootState& state)
 {
   return state.uefi && state.writable && IsEntryNumber(state.windows);
+}
+
+bool OffersOthers(const BootState& state)
+{
+  return state.uefi && state.writable && !state.others.empty();
 }
 
 std::string Describe(const BootState& state)
@@ -118,20 +179,38 @@ std::string Describe(const BootState& state)
          where;
 }
 
+std::string DescribeOthers(const BootState& state)
+{
+  if (!OffersOthers(state))
+    return "no entry of another system that the next start can be set to: 'Restart into another "
+           "system' is not shown";
+  std::string said;
+  for (const OtherSystem& other : state.others)
+    said += (said.empty() ? "" : ", ") + Entry(other.number, other.name) +
+            (other.allowed ? "" : " (allowed at the PC first)");
+  return "'Restart into another system' is shown: " + said;
+}
+
 SetResult ParseSetResult(std::string_view output, int exitStatus)
 {
-  SetResult r;
-  Lines(output,
-        [&r](std::string_view key, std::string_view value)
-        {
-          if (key == "bootnext")
-            r.bootNext = Value(value);
-          else if (key == "error")
-            r.error = Value(value);
-        });
-  r.done = IsEntryNumber(r.bootNext) && r.error.empty() && (exitStatus == 0 || exitStatus == -1);
-  if (!r.done && r.error.empty())
-    r.error = exitStatus > 0 ? "exit " + std::to_string(exitStatus) : "no answer";
+  return Answer(output, exitStatus, "bootnext");
+}
+
+std::string ArgumentsForOther(const OtherSystem& system)
+{
+  if (!IsEntryNumber(system.number) || !IsEntrySum(system.sum))
+    return "";
+  return (system.allowed ? "other " : "allow ") + system.number + " " + system.sum;
+}
+
+SetResult ParseOtherResult(std::string_view output, int exitStatus, const OtherSystem& system)
+{
+  SetResult r = Answer(output, exitStatus, system.allowed ? "bootnext" : "request");
+  if (r.done && r.bootNext != system.number)
+  {
+    r.done = false;
+    r.error = "answered for Boot" + r.bootNext;
+  }
   return r;
 }
 

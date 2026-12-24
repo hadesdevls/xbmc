@@ -563,6 +563,8 @@ constexpr uint32_t SYSTEM_SUPPORTED_HDR_TYPES        = 756;
 constexpr uint32_t SYSTEM_PLATFORM_WEBOS             = 757;
 constexpr uint32_t SYSTEM_MEDIA_BLURAY_PLAYLIST      = 758;
 // Hades: at the end of the block, away from the numbers that Kodi gives next
+constexpr uint32_t SYSTEM_CAN_REBOOT_TO_OTHER        = 797;
+constexpr uint32_t SYSTEM_REBOOT_TO_OTHER_LABEL      = 798;
 constexpr uint32_t SYSTEM_CAN_REBOOT_TO_WINDOWS      = 799;
 
 constexpr uint32_t SLIDESHOW_ISPAUSED                = 800;

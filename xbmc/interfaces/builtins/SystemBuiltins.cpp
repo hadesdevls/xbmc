@@ -14,10 +14,16 @@
 #include "utils/log.h"
 
 #if defined(TARGET_LINUX)
+#include "FileItem.h"
 #include "dialogs/GUIDialogKaiToast.h"
+#include "dialogs/GUIDialogSelect.h"
 #include "guilib/GUIUtils.h"
+#include "messaging/helpers/DialogHelper.h"
+#include "threads/Event.h"
 
 #include "platform/linux/HadesFirmwareBoot.h"
+
+#include <memory>
 #endif
 
 /*! \brief Execute a system executable.
@@ -123,6 +129,67 @@ static int RebootToWindows(const std::vector<std::string>& params)
   CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Warning,
                                         CGUIUtils::GetHadesString(62240, 54240),
                                         CGUIUtils::GetHadesString(62241, 54241), 10000);
+#endif
+  return 0;
+}
+
+#if defined(TARGET_LINUX)
+/*! \brief Hades: the system that RebootToOtherSystem restarts into: the only one, or the one chosen in a list.
+ *  \return nullptr when there is none, or when the list was closed without an answer.
+ */
+static const KODI::PLATFORM::LINUX::HADESBOOT::OtherSystem* ChooseOtherSystem()
+{
+  const auto& systems = KODI::PLATFORM::LINUX::HADESBOOT::OtherSystems();
+  if (systems.size() < 2)
+    return systems.empty() ? nullptr : &systems.front();
+
+  // (nothing is chosen beforehand: a list that something else closes restarts nothing)
+  const auto request = std::make_shared<CGUIDialogSelect::Request>();
+  request->heading = CGUIUtils::GetHadesString(62243, 54243);
+  for (const auto& system : systems)
+    request->items.emplace_back(std::make_shared<CFileItem>(system.name));
+  CEvent never;
+  const int shown = CServiceBroker::GetAppMessenger()->SendMsgAbortable(TMSG_GUI_DIALOG_SELECT, -1,
+                                                                        -1, request, never);
+  if (shown != 1 || request->selected.empty())
+    return nullptr;
+  const int chosen = request->selected.front();
+  return chosen >= 0 && chosen < static_cast<int>(systems.size()) ? &systems[chosen] : nullptr;
+}
+#endif
+
+/*! \brief Hades: restart into another system of the PC (SteamOS, another Linux), for the next start only.
+ *  \param params (ignored)
+ *  \details As RebootToWindows, with the system chosen in a list where there are several. One that nobody has allowed
+ *  yet at the PC (the seal of the system lets no program choose it) is explained first, with "No" as the answer
+ *  beforehand; with a yes, the PC restarts, asks for it on its screen, and goes on to that system.
+ */
+static int RebootToOtherSystem(const std::vector<std::string>& params)
+{
+#if defined(TARGET_LINUX)
+  const auto* system = ChooseOtherSystem();
+  if (!system)
+  {
+    CLog::Log(LOGINFO, "Hades boot: RebootToOtherSystem(): no system chosen, or none to choose");
+    return 0;
+  }
+  const std::string heading =
+      StringUtils::Format(CGUIUtils::GetHadesString(62242, 54242), system->name);
+  if (!system->allowed &&
+      KODI::MESSAGING::HELPERS::ShowYesNoDialogText(
+          heading, StringUtils::Format(CGUIUtils::GetHadesString(62244, 54244), system->name)) !=
+          KODI::MESSAGING::HELPERS::DialogResponse::CHOICE_YES)
+    return 0;
+  if (KODI::PLATFORM::LINUX::HADESBOOT::PrepareOtherSystem(*system))
+  {
+    CLog::Log(LOGINFO,
+              "Power: reboot into another system, asked by the builtin RebootToOtherSystem()");
+    CServiceBroker::GetAppMessenger()->PostMsg(TMSG_RESTART);
+    return 0;
+  }
+  CGUIDialogKaiToast::QueueNotification(
+      CGUIDialogKaiToast::Warning, heading,
+      StringUtils::Format(CGUIUtils::GetHadesString(62245, 54245), system->name), 10000);
 #endif
   return 0;
 }
@@ -262,6 +329,12 @@ static int Suspend(const std::vector<std::string>& params)
 ///     restarted when the firmware does not take it.
 ///   }
 ///   \table_row2_l{
+///     <b>`RebootToOtherSystem`</b>
+///     ,
+///     LibreELEC Hades: reboots into another system of the PC (SteamOS, another Linux), for the next start only. Where
+///     there are several, a list asks which. One that nobody has allowed yet at the PC is asked for there first.
+///   }
+///   \table_row2_l{
 ///     <b>`Reset`</b>
 ///     ,
 ///     Reset the system (same as reboot)
@@ -313,6 +386,8 @@ CBuiltins::CommandMap CSystemBuiltins::GetOperations() const
           {"quit", {"Quit Kodi", 0, Quit}},
           {"reboot", {"Reboot the system", 0, Reboot}},
           {"reboottowindows", {"Reboot into Windows, once (Hades)", 0, RebootToWindows}},
+          {"reboottoothersystem",
+           {"Reboot into another system of the PC, once (Hades)", 0, RebootToOtherSystem}},
           {"reset", {"Reset the system (same as reboot)", 0, Reboot}},
           {"restart", {"Restart the system (same as reboot)", 0, Reboot}},
           {"restartapp", {"Restart Kodi", 0, RestartApp}},
