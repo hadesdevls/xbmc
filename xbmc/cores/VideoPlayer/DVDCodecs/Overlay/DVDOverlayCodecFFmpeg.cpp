@@ -119,7 +119,8 @@ bool CDVDOverlayCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &optio
                   ? "as the setting has it"
                   : (choice == static_cast<int>(KODI::SUBTITLES::CPgsRange::Choice::VIDEO)
                          ? "as its video (the setting)"
-                         : "as its video, until its palettes say otherwise"));
+                         : (m_pgsRange->PQ() ? "as its video, unless its palettes say it is made for SDR"
+                                             : "as its video (in an SDR video nothing is guessed)")));
   }
   m_pCodecContext->time_base.num = 1;
   m_pCodecContext->time_base.den = DVD_TIME_BASE;
@@ -212,12 +213,10 @@ OverlayMessage CDVDOverlayCodecFFmpeg::Decode(DemuxPacket* pPacket)
   {
     m_pCodecContext->colorspace = m_pgsRange->PQ() ? AVCOL_SPC_BT2020_NCL : m_pgsSdrColorspace;
     CLog::Log(LOGINFO,
-              "CDVDOverlayCodecFFmpeg - PGS stream: its palettes say it is made for {} (its "
-              "brightest text, Y'CbCr {} {} {}, is {}): drawn as {} from now",
-              m_pgsRange->PQ() ? "HDR (PQ)" : "SDR", m_pgsRange->Y(), m_pgsRange->Cb(),
-              m_pgsRange->Cr(),
-              m_pgsRange->PQ() ? "neutral, at the light of HDR text" : "brighter than any HDR text",
-              m_pgsRange->PQ() ? "HDR" : "SDR");
+              "CDVDOverlayCodecFFmpeg - PGS stream: its palettes say it is made for SDR (its "
+              "brightest text, Y'CbCr {} {} {}, is brighter than any HDR text): drawn as SDR "
+              "from now",
+              m_pgsRange->Y(), m_pgsRange->Cb(), m_pgsRange->Cr());
   }
   len = avcodec_decode_subtitle2(m_pCodecContext, &m_Subtitle, &gotsub, avpkt);
 
