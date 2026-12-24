@@ -266,6 +266,12 @@ inline Payload WithGraphicsOverlay(Payload p, bool overlay)
  * 2.2.2: one HDR10+ metadata OBU for each shown frame), and FFmpeg's HEVC decoder gives the
  * metadata of the last SEI to the pictures after it until a flush. So this acts at the start of
  * a stream, after a seek, and where a stream does without.
+ *
+ * A picture whose metadata its InfoFrame cannot carry (MakeVsif() refused them) counts as one
+ * without, but it has metadata of its own, which are not those of the last InfoFrame: that one
+ * is not held over it, nor over the pictures without metadata after it (the curve of another
+ * scene would go out for up to 11 pictures while the player maps the picture by its own). They
+ * go out as plain HDR10, and HDR10+ goes on with the next picture whose InfoFrame can be made.
  */
 class CGap
 {
@@ -289,7 +295,7 @@ public:
       told = std::string("the metadata of a picture of this video cannot go in its InfoFrame: ") +
              refused + "; such pictures go out as pictures without HDR10+ metadata";
     }
-    std::optional<Payload> sent = Next(own);
+    std::optional<Payload> sent = Next(own, refused != nullptr);
     if (!told.empty())
       m_message = m_message.empty() ? told : told + "; " + m_message;
     return sent;
@@ -301,6 +307,7 @@ public:
     m_missing = 0;
     m_present = 0;
     m_last.reset();
+    m_lastStale = false;
   }
 
   //! A new stream
@@ -310,15 +317,18 @@ public:
   const std::string& Message() const { return m_message; }
 
 private:
-  std::optional<Payload> Next(const std::optional<Payload>& own)
+  std::optional<Payload> Next(const std::optional<Payload>& own, bool refused)
   {
     if (!own)
     {
       m_present = 0;
+      // (Hades: metadata of its own that cannot go out: the last InfoFrame is not held over it)
+      if (refused)
+        m_lastStale = true;
       if (m_absent)
         return std::nullopt;
       if (++m_missing < MISSING_MAX)
-        return m_last;
+        return m_lastStale ? std::nullopt : m_last;
       if (m_returns)
         m_back = std::min(m_back * 2, BACK_MAX);
       m_absent = true;
@@ -327,6 +337,7 @@ private:
                     " pictures in a row without HDR10+ metadata: plain HDR10 until " +
                     std::to_string(m_back) + " in a row have it";
       m_last.reset();
+      m_lastStale = false;
       return std::nullopt;
     }
     m_missing = 0;
@@ -339,10 +350,13 @@ private:
       m_message = std::to_string(m_back) + " pictures in a row with HDR10+ metadata: HDR10+";
     }
     m_last = own;
+    m_lastStale = false;
     return own;
   }
 
   std::optional<Payload> m_last;
+  //! Hades: a picture after m_last had metadata of its own that its InfoFrame cannot carry
+  bool m_lastStale = false;
   unsigned int m_missing = 0;
   unsigned int m_present = 0;
   unsigned int m_back = BACK;
