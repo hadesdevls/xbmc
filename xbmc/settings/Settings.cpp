@@ -69,6 +69,9 @@
 #ifdef HAVE_GBM
 #include "windowing/gbm/VrrVideo.h"
 #endif
+#ifdef HAVE_LIBBLURAY
+#include "filesystem/BlurayJava.h"
+#endif
 
 #define SETTINGS_XML_FOLDER "special://xbmc/system/settings/"
 
@@ -829,8 +832,9 @@ void CSettings::InitializeISettingCallbacks()
                                          {CSettings::SETTING_POWERMANAGEMENT_WAKEONACCESS});
 
 #ifdef HAVE_LIBBLURAY
-  GetSettingsManager()->RegisterCallback(&CDiscSettings::GetInstance(),
-                                         {CSettings::SETTING_DISC_PLAYBACK});
+  GetSettingsManager()->RegisterCallback(
+      &CDiscSettings::GetInstance(),
+      {CSettings::SETTING_DISC_PLAYBACK, std::string(KODI::BLURAYJAVA::BDLIVE_CLEAR_SETTING)});
 #endif
 #ifdef HADES_SETTING_TAKE_OVERS
   GetSettingsManager()->RegisterCallback(&g_hadesTakeOverSync, CHadesTakeOverSync::Modes());
