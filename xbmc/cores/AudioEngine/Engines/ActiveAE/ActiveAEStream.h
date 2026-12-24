@@ -135,9 +135,9 @@ public:
     m_lastError += correction;
   }
 
-  //! Hades: a passthrough packet left out for the sync moves the error by exactly its frame: the
-  //! readings summed so far for the next average, each taken before it, are moved as much
-  //! (CActiveAE::SyncStream())
+  //! Hades: a packet or frames left out for the sync, or silence put before them, move the error by
+  //! exactly their length: the readings summed so far for the next average, each taken before it,
+  //! are moved as much (CActiveAE::SyncStream())
   void MoveReadings(double correction)
   {
     m_buffer += correction * m_count;

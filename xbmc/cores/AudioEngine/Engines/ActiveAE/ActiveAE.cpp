@@ -5167,6 +5167,11 @@ CActiveAE::SyncResult CActiveAE::SyncStream(CActiveAEStream* stream)
             ret->pkt->pause_burst_ms = stream->m_format.m_streamInfo.GetDuration();
 
           stream->m_syncError.Correction(-ret->pkt->pause_burst_ms * scale);
+          // Hades: the readings summed so far for the next average, taken before this silence went
+          // out, are moved by it. That average comes 100 ms into the correction: it stood for what
+          // was left of it, had half of the silence that had gone out by then in it, and that much
+          // went out again (E-AC-3 500 ms ahead: 548 ms of pauses).
+          stream->m_syncError.MoveReadings(-ret->pkt->pause_burst_ms * scale);
           error -= ret->pkt->pause_burst_ms * scale;
           stream->m_rawPauseMs += ret->pkt->pause_burst_ms; // (Hades)
         }
@@ -5175,6 +5180,7 @@ CActiveAE::SyncResult CActiveAE::SyncStream(CActiveAEStream* stream)
           // (Hades: in whole ms, as ever, so that nothing changes at normal speed)
           const double delayed = framesToDelay * 1000 / ret->pkt->config.sample_rate * speed;
           stream->m_syncError.Correction(-delayed);
+          stream->m_syncError.MoveReadings(-delayed); // (Hades: as above)
           error -= delayed;
           for(int i=0; i<ret->pkt->planes; i++)
           {
@@ -5236,8 +5242,7 @@ CActiveAE::SyncResult CActiveAE::SyncStream(CActiveAEStream* stream)
           stream->m_syncError.Correction(stream->m_format.m_streamInfo.GetDuration() * scale);
           // Hades: the readings summed so far for the next average were taken before the packet was
           // left out, which moves the error by exactly its frame: they are moved too, or a run of
-          // packets left out at once brings the error from before them back and goes past it. (A
-          // pause moves it by what the packer makes of it, which the readings after it measure.)
+          // packets left out at once brings the error from before them back and goes past it.
           stream->m_syncError.MoveReadings(stream->m_format.m_streamInfo.GetDuration() * scale);
           error += stream->m_format.m_streamInfo.GetDuration() * scale;
           buf->pkt->nb_samples = 0;
@@ -5250,6 +5255,7 @@ CActiveAE::SyncResult CActiveAE::SyncStream(CActiveAEStream* stream)
         const double skipped =
             framesToSkip * 1000.0 / buf->pkt->config.sample_rate * buf->mediaSpeed;
         stream->m_syncError.Correction(skipped);
+        stream->m_syncError.MoveReadings(skipped); // (Hades: as with packets left out)
         error += skipped;
       }
     }
