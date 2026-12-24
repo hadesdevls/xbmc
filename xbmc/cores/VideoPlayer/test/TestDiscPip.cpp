@@ -886,9 +886,12 @@ struct Commentary
 
   bool Leaving() const { return leaving; }
   bool DecodesFilm() const { return decodesFilm; }
-  bool Mix(int&)
+  //! \param frame the samples of the frame, which are in the planes from here on
+  bool Mix(const uint8_t*& frame, std::vector<std::vector<uint8_t>>& planes)
   {
     ++mixed;
+    planes.assign(1, std::vector<uint8_t>(6144, static_cast<uint8_t>(mixed)));
+    frame = planes.front().data();
     return !leaving || --left > 0;
   }
 };
@@ -909,8 +912,9 @@ struct Player
   }
   void Play(int frames = 5)
   {
-    for (int frame = 0; frame < frames; ++frame)
+    for (int n = 0; n < frames; ++n)
     {
+      const uint8_t* frame{nullptr};
       if (film.Any() && film.Mix(frame) && passes == film.Decoded())
       {
         passes = !film.Decoded();
@@ -948,6 +952,25 @@ TEST(TestDiscPipFilm, OnAndOff)
   player.Play();
   EXPECT_TRUE(player.passes);
   EXPECT_EQ(player.switches, 2);
+}
+
+TEST(TestDiscPipFilm, TheLastFrameOfACommentary)
+{
+  // the player of the film's sound has let go of it, and nobody else has it, when the frame that it
+  // was mixed into is played
+  CDiscPipFilm<Commentary> film;
+  film.Set(std::make_shared<Commentary>(Commentary{.leaving = true, .left = 1}));
+  const uint8_t* frame{nullptr};
+  film.Mix(frame);
+  EXPECT_FALSE(film.Any());
+  EXPECT_EQ(std::vector<uint8_t>(frame, frame + 6144), std::vector<uint8_t>(6144, 1));
+
+  // ... or another one is there by then
+  film.Set(std::make_shared<Commentary>());
+  film.Mix(frame);
+  film.Set(std::make_shared<Commentary>());
+  EXPECT_TRUE(film.Any());
+  EXPECT_EQ(std::vector<uint8_t>(frame, frame + 6144), std::vector<uint8_t>(6144, 1));
 }
 
 TEST(TestDiscPipFilm, TheNextFilm)

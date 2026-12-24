@@ -11,9 +11,11 @@
 #include "threads/CriticalSection.h"
 
 #include <atomic>
+#include <cstdint>
 #include <memory>
 #include <mutex>
 #include <utility>
+#include <vector>
 
 /*!
  * \brief Hades: the sound of a disc's commentary as the player of the film's sound has it
@@ -69,7 +71,9 @@ public:
   bool Decoded() const { return m_decoded; }
 
   /*!
-   * \brief Adds the commentary to a frame of the film, and lets go of one that is over
+   * \brief Adds the commentary to a frame of the film, and lets go of one that is over. What the
+   *        frame points at then stays until the next one: it is played after this, when the
+   *        commentary may be gone
    * \return true: Decoded() is another one now, and the decoder of the film is to be looked at
    */
   template<typename Frame>
@@ -80,7 +84,7 @@ public:
       std::unique_lock lock(m_section);
       sound = m_sound;
     }
-    const bool over{!sound || !sound->Mix(frame)};
+    const bool over{!sound || !sound->Mix(frame, m_planes)};
     if (over)
     {
       std::unique_lock lock(m_section);
@@ -99,4 +103,5 @@ private:
   std::shared_ptr<Sound> m_sound;
   std::atomic<bool> m_any{false};
   bool m_decoded{false};
+  std::vector<std::vector<uint8_t>> m_planes; //!< the film's samples with the commentary in them
 };

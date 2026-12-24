@@ -344,7 +344,7 @@ void CDiscPipSound::DecodeUntil(double until, int rate)
   }
 }
 
-bool CDiscPipSound::Mix(DVDAudioFrame& frame)
+bool CDiscPipSound::Mix(DVDAudioFrame& frame, std::vector<std::vector<uint8_t>>& planes)
 {
   const bool leaving{m_leaving};
   if (frame.nb_frames == 0 || frame.pts == DVD_NOPTS_VALUE)
@@ -439,11 +439,11 @@ bool CDiscPipSound::Mix(DVDAudioFrame& frame)
     }
     m_mixer.Run(m_work, gains, static_cast<size_t>(frames), m_added, m_sides, rate);
     // (the buffer of the decoder is not written to)
-    m_planes.resize(frame.planes);
+    planes.resize(frame.planes);
     for (unsigned int p = 0; p < frame.planes; ++p)
     {
-      m_planes[p].resize(static_cast<size_t>(frames) * frame.framesize / frame.planes);
-      frame.data[p] = m_planes[p].data();
+      planes[p].resize(static_cast<size_t>(frames) * frame.framesize / frame.planes);
+      frame.data[p] = planes[p].data();
     }
     for (unsigned int c = 0; c < channels; ++c)
       format->write(place(frame.data, c), stride, m_work[c], format->full);

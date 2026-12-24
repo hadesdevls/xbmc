@@ -95,9 +95,11 @@ public:
   bool DecodesFilm() const { return m_decodeFilm; }
   /*!
    * \brief Adds the commentary to decoded sound of the film
+   * \param planes where the frame has its samples afterwards, as those of the decoder are not
+   *        written to. The caller's: the frame may be played when this is gone
    * \return false: it is over, and the film's sound is as the film has it
    */
-  bool Mix(stDVDAudioFrame& frame);
+  bool Mix(stDVDAudioFrame& frame, std::vector<std::vector<uint8_t>>& planes);
 
 private:
   struct Step
@@ -142,7 +144,6 @@ private:
   int m_stepsSaid{0};
   KODI::DISCPIP::CMixer m_mixer;
   std::vector<std::vector<double>> m_work;
-  std::vector<std::vector<uint8_t>> m_planes; //!< the film's samples with the commentary in them
   std::vector<float> m_added;
   bool m_mixing{false};
   bool m_mixedSaid{false};
