@@ -28,6 +28,11 @@ extern "C" {
 
 class CSetting;
 
+namespace KODI::UTILS::SIDEDATA
+{
+struct Snapshot;
+}
+
 // when modifying these structures, make sure you update all codecs accordingly
 #define FRAME_TYPE_UNDEF 0
 #define FRAME_TYPE_I     1
@@ -159,6 +164,10 @@ public:
   //! Hades: the payload of the HDR10+ vendor-specific InfoFrame of this picture, from its own
   //! HDR10+ metadata (KODI::UTILS::HDR10PLUS::MakeVsif()); nothing without
   std::optional<std::array<uint8_t, 27>> hdr10PlusVsif;
+  //! Hades: the original Dolby Vision and HDR payloads of this picture for
+  //! Player.Process(video.sidedata) (utils/SideData.h); made only while something reads that label,
+  //! null otherwise
+  std::shared_ptr<const KODI::UTILS::SIDEDATA::Snapshot> sideData;
 
   AVPixelFormat pixelFormat; //< source pixel format
 
