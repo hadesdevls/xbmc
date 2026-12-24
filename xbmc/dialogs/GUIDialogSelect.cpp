@@ -11,7 +11,10 @@
 #include "FileItem.h"
 #include "FileItemList.h"
 #include "ServiceBroker.h"
+#include "guilib/GUIFont.h"
+#include "guilib/GUILabelControl.h"
 #include "guilib/GUIMessage.h"
+#include "guilib/GUITextLayout.h"
 #include "input/actions/ActionIDs.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
@@ -29,6 +32,7 @@
 #define CONTROL_EXTRA_BUTTON    5
 #define CONTROL_EXTRA_BUTTON2 8
 #define CONTROL_CANCEL_BUTTON   7
+#define CONTROL_DETAIL_MEASURE  9
 
 CGUIDialogSelect::CGUIDialogSelect() : CGUIDialogSelect(WINDOW_DIALOG_SELECT) {}
 
@@ -399,9 +403,18 @@ void CGUIDialogSelect::OnWindowLoaded()
 
 namespace
 {
-//! Hades: whether what a row says under its name is sure to take one line, so that a skin can put both in the middle
-bool TakesOneLine(const std::string& text)
+//! Hades: whether what a row says under its name takes one line, so that a skin can put both in the middle.
+//! \param measure a label of the skin that is not seen, with the font and the width of that line; none: only what is
+//!        sure to take one
+bool TakesOneLine(const std::string& text, const CGUILabelControl* measure)
 {
+  if (CGUIFont* font = measure ? measure->GetLabelInfo().font : nullptr)
+  {
+    CGUITextLayout line(font, false);
+    line.Update(text);
+    return line.GetTextWidth() <= measure->GetWidth() && line.GetTextHeight() <= font->GetTextHeight(1);
+  }
+
   constexpr size_t MOST = 56;
   size_t size = 0;
   for (const unsigned char c : text)
@@ -419,8 +432,11 @@ bool TakesOneLine(const std::string& text)
 void CGUIDialogSelect::OnInitWindow()
 {
   if (m_useDetails)
+  {
+    const auto* measure = dynamic_cast<const CGUILabelControl*>(GetControl(CONTROL_DETAIL_MEASURE));
     for (const auto& item : *m_vecList)
-      item->SetProperty("hades.oneline", TakesOneLine(item->GetLabel2()));
+      item->SetProperty("hades.oneline", TakesOneLine(item->GetLabel2(), measure));
+  }
 
   m_viewControl.SetItems(*m_vecList);
   m_selectedItems.clear();
