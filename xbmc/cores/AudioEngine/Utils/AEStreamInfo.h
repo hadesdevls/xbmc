@@ -40,7 +40,7 @@ public:
     STREAM_TYPE_DTSHD_MA
   };
   DataType m_type = STREAM_TYPE_NULL;
-  unsigned int m_sampleRate;
+  unsigned int m_sampleRate = 0;
   unsigned int m_channels;
   bool m_dataIsLE = true;
   // The two sources selectable for integer downsampling. These flags
@@ -52,9 +52,17 @@ public:
     PCM_352 = 2
   };
   PcmSource m_pcmSource{PcmSource::OTHER};
+  // The duration comes from the core, including when only that core is sent.
+  uint16_t m_dtsSamples = 512;
   unsigned int m_dtsPeriod = 0;
   unsigned int m_repeat = 0;
   unsigned int m_frameSize = 0;
+
+  static constexpr unsigned int DTSHDCarrierRate(unsigned int rate)
+  {
+    // A zero rate asks about the default output before a stream is known.
+    return rate && rate % 11025 == 0 ? 176400 : 192000;
+  }
 };
 
 class CAEStreamParser
@@ -78,6 +86,8 @@ public:
   static NextAC3 NextAC3Header(const uint8_t* data, unsigned int size);
   void SetNextAC3(NextAC3 next) { m_following = next; }
 
+  //! Accept an exact final core only after the caller has ended plain DTS.
+  void FinishDTS(bool knownCore);
   void SetCoreOnly(bool value) { m_coreOnly = value; }
   void SetDTSHDMA(bool value) { m_dtsHDMA = value; }
   /*!
@@ -107,6 +117,8 @@ private:
 
   CAEStreamInfo m_info;
   bool m_coreOnly = false;
+  bool m_finalCore = false;
+  bool m_repeatedCore = false;
   CAEStreamInfo::DataType m_expectedType = CAEStreamInfo::STREAM_TYPE_NULL;
   NextAC3 m_following{NextAC3::UNKNOWN};
   NextAC3 m_nextAC3{NextAC3::UNKNOWN};

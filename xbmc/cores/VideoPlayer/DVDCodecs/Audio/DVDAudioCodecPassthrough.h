@@ -62,8 +62,11 @@ private:
     uint64_t start;
     double pts;
   };
-  //! Engaged only for E-AC-3. No history outside the unconsumed input.
-  std::optional<std::deque<PacketTime>> m_eac3Packets;
+  //! E-AC-3 and DTS can span packets. Keep only unconsumed input times.
+  std::optional<std::deque<PacketTime>> m_packetTimes;
+  bool m_isDTS{false};
+  bool m_knownDTSCore{false};
+  bool m_dtsEnded{false};
   uint8_t* m_buffer = nullptr;
   unsigned int m_bufferSize = 0;
   unsigned int m_dataSize = 0;

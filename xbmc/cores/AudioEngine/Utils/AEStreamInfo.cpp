@@ -66,10 +66,12 @@ double CAEStreamInfo::GetDuration() const
       duration = 3840.0 / rate;
       break;
     case STREAM_TYPE_DTS_512:
+      duration = 512.0 / m_sampleRate;
+      break;
     case STREAM_TYPE_DTSHD_CORE:
     case STREAM_TYPE_DTSHD:
     case STREAM_TYPE_DTSHD_MA:
-      duration = 512.0 / m_sampleRate;
+      duration = static_cast<double>(m_dtsSamples) / m_sampleRate;
       break;
     case STREAM_TYPE_DTS_1024:
       duration = 1024.0 / m_sampleRate;
@@ -97,11 +99,22 @@ bool CAEStreamInfo::operator==(const CAEStreamInfo& info) const
 
 void CAEStreamParser::Reset()
 {
+  m_finalCore = false;
+  m_repeatedCore = false;
   m_nextAC3 = m_following = NextAC3::UNKNOWN;
   m_skipBytes = 0;
   m_bufferSize = 0;
   m_needBytes = 0;
   m_hasSync = false;
+}
+
+void CAEStreamParser::FinishDTS(bool knownCore)
+{
+  // A core cut off from an HD extension must never switch an HD output.
+  const bool plain = m_info.m_type == CAEStreamInfo::STREAM_TYPE_DTS_512 ||
+                     m_info.m_type == CAEStreamInfo::STREAM_TYPE_DTS_1024 ||
+                     m_info.m_type == CAEStreamInfo::STREAM_TYPE_DTS_2048;
+  m_finalCore = m_coreOnly && !m_dtsHDMA && (m_hasSync ? plain : knownCore);
 }
 
 CAEStreamParser::NextAC3 CAEStreamParser::NextAC3Header(const uint8_t* data, unsigned int size)
@@ -127,6 +140,31 @@ int CAEStreamParser::AddData(uint8_t* data,
                              uint8_t** buffer,
                              unsigned int* bufferSize)
 {
+  // One whole, previously recognized core awaits the next header.
+  // A matching whole packet rules out an extension and can take its
+  // place without appending and moving the next packet twice.
+  if (m_repeatedCore)
+  {
+    if (!size && !m_finalCore)
+    {
+      if (bufferSize)
+        *bufferSize = 0;
+      return 0;
+    }
+    m_repeatedCore = false;
+    if (size && size == m_bufferSize && (!buffer || *buffer != data) &&
+        memcmp(m_buffer, data, 14) == 0)
+    {
+      m_finalCore = false;
+      m_fsize = size;
+      GetPacket(buffer, bufferSize);
+      memcpy(m_buffer, data, size);
+      m_bufferSize = size;
+      m_repeatedCore = true;
+      return size;
+    }
+  }
+
   // In sync, read an E-AC-3 unit directly from the demuxer's packet. Only
   // bytes that survive this call need to go through the accumulation buffer.
   if (m_expectedType == CAEStreamInfo::STREAM_TYPE_EAC3 && m_hasSync && !m_bufferSize &&
@@ -154,8 +192,11 @@ int CAEStreamParser::AddData(uint8_t* data,
   }
 
   // GetData can ask for another unit from a packet already taken in full.
-  bool buffered = size == 0 && m_expectedType == CAEStreamInfo::STREAM_TYPE_EAC3 &&
-                  m_bufferSize >= 8 && !m_skipBytes;
+  if (size)
+    m_finalCore = false;
+  bool buffered = size == 0 && m_bufferSize >= 8 && !m_skipBytes &&
+                  (m_expectedType == CAEStreamInfo::STREAM_TYPE_EAC3 ||
+                   (m_expectedType != CAEStreamInfo::STREAM_TYPE_NULL && AllowsDTS()));
   if (size == 0 && !buffered)
   {
     if (bufferSize)
@@ -213,7 +254,7 @@ int CAEStreamParser::AddData(uint8_t* data,
       m_nextAC3 = size && m_expectedType == CAEStreamInfo::STREAM_TYPE_EAC3
                       ? NextAC3Header(data, size)
                       : m_following;
-      if (m_needBytes > m_bufferSize &&
+      if (m_needBytes > m_bufferSize && !(m_finalCore && m_needBytes == m_bufferSize + 10) &&
           !(m_nextAC3 == NextAC3::INDEPENDENT && m_needBytes == m_bufferSize + 8))
         continue;
 
@@ -295,6 +336,15 @@ void CAEStreamParser::GetPacket(uint8_t** buffer, unsigned int* bufferSize, cons
     if (bufferSize)
       *bufferSize = size;
   }
+
+  // Both complete packets have the same 14-byte core header. Retain
+  // the second one until a new header or EOF decides its extent.
+  if (m_coreOnly && m_fsize >= 14 && m_bufferSize == 2 * m_fsize &&
+      (m_info.m_type == CAEStreamInfo::STREAM_TYPE_DTS_512 ||
+       m_info.m_type == CAEStreamInfo::STREAM_TYPE_DTS_1024 ||
+       m_info.m_type == CAEStreamInfo::STREAM_TYPE_DTS_2048) &&
+      memcmp(input, input + m_fsize, 14) == 0)
+    m_repeatedCore = true;
 
   // remove the parsed data from the buffer
   m_bufferSize -= m_fsize;
@@ -659,10 +709,9 @@ unsigned int CAEStreamParser::SyncAC3(uint8_t* data, unsigned int size)
 
 unsigned int CAEStreamParser::SyncDTS(uint8_t* data, unsigned int size)
 {
-  if (size < 13)
+  if (size < 14)
   {
-    if (m_needBytes < 13)
-      m_needBytes = 14;
+    m_needBytes = 14;
     return 0;
   }
 
@@ -781,7 +830,8 @@ unsigned int CAEStreamParser::SyncDTS(uint8_t* data, unsigned int size)
       m_fsize = m_fsize / 14 * 16;
 
     // we need enough data to check for DTS-HD
-    if (size - skip < m_fsize + 10)
+    const bool finalCore = m_finalCore && !skip && size == m_fsize;
+    if (!finalCore && size - skip < m_fsize + 10)
     {
       // we can assume DTS sync at this point
       m_syncFunc = &CAEStreamParser::SyncDTS;
@@ -792,8 +842,9 @@ unsigned int CAEStreamParser::SyncDTS(uint8_t* data, unsigned int size)
     }
 
     // look for DTS-HD
-    hd_sync = (data[m_fsize] << 24) | (data[m_fsize + 1] << 16) | (data[m_fsize + 2] << 8) |
-              data[m_fsize + 3];
+    if (!finalCore)
+      hd_sync = (data[m_fsize] << 24) | (data[m_fsize + 1] << 16) | (data[m_fsize + 2] << 8) |
+                data[m_fsize + 3];
     if (hd_sync == DTS_PREAMBLE_HD)
     {
       int hd_size;
@@ -860,9 +911,12 @@ unsigned int CAEStreamParser::SyncDTS(uint8_t* data, unsigned int size)
     // While acquiring, a core frame counts only if the next frame starts where it ends. A flush
     // can leave a core cut from its extension, and taking that for a plain DTS stream switches
     // the output format and back again.
-    else if (!m_hasSync && hd_sync != header)
+    else if (!finalCore && !m_hasSync && hd_sync != header)
       continue;
 
+    // Track the input extent even at a variable bitrate. A core-only
+    // output still consumes the extension for packet timestamps.
+    m_info.m_frameSize = m_fsize;
     unsigned int sampleRate = DTSSampleRates[sfreq];
     if (!m_hasSync || skip || dataType != m_info.m_type || sampleRate != m_info.m_sampleRate ||
         dtsBlocks != m_dtsBlocks)
@@ -873,22 +927,23 @@ unsigned int CAEStreamParser::SyncDTS(uint8_t* data, unsigned int size)
       m_dtsBlocks = dtsBlocks;
       m_info.m_channels = DTSChannels[amode] + (lfe ? 1 : 0);
       m_syncFunc = &CAEStreamParser::SyncDTS;
-      m_info.m_frameSize = m_fsize;
+      m_info.m_dtsSamples = dtsBlocks << 5;
       m_info.m_repeat = 1;
 
       if (dataType == CAEStreamInfo::STREAM_TYPE_DTSHD_MA)
       {
         m_info.m_channels += 2; // FIXME: this needs to be read out, not sure how to do that yet
-        m_info.m_dtsPeriod = (192000 * (8 >> 1)) * (m_dtsBlocks << 5) / m_info.m_sampleRate;
+        m_info.m_dtsPeriod =
+            CAEStreamInfo::DTSHDCarrierRate(sampleRate) * 4 * m_info.m_dtsSamples / sampleRate;
       }
       else if (dataType == CAEStreamInfo::STREAM_TYPE_DTSHD)
       {
-        m_info.m_dtsPeriod = (192000 * (2 >> 1)) * (m_dtsBlocks << 5) / m_info.m_sampleRate;
+        m_info.m_dtsPeriod =
+            CAEStreamInfo::DTSHDCarrierRate(sampleRate) * m_info.m_dtsSamples / sampleRate;
       }
       else
       {
-        m_info.m_dtsPeriod =
-            (m_info.m_sampleRate * (2 >> 1)) * (m_dtsBlocks << 5) / m_info.m_sampleRate;
+        m_info.m_dtsPeriod = m_info.m_dtsSamples;
       }
 
       std::string type;

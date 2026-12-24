@@ -222,7 +222,7 @@ bool CActiveAESink::SupportsFormat(const std::string &device, AEAudioFormat &for
 
               case CAEStreamInfo::STREAM_TYPE_DTSHD:
               case CAEStreamInfo::STREAM_TYPE_DTSHD_MA:
-                samplerate = 192000;
+                samplerate = CAEBitstreamPacker::GetOutputRate(format.m_streamInfo);
                 break;
 
               default:

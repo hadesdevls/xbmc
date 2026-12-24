@@ -55,6 +55,17 @@ void CAEBitstreamPacker::Pack(CAEStreamInfo &info, uint8_t* data, int size)
       break;
 
     case CAEStreamInfo::STREAM_TYPE_DTSHD_CORE:
+      if (info.m_dtsSamples == 1024)
+      {
+        m_dataSize = CAEPackIEC61937::PackDTS_1024(data, size, m_packedBuffer, info.m_dataIsLE);
+        break;
+      }
+      if (info.m_dtsSamples == 2048)
+      {
+        m_dataSize = CAEPackIEC61937::PackDTS_2048(data, size, m_packedBuffer, info.m_dataIsLE);
+        break;
+      }
+      [[fallthrough]];
     case CAEStreamInfo::STREAM_TYPE_DTS_512:
       m_dataSize = CAEPackIEC61937::PackDTS_512(data, size, m_packedBuffer, info.m_dataIsLE);
       break;
@@ -179,7 +190,7 @@ unsigned int CAEBitstreamPacker::GetOutputRate(const CAEStreamInfo& info)
       break;
     case CAEStreamInfo::STREAM_TYPE_DTSHD:
     case CAEStreamInfo::STREAM_TYPE_DTSHD_MA:
-      rate = 192000;
+      rate = CAEStreamInfo::DTSHDCarrierRate(info.m_sampleRate);
       break;
     default:
       rate = 48000;

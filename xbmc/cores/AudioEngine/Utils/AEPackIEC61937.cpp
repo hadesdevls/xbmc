@@ -265,7 +265,9 @@ int CAEPackIEC61937::PackPause(uint8_t* dest,
   // and the frames left over (less than one burst) zeros, which IEC 61937 allows between bursts.
   // In whole bursts of whole ms, a pause for a frame of DTS (10.667 ms) was 10 ms long, and one
   // of 32 ms at 192 kHz could be a burst short, the division of the two falling under 1536.
-  const int maxFrames = MAX_IEC61937_PACKET / periodInBytes * static_cast<int>(rep_period);
+  // A partial final period contains only zeros. Keep those output frames
+  // even when the request fills the buffer (4096 frames of 8 channels).
+  const int maxFrames = MAX_IEC61937_PACKET / static_cast<int>(framesize);
   const int frames =
       std::clamp(static_cast<int>(std::lround(millis * samplerate / 1000)), 0, maxFrames);
   const int periodsNeeded = frames / static_cast<int>(rep_period);
