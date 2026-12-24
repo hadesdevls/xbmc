@@ -14,11 +14,13 @@
 #include <array>
 #include <cstdint>
 #include <memory>
+#include <string>
 
 class CTexture;
 
 namespace HADES_SCOPES
 {
+enum class WaveMode;
 struct Image;
 struct Shown;
 } // namespace HADES_SCOPES
@@ -30,7 +32,8 @@ struct Shown;
  * this is seen and nothing of it runs. On, PlayerControl(HadesScopes) (Shift+V on a keyboard, a button
  * of the video OSD of Estuary) opens it with the waveform of the luminance, then shows RGB, then the RGB
  * parade, then closes it; ActivateWindow(hadesscopes) opens it too. It is modeless: the keys of the
- * player keep working under it.
+ * player keep working under it. Back dismisses the analyzer first. A skin or remote can also
+ * select a view directly without replaying the cycle.
  *
  * What it shows is measured on the render thread and drawn into pictures on a thread of its own
  * (cores/VideoPlayer/VideoRenderers/HadesScopesService.h), and only while it is open. The pictures are
@@ -58,6 +61,18 @@ public:
   //! is not allowed
   static void Cycle();
 
+  enum class View
+  {
+    KEEP,
+    LUMA,
+    RGB,
+    PARADE
+  };
+  //! Open at the requested view. KEEP leaves an open dialog as it is.
+  static void Select(View view);
+  //! A back action may belong to a disc or to another dialog.
+  static bool Dismiss(bool fromBack = false);
+
   bool CanBeActivated() const override;
   void FrameMove() override;
   void DoProcess(unsigned int currentTime, CDirtyRegionList& dirtyregions) override;
@@ -69,6 +84,15 @@ protected:
   void OnDeinitWindow(int nextWindowID) override;
 
 private:
+  static CGUIDialogHadesScopes* Current();
+  static HADES_SCOPES::WaveMode Waveform(View view);
+  void SetWaveform(HADES_SCOPES::WaveMode mode, bool opening);
+  void SetWaveformTitle(HADES_SCOPES::WaveMode mode);
+  void SetMeasurement(const char* value);
+  View m_initialView{View::LUMA};
+  std::string m_measurement;
+  bool m_hasWaveform{false};
+
   struct Graph
   {
     int control = 0; //!< the control whose place it is drawn in

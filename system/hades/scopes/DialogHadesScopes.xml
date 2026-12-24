@@ -4,7 +4,7 @@
   in the coordinates of 1080p. Written for Hades: Copyright (C) 2026 Hades. SPDX-License-Identifier: GPL-2.0-or-later
   A band along the bottom of the picture, in rows: the titles; the graphs (the histogram over the history, the
   waveform, the chromaticity chart) with the numbers on the right; under the graphs, what the lines of the history
-  and of the chart are, each name in the colour of its lines; at the bottom, how often it measures and what it
+  and of the chart are, each name in the colour of its lines; the MaxRGB percentiles; how often it measures and what it
   costs, or why it does not, and the picture profile of the video. Controls 10 to 13 are the places the dialog
   draws its pictures in, a pixel a pixel at 1080p (HadesScopesService.h: their sizes); their own texture is the
   dark ground under them. The words are the properties hades.scopes.* of the dialog.
@@ -13,16 +13,16 @@
 	<controls>
 		<control type="group">
 			<left>0</left>
-			<top>680</top>
+			<top>646</top>
 			<width>1920</width>
-			<height>400</height>
+			<height>434</height>
 			<animation effect="fade" time="150">WindowOpen</animation>
 			<animation effect="fade" time="150">WindowClose</animation>
 			<control type="image">
 				<left>0</left>
 				<top>0</top>
 				<width>1920</width>
-				<height>400</height>
+				<height>434</height>
 				<texture colordiffuse="D80D0E12">special://xbmc/system/hades/colors-white.png</texture>
 				<aspectratio>stretch</aspectratio>
 			</control>
@@ -135,10 +135,20 @@
 				<autoscroll delay="4000" time="2000" repeat="6000">true</autoscroll>
 				<label>$INFO[Window.Property(hades.scopes.numbers)]</label>
 			</control>
-			<!-- how often it measures and what it costs, or why it does not; the picture profile on the right -->
+			<!-- MaxRGB percentiles of the video, in the units of each signal -->
 			<control type="label">
 				<left>24</left>
 				<top>366</top>
+				<width>1872</width>
+				<height>30</height>
+				<font>font10</font>
+				<textcolor>FFDBE6FF</textcolor>
+				<label>$INFO[Window.Property(hades.scopes.percentiles)]</label>
+			</control>
+			<!-- how often it measures and what it costs, or why it does not; the picture profile on the right -->
+			<control type="label">
+				<left>24</left>
+				<top>400</top>
 				<width>1180</width>
 				<height>30</height>
 				<font>font10</font>
@@ -147,7 +157,7 @@
 			</control>
 			<control type="label">
 				<left>1224</left>
-				<top>366</top>
+				<top>400</top>
 				<width>672</width>
 				<height>30</height>
 				<font>font10</font>

@@ -422,6 +422,9 @@ protected:
   void SubtitleBarsToOverlays();
   //! Hades: the frames added so far, and the seeks whose first frame is to come (m_presentlock)
   uint64_t m_addSerial = 0;
+  //! Hades: last serial before a queue reset. Written under m_presentlock, read on the render
+  //! thread only while the analyzer is open. The old picture may stay visible through a seek.
+  std::atomic<uint64_t> m_discardedThrough{0};
   CSeekTrace m_seekTrace;
   //! ... the frame in the slot idx is chosen for the screen: the first after a seek ends it
   void SeekFrameChosen(int idx);

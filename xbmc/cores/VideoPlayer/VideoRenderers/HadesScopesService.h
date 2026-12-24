@@ -120,7 +120,8 @@ WaveMode Mode();
 bool Take(Shown& shown, uint64_t generation);
 
 //! The render thread, after the video is drawn and nothing over it (CRenderManager::Render())
-void TapOutput(CBaseRenderer& renderer);
+//! The number of the displayed picture, the last number before a flush and the video's time.
+void TapOutput(CBaseRenderer& renderer, uint64_t serial, uint64_t boundary, double seconds);
 
 struct InputSource;
 /*!

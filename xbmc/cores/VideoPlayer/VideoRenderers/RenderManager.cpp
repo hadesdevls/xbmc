@@ -315,6 +315,7 @@ bool CRenderManager::Configure()
     m_playerPort->UpdateGuiRender(true);
     m_playerPort->UpdateVideoRender(m_pRenderer->VideoBypassesFramebuffer());
 
+    m_discardedThrough.store(m_addSerial, std::memory_order_relaxed);
     m_queued.clear();
     m_discard.clear();
     m_free.clear();
@@ -715,6 +716,7 @@ bool CRenderManager::Flush(bool wait, bool saveBuffers)
 
       if (!m_pRenderer->Flush(saveBuffers))
       {
+        m_discardedThrough.store(m_addSerial, std::memory_order_relaxed);
         m_queued.clear();
         m_discard.clear();
         m_free.clear();
@@ -1177,7 +1179,11 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
   // Hades: ... which is where the video analyser measures it while it is open (HadesScopesService.h);
   // closed, one load of an atomic
   if (presented && HADES_SCOPES::IsActive())
-    HADES_SCOPES::TapOutput(*m_pRenderer);
+  {
+    const SPresent& frame = m_Queue[m_presentsource];
+    HADES_SCOPES::TapOutput(*m_pRenderer, frame.serial, m_discardedThrough.load(std::memory_order_relaxed),
+                            frame.pts == DVD_NOPTS_VALUE ? -1.0 : frame.pts / DVD_TIME_BASE);
+  }
 #endif
 
   // Hades: ... which is where the eye of a 3D video drawn in this pass is copied to measure its
@@ -2306,6 +2312,7 @@ void CRenderManager::DiscardBuffer()
     m_discard.push_back(m_queued.front());
     m_queued.pop_front();
   }
+  m_discardedThrough.store(m_addSerial, std::memory_order_relaxed);
   // Hades: the player's flush (a seek, a decoder reset or reopened): the first picture after it is
   // zoomed to its own area, without waiting for the pictures before it (ActiveAreaZoom.h)
   m_activeArea.Reset();

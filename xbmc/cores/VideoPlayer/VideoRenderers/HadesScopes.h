@@ -18,7 +18,7 @@
  * - the curves of the signals (PQ, HLG, SDR in BT.1886) and their primaries;
  * - Accumulate(): what the compute shader of HadesScopesGL.cpp does with every sample, written
  *   once more for the CPU, the reference that the tests hold the shader to;
- * - the numbers read from the counters (peak, average, clipped parts), the history of a film;
+ * - the numbers read from the counters (peak, percentiles, average, clipped parts), the history of a film;
  * - the pictures of the graphs (histogram, waveform, chromaticity, history, clip marks), drawn on
  *   the CPU into ARGB images that the dialog shows (GUIDialogHadesScopes);
  * - Cadence: when a pass may run, so that a frame of the video is never put at risk by it.
@@ -541,6 +541,9 @@ struct Stats
   int minCode = 0;
   int maxLumaCode = 0;
   double peakNits = 0.0; //!< the brightest channel's greatest code, as a grey
+  //! MaxRGB, nearest ranks from the same histogram as the peak. cd/m² for HDR, IRE for SDR.
+  double p95 = 0.0;
+  double p99 = 0.0;
   double peak999Nits = 0.0; //!< ... where 99.9 % of the samples are at or below
   double averageNits = 0.0; //!< the mean of the brightest channel, as a grey (as MaxFALL is)
   double peakIre = 0.0; //!< SDR: the brightest channel's greatest code in IRE
@@ -555,7 +558,6 @@ inline Stats StatsOf(const uint32_t* acc, const Signal& s)
   st.samples = acc[W_TOTAL];
   if (st.samples == 0)
     return st;
-  st.valid = true;
   st.maxCode = static_cast<int>(acc[W_MAX_CODE]);
   st.minCode = 1023 - static_cast<int>(acc[W_MIN_CODE_INV]);
   st.maxLumaCode = static_cast<int>(acc[W_MAX_Y]);
@@ -564,22 +566,32 @@ inline Stats StatsOf(const uint32_t* acc, const Signal& s)
   double sumNits = 0.0;
   double sumIre = 0.0;
   uint64_t seen = 0;
+  const uint64_t at95 = (static_cast<uint64_t>(st.samples) * 95 + 99) / 100;
+  const uint64_t at99 = (static_cast<uint64_t>(st.samples) * 99 + 99) / 100;
   const uint64_t at999 = (static_cast<uint64_t>(st.samples) * 999 + 999) / 1000;
-  int code999 = -1;
   for (int c = 0; c < CODES; ++c)
   {
     const uint32_t n = acc[OFF_HIST_MAX + c];
     if (!n)
       continue;
-    sumNits += NitsOfCode(s, c) * n;
-    sumIre += IreOfCode(s, c) * n;
+    const double nits = NitsOfCode(s, c);
+    const double ire = IreOfCode(s, c);
+    sumNits += nits * n;
+    sumIre += ire * n;
+    const uint64_t first = seen + 1;
     seen += n;
-    if (code999 < 0 && seen >= at999)
-      code999 = c;
+    if (first <= at95 && seen >= at95)
+      st.p95 = s.Hdr() ? nits : ire;
+    if (first <= at99 && seen >= at99)
+      st.p99 = s.Hdr() ? nits : ire;
+    if (first <= at999 && seen >= at999)
+      st.peak999Nits = nits;
   }
+  if (seen != st.samples)
+    return {};
+  st.valid = true;
   st.averageNits = sumNits / st.samples;
   st.averageIre = sumIre / st.samples;
-  st.peak999Nits = NitsOfCode(s, std::max(code999, 0));
   if (const auto tested = acc[W_CLIP_TOTAL])
   {
     st.highPercent = 100.0 * acc[W_HIGH_TOTAL] / tested;
@@ -588,20 +600,26 @@ inline Stats StatsOf(const uint32_t* acc, const Signal& s)
   return st;
 }
 
-//! The history of a film: a point a pass, the last HISTORY of them
+//! The last HISTORY sampled pictures. Repeated passes over a held picture update its point.
 struct HistoryPoint
 {
   float outPeak = 0.0f; //!< cd/m2
   float outAverage = 0.0f;
   float inPeak = -1.0f; //!< -1: no input measured
   float inAverage = -1.0f;
+  double second = -1.0; //!< whole second of video, or -1 when there is no timestamp
 };
 constexpr int HISTORY = 240;
 class History
 {
 public:
-  void Add(const HistoryPoint& p)
+  void Add(const HistoryPoint& p, bool replace = false)
   {
+    if (replace && m_count > 0)
+    {
+      m_points[(m_next + HISTORY - 1) % HISTORY] = p;
+      return;
+    }
     m_points[m_next] = p;
     m_next = (m_next + 1) % HISTORY;
     m_count = std::min(m_count + 1, HISTORY);
@@ -1135,6 +1153,15 @@ inline void DrawHistory(Image& img, const History& h, bool hdr, double sdrWhite)
   if (n < 1)
     return;
   const auto xOf = [&](int i) { return img.width - 1 - (n - 1 - i) * img.width / HISTORY; };
+  // Tick at a change of video second. The horizontal spacing is by measurement, not wall
+  // time. At a reduced sampling rate an unobserved second has no tick or invented values.
+  for (int i = 1; i < n; ++i)
+  {
+    const double before = h.At(i - 1).second;
+    const double now = h.At(i).second;
+    if (before >= 0.0 && now >= 0.0 && before != now)
+      DRAW::Line(img, xOf(i), 0, xOf(i), 3, DRAW::LABEL);
+  }
   const auto plot = [&](float HistoryPoint::*value, uint32_t color)
   {
     int lastX = -1, lastY = -1;

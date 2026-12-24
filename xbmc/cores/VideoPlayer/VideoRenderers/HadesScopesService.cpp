@@ -64,6 +64,8 @@ int64_t NowUs()
 //! What a pass was of, for the thread that draws it
 struct Context
 {
+  uint64_t serial = 0;
+  double seconds = -1.0;
   Signal output;
   Signal input;
   double limitNits = 0.0;
@@ -104,6 +106,7 @@ public:
       std::unique_lock lock(m_mutex);
       m_stop = true;
       m_queue.reset();
+      m_redraw = false;
     }
     m_wake.notify_all();
     if (m_thread.joinable())
@@ -133,11 +136,18 @@ public:
   void Say(State state, const std::string& why)
   {
     std::unique_lock lock(m_mutex);
+    // A queued pass, a redraw of the last pass and a drawing already in progress
+    // belong to the old picture, even if this reason was already on screen.
+    ++m_epoch;
+    m_queue.reset();
+    m_redraw = false;
     if (m_shown.state == state && m_shown.why == why)
       return;
-    m_shown.state = state;
-    m_shown.why = why;
-    m_shown.generation++;
+    Shown unavailable;
+    unavailable.state = state;
+    unavailable.why = why;
+    unavailable.generation = m_shown.generation + 1;
+    m_shown = std::move(unavailable);
   }
   //! Frames late for more than a second (Cadence::Late()), or no longer: what is shown is said to be
   //! from before them, until a pass is drawn
@@ -163,44 +173,76 @@ public:
 private:
   void Run()
   {
+    uint64_t lastEpoch = 0;
     while (true)
     {
+      uint64_t epoch;
       std::unique_ptr<std::pair<Pass, Context>> pass;
       {
         std::unique_lock lock(m_mutex);
         m_wake.wait(lock, [this] { return m_stop || m_queue || m_redraw; });
         if (m_stop)
           return;
+        epoch = m_epoch;
         pass = std::move(m_queue);
         m_redraw = false;
       }
+      if (epoch != lastEpoch)
+      {
+        // Only the worker touches the raw counters and history while running.
+        m_last.reset();
+        m_history.Clear();
+        lastEpoch = epoch;
+      }
       if (pass)
       {
+        Add(*pass);
         m_last = std::move(pass);
-        Add(*m_last);
       }
       if (m_last)
-        Draw(*m_last);
+        Draw(*m_last, epoch);
     }
   }
 
   void Add(const std::pair<Pass, Context>& item)
   {
-    const Pass& p = item.first;
-    HistoryPoint point;
-    const Stats out = StatsOf(p.outputCounts.data(), item.second.output);
-    point.outPeak = static_cast<float>(out.peakNits);
-    point.outAverage = static_cast<float>(out.averageNits);
-    if (p.hasInput)
+    // Read each histogram once. A change of waveform only redraws these readings.
+    const auto& [p, c] = item;
+    m_outStats = StatsOf(p.outputCounts.data(), c.output);
+    m_inStats = p.hasInput ? StatsOf(p.inputCounts.data(), c.input) : Stats{};
+    m_compareStats = p.hasCompare && c.compare == Compare::MEASURED
+                         ? StatsOf(p.compareCounts.data(), c.compareSignal)
+                         : Stats{};
+    if (!m_outStats.valid)
+      return;
+    bool replace = false;
+    if (m_last)
     {
-      const Stats in = StatsOf(p.inputCounts.data(), item.second.input);
-      point.inPeak = static_cast<float>(in.peakNits);
-      point.inAverage = static_cast<float>(in.averageNits);
+      const Context& old = m_last->second;
+      const bool hadInput = m_last->first.hasInput;
+      // Never join different signals or read an old peak against a different axis. A missing
+      // input on the same scale leaves a gap in its trace, not a zero or a repeated reading.
+      if (old.output != c.output || old.displayMaps != c.displayMaps || old.lowLatency != c.lowLatency ||
+          (hadInput && p.hasInput && (old.input != c.input || old.inputComposed != c.inputComposed)) ||
+          (!c.output.Hdr() && (hadInput && old.input.Hdr()) != (p.hasInput && c.input.Hdr())))
+        m_history.Clear();
+      else
+        replace = c.serial != 0 && c.serial == old.serial;
     }
-    m_history.Add(point);
+    HistoryPoint point;
+    point.outPeak = static_cast<float>(m_outStats.peakNits);
+    point.outAverage = static_cast<float>(m_outStats.averageNits);
+    if (p.hasInput && m_inStats.valid)
+    {
+      point.inPeak = static_cast<float>(m_inStats.peakNits);
+      point.inAverage = static_cast<float>(m_inStats.averageNits);
+    }
+    if (std::isfinite(c.seconds) && c.seconds >= 0.0)
+      point.second = std::floor(c.seconds);
+    m_history.Add(point, replace);
   }
 
-  void Draw(const std::pair<Pass, Context>& item)
+  void Draw(const std::pair<Pass, Context>& item, uint64_t epoch)
   {
     const Pass& p = item.first;
     const Context& c = item.second;
@@ -214,15 +256,14 @@ private:
     s.dolbyVisionMapped = c.dolbyVisionMapped;
     s.inputComposed = p.hasInput && c.inputComposed;
     s.limitNits = c.limitNits;
-    s.outStats = StatsOf(p.outputCounts.data(), c.output);
-    if (p.hasInput)
-      s.inStats = StatsOf(p.inputCounts.data(), c.input);
+    s.outStats = m_outStats;
+    s.inStats = m_inStats;
     // (a comparison drawn aside counts only where it came back with the pass)
     s.compare = c.compare == Compare::MEASURED && !p.hasCompare ? Compare::NONE : c.compare;
     if (s.compare == Compare::MEASURED)
     {
       s.compareSignal = c.compareSignal;
-      s.compareStats = StatsOf(p.compareCounts.data(), c.compareSignal);
+      s.compareStats = m_compareStats;
       s.compareSceneKept = c.compareSceneKept;
     }
     s.mode = m_mode;
@@ -262,6 +303,8 @@ private:
     s.profile = c.profile;
     s.profileSettings = c.profileSettings;
     std::unique_lock lock(m_mutex);
+    if (m_stop || epoch != m_epoch)
+      return;
     s.late = m_late;
     s.generation = m_shown.generation + 1;
     m_shown = std::move(s);
@@ -272,9 +315,11 @@ private:
   std::thread m_thread;
   bool m_stop = false;
   bool m_redraw = false;
+  uint64_t m_epoch = 0; //!< Protected by m_mutex, independent of display notifications.
   bool m_late = false; //!< Late()
   std::unique_ptr<std::pair<Pass, Context>> m_queue;
   std::unique_ptr<std::pair<Pass, Context>> m_last; //!< (the drawing thread's own)
+  Stats m_outStats, m_inStats, m_compareStats; //!< only the worker reads these, with m_last
   History m_history;
   Shown m_shown;
 };
@@ -313,6 +358,29 @@ struct Service
   //! its own notice of the periods whose GPU time was lost (CGpuDisjoint, of the window system)
   KODI::WINDOWING::GBM::CGpuDisjoint::Reader disjoint;
 #endif
+
+  void Unavailable(State state, const std::string& reason)
+  {
+    // Fences can still return. Keep collecting their costs, but no picture
+    // from before this transition can supply a matching context.
+    contexts.clear();
+    drawer.Say(state, reason);
+  }
+
+  // A seek can leave the last picture on screen until a new frame is ready. Clear the
+  // counters before collecting, then wait for a picture actually added after the flush.
+  unsigned int videoNumber = 0;
+  uint64_t discardedThrough = 0;
+  bool Current(unsigned int video, uint64_t serial, uint64_t boundary)
+  {
+    if (video != videoNumber || boundary != discardedThrough)
+    {
+      videoNumber = video;
+      discardedThrough = boundary;
+      Unavailable(State::WAITING, "");
+    }
+    return serial > boundary;
+  }
 
   ~Service()
   {
@@ -358,11 +426,11 @@ bool Decide(Service& s)
     s.failed = true;
     s.why = "a compute shader did not link";
     CLog::Log(LOGWARNING, "Hades: the video analyser cannot measure on this GPU: {}", s.why);
-    s.drawer.Say(State::NO_COMPUTE, s.why);
+    s.Unavailable(State::NO_COMPUTE, s.why);
     return false;
   }
   if (skip == Cadence::Skip::STOPPED)
-    s.drawer.Say(State::STOPPED, "");
+    s.Unavailable(State::STOPPED, "");
   // frames late for more than a second: the dialog says that what it shows is from before them
   if (s.cadence.Late(now) != s.saidLate)
   {
@@ -495,7 +563,7 @@ bool Take(Shown& shown, uint64_t generation)
   return Get().drawer.Take(shown, generation);
 }
 
-void TapOutput(CBaseRenderer& renderer)
+void TapOutput(CBaseRenderer& renderer, uint64_t serial, uint64_t boundary, double seconds)
 {
   Service& s = Get();
   if (!s.open)
@@ -520,7 +588,7 @@ void TapOutput(CBaseRenderer& renderer)
       s.failed = true;
       s.engine.reset();
       CLog::Log(LOGWARNING, "Hades: the video analyser cannot measure on this GPU: {}", s.why);
-      s.drawer.Say(State::NO_COMPUTE, s.why);
+      s.Unavailable(State::NO_COMPUTE, s.why);
       return;
     }
     CLog::Log(LOGINFO, "Hades: the video analyser measures with OpenGL ES 3.1 compute ({}timed)",
@@ -545,6 +613,15 @@ void TapOutput(CBaseRenderer& renderer)
     if (lost)
       s.engine->TimesLost();
   }
+#ifdef HAVE_DVBRIDGE
+  const unsigned int video = DVBRIDGE::VideoNumber();
+#else
+  const unsigned int video = 0;
+#endif
+  const bool ownPlane = renderer.VideoBypassesFramebuffer();
+  const bool current = !ownPlane && s.Current(video, serial, boundary);
+  if (ownPlane)
+    s.Unavailable(State::OWN_PLANE, "");
   // the passes back (never waited for)
   Pass pass;
   while (s.engine->Collect(pass))
@@ -565,11 +642,10 @@ void TapOutput(CBaseRenderer& renderer)
     s.drawer.Post(std::move(item));
     pass = Pass{};
   }
-  if (renderer.VideoBypassesFramebuffer())
+  if (!current)
   {
     s.engine->Abandon();
     EndFrame(s);
-    s.drawer.Say(State::OWN_PLANE, "");
     return;
   }
   if (!Decide(s))
@@ -594,6 +670,8 @@ void TapOutput(CBaseRenderer& renderer)
     return;
   }
   Context c;
+  c.serial = serial;
+  c.seconds = seconds;
   c.output = OutputSignal(*ws, c.limitNits);
   c.displayMaps = ws->HasCaptureFramebuffer();
   const int density = std::min(s.cadence.Density(), MaxDensityFor(x1 - x0));
@@ -657,7 +735,7 @@ void TapOutput(CBaseRenderer& renderer)
     player->GetVideoStreamInfo(CURRENT_STREAM, info);
     c.dolbyVisionMapped = info.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION && !s.inputMeasured;
   }
-  if (const auto decision = KODI::SETTINGS::PROFILES::DecisionOf(DVBRIDGE::VideoNumber()))
+  if (const auto decision = KODI::SETTINGS::PROFILES::DecisionOf(video))
   {
     c.profilesOn = decision->on;
     if (decision->profile >= 0)

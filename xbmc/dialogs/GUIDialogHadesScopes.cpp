@@ -58,6 +58,29 @@ std::string Nits(double nits)
   return nits < 10.0 ? StringUtils::Format("{:.1f}", nits) : StringUtils::Format("{:.0f}", nits);
 }
 
+//! Shown separately so frequent changes do not push clipping or the profile below the text box.
+std::string Percentiles(const Shown& shown)
+{
+  if (shown.state != State::MEASURED || !shown.outStats.valid)
+    return {};
+  std::string line = "MaxRGB  P95 / P99";
+  const auto append = [&](const std::string& side, const Signal& signal, const Stats& st)
+  {
+    const bool hdr = signal.Hdr();
+    line += StringUtils::Format("  ·  [B]{}[/B]  {} / {} {}",
+                                side, hdr ? Nits(st.p95) : StringUtils::Format("{:.1f}", st.p95),
+                                hdr ? Nits(st.p99) : StringUtils::Format("{:.1f}", st.p99),
+                                hdr ? "cd/m²" : "IRE");
+  };
+  append(Text(60761), shown.output, shown.outStats);
+  if (shown.hasInput && shown.inStats.valid)
+    append(shown.inputComposed ? CGUIUtils::GetHadesString(63250, 57840) : Text(60762),
+           shown.input, shown.inStats);
+  if (shown.compare == Compare::MEASURED && shown.compareStats.valid)
+    append(CGUIUtils::GetHadesString(63251, 57841), shown.compareSignal, shown.compareStats);
+  return line;
+}
+
 std::string SignalName(const Signal& s)
 {
   const char* transfer = s.transfer == Transfer::PQ ? "PQ" : s.transfer == Transfer::HLG ? "HLG" : "SDR";
@@ -141,28 +164,114 @@ bool CGUIDialogHadesScopes::Allowed()
   return gui && gui->GetWindowManager().GetActiveWindow() == WINDOW_FULLSCREEN_VIDEO;
 }
 
-void CGUIDialogHadesScopes::Cycle()
+CGUIDialogHadesScopes* CGUIDialogHadesScopes::Current()
 {
   auto* gui = CServiceBroker::GetGUI();
-  auto* dialog = gui ? gui->GetWindowManager().GetWindow<CGUIDialogHadesScopes>(
-                           WINDOW_DIALOG_HADES_SCOPES)
-                     : nullptr;
+  return gui ? gui->GetWindowManager().GetWindow<CGUIDialogHadesScopes>(WINDOW_DIALOG_HADES_SCOPES)
+             : nullptr;
+}
+
+WaveMode CGUIDialogHadesScopes::Waveform(View view)
+{
+  return view == View::RGB      ? WaveMode::RGB
+         : view == View::PARADE ? WaveMode::PARADE
+                                : WaveMode::LUMA;
+}
+
+void CGUIDialogHadesScopes::SetMeasurement(const char* value)
+{
+  if (m_measurement == value)
+    return;
+
+  m_measurement = value;
+  SetProperty("hades.scopes.measurement", m_measurement);
+}
+
+void CGUIDialogHadesScopes::SetWaveformTitle(WaveMode mode)
+{
+  SetProperty("hades.scopes.waveform", Text(mode == WaveMode::RGB      ? 60756
+                                            : mode == WaveMode::PARADE ? 60757
+                                                                       : 60755));
+}
+
+void CGUIDialogHadesScopes::SetWaveform(WaveMode mode, bool opening)
+{
+  // The worker survives a reopen during the close animation. Open alone
+  // cannot change its mode in that case.
+  if (HADES_SCOPES::Mode() != mode)
+  {
+    HADES_SCOPES::SetMode(mode);
+    if (m_hasWaveform)
+      SetMeasurement("waiting");
+    else if (!opening)
+      SetWaveformTitle(mode);
+  }
+  else if (!opening)
+    return;
+
+  SetProperty("hades.scopes.mode", mode == WaveMode::RGB      ? "rgb"
+                                   : mode == WaveMode::PARADE ? "parade"
+                                                              : "luma");
+}
+
+void CGUIDialogHadesScopes::Select(View view)
+{
+  auto* dialog = Current();
+  if (!dialog || !Allowed())
+    return;
+
+  if (!dialog->IsDialogRunning() || dialog->m_closing)
+  {
+    dialog->m_initialView = view;
+    dialog->Open();
+    dialog->m_initialView = View::LUMA;
+  }
+  else if (view != View::KEEP)
+    dialog->SetWaveform(Waveform(view), false);
+}
+
+bool CGUIDialogHadesScopes::Dismiss(bool fromBack)
+{
+  auto* dialog = Current();
+  if (!dialog || !dialog->IsDialogRunning())
+    return false;
+
+  if (fromBack)
+  {
+    const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+    if (!player || player->IsInMenu() ||
+        CServiceBroker::GetGUI()->GetWindowManager().HasModalDialog(false))
+      return false;
+  }
+
+  if (!dialog->m_closing)
+    dialog->Close();
+  return true;
+}
+
+void CGUIDialogHadesScopes::Cycle()
+{
+  auto* dialog = Current();
   if (!dialog)
     return;
   if (!dialog->IsDialogRunning() || dialog->m_closing)
   {
-    // (with the setting off, nothing: the key does what it did before)
     if (Allowed())
       dialog->Open();
+    return;
+  }
+  if (!Allowed())
+  {
+    dialog->Close();
     return;
   }
   switch (HADES_SCOPES::Mode())
   {
     case WaveMode::LUMA:
-      HADES_SCOPES::SetMode(WaveMode::RGB);
+      dialog->SetWaveform(WaveMode::RGB, false);
       break;
     case WaveMode::RGB:
-      HADES_SCOPES::SetMode(WaveMode::PARADE);
+      dialog->SetWaveform(WaveMode::PARADE, false);
       break;
     default:
       dialog->Close();
@@ -192,6 +301,14 @@ bool CGUIDialogHadesScopes::LoadXML(const std::string& strPath, const std::strin
 
 void CGUIDialogHadesScopes::OnInitWindow()
 {
+  const WaveMode mode = Waveform(m_initialView);
+  m_initialView = View::LUMA;
+  if (!m_windowLoaded || !Allowed())
+  {
+    Close(true);
+    return;
+  }
+
   m_generation = 0;
   m_changed = true;
   // the words that do not change, and those of a dialog that has measured nothing yet
@@ -204,14 +321,18 @@ void CGUIDialogHadesScopes::OnInitWindow()
   SetProperty("hades.scopes.history",
               StringUtils::Format(Text(60760), Colour(DRAW::LUMA), Colour(DRAW::AVERAGE),
                                   Colour(DRAW::IN_PEAK), "[/COLOR]"));
+  HADES_SCOPES::Open(mode);
+  SetWaveform(mode, true);
   Words(Shown{});
-  HADES_SCOPES::Open(WaveMode::LUMA);
   CGUIDialog::OnInitWindow();
 }
 
 void CGUIDialogHadesScopes::OnDeinitWindow(int nextWindowID)
 {
   HADES_SCOPES::Close();
+  SetProperty("hades.scopes.mode", "");
+  SetMeasurement("");
+  SetProperty("hades.scopes.percentiles", "");
   for (Graph& graph : m_graphs)
     graph.texture.reset();
   m_marks.texture.reset();
@@ -272,14 +393,35 @@ void CGUIDialogHadesScopes::Show(const Shown& shown)
 void CGUIDialogHadesScopes::Words(const Shown& shown)
 {
   const bool measured = shown.state == State::MEASURED;
+  // A drawing already in flight can still show the previous waveform.
+  // Keep its title with the drawing and never report it as the new view.
+  m_hasWaveform = measured;
+  const WaveMode requested = HADES_SCOPES::Mode();
+  const WaveMode visible = measured ? shown.mode : requested;
+  switch (shown.state)
+  {
+    case State::MEASURED:
+      SetMeasurement(visible != requested ? "waiting" : shown.late ? "late" : "measured");
+      break;
+    case State::NO_COMPUTE:
+      SetMeasurement("no-compute");
+      break;
+    case State::OWN_PLANE:
+      SetMeasurement("separate-plane");
+      break;
+    case State::STOPPED:
+      SetMeasurement("stopped");
+      break;
+    case State::WAITING:
+      SetMeasurement("waiting");
+      break;
+  }
   // the titles of the graphs
   if (measured && shown.hasInput)
     SetProperty("hades.scopes.histogram", Text(60754));
   else
     SetProperty("hades.scopes.histogram", Text(shown.output.Hdr() ? 60752 : 60753));
-  SetProperty("hades.scopes.waveform", Text(shown.mode == WaveMode::RGB      ? 60756
-                                            : shown.mode == WaveMode::PARADE ? 60757
-                                                                             : 60755));
+  SetWaveformTitle(visible);
   // the numbers: the output, the input, the display, the clipping; the profile on a line of its own
   std::string numbers;
   std::string status;
@@ -340,6 +482,7 @@ void CGUIDialogHadesScopes::Words(const Shown& shown)
       break;
     }
   }
+  SetProperty("hades.scopes.percentiles", Percentiles(shown));
   SetProperty("hades.scopes.numbers", numbers);
   SetProperty("hades.scopes.status", status);
   SetProperty("hades.scopes.profile", profile);
