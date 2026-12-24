@@ -1231,6 +1231,9 @@ void CActiveAESink::OpenSink()
   m_reopening = true;
   CloseSink();
   m_reopening = false;
+  // Hades: (an output opened anew holds nothing: also where it went without CloseSink(), after an
+  // error)
+  m_sound.Closed();
 
   // get the display name of the device
   GetDeviceFriendlyName(dev.name);
@@ -1359,8 +1362,17 @@ void CActiveAESink::CloseSink(const bool drain)
   if (!m_sink)
     return;
 
-  if (drain)
+  // Hades: played out only where it may hold a sound; the silence that the sink writes itself is
+  // let go of at once (CSinkSound)
+  if (drain && m_sound.Holds(std::chrono::steady_clock::now()))
     m_sink->Drain();
+  else if (drain)
+    CLog::LogF(
+        LOGINFO,
+        "the output held only the silence that it is fed while nothing plays: closed without "
+        "playing that out (it holds up to {:.0f} ms)",
+        m_sink->GetCacheTotal() * 1000.0);
+  m_sound.Closed();
 
   m_sink->Deinitialize();
   m_sink.reset();
@@ -1484,6 +1496,10 @@ unsigned int CActiveAESink::OutputSamples(CSampleBuffer* samples)
         m_sink->AddPause(samples->pkt->pause_burst_ms);
         m_sink->GetDelay(status);
         m_stats->UpdateSinkDelay(status, samples->pool ? 1 : 0);
+        // Hades: (as below: what the engine sent is played out when the output is closed)
+        if (samples != &m_sampleOfSilence && m_sinkFormat.m_sampleRate > 0)
+          m_sound.Wrote(std::chrono::steady_clock::now(), status.delay,
+                        static_cast<double>(m_sinkFormat.m_frames) / m_sinkFormat.m_sampleRate);
         return status.delay * 1000;
       }
     }
@@ -1542,6 +1558,12 @@ unsigned int CActiveAESink::OutputSamples(CSampleBuffer* samples)
       m_sink->GetDelay(status);
     m_stats->UpdateSinkDelay(status, samples->pool ? 1 : 0);
   }
+
+  // Hades: a sound (anything but the sink's own silence) went to the device: the output is played
+  // out when it is closed, until that has been heard (CSinkSound)
+  if (samples != &m_sampleOfSilence && m_sinkFormat.m_sampleRate > 0)
+    m_sound.Wrote(std::chrono::steady_clock::now(), status.delay,
+                  static_cast<double>(m_sinkFormat.m_frames) / m_sinkFormat.m_sampleRate);
 
   return status.delay * 1000;
 }
