@@ -3060,6 +3060,8 @@ std::atomic<int> g_dvOutputChoice{static_cast<int>(DVBRIDGE::OutputChoice::AUTOM
 std::atomic<int> g_dvDecoderShortfall{static_cast<int>(DVBRIDGE::DecoderShortfall::NONE)};
 // ... and the profile and base layer compatibility of its video stream (DVBRIDGE::VideoStreamOpened())
 std::atomic<int> g_dvStreamProfile{0};
+// Hades: the video stream of the video that plays is 3D (DVBRIDGE::StreamIs3D())
+std::atomic<bool> g_dvStreamStereo{false};
 std::atomic<int> g_dvStreamCompatibility{0};
 // ... and what its Dolby Vision is made from where it is not its own: 1 its HDR10+ metadata
 // (CDVDStreamInfo::doviFromHdr10Plus), 2 the picture, measured (CDVDStreamInfo::doviMeasured)
@@ -3284,6 +3286,7 @@ void DVBRIDGE::NewVideo()
   g_dvStreamDual = false;
   g_dvStreamHdr10PlusWins = false;
   g_dvStreamOrigin = 0;
+  g_dvStreamStereo = false;
   {
     std::unique_lock lock(g_dvStreamLabelsLock);
     g_dvStreamHdr = KODI::GUILIB::GUIINFO::COREELEC::StreamHdr::NOT_KNOWN;
@@ -3449,6 +3452,8 @@ bool DVBRIDGE::StreamOutputMayBeHlg()
 void DVBRIDGE::VideoStreamOpened(const CDVDStreamInfo& stream)
 {
   g_dvStreamProfile = static_cast<int>(stream.dovi.dv_profile);
+  // Hades: 3D, which native output never carries (StreamIs3D())
+  g_dvStreamStereo = KODI::UTILS::STEREO3D::IsStereo(stream.stereo_mode);
   g_dvStreamCompatibility = static_cast<int>(stream.dovi.dv_bl_signal_compatibility_id);
   g_dvStreamOrigin = stream.doviFromHlg         ? 3
                      : stream.doviMeasured      ? 2
@@ -3616,9 +3621,13 @@ bool DVBRIDGE::OutputChoiceAvailable(OutputChoice choice)
   // metadata, or converted from HLG) where native output can be had; as Kodi plays it, where that
   // is not what the settings give anyway: where native output can be had (without it, Kodi's own
   // output is what AUTOMATIC gives)
+  // (Hades: a 3D video has no choice of native Dolby Vision, nor of "as Kodi plays it" that would
+  // be the same as the settings' then: StreamIs3D())
   if (source == ChoiceSource::HDR10 || source == ChoiceSource::HDR10PLUS ||
       source == ChoiceSource::HLG)
-    return choice == OutputChoice::AUTOMATIC || NativeOutputAvailable();
+    return choice == OutputChoice::AUTOMATIC || (!StreamIs3D() && NativeOutputAvailable());
+  if (StreamIs3D() && (NativeChoice(choice) || choice == OutputChoice::HDR10PLUS))
+    return false;
   // Hades: measured in place of the stream's own metadata: where its Dolby Vision is its own (not
   // made from HDR10+ nor measured already), and native output can be had (what it is sent with)
   if (choice == OutputChoice::MEASURED)
@@ -3642,6 +3651,11 @@ bool DVBRIDGE::OutputChoiceAvailable(OutputChoice choice)
            RebuiltHdr10PlusOffered(window->SupportsDVConversion(), window->HDR10PlusSendable(),
                                    ConversionMappedBySettings());
   return window && window->SupportsDVConversion();
+}
+
+bool DVBRIDGE::StreamIs3D()
+{
+  return g_dvStreamStereo;
 }
 
 bool DVBRIDGE::NativeOutputAvailable()
@@ -10052,6 +10066,10 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     reason = "hlgbase";
   if (!native && reason.empty() && m_dvViewKeepsOrdinary)
     reason = "view";
+  // Hades: a 3D video never goes out as native Dolby Vision, whatever the display takes: that is
+  // the reason, but where Dolby Vision is turned off in the settings (StreamIs3D())
+  if (!native && reason != "settings" && DVBRIDGE::StreamIs3D() && g_dvStreamProfile != 0)
+    reason = "stereo";
   // Hades: Dolby Vision for the menus (CDVMenus): this video took the output from them (dv), they were in
   // Dolby Vision before it and it goes out in its own format (own), or they were not (sdr); nothing while
   // the setting is off
@@ -13555,7 +13573,10 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     }
     else
       m_speakersUnknownSince = {};
-    info["hades.sum.abadge"] = AudioBadge(audio.codecName, bed, audio.channels);
+    // (Hades: Atmos passed through to the receiver, which renders its objects, or decoded here,
+    // which leaves them out: AudioBadge())
+    info["hades.sum.abadge"] =
+        AudioBadge(audio.codecName, bed, audio.channels, info["hades.audio.path"] == "pcm");
 #ifdef HAVE_DVBRIDGE
     // Hades: the upscaler of the videos of this one's kind, a setting for all of them, and which
     // kind (the button of the Video page and OK on its tab: PlayerControl(HadesUpscaler))
