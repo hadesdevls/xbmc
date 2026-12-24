@@ -1736,6 +1736,12 @@ msgctxt "#31787"
 msgid "BT.2390 (ITU-R)"
 msgstr ""
 
+#: /xml/Variables.xml
+#. Fidelity step-down row of the overview of the player information, after the level of the frames without GUI elements: the level that the frames with GUI elements over the picture are drawn at where they cannot keep up at that one (shown while GUI elements are over the picture), as in "level 0 · 2 with GUI"
+msgctxt "#31788"
+msgid "with GUI"
+msgstr ""
+
 #: /xml/DialogPlayerProcessInfo.xml
 #. Name of the overview page of the player information
 msgctxt "#31800"
