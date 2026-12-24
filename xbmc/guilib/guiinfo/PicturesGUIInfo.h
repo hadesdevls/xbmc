@@ -9,6 +9,7 @@
 #pragma once
 
 #include "guilib/guiinfo/GUIInfoProvider.h"
+#include "guilib/guiinfo/GUIInfoValue.h"
 
 #include <memory>
 
@@ -40,10 +41,17 @@ public:
                const CGUIInfo& info) const override;
 
   void SetCurrentSlide(CFileItem* item);
-  const CFileItem* GetCurrentSlide() const;
+  /*!
+   * \brief The slide shown, for any thread.
+   * \param hold where a thread other than the application's keeps the slide while it uses it (see
+   * CGUIInfoValue::Get())
+   * \return the slide, or nullptr if none is shown
+   */
+  const CFileItem* GetCurrentSlide(std::shared_ptr<const CFileItem>& hold) const;
 
 private:
-  std::unique_ptr<CFileItem> m_currentSlide;
+  //! A copy of the slide shown (Slideshow.*, read by any thread)
+  CGUIInfoValue<CFileItem> m_currentSlide;
 };
 
 } // namespace KODI::GUILIB::GUIINFO
