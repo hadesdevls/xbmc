@@ -5282,6 +5282,8 @@ void CActiveAE::PublishSoundOutputs()
     const CAEDeviceInfo& d = info->second;
     out.card = d.m_cardDevice;
     out.cardSuppliers = d.m_cardSuppliers;
+    out.usbCard = d.m_cardOnUsb;
+    out.cardName = d.m_displayName;
     if (d.m_deviceType == AE_DEVTYPE_HDMI || d.m_deviceType == AE_DEVTYPE_DP ||
         d.m_displayPcm == CAEDeviceInfo::DisplayPcm::YES)
       out.kind = SoundOutput::Kind::DISPLAY;
@@ -5340,6 +5342,15 @@ void CActiveAE::PublishSoundOutputs()
       out.keepLit = usersDevice(out.identity);
     }
     outputs.push_back(std::move(out));
+  }
+
+  // Hades: ... and which of them the sink has open, for the lip sync with the sound on another
+  // output (KODI::UTILS::ChooseLipSync())
+  if (!m_openedDriver.empty() && !m_openedDevice.empty())
+  {
+    const std::string opened = m_openedDriver + ':' + m_openedDevice;
+    for (SoundOutput& o : outputs)
+      o.open = o.device == opened;
   }
 
   if (KODI::UTILS::CSoundOutputsInUse::Set(outputs))

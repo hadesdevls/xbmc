@@ -6573,6 +6573,13 @@
           </constraints>
           <control type="edit" format="string" />
         </setting>
+        <!-- Hades: the sound delayed by the video latency that the display declares, where it plays
+             on another output (KODI::UTILS::ChooseLipSync(), CRenderManager::LipSyncMs()) -->
+        <setting id="audiooutput.hadeslipsync" type="boolean" label="63200" help="63201">
+          <level>3</level>
+          <default>false</default>
+          <control type="toggle" />
+        </setting>
         <setting id="audiooutput.config" type="integer" label="337" help="36361">
           <level>2</level>
           <default>2</default>

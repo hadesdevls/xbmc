@@ -71,6 +71,7 @@
 #include "utils/HDR10PlusVsif.h"
 #include "utils/HDRUtils.h"
 #include "utils/HadesPlayerInfo.h"
+#include "utils/LipSync.h"
 #include "utils/Map.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
@@ -346,6 +347,9 @@ bool CWinSystemGbm::InitWindowSystem()
     driven.model = EdidDisplayName(edid);
     driven.output = connector->GetName();
     UTILS::CDrivenDisplay::Set(driven);
+    // (Hades: ... and the latencies it declares, for the lip sync with the sound on another
+    // output: KODI::UTILS::ChooseLipSync())
+    UTILS::CDrivenDisplayLatency::Set(UTILS::DeclaredLatencyOfEdid(edid));
     // (Hades: ... and on which output, for the CEC adapter of that output)
     UTILS::CDrivenOutput::Set(DrivenOutputOf(m_DRM.get(), connector));
   }
@@ -3343,6 +3347,9 @@ bool CWinSystemGbm::AdoptDisplayEdid(const std::vector<uint8_t>& edid,
     driven.model = EdidDisplayName(edid);
     driven.output = connector ? connector->GetName() : std::string();
     UTILS::CDrivenDisplay::Set(driven);
+    // (Hades: ... and the latencies it declares, for the lip sync with the sound on another
+    // output: KODI::UTILS::ChooseLipSync())
+    UTILS::CDrivenDisplayLatency::Set(UTILS::DeclaredLatencyOfEdid(edid));
     // (Hades: ... and on which output, for the CEC adapter of that output)
     UTILS::CDrivenOutput::Set(DrivenOutputOf(m_DRM.get(), connector));
   }
@@ -5326,6 +5333,9 @@ void CWinSystemGbm::AdoptOutput()
     driven.model = EdidDisplayName(edid);
     driven.output = connector->GetName();
     UTILS::CDrivenDisplay::Set(driven);
+    // (Hades: ... and the latencies it declares, for the lip sync with the sound on another
+    // output: KODI::UTILS::ChooseLipSync())
+    UTILS::CDrivenDisplayLatency::Set(UTILS::DeclaredLatencyOfEdid(edid));
     // (Hades: ... and on which output, for the CEC adapter of that output)
     UTILS::CDrivenOutput::Set(DrivenOutputOf(m_DRM.get(), connector));
   }
