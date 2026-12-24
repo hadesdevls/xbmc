@@ -1271,6 +1271,26 @@ msgctxt "#66668"
 msgid "{0:d} of {1:d}"
 msgstr "{0:d} de {1:d}"
 
+msgctxt "#66669"
+msgid "Window and sound"
+msgstr "Ventana y sonido"
+
+msgctxt "#66670"
+msgid "Window"
+msgstr "Ventana"
+
+msgctxt "#66671"
+msgid "Sound"
+msgstr "Sonido"
+
+msgctxt "#66672"
+msgid "Window, no sound (passthrough)"
+msgstr "Ventana, sin sonido (passthrough)"
+
+msgctxt "#66673"
+msgid "Sound only (to keep the film smooth)"
+msgstr "Solo sonido (para no frenar la película)"
+
 msgctxt "#66674"
 msgid "There is none at this point of the disc"
 msgstr "No hay ninguno en este punto del disco"

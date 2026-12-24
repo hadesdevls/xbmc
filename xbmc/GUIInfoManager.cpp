@@ -1341,6 +1341,15 @@ constexpr std::array<InfoMap, 11> player_times = {{
 ///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_disccommentary `Player.Process(disccommentary)`\endlink
 ///     <p>
 ///   }
+///   \table_row3{   <b>`Player.Process(disccommentarystate)`</b>,
+///                  \anchor Player_Process_disccommentarystate
+///                  _string_,
+///     @return What is there now of that commentary: its window, its sound or both; empty while
+///     there is nothing of it.
+///     <p><hr>
+///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_disccommentarystate `Player.Process(disccommentarystate)`\endlink
+///     <p>
+///   }
 ///   \table_row3{   <b>`Player.Process(video.hdr.type)`</b>,
 ///                  \anchor Player_Process_video_hdr_type
 ///                  _string_,
@@ -1467,7 +1476,7 @@ constexpr std::array<InfoMap, 11> player_times = {{
 ///
 /// -----------------------------------------------------------------------------
 // clang-format off
-constexpr std::array<InfoMap, 35> player_process = {{
+constexpr std::array<InfoMap, 36> player_process = {{
     {"videodecoder",        PLAYER_PROCESS_VIDEODECODER},
     {"deintmethod",         PLAYER_PROCESS_DEINTMETHOD},
     {"pixformat",           PLAYER_PROCESS_PIXELFORMAT},
@@ -1497,6 +1506,7 @@ constexpr std::array<InfoMap, 35> player_process = {{
     {"videodvlayers",       PLAYER_PROCESS_VIDEO_DV_LAYERS},
     {"videodvoutputchoice", PLAYER_PROCESS_VIDEO_DV_OUTPUT_CHOICE},
     {"disccommentary",      PLAYER_PROCESS_DISC_COMMENTARY},
+    {"disccommentarystate", PLAYER_PROCESS_DISC_COMMENTARY_STATE},
     {"audio.bed.channels",  PLAYER_PROCESS_AUDIO_BED_CHANNELS},
     {"audio.object.count",  PLAYER_PROCESS_AUDIO_OBJECT_COUNT},
     {"audio.dialnorm",      PLAYER_PROCESS_AUDIO_DIALNORM},

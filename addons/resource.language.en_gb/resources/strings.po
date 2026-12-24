@@ -32771,6 +32771,31 @@ msgctxt "#66668"
 msgid "{0:d} of {1:d}"
 msgstr ""
 
+#. Hades: player information: what there is of the commentary of a disc
+msgctxt "#66669"
+msgid "Window and sound"
+msgstr ""
+
+#. Hades: player information: what there is of the commentary of a disc
+msgctxt "#66670"
+msgid "Window"
+msgstr ""
+
+#. Hades: player information: what there is of the commentary of a disc
+msgctxt "#66671"
+msgid "Sound"
+msgstr ""
+
+#. Hades: player information: the commentary's sound is not heard because the film's passes through to the receiver
+msgctxt "#66672"
+msgid "Window, no sound (passthrough)"
+msgstr ""
+
+#. Hades: player information: the window of the commentary was closed, as the PC could not play it and the film
+msgctxt "#66673"
+msgid "Sound only (to keep the film smooth)"
+msgstr ""
+
 #. Hades: notice: the button was pressed and there is no commentary
 msgctxt "#66674"
 msgid "There is none at this point of the disc"

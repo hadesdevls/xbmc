@@ -2974,6 +2974,19 @@
 						<param name="ruletop" value="-2"/>
 						<param name="valuemax" value="73"/>
 					</include>
+					<include content="HadesPanelRowWide">
+						<param name="name" value="$LOCALIZE[66664]"/>
+						<param name="value" value="$INFO[Player.Process(disccommentarystate)]"/>
+						<param name="visible" value="!String.IsEmpty(Player.Process(disccommentarystate))"/>
+						<param name="font" value="HadesPanel"/>
+						<param name="width" value="530"/>
+						<param name="namewidth" value="160"/>
+						<param name="valuewidth" value="370"/>
+						<param name="rowheight" value="32"/>
+						<param name="valuetop" value="-1"/>
+						<param name="ruletop" value="-2"/>
+						<param name="valuemax" value="73"/>
+					</include>
 					<include content="HadesPanelRow">
 						<param name="explained" value="true"/><param name="id" value="5668"/><param name="term" value="dialogue"/><param name="up" value="5667"/><param name="down" value="5600"/><param name="before" value="5741"/><param name="after" value="0"/>
 						<param name="name" value="$ADDON[skin.estuary 52364]"/>

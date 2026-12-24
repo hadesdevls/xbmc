@@ -76,7 +76,7 @@ std::string HadesProperty(const char* key)
 // for each of them
 static_assert(PLAYER_PROCESS_COREELEC_LAST - PLAYER_PROCESS_COREELEC_FIRST + 1 ==
               static_cast<uint32_t>(COREELEC::Label::COUNT));
-static_assert(PLAYER_PROCESS_COREELEC_FIRST > PLAYER_PROCESS_DISC_COMMENTARY &&
+static_assert(PLAYER_PROCESS_COREELEC_FIRST > PLAYER_PROCESS_DISC_COMMENTARY_STATE &&
               PLAYER_PROCESS_COREELEC_LAST < ADDON_INFOS_START);
 
 std::string Localized(uint32_t text)
@@ -93,6 +93,15 @@ std::string DiscCommentaryChoice(const CDataCacheCore::SDiscCommentary& commenta
   return commentary.offered == 1
              ? Localized(16041) // On
              : StringUtils::Format(Localized(66668), commentary.chosen, commentary.offered);
+}
+
+std::string DiscCommentaryState(const CDataCacheCore::SDiscCommentary& commentary)
+{
+  if (commentary.window)
+    return Localized(commentary.sound ? 66669 : commentary.soundPasses ? 66672 : 66670);
+  if (commentary.sound)
+    return Localized(commentary.windowFell ? 66673 : 66671);
+  return {};
 }
 
 // ... their value: from what the window system publishes of the video that plays (the properties
@@ -601,9 +610,12 @@ bool CPlayerGUIInfo::GetLabel(std::string& value,
 #endif
       return true;
 
-    // Hades: which picture-in-picture commentary of a disc is on
+    // Hades: the picture-in-picture commentary of a disc: which one is on, and what of it is there
     case PLAYER_PROCESS_DISC_COMMENTARY:
       value = DiscCommentaryChoice(CServiceBroker::GetDataCacheCore().GetDiscCommentary());
+      return true;
+    case PLAYER_PROCESS_DISC_COMMENTARY_STATE:
+      value = DiscCommentaryState(CServiceBroker::GetDataCacheCore().GetDiscCommentary());
       return true;
 
     ///////////////////////////////////////////////////////////////////////////////////////////////
