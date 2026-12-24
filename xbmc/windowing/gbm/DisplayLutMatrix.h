@@ -51,6 +51,13 @@ constexpr std::string_view MATRIX_RANGE = "# LibreELEC Hades: full range";
  */
 inline std::optional<Matrix> ParseMatrix(std::string_view text, std::string& why)
 {
+  // (nine numbers and what somebody wrote about them: all the words are kept to be counted)
+  constexpr size_t most = 64 * 1024;
+  if (text.size() > most)
+  {
+    why = "a matrix has nine numbers, and this file is far too large for that";
+    return std::nullopt;
+  }
   std::string clean;
   bool comment = false;
   for (const char c : text)
