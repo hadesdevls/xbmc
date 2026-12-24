@@ -268,6 +268,12 @@ protected:
   //! (PassthroughPause.h, FrozenFor()), for a pause that keeps its sound
   std::optional<double> ClockFrozenFor(std::chrono::steady_clock::time_point now,
                                        double clockMs) const;
+  //! Hades: at a pause that comes before any of the sound kept at the last one was written, how far
+  //! ahead of the picture that sound still is, ms: what the picture has left to m_resumePlaceMs
+  double StillAheadMs(double clockMs) const
+  {
+    return (m_resumePlaceMs - clockMs) / GetForwardClockSpeed();
+  }
   //! Hades: how fast the clock is taken to run while the output of the stream plays: at its own
   //! speed for a stream that is resampled to it. The rest play as they are, passthrough and PCM that
   //! the player's clock follows, and are measured as they always were.
@@ -441,6 +447,9 @@ protected:
     AEAudioFormat format;
   };
   std::optional<RawHold> m_rawHold;
+  //! Hades: where the picture was to be, ms, when the first of the sound kept at the last pause
+  //! plays (it resumed): what a pause that comes before any of it was written goes by
+  double m_resumePlaceMs{0};
   //! Hades: the pools of the copies that pauses kept, while any of them is in the engine or the
   //! sink: a copy is a packet of the stream (a second pause keeps it again)
   std::vector<std::unique_ptr<CActiveAEBufferPool>> m_rawCopyPools;

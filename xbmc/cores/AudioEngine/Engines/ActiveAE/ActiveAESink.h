@@ -63,6 +63,16 @@ struct SinkResumeGap
   std::chrono::steady_clock::time_point at;
 };
 
+//! Hades: a passthrough stream is paused with its sound kept (HOLD, PassthroughPause.h): the answer
+//! of the sink
+struct SinkHeldRaw
+{
+  AEDelayStatus device; //!< what the device holds (it plays out)
+  //! nothing of the stream was written since it last resumed: its first packet has not had its gap
+  //! (SinkResumeGap), and what the device holds is not its sound
+  bool gapPending{false};
+};
+
 //! Hades: a PCM stream is paused with its sound kept (HOLDPCM, PcmPause.h): the answer of the sink,
 //! followed by `frames` frames of `frameSize` bytes in the format of the sink, in their order: those
 //! that the device gave back, then what was left of a packet whose write the pause stopped
@@ -74,6 +84,7 @@ struct SinkHeldPcm
   unsigned int frameSize{0};
   unsigned int tookBack{0}; //!< the frames that the device gave back, its own silence among them
   bool canTakeBack{false}; //!< whether it can give back (IAESink::TakeBack()); else it plays out
+  bool gapPending{false}; //!< as SinkHeldRaw::gapPending
 };
 
 class CSinkControlProtocol : public Protocol
@@ -98,7 +109,7 @@ public:
     SETNOISETYPE,
     //! Hades: a passthrough stream is paused with its sound kept (CActiveAE::HoldRawStream()):
     //! the packets not written go back unwritten (RETURNUNWRITTEN), in order; the answer is what
-    //! the device holds (AEDelayStatus), and the silence of the pause goes out as pause bursts
+    //! the device holds (SinkHeldRaw), and the silence of the pause goes out as pause bursts
     HOLD,
     //! Hades: it resumes: a pause goes before the next packet written (SinkResumeGap)
     RESUMEGAP,

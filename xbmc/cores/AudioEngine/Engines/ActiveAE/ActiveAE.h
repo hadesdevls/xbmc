@@ -536,7 +536,7 @@ protected:
   void DropRawHold(CActiveAEStream* stream, const char* why);
   //! Hades: the sink gives back the packets it has not written (HOLD), in order, and says what the
   //! device holds; false when it did not
-  bool SinkHold(AEDelayStatus& device, std::deque<CSampleBuffer*>& unwritten);
+  bool SinkHold(SinkHeldRaw& held, std::deque<CSampleBuffer*>& unwritten);
   //! Hades: pauses a PCM stream of the video player keeping its sound, also what the output had not
   //! played (PcmPause.h); false when it does not apply, and nothing was done: the engine is flushed
   //! as before

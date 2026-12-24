@@ -430,6 +430,8 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
         // (PassthroughPause.h).
         case CSinkControlProtocol::HOLD:
         {
+          SinkHeldRaw held;
+          held.gapPending = m_resumeGap.has_value();
           m_resumeGap.reset();
           ReturnBuffers(true);
           if (!m_sink || m_requestedFormat.m_dataFormat != AE_FMT_RAW || !m_needIecPack)
@@ -437,10 +439,9 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
             msg->Reply(CSinkControlProtocol::ERR);
             return;
           }
-          AEDelayStatus status;
-          m_sink->GetDelay(status);
+          m_sink->GetDelay(held.device);
           m_extHeldPause = true;
-          msg->Reply(CSinkControlProtocol::ACC, &status, sizeof(status));
+          msg->Reply(CSinkControlProtocol::ACC, &held, sizeof(held));
           return;
         }
 
@@ -705,6 +706,13 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
             if (m_extError)
             {
               RetryPendingSample();
+              return;
+            }
+            // (the pause comes before all of the silence went out: this packet did not have it, and
+            // goes back unwritten)
+            if (m_holdWanted && m_requestedFormat.m_dataFormat != AE_FMT_RAW)
+            {
+              msg->Reply(CSinkDataProtocol::RETURNUNWRITTEN, &samples, sizeof(CSampleBuffer*));
               return;
             }
             m_resumeGap.reset();
@@ -1548,7 +1556,8 @@ void CActiveAESink::RetryPendingSample()
     NoOutputForSample();
     return;
   }
-  m_resumeGap.reset();
+  if (!m_holdWanted || m_requestedFormat.m_dataFormat == AE_FMT_RAW)
+    m_resumeGap.reset();
   m_state = S_TOP_CONFIGURED_PLAY;
   m_extTimeout = 0ms;
   m_bStateMachineSelfTrigger = true;
@@ -1985,6 +1994,8 @@ void CActiveAESink::LetHeldPcmGo()
 // is held under that until the stream streams again (HeldSilenceWait()).
 void CActiveAESink::HoldPcm(Message* msg)
 {
+  SinkHeldPcm held;
+  held.gapPending = m_resumeGap.has_value();
   m_resumeGap.reset();
   m_holdWanted = false;
   m_orderWake.Reset();
@@ -1997,7 +2008,6 @@ void CActiveAESink::HoldPcm(Message* msg)
     return;
   }
 
-  SinkHeldPcm held;
   held.frameSize = m_sinkFormat.m_frameSize;
   held.canTakeBack = m_canTakeBack;
   AEDelayStatus status;
