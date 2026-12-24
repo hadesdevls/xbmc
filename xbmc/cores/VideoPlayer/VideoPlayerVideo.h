@@ -149,6 +149,11 @@ protected:
   //! Hades: the size of a full frame of two views was corrected (StereoEyeSize.h) and said in the
   //! log, once a stream
   bool m_fullFrameEyeSaid{false};
+  //! Hades: the crop of the file (ContainerCrop.h) was said in kodi.log, once a stream
+  bool m_cropSaid{false};
+  //! Hades: the aspect ratio of the player's information was set to that of the part shown
+  //! (ContainerCrop.h), and is set back when a picture is shown whole
+  bool m_cropAspectSet{false};
   double m_seekDropBeforePts{DVD_NOPTS_VALUE};
   int m_seekDroppedPictures{0};
 

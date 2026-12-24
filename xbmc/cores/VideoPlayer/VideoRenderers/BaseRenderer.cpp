@@ -262,6 +262,12 @@ void CBaseRenderer::CalculateFrameAspectRatio(unsigned int desired_width, unsign
 {
   m_sourceFrameRatio = (float)desired_width / desired_height;
 
+  // Hades: the display size of the part of the picture that the file says is shown
+  // (ContainerCrop.h) is the file's own: none of the corrections below for the sizes of DVD and
+  // VCD pictures, made for the whole picture
+  if (m_crop.Any())
+    return;
+
   // Check whether mplayer has decided that the size of the video file should be changed
   // This indicates either a scaling has taken place (which we didn't ask for) or it has
   // found an aspect ratio parameter from the file, and is changing the frame size based
@@ -328,6 +334,19 @@ void CBaseRenderer::ManageRenderArea()
   m_sourceRect.x2 = (float)m_sourceWidth;
   m_sourceRect.y2 = (float)m_sourceHeight;
 
+  // Hades: the part of the picture that the file says is shown (ContainerCrop.h), in 2D
+  m_cropShown = {};
+  if (m_crop.Any() && CONF_FLAGS_STEREO_MODE_MASK(m_iFlags) == 0 &&
+      KODI::CONTAINER_CROP::Leaves(m_crop, static_cast<int>(m_sourceWidth),
+                                   static_cast<int>(m_sourceHeight)))
+  {
+    m_cropShown = m_crop;
+    m_sourceRect.x1 = static_cast<float>(m_crop.left);
+    m_sourceRect.y1 = static_cast<float>(m_crop.top);
+    m_sourceRect.x2 = static_cast<float>(static_cast<int>(m_sourceWidth) - m_crop.right);
+    m_sourceRect.y2 = static_cast<float>(static_cast<int>(m_sourceHeight) - m_crop.bottom);
+  }
+
   unsigned int stereo_mode  = CONF_FLAGS_STEREO_MODE_MASK(m_iFlags);
   auto stereo_view = CServiceBroker::GetWinSystem()->GetGfxContext().GetStereoView();
 
@@ -393,6 +412,8 @@ bool CBaseRenderer::ZoomToActiveArea(unsigned int stereoMode, float inputFrameRa
   else if (zoom.width != static_cast<int>(m_sourceWidth) ||
            zoom.height != static_cast<int>(m_sourceHeight))
     off = ACTIVEAREA::OFF_SIZE;
+  else if (m_cropShown.Any())
+    off = ACTIVEAREA::OFF_CROPPED;
   else if (stereoMode != 0 || m_renderOrientation != 0)
     off = ACTIVEAREA::OFF_3D;
   else if (m_videoSettings.m_ViewMode != ViewModeNormal || display.GetZoomAmount() != 1.0f ||
@@ -597,7 +618,10 @@ void CBaseRenderer::SetViewMode(int viewMode)
       newHeight = screenHeight;
     }
     // now work out the zoom amount so that no zoom is done
-    CDisplaySettings::GetInstance().SetZoomAmount(m_sourceHeight / newHeight);
+    // (Hades: of the height shown, where the file shows a part of the picture, ContainerCrop.h)
+    const float shownHeight{static_cast<float>(
+        KODI::CONTAINER_CROP::ShownHeight(m_crop, static_cast<int>(m_sourceHeight)))};
+    CDisplaySettings::GetInstance().SetZoomAmount(shownHeight / newHeight);
   }
   else if (m_videoSettings.m_ViewMode == ViewModeCustom)
   {

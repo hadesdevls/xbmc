@@ -425,6 +425,14 @@ void CRenderer::GetRenderState(COverlay* o, SRenderState& state) const
       float scale_x = m_rd.Width() / m_rs.Width();
       float scale_y = m_rd.Height() / m_rs.Height();
 
+      // Hades: placed in the whole coded picture, of which the renderer draws the part that the
+      // file says is shown (SetContainerCrop())
+      if (o->m_pos == COverlay::POSITION_ABSOLUTE)
+      {
+        state.x -= static_cast<float>(m_crop.left);
+        state.y -= static_cast<float>(m_crop.top);
+      }
+
       state.x *= scale_x;
       state.y *= scale_y;
       state.width *= scale_x;

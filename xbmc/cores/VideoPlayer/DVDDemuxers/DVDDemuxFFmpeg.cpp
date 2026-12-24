@@ -4480,9 +4480,31 @@ CDemuxStream* CDVDDemuxFFmpeg::AddStream(int streamIdx)
 
         st->iWidth = pStream->codecpar->width;
         st->iHeight = pStream->codecpar->height;
+        // Hades: the part of the picture that the file says is shown (ContainerCrop.h: Matroska's
+        // PixelCrop), and the display aspect ratio of that part
+        if (const AVPacketSideData* cropping{av_packet_side_data_get(
+                pStream->codecpar->coded_side_data, pStream->codecpar->nb_coded_side_data,
+                AV_PKT_DATA_FRAME_CROPPING)})
+        {
+          st->crop = KODI::CONTAINER_CROP::FromSideData(cropping->data, cropping->size, st->iWidth,
+                                                        st->iHeight);
+          CLog::Log(LOGINFO,
+                    "CDVDDemuxFFmpeg::AddStream - stream {}: the file shows a part of the "
+                    "picture: {}",
+                    pStream->index,
+                    st->crop.Any()
+                        ? fmt::format("{}x{} of {}x{} (left {}, top {}, right {}, bottom {})",
+                                      KODI::CONTAINER_CROP::ShownWidth(st->crop, st->iWidth),
+                                      KODI::CONTAINER_CROP::ShownHeight(st->crop, st->iHeight),
+                                      st->iWidth, st->iHeight, st->crop.left, st->crop.top,
+                                      st->crop.right, st->crop.bottom)
+                        : std::string("not taken: it leaves no picture of the stream's size"));
+        }
         st->fAspect = SelectAspect(pStream, st->bForcedAspect);
         if (pStream->codecpar->height)
-          st->fAspect *= (double)pStream->codecpar->width / pStream->codecpar->height;
+          st->fAspect *=
+              static_cast<double>(KODI::CONTAINER_CROP::ShownWidth(st->crop, st->iWidth)) /
+              KODI::CONTAINER_CROP::ShownHeight(st->crop, st->iHeight);
         st->iOrientation = 0;
         st->iBitsPerPixel = pStream->codecpar->bits_per_coded_sample;
 
