@@ -9204,6 +9204,10 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
       // Hades: HDR over the tunnel: does it keep up (CHdr10TunnelGuard)
       if (m_outputHandover.HeldHdr10Tunnel())
         Hdr10TunnelGuardFrame(ms, false);
+      // Hades: ... and the GPU time of the frames without GUI elements, for the misses that a GPU at
+      // the edge of its time makes all along (CDVAhead::SustainedRuns())
+      if (!gui)
+        m_dvAhead.TimedWithoutGui(ms, period);
       const auto change = m_dvAhead.Measured(ms, period);
       if (change != CDVAhead::Change::NONE && m_dvAheadModeRead &&
           m_dvAheadMode == CDVAhead::Mode::NEEDED)
@@ -9786,6 +9790,16 @@ void CWinSystemGbmGLESContext::DVAheadWaited(bool late, double periodMs)
               "presenting them a frame ahead is now called for",
               m_dvAhead.QuickMissedBefore(), m_dvAhead.QuickMissedLast(), CDVAhead::QUICK_WINDOW,
               m_dvAhead.Average(), periodMs);
+  else if (m_dvAhead.SustainedRuns())
+    CLog::Log(LOGINFO,
+              "DVBridge: frames presented the way that waits missed their refresh all along, each time "
+              "with a frame that took more GPU time than a refresh period ({} of the last {} runs of {} "
+              "frames without GUI elements, {} frames late in them; GPU {:.1f} ms on average, of the "
+              "{:.1f} ms of a refresh): a GPU at the edge of its time (a laptop's power limit, say). "
+              "Presenting them a frame ahead is now called for: a frame has up to two refresh periods, "
+              "and the GUI over the video comes a refresh later (the sound is kept in step)",
+              m_dvAhead.SustainedCalledHits(), CDVAhead::SUSTAIN_RUNS, CDVAhead::MISS_WINDOW,
+              m_dvAhead.SustainedCalledLate(), m_dvAhead.Average(), periodMs);
   else
     CLog::Log(LOGINFO,
               "DVBridge: frames presented the way that waits missed their refresh again and again "
