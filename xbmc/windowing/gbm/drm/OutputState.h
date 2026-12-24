@@ -267,7 +267,7 @@ struct Identity
 };
 
 /*!
- * rief The connector and the CRTC must be those captured, by their ids (an output that was
+ * \brief The connector and the CRTC must be those captured, by their ids (an output that was
  *        unplugged and found again is the same output; another display is not), and the plane the
  *        GUI plane or the video plane, whichever has the id that was captured: Kodi may change which
  *        of them it uses for the output (the one plane of a driver that has no other), and the

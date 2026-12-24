@@ -349,7 +349,7 @@ protected:
   //! (CHDRSignal::Settle()): a commit that the driver refused left the output as it was. From the
   //! thread that draws.
   void SettleHDR();
-  //! rief Hades: what the output signals as its transfer function, as the driver holds it: the
+  //! \brief Hades: what the output signals as its transfer function, as the driver holds it: the
   //! EOTF of the blob of HDR_OUTPUT_METADATA, read once for each id of the blob (CHDROutputRead),
   //! not what Kodi asked for (GetEotf()). From the thread that draws.
   CHDROutputRead::Eotf ReadOutputEotf();
