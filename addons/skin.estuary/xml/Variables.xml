@@ -987,6 +987,9 @@
 		<!-- (Hades: decoded because "Sync playback to display" is on, hades.audio.why: as in Kodi, sound
 		     that is passed through cannot follow the display's clock) -->
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),pcm) + String.IsEqual(Window(Home).Property(hades.audio.why),syncdisplay)">$LOCALIZE[31821] ($LOCALIZE[13510]: $LOCALIZE[305])</value>
+		<!-- (Hades: decoded because passthrough is off in the settings, or for this format) -->
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),pcm) + String.IsEqual(Window(Home).Property(hades.audio.why),passthroughoff)">$LOCALIZE[31821] ($LOCALIZE[32727])</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),pcm) + String.IsEqual(Window(Home).Property(hades.audio.why),codecoff)">$LOCALIZE[31821] ($LOCALIZE[32728])</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),pcm)">$LOCALIZE[31821]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),bitstream)">$VAR[HadesAudioBitstreamVar]$VAR[HadesAudioBitstreamHowVar, (,)]</value>
 		<value>$LOCALIZE[31853]</value>
@@ -1278,6 +1281,8 @@
 	</variable>
 	<variable name="HadesAudioWhyVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),syncdisplay)">$LOCALIZE[32726]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),passthroughoff)">$LOCALIZE[32727]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),codecoff)">$LOCALIZE[32728]</value>
 	</variable>
 	<variable name="HadesSumSubVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),ok)">$LOCALIZE[32710]</value>
@@ -1298,6 +1303,8 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),rate)">$LOCALIZE[32733]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),hdr)">$LOCALIZE[32734]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),sync)">$LOCALIZE[32735]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),passthrough)">$LOCALIZE[32738]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),codec)">$LOCALIZE[32739]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),system)">$LOCALIZE[32736]</value>
 	</variable>
 	<variable name="HadesOvFilmFormatVar">

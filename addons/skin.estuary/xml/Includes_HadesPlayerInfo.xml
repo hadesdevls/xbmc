@@ -49,8 +49,8 @@
 		<param name="visible">true</param>
 		<param name="font">font12</param>
 		<param name="width">530</param>
-		<param name="namewidth">200</param>
-		<param name="valuewidth">330</param>
+		<param name="namewidth">250</param>
+		<param name="valuewidth">280</param>
 		<param name="height">36</param>
 		<definition>
 			<control type="group">
@@ -96,8 +96,8 @@
 		<param name="visible">true</param>
 		<param name="font">font12</param>
 		<param name="width">530</param>
-		<param name="namewidth">200</param>
-		<param name="valuewidth">330</param>
+		<param name="namewidth">250</param>
+		<param name="valuewidth">280</param>
 		<param name="height">36</param>
 		<param name="flash"></param>
 		<definition>
@@ -180,6 +180,49 @@
 					<aligny>center</aligny>
 					<font>$PARAM[font]</font>
 					<textcolor>FFEEF2F5</textcolor>
+					<label>$PARAM[value]</label>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<bottom>0</bottom>
+					<width>$PARAM[width]</width>
+					<height>1</height>
+					<texture colordiffuse="FF1B2227">colors/white.png</texture>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<!-- A row for a value that takes more than a line: what it is, and under it its value, wrapped -->
+	<include name="HadesPanelRowText">
+		<param name="name"></param>
+		<param name="value"></param>
+		<param name="visible">true</param>
+		<param name="font">font10</param>
+		<param name="width">530</param>
+		<definition>
+			<control type="group">
+				<width>$PARAM[width]</width>
+				<height>90</height>
+				<visible>$PARAM[visible]</visible>
+				<control type="label">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[width]</width>
+					<height>30</height>
+					<aligny>center</aligny>
+					<font>font10</font>
+					<textcolor>FF8C99A5</textcolor>
+					<label>$PARAM[name]</label>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>30</top>
+					<width>$PARAM[width]</width>
+					<height>58</height>
+					<align>right</align>
+					<font>$PARAM[font]</font>
+					<textcolor>FFEEF2F5</textcolor>
+					<wrapmultiline>true</wrapmultiline>
 					<label>$PARAM[value]</label>
 				</control>
 				<control type="image">

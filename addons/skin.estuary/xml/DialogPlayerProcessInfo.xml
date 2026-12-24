@@ -15,21 +15,21 @@
 		     behind it say it in full. -->
 		<control type="group">
 			<left>60</left>
-			<top>90</top>
+			<top>70</top>
 			<width>1800</width>
-			<height>850</height>
+			<height>900</height>
 			<control type="image">
 				<left>-2</left>
 				<top>-2</top>
 				<width>1804</width>
-				<height>854</height>
+				<height>904</height>
 				<texture colordiffuse="FF2A3238">colors/white.png</texture>
 			</control>
 			<control type="image">
 				<left>0</left>
 				<top>0</top>
 				<width>1800</width>
-				<height>850</height>
+				<height>900</height>
 				<texture colordiffuse="FF0D1114">colors/white.png</texture>
 			</control>
 			<!-- the heading: a symbol and the sentence (the symbol says it as well as the colour does) -->
@@ -63,7 +63,7 @@
 			<control type="label">
 				<left>124</left>
 				<top>22</top>
-				<width>800</width>
+				<width>740</width>
 				<height>56</height>
 				<aligny>center</aligny>
 				<font>font32</font>
@@ -74,7 +74,7 @@
 			<control type="label">
 				<left>48</left>
 				<top>22</top>
-				<width>800</width>
+				<width>740</width>
 				<height>56</height>
 				<aligny>center</aligny>
 				<font>font32</font>
@@ -155,7 +155,8 @@
 						<param name="name" value="$LOCALIZE[31805]"/>
 						<param name="value" value="$VAR[HadesOvFilmFormatVar]"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
+						<param name="namewidth" value="210"/>
+						<param name="valuewidth" value="330"/>
 						<param name="height" value="44"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -163,7 +164,8 @@
 						<param name="value" value="$INFO[Window(Home).Property(hades.video.size)]$INFO[Player.Process(videoscantype)]$INFO[Player.Process(videofps), &#183; , fps]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.size))"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
+						<param name="namewidth" value="210"/>
+						<param name="valuewidth" value="330"/>
 						<param name="height" value="44"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -171,7 +173,8 @@
 						<param name="value" value="$INFO[Window(Home).Property(hades.video.area)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.area))"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
+						<param name="namewidth" value="210"/>
+						<param name="valuewidth" value="330"/>
 						<param name="height" value="44"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -180,23 +183,26 @@
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.color))"/>
 						<param name="font" value="font10"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
+						<param name="namewidth" value="210"/>
+						<param name="valuewidth" value="330"/>
 						<param name="height" value="44"/>
 					</include>
 					<include content="HadesPanelRow">
-						<param name="name" value="$LOCALIZE[32763]"/>
+						<param name="name" value="$LOCALIZE[31836]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.source),, nits]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.source))"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
+						<param name="namewidth" value="210"/>
+						<param name="valuewidth" value="330"/>
 						<param name="height" value="44"/>
 					</include>
 					<include content="HadesPanelRow">
-						<param name="name" value="$LOCALIZE[32763]"/>
+						<param name="name" value="$LOCALIZE[31833]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.src.mastering),, nits]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.src.mastering)) + String.IsEmpty(Window(Home).Property(hades.dv.source))"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
+						<param name="namewidth" value="210"/>
+						<param name="valuewidth" value="330"/>
 						<param name="height" value="44"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -204,7 +210,8 @@
 						<param name="value" value="$VAR[VideoCodecVar]$INFO[Window(Home).Property(hades.video.bitrate), &#183; , Mb/s]"/>
 						<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoCodec)"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
+						<param name="namewidth" value="210"/>
+						<param name="valuewidth" value="330"/>
 						<param name="height" value="44"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -213,7 +220,8 @@
 						<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec)"/>
 						<param name="font" value="font10"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
+						<param name="namewidth" value="210"/>
+						<param name="valuewidth" value="330"/>
 						<param name="height" value="44"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -221,7 +229,8 @@
 						<param name="value" value="$INFO[VideoPlayer.AudioLanguage]"/>
 						<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioLanguage)"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
+						<param name="namewidth" value="210"/>
+						<param name="valuewidth" value="330"/>
 						<param name="height" value="44"/>
 					</include>
 				</control>
@@ -255,7 +264,8 @@
 						<param name="value" value="$INFO[Player.Process(videodecoder)]$VAR[VideoHWDecoder, (,)]"/>
 						<param name="visible" value="!String.IsEmpty(Player.Process(videodecoder))"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
+						<param name="namewidth" value="210"/>
+						<param name="valuewidth" value="330"/>
 						<param name="height" value="44"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -263,7 +273,8 @@
 						<param name="value" value="$VAR[HadesOvDVOutVar]"/>
 						<param name="visible" value="String.IsEqual(VideoPlayer.HdrType,dolbyvision)"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
+						<param name="namewidth" value="210"/>
+						<param name="valuewidth" value="330"/>
 						<param name="height" value="44"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -274,11 +285,12 @@
 						<param name="width" value="540"/>
 					</include>
 					<include content="HadesPanelRow">
-						<param name="name" value="$LOCALIZE[32767]"/>
+						<param name="name" value="$LOCALIZE[31660]"/>
 						<param name="value" value="$VAR[HadesDVLayersShortVar]"/>
 						<param name="visible" value="[String.IsEqual(Window(Home).Property(hades.dv.state),native) | String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) | String.IsEqual(Window(Home).Property(hades.dv.state),sdr)] + !String.IsEmpty(Window(Home).Property(hades.dv.layers))"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
+						<param name="namewidth" value="210"/>
+						<param name="valuewidth" value="330"/>
 						<param name="height" value="44"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -287,7 +299,8 @@
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.sent))"/>
 						<param name="font" value="font10"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
+						<param name="namewidth" value="225"/>
+						<param name="valuewidth" value="315"/>
 						<param name="height" value="44"/>
 					</include>
 					<include content="HadesPanelRowWide">
@@ -303,7 +316,8 @@
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.gpu))"/>
 						<param name="font" value="font10"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
+						<param name="namewidth" value="210"/>
+						<param name="valuewidth" value="330"/>
 						<param name="height" value="44"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -311,7 +325,8 @@
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.shown),, $LOCALIZE[31672]]$INFO[Window(Home).Property(hades.dv.notshown), &#183; , $LOCALIZE[31673]]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.shown))"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
+						<param name="namewidth" value="210"/>
+						<param name="valuewidth" value="330"/>
 						<param name="height" value="44"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -320,14 +335,16 @@
 						<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec)"/>
 						<param name="font" value="font10"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
+						<param name="namewidth" value="210"/>
+						<param name="valuewidth" value="330"/>
 						<param name="height" value="44"/>
 					</include>
 					<include content="HadesPanelRow">
 						<param name="name" value="$LOCALIZE[31819]"/>
 						<param name="value" value="$VAR[HadesOvSubtitlesVar]"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
+						<param name="namewidth" value="210"/>
+						<param name="valuewidth" value="330"/>
 						<param name="height" value="44"/>
 					</include>
 				</control>
@@ -360,7 +377,8 @@
 						<param name="name" value="$LOCALIZE[31665]"/>
 						<param name="value" value="$VAR[HadesOvSignalVar]"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
+						<param name="namewidth" value="210"/>
+						<param name="valuewidth" value="330"/>
 						<param name="height" value="44"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -368,7 +386,8 @@
 						<param name="value" value="$VAR[HadesOvEotfVar]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.out.signal),dv) | !String.IsEmpty(Player.Process(videooutputeotf))"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
+						<param name="namewidth" value="210"/>
+						<param name="valuewidth" value="330"/>
 						<param name="height" value="44"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -376,7 +395,8 @@
 						<param name="value" value="$INFO[Window(Home).Property(hades.out.mode)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.mode))"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
+						<param name="namewidth" value="210"/>
+						<param name="valuewidth" value="330"/>
 						<param name="height" value="44"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -385,7 +405,8 @@
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.out.signal),dv) | !String.IsEmpty(Window(Home).Property(hades.out.depthkind))"/>
 						<param name="font" value="font10"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
+						<param name="namewidth" value="100"/>
+						<param name="valuewidth" value="440"/>
 						<param name="height" value="44"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -394,7 +415,8 @@
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.out.signal),dv)"/>
 						<param name="font" value="font10"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
+						<param name="namewidth" value="210"/>
+						<param name="valuewidth" value="330"/>
 						<param name="height" value="44"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -402,7 +424,8 @@
 						<param name="value" value="$VAR[HadesOutMasteringVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.cll))"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
+						<param name="namewidth" value="210"/>
+						<param name="valuewidth" value="330"/>
 						<param name="height" value="44"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -410,7 +433,8 @@
 						<param name="value" value="$VAR[HadesOutCllVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.cll))"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
+						<param name="namewidth" value="210"/>
+						<param name="valuewidth" value="330"/>
 						<param name="height" value="44"/>
 					</include>
 					<include content="HadesPanelRow">
@@ -418,17 +442,16 @@
 						<param name="value" value="$VAR[HadesOutDisplayVar]"/>
 						<param name="font" value="font10"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
+						<param name="namewidth" value="210"/>
+						<param name="valuewidth" value="330"/>
 						<param name="height" value="44"/>
 					</include>
-					<include content="HadesPanelRow">
+					<include content="HadesPanelRowWide">
 						<param name="name" value="$LOCALIZE[32776]"/>
 						<param name="value" value="$VAR[HadesDVDisplayVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.display))"/>
 						<param name="font" value="font10"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
-						<param name="height" value="44"/>
 					</include>
 					<include content="HadesPanelRow">
 						<param name="name" value="$LOCALIZE[32777]"/>
@@ -436,28 +459,29 @@
 						<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec) + !String.IsEmpty(Window(Home).Property(hades.audio.channels))"/>
 						<param name="font" value="font10"/>
 						<param name="width" value="540"/>
-						<param name="valuewidth" value="340"/>
+						<param name="namewidth" value="210"/>
+						<param name="valuewidth" value="330"/>
 						<param name="height" value="44"/>
 					</include>
 				</control>
 				<!-- the strip under the columns: how the machine is doing, and the output of this video -->
 				<control type="image">
 					<left>48</left>
-					<top>764</top>
+					<top>800</top>
 					<width>1704</width>
 					<height>1</height>
 					<texture colordiffuse="FF222A30">colors/white.png</texture>
 				</control>
 				<control type="grouplist">
 					<left>48</left>
-					<top>776</top>
+					<top>812</top>
 					<width>1050</width>
 					<height>50</height>
 					<orientation>horizontal</orientation>
-					<itemgap>34</itemgap>
+					<itemgap>30</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
 					<control type="label">
-						<width min="40" max="200">auto</width>
+						<width min="40" max="340">auto</width>
 						<height>50</height>
 						<aligny>center</aligny>
 						<font>font10</font>
@@ -466,7 +490,7 @@
 						<visible>!String.IsEmpty(Window(Home).Property(hades.sys.cpu))</visible>
 					</control>
 					<control type="label">
-						<width min="40" max="300">auto</width>
+						<width min="40" max="340">auto</width>
 						<height>50</height>
 						<aligny>center</aligny>
 						<font>font10</font>
@@ -475,7 +499,7 @@
 						<visible>!String.IsEmpty(Window(Home).Property(hades.sys.gpuread))</visible>
 					</control>
 					<control type="label">
-						<width min="40" max="300">auto</width>
+						<width min="40" max="340">auto</width>
 						<height>50</height>
 						<aligny>center</aligny>
 						<font>font10</font>
@@ -484,16 +508,16 @@
 						<visible>!String.IsEmpty(Window(Home).Property(hades.sys.memorypct))</visible>
 					</control>
 					<control type="label">
-						<width min="40" max="200">auto</width>
+						<width min="40" max="340">auto</width>
 						<height>50</height>
 						<aligny>center</aligny>
 						<font>font10</font>
 						<textcolor>FFA7B2BC</textcolor>
-						<label>$LOCALIZE[31864] $INFO[Player.CacheLevel,,%]</label>
+						<label>$LOCALIZE[32755] $INFO[Player.CacheLevel,,%]</label>
 						<visible>!String.IsEmpty(Player.CacheLevel)</visible>
 					</control>
 					<control type="label">
-						<width min="40" max="400">auto</width>
+						<width min="40" max="340">auto</width>
 						<height>50</height>
 						<aligny>center</aligny>
 						<font>font10</font>
@@ -504,7 +528,7 @@
 				</control>
 				<control type="label">
 					<left>1100</left>
-					<top>776</top>
+					<top>812</top>
 					<width>200</width>
 					<height>50</height>
 					<align>right</align>
@@ -515,7 +539,7 @@
 				</control>
 				<control type="button" id="5561">
 					<left>1328</left>
-					<top>772</top>
+					<top>808</top>
 					<width>424</width>
 					<height>56</height>
 					<font>font10</font>
@@ -586,6 +610,8 @@
 						<param name="flash" value="video.area"/>
 					</include>
 					<include content="HadesPanelRowFlash">
+						<param name="namewidth" value="120"/>
+						<param name="valuewidth" value="410"/>
 						<param name="name" value="$LOCALIZE[32761]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.video.color)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.color))"/>
@@ -625,7 +651,7 @@
 						<param name="visible" value="!String.IsEmpty(VideoPlayer.VideoBitrate)"/>
 					</include>
 					<include content="HadesPanelRowFlash">
-						<param name="name" value="$LOCALIZE[32763]"/>
+						<param name="name" value="$LOCALIZE[31833]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.src.mastering),, nits]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.src.mastering))"/>
 						<param name="flash" value="src.mastering"/>
@@ -682,10 +708,14 @@
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.connector))"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="namewidth" value="150"/>
+						<param name="valuewidth" value="380"/>
 						<param name="name" value="$LOCALIZE[31825]"/>
 						<param name="value" value="$VAR[HadesOutColorspaceVar]"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="namewidth" value="150"/>
+						<param name="valuewidth" value="380"/>
 						<param name="name" value="$LOCALIZE[31827]"/>
 						<param name="value" value="$LOCALIZE[31828]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.out.signal),dv)"/>
@@ -785,7 +815,7 @@
 				<!-- the levels that the stream carries: in the file, used by Hades, sent to the TV -->
 				<control type="label">
 					<left>48</left>
-					<top>178</top>
+					<top>172</top>
 					<width>900</width>
 					<height>40</height>
 					<aligny>center</aligny>
@@ -797,7 +827,7 @@
 					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.lvhead))</visible>
 					<control type="label">
 						<left>48</left>
-						<top>222</top>
+						<top>244</top>
 						<width>280</width>
 						<height>30</height>
 						<aligny>center</aligny>
@@ -807,7 +837,7 @@
 					</control>
 					<control type="label">
 						<left>48</left>
-						<top>252</top>
+						<top>274</top>
 						<width>280</width>
 						<height>30</height>
 						<aligny>center</aligny>
@@ -817,7 +847,7 @@
 					</control>
 					<control type="label">
 						<left>48</left>
-						<top>282</top>
+						<top>304</top>
 						<width>280</width>
 						<height>30</height>
 						<aligny>center</aligny>
@@ -827,7 +857,7 @@
 					</control>
 					<control type="label">
 						<left>340</left>
-						<top>190</top>
+						<top>214</top>
 						<width>1000</width>
 						<height>30</height>
 						<aligny>center</aligny>
@@ -837,7 +867,7 @@
 					</control>
 					<control type="label">
 						<left>340</left>
-						<top>222</top>
+						<top>244</top>
 						<width>1000</width>
 						<height>30</height>
 						<aligny>center</aligny>
@@ -847,7 +877,7 @@
 					</control>
 					<control type="label">
 						<left>340</left>
-						<top>252</top>
+						<top>274</top>
 						<width>1000</width>
 						<height>30</height>
 						<aligny>center</aligny>
@@ -857,7 +887,7 @@
 					</control>
 					<control type="label">
 						<left>340</left>
-						<top>282</top>
+						<top>304</top>
 						<width>1000</width>
 						<height>30</height>
 						<aligny>center</aligny>
@@ -867,7 +897,7 @@
 					</control>
 					<control type="label">
 						<left>1360</left>
-						<top>190</top>
+						<top>214</top>
 						<width>392</width>
 						<height>122</height>
 						<font>font10</font>
@@ -878,7 +908,7 @@
 				</control>
 				<control type="label">
 					<left>48</left>
-					<top>222</top>
+					<top>244</top>
 					<width>1000</width>
 					<height>40</height>
 					<aligny>center</aligny>
@@ -889,7 +919,7 @@
 				</control>
 				<control type="image">
 					<left>48</left>
-					<top>330</top>
+					<top>346</top>
 					<width>1704</width>
 					<height>1</height>
 					<texture colordiffuse="FF222A30">colors/white.png</texture>
@@ -897,9 +927,9 @@
 				<!-- Dolby Vision: what the video does with it -->
 				<control type="grouplist">
 					<left>48</left>
-					<top>340</top>
+					<top>356</top>
 					<width>530</width>
-					<height>420</height>
+					<height>440</height>
 					<orientation>vertical</orientation>
 					<itemgap>0</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
@@ -908,7 +938,9 @@
 						<param name="value" value="$VAR[HadesOvDVOutVar]"/>
 						<param name="visible" value="String.IsEqual(VideoPlayer.HdrType,dolbyvision)"/>
 						<param name="flash" value="dv.state"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="160"/>
+						<param name="valuewidth" value="370"/>
+						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowWide">
 						<param name="name" value="$LOCALIZE[31681]"/>
@@ -920,49 +952,62 @@
 						<param name="name" value="$LOCALIZE[31661]"/>
 						<param name="value" value="$INFO[VideoPlayer.HdrDetail,P]"/>
 						<param name="visible" value="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + !String.IsEmpty(VideoPlayer.HdrDetail)"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="160"/>
+						<param name="valuewidth" value="370"/>
+						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowFlash">
 						<param name="name" value="$LOCALIZE[31660]"/>
 						<param name="value" value="$VAR[HadesDVLayersShortVar]"/>
 						<param name="visible" value="[String.IsEqual(Window(Home).Property(hades.dv.state),native) | String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) | String.IsEqual(Window(Home).Property(hades.dv.state),sdr)] + !String.IsEmpty(Window(Home).Property(hades.dv.layers))"/>
 						<param name="flash" value="dv.layers"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="160"/>
+						<param name="valuewidth" value="370"/>
+						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRow">
 						<param name="name" value="$LOCALIZE[31835]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.fel),, (10 s)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.fel))"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="160"/>
+						<param name="valuewidth" value="370"/>
+						<param name="height" value="32"/>
+					</include>
+					<include content="HadesPanelRowWide">
+						<param name="name" value="$LOCALIZE[32816]"/>
+						<param name="value" value="$INFO[Window(Home).Property(hades.dv.compose)]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.compose))"/>
+						<param name="font" value="font10"/>
 					</include>
 					<include content="HadesPanelRow">
 						<param name="name" value="$LOCALIZE[32776]"/>
 						<param name="value" value="$VAR[HadesDVDisplayVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.display))"/>
 						<param name="font" value="font10"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="160"/>
+						<param name="valuewidth" value="370"/>
+						<param name="height" value="32"/>
 					</include>
-					<include content="HadesPanelRowFlash">
+					<include content="HadesPanelRowWide">
 						<param name="name" value="$LOCALIZE[32000]"/>
 						<param name="value" value="$VAR[HadesDVTransportVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.transport))"/>
-						<param name="flash" value="dv.transport"/>
 						<param name="font" value="font10"/>
-						<param name="height" value="34"/>
 					</include>
-					<include content="HadesPanelRow">
+					<include content="HadesPanelRowWide">
 						<param name="name" value="$LOCALIZE[31665]"/>
 						<param name="value" value="$LOCALIZE[31666]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.state),native)"/>
 						<param name="font" value="font10"/>
-						<param name="height" value="34"/>
 					</include>
 					<include content="HadesPanelRow">
 						<param name="name" value="$LOCALIZE[31928]"/>
 						<param name="value" value="$LOCALIZE[31929]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.vsif),hdmi14b)"/>
 						<param name="font" value="font10"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="160"/>
+						<param name="valuewidth" value="370"/>
+						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowWide">
 						<param name="name" value="$LOCALIZE[31871]"/>
@@ -975,15 +1020,17 @@
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.passes)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.passes))"/>
 						<param name="font" value="font10"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="160"/>
+						<param name="valuewidth" value="370"/>
+						<param name="height" value="32"/>
 					</include>
 				</control>
 				<!-- the values of the levels -->
 				<control type="grouplist">
 					<left>635</left>
-					<top>340</top>
+					<top>356</top>
 					<width>530</width>
-					<height>420</height>
+					<height>440</height>
 					<orientation>vertical</orientation>
 					<itemgap>0</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
@@ -992,21 +1039,28 @@
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.source),, nits]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.source))"/>
 						<param name="flash" value="dv.source"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="250"/>
+						<param name="valuewidth" value="280"/>
+						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowFlash">
 						<param name="name" value="$LOCALIZE[31662]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l1),, nits]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l1))"/>
 						<param name="flash" value="dv.l1"/>
-						<param name="height" value="34"/>
+						<param name="font" value="font10"/>
+						<param name="namewidth" value="250"/>
+						<param name="valuewidth" value="280"/>
+						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowFlash">
 						<param name="name" value="L1 PQ"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l1pq)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l1pq))"/>
 						<param name="flash" value="dv.l1pq"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="250"/>
+						<param name="valuewidth" value="280"/>
+						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowFlash">
 						<param name="name" value="$LOCALIZE[31837]"/>
@@ -1014,42 +1068,54 @@
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l2))"/>
 						<param name="flash" value="dv.l2"/>
 						<param name="font" value="font10"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="250"/>
+						<param name="valuewidth" value="280"/>
+						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowFlash">
 						<param name="name" value="$LOCALIZE[32803]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l3)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l3))"/>
 						<param name="flash" value="dv.l3"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="250"/>
+						<param name="valuewidth" value="280"/>
+						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowFlash">
 						<param name="name" value="$LOCALIZE[32804]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l4)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l4))"/>
 						<param name="flash" value="dv.l4"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="250"/>
+						<param name="valuewidth" value="280"/>
+						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowFlash">
 						<param name="name" value="$LOCALIZE[31839]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l5)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l5))"/>
 						<param name="flash" value="dv.l5"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="250"/>
+						<param name="valuewidth" value="280"/>
+						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowFlash">
 						<param name="name" value="$LOCALIZE[31840]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l5sent)]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.l5origin),rpu)"/>
 						<param name="flash" value="dv.l5sent"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="250"/>
+						<param name="valuewidth" value="280"/>
+						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowFlash">
 						<param name="name" value="$LOCALIZE[31841]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l5sent)]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.l5origin),picture)"/>
 						<param name="flash" value="dv.l5sent"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="250"/>
+						<param name="valuewidth" value="280"/>
+						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowFlash">
 						<param name="name" value="$LOCALIZE[32005]"/>
@@ -1057,14 +1123,18 @@
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.l5origin),drawn)"/>
 						<param name="flash" value="dv.l5sent"/>
 						<param name="font" value="font10"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="250"/>
+						<param name="valuewidth" value="280"/>
+						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowFlash">
 						<param name="name" value="$LOCALIZE[31663]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l6),, nits]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l6))"/>
 						<param name="flash" value="dv.l6"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="250"/>
+						<param name="valuewidth" value="280"/>
+						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowFlash">
 						<param name="name" value="$LOCALIZE[32805]"/>
@@ -1072,31 +1142,38 @@
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l8))"/>
 						<param name="flash" value="dv.l8"/>
 						<param name="font" value="font10"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="250"/>
+						<param name="valuewidth" value="280"/>
+						<param name="height" value="32"/>
 					</include>
-				</control>
-				<control type="grouplist">
-					<left>1222</left>
-					<top>340</top>
-					<width>530</width>
-					<height>420</height>
-					<orientation>vertical</orientation>
-					<itemgap>0</itemgap>
-					<usecontrolcoords>true</usecontrolcoords>
 					<include content="HadesPanelRowFlash">
 						<param name="name" value="$LOCALIZE[32806]"/>
 						<param name="value" value="$VAR[HadesDVL9Var]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l9))"/>
 						<param name="flash" value="dv.l9"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="250"/>
+						<param name="valuewidth" value="280"/>
+						<param name="height" value="32"/>
 					</include>
+				</control>
+				<control type="grouplist">
+					<left>1222</left>
+					<top>356</top>
+					<width>530</width>
+					<height>440</height>
+					<orientation>vertical</orientation>
+					<itemgap>0</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					
 					<include content="HadesPanelRowFlash">
 						<param name="name" value="$LOCALIZE[32807]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l10)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l10))"/>
 						<param name="flash" value="dv.l10"/>
 						<param name="font" value="font10"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="250"/>
+						<param name="valuewidth" value="280"/>
+						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowFlash">
 						<param name="name" value="$LOCALIZE[32808]"/>
@@ -1104,7 +1181,9 @@
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l11))"/>
 						<param name="flash" value="dv.l11"/>
 						<param name="font" value="font10"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="250"/>
+						<param name="valuewidth" value="280"/>
+						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowFlash">
 						<param name="name" value="$LOCALIZE[32809]"/>
@@ -1112,7 +1191,9 @@
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l254))"/>
 						<param name="flash" value="dv.l254"/>
 						<param name="font" value="font10"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="250"/>
+						<param name="valuewidth" value="280"/>
+						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowFlash">
 						<param name="name" value="$LOCALIZE[32810]"/>
@@ -1120,76 +1201,88 @@
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l255))"/>
 						<param name="flash" value="dv.l255"/>
 						<param name="font" value="font10"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="250"/>
+						<param name="valuewidth" value="280"/>
+						<param name="height" value="32"/>
 					</include>
-					<include content="HadesPanelRow">
+					<include content="HadesPanelRowWide">
 						<param name="name" value="$LOCALIZE[31842]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.blocks)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.blocks))"/>
 						<param name="font" value="font10"/>
-						<param name="height" value="34"/>
 					</include>
 					<include content="HadesPanelRow">
 						<param name="name" value="$LOCALIZE[31843]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.sent)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.sent))"/>
 						<param name="font" value="font10"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="195"/>
+						<param name="valuewidth" value="335"/>
+						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRow">
 						<param name="name" value="$LOCALIZE[31844]"/>
 						<param name="value" value="$VAR[HadesDVNotSentVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.notsent))"/>
 						<param name="font" value="font10"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="180"/>
+						<param name="valuewidth" value="350"/>
+						<param name="height" value="32"/>
 					</include>
-					<include content="HadesPanelRow">
+					<include content="HadesPanelRowText">
 						<param name="name" value="$LOCALIZE[32050]"/>
 						<param name="value" value="$VAR[HadesDVCmSentVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.cmsent))"/>
 						<param name="font" value="font10"/>
-						<param name="height" value="34"/>
 					</include>
 					<include content="HadesPanelRow">
 						<param name="name" value="$LOCALIZE[32090]"/>
 						<param name="value" value="$LOCALIZE[32091]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.trims),out)"/>
 						<param name="font" value="font10"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="250"/>
+						<param name="valuewidth" value="280"/>
+						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRow">
 						<param name="name" value="RPU"/>
 						<param name="value" value="$LOCALIZE[32092]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.origin),hdr10plus)"/>
 						<param name="font" value="font10"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="250"/>
+						<param name="valuewidth" value="280"/>
+						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRow">
 						<param name="name" value="RPU"/>
 						<param name="value" value="$LOCALIZE[32093]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.origin),measured)"/>
 						<param name="font" value="font10"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="250"/>
+						<param name="valuewidth" value="280"/>
+						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRow">
 						<param name="name" value="RPU"/>
 						<param name="value" value="$LOCALIZE[32273]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.origin),measuredauto)"/>
 						<param name="font" value="font10"/>
-						<param name="height" value="34"/>
+						<param name="namewidth" value="250"/>
+						<param name="valuewidth" value="280"/>
+						<param name="height" value="32"/>
 					</include>
 				</control>
 				<!-- the last 10 s, and the output of this video -->
 				<control type="image">
 					<left>48</left>
-					<top>764</top>
+					<top>800</top>
 					<width>1704</width>
 					<height>1</height>
 					<texture colordiffuse="FF222A30">colors/white.png</texture>
 				</control>
 				<control type="label">
 					<left>48</left>
-					<top>776</top>
+					<top>812</top>
 					<width>1240</width>
 					<height>50</height>
 					<aligny>center</aligny>
@@ -1200,7 +1293,7 @@
 				</control>
 				<control type="button" id="5560">
 					<left>1328</left>
-					<top>772</top>
+					<top>808</top>
 					<width>424</width>
 					<height>56</height>
 					<font>font10</font>
@@ -1304,7 +1397,7 @@
 					<usecontrolcoords>true</usecontrolcoords>
 					<include content="HadesPanelHeading">
 						<param name="kicker" value="$LOCALIZE[32744]"/>
-						<param name="label" value="$LOCALIZE[31801]"/>
+						<param name="label" value="$LOCALIZE[32777]"/>
 					</include>
 					<include content="HadesPanelRow">
 						<param name="name" value="$LOCALIZE[31599]"/>
@@ -1360,7 +1453,7 @@
 					<width>530</width>
 					<height>650</height>
 					<include content="HadesPanelHeading">
-						<param name="kicker" value="$LOCALIZE[32740]"/>
+						<param name="kicker" value="$LOCALIZE[31814]"/>
 						<param name="label" value="$LOCALIZE[32812]"/>
 					</include>
 					<control type="group">
@@ -1519,49 +1612,67 @@
 						<param name="label" value="$LOCALIZE[31804]"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="namewidth" value="270"/>
+						<param name="valuewidth" value="260"/>
 						<param name="name" value="$LOCALIZE[31740]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.gpu),, ms]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.gpu))"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="namewidth" value="270"/>
+						<param name="valuewidth" value="260"/>
 						<param name="name" value="$LOCALIZE[31741]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.headroom),, ms]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.headroom))"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="namewidth" value="270"/>
+						<param name="valuewidth" value="260"/>
 						<param name="name" value="$LOCALIZE[31847]"/>
 						<param name="value" value="$VAR[HadesDVPathVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.path))"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="namewidth" value="270"/>
+						<param name="valuewidth" value="260"/>
 						<param name="name" value="$LOCALIZE[31850]"/>
 						<param name="value" value="$VAR[HadesDVAheadVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.ahead))"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="namewidth" value="270"/>
+						<param name="valuewidth" value="260"/>
 						<param name="name" value="$LOCALIZE[31851]"/>
 						<param name="value" value="$VAR[HadesInfoDVStepVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.step))"/>
 						<param name="font" value="font10"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="namewidth" value="270"/>
+						<param name="valuewidth" value="260"/>
 						<param name="name" value="$LOCALIZE[32192]"/>
 						<param name="value" value="$VAR[HadesInfoDVMenusVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.menus))"/>
 						<param name="font" value="font10"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="namewidth" value="190"/>
+						<param name="valuewidth" value="340"/>
 						<param name="name" value="$LOCALIZE[31671]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.shown),, $LOCALIZE[31672]]$INFO[Window(Home).Property(hades.dv.notshown), &#183; , $LOCALIZE[31673]]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.shown))"/>
 						<param name="font" value="font10"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="namewidth" value="270"/>
+						<param name="valuewidth" value="260"/>
 						<param name="name" value="$LOCALIZE[32750]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.play.dropped)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.play.dropped))"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="namewidth" value="270"/>
+						<param name="valuewidth" value="260"/>
 						<param name="name" value="$LOCALIZE[32751]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.play.skipped)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.play.skipped))"/>
@@ -1580,32 +1691,42 @@
 						<param name="label" value="$LOCALIZE[32747]"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="namewidth" value="270"/>
+						<param name="valuewidth" value="260"/>
 						<param name="name" value="CPU"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.sys.cpu),,%]$INFO[System.CPUTemperature, &#183; ,]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.sys.cpu))"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="namewidth" value="270"/>
+						<param name="valuewidth" value="260"/>
 						<param name="name" value="CPU"/>
 						<param name="value" value="$INFO[System.CPUTemperature]"/>
 						<param name="visible" value="String.IsEmpty(Window(Home).Property(hades.sys.cpu)) + !String.IsEmpty(System.CPUTemperature)"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="namewidth" value="270"/>
+						<param name="valuewidth" value="260"/>
 						<param name="name" value="GPU"/>
 						<param name="value" value="$VAR[HadesSysGpuVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.sys.gpuread))"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="namewidth" value="270"/>
+						<param name="valuewidth" value="260"/>
 						<param name="name" value="$LOCALIZE[31852]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.sys.memorypct),,%]$INFO[Window(Home).Property(hades.sys.memory), &#183; , MB]"/>
 						<param name="font" value="font10"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="namewidth" value="270"/>
+						<param name="valuewidth" value="260"/>
 						<param name="name" value="$LOCALIZE[31607]"/>
 						<param name="value" value="$INFO[System.ScreenResolution]"/>
 						<param name="visible" value="!String.IsEmpty(System.ScreenResolution)"/>
 						<param name="font" value="font10"/>
 					</include>
-					<include content="HadesPanelRow">
+					<include content="HadesPanelRowWide">
 						<param name="name" value="$LOCALIZE[31608]"/>
 						<param name="value" value="$INFO[System.FPS,, fps]"/>
 						<param name="visible" value="!String.IsEmpty(System.FPS)"/>
@@ -1624,17 +1745,23 @@
 						<param name="label" value="$LOCALIZE[31138]"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="namewidth" value="270"/>
+						<param name="valuewidth" value="260"/>
 						<param name="name" value="$LOCALIZE[31864]"/>
 						<param name="value" value="$INFO[Player.CacheLevel,,%]"/>
 						<param name="visible" value="!String.IsEmpty(Player.CacheLevel)"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="namewidth" value="270"/>
+						<param name="valuewidth" value="260"/>
 						<param name="name" value="$LOCALIZE[31677]"/>
 						<param name="value" value="$INFO[Player.Process(videoqueuelevel),,%]$INFO[Player.Process(videoqueuedatalevel), &#183; $LOCALIZE[31856] ,%]"/>
 						<param name="visible" value="!String.IsEmpty(Player.Process(videoqueuelevel))"/>
 						<param name="font" value="font10"/>
 					</include>
 					<include content="HadesPanelRow">
+						<param name="namewidth" value="270"/>
+						<param name="valuewidth" value="260"/>
 						<param name="name" value="$LOCALIZE[31678]"/>
 						<param name="value" value="$INFO[Player.Process(audioqueuelevel),,%]$INFO[Player.Process(audioqueuedatalevel), &#183; $LOCALIZE[31856] ,%]"/>
 						<param name="visible" value="!String.IsEmpty(Player.Process(audioqueuelevel)) + !String.IsEmpty(VideoPlayer.AudioCodec)"/>
@@ -1732,7 +1859,7 @@
 			<control type="grouplist" id="5550">
 				<right>48</right>
 				<top>24</top>
-				<width>820</width>
+				<width>900</width>
 				<height>56</height>
 				<align>right</align>
 				<orientation>horizontal</orientation>
