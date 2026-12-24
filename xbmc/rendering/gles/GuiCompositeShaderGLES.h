@@ -48,6 +48,11 @@ private:
   GLuint m_lutDegammaTexId{0};
   GLuint m_lutTFTexId{0};
   float m_ootfGamma{0.0f};
+  //! Hades: what the LUTs have baked in, for the exact conversion of the shader where it has highp
+  //! (gles_gui_composite.frag, KODI_GUI_EXACT): the GUI white in PQ units (PQ), and against the
+  //! reference white (HLG); taken with the LUTs, so that a failed rebuild keeps both
+  float m_pqPeak{0.0203f};
+  float m_hlgWhite{1.0f};
 
   GLint m_hPos{-1};
   GLint m_hTex{-1};
@@ -56,4 +61,6 @@ private:
   GLint m_hLutTF{-1};
   GLint m_hProj{-1};
   GLint m_hOotfGamma{-1};
+  GLint m_hPqPeak{-1};
+  GLint m_hHlgWhite{-1};
 };
