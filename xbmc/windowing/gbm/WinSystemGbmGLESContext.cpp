@@ -1979,6 +1979,12 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
 
   m_guiWillRender = guiWillRender;
   m_guiReusing = false;
+  // Hades: a GUI that is drawn is another content of the FBO, and the tile mask of the one before
+  // does not tell where it can reach
+  if (guiWillRender)
+    ++m_guiGen;
+  if (!m_dvState.Captured())
+    m_tilesUse = false;
   int width = m_nWidth;
   int height = m_nHeight;
 
@@ -2018,6 +2024,8 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
     m_guiFboAttachDepth = attachDepth;
     m_guiFboClean = false; // fresh FBO is undefined, force a clear
     m_guiSeen = false;
+    ++m_guiGen;
+    m_tilesUse = false;
     if (!guiWillRender)
     {
       // Hades: made after the pass was left out (a change of size between the decision and
@@ -2269,7 +2277,30 @@ void CWinSystemGbmGLESContext::CompositeGui()
   glEnableVertexAttribArray(posLoc);
   glEnableVertexAttribArray(texLoc);
 
-  glDrawElements(GL_TRIANGLE_STRIP, 4, GL_UNSIGNED_BYTE, idx);
+#ifdef HAVE_DVBRIDGE
+  // Hades: the same quad, drawn under glScissor for each rectangle of the tile mask of the GUI that
+  // this frame composites (the GUI pass was left out, and the mask is that of its content): the
+  // fragments inside the rectangles are those of the whole quad, and outside them the whole quad
+  // discards (dvbridge_tiles.h). Any doubt (no mask yet, another GUI): the whole quad.
+  if (dvComposite && m_guiReusing && m_tilesUse && m_tilesGen == m_guiGen && !m_tilesRects.empty())
+  {
+    constexpr int TILE = DVBRIDGE_SOURCE_TILE;
+    GLint box[4]{};
+    glGetIntegerv(GL_SCISSOR_BOX, box);
+    glEnable(GL_SCISSOR_TEST);
+    for (const auto& r : m_tilesRects)
+    {
+      glScissor(static_cast<GLint>(r.x) * TILE, static_cast<GLint>(r.y) * TILE,
+                static_cast<GLsizei>(r.w) * TILE, static_cast<GLsizei>(r.h) * TILE);
+      glDrawElements(GL_TRIANGLE_STRIP, 4, GL_UNSIGNED_BYTE, idx);
+    }
+    glDisable(GL_SCISSOR_TEST);
+    glScissor(box[0], box[1], box[2], box[3]);
+    m_dvGuiReuse.Scissored(static_cast<unsigned int>(m_tilesRects.size()));
+  }
+  else
+#endif
+    glDrawElements(GL_TRIANGLE_STRIP, 4, GL_UNSIGNED_BYTE, idx);
 
   glDisableVertexAttribArray(posLoc);
   glDisableVertexAttribArray(texLoc);
@@ -5650,6 +5681,11 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   }
   if (m_dvFrame && overlayFree)
     m_dvPlainDirect = m_dvBridge->Direct() ? 1 : 0;
+  // Hades: the tile mask of what the GUI can reach, for the composite of the frames whose GUI pass is
+  // left out: asked for where this frame has the GUI composited over it, in the source transport
+  DVTilesUpdate(m_dvFrame && m_guiReusing && !overlayFree && !captured && drawnTiles &&
+                guiInPlace <= 0.0f && drawnSettings &&
+                drawnSettings->GetAdvancedSettings()->m_videoDVGuiScissor);
   if (m_dvFrame)
     m_dvPrepared = frame;
   else
@@ -6192,6 +6228,35 @@ constexpr int64_t DV_MENUS_SETTLE_MS = 3000;
 // how long after a wake from a suspend the menus wait
 constexpr auto DV_MENUS_AFTER_WAKE = std::chrono::seconds(5);
 } // namespace
+
+void CWinSystemGbmGLESContext::DVTilesUpdate(bool wanted)
+{
+  if (!m_dvBridge)
+    return;
+  if (m_tilesPending)
+  {
+    uint8_t mask[DVBRIDGE_SOURCE_TILE_COLUMNS * DVBRIDGE_SOURCE_TILE_ROWS];
+    unsigned int serial = 0;
+    const int polled = m_dvBridge->PollDrawnTiles(mask, serial);
+    if (polled != 0)
+      m_tilesPending = false;
+    // (a mask is the one of a GUI that has not been drawn since it was asked for, else it says
+    // nothing of this one)
+    if (polled == 1 && serial == m_guiGen)
+    {
+      m_tilesRects.assign(DVBRIDGE_TILE_RECTS_MAX, dvbridge_tile_rect{});
+      // (more than 24 rectangles, or marked tiles over half of them: the whole quad, as before)
+      const int n = dvbridge_tiles_merge(mask, DVBRIDGE_SOURCE_TILE_COLUMNS,
+                                         DVBRIDGE_SOURCE_TILE_ROWS, m_tilesRects.data(),
+                                         DVBRIDGE_TILE_RECTS_MAX, 50);
+      m_tilesRects.resize(n > 0 ? static_cast<size_t>(n) : 0);
+      m_tilesUse = n > 0;
+      m_tilesGen = serial;
+    }
+  }
+  if (wanted && !m_tilesPending && m_tilesGen != m_guiGen && m_dvBridge->RequestDrawnTiles(m_guiGen))
+    m_tilesPending = true;
+}
 
 CDVGuiReuse::Facts CWinSystemGbmGLESContext::GuiReuseFacts() const
 {

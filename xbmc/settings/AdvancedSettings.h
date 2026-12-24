@@ -191,6 +191,11 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! dirty and puts the GUI of the frame before over the picture (video/dvguireuse; the same
     //! bytes). Off for a measurement of what that saves
     bool m_videoDVGuiReuse;
+    //! Hades: with the GUI pass left out (video/dvguireuse), the composite of the GUI over the picture draws
+    //! its quad under glScissor rectangles of the tile mask of what the GUI can reach, instead of over the
+    //! whole raster (video/dvguiscissor; the same bytes: dvbridge_tiles.h). Off for a measurement of what
+    //! that saves
+    bool m_videoDVGuiScissor;
     //! Hades: native Dolby Vision Low-Latency shows a test pattern in place of the picture
     //! (video/dvllpattern), for a first look at a display (dvbridge_render_set_ll_pattern())
     bool m_videoDVLLPattern;
