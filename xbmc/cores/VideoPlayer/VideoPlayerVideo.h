@@ -22,6 +22,7 @@
 #include "utils/BitstreamStats.h"
 
 #include <atomic>
+#include <chrono>
 
 #define DROP_DROPPED 1
 #define DROP_VERYLATE 2
@@ -131,6 +132,8 @@ protected:
   int m_speed;
   std::atomic_bool m_stalled = false;
   std::atomic_bool m_rewindStalled;
+  //! Hades: when the first picture was out and the clock began to be waited for (SYNC_WAITSYNC)
+  std::chrono::steady_clock::time_point m_waitSyncSince;
   bool m_paused;
   IDVDStreamPlayer::ESyncState m_syncState;
   std::atomic_bool m_bAbortOutput;
