@@ -480,6 +480,11 @@ bool CGUIMediaWindow::OnMessage(CGUIMessage& message)
       if (message.GetParam1() == GUI_MSG_WINDOW_RESET)
       {
         m_vecItems->SetPath("?");
+        // Built-in windows survive a profile change. The new library can
+        // reuse the same paths and database IDs with different items.
+        ++m_profileGeneration;
+        m_history = {};
+        m_videoShare.reset();
         m_libraryFilterNodePath.clear();
         m_libraryFilterDbPath.clear();
         return true;
@@ -1059,6 +1064,7 @@ bool CGUIMediaWindow::Update(const std::string &strDirectory, bool updateFilterP
   if (m_videoShare && (!m_videoShare->items || path != m_videoShare->path))
     m_videoShare.reset();
 
+  const auto profileGeneration = m_profileGeneration;
   // stores the selected item in history
   SaveSelectedItemInHistory();
 
@@ -1189,6 +1195,10 @@ bool CGUIMediaWindow::Update(const std::string &strDirectory, bool updateFilterP
   // Filter and group the items if necessary
   OnFilterItems(GetProperty("filter").asString());
   UpdateButtons();
+
+  // Only a list loaded by this profile can supply its next saved selection.
+  if (profileGeneration == m_profileGeneration)
+    m_itemsProfile = profileGeneration;
 
   // Restore selected item from history
   RestoreSelectedItemFromHistory();
@@ -1575,6 +1585,9 @@ bool CGUIMediaWindow::GoParentFolder()
 
 void CGUIMediaWindow::SaveSelectedItemInHistory()
 {
+  if (m_itemsProfile != m_profileGeneration)
+    return;
+
   int iItem = m_viewControl.GetSelectedItem();
   std::string strSelectedItem;
   if (iItem >= 0 && iItem < m_vecItems->Size())

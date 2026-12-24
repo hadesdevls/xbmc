@@ -188,6 +188,9 @@ protected:
   CFileItemList* m_vecItems;
   CFileItemList* m_unfilteredItems;        ///< \brief items prior to filtering using FilterItems()
   CDirectoryHistory m_history;
+  // A modal dialog or a directory lookup can process a profile reset.
+  unsigned int m_profileGeneration{0};
+  unsigned int m_itemsProfile{0};
   std::unique_ptr<CGUIViewState> m_guiState;
   std::atomic_bool m_vecItemsUpdating = {false};
   class CUpdateGuard

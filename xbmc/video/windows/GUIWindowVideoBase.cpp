@@ -621,6 +621,7 @@ bool CGUIWindowVideoBase::ShowInfoAndRefresh(const CFileItemPtr& item,
   const std::optional<CVideoInfoTag> listedDetails{
       item->HasVideoInfoTag() ? std::make_optional(*item->GetVideoInfoTag()) : std::nullopt};
   std::shared_ptr<CFileItem> updatedItem;
+  const auto profileGeneration = m_profileGeneration;
   const ShowInfoResult result{ShowInfo(item, info, updatedItem)};
   switch (result)
   {
@@ -634,6 +635,9 @@ bool CGUIWindowVideoBase::ShowInfoAndRefresh(const CFileItemPtr& item,
     case RESULT_OK_ART_UPDATED:
     case RESULT_OK_INFO_REFRESHED:
     {
+      if (m_profileGeneration != profileGeneration)
+        return true;
+
       // Test IsActive() since we can be called from other windows (music, home) we need this check
       if (IsActive() && (result == RESULT_OK_UPDATED ||
                          !UpdateMovieListItem(listItemPath, originalFile, *updatedItem,
@@ -641,8 +645,8 @@ bool CGUIWindowVideoBase::ShowInfoAndRefresh(const CFileItemPtr& item,
                                               listedDetails ? &*listedDetails : nullptr)))
       {
         const int selectedItem{m_viewControl.GetSelectedItem()};
-        Refresh(true);
-        m_viewControl.SetSelectedItem(selectedItem);
+        if (Refresh(true) && m_profileGeneration == profileGeneration && IsActive())
+          m_viewControl.SetSelectedItem(selectedItem);
       }
       return true;
     }
