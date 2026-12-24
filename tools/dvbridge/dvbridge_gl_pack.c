@@ -276,6 +276,7 @@ struct dvbridge_gl_copier {
     bool sharp_failed;
     float sharpen[4]; /* its strength and the weights of the luma */
     float levels;     /* dvbridge_gl_copier_levels() */
+    unsigned reader; /* Hades: the framebuffer that a picture kept in the form of the output is read by */
 };
 
 void dvbridge_gl_blue_noise(float out[DVBRIDGE_GL_NOISE * DVBRIDGE_GL_NOISE])
@@ -382,6 +383,7 @@ static const char COPY_FRAGMENT[] =
     "uniform int dither;\n"
     "uniform ivec2 shift;\n"
     "out vec4 color;\n"
+    DVBRIDGE_GL_COPY_FORM_GLSL
     "#ifdef SHARPEN\n"
     "uniform vec4 sharpen;\n"  /* the strength, and the weights of the luma */
     "uniform ivec4 bounds;\n"  /* the first and the last column and row of the picture */
@@ -422,21 +424,10 @@ static const char COPY_FRAGMENT[] =
     "#ifdef SHARPEN\n"
     "    c = sharpened(p, c);\n"
     "#endif\n"
-    "    float step8 = (levels + 1.0) / 256.0;\n"
-    "    if (limited != 0 && levels > 0.0 && levels != 1023.0)\n"
-    "        c = (c * (219.0 * step8) + 16.0 * step8) / levels;\n"
-    "    else if (limited > 1) {\n"
-    "        float unit = float(1 << (limited - 8));\n"
-    "        c = (c * (219.0 * unit) + 16.0 * unit) / (256.0 * unit - 1.0);\n"
-    "    } else if (limited != 0)\n"
-    "        c = (c * 876.0 + 64.0) / 1023.0;\n"
-    "    if (levels > 0.0) {\n"
-    "        float threshold = 0.5;\n"
-    "        if (dither != 0)\n"
-    "            threshold = texelFetch(noise, ivec2(gl_FragCoord.xy) & 63, 0).r;\n"
-    "        c = (floor(c * levels + threshold) + 0.00390625) / levels;\n"
-    "    }\n"
-    "    color = vec4(c, 1.0);\n"
+    "    float threshold = 0.5;\n"
+    "    if (levels > 0.0 && dither != 0)\n"
+    "        threshold = texelFetch(noise, ivec2(gl_FragCoord.xy) & 63, 0).r;\n"
+    "    color = vec4(dvbridge_copy_form(c, levels, limited, threshold), 1.0);\n"
     "}\n";
 
 void dvbridge_gl_copier_code_bits(struct dvbridge_gl_copier *c, int bits)
@@ -547,6 +538,8 @@ void dvbridge_gl_copier_destroy(struct dvbridge_gl_copier *c)
     glDeleteProgram(c->sharp.program);
     if (c->noise)
         glDeleteTextures(1, &c->noise);
+    if (c->reader)
+        glDeleteFramebuffers(1, &c->reader);
     free(c);
 }
 
@@ -676,6 +669,20 @@ int dvbridge_gl_copy_levels(unsigned framebuffer)
     return levels;
 }
 
+bool dvbridge_gl_copier_form(const struct dvbridge_gl_copier *c, int held, bool limited,
+                             struct dvbridge_gl_copy_form *form)
+{
+    if (!c || held < 0)
+        return false;
+    /* Hades: fewer levels than those of the framebuffer, dithered (dvbridge_gl_copier_levels()) */
+    const bool fewer = c->levels > 0.0f && !limited && c->levels < (float)held;
+    form->levels = fewer ? c->levels : (float)held;
+    form->range = !limited ? 0 : held == 0 && c->code_bits ? c->code_bits : 1;
+    /* Hades: the dither into 255 levels, or into fewer than there are */
+    form->noise = held == 255 || fewer ? c->noise : 0;
+    return !dvbridge_gl_copier_sharpens(c);
+}
+
 bool dvbridge_gl_copy_area(struct dvbridge_gl_copier *c, unsigned texture, unsigned framebuffer,
                           int width, int height, const struct dvbridge_gl_rect *picture,
                           const struct dvbridge_gl_rect *area, bool flip, bool limited)
@@ -684,10 +691,29 @@ bool dvbridge_gl_copy_area(struct dvbridge_gl_copier *c, unsigned texture, unsig
                                   limited);
 }
 
-bool dvbridge_gl_copy_moved(struct dvbridge_gl_copier *c, unsigned texture, unsigned framebuffer,
-                           int width, int height, const struct dvbridge_gl_rect *from,
-                           const struct dvbridge_gl_rect *area, int dx, int dy, bool flip,
-                           bool limited)
+/* Hades: the kind and the bits of the channels of the framebuffer bound at that point */
+static bool same_channels(void)
+{
+    static const GLenum names[] = {GL_FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE, GL_FRAMEBUFFER_ATTACHMENT_RED_SIZE,
+                                   GL_FRAMEBUFFER_ATTACHMENT_GREEN_SIZE, GL_FRAMEBUFFER_ATTACHMENT_BLUE_SIZE};
+    GLint draw = 0;
+    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw);
+    for (unsigned i = 0; i < sizeof(names) / sizeof(*names); ++i) {
+        GLint kept = -1, window = -2;
+        glGetFramebufferAttachmentParameteriv(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, names[i], &kept);
+        glGetFramebufferAttachmentParameteriv(GL_DRAW_FRAMEBUFFER, draw ? GL_COLOR_ATTACHMENT0 : GL_BACK, names[i],
+                                              &window);
+        if (kept != window)
+            return false;
+    }
+    return glCheckFramebufferStatus(GL_READ_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
+}
+
+/* (put: the form that the texture holds the picture in, NULL: the values that the program of the copy writes) */
+static bool copy_into(struct dvbridge_gl_copier *c, unsigned texture, unsigned framebuffer,
+                      int width, int height, const struct dvbridge_gl_rect *from,
+                      const struct dvbridge_gl_rect *area, int dx, int dy, bool flip,
+                      bool limited, const struct dvbridge_gl_copy_form *put)
 {
     if (!c || !texture || width < 1 || height < 1 || !rect_within(from, width, height) ||
         !rect_within(area, width, height))
@@ -740,13 +766,14 @@ bool dvbridge_gl_copy_moved(struct dvbridge_gl_copier *c, unsigned texture, unsi
     glViewport(0, 0, width, height);
     glEnable(GL_SCISSOR_TEST);
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-    /* Hades: fewer levels than those of the framebuffer, dithered (dvbridge_gl_copier_levels()) */
-    const bool fewer = c->levels > 0.0f && !limited && c->levels < (float)held;
-    const float levels = fewer ? c->levels : (float)held;
-    const int range = !limited ? 0 : held == 0 && c->code_bits ? c->code_bits : 1;
+    struct dvbridge_gl_copy_form form = {0};
+    if (put)
+        form = *put;
+    else
+        (void)dvbridge_gl_copier_form(c, held, limited, &form);
     /* Hades: the bands of the area that the picture does not cover, black */
     if (count) {
-        const float black = copy_black(levels, range);
+        const float black = copy_black(form.levels, form.range);
         glClearColor(black, black, black, 1.0f);
         for (int i = 0; i < count; ++i) {
             glScissor(bands[i].x, flip ? height - bands[i].y - bands[i].height : bands[i].y,
@@ -754,7 +781,22 @@ bool dvbridge_gl_copy_moved(struct dvbridge_gl_copier *c, unsigned texture, unsi
             glClear(GL_COLOR_BUFFER_BIT);
         }
     }
-    if (shown) {
+    if (shown && put) {
+        /* Hades: the pixels as they are */
+        const int y = flip ? height - y1 : y0;
+        if (!c->reader)
+            glGenFramebuffers(1, &c->reader);
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, c->reader);
+        glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0);
+        const bool same = same_channels();
+        if (same) {
+            glScissor(x0, y, x1 - x0, y1 - y0);
+            glBlitFramebuffer(x0, y, x1, y + y1 - y0, x0, y, x1, y + y1 - y0, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+        }
+        glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
+        if (!same)
+            goto restore;
+    } else if (shown) {
         glScissor(x0, flip ? height - y1 : y0, x1 - x0, y1 - y0);
         /* Hades: sharpened, by a program made with the first picture that asks for it; a GPU that does not
          * make it copies the pictures as they are */
@@ -775,18 +817,17 @@ bool dvbridge_gl_copy_moved(struct dvbridge_gl_copier *c, unsigned texture, unsi
         glBindTexture(GL_TEXTURE_2D, texture);
         glUniform1i(program->picture, 0);
         glUniform1i(program->flip_height, flip ? height : 0);
-        glUniform1f(program->levels, levels);
-        glUniform1i(program->limited, range);
+        glUniform1f(program->levels, form.levels);
+        glUniform1i(program->limited, form.range);
         /* Hades: the texel of each pixel, from where the picture was moved (from the top left: down
          * is up in a flipped framebuffer, as the picture's rows are read there) */
         glUniform2i(program->shift, dx, dy);
         /* Hades: the dither into 255 levels, with the thresholds on unit 1 (read with texelFetch) */
-        const bool dither = (held == 255 || fewer) && c->noise;
-        glUniform1i(program->dither, dither);
+        glUniform1i(program->dither, form.noise != 0);
         glUniform1i(program->noise_unit, 1);
         glActiveTexture(GL_TEXTURE1);
         glBindSampler(1, 0);
-        glBindTexture(GL_TEXTURE_2D, dither ? c->noise : 0);
+        glBindTexture(GL_TEXTURE_2D, form.noise);
         glActiveTexture(GL_TEXTURE0);
         glDrawArrays(GL_TRIANGLES, 0, 3);
     }
@@ -795,6 +836,21 @@ restore:
     glClearColor(clear[0], clear[1], clear[2], clear[3]);
     dvbridge_gl_state_restore(&state);
     return ok && glGetError() == GL_NO_ERROR;
+}
+
+bool dvbridge_gl_copy_moved(struct dvbridge_gl_copier *c, unsigned texture, unsigned framebuffer,
+                           int width, int height, const struct dvbridge_gl_rect *from,
+                           const struct dvbridge_gl_rect *area, int dx, int dy, bool flip,
+                           bool limited)
+{
+    return copy_into(c, texture, framebuffer, width, height, from, area, dx, dy, flip, limited, NULL);
+}
+
+bool dvbridge_gl_copier_put(struct dvbridge_gl_copier *c, unsigned texture, unsigned framebuffer, int width,
+                            int height, const struct dvbridge_gl_rect *picture, const struct dvbridge_gl_rect *area,
+                            bool flip, const struct dvbridge_gl_copy_form *form)
+{
+    return form && copy_into(c, texture, framebuffer, width, height, picture, area, 0, 0, flip, false, form);
 }
 
 static bool pack(struct dvbridge_gl_packer *p, unsigned texture, unsigned framebuffer, int width,

@@ -307,6 +307,46 @@ bool dvbridge_gl_copy(struct dvbridge_gl_copier *copier, unsigned texture, unsig
  * bound is bound again. */
 #define DVBRIDGE_GL_COPY_LEVELS 1
 int dvbridge_gl_copy_levels(unsigned framebuffer);
+/* Hades: how a copy writes a value into a framebuffer: the levels that it quantizes to (their highest code; 0: the
+ * value as it is), the range (0: full; 1: limited, of the depth of those levels or of 10 bits; 8 or 12: limited, of
+ * those bits, for a floating-point framebuffer) and the GL texture of the thresholds of the dither (64 x 64, R32F;
+ * 0: rounded). For who draws a picture into the framebuffer at once, without a texture to copy
+ * (dvbridge_render_set_direct()): DVBRIDGE_GL_COPY_FORM_GLSL is the arithmetic of the copy itself, its threshold that
+ * of the texel ivec2(gl_FragCoord.xy) & 63, or 0.5.
+ * dvbridge_gl_copier_form(): that of the next copy into a framebuffer of those levels (dvbridge_gl_copy_levels()). false
+ * where the copy does more than write each pixel (it sharpens), or cannot write there. */
+#define DVBRIDGE_GL_COPY_FORM 1
+struct dvbridge_gl_copy_form {
+    float levels;
+    int range;
+    unsigned noise;
+};
+#define DVBRIDGE_GL_COPY_FORM_GLSL \
+    "vec3 dvbridge_copy_form(vec3 c, float levels, int limited, float threshold)\n" \
+    "{\n" \
+    "    float step8 = (levels + 1.0) / 256.0;\n" \
+    "    if (limited != 0 && levels > 0.0 && levels != 1023.0)\n" \
+    "        c = (c * (219.0 * step8) + 16.0 * step8) / levels;\n" \
+    "    else if (limited > 1) {\n" \
+    "        float unit = float(1 << (limited - 8));\n" \
+    "        c = (c * (219.0 * unit) + 16.0 * unit) / (256.0 * unit - 1.0);\n" \
+    "    } else if (limited != 0)\n" \
+    "        c = (c * 876.0 + 64.0) / 1023.0;\n" \
+    "    if (levels > 0.0)\n" \
+    "        c = (floor(c * levels + threshold) + 0.00390625) / levels;\n" \
+    "    return c;\n" \
+    "}\n"
+bool dvbridge_gl_copier_form(const struct dvbridge_gl_copier *copier, int framebuffer_levels, bool limited,
+                             struct dvbridge_gl_copy_form *form);
+/* Hades: a picture that is kept in that form already (dvbridge_render_hdr10_form()), its rows as those of the
+ * framebuffer, put into it as dvbridge_gl_copy_area() puts one of values: the pixels of the area, from the texel of
+ * the same place, and black in that form where the picture does not reach. The pixels are taken as they are
+ * (glBlitFramebuffer()), not computed again: false, with the area not to be relied on, where the texture does not have
+ * the kind and the bits of the framebuffer's channels. */
+struct dvbridge_gl_rect;
+bool dvbridge_gl_copier_put(struct dvbridge_gl_copier *copier, unsigned texture, unsigned framebuffer, int width,
+                            int height, const struct dvbridge_gl_rect *picture, const struct dvbridge_gl_rect *area,
+                            bool flip_y, const struct dvbridge_gl_copy_form *form);
 /* Hades: into a framebuffer of 255 levels (8 bits) the copy dithers: each value goes to the level below
  * it or the one above, by a threshold of blue noise of 64 x 64 (dvbridge_gl_blue_noise()), so that a
  * gradient keeps its slope instead of steps of a whole level. Measured on gradients of 10 and 12 bits

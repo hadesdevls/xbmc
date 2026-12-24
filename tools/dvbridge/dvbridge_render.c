@@ -145,6 +145,9 @@ struct hdr10_held {
     struct reuse_key key;
     uint64_t picture;
     bool codes, upscale_failed;
+    /* (dvbridge_render_hdr10_form(); 0 where it is not in that form) */
+    bool formed, flip;
+    struct dvbridge_gl_copy_form form;
 };
 
 /* Hades: what the last render left that a render of the same picture takes (dvbridge_render_reused()):
@@ -194,6 +197,17 @@ struct dvbridge_renderer {
     bool hdr10_ready, hdr10_whole;
     /* Hades: the pictures are kept as 10-bit codes (dvbridge_render_hdr10_store()) */
     bool hdr10_codes;
+    /* Hades: ... or in the form of the framebuffer that they go to (dvbridge_render_hdr10_form()) */
+    bool formed, form_flip;
+    struct dvbridge_gl_copy_form form;
+    /* Hades: the framebuffer that the next of those pictures is drawn into at once (dvbridge_render_set_direct();
+     * NULL: into a texture), and whether the last one was, with what it was drawn with; the thresholds of the dither,
+     * the GL texture of that name wrapped */
+    pl_tex direct;
+    bool direct_drawn;
+    struct dvbridge_picture_info direct_info;
+    pl_tex noise;
+    unsigned noise_name;
     /* Hades: what each texture of hdr10 holds (dvbridge_render_set_picture()): hdr10_holds[i], the whole picture
      * drawn from hdr10_held[i] and the hdr10_held_bytes[i] bytes of its metadata (or the colour of a plain picture)
      * in hdr10_held_meta[i]; picture, the one that the next render draws, as the caller names it (0: none) */
@@ -1192,6 +1206,7 @@ void dvbridge_renderer_destroy(struct dvbridge_renderer *r)
     pl_tex_destroy(r->gpu, &r->planes[1]);
     pl_tex_destroy(r->gpu, &r->hdr10[0]);
     pl_tex_destroy(r->gpu, &r->hdr10[1]);
+    pl_tex_destroy(r->gpu, &r->noise);
     pl_tex_destroy(r->gpu, &r->rgb);
     pl_tex_destroy(r->gpu, &r->rgb_kept);
     /* (Hades: what the upscaler's shaders drew into, and their dispatch) */
@@ -2337,7 +2352,7 @@ static const char WHY_PLACEBO_ERRORS[] = "libplacebo drew the picture with an er
                                          "turned off (libplacebo logs its own errors)";
 static const char WHY_DIRECT_TARGET[] = "the direct way has no picture or target, its target is not a renderable "
                                         "3840x2160 one of four 8-bit components, or the picture has overlays";
-static const char WHY_DIRECT_GL[] = "OpenGL raised an error while the picture was drawn directly into the transport";
+static const char WHY_DIRECT_GL[] = "OpenGL raised an error while the picture was drawn directly into the output";
 
 /* Hades: HLG sent as Dolby Vision (DVBRIDGE_BASE_HLG_TO_PQ): the picture is the planes of an HLG
    video
@@ -3012,8 +3027,38 @@ bool dvbridge_render_packed(struct dvbridge_renderer *r, const struct pl_frame *
  * as there. */
 #define QUANTIZE_CODES "color.rgb = (floor(color.rgb * dvbridge_levels + 0.5) + 0.00390625) / dvbridge_levels;\n"
 
+/* Hades: a picture in the form of the framebuffer (dvbridge_render_hdr10_form(), dvbridge_render_set_direct()), the last
+ * step of its output hook: its values as the copy of a texture writes them there (DVBRIDGE_GL_COPY_FORM_GLSL, on
+ * uniforms as in COPY_FRAGMENT) */
+struct form_write {
+    struct dvbridge_gl_copy_form form;
+    pl_tex noise; /* (NULL: rounded) */
+};
+
+static bool write_form(struct form_write *d, const struct pl_hook_params *p)
+{
+    const struct pl_shader_var vars[] = {
+        {.var = pl_var_float("dvbridge_form_levels"), .data = &d->form.levels, .dynamic = true},
+        {.var = pl_var_int("dvbridge_form_limited"), .data = &d->form.range, .dynamic = true}};
+    const struct pl_shader_desc noise = {
+        .desc = {.name = "dvbridge_noise", .type = PL_DESC_SAMPLED_TEX},
+        .binding = {.object = d->noise, .sample_mode = PL_TEX_SAMPLE_NEAREST}};
+    const struct pl_custom_shader shader = {
+        .input = PL_SHADER_SIG_COLOR, .output = PL_SHADER_SIG_COLOR,
+        .header = DVBRIDGE_GL_COPY_FORM_GLSL,
+        .body = d->noise ? "color = vec4(dvbridge_copy_form(clamp(color.rgb, 0.0, 1.0), dvbridge_form_levels,\n"
+                           "    dvbridge_form_limited, texelFetch(dvbridge_noise, ivec2(gl_FragCoord.xy) & 63, 0).r), 1.0);"
+                         : "color = vec4(dvbridge_copy_form(clamp(color.rgb, 0.0, 1.0), dvbridge_form_levels,\n"
+                           "    dvbridge_form_limited, 0.5), 1.0);",
+        .variables = vars, .num_variables = 2,
+        .descriptors = &noise, .num_descriptors = d->noise ? 1 : 0,
+        .description = "DV picture as the levels of the window"};
+    return pl_shader_custom(p->sh, &shader);
+}
+
 struct picture_clamp {
     bool called;
+    struct form_write *form; /* Hades: written in the form of the framebuffer (NULL: as values or codes) */
     bool codes;   /* quantized to the codes of 10 bits */
     float levels; /* 1023 */
     /* Hades: the 3D LUT of the display (dvbridge_render_set_lut(); NULL: none) and the GPU object of its table */
@@ -3049,7 +3094,8 @@ static struct pl_hook_res clamp_picture(void *priv, const struct pl_hook_params 
         .description = c->codes ? "DV picture within the range of an HDR10 output, as 10-bit codes"
                                 : "DV picture within the range of an HDR10 output"};
     c->called = p->stage == PL_HOOK_OUTPUT && pl_shader_custom(p->sh, &shader) &&
-                (!c->lut || lut_then_codes(p, c->lut, c->lut_state, c->codes));
+                (!c->lut || lut_then_codes(p, c->lut, c->lut_state, c->codes)) &&
+                (!c->form || write_form(c->form, p));
     return (struct pl_hook_res){.failed = !c->called, .output = PL_HOOK_SIG_NONE};
 }
 
@@ -3060,6 +3106,7 @@ static struct pl_hook_res clamp_picture(void *priv, const struct pl_hook_params 
  * otherwise go out above it, and the display would clip it. */
 struct display_clamp {
     bool called;
+    struct form_write *form; /* Hades: written in the form of the framebuffer (clamp_picture()) */
     float peak; /* in PQ */
     bool codes; /* Hades: quantized to the codes of 10 bits (clamp_picture()) */
     float levels;
@@ -3103,7 +3150,8 @@ static struct pl_hook_res clamp_to_display(void *priv, const struct pl_hook_para
                                   "10-bit codes"
                                 : "DV picture within the peak of the display it is mapped to"};
     c->called = p->stage == PL_HOOK_OUTPUT && pl_shader_custom(p->sh, &shader) &&
-                (!c->lut || lut_then_codes(p, c->lut, c->lut_state, c->codes));
+                (!c->lut || lut_then_codes(p, c->lut, c->lut_state, c->codes)) &&
+                (!c->form || write_form(c->form, p));
     return (struct pl_hook_res){.failed = !c->called, .output = PL_HOOK_SIG_NONE};
 }
 
@@ -3736,6 +3784,8 @@ bool dvbridge_render_upscaled(const struct dvbridge_renderer *r)
 
 const struct dvbridge_picture_info *dvbridge_render_picture_info(const struct dvbridge_renderer *r)
 {
+    if (r && r->direct_drawn)
+        return &r->direct_info;
     return r && r->hdr10_whole ? &r->picture_info[r->hdr10_shown] : NULL;
 }
 
@@ -4114,6 +4164,11 @@ static bool hdr10_held_key(const struct dvbridge_renderer *r, const struct pl_fr
     k->key.upscaler = (uintptr_t)r->upscaler;
     k->picture = r->picture;
     k->codes = codes;
+    k->formed = r->formed;
+    k->flip = r->form_flip;
+    k->form.levels = r->form.levels;
+    k->form.range = r->form.range;
+    k->form.noise = r->form.noise;
     k->upscale_failed = r->upscale_failed;
     return true;
 }
@@ -4212,6 +4267,78 @@ static bool plain_color(struct dvbridge_color *out, const struct dvbridge_plain 
     return true;
 }
 
+void dvbridge_render_set_direct(struct dvbridge_renderer *r, pl_tex target)
+{
+    if (r)
+        r->direct = target;
+}
+
+/* Hades: the texture of a picture kept in that form, or NULL */
+static pl_fmt form_format(pl_gpu gpu, float levels)
+{
+    if (levels == 1023.0f)
+        return hdr10_codes_format(gpu);
+    const bool half = levels == 0.0f;
+    const int bits = half ? 16 : 8;
+    pl_fmt fmt = half || levels == 255.0f ? pl_find_named_fmt(gpu, half ? "rgba16hf" : "rgba8") : NULL;
+    const enum pl_fmt_caps caps = PL_FMT_CAP_RENDERABLE | PL_FMT_CAP_SAMPLEABLE;
+    return fmt && fmt->type == (half ? PL_FMT_FLOAT : PL_FMT_UNORM) && fmt->num_components == 4 &&
+                   fmt->component_depth[0] == bits && (fmt->caps & caps) == caps
+               ? fmt
+               : NULL;
+}
+
+bool dvbridge_render_hdr10_form(struct dvbridge_renderer *r, const struct dvbridge_gl_copy_form *form, bool flip)
+{
+    if (!r)
+        return false;
+    const bool formed = form && !r->tunnel && form_format(r->gpu, form->levels);
+    /* a picture kept in another form is not put into this framebuffer */
+    if (formed != r->formed ||
+        (formed && (flip != r->form_flip || form->levels != r->form.levels || form->range != r->form.range ||
+                    form->noise != r->form.noise)))
+        r->hdr10_whole = false;
+    r->formed = formed;
+    r->form_flip = formed && flip;
+    r->form = (struct dvbridge_gl_copy_form){0};
+    if (formed)
+        r->form = *form;
+    return formed;
+}
+
+bool dvbridge_render_direct_drawn(const struct dvbridge_renderer *r)
+{
+    return r && r->direct_drawn;
+}
+
+size_t dvbridge_render_hdr10_release(struct dvbridge_renderer *r)
+{
+    if (!r || r->hdr10_whole || r->hdr10_ready)
+        return 0;
+    size_t bytes = 0;
+    for (int i = 0; i < 2; ++i) {
+        if (r->hdr10[i])
+            bytes += (size_t)r->hdr10[i]->params.w * r->hdr10[i]->params.h * r->hdr10[i]->params.format->texel_size;
+        pl_tex_destroy(r->gpu, &r->hdr10[i]);
+        r->hdr10_holds[i] = false;
+    }
+    return bytes;
+}
+
+/* Hades: the thresholds of the dither (dvbridge_gl_copy_form::noise) as libplacebo binds them; NULL where they cannot
+ * be wrapped */
+static pl_tex noise_texture(struct dvbridge_renderer *r, unsigned name)
+{
+    if (r->noise && r->noise_name == name)
+        return r->noise;
+    pl_tex_destroy(r->gpu, &r->noise);
+    r->noise = pl_opengl_wrap(r->gpu, pl_opengl_wrap_params(.texture = name, .target = GL_TEXTURE_2D,
+                                                            .iformat = GL_R32F, .width = DVBRIDGE_GL_NOISE,
+                                                            .height = DVBRIDGE_GL_NOISE));
+    r->noise_name = name;
+    return r->noise;
+}
+
 /* (Hades: plain, a picture that is no Dolby Vision one, of that colour: no metadata, no layer) */
 static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *source,
                          const void *metadata, size_t bytes, double pts, double el_pts,
@@ -4238,6 +4365,8 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
         r->tunnel_frame = false;
         r->ready = false;
     }
+    const pl_tex direct = r->direct;
+    r->direct_drawn = false;
     if (!source || !isfinite(pts) || width < 1 || height < 1 || width > 16384 || height > 16384 ||
         source->num_planes < 1 || source->num_planes > 4 || source->rotation ||
         !view_fits(view, source, width, height)) {
@@ -4294,16 +4423,32 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
                        "output is not that";
         return false;
     }
-    const bool codes = r->hdr10_codes && !tunnel;
+    /* Hades: or at once into the framebuffer that the caller gives (dvbridge_render_set_direct()) */
+    if (direct && (tunnel || !r->formed || direct->params.w != width || direct->params.h != height)) {
+        r->not_drawn = "the framebuffer to draw the picture into is not of the size of the output or has no form, or is "
+                       "that of HDR over the tunnel";
+        return false;
+    }
+    const bool formed = r->formed && !tunnel;
+    struct form_write write = {0};
+    if (formed) {
+        write.form = r->form;
+        if (r->form.noise && !(write.noise = noise_texture(r, r->form.noise))) {
+            r->not_drawn = "the thresholds of the dither could not be given to libplacebo";
+            return false;
+        }
+    }
+    const bool codes = r->hdr10_codes && !tunnel && !formed;
     /* The format of the picture that the transport is packed from. A half-float one would be half
      * the memory, and it is not as good: stored in one by a software renderer, the picture came
      * out up to half a code of 1023 below this one (the values were cut off, not rounded).
      * Hades: or the codes of a 10-bit target in full range (dvbridge_render_hdr10_store()) */
-    pl_fmt fmt = codes ? hdr10_codes_format(r->gpu)
-                                : pl_find_fmt(r->gpu, PL_FMT_FLOAT, 4, 32, 32,
-                                              PL_FMT_CAP_RENDERABLE | PL_FMT_CAP_SAMPLEABLE);
+    pl_fmt fmt = formed  ? form_format(r->gpu, r->form.levels)
+                 : codes ? hdr10_codes_format(r->gpu)
+                         : pl_find_fmt(r->gpu, PL_FMT_FLOAT, 4, 32, 32,
+                                       PL_FMT_CAP_RENDERABLE | PL_FMT_CAP_SAMPLEABLE);
     if (!fmt) {
-        r->not_drawn = "the GPU has no format to draw the picture into (32-bit float, or the 10-bit codes)";
+        r->not_drawn = "the GPU has no format to draw the picture into (32-bit float, or that of the output)";
         return false;
     }
     /* Hades: a whole picture of another size is of no use any more (it is never copied to an output
@@ -4315,12 +4460,12 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     const size_t held_blob_bytes = plain ? sizeof(*plain) : bytes;
     struct hdr10_held held_key;
     const bool keyed =
-        !tunnel && hdr10_held_key(r, source, held_blob, held_blob_bytes, pts, el_pts, view, width, height, codes,
+        !tunnel && !direct && hdr10_held_key(r, source, held_blob, held_blob_bytes, pts, el_pts, view, width, height, codes,
                                   &held_key);
     const int kept = keyed ? hdr10_held_by(r, &held_key, held_blob, held_blob_bytes) : -1;
     if (kept >= 0) {
         into = kept;
-    } else if (!tunnel) {
+    } else if (!tunnel && !direct) {
         const pl_tex held = r->hdr10[r->hdr10_shown];
         if (!held || held->params.w != width || held->params.h != height || held->params.format != fmt)
             r->hdr10_whole = false;
@@ -4341,8 +4486,8 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
      * is mapped to the display, below). */
     struct pl_frame target = {
         .num_planes = 1,
-        .planes = {{.texture = at_once ? at_once : tunnel ? r->rgb : r->hdr10[into],
-                    .flipped = at_once && r->tunnel_flip, .components = 4,
+        .planes = {{.texture = at_once ? at_once : direct ? direct : tunnel ? r->rgb : r->hdr10[into],
+                    .flipped = at_once ? r->tunnel_flip : formed && r->form_flip, .components = 4,
                     .component_mapping = {0, 1, 2, 3}}},
         .repr = pl_color_repr_rgb,
         .color = mapped.color,
@@ -4396,11 +4541,13 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     const struct dvbridge_lut_chain *lut = r->lut_tried ? &r->lut : NULL;
     const uint64_t lut_sig = lut ? 0x0000000000004c00ULL : 0;
     r->lut_state.split = r->lut_half ? target.crop.x0 + 0.5f * (target.crop.x1 - target.crop.x0) : 0.0f;
-    struct picture_clamp clamped = {.codes = codes, .levels = 1023.0f, .lut = lut, .lut_state = &r->lut_state};
+    const uint64_t write_sig = !formed ? 0 : write.noise ? 0x0000000000d20000ULL : 0x0000000000d30000ULL;
+    struct picture_clamp clamped = {.codes = codes, .levels = 1023.0f, .lut = lut, .lut_state = &r->lut_state,
+                                    .form = formed ? &write : NULL};
     const struct pl_hook hook = {
         .stages = PL_HOOK_OUTPUT, .input = PL_HOOK_SIG_COLOR, .priv = &clamped,
         .hook = clamp_picture,
-        .signature = (codes ? 0x4456424844523132ULL : 0x4456424844523130ULL) ^ lut_sig};
+        .signature = (codes ? 0x4456424844523132ULL : 0x4456424844523130ULL) ^ lut_sig ^ write_sig};
     const struct pl_hook *hooks[] = {&hook};
     params.hooks = hooks;
     params.num_hooks = 1;
@@ -4413,7 +4560,8 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
      * and then held within its peak (in an SDR signal the peak is 1.0, which the clamp to [0, 1]
      * holds it within) */
     struct pl_color_map_params mapping;
-    struct display_clamp to_display = {.codes = codes, .levels = 1023.0f, .lut = lut, .lut_state = &r->lut_state};
+    struct display_clamp to_display = {.codes = codes, .levels = 1023.0f, .lut = lut, .lut_state = &r->lut_state,
+                                       .form = formed ? &write : NULL};
     /* Hades: with the display's black (an HDR10 target: dvbridge_hdr10_mapping::black), a shader of its own and
      * signatures of their own; without it, the hook as before */
     const bool lifted = r->hdr10_mapping.enabled && r->hdr10_mapping.target == DVBRIDGE_HDR10_TARGET_HDR10 &&
@@ -4422,7 +4570,7 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
         .stages = PL_HOOK_OUTPUT, .input = PL_HOOK_SIG_COLOR, .priv = &to_display,
         .hook = clamp_to_display,
         .signature = (lifted ? (codes ? 0x4456424844523135ULL : 0x4456424844523134ULL)
-                             : codes ? 0x4456424844523133ULL : 0x4456424844523131ULL) ^ lut_sig};
+                             : codes ? 0x4456424844523133ULL : 0x4456424844523131ULL) ^ lut_sig ^ write_sig};
     const struct pl_hook *display_hooks[] = {&display_hook};
     const bool peak_hook =
         r->hdr10_mapping.enabled && r->hdr10_mapping.target != DVBRIDGE_HDR10_TARGET_SDR;
@@ -4494,7 +4642,7 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     }
     /* from here on the texture drawn into may hold a part of this picture over an earlier one: the
      * one shown keeps its picture unless it is that texture */
-    if (!tunnel && into == r->hdr10_shown)
+    if (!tunnel && !direct && into == r->hdr10_shown)
         r->hdr10_whole = false;
     /* Hades: HDR over the tunnel: the area outside the place of the picture is black (the codes of
      * PQ 0, which the packer makes the black of the limited range of), as for a picture of Dolby
@@ -4673,7 +4821,7 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
             /* sdr describes the input. Only an active SDR mapping supplies a display target. */
             const struct dvbridge_hdr10_mapping *m = &r->hdr10_mapping;
             const bool to_sdr = m->enabled && m->target == DVBRIDGE_HDR10_TARGET_SDR;
-            r->picture_info[into] = (struct dvbridge_picture_info){
+            *(direct ? &r->direct_info : &r->picture_info[into]) = (struct dvbridge_picture_info){
                 .view = view,
                 .upscaler = r->upscaled && up ? up->method : 0,
                 .curve = r->hdr10_mapping.curve,
@@ -4685,14 +4833,28 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
                 .sdr_gamma = to_sdr ? (m->gamma != 0.0f ? m->gamma : m->gamma22 ? 2.2f : 2.4f) : 0.0f,
             };
         }
-        r->hdr10_shown = into;
-        r->hdr10_whole = true;
+        /* Hades: drawn into the framebuffer: no texture holds the last picture */
+        r->direct_drawn = direct != NULL;
+        r->hdr10_whole = !direct;
+        if (!direct)
+            r->hdr10_shown = into;
         /* Hades: taken from the texture that held it, or kept with what it was drawn from */
         r->reused = kept >= 0;
         if (keyed && kept < 0)
             hdr10_hold(r, into, &held_key, held_blob, held_blob_bytes);
     }
     return ok;
+}
+
+/* Hades: a picture drawn at once into a framebuffer is taken only where OpenGL raised no error (as
+ * dvbridge_render_packed()): the caller then draws it the other way */
+static bool direct_clean(struct dvbridge_renderer *r, bool drawn)
+{
+    if (!drawn || !r->direct_drawn || glGetError() == GL_NO_ERROR)
+        return drawn;
+    r->not_drawn = WHY_DIRECT_GL;
+    r->direct_drawn = false;
+    return false;
 }
 
 bool dvbridge_render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *source,
@@ -4738,12 +4900,14 @@ bool dvbridge_render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *s
                                       NULL);
         trim_kept(r, r->hdr10_ready);
     }
+    r->hdr10_ready = direct_clean(r, r->hdr10_ready);
     restore_gl_state(&state);
     /* (Hades: named for this render only) */
     r->picture = 0;
+    r->direct = NULL;
     {
         const bool drawn = r->hdr10_ready;
-        if (r->tunnel)
+        if (r->tunnel || r->direct_drawn)
             r->hdr10_ready = false;
         return drawn;
     }
@@ -4779,12 +4943,14 @@ bool dvbridge_render_plain(struct dvbridge_renderer *r, const struct pl_frame *s
         r->hdr10_ready = render_hdr10(r, source, NULL, 0, 0.0, NAN, view, width, height, plain);
         gamut_table_kept(r, r->hdr10_ready);
     }
+    r->hdr10_ready = direct_clean(r, r->hdr10_ready);
     restore_gl_state(&state);
     /* (Hades: named for this render only) */
     r->picture = 0;
+    r->direct = NULL;
     {
         const bool drawn = r->hdr10_ready;
-        if (r->tunnel)
+        if (r->tunnel || r->direct_drawn)
             r->hdr10_ready = false;
         return drawn;
     }

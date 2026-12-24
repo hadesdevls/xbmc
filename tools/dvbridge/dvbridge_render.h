@@ -12,6 +12,7 @@
 #define DVBRIDGE_RENDER_H
 #include <libplacebo/renderer.h>
 #include "dvbridge_core.h"
+#include "dvbridge_gl_pack.h"
 #include "dvbridge_hdr10plus_map.h"
 #include "dvbridge_passtime.h"
 #include "dvbridge_trims.h"
@@ -354,6 +355,27 @@ void dvbridge_render_set_picture(struct dvbridge_renderer *renderer, uint64_t pi
  * True when the pictures are kept as codes. */
 #define DVBRIDGE_RENDER_HDR10_STORE 1
 bool dvbridge_render_hdr10_store(struct dvbridge_renderer *renderer, int levels, bool limited);
+/* Hades: or as the pixels that the copy writes into the framebuffer (form: dvbridge_gl_copier_form()), in the order of
+ * its rows (flip: the first one the last of the picture), dithered there too: the picture is put with
+ * dvbridge_gl_copier_put(), the same bytes as its copy, or drawn at once into the framebuffer
+ * (dvbridge_render_set_direct()), by the same shader. The texture has the size of a pixel of the output, a quarter of
+ * that of values. NULL: as dvbridge_render_hdr10_store() says. False, and as if NULL, for a form of other than 10
+ * bits, 8 bits or half-float values, and where the GPU has no texture of it. */
+#define DVBRIDGE_RENDER_HDR10_FORM 1
+bool dvbridge_render_hdr10_form(struct dvbridge_renderer *renderer, const struct dvbridge_gl_copy_form *form, bool flip);
+/* Hades: the next picture of dvbridge_render_hdr10() or dvbridge_render_plain() drawn at once into the framebuffer
+ * that target wraps (of the size of the output), at its place, in the form of dvbridge_render_hdr10_form(): no texture
+ * is made or drawn into, and none is copied. Nothing of the picture is left to show again:
+ * dvbridge_render_hdr10_texture() and dvbridge_render_hdr10_last() are NULL after it, and one that is asked for again
+ * is drawn again. Not for HDR over the tunnel, which has dvbridge_render_plain_packed(). For that render only, and one
+ * that fails has drawn over the framebuffer: the caller draws the picture again without this. NULL: none. */
+#define DVBRIDGE_RENDER_HDR10_DIRECT 1
+void dvbridge_render_set_direct(struct dvbridge_renderer *renderer, pl_tex target);
+/* the last picture of those calls was drawn so */
+bool dvbridge_render_direct_drawn(const struct dvbridge_renderer *renderer);
+/* Hades: the textures of the pictures for HDR10 output let go, where the last picture is not in one of them (it was
+ * drawn directly): the next picture that needs one makes it again. The bytes that they took (0: none). */
+size_t dvbridge_render_hdr10_release(struct dvbridge_renderer *renderer);
 /* Hades: a renderer for dvbridge_render_hdr10() alone, without the 3840x2160 picture that the
  * transport is packed from (132 MB that such a renderer never uses). It keeps two pictures of the
  * size of the output instead, the one shown and the one being drawn (132 MB each at 3840x2160). */
