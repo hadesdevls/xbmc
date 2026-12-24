@@ -588,7 +588,8 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVHDR10PEAK = "videoscreen.hadesdvhdr10peak";
   //! ... its gamut (0: BT.2020, 1: DCI-P3 with D65 white, 2: BT.709)
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVHDR10GAMUT = "videoscreen.hadesdvhdr10gamut";
-  //! ... the curve (0: libplacebo's spline, 1: the BT.2390 EETF)
+  //! ... the curve (dvbridge_hdr10_curve_of_setting(): 3 automatic, the default; 4 SMPTE ST 2094-10 for
+  //! Dolby Vision; 1 the BT.2390 EETF; 2 BT.2390 with libplacebo's knee; 0 libplacebo's spline)
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVHDR10CURVE = "videoscreen.hadesdvhdr10curve";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVHDR10BLACK = "videoscreen.hadesdvhdr10black";
   //! Not shown: the boolean that videoscreen.hadesdvaheadmode took over, kept for earlier builds
