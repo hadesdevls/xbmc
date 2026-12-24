@@ -576,6 +576,12 @@ bool dvbridge_map_color(struct dvbridge_color *out, const void *metadata,
         candidate.dovi.nlq_active = false;
         *residual_omitted = true;
     }
+    /* Hades: a level 1 that contradicts itself is no scene (struct dvbridge_level1): the mastering display's range,
+     * as without one. Without an average the mapping reads neither the minimum nor the clip trim either; its level 3
+     * puts the scene back where it makes it whole (dvbridge_display_mapping()). */
+    const AVDOVIDmData *l1 = av_dovi_find_level(m, 1);
+    if (l1 && (l1->l1.max_pq < l1->l1.avg_pq || l1->l1.max_pq < l1->l1.min_pq))
+        candidate.color.hdr.max_pq_y = candidate.color.hdr.avg_pq_y = 0.0f;
     *out = candidate;
     out->repr.dovi = &out->dovi;
     return true;
