@@ -2968,3 +2968,15 @@ msgstr ""
 msgctxt "#32267"
 msgid "The highest luminance, in cd/m², that the HDR10 InfoFrame tells the display (the peak of the display, measured, for a projector). Applies from the next video."
 msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvllblack" (core #40980)
+#: system/settings/settings.xml
+msgctxt "#32276"
+msgid "Low-Latency: black of the display"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvllblack" (core #40981)
+#: system/settings/settings.xml
+msgctxt "#32277"
+msgid "The black that the display really has, in cd/m², measured on it: Dolby Vision Low-Latency then takes the black of the film to it, with the black level lift of ITU-R BT.2390, so that what is just above black does not sink into the black of the display. The darkest parts rise the most, the brighter ones less, and the peak not at all. Measured on a test film with 0.05 cd/m²: its darkest parts come out at 0.06 cd/m², a shadow of 0.27 cd/m² at 0.54, one of 2 cd/m² at 2.5, mid tones of 22 cd/m² at 23, and the highlights do not change; with 0.0005 cd/m² (an OLED) the darkest parts come out at 0.0017 cd/m² and the rest nearly as before. Too high a value greys the blacks. 0 keeps the black of the film, as before. Applies from the next video."
+msgstr ""
