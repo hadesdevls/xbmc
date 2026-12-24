@@ -398,6 +398,9 @@ void CGUIWindow::DoProcess(unsigned int currentTime, CDirtyRegionList &dirtyregi
   } processTime{firstFrame, std::chrono::steady_clock::now()};
   if (!IsControlDirty() && CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_guiSmartRedraw)
     return;
+  // Hades: ... or where the window does not ask for it in this frame (ProcessDue())
+  if (!ProcessDue(currentTime))
+    return;
 
   // Hades: the pass of this window that its controls are processed in (CGUIProcessPass)
   const KODI::GUILIB::CGUIProcessPass::CProcessing pass(m_passes);

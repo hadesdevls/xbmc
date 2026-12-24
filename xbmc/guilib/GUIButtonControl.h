@@ -106,6 +106,12 @@ protected:
   CGUILabel      m_label;
   CGUILabel      m_label2;
 
+public:
+  //! Hades: one of its texts scrolls (CGUILabel::Scrolls())
+  bool Scrolls() const { return m_label.Scrolls() || m_label2.Scrolls(); }
+
+protected:
+
   CGUIAction m_clickActions;
   CGUIAction m_focusActions;
   CGUIAction m_unfocusActions;

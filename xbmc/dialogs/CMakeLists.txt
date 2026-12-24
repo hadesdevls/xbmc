@@ -50,6 +50,7 @@ set(HEADERS GUIDialogBoxBase.h
             GUIDialogPlayerControls.h
             GUIDialogHadesPlayerInfo.h
             GUIDialogPlayerProcessInfo.h
+            PlayerInfoRefresh.h
             GUIDialogProgress.h
             GUIDialogSeekBar.h
             GUIDialogSelect.h
