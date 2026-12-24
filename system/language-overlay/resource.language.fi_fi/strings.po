@@ -154,3 +154,11 @@ msgstr "Käytä järjestelmän Dolby Vision -laajennuksia Dolby Vision -profiili
 msgctxt "#40205"
 msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
 msgstr "Valitse skannaustoiminto videoiden lisämateriaaleille 'extras'-kansiossa.[CR][Käytössä] Skannaa lisämateriaalit tavallisten videoiden tapaan.[CR][Ei käytössä] Lisää lisämateriaalit kirjastoon niihin liittyvälle videolle."
+
+msgctxt "#65800"
+msgid "176.4"
+msgstr "176,4"
+
+msgctxt "#65801"
+msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
+msgstr "Kiinteässä tilassa Kodi pyytää tätä PCM-äänen näytteenottotaajuutta. Muissa tiloissa se on S/PDIF-lähdön yläraja. Todellinen taajuus riippuu laitteesta."

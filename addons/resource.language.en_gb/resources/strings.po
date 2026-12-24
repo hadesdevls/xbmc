@@ -30774,3 +30774,15 @@ msgstr ""
 msgctxt "#64585"
 msgid "Dolby Vision is unavailable for this video on the current display."
 msgstr ""
+
+#. Hades: sampling rate in kHz for Fixed output or the S/PDIF limit
+#: system/settings/settings.xml
+msgctxt "#65800"
+msgid "176.4"
+msgstr ""
+
+#. Hades: help for the audio sampling rate
+#: system/settings/settings.xml
+msgctxt "#65801"
+msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
+msgstr ""

@@ -38,3 +38,11 @@ msgstr "Esta opción te lleva a los ajustes específicos de tu fuente PVR, si el
 msgctxt "#40205"
 msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
 msgstr "Elegir la acción del escáner para los extras de vídeo en la carpeta \"extras\".[CR][Activado] Escanea los extras de vídeo como vídeos normales.[CR][Desactivado] Añade los extras a la biblioteca asociados al vídeo."
+
+msgctxt "#65800"
+msgid "176.4"
+msgstr "176,4"
+
+msgctxt "#65801"
+msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
+msgstr "En modo fijo, Kodi solicita esta frecuencia de muestreo para PCM. En los demás modos es el límite máximo para S/PDIF. La frecuencia real depende del dispositivo."

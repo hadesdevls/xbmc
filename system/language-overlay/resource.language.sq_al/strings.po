@@ -10438,3 +10438,11 @@ msgstr "Ndryshimi i monitorit mund të kërkojë rinisje."
 msgctxt "#40804"
 msgid "{0:.1f} dB"
 msgstr "{0:.1f} dB"
+
+msgctxt "#65800"
+msgid "176.4"
+msgstr "176.4"
+
+msgctxt "#65801"
+msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
+msgstr "Në mënyrën fikse, Kodi kërkon këtë frekuencë kampionimi për PCM. Në mënyrat e tjera, kjo është vlera maksimale për S/PDIF. Frekuenca reale varet nga pajisja."

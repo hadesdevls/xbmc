@@ -6679,7 +6679,7 @@
           </constraints>
           <control type="edit" format="integer" />
         </setting>
-        <setting id="audiooutput.samplerate" type="integer" label="458" help="36523">
+        <setting id="audiooutput.samplerate" type="integer" label="458" help="65801">
           <level>2</level>
           <default>48000</default>
           <dependencies>
@@ -6696,6 +6696,7 @@
               <option label="34125">48000</option>
               <option label="34126">88200</option>
               <option label="34127">96000</option>
+              <option label="65800">176400</option>
               <option label="34128">192000</option>
               <option label="34129">352800</option>
               <option label="34130">384000</option>

@@ -46,3 +46,11 @@ msgstr "Det här alternativet tar dig till eventuella specifika inställningar f
 msgctxt "#40205"
 msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
 msgstr "Välj skanningsåtgärd för videoextramaterial i mappen ”extras”.[CR][Aktiverad] Sök igenom videoextramaterial som vanliga videor.[CR][Inaktiverad] Lägg till videoextramaterial i biblioteket för den associerade videon."
+
+msgctxt "#65800"
+msgid "176.4"
+msgstr "176,4"
+
+msgctxt "#65801"
+msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
+msgstr "I fast läge begär Kodi den här samplingsfrekvensen för PCM. I andra lägen är den den övre gränsen för S/PDIF. Den faktiska frekvensen beror på enheten."

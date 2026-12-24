@@ -5206,3 +5206,11 @@ msgstr "Ŝanĝo de monitoro povas postuli restartigon."
 msgctxt "#40804"
 msgid "{0:.1f} dB"
 msgstr "{0:.1f} dB"
+
+msgctxt "#65800"
+msgid "176.4"
+msgstr "176,4"
+
+msgctxt "#65801"
+msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
+msgstr "En fiksa reĝimo Kodi petas ĉi tiun specimenigan frekvencon por PCM. En aliaj reĝimoj ĝi estas la supra limo por S/PDIF. La efektiva frekvenco dependas de la aparato."

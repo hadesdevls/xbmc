@@ -13518,3 +13518,11 @@ msgstr "မော်နီတာ ပြောင်းလဲမှုအတွ�
 msgctxt "#40804"
 msgid "{0:.1f} dB"
 msgstr "{0:.1f} dB"
+
+msgctxt "#65800"
+msgid "176.4"
+msgstr "176.4"
+
+msgctxt "#65801"
+msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
+msgstr "ပုံသေမုဒ်တွင် Kodi က PCM အတွက် ဤနမူနာယူနှုန်းကို တောင်းဆိုသည်။ အခြားမုဒ်များတွင် ဤနှုန်းသည် S/PDIF အတွက် အမြင့်ဆုံးနှုန်းဖြစ်သည်။ အမှန်တကယ်အသုံးပြုသည့်နှုန်းသည် စက်ပေါ်တွင် မူတည်သည်။"

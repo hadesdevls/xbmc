@@ -9890,3 +9890,11 @@ msgstr "Tērā pea me tīmata anō i te panoni Aroturuki."
 msgctxt "#40804"
 msgid "{0:.1f} dB"
 msgstr "{0:.1f} dB"
+
+msgctxt "#65800"
+msgid "176.4"
+msgstr "176.4"
+
+msgctxt "#65801"
+msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
+msgstr "I te aratau pūmau ka tono a Kodi i tēnei auau tīpako mō te PCM. I ērā atu aratau koinei te tepenga o runga mō te S/PDIF. Kei te pūrere te tikanga mō te auau tūturu."

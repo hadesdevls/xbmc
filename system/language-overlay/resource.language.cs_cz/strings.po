@@ -38,3 +38,11 @@ msgstr "Tato volba vás přenese k případným specifickým nastavením vašeho
 msgctxt "#40205"
 msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
 msgstr "Vyberte, jakou akci má skener provést u bonusových videí ve složce „extras“.[CR][Povoleno] Prohledá bonusová videa jako běžná videa.[CR][Zakázáno] Přidá bonusová videa do knihovny k příslušnému videu."
+
+msgctxt "#65800"
+msgid "176.4"
+msgstr "176,4"
+
+msgctxt "#65801"
+msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
+msgstr "V pevném režimu Kodi požaduje tuto vzorkovací frekvenci PCM. V ostatních režimech jde o horní mez pro S/PDIF. Skutečná frekvence závisí na zařízení."

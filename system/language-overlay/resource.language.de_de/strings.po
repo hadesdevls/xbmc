@@ -38,3 +38,11 @@ msgstr "Diese Option führt zu den spezifischen Einstellungen Ihres PVR-Backends
 msgctxt "#40205"
 msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
 msgstr "Scanner-Aktion für Videoextras im Ordner „extras“ auswählen.[CR][Aktiviert] Videoextras wie normale Videos durchsuchen.[CR][Deaktiviert] Videoextras dem zugehörigen Video in der Bibliothek hinzufügen."
+
+msgctxt "#65800"
+msgid "176.4"
+msgstr "176,4"
+
+msgctxt "#65801"
+msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
+msgstr "Im Modus „Fest“ fordert Kodi diese Abtastrate für PCM an. In den anderen Modi ist sie die Obergrenze für S/PDIF. Die tatsächliche Abtastrate hängt vom Gerät ab."

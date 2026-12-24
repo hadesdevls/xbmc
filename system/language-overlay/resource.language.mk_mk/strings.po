@@ -8134,3 +8134,11 @@ msgstr "Промената на мониторот може да бара рес
 msgctxt "#40804"
 msgid "{0:.1f} dB"
 msgstr "{0:.1f} dB"
+
+msgctxt "#65800"
+msgid "176.4"
+msgstr "176.4"
+
+msgctxt "#65801"
+msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
+msgstr "Во фиксен режим Kodi ја бара оваа фреквенција на земање примероци за PCM. Во другите режими ова е горната граница за S/PDIF. Вистинската фреквенција зависи од уредот."

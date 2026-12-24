@@ -38,3 +38,11 @@ msgstr "Эта опция откроет особые настройки ваш�
 msgctxt "#40205"
 msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
 msgstr "Выберите действие сканера для дополнительных материалов в папке «extras».[CR][Включено] Сканировать дополнительные материалы как обычные видео.[CR][Отключено] Добавлять дополнительные материалы в медиатеку для связанного видео."
+
+msgctxt "#65800"
+msgid "176.4"
+msgstr "176,4"
+
+msgctxt "#65801"
+msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
+msgstr "В фиксированном режиме Kodi запрашивает эту частоту дискретизации для PCM. В других режимах это верхний предел для S/PDIF. Фактическая частота зависит от устройства."

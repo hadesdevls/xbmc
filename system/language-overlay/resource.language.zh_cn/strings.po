@@ -38,3 +38,11 @@ msgstr "如果 PVR 插件和后端支持，此选项将带您进入 PVR 后端�
 msgctxt "#40205"
 msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
 msgstr "选择对“extras”文件夹中视频额外内容的扫描操作。[CR][启用] 像普通视频一样扫描视频额外内容。[CR][禁用] 将视频额外内容添加到相关视频的资料库中。"
+
+msgctxt "#65800"
+msgid "176.4"
+msgstr "176.4"
+
+msgctxt "#65801"
+msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
+msgstr "在固定模式下，Kodi 会为 PCM 请求此采样率。在其他模式下，此值为 S/PDIF 的采样率上限。实际采样率取决于设备。"

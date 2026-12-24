@@ -582,3 +582,11 @@ msgstr "變更螢幕可能需要重新啟動。"
 msgctxt "#40804"
 msgid "{0:.1f} dB"
 msgstr "{0:.1f} dB"
+
+msgctxt "#65800"
+msgid "176.4"
+msgstr "176.4"
+
+msgctxt "#65801"
+msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
+msgstr "在固定模式下，Kodi 會為 PCM 要求此取樣率。在其他模式下，此值為 S/PDIF 的取樣率上限。實際取樣率取決於裝置。"

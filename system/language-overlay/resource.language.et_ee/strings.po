@@ -354,3 +354,11 @@ msgstr "Tühista rühmitus"
 msgctxt "#40205"
 msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
 msgstr "Vali skanneri tegevus kausta „extras” videolisamaterjalide jaoks.[CR][Lubatud] Skanni videolisamaterjale nagu tavalisi videoid.[CR][Keelatud] Lisa videolisamaterjalid meediakogusse seotud video juurde."
+
+msgctxt "#65800"
+msgid "176.4"
+msgstr "176,4"
+
+msgctxt "#65801"
+msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
+msgstr "Fikseeritud režiimis taotleb Kodi PCM-i jaoks seda diskreetimissagedust. Muudes režiimides on see S/PDIF-i ülempiir. Tegelik sagedus sõltub seadmest."

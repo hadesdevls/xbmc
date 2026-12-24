@@ -9578,3 +9578,11 @@ msgstr "திரை மாற்றத்துக்கு மறுதொட�
 msgctxt "#40804"
 msgid "{0:.1f} dB"
 msgstr "{0:.1f} dB"
+
+msgctxt "#65800"
+msgid "176.4"
+msgstr "176.4"
+
+msgctxt "#65801"
+msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
+msgstr "நிலையான பயன்முறையில் PCM ஒலிக்கு இந்த மாதிரி வீதத்தை Kodi கோருகிறது. பிற பயன்முறைகளில் இது S/PDIF இன் அதிகபட்ச வீதமாகும். உண்மையான வீதம் சாதனத்தைப் பொறுத்தது."

@@ -2526,3 +2526,11 @@ msgstr "モニターを変更すると、再起動が必要になる場合があ
 msgctxt "#40804"
 msgid "{0:.1f} dB"
 msgstr "{0:.1f} dB"
+
+msgctxt "#65800"
+msgid "176.4"
+msgstr "176.4"
+
+msgctxt "#65801"
+msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
+msgstr "固定モードでは、Kodi は PCM にこのサンプリング周波数を要求します。その他のモードでは、この値が S/PDIF の上限となります。実際の周波数は機器によって異なります。"

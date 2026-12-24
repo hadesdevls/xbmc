@@ -15490,3 +15490,11 @@ msgstr "मॉनिटर में बदलाव के लिए पुन�
 msgctxt "#40804"
 msgid "{0:.1f} dB"
 msgstr "{0:.1f} dB"
+
+msgctxt "#65800"
+msgid "176.4"
+msgstr "176.4"
+
+msgctxt "#65801"
+msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
+msgstr "स्थिर मोड में Kodi, PCM के लिए इस सैंपल दर का अनुरोध करता है। दूसरे मोड में यह S/PDIF की अधिकतम दर है। वास्तविक दर डिवाइस पर निर्भर करती है।"
