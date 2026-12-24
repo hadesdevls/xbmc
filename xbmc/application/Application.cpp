@@ -2239,6 +2239,15 @@ public:
     std::unique_lock lock(m_mutex);
     m_step = step;
     m_since = std::chrono::steady_clock::now();
+
+    // A repeat can be due later than the first report for the new step.
+    // Before the first report the existing deadline is already early enough.
+    if (m_reported)
+    {
+      m_reported = false;
+      lock.unlock();
+      m_changed.notify_one();
+    }
   }
 
 private:
@@ -2248,25 +2257,30 @@ private:
   void Run()
   {
     std::unique_lock lock(m_mutex);
-    const char* logged{nullptr};
     auto next = STEP_LOGGED_AFTER;
     while (!m_done)
     {
       const char* const step{m_step};
       const auto since{m_since};
-      if (step != logged)
+      const bool first = !m_reported;
+      if (first)
         next = STEP_LOGGED_AFTER;
-      if (m_changed.wait_until(lock, since + next, [&] { return m_done || m_step != step; }))
+      if (m_changed.wait_until(lock, since + next,
+                               [&] { return m_done || m_step != step || m_since != since; }))
         continue;
 
+      // Step names are string literals. Let shutdown advance while the log
+      // and the thread snapshot use the name and time of this step.
+      m_reported = true;
+      lock.unlock();
       CLog::Log(
           LOGWARNING, "Stopping the application: still at '{}', for {} s", step,
           std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now() - since)
               .count());
-      if (step != logged)
+      if (first)
         LogThreads();
-      logged = step;
       next += STEP_LOGGED_EVERY;
+      lock.lock();
     }
   }
 
@@ -2305,6 +2319,7 @@ private:
   std::condition_variable m_changed;
   const char* m_step{"start"};
   std::chrono::steady_clock::time_point m_since{std::chrono::steady_clock::now()};
+  bool m_reported{false};
   bool m_done{false};
   std::thread m_thread;
 };
