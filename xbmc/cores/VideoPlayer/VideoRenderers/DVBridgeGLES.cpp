@@ -1453,9 +1453,9 @@ void CDVBridgeGLES::LogNotes()
     if (notes.trim_identity)
       CLog::Log(LOGINFO,
                 "DVBridge: the block of level {} for the display's peak ({:.0f} cd/m2, "
-                "target_max_PQ {}) has every code at 2048, the trim of no change: nothing to apply "
-                "to this stream's pictures mapped to the display (its blocks are for {} cd/m2; the "
-                "first picture that has them)",
+                "target_max_PQ {}) has neutral slope, offset, power, chroma weight and saturation "
+                "gain (all five at 2048). The trim pass is skipped for this picture "
+                "(first such picture, blocks for {} cd/m2)",
                 t.level, static_cast<double>(notes.trim_peak), t.target_pq, targets);
     if (notes.trim_none)
       CLog::Log(LOGINFO,
