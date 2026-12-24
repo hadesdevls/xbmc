@@ -149,10 +149,14 @@ enum class TransportModes
 /*!
  * \brief Hades: what a list of modes offers native output at a refresh rate
  *
- * The list is the driver's: a mode that the source or the link cannot carry in 8-bit RGB is not in
- * it (on i915 and amdgpu the driver checks the TMDS clock of each mode before listing it), so a
- * transport mode is chosen only among those that fit. The rate is matched as Kodi matches the
- * refresh rate of a resolution (CResolutionUtils::FindDVTransportResolution(): 0.01 Hz).
+ * The list is the driver's: a mode that the source or the link cannot carry is not in it (on i915
+ * and amdgpu the driver checks the TMDS clock of each mode before listing it). A mode that fits only
+ * as YCbCr 4:2:0 is listed, where the display declares 4:2:0 for it (i915 and amdgpu try that format
+ * when RGB is over the clock): on an HDMI port of 340 MHz, 3840x2160 at 50 and 60 Hz. Such a mode
+ * counts here; the kernel refuses the tunnel on it (DVBRIDGE_REFUSED "ycbcr420"), and native output
+ * falls back to the ordinary output with that refusal in the log and the reason "link"
+ * (DVBRIDGE::REFUSED::Code()). The rate is matched as Kodi matches the refresh rate of a resolution
+ * (CResolutionUtils::FindDVTransportResolution(): 0.01 Hz).
  */
 inline TransportModes TransportModesOf(const std::vector<ModeTraits>& modes, double refresh)
 {
