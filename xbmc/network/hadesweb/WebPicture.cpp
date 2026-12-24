@@ -290,7 +290,12 @@ void Save(const Order& order, const CAnswer& answer)
            : kept == TRIAL::Kept::FULL ? Result::BUSY
                                        : Result::NOTHING);
   };
-  if (order.name == "profile" || order.name == "new")
+  if (order.name != "profile" && order.name != "new" && order.name != "all")
+    return answer(Result::NOT_THAT);
+  // (a curve that is being drawn is kept first: what is saved names one that is there)
+  if (const Result kept = KeepTriedCurve(); kept != Result::DONE)
+    return answer(kept);
+  if (order.name != "all")
   {
     const std::string before = Whole(LIST::All());
     said(order.name == "new" ? TRIAL::KeepAsNew(order.text) : TRIAL::KeepInProfile());
@@ -298,8 +303,6 @@ void Save(const Order& order, const CAnswer& answer)
       History().Did({0, false, PROFILES_CHANGED, before, after}, Clock());
     return;
   }
-  if (order.name != "all")
-    return answer(Result::NOT_THAT);
   // for every film: the settings themselves
   std::vector<std::pair<std::string, std::string>> values;
   const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
@@ -971,6 +974,13 @@ Result TryAgain(const std::string& id, const std::string& value)
 {
   const auto number = Whole(value);
   return number ? TryOne(id, *number, false) : Result::NOT_THAT;
+}
+
+bool OnASide(const std::string& id, int value)
+{
+  return std::ranges::any_of(g_sides,
+                             [&](const std::vector<Set>& side)
+                             { return std::ranges::any_of(side, [&](const Set& set) { return set.setting == id && set.value == value; }); });
 }
 
 Result ProfilesAgain(const std::string& text)

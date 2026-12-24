@@ -34653,6 +34653,12 @@ msgctxt "#66931"
 msgid "A curve that is not saved yet"
 msgstr ""
 
+#. Hades, the picture by hand: the name of a curve that is saved without one; {} is a number
+#: xbmc/network/hadesweb/WebHand.cpp
+msgctxt "#66932"
+msgid "Curve {}"
+msgstr ""
+
 #. Hades: label of setting "videoplayer.hadesgpuclock"
 #: system/settings/settings.xml
 msgctxt "#66950"

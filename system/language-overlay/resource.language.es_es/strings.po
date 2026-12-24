@@ -2747,6 +2747,10 @@ msgctxt "#66931"
 msgid "A curve that is not saved yet"
 msgstr "Una curva sin guardar"
 
+msgctxt "#66932"
+msgid "Curve {}"
+msgstr "Curva {}"
+
 msgctxt "#66950"
 msgid "Raise the clock of the graphics card when a video falls behind"
 msgstr "Subir el reloj de la tarjeta gráfica cuando un vídeo se retrasa"

@@ -6,6 +6,7 @@ set(SOURCES Channel.cpp
             Service.cpp
             WebCalibration.cpp
             WebFilm.cpp
+            WebHand.cpp
             WebKey.cpp
             WebLibrary.cpp
             WebMoments.cpp

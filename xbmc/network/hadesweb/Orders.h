@@ -184,6 +184,11 @@ enum class Op : uint8_t
   RESTART_KODI = 192, //!< Kodi alone, also when it does not answer
   START_CLEAN = 193, //!< 1 the PC again, with Kodi as it comes and what there is kept aside; 0 back to it
 
+  // the picture by hand (windowing/gbm/PictureByHand.h); the values of the film are tried as any other (Op::TRY)
+  HAND = 210, //!< what the display is corrected with, and the curves that there are
+  HAND_PUT = 211, //!< "sdr.black", "hdr.temperature"... and its value; "colours"; "greys.sdr" and a file: of the display
+  HAND_CURVE = 212, //!< "draw" a curve in the film, "drag" it on; "keep.0", "keep.3", "name.3", "out.3"
+  HAND_LINES = 213, //!< the tone curve of the picture of now: "peak of another film;profile;profile"
   TRY_MANY = 214, //!< "id=value;id=value...": several values at once, that are undone together
 };
 
@@ -352,6 +357,10 @@ inline constexpr std::array RULES{
     Rule{Op::RESTART_KODI, Level::REMOTE, Arg::NONE, Needs::NOTHING},
     Rule{Op::START_CLEAN, Level::ADMINISTER, Arg::NUMBER, Needs::NOTHING, 0, 1},
 
+    Rule{Op::HAND, Level::PICTURE, Arg::NONE, Needs::NOTHING},
+    Rule{Op::HAND_PUT, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
+    Rule{Op::HAND_CURVE, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
+    Rule{Op::HAND_LINES, Level::PICTURE, Arg::WORDS, Needs::NOTHING},
     Rule{Op::TRY_MANY, Level::PICTURE, Arg::WORDS, Needs::NOTHING},
 };
 
@@ -487,7 +496,7 @@ inline bool OnlyLooks(Op op)
                              Op::SIGNAL, Op::PAST,   Op::PROFILES_OUT, Op::EQUALIZER,     Op::PC,   Op::LOG,
                              Op::REPORT, Op::PHONES, Op::REPORT_PART,  Op::MOMENTS,
                              Op::KEYS,   Op::PROJECTOR, Op::CALIBRATION, Op::CALIBRATION_HALF, Op::SCREEN,
-                             Op::ROOM};
+                             Op::ROOM,   Op::HAND,   Op::HAND_LINES};
   return std::ranges::find(LOOKS, op) != LOOKS.end();
 }
 

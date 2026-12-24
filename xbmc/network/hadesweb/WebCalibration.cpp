@@ -115,6 +115,11 @@ constexpr const char* SettingOf(Kind kind)
   return kind == Kind::SDR ? CSettings::SETTING_VIDEOSCREEN_HADESLUT3DSDR : CSettings::SETTING_VIDEOSCREEN_HADESLUT3DHDR;
 }
 
+constexpr const char* GreysOf(Kind kind)
+{
+  return kind == Kind::SDR ? CSettings::SETTING_VIDEOSCREEN_HADESGREYSDR : CSettings::SETTING_VIDEOSCREEN_HADESGREYHDR;
+}
+
 //! The file of the folder that the path of a setting is; empty: it is none of them
 std::string OfFolder(const std::string& path)
 {
@@ -525,8 +530,12 @@ void Out(const Order& order, const CAnswer& answer)
   // (nothing is left pointing at a file that is not there, nor for another display)
   const auto settings = Kodi();
   for (const Kind kind : {Kind::SDR, Kind::HDR})
+  {
     if (OfFolder(settings->GetString(SettingOf(kind))) == order.text)
       settings->SetString(SettingOf(kind), "");
+    if (OfFolder(settings->GetString(GreysOf(kind))) == order.text)
+      settings->SetString(GreysOf(kind), "");
+  }
   for (const std::string& folder : {std::string(FOLDER), Folder()})
     Screen()->ForgetDisplayLut(folder + order.text);
   Changed(settings);
@@ -573,6 +582,8 @@ void All(const CAnswer& answer)
   {
     for (const std::string& path : output->DisplayLutPaths())
       used.push_back(OfFolder(path));
+    for (const Kind kind : {Kind::SDR, Kind::HDR})
+      used.push_back(OfFolder(settings->GetString(GreysOf(kind))));
     if (const auto display = output->DeclaredDisplay())
       out["display"] = display->GetModel();
     out["kept"] = !output->DisplayLutKey().empty();
@@ -638,6 +649,7 @@ void TellCalibration(const Tell& tell)
   out["hand"] = ByHand();
   out["half"] = Screen()->LutHalf();
   out["n"] = g_changes.load();
+  out["h"] = HandIs();
   tell("lut", Level::PICTURE, out);
 }
 
@@ -648,6 +660,16 @@ void StopCalibration()
   g_halfEnds.reset();
   if (auto* output = Screen())
     output->ShowLutHalf(0ms);
+}
+
+std::string CalibrationPath(const std::string& name)
+{
+  return IsFileName(name) && About(Folder() + name) ? FOLDER + name : "";
+}
+
+std::string CalibrationName(const std::string& path)
+{
+  return OfFolder(path);
 }
 
 Result CalibrationAgain(const std::string& text)
@@ -688,6 +710,14 @@ void StopCalibration()
 Result CalibrationAgain(const std::string& text)
 {
   return Result::NOTHING;
+}
+std::string CalibrationPath(const std::string& name)
+{
+  return "";
+}
+std::string CalibrationName(const std::string& path)
+{
+  return "";
 }
 } // namespace HADESWEB::PARTS
 

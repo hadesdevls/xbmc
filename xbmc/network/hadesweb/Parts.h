@@ -123,6 +123,8 @@ void TellPicture(const Tell& tell);
 void StopPicture();
 //! What was tried and undone, or the other way round
 Result TryAgain(const std::string& id, const std::string& value);
+//! Whether one of the two tries beside each other has that value, also the one that is not on now
+bool OnASide(const std::string& id, int value);
 //! In History(), the text of all the profiles before and after
 constexpr const char* PROFILES_CHANGED = "videoscreen.hadesprofilestext";
 Result ProfilesAgain(const std::string& text);
@@ -166,6 +168,21 @@ void StopCalibration();
 //! In History(), which ones were in use before and after
 constexpr const char* CALIBRATION_CHANGED = "videoscreen.hadeslut3dfiles";
 Result CalibrationAgain(const std::string& text);
+//! What a setting has for one of its files, and the file that it has; empty: it is none of them
+std::string CalibrationPath(const std::string& name);
+std::string CalibrationName(const std::string& path);
+
+// ---- the picture by hand: what corrects the display, and the curves (WebHand.cpp)
+void Hand(const Order& order, const CAnswer& answer);
+//! It is another number where any of it is another thing: the page asks again
+int HandIs();
+//! In History(), what the display was corrected with before and after, and the text of the curves
+constexpr const char* HAND_CHANGED = "videoscreen.hadeshand";
+constexpr const char* CURVES_CHANGED = "videoscreen.hadescurves";
+Result HandAgain(const std::string& text);
+Result CurvesAgain(const std::string& text);
+//! The curve that is being drawn in the film, if any, is kept with those that are saved: what is saved next names it
+Result KeepTriedCurve();
 
 // ---- several values at once, by hand or at an hour (WebMoments.cpp)
 void StartMoments();

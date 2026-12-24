@@ -143,15 +143,30 @@ void Step(int way, const CAnswer& answer)
   const auto changes = way < 0 ? history.Back() : history.Again();
   if (changes.empty())
     return answer(Result::NOTHING);
+  // (what is of a part goes back by itself; the settings, all of them together, after)
   std::vector<std::pair<std::string, std::string>> to;
+  Result parts = Result::DONE;
   for (const Change& change : changes)
-    to.emplace_back(change.id, way < 0 ? change.before : change.after);
-  if (changes.front().tried)
-    return answer(TryAgain(to.front().first, to.front().second));
-  if (to.front().first == PROFILES_CHANGED)
-    return answer(ProfilesAgain(to.front().second));
-  if (to.front().first == CALIBRATION_CHANGED)
-    return answer(CalibrationAgain(to.front().second));
+  {
+    const std::string& value = way < 0 ? change.before : change.after;
+    Result one = Result::DONE;
+    if (change.tried)
+      one = TryAgain(change.id, value);
+    else if (change.id == PROFILES_CHANGED)
+      one = ProfilesAgain(value);
+    else if (change.id == CALIBRATION_CHANGED)
+      one = CalibrationAgain(value);
+    else if (change.id == HAND_CHANGED)
+      one = HandAgain(value);
+    else if (change.id == CURVES_CHANGED)
+      one = CurvesAgain(value);
+    else
+      to.emplace_back(change.id, value);
+    if (one != Result::DONE)
+      parts = one;
+  }
+  if (to.empty())
+    return answer(parts);
   const Result can = CheckSettings(to);
   answer(can);
   if (can == Result::DONE)
