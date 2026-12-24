@@ -9,6 +9,7 @@
 #pragma once
 
 #include "IFile.h"
+#include "OptionHeaders.h"
 #include "utils/HttpHeader.h"
 #include "utils/RingBuffer.h"
 
@@ -201,6 +202,9 @@ namespace XFILE
       //! Hades: the address a redirect came from, to ask again when the one it sent to is refused
       std::string m_origUrl;
       std::string m_credentialsOrigin; //!< Hades: CredentialsGoToUrl()
+      //! Hades: the headers that the options of the address set, undone at the next address
+      COptionHeaders m_optionHeaders;
+      bool m_cookieOfOptions{false}; //!< Hades: m_cookie is that of the options of the address
       bool m_credentialsHeldLogged{false};
       bool m_knownRedirectOff{false}; //!< Hades: TakeKnownRedirect() takes none (the address asked)
       std::string m_userAgent;
