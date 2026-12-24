@@ -9,6 +9,7 @@ set(SOURCES GUIMediaWindow.cpp
             GUIWindowSplash.cpp
             GUIWindowStartup.cpp
             GUIWindowSystemInfo.cpp
+            HomeEditor.cpp
             HomeSources.cpp)
 
 set(HEADERS GUIMediaWindow.h
@@ -22,6 +23,8 @@ set(HEADERS GUIMediaWindow.h
             GUIWindowSplash.h
             GUIWindowStartup.h
             GUIWindowSystemInfo.h
-            HomePins.h)
+            HomeNotes.h
+            HomePins.h
+            HomeSources.h)
 
 core_add_library(windows)

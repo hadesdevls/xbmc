@@ -9,6 +9,7 @@
 #pragma once
 
 #include "ContextMenuItem.h"
+#include "windows/HomeSources.h"
 
 #include <memory>
 
@@ -35,6 +36,18 @@ struct CAddRemoveFavourite : IContextMenuItem
   std::string GetLabel(const CFileItem& item) const override;
   bool IsVisible(const CFileItem& item) const override;
   bool Execute(const std::shared_ptr<CFileItem>& item) const override;
+};
+
+//! A folder of a video add-on, on Home or in the search of Hades
+struct CHadesPlace : IContextMenuItem
+{
+  explicit CHadesPlace(KODI::HOME::Place place) : m_place(place) {}
+  std::string GetLabel(const CFileItem& item) const override;
+  bool IsVisible(const CFileItem& item) const override;
+  bool Execute(const std::shared_ptr<CFileItem>& item) const override;
+
+private:
+  const KODI::HOME::Place m_place;
 };
 
 }

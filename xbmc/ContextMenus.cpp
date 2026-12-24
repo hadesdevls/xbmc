@@ -20,6 +20,7 @@
 #include "utils/StringUtils.h"
 #include "utils/URIUtils.h"
 #include "utils/Variant.h"
+#include "windows/GUIMediaWindow.h"
 
 using namespace KODI;
 
@@ -112,6 +113,38 @@ bool CAddRemoveFavourite::IsVisible(const CFileItem& item) const
 bool CAddRemoveFavourite::Execute(const std::shared_ptr<CFileItem>& item) const
 {
   return CServiceBroker::GetFavouritesService().AddOrRemove(*item.get(), GetTargetWindowID(*item));
+}
+
+namespace
+{
+// The folder that lists the item. Only a window of folders knows it.
+std::string ListingFolder()
+{
+  auto& manager = CServiceBroker::GetGUI()->GetWindowManager();
+  const auto* window =
+      dynamic_cast<const CGUIMediaWindow*>(manager.GetWindow(manager.GetActiveWindow()));
+  return window ? window->CurrentDirectory().GetPath() : std::string{};
+}
+} // namespace
+
+std::string CHadesPlace::GetLabel(const CFileItem& item) const
+{
+  const bool placed = HOME::IsPlaced(item, m_place);
+  if (m_place == HOME::Place::HOME)
+    return HOME::Text(placed ? 66001 : 66000);
+  return HOME::Text(placed ? 66003 : 66002);
+}
+
+bool CHadesPlace::IsVisible(const CFileItem& item) const
+{
+  return item.IsPlugin() &&
+         (HOME::IsPlaced(item, m_place) || HOME::CanPlace(item, ListingFolder(), m_place));
+}
+
+bool CHadesPlace::Execute(const std::shared_ptr<CFileItem>& item) const
+{
+  HOME::TogglePlace(*item, ListingFolder(), m_place);
+  return true;
 }
 
 } // namespace CONTEXTMENU

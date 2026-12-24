@@ -3,13 +3,13 @@
  *  SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-#include "GUIWindowHome.h"
+#include "HomeSources.h"
 
 #include "FileItem.h"
 #include "FileItemList.h"
 #include "GUIInfoManager.h"
 #include "GUIPassword.h"
-#include "HomePins.h"
+#include "GUIWindowHome.h"
 #include "MediaSource.h"
 #include "ServiceBroker.h"
 #include "URL.h"
@@ -19,18 +19,24 @@
 #include "addons/PluginSource.h"
 #include "addons/Skin.h"
 #include "addons/addoninfo/AddonType.h"
+#include "dialogs/GUIDialogKaiToast.h"
 #include "dialogs/GUIDialogSelect.h"
 #include "favourites/FavouritesService.h"
 #include "favourites/FavouritesURL.h"
+#include "filesystem/File.h"
+#include "filesystem/PluginDirectory.h"
 #include "filesystem/PluginRequest.h"
 #include "guilib/GUIBaseContainer.h"
 #include "guilib/GUIComponent.h"
+#include "guilib/GUIKeyboardFactory.h"
 #include "guilib/GUIListContainer.h"
+#include "guilib/GUITextLayout.h"
 #include "guilib/GUIWindowManager.h"
 #include "guilib/WindowIDs.h"
 #include "guilib/guiinfo/GUIInfo.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
 #include "guilib/listproviders/DirectoryProvider.h"
+#include "interfaces/generic/ScriptText.h"
 #include "messaging/ApplicationMessenger.h"
 #include "profiles/ProfileManager.h"
 #include "resources/LocalizeStrings.h"
@@ -42,11 +48,12 @@
 #include "utils/Variant.h"
 
 #include <algorithm>
-#include <atomic>
+#include <cstdint>
 #include <string>
 #include <utility>
 #include <vector>
 
+using namespace std::chrono_literals;
 using namespace KODI::HOME;
 
 namespace
@@ -57,64 +64,46 @@ constexpr int ID_SHORTCUTS = 28105;
 constexpr int ID_SOURCE = 28112;
 constexpr int ID_ROW = 28113;
 
-struct Source
-{
-  std::string key;
-  std::string label;
-  std::string icon;
-  std::string url;
-  bool favourite;
-};
+constexpr const char* NOTES_FILE = "special://profile/hades-home.txt";
+constexpr size_t MAX_NOTES_FILE = 1024 * 1024;
+constexpr size_t MAX_LABEL = 120;
 
-std::string Text(int id)
-{
-  return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(id);
-}
-
-int ActiveProfile()
-{
-  auto* gui = CServiceBroker::GetGUI();
-  if (!gui || gui->GetWindowManager().IsSwitchingProfile())
-    return -1;
-  const auto skin = gui->GetSkinInfo();
-  if (!skin || skin->ID() != "skin.hades")
-    return -1;
-  const auto manager = CServiceBroker::GetSettingsComponent()->GetProfileManager();
-  const auto& profile = manager->GetCurrentProfile();
-  if ((profile.videoLocked() || profile.addonmanagerLocked() || profile.filesLocked()) &&
-      !g_passwordManager.IsMasterLockUnlocked(false))
-    return -1;
-  return profile.getId();
-}
+// How long an answer of an add-on serves before going back to its row asks for another.
+constexpr auto FRESH = 10min;
 
 int Setting(ADDON::CSkinInfo& skin, int profile)
 {
   return skin.TranslateString("hades.home.sources." + std::to_string(profile));
 }
 
-std::optional<Pins> ReadPins(int profile)
+Notes ReadNotes()
 {
-  if (profile < 0 || ActiveProfile() != profile)
-    return std::nullopt;
-  auto skin = CServiceBroker::GetGUI()->GetSkinInfo();
-  return Pins::Parse(skin->GetString(Setting(*skin, profile)));
+  XFILE::CFile file;
+  std::vector<uint8_t> data;
+  if (!XFILE::CFile::Exists(NOTES_FILE) || file.LoadFile(NOTES_FILE, data) <= 0 ||
+      data.size() > MAX_NOTES_FILE)
+    return {};
+  return Notes::Parse({reinterpret_cast<const char*>(data.data()), data.size()});
 }
 
-std::string Key(const std::string& path)
+// A reader finds the old file or the new one, never half of one.
+bool WriteNotes(const Notes& notes)
 {
-  using KODI::UTILITY::CDigest;
-  auto key = CDigest::Calculate(CDigest::Type::SHA256, path);
-  StringUtils::ToLower(key);
-  return key;
-}
+  const std::string data = notes.Save();
+  if (data.empty())
+    return !XFILE::CFile::Exists(NOTES_FILE) || XFILE::CFile::Delete(NOTES_FILE);
 
-bool WindowMatches(int condition, int window)
-{
-  using KODI::GUILIB::GUIINFO::CGUIInfo;
-  const auto& controls =
-      CServiceBroker::GetGUI()->GetInfoManager().GetInfoProviders().GetGUIControlsInfoProvider();
-  bool matches = false;
-  return controls.GetBool(matches, nullptr, WINDOW_HOME, CGUIInfo(condition, window)) && matches;
+  const std::string part = std::string(NOTES_FILE) + ".new";
+  XFILE::CFile file;
+  if (!file.OpenForWrite(part, true))
+    return false;
+  const bool written = file.Write(data.data(), data.size()) == static_cast<ssize_t>(data.size());
+  file.Flush();
+  file.Close();
+  if (written && XFILE::CFile::Rename(part, NOTES_FILE))
+    return true;
+  XFILE::CFile::Delete(part);
+  return false;
 }
 
 std::string ItemKey(const std::shared_ptr<CGUIListItem>& item)
@@ -155,9 +144,141 @@ bool Unlocked(CURL path)
                        !(*shares)[index].GetLockInfo().IsLocked());
 }
 
-// Read only the enabled extensions and the current profile's favourites.
+// A folder of a plug-in, as ActivateWindow opens it: with or without a final slash.
+bool IsFolderOf(const CURL& target, const std::string& path)
+{
+  return PluginId(path) == target.GetHostName() && target.GetDomain().empty() &&
+         target.GetUserName().empty() && target.GetPassWord().empty() && !target.HasPort() &&
+         target.GetProtocolOptions().empty();
+}
+
+// A search that was just opened in its add-on, until the address of its results is known.
+struct Opened
+{
+  int profile;
+  Source source;
+  std::string words;
+  std::shared_ptr<CScriptText> text; //!< none until the add-on is run with it
+  Row::Clock::time_point end;
+};
+std::unique_ptr<Opened> opened;
+
+constexpr auto TEXT_LIMIT = 60s;
+constexpr auto OPEN_LIMIT = 120s;
+
+void SetAnswer(const Opened& search, const std::string& answer)
+{
+  const auto config = ReadConfig(search.profile);
+  if (!config || config->pins.Find(search.source.key) == config->pins.Count())
+    return;
+  auto changed = *config;
+  const auto* known = changed.notes.Find(search.source.url);
+  Note note = known ? *known : Note{Note::Kind::NAME, search.source.url, {}, {}, {}};
+  if (note.answer == answer)
+    return;
+  note.answer = answer;
+  if (changed.notes.Set(std::move(note)))
+    WriteConfig(search.profile, *config, std::move(changed));
+}
+} // namespace
+
+namespace KODI::HOME
+{
+std::string Text(int id)
+{
+  return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(id);
+}
+
+std::string PlainText(std::string text)
+{
+  CGUITextLayout::Filter(text);
+  std::ranges::replace_if(text, [](unsigned char c) { return c < 0x20 || c == 0x7f; }, ' ');
+  if (text.size() > MAX_LABEL)
+  {
+    size_t end = MAX_LABEL;
+    while (end > 0 && (static_cast<unsigned char>(text[end]) & 0xC0) == 0x80)
+      --end; // not in the middle of a letter
+    text.resize(end);
+  }
+  StringUtils::Trim(text);
+  return text;
+}
+
+int ActiveProfile()
+{
+  auto* gui = CServiceBroker::GetGUI();
+  if (!gui || gui->GetWindowManager().IsSwitchingProfile())
+    return -1;
+  const auto skin = gui->GetSkinInfo();
+  if (!skin || skin->ID() != "skin.hades")
+    return -1;
+  const auto manager = CServiceBroker::GetSettingsComponent()->GetProfileManager();
+  const auto& profile = manager->GetCurrentProfile();
+  if ((profile.videoLocked() || profile.addonmanagerLocked() || profile.filesLocked()) &&
+      !g_passwordManager.IsMasterLockUnlocked(false))
+    return -1;
+  return profile.getId();
+}
+
+std::optional<Pins> ReadPins(int profile)
+{
+  if (profile < 0 || ActiveProfile() != profile)
+    return std::nullopt;
+  auto skin = CServiceBroker::GetGUI()->GetSkinInfo();
+  return Pins::Parse(skin->GetString(Setting(*skin, profile)));
+}
+
+std::optional<Config> ReadConfig(int profile)
+{
+  auto pins = ReadPins(profile);
+  if (!pins)
+    return std::nullopt;
+  // Without folders there is no file to look for.
+  return Config{*pins, pins->Count() ? ReadNotes() : Notes{}};
+}
+
+bool WriteConfig(int profile, const Config& before, Config after)
+{
+  const auto current = ReadConfig(profile);
+  if (!current || current->pins.Save() != before.pins.Save() ||
+      current->notes.Save() != before.notes.Save())
+    return false; // The settings changed while a dialog was open.
+
+  after.notes.Keep([&after](const std::string& url)
+                   { return after.pins.Find(Key(url)) < after.pins.Count(); });
+  if (after.notes.Save() != before.notes.Save() && !WriteNotes(after.notes))
+  {
+    Notify(Text(257), Text(66020));
+    return false;
+  }
+  if (after.pins.Save() != before.pins.Save())
+  {
+    auto skin = CServiceBroker::GetGUI()->GetSkinInfo();
+    skin->SetString(Setting(*skin, profile), after.pins.Save());
+  }
+  return true;
+}
+
+std::string Key(const std::string& path)
+{
+  using KODI::UTILITY::CDigest;
+  auto key = CDigest::Calculate(CDigest::Type::SHA256, path);
+  StringUtils::ToLower(key);
+  return key;
+}
+
+bool WindowMatches(int condition, int window)
+{
+  using KODI::GUILIB::GUIINFO::CGUIInfo;
+  const auto& controls =
+      CServiceBroker::GetGUI()->GetInfoManager().GetInfoProviders().GetGUIControlsInfoProvider();
+  bool matches = false;
+  return controls.GetBool(matches, nullptr, WINDOW_HOME, CGUIInfo(condition, window)) && matches;
+}
+
+// Reads only the enabled extensions, the current profile's favourites and its notes.
 // Never execute a favourite or ask a plug-in for a listing to build this menu.
-std::vector<Source> Sources()
+std::vector<Source> Sources(const Notes& notes)
 {
   std::vector<Source> sources;
   ADDON::VECADDONS plugins;
@@ -174,8 +295,17 @@ std::vector<Source> Sources()
       root.SetOptions("?content_type=video");
     const auto icon = addon->Icon();
     const bool local = icon.starts_with("special://") || icon.starts_with('/');
-    sources.push_back({Key(root.Get()), addon->Name(), local ? icon : "", root.Get(), false});
+    sources.push_back({Key(root.Get()), PlainText(addon->Name()), local ? icon : "", root.Get(),
+                       Source::Kind::ADDON, {}, {}});
   }
+
+  const auto addons = sources;
+  const auto addonOf = [&addons](const CURL& target)
+  {
+    const auto it = std::ranges::find_if(addons, [&target](const Source& source)
+                                         { return PluginId(source.url) == target.GetHostName(); });
+    return it == addons.end() ? nullptr : &*it;
+  };
 
   CFileItemList favourites;
   CServiceBroker::GetFavouritesService().GetAll(favourites);
@@ -188,33 +318,73 @@ std::vector<Source> Sources()
         favourite.GetWindowID() != WINDOW_VIDEO_NAV)
       continue;
 
-    // ActivateWindow opens folders, including plug-in routes with no final slash.
     const auto& path = favourite.GetTarget();
-    if (!path.starts_with("plugin://") || path.find_first_of("\r\n") != std::string::npos)
-      continue;
     const CURL target(path);
-    if (!target.GetDomain().empty() || !target.GetUserName().empty() ||
-        !target.GetPassWord().empty() || target.HasPort() || !target.GetProtocolOptions().empty() ||
-        !Unlocked(target))
+    if (!IsFolderOf(target, path) || !Unlocked(target))
       continue;
-    const auto parent = std::ranges::find_if(sources, [&](const Source& source)
-    {
-      return !source.favourite && CURL(source.url).GetHostName() == target.GetHostName();
-    });
-    if (parent == sources.end())
-      continue;
+    const auto* addon = addonOf(target);
     const auto key = Key(target.Get());
-    if (std::ranges::find(sources, key, &Source::key) != sources.end())
+    if (!addon || std::ranges::find(sources, key, &Source::key) != sources.end())
       continue;
-    sources.push_back({key, parent->label + " / " + item->GetLabel(), parent->icon, target.Get(),
-                       true});
+    sources.push_back({key, addon->label + " / " + PlainText(item->GetLabel()), addon->icon,
+                       target.Get(), Source::Kind::FAVOURITE, {}, {}});
+  }
+
+  for (const auto& note : notes.All())
+  {
+    const auto key = Key(note.url);
+    auto it = std::ranges::find(sources, key, &Source::key);
+    if (it == sources.end())
+    {
+      const CURL target(note.url);
+      if (note.kind == Note::Kind::NAME || !IsFolderOf(target, note.url) || !Unlocked(target))
+        continue;
+      const auto* addon = addonOf(target);
+      if (!addon)
+        continue;
+      sources.push_back({key, addon->label, addon->icon, note.url,
+                         note.kind == Note::Kind::ACTION ? Source::Kind::ACTION
+                                                         : Source::Kind::FOLDER,
+                         note.parent, {}});
+      it = sources.end() - 1;
+    }
+    else if (note.kind == Note::Kind::FOLDER)
+      it->kind = Source::Kind::FOLDER; // It stays when the favourite goes.
+    if (!note.name.empty())
+      it->label = PlainText(note.name);
+    it->answer = note.answer;
   }
   std::ranges::sort(sources, {}, &Source::label);
   return sources;
 }
 
-int Select(int profile, const std::string& title, const std::vector<std::string>& entries,
-           int selected = 0)
+std::vector<Source> SearchSources(const Config& config)
+{
+  const auto sources = Sources(config.notes);
+  std::vector<Source> result;
+  for (size_t i = 0; i < config.pins.Count(); ++i)
+  {
+    if (!config.pins[i].search)
+      continue;
+    const auto it = std::ranges::find(sources, config.pins[i].key, &Source::key);
+    if (it != sources.end() && it->kind != Source::Kind::ADDON)
+      result.push_back(*it);
+  }
+  return result;
+}
+
+bool GoesToVideo(int nextWindow)
+{
+  // After a close animation, AfterRender calls Close(true) without the destination.
+  // CloseWindowSync still has Window.Next set until the animation finishes.
+  return nextWindow == WINDOW_VIDEO_NAV || nextWindow == WINDOW_FULLSCREEN_VIDEO ||
+         (nextWindow == 0 && WindowMatches(WINDOW_NEXT, WINDOW_VIDEO_NAV));
+}
+
+int Select(int profile,
+           const std::string& title,
+           const std::vector<std::string>& entries,
+           int selected)
 {
   if (profile != ActiveProfile() || entries.empty())
     return -1;
@@ -234,191 +404,269 @@ int Select(int profile, const std::string& title, const std::vector<std::string>
   return choice >= 0 && choice < static_cast<int>(entries.size()) ? choice : -1;
 }
 
-std::string View(const Pin& pin)
+void Notify(const std::string& title, const std::string& message)
 {
-  return Text(pin.search ? 137 : (pin.row ? 535 : 111));
+  CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Info, title, message);
 }
 
-std::optional<Pins> Edit(int profile, const Pins& saved, size_t position)
+void Search(int profile)
 {
-  auto pins = saved;
-  const auto sources = Sources();
-  std::vector<std::string> entries;
-  std::vector<const Source*> available;
-  const Source* changed{nullptr};
-  for (const auto& source : sources)
-    if (pins.Find(source.key) == pins.Count())
-      available.push_back(&source);
-
-  for (size_t i = 0; i < pins.Count(); ++i)
-  {
-    auto it = std::ranges::find(sources, pins[i].key, &Source::key);
-    entries.push_back((it == sources.end() ? Text(10005) : it->label) + " / " + View(pins[i]));
-  }
-  if (pins.Count() < Pins::MAX_PINS && !available.empty())
-    entries.push_back(Text(15019));
-
-  if (entries.empty())
-  {
-    Select(profile, Text(1037), {Text(284)});
-    return std::nullopt;
-  }
-
-  int selected = Select(profile, Text(31040), entries, position > 0 ? position - 1 : 0);
-  if (selected < 0)
-    return std::nullopt;
-  const auto index = static_cast<size_t>(selected);
-  if (index == pins.Count())
-  {
-    std::vector<std::string> labels;
-    for (const auto* source : available)
-      labels.push_back(source->label);
-    const int choice = Select(profile, Text(1037) + " / " + Text(1036), labels);
-    if (choice < 0)
-      return std::nullopt;
-    std::vector<std::string> modes{Text(111), Text(535)};
-    if (available[choice]->favourite)
-      modes.push_back(Text(137));
-    const int mode = Select(profile, labels[choice], modes);
-    changed = available[choice];
-    if (mode < 0 || !pins.Add({changed->key, mode == 1, mode == 2}))
-      return std::nullopt;
-  }
-  else
-  {
-    std::vector<Pins::Edit> edits;
-    std::vector<std::string> labels;
-    const auto source = std::ranges::find(sources, pins[index].key, &Source::key);
-    if (source != sources.end())
-    {
-      if (pins[index].row || pins[index].search)
-      {
-        labels.push_back(Text(111));
-        edits.push_back(Pins::Edit::SHORTCUT);
-      }
-      if (!pins[index].row)
-      {
-        labels.push_back(Text(535));
-        edits.push_back(Pins::Edit::ROW);
-      }
-      if (source->favourite && !pins[index].search)
-      {
-        labels.push_back(Text(137));
-        edits.push_back(Pins::Edit::SEARCH);
-      }
-    }
-    if (index > 0)
-    {
-      labels.push_back(Text(13332));
-      edits.push_back(Pins::Edit::UP);
-    }
-    if (index + 1 < pins.Count())
-    {
-      labels.push_back(Text(13333));
-      edits.push_back(Pins::Edit::DOWN);
-    }
-    labels.push_back(Text(1210));
-    edits.push_back(Pins::Edit::REMOVE);
-    const int choice = Select(profile, entries[index], labels);
-    if (choice < 0 || !pins.Change(index, edits[choice]))
-      return std::nullopt;
-    if (edits[choice] == Pins::Edit::ROW || edits[choice] == Pins::Edit::SHORTCUT ||
-        edits[choice] == Pins::Edit::SEARCH)
-      changed = &*source;
-  }
-
-  // A modal dialog can outlive a favourite, permission or plug-in. Missing
-  // entries can still be removed and reordered, but cannot be enabled.
-  if (changed)
-  {
-    const auto current = Sources();
-    const auto it = std::ranges::find(current, changed->key, &Source::key);
-    if (it == current.end() || it->favourite != changed->favourite)
-      return std::nullopt;
-  }
-  return pins;
-}
-
-// A search shortcut is a folder chosen by the user. Open it exactly as the
-// video window would. The plug-in decides whether and how to ask for text.
-void OpenSearch(int profile, const Pins& saved)
-{
-  if (!saved.HasSearch())
+  const auto pins = ReadPins(profile);
+  if (!pins || !pins->HasSearch())
     return;
-  auto choices = [](const auto& sources, const Pins& pins)
-  {
-    std::vector<Source> result;
-    for (size_t i = 0; i < pins.Count(); ++i)
-    {
-      if (!pins[i].search)
-        continue;
-      const auto it = std::ranges::find(sources, pins[i].key, &Source::key);
-      if (it != sources.end() && it->favourite)
-        result.push_back(*it);
-    }
-    return result;
-  };
-  auto available = choices(Sources(), saved);
-  if (available.empty())
+  if (const auto config = ReadConfig(profile))
+    Search(profile, SearchSources(*config));
+}
+
+void Search(int profile, std::vector<Source> sources, std::string words)
+{
+  if (sources.empty())
   {
     Select(profile, Text(137), {Text(10005)});
     return;
   }
-  if (available.size() > 1)
+
+  auto& manager = CServiceBroker::GetGUI()->GetWindowManager();
+  const int window = manager.GetActiveWindow();
+  const auto opens = [](const Source& source) { return source.answer == Note::OPENS; };
+  if (words.empty() && !std::ranges::all_of(sources, opens))
+  {
+    if (!AskWords(words))
+      return;
+    if (profile != ActiveProfile() || window != manager.GetActiveWindow())
+      return;
+  }
+
+  size_t choice = 0;
+  if (sources.size() > 1)
   {
     std::vector<std::string> labels;
-    for (const auto& item : available)
-      labels.push_back(item.label);
-    const int choice = Select(profile, Text(137), labels);
-    const auto pins = ReadPins(profile);
-    if (choice < 0 || !pins || pins->Save() != saved.Save())
+    for (const auto& source : sources)
+      labels.push_back(source.label);
+    const int selected = Select(profile, Text(137), labels);
+    if (selected < 0 || window != manager.GetActiveWindow())
       return;
-    const auto key = available[choice].key;
-    available = choices(Sources(), *pins);
-    if (choice >= static_cast<int>(available.size()) || available[choice].key != key)
-      return;
-    std::swap(available[choice], available.front());
+    choice = static_cast<size_t>(selected);
   }
-  auto& manager = CServiceBroker::GetGUI()->GetWindowManager();
-  if (profile == ActiveProfile() && manager.GetActiveWindow() == WINDOW_HOME)
-    manager.ActivateWindow(WINDOW_VIDEO_NAV,
-                           std::vector<std::string>{available.front().url, "return", "search"});
+  OpenSearch(profile, sources[choice], words);
 }
-} // namespace
 
-// Event callbacks never access controls. FrameMove retires a changed source on the GUI thread.
-class CHomeSourceWatch
+bool AskWords(std::string& words)
 {
-public:
-  explicit CHomeSourceWatch(const Source& source) : m_favourite(source.favourite)
+  if (!CGUIKeyboardFactory::ShowAndGetInput(words, CVariant{Text(137)}, false))
+    return false;
+  StringUtils::Trim(words);
+  return !words.empty();
+}
+
+void OpenSearch(int profile, const Source& source, const std::string& words)
+{
+  opened.reset();
+  // A dialog can outlive the add-on, the permission or the choice.
+  const auto config = ReadConfig(profile);
+  if (!config || !std::ranges::any_of(SearchSources(*config), [&source](const Source& current)
+                                      { return current.key == source.key; }))
+    return;
+
+  std::string url = source.kind == Source::Kind::ACTION ? source.parent : source.url;
+  if (!words.empty() && source.answer.find(TEXT::BLANK) != std::string::npos)
+    url = FillAnswer(source.answer, words);
+  else if (!words.empty())
   {
-    CServiceBroker::GetAddonMgr().Events().Subscribe(
-        this, [this, id = CURL(source.url).GetHostName()](const ADDON::AddonEvent& event)
-        {
-          if (id == event.addonId && (typeid(event) == typeid(ADDON::AddonEvents::Disabled) ||
-                                      typeid(event) == typeid(ADDON::AddonEvents::ReInstalled) ||
-                                      typeid(event) == typeid(ADDON::AddonEvents::UnInstalled) ||
-                                      typeid(event) == typeid(ADDON::AddonEvents::MetadataChanged)))
-            m_changed = true;
-        });
-    if (m_favourite)
-      CServiceBroker::GetFavouritesService().Events().Subscribe(
-          this, [this](const CFavouritesService::FavouritesUpdated&) { m_changed = true; });
+    opened = std::make_unique<Opened>(
+        Opened{profile, source, words, {}, Row::Clock::now() + OPEN_LIMIT});
+    if (source.kind != Source::Kind::ACTION)
+    {
+      opened->text = std::make_shared<CScriptText>(words, TEXT_LIMIT);
+      CScriptText::Offer(source.url, opened->text);
+    }
+  }
+  CServiceBroker::GetGUI()->GetWindowManager().ActivateWindow(
+      WINDOW_VIDEO_NAV, std::vector<std::string>{url, "return", "search"});
+}
+
+void Listed(const std::string& path, int items)
+{
+  if (!opened)
+    return;
+  if (Row::Clock::now() >= opened->end || opened->profile != ActiveProfile())
+  {
+    opened.reset();
+    return;
   }
 
-  ~CHomeSourceWatch()
+  const Source& source = opened->source;
+  if (!opened->text)
   {
-    if (m_favourite)
-      CServiceBroker::GetFavouritesService().Events().Unsubscribe(this);
-    CServiceBroker::GetAddonMgr().Events().Unsubscribe(this);
+    // Its own folder is open, as it is when the user presses the entry there. An add-on that
+    // finds another window open would show its results in some other way, or not at all.
+    if (path != source.parent)
+      return;
+    opened->text = std::make_shared<CScriptText>(opened->words, TEXT_LIMIT);
+    CScriptText::Offer(source.url, opened->text);
+    if (!XFILE::CPluginDirectory::RunScriptWithParams(CURL(source.url), false))
+      opened.reset();
+    return;
   }
 
-  bool Changed() const { return m_changed; }
+  std::string answer;
+  if (path == source.url && !opened->text->Asked())
+  {
+    answer = Note::OPENS;
+    Notify(source.label, Text(66017));
+  }
+  else if (path == source.url && items > 0)
+    answer = Note::SAME;
+  else if (path != source.url && opened->text->Asked())
+    answer = LearnAnswer(source.url, source.parent, path, opened->words);
+  if (answer.empty())
+    return; // The next folder may tell.
+  const auto search = std::exchange(opened, nullptr);
+  SetAnswer(*search, answer);
+}
 
-private:
-  const bool m_favourite;
-  std::atomic_bool m_changed{false};
-};
+void Row::Start(CGUIBaseContainer& list,
+                int window,
+                const std::string& url,
+                const Answer& shown,
+                bool ask,
+                std::shared_ptr<CScriptText> text)
+{
+  if (m_active)
+    Stop(&list, window);
+  m_active = true;
+  m_shown = shown != nullptr;
+  m_start = Clock::now();
+  if (ask)
+  {
+    m_request = std::make_shared<CPluginRequest>();
+    m_request->deadline = m_start + LIMIT;
+    m_request->text = std::move(text);
+  }
+  list.SetListProvider(std::make_unique<CDirectoryProvider>(
+      url, window, m_request,
+      shown ? shown->items : std::vector<std::shared_ptr<const CFileItem>>{}));
+}
+
+void Row::Stop(CGUIBaseContainer* list, int window)
+{
+  if (m_request)
+  {
+    m_request->wanted = false;
+    if (m_request->text)
+      m_request->text->End();
+    m_request.reset();
+  }
+  m_active = m_shown = m_taken = false;
+  if (!list)
+    return;
+  // A label reset alone leaves the numeric cursor for the next source or profile.
+  if (list->GetSelectedItem() > 0)
+  {
+    CGUIMessage first(GUI_MSG_ITEM_SELECT, window, list->GetID(), 0);
+    list->OnMessage(first);
+  }
+  // Containers ignore a label reset while they still have a provider.
+  list->SetListProvider(nullptr);
+  CGUIMessage reset(GUI_MSG_LABEL_RESET, window, list->GetID());
+  list->OnMessage(reset);
+}
+
+Row::State Row::GetState() const
+{
+  if (!m_active)
+    return State::NONE;
+  if (!m_request)
+    return State::READY;
+  const auto now = Clock::now();
+  switch (m_request->state.load())
+  {
+    case CPluginRequest::State::READY:
+      return State::READY;
+    case CPluginRequest::State::EMPTY:
+      return State::EMPTY;
+    case CPluginRequest::State::LOADING:
+      if (now < m_request->deadline)
+        return m_shown ? State::READY : (now - m_start < SLOW ? State::LOADING : State::SLOW);
+      break;
+    case CPluginRequest::State::FAILED:
+      break;
+  }
+  // The earlier answer is still there.
+  return m_shown ? State::READY : State::FAILED;
+}
+
+bool Row::Loading() const
+{
+  return m_request && m_request->state == CPluginRequest::State::LOADING && m_request->Wanted();
+}
+
+Row::Answer Row::TakeAnswer()
+{
+  if (!m_request || m_taken || m_request->state != CPluginRequest::State::READY)
+    return {};
+  m_taken = true;
+  return m_request;
+}
+
+std::string_view StateName(Row::State state)
+{
+  switch (state)
+  {
+    case Row::State::LOADING:
+      return "loading";
+    case Row::State::SLOW:
+      return "slow";
+    case Row::State::READY:
+      return "ready";
+    case Row::State::EMPTY:
+      return "empty";
+    case Row::State::FAILED:
+      return "failed";
+    case Row::State::NONE:
+      break;
+  }
+  return "";
+}
+
+std::string StateText(Row::State state)
+{
+  switch (state)
+  {
+    case Row::State::SLOW:
+      return Text(66009);
+    case Row::State::EMPTY:
+      return Text(66011);
+    case Row::State::FAILED:
+      return Text(66010);
+    default:
+      return {};
+  }
+}
+
+Watch::Watch(const Source& source) : m_favourite(source.kind == Source::Kind::FAVOURITE)
+{
+  CServiceBroker::GetAddonMgr().Events().Subscribe(
+      this, [this, id = CURL(source.url).GetHostName()](const ADDON::AddonEvent& event)
+      {
+        if (id == event.addonId && (typeid(event) == typeid(ADDON::AddonEvents::Disabled) ||
+                                    typeid(event) == typeid(ADDON::AddonEvents::ReInstalled) ||
+                                    typeid(event) == typeid(ADDON::AddonEvents::UnInstalled) ||
+                                    typeid(event) == typeid(ADDON::AddonEvents::MetadataChanged)))
+          m_changed = true;
+      });
+  if (m_favourite)
+    CServiceBroker::GetFavouritesService().Events().Subscribe(
+        this, [this](const CFavouritesService::FavouritesUpdated&) { m_changed = true; });
+}
+
+Watch::~Watch()
+{
+  if (m_favourite)
+    CServiceBroker::GetFavouritesService().Events().Unsubscribe(this);
+  CServiceBroker::GetAddonMgr().Events().Unsubscribe(this);
+}
+} // namespace KODI::HOME
 
 void CGUIWindowHome::SourceMessage(const CGUIMessage& message)
 {
@@ -438,6 +686,10 @@ void CGUIWindowHome::InitSources()
   const auto back = std::move(m_sourceReturn);
   ClearSources();
   m_sourceProfile = ActiveProfile();
+  // What an add-on answered is only for the profile that asked, and not while it is locked.
+  if (m_sourceProfile < 0 || m_sourceProfile != m_answersProfile)
+    m_answers.clear();
+  m_answersProfile = m_sourceProfile;
   if (m_sourceProfile >= 0)
   {
     const bool restore = back && back->returning && back->profile == m_sourceProfile;
@@ -450,24 +702,15 @@ void CGUIWindowHome::DetachSource()
   m_restoreItem.clear();
   if (m_sourcePosition)
   {
-    if (auto* list = dynamic_cast<CGUIBaseContainer*>(GetControl(ID_ROW)))
-    {
-      // A label reset alone leaves the numeric cursor for the next source or profile.
-      if (list->GetSelectedItem() > 0)
-      {
-        CGUIMessage first(GUI_MSG_ITEM_SELECT, GetID(), ID_ROW, 0);
-        list->OnMessage(first);
-      }
-      // Containers ignore a label reset while they still have a provider.
-      list->SetListProvider(nullptr);
-      CGUIMessage reset(GUI_MSG_LABEL_RESET, GetID(), ID_ROW);
-      list->OnMessage(reset);
-    }
+    m_row.Stop(dynamic_cast<CGUIBaseContainer*>(GetControl(ID_ROW)), GetID());
     m_sourceWatch.reset();
     SetProperty("Hades.Home.Index", "");
     SetProperty("Hades.Home.Type", "");
     SetProperty("Hades.Home.Label", "");
     SetProperty("Hades.Home.Icon", "");
+    SetProperty("Hades.Home.State", "");
+    SetProperty("Hades.Home.Message", "");
+    m_rowState = Row::State::NONE;
     m_sourcePosition = 0;
     m_sourceKey.clear();
   }
@@ -476,18 +719,15 @@ void CGUIWindowHome::DetachSource()
 void CGUIWindowHome::ClearSources(int nextWindowID)
 {
   m_sourceReturn.reset();
-  // After a close animation, AfterRender calls Close(true) without the destination.
-  // CloseWindowSync still has Window.Next set until the animation finishes.
-  if (m_sourceWatch && nextWindowID == 0 && WindowMatches(WINDOW_NEXT, WINDOW_VIDEO_NAV))
-    nextWindowID = WINDOW_VIDEO_NAV;
-  const bool video = nextWindowID == WINDOW_VIDEO_NAV || nextWindowID == WINDOW_FULLSCREEN_VIDEO;
-  if (m_sourceWatch && video && CurrentSource())
+  if (m_sourceWatch && GoesToVideo(nextWindowID) && CurrentSource())
   {
     const int id = GetFocusedControlID();
     if (id == ID_ROW || id == ID_SOURCE)
     {
       const bool row = GetProperty("Hades.Home.Type").asString() == "row";
-      SourceReturn back{m_sourceProfile, nextWindowID, row, m_sourceKey, {}};
+      SourceReturn back{m_sourceProfile,
+                        nextWindowID == WINDOW_FULLSCREEN_VIDEO ? nextWindowID : WINDOW_VIDEO_NAV,
+                        row, m_sourceKey, {}};
       if (id == ID_ROW && row)
       {
         const auto* list = dynamic_cast<CGUIListContainer*>(GetControl(ID_ROW));
@@ -517,7 +757,7 @@ bool CGUIWindowHome::CurrentSource() const
          (!m_sourceWatch || !m_sourceWatch->Changed());
 }
 
-void CGUIWindowHome::ShowSource(size_t position, bool focus, const SourceReturn* back)
+void CGUIWindowHome::ShowSource(size_t position, bool focus, const SourceReturn* back, bool ask)
 {
   DetachSource();
   const auto pins = ReadPins(m_sourceProfile);
@@ -538,7 +778,8 @@ void CGUIWindowHome::ShowSource(size_t position, bool focus, const SourceReturn*
   m_sourcePosition = position;
   m_sourceKey = (*pins)[position - 1].key;
   SetProperty("Hades.Home.Index", std::to_string(position));
-  const auto sources = Sources();
+  const auto config = ReadConfig(m_sourceProfile);
+  const auto sources = Sources(config ? config->notes : Notes{});
   auto source = std::ranges::find(sources, m_sourceKey, &Source::key);
   if (source == sources.end())
   {
@@ -549,7 +790,7 @@ void CGUIWindowHome::ShowSource(size_t position, bool focus, const SourceReturn*
     return;
   }
 
-  m_sourceWatch = std::make_shared<CHomeSourceWatch>(*source);
+  m_sourceWatch = std::make_unique<Watch>(*source);
   const bool row = (*pins)[position - 1].row;
   SetProperty("Hades.Home.Label", source->label);
   SetProperty("Hades.Home.Icon", source->icon);
@@ -563,9 +804,47 @@ void CGUIWindowHome::ShowSource(size_t position, bool focus, const SourceReturn*
   if (row && CurrentSource())
   {
     if (auto* list = dynamic_cast<CGUIBaseContainer*>(GetControl(ID_ROW)))
-      list->SetListProvider(std::make_unique<CDirectoryProvider>(
-          source->url, GetID(), std::make_shared<CPluginRequest>(),
-          std::vector<std::shared_ptr<const CFileItem>>{}));
+    {
+      // The last answer is there at once. The add-on is asked again behind it when that is not
+      // recent, or after a trip into its folders or the player, which can change its marks.
+      const auto answer = m_answers.find(m_sourceKey);
+      const bool known = answer != m_answers.end();
+      const bool fresh = known && !back && !ask && Row::Clock::now() - answer->second.time < FRESH;
+      m_row.Start(*list, GetID(), source->url, known ? answer->second.items : nullptr, !fresh);
+      UpdateRow();
+    }
+  }
+}
+
+void CGUIWindowHome::UpdateRow()
+{
+  const auto state = m_row.GetState();
+  if (auto answer = m_row.TakeAnswer())
+    m_answers.insert_or_assign(m_sourceKey, Answer{std::move(answer), Row::Clock::now()});
+  else if (state == Row::State::EMPTY)
+    m_answers.erase(m_sourceKey);
+  if (state == m_rowState)
+    return;
+  m_rowState = state;
+  SetProperty("Hades.Home.State", std::string(StateName(state)));
+  SetProperty("Hades.Home.Message", StateText(state));
+}
+
+void CGUIWindowHome::SourcesChanged()
+{
+  if (!IsActive() || m_sourceProfile < 0)
+    return;
+  const auto pins = ReadPins(m_sourceProfile);
+  const size_t position = pins ? pins->Find(m_sourceKey) + 1 : 0;
+  if (!m_sourcePosition || !pins || position > pins->Count())
+    ShowSource(0, m_sourcePosition != 0);
+  else
+  {
+    // What is on screen stays as it is, wherever it is now.
+    m_sourcePosition = position;
+    SetProperty("Hades.Home.Index", std::to_string(position));
+    SetProperty("Hades.Home.Count", std::to_string(pins->Count()));
+    SetProperty("Hades.Home.Search", pins->HasSearch() ? "1" : "");
   }
 }
 
@@ -581,8 +860,8 @@ void CGUIWindowHome::RestoreSourceItem()
   }
 
   // A finished job can still be waiting for the container to fetch its items.
-  // The skin enables the row on the next visibility pass.
-  if (list->GetCondition(CONTAINER_ISUPDATING, 0))
+  // The skin enables the row on the next visibility pass. An earlier answer is there already.
+  if (list->GetCondition(CONTAINER_ISUPDATING, 0) && !list->GetListItem(0))
     return;
   if (m_enableFrames && !list->CanFocus() && list->GetListItem(0))
   {
@@ -610,8 +889,13 @@ bool CGUIWindowHome::DeferDefaultFocus(int previousControl)
 void CGUIWindowHome::FrameMove()
 {
   if (m_sourcePosition && !CurrentSource())
+  {
+    m_answers.erase(m_sourceKey);
     ShowSource(0, true);
-  else if (!m_restoreItem.empty())
+  }
+  if (m_sourcePosition)
+    UpdateRow();
+  if (!m_restoreItem.empty())
     RestoreSourceItem();
   else if (m_sourcePosition && !m_sourceFocus && GetFocusedControlID() == ID_ROW)
   {
@@ -666,25 +950,32 @@ void CGUIWindowHome::HadesHome(std::string_view operation)
   {
     if (!g_passwordManager.CheckMenuLock(WINDOW_SETTINGS_MENU))
       return;
-    auto skin = CServiceBroker::GetGUI()->GetSkinInfo();
+    const auto skin = CServiceBroker::GetGUI()->GetSkinInfo();
+    size_t position = m_sourcePosition;
     m_editingSources = true;
-    auto edited = Edit(profile, *pins, m_sourcePosition);
+    while (true)
+    {
+      const auto config = ReadConfig(profile);
+      auto edited = config ? Edit(profile, *config, position) : std::nullopt;
+      if (!edited || profile != ActiveProfile() || window != manager.GetActiveWindow() ||
+          skin != CServiceBroker::GetGUI()->GetSkinInfo())
+        break;
+      pins = edited->config.pins;
+      if (!WriteConfig(profile, *config, std::move(edited->config)))
+        break;
+      if (window == WINDOW_HOME)
+        ShowSource(pins->Restore(m_sourceKey, m_sourcePosition), true);
+      if (!edited->next)
+        break;
+      position = *edited->next;
+    }
     m_editingSources = false;
-    if (!edited || profile != ActiveProfile() || window != manager.GetActiveWindow() ||
-        skin != CServiceBroker::GetGUI()->GetSkinInfo())
-      return;
-    const int setting = Setting(*skin, profile);
-    if (skin->GetString(setting) != pins->Save())
-      return; // The settings changed while a dialog was open.
-    skin->SetString(setting, edited->Save());
-    if (window == WINDOW_HOME)
-      ShowSource(edited->Restore(m_sourceKey, m_sourcePosition), true);
     return;
   }
 
   if (operation == "search")
   {
-    OpenSearch(profile, *pins);
+    Search(profile);
     return;
   }
   if (operation == "clear" || operation == "back")
@@ -699,12 +990,23 @@ void CGUIWindowHome::HadesHome(std::string_view operation)
       ShowSource(pins->Step(m_sourcePosition, operation == "next"), true);
     return;
   }
+  if (operation == "retry")
+  {
+    if (m_sourcePosition)
+      ShowSource(m_sourcePosition, false, nullptr, true);
+    return;
+  }
   if (operation == "open" && CurrentSource() && m_sourcePosition &&
       m_sourcePosition <= pins->Count() && (*pins)[m_sourcePosition - 1].key == m_sourceKey)
   {
-    const auto sources = Sources();
+    const auto config = ReadConfig(profile);
+    const auto sources = Sources(config ? config->notes : Notes{});
     const auto source = std::ranges::find(sources, m_sourceKey, &Source::key);
-    if (source != sources.end() && CurrentSource())
+    if (source == sources.end() || !CurrentSource())
+      return;
+    if ((*pins)[m_sourcePosition - 1].search && source->kind != Source::Kind::ADDON)
+      Search(profile, {*source});
+    else if (source->kind != Source::Kind::ACTION)
       manager.ActivateWindow(WINDOW_VIDEO_NAV, std::vector<std::string>{source->url, "return"});
   }
 }

@@ -8,18 +8,19 @@
 
 #pragma once
 
+#include "HomeSources.h"
 #include "guilib/GUIWindow.h"
 #include "guilib/WindowIDs.h"
 #include "interfaces/IAnnouncer.h"
 #include "jobs/IJobCallback.h"
 
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
 
 class CVariant;
-class CHomeSourceWatch;
 
 class CGUIWindowHome :
       public CGUIWindow,
@@ -33,6 +34,8 @@ public:
   void OnDeinitWindow(int nextWindowID) override;
   void FrameMove() override;
   void HadesHome(std::string_view operation);
+  //! \brief The folders on Home were changed from somewhere else.
+  void SourcesChanged();
   void Announce(ANNOUNCEMENT::AnnouncementFlag flag,
                 const std::string& sender,
                 const std::string& message,
@@ -43,6 +46,13 @@ public:
 
   void OnJobComplete(unsigned int jobID, bool success, CJob *job) override;
 private:
+  // What an add-on last answered. Never on the disk: it is private, and grows old.
+  struct Answer
+  {
+    KODI::HOME::Row::Answer items;
+    KODI::HOME::Row::Clock::time_point time;
+  };
+
   // One trip into Videos or the player. Keep only digests, never a listing or a URL.
   struct SourceReturn
   {
@@ -54,17 +64,29 @@ private:
     bool returning{false};
   };
 
-  void OnWindowUnload() override { ClearSources(); }
+  void OnWindowUnload() override
+  {
+    ClearSources();
+    m_answers.clear();
+  }
   void SourceMessage(const CGUIMessage& message);
   void InitSources();
   void ClearSources(int nextWindowID = WINDOW_INVALID);
-  void ShowSource(size_t position, bool focus, const SourceReturn* back = nullptr);
+  void ShowSource(size_t position,
+                  bool focus,
+                  const SourceReturn* back = nullptr,
+                  bool ask = false);
+  void UpdateRow();
   void RestoreSourceItem();
   bool DeferDefaultFocus(int previousControl) override;
   bool CurrentSource() const;
   void DetachSource();
 
-  std::shared_ptr<CHomeSourceWatch> m_sourceWatch;
+  std::unique_ptr<KODI::HOME::Watch> m_sourceWatch;
+  KODI::HOME::Row m_row;
+  KODI::HOME::Row::State m_rowState{KODI::HOME::Row::State::NONE};
+  std::map<std::string, Answer> m_answers; //!< by the key of the source
+  int m_answersProfile{-1};
   int m_sourceProfile{-1};
   size_t m_sourcePosition{0};
   unsigned int m_sourceFocus{0};

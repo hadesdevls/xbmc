@@ -14,6 +14,7 @@
 #include "FileItemListModification.h"
 #include "GUIPassword.h"
 #include "GUIUserMessages.h"
+#include "HomeSources.h"
 #include "PartyModeManager.h"
 #include "PasswordManager.h"
 #include "PlayListPlayer.h"
@@ -1260,6 +1261,9 @@ bool CGUIMediaWindow::Update(const std::string &strDirectory, bool updateFilterP
   m_history.AddPath(m_vecItems->GetPath(), m_strFilterPath);
 
   //m_history.DumpPathHistory();
+
+  if (GetID() == WINDOW_VIDEO_NAV && URIUtils::IsProtocol(path, "plugin"))
+    KODI::HOME::Listed(path, m_vecItems->GetObjectCount());
 
   return true;
 }

@@ -18266,7 +18266,6 @@ msgctxt "#34118"
 msgid "100%"
 msgstr ""
 
-
 #empty strings from id 34114 to 34119
 #34119 reserved for future use
 
@@ -30247,7 +30246,6 @@ msgctxt "#63721"
 msgid "Draws the light of a whole Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. Only for a film on a disk of this device: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. Films from the network or from streaming add-ons are not read."
 msgstr ""
 
-
 # Hades: the test patterns (settings/DisplaySettings.cpp, ShowHadesPatterns())
 #: system/settings/settings.xml
 msgctxt "#63800"
@@ -31128,4 +31126,127 @@ msgstr ""
 #: xbmc/dialogs/GUIDialogYesNo.cpp
 msgctxt "#65855"
 msgid "End comparison"
+msgstr ""
+
+#. Hades: Context menu of a folder of a video add-on. Puts it on the Home screen.
+#: xbmc/ContextMenus.cpp
+msgctxt "#66000"
+msgid "Show on Home"
+msgstr ""
+
+#. Hades: Context menu of a folder of a video add-on that is on the Home screen.
+#: xbmc/ContextMenus.cpp
+msgctxt "#66001"
+msgid "Remove from Home"
+msgstr ""
+
+#. Hades: Context menu of a folder or entry of a video add-on that searches. The search of LibreELEC Hades will use it. Keep Hades.
+#: xbmc/ContextMenus.cpp
+#: xbmc/windows/HomeEditor.cpp
+msgctxt "#66002"
+msgid "Use in Hades search"
+msgstr ""
+
+#. Hades: Context menu of a folder or entry of a video add-on that the search uses. Keep Hades.
+#: xbmc/ContextMenus.cpp
+msgctxt "#66003"
+msgid "Stop using in Hades search"
+msgstr ""
+
+#. Hades: First entry of the list of folders of an add-on. Chooses the folder that is open.
+#: xbmc/windows/HomeEditor.cpp
+msgctxt "#66004"
+msgid "Use this folder"
+msgstr ""
+
+#. Hades: Choice after "Add", in the list of folders on Home.
+#: xbmc/windows/HomeEditor.cpp
+msgctxt "#66005"
+msgid "Show a folder of an add-on on Home"
+msgstr ""
+
+#. Hades: Choice after "Add", in the list of folders on Home. Keep Hades.
+#: xbmc/windows/HomeEditor.cpp
+msgctxt "#66006"
+msgid "Use an add-on in Hades search"
+msgstr ""
+
+#. Hades: How a folder is shown on Home: a row with the posters of its titles.
+#: xbmc/windows/HomeEditor.cpp
+msgctxt "#66007"
+msgid "Row of titles"
+msgstr ""
+
+#. Hades: How a folder is shown on Home: a single button that opens it.
+#: xbmc/windows/HomeEditor.cpp
+msgctxt "#66008"
+msgid "Shortcut"
+msgstr ""
+
+#. Hades: Shown in place of a row of titles while its add-on has not answered after a few seconds.
+#: xbmc/windows/HomeSources.cpp
+msgctxt "#66009"
+msgid "The add-on is taking longer than usual"
+msgstr ""
+
+#. Hades: Shown in place of a row of titles, or over the choice to try again.
+#: xbmc/windows/HomeSources.cpp
+#: xbmc/windows/HomeEditor.cpp
+msgctxt "#66010"
+msgid "The add-on did not answer"
+msgstr ""
+
+#. Hades: Shown in place of a row of titles when the folder of the add-on is empty.
+#: xbmc/windows/HomeSources.cpp
+msgctxt "#66011"
+msgid "There is nothing here now"
+msgstr ""
+
+#. Hades: Notice after taking a folder off Home, or out of the search. Its name is above.
+#: xbmc/windows/HomeEditor.cpp
+msgctxt "#66012"
+msgid "Removed"
+msgstr ""
+
+#. Hades: Entry of a list, after an add-on did not answer.
+#: xbmc/windows/HomeEditor.cpp
+msgctxt "#66015"
+msgid "Try again"
+msgstr ""
+
+#. Hades: Notice when a folder that was chosen for the search only opens. Its name is above.
+#: xbmc/windows/HomeSources.cpp
+msgctxt "#66017"
+msgid "This folder does not ask what to search. It only opens."
+msgstr ""
+
+#. Hades: Shown when a folder that asks for text is chosen to be shown on Home. Keep Hades.
+#: xbmc/windows/HomeEditor.cpp
+msgctxt "#66018"
+msgid "This folder asks what to search. Add it to Hades search instead."
+msgstr ""
+
+#. Hades: Title of the list of folders of an add-on, to choose the one that searches.
+#: xbmc/windows/HomeEditor.cpp
+msgctxt "#66019"
+msgid "Choose the entry that asks what to search"
+msgstr ""
+
+#. Hades: Notice when a choice of folders could not be written to the disk.
+#: xbmc/windows/HomeSources.cpp
+#: xbmc/windows/HomeEditor.cpp
+msgctxt "#66020"
+msgid "It could not be saved"
+msgstr ""
+
+#. Hades: Notice after putting a folder on the Home screen. Its name is above.
+#: xbmc/windows/HomeEditor.cpp
+msgctxt "#66021"
+msgid "Added to Home"
+msgstr ""
+
+#. Hades: Notice after choosing a folder for the search. Its name is above. Keep Hades.
+#: xbmc/windows/HomeEditor.cpp
+msgctxt "#66022"
+msgid "Added to Hades search"
 msgstr ""
