@@ -4941,6 +4941,8 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeHdr10AdaptMapping(const Vid
       std::fill(std::begin(mapping.source_xy), std::end(mapping.source_xy), 0.0f);
     }
   }
+  // Hades: and the trades of its mapping that the user asked for, none of them the most faithful
+  SceneTrades(mapping);
   if (!dvbridge_hdr10_mapping_valid(&mapping))
     mapping = dvbridge_hdr10_mapping{};
   static const char* const gamuts[] = {"BT.2020", "DCI-P3 (D65)", "BT.709"};
@@ -5125,6 +5127,29 @@ void CWinSystemGbmGLESContext::DVConversionNewVideo()
     m_sceneWanted = settings &&
                     settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESHDR10SCENES) &&
                     settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESHDR10SCENES);
+    // ... and the trades of its mapping that the user asked for, none of them the most faithful (SceneTrades())
+    const auto intOf = [&settings](const char* id)
+    { return settings && settings->GetSetting(id) ? settings->GetInt(id) : 0; };
+    const int brightness = intOf(CSettings::SETTING_VIDEOSCREEN_HADESHDR10BRIGHTNESS);
+    const int highlights = intOf(CSettings::SETTING_VIDEOSCREEN_HADESHDR10HIGHLIGHTS);
+    const bool specks = BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESHDR10SPECKS, false);
+    m_sceneBrightness = brightness;
+    m_sceneHighlights = highlights;
+    m_sceneSpecks = specks;
+    if (brightness != 0 || highlights != 0 || specks)
+    {
+      static const char* const brightnessNames[] = {"as mastered", "highlights first", "+1/3 stop",
+                                                    "+2/3 stop", "+1 stop"};
+      static const char* const highlightNames[] = {"off", "low", "medium", "high"};
+      CLog::Log(LOGINFO,
+                "DVBridge: HDR10 mapped by Hades with trades the user asked for, none of them the most "
+                "faithful: brightness {} (videoscreen.hadeshdr10brightness), highlight detail {} "
+                "(videoscreen.hadeshdr10highlights), the brightest specks of each picture {} "
+                "(videoscreen.hadeshdr10specks)",
+                brightness >= 0 && brightness < 5 ? brightnessNames[brightness] : "as mastered",
+                highlights >= 0 && highlights < 4 ? highlightNames[highlights] : "off",
+                specks ? "left out of the scene's brightest" : "counted");
+    }
     m_sceneRestart = true;
   }
   // Hades: the depth of the output is asked again in each video
@@ -7104,6 +7129,26 @@ double PqToNits(double pq)
 }
 } // namespace
 
+float CWinSystemGbmGLESContext::SceneLeaveOut() const
+{
+  return m_sceneSpecks.load(std::memory_order_relaxed) ? DVBRIDGE_MEASURED_SPECKS : 0.0f;
+}
+
+void CWinSystemGbmGLESContext::SceneTrades(dvbridge_hdr10_mapping& mapping) const
+{
+  // the strengths of libplacebo's contrast recovery of videoscreen.hadeshdr10highlights: off, low,
+  // medium (libplacebo's own in its high quality preset), high
+  static constexpr float detail[] = {0.0f, 0.15f, 0.30f, 0.60f};
+  const int brightness = m_sceneBrightness.load(std::memory_order_relaxed);
+  const int highlights = m_sceneHighlights.load(std::memory_order_relaxed);
+  mapping.brightness = brightness >= DVBRIDGE_HDR10_BRIGHTNESS_MASTERED &&
+                               brightness <= DVBRIDGE_HDR10_BRIGHTNESS_STOP
+                           ? brightness
+                           : DVBRIDGE_HDR10_BRIGHTNESS_MASTERED;
+  mapping.highlight_detail =
+      highlights > 0 && highlights < static_cast<int>(std::size(detail)) ? detail[highlights] : 0.0f;
+}
+
 bool CWinSystemGbmGLESContext::SceneMeasureReady()
 {
   if (m_sceneRestart.exchange(false))
@@ -7125,6 +7170,9 @@ bool CWinSystemGbmGLESContext::SceneMeasureReady()
     if (m_sceneMeasured)
       dvbridge_measured_reset(m_sceneMeasured.get(), false);
     dvbridge_scene_map_reset(&m_sceneMap);
+    // (made again where the share of specks it leaves out changed: videoscreen.hadeshdr10specks)
+    if (m_sceneMeasured && m_sceneMeasuredLeaveOut != SceneLeaveOut())
+      m_sceneMeasured.reset();
   }
   if (!m_sceneMeasured)
   {
@@ -7133,6 +7181,9 @@ bool CWinSystemGbmGLESContext::SceneMeasureReady()
     // are mapped as they are)
     dvbridge_measured_params params = dvbridge_measured_default_params;
     params.avg_floor = 0;
+    // (and, where the user asked for it, the brightest specks of each picture left out)
+    params.leave_out = SceneLeaveOut();
+    m_sceneMeasuredLeaveOut = params.leave_out;
     m_sceneMeasured.reset(dvbridge_measured_create(&params));
     dvbridge_scene_map_reset(&m_sceneMap);
   }
@@ -7208,14 +7259,18 @@ void CWinSystemGbmGLESContext::SceneOf(const CDVBridgeGLES::Layer& layer, dvbrid
   now.max_pq = l1.max_pq;
   now.shown_max_pq = l1.shown_max_pq;
   // (the brightest of the scene up to each picture measured after this one, nearest first, for a
-  // rise that starts on the pictures before a brighter light)
+  // rise that starts on the pictures before a brighter light; and its average, for the dynamic
+  // target where the user asked for it: SceneTrades())
   now.ahead_n = std::min<unsigned>(l1.ahead_n, DVBRIDGE_SCENE_MAP_AHEAD_MAX);
   for (unsigned k = 0; k < now.ahead_n; ++k)
     now.ahead_max_pq[k] = l1.ahead_max_pq[k];
+  now.avg_pq = l1.avg_pq;
   now.static_peak = plain.max_luma > 0.0f ? plain.max_luma : plain.max_cll;
   float max = 0.0f;
   plain.scene.present = dvbridge_scene_map_next(&m_sceneMap, &now, &max);
   plain.scene.max_pq = max;
+  plain.scene.avg_pq =
+      plain.scene.present && m_sceneMap.avg > 0 ? static_cast<float>(m_sceneMap.avg) / 4095.0f : 0.0f;
   ++m_sceneFrames;
   m_sceneLate += measured ? 0 : 1;
   if (plain.scene.present && !m_sceneTold)
@@ -7365,6 +7420,9 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeDVConversionMapping(
     dvbridge_hdr10_mapping_set_trims(
         &mapping, BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVTRIMPASS, false),
         BoolSetting(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS, false));
+  // Hades: and, of a plain HDR10 picture, the trades of its mapping that the user asked for
+  if (mapping.enabled && plain)
+    SceneTrades(mapping);
   // (Hades: told where it changed: dvbridge_hdr10_mapping_same(), every value of it)
   if (!m_dvConvertMappingSet || !dvbridge_hdr10_mapping_same(&mapping, &m_dvConvertMapping) ||
       plain != m_dvConvertMappingPlain)

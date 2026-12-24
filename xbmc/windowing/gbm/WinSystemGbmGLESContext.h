@@ -466,6 +466,13 @@ public:
   //! Hades: HDR10 mapped by its own scene, measured (videoscreen.hadeshdr10scenes,
   //! dvbridge_scene_map.h), as the setting was when the video started (any thread)
   bool SceneMappingWanted() const { return m_sceneWanted.load(std::memory_order_relaxed); }
+  //! Hades: the trades of the mapping of a plain HDR10 picture that the user asked for, none of them the most
+  //! faithful (videoscreen.hadeshdr10brightness, videoscreen.hadeshdr10highlights), as the settings were when the
+  //! video started, into a mapping (any thread)
+  void SceneTrades(dvbridge_hdr10_mapping& mapping) const;
+  //! Hades: ... and the share of the brightest places of each picture that its measurement leaves out
+  //! (videoscreen.hadeshdr10specks; 0: none)
+  float SceneLeaveOut() const;
   //! Hades: ... a picture queued for presentation measured ahead of it (render thread)
   void SceneMeasurePicture(const CDVBridgeGLES::Layer& layer);
   //! Hades: ... and, as it is presented, its scene into plain.scene (render thread): nothing where
@@ -1209,6 +1216,10 @@ private:
   // the pictures queued since, and for the log
   std::atomic<bool> m_sceneWanted{false};
   std::atomic<bool> m_sceneRestart{false};
+  std::atomic<int> m_sceneBrightness{0}; //!< Hades: DVBRIDGE_HDR10_BRIGHTNESS_*
+  std::atomic<int> m_sceneHighlights{0}; //!< Hades: 0 off, 1 low, 2 medium, 3 high
+  std::atomic<bool> m_sceneSpecks{false};
+  float m_sceneMeasuredLeaveOut = 0.0f; //!< Hades: the share m_sceneMeasured was made to leave out
   std::unique_ptr<dvbridge_measure, DVMeasureFree> m_sceneMeasure;
   std::unique_ptr<dvbridge_measured, DVMeasuredFree> m_sceneMeasured;
   bool m_sceneMeasureFailed = false;

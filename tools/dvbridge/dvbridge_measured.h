@@ -78,8 +78,18 @@ struct dvbridge_measured_params {
      * (296.5 to 169.0 codes from it on average, picture by picture) and in the shots of another (182.6 to
      * 173.8), but not picture by picture in that other one (210.8 to 218.8). */
     unsigned avg_floor;
+    /* Hades: the brightest of a picture leaves out this share of its brightest places (the maxima of maxRGB of the
+     * rows of 2x2 blocks in each band of the measurement: 16 a row), so that the few brightest points of light do
+     * not count (videoscreen.hadeshdr10specks, for a mapping that compresses less for them and clips them); 0, none
+     * (the default): the brightest is the maximum of the picture, as level 1 defines it. At most
+     * DVBRIDGE_MEASURED_LEAVE_OUT_MAX. */
+    float leave_out;
 };
 #define DVBRIDGE_MEASURED_AVG_FLOOR 819
+#define DVBRIDGE_MEASURED_LEAVE_OUT_MAX 0.01f
+/* Hades: the share left out where the user asks for it (videoscreen.hadeshdr10specks): 0.1 %, at 3840x2160 the 17
+ * brightest of the 17280 places (1080 rows of blocks, 16 bands), at 1920x1080 the 8 brightest of 8640 */
+#define DVBRIDGE_MEASURED_SPECKS 0.001f
 
 /* What a picture is sent with */
 struct dvbridge_measured_l1 {
