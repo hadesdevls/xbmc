@@ -10834,3 +10834,51 @@ msgstr "ኢንተርሌስድ"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "የቀድሞ ፕሮፋይሎችን መመለስ አልተቻለም። ከማጫወትዎ በፊት ፕሮፋይሎችዎን ያረጋግጡ።"
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "የPCM ድምፅ ማመጣጠኛ"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "የእያንዳንዱን ድምፅ ማጉያ ማጣሪያዎች አስቀድመው ይመልከቱ። ለውጦቹ የድምፅ ውፅዓቱ እስኪዘጋ ወይም ከመለያዎ እስኪወጡ ድረስ ይቆያሉ።"
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "ማጣሪያዎችን ከጽሑፍ ፋይል ማስገባት"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "አሁን ያሉትን ማጣሪያዎች ማየት"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "የድምፅ ማመጣጠኛውን ማጥፋት"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "የመጨረሻውን ለውጥ መቀልበስ"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "እነዚህ ማጣሪያዎች ይተግበሩ?"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "የድምፅ ማመጣጠኛውን ለመጠቀም የPCM ድምፅ ማጫወት ይጀምሩ። በቀጥታ የሚተላለፈው ድምፅ አይቀየርም።"
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "በመሣሪያዎ ላይ እስከ 64 KiB የሚደርስ የጽሑፍ ፋይል ይምረጡ።"
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "በመስመር {0} ላይ ያሉትን የማጣሪያ ቅንብሮች ያረጋግጡ።"
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "ድምፁ ጣሪያውን አልፎ እንዳይዛባ የቅድመ ማጉያውን የማጉላት መጠን ይቀንሱ።"
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "የድምፅ ውፅዓቱ ተቀይሯል። የድምፅ ማመጣጠኛውን እንደገና ይክፈቱ።"

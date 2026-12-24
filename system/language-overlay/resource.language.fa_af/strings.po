@@ -17634,3 +17634,51 @@ msgstr "درهم‌تنیده"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "پروفایل‌های قبلی بازیابی نشدند. پیش از پخش، پروفایل‌های خود را بررسی کنید."
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "اکولایزر PCM"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "پیش از اعمال فیلترها، آن‌ها را برای هر بلندگو مرور کنید. تغییرات تا زمان بسته شدن خروجی صدا یا خروج از حساب شما باقی می‌مانند."
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "وارد کردن فیلترها از فایل متنی"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "نمایش فیلترهای فعلی"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "خاموش کردن اکولایزر"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "لغو آخرین تغییر"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "این فیلترها اعمال شوند؟"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "برای استفاده از اکولایزر، پخش صدای PCM را شروع کنید. صدایی که مستقیم انتقال می‌یابد، تغییر نمی‌کند."
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "یک فایل متنی محلی با حجم حداکثر 64 KiB انتخاب کنید."
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "تنظیمات فیلتر را در سطر {0} بررسی کنید."
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "برای جلوگیری از بریده شدن قله‌های سیگنال، میزان تقویت پیش‌تقویت‌کننده را کم کنید."
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "خروجی صدا تغییر کرد. اکولایزر را دوباره باز کنید."

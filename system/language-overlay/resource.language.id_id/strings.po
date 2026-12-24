@@ -966,3 +966,51 @@ msgstr "Interlaced"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "Profil sebelumnya tidak dapat dipulihkan. Periksa profil Anda sebelum memutar video."
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "Ekualiser PCM"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "Tinjau filter tiap speaker sebelum menerapkannya. Perubahan berlaku hingga keluaran audio ditutup atau Anda keluar dari akun."
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "Impor filter dari file teks"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "Lihat filter saat ini"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "Matikan ekualiser"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "Urungkan perubahan terakhir"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "Terapkan filter ini?"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "Putar audio PCM untuk menggunakan ekualiser. Audio yang diteruskan langsung tidak berubah."
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "Pilih file teks lokal berukuran maksimal 64 KiB."
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "Periksa pengaturan filter pada baris {0}."
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "Turunkan gain preamp untuk mencegah clipping."
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "Keluaran audio berubah. Buka kembali ekualiser."

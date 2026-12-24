@@ -3350,3 +3350,51 @@ msgstr "Lerroartekatua"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "Ezin izan dira aurreko profilak leheneratu. Egiaztatu profilak bideoa erreproduzitu aurretik."
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "PCM ekualizadorea"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "Begiratu bozgorailu bakoitzaren iragazkiak aplikatu aurretik. Aldaketak audio-irteera itxi arte edo saioa amaitu arte mantenduko dira."
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "Inportatu iragazkiak testu-fitxategi batetik"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "Ikusi uneko iragazkiak"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "Desaktibatu ekualizadorea"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "Desegin azken aldaketa"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "Iragazki hauek aplikatu nahi dituzu?"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "Ekualizadorea erabiltzeko, hasi PCM audioa erreproduzitzen. Zuzenean bidaltzen den audioa ez da aldatzen."
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "Aukeratu gehienez 64 KiB dituen testu-fitxategi lokal bat."
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "Egiaztatu iragazkiaren ezarpenak {0}. lerroan."
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "Jaitsi aurreanplifikadorearen irabazia seinalearen gailurrak moztu ez daitezen."
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "Audio-irteera aldatu da. Ireki berriro ekualizadorea."

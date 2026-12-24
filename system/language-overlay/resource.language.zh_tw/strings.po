@@ -690,3 +690,51 @@ msgstr "交錯掃描"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "無法還原先前的設定檔。請在播放前檢查您的設定檔。"
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "PCM 等化器"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "檢視每個喇叭的濾波器。變更會持續生效，直到音訊輸出關閉或您登出為止。"
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "從文字檔匯入濾波器"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "檢視目前的濾波器"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "關閉等化器"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "復原上次變更"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "要套用這些濾波器嗎？"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "請先播放 PCM 音訊才能使用等化器。直通輸出的音訊不受影響。"
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "請選擇本機上不超過 64 KiB 的文字檔。"
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "請檢查第 {0} 行的濾波器設定。"
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "請降低前級擴大機的增益，以免發生削波。"
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "音訊輸出已變更。請重新開啟等化器。"

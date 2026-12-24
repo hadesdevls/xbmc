@@ -23,6 +23,7 @@
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
 #include "settings/AdvancedSettings.h"
+#include "settings/HadesEqualizer.h"
 #include "settings/MediaSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
@@ -163,6 +164,8 @@ void CGUIDialogAudioSettings::OnSettingAction(const std::shared_ptr<const CSetti
   const std::string &settingId = setting->GetId();
   if (settingId == SETTING_AUDIO_MAKE_DEFAULT)
     Save();
+  else if (settingId == AE::PEQ::SETTING)
+    AE::PEQ::ShowEqualizer();
 }
 
 bool CGUIDialogAudioSettings::Save()
@@ -309,7 +312,9 @@ void CGUIDialogAudioSettings::InitializeSettings()
     AddToggle(groupAudio, SETTING_AUDIO_PASSTHROUGH, 348, SettingLevel::Basic, m_passthrough);
   }
 
-  // subtitle stream setting
+#if defined(TARGET_LINUX)
+  AddButton(groupAudio, AE::PEQ::SETTING, 65838, SettingLevel::Basic);
+#endif
   AddButton(groupSaveAsDefault, SETTING_AUDIO_MAKE_DEFAULT, 12376, SettingLevel::Basic);
 }
 

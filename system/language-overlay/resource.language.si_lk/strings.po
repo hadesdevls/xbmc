@@ -13770,3 +13770,51 @@ msgstr "අන්තර්ග්‍රථිත"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "පෙර පැතිකඩ යථා තත්ත්වයට පත් කළ නොහැකි විය. ධාවනය කිරීමට පෙර ඔබේ පැතිකඩ පරීක්ෂා කරන්න."
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "PCM ඉක්වලයිසරය"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "එක් එක් ස්පීකරය සඳහා ඇති පෙරහන් බලන්න. ශ්‍රව්‍ය ප්‍රතිදානය වැසෙන තෙක් හෝ ඔබ ගිණුමෙන් ඉවත් වන තෙක් වෙනස්කම් පවතී."
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "පෙළ ගොනුවකින් පෙරහන් ආයාත කරන්න"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "වත්මන් පෙරහන් බලන්න"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "ඉක්වලයිසරය අක්‍රිය කරන්න"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "අවසන් වෙනස අහෝසි කරන්න"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "මෙම පෙරහන් යොදන්නද?"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "ඉක්වලයිසරය භාවිත කිරීමට PCM ශ්‍රව්‍ය වාදනය අරඹන්න. සෘජුව සම්ප්‍රේෂණය කරන ශ්‍රව්‍ය වෙනස් නොවේ."
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "මෙම උපාංගයේ ඇති 64 KiB නොඉක්මවන පෙළ ගොනුවක් තෝරන්න."
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "{0} පේළියේ පෙරහන් සැකසුම් පරීක්ෂා කරන්න."
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "සංඥාවේ මුදුන් කැපී යාම වැළැක්වීමට පූර්ව වර්ධකයේ වර්ධනය අඩු කරන්න."
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "ශ්‍රව්‍ය ප්‍රතිදානය වෙනස් වී ඇත. ඉක්වලයිසරය නැවත විවෘත කරන්න."

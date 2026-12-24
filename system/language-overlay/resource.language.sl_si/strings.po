@@ -1322,3 +1322,51 @@ msgstr "Prepleteno"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "Prejšnjih profilov ni bilo mogoče obnoviti. Pred predvajanjem preverite svoje profile."
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "Izenačevalnik PCM"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "Preglejte filtre za vsak zvočnik posebej. Spremembe veljajo, dokler se zvočni izhod ne zapre ali se ne odjavite."
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "Uvozi filtre iz besedilne datoteke"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "Prikaži trenutne filtre"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "Izklopi izenačevalnik"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "Razveljavi zadnjo spremembo"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "Želite uporabiti te filtre?"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "Za uporabo izenačevalnika začnite predvajati zvok PCM. Zvok, ki se prenaša neposredno, ostane nespremenjen."
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "Izberite lokalno besedilno datoteko velikosti do 64 KiB."
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "Preverite nastavitve filtra v vrstici {0}."
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "Zmanjšajte ojačenje predojačevalnika, da preprečite rezanje vrhov signala."
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "Zvočni izhod se je spremenil. Znova odprite izenačevalnik."

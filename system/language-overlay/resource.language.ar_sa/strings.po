@@ -1706,3 +1706,51 @@ msgstr "متداخل"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "تعذرت استعادة الملفات التعريفية السابقة. تحقق من ملفاتك التعريفية قبل التشغيل."
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "معادل صوت PCM"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "عاين مرشحات كل مكبر صوت. تظل التغييرات سارية حتى إغلاق مخرج الصوت أو تسجيل الخروج."
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "استيراد المرشحات من ملف نصي"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "عرض المرشحات الحالية"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "إيقاف معادل الصوت"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "التراجع عن آخر تغيير"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "هل تريد تطبيق هذه المرشحات؟"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "ابدأ تشغيل صوت PCM لاستخدام معادل الصوت. يظل الصوت الممرر مباشرة دون تغيير."
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "اختر ملفًا نصيًا محليًا لا يتجاوز حجمه 64 KiB."
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "تحقق من إعدادات المرشح في السطر {0}."
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "خفّض كسب المضخم الأولي لتجنب قصّ قمم الإشارة."
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "تغيّر مخرج الصوت. افتح معادل الصوت من جديد."

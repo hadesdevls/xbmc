@@ -13626,3 +13626,51 @@ msgstr "အင်တာလေ့စ်"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "ယခင် ပရိုဖိုင်များကို ပြန်မယူနိုင်ပါ။ မဖွင့်မီ ပရိုဖိုင်များကို စစ်ဆေးပါ။"
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "PCM အသံညှိကိရိယာ"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "စပီကာတစ်လုံးစီအတွက် ဖီလ်တာများကို ကြည့်ရှုပါ။ အသံအထွက်ကို ပိတ်သည်အထိ သို့မဟုတ် အကောင့်မှ ထွက်သည်အထိ အပြောင်းအလဲများ အကျုံးဝင်ပါမည်။"
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "စာသားဖိုင်မှ ဖီလ်တာများကို ထည့်သွင်းရန်"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "လက်ရှိ ဖီလ်တာများကို ကြည့်ရန်"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "အသံညှိကိရိယာကို ပိတ်ရန်"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "နောက်ဆုံး ပြောင်းလဲမှုကို ပြန်ဖျက်ရန်"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "ဤဖီလ်တာများကို အသုံးပြုမလား။"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "အသံညှိကိရိယာကို အသုံးပြုရန် PCM အသံကို စတင်ဖွင့်ပါ။ တိုက်ရိုက်ပို့လွှတ်သည့် အသံမှာ ပြောင်းလဲမည်မဟုတ်ပါ။"
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "ဤစက်ရှိ အရွယ်အစား 64 KiB ထက်မပိုသော စာသားဖိုင်ကို ရွေးပါ။"
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "စာကြောင်း {0} ရှိ ဖီလ်တာ ဆက်တင်များကို စစ်ဆေးပါ။"
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "အသံလှိုင်းထိပ်များ ပြတ်မသွားစေရန် ပရီအမ်ပ်၏ အသံချဲ့နှုန်းကို လျှော့ပါ။"
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "အသံအထွက် ပြောင်းသွားပါပြီ။ အသံညှိကိရိယာကို ပြန်ဖွင့်ပါ။"

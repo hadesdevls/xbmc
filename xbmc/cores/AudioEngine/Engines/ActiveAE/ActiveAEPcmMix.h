@@ -89,6 +89,10 @@ public:
 
   std::optional<AE::PEQ::Output> Bind(int account);
   void Unbind();
+  bool IsCurrent(const AE::PEQ::Output& output) const
+  {
+    return m_output && *m_output == output && Matches(output.account);
+  }
   Ticket Begin(int account, const AE::PEQ::Limits& limits);
   bool Cancel(const Ticket& ticket) { return m_choice.Cancel(ticket); }
   bool Confirm(int account, const Ticket& ticket, const AE::PEQ::Import::Candidate& candidate);

@@ -30979,3 +30979,75 @@ msgstr ""
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr ""
+
+#. Hades: PCM equalizer
+#: xbmc/settings/HadesEqualizer.cpp
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr ""
+
+#. Hades: PCM equalizer
+#: xbmc/settings/HadesEqualizer.cpp
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr ""
+
+#. Hades: PCM equalizer
+#: xbmc/settings/HadesEqualizer.cpp
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr ""
+
+#. Hades: PCM equalizer
+#: xbmc/settings/HadesEqualizer.cpp
+msgctxt "#65841"
+msgid "View current filters"
+msgstr ""
+
+#. Hades: PCM equalizer
+#: xbmc/settings/HadesEqualizer.cpp
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr ""
+
+#. Hades: PCM equalizer
+#: xbmc/settings/HadesEqualizer.cpp
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr ""
+
+#. Hades: PCM equalizer
+#: xbmc/settings/HadesEqualizer.cpp
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr ""
+
+#. Hades: PCM equalizer
+#: xbmc/settings/HadesEqualizer.cpp
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr ""
+
+#. Hades: PCM equalizer
+#: xbmc/settings/HadesEqualizer.cpp
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr ""
+
+#. Hades: PCM equalizer (the number is a line in the selected file)
+#: xbmc/settings/HadesEqualizer.cpp
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr ""
+
+#. Hades: PCM equalizer
+#: xbmc/settings/HadesEqualizer.cpp
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr ""
+
+#. Hades: PCM equalizer
+#: xbmc/settings/HadesEqualizer.cpp
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr ""

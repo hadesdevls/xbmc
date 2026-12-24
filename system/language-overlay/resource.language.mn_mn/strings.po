@@ -15550,3 +15550,51 @@ msgstr "Салаавчилсан"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "Өмнөх профайлуудыг сэргээж чадсангүй. Тоглуулахын өмнө профайлуудаа шалгана уу."
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "PCM эквалайзер"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "Чанга яригч бүрийн шүүлтүүрийг харна уу. Аудио гаралт хаагдах эсвэл та системээс гарах хүртэл өөрчлөлтүүд хүчинтэй байна."
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "Текст файлаас шүүлтүүр импортлох"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "Одоогийн шүүлтүүрүүдийг харах"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "Эквалайзерыг унтраах"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "Сүүлийн өөрчлөлтийг буцаах"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "Эдгээр шүүлтүүрийг хэрэглэх үү?"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "Эквалайзер ашиглахын тулд PCM аудио тоглуулна уу. Шууд дамжуулж буй аудио өөрчлөгдөхгүй."
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "Энэ төхөөрөмж дээрх 64 KiB-аас ихгүй хэмжээтэй текст файл сонгоно уу."
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "{0}-р мөр дэх шүүлтүүрийн тохиргоог шалгана уу."
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "Дохионы оргил хэсэг таслагдахаас сэргийлж урьдчилсан өсгөгчийн өсгөлтийг багасгана уу."
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "Аудио гаралт өөрчлөгдлөө. Эквалайзерыг дахин нээнэ үү."

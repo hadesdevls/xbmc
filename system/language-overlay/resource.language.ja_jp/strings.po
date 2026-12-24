@@ -2634,3 +2634,51 @@ msgstr "インターレース"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "以前のプロファイルを復元できませんでした。再生前にプロファイルを確認してください。"
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "PCM イコライザー"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "適用前に、スピーカーごとのフィルターを確認できます。変更は音声出力が閉じられるか、サインアウトするまで有効です。"
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "テキストファイルからフィルターを読み込む"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "現在のフィルターを表示"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "イコライザーをオフにする"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "直前の変更を元に戻す"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "これらのフィルターを適用しますか？"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "イコライザーを使うには、PCM 音声の再生を開始してください。パススルー音声は変更されません。"
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "この機器にある 64 KiB 以下のテキストファイルを選択してください。"
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "{0} 行目のフィルター設定を確認してください。"
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "クリッピングを防ぐため、プリアンプのゲインを下げてください。"
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "音声出力が変わりました。イコライザーを開き直してください。"

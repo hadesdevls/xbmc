@@ -2474,3 +2474,51 @@ msgstr "Entrellaçat"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "No s'han pogut restaurar els perfils anteriors. Reviseu els perfils abans de reproduir el vídeo."
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "Equalitzador PCM"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "Reviseu els filtres de cada altaveu abans d’aplicar-los. Els canvis es mantenen fins que es tanqui la sortida d’àudio o tanqueu la sessió."
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "Importa filtres d’un fitxer de text"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "Mostra els filtres actuals"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "Desactiva l’equalitzador"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "Desfés l’últim canvi"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "Voleu aplicar aquests filtres?"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "Inicieu la reproducció d’àudio PCM per utilitzar l’equalitzador. L’àudio transmès directament no es modifica."
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "Trieu un fitxer de text local de 64 KiB com a màxim."
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "Reviseu els paràmetres del filtre a la línia {0}."
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "Abaixeu el guany del preamplificador per evitar que es retallin els pics del senyal."
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "La sortida d’àudio ha canviat. Torneu a obrir l’equalitzador."

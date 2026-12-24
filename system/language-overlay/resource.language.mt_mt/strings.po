@@ -7282,3 +7282,51 @@ msgstr "Interlaċċat"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "Ma setgħux jiġu rrestawrati l-profili preċedenti. Iċċekkja l-profili tiegħek qabel tibda d-daqq."
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "Ekwalizzatur PCM"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "Ara l-filtri għal kull lawdspiker. Il-bidliet jibqgħu fis-seħħ sakemm jingħalaq il-ħruġ tal-awdjo jew toħroġ mill-kont tiegħek."
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "Importa filtri minn fajl tat-test"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "Ara l-filtri attwali"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "Itfi l-ekwalizzatur"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "Ħassar l-aħħar bidla"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "Tapplika dawn il-filtri?"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "Ibda ddoqq awdjo PCM biex tuża l-ekwalizzatur. L-awdjo li jgħaddi direttament jibqa’ l-istess."
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "Agħżel fajl tat-test lokali ta’ mhux aktar minn 64 KiB."
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "Iċċekkja s-settings tal-filtru fil-linja {0}."
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "Naqqas il-gwadann tal-preamplifikatur biex tevita l-qtugħ tal-qċaċet tas-sinjal."
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "Il-ħruġ tal-awdjo nbidel. Erġa’ iftaħ l-ekwalizzatur."

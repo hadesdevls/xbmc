@@ -1,6 +1,7 @@
 set(SOURCES AdvancedSettings.cpp
             DisplaySettings.cpp
             GameSettings.cpp
+            HadesEqualizer.cpp
             HadesProfilesKodi.cpp
             LibExportSettings.cpp
             MediaSettings.cpp
@@ -28,6 +29,8 @@ set(HEADERS AdvancedSettings.h
             ResolutionListReplace.h
             GameSettings.h
             HadesProfilePreview.h
+            HadesEqualizer.h
+            HadesPcmEditor.h
             HadesProfiles.h
             HadesProfilesFile.h
             HadesProfilesKodi.h

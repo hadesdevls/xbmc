@@ -1422,3 +1422,51 @@ msgstr "Geçmeli"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "Önceki profiller geri yüklenemedi. Oynatmadan önce profillerinizi kontrol edin."
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "PCM ekolayzeri"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "Her hoparlörün filtrelerini gözden geçirin. Değişiklikler, ses çıkışı kapanana veya oturumu kapatana kadar geçerli kalır."
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "Metin dosyasından filtreleri içe aktar"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "Geçerli filtreleri göster"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "Ekolayzeri kapat"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "Son değişikliği geri al"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "Bu filtreler uygulansın mı?"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "Ekolayzeri kullanmak için PCM ses çalmayı başlatın. Doğrudan iletilen ses değişmez."
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "En fazla 64 KiB boyutunda yerel bir metin dosyası seçin."
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "{0}. satırdaki filtre ayarlarını kontrol edin."
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "Sinyalin kırpılmasını önlemek için ön yükseltecin kazancını azaltın."
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "Ses çıkışı değişti. Ekolayzeri yeniden açın."

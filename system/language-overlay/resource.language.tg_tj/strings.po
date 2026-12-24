@@ -9778,3 +9778,51 @@ msgstr "Сатрдармиён"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "Профилҳои қаблиро барқарор карда натавонистем. Пеш аз пахш профилҳои худро санҷед."
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "Эквалайзери PCM"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "Филтрҳои ҳар як баландгӯякро аз назар гузаронед. Тағйирот то баста шудани баромади садо ё аз ҳисоб баромадани шумо амал мекунанд."
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "Ворид кардани филтрҳо аз файли матнӣ"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "Дидани филтрҳои ҷорӣ"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "Хомӯш кардани эквалайзер"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "Бекор кардани тағйироти охирин"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "Ин филтрҳо татбиқ шаванд?"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "Барои истифодаи эквалайзер пахши садои PCM-ро оғоз кунед. Садое, ки мустақиман интиқол дода мешавад, бетағйир мемонад."
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "Файли матнии маҳаллиеро интихоб кунед, ки ҳаҷмаш аз 64 KiB зиёд нест."
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "Танзимоти филтрро дар сатри {0} санҷед."
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "Барои пешгирӣ аз бурида шудани қуллаҳои сигнал сатҳи тақвияти пештақвиятдиҳандаро кам кунед."
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "Баромади садо тағйир ёфт. Эквалайзерро аз нав кушоед."

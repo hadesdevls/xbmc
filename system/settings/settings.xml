@@ -6692,6 +6692,11 @@
           </constraints>
           <control type="list" format="integer" />
         </setting>
+        <setting id="audiooutput.hadesequalizer" type="action" label="65838" help="65839">
+          <requirement>HAVE_GBM</requirement>
+          <level>2</level>
+          <control type="button" format="action" />
+        </setting>
         <setting id="audiooutput.volumesteps" type="integer" label="1302" help="36442">
           <level>1</level>
           <default>90</default>

@@ -14870,3 +14870,51 @@ msgstr "Satrlararo"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "Avvalgi profillarni tiklab boʻlmadi. Videoni ijro etishdan oldin profillaringizni tekshiring."
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "PCM ekvalayzeri"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "Har bir karnay uchun filtrlarni koʻrib chiqing. Oʻzgarishlar audio chiqishi yopilguncha yoki hisobdan chiqquningizcha amal qiladi."
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "Matnli fayldan filtrlarni import qilish"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "Joriy filtrlarni koʻrish"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "Ekvalayzerni oʻchirish"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "Oxirgi oʻzgarishni bekor qilish"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "Bu filtrlar qoʻllansinmi?"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "Ekvalayzerdan foydalanish uchun PCM audioni ijro etishni boshlang. Bevosita uzatiladigan ovoz oʻzgarmaydi."
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "Qurilmadagi hajmi 64 KiB dan oshmaydigan matnli faylni tanlang."
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "{0}-qatordagi filtr sozlamalarini tekshiring."
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "Signal choʻqqilari kesilmasligi uchun dastlabki kuchaytirgichning kuchaytirish darajasini pasaytiring."
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "Audio chiqishi oʻzgardi. Ekvalayzerni qayta oching."

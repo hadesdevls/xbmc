@@ -15598,3 +15598,51 @@ msgstr "इंटरलेस्ड"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "पिछली प्रोफ़ाइलें बहाल नहीं की जा सकीं। वीडियो चलाने से पहले अपनी प्रोफ़ाइलें जाँचें।"
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "PCM इक्वलाइज़र"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "हर स्पीकर के फ़िल्टर लागू करने से पहले उन्हें देख लें। बदलाव ऑडियो आउटपुट बंद होने या आपके साइन आउट करने तक लागू रहते हैं।"
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "टेक्स्ट फ़ाइल से फ़िल्टर इंपोर्ट करें"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "मौजूदा फ़िल्टर देखें"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "इक्वलाइज़र बंद करें"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "आखिरी बदलाव रद्द करें"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "ये फ़िल्टर लागू करें?"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "इक्वलाइज़र इस्तेमाल करने के लिए PCM ऑडियो चलाएँ। पासथ्रू ऑडियो में कोई बदलाव नहीं होता।"
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "इस डिवाइस पर मौजूद 64 KiB तक की टेक्स्ट फ़ाइल चुनें।"
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "लाइन {0} में फ़िल्टर की सेटिंग जाँचें।"
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "क्लिपिंग से बचने के लिए प्रीऐम्प का गेन कम करें।"
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "ऑडियो आउटपुट बदल गया है। इक्वलाइज़र फिर से खोलें।"

@@ -1318,3 +1318,51 @@ msgstr "Întrețesută"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "Nu s-au putut restabili profilurile anterioare. Verificați profilurile înainte de redare."
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "Egalizator PCM"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "Consultați filtrele pentru fiecare difuzor. Modificările rămân valabile până când se închide ieșirea audio sau vă deconectați."
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "Importă filtre dintr-un fișier text"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "Afișează filtrele curente"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "Dezactivează egalizatorul"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "Anulează ultima modificare"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "Aplicați aceste filtre?"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "Pentru a folosi egalizatorul, porniți redarea audio PCM. Sunetul transmis direct rămâne neschimbat."
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "Alegeți un fișier text local de cel mult 64 KiB."
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "Verificați setările filtrului la linia {0}."
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "Reduceți câștigul preamplificatorului pentru a evita tăierea vârfurilor semnalului."
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "Ieșirea audio s-a schimbat. Redeschideți egalizatorul."

@@ -37,6 +37,7 @@
 #include "powermanagement/PowerTypes.h"
 #include "profiles/ProfileManager.h"
 #include "settings/DisplaySettings.h"
+#include "settings/HadesEqualizer.h"
 #include "settings/HadesProfilesKodi.h"
 #include "settings/MediaSettings.h"
 #include "settings/MediaSourceSettings.h"
@@ -799,6 +800,8 @@ void CSettings::InitializeISettingCallbacks()
        CSettings::SETTING_VIDEOSCREEN_HADESPATTERNS,
        CSettings::SETTING_VIDEOSCREEN_HADESDVCONVERTERTEST,
        CSettings::SETTING_VIDEOSCREEN_HADESTRY48HZ});
+  GetSettingsManager()->RegisterCallback(&AE::PEQ::CEqualizerSettings::GetInstance(),
+                                         {AE::PEQ::SETTING});
   // Hades: the picture profiles: their text is read before it is kept, and their editor opens
   // (settings/HadesProfilesKodi.h)
   GetSettingsManager()->RegisterCallback(
@@ -863,6 +866,7 @@ void CSettings::UninitializeISettingCallbacks()
   GetSettingsManager()->UnregisterCallback(&CDisplaySettings::GetInstance());
   GetSettingsManager()->UnregisterCallback(
       &KODI::SETTINGS::PROFILES::CProfilesSettings::GetInstance());
+  GetSettingsManager()->UnregisterCallback(&AE::PEQ::CEqualizerSettings::GetInstance());
   GetSettingsManager()->UnregisterCallback(&g_charsetConverter);
   GetSettingsManager()->UnregisterCallback(&g_langInfo);
   GetSettingsManager()->UnregisterCallback(&g_passwordManager);

@@ -2198,3 +2198,51 @@ msgstr "Pakaitinė"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "Nepavyko atkurti ankstesnių profilių. Prieš atkurdami vaizdą patikrinkite savo profilius."
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "PCM ekvalaizeris"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "Peržiūrėkite kiekvieno garsiakalbio filtrus. Pakeitimai galios, kol bus uždaryta garso išvestis arba atsijungsite."
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "Importuoti filtrus iš tekstinio failo"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "Peržiūrėti dabartinius filtrus"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "Išjungti ekvalaizerį"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "Atšaukti paskutinį pakeitimą"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "Taikyti šiuos filtrus?"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "Norėdami naudoti ekvalaizerį, pradėkite leisti PCM garsą. Tiesiogiai perduodamas garsas nekeičiamas."
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "Pasirinkite vietinį tekstinį failą, kurio dydis neviršija 64 KiB."
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "Patikrinkite filtro nustatymus {0} eilutėje."
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "Kad nebūtų nukirptos signalo viršūnės, sumažinkite pirminio stiprintuvo stiprinimą."
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "Pasikeitė garso išvestis. Dar kartą atverkite ekvalaizerį."

@@ -17142,3 +17142,51 @@ msgstr "ఇంటర్లేస్డ్"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "మునుపటి ప్రొఫైల్‌లను పునరుద్ధరించలేకపోయాం. వీడియోను ప్లే చేసే ముందు మీ ప్రొఫైల్‌లను తనిఖీ చేయండి."
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "PCM ఈక్వలైజర్"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "ఒక్కో స్పీకర్‌కు సంబంధించిన ఫిల్టర్‌లను చూడండి. ఆడియో అవుట్‌పుట్ మూసుకుపోయే వరకు లేదా మీరు సైన్ అవుట్ చేసే వరకు మార్పులు అమల్లో ఉంటాయి."
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "టెక్స్ట్ ఫైల్ నుంచి ఫిల్టర్‌లను దిగుమతి చేయి"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "ప్రస్తుత ఫిల్టర్‌లను చూపు"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "ఈక్వలైజర్‌ను ఆఫ్ చేయి"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "చివరి మార్పును రద్దు చేయి"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "ఈ ఫిల్టర్‌లను వర్తింపజేయాలా?"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "ఈక్వలైజర్‌ను ఉపయోగించడానికి PCM ఆడియోను ప్లే చేయండి. నేరుగా పంపే ఆడియోలో మార్పు ఉండదు."
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "ఈ పరికరంలో 64 KiB మించని టెక్స్ట్ ఫైల్‌ను ఎంచుకోండి."
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "{0}వ పంక్తిలోని ఫిల్టర్ సెట్టింగ్‌లను తనిఖీ చేయండి."
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "క్లిప్పింగ్‌ను నివారించడానికి ప్రీయాంప్ గెయిన్‌ను తగ్గించండి."
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "ఆడియో అవుట్‌పుట్ మారింది. ఈక్వలైజర్‌ను మళ్లీ తెరవండి."

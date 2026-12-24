@@ -5278,3 +5278,51 @@ msgstr "อินเทอร์เลซ"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "ไม่สามารถคืนค่าโปรไฟล์ก่อนหน้าได้ โปรดตรวจสอบโปรไฟล์ของคุณก่อนเล่น"
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "อีควอไลเซอร์ PCM"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "ตรวจสอบฟิลเตอร์ของลำโพงแต่ละตัว การเปลี่ยนแปลงจะมีผลจนกว่าจะปิดเอาต์พุตเสียงหรือคุณออกจากระบบ"
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "นำเข้าฟิลเตอร์จากไฟล์ข้อความ"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "ดูฟิลเตอร์ปัจจุบัน"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "ปิดอีควอไลเซอร์"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "เลิกทำการเปลี่ยนแปลงล่าสุด"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "ใช้ฟิลเตอร์เหล่านี้ไหม"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "เริ่มเล่นเสียง PCM เพื่อใช้อีควอไลเซอร์ เสียงที่ส่งผ่านโดยตรงจะไม่เปลี่ยนแปลง"
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "เลือกไฟล์ข้อความในอุปกรณ์ที่มีขนาดไม่เกิน 64 KiB"
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "ตรวจสอบการตั้งค่าฟิลเตอร์ในบรรทัดที่ {0}"
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "ลดเกนของปรีแอมป์เพื่อป้องกันไม่ให้ยอดสัญญาณถูกตัด"
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "เอาต์พุตเสียงเปลี่ยนไปแล้ว โปรดเปิดอีควอไลเซอร์อีกครั้ง"

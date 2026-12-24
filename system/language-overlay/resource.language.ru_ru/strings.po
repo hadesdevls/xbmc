@@ -146,3 +146,51 @@ msgstr "Чересстрочная"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "Не удалось восстановить прежние профили. Проверьте профили перед воспроизведением."
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "Эквалайзер PCM"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "Просмотрите фильтры для каждой колонки. Изменения действуют до закрытия аудиовыхода или выхода из учётной записи."
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "Импортировать фильтры из текстового файла"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "Показать текущие фильтры"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "Выключить эквалайзер"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "Отменить последнее изменение"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "Применить эти фильтры?"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "Чтобы воспользоваться эквалайзером, запустите воспроизведение звука PCM. На звук в режиме сквозной передачи эквалайзер не влияет."
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "Выберите локальный текстовый файл размером до 64 KiB."
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "Проверьте настройки фильтра в строке {0}."
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "Уменьшите усиление предусилителя, чтобы избежать клиппинга."
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "Аудиовыход изменился. Снова откройте эквалайзер."

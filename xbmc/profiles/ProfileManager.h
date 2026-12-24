@@ -58,6 +58,8 @@ public:
 
   bool LoadProfile(unsigned int index);
   bool IsProfileWindowPending() const;
+  //! A persistent ID for a local edit, or -1 during login, a switch or a failed load.
+  int GetReadyProfileId() const;
   //! Finish the queued skin change using the profile that requested it.
   void FinishProfileWindow(bool skinAvailable);
   void LogOff();

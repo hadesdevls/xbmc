@@ -10546,3 +10546,51 @@ msgstr "I ndërthurur"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "Profilet e mëparshme nuk mund të riktheheshin. Kontrolloni profilet tuaja para riprodhimit."
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "Barazuesi i zërit PCM"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "Shikoni filtrat për secilin altoparlant. Ndryshimet vlejnë derisa të mbyllet dalja e audios ose të dilni nga llogaria."
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "Importo filtra nga një skedar teksti"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "Shfaq filtrat aktualë"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "Çaktivizo barazuesin"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "Zhbëj ndryshimin e fundit"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "Të zbatohen këta filtra?"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "Për të përdorur barazuesin, nisni luajtjen e audios PCM. Audioja e transmetuar drejtpërdrejt mbetet e pandryshuar."
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "Zgjidhni një skedar teksti lokal me madhësi deri në 64 KiB."
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "Kontrolloni cilësimet e filtrit në rreshtin {0}."
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "Ulni përforcimin e parapërforcuesit për të shmangur prerjen e majave të sinjalit."
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "Dalja e audios ka ndryshuar. Hapeni sërish barazuesin."

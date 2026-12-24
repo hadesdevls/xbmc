@@ -4854,3 +4854,51 @@ msgstr "Quét xen kẽ"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "Không thể khôi phục các hồ sơ trước đó. Hãy kiểm tra hồ sơ của bạn trước khi phát."
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "Bộ cân bằng âm thanh PCM"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "Xem các bộ lọc của từng loa. Các thay đổi có hiệu lực cho đến khi đầu ra âm thanh đóng hoặc bạn đăng xuất."
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "Nhập bộ lọc từ tệp văn bản"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "Xem các bộ lọc hiện tại"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "Tắt bộ cân bằng âm thanh"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "Hoàn tác thay đổi gần nhất"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "Áp dụng các bộ lọc này?"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "Phát âm thanh PCM để dùng bộ cân bằng âm thanh. Âm thanh truyền thẳng vẫn giữ nguyên."
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "Chọn một tệp văn bản trên thiết bị có dung lượng tối đa 64 KiB."
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "Kiểm tra cài đặt bộ lọc ở dòng {0}."
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "Giảm độ lợi của bộ tiền khuếch đại để tránh xén đỉnh tín hiệu."
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "Đầu ra âm thanh đã thay đổi. Hãy mở lại bộ cân bằng âm thanh."

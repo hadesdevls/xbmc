@@ -3234,3 +3234,51 @@ msgstr "Berjalin"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "Profil terdahulu tidak dapat dipulihkan. Semak profil anda sebelum memainkan video."
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "Penyama audio PCM"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "Semak penapis bagi setiap pembesar suara. Perubahan kekal sehingga output audio ditutup atau anda log keluar."
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "Import penapis daripada fail teks"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "Lihat penapis semasa"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "Matikan penyama audio"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "Buat asal perubahan terakhir"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "Gunakan penapis ini?"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "Mainkan audio PCM untuk menggunakan penyama audio. Audio yang disalurkan secara terus tidak berubah."
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "Pilih fail teks setempat yang bersaiz sehingga 64 KiB."
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "Semak tetapan penapis pada baris {0}."
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "Kurangkan gandaan prapenguat untuk mengelakkan puncak isyarat terpotong."
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "Output audio telah berubah. Buka semula penyama audio."

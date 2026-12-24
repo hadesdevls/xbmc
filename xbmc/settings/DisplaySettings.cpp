@@ -524,6 +524,7 @@ constexpr std::string_view HADES_RESET_KEPT[] = {
     // is reset above)
     "audiooutput.hadesbeyondeldoutput",
     // actions, which have no value
+    "audiooutput.hadesequalizer",
     "videoscreen.hadesprojectortest",
     "videoscreen.hadesreset",
     // (the test patterns: an action too, it has no value)

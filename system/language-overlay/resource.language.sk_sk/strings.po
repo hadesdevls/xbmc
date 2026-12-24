@@ -974,3 +974,51 @@ msgstr "Prekladané"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "Predchádzajúce profily sa nepodarilo obnoviť. Pred prehrávaním skontrolujte svoje profily."
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "Ekvalizér PCM"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "Prezrite si filtre pre každý reproduktor. Zmeny platia až do zatvorenia zvukového výstupu alebo odhlásenia."
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "Importovať filtre z textového súboru"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "Zobraziť aktuálne filtre"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "Vypnúť ekvalizér"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "Vrátiť poslednú zmenu späť"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "Použiť tieto filtre?"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "Ak chcete používať ekvalizér, spustite prehrávanie zvuku PCM. Priamo prenášaný zvuk zostane nezmenený."
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "Vyberte miestny textový súbor s veľkosťou do 64 KiB."
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "Skontrolujte nastavenia filtra v riadku {0}."
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "Znížte zosilnenie predzosilňovača, aby ste predišli orezaniu špičiek signálu."
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "Zvukový výstup sa zmenil. Znova otvorte ekvalizér."

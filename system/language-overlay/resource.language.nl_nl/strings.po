@@ -1474,3 +1474,51 @@ msgstr "Interlaced"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "De vorige profielen konden niet worden hersteld. Controleer je profielen vóór het afspelen."
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "PCM-equalizer"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "Bekijk de filters per luidspreker. De wijzigingen blijven van kracht totdat de audio-uitgang wordt gesloten of je je afmeldt."
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "Filters uit een tekstbestand importeren"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "Huidige filters bekijken"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "Equalizer uitschakelen"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "Laatste wijziging ongedaan maken"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "Deze filters toepassen?"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "Speel PCM-audio af om de equalizer te gebruiken. Audio die rechtstreeks wordt doorgegeven, blijft ongewijzigd."
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "Kies een lokaal tekstbestand van maximaal 64 KiB."
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "Controleer de filterinstellingen op regel {0}."
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "Verlaag de voorversterking om clipping te voorkomen."
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "De audio-uitgang is gewijzigd. Open de equalizer opnieuw."

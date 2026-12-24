@@ -146,3 +146,51 @@ msgstr "Interlacciata"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "Impossibile ripristinare i profili precedenti. Controlla i profili prima della riproduzione."
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "Equalizzatore PCM"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "Visualizza in anteprima i filtri di ogni diffusore. Le modifiche restano attive finché non si chiude l’uscita audio o non esci dall’account."
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "Importa filtri da un file di testo"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "Mostra i filtri attuali"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "Disattiva l’equalizzatore"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "Annulla l’ultima modifica"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "Applicare questi filtri?"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "Avvia la riproduzione di audio PCM per usare l’equalizzatore. L’audio in modalità passthrough rimane invariato."
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "Scegli un file di testo locale di dimensioni non superiori a 64 KiB."
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "Controlla le impostazioni del filtro alla riga {0}."
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "Riduci il guadagno del preamplificatore per evitare il clipping."
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "L’uscita audio è cambiata. Riapri l’equalizzatore."

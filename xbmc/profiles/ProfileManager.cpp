@@ -807,6 +807,15 @@ const CProfile& CProfileManager::GetMasterProfile() const
   return EmptyProfile;
 }
 
+int CProfileManager::GetReadyProfileId() const
+{
+  std::unique_lock lock(m_critical);
+  if (m_profileChange.test(std::memory_order_acquire) || m_pendingWindow || !m_profileDataReady ||
+      m_profileLoadedForLogin || m_currentProfile >= m_profiles.size())
+    return -1;
+  return m_profiles[m_currentProfile].getId();
+}
+
 const CProfile& CProfileManager::GetCurrentProfile() const
 {
   std::unique_lock lock(m_critical);

@@ -16842,3 +16842,51 @@ msgstr "Növbəli sətirli"
 msgctxt "#65837"
 msgid "The previous profiles could not be restored. Check your profiles before playing."
 msgstr "Əvvəlki profilləri bərpa etmək mümkün olmadı. Oxutmazdan əvvəl profillərinizi yoxlayın."
+
+msgctxt "#65838"
+msgid "PCM equalizer"
+msgstr "PCM ekvalayzeri"
+
+msgctxt "#65839"
+msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
+msgstr "Hər dinamik üçün filtrlərə əvvəlcədən baxın. Səs çıxışı bağlanana və ya hesabdan çıxana qədər dəyişikliklər qüvvədə qalır."
+
+msgctxt "#65840"
+msgid "Import filters from a text file"
+msgstr "Mətn faylından filtrləri idxal et"
+
+msgctxt "#65841"
+msgid "View current filters"
+msgstr "Cari filtrlərə bax"
+
+msgctxt "#65842"
+msgid "Turn off equalizer"
+msgstr "Ekvalayzeri söndür"
+
+msgctxt "#65843"
+msgid "Undo last change"
+msgstr "Son dəyişikliyi geri al"
+
+msgctxt "#65844"
+msgid "Apply these filters?"
+msgstr "Bu filtrlər tətbiq edilsin?"
+
+msgctxt "#65845"
+msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
+msgstr "Ekvalayzerdən istifadə etmək üçün PCM səsini oxutmağa başlayın. Birbaşa ötürülən səs dəyişmir."
+
+msgctxt "#65846"
+msgid "Choose a local text file up to 64 KiB."
+msgstr "Ölçüsü 64 KiB-dan çox olmayan yerli mətn faylı seçin."
+
+msgctxt "#65847"
+msgid "Check the filter settings on line {0}."
+msgstr "{0} nömrəli sətirdəki filtr parametrlərini yoxlayın."
+
+msgctxt "#65848"
+msgid "Lower the preamp gain to avoid clipping."
+msgstr "Siqnalın zirvələrinin kəsilməməsi üçün ilkin gücləndiricinin gücləndirmə əmsalını azaldın."
+
+msgctxt "#65849"
+msgid "Audio output changed. Open the equalizer again."
+msgstr "Səs çıxışı dəyişdi. Ekvalayzeri yenidən açın."
