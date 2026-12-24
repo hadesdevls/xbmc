@@ -647,6 +647,9 @@ private:
     unsigned int felWithoutLayer = 0; //!< FEL presentations without it (resynchronizing)
     //! Hades: presentations of a picture composed by libplacebo's reshaping, not as CCM 001 does
     unsigned int reshaped = 0;
+    //! Hades: presentations in the source transport in IPT-PQ-c2, and in the composer's YCbCr
+    unsigned int ipt = 0;
+    unsigned int ycc = 0;
     unsigned int gpuFrames = 0;
     double gpuSumMs = 0;
     double gpuMaxMs = 0;
@@ -689,7 +692,7 @@ private:
     //! that the choice of the way takes
     bool measured = false;
     //! ... and was drawn one of the two ways that the choice compares (Hades: a frame that goes out
-    //! as certified source devices send it is always drawn directly: its time is one that the
+    //! in the source transport is always drawn directly: its time is one that the
     //! fidelity step-down takes, not the choice of the way)
     bool path = false;
     bool asked = false; //!< ... and was asked for drawn directly

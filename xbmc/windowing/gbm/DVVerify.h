@@ -28,8 +28,8 @@ namespace GBM
  * the reference). A check is due:
  *  - KIND: at the first refresh of each kind of render in the native output (the way it is drawn,
  *    with or without the residual of an enhancement layer, the fidelity step-down level, with the
- *    bars written first or not, drawn or kept on the screen, and its transport: as certified source
- *    devices send it or converted): the first use of the programs of that kind, which come from the
+ *    bars written first or not, drawn or kept on the screen, and its transport: the source transport
+ *    or converted): the first use of the programs of that kind, which come from the
  *    cache of earlier sessions where it has them;
  *  - LEVEL: at the first refresh after a change of the step-down level (the picture kept on the
  *    screen across it is the one of the level before, which is what such a check finds);
@@ -82,8 +82,8 @@ public:
     }
   }
 
-  //! What tells the kinds of render apart (see KIND). \param source the picture goes out as
-  //! certified source devices send it (else converted to BT.2020)
+  //! What tells the kinds of render apart (see KIND). \param source the picture goes out in the
+  //! source transport (else converted to BT.2020)
   static uint32_t Kind(bool direct, bool residual, int level, bool bars, bool kept, bool source = false)
   {
     return (direct ? 1u : 0u) | (residual ? 2u : 0u) | (bars ? 4u : 0u) | (kept ? 8u : 0u) |

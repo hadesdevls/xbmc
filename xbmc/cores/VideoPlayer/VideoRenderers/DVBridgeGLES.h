@@ -195,12 +195,13 @@ public:
     int sentL5[4] = {-1, -1, -1, -1};
     //! Hades: ... taken out beyond the film's to what was drawn over the bars
     bool sentL5Drawn = false;
-    //! Hades: how the frame was sent: 0 as certified source devices send it (the composer's picture
-    //! in the colour representation of its RPU), 1 converted to BT.2020 as the setting asks, 2
+    //! Hades: how the frame was sent: 0 the composer's picture (in the colour representation of its
+    //! RPU, or in IPT-PQ-c2: ipt), 1 converted to BT.2020 as the setting asks, 2
     //! converted although the other is asked for (a picture it does not cover), 3 as Dolby Vision
     //! Low-Latency (mapped to the display, no metadata: SetLowLatency()); -1 not known
     int transport = -1;
     int signalColorSpace = -1; //!< of the RPU: 0 YCbCr, 2 ICtCp (CCM 001 table 6)
+    bool ipt = false; //!< Hades: transport 0 in IPT-PQ-c2 (dvbridge_render_ipt())
   };
   const PresentedDetail& GetPresentedDetail() const { return m_presentedDetail; }
   //! Presented frames whose L1 differed from the previous presented frame, since the last call.
@@ -265,9 +266,11 @@ public:
   //! Hades: the picture of the prepared frame whole, for what else is drawn into it (PQ subtitles,
   //! a capture that reads it); false where that could not be done
   bool CompletePicture();
-  //! Hades: how the Dolby Vision signal is sent from the next frame on: as certified source devices
-  //! send it (true), or converted to BT.2020 (dvbridge_render_use_source_transport())
+  //! Hades: how the Dolby Vision signal is sent from the next frame on: the composer's picture
+  //! (true), or converted to BT.2020 (dvbridge_render_use_source_transport())
   void UseSourceTransport(bool use);
+  //! Hades: ... and with it, a picture of profile 7 or 8 in IPT-PQ-c2 (dvbridge_render_use_ipt())
+  void UseIpt(bool use);
   bool SourceTransportWanted() const { return m_sourceWanted; }
   //! Hades: Dolby Vision Low-Latency from the next frame on (dvbridge_render_set_low_latency()): the
   //! pictures mapped to the display as mapping says, packed without metadata; nullptr: as before.
@@ -282,7 +285,7 @@ public:
   //! Hades: whether the display is sent the trims of the metadata (levels 2 and 8, and 10) from
   //! the next frame on (dvbridge_render_send_trims()); true until said otherwise
   void SendTrims(bool send);
-  //! The prepared frame goes out as certified source devices send it
+  //! The prepared frame goes out in the source transport
   bool SourceTransport() const { return m_prepared && m_pendingDetail.transport == 0; }
 
   // Hades: the check of the bytes of native output (<video><dvverify>, dvbridge_verify.h)
@@ -499,6 +502,7 @@ private:
   unsigned m_pendingInfo = 0;
   unsigned int m_framebuffer = 0;
   bool m_sourceWanted = false; //!< see UseSourceTransport()
+  bool m_iptWanted = false; //!< see UseIpt()
   bool m_passTimes = false; //!< Hades: the passes are timed (TakePassTimes())
   //! Hades: the check of the GUI cache (advancedsettings.xml dvguicachecheck): frames, tiles copied,
   //! tiles packed into it and tiles copied that were not the bytes packed again, since the last line
