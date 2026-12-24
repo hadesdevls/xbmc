@@ -7112,8 +7112,9 @@ bool CWinSystemGbmGLESContext::SceneMeasureReady()
       CLog::Log(
           LOGINFO,
           "DVBridge: HDR10 mapped by its own scene, as the video ended: {} scenes, {} pictures "
-          "whose mapping moved within a scene",
-          m_sceneMap.scenes, m_sceneMap.moves);
+          "whose brightest rose within a scene, {} pictures measured above the peak of the "
+          "static metadata",
+          m_sceneMap.scenes, m_sceneMap.rises, m_sceneMap.bounded);
     ++m_sceneEpoch;
     m_sceneSubmitted.clear();
     m_scenePts = DVD_NOPTS_VALUE;
@@ -7123,7 +7124,7 @@ bool CWinSystemGbmGLESContext::SceneMeasureReady()
       dvbridge_measure_reset(m_sceneMeasure.get());
     if (m_sceneMeasured)
       dvbridge_measured_reset(m_sceneMeasured.get(), false);
-    dvbridge_scene_map_init(&m_sceneMap, nullptr);
+    dvbridge_scene_map_reset(&m_sceneMap);
   }
   if (!m_sceneMeasured)
   {
@@ -7133,7 +7134,7 @@ bool CWinSystemGbmGLESContext::SceneMeasureReady()
     dvbridge_measured_params params = dvbridge_measured_default_params;
     params.avg_floor = 0;
     m_sceneMeasured.reset(dvbridge_measured_create(&params));
-    dvbridge_scene_map_init(&m_sceneMap, nullptr);
+    dvbridge_scene_map_reset(&m_sceneMap);
   }
   if (!m_sceneMeasure && !m_sceneMeasureFailed)
   {
@@ -7199,11 +7200,17 @@ void CWinSystemGbmGLESContext::SceneOf(const CDVBridgeGLES::Layer& layer, dvbrid
       this);
   dvbridge_measured_l1 l1;
   const bool measured = dvbridge_measured_take(m_sceneMeasured.get(), layer.pts, &l1);
-  float max = 0.0f, avg = 0.0f;
-  plain.scene.present = dvbridge_scene_map_next(&m_sceneMap, l1.measured, l1.refresh, l1.max_pq,
-                                                l1.avg_pq, &max, &avg);
+  // (bounded by what the static metadata map from, as libplacebo takes them: the mastering
+  // display's white, or MaxCLL without it)
+  dvbridge_scene_map_picture now{};
+  now.measured = l1.measured;
+  now.refresh = l1.refresh;
+  now.max_pq = l1.max_pq;
+  now.shown_max_pq = l1.shown_max_pq;
+  now.static_peak = plain.max_luma > 0.0f ? plain.max_luma : plain.max_cll;
+  float max = 0.0f;
+  plain.scene.present = dvbridge_scene_map_next(&m_sceneMap, &now, &max);
   plain.scene.max_pq = max;
-  plain.scene.avg_pq = avg;
   ++m_sceneFrames;
   m_sceneLate += measured ? 0 : 1;
   if (plain.scene.present && !m_sceneTold)
@@ -7212,20 +7219,20 @@ void CWinSystemGbmGLESContext::SceneOf(const CDVBridgeGLES::Layer& layer, dvbrid
     CLog::Log(
         LOGINFO,
         "DVBridge: HDR10 mapped by its own scene (videoscreen.hadeshdr10scenes): each scene is "
-        "measured on the GPU as it plays, and the mapping takes its brightest and its average "
-        "(level 1 of ST 2094-10, over the area of the picture) instead of the static metadata "
-        "of the video; within a scene it follows a change only past {} codes, by at most {} "
-        "codes a picture. First scene: brightest {:.0f} cd/m2, average {:.1f} cd/m2",
-        m_sceneMap.p.max_band, m_sceneMap.p.max_rate, PqToNits(max), PqToNits(avg));
+        "measured on the GPU as it plays, and the mapping takes its brightest (level 1 of ST "
+        "2094-10, over the area of the picture) instead of the peak of the static metadata of "
+        "the video, never above that ({:.0f} cd/m2); within a scene it never falls and rises on "
+        "the picture that brings a brighter light. First scene: brightest {:.0f} cd/m2",
+        now.static_peak > 0.0f ? now.static_peak : 10000.0f, PqToNits(max));
   }
   if (m_sceneFrames % 240 == 0)
   {
     CLog::Log(
         LOGINFO,
         "DVBridge: HDR10 mapped by its own scene: {} of the last 240 pictures not measured in "
-        "time, {} scenes so far, {} pictures whose mapping moved within a scene; mapped now "
-        "from {:.0f} cd/m2 (brightest) and {:.1f} cd/m2 (average){}",
-        m_sceneLate, m_sceneMap.scenes, m_sceneMap.moves, PqToNits(max), PqToNits(avg),
+        "time, {} scenes so far, {} pictures whose brightest rose within a scene, {} pictures "
+        "measured above the peak of the static metadata; mapped now from {:.0f} cd/m2{}",
+        m_sceneLate, m_sceneMap.scenes, m_sceneMap.rises, m_sceneMap.bounded, PqToNits(max),
         plain.scene.present ? "" : " (nothing measured yet: the static metadata)");
     m_sceneLate = 0;
   }
