@@ -205,6 +205,8 @@ void CAdvancedSettings::Initialize()
   m_videoDualModeRestart = true;
   m_videoDVDrawnTiles = true;
   m_videoDVGuiCache = true;
+  m_videoDVGpuProfile = true;
+  m_videoDVGpuForceHigh = false;
   m_videoDVGuiCacheCheck = false;
   m_videoDVGuiInPlace = true;
   m_videoDVLLPattern = false;
@@ -732,6 +734,8 @@ void CAdvancedSettings::ParseSettingsFile(const std::string &file)
     XMLUtils::GetBoolean(pElement, "dualmoderestart", m_videoDualModeRestart);
     XMLUtils::GetBoolean(pElement, "dvdrawntiles", m_videoDVDrawnTiles);
     XMLUtils::GetBoolean(pElement, "dvguicache", m_videoDVGuiCache);
+    XMLUtils::GetBoolean(pElement, "dvgpuprofile", m_videoDVGpuProfile);
+    XMLUtils::GetBoolean(pElement, "dvgpuforcehigh", m_videoDVGpuForceHigh);
     XMLUtils::GetBoolean(pElement, "dvguicachecheck", m_videoDVGuiCacheCheck);
     XMLUtils::GetBoolean(pElement, "dvguiinplace", m_videoDVGuiInPlace);
     XMLUtils::GetBoolean(pElement, "dvllpattern", m_videoDVLLPattern);
