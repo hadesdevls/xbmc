@@ -145,7 +145,10 @@ private:
   std::vector<outputformat> m_output_formats = {{DRM_FORMAT_ARGB8888, 8, 8, false, {}},
                                                 {DRM_FORMAT_XRGB8888, 8, 0, false, {}},
                                                 {DRM_FORMAT_ARGB2101010, 10, 2, false, {}},
-                                                {DRM_FORMAT_XRGB2101010, 10, 0, false, {}}};
+                                                {DRM_FORMAT_XRGB2101010, 10, 0, false, {}},
+                                                // nvidia-drm offers 10 bits only in BGR order.
+                                                {DRM_FORMAT_ABGR2101010, 10, 2, false, {}},
+                                                {DRM_FORMAT_XBGR2101010, 10, 0, false, {}}};
 };
 
 } // namespace GBM
