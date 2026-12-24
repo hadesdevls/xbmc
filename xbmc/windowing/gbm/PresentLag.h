@@ -107,6 +107,32 @@ public:
            text + tail;
   }
 
+  //! Hades: the counts of a CPresentLag that was given, instead of when the clock calls for each
+  //! frame, when its sound is played (the player's clock with its adjustment to the refreshes, as
+  //! the audio engine takes it: CRenderManager::PrepareNextRender()): the A/V offset of the
+  //! picture at the output, after its sound when positive
+  std::string AvText() const
+  {
+    std::string text;
+    static constexpr const char* NAMES[] = {"the way that waits", "a frame ahead",
+                                            "the ordinary output"};
+    for (size_t i = 0; i < m_ways.size(); ++i)
+    {
+      const auto& w = m_ways[i];
+      if (!w.count)
+        continue;
+      char part[160];
+      std::snprintf(part, sizeof(part), "%s%+.1f ms (%+.1f to %+.1f) over %u frames, %s",
+                    text.empty() ? "" : "; ", w.sumMs / w.count, w.minMs, w.maxMs, w.count,
+                    NAMES[i]);
+      text += part;
+    }
+    if (text.empty())
+      return text;
+    return "the picture went out against its sound by " + text +
+           " (positive: after it; at the output of this computer, before the display)";
+  }
+
   void Reset() { m_ways = {}; }
 
 private:
