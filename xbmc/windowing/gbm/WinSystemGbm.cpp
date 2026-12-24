@@ -1074,6 +1074,14 @@ void CWinSystemGbm::TellStereoOutput(const std::string& status)
   CLog::Log(LOGINFO, "3D output: {}", status);
 }
 
+STEREO::Shown CWinSystemGbm::StereoOutputShown()
+{
+  const RenderStereoMode drawn = GetGfxContext().GetStereoMode();
+  return STEREO::ShownOf(m_stereoLayout, m_stereoInfoFrameEnds ? STEREO::Layout::NONE
+                                                               : m_stereoInfoFrameLayout,
+                         IsSplitStereoMode(drawn), drawn == RenderStereoMode::SPLIT_HORIZONTAL);
+}
+
 void CWinSystemGbm::RefuseStereoOutput(std::atomic<bool>& refused,
                                        const char* what,
                                        const std::string& why)
