@@ -10,7 +10,34 @@
 
 #include "utils/StringUtils.h"
 
+#include <charconv>
+#include <cstdint>
+#include <optional>
+#include <string_view>
+#include <system_error>
+
 #include <stdlib.h>
+
+namespace
+{
+// The tags of Opus lead to -23 LUFS and those of ReplayGain to -18
+constexpr float R128_TO_REPLAYGAIN = 5.0f;
+
+// A whole number of 1/256 dB in up to six characters. Anything else is no gain: "-6.20 dB" is not -6.
+std::optional<float> ParseR128Gain(std::string_view text)
+{
+  if (text.size() > 6)
+    return std::nullopt;
+  if (text.starts_with('+') && !text.starts_with("+-"))
+    text.remove_prefix(1);
+
+  int16_t gain{};
+  const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), gain);
+  if (error != std::errc{} || end != text.data() + text.size())
+    return std::nullopt;
+  return static_cast<float>(gain) / 256.0f + R128_TO_REPLAYGAIN;
+}
+} // namespace
 
 static bool TypeIsValid(ReplayGain::Type aType)
 {
@@ -68,6 +95,22 @@ void ReplayGain::SetPeak(Type aType, float aPeak)
 {
   if (TypeIsValid(aType))
     m_data[index(aType)].SetPeak(aPeak);
+}
+
+void ReplayGain::SetOpusGain(const std::string& track, const std::string& album, int headerGain)
+{
+  if (Get(TRACK).HasGain() || Get(ALBUM).HasGain())
+    return;
+
+  if (const auto gain = ParseR128Gain(album))
+    SetGain(ALBUM, *gain);
+  if (const auto gain = ParseR128Gain(track))
+  {
+    SetGain(TRACK, *gain);
+    // A header with a gain has that of the album already: the tag of the track is the difference
+    if (headerGain != 0 && !Get(ALBUM).HasGain())
+      SetGain(ALBUM, R128_TO_REPLAYGAIN);
+  }
 }
 
 std::string ReplayGain::Get() const

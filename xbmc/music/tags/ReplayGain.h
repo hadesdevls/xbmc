@@ -46,6 +46,13 @@ public:
   void SetGain(Type aType, float aGain);
   void ParsePeak(Type aType, const std::string& aStrPeak);
   void SetPeak(Type aType, float aPeak);
+  /*!
+   * \brief The gain of an Opus file (RFC 7845, sections 5.1 and 5.2.1), unless its tags have a ReplayGain
+   * \param track the value of R128_TRACK_GAIN, empty without one
+   * \param album the value of R128_ALBUM_GAIN, empty without one
+   * \param headerGain the gain in the header of the file, which its decoder applies and the tags count from
+   */
+  void SetOpusGain(const std::string& track, const std::string& album, int headerGain);
   std::string Get() const;
   void Set(const std::string& strReplayGain);
   /*!

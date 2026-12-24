@@ -1253,6 +1253,27 @@ void CTagLoaderTagLib::AddArtistInstrument(CMusicInfoTag &tag, const std::vector
   }
 }
 
+namespace
+{
+void SetOpusGain(const Ogg::Opus::File& file, CMusicInfoTag& tag)
+{
+  const Ogg::FieldListMap& fields = file.tag()->fieldListMap();
+  const auto value = [&fields](const char* name)
+  {
+    const auto field = fields.find(name);
+    return field == fields.end() ? std::string{} : field->second.front().to8Bit(true);
+  };
+  int headerGain{};
+#if TAGLIB_MAJOR_VERSION > 2 || (TAGLIB_MAJOR_VERSION == 2 && TAGLIB_MINOR_VERSION >= 3)
+  if (file.audioProperties())
+    headerGain = file.audioProperties()->outputGain();
+#endif
+  ReplayGain gain = tag.GetReplayGain();
+  gain.SetOpusGain(value("R128_TRACK_GAIN"), value("R128_ALBUM_GAIN"), headerGain);
+  tag.SetReplayGain(gain);
+}
+} // namespace
+
 bool CTagLoaderTagLib::Load(const std::string& strFileName, CMusicInfoTag& tag, const std::string& fallbackFileExtension, EmbeddedArt *art /* = NULL */)
 {
   std::string strExtension = URIUtils::GetExtension(strFileName);
@@ -1443,6 +1464,8 @@ bool CTagLoaderTagLib::Load(const std::string& strFileName, CMusicInfoTag& tag, 
     ParseTag(mp4, art, tag);
   if (xiph) // xiph tags override id3v2 tags in badly tagged FLACs
     ParseTag(xiph, art, tag);
+  if (oggOpusFile && xiph)
+    SetOpusGain(*oggOpusFile, tag);
   if (ape && (!id3v2 || CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_prioritiseAPEv2tags)) // ape tags override id3v2 if we're prioritising them
     ParseTag(ape, art, tag);
 
