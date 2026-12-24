@@ -619,9 +619,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
             const auto delay = OutputSamples(&m_sampleOfSilence);
             if (m_extError)
             {
-              m_sink->Deinitialize();
-              m_sink.reset();
-              ReleaseGpuHold();
+              CloseSink(false);
               m_state = S_TOP_CONFIGURED_SUSPEND;
               m_extTimeout = 0ms;
             }
@@ -698,9 +696,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
           msg->Reply(CSinkDataProtocol::RETURNSAMPLE, &samples, sizeof(CSampleBuffer*));
           if (m_extError)
           {
-            m_sink->Deinitialize();
-            m_sink.reset();
-            ReleaseGpuHold();
+            CloseSink(false);
             m_state = S_TOP_CONFIGURED_SUSPEND;
             m_extTimeout = 0ms;
           }
@@ -785,9 +781,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
         switch (signal)
         {
         case CSinkControlProtocol::TIMEOUT:
-          m_sink->Deinitialize();
-          m_sink.reset();
-          ReleaseGpuHold();
+          CloseSink(false);
           m_state = S_TOP_CONFIGURED_SUSPEND;
           m_extTimeout = 10s;
           return;
@@ -848,9 +842,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
           OutputSamples(&m_sampleOfSilence);
           if (m_extError)
           {
-            m_sink->Deinitialize();
-            m_sink.reset();
-            ReleaseGpuHold();
+            CloseSink(false);
             m_state = S_TOP_CONFIGURED_SUSPEND;
           }
           else
@@ -1576,9 +1568,6 @@ void CActiveAESink::OpenSink(bool drain)
   m_reopening = true;
   CloseSink(drain);
   m_reopening = false;
-  // Hades: (an output opened anew holds nothing: also where it went without CloseSink(), after an
-  // error)
-  m_sound.Closed();
 
   // get the display name of the device
   GetDeviceFriendlyName(dev.name);
@@ -1725,12 +1714,48 @@ void CActiveAESink::OpenSink(bool drain)
             m_sinkFormat.m_frames);
   else
     m_written.Reset(0, 0);
+
+  // A carrier opened as PCM for IEC bursts still belongs to a raw stream.
+  if (!passthrough && !m_extReserved)
+    PublishPcmOpening(device);
+}
+
+void CActiveAESink::PublishPcmOpening(const std::string& opened)
+{
+  if (m_device.empty() || opened.empty() || !m_sinkFormat.m_sampleRate ||
+      !m_sinkFormat.m_channelLayout.Count() || m_sinkFormat.m_dataFormat == AE_FMT_RAW ||
+      m_sinkFormat.m_dataFormat == AE_FMT_INVALID)
+    return;
+
+  // A generation names one handle, even if the engine itself has been replaced.
+  static std::atomic<uint64_t> last{0};
+  uint64_t id = last.load(std::memory_order_relaxed);
+  do
+  {
+    if (id == UINT64_MAX)
+      return;
+  } while (!last.compare_exchange_weak(id, id + 1, std::memory_order_relaxed));
+
+  try
+  {
+    auto opening = std::make_shared<const SinkPcmOpening>(id + 1, m_device, opened, m_sinkFormat);
+    m_pcmOpening.store(std::move(opening), std::memory_order_release);
+    m_pcmGeneration.store(id + 1, std::memory_order_release);
+  }
+  catch (const std::bad_alloc&)
+  {
+    // Keep ordinary playback available without identifying this opening.
+  }
 }
 
 void CActiveAESink::CloseSink(const bool drain)
 {
   if (!m_sink)
     return;
+
+  // Revoke before draining or releasing the handle, including on an idle timeout or a write error.
+  m_pcmGeneration.store(0, std::memory_order_release);
+  m_pcmOpening.store(nullptr, std::memory_order_release);
 
   // Hades: played out only where it may hold a sound; the silence that the sink writes itself is
   // let go of at once (CSinkSound)
