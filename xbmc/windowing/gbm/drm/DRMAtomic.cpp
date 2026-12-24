@@ -660,8 +660,9 @@ CDRMAtomic::OtherOutputsOff CDRMAtomic::AddOtherOutputsOff(const AddFunction& ad
       continue;
     }
     // Hades: one CRTC at a time where the driver refused them all at once (COutputsOffRetry)
-    const auto verdict = m_offAllAtOnce ? KEEP_OUTPUTS::COutputsOffRetry::Verdict::TAKE
-                                        : m_offRetry.Consider(static_cast<uint32_t>(id), result.off);
+    const auto verdict = m_offAllAtOnce
+                             ? KEEP_OUTPUTS::COutputsOffRetry::Verdict::TAKE
+                             : m_offRetry.Consider(static_cast<uint32_t>(id), result.off);
     if (verdict == KEEP_OUTPUTS::COutputsOffRetry::Verdict::SKIP)
       continue;
     if (verdict == KEEP_OUTPUTS::COutputsOffRetry::Verdict::LEAVE_FOR_NEXT)
@@ -896,10 +897,11 @@ void CDRMAtomic::OtherOutputsOffRefused(int error)
       std::string left;
       for (const uint32_t id : m_offRetry.Skipped())
         left += (left.empty() ? "" : ", ") + std::to_string(id);
-      CLog::LogF(LOGWARNING,
-                 "the driver refused turning off CRTC {} alone ({}): CRTC(s) {} stay on, the others "
-                 "that Kodi does not use are off",
-                 alone, strerror(error), left);
+      CLog::LogF(
+          LOGWARNING,
+          "the driver refused turning off CRTC {} alone ({}): CRTC(s) {} stay on, the others "
+          "that Kodi does not use are off",
+          alone, strerror(error), left);
       break;
     }
   }
