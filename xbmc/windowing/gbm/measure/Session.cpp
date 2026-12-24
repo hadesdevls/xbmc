@@ -12,6 +12,7 @@
 #include "FileItem.h"
 #include "GUIPassword.h"
 #include "Kept.h"
+#include "LangInfo.h"
 #include "MeterLink.h"
 #include "Picture.h"
 #include "ServiceBroker.h"
@@ -55,6 +56,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <locale>
 #include <system_error>
 #include <thread>
 #include <utility>
@@ -763,7 +765,7 @@ State CSession::Now() const
 
 Sheet CSession::InWords(const State& state)
 {
-  return SheetOf(state, Text);
+  return SheetOf(state, Text, std::use_facet<std::numpunct<char>>(g_langInfo.GetOriginalLocale()).decimal_point());
 }
 
 bool CSession::Can()

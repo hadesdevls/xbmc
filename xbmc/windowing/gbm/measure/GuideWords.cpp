@@ -38,17 +38,12 @@ constexpr unsigned int SDR = 59237;
 constexpr unsigned int PREVIOUS = 63206;
 constexpr unsigned int AGAIN = 66015;
 
-std::string Number(double value, int places)
+std::string NumberWith(char mark, double value, int places)
 {
   std::array<char, 40> text{};
   const auto end = std::to_chars(text.data(), text.data() + text.size(), value, std::chars_format::fixed, places);
+  std::replace(text.data(), end.ptr, '.', mark);
   return {text.data(), end.ptr};
-}
-
-//! As many places as say something of a light
-std::string Light(double value)
-{
-  return Number(value, value < 0.1 ? 3 : value < 10.0 ? 2 : value < 100.0 ? 1 : 0);
 }
 
 std::string Minutes(double minutes)
@@ -107,10 +102,13 @@ std::string Models()
          "Spyder5, SpyderX, SpyderX2, Spyder 2024, ColorHug, ColorHug2";
 }
 
-Sheet SheetOf(const State& s, const Words& w)
+Sheet SheetOf(const State& s, const Words& w, char mark)
 {
   Sheet out;
   out.screen = s.screen;
+  const auto figure = [mark](double value, int places) { return NumberWith(mark, value, places); };
+  // (as many places as say something of a light)
+  const auto light = [&figure](double value) { return figure(value, value < 0.1 ? 3 : value < 10.0 ? 2 : value < 100.0 ? 1 : 0); };
   const auto add = [&out](Press what, const std::string& label, int number = 0, std::string note = {}) -> Choice&
   { return out.choices.emplace_back(Choice{{what, number, {}}, label, std::move(note)}); };
   const bool report = s.report.empty() || s.report == "-"; // (it is not saved yet)
@@ -173,7 +171,7 @@ Sheet SheetOf(const State& s, const Words& w)
         add(Press::NEXT, w(RESUME));
       else
       {
-        out.note = s.light < 0.0 ? w(67059) : Put(w(67057), Light(s.light)) + "\n" + w(s.steady ? 67058 : 67059);
+        out.note = s.light < 0.0 ? w(67059) : Put(w(67057), light(s.light)) + "\n" + w(s.steady ? 67058 : 67059);
         add(Press::NEXT, w(67060));
       }
       add(Press::BACK, w(s.from == Step::UNPLUGGED ? 67155 : PREVIOUS));
@@ -190,8 +188,8 @@ Sheet SheetOf(const State& s, const Words& w)
     case Step::AIMED:
       out.title = w(67062);
       // (three times how much one is from another: nearly all of them are nearer)
-      out.text = Put(w(67063), Number(std::max(300.0 * s.facts.noise.share, 0.1), 1));
-      out.note = s.facts.black[1] > std::max(0.05, 6.0 * s.facts.noise.floor) ? Put(w(67065), Light(s.facts.black[1])) : w(67064);
+      out.text = Put(w(67063), figure(std::max(300.0 * s.facts.noise.share, 0.1), 1));
+      out.note = s.facts.black[1] > std::max(0.05, 6.0 * s.facts.noise.floor) ? Put(w(67065), light(s.facts.black[1])) : w(67064);
       add(Press::NEXT, w(NEXT));
       add(Press::AGAIN, w(AGAIN));
       break;
@@ -284,14 +282,14 @@ Sheet SheetOf(const State& s, const Words& w)
       out.title = w(better ? 67159 : looked || s.result.before.mean > RIGHT ? 67162 : 67160);
       out.text = looked || better ? "" : w(67161);
       const auto far = [&](unsigned int name, const Error& before, const Error& after)
-      { out.numbers.push_back({w(name), Number(before.mean, 1), better ? Number(after.mean, 1) : ""}); };
+      { out.numbers.push_back({w(name), figure(before.mean, 1), better ? figure(after.mean, 1) : ""}); };
       far(67163, s.result.before, s.result.after);
       if (!looked)
         far(67164, s.result.greysBefore, s.result.greysAfter);
-      out.numbers.push_back({w(67166), Light(s.facts.white) + " cd/m²", better ? Light(s.result.white) + " cd/m²" : ""});
-      out.numbers.push_back({w(BLACK), Light(s.facts.black[1]) + " cd/m²", ""});
+      out.numbers.push_back({w(67166), light(s.facts.white) + " cd/m²", better ? light(s.result.white) + " cd/m²" : ""});
+      out.numbers.push_back({w(BLACK), light(s.facts.black[1]) + " cd/m²", ""});
       if (s.facts.gamma > 0.0)
-        out.numbers.push_back({w(GAMMA), Number(s.facts.gamma, 2), ""});
+        out.numbers.push_back({w(GAMMA), figure(s.facts.gamma, 2), ""});
       out.note = s.report.empty() ? w(67165) : s.report == "-" ? w(67193) : Put(w(67170), s.report);
       if (better)
         add(Press::COMPARE, w(67167));
