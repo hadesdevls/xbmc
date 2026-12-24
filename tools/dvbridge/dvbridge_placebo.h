@@ -83,6 +83,9 @@ enum dvbridge_hdr10_curve {
      * not of its form: dvbridge_trims.h). For Dolby Vision only: its
      * level 1 gives the average of each scene, which an HDR10 picture lacks. */
     DVBRIDGE_HDR10_CURVE_ST2094_10 = 3,
+    /* Hades: libplacebo's spline with the shadows of BT.2390 (shadows_map(), in dvbridge_placebo.c). For Dolby Vision
+     * mapped to SDR only: it was made for a display of 100 cd/m2 and measured there. */
+    DVBRIDGE_HDR10_CURVE_SPLINE_SHADOWS = 4,
 };
 /* Hades: the knee of the BT.2390 curve, where the EETF of ITU-R BT.2390 puts it: KS = 1.5 maxLum - 0.5 (Report
  * ITU-R BT.2408-9 (03/2026) Annex 5, step 2, the text that BT.2390-12 now refers to for display mapping). It is the
@@ -97,8 +100,9 @@ static inline const char *dvbridge_hdr10_curve_name(enum dvbridge_hdr10_curve cu
     return curve == DVBRIDGE_HDR10_CURVE_BT2390 ? "BT.2390"
            : curve == DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO
                ? "BT.2390 (with libplacebo's knee, KS = 2 maxLum - 1, as chosen)"
-           : curve == DVBRIDGE_HDR10_CURVE_ST2094_10 ? "SMPTE ST 2094-10 (Annex B.2)"
-                                                      : "spline";
+           : curve == DVBRIDGE_HDR10_CURVE_ST2094_10      ? "SMPTE ST 2094-10 (Annex B.2)"
+           : curve == DVBRIDGE_HDR10_CURVE_SPLINE_SHADOWS ? "spline with the shadows kept"
+                                                           : "spline";
 }
 /* Hades: the value of videoscreen.hadesdvhdr10curve that picks the curve by the picture (the default):
  * libplacebo's spline for Dolby Vision, BT.2390 for HDR10, HDR10+ and HLG */
@@ -346,9 +350,11 @@ struct dvbridge_hdr10_mapping dvbridge_sdr_mapping_for(int sdr_target, const flo
 struct dvbridge_hdr10_mapping dvbridge_sdr_mapping_custom(float white, float gamma, const float *source_xy);
 /* Hades: the values of videoscreen.hadesdvsdrcurve, the curve of Dolby Vision mapped to SDR: 3 automatic (the
  * default: dvbridge_sdr_auto_curve()), 1 BT.2390 with the report's knee (every display before LibreELEC Hades
- * 2.0), 2 BT.2390 with libplacebo's knee, 0 libplacebo's spline, 4 SMPTE ST 2094-10 */
+ * 2.0), 2 BT.2390 with libplacebo's knee, 0 libplacebo's spline, 4 SMPTE ST 2094-10, 5 (since 3.0) libplacebo's
+ * spline with the shadows of BT.2390 */
 #define DVBRIDGE_SDR_CURVE_SETTING_AUTO 3
 #define DVBRIDGE_SDR_CURVE_SETTING_ST2094 4
+#define DVBRIDGE_SDR_CURVE_SETTING_SPLINE_SHADOWS 5
 /* Hades: the automatic curve of Dolby Vision mapped to an SDR display of this white (cd/m2) and gamma (taken at
  * the nearest step of 0.2, as dvbridge_sdr_mapping_custom() takes it): BT.2390 with libplacebo's knee for the
  * whites that were measured closer with it at that gamma, BT.2390 with the report's knee, as before, for the others.
@@ -390,6 +396,8 @@ static inline enum dvbridge_hdr10_curve dvbridge_sdr_curve_of_setting(int value,
            : value == 0 ? DVBRIDGE_HDR10_CURVE_SPLINE
            : value == DVBRIDGE_SDR_CURVE_SETTING_ST2094
                ? DVBRIDGE_HDR10_CURVE_ST2094_10
+           : value == DVBRIDGE_SDR_CURVE_SETTING_SPLINE_SHADOWS
+               ? DVBRIDGE_HDR10_CURVE_SPLINE_SHADOWS
                : dvbridge_sdr_auto_curve(m->peak, m->gamma > 0.0f ? m->gamma : m->gamma22 ? 2.2f : 2.4f);
 }
 /* Hades: the libplacebo primaries of the signal of an SDR target: those of its gamut, BT.709 (as before), BT.2020 or

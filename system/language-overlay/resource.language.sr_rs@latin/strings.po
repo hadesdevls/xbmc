@@ -1342,3 +1342,7 @@ msgstr "HDR10 (PQ), iz SDR-a"
 msgctxt "#66234"
 msgid "SDR > HDR10, brighter"
 msgstr "SDR > HDR10, svetlije"
+
+msgctxt "#66235"
+msgid "Spline, shadows kept"
+msgstr "Spline, senke očuvane"

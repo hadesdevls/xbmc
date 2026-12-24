@@ -14002,3 +14002,7 @@ msgstr "HDR10 (PQ), SDR မှ"
 msgctxt "#66234"
 msgid "SDR > HDR10, brighter"
 msgstr "SDR > HDR10, ပိုလင်း"
+
+msgctxt "#66235"
+msgid "Spline, shadows kept"
+msgstr "Spline၊ အရိပ်များ ထိန်းထား"

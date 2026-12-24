@@ -10374,3 +10374,7 @@ msgstr "HDR10 (PQ), mai i te SDR"
 msgctxt "#66234"
 msgid "SDR > HDR10, brighter"
 msgstr "SDR > HDR10, kanapa ake"
+
+msgctxt "#66235"
+msgid "Spline, shadows kept"
+msgstr "Spline, kua puritia ngā atarangi"

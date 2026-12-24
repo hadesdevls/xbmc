@@ -365,7 +365,9 @@ bool dvbridge_hdr10_mapping_valid(const struct dvbridge_hdr10_mapping *m)
         return false;
     }
     if (m->curve != DVBRIDGE_HDR10_CURVE_SPLINE && m->curve != DVBRIDGE_HDR10_CURVE_BT2390 &&
-        m->curve != DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO && m->curve != DVBRIDGE_HDR10_CURVE_ST2094_10)
+        m->curve != DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO && m->curve != DVBRIDGE_HDR10_CURVE_ST2094_10 &&
+        /* (Hades: this one for SDR only, where it was measured) */
+        !(m->curve == DVBRIDGE_HDR10_CURVE_SPLINE_SHADOWS && m->target == DVBRIDGE_HDR10_TARGET_SDR))
         return false;
     /* Hades: a black of the display, of an HDR10 target only, at most DVBRIDGE_HDR10_BLACK_MAX (and so
      * far below the lowest peak); an SDR target keeps the black of BT.1886 */
@@ -1113,6 +1115,70 @@ static float scene_adaptation(float average)
                                            (!(way > 0.0f) ? 0.0f : way < 1.0f ? way : 1.0f);
 }
 
+/* Hades: libplacebo's spline with the shadows of BT.2390 (DVBRIDGE_HDR10_CURVE_SPLINE_SHADOWS), for Dolby Vision mapped
+ * to SDR. Against the studios' own SDR grades of two open test films, the spline comes closer than BT.2390 from 10 cd/m2
+ * of the master up, but it darkens what is below. Its toe goes in a single curve from black to the average of the scene,
+ * which it moves down: every tone under the average is moved with it. The studios keep most of those tones, and so does
+ * a licensed decoder, in dark scenes and in middling ones; both let them go down in bright ones. So, by the average of
+ * the scene (level 1; 12-bit PQ codes: 1000 is 5 cd/m2, 1500 is 22, 2000 is 82, 2400 is 214):
+ *  - the spline's pivot, the average, goes less far down the darker the scene is (knee_adaptation, SHADOWS_ADAPT);
+ *  - the tones up to SHADOWS_FROM of the average are those of BT.2390 with libplacebo's knee, and give way to the
+ *    spline until SHADOWS_TO of it: in full for an average up to that of SHADOWS_HELD.from, and less and less up to
+ *    SHADOWS_HELD.to;
+ *  - a scene whose average nears the display's white or passes it, which the spline makes too dark as a whole, is taken
+ *    part of the way (SHADOWS_WHOLE) to BT.2390, in every tone.
+ * The values are round numbers near those that a search found, which came out alike when it was given one half of the
+ * films' shots or the other. The response to the scene's minimum (minimum_map()) is not taken: with it the shadows came
+ * out further from the grades. What was measured: dvbridge_sdr_auto_curve(). */
+#define SHADOWS_FROM 0.4f
+#define SHADOWS_TO 1.25f
+/* the way from {the average at which it starts, the one at which it ends} and {its value there, and there} */
+struct shadows_way {
+    float from, to, first, last;
+};
+static const struct shadows_way SHADOWS_ADAPT = {1000.0f, 1500.0f, 0.20f, 0.45f};
+static const struct shadows_way SHADOWS_HELD = {1400.0f, 2200.0f, 1.0f, 0.0f};
+static const struct shadows_way SHADOWS_WHOLE = {2000.0f, 2400.0f, 0.0f, 0.6f};
+static float shadows_way(const struct shadows_way *w, float average)
+{
+    const float x = (average * 4095.0f - w->from) / (w->to - w->from);
+    return w->first + (w->last - w->first) * (!(x > 0.0f) ? 0.0f : x < 1.0f ? x : 1.0f);
+}
+
+static void shadows_map(float *lut, const struct pl_tone_map_params *params)
+{
+    enum { PART = 64 };
+    const float average = params->input_avg, range = params->input_max - params->input_min;
+    /* (the pivot as libplacebo takes it: st2094_pick_knee()) */
+    const float least = params->input_min + range * params->constants.knee_minimum;
+    const float most = params->input_min + range * params->constants.knee_maximum;
+    const float pivot = average < least ? least : average < most ? average : most;
+    const float held = shadows_way(&SHADOWS_HELD, average), whole = shadows_way(&SHADOWS_WHOLE, average);
+    struct pl_tone_map_params part = *params;
+    part.constants.knee_adaptation = shadows_way(&SHADOWS_ADAPT, average);
+    for (size_t at = 0; at < params->lut_size; at += part.lut_size) {
+        float shadows[PART], in[PART], *out = lut + at;
+        part.lut_size = params->lut_size - at < PART ? params->lut_size - at : PART;
+        memcpy(in, out, part.lut_size * sizeof(*in));
+        memcpy(shadows, out, part.lut_size * sizeof(*in));
+        pl_tone_map_bt2390.map(shadows, &part);
+        pl_tone_map_spline.map(out, &part);
+        for (size_t i = 0; i < part.lut_size; ++i) {
+            float t = (in[i] / pivot - SHADOWS_FROM) / (SHADOWS_TO - SHADOWS_FROM);
+            t = !(t > 0.0f) ? 0.0f : t < 1.0f ? t : 1.0f;
+            const float toe = held * (1.0f - t * t * (3.0f - 2.0f * t));
+            out[i] += (toe + (1.0f - toe) * whole) * (shadows[i] - out[i]);
+        }
+    }
+}
+
+static const struct pl_tone_map_function shadows_function = {
+    .name = "hades-spline-shadows",
+    .description = "Spline with the shadows of BT.2390 (LibreELEC Hades)",
+    .scaling = PL_HDR_PQ,
+    .map = shadows_map,
+};
+
 /* Hades: map_to_display() of dvbridge_render.c without the renderer (moved here from there
  * unchanged, for dvbridge_sdr_tone_new()): the sizes of its gamut mapping table given (size).
  * gamut_ahead_start() takes the same, so that the table it makes ahead is the one the mapping
@@ -1198,6 +1264,11 @@ void dvbridge_display_mapping(const struct dvbridge_hdr10_mapping *m, const int 
      * parameters of the BT.2390 curve before the report's knee, bit for bit. */
     if (m->curve == DVBRIDGE_HDR10_CURVE_BT2390)
         params->tone_constants.knee_offset = DVBRIDGE_BT2390_KNEE_OFFSET;
+    /* Hades: the spline with the shadows of BT.2390, which goes by the average of the scene: a picture that says none
+     * takes BT.2390 with libplacebo's knee */
+    if (m->curve == DVBRIDGE_HDR10_CURVE_SPLINE_SHADOWS)
+        params->tone_mapping_function = source->hdr.max_pq_y > 0.0f && source->hdr.avg_pq_y > 0.0f ? &shadows_function
+                                                                                                    : &pl_tone_map_bt2390;
     params->gamut_mapping = &pl_gamut_map_perceptual;
     params->metadata = PL_HDR_METADATA_ANY;
     params->inverse_tone_mapping = false;

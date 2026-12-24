@@ -7352,6 +7352,7 @@ void CWinSystemGbmGLESContext::VideoProcessing(
       case DVBRIDGE_HDR10_CURVE_BT2390: name = "BT.2390"; break;
       case DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO: name = "BT.2390 (libplacebo)"; break;
       case DVBRIDGE_HDR10_CURVE_ST2094_10: name = "SMPTE ST 2094-10"; break;
+      case DVBRIDGE_HDR10_CURVE_SPLINE_SHADOWS: name = "Spline, shadows kept"; break;
       default: return toneWord(64572, "Waiting for picture data");
     }
     processing.curve = curve + 1;

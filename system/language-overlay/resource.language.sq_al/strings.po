@@ -10922,3 +10922,7 @@ msgstr "HDR10 (PQ), nga SDR"
 msgctxt "#66234"
 msgid "SDR > HDR10, brighter"
 msgstr "SDR > HDR10, më e shkëlqyer"
+
+msgctxt "#66235"
+msgid "Spline, shadows kept"
+msgstr "Spline, hijet e ruajtura"

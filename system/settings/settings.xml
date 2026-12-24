@@ -5656,6 +5656,7 @@
             <option label="64102">3</option> <!-- automatic -->
             <option label="59847">1</option> <!-- BT.2390 -->
             <option label="61460">2</option> <!-- BT.2390 with libplacebo's knee -->
+            <option label="66235">5</option> <!-- spline with the shadows of BT.2390 -->
             <option label="59846">0</option> <!-- spline -->
             <option label="64101">4</option> <!-- SMPTE ST 2094-10 -->
           </options>

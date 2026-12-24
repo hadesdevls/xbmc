@@ -5654,3 +5654,7 @@ msgstr "HDR10 (PQ), จาก SDR"
 msgctxt "#66234"
 msgid "SDR > HDR10, brighter"
 msgstr "SDR > HDR10, สว่างขึ้น"
+
+msgctxt "#66235"
+msgid "Spline, shadows kept"
+msgstr "Spline คงเงามืดไว้"

@@ -1342,3 +1342,7 @@ msgstr "HDR10 (PQ), SDR에서"
 msgctxt "#66234"
 msgid "SDR > HDR10, brighter"
 msgstr "SDR > HDR10, 더 밝게"
+
+msgctxt "#66235"
+msgid "Spline, shadows kept"
+msgstr "Spline, 어두운 부분 유지"

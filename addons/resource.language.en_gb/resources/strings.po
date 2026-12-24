@@ -31924,3 +31924,9 @@ msgstr ""
 msgctxt "#66234"
 msgid "SDR > HDR10, brighter"
 msgstr ""
+
+#. Hades (3.0): value of setting "videoscreen.hadesdvsdrcurve": libplacebo's spline with the shadows of BT.2390 (for an SDR display of 100 cd/m2); translated in system/language-overlay
+#: system/settings/settings.xml
+msgctxt "#66235"
+msgid "Spline, shadows kept"
+msgstr ""
