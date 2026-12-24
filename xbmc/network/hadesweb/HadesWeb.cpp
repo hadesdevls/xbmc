@@ -44,6 +44,7 @@
 #include "pvr/channels/PVRChannel.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
+#include "threads/Event.h"
 #include "utils/PlaybackSummary.h"
 #include "utils/StringUtils.h"
 #include "utils/Variant.h"
@@ -425,6 +426,17 @@ void CHadesWeb::CandidateGone()
   const std::lock_guard lock(m_mutex);
   m_meeting.stage = Meeting::Stage::GONE;
   ++m_meeting.serial;
+}
+
+void CHadesWeb::Settle()
+{
+  if (!Running())
+    return;
+  // (the service saves the phones after what it was asked in one turn: the second is of the next one. It takes less than a
+  // millisecond; no longer than this, if it is being turned off)
+  auto done = std::make_shared<CEvent>();
+  m_service.Run([this, done](CChannel&, int64_t) { m_service.Run([done](CChannel&, int64_t) { done->Set(); }); });
+  done->Wait(std::chrono::milliseconds(500));
 }
 
 CPhones CHadesWeb::Saved() const

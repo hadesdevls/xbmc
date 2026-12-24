@@ -58,6 +58,8 @@ public:
   void Answer(std::optional<HADESWEB::Level> level);
   Meeting Now() const;
 
+  //! Until what was asked before is done and Phones() has it, for whoever shows them after changing one
+  void Settle();
   std::vector<HADESWEB::Phone> Phones() const;
   void Remove(const HADESWEB::PhoneId& id);
   void SetLevel(const HADESWEB::PhoneId& id, HADESWEB::Level level);

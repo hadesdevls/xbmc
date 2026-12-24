@@ -259,7 +259,8 @@ struct Row
   std::string more;
 };
 
-int Choose(const std::string& heading, const std::vector<Row>& rows, int current = -1)
+//! \param current the one that it is now, with a mark; focused: where it begins, with none
+int Choose(const std::string& heading, const std::vector<Row>& rows, int current = -1, int focused = -1)
 {
   auto* dialog =
       CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogSelect>(WINDOW_DIALOG_SELECT);
@@ -276,6 +277,8 @@ int Choose(const std::string& heading, const std::vector<Row>& rows, int current
   }
   if (current >= 0)
     dialog->SetSelected(current);
+  if (focused >= 0)
+    dialog->SetFocusedRow(std::min(focused, static_cast<int>(rows.size()) - 1));
   dialog->Open();
   const int chosen = dialog->IsConfirmed() ? dialog->GetSelectedItem() : -1;
   return chosen < static_cast<int>(rows.size()) ? chosen : -1;
@@ -311,58 +314,75 @@ void ChangeLevel(const Phone& phone)
   CHadesWeb::Get().SetLevel(phone.id, *level);
 }
 
-void Change(const Phone& phone)
+//! One of them, until whoever is there goes back to the list or the phone is not in it any longer
+void Change(const PhoneId& id)
 {
-  const std::string name = NameOf(phone.name);
-  switch (Choose(name, {{Text(66330), CHadesWeb::LevelName(phone.level)}, {Text(118), name}, {Text(66332), Text(66337)}}))
+  for (int row = 0;;)
   {
-    case 0:
-      return ChangeLevel(phone);
-    case 1:
+    CHadesWeb::Get().Settle();
+    const std::vector<Phone> phones = CHadesWeb::Get().Phones();
+    const auto phone = std::ranges::find(phones, id, &Phone::id);
+    if (phone == phones.end())
+      return;
+    const std::string name = NameOf(phone->name);
+    row = Choose(name, {{Text(66330), CHadesWeb::LevelName(phone->level)}, {Text(118), name}, {Text(66332), Text(66337)}}, -1, row);
+    switch (row)
     {
-      std::string text = phone.name;
-      if (CGUIKeyboardFactory::ShowAndGetInput(text, CVariant{Text(118)}, false))
-        CHadesWeb::Get().Rename(phone.id, text);
-      return;
+      case 0:
+        ChangeLevel(*phone);
+        break;
+      case 1:
+      {
+        std::string text = phone->name;
+        if (CGUIKeyboardFactory::ShowAndGetInput(text, CVariant{Text(118)}, false))
+          CHadesWeb::Get().Rename(id, text);
+        break;
+      }
+      case 2:
+        CHadesWeb::Get().Remove(id);
+        return;
+      default:
+        return;
     }
-    case 2:
-      CHadesWeb::Get().Remove(phone.id);
-      return;
-    default:
-      return;
   }
 }
 } // namespace
 
 void CGUIDialogHadesPhone::ShowPhones()
 {
-  const std::vector<Phone> phones = CHadesWeb::Get().Phones();
-  const std::vector<ActionKey> keys = CHadesWeb::Get().Keys();
-  if (phones.empty() && keys.empty())
-    return Toast(Text(66329));
-  std::vector<Row> rows;
-  for (const Phone& phone : phones)
-    rows.push_back({NameOf(phone.name), About(phone)});
-  for (const ActionKey& key : keys)
-    rows.push_back({key.name, Text(66355)});
-  if (rows.size() > 1)
-    rows.push_back({Text(66333), Text(66357)});
-  const size_t chosen = static_cast<size_t>(Choose(Text(66304), rows));
-  if (chosen >= rows.size())
-    return;
-  if (chosen < phones.size())
-    return Change(phones[chosen]);
-  if (chosen - phones.size() < keys.size())
+  // (each step goes back to the one before it, as it is after what was changed)
+  for (int row = 0;;)
   {
-    const ActionKey& key = keys[chosen - phones.size()];
-    if (CGUIDialogYesNo::ShowAndGetInput(CVariant{Text(66304)}, CVariant{StringUtils::Format(Text(66356), key.name)}))
-      CHadesWeb::Get().RemoveKey(key.id);
-    return;
+    CHadesWeb::Get().Settle();
+    const std::vector<Phone> phones = CHadesWeb::Get().Phones();
+    const std::vector<ActionKey> keys = CHadesWeb::Get().Keys();
+    if (phones.empty() && keys.empty())
+      return Toast(Text(66329));
+    std::vector<Row> rows;
+    for (const Phone& phone : phones)
+      rows.push_back({NameOf(phone.name), About(phone)});
+    for (const ActionKey& key : keys)
+      rows.push_back({key.name, Text(66355)});
+    if (rows.size() > 1)
+      rows.push_back({Text(66333), Text(66357)});
+    row = Choose(Text(66304), rows, -1, row);
+    if (row < 0)
+      return;
+    const auto chosen = static_cast<size_t>(row);
+    if (chosen < phones.size())
+      Change(phones[chosen].id);
+    else if (chosen - phones.size() < keys.size())
+    {
+      const ActionKey& key = keys[chosen - phones.size()];
+      if (CGUIDialogYesNo::ShowAndGetInput(CVariant{Text(66304)}, CVariant{StringUtils::Format(Text(66356), key.name)}))
+        CHadesWeb::Get().RemoveKey(key.id);
+    }
+    else if (CGUIDialogYesNo::ShowAndGetInput(CVariant{Text(66333)}, CVariant{Text(66338)}))
+    {
+      for (const Phone& phone : phones)
+        CHadesWeb::Get().Remove(phone.id);
+      for (const ActionKey& key : keys)
+        CHadesWeb::Get().RemoveKey(key.id);
+    }
   }
-  if (!CGUIDialogYesNo::ShowAndGetInput(CVariant{Text(66333)}, CVariant{Text(66338)}))
-    return;
-  for (const Phone& phone : phones)
-    CHadesWeb::Get().Remove(phone.id);
-  for (const ActionKey& key : keys)
-    CHadesWeb::Get().RemoveKey(key.id);
 }
