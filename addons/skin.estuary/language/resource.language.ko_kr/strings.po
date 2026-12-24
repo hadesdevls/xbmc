@@ -7336,8 +7336,8 @@ msgstr "이 디스플레이의 SDR용 LUT"
 #: system/settings/settings.xml
 #. Hades: help of setting "videoscreen.hadeslut3dsdr" (core #62804)
 msgctxt "#54804"
-msgid "The 3D LUT for SDR pictures on the display that Kodi shows on now: a .cube, a .3dl (Autodesk, Nuke) or a .3dlut (madVR) file, made for SDR in BT.709 or in the gamut of \"SDR LUT made for\". A 1D LUT is taken too, for any gamut: a .cube of LUT_1D_SIZE or the .cal of ArgyllCMS and DisplayCAL (the curves of the video card). A file that says it is made for HDR is not applied. To take it away, select it and press the delete key, or turn the 3D LUT off."
-msgstr "Kodi가 지금 표시되는 디스플레이의 SDR 화면용 3D LUT입니다. BT.709 또는 \"SDR LUT 제작 기준\"의 색 영역 SDR용으로 만든 .cube, .3dl(Autodesk, Nuke), .3dlut(madVR) 파일입니다. 1D LUT도 모든 색 영역에서 사용할 수 있습니다. LUT_1D_SIZE의 .cube 또는 ArgyllCMS와 DisplayCAL의 .cal(비디오 카드 곡선)입니다. HDR용으로 만들었다고 밝힌 파일은 적용되지 않습니다. 제거하려면 선택하고 삭제 키를 누르거나 3D LUT를 끄세요."
+msgid "The 3D LUT for SDR pictures on the display that Kodi shows on now: a .cube, a .3dl (Autodesk, Nuke), a .clf (Common LUT Format, full range) or a .3dlut (madVR) file, made for SDR in BT.709 or in the gamut of \"SDR LUT made for\". A 1D LUT is taken too, for any gamut: a .cube of LUT_1D_SIZE or the .cal of ArgyllCMS and DisplayCAL (the curves of the video card). A file that says it is made for HDR is not applied. To take it away, select it and press the delete key, or turn the 3D LUT off."
+msgstr "Kodi가 지금 표시되는 디스플레이의 SDR 화면용 3D LUT입니다. BT.709 또는 \"SDR LUT 제작 기준\"의 색 영역 SDR용으로 만든 .cube, .3dl(Autodesk, Nuke), .clf(Common LUT Format, 전체 범위), .3dlut(madVR) 파일입니다. 1D LUT도 모든 색 영역에서 사용할 수 있습니다. LUT_1D_SIZE의 .cube 또는 ArgyllCMS와 DisplayCAL의 .cal(비디오 카드 곡선)입니다. HDR용으로 만들었다고 밝힌 파일은 적용되지 않습니다. 제거하려면 선택하고 삭제 키를 누르거나 3D LUT를 끄세요."
 
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadeslut3dhdr" (core #62805)
@@ -7348,8 +7348,8 @@ msgstr "이 디스플레이의 HDR용 LUT"
 #: system/settings/settings.xml
 #. Hades: help of setting "videoscreen.hadeslut3dhdr" (core #62806)
 msgctxt "#54806"
-msgid "The 3D LUT for HDR pictures on the display that Kodi shows on now: a .cube, a .3dl or a .3dlut file made for HDR10 (PQ in BT.2020), with the display in the mode in which it does not map the picture itself (as with HGIG): the mode that the pictures adapted to it and Dolby Vision Low-Latency go out in. A 1D LUT (a .cube of LUT_1D_SIZE, a .cal) is taken too. A file that says it is made for SDR is not applied. To take it away, select it and press the delete key, or turn the 3D LUT off."
-msgstr "Kodi가 지금 표시되는 디스플레이의 HDR 화면용 3D LUT입니다. 디스플레이가 화면을 직접 매핑하지 않는 모드(HGIG처럼)에서 HDR10(BT.2020의 PQ)용으로 만든 .cube, .3dl, .3dlut 파일입니다. 디스플레이에 맞춘 화면과 Dolby Vision Low-Latency가 나가는 모드가 그것입니다. 1D LUT(LUT_1D_SIZE의 .cube, .cal)도 사용할 수 있습니다. SDR용으로 만들었다고 밝힌 파일은 적용되지 않습니다. 제거하려면 선택하고 삭제 키를 누르거나 3D LUT를 끄세요."
+msgid "The 3D LUT for HDR pictures on the display that Kodi shows on now: a .cube, a .3dl, a .clf or a .3dlut file made for HDR10 (PQ in BT.2020), with the display in the mode in which it does not map the picture itself (as with HGIG): the mode that the pictures adapted to it and Dolby Vision Low-Latency go out in. A 1D LUT (a .cube of LUT_1D_SIZE, a .cal) is taken too. A file that says it is made for SDR is not applied. To take it away, select it and press the delete key, or turn the 3D LUT off."
+msgstr "Kodi가 지금 표시되는 디스플레이의 HDR 화면용 3D LUT입니다. 디스플레이가 화면을 직접 매핑하지 않는 모드(HGIG처럼)에서 HDR10(BT.2020의 PQ)용으로 만든 .cube, .3dl, .clf, .3dlut 파일입니다. 디스플레이에 맞춘 화면과 Dolby Vision Low-Latency가 나가는 모드가 그것입니다. 1D LUT(LUT_1D_SIZE의 .cube, .cal)도 사용할 수 있습니다. SDR용으로 만들었다고 밝힌 파일은 적용되지 않습니다. 제거하려면 선택하고 삭제 키를 누르거나 3D LUT를 끄세요."
 
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadeslut3drange" (core #62807)

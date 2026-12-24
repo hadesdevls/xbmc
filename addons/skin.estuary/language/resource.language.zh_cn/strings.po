@@ -7336,8 +7336,8 @@ msgstr "此显示设备的 SDR LUT"
 #: system/settings/settings.xml
 #. Hades: help of setting "videoscreen.hadeslut3dsdr" (core #62804)
 msgctxt "#54804"
-msgid "The 3D LUT for SDR pictures on the display that Kodi shows on now: a .cube, a .3dl (Autodesk, Nuke) or a .3dlut (madVR) file, made for SDR in BT.709 or in the gamut of \"SDR LUT made for\". A 1D LUT is taken too, for any gamut: a .cube of LUT_1D_SIZE or the .cal of ArgyllCMS and DisplayCAL (the curves of the video card). A file that says it is made for HDR is not applied. To take it away, select it and press the delete key, or turn the 3D LUT off."
-msgstr "Kodi 当前所在显示设备上用于 SDR 画面的 3D LUT：一个 .cube、.3dl（Autodesk、Nuke）或 .3dlut（madVR）文件，为 BT.709 的 SDR 或“SDR LUT 制作所针对的色域”所设色域的 SDR 制作。也接受 1D LUT，适用于任何色域：带 LUT_1D_SIZE 的 .cube，以及 ArgyllCMS 和 DisplayCAL 的 .cal（显卡的曲线）。声明为 HDR 制作的文件不会被应用。若要移除，请选中它并按删除键，或关闭 3D LUT。"
+msgid "The 3D LUT for SDR pictures on the display that Kodi shows on now: a .cube, a .3dl (Autodesk, Nuke), a .clf (Common LUT Format, full range) or a .3dlut (madVR) file, made for SDR in BT.709 or in the gamut of \"SDR LUT made for\". A 1D LUT is taken too, for any gamut: a .cube of LUT_1D_SIZE or the .cal of ArgyllCMS and DisplayCAL (the curves of the video card). A file that says it is made for HDR is not applied. To take it away, select it and press the delete key, or turn the 3D LUT off."
+msgstr "Kodi 当前所在显示设备上用于 SDR 画面的 3D LUT：一个 .cube、.3dl（Autodesk、Nuke）、.clf（Common LUT Format、全范围）或 .3dlut（madVR）文件，为 BT.709 的 SDR 或“SDR LUT 制作所针对的色域”所设色域的 SDR 制作。也接受 1D LUT，适用于任何色域：带 LUT_1D_SIZE 的 .cube，以及 ArgyllCMS 和 DisplayCAL 的 .cal（显卡的曲线）。声明为 HDR 制作的文件不会被应用。若要移除，请选中它并按删除键，或关闭 3D LUT。"
 
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadeslut3dhdr" (core #62805)
@@ -7348,8 +7348,8 @@ msgstr "此显示设备的 HDR LUT"
 #: system/settings/settings.xml
 #. Hades: help of setting "videoscreen.hadeslut3dhdr" (core #62806)
 msgctxt "#54806"
-msgid "The 3D LUT for HDR pictures on the display that Kodi shows on now: a .cube, a .3dl or a .3dlut file made for HDR10 (PQ in BT.2020), with the display in the mode in which it does not map the picture itself (as with HGIG): the mode that the pictures adapted to it and Dolby Vision Low-Latency go out in. A 1D LUT (a .cube of LUT_1D_SIZE, a .cal) is taken too. A file that says it is made for SDR is not applied. To take it away, select it and press the delete key, or turn the 3D LUT off."
-msgstr "Kodi 当前所在显示设备上用于 HDR 画面的 3D LUT：一个为 HDR10（BT.2020 的 PQ）制作的 .cube、.3dl 或 .3dlut 文件，显示设备处于不自行映射画面的模式（如 HGIG）：适配到它的画面和 Dolby Vision Low-Latency 所输出的模式。也接受 1D LUT（带 LUT_1D_SIZE 的 .cube、.cal）。声明为 SDR 制作的文件不会被应用。若要移除，请选中它并按删除键，或关闭 3D LUT。"
+msgid "The 3D LUT for HDR pictures on the display that Kodi shows on now: a .cube, a .3dl, a .clf or a .3dlut file made for HDR10 (PQ in BT.2020), with the display in the mode in which it does not map the picture itself (as with HGIG): the mode that the pictures adapted to it and Dolby Vision Low-Latency go out in. A 1D LUT (a .cube of LUT_1D_SIZE, a .cal) is taken too. A file that says it is made for SDR is not applied. To take it away, select it and press the delete key, or turn the 3D LUT off."
+msgstr "Kodi 当前所在显示设备上用于 HDR 画面的 3D LUT：一个为 HDR10（BT.2020 的 PQ）制作的 .cube、.3dl、.clf 或 .3dlut 文件，显示设备处于不自行映射画面的模式（如 HGIG）：适配到它的画面和 Dolby Vision Low-Latency 所输出的模式。也接受 1D LUT（带 LUT_1D_SIZE 的 .cube、.cal）。声明为 SDR 制作的文件不会被应用。若要移除，请选中它并按删除键，或关闭 3D LUT。"
 
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadeslut3drange" (core #62807)

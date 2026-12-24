@@ -7336,8 +7336,8 @@ msgstr "SDR LUT šiame ekrane"
 #: system/settings/settings.xml
 #. Hades: help of setting "videoscreen.hadeslut3dsdr" (core #62804)
 msgctxt "#54804"
-msgid "The 3D LUT for SDR pictures on the display that Kodi shows on now: a .cube, a .3dl (Autodesk, Nuke) or a .3dlut (madVR) file, made for SDR in BT.709 or in the gamut of \"SDR LUT made for\". A 1D LUT is taken too, for any gamut: a .cube of LUT_1D_SIZE or the .cal of ArgyllCMS and DisplayCAL (the curves of the video card). A file that says it is made for HDR is not applied. To take it away, select it and press the delete key, or turn the 3D LUT off."
-msgstr "3D LUT SDR vaizdams ekrane, kuriame Kodi dabar rodoma: .cube, .3dl (Autodesk, Nuke) ar .3dlut (madVR) failas, sukurtas SDR BT.709 arba „SDR LUT sukurta“ gamai. 1D LUT taip pat priimama bet kuriai gamai: .cube su LUT_1D_SIZE arba ArgyllCMS ir DisplayCAL .cal (vaizdo plokštės kreivės). Failas, kuris sako, kad sukurtas HDR, netaikomas. Norėdami jį pašalinti, pasirinkite jį ir paspauskite naikinimo klavišą arba išjunkite 3D LUT."
+msgid "The 3D LUT for SDR pictures on the display that Kodi shows on now: a .cube, a .3dl (Autodesk, Nuke), a .clf (Common LUT Format, full range) or a .3dlut (madVR) file, made for SDR in BT.709 or in the gamut of \"SDR LUT made for\". A 1D LUT is taken too, for any gamut: a .cube of LUT_1D_SIZE or the .cal of ArgyllCMS and DisplayCAL (the curves of the video card). A file that says it is made for HDR is not applied. To take it away, select it and press the delete key, or turn the 3D LUT off."
+msgstr "3D LUT SDR vaizdams ekrane, kuriame Kodi dabar rodoma: .cube, .3dl (Autodesk, Nuke), .clf (Common LUT Format, pilnas diapazonas) ar .3dlut (madVR) failas, sukurtas SDR BT.709 arba „SDR LUT sukurta“ gamai. 1D LUT taip pat priimama bet kuriai gamai: .cube su LUT_1D_SIZE arba ArgyllCMS ir DisplayCAL .cal (vaizdo plokštės kreivės). Failas, kuris sako, kad sukurtas HDR, netaikomas. Norėdami jį pašalinti, pasirinkite jį ir paspauskite naikinimo klavišą arba išjunkite 3D LUT."
 
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadeslut3dhdr" (core #62805)
@@ -7348,8 +7348,8 @@ msgstr "HDR LUT šiame ekrane"
 #: system/settings/settings.xml
 #. Hades: help of setting "videoscreen.hadeslut3dhdr" (core #62806)
 msgctxt "#54806"
-msgid "The 3D LUT for HDR pictures on the display that Kodi shows on now: a .cube, a .3dl or a .3dlut file made for HDR10 (PQ in BT.2020), with the display in the mode in which it does not map the picture itself (as with HGIG): the mode that the pictures adapted to it and Dolby Vision Low-Latency go out in. A 1D LUT (a .cube of LUT_1D_SIZE, a .cal) is taken too. A file that says it is made for SDR is not applied. To take it away, select it and press the delete key, or turn the 3D LUT off."
-msgstr "3D LUT HDR vaizdams ekrane, kuriame Kodi dabar rodoma: .cube, .3dl ar .3dlut failas, sukurtas HDR10 (PQ BT.2020), kai ekranas veikia režimu, kuriuo pats neatvaizduoja vaizdo (kaip su HGIG): režimu, kuriuo išeina jam pritaikyti vaizdai ir Dolby Vision Low-Latency. 1D LUT (.cube su LUT_1D_SIZE, .cal) taip pat priimama. Failas, kuris sako, kad sukurtas SDR, netaikomas. Norėdami jį pašalinti, pasirinkite jį ir paspauskite naikinimo klavišą arba išjunkite 3D LUT."
+msgid "The 3D LUT for HDR pictures on the display that Kodi shows on now: a .cube, a .3dl, a .clf or a .3dlut file made for HDR10 (PQ in BT.2020), with the display in the mode in which it does not map the picture itself (as with HGIG): the mode that the pictures adapted to it and Dolby Vision Low-Latency go out in. A 1D LUT (a .cube of LUT_1D_SIZE, a .cal) is taken too. A file that says it is made for SDR is not applied. To take it away, select it and press the delete key, or turn the 3D LUT off."
+msgstr "3D LUT HDR vaizdams ekrane, kuriame Kodi dabar rodoma: .cube, .3dl, .clf ar .3dlut failas, sukurtas HDR10 (PQ BT.2020), kai ekranas veikia režimu, kuriuo pats neatvaizduoja vaizdo (kaip su HGIG): režimu, kuriuo išeina jam pritaikyti vaizdai ir Dolby Vision Low-Latency. 1D LUT (.cube su LUT_1D_SIZE, .cal) taip pat priimama. Failas, kuris sako, kad sukurtas SDR, netaikomas. Norėdami jį pašalinti, pasirinkite jį ir paspauskite naikinimo klavišą arba išjunkite 3D LUT."
 
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadeslut3drange" (core #62807)

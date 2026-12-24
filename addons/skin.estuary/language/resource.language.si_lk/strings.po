@@ -7348,8 +7348,8 @@ msgstr "මෙම දර්ශන තිරයේ SDR සඳහා LUT"
 #: system/settings/settings.xml
 #. Hades: help of setting "videoscreen.hadeslut3dsdr" (core #62804)
 msgctxt "#54804"
-msgid "The 3D LUT for SDR pictures on the display that Kodi shows on now: a .cube, a .3dl (Autodesk, Nuke) or a .3dlut (madVR) file, made for SDR in BT.709 or in the gamut of \"SDR LUT made for\". A 1D LUT is taken too, for any gamut: a .cube of LUT_1D_SIZE or the .cal of ArgyllCMS and DisplayCAL (the curves of the video card). A file that says it is made for HDR is not applied. To take it away, select it and press the delete key, or turn the 3D LUT off."
-msgstr "Kodi දැන් පෙන්වන දර්ශන තිරයේ SDR රූප සඳහා 3D LUT: BT.709 හි හෝ \"SDR LUT සාදා ඇත්තේ\" හි වර්ණ පරාසයේ SDR සඳහා සාදන ලද .cube, .3dl (Autodesk, Nuke) හෝ .3dlut (madVR) ගොනුවක්. ඕනෑම වර්ණ පරාසයක් සඳහා 1D LUT එකක්ද ගනී: LUT_1D_SIZE හි .cube එකක් හෝ ArgyllCMS සහ DisplayCAL හි .cal (වීඩියෝ කාඩ්පතේ වක්‍ර). HDR සඳහා සාදා ඇතැයි පවසන ගොනුවක් නොයොදයි. එය ඉවත් කිරීමට, එය තෝරා delete යතුර ඔබන්න, හෝ 3D LUT ක්‍රියා විරහිත කරන්න."
+msgid "The 3D LUT for SDR pictures on the display that Kodi shows on now: a .cube, a .3dl (Autodesk, Nuke), a .clf (Common LUT Format, full range) or a .3dlut (madVR) file, made for SDR in BT.709 or in the gamut of \"SDR LUT made for\". A 1D LUT is taken too, for any gamut: a .cube of LUT_1D_SIZE or the .cal of ArgyllCMS and DisplayCAL (the curves of the video card). A file that says it is made for HDR is not applied. To take it away, select it and press the delete key, or turn the 3D LUT off."
+msgstr "Kodi දැන් පෙන්වන දර්ශන තිරයේ SDR රූප සඳහා 3D LUT: BT.709 හි හෝ \"SDR LUT සාදා ඇත්තේ\" හි වර්ණ පරාසයේ SDR සඳහා සාදන ලද .cube, .3dl (Autodesk, Nuke), .clf (Common LUT Format, පූර්ණ පරාසය) හෝ .3dlut (madVR) ගොනුවක්. ඕනෑම වර්ණ පරාසයක් සඳහා 1D LUT එකක්ද ගනී: LUT_1D_SIZE හි .cube එකක් හෝ ArgyllCMS සහ DisplayCAL හි .cal (වීඩියෝ කාඩ්පතේ වක්‍ර). HDR සඳහා සාදා ඇතැයි පවසන ගොනුවක් නොයොදයි. එය ඉවත් කිරීමට, එය තෝරා delete යතුර ඔබන්න, හෝ 3D LUT ක්‍රියා විරහිත කරන්න."
 
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadeslut3dhdr" (core #62805)
@@ -7360,8 +7360,8 @@ msgstr "මෙම දර්ශන තිරයේ HDR සඳහා LUT"
 #: system/settings/settings.xml
 #. Hades: help of setting "videoscreen.hadeslut3dhdr" (core #62806)
 msgctxt "#54806"
-msgid "The 3D LUT for HDR pictures on the display that Kodi shows on now: a .cube, a .3dl or a .3dlut file made for HDR10 (PQ in BT.2020), with the display in the mode in which it does not map the picture itself (as with HGIG): the mode that the pictures adapted to it and Dolby Vision Low-Latency go out in. A 1D LUT (a .cube of LUT_1D_SIZE, a .cal) is taken too. A file that says it is made for SDR is not applied. To take it away, select it and press the delete key, or turn the 3D LUT off."
-msgstr "Kodi දැන් පෙන්වන දර්ශන තිරයේ HDR රූප සඳහා 3D LUT: HDR10 (BT.2020 හි PQ) සඳහා සාදන ලද .cube, .3dl හෝ .3dlut ගොනුවක්, දර්ශන තිරය රූපය තනිවම සිතියම්ගත නොකරන ක්‍රමයේ (HGIG මෙන්): එයට අනුවර්තනය කළ රූප සහ Dolby Vision Low-Latency පිටවන ක්‍රමය. 1D LUT එකක්ද (LUT_1D_SIZE හි .cube එකක්, .cal) ගනී. SDR සඳහා සාදා ඇතැයි පවසන ගොනුවක් නොයොදයි. එය ඉවත් කිරීමට, එය තෝරා delete යතුර ඔබන්න, හෝ 3D LUT ක්‍රියා විරහිත කරන්න."
+msgid "The 3D LUT for HDR pictures on the display that Kodi shows on now: a .cube, a .3dl, a .clf or a .3dlut file made for HDR10 (PQ in BT.2020), with the display in the mode in which it does not map the picture itself (as with HGIG): the mode that the pictures adapted to it and Dolby Vision Low-Latency go out in. A 1D LUT (a .cube of LUT_1D_SIZE, a .cal) is taken too. A file that says it is made for SDR is not applied. To take it away, select it and press the delete key, or turn the 3D LUT off."
+msgstr "Kodi දැන් පෙන්වන දර්ශන තිරයේ HDR රූප සඳහා 3D LUT: HDR10 (BT.2020 හි PQ) සඳහා සාදන ලද .cube, .3dl, .clf හෝ .3dlut ගොනුවක්, දර්ශන තිරය රූපය තනිවම සිතියම්ගත නොකරන ක්‍රමයේ (HGIG මෙන්): එයට අනුවර්තනය කළ රූප සහ Dolby Vision Low-Latency පිටවන ක්‍රමය. 1D LUT එකක්ද (LUT_1D_SIZE හි .cube එකක්, .cal) ගනී. SDR සඳහා සාදා ඇතැයි පවසන ගොනුවක් නොයොදයි. එය ඉවත් කිරීමට, එය තෝරා delete යතුර ඔබන්න, හෝ 3D LUT ක්‍රියා විරහිත කරන්න."
 
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadeslut3drange" (core #62807)
