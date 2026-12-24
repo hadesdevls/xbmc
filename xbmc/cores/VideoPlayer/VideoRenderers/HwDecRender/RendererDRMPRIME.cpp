@@ -234,6 +234,7 @@ CRenderInfo CRendererDRMPRIME::GetRenderInfo()
 {
   CRenderInfo info;
   info.max_buffer_size = NUM_BUFFERS;
+  info.ignoresPastPicture = true;
   return info;
 }
 

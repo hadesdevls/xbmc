@@ -28,6 +28,7 @@ struct CRenderInfo
     max_buffer_size = 0;
     opaque_pointer = nullptr;
     scene_mapped = false;
+    ignoresPastPicture = false;
     m_deintMethods.clear();
     formats.clear();
   }
@@ -40,4 +41,6 @@ struct CRenderInfo
   // Hades: the renderer maps the video by its scene, measured on the pictures queued for the display
   // (SceneAhead.h)
   bool scene_mapped;
+  //! RenderUpdate uses only its first index. A late picture kept for the second is never drawn.
+  bool ignoresPastPicture;
 };

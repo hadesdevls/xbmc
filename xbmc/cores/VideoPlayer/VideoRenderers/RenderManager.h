@@ -162,7 +162,7 @@ public:
 
   //! the pictures skipped while the video plays (Hades: not those left out before its first one was
   //! shown, m_startSkips)
-  int GetSkippedFrames()  { return m_QueueSkip; }
+  int GetSkippedFrames() const { return m_QueueSkip.load(std::memory_order_relaxed); }
 
   //! progressive: the stream is progressive (CDVDStreamInfo::progressive) and no picture of it
   //! was marked as interlaced; a change re-chooses the display mode, as a change of fps does
@@ -372,7 +372,9 @@ protected:
   std::string m_lipSyncTold;
 
   int m_QueueSize = 2;
-  int m_QueueSkip = 0;
+  bool m_ignoresPastPicture = false;
+  //! Written by the render thread, read by the video thread for player information.
+  std::atomic<int> m_QueueSkip{0};
   //! Hades: the pictures left out before the first one of the video was shown (StartSkips.h): the
   //! clock runs from the first picture ready, and the output may show its first frame some
   //! refreshes later (a change of mode, the renderer set up for it); not counted in m_QueueSkip

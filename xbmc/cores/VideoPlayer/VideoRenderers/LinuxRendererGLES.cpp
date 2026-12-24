@@ -4736,6 +4736,7 @@ CRenderInfo CLinuxRendererGLES::GetRenderInfo()
 {
   CRenderInfo info;
   info.max_buffer_size = NUM_BUFFERS;
+  info.ignoresPastPicture = true;
 #ifdef HAVE_DVBRIDGE
   info.scene_mapped = m_sceneMapped;
 #endif

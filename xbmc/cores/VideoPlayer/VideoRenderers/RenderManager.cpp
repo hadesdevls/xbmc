@@ -290,6 +290,7 @@ bool CRenderManager::Configure()
   if (result)
   {
     CRenderInfo info = m_pRenderer->GetRenderInfo();
+    m_ignoresPastPicture = info.ignoresPastPicture;
     int renderbuffers = info.max_buffer_size;
     // (Hades: with the pictures that the decoder keeps for HDR10 measured further ahead, where the
     // video is mapped by its scene; as Kodi sizes it otherwise, SceneAhead.h)
@@ -2239,8 +2240,12 @@ void CRenderManager::PrepareNextRender()
     while (m_queued.front() != idx)
     {
       if (m_presentsourcePast >= 0)
-      {
         m_discard.push_back(m_presentsourcePast);
+
+      // GL can blend the last late picture with the one chosen. GLES and DRM PRIME
+      // only draw the one chosen. Keep the buffer lifetime and count each omission here.
+      if (m_presentsourcePast >= 0 || m_ignoresPastPicture)
+      {
         // (Hades: before the first picture of the video is shown, a picture left out is one that
         // came due while the output was not showing frames yet, counted apart: StartSkips.h)
         if (!m_startSkips.Skipped())
