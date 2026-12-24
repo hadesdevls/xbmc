@@ -404,8 +404,16 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
           LetHeldPcmGo(); // (Hades)
           ReturnBuffers();
           // Only discards device audio when asked to, as on a stream flush or pause.
-          if (m_sink && *reinterpret_cast<const bool*>(msg->data))
-            m_sink->Flush();
+          if (*reinterpret_cast<const bool*>(msg->data))
+          {
+            if (m_sink)
+              m_sink->Flush();
+            // Hades: the device holds nothing: the output starts again with the next write that
+            // it takes. Told before the answer, so before any write of the sink after the flush
+            // (CEngineStats::SinkFlushed(), Reset()).
+            if (m_stats)
+              m_stats->SinkFlushed();
+          }
           msg->Reply(CSinkControlProtocol::ACC);
           return;
 
