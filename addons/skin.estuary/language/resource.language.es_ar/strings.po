@@ -3758,6 +3758,18 @@ msgctxt "#34073"
 msgid "Your graphics card could not draw it in time for this video, so Kodi's own scaling is used."
 msgstr "Tu tarjeta gráfica no llegó a tiempo con este video, así que se usa el escalado propio de Kodi."
 
+#: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadeshdr10scenes" (core #42074)
+msgctxt "#34074"
+msgid "HDR10 mapped scene by scene (measured)"
+msgstr "HDR10 adaptado escena a escena (medido)"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadeshdr10scenes" (core #42075)
+msgctxt "#34075"
+msgid "For experts, for projectors and displays without HDR. Where Hades maps an HDR10 video itself (to SDR, or with \"HDR10 and HDR10+ adapted to the display\"), it maps it by the brightness of the whole film, which the studio wrote once. With this on, Hades measures each scene as it plays and maps it by the brightest and the average light of that scene, as it does for Dolby Vision: a dark scene is no longer squeezed as much as the brightest one of the film, so it keeps more of its highlights. Within a scene the mapping changes only slowly, so the picture does not pump. This changes the picture. HDR10+ videos keep their own scene data. Off by default. Applies from the next video."
+msgstr "Para expertos, para proyectores y pantallas sin HDR. Donde Hades adapta él mismo un video HDR10 (a SDR, o con \"HDR10 y HDR10+ adaptados a la pantalla\"), lo hace con el brillo de la película entera, que el estudio escribió una sola vez. Con esto activado, Hades mide cada escena mientras se reproduce y la adapta con la luz máxima y media de esa escena, como hace con Dolby Vision: una escena oscura ya no se comprime tanto como la más brillante de la película, así que conserva más de sus luces. Dentro de una escena la adaptación cambia solo poco a poco, para que la imagen no bombee. Esto cambia la imagen. Los videos HDR10+ conservan sus propios datos de escena. Desactivado por defecto. Se aplica desde el siguiente video."
+
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, player information (key O): begin
 #. Hades, heading of the player information: native Dolby Vision
