@@ -863,13 +863,17 @@ bool CCurlFile::CredentialsGoToUrl()
 
 void CCurlFile::TakeCredentialsFor(const std::string& url)
 {
-  const std::string origin = CREDENTIALS::OriginOf(CURL(url));
-  const auto kept = CHttpSourceMemory::FindCredentials(origin);
+  // (kept for this very address: another address of its server may have others)
+  const auto kept = CHttpSourceMemory::FindCredentials(url);
   if (!kept.has_value())
     return;
   const CURL from(*kept);
+  // its credentials, and none that this file held before
   m_username = from.GetUserName();
   m_password = from.GetPassWord();
+  m_cookie.clear();
+  std::erase_if(m_requestheaders,
+                [](const auto& header) { return CREDENTIALS::IsCredential(header.first); });
   std::map<std::string, std::string> options;
   from.GetProtocolOptions(options);
   for (const auto& [name, value] : options)
@@ -881,7 +885,7 @@ void CCurlFile::TakeCredentialsFor(const std::string& url)
     else
       SetRequestHeader(name.front() == '!' ? name.substr(1) : name, value);
   }
-  m_credentialsOrigin = origin;
+  m_credentialsOrigin = CREDENTIALS::OriginOf(CURL(url));
 }
 
 bool CCurlFile::TakeKnownRedirect(const CURL& url)
@@ -1164,14 +1168,11 @@ void CCurlFile::ParseAndCorrectUrl(CURL &url2)
   // Unset the protocol options to have an url without protocol options
   url2.SetProtocolOptions("");
 
-  if (!m_username.empty() && !m_password.empty())
-    m_url = url2.GetWithoutUserDetails();
-  else
-    m_url = url2.Get();
-
-  // Hades: an address of HTTP written with a space, or a letter outside ASCII in its path, as
-  // libcurl takes it (HttpAddress.h): libcurl refuses a space, and reports the letters encoded
-  m_url = HTTP_ADDRESS::Encoded(m_url);
+  // Without the user and the password where it has both (set apart above). Hades: an address of
+  // HTTP written with a space, or a letter outside ASCII in its path, as libcurl takes it
+  // (HttpAddress.h): libcurl refuses a space, and reports the letters encoded. The credentials
+  // kept for the address are found by the same (CREDENTIALS::AddressAsAsked()).
+  m_url = CREDENTIALS::AddressAsAsked(url2);
 }
 
 bool CCurlFile::Post(const std::string& strURL, const std::string& strPostData, std::string& strHTML)
