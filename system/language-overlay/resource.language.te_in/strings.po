@@ -17315,3 +17315,6 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "మెరుగుదల పొర క్షణం పాటు లేదు"
 
+msgctxt "#66142"
+msgid "Saved. What does not change at once applies from the next video"
+msgstr "సేవ్ అయింది. వెంటనే మారనివి తదుపరి వీడియో నుండి వర్తిస్తాయి"

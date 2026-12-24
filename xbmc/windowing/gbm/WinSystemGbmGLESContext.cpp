@@ -52,6 +52,7 @@
 #include "dialogs/GUIDialogHadesBadges.h"
 #include "dialogs/GUIDialogKaiToast.h"
 #include "dialogs/GUIDialogYesNo.h"
+#include "dialogs/HadesPanelActions.h"
 #include "drm/DRMAtomic.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIUtils.h"
@@ -108,6 +109,7 @@ extern "C"
 #include "utils/HadesPlayerInfo.h"
 #include "utils/LimitedRange.h"
 #include "utils/MemUtils.h"
+#include "utils/PlaybackRemedy.h"
 #include "utils/PlaybackWatch.h"
 #include "utils/PlayerInfoPicture.h"
 #include "utils/SdrWide.h"
@@ -17235,6 +17237,12 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
       {"hades.video.matrix", ""},
       {"hades.src.mastering", ""},
       {"hades.src.cll", ""},
+      // Hades: what can be done about the sentence without leaving the video
+      // (utils/PlaybackRemedy.h): its kind, the setting, and the name and value for the button
+      {"hades.fix.kind", ""},
+      {"hades.fix.setting", ""},
+      {"hades.fix.name", ""},
+      {"hades.fix.value", ""},
       {"hades.play.dropped", ""},
       {"hades.play.skipped", ""},
       {"hades.out.ratefit", ""},
@@ -17943,7 +17951,21 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
     const Summary summary = Decide(input);
 #ifdef HAVE_DVBRIDGE
     if (publishing.values)
+    {
       KODI::UTILS::CPlaybackWatch::Get().Publish(info);
+      const auto remedy = KODI::UTILS::REMEDY::For(summary.code, summary.arg, summary.todo,
+                                                   audio.codecName, processing.method != 0);
+      if (const auto labels = CHadesPanelActions::LabelsOf(remedy); !labels.name.empty())
+      {
+        using KODI::UTILS::REMEDY::Kind;
+        info["hades.fix.kind"] = remedy.kind == Kind::SETTING  ? "setting"
+                                 : remedy.kind == Kind::OUTPUT ? "output"
+                                                               : "upscaler";
+        info["hades.fix.setting"] = remedy.setting;
+        info["hades.fix.name"] = labels.name;
+        info["hades.fix.value"] = labels.value;
+      }
+    }
 #endif
     info["hades.sum.state"] = SeverityName(summary.state);
     info["hades.sum.code"] = summary.code;

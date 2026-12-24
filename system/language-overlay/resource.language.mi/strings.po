@@ -10171,3 +10171,6 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "I ngaro te paparanga whakapai mō te wā poto"
 
+msgctxt "#66142"
+msgid "Saved. What does not change at once applies from the next video"
+msgstr "Kua tiakina. Ko ngā mea kāore e huri tonu ka whai mana i te ataata e whai ake ana"

@@ -860,6 +860,11 @@ std::string CGUIDialogVideoSettings::DVOutputChoiceName()
   return {};
 }
 
+std::string CGUIDialogVideoSettings::DVOutputName()
+{
+  return DVOutputHeading();
+}
+
 void CGUIDialogVideoSettings::SelectDVOutput()
 {
   const auto video = DVBRIDGE::VideoNumber();

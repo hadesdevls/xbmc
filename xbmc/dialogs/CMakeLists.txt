@@ -74,11 +74,13 @@ if(ENABLE_DVBRIDGE)
   list(APPEND SOURCES GUIDialogHadesBadges.cpp
                       GUIDialogHadesCompare.cpp
                       GUIDialogHadesOverlay.cpp
-                      GUIDialogHadesScopes.cpp)
+                      GUIDialogHadesScopes.cpp
+                      HadesPanelActions.cpp)
   list(APPEND HEADERS GUIDialogHadesBadges.h
                       GUIDialogHadesCompare.h
                       GUIDialogHadesOverlay.h
-                      GUIDialogHadesScopes.h)
+                      GUIDialogHadesScopes.h
+                      HadesPanelActions.h)
 endif()
 
 core_add_library(dialogs)

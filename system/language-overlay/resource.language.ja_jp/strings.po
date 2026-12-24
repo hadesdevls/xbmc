@@ -2807,3 +2807,6 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "拡張レイヤーが一瞬欠けた"
 
+msgctxt "#66142"
+msgid "Saved. What does not change at once applies from the next video"
+msgstr "保存しました。すぐに変わらないものは次の動画から有効になります"

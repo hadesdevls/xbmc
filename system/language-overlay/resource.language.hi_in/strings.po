@@ -15771,3 +15771,6 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "एन्हांसमेंट परत पल भर ग़ायब रही"
 
+msgctxt "#66142"
+msgid "Saved. What does not change at once applies from the next video"
+msgstr "सहेजा गया। जो तुरंत नहीं बदलता वह अगले वीडियो से लागू होगा"

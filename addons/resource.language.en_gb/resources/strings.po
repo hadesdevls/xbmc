@@ -31425,3 +31425,8 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr ""
 
+#. Hades: notice after a setting is changed from the player information
+#: xbmc/dialogs/HadesPanelActions.cpp
+msgctxt "#66142"
+msgid "Saved. What does not change at once applies from the next video"
+msgstr ""

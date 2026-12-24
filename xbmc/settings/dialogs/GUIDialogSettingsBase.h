@@ -62,6 +62,10 @@ class CGUIDialogSettingsBase : public CGUIDialog,
                                protected ISettingCallback
 {
 public:
+  //! The words of a setting (its label, its help, one of its values) as the settings show them, for
+  //! what shows a setting elsewhere
+  static std::string SettingText(uint32_t labelId);
+
   CGUIDialogSettingsBase(int windowId, const std::string& xmlFile);
   ~CGUIDialogSettingsBase() override;
 

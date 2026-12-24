@@ -863,3 +863,6 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "增強層短暫缺失"
 
+msgctxt "#66142"
+msgid "Saved. What does not change at once applies from the next video"
+msgstr "已儲存。未立即改變的部分從下一部影片起生效"

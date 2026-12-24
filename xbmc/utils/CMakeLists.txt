@@ -178,6 +178,7 @@ set(HEADERS ActorProtocol.h
             POUtils.h
             PlaybackLedger.h
             PlaybackMode.h
+            PlaybackRemedy.h
             PlaybackSummary.h
             PlaybackWatch.h
             PlayerInfoPublishing.h

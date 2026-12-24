@@ -319,3 +319,6 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Livello di miglioramento assente per un attimo"
 
+msgctxt "#66142"
+msgid "Saved. What does not change at once applies from the next video"
+msgstr "Salvato. Ciò che non cambia subito vale dal prossimo video"

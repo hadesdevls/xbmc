@@ -43,6 +43,8 @@ public:
   //! Hades: asks for it with the list dialog of the skin and chooses the answer
   //! (PlayerControl(HadesDVOutput); the Dolby Vision page of the player information has a button)
   static void SelectDVOutput();
+  //! What the output of this video is called, as the heading of its list says it
+  static std::string DVOutputName();
   /*!
    * \brief Hades: the upscaler of the videos of the kind of the one that plays (1080p and above,
    *        below 1080p, or animation where that has a setting of its own): the setting of Player >

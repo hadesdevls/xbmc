@@ -720,6 +720,11 @@ void CGUIDialogSettingsBase::OnSettingPropertyChanged(
 
 std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
 {
+  return SettingText(labelId);
+}
+
+std::string CGUIDialogSettingsBase::SettingText(uint32_t labelId)
+{
   // The settings of Hades have English core strings, translated in Estuary
   // (CGUIUtils::GetHadesString)
   if (labelId == 59997)

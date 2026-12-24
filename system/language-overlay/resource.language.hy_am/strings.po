@@ -16455,3 +16455,6 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Բարելավման շերտը մի պահ բացակայել է"
 
+msgctxt "#66142"
+msgid "Saved. What does not change at once applies from the next video"
+msgstr "Պահված է։ Ինչ անմիջապես չի փոխվում, կգործի հաջորդ տեսանյութից"

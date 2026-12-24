@@ -3523,3 +3523,6 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Hobekuntza-geruza falta izan da une batez"
 
+msgctxt "#66142"
+msgid "Saved. What does not change at once applies from the next video"
+msgstr "Gordeta. Berehala aldatzen ez dena hurrengo bideotik aurrera aplikatzen da"

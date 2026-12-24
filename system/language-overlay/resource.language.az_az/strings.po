@@ -17015,3 +17015,6 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Təkmilləşdirmə qatı bir anlıq yox idi"
 
+msgctxt "#66142"
+msgid "Saved. What does not change at once applies from the next video"
+msgstr "Saxlanıldı. Dərhal dəyişməyənlər növbəti videodan tətbiq olunur"

@@ -2975,3 +2975,6 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Forbedringslaget manglet et øyeblikk"
 
+msgctxt "#66142"
+msgid "Saved. What does not change at once applies from the next video"
+msgstr "Lagret. Det som ikke endres med en gang, gjelder fra neste video"

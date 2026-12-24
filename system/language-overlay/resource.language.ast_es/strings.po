@@ -14103,3 +14103,6 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Faltó la capa de meyora un momentu"
 
+msgctxt "#66142"
+msgid "Saved. What does not change at once applies from the next video"
+msgstr "Guardao. Lo que nun camude nel momentu aplícase dende'l próximu videu"

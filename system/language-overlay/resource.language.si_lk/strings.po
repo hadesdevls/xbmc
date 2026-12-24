@@ -13943,3 +13943,6 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "වැඩිදියුණු ස්තරය මොහොතකට නොතිබිණි"
 
+msgctxt "#66142"
+msgid "Saved. What does not change at once applies from the next video"
+msgstr "සුරැකිණි. වහාම වෙනස් නොවන දේ ඊළඟ වීඩියෝවේ සිට යෙදේ"

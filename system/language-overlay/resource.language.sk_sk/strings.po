@@ -1147,3 +1147,6 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Na okamih chýbala vylepšujúca vrstva"
 
+msgctxt "#66142"
+msgid "Saved. What does not change at once applies from the next video"
+msgstr "Uložené. Čo sa nezmení hneď, platí od ďalšieho videa"

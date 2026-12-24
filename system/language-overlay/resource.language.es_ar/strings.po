@@ -5547,3 +5547,6 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Faltó la capa de mejora un momento"
 
+msgctxt "#66142"
+msgid "Saved. What does not change at once applies from the next video"
+msgstr "Guardado. Lo que no cambie al momento se aplica desde el próximo video"

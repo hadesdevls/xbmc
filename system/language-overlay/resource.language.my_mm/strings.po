@@ -13799,3 +13799,6 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "မြှင့်တင်လွှာ ခဏပျောက်ခဲ့"
 
+msgctxt "#66142"
+msgid "Saved. What does not change at once applies from the next video"
+msgstr "သိမ်းပြီး။ ချက်ချင်းမပြောင်းသည်များ နောက်ဗီဒီယိုမှစ၍ သက်ရောက်မည်"

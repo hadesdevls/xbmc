@@ -15043,3 +15043,6 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Yaxshilash qatlami bir lahza yoʻq edi"
 
+msgctxt "#66142"
+msgid "Saved. What does not change at once applies from the next video"
+msgstr "Saqlandi. Darhol oʻzgarmagani keyingi videodan amal qiladi"

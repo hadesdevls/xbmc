@@ -1139,3 +1139,6 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Слој побољшања накратко је недостајао"
 
+msgctxt "#66142"
+msgid "Saved. What does not change at once applies from the next video"
+msgstr "Сачувано. Што се не промени одмах важи од следећег видеа"

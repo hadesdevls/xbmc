@@ -9951,3 +9951,6 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Қабати беҳбудӣ лаҳзае набуд"
 
+msgctxt "#66142"
+msgid "Saved. What does not change at once applies from the next video"
+msgstr "Захира шуд. Он чи фавран тағйир намеёбад, аз видеои оянда амал мекунад"

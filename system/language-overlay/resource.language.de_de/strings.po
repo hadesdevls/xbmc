@@ -319,3 +319,6 @@ msgctxt "#66124"
 msgid "Enhancement layer briefly missing"
 msgstr "Erweiterungsschicht fehlte kurz"
 
+msgctxt "#66142"
+msgid "Saved. What does not change at once applies from the next video"
+msgstr "Gespeichert. Was sich nicht sofort ändert, gilt ab dem nächsten Video"
