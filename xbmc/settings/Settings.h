@@ -422,15 +422,27 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVHDR10GAMUT = "videoscreen.hadesdvhdr10gamut";
   //! ... the curve (0: libplacebo's spline, 1: the BT.2390 EETF)
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVHDR10CURVE = "videoscreen.hadesdvhdr10curve";
-  //! Native Dolby Vision frames are presented a frame ahead where the GPU needs most of a
-  //! refresh period for each (see CDVAhead)
+  //! Not shown: the boolean that videoscreen.hadesdvaheadmode took over, kept for earlier builds
+  //! (on for every mode but "never"; see CDVEngineSettings::Migrate())
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVAHEAD = "videoscreen.hadesdvahead";
   //! Not shown: which way of drawing a Dolby Vision frame is the faster one, as found with each
   //! GPU, driver and build (see CDVPathMemory). Emptied, it is found again.
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVPATH = "videoscreen.hadesdvpath";
-  //! Native Dolby Vision frames are drawn with less fidelity only where the GPU cannot keep up
-  //! with them (see CDVStepDown); off: always the faithful picture
+  //! Not shown: the boolean that videoscreen.hadesdvstepmode took over, kept for earlier builds
+  //! (on for every mode but "never")
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVSTEPDOWN = "videoscreen.hadesdvstepdown";
+  //! Hades, the engine of native Dolby Vision output (expert settings, see CDVEngineSettings):
+  //! the way a frame without GUI elements is drawn (0: measured, 1: directly, 2: composed) ...
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVPATHMODE = "videoscreen.hadesdvpathmode";
+  //! ... frames presented a frame ahead (0: where needed, see CDVAhead; 1: always; 2: never) ...
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVAHEADMODE = "videoscreen.hadesdvaheadmode";
+  //! ... the fidelity step-down (0: where the GPU cannot keep up, see CDVStepDown; 1: never;
+  //! 2 to 4: level 1 to 3 for every frame) ...
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVSTEPMODE = "videoscreen.hadesdvstepmode";
+  //! ... the composition (0: as ETSI GS CCM 001 composes; 1: libplacebo's own reshaping) ...
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVCOMPOSER = "videoscreen.hadesdvcomposer";
+  //! ... and whether a picture on the screen is kept there instead of being drawn again
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVKEEPREPEATS = "videoscreen.hadesdvkeeprepeats";
   //! Not shown: the fidelity step-down levels found for the picture formats with each GPU, driver
   //! and build (see CDVStepDown::Known()). Emptied, they are found again.
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVSTEP = "videoscreen.hadesdvstep";

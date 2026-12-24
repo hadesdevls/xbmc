@@ -53,11 +53,90 @@
 #include "utils/XBMCTinyXML.h"
 #include "utils/log.h"
 #include "view/ViewStateSettings.h"
+#ifdef HAVE_DVBRIDGE
+#include "settings/lib/ISettingCallback.h"
+#include "settings/lib/Setting.h"
+#include "windowing/gbm/DVEngineSettings.h"
+#endif
 
 #define SETTINGS_XML_FOLDER "special://xbmc/system/settings/"
 
 using namespace KODI;
 using namespace XFILE;
+
+#ifdef HAVE_DVBRIDGE
+namespace
+{
+using KODI::WINDOWING::GBM::CDVEngineSettings;
+
+// Hades: two settings of native Dolby Vision output that were booleans were taken over by settings
+// with more values (CDVEngineSettings::Migrate()), whose booleans stay, hidden, as earlier builds
+// read them
+struct DVEngineMigration
+{
+  const char* mode;
+  const char* old;
+  int (*fromOld)(bool);
+  bool (*toOld)(int);
+};
+constexpr DVEngineMigration DV_ENGINE_MIGRATIONS[] = {
+    {CSettings::SETTING_VIDEOSCREEN_HADESDVAHEADMODE, CSettings::SETTING_VIDEOSCREEN_HADESDVAHEAD,
+     CDVEngineSettings::AheadFromOld, CDVEngineSettings::AheadToOld},
+    {CSettings::SETTING_VIDEOSCREEN_HADESDVSTEPMODE, CSettings::SETTING_VIDEOSCREEN_HADESDVSTEPDOWN,
+     CDVEngineSettings::StepFromOld, CDVEngineSettings::StepToOld},
+};
+
+// When the settings are loaded, before they count as loaded (nothing is told of what changes):
+// what a user chose in an earlier build is taken over, and the booleans are what the new settings
+// say. Returns whether anything changed (then the settings are saved at once).
+bool MigrateDVEngine(CSettingsManager& manager)
+{
+  bool changed = false;
+  for (const auto& m : DV_ENGINE_MIGRATIONS)
+  {
+    const auto mode = std::dynamic_pointer_cast<CSettingInt>(manager.GetSetting(m.mode));
+    const auto old = std::dynamic_pointer_cast<CSettingBool>(manager.GetSetting(m.old));
+    if (!mode || !old)
+      continue;
+    const auto step = CDVEngineSettings::Migrate(mode->GetValue(), mode->GetDefault(),
+                                                 old->GetValue(), m.fromOld, m.toOld);
+    if (step.modeChanged && mode->SetValue(step.mode))
+    {
+      changed = true;
+      CLog::Log(LOGINFO,
+                "CSettings: \"{}\" takes over \"{}\" (off), which an earlier build saved: {}",
+                m.mode, m.old, step.mode);
+    }
+    if (step.oldChanged && old->SetValue(step.old))
+      changed = true;
+  }
+  return changed;
+}
+
+// ... and while Kodi runs, a boolean follows its new setting
+class CDVEngineSettingsSync : public ISettingCallback
+{
+public:
+  void OnSettingChanged(const std::shared_ptr<const CSetting>& setting) override
+  {
+    if (!setting)
+      return;
+    const auto component = CServiceBroker::GetSettingsComponent();
+    const auto settings = component ? component->GetSettings() : nullptr;
+    const auto mode = std::dynamic_pointer_cast<const CSettingInt>(setting);
+    if (!settings || !mode)
+      return;
+    for (const auto& m : DV_ENGINE_MIGRATIONS)
+    {
+      if (setting->GetId() == m.mode && settings->GetSetting(m.old) &&
+          settings->GetBool(m.old) != m.toOld(mode->GetValue()))
+        settings->SetBool(m.old, m.toOld(mode->GetValue()));
+    }
+  }
+};
+CDVEngineSettingsSync g_dvEngineSettingsSync;
+} // namespace
+#endif
 
 bool CSettings::Initialize()
 {
@@ -214,6 +293,10 @@ bool CSettings::Load(const TiXmlElement* root, bool& updated)
 
   if (!CSettingsBase::LoadValuesFromXml(root, updated))
     return false;
+#ifdef HAVE_DVBRIDGE
+  if (MigrateDVEngine(*GetSettingsManager()))
+    updated = true;
+#endif
 
   return Load(static_cast<const TiXmlNode*>(root));
 }
@@ -655,6 +738,11 @@ void CSettings::InitializeISettingCallbacks()
   GetSettingsManager()->RegisterCallback(&CDiscSettings::GetInstance(),
                                          {CSettings::SETTING_DISC_PLAYBACK});
 #endif
+#ifdef HAVE_DVBRIDGE
+  GetSettingsManager()->RegisterCallback(&g_dvEngineSettingsSync,
+                                         {CSettings::SETTING_VIDEOSCREEN_HADESDVAHEADMODE,
+                                          CSettings::SETTING_VIDEOSCREEN_HADESDVSTEPMODE});
+#endif
 }
 
 void CSettings::UninitializeISettingCallbacks()
@@ -668,6 +756,9 @@ void CSettings::UninitializeISettingCallbacks()
   GetSettingsManager()->UnregisterCallback(&CWakeOnAccess::GetInstance());
 #ifdef HAVE_LIBBLURAY
   GetSettingsManager()->UnregisterCallback(&CDiscSettings::GetInstance());
+#endif
+#ifdef HAVE_DVBRIDGE
+  GetSettingsManager()->UnregisterCallback(&g_dvEngineSettingsSync);
 #endif
 }
 
