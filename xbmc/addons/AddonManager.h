@@ -15,6 +15,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <set>
 #include <string>
 #include <utility>
@@ -240,13 +241,14 @@ public:
      */
   bool UnloadAddon(const std::string& addonId);
 
-  //! End an interrupted operation once the old files are back in place.
-  void CancelAddonChange(const std::string& id, bool restored);
-
   /*!
      * @note: should only be called by AddonInstaller
      *
-     * Returns true if the addon was successfully loaded and enabled; otherwise false.
+     * Load the files that have been put in place for an unloaded add-on. The change isn't over:
+     * call FinishAddonChange() to keep the add-on, or RejectAddon(), put the old files back and
+     * call CancelAddonChange(). A disabled add-on is still disabled.
+     *
+     * Returns true if the addon was successfully loaded; otherwise false.
      * @param[out] loaded The version loaded. A binary add-on in use goes on with the version it had
      *                    until it is let go, and GetAddon() returns that one meanwhile.
      */
@@ -254,6 +256,15 @@ public:
                  const std::string& origin,
                  const CAddonVersion& addonVersion,
                  AddonPtr* loaded = nullptr);
+
+  //! Take an add-on loaded with LoadAddon() out again, before the old files are put back.
+  void RejectAddon(const std::string& id);
+
+  //! End an interrupted operation once the old files are back in place.
+  void CancelAddonChange(const std::string& id, bool restored);
+
+  //! End an operation. The add-on loaded is the one installed from now on.
+  void FinishAddonChange(const std::string& id);
 
   /*! @note: should only be called by AddonInstaller
      *
@@ -276,6 +287,9 @@ public:
      \sa DisableAddon
      */
   bool IsAddonDisabled(const std::string& ID) const;
+
+  /*! \brief The reason why an addon is disabled, or nothing if it is enabled. */
+  std::optional<AddonDisabledReason> GetDisabledReason(const std::string& id) const;
 
   /*!
      * @brief Check whether an addon has been disabled via DisableAddon except for a particular
@@ -694,20 +708,21 @@ private:
   AddonInfoMap m_installedAddons;
   // A rescan enumerates directories outside the manager lock. A package may
   // be missing from disk temporarily or have changed since enumeration.
-  AddonInfoMap m_changing;
+  struct Change
+  {
+    AddonInfoPtr previous; // what was installed, nullptr on a first install
+    bool loaded{false}; // LoadAddon() has put the new one in the catalog
+    bool inserted{false}; // and this is its first record
+    bool disabled{false}; // and it was disabled
+  };
+  std::map<std::string, Change, std::less<>> m_changing;
   uint64_t m_latestScan{0};
   uint64_t m_publishedScan{0};
   std::map<std::string, uint64_t, std::less<>> m_changedThrough;
-  struct PendingLoad
-  {
-    AddonPtr addon;
-    bool inserted{false};
-    bool disabled{false};
-  };
   bool RegisterAddon(const std::string& addonId,
                      const std::string& origin,
                      const CAddonVersion& addonVersion,
-                     PendingLoad* load);
+                     AddonPtr* load);
   void FinishChange(const std::string& id);
 
   // Temporary path given to add-ons, whose content is deleted when Kodi is stopped

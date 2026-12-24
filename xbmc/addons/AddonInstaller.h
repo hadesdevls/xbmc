@@ -105,15 +105,6 @@ public:
    */
   bool InstallOrUpdate(const std::string& addonID, BackgroundJob background, ModalJob modal);
 
-  /*! \brief Install a dependency from a specific repository
-   \param dependsId the dependency to install
-   \param repo the repository to install the addon from
-   \return true on successful install, false on failure.
-   \sa DoInstall
-   */
-  bool InstallOrUpdateDependency(const ADDON::AddonPtr& dependsId,
-                                 const ADDON::RepositoryPtr& repo);
-
   /*! \brief Remove a single dependency from the system
    \param dependsId the dependency to remove
    \return true on successful uninstall, false on failure.
@@ -153,11 +144,22 @@ public:
   /*! Uninstall an addon, remove addon data if requested */
   bool UnInstall(const ADDON::AddonPtr& addon, bool removeData);
 
-  /*! \brief Check if an installation job for a given add-on is already queued up
-   *  \param ID The ID of the add-on
-   *  \return true if a job exists, false otherwise
+  enum class Reservation
+  {
+    DONE,
+    BUSY, //!< Another installation has one of them
+    MUTUAL, //!< And that one waits for this add-on
+  };
+
+  /*! \brief Reserve the add-ons that an installation brings with the one asked for, all or none
+   *  \param addonId the add-on asked for
+   *  \param dependencies the others
    */
-  bool HasJob(const std::string& ID) const;
+  Reservation ReserveDependencies(const std::string& addonId,
+                                  const std::vector<std::string>& dependencies);
+
+  /*! \brief Let go of what ReserveDependencies() has reserved */
+  void ReleaseDependencies(const std::vector<std::string>& dependencies);
 
   void OnJobComplete(unsigned int jobID, bool success, CJob* job) override;
   void OnJobProgress(unsigned int jobID, unsigned int progress, unsigned int total, const CJob *job) override;
@@ -170,6 +172,7 @@ public:
     unsigned int jobID;
     unsigned int progress = 0;
     bool downloadFinshed = false;
+    std::string waitsFor; //!< The add-on of another installation that this one waits for
   };
 
   using JobMap = std::map<std::string, CDownloadJob, std::less<>>;
@@ -188,7 +191,6 @@ private:
    *  \param modal whether to install in modal mode or not.
    *  \param autoUpdate whether the addon is installed in auto update mode.
    *         (i.e. no notification)
-   *  \param dependsInstall whether this is the installation of a dependency addon
    *  \param allowCheckForUpdates whether content update check after installation of
    *         a repository addon is allowed
    *  \return true on successful install, false on failure.
@@ -198,7 +200,6 @@ private:
                  BackgroundJob background,
                  ModalJob modal,
                  AutoUpdateJob autoUpdate,
-                 DependencyJob dependsInstall,
                  AllowCheckForUpdates allowCheckForUpdates);
 
   mutable CCriticalSection m_critSection;
