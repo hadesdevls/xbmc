@@ -27,7 +27,7 @@ namespace CEC_LINE
  * and the thread of the adapter, stopped at sleep or at the end of Kodi, held those up until it
  * returned (11 s at the end of Kodi in that report).
  *
- * So before libCEC opens it, the line is asked once: a poll from the unregistered address to the
+ * So before libCEC opens it, the line is asked: a poll from the unregistered address to the
  * TV (the message 0xf0, which the kernel sends on an adapter that has no logical address yet). A
  * result of the line, an acknowledgement or a negative one (no TV), says that it works, and libCEC
  * opens it as before. Neither, only a timeout, an error or lost arbitration after the retries of the
@@ -78,6 +78,38 @@ inline constexpr int AGAIN_SECONDS = 30;
 constexpr bool GivenUp(int deadInRow)
 {
   return deadInRow >= DEAD_IN_ROW;
+}
+
+//! How long the thread of the adapter waits between two polls of one look at a line, in seconds
+inline constexpr int BETWEEN_SECONDS = 1;
+
+/*!
+ * \brief One look at the line before libCEC is asked to open it: polls in a row (\p ask), until one
+ *        gets anything but no result, and at most DEAD_IN_ROW of them (GivenUp()), with \p pause
+ *        between two
+ *
+ * The polls of one look are made one after the other, and libCEC is asked to open the line only
+ * after a look that is not DEAD: never between two of its polls. An open of libCEC on a line where
+ * nothing answers is what did not return in issue 24 (the second open there; the first ended after
+ * 12 s), so a line given up only after a poll, an open and another poll was not given up at all
+ * where the first open was the one that did not return.
+ * \param pause waits between two polls; false where the thread stops meanwhile, and the look then
+ *        ends DEAD, so that libCEC is not asked to open the line on the way out
+ * \param[out] asked the polls made
+ */
+template<typename Ask, typename Pause>
+Line AskInRow(Ask ask, Pause pause, int& asked)
+{
+  asked = 0;
+  while (true)
+  {
+    const Line line = ask();
+    ++asked;
+    if (line != Line::DEAD || GivenUp(asked))
+      return line;
+    if (!pause())
+      return Line::DEAD;
+  }
 }
 
 } // namespace CEC_LINE
