@@ -399,6 +399,7 @@ bool dvbridge_candidate_reading(const struct dvbridge_candidate *candidate,
     reading->bright_left_out = r->bright_left_out;
     reading->bright_l3 = r->bright_l3;
     reading->bright_none = r->bright_none;
+    reading->l2_repeated = r->l2_repeated;
     reading->cm40_auto = candidate->state.cm40_auto && candidate->state.cm40_auto_on;
     reading->cm40_auto_source = candidate->state.cm40_auto_source;
     reading->cm40_auto_revoked = candidate->state.cm40_auto_revoked;
