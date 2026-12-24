@@ -91,6 +91,12 @@ bool CDVBridgeState::SupportsLowLatency(CDRMConnector& connector)
   }
 }
 
+bool CDVBridgeState::SupportsHdr10Tunnel(CDRMConnector& connector)
+{
+  return GetBackend(connector) == Backend::KERNEL &&
+         connector.SupportsProperty("DVBRIDGE_HDR10_TUNNEL_LAB");
+}
+
 bool CDVBridgeState::SupportsHdmi14b(CDRMConnector& connector)
 {
   switch (GetBackend(connector))
@@ -126,7 +132,8 @@ void CDVBridgeState::ClearLeftover(CDRMAtomic& drm)
   // (Hades: and the Low-Latency or the HDMI 1.4b signalling of either, which go with them)
   const bool kernel = connector->GetPropertyValue("DVBRIDGE_DV_STANDARD_LAB").value_or(0) != 0 ||
                       connector->GetPropertyValue("DVBRIDGE_DV_LOW_LATENCY_LAB").value_or(0) != 0 ||
-                      connector->GetPropertyValue("DVBRIDGE_DV_HDMI14B_LAB").value_or(0) != 0;
+                      connector->GetPropertyValue("DVBRIDGE_DV_HDMI14B_LAB").value_or(0) != 0 ||
+                      connector->GetPropertyValue("DVBRIDGE_HDR10_TUNNEL_LAB").value_or(0) != 0;
   const bool nvidia = connector->GetPropertyValue("NV_HDMI_VSIF_METADATA").value_or(0) != 0 ||
                       connector->GetPropertyValue("NV_HDMI_DV_LOW_LATENCY").value_or(0) != 0 ||
                       connector->GetPropertyValue("NV_HDMI_DV_HDMI14B").value_or(0) != 0;
@@ -145,6 +152,9 @@ void CDVBridgeState::ClearLeftover(CDRMAtomic& drm)
     drm.AddProperty(connector, "DVBRIDGE_DV_LOW_LATENCY_LAB", 0);
   if (kernel && connector->SupportsProperty("DVBRIDGE_DV_HDMI14B_LAB"))
     drm.AddProperty(connector, "DVBRIDGE_DV_HDMI14B_LAB", 0);
+  // (Hades: ... and HDR over the tunnel, whose own HDR metadata is Kodi's, not left by the transport)
+  if (kernel && connector->SupportsProperty("DVBRIDGE_HDR10_TUNNEL_LAB"))
+    drm.AddProperty(connector, "DVBRIDGE_HDR10_TUNNEL_LAB", 0);
   if (nvidia)
     drm.AddProperty(connector, "NV_HDMI_VSIF_METADATA", 0);
   // (both in the one commit: nvidia-drm takes neither without the other)
@@ -174,7 +184,8 @@ void CDVBridgeState::ClearLeftover(CDRMAtomic& drm)
   }
 }
 
-bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif, bool lowLatency, bool hdmi14b)
+bool CDVBridgeState::Capture(
+    CDRMAtomic& drm, uint64_t ownVsif, bool lowLatency, bool hdmi14b, bool hdr10Tunnel)
 {
   // Hades: what stands in the way is said (CaptureFailure()); nothing else changes with it
   m_captureFailure.clear();
@@ -202,6 +213,12 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif, bool lowLatency,
   // the two together)
   if (hdmi14b && lowLatency)
     return fail("Low-Latency and the HDMI 1.4b signalling are asked for together");
+  // Hades: HDR over the tunnel is none of the Dolby Vision signals, and only the kernel's backends have it
+  if (hdr10Tunnel && (lowLatency || hdmi14b))
+    return fail("HDR over the tunnel is asked for together with a Dolby Vision signal");
+  if (hdr10Tunnel && !SupportsHdr10Tunnel(*connector))
+    return fail("the driver of the connector cannot send HDR over the tunnel (no "
+                "DVBRIDGE_HDR10_TUNNEL_LAB)");
   if (hdmi14b && !SupportsHdmi14b(*connector))
     return fail("the driver of the connector cannot send the older Dolby Vision signalling, the "
                 "HDMI 1.4b vendor InfoFrame");
@@ -267,7 +284,11 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif, bool lowLatency,
         // Hades: ... or is signalled with the HDMI 1.4b vendor InfoFrame, which the kernel makes
         // for the mode of each commit
         (hdmi14b && !save(connector, "DVBRIDGE_DV_HDMI14B_LAB", 1, true, false)) ||
-        !save(connector, "HDR_OUTPUT_METADATA", 0, false, true) ||
+        // Hades: ... or carries HDR: the kernel then requires the HDR metadata that Kodi sets for the
+        // stream (HDR_OUTPUT_METADATA, which is not captured: the transport's 0 would be refused), and
+        // sends no Dolby VSIF
+        (hdr10Tunnel && !save(connector, "DVBRIDGE_HDR10_TUNNEL_LAB", 1, true, false)) ||
+        (!hdr10Tunnel && !save(connector, "HDR_OUTPUT_METADATA", 0, false, true)) ||
         !save(connector, "max bpc", 8, true, false) ||
         !save(connector, "Broadcast RGB", 0, true, false, "Full") ||
         !save(connector, "Colorspace", 0, true, false, "Default") ||
@@ -389,6 +410,7 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif, bool lowLatency,
   m_owner = &drm;
   m_backend = backend;
   m_lowLatency = lowLatency;
+  m_hdr10Tunnel = hdr10Tunnel;
   m_hdmi14b = hdmi14b;
   m_hdmi14bVsif = std::move(hdmi14bVsif);
   m_hdmi14bVic = hdmi14b && backend == Backend::NVIDIA ? static_cast<int>(hdmi14bVic) : -1;
@@ -419,8 +441,9 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif, bool lowLatency,
   }
   CLog::Log(LOGDEBUG,
             "DVBridge: output state captured connector={} crtc={} plane={} properties={} "
-            "low_latency={} hdmi14b={}",
-            connector->GetId(), crtc->GetId(), plane->GetId(), m_saved.size(), lowLatency, hdmi14b);
+            "low_latency={} hdmi14b={} hdr10_tunnel={}",
+            connector->GetId(), crtc->GetId(), plane->GetId(), m_saved.size(), lowLatency, hdmi14b,
+            hdr10Tunnel);
   return true;
 }
 
