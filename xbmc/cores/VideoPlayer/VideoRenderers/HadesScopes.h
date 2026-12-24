@@ -129,8 +129,9 @@ struct Signal
 
   bool operator==(const Signal& o) const
   {
+    // (the bits count in a limited range only: the scale of a full one is the same at any depth)
     return transfer == o.transfer && primaries == o.primaries && limited == o.limited &&
-           limitedBits == o.limitedBits &&
+           (!limited || limitedBits == o.limitedBits) &&
            sdrWhite == o.sdrWhite && sdrGamma == o.sdrGamma;
   }
   bool operator!=(const Signal& o) const { return !(*this == o); }
