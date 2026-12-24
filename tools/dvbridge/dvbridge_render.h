@@ -626,9 +626,9 @@ int dvbridge_render_warm(struct dvbridge_renderer *renderer, const struct pl_fra
  * the renderer): reconstructed and converted to BT.2020 YCbCr, as before. */
 #define DVBRIDGE_RENDER_SOURCE 1
 void dvbridge_render_use_source_transport(struct dvbridge_renderer *renderer, bool use);
-/* Hades: with the source transport, a picture in YCbCr whose RGBtoLMS is that of BT.2020 (profiles 7
- * and 8) goes out in IPT-PQ-c2, as licensed players are reported to send it (dvbridge_source_to_ipt(),
- * dvbridge_ipt.h), below step-down level 3; false: as composed. Off by default. ipt: the last picture
+/* Hades: with the source transport, a picture (YCbCr of profiles 7 and 8, or IPT of profile 5 in the
+ * matrices of its RPU) goes out in IPT-PQ-c2 with the matrices of a licensed core, as a licensed core
+ * sends it (dvbridge_source_to_ipt(), dvbridge_ipt.h), below step-down level 3; false: as composed. Off by default. ipt: the last picture
  * went out so. */
 void dvbridge_render_use_ipt(struct dvbridge_renderer *renderer, bool use);
 bool dvbridge_render_ipt(const struct dvbridge_renderer *renderer);
