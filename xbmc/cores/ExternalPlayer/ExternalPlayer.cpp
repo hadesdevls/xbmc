@@ -21,6 +21,7 @@
 #include "filesystem/MusicDatabaseFile.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
+#include "threads/SingleLock.h"
 #include "threads/SystemClock.h"
 #include "utils/RegExp.h"
 #include "utils/StringUtils.h"
@@ -86,6 +87,22 @@ bool CExternalPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &opti
 {
   try
   {
+    // Hades: the thread of the file before ends after it says the program stopped (IsPlaying()):
+    // it still reads m_file, gives the audio engine back and sends the end. A file opened meanwhile
+    // made Create() end Kodi (a thread that runs), and m_file changed under that thread. It is
+    // waited for (let in the GUI meanwhile); its end is of the open before (m_openId).
+    if (IsRunning())
+    {
+      CLog::Log(LOGINFO, "{}: the playback before this one ends: this one starts after it",
+                __FUNCTION__);
+      if (auto system = CServiceBroker::GetWinSystem(); system != nullptr)
+      {
+        CSingleExit exitlock(system->GetGfxContext());
+        StopThread();
+      }
+      else
+        StopThread();
+    }
     m_openId = options.openId;
     m_file = file;
     m_bIsPlaying = true;

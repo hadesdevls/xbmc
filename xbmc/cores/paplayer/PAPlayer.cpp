@@ -238,14 +238,29 @@ bool PAPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &options)
   }
   lock.unlock();
 
-  // Hades: the open that this thread plays from now on (CPlayerOptions::openId)
-  m_openId = options.openId;
-  if (!IsRunning())
-    Create();
+  {
+    // Hades: whether the thread plays this file, decided in one step with its own decision to end
+    // (TakeOpensNoMore()). One that ends is waited for, and another one plays the file: the file
+    // was lost before when the thread was ending as it was asked for (with crossfading on).
+    std::unique_lock openLock(m_openSection);
+    if (IsRunning() && !m_takingOpens)
+    {
+      openLock.unlock();
+      StopThread();
+      openLock.lock();
+    }
+    // (after the thread before it ended: its notifications are of the open before)
+    m_openId = options.openId;
+    if (!IsRunning())
+    {
+      m_takingOpens = true;
+      Create();
+    }
 
-  /* trigger playback start */
-  m_isPlaying = true;
-  m_startEvent.Set();
+    /* trigger playback start */
+    m_isPlaying = true;
+    m_startEvent.Set();
+  }
 
   // OnPlayBackStarted to be made only once. Callback processing may be slower than player process
   // so clear signal flag first otherwise async stream processing could also make callback
@@ -572,10 +587,33 @@ void PAPlayer::Process()
   if (!m_startEvent.Wait(100ms))
   {
     CLog::Log(LOGDEBUG, "PAPlayer::Process - Failed to receive start event");
-    return;
+    // (Hades: unless a file was asked for meanwhile)
+    if (TakeOpensNoMore())
+      return;
   }
 
   CLog::Log(LOGDEBUG, "PAPlayer::Process - Playback started");
+  // Hades: the loop plays until nothing more is to be played; a file asked for as it ends is
+  // played too (TakeOpensNoMore())
+  do
+    PlayLoop();
+  while (!TakeOpensNoMore());
+}
+
+bool PAPlayer::TakeOpensNoMore()
+{
+  // Hades: decided in one step with OpenFile(): a file that it gave to this thread meanwhile is
+  // played (the loop again); one asked for after waits for this thread to end
+  std::unique_lock lock(m_openSection);
+  if (m_isPlaying && !m_bStop)
+    return false;
+  m_takingOpens = false;
+  m_isPlaying = false;
+  return true;
+}
+
+void PAPlayer::PlayLoop()
+{
   while(m_isPlaying && !m_bStop)
   {
     /* this needs to happen outside of any locks to prevent deadlocks */
@@ -612,7 +650,7 @@ void PAPlayer::Process()
 
     GetTimeInternal(); //update for GUI
   }
-  m_isPlaying = false;
+  // (Hades: m_isPlaying is cleared by TakeOpensNoMore())
 }
 
 inline void PAPlayer::ProcessStreams(double &freeBufferTime)
@@ -953,7 +991,7 @@ bool PAPlayer::QueueData(StreamInfo *si)
 void PAPlayer::OnExit()
 {
   //@todo signal OnPlayBackError if there was an error on last stream
-  // (Hades: of the open this thread played)
+  // (Hades: of the open this thread played: OpenFile() names the next one after it ended)
   if (m_isFinished && !m_bStop)
     m_callback.OnPlayBackEndedOf(m_openId);
   else
