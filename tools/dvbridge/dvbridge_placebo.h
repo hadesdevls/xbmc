@@ -365,7 +365,14 @@ struct dvbridge_hdr10_mapping dvbridge_sdr_mapping_custom(float white, float gam
  * 1.8 and 2.0). Between two whites measured at a gamma, the knee only where both were closer with it; below the
  * dimmest and above the brightest measured, the curve of that one. libplacebo's spline and SMPTE ST 2094-10, measured
  * on the three named displays, were further from the grades: on average at 203 and 300 cd/m2, in the shadows at
- * 100. */
+ * 100.
+ * Since 3.0, the spline with the shadows of BT.2390 (DVBRIDGE_HDR10_CURVE_SPLINE_SHADOWS) at 100 cd/m2 and gamma 2.4,
+ * the display that SDR is graded for. There it came closer than BT.2390 with libplacebo's knee in each film (20.18 to
+ * 16.20 and 20.87 to 12.23, 45 and 72 pictures), and in none of the seven bands of brightness of the master, from below
+ * 0.01 cd/m2 to above 1000, was it further; 102 of the 117 pictures came closer, and 8, bright scenes that their studio
+ * kept bright, went further by 1 to 9. It came closer to a licensed decoder's own SDR too, in shadows, middle tones and
+ * highlights. The spline itself was further than BT.2390 in the shadows of one film, by 8. The films say the same from
+ * 75 to 105 cd/m2 at that gamma, where the decoder has nothing to compare with; at 203 cd/m2 it was further. */
 static inline enum dvbridge_hdr10_curve dvbridge_sdr_auto_curve(float white, float gamma)
 {
     /* the dimmest and the brightest white of libplacebo's knee (none where the first is above the second), for
@@ -374,6 +381,8 @@ static inline enum dvbridge_hdr10_curve dvbridge_sdr_auto_curve(float white, flo
                                             {20.0f, 350.0f}, {20.0f, 400.0f},  {20.0f, 450.0f}};
     const float x = (gamma - DVBRIDGE_SDR_GAMMA_MIN) / 0.2f + 0.5f;
     const int k = !(x >= 1.0f) ? 0 : x >= 5.0f ? 5 : (int)x;
+    if (k == 3 && white > 99.5f && white < 100.5f)
+        return DVBRIDGE_HDR10_CURVE_SPLINE_SHADOWS;
     return white >= knee_whites[k][0] && white <= knee_whites[k][1] ? DVBRIDGE_HDR10_CURVE_BT2390_LIBPLACEBO
                                                                     : DVBRIDGE_HDR10_CURVE_BT2390;
 }

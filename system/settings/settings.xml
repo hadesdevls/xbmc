@@ -5639,8 +5639,9 @@
         </control>
       </setting>
       <!-- Hades: the curve of Dolby Vision mapped to SDR: automatic by default, BT.2390 with libplacebo's knee or with
-           the report's by the white and the gamma of the display, as measured against studios' own SDR grades
-           (dvbridge_sdr_auto_curve()); each curve the user's choice. The tone mapping method of a video "BT.2390,
+           the report's by the white and the gamma of the display, as measured against studios' own SDR grades, and at
+           100 cd/m2 and gamma 2.4 the spline with the shadows of BT.2390 (dvbridge_sdr_auto_curve()); each curve the
+           user's choice. The tone mapping method of a video "BT.2390,
            libplacebo's knee" goes first, as before; HDR10, HDR10+ and HLG mapped to SDR keep their curve -->
       <setting id="videoscreen.hadesdvsdrcurve" type="integer" parent="videoscreen.hadesdvsdrtarget" label="60352" help="60353">
         <requirement>

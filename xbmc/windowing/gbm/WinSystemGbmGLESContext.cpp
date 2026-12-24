@@ -8353,8 +8353,9 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::DVConversionMappingOf(const Vid
     // Hades: the curve: the BT.2390 curve with libplacebo's knee where the tone mapping method of the
     // video is that one (VS_TONEMAPMETHOD_BT2390_LIBPLACEBO), as before; else, of Dolby Vision, that
     // of videoscreen.hadesdvsdrcurve (automatic by default: BT.2390 with libplacebo's knee or the
-    // report's by the display's white and gamma, as measured), or as the picture profile of the video
-    // gives it; HDR10, HDR10+ and HLG keep theirs (dvbridge_sdr_curve_of_setting())
+    // report's, or the spline with the shadows of BT.2390, by the display's white and gamma, as
+    // measured), or as the picture profile of the video gives it; HDR10, HDR10+ and HLG keep theirs
+    // (dvbridge_sdr_curve_of_setting())
     mapping.curve = dvbridge_sdr_curve_of_setting(
         ProfileInt(settings, CSettings::SETTING_VIDEOSCREEN_HADESDVSDRCURVE, video,
                    DVBRIDGE_SDR_CURVE_SETTING_AUTO, profiled),

@@ -1014,8 +1014,8 @@ static const struct pl_tone_map_function *expand_function(const struct pl_tone_m
  * which libplacebo does not read. A licensed decoder's tone table follows the minimum: measured (2.0) on scenes with
  * minima of 7 to 1023 against the same scenes at minimum 0, it moved their shadows by 1.3 to 52 12-bit PQ codes. The
  * structure of that response, put on Hades' own curve, was measured at the decoder's SDR display (100 cd/m2) on 19
- * scenes held out of its fit: with BT.2390 and libplacebo's knee (the automatic curve there, and at the reference's
- * 203 cd/m2) 15 came nearer the decoder's table and none went further; with the report's knee 3 came nearer and the
+ * scenes held out of its fit: with BT.2390 and libplacebo's knee (the automatic curve there until 3.0, and at the
+ * reference's 203 cd/m2) 15 came nearer the decoder's table and none went further; with the report's knee 3 came nearer and the
  * others stayed as they were. On libplacebo's spline and on SMPTE ST 2094-10 it was mixed (10 nearer, 9 further),
  * and so it was on a display of HDR or Low-Latency (further in 3 to 8), where most of the decoder's change undoes the
  * black that it lifts and Hades does not: those mappings do not take it. On the curve e of the mapping, for a scene
