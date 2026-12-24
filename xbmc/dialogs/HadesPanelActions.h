@@ -16,7 +16,8 @@
  * \brief What the buttons of the player information do over the video, without leaving it
  *
  * Each is also a built-in function, for a key of a keymap: PlayerControl(HadesRemedy),
- * PlayerControl(HadesMiniLine) and PlayerControl(HadesSharePlayback). The application thread only.
+ * PlayerControl(HadesMiniLine), PlayerControl(HadesSharePlayback) and PlayerControl(HadesScopesPanel). The
+ * application thread only.
  */
 class CHadesPanelActions
 {
@@ -38,6 +39,9 @@ public:
   //! The playback as text, in a file and in a QR code that the page shows (hades.share.*); from a
   //! key, with the player information closed, it opens first
   static void Share();
+  //! The video analyser over the video, also where its expert setting is off; the player information, which is over
+  //! the same place, closes
+  static void Analyser();
 
   //! A report as text, in a file of its own where those of LibreELEC Hades go
   //! (hades-<what>-<date>.txt). \return its path; empty where it could not be written (said in the log)

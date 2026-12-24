@@ -14,6 +14,7 @@
 #include "application/ApplicationPlayer.h"
 #include "cores/DataCacheCore.h"
 #include "cores/VideoPlayer/Interface/StreamInfo.h"
+#include "dialogs/GUIDialogHadesScopes.h"
 #include "dialogs/GUIDialogKaiToast.h"
 #include "dialogs/GUIDialogPlayerProcessInfo.h"
 #include "dialogs/GUIDialogSelect.h"
@@ -369,6 +370,15 @@ void CHadesPanelActions::MiniLine()
     return;
   settings->SetInt(CSettings::SETTING_VIDEOSCREEN_HADESMINILINE, chosen);
   settings->Save();
+}
+
+void CHadesPanelActions::Analyser()
+{
+  auto& windows = CServiceBroker::GetGUI()->GetWindowManager();
+  for (const int id : {WINDOW_DIALOG_PLAYER_PROCESS_INFO, WINDOW_DIALOG_HADES_PLAYER_INFO})
+    if (CGUIDialog* information = windows.GetDialog(id); information && information->IsDialogRunning())
+      information->Close();
+  CGUIDialogHadesScopes::Ask();
 }
 
 void CHadesPanelActions::Share()

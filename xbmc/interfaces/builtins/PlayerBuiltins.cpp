@@ -335,6 +335,9 @@ static int PlayerControl(const std::vector<std::string>& params)
     CGUIDialogHadesScopes::Select(CGUIDialogHadesScopes::View::RGB);
   else if (paramlow == "hadesscopesparade")
     CGUIDialogHadesScopes::Select(CGUIDialogHadesScopes::View::PARADE);
+  // (its button of the player information: for this video, also with the setting off)
+  else if (paramlow == "hadesscopespanel")
+    CHadesPanelActions::Analyser();
   else if (paramlow == "hadesscopesclose")
     CGUIDialogHadesScopes::Dismiss();
 #endif

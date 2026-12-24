@@ -33,7 +33,8 @@ struct Shown;
  * of the video OSD of Estuary) opens it with the waveform of the luminance, then shows RGB, then the RGB
  * parade, then closes it; ActivateWindow(hadesscopes) opens it too. It is modeless: the keys of the
  * player keep working under it. Back dismisses the analyzer first. A skin or remote can also
- * select a view directly without replaying the cycle.
+ * select a view directly without replaying the cycle. The player information (the key O) has a button that opens it
+ * for one time with the setting off too (since 3.0).
  *
  * What it shows is measured on the render thread and drawn into pictures on a thread of its own
  * (cores/VideoPlayer/VideoRenderers/HadesScopesService.h), and only while it is open. The pictures are
@@ -55,7 +56,7 @@ public:
   //! The setting that allows it (expert, off by default)
   static constexpr const char* SETTING = "videoplayer.hadesscopes";
 
-  //! It may be open: the setting is on, and a video plays in the window of the full screen video
+  //! It may be open: the setting is on, or Ask() opened it, and a video plays in the window of the full screen video
   static bool Allowed();
   //! Closed, the luminance, RGB, the RGB parade, closed (PlayerControl(HadesScopes)); nothing where it
   //! is not allowed
@@ -68,6 +69,8 @@ public:
     RGB,
     PARADE
   };
+  //! Its button of the player information: open, whatever the setting says, until it is closed
+  static void Ask();
   //! Open at the requested view. KEEP leaves an open dialog as it is.
   static void Select(View view);
   //! A back action may belong to a disc or to another dialog.
@@ -89,6 +92,7 @@ private:
   void SetWaveform(HADES_SCOPES::WaveMode mode, bool opening);
   void SetWaveformTitle(HADES_SCOPES::WaveMode mode);
   void SetMeasurement(const char* value);
+  static inline bool m_asked = false; //!< Ask() opened it
   View m_initialView{View::LUMA};
   std::string m_measurement;
   bool m_hasWaveform{false};

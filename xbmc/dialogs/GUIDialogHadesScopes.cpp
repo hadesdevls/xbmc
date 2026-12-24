@@ -155,7 +155,7 @@ bool CGUIDialogHadesScopes::Allowed()
 {
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
-  if (!settings || !settings->GetSetting(SETTING) || !settings->GetBool(SETTING))
+  if (!settings || !settings->GetSetting(SETTING) || (!m_asked && !settings->GetBool(SETTING)))
     return false;
   const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
   if (!player || !player->IsPlayingVideo())
@@ -212,6 +212,17 @@ void CGUIDialogHadesScopes::SetWaveform(WaveMode mode, bool opening)
   SetProperty("hades.scopes.mode", mode == WaveMode::RGB      ? "rgb"
                                    : mode == WaveMode::PARADE ? "parade"
                                                               : "luma");
+}
+
+void CGUIDialogHadesScopes::Ask()
+{
+  auto* dialog = Current();
+  if (!dialog)
+    return;
+  m_asked = true;
+  Select(View::KEEP);
+  if (!dialog->IsDialogRunning())
+    m_asked = false;
 }
 
 void CGUIDialogHadesScopes::Select(View view)
@@ -329,6 +340,7 @@ void CGUIDialogHadesScopes::OnInitWindow()
 
 void CGUIDialogHadesScopes::OnDeinitWindow(int nextWindowID)
 {
+  m_asked = false;
   HADES_SCOPES::Close();
   SetProperty("hades.scopes.mode", "");
   SetMeasurement("");

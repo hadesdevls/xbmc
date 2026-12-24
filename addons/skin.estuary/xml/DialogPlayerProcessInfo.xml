@@ -4179,15 +4179,35 @@
 					<texturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</texturefocus>
 					<texturenofocus border="22" colordiffuse="FF26282D">special://xbmc/system/hades/shapes/r22.png</texturenofocus>
 					<onup>5701</onup>
+					<ondown>5703</ondown>
+					<onclick>PlayerControl(HadesSharePlayback)</onclick>
+					<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
+					<visible>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5554)</visible>
+				</control>
+				<control type="button" id="5703">
+					<left>610</left>
+					<top>514</top>
+					<width>540</width>
+					<height>56</height>
+					<font>HadesPanel</font>
+					<textoffsetx>24</textoffsetx>
+					<align>left</align>
+					<aligny>center</aligny>
+					<textcolor>FFF7F6F2</textcolor>
+					<focusedcolor>FF0B0B0D</focusedcolor>
+					<label>$ADDON[skin.estuary 60750]</label>
+					<texturefocus border="22" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r22.png</texturefocus>
+					<texturenofocus border="22" colordiffuse="FF26282D">special://xbmc/system/hades/shapes/r22.png</texturenofocus>
+					<onup>5702</onup>
 					<ondown condition="Control.IsVisible(5561)">5561</ondown>
 					<ondown condition="!Control.IsVisible(5561)">5600</ondown>
-					<onclick>PlayerControl(HadesSharePlayback)</onclick>
+					<onclick>PlayerControl(HadesScopesPanel)</onclick>
 					<onfocus>ClearProperty(HadesPanelTerm,Home)</onfocus>
 					<visible>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5554)</visible>
 				</control>
 				<control type="textbox">
 					<left>634</left>
-					<top>516</top>
+					<top>580</top>
 					<width>492</width>
 					<height>73</height>
 					<font>HadesPanel</font>
@@ -4196,7 +4216,7 @@
 				</control>
 				<control type="textbox">
 					<left>634</left>
-					<top>600</top>
+					<top>660</top>
 					<width>492</width>
 					<height>73</height>
 					<font>HadesPanel</font>
@@ -4206,7 +4226,7 @@
 				</control>
 				<control type="textbox">
 					<left>634</left>
-					<top>600</top>
+					<top>660</top>
 					<width>492</width>
 					<height>73</height>
 					<font>HadesPanel</font>
@@ -4644,7 +4664,7 @@
 					<onclick>PlayerControl(HadesDVOutput)</onclick>
 					<onup condition="Control.IsVisible(5563)">5563</onup>
 					<onup condition="Control.IsVisible(5562)">5562</onup>
-					<onup condition="Control.IsVisible(5701)">5702</onup>
+					<onup condition="Control.IsVisible(5701)">5703</onup>
 					<onup condition="Control.IsVisible(5564) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701)">5564</onup>
 					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5556) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701) + !Control.IsVisible(5564)">5556</onup>
 					<onup condition="String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5551) + !Control.IsVisible(5562) + !Control.IsVisible(5563) + !Control.IsVisible(5701) + !Control.IsVisible(5564)">5551</onup>
