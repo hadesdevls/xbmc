@@ -1,0 +1,3028 @@
+# The translations of Kodi's core strings that LibreELEC Hades brings for this language, used only where the language
+# add-on has none made from the English of this build (system/language-overlay/README.txt)
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: pt_pt\n"
+
+msgctxt "#295"
+msgid "Low latency mode"
+msgstr "Modo de baixa latência"
+
+msgctxt "#407"
+msgid "Hardware keyboard layouts"
+msgstr "Disposições de teclado de hardware"
+
+msgctxt "#433"
+msgid "Would you really like to remove '{0:s}' from the library?"
+msgstr "Pretende mesmo remover '{0:s}' da coleção?"
+
+msgctxt "#436"
+msgid "This video is stored on an optical disc (e.g. DVD, Blu-ray) and cannot be played as your device does not have an appropriate drive."
+msgstr "Este vídeo está guardado num disco ótico (p. ex. DVD, Blu-ray) e não pode ser reproduzido porque o dispositivo não tem uma unidade adequada."
+
+msgctxt "#462"
+msgid "Subtitle stream"
+msgstr "Fluxo de legendas"
+
+msgctxt "#641"
+msgid "Preamp for files with ReplayGain information"
+msgstr "Pré-amplificação para ficheiros com informação de ReplayGain"
+
+msgctxt "#642"
+msgid "Preamp for files without ReplayGain information"
+msgstr "Pré-amplificação para ficheiros sem informação de ReplayGain"
+
+msgctxt "#667"
+msgid "Enable Dolby Digital transcoding"
+msgstr "Ativar transcodificação Dolby Digital"
+
+msgctxt "#688"
+msgid "Set the border size."
+msgstr "Definir o tamanho do contorno."
+
+msgctxt "#689"
+msgid "Set the border colour."
+msgstr "Definir a cor do contorno."
+
+msgctxt "#690"
+msgid "Set the blur."
+msgstr "Definir o desfocado."
+
+msgctxt "#691"
+msgid "Set the shadow colour."
+msgstr "Definir a cor da sombra."
+
+msgctxt "#692"
+msgid "Set the shadow opacity."
+msgstr "Definir a opacidade da sombra."
+
+msgctxt "#693"
+msgid "Set the shadow size."
+msgstr "Definir o tamanho da sombra."
+
+msgctxt "#703"
+msgid "Can't clean up library while running background tasks"
+msgstr "Não é possível limpar a coleção enquanto decorrem tarefas em segundo plano"
+
+msgctxt "#853"
+msgid "Any channel from client \"{0:s}\""
+msgstr "Qualquer canal do cliente \"{0:s}\""
+
+msgctxt "#854"
+msgid "Any channel from any client"
+msgstr "Qualquer canal de qualquer cliente"
+
+msgctxt "#855"
+msgid "Recently added channels"
+msgstr "Canais adicionados recentemente"
+
+msgctxt "#856"
+msgid "Client"
+msgstr "Cliente"
+
+msgctxt "#857"
+msgid "System"
+msgstr "Sistema"
+
+msgctxt "#858"
+msgid "User"
+msgstr "Utilizador"
+
+msgctxt "#859"
+msgid "{0:s} [All channels]"
+msgstr "{0:s} [Todos os canais]"
+
+msgctxt "#860"
+msgid "Delete after watching"
+msgstr "Apagar após ver"
+
+msgctxt "#861"
+msgid "Configure whether recordings should be deleted after watching."
+msgstr "Configurar se as gravações devem ser apagadas após serem vistas."
+
+msgctxt "#862"
+msgid "No"
+msgstr "Não"
+
+msgctxt "#863"
+msgid "Ask"
+msgstr "Perguntar"
+
+msgctxt "#864"
+msgid "Yes"
+msgstr "Sim"
+
+msgctxt "#865"
+msgid "Do you want to delete this recording?"
+msgstr "Pretende apagar esta gravação?"
+
+msgctxt "#866"
+msgid "Recording deleted: '{0:s}'"
+msgstr "Gravação apagada: '{0:s}'"
+
+msgctxt "#1020"
+msgid "Enter path..."
+msgstr "Introduzir caminho..."
+
+msgctxt "#1186"
+msgid "HTTPS"
+msgstr "HTTPS"
+
+msgctxt "#1201"
+msgid "NFS Client"
+msgstr "Cliente NFS"
+
+msgctxt "#1451"
+msgid "Restart playback after waking up"
+msgstr "Reiniciar a reprodução após reativar"
+
+msgctxt "#2203"
+msgid "Use DTS Core"
+msgstr "Utilizar o núcleo DTS"
+
+msgctxt "#2204"
+msgid "Select this option if you want to passthrough DTS-HD formats as DTS, otherwise, DTS-HD formats will be played via PCM"
+msgstr "Selecione esta opção se pretende enviar os formatos DTS-HD como DTS em passagem direta; caso contrário, os formatos DTS-HD serão reproduzidos via PCM"
+
+msgctxt "#10009"
+msgid "Confirm add-on configuration removal"
+msgstr "Confirmar remoção da configuração do add-on"
+
+msgctxt "#10010"
+msgid "Select add-on configuration to remove"
+msgstr "Selecionar a configuração do add-on a remover"
+
+msgctxt "#10012"
+msgid "Add-on configurations and settings"
+msgstr "Configurações e definições do add-on"
+
+msgctxt "#10013"
+msgid "Edit add-on settings"
+msgstr "Editar definições do add-on"
+
+msgctxt "#10014"
+msgid "Add add-on configuration"
+msgstr "Adicionar configuração do add-on"
+
+msgctxt "#10015"
+msgid "Remove add-on configuration"
+msgstr "Remover configuração do add-on"
+
+msgctxt "#10017"
+msgid "Add-on configuration"
+msgstr "Configuração do add-on"
+
+msgctxt "#10019"
+msgid "Do you want to remove the add-on configuration \"{0:s}\"?"
+msgstr "Pretende remover a configuração do add-on \"{0:s}\"?"
+
+msgctxt "#10020"
+msgid "Edit \"{0:s}\" [{1:s}]"
+msgstr "Editar \"{0:s}\" [{1:s}]"
+
+msgctxt "#10823"
+msgid "Video Filter"
+msgstr "Filtro de vídeo"
+
+msgctxt "#10824"
+msgid "Stretch Mode"
+msgstr "Modo esticado"
+
+msgctxt "#10826"
+msgid "Advanced Settings"
+msgstr "Definições avançadas"
+
+msgctxt "#10827"
+msgid "Video Rotation"
+msgstr "Rotação de vídeo"
+
+msgctxt "#10828"
+msgid "Port Setup"
+msgstr "Configuração de portas"
+
+msgctxt "#10829"
+msgid "Select Savestate"
+msgstr "Selecionar estado guardado"
+
+msgctxt "#10830"
+msgid "Select Savestate"
+msgstr "Selecionar estado guardado"
+
+msgctxt "#10831"
+msgid "Players"
+msgstr "Jogadores"
+
+msgctxt "#12023"
+msgid "Resume from"
+msgstr "Continuar de"
+
+msgctxt "#12308"
+msgid "Show password"
+msgstr "Mostrar palavra-passe"
+
+msgctxt "#12309"
+msgid "Hide password"
+msgstr "Ocultar palavra-passe"
+
+msgctxt "#12396"
+msgid "Thank you!"
+msgstr "Obrigado!"
+
+msgctxt "#12397"
+msgid "Kodi is brought to you with love from the Kodi Foundation, a 501(c)(3) nonprofit organization. Thank you for using our software!"
+msgstr "O Kodi é-lhe oferecido com carinho pela Kodi Foundation, uma organização sem fins lucrativos 501(c)(3). Obrigado por utilizar o nosso software!"
+
+msgctxt "#12398"
+msgid "kodi.tv/donate"
+msgstr "kodi.tv/donate"
+
+msgctxt "#13019"
+msgid "Mounted optical disc"
+msgstr "Disco ótico montado"
+
+msgctxt "#13202"
+msgid "Reload profile '{0:s}'?"
+msgstr "Recarregar o perfil '{0:s}'?"
+
+msgctxt "#13362"
+msgid "Continue watching"
+msgstr "Continuar a ver"
+
+msgctxt "#13363"
+msgid "Refresh all content"
+msgstr "Atualizar todo o conteúdo"
+
+msgctxt "#13364"
+msgid "Stop refreshing"
+msgstr "Parar atualização"
+
+msgctxt "#13392"
+msgid "Stream selection"
+msgstr "Seleção de fluxo"
+
+msgctxt "#13417"
+msgid "Allow use DXVA Video Super Resolution"
+msgstr "Permitir DXVA Video Super Resolution"
+
+msgctxt "#13418"
+msgid "Use high precision processing"
+msgstr "Utilizar processamento de alta precisão"
+
+msgctxt "#13424"
+msgid "Choose playlist"
+msgstr "Escolher lista de reprodução"
+
+msgctxt "#13436"
+msgid "Adjust display HDR mode"
+msgstr "Ajustar o modo HDR do ecrã"
+
+msgctxt "#13458"
+msgid "Use Decoder filter"
+msgstr "Utilizar filtro de descodificadores"
+
+msgctxt "#13459"
+msgid "Enable/Disable the filter that blocks certain Android software decoders. This filter is configurable via the [userdata]/decoderfilter.xml file."
+msgstr "Ativar/desativar o filtro que bloqueia certos descodificadores de software do Android. Este filtro é configurável através do ficheiro [userdata]/decoderfilter.xml."
+
+msgctxt "#13470"
+msgid "Use AVC VAAPI"
+msgstr "Utilizar AVC VAAPI"
+
+msgctxt "#13471"
+msgid "Enable this option to use hardware acceleration for the AVC codec. If disabled the CPU will be used instead."
+msgstr "Ative esta opção para utilizar aceleração por hardware no codec AVC. Se estiver desativada, será utilizado o processador."
+
+msgctxt "#13472"
+msgid "HQ upscaler intermediate format"
+msgstr "Formato intermédio do upscaler HQ"
+
+msgctxt "#13473"
+msgid "Sets the precision of the intermediate scaling buffer used in the GPU rendering path. 16 bit precision likely demands more performance. If the hardware is unable to support the selected format, Kodi will fall back to the next best format."
+msgstr "Define a precisão do buffer de escala intermédio usado no processamento por GPU. A precisão de 16 bits provavelmente exige mais desempenho. Se o hardware não suportar o formato selecionado, o Kodi recorre ao melhor formato seguinte."
+
+msgctxt "#13474"
+msgid "8 bit per channel"
+msgstr "8 bits por canal"
+
+msgctxt "#13475"
+msgid "10 bit per channel"
+msgstr "10 bits por canal"
+
+msgctxt "#13476"
+msgid "16 bit per channel"
+msgstr "16 bits por canal"
+
+msgctxt "#13477"
+msgid "2 bit"
+msgstr "2 bits"
+
+msgctxt "#13478"
+msgid "3 bit"
+msgstr "3 bits"
+
+msgctxt "#13479"
+msgid "4 bit"
+msgstr "4 bits"
+
+msgctxt "#13480"
+msgid "5 bit"
+msgstr "5 bits"
+
+msgctxt "#13481"
+msgid "6 bit"
+msgstr "6 bits"
+
+msgctxt "#13482"
+msgid "7 bit"
+msgstr "7 bits"
+
+msgctxt "#13483"
+msgid "8 bit"
+msgstr "8 bits"
+
+msgctxt "#13518"
+msgid "When the speed change exceeds this threshold, a pitch-correction filter will be applied. This avoids the \"chipmunk voices\" that normally result from speeding up a video"
+msgstr "Quando a alteração de velocidade excede este limite, é aplicado um filtro de correção de tom. Isto evita as \"vozes de esquilo\" que normalmente resultam de acelerar um vídeo"
+
+msgctxt "#13522"
+msgid "Split albums into individual discs"
+msgstr "Dividir álbuns em discos individuais"
+
+msgctxt "#13523"
+msgid "When enabled, opening a multi-disc album shows the discs as individual items instead of all the songs. Opening a disc then shows the songs on that disc."
+msgstr "Quando ativado, abrir um álbum com vários discos mostra os discos como itens individuais em vez de todas as músicas. Abrir um disco mostra então as músicas desse disco."
+
+msgctxt "#13524"
+msgid "Use original release date of albums for year"
+msgstr "Usar a data de lançamento original dos álbuns para o ano"
+
+msgctxt "#13525"
+msgid "When enabled, use the original year of release rather than the album release year (if available)."
+msgstr "Quando ativado, usa o ano de lançamento original em vez do ano de lançamento do álbum (se disponível)."
+
+msgctxt "#13558"
+msgid "Maximum smooth fast-forward speed"
+msgstr "Velocidade máxima de avanço rápido suave"
+
+msgctxt "#13559"
+msgid "{0:d}x"
+msgstr "{0:d}x"
+
+msgctxt "#13601"
+msgid "Apple TV"
+msgstr "Apple TV"
+
+msgctxt "#14085"
+msgid "Video disc insert action"
+msgstr "Ação ao inserir um disco de vídeo"
+
+msgctxt "#14127"
+msgid "Allow 3:2 pulldown refresh rates"
+msgstr "Permitir taxas de atualização 3:2 pulldown"
+
+msgctxt "#14128"
+msgid "Allow double refresh rates"
+msgstr "Permitir taxas de atualização duplas"
+
+msgctxt "#14187"
+msgid "Advanced"
+msgstr "Avançado"
+
+msgctxt "#14188"
+msgid "Player audio/video queues"
+msgstr "Filas de áudio/vídeo do leitor"
+
+msgctxt "#14280"
+msgid "Maintenance"
+msgstr "Manutenção"
+
+msgctxt "#14281"
+msgid "Clean image cache"
+msgstr "Limpar cache de imagens"
+
+msgctxt "#14282"
+msgid "Immediately remove unused images from the cache - images not associated with an item in the media library nor viewed recently. Kodi does this over time in the background."
+msgstr "Remove imediatamente da cache as imagens não utilizadas, isto é, que não estão associadas a um item da coleção multimédia nem foram vistas recentemente. O Kodi faz isto ao longo do tempo em segundo plano."
+
+msgctxt "#15217"
+msgid "Action"
+msgstr "Ação"
+
+msgctxt "#15218"
+msgid "Play media"
+msgstr "Reproduzir multimédia"
+
+msgctxt "#15219"
+msgid "Show picture"
+msgstr "Mostrar imagem"
+
+msgctxt "#15220"
+msgid "Show content in \"{}\""
+msgstr "Mostrar conteúdo em \"{}\""
+
+msgctxt "#15221"
+msgid "Execute script"
+msgstr "Executar script"
+
+msgctxt "#15222"
+msgid "Execute Android app"
+msgstr "Executar aplicação Android"
+
+msgctxt "#15223"
+msgid "Execute add-on"
+msgstr "Executar add-on"
+
+msgctxt "#15312"
+msgid "Achievements"
+msgstr "Conquistas"
+
+msgctxt "#15313"
+msgid "Login to RetroAchievements"
+msgstr "Iniciar sessão no RetroAchievements"
+
+msgctxt "#15315"
+msgid "Save progress to a new save file"
+msgstr "Guardar progresso num novo ficheiro de gravação"
+
+msgctxt "#15316"
+msgid "Autosave"
+msgstr "Gravação automática"
+
+msgctxt "#16298"
+msgid "Built-in"
+msgstr "Integrados"
+
+msgctxt "#16303"
+msgid "Bicubic (B-Spline)"
+msgstr "Bicúbico (B-Spline)"
+
+msgctxt "#16314"
+msgid "Bicubic (Mitchell)"
+msgstr "Bicúbico (Mitchell)"
+
+msgctxt "#16315"
+msgid "Lanczos3 - Fast"
+msgstr "Lanczos3 - Rápido"
+
+msgctxt "#16321"
+msgid "Bicubic (Catmull-Rom)"
+msgstr "Bicúbico (Catmull-Rom)"
+
+msgctxt "#16323"
+msgid "Spline36 - Fast"
+msgstr "Spline36 - Rápido"
+
+msgctxt "#16326"
+msgid "Bicubic (0,0.75)"
+msgstr "Bicúbico (0,0.75)"
+
+msgctxt "#16330"
+msgid "Bicubic (0,1.)"
+msgstr "Bicúbico (0,1.)"
+
+msgctxt "#19035"
+msgid "{0:s} can't be played."
+msgstr "Não é possível reproduzir {0:s}."
+
+msgctxt "#19036"
+msgid "This recording can't be played."
+msgstr "Não é possível reproduzir esta gravação."
+
+msgctxt "#19041"
+msgid "Refresh channel logos"
+msgstr "Atualizar logótipos dos canais"
+
+msgctxt "#19042"
+msgid "Channel Groups"
+msgstr "Grupos de canais"
+
+msgctxt "#19044"
+msgid "Please check your configuration."
+msgstr "Verifique a sua configuração."
+
+msgctxt "#19045"
+msgid "No PVR clients have been started yet. Wait for the PVR clients to start up."
+msgstr "Ainda não foi iniciado nenhum cliente PVR. Aguarde que os clientes PVR iniciem."
+
+msgctxt "#19063"
+msgid "First programme"
+msgstr "Primeiro programa"
+
+msgctxt "#19064"
+msgid "Last programme"
+msgstr "Último programa"
+
+msgctxt "#19070"
+msgid "Current programme"
+msgstr "Programa atual"
+
+msgctxt "#19072"
+msgid "In order to add/update a timer the end date and time must be greater than the start date and time."
+msgstr "Para adicionar/atualizar um temporizador, a data e hora de fim têm de ser posteriores à data e hora de início."
+
+msgctxt "#19094"
+msgid "Timer creation failed. Unsupported timer type."
+msgstr "Falha na criação do temporizador. Tipo de temporizador não suportado."
+
+msgctxt "#19095"
+msgid "Timer rule creation failed. Unsupported timer type."
+msgstr "Falha na criação da regra do temporizador. Tipo de temporizador não suportado."
+
+msgctxt "#19109"
+msgid "Could not save the timer."
+msgstr "Não foi possível guardar o temporizador."
+
+msgctxt "#19110"
+msgid "Could not delete the timer."
+msgstr "Não foi possível apagar o temporizador."
+
+msgctxt "#19111"
+msgid "PVR backend error."
+msgstr "Erro da infraestrutura PVR."
+
+msgctxt "#19164"
+msgid "Could not start recording."
+msgstr "Não foi possível iniciar a gravação."
+
+msgctxt "#19170"
+msgid "Could not stop recording."
+msgstr "Não foi possível parar a gravação."
+
+msgctxt "#19186"
+msgid "All selected data will be cleared. Some information cannot be restored from the clients afterwards. Proceed anyway?"
+msgstr "Todos os dados selecionados serão apagados. Alguma informação não poderá ser restaurada a partir dos clientes. Continuar mesmo assim?"
+
+msgctxt "#19187"
+msgid "Clearing data."
+msgstr "A limpar dados."
+
+msgctxt "#19188"
+msgid "All guide data will be cleared. Are you sure?"
+msgstr "Todos os dados do guia serão apagados. Tem a certeza?"
+
+msgctxt "#19193"
+msgid "The channel scan can't be started."
+msgstr "Não é possível iniciar a procura de canais."
+
+msgctxt "#19196"
+msgid "PVR client specific actions"
+msgstr "Ações específicas do cliente PVR"
+
+msgctxt "#19239"
+msgid "Creating PVR clients"
+msgstr "A criar clientes PVR"
+
+msgctxt "#19263"
+msgid "Could not update the timer."
+msgstr "Não foi possível atualizar o temporizador."
+
+msgctxt "#19272"
+msgid "To use PVR you need to install, enable and configure a PVR add-on. Please visit http://kodi.wiki/view/PVR to learn more."
+msgstr "Para utilizar o PVR tem de instalar, ativar e configurar um add-on PVR. Visite http://kodi.wiki/view/PVR para saber mais."
+
+msgctxt "#19280"
+msgid "Client specific settings"
+msgstr "Definições específicas do cliente"
+
+msgctxt "#19305"
+msgid "Deleted missed PVR reminder for '{0:s}' on channel '{1:s}' at '{2:s}'"
+msgstr "Lembrete PVR perdido apagado para '{0:s}' no canal '{1:s}' às '{2:s}'"
+
+msgctxt "#19306"
+msgid "Deleted missed PVR reminder for channel '{0:s}' at '{1:s}'"
+msgstr "Lembrete PVR perdido apagado para o canal '{0:s}' às '{1:s}'"
+
+msgctxt "#19307"
+msgid "Reminder for [B]{0:s}[/B] on channel [B]{1:s}[/B] at [B]{2:s}[/B]."
+msgstr "Lembrete para [B]{0:s}[/B] no canal [B]{1:s}[/B] às [B]{2:s}[/B]."
+
+msgctxt "#19308"
+msgid "Reminder for channel [B]{0:s}[/B] at [B]{1:s}[/B]."
+msgstr "Lembrete para o canal [B]{0:s}[/B] às [B]{1:s}[/B]."
+
+msgctxt "#19309"
+msgid "(Auto-close of this reminder will schedule a recording...)"
+msgstr "(O fecho automático deste lembrete irá agendar uma gravação...)"
+
+msgctxt "#19310"
+msgid "Scheduled recording for auto-closed PVR reminder for '{0:s}' on channel '{1:s}' at '{2:s}'"
+msgstr "Gravação agendada pelo fecho automático do lembrete PVR para '{0:s}' no canal '{1:s}' às '{2:s}'"
+
+msgctxt "#19311"
+msgid "Scheduled recording for auto-closed PVR reminder for channel '{0:s}' at '{1:s}'"
+msgstr "Gravação agendada pelo fecho automático do lembrete PVR para o canal '{0:s}' às '{1:s}'"
+
+msgctxt "#19312"
+msgid "PVR reminder"
+msgstr "Lembrete PVR"
+
+msgctxt "#19313"
+msgid "Automatically close reminder popup after"
+msgstr "Fechar automaticamente a janela do lembrete após"
+
+msgctxt "#19314"
+msgid "Schedule recording when auto-closing the reminder popup"
+msgstr "Agendar gravação ao fechar automaticamente a janela do lembrete"
+
+msgctxt "#19315"
+msgid "Backend order"
+msgstr "Ordem da infraestrutura"
+
+msgctxt "#19316"
+msgid "Start group channel numbers from 1"
+msgstr "Começar a numeração dos canais do grupo em 1"
+
+msgctxt "#19317"
+msgid "12 hours back"
+msgstr "12 horas atrás"
+
+msgctxt "#19318"
+msgid "12 hours forward"
+msgstr "12 horas à frente"
+
+msgctxt "#19321"
+msgid "Group selector"
+msgstr "Seletor de grupo"
+
+msgctxt "#19322"
+msgid "First channel"
+msgstr "Primeiro canal"
+
+msgctxt "#19323"
+msgid "Playing channel"
+msgstr "Canal em reprodução"
+
+msgctxt "#19324"
+msgid "Last channel"
+msgstr "Último canal"
+
+msgctxt "#19325"
+msgid "Programme"
+msgstr "Programa"
+
+msgctxt "#19326"
+msgid "Navigate..."
+msgstr "Navegar..."
+
+msgctxt "#19327"
+msgid "Delete watched"
+msgstr "Apagar vistos"
+
+msgctxt "#19328"
+msgid "Delete all watched recordings in this folder?"
+msgstr "Apagar todas as gravações vistas nesta pasta?"
+
+msgctxt "#19329"
+msgid "Allow backend channel numbers with more than one PVR add-on"
+msgstr "Permitir números de canal da infraestrutura com mais de um add-on PVR"
+
+msgctxt "#19330"
+msgid "Switch to channel when auto-closing the reminder popup"
+msgstr "Mudar para o canal ao fechar automaticamente a janela do lembrete"
+
+msgctxt "#19331"
+msgid "(Auto-close of this reminder will switch to channel...)"
+msgstr "(O fecho automático deste lembrete irá mudar para o canal...)"
+
+msgctxt "#19332"
+msgid "Switched to channel for auto-closed PVR reminder for '{0:s}' on channel '{1:s}' at '{2:s}'"
+msgstr "Mudou para o canal pelo fecho automático do lembrete PVR para '{0:s}' no canal '{1:s}' às '{2:s}'"
+
+msgctxt "#19333"
+msgid "Switched to channel for auto-closed PVR reminder for channel '{0:s}' at '{1:s}'"
+msgstr "Mudou para o canal pelo fecho automático do lembrete PVR para o canal '{0:s}' às '{1:s}'"
+
+msgctxt "#19334"
+msgid "Providers"
+msgstr "Fornecedores"
+
+msgctxt "#19335"
+msgid "New search..."
+msgstr "Nova procura..."
+
+msgctxt "#19336"
+msgid "Edit search..."
+msgstr "Editar procura..."
+
+msgctxt "#19337"
+msgid "Saved searches"
+msgstr "Procuras guardadas"
+
+msgctxt "#19338"
+msgid "Delete this saved search?"
+msgstr "Apagar esta procura guardada?"
+
+msgctxt "#19339"
+msgid "Ignore finished broadcasts"
+msgstr "Ignorar emissões terminadas"
+
+msgctxt "#19340"
+msgid "Ignore future broadcasts"
+msgstr "Ignorar emissões futuras"
+
+msgctxt "#19341"
+msgid "Save the current search?"
+msgstr "Guardar a procura atual?"
+
+msgctxt "#19342"
+msgid "[not saved]"
+msgstr "[não guardada]"
+
+msgctxt "#19343"
+msgid "[saved]"
+msgstr "[guardada]"
+
+msgctxt "#19344"
+msgid "Do you want to set a reminder for the selected programme or to switch to the current programme?"
+msgstr "Pretende definir um lembrete para o programa selecionado ou mudar para o programa atual?"
+
+msgctxt "#19345"
+msgid "PVR client add-ons"
+msgstr "Add-ons de clientes PVR"
+
+msgctxt "#19346"
+msgid "Display and manage available PVR client add-ons."
+msgstr "Mostrar e gerir os add-ons de clientes PVR disponíveis."
+
+msgctxt "#19347"
+msgid "None of the active PVR clients provide client-specific settings."
+msgstr "Nenhum dos clientes PVR ativos disponibiliza definições específicas do cliente."
+
+msgctxt "#19349"
+msgid "User preference"
+msgstr "Preferência do utilizador"
+
+msgctxt "#19350"
+msgid "Use channel group order from backend(s)"
+msgstr "Usar ordem dos grupos de canais da(s) infraestrutura(s)"
+
+msgctxt "#19351"
+msgid "Catchup / Video On Demand"
+msgstr "Catchup / Vídeo a pedido"
+
+msgctxt "#19352"
+msgid "Play next programme automatically"
+msgstr "Reproduzir automaticamente o programa seguinte"
+
+msgctxt "#19353"
+msgid "Play programmes from here"
+msgstr "Reproduzir programas a partir daqui"
+
+msgctxt "#19354"
+msgid "Play only this programme"
+msgstr "Reproduzir apenas este programa"
+
+msgctxt "#19355"
+msgid "Duplicate"
+msgstr "Duplicar"
+
+msgctxt "#19356"
+msgid "Copy of '{0:s}'"
+msgstr "Cópia de '{0:s}'"
+
+msgctxt "#19357"
+msgid "Delete recording"
+msgstr "Apagar gravação"
+
+msgctxt "#19584"
+msgid "Jazz"
+msgstr "Jazz"
+
+msgctxt "#19690"
+msgid "PVR has scheduled a reminder for '{0:s}' on channel '{1:s}' in {2:s}."
+msgstr "O PVR agendou um lembrete para '{0:s}' no canal '{1:s}' dentro de {2:s}."
+
+msgctxt "#20226"
+msgid "Movie set information folder"
+msgstr "Pasta de informação do conjunto de filmes"
+
+msgctxt "#20326"
+msgid "Do you want reset the calibration to their defaults for \"{0:s}\" resolution?"
+msgstr "Pretende repor a calibração predefinida para a resolução \"{0:s}\"?"
+
+msgctxt "#20327"
+msgid "Current value: {}"
+msgstr "Valor atual: {}"
+
+msgctxt "#20472"
+msgid "Show all performers for music videos"
+msgstr "Mostrar todos os intérpretes nos vídeos de música"
+
+msgctxt "#20473"
+msgid "Premiered"
+msgstr "Estreado"
+
+msgctxt "#20474"
+msgid "HDR type"
+msgstr "Tipo de HDR"
+
+msgctxt "#20475"
+msgid "Has multiple versions"
+msgstr "Tem várias versões"
+
+msgctxt "#20476"
+msgid "Has video extras"
+msgstr "Tem extras de vídeo"
+
+msgctxt "#20477"
+msgid "Do you want to create the new profile in a custom directory?"
+msgstr "Pretende criar o novo perfil numa pasta personalizada?"
+
+msgctxt "#20478"
+msgid "DV profile"
+msgstr "Perfil DV"
+
+msgctxt "#20479"
+msgid "Watched Mode"
+msgstr "Modo de visto"
+
+msgctxt "#21342"
+msgid "There are currently no versions available for this add-on."
+msgstr "Atualmente não há versões disponíveis para este add-on."
+
+msgctxt "#21344"
+msgid "Enable to use embedded tags in mp4 or mkv files for library metadata. Will prevent scrapers from operating correctly."
+msgstr "Ative para usar etiquetas incorporadas em ficheiros mp4 ou mkv para os metadados da coleção. Impedirá o funcionamento correto dos scrapers."
+
+msgctxt "#21346"
+msgid "Extension: \"{0:s}\""
+msgstr "Extensão: \"{0:s}\""
+
+msgctxt "#21347"
+msgid "MIME type: \"{0:s}\""
+msgstr "Tipo MIME: \"{0:s}\""
+
+msgctxt "#21348"
+msgid "Special {0:d} - {1:s}"
+msgstr "Especial {0:d} - {1:s}"
+
+msgctxt "#21349"
+msgid "Episode {0:d} - {1:s}"
+msgstr "Episódio {0:d} - {1:s}"
+
+msgctxt "#21350"
+msgid "Special"
+msgstr "Especial"
+
+msgctxt "#21368"
+msgid "Override subtitles fonts"
+msgstr "Substituir tipos de letra das legendas"
+
+msgctxt "#21398"
+msgid "between"
+msgstr "entre"
+
+msgctxt "#21460"
+msgid "Position on screen"
+msgstr "Posição no ecrã"
+
+msgctxt "#21463"
+msgid "Bottom of screen"
+msgstr "Parte inferior do ecrã"
+
+msgctxt "#21465"
+msgid "Top of screen"
+msgstr "Parte superior do ecrã"
+
+msgctxt "#21484"
+msgid "Show support"
+msgstr "Mostrar suporte"
+
+msgctxt "#21485"
+msgid "Supported file extensions and media types"
+msgstr "Extensões de ficheiro e tipos de multimédia suportados"
+
+msgctxt "#21486"
+msgid "Episode {0:d}"
+msgstr "Episódio {0:d}"
+
+msgctxt "#21487"
+msgid "Episodes {0:d}-{1:d}"
+msgstr "Episódios {0:d}-{1:d}"
+
+msgctxt "#21488"
+msgid "Season {0:d} Episode {1:d}"
+msgstr "Temporada {0:d} Episódio {1:d}"
+
+msgctxt "#21489"
+msgid "Season {0:d} Episodes {1:d}-{2:d}"
+msgstr "Temporada {0:d} Episódios {1:d}-{2:d}"
+
+msgctxt "#21490"
+msgid "Specials"
+msgstr "Especiais"
+
+msgctxt "#22076"
+msgid "Default play action"
+msgstr "Ação de reprodução predefinida"
+
+msgctxt "#22077"
+msgid "Ask if resumable"
+msgstr "Perguntar se puder continuar"
+
+msgctxt "#24049"
+msgid "Add-on has been marked deprecated in repository."
+msgstr "O add-on foi marcado como obsoleto no repositório."
+
+msgctxt "#24069"
+msgid "Versions"
+msgstr "Versões"
+
+msgctxt "#24088"
+msgid "Failed to install repository"
+msgstr "Falha ao instalar o repositório"
+
+msgctxt "#24122"
+msgid "Install all updates"
+msgstr "Instalar todas as atualizações"
+
+msgctxt "#24135"
+msgid "To use this feature you must enable an add-on:"
+msgstr "Para usar esta funcionalidade tem de ativar um add-on:"
+
+msgctxt "#24137"
+msgid "Install auto updates only"
+msgstr "Instalar apenas atualizações automáticas"
+
+msgctxt "#24153"
+msgid "Enable to make the Siri remote match the normal Apple tvOS behavior"
+msgstr "Ative para que o comando Siri se comporte como o normal do Apple tvOS"
+
+msgctxt "#24154"
+msgid "Consider Siri remote in idle state after N seconds"
+msgstr "Considerar o comando Siri inativo após N segundos"
+
+msgctxt "#24155"
+msgid "Time to wait before considering the Siri remote in idle state"
+msgstr "Tempo de espera antes de considerar o comando Siri inativo"
+
+msgctxt "#24156"
+msgid "30 Seconds"
+msgstr "30 segundos"
+
+msgctxt "#24157"
+msgid "60 Seconds"
+msgstr "60 segundos"
+
+msgctxt "#24158"
+msgid "90 Seconds"
+msgstr "90 segundos"
+
+msgctxt "#24159"
+msgid "120 Seconds"
+msgstr "120 segundos"
+
+msgctxt "#24160"
+msgid "Ignore first tap/swipe/pan of the Siri remote after a period of inactivity"
+msgstr "Ignorar o primeiro toque/deslize/arrasto do comando Siri após um período de inatividade"
+
+msgctxt "#24161"
+msgid "This prevents you from accidental tap/swipe/pan action when you grab the remote in your hand"
+msgstr "Isto evita ações acidentais de toque/deslize/arrasto quando pega no comando"
+
+msgctxt "#24162"
+msgid "Use Kodi virtual keyboard"
+msgstr "Utilizar o teclado virtual do Kodi"
+
+msgctxt "#24163"
+msgid "The higher the value, the more sensitive the pan gesture"
+msgstr "Quanto maior o valor, mais sensível é o gesto de arrastar"
+
+msgctxt "#24164"
+msgid "Add-on \"{0:s}\" broken"
+msgstr "Add-on \"{0:s}\" danificado"
+
+msgctxt "#24165"
+msgid "Add-on marked as broken with following note:[CR][B][I]{0:s}[/I][/B][CR][CR]Do you want to enable?"
+msgstr "Add-on marcado como danificado com a seguinte nota:[CR][B][I]{0:s}[/I][/B][CR][CR]Pretende ativá-lo?"
+
+msgctxt "#24166"
+msgid "Add-on \"{0:s}\" deprecated"
+msgstr "Add-on \"{0:s}\" obsoleto"
+
+msgctxt "#24167"
+msgid "Add-on marked as deprecated with following note:[CR][B][I]{0:s}[/I][/B][CR][CR]Do you want to enable?"
+msgstr "Add-on marcado como obsoleto com a seguinte nota:[CR][B][I]{0:s}[/I][/B][CR][CR]Pretende ativá-lo?"
+
+msgctxt "#24168"
+msgid "Deprecated: {0:s}"
+msgstr "Obsoleto: {0:s}"
+
+msgctxt "#24170"
+msgid "Deprecated"
+msgstr "Obsoleto"
+
+msgctxt "#24180"
+msgid "Minimum: {0:s}{3:s}"
+msgstr "Mínima: {0:s}{3:s}"
+
+msgctxt "#24181"
+msgid "Minimum: {0:s} => Install: {2:s}{3:s}"
+msgstr "Mínima: {0:s} => Instalar: {2:s}{3:s}"
+
+msgctxt "#24182"
+msgid "Minimum: {0:s} / Installed: {1:s}{3:s}"
+msgstr "Mínima: {0:s} / Instalada: {1:s}{3:s}"
+
+msgctxt "#24183"
+msgid "Minimum: {0:s} / Installed: {1:s} => Update to: {2:s}{3:s}"
+msgstr "Mínima: {0:s} / Instalada: {1:s} => Atualizar para: {2:s}{3:s}"
+
+msgctxt "#24184"
+msgid " (optional)"
+msgstr " (opcional)"
+
+msgctxt "#24185"
+msgid "Minimum: {0:s} / Not available{3:s}"
+msgstr "Mínima: {0:s} / Indisponível{3:s}"
+
+msgctxt "#24186"
+msgid "Connecting to database - please wait"
+msgstr "A ligar à base de dados - aguarde"
+
+msgctxt "#24187"
+msgid "Failed to initialise databases - exiting in {} seconds."
+msgstr "Falha ao inicializar as bases de dados - a sair dentro de {} segundos."
+
+msgctxt "#25016"
+msgid "No valid movie playlist has been found."
+msgstr "Não foi encontrada nenhuma lista de reprodução de filme válida."
+
+msgctxt "#25017"
+msgid "No valid episode playlist has been found."
+msgstr "Não foi encontrada nenhuma lista de reprodução de episódio válida."
+
+msgctxt "#25018"
+msgid "Automatic menu selection"
+msgstr "Seleção automática de menu"
+
+msgctxt "#25019"
+msgid "Kb/s"
+msgstr "Kb/s"
+
+msgctxt "#25020"
+msgid "Mb/s"
+msgstr "Mb/s"
+
+msgctxt "#25021"
+msgid "used by {0:s}"
+msgstr "usado por {0:s}"
+
+msgctxt "#25022"
+msgid "used by movie"
+msgstr "usado por filme"
+
+msgctxt "#25023"
+msgid "used by extra"
+msgstr "usado por extra"
+
+msgctxt "#29995"
+msgid "{0:s} (Disc {1:s})"
+msgstr "{0:s} (Disco {1:s})"
+
+msgctxt "#33104"
+msgid "You have previously enabled the web interface without setting up a password. The web server has been disabled until you either explicitly allow this or set up authentication. Please review your settings."
+msgstr "Ativou anteriormente a interface Web sem definir uma palavra-passe. O servidor web foi desativado até que o permita explicitamente ou configure a autenticação. Reveja as suas definições."
+
+msgctxt "#34008"
+msgid "When you need to enter some text, Kodi virtual keyboard will show up instead of the built-in tvOS keyboard"
+msgstr "Quando precisar de introduzir texto, o teclado virtual do Kodi será apresentado em vez do teclado integrado do tvOS"
+
+msgctxt "#34009"
+msgid "Siri remote pan gesture horizontal sensitivity"
+msgstr "Sensibilidade horizontal do gesto de arrastar do comando Siri"
+
+msgctxt "#34010"
+msgid "Siri remote pan gesture vertical sensitivity"
+msgstr "Sensibilidade vertical do gesto de arrastar do comando Siri"
+
+msgctxt "#34114"
+msgid "Include LFE when downmixing"
+msgstr "Incluir LFE na mistura para menos canais"
+
+msgctxt "#34115"
+msgid "If enabled, this setting will include lfe channel into the mixing when there is no dedicated LFE output channel available. This only makes sense for full range speakers."
+msgstr "Se ativado, esta definição inclui o canal LFE na mistura quando não existe um canal de saída LFE dedicado. Só faz sentido para colunas de gama completa."
+
+msgctxt "#34116"
+msgid "Off"
+msgstr "Desligado"
+
+msgctxt "#34117"
+msgid "50%"
+msgstr "50%"
+
+msgctxt "#34118"
+msgid "100%"
+msgstr "100%"
+
+msgctxt "#34220"
+msgid "HDR status"
+msgstr "Estado do HDR"
+
+msgctxt "#34224"
+msgid "Tone mapping method"
+msgstr "Método de mapeamento de tons"
+
+msgctxt "#35100"
+msgid "Enable controller support"
+msgstr "Ativar suporte para comandos de jogo"
+
+msgctxt "#35102"
+msgid "Disable controllers when this device is present"
+msgstr "Desativar comandos de jogo quando este dispositivo estiver presente"
+
+msgctxt "#35110"
+msgid "Ports"
+msgstr "Portas"
+
+msgctxt "#35111"
+msgid "Port Setup"
+msgstr "Configuração de portas"
+
+msgctxt "#35112"
+msgid "Port {0:s}"
+msgstr "Porta {0:s}"
+
+msgctxt "#35113"
+msgid "Select a Controller"
+msgstr "Selecione um comando de jogo"
+
+msgctxt "#35114"
+msgid "Failed to change controller"
+msgstr "Falha ao mudar o comando de jogo"
+
+msgctxt "#35172"
+msgid "Players"
+msgstr "Jogadores"
+
+msgctxt "#35173"
+msgid "No controllers connected"
+msgstr "Nenhum comando de jogo ligado"
+
+msgctxt "#35202"
+msgid "Run the game in step with the display when their rates are close, and resample its sound to match. This avoids repeated frames and lowers input lag."
+msgstr "Executa o jogo em sintonia com o ecrã quando as respetivas taxas são próximas e reamostra o som para coincidir. Isto evita fotogramas repetidos e reduz a latência de entrada."
+
+msgctxt "#35203"
+msgid "Enable rewind (if supported)"
+msgstr "Ativar recuo (se suportado)"
+
+msgctxt "#35217"
+msgid "The savestate can only be loaded with \"{0:s}\". Erase savestate and continue?"
+msgstr "O estado guardado só pode ser carregado com \"{0:s}\". Apagar o estado guardado e continuar?"
+
+msgctxt "#35218"
+msgid "Erase savestate"
+msgstr "Apagar estado guardado"
+
+msgctxt "#35237"
+msgid "Square pixels"
+msgstr "Píxeis quadrados"
+
+msgctxt "#35238"
+msgid "Integer"
+msgstr "Inteiro"
+
+msgctxt "#35239"
+msgid "Integer (square pixels)"
+msgstr "Inteiro (píxeis quadrados)"
+
+msgctxt "#35240"
+msgid "The emulator \"{0:s}\" couldn't find {1:s}."
+msgstr "O emulador \"{0:s}\" não encontrou {1:s}."
+
+msgctxt "#35241"
+msgid "The emulator \"{0:s}\" couldn't find files it needs, such as BIOS files."
+msgstr "O emulador \"{0:s}\" não encontrou ficheiros de que precisa, como ficheiros BIOS."
+
+msgctxt "#35242"
+msgid "Maximum speed change"
+msgstr "Alteração máxima de velocidade"
+
+msgctxt "#35243"
+msgid "How far a game's own rate may be from the display's and still run in step with it. Its speed and sound change by up to this much."
+msgstr "Quanto a taxa própria de um jogo pode diferir da do ecrã e ainda assim ser executado em sintonia com ela. A velocidade e o som mudam até este valor."
+
+msgctxt "#35249"
+msgid "Save / Load"
+msgstr "Guardar / Carregar"
+
+msgctxt "#35253"
+msgid "Enable autosave (if supported)"
+msgstr "Ativar gravação automática (se suportado)"
+
+msgctxt "#35260"
+msgid "Select savestate"
+msgstr "Selecionar estado guardado"
+
+msgctxt "#35262"
+msgid "Enter your RetroAchievements account username"
+msgstr "Introduza o nome de utilizador da sua conta RetroAchievements"
+
+msgctxt "#35263"
+msgid "Enter your RetroAchievements account password"
+msgstr "Introduza a palavra-passe da sua conta RetroAchievements"
+
+msgctxt "#35264"
+msgid "RetroAchievements"
+msgstr "RetroAchievements"
+
+msgctxt "#35265"
+msgid "Incorrect User/Password!"
+msgstr "Utilizador/palavra-passe incorretos!"
+
+msgctxt "#35266"
+msgid "Failed to contact server"
+msgstr "Falha ao contactar o servidor"
+
+msgctxt "#35267"
+msgid "Invalid response from server"
+msgstr "Resposta inválida do servidor"
+
+msgctxt "#35268"
+msgid "Logged in"
+msgstr "Sessão iniciada"
+
+msgctxt "#35269"
+msgid "Toggle this setting to log in or out of RetroAchievements."
+msgstr "Alterne esta definição para iniciar ou terminar a sessão no RetroAchievements."
+
+msgctxt "#35270"
+msgid "Your account is not verified. Please check your email to complete your sign up."
+msgstr "A sua conta não está verificada. Verifique o seu e-mail para concluir o registo."
+
+msgctxt "#35272"
+msgid "Disc menu"
+msgstr "Menu de discos"
+
+msgctxt "#35273"
+msgid "Disc selection"
+msgstr "Seleção de disco"
+
+msgctxt "#35274"
+msgid "No disc"
+msgstr "Nenhum disco"
+
+msgctxt "#35275"
+msgid "Eject"
+msgstr "Ejetar"
+
+msgctxt "#35276"
+msgid "Insert"
+msgstr "Inserir"
+
+msgctxt "#35277"
+msgid "Resume game"
+msgstr "Retomar jogo"
+
+msgctxt "#35278"
+msgid "The disc can't be ejected right now."
+msgstr "Não é possível ejetar o disco neste momento."
+
+msgctxt "#35279"
+msgid "The disc can't be inserted right now."
+msgstr "Não é possível inserir o disco neste momento."
+
+msgctxt "#35280"
+msgid "Select disc"
+msgstr "Selecionar disco"
+
+msgctxt "#35281"
+msgid "Achievement Unlocked"
+msgstr "Conquista desbloqueada"
+
+msgctxt "#35282"
+msgid "Game mastered"
+msgstr "Jogo dominado"
+
+msgctxt "#35283"
+msgid "Game completed"
+msgstr "Jogo concluído"
+
+msgctxt "#35284"
+msgid "{0:d} of {1:d} achievements unlocked"
+msgstr "{0:d} de {1:d} conquistas desbloqueadas"
+
+msgctxt "#35285"
+msgid "Log in to RetroAchievements in Settings to use this feature."
+msgstr "Inicie sessão no RetroAchievements nas Definições para utilizar esta funcionalidade."
+
+msgctxt "#35286"
+msgid "This game doesn't support RetroAchievements"
+msgstr "Este jogo não é compatível com o RetroAchievements"
+
+msgctxt "#35287"
+msgid "Achievements"
+msgstr "Conquistas"
+
+msgctxt "#35288"
+msgid "{0:d}% complete"
+msgstr "{0:d}% concluído"
+
+msgctxt "#35289"
+msgid "Unlocked {0:s}"
+msgstr "Desbloqueada {0:s}"
+
+msgctxt "#35290"
+msgid "Common"
+msgstr "Comum"
+
+msgctxt "#35291"
+msgid "Uncommon"
+msgstr "Pouco comum"
+
+msgctxt "#35292"
+msgid "Rare"
+msgstr "Rara"
+
+msgctxt "#35293"
+msgid "Ultra rare"
+msgstr "Ultra rara"
+
+msgctxt "#35294"
+msgid "{0:d} pts"
+msgstr "{0:d} pts"
+
+msgctxt "#35295"
+msgid "Logged in as {0:s}"
+msgstr "Sessão iniciada como {0:s}"
+
+msgctxt "#35296"
+msgid "Unlocks will be submitted when the connection returns."
+msgstr "Os desbloqueios serão enviados quando a ligação regressar."
+
+msgctxt "#35297"
+msgid "Pending unlocks have been submitted."
+msgstr "Os desbloqueios pendentes foram enviados."
+
+msgctxt "#35298"
+msgid "This savestate is compressed and can't be loaded by this version of Kodi."
+msgstr "Este estado guardado está comprimido e não pode ser carregado por esta versão do Kodi."
+
+msgctxt "#35299"
+msgid "Still looking this game up..."
+msgstr "Ainda a procurar este jogo..."
+
+msgctxt "#35300"
+msgid "Kodi couldn't initialize {0:s} rendering for this game. This display supports {1:s}."
+msgstr "O Kodi não conseguiu inicializar a renderização {0:s} para este jogo. Este ecrã suporta {1:s}."
+
+msgctxt "#35301"
+msgid "Kodi couldn't initialize {0:s} rendering for this game on this display."
+msgstr "O Kodi não conseguiu inicializar a renderização {0:s} para este jogo neste ecrã."
+
+msgctxt "#35302"
+msgid "Earn achievements worth double points. Rewind, loading save states, slow motion and cheats are unavailable while this is on, and turning it on restarts the game."
+msgstr "Ganhe conquistas que valem o dobro dos pontos. Enquanto estiver ativado, o recuo, o carregamento de estados guardados, a câmara lenta e os truques não estão disponíveis, e ativá-lo reinicia o jogo."
+
+msgctxt "#35303"
+msgid "Encore mode"
+msgstr "Modo de repetição"
+
+msgctxt "#35304"
+msgid "Allow achievements you have already earned to be triggered again."
+msgstr "Permite que as conquistas que já obteve sejam acionadas novamente."
+
+msgctxt "#35305"
+msgid "{0:s} is not available"
+msgstr "{0:s} não está disponível"
+
+msgctxt "#35306"
+msgid "Hardcore mode turned off. Achievements will be earned in casual mode."
+msgstr "Modo hardcore desativado. As conquistas serão obtidas em modo casual."
+
+msgctxt "#35307"
+msgid "Subset completed"
+msgstr "Subconjunto concluído"
+
+msgctxt "#35308"
+msgid "Loading save states"
+msgstr "Carregamento de estados guardados"
+
+msgctxt "#35309"
+msgid "Rewind"
+msgstr "Recuo"
+
+msgctxt "#35310"
+msgid "Manual"
+msgstr "Manual"
+
+msgctxt "#35320"
+msgid "Cheats"
+msgstr "Truques"
+
+msgctxt "#35321"
+msgid "Cheats folder"
+msgstr "Pasta de truques"
+
+msgctxt "#35322"
+msgid "Set a custom folder containing libretro cheats, or install cheats in the Add-on Manager."
+msgstr "Defina uma pasta personalizada com truques libretro ou instale truques no Gestor de add-ons."
+
+msgctxt "#35323"
+msgid "No cheats found for this game"
+msgstr "Não foram encontrados truques para este jogo"
+
+msgctxt "#35324"
+msgid "Cheat pack..."
+msgstr "Pacote de truques..."
+
+msgctxt "#35325"
+msgid "Multiple cheat packs match this game. Choose one to load its cheats."
+msgstr "Vários pacotes de truques correspondem a este jogo. Escolha um para carregar os seus truques."
+
+msgctxt "#35326"
+msgid "1 cheat enabled"
+msgstr "1 truque ativado"
+
+msgctxt "#35327"
+msgid "{0:d} cheats enabled"
+msgstr "{0:d} truques ativados"
+
+msgctxt "#35328"
+msgid "0 cheats available"
+msgstr "0 truques disponíveis"
+
+msgctxt "#35331"
+msgid "Leaderboards"
+msgstr "Classificações"
+
+msgctxt "#35332"
+msgid "Leaderboards are read-only until this emulator is approved for hardcore mode"
+msgstr "As classificações são só de leitura até este emulador ser aprovado para o modo hardcore"
+
+msgctxt "#35333"
+msgid "Sign in to RetroAchievements to see leaderboards"
+msgstr "Inicie sessão no RetroAchievements para ver as classificações"
+
+msgctxt "#35334"
+msgid "This game has no leaderboards"
+msgstr "Este jogo não tem classificações"
+
+msgctxt "#35335"
+msgid "Fastest time"
+msgstr "Tempo mais rápido"
+
+msgctxt "#35336"
+msgid "Longest time"
+msgstr "Tempo mais longo"
+
+msgctxt "#35337"
+msgid "Lowest score"
+msgstr "Pontuação mais baixa"
+
+msgctxt "#35338"
+msgid "Highest score"
+msgstr "Pontuação mais alta"
+
+msgctxt "#35339"
+msgid "{0:d} entries"
+msgstr "{0:d} participações"
+
+msgctxt "#35340"
+msgid "Your rank: {0:d}"
+msgstr "A sua posição: {0:d}"
+
+msgctxt "#35341"
+msgid "Not ranked"
+msgstr "Sem classificação"
+
+msgctxt "#35342"
+msgid "Loading standings..."
+msgstr "A carregar posições..."
+
+msgctxt "#35343"
+msgid "The standings could not be loaded"
+msgstr "Não foi possível carregar as posições"
+
+msgctxt "#35344"
+msgid "Rank"
+msgstr "Posição"
+
+msgctxt "#35345"
+msgid "Score"
+msgstr "Pontuação"
+
+msgctxt "#35346"
+msgid "Yesterday"
+msgstr "Ontem"
+
+msgctxt "#35347"
+msgid "{0:d} days ago"
+msgstr "há {0:d} dias"
+
+msgctxt "#35348"
+msgid "{0:d} months ago"
+msgstr "há {0:d} meses"
+
+msgctxt "#35349"
+msgid "{0:d} years ago"
+msgstr "há {0:d} anos"
+
+msgctxt "#35350"
+msgid "Your best"
+msgstr "A sua melhor"
+
+msgctxt "#35352"
+msgid "Last month"
+msgstr "Mês passado"
+
+msgctxt "#35353"
+msgid "Last year"
+msgstr "Ano passado"
+
+msgctxt "#35354"
+msgid "Leaderboard attempt started"
+msgstr "Tentativa de classificação iniciada"
+
+msgctxt "#35355"
+msgid "Leaderboard attempt failed"
+msgstr "Tentativa de classificação falhada"
+
+msgctxt "#35356"
+msgid "Leaderboard attempt submitted"
+msgstr "Tentativa de classificação enviada"
+
+msgctxt "#35357"
+msgid "Your rank: {0:d} of {1:d}"
+msgstr "A sua posição: {0:d} de {1:d}"
+
+msgctxt "#35358"
+msgid "Your best is still {0:s}"
+msgstr "A sua melhor continua a ser {0:s}"
+
+msgctxt "#35364"
+msgid "Challenge indicator"
+msgstr "Indicador de desafio"
+
+msgctxt "#35365"
+msgid "Indicator"
+msgstr "Indicador"
+
+msgctxt "#35366"
+msgid "Show a challenge indicator in the corner of the screen while an achievement attempt is active."
+msgstr "Mostra um indicador de desafio no canto do ecrã enquanto uma tentativa de conquista está ativa."
+
+msgctxt "#35367"
+msgid "Scan to create a free RetroAchievements account"
+msgstr "Leia o código para criar uma conta RetroAchievements gratuita"
+
+msgctxt "#35368"
+msgid "Earn achievements, track your progress and compare with other players."
+msgstr "Ganhe conquistas, acompanhe o seu progresso e compare-se com outros jogadores."
+
+msgctxt "#35369"
+msgid "Nobody has submitted an entry to this leaderboard yet"
+msgstr "Ninguém enviou ainda uma participação para esta classificação"
+
+msgctxt "#35370"
+msgid "The leaderboards could not be loaded"
+msgstr "Não foi possível carregar as classificações"
+
+msgctxt "#35371"
+msgid "Create a free account"
+msgstr "Criar uma conta gratuita"
+
+msgctxt "#35372"
+msgid "{0} entry"
+msgstr "{0} participação"
+
+msgctxt "#35373"
+msgid "{0} entries"
+msgstr "{0} participações"
+
+msgctxt "#35374"
+msgid "Your entry"
+msgstr "A sua participação"
+
+msgctxt "#35375"
+msgid "Submitted"
+msgstr "Enviada"
+
+msgctxt "#35376"
+msgid "Not submitted"
+msgstr "Não enviada"
+
+msgctxt "#35377"
+msgid "You:"
+msgstr "Você:"
+
+msgctxt "#35510"
+msgid "Default emulator"
+msgstr "Emulador predefinido"
+
+msgctxt "#35511"
+msgid "Current"
+msgstr "Atual"
+
+msgctxt "#35700"
+msgid "Hardcore mode"
+msgstr "Modo hardcore"
+
+msgctxt "#35701"
+msgid "Slow motion"
+msgstr "Câmara lenta"
+
+msgctxt "#35702"
+msgid "Starting a hardcore session restarts the game. Any unsaved progress will be lost."
+msgstr "Iniciar uma sessão hardcore reinicia o jogo. Todo o progresso não guardado será perdido."
+
+msgctxt "#35703"
+msgid "Hardcore mode: {0:d} of {1:d} achievements unlocked"
+msgstr "Modo hardcore: {0:d} de {1:d} conquistas desbloqueadas"
+
+msgctxt "#35710"
+msgid "Missable"
+msgstr "Perdível"
+
+msgctxt "#35711"
+msgid "Achievement set"
+msgstr "Conjunto de conquistas"
+
+msgctxt "#35712"
+msgid "Beaten"
+msgstr "Superado"
+
+msgctxt "#35713"
+msgid "{0:d} of {1:d} to beat"
+msgstr "{0:d} de {1:d} para superar"
+
+msgctxt "#35714"
+msgid "Turned off"
+msgstr "Desativado"
+
+msgctxt "#35715"
+msgid "Main Set"
+msgstr "Conjunto principal"
+
+msgctxt "#35718"
+msgid "Attempt active"
+msgstr "Tentativa ativa"
+
+msgctxt "#35719"
+msgid "Applies the next time you load the game."
+msgstr "Aplica-se na próxima vez que carregar o jogo."
+
+msgctxt "#36013"
+msgid "CEC client device mode"
+msgstr "Modo de dispositivo cliente CEC"
+
+msgctxt "#36051"
+msgid "Recording Device"
+msgstr "Dispositivo de gravação"
+
+msgctxt "#36052"
+msgid "Playback Device"
+msgstr "Dispositivo de reprodução"
+
+msgctxt "#36053"
+msgid "Tuner Device"
+msgstr "Dispositivo sintonizador"
+
+msgctxt "#36054"
+msgid "Remote button double press timeout (ms) (0 = off)"
+msgstr "Tempo limite de duplo toque no botão do comando (ms) (0 = desligado)"
+
+msgctxt "#36055"
+msgid "Always"
+msgstr "Sempre"
+
+msgctxt "#36056"
+msgid "Unless media is playing"
+msgstr "Exceto durante a reprodução"
+
+msgctxt "#36057"
+msgid "Send volume commands over CEC"
+msgstr "Enviar comandos de volume por CEC"
+
+msgctxt "#36058"
+msgid "Automatic"
+msgstr "Automático"
+
+msgctxt "#36096"
+msgid "Use system HDR/SDR brightness balance"
+msgstr "Usar o equilíbrio de brilho HDR/SDR do sistema"
+
+msgctxt "#36097"
+msgid "GUI peak luminance in HDR PQ mode"
+msgstr "Luminância máxima da interface em modo HDR PQ"
+
+msgctxt "#36098"
+msgid "Use 10 bit for SDR"
+msgstr "Usar 10 bits para SDR"
+
+msgctxt "#36172"
+msgid "Enable PRIME decoding of video files"
+msgstr "Ativar descodificação PRIME de ficheiros de vídeo"
+
+msgctxt "#36177"
+msgid "Toggle between [Choose], [Play] (default), [Show information] and [Queue item].[CR][Choose] will open a context menu to select an item, e.g. show information.[CR][Play] will play videos as defined by the setting 'Default play action'.[CR][Show information] will open the video's information dialog.[CR][Queue item] will append the video to the video playlist."
+msgstr "Alterna entre [Escolher], [Reproduzir] (predefinição), [Mostrar informação] e [Colocar item na fila].[CR][Escolher] abre um menu de contexto para selecionar um item, p. ex. mostrar informação.[CR][Reproduzir] reproduz os vídeos conforme a definição 'Ação de reprodução predefinida'.[CR][Mostrar informação] abre a janela de informação do vídeo.[CR][Colocar item na fila] acrescenta o vídeo à lista de reprodução de vídeo."
+
+msgctxt "#36185"
+msgid "Set the font type to be used for subtitles."
+msgstr "Define o tipo de letra a usar nas legendas."
+
+msgctxt "#36190"
+msgid "Override subtitles fonts in subtitle formats such as ASS / SSA."
+msgstr "Substitui os tipos de letra das legendas em formatos como ASS / SSA."
+
+msgctxt "#36192"
+msgid "Location of subtitles on the screen. [Bottom of video] / [Top of video] When possible the subtitles will be positioned within the video area (depends on video encoding). Please note that some forced positions in the subtitles cannot be changed."
+msgstr "Localização das legendas no ecrã. [Na base do video] / [No topo do vídeo] Sempre que possível, as legendas serão posicionadas dentro da área do vídeo (depende da codificação do vídeo). Note que algumas posições forçadas nas legendas não podem ser alteradas."
+
+msgctxt "#36204"
+msgid "Toggle between [Ask if resumable] (default), [Resume] and [Play from beginning].[CR][Ask if resumable] will ask whether to play from beginning or to resume (if a resume point is present).[CR][Resume] will automatically resume playback from the last position that you were viewing them. If no resume point is set, playback will automatically start from the beginning.[CR][Play from beginning] will automatically start playback from beginning, ignoring any existing resume positions."
+msgstr "Alterna entre [Perguntar se puder continuar] (predefinição), [Continuar] e [Reproduzir do início].[CR][Perguntar se puder continuar] pergunta se pretende reproduzir do início ou continuar (se existir um ponto de continuação).[CR][Continuar] continua automaticamente a reprodução a partir da última posição em que estava a ver. Se não houver ponto de continuação, a reprodução começa automaticamente do início.[CR][Reproduzir do início] inicia automaticamente a reprodução do início, ignorando quaisquer posições de continuação existentes."
+
+msgctxt "#36205"
+msgid "Sort the channels by channel number from the backend, but use local numbering for channels."
+msgstr "Ordena os canais pelo número de canal da infraestrutura, mas usa numeração local para os canais."
+
+msgctxt "#36206"
+msgid "Use the channel numbering from the backend."
+msgstr "Usa a numeração de canais da infraestrutura."
+
+msgctxt "#36209"
+msgid "Clear the databases for PVR data like channels, groups, reminders and guide. Please note that not all data can be restored from the backend afterwards."
+msgstr "Limpa as bases de dados de dados PVR, como canais, grupos, lembretes e guia. Note que nem todos os dados poderão ser restaurados a partir da infraestrutura depois."
+
+msgctxt "#36211"
+msgid "This category contains the settings for PVR channels and channel groups."
+msgstr "Esta categoria contém as definições dos canais PVR e dos grupos de canais."
+
+msgctxt "#36227"
+msgid "Switch to full screen display when starting playback of channels."
+msgstr "Mudar para ecrã completo ao iniciar a reprodução de canais."
+
+msgctxt "#36230"
+msgid "Set the subtitle background opacity."
+msgstr "Define a opacidade do fundo das legendas."
+
+msgctxt "#36233"
+msgid "This category contains settings for recordings."
+msgstr "Esta categoria contém as definições das gravações."
+
+msgctxt "#36252"
+msgid "This option will bring you to any specific settings for your PVR backend, if supported by the PVR add-on and backend."
+msgstr "Esta opção leva-o às definições específicas da sua infraestrutura PVR, se suportadas pelo add-on PVR e pela infraestrutura."
+
+msgctxt "#36268"
+msgid "Preamplification level to use for files with encoded ReplayGain information."
+msgstr "Nível de pré-amplificação a usar para ficheiros com informação de ReplayGain codificada."
+
+msgctxt "#36269"
+msgid "Preamplification level to use for files without encoded ReplayGain information."
+msgstr "Nível de pré-amplificação a usar para ficheiros sem informação de ReplayGain codificada."
+
+msgctxt "#36274"
+msgid "When browsing music files in file view read the tags of those not in the music library as you go. This can make large directories slow to display, especially over a network."
+msgstr "Ao navegar em ficheiros de música na vista de ficheiros, lê as etiquetas dos que não estão na coleção de músicas à medida que avança. Isto pode tornar lenta a apresentação de pastas grandes, sobretudo em rede."
+
+msgctxt "#36295"
+msgid "Set the subtitle opacity."
+msgstr "Define a opacidade das legendas."
+
+msgctxt "#36296"
+msgid "This category contains settings for reminders."
+msgstr "Esta categoria contém as definições dos lembretes."
+
+msgctxt "#36297"
+msgid "Choose a time in seconds after which PVR reminder popups will be automatically closed."
+msgstr "Escolha um tempo em segundos após o qual as janelas de lembrete PVR são fechadas automaticamente."
+
+msgctxt "#36298"
+msgid "If enabled, a recording for the programme to remind will be scheduled when auto-closing the reminder popup, if supported by the PVR add-on and backend."
+msgstr "Se ativado, será agendada uma gravação do programa a lembrar ao fechar automaticamente a janela do lembrete, se suportado pelo add-on PVR e pela infraestrutura."
+
+msgctxt "#36299"
+msgid "Allow the HDR mode of the display to be changed to best match the media. When disabled, Kodi applies tonemapping if needed (and if supported on your hardware) to adapt the media to the current HDR mode of the display."
+msgstr "Permite alterar o modo HDR do ecrã para o ajustar melhor ao conteúdo. Quando desativado, o Kodi aplica mapeamento de tons, se necessário (e se o hardware o suportar), para adaptar o conteúdo ao modo HDR atual do ecrã."
+
+msgctxt "#36300"
+msgid "Select the folder where movie set information (images) are saved locally."
+msgstr "Selecione a pasta onde a informação (imagens) dos conjuntos de filmes é guardada localmente."
+
+msgctxt "#36301"
+msgid "No 'Movie set information folder' is configured to store movie set images so they will not be exported. Do you want to proceed?"
+msgstr "Não está configurada nenhuma 'Pasta de informação do conjunto de filmes' para guardar as imagens dos conjuntos, pelo que não serão exportadas. Pretende continuar?"
+
+msgctxt "#36306"
+msgid "If not using backend channel numbers then start all groups channel numbers from 1."
+msgstr "Se não usar os números de canal da infraestrutura, a numeração dos canais de todos os grupos começa em 1."
+
+msgctxt "#36308"
+msgid "When enabled, shows all performers in the artist list for music videos, not just the main artist"
+msgstr "Se ativado, mostra todos os intérpretes na lista de artistas dos vídeos de música, e não apenas o artista principal"
+
+msgctxt "#36328"
+msgid "Enable remote users to control this application through the built-in web server. Never expose the web server port to the Internet."
+msgstr "Permite que utilizadores remotos controlem esta aplicação através do servidor web integrado. Nunca exponha a porta do servidor web à Internet."
+
+msgctxt "#36330"
+msgid "Define the web server username. Must be set when authentication is enabled."
+msgstr "Define o nome de utilizador do servidor web. Tem de ser definido quando a autenticação está ativada."
+
+msgctxt "#36331"
+msgid "Define the web server password. Must be set when authentication is enabled."
+msgstr "Define a palavra-passe do servidor web. Tem de ser definida quando a autenticação está ativada."
+
+msgctxt "#36334"
+msgid "Allow programs on this device to control this application via the JSON-RPC over WebSocket, JSON-RPC over TCP, or EventServer protocol, without authentication."
+msgstr "Permite que programas neste dispositivo controlem esta aplicação através de JSON-RPC sobre WebSocket, JSON-RPC sobre TCP ou do protocolo EventServer, sem autenticação."
+
+msgctxt "#36338"
+msgid "Allow programs on the network to control this application via the JSON-RPC over WebSocket, JSON-RPC over TCP, or EventServer protocol, without authentication. It allows anyone with access to the network to completely control this application and, therefore, this device. Never expose these interfaces to the Internet."
+msgstr "Permite que programas na rede controlem esta aplicação através de JSON-RPC sobre WebSocket, JSON-RPC sobre TCP ou do protocolo EventServer, sem autenticação. Permite que qualquer pessoa com acesso à rede controle totalmente esta aplicação e, portanto, este dispositivo. Nunca exponha estas interfaces à Internet."
+
+msgctxt "#36356"
+msgid "This category contains the settings for how the NFS client is handled."
+msgstr "Esta categoria contém as definições de como o cliente NFS é tratado."
+
+msgctxt "#36358"
+msgid "Allow using channel numbering from multiple backends. Note that the All channels group can contain multiple of the same channel number if using this option. This means that jump to channel number may not work correctly for the All channels group."
+msgstr "Permite usar a numeração de canais de várias infraestruturas. Note que o grupo Todos os canais pode conter vários canais com o mesmo número se usar esta opção. Isto significa que saltar para um número de canal pode não funcionar corretamente no grupo Todos os canais."
+
+msgctxt "#36378"
+msgid "Use a game controller to control the interface."
+msgstr "Utilize um comando de jogo para controlar a interface."
+
+msgctxt "#36416"
+msgid "Restarts playback of the last played file when woken up."
+msgstr "Reinicia a reprodução do último ficheiro reproduzido ao reativar."
+
+msgctxt "#36418"
+msgid "Reduces audio processing latency. Improves playback start, unpause and seek (the audio returns sooner).\nYou can disable this setting if you experience audio issues."
+msgstr "Reduz a latência do processamento de áudio. Melhora o início da reprodução, ao retomar e ao procurar (o áudio regressa mais cedo).\nPode desativar esta definição se tiver problemas de áudio."
+
+msgctxt "#36422"
+msgid "Update official add-ons from"
+msgstr "Atualizar add-ons oficiais a partir de"
+
+msgctxt "#36423"
+msgid "By default, add-ons from official repositories will be prevented from being auto-updated from private repositories. For cases such as updating from an add-ons beta repository this option can be switched to [Any repositories] (bear in mind this is a less secure option and enabling it could cause incompatibility and crashes)."
+msgstr "Por predefinição, os add-ons de repositórios oficiais não serão atualizados automaticamente a partir de repositórios privados. Em casos como atualizar a partir de um repositório beta de add-ons, esta opção pode ser alterada para [Qualquer repositório] (tenha em conta que é uma opção menos segura e que ativá-la pode causar incompatibilidades e falhas)."
+
+msgctxt "#36429"
+msgid "Select this if the audio out connection only supports multichannel audio as Dolby Digital 5.1 (AC-3), such as a S/PDIF connection. When E-AC3 passthrough is also enabled, Dolby Digital Plus (E-AC3) is used for higher quality. If your system supports PCM multichannel audio via HDMI, leave this disabled."
+msgstr "Selecione esta opção se a ligação de saída de áudio só suportar áudio multicanal como Dolby Digital 5.1 (AC-3), como uma ligação S/PDIF. Quando a passagem direta de E-AC3 também está ativada, é usado Dolby Digital Plus (E-AC3) para maior qualidade. Se o seu sistema suportar áudio PCM multicanal via HDMI, deixe esta opção desativada."
+
+msgctxt "#36434"
+msgid "If enabled, switch to the channel with the programme to remind when auto-closing the reminder popup."
+msgstr "Se ativado, muda para o canal do programa a lembrar ao fechar automaticamente a janela do lembrete."
+
+msgctxt "#36435"
+msgid "Sort channel groups by the order supplied by the backend(s). If enabled, groups cannot be reordered in the Group manager"
+msgstr "Ordena os grupos de canais pela ordem fornecida pela(s) infraestrutura(s). Se ativado, os grupos não podem ser reordenados no Gestor de grupos"
+
+msgctxt "#36436"
+msgid "Select hardware keyboard layout."
+msgstr "Selecione a disposição do teclado de hardware."
+
+msgctxt "#36437"
+msgid "Official repositories only (default)"
+msgstr "Apenas repositórios oficiais (predefinição)"
+
+msgctxt "#36438"
+msgid "Any repositories"
+msgstr "Qualquer repositório"
+
+msgctxt "#36439"
+msgid "Enable automatic playback of the next programme when playing past programmes (catchup) or for Video On Demand (VOD) channels. Please note that catchup and VOD only work if supported by the channel provider."
+msgstr "Ativa a reprodução automática do programa seguinte ao reproduzir programas passados (catchup) ou em canais de Vídeo a Pedido (VOD). Note que o catchup e o VOD só funcionam se forem suportados pelo fornecedor do canal."
+
+msgctxt "#36440"
+msgid "Action to take when a video disc is inserted."
+msgstr "Ação a executar quando é inserido um disco de vídeo."
+
+msgctxt "#36441"
+msgid "Action to take when an audio CD is inserted."
+msgstr "Ação a executar quando é inserido um CD de áudio."
+
+msgctxt "#36443"
+msgid "Whitelisted modes give the user the control to choose which display modes are allowed or not allowed to be used"
+msgstr "Os modos da lista branca dão ao utilizador o controlo sobre quais os modos de ecrã que podem ou não ser usados"
+
+msgctxt "#36444"
+msgid "Select this option to allow using 3:2 pulldown refresh rates (playing 23.976 FPS video on a 59.94 Hz monitor or playing 24 FPS video on a 60 Hz monitor). You may want to use this option if your monitor doesn't have a 23.976 Hz or 24 Hz mode."
+msgstr "Selecione esta opção para permitir taxas de atualização 3:2 pulldown (reproduzir vídeo de 23,976 FPS num monitor de 59,94 Hz ou vídeo de 24 FPS num monitor de 60 Hz). Pode querer usar esta opção se o monitor não tiver um modo de 23,976 Hz ou 24 Hz."
+
+msgctxt "#36445"
+msgid "Select this option to allow using double refresh rates (playing 29.97 FPS video on a 59.94 Hz monitor or playing 30 FPS video on a 60 Hz monitor). You may want to use this option if your monitor doesn't have a 29.97 Hz or 30 Hz mode."
+msgstr "Selecione esta opção para permitir taxas de atualização duplas (reproduzir vídeo de 29,97 FPS num monitor de 59,94 Hz ou vídeo de 30 FPS num monitor de 60 Hz). Pode querer usar esta opção se o monitor não tiver um modo de 29,97 Hz ou 30 Hz."
+
+msgctxt "#36446"
+msgid "Sorted"
+msgstr "Ordenado"
+
+msgctxt "#36447"
+msgid "Video file stream display order"
+msgstr "Ordem dos fluxos de vídeo"
+
+msgctxt "#36448"
+msgid "Video files only: display order in the stream selection dialogs. [Media] stream order in the media, [Sorted] sorted using the stream attributes[CR]"
+msgstr "Apenas ficheiros de vídeo: ordem de apresentação nas janelas de seleção de fluxo. [Multimédia] ordem dos fluxos no conteúdo, [Ordenado] ordenados pelos atributos do fluxo[CR]"
+
+msgctxt "#36547"
+msgid "Sets the peak luminance level for GUI elements while the display is in HDR PQ mode. This affects all OSD, subtitles and graphics that are SDR in origin."
+msgstr "Define o nível de luminância máxima dos elementos da interface quando o ecrã está em modo HDR PQ. Afeta todo o OSD, legendas e gráficos que são de origem SDR."
+
+msgctxt "#36557"
+msgid "ACES Filmic"
+msgstr "ACES Filmic"
+
+msgctxt "#36558"
+msgid "Hable"
+msgstr "Hable"
+
+msgctxt "#36578"
+msgid "Improves video quality by using 10-bit video surfaces for Standard Dynamic Range (SDR) video.[CR][Auto detect] Enables 10 bit for SDR only if the connected display supports HDR.[CR][Always] Enables 10 bit for SDR even if the connected display doesn't support HDR.[CR][Never] Do not use 10 bit for SDR.[CR]HDR passthrough mode always uses 10-bit regardless of this setting."
+msgstr "Melhora a qualidade de vídeo usando superfícies de vídeo de 10 bits para vídeo de gama dinâmica padrão (SDR).[CR][Deteção automática] Ativa 10 bits para SDR apenas se o ecrã ligado suportar HDR.[CR][Sempre] Ativa 10 bits para SDR mesmo que o ecrã ligado não suporte HDR.[CR][Nunca] Não usa 10 bits para SDR.[CR]O modo de passagem direta HDR usa sempre 10 bits, independentemente desta definição."
+
+msgctxt "#36599"
+msgid "Video dithering output precision in bits. Auto enables dithering only when beneficial (limited- / full-range mismatch, bit depth reduction, downscaling, or HDR tone mapping) and uses 8- or 10-bit depth based on what the display supports. Lower settings are available for testing purposes only."
+msgstr "Precisão de saída do dithering de vídeo em bits. Auto ativa o dithering apenas quando benéfico (diferença entre gama limitada e completa, redução da profundidade de bits, redução de escala ou mapeamento de tons HDR) e usa 8 ou 10 bits conforme o que o ecrã suporta. As definições mais baixas só estão disponíveis para testes."
+
+msgctxt "#36629"
+msgid "Set the minimum SMB protocol version to negotiate when making connections. Forcing SMBv2 may be required to prevent SMBv1 use on some systems. Only SMBv2.1 and SMBv3 support Large MTU (chunk size > 64 KB)."
+msgstr "Define a versão mínima do protocolo SMB a negociar ao estabelecer ligações. Pode ser necessário forçar SMBv2 para impedir o uso de SMBv1 em alguns sistemas. Apenas SMBv2.1 e SMBv3 suportam MTU grande (tamanho de bloco > 64 KB)."
+
+msgctxt "#36632"
+msgid "Anyone who has access to the web interface will be able to completely control this application and, therefore, this device, so it should never be exposed on the Internet. A password should be set below. Proceed?"
+msgstr "Qualquer pessoa com acesso à interface web poderá controlar totalmente esta aplicação e, portanto, este dispositivo, pelo que nunca deve ser exposta à Internet. Deve definir uma palavra-passe abaixo. Continuar?"
+
+msgctxt "#36633"
+msgid "These services offer neither authentication nor encryption. Anyone who can connect to them will be able to completely control this application and, therefore, this device, so they should never be exposed to the Internet. Proceed?"
+msgstr "Estes serviços não oferecem autenticação nem encriptação. Qualquer pessoa que se consiga ligar a eles poderá controlar totalmente esta aplicação e, portanto, este dispositivo, pelo que nunca devem ser expostos à Internet. Continuar?"
+
+msgctxt "#36634"
+msgid "Anyone who has access to the web interface will be able to completely control this application and, therefore, this device, so it should be secured by a password. Are you sure you want to disable authentication?"
+msgstr "Qualquer pessoa com acesso à interface web poderá controlar totalmente esta aplicação e, portanto, este dispositivo, pelo que deve ser protegida com uma palavra-passe. Tem a certeza de que pretende desativar a autenticação?"
+
+msgctxt "#36635"
+msgid "If web server authentication is enabled, a password must be entered as well."
+msgstr "Se a autenticação do servidor web estiver ativada, também tem de ser introduzida uma palavra-passe."
+
+msgctxt "#36636"
+msgid "You must first enter a password before web server authentication can be enabled."
+msgstr "Tem primeiro de introduzir uma palavra-passe antes de poder ativar a autenticação do servidor web."
+
+msgctxt "#36637"
+msgid "SMBv2 and Large MTU"
+msgstr "SMBv2 e MTU grande"
+
+msgctxt "#36638"
+msgid "Remove all orphaned add-ons"
+msgstr "Remover todos os add-ons órfãos"
+
+msgctxt "#36639"
+msgid "Remove all modules and support libraries that have been automatically installed and are in an orphaned state."
+msgstr "Remove todos os módulos e bibliotecas de suporte que foram instalados automaticamente e estão num estado órfão."
+
+msgctxt "#36640"
+msgid "Orphaned add-ons"
+msgstr "Add-ons órfãos"
+
+msgctxt "#36641"
+msgid "The following orphaned add-ons were removed from your system: {0:s}."
+msgstr "Os seguintes add-ons órfãos foram removidos do sistema: {0:s}."
+
+msgctxt "#36642"
+msgid "No orphaned add-ons to remove."
+msgstr "Não há add-ons órfãos para remover."
+
+msgctxt "#37033"
+msgid "This category contains the settings for subtitles"
+msgstr "Esta categoria contém as definições das legendas"
+
+msgctxt "#37047"
+msgid "WS-Discovery"
+msgstr "WS-Discovery"
+
+msgctxt "#37048"
+msgid "Enable WS-Discovery Service"
+msgstr "Ativar serviço WS-Discovery"
+
+msgctxt "#37049"
+msgid "Enable service to search for SMB services using the WS-Discovery protocol"
+msgstr "Ativa o serviço para procurar serviços SMB através do protocolo WS-Discovery"
+
+msgctxt "#37050"
+msgid "Verbose logging for the [B]WS-Discovery[/B] component"
+msgstr "Registo detalhado do componente [B]WS-Discovery[/B]"
+
+msgctxt "#37051"
+msgid "NFS Protocol Version"
+msgstr "Versão do protocolo NFS"
+
+msgctxt "#37052"
+msgid "NFS protocol version to use when establishing NFS connections"
+msgstr "Versão do protocolo NFS a usar ao estabelecer ligações NFS"
+
+msgctxt "#37053"
+msgid "Chunk Size"
+msgstr "Tamanho do bloco"
+
+msgctxt "#37054"
+msgid "NFS Chunk Size"
+msgstr "Tamanho do bloco NFS"
+
+msgctxt "#37055"
+msgid "Data chunk size used on NFS connections"
+msgstr "Tamanho do bloco de dados usado nas ligações NFS"
+
+msgctxt "#37056"
+msgid "SMB Chunk Size"
+msgstr "Tamanho do bloco SMB"
+
+msgctxt "#37057"
+msgid "Data chunk size used on SMB connections"
+msgstr "Tamanho do bloco de dados usado nas ligações SMB"
+
+msgctxt "#37101"
+msgid "Caching"
+msgstr "Cache"
+
+msgctxt "#37102"
+msgid "This category contains settings that configure caching of local and network files, and internet streams."
+msgstr "Esta categoria contém as definições que configuram a cache de ficheiros locais e de rede e de emissões da Internet."
+
+msgctxt "#37103"
+msgid "Buffer Mode"
+msgstr "Modo de buffer"
+
+msgctxt "#37104"
+msgid "Configure the media content to buffer."
+msgstr "Configure o conteúdo multimédia a colocar em buffer."
+
+msgctxt "#37105"
+msgid "Memory Size"
+msgstr "Tamanho da memória"
+
+msgctxt "#37106"
+msgid "The size of the memory buffer in Mbytes. Setting zero (0) forces buffering to disk, which is not recommend on flash storage devices (eMMC, SD cards, SSD)."
+msgstr "O tamanho do buffer de memória em Mbytes. Definir zero (0) força o buffer em disco, o que não é recomendado em dispositivos de armazenamento flash (eMMC, cartões SD, SSD)."
+
+msgctxt "#37107"
+msgid "Read Factor"
+msgstr "Fator de leitura"
+
+msgctxt "#37108"
+msgid "Determines cache fill rate in terms of avg. bitrate of stream x Read Factor. Increasing this multiple, cache fills faster. Large multiples may cause CPU spikes on some devices, saturate the connection and worsen performance.[CR][Adaptive] Uses dynamically calculated Read Factor based on cache level."
+msgstr "Determina a taxa de preenchimento da cache em termos do bitrate médio da emissão x Fator de leitura. Aumentando este múltiplo, a cache enche mais depressa. Múltiplos grandes podem causar picos de CPU em alguns dispositivos, saturar a ligação e piorar o desempenho.[CR][Adaptativo] Usa um fator de leitura calculado dinamicamente consoante o nível da cache."
+
+msgctxt "#37109"
+msgid "The data chunk size to use when a filesystem or protocol does not force the value, e.g. NFS will override this with its own value."
+msgstr "O tamanho de bloco de dados a usar quando um sistema de ficheiros ou protocolo não impõe o valor; p. ex., o NFS substitui-o pelo seu próprio valor."
+
+msgctxt "#37110"
+msgid "No buffer"
+msgstr "Sem buffer"
+
+msgctxt "#37111"
+msgid "Only buffer true internet streams: HTTP, HTTPS, etc."
+msgstr "Colocar em buffer apenas emissões reais da Internet: HTTP, HTTPS, etc."
+
+msgctxt "#37112"
+msgid "Buffer all internet filesystems, including: FTP, WebDAV, etc."
+msgstr "Colocar em buffer todos os sistemas de ficheiros da Internet, incluindo: FTP, WebDAV, etc."
+
+msgctxt "#37113"
+msgid "Buffer all network filesystems, including: SMB, NFS, etc."
+msgstr "Colocar em buffer todos os sistemas de ficheiros de rede, incluindo: SMB, NFS, etc."
+
+msgctxt "#37114"
+msgid "Buffer all filesystems, including local files"
+msgstr "Colocar em buffer todos os sistemas de ficheiros, incluindo ficheiros locais"
+
+msgctxt "#37115"
+msgid "Caches entire file on disk storage"
+msgstr "Coloca o ficheiro inteiro em cache no armazenamento em disco"
+
+msgctxt "#37116"
+msgid "Adaptive"
+msgstr "Adaptativo"
+
+msgctxt "#37117"
+msgid "Cutoff of the analog fast-forward mode that shows every picture. Some hardware may not be able to keep up with the higher demand of the higher speeds."
+msgstr "Limite do modo analógico de avanço rápido que mostra todas as imagens. Algum hardware pode não conseguir acompanhar a maior exigência das velocidades mais altas."
+
+msgctxt "#37120"
+msgid "{0:d} Byte"
+msgstr "{0:d} byte"
+
+msgctxt "#37121"
+msgid "{0:d} KB"
+msgstr "{0:d} KB"
+
+msgctxt "#37122"
+msgid "{0:d} MB"
+msgstr "{0:d} MB"
+
+msgctxt "#37123"
+msgid "{0:d} GB"
+msgstr "{0:d} GB"
+
+msgctxt "#37128"
+msgid "{0:d} second"
+msgstr "{0:d} segundo"
+
+msgctxt "#37129"
+msgid "{0:d} seconds"
+msgstr "{0:d} segundos"
+
+msgctxt "#37130"
+msgid "Audio/video queue time"
+msgstr "Tempo das filas de áudio/vídeo"
+
+msgctxt "#37131"
+msgid "Duration in seconds of audio/video queues. The duration determines the amount of data stored in memory."
+msgstr "Duração em segundos das filas de áudio/vídeo. A duração determina a quantidade de dados guardados em memória."
+
+msgctxt "#37132"
+msgid "Video queue maximum size"
+msgstr "Tamanho máximo da fila de vídeo"
+
+msgctxt "#37133"
+msgid "Limits the maximum memory usage for the video queue. The amount of memory used depends on the video bitrate and the length of the queue. If the memory limit is reached, the queue time is reduced as necessary."
+msgstr "Limita o uso máximo de memória da fila de vídeo. A quantidade de memória usada depende do bitrate do vídeo e do comprimento da fila. Se o limite de memória for atingido, o tempo da fila é reduzido conforme necessário."
+
+msgctxt "#38074"
+msgid "Boxsets"
+msgstr "Coleções de discos"
+
+msgctxt "#38075"
+msgid "* All discs"
+msgstr "* Todos os discos"
+
+msgctxt "#38076"
+msgid "Disc title"
+msgstr "Título do disco"
+
+msgctxt "#38077"
+msgid "Total discs"
+msgstr "Total de discos"
+
+msgctxt "#38078"
+msgid "Original year"
+msgstr "Ano original"
+
+msgctxt "#38079"
+msgid "Original date"
+msgstr "Data original"
+
+msgctxt "#38080"
+msgid "BPM"
+msgstr "BPM"
+
+msgctxt "#38081"
+msgid "Release status"
+msgstr "Estado de lançamento"
+
+msgctxt "#38082"
+msgid "Added to end of playlist"
+msgstr "Adicionado ao fim da lista de reprodução"
+
+msgctxt "#38083"
+msgid "Added to playlist to play next"
+msgstr "Adicionado para reproduzir a seguir"
+
+msgctxt "#38106"
+msgid "This category contains the settings for audio / subtitles language and accessibility"
+msgstr "Esta categoria contém as definições do idioma de áudio / legendas e da acessibilidade"
+
+msgctxt "#38112"
+msgid "Automatically go to the visualisation window when audio playback starts"
+msgstr "Ir automaticamente para a janela de visualização quando a reprodução de áudio começa"
+
+msgctxt "#38113"
+msgid "This category contains the advanced settings for video playback"
+msgstr "Esta categoria contém as definições avançadas da reprodução de vídeo"
+
+msgctxt "#38307"
+msgid "Include artwork such as thumbnails and fanart"
+msgstr "Incluir imagens como miniaturas e fanart"
+
+msgctxt "#39004"
+msgid "This category provides access to the windows for source management and library management facilities"
+msgstr "Esta categoria dá acesso às janelas de gestão de fontes e de gestão da coleção"
+
+msgctxt "#39028"
+msgid "Add-on: {0:s}[CR]Origin: {1:s}[CR]Version: {2:s}[CR]- will be uninstalled and replaced. Would you like to proceed?"
+msgstr "Add-on: {0:s}[CR]Origem: {1:s}[CR]Versão: {2:s}[CR]- será desinstalado e substituído. Pretende continuar?"
+
+msgctxt "#39029"
+msgid "Manually installed"
+msgstr "Instalado manualmente"
+
+msgctxt "#39117"
+msgid "Verbose logging for the [B]Announcer[/B] component"
+msgstr "Registo detalhado do componente [B]Announcer[/B]"
+
+msgctxt "#39118"
+msgid "Share debug log"
+msgstr "Partilhar registo"
+
+msgctxt "#39119"
+msgid "Last modified"
+msgstr "Última modificação"
+
+msgctxt "#39120"
+msgid "Skip filename matching for external audio tracks"
+msgstr "Ignorar a correspondência de nomes de ficheiro para faixas de áudio externas"
+
+msgctxt "#39121"
+msgid "Library Display and Navigation"
+msgstr "Apresentação e navegação da coleção"
+
+msgctxt "#39122"
+msgid "Library Information Sources"
+msgstr "Fontes de informação da coleção"
+
+msgctxt "#39124"
+msgid "Verbose logging for the [B]Add-ons[/B] component"
+msgstr "Registo detalhado do componente [B]Add-ons[/B]"
+
+msgctxt "#39125"
+msgid "Enable tag reading in file view"
+msgstr "Ativar a leitura de etiquetas na vista de ficheiros"
+
+msgctxt "#39126"
+msgid "Verbose logging for the [B]Bluray[/B] component"
+msgstr "Registo detalhado do componente [B]Bluray[/B]"
+
+msgctxt "#39127"
+msgid "Use all local image files as artwork"
+msgstr "Usar todos os ficheiros de imagem locais como imagens"
+
+msgctxt "#39128"
+msgid "All image files located alongside the media files are picked up as artwork during library scan, with the file name as the art type."
+msgstr "Todos os ficheiros de imagem junto dos ficheiros multimédia são recolhidos como imagens durante a análise da coleção, com o nome do ficheiro como tipo de imagem."
+
+msgctxt "#39129"
+msgid "Use all remote artwork fetched by scrapers"
+msgstr "Usar todas as imagens remotas obtidas pelos scrapers"
+
+msgctxt "#39130"
+msgid "Use the first of each art type of the remote artwork in scraper results to fill any missing art not populated with local art."
+msgstr "Usa a primeira de cada tipo de imagem remota dos resultados dos scrapers para preencher as imagens em falta que não foram obtidas localmente."
+
+msgctxt "#39131"
+msgid "Artist art types whitelist"
+msgstr "Lista branca de tipos de imagem de artista"
+
+msgctxt "#39132"
+msgid "Limit the artist artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Limita as imagens de artista obtidas localmente ou aplicadas a partir dos resultados de imagens remotas dos scrapers apenas aos tipos de imagem da lista branca"
+
+msgctxt "#39133"
+msgid "Album art types whitelist"
+msgstr "Lista branca de tipos de imagem de álbum"
+
+msgctxt "#39134"
+msgid "Limit the album artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Limita as imagens de álbum obtidas localmente ou aplicadas a partir dos resultados de imagens remotas dos scrapers apenas aos tipos de imagem da lista branca"
+
+msgctxt "#39135"
+msgid "Thumbnail image files"
+msgstr "Ficheiros de imagem de miniatura"
+
+msgctxt "#39136"
+msgid "The names of files that contain primary artwork (thumbnails), generally square and used both full and in reduced size to visually identify a folder, artist, album or song"
+msgstr "Os nomes dos ficheiros que contêm as imagens principais (miniaturas), geralmente quadradas e usadas tanto em tamanho completo como reduzido para identificar visualmente uma pasta, artista, álbum ou música"
+
+msgctxt "#39137"
+msgid "Artwork level"
+msgstr "Nível de imagens"
+
+msgctxt "#39138"
+msgid "The amount of artwork automatically selected - [Maximum] all local images and remote art; [Basic] save space on limited devices or when using a simple skin; [Custom] configured by user for detailed control; [None] no art"
+msgstr "A quantidade de imagens selecionadas automaticamente - [Máxima] todas as imagens locais e remotas; [Básico] poupa espaço em dispositivos limitados ou com um tema simples; [Personalizado] configurado pelo utilizador para controlo detalhado; [Nenhum] sem imagens"
+
+msgctxt "#39143"
+msgid "Movie art types whitelist"
+msgstr "Lista branca de tipos de imagem de filme"
+
+msgctxt "#39144"
+msgid "Limit the movie and movie set artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Limita as imagens de filmes e conjuntos de filmes obtidas localmente ou aplicadas a partir dos resultados de imagens remotas dos scrapers apenas aos tipos de imagem da lista branca"
+
+msgctxt "#39145"
+msgid "TV show art types whitelist"
+msgstr "Lista branca de tipos de imagem de série de TV"
+
+msgctxt "#39146"
+msgid "Limit the TV show and season artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Limita as imagens de séries de TV e temporadas obtidas localmente ou aplicadas a partir dos resultados de imagens remotas dos scrapers apenas aos tipos de imagem da lista branca"
+
+msgctxt "#39147"
+msgid "Episode art types whitelist"
+msgstr "Lista branca de tipos de imagem de episódio"
+
+msgctxt "#39148"
+msgid "Limit the episode artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Limita as imagens de episódios obtidas localmente ou aplicadas a partir dos resultados de imagens remotas dos scrapers apenas aos tipos de imagem da lista branca"
+
+msgctxt "#39149"
+msgid "Music video art types whitelist"
+msgstr "Lista branca de tipos de imagem de vídeo de música"
+
+msgctxt "#39150"
+msgid "Limit the music video artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "Limita as imagens de vídeos de música obtidas localmente ou aplicadas a partir dos resultados de imagens remotas dos scrapers apenas aos tipos de imagem da lista branca"
+
+msgctxt "#39153"
+msgid "Windowing system:"
+msgstr "Sistema de janelas:"
+
+msgctxt "#39154"
+msgid "Override subtitles styles"
+msgstr "Substituir estilos das legendas"
+
+msgctxt "#39155"
+msgid "Some subtitle formats such as SSA / ASS / WebVTT can include metadata like font style, colors, size, alignments, positions, etc. you can override the styles with your customizations (please note that side effects may occur in some cases)."
+msgstr "Alguns formatos de legendas como SSA / ASS / WebVTT podem incluir metadados como estilo de letra, cores, tamanho, alinhamentos, posições, etc. Pode substituir os estilos pelas suas personalizações (note que em alguns casos podem ocorrer efeitos secundários)."
+
+msgctxt "#39156"
+msgid "Positions"
+msgstr "Posições"
+
+msgctxt "#39158"
+msgid "Styles and positions"
+msgstr "Estilos e posições"
+
+msgctxt "#39159"
+msgid "Border size"
+msgstr "Tamanho do contorno"
+
+msgctxt "#39160"
+msgid "Border colour"
+msgstr "Cor do contorno"
+
+msgctxt "#39161"
+msgid "Text alignment"
+msgstr "Alinhamento do texto"
+
+msgctxt "#39162"
+msgid "Left"
+msgstr "Esquerda"
+
+msgctxt "#39163"
+msgid "Center"
+msgstr "Centro"
+
+msgctxt "#39164"
+msgid "Right"
+msgstr "Direita"
+
+msgctxt "#39165"
+msgid "Background type"
+msgstr "Tipo de fundo"
+
+msgctxt "#39166"
+msgid "Shadow"
+msgstr "Sombra"
+
+msgctxt "#39167"
+msgid "Box"
+msgstr "Caixa"
+
+msgctxt "#39168"
+msgid "Square box"
+msgstr "Caixa quadrada"
+
+msgctxt "#39169"
+msgid "Type of background to apply to subtitles."
+msgstr "Tipo de fundo a aplicar às legendas."
+
+msgctxt "#39170"
+msgid "Shadow size"
+msgstr "Tamanho da sombra"
+
+msgctxt "#39171"
+msgid "Shadow colour"
+msgstr "Cor da sombra"
+
+msgctxt "#39172"
+msgid "Shadow opacity"
+msgstr "Opacidade da sombra"
+
+msgctxt "#39173"
+msgid "Blur"
+msgstr "Desfocado"
+
+msgctxt "#39174"
+msgid "Display supported HDR types"
+msgstr "Mostrar tipos de HDR suportados pelo ecrã"
+
+msgctxt "#39175"
+msgid "Building font cache in progress - please wait"
+msgstr "A criar a cache de tipos de letra - aguarde"
+
+msgctxt "#39176"
+msgid "Relative volume for gui sounds"
+msgstr "Volume relativo dos sons da interface"
+
+msgctxt "#39177"
+msgid "Speech to text"
+msgstr "Voz para texto"
+
+msgctxt "#39178"
+msgid "Speech recognition service not available"
+msgstr "Serviço de reconhecimento de voz indisponível"
+
+msgctxt "#39179"
+msgid "Listening..."
+msgstr "A ouvir..."
+
+msgctxt "#39180"
+msgid "No recognition result matched"
+msgstr "Nenhum resultado de reconhecimento correspondeu"
+
+msgctxt "#39181"
+msgid "Speech recognition error"
+msgstr "Erro de reconhecimento de voz"
+
+msgctxt "#39182"
+msgid "Vertical margin"
+msgstr "Margem vertical"
+
+msgctxt "#39183"
+msgid "Allows you to add a margin in top and bottom aligned text. Changing this setting will affect also subtitle position set with the Video calibration."
+msgstr "Permite adicionar uma margem ao texto alinhado em cima e em baixo. Alterar esta definição afeta também a posição das legendas definida com a Calibração do vídeo."
+
+msgctxt "#39184"
+msgid "Current value: {0:d} (with vertical margin: {1:d})"
+msgstr "Valor atual: {0:d} (com margem vertical: {1:d})"
+
+msgctxt "#39185"
+msgid "Insufficient permissions for speech recognition"
+msgstr "Permissões insuficientes para o reconhecimento de voz"
+
+msgctxt "#39186"
+msgid "Styles for text based subtitles"
+msgstr "Estilos para legendas baseadas em texto"
+
+msgctxt "#39187"
+msgid "Closed caption subtitles"
+msgstr "Legendas para surdos (closed caption)"
+
+msgctxt "#39188"
+msgid "No background"
+msgstr "Sem fundo"
+
+msgctxt "#39189"
+msgid "Available only with manual subtitle position"
+msgstr "Disponível apenas com posição manual das legendas"
+
+msgctxt "#39190"
+msgid "[ON] The brightness of the GUI in HDR mode follows the system's setting. This affects all OSD, subtitles and graphics that are SDR in origin.[CR][OFF] Set the max brightness manually."
+msgstr "[ON] O brilho da interface em modo HDR segue a definição do sistema. Afeta todo o OSD, legendas e gráficos que são de origem SDR.[CR][OFF] Define manualmente o brilho máximo."
+
+msgctxt "#39191"
+msgid "HDR"
+msgstr "HDR"
+
+msgctxt "#39192"
+msgid "Disable screensaver when playing audio"
+msgstr "Desativar a proteção de ecrã ao reproduzir áudio"
+
+msgctxt "#39193"
+msgid "If music is being played, the screensaver will never be activated"
+msgstr "Se estiver a ser reproduzida música, a proteção de ecrã nunca será ativada"
+
+msgctxt "#39194"
+msgid "Enables advanced DXVA upscaler using NVIDIA \"RTX Video Super Resolution\" or \"Intel Video Super Resolution\".[CR]Used when the video source is 2560x1440 or less and the source resolution is lower than the display resolution.[CR]Only available on specific hardware: NVIDIA RTX and Intel Arc."
+msgstr "Ativa o upscaler DXVA avançado com \"RTX Video Super Resolution\" da NVIDIA ou \"Intel Video Super Resolution\".[CR]Usado quando a fonte de vídeo é de 2560x1440 ou inferior e a sua resolução é inferior à do ecrã.[CR]Apenas disponível em hardware específico: NVIDIA RTX e Intel Arc."
+
+msgctxt "#39195"
+msgid "Enable this option for the best picture quality. Disabling reduces the load on resource-limited systems."
+msgstr "Ative esta opção para a melhor qualidade de imagem. Desativá-la reduz a carga em sistemas com recursos limitados."
+
+msgctxt "#39196"
+msgid "Dolby Vision compatibility mode"
+msgstr "Modo de compatibilidade Dolby Vision"
+
+msgctxt "#39197"
+msgid "If enabled, Dolby Vision profile 7 will be converted to profile 8.1, which is more commonly supported by devices. Enable if your device supports Dolby Vision, but has issues with some videos."
+msgstr "Se ativado, o perfil 7 do Dolby Vision será convertido para o perfil 8.1, que é mais comummente suportado pelos dispositivos. Ative se o seu dispositivo suportar Dolby Vision mas tiver problemas com alguns vídeos."
+
+msgctxt "#39198"
+msgid "Allowed HDR dynamic metadata formats"
+msgstr "Formatos de metadados dinâmicos HDR permitidos"
+
+msgctxt "#39199"
+msgid "Alters the video bitstream to remove dynamic HDR metadata. Select the HDR formats your device and display supports."
+msgstr "Altera o fluxo de bits do vídeo para remover os metadados dinâmicos HDR. Selecione os formatos HDR que o seu dispositivo e ecrã suportam."
+
+msgctxt "#39200"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+msgctxt "#39201"
+msgid "HDR10+"
+msgstr "HDR10+"
+
+msgctxt "#39202"
+msgid "Line spacing"
+msgstr "Espaçamento entre linhas"
+
+msgctxt "#39203"
+msgid "Adjust the space between lines of text. Setting a value too low may cause boxes to overlap when the \"Background type\" setting is used."
+msgstr "Ajusta o espaço entre linhas de texto. Um valor demasiado baixo pode fazer as caixas sobreporem-se quando é usada a definição \"Tipo de fundo\"."
+
+msgctxt "#39204"
+msgid "Set CC subtitles only for the hearing impaired"
+msgstr "Definir legendas CC apenas para deficientes auditivos"
+
+msgctxt "#39205"
+msgid "By enabling it, CC subtitles will be labeled for the hearing impaired; this will affect the automatic selection of subtitles, which unless otherwise specified will not be displayed by default."
+msgstr "Ao ativá-lo, as legendas CC serão identificadas como para deficientes auditivos; isto afeta a seleção automática de legendas, que, salvo indicação em contrário, não serão apresentadas por predefinição."
+
+msgctxt "#39206"
+msgid "CC"
+msgstr "CC"
+
+msgctxt "#39207"
+msgid "Use Starfish decoder"
+msgstr "Utilizar o descodificador Starfish"
+
+msgctxt "#39208"
+msgid "Starfish is the hardware video decoder for LG's webOS. Disable it for troubleshooting or testing."
+msgstr "O Starfish é o descodificador de vídeo por hardware do webOS da LG. Desative-o para resolução de problemas ou testes."
+
+msgctxt "#39209"
+msgid "Dolby Vision: Override level 5 metadata to zero"
+msgstr "Dolby Vision: forçar a zero os metadados de nível 5"
+
+msgctxt "#39210"
+msgid "If enabled, Dolby Vision files will have level 5 (active area) metadata overridden to zero offsets. Enable if your display has issues with incorrectly cropped image in Dolby Vision playback."
+msgstr "Se ativado, os ficheiros Dolby Vision terão os metadados de nível 5 (área ativa) forçados a desvios de zero. Ative se o seu ecrã tiver problemas com a imagem cortada incorretamente na reprodução Dolby Vision."
+
+msgctxt "#39211"
+msgid "Don't show subtitles matching the audio language"
+msgstr "Não mostrar legendas que correspondam ao idioma do áudio"
+
+msgctxt "#39212"
+msgid "Do not turn on subtitles that are in the same language as the audio being played. Forced subtitles in that language are turned on instead, where the video has them."
+msgstr "Não ativar as legendas que estejam no mesmo idioma que o áudio em reprodução. Em vez disso, são ativadas as legendas forçadas nesse idioma, quando o vídeo as tem."
+
+msgctxt "#39213"
+msgid "Language details to display"
+msgstr "Detalhes de idioma a mostrar"
+
+msgctxt "#39214"
+msgid "Which audio stream the language, codec and channel count shown against an item describe.[CR][Player][Default] The language that will normally be played.[CR][Media default] The default language for the media. If not set, then the best audio stream is shown.[CR][Best] The best audio stream as determined by codec quality and channel count."
+msgstr "Qual a faixa de áudio que o idioma, o codec e o número de canais apresentados junto de um item descrevem.[CR][Leitor][Padrão] O idioma que normalmente será reproduzido.[CR][Padrão de Média] O idioma predefinido do conteúdo. Se não estiver definido, é mostrada a melhor faixa de áudio.[CR][Melhor] A melhor faixa de áudio, determinada pela qualidade do codec e pelo número de canais."
+
+msgctxt "#39215"
+msgid "Player"
+msgstr "Leitor"
+
+msgctxt "#39216"
+msgid "Media default"
+msgstr "Padrão de Média"
+
+msgctxt "#39217"
+msgid "Best"
+msgstr "Melhor"
+
+msgctxt "#39218"
+msgid "Use Dolby Vision extensions"
+msgstr "Utilizar extensões Dolby Vision"
+
+msgctxt "#39219"
+msgid "Use the system Dolby Vision extensions to correctly display Dolby Vision profile 5, 7 (excludes FEL reconstruction), 8 and 10 video."
+msgstr "Utiliza as extensões Dolby Vision do sistema para mostrar corretamente vídeo Dolby Vision de perfil 5, 7 (sem reconstrução FEL), 8 e 10."
+
+msgctxt "#39900"
+msgid "{0} and {1}"
+msgstr "{0} e {1}"
+
+msgctxt "#39901"
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+msgctxt "#39902"
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+msgctxt "#39903"
+msgid "{0}, and {1}"
+msgstr "{0} e {1}"
+
+msgctxt "#39910"
+msgid "{0} or {1}"
+msgstr "{0} ou {1}"
+
+msgctxt "#39911"
+msgid "{0}, or {1}"
+msgstr "{0} ou {1}"
+
+msgctxt "#40000"
+msgid "Versions"
+msgstr "Versões"
+
+msgctxt "#40001"
+msgid "Manage versions"
+msgstr "Gerir versões"
+
+msgctxt "#40002"
+msgid "Add as version to..."
+msgstr "Adicionar como versão a..."
+
+msgctxt "#40004"
+msgid "Choose type"
+msgstr "Escolher tipo"
+
+msgctxt "#40005"
+msgid "Operation not supported"
+msgstr "Operação não suportada"
+
+msgctxt "#40006"
+msgid "The selected movie has multiple versions, preventing its conversion into a version of another movie. Remove the versions from the movie, rescan the libray and convert them individually."
+msgstr "O filme selecionado tem várias versões, o que impede a sua conversão numa versão de outro filme. Remova as versões do filme, volte a analisar a coleção e converta-as individualmente."
+
+msgctxt "#40007"
+msgid "The \"{0:s}\" version already exists!"
+msgstr "A versão \"{0:s}\" já existe!"
+
+msgctxt "#40008"
+msgid "Different movie version found"
+msgstr "Encontrada uma versão diferente do filme"
+
+msgctxt "#40009"
+msgid "Found a different version of the movie \"{0:s}\": {1:s}. Would you like to convert it into an additional version of the original?"
+msgstr "Encontrada uma versão diferente do filme \"{0:s}\": {1:s}. Pretende convertê-la numa versão adicional do original?"
+
+msgctxt "#40010"
+msgid "video version"
+msgstr "versão de vídeo"
+
+msgctxt "#40011"
+msgid "video versions"
+msgstr "versões de vídeo"
+
+msgctxt "#40012"
+msgid "Video version"
+msgstr "Versão de vídeo"
+
+msgctxt "#40013"
+msgid "Video versions"
+msgstr "Versões de vídeo"
+
+msgctxt "#40014"
+msgid "Add version"
+msgstr "Adicionar versão"
+
+msgctxt "#40015"
+msgid "Add extra"
+msgstr "Adicionar extra"
+
+msgctxt "#40016"
+msgid "The selected video already is the \"{0:s}\" version of the movie."
+msgstr "O vídeo selecionado já é a versão \"{0:s}\" do filme."
+
+msgctxt "#40017"
+msgid "The selected video is the \"{0:s}\" version of the movie \"{1:s}\". Would you like to move the version to this movie?"
+msgstr "O vídeo selecionado é a versão \"{0:s}\" do filme \"{1:s}\". Pretende mover a versão para este filme?"
+
+msgctxt "#40018"
+msgid "Remove video version"
+msgstr "Remover versão de vídeo"
+
+msgctxt "#40019"
+msgid "The default version of a movie cannot be removed. Set a different default version and try again."
+msgstr "A versão predefinida de um filme não pode ser removida. Defina outra versão predefinida e tente novamente."
+
+msgctxt "#40020"
+msgid "Are you sure to remove version \"{0:s}\" from the library?"
+msgstr "Tem a certeza de que pretende remover a versão \"{0:s}\" da coleção?"
+
+msgctxt "#40021"
+msgid "Would you really like to remove '{0:s}' and all its versions from the library?"
+msgstr "Pretende mesmo remover '{0:s}' e todas as suas versões da coleção?"
+
+msgctxt "#40022"
+msgid "Manage {0:s}"
+msgstr "Gerir {0:s}"
+
+msgctxt "#40023"
+msgid "Set as default"
+msgstr "Definir como predefinição"
+
+msgctxt "#40024"
+msgid "Versions Manager: {0:s}"
+msgstr "Gestor de versões: {0:s}"
+
+msgctxt "#40025"
+msgid "Extras Manager: {0:s}"
+msgstr "Gestor de extras: {0:s}"
+
+msgctxt "#40026"
+msgid "The selected video already is the \"{0:s}\" extra of the movie."
+msgstr "O vídeo selecionado já é o extra \"{0:s}\" do filme."
+
+msgctxt "#40027"
+msgid "The selected video is the \"{0:s}\" extra of the movie \"{1:s}\". Would you like to move the extra to this movie?"
+msgstr "O vídeo selecionado é o extra \"{0:s}\" do filme \"{1:s}\". Pretende mover o extra para este filme?"
+
+msgctxt "#40029"
+msgid "Browse library"
+msgstr "Procurar na coleção"
+
+msgctxt "#40030"
+msgid "Select movie to add as a version"
+msgstr "Selecione o filme a adicionar como versão"
+
+msgctxt "#40031"
+msgid "No other movies found in the library."
+msgstr "Não foram encontrados outros filmes na coleção."
+
+msgctxt "#40032"
+msgid "No similar movies were found in the library."
+msgstr "Não foram encontrados filmes semelhantes na coleção."
+
+msgctxt "#40033"
+msgid "Add another version from this disc?"
+msgstr "Adicionar outra versão a partir deste disco?"
+
+msgctxt "#40034"
+msgid "The default version of a movie with multiple versions cannot be added as an extra to another movie. Please move or remove the other versions first."
+msgstr "A versão predefinida de um filme com várias versões não pode ser adicionada como extra a outro filme. Mova ou remova primeiro as outras versões."
+
+msgctxt "#40035"
+msgid "You are about to convert a movie extra into a movie version. Are you sure?"
+msgstr "Está prestes a converter um extra de filme numa versão de filme. Tem a certeza?"
+
+msgctxt "#40036"
+msgid "You are about to convert a movie version into a movie extra. Are you sure?"
+msgstr "Está prestes a converter uma versão de filme num extra de filme. Tem a certeza?"
+
+msgctxt "#40037"
+msgid "The movie to be added has multiple versions.[CR]The type of the default version will be selected in the next dialog. The other versions will keep their current type.[CR]Do you want to continue?"
+msgstr "O filme a adicionar tem várias versões.[CR]O tipo da versão predefinida será selecionado na janela seguinte. As outras versões manterão o seu tipo atual.[CR]Pretende continuar?"
+
+msgctxt "#40038"
+msgid "The default version of a movie with multiple versions cannot be added to another movie. Please move or remove the other versions first."
+msgstr "A versão predefinida de um filme com várias versões não pode ser adicionada a outro filme. Mova ou remova primeiro as outras versões."
+
+msgctxt "#40039"
+msgid "Remove video extra"
+msgstr "Remover extra de vídeo"
+
+msgctxt "#40040"
+msgid "Are you sure to remove the extra \"{0:s}\"?"
+msgstr "Tem a certeza de que pretende remover o extra \"{0:s}\"?"
+
+msgctxt "#40041"
+msgid "Assign playlist to current movie version?"
+msgstr "Atribuir a lista de reprodução à versão atual do filme?"
+
+msgctxt "#40042"
+msgid "Found a different version of the movie \"{0:s}\" in playlist {1:s} of {2:s} - length {3:s}. Would you like to convert it into an additional version of the original?"
+msgstr "Encontrada uma versão diferente do filme \"{0:s}\" na lista de reprodução {1:s} de {2:s}, com duração {3:s}. Pretende convertê-la numa versão adicional do original?"
+
+msgctxt "#40043"
+msgid "Ungroup video version"
+msgstr "Desagrupar versão de vídeo"
+
+msgctxt "#40044"
+msgid "The default version of a movie cannot be ungrouped. Set a different default version and try again."
+msgstr "A versão predefinida de um filme não pode ser desagrupada. Defina outra versão predefinida e tente novamente."
+
+msgctxt "#40045"
+msgid "Are you sure to ungroup version \"{0:s}\"?[CR]It will be turned into a library movie entry."
+msgstr "Tem a certeza de que pretende desagrupar a versão \"{0:s}\"?[CR]Será transformada numa entrada de filme da coleção."
+
+msgctxt "#40046"
+msgid "Ungroup"
+msgstr "Desagrupar"
+
+msgctxt "#40047"
+msgid "This playlist already belongs to another version of this movie."
+msgstr "Esta lista de reprodução já pertence a outra versão deste filme."
+
+msgctxt "#40048"
+msgid "The selected playlist is already assigned to another episode. Reassign it?"
+msgstr "A lista de reprodução selecionada já está atribuída a outro episódio. Reatribuí-la?"
+
+msgctxt "#40049"
+msgid "The selected playlist is already assigned to another movie version. Reassign it?"
+msgstr "A lista de reprodução selecionada já está atribuída a outra versão de filme. Reatribuí-la?"
+
+msgctxt "#40050"
+msgid "The selected playlist is shared by several episodes. Use it for this item as well?"
+msgstr "A lista de reprodução selecionada é partilhada por vários episódios. Usá-la também para este item?"
+
+msgctxt "#40051"
+msgid "This playlist is still in use by another movie version and could not be reassigned."
+msgstr "Esta lista de reprodução ainda está em uso por outra versão de filme e não pôde ser reatribuída."
+
+msgctxt "#40202"
+msgid "Ignore different video versions on scan"
+msgstr "Ignorar versões de vídeo diferentes ao analisar"
+
+msgctxt "#40203"
+msgid "Select the scanner action for different versions of a video.[CR][Off] Add versions of a video to the library as separate entries.[CR][Ask] Prompt if different versions should be added separately or grouped with the original.[CR][Auto] Automatically create and group the additional versions with the original."
+msgstr "Selecione a ação do analisador para as diferentes versões de um vídeo.[CR][Desligado] Adiciona as versões de um vídeo à coleção como entradas separadas.[CR][Perguntar] Pergunta se as diferentes versões devem ser adicionadas em separado ou agrupadas com o original.[CR][Automático] Cria e agrupa automaticamente as versões adicionais com o original."
+
+msgctxt "#40204"
+msgid "Ignore video extras on scan"
+msgstr "Ignorar extras de vídeo ao analisar"
+
+msgctxt "#40205"
+msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Selecione a ação do analisador para os extras de vídeo na pasta \"extras\".[CR][Ativado] Analisa os extras de vídeo como vídeos normais.[CR][Desativado] Adiciona os extras de vídeo à coleção associados ao vídeo."
+
+msgctxt "#40209"
+msgid "Assets"
+msgstr "Recursos"
+
+msgctxt "#40210"
+msgid "Versions"
+msgstr "Versões"
+
+msgctxt "#40211"
+msgid "Extras"
+msgstr "Extras"
+
+msgctxt "#40212"
+msgid "Synchronize volume level to remote UPnP players"
+msgstr "Sincronizar o nível de volume com leitores UPnP remotos"
+
+msgctxt "#40213"
+msgid "If selected the remote player volume level will be synchronized with the volume of this application.[CR]Warning: Global system volume level may be different than the application volume level - they are controlled independently.[CR]This may lead the remote player to be set to 100% volume level if the application has 100% volume level but the overall system volume level is smaller."
+msgstr "Se selecionado, o nível de volume do leitor remoto será sincronizado com o volume desta aplicação.[CR]Aviso: o nível de volume global do sistema pode ser diferente do volume da aplicação - são controlados independentemente.[CR]Isto pode levar o leitor remoto a ficar a 100% de volume se a aplicação estiver a 100% mas o volume global do sistema for menor."
+
+msgctxt "#40215"
+msgid "Choose version type"
+msgstr "Escolher tipo de versão"
+
+msgctxt "#40216"
+msgid "New type..."
+msgstr "Novo tipo..."
+
+msgctxt "#40217"
+msgid "New version type"
+msgstr "Novo tipo de versão"
+
+msgctxt "#40218"
+msgid "Choose extra name"
+msgstr "Escolher nome do extra"
+
+msgctxt "#40219"
+msgid "New name..."
+msgstr "Novo nome..."
+
+msgctxt "#40220"
+msgid "New extra name"
+msgstr "Novo nome do extra"
+
+msgctxt "#40222"
+msgid "Group the different versions of videos"
+msgstr "Agrupar as diferentes versões dos vídeos"
+
+msgctxt "#40223"
+msgid "Make the most recent version the default version"
+msgstr "Tornar a versão mais recente a versão predefinida"
+
+msgctxt "#40224"
+msgid "Make the most recently scanned version of a movie the movie's default version.[CR]Helps identify new movie versions as recently added and locate them when the \"Unwatched\" filter of the library is turned on."
+msgstr "Torna a versão analisada mais recentemente de um filme a versão predefinida do filme.[CR]Ajuda a identificar novas versões de filmes como adicionadas recentemente e a localizá-las quando o filtro \"Não vistos\" da coleção está ativado."
+
+msgctxt "#40225"
+msgid "Retrieve art"
+msgstr "Obter imagens"
+
+msgctxt "#40226"
+msgid "Determines whether art is retrieved synchronously during scrape or in the background afterwards.[CR][During scrape] Art is retrieved synchronously during scrape. This significantly extends time taken to scrape.[CR][After scrape][Default] Art is retrieved in the background after scrape. Actor thumbnails may take a while to appear."
+msgstr "Determina se as imagens são obtidas de forma síncrona durante a obtenção de informação (scrape) ou em segundo plano depois.[CR][Durante o scrape] As imagens são obtidas de forma síncrona durante o scrape. Isto alonga bastante o tempo do scrape.[CR][Após o scrape][Padrão] As imagens são obtidas em segundo plano após o scrape. As miniaturas dos atores podem demorar a aparecer."
+
+msgctxt "#40227"
+msgid "During scrape"
+msgstr "Durante o scrape"
+
+msgctxt "#40228"
+msgid "After scrape"
+msgstr "Após o scrape"
+
+msgctxt "#40229"
+msgid "Flatten movie versions"
+msgstr "Agrupar versões de filmes"
+
+msgctxt "#40230"
+msgid "Turn on to show individual versions in the movies view, turn off to group them"
+msgstr "Ative para mostrar as versões individuais na vista de filmes, desative para as agrupar"
+
+msgctxt "#40400"
+msgid "Standard Edition"
+msgstr "Edição Standard"
+
+msgctxt "#40401"
+msgid "Extended Edition"
+msgstr "Edição Alargada"
+
+msgctxt "#40402"
+msgid "Unrated Version"
+msgstr "Versão sem Classificação"
+
+msgctxt "#40403"
+msgid "Uncut Version"
+msgstr "Versão sem Cortes"
+
+msgctxt "#40404"
+msgid "Remastered Version"
+msgstr "Versão Remasterizada"
+
+msgctxt "#40406"
+msgid "Theatrical Cut"
+msgstr "Versão Cinematográfica"
+
+msgctxt "#40407"
+msgid "Director's Cut"
+msgstr "Versão do Realizador"
+
+msgctxt "#40408"
+msgid "Special Edition"
+msgstr "Edição Especial"
+
+msgctxt "#40409"
+msgid "Limited Edition"
+msgstr "Edição Limitada"
+
+msgctxt "#40410"
+msgid "Complete Edition"
+msgstr "Edição Completa"
+
+msgctxt "#40411"
+msgid "The Final Cut"
+msgstr "O Corte Final"
+
+msgctxt "#40412"
+msgid "Super Duper Cut"
+msgstr "Super Duper Cut"
+
+msgctxt "#40413"
+msgid "Collector's Edition"
+msgstr "Edição de Colecionador"
+
+msgctxt "#40414"
+msgid "Ultimate Collector's Edition"
+msgstr "Edição Definitiva de Colecionador"
+
+msgctxt "#40415"
+msgid "Criterion Collection Edition"
+msgstr "Edição Criterion Collection"
+
+msgctxt "#40416"
+msgid "Fan Edit"
+msgstr "Edição de Fã"
+
+msgctxt "#40417"
+msgid "Black and White Edition"
+msgstr "Edição a Preto e Branco"
+
+msgctxt "#40431"
+msgid "10th Anniversary Edition"
+msgstr "Edição 10.º Aniversário"
+
+msgctxt "#40432"
+msgid "20th Anniversary Edition"
+msgstr "Edição 20.º Aniversário"
+
+msgctxt "#40433"
+msgid "25th Anniversary Edition"
+msgstr "Edição 25.º Aniversário"
+
+msgctxt "#40434"
+msgid "30th Anniversary Edition"
+msgstr "Edição 30.º Aniversário"
+
+msgctxt "#40435"
+msgid "40th Anniversary Edition"
+msgstr "Edição 40.º Aniversário"
+
+msgctxt "#40436"
+msgid "50th Anniversary Edition"
+msgstr "Edição 50.º Aniversário"
+
+msgctxt "#40801"
+msgid "Confirm file deletion"
+msgstr "Confirmar eliminação de ficheiros"
+
+msgctxt "#40802"
+msgid "If enabled, a confirmation dialog will be displayed when files shall be deleted. If disabled, files will be deleted without user confirmation."
+msgstr "Se ativado, será apresentada uma janela de confirmação quando se pretender apagar ficheiros. Se desativado, os ficheiros serão apagados sem confirmação do utilizador."
+
+msgctxt "#40803"
+msgid "Monitor change may require restart."
+msgstr "A alteração do monitor pode exigir reiniciar."
+
+msgctxt "#40804"
+msgid "{0:.1f} dB"
+msgstr "{0:.1f} dB"
