@@ -8,6 +8,7 @@ set(SOURCES OptionalsReg.cpp
             GBMDPMSSupport.cpp)
 
 set(HEADERS OptionalsReg.h
+            DVDisplaySignal.h
             WinSystemGbm.h
             VideoSyncGbm.h
             GBMUtils.h
