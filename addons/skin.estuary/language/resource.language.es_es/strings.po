@@ -1575,8 +1575,8 @@ msgstr "Curva de mapeo de tonos"
 #: system/settings/settings.xml
 #. Setting help of #31784 (core #39845)
 msgctxt "#31785"
-msgid "BT.2390: the curve of ITU-R BT.2390, which keeps what is well below the display's peak nearly as it was mastered and compresses only the brightest part. Spline: libplacebo's own default, which also darkens the middle tones of a shot to keep its contrast, more the brighter the shot is than the display. With either, a shot brighter than the display can show is made a little darker as a whole, to keep room for its highlights."
-msgstr "BT.2390: la curva de la ITU-R BT.2390, que deja casi como se masterizó lo que queda muy por debajo del pico de la pantalla y solo comprime la parte más brillante. Spline: la curva propia de libplacebo por defecto, que además oscurece los tonos medios de un plano para conservar su contraste, más cuanto más brillante es el plano respecto de la pantalla. Con las dos, un plano más brillante de lo que la pantalla puede mostrar se oscurece un poco en conjunto, para dejar sitio a sus luces altas."
+msgid "BT.2390: the curve of ITU-R BT.2390, which keeps what is well below the display's peak nearly as it was mastered and compresses only the brightest part. Spline: libplacebo's own default, which also darkens the middle tones and the shadows of a shot to keep its contrast, more the brighter the shot is than the display. With either, a shot brighter than the display can show is made a little darker as a whole, to keep room for its highlights."
+msgstr "BT.2390: la curva de la ITU-R BT.2390, que deja casi como se masterizó lo que queda muy por debajo del pico de la pantalla y solo comprime la parte más brillante. Spline: la curva propia de libplacebo por defecto, que además oscurece los tonos medios y las sombras de un plano para conservar su contraste, más cuanto más brillante es el plano respecto de la pantalla. Con las dos, un plano más brillante de lo que la pantalla puede mostrar se oscurece un poco en conjunto, para dejar sitio a sus luces altas."
 
 #: system/settings/settings.xml
 #. Value of #31784 (core #39846)
