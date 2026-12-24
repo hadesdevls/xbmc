@@ -510,6 +510,20 @@ protected:
    * \return false if the memory does not hold it (the stream is read again from the file)
    */
   bool GiveBackSubtitles();
+  /*!
+   * \brief Hades: with the subtitles hidden, the picture subtitle stream in the language of the
+   *        audio is read in place of the one chosen, for the forced objects of its pictures
+   *        (ForcedSubtitleStandIn.h). Not on a DVD, nor with the menus of a Blu-ray, whose program
+   *        chooses its streams.
+   * \param chosen the subtitle stream chosen (by the settings or the user)
+   * \return true where a stream is read for them: the one chosen, or one in its place; false where
+   *         none can be (Kodi's own rule then applies)
+   */
+  bool ReadForcedInAudioLanguage(const SelectionStream& chosen);
+  //! Hades: the stream chosen comes back in place of the one that stood in for it, to be shown
+  void EndForcedStandIn();
+  //! Hades: the stream that stands in is forgotten: the one read becomes the one chosen
+  void ForgetForcedStandIn();
 
   enum SubtitleChange
   {
@@ -795,6 +809,18 @@ protected:
   bool DropRequeued(KODI::VIDEOPLAYER::CRequeueFilter& filter, DemuxPacket* packet);
 #endif
   CCurrentStream m_CurrentSubtitle;
+  /*!
+   * \brief Hades: the subtitle stream chosen while another one, in the language of the audio, is
+   *        read in its place with the subtitles hidden (ReadForcedInAudioLanguage()): the one the
+   *        player reports as chosen, and the one shown when the subtitles are turned on again.
+   *        Its source is STREAM_SOURCE_NONE where none stands in.
+   */
+  struct
+  {
+    int source = STREAM_SOURCE_NONE;
+    int64_t demuxerId = -1;
+    int id = -1;
+  } m_subtitleStandInFor;
   CCurrentStream m_CurrentTeletext;
   CCurrentStream m_CurrentRadioRDS;
   CCurrentStream m_CurrentAudioID3;

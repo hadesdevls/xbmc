@@ -24,6 +24,7 @@
 #include "DVDInputStreams/DVDFactoryInputStream.h"
 #include "DVDInputStreams/DVDInputStream.h"
 #include "FileBitRate.h"
+#include "ForcedSubtitleStandIn.h"
 #include "MatroskaEditionChoice.h"
 #include "network/NetworkFileItemClassify.h"
 #if defined(HAVE_LIBBLURAY)
@@ -1606,6 +1607,8 @@ void CVideoPlayer::OpenDefaultStreams(bool reset)
       m_processInfo->GetVideoSettings().m_isDefaultVideoSettings.value_or(true);
 
   // open subtitle stream
+  // Hades: chosen anew, no stream stands in for another (ReadForcedInAudioLanguage())
+  m_subtitleStandInFor = {};
   SelectionStream as = m_SelectionStreams.Get(StreamType::AUDIO, GetAudioStream());
   PredicateSubtitlePriority psp(as.language, m_processInfo->GetVideoSettings().m_SubtitleStream);
   valid = false;
@@ -1628,11 +1631,16 @@ void CVideoPlayer::OpenDefaultStreams(bool reset)
         if (!psp.relevant(stream))
           visible = false;
 
+        // Hades: hidden, the picture stream in the language of the audio is read in place of this
+        // one, for the forced objects of its pictures (ForcedSubtitleStandIn.h); where there is
+        // none, Kodi's rule below
+        const bool forcedRead{!visible && ReadForcedInAudioLanguage(stream)};
+
         // Image type subtitles (e.g. VOBSUB) can support "forced" flag on overlays (images)
         // so you need to keep the stream open to parse "forced" flag on each image
         // since we leave the stream open by default, it is necessary to close it
         // if the language does not match the preferences.
-        if (!visible && StreamUtils::IsCodecSupportForcedOverlay(stream.codecId) &&
+        if (!forcedRead && !visible && StreamUtils::IsCodecSupportForcedOverlay(stream.codecId) &&
             !stream.language.Matches(as.language))
         {
           valid = false;
@@ -5238,6 +5246,8 @@ void CVideoPlayer::HandleMessages()
     else if (pMsg->IsType(CDVDMsg::PLAYER_SET_SUBTITLESTREAM))
     {
       auto pMsg2 = std::static_pointer_cast<CDVDMsgPlayerSetSubtitleStream>(pMsg);
+      // Hades: the stream the user chooses is the one chosen, none stands in for it
+      ForgetForcedStandIn();
 
       SelectionStream& st = m_SelectionStreams.Get(StreamType::SUBTITLE, pMsg2->GetStreamId());
       if(st.source != STREAM_SOURCE_NONE)
@@ -5264,6 +5274,11 @@ void CVideoPlayer::HandleMessages()
     else if (pMsg->IsType(CDVDMsg::PLAYER_SET_SUBTITLESTREAM_VISIBLE))
     {
       bool isVisible = std::static_pointer_cast<CDVDMsgBool>(pMsg)->m_value;
+
+      // Hades: shown again, the stream chosen comes back in place of the one read for the forced
+      // objects of its pictures (ReadForcedInAudioLanguage())
+      if (isVisible)
+        EndForcedStandIn();
 
       const auto& ss = m_SelectionStreams.Get(StreamType::SUBTITLE, GetSubtitle());
       const auto& as = m_SelectionStreams.Get(StreamType::AUDIO, GetAudioStream());
@@ -5292,12 +5307,19 @@ void CVideoPlayer::HandleMessages()
         TellDiscStreamChoice(StreamType::SUBTITLE, m_CurrentSubtitle.demuxerId,
                              m_CurrentSubtitle.id, m_CurrentSubtitle.source, isVisible);
 
+      // Hades: hidden, the picture stream in the language of the audio is read in place of the one
+      // chosen, for the forced objects of its pictures (ForcedSubtitleStandIn.h); where one stands
+      // in already, it stays; where there is none, Kodi's rule below
+      const SelectionStream chosen{ss};
+      const bool forcedRead{!isVisible && (m_subtitleStandInFor.source != STREAM_SOURCE_NONE ||
+                                           ReadForcedInAudioLanguage(chosen))};
+
       // Image type subtitles (e.g. VOBSUB) can support "forced" flag on overlays (images)
       // so you need to keep the stream open to parse "forced" flag on each image
       // since we leave the stream open by default, it is necessary to close it
       // if the language does not match the preferences.
-      if (!isVisible && StreamUtils::IsCodecSupportForcedOverlay(ss.codecId) &&
-          !ss.language.Matches(as.language))
+      if (!forcedRead && !isVisible && StreamUtils::IsCodecSupportForcedOverlay(chosen.codecId) &&
+          !chosen.language.Matches(as.language))
       {
         CloseStream(m_CurrentSubtitle, false);
       }
@@ -7292,6 +7314,8 @@ void CVideoPlayer::AdaptForcedSubtitles()
   SelectionStream ss = m_SelectionStreams.Get(StreamType::SUBTITLE, GetSubtitle());
   if (ss.flags & StreamFlags::FLAG_FORCED)
   {
+    // Hades: the forced stream of the new language is the one chosen
+    ForgetForcedStandIn();
     SelectionStream as = m_SelectionStreams.Get(StreamType::AUDIO, GetAudioStream());
     bool isVisible = false;
     for (const auto& stream : m_SelectionStreams.Get(StreamType::SUBTITLE))
@@ -7311,6 +7335,102 @@ void CVideoPlayer::AdaptForcedSubtitles()
 
     SetSubtitleVisibleInternal(isVisible);
   }
+  // Hades: hidden, the picture stream in the language of the new audio is read for the forced
+  // objects of its pictures, in place of the one chosen (ForcedSubtitleStandIn.h); where there is
+  // none, the stream read stays as it was
+  else if (!m_VideoPlayerVideo->IsSubtitleEnabled())
+    ReadForcedInAudioLanguage(ss);
+}
+
+bool CVideoPlayer::ReadForcedInAudioLanguage(const SelectionStream& chosen)
+{
+  // a DVD's navigator and a Blu-ray's menus choose the subtitles themselves, by the disc's program
+  if (!m_pInputStream || m_pInputStream->IsStreamType(DVDSTREAM_TYPE_DVD) ||
+      (m_pInputStream->IsStreamType(DVDSTREAM_TYPE_BLURAY) && m_State.menuType != MenuType::NONE))
+    return false;
+
+  const SelectionStream as{m_SelectionStreams.Get(StreamType::AUDIO, GetAudioStream())};
+  // in the order the player tries them
+  PredicateSubtitlePriority psp(as.language, m_processInfo->GetVideoSettings().m_SubtitleStream);
+  const std::vector<SelectionStream> streams{m_SelectionStreams.Get(StreamType::SUBTITLE, psp)};
+  int chosenAt = -1;
+  for (size_t i = 0; i < streams.size(); ++i)
+  {
+    if (streams[i].source == chosen.source && streams[i].demuxerId == chosen.demuxerId &&
+        streams[i].id == chosen.id)
+      chosenAt = static_cast<int>(i);
+  }
+
+  const int at = KODI::VIDEOPLAYER::FORCEDSUBTITLES::StandIn(
+      streams, chosenAt,
+      [](const SelectionStream& s)
+      {
+        return StreamUtils::IsCodecSupportForcedOverlay(s.codecId) &&
+               STREAM_SOURCE_MASK(s.source) != STREAM_SOURCE_NAV;
+      },
+      [&as](const SelectionStream& s) { return s.language.Matches(as.language); });
+  if (at < 0)
+    return false;
+
+  const SelectionStream& read = streams[at];
+  if (at == chosenAt || chosen.source == STREAM_SOURCE_NONE)
+    m_subtitleStandInFor = {};
+  else
+  {
+    m_subtitleStandInFor = {chosen.source, chosen.demuxerId, chosen.id};
+    CLog::Log(LOGINFO,
+              "CVideoPlayer: subtitles hidden: stream {} ({}) is read for the forced objects of its "
+              "pictures, in the language of the audio, in place of stream {} ({})",
+              read.type_index, read.language.AsIso6392T(), chosen.type_index,
+              chosen.language.AsIso6392T());
+  }
+
+  // (on a Blu-ray, the disc is told, so that its choice is this one); hidden, it is left in the
+  // demuxer as Kodi leaves a hidden stream (SetEnableStream())
+  if (!read.IsCurrent(m_CurrentSubtitle))
+  {
+    TellDiscStreamChoice(StreamType::SUBTITLE, read.demuxerId, read.id, read.source, false);
+    ReopenSubtitleStream(read);
+    SetEnableStream(m_CurrentSubtitle, false);
+  }
+  else
+    UpdateContentState();
+  return true;
+}
+
+void CVideoPlayer::EndForcedStandIn()
+{
+  if (m_subtitleStandInFor.source == STREAM_SOURCE_NONE)
+    return;
+  const int index{m_SelectionStreams.TypeIndexOf(StreamType::SUBTITLE, m_subtitleStandInFor.source,
+                                                 m_subtitleStandInFor.demuxerId,
+                                                 m_subtitleStandInFor.id)};
+  m_subtitleStandInFor = {};
+  if (index < 0)
+  {
+    // gone with a change of the streams: the one read stays
+    UpdateContentState();
+    return;
+  }
+  const SelectionStream chosen{m_SelectionStreams.Get(StreamType::SUBTITLE, index)};
+  CLog::Log(LOGINFO, "CVideoPlayer: subtitles shown: stream {} ({}) comes back", chosen.type_index,
+            chosen.language.AsIso6392T());
+  // (one disabled in the demuxer while hidden is reopened by the caller, as Kodi does)
+  if (!chosen.IsCurrent(m_CurrentSubtitle))
+  {
+    TellDiscStreamChoice(StreamType::SUBTITLE, chosen.demuxerId, chosen.id, chosen.source, true);
+    ReopenSubtitleStream(chosen);
+  }
+  else
+    UpdateContentState();
+}
+
+void CVideoPlayer::ForgetForcedStandIn()
+{
+  if (m_subtitleStandInFor.source == STREAM_SOURCE_NONE)
+    return;
+  m_subtitleStandInFor = {};
+  UpdateContentState();
 }
 
 bool CVideoPlayer::OpenTeletextStream(CDVDStreamInfo& hint)
@@ -9364,6 +9484,16 @@ void CVideoPlayer::UpdateContentState()
   m_content.m_subtitleIndex =
       m_SelectionStreams.TypeIndexOf(StreamType::SUBTITLE, m_CurrentSubtitle.source,
                                      m_CurrentSubtitle.demuxerId, m_CurrentSubtitle.id);
+  // Hades: the stream chosen, where another one stands in for it while the subtitles are hidden
+  // (ReadForcedInAudioLanguage())
+  if (m_subtitleStandInFor.source != STREAM_SOURCE_NONE)
+  {
+    const int chosen{m_SelectionStreams.TypeIndexOf(
+        StreamType::SUBTITLE, m_subtitleStandInFor.source, m_subtitleStandInFor.demuxerId,
+        m_subtitleStandInFor.id)};
+    if (chosen >= 0)
+      m_content.m_subtitleIndex = chosen;
+  }
 
   if (m_pInputStream->IsStreamType(DVDSTREAM_TYPE_DVD) && m_content.m_videoIndex == -1 &&
       m_content.m_audioIndex == -1)
