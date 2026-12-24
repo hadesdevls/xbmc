@@ -86,7 +86,7 @@ struct dvbridge_render_notes {
      * dvbridge_level1_effective() */
     bool level3_added, level3_refused;
     struct dvbridge_level1 level3, level3_not_used;
-    /* Hades: the trim pass (level 2) of the metadata of a picture mapped to the display
+    /* Hades: the trim pass (level 2 or 8) of the metadata of a picture mapped to the display
      * (dvbridge_hdr10_mapping::trims, dvbridge_trims.h), once each in a stream, of the first
      * picture that has it:
      * trim_used, a pass was drawn (trim: its block); trim_identity, a block of the display's target
