@@ -12,6 +12,7 @@
 #include "ServiceBroker.h"
 #include "addons/Skin.h"
 #include "application/Application.h"
+#include "application/FrameMoveGuardLock.h"
 #include "guilib/GUIComponent.h"
 #include "utils/XBMCTinyXML.h"
 #ifdef ENABLE_XBMC_TRACE_API
@@ -41,7 +42,9 @@ namespace XBMCAddonUtils
       m_languageHook->DelayedCallClose();
   }
 
-  static char defaultImage[1024];
+  // (Hades: one for each thread: a script's thread copies the image it is given while another
+  // script's thread asks for another)
+  static thread_local char defaultImage[1024];
 
   const char *getDefaultImage(const char* cControlType, const char* cTextureType)
   {
@@ -53,9 +56,15 @@ namespace XBMCAddonUtils
     control.SetAttribute("type", cControlType);
     TiXmlElement filler("description");
     control.InsertEndChild(filler);
-    auto skin = CServiceBroker::GetGUI()->GetSkinInfo();
-    if (skin)
-      skin->ResolveIncludes(&control);
+    {
+      // Hades: the skin's includes with the frame move guard held, on a script's thread: the
+      // application's thread loads them again for a skin it loads, after it set the skin
+      // (CApplicationSkinHandling::LoadSkin(), CSkinInfo::LoadIncludes()), with the guard held
+      const CFrameMoveGuardLock guard;
+      auto skin = CServiceBroker::GetGUI()->GetSkinInfo();
+      if (skin)
+        skin->ResolveIncludes(&control);
+    }
 
     // ok, now check for our texture type
     TiXmlElement *pTexture = control.FirstChildElement(cTextureType);
