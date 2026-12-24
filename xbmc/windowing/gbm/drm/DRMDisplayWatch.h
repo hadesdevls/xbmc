@@ -83,6 +83,16 @@ public:
   void SetAsked(const std::string& asked);
   //! A video is being set up, or has just ended (from the thread that draws)
   void VideoSeen() { m_videoSeen.store(Now(), std::memory_order_relaxed); }
+  //! Hades: the hot-plug events of the device in use heard so far (from any thread): one since
+  //! the last look at the display has it probed when the next video starts (CDisplayLook)
+  unsigned int Hotplugs() const { return m_hotplugs.load(std::memory_order_relaxed); }
+  //! Hades: the display in use was looked at again (a video started), and does or does not take
+  //! Dolby Vision Standard now: the rank of the output in use is that of what it has (from any
+  //! thread; taken before the next look at the outputs)
+  void SetInUseDolbyVision(bool dolbyVision)
+  {
+    m_inUseDolbyVision.store(dolbyVision ? 1 : 0, std::memory_order_relaxed);
+  }
 
 private:
   void Process() override;
@@ -111,6 +121,8 @@ private:
   mutable CCriticalSection m_section; //!< m_asked
   std::string m_asked;
   std::atomic<int64_t> m_videoSeen;
+  std::atomic<unsigned int> m_hotplugs{0}; //!< see Hotplugs()
+  std::atomic<int> m_inUseDolbyVision{-1}; //!< see SetInUseDolbyVision(); -1: nothing new
 };
 
 } // namespace GBM

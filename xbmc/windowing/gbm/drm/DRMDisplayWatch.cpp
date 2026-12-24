@@ -710,6 +710,10 @@ void CDRMDisplayWatch::Watch()
         {
           pending = true;
           notBefore = std::max(notBefore, now + SETTLE_TIME);
+          // Hades: of the device in use, for the look at its display when a video starts
+          const char* node = udev_device_get_devnode(device);
+          if (!node || m_node == node)
+            m_hotplugs.fetch_add(1, std::memory_order_relaxed);
         }
         udev_device_unref(device);
       }
@@ -728,6 +732,11 @@ void CDRMDisplayWatch::Watch()
 
     if (!pending || now < notBefore)
       continue;
+
+    // Hades: what the display in use has now, where it was looked at again when a video started
+    // (a TV that takes Dolby Vision since, or no longer): its output ranks as it does now
+    if (const int dolbyVision = m_inUseDolbyVision.exchange(-1); dolbyVision >= 0)
+      m_inUse.dolbyVision = dolbyVision != 0;
 
     // Nothing is looked at, and nothing is asked of Kodi, where no display could be a reason
     // to move. (What the settings name is told to this: SetAsked().)
