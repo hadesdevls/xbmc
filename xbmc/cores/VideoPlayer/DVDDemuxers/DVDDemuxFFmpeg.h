@@ -151,8 +151,9 @@ public:
 
   /*!
    * \brief Hades: around each read of the input by libavformat (dvd_file_read()). The time that a
-   *        read of a local file waits for its drive does not count against m_timeout, which would
-   *        end the video with the data back (DemuxReadStall.h).
+   *        read of a local file waits for its drive, or a read of a file on a network path for its
+   *        source, does not count against m_timeout, which would end the video with the data back
+   *        (DemuxReadStall.h).
    */
   void InputReadBegins();
   void InputReadEnded();
@@ -293,6 +294,7 @@ protected:
   std::function<bool()> m_cancelCheck;
   //! Hades: InputReadBegins() and InputReadEnded()
   bool m_inputLocalFile{false};
+  bool m_inputReadsWait{false};
   CDemuxReadStall m_readStall;
   std::optional<std::chrono::steady_clock::time_point> m_readStallToldAt;
   unsigned int m_readStallsUntold{0};
