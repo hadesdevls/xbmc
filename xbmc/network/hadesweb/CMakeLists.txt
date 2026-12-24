@@ -6,6 +6,7 @@ set(SOURCES Channel.cpp
             Service.cpp
             WebFilm.cpp
             WebLibrary.cpp
+            WebPc.cpp
             WebPicture.cpp
             WebSettings.cpp
             WebSound.cpp)

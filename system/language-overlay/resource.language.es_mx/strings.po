@@ -1787,6 +1787,30 @@ msgctxt "#66350"
 msgid "Being tried from Hades in your browser"
 msgstr "Se está probando desde Hades en el navegador"
 
+msgctxt "#66351"
+msgid "{1:s} asks that {0:s} may administer this TV: the settings, the add-ons and the files too. Do you allow it?"
+msgstr "{1:s} pide que {0:s} pueda administrar esta tele: también los ajustes, los complementos y los archivos. ¿Lo permites?"
+
+msgctxt "#66352"
+msgid "{0:s} asks to install LibreELEC Hades {1:s}. It is downloaded, and then the PC restarts. Install it now?"
+msgstr "{0:s} pide instalar LibreELEC Hades {1:s}. Se descarga y después la computadora se reinicia. ¿Instalarla ahora?"
+
+msgctxt "#66353"
+msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
+msgstr "{0:s} pide una llave para la domótica, {1:s}. Quien la tenga puede hacer las pocas cosas elegidas en ese celular, y nada más. ¿Lo permites?"
+
+msgctxt "#66355"
+msgid "A key for home automation"
+msgstr "Una llave para la domótica"
+
+msgctxt "#66356"
+msgid "Remove {0:s}? What uses it will not be able to do anything on this TV."
+msgstr "¿Quitar {0:s}? Lo que la use no podrá hacer nada en esta tele."
+
+msgctxt "#66357"
+msgid "They can do nothing until you let them in again"
+msgstr "No podrán hacer nada hasta que los dejes entrar otra vez"
+
 msgctxt "#66520"
 msgid "Smooth the bands of 8-bit SDR videos"
 msgstr "Suavizar las bandas de los videos SDR de 8 bits"

@@ -282,6 +282,7 @@ void CHadesWeb::Stop()
   Port(false);
   m_service.Stop();
   // (and nothing of what the phones had asked for stays: no notice, no timer, nothing measured)
+  PARTS::StopPc();
   PARTS::StopSound();
   PARTS::StopPicture();
   PARTS::StopLibrary();
@@ -575,6 +576,10 @@ void CHadesWeb::Perform(uint64_t ticket, Level level, const Order& order)
     return PARTS::Picture(order, answer);
   if (in(Op::EQUALIZER, Op::EQUALIZER_OWN))
     return PARTS::Sound(order, answer);
+  if (in(Op::PC, Op::UPDATE))
+    return PARTS::Pc(order, answer);
+  if (in(Op::KEYS, Op::KEY_OUT))
+    return PARTS::Pc(order, answer);
   const char* key = KeyOf(order.op);
   if (key || order.op == Op::HOME)
   {
@@ -863,6 +868,7 @@ void CHadesWeb::Gather()
   PARTS::TellSettings(tell);
   PARTS::TellPicture(tell);
   PARTS::TellSound(tell);
+  PARTS::TellPc(tell);
 
   m_service.Looked(
       [sections = std::move(sections)](CChannel& channel, int64_t)

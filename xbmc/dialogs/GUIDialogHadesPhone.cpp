@@ -315,19 +315,32 @@ void Change(const Phone& phone)
 void CGUIDialogHadesPhone::ShowPhones()
 {
   const std::vector<Phone> phones = CHadesWeb::Get().Phones();
-  if (phones.empty())
+  const std::vector<ActionKey> keys = CHadesWeb::Get().Keys();
+  if (phones.empty() && keys.empty())
     return Toast(Text(66329));
   std::vector<Row> rows;
   for (const Phone& phone : phones)
     rows.push_back({NameOf(phone.name), About(phone)});
-  if (phones.size() > 1)
-    rows.push_back({Text(66333), Text(66337)});
-  const int chosen = Choose(Text(66304), rows);
-  if (chosen < 0)
+  for (const ActionKey& key : keys)
+    rows.push_back({key.name, Text(66355)});
+  if (rows.size() > 1)
+    rows.push_back({Text(66333), Text(66357)});
+  const size_t chosen = static_cast<size_t>(Choose(Text(66304), rows));
+  if (chosen >= rows.size())
     return;
-  if (chosen < static_cast<int>(phones.size()))
+  if (chosen < phones.size())
     return Change(phones[chosen]);
-  if (CGUIDialogYesNo::ShowAndGetInput(CVariant{Text(66333)}, CVariant{Text(66338)}))
-    for (const Phone& phone : phones)
-      CHadesWeb::Get().Remove(phone.id);
+  if (chosen - phones.size() < keys.size())
+  {
+    const ActionKey& key = keys[chosen - phones.size()];
+    if (CGUIDialogYesNo::ShowAndGetInput(CVariant{Text(66304)}, CVariant{StringUtils::Format(Text(66356), key.name)}))
+      CHadesWeb::Get().RemoveKey(key.id);
+    return;
+  }
+  if (!CGUIDialogYesNo::ShowAndGetInput(CVariant{Text(66333)}, CVariant{Text(66338)}))
+    return;
+  for (const Phone& phone : phones)
+    CHadesWeb::Get().Remove(phone.id);
+  for (const ActionKey& key : keys)
+    CHadesWeb::Get().RemoveKey(key.id);
 }

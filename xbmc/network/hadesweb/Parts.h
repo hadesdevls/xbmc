@@ -128,4 +128,9 @@ void Sound(const Order& order, const CAnswer& answer);
 void TellSound(const Tell& tell);
 void StopSound();
 
+// ---- the PC: how it is, its log, its report, the phones and what is new (WebPc.cpp)
+void Pc(const Order& order, const CAnswer& answer);
+void TellPc(const Tell& tell);
+void StopPc();
+
 } // namespace HADESWEB::PARTS

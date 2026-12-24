@@ -32237,6 +32237,40 @@ msgctxt "#66350"
 msgid "Being tried from Hades in your browser"
 msgstr ""
 
+#. Hades: a question: {0:s} is the phone that would be allowed everything, {1:s} the one that asks for it
+#: xbmc/network/hadesweb/WebPc.cpp
+msgctxt "#66351"
+msgid "{1:s} asks that {0:s} may administer this TV: the settings, the add-ons and the files too. Do you allow it?"
+msgstr ""
+
+#. Hades: a question: {0:s} is the name of a phone, {1:s} a version such as 3.1
+#: xbmc/network/hadesweb/WebPc.cpp
+msgctxt "#66352"
+msgid "{0:s} asks to install LibreELEC Hades {1:s}. It is downloaded, and then the PC restarts. Install it now?"
+msgstr ""
+
+#. Hades: a question: {0:s} is the name of a phone, {1:s} the name of the key that it asks for
+#: xbmc/network/hadesweb/WebPc.cpp
+msgctxt "#66353"
+msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
+msgstr ""
+
+#. Hades: in the list of phones, under the name of a key
+#: xbmc/dialogs/GUIDialogHadesPhone.cpp
+msgctxt "#66355"
+msgid "A key for home automation"
+msgstr ""
+
+#. Hades: a question: {0:s} is the name of a key
+#: xbmc/dialogs/GUIDialogHadesPhone.cpp
+msgctxt "#66356"
+msgid "Remove {0:s}? What uses it will not be able to do anything on this TV."
+msgstr ""
+
+msgctxt "#66357"
+msgid "They can do nothing until you let them in again"
+msgstr ""
+
 #. Hades: help of the setting "Play GUI sounds" (34120). The names in quotes are the choices of that setting (34121 and 34123)
 #: system/settings/settings.xml
 msgctxt "#66480"
