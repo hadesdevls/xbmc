@@ -1302,6 +1302,18 @@ private:
   std::chrono::steady_clock::time_point m_modesNext;
   //! Hades: what a due look waited for, as written last
   std::string m_modesWaitTold;
+  //! Hades: whether a look at the display that went is due (MODELIST::LookAgainMs())
+  bool GoneLookDue() const;
+  //! Hades: the output of a display that went turned off, on a driver that holds its port
+  //! (MODELIST::HoldsGonePort()), and the display looked at again
+  void ReleaseGoneOutput(const std::string& output);
+  //! Hades: ... and on again once a look finds it back (MODELIST::TakesBack())
+  void TakeOutputBack(const std::string& output);
+  //! Hades: the output is off for a display that went (ReleaseGoneOutput()), the looks taken
+  //! since, and when the next one is due (none: only after a hot-plug event)
+  bool m_goneReleased{false};
+  unsigned int m_goneLooks{0};
+  std::optional<std::chrono::steady_clock::time_point> m_goneLookAt;
   //! Hades: LookAtLinkStatus(): the commits made for the link, the connector they are for, its
   //! property and the values of Good and Bad (none: it has no such property, nothing is done)
   LINK_STATUS::CRetrain m_linkRetrain;
