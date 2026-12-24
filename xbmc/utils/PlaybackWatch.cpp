@@ -142,7 +142,7 @@ void CPlaybackWatch::Declare(Properties& info)
        {"hades.conn.from", "hades.conn.code", "hades.conn.state", "hades.conn.arriving",
         "hades.conn.arrivingbar", "hades.conn.takes", "hades.conn.takesbar", "hades.conn.fastest",
         "hades.conn.ahead", "hades.conn.least", "hades.conn.out", "hades.conn.emptyin",
-        "hades.conn.note", "hades.ev.lost"})
+        "hades.conn.note", "hades.ev.lost", "hades.ev.lostcount"})
     info[key] = "";
   for (const Row& row : ROWS)
   {
@@ -222,6 +222,7 @@ void CPlaybackWatch::Publish(Properties& info) const
     info["hades.conn.out"] = Text(13170);
 
   info["hades.ev.lost"] = StringUtils::Format(Text(66121), m_ledger.Lost());
+  info["hades.ev.lostcount"] = std::to_string(m_ledger.Lost());
   // (the last one first)
   auto entry = entries.rbegin();
   for (const Row& row : ROWS)
