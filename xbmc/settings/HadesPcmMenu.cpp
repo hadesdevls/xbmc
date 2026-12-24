@@ -12,6 +12,7 @@
 #include "ServiceBroker.h"
 #include "cores/AudioEngine/Engines/ActiveAE/ActiveAE.h"
 #include "cores/AudioEngine/Utils/AEChannelInfo.h"
+#include "dialogs/GUIDialogFileBrowser.h"
 #include "dialogs/GUIDialogSelect.h"
 #include "filesystem/SpecialProtocol.h"
 #include "guilib/GUIComponent.h"
@@ -24,10 +25,12 @@
 #include "resources/ResourcesComponent.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
+#include "storage/MediaManager.h"
 #include "utils/Variant.h"
 #include "utils/log.h"
 
 #include <algorithm>
+#include <utility>
 
 namespace AE::SOUND::MENU
 {
@@ -127,6 +130,22 @@ int Pick(const std::string& title, const std::vector<std::string>& names, int in
     list->Add(name);
   list->SetSelected(inUse);
   return Open(*list, names.size());
+}
+
+std::string PickFile(const std::string& title, const std::string& mask)
+{
+  static std::pair<Session, std::string> last;
+  const auto session = SessionNow();
+  if (last.first != session)
+    last = {session, {}};
+  std::vector<CMediaSource> drives;
+  CServiceBroker::GetMediaManager().GetLocalDrives(drives);
+  CServiceBroker::GetMediaManager().GetRemovableDrives(drives);
+  auto path = last.second;
+  if (!CGUIDialogFileBrowser::ShowAndGetFile(drives, mask, title, path))
+    return {};
+  last = {session, path};
+  return CSpecialProtocol::TranslatePath(path);
 }
 
 Session SessionNow()

@@ -57,6 +57,9 @@ struct Row
 // are things to do. In Pick() one of them is what is in use, and has the mark.
 [[nodiscard]] int Select(const std::string& title, const std::vector<Row>& rows, int focus = 0);
 [[nodiscard]] int Pick(const std::string& title, const std::vector<std::string>& names, int inUse);
+// A file of this PC or of a drive on it, or none. It starts at the last one of this user, to
+// try another of the same folder.
+[[nodiscard]] std::string PickFile(const std::string& title, const std::string& mask);
 
 // Whose menu it is. Another one after each sign out, also of the same user. None: nobody's.
 using Session = std::shared_ptr<const std::string>;

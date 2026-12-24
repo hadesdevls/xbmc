@@ -11,9 +11,6 @@
 #include "HadesPcmMenu.h"
 #include "ServiceBroker.h"
 #include "cores/AudioEngine/Engines/ActiveAE/ActiveAE.h"
-#include "dialogs/GUIDialogFileBrowser.h"
-#include "filesystem/SpecialProtocol.h"
-#include "storage/MediaManager.h"
 
 #include <algorithm>
 #include <cmath>
@@ -141,13 +138,7 @@ struct Dialog
 
   static std::string Pick(Action, const Control::State& state)
   {
-    std::vector<CMediaSource> drives;
-    CServiceBroker::GetMediaManager().GetLocalDrives(drives);
-    CServiceBroker::GetMediaManager().GetRemovableDrives(drives);
-    std::string path;
-    if (!CGUIDialogFileBrowser::ShowAndGetFile(drives, ".wav|.cfg|.txt", Name(state), path))
-      return {};
-    return CSpecialProtocol::TranslatePath(path);
+    return PickFile(Name(state), ".wav|.cfg|.txt");
   }
 
   std::optional<Loaded> Load(const std::string& path, const Control::State& state)

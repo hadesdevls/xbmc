@@ -12,9 +12,6 @@
 #include "ServiceBroker.h"
 #include "cores/AudioEngine/Engines/ActiveAE/ActiveAE.h"
 #include "cores/AudioEngine/Utils/AEPeqStore.h"
-#include "dialogs/GUIDialogFileBrowser.h"
-#include "filesystem/SpecialProtocol.h"
-#include "storage/MediaManager.h"
 
 #include <algorithm>
 #include <iterator>
@@ -85,16 +82,10 @@ struct Dialog
 
   static std::string Pick(Action action, const Control::State& state)
   {
-    std::vector<CMediaSource> drives;
-    CServiceBroker::GetMediaManager().GetLocalDrives(drives);
-    CServiceBroker::GetMediaManager().GetRemovableDrives(drives);
     // (which output they are for, where that can be asked)
     const auto title =
         action == Action::SEPARATE || state.own ? Label(66656, state.place.name) : Label(65840);
-    std::string path;
-    if (!CGUIDialogFileBrowser::ShowAndGetFile(drives, ".txt", title, path))
-      return {};
-    return CSpecialProtocol::TranslatePath(path);
+    return PickFile(title, ".txt");
   }
 
   static std::optional<ImportResult> Load(const std::string& path, const Control::State&)
