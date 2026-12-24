@@ -18,8 +18,9 @@ repository names no later version), see
 **[LICENSES/GPL-3.0-or-later](GPL-3.0-or-later)**, the text of version 3; ArtCNN
 MIT, its notice in the file and `LICENSE-MIT-ArtCNN.txt` beside it (the file is
 made from the one its author publishes, which is kept with the tool that makes
-it in `tools/dvbridge/artcnn`). They are separate files, not compiled into the
-program.
+it in `tools/dvbridge/artcnn`); ACNet (ACNetGLSL, by TianZerL, a network of
+Anime4KCPP) MIT, its licence beside it as `LICENSE-MIT-ACNetGLSL.txt`. They are
+separate files, not compiled into the program.
 
 As LibreELEC builds it, the program is linked with the Samba client
 (GPL-3.0-or-later) and with FFmpeg built under version 3 of the GPL, so the

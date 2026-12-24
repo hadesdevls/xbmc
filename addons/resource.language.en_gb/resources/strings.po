@@ -28702,7 +28702,7 @@ msgstr ""
 #. Hades: help of setting "videoplayer.hadesupscaleranime"; translated in Estuary (#54065)
 #: system/settings/settings.xml
 msgctxt "#62065"
-msgid "For experts. A separate choice for animation and anime, used when the genre of the video, from your library or from the add-on that plays it, says Animation or Anime. \"Same as the other two\" (the default) keeps the two choices above. Choose one here to use it for animation instead, for instance a stronger one for anime while other videos keep a lighter one or Kodi's scaling. ArtCNN is offered here alone, as it is made for animation: measured, it leaves the least halo around hard lines of those that rebuild detail, and asks about as much of the graphics card as AiUpscale. With Dolby Vision, animation uses only FSRCNNX 16 and keeps the usual scaling with the others. Measured on Sol Levante (Netflix Open Content, CC BY 4.0), FSRCNNX 16 came nearer to the original than the usual scaling on average and in 7 of 8 frames; in the other, its edges came 0.0009 to 0.0057 further (Delta E ITP, where 1 is the smallest difference that may be seen). RAVU and ArtCNN took some frames further from the original. Applies at once."
+msgid "For experts. A separate choice for animation and anime, used when the genre of the video, from your library or from the add-on that plays it, says Animation or Anime. \"Same as the other two\" (the default) keeps the two choices above. Choose one here to use it for animation instead, for instance a stronger one for anime while other videos keep a lighter one or Kodi's scaling. ArtCNN is offered here alone, as it is made for animation: measured, it leaves the least halo around hard lines of those that rebuild detail, and asks about as much of the graphics card as AiUpscale. ACNet, also offered here alone, came nearest to the original of all on anime made smaller as encoders usually do (bicubic), asks about two thirds as much of the graphics card as ArtCNN, and leaves more halo than ArtCNN and less than AiUpscale. With Dolby Vision, animation uses only FSRCNNX 16 and keeps the usual scaling with the others. Measured on Sol Levante (Netflix Open Content, CC BY 4.0), FSRCNNX 16 came nearer to the original than the usual scaling on average and in 7 of 8 frames; in the other, its edges came 0.0009 to 0.0057 further (Delta E ITP, where 1 is the smallest difference that may be seen). RAVU and ArtCNN took some frames further from the original. Applies at once."
 msgstr ""
 
 #. Hades: value of the upscaler settings: off; translated in Estuary (#54066)
@@ -30319,6 +30319,12 @@ msgstr ""
 #: system/settings/settings.xml
 msgctxt "#63963"
 msgid "For experts. For the same three settings: how much of the rise towards your TV's peak a scene is given. 100 %, the default and the most, is the rise as it has always been; at 50 % every scene goes up half as far; at 0 % nothing is taken up. Black, the darkest tones and scenes brighter than your TV stay as they are, and nothing ever goes higher than at the default. Shown only while one of the three is on. Takes effect from the next video."
+msgstr ""
+
+#. Hades (2.0): value of the upscaler setting for animation: ACNet f8b8; translated in Estuary (#57884)
+#: system/settings/settings.xml
+msgctxt "#63964"
+msgid "ACNet (animation)"
 msgstr ""
 
 #. Hades: help of setting "videoscreen.hadesdvllcurve" (its label is #59844); translated in Estuary (#64200)
