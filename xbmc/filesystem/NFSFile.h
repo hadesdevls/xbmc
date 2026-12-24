@@ -43,6 +43,11 @@ public:
   CNfsContext(const CNfsContext&) = delete;
   CNfsContext& operator=(const CNfsContext&) = delete;
 
+  // Hades: they note since when a thread has held the context
+  void lock();
+  bool try_lock();
+  void unlock();
+
   struct nfs_context* GetNfsContext() const { return m_pNfsContext; }
   const std::string& GetConnectedIp() const { return m_resolvedHostName; }
   const std::string& GetConnectedExport() const { return m_exportPath; }
@@ -71,6 +76,8 @@ private:
     FAILED
   };
 
+  // Hades: a call on the context has waited for the server for longer than one that answers takes
+  bool IsStalled(std::chrono::time_point<std::chrono::steady_clock> now) const;
   void Touch(std::chrono::time_point<std::chrono::steady_clock> now);
   bool IsExpired(std::chrono::time_point<std::chrono::steady_clock> now,
                  std::chrono::steady_clock::duration timeout) const;
@@ -81,6 +88,9 @@ private:
   const std::string m_resolvedHostName;
   const std::string m_exportPath;
   struct nfs_context* const m_pNfsContext;
+
+  int m_holds = 0; // Hades: of the thread that holds the context
+  std::atomic<std::chrono::steady_clock::rep> m_heldSince{0}; // Hades: 0 while no thread does
 
   // written while mounting, under the context lock
   std::atomic<MountState> m_mountState{MountState::NONE}; // Hades: the pool reads it
@@ -153,8 +163,9 @@ public:
   // Contexts, retired ones included, with a keep alive due.
   std::vector<std::shared_ptr<CNfsContext>> GetKeepAlivesDue(TimePoint now) const;
 
-  // Hades: another thread holds one of the contexts, retired ones included.
-  bool IsHeld() const;
+  // Hades: a call may have to wait: one is waiting for a server that doesn't answer, on any context,
+  // retired ones included, or other threads hold every context of an export.
+  bool WouldWait() const;
 
 private:
   friend class CNfsContextLease;
@@ -197,8 +208,8 @@ public:
   void AddIdleConnection();
   void CheckIfIdle();
   /*!
-   * \brief Hades: another thread holds a context (a read that waits for the server holds it for as
-   * long as the server takes, up to the client's timeout)
+   * \brief Hades: a call made now may wait for a server that doesn't answer, up to the client's
+   * timeout, or for the calls of other threads
    */
   bool IsBusy() const;
   void Deinit();

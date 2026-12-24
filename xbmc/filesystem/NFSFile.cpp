@@ -65,6 +65,8 @@ constexpr auto KEEP_ALIVE_TIMEOUT = 45s; // half of lease_time
 // close fast unused contexts when no active connections, and an export's extra contexts
 constexpr auto IDLE_TIMEOUT = 30s;
 constexpr int KEEP_ALIVE_READ_TIMEOUT_MS = 1000;
+// Hades: a call that takes longer waits for a server that doesn't answer
+constexpr auto STALLED_CALL_TIME = 200ms;
 // Hades: an export's extra connection is mounted within this, or done without
 constexpr int EXTRA_MOUNT_TIMEOUT_MS = 2000;
 // Hades: how long a server that took no more connections is asked for no more
@@ -367,6 +369,36 @@ CNfsContext::~CNfsContext()
     nfs_destroy_context(m_pNfsContext);
 }
 
+void CNfsContext::lock()
+{
+  CCriticalSection::lock();
+  if (++m_holds == 1)
+    m_heldSince = std::chrono::steady_clock::now().time_since_epoch().count();
+}
+
+bool CNfsContext::try_lock()
+{
+  if (!CCriticalSection::try_lock())
+    return false;
+  if (++m_holds == 1)
+    m_heldSince = std::chrono::steady_clock::now().time_since_epoch().count();
+  return true;
+}
+
+void CNfsContext::unlock()
+{
+  if (--m_holds == 0)
+    m_heldSince = 0;
+  CCriticalSection::unlock();
+}
+
+bool CNfsContext::IsStalled(std::chrono::time_point<std::chrono::steady_clock> now) const
+{
+  const auto since = m_heldSince.load();
+  return since != 0 && now.time_since_epoch() - std::chrono::steady_clock::duration(since) >
+                           STALLED_CALL_TIME;
+}
+
 void CNfsContext::Touch(std::chrono::time_point<std::chrono::steady_clock> now)
 {
   std::unique_lock lock(m_stateLock);
@@ -608,18 +640,24 @@ std::vector<std::shared_ptr<CNfsContext>> CNfsContextPool::GetKeepAlivesDue(Time
   return due;
 }
 
-bool CNfsContextPool::IsHeld() const
+bool CNfsContextPool::WouldWait() const
 {
   std::unique_lock lock(m_lock);
 
+  const auto stalled = [now = std::chrono::steady_clock::now()](const auto& context)
+  { return context->IsStalled(now); };
   const auto held = [](const std::shared_ptr<CNfsContext>& context)
   {
     std::unique_lock attempt(*context, std::try_to_lock);
     return !attempt.owns_lock();
   };
-  return std::ranges::any_of(m_contexts, [&held](const auto& entry)
-                             { return std::ranges::any_of(entry.second, held); }) ||
-         std::ranges::any_of(m_retired, held);
+  return std::ranges::any_of(m_contexts,
+                             [&held, &stalled](const auto& entry)
+                             {
+                               return std::ranges::any_of(entry.second, stalled) ||
+                                      std::ranges::all_of(entry.second, held);
+                             }) ||
+         std::ranges::any_of(m_retired, stalled);
 }
 
 std::vector<struct nfsfh*> CNfsContext::GetDueKeepAlives(
@@ -891,7 +929,7 @@ void CNfsConnection::AddIdleConnection()
 
 bool CNfsConnection::IsBusy() const
 {
-  return m_pool.IsHeld();
+  return m_pool.WouldWait();
 }
 
 int CNfsConnection::setOptions(struct nfs_context* context)
