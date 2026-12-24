@@ -93,9 +93,21 @@ NPT_NetworkNameResolver::Resolve(const char*              name,
     //hints.ai_socktype = SOCK_STREAM;
     //hints.ai_flags    = AI_DEFAULT;
     struct addrinfo *infos = NULL;
+#if defined(NPT_CONFIG_ENABLE_IPV6)
+    const struct addrinfo* hints = NULL;
+#else
+    // Only IPv4 addresses are kept below: the lookup asks for them alone, with the flags of a
+    // lookup without hints. A lookup of both families waits for the IPv6 answer too, and a
+    // resolver that never gives it leaves it waiting for its timeout once per attempt (15 s).
+    struct addrinfo ipv4_hints;
+    NPT_SetMemory(&ipv4_hints, 0, sizeof(ipv4_hints));
+    ipv4_hints.ai_family = AF_INET;
+    ipv4_hints.ai_flags  = AI_V4MAPPED | AI_ADDRCONFIG;
+    const struct addrinfo* hints = &ipv4_hints;
+#endif
     int result = getaddrinfo(name,  /* hostname */
                              NULL,  /* servname */
-                             NULL,  /* hints    */
+                             hints, /* hints    */
                              &infos /* res      */);
     if (result != 0) {
         return MapGetAddrInfoErrorCode(result);
