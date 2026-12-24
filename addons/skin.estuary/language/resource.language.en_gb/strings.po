@@ -6919,3 +6919,43 @@ msgstr ""
 msgctxt "#54970"
 msgid "Its own HDR10+ is more faithful here: choose \"Where the display has no HDR10+\" in \"Play HDR10+ videos as Dolby Vision\"."
 msgstr ""
+
+#. Hades, label of the category "dolbyvision" (System) (core #63700)
+msgctxt "#55700"
+msgid "Dolby Vision"
+msgstr ""
+
+#. Hades, help of the category "dolbyvision" (core #63701)
+msgctxt "#55701"
+msgid "How Dolby Vision videos go out: to a TV that takes Dolby Vision, as HDR10 to a display that does not, and other HDR videos sent as Dolby Vision."
+msgstr ""
+
+#. Hades, label of the category "hdr" (System) (core #63702)
+msgctxt "#55702"
+msgid "HDR"
+msgstr ""
+
+#. Hades, help of the category "hdr" (core #63703)
+msgctxt "#55703"
+msgid "Whether the HDR of the display is used, how HDR videos are turned into SDR, how bright the menus are in HDR, and what the graphics card sends to the display."
+msgstr ""
+
+#. Hades, label of the category "projector" (System) (core #63704)
+msgctxt "#55704"
+msgid "Projector"
+msgstr ""
+
+#. Hades, help of the category "projector" (core #63705)
+msgctxt "#55705"
+msgid "Control of a home-cinema projector over the network: the lens memory by the shape of the picture, and the picture mode by the kind of video."
+msgstr ""
+
+#. Hades, label of the category "picturecalibration" (System) (core #63706)
+msgctxt "#55706"
+msgid "Picture calibration"
+msgstr ""
+
+#. Hades, help of the category "picturecalibration" (core #63707)
+msgctxt "#55707"
+msgid "A 3D LUT made by a calibration program for this display, applied as the last step of the picture."
+msgstr ""
