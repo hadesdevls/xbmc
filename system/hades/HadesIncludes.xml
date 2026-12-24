@@ -468,6 +468,26 @@
 		<entry key="hdr10">HDR10</entry>
 		<entry key="hlg">HLG</entry>
 	</map>
+	<include name="HadesLevelCell">
+		<param name="left">0</param>
+		<param name="top">0</param>
+		<param name="color">FFEEF2F5</param>
+		<param name="label" />
+		<param name="visible">true</param>
+		<definition>
+			<control type="label">
+				<left>$PARAM[left]</left>
+				<top>$PARAM[top]</top>
+				<width>78</width>
+				<height>30</height>
+				<aligny>center</aligny>
+				<font>Mono26</font>
+				<textcolor>$PARAM[color]</textcolor>
+				<label>$PARAM[label]</label>
+				<visible>$PARAM[visible]</visible>
+			</control>
+		</definition>
+	</include>
 	<include name="HadesPanelHeading">
 		<param name="kicker" />
 		<param name="label" />
