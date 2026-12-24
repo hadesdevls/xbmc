@@ -198,19 +198,16 @@ void CChannel::Call(uint32_t exchange, View box, int64_t now)
   }
 }
 
-bool CChannel::HandshakeAllowed(int64_t now)
+bool CChannel::HandshakeAllowed(Budget& budget, int64_t now)
 {
-  if (!m_started)
-  {
-    m_started = true;
-    m_handshakes = HANDSHAKES_AT_ONCE;
-    m_handshakesAt = now;
-  }
-  m_handshakes = std::min(HANDSHAKES_AT_ONCE, m_handshakes + HANDSHAKES_A_SECOND * static_cast<double>(now - m_handshakesAt) / 1000.0);
-  m_handshakesAt = now;
-  if (m_handshakes < 1.0)
+  if (!std::exchange(budget.started, true))
+    budget.left = HANDSHAKES_AT_ONCE;
+  else
+    budget.left = std::min(HANDSHAKES_AT_ONCE, budget.left + HANDSHAKES_A_SECOND * static_cast<double>(now - budget.at) / 1000.0);
+  budget.at = now;
+  if (budget.left < 1.0)
     return false;
-  m_handshakes -= 1.0;
+  budget.left -= 1.0;
   return true;
 }
 
@@ -230,7 +227,7 @@ void CChannel::Hello(uint32_t exchange, View box, int64_t now)
   }
   if (!phone || !m_phones.HasKey())
     return Refuse(exchange, Refusal::UNKNOWN);
-  if (!HandshakeAllowed(now))
+  if (!HandshakeAllowed(m_hellos[id], now))
     return Refuse(exchange, Refusal::BUSY);
 
   Bytes prologue(PROLOGUE.begin(), PROLOGUE.end());
@@ -705,7 +702,7 @@ void CChannel::Meet(uint32_t exchange, View box, bool scanned, int64_t now)
   // address, which anybody in the network could.
   if (!m_window || (m_window->candidate && (m_window->candidate->scanned || !scanned)))
     return Refuse(exchange, Refusal::CLOSED);
-  if (!HandshakeAllowed(now))
+  if (!scanned && !HandshakeAllowed(m_numbers, now))
     return Refuse(exchange, Refusal::BUSY);
   Key psk{};
   if (scanned && !SecretKey(m_window->secret, psk))
@@ -720,6 +717,9 @@ void CChannel::Meet(uint32_t exchange, View box, bool scanned, int64_t now)
   Bytes payload, message;
   if (!meeting.handshake->Read(box, payload) || !payload.empty())
     return Refuse(exchange, scanned ? Refusal::CLOSED : Refusal::FORM);
+  // (of those with the code only what comes next is work, and what did not open is of somebody who does not have it)
+  if (scanned && !HandshakeAllowed(m_codes, now))
+    return Refuse(exchange, Refusal::BUSY);
   if (!CRYPTO::Random(meeting.sid) || !meeting.handshake->Write({}, message))
     return Refuse(exchange, Refusal::BUSY);
   Bytes reply{MEET_BACK};
@@ -854,6 +854,7 @@ void CChannel::DropPhone(const PhoneId& id, const char* why)
       sessions.push_back(s->sid);
   for (const SessionId& sid : sessions)
     Drop(sid, why);
+  m_hellos.erase(id);
   if (m_phones.Remove(id))
     m_host.PhonesChanged();
 }

@@ -236,7 +236,14 @@ private:
   void Drop(const SessionId& sid, const char* why);
   void DropPhone(const PhoneId& id, const char* why);
   void DropCandidate();
-  bool HandshakeAllowed(int64_t now);
+  //! How many handshakes are worked on, of those who ask alike: so many at once, and so many a second
+  struct Budget
+  {
+    double left{0};
+    int64_t at{0};
+    bool started{false};
+  };
+  static bool HandshakeAllowed(Budget& budget, int64_t now);
 
   IHost& m_host;
   CPhones& m_phones;
@@ -249,9 +256,10 @@ private:
   uint64_t m_revision{0};
   uint64_t m_ticket{0};
   uint64_t m_serial{0};
-  double m_handshakes{0};
-  int64_t m_handshakesAt{0};
-  bool m_started{false};
+  // (what somebody in the network asks for without end takes nothing from the others: each phone that is known has its own,
+  // and who has the code on the TV is not kept waiting by those who write the address)
+  std::map<PhoneId, Budget> m_hellos;
+  Budget m_codes, m_numbers;
   int64_t m_now{0};
 };
 
