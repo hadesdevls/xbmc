@@ -430,6 +430,7 @@ const CWebSocketMessage* CWebSocket::Handle(const char* &buffer, size_t &length,
           return NULL;
         }
 
+        delete frame;
         m_state = WebSocketStateClosed;
         return NULL;
       }
