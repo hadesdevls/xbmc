@@ -97,6 +97,11 @@ public:
   //! asked, for whatever reason: also the ones that TakeFlipRefused() does not tell of, but for
   //! a commit made while the output is meant to be off. What such a commit carried is lost.
   virtual bool TakeFlipDropped() { return false; }
+  //! \brief Hades: whether the buffer given to the last FlipPage() went out to the output, with its
+  //! own request or with the one before it: false where the driver refused the commit, or no
+  //! framebuffer could be made of the buffer (CGBMSurface::GiveBackRefused()). True where there was
+  //! no buffer, and for an output that cannot tell.
+  virtual bool LastBufferTaken() const { return true; }
   //! \brief Hades: a change of mode that the driver kept refusing was given up since this was
   //! asked last (CDRMAtomic, CModesetRetry)
   virtual bool TakeModesetGivenUp() { return false; }

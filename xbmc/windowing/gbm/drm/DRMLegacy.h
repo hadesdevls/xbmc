@@ -26,8 +26,10 @@ public:
   bool SetVideoMode(const RESOLUTION_INFO& res, struct gbm_bo* bo) override;
   bool SetActive(bool active) override;
   bool InitDrm() override;
+  bool LastBufferTaken() const override { return m_bufferTaken; } // (Hades)
 
 private:
+  bool m_bufferTaken = true; //!< (Hades) the page flip of the last frame was queued
   bool WaitingForFlip();
   bool QueueFlip(struct gbm_bo* bo);
   static void PageFlipHandler(

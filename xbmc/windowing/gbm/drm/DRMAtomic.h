@@ -65,6 +65,7 @@ public:
   bool FlipPageAlone(struct gbm_bo* bo);
   bool TakeFlipRefused() override { return std::exchange(m_flipRefused, false); }
   bool TakeFlipDropped() override { return std::exchange(m_flipDropped, false); }
+  bool LastBufferTaken() const override { return m_bufferTaken; }
   FloatRefusal RefusedForBuffer(struct gbm_bo* bo) override;
   /*!
    * \brief Hades: a property of the user's choice (the colour format, the depth of the link): added
@@ -302,6 +303,7 @@ private:
   bool m_flipRefused = false;
   bool m_flipDropped = false; //!< see TakeFlipDropped(); kept until it is asked
   bool m_lastCommitRefused = false; //!< Hades: see LastCommitRefused()
+  bool m_bufferTaken = true; //!< Hades: see LastBufferTaken()
   std::optional<int> m_hdr10PlusTestError; //!< Hades: see TakeHDR10PlusTestError()
   uint64_t m_requestGeneration = 0; //!< Hades: see RequestGeneration()
   //! Hades: a copy of the last request whose test was refused and told (TakeFlipRefused()), and
