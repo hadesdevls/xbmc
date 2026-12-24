@@ -24,10 +24,13 @@ class CVideoGUIInfo : public CGUIInfoProvider
 {
 public:
   CVideoGUIInfo();
-  ~CVideoGUIInfo() override = default;
+  ~CVideoGUIInfo() override;
 
   // KODI::GUILIB::GUIINFO::IGUIInfoProvider implementation
   bool InitCurrentItem(CFileItem* item) override;
+  void UpdateAVInfo(const AudioStreamInfo& audioInfo,
+                    const VideoStreamInfo& videoInfo,
+                    const SubtitleStreamInfo& subtitleInfo) override;
   bool GetLabel(std::string& value,
                 const CFileItem* item,
                 int contextWindow,
@@ -52,6 +55,11 @@ private:
   bool GetPlaylistInfo(std::string& value, const CGUIInfo& info) const;
 
   const std::shared_ptr<CApplicationPlayer> m_appPlayer;
+
+  void LookOnceOpen();
+
+  class CLook;
+  std::shared_ptr<CLook> m_look; //!< of the video that plays; only the application's thread uses it
 };
 
 } // namespace KODI::GUILIB::GUIINFO

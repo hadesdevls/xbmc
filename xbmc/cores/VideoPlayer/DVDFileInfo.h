@@ -97,6 +97,9 @@ public:
    */
   static void StopReadings();
 
+  //! @brief Hades: Whether StopReadings() was called: Kodi is closing. Called from any thread.
+  static bool AreReadingsStopped();
+
 private:
   static bool DemuxerToStreamDetails(const std::shared_ptr<CDVDInputStream>& pInputStream,
                                      CDVDDemux* pDemux,

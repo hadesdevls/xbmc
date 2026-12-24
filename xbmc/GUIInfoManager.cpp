@@ -12820,6 +12820,20 @@ void CGUIInfoManager::SetCurrentItem(const CFileItem& item)
   ApplySetCurrentItem(item);
 }
 
+void CGUIInfoManager::CompleteCurrentItem(std::function<bool(CFileItem&)> complete)
+{
+  QueueChange(
+      [this, complete = std::move(complete)]
+      {
+        std::shared_ptr<const CFileItem> currentFile;
+        auto updated = std::make_shared<CFileItem>(*m_currentFile.Get(currentFile));
+        if (!complete(*updated))
+          return;
+        m_currentFile.Set(std::move(updated));
+        CServiceBroker::GetAnnouncementManager()->Announce(ANNOUNCEMENT::Info, "OnChanged");
+      });
+}
+
 void CGUIInfoManager::SetCurrentAlbumThumb(const std::string& thumbFileName)
 {
   // looked for on the thread that asks, as before

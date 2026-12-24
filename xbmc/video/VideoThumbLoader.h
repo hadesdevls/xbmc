@@ -73,15 +73,15 @@ public:
    */
  bool FillLibraryArt(CFileItem &item) override;
 
-protected:
-  CVideoDatabase *m_videoDatabase;
-  ArtCache m_artCache;
-
   /*! \brief Tries to detect missing data/info from a file and adds those
    \param item The CFileItem to process
    \return void
    */
   void DetectAndAddMissingItemData(CFileItem &item);
+
+protected:
+  CVideoDatabase *m_videoDatabase;
+  ArtCache m_artCache;
 
   const KODI::ART::Artwork& GetArtFromCache(const std::string& mediaType, const int id);
 

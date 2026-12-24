@@ -9,6 +9,7 @@
 #include "guilib/guiinfo/VideoGUIInfo.h"
 
 #include "FileItem.h"
+#include "GUIInfoManager.h"
 #include "PlayListPlayer.h"
 #include "ServiceBroker.h"
 #include "URL.h"
@@ -31,6 +32,8 @@
 #include "guilib/guiinfo/GUIInfoLabels.h"
 #include "guilib/guiinfo/GUIInfoUtils.h"
 #include "guilib/guiinfo/GUIInfoWindowsLock.h"
+#include "guilib/guiinfo/VideoLook.h"
+#include "jobs/IJobManager.h"
 #include "network/NetworkFileItemClassify.h"
 #include "playlists/PlayList.h"
 #include "resources/LocalizeStrings.h"
@@ -52,14 +55,59 @@
 
 #include <math.h>
 #include <memory>
+#include <utility>
 
 using namespace KODI::GUILIB;
 using namespace KODI::GUILIB::GUIINFO;
 using namespace KODI;
 
+/*!
+ * Hades: what a video that plays lacks (its art, its streams) is looked for beside its file, on a
+ * thread of the jobs, once the player has opened the file. It was looked for on the application's
+ * thread, one name after another, while the player opened it: with a server that does not answer,
+ * the interface stood still for minutes, and the player waited for its turn between those names.
+ */
+class CVideoGUIInfo::CLook : public CVideoThumbLoader
+{
+public:
+  explicit CLook(const CFileItem& item) : m_before(item), m_found(item) {}
+
+  bool IsOf(const CFileItem& item) const { return item.GetPath() == m_before.GetPath(); }
+  void Stop() { m_stopReads = true; }
+
+  //! On a thread of the jobs. \return false where it was stopped
+  bool Find() { return LoadItemLookup(&m_found) && !m_stopReads; }
+
+  //! On the application's thread, once Find() has ended. \return false where the video is another
+  bool Give(CFileItem& item)
+  {
+    if (m_stopReads || !IsOf(item))
+      return false;
+    m_ended = true;
+    TakeWhatWasFound(item, m_before, m_found);
+    return true;
+  }
+  bool HasEnded() const { return m_ended; }
+
+  //! \return true the first time
+  bool Begin() { return !std::exchange(m_begun, true); }
+
+private:
+  const CFileItem m_before;
+  CFileItem m_found;
+  bool m_begun{false};
+  bool m_ended{false};
+};
+
 CVideoGUIInfo::CVideoGUIInfo()
   : m_appPlayer(CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>())
 {
+}
+
+CVideoGUIInfo::~CVideoGUIInfo()
+{
+  if (m_look)
+    m_look->Stop();
 }
 
 int CVideoGUIInfo::GetPercentPlayed(const CVideoInfoTag* tag) const
@@ -74,6 +122,12 @@ int CVideoGUIInfo::GetPercentPlayed(const CVideoInfoTag* tag) const
 
 bool CVideoGUIInfo::InitCurrentItem(CFileItem* item)
 {
+  if (m_look && (!item || !m_look->IsOf(*item)))
+  {
+    m_look->Stop();
+    m_look.reset();
+  }
+
   if (item && VIDEO::IsVideo(*item))
   {
     // special case where .strm is used to start an audio stream
@@ -86,7 +140,17 @@ bool CVideoGUIInfo::InitCurrentItem(CFileItem* item)
     if (!item->HasArt("thumb"))
     {
       CVideoThumbLoader loader;
-      loader.LoadItem(item);
+      loader.LoadItemCached(item);
+      loader.DetectAndAddMissingItemData(*item);
+
+      // the item is set again as its playback starts: it is looked for once
+      if (m_look && m_look->HasEnded())
+        m_look->Give(*item);
+      else if (!m_look)
+      {
+        m_look = std::make_shared<CLook>(*item);
+        LookOnceOpen();
+      }
     }
 
     // find a thumb for this stream
@@ -106,6 +170,30 @@ bool CVideoGUIInfo::InitCurrentItem(CFileItem* item)
     return true;
   }
   return false;
+}
+
+void CVideoGUIInfo::UpdateAVInfo(const AudioStreamInfo& audioInfo,
+                                 const VideoStreamInfo& videoInfo,
+                                 const SubtitleStreamInfo& subtitleInfo)
+{
+  CGUIInfoProvider::UpdateAVInfo(audioInfo, videoInfo, subtitleInfo);
+  LookOnceOpen();
+}
+
+void CVideoGUIInfo::LookOnceOpen()
+{
+  // (the player has its streams before it says that they changed)
+  if (!m_look || !(m_appPlayer->HasVideo() || m_appPlayer->HasAudio()) || !m_look->Begin())
+    return;
+  CServiceBroker::GetJobManager()->Submit(
+      [look = m_look]
+      {
+        CGUIComponent* gui = look->Find() ? CServiceBroker::GetGUI() : nullptr;
+        if (gui)
+          gui->GetInfoManager().CompleteCurrentItem([look](CFileItem& current)
+                                                    { return look->Give(current); });
+      },
+      CJob::PRIORITY_NORMAL);
 }
 
 bool CVideoGUIInfo::GetLabel(std::string& value,

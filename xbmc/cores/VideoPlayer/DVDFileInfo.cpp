@@ -90,6 +90,11 @@ void CDVDFileInfo::StopReadings()
   g_readingsStopped = true;
 }
 
+bool CDVDFileInfo::AreReadingsStopped()
+{
+  return ReadingsStopped(nullptr);
+}
+
 bool CDVDFileInfo::GetFileDuration(const std::string& path,
                                    int& duration,
                                    const std::atomic<bool>* stop)

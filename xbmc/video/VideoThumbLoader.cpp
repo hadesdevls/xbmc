@@ -279,6 +279,13 @@ bool CVideoThumbLoader::LoadItemLookup(CFileItem* pItem)
       artTypes.emplace_back("thumb"); // always look for "thumb" art for files
     for (const auto& type : artTypes)
     {
+      // Hades: with a server that does not answer, each of these waits; nothing of it is stored
+      if (m_stopReads || CDVDFileInfo::AreReadingsStopped())
+      {
+        m_videoDatabase->Close();
+        return false;
+      }
+
       // for items not in the library, a plain file equal to the art cached in the texture database
       // for the item's path is looked up again, so that local art which was replaced or removed
       // since it was cached is noticed. Any other art the item already has is kept

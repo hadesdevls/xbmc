@@ -140,6 +140,12 @@ public:
   void ResetCurrentItem();
   void UpdateCurrentItem(const CFileItem& item, bool replaceLabels = true);
 
+  /*! \brief Hades: Adds to the playing item what was looked for on another thread
+   \param complete changes it, on the application's thread. It returns false where the playing item
+   is not the one that it was looked for: that one then stays as it is
+   */
+  void CompleteCurrentItem(std::function<bool(CFileItem&)> complete);
+
   // Current song stuff
   void SetCurrentAlbumThumb(const std::string& thumbFileName);
 

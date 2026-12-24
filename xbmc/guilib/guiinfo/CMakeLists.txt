@@ -41,6 +41,7 @@ set(HEADERS CoreELECLabels.h
             SkinGUIInfo.h
             SystemGUIInfo.h
             VideoGUIInfo.h
+            VideoLook.h
             VisualisationGUIInfo.h
             WeatherGUIInfo.h)
 
