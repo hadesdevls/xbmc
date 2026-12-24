@@ -570,6 +570,7 @@ public:
   static constexpr auto SETTING_AUDIOOUTPUT_HADESCENTRELEVEL = "audiooutput.hadescentrelevel";
   static constexpr auto SETTING_AUDIOOUTPUT_HADESDOWNMIXLEVELS = "audiooutput.hadesdownmixlevels";
   static constexpr auto SETTING_AUDIOOUTPUT_HADESPCMLIMIT = "audiooutput.hadespcmlimit";
+  static constexpr auto SETTING_AUDIOOUTPUT_HADESGPUHOLD = "audiooutput.hadesgpuhold";
   static constexpr auto SETTING_AUDIOOUTPUT_HADESSURROUNDTODOLBY =
       "audiooutput.hadessurroundtodolby";
   static constexpr auto SETTING_AUDIOOUTPUT_VOLUMESTEPS = "audiooutput.volumesteps";

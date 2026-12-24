@@ -56,6 +56,7 @@ set(HEADERS AEResampleFactory.h
             Utils/AudioSettingsWatch.h
             Utils/DialnormOverride.h
             Utils/DownmixLevels.h
+            Utils/GpuClockHold.h
             Utils/PackerMAT.h)
 
 if(TARGET ${APP_NAME_LC}::Alsa)
