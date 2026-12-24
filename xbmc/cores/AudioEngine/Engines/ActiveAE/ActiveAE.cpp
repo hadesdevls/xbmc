@@ -3911,8 +3911,10 @@ bool CActiveAE::RunStages()
             // turned off downmix normalization,
             // or if sink format is float (in order to prevent from clipping)
             // we need to run on a per sample basis
-            if ((*it)->m_amplify != 1.0f || !(*it)->m_processingBuffers->DoesNormalize() ||
-                (m_sinkFormat.m_dataFormat == AE_FMT_FLOAT))
+            const bool limit =
+                (*it)->m_amplify != 1.0f || !(*it)->m_processingBuffers->DoesNormalize() ||
+                m_sinkFormat.m_dataFormat == AE_FMT_FLOAT;
+            if (limit)
             {
               nb_floats = out->pkt->config.channels / out->pkt->planes;
               nb_loops = out->pkt->nb_samples;
@@ -3938,7 +3940,8 @@ bool CActiveAE::RunStages()
 
               // volume for stream
               float volume = (*it)->m_volume * (*it)->m_rgain;
-              if(nb_loops > 1)
+              // A sync correction can leave exactly one frame in the lead stream.
+              if (nb_loops > 1 || (m_mode == MODE_PCM && limit))
                 volume *= (*it)->m_limiter.Run((float**)out->pkt->data, out->pkt->config.channels, i*nb_floats, out->pkt->planes > 1);
 
               for(int j=0; j<out->pkt->planes; j++)
