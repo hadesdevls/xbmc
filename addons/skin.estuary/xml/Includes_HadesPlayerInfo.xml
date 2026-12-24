@@ -435,8 +435,67 @@
 						<label>$PARAM[label]</label>
 					</control>
 				</control>
+				<!-- (Hades: the receiver renders the objects of the stream there: a ring of the light of sound,
+				     SpeakerPlan.h) -->
 				<control type="group">
-					<visible>$PARAM[dim] + !String.Contains(Window(Home).Property(hades.audio.spk),;$PARAM[id];)</visible>
+					<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;$PARAM[id];) + String.Contains(Window(Home).Property(hades.audio.spkobj),;$PARAM[id];)</visible>
+					<control type="image">
+						<centerleft>0</centerleft>
+						<centertop>0</centertop>
+						<width>$PARAM[box]</width>
+						<height>$PARAM[box]</height>
+						<texture colordiffuse="FFFFDEB3">buttons/roundbutton-fo.png</texture>
+					</control>
+					<control type="image">
+						<centerleft>0</centerleft>
+						<centertop>0</centertop>
+						<width>$PARAM[inner]</width>
+						<height>$PARAM[inner]</height>
+						<texture colordiffuse="FF0D0E12">buttons/roundbutton-fo.png</texture>
+					</control>
+					<control type="label">
+						<centerleft>0</centerleft>
+						<centertop>0</centertop>
+						<width>$PARAM[size]</width>
+						<height>$PARAM[size]</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<font>$PARAM[font]</font>
+						<textcolor>FFFFDEB3</textcolor>
+						<label>$PARAM[label]</label>
+					</control>
+				</control>
+				<!-- (Hades: the display or receiver declares it, and nothing is sent to it: a grey ring) -->
+				<control type="group">
+					<visible>!String.Contains(Window(Home).Property(hades.audio.spk),;$PARAM[id];) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;$PARAM[id];) + String.Contains(Window(Home).Property(hades.audio.spkdecl),;$PARAM[id];)</visible>
+					<control type="image">
+						<centerleft>0</centerleft>
+						<centertop>0</centertop>
+						<width>$PARAM[box]</width>
+						<height>$PARAM[box]</height>
+						<texture colordiffuse="FF8C93A1">buttons/roundbutton-fo.png</texture>
+					</control>
+					<control type="image">
+						<centerleft>0</centerleft>
+						<centertop>0</centertop>
+						<width>$PARAM[inner]</width>
+						<height>$PARAM[inner]</height>
+						<texture colordiffuse="FF0D0E12">buttons/roundbutton-fo.png</texture>
+					</control>
+					<control type="label">
+						<centerleft>0</centerleft>
+						<centertop>0</centertop>
+						<width>$PARAM[size]</width>
+						<height>$PARAM[size]</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<font>$PARAM[font]</font>
+						<textcolor>FFB8BEC9</textcolor>
+						<label>$PARAM[label]</label>
+					</control>
+				</control>
+				<control type="group">
+					<visible>$PARAM[dim] + !String.Contains(Window(Home).Property(hades.audio.spk),;$PARAM[id];) + !String.Contains(Window(Home).Property(hades.audio.spkobj),;$PARAM[id];) + !String.Contains(Window(Home).Property(hades.audio.spkdecl),;$PARAM[id];)</visible>
 					<control type="image">
 						<centerleft>0</centerleft>
 						<centertop>0</centertop>

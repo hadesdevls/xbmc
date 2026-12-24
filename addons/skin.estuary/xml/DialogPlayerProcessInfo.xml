@@ -2655,6 +2655,35 @@
 						<param name="width" value="530"/>
 						<param name="height" value="32"/>
 					</include>
+					<!-- (Hades: the speakers: the channels Hades sends and what a downmix folds, where it decodes; what the
+					     display or receiver declares, from its EDID; what becomes of the objects of Atmos passed
+					     through. SpeakerPlan.h) -->
+					<include content="HadesPanelRowText">
+						<param name="name" value="$ADDON[skin.estuary 54946]"/>
+						<param name="value" value="$VAR[HadesAudioSentVar]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.audio.sent))"/>
+						<param name="font" value="font10"/>
+						<param name="width" value="530"/>
+						<param name="namewidth" value="250"/>
+						<param name="valuewidth" value="280"/>
+						<param name="rowheight" value="32"/>
+						<param name="valuetop" value="-1"/>
+						<param name="ruletop" value="-2"/>
+						<param name="valuemax" value="96"/>
+					</include>
+					<include content="HadesPanelRowText">
+						<param name="name" value="$ADDON[skin.estuary 54935]"/>
+						<param name="value" value="$VAR[HadesAudioDeclVar]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.audio.decl)) | !String.IsEmpty(Window(Home).Property(hades.audio.declwhy)) | !String.IsEmpty(Window(Home).Property(hades.audio.objects))"/>
+						<param name="font" value="font10"/>
+						<param name="width" value="530"/>
+						<param name="namewidth" value="130"/>
+						<param name="valuewidth" value="400"/>
+						<param name="rowheight" value="32"/>
+						<param name="valuetop" value="-1"/>
+						<param name="ruletop" value="-2"/>
+						<param name="valuemax" value="96"/>
+					</include>
 				</control>
 				<control type="grouplist">
 					<left>1186</left>
@@ -2670,9 +2699,12 @@
 						<param name="width" value="530"/>
 					</include>
 				</control>
-				<!-- the speakers that the layout lights, in a plan of the room seen from above: the screen at the
-				     top, the seat in the middle, the height speakers (smaller) over the floor ones they sit between;
-				     a lit one is a disc of the warm light, one that is not lit a grey ring -->
+				<!-- the speakers, in a plan of the room seen from above: the screen at the top, the seat in the
+				     middle, the height speakers (smaller) over the floor ones they sit between. (Hades: four states,
+				     SpeakerPlan.h: a disc of the warm light gets sound, from the stream passed through or the
+				     channels Hades sends; a ring of that light, the receiver renders the stream's objects there;
+				     a grey ring, the display or receiver declares it and nothing goes to it; the faint ring of the
+				     plan, nothing is known of it. The legend below says it.) -->
 				<control type="group">
 					<left>1186</left>
 					<top>210</top>
@@ -2786,6 +2818,29 @@
 						<param name="size" value="44"/>
 						<param name="font" value="font_flag"/>
 					</include>
+					<!-- (Hades: the top middle pair, over the sides: TpSiL/TpSiR of the speaker allocation) -->
+					<include content="HadesSpeaker">
+						<param name="x" value="172"/>
+						<param name="y" value="248"/>
+						<param name="id" value="TSL"/>
+						<param name="label" value="TSL"/>
+						<param name="dim" value="false"/>
+						<param name="box" value="66"/>
+						<param name="inner" value="60"/>
+						<param name="size" value="44"/>
+						<param name="font" value="font_flag"/>
+					</include>
+					<include content="HadesSpeaker">
+						<param name="x" value="358"/>
+						<param name="y" value="248"/>
+						<param name="id" value="TSR"/>
+						<param name="label" value="TSR"/>
+						<param name="dim" value="false"/>
+						<param name="box" value="66"/>
+						<param name="inner" value="60"/>
+						<param name="size" value="44"/>
+						<param name="font" value="font_flag"/>
+					</include>
 					<include content="HadesSpeaker">
 						<param name="x" value="478"/>
 						<param name="y" value="248"/>
@@ -2854,11 +2909,90 @@
 					<label>$ADDON[skin.estuary 51853]</label>
 					<visible>String.IsEmpty(Window(Home).Property(hades.audio.spk))</visible>
 				</control>
+				<!-- (Hades: the legend of the plan) -->
+				<control type="grouplist">
+					<left>1186</left>
+					<top>664</top>
+					<width>530</width>
+					<height>30</height>
+					<orientation>horizontal</orientation>
+					<itemgap>8</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<visible>!String.IsEmpty(Window(Home).Property(hades.audio.spk))</visible>
+					<control type="image">
+						<top>7</top>
+						<width>16</width>
+						<height>16</height>
+						<texture colordiffuse="FFFFDEB3">buttons/roundbutton-fo.png</texture>
+					</control>
+					<control type="label">
+						<width>auto</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF8C93A1</textcolor>
+						<label>$ADDON[skin.estuary 54949]</label>
+					</control>
+					<control type="group">
+						<width>16</width>
+						<height>30</height>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.audio.spkobj))</visible>
+						<control type="image">
+							<top>7</top>
+							<width>16</width>
+							<height>16</height>
+							<texture colordiffuse="FFFFDEB3">buttons/roundbutton-fo.png</texture>
+						</control>
+						<control type="image">
+							<left>2</left>
+							<top>9</top>
+							<width>12</width>
+							<height>12</height>
+							<texture colordiffuse="FF0D0E12">buttons/roundbutton-fo.png</texture>
+						</control>
+					</control>
+					<control type="label">
+						<width>auto</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF8C93A1</textcolor>
+						<label>$ADDON[skin.estuary 54950]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.audio.spkobj))</visible>
+					</control>
+					<control type="group">
+						<width>16</width>
+						<height>30</height>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.audio.spkdecl))</visible>
+						<control type="image">
+							<top>7</top>
+							<width>16</width>
+							<height>16</height>
+							<texture colordiffuse="FF8C93A1">buttons/roundbutton-fo.png</texture>
+						</control>
+						<control type="image">
+							<left>2</left>
+							<top>9</top>
+							<width>12</width>
+							<height>12</height>
+							<texture colordiffuse="FF0D0E12">buttons/roundbutton-fo.png</texture>
+						</control>
+					</control>
+					<control type="label">
+						<width>auto</width>
+						<height>30</height>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF8C93A1</textcolor>
+						<label>$ADDON[skin.estuary 54951]</label>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.audio.spkdecl))</visible>
+					</control>
+				</control>
 				<!-- where the player has not said which speakers the sound has, the plane shows the usual layout of
 				     the stream's number of channels (hades.audio.spkfrom "count"), and says that it is that -->
 				<control type="label">
 					<left>1186</left>
-					<top>664</top>
+					<top>692</top>
 					<width>530</width>
 					<height>40</height>
 					<aligny>center</aligny>

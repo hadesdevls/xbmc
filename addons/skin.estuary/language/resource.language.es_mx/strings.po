@@ -6438,3 +6438,87 @@ msgstr "comprobado: el HDR funciona"
 msgctxt "#54934"
 msgid "checked: no HDR in 3D"
 msgstr "comprobado: sin HDR en 3D"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: row of the speakers that the TV or receiver declares in its EDID
+msgctxt "#54935"
+msgid "Speakers"
+msgstr "Altavoces"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: ... it declares none
+msgctxt "#54937"
+msgid "none: its EDID declares no speakers"
+msgstr "ninguno: su EDID no declara altavoces"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: ... the sound goes to an output that is no display (analog, USB, Bluetooth)
+msgctxt "#54938"
+msgid "not read: the sound goes to another output"
+msgstr "sin leer: el sonido va a otra salida"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: ... the sound goes to the HDMI of another display
+msgctxt "#54939"
+msgid "not read: the sound goes to another display"
+msgstr "sin leer: el sonido va a otra pantalla"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: ... not known (no output open yet)
+msgctxt "#54940"
+msgid "not known yet"
+msgstr "aún no se sabe"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: ... it declares the format and speakers beyond the bed
+msgctxt "#54942"
+msgid "the receiver renders the objects there, heights included"
+msgstr "el receptor reproduce ahí los objetos, también en altura"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: ... it declares the format and no speaker beyond the bed
+msgctxt "#54943"
+msgid "the receiver renders the objects; it declares no heights"
+msgstr "el receptor reproduce los objetos; no declara alturas"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: ... it does not declare the object format of the stream
+msgctxt "#54944"
+msgid "the receiver does not declare the objects: the bed alone"
+msgstr "el receptor no declara los objetos: solo la base"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: ... DTS:X, or the speakers of the receiver not known
+msgctxt "#54945"
+msgid "objects: if the receiver decodes them"
+msgstr "objetos: si el receptor los decodifica"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: row of the channels of PCM that Hades sends
+msgctxt "#54946"
+msgid "Channels sent"
+msgstr "Canales enviados"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: a channel that the downmix leaves out ("LFE left out")
+msgctxt "#54948"
+msgid "left out"
+msgstr "sin usar"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: legend of the plan of the speakers: a speaker that gets sound
+msgctxt "#54949"
+msgid "Sound"
+msgstr "Sonido"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: legend: a speaker the receiver renders objects to
+msgctxt "#54950"
+msgid "Objects (receiver)"
+msgstr "Objetos (receptor)"
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Hades, player information: legend: a speaker declared that gets nothing
+msgctxt "#54951"
+msgid "Declared only"
+msgstr "Solo declarado"

@@ -1016,6 +1016,25 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.format),mlp) + String.IsEqual(VideoPlayer.AudioCodec,mlp)">$ADDON[skin.estuary 51820]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.format),ac3) | String.IsEqual(Window(Home).Property(hades.audio.format),eac3)">$ADDON[skin.estuary 51857]</value>
 	</variable>
+	<!-- Hades: the rows of the speakers of the Audio page (SpeakerPlan.h) -->
+	<!-- (the channels sent, and what the downmix folds into what) -->
+	<variable name="HadesAudioSentVar">
+		<value>$INFO[Window(Home).Property(hades.audio.sent)]$INFO[Window(Home).Property(hades.audio.fold),; ,]$INFO[Window(Home).Property(hades.audio.folddrop),; , $ADDON[skin.estuary 54948]]</value>
+	</variable>
+	<variable name="HadesAudioDeclVar">
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.audio.decl))">$INFO[Window(Home).Property(hades.audio.decl)]$INFO[Window(Home).Property(hades.audio.declby), (,)]$VAR[HadesAudioObjectsSaidVar]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.declwhy),none)">$ADDON[skin.estuary 54937]$VAR[HadesAudioObjectsSaidVar]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.declwhy),other)">$ADDON[skin.estuary 54938]$VAR[HadesAudioObjectsSaidVar]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.declwhy),otherdisplay)">$ADDON[skin.estuary 54939]$VAR[HadesAudioObjectsSaidVar]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.declwhy),notknown)">$ADDON[skin.estuary 54940]$VAR[HadesAudioObjectsSaidVar]</value>
+	</variable>
+	<!-- (what becomes of the objects of Atmos or DTS:X passed through, after the speakers declared) -->
+	<variable name="HadesAudioObjectsSaidVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.objects),yes)">; $ADDON[skin.estuary 54942]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.objects),noheights)">; $ADDON[skin.estuary 54943]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.objects),notdeclared)">; $ADDON[skin.estuary 54944]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.objects),notknown)">; $ADDON[skin.estuary 54945]</value>
+	</variable>
 	<variable name="HadesAudioObjectsVar">
 		<!-- the beds and the dynamic objects of Dolby Atmos: "bed 7.1.2 + 9 objects" -->
 		<value>$INFO[Player.Process(audiobedlayout),$ADDON[skin.estuary 52242] , + ]$INFO[Player.Process(audio.object.count),, $ADDON[skin.estuary 52243]]</value>
