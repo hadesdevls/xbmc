@@ -53,6 +53,7 @@ set(HEADERS AudioSinkAE.h
             MultiviewChoice.h
             MultiviewDisc.h
             FilmTimer.h
+            OverlayFrameMatch.h
             PTSTracker.h
             RepeatedField.h
             SubtitleSeekMemory.h
