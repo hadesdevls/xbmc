@@ -11,6 +11,7 @@
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/SettingsComponent.h"
+#include "utils/StringUtils.h"
 #include "utils/log.h"
 #include <chrono>
 #include <string>
@@ -86,6 +87,43 @@ bool SameView(const dvbridge_view& a, const dvbridge_view& b)
   return a.src_x0 == b.src_x0 && a.src_y0 == b.src_y0 && a.src_x1 == b.src_x1 &&
          a.src_y1 == b.src_y1 && a.dst_x == b.dst_x && a.dst_y == b.dst_y &&
          a.dst_width == b.dst_width && a.dst_height == b.dst_height;
+}
+
+// Hades: what the Dolby Vision metadata of a picture says of its stream, for the log. What the
+// display is sent depends on it, and a stream whose picture comes out wrong can be told from one
+// that plays right by it. Only for metadata that the renderer has checked (offsets and the
+// bounds of its extension blocks).
+std::string DescribeMetadata(const void* metadata)
+{
+  const auto* parsed = static_cast<const AVDOVIMetadata*>(metadata);
+  const AVDOVIRpuDataHeader* header = av_dovi_get_header(parsed);
+  const AVDOVIColorMetadata* color = av_dovi_get_color(parsed);
+  std::string levels;
+  for (int i = 0; i < parsed->num_ext_blocks; ++i)
+  {
+    if (!levels.empty())
+      levels += ' ';
+    levels += std::to_string(static_cast<unsigned int>(av_dovi_get_ext(parsed, i)->level));
+  }
+  return StringUtils::Format(
+      "RPU profile {} level {}, base layer {} bits {} range, enhancement layer {} bits, "
+      "reconstruction {} bits, residual {}; metadata id {}, signal: EOTF {}, {} bits, colour "
+      "space {}, chroma {}, range {}, source {} to {} (PQ); extension levels: {}",
+      static_cast<unsigned int>(header->vdr_rpu_profile),
+      static_cast<unsigned int>(header->vdr_rpu_level),
+      static_cast<unsigned int>(header->bl_bit_depth),
+      header->bl_video_full_range_flag ? "full" : "limited",
+      static_cast<unsigned int>(header->el_bit_depth),
+      static_cast<unsigned int>(header->vdr_bit_depth),
+      header->disable_residual_flag ? "off" : "on",
+      static_cast<unsigned int>(color->dm_metadata_id),
+      static_cast<unsigned int>(color->signal_eotf),
+      static_cast<unsigned int>(color->signal_bit_depth),
+      static_cast<unsigned int>(color->signal_color_space),
+      static_cast<unsigned int>(color->signal_chroma_format),
+      static_cast<unsigned int>(color->signal_full_range_flag),
+      static_cast<unsigned int>(color->source_min_pq),
+      static_cast<unsigned int>(color->source_max_pq), levels.empty() ? "none" : levels);
 }
 } // namespace
 
@@ -330,13 +368,19 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
     m_pendingDetail.cm4 = (m_pendingInfo & CDVPlaybackInfo::CM4) != 0;
     if (!m_reportedFrame)
     {
-      CLog::Log(LOGDEBUG,
-                "DVBridge: first prepared frame base={}x{} layout={} enhancement={} "
-                "fel={} cm4={} metadata_bytes={} geometry={},{},{}x{} path={}",
-                base.width, base.height, static_cast<int>(base.layout), enhancement != nullptr,
-                fel, (m_pendingInfo & CDVPlaybackInfo::CM4) != 0, metadata.Size(),
-                geometry.x, geometry.y, geometry.width, geometry.height,
-                m_direct ? "packed" : "float-composition");
+      // Hades: in the log without debugging, to tell a stream whose picture comes out wrong
+      // from one that plays right
+      CLog::Log(LOGINFO,
+                "DVBridge: the first picture of this stream: base {}x{} (layout {}), {}, content "
+                "mapping {}; {}; {} bytes of metadata; drawn at {},{} {}x{} by the {} render",
+                base.width, base.height, static_cast<int>(base.layout),
+                fel       ? "with the residual of its enhancement layer"
+                : omitted ? "without the residual of its enhancement layer, which is missing"
+                : enhancement ? "with an enhancement layer that carries no residual"
+                              : "no enhancement layer",
+                (m_pendingInfo & CDVPlaybackInfo::CM4) ? "v4.0" : "v2.9",
+                DescribeMetadata(metadata.Data()), metadata.Size(), geometry.x, geometry.y,
+                geometry.width, geometry.height, m_direct ? "packed" : "float-composition");
       m_reportedFrame = true;
     }
   }
@@ -581,13 +625,14 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
     if (!m_converted++)
       CLog::Log(LOGINFO,
                 "DVBridge: Dolby Vision reconstructed for output as HDR10: base {}x{}, {}, into "
-                "{}x{} of a {}x{} output",
+                "{}x{} of a {}x{} output; {}",
                 base.width, base.height,
                 fel       ? "with the residual of its enhancement layer"
                 : omitted ? "without the residual of its enhancement layer, which is missing"
                 : layered ? "with an enhancement layer that carries no residual"
                           : "no enhancement layer",
-                view.dst_width, view.dst_height, width, height);
+                view.dst_width, view.dst_height, width, height,
+                DescribeMetadata(metadata.Data()));
   }
   if (layered)
     dvbridge_gl_frame_release(&el);
