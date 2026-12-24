@@ -85,6 +85,15 @@ struct Context
   int density = MAX_DENSITY;
 };
 
+//! Who has the analyser open
+enum Holder : unsigned
+{
+  DIALOG = 1,
+  AFAR = 2
+};
+constexpr int64_t AFAR_EVERY_US = 480000; //!< between two passes that only somebody afar looks at
+constexpr int64_t PICTURE_ASKED_US = 3000000;
+
 //! The thread that makes the numbers and the pictures (alive while the analyser is open)
 class CDrawer
 {
@@ -115,6 +124,8 @@ public:
     std::unique_lock lock(m_mutex);
     m_last.reset();
     m_shown = Shown{};
+    m_afar = Afar{};
+    m_picture = AfarPicture{};
     m_late = false;
   }
   void Post(std::unique_ptr<std::pair<Pass, Context>> pass)
@@ -142,6 +153,15 @@ public:
     ++m_epoch;
     m_queue.reset();
     m_redraw = false;
+    if (m_afar.shown.state != state || m_afar.shown.why != why)
+    {
+      Afar unavailable;
+      unavailable.shown.state = state;
+      unavailable.shown.why = why;
+      unavailable.generation = m_afar.generation + 1;
+      m_afar = std::move(unavailable);
+      m_picture = {m_picture.generation + 1, {}, {}};
+    }
     if (m_shown.state == state && m_shown.why == why)
       return;
     Shown unavailable;
@@ -156,6 +176,11 @@ public:
   {
     std::unique_lock lock(m_mutex);
     m_late = late;
+    if (m_afar.shown.late != late)
+    {
+      m_afar.shown.late = late;
+      m_afar.generation++;
+    }
     if (m_shown.late == late)
       return;
     m_shown.late = late;
@@ -169,7 +194,24 @@ public:
     shown = m_shown;
     return true;
   }
+  bool TakeAfar(Afar& afar, uint64_t generation)
+  {
+    std::unique_lock lock(m_mutex);
+    if (m_afar.generation == generation)
+      return false;
+    afar = m_afar;
+    return true;
+  }
+  bool TakePicture(AfarPicture& picture, uint64_t generation)
+  {
+    std::unique_lock lock(m_mutex);
+    if (m_picture.generation == generation || m_picture.now.pixels.empty())
+      return false;
+    picture = m_picture;
+    return true;
+  }
   std::atomic<WaveMode> m_mode{WaveMode::LUMA};
+  std::atomic<unsigned> m_for{0}; //!< who looks (Holder): what is made is only what one of them needs
 
 private:
   void Run()
@@ -268,6 +310,19 @@ private:
       s.compareSceneKept = c.compareSceneKept;
     }
     s.mode = m_mode;
+    s.gpuMs = p.gpuUs >= 0.0 ? p.gpuUs / 1000.0 : -1.0;
+    s.cpuMs = p.cpuUs / 1000.0;
+    s.intervalMs = c.intervalMs;
+    s.density = c.density;
+    s.samples = static_cast<int>(s.outStats.samples);
+    s.profilesOn = c.profilesOn;
+    s.profile = c.profile;
+    s.profileSettings = c.profileSettings;
+    s.clippingPending = c.clippingPending;
+    if (m_for & AFAR)
+      TellAfar(p, s, epoch);
+    if (!(m_for & DIALOG))
+      return;
     const int limitCode = c.output.transfer == Transfer::PQ && c.limitNits > 0.0
                               ? CodeOfNits(c.output, c.limitNits)
                               : CodeOfNorm(c.output, 1.0);
@@ -291,26 +346,43 @@ private:
     s.history.Reset(HISTORY_WIDTH, HISTORY_HEIGHT);
     DrawHistory(s.history, m_history, c.output.Hdr() || (p.hasInput && c.input.Hdr()),
                 c.output.sdrWhite, c.output.sdrGamma);
-    s.clippingPending = c.clippingPending;
     s.anyMarks = !s.clippingPending && DrawClipMarks(s.marks, p.outputCounts.data(), p.output);
     s.videoX1 = c.x1;
     s.videoY1 = c.y1;
     s.videoX2 = c.x2;
     s.videoY2 = c.y2;
-    s.gpuMs = p.gpuUs >= 0.0 ? p.gpuUs / 1000.0 : -1.0;
-    s.cpuMs = p.cpuUs / 1000.0;
-    s.intervalMs = c.intervalMs;
-    s.density = c.density;
-    s.samples = static_cast<int>(s.outStats.samples);
-    s.profilesOn = c.profilesOn;
-    s.profile = c.profile;
-    s.profileSettings = c.profileSettings;
     std::unique_lock lock(m_mutex);
     if (m_stop || epoch != m_epoch)
       return;
     s.late = m_late;
     s.generation = m_shown.generation + 1;
     m_shown = std::move(s);
+  }
+
+  //! What somebody afar looks at: numbers, and the picture where this pass brought it
+  void TellAfar(const Pass& p, const Shown& s, uint64_t epoch)
+  {
+    Afar afar;
+    afar.shown = s;
+    const uint32_t* out = p.outputCounts.data();
+    afar.numbers.wave = WaveNumbers(out, WAVE_PLANES);
+    afar.numbers.histogram = HistogramNumbers(out);
+    if (p.hasInput)
+    {
+      afar.numbers.histogramIn = HistogramNumbers(p.inputCounts.data());
+      afar.numbers.curve = CurveNumbers(p.inputCounts.data(), s.input, out, s.output);
+    }
+    afar.numbers.chart = ChartNumbers(out);
+    for (int i = 0; i < m_history.Count(); ++i)
+      afar.history.push_back(m_history.At(i));
+    std::unique_lock lock(m_mutex);
+    if (m_stop || epoch != m_epoch)
+      return;
+    afar.shown.late = m_late;
+    afar.generation = m_afar.generation + 1;
+    m_afar = std::move(afar);
+    if (!p.small[0].pixels.empty())
+      m_picture = {m_picture.generation + 1, p.small[0], p.small[1]};
   }
 
   std::mutex m_mutex;
@@ -325,12 +397,18 @@ private:
   Stats m_outStats, m_inStats, m_compareStats; //!< only the worker reads these, with m_last
   History m_history;
   Shown m_shown;
+  Afar m_afar;
+  AfarPicture m_picture;
 };
 
 //! The render thread's side
 struct Service
 {
-  std::atomic<bool> open{false};
+  std::atomic<bool> open{false}; //!< for anybody (drawer.m_for)
+  int64_t passAt = 0; //!< of the last pass that was started
+  std::atomic<int64_t> pictureAsked{INT64_MIN / 2}; //!< AskPicture(): when
+  bool pictureLast = false; //!< the last pass gave it: one of two does, where the passes are for the dialog too
+  bool pictureNow = false; //!< this frame's does
   std::unique_ptr<CEngine> engine; //!< made on the render thread, at its first frame open
   bool failed = false;
   std::string why;
@@ -421,6 +499,9 @@ bool Decide(Service& s)
   if (!s.engine || s.failed)
     return false;
   const int64_t now = NowUs();
+  // (only from afar: half as often as the dialog, whose time it is not)
+  if (s.drawer.m_for == AFAR && now - s.passAt < AFAR_EVERY_US)
+    return false;
   const Cadence::Skip skip =
       s.cadence.Frame(now, PeriodUs(), Paused(), s.engine->Busy(), s.engine->Ready());
   if (!s.engine->Initialised())
@@ -441,6 +522,13 @@ bool Decide(Service& s)
     s.drawer.Late(s.saidLate);
   }
   s.due = skip == Cadence::Skip::NONE;
+  if (s.due)
+  {
+    const bool asked = (s.drawer.m_for & AFAR) && now - s.pictureAsked < PICTURE_ASKED_US;
+    s.pictureNow = asked && (now - s.passAt >= AFAR_EVERY_US || !s.pictureLast);
+    s.pictureLast = s.pictureNow;
+    s.passAt = now;
+  }
   return s.due;
 }
 
@@ -454,6 +542,7 @@ void EndFrame(Service& s)
   s.compare = Compare::NONE;
   s.compareSceneKept = false;
   s.lowLatency = false;
+  s.pictureNow = false;
 }
 
 //! The engine and everything of the analyser on the GPU let go (the render thread, with the context)
@@ -478,6 +567,13 @@ bool MeasureIn(Service& s, const InputSource& in, const Signal& signal, bool com
   const int density = std::min(s.cadence.Density(), MaxDensityFor(in.x1 - in.x0));
   return s.engine->MeasureInput(
       in, ParamsOf(signal, density, RowsFor(density, in.x1 - in.x0, in.y1 - in.y0), 0.0), compare);
+}
+
+//! The brightest that the small picture leaves room for: what the display gives, where it is known. The same in every
+//! frame, or it would change with each scene
+double SmallPeakOf(double limitNits)
+{
+  return limitNits > 0.0 ? std::clamp(limitNits, 600.0, 4000.0) : 1000.0;
 }
 
 Signal OutputSignal(CWinSystemBase& ws, double& limitNits)
@@ -527,11 +623,20 @@ void Log(Service& s, const char* when)
 }
 } // namespace
 
-void Open(WaveMode mode)
+static void OpenFor(Holder who, WaveMode mode)
 {
   Service& s = Get();
-  if (s.open)
+  if (s.drawer.m_for & who)
     return;
+  s.drawer.m_for |= who;
+  if (s.open)
+  {
+    // (somebody has it open already: what was measured last is made for this one too)
+    if (who == DIALOG)
+      s.drawer.m_mode = mode;
+    s.drawer.Redraw();
+    return;
+  }
   s.cadence = Cadence();
   s.saidLate = false;
   s.failed = false;
@@ -544,13 +649,16 @@ void Open(WaveMode mode)
   s.drawer.Start();
   s.open = true;
   g_active = true;
-  CLog::Log(LOGINFO, "Hades: the video analyser is open");
+  CLog::Log(LOGINFO, "Hades: the video analyser is open{}", who == AFAR ? " for a phone" : "");
 }
 
-void Close()
+static void CloseFor(Holder who)
 {
   Service& s = Get();
-  if (!s.open)
+  if (!(s.drawer.m_for & who))
+    return;
+  s.drawer.m_for &= ~static_cast<unsigned>(who);
+  if (s.drawer.m_for)
     return;
   s.open = false;
   Log(s, "is closed");
@@ -558,6 +666,46 @@ void Close()
   // its GL objects are let go here where this is the render thread, else at its next frame
   if (CServiceBroker::GetAppMessenger()->IsProcessThread())
     LetGo(s);
+}
+
+void Open(WaveMode mode)
+{
+  OpenFor(DIALOG, mode);
+}
+
+void Close()
+{
+  CloseFor(DIALOG);
+}
+
+void OpenAfar()
+{
+  OpenFor(AFAR, WaveMode::LUMA);
+}
+
+void CloseAfar()
+{
+  CloseFor(AFAR);
+}
+
+bool IsOpenAfar()
+{
+  return (Get().drawer.m_for & AFAR) != 0;
+}
+
+void AskPicture()
+{
+  Get().pictureAsked = NowUs();
+}
+
+bool TakeAfar(Afar& afar, uint64_t generation)
+{
+  return Get().drawer.TakeAfar(afar, generation);
+}
+
+bool TakePicture(AfarPicture& picture, uint64_t generation)
+{
+  return Get().drawer.TakePicture(picture, generation);
 }
 
 void SetMode(WaveMode mode)
@@ -702,6 +850,8 @@ void TapOutput(CBaseRenderer& renderer, uint64_t serial, uint64_t boundary, doub
                 {dest.x1, dest.y1, dest.x2, dest.y2}, renderer.SubtitleBarsTop(), renderer.SubtitleBars());
   }
   const bool displayMaps = c.displayMaps;
+  if (s.pictureNow)
+    s.engine->AskSmall(SmallOf(c.output, x1 - x0, y1 - y0, SmallPeakOf(c.limitNits)), false);
   const bool measured = s.engine->MeasureOutput(
       [&](OutputSource& out)
       {
@@ -903,6 +1053,8 @@ bool TapAside(const AsideAsk& ask,
     in.height = picture.height;
     in.x1 = picture.width;
     in.y1 = picture.height;
+    if (drawn && !composed && s.pictureNow)
+      s.engine->AskSmall(SmallOf(signal, picture.width, picture.height, SmallPeakOf(0.0)), true);
     if (!drawn || !MeasureIn(s, in, signal, !composed))
     {
       s.engine->TimeDrop();

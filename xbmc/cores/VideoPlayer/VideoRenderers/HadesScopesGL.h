@@ -8,11 +8,12 @@
 
 #pragma once
 
-#include "HadesScopes.h"
+#include "HadesScopesNumbers.h"
 
 #include <array>
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -71,6 +72,7 @@ struct Pass
   bool hasCompare = false;
   Params compare;
   std::vector<uint32_t> compareCounts;
+  SmallPicture small[2]; //!< the picture small, and the comparison's, where they were asked for (AskSmall())
   double gpuUs = -1.0; //!< its time on the GPU (-1: not known)
   double cpuUs = 0.0; //!< its time on the render thread
 };
@@ -110,13 +112,21 @@ public:
   //! it. TimeDrop(): nothing came to measure
   void TimeFrom(bool compare);
   void TimeDrop() { m_timing = false; }
+  //! This frame gives its picture small too, and the comparison's (compare), made as `small` says: asked for before each
+  //! of them is measured
+  void AskSmall(const Small& small, bool compare) { m_ask[compare] = small; }
   //! The output of this frame
   bool MeasureOutput(const OutputSource& source, const Params& params);
   //! ... from a source found within the time of the pass (native Dolby Vision's capture framebuffer
   //! makes its picture whole first: that is the pass's cost too)
   bool MeasureOutput(const std::function<bool(OutputSource&)>& source, const Params& params);
   //! Drops what this frame measured (its output could not be)
-  void Abandon() { m_building = -1; }
+  void Abandon()
+  {
+    m_building = -1;
+    m_ask[0].reset();
+    m_ask[1].reset();
+  }
   //! Ends the pass of this frame; its id (Pass::id), 0 where nothing was measured
   uint64_t Submit(double cpuUs);
   //! A pass that has come back, if any
@@ -144,6 +154,9 @@ private:
     bool hasInput = false;
     bool hasOutput = false;
     bool hasCompare = false;
+    unsigned int small[2]{}; //!< readback buffers of the small pictures
+    int smallWidth[2]{}; //!< 0: this pass has none
+    int smallHeight[2]{};
     uint64_t id = 0;
     Params outputParams;
     Params inputParams;
@@ -155,12 +168,15 @@ private:
   bool Count(unsigned int program, unsigned int counters, unsigned int readback, const Params& params);
   void SetCommon(unsigned int program, const Params& params);
   bool EnsureCopy(int width, int height);
+  //! The picture small, from a texture whose first row is the top, if it was asked for
+  void MakeSmall(unsigned int texture, double x0, double y0, double x1, double y1, bool compare);
   Slot* Current();
   void BeginTime(int which);
   void EndTime(int which);
 
   bool m_init = false;
   bool m_parallel = false;
+  bool m_polls = false; //!< the driver says whether a program is there without waiting for it
   bool m_timer = false;
   using QueryCounter = void (*)(unsigned int id, unsigned int target);
   using QueryResult = void (*)(unsigned int id, unsigned int pname, uint64_t* params);
@@ -169,6 +185,10 @@ private:
   unsigned int m_clear = 0;
   unsigned int m_rgb = 0;
   unsigned int m_planes = 0;
+  unsigned int m_small = 0; //!< the program of the small picture and its buffer: from when one is asked for first
+  unsigned int m_smallPixels = 0;
+  bool m_smallFailed = false;
+  std::optional<Small> m_ask[2];
   unsigned int m_table = 0; //!< uniform buffer: the table of the codes
   unsigned int m_counters[3]{}; //!< SSBOs: output, input, comparison
   unsigned int m_copy = 0; //!< the picture copied, RGB10_A2

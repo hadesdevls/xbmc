@@ -8,11 +8,12 @@
 
 #pragma once
 
-#include "HadesScopes.h"
+#include "HadesScopesNumbers.h"
 
 #include <atomic>
 #include <cstdint>
 #include <string>
+#include <vector>
 
 class CBaseRenderer;
 
@@ -115,6 +116,36 @@ struct Shown
 void Open(WaveMode mode);
 //! ... and closes
 void Close();
+
+/*!
+ * Somebody looks from elsewhere than the TV ("Hades in your browser"), with the dialog or without it: only the numbers
+ * are made then, twice a second, and the picture small where it is asked for. The same thread as Open().
+ */
+void OpenAfar();
+void CloseAfar();
+bool IsOpenAfar();
+//! The next passes give the picture small too, for a few seconds
+void AskPicture();
+
+//! What is seen from afar
+struct Afar
+{
+  uint64_t generation = 0;
+  //! what it is of, without the pictures of the graphs (Shown::histogram, waveform, chart, history, marks: empty)
+  Shown shown;
+  Numbers numbers;
+  std::vector<HistoryPoint> history;
+};
+//! The newest, if newer than generation (any thread)
+bool TakeAfar(Afar& afar, uint64_t generation);
+
+struct AfarPicture
+{
+  uint64_t generation = 0;
+  SmallPicture now; //!< as it goes out
+  SmallPicture before; //!< as the settings saved, or the video without what is tried, would have it; or empty
+};
+bool TakePicture(AfarPicture& picture, uint64_t generation);
 void SetMode(WaveMode mode);
 WaveMode Mode();
 //! The newest of what is shown, if newer than generation

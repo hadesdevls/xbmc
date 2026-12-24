@@ -10,7 +10,9 @@
 
 #include <atomic>
 #include <cstring>
+#include <optional>
 #include <string>
+#include <utility>
 
 #include <EGL/egl.h>
 #include <GLES3/gl31.h>
@@ -31,6 +33,7 @@ namespace
 {
 std::atomic<int> s_objects{0};
 std::atomic<size_t> s_bytes{0};
+constexpr GLsizeiptr SMALL_BYTES = static_cast<GLsizeiptr>(SMALL_WIDTH) * SMALL_MOST_HEIGHT * 4;
 
 void Made(int objects, size_t bytes = 0)
 {
@@ -369,6 +372,59 @@ void main()
 }
 )";
 
+// The picture small, in SDR: each pixel the light of SMALL_TAPS x SMALL_TAPS samples of its place, as SmallPixel() in
+// HadesScopesNumbers.h
+const char* SMALL = R"(
+layout(local_size_x = 8, local_size_y = 8) in;
+layout(std430, binding = 0) writeonly buffer Pixels { uint px[]; };
+layout(std140, binding = 1) uniform Table { vec4 lut[256]; };
+uniform highp sampler2D uPicture;
+uniform vec4 uRect;
+uniform ivec2 uSize;
+uniform mat3 uTo709;
+uniform vec2 uKnee; // the knee, the peak
+
+float light(float v)
+{
+  int c = int(clamp(floor(v * 1023.0 + 0.5), 0.0, 1023.0));
+  return lut[c >> 2][c & 3];
+}
+
+float taken(float x)
+{
+  if (uKnee.y <= 1.0 || x <= uKnee.x)
+    return min(x, 1.0);
+  float t = min((x - uKnee.x) / (uKnee.y - uKnee.x), 1.0);
+  float n = (uKnee.y - uKnee.x) / (1.0 - uKnee.x);
+  return uKnee.x + (1.0 - uKnee.x) * (1.0 - pow(1.0 - t, n));
+}
+
+void main()
+{
+  ivec2 at = ivec2(gl_GlobalInvocationID.xy);
+  if (at.x >= uSize.x || at.y >= uSize.y)
+    return;
+  ivec2 whole = textureSize(uPicture, 0);
+  vec3 sum = vec3(0.0);
+  for (int y = 0; y < SMALL_TAPS; ++y)
+    for (int x = 0; x < SMALL_TAPS; ++x)
+    {
+      vec2 part = (vec2(at) + (vec2(x, y) + 0.5) / float(SMALL_TAPS)) / vec2(uSize);
+      ivec2 from = clamp(ivec2(mix(uRect.xy, uRect.zw, part)), ivec2(0), whole - 1);
+      vec3 v = texelFetch(uPicture, from, 0).rgb;
+      sum += vec3(light(v.r), light(v.g), light(v.b));
+    }
+  vec3 rgb = max(uTo709 * (sum / float(SMALL_TAPS * SMALL_TAPS)), 0.0);
+  float most = max(rgb.r, max(rgb.g, rgb.b));
+  if (most > 0.0)
+    rgb *= taken(most) / most;
+  rgb = clamp(rgb, 0.0, 1.0);
+  rgb = mix(1.055 * pow(rgb, vec3(1.0 / 2.4)) - 0.055, rgb * 12.92, vec3(lessThanEqual(rgb, vec3(0.0031308))));
+  uvec3 c = uvec3(rgb * 255.0 + 0.5);
+  px[at.y * uSize.x + at.x] = c.r | c.g << 8 | c.b << 16 | 0xff000000u;
+}
+)";
+
 GLuint Compile(const std::string& body, bool input, bool parallel)
 {
   std::string source = "#version 310 es\nprecision highp float;\nprecision highp int;\n";
@@ -376,6 +432,7 @@ GLuint Compile(const std::string& body, bool input, bool parallel)
     source += "#define INPUT 1\n";
   source += Constants();
   source += "#define CIE_X_SCALE " + std::to_string(static_cast<float>(CIE_BINS / CIE_X_SPAN)) + "\n";
+  source += "#define SMALL_TAPS " + std::to_string(SMALL_TAPS) + "\n";
   source += "#define CIE_Y_SCALE " + std::to_string(static_cast<float>(CIE_BINS / CIE_Y_SPAN)) + "\n";
   source += body;
   const GLuint shader = glCreateShader(GL_COMPUTE_SHADER);
@@ -443,7 +500,7 @@ bool CEngine::Init(std::string& why)
     why = "compute shared memory of " + std::to_string(shared) + " bytes";
     return false;
   }
-  m_parallel = HasExtension("GL_KHR_parallel_shader_compile");
+  m_polls = m_parallel = HasExtension("GL_KHR_parallel_shader_compile");
   // the GPU's time of a pass: timestamps at its start and its end (EXT_disjoint_timer_query), as the
   // window system times its own passes; never a query of elapsed time, which cannot be nested with
   // those that libplacebo may begin inside the pass (native Dolby Vision's capture makes its picture
@@ -577,6 +634,12 @@ void CEngine::Release()
       glDeleteBuffers(1, &s.compare);
       Gone(1, BYTES);
     }
+    for (unsigned int& small : s.small)
+      if (small)
+      {
+        glDeleteBuffers(1, &small);
+        Gone(1, SMALL_BYTES);
+      }
     if (s.queries[0])
     {
       glDeleteQueries(6, s.queries);
@@ -584,7 +647,7 @@ void CEngine::Release()
     }
     s = Slot{};
   }
-  for (GLuint* p : {&m_clear, &m_rgb, &m_planes})
+  for (GLuint* p : {&m_clear, &m_rgb, &m_planes, &m_small})
     if (*p)
     {
       glDeleteProgram(*p);
@@ -609,6 +672,15 @@ void CEngine::Release()
     m_counters[2] = 0;
     Gone(1, BYTES);
   }
+  if (m_smallPixels)
+  {
+    glDeleteBuffers(1, &m_smallPixels);
+    m_smallPixels = 0;
+    Gone(1, SMALL_BYTES);
+  }
+  m_smallFailed = false;
+  m_ask[0].reset();
+  m_ask[1].reset();
   if (m_sampler)
   {
     glDeleteSamplers(1, &m_sampler);
@@ -663,6 +735,7 @@ CEngine::Slot* CEngine::Current()
       s.hasInput = false;
       s.hasOutput = false;
       s.hasCompare = false;
+      s.smallWidth[0] = s.smallWidth[1] = 0;
       s.queried[0] = s.queried[1] = s.queried[2] = false;
       s.timesLost = false;
       s.id = m_nextId++;
@@ -813,6 +886,8 @@ bool CEngine::MeasureInput(const InputSource& in, const Params& p, bool compare)
     toRgb[i] = static_cast<float>(m[i]);
   glUniformMatrix3fv(glGetUniformLocation(m_planes, "uToRgb"), 1, GL_TRUE, toRgb.data());
   Count(m_planes, m_counters[compare ? 2 : 1], readback, p);
+  if (compare && in.rgb)
+    MakeSmall(in.textures[0], in.x0, in.y0, in.x1, in.y1, true);
   EndTime(which);
   if (compare)
   {
@@ -825,6 +900,69 @@ bool CEngine::MeasureInput(const InputSource& in, const Params& p, bool compare)
     s->inputParams = p;
   }
   return true;
+}
+
+void CEngine::MakeSmall(GLuint texture, double x0, double y0, double x1, double y1, bool compare)
+{
+  const auto small = std::exchange(m_ask[compare], std::nullopt);
+  if (!small || m_smallFailed || m_building < 0 || !texture)
+    return;
+  if (!m_small)
+  {
+    // (made when somebody looks from elsewhere for the first time, and never where nobody does)
+    m_small = Compile(SMALL, false, m_polls);
+    m_smallFailed = !m_small;
+    if (m_polls || m_smallFailed)
+      return;
+  }
+  if (!m_smallPixels)
+  {
+    // (never waited for, where the driver can say whether it is there)
+    GLint done = 1;
+    if (m_polls)
+      glGetProgramiv(m_small, GL_COMPLETION_STATUS_KHR, &done);
+    if (!done)
+      return;
+    if (!Linked(m_small, nullptr))
+    {
+      m_smallFailed = true;
+      return;
+    }
+    glGenBuffers(1, &m_smallPixels);
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, m_smallPixels);
+    glBufferData(GL_SHADER_STORAGE_BUFFER, SMALL_BYTES, nullptr, GL_DYNAMIC_COPY);
+    Made(1, SMALL_BYTES);
+  }
+  Slot& s = m_slots[m_building];
+  if (!s.small[compare])
+  {
+    glGenBuffers(1, &s.small[compare]);
+    glBindBuffer(GL_COPY_WRITE_BUFFER, s.small[compare]);
+    glBufferData(GL_COPY_WRITE_BUFFER, SMALL_BYTES, nullptr, GL_STREAM_READ);
+    Made(1, SMALL_BYTES);
+  }
+  glUseProgram(m_small);
+  glActiveTexture(GL_TEXTURE0);
+  glBindTexture(GL_TEXTURE_2D, texture);
+  glBindSampler(0, m_sampler);
+  glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, m_smallPixels);
+  glBindBufferBase(GL_UNIFORM_BUFFER, 1, m_table);
+  glBindBuffer(GL_UNIFORM_BUFFER, m_table);
+  glBufferSubData(GL_UNIFORM_BUFFER, 0, CODES * sizeof(float), small->light.data());
+  glUniform1i(glGetUniformLocation(m_small, "uPicture"), 0);
+  glUniform4f(glGetUniformLocation(m_small, "uRect"), static_cast<float>(x0), static_cast<float>(y0),
+              static_cast<float>(x1), static_cast<float>(y1));
+  glUniform2i(glGetUniformLocation(m_small, "uSize"), small->width, small->height);
+  glUniformMatrix3fv(glGetUniformLocation(m_small, "uTo709"), 1, GL_TRUE, small->to709.data());
+  glUniform2f(glGetUniformLocation(m_small, "uKnee"), small->knee, small->peak);
+  glDispatchCompute((small->width + 7) / 8, (small->height + 7) / 8, 1);
+  glMemoryBarrier(GL_BUFFER_UPDATE_BARRIER_BIT);
+  glBindBuffer(GL_COPY_READ_BUFFER, m_smallPixels);
+  glBindBuffer(GL_COPY_WRITE_BUFFER, s.small[compare]);
+  glCopyBufferSubData(GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, 0, 0,
+                      static_cast<GLsizeiptr>(small->width) * small->height * 4);
+  s.smallWidth[compare] = small->width;
+  s.smallHeight[compare] = small->height;
 }
 
 bool CEngine::MeasureOutput(const OutputSource& out, const Params& p)
@@ -871,6 +1009,7 @@ bool CEngine::MeasureOutput(const std::function<bool(OutputSource&)>& find, cons
   glBindSampler(0, m_sampler);
   glUniform1i(glGetUniformLocation(m_rgb, "uSource"), 0);
   Count(m_rgb, m_counters[0], s->output, p);
+  MakeSmall(m_copy, 0, 0, p.width, p.height, false);
   EndTime(1);
   s->outputParams = p;
   s->hasOutput = true;
@@ -949,17 +1088,18 @@ bool CEngine::Collect(Pass& pass)
   GLint previous = 0;
   glGetIntegerv(GL_COPY_READ_BUFFER_BINDING, &previous);
   bool ok = true;
-  const auto read = [&ok](GLuint buffer, std::vector<uint32_t>& to)
+  const auto read = [&ok](GLuint buffer, std::vector<uint32_t>& to, size_t words = WORDS)
   {
-    to.resize(WORDS);
+    to.resize(words);
+    const size_t bytes = words * sizeof(uint32_t);
     glBindBuffer(GL_COPY_READ_BUFFER, buffer);
-    const void* data = glMapBufferRange(GL_COPY_READ_BUFFER, 0, BYTES, GL_MAP_READ_BIT);
+    const void* data = glMapBufferRange(GL_COPY_READ_BUFFER, 0, static_cast<GLsizeiptr>(bytes), GL_MAP_READ_BIT);
     if (!data)
     {
       ok = false;
       return;
     }
-    std::memcpy(to.data(), data, BYTES);
+    std::memcpy(to.data(), data, bytes);
     glUnmapBuffer(GL_COPY_READ_BUFFER);
   };
   read(s.output, pass.outputCounts);
@@ -971,6 +1111,14 @@ bool CEngine::Collect(Pass& pass)
     read(s.compare, pass.compareCounts);
   else
     pass.compareCounts.clear();
+  for (int i = 0; i < 2; ++i)
+  {
+    pass.small[i].width = s.smallWidth[i];
+    pass.small[i].height = s.smallHeight[i];
+    pass.small[i].pixels.clear();
+    if (s.smallWidth[i])
+      read(s.small[i], pass.small[i].pixels, static_cast<size_t>(s.smallWidth[i]) * s.smallHeight[i]);
+  }
   glBindBuffer(GL_COPY_READ_BUFFER, static_cast<GLuint>(previous));
   s.pending = false;
   return ok;
