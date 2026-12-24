@@ -177,6 +177,11 @@ public:
   std::shared_ptr<AVContentLightMetadata> contentLightMetaData;
 
   std::string stereo_mode; // expected stereo mode
+  //! Hades: the two eyes are coded as two views (H.264 MVC), which a decoder of its own gives
+  //! and which go on as one picture, side by side (see KODI::MULTIVIEW); stereo_mode says that
+  //! picture
+  bool multiview = false;
+  bool multiviewBaseRight = false; //!< ... and the base view is the right eye
   StreamHdrType hdr_type = StreamHdrType::HDR_TYPE_NONE; // type of HDR for this stream (hdr10, etc)
   AVDOVIDecoderConfigurationRecord dovi{};
 #ifdef HAVE_DVBRIDGE
