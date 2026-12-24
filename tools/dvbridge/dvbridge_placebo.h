@@ -182,7 +182,7 @@ enum dvbridge_sdr_target {
 /* Hades: the white of a custom SDR target, cd/m2, and its gammas: the pure powers that libplacebo has as the
  * EOTF of an SDR signal (PL_COLOR_TRC_GAMMA18 to _GAMMA28), 2.4 being BT.1886's of the reference */
 #define DVBRIDGE_SDR_WHITE_MIN 20.0f
-#define DVBRIDGE_SDR_WHITE_MAX 500.0f
+#define DVBRIDGE_SDR_WHITE_MAX 1500.0f
 #define DVBRIDGE_SDR_GAMMA_MIN 1.8f
 #define DVBRIDGE_SDR_GAMMA_MAX 2.8f
 struct dvbridge_hdr10_mapping {
