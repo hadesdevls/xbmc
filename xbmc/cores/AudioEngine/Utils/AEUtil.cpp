@@ -21,6 +21,9 @@
 
 #if defined(HAVE_SSE) && defined(__SSE__)
 #include <immintrin.h>
+#if defined(__x86_64__) && defined(__GNUC__)
+#include <cpuid.h>
+#endif
 #endif
 
 void AEDelayStatus::SetDelay(double d)
@@ -334,6 +337,19 @@ inline float CAEUtil::SoftClamp(const float x)
 #if defined(HAVE_SSE) && defined(__SSE__) && defined(__x86_64__) && defined(__GNUC__)
 namespace
 {
+// Whether the processor has AVX and the system keeps its registers. Asked here:
+// __builtin_cpu_supports() needs an object of libgcc that gold does not take in a link with LTO.
+__attribute__((target("xsave"))) bool HasAVX()
+{
+  unsigned int a = 0;
+  unsigned int b = 0;
+  unsigned int c = 0;
+  unsigned int d = 0;
+  if (!__get_cpuid(1, &a, &b, &c, &d) || !(c & bit_OSXSAVE) || !(c & bit_AVX))
+    return false;
+  return (_xgetbv(0) & 6) == 6; // the lower and the upper half
+}
+
 // Match SoftClamp without requiring AVX on machines that lack it.
 __attribute__((target("avx"))) void ClampBlocks(float* data, uint32_t count)
 {
@@ -364,7 +380,8 @@ void CAEUtil::ClampArray(float* data, uint32_t count)
 #if defined(HAVE_SSE) && defined(__SSE__)
 #if defined(__x86_64__) && defined(__GNUC__)
   // Small or per-channel blocks do not amortize the wider loop.
-  if (count >= 128 && __builtin_cpu_supports("avx"))
+  static const bool hasAVX = HasAVX();
+  if (count >= 128 && hasAVX)
   {
     ClampBlocks(data, count);
     data += count & ~7u;
