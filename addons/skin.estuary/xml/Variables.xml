@@ -1609,4 +1609,20 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.tv.features),none)">$ADDON[skin.estuary 61913]</value>
 		<value>$INFO[Window(Home).Property(hades.tv.features)]</value>
 	</variable>
+	<!-- Hades: the 3D layout of the video by Kodi's own names of its 3D modes, for the row "Change mode" of the 3D
+	     settings of the video, which showed VideoPlayer.StereoscopicMode as Kodi stores it ("left_right", issue #33);
+	     two whole views one after the other (Blu-ray 3D) as frame packing (#54990); a layout that Kodi has no name for, as
+	     it is stored -->
+	<variable name="HadesVideoStereoModeVar">
+		<value condition="String.IsEqual(VideoPlayer.StereoscopicMode,left_right) | String.IsEqual(VideoPlayer.StereoscopicMode,right_left)">$LOCALIZE[36504]</value>
+		<value condition="String.IsEqual(VideoPlayer.StereoscopicMode,top_bottom) | String.IsEqual(VideoPlayer.StereoscopicMode,bottom_top)">$LOCALIZE[36503]</value>
+		<value condition="String.IsEqual(VideoPlayer.StereoscopicMode,block_lr) | String.IsEqual(VideoPlayer.StereoscopicMode,block_rl)">$ADDON[skin.estuary 54990]</value>
+		<value condition="String.IsEqual(VideoPlayer.StereoscopicMode,checkerboard_rl) | String.IsEqual(VideoPlayer.StereoscopicMode,checkerboard_lr)">$LOCALIZE[36511]</value>
+		<value condition="String.IsEqual(VideoPlayer.StereoscopicMode,row_interleaved_rl) | String.IsEqual(VideoPlayer.StereoscopicMode,row_interleaved_lr)">$LOCALIZE[36507]</value>
+		<value condition="String.IsEqual(VideoPlayer.StereoscopicMode,anaglyph_cyan_red)">$LOCALIZE[36505]</value>
+		<value condition="String.IsEqual(VideoPlayer.StereoscopicMode,anaglyph_green_magenta)">$LOCALIZE[36506]</value>
+		<value condition="String.IsEqual(VideoPlayer.StereoscopicMode,anaglyph_yellow_blue)">$LOCALIZE[36510]</value>
+		<value condition="String.IsEqual(VideoPlayer.StereoscopicMode,mono)">$LOCALIZE[36509]</value>
+		<value>$INFO[VideoPlayer.StereoscopicMode]</value>
+	</variable>
 </includes>
