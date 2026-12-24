@@ -995,6 +995,20 @@ inline bool FormatNamed(const Mode& mode, bool aviCtaVic)
 }
 
 /*!
+ * \brief Whether the driver tells the display of a mode itself, in a vendor InfoFrame of its own
+ *        that one from here would be sent in place of: a mode with a 3D layout, and one that HDMI
+ *        has a format number of its own for (2160p at 24 to 30 Hz) where the driver does not name
+ *        that format next to a layout from here (FormatNamed())
+ * \param plain whether the mode has no 3D layout
+ * \param aviCtaVic whether the driver names those formats by their CTA-861 number
+ *        (NV_HDMI_3D_AVI_CTA_VIC on the connector)
+ */
+inline bool DriverTells(const Mode& mode, bool plain, bool aviCtaVic)
+{
+  return !plain || !FormatNamed(mode, aviCtaVic);
+}
+
+/*!
  * \brief Whether a display says that it takes stereoscopic 3D
  * \param modes the modes of its connector: a driver that has 3D lists those of the display that
  *        have a 3D layout
@@ -1183,6 +1197,31 @@ constexpr InfoFrameStep NextInfoFrameStep(Layout held,
                                                                 : InfoFrameStep::LEAVE;
   return driverTells || noLayoutRefused ? InfoFrameStep::TAKE_AWAY
                                         : InfoFrameStep::GIVE_NO_LAYOUT;
+}
+
+/*!
+ * \brief Hades: whether the vendor InfoFrame that the driver has from Kodi has a step to take with the
+ *        commit of a 2D mode while no layout is wanted (the eyes are not drawn split) and the output
+ *        does not leave a mode of a 3D layout: NextInfoFrameStep() is not LEAVE then
+ *
+ * The one that says "no 3D", which stays after a 3D layout ended (as the kernel's HDMI code sends it
+ * in every 2D mode to a display that takes it: drm_hdmi_vendor_infoframe_from_display_mode(), after
+ * HDMI 2.0 appendix F), has nothing to do in a mode for which the driver tells the display nothing
+ * itself: it stays as it is, and such a change of mode can be held for the output of the video that
+ * opens (CModeChangeHold::Possible(), stereoBusy) or left in place (RESOLUTION_IN_PLACE) as one
+ * with no InfoFrame from here can. Issue #33 (Khazar321, 1.3): counted as work whenever it was held,
+ * every video after a frame packing had its mode set on its own, before its output was known: a 3D
+ * film of HDR10 that goes out as SDR got an HDR mode at 12 bits first, then the SDR one, and its
+ * frame-packed window was made before the output of the video, at 8 bits.
+ * \param held, holdsNoLayout, driverTells, noLayoutRefused as NextInfoFrameStep() takes them
+ */
+constexpr bool InfoFrameStepWithPlainMode(Layout held,
+                                          bool holdsNoLayout,
+                                          bool driverTells,
+                                          bool noLayoutRefused)
+{
+  return NextInfoFrameStep(held, holdsNoLayout, Layout::NONE, driverTells, noLayoutRefused,
+                           false) != InfoFrameStep::LEAVE;
 }
 
 /*!
