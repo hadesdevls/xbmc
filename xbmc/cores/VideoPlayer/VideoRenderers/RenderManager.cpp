@@ -164,6 +164,8 @@ bool CRenderManager::Configure(const VideoPicture& picture,
       {
         CLog::Log(LOGDEBUG, "CRenderManager::Configure - framerate changed from {:4.2f} to {:4.2f}",
                   m_fps.load(), fps);
+        // Serialize the rate change and timing reset with picture selection and queue resets.
+        std::unique_lock lock2(m_presentlock);
         m_fps = fps;
         m_pRenderer->SetFps(fps);
         // Clear stale vsync/late-frame state from the old framerate; CheckEnableClockSync() will recalibrate on the next FrameMove on the main thread.
@@ -1293,8 +1295,14 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
 
         double refreshrate, clockspeed;
         int missedvblanks;
+        // Configure() can reset the offset from the video thread.
+        double syncOffset;
+        {
+          std::unique_lock lock(m_statelock);
+          syncOffset = m_clockSync.m_syncOffset;
+        }
         info.vsync = StringUtils::Format("VSyncOff: {:.1f} latency: {:.3f}  ",
-                                         m_clockSync.m_syncOffset / 1000,
+                                         syncOffset / 1000,
                                          DVD_TIME_TO_MSEC(m_displayLatency) / 1000.0f);
         if (m_dvdClock.GetClockInfo(missedvblanks, clockspeed, refreshrate))
         {
