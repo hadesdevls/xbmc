@@ -395,6 +395,12 @@ void dvbridge_render_set_frame_period(struct dvbridge_renderer *r, double period
         dvbridge_set_frame_period(r->context, period);
 }
 
+void dvbridge_render_set_display_management(struct dvbridge_renderer *r, unsigned version)
+{
+    if (r)
+        dvbridge_set_display_management(r->context, version);
+}
+
 void dvbridge_render_texture_drawn(struct dvbridge_renderer *r)
 {
     if (r)
