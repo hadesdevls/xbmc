@@ -728,7 +728,7 @@ msgstr ""
 #. Label to show the video codec name
 msgctxt "#31599"
 msgid "Audio decoder"
-msgstr ""
+msgstr "Decodificador de audio"
 
 # empty strings from id 31170 to 31599
 #. Label to show the video codec name
@@ -799,7 +799,7 @@ msgstr ""
 #. Label to show the subtitle decoder name
 msgctxt "#31613"
 msgid "Subtitle decoder"
-msgstr ""
+msgstr "Decodificador de subtítulos"
 
 #. Label to show the subtitle codec name
 msgctxt "#31614"
