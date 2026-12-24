@@ -239,6 +239,9 @@ private:
   //! the one that TestOutputMove() found, in the commit of a move; none otherwise, and it is then
   //! asked of the driver first, in a request of its own
   bool DisableOtherOutputs(int& flags, std::optional<KEEP_OUTPUTS::KeepMode> mode = std::nullopt);
+  //! Hades: ... in a commit of its own, on nvidia-drm: asked for in the commit of a frame, it sets
+  //! the output of Kodi up again too, and the display goes black for a moment
+  void CommitOtherOutputsOff();
   //! Hades: what turning off the outputs that Kodi does not use asks for (AddOtherOutputsOff())
   struct OtherOutputsOff
   {

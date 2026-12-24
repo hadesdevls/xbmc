@@ -38,6 +38,7 @@
 #include <string.h>
 #include <thread>
 #include <tuple>
+#include <utility>
 
 #include <drm_fourcc.h>
 #include <drm_mode.h>
@@ -186,7 +187,10 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     {
       // (the outputs of the graphics devices that Kodi does not use: not part of this commit)
       DisableOtherDevices();
-      if (DisableOtherOutputs(flags))
+      // (Hades: nvidia-drm: in a commit of its own, which does not name Kodi's CRTC)
+      if (DriverName() == "nvidia-drm")
+        CommitOtherOutputsOff();
+      else if (DisableOtherOutputs(flags))
       {
         tells = false;
         othersOff = true;
@@ -1141,6 +1145,46 @@ void CDRMAtomic::LogKeptOutputs(const OtherOutputsOff& done,
     return;
   m_keptLogged = text;
   CLog::LogF(done.keptOff.empty() && done.leftOff.empty() ? LOGINFO : LOGWARNING, "{}", text);
+}
+
+// Hades: the outputs that Kodi does not use turned off on nvidia-drm, in a request and a commit of
+// their own that name neither Kodi's CRTC nor its connector. Asked for with the frame, as the other
+// drivers are (they decide for each CRTC whether it needs a mode set), the output of Kodi was set
+// up again with them: nvidia-modeset does a whole mode set of a commit in which one head needs it,
+// and takes every head that the commit names as changed (ApplyModeSetConfig(),
+// AssignProposedModeSetHwState()). On an LG C5 the link was trained again ten seconds after the
+// start of Kodi, with the picture that had just come black for a second time.
+void CDRMAtomic::CommitOtherOutputsOff()
+{
+  CDRMAtomicRequest off;
+  int flags = 0;
+  bool changes = false;
+  {
+    // (AddProperty() adds to the request in use: this one, and then the frame's again as it was)
+    CDRMAtomicRequest* const frame = std::exchange(m_req, &off);
+    const bool frameFailure = m_propertyFailure;
+    changes = DisableOtherOutputs(flags);
+    m_propertyFailure = frameFailure;
+    m_req = frame;
+  }
+  if (!changes)
+    return;
+  const auto start = std::chrono::steady_clock::now();
+  const int ret = drmModeAtomicCommit(m_fd, off.Get(), flags, nullptr);
+  const int error = errno;
+  CModeChangeTime::Add(start);
+  if (ret != 0)
+  {
+    OtherOutputsOffRefused(error);
+    return;
+  }
+  off.CacheProperties();
+  CLog::LogF(LOGINFO,
+             "the outputs not used by Kodi went off in a commit of their own, in {:.0f} ms: the "
+             "output of {} is not set up again with them",
+             std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start)
+                 .count(),
+             m_connector ? m_connector->GetName() : "Kodi");
 }
 
 void CDRMAtomic::OtherOutputsOffRefused(int error)
