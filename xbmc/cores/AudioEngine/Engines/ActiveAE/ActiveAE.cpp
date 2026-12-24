@@ -34,6 +34,7 @@
 #include "utils/DisplayIdentity.h"
 #include "utils/SoundOutputs.h"
 #include "utils/StringUtils.h"
+#include "utils/TimeUtils.h"
 #include "utils/log.h"
 #include "windowing/WinSystem.h"
 
@@ -3618,6 +3619,21 @@ bool CActiveAE::PlacesStart(const CActiveAEStream* stream) const
   }
 }
 
+namespace
+{
+// Hades: how many times a placed start reads the clock of the player at most (StartError())
+constexpr int START_CLOCK_READS_MAX = 16;
+
+// the delay that a status tells at a time of the host counter (AEDelayStatus::GetDelay() at that time)
+double DelayAt(const AEDelayStatus& status, int64_t counter)
+{
+  double elapsed = 0;
+  if (status.tick)
+    elapsed = static_cast<double>(counter - status.tick) / CurrentHostFrequency();
+  return status.delay - std::min(elapsed, status.maxcorrection);
+}
+} // namespace
+
 std::optional<double> CActiveAE::StartError(CActiveAEStream* stream)
 {
   // (as RunStages() measures each packet that it puts out)
@@ -3631,7 +3647,31 @@ std::optional<double> CActiveAE::StartError(CActiveAEStream* stream)
   m_stats.GetDelayHoldingSilence(status);
   const double pts = *buf->timestamp - static_cast<double>(buf->pkt_start_offset) * 1000 /
                                            buf->pkt->config.sample_rate;
-  return pts - status.GetDelay() * 1000 - stream->m_pClock->GetClock();
+  // Hades: the delay of the output is a value at a time (AEDelayStatus), and the clock of the player
+  // is read at its own: both are taken at the time that the clock was read, the middle of two
+  // readings of the host counter around it. A start is placed from this one measure, not from an
+  // average: a thread switched out between the delay and the clock (a third of a millisecond, in
+  // 1 start of 100 placed 120 ms ahead with ThreadSanitizer on a loaded machine) made the measure
+  // late by that much, and 16 frames were left out that were not late, the sound ahead by them for
+  // the whole film. A read that took more than half a sample is taken again, a few times at most,
+  // and the closest is used.
+  const int64_t halfSample = CurrentHostFrequency() / (2 * buf->pkt->config.sample_rate);
+  std::optional<double> error;
+  int64_t closest = 0;
+  for (int i = 0; i < START_CLOCK_READS_MAX; ++i)
+  {
+    const int64_t before = CurrentHostCounter();
+    const double clock = stream->m_pClock->GetClock();
+    const int64_t after = CurrentHostCounter();
+    if (!error || after - before < closest)
+    {
+      closest = after - before;
+      error = pts - DelayAt(status, before + closest / 2) * 1000 - clock;
+    }
+    if (closest <= halfSample)
+      break;
+  }
+  return error;
 }
 
 // Hades: decoded sound (PCM) placed at its start (audiooutput.hadesplacestart, off by default). As
