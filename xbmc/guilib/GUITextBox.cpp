@@ -303,7 +303,8 @@ bool CGUITextBox::OnMessage(CGUIMessage& message)
       m_offset = 0;
       m_scrollOffset = 0;
       ResetAutoScrolling();
-      CGUITextLayout::Reset();
+      // The lines are made again by UpdateInfo(), in the next frame: until then the ones of before stay,
+      // or a text that changes every second would be gone for a frame each time.
       m_info.SetLabel(message.GetLabel(), "", GetParentID());
     }
 
