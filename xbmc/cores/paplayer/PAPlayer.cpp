@@ -1352,6 +1352,22 @@ bool PAPlayer::CanSeek() const
   return m_playerGUIData.m_canSeek.load(std::memory_order_relaxed);
 }
 
+// A second request can arrive before the player thread acts on the
+// first. The requested frame belongs to the file, while seek commands
+// and notifications use the clock of the current track.
+int64_t PAPlayer::StreamInfo::PendingSeek() const
+{
+  if (m_pausedSeek >= 0)
+    return m_pausedSeek;
+  if (m_seekFrame < 0 || !m_audioFormat.m_sampleRate)
+    return -1;
+
+  const int64_t time =
+      static_cast<int64_t>(AudioTime::Milliseconds(m_seekFrame, m_audioFormat.m_sampleRate));
+  const auto end = m_endOffset ? m_endOffset : m_decoderTotal;
+  return AudioTime::TrackPosition(time - m_startOffset, AudioTime::TrackDuration(m_startOffset, end));
+}
+
 void PAPlayer::Seek(bool bPlus, bool bLargeStep, bool bChapterOverride)
 {
   if (!CanSeek())
@@ -1373,7 +1389,11 @@ void PAPlayer::Seek(bool bPlus, bool bLargeStep, bool bChapterOverride)
 
   // Read one track's position and duration and apply the seek to that track.
   std::unique_lock lock(m_streamsLock);
-  SeekTime(AudioTime::RelativeSeek(m_playerGUIData.m_time, m_playerGUIData.m_totalTime,
+  if (!m_currentStream)
+    return;
+  const int64_t pending = m_currentStream->PendingSeek();
+  const int64_t from = pending >= 0 ? pending : m_playerGUIData.m_time;
+  SeekTime(AudioTime::RelativeSeek(from, m_playerGUIData.m_totalTime,
                                    settings->m_musicUseTimeSeeking,
                                    settings->m_musicTimeSeekForwardBig, seconds, percent));
 }
@@ -1393,7 +1413,8 @@ void PAPlayer::SeekTime(int64_t iTime /*=0*/)
   if (frame < 0)
     return;
 
-  const int64_t seekOffset = iTime - GetTimeInternal();
+  const int64_t pending = m_currentStream->PendingSeek();
+  const int64_t seekOffset = iTime - (pending >= 0 ? pending : GetTimeInternal());
 
   if (m_playbackSpeed != 0 && m_playbackSpeed != 1)
     SetSpeed(1);
@@ -1798,8 +1819,10 @@ void PAPlayer::ProcessAudioStreamChange(std::unique_lock<CCriticalSection>& lock
     currentTime = std::max(currentTime, si->m_startOffset);
   }
 
-  if (si->m_pausedSeek >= 0)
-    currentTime = si->m_startOffset + si->m_pausedSeek;
+  // A successful switch primes a new decoder and clears the queued
+  // seek. Apply that request before rebasing to the new sample rate.
+  if (const int64_t pending = si->PendingSeek(); pending >= 0)
+    currentTime = si->m_startOffset + pending;
 
   if (!si->m_decoder.SetStream(iStream))
   {

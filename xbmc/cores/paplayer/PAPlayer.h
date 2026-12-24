@@ -80,6 +80,7 @@ private:
   struct StreamInfo
   {
     void SetPcmInterval(int64_t position);
+    int64_t PendingSeek() const;
     int64_t m_pcmFramesLeft{-1}; // -1 for an unbounded stream or passthrough
 
     std::unique_ptr<CFileItem> m_fileItem;
