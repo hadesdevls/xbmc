@@ -1167,6 +1167,28 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
           hdrDrawn ? std::optional<std::array<float, 4>>(
                          {hdrDrawn->x1, hdrDrawn->y1, hdrDrawn->x2, hdrDrawn->y2})
                    : std::nullopt);
+    // Hades: the subtitles of this frame, for the bars of the level 5 block of native Dolby Vision
+    // (issue #40): where they are drawn (the pictures above, and the text, which the GUI pass draws)
+    // and which subtitles are on
+    if (dvWindow)
+    {
+      std::optional<CRect> subs = dvOverlays ? hdrDrawn : std::nullopt;
+      if (const std::optional<CRect> text = m_overlays.TextDrawn())
+      {
+        if (subs)
+          subs->Union(*text);
+        else
+          subs = text;
+      }
+      const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+      const unsigned int stream = player && player->GetSubtitleVisible()
+                                      ? static_cast<unsigned int>(player->GetSubtitle() + 2)
+                                      : 0u;
+      dvWindow->SetDVBridgeSubtitles(
+          subs ? std::optional<std::array<float, 4>>({subs->x1, subs->y1, subs->x2, subs->y2})
+               : std::nullopt,
+          stream);
+    }
 #endif
   }
 

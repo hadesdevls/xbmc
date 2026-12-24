@@ -1903,6 +1903,40 @@ bool CDVBridgeGLES::Pack(unsigned int framebuffer, int width, int height, bool f
                           "over the picture first from the next frame on");
   if (!m_packed)
     return Fail("transport-packing");
+  // Hades: a bar held in the level 5 area for subtitles that keep coming over it (issue #40): a line
+  // when that changes
+  if (!m_lowLatencyOn)
+  {
+    const char* why = nullptr;
+    const unsigned int held =
+        dvbridge_candidate_subtitle_held(dvbridge_render_candidate(m_renderer), &why);
+    if (held != m_subtitleHeldSaid)
+    {
+      const auto edges = [](unsigned int e)
+      {
+        static const char* const names[4] = {"left", "right", "top", "bottom"};
+        std::string s;
+        for (int j = 0; j < 4; ++j)
+          if (e >> j & 1)
+            s += (s.empty() ? "" : " and ") + std::string(names[j]);
+        return s;
+      };
+      if (const unsigned int taken = held & ~m_subtitleHeldSaid)
+        CLog::Log(LOGINFO,
+                  "DVBridge: subtitles keep coming over the {} bar: it stays in the active area "
+                  "sent to the display (level 5) until none has come over it for 30 s, the "
+                  "subtitles are turned off or changed, or the video goes back or starts again, so "
+                  "that a display that lifts the shadows inside that area does not lift and lower "
+                  "the black of the bar with each line",
+                  edges(taken));
+      if (const unsigned int let = m_subtitleHeldSaid & ~held)
+        CLog::Log(LOGINFO,
+                  "DVBridge: the {} bar is no longer held in the active area for subtitles ({}): "
+                  "it is black again outside the area sent",
+                  edges(let), why ? why : "native output started again");
+      m_subtitleHeldSaid = held;
+    }
+  }
   // Hades: the check of the GUI cache (dvguicachecheck): what the frames that took it copied, and
   // whether every tile copied was the bytes packed again
   unsigned int cached[4];
@@ -1956,6 +1990,11 @@ bool CDVBridgeGLES::Pack(unsigned int framebuffer, int width, int height, bool f
 void CDVBridgeGLES::SetCoverBox(const int box[4], bool supposed)
 {
   dvbridge_render_set_cover_box(m_renderer, box, supposed);
+}
+
+void CDVBridgeGLES::SetSubtitles(const int box[4], unsigned int stream)
+{
+  dvbridge_render_set_subtitles(m_renderer, box, stream);
 }
 
 void CDVBridgeGLES::UseSourceTransport(bool use)

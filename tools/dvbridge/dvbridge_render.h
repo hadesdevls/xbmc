@@ -873,6 +873,12 @@ bool dvbridge_render_source_scales(const struct dvbridge_renderer *renderer,
  * took every edge with bars, held 2 s: a subtitle inside the picture opened the bars.) */
 #define DVBRIDGE_COVER_BOX 3
 void dvbridge_render_set_cover_box(struct dvbridge_renderer *renderer, const int box[4], bool supposed);
+/* Hades: the subtitles of the frame, for the next pack with something drawn: box, the rectangle of the
+ * raster they are drawn in (as dvbridge_render_set_cover_box(); NULL: none drawn); stream, which
+ * subtitles are on (0: none; any other value that changes when others are chosen). A bar that they keep
+ * coming over stays in the level 5 area sent (DVBRIDGE_DV_COVER_SUBTITLES, issue #40). */
+#define DVBRIDGE_RENDER_SUBTITLES 1
+void dvbridge_render_set_subtitles(struct dvbridge_renderer *renderer, const int box[4], unsigned stream);
 struct dvbridge_gl_packer;
 bool dvbridge_render_pack(struct dvbridge_renderer *renderer, struct dvbridge_gl_packer *packer,
                           unsigned framebuffer, int width, int height, bool flip_y, int cover);

@@ -146,6 +146,12 @@ struct dvbridge_renderer {
      * and whether it is supposed (dvbridge_render_set_cover_box()) */
     int cover_box[4];
     bool cover_supposed;
+    /* Hades: the rectangle of the raster that the subtitles of the frame are drawn in, where they are
+     * (sub_has), and which subtitles are on (sub_stream; sub_gone: others than at the pack before),
+     * for the pack (dvbridge_render_set_subtitles()) */
+    int sub_box[4];
+    bool sub_has, sub_stream_known, sub_gone;
+    unsigned sub_stream;
     pl_gpu gpu;
     pl_renderer renderer;
     pl_tex rgb;
@@ -4648,6 +4654,19 @@ void dvbridge_render_set_cover_box(struct dvbridge_renderer *r, const int box[4]
     r->cover_supposed = supposed;
 }
 
+void dvbridge_render_set_subtitles(struct dvbridge_renderer *r, const int box[4], unsigned stream)
+{
+    if (!r)
+        return;
+    r->sub_has = box != NULL;
+    for (int i = 0; i < 4; i++)
+        r->sub_box[i] = box ? box[i] : 0;
+    if (r->sub_stream_known && stream != r->sub_stream)
+        r->sub_gone = true;
+    r->sub_stream = stream;
+    r->sub_stream_known = true;
+}
+
 bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer *packer,
                           unsigned framebuffer, int width, int height, bool flip, int cover)
 {
@@ -4701,9 +4720,20 @@ bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer
             known = DVBRIDGE_DV_COVER_MEASURED;
         else
             edges = bars;
+        /* Hades: and the edges whose bars the subtitles of this frame reach into
+         * (DVBRIDGE_DV_COVER_SUBTITLES), and whether they were turned off or changed */
+        const unsigned subs = r->sub_has ? dvbridge_cover_edges(margins, r->sub_box) & bars : 0u;
         /* (a picture without bars: nothing to take out, and nothing supposed to let go: as before) */
-        if (!dvbridge_candidate_cover(r->pending, (edges & bars) | (bars ? known : 0u)))
+        if (!dvbridge_candidate_cover(r->pending, (edges & bars) | (bars ? known : 0u) |
+                                                      subs * DVBRIDGE_DV_COVER_SUBTITLES |
+                                                      (r->sub_gone ? DVBRIDGE_DV_SUBTITLES_GONE : 0u)))
             return false;
+        r->sub_has = r->sub_gone = false;
+    } else if (r->sub_gone) {
+        /* Hades: nothing drawn, and the subtitles turned off or changed: no bar held for them */
+        if (!dvbridge_candidate_cover(r->pending, DVBRIDGE_DV_SUBTITLES_GONE))
+            return false;
+        r->sub_gone = false;
     }
     if (!r->source) {
         unsigned count = 0;
