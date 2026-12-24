@@ -317,10 +317,6 @@ protected:
   std::atomic<unsigned int> m_dvDisplayGeneration{0};
   //! The m_dvDisplayGeneration the Low-Latency notification was shown for, none yet
   std::atomic<unsigned int> m_dvLowLatencyTold{~0u};
-  //! The kernel Dolby Vision backend is amdgpu's, which takes the displays of the rule of
-  //! CDisplayInfo::SupportsStandardDolbyVision(); the i915/xe one takes 12-byte version 2 blocks
-  //! only, in an EDID without an extension override.
-  bool m_dvKernelAmdgpu{false};
 #endif
   XbmcThreads::EndTime<> m_dispResetTimer;
   std::unique_ptr<CLibInputHandler> m_libinput;

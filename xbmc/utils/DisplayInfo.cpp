@@ -26,8 +26,9 @@ using namespace UTILS;
 
 namespace
 {
-// The Dolby VSVDB, read from the raw EDID with the rule of the amdgpu kernel backend
-// (amdgpu_dm_dvbridge_edid_standard) so that Kodi and the kernel take the same displays: valid
+// The Dolby VSVDB, read from the raw EDID with the rule of the kernel backends (amdgpu's
+// amdgpu_dm_dvbridge_edid_standard() and, since linux-9965, i915's intel_dv_lab_edid(), which a
+// host test compares with this function) so that Kodi and the kernel take the same displays: valid
 // blocks (an HDMI Forum EEODB may make the EDID longer than its extension count) and exactly one
 // Dolby VSVDB. libdisplay-info gives neither the length of a version 1 block nor its whole
 // low-latency field, and stops at the extension count.
@@ -44,7 +45,6 @@ DolbyVideoBlock ScanDolbyVideo(const std::vector<uint8_t>& edid)
       !std::equal(std::begin(magic), std::end(magic), edid.begin()))
     return {};
   DolbyVideoBlock result;
-  result.eeodb = size > (edid[126] + 1u) * 128;
   unsigned int found = 0;
   for (size_t block = 0; block < size / 128; ++block)
   {
