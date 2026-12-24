@@ -241,6 +241,8 @@ protected:
     CDVMetadataBuffer doviMetadata;
 #ifdef HAVE_DVBRIDGE
     std::shared_ptr<AVFrame> doviEnhancement;
+    //! Hades: VideoPicture::doviLayerNotDecoded
+    bool doviLayerNotDecoded{false};
     //! Hades: where the chroma samples of the picture are, for the Dolby Vision bridge, which
     //! reconstructs the picture from its planes (VideoPicture::chroma_position)
     AVChromaLocation doviChroma = AVCHROMA_LOC_UNSPECIFIED;

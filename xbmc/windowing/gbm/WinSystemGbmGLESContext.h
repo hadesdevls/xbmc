@@ -93,10 +93,13 @@ public:
   //! \param serial tells the picture from every other one (CPictureBuffer::doviSerial, never 0;
   //!        0: not known): a picture that is on the screen and would be drawn again the same way
   //!        is kept there (KeepDVBridgeFrame())
+  //! \param layerNotDecoded the picture has an enhancement picture that was not decoded, its RPU
+  //!        saying that the layer carries no residual (VideoPicture::doviLayerNotDecoded)
   bool RenderDVBridge(const CDVBridgeGLES::Layer& layer, const AVFrame* enhancement,
                        const CDVMetadataBuffer& metadata,
                        dvbridge_geometry geometry,
-                       unsigned int serial = 0);
+                       unsigned int serial = 0,
+                       bool layerNotDecoded = false);
   bool EndDVBridge();
   //! Hades: the end of native Dolby Vision output when its video stops (renderer teardown). Where
   //! Kodi then sets another mode of the size of the window (DVEndWaitsForMode(): with every
@@ -120,6 +123,7 @@ public:
    * \param source the part of the picture that Kodi shows
    * \param dest where Kodi shows it; cut to the window, and to whole pixels
    * \param serial of the picture (CDVBridgeGLES::PrepareConversion())
+   * \param layerNotDecoded VideoPicture::doviLayerNotDecoded (RenderDVBridge())
    * \return 1: this picture; 0: it could not be reconstructed, and the one before it is in its
    *         place; -1: nothing was drawn
    */
@@ -128,7 +132,8 @@ public:
                          const CDVMetadataBuffer& metadata,
                          const CRect& source,
                          const CRect& dest,
-                         unsigned int serial);
+                         unsigned int serial,
+                         bool layerNotDecoded = false);
   //! No renderer draws that way any more: what it took is given back (render thread)
   void EndDVConversion();
   //! It failed: not used again in this video (any thread)

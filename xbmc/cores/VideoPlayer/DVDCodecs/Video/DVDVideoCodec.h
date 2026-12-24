@@ -101,6 +101,10 @@ public:
   //! until the first one after it comes
   bool doviNoNative = false;
   std::shared_ptr<AVFrame> doviEnhancement;
+  //! Hades: the picture has an enhancement picture that was not decoded, because the RPUs of the
+  //! stream say that the layer carries no residual (MEL): it is drawn as a picture whose
+  //! enhancement picture is not drawn (doviEnhancement is empty)
+  bool doviLayerNotDecoded = false;
   //! doviMetadata is the previous RPU, repeated by FFmpeg for an access unit that carried none
   bool doviRpuRepeated = false;
   //! the RPU doviMetadata was parsed from, as coded. Empty when doviRpuRepeated, and when no

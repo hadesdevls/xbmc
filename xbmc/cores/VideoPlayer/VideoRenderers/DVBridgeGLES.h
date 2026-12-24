@@ -54,9 +54,11 @@ public:
   //!        (enhancement is nullptr) because its metadata reconstructs no residual with it (MEL,
   //!        or NLQ that changes nothing): libplacebo would not sample it. Said in the player
   //!        information and the log as a layer that carries no residual, as when it is imported.
+  //! \param layerNotDecoded with layerWithoutResidual: that enhancement picture was not even
+  //!        decoded (VideoPicture::doviLayerNotDecoded). Said so in the player information.
   bool PrepareHardware(const Layer& base, const AVFrame* enhancement,
                        const CDVMetadataBuffer& metadata, dvbridge_geometry geometry, bool allowPacked = false,
-                       bool layerWithoutResidual = false);
+                       bool layerWithoutResidual = false, bool layerNotDecoded = false);
   unsigned int GetPQTexture() const;
   unsigned int GetPQFramebuffer();
   //! The prepared frame is in the PQ texture (full-precision path), so it can take overlays;
@@ -110,7 +112,8 @@ public:
   struct PresentedDetail
   {
     bool valid = false;
-    bool enhancement = false; //!< an enhancement layer was decoded (FEL or MEL)
+    bool enhancement = false; //!< an enhancement layer was decoded (FEL or MEL), or not (MEL)
+    bool layerNotDecoded = false; //!< Hades: that layer was not decoded: no residual (MEL)
     bool fel = false; //!< the enhancement layer reconstructs residuals (NLQ active)
     bool felWithoutLayer = false; //!< FEL drawn without its residual (layer resynchronizing)
     bool cm4 = false; //!< content mapping v4.0 levels are present
@@ -232,7 +235,8 @@ public:
                          dvbridge_view view,
                          int width,
                          int height,
-                         unsigned int serial);
+                         unsigned int serial,
+                         bool layerNotDecoded = false);
   //! Copy the last picture that was reconstructed into a framebuffer of that size whose first
   //! row is the bottom one, at its place
   //! \param limited into the limited range, as Kodi's video goes when its output is set to it
@@ -243,7 +247,8 @@ public:
   //! after InitializeConversion(). A picture that was drawn with another one is drawn again.
   void SetConversionMapping(const dvbridge_hdr10_mapping& mapping);
   //! The layers of the last picture that was reconstructed, as the player information names
-  //! them (PresentedDetail): "FEL", "FELGAP", "MEL", "BL"; "" before the first one
+  //! them (PresentedDetail): "FEL", "FELGAP", "MELSKIP" (a MEL layer that was not decoded),
+  //! "MEL", "BL"; "" before the first one
   const char* ConversionLayers() const { return m_convertLayers; }
   /*!
    * \brief What an HDR10 output is told of such a picture
@@ -287,6 +292,7 @@ private:
   void LogLayerCache();
   //! Hades: see PrepareHardware()
   bool m_layerWithoutResidual = false;
+  bool m_layerNotDecoded = false;
   bool m_ccmComposer = true; //!< Hades: see UseComposer()
   DVBRIDGE::DiagnosticFailures m_failures;
   unsigned int m_staleGLErrors = 0; //!< times that TakeStaleGLErrors() found some

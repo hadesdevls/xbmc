@@ -90,7 +90,12 @@ protected:
   unsigned int m_dvLayerOwnRpu{0}; //!< of them, those whose enhancement picture had its own RPU
   unsigned int m_dvLayerNoRpu{0}; //!< ... and those where only the base picture had its own
   unsigned int m_dvUnpaired{0}; //!< base pictures that went out without their enhancement picture
-  void UseLayerDVMetadata(VideoPicture& base, const AVFrame* enhancement);
+  //! Hades: base pictures in a row whose enhancement picture was not decoded, its RPU saying that
+  //! the layer carries no residual (MEL); and whether that was logged for this stream
+  unsigned int m_dvNotDecoded{0};
+  bool m_dvNotDecodedLogged{false};
+  unsigned int m_dvDecodedAgain{0}; //!< times the layer was decoded again after that
+  void UseLayerDVMetadata(VideoPicture& base, const AVFrame* enhancement, bool decoded = true);
   void ResyncDVEnhancement(const char* reason);
   CDVDVideoCodec::VCReturn GetPairedPicture(VideoPicture* picture);
   void CheckNativeDVPicture(VideoPicture* picture);
