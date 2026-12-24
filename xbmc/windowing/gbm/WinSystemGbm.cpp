@@ -5802,6 +5802,13 @@ bool VideoOpen()
   const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
   return player && player->IsPlaying() && !player->IsPlayingAudio();
 }
+
+// Whether it is a video's picture that goes out, and not the menus while it opens
+bool VideoShown()
+{
+  const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+  return player && player->IsRenderingVideo();
+}
 } // namespace
 
 std::string CWinSystemGbm::DisplayWaitKey() const
@@ -5887,9 +5894,11 @@ bool CWinSystemGbm::DisplayResetDue(unsigned int video)
 {
   const int64_t now = SteadyMs();
   // The display was sent another kind of signal with no change of mode (CSignalChange): a loss as that
-  // of a change of mode, only where the person set a wait for this display
+  // of a change of mode, only where the person set a wait for this display. Not for the menus that
+  // come between two videos: the change to the second one is what the wait is for. One that comes
+  // while the display is lost is waited for from then on, and tells nobody of another loss.
   if (m_signalChange.Changed(NativeDVOutputInUse() ? -1 : static_cast<int>(m_eotf)) &&
-      DisplayWaitMs() > 0 && VideoOpen() && m_signalChange.FirstOf(video))
+      DisplayWaitMs() > 0 && VideoShown() && (m_signalChange.FirstOf(video) || m_dispReset))
   {
     OnLostDevice();
     StartDisplayReset();
