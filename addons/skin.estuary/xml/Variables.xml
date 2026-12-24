@@ -1003,6 +1003,14 @@
 	     the pixels drawn over with the simplified rounding, hades.dv.guiround, that it does.
 	     Hades: hades.dv.step is the level of the frames without GUI elements; where the frames with
 	     them are drawn at another one, hades.dv.guistep, that one too: "level 0 · 2 with GUI") -->
+	<!-- Hades: Dolby Vision for the menus (hades.dv.menus): this video took the output from the menus in
+	     Dolby Vision (dv), they were in it and this video goes out in its own format (own), or they were not
+	     (sdr); nothing while the setting is off -->
+	<variable name="HadesInfoDVMenusVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),dv)">$LOCALIZE[32193]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),own)">$LOCALIZE[32194]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),sdr)">$LOCALIZE[32195]</value>
+	</variable>
 	<variable name="HadesInfoDVStepVar">
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.step)) + !String.IsEmpty(Window(Home).Property(hades.dv.guistep))">$LOCALIZE[31866] $INFO[Window(Home).Property(hades.dv.step)] · $INFO[Window(Home).Property(hades.dv.guistep)] $LOCALIZE[31788]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.step),0) + !String.IsEmpty(Window(Home).Property(hades.dv.guiround))">$LOCALIZE[31865] · $LOCALIZE[31873]</value>

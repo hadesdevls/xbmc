@@ -2595,3 +2595,39 @@ msgstr "Dolby Vision medido de la imagen HDR10"
 msgctxt "#32170"
 msgid "Dolby Vision: pictures"
 msgstr "Dolby Vision: imágenes"
+
+#: system/settings/settings.xml
+#. Hades: label of setting "videoscreen.hadesdvmenus" (core #40990)
+msgctxt "#32190"
+msgid "Dolby Vision for the menus"
+msgstr "Dolby Vision para los menús"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "videoscreen.hadesdvmenus" (core #40991)
+msgctxt "#32191"
+msgid "Keeps the TV in Dolby Vision while the menus are shown: a Dolby Vision video then starts without the TV changing its picture mode, and goes back to the menus the same way. Any other video (SDR, HDR10, HDR10+, HLG) makes the TV change its mode once more at its start and once more at its end. The menus are sent with fixed metadata, at the white of \"GUI and subtitle brightness in HDR\" (203 cd/m² at 100 %), and the TV shows them in its Dolby Vision picture mode, which may look different from its SDR one. While the menus change, the graphics chip converts each of their frames. Shown only for a display that takes Dolby Vision, with the menus at 3840x2160. If the TV shows a black or broken picture, turn this off."
+msgstr "Mantiene la TV en Dolby Vision mientras se muestran los menús: un vídeo Dolby Vision empieza entonces sin que la TV cambie de modo de imagen, y vuelve a los menús igual. Cualquier otro vídeo (SDR, HDR10, HDR10+, HLG) hace que la TV cambie de modo una vez más al empezar y otra más al terminar. Los menús se envían con metadatos fijos, con el blanco de «Brillo de la interfaz y los subtítulos en HDR» (203 cd/m² al 100 %), y la TV los muestra en su modo de imagen Dolby Vision, que puede verse distinto del SDR. Mientras los menús cambian, la gráfica convierte cada una de sus imágenes. Solo aparece en una pantalla que admite Dolby Vision, con los menús a 3840x2160. Si la TV muestra una imagen negra o rota, desactiva esto."
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Row on the Dolby Vision page: whether the menus went out in Dolby Vision before this video (hades.dv.menus)
+msgctxt "#32192"
+msgid "Menus in Dolby Vision"
+msgstr "Menús en Dolby Vision"
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Value of that row: this Dolby Vision video took the output from the menus, and the TV did not change its picture mode
+msgctxt "#32193"
+msgid "Yes: no change of picture mode"
+msgstr "Sí: sin cambio de modo de imagen"
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Value of that row: the menus were in Dolby Vision, and this video goes out in its own format (SDR, HDR10...)
+msgctxt "#32194"
+msgid "Left for this video's format"
+msgstr "Dejados por el formato de este vídeo"
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Value of that row: the setting is on, and the menus were not in Dolby Vision before this video
+msgctxt "#32195"
+msgid "Not in use (kodi.log says why)"
+msgstr "No en uso (kodi.log dice por qué)"

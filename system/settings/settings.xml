@@ -3443,6 +3443,21 @@
         </dependencies>
         <control type="toggle" />
       </setting>
+      <setting id="videoscreen.hadesdvmenus" type="boolean" label="40990" help="40991">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>2</level>
+        <default>false</default>
+        <dependencies>
+          <dependency type="enable" setting="videoscreen.hadesdvnative" operator="is">true</dependency>
+          <dependency type="visible" on="property" name="supportsdvmenus"/>
+        </dependencies>
+        <control type="toggle" />
+      </setting>
       <setting id="videoscreen.hadesdvfromhdr10plus" type="boolean" label="40922" help="40923">
         <requirement>
           <and>
