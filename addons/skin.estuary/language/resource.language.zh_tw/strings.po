@@ -4251,14 +4251,14 @@ msgstr "供進階使用者。此 Intel 顯示卡 (HD 與 UHD 6xx) 的 HDMI 連�
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadesdvdce" (core #61092)
 msgctxt "#52972"
-msgid "Dolby Vision on this Radeon (experimental)"
-msgstr "此 Radeon 上的 Dolby Vision（實驗性）"
+msgid "Dolby Vision on this Radeon"
+msgstr "此 Radeon 上的 Dolby Vision"
 
 #: system/settings/settings.xml
 #. Hades: help of setting "videoscreen.hadesdvdce" (core #61093)
 msgctxt "#52973"
-msgid "For experts. Plays Dolby Vision as Dolby Vision on this Radeon (RX 400 and 500, Vega and Radeon VII: the older display hardware of AMD). Off by default, and then Dolby Vision plays as HDR10, which works. When it is on, the next start shows test pictures for a minute or two before the menus: Hades tries the ways this card can take the picture in and keeps one that it measures exact, and if none is, Dolby Vision goes on playing as HDR10. If the picture goes black, stop the video: the menus come back, and you can turn this off here. The button \"Check the Dolby Vision output\" (LibreELEC settings > System > Check this setup) measures again what the card sends. Takes effect from the next start: Hades asks whether to restart now."
-msgstr "供進階使用者。在此 Radeon 上（RX 400 和 500、Vega 和 Radeon VII：AMD 較舊的顯示硬體）以 Dolby Vision 播放 Dolby Vision。預設為關閉，此時 Dolby Vision 以 HDR10 播放，這是可正常運作的。開啟時，下次啟動會在選單之前顯示一兩分鐘的測試圖：Hades 會嘗試此顯示卡能接收畫面的各種方式，並保留一個它量測為精確的方式，若沒有任何一個精確，Dolby Vision 會繼續以 HDR10 播放。若畫面變黑，請停止影片：選單會回來，您可以在此關閉。「檢查 Dolby Vision 輸出」按鈕（LibreELEC 設定 > 系統 > 檢查此設定）會再次量測顯示卡送出的內容。於下次啟動時生效：Hades 會詢問是否現在重新啟動。"
+msgid "Plays Dolby Vision as Dolby Vision on this Radeon (RX 400 and 500, Vega and Radeon VII: the older display hardware of AMD). On by default on the RX 400 and RX 500, where people have seen it work, and off on Vega and Radeon VII, as nobody has said yet how it goes there. With a Dolby Vision TV, Hades checks what the card sends at the first start and after each update: a notice says so, and the screen may go black or show noise for about 20 seconds. If it is not exact, or this is off, Dolby Vision plays as HDR10. If the picture goes black, stop the video: the menus come back, and you can turn this off here. The button \"Check the Dolby Vision output\" (LibreELEC settings > System > Check this setup) measures again what the card sends. Takes effect from the next start: Hades asks whether to restart now."
+msgstr "在此 Radeon 上（RX 400 和 500、Vega 和 Radeon VII：AMD 較舊的顯示硬體）以 Dolby Vision 播放 Dolby Vision。在 RX 400 和 RX 500 上預設為開啟，因為已有人看到它能正常運作；在 Vega 和 Radeon VII 上預設為關閉，因為還沒有人回報那裡的情況。連接 Dolby Vision 電視時，Hades 會在首次啟動時和每次更新後檢查顯示卡送出的內容：畫面會先顯示提示，然後可能變黑或出現雜訊約 20 秒。若不精確，或此項已關閉，Dolby Vision 會以 HDR10 播放。若畫面變黑，請停止影片：選單會回來，您可以在此關閉。「檢查 Dolby Vision 輸出」按鈕（LibreELEC 設定 > 系統 > 檢查此設定）會再次量測顯示卡送出的內容。於下次啟動時生效：Hades 會詢問是否現在重新啟動。"
 
 #: xbmc/windowing/gbm/BootOptions.cpp
 #. Hades: question after a kernel option of the boot menus was changed (core #61094)

@@ -28184,13 +28184,13 @@ msgstr ""
 #. Hades: label of setting "videoscreen.hadesdvdce"; translated in Estuary (#52972)
 #: system/settings/settings.xml
 msgctxt "#61092"
-msgid "Dolby Vision on this Radeon (experimental)"
+msgid "Dolby Vision on this Radeon"
 msgstr ""
 
 #. Hades: help of setting "videoscreen.hadesdvdce"; translated in Estuary (#52973)
 #: system/settings/settings.xml
 msgctxt "#61093"
-msgid "For experts. Plays Dolby Vision as Dolby Vision on this Radeon (RX 400 and 500, Vega and Radeon VII: the older display hardware of AMD). Off by default, and then Dolby Vision plays as HDR10, which works. When it is on, the next start shows test pictures for a minute or two before the menus: Hades tries the ways this card can take the picture in and keeps one that it measures exact, and if none is, Dolby Vision goes on playing as HDR10. If the picture goes black, stop the video: the menus come back, and you can turn this off here. The button \"Check the Dolby Vision output\" (LibreELEC settings > System > Check this setup) measures again what the card sends. Takes effect from the next start: Hades asks whether to restart now."
+msgid "Plays Dolby Vision as Dolby Vision on this Radeon (RX 400 and 500, Vega and Radeon VII: the older display hardware of AMD). On by default on the RX 400 and RX 500, where people have seen it work, and off on Vega and Radeon VII, as nobody has said yet how it goes there. With a Dolby Vision TV, Hades checks what the card sends at the first start and after each update: a notice says so, and the screen may go black or show noise for about 20 seconds. If it is not exact, or this is off, Dolby Vision plays as HDR10. If the picture goes black, stop the video: the menus come back, and you can turn this off here. The button \"Check the Dolby Vision output\" (LibreELEC settings > System > Check this setup) measures again what the card sends. Takes effect from the next start: Hades asks whether to restart now."
 msgstr ""
 
 #. Hades: question after a kernel option of the boot menus was changed; translated in Estuary (#52974)

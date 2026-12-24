@@ -4704,7 +4704,8 @@
       <!-- Hades: the Dolby Vision tunnel on the display cores of AMD Polaris and Vega
            (amdgpu.dvbridge_dce), a kernel option that the boot menus keep
            (windowing/gbm/BootOptions.h): shown where the connector names it; its value is the one of
-           the boot menus, from the next start -->
+           the boot menus, from the next start, and where nobody chose, what the card does by itself:
+           on on Polaris, off on Vega. The default here is replaced by that when the output is read -->
       <setting id="videoscreen.hadesdvdce" type="boolean" label="61092" help="61093">
         <requirement>
           <and>
@@ -4715,7 +4716,7 @@
         <dependencies>
           <dependency type="visible" on="property" name="offersdvdce"/>
         </dependencies>
-        <level>3</level>
+        <level>2</level>
         <default>false</default>
         <control type="toggle" />
       </setting>
