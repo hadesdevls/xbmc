@@ -17187,6 +17187,10 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Artıq gəlmiş video: bağlantı indi dayansa, hələ oynayacaq hissə."
 
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr "Ekrana {1} deyil, {0} göndərilir"
+
 msgctxt "#66230"
 msgid "SDR videos in HDR10 (not the most faithful)"
 msgstr "SDR videolar HDR10-da (ən dəqiq deyil)"

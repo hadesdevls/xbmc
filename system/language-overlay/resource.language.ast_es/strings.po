@@ -14275,6 +14275,10 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Videu que yá llegó: lo que se siguiría viendo si la conexón parare agora."
 
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr "A la pantalla llega-y {0}, non {1}"
+
 msgctxt "#66230"
 msgid "SDR videos in HDR10 (not the most faithful)"
 msgstr "Vídeos SDR en HDR10 (non lo más fiel)"

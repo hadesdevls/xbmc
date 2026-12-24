@@ -7627,6 +7627,10 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Vidjow li diġà wasal: dak li jkompli jindaqq kieku l-konnessjoni tieqaf issa."
 
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr "L-iskrin qed jirċievi {0}, mhux {1}"
+
 msgctxt "#66230"
 msgid "SDR videos in HDR10 (not the most faithful)"
 msgstr "Vidjos SDR f'HDR10 (mhux l-aktar fidil)"

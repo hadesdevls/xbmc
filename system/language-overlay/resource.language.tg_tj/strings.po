@@ -10123,6 +10123,10 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Видеои аллакай расида: он чи боз пахш мешуд, агар пайваст ҳоло қатъ мегашт."
 
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr "Ба экран {0} фиристода мешавад, на {1}"
+
 msgctxt "#66230"
 msgid "SDR videos in HDR10 (not the most faithful)"
 msgstr "Видеоҳои SDR дар HDR10 (на дақиқтарин)"

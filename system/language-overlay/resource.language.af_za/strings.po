@@ -1367,6 +1367,10 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Video wat reeds aangekom het: wat nog sou speel as die verbinding nou stop."
 
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr "Die skerm kry {0}, nie {1} nie"
+
 msgctxt "#66230"
 msgid "SDR videos in HDR10 (not the most faithful)"
 msgstr "SDR-video's in HDR10 (nie die getrouste nie)"

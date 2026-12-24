@@ -31865,6 +31865,12 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr ""
 
+#. Hades (3.0): the player information, under the rows of the output: what the graphics driver says that it sends the display, where that is not what was asked for. {0} what is sent, {1} what was asked for: names of formats, "SDR", "HDR10, BT.2020" or "8 bits, RGB". One line, two at most
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr ""
+
 #. Hades: the label of videoscreen.hadessdrashdr10 (category HDR): an SDR video sent to the TV in HDR10; off by default
 #: system/settings/settings.xml
 msgctxt "#66230"

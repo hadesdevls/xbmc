@@ -18203,6 +18203,10 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "എത്തിക്കഴിഞ്ഞ വീഡിയോ: കണക്ഷൻ ഇപ്പോൾ നിന്നാലും തുടർന്ന് പ്ലേ ചെയ്യുന്നത്."
 
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr "ഡിസ്പ്ലേയിലേക്ക് അയയ്ക്കുന്നത് {0} ആണ്, {1} അല്ല"
+
 msgctxt "#66230"
 msgid "SDR videos in HDR10 (not the most faithful)"
 msgstr "HDR10-ൽ SDR വീഡിയോകൾ (ഏറ്റവും വിശ്വസ്തമല്ല)"

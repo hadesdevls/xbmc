@@ -491,6 +491,10 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "已到达的视频：如果连接现在停止，仍能继续播放的部分。"
 
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr "发送到显示器的是 {0}，不是 {1}"
+
 msgctxt "#66230"
 msgid "SDR videos in HDR10 (not the most faithful)"
 msgstr "以 HDR10 播放 SDR 视频（并非最忠实）"

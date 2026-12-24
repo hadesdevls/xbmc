@@ -15943,6 +15943,10 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "आ चुका वीडियो: कनेक्शन अभी रुक जाए तो भी जो चलता रहेगा।"
 
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr "डिस्प्ले को {0} भेजा जा रहा है, {1} नहीं"
+
 msgctxt "#66230"
 msgid "SDR videos in HDR10 (not the most faithful)"
 msgstr "HDR10 में SDR वीडियो (सबसे सटीक नहीं)"

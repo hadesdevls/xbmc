@@ -2167,6 +2167,10 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "וידאו שכבר הגיע: מה שעוד ינוגן אם החיבור ייעצר עכשיו."
 
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr "למסך נשלח {0}, לא {1}"
+
 msgctxt "#66230"
 msgid "SDR videos in HDR10 (not the most faithful)"
 msgstr "סרטוני SDR ב-HDR10 (לא הנאמן ביותר)"

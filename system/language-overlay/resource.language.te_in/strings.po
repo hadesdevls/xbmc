@@ -17487,6 +17487,10 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "ఇప్పటికే వచ్చిన వీడియో: కనెక్షన్ ఇప్పుడు ఆగినా ఇంకా నడిచేది."
 
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr "డిస్‌ప్లేకి పంపబడుతున్నది {0}, {1} కాదు"
+
 msgctxt "#66230"
 msgid "SDR videos in HDR10 (not the most faithful)"
 msgstr "HDR10లో SDR వీడియోలు (అత్యంత నమ్మకమైనది కాదు)"

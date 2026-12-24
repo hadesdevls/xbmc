@@ -59,6 +59,7 @@ inline std::string Compose(const std::function<std::string(std::string_view)>& g
   line("Video", {"hades.sum.vbadge", "hades.video.size", "fps", "codec", "hades.video.decoding"});
   line("Sent", {"hades.out.signal", "hades.out.mode", "hades.out.depth", "hades.out.linkformat",
                 "hades.out.link", "3D:hades.out.stereo3d"});
+  line("Output", {"hades.out.said"});
   line("Dolby Vision", {"hades.dv.state", "hades.dv.reason", "hades.dv.layers", "hades.dv.signal",
                         "hades.dv.path", "step:hades.dv.step", "GPU ms:hades.dv.gpu"});
   line("Sound", {"hades.sum.abadge", "hades.audio.path", "hades.audio.format",

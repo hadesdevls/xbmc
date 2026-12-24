@@ -2979,6 +2979,10 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "すでに届いた動画：今接続が止まっても再生できる分。"
 
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr "ディスプレイに送られているのは {1} ではなく {0} です"
+
 msgctxt "#66230"
 msgid "SDR videos in HDR10 (not the most faithful)"
 msgstr "HDR10で送るSDR映像 (最も忠実ではない)"

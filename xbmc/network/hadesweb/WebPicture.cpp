@@ -833,6 +833,7 @@ CVariant Signal()
         "out.mode",         "out.signal",      "out.eotf",        "out.colorspace",   "out.primaries",   "out.depth",
         "out.depthkind",    "out.depthwhy",    "out.linkformat",  "out.link",         "out.frllanes",    "out.frlgbps",
         "out.tmdsmhz",      "out.pixelformat", "out.vrr",         "out.vrrtext",      "out.mastering",   "out.cll",
+        "out.colour",       "out.said",        "out.differs",
         "out.hdr10plus",    "out.ratefit",     "out.fbformat",    "out.stereo",       "out.sdrashdr10",  "dv.state",
         "dv.reason",        "dv.mode",         "dv.transport",    "dv.source",        "dv.layers",       "dv.fel",
         "dv.vsif",          "dv.signal",       "src.hdrtype",     "src.dv",           "src.mastering",   "src.cll",

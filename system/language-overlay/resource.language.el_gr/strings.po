@@ -5991,6 +5991,10 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Βίντεο που έχει ήδη φτάσει: ό,τι θα έπαιζε ακόμη αν η σύνδεση σταματούσε τώρα."
 
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr "Στην οθόνη στέλνεται {0}, όχι {1}"
+
 msgctxt "#66230"
 msgid "SDR videos in HDR10 (not the most faithful)"
 msgstr "Βίντεο SDR σε HDR10 (όχι το πιο πιστό)"

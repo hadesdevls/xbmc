@@ -5623,6 +5623,10 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "วิดีโอที่มาถึงแล้ว: ส่วนที่ยังเล่นต่อได้หากการเชื่อมต่อหยุดตอนนี้"
 
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr "จอภาพกำลังได้รับ {0} ไม่ใช่ {1}"
+
 msgctxt "#66230"
 msgid "SDR videos in HDR10 (not the most faithful)"
 msgstr "วิดีโอ SDR ใน HDR10 (ไม่ซื่อตรงที่สุด)"

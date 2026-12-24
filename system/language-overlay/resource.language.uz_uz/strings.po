@@ -15215,6 +15215,10 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Kelib boʻlgan video: ulanish hozir toʻxtasa ham ijro etiladigan qismi."
 
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr "Ekranga {1} emas, {0} yuborilmoqda"
+
 msgctxt "#66230"
 msgid "SDR videos in HDR10 (not the most faithful)"
 msgstr "HDR10 dagi SDR videolar (eng aniq emas)"

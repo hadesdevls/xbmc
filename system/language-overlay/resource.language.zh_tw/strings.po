@@ -1035,6 +1035,10 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "已送達的影片：如果連線現在停止，仍能繼續播放的部分。"
 
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr "傳送到顯示器的是 {0}，不是 {1}"
+
 msgctxt "#66230"
 msgid "SDR videos in HDR10 (not the most faithful)"
 msgstr "以 HDR10 播放 SDR 影片（並非最忠實）"

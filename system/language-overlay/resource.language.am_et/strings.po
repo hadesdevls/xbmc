@@ -11179,6 +11179,10 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "አስቀድሞ የደረሰ ቪዲዮ፦ ግንኙነቱ አሁን ቢቆም እንኳ የሚጫወተው።"
 
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr "ወደ ማሳያው እየተላከ ያለው {0} ነው፣ {1} አይደለም"
+
 msgctxt "#66230"
 msgid "SDR videos in HDR10 (not the most faithful)"
 msgstr "SDR ቪዲዮዎች በHDR10 (በጣም ታማኝ አይደለም)"

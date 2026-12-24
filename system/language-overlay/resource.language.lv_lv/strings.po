@@ -4955,6 +4955,10 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Jau saņemts video: kas vēl tiktu rādīts, ja savienojums tagad apstātos."
 
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr "Uz ekrānu tiek sūtīts {0}, nevis {1}"
+
 msgctxt "#66230"
 msgid "SDR videos in HDR10 (not the most faithful)"
 msgstr "SDR video HDR10 formātā (ne visprecīzākais)"

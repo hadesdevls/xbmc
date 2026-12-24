@@ -10891,6 +10891,10 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Video që ka mbërritur tashmë: ajo që do të luhej ende nëse lidhja ndalonte tani."
 
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr "Ekranit po i dërgohet {0}, jo {1}"
+
 msgctxt "#66230"
 msgid "SDR videos in HDR10 (not the most faithful)"
 msgstr "Videot SDR në HDR10 (jo më besniku)"

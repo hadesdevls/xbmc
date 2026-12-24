@@ -10031,6 +10031,10 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "ஏற்கனவே வந்த காணொளி: இணைப்பு இப்போது நின்றாலும் தொடர்ந்து இயங்கும் பகுதி."
 
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr "திரைக்கு அனுப்பப்படுவது {0}, {1} அல்ல"
+
 msgctxt "#66230"
 msgid "SDR videos in HDR10 (not the most faithful)"
 msgstr "HDR10 இல் SDR காணொளிகள் (மிகத் துல்லியமானது அல்ல)"

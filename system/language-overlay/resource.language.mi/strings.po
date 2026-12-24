@@ -10343,6 +10343,10 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Ataata kua tae kē mai: te mea ka purei tonu mēnā ka mutu te hononga ināianei."
 
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr "Ko {0} e tukuna ana ki te mata, ehara i te {1}"
+
 msgctxt "#66230"
 msgid "SDR videos in HDR10 (not the most faithful)"
 msgstr "Ngā ataata SDR i te HDR10 (ehara i te mea pono rawa)"

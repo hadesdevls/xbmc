@@ -491,6 +491,10 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Video, které už dorazilo: co by se ještě přehrálo, kdyby se připojení teď zastavilo."
 
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr "Na obrazovku se posílá {0}, ne {1}"
+
 msgctxt "#66230"
 msgid "SDR videos in HDR10 (not the most faithful)"
 msgstr "Videa SDR v HDR10 (ne nejvěrnější)"

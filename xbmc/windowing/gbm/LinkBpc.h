@@ -10,12 +10,8 @@
 
 #include <cerrno>
 #include <charconv>
-#include <functional>
-#include <memory>
-#include <mutex>
 #include <string>
 #include <string_view>
-#include <utility>
 
 #include <fcntl.h>
 #include <unistd.h>
@@ -36,9 +32,11 @@
  * (debugfs_locked_down()): that of i915 is one, and that of amdgpu with linux-9904 of Hades. Where
  * it cannot be read, nothing is known, and the page says the limit, as before.
  *
+ * It is what is read where the kernel does not say the whole of what it sends (OutputSaid.h).
+ *
  * The kernel takes the lock of the CRTC for the answer, and amdgpu that of the mode configuration
  * too, which is held while the EDID of a display is read: so it is never read on the thread that
- * draws (CReader).
+ * draws (OUTPUT_SAID::CReader).
  */
 namespace KODI::WINDOWING::GBM::LINK_BPC
 {
@@ -56,6 +54,12 @@ inline std::string FileOf(std::string_view driver,
   return root + "/dri/" + std::to_string(minor) + "/crtc-" + std::to_string(crtc) + "/" + name;
 }
 
+//! Whether it is one of the depths of a link
+inline bool IsDepth(unsigned int bpc)
+{
+  return bpc == 6 || bpc == 8 || bpc == 10 || bpc == 12 || bpc == 16;
+}
+
 //! "Current: 8" and the end of its line: the depth; 0 for anything else, and for a number that is
 //! none of the depths of a link (6, 8, 10, 12, 16: a CRTC that is off says 0)
 inline unsigned int Parse(std::string_view text)
@@ -68,7 +72,7 @@ inline unsigned int Parse(std::string_view text)
   const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), bpc);
   if (error != std::errc{} || (end != text.data() + text.size() && *end != '\n'))
     return 0;
-  return bpc == 6 || bpc == 8 || bpc == 10 || bpc == 12 || bpc == 16 ? bpc : 0;
+  return IsDepth(bpc) ? bpc : 0;
 }
 
 //! What the file says now; 0 where it cannot be read
@@ -85,68 +89,4 @@ inline unsigned int Read(const std::string& file)
   ::close(fd);
   return length > 0 ? Parse({text, static_cast<size_t>(length)}) : 0;
 }
-
-/*!
- * \brief The depth of the output in use, read on another thread
- *
- * What was read of an output is never given for another one: a change of mode, of depth or of the
- * HDR signalling is another output, and a reading that such a change overtook is thrown away.
- */
-class CReader
-{
-public:
-  //! \param run runs a task on another thread, some time later (the job manager)
-  explicit CReader(std::function<void(std::function<void()>)> run) : m_run(std::move(run)) {}
-
-  /*!
-   * \brief The depth of this output, as far as it is known; one thread asks
-   * \param output everything that the depth depends on, in one string
-   * \param file see FileOf(); empty: not known, and nothing is read
-   * \param again read it again although it is known (the page is open)
-   * \return 0: not known, or not yet
-   */
-  unsigned int Of(const std::string& output, const std::string& file, bool again)
-  {
-    std::unique_lock lock(m_state->lock);
-    if (output != m_output)
-    {
-      m_output = output;
-      m_state->change++;
-      m_state->read = false;
-      m_state->bpc = 0;
-    }
-    const unsigned int bpc = m_state->bpc;
-    if (file.empty() || m_state->reading || (m_state->read && !again))
-      return bpc;
-    m_state->reading = true;
-    const unsigned int change = m_state->change;
-    lock.unlock();
-    // (the state is shared: the task may end after the one who asked is gone)
-    m_run(
-        [state = m_state, file, change]
-        {
-          const unsigned int said = Read(file);
-          std::unique_lock stateLock(state->lock);
-          state->reading = false;
-          if (change != state->change)
-            return;
-          state->read = true;
-          state->bpc = said;
-        });
-    return bpc;
-  }
-
-private:
-  struct State
-  {
-    std::mutex lock;
-    unsigned int change = 0; //!< counts the outputs: a reading belongs to one of them
-    bool reading = false;
-    bool read = false;
-    unsigned int bpc = 0;
-  };
-  std::function<void(std::function<void()>)> m_run;
-  std::shared_ptr<State> m_state = std::make_shared<State>();
-  std::string m_output;
-};
 } // namespace KODI::WINDOWING::GBM::LINK_BPC

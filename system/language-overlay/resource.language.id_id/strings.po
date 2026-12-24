@@ -1311,6 +1311,10 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Video yang sudah tiba: yang masih akan diputar jika koneksi berhenti sekarang."
 
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr "Layar menerima {0}, bukan {1}"
+
 msgctxt "#66230"
 msgid "SDR videos in HDR10 (not the most faithful)"
 msgstr "Video SDR dalam HDR10 (bukan yang paling setia)"

@@ -15895,6 +15895,10 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Аль хэдийн ирсэн видео: холболт одоо зогссон ч үргэлжлэн тоглох хэсэг."
 
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr "Дэлгэц рүү {1} биш, {0} илгээж байна"
+
 msgctxt "#66230"
 msgid "SDR videos in HDR10 (not the most faithful)"
 msgstr "SDR видеог HDR10-аар (хамгийн үнэнч биш)"

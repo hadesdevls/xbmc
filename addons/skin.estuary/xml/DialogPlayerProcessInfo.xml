@@ -1296,13 +1296,20 @@
 						<param name="width" value="530"/>
 						<param name="height" value="32"/>
 					</include>
+					<!-- Hades (3.0): what the driver says that the output sends, where that is not what it was asked for and
+					     stays so (hades.out.differs, windowing/gbm/OutputSaid.h); the content type, the framebuffer and the
+					     transport give it their place -->
+					<include content="HadesPanelNote">
+						<param name="label" value="$INFO[Window(Home).Property(hades.out.differs)]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.differs))"/>
+					</include>
 					<!-- Hades: the content type that the AVI InfoFrame tells the display (hades.out.content,
 					     CONTENT_TYPE::RowValue()), what a TV with Filmmaker Mode Auto Start goes by; where the connector
 					     has "content type" -->
 					<include content="HadesPanelRow">
 						<param name="name" value="$ADDON[skin.estuary 54544]"/>
 						<param name="value" value="$VAR[HadesOutContentVar]"/>
-						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.content))"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.content)) + String.IsEmpty(Window(Home).Property(hades.out.differs))"/>
 						<param name="font" value="HadesPanel"/>
 						<param name="valuewidth" value="305"/>
 						<param name="namewidth" value="225"/>
@@ -1314,7 +1321,7 @@
 						<param name="valuewidth" value="355"/>
 						<param name="name" value="$ADDON[skin.estuary 51827]"/>
 						<param name="value" value="$ADDON[skin.estuary 51828]"/>
-						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.out.signal),dv)"/>
+						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.out.signal),dv) + String.IsEmpty(Window(Home).Property(hades.out.differs))"/>
 						<param name="font" value="HadesPanel"/>
 						<param name="width" value="530"/>
 						<param name="height" value="32"/>
@@ -1333,7 +1340,7 @@
 					<include content="HadesPanelRow">
 						<param name="name" value="$ADDON[skin.estuary 51829]"/>
 						<param name="value" value="$VAR[HadesOutFbVar]"/>
-						<param name="visible" value="!String.IsEqual(Window(Home).Property(hades.out.signal),dv)"/>
+						<param name="visible" value="!String.IsEqual(Window(Home).Property(hades.out.signal),dv) + String.IsEmpty(Window(Home).Property(hades.out.differs))"/>
 						<param name="font" value="HadesPanel"/>
 						<param name="valuewidth" value="350"/>
 						<param name="namewidth" value="180"/>

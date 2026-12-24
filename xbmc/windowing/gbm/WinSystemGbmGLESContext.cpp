@@ -15,10 +15,10 @@
 #include "GPUSensors.h"
 #include "HDR10Tunnel.h"
 #include "LangInfo.h"
-#include "LinkBpc.h"
 #include "LinkDither.h"
 #include "OptionalsReg.h"
 #include "OutputCheckVerdict.h"
+#include "OutputSaid.h"
 #include "ServiceBroker.h"
 #include "StereoGap.h"
 #include "WholeBuffer.h"
@@ -5635,7 +5635,7 @@ bool CWinSystemGbmGLESContext::SdrLinkDropsTo8()
   {
     m_sdrLinkAsked = now;
     const std::string driver = m_DRM ? m_DRM->DriverName() : std::string();
-    m_sdrLink8 = (driver == "i915" || driver == "xe") && OutputBpcSaid(false) == 8;
+    m_sdrLink8 = (driver == "i915" || driver == "xe") && OutputSaid(false).link.bpc == 8;
   }
   return m_sdrLink8;
 }
@@ -14852,9 +14852,9 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   }
   // Hades: ... and what the display declares, for every skin (hades.tv.*)
   PublishDisplayDeclares();
-  // Hades: ... and the depth of the output is asked as soon as it is another one, so that it is
+  // Hades: ... and what the output sends is asked as soon as it is another one, so that it is
   // known when the page opens and when the playback summary is worked out
-  OutputBpcSaid(false);
+  OutputSaid(false);
 
   // Every key is always set, empty when it does not apply, so that stale values are cleared.
   // (Hades: HDR over the tunnel is the HDR10 or HLG it carries, not Dolby Vision)
@@ -15312,6 +15312,9 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   // Hades: the playback summary, looked at with these values (twice a second at most, and at once
   // where a change of the output forces them)
   PublishPlaybackSummary(info, now);
+  // Hades: ... and the lines of the log about the output around a video, which go by it
+  if (!force)
+    LogOutputAround(now);
 }
 
 void CWinSystemGbmGLESContext::PublishPlaybackSummary(const std::map<std::string, std::string>& info,
@@ -18170,50 +18173,128 @@ void CWinSystemGbmGLESContext::PublishDisplayDeclares()
   m_declaresPublishedDisplay = std::move(display);
 }
 
-unsigned int CWinSystemGbmGLESContext::OutputBpcSaid(bool again)
+std::function<OUTPUT_SAID::Said()> CWinSystemGbmGLESContext::OutputReading() const
 {
-  namespace LB = KODI::WINDOWING::GBM::LINK_BPC;
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  const CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
+  const CDRMCrtc* crtc = drm ? drm->GetCrtc() : nullptr;
+  if (!connector || !crtc)
+    return {};
+  const std::string driver = drm->DriverName();
+  // (nvidia-drm says it in properties of its own: read on the other thread with a descriptor of its own, as the
+  // kernel takes the locks of the output for it)
+  if (driver == "nvidia-drm")
+  {
+    const uint32_t link = connector->GetPropertyId("NV_OUTPUT_LINK");
+    const uint32_t bpc = connector->GetPropertyId("NV_OUTPUT_BPC");
+    const int own = link ? fcntl(drm->GetFileDescriptor(), F_DUPFD_CLOEXEC, 0) : -1;
+    if (own < 0)
+      return {};
+    const std::shared_ptr<const int> fd(new int(own),
+                                        [](const int* opened)
+                                        {
+                                          close(*opened);
+                                          delete opened;
+                                        });
+    return [fd, id = *connector->GetConnectorId(), link, bpc]
+    {
+      std::optional<uint64_t> linkSaid, bpcSaid;
+      const std::unique_ptr<drmModeObjectProperties, decltype(&drmModeFreeObjectProperties)> all(
+          drmModeObjectGetProperties(*fd, id, DRM_MODE_OBJECT_CONNECTOR), &drmModeFreeObjectProperties);
+      for (uint32_t i = 0; all && i < all->count_props; ++i)
+      {
+        if (all->props[i] == link)
+          linkSaid = all->prop_values[i];
+        else if (bpc && all->props[i] == bpc)
+          bpcSaid = all->prop_values[i];
+      }
+      return OUTPUT_SAID::OfNvidia(linkSaid, bpcSaid);
+    };
+  }
+  struct stat node = {};
+  if (fstat(drm->GetFileDescriptor(), &node) != 0 || !S_ISCHR(node.st_mode))
+    return {};
+  const std::string file = OUTPUT_SAID::FileOf(driver, minor(node.st_rdev), crtc->GetOffset());
+  if (file.empty())
+    return {};
+  return [file, bpcFile = LINK_BPC::FileOf(driver, minor(node.st_rdev), crtc->GetOffset())]
+  { return OUTPUT_SAID::Read(file, bpcFile); };
+}
+
+OUTPUT_SAID::Said CWinSystemGbmGLESContext::OutputSaid(bool again)
+{
   const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   const CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
   const CDRMCrtc* crtc = drm ? drm->GetCrtc() : nullptr;
   const drmModeModeInfo* mode = drm ? drm->GetSelectedMode() : nullptr;
-  // (a mode that waits for its commit: the output still has the depth of the one before)
+  // (a mode that waits for its commit: the output is still the one before)
   if (!connector || !crtc || !mode || !drm->SelectedModeOnOutput())
-    return 0;
-  const std::string driver = drm->DriverName();
-  struct stat node = {};
-  std::string file;
-  if (fstat(drm->GetFileDescriptor(), &node) == 0 && S_ISCHR(node.st_mode))
-    file = LB::FileOf(driver, minor(node.st_rdev), crtc->GetOffset());
-  // (nvidia-drm says it in a property of its own, NV_OUTPUT_BPC)
-  if (file.empty())
-    return 0;
+    return {};
 #ifdef HAVE_DVBRIDGE
   const bool transport = m_outputHandover.HoldsOutput();
 #else
   const bool transport = false;
 #endif
-  // Everything the drivers look at for the depth: the display (which another EDID makes another
-  // one), the mode, the limit, whether HDR is signalled, the colour format and the tunnel
+  // Everything that the drivers look at for it: the display (which another EDID makes another one), the mode, the
+  // limit of the depth, the HDR signalling with HDR10+, the colorimetry, the colour format, the range and the tunnel
   const auto value = [connector](const char* name)
   { return connector->GetPropertyValue(name).value_or(0); };
   const std::string output = StringUtils::Format(
-      "{}/{}/{}: {} {} {}x{} {}x{} {:x}, {} {} {} {} {}", *connector->GetConnectorId(),
-      crtc->GetCrtcId(), m_displayDeclaresGen.load(std::memory_order_acquire), driver, mode->clock,
-      mode->hdisplay, mode->vdisplay, mode->htotal, mode->vtotal, mode->flags, value("max bpc"),
-      value("HDR_OUTPUT_METADATA") != 0, value("Colorspace"), value("color format"), transport);
-  if (!m_linkBpcReader)
-    m_linkBpcReader = std::make_unique<LB::CReader>(
+      "{}/{}/{}: {}x{} {} {}x{} {:x}, {} {}{} {} {} {} {}", *connector->GetConnectorId(), crtc->GetCrtcId(),
+      m_displayDeclaresGen.load(std::memory_order_acquire), mode->hdisplay, mode->vdisplay, mode->clock, mode->htotal,
+      mode->vtotal, mode->flags, value("max bpc"), static_cast<int>(ReadOutputEotf()), HDR10PlusSent() ? "+" : "",
+      value("Colorspace"), value("color format"), value("Broadcast RGB"), transport);
+  if (!m_outputReader)
+    m_outputReader = std::make_unique<OUTPUT_SAID::CReader>(
         [](std::function<void()> task)
         { CServiceBroker::GetJobManager()->Submit([task = std::move(task)]() { task(); }); });
-  const unsigned int bpc = m_linkBpcReader->Of(output, file, again);
-  if (bpc && bpc != m_linkBpcSaid)
+  const OUTPUT_SAID::Said said = m_outputReader->Of(output, [this] { return OutputReading(); }, again);
+  if (said.Known())
   {
-    m_linkBpcSaid = bpc;
-    CLog::Log(LOGINFO, "Output: {} bits per component in {}x{} at a clock of {} kHz, as {} says ({})",
-              bpc, mode->hdisplay, mode->vdisplay, mode->clock, driver, file);
+    const std::string line = StringUtils::Format("{} in {}x{} at a clock of {} kHz", OUTPUT_SAID::LogText(said),
+                                                 mode->hdisplay, mode->vdisplay, mode->clock);
+    if (line != m_outputSaidLine)
+    {
+      m_outputSaidLine = line;
+      CLog::Log(LOGINFO, "Output: {}, as {} says", line, drm->DriverName());
+    }
   }
-  return bpc;
+  return said;
+}
+
+void CWinSystemGbmGLESContext::LogOutputAround(std::chrono::steady_clock::time_point now)
+{
+  const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+  const auto video =
+      player && player->IsPlayingVideo() ? std::optional(DVBRIDGE::VideoNumber()) : std::nullopt;
+  if (!m_outputMoments)
+    m_outputMoments = std::make_unique<OUTPUT_SAID::CMoments>();
+  const auto moment = m_outputMoments->Look(video, m_playStatePublished == "ready", now);
+  // (before a video: what was read in the menus, for its output may be another one already)
+  if (moment == OUTPUT_SAID::Moment::BEFORE && !m_outputSaidInMenus.empty())
+    CLog::Log(LOGINFO, "Output before video {}: {}", m_outputMoments->Video(), m_outputSaidInMenus);
+  if (!video)
+    if (const auto said = OutputSaid(false); said.Known())
+      m_outputSaidInMenus = OUTPUT_SAID::LogText(said);
+  if (moment == OUTPUT_SAID::Moment::NONE || moment == OUTPUT_SAID::Moment::BEFORE)
+    return;
+  // (the others: read now, whatever Kodi thinks that it set)
+  auto reading = OutputReading();
+  if (!reading)
+    return;
+  std::string asked = CHDROutputRead::Label(ReadOutputEotf());
+  bool sdrMenus = !m_hdr10Menus;
+#ifdef HAVE_DVBRIDGE
+  if (NativeDVOutputInUse())
+    asked = "dv";
+  sdrMenus = sdrMenus && !m_dvMenus;
+#endif
+  CServiceBroker::GetJobManager()->Submit(
+      [reading = std::move(reading), moment, of = m_outputMoments->Video(), asked, sdrMenus]()
+      {
+        if (const auto line = OUTPUT_SAID::LineOf(moment, of, reading(), asked, sdrMenus); !line.text.empty())
+          CLog::Log(line.warning ? LOGWARNING : LOGINFO, "{}", line.text);
+      });
 }
 
 //! Hades: the rows of the Video page of what the picture is given besides being drawn as it is: what it has, or why it
@@ -18361,6 +18442,11 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
       {"hades.out.frlgbps", ""},
       {"hades.out.tmdsmhz", ""},
       {"hades.out.pixelformat", ""},
+      // Hades (3.0): what the driver says that the output sends (OutputSaid.h): its colorimetry and range in words, all
+      // of it as kodi.log has it, and one sentence where that is not what was asked for
+      {"hades.out.colour", ""},
+      {"hades.out.said", ""},
+      {"hades.out.differs", ""},
       {"hades.out.vrr", ""},
       {"hades.out.vrrtext", ""},
       {"hades.out.depthwhy", ""},
@@ -18537,6 +18623,11 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
     {
       info["hades.out.connector"] = connector->GetName();
       const auto value = [&](const char* name) { return connector->GetPropertyValue(name); };
+      // Hades (3.0): what the output sends, as its driver says it (OutputSaid.h); nvidia-drm says it with the link, below
+      OUTPUT_SAID::Said said = m_playerInfoDriver == "nvidia-drm" ? OUTPUT_SAID::Said{} : OutputSaid(publishing.values);
+      const auto nvidiaBpc = connector->SupportsProperty("NV_OUTPUT_BPC")
+                                 ? connector->ReadPropertyValue("NV_OUTPUT_BPC")
+                                 : std::nullopt;
       // Hades: the connection to the TV, for the system page. The link that nvidia-drm says
       // (NV_OUTPUT_LINK, HotplugRelink.h): FRL with its lanes and the rate of each, or TMDS with
       // its character rate (TmdsKHz(): the pixel clock of the mode at the depth that the output
@@ -18547,6 +18638,8 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
                               ? connector->ReadPropertyValue("NV_OUTPUT_LINK")
                               : std::nullopt;
         const RELINK::Link kind = RELINK::LinkOf(link);
+        if (link)
+          said = OUTPUT_SAID::OfNvidia(link, nvidiaBpc);
         info["hades.out.link"] = kind == RELINK::Link::TMDS             ? "tmds"
                                  : kind == RELINK::Link::TMDS_SCRAMBLED ? "tmdsscrambled"
                                  : kind == RELINK::Link::FRL            ? "frl"
@@ -18565,16 +18658,11 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
         if ((kind == RELINK::Link::TMDS || kind == RELINK::Link::TMDS_SCRAMBLED) && selected &&
             selected->clock)
         {
-          const auto bpc = connector->ReadPropertyValue("NV_OUTPUT_BPC");
-          const int depth = bpc && *bpc ? static_cast<int>(*bpc) : 8;
+          const int depth = nvidiaBpc && *nvidiaBpc ? static_cast<int>(*nvidiaBpc) : 8;
           const int64_t khz = RELINK::TmdsKHz(selected->clock, depth, RELINK::FormatOf(link));
           info["hades.out.tmdsmhz"] = std::to_string((khz + 500) / 1000);
         }
-        if (const auto format = RELINK::FormatOf(link))
-        {
-          static const char* const formats[] = {"rgb", "444", "422", "420"};
-          info["hades.out.pixelformat"] = formats[static_cast<int>(*format)];
-        }
+        info["hades.out.pixelformat"] = OUTPUT_SAID::PixelFormat(said);
         // VRR: for a video at its own rate, what became of it, measured (VRR_VIDEO::CStartCheck:
         // being checked, the refreshes follow the video, each picture more than once below the
         // display's VRR minimum, the rate is the mode's, or it did not come on); native Dolby
@@ -18637,7 +18725,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
             connector->GetPropertyEnumName("Colorspace", *colorspace).value_or("");
       // The bits per colour on the link. "max bpc" is an upper limit on amdgpu, i915 and xe, which
       // choose the most that the display and the link take up to it, and say in debugfs what they
-      // chose (OutputBpcSaid()); where that cannot be read, the limit is what is known. On
+      // chose (OutputSaid()); where that cannot be read, the limit is what is known. On
       // nvidia-drm (Hades' own property, nvidia-open-kernel-modules-9000) a value below 10 drives
       // the output at exactly 8 bpc, and 10 or more leaves it to NVKMS, at most nvidia-modeset's
       // max_output_color_depth (10 unless set; 8 on HDMI without hdmi_deepcolor).
@@ -18651,10 +18739,10 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
         }
         // Hades: the depth NVKMS drives the output at, where nvidia-drm says it
         // (NV_OUTPUT_BPC, nvidia-open-kernel-modules-9013)
-        else if (const auto said = connector->ReadPropertyValue("NV_OUTPUT_BPC"); said && *said)
+        else if (nvidiaBpc && *nvidiaBpc)
         {
           info["hades.out.depthkind"] = "reported";
-          info["hades.out.depth"] = std::to_string(*said);
+          info["hades.out.depth"] = std::to_string(*nvidiaBpc);
         }
         else if (const int most = NvidiaOutputDepthLimit(connector->GetType() == "HDMI-A"))
         {
@@ -18664,16 +18752,17 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
         else
           info["hades.out.depthkind"] = "driver";
       }
-      else if (const unsigned int said = OutputBpcSaid(publishing.values))
+      else if (const unsigned int depth = said.link.bpc)
       {
         info["hades.out.depthkind"] = "reported";
-        info["hades.out.depth"] = std::to_string(said);
+        info["hades.out.depth"] = std::to_string(depth);
       }
       else if (bpc)
       {
         info["hades.out.depthkind"] = "upto";
         info["hades.out.depth"] = std::to_string(*bpc);
       }
+      OUTPUT_SAID::Asked asked;
 #ifdef HAVE_DVBRIDGE
       // Hades: ... except for HDR output where i915 and amdgpu said what the link carries
       // (ProbeOutputDepth(), with the HDR10 depth guard and DVBRIDGE_LINK_FORMAT): exactly that
@@ -18692,6 +18781,16 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
           if (link.bpc < 10)
             info["hades.out.depthwhy"] = HDRShallowWhy();
         }
+        asked.link = link;
+      }
+      // Hades (3.0): ... and where the driver says the format and the bits that go out now, those, in SDR too
+      if (said.link.Known())
+      {
+        info["hades.out.depthkind"] = "link";
+        info["hades.out.depth"] = std::to_string(said.link.bpc);
+        info["hades.out.linkformat"] = DVBRIDGE::LINK::DisplayName(said.link.format);
+        if (said.link.bpc >= 10)
+          info["hades.out.depthwhy"] = "";
       }
       // Hades: native Dolby Vision goes over HDMI as 8-bit RGB on every driver (the transport, the
       // row above it: nvidia-drm with "max bpc" 8, i915 and amdgpu at the depth the tunnel sets),
@@ -18791,6 +18890,48 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
         info["hades.out.hdr10plus.target"] = shown.target >= 992 ? std::string("976+")
                                                                  : std::to_string(shown.target);
         info["hades.out.hdr10plus.anchors"] = std::to_string(shown.anchors);
+      }
+      // Hades (3.0): the colorimetry and the range that the driver says; an InfoFrame that names no colorimetry leaves
+      // it to the mode (CTA-861: BT.709 for HD, BT.601 below), and that is what it is called. In the tunnel both are
+      // of the RGB that carries it, not of the picture.
+      {
+        const auto* selected = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
+        const std::string byMode = selected && selected->vdisplay < 720 ? "BT.601" : "BT.709";
+#ifdef HAVE_DVBRIDGE
+        const bool ordinary = !native && !tunnel;
+#else
+        const bool ordinary = true;
+#endif
+        if (ordinary && !said.colorimetry.empty())
+          info["hades.out.colour"] = OUTPUT_SAID::ColorimetryName(said.colorimetry, byMode) + ", " +
+                                     (said.range == "full" ? EstuaryWord(52008, "full range")
+                                                           : EstuaryWord(52009, "limited range"));
+        info["hades.out.said"] = OUTPUT_SAID::LogText(said);
+        // ... and where it is not what was asked for, and stays so: what it is, and what is sent as the signal
+        if (publishing.values)
+        {
+          asked.signal = info["hades.out.signal"];
+          if (ordinary)
+            asked.colorspace = info["hades.out.colorspace"];
+          else
+            asked.link = {};
+          const auto differs = OUTPUT_SAID::Compare(said, asked, byMode);
+          std::string text;
+          if (differs)
+          {
+            text = CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(66170);
+            StringUtils::Replace(text, "{0}", differs->said);
+            StringUtils::Replace(text, "{1}", differs->asked);
+          }
+          if (!m_outputDiffers)
+            m_outputDiffers = std::make_unique<OUTPUT_SAID::CHold>();
+          if (m_outputDiffers->Holds(text, now))
+          {
+            info["hades.out.differs"] = text;
+            if (differs->signal)
+              info["hades.out.signal"] = said.signal;
+          }
+        }
       }
     }
     // The picture that is scanned out: the window's framebuffer, unless a renderer has the

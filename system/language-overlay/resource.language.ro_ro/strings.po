@@ -1663,6 +1663,10 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Video deja sosit: ce s-ar mai reda dacă conexiunea s-ar opri acum."
 
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr "Ecranul primește {0}, nu {1}"
+
 msgctxt "#66230"
 msgid "SDR videos in HDR10 (not the most faithful)"
 msgstr "Videoclipuri SDR în HDR10 (nu cele mai fidele)"

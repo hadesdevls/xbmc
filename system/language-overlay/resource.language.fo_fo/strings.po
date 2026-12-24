@@ -12307,6 +12307,10 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Video, sum longu er komið: tað, sum framvegis hevði spælt, um sambandið steðgaði nú."
 
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr "Skermurin fær {0}, ikki {1}"
+
 msgctxt "#66230"
 msgid "SDR videos in HDR10 (not the most faithful)"
 msgstr "SDR-video í HDR10 (ikki tað mest trúgva)"

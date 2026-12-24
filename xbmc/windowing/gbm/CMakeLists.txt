@@ -43,6 +43,7 @@ if(TARGET ${APP_NAME_LC}::OpenGLES)
                       WholeBuffer.h
                       DeepColourLock.h
                       LinkBpc.h
+                      OutputSaid.h
                       AviUnderscan.h
                       Hdr10Menus.h
                       SdrAsHdr10.h

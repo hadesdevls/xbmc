@@ -1667,6 +1667,10 @@ msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Video, ki je že prispel: kar bi se še predvajalo, če bi se povezava zdaj ustavila."
 
+msgctxt "#66170"
+msgid "The display is being sent {0}, not {1}"
+msgstr "Na zaslon se pošilja {0}, ne {1}"
+
 msgctxt "#66230"
 msgid "SDR videos in HDR10 (not the most faithful)"
 msgstr "Videi SDR v HDR10 (ni najzvestejše)"

@@ -122,9 +122,12 @@ namespace GPUPOWER
 {
 class CGPUPowerProfile;
 }
-namespace LINK_BPC
+namespace OUTPUT_SAID
 {
+class CHold;
+class CMoments;
 class CReader;
+struct Said;
 }
 
 class CWinSystemGbmGLESContext : public CWinSystemGbmEGLContext, public CRenderSystemGLES
@@ -1185,11 +1188,18 @@ private:
   //! dialog closes)
   std::unique_ptr<GPUSENSORS::CSampler> m_gpuSensors;
   std::string m_gpuSensorsHow; //!< where the values came from, as last written to the log
-  //! Hades: the bits per component that amdgpu, i915 or xe sends now, SDR too (LinkBpc.h): asked
-  //! with each publication of what goes out, read on another thread; 0: not known. Render thread.
-  unsigned int OutputBpcSaid(bool again);
-  std::unique_ptr<LINK_BPC::CReader> m_linkBpcReader;
-  unsigned int m_linkBpcSaid{0}; //!< as last written to the log
+  //! Hades: what the output sends now, as its driver says it, SDR too (OutputSaid.h): asked with each publication of
+  //! what goes out, read on another thread; nothing in it that is not known. Render thread.
+  OUTPUT_SAID::Said OutputSaid(bool again);
+  //! ... the reading of the output in use, for another thread; empty for a driver that says nothing
+  std::function<OUTPUT_SAID::Said()> OutputReading() const;
+  //! ... and its lines in the log: before a video, when it has begun, and one and five seconds in the menus after it
+  void LogOutputAround(std::chrono::steady_clock::time_point now);
+  std::unique_ptr<OUTPUT_SAID::CReader> m_outputReader;
+  std::unique_ptr<OUTPUT_SAID::CMoments> m_outputMoments;
+  std::unique_ptr<OUTPUT_SAID::CHold> m_outputDiffers; //!< the difference that the player information tells
+  std::string m_outputSaidLine; //!< as last written to the log
+  std::string m_outputSaidInMenus; //!< as last read while no video played
   //! Hades: amdgpu's power profile while the Dolby Vision bridge draws, and its clock for the log
   //! (GPUPOWER::CGPUPowerProfile: made with the window system, for the GPU that Kodi draws with)
   std::unique_ptr<GPUPOWER::CGPUPowerProfile> m_gpuPower;
