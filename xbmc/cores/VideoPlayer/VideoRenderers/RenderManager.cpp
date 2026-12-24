@@ -467,6 +467,12 @@ bool CRenderManager::Flush(bool wait, bool saveBuffers)
       }
 
       m_flushEvent.Set();
+#ifdef HAVE_DVBRIDGE
+      // lets the DV statistics tell seek/stream-change gaps from stalls
+      if (auto* dvWindow = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+              CServiceBroker::GetWinSystem()))
+        dvWindow->DVBridgeFlushed();
+#endif
     }
   }
   else
