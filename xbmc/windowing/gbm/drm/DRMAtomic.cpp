@@ -22,6 +22,7 @@
 #include "settings/Settings.h"
 #include "utils/DRMHelpers.h"
 #include "utils/ModeChangeTime.h"
+#include "utils/StringUtils.h"
 #include "utils/log.h"
 
 #include <chrono>
@@ -155,6 +156,9 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     m_moveFrom = nullptr;
     m_moveResult = taken;
   };
+  // Hades: this commit carries the turning off of the outputs that Kodi does not use: a refusal of
+  // it asks for that again later (OtherOutputsOffRefused())
+  bool othersOff = false;
   if (!strict && !moving && m_otherOutputsOff &&
       std::chrono::steady_clock::now() >= *m_otherOutputsOff)
   {
@@ -162,7 +166,12 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     // (the outputs of the graphics devices that Kodi does not use: not part of this commit)
     DisableOtherDevices();
     if (DisableOtherOutputs(flags))
+    {
       tells = false;
+      othersOff = true;
+    }
+    // (Hades: what of hades-keep-outputs named nothing, once)
+    ReportKeptOutputs();
   }
 
   // Hades: a commit that changes "Broadcast RGB" allows a mode set (CRgbRange::ChangesRange()).
@@ -211,7 +220,10 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
         std::ranges::any_of(GetCrtcs(), [this](const auto& crtc)
                             { return crtc.get() != m_crtc &&
                                      crtc->GetPropertyValue("ACTIVE").value_or(0) != 0; }))
+    {
       m_otherOutputsOff = std::chrono::steady_clock::now() + noticeTime;
+      m_otherOutputsTries = 0; // (Hades: OtherOutputsOffRefused())
+    }
     m_old_crtc = nullptr;
   }
 
@@ -224,7 +236,11 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     // show Kodi too: TestOutputMove() asked the driver for the same)
     if (m_moveFrom != m_connector)
       AddProperty(m_moveFrom, "CRTC_ID", 0);
-    DisableOtherOutputs(flags);
+    // (Hades: an output that the user keeps on, as TestOutputMove() found that the driver takes
+    // it; as it was where nothing asked, which is no more than the move asks without it)
+    DisableOtherOutputs(flags, m_moveKeepMode.value_or(KEEP_OUTPUTS::KeepMode::UNTOUCHED));
+    m_moveKeepMode.reset();
+    m_moveKeepError = 0;
     for (const auto& plane : m_planes)
     {
       if (plane.get() != m_gui_plane && plane.get() != m_video_plane &&
@@ -384,10 +400,14 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
       moved(false, errno);
       return reject();
     }
+    const int refused = errno; // (Hades)
     CLog::LogF(LOGERROR,
                "test commit failed: ({}) - falling back to last successful atomic "
                "request",
-               strerror(errno));
+               strerror(refused));
+    // (Hades: the outputs that it turned off stay on: asked for again later)
+    if (othersOff)
+      OtherOutputsOffRefused(refused);
 
     m_flipRefused = m_flipRefused || tells;
     m_flipDropped = m_flipDropped || m_active;
@@ -452,6 +472,9 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     else
     {
       CLog::LogF(LOGERROR, "atomic commit failed: {}", strerror(error));
+      // (Hades: the outputs that it turned off stay on: asked for again later)
+      if (othersOff)
+        OtherOutputsOffRefused(error);
       // not when the driver was only busy with the commit before this one
       if (error != EBUSY && tells)
       {
@@ -485,71 +508,204 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
   return true;
 }
 
-bool CDRMAtomic::DisableOtherOutputs(int& flags)
+CDRMAtomic::OtherOutputsOff CDRMAtomic::AddOtherOutputsOff(const AddFunction& add,
+                                                           const CDRMCrtc* except,
+                                                           const CDRMConnector* exceptConnector,
+                                                           const CDRMConnector* leaving,
+                                                           KEEP_OUTPUTS::KeepMode mode) const
 {
-  int disabled = 0;
-  int keptOn = 0;
+  using KEEP_OUTPUTS::KeepMode;
+  OtherOutputsOff result;
   for (const auto& crtc : GetCrtcs())
   {
-    if (crtc.get() == m_crtc || crtc->GetPropertyValue("ACTIVE").value_or(0) == 0)
+    if (crtc.get() == except || crtc->GetPropertyValue("ACTIVE").value_or(0) == 0)
       continue;
     const uint64_t id = crtc->GetId();
 
-    // Hades: an output that the user keeps on (hades-keep-outputs) stays lit with nothing on it,
-    // black, which is how Kodi left its unused outputs before this build turned them off: the
-    // sound of a receiver or a sound bar on it goes on, which needs the output on. Its planes
-    // are detached, but not where the driver needs one to keep a CRTC on (QUIRK_NEEDSPRIMARY);
-    // its CRTC, mode and connector are not touched.
-    if (KeepsAnyOutputOn() &&
-        std::ranges::any_of(
-            GetConnectors(), [this, id](const auto& connector)
-            { return connector.get() != m_connector &&
-                     connector->GetPropertyValue("CRTC_ID").value_or(0) == id &&
-                     KeepsOutputOn(GetNode(), connector->GetName()); }))
+    // Hades: an output that the user keeps on (hades-keep-outputs) stays lit, for the sound of a
+    // receiver or a sound bar on it, which needs the output on: with nothing on it, black, which
+    // is how Kodi left its unused outputs before this build turned them off; or, where the driver
+    // does not take that, as it was. Its CRTC, mode and connector are not touched.
+    std::vector<std::string> kept;
+    if (KeepsAnyOutputOn())
     {
-      if (!HasQuirk(QUIRK_NEEDSPRIMARY))
+      for (const auto& connector : GetConnectors())
+      {
+        if (connector.get() != exceptConnector && connector.get() != leaving &&
+            connector->GetPropertyValue("CRTC_ID").value_or(0) == id &&
+            KeepsOutputOn(GetNode(), connector->GetName()))
+          kept.emplace_back(connector->GetName());
+      }
+    }
+    if (!kept.empty() && mode != KeepMode::OFF)
+    {
+      if (mode == KeepMode::DETACHED)
       {
         for (const auto& plane : m_planes)
         {
           if (plane->GetPropertyValue("CRTC_ID").value_or(0) == id)
           {
-            AddProperty(plane.get(), "CRTC_ID", 0);
-            AddProperty(plane.get(), "FB_ID", 0);
+            add(plane.get(), "CRTC_ID", 0);
+            add(plane.get(), "FB_ID", 0);
+            result.changes = true;
           }
         }
       }
-      ++keptOn;
+      result.kept.insert(result.kept.end(), kept.begin(), kept.end());
       continue;
     }
+    result.keptOff.insert(result.keptOff.end(), kept.begin(), kept.end());
 
     for (const auto& plane : m_planes)
     {
       if (plane->GetPropertyValue("CRTC_ID").value_or(0) == id)
       {
-        AddProperty(plane.get(), "CRTC_ID", 0);
-        AddProperty(plane.get(), "FB_ID", 0);
+        add(plane.get(), "CRTC_ID", 0);
+        add(plane.get(), "FB_ID", 0);
       }
     }
     for (const auto& connector : GetConnectors())
     {
-      if (connector.get() != m_connector &&
+      if (connector.get() != exceptConnector &&
           connector->GetPropertyValue("CRTC_ID").value_or(0) == id)
-        AddProperty(connector.get(), "CRTC_ID", 0);
+        add(connector.get(), "CRTC_ID", 0);
     }
-    AddProperty(crtc.get(), "ACTIVE", 0);
-    AddProperty(crtc.get(), "MODE_ID", 0);
-    disabled++;
+    add(crtc.get(), "ACTIVE", 0);
+    add(crtc.get(), "MODE_ID", 0);
+    result.off++;
+    result.changes = true;
   }
-  if (disabled > 0)
+  return result;
+}
+
+bool CDRMAtomic::DisableOtherOutputs(int& flags, std::optional<KEEP_OUTPUTS::KeepMode> mode)
+{
+  using KEEP_OUTPUTS::KeepMode;
+  const AddFunction nothing = [](CDRMObject*, const char*, uint64_t) {};
+  // (Hades: in the commit of a move, the output that Kodi leaves goes off as it always did; and
+  // what the driver said of the last way it did not take, there as TestOutputMove() heard it)
+  const bool inMove = mode.has_value();
+  const CDRMConnector* leaving = inMove ? m_moveFrom : nullptr;
+  int refusedError = inMove ? m_moveKeepError : 0;
+
+  // Hades: where an output is kept on, how it can be left is asked of the driver first, in a
+  // request of its own, so that a way that the driver does not take neither goes out with the
+  // frame nor keeps the other outputs on (KEEP_OUTPUTS::KeepMode). Without one, the request is
+  // what it always was, and is asked with the frame.
+  if (!mode)
+  {
+    if (AddOtherOutputsOff(nothing, m_crtc, m_connector, nullptr, KeepMode::UNTOUCHED).kept.empty())
+      mode = KeepMode::OFF;
+    else
+    {
+      mode = KEEP_OUTPUTS::FirstTaken(
+          HasQuirk(QUIRK_NEEDSPRIMARY),
+          [this, &refusedError](KeepMode way)
+          {
+            CDRMAtomicRequest request;
+            bool made = true;
+            const OtherOutputsOff asked = AddOtherOutputsOff(
+                [&request, &made](CDRMObject* object, const char* name, uint64_t value)
+                { made = request.AddProperty(object, name, value) && made; }, m_crtc, m_connector,
+                nullptr, way);
+            if (!made)
+            {
+              refusedError = EINVAL;
+              return false;
+            }
+            if (!asked.changes)
+              return true;
+            if (drmModeAtomicCommit(m_fd, request.Get(),
+                                    DRM_MODE_ATOMIC_TEST_ONLY |
+                                        (asked.off > 0 ? DRM_MODE_ATOMIC_ALLOW_MODESET : 0),
+                                    nullptr) == 0)
+              return true;
+            refusedError = errno;
+            return false;
+          });
+      if (!mode)
+      {
+        // (the other outputs are asked again later: nothing of it goes out with this frame)
+        const OtherOutputsOff all =
+            AddOtherOutputsOff(nothing, m_crtc, m_connector, nullptr, KeepMode::OFF);
+        CLog::LogF(LOGWARNING,
+                   "the driver refused turning off {} output(s) not used by Kodi, also with {} "
+                   "that hades-keep-outputs keeps on ({})",
+                   all.off, StringUtils::Join(all.keptOff, ", "), strerror(refusedError));
+        OtherOutputsOffRefused(refusedError);
+        return false;
+      }
+    }
+  }
+
+  const OtherOutputsOff done = AddOtherOutputsOff(
+      [this](CDRMObject* object, const char* name, uint64_t value)
+      { AddProperty(object, name, value); }, m_crtc, m_connector, leaving, *mode);
+  if (done.off > 0)
   {
     flags |= DRM_MODE_ATOMIC_ALLOW_MODESET;
-    flags &= ~DRM_MODE_ATOMIC_NONBLOCK;
-    CLog::LogF(LOGINFO, "turning off {} output(s) not used by Kodi", disabled);
+    CLog::LogF(LOGINFO, "turning off {} output(s) not used by Kodi", done.off);
   }
-  if (keptOn > 0)
-    CLog::LogF(LOGINFO, "{} output(s) stay on, black, for their sound (hades-keep-outputs)",
-               keptOn);
-  return disabled > 0;
+  if (done.changes)
+    flags &= ~DRM_MODE_ATOMIC_NONBLOCK;
+  LogKeptOutputs(done, *mode, refusedError);
+  return done.changes;
+}
+
+void CDRMAtomic::LogKeptOutputs(const OtherOutputsOff& done,
+                                KEEP_OUTPUTS::KeepMode mode,
+                                int refusedError)
+{
+  using KEEP_OUTPUTS::KeepMode;
+  std::string text;
+  if (!done.kept.empty())
+  {
+    const std::string names = StringUtils::Join(done.kept, ", ");
+    if (mode == KeepMode::DETACHED)
+      text = fmt::format("{} stay(s) on, black, for its sound (hades-keep-outputs)", names);
+    else if (HasQuirk(QUIRK_NEEDSPRIMARY))
+      text = fmt::format("{} stay(s) on as it was, with what it showed, for its sound "
+                         "(hades-keep-outputs; the driver needs a plane on a CRTC that is on)",
+                         names);
+    else if (refusedError != 0)
+      text = fmt::format("{} stay(s) on as it was, with what it showed, for its sound "
+                         "(hades-keep-outputs; the driver did not take it on with nothing on it: "
+                         "{})",
+                         names, strerror(refusedError));
+    else
+      text = fmt::format("{} stay(s) on as it was, with what it showed, for its sound "
+                         "(hades-keep-outputs)",
+                         names);
+  }
+  if (!done.keptOff.empty())
+    text += fmt::format("{}{} go(es) off although hades-keep-outputs keeps it on: the driver "
+                        "would take turning off the outputs Kodi does not use only with it ({})",
+                        text.empty() ? "" : "; ", StringUtils::Join(done.keptOff, ", "),
+                        refusedError != 0 ? strerror(refusedError) : "no other way was asked");
+  if (text.empty() || text == m_keptLogged)
+    return;
+  m_keptLogged = text;
+  CLog::LogF(done.keptOff.empty() ? LOGINFO : LOGWARNING, "{}", text);
+}
+
+void CDRMAtomic::OtherOutputsOffRefused(int error)
+{
+  // (a mode that comes asks again on its own: the count is of the one the outputs went off with)
+  constexpr int tries = 3;
+  constexpr auto later = std::chrono::seconds(10);
+  if (++m_otherOutputsTries < tries)
+  {
+    m_otherOutputsOff = std::chrono::steady_clock::now() + later;
+    CLog::LogF(LOGWARNING,
+               "the commit that turns off the outputs not used by Kodi was refused ({}): it is "
+               "asked for again in {} s",
+               strerror(error), later.count());
+  }
+  else
+    CLog::LogF(LOGWARNING,
+               "the commit that turns off the outputs not used by Kodi was refused {} times ({}): "
+               "they stay on",
+               tries, strerror(error));
 }
 
 void CDRMAtomic::FinishRequest(bool accepted)
@@ -703,19 +859,34 @@ bool CDRMAtomic::TestOutputMove(const OutputMove& move, struct gbm_bo* bo, std::
   }
 
   // What the commit of the move carries (DrmAtomicCommit()), in its order: a property named twice
-  // goes with the value it was added with last
-  CDRMAtomicRequest request;
-  bool made = true;
-  const auto add = [&request, &made](CDRMObject* object, const char* name, uint64_t value)
-  { made = made && request.AddProperty(object, name, value); };
-  // every other CRTC that is on goes off, with its planes and its outputs (DisableOtherOutputs())
-  for (const auto& crtc : GetCrtcs())
+  // goes with the value it was added with last. (Hades: once for each way of leaving an output that
+  // the user keeps on, in the order of KEEP_OUTPUTS::KeepModes(), where there is one: the commit
+  // of the move then goes with the first one that the driver takes, as DisableOtherOutputs() is
+  // told; a move is never refused for an output kept on, which goes off as it did without the
+  // file where the driver takes the move only so.)
+  using KEEP_OUTPUTS::KeepMode;
+  const auto nothing = [](CDRMObject*, const char*, uint64_t) {};
+  const bool keeps =
+      !AddOtherOutputsOff(nothing, move.crtc, move.connector, m_connector, KeepMode::UNTOUCHED)
+           .kept.empty();
+  m_moveKeepMode.reset();
+  m_moveKeepError = 0;
+  int refused = 0;
+  const auto asks = [&](KeepMode way) -> bool
   {
-    if (crtc.get() == move.crtc || crtc->GetPropertyValue("ACTIVE").value_or(0) == 0)
-      continue;
+    CDRMAtomicRequest request;
+    bool made = true;
+    const auto add = [&request, &made](CDRMObject* object, const char* name, uint64_t value)
+    { made = made && request.AddProperty(object, name, value); };
+    // every other CRTC that is on goes off, with its planes and its outputs (DisableOtherOutputs())
+    AddOtherOutputsOff(add, move.crtc, move.connector, m_connector, way);
+    // the output in use leaves its CRTC, and the planes of the CRTC of the move but its own go off,
+    // and the outputs that it feeds but the one Kodi moves to (one that fed another display)
+    add(m_connector, "CRTC_ID", 0);
     for (const auto& plane : m_planes)
     {
-      if (plane->GetPropertyValue("CRTC_ID").value_or(0) == crtc->GetId())
+      if (plane.get() != move.plane &&
+          plane->GetPropertyValue("CRTC_ID").value_or(0) == move.crtc->GetId())
       {
         add(plane.get(), "CRTC_ID", 0);
         add(plane.get(), "FB_ID", 0);
@@ -724,56 +895,49 @@ bool CDRMAtomic::TestOutputMove(const OutputMove& move, struct gbm_bo* bo, std::
     for (const auto& connector : GetConnectors())
     {
       if (connector.get() != move.connector &&
-          connector->GetPropertyValue("CRTC_ID").value_or(0) == crtc->GetId())
+          connector->GetPropertyValue("CRTC_ID").value_or(0) == move.crtc->GetId())
         add(connector.get(), "CRTC_ID", 0);
     }
-    add(crtc.get(), "ACTIVE", 0);
-    add(crtc.get(), "MODE_ID", 0);
-  }
-  // the output in use leaves its CRTC, and the planes of the CRTC of the move but its own go off,
-  // and the outputs that it feeds but the one Kodi moves to (one that fed another display)
-  add(m_connector, "CRTC_ID", 0);
-  for (const auto& plane : m_planes)
-  {
-    if (plane.get() != move.plane &&
-        plane->GetPropertyValue("CRTC_ID").value_or(0) == move.crtc->GetId())
+    // the output it moves to, in the mode of its display, and the buffer on its plane
+    add(move.connector, "CRTC_ID", move.crtc->GetCrtcId());
+    add(move.crtc, "MODE_ID", mode.Get());
+    add(move.crtc, "ACTIVE", 1);
+    add(move.plane, "FB_ID", fb->fb_id);
+    add(move.plane, "CRTC_ID", move.crtc->GetCrtcId());
+    add(move.plane, "SRC_X", 0);
+    add(move.plane, "SRC_Y", 0);
+    add(move.plane, "SRC_W", static_cast<uint64_t>(move.width) << 16);
+    add(move.plane, "SRC_H", static_cast<uint64_t>(move.height) << 16);
+    add(move.plane, "CRTC_X", 0);
+    add(move.plane, "CRTC_Y", 0);
+    add(move.plane, "CRTC_W", move.mode.hdisplay);
+    add(move.plane, "CRTC_H", move.mode.vdisplay);
+    if (!made)
     {
-      add(plane.get(), "CRTC_ID", 0);
-      add(plane.get(), "FB_ID", 0);
+      why = "the request could not be made";
+      refused = EINVAL;
+      return false;
     }
-  }
-  for (const auto& connector : GetConnectors())
-  {
-    if (connector.get() != move.connector &&
-        connector->GetPropertyValue("CRTC_ID").value_or(0) == move.crtc->GetId())
-      add(connector.get(), "CRTC_ID", 0);
-  }
-  // the output it moves to, in the mode of its display, and the buffer on its plane
-  add(move.connector, "CRTC_ID", move.crtc->GetCrtcId());
-  add(move.crtc, "MODE_ID", mode.Get());
-  add(move.crtc, "ACTIVE", 1);
-  add(move.plane, "FB_ID", fb->fb_id);
-  add(move.plane, "CRTC_ID", move.crtc->GetCrtcId());
-  add(move.plane, "SRC_X", 0);
-  add(move.plane, "SRC_Y", 0);
-  add(move.plane, "SRC_W", static_cast<uint64_t>(move.width) << 16);
-  add(move.plane, "SRC_H", static_cast<uint64_t>(move.height) << 16);
-  add(move.plane, "CRTC_X", 0);
-  add(move.plane, "CRTC_Y", 0);
-  add(move.plane, "CRTC_W", move.mode.hdisplay);
-  add(move.plane, "CRTC_H", move.mode.vdisplay);
-  if (!made)
-  {
-    why = "the request could not be made";
-    return false;
-  }
 
-  if (drmModeAtomicCommit(m_fd, request.Get(),
-                          DRM_MODE_ATOMIC_TEST_ONLY | DRM_MODE_ATOMIC_ALLOW_MODESET, nullptr) != 0)
-  {
-    why = std::string("the driver would not take it: ") + strerror(errno);
+    if (drmModeAtomicCommit(m_fd, request.Get(),
+                            DRM_MODE_ATOMIC_TEST_ONLY | DRM_MODE_ATOMIC_ALLOW_MODESET,
+                            nullptr) != 0)
+    {
+      refused = errno;
+      why = std::string("the driver would not take it: ") + strerror(refused);
+      return false;
+    }
+    return true;
+  };
+
+  if (!keeps)
+    return asks(KeepMode::OFF);
+  const std::optional<KeepMode> way = KEEP_OUTPUTS::FirstTaken(HasQuirk(QUIRK_NEEDSPRIMARY), asks);
+  if (!way)
     return false;
-  }
+  // (what the driver said of the ways before the one it took, for the log of the move)
+  m_moveKeepMode = way;
+  m_moveKeepError = refused;
   return true;
 }
 
