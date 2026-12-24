@@ -45,6 +45,22 @@ void CGUIToggleButtonControl::Process(unsigned int currentTime, CDirtyRegionList
     CGUIButtonControl::Process(currentTime, dirtyregions);
 }
 
+void CGUIToggleButtonControl::UpdateInfo(const CGUIListItem* item)
+{
+  // Hades: as wide as the text it is about to show, selected or not (CGUIButtonControl::PrepareText()). Its
+  // other button is processed by this one, so nobody else gives it its text ahead: the first time it was
+  // selected, it was drawn with none in its first image
+  if (m_toggleSelect)
+    m_bSelected = m_toggleSelect->Get(INFO::DEFAULT_CONTEXT);
+  if (m_bSelected)
+  {
+    PrepareText(GetDescription());
+    m_selectButton.UpdateInfo(item);
+  }
+  else
+    CGUIButtonControl::UpdateInfo(item);
+}
+
 void CGUIToggleButtonControl::ProcessToggle(unsigned int currentTime)
 {
   bool changed = false;

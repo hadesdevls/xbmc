@@ -142,7 +142,7 @@ void CPlaybackWatch::Declare(Properties& info)
        {"hades.conn.from", "hades.conn.code", "hades.conn.state", "hades.conn.arriving",
         "hades.conn.arrivingbar", "hades.conn.takes", "hades.conn.takesbar", "hades.conn.fastest",
         "hades.conn.ahead", "hades.conn.least", "hades.conn.out", "hades.conn.emptyin",
-        "hades.conn.note", "hades.ev.lost", "hades.ev.lostearly"})
+        "hades.conn.room", "hades.conn.note", "hades.ev.lost", "hades.ev.lostearly"})
     info[key] = "";
   for (const Row& row : ROWS)
   {
@@ -195,11 +195,17 @@ void CPlaybackWatch::Publish(Properties& info) const
   const double takes = average > 0.0 ? average : current;
   if (takes > 0.0)
     info["hades.conn.takes"] = Mbps(takes);
-  // (the two as bars of the same scale: the longer one fills its place)
+  // (what arrives is only what was asked for: the connection gives more. A cache that is full takes less
+  // than the video for a while, which is no lack of anything)
+  const bool room = m_meter.RoomLeft();
+  info["hades.conn.room"] = room ? "yes" : "";
+  // (the two as bars of the same scale: the longer one fills its place, and so does what arrives where
+  // the source gives more than that)
   if (const auto arriving = m_meter.Arriving(); arriving && takes > 0.0)
   {
     const double all = std::max(*arriving, takes);
-    info["hades.conn.arrivingbar"] = std::to_string(std::lround(100.0 * *arriving / all));
+    info["hades.conn.arrivingbar"] =
+        room ? "100" : std::to_string(std::lround(100.0 * *arriving / all));
     info["hades.conn.takesbar"] = std::to_string(std::lround(100.0 * takes / all));
   }
   if (const auto ahead = m_meter.Ahead())

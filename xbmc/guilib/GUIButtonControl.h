@@ -58,6 +58,7 @@ public:
   virtual std::string GetLabel() const { return GetDescription(); }
   virtual std::string GetLabel2() const;
   void SetSelected(bool bSelected);
+  void UpdateInfo(const CGUIListItem* item = nullptr) override;
   std::string GetDescription() const override;
   float GetWidth() const override;
   virtual void SetMinWidth(float minWidth);
@@ -83,6 +84,8 @@ protected:
   void OnFocus() override;
   void OnUnFocus() override;
   virtual void ProcessText(unsigned int currentTime);
+  //! Hades: gives a button of automatic width its text before it is placed (UpdateInfo())
+  void PrepareText(const std::string& label);
   virtual void RenderText();
   virtual CGUILabel::COLOR GetTextColor() const;
 
@@ -109,6 +112,8 @@ protected:
 public:
   //! Hades: one of its texts scrolls (CGUILabel::Scrolls())
   bool Scrolls() const { return m_label.Scrolls() || m_label2.Scrolls(); }
+  //! Hades: its image of the focus goes up and down in every frame (<pulseonselect>)
+  bool Pulses() const { return m_pulseOnSelect && HasFocus(); }
 
 protected:
 

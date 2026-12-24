@@ -24,8 +24,14 @@
  * (CWinSystemGbmGLESContext::PublishDVInfo()), and from Kodi's labels. Processed at most PERIOD_MS
  * apart, it shows the same values, each at most PERIOD_MS later, and its GUI pass is drawn at most
  * four times a second for it. It is processed at once when something is asked of it (a key, a message:
- * Now()), and in every frame while something of it moves by itself (busy: its window opening or
- * closing, a text that scrolls), so that what it shows moves as before.
+ * Now()), and in the frame after it, and in every frame while something of it moves by itself (busy: its
+ * window opening or closing, a text that scrolls, a list on its way), so that what it shows moves as
+ * before.
+ *
+ * Hades: in the frame after it too (SETTLES), as Kodi runs what a control does as it takes the focus in the
+ * frame after the one that gives it (CGUIAction::EnableSendThreadMessageMode()), and keeps the answer of each
+ * condition until the end of the frame (CGUIInfoManager::ResetCache()): what follows from a key (the page of
+ * the tab, a row, a button) is seen in the next frame. With one frame alone it was seen PERIOD_MS later.
  *
  * Hades: and in every frame while a control of it animates, or is about to (Animates()): Kodi runs the
  * animation of a control only in the frames that process it, so that the animations of a skin's own panel
@@ -39,9 +45,10 @@ class CPlayerInfoRefresh
 public:
   //! at most four times a second while nothing is asked and nothing moves
   static constexpr unsigned int PERIOD_MS = 250;
+  static constexpr unsigned int SETTLES = 2; //!< the frames that what was asked for takes to be seen whole
 
-  //! something was asked of the panel: it is processed in the next frame
-  void Now() { m_now = true; }
+  //! something was asked of the panel: it is processed in the next frames (SETTLES)
+  void Now() { m_now = SETTLES; }
 
   //! Whether the panel is processed in this frame (currentTime: the time of the frame, ms)
   bool Due(unsigned int currentTime, bool busy)
@@ -49,7 +56,8 @@ public:
     ++m_frames;
     if (!m_now && !busy && m_processed && currentTime >= m_last && currentTime - m_last < PERIOD_MS)
       return false;
-    m_now = false;
+    if (m_now)
+      --m_now;
     m_processed = true;
     m_last = currentTime;
     ++m_done;
@@ -60,7 +68,7 @@ public:
   unsigned int Frames() const { return m_frames; }
   unsigned int Processed() const { return m_done; }
 
-  //! the panel opens: its first frame is processed, and the counts begin again
+  //! the panel opens: its first frames are processed, and the counts begin again
   void Reset() { *this = CPlayerInfoRefresh(); }
 
   /*!
@@ -94,7 +102,7 @@ public:
   }
 
 private:
-  bool m_now = true;
+  unsigned int m_now = SETTLES;
   bool m_processed = false;
   unsigned int m_last = 0;
   unsigned int m_frames = 0;

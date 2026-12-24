@@ -17,6 +17,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 class IPlayer;
@@ -46,6 +47,9 @@ public:
   std::string GetVideoPixelFormat();
   void SetVideoStereoMode(std::string mode);
   std::string GetVideoStereoMode();
+  //! Hades: the size of the picture of one eye of a 3D video, as it was decoded; 0 x 0 for a 2D one
+  void SetVideoEyeSize(int width, int height);
+  std::pair<int, int> GetVideoEyeSize();
   //! Consume a change once, only if the caller still sees the current input layout.
   bool ConsumeVideoStereoModeChange(const std::string& mode);
   //! Hades: why the second view of a 3D video of two views (KODI::MULTIVIEW) is not shown, for the
@@ -333,6 +337,7 @@ protected:
     std::string secondView; //!< Hades: SetVideoSecondView()
     std::string viewsHeldBy; //!< Hades: SetVideoViewsHeldBy()
     int viewsPace{1}; //!< Hades: SetVideoViewsPace()
+    std::pair<int, int> eyeSize{}; //!< Hades: SetVideoEyeSize()
     int width;
     int height;
     float fps;

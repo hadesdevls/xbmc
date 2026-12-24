@@ -16,6 +16,8 @@
 #include "filesystem/File.h"
 #include "guilib/GUIButtonControl.h"
 #include "guilib/GUIComponent.h"
+#include "guilib/GUIControlGroupList.h"
+#include "guilib/GUIImage.h"
 #include "guilib/GUILabelControl.h"
 #include "guilib/GUIMessage.h"
 #include "guilib/GUITextBox.h"
@@ -30,11 +32,13 @@
 #include "utils/StringUtils.h"
 #include "utils/XBMCTinyXML.h"
 #include "utils/log.h"
+#include "windowing/WinSystem.h"
 #ifdef HAVE_DVBRIDGE
 #include "dialogs/HadesPanelActions.h"
 #endif
 
 #include <array>
+#include <functional>
 #include <string_view>
 
 namespace
@@ -353,6 +357,7 @@ bool CGUIDialogPlayerProcessInfo::OnMessage(CGUIMessage& message)
           StringUtils::EqualsNoCase(message.GetStringParam(0), "dolbyvision") ? "dolbyvision"
           : StringUtils::EqualsNoCase(message.GetStringParam(0), "playback")  ? "playback"
                                                                               : "");
+    return OpenWithValues([this, &message] { return CGUIDialog::OnMessage(message); });
   }
   else if (message.GetMessage() == GUI_MSG_WINDOW_DEINIT)
   {
@@ -368,6 +373,21 @@ bool CGUIDialogPlayerProcessInfo::OnMessage(CGUIMessage& message)
   return CGUIDialog::OnMessage(message);
 }
 
+bool CGUIDialogPlayerProcessInfo::OpenWithValues(const std::function<bool()>& open)
+{
+  if (CWinSystemBase* window = CServiceBroker::GetWinSystem())
+    window->PlayerInfoOpens();
+  const bool opened = open();
+  // Hades: the skin's onload has just chosen the page, after the conditions of the controls were asked for
+  // their first state (CGUIWindow::OnInitWindow()), and Kodi keeps the answers until the end of the frame:
+  // the first image had the panel without its page
+  CServiceBroker::GetGUI()->GetInfoManager().ResetCache();
+#ifdef HAVE_DVBRIDGE
+  CHadesPanelActions::Published();
+#endif
+  return opened;
+}
+
 bool CGUIDialogPlayerProcessInfo::Moves(const CGUIControlGroup& group)
 {
   for (const CGUIControl* control : group.Children())
@@ -376,6 +396,9 @@ bool CGUIDialogPlayerProcessInfo::Moves(const CGUIControlGroup& group)
       continue;
     if (control->IsGroup())
     {
+      if (control->GetControlType() == CGUIControl::GUICONTROL_GROUPLIST &&
+          static_cast<const CGUIControlGroupList*>(control)->Scrolls())
+        return true;
       if (Moves(*static_cast<const CGUIControlGroup*>(control)))
         return true;
       continue;
@@ -387,16 +410,40 @@ bool CGUIDialogPlayerProcessInfo::Moves(const CGUIControlGroup& group)
           return true;
         break;
       case CGUIControl::GUICONTROL_BUTTON:
-        if (static_cast<const CGUIButtonControl*>(control)->Scrolls())
+      case CGUIControl::GUICONTROL_TOGGLEBUTTON:
+      case CGUIControl::GUICONTROL_RADIO:
+      case CGUIControl::GUICONTROL_COLORBUTTON:
+      {
+        const auto* button = static_cast<const CGUIButtonControl*>(control);
+        if (button->Scrolls() || button->Pulses())
+          return true;
+        break;
+      }
+      case CGUIControl::GUICONTROL_IMAGE:
+        if (static_cast<const CGUIImage*>(control)->Moves())
           return true;
         break;
       case CGUIControl::GUICONTROL_TEXTBOX:
-        if (static_cast<const CGUITextBox*>(control)->AutoScrolls())
+      {
+        const auto* text = static_cast<const CGUITextBox*>(control);
+        if (text->AutoScrolls() || text->Scrolls())
           return true;
         break;
+      }
       case CGUIControl::GUICONTROL_FADELABEL:
       case CGUIControl::GUICONTROL_MULTI_IMAGE:
       case CGUIControl::GUICONTROL_RSS:
+      // (lists of items, whose layouts have texts and images of their own, and what draws by itself: a skin
+      // that has one in its panel has it as in Kodi, in every frame)
+      case CGUIControl::GUICONTAINER_EPGGRID:
+      case CGUIControl::GUICONTAINER_FIXEDLIST:
+      case CGUIControl::GUICONTAINER_LIST:
+      case CGUIControl::GUICONTAINER_PANEL:
+      case CGUIControl::GUICONTAINER_WRAPLIST:
+      case CGUIControl::GUICONTROL_VIDEO:
+      case CGUIControl::GUICONTROL_VISUALISATION:
+      case CGUIControl::GUICONTROL_RENDERADDON:
+      case CGUIControl::GUICONTROL_GAME:
         return true;
       default:
         break;

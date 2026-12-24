@@ -365,6 +365,12 @@ bool CGUIImage::ProcessFading(CFadingTexture& texture,
   return true;
 }
 
+bool CGUIImage::Moves() const
+{
+  return m_isTransitioning || !m_fadingTextures.empty() || m_currentFadeTime < m_crossFadeTime ||
+         m_textureCurrent->IsLoading() || m_textureCurrent->IsAnimated();
+}
+
 void CGUIImage::Render()
 {
   if (!IsVisible())

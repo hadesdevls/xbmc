@@ -101,6 +101,8 @@ protected:
 public:
   //! Hades: its lines scroll by themselves
   bool AutoScrolls() const { return m_autoScrollTime != 0; }
+  //! Hades: on its way to the line that it was asked for
+  bool Scrolls() const { return m_scrollSpeed != 0.0f; }
 protected:
   int          m_autoScrollDelay;     // delay before scroll (ms)
   unsigned int m_autoScrollDelayTime; // current offset into the delay

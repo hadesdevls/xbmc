@@ -61,7 +61,7 @@ TERMS = terms(
     output=(E % 52745, E % 51801, E % 51681, E % 54350, E % 54544, E % 51827, E % 51829, E % 51665, L % 31607),
     eotf=(E % 52773,),
     signalling=(E % 52775, E % 51928, E % 52000),
-    offers=(E % 51667, E % 52776, E % 61909, E % 61910, "Dolby Vision", E % 54524, E % 54523),
+    offers=(E % 51667, E % 52776, E % 61909, E % 61910, "Dolby Vision", E % 54524, E % 54523, E % 65757),
     # ---- Dolby Vision
     profile=(E % 51651,),
     # base layer, FEL and MEL, and what the enhancement layer adds
@@ -76,6 +76,9 @@ TERMS = terms(
     objects=(E % 52241,),
     dialogue=(E % 52244, E % 52364),
     speakers=(E % 52812, E % 54935, E % 54946),
+    sync=(E % 65753,),
+    # ---- a 3D video: what each eye has of it
+    eyes=(E % 65758,),
     # ---- the link with the TV, and the work of the graphics card
     link=(E % 61894,),
     depth=(E % 51832,),
@@ -85,10 +88,10 @@ TERMS = terms(
     work=(E % 51749, E % 51847, E % 51850, E % 51852),
     versions=("LibreELEC Hades", E % 61906, E % 61907, E % 61908),
     # ---- the playback: what is saved ahead of the picture, and what was lost
-    connection=(L % 66106, L % 66107, L % 66109),
+    connection=("$VAR[HadesConnArrivingVar]", L % 66107, L % 66109),
     ahead=(E % 51864, E % 51677, E % 51678, L % 66110, L % 66111, L % 66113, L % 66117),
     lost=(L % 67409, L % 67403, E % 51671, E % 51674),
-    live=(L % 31137, L % 19006, L % 19008, L % 19009, L % 19010, L % 19011, L % 19015),
+    live=(L % 31137, L % 19006, L % 19007, L % 19008, L % 19009, L % 19010, L % 19011, L % 19015),
 )
 # the same name on another page, for something else
 ON_PAGE = {("5554", E % 54520): "connection", ("5559", E % 54520): "link"}

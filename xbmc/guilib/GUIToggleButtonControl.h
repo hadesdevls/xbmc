@@ -40,6 +40,7 @@ public:
   void SetLabel(const std::string& label) override;
   void SetAltLabel(const std::string& label);
   std::string GetDescription() const override;
+  void UpdateInfo(const CGUIListItem* item = nullptr) override;
   void SetToggleSelect(const std::string &toggleSelect);
   void SetAltClickActions(const CGUIAction &clickActions);
 

@@ -215,6 +215,7 @@ public:
   //! Hades: for the notice of the playback mode (AnnouncePlaybackMode())
   void PlaybackAVStarted() override { m_playbackStarts.fetch_add(1, std::memory_order_relaxed); }
 #endif
+  void PlayerInfoOpens() override;
   //! Hades: the video was drawn by RenderEx() in this frame (CRenderManager::Render()): the GUI
   //! pass is what draws a disc menu without a picture, and what updates an unconfigured renderer
   void NoteVideoDrawnInRenderEx() { m_guiVideoNow = true; }
@@ -1209,7 +1210,10 @@ private:
   //! when the dialog and the last reader are both gone. Keep the playback summary until
   //! the video ends or changes (PublishPlaybackSummary()). Reuse the visibility check
   //! from the current output update if it already ran in this frame.
-  void PublishPlayerInfo(bool summary = false, std::optional<bool> visible = std::nullopt);
+  //! \param opens the dialog is being set up, and has no controls yet (PlayerInfoOpens())
+  void PublishPlayerInfo(bool summary = false,
+                         std::optional<bool> visible = std::nullopt,
+                         bool opens = false);
   //! Hades: the playback summary: decided on with what is published of Dolby Vision (PublishDVInfo(),
   //! at most twice a second, not at every frame), its keys emptied when a video ends or another
   //! begins, published once its facts have settled, and its state and video published after them
@@ -1381,11 +1385,12 @@ private:
   void KodiFlipTold(int64_t flipNs, bool carries);
   int m_gpuTimestampBits = -1; //!< GpuTimestampBits(); -1: not asked yet
   // Hades: the frames that Kodi lost in steady playback, for the sentence of the overview
-  // (KODI::UTILS::PLAYERINFO::CLostFrames): the outputs of videos set up (SetVideoOutput()) and the
-  // emptyings of the renderer's queue (seeks, chapters, changes of stream: m_dvStepSeeks) that it last
-  // restarted with
+  // (KODI::UTILS::PLAYERINFO::CLostFrames), watched for as long as a video plays (WatchPlayback()): the
+  // video they are of, the outputs of videos set up (SetVideoOutput()) and the emptyings of the
+  // renderer's queue (seeks, chapters, changes of stream: m_dvStepSeeks) that it last restarted with
   KODI::UTILS::PLAYERINFO::CLostFrames m_lostFrames;
   std::atomic<unsigned int> m_videoOutputs{0};
+  unsigned int m_lostFramesVideo = 0;
   unsigned int m_lostFramesOutputs = 0;
   unsigned int m_lostFramesSeeks = 0;
   unsigned int m_convSeeksSeen = 0;
@@ -2538,6 +2543,12 @@ private:
   int64_t m_dvAvAheadNs = 0;
   CPresentLag m_videoAv;
   int64_t m_videoAvPendingNs = 0;
+  //! Hades: the A/V offset for the player information, in ms and without the settings of the user: of
+  //! the last span of m_dvAv or m_videoAv that was counted whole (KeepAvOffset()), forgotten with a new
+  //! video; and what it says now, from the span under way where that has enough frames
+  std::optional<double> m_avOffsetMs;
+  void KeepAvOffset(const CPresentLag& av);
+  std::optional<double> AvOffsetMs() const;
   //! Hades: when the seek was asked for that the frame chosen last ends (VideoSeekShown()), and
   //! that the frame of this pass ends (0: none), and whether the frame presented a frame ahead whose
   //! flip is to come ended one (DVAheadFlipped())
@@ -2550,7 +2561,8 @@ private:
   int64_t m_videoLagPendingNs = 0; //!< ... of the frame of its last commit, whose flip is to come
   std::chrono::steady_clock::time_point m_videoLagSince;
   //! ... and the line of the ordinary output, once a minute while there is something to tell
-  void VideoLagReport();
+  //! \param ended the video they are of has ended or another began: what there is of it is said now
+  void VideoLagReport(bool ended = false);
   //! Hades: the fidelity step-down level of the next native Dolby Vision frame (see
   //! dvbridge_render_set_step()), of that kind of stream and that format (see CDVFrameLoad; 0: not
   //! known), with those levels that change anything for it: the one that the setting or
@@ -2781,6 +2793,11 @@ private:
     unsigned int fel = 0;
     unsigned int felWithoutLayer = 0;
     double gpuMs = -1; //!< average GPU time of a frame (-1: none was timed)
+    //! Hades: ... of the frames of the film alone, without menus or this information over them: of the
+    //! last span that had some, as with the page open there are none
+    double gpuFilmMs = -1;
+    //! Hades: the pictures not shown in the span before this one
+    unsigned int notShownBefore = 0;
     double periodMs = 0; //!< the refresh period then
     //! Hades: the passes that took the most GPU time, where they are timed (CDVPassTimes::Compact())
     std::string passes;

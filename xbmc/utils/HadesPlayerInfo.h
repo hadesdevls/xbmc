@@ -86,6 +86,7 @@ struct SummaryInput
   //! SDR", videoscreen.hadeshdrassdr), on an output that would send its HDR
   bool hdrAsSdr = false;
   int failed = 0; //!< pictures of the last 10 s that were not shown (native Dolby Vision)
+  int failedBefore = 0; //!< Hades: ... and of the 10 s before those, with some in the last too
   //! Hades: frames that Kodi lost in steady playback over the last CLostFrames::WINDOW_S seconds
   //! (CLostFrames): dropped by its video player (behind), skipped by its renderer (too late for
   //! their refresh); and whether that loss is sustained, the only loss that the sentence says
@@ -123,6 +124,8 @@ struct SummaryInput
   //! Hades: why the HDR10+ metadata of the video do not go out, and it goes out as HDR10
   //! (CHDR10PlusOutput::NotSentWhy()): display, driver, displayport, layout, version, or empty
   std::string hdr10PlusNotSent;
+  //! Hades: an HDR10 video whose light is fitted to the display by Hades (hades.out.adapt): not as it was made
+  bool hdr10Adapted = false;
   bool dvReachable = false; //!< Hades: with it: this display can be sent native Dolby Vision
   bool hdr10PlusDpOffered = false; //!< Hades: ... and "HDR10+ over DisplayPort" can be tried
 };
@@ -292,7 +295,9 @@ inline std::string PassthroughOffWhy(const std::string& codec,
  * \brief The heading of the overview page: what the display is told, and, where it is not what
  *        the file is, that it is not
  * \return dv, dv_hdr10, dv_sdr, hdr10plus, hdr10plus_hdr10 (Hades: an HDR10+ file that goes out as
- *         HDR10), hdr10, hlg, sdr, hdr_lost (an HDR file whose display is told it is not HDR),
+ *         HDR10), hdr10, hdr10_adapted (Hades: ... with its light fitted to the display), hlg, sdr,
+ *         sdr_as_hdr10 (Hades: an SDR file whose display is told it is HDR10: "SDR videos in HDR10"),
+ *         hdr_lost (an HDR file whose display is told it is not HDR),
  *         hdr_as_sdr (Hades: ... because the user chose so), or empty (not known)
  */
 inline std::string HeadCode(const SummaryInput& in)
@@ -310,7 +315,8 @@ inline std::string HeadCode(const SummaryInput& in)
   if (in.signal == "hdr10plus")
     return "hdr10plus";
   if (in.signal == "pq")
-    return in.source != "hdr10plus"        ? "hdr10"
+    return in.source == "sdr"            ? "sdr_as_hdr10"
+           : in.source != "hdr10plus"    ? (in.hdr10Adapted ? "hdr10_adapted" : "hdr10")
            : in.hdr10PlusNotSent.empty() ? "hdr10plus"
                                          : "hdr10plus_hdr10";
   if (in.signal == "hlg")
@@ -332,6 +338,14 @@ inline std::string HeadCode(const SummaryInput& in)
 //! Hades: the graphics are named as the cause of frames lost from this busy, in percent
 constexpr int LOST_GPU_BUSY = 90;
 
+//! Hades: this many pictures of native Dolby Vision not shown in 10 s are said by themselves
+constexpr int FAILED_SAID = 3;
+
+//! Hades: a picture this many ms away from its sound, or less, goes out together with it: one refresh at
+//! 24 Hz, and under what a viewer notices (ITU-R BT.1359-1: from 45 ms with the sound first, from 125 ms
+//! with the picture first)
+constexpr double AV_TOGETHER_MS = 42.0;
+
 /*!
  * \brief Everything that is worth saying, most serious first, and in the order of the table of the
  *        overview page within a severity
@@ -351,7 +365,9 @@ inline std::vector<Note> Notes(const SummaryInput& in)
   if (!in.hdrNotSent.empty())
     warn.push_back({Severity::WARN, "hdr_not_sent", in.hdrNotSent,
                     in.hdrNotSent == "noprop" && in.hdrGmpOffered ? "hdrgmp" : "hdr"});
-  if (in.failed > 0)
+  // Hades: pictures of native Dolby Vision that could not be shown, where it is more than one that came
+  // too late by chance: several of them in 10 s, or some in one span of 10 s and in the next
+  if (in.failed >= FAILED_SAID || (in.failed > 0 && in.failedBefore > 0))
     warn.push_back({Severity::WARN, "frames_failed", std::to_string(in.failed), "system"});
   // Hades: ... or a video that will stop to wait for its source: another version is the remedy
   if (in.sourceShort)
@@ -445,8 +461,9 @@ inline std::vector<Note> Notes(const SummaryInput& in)
  * Kodi counts, from the start of a video, the frames that its video player dropped because it was
  * behind and those that its renderer skipped because they came too late for their refresh (the
  * "drop" and "skip" of its debug information: CDataCacheCore::GetVideoDropped(),
- * GetVideoSkipped()). The window system samples them while the player information is shown, twice
- * a second, with the state of the player. Kodi loses frames by design around a start, a seek or a
+ * GetVideoSkipped()). The window system samples them for as long as a video plays, twice a second,
+ * with the state of the player (WatchPlayback()), so that who opens the player information because the
+ * picture stutters is told so at once. Kodi loses frames by design around a start, a seek or a
  * chapter jump, a pause and its resume, a change of the refresh rate or of a stream, and while its
  * cache refills: those are no fault, and a person would blame Hades for what the network or a seek
  * caused. So the loss counts only in steady playback: for SETTLE_S seconds after a new output of a
@@ -457,7 +474,7 @@ inline std::vector<Note> Notes(const SummaryInput& in)
  * seconds, lost in at least MIN_PARTS of its parts of PART_S seconds, so that a one-off burst never
  * flips it. (The case of the audit: 4 dropped and 8 skipped in 10 s at 59.94 Hz, a frame lost about
  * every second, is past both in its second part; a burst of a few frames, or two lost a minute
- * apart, is not.) Samples after a gap (the page was closed) or with counters that went back
+ * apart, is not.) Samples after a gap (nothing was presented) or with counters that went back
  * (another video) start again. Pure logic: a host test runs it (tools/regress of LibreELEC,
  * kodi-host: verdict_test.cpp).
  */
@@ -493,7 +510,7 @@ public:
   //! the counters of the video since it began at now, and whether the player is buffering
   void Sample(double now, int dropped, int skipped, bool buffering)
   {
-    // (another video, a gap while the page was not shown, a clock that went back: nothing of what
+    // (another video, a gap while nothing was presented, a clock that went back: nothing of what
     // was before is of this window)
     if (m_last.valid && (dropped < m_last.dropped || skipped < m_last.skipped || now < m_last.when ||
                          now - m_last.when > GAP_S))
@@ -597,6 +614,26 @@ inline std::string FitRate(double hz, double fps)
   if (off < 0.015)
     return "near";
   return "mismatch";
+}
+
+// ---- a 3D video
+
+/*!
+ * \brief Hades: what each eye gets of the output, in pixels, for a 3D output that goes this way
+ *        (StereoShownCode()): the whole picture in frame packing, half its lines one above the other, half
+ *        its columns side by side
+ * \param width, height the picture of the mode, as it is in 2D
+ * \return "1920x1080", or empty where it is not known (another layout) or the output is in 2D
+ */
+inline std::string EyeOfOutput(const std::string& shown, int width, int height)
+{
+  if (shown == "tab" || shown == "overunder")
+    height /= 2;
+  else if (shown == "sbs" || shown == "sidebyside")
+    width /= 2;
+  else if (shown != "fp")
+    return "";
+  return width > 0 && height > 0 ? std::to_string(width) + "x" + std::to_string(height) : "";
 }
 
 // ---- the decoder

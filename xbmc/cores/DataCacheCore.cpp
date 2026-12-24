@@ -205,6 +205,20 @@ bool CDataCacheCore::ConsumeVideoStereoModeChange(const std::string& mode)
          std::exchange(m_playerVideoInfo.stereoModeChanged, false);
 }
 
+void CDataCacheCore::SetVideoEyeSize(int width, int height)
+{
+  std::unique_lock lock(m_videoPlayerSection);
+
+  m_playerVideoInfo.eyeSize = {width, height};
+}
+
+std::pair<int, int> CDataCacheCore::GetVideoEyeSize()
+{
+  std::unique_lock lock(m_videoPlayerSection);
+
+  return m_playerVideoInfo.eyeSize;
+}
+
 void CDataCacheCore::SetVideoSecondView(std::string why)
 {
   std::unique_lock lock(m_videoPlayerSection);

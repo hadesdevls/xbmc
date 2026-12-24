@@ -1396,7 +1396,15 @@ CVideoPlayerVideo::EOutputState CVideoPlayerVideo::OutputPicture(const VideoPict
   {
     m_processInfo.SetVideoStereoMode(pPicture->stereoMode);
     // (Hades: before the GUI is told, which sets the mode of 3D for it)
-    KODI::SETTINGS::PROFILES::SetTwoViews(KODI::UTILS::STEREO3D::IsStereo(pPicture->stereoMode));
+    const bool twoViews = KODI::UTILS::STEREO3D::IsStereo(pPicture->stereoMode);
+    KODI::SETTINGS::PROFILES::SetTwoViews(twoViews);
+    // (... and the picture of one eye, of two views that Hades puts side by side too: the player information)
+    const KODI::UTILS::STEREO3D::Size eye =
+        twoViews ? KODI::UTILS::STEREO3D::ViewSize(
+                       KODI::UTILS::STEREO3D::PackingOf(pPicture->stereoMode),
+                       static_cast<int>(pPicture->iWidth), static_cast<int>(pPicture->iHeight))
+                 : KODI::UTILS::STEREO3D::Size{};
+    CServiceBroker::GetDataCacheCore().SetVideoEyeSize(eye.width, eye.height);
     // signal about changes in video parameters
     m_messageParent.Put(std::make_shared<CDVDMsg>(CDVDMsg::PLAYER_AVCHANGE));
   }

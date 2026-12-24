@@ -138,6 +138,8 @@ public:
    * \return true if it shows another frame from now on
    */
   bool RestartAnimation();
+  //! Hades: it has more than one frame
+  bool IsAnimated() const { return m_texture.size() > 1; }
   bool FailedToAlloc() const
   {
     return m_isAllocated == NORMAL_FAILED || m_isAllocated == LARGE_FAILED;

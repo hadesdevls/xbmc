@@ -317,7 +317,10 @@ dc.text = "5556"
 for a in dialog_src.findall("animation"):
     window.append(copy.deepcopy(a))
 ET.SubElement(window, "onload").text = "SetProperty(%s,5556,Home)" % PAGE_PROPERTY[1]
-# (opened on the page of the playback: ActivateWindow(hadesplayerinfo,playback))
+# (opened on a page: ActivateWindow(hadesplayerinfo,playback) and, where the video has it, dolbyvision; its key does so
+# in a skin of its own as in Estuary, whose panel has the same)
+ET.SubElement(window, "onload", {"condition": "Control.IsVisible(5555) + String.IsEqual(Window(Home).Property("
+                                              "hades.info.open),dolbyvision)"}).text = "SetFocus(5555)"
 ET.SubElement(window, "onload", {"condition": "String.IsEqual(Window(Home).Property(hades.info.open),playback)"}).text = \
     "SetFocus(5554)"
 for name in (PAGE_PROPERTY[1], "HadesPanelTerm", "hades.info.open"):

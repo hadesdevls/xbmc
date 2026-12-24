@@ -87,10 +87,19 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),passthroughoff)">$ADDON[skin.estuary 52727]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),codecoff)">$ADDON[skin.estuary 52728]</value>
 	</variable>
+	<variable name="HadesAvVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.av.state),together)">$ADDON[skin.estuary 65754]$INFO[Window(Home).Property(hades.av.offset), (, ms)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.av.state),late)">$ADDON[skin.estuary 65755]$INFO[Window(Home).Property(hades.av.offset), (, ms)]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.av.state),early)">$ADDON[skin.estuary 65756]$INFO[Window(Home).Property(hades.av.offset), (, ms)]</value>
+	</variable>
 	<variable name="HadesBarCpuVar">
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.cpu)) + !String.IsEqual(System.CPUTemperature,$LOCALIZE[10005])">$INFO[Window(Home).Property(hades.sys.cpu),,%]$INFO[System.CPUTemperature,$COMMA ,]</value>
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.cpu))">$INFO[Window(Home).Property(hades.sys.cpu),,%]</value>
 		<value condition="!String.IsEqual(System.CPUTemperature,$LOCALIZE[10005])">$INFO[System.CPUTemperature]</value>
+	</variable>
+	<variable name="HadesConnArrivingVar">
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.conn.room))">$ADDON[skin.estuary 65760]</value>
+		<value>$LOCALIZE[66106]</value>
 	</variable>
 	<variable name="HadesConnColorVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.conn.code),short)">FFF2A23C</value>
@@ -156,6 +165,14 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.layers),MELSKIP)">BL (MEL, $ADDON[skin.estuary 51962])</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.layers),BL)">BL</value>
 	</variable>
+	<variable name="HadesDVLinkFullVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),lowlatency)">YCbCr 4:2:2, 12 bits</value>
+		<value>$ADDON[skin.estuary 51666]</value>
+	</variable>
+	<variable name="HadesDVLinkVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),lowlatency)">YCbCr 4:2:2, 12 bits</value>
+		<value>$ADDON[skin.estuary 51828]</value>
+	</variable>
 	<variable name="HadesDVNotSentVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.notsent),none)">$ADDON[skin.estuary 51838]</value>
 		<value>$INFO[Window(Home).Property(hades.dv.notsent)]</value>
@@ -219,6 +236,9 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),bt2020) + String.IsEqual(Window(Home).Property(hades.dv.composer),reshaping)">$ADDON[skin.estuary 52003] ($ADDON[skin.estuary 51912])</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),bt2020)">$ADDON[skin.estuary 52003]</value>
 	</variable>
+	<variable name="HadesEyeVar">
+		<value>$INFO[Window(Home).Property(hades.out.eye)]$INFO[Window(Home).Property(hades.video.eye), (, $ADDON[skin.estuary 65759])]</value>
+	</variable>
 	<variable name="HadesHdrWhyVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),noprop)">$ADDON[skin.estuary 52720]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),noedid)">$ADDON[skin.estuary 52721]</value>
@@ -276,6 +296,7 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.content),none)">$ADDON[skin.estuary 54549]</value>
 	</variable>
 	<variable name="HadesOutDepthVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),dv) + String.IsEqual(Window(Home).Property(hades.dv.transport),lowlatency)">YCbCr 4:2:2, 12 bits</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),dv)">$ADDON[skin.estuary 61887]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),link) + String.IsEqual(Window(Home).Property(hades.out.depthwhy),setting)">$INFO[Window(Home).Property(hades.out.depth)] bits, $INFO[Window(Home).Property(hades.out.linkformat)] ($ADDON[skin.estuary 51985])</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.depthkind),link) + String.IsEqual(Window(Home).Property(hades.out.depthwhy),link)">$INFO[Window(Home).Property(hades.out.depth)] bits, $INFO[Window(Home).Property(hades.out.linkformat)] ($ADDON[skin.estuary 51984])</value>
@@ -375,7 +396,12 @@
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.sum.abadge))">$INFO[Window(Home).Property(hades.sum.abadge)]</value>
 		<value>$VAR[HadesAudioCodecVar]</value>
 	</variable>
+	<variable name="HadesOvGpuVar">
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.gpufilm))">$INFO[Window(Home).Property(hades.dv.gpufilm),, ms]$INFO[Window(Home).Property(hades.dv.headroomfilm), (, ms $ADDON[skin.estuary 52795])]</value>
+		<value>$INFO[Window(Home).Property(hades.dv.gpu),, ms $ADDON[skin.estuary 65752]]</value>
+	</variable>
 	<variable name="HadesOvLinkVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),dv) + String.IsEqual(Window(Home).Property(hades.dv.transport),lowlatency)">YCbCr 4:2:2, 12 bits</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),dv)">$ADDON[skin.estuary 52792]</value>
 		<value>$VAR[HadesOutDepthVar]</value>
 	</variable>
@@ -405,6 +431,10 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.vsif),hdmi14b)">$ADDON[skin.estuary 52794]</value>
 		<value>$ADDON[skin.estuary 52793]</value>
 	</variable>
+	<variable name="HadesOvSoundSignalVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.audio.path),bitstream)">$VAR[HadesAudioBitstreamVar]$INFO[VideoPlayer.AudioChannels(DefaultLayout),$COMMA ]$INFO[Window(Home).Property(hades.audio.srcrate),$COMMA , kHz]</value>
+		<value>$VAR[HadesAudioSignalVar]</value>
+	</variable>
 	<variable name="HadesOvSubtitlesVar">
 		<value condition="VideoPlayer.HasSubtitles + VideoPlayer.SubtitlesEnabled + !String.IsEmpty(VideoPlayer.SubtitlesLanguage) + !String.IsEqual(VideoPlayer.SubtitlesLanguage,und)">$INFO[VideoPlayer.SubtitlesLanguageEx]$VAR[HadesSubtitleCodecVar, (,)]</value>
 		<value condition="VideoPlayer.HasSubtitles + VideoPlayer.SubtitlesEnabled">$LOCALIZE[305]$VAR[HadesSubtitleCodecVar, (,)]</value>
@@ -428,7 +458,8 @@
 		<value>$VAR[HadesOvDecodingVar]</value>
 	</variable>
 	<variable name="HadesSoundCardVar">
-		<value condition="[!String.IsEmpty(VideoPlayer.AudioCodec) | !String.IsEmpty(MusicPlayer.Codec)]">$VAR[HadesAudioCodecVar]</value>
+		<value condition="!String.IsEmpty(VideoPlayer.AudioCodec)">$MAP[HadesAltAudioMap, VideoPlayer.AudioCodec]</value>
+		<value condition="!String.IsEmpty(MusicPlayer.Codec)">$MAP[HadesAltAudioMap, MusicPlayer.Codec]</value>
 		<value>$ADDON[skin.estuary 51838]</value>
 	</variable>
 	<variable name="HadesSoundLayoutVar">
@@ -472,6 +503,8 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),hdr10plus)">$ADDON[skin.estuary 52703]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),hdr10plus_hdr10)">$LOCALIZE[66634]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),hdr10)">$ADDON[skin.estuary 52704]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),hdr10_adapted)">$ADDON[skin.estuary 65751]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),sdr_as_hdr10)">$ADDON[skin.estuary 65750]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),hlg)">$ADDON[skin.estuary 52705]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),sdr)">$ADDON[skin.estuary 52706]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),hdr_lost)">$ADDON[skin.estuary 52707]</value>
@@ -545,6 +578,10 @@
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.out.linkformat))">$INFO[Window(Home).Property(hades.out.linkformat)]</value>
 		<value>$ADDON[skin.estuary 61899]</value>
 	</variable>
+	<variable name="HadesSysGpuTimeVar">
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.gpufilm))">$INFO[Window(Home).Property(hades.dv.gpufilm),, ms]$INFO[Window(Home).Property(hades.dv.gpu),$COMMA , ms $ADDON[skin.estuary 65752]]</value>
+		<value>$INFO[Window(Home).Property(hades.dv.gpu),, ms $ADDON[skin.estuary 65752]]</value>
+	</variable>
 	<variable name="HadesSysLinkVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.link),frl) + !String.IsEmpty(Window(Home).Property(hades.out.frllanes))">FRL, $INFO[Window(Home).Property(hades.out.frllanes)] $ADDON[skin.estuary 61897] $INFO[Window(Home).Property(hades.out.frlgbps),, Gb/s]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.link),frl)">FRL</value>
@@ -569,6 +606,7 @@
 		<value>$ADDON[skin.estuary 61899]</value>
 	</variable>
 	<variable name="HadesSysWorkVar">
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.headroomfilm))">$INFO[Window(Home).Property(hades.dv.headroomfilm),, ms $ADDON[skin.estuary 52795]]</value>
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.headroom))">$INFO[Window(Home).Property(hades.dv.headroom),, ms $ADDON[skin.estuary 52795]]</value>
 		<value>$VAR[HadesPathDecodeVar]</value>
 	</variable>
@@ -612,6 +650,8 @@
 		<value condition="String.IsEqual(Window(Home).Property(HadesPanelTerm),versions)">$LOCALIZE[67436]</value>
 		<value condition="String.IsEqual(Window(Home).Property(HadesPanelTerm),connection)">$LOCALIZE[67437]</value>
 		<value condition="String.IsEqual(Window(Home).Property(HadesPanelTerm),live)">$LOCALIZE[67438]</value>
+		<value condition="String.IsEqual(Window(Home).Property(HadesPanelTerm),sync)">$ADDON[skin.estuary 65761]</value>
+		<value condition="String.IsEqual(Window(Home).Property(HadesPanelTerm),eyes)">$ADDON[skin.estuary 65762]</value>
 	</variable>
 	<variable name="HadesTvAudioVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.tv.audio),none)">$ADDON[skin.estuary 61913]</value>
@@ -642,6 +682,11 @@
 	<variable name="HadesTvPathVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.tv.path),through)">$ADDON[skin.estuary 54522]$INFO[Window(Home).Property(hades.tv.address), (,)]</value>
 		<value>$ADDON[skin.estuary 54521]$INFO[Window(Home).Property(hades.tv.address), (,)]</value>
+	</variable>
+	<variable name="HadesTvPeakVar">
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.tv.hdrpeak)) + !String.IsEmpty(Window(Home).Property(hades.tv.dvpeak))">HDR10: $INFO[Window(Home).Property(hades.tv.hdrpeak),, nits][CR]Dolby Vision: $INFO[Window(Home).Property(hades.tv.dvblack),, - ]$INFO[Window(Home).Property(hades.tv.dvpeak),, nits]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.tv.dvpeak))">Dolby Vision: $INFO[Window(Home).Property(hades.tv.dvblack),, - ]$INFO[Window(Home).Property(hades.tv.dvpeak),, nits]</value>
+		<value>HDR10: $INFO[Window(Home).Property(hades.tv.hdrpeak),, nits]</value>
 	</variable>
 	<variable name="HadesTvVrrVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.tv.vrrmin),none)">$ADDON[skin.estuary 61913]</value>

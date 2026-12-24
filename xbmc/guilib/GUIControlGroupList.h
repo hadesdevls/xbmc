@@ -60,6 +60,8 @@ public:
    */
   float GetTotalSize() const;
   float GetScrollOffset() const { return m_scroller.GetValue(); }
+  //! Hades: on its way to where it was asked to go
+  bool Scrolls() const { return m_scroller.IsScrolling(); }
   void SetScrollOffset(float offset);
   ORIENTATION GetOrientation() const { return m_orientation; }
 

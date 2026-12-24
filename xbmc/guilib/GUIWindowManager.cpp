@@ -1771,26 +1771,37 @@ void CGUIWindowManager::AfterRender()
 
   // make copy of vector as we may remove items from it as we go
   auto activeDialogs = m_activeDialogs;
-  bool dialogDirty = false;
+  size_t dialogsDirty = 0;
+  const CGUIWindow* dirtyDialog = nullptr;
   for (const auto& window : activeDialogs)
   {
     if (window->IsDialogRunning())
     {
       window->AfterRender();
-      dialogDirty |= window->IsControlDirty();
+      if (window->IsControlDirty())
+      {
+        ++dialogsDirty;
+        dirtyDialog = window.get();
+      }
     }
   }
 
   // Dialog state can affect visibility states of the window and the other dialogs
-  if (dialogDirty)
+  if (dialogsDirty > 0)
   {
+    // Hades: they are looked at again (as CGUIWindow does with the message), and what is seen to have
+    // changed in them is drawn: the whole window was drawn again after every change of a dialog, so that
+    // each one over a video was drawn twice
     if (pWindow)
-      pWindow->MarkDirtyRegion();
+      pWindow->LookAgain();
 
     CGUIMessage msg(GUI_MSG_NOTIFY_ALL, 0, 0, GUI_MSG_STATE_CHANGED);
     for (const auto& window : activeDialogs)
     {
-      if (window->IsDialogRunning())
+      // Hades: the others. Told of its own change, a dialog that answers at once what it is asked
+      // (CPlayerInfoRefresh) was processed again for it, changed again and never stopped; it is still
+      // dirty, so that it is processed in the next frame as ever
+      if (window->IsDialogRunning() && !(dialogsDirty == 1 && window.get() == dirtyDialog))
         window->OnMessage(msg);
     }
   }

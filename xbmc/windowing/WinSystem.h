@@ -701,6 +701,9 @@ public:
   // on the thread of the interface): also the next video of a playlist, which the player opens
   // without stopping
   virtual void PlaybackAVStarted() {}
+  // Hades: the player information opens (its window is being set up, before its first frame): what it shows
+  // is published now, so that its first frame has the values in it
+  virtual void PlayerInfoOpens() {}
 
   /*!
    * \brief Gets debug info from video renderer for use in "Debug Info OSD" (Alt + O)

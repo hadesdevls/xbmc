@@ -94,12 +94,14 @@ public:
     const double elapsed = s.now - first.now;
     const bool measured = s.counted && elapsed >= MIN_WINDOW_S;
     bool limited = false;
+    m_roomLeft = false;
     if (measured)
     {
       m_arriving = static_cast<double>(s.bytes - first.bytes) / elapsed;
       limited = static_cast<double>(s.waitMs - first.waitMs) >= elapsed * 800.0;
       if (limited)
         m_fastest = std::max(m_fastest.value_or(0.0), *m_arriving);
+      m_roomLeft = !limited;
     }
 
     m_ahead.reset();
@@ -148,6 +150,8 @@ public:
   State Now() const { return m_state; }
   //! bytes a second that arrive (the last seconds)
   std::optional<double> Arriving() const { return m_arriving; }
+  //! ... and that is only what was asked for: the cache hardly waited for it, so the source gives more
+  bool RoomLeft() const { return m_roomLeft; }
   //! ... the most that arrived while the cache waited for them: what the source gave at its best
   std::optional<double> Fastest() const { return m_fastest; }
   //! seconds of video held ahead, at its average rate
@@ -165,6 +169,7 @@ public:
 private:
   std::deque<Sample> m_window;
   std::optional<double> m_arriving;
+  bool m_roomLeft = false;
   std::optional<double> m_fastest;
   std::optional<double> m_ahead;
   std::optional<double> m_emptyIn;

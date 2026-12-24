@@ -178,6 +178,28 @@ void CGUIButtonControl::SetMinWidth(float minWidth)
   m_minWidth = minWidth;
 }
 
+void CGUIButtonControl::UpdateInfo(const CGUIListItem* item)
+{
+  PrepareText(m_info.GetLabel(m_parentID));
+}
+
+void CGUIButtonControl::PrepareText(const std::string& label)
+{
+  // Hades: a button of automatic width is as wide as its text. A list places all its buttons by their
+  // widths before any of them is processed (CGUIControlGroupList), and the button itself lays out its text
+  // and its images in that width: with the text known only in ProcessText(), the first image had the
+  // buttons out of their place and their text cut, until the next one
+  if (!m_minWidth || m_minWidth == m_width)
+    return;
+  const float width = GetWidth();
+  bool changed = m_label.SetText(label);
+  changed |= m_label2.SetText(m_info2.GetLabel(m_parentID));
+  if (changed)
+    MarkDirtyRegion();
+  if (GetWidth() != width)
+    SetInvalid(); // (its images and its text are laid out again in the new width)
+}
+
 void CGUIButtonControl::ProcessText(unsigned int currentTime)
 {
   CRect labelRenderRect = m_label.GetRenderRect();

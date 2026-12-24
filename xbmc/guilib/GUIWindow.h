@@ -94,6 +94,11 @@ public:
    */
   void AfterRender();
 
+  /*! \brief Hades: something that this window may depend on has changed: its conditions and its labels are
+    looked at in the next frame, and nothing is drawn for it but what is then seen to have changed
+   */
+  void LookAgain() { MarkDirtyRegion(DIRTY_STATE_CHILD); }
+
   /*! \brief Main update function, called every frame prior to rendering
    Any window that requires updating on a frame by frame basis (such as to maintain
    timers and the like) should override this function.

@@ -103,11 +103,15 @@ bool CGUIDialogHadesPlayerInfo::OnMessage(CGUIMessage& message)
   {
     m_refresh.Reset();
     m_moves = false;
-    // (the page it opens on, for its onload)
+    // (the page it opens on, for its onload, as CGUIDialogPlayerProcessInfo::OnMessage() says)
     if (CGUIWindow* home = CServiceBroker::GetGUI()->GetWindowManager().GetWindow(WINDOW_HOME))
       home->SetProperty(
           "hades.info.open",
-          StringUtils::EqualsNoCase(message.GetStringParam(0), "playback") ? "playback" : "");
+          StringUtils::EqualsNoCase(message.GetStringParam(0), "dolbyvision") ? "dolbyvision"
+          : StringUtils::EqualsNoCase(message.GetStringParam(0), "playback")  ? "playback"
+                                                                              : "");
+    return CGUIDialogPlayerProcessInfo::OpenWithValues(
+        [this, &message] { return CGUIDialog::OnMessage(message); });
   }
   else if (message.GetMessage() == GUI_MSG_WINDOW_DEINIT)
   {

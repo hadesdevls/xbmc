@@ -83,6 +83,9 @@ public:
   void SetImageFilter(const KODI::GUILIB::GUIINFO::CGUIInfoLabel& imageFilter);
   void SetDiffuseFilter(const KODI::GUILIB::GUIINFO::CGUIInfoLabel& diffuseFilter);
 
+  //! Hades: it changes by itself: another image loads or fades in, or its texture has more than one frame
+  bool Moves() const;
+
   const std::string& GetFileName() const;
   float GetTextureWidth() const;
   float GetTextureHeight() const;

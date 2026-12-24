@@ -12,6 +12,7 @@
 #include <array>
 #include <cstdint>
 #include <cstdio>
+#include <optional>
 #include <string>
 
 namespace KODI
@@ -104,6 +105,25 @@ public:
   {
     const auto& w = m_ways[static_cast<size_t>(way)];
     return w.count ? w.sumMs / w.count : 0.0;
+  }
+
+  //! Hades: the A/V offset of what was counted with the settings of the user, all ways together and in ms,
+  //! without what those settings move it by (AvText()): what the player information says of picture and
+  //! sound. Nothing with fewer than AV_FRAMES frames, which say more of a start than of the playback, nor
+  //! where the settings changed in this time
+  static constexpr unsigned int AV_FRAMES = 48;
+  std::optional<double> WithoutSettingsMs() const
+  {
+    unsigned int count = 0;
+    double sumMs = 0.0;
+    for (const auto& w : m_ways)
+    {
+      count += w.count;
+      sumMs += w.sumMs;
+    }
+    if (count < AV_FRAMES || !m_settingsSeen || m_settingsChanged)
+      return std::nullopt;
+    return sumMs / count - (m_settings.audioOffsetMs - m_settings.latencyMs);
   }
 
   //! "the flips came A ms after the clock's time of their frames (min .. max) over N presented the

@@ -108,6 +108,7 @@ extern "C"
 #endif
 }
 #include "settings/PictureDefaultsSetting.h"
+#include "threads/SingleLock.h"
 #include "utils/BufferObjectFactory.h"
 #include "utils/CPUInfo.h"
 #include "utils/DMAHeapBufferObject.h"
@@ -15593,6 +15594,9 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       {"hades.dv.fel", ""},
       {"hades.dv.gpu", ""},
       {"hades.dv.headroom", ""},
+      // Hades: ... of the film alone, without this page or any menu over it
+      {"hades.dv.gpufilm", ""},
+      {"hades.dv.headroomfilm", ""},
       {"hades.dv.path", ""},
       {"hades.dv.ahead", ""},
       {"hades.dv.step", ""},
@@ -15903,6 +15907,18 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
               StringUtils::Format("{:.1f}", std::abs(headroom) < 0.05 ? 0.0 : headroom);
         }
       }
+      // Hades: ... and that of the film alone, as it was before this page was over it: what says whether
+      // the graphics card keeps up with it, as the page costs time of its own while it is looked at
+      if (m_dvLastWindow.gpuFilmMs >= 0)
+      {
+        info["hades.dv.gpufilm"] = StringUtils::Format("{:.1f}", m_dvLastWindow.gpuFilmMs);
+        if (m_dvLastWindow.periodMs > 0)
+        {
+          const double headroom = m_dvLastWindow.periodMs - m_dvLastWindow.gpuFilmMs;
+          info["hades.dv.headroomfilm"] =
+              StringUtils::Format("{:.1f}", std::abs(headroom) < 0.05 ? 0.0 : headroom);
+        }
+      }
     }
     if (native)
     {
@@ -16143,10 +16159,41 @@ void CWinSystemGbmGLESContext::WatchPlayback(const std::map<std::string, std::st
   }
   KODI::UTILS::CPlaybackWatch::Get().Look(facts, now);
 
-  // Hades: ... and the light of the film as it plays, drawn while the player information is open: at once
-  // when it opens, and then every few seconds (CL1Graph::ShowSeen())
   const bool steady = facts.video != 0 && !player->IsPaused() && player->GetPlaySpeed() == 1.0f &&
                       !CServiceBroker::GetDataCacheCore().IsSeeking();
+
+  // Hades: ... the frames that Kodi lost in steady playback, sustained (CLostFrames): not around a
+  // start, a new mode, a seek, a chapter or a change of stream (the renderer's queue emptied), a pause
+  // or another speed; what is lost while the player buffers is counted apart. Watched for as long as the
+  // video plays, not from when the player information opens: who opens it because the picture stutters
+  // is told so at once
+  {
+    const double t = std::chrono::duration<double>(now.time_since_epoch()).count();
+    if (facts.video != m_lostFramesVideo)
+    {
+      m_lostFramesVideo = facts.video;
+      m_lostFrames = {};
+      m_lostFrames.Restart(t);
+      // (and the offset of the picture to its sound is the new video's)
+      VideoLagReport(true);
+      m_avOffsetMs.reset();
+    }
+    if (facts.video != 0)
+    {
+      auto& cache = CServiceBroker::GetDataCacheCore();
+      const unsigned int outputs = m_videoOutputs.load(std::memory_order_relaxed);
+      if (outputs != m_lostFramesOutputs || facts.seeks != m_lostFramesSeeks || !steady)
+      {
+        m_lostFramesOutputs = outputs;
+        m_lostFramesSeeks = facts.seeks;
+        m_lostFrames.Restart(t);
+      }
+      m_lostFrames.Sample(t, cache.GetVideoDropped(), cache.GetVideoSkipped(), player->IsCaching());
+    }
+  }
+
+  // Hades: ... and the light of the film as it plays, drawn while the player information is open: at once
+  // when it opens, and then every few seconds (CL1Graph::ShowSeen())
   m_lightSeen.Look(facts.video, facts.seeks, facts.video ? player->GetTime() / 1000.0 : 0.0,
                    steady);
   if (!m_playerInfoPage)
@@ -17886,7 +17933,19 @@ double CWinSystemGbmGLESContext::LagLatencyMs()
          static_cast<double>(GetFrameLatencyAdjustment());
 }
 
-void CWinSystemGbmGLESContext::VideoLagReport()
+void CWinSystemGbmGLESContext::KeepAvOffset(const CPresentLag& av)
+{
+  if (const auto ms = av.WithoutSettingsMs(); ms)
+    m_avOffsetMs = ms;
+}
+
+std::optional<double> CWinSystemGbmGLESContext::AvOffsetMs() const
+{
+  const auto ms = (NativeDVOutputInUse() ? m_dvAv : m_videoAv).WithoutSettingsMs();
+  return ms ? ms : m_avOffsetMs;
+}
+
+void CWinSystemGbmGLESContext::VideoLagReport(bool ended)
 {
   const auto now = std::chrono::steady_clock::now();
   if (m_videoLag.Count(CPresentLag::Way::ORDINARY) == 0)
@@ -17894,12 +17953,13 @@ void CWinSystemGbmGLESContext::VideoLagReport()
     m_videoLagSince = now;
     return;
   }
-  if (now - m_videoLagSince < std::chrono::seconds(60))
+  if (!ended && now - m_videoLagSince < std::chrono::seconds(60))
     return;
   const std::string av = m_videoAv.AvText();
   CLog::Log(LOGINFO, "Video: in the last {} s, {}{}",
             std::chrono::duration_cast<std::chrono::seconds>(now - m_videoLagSince).count(),
             m_videoLag.Text(LagLatencyMs()), av.empty() ? "" : "; A/V: " + av);
+  KeepAvOffset(m_videoAv);
   m_videoLag.Reset();
   m_videoAv.Reset();
   m_videoLagSince = now;
@@ -18328,6 +18388,7 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
   // Hades: the A/V offset of each way, a line of its own (CPresentLag::AvText())
   if (const std::string av = m_dvAv.AvText(); !av.empty())
     CLog::Log(LOGINFO, "DVBridge: A/V in the {}: {}", period, av);
+  KeepAvOffset(m_dvAv);
   m_dvAv.Reset();
   if (const std::string lag = m_dvLag.Text(LagLatencyMs()); !lag.empty())
     ioctls += "; " + lag;
@@ -18424,6 +18485,7 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
   m_dvLastWindow.valid = true;
   m_dvLastWindow.passes = CDVPassTimes::Compact(passes);
   m_dvLastWindow.shown = m_dvStats.shown;
+  m_dvLastWindow.notShownBefore = m_dvLastWindow.notShown;
   m_dvLastWindow.notShown = m_dvStats.notShown;
   m_dvLastWindow.gapMaxMs = m_dvStats.gapMaxMs;
   m_dvLastWindow.l1Changes = m_dvBridge ? m_dvBridge->TakeL1Changes() : 0;
@@ -18431,6 +18493,11 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
   m_dvLastWindow.felWithoutLayer = m_dvStats.felWithoutLayer;
   m_dvLastWindow.gpuMs =
       m_dvStats.gpuFrames ? m_dvStats.gpuSumMs / m_dvStats.gpuFrames : -1.0;
+  // (Hades: kept from the span before where this one had no frame of the film alone; as many as a second
+  // of film, as the first ones after a menu are of a clock that is still going up)
+  if (const unsigned int film = m_dvStats.gpuDirectFrames + m_dvStats.gpuComposedFrames; film >= 24)
+    m_dvLastWindow.gpuFilmMs =
+        (m_dvStats.gpuDirectSumMs + m_dvStats.gpuComposedSumMs) / film;
   m_dvLastWindow.periodMs = DVRefreshPeriodMs();
   // Keep measuring the gap across the period boundary.
   const auto lastShown = m_dvStats.lastShown;
@@ -18819,8 +18886,8 @@ const char* BitstreamName(CAEStreamInfo::DataType type)
 // Hades: what a display declares in its EDID, for skins and the system page of the player
 // information (hades.tv.*, which the skin says in words; PublishDisplayDeclares()): its HDR
 // formats (the EOTFs of its HDR static metadata block, and HDR10+ by its block of any application
-// version), its Dolby Vision block (the modes it
-// offers and its version, as CDisplayInfo reads it for the decisions), what its HDMI Forum block
+// version) and the light it asks for, its Dolby Vision block (the modes it
+// offers, its version, its black and its peak, as CDisplayInfo reads it for the decisions), what its HDMI Forum block
 // declares (the VRR range, the fastest FRL or TMDS only, ALLM, QMS) and AMD's block of FreeSync; and whether the
 // EDID comes from the display or through a sound bar, an AV receiver or a switch, by its HDMI address, with the
 // sound formats it declares, since through such a device what is declared above is that device's (EdidHdmiPath.h).
@@ -18838,6 +18905,10 @@ std::map<std::string, std::string> DeclaresOf(const KODI::UTILS::CDisplayInfo* d
   if (display->DeclaresHDR10Plus())
     hdr.emplace_back(display->HDR10PlusVersion() >= 1 ? "HDR10+" : "HDR10+ (v0)");
   keys["hades.tv.hdr"] = hdr.empty() ? "none" : StringUtils::Join(hdr, ", ");
+  // (its light, in nits: the desired maximum of its HDR static metadata block, and the black and the peak
+  // of its Dolby Vision block; nothing where it gives none. Some displays declare less than they show)
+  if (const float peak = display->DesiredContentMaxLuminance(); peak > 0.0f)
+    keys["hades.tv.hdrpeak"] = StringUtils::Format("{:.0f}", peak);
   // (Standard with the Dolby vendor InfoFrame, Low-Latency, or only the older signalling of HDMI
   // 1.4b. "unread" covers invalid blocks and interfaces that Hades cannot interpret.)
   const KODI::UTILS::DolbyVideoBlock& dv = display->GetDolbyVideoBlock();
@@ -18851,6 +18922,12 @@ std::map<std::string, std::string> DeclaresOf(const KODI::UTILS::CDisplayInfo* d
                           : dv.lowLatency                ? "ll"
                                                         : "old";
     keys["hades.tv.dvversion"] = std::to_string(dv.version);
+    if (dv.targetMaxNits > 0.0)
+    {
+      keys["hades.tv.dvpeak"] = StringUtils::Format("{:.0f}", dv.targetMaxNits);
+      // (the black as short as it can be said: 0, 0.0001, 0.005)
+      keys["hades.tv.dvblack"] = StringUtils::Format("{:.4g}", std::round(dv.targetMinNits * 1e4) / 1e4);
+    }
   }
   const KODI::UTILS::HdmiForumSink& forum = display->GetHdmiForumSink();
   if (forum.vrrMinHz)
@@ -18913,7 +18990,8 @@ void CWinSystemGbmGLESContext::PublishDisplayDeclares()
       "hades.tv.hdr",     "hades.tv.dv",       "hades.tv.dvversion", "hades.tv.vrrmin",
       "hades.tv.vrrmax",  "hades.tv.frl",      "hades.tv.frllanes",  "hades.tv.frlgbps",
       "hades.tv.tmdsmhz", "hades.tv.features", "hades.tv.path",      "hades.tv.address",
-      "hades.tv.audio",   "hades.tv.converter", "hades.tv.converterdv"};
+      "hades.tv.audio",   "hades.tv.converter", "hades.tv.converterdv", "hades.tv.hdrpeak",
+      "hades.tv.dvpeak",  "hades.tv.dvblack"};
   const unsigned int generation = m_displayDeclaresGen.load(std::memory_order_acquire);
   auto display = DeclaredDisplay();
   if (generation == m_declaresPublishedGen && display == m_declaresPublishedDisplay)
@@ -19113,7 +19191,19 @@ static void PictureExtrasInfo(const KODI::PICTURE_EXTRAS::Told& told, std::map<s
   info["hades.video.stretch"] = told.stretched ? text(66537) : "";
 }
 
-void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<bool> visible)
+void CWinSystemGbmGLESContext::PlayerInfoOpens()
+{
+  if (!m_bRenderCreated)
+    return;
+  // (as PublishDVInfo() runs, without the lock of the graphics: what is asked here of the player and of
+  // the audio engine can wait for a thread that wants it)
+  CSingleExit exitit(GetGfxContext());
+  PublishPlayerInfo(false, true, true);
+}
+
+void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary,
+                                                 std::optional<bool> visible,
+                                                 bool opens)
 {
   auto* gui = CServiceBroker::GetGUI();
   if (!gui)
@@ -19146,9 +19236,9 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
   if (!summary && publishing.values && m_playerInfoShown &&
       tick - m_playerInfoTime < std::chrono::milliseconds(500))
     return;
-  // Hades: the first publication after the page opened runs on the thread that presents the
-  // frames, right after the page's first frame (which kodi.log times on its own, CGUIWindow): it
-  // is timed too, and said at INFO the first time and wherever it took a refresh or more
+  // Hades: the first publication of the page runs on the thread that presents the frames, as the page
+  // opens and before its first frame (PlayerInfoOpens()): it is timed, and said at INFO the first time
+  // and wherever it took a refresh or more
   const bool opening = publishing.values && !m_playerInfoShown;
   // (Hades: a pass for the summary alone, the page closed, is not the page's)
   if (publishing.values || !summary)
@@ -19184,11 +19274,18 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
       {"hades.audio.folddrop", ""},
       // Hades: what the user set that changes the sound (settings/SoundChanges.h), in one line
       {"hades.audio.changed", ""},
+      // Hades: the picture against its sound as they leave this device: together, late or early (the
+      // picture), and by how many ms
+      {"hades.av.state", ""},
+      {"hades.av.offset", ""},
       {"hades.out.connector", ""},
       {"hades.out.driver", ""},
       {"hades.out.mode", ""},
       {"hades.out.stereo", ""},
       {"hades.out.mode3d", ""},
+      // Hades: the picture of one eye of a 3D video, in the video and as it goes out
+      {"hades.video.eye", ""},
+      {"hades.out.eye", ""},
       {"hades.out.stereo3d", ""},
       {"hades.out.stereo3dby", ""},
       {"hades.out.modeplain", ""},
@@ -19368,7 +19465,13 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
       info["hades.out.mode"] = shown3d == STEREO::Shown::FRAME_PACKING
                                    ? FramePackedModeTextOf(*mode, m_DRM->GetSelectedStereoMode())
                                    : ShownModeTextOf(*mode, *this, &modeHz);
+      // (Hades: the rate of a frame-packed mode too, which says whether it fits the video's: a film at 24
+      // or 48 pictures a second in a mode at 60 Hz)
+      if (shown3d == STEREO::Shown::FRAME_PACKING)
+        modeHz = ModeRefreshOf(*mode);
       info["hades.out.stereo"] = StereoShownCode(shown3d);
+      info["hades.out.eye"] = KODI::UTILS::PLAYERINFO::EyeOfOutput(info["hades.out.stereo"],
+                                                                   mode->hdisplay, mode->vdisplay);
       // (... and the mode again where there is a 3D output, which never goes with VRR: the overview
       // says the mode and the 3D output in one line, HadesOvModeVar)
       info["hades.out.mode3d"] = shown3d == STEREO::Shown::NONE ? "" : info["hades.out.mode"];
@@ -19668,9 +19771,14 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
         const bool ordinary = true;
 #endif
         if (ordinary && !said.colorimetry.empty())
-          info["hades.out.colour"] = OUTPUT_SAID::ColorimetryName(said.colorimetry, byMode) + ", " +
-                                     (said.range == "full" ? EstuaryWord(52008, "full range")
-                                                           : EstuaryWord(52009, "limited range"));
+        {
+          std::string& colour = info["hades.out.colour"];
+          colour = OUTPUT_SAID::ColorimetryName(said.colorimetry, byMode);
+          // (a driver that does not say the range is not taken to send the limited one)
+          if (!said.range.empty())
+            colour += ", " + (said.range == "full" ? EstuaryWord(52008, "full range")
+                                                   : EstuaryWord(52009, "limited range"));
+        }
         info["hades.out.said"] = OUTPUT_SAID::LogText(said);
         // ... and where it is not what was asked for, and stays so: what it is, and what is sent as the signal
         if (publishing.values)
@@ -19749,6 +19857,9 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
     videoHeight = cache.GetVideoHeight();
     if (videoWidth > 0 && videoHeight > 0)
       info["hades.video.size"] = StringUtils::Format("{}x{}", videoWidth, videoHeight);
+    if (const auto [eyeWidth, eyeHeight] = cache.GetVideoEyeSize();
+        videoPlaying && eyeWidth > 0 && eyeHeight > 0)
+      info["hades.video.eye"] = StringUtils::Format("{}x{}", eyeWidth, eyeHeight);
     if (const int rate = sound.rate; rate > 0)
       info["hades.audio.srcrate"] = KiloHertz(static_cast<unsigned>(rate));
     if (const int bits = sound.bits; bits > 0)
@@ -19853,9 +19964,70 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
       info["hades.out.adaptpeaks"] = StringUtils::Format(
           "{:.0f} > {:.0f}", adapt.decision.sourcePeak, adapt.decision.displayPeak);
   }
+  // Hades: the sound that plays, of a video or of music alone: the speakers that its layout lights (the
+  // bed of an object-based stream says what is lit, not the channels of its core), what the user set that
+  // changes it, and why it is decoded
+  if (shown && player && (videoPlaying || player->IsPlayingAudio()))
+  {
+    using namespace KODI::UTILS::PLAYERINFO;
+    const auto& presentation = sound.presentation;
+    const std::string bed = presentation.objects ? presentation.bedName : "";
+    const auto& channels = sound.channels;
+    const auto& audio = sound.track;
+    // (Hades: where what the player said names no speaker, the usual layout of the stream's number
+    // of channels, and the page says that it is that: SpeakersOrUsual())
+    const SpeakersShown speakers = SpeakersOrUsual(channels, bed, audio.channels);
+    // (Hades: ... with what Hades sends, what the display or receiver declares and the objects it
+    // renders, and what a downmix folds: SpeakerPlan.h)
+    SpeakerPlanInfo(info, speakers.lit, channels, audio.codecName, sound.ready);
+    info["hades.audio.spkfrom"] = speakers.fromCount ? "count" : "";
+    info["hades.audio.changed"] = SoundChangedLine(sound, *player);
+    // ... and kodi.log says what the player said, once a video, where that named no speaker for 3 s
+    // of the page open with a stream of sound playing
+    if (videoPlaying && publishing.values && Speakers(channels, bed).empty() && sound.ready)
+    {
+      const unsigned int video = DVBRIDGE::VideoNumber();
+      if (m_speakersUnknownVideo != video)
+      {
+        m_speakersUnknownVideo = video;
+        m_speakersUnknownSaid = false;
+        m_speakersUnknownSince = {};
+      }
+      if (m_speakersUnknownSince == std::chrono::steady_clock::time_point{})
+        m_speakersUnknownSince = now;
+      else if (!m_speakersUnknownSaid && now - m_speakersUnknownSince >= std::chrono::seconds(3))
+      {
+        m_speakersUnknownSaid = true;
+        CLog::Log(LOGINFO,
+                  "Player information: what the player said of the sound names no speaker: its "
+                  "layout \"{}\", the bed \"{}\", the stream {} with {} channel(s), {} kb/s; {}",
+                  channels, bed, audio.codecName, audio.channels, audio.bitrate / 1000,
+                  speakers.fromCount ? "the plane shows the usual layout of that number of "
+                                       "channels, and says that it is that"
+                                     : "the plane says that the speakers are not known");
+      }
+    }
+    else
+      m_speakersUnknownSince = {};
+    // decoded to PCM where the settings are why (passthrough off, or off for this format): the sync
+    // to the display is told where the sink is opened
+    if (info["hades.audio.path"] == "pcm" && info["hades.audio.why"].empty())
+    {
+      const auto component = CServiceBroker::GetSettingsComponent();
+      const auto settings = component ? component->GetSettings() : nullptr;
+      if (settings)
+        info["hades.audio.why"] = PassthroughOffWhy(
+            audio.codecName, settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_PASSTHROUGH),
+            settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_AC3PASSTHROUGH),
+            settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_EAC3PASSTHROUGH),
+            settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_DTSPASSTHROUGH),
+            settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_TRUEHDPASSTHROUGH),
+            settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_DTSHDPASSTHROUGH));
+    }
+  }
   // Hades: what the overview page says, decided here (the skins draw it): the sentence, the badges
-  // of the formats, the speakers, the colour of the picture, the pictures dropped and skipped, and
-  // whether the rate of the display fits the video's. Nothing of it while the page is not open.
+  // of the formats, the colour of the picture, the pictures dropped and skipped, and whether the rate
+  // of the display fits the video's. Nothing of it while the page is not open.
   if (videoPlaying)
   {
     using namespace KODI::UTILS::PLAYERINFO;
@@ -19928,52 +20100,22 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
     // Hades: what the picture is given besides being drawn as it is, or why not where it was asked for (PictureExtras.h)
     PictureExtrasInfo(m_pictureTold, info);
 #endif
-    // the sound: the speakers that its layout lights (the bed of an object-based stream says what
-    // is lit, not the channels of its core) and its badge
-    const auto& presentation = sound.presentation;
-    const std::string bed = presentation.objects ? presentation.bedName : "";
-    const auto& channels = sound.channels;
-    const auto& audio = sound.track;
-    // (Hades: where what the player said names no speaker, the usual layout of the stream's number
-    // of channels, and the page says that it is that: SpeakersOrUsual())
-    const SpeakersShown speakers = SpeakersOrUsual(channels, bed, audio.channels);
-    // (Hades: ... with what Hades sends, what the display or receiver declares and the objects it
-    // renders, and what a downmix folds: SpeakerPlan.h)
-    SpeakerPlanInfo(info, speakers.lit, channels, audio.codecName, sound.ready);
-    info["hades.audio.spkfrom"] = speakers.fromCount ? "count" : "";
-    info["hades.audio.changed"] = SoundChangedLine(sound, *player);
-    // ... and kodi.log says what the player said, once a video, where that named no speaker for 3 s
-    // of the page open with a stream of sound playing
-    if (publishing.values && Speakers(channels, bed).empty() && sound.ready)
-    {
-      const unsigned int video = DVBRIDGE::VideoNumber();
-      if (m_speakersUnknownVideo != video)
-      {
-        m_speakersUnknownVideo = video;
-        m_speakersUnknownSaid = false;
-        m_speakersUnknownSince = {};
-      }
-      if (m_speakersUnknownSince == std::chrono::steady_clock::time_point{})
-        m_speakersUnknownSince = now;
-      else if (!m_speakersUnknownSaid && now - m_speakersUnknownSince >= std::chrono::seconds(3))
-      {
-        m_speakersUnknownSaid = true;
-        CLog::Log(LOGINFO,
-                  "Player information: what the player said of the sound names no speaker: its "
-                  "layout \"{}\", the bed \"{}\", the stream {} with {} channel(s), {} kb/s; {}",
-                  channels, bed, audio.codecName, audio.channels, audio.bitrate / 1000,
-                  speakers.fromCount ? "the plane shows the usual layout of that number of "
-                                       "channels, and says that it is that"
-                                     : "the plane says that the speakers are not known");
-      }
-    }
-    else
-      m_speakersUnknownSince = {};
-    // (Hades: Atmos passed through to the receiver, which renders its objects, or decoded here,
+    // Hades: (Atmos passed through to the receiver, which renders its objects, or decoded here,
     // which leaves them out: AudioBadge())
+    const auto& audio = sound.track;
     if (sound.ready)
       info["hades.sum.abadge"] =
-          AudioBadge(audio.codecName, bed, audio.channels, info["hades.audio.path"] == "pcm");
+          AudioBadge(audio.codecName, sound.presentation.objects ? sound.presentation.bedName : "",
+                     audio.channels, info["hades.audio.path"] == "pcm");
+    // Hades: ... and how the picture and its sound leave this device, one against the other, without what
+    // the user's own settings of it move (CPresentLag)
+    if (const auto offset = AvOffsetMs(); offset && sound.ready)
+    {
+      info["hades.av.offset"] = StringUtils::Format("{:.0f}", std::abs(*offset));
+      info["hades.av.state"] = std::abs(*offset) <= AV_TOGETHER_MS ? "together"
+                               : *offset > 0                        ? "late"
+                                                                    : "early";
+    }
 #ifdef HAVE_DVBRIDGE
     // Hades: the upscaler of the videos of this one's kind, a setting for all of them, and which
     // kind (the button of the Video page and OK on its tab: PlayerControl(HadesUpscaler))
@@ -19983,21 +20125,6 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
     if (publishing.values)
       VideoProcessing(info, processing);
 #endif
-    // decoded to PCM where the settings are why (passthrough off, or off for this format): the sync
-    // to the display is told where the sink is opened
-    if (info["hades.audio.path"] == "pcm" && info["hades.audio.why"].empty())
-    {
-      const auto component = CServiceBroker::GetSettingsComponent();
-      const auto settings = component ? component->GetSettings() : nullptr;
-      if (settings)
-        info["hades.audio.why"] = PassthroughOffWhy(
-            audio.codecName, settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_PASSTHROUGH),
-            settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_AC3PASSTHROUGH),
-            settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_EAC3PASSTHROUGH),
-            settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_DTSPASSTHROUGH),
-            settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_TRUEHDPASSTHROUGH),
-            settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_DTSHDPASSTHROUGH));
-    }
     // the picture: its badge, from what the stream is, its Dolby Vision record and its layers
     const std::string hdrType = dv("hades.src.hdrtype");
     int profile = 0, level = 0, compat = 0;
@@ -20016,25 +20143,16 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
     input.hdrGmpOffered = OffersBootOption(CSettings::SETTING_VIDEOSCREEN_HADESHDRGMP);
     // (Hades: an HDR video sent as SDR because the user chose so: HdrAsSdr())
     input.hdrAsSdr = HdrAsSdrApplied();
+    input.hdr10Adapted = info["hades.out.adapt"] == "always" || info["hades.out.adapt"] == "brighter";
     input.failed = std::atoi(dv("hades.dv.notshown").c_str());
-    // Hades: the frames that Kodi lost in steady playback, sustained (CLostFrames): not around a
-    // start, a new mode, a seek, a chapter or a change of stream (the renderer's queue emptied), a
-    // pause or another speed; what is lost while the player buffers is counted apart. Hades: with the
-    // passes of the page (or the check), not those of the playback summary alone
-    if (publishing.values)
+    input.failedBefore = input.failed > 0 ? static_cast<int>(m_dvLastWindow.notShownBefore) : 0;
+    // Hades: the frames that Kodi lost in steady playback, sustained (WatchPlayback() counts them).
+    // With the passes of the page (or the check), not those of the playback summary alone; and those of
+    // this video, which another that has just begun may not have been told from yet
+    if (publishing.values && m_lostFramesVideo == DVBRIDGE::VideoNumber())
     {
-      const double t = std::chrono::duration<double>(now.time_since_epoch()).count();
-      const unsigned int outputs = m_videoOutputs.load(std::memory_order_relaxed);
-      const unsigned int seeks = m_dvStepSeeks.load(std::memory_order_relaxed);
-      if (outputs != m_lostFramesOutputs || seeks != m_lostFramesSeeks || player->IsPaused() ||
-          player->GetPlaySpeed() != 1.0f || cache.IsSeeking())
-      {
-        m_lostFramesOutputs = outputs;
-        m_lostFramesSeeks = seeks;
-        m_lostFrames.Restart(t);
-      }
-      m_lostFrames.Sample(t, cache.GetVideoDropped(), cache.GetVideoSkipped(), player->IsCaching());
-      const CLostFrames::Lost lost = m_lostFrames.Window(t);
+      const CLostFrames::Lost lost =
+          m_lostFrames.Window(std::chrono::duration<double>(now.time_since_epoch()).count());
       input.dropped = lost.dropped;
       input.skipped = lost.skipped;
       input.lostSustained = lost.sustained;
@@ -20219,8 +20337,9 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
     home->FinishPlayerInfo(detailsEpoch, false);
 #endif
 #ifdef HAVE_DVBRIDGE
-  // Hades: (the text of the playback that a key asked for with the page closed)
-  if (publishing.values && page)
+  // Hades: (the text of the playback that a key asked for with the page closed; as the page opens, by its
+  // dialog, once that has its controls)
+  if (publishing.values && page && !opens)
     CHadesPanelActions::Published();
 #endif
   // Hades: what changed is lit (hades.f.<key without "hades.">: 1) and put out again

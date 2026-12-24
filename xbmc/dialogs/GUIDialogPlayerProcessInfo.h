@@ -11,6 +11,8 @@
 #include "PlayerInfoRefresh.h"
 #include "guilib/GUIDialog.h"
 
+#include <functional>
+
 class CGUIDialogPlayerProcessInfo : public CGUIDialog
 {
 public:
@@ -35,13 +37,16 @@ public:
   //! (ahead, in the idle menus: CWindowPreload) and its first open over a video shows them at once
   static void ReadTemperaturesAhead(const TiXmlElement& root);
 
-  //! Hades: whether something of a group, shown, moves by itself (a text that scrolls, a fade label,
-  //! a text box that scrolls its lines, a multi-image), so that the panel is processed in every frame
-  //! while it does (CPlayerInfoRefresh)
+  //! Hades: whether something of a group, shown, moves by itself (a text or a list on its way to another
+  //! place, an image that fades, a focus that pulses, a list of items), so that the panel is processed in
+  //! every frame while it does (CPlayerInfoRefresh)
   static bool Moves(const CGUIControlGroup& group);
   //! Hades: whether a control of a group, shown, animates or is about to (CPlayerInfoRefresh::Animates()), so that the
   //! panel is processed in every frame while it does: the animations of a skin's own panel run as before
   static bool Animates(const CGUIControlGroup& group);
+  //! Hades: opens one of the two dialogs of the player information (its base class's setup of the window)
+  //! with its values published before, so that its first frame has them in it
+  static bool OpenWithValues(const std::function<bool()>& open);
 
 protected:
   bool Load(TiXmlElement* root) override;
