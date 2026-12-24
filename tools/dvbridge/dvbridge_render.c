@@ -32,6 +32,7 @@ enum {
     NOTE_LEVEL3 = 64,
     NOTE_LEVEL3_REFUSED = 128,
     NOTE_CM40_ADDED = 256,
+    NOTE_L5_IGNORED = 512,
 };
 
 /* Hades: the bridge's own passes that are timed (dvbridge_render_time_passes()), each with a few
@@ -663,6 +664,7 @@ bool dvbridge_render_take_notes(struct dvbridge_renderer *r, struct dvbridge_ren
         return false;
     *notes = r->notes;
     notes->l5_master = r->fresh & NOTE_L5_MASTER;
+    notes->l5_ignored = r->fresh & NOTE_L5_IGNORED;
     notes->level_skipped = r->fresh & NOTE_LEVEL_SKIPPED;
     notes->bl_depth = r->fresh & NOTE_BL_DEPTH;
     notes->el_depth = r->fresh & NOTE_EL_DEPTH;
@@ -907,6 +909,8 @@ static void note_reading(struct dvbridge_renderer *r)
         bool fresh = false;
         if (reading.l5_master)
             fresh = note(r, NOTE_L5_MASTER) || fresh;
+        if (reading.l5_ignored)
+            fresh = note(r, NOTE_L5_IGNORED) || fresh;
         if (reading.skipped)
             fresh = note(r, NOTE_LEVEL_SKIPPED) || fresh;
         if (reading.cm40_dropped)
