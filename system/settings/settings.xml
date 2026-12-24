@@ -1013,7 +1013,7 @@
         <!-- Hades (2.0): the move kept by subtitles.hadeskeepposition, in ten-thousandths of the height -->
         <setting id="subtitles.hadeskeptposition" type="integer">
           <visible>false</visible>
-          <level>2</level>
+          <level>4</level>
           <default>0</default>
           <constraints>
             <minimum>-10000</minimum>
