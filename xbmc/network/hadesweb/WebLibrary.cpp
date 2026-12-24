@@ -34,7 +34,9 @@
 #include "messaging/ApplicationMessenger.h"
 #include "pictures/Picture.h"
 #include "playlists/PlayList.h"
+#include "profiles/ProfileManager.h"
 #include "resources/LocalizeStrings.h"
+#include "settings/SettingsComponent.h"
 #include "utils/JSONVariantWriter.h"
 #include "utils/StringUtils.h"
 #include "utils/URIUtils.h"
@@ -435,6 +437,14 @@ struct Proposal
 std::vector<Proposal> g_proposals;
 int g_lastProposal = 0;
 
+//! The videos of who is signed in are behind the code of the TV, and nobody gave it there: nothing of them is told, as
+//! the Home of Hades does it. (Which sources are locked, the library of Kodi knows; playing one asks for the code)
+bool Locked()
+{
+  const auto profiles = CServiceBroker::GetSettingsComponent()->GetProfileManager();
+  return profiles->GetCurrentProfile().videoLocked() && !g_passwordManager.IsMasterLockUnlocked(false);
+}
+
 KODI::PLAYLIST::CPlayList& Queue()
 {
   return CServiceBroker::GetPlaylistPlayer().GetPlaylist(KODI::PLAYLIST::Id::TYPE_VIDEO);
@@ -555,6 +565,8 @@ void GivePicture(const CFileItem& item, bool wide, uint32_t most, const CAnswer&
 
 void Library(const Order& order, const CAnswer& answer)
 {
+  if (Locked())
+    return order.op == Op::ROWS || order.op == Op::FIND ? answer(CVariant(CVariant::VariantTypeArray)) : answer(Result::NOTHING);
   switch (order.op)
   {
     case Op::ROWS:
@@ -630,15 +642,18 @@ void TellLibrary(const Tell& tell)
 {
   LookAtHome();
   CVariant next(CVariant::VariantTypeObject), items(CVariant::VariantTypeArray), asks(CVariant::VariantTypeArray);
-  auto& queue = Queue();
-  for (int i = NextAt(); i < queue.size() && static_cast<int>(items.size()) < MOST_IN_A_ROW; ++i)
-    items.push_back(Brief(queue[i]));
-  for (const Proposal& p : g_proposals)
+  if (!Locked())
   {
-    CVariant one = Brief(p.item);
-    one["n"] = p.number;
-    one["by"] = p.by;
-    asks.push_back(std::move(one));
+    auto& queue = Queue();
+    for (int i = NextAt(); i < queue.size() && static_cast<int>(items.size()) < MOST_IN_A_ROW; ++i)
+      items.push_back(Brief(queue[i]));
+    for (const Proposal& p : g_proposals)
+    {
+      CVariant one = Brief(p.item);
+      one["n"] = p.number;
+      one["by"] = p.by;
+      asks.push_back(std::move(one));
+    }
   }
   next["items"] = std::move(items);
   next["asks"] = std::move(asks);
