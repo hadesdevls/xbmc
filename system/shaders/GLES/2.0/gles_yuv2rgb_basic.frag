@@ -33,6 +33,10 @@ uniform mat4 m_yuvmat;
 uniform mat3 m_primMat;
 uniform float m_gammaDstInv;
 uniform float m_gammaSrc;
+#if defined(KODI_RANGE_AFTER_CONVERSION)
+// Hades: the scale and the offset of the range of the output, applied after the conversion
+uniform vec2 m_rangeAfter;
+#endif
 uniform float m_toneP1;
 uniform float m_luminance;
 uniform vec3 m_coefsDst;
@@ -146,6 +150,11 @@ void main()
   rgb.rgb = pow(max(vec3(0), rgb.rgb), vec3(m_gammaSrc));
   rgb.rgb = max(vec3(0), m_primMat * rgb.rgb);
   rgb.rgb = pow(rgb.rgb, vec3(m_gammaDstInv));
+#if defined(KODI_RANGE_AFTER_CONVERSION)
+  // Hades: the conversion alone (no tone mapping) is made on the signal in full range, and the
+  // limited range of the output, where it is, is applied after it
+  rgb.rgb = rgb.rgb * m_rangeAfter.x + m_rangeAfter.y;
+#endif
 
 #if defined(KODI_TONE_MAPPING_REINHARD)
   float luma = dot(rgb.rgb, m_coefsDst);
