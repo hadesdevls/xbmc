@@ -264,6 +264,9 @@ protected:
   void SetVideoResolutionInternal(RESOLUTION res, bool forceUpdate, bool stereoChange = false);
   void ApplyVideoResolution(RESOLUTION res);
   void UpdateInternalStateWithResolution(RESOLUTION res);
+  //! Hades: what follows the switch of the window system to a resolution, or its keeping the output
+  //! as it is for one (CWinSystemBase::SetResolutionInPlace()): everyone who relies on the sizes
+  void ResolutionSwitched(const RESOLUTION_INFO& info);
   //! \param output what is on the screen (GetResInfo()) rather than what the list says
   const RESOLUTION_INFO ResInfo(RESOLUTION res, bool output) const;
 

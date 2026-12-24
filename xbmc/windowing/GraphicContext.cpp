@@ -510,6 +510,17 @@ void CGraphicContext::SetVideoResolutionInternal(RESOLUTION res,
   UpdateInternalStateWithResolution(res);
   RESOLUTION_INFO info_org  = CDisplaySettings::GetInstance().GetResolutionInfo(res);
   GetStereoOutputInfo(res, info_org);
+  // Hades: another resolution whose output is the one on the screen (the mode of the menus,
+  // RES_DESKTOP, and its own entry in the list, which the window of video calibration steps to):
+  // Kodi's own state is set for it as for any change, and the output is left as it is, with no one
+  // told of a loss of the display that does not happen (CWinSystemBase::SetResolutionInPlace()).
+  // Not for a change that is forced, which asks for the mode to be set again.
+  if (!forceUpdate && res != lastRes && IsValidResolution(lastRes) && lastRes >= RES_DESKTOP &&
+      res >= RES_DESKTOP && CServiceBroker::GetWinSystem()->SetResolutionInPlace(info_org))
+  {
+    ResolutionSwitched(info_org);
+    return;
+  }
 
   bool switched = false;
   // Hades: a change of the way the eyes are drawn that leaves the output as it is (the eyes go out
@@ -535,17 +546,7 @@ void CGraphicContext::SetVideoResolutionInternal(RESOLUTION res,
 
   if (switched)
   {
-    m_scissors.SetRect(0, 0, (float)m_iScreenWidth, (float)m_iScreenHeight);
-
-    // make sure all stereo stuff are correctly setup
-    SetStereoView(RenderStereoView::OFF);
-
-    // update anyone that relies on sizing information
-    CServiceBroker::GetInputManager().SetMouseResolution(info_org.iWidth, info_org.iHeight, 1, 1);
-
-    CGUIComponent *gui = CServiceBroker::GetGUI();
-    if (gui)
-      gui->GetWindowManager().SendMessage(GUI_MSG_NOTIFY_ALL, 0, 0, GUI_MSG_WINDOW_RESIZE);
+    ResolutionSwitched(info_org);
   }
   else
   {
@@ -569,6 +570,21 @@ void CGraphicContext::SetVideoResolutionInternal(RESOLUTION res,
       m_Resolution = RES_DESKTOP;
     }
   }
+}
+
+void CGraphicContext::ResolutionSwitched(const RESOLUTION_INFO& info)
+{
+  m_scissors.SetRect(0, 0, (float)m_iScreenWidth, (float)m_iScreenHeight);
+
+  // make sure all stereo stuff are correctly setup
+  SetStereoView(RenderStereoView::OFF);
+
+  // update anyone that relies on sizing information
+  CServiceBroker::GetInputManager().SetMouseResolution(info.iWidth, info.iHeight, 1, 1);
+
+  CGUIComponent* gui = CServiceBroker::GetGUI();
+  if (gui)
+    gui->GetWindowManager().SendMessage(GUI_MSG_NOTIFY_ALL, 0, 0, GUI_MSG_WINDOW_RESIZE);
 }
 
 void CGraphicContext::ApplyVideoResolution(RESOLUTION res)
