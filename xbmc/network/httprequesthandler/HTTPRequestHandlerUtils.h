@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "network/WebOrigin.h"
 #include "network/httprequesthandler/IHTTPRequestHandler.h"
 
 #include <stdint.h>
@@ -19,6 +20,9 @@ public:
   static std::string GetRequestHeaderValue(struct MHD_Connection *connection, enum MHD_ValueKind kind, const std::string &key);
   static int GetRequestHeaderValues(struct MHD_Connection *connection, enum MHD_ValueKind kind, std::map<std::string, std::string> &headerValues);
   static int GetRequestHeaderValues(struct MHD_Connection *connection, enum MHD_ValueKind kind, std::multimap<std::string, std::string> &headerValues);
+
+  //! Hades: what a request says of who sends it (WebOrigin.h)
+  static KODI::NETWORK::ORIGIN::Asks GetWhoAsks(struct MHD_Connection* connection);
 
   static bool GetRequestedRanges(struct MHD_Connection *connection, uint64_t totalLength, CHttpRanges &ranges);
 

@@ -52,6 +52,20 @@ int HTTPRequestHandlerUtils::GetRequestHeaderValues(struct MHD_Connection *conne
   return MHD_get_connection_values(connection, kind, FillArgumentMultiMap, &headerValues);
 }
 
+KODI::NETWORK::ORIGIN::Asks HTTPRequestHandlerUtils::GetWhoAsks(struct MHD_Connection* connection)
+{
+  const auto said = [connection](const char* name) { return GetRequestHeaderValue(connection, MHD_HEADER_KIND, name); };
+  KODI::NETWORK::ORIGIN::Asks asks;
+  if (std::string origin = said("Origin"); !origin.empty())
+    asks.origin = std::move(origin);
+  asks.host = said("Host");
+  asks.forwarded = said("X-Forwarded-Host");
+  // (every browser says the language: a page can change it, and what the browser calls itself, but not leave it out)
+  asks.browser = MHD_lookup_connection_value(connection, MHD_HEADER_KIND, "Accept-Language") ||
+                 said("User-Agent").starts_with("Mozilla/");
+  return asks;
+}
+
 bool HTTPRequestHandlerUtils::GetRequestedRanges(struct MHD_Connection *connection, uint64_t totalLength, CHttpRanges &ranges)
 {
   ranges.Clear();

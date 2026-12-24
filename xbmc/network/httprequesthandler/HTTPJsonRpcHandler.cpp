@@ -12,13 +12,65 @@
 #include "URL.h"
 #include "interfaces/json-rpc/JSONRPC.h"
 #include "interfaces/json-rpc/JSONServiceDescription.h"
+#include "network/WebOrigin.h"
 #include "network/httprequesthandler/HTTPRequestHandlerUtils.h"
 #include "utils/FileUtils.h"
+#include "utils/JSONVariantParser.h"
 #include "utils/JSONVariantWriter.h"
+#include "utils/StringUtils.h"
 #include "utils/Variant.h"
 #include "utils/log.h"
 
+#include <algorithm>
+#include <string_view>
+
 #define MAX_HTTP_POST_SIZE 65536
+
+namespace
+{
+/*!
+ * \brief Hades: whether these calls do nothing but read.
+ *
+ * Two of those that Kodi has as reading do more: the add-ons listen to what JSONRPC.NotifyAll() says, and listing the
+ * folder of an add-on runs it.
+ */
+bool OnlyReads(const CVariant& request)
+{
+  if (request.isArray())
+    return std::all_of(request.begin_array(), request.end_array(), OnlyReads);
+  if (!request.isObject())
+    return true;
+  const std::string method = StringUtils::ToLower(request["method"].asString());
+  if (method == "jsonrpc.notifyall")
+    return false;
+  if (!method.starts_with("files."))
+    return true;
+  const auto reads = [](const CVariant& value)
+  {
+    constexpr std::string_view READ[] = {"", "library", "musicdb", "nfs", "smb", "sources", "special", "upnp", "videodb", "virtualpath"};
+    return !value.isString() || std::ranges::find(READ, StringUtils::ToLower(CURL(value.asString()).GetProtocol())) != std::end(READ);
+  };
+  const CVariant& params = request["params"];
+  if (params.isArray())
+    return std::all_of(params.begin_array(), params.end_array(), reads);
+  return !params.isObject() || std::all_of(params.begin_map(), params.end_map(), [&reads](const auto& one) { return reads(one.second); });
+}
+
+/*!
+ * \brief Hades: whether a page that may asked for this. For what a page can ask for as if it were one of its pictures or
+ *        scripts: a browser says no Origin then, only maybe the page that it is for.
+ */
+bool MayGet(struct MHD_Connection* connection)
+{
+  KODI::NETWORK::ORIGIN::Asks asks = HTTPRequestHandlerUtils::GetWhoAsks(connection);
+  if (!asks.browser || asks.origin)
+    return true; // (looked at by the server)
+  const std::string page = HTTPRequestHandlerUtils::GetRequestHeaderValue(connection, MHD_HEADER_KIND, MHD_HTTP_HEADER_REFERER);
+  asks.origin = page.empty() ? "null" : KODI::NETWORK::ORIGIN::OriginOf(page);
+  asks.password = true; // (or the server asks for none, and has looked at the name)
+  return KODI::NETWORK::MayAsk(asks);
+}
+} // namespace
 
 bool CHTTPJsonRpcHandler::CanHandleRequest(const HTTPRequest &request) const
 {
@@ -68,6 +120,19 @@ MHD_RESULT CHTTPJsonRpcHandler::HandleRequest()
     argument = arguments.find("callback");
     if (argument != arguments.end() && !argument->second.empty())
       jsonpCallback = argument->second;
+  }
+
+  // Hades: in a script a page of another site could read it, and what does something is not asked for with an address
+  if (m_request.method != POST && isRequest)
+  {
+    CVariant request;
+    if ((!jsonpCallback.empty() || (CJSONVariantParser::Parse(m_requestData, request) && !OnlyReads(request))) &&
+        !MayGet(m_request.connection))
+    {
+      m_response.type = HTTPError;
+      m_response.status = MHD_HTTP_FORBIDDEN;
+      return MHD_YES;
+    }
   }
 
   if (isRequest)

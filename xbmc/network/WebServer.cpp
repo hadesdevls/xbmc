@@ -13,6 +13,7 @@
 #include "XBDateTime.h"
 #include "filesystem/File.h"
 #include "messaging/ApplicationMessenger.h"
+#include "network/WebOrigin.h"
 #include "network/httprequesthandler/HTTPRequestHandlerUtils.h"
 #include "network/httprequesthandler/IHTTPRequestHandler.h"
 #include "settings/Settings.h"
@@ -285,6 +286,15 @@ MHD_RESULT CWebServer::HandlePartialRequest(struct MHD_Connection* connection,
   // check if this is the first call to AnswerToConnection for this request
   if (isNewRequest)
   {
+    // Hades: a browser sends the password that it keeps also with what a page of another site asks for
+    KODI::NETWORK::ORIGIN::Asks asks = HTTPRequestHandlerUtils::GetWhoAsks(connection);
+    {
+      std::unique_lock lock(m_critSection);
+      asks.password = m_authenticationRequired;
+    }
+    if (!KODI::NETWORK::MayAsk(asks))
+      return SendErrorResponse(request, MHD_HTTP_FORBIDDEN, request.method);
+
     // look for a IHTTPRequestHandler which can take care of the current request
     auto handler = FindRequestHandler(request);
     if (handler != nullptr)
