@@ -10,6 +10,7 @@
 
 #include "threads/CriticalSection.h"
 
+#include <atomic>
 #include <memory>
 #include <stdint.h>
 
@@ -52,6 +53,27 @@ public:
   bool GetClockInfo(int& MissedVblanks, double& ClockSpeed, double& RefreshRate) const;
   void SetVsyncAdjust(double adjustment);
   double GetVsyncAdjust();
+  /*!
+   * rief Hades: how far ahead of this clock with its vsync adjustment the sound plays, as the
+   *        audio engine last measured it (CAudioSinkAE), in DVD time; known: false while there is
+   *        no such measurement (no sound, a stream that starts, flushed or paused)
+   *
+   * Without resampling the engine leaves the sound where it started for as long as it is within
+   * the limit of the player (CVideoPlayerAudio::OutputPacket(), 50 ms): what is seen against what
+   * is heard is then the picture against this clock with this error in it.
+   */
+  void SetAudioSyncError(double error, bool known)
+  {
+    m_audioSyncError.store(error, std::memory_order_relaxed);
+    m_audioSyncKnown.store(known, std::memory_order_release);
+  }
+  bool GetAudioSyncError(double& error) const
+  {
+    if (!m_audioSyncKnown.load(std::memory_order_acquire))
+      return false;
+    error = m_audioSyncError.load(std::memory_order_relaxed);
+    return true;
+  }
 
   void Pause(bool pause);
   bool IsPaused() const;
@@ -84,4 +106,7 @@ protected:
 
   double m_maxspeedadjust;
   CCriticalSection m_speedsection;
+
+  std::atomic<double> m_audioSyncError{0.0}; //!< Hades: see SetAudioSyncError()
+  std::atomic<bool> m_audioSyncKnown{false};
 };

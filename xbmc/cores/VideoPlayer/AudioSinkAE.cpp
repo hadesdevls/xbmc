@@ -26,6 +26,14 @@ extern "C"
 
 using namespace std::chrono_literals;
 
+namespace
+{
+// Hades: the audio engine scales the error of TrueHD passed through by this before it averages and
+// tells it (CActiveAE::RunStages(): "underestimate error for TrueHD passthrough"); the clock is told
+// the error itself
+constexpr double TRUEHD_ERROR_SCALE = 0.45;
+} // namespace
+
 CAudioSinkAE::CAudioSinkAE(CDVDClock *clock) : m_pClock(clock)
 {
   m_bPassthrough = false;
@@ -91,6 +99,7 @@ void CAudioSinkAE::Destroy(bool finish)
   m_bPassthrough = false;
   m_bPaused = true;
   m_playingPts = DVD_NOPTS_VALUE;
+  TellSyncError(false); // (Hades)
 }
 
 unsigned int CAudioSinkAE::AddPackets(const DVDAudioFrame &audioframe)
@@ -111,12 +120,18 @@ unsigned int CAudioSinkAE::AddPackets(const DVDAudioFrame &audioframe)
       m_syncErrorTime = info.errortime;
       m_syncError = info.error / 1000 * DVD_TIME_BASE;
       m_resampleRatio = info.rr;
+      // Hades: where the sound is against the clock, in its own unit, for the A/V line
+      m_heardError = m_bPassthrough && m_dataType == CAEStreamInfo::STREAM_TYPE_TRUEHD
+                         ? m_syncError / TRUEHD_ERROR_SCALE
+                         : m_syncError;
+      TellSyncError(true);
     }
   }
   else
   {
     m_syncErrorTime = 0;
     m_syncError = 0.0;
+    TellSyncError(false); // (Hades)
   }
 
   // Use wall-clock deadline independent of playback speed (fixes dimensional error
@@ -204,6 +219,7 @@ void CAudioSinkAE::Pause()
   if (m_pAudioStream)
     m_pAudioStream->Pause();
   m_bPaused = true; // (Hades)
+  TellSyncError(false); // (Hades)
   CLog::Log(LOGDEBUG,"CDVDAudio::Pause - pausing audio stream");
   m_playingPts = DVD_NOPTS_VALUE;
 }
@@ -241,6 +257,7 @@ void CAudioSinkAE::Flush()
   m_playingPts = DVD_NOPTS_VALUE;
   m_syncError = 0.0;
   m_syncErrorTime = 0;
+  TellSyncError(false); // (Hades)
 }
 
 void CAudioSinkAE::AbortAddPackets()
@@ -322,6 +339,16 @@ double CAudioSinkAE::GetSyncError()
 void CAudioSinkAE::SetSyncErrorCorrection(double correction)
 {
   m_syncError += correction;
+  // Hades: the clock moved by that much (CDVDClock::ErrorAdjust()), in the unit of the sound
+  m_heardError += correction;
+  if (m_syncErrorTime)
+    TellSyncError(true);
+}
+
+void CAudioSinkAE::TellSyncError(bool known)
+{
+  if (m_pClock)
+    m_pClock->SetAudioSyncError(known ? m_heardError : 0.0, known);
 }
 
 double CAudioSinkAE::GetResampleRatio()
