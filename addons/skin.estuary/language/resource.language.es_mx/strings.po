@@ -1218,3 +1218,9 @@ msgstr "No se ve ninguna tele ni monitor en {0}. Kodi está en la pantalla de es
 msgctxt "#31709"
 msgid "A display was connected to {0}. To show itself there, Kodi has to restart."
 msgstr "Se ha conectado una pantalla en {0}. Para mostrarse en ella, Kodi tiene que reiniciarse."
+
+#: addons/skin.estuary/xml/Variables.xml
+#. Reason on the Dolby Vision page of the player information: a view setting keeps the picture on the ordinary output
+msgctxt "#31710"
+msgid "the view settings (zoom, stretch or shift)"
+msgstr "los ajustes de vista (zoom, estirar o mover)"

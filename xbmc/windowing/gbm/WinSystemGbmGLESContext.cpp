@@ -1238,9 +1238,14 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   // Hades: reconstructed and sent as HDR10, when a picture was drawn that way in the last second
   const bool converted = !native && m_dvConvertBridge &&
                          now - m_dvConvertShown < std::chrono::seconds(1);
+  // Hades: nothing of the output stands in the way and the picture asks for native output: it
+  // is a view setting that keeps it on the ordinary one
+  std::string reason = native ? "" : NativeDVOutputReason();
+  if (!native && reason.empty() && m_dvViewKeepsOrdinary)
+    reason = "view";
   std::map<std::string, std::string> info{
       {"hades.dv.state", native ? "native" : converted ? "hdr10" : ""},
-      {"hades.dv.reason", native ? "" : NativeDVOutputReason()},
+      {"hades.dv.reason", reason},
       {"hades.dv.display", DisplayDolbyVisionSupport()},
       {"hades.dv.layers", ""}, {"hades.dv.cm", ""}, {"hades.dv.l1", ""}, {"hades.dv.l2", ""},
       {"hades.dv.l5", ""}, {"hades.dv.l6", ""}, {"hades.dv.mode", ""}, {"hades.dv.shown", ""},

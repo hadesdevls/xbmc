@@ -12,6 +12,7 @@
 #include "cores/VideoPlayer/DVDCodecs/DVDCodecUtils.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/VAAPI.h"
 #include "settings/AdvancedSettings.h"
+#include "settings/DisplaySettings.h"
 #include "settings/Settings.h"
 #include "utils/EGLFence.h"
 #include "utils/GLUtils.h"
@@ -319,6 +320,18 @@ void CRendererVAAPIGLES::ManageRenderArea()
   CLinuxRendererGLES::ManageRenderArea();
   dvbridge_geometry geometry{};
   m_dvGeometryUsable = DVGeometry(geometry);
+  // Hades: for the player information, when it is a view setting of the user (zoom, stretch,
+  // shift) that keeps a picture that asks for native Dolby Vision output on the ordinary
+  // output. Not when the geometry is not usable with the view as it comes (a stream whose
+  // pixels are not square), and not for a rotation, which may be the stream's own.
+  if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+          CServiceBroker::GetWinSystem()))
+  {
+    const CDisplaySettings& view = CDisplaySettings::GetInstance();
+    const bool changed = view.GetZoomAmount() != 1.0f || view.GetVerticalShift() != 0.0f ||
+                         view.GetPixelRatio() != 1.0f || view.IsNonLinearStretched();
+    window->SetDVBridgeViewKeepsOrdinary(m_dvAsked && !m_dvGeometryUsable && changed);
+  }
 }
 
 bool CRendererVAAPIGLES::RenderDVBridge(int idx)
