@@ -32,6 +32,12 @@
 // next start of Kodi lets it go if a crash left it, on the thread of the hold as every call to
 // NVML. With the setting off, nothing of this runs but that check of the marker.
 //
+// The same serves for another thing (3.0.1): a floor for the memory clock while a video plays. A film leaves such a card
+// almost at rest, with its memory at 405 MHz, and anything that gives it more to do for a moment (a window over the film,
+// the video analyser, the film again after a pause) makes the driver raise that clock half a second later, which can hold
+// a frame up for longer than a picture of the film lasts. With a floor that is above the clocks of rest, the clock is
+// there before the first picture and does not move for such things. Nothing is limited: the driver goes higher as ever.
+//
 // Nothing of Kodi is included: the policy and the sysfs lookups are tested on the host
 // (TestGpuClockHold.cpp).
 
@@ -43,6 +49,7 @@
 #include <fstream>
 #include <functional>
 #include <limits.h>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -279,6 +286,49 @@ inline std::string Reason(int status)
 }
 } // namespace NVML
 
+//! What is held of a card: its clocks at the highest, or its memory clock no lower than FloorClock()
+enum class Kind
+{
+  FULL,
+  FLOOR
+};
+
+//! The memory clocks under this one, in MHz, are those of a card at rest (405 and 810 in all that have locked clocks)
+constexpr unsigned int REST_MHZ = 2000;
+
+//! The lowest of these memory clocks that is not one of rest; none where there is nothing between rest and that
+inline std::optional<unsigned int> FloorClock(const std::vector<unsigned int>& clocks)
+{
+  std::optional<unsigned int> floor;
+  for (const unsigned int clock : clocks)
+    if (clock >= REST_MHZ && (!floor || clock < *floor))
+      floor = clock;
+  return floor;
+}
+
+//! The PCI address of the NVIDIA card that a DRM node is of ("/dev/dri/cardN", by its number), if the driver runs it
+inline std::optional<std::string> NvidiaGpuOfNode(const std::string& root,
+                                                  unsigned int major,
+                                                  unsigned int minor)
+{
+  const std::string dir = DETAIL::RealPath(root + "/sys/dev/char/" + std::to_string(major) + ":" +
+                                           std::to_string(minor) + "/device");
+  if (dir.empty() || !DETAIL::IsNvidiaFunction(dir, "0x03") ||
+      DETAIL::LinkBase(dir + "/driver") != "nvidia")
+    return std::nullopt;
+  return DETAIL::Base(dir);
+}
+
+//! The memory clock of a card has one lock in its driver, and two may ask for it: the sound (FULL) and the video (FLOOR)
+struct MemoryHeld
+{
+  bool full{false};
+  unsigned int floor{0}; //!< with most: the range of a video; 0: none
+  unsigned int most{0};
+};
+inline std::mutex memoryHeldLock;
+inline std::map<std::string, MemoryHeld> memoryHeld; //!< by the PCI address of the card
+
 /*!
  * \brief The clocks of one NVIDIA card through NVML. Every call that talks to the driver is here,
  * and only from Lock() and Unlock().
@@ -288,8 +338,12 @@ class CNvmlClocks : public IClocks
 public:
   //! \param pci the PCI address of the display function ("0000:01:00.0")
   //! \param marker the file in /run that says a lock was made ("" for none)
-  CNvmlClocks(std::string pci, std::string marker, std::string library = "libnvidia-ml.so.1")
-    : m_pci(std::move(pci)),
+  CNvmlClocks(std::string pci,
+              std::string marker,
+              Kind kind = Kind::FULL,
+              std::string library = "libnvidia-ml.so.1")
+    : m_kind(kind),
+      m_pci(std::move(pci)),
       m_marker(std::move(marker)),
       m_library(std::move(library))
   {
@@ -297,6 +351,8 @@ public:
 
   Outcome Lock() override
   {
+    if (m_kind == Kind::FLOOR)
+      return LockFloor();
     std::string why;
     if (!Open(why))
       return {false, "the graphics card " + m_pci + " was not kept at full speed: " + why};
@@ -313,9 +369,11 @@ public:
     if (m_setMemory && !memories.empty())
     {
       memoryClock = *std::max_element(memories.begin(), memories.end());
+      std::lock_guard<std::mutex> lock(memoryHeldLock);
       const int status = m_setMemory(m_device, memoryClock, memoryClock);
       if (status == NVML::SUCCESS)
       {
+        memoryHeld[m_pci].full = true;
         memory = "locked at " + std::to_string(memoryClock) + " MHz";
         m_memoryLocked = true;
         any = true;
@@ -375,12 +433,13 @@ public:
       std::string why;
       if (!Open(why)) // a lock that a crash left (RecoverStale)
         return {false, "the clocks of the graphics card " + m_pci + " could not be let go: " + why};
-      m_graphicsLocked = m_memoryLocked = true;
+      m_graphicsLocked = m_kind == Kind::FULL;
+      m_memoryLocked = true;
     }
     if (m_graphicsLocked && m_resetGraphics)
       graphics = Reset(m_resetGraphics(m_device));
     if (m_memoryLocked && m_resetMemory)
-      memory = Reset(m_resetMemory(m_device));
+      memory = LetMemoryGo();
     m_graphicsLocked = m_memoryLocked = false;
     if (!m_marker.empty())
       std::remove(m_marker.c_str());
@@ -391,6 +450,61 @@ public:
 
 private:
   static constexpr int ERROR_MISSING = -1;
+
+  Outcome LockFloor()
+  {
+    const std::string left = "the memory clock of the graphics card " + m_pci + " is left to its driver: ";
+    std::string why;
+    if (!Open(why))
+      return {false, left + why};
+    const std::vector<unsigned int> clocks = List(
+        [this](unsigned int* count, unsigned int* list)
+        { return m_supportedMemory ? m_supportedMemory(m_device, count, list) : ERROR_MISSING; });
+    const auto floor = FloorClock(clocks);
+    if (!floor)
+    {
+      Close();
+      return {false, left + "it lists none above those of rest"};
+    }
+    const unsigned int most = *std::max_element(clocks.begin(), clocks.end());
+    std::lock_guard<std::mutex> lock(memoryHeldLock);
+    MemoryHeld& held = memoryHeld[m_pci];
+    // (held at the highest for the sound: the range of the video takes over when that ends)
+    if (const int status = held.full ? NVML::SUCCESS : m_setMemory(m_device, *floor, most);
+        status != NVML::SUCCESS)
+    {
+      Close();
+      return {false, left + NVML::Reason(status)};
+    }
+    held.floor = *floor;
+    held.most = most;
+    m_memoryLocked = true;
+    if (!m_marker.empty())
+      std::ofstream(m_marker) << m_pci << '\n';
+    return {true, "the memory clock of the graphics card " + m_pci + " stays from " +
+                      std::to_string(*floor) + " to " + std::to_string(most) +
+                      " MHz while a video plays"};
+  }
+
+  //! The memory clock let go by one of the two that may hold it, and left to the other where it does
+  std::string LetMemoryGo()
+  {
+    std::lock_guard<std::mutex> lock(memoryHeldLock);
+    MemoryHeld& held = memoryHeld[m_pci];
+    if (m_kind == Kind::FLOOR)
+    {
+      held.floor = 0;
+      if (held.full)
+        return "still held for the sound";
+    }
+    else
+    {
+      held.full = false;
+      if (held.floor && m_setMemory(m_device, held.floor, held.most) == NVML::SUCCESS)
+        return "from " + std::to_string(held.floor) + " MHz while the video plays";
+    }
+    return Reset(m_resetMemory(m_device));
+  }
 
   static std::string Reset(int status)
   {
@@ -469,6 +583,7 @@ private:
     m_device = nullptr;
   }
 
+  Kind m_kind;
   std::string m_pci;
   std::string m_marker;
   std::string m_library;

@@ -114,6 +114,11 @@ class CGuiCompositeShaderGLES;
 
 class CVaapiProxy;
 
+namespace AE::GPUHOLD
+{
+class CAsyncHold;
+}
+
 namespace KODI
 {
 namespace UTILS::PLAYERINFO
@@ -1283,6 +1288,11 @@ private:
   //! Hades: amdgpu's power profile while the Dolby Vision bridge draws, and its clock for the log
   //! (GPUPOWER::CGPUPowerProfile: made with the window system, for the GPU that Kodi draws with)
   std::unique_ptr<GPUPOWER::CGPUPowerProfile> m_gpuPower;
+  //! Hades: the memory clock of an NVIDIA card kept above those of rest while a video plays (GpuClockHold.h)
+  void HoldGpuClock(bool video);
+  std::unique_ptr<AE::GPUHOLD::CAsyncHold> m_gpuClock;
+  bool m_gpuClockHeld{false};
+  std::string m_gpuClockCard; //!< its PCI address; empty: Kodi does not draw with one
   unsigned int m_gpuPowerSerial{0}; //!< the last converted picture told to it as drawn
 #ifdef HAVE_DVBRIDGE
   //! Hades: how the pictures of the video keep up, second by second (VideoPictureChosen())

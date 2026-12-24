@@ -186,6 +186,7 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! Hades: amdgpu's performance level "high" while the bridge draws, where the driver has no
     //! power profiles (video/dvgpuforcehigh; more power used). Off by default
     bool m_videoDVGpuForceHigh;
+    bool m_videoGpuClockFloor; //!< Hades: of an NVIDIA card, while a video plays (GpuClockHold.h)
     bool m_videoDVGuiCacheCheck;
     //! Hades: the GUI over a picture of native Dolby Vision in YCbCr, in a frame presented a frame
     //! ahead, composited by the packer of the transport from the GUI texture, without the 3840x2160

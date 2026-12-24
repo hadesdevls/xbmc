@@ -178,6 +178,35 @@ public:
 };
 } // namespace
 
+TEST(TestGpuClockHold, TheFloorIsAboveTheClocksOfRest)
+{
+  EXPECT_EQ(5001U, FloorClock({11501, 10501, 5001, 810, 405}));
+  EXPECT_EQ(5001U, FloorClock({405, 810, 5001, 11501}));
+  EXPECT_EQ(7001U, FloorClock({7001, 810, 405}));
+  EXPECT_FALSE(FloorClock({810, 405}));
+  EXPECT_FALSE(FloorClock({}));
+}
+
+TEST(TestGpuClockHold, TheCardOfADrmNode)
+{
+  CTree tree;
+  tree.Laptop();
+  tree.Dir("/sys/dev/char");
+  tree.Dir("/sys/class/drm/card0");
+  tree.Link("../../../devices/pci0000:00/0000:00:01.0/0000:01:00.0", "/sys/class/drm/card0/device");
+  tree.Link("../../class/drm/card0", "/sys/dev/char/226:0");
+  EXPECT_EQ("0000:01:00.0", NvidiaGpuOfNode(tree.root, 226, 0));
+  EXPECT_FALSE(NvidiaGpuOfNode(tree.root, 226, 1));
+
+  CTree other;
+  other.Laptop("0x1002", "amdgpu");
+  other.Dir("/sys/dev/char");
+  other.Dir("/sys/class/drm/card0");
+  other.Link("../../../devices/pci0000:00/0000:00:01.0/0000:01:00.0", "/sys/class/drm/card0/device");
+  other.Link("../../class/drm/card0", "/sys/dev/char/226:0");
+  EXPECT_FALSE(NvidiaGpuOfNode(other.root, 226, 0));
+}
+
 TEST(TestGpuClockHold, OnlyAllFourAsk)
 {
   Request all{true, true, true, true};

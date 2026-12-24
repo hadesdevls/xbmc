@@ -29,6 +29,7 @@
 #include "cores/AudioEngine/Interfaces/AE.h"
 #include "cores/AudioEngine/Utils/AEAudioFormat.h"
 #include "cores/AudioEngine/Utils/AEChannelInfo.h"
+#include "cores/AudioEngine/Utils/GpuClockHold.h"
 #include "cores/AudioEngine/Utils/AEUtil.h"
 #include "cores/DataCacheCore.h"
 #include "cores/IPlayer.h"
@@ -362,6 +363,7 @@ float GuiToneGamma()
 // Hades: how long the flip of the frame before is waited for on the ordinary path. It comes with
 // the next refresh once the GPU has finished that frame, in tens of milliseconds; one that has
 // not come by then does not come (FlipStalled()).
+constexpr const char* GPU_FLOOR_MARKER = "/run/hades-gpu-clock-floor"; //!< GpuClockHold.h
 constexpr std::chrono::milliseconds FLIP_STALL_WAIT{2000};
 // (Hades: stalls that are one failure, and when the output is turned off and on again for them:
 // CFlipStallRecovery)
@@ -505,6 +507,17 @@ bool CWinSystemGbmGLESContext::InitWindowSystem()
       CLog::Log(warning ? LOGWARNING : LOGINFO, "{}", line);
     };
     m_gpuPower = std::make_unique<GPUPOWER::CGPUPowerProfile>(std::move(config), node.st_rdev);
+    // Hades: (and what an earlier Kodi left held of an NVIDIA card is let go now)
+    if (const auto card = AE::GPUHOLD::NvidiaGpuOfNode("", major(node.st_rdev), minor(node.st_rdev)))
+    {
+      m_gpuClockCard = *card;
+      m_gpuClock = std::make_unique<AE::GPUHOLD::CAsyncHold>(
+          [](const std::string& pci) -> std::unique_ptr<AE::GPUHOLD::IClocks>
+          { return std::make_unique<AE::GPUHOLD::CNvmlClocks>(pci, GPU_FLOOR_MARKER, AE::GPUHOLD::Kind::FLOOR); },
+          [](const std::string& said) { CLog::Log(LOGINFO, "GPU clock hold: {}", said); });
+      if (AE::GPUHOLD::StaleLockMarked(GPU_FLOOR_MARKER))
+        m_gpuClock->Recover(GPU_FLOOR_MARKER);
+    }
   }
 
   return true;
@@ -10881,8 +10894,20 @@ void CWinSystemGbmGLESContext::DVLearnBegin()
   m_dvStep.Begin(!m_dvEngine.StepKept());
 }
 
+void CWinSystemGbmGLESContext::HoldGpuClock(bool video)
+{
+  if (!m_gpuClock)
+    return;
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const bool wanted = video && component && component->GetAdvancedSettings()->m_videoGpuClockFloor;
+  if (wanted || m_gpuClockHeld)
+    m_gpuClock->Set(m_gpuClockCard, wanted);
+  m_gpuClockHeld = wanted;
+}
+
 bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
 {
+  HoldGpuClock(picture != nullptr);
   SdrMenusEnd();
   CLog::Log(LOGDEBUG, "DVBridge: output transition picture={} dv_requested={} state_captured={}",
             picture != nullptr, DVBridgeRequested(picture), m_outputHandover.HoldsOutput());

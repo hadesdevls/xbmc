@@ -270,6 +270,7 @@ void CAdvancedSettings::Initialize()
   m_videoDVReuse = true;
   m_videoDVGpuProfile = true;
   m_videoDVGpuForceHigh = false;
+  m_videoGpuClockFloor = true;
   m_videoDVGuiCacheCheck = false;
   m_videoDVGuiInPlace = true;
   m_videoDVGuiReuse = true;
@@ -827,6 +828,7 @@ void CAdvancedSettings::ParseSettingsFile(const std::string &file)
     XMLUtils::GetBoolean(pElement, "dvreuse", m_videoDVReuse);
     XMLUtils::GetBoolean(pElement, "dvgpuprofile", m_videoDVGpuProfile);
     XMLUtils::GetBoolean(pElement, "dvgpuforcehigh", m_videoDVGpuForceHigh);
+    XMLUtils::GetBoolean(pElement, "gpuclockfloor", m_videoGpuClockFloor);
     XMLUtils::GetBoolean(pElement, "dvguicachecheck", m_videoDVGuiCacheCheck);
     XMLUtils::GetBoolean(pElement, "dvguiinplace", m_videoDVGuiInPlace);
     XMLUtils::GetBoolean(pElement, "dvguireuse", m_videoDVGuiReuse);
