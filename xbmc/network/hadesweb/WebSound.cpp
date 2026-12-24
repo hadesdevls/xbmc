@@ -223,11 +223,15 @@ void Speak(CAEChannelInfo layout, unsigned int speaker, int serial)
       const double fade = std::min({1.0, now / static_cast<double>(FADE), left / static_cast<double>(FADE)});
       noise[i] = static_cast<float>(std::clamp((b0 + b1 + b2 + white * 0.1848) * 0.06 * fade, -0.5, 0.5));
     }
-    for (unsigned int done = 0; done < BLOCK && g_voice == serial;)
+    for (unsigned int done = 0, waits = 0; done < BLOCK && g_voice == serial;)
     {
       const unsigned int took = stream->AddData(planes.data(), done, BLOCK - done, nullptr);
       done += took;
-      if (!took)
+      waits = took ? 0 : waits + 1;
+      // (an output that went away takes nothing: nobody hears the rest)
+      if (waits > 200)
+        return stream.get_deleter().setFinish(false);
+      if (waits)
         std::this_thread::sleep_for(10ms);
     }
   }
