@@ -638,14 +638,17 @@ void CGUIWindowFileManager::OnStart(CFileItem *pItem, const std::string &player)
   if (PLAYLIST::IsPlayList(*pItem))
   {
     const std::string& strPlayList = pItem->GetPath();
-    std::unique_ptr<PLAYLIST::CPlayList> pPlayList(PLAYLIST::CPlayListFactory::Create(strPlayList));
-    if (nullptr != pPlayList)
+    // (Hades: the interface goes on while a server is asked; Back cancels)
+    std::unique_ptr<PLAYLIST::CPlayList> pPlayList;
+    CFileItem playlistItem{strPlayList, false};
+    const auto loaded{
+        PLAYLIST::CPlayListFactory::CreateAndLoad(playlistItem, strPlayList, pPlayList)};
+    if (loaded == PLAYLIST::CPlayListFactory::LoadResult::CANCELLED)
+      return;
+    if (loaded == PLAYLIST::CPlayListFactory::LoadResult::NOT_LOADED)
     {
-      if (!pPlayList->Load(strPlayList))
-      {
-        HELPERS::ShowOKDialogText(CVariant{6}, CVariant{477});
-        return;
-      }
+      HELPERS::ShowOKDialogText(CVariant{6}, CVariant{477});
+      return;
     }
     g_application.ProcessAndStartPlaylist(strPlayList, *pPlayList, PLAYLIST::Id::TYPE_MUSIC);
     return;

@@ -533,14 +533,17 @@ void CGUIWindowPictures::LoadPlayList(const std::string& strPlayList)
   CLog::Log(LOGDEBUG,
             "CGUIWindowPictures::LoadPlayList()... converting playlist into slideshow: {}",
             strPlayList);
-  std::unique_ptr<PLAYLIST::CPlayList> pPlayList(PLAYLIST::CPlayListFactory::Create(strPlayList));
-  if (nullptr != pPlayList)
+  // (Hades: the interface goes on while a server is asked; Back cancels)
+  std::unique_ptr<PLAYLIST::CPlayList> pPlayList;
+  CFileItem playlistItem{strPlayList, false};
+  const auto loaded{
+      PLAYLIST::CPlayListFactory::CreateAndLoad(playlistItem, strPlayList, pPlayList)};
+  if (loaded == PLAYLIST::CPlayListFactory::LoadResult::CANCELLED)
+    return;
+  if (loaded == PLAYLIST::CPlayListFactory::LoadResult::NOT_LOADED)
   {
-    if (!pPlayList->Load(strPlayList))
-    {
-      HELPERS::ShowOKDialogText(CVariant{6}, CVariant{477});
-      return ; //hmmm unable to load playlist?
-    }
+    HELPERS::ShowOKDialogText(CVariant{6}, CVariant{477});
+    return; //hmmm unable to load playlist?
   }
 
   PLAYLIST::CPlayList playlist = *pPlayList;

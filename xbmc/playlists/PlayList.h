@@ -62,7 +62,9 @@ public:
   void Remove(const std::string& strFileName);
   void Remove(int position);
   bool Swap(int position1, int position2);
-  bool Expand(int position); // expands any playlist at position into this playlist
+  // expands any playlist at position into this playlist (Hades: cancelled, if given, is true when
+  // the user cancelled the wait for the server of that playlist)
+  bool Expand(int position, bool* cancelled = nullptr);
   void Clear();
   int size() const;
   int RemoveDVDItems();
