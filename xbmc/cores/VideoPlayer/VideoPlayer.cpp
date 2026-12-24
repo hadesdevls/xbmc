@@ -5519,7 +5519,7 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
     nativeDV = DVBRIDGE::WantsNativeOutputMode(hint);
     m_renderManager.SetNativeDVStream(nativeDV);
     if (!nativeDV && hint.dovi.dv_profile != 0)
-      DVBRIDGE::DolbyVisionWithoutNativeOutput();
+      DVBRIDGE::DolbyVisionWithoutNativeOutput(hint);
     // Hades: a video played in a window (a video screensaver, a skin's video control) gets no
     // mode of its own: it goes out natively where the mode of the menus carries the transport,
     // and the window system says when it starts and ends. Said, for the logs of a test.

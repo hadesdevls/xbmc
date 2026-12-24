@@ -2010,7 +2010,8 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
     {
       m_dvConvertFailedSerial = serial;
       if (++m_dvConvertFailures == FAILURES)
-        DVBRIDGE::ConversionFailed("its pictures could not be reconstructed");
+        DVBRIDGE::ConversionFailed(DVBRIDGE::RendererFailureReason(
+            m_currentField != FIELD_FULL, "its pictures could not be reconstructed"));
     }
     if (drawn >= 0 || !DVConversionShowsBase(index))
     {
@@ -2041,7 +2042,8 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
     {
       m_plainFailedSerial = serial;
       if (++m_plainFailures == FAILURES)
-        DVBRIDGE::PlainMappingFailed("its pictures could not be mapped");
+        DVBRIDGE::PlainMappingFailed(DVBRIDGE::RendererFailureReason(
+            m_currentField != FIELD_FULL, "its pictures could not be mapped"));
     }
     if (drawn >= 0)
     {
