@@ -7520,11 +7520,12 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::DVLowLatencyTarget(
     mapping.enabled = true;
     const auto now = SettingsNow();
     // Hades: the curve of SMPTE ST 2094-10 Annex B.2 (videoscreen.hadesdvllcurve: 3, the default), the public
-    // description of the display mapping that the metadata is made for; or BT.2390 (1), as before
-    mapping.curve = now && now->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVLLCURVE) &&
-                            now->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVLLCURVE) == 1
-                        ? DVBRIDGE_HDR10_CURVE_BT2390
-                        : DVBRIDGE_HDR10_CURVE_ST2094_10;
+    // description of the display mapping that the metadata is made for; BT.2390 (1), as before; or libplacebo's
+    // spline (0) (dvbridge_ll_curve_of_setting())
+    mapping.curve = dvbridge_ll_curve_of_setting(
+        now && now->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVLLCURVE)
+            ? now->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVLLCURVE)
+            : DVBRIDGE_HDR10_CURVE_SETTING_AUTO);
     mapping.target = DVBRIDGE_HDR10_TARGET_HDR10;
     // the display of its Low-Latency input: its peak (a 12-bit PQ level in a version 2 block, cd/m2
     // in a version 1 one) and its primaries; the white is D65, which the block does not give
