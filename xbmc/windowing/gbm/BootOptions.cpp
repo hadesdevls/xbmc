@@ -46,14 +46,14 @@ namespace
 // in the thread that sets it)
 thread_local bool t_showing = false;
 
-// The strings of these settings and messages are core ones, translated in Estuary from 32970 on
+// The strings of these settings and messages are core ones, translated in Estuary from 52970 on
 // (CGUIUtils::GetHadesString(), CGUIDialogSettingsBase::GetLocalizedString()); those of the sound
 // behind a converter, 42160 and 42161, at 32978 and 32979
 std::string Text(uint32_t core)
 {
-  if (core >= 42160 && core <= 42161)
-    return CGUIUtils::GetHadesString(core, 32978 + (core - 42160));
-  return CGUIUtils::GetHadesString(core, 32970 + (core - 41090));
+  if (core >= 62160 && core <= 62161)
+    return CGUIUtils::GetHadesString(core, 52978 + (core - 62160));
+  return CGUIUtils::GetHadesString(core, 52970 + (core - 61090));
 }
 
 // What the running kernel has: /sys/module/<module>/parameters/<parameter>

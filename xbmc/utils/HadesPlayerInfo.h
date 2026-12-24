@@ -667,11 +667,11 @@ inline std::string MatrixText(int matrix)
  */
 struct ColourWords
 {
-  std::string notGiven{"not given"}; //!< Estuary #31834
-  std::string assumed{"assumed"}; //!< Estuary #32007
-  std::string fullRange{"full range"}; //!< Estuary #32008
-  std::string limitedRange{"limited range"}; //!< Estuary #32009
-  std::string linear{"linear"}; //!< Estuary #32010: the transfer function AVCOL_TRC_LINEAR
+  std::string notGiven{"not given"}; //!< Estuary #51834
+  std::string assumed{"assumed"}; //!< Estuary #52007
+  std::string fullRange{"full range"}; //!< Estuary #52008
+  std::string limitedRange{"limited range"}; //!< Estuary #52009
+  std::string linear{"linear"}; //!< Estuary #52010: the transfer function AVCOL_TRC_LINEAR
 };
 
 /*!
@@ -700,7 +700,7 @@ inline std::string ColourText(int primaries,
 /*!
  * \brief "1000 / 400 nits": the light levels MaxCLL / MaxFALL (of HDR static metadata, CTA-861.3, or of the
  *        level 6 of a Dolby Vision RPU), where 0 is not given: "none" where both are (the skin says "not given",
- *        Estuary #31834), and the word for the one that is ("1000 nits / not given")
+ *        Estuary #51834), and the word for the one that is ("1000 nits / not given")
  * \param notGiven that word in the language of the interface (English by default)
  */
 inline std::string LightLevelsText(unsigned int maxCll,

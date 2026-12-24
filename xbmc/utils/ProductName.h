@@ -50,7 +50,7 @@ inline constexpr std::array<uint32_t, 16> TEXTS_THAT_NAME_THE_PROGRAM{
 //! default skin of this build has as "About this build", and the text of this build that takes
 //! its place in every skin and every language
 inline constexpr uint32_t TEXT_OF_KODIS_MAKERS = 12397;
-inline constexpr uint32_t TEXT_ABOUT_THIS_BUILD = 39959;
+inline constexpr uint32_t TEXT_ABOUT_THIS_BUILD = 59959;
 
 /*!
  * \brief Whether a character of two bytes in UTF-8 (U+0080 to U+07FF) makes a longer word of the

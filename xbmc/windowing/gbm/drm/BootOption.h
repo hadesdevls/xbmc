@@ -47,11 +47,11 @@ struct Option
 };
 
 inline constexpr std::array<Option, 3> OPTIONS{{
-    {"i915.hdmi_hdr_gmp", "videoscreen.hadeshdrgmp", "i915", "hdmi_hdr_gmp", 41090},
-    {"amdgpu.dvbridge_dce", "videoscreen.hadesdvdce", "amdgpu", "dvbridge_dce", 41092},
+    {"i915.hdmi_hdr_gmp", "videoscreen.hadeshdrgmp", "i915", "hdmi_hdr_gmp", 61090},
+    {"amdgpu.dvbridge_dce", "videoscreen.hadesdvdce", "amdgpu", "dvbridge_dce", 61092},
     // (named on a DisplayPort connector only where a DisplayPort to HDMI converter is behind it,
     // linux-9892; xe names xe.pcon_hd_audio, which has no setting: xe is not built into the kernel)
-    {"i915.pcon_hd_audio", "audiooutput.hadespconaudio", "i915", "pcon_hd_audio", 42160},
+    {"i915.pcon_hd_audio", "audiooutput.hadespconaudio", "i915", "pcon_hd_audio", 62160},
 }};
 
 //! The option of a name of the property (or of a setting), none for any other
@@ -189,19 +189,19 @@ inline Outcome OutcomeOf(int exitStatus)
   }
 }
 
-//! The core string of the message of an outcome (41094 to 41097)
+//! The core string of the message of an outcome (61094 to 61097)
 inline uint32_t MessageOf(Outcome outcome)
 {
   switch (outcome)
   {
     case Outcome::DONE:
-      return 41094;
+      return 61094;
     case Outcome::BUSY:
-      return 41097;
+      return 61097;
     case Outcome::NOT_CERTAIN:
-      return 41096;
+      return 61096;
     default:
-      return 41095;
+      return 61095;
   }
 }
 
