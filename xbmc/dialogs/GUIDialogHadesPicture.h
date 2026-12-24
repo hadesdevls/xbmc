@@ -19,7 +19,8 @@ struct IntegerSettingOption;
 /*!
  * \brief Hades (3.0): the picture by hand (windowing/gbm/PictureByHand.h) in a window of sliders over the film, in every
  *        skin (DialogSettings.xml): what corrects the display, for SDR or for HDR, its own colours as a meter gives them,
- *        or what changes the film. Each slider acts as it is moved, and says in its help whether it does and, if not, why.
+ *        what changes the film, or the shape of the screen (windowing/ScreenShape.h). Each slider acts as it is moved, and
+ *        says in its help whether it does and, if not, why.
  *        One button puts all of the window back.
  */
 class CGUIDialogHadesPicture : public CGUIDialogSettingsManualBase
@@ -31,6 +32,7 @@ public:
     DISPLAY_HDR,
     COLOURS,
     FILM,
+    SCREEN,
   };
 
   CGUIDialogHadesPicture();
@@ -45,6 +47,9 @@ public:
   static bool ShowOf(const std::string& setting);
 
   //! The values of the settings that offer more than an XML can say: the curves that the user drew, times and light
+  static void ShapesFiller(const std::shared_ptr<const CSetting>& setting,
+                           std::vector<IntegerSettingOption>& list,
+                           int& current);
   static void CurvesFiller(const std::shared_ptr<const CSetting>& setting,
                            std::vector<IntegerSettingOption>& list,
                            int& current);
@@ -79,6 +84,8 @@ private:
   void InitializeDisplay(const std::shared_ptr<CSettingGroup>& group, bool popup);
   void InitializeColours(const std::shared_ptr<CSettingGroup>& group);
   void InitializeFilm(const std::shared_ptr<CSettingGroup>& group, bool popup);
+  void InitializeScreen(const std::shared_ptr<CSettingGroup>& group, bool popup);
+  void ScreenChanged(const std::shared_ptr<const CSetting>& setting);
   void BackToNormal();
 
   What m_what = What::FILM;

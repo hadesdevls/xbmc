@@ -8060,6 +8060,7 @@ BY_HAND::Facts CWinSystemGbmGLESContext::HandFacts(const LutDecision& file,
   of(Part::CURVE) = {missing || !dvbridge_shape_neutral(&shape), missing, false};
   const Speeds speeds = SceneSpeeds(video);
   of(Part::SPEED).set = speeds.rise > 0.0f || speeds.fall > 0.0f;
+  facts.native = hand.output == Output::DV_TV_LED;
   of(Part::PEAK).set = FilmPeak(video) > 0.0f;
   of(Part::COLOUR).set = hand.colour;
   facts.colourOut = m_handColourOut;
@@ -8120,6 +8121,9 @@ std::array<CWinSystemGbmGLESContext::HandTold, BY_HAND::PARTS> CWinSystemGbmGLES
     facts.failed = facts.failed || m_lutNow.why == Reason::GPU_FAILED;
     why[file] = m_lutNow.detail;
   }
+  // (what changes with no change of the settings of the picture)
+  facts.parts[static_cast<size_t>(Part::SCREEN)].set =
+      CServiceBroker::GetWinSystem()->GetGfxContext().GetScreenShape().Any();
   for (int part = 0; part < PARTS; ++part)
   {
     const State state = StateOf(static_cast<Part>(part), facts);
@@ -14561,7 +14565,9 @@ std::string ActiveAreaZoomText()
 {
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
-  if (!settings || !settings->GetBool(CSettings::SETTING_VIDEOPLAYER_HADESACTIVEAREAZOOM))
+  // (3.0: or the shape of the user's screen: ACTIVEAREA::ForShape())
+  if (!settings || (!settings->GetBool(CSettings::SETTING_VIDEOPLAYER_HADESACTIVEAREAZOOM) &&
+                    !CServiceBroker::GetWinSystem()->GetGfxContext().GetScreenShape().Any()))
     return "";
   const ACTIVEAREA::Shown shown = ACTIVEAREA::GetShown();
   if (!shown.asked)
@@ -14603,6 +14609,10 @@ std::string ActiveAreaZoomText()
       return EstuaryWord(54288, "Not used: the video is 3D or rotated");
     case Why::WAITING:
       return EstuaryWord(54291, "Waiting for the next picture");
+    case Why::NO_BARS:
+      return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(66865);
+    case Why::AS_IT_IS:
+      return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(66864);
     case Why::NO_FIT:
       break;
   }

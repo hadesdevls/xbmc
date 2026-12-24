@@ -24,7 +24,7 @@
  *        and the fine adjustment of each.
  *
  * The settings show those of the display that is connected. For one not seen before, what is made by hand for one display
- * alone (the fine adjustment, its greys, its colours) starts at nothing, and what the user declares of a display (its
+ * alone (the fine adjustment, its greys, its colours, its shape) starts at nothing, and what the user declares of a display (its
  * light, its black...) stays as the settings have it, which is what they did before; from then on it is its own. The first
  * time, with nothing kept, all of it is of the display in use: nothing changes for who has one. Pure logic: a host test
  * runs it (tools/regress of LibreELEC, kodi-host: display_values_test.cpp).
@@ -42,14 +42,20 @@ struct Entry
   bool own;
 };
 
-inline const std::array<Entry, 15>& Entries()
+inline const std::array<Entry, 21>& Entries()
 {
-  static constexpr std::array<Entry, 15> entries{{
+  static constexpr std::array<Entry, 21> entries{{
       {"videoscreen.hadesfinesdr", true},
       {"videoscreen.hadesfinehdr", true},
       {"videoscreen.hadesgreysdr", true},
       {"videoscreen.hadesgreyhdr", true},
       {"videoscreen.hadesdisplaycolours", true},
+      {"videoscreen.hadesscreenshape", true},
+      {"videoscreen.hadesscreenat", true},
+      {"videoscreen.hadesedgetop", true},
+      {"videoscreen.hadesedgebottom", true},
+      {"videoscreen.hadesedgeleft", true},
+      {"videoscreen.hadesedgeright", true},
       {"videoscreen.hadesdvhdr10peak", false},
       {"videoscreen.hadesdvhdr10black", false},
       {"videoscreen.hadesdvhdr10gamut", false},

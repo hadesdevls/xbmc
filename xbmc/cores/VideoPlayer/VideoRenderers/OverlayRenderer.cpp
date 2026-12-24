@@ -763,6 +763,13 @@ void CRenderer::GetRenderState(COverlay* o, SRenderState& state) const
   // Hades: (the window of a disc's commentary is in the plane of the film)
   if (!o->m_isDiscPip)
     state.x += SubtitleDepth(*o);
+  else if (m_bitmapsInView)
+  {
+    // (3.0) ... and whole on the screen where the picture reaches beyond it: its place is one of the coded picture, bars and
+    // all
+    state.x += ACTIVEAREA::KeptInViewOffset(state.x, state.x + state.width, m_rv.x1, m_rv.x2);
+    state.y += ACTIVEAREA::KeptInViewOffset(state.y, state.y + state.height, m_rv.y1, m_rv.y2);
+  }
 }
 
 float CRenderer::SubtitleDepth(const COverlay& o) const

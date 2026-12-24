@@ -1532,6 +1532,49 @@ void CGUIWindowManager::MarkDirty(const CRect& rect)
       window->MarkDirtyRegion();
 }
 
+namespace
+{
+/*!
+ * \brief Hades (3.0): while it lives, what the windows draw is cut to the shape of the user's screen (windowing/ScreenShape.h):
+ *        the panels that a skin makes to go over the edge of the picture would show beyond it. Nothing where there is no shape
+ */
+class CCutToScreenShape
+{
+public:
+  //! \param wanted not for the window of the video, whose picture has its own place
+  explicit CCutToScreenShape(bool wanted)
+  {
+    CGraphicContext& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+    if (!wanted || !gfx.GetScreenShape().Any() || gfx.IsCalibrating())
+      return;
+    const RESOLUTION_INFO info = gfx.GetResInfo();
+    m_before = gfx.GetScissors();
+    CRect cut = m_before;
+    cut.Intersect(CRect(static_cast<float>(info.Overscan.left), static_cast<float>(info.Overscan.top),
+                        static_cast<float>(info.Overscan.right), static_cast<float>(info.Overscan.bottom)));
+    gfx.SetScissors(cut);
+    m_cut = true;
+  }
+  ~CCutToScreenShape()
+  {
+    if (m_cut)
+      CServiceBroker::GetWinSystem()->GetGfxContext().SetScissors(m_before);
+  }
+  CCutToScreenShape(const CCutToScreenShape&) = delete;
+  CCutToScreenShape& operator=(const CCutToScreenShape&) = delete;
+
+private:
+  CRect m_before;
+  bool m_cut = false;
+};
+
+void DrawWindow(CGUIWindow* window)
+{
+  const CCutToScreenShape cut(window->GetID() != WINDOW_FULLSCREEN_VIDEO);
+  window->DoRender();
+}
+} // namespace
+
 void CGUIWindowManager::RenderPass() const
 {
   if (CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_guiFrontToBackRendering)
@@ -1546,7 +1589,7 @@ void CGUIWindowManager::RenderPassSingle() const
   if (pWindow)
   {
     pWindow->ClearBackground();
-    pWindow->DoRender();
+    DrawWindow(pWindow);
   }
 
   // we render the dialogs based on their render order.
@@ -1556,7 +1599,7 @@ void CGUIWindowManager::RenderPassSingle() const
   for (const auto& window : renderList)
   {
     if (window->IsDialogRunning())
-      window->DoRender();
+      DrawWindow(window.get());
   }
 }
 
@@ -1580,23 +1623,23 @@ void CGUIWindowManager::RenderPassDual() const
   for (auto it = renderList.rbegin(); it != renderList.rend(); ++it)
   {
     if ((*it)->IsDialogRunning())
-      (*it)->DoRender();
+      DrawWindow(it->get());
   }
 
   if (pWindow)
-    pWindow->DoRender();
+    DrawWindow(pWindow);
 
   // now we render all elements with transparency back to front
   CServiceBroker::GetWinSystem()->GetGfxContext().SetRenderOrder(RENDER_ORDER_BACK_TO_FRONT);
   if (pWindow)
   {
-    pWindow->DoRender();
+    DrawWindow(pWindow);
   }
 
   for (const auto& window : renderList)
   {
     if (window->IsDialogRunning())
-      window->DoRender();
+      DrawWindow(window.get());
   }
 }
 

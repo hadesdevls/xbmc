@@ -158,7 +158,15 @@ void CRendererDRMPRIME::ManageRenderArea()
   CBaseRenderer::ManageRenderArea();
 
   RESOLUTION_INFO info = CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo();
-  if (info.iScreenWidth != info.iWidth)
+  const bool shape = CServiceBroker::GetWinSystem()->GetGfxContext().GetScreenShape().Any();
+  if (info.iScreenWidth != info.iWidth && shape && info.iWidth > 0 && info.iHeight > 0)
+  {
+    // Hades (3.0): in the shape of the user's screen (windowing/ScreenShape.h), as in the frame of the interface
+    const float x = static_cast<float>(info.iScreenWidth) / static_cast<float>(info.iWidth);
+    const float y = static_cast<float>(info.iScreenHeight) / static_cast<float>(info.iHeight);
+    m_planeDestRect = CRect(m_destRect.x1 * x, m_destRect.y1 * y, m_destRect.x2 * x, m_destRect.y2 * y);
+  }
+  else if (info.iScreenWidth != info.iWidth)
   {
     CalcDestRect(0, 0, info.iScreenWidth, info.iScreenHeight,
                  GetAspectRatio() * CDisplaySettings::GetInstance().GetPixelRatio(),

@@ -513,6 +513,14 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESGREYSDR = "videoscreen.hadesgreysdr";
   static constexpr auto SETTING_VIDEOSCREEN_HADESGREYHDR = "videoscreen.hadesgreyhdr";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDISPLAYCOLOURS = "videoscreen.hadesdisplaycolours";
+  // ... and the shape of the screen that its picture falls on, and what its edges hide (windowing/ScreenShape.h)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESSCREENSHAPE = "videoscreen.hadesscreenshape";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESSCREENAT = "videoscreen.hadesscreenat";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESEDGETOP = "videoscreen.hadesedgetop";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESEDGEBOTTOM = "videoscreen.hadesedgebottom";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESEDGELEFT = "videoscreen.hadesedgeleft";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESEDGERIGHT = "videoscreen.hadesedgeright";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESSCREENADJUST = "videoscreen.hadesscreenadjust"; // (it opens a window)
   // ... and of the film, which a picture profile can give: the shape of the curve, the times of the scenes, the peak of
   // the film, the curve drawn by hand (and the curves that were drawn), and the colour, all of it and by six colours
   static constexpr auto SETTING_VIDEOSCREEN_HADESMAPSTART = "videoscreen.hadesmapstart";

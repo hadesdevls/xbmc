@@ -640,6 +640,7 @@ void CSettings::InitializeOptionFillers()
 #ifdef HAVE_DVBRIDGE
   // Hades (3.0): the picture by hand (windowing/gbm/PictureByHand.h): the curves that the user drew, times and light
   GetSettingsManager()->RegisterSettingOptionsFiller("hadescurves", CGUIDialogHadesPicture::CurvesFiller);
+  GetSettingsManager()->RegisterSettingOptionsFiller("hadesscreenshapes", CGUIDialogHadesPicture::ShapesFiller);
   GetSettingsManager()->RegisterSettingOptionsFiller("hadesscenerises", CGUIDialogHadesPicture::RisesFiller);
   GetSettingsManager()->RegisterSettingOptionsFiller("hadesscenefalls", CGUIDialogHadesPicture::FallsFiller);
   GetSettingsManager()->RegisterSettingOptionsFiller("hadesfilmpeaks", CGUIDialogHadesPicture::PeaksFiller);
@@ -810,7 +811,7 @@ void CSettings::InitializeISettingCallbacks()
        CSettings::SETTING_VIDEOSCREEN_10BITSURFACES, CSettings::SETTING_VIDEOSCREEN_HADESRESET,
        CSettings::SETTING_VIDEOSCREEN_HADESPATTERNS,
        CSettings::SETTING_VIDEOSCREEN_HADESFINESDR, CSettings::SETTING_VIDEOSCREEN_HADESFINEHDR,
-       CSettings::SETTING_VIDEOSCREEN_HADESDISPLAYCOLOURS,
+       CSettings::SETTING_VIDEOSCREEN_HADESDISPLAYCOLOURS, CSettings::SETTING_VIDEOSCREEN_HADESSCREENADJUST,
        CSettings::SETTING_VIDEOSCREEN_HADESDVCONVERTERTEST,
        CSettings::SETTING_VIDEOSCREEN_HADESTRY48HZ,
        CSettings::SETTING_VIDEOSCREEN_HADESDV1080,

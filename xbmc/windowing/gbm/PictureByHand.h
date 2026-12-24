@@ -330,8 +330,9 @@ enum class Part
   SPEED, //!< the times of the scenes
   PEAK, //!< the peak of the film, typed
   COLOUR, //!< the saturation and the hue
+  SCREEN, //!< the shape of the screen (windowing/ScreenShape.h)
 };
-constexpr int PARTS = 8;
+constexpr int PARTS = 9;
 
 enum class State
 {
@@ -348,26 +349,30 @@ enum class State
   LOADING,
   GPU_FAILED, //!< this GPU could not draw it
   TOO_SLOW, //!< it draws it, and does not keep up with the video
+  STAYS, //!< native Dolby Vision stays where it is; the menus and the subtitles go into the shape of the screen
 };
 
 //! The names that the page and kodi.log use
 inline const char* StateId(State state)
 {
   static constexpr const char* ids[] = {"centre", "applied", "novideo", "tv", "prime", "asitis", "inhdr",
-                                        "notmeasured", "metadata", "bad", "loading", "gpu", "slow"};
+                                        "notmeasured", "metadata", "bad", "loading", "gpu", "slow",
+                                        "stays"};
   return ids[static_cast<int>(state)];
 }
 
 inline const char* PartId(Part part)
 {
-  static constexpr const char* ids[] = {"fine", "file", "greys", "colours", "curve", "speed", "peak", "colour"};
+  static constexpr const char* ids[] = {"fine", "file", "greys", "colours", "curve", "speed", "peak", "colour",
+                                        "screen"};
   return ids[static_cast<int>(part)];
 }
 
 //! The words of a state (strings.po)
 inline int StateWord(State state)
 {
-  static constexpr int words[] = {66820, 66821, 66830, 66822, 66823, 66824, 66730, 66825, 66826, 66827, 66828, 66829, 66849};
+  static constexpr int words[] = {66820, 66821, 66830, 66822, 66823, 66824, 66730, 66825, 66826, 66827, 66828, 66829, 66849,
+                                  66863};
   return words[static_cast<int>(state)];
 }
 
@@ -398,6 +403,7 @@ struct Facts
   bool colourOut = false; //!< ... or not keep up with the colour, which was taken back (KODI::PICTURE_EXTRAS::CMeter)
   bool hdr10 = false; //!< an HDR10 picture: its light is that of its static metadata, or is measured
   bool measured = false; //!< ... its scenes are measured
+  bool native = false; //!< native Dolby Vision, whose picture goes out as it is
 };
 
 inline State StateOf(Part part, const Facts& facts)
@@ -405,6 +411,9 @@ inline State StateOf(Part part, const Facts& facts)
   const Facts::One& one = facts.parts[static_cast<size_t>(part)];
   if (!one.set)
     return State::CENTRE;
+  // (where the picture goes, whoever makes its light)
+  if (part == Part::SCREEN)
+    return facts.way == Way::NONE ? State::NO_VIDEO : facts.native ? State::STAYS : State::APPLIED;
   switch (facts.way)
   {
     case Way::NONE:
@@ -441,6 +450,8 @@ inline State StateOf(Part part, const Facts& facts)
              : !facts.hdr10                           ? State::FROM_METADATA
              : part == Part::SPEED && !facts.measured ? State::NOT_MEASURED
                                                       : State::APPLIED;
+    case Part::SCREEN:
+      break;
   }
   return State::CENTRE;
 }

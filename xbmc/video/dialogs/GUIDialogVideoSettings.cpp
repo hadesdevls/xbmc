@@ -94,6 +94,7 @@
 // Hades (3.0): the picture by hand (CGUIDialogHadesPicture)
 #define SETTING_VIDEO_HADES_FILM "video.hadesfilm"
 #define SETTING_VIDEO_HADES_DISPLAY "video.hadesdisplay"
+#define SETTING_VIDEO_HADES_SCREEN "video.hadesscreen"
 #endif
 
 CGUIDialogVideoSettings::CGUIDialogVideoSettings()
@@ -280,6 +281,11 @@ void CGUIDialogVideoSettings::OnSettingAction(const std::shared_ptr<const CSetti
     CServiceBroker::GetAppMessenger()->PostMsg(TMSG_GUI_ACTIVATE_WINDOW, WINDOW_DIALOG_HADES_PROJECTOR, 0);
   }
 #ifdef HAVE_DVBRIDGE
+  else if (settingId == SETTING_VIDEO_HADES_SCREEN)
+  {
+    Close();
+    CGUIDialogHadesPicture::ShowNext(CGUIDialogHadesPicture::What::SCREEN);
+  }
   else if (settingId == SETTING_VIDEO_HADES_FILM || settingId == SETTING_VIDEO_HADES_DISPLAY)
   {
     Close();
@@ -553,6 +559,7 @@ void CGUIDialogVideoSettings::InitializeSettings()
   // Hades (3.0): the picture by hand, over the film
   AddButton(groupVideo, SETTING_VIDEO_HADES_FILM, 66817, SettingLevel::Basic);
   AddButton(groupVideo, SETTING_VIDEO_HADES_DISPLAY, 66818, SettingLevel::Basic);
+  AddButton(groupVideo, SETTING_VIDEO_HADES_SCREEN, 66831, SettingLevel::Basic);
 #endif
 
   // stereoscopic settings

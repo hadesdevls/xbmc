@@ -333,6 +333,15 @@ const CRect CGraphicContext::GetViewWindow() const
   return m_videoRect;
 }
 
+CRect CGraphicContext::GetWholeViewWindow() const
+{
+  if (!m_bFullScreenVideo || m_bCalibrating || m_screenShape.load(std::memory_order_relaxed) == 0)
+    return GetViewWindow();
+  const RESOLUTION_INFO info = ResInfo(m_Resolution, true, false);
+  return CRect(static_cast<float>(info.Overscan.left), static_cast<float>(info.Overscan.top),
+               static_cast<float>(info.Overscan.right), static_cast<float>(info.Overscan.bottom));
+}
+
 void CGraphicContext::SetViewWindow(float left, float top, float right, float bottom)
 {
   m_videoRect.x1 = ScaleFinalXCoord(left, top);
@@ -730,7 +739,7 @@ const RESOLUTION_INFO CGraphicContext::GetResInfo(RESOLUTION res) const
   return ResInfo(res, false);
 }
 
-const RESOLUTION_INFO CGraphicContext::ResInfo(RESOLUTION res, bool output) const
+const RESOLUTION_INFO CGraphicContext::ResInfo(RESOLUTION res, bool output, bool shaped) const
 {
   RESOLUTION_INFO info = CDisplaySettings::GetInstance().GetResolutionInfo(res);
 
@@ -745,6 +754,10 @@ const RESOLUTION_INFO CGraphicContext::ResInfo(RESOLUTION res, bool output) cons
   KODI::GUILIB::STEREO_OUTPUT::EyeOf(info, m_stereoMode, InterlacedAsTopAndBottom(),
                                      D3DPRESENTFLAG_MODE3DTB, D3DPRESENTFLAG_MODE3DSBS);
 
+  // Hades: ... and of the frame, or of the part of one eye, what the user's screen shows (ScreenShape.h)
+  if (const uint64_t shape = shaped && !m_bCalibrating ? m_screenShape.load(std::memory_order_relaxed) : 0)
+    KODI::WINDOWING::SCREEN_SHAPE::Into(info, KODI::WINDOWING::SCREEN_SHAPE::Unpack(shape));
+
   if (res == m_Resolution && m_fFPSOverride != 0)
   {
     info.fRefreshRate = m_fFPSOverride;
@@ -753,12 +766,33 @@ const RESOLUTION_INFO CGraphicContext::ResInfo(RESOLUTION res, bool output) cons
   return info;
 }
 
-void CGraphicContext::SetResInfo(RESOLUTION res, const RESOLUTION_INFO& info)
+bool CGraphicContext::SetScreenShape(const KODI::WINDOWING::SCREEN_SHAPE::Shape& shape)
+{
+  const uint64_t word = shape.Any() ? KODI::WINDOWING::SCREEN_SHAPE::Pack(shape) : 0;
+  return m_screenShape.exchange(word, std::memory_order_relaxed) != word;
+}
+
+KODI::WINDOWING::SCREEN_SHAPE::Shape CGraphicContext::GetScreenShape() const
+{
+  return KODI::WINDOWING::SCREEN_SHAPE::Unpack(m_screenShape.load(std::memory_order_relaxed));
+}
+
+void CGraphicContext::SetResInfo(RESOLUTION res, const RESOLUTION_INFO& shown)
 {
   // Hades: what is calibrated while the resolution is shown through a 3D output of another
   // frame (GetResInfo() tells of that frame) is not a calibration of the resolution
   if (HasForeignStereoOutput(res))
     return;
+
+  // Hades: what GetResInfo() told with the shape of the user's screen in it (the subtitles are moved while a video plays:
+  // OVERLAY::CRenderer) does not become Kodi's calibration: only the line of the subtitles is new
+  RESOLUTION_INFO info = shown;
+  if (m_screenShape.load(std::memory_order_relaxed) != 0 && !m_bCalibrating)
+  {
+    const RESOLUTION_INFO whole = ResInfo(res, false, false);
+    info.Overscan = whole.Overscan;
+    info.guiInsets = whole.guiInsets;
+  }
 
   RESOLUTION_INFO& curr = CDisplaySettings::GetInstance().GetResolutionInfo(res);
   curr.Overscan   = info.Overscan;

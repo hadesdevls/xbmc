@@ -13,6 +13,7 @@
 #include "addons/Skin.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
+#include "cores/VideoPlayer/VideoRenderers/ActiveAreaZoom.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
 #include "guilib/WindowIDs.h"
@@ -30,14 +31,17 @@
 #include "settings/lib/SettingsManager.h"
 #include "settings/windows/GUIControlSettings.h"
 #include "utils/StringUtils.h"
+#include "windowing/ScreenShape.h"
 #include "windowing/gbm/WinSystemGbmGLESContext.h"
 
 #include <algorithm>
 #include <array>
 #include <chrono>
 #include <cmath>
+#include <utility>
 
 namespace BY_HAND = KODI::WINDOWING::GBM::BY_HAND;
+namespace SHAPE = KODI::WINDOWING::SCREEN_SHAPE;
 using KODI::WINDOWING::GBM::CWinSystemGbmGLESContext;
 using namespace std::chrono_literals;
 
@@ -45,6 +49,8 @@ namespace
 {
 constexpr const char* RESET = "hades.back";
 constexpr const char* HALF = "hades.half";
+//! The shape of the screen, typed
+constexpr const char* TYPED = "hades.shape";
 //! The numbers of the display's colours, one by one: "hades.colour0" to 7
 constexpr const char* COLOUR = "hades.colour";
 //! White of the films, where nothing was typed yet
@@ -116,6 +122,18 @@ Filler FillerOf(const std::string& id)
                                                                : nullptr;
 }
 
+//! What the edges of the screen hide, in the order of the window, and their labels
+constexpr std::array<std::pair<const char*, int>, 4> EDGES{{{CSettings::SETTING_VIDEOSCREEN_HADESEDGETOP, 66852},
+                                                            {CSettings::SETTING_VIDEOSCREEN_HADESEDGEBOTTOM, 66853},
+                                                            {CSettings::SETTING_VIDEOSCREEN_HADESEDGELEFT, 66854},
+                                                            {CSettings::SETTING_VIDEOSCREEN_HADESEDGERIGHT, 66855}}};
+
+//! A shape as it is typed: "2.37"; empty: none
+std::string ShapeTyped(int hundredths)
+{
+  return hundredths ? StringUtils::Format("{:.2f}", hundredths / 100.0) : "";
+}
+
 const char* FineSetting(bool sdr)
 {
   return sdr ? CSettings::SETTING_VIDEOSCREEN_HADESFINESDR : CSettings::SETTING_VIDEOSCREEN_HADESFINEHDR;
@@ -169,6 +187,8 @@ bool CGUIDialogHadesPicture::ShowOf(const std::string& setting)
     Show(What::DISPLAY_HDR);
   else if (setting == CSettings::SETTING_VIDEOSCREEN_HADESDISPLAYCOLOURS)
     Show(What::COLOURS);
+  else if (setting == CSettings::SETTING_VIDEOSCREEN_HADESSCREENADJUST)
+    Show(What::SCREEN);
   else
     return false;
   return true;
@@ -180,6 +200,7 @@ void CGUIDialogHadesPicture::SetupView()
   SetHeading(m_what == What::DISPLAY_SDR   ? 66732
              : m_what == What::DISPLAY_HDR ? 66734
              : m_what == What::COLOURS     ? 66739
+             : m_what == What::SCREEN      ? 66831
                                            : 66817);
   // (every change acts at once: there is nothing to accept nor to take back, but the button that puts all of it back)
   SET_CONTROL_HIDDEN(CONTROL_SETTINGS_OKAY_BUTTON);
@@ -212,6 +233,9 @@ void CGUIDialogHadesPicture::InitializeSettings()
     case What::FILM:
       InitializeFilm(values, popup);
       break;
+    case What::SCREEN:
+      InitializeScreen(values, popup);
+      break;
   }
   AddButton(actions, RESET, 66803, SettingLevel::Basic, "", false, true, 66804);
 }
@@ -235,6 +259,62 @@ void CGUIDialogHadesPicture::InitializeColours(const std::shared_ptr<CSettingGro
   for (int i = 0; i < static_cast<int>(colours.size()); ++i)
     AddEdit(group, COLOUR + std::to_string(i), 66807 + i, SettingLevel::Basic, BY_HAND::Number(colours[i], 4), false,
             false, 66807 + i, false, true, 66815);
+}
+
+void CGUIDialogHadesPicture::InitializeScreen(const std::shared_ptr<CSettingGroup>& group, bool popup)
+{
+  const auto settings = Settings();
+  if (!settings || !settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESSCREENSHAPE))
+    return;
+  const int shape = settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESSCREENSHAPE);
+  AddList(group, CSettings::SETTING_VIDEOSCREEN_HADESSCREENSHAPE, 66832, SettingLevel::Basic, shape, ShapesFiller, 66832,
+          true, 66833);
+  AddEdit(group, TYPED, 66858, SettingLevel::Basic, ShapeTyped(shape), true, false, 66858, false, true, 66859);
+  const std::vector<TranslatableIntegerSettingOption> places{{66837, static_cast<int>(SHAPE::At::CENTRE)},
+                                                             {66838, static_cast<int>(SHAPE::At::TOP)},
+                                                             {66850, static_cast<int>(SHAPE::At::BOTTOM)}};
+  AddSpinner(group, CSettings::SETTING_VIDEOSCREEN_HADESSCREENAT, 66836, SettingLevel::Basic,
+             settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESSCREENAT), places, false, true, 66851);
+  for (const auto& [id, label] : EDGES)
+    AddSlider(group, id, label, SettingLevel::Basic, static_cast<float>(settings->GetNumber(id)), "{:.1f} %", 0.0f, 0.1f,
+              SHAPE::MAX_EDGE / 10.0f, label, popup, false, true, 66856);
+}
+
+void CGUIDialogHadesPicture::ScreenChanged(const std::shared_ptr<const CSetting>& setting)
+{
+  const auto settings = Settings();
+  const std::string& id = setting->GetId();
+  // (the shape that is chosen and the one that is typed are the same: each shows what the other became)
+  const auto put = [&](const std::string& other, auto set)
+  {
+    const bool was = std::exchange(m_putting, true);
+    set(other);
+    m_putting = was;
+  };
+  if (id == TYPED)
+  {
+    const auto text = std::dynamic_pointer_cast<const CSettingString>(setting);
+    std::string typed = text ? text->GetValue() : "";
+    StringUtils::Replace(typed, ',', '.');
+    const auto value = BY_HAND::NumberOf(typed);
+    const int shape = value ? static_cast<int>(std::lround(std::clamp(*value, 0.0, 100.0) * 100.0)) : 0;
+    if (!typed.empty() && (!value || shape == 0 || !SHAPE::RatioValid(shape)))
+    {
+      CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Warning, Strings().Get(66831), Strings().Get(66860));
+      return;
+    }
+    settings->SetInt(CSettings::SETTING_VIDEOSCREEN_HADESSCREENSHAPE, shape);
+    put(CSettings::SETTING_VIDEOSCREEN_HADESSCREENSHAPE,
+        [&](const std::string& other) { GetSettingsManager()->SetInt(other, shape); });
+  }
+  else if (const auto whole = std::dynamic_pointer_cast<const CSettingInt>(setting))
+  {
+    settings->SetInt(id, whole->GetValue());
+    if (id == CSettings::SETTING_VIDEOSCREEN_HADESSCREENSHAPE)
+      put(TYPED, [&](const std::string& other) { GetSettingsManager()->SetString(other, ShapeTyped(whole->GetValue())); });
+  }
+  else if (const auto part = std::dynamic_pointer_cast<const CSettingNumber>(setting))
+    settings->SetNumber(id, part->GetValue());
 }
 
 void CGUIDialogHadesPicture::InitializeFilm(const std::shared_ptr<CSettingGroup>& group, bool popup)
@@ -275,6 +355,11 @@ void CGUIDialogHadesPicture::OnSettingChanged(const std::shared_ptr<const CSetti
   if (!settings)
     return;
   const std::string& id = setting->GetId();
+  if (m_what == What::SCREEN)
+  {
+    ScreenChanged(setting);
+    return;
+  }
   if (m_what == What::FILM)
   {
     if (const auto value = std::dynamic_pointer_cast<const CSettingInt>(setting))
@@ -338,6 +423,14 @@ std::string CGUIDialogHadesPicture::StateText(const CSetting& setting) const
   if (!window)
     return {};
   const std::string& id = setting.GetId();
+  if (m_what == What::SCREEN)
+  {
+    // (what does not move is the film of native Dolby Vision: the rest of what is drawn goes into the shape)
+    const auto shown = ACTIVEAREA::GetShown();
+    return Playing() && shown.asked && !shown.on && ACTIVEAREA::WhyOf(shown.off, nullptr) == ACTIVEAREA::Why::AS_IT_IS
+               ? Strings().Get(66863)
+               : "";
+  }
   Part part = Part::COLOURS;
   if (m_what == What::FILM)
   {
@@ -454,6 +547,20 @@ void CGUIDialogHadesPicture::BackToNormal()
         GetSettingsManager()->SetInt(id, 0);
       }
     }
+  else if (m_what == What::SCREEN)
+  {
+    for (const char* id : {CSettings::SETTING_VIDEOSCREEN_HADESSCREENSHAPE, CSettings::SETTING_VIDEOSCREEN_HADESSCREENAT})
+    {
+      settings->SetInt(id, 0);
+      GetSettingsManager()->SetInt(id, 0);
+    }
+    GetSettingsManager()->SetString(TYPED, "");
+    for (const auto& [id, label] : EDGES)
+    {
+      settings->SetNumber(id, 0.0);
+      GetSettingsManager()->SetNumber(id, 0.0);
+    }
+  }
   else if (m_what == What::COLOURS)
   {
     settings->SetString(CSettings::SETTING_VIDEOSCREEN_HADESDISPLAYCOLOURS, "");
@@ -486,6 +593,19 @@ bool CGUIDialogHadesPicture::Save()
       CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Warning, Strings().Get(66739), Strings().Get(66816));
   settings->Save();
   return true;
+}
+
+void CGUIDialogHadesPicture::ShapesFiller(const std::shared_ptr<const CSetting>& /*setting*/,
+                                          std::vector<IntegerSettingOption>& list,
+                                          int& current)
+{
+  // (those of the screens that are sold, and the one that was typed)
+  std::vector<int> shapes{185, 200, 220, 235, 237, 239, 240, 255, 276};
+  if (current > 0 && SHAPE::RatioValid(current) && std::ranges::find(shapes, current) == shapes.end())
+    shapes.insert(std::ranges::upper_bound(shapes, current), current);
+  list.emplace_back(Strings().Get(66834), 0);
+  for (const int shape : shapes)
+    list.emplace_back(StringUtils::Format("{:.2f}:1", shape / 100.0), shape);
 }
 
 void CGUIDialogHadesPicture::CurvesFiller(const std::shared_ptr<const CSetting>& /*setting*/,

@@ -86,6 +86,19 @@ bool SubtitleBand(CRect& view)
   view.y2 -= inset;
   return true;
 }
+
+/*!
+ * \brief Hades (3.0): the view of the subtitles in the shape of the user's screen (windowing/ScreenShape.h), also where the
+ *        picture is not placed in it: native Dolby Vision, which goes out as it is. True where there is a shape.
+ */
+bool SubtitleShape(CRect& view)
+{
+  const CGraphicContext& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+  if (!gfx.IsFullScreenVideo() || gfx.IsCalibrating() || !gfx.GetScreenShape().Any())
+    return false;
+  view = gfx.GetViewWindow();
+  return true;
+}
 } // namespace
 
 void CRenderManager::CClockSync::Reset()
@@ -1157,7 +1170,8 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
     {
       const ACTIVEAREA::Decision& zoom = m_Queue[m_presentsource].zoom;
       bool menu = false;
-      if (zoom.Zoom())
+      // (3.0: the shape of the user's screen asks for it by the bars of the picture too, whatever the metadata say)
+      if (zoom.Zoom() || CServiceBroker::GetWinSystem()->GetGfxContext().GetScreenShape().Any())
       {
         const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
         menu = player && player->IsInMenu();
@@ -1231,7 +1245,8 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
     CRect src, dst, view;
     m_pRenderer->GetVideoRect(src, dst, view);
     // Hades: ... and inside the band of a scope picture, where the projector shows one (SubtitleBand())
-    const bool band = SubtitleBand(view);
+    const bool shape = SubtitleShape(view);
+    const bool band = SubtitleBand(view) || shape;
     m_overlays.SetContainerCrop(m_pRenderer->ContainerCropShown()); // (Hades: ContainerCrop.h)
     m_overlays.SetVideoRect(src, dst, view);
     // Hades: subtitles in pictures stay on the screen while the picture is zoomed to its area
@@ -1287,7 +1302,8 @@ void CRenderManager::Render(bool clear, DWORD flags, DWORD alpha, bool gui)
 
     CRect src, dst, view;
     m_pRenderer->GetVideoRect(src, dst, view);
-    const bool band = SubtitleBand(view);
+    const bool shape = SubtitleShape(view);
+    const bool band = SubtitleBand(view) || shape;
     m_overlays.SetContainerCrop(m_pRenderer->ContainerCropShown()); // (Hades: ContainerCrop.h)
     m_overlays.SetVideoRect(src, dst, view);
     m_overlays.SetBitmapsKeptInView(m_pRenderer->ActiveAreaZoomed() || band);
@@ -1743,7 +1759,10 @@ void CRenderManager::ReadActiveArea(const VideoPicture& picture, SPresent& slot)
   // the interpretation of its level 5 offsets, even if a measurement changes meanwhile.
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
-  const bool zoom = settings && settings->GetBool(CSettings::SETTING_VIDEOPLAYER_HADESACTIVEAREAZOOM);
+  // (3.0: or the shape of the user's screen asks for it: ACTIVEAREA::ForShape())
+  const bool shape = CServiceBroker::GetWinSystem()->GetGfxContext().GetScreenShape().Any();
+  const bool set = settings && settings->GetBool(CSettings::SETTING_VIDEOPLAYER_HADESACTIVEAREAZOOM);
+  const bool zoom = set || shape;
   if (!zoom)
     m_activeArea.Reset();
 
@@ -1751,7 +1770,7 @@ void CRenderManager::ReadActiveArea(const VideoPicture& picture, SPresent& slot)
   // from HDR10 and HDR10+ describe the picture's placement or a measurement instead.
   const bool original = !picture.doviMeasured && !picture.doviFromHdr10Plus && picture.doviMetadata.Data();
   const bool bars = original &&
-                    (PROJECTOR::BarsWanted() || HADES_SCOPES::IsActive() ||
+                    (shape || PROJECTOR::BarsWanted() || HADES_SCOPES::IsActive() ||
                      m_overlays.BitmapAreaWanted() ||
                      (settings &&
                       KODI::SUBTITLES::BARS::ModeOf(settings->GetInt(CSettings::SETTING_SUBTITLES_HADESBARS)) !=
@@ -1786,7 +1805,10 @@ void CRenderManager::ReadActiveArea(const VideoPicture& picture, SPresent& slot)
     }
   }
   if (zoom)
+  {
     slot.zoom = m_activeArea.Next(p);
+    slot.zoom.byShape = !set;
+  }
 #endif
 }
 

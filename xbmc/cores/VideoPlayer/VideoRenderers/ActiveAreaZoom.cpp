@@ -26,6 +26,7 @@ constexpr const char* FIRST = "with the first picture after a start or a seek";
 constexpr const char* CUT = "at a new scene, which the RPU marks";
 constexpr const char* GROWN = "after two pictures of four with more of the picture active";
 constexpr const char* SHRUNK = "after a second with less of the picture active";
+constexpr const char* BARS = "by the black bars measured on its pictures";
 
 Area Union(const Area& a, const Area& b)
 {
@@ -59,7 +60,51 @@ Decision CAreaHysteresis::Made() const
   decision.area = m_shown;
   decision.how = m_how;
   decision.why = m_why;
+  decision.told = m_told;
   return decision;
+}
+
+Decision ForShape(const Decision& metadata, int width, int height, int top, int bottom)
+{
+  Decision made;
+  made.asked = made.byShape = true;
+  if (width <= 0 || height <= 0)
+    return made;
+  made.width = width;
+  made.height = height;
+  const Area whole{0, 0, width, height};
+  made.area = whole;
+  const bool sized = metadata.width == width && metadata.height == height;
+  if (sized && metadata.Zoom())
+  {
+    made.area = metadata.area;
+    made.how = metadata.how;
+    // (picture, or a line of subtitles, in the bars that the metadata say)
+    if (top >= 0)
+      made.area.y1 = std::min(made.area.y1, top);
+    if (bottom >= 0)
+      made.area.y2 = std::max(made.area.y2, height - bottom);
+  }
+  else if (sized && metadata.told && metadata.why && WhyOf(metadata.why, nullptr) == Why::WHOLE)
+    made.how = metadata.how;
+  else if (top < 0 || bottom < 0)
+  {
+    made.why = OFF_NO_BARS;
+    return made;
+  }
+  else if (top + bottom < height)
+  {
+    made.area = {0, top, width, height - bottom};
+    made.how = BARS;
+  }
+  if (made.area.Width() < CAreaHysteresis::MIN_SHARE * width || made.area.Height() < CAreaHysteresis::MIN_SHARE * height)
+  {
+    made.area = whole;
+    made.why = SMALL;
+  }
+  else if (made.area == whole)
+    made.why = WHOLE;
+  return made;
 }
 
 Decision CAreaHysteresis::Next(const Picture& picture)
@@ -89,7 +134,10 @@ Decision CAreaHysteresis::Next(const Picture& picture)
     else if (a == whole)
       why = WHOLE;
     else
+    {
       candidate = a;
+      m_told = true;
+    }
   }
 
   // a cut: the RPU marks it, and not as one of a run of marks closer than CUT_SPACING (an RPU that
@@ -193,6 +241,17 @@ Decision CAreaHysteresis::Next(const Picture& picture)
   return Made();
 }
 
+CRect AsWide(const CRect& fitted, const CRect& view, double ratio, int rows)
+{
+  if (fitted.Width() >= view.Width() || !(ratio > 0.0) || rows <= 0)
+    return fitted;
+  const double height = static_cast<double>(view.Width()) / ratio;
+  const float more = static_cast<float>((height - static_cast<double>(view.Height())) / 2.0);
+  if (static_cast<double>(more) > 2.0 * height / rows)
+    return fitted;
+  return CRect(view.x1, view.y1 - more, view.x2, view.y2 + more);
+}
+
 bool PlaceForArea(const CRect& areaDest,
                   const CRect& wholeDest,
                   int width,
@@ -279,6 +338,10 @@ Why WhyOf(const char* off, const char* const* noData)
     return Why::THREE_D;
   if (is(OFF_SIZE))
     return Why::WAITING;
+  if (is(OFF_NO_BARS))
+    return Why::NO_BARS;
+  if (is(OFF_AS_IT_IS))
+    return Why::AS_IT_IS;
   // (outside the picture, or a reason of the reading of the level 5 block: two blocks, offsets
   // that leave no picture or fit no reading, a picture of a size the bridge does not take)
   return Why::NO_FIT;

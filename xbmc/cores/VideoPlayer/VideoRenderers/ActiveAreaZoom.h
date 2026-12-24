@@ -51,6 +51,12 @@
 // draws the area larger than the whole picture is drawn (on a 16:9 TV a 2.39:1 film in a 16:9
 // picture is already as large as it can be: nothing changes, to the byte). A line in the log says
 // when it starts, changes and stops, with the area and why.
+//
+// 3.0: where the user said the shape of the screen (videoscreen.hadesscreenshape, windowing/ScreenShape.h), the same
+// zoom is part of it, for every video, 3D ones too (each eye): the film of 2.39:1 whose bars are inside a picture of 16:9
+// fills a screen of 2.39:1. What is zoomed to is then the level 5 area where the video has one, and otherwise what the
+// black rows measured on its pictures leave (SubtitleBars.h: ForShape()). Native Dolby Vision goes out as it is: only the
+// setting above moves it.
 
 #include "utils/Geometry.h"
 
@@ -72,6 +78,8 @@ constexpr const char* OFF_3D = "the video is in 3D or rotated";
 constexpr const char* OFF_VIEW_MODE = "the view mode is the user's";
 constexpr const char* OFF_MENU = "a disc menu is shown";
 constexpr const char* OFF_CROPPED = "the file shows a part of the picture itself: its active area";
+constexpr const char* OFF_NO_BARS = "no black bars are known in its pictures yet";
+constexpr const char* OFF_AS_IT_IS = "native Dolby Vision goes out as it is";
 constexpr const char* OFF_NOT_LARGER =
     "the screen shows the active area no larger than the whole picture";
 
@@ -108,6 +116,11 @@ struct Decision
 {
   //! the setting is on: a picture queued with it off has a Decision{}, and nothing is changed
   bool asked = false;
+  //! 3.0: the shape of the screen asks for it, not the setting (ForShape())
+  bool byShape = false;
+  //! 3.0: the metadata of this video have given an area with bars: one that is the whole picture is then no default of
+  //! the encoder
+  bool told = false;
   //! the size of the picture
   int width = 0;
   int height = 0;
@@ -182,7 +195,29 @@ private:
   bool m_markTimed = false;
   long m_markPicture = 0;
   long m_pictures = 0;
+  bool m_told = false; //!< Decision::told
 };
+
+/*!
+ * \brief What a picture is zoomed to on a screen of a shape of its own (3.0): the area of its metadata, or what its black
+ *        bars leave, always with all that is of the film: where the two do not agree, the larger
+ * \param metadata what CAreaHysteresis says of it; Decision{}: nothing (a 3D video, whose eye is not the coded picture)
+ * \param width, height the picture (one eye of a 3D one)
+ * \param top, bottom its rows that are black for good, at the top and at the bottom (CBarsHysteresis::Free()); -1: not
+ *        known
+ */
+Decision ForShape(const Decision& metadata, int width, int height, int top, int bottom);
+
+/*!
+ * \brief The place of an area on a screen of a shape of its own (3.0), where it fits whole at fitted: as wide as the screen
+ *        where only one or two of its rows at each side are more than the screen has. The bars are measured by pairs of rows,
+ *        and a screen of 2.39:1 is a row or two lower than a film of it: that film is not made smaller, and each of its
+ *        pixels made of others, for them: they fall on the edge of the screen
+ * \param view the screen
+ * \param ratio the area's width by its height, in pixels of the screen
+ * \param rows the rows of the area
+ */
+CRect AsWide(const CRect& fitted, const CRect& view, double ratio, int rows);
 
 //! Where the whole picture of width x height samples is drawn so that its area lands at areaDest
 //! (Kodi's place for a picture of the area's shape, CBaseRenderer::CalcDestRect()), on whole
@@ -238,6 +273,8 @@ enum class Why
   MENU, //!< a disc menu is shown
   THREE_D, //!< 3D or rotated
   WAITING, //!< the picture is not of the size its area was read for (a moment, at a change)
+  NO_BARS, //!< no black bars are known yet
+  AS_IT_IS, //!< native Dolby Vision
 };
 //! the reason of a Shown (off); noData: the texts of dvbridge_l5_area() that say the metadata have no
 //! level 5 block or cannot be read (given by the caller, which knows the bridge), nullptr where none

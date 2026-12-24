@@ -10,7 +10,9 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <limits>
 #include <string>
+#include <utility>
 #include <vector>
 
 /*!
@@ -182,6 +184,7 @@ struct Measure
   //! is lit across (the picture is bright there, not a dark scene)
   bool edge = false;
   bool fillsEdge = false; //!< a bright picture reaches across the very first row
+  int lit = 0; //!< Hades (3.0): the rows at the bottom up to the first with something lit in it, across it or not
 };
 
 /*!
@@ -221,6 +224,10 @@ inline Measure Analyse(
   while (a >= 0 && lit(a, litFrom) < WIDE_BANDS)
     --a;
   const int acrossRows = rows - 1 - a;
+  int l = rows - 1;
+  while (l >= 0 && lit(l, litFrom) == 0)
+    --l;
+  m.lit = std::min(height, (rows - 1 - l) * rowsPerRow);
   m.fillsEdge = acrossRows == 0;
   m.black = std::min(height, blackRows * rowsPerRow);
   m.across = std::min(height, acrossRows * rowsPerRow);
@@ -291,6 +298,16 @@ public:
       else if (m.edge && m.black >= MIN_BAR_SHARE * m.height)
         m_bar.fillsEdge = false;
     }
+    // Hades (3.0): something lit in the bar that is not picture across it (a subtitle burnt into it, a logo): seen
+    // twice, one measurement after another, that much of the bar is of the film from then on (Free())
+    if (m_bar.rows > 0 && m.lit + TOLERANCE_ROWS < std::min(m_bar.rows, m_least))
+    {
+      m_burnt = m_burntSeen ? std::min(m_burnt, m.lit) : m.lit;
+      if (std::exchange(m_burntSeen, true))
+        m_least = std::max(0, m_burnt - m.height / 100);
+    }
+    else
+      m_burntSeen = false;
     // picture across the bar that was taken: the bar is what is left under it, at once
     if (m_bar.rows > 0 && m.across + TOLERANCE_ROWS < m_bar.rows)
     {
@@ -326,6 +343,11 @@ public:
 
   const Bar& Now() const { return m_bar; }
 
+  //! Hades (3.0): the rows of the bar that nothing of the film was seen in: for the shape of the user's screen
+  //! (windowing/ScreenShape.h), on which the film fits whole, with the subtitles burnt into its bars. A subtitle that
+  //! goes does not give its rows back: the film would grow and shrink with every line
+  int Free() const { return std::min(m_bar.rows, m_least); }
+
 private:
   void Size(int height)
   {
@@ -345,6 +367,9 @@ private:
   }
 
   Bar m_bar;
+  int m_least = std::numeric_limits<int>::max(); //!< Hades: Free()
+  int m_burnt = 0;
+  bool m_burntSeen = false;
   bool m_l5 = false;
   int m_l5Rows = 0;
   bool m_l5Contradicted = false;

@@ -881,7 +881,11 @@ void CLinuxRendererGLES::SubtitleBarsTick(int index)
     const bool on = inBars || inPicture;
     m_subtitleBarsOn = on;
     m_subtitlesInPicture = inPicture;
-    m_barsForPlayback = on || PROJECTOR::BarsWanted();
+    // (Hades, 3.0: or the shape of the user's screen, which the film without its bars goes into)
+    const CGraphicContext& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+    const bool shape = gfx.GetScreenShape().Any() && !LeavesPictureAsItIs();
+    m_barsMeasure.SetPeriod(shape ? BARS::CBarsMeasureGLES::PERIOD_SHAPE : BARS::CBarsMeasureGLES::PERIOD);
+    m_barsForPlayback = on || PROJECTOR::BarsWanted() || shape;
   }
   // The analyzer shares the measurement, never the subtitle setting. Drop its request
   // on the next picture without waiting for the settings poll or interrupting other users.

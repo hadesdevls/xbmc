@@ -7,6 +7,7 @@ set(SOURCES GraphicContext.cpp
 
 set(HEADERS ExactRateElsewhere.h
             GraphicContext.h
+            ScreenShape.h
             Mode48.h
             Mode48Trial.h
             MonitorChoice.h

@@ -204,6 +204,13 @@ bool IsPictureByHand(std::string_view id)
       return true;
   return false;
 }
+
+//! Hades (3.0): those of the shape of the user's screen (ScreenShape.h)
+bool IsScreenShape(std::string_view id)
+{
+  return id == CSettings::SETTING_VIDEOSCREEN_HADESSCREENSHAPE || id == CSettings::SETTING_VIDEOSCREEN_HADESSCREENAT ||
+         id.starts_with("videoscreen.hadesedge");
+}
 } // namespace
 
 CWinSystemGbm::CWinSystemGbm()
@@ -232,6 +239,7 @@ CWinSystemGbm::CWinSystemGbm()
   CServiceBroker::GetSettingsComponent()->GetSettings()->GetSettingsManager()->RegisterCallback(this, watched);
   CServiceBroker::GetSettingsComponent()->GetSettings()->GetSettingsManager()->RegisterSettingsHandler(
       this);
+  ScreenShapeFollow();
 }
 
 CWinSystemGbm::~CWinSystemGbm()
@@ -249,6 +257,7 @@ void CWinSystemGbm::OnSettingsLoaded()
     m_displayWaitShown.clear();
   }
   DisplayWaitFollow();
+  ScreenShapeFollow();
 }
 
 const std::string CWinSystemGbm::GetName()
@@ -633,6 +642,9 @@ const char* CWinSystemGbm::StereoAdaptorReason() const
 
 bool CWinSystemGbm::OnSettingChanging(const std::shared_ptr<const CSetting>& setting)
 {
+  // Hades (3.0): a shape that no screen has is not kept
+  if (setting && setting->GetId() == CSettings::SETTING_VIDEOSCREEN_HADESSCREENSHAPE)
+    return KODI::WINDOWING::SCREEN_SHAPE::RatioValid(std::static_pointer_cast<const CSettingInt>(setting)->GetValue());
 #ifdef HAVE_DVBRIDGE
   // Hades (3.0): a text of the picture by hand (PictureByHand.h) that cannot be read whole is not kept: whoever sent it is
   // told, and what was there stays
@@ -689,6 +701,8 @@ void CWinSystemGbm::OnSettingChanged(const std::shared_ptr<const CSetting>& sett
     NoteDisplayValue(setting);
     if (IsPictureByHand(setting->GetId()))
       PictureByHandChanged();
+    if (IsScreenShape(setting->GetId()))
+      ScreenShapeFollow();
     return;
   }
   // Hades: the wait chosen in the settings is that of the display in use, on its connection (DisplayWait.h); not
@@ -716,6 +730,51 @@ void CWinSystemGbm::OnSettingChanged(const std::shared_ptr<const CSetting>& sett
   // settings lock held, which applying the mode needs on the main thread to write back
   // videoscreen.screenmode
   CServiceBroker::GetAppMessenger()->PostMsg(TMSG_CALLBACK, -1, -1, &m_limitGuiSizeCallback);
+}
+
+void CWinSystemGbm::ScreenShapeFollow()
+{
+  namespace SHAPE = KODI::WINDOWING::SCREEN_SHAPE;
+  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+  const auto whole = [&](const char* id) { return settings->GetSetting(id) ? settings->GetInt(id) : 0; };
+  const auto part = [&](const char* id) { return settings->GetSetting(id) ? settings->GetNumber(id) : 0.0; };
+  const SHAPE::Shape shape = SHAPE::ShapeOf(whole(CSettings::SETTING_VIDEOSCREEN_HADESSCREENSHAPE),
+                                            whole(CSettings::SETTING_VIDEOSCREEN_HADESSCREENAT),
+                                            part(CSettings::SETTING_VIDEOSCREEN_HADESEDGETOP),
+                                            part(CSettings::SETTING_VIDEOSCREEN_HADESEDGEBOTTOM),
+                                            part(CSettings::SETTING_VIDEOSCREEN_HADESEDGELEFT),
+                                            part(CSettings::SETTING_VIDEOSCREEN_HADESEDGERIGHT));
+  if (GetGfxContext().SetScreenShape(shape))
+    // (post rather than call: this can run off the main thread, as for the limit of the interface below)
+    CServiceBroker::GetAppMessenger()->PostMsg(TMSG_CALLBACK, -1, -1, &m_screenShapeCallback);
+}
+
+void CWinSystemGbm::TellScreenShape(void* userptr)
+{
+  namespace SHAPE = KODI::WINDOWING::SCREEN_SHAPE;
+  const CGraphicContext& gfx = static_cast<CWinSystemGbm*>(userptr)->GetGfxContext();
+  const SHAPE::Shape shape = gfx.GetScreenShape();
+  const RESOLUTION_INFO info = gfx.GetResInfo();
+  if (shape.Any())
+    CLog::Log(LOGINFO,
+              "Screen shape: {}, {}, without {:.1f} % at the top, {:.1f} % at the bottom, {:.1f} % at the left and {:.1f} % "
+              "at the right: all is drawn in {}x{} at {},{} of {}x{}, the menus {:.0f}x{:.0f}",
+              shape.ratio ? StringUtils::Format("{:.2f}:1", shape.ratio / 100.0) : std::string("that of the frame"),
+              shape.at == SHAPE::At::TOP      ? "at the top"
+              : shape.at == SHAPE::At::BOTTOM ? "at the bottom"
+                                              : "in the middle",
+              shape.top / 10.0, shape.bottom / 10.0, shape.left / 10.0, shape.right / 10.0,
+              info.Overscan.right - info.Overscan.left, info.Overscan.bottom - info.Overscan.top, info.Overscan.left,
+              info.Overscan.top, info.iWidth, info.iHeight,
+              static_cast<float>(info.Overscan.right - info.Overscan.left) - info.guiInsets.left - info.guiInsets.right,
+              static_cast<float>(info.Overscan.bottom - info.Overscan.top) - info.guiInsets.top - info.guiInsets.bottom);
+  else
+    CLog::Log(LOGINFO, "Screen shape: that of the frame, whole");
+  if (auto* gui = CServiceBroker::GetGUI())
+  {
+    gui->GetWindowManager().SendMessage(GUI_MSG_NOTIFY_ALL, 0, 0, GUI_MSG_WINDOW_RESIZE);
+    gui->GetWindowManager().MarkDirty();
+  }
 }
 
 void CWinSystemGbm::ApplyLimitGuiSize(void* userptr)

@@ -542,6 +542,13 @@ constexpr std::string_view HADES_RESET[] = {
     "videoscreen.hadeshuecyan",
     "videoscreen.hadeshueblue",
     "videoscreen.hadeshuemagenta",
+    // ... and the shape of the screen
+    "videoscreen.hadesscreenshape",
+    "videoscreen.hadesscreenat",
+    "videoscreen.hadesedgetop",
+    "videoscreen.hadesedgebottom",
+    "videoscreen.hadesedgeleft",
+    "videoscreen.hadesedgeright",
 };
 
 // The settings of Hades that the reset keeps, and why.

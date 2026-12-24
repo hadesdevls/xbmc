@@ -297,7 +297,7 @@ bool CBarsMeasureGLES::Tick(GLuint texture,
     }
   }
   const auto now = std::chrono::steady_clock::now();
-  if (m_last != std::chrono::steady_clock::time_point{} && now - m_last < PERIOD)
+  if (m_last != std::chrono::steady_clock::time_point{} && now - m_last < m_period)
     return read;
   if (!Init())
     return read;

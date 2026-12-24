@@ -46,6 +46,11 @@ public:
   //! the GL objects freed (with the context of the renderer current)
   void Release();
 
+  //! Hades (3.0): how often a picture is measured: where the film is enlarged to the shape of the user's screen
+  //! (windowing/ScreenShape.h) a scene that opens beyond its bars is to be seen sooner
+  static constexpr std::chrono::milliseconds PERIOD_SHAPE{125};
+  void SetPeriod(std::chrono::milliseconds period) { m_period = period; }
+
   //! A stopped or unavailable detector cannot keep the clipping readout hidden.
   bool Checking(const Bar& top,
                 const Bar& bottom,
@@ -93,6 +98,7 @@ private:
   int m_rows = 0, m_height = 0;
   float m_black = 0.0f;
   std::chrono::steady_clock::time_point m_last{};
+  std::chrono::milliseconds m_period = PERIOD;
 };
 
 } // namespace KODI::SUBTITLES::BARS

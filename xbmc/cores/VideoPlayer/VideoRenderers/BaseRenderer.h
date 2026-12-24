@@ -167,6 +167,12 @@ public:
   KODI::CONTAINER_CROP::Crop ContainerCropShown() const { return m_cropShown; }
   //! Hades: the last place computed (ManageRenderArea()) is the zoom to the active area
   bool ActiveAreaZoomed() const { return m_activeAreaOn; }
+  /*!
+   * \brief Hades (3.0): the pictures go out as they are, and nothing but a setting of the user's view moves them: native
+   *        Dolby Vision that the display maps. The shape of the user's screen (windowing/ScreenShape.h) is then for what is
+   *        drawn over them
+   */
+  virtual bool LeavesPictureAsItIs() const { return false; }
 
   //! Hades: subtitles in the black bars (SubtitleBars.h): the setting is on (looked at by the
   //! renderer that measures the bars), and the bar under the picture that the subtitles may go into
@@ -229,6 +235,8 @@ protected:
   //! the destination cut to the view where Kodi cuts it (and the source with it), then the points
   //! drawn; the second half of CalcNormalRenderRect()
   void ClipRenderRect(float offsetX, float offsetY, float width, float height);
+  //! ... the cut itself
+  void CutTo(const CRect& view);
   //! Hades: the place of the zoom to the active area (ActiveAreaZoom.h), where it is asked and
   //! drawn: true with m_destRect set; false where Kodi's own place is to be computed. Logs its
   //! changes.
@@ -287,6 +295,7 @@ private:
   ACTIVEAREA::Decision m_activeArea;
   bool m_activeAreaMenu = false;
   bool m_activeAreaOn = false;
+  bool m_shaped = false; //!< (3.0) the film goes into the shape of the user's screen (windowing/ScreenShape.h)
   struct
   {
     bool said = false;

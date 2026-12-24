@@ -767,6 +767,11 @@ protected:
   void DisplayValuesFollow(const std::string& key);
   static void ShowDisplayValues(void* userptr);
   KODI::MESSAGING::ThreadMessageCallback m_displayValuesCallback{ShowDisplayValues, this};
+  //! Hades (3.0): the shape of the user's screen (ScreenShape.h), from the settings to all that is drawn; a change of it is
+  //! told to the windows on the main thread
+  void ScreenShapeFollow();
+  static void TellScreenShape(void* userptr);
+  KODI::MESSAGING::ThreadMessageCallback m_screenShapeCallback{TellScreenShape, this};
   static void ShowDisplayWait(void* userptr);
   KODI::MESSAGING::ThreadMessageCallback m_displayWaitCallback{ShowDisplayWait, this};
   //! ... the one that is on (the thread that draws)

@@ -9,6 +9,7 @@
 #pragma once
 
 #include "Resolution.h"
+#include "ScreenShape.h"
 #include "rendering/RenderSystemTypes.h"
 #include "threads/CriticalSection.h"
 #include "utils/ColorUtils.h"
@@ -16,6 +17,7 @@
 #include "utils/TransformMatrix.h" // for the members m_guiTransform etc.
 
 #include <atomic>
+#include <cstdint>
 #include <mutex>
 #include <optional>
 #include <stack>
@@ -107,6 +109,13 @@ public:
   void ResetScissors();
   const CRect &GetScissors() const;
   const CRect GetViewWindow() const;
+  //! Hades (3.0): the same without the shape of the user's screen (ScreenShape.h): where a picture that goes out as it is
+  //! has its place (native Dolby Vision)
+  CRect GetWholeViewWindow() const;
+  //! Hades (3.0): the shape of the user's screen, which all that is drawn fits in: GetResInfo() says it as a part of the
+  //! frame. Not while Kodi's own calibration is made. Any thread; whether it changed
+  bool SetScreenShape(const KODI::WINDOWING::SCREEN_SHAPE::Shape& shape);
+  KODI::WINDOWING::SCREEN_SHAPE::Shape GetScreenShape() const;
   void SetViewWindow(float left, float top, float right, float bottom);
   bool IsCalibrating() const;
   void SetCalibrating(bool bOnOff);
@@ -268,7 +277,8 @@ protected:
   //! as it is for one (CWinSystemBase::SetResolutionInPlace()): everyone who relies on the sizes
   void ResolutionSwitched(const RESOLUTION_INFO& info);
   //! \param output what is on the screen (GetResInfo()) rather than what the list says
-  const RESOLUTION_INFO ResInfo(RESOLUTION res, bool output) const;
+  //! \param shaped with the shape of the user's screen in it
+  const RESOLUTION_INFO ResInfo(RESOLUTION res, bool output, bool shaped = true) const;
 
   //! Hades: the 3D output of a resolution (CWinSystemBase::GetStereoOutputMode())
   struct StereoOutput
@@ -295,6 +305,7 @@ protected:
   bool m_bFullScreenRoot = true;
   bool m_bFullScreenVideo = false;
   bool m_bCalibrating = false;
+  std::atomic<uint64_t> m_screenShape{0}; //!< Hades: KODI::WINDOWING::SCREEN_SHAPE::Pack()
   RESOLUTION m_Resolution = RES_INVALID;
   float m_fFPSOverride = 0.0f;
 

@@ -232,20 +232,25 @@ void CBaseRenderer::ClipRenderRect(float offsetX, float offsetY, float width, fl
   if (m_alwaysClip || !(CServiceBroker::GetWinSystem()->GetGfxContext().IsFullScreenVideo() ||
                         CServiceBroker::GetWinSystem()->GetGfxContext().IsCalibrating()))
   {
-    CRect original(m_destRect);
-    m_destRect.Intersect(CRect(offsetX, offsetY, offsetX + width, offsetY + height));
-    if (m_destRect != original)
-    {
-      float scaleX = m_sourceRect.Width() / original.Width();
-      float scaleY = m_sourceRect.Height() / original.Height();
-      m_sourceRect.x1 += (m_destRect.x1 - original.x1) * scaleX;
-      m_sourceRect.y1 += (m_destRect.y1 - original.y1) * scaleY;
-      m_sourceRect.x2 += (m_destRect.x2 - original.x2) * scaleX;
-      m_sourceRect.y2 += (m_destRect.y2 - original.y2) * scaleY;
-    }
+    CutTo(CRect(offsetX, offsetY, offsetX + width, offsetY + height));
   }
 
   ReorderDrawPoints();
+}
+
+void CBaseRenderer::CutTo(const CRect& view)
+{
+  const CRect original(m_destRect);
+  m_destRect.Intersect(view);
+  if (m_destRect != original)
+  {
+    float scaleX = m_sourceRect.Width() / original.Width();
+    float scaleY = m_sourceRect.Height() / original.Height();
+    m_sourceRect.x1 += (m_destRect.x1 - original.x1) * scaleX;
+    m_sourceRect.y1 += (m_destRect.y1 - original.y1) * scaleY;
+    m_sourceRect.x2 += (m_destRect.x2 - original.x2) * scaleX;
+    m_sourceRect.y2 += (m_destRect.y2 - original.y2) * scaleY;
+  }
 }
 
 //***************************************************************************************
@@ -323,7 +328,12 @@ void CBaseRenderer::CalculateFrameAspectRatio(unsigned int desired_width, unsign
 
 void CBaseRenderer::ManageRenderArea()
 {
-  const CRect newRect = CServiceBroker::GetWinSystem()->GetGfxContext().GetViewWindow();
+  // Hades (3.0): in the shape of the user's screen (windowing/ScreenShape.h), which the view window has in it, but for a
+  // picture that goes out as it is
+  const CGraphicContext& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+  const bool shape = gfx.GetScreenShape().Any() && gfx.IsFullScreenVideo() && !gfx.IsCalibrating();
+  m_shaped = shape && !LeavesPictureAsItIs();
+  const CRect newRect = shape && !m_shaped ? gfx.GetWholeViewWindow() : gfx.GetViewWindow();
   if (newRect.Width() != m_viewRect.Width() || newRect.Height() != m_viewRect.Height())
     CLog::Log(LOGDEBUG, "CBaseRenderer::ManageRenderArea: viewRect {:.0f}x{:.0f} -> {:.0f}x{:.0f}",
               m_viewRect.Width(), m_viewRect.Height(), newRect.Width(), newRect.Height());
@@ -390,8 +400,28 @@ void CBaseRenderer::ManageRenderArea()
 
 bool CBaseRenderer::ZoomToActiveArea(unsigned int stereoMode, float inputFrameRatio)
 {
-  const ACTIVEAREA::Decision& zoom = m_activeArea;
+  ACTIVEAREA::Decision zoom = m_activeArea;
   const CRect view = m_viewRect;
+  int width = static_cast<int>(m_sourceWidth);
+  int height = static_cast<int>(m_sourceHeight);
+  // (3.0) the shape of the user's screen: the area of the metadata, or what the bars of the picture leave. Of a 3D video,
+  // of the picture of each eye: its bars are at the top of the first picture and at the bottom of the second, or at both
+  // ends of the rows that they share
+  if (m_shaped)
+  {
+    if (stereoMode != 0)
+    {
+      width = static_cast<int>(m_sourceRect.Width());
+      height = static_cast<int>(m_sourceRect.Height());
+    }
+    const auto free = [this](const KODI::SUBTITLES::BARS::CBarsHysteresis& bars)
+    { return m_barsMeasured && bars.Now().height == static_cast<int>(m_sourceHeight) ? bars.Free() : -1; };
+    zoom = ACTIVEAREA::ForShape(stereoMode != 0 ? ACTIVEAREA::Decision{} : m_activeArea, width, height,
+                                free(m_subtitleBarsTop), free(m_subtitleBars));
+  }
+  else if (zoom.byShape && !LeavesPictureAsItIs())
+    // (a video beside the menus, which are in the shape themselves)
+    zoom = {};
   // (not asked: the setting is off, or no picture was presented with it on; and nothing to place
   // on before the view is known)
   if ((!zoom.asked && !m_activeAreaOn) || view.Width() <= 0.0f || view.Height() <= 0.0f)
@@ -407,14 +437,15 @@ bool CBaseRenderer::ZoomToActiveArea(unsigned int stereoMode, float inputFrameRa
   const CDisplaySettings& display = CDisplaySettings::GetInstance();
   if (!zoom.asked)
     off = ACTIVEAREA::OFF_SETTING;
+  else if (zoom.byShape && !m_shaped)
+    off = ACTIVEAREA::OFF_AS_IT_IS;
   else if (!zoom.Zoom())
     off = zoom.why ? zoom.why : ACTIVEAREA::OFF_WHOLE;
-  else if (zoom.width != static_cast<int>(m_sourceWidth) ||
-           zoom.height != static_cast<int>(m_sourceHeight))
+  else if (zoom.width != width || zoom.height != height)
     off = ACTIVEAREA::OFF_SIZE;
   else if (m_cropShown.Any())
     off = ACTIVEAREA::OFF_CROPPED;
-  else if (stereoMode != 0 || m_renderOrientation != 0)
+  else if ((stereoMode != 0 && !m_shaped) || m_renderOrientation != 0)
     off = ACTIVEAREA::OFF_3D;
   else if (m_videoSettings.m_ViewMode != ViewModeNormal || display.GetZoomAmount() != 1.0f ||
            display.GetPixelRatio() != 1.0f || display.GetVerticalShift() != 0.0f ||
@@ -429,11 +460,15 @@ bool CBaseRenderer::ZoomToActiveArea(unsigned int stereoMode, float inputFrameRa
     CalcDestRect(view.x1, view.y1, view.Width(), view.Height(), inputFrameRatio, 1.0f, 0.0f, whole);
     const float areaRatio =
         inputFrameRatio *
-        (static_cast<float>(zoom.area.Width()) / static_cast<float>(m_sourceWidth)) /
-        (static_cast<float>(zoom.area.Height()) / static_cast<float>(m_sourceHeight));
+        (static_cast<float>(zoom.area.Width()) / static_cast<float>(width)) /
+        (static_cast<float>(zoom.area.Height()) / static_cast<float>(height));
     CalcDestRect(view.x1, view.y1, view.Width(), view.Height(), areaRatio, 1.0f, 0.0f, fitted);
-    if (!ACTIVEAREA::PlaceForArea(fitted, whole, static_cast<int>(m_sourceWidth),
-                                  static_cast<int>(m_sourceHeight), zoom.area, dest))
+    if (zoom.byShape)
+    {
+      const double ratio = static_cast<double>(fitted.Width()) / static_cast<double>(fitted.Height());
+      fitted = ACTIVEAREA::AsWide(fitted, view, ratio, zoom.area.Height());
+    }
+    if (!ACTIVEAREA::PlaceForArea(fitted, whole, width, height, zoom.area, dest))
       off = ACTIVEAREA::OFF_NOT_LARGER;
   }
 
@@ -484,6 +519,13 @@ bool CBaseRenderer::ZoomToActiveArea(unsigned int stereoMode, float inputFrameRa
   if (!on)
     return false;
   m_destRect = dest;
+  // (the bars of one eye do not go over the picture of the other)
+  if (stereoMode != 0)
+  {
+    const CGraphicContext& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+    const RESOLUTION_INFO eye = gfx.GetResInfo();
+    CutTo(CRect(0.0f, 0.0f, static_cast<float>(eye.iWidth), static_cast<float>(eye.iHeight)));
+  }
   ClipRenderRect(view.x1, view.y1, view.Width(), view.Height());
   return true;
 }
