@@ -13,6 +13,7 @@
 #include "cores/AudioEngine/Utils/AEBitstreamPacker.h"
 #include "cores/AudioEngine/Utils/AEStreamInfo.h"
 #include "cores/AudioEngine/Utils/DialnormOverride.h"
+#include "cores/AudioEngine/Utils/TrueHDTimes.h"
 
 #include <list>
 #include <memory>
@@ -41,6 +42,8 @@ public:
 private:
   int GetData(uint8_t** dst);
   unsigned int PackTrueHD();
+  //! Hades: the time of what comes out: that of this unit, less this much
+  void SetTrueHDPts(int64_t unit, double secondsBefore, double frameSeconds);
   void Dialnorm();
   void DialnormSummary();
   void PublishDialnormSent(std::optional<int> sent);
@@ -61,6 +64,13 @@ private:
   std::vector<uint8_t> m_trueHDBuffer;
   unsigned int m_trueHDoffset = 0;
   unsigned int m_trueHDframes = 0;
+  //! Hades: the times of the units, the bytes that the parser took since the last reset, the first
+  //! unit of those packed for a RAW device, and the time of what comes out next (DVD_NOPTS_VALUE
+  //! while none is known)
+  AE::CTrueHDTimes m_trueHDTimes;
+  uint64_t m_trueHDParsed = 0;
+  int64_t m_trueHDFirstUnit = 0;
+  double m_trueHDPts = DVD_NOPTS_VALUE;
   bool m_deviceIsRAW{false};
 
   // Hades: the dialogue normalisation sent as 0 dB (setting audiooutput.hadesdialnorm), read for

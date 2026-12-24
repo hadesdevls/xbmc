@@ -155,7 +155,7 @@ CPackerMAT::CPackerMAT()
 // case they'll be preceded by smaller frames to keep the average bitrate constant.
 // A constant padding to 2560 bytes can work (this is how the ffmpeg spdifenc module works), however
 // high-bitrate streams can overshoot this size and therefor require proper handling of dynamic padding.
-bool CPackerMAT::PackTrueHD(const uint8_t* data, int size)
+bool CPackerMAT::PackTrueHD(const uint8_t* data, int size, int64_t unit)
 {
   // discard too small packets (cannot be valid)
   if (size < 10)
@@ -256,6 +256,7 @@ bool CPackerMAT::PackTrueHD(const uint8_t* data, int size)
     m_state.init = true;
     m_buffer.clear();
     m_bufferCount = 0;
+    m_bufferStart = {};
     return false;
   }
 
@@ -305,6 +306,10 @@ bool CPackerMAT::PackTrueHD(const uint8_t* data, int size)
     }
   }
 
+  // (Hades: the first unit that starts in this frame)
+  if (m_bufferStart.unit < 0 && GetCount() < MAT_BUFFER_LIMIT)
+    m_bufferStart = {unit, GetCount()};
+
   // write actual audio data to the buffer
   int remaining = FillDataBuffer(data, size, Type::DATA);
 
@@ -334,15 +339,26 @@ bool CPackerMAT::PackTrueHD(const uint8_t* data, int size)
   return !m_outputQueue.empty();
 }
 
-std::vector<uint8_t> CPackerMAT::GetOutputFrame()
+std::vector<uint8_t> CPackerMAT::GetOutputFrame(SFrameStart* start)
 {
   if (m_outputQueue.empty())
     return {};
 
-  std::vector<uint8_t> buffer = std::move(m_outputQueue.front());
+  std::vector<uint8_t> buffer = std::move(m_outputQueue.front().first);
+  if (start)
+    *start = m_outputQueue.front().second;
   m_outputQueue.pop_front();
 
   return buffer;
+}
+
+void CPackerMAT::Reset()
+{
+  m_state = {};
+  m_buffer.clear();
+  m_bufferCount = 0;
+  m_bufferStart = {};
+  m_outputQueue.clear();
 }
 
 void CPackerMAT::WriteHeader()
@@ -483,8 +499,9 @@ void CPackerMAT::FlushPacket()
   assert(GetCount() == MAT_BUFFER_SIZE);
 
   // push MAT packet to output queue
-  m_outputQueue.emplace_back(std::move(m_buffer));
+  m_outputQueue.emplace_back(std::move(m_buffer), m_bufferStart);
 
   m_buffer.clear();
   m_bufferCount = 0;
+  m_bufferStart = {};
 }
