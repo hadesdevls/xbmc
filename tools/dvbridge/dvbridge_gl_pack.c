@@ -271,9 +271,10 @@ struct dvbridge_gl_copier {
      * picture that asks for it, so that a copy without it is the one there was */
     struct copy_program {
         GLuint program;
-        GLint picture, flip_height, levels, limited, shift, noise_unit, dither, sharpen, bounds;
+        GLint picture, flip_height, levels, limited, shift, noise_unit, dither, sharpen, bounds, range;
     } plain, sharp;
     bool sharp_failed;
+    bool headroom;    /* dvbridge_gl_copier_headroom() */
     float sharpen[4]; /* its strength and the weights of the luma */
     float levels;     /* dvbridge_gl_copier_levels() */
     unsigned reader; /* Hades: the framebuffer that a picture kept in the form of the output is read by */
@@ -382,6 +383,7 @@ static const char COPY_FRAGMENT[] =
     "uniform highp sampler2D noise;\n"
     "uniform int dither;\n"
     "uniform ivec2 shift;\n"
+    "uniform vec2 range;\n"  /* the least and the most of a value (dvbridge_gl_copier_headroom()) */
     "out vec4 color;\n"
     DVBRIDGE_GL_COPY_FORM_GLSL
     "#ifdef SHARPEN\n"
@@ -389,7 +391,7 @@ static const char COPY_FRAGMENT[] =
     "uniform ivec4 bounds;\n"  /* the first and the last column and row of the picture */
     "vec3 at(ivec2 p)\n"
     "{\n"
-    "    return clamp(texelFetch(picture, clamp(p, bounds.xy, bounds.zw), 0).rgb, 0.0, 1.0);\n"
+    "    return clamp(texelFetch(picture, clamp(p, bounds.xy, bounds.zw), 0).rgb, range.x, range.y);\n"
     "}\n"
     /* The luma of the pixel taken away from the mean of the 3 x 3 around it (a Gaussian of sigma 1), by the
      * strength; under the level of grain (NOISE) less and less, and never out of what those nine pixels have,
@@ -411,7 +413,7 @@ static const char COPY_FRAGMENT[] =
     "        }\n"
     "    float d = y - mean / 4.8976400;\n"
     "    d *= clamp((abs(d) - 0.5 * NOISE) / (1.5 * NOISE), 0.0, 1.0);\n"
-    "    return clamp(c + (clamp(y + sharpen.x * d, low, high) - y), 0.0, 1.0);\n"
+    "    return clamp(c + (clamp(y + sharpen.x * d, low, high) - y), range.x, range.y);\n"
     "}\n"
     "#endif\n"
     "void main()\n"
@@ -420,7 +422,7 @@ static const char COPY_FRAGMENT[] =
     "    if (flip_height > 0)\n"
     "        p.y = flip_height - 1 - p.y;\n"
     "    p -= shift;\n"
-    "    vec3 c = clamp(texelFetch(picture, p, 0).rgb, 0.0, 1.0);\n"
+    "    vec3 c = clamp(texelFetch(picture, p, 0).rgb, range.x, range.y);\n"
     "#ifdef SHARPEN\n"
     "    c = sharpened(p, c);\n"
     "#endif\n"
@@ -434,6 +436,12 @@ void dvbridge_gl_copier_code_bits(struct dvbridge_gl_copier *c, int bits)
 {
     if (c)
         c->code_bits = bits == 8 || bits == 12 ? bits : 0;
+}
+
+void dvbridge_gl_copier_headroom(struct dvbridge_gl_copier *c, bool on)
+{
+    if (c)
+        c->headroom = on;
 }
 
 void dvbridge_gl_copier_levels(struct dvbridge_gl_copier *c, float levels)
@@ -484,8 +492,9 @@ static bool make_copy_program(struct copy_program *p, bool sharp)
     p->shift = glGetUniformLocation(p->program, "shift");
     p->sharpen = glGetUniformLocation(p->program, "sharpen");
     p->bounds = glGetUniformLocation(p->program, "bounds");
+    p->range = glGetUniformLocation(p->program, "range");
     if (linked && p->picture >= 0 && p->flip_height >= 0 && p->levels >= 0 && p->limited >= 0 &&
-        p->noise_unit >= 0 && p->dither >= 0 && p->shift >= 0 &&
+        p->noise_unit >= 0 && p->dither >= 0 && p->shift >= 0 && p->range >= 0 &&
         (!sharp || (p->sharpen >= 0 && p->bounds >= 0)))
         return true;
     glDeleteProgram(p->program);
@@ -819,6 +828,9 @@ static bool copy_into(struct dvbridge_gl_copier *c, unsigned texture, unsigned f
         glUniform1i(program->flip_height, flip ? height : 0);
         glUniform1f(program->levels, form.levels);
         glUniform1i(program->limited, form.range);
+        /* Hades: above white and below black, where the range has a place for them */
+        const bool beyond = c->headroom && form.range;
+        glUniform2f(program->range, beyond ? DVBRIDGE_HEADROOM_LOW : 0.0f, beyond ? DVBRIDGE_HEADROOM_HIGH : 1.0f);
         /* Hades: the texel of each pixel, from where the picture was moved (from the top left: down
          * is up in a flipped framebuffer, as the picture's rows are read there) */
         glUniform2i(program->shift, dx, dy);

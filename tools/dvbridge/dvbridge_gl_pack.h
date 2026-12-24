@@ -278,6 +278,13 @@ void dvbridge_gl_copier_destroy(struct dvbridge_gl_copier *copier);
  * limited range of the copies that follow: 8, 10 (without this call) or 12. A fixed-point one has
  * the codes of its own depth. */
 void dvbridge_gl_copier_code_bits(struct dvbridge_gl_copier *copier, int bits);
+/* Hades: the copies that follow into a limited range keep what the texture has above its white and below its black, which
+ * that range has a place for (dvbridge_render_set_headroom()); without it, or in full range, held within [0, 1] */
+void dvbridge_gl_copier_headroom(struct dvbridge_gl_copier *copier, bool on);
+/* the least and the most of a signal that limited range has a code for: 0 and 1023 of the 10 bits whose black is 64 and
+ * whose white is 940 (at 8 bits, a hair further than 0 and 255, which the framebuffer holds) */
+#define DVBRIDGE_HEADROOM_LOW (-64.0f / 876.0f)
+#define DVBRIDGE_HEADROOM_HIGH (959.0f / 876.0f)
 /* Hades: the copies that follow sharpen the picture, by strength (0: not, and the copy is the one without it,
  * shader and all; 1 at most), its luma as luma[] weighs red, green and blue. Each pixel is taken away from the mean of
  * the 3 x 3 around it, and stays within the lightest and the darkest of those: no line appears beside an edge. What is

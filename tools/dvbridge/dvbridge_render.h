@@ -355,6 +355,15 @@ void dvbridge_render_set_picture(struct dvbridge_renderer *renderer, uint64_t pi
  * True when the pictures are kept as codes. */
 #define DVBRIDGE_RENDER_HDR10_STORE 1
 bool dvbridge_render_hdr10_store(struct dvbridge_renderer *renderer, int levels, bool limited);
+/* Hades: for an output of limited range: the SDR and HLG pictures of dvbridge_render_plain() that follow keep what they
+ * have above their white and below their black (the codes of 10 bits over 940 and under 64, down to 0 and up to 1023), as
+ * Kodi's own shaders do: that range has a place for them, and it is the display that shows or cuts them. Everything within
+ * the range is drawn as without it, bit for bit, the 3D LUT of the display included, and what is outside goes on beside it.
+ * For a picture kept as values (dvbridge_render_hdr10_store() in limited range), whose copy must keep them too
+ * (dvbridge_gl_copier_headroom()). HDR10, whose white is 10000 cd/m2, a picture that is mapped to a display, and one
+ * drawn in the form of the framebuffer or into the tunnel are held within the range as before. */
+#define DVBRIDGE_RENDER_HEADROOM 1
+void dvbridge_render_set_headroom(struct dvbridge_renderer *renderer, bool on);
 /* Hades: or as the pixels that the copy writes into the framebuffer (form: dvbridge_gl_copier_form()), in the order of
  * its rows (flip: the first one the last of the picture), dithered there too: the picture is put with
  * dvbridge_gl_copier_put(), the same bytes as its copy, or drawn at once into the framebuffer

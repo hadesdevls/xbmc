@@ -3696,8 +3696,12 @@ void CDVBridgeGLES::LogConversion() const
 void CDVBridgeGLES::SetConversionTarget(unsigned int framebuffer, bool limited, int codeBits, bool form)
 {
   dvbridge_gl_copier_code_bits(m_copier, codeBits);
+  // Hades: limited range has a place for what an SDR or HLG picture has above white and below black: Kodi's own
+  // shaders send it, and so do the pictures drawn as they are with an upscaler
+  dvbridge_gl_copier_headroom(m_copier, limited);
   if (!m_renderer)
     return;
+  dvbridge_render_set_headroom(m_renderer, limited);
   const int levels = dvbridge_gl_copy_levels(framebuffer);
   m_convertFramebuffer = framebuffer;
   // Hades: as the pixels of the window, where nothing needs their values (the sharpness, set before this, does), nor
