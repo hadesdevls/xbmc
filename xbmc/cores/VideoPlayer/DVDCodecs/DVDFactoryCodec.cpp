@@ -98,8 +98,8 @@ std::unique_ptr<CDVDVideoCodec> CDVDFactoryCodec::CreateVideoCodec(CDVDStreamInf
     pCodec = std::make_unique<CDVDVideoCodecFFmpeg>(processInfo);
     return pCodec->Open(hint, options) ? std::move(pCodec) : nullptr;
   }
-  // platform specific video decoders
-  if (!(hint.codecOptions & CODEC_FORCE_SOFTWARE))
+  // platform specific video decoders (Hades: not for a stream that one of them handed back)
+  if (!(hint.codecOptions & (CODEC_FORCE_SOFTWARE | CODEC_HANDED_BACK)))
   {
     for (auto &codec : m_hwVideoCodecs)
     {

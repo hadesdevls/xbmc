@@ -165,7 +165,9 @@ public:
     VC_FLUSHED,         //< the decoder lost it's state, we need to restart decoding again
     VC_NOBUFFER,        //< last FFmpeg GetBuffer failed
     VC_REOPEN,          //< decoder request to re-open
-    VC_EOF              //< EOF
+    VC_EOF,             //< EOF
+    VC_HANDBACK         //< Hades: the decoder cannot decode the stream: VideoPlayer gives it, with
+                        //< the packets it kept for it, to one that is not the platform's
   };
 
   explicit CDVDVideoCodec(CProcessInfo &processInfo) : m_processInfo(processInfo) {}
