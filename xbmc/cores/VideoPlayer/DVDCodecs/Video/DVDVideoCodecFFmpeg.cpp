@@ -544,8 +544,10 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
   // Hades: ... or the stream is sent as the HDR10+ it also is (CDVDStreamInfo::doviHdr10PlusWins,
   // videoscreen.hadesdualhdr): its pictures go to the ordinary output, with their own HDR10+ metadata
   m_dvNoNative = m_dvNoNative || hints.doviHdr10PlusWins;
-  // Hades: ... or its profile does not go out natively (DVBRIDGE::NativeProfile(): profile 20)
-  m_dvProfileNotNative = !DVBRIDGE::NativeProfile(hints.dovi.dv_profile);
+  // Hades: ... or its profile does not go out natively (DVBRIDGE::NativeProfile(): profile 20, unless
+  // it was tried with this display)
+  m_dvProfileNotNative = !DVBRIDGE::NativeProfile(
+      hints.dovi.dv_profile, hints.dovi.dv_profile == 20 && DVBRIDGE::SendsProfile20());
   m_dvNoNative = m_dvNoNative || m_dvProfileNotNative;
   // Hades: and the pictures of any stream, HDR or not, say whether the user chose to send this video
   // as SDR (OutputChoice::SDR; what an SDR picture does with it is nothing)
@@ -2257,16 +2259,16 @@ void CDVDVideoCodecFFmpeg::CheckDVBaseLayer(VideoPicture* picture,
   m_dvBaseDeclaredPq = pq;
   if (pq)
     CLog::Log(LOGINFO,
-              "DVBridge: the base layer of this stream is in HLG (Dolby Vision profile 8.4 or "
-              "10.4), and its RPU declares its HDR picture in SMPTE ST 2084 at {} bits: it is "
+              "DVBridge: the base layer of this stream is in HLG (Dolby Vision profile 8.4, 10.4 "
+              "or 20.4), and its RPU declares its HDR picture in SMPTE ST 2084 at {} bits: it is "
               "composed as ETSI GS CCM 001 composes a base layer in ST 2084 (the reshaping of the "
               "RPU takes the HLG signal there)",
               static_cast<int>(header.vdr_bit_depth));
   else
     CLog::Log(
         LOGWARNING,
-        "DVBridge: the base layer of this stream is in HLG (Dolby Vision profile 8.4 or "
-        "10.4), and its RPU does not declare its HDR picture in SMPTE ST 2084 (signal_eotf {} "
+        "DVBridge: the base layer of this stream is in HLG (Dolby Vision profile 8.4, 10.4 "
+        "or 20.4), and its RPU does not declare its HDR picture in SMPTE ST 2084 (signal_eotf {} "
         "with parameters {} {} {}, signal_bit_depth {}, vdr_bit_depth {}): ETSI GS CCM 001 "
         "does not say how such a picture is composed, so it is neither sent as native Dolby "
         "Vision nor reconstructed for output as HDR10; it plays as Kodi plays HLG",

@@ -50,6 +50,7 @@ inline constexpr std::array VALUES{
     Value{"videoscreen.hadesdvtransport", "2"},
     Value{"videoscreen.hadesdvavibt2020", "false"},
     Value{"videoscreen.hadesdv1080", "false"},
+    Value{"videoscreen.hadesdvprofile20", "false"},
     Value{"videoscreen.hadesdvtrydisplay", "false"},
     Value{"videoscreen.hadesdvnative", "false"},
     Value{"videoscreen.hadeshdr10plusdp", "false"},

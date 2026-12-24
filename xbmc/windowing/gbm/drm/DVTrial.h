@@ -37,6 +37,9 @@ enum class Way
   //! HDR10+ through a DisplayPort connector of i915 or xe (CHDR10PlusOutput::OnRequest(),
   //! videoscreen.hadeshdr10plusdp)
   HDR10PLUS_DP,
+  //! of a 3D film of profile 20 that plays one view, in 2D (DVBRIDGE::NativeProfile(),
+  //! videoscreen.hadesdvprofile20)
+  PROFILE_20,
   //! to a display whose Dolby Vision block is of a version that nobody here knows
   //! (CDisplayInfo::DolbyVisionUnknownVersion(), videoscreen.hadesdvtrydisplay)
   DISPLAY,
@@ -45,7 +48,8 @@ enum class Way
 //! What is tried is a way of sending native Dolby Vision
 constexpr bool IsNative(Way way)
 {
-  return way == Way::CONVERTER || way == Way::RASTER_1080 || way == Way::DISPLAY;
+  return way == Way::CONVERTER || way == Way::RASTER_1080 || way == Way::PROFILE_20 ||
+         way == Way::DISPLAY;
 }
 
 //! How it ended
@@ -70,6 +74,7 @@ constexpr std::string_view NameOf(Way way)
 {
   return way == Way::RASTER_1080    ? "1080p"
          : way == Way::HDR10PLUS_DP ? "hdr10plus"
+         : way == Way::PROFILE_20   ? "profile20"
          : way == Way::DISPLAY      ? "display"
                                     : std::string_view();
 }
@@ -122,7 +127,7 @@ inline Kept ReadKept(std::string_view text)
     if (end == std::string_view::npos)
       break;
     text = text.substr(end + 1);
-    for (const Way way : {Way::RASTER_1080, Way::HDR10PLUS_DP, Way::DISPLAY})
+    for (const Way way : {Way::RASTER_1080, Way::HDR10PLUS_DP, Way::PROFILE_20, Way::DISPLAY})
     {
       const size_t space = line.find(' ');
       if (space != std::string_view::npos && EntryOf(way, line.substr(space + 1)) == line)

@@ -4584,6 +4584,23 @@
         </dependencies>
         <control type="toggle" />
       </setting>
+      <!-- Hades: native output for a 3D film in Dolby Vision (profile 20) that plays in 2D, one of its views, instead
+           of HDR10 rebuilt from it. Turned on, it is tried with the display in use, and stays on only after a Yes
+           (windowing/gbm/WinSystemGbm.cpp, TrySetting()) -->
+      <setting id="videoscreen.hadesdvprofile20" type="boolean" label="67100" help="67101">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>false</default>
+        <dependencies>
+          <dependency type="enable" setting="videoscreen.hadesdvnative" operator="is">true</dependency>
+        </dependencies>
+        <control type="toggle" />
+      </setting>
       <!-- Hades: shown only where the output is a DisplayPort connector with a DisplayPort to HDMI
            converter behind it that the driver takes, on the board or in an adapter or USB-C hub
            (the kernel's DVBRIDGE_DV_CONVERTER is not "none") -->

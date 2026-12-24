@@ -8291,3 +8291,27 @@ msgstr "Solo para una tele que no se ve"
 msgctxt "#67011"
 msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
 msgstr "¿Quitar esta llave? Ya no entrará nadie con ella, y no cambia nada más."
+
+msgctxt "#67100"
+msgid "Dolby Vision for 3D films shown in 2D"
+msgstr "Dolby Vision para películas 3D vistas en 2D"
+
+msgctxt "#67101"
+msgid "Some 3D films are made in Dolby Vision, those for the Vision Pro for example. When one of them plays in 2D, LibreELEC Hades sends it as HDR10, rebuilt with its Dolby Vision, or as HLG where the film is made over HLG. With this on, it goes out as Dolby Vision, as any other film does. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. In 3D nothing changes. It has not been tried on a real display yet."
+msgstr "Algunas películas 3D están hechas en Dolby Vision, por ejemplo las de las Vision Pro. Cuando una de ellas se ve en 2D, LibreELEC Hades la envía en HDR10, reconstruida con su Dolby Vision, o en HLG si está hecha sobre HLG. Con esto activado sale en Dolby Vision, como cualquier otra película. Al activarlo se reproduce una carta de prueba durante unos segundos y se te pregunta si la ves bien. Si la pantalla se queda oscura, no hagas nada: todo vuelve solo y esto se queda apagado. Tu sí se guarda solo para esta pantalla. En 3D no cambia nada. Todavía no se probó en una pantalla real."
+
+msgctxt "#67102"
+msgid "A test pattern will play for a few seconds in Dolby Vision, coded as these films are.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Se va a reproducir durante unos segundos una carta de prueba en Dolby Vision, codificada como estas películas.[CR][CR]Si la ves con sus colores bien, elige Sí cuando se te pregunte. Si la pantalla se queda oscura o los colores se ven mal, no hagas nada: todo vuelve solo."
+
+msgctxt "#67103"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes sends 3D films shown in 2D as Dolby Vision to this display. Without an answer, everything goes back in 15 seconds."
+msgstr "¿Ves la carta de prueba, con sus colores bien? Si tu tele muestra el tipo de señal, debería decir Dolby Vision.[CR]Sí envía a esta pantalla en Dolby Vision las películas 3D vistas en 2D. Sin respuesta, todo vuelve en 15 segundos."
+
+msgctxt "#67104"
+msgid "3D films shown in 2D go out as Dolby Vision to this display"
+msgstr "Las películas 3D vistas en 2D salen en Dolby Vision hacia esta pantalla"
+
+msgctxt "#67105"
+msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
+msgstr "Esta entrada de la tele no ofrece ahora Dolby Vision, o la salida nativa de Dolby Vision está apagada. En muchas teles vuelve cuando la entrada deja el modo de juego. Entonces activa esto otra vez. Mientras tanto estas películas salen como hasta ahora."

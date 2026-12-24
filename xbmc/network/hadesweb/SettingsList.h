@@ -83,6 +83,7 @@ inline constexpr std::array MAY_GO_BLACK{
 //! the yes. So nothing else asks about them, and a Moment that starts by itself does not have them
 inline constexpr std::array TRIED_AT_THE_TV{
     std::string_view{"videoscreen.hadesdv1080"},
+    std::string_view{"videoscreen.hadesdvprofile20"},
     std::string_view{"videoscreen.hadesdvtrydisplay"},
     std::string_view{"videoscreen.hadeshdr10plusdp"},
 };

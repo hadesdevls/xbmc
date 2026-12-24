@@ -209,6 +209,9 @@ public:
   //! Latency as NativeDVLowLatency() says, the HDMI 1.4b signalling as NativeDVHdmi14b() says, else
   //! the Standard mode
   DV_DISPLAY::Signal NativeDVSignal() const;
+  //! Hades: a Dolby Vision video of profile 20 (a 3D film) that plays one view may go out natively:
+  //! videoscreen.hadesdvprofile20, and the Yes of its trial (DVBRIDGE::NativeProfile())
+  bool SendsDVProfile20() const { return TriedSettingOn(DV_TRIAL::Way::PROFILE_20); }
   //! Hades: native output is signalled with the HDMI 1.4b vendor InfoFrame: it is turned on in the
   //! settings (videoscreen.hadesdvhdmi14b, as read when the last video started) and the display
   //! asks for it (CDisplayInfo::SupportsHdmi14bDolbyVision(): TVs of 2016, LG OLED among them).
@@ -1174,6 +1177,8 @@ protected:
   mutable std::atomic<int> m_dvRaster1080On{-1};
   //! Hades: ... and HDR10+ through a DisplayPort connector of i915 or xe: videoscreen.hadeshdr10plusdp
   mutable std::atomic<int> m_hdr10PlusDpOn{-1};
+  //! Hades: ... and a 3D film of Dolby Vision profile 20 that plays one view: videoscreen.hadesdvprofile20
+  mutable std::atomic<int> m_dvProfile20On{-1};
   //! Hades: ... and native output to this display, whose Dolby Vision block is not known:
   //! videoscreen.hadesdvtrydisplay (DVDisplayInfo())
   mutable std::atomic<int> m_dvDisplayOn{-1};

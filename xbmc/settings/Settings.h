@@ -628,6 +628,7 @@ public:
   //! display asks for it (TVs of 2016); off by default, from the next video
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVHDMI14B = "videoscreen.hadesdvhdmi14b";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDV1080 = "videoscreen.hadesdv1080";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVPROFILE20 = "videoscreen.hadesdvprofile20";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVTRYDISPLAY = "videoscreen.hadesdvtrydisplay";
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVMENUS = "videoscreen.hadesdvmenus";
   //! Hades: the Dolby Vision signals that the user kept the menus in, and those that they did not

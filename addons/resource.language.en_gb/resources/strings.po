@@ -34999,3 +34999,39 @@ msgstr ""
 msgctxt "#67011"
 msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
 msgstr ""
+
+#. Hades: label of setting "videoscreen.hadesdvprofile20"
+#: system/settings/settings.xml
+msgctxt "#67100"
+msgid "Dolby Vision for 3D films shown in 2D"
+msgstr ""
+
+#. Hades: help of setting "videoscreen.hadesdvprofile20"
+#: system/settings/settings.xml
+msgctxt "#67101"
+msgid "Some 3D films are made in Dolby Vision, those for the Vision Pro for example. When one of them plays in 2D, LibreELEC Hades sends it as HDR10, rebuilt with its Dolby Vision, or as HLG where the film is made over HLG. With this on, it goes out as Dolby Vision, as any other film does. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. In 3D nothing changes. It has not been tried on a real display yet."
+msgstr ""
+
+#. Hades: before "Dolby Vision for 3D films shown in 2D" (67100) is tried (Cancel, and Start)
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#67102"
+msgid "A test pattern will play for a few seconds in Dolby Vision, coded as these films are.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr ""
+
+#. Hades: the question while the test pattern of 67100 plays (15 seconds; no answer is No)
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#67103"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes sends 3D films shown in 2D as Dolby Vision to this display. Without an answer, everything goes back in 15 seconds."
+msgstr ""
+
+#. Hades: after a Yes to 67103
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#67104"
+msgid "3D films shown in 2D go out as Dolby Vision to this display"
+msgstr ""
+
+#. Hades: 67100 was turned on where there is no native Dolby Vision to try it with
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+msgctxt "#67105"
+msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
+msgstr ""

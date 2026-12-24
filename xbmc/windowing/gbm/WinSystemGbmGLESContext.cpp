@@ -4068,8 +4068,10 @@ bool StreamEligible(const CDVDStreamInfo& stream, bool anyMode)
   const bool software = (stream.codecOptions & CODEC_FORCE_SOFTWARE) != 0;
   // (Hades: nor a video sent as the HDR10+ it also is: CDVDStreamInfo::doviHdr10PlusWins; nor one
   // of a profile that does not go out natively: DVBRIDGE::NativeProfile())
-  const bool chosen = DVBRIDGE::NativeAllowed(DVBRIDGE::GetOutputChoice()) &&
-                      !stream.doviHdr10PlusWins && DVBRIDGE::NativeProfile(stream.dovi.dv_profile);
+  const bool chosen =
+      DVBRIDGE::NativeAllowed(DVBRIDGE::GetOutputChoice()) && !stream.doviHdr10PlusWins &&
+      DVBRIDGE::NativeProfile(stream.dovi.dv_profile,
+                              stream.dovi.dv_profile == 20 && DVBRIDGE::SendsProfile20());
   // (Hades: not a picture bigger than the raster that the output carries, decided here, before the
   // display enters Dolby Vision: DVBRIDGE::SourceFitsRaster())
   const bool fits = DVBRIDGE::SourceFitsRaster(stream.width, stream.height);
@@ -4097,6 +4099,12 @@ bool PictureEligible(const VideoPicture* picture, bool anyMode)
                                                      static_cast<int>(picture->iHeight)));
 }
 } // namespace
+
+bool DVBRIDGE::SendsProfile20()
+{
+  const auto* window = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  return window && window->SendsDVProfile20();
+}
 
 bool DVBRIDGE::WantsNativeOutput(const VideoPicture* picture)
 {

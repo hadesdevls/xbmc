@@ -2661,6 +2661,15 @@ constexpr const char* DV_CONVERTER_TESTS = "special://profile/hades-dv-converter
 //! one in HDR10+
 constexpr const char* DV_TRIAL_PATTERN = "/usr/share/hades/patterns/hades-converter-dv81.mkv";
 constexpr const char* HDR10PLUS_TRIAL_PATTERN = "/usr/share/hades/patterns/hades-trial-hdr10plus.mkv";
+//! ... and in the Dolby Vision of the 3D films, profile 20 (one view)
+constexpr const char* DV_PROFILE20_TRIAL_PATTERN = "/usr/share/hades/patterns/hades-trial-dv20.mkv";
+
+const char* TrialPatternOf(DV_TRIAL::Way way)
+{
+  return way == DV_TRIAL::Way::PROFILE_20 ? DV_PROFILE20_TRIAL_PATTERN
+         : DV_TRIAL::IsNative(way)        ? DV_TRIAL_PATTERN
+                                          : HDR10PLUS_TRIAL_PATTERN;
+}
 
 std::vector<DV_CONVERTER::Kept> ReadDVConverterTests()
 {
@@ -2712,6 +2721,9 @@ constexpr TriedSetting TRIED_SETTINGS[] = {
      "Dolby Vision at 1920x1080", 66590, 66592, 66593, 66594, 66595, 66596, 66599},
     {DV_TRIAL::Way::HDR10PLUS_DP, CSettings::SETTING_VIDEOSCREEN_HADESHDR10PLUSDP,
      "HDR10+ over DisplayPort", 66600, 66602, 66603, 66604, 66605, 66596, 66606},
+    {DV_TRIAL::Way::PROFILE_20, CSettings::SETTING_VIDEOSCREEN_HADESDVPROFILE20,
+     "Dolby Vision for 3D films shown in 2D (profile 20)", 67100, 67102, 66611, 67103, 67104, 66596,
+     66614},
     {DV_TRIAL::Way::DISPLAY, CSettings::SETTING_VIDEOSCREEN_HADESDVTRYDISPLAY,
      "Dolby Vision on a display whose Dolby Vision block is not known", 66608, 66610, 66611, 66612,
      66613, 66596, 66614},
@@ -2858,6 +2870,7 @@ void CWinSystemGbm::SetDVConverterDisplay(const std::vector<uint8_t>& edid)
   UpdateDVConverterTested();
   // (the answers of the trials are of the display)
   m_dvRaster1080On = -1;
+  m_dvProfile20On = -1;
   m_hdr10PlusDpOn = -1;
   m_dvDisplayOn = -1;
 }
@@ -2938,7 +2951,7 @@ DV_TRIAL::End CWinSystemGbm::RunDVTrial(DV_TRIAL::Way way,
   using namespace std::chrono_literals;
   using DV_TRIAL::End;
   reason.clear();
-  const char* const pattern = DV_TRIAL::IsNative(way) ? DV_TRIAL_PATTERN : HDR10PLUS_TRIAL_PATTERN;
+  const char* const pattern = TrialPatternOf(way);
   const unsigned int events = output.link.hotplugs;
   const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
   auto sameLink = [&]()
@@ -3193,6 +3206,7 @@ bool CWinSystemGbm::TriedSettingOn(DV_TRIAL::Way way) const
     return true;
   std::atomic<int>& latched =
       way == DV_TRIAL::Way::HDR10PLUS_DP ? m_hdr10PlusDpOn
+      : way == DV_TRIAL::Way::PROFILE_20 ? m_dvProfile20On
       : way == DV_TRIAL::Way::DISPLAY    ? m_dvDisplayOn
                                          : m_dvRaster1080On;
   int on = latched;
@@ -3282,6 +3296,10 @@ void CWinSystemGbm::TrySetting(DV_TRIAL::Way way)
     refused = text(66607);
   else if (way == DV_TRIAL::Way::DISPLAY && (DVTurnedOff() || !SupportsDVTryDisplayChoice()))
     refused = text(66615);
+  // (one that failed before is tried again with the pattern, and says why if it fails again)
+  else if (way == DV_TRIAL::Way::PROFILE_20 &&
+           (DVTurnedOff() || (!m_dvDisabled && !SupportsNativeDVOutput(true))))
+    refused = text(67105);
   else if (way == DV_TRIAL::Way::RASTER_1080 &&
            (DVTurnedOff() || NativeDVSignal() != DV_DISPLAY::Signal::STANDARD))
     refused = text(66597);
@@ -3299,6 +3317,7 @@ void CWinSystemGbm::TrySetting(DV_TRIAL::Way way)
       way, output,
       {tried.what, heading, text(tried.explain), text(tried.waiting), text(tried.question)}, reason);
   m_dvRaster1080On = -1;
+  m_dvProfile20On = -1;
   m_hdr10PlusDpOn = -1;
   m_dvDisplayOn = -1;
   if (end == DV_TRIAL::End::NO_NATIVE)
@@ -3684,9 +3703,11 @@ bool CWinSystemGbm::DVNewVideo()
       CLog::Log(LOGINFO, "DVBridge: Dolby Vision Low-Latency is {} in the settings",
                 now ? "turned on" : "turned off");
   }
-  // Hades: and Dolby Vision at 1920x1080 (DVRasters()), HDR10+ over DisplayPort (HDR10PlusSends())
+  // Hades: and Dolby Vision at 1920x1080 (DVRasters()), of a 3D film that plays in 2D
+  // (SendsDVProfile20()), HDR10+ over DisplayPort (HDR10PlusSends())
   // and a display whose Dolby Vision block is not known (DVDisplayInfo())
   m_dvRaster1080On = -1;
+  m_dvProfile20On = -1;
   m_hdr10PlusDpOn = -1;
   m_dvDisplayOn = -1;
   // Hades: and the HDMI 1.4b signalling

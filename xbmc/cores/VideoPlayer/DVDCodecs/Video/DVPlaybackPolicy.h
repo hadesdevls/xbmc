@@ -713,19 +713,26 @@ constexpr bool NativeAllowed(OutputChoice choice)
 /*!
  * \brief Hades: whether a Dolby Vision stream of this profile may go out natively
  *
- * Not profile 20, Dolby Vision in MV-HEVC (the 3D films made for the Vision Pro, Apple's only
- * Dolby Vision for stereo video). Its base view with its RPU could go to a display in Dolby Vision
- * as profile 5 does (Dolby defines its base layer of compatibility 0 as that of profile 5), but no
- * display was seen taking it so, and one that does not take its RPU shows wrong colours or
- * nothing. It is rebuilt by the bridge and sent as HDR10, or mapped to SDR, as profile 5 is on a
- * display without Dolby Vision (BaseLayerIsNoPicture()); with an HLG base layer (compatibility 4)
- * it plays as HLG. (Its two views, a 3D picture, never go out in Dolby Vision: no display takes
- * Dolby Vision in 3D over HDMI, and a stereoscopic video is never eligible: Eligible().)
+ * Profile 20, Dolby Vision in MV-HEVC (the 3D films made for the Vision Pro, Apple's only Dolby
+ * Vision for stereo video), only where the person asked for it and saw it on this display
+ * (tried20: SendsProfile20()): nobody was seen doing it yet. Its base view with its RPU goes out as
+ * the profile of one view that its base layer is that of, on the same conditions, and the cable is
+ * the same: it says no profile, and the bridge is told none. With compatibility 0 (IPT-PQ-c2, as
+ * Dolby defines it) that is profile 5; with 4 (HLG) it is 8.4, sent only where its RPU declares its
+ * HDR picture in ST 2084 (BaseLayerComposable()), else played as HLG. Not tried, or where native
+ * output is not to be had, the first is rebuilt by the bridge and sent as HDR10, or mapped to SDR
+ * (BaseLayerIsNoPicture()), and the second plays as HLG. (Its two views, a 3D picture, never go out
+ * in Dolby Vision: no display takes Dolby Vision in 3D over HDMI, and a stereoscopic video is never
+ * eligible: Eligible().)
  */
-constexpr bool NativeProfile(int profile)
+constexpr bool NativeProfile(int profile, bool tried20)
 {
-  return profile != 20;
+  return profile != 20 || tried20;
 }
+
+//! ... and whether a stream of profile 20 may, on the output of now (videoscreen.hadesdvprofile20, and
+//! the Yes of its trial)
+bool SendsProfile20();
 
 //! Hades: a choice that reconstructs every Dolby Vision stream for output as HDR10, and never sends
 //! it natively: HDR10 (as kept for a file before 1.0 RC7), REBUILT_HDR10 and REBUILT_HDR10PLUS,
@@ -1451,8 +1458,8 @@ constexpr int BASE_LAYER_HLG_TO_PQ = 3;
 /*!
  * \brief Hades: the transfer of the base layer of a Dolby Vision stream, as the record of the
  *        stream says it: SDR, in Recommendation ITU-R BT.1886, where its base layer signal
- *        compatibility is 2 (profiles 8.2, 9.2 and 10.2); HLG where it is 4 (profiles 8.4 and
- *        10.4); otherwise SMPTE ST 2084, or what the compatibility does not say
+ *        compatibility is 2 (profiles 8.2, 9.2 and 10.2); HLG where it is 4 (profiles 8.4, 10.4
+ *        and 20.4); otherwise SMPTE ST 2084, or what the compatibility does not say
  *
  * ETSI GS CCM 001 composes a base layer in BT.1886 at 14 bits and converts the picture to SMPTE ST
  * 2084 (clause 5.5). It does not name one in HLG: the bridge composes that as one in ST 2084 where
