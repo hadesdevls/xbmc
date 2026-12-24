@@ -1,0 +1,220 @@
+/*
+ *  Copyright (C) 2026 Hades
+ *  This file is part of LibreELEC Hades. It is not in Kodi as Team Kodi publishes it.
+ *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
+ */
+
+#pragma once
+
+#include "utils/DisplayInfo.h"
+
+#include <cstdint>
+#include <optional>
+#include <utility>
+
+namespace KODI
+{
+namespace WINDOWING
+{
+namespace GBM
+{
+
+/*!
+ * \brief The HDR signalling of the output, as CWinSystemGbm::SetHDR() asks for it
+ *
+ * Kodi took the EOTF of a picture as the one of the output before it looked at whether the
+ * display declares it, released the blob of the metadata only where it made a new one, and did
+ * not look at whether the property was added to the request. So GetEotf() said HLG for an HLG
+ * video on a display that declares PQ only, with nothing sent: its PGS subtitles were not
+ * converted to sRGB (ShouldConvertPQPaletteToSRGB()), a capture was tagged HLG, and the depth of
+ * an HDR output was asked of an SDR one. The same with a display whose EDID, read again when a
+ * video starts, no longer declares HDR, and with a blob that the driver did not make. And
+ * SetHDR() said that HDR goes out for metadata that was not queued.
+ *
+ * Here the state (the EOTF that GetEotf() says, the blob of the metadata, the value that a
+ * modeset queues again) changes only with what the request carries:
+ * - the metadata of a picture is made and queued where the connector and the display take its
+ *   EOTF; then, and only then, the state is the picture's;
+ * - otherwise the output signals no HDR for it: metadata of another picture that is still
+ *   queued is taken away (where none is, nothing is queued: no modeset that changes nothing);
+ * - where not even that can be queued, the state stays as it was, since it is what the kernel
+ *   still has, and the blob stays alive while its id may be queued again.
+ * Whether a commit that carries the request is then accepted is not decided here (a refused
+ * commit falls back to the request before it: CDRMAtomic).
+ *
+ * Nothing of DRM is here: a test runs it on the host, with doubles of the request and the blob.
+ */
+class CHDRSignal
+{
+public:
+  //! Why the output signals HDR for a picture, or does not
+  enum class Reason
+  {
+    SENT, //!< its metadata is queued: the output signals its EOTF
+    NOT_HDR, //!< no picture, or one that is neither PQ nor HLG
+    NO_PROPERTY, //!< the connector has no HDR_OUTPUT_METADATA
+    NO_DISPLAY_INFO, //!< no EDID of the display could be read
+    NO_STATIC_HDR, //!< the display declares no HDR static metadata (type 1)
+    NO_EOTF, //!< ... or not the EOTF of the picture (HLG on a display that declares PQ only)
+    NO_BLOB, //!< the driver did not make the blob of the metadata
+    NOT_QUEUED, //!< the property could not be added to the request
+  };
+
+  //! What the connector and the display take, as read for the picture
+  struct Display
+  {
+    bool property = false; //!< the connector has HDR_OUTPUT_METADATA
+    bool info = false; //!< display information from an EDID
+    bool staticHdr = false; //!< ... that declares HDR static metadata, type 1
+    bool eotf = false; //!< ... with the EOTF of the picture
+  };
+
+  //! What a request did
+  struct Outcome
+  {
+    Reason reason = Reason::NOT_HDR;
+    bool cleared = false; //!< metadata of another picture was taken away
+    bool kept = false; //!< ... or could not be: the state stays the one before
+    bool Sent() const { return reason == Reason::SENT; }
+  };
+
+  //! Whether the output can be asked for the HDR of a picture: SENT where it can
+  static Reason Admit(const Display& display)
+  {
+    if (!display.property)
+      return Reason::NO_PROPERTY;
+    if (!display.info)
+      return Reason::NO_DISPLAY_INFO;
+    if (!display.staticHdr)
+      return Reason::NO_STATIC_HDR;
+    if (!display.eotf)
+      return Reason::NO_EOTF;
+    return Reason::SENT;
+  }
+
+  /*!
+   * \brief Asks the output for the HDR signalling of a picture, or for none
+   * \param eotf, blob, queued the state: what GetEotf() says, the blob of the metadata queued, and
+   *        the value queued last for HDR_OUTPUT_METADATA (what a modeset queues again)
+   * \param want the EOTF of the picture, PQ or HLG; nothing for no picture or one of no HDR
+   * \param display what the connector and the display take (only the property, without want)
+   * \param always without want, no HDR metadata is queued even where none is known to be: no
+   *        picture (Kodi's start, the end of a video)
+   * \param out the request. Make() makes the blob of the picture's metadata (an invalid one when
+   *        the driver does not); Queue(value) adds HDR_OUTPUT_METADATA = value to it, false when
+   *        it was not; Modeset() makes its commit a modeset; Along() queues what goes with HDR
+   *        metadata of a picture.
+   */
+  template<typename Blob, typename Out>
+  static Outcome Request(UTILS::Eotf& eotf,
+                         Blob& blob,
+                         std::optional<uint64_t>& queued,
+                         std::optional<UTILS::Eotf> want,
+                         const Display& display,
+                         bool always,
+                         Out& out)
+  {
+    Outcome outcome;
+    if (want)
+    {
+      outcome.reason = Admit(display);
+      if (outcome.reason == Reason::SENT)
+      {
+        // The blob before stays until this one is queued: its id is still the one to queue
+        // again if this one is not
+        Blob made = out.Make();
+        if (!made.IsValid())
+          outcome.reason = Reason::NO_BLOB;
+        else if (!out.Queue(made.Get()))
+          outcome.reason = Reason::NOT_QUEUED;
+        else
+        {
+          out.Along();
+          out.Modeset();
+          queued = made.Get();
+          blob = std::move(made);
+          eotf = *want;
+          return outcome;
+        }
+      }
+    }
+
+    // No HDR for this picture. A connector without the property signals none.
+    if (!display.property)
+    {
+      eotf = UTILS::Eotf::TRADITIONAL_SDR;
+      return outcome;
+    }
+    const bool signalled = queued && *queued != 0;
+    if (!always && !signalled)
+    {
+      eotf = UTILS::Eotf::TRADITIONAL_SDR;
+      return outcome;
+    }
+    if (!out.Queue(0))
+    {
+      // What was queued is what the kernel keeps
+      outcome.kept = signalled;
+      if (!signalled)
+        eotf = UTILS::Eotf::TRADITIONAL_SDR;
+      return outcome;
+    }
+    out.Modeset();
+    queued = 0;
+    blob.Reset();
+    eotf = UTILS::Eotf::TRADITIONAL_SDR;
+    outcome.cleared = signalled;
+    return outcome;
+  }
+
+  /*!
+   * \brief Whether why a picture of HDR goes out without it is written to the log: once for the
+   *        same reason, until HDR goes out or a request without HDR comes (the end of a video)
+   * \param told the reason written last
+   */
+  static bool Tell(std::optional<UTILS::Eotf> want,
+                   const Outcome& outcome,
+                   std::optional<Reason>& told)
+  {
+    if (!want || outcome.Sent())
+    {
+      told.reset();
+      return false;
+    }
+    if (told == outcome.reason)
+      return false;
+    told = outcome.reason;
+    return true;
+  }
+
+  //! The reason, for the log
+  static const char* Why(Reason reason)
+  {
+    switch (reason)
+    {
+      case Reason::SENT:
+        return "its HDR metadata is queued";
+      case Reason::NOT_HDR:
+        return "it is no PQ or HLG video";
+      case Reason::NO_PROPERTY:
+        return "the driver has no HDR_OUTPUT_METADATA on this connector";
+      case Reason::NO_DISPLAY_INFO:
+        return "no EDID of the display could be read";
+      case Reason::NO_STATIC_HDR:
+        return "the display declares no HDR (no HDR static metadata in its EDID)";
+      case Reason::NO_EOTF:
+        return "the display does not declare this transfer function in its EDID";
+      case Reason::NO_BLOB:
+        return "the driver did not make the blob of its HDR metadata";
+      case Reason::NOT_QUEUED:
+        return "its HDR metadata could not be added to the request";
+    }
+    return "";
+  }
+};
+
+} // namespace GBM
+} // namespace WINDOWING
+} // namespace KODI
