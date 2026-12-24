@@ -29,6 +29,7 @@
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
 #include "settings/AdvancedSettings.h"
+#include "settings/HadesPatterns3D.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "settings/lib/Setting.h"
@@ -274,6 +275,8 @@ void ShowHadesPatterns()
   };
   static constexpr const char* FOLDER = "/usr/share/hades/patterns/";
   const auto str = [](uint32_t id) { return CGUIUtils::GetHadesString(id, 55800 + (id - 63800)); };
+  const auto text = [](uint32_t id)
+  { return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(id); };
 
   auto* dialog = CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogSelect>(
       WINDOW_DIALOG_SELECT);
@@ -288,12 +291,49 @@ void ShowHadesPatterns()
     item.SetLabel2(str(f.description));
     dialog->Add(item);
   }
+  for (const KODI::PATTERNS3D::File& f : KODI::PATTERNS3D::FILES)
+  {
+    CFileItem item(text(f.label));
+    item.SetLabel2(text(f.description));
+    dialog->Add(item);
+  }
   dialog->Open();
-  const int chosen = dialog->GetSelectedItem();
-  if (!dialog->IsConfirmed() || chosen < 0 || chosen >= static_cast<int>(std::size(FILES)))
+  int chosen = dialog->GetSelectedItem();
+  if (!dialog->IsConfirmed() || chosen < 0)
     return;
+  const char* file;
+  std::string label;
+  int64_t start = 0;
+  if (chosen < static_cast<int>(std::size(FILES)))
+  {
+    file = FILES[chosen].file;
+    label = str(FILES[chosen].label);
+  }
+  else
+  {
+    // 3D: which card, and what must be seen in it
+    chosen -= static_cast<int>(std::size(FILES));
+    if (chosen >= static_cast<int>(KODI::PATTERNS3D::FILES.size()))
+      return;
+    file = KODI::PATTERNS3D::FILES[chosen].file;
+    label = text(KODI::PATTERNS3D::FILES[chosen].label);
+    dialog->Reset();
+    dialog->SetHeading(CVariant{label});
+    dialog->SetUseDetails(true);
+    for (const KODI::PATTERNS3D::Card& card : KODI::PATTERNS3D::CARDS)
+    {
+      CFileItem item(text(card.name));
+      item.SetLabel2(text(card.what));
+      dialog->Add(item);
+    }
+    dialog->Open();
+    const int card = dialog->GetSelectedItem();
+    if (!dialog->IsConfirmed() || card < 0)
+      return;
+    start = card * KODI::PATTERNS3D::HOLD_MS;
+  }
 
-  const std::string path = std::string(FOLDER) + FILES[chosen].file;
+  const std::string path = std::string(FOLDER) + file;
   if (!XFILE::CFile::Exists(path))
   {
     CLog::Log(LOGERROR, "Hades: test patterns: {} is not there", path);
@@ -302,7 +342,9 @@ void ShowHadesPatterns()
   }
   CLog::Log(LOGINFO, "Hades: test patterns: {}", path);
   CFileItem item(path, false);
-  item.SetLabel(str(FILES[chosen].label));
+  item.SetLabel(label);
+  if (start > 0)
+    item.SetStartOffset(start);
   CServiceBroker::GetAppMessenger()->PostMsg(TMSG_MEDIA_PLAY, 0, 0,
                                              static_cast<void*>(new CFileItem(item)));
 }

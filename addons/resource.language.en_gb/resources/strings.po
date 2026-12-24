@@ -34728,6 +34728,138 @@ msgctxt "#66966"
 msgid "Nothing is shown in 3D now: there is no depth to change"
 msgstr ""
 
+#. Hades: the test patterns of 3D: the file with every pixel of each eye
+#: xbmc/settings/HadesPatterns3D.h
+msgctxt "#66967"
+msgid "3D: a whole picture for each eye"
+msgstr ""
+
+#. Hades: the test patterns of 3D: its description
+#: xbmc/settings/HadesPatterns3D.h
+msgctxt "#66968"
+msgid "Which eye sees what, how much leaks from one eye to the other, fine lines, depth, black, white and greys. 1920x1080 for each eye, as on a 3D Blu-ray."
+msgstr ""
+
+#. Hades: the test patterns of 3D: the file with half the width for each eye
+#: xbmc/settings/HadesPatterns3D.h
+msgctxt "#66969"
+msgid "3D: side by side, half"
+msgstr ""
+
+#. Hades: the test patterns of 3D: its description
+#: xbmc/settings/HadesPatterns3D.h
+msgctxt "#66970"
+msgid "The same cards as in the films with both eyes side by side in one picture: half the width for each eye."
+msgstr ""
+
+#. Hades: the test patterns of 3D: the file with half the height for each eye
+#: xbmc/settings/HadesPatterns3D.h
+msgctxt "#66971"
+msgid "3D: top and bottom, half"
+msgstr ""
+
+#. Hades: the test patterns of 3D: its description
+#: xbmc/settings/HadesPatterns3D.h
+msgctxt "#66972"
+msgid "The same cards as in the films with one eye above the other in one picture: half the height for each eye."
+msgstr ""
+
+#. Hades: the test patterns of 3D: the name of a card
+#: xbmc/settings/HadesPatterns3D.h
+msgctxt "#66973"
+msgid "Which eye sees what"
+msgstr ""
+
+#. Hades: the test patterns of 3D: what must be seen in the card before (#66973)
+#: xbmc/settings/HadesPatterns3D.h
+msgctxt "#66974"
+msgid "Close your right eye: only an arrow to the left and an L must be left. Close the left one: only an arrow to the right and an R. If it is the other way round, the eyes are swapped: press Ctrl+Shift+E, or hold down the blue key of the remote."
+msgstr ""
+
+#. Hades: the test patterns of 3D: the name of a card
+#: xbmc/settings/HadesPatterns3D.h
+msgctxt "#66975"
+msgid "What leaks from one eye to the other"
+msgstr ""
+
+#. Hades: the test patterns of 3D: what must be seen in the card before (#66975)
+#: xbmc/settings/HadesPatterns3D.h
+msgctxt "#66976"
+msgid "Close one eye, then the other: the left eye must see pure red, and the right eye pure green. What each one sees of the other colour is light that leaks."
+msgstr ""
+
+#. Hades: the test patterns of 3D: the name of a card
+#: xbmc/settings/HadesPatterns3D.h
+msgctxt "#66977"
+msgid "How much leaks"
+msgstr ""
+
+#. Hades: the test patterns of 3D: what must be seen in the card before (#66977)
+#: xbmc/settings/HadesPatterns3D.h
+msgctxt "#66978"
+msgid "Close your left eye and look at the top; then the right one, and look at the bottom. The big rectangle beside the numbers must be black. If it is grey, the patch that looks like it says how many per cent of the light leaks."
+msgstr ""
+
+#. Hades: the test patterns of 3D: the name of a card
+#: xbmc/settings/HadesPatterns3D.h
+msgctxt "#66979"
+msgid "Detail of each eye"
+msgstr ""
+
+#. Hades: the test patterns of 3D: what must be seen in the card before (#66979)
+#: xbmc/settings/HadesPatterns3D.h
+msgctxt "#66980"
+msgid "Lines 1, 2 and 4 pixels thick: upright above, lying below. Where they look like the even grey on the right, that detail is lost: above, part of the width; below, part of the height."
+msgstr ""
+
+#. Hades: the test patterns of 3D: the name of a card
+#: xbmc/settings/HadesPatterns3D.h
+msgctxt "#66981"
+msgid "Depth"
+msgstr ""
+
+#. Hades: the test patterns of 3D: what must be seen in the card before (#66981)
+#: xbmc/settings/HadesPatterns3D.h
+msgctxt "#66982"
+msgid "The boxes must come closer from 1 to 5: 1 is the farthest, 3 is on the screen and 5 is the nearest. If they move away instead, the eyes are swapped."
+msgstr ""
+
+#. Hades: the test patterns of 3D: the name of a card
+#: xbmc/settings/HadesPatterns3D.h
+msgctxt "#66983"
+msgid "Black in 3D"
+msgstr ""
+
+#. Hades: the test patterns of 3D: what must be seen in the card before (#66983)
+#: xbmc/settings/HadesPatterns3D.h
+msgctxt "#66984"
+msgid "With the glasses on, the bars in the middle and on the right must just show; the one on the left must not."
+msgstr ""
+
+#. Hades: the test patterns of 3D: the name of a card
+#: xbmc/settings/HadesPatterns3D.h
+msgctxt "#66985"
+msgid "White in 3D"
+msgstr ""
+
+#. Hades: the test patterns of 3D: what must be seen in the card before (#66985)
+#: xbmc/settings/HadesPatterns3D.h
+msgctxt "#66986"
+msgid "The six bars on the left, up to white, must be told apart from one another. If they are all alike, the picture has been made brighter than it can show."
+msgstr ""
+
+#. Hades: the test patterns of 3D: the name of a card
+#: xbmc/settings/HadesPatterns3D.h
+msgctxt "#66987"
+msgid "Greys in 3D"
+msgstr ""
+
+#. Hades: the test patterns of 3D: what must be seen in the card before (#66987)
+#: xbmc/settings/HadesPatterns3D.h
+msgctxt "#66988"
+msgid "The ramp must be even and without colour, and each step below it must be told from the next one."
+msgstr ""
+
 #. Hades, the page for a phone: the heading of the question about the safe picture
 #: xbmc/network/hadesweb/WebScreen.cpp
 msgctxt "#67000"

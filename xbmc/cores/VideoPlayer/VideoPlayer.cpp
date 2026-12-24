@@ -73,6 +73,7 @@
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
 #include "settings/AdvancedSettings.h"
+#include "settings/HadesPatterns3D.h"
 #include "settings/HadesProfilesKodi.h"
 #include "settings/MediaSettings.h"
 #include "settings/Settings.h"
@@ -1157,6 +1158,7 @@ bool CVideoPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &options
   std::unique_lock itemLock(m_itemSection);
   m_item = file;
   m_hadesPatterns = IsHadesPatterns(m_item);
+  m_hadesCard = 0;
   m_hadesStills = IsHadesStills(m_item);
   m_hadesStillsDrained = false;
   m_playerOptions = options;
@@ -5222,6 +5224,7 @@ void CVideoPlayer::HandleMessages()
       std::unique_lock itemLock(m_itemSection);
       m_item = msg.GetItem();
       m_hadesPatterns = IsHadesPatterns(m_item);
+      m_hadesCard = 0;
       m_hadesStills = IsHadesStills(m_item);
       m_playerOptions = msg.GetOptions();
       itemLock.unlock();
@@ -9554,6 +9557,22 @@ void CVideoPlayer::UpdatePlayState(double timeout)
                                              std::chrono::steady_clock::now().time_since_epoch())
                                              .count());
   m_stateClock = GetCaughtUpClock();
+  lock.unlock();
+
+  // Hades: a card of the test patterns of 3D came up: what must be seen in it, for a moment
+  if (m_hadesPatterns && state.chapter != m_hadesCard)
+  {
+    m_hadesCard = state.chapter;
+    const auto* card =
+        KODI::PATTERNS3D::IsOne(m_item.GetDynPath()) ? KODI::PATTERNS3D::CardOf(state.chapter) : nullptr;
+    if (card)
+    {
+      const auto& strings = CServiceBroker::GetResourcesComponent().GetLocalizeStrings();
+      CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Info, strings.Get(card->name),
+                                            strings.Get(card->what), 20000, false, TOAST_MESSAGE_TIME,
+                                            "hades-patterns-3d");
+    }
+  }
 }
 
 void CVideoPlayer::PublishSourceRead(const XFILE::SCacheStatus* status, double queueMs)
