@@ -22,6 +22,24 @@ enum {
     NOTE_CM40_DROPPED = 32,
 };
 
+/* Hades: the bridge's own passes that are timed (dvbridge_render_time_passes()), each with a few
+ * queries in flight, read when they have come back (as libplacebo does with its own) */
+enum { TIMER_ROWS, TIMER_PICTURE, TIMER_PACK_SOURCE, TIMER_PACK_CONVERTED, PASS_TIMERS };
+static const char *const TIMER_NAMES[PASS_TIMERS] = {
+    "bridge: 4:2:2 rows (source transport)",
+    "bridge: picture drawn over (source transport)",
+    "bridge: packing (source transport)",
+    "bridge: packing (converted transport)"};
+#define TIMER_QUERIES 8
+#ifndef GL_TIME_ELAPSED_EXT
+#define GL_TIME_ELAPSED_EXT 0x88BF
+#endif
+struct pass_timer {
+    GLuint q[TIMER_QUERIES];
+    unsigned begun, read; /* queries begun and read, counted from the first */
+    bool made, open;
+};
+
 struct dvbridge_renderer {
     pl_gpu gpu;
     pl_renderer renderer;
@@ -95,6 +113,11 @@ struct dvbridge_renderer {
      * ll_mapping, packed without metadata; ll_pattern, the test pattern in its place */
     bool low_latency, ll_pattern;
     struct dvbridge_hdr10_mapping ll_mapping;
+    /* Hades: the GPU time of each pass (dvbridge_render_time_passes()): passtime while it is on; the
+     * bridge's own passes timed where the GL has the timer queries (gl_timers) */
+    struct dvbridge_passtime *passtime;
+    bool gl_timers;
+    struct pass_timer timers[PASS_TIMERS];
 };
 
 /* Hades: the alpha of the picture of the composed way, that Kodi draws over: its blend functions
@@ -457,6 +480,10 @@ void dvbridge_renderer_destroy(struct dvbridge_renderer *r)
     pl_tex_destroy(r->gpu, &r->hdr10[1]);
     pl_tex_destroy(r->gpu, &r->rgb);
     pl_renderer_destroy(&r->renderer);
+    for (int i = 0; i < PASS_TIMERS; ++i)
+        if (r->timers[i].made)
+            glDeleteQueries(TIMER_QUERIES, r->timers[i].q);
+    free(r->passtime);
     free(r);
 }
 
@@ -681,6 +708,66 @@ static bool source_planes(struct dvbridge_renderer *r, const struct pl_frame *so
     return true;
 }
 
+/* Hades: libplacebo's times of a pass, after each of its runs (pl_render_params.info_callback) */
+static void pass_info(void *priv, const struct pl_render_info *info)
+{
+    struct dvbridge_renderer *r = priv;
+    const struct pl_dispatch_info *d = info ? info->pass : NULL;
+    if (r->passtime && d)
+        dvbridge_passtime_ring(r->passtime, d->signature, d->shader ? d->shader->description : NULL,
+                               d->samples, d->num_samples, d->num_total);
+}
+
+/* Hades: the passes of a render timed, while the passes are (nothing set otherwise) */
+static void time_render(struct dvbridge_renderer *r, struct pl_render_params *params)
+{
+    if (r->passtime) {
+        params->info_callback = pass_info;
+        params->info_priv = r;
+    }
+}
+
+/* Hades: a pass of the bridge's own begins and ends: its time is read on a later frame, never waited
+ * for. A query whose time has not come back by the time its place is needed again is dropped. */
+static void timer_begin(struct dvbridge_renderer *r, int which)
+{
+    struct pass_timer *t = &r->timers[which];
+    if (!r->passtime || !r->gl_timers || t->open)
+        return;
+    if (!t->made) {
+        glGenQueries(TIMER_QUERIES, t->q);
+        t->made = true;
+    }
+    if (t->begun - t->read >= TIMER_QUERIES)
+        t->read++;
+    glBeginQuery(GL_TIME_ELAPSED_EXT, t->q[t->begun % TIMER_QUERIES]);
+    t->open = true;
+}
+
+static void timer_end(struct dvbridge_renderer *r, int which)
+{
+    struct pass_timer *t = &r->timers[which];
+    if (!t->open)
+        return;
+    glEndQuery(GL_TIME_ELAPSED_EXT);
+    t->open = false;
+    t->begun++;
+    /* (the query just ended is left for the next time: its result cannot have come back yet, and
+     * asking for it costs time for nothing) */
+    while (t->read + 1 < t->begun) {
+        const GLuint q = t->q[t->read % TIMER_QUERIES];
+        GLuint available = 0, ns = 0;
+        glGetQueryObjectuiv(q, GL_QUERY_RESULT_AVAILABLE, &available);
+        if (!available)
+            break;
+        glGetQueryObjectuiv(q, GL_QUERY_RESULT, &ns);
+        t->read++;
+        if (r->passtime)
+            dvbridge_passtime_add(r->passtime, 0x4456425000000000ULL | (unsigned)which, TIMER_NAMES[which],
+                                  ns);
+    }
+}
+
 /* Hades: the transport of the composed planes (and of the picture drawn over, layer) into a framebuffer */
 static bool source_pack(struct dvbridge_renderer *r, unsigned layer, unsigned framebuffer, bool flip)
 {
@@ -689,11 +776,14 @@ static bool source_pack(struct dvbridge_renderer *r, unsigned layer, unsigned fr
     if (!packets || !dvbridge_active_area(r->pending, margins))
         return false;
     const unsigned luma = pl_opengl_unwrap(r->gpu, r->planes[0], NULL, NULL, NULL);
+    if (luma)
+        timer_begin(r, TIMER_PACK_SOURCE);
     const bool packed = luma && dvbridge_source_pack(r->source_packer, &r->source_params, luma,
                                                      r->geometry.source_width,
                                                      r->geometry.source_height, r->geometry.x,
                                                      r->geometry.y, layer, margins, framebuffer,
                                                      packets, count, flip);
+    timer_end(r, TIMER_PACK_SOURCE);
     /* Hades: the pixels drawn over a profile 5 picture converted by the transport itself */
     if (packed && dvbridge_source_pairs_missed(r->source_packer))
         note(r, NOTE_PAIRS_MISSED);
@@ -772,15 +862,19 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
         params.active_rows[1] = 2160 - (int)margins[3];
         r->early_mask = true;
     }
+    time_render(r, &params);
     bool ok = pl_render_image(r->renderer, &image, &frame, &params) && *composed;
     struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
     ok = ok && !errors.errors && !errors.num_disabled_hooks;
     const unsigned luma = ok ? pl_opengl_unwrap(r->gpu, r->planes[0], NULL, NULL, NULL) : 0;
     const unsigned chroma = ok ? pl_opengl_unwrap(r->gpu, r->planes[1], NULL, NULL, NULL) : 0;
+    if (luma && chroma)
+        timer_begin(r, TIMER_ROWS);
     ok = luma && chroma &&
          dvbridge_source_rows(r->source_packer, &r->source_params, chroma, geometry.source_width,
                               geometry.source_height, geometry.x, geometry.y, margins,
                               r->all_rows);
+    timer_end(r, TIMER_ROWS);
     unsigned fbo = 0;
     if (ok && target) {
         /* the framebuffer of the target. Hades: the window, the default framebuffer that Kodi wraps
@@ -797,9 +891,12 @@ static bool render_source(struct dvbridge_renderer *r, const struct pl_frame *so
         /* Hades: in the tiles that what will be drawn over it may reach, where the caller said what
          * that is (dvbridge_render_set_drawn()) */
         dvbridge_source_drawn(r->source_packer, r->drawn_gui, r->drawn_w, r->drawn_h);
+        if (fbo)
+            timer_begin(r, TIMER_PICTURE);
         ok = fbo && dvbridge_source_picture(r->source_packer, &r->source_params, luma,
                                             geometry.source_width, geometry.source_height,
                                             geometry.x, geometry.y, margins, fbo);
+        timer_end(r, TIMER_PICTURE);
         /* it writes the whole raster, and outside the place of the picture the alpha is 2: not
          * the black that a converted picture at that place leaves */
         r->rgb_clean = false;
@@ -986,6 +1083,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
         r->clean_place[2] = geometry.width;
         r->clean_place[3] = geometry.height;
     }
+    time_render(r, &params);
     r->ready = pl_render_image(r->renderer, &image, &target, &params) && mask.called && !mask.failed;
     /* An EL sampling failure can otherwise return a successfully rendered BL-only frame. A composer of
      * ETSI GS CCM 001 that failed on this GPU is not one: libplacebo composed the picture by its own
@@ -1378,6 +1476,7 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
      * one shown keeps its picture unless it is that texture */
     if (into == r->hdr10_shown)
         r->hdr10_whole = false;
+    time_render(r, &params);
     bool ok = pl_render_image(r->renderer, &image, &target, &params) &&
               (peak_hook ? to_display.called : clamped) && (!plain || signal_clamped);
     struct pl_render_errors errors = pl_renderer_get_errors(r->renderer);
@@ -1935,7 +2034,10 @@ bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer
     if (!r->source) {
         unsigned count = 0;
         const uint32_t *packets = dvbridge_packets(r->pending, &count);
-        return dvbridge_gl_pack(packer, rgb, framebuffer, width, height, packets, count, flip);
+        timer_begin(r, TIMER_PACK_CONVERTED);
+        const bool packed = dvbridge_gl_pack(packer, rgb, framebuffer, width, height, packets, count, flip);
+        timer_end(r, TIMER_PACK_CONVERTED);
+        return packed;
     }
     return width == 3840 && height == 2160 && source_pack(r, rgb, framebuffer, flip);
 }
@@ -1961,4 +2063,46 @@ void dvbridge_render_set_ll_pattern(struct dvbridge_renderer *r, bool pattern)
 {
     if (r)
         r->ll_pattern = pattern;
+}
+
+/* Hades: the GPU time of each pass (dvbridge_render.h) */
+void dvbridge_render_time_passes(struct dvbridge_renderer *r, bool on)
+{
+    if (!r)
+        return;
+    if (on && !r->passtime) {
+        r->passtime = calloc(1, sizeof(*r->passtime));
+        pl_opengl gl = pl_opengl_get(r->gpu);
+        r->gl_timers = r->passtime && gl && pl_opengl_has_ext(gl, "GL_EXT_disjoint_timer_query");
+    } else if (!on && r->passtime) {
+        free(r->passtime);
+        r->passtime = NULL;
+    }
+}
+
+bool dvbridge_render_passes_timed(const struct dvbridge_renderer *r, bool *placebo, bool *own)
+{
+    if (!r || !r->passtime)
+        return false;
+    if (placebo) {
+        /* libplacebo makes a timer for each of its passes where its GPU has them */
+        pl_timer timer = pl_timer_create(r->gpu);
+        *placebo = timer != NULL;
+        pl_timer_destroy(r->gpu, &timer);
+    }
+    if (own)
+        *own = r->gl_timers;
+    return true;
+}
+
+unsigned dvbridge_render_take_pass_times(struct dvbridge_renderer *r, struct dvbridge_pass_time *out,
+                                         unsigned max)
+{
+    return r && r->passtime ? dvbridge_passtime_take(r->passtime, out, max) : 0;
+}
+
+void dvbridge_render_pass_times_lost(struct dvbridge_renderer *r)
+{
+    if (r && r->passtime)
+        dvbridge_passtime_drop(r->passtime);
 }
