@@ -1589,7 +1589,8 @@ void CDVDDemuxFFmpeg::LogDVNotJoined(const char* reason)
 
 // A HEVC stream that no Dolby Vision record declares, and whose first packets bring an RPU: the
 // RPU says what it is (CDVLayerMerge::RecordFromRpu()), and only what can be told for sure makes
-// it Dolby Vision. A stream without one stays as it is: nothing of it changes.
+// it Dolby Vision. A stream without one stays as it is: nothing of it changes. (Hades: an AV1 stream,
+// which no RPU makes Dolby Vision here, is looked at for its HDR10, HDR10+ and HLG: ProbeHdr10Plus())
 void CDVDDemuxFFmpeg::ProbeDolbyVision(CDemuxStream* stream,
                                        int streamIdx,
                                        const uint8_t* data,
@@ -1600,7 +1601,7 @@ void CDVDDemuxFFmpeg::ProbeDolbyVision(CDemuxStream* stream,
 
   // Hades: HDR10+ metadata of its own in a Dolby Vision stream (also the base track of two)
   ProbeDualHdr10Plus(stream, streamIdx, data, size);
-  if (!stream || stream->type != StreamType::VIDEO || stream->codec != AV_CODEC_ID_HEVC ||
+  if (!stream || stream->type != StreamType::VIDEO || !CDVHdr10Plus::Reads(stream->codec) ||
       streamIdx == m_dvBaseIndex || streamIdx == m_dvEnhancementIndex || !data || size <= 0)
     return;
   unsigned int& probed = m_dvProbed[streamIdx];
@@ -1617,9 +1618,14 @@ void CDVDDemuxFFmpeg::ProbeDolbyVision(CDemuxStream* stream,
   ++probed;
 
   const AVStream* avStream = m_pFormatContext->streams[streamIdx];
-  dvbridge_rpu_probe probe;
-  dvbridge_rpu_probe_packet(data, static_cast<size_t>(size),
-                            CDVLayerMerge::LengthSize(avStream->codecpar), &probe);
+  // Hades: the RPUs of an AV1 stream (ITU-T T.35 metadata of Dolby) are not read for a record here:
+  // without one such a stream plays as it is, as before; they keep it from being measured or made
+  // Dolby Vision from its HDR10+ metadata, and give it back where it was made so
+  // (CDVHdr10Plus::AccessUnit::dolbyVision)
+  dvbridge_rpu_probe probe{};
+  if (stream->codec == AV_CODEC_ID_HEVC)
+    dvbridge_rpu_probe_packet(data, static_cast<size_t>(size),
+                              CDVLayerMerge::LengthSize(avStream->codecpar), &probe);
   if (!probe.rpu)
   {
     // Hades: or its HDR10+ metadata are sent as Dolby Vision, or it is measured
@@ -1666,6 +1672,9 @@ void CDVDDemuxFFmpeg::ProbeDualHdr10Plus(CDemuxStream* stream,
                                          int size)
 {
   static constexpr unsigned int PROBED_PACKETS = 48;
+  // (HEVC only: the Dolby Vision of an AV1 stream is of profile 10, whose base layer the choice
+  // between the two does not take for HDR10 (DVBRIDGE::DualVerdictOf(), BaseLayerIsHdr10()): its
+  // HDR10+ metadata would change nothing but the log)
   if (!stream || stream->type != StreamType::VIDEO || stream->codec != AV_CODEC_ID_HEVC ||
       streamIdx == m_dvEnhancementIndex || !data || size <= 0)
     return;
@@ -1779,8 +1788,8 @@ std::string CDVDDemuxFFmpeg::FindHdr10Plus(int index, bool& seen)
       static_cast<unsigned int>(index) >= m_pFormatContext->nb_streams)
     return "not known (not read ahead: not a file read from its start by a plain input)";
   const AVCodecParameters* par = m_pFormatContext->streams[index]->codecpar;
-  if (par->codec_id != AV_CODEC_ID_HEVC)
-    return "not known (not HEVC)";
+  if (!CDVHdr10Plus::Reads(par->codec_id))
+    return "not known (neither HEVC nor AV1)";
   const int lengthSize = CDVLayerMerge::LengthSize(par);
   unsigned int units = 0;
   size_t bytes = 0;
@@ -1802,7 +1811,8 @@ std::string CDVDDemuxFFmpeg::FindHdr10Plus(int index, bool& seen)
     if (packet->stream_index != index || packet->size <= 0)
       continue;
     ++units;
-    seen = !CDVHdr10Plus::Read(packet->data, static_cast<size_t>(packet->size), lengthSize)
+    seen = !CDVHdr10Plus::Read(par->codec_id, packet->data, static_cast<size_t>(packet->size),
+                               lengthSize)
                 .t35.empty();
   }
   m_timeout.SetInfinite();
@@ -1812,7 +1822,7 @@ std::string CDVDDemuxFFmpeg::FindHdr10Plus(int index, bool& seen)
                                     units, m_prefetched.size(), bytes / 1024);
 }
 
-// Hades: a HEVC stream that no Dolby Vision record declares, whose packets bring no RPU, and whose HDR10+
+// Hades: a HEVC or AV1 stream that no Dolby Vision record declares, whose packets bring no RPU, and whose HDR10+
 // metadata are to be sent as Dolby Vision (DVBRIDGE::Hdr10PlusAsDolbyVision(),
 // videoscreen.hadesdvfromhdr10plusmode): the first access unit that can make it so (CDVHdr10Plus) makes it Dolby
 // Vision of profile 8.1 from here on, and the decoder makes the metadata of each of its pictures from that
@@ -1825,8 +1835,9 @@ void CDVDDemuxFFmpeg::ProbeHdr10Plus(CDemuxStream* stream,
                                      unsigned int done)
 {
   const AVStream* avStream = m_pFormatContext->streams[streamIdx];
-  const CDVHdr10Plus::AccessUnit unit = CDVHdr10Plus::Read(
-      data, static_cast<size_t>(size), CDVLayerMerge::LengthSize(avStream->codecpar));
+  const CDVHdr10Plus::AccessUnit unit =
+      CDVHdr10Plus::Read(avStream->codecpar->codec_id, data, static_cast<size_t>(size),
+                         CDVLayerMerge::LengthSize(avStream->codecpar));
   auto* video = static_cast<CDemuxStreamVideo*>(stream);
   const bool containerMastering =
       video->masteringMetaData && video->masteringMetaData->has_luminance;
@@ -2093,9 +2104,10 @@ void CDVDDemuxFFmpeg::DVOutputChoiceChanged()
       }
       continue;
     }
-    // its own Dolby Vision (from the container or its RPUs), or not HEVC: not this demuxer's to make
+    // its own Dolby Vision (from the container or its RPUs), or of a codec whose access units are
+    // not read (neither HEVC nor AV1, CDVHdr10Plus::Reads()): not this demuxer's to make
     if (video->hdr_type == StreamHdrType::HDR_TYPE_DOLBYVISION || video->dovi.dv_profile ||
-        stream->codec != AV_CODEC_ID_HEVC || streamIdx == m_dvBaseIndex ||
+        !CDVHdr10Plus::Reads(stream->codec) || streamIdx == m_dvBaseIndex ||
         streamIdx == m_dvEnhancementIndex)
       continue;
     if (measured || fromHdr10Plus || fromHlg)
