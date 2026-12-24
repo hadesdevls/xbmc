@@ -235,4 +235,30 @@ constexpr const char* PictureTimingNotNeeded(const PictureTimingNeed& n)
   return "at its frame rate Kodi chooses the same mode for a progressive video, and \"Video at "
          "its own rate with VRR\" is off";
 }
+
+/*!
+ * \brief Hades: how far the picture timing is read ahead (CDVDDemuxFFmpeg::PrefetchForPictureTiming()):
+ *        the packets held for the player (those the reads before it took count), their bytes, and
+ *        the time spent reading. The packets of every stream count: a TrueHD track gives about 1200
+ *        a second, and with a limit of 1200 the Dolby Vision profile 7 film of the test of 2026-11-19
+ *        (TrueHD, two subtitle tracks) stopped at 19 of the 24 access units of its video, 497 KiB
+ *        read, and was not known to be progressive. 4800 packets hold more than three seconds of such
+ *        a track; the bytes keep the memory held and the time the delay at the start, as before.
+ */
+struct PictureTimingRead
+{
+  static constexpr size_t MAX_PACKETS = 4800;
+  static constexpr size_t MAX_BYTES = 48 * 1024 * 1024;
+  static constexpr int64_t MAX_MS = 1500;
+};
+
+//! Hades: whether the read ahead of the picture timing goes on (PictureTimingRead), and if not, why
+//! (nullptr: it goes on)
+constexpr const char* PictureTimingReadStops(size_t packets, size_t bytes, int64_t ms)
+{
+  return packets >= PictureTimingRead::MAX_PACKETS ? "the packets held"
+         : bytes >= PictureTimingRead::MAX_BYTES   ? "the bytes held"
+         : ms >= PictureTimingRead::MAX_MS         ? "the time to read"
+                                                   : nullptr;
+}
 } // namespace PROGRESSIVE_VIDEO

@@ -2481,9 +2481,6 @@ void CDVDDemuxFFmpeg::PrefetchForSoftTelecine()
 void CDVDDemuxFFmpeg::PrefetchForPictureTiming()
 {
   using namespace PROGRESSIVE_VIDEO;
-  static constexpr size_t MAX_PACKETS = 1200;
-  static constexpr size_t MAX_BYTES = 48 * 1024 * 1024;
-  static constexpr auto MAX_TIME = std::chrono::milliseconds(1500);
 
   if (!m_pFormatContext || !m_pInput || !m_pInput->IsStreamType(DVDSTREAM_TYPE_FILE) ||
       m_pInput->IsRealtime() || m_checkTransportStream)
@@ -2568,9 +2565,17 @@ void CDVDDemuxFFmpeg::PrefetchForPictureTiming()
     bytes += static_cast<size_t>(std::max(packet->size, 0));
   }
   const auto begin = std::chrono::steady_clock::now();
+  const auto elapsedMs = [&begin]
+  {
+    return static_cast<int64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(
+                                    std::chrono::steady_clock::now() - begin)
+                                    .count());
+  };
+  // (Hades: the limits of PictureTimingRead, which say why the read stopped where it did)
+  const char* stoppedBy = nullptr;
   m_timeout.Set(2s);
-  while (!allDone() && m_prefetched.size() < MAX_PACKETS && bytes < MAX_BYTES &&
-         std::chrono::steady_clock::now() - begin < MAX_TIME &&
+  while (!allDone() &&
+         !(stoppedBy = PictureTimingReadStops(m_prefetched.size(), bytes, elapsedMs())) &&
          !(m_abortRequested || (m_cancelCheck && m_cancelCheck())))
   {
     AVPacket* packet = av_packet_alloc();
@@ -2614,9 +2619,11 @@ void CDVDDemuxFFmpeg::PrefetchForPictureTiming()
         CLog::Log(LOGINFO,
                   "CDVDDemuxFFmpeg: stream {} is HEVC whose VUI has frame_field_info_present_flag; "
                   "{} of its first {} access units had their picture timing (it takes {}; {} "
-                  "packets, {} KiB read ahead, {} ms): not known to be progressive, as before",
+                  "packets, {} KiB read ahead, {} ms; stopped by {}): not known to be progressive, "
+                  "as before",
                   index, proof.Timed(), proof.Units(), CPictureTimingProof::MIN_TIMED,
-                  m_prefetched.size(), bytes / 1024, ms);
+                  m_prefetched.size(), bytes / 1024, ms,
+                  stoppedBy ? stoppedBy : "the end of the stream or a cancel");
         break;
     }
   }
