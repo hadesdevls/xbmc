@@ -108,6 +108,15 @@ public:
    */
   bool HasDirtyRegions() const { return !m_dirtyregions.empty(); }
 
+  /*! \brief Hades: a region was marked dirty (MarkDirty()) since the last Process() began: the
+   *   next Render() draws it, though HasDirtyRegions() (what Process() collected) does not say so.
+   *   The dirty-driven skip of CApplication::FrameMove() is taken back for such a frame: what the
+   *   player marks after the windows were processed (the subtitles of the picture that it chose for
+   *   the frame, CRenderManager::PrepareOverlays()) goes out with that frame, as where the GUI
+   *   pass is drawn in every frame.
+   */
+  bool MarkedSinceProcess() const { return m_markedSinceProcess; }
+
   /*! \brief Rendering of the current window and any dialogs
    Render is called every frame to draw the current window and any dialogs.
    It should only be called from the application thread.
@@ -316,5 +325,6 @@ private:
 
   CDirtyRegionList m_dirtyregions;
   CDirtyRegionTracker m_tracker;
+  bool m_markedSinceProcess{false}; //!< Hades: see MarkedSinceProcess()
   bool m_presentedFrame{false};
 };
