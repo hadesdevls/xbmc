@@ -267,9 +267,14 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
 bool CLinuxRendererGLES::ConfigChanged(const VideoPicture &picture)
 {
 #ifdef HAVE_DVBRIDGE
-  // Native Dolby Vision was given up during playback: reconfigure for the ordinary output.
-  if (m_dvRequested && !KODI::WINDOWING::GBM::CWinSystemGbmGLESContext::DVBridgeRequested(&picture))
-    return true;
+  // Native Dolby Vision was disabled during playback: reconfigure for the ordinary output.
+  // A single picture without Dolby Vision metadata is only not drawn; the decoder moves a
+  // stream whose metadata stays missing to the ordinary output by changing its hdrType.
+  if (m_dvRequested)
+    if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+            CServiceBroker::GetWinSystem());
+        window && window->NativeDVOutputDisabled())
+      return true;
 #endif
   if (picture.videoBuffer->GetFormat() != m_format)
   {
@@ -1249,7 +1254,7 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
     if (!rendered)
       if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
               CServiceBroker::GetWinSystem()))
-        window->DVBridgeFrameShown(false);
+        window->DVBridgeFrameShown(false, m_buffers[index].doviPts);
     AfterRenderHook(index);
     return rendered;
   }
