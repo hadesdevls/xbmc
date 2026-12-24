@@ -308,6 +308,9 @@ protected:
 #ifdef HAVE_DVBRIDGE
   int VideoOutputBitDepth(const VideoPicture* picture) const override;
   bool NativeDVOutputInUse() const override { return m_dvState.Captured(); }
+  //! Hades: Dolby Vision sent as HDR10+ is on for the video (its first payload comes once its first
+  //! picture is measured: CHdmiVrrOff wants to know in the commit of the mode)
+  bool HDR10PlusExpected() const override { return m_dvPlusOn == 1; }
 #endif
   //! Hades: ... and what is left of native Dolby Vision (its end that waits for a change of mode,
   //! a move of it into a mode, a hand-over), a change of mode that a video that opens has told
