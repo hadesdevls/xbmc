@@ -5635,7 +5635,9 @@ void CVideoPlayer::HandleMessages()
 
         CDVDMsgPlayerSeek::CMode mode;
         mode.time = iTime;
-        mode.backward = m_playSpeed < 0;
+        // Hades: a pause holds the picture on screen: read from the keyframe before it. Forward,
+        // the seek lands on the next one, seconds after the picture that was paused at
+        mode.backward = m_playSpeed < 0 || speed == DVD_PLAYSPEED_PAUSE;
         mode.accurate = true;
         mode.trickplay = true;
         mode.sync = true;
