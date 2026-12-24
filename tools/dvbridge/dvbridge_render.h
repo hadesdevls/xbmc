@@ -174,6 +174,16 @@ struct dvbridge_plain {
      * is (no mapping). */
 #define DVBRIDGE_RENDER_PLAIN_HDR10PLUS 1
     struct dvbridge_plain_hdr10plus hdr10plus;
+    /* Hades: the picture's own scene, measured (videoscreen.hadeshdr10scenes, dvbridge_scene_map.h): the brightest
+     * and the average of its scene, PQ in (0, 1], that its mapping to a display maps from (as the level 1 of a Dolby
+     * Vision picture: PL_HDR_METADATA_CIE_Y) instead of the static HDR10 metadata. Only for a PQ picture that is
+     * mapped and has no HDR10+ statistics (the studio's own come first). present false: none, and the picture is
+     * mapped as before, bit for bit. */
+#define DVBRIDGE_RENDER_PLAIN_SCENE 1
+    struct {
+        bool present;
+        float max_pq, avg_pq;
+    } scene;
     /* Hades: an SDR picture drawn as it is, for an upscaler (dvbridge_render_set_upscaler()): its matrix
      * (DVBRIDGE_PLAIN_SDR_*) and its primaries (DVBRIDGE_PLAIN_PRIM_*), the BT.1886 transfer; it goes out in
      * BT.709, as Kodi's shaders draw an SDR picture (the primaries converted and clipped), and nothing is mapped
