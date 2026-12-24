@@ -623,6 +623,10 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // groups of the Dolby Vision settings (System > Display)
   if (labelId >= 41101 && labelId <= 41106)
     return CGUIUtils::GetHadesString(labelId, 32502 + (labelId - 41101));
+  // the kernel options of the boot menus (System > Display): labels and help (the messages:
+  // BootOptions.cpp)
+  if (labelId >= 41090 && labelId <= 41093)
+    return CGUIUtils::GetHadesString(labelId, 32970 + (labelId - 41090));
   // HDR10 and HDR10+ adapted to the display (System > Display): label, help
   if (labelId == 40984 || labelId == 40985)
     return CGUIUtils::GetHadesString(labelId, 32280 + (labelId - 40984));

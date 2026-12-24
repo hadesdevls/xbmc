@@ -277,6 +277,10 @@ bool CWinSystemGbm::InitWindowSystem()
   // Hades: ... and whether it can carry Dolby Vision through the converter of its board
   if (connector)
     ReadDVConverterOutput(*connector);
+  // Hades: ... and which kernel option of the boot menus changes it (BootOptions.h)
+  m_bootOptions.Register();
+  if (connector)
+    m_bootOptions.Read(*connector);
   // Hades: ... and of the RGB range (CRgbRange)
   ReadRgbRangeOutput();
   if (connector)
@@ -387,6 +391,7 @@ bool CWinSystemGbm::DestroyWindowSystem()
 
   m_displayWatch.reset();
   m_libinput.reset();
+  m_bootOptions.Unregister();
 
   // Hades: an HDMI vendor InfoFrame that the driver has from the 3D output (nvidia-drm) does
   // not outlive Kodi. Left there, it is sent with whatever shows a picture next, and the next
@@ -3741,6 +3746,7 @@ void CWinSystemGbm::AdoptOutput()
   ReadLinkDepthOutput(*connector);
   ReadOutputFormat(*connector);
   ReadDVConverterOutput(*connector);
+  m_bootOptions.Read(*connector);
   ReadRgbRangeOutput();
   const std::vector<uint8_t> edid = connector->GetEDID();
   std::shared_ptr<const UTILS::CDisplayInfo> info;

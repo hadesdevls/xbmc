@@ -3595,6 +3595,24 @@
         </dependencies>
         <control type="spinner" format="string" />
       </setting>
+      <!-- Hades: the Dolby Vision tunnel on the display cores of AMD Polaris and Vega
+           (amdgpu.dvbridge_dce), a kernel option that the boot menus keep
+           (windowing/gbm/BootOptions.h): shown where the connector names it; its value is the one of
+           the boot menus, from the next start -->
+      <setting id="videoscreen.hadesdvdce" type="boolean" label="41092" help="41093">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="visible" on="property" name="offersdvdce"/>
+        </dependencies>
+        <level>3</level>
+        <default>false</default>
+        <control type="toggle" />
+      </setting>
       <setting id="videoscreen.hadesdvlowlatency" type="boolean" label="39870" help="39871">
         <requirement>
           <and>
@@ -4357,6 +4375,23 @@
         </dependencies>
         <level>2</level>
         <default>true</default>
+        <control type="toggle" />
+      </setting>
+      <!-- Hades: HDR over the HDMI port of Intel graphics of display version 9 (i915.hdmi_hdr_gmp),
+           a kernel option that the boot menus keep (windowing/gbm/BootOptions.h): shown where the
+           connector names it; its value is the one of the boot menus, from the next start -->
+      <setting id="videoscreen.hadeshdrgmp" type="boolean" label="41090" help="41091">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="visible" on="property" name="offershdrgmp"/>
+        </dependencies>
+        <level>3</level>
+        <default>false</default>
         <control type="toggle" />
       </setting>
       </group>
