@@ -367,8 +367,8 @@ bool CRendererVAAPIGLES::RenderDVBridge(int idx)
   dvbridge_geometry geometry{};
   if (!DVGeometry(geometry))
     return DVFrameRejected("geometry");
-  const bool prepared =
-      window->RenderDVBridge(layer, buffer.doviEnhancement.get(), buffer.doviMetadata, geometry);
+  const bool prepared = window->RenderDVBridge(layer, buffer.doviEnhancement.get(),
+                                               buffer.doviMetadata, geometry, buffer.doviSerial);
   if (prepared && m_dvRejected.Count())
     m_dvRejected.Reset();
   return prepared;

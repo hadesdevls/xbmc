@@ -85,9 +85,13 @@ public:
   //! picture. Returns false (nothing changed) when there is no such picture this frame.
   bool BeginDVBridgeHDROverlays();
   void EndDVBridgeHDROverlays();
+  //! \param serial tells the picture from every other one (CPictureBuffer::doviSerial, never 0;
+  //!        0: not known): a picture that is on the screen and would be drawn again the same way
+  //!        is kept there (KeepDVBridgeFrame())
   bool RenderDVBridge(const CDVBridgeGLES::Layer& layer, const AVFrame* enhancement,
                        const CDVMetadataBuffer& metadata,
-                       dvbridge_geometry geometry);
+                       dvbridge_geometry geometry,
+                       unsigned int serial = 0);
   bool EndDVBridge();
   //! Hades: the end of native Dolby Vision output when its video stops (renderer teardown). On
   //! nvidia-drm, where Kodi then sets another mode of the size of the window
@@ -262,6 +266,9 @@ private:
     unsigned int prepared = 0;
     unsigned int flushes = 0;
     unsigned int late = 0; //!< presentations that took more than 1.5 refresh periods
+    //! of the frames shown, the refreshes that kept the picture on the screen instead of drawing
+    //! it again (KeepDVBridgeFrame())
+    unsigned int kept = 0;
     unsigned int ahead = 0; //!< presentations a frame ahead (see CDVAhead)
     //! ... and of those, the times between the flips of two in a row that the kernel told of:
     //! how many, the longest, and how many over 1.5 refresh periods (a refresh was missed)
@@ -338,6 +345,50 @@ private:
   std::atomic<float> m_dvAheadLatencyMs{0.0f}; //!< see GetFrameLatencyAdjustment()
   //! When the frame before the last one was flipped, by the kernel's clock (0: not known)
   int64_t m_dvAheadLastFlipNs = 0;
+  //! ... and how many refreshes since then a picture was kept on the screen in place of a frame
+  //! presented a frame ahead (KeepDVBridgeFrame()): the time between two flips that they make
+  //! longer is not lateness
+  unsigned int m_dvAheadRepeats = 0;
+  //! Neither is known any more
+  void DVAheadForgetFlip()
+  {
+    m_dvAheadLastFlipNs = 0;
+    m_dvAheadRepeats = 0;
+  }
+
+  //! Hades: what tells whether the picture that a frame draws, and how, is the one on the screen
+  //! (see KeepDVBridgeFrame())
+  struct DVPicture
+  {
+    bool valid = false;
+    unsigned int serial = 0; //!< CPictureBuffer::doviSerial
+    dvbridge_geometry geometry{};
+    bool layered = false; //!< with an enhancement picture
+    //! without GUI elements, overlays or a capture, and so drawn the way that was asked for:
+    //! directly when it was (allowPacked)
+    bool clean = false;
+    bool allowPacked = false;
+    //! the fidelity step-down level it is drawn at (m_dvStepLevel): another level draws other
+    //! bytes
+    int step = 0;
+  };
+  DVPicture m_dvShown; //!< the frame that the last presentation put on the screen, if it did
+  DVPicture m_dvPrepared; //!< the frame prepared this pass, which becomes that when presented
+  bool m_dvRepeat = false; //!< this pass keeps the picture on the screen (RenderDVBridge())
+  bool m_dvKeepRepeats = true; //!< video/dvkeeprepeats, read for each native output
+  //! A picture kept on the screen in place of a frame presented a frame ahead: that commit would
+  //! have been flipped with this refresh (the vblank sequence of the CRTC), and the commit that
+  //! follows waits for it, as it would wait for that flip
+  bool m_dvRepeatFlipPending = false;
+  uint32_t m_dvRepeatFlip = 0;
+  //! Whether the picture on the screen is the one this frame would draw, the same way
+  bool DVKeepsPicture(const DVPicture& frame) const;
+  //! Instead of presenting a frame: the picture on the screen stays there, and the loop is paced
+  //! as the commit of that frame would pace it
+  void KeepDVBridgeFrame();
+  //! Wait for a vblank of the CRTC (absolute: until that sequence; else that many from now; 0
+  //! returns the current one); reached: the sequence of the vblank waited for
+  bool WaitDVBridgeVBlank(bool absolute, uint32_t sequence, uint32_t& reached) const;
   //! Whether this frame is to be presented a frame ahead
   bool DVAheadWanted();
   //! After the buffer swap: the fence of the GPU work of the frame, handed to the commit.
