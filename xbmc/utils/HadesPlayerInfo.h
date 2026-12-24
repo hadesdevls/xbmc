@@ -371,7 +371,7 @@ inline std::string SourceHdrType(const std::string& stream,
 
 // ---- the badges
 
-//! "Dolby Vision · FEL", "Dolby Vision · P8.1", "HDR10+", "HDR10", "HLG", "SDR"
+//! "Dolby Vision, FEL", "Dolby Vision, P8.1", "HDR10+", "HDR10", "HLG", "SDR"
 inline std::string VideoBadge(const std::string& hdrType,
                               bool hdr10plus,
                               int dvProfile,
@@ -396,7 +396,7 @@ inline std::string VideoBadge(const std::string& hdrType,
       if (dvProfile == 8 && dvCompat > 0)
         detail += "." + std::to_string(dvCompat);
     }
-    return detail.empty() ? "Dolby Vision" : "Dolby Vision \xc2\xb7 " + detail; // ·
+    return detail.empty() ? "Dolby Vision" : "Dolby Vision, " + detail;
   }
   if (hdrType == "hdr10plus" || (hdrType == "hdr10" && hdr10plus))
     return "HDR10+";
@@ -675,7 +675,7 @@ struct ColourWords
 };
 
 /*!
- * \brief "BT.2020 · PQ · limited range": what the decoder gives the renderer
+ * \brief "BT.2020, PQ, limited range": what the decoder gives the renderer
  * \param primariesAssumed the stream did not say its primaries and Kodi chose them by the size of
  *        the picture (DVDVideoCodecFFmpeg.cpp): then "(assumed)" follows them. A part that the
  *        stream does not give and Kodi does not choose is "not given".
@@ -692,8 +692,8 @@ inline std::string ColourText(int primaries,
   const std::string t = transfer == 8 ? words.linear : TransferText(transfer);
   std::string out =
       p.empty() ? words.notGiven : p + (primariesAssumed ? " (" + words.assumed + ")" : "");
-  out += " \xc2\xb7 " + (t.empty() ? words.notGiven : t);
-  out += " \xc2\xb7 " + (fullRange ? words.fullRange : words.limitedRange);
+  out += ", " + (t.empty() ? words.notGiven : t);
+  out += ", " + (fullRange ? words.fullRange : words.limitedRange);
   return out;
 }
 
