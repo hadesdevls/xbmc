@@ -13,6 +13,7 @@
 #include "system_gl.h"
 
 #include "FrameBufferObject.h"
+#include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h"
 #include "cores/VideoSettings.h"
 #include "RenderInfo.h"
 #include "BaseRenderer.h"
