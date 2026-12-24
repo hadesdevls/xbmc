@@ -1839,7 +1839,10 @@ bool CWinSystemGbm::CheckDisplayChange(bool& another)
   return back || dvChanged;
 }
 
-bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore, DVFlip* flip)
+bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state,
+                                     bool restore,
+                                     DVFlip* flip,
+                                     bool withMode)
 {
   auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   if (!drm || !m_GBM || !state.Captured())
@@ -1883,7 +1886,7 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore, DVFlip
   // modeset anyway. The kernel backends already get a full modeset when their tunnel property
   // changes.
   // Not either where the restoration is committed with the mode that Kodi sets next
-  // (m_dvRestoreWithMode, see SetFullScreen() of the GLES context): turning the head on in the
+  // (withMode, see SetFullScreen() of the GLES context): turning the head on in the
   // mode of the video and setting the next mode right after it are two changes of the HDMI link
   // in a row. In the tests of 2026-10-14 (RTX 4080 SUPER, LG C5) going back that way to a GUI
   // mode that needs HDMI FRL (2160p at 119.88 Hz, or at 60 Hz with 12 bits) took 2.5 to 3.8 s,
@@ -1891,7 +1894,7 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore, DVFlip
   // display engine ("Lost display notification"), and from then on no flip came and the head
   // could not be set again. With the next mode in the same commit the output changes once, as
   // when an HDR10 video ends; that mode is another one, so the head is set from scratch anyway.
-  if (valid && restore && !m_dvRestoreWithMode && drm->IsActive() &&
+  if (valid && restore && !withMode && drm->IsActive() &&
       state.CapturedBackend() == CDVBridgeState::Backend::NVIDIA)
   {
     drm->SetActive(false);
