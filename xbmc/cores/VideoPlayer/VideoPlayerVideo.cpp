@@ -473,6 +473,13 @@ void CVideoPlayerVideo::Process()
       if (iPriority)
         continue;
 
+      // Hades: a stream of stills (CDVDStreamInfo::hadesStills): its next picture is in the decoder or the
+      // renderer, waiting for its time an hour away, or there is none until the end, which the player
+      // handles. No picture is late and none is to be squeezed out or shown again at the stream's rate: the
+      // stream is not stalled, and the player must not cache (with its clock stopped) for it.
+      if (m_hints.hadesStills)
+        continue;
+
       //Okey, start rendering at stream fps now instead, we are likely in a stillframe
       if (!m_stalled)
       {

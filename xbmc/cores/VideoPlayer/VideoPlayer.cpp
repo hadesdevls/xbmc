@@ -6555,6 +6555,8 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
   std::shared_ptr<CDVDInputStream::IMenus> pMenus = std::dynamic_pointer_cast<CDVDInputStream::IMenus>(m_pInputStream);
   if(pMenus && pMenus->IsInMenu())
     hint.stills = true;
+  // Hades: the pictures of the test patterns wait for their time (VideoPlayerVideo)
+  hint.hadesStills = m_hadesPatterns;
 
   if (hint.stereo_mode.empty())
   {
