@@ -671,13 +671,13 @@ bool CActiveAEStreamBuffers::HasInputLevel(int level)
 bool CActiveAEStreamBuffers::Create(
     unsigned int totaltime, bool remap, bool upmix, bool normalize, float sublevel)
 {
-  if (!m_resampleBuffers->Create(totaltime, remap, upmix, normalize, sublevel))
-    return false;
-
-  if (!m_atempoBuffers->Create(totaltime))
-    return false;
-
-  return true;
+  // Hades: both stages are made, also where the resampler does not open: the engine reads what
+  // each stage of every stream holds as soon as it has configured them (CEngineStats::AddSamples()),
+  // before it sees the failure (CActiveAE::ResamplerFailed()), and the tempo stage has its filter
+  // only once it is made
+  const bool resampler = m_resampleBuffers->Create(totaltime, remap, upmix, normalize, sublevel);
+  const bool tempo = m_atempoBuffers->Create(totaltime);
+  return resampler && tempo;
 }
 
 void CActiveAEStreamBuffers::SetExtraData(int profile, enum AVMatrixEncoding matrix_encoding, enum AVAudioServiceType audio_service_type)
