@@ -229,6 +229,11 @@ CApplicationMessenger::CStopScope::~CStopScope()
   t_stop = m_previous;
 }
 
+CEvent* CApplicationMessenger::CStopScope::Current()
+{
+  return t_stop;
+}
+
 bool CApplicationMessenger::Enqueue(ThreadMessage* msg)
 {
   {

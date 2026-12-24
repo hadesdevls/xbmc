@@ -83,6 +83,9 @@ public:
   * \param timeout (Optional) Timeout (in milliseconds) for the script's execution
   * \param waitShutdown (Optional) Whether to wait when having to forcefully stop the script's execution or not.
   * \return -1 if an error occurred, 0 if the script terminated or ETIMEDOUT if the given timeout expired
+  * (Hades) In a thread of a server (KODI::MESSAGING::CApplicationMessenger::CStopScope), the wait
+  * also ends once the server stops: -1 if it had stopped before, ECANCELED if the script is stopped
+  * for it (as at the timeout).
   */
   int ExecuteSync(const std::string& script,
                   const ADDON::AddonPtr& addon = ADDON::AddonPtr(),
@@ -105,6 +108,9 @@ public:
   * \param timeout (Optional) Timeout (in milliseconds) for the script's execution
   * \param waitShutdown (Optional) Whether to wait when having to forcefully stop the script's execution or not.
   * \return -1 if an error occurred, 0 if the script terminated or ETIMEDOUT if the given timeout expired
+  * (Hades) In a thread of a server (KODI::MESSAGING::CApplicationMessenger::CStopScope), the wait
+  * also ends once the server stops: -1 if it had stopped before, ECANCELED if the script is stopped
+  * for it (as at the timeout).
   */
   int ExecuteSync(const std::string& script,
                   const std::shared_ptr<ILanguageInvoker>& languageInvoker,
