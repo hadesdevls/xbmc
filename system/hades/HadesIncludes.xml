@@ -49,6 +49,9 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.audio.bits),float)">PCM · $INFO[Window(Home).Property(hades.audio.channels)] × $INFO[Window(Home).Property(hades.audio.rate),, kHz] · $ADDON[skin.estuary 31823]</value>
 		<value>PCM · $INFO[Window(Home).Property(hades.audio.channels)] × $INFO[Window(Home).Property(hades.audio.rate),, kHz]$INFO[Window(Home).Property(hades.audio.bits), · , bits]</value>
 	</variable>
+	<variable name="HadesAudioWhyVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),syncdisplay)">$ADDON[skin.estuary 32726]</value>
+	</variable>
 	<variable name="HadesDVAheadVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.ahead),yes)">$LOCALIZE[107]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.ahead),no)">$LOCALIZE[106]</value>
@@ -73,6 +76,10 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.l2),0)">$ADDON[skin.estuary 31838]</value>
 		<value>$INFO[Window(Home).Property(hades.dv.l2)]$INFO[Window(Home).Property(hades.dv.l2targets),: , nits]</value>
 	</variable>
+	<variable name="HadesDVL9Var">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.l9),custom)">$ADDON[skin.estuary 32811]</value>
+		<value>$INFO[Window(Home).Property(hades.dv.l9)]</value>
+	</variable>
 	<variable name="HadesDVLayersShortVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.layers),FELGAP)">BL ($ADDON[skin.estuary 31861])</value>
 		<value>$VAR[HadesDVLayersVar]</value>
@@ -87,13 +94,6 @@
 	<variable name="HadesDVNotSentVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.notsent),none)">$ADDON[skin.estuary 31838]</value>
 		<value>$INFO[Window(Home).Property(hades.dv.notsent)]</value>
-	</variable>
-	<variable name="HadesDVOutputVar">
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),native)">$ADDON[skin.estuary 31652]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) + String.IsEqual(Window(Home).Property(hades.dv.hdr10plus),yes)">$ADDON[skin.estuary 32102]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),hdr10)">$ADDON[skin.estuary 31700]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),sdr)">$ADDON[skin.estuary 31713]</value>
-		<value>$ADDON[skin.estuary 31653]</value>
 	</variable>
 	<variable name="HadesDVPathVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.path),direct)">$ADDON[skin.estuary 31743]</value>
@@ -144,6 +144,14 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),fallback)">$ADDON[skin.estuary 32003] ($ADDON[skin.estuary 32004])</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),bt2020) + String.IsEqual(Window(Home).Property(hades.dv.composer),reshaping)">$ADDON[skin.estuary 32003] ($ADDON[skin.estuary 31912])</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.transport),bt2020)">$ADDON[skin.estuary 32003]</value>
+	</variable>
+	<variable name="HadesHdrWhyVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),noprop)">$ADDON[skin.estuary 32720]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),noedid)">$ADDON[skin.estuary 32721]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),nostatic)">$ADDON[skin.estuary 32722]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),noeotf)">$ADDON[skin.estuary 32723]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),noblob) | String.IsEqual(Window(Home).Property(hades.sum.arg),notqueued)">$ADDON[skin.estuary 32724]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.arg),setting)">$ADDON[skin.estuary 32725]</value>
 	</variable>
 	<variable name="HadesInfoDVMenusVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.menus),dv)">$ADDON[skin.estuary 32193]</value>
@@ -220,18 +228,49 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.primaries),other)">$ADDON[skin.estuary 31855]</value>
 		<value>$ADDON[skin.estuary 31834]</value>
 	</variable>
-	<variable name="HadesOutSignalVar">
-		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),dv)">$ADDON[skin.estuary 31652]</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hdr10plus)">HDR10+ (PQ)</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),pq)">HDR10 (PQ)</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hlg)">HLG</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hdrgamma)">HDR (gamma)</value>
-		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),sdr)">SDR</value>
+	<variable name="HadesOvDVOutVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),native)">$ADDON[skin.estuary 32780]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) + String.IsEqual(Window(Home).Property(hades.dv.hdr10plus),yes)">$ADDON[skin.estuary 32782]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),hdr10)">$ADDON[skin.estuary 32781]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.state),sdr)">$ADDON[skin.estuary 32783]</value>
+		<value>$ADDON[skin.estuary 32784]</value>
+	</variable>
+	<variable name="HadesOvEotfVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),dv)">$ADDON[skin.estuary 32791]</value>
+		<value condition="String.IsEqual(Player.Process(videooutputeotf),pq)">PQ</value>
+		<value condition="String.IsEqual(Player.Process(videooutputeotf),hlg)">HLG</value>
+		<value condition="String.IsEqual(Player.Process(videooutputeotf),sdr)">$ADDON[skin.estuary 32789]</value>
+		<value condition="String.IsEqual(Player.Process(videooutputeotf),hdrgamma)">$ADDON[skin.estuary 32790]</value>
+		<value>$INFO[Player.Process(videooutputeotf)]</value>
+	</variable>
+	<variable name="HadesOvFilmFormatVar">
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.sum.vbadge))">$INFO[Window(Home).Property(hades.sum.vbadge)]</value>
+		<value>$VAR[HadesSourceFormatVar]</value>
+	</variable>
+	<variable name="HadesOvFilmSoundVar">
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.sum.abadge))">$INFO[Window(Home).Property(hades.sum.abadge)]</value>
+		<value>$VAR[HadesAudioCodecVar]</value>
+	</variable>
+	<variable name="HadesOvLinkVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),dv)">$ADDON[skin.estuary 32792]</value>
+		<value>$VAR[HadesOutDepthVar]</value>
+	</variable>
+	<variable name="HadesOvSignalVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),dv)">$ADDON[skin.estuary 32785]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hdr10plus)">$ADDON[skin.estuary 32787]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),pq)">$ADDON[skin.estuary 32786]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hlg)">$ADDON[skin.estuary 32788]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hdrgamma)">$ADDON[skin.estuary 32790]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),sdr)">$ADDON[skin.estuary 32789]</value>
 		<value>$ADDON[skin.estuary 31853]</value>
 	</variable>
-	<variable name="HadesPlayerInfoSubVar">
-		<value condition="!String.IsEmpty(Window(Home).Property(hades.audio.path))">$INFO[Window(Home).Property(hades.out.mode),, · ]$VAR[HadesAudioOutVar]</value>
-		<value>$INFO[Window(Home).Property(hades.out.mode)]</value>
+	<variable name="HadesOvSignallingVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.vsif),hdmi14b)">$ADDON[skin.estuary 32794]</value>
+		<value>$ADDON[skin.estuary 32793]</value>
+	</variable>
+	<variable name="HadesOvSubtitlesVar">
+		<value condition="VideoPlayer.HasSubtitles + VideoPlayer.SubtitlesEnabled">$INFO[VideoPlayer.SubtitlesLanguage]$VAR[HadesSubtitleCodecVar, · ,]</value>
+		<value>$ADDON[skin.estuary 32796]</value>
 	</variable>
 	<variable name="HadesSourceFormatVar">
 		<value condition="String.IsEqual(VideoPlayer.HdrType,hdr10) + String.IsEqual(Window(Home).Property(hades.video.hdr10plus),yes)">HDR10+</value>
@@ -240,6 +279,38 @@
 	</variable>
 	<variable name="HadesSubtitleCodecVar">
 		<value condition="Window.IsActive(fullscreenvideo)">$MAP[HadesCodecMap, VideoPlayer.SubtitleCodec]</value>
+	</variable>
+	<variable name="HadesSumHeadVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),dv)">$ADDON[skin.estuary 32700]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),dv_hdr10)">$ADDON[skin.estuary 32701]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),dv_sdr)">$ADDON[skin.estuary 32702]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),hdr10plus)">$ADDON[skin.estuary 32703]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),hdr10)">$ADDON[skin.estuary 32704]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),hlg)">$ADDON[skin.estuary 32705]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),sdr)">$ADDON[skin.estuary 32706]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.head),hdr_lost)">$ADDON[skin.estuary 32707]</value>
+		<value>$ADDON[skin.estuary 32708]</value>
+	</variable>
+	<variable name="HadesSumSubVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),ok)">$ADDON[skin.estuary 32710]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),dv_not_native)">$ADDON[skin.estuary 32711]$VAR[HadesDVReasonVar].</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),hdr_to_sdr)">$ADDON[skin.estuary 32712]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),hdr_not_sent)">$ADDON[skin.estuary 32713]$VAR[HadesHdrWhyVar].</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),frames_failed)">$INFO[Window(Home).Property(hades.sum.arg)] $ADDON[skin.estuary 32714]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),step_down)">$ADDON[skin.estuary 32715]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),fel_resync)">$ADDON[skin.estuary 32716]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),rate_mismatch)">$ADDON[skin.estuary 32717]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),audio_decoded)">$ADDON[skin.estuary 32718]$VAR[HadesAudioWhyVar].</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.code),unknown_output)">$ADDON[skin.estuary 32719]</value>
+	</variable>
+	<variable name="HadesSumTodoVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),tv)">$ADDON[skin.estuary 32730]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),mode)">$ADDON[skin.estuary 32731]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),choice)">$ADDON[skin.estuary 32732]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),rate)">$ADDON[skin.estuary 32733]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),hdr)">$ADDON[skin.estuary 32734]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),sync)">$ADDON[skin.estuary 32735]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),system)">$ADDON[skin.estuary 32736]</value>
 	</variable>
 	<variable name="HadesSysGpuVar">
 		<value condition="!String.IsEmpty(Window(Home).Property(hades.sys.gpu))">$INFO[Window(Home).Property(hades.sys.gpu),,%]$INFO[Window(Home).Property(hades.sys.gputemp), · ,]</value>
@@ -254,6 +325,19 @@
 		<value condition="Player.Process(videohwdecoder)">HW</value>
 		<value>SW</value>
 	</variable>
+	<variable name="VideoResolutionTypeVar">
+		<value condition="Window.IsActive(fullscreenvideo)">$MAP[DefaultResolutionMap, VideoPlayer.VideoResolution]</value>
+		<value>$MAP[DefaultResolutionMap, ListItem.VideoResolution]</value>
+	</variable>
+	<map name="DefaultResolutionMap">
+		<entry key="480">SD</entry>
+		<entry key="540">SD</entry>
+		<entry key="576">SD</entry>
+		<entry key="720">HD</entry>
+		<entry key="1080">HD</entry>
+		<entry key="4K">UHD</entry>
+		<entry key="8K">UHD</entry>
+	</map>
 	<map name="HadesAltAudioMap" ref="HadesCodecMap">
 		<entry key="dtshd_ma_x">DTS-HD MA / DTS:X</entry>
 		<entry key="dtshd_ma_x_imax">DTS-HD MA / DTS:X IMAX</entry>
@@ -352,120 +436,246 @@
 		<entry key="hdr10">HDR10</entry>
 		<entry key="hlg">HLG</entry>
 	</map>
-	<include name="HadesInfoHeading">
+	<include name="HadesPanelHeading">
+		<param name="kicker" />
 		<param name="label" />
 		<param name="visible">true</param>
-		<param name="top">0</param>
+		<param name="width">530</param>
 		<definition>
 			<control type="group">
-				<top>$PARAM[top]</top>
-				<width>590</width>
-				<height>46</height>
+				<width>$PARAM[width]</width>
+				<height>76</height>
 				<visible>$PARAM[visible]</visible>
 				<control type="label">
 					<left>0</left>
-					<top>4</top>
-					<width>590</width>
-					<height>34</height>
+					<top>0</top>
+					<width>$PARAM[width]</width>
+					<height>26</height>
 					<aligny>center</aligny>
-					<font>font25_title</font>
-					<textcolor>FF12A0C7</textcolor>
-					<shadowcolor>FF000000</shadowcolor>
-					<label>[UPPERCASE]$PARAM[label][/UPPERCASE]</label>
+					<font>font20_title</font>
+					<textcolor>FF8C99A5</textcolor>
+					<label>[UPPERCASE]$PARAM[kicker][/UPPERCASE]</label>
 				</control>
-				<control type="image">
+				<control type="label">
 					<left>0</left>
-					<top>40</top>
-					<width>590</width>
-					<height>1</height>
-					<texture colordiffuse="40FFFFFF">special://xbmc/system/hades/colors-white.png</texture>
+					<top>26</top>
+					<width>$PARAM[width]</width>
+					<height>40</height>
+					<aligny>center</aligny>
+					<font>font30_title</font>
+					<textcolor>FFEEF2F5</textcolor>
+					<label>$PARAM[label]</label>
 				</control>
 			</control>
 		</definition>
 	</include>
-	<include name="HadesInfoNote">
+	<include name="HadesPanelNote">
 		<param name="label" />
 		<param name="visible">true</param>
+		<param name="width">530</param>
 		<definition>
 			<control type="label">
-				<width>590</width>
-				<height>30</height>
+				<width>$PARAM[width]</width>
+				<height>36</height>
 				<aligny>center</aligny>
-				<font>font12</font>
-				<textcolor>FFA0A0A0</textcolor>
-				<shadowcolor>FF000000</shadowcolor>
+				<font>font10</font>
+				<textcolor>FF8C99A5</textcolor>
 				<label>$PARAM[label]</label>
 				<visible>$PARAM[visible]</visible>
 			</control>
 		</definition>
 	</include>
-	<include name="HadesInfoRow">
+	<include name="HadesPanelRow">
 		<param name="name" />
 		<param name="value" />
 		<param name="visible">true</param>
 		<param name="font">font12</param>
+		<param name="width">530</param>
+		<param name="namewidth">200</param>
+		<param name="valuewidth">330</param>
+		<param name="height">36</param>
 		<definition>
 			<control type="group">
-				<width>590</width>
-				<height>30</height>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
 				<visible>$PARAM[visible]</visible>
 				<control type="label">
 					<left>0</left>
 					<top>0</top>
-					<width>250</width>
-					<height>30</height>
+					<width>$PARAM[namewidth]</width>
+					<height>$PARAM[height]</height>
 					<aligny>center</aligny>
 					<font>font10</font>
-					<textcolor>FFA0A0A0</textcolor>
-					<shadowcolor>FF000000</shadowcolor>
+					<textcolor>FF8C99A5</textcolor>
 					<label>$PARAM[name]</label>
 				</control>
 				<control type="label">
-					<left>250</left>
+					<left>$PARAM[namewidth]</left>
 					<top>0</top>
-					<width>340</width>
-					<height>30</height>
+					<width>$PARAM[valuewidth]</width>
+					<height>$PARAM[height]</height>
 					<align>right</align>
 					<aligny>center</aligny>
 					<font>$PARAM[font]</font>
-					<textcolor>FFF0F0F0</textcolor>
-					<shadowcolor>FF000000</shadowcolor>
+					<textcolor>FFEEF2F5</textcolor>
 					<label>$PARAM[value]</label>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<bottom>0</bottom>
+					<width>$PARAM[width]</width>
+					<height>1</height>
+					<texture colordiffuse="FF1B2227">special://xbmc/system/hades/colors-white.png</texture>
 				</control>
 			</control>
 		</definition>
 	</include>
-	<include name="HadesInfoRowWide">
+	<include name="HadesPanelRowFlash">
 		<param name="name" />
 		<param name="value" />
 		<param name="visible">true</param>
+		<param name="font">font12</param>
+		<param name="width">530</param>
+		<param name="namewidth">200</param>
+		<param name="valuewidth">330</param>
+		<param name="height">36</param>
+		<param name="flash" />
 		<definition>
 			<control type="group">
-				<width>590</width>
-				<height>58</height>
+				<width>$PARAM[width]</width>
+				<height>$PARAM[height]</height>
 				<visible>$PARAM[visible]</visible>
 				<control type="label">
 					<left>0</left>
 					<top>0</top>
-					<width>590</width>
-					<height>28</height>
+					<width>$PARAM[namewidth]</width>
+					<height>$PARAM[height]</height>
 					<aligny>center</aligny>
 					<font>font10</font>
-					<textcolor>FFA0A0A0</textcolor>
-					<shadowcolor>FF000000</shadowcolor>
+					<textcolor>FF8C99A5</textcolor>
+					<label>$PARAM[name]</label>
+				</control>
+				<control type="label">
+					<left>$PARAM[namewidth]</left>
+					<top>0</top>
+					<width>$PARAM[valuewidth]</width>
+					<height>$PARAM[height]</height>
+					<align>right</align>
+					<aligny>center</aligny>
+					<font>$PARAM[font]</font>
+					<textcolor>FFEEF2F5</textcolor>
+					<label>$PARAM[value]</label>
+					<visible>!String.IsEqual(Window(Home).Property(hades.f.$PARAM[flash]),1)</visible>
+				</control>
+				<control type="label">
+					<left>$PARAM[namewidth]</left>
+					<top>0</top>
+					<width>$PARAM[valuewidth]</width>
+					<height>$PARAM[height]</height>
+					<align>right</align>
+					<aligny>center</aligny>
+					<font>$PARAM[font]</font>
+					<textcolor>FF5FC6E2</textcolor>
+					<label>$PARAM[value]</label>
+					<visible>String.IsEqual(Window(Home).Property(hades.f.$PARAM[flash]),1)</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<bottom>0</bottom>
+					<width>$PARAM[width]</width>
+					<height>1</height>
+					<texture colordiffuse="FF1B2227">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="HadesPanelRowWide">
+		<param name="name" />
+		<param name="value" />
+		<param name="visible">true</param>
+		<param name="font">font12</param>
+		<param name="width">530</param>
+		<definition>
+			<control type="group">
+				<width>$PARAM[width]</width>
+				<height>66</height>
+				<visible>$PARAM[visible]</visible>
+				<control type="label">
+					<left>0</left>
+					<top>0</top>
+					<width>$PARAM[width]</width>
+					<height>30</height>
+					<aligny>center</aligny>
+					<font>font10</font>
+					<textcolor>FF8C99A5</textcolor>
 					<label>$PARAM[name]</label>
 				</control>
 				<control type="label">
 					<left>0</left>
-					<top>26</top>
-					<width>590</width>
-					<height>30</height>
+					<top>28</top>
+					<width>$PARAM[width]</width>
+					<height>36</height>
 					<align>right</align>
 					<aligny>center</aligny>
-					<font>font12</font>
-					<textcolor>FFF0F0F0</textcolor>
-					<shadowcolor>FF000000</shadowcolor>
+					<font>$PARAM[font]</font>
+					<textcolor>FFEEF2F5</textcolor>
 					<label>$PARAM[value]</label>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<bottom>0</bottom>
+					<width>$PARAM[width]</width>
+					<height>1</height>
+					<texture colordiffuse="FF1B2227">special://xbmc/system/hades/colors-white.png</texture>
+				</control>
+			</control>
+		</definition>
+	</include>
+	<include name="HadesSpeaker">
+		<param name="x">0</param>
+		<param name="y">0</param>
+		<param name="id" />
+		<param name="label" />
+		<param name="dim">true</param>
+		<definition>
+			<control type="group">
+				<left>$PARAM[x]</left>
+				<top>$PARAM[y]</top>
+				<width>72</width>
+				<height>48</height>
+				<control type="group">
+					<visible>String.Contains(Window(Home).Property(hades.audio.spk),;$PARAM[id];)</visible>
+					<control type="image">
+						<width>72</width>
+						<height>48</height>
+						<texture colordiffuse="FF12A0C7">special://xbmc/system/hades/colors-white.png</texture>
+					</control>
+					<control type="label">
+						<width>72</width>
+						<height>48</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF061015</textcolor>
+						<label>$PARAM[label]</label>
+					</control>
+				</control>
+				<control type="group">
+					<visible>$PARAM[dim] + !String.Contains(Window(Home).Property(hades.audio.spk),;$PARAM[id];)</visible>
+					<control type="image">
+						<width>72</width>
+						<height>48</height>
+						<texture colordiffuse="FF222A30">special://xbmc/system/hades/colors-white.png</texture>
+					</control>
+					<control type="label">
+						<width>72</width>
+						<height>48</height>
+						<align>center</align>
+						<aligny>center</aligny>
+						<font>font10</font>
+						<textcolor>FF5B6875</textcolor>
+						<label>$PARAM[label]</label>
+					</control>
 				</control>
 			</control>
 		</definition>
