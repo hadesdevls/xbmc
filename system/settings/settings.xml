@@ -166,6 +166,66 @@
           </constraints>
           <control type="spinner" format="string" />
         </setting>
+        <!-- Hades: the upscalers (UpscalerChoice.h, dvbridge_upscale.h): off by default; an expert can
+             choose one for videos of 1080p and above, one for smaller ones, and one for animation -->
+        <setting id="videoplayer.hadesupscalerhd" type="integer" label="42060" help="42061">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>3</level>
+          <default>0</default>
+          <constraints>
+            <options>
+              <option label="42066">0</option> <!-- off: Kodi's scaling (DVBRIDGE_UPSCALE_OFF) -->
+              <option label="42067">1</option> <!-- RAVU lite r4 -->
+              <option label="42068">2</option> <!-- FSRCNNX x2 8-0-4-1 -->
+              <option label="42069">3</option> <!-- FSRCNNX x2 16-0-4-1 -->
+            </options>
+          </constraints>
+          <control type="spinner" format="string" />
+        </setting>
+        <setting id="videoplayer.hadesupscalersd" type="integer" label="42062" help="42063">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>3</level>
+          <default>0</default>
+          <constraints>
+            <options>
+              <option label="42066">0</option> <!-- off: Kodi's scaling (DVBRIDGE_UPSCALE_OFF) -->
+              <option label="42067">1</option> <!-- RAVU lite r4 -->
+              <option label="42068">2</option> <!-- FSRCNNX x2 8-0-4-1 -->
+              <option label="42069">3</option> <!-- FSRCNNX x2 16-0-4-1 -->
+            </options>
+          </constraints>
+          <control type="spinner" format="string" />
+        </setting>
+        <setting id="videoplayer.hadesupscaleranime" type="integer" label="42064" help="42065">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>3</level>
+          <default>-1</default>
+          <constraints>
+            <options>
+              <option label="42070">-1</option> <!-- the same as the other two -->
+              <option label="42066">0</option> <!-- off: Kodi's scaling (DVBRIDGE_UPSCALE_OFF) -->
+              <option label="42067">1</option> <!-- RAVU lite r4 -->
+              <option label="42068">2</option> <!-- FSRCNNX x2 8-0-4-1 -->
+              <option label="42069">3</option> <!-- FSRCNNX x2 16-0-4-1 -->
+            </options>
+          </constraints>
+          <control type="spinner" format="string" />
+        </setting>
         <setting id="videoplayer.hadesfilmfields" type="boolean" label="41190" help="41191">
           <level>2</level>
           <default>true</default>

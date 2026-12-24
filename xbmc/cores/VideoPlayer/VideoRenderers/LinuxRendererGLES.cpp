@@ -214,6 +214,10 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   m_srcColorBits = picture.colorBits;
   m_srcFullRange = picture.color_range == 1;
   m_toneMap = false;
+#ifdef HAVE_DVBRIDGE
+  // Hades: decided again below (WantsUpscale()); not for native Dolby Vision, which returns before it
+  m_upscaled = false;
+#endif
 
   // Calculate the input frame aspect ratio.
   CalculateFrameAspectRatio(picture.iDisplayWidth, picture.iDisplayHeight);
@@ -323,6 +327,13 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
       DVBRIDGE::PlainMappingFailed("no mapping to the display could be made of it");
   }
   plain = plain || adapt;
+  // Hades: or a picture that the bridge draws as it is, with an upscaler (WantsUpscale()): the output
+  // is set up for the picture itself, as Kodi sets it up (whether its HDR goes out as HDR is known
+  // below, with SetHDR())
+  const char* upscaleWhy = nullptr;
+  const bool upscaleAsked = !convert && !plain && dvWindow && WantsUpscale(picture, &upscaleWhy);
+  m_upscaleAsked = upscaleAsked;
+  m_upscaleMethodAsked = UpscaleMethod(picture);
   const VideoPicture& output = convert || plain ? hdr10 : picture;
 #else
   const VideoPicture& output = picture;
@@ -465,6 +476,27 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   m_plainAdapt = plain && adapt;
   m_plainFailures = 0;
   m_plainFailedSerial = 0;
+  // Hades: drawn as it is with the upscaler: an SDR picture, or an HDR one whose HDR goes out as HDR
+  // (one that Kodi tone maps with its own shaders keeps Kodi's way). The window system is told the
+  // upscaler of this video, which the pictures that the bridge maps take as well; none (OFF) where
+  // neither is drawn by the bridge, and then every picture is drawn as before.
+  if (dvWindow)
+  {
+    const bool hdr = picture.color_transfer == AVCOL_TRC_SMPTE2084 ||
+                     picture.color_transfer == AVCOL_TRC_ARIB_STD_B67;
+    m_upscaled = upscaleAsked && (!hdr || m_passthroughHDR);
+    if (upscaleAsked && !m_upscaled)
+      upscaleWhy = "its HDR is tone mapped by Kodi's own shaders here, not passed through";
+    // (a picture that the bridge maps: with the upscaler where its shaders run at this size)
+    const bool mappedUp = plain && WantsMappedUpscale(picture, &upscaleWhy);
+    m_upscaleMappedAsked = mappedUp;
+    KODI::UPSCALER::From from = KODI::UPSCALER::From::HD;
+    const int method = UpscaleMethod(picture, &from);
+    dvWindow->TakeUpscaler(m_upscaled || mappedUp ? method : KODI::UPSCALER::OFF, method, from,
+                           picture, m_upscaled, mappedUp, upscaleWhy);
+    m_upscaleFailures = 0;
+    m_upscaleFailedSerial = 0;
+  }
   m_dvConvert = convert;
   m_dvConvertSdr = convert && sdr;
   m_dvLibplaceboKnee = LibplaceboKneeWanted();
@@ -545,7 +577,13 @@ bool CLinuxRendererGLES::DVBridgeConfigChanged(const VideoPicture& picture) cons
            // (Hades: and when the knee of the BT.2390 curve of a mapping to SDR is no longer the
            // one the method of the video asks for: the method changed while it plays)
            (((m_dvConvert && m_dvConvertSdr) || (m_plainMap && !m_plainAdapt)) &&
-            LibplaceboKneeWanted() != m_dvLibplaceboKnee);
+            LibplaceboKneeWanted() != m_dvLibplaceboKnee) ||
+           // (Hades: and when the picture starts or stops being drawn with an upscaler, or with
+           // another one: the settings, the place on the screen, or a failure; WantsUpscale(),
+           // WantsMappedUpscale())
+           WantsUpscale(picture) != m_upscaleAsked ||
+           UpscaleMethod(picture) != m_upscaleMethodAsked ||
+           (m_plainMap && WantsMappedUpscale(picture) != m_upscaleMappedAsked);
   // Hades: and when the first picture comes for which the user chose another output for the
   // video (VideoPicture::doviNoNative: the video stream was opened again for it)
   // Hades: HDR over the tunnel ends when the verdict of its rule is no (a failure, the setting, the
@@ -664,6 +702,9 @@ void CLinuxRendererGLES::ManageRenderArea()
   CBaseRenderer::ManageRenderArea();
   dvbridge_geometry geometry{};
   m_dvGeometryUsable = DVGeometry(geometry);
+  // Hades: for the upscalers (WantsUpscale(), on the player thread): the size the picture is drawn at
+  m_upscaleDestWidth = m_destRect.Width();
+  m_upscaleDestHeight = m_destRect.Height();
   // Hades: for the player information, when it is a view setting of the user (zoom, stretch,
   // shift) that keeps a picture that asks for native Dolby Vision output on the ordinary
   // output. Not when the geometry is not usable with the view as it comes (a stream whose
@@ -942,6 +983,187 @@ void CLinuxRendererGLES::TellHdr10Plus(int index)
   const std::string text = H::CurveTold(curve, way, refused);
   if (!text.empty())
     CLog::Log(LOGINFO, "{}", text);
+}
+
+// Hades: the upscalers (UpscalerChoice.h, dvbridge_upscale.h)
+int CLinuxRendererGLES::UpscaleMethod(const VideoPicture& picture, KODI::UPSCALER::From* from) const
+{
+  namespace U = KODI::UPSCALER;
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  if (!settings)
+    return U::OFF;
+  U::Settings s;
+  s.hd = settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERHD);
+  s.sd = settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERSD);
+  s.anime = settings->GetInt(CSettings::SETTING_VIDEOPLAYER_HADESUPSCALERANIME);
+  return U::Choose(s, static_cast<int>(picture.iWidth), static_cast<int>(picture.iHeight),
+                   U::PlayingAnimation().load(std::memory_order_relaxed), from);
+}
+
+bool CLinuxRendererGLES::WantsUpscale(const VideoPicture& picture, const char** why) const
+{
+  if (why)
+    *why = nullptr;
+  if (UpscaleMethod(picture) == KODI::UPSCALER::OFF)
+    return false;
+  const auto* window =
+      dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  const char* no = nullptr;
+  // (the first of these that holds is the reason given)
+  if (!window || !window->UpscalerUsable())
+    no = "it failed or was too slow earlier in this video";
+  else if (WantsDVBridge(picture))
+    no = "the picture goes out as native Dolby Vision, which is rebuilt as the specification says";
+  else if (WantsDVConversion(picture))
+    no = "the picture is Dolby Vision rebuilt as HDR10 or SDR";
+  else if (WantsPlainMapping(picture) || WantsHdr10Adapt(picture))
+    no = nullptr; // (mapped by the bridge, which draws it with the upscaler: not this way)
+  else if (!KODI::UPSCALER::ShadersRun(UpscaleMethod(picture), static_cast<float>(picture.iWidth),
+                                        static_cast<float>(picture.iHeight), m_upscaleDestWidth,
+                                        m_upscaleDestHeight))
+    no = KODI::UPSCALER::NOT_LARGE_ENOUGH;
+  else if (picture.iFlags & DVP_FLAG_INTERLACED)
+    no = "the picture is interlaced";
+  else if (!picture.stereoMode.empty() && picture.stereoMode != "mono")
+    no = "the picture is 3D";
+  else if (m_videoSettings.m_Brightness != 50.0f || m_videoSettings.m_Contrast != 50.0f)
+    no = "Kodi's brightness or contrast of the video is not at its middle";
+  else if (!CanUpscale(picture))
+    no = "this renderer cannot give the bridge the planes of this picture (an 8-bit picture of the "
+         "processor, a 4:2:2 or 4:4:4 one, or a rotated one)";
+  else
+    return !(WantsPlainMapping(picture) || WantsHdr10Adapt(picture));
+  if (why)
+    *why = no;
+  return false;
+}
+
+bool CLinuxRendererGLES::WantsMappedUpscale(const VideoPicture& picture, const char** why) const
+{
+  if (why)
+    *why = nullptr;
+  const int method = UpscaleMethod(picture);
+  if (method == KODI::UPSCALER::OFF)
+    return false;
+  const auto* window =
+      dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  const char* no = nullptr;
+  if (!window || !window->UpscalerUsable())
+    no = "it failed or was too slow earlier in this video";
+  else if (!KODI::UPSCALER::ShadersRun(method, static_cast<float>(picture.iWidth),
+                                       static_cast<float>(picture.iHeight), m_upscaleDestWidth,
+                                       m_upscaleDestHeight))
+    no = KODI::UPSCALER::NOT_LARGE_ENOUGH;
+  else
+    return true;
+  if (why)
+    *why = no;
+  return false;
+}
+
+bool CLinuxRendererGLES::CanUpscale(const VideoPicture& picture) const
+{
+  // the three planes that the renderer uploads for a 10-bit 4:2:0 picture of the processor, as for
+  // Dolby Vision of the processor (DVCpuWhyNot(), without asking that it is Dolby Vision)
+  return picture.videoBuffer && picture.videoBuffer->GetFormat() == AV_PIX_FMT_YUV420P10 &&
+         picture.iWidth >= 2 && picture.iHeight >= 2 && !(picture.iWidth % 2) &&
+         !(picture.iHeight % 2) &&
+         DVBRIDGE::SourceFitsRaster(static_cast<int>(picture.iWidth),
+                                    static_cast<int>(picture.iHeight)) &&
+         m_textureTarget == GL_TEXTURE_2D && m_renderOrientation == 0;
+}
+
+void CLinuxRendererGLES::UpscaleColourOf(int idx, dvbridge_plain& plain) const
+{
+  plain = {};
+  const CPictureBuffer& buffer = m_buffers[idx];
+  plain.full_range = buffer.m_srcFullRange;
+  const AVColorTransferCharacteristic transfer = buffer.m_srcColTransfer;
+  if (transfer == AVCOL_TRC_SMPTE2084 || transfer == AVCOL_TRC_ARIB_STD_B67)
+  {
+    // an HDR picture, passed through: as RenderPlainMapping() takes it, without its HDR10+ (it is not
+    // mapped)
+    plain.hlg = transfer == AVCOL_TRC_ARIB_STD_B67;
+    if (buffer.hasDisplayMetadata && buffer.displayMetadata.has_luminance &&
+        buffer.displayMetadata.max_luminance.den && buffer.displayMetadata.min_luminance.den)
+    {
+      plain.max_luma = static_cast<float>(av_q2d(buffer.displayMetadata.max_luminance));
+      plain.min_luma = static_cast<float>(av_q2d(buffer.displayMetadata.min_luminance));
+    }
+    if (buffer.hasLightMetadata)
+    {
+      plain.max_cll = static_cast<float>(buffer.lightMetadata.MaxCLL);
+      plain.max_fall = static_cast<float>(buffer.lightMetadata.MaxFALL);
+    }
+    return;
+  }
+  // an SDR picture: its matrix as Kodi's shaders take it (CYUV2RGB shaders, SetColParams(): an
+  // unspecified one by the size of the picture) and its primaries (CConvertMatrix: unspecified is
+  // BT.709); the bridge draws it in BT.709, converting other primaries as Kodi's shaders do
+  AVColorSpace space = buffer.m_srcColSpace;
+  if (space == AVCOL_SPC_UNSPECIFIED)
+    space = m_sourceWidth > 1024 || m_sourceHeight >= 600 ? AVCOL_SPC_BT709 : AVCOL_SPC_BT470BG;
+  switch (space)
+  {
+    case AVCOL_SPC_BT470BG:
+    case AVCOL_SPC_SMPTE170M:
+    case AVCOL_SPC_SMPTE240M:
+      plain.sdr = DVBRIDGE_PLAIN_SDR_BT601;
+      break;
+    case AVCOL_SPC_BT2020_NCL:
+      plain.sdr = DVBRIDGE_PLAIN_SDR_BT2020;
+      break;
+    default:
+      plain.sdr = DVBRIDGE_PLAIN_SDR_BT709;
+      break;
+  }
+  switch (buffer.m_srcPrimaries)
+  {
+    case AVCOL_PRI_BT470BG:
+      plain.sdr_primaries = DVBRIDGE_PLAIN_PRIM_BT601_625;
+      break;
+    case AVCOL_PRI_SMPTE170M:
+    case AVCOL_PRI_SMPTE240M:
+      plain.sdr_primaries = DVBRIDGE_PLAIN_PRIM_BT601_525;
+      break;
+    case AVCOL_PRI_BT2020:
+      plain.sdr_primaries = DVBRIDGE_PLAIN_PRIM_BT2020;
+      break;
+    default:
+      plain.sdr_primaries = DVBRIDGE_PLAIN_PRIM_BT709;
+      break;
+  }
+}
+
+int CLinuxRendererGLES::RenderUpscaled(int idx)
+{
+  // a 10-bit 4:2:0 picture of the processor: its three planes (DVCpuPlanes() without asking that it
+  // is Dolby Vision)
+  auto* window =
+      dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  if (!window || idx < 0 || idx >= NUM_BUFFERS || m_format != AV_PIX_FMT_YUV420P10 ||
+      m_textureTarget != GL_TEXTURE_2D || m_renderOrientation != 0 || !UploadTexture(idx))
+    return -1;
+  const CPictureBuffer& buffer = m_buffers[idx];
+  if (buffer.image.bpp != 2)
+    return -1;
+  CDVBridgeGLES::Layer layer{};
+  for (int p = 0; p < 3; ++p)
+  {
+    const CYuvPlane& plane = buffer.fields[FIELD_FULL][p];
+    if (!plane.id)
+      return -1;
+    layer.planes[p] = {plane.id, static_cast<int>(plane.texwidth),
+                       static_cast<int>(plane.texheight)};
+  }
+  layer.layout = DVBRIDGE_YUV420P10;
+  layer.width = m_sourceWidth;
+  layer.height = m_sourceHeight;
+  layer.chroma = buffer.doviChroma;
+  dvbridge_plain plain{};
+  UpscaleColourOf(idx, plain);
+  return window->RenderUpscaled(layer, plain, m_sourceRect, m_destRect, buffer.doviSerial);
 }
 #endif
 
@@ -2055,6 +2277,35 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
       if (++m_plainFailures == FAILURES)
         DVBRIDGE::PlainMappingFailed(DVBRIDGE::RendererFailureReason(
             m_currentField != FIELD_FULL, "its pictures could not be mapped"));
+    }
+    if (drawn >= 0)
+    {
+      AfterRenderHook(index);
+      return true;
+    }
+  }
+  if (m_upscaled)
+  {
+    // Hades: drawn as it is with the upscaler, by the bridge. A picture that cannot be shows the last
+    // one that was, or where there is none Kodi's own way below; after two seconds of film of those,
+    // this video goes on in Kodi's way (DVBRIDGE::UpscalerFailed(), ConfigChanged()). One drawn again
+    // (paused) counts once.
+    constexpr unsigned int FAILURES = 48;
+    const int drawn = m_currentField == FIELD_FULL ? RenderUpscaled(index) : -1;
+    const unsigned int serial = m_buffers[index].doviSerial;
+    if (drawn == 1)
+    {
+      m_upscaleFailures = 0;
+      m_upscaleFailedSerial = 0;
+    }
+    else if (serial != m_upscaleFailedSerial)
+    {
+      m_upscaleFailedSerial = serial;
+      if (++m_upscaleFailures == FAILURES)
+        if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+                CServiceBroker::GetWinSystem()))
+          window->DisableUpscaler(DVBRIDGE::RendererFailureReason(
+              m_currentField != FIELD_FULL, "its pictures could not be drawn with it"));
     }
     if (drawn >= 0)
     {

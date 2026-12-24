@@ -17,6 +17,7 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -27,6 +28,7 @@ extern "C"
 #include "dvbridge_graphics.h"
 #include "dvbridge_placebo.h"
 #include "dvbridge_render.h"
+#include "dvbridge_upscale.h"
 #include "dvbridge_dmabuf.h"
 #include "dvbridge_verify.h"
 }
@@ -504,6 +506,15 @@ public:
                     int width,
                     int height,
                     unsigned int serial);
+  //! Hades: the upscaler of the pictures that PreparePlain() draws (dvbridge_upscale.h,
+  //! videoplayer.hadesupscaler*), after InitializeConversion(): its shaders loaded from Kodi's system
+  //! folder for this bridge's GPU, once, and kept until another one is asked for. 0 (OFF): none, and
+  //! every picture is drawn as before. false: it could not be loaded (why says why), and there is none.
+  bool SetUpscaler(int method, std::string& why);
+  //! Hades: the last picture of PreparePlain() was drawn with the upscaler's shaders
+  bool Upscaled() const { return m_renderer && dvbridge_render_upscaled(m_renderer); }
+  //! Hades: libplacebo could not draw them on this GPU (the picture was drawn without them)
+  bool UpscalerFailed() const { return m_renderer && dvbridge_render_upscaler_failed(m_renderer); }
   //! Hades: the run of the stream of the last picture that was reconstructed (PrepareConversion())
   uintptr_t ConvertedEpoch() const { return m_convertEpoch; }
   //! Hades: nothing reconstructed is in the frame that goes out next (its base layer, or no
@@ -665,6 +676,8 @@ private:
   std::atomic<unsigned int> m_logMessages{0}; //!< libplacebo messages of this renderer
   pl_opengl m_gl = nullptr;
   dvbridge_renderer* m_renderer = nullptr;
+  //! Hades: the upscaler of PreparePlain() (SetUpscaler()), freed before the GPU it is of
+  dvbridge_upscaler m_upscaler{};
   dvbridge_gl_packer* m_packer = nullptr;
   pl_tex m_scanout = nullptr;
   bool m_direct = false;

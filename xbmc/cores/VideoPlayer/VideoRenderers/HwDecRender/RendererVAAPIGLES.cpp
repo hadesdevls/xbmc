@@ -340,6 +340,45 @@ int CRendererVAAPIGLES::RenderPlainMapping(int idx)
   return window->RenderPlainMapping(layer, plain, m_sourceRect, m_destRect, buffer.doviSerial);
 }
 
+bool CRendererVAAPIGLES::CanUpscale(const VideoPicture& picture) const
+{
+  const auto* pic = dynamic_cast<const CVaapiRenderPicture*>(picture.videoBuffer);
+  if (!pic || pic->procPic.videoSurface == VA_INVALID_ID || m_textureTarget != GL_TEXTURE_2D ||
+      m_renderOrientation != 0 || picture.iWidth < 1 || picture.iHeight < 1 ||
+      !DVBRIDGE::SourceFitsRaster(static_cast<int>(picture.iWidth),
+                                  static_cast<int>(picture.iHeight)))
+    return false;
+  switch (pic->procPic.fourcc)
+  {
+    case VA_FOURCC_NV12:
+    case VA_FOURCC_P010:
+    case VA_FOURCC_P012:
+    case VA_FOURCC_P016:
+      return true;
+    default:
+      return false;
+  }
+}
+
+int CRendererVAAPIGLES::RenderUpscaled(int idx)
+{
+  // Hades: its planes (PlanesOf()) and its colour as it is (UpscaleColourOf())
+  if (!m_isVAAPIBuffer || m_textureTarget != GL_TEXTURE_2D || m_renderOrientation != 0)
+    return -1;
+  auto* window =
+      dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+  if (!window)
+    return -1;
+  const auto& buffer = m_buffers[idx];
+  CDVBridgeGLES::Layer layer{};
+  if (!PlanesOf(m_vaapiFourcc, m_sourceWidth, m_sourceHeight, buffer.doviChroma,
+                buffer.fields[FIELD_FULL], layer))
+    return -1;
+  dvbridge_plain plain{};
+  UpscaleColourOf(idx, plain);
+  return window->RenderUpscaled(layer, plain, m_sourceRect, m_destRect, buffer.doviSerial);
+}
+
 int CRendererVAAPIGLES::RenderHdr10Tunnel(int idx)
 {
   // Hades: an HDR picture of a VAAPI surface drawn as it is into the tunnel: its planes and its

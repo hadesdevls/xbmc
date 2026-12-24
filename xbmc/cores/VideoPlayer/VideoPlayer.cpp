@@ -74,6 +74,9 @@
 #include "video/Bookmark.h"
 #include "video/PlayedVideoHdr.h"
 #include "video/VideoInfoTag.h"
+#ifdef HAVE_DVBRIDGE
+#include "cores/VideoPlayer/VideoRenderers/UpscalerChoice.h"
+#endif
 #include "windowing/GraphicContext.h"
 #include "windowing/VideoModeChange.h"
 #include "windowing/WinSystem.h"
@@ -1883,6 +1886,10 @@ void CVideoPlayer::Prepare()
   // of the player; it is checked when its video stream opens)
   DVBRIDGE::FileOpened(m_item.GetPath().empty() ? m_item.GetDynPath() : m_item.GetPath());
   m_dvNewFile = true;
+  // Hades: and whether it is animation, by its genres, for the upscaler of animation
+  // (videoplayer.hadesupscaleranime, UpscalerChoice.h)
+  KODI::UPSCALER::PlayingAnimation().store(
+      m_item.HasVideoInfoTag() && KODI::UPSCALER::IsAnimation(m_item.GetVideoInfoTag()->m_genre));
 #endif
   CFFmpegLog::SetLogLevel(1);
   SetPlaySpeed(DVD_PLAYSPEED_NORMAL);
