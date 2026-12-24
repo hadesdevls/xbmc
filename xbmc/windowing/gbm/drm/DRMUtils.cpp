@@ -12,6 +12,7 @@
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "utils/DRMHelpers.h"
+#include "utils/DisplayInfo.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
 #include "windowing/GraphicContext.h"
@@ -719,8 +720,19 @@ bool CDRMUtils::FindConnector()
     // With several displays connected, prefer an HDMI output, where the TV normally is,
     // over DisplayPort monitors; otherwise the first connected output, as before.
     const auto usable = [](auto& conn) { return conn->GetEncoderId() > 0 && conn->IsConnected(); };
-    connector = std::ranges::find_if(m_connectors, [&usable](auto& conn)
-                                     { return usable(conn) && conn->GetType() == "HDMI-A"; });
+    const auto hdmi = [&usable](auto& conn) { return usable(conn) && conn->GetType() == "HDMI-A"; };
+    // With two HDMI cables to one TV (an input set up for games, another for films), prefer
+    // the output whose display advertises Dolby Vision Standard.
+    connector = std::ranges::find_if(m_connectors,
+                                     [&hdmi](auto& conn)
+                                     {
+                                       if (!hdmi(conn))
+                                         return false;
+                                       const auto info = UTILS::CDisplayInfo::Create(conn->GetEDID());
+                                       return info && info->SupportsStandardDolbyVision();
+                                     });
+    if (connector == m_connectors.end())
+      connector = std::ranges::find_if(m_connectors, hdmi);
     if (connector == m_connectors.end())
       connector = std::ranges::find_if(m_connectors, usable);
   }
