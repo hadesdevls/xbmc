@@ -70,6 +70,7 @@ void VideoPicture::Reset()
   doviLayerNotDecoded = false;
   doviRpuRepeated = false;
   doviMeasured = false;
+  doviHdr10Plus = 0;
   doviRpu.Reset();
 #endif
 

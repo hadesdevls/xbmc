@@ -420,6 +420,13 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
   // that for native output only: elsewhere it plays as the HDR10+ stream it is, never rebuilt as HDR10
   // (it is HDR10)
   m_dvFromHdr10Plus = hints.doviFromHdr10Plus;
+  // Hades: ... whose pictures without HDR10+ statistics of their own are measured from the picture
+  // (CDVHdr10PlusFill), unless advancedsettings.xml says otherwise (<video><dvhdr10plusfill>)
+  {
+    const auto component = CServiceBroker::GetSettingsComponent();
+    const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
+    m_dvHdr10PlusFill = m_dvFromHdr10Plus && (!advanced || advanced->m_videoDVHdr10PlusFill);
+  }
   // Hades: and one made Dolby Vision measured from the picture (CDVDStreamInfo::doviMeasured), the same;
   // so is a Dolby Vision stream whose base layer is HDR10, where the user chose that for this video
   // (DVBRIDGE::OutputChoice::MEASURED): its own RPU and its enhancement layer are left aside
@@ -488,7 +495,10 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
                              : "decoded for the ordinary output");
   if (m_dvFromHdr10Plus)
     CLog::Log(LOGINFO, "DV: its Dolby Vision metadata are made from its HDR10+ metadata, picture by "
-                       "picture{}",
+                       "picture{}{}",
+              m_dvHdr10PlusFill ? "; where those have no statistics of their own, or there are "
+                                  "none, measured from the picture"
+                                : "",
               m_dvNativeOutput ? "" : " (not now: it is not sent natively, and plays as HDR10+)");
   if (m_dvMeasured)
     CLog::Log(LOGINFO, "DV: its Dolby Vision metadata are measured from the picture as it plays{}{}",
@@ -931,6 +941,7 @@ void CDVDVideoCodecFFmpeg::Dispose()
   m_dvDisplayMetadata.reset();
   m_dvLightMetadata.reset();
   m_dvFromHdr10Plus = false;
+  m_dvHdr10PlusFill = false;
   dvbridge_hdr10plus_scene_destroy(m_dvHdr10PlusScene);
   m_dvHdr10PlusScene = nullptr;
   m_dvMeasured = false;
@@ -1341,7 +1352,12 @@ void CDVDVideoCodecFFmpeg::UseLayerDVMetadata(VideoPicture& base,
 // metadata of its own, with metadata from which no level 1 block can be made, or without the luminance
 // of its mastering display, gets the metadata made last as a repeated RPU, as FFmpeg's HEVC decoder
 // gives the last RPU to a picture without one: it counts as a picture without metadata
-// (CheckNativeDVPicture()), and a stretch of them goes to the ordinary output.
+// (CheckNativeDVPicture()), and a stretch of them goes to the ordinary output. Hades: that, where
+// advancedsettings.xml turns it off (m_dvHdr10PlusFill); by default such a picture is measured by
+// the window system (doviMeasured, doviHdr10Plus: CDVHdr10PlusFill), which writes into those
+// metadata (or, where none were made yet, those of its static metadata,
+// dvbridge_measured_placeholder()) the level 1 block of its scene, and it counts as a picture
+// with metadata: the display stays in Dolby Vision.
 void CDVDVideoCodecFFmpeg::MakeHdr10PlusMetadata(VideoPicture* picture)
 {
   const AVFrameSideData* sd = av_frame_get_side_data(m_pFrame, AV_FRAME_DATA_DYNAMIC_HDR_PLUS);
@@ -1350,11 +1366,38 @@ void CDVDVideoCodecFFmpeg::MakeHdr10PlusMetadata(VideoPicture* picture)
                               : nullptr;
   size_t size = 0;
   bool repeated = false;
-  const AVDOVIMetadata* made = dvbridge_hdr10plus_next(
+  unsigned int of = 0;
+  const AVDOVIMetadata* made = dvbridge_hdr10plus_next_of(
       m_dvHdr10PlusScene, hdr10plus, picture->hasDisplayMetadata ? &picture->displayMetadata : nullptr,
-      picture->hasLightMetadata ? &picture->lightMetadata : nullptr, &size, &repeated);
+      picture->hasLightMetadata ? &picture->lightMetadata : nullptr, &size, &repeated, &of);
+  const bool own = (of & DVBRIDGE_HDR10PLUS_KIND) == DVBRIDGE_HDR10PLUS_OWN;
+  const bool fill = m_dvHdr10PlusFill && !own;
+  picture->doviMeasured = false;
+  picture->doviHdr10Plus = 0;
   if (made && picture->doviMetadata.Assign(reinterpret_cast<const uint8_t*>(made), size))
-    picture->doviRpuRepeated = repeated;
+    picture->doviRpuRepeated = repeated && !fill;
+  else if (fill)
+  {
+    // (nothing made of HDR10+ statistics yet: the metadata of its static metadata, measured)
+    if (m_dvMeasuredPlaceholder.empty() && picture->hasDisplayMetadata &&
+        picture->displayMetadata.has_luminance)
+    {
+      AVDOVIMetadata* placeholder = dvbridge_measured_placeholder(
+          &picture->displayMetadata, picture->hasLightMetadata ? &picture->lightMetadata : nullptr,
+          &size);
+      if (placeholder)
+        m_dvMeasuredPlaceholder.assign(reinterpret_cast<const uint8_t*>(placeholder),
+                                       reinterpret_cast<const uint8_t*>(placeholder) + size);
+      av_free(placeholder);
+    }
+    if (!m_dvMeasuredPlaceholder.empty())
+      picture->doviMetadata.Assign(m_dvMeasuredPlaceholder.data(), m_dvMeasuredPlaceholder.size());
+  }
+  if (m_dvHdr10PlusFill && picture->doviMetadata.Data())
+  {
+    picture->doviHdr10Plus = of;
+    picture->doviMeasured = fill;
+  }
 }
 
 // Hades: the metadata of a picture of HDR10 measured as Dolby Vision as it leaves the decoder: profile
@@ -2440,6 +2483,7 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
   pVideoPicture->doviConvertSdr = m_dvConvertSdr;
   pVideoPicture->doviNoNative = m_dvNoNative;
   pVideoPicture->doviRpuRepeated = false;
+  pVideoPicture->doviHdr10Plus = 0;
   pVideoPicture->doviRpu.Reset();
 #else
   pVideoPicture->doviSourcePts = m_pFrame->best_effort_timestamp;
