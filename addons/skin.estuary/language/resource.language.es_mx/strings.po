@@ -6050,3 +6050,63 @@ msgstr "no se envía nada: la dirección no está permitida"
 msgctxt "#54794"
 msgid "memory {0}"
 msgstr "memoria {0}"
+
+#: system/settings/settings.xml
+#. Hades: label of the setting "videoplayer.hadesfilmmemory" (Player > Videos) (core #62650)
+msgctxt "#54650"
+msgid "Remember the settings of films from add-ons"
+msgstr "Recordar los ajustes de las películas de complementos"
+
+#: system/settings/settings.xml
+#. Hades: help of the setting #62650 (core #62651)
+msgctxt "#54651"
+msgid "Kodi keeps the settings of a video by its file. For a film or an episode that an add-on plays, what you chose is also kept under its IMDb, TMDb or TVDb id, with its season and number for an episode, and taken again when the same film plays from another source. The audio and subtitle tracks are found again by what they are (language and its variety, forced, for the hearing impaired, commentary, name, codec, channels), never by their number, and only where the new source has them. The zoom is taken again where its picture has the same shape, the picture settings where its video has the same format, the volume for the same cut, and the audio and subtitle delays only for the same release (the same length to the second and the same video). The Dolby Vision output chosen for it is taken again too. A short notification says what was restored, and the log says why. Files on this device and on the local network, and the library, keep their settings for their file, as in Kodi. On by default."
+msgstr "Kodi guarda los ajustes de un video por su archivo. Para una película o un episodio que reproduce un complemento, lo que elegiste se guarda también con su identificador de IMDb, TMDb o TVDb, y con su temporada y número si es un episodio, y se vuelve a aplicar cuando la misma película se reproduce desde otra fuente. Las pistas de audio y de subtítulos se vuelven a encontrar por lo que son (idioma y su variante, forzados, para personas con discapacidad auditiva, comentario, nombre, códec, canales), nunca por su número, y solo si la nueva fuente las tiene. El zoom se vuelve a aplicar si su imagen tiene la misma forma, los ajustes de imagen si su video tiene el mismo formato, el volumen en la misma versión, y los retardos de audio y de subtítulos solo en la misma copia (la misma duración al segundo y el mismo video). También se vuelve a aplicar la salida Dolby Vision elegida para él. Un aviso breve dice qué se restauró, y el registro dice por qué. Los archivos de este dispositivo y de la red local, y la biblioteca, guardan sus ajustes por su archivo, como en Kodi. Viene activado."
+
+#: xbmc/application/ApplicationPlayerCallback.cpp
+#. Hades: heading of the notification when the settings kept for a film from an add-on are taken again (videoplayer.hadesfilmmemory) (core #62652)
+msgctxt "#54652"
+msgid "Film settings restored"
+msgstr "Ajustes restaurados"
+
+#: xbmc/application/ApplicationPlayerCallback.cpp
+#. Hades: the same for an episode (core #62653)
+msgctxt "#54653"
+msgid "Episode settings restored"
+msgstr "Ajustes restaurados"
+
+#: xbmc/application/ApplicationPlayerCallback.cpp
+#. Hades: in the list of what was restored (#62652), in lower case, joined by commas: the audio track (core #62654)
+msgctxt "#54654"
+msgid "audio track"
+msgstr "audio"
+
+#: xbmc/application/ApplicationPlayerCallback.cpp
+#. Hades: in the list of what was restored (#62652): the subtitles (track, on or off) (core #62655)
+msgctxt "#54655"
+msgid "subtitles"
+msgstr "subtítulos"
+
+#: xbmc/application/ApplicationPlayerCallback.cpp
+#. Hades: in the list of what was restored (#62652): the zoom and the view mode (core #62656)
+msgctxt "#54656"
+msgid "zoom"
+msgstr "zoom"
+
+#: xbmc/application/ApplicationPlayerCallback.cpp
+#. Hades: in the list of what was restored (#62652): the picture settings (upscaler, brightness...) (core #62657)
+msgctxt "#54657"
+msgid "picture settings"
+msgstr "ajustes de imagen"
+
+#: xbmc/application/ApplicationPlayerCallback.cpp
+#. Hades: in the list of what was restored (#62652): the volume amplification and the level of the centre (core #62658)
+msgctxt "#54658"
+msgid "volume"
+msgstr "volumen"
+
+#: xbmc/application/ApplicationPlayerCallback.cpp
+#. Hades: in the list of what was restored (#62652): the audio and subtitle delays (core #62659)
+msgctxt "#54659"
+msgid "delays"
+msgstr "retardos"
