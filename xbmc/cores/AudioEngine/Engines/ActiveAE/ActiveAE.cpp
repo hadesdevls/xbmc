@@ -2502,6 +2502,10 @@ void CActiveAE::FlushEngine(bool discardOutput)
   // send message to sink
   Message *reply;
   bool flushed{false}; // (Hades)
+  // Hades: decoded sound that is thrown away does not wait for room in the device first (a period,
+  // 50 ms, of the place that a seek leaves)
+  if (discardOutput && m_mode == MODE_PCM)
+    m_sink.WantHold();
   if (m_sink.m_controlPort.SendOutMessageSync(CSinkControlProtocol::FLUSH, &reply, 2s,
                                               &discardOutput, sizeof(discardOutput)))
   {

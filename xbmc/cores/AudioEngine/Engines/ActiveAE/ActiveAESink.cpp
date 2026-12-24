@@ -406,6 +406,8 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
         case CSinkControlProtocol::FLUSH:
           m_extHeldPause = false; // (Hades)
           m_extPlaceWait = false; // (Hades)
+          m_holdWanted = false; // (Hades: CActiveAE::FlushEngine())
+          m_orderWake.Reset();
           m_resumeGap.reset();
           LetHeldPcmGo(); // (Hades)
           ReturnBuffers();

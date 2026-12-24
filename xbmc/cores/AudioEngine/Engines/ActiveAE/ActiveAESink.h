@@ -228,9 +228,9 @@ public:
   bool SupportsFormat(const std::string &device, AEAudioFormat &format);
   bool DeviceExist(std::string driver, const std::string& device);
   bool NeedIecPack() const { return m_needIecPack; }
-  //! Hades: the engine is about to pause a PCM stream with its sound kept (HOLDPCM): the sink stops
-  //! waiting for room in the device, and writes nothing more of the engine's until then (any
-  //! thread; PcmPause.h)
+  //! Hades: the engine is about to pause a PCM stream with its sound kept (HOLDPCM), or to throw its
+  //! sound away (FLUSH): the sink stops waiting for room in the device, and writes nothing more of
+  //! the engine's until then (any thread; PcmPause.h)
   void WantHold();
   //! Hades: the engine is about to give an order (RESUMEGAP): the sink stops waiting for room to
   //! write its own silence (any thread)
