@@ -405,7 +405,8 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESGUIWHITE = "videoscreen.hadesguiwhite";
   //! Video of more than 8 bits through a half-float output where there is no 10-bit one (NVIDIA)
   static constexpr auto SETTING_VIDEOSCREEN_HADESFLOATOUTPUT = "videoscreen.hadesfloatoutput";
-  //! Hades: the depth of the link for HDR10 and HLG: 0 automatic, 8 at most 8 bits (HDRDepthFor())
+  //! Hades: the depth of the link for HDR10 and HLG: 0 automatic, 8 at most 8 bits
+  //! (LinkDepthWanted(), windowing/gbm/LinkDepth.h)
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDRDEPTH = "videoscreen.hadeshdrdepth";
   //! Hades: HDR where RGB would be 8 bits: 0 in YCbCr 4:2:0 at 10 bits (the default), 1 in RGB
   //! at 8 bits (the connector property DVBRIDGE_HDR_YCBCR420 of i915 and amdgpu)
