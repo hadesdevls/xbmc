@@ -155,10 +155,13 @@ public:
   //! \brief The 3D layout of the mode of the connector that a resolution information names
   //! (its strId); none where it names no mode
   STEREO::Layout GetModeLayout(const RESOLUTION_INFO& res) const;
-  //! \brief The flags of the mode that the output is in now, as the kernel tells them: what
-  //! the last commit of a mode left there, whether the driver took that commit or not
+  //! \brief The mode that the output is in now, as the kernel tells it: what the last commit
+  //! of a mode left there, whether the driver took that commit or not
   //! \return whether the output has a mode
-  bool GetOutputModeFlags(uint32_t& flags) const;
+  bool GetOutputMode(STEREO::Mode& mode) const;
+  //! \brief The selected mode (the one that is set, or is being set) as DRMStereo.h takes a
+  //! mode; all of it zero without one
+  STEREO::Mode GetSelectedStereoMode() const;
   /*!
    * \brief What the driver asks of the buffer that is shown in the selected mode, where that
    *        mode is frame packed and the driver is nvidia-drm

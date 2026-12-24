@@ -932,12 +932,15 @@ void CWinSystemGbm::CheckStereoOutput()
 
   // What the output is in, whatever became of the commit: where the driver does not take a
   // commit, CDRMAtomic commits what it committed last, and the mode stays the one before.
-  uint32_t flags = 0;
-  const STEREO::Layout shown =
-      m_DRM->GetOutputModeFlags(flags) ? STEREO::LayoutOf(flags) : STEREO::Layout::NONE;
+  // The mode is compared, not its layout alone: the one before may have the same layout
+  // (frame packing at 24 Hz, where it was asked for at 23.976 Hz).
+  STEREO::Mode output;
+  const bool has = m_DRM->GetOutputMode(output);
+  const STEREO::Layout shown = has ? STEREO::LayoutOf(output.flags) : STEREO::Layout::NONE;
   m_stereoLayout = shown;
 
-  if (asked != STEREO::Layout::NONE && shown != asked)
+  if (asked != STEREO::Layout::NONE &&
+      !(has && STEREO::IsOutputMode(m_DRM->GetSelectedStereoMode(), output)))
   {
     RefuseStereoOutput(asked == STEREO::Layout::FRAME_PACKING ? m_stereoRefusedFramePacking
                                                               : m_stereoRefusedHalfModes,
