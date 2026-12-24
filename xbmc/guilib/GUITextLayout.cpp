@@ -278,7 +278,7 @@ void CGUITextLayout::UpdateStyled(const vecText& text,
 
   // if we need to wrap the text, then do so
   if (m_wrap)
-    WrapText(text, maxWidth);
+    WrapText(text, maxWidth, forceLTRReadingOrder);
   else
     LineBreakText(text, m_lines);
 
@@ -298,48 +298,72 @@ void CGUITextLayout::BidiTransform(std::vector<CGUIString>& lines, bool forceLTR
   for (unsigned int i = 0; i < lines.size(); i++)
   {
     CGUIString& line = lines[i];
-    unsigned int lineLength = line.m_text.size();
-    std::wstring logicalText;
-    vecText style;
-
-    logicalText.reserve(lineLength);
-    style.reserve(lineLength);
-
-    // Separate the text and style for the input styled text
-    for (const auto& it : line.m_text)
-    {
-      logicalText.push_back((wchar_t)(it & 0xffff));
-      style.push_back(it & 0xffff0000);
-    }
-
-    // Allocate memory for visual to logical map and call bidi
-    int* visualToLogicalMap = new (std::nothrow) int[lineLength + 1]();
-    std::wstring visualText = BidiFlip(logicalText, forceLTRReadingOrder, visualToLogicalMap);
-
-    vecText styledVisualText;
-    styledVisualText.reserve(lineLength);
-
-    // If memory allocation failed, fallback to text with no styling
-    if (!visualToLogicalMap)
-    {
-      for (unsigned int j = 0; j < visualText.size(); j++)
-      {
-        styledVisualText.push_back(visualText[j]);
-      }
-    }
-    else
-    {
-      for (unsigned int j = 0; j < visualText.size(); j++)
-      {
-        styledVisualText.push_back(style[visualToLogicalMap[j]] | visualText[j]);
-      }
-    }
-
-    delete[] visualToLogicalMap;
+    const vecText styledVisualText = VisualText(line.m_text, forceLTRReadingOrder);
 
     // replace the original line with the processed one
     lines[i] = CGUIString(styledVisualText.begin(), styledVisualText.end(), line.m_carriageReturn);
   }
+}
+
+vecText CGUITextLayout::VisualText(std::span<const character_t> text, bool forceLTRReadingOrder)
+{
+  const size_t lineLength = text.size();
+  std::wstring logicalText;
+  vecText style;
+
+  logicalText.reserve(lineLength);
+  style.reserve(lineLength);
+
+  // Separate the text and style for the input styled text
+  for (const auto& it : text)
+  {
+    logicalText.push_back((wchar_t)(it & 0xffff));
+    style.push_back(it & 0xffff0000);
+  }
+
+  // Allocate memory for visual to logical map and call bidi
+  int* visualToLogicalMap = new (std::nothrow) int[lineLength + 1]();
+  std::wstring visualText = BidiFlip(logicalText, forceLTRReadingOrder, visualToLogicalMap);
+
+  vecText styledVisualText;
+  styledVisualText.reserve(lineLength);
+
+  // If memory allocation failed, fallback to text with no styling
+  if (!visualToLogicalMap)
+  {
+    for (unsigned int j = 0; j < visualText.size(); j++)
+    {
+      styledVisualText.push_back(visualText[j]);
+    }
+  }
+  else
+  {
+    for (unsigned int j = 0; j < visualText.size(); j++)
+    {
+      styledVisualText.push_back(style[visualToLogicalMap[j]] | visualText[j]);
+    }
+  }
+
+  delete[] visualToLogicalMap;
+  return styledVisualText;
+}
+
+bool CGUITextLayout::HasRightToLeft(std::span<const character_t> text)
+{
+  // A letter is the low 16 bits of a character (the style and the colour are above it), so the
+  // basic plane is all there is to look at: the blocks of the scripts written from right to left
+  // (Hebrew to Arabic Extended-A, and their presentation forms) and the marks that start a
+  // right-to-left run (RLM, RLE, RLO, RLI).
+  return std::ranges::any_of(text,
+                             [](character_t c)
+                             {
+                               const unsigned int letter = c & 0xffff;
+                               return (letter >= 0x0590 && letter <= 0x08FF) ||
+                                      (letter >= 0xFB1D && letter <= 0xFDFF) ||
+                                      (letter >= 0xFE70 && letter <= 0xFEFE) ||
+                                      letter == 0x200F || letter == 0x202B ||
+                                      letter == 0x202E || letter == 0x2067;
+                             });
 }
 
 std::wstring CGUITextLayout::BidiFlip(const std::wstring& text,
@@ -606,7 +630,7 @@ void CGUITextLayout::SetMaxHeight(float fHeight)
   m_maxHeight = fHeight;
 }
 
-void CGUITextLayout::WrapText(const vecText &text, float maxWidth)
+void CGUITextLayout::WrapText(const vecText& text, float maxWidth, bool forceLTRReadingOrder)
 {
   if (!m_font)
     return;
@@ -648,12 +672,39 @@ void CGUITextLayout::WrapText(const vecText &text, float maxWidth)
       continue;
     }
 
+    // A line is drawn after the bidi algorithm (BidiTransform), which puts a right-to-left text in
+    // visual order and gives Arabic letters their joined forms: the width that counts is the width
+    // of that text, wider or narrower than the stored letters shaped as they come. Only a line with
+    // such text pays for it.
+    const bool measureDrawn = HasRightToLeft(line.m_text);
+
     auto widthOf = [&](const std::vector<character_t>::const_iterator start,
                        const std::vector<character_t>::const_iterator end)
     {
       if (start == end)
         return 0.0f;
+      if (measureDrawn)
+        return m_font->GetTextWidth(VisualText({start, end}, forceLTRReadingOrder));
       return m_font->GetTextWidth({start, end});
+    };
+
+    // The most letters from the start of a word that fit in a line, at least one
+    auto fittingLength = [&](const std::vector<character_t>::const_iterator start,
+                             const std::vector<character_t>::const_iterator end)
+    {
+      if (!measureDrawn)
+        return std::max<size_t>(m_font->GetFittingLength({start, end}, maxWidth), 1);
+      size_t low = 1;
+      size_t high = static_cast<size_t>(end - start);
+      while (low < high)
+      {
+        const size_t middle = (low + high + 1) / 2;
+        if (widthOf(start, start + static_cast<ptrdiff_t>(middle)) <= maxWidth)
+          low = middle;
+        else
+          high = middle - 1;
+      }
+      return low;
     };
 
     auto skipLeadingSpaces = [&](vecText::const_iterator& it)
@@ -726,8 +777,7 @@ void CGUITextLayout::WrapText(const vecText &text, float maxWidth)
 
       // current line is empty and word is too long: split it after the last character that fits,
       // but take at least one to ensure progress
-      const size_t bestCount =
-          std::max<size_t>(m_font->GetFittingLength({current, wordEnd}, maxWidth), 1);
+      const size_t bestCount = fittingLength(current, wordEnd);
 
       const auto cut = current + static_cast<ptrdiff_t>(bestCount);
       m_lines.emplace_back(current, cut, false);
