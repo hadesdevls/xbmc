@@ -4628,10 +4628,12 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
                 "its packets ({:.0f} ms of its sound) went out as pauses meanwhile",
                 CAEUtil::StreamTypeToStr(stream->m_format.m_streamInfo.m_type), stream->m_rawMuted,
                 stream->m_rawMuted * stream->m_format.m_streamInfo.GetDuration());
-    if (m_mode != MODE_RAW && keepAudible(error))
+    // An early stream can be inside the player's clock tolerance. Handing it over would
+    // leave it ahead and discard the next measurement even when the clock never moved.
+    // Keep the sample adjustment for those starts. A resampler can correct either sign.
+    if (m_mode != MODE_RAW && (stream->m_resampleMode || error < 0) && keepAudible(error))
     {
-      // Adjusting here would interrupt the samples that stayed audible during the measurement,
-      // so the error is left to the player's clock or to the resampler.
+      // The clock or the resampler can take over without interrupting audible samples.
       stream->m_syncState = CAESyncInfo::AESyncState::SYNC_INSYNC;
       stream->m_syncError.Flush(1000ms);
       stream->m_resampleIntegral = 0;
