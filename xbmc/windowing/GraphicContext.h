@@ -172,6 +172,9 @@ public:
   RenderStereoView GetStereoView() { return m_stereoView; }
   void SetStereoMode(RenderStereoMode mode) { m_nextStereoMode = mode; }
   RenderStereoMode GetStereoMode() { return m_stereoMode; }
+  //! \brief Hades: the stereoscopic mode that is drawn from the next frame on: another than
+  //! GetStereoMode() while a change of it waits for that frame
+  RenderStereoMode GetNextStereoMode() const { return m_nextStereoMode; }
   void RestoreCameraPosition();
   void SetStereoFactor(float factor);
   void RestoreStereoFactor();

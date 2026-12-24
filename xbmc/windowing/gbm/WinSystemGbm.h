@@ -184,6 +184,14 @@ protected:
   //! \brief Hades: native Dolby Vision output has the output. Its transport is no picture
   //! that the display could take as two eyes: no 3D output is chosen meanwhile.
   virtual bool NativeDVOutputInUse() const { return false; }
+  //! \brief Hades: the HDMI vendor InfoFrame that the driver has from here to tell the display
+  //! that a 3D layout ended (its blob), or 0. Native Dolby Vision output on nvidia-drm, which
+  //! uses the same property and takes it only while nothing else has it, may take it from
+  //! this one (CDVBridgeState::Capture()).
+  uint32_t EndedStereoInfoFrame() const
+  {
+    return m_stereoInfoFrameEnds ? m_stereoInfoFrame.Get() : 0;
+  }
   //! \brief Hades: the window of what was to be set could not be made
   //! \param res what was to be set
   //! \param why for the log
@@ -272,6 +280,11 @@ private:
    * layout (of a frame-packed mode the driver tells the display itself, and what it is given
    * here would go out instead), only while the eyes are drawn split, and never while native
    * Dolby Vision output, which uses the same property, has the output.
+   *
+   * When the half layout ends, the driver is given the InfoFrame that says "no 3D"
+   * (STEREO::NoLayoutInfoFrame()) in its place, and keeps it in the modes that are set later
+   * too: until a layout is told again, native Dolby Vision output takes the property, a mode
+   * is set for which the driver sends a vendor InfoFrame of its own, or Kodi ends.
    */
   void PrepareStereoInfoFrame(const RESOLUTION_INFO& res);
   //! After that commit: whether the driver took it
@@ -282,12 +295,19 @@ private:
   std::atomic<bool> m_stereoRefusedFramePacking{false};
   std::atomic<bool> m_stereoRefusedHalfModes{false};
   std::atomic<bool> m_stereoRefusedInfoFrame{false};
-  //! The vendor InfoFrame that the driver has from here, while it has one, and its layout
+  //! The vendor InfoFrame that the driver has from here, while it has one: the one of a half
+  //! layout (m_stereoInfoFrameLayout) or, after it, the one that says "no 3D"
+  //! (m_stereoInfoFrameEnds; the layout is then none)
   CDRMPropertyBlob m_stereoInfoFrame;
   STEREO::Layout m_stereoInfoFrameLayout{STEREO::Layout::NONE};
-  //! What the commit that is being made gives the driver (none: it takes ours from it)
+  bool m_stereoInfoFrameEnds{false};
+  //! What the commit that is being made gives the driver (no blob: it takes ours from it)
   CDRMPropertyBlob m_stereoInfoFramePending;
   STEREO::Layout m_stereoInfoFrameAsked{STEREO::Layout::NONE};
+  bool m_stereoInfoFrameAskedEnds{false};
+  //! The driver did not take the InfoFrame that says "no 3D": the one of the half layout is
+  //! taken away instead, from then on
+  bool m_stereoInfoFrameNoEnd{false};
   bool m_stereoInfoFrameQueued{false}; //!< the commit that is being made changes the property
   int m_stereoInfoFrameTries{0}; //!< times in a row that ours stayed when it was taken away
   STEREO::Layout m_stereoLayout{STEREO::Layout::NONE}; //!< of the mode the output was last seen in

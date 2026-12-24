@@ -39,9 +39,13 @@ void CDVBridgeState::ClearLeftover(CDRMAtomic& drm)
   const bool nvidia = connector->GetPropertyValue("NV_HDMI_VSIF_METADATA").value_or(0) != 0;
   if (!kernel && !nvidia)
     return;
+  // (On nvidia-drm it may also be the vendor InfoFrame of Kodi's 3D output, which uses the same
+  // property: a Kodi that ended while a 3D display was told of a layout, or that one had ended.)
   CLog::Log(LOGWARNING,
-            "DVBridge: native Dolby Vision output of a previous session is still set on the "
-            "connector; resetting it with the first modeset");
+            "DVBridge: {} of a previous session is still set on the connector; resetting it "
+            "with the first modeset",
+            kernel ? "native Dolby Vision output"
+                   : "an HDMI vendor InfoFrame (native Dolby Vision output, or 3D output)");
   if (kernel)
     drm.AddProperty(connector, "DVBRIDGE_DV_STANDARD_LAB", 0);
   if (nvidia)
@@ -66,7 +70,7 @@ void CDVBridgeState::ClearLeftover(CDRMAtomic& drm)
   }
 }
 
-bool CDVBridgeState::Capture(CDRMAtomic& drm)
+bool CDVBridgeState::Capture(CDRMAtomic& drm, uint64_t ownVsif)
 {
   if (Captured())
     return false;
@@ -81,7 +85,11 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm)
   if (backend == Backend::KERNEL && connector->GetPropertyValue("DVBRIDGE_DV_STANDARD_LAB") != 0)
     return false;
   // Nothing else may already be sending its own HDMI vendor InfoFrame through the property.
-  if (backend == Backend::NVIDIA && connector->GetPropertyValue("NV_HDMI_VSIF_METADATA") != 0)
+  // (But the one that Kodi's 3D output leaves there to tell the display that a 3D layout
+  // ended: it says nothing of the picture, and the Dolby one takes its place for good.)
+  const auto vsifBefore = connector->GetPropertyValue("NV_HDMI_VSIF_METADATA");
+  const bool vsifOwn = ownVsif != 0 && vsifBefore == ownVsif;
+  if (backend == Backend::NVIDIA && vsifBefore != 0 && !vsifOwn)
     return false;
 
   std::vector<Property> saved;
@@ -128,6 +136,12 @@ bool CDVBridgeState::Capture(CDRMAtomic& drm)
     if (!vsif.IsValid() || !save(connector, "NV_HDMI_VSIF_METADATA", vsif.Get(), true, true))
       return false;
     saved.back().transportBlob = std::move(vsif);
+    if (vsifOwn)
+    {
+      // (not put back when native output ends: the property is left empty)
+      saved.back().blob = CDRMPropertyBlob();
+      saved.back().original = 0;
+    }
 
     // No "Broadcast RGB" on nvidia-drm: RGB output is full range by default, and the AVI
     // InfoFrame says so when the sink can select the RGB range (checked from the EDID).
