@@ -83,6 +83,23 @@ public:
     std::string whose;
     Choice choice;
   };
+  // What is left to do until a change is heard. The correction of a room can take half a
+  // second, and whoever draws the picture asks how things are meanwhile: nothing waits for it.
+  struct Work
+  {
+    uint64_t number; // The last one is the one that is heard.
+    Choice choice;
+    Output output;
+    std::unique_ptr<Processor> Make() const
+    {
+      return Kind::Make(choice.on ? choice.filters.get() : nullptr, output);
+    }
+  };
+  // Of whoever cannot wait: with a place for it, a change leaves it there, and is heard after
+  // Offer() on another thread.
+  using Later = std::optional<Work>;
+  void Offer(const Later& work);
+
   // Nothing, and nothing changes, if that session has ended. Without a name, it is
   // for whichever plays at that moment. A dialog says whose filters it showed.
   std::optional<Change> Set(uint64_t session, Choice choice);
@@ -91,10 +108,11 @@ public:
   std::optional<Change> Set(uint64_t session,
                             const std::string& whose,
                             Choice choice,
-                            bool further = false);
+                            bool further = false,
+                            Later* later = nullptr);
   // The last change of what the output with this key plays, or of this output.
   std::optional<Change> Undo(uint64_t session);
-  std::optional<Change> Undo(uint64_t session, const std::string& key);
+  std::optional<Change> Undo(uint64_t session, const std::string& key, Later* later = nullptr);
   // What the user chose another day. There is nothing to undo.
   bool Restore(uint64_t session, Choice general, Own own = {});
   // The user has gone. Nothing that was started for this one can be set later.
@@ -130,10 +148,17 @@ private:
   // Whose last change Undo() takes back for that output. Nothing: there is none.
   std::optional<std::string> Newest(const std::string& key) const;
   Change Keep(const std::string& whose, Choice choice, bool further = false);
-  void Offer();
+  // Without an output there is nothing to play. Opening one makes its own.
+  std::optional<Work> Wanted()
+  {
+    ++m_work;
+    return m_output ? std::optional(Work{m_work, Played(), *m_output}) : std::nullopt;
+  }
+
   mutable std::mutex m_lock;
   uint64_t m_session{1};
   uint64_t m_turn{0};
+  uint64_t m_work{0}; // The number of the last one. Those before it are for nobody.
   Kept m_general;
   std::map<std::string, Kept> m_own;
   Place m_place;
@@ -186,13 +211,15 @@ typename Control<Kind>::State Control<Kind>::Get() const
 }
 
 template<class Kind>
-void Control<Kind>::Offer()
+void Control<Kind>::Offer(const Later& work)
 {
-  // Without an output there is nothing to play. Opening one makes its own.
-  if (!m_output)
+  if (!work)
     return;
-  const Choice played = Played();
-  m_next = Kind::Make(played.on ? played.filters.get() : nullptr, *m_output);
+  auto made = work->Make();
+  std::lock_guard lock(m_lock);
+  if (work->number != m_work)
+    return;
+  std::swap(m_next, made);
   m_pending.store(true, std::memory_order_release);
 }
 
@@ -215,11 +242,13 @@ typename Control<Kind>::Change Control<Kind>::Keep(const std::string& whose,
 template<class Kind>
 std::optional<typename Control<Kind>::Change> Control<Kind>::Set(uint64_t session, Choice choice)
 {
-  std::lock_guard lock(m_lock);
+  std::unique_lock lock(m_lock);
   if (session != m_session)
     return {};
   auto change = Keep(Owns(m_place.key) ? m_place.key : std::string(), std::move(choice));
-  Offer();
+  const auto work = Wanted();
+  lock.unlock();
+  Offer(work);
   return change;
 }
 
@@ -227,16 +256,21 @@ template<class Kind>
 std::optional<typename Control<Kind>::Change> Control<Kind>::Set(uint64_t session,
                                                                  const std::string& whose,
                                                                  Choice choice,
-                                                                 bool further)
+                                                                 bool further,
+                                                                 Later* later)
 {
-  std::lock_guard lock(m_lock);
+  std::unique_lock lock(m_lock);
   if (session != m_session)
     return {};
   const auto before = Played();
   auto change = Keep(whose, std::move(choice), further);
-  // The filters of an output that is not open now, or that this one does not play.
-  if (Played() != before)
-    Offer();
+  // Or the filters are of an output that is not open now, or that this one does not play.
+  auto work = Played() != before ? Wanted() : std::nullopt;
+  lock.unlock();
+  if (later)
+    *later = std::move(work);
+  else
+    Offer(work);
   return change;
 }
 
@@ -248,42 +282,52 @@ std::optional<typename Control<Kind>::Change> Control<Kind>::Undo(uint64_t sessi
 
 template<class Kind>
 std::optional<typename Control<Kind>::Change> Control<Kind>::Undo(uint64_t session,
-                                                                  const std::string& key)
+                                                                  const std::string& key,
+                                                                  Later* later)
 {
-  std::lock_guard lock(m_lock);
+  std::unique_lock lock(m_lock);
   const auto whose = Newest(key);
   if (session != m_session || !whose)
     return {};
   const auto before = Played();
   Kept& kept = whose->empty() ? m_general : m_own.at(*whose);
   kept.choice = *std::exchange(kept.previous, std::nullopt);
-  if (Played() != before)
-    Offer();
-  return Change{*whose, kept.choice};
+  const Change change{*whose, kept.choice};
+  auto work = Played() != before ? Wanted() : std::nullopt;
+  lock.unlock();
+  if (later)
+    *later = std::move(work);
+  else
+    Offer(work);
+  return change;
 }
 
 template<class Kind>
 bool Control<Kind>::Restore(uint64_t session, Choice general, Own own)
 {
-  std::lock_guard lock(m_lock);
+  std::unique_lock lock(m_lock);
   if (session != m_session)
     return false;
   m_general = {std::move(general), {}, 0};
   m_own.clear();
   for (auto& [key, choice] : own)
     m_own[key] = {std::move(choice), {}, 0};
-  Offer();
+  const auto work = Wanted();
+  lock.unlock();
+  Offer(work);
   return true;
 }
 
 template<class Kind>
 void Control<Kind>::Leave()
 {
-  std::lock_guard lock(m_lock);
+  std::unique_lock lock(m_lock);
   ++m_session;
   m_general = {};
   m_own.clear();
-  Offer();
+  const auto work = Wanted();
+  lock.unlock();
+  Offer(work);
 }
 
 template<class Kind>
@@ -291,7 +335,7 @@ void Control<Kind>::Open(std::optional<Output> output,
                          std::unique_ptr<Processor>& active,
                          std::optional<Place> place)
 {
-  std::lock_guard lock(m_lock);
+  std::unique_lock lock(m_lock);
   const auto before = Played();
   if (place)
     m_place = std::move(*place);
@@ -300,19 +344,23 @@ void Control<Kind>::Open(std::optional<Output> output,
   m_output = std::move(output);
   m_next.reset();
   m_pending.store(false, std::memory_order_release);
+  const auto work = Wanted();
+  lock.unlock();
+  // (what somebody chooses from here on waits for the next block, as always)
   active.reset();
-  if (const Choice played = Played(); m_output && played.on && played.filters)
-    active = Kind::Make(played.filters.get(), *m_output);
+  if (work && work->choice.on && work->choice.filters)
+    active = work->Make();
 }
 
 template<class Kind>
 void Control<Kind>::Move(Place place)
 {
-  std::lock_guard lock(m_lock);
+  std::unique_lock lock(m_lock);
   const auto before = Played();
   m_place = std::move(place);
-  if (Played() != before)
-    Offer();
+  const auto work = Played() != before ? Wanted() : std::nullopt;
+  lock.unlock();
+  Offer(work);
 }
 
 template<class Kind>

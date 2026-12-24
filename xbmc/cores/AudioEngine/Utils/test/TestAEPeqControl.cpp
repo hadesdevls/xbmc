@@ -9,8 +9,12 @@
 #include "cores/AudioEngine/Utils/AEPeqControl.h"
 #include "cores/AudioEngine/Utils/AEPeqOutput.h"
 
+#include <chrono>
 #include <cmath>
+#include <future>
+#include <semaphore>
 #include <string>
+#include <thread>
 
 #include <gtest/gtest.h>
 
@@ -334,6 +338,136 @@ TEST_F(TestAEPeqControl, TheOutputsOfOneUserAreNotOfTheNext)
   ASSERT_TRUE(control.Restore(Session(), On("Preamp: -6 dB"), {{tv.key, On("Preamp: -20 dB")}}));
   ASSERT_TRUE(control.Restore(Session(), On("Preamp: -6 dB")));
   EXPECT_EQ(Lowered(-6), Play());
+}
+
+// Something that takes long to get ready, as the correction of a room does.
+struct Slow
+{
+  struct Content
+  {
+    int value;
+    std::binary_semaphore* started{nullptr};
+    std::binary_semaphore* go{nullptr};
+  };
+  struct Processor
+  {
+    int value;
+    bool Fading() const { return false; }
+    std::unique_ptr<Processor> Follow(std::unique_ptr<Processor> previous, bool)
+    {
+      return previous;
+    }
+  };
+  static std::unique_ptr<Processor> Make(const Content* content, const Output&)
+  {
+    if (content && content->go)
+    {
+      content->started->release();
+      // (never for good: what is wrong fails, and does not hang)
+      EXPECT_TRUE(content->go->try_acquire_for(std::chrono::seconds(10)));
+    }
+    return std::make_unique<Processor>(content ? content->value : 0);
+  }
+};
+
+struct TestAEPcmControlSlow : testing::Test
+{
+  using Control = AE::SOUND::Control<Slow>;
+  static Control::Choice Quick(int value)
+  {
+    return {std::make_shared<const Slow::Content>(value), true};
+  }
+  Control::Choice Long(int value)
+  {
+    return {std::make_shared<const Slow::Content>(value, &started, &go), true};
+  }
+  int Play()
+  {
+    if (control.Pending())
+      control.Exchange(active, false);
+    return active ? active->value : 0;
+  }
+  // Nobody waits for `go` here: true if it comes back by itself.
+  bool Answers()
+  {
+    auto asked = std::async(std::launch::async, [this] { return control.Get().choice.on; });
+    const bool ready = asked.wait_for(std::chrono::seconds(5)) == std::future_status::ready;
+    go.release();
+    return ready && asked.get();
+  }
+
+  void Starts() { EXPECT_TRUE(started.try_acquire_for(std::chrono::seconds(10))); }
+
+  std::binary_semaphore started{0}, go{0};
+  Control control;
+  std::unique_ptr<Slow::Processor> active;
+};
+
+TEST_F(TestAEPcmControlSlow, NobodyWaitsForItToBeReady)
+{
+  control.Open(STEREO, active);
+  std::thread chosen([&] { EXPECT_TRUE(control.Set(1, "", Long(7))); });
+  Starts();
+  EXPECT_FALSE(control.Pending());
+  EXPECT_TRUE(Answers());
+  chosen.join();
+  EXPECT_EQ(7, Play());
+
+  // The same for an output that opens with it.
+  std::thread opened([&] { control.Open(Output{96000, STEREO.speakers}, active); });
+  Starts();
+  EXPECT_TRUE(Answers());
+  opened.join();
+  EXPECT_FALSE(control.Pending());
+  EXPECT_EQ(7, Play());
+}
+
+TEST_F(TestAEPcmControlSlow, AnOldOneThatEndsLateIsNotHeard)
+{
+  control.Open(STEREO, active);
+  std::thread old([&] { EXPECT_TRUE(control.Set(1, "", Long(7))); });
+  Starts();
+  // The user goes on meanwhile.
+  EXPECT_TRUE(control.Set(1, "", Quick(8)));
+  EXPECT_EQ(8, Play());
+  go.release();
+  old.join();
+  EXPECT_FALSE(control.Pending());
+  EXPECT_EQ(8, Play());
+
+  // Or the output closes, and another user comes.
+  std::thread gone([&] { EXPECT_TRUE(control.Set(1, "", Long(9))); });
+  Starts();
+  control.Open({}, active);
+  control.Leave();
+  control.Open(STEREO, active);
+  go.release();
+  gone.join();
+  EXPECT_FALSE(control.Pending());
+  EXPECT_EQ(0, Play());
+}
+
+TEST_F(TestAEPcmControlSlow, WhoeverCannotWaitLeavesItForLater)
+{
+  control.Open(STEREO, active);
+  Control::Later later;
+  ASSERT_TRUE(control.Set(1, "", Quick(7), false, &later));
+  EXPECT_EQ(7, control.Get().choice.filters->value);
+  EXPECT_FALSE(control.Pending());
+  ASSERT_TRUE(later);
+  control.Offer(later);
+  EXPECT_EQ(7, Play());
+
+  Control::Later back;
+  ASSERT_TRUE(control.Set(1, "", Quick(8), false, &later));
+  ASSERT_TRUE(control.Undo(1, "", &back));
+  control.Offer(back);
+  control.Offer(later); // In whichever order they end.
+  EXPECT_EQ(7, Play());
+  // Of an output that is closed there is nothing to do.
+  control.Open({}, active);
+  ASSERT_TRUE(control.Set(1, "", Quick(9), false, &later));
+  EXPECT_FALSE(later);
 }
 
 TEST(TestAEPeqOutput, KnowsAnOutputAgain)

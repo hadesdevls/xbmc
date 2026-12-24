@@ -158,7 +158,10 @@ template<class Kind>
 // one by now, nothing changes, and false.
 template<class Kind>
 [[nodiscard]] std::optional<typename Control<Kind>::Change> SetHere(
-    const std::string& name, typename Control<Kind>::Choice choice, bool further = false)
+    const std::string& name,
+    typename Control<Kind>::Choice choice,
+    bool further = false,
+    typename Control<Kind>::Later* later = nullptr)
 {
   auto* control = Of<Kind>(UserNow());
   if (!control)
@@ -166,16 +169,31 @@ template<class Kind>
   const auto state = control->Get();
   if (state.place.key.empty() || state.place.name != name)
     return {};
-  return control->Set(state.session, state.place.key, std::move(choice), further);
+  return control->Set(state.session, state.place.key, std::move(choice), further, later);
 }
 template<class Kind>
-[[nodiscard]] std::optional<typename Control<Kind>::Change> UndoHere(const std::string& name)
+[[nodiscard]] std::optional<typename Control<Kind>::Change> UndoHere(
+    const std::string& name, typename Control<Kind>::Later* later = nullptr)
 {
   auto* control = Of<Kind>(UserNow());
   if (!control)
     return {};
   const auto state = control->Get();
-  return state.place.name == name ? control->Undo(state.session, state.place.key) : std::nullopt;
+  return state.place.name == name ? control->Undo(state.session, state.place.key, later)
+                                  : std::nullopt;
+}
+// What takes long to get ready, on another thread.
+template<class Kind>
+void OfferSoon(typename Control<Kind>::Later later)
+{
+  if (later)
+    CServiceBroker::GetJobManager()->Submit(
+        [session = UserNow(), later = std::move(later)]
+        {
+          if (auto* control = Of<Kind>(session))
+            control->Offer(later);
+        },
+        CJob::PRIORITY_NORMAL);
 }
 
 // Each one stays open until the user goes back.

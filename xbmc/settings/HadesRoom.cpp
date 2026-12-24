@@ -251,12 +251,18 @@ std::optional<Control::State> StateNow()
 
 bool Choose(const std::string& name, Choice choice)
 {
-  return SaveSoon<Correction>(SetHere<Correction>(name, std::move(choice)));
+  Control::Later later;
+  const auto change = SetHere<Correction>(name, std::move(choice), false, &later);
+  OfferSoon<Correction>(std::move(later));
+  return SaveSoon<Correction>(change);
 }
 
 bool Undo(const std::string& name)
 {
-  return SaveSoon<Correction>(UndoHere<Correction>(name));
+  Control::Later later;
+  const auto change = UndoHere<Correction>(name, &later);
+  OfferSoon<Correction>(std::move(later));
+  return SaveSoon<Correction>(change);
 }
 } // namespace AE::ROOM
 

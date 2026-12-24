@@ -18,6 +18,7 @@ namespace AE::ROOM
 /*!
  * As those of HadesEqualizer.h, without the menu. A correction is always of one output, the one with this name: false,
  * and nothing changes, if the sound goes to another one by now. LoadRoom() reads one; a choice without one takes it away.
+ * It is heard a moment later, when it is ready.
  */
 std::optional<Control::State> StateNow();
 bool Choose(const std::string& name, Choice choice);
