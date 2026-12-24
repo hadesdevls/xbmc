@@ -305,7 +305,7 @@ void BaseYUV2RGBGLSLShader::Free()
 void BaseYUV2RGBGLSLShader::InsertLut3d(const std::string& marker)
 {
   // (a shader whose files could not be put together has no LUT: HasLut3d() says so, and the renderer)
-  if (m_lut3d && !CLut3dGLES::Insert(*PixelShader(), marker))
+  if (m_lut3d && !m_lut3d->Insert(*PixelShader(), marker))
     m_lut3d = nullptr;
 }
 
