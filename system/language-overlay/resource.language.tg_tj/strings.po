@@ -10158,3 +10158,15 @@ msgstr "SDR > HDR10, дурахшонтар"
 msgctxt "#66235"
 msgid "Spline, shadows kept"
 msgstr "Spline, бо нигоҳ доштани сояҳо"
+
+msgctxt "#66260"
+msgid "Ask which system when Hades starts"
+msgstr "Ҳангоми оғози Hades пурсидан, ки кадом система"
+
+msgctxt "#66261"
+msgid "Hades starts first and asks on its own screen which system of this PC you want. Works with every controller that works in Hades. If nobody chooses, Hades stays. It does not ask after a restart from Hades. For PCs with Windows or another system."
+msgstr "Аввал Hades оғоз мешавад ва дар экрани худ мепурсад, ки кадом системаи ин компютерро мехоҳед. Бо ҳар идоракунаке, ки дар Hades кор мекунад, кор мекунад. Агар касе интихоб накунад, Hades мемонад. Пас аз бозоғозӣ аз Hades намепурсад. Барои компютерҳое, ки Windows ё системаи дигар доранд."
+
+msgctxt "#66262"
+msgid "Which system? Hades stays in {0} s"
+msgstr "Кадом система? Hades пас аз {0} с мемонад"

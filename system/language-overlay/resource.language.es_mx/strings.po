@@ -1371,6 +1371,18 @@ msgctxt "#66235"
 msgid "Spline, shadows kept"
 msgstr "Spline, con las sombras conservadas"
 
+msgctxt "#66260"
+msgid "Ask which system when Hades starts"
+msgstr "Preguntar qué sistema al iniciar Hades"
+
+msgctxt "#66261"
+msgid "Hades starts first and asks on its own screen which system of this PC you want. Works with every controller that works in Hades. If nobody chooses, Hades stays. It does not ask after a restart from Hades. For PCs with Windows or another system."
+msgstr "Hades arranca primero y pregunta en su propia pantalla qué sistema de esta PC quieres. Funciona con cualquier control que funcione en Hades. Si nadie elige, sigue Hades. No pregunta después de un reinicio desde Hades. Para una PC con Windows u otro sistema."
+
+msgctxt "#66262"
+msgid "Which system? Hades stays in {0} s"
+msgstr "¿Qué sistema? Hades sigue en {0} s"
+
 msgctxt "#66300"
 msgid "Hades in your browser"
 msgstr "Hades en el navegador"

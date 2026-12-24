@@ -4990,3 +4990,15 @@ msgstr "SDR > HDR10, spilgtāk"
 msgctxt "#66235"
 msgid "Spline, shadows kept"
 msgstr "Spline, ēnas saglabātas"
+
+msgctxt "#66260"
+msgid "Ask which system when Hades starts"
+msgstr "Jautāt, kuru sistēmu izmantot, kad startē Hades"
+
+msgctxt "#66261"
+msgid "Hades starts first and asks on its own screen which system of this PC you want. Works with every controller that works in Hades. If nobody chooses, Hades stays. It does not ask after a restart from Hades. For PCs with Windows or another system."
+msgstr "Vispirms startē Hades un savā ekrānā jautā, kuru šī datora sistēmu vēlaties. Darbojas ar katru vadības ierīci, kas darbojas Hades. Ja neviens neizvēlas, paliek Hades. Pēc restartēšanas no Hades nejautā. Datoriem ar Windows vai citu sistēmu."
+
+msgctxt "#66262"
+msgid "Which system? Hades stays in {0} s"
+msgstr "Kura sistēma? Hades paliek pēc {0} s"

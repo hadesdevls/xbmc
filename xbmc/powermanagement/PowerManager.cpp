@@ -150,7 +150,9 @@ bool CPowerManager::Reboot()
   // Hades: the restart comes back to this system (BootNext = BootCurrent), also where the boot order of the firmware
   // starts Windows first, unless the next start was chosen already ("Restart into Windows"); see HadesFirmwareBoot.h
   if (CanReboot())
-    KODI::PLATFORM::LINUX::HADESBOOT::KeepThisStartForReboot();
+    KODI::PLATFORM::LINUX::HADESBOOT::KeepThisStartForReboot(
+        CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(
+            CSettings::SETTING_POWERMANAGEMENT_HADESASKSYSTEM));
 #endif
   bool success = CanReboot() ? m_instance->Reboot() : false;
 

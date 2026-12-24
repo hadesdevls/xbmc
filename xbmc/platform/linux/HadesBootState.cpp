@@ -270,4 +270,38 @@ std::string Describe(const KeepResult& result)
              result.error + ")";
   }
 }
+
+StartQuestion AskAtStart(bool on, bool first, bool restarted, const BootState& state)
+{
+  if (!on)
+    return StartQuestion::OFF;
+  if (!first)
+    return StartQuestion::NOT_FIRST;
+  if (restarted)
+    return StartQuestion::RESTARTED;
+  return OffersWindows(state) || OffersOthers(state) ? StartQuestion::ASK : StartQuestion::NO_OTHER;
+}
+
+std::string Describe(StartQuestion question)
+{
+  switch (question)
+  {
+    case StartQuestion::ASK:
+      return "which system to use is asked at this start";
+    case StartQuestion::OFF:
+      return "which system to use is not asked at the start: the setting is off";
+    case StartQuestion::NOT_FIRST:
+      return "which system to use is not asked again: only Kodi was restarted";
+    case StartQuestion::RESTARTED:
+      return "which system to use is not asked: this start was asked from this system";
+    default:
+      return "which system to use is not asked: there is no other that the next start can be set to";
+  }
+}
+
+bool ComesBack(const KeepResult& result)
+{
+  return result.outcome == KeepResult::Outcome::SET ||
+         result.outcome == KeepResult::Outcome::ALREADY;
+}
 } // namespace KODI::PLATFORM::LINUX::HADESBOOT

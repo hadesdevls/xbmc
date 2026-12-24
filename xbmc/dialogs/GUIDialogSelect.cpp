@@ -16,6 +16,7 @@
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
 #include "utils/StringUtils.h"
+#include "utils/Variant.h"
 
 #include <memory>
 #include <utility>
@@ -203,6 +204,7 @@ bool CGUIDialogSelect::ShowSelection(Request& request, const std::atomic<bool>* 
   m_vecList->AddItems(std::move(request.items));
   if (request.autoClose > 0)
     SetAutoClose(request.autoClose);
+  m_countdown = request.countdown;
   SetUseDetails(request.useDetails);
   SetSelected(request.selected);
   Open(true, "", abandoned);
@@ -228,6 +230,20 @@ void CGUIDialogSelect::Reset()
   m_selectedItem = nullptr;
   m_vecList->Clear();
   m_selectedItems.clear();
+  m_countdown.clear();
+}
+
+void CGUIDialogSelect::Process(unsigned int currentTime, CDirtyRegionList& dirtyregions)
+{
+  // Hades: the seconds left before the list closes by itself. A key starts them again (CGUIDialog::OnAction), and the
+  // heading changes once a second
+  if (m_autoClosing && !m_countdown.empty())
+  {
+    const unsigned int past = m_showStartTime ? currentTime - m_showStartTime : 0;
+    const unsigned int left = past < m_showDuration ? m_showDuration - past : 0;
+    SetHeading(CVariant{StringUtils::Format(m_countdown, (left + 999) / 1000)});
+  }
+  CGUIDialogBoxBase::Process(currentTime, dirtyregions);
 }
 
 int CGUIDialogSelect::Add(const std::string& strLabel)

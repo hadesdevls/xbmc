@@ -113,6 +113,27 @@ KeepResult ParseKeepResult(std::string_view output, int exitStatus);
 //! One line for kodi.log: where the restart goes.
 std::string Describe(const KeepResult& result);
 
+/*!
+ * \brief "Ask which system when Hades starts" (powermanagement.hadesasksystem, off by default): whether this start of
+ *        Kodi asks, and why not when it does not.
+ */
+enum class StartQuestion
+{
+  ASK,
+  OFF, //!< the setting is off
+  NOT_FIRST, //!< Kodi started already in this start of the PC: it was restarted, not the PC
+  RESTARTED, //!< the PC comes from a restart that was asked from this system, to come back to it
+  NO_OTHER, //!< there is no other system that the next start can be set to
+};
+
+StartQuestion AskAtStart(bool on, bool first, bool restarted, const BootState& state);
+
+//! One line for kodi.log: what the start did about the question.
+std::string Describe(StartQuestion question);
+
+//! "Reboot" comes back to this system, by what the helper answered: the start that follows does not ask.
+bool ComesBack(const KeepResult& result);
+
 //! Four hexadecimal digits in capitals, as the helper writes the number of an entry.
 bool IsEntryNumber(std::string_view value);
 

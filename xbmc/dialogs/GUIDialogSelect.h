@@ -34,6 +34,7 @@ public:
     std::vector<CFileItemPtr> items;
     std::vector<int> selected;
     int autoClose{0};
+    std::string countdown; //!< Hades: the heading while autoClose runs, "{0}" being the seconds left
     bool multiple{false};
     bool useDetails{false};
   };
@@ -68,6 +69,7 @@ protected:
   void OnInitWindow() override;
   void OnDeinitWindow(int nextWindowID) override;
   void OnWindowUnload() override;
+  void Process(unsigned int currentTime, CDirtyRegionList& dirtyregions) override;
 
   virtual void OnSelect(int idx);
 
@@ -86,6 +88,7 @@ private:
   bool m_multiSelection;
   bool m_focusToButton{};
   bool m_handlingRequest{false};
+  std::string m_countdown;
 
   std::vector<int> m_selectedItems;
 };

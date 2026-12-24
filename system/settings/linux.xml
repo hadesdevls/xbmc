@@ -272,5 +272,19 @@
         </setting>
       </group>
     </category>
+    <category id="powermanagement">
+      <group id="1">
+        <!-- Hades: which system of the PC to use, asked once the menus are there (builtin AskWhichSystem,
+             xbmc/platform/linux/HadesFirmwareBoot.h) -->
+        <setting id="powermanagement.hadesasksystem" type="boolean" label="66260" help="66261">
+          <level>1</level>
+          <default>false</default>
+          <dependencies>
+            <dependency type="enable" on="property" name="hadeshasothersystem" />
+          </dependencies>
+          <control type="toggle" />
+        </setting>
+      </group>
+    </category>
   </section>
 </settings>

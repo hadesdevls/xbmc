@@ -7662,3 +7662,15 @@ msgstr "SDR > HDR10, aktar qawwi"
 msgctxt "#66235"
 msgid "Spline, shadows kept"
 msgstr "Spline, bid-dellijiet miżmuma"
+
+msgctxt "#66260"
+msgid "Ask which system when Hades starts"
+msgstr "Staqsi liema sistema meta jibda Hades"
+
+msgctxt "#66261"
+msgid "Hades starts first and asks on its own screen which system of this PC you want. Works with every controller that works in Hades. If nobody chooses, Hades stays. It does not ask after a restart from Hades. For PCs with Windows or another system."
+msgstr "Hades jibda l-ewwel u jistaqsi fuq l-iskrin tiegħu liema sistema ta' dan il-PC trid. Jaħdem ma' kull kontrollur li jaħdem f'Hades. Jekk ħadd ma jagħżel, jibqa' Hades. Ma jistaqsix wara li terġa' tibda minn Hades. Għal PCs b'Windows jew sistema oħra."
+
+msgctxt "#66262"
+msgid "Which system? Hades stays in {0} s"
+msgstr "Liema sistema? Hades jibqa' wara {0} s"

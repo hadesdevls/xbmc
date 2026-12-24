@@ -19,6 +19,8 @@
 #include "dialogs/GUIDialogSelect.h"
 #include "guilib/GUIUtils.h"
 #include "messaging/helpers/DialogHelper.h"
+#include "resources/LocalizeStrings.h"
+#include "resources/ResourcesComponent.h"
 #include "threads/Event.h"
 
 #include "platform/linux/HadesFirmwareBoot.h"
@@ -156,6 +158,36 @@ static const KODI::PLATFORM::LINUX::HADESBOOT::OtherSystem* ChooseOtherSystem()
   const int chosen = request->selected.front();
   return chosen >= 0 && chosen < static_cast<int>(systems.size()) ? &systems[chosen] : nullptr;
 }
+
+// how long AskWhichSystem waits for an answer
+constexpr int ASK_SECONDS = 15;
+#endif
+
+#if defined(TARGET_LINUX)
+/*! \brief Hades: restart into one of the other systems, for RebootToOtherSystem and AskWhichSystem. One that nobody
+ *  has allowed yet at the PC is explained first.
+ */
+static void RestartInto(const KODI::PLATFORM::LINUX::HADESBOOT::OtherSystem& system,
+                        const char* builtin)
+{
+  const std::string heading =
+      StringUtils::Format(CGUIUtils::GetHadesString(62242, 54242), system.name);
+  if (!system.allowed &&
+      KODI::MESSAGING::HELPERS::ShowYesNoDialogText(
+          heading, StringUtils::Format(CGUIUtils::GetHadesString(62244, 54244), system.name)) !=
+          KODI::MESSAGING::HELPERS::DialogResponse::CHOICE_YES)
+    return;
+  if (KODI::PLATFORM::LINUX::HADESBOOT::PrepareOtherSystem(system))
+  {
+    CLog::Log(LOGINFO,
+              "Power: reboot into another system, asked by the builtin {}()", builtin);
+    CServiceBroker::GetAppMessenger()->PostMsg(TMSG_RESTART);
+    return;
+  }
+  CGUIDialogKaiToast::QueueNotification(
+      CGUIDialogKaiToast::Warning, heading,
+      StringUtils::Format(CGUIUtils::GetHadesString(62245, 54245), system.name), 10000);
+}
 #endif
 
 /*! \brief Hades: restart into another system of the PC (SteamOS, another Linux), for the next start only.
@@ -167,29 +199,54 @@ static const KODI::PLATFORM::LINUX::HADESBOOT::OtherSystem* ChooseOtherSystem()
 static int RebootToOtherSystem(const std::vector<std::string>& params)
 {
 #if defined(TARGET_LINUX)
-  const auto* system = ChooseOtherSystem();
-  if (!system)
-  {
+  if (const auto* system = ChooseOtherSystem())
+    RestartInto(*system, "RebootToOtherSystem");
+  else
     CLog::Log(LOGINFO, "Hades boot: RebootToOtherSystem(): no system chosen, or none to choose");
-    return 0;
-  }
-  const std::string heading =
-      StringUtils::Format(CGUIUtils::GetHadesString(62242, 54242), system->name);
-  if (!system->allowed &&
-      KODI::MESSAGING::HELPERS::ShowYesNoDialogText(
-          heading, StringUtils::Format(CGUIUtils::GetHadesString(62244, 54244), system->name)) !=
-          KODI::MESSAGING::HELPERS::DialogResponse::CHOICE_YES)
-    return 0;
-  if (KODI::PLATFORM::LINUX::HADESBOOT::PrepareOtherSystem(*system))
+#endif
+  return 0;
+}
+
+/*! \brief Hades: ask which system of the PC to use: this one, Windows or another.
+ *  \param params (ignored)
+ *  \details What "Ask which system when Hades starts" shows once the menus are there. This system is the first of the
+ *  list, and it goes on when nobody answers: an empty room never restarts a PC. The seconds left are in the heading, and
+ *  begin again with every key. The others are those of RebootToWindows and RebootToOtherSystem, and start as they do.
+ */
+static int AskWhichSystem(const std::vector<std::string>& params)
+{
+#if defined(TARGET_LINUX)
+  const bool windows = KODI::PLATFORM::LINUX::HADESBOOT::CanRebootToWindows();
+  const auto& others = KODI::PLATFORM::LINUX::HADESBOOT::OtherSystems();
+  if (!windows && others.empty())
   {
-    CLog::Log(LOGINFO,
-              "Power: reboot into another system, asked by the builtin RebootToOtherSystem()");
-    CServiceBroker::GetAppMessenger()->PostMsg(TMSG_RESTART);
+    CLog::Log(LOGINFO, "Hades boot: AskWhichSystem(): there is no other system to choose");
     return 0;
   }
-  CGUIDialogKaiToast::QueueNotification(
-      CGUIDialogKaiToast::Warning, heading,
-      StringUtils::Format(CGUIUtils::GetHadesString(62245, 54245), system->name), 10000);
+  const auto request = std::make_shared<CGUIDialogSelect::Request>();
+  // (names, the same in every language)
+  request->items.emplace_back(std::make_shared<CFileItem>("LibreELEC Hades"));
+  if (windows)
+    request->items.emplace_back(std::make_shared<CFileItem>("Windows"));
+  for (const auto& system : others)
+    request->items.emplace_back(std::make_shared<CFileItem>(system.name));
+  // (nothing is chosen beforehand: a list that closes by itself, or that something else closes, restarts nothing)
+  request->countdown = CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(66262);
+  request->heading = StringUtils::Format(request->countdown, ASK_SECONDS);
+  request->autoClose = ASK_SECONDS * 1000;
+  CEvent never;
+  const int shown = CServiceBroker::GetAppMessenger()->SendMsgAbortable(TMSG_GUI_DIALOG_SELECT, -1,
+                                                                        -1, request, never);
+  int chosen = shown == 1 && !request->selected.empty() ? request->selected.front() : 0;
+  if (chosen <= 0)
+  {
+    CLog::Log(LOGINFO, "Hades boot: AskWhichSystem(): this system goes on");
+    return 0;
+  }
+  if (windows && --chosen == 0)
+    return RebootToWindows(params);
+  if (chosen <= static_cast<int>(others.size()))
+    RestartInto(others[chosen - 1], "AskWhichSystem");
 #endif
   return 0;
 }
@@ -335,6 +392,12 @@ static int Suspend(const std::vector<std::string>& params)
 ///     there are several, a list asks which. One that nobody has allowed yet at the PC is asked for there first.
 ///   }
 ///   \table_row2_l{
+///     <b>`AskWhichSystem`</b>
+///     ,
+///     LibreELEC Hades: asks which system of the PC to use (this one, Windows or another), as "Ask which system when
+///     Hades starts" does. This one goes on when nobody answers in 15 seconds.
+///   }
+///   \table_row2_l{
 ///     <b>`Reset`</b>
 ///     ,
 ///     Reset the system (same as reboot)
@@ -388,6 +451,7 @@ CBuiltins::CommandMap CSystemBuiltins::GetOperations() const
           {"reboottowindows", {"Reboot into Windows, once (Hades)", 0, RebootToWindows}},
           {"reboottoothersystem",
            {"Reboot into another system of the PC, once (Hades)", 0, RebootToOtherSystem}},
+          {"askwhichsystem", {"Ask which system of the PC to use (Hades)", 0, AskWhichSystem}},
           {"reset", {"Reset the system (same as reboot)", 0, Reboot}},
           {"restart", {"Restart the system (same as reboot)", 0, Reboot}},
           {"restartapp", {"Restart Kodi", 0, RestartApp}},

@@ -14006,3 +14006,15 @@ msgstr "SDR > HDR10, ပိုလင်း"
 msgctxt "#66235"
 msgid "Spline, shadows kept"
 msgstr "Spline၊ အရိပ်များ ထိန်းထား"
+
+msgctxt "#66260"
+msgid "Ask which system when Hades starts"
+msgstr "Hades စတင်ချိန်တွင် မည်သည့်စနစ်ကို သုံးမည်ကို မေးပါ"
+
+msgctxt "#66261"
+msgid "Hades starts first and asks on its own screen which system of this PC you want. Works with every controller that works in Hades. If nobody chooses, Hades stays. It does not ask after a restart from Hades. For PCs with Windows or another system."
+msgstr "Hades က အရင်စတင်ပြီး ဤ PC ၏ မည်သည့်စနစ်ကို လိုချင်သည်ကို ၎င်း၏ မျက်နှာပြင်တွင် မေးပါသည်။ Hades တွင် အလုပ်လုပ်သော ထိန်းချုပ်ကိရိယာတိုင်းဖြင့် အလုပ်လုပ်ပါသည်။ မည်သူမျှ မရွေးပါက Hades ဆက်ရှိနေပါသည်။ Hades မှ ပြန်စတင်ပြီးနောက် မမေးပါ။ Windows သို့မဟုတ် အခြားစနစ်ရှိသော PC များအတွက်။"
+
+msgctxt "#66262"
+msgid "Which system? Hades stays in {0} s"
+msgstr "မည်သည့်စနစ်လဲ။ {0} စက္ကန့်အတွင်း Hades ဆက်ရှိနေမည်"

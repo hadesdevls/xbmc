@@ -3614,3 +3614,15 @@ msgstr "SDR > HDR10, lebih terang"
 msgctxt "#66235"
 msgid "Spline, shadows kept"
 msgstr "Spline, bayang dikekalkan"
+
+msgctxt "#66260"
+msgid "Ask which system when Hades starts"
+msgstr "Tanya sistem mana apabila Hades bermula"
+
+msgctxt "#66261"
+msgid "Hades starts first and asks on its own screen which system of this PC you want. Works with every controller that works in Hades. If nobody chooses, Hades stays. It does not ask after a restart from Hades. For PCs with Windows or another system."
+msgstr "Hades bermula dahulu dan bertanya pada skrinnya sendiri sistem mana dalam PC ini yang anda mahu. Berfungsi dengan setiap pengawal yang berfungsi dalam Hades. Jika tiada sesiapa memilih, Hades kekal. Ia tidak bertanya selepas mula semula dari Hades. Untuk PC dengan Windows atau sistem lain."
+
+msgctxt "#66262"
+msgid "Which system? Hades stays in {0} s"
+msgstr "Sistem mana? Hades kekal dalam {0} s"

@@ -10378,3 +10378,15 @@ msgstr "SDR > HDR10, kanapa ake"
 msgctxt "#66235"
 msgid "Spline, shadows kept"
 msgstr "Spline, kua puritia ngā atarangi"
+
+msgctxt "#66260"
+msgid "Ask which system when Hades starts"
+msgstr "Pātai ko tēhea pūnaha ina tīmata a Hades"
+
+msgctxt "#66261"
+msgid "Hades starts first and asks on its own screen which system of this PC you want. Works with every controller that works in Hades. If nobody chooses, Hades stays. It does not ask after a restart from Hades. For PCs with Windows or another system."
+msgstr "Ka tīmata a Hades i te tuatahi, ka pātai i tōna ake mata ko tēhea pūnaha o tēnei rorohiko e hiahia ana koe. Ka mahi me ngā pūmana katoa e mahi ana i Hades. Ki te kore tētahi e kōwhiri, ka noho a Hades. Kāore e pātai i muri i te whakaara anō i Hades. Mō ngā rorohiko he Windows, he pūnaha kē atu rānei."
+
+msgctxt "#66262"
+msgid "Which system? Hades stays in {0} s"
+msgstr "Ko tēhea pūnaha? Ka noho a Hades i roto i te {0} hēk"

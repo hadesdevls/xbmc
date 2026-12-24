@@ -526,3 +526,15 @@ msgstr "SDR > HDR10, яскравіше"
 msgctxt "#66235"
 msgid "Spline, shadows kept"
 msgstr "Spline, тіні збережено"
+
+msgctxt "#66260"
+msgid "Ask which system when Hades starts"
+msgstr "Питати, яка система потрібна, під час запуску Hades"
+
+msgctxt "#66261"
+msgid "Hades starts first and asks on its own screen which system of this PC you want. Works with every controller that works in Hades. If nobody chooses, Hades stays. It does not ask after a restart from Hades. For PCs with Windows or another system."
+msgstr "Спочатку запускається Hades і на своєму екрані питає, яка система цього ПК вам потрібна. Працює з кожним контролером, який працює в Hades. Якщо ніхто не вибере, залишається Hades. Після перезапуску з Hades не питає. Для ПК з Windows або іншою системою."
+
+msgctxt "#66262"
+msgid "Which system? Hades stays in {0} s"
+msgstr "Яка система? Hades залишиться за {0} с"

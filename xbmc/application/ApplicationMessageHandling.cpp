@@ -79,6 +79,9 @@
 #ifdef TARGET_WINDOWS
 #include "platform/win32/WIN32Util.h"
 #endif
+#if defined(TARGET_LINUX)
+#include "platform/linux/HadesFirmwareBoot.h"
+#endif
 
 using namespace KODI;
 
@@ -611,6 +614,16 @@ bool CApplicationMessageHandling::OnMessage(const CGUIMessage& message)
         m_app.ConfigureAndEnableAddons();
 
         m_app.DoneInitializing();
+
+#if defined(TARGET_LINUX)
+        // Hades: "Ask which system when Hades starts": once the menus are there, so that every controller that works
+        // in them answers. Posted: whatever waits for the start does not wait for the answer
+        if (KODI::PLATFORM::LINUX::HADESBOOT::AskAtThisStart(
+                CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(
+                    CSettings::SETTING_POWERMANAGEMENT_HADESASKSYSTEM)))
+          CServiceBroker::GetAppMessenger()->PostMsg(TMSG_EXECUTE_BUILT_IN, -1, -1, nullptr,
+                                                     "AskWhichSystem");
+#endif
       }
       else if (message.GetParam1() == GUI_MSG_WINDOW_RESIZE)
       {

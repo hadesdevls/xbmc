@@ -9,6 +9,7 @@
 #include "platform/linux/HadesBootState.h"
 
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -255,4 +256,41 @@ TEST(TestHadesBootState, EntryNumbers)
   EXPECT_FALSE(IsEntryNumber("00000"));
   EXPECT_FALSE(IsEntryNumber("00G0"));
   EXPECT_FALSE(IsEntryNumber(""));
+}
+
+TEST(TestHadesBootState, AskAtStart)
+{
+  const BootState windows = ParseBootState(ASUS);
+  const BootState steam = With({"0001|" + SUM_A + "|ask|SteamOS"});
+  EXPECT_EQ(AskAtStart(true, true, false, windows), StartQuestion::ASK);
+  EXPECT_EQ(AskAtStart(true, true, false, steam), StartQuestion::ASK);
+  // off is off, whatever else there is
+  EXPECT_EQ(AskAtStart(false, true, false, steam), StartQuestion::OFF);
+  EXPECT_EQ(AskAtStart(false, false, true, BootState{}), StartQuestion::OFF);
+  // Kodi alone was started again, or the restart was asked from this system
+  EXPECT_EQ(AskAtStart(true, false, false, steam), StartQuestion::NOT_FIRST);
+  EXPECT_EQ(AskAtStart(true, true, true, steam), StartQuestion::RESTARTED);
+  // nothing to choose: no other system, a start by BIOS, or a firmware that takes nothing
+  EXPECT_EQ(AskAtStart(true, true, false, ParseBootState("uefi=yes\nwritable=yes\n")),
+            StartQuestion::NO_OTHER);
+  EXPECT_EQ(AskAtStart(true, true, false, ParseBootState("uefi=no\n")), StartQuestion::NO_OTHER);
+  EXPECT_EQ(AskAtStart(true, true, false,
+                       ParseBootState("uefi=yes\nwindows=0000\nwritable=no\nother=0001|" + SUM_A +
+                                      "|yes|SteamOS\n")),
+            StartQuestion::NO_OTHER);
+}
+
+TEST(TestHadesBootState, OnlyWhatComesBackLeavesANote)
+{
+  EXPECT_TRUE(ComesBack(ParseKeepResult("bootnext=0003\n", 0)));
+  EXPECT_FALSE(ComesBack(ParseKeepResult("", 1)));
+  KeepResult r;
+  for (const auto& [outcome, back] :
+       {std::pair{KeepResult::Outcome::SET, true}, {KeepResult::Outcome::ALREADY, true},
+        {KeepResult::Outcome::CHOSEN, false}, {KeepResult::Outcome::NO_CURRENT, false},
+        {KeepResult::Outcome::FAILED, false}})
+  {
+    r.outcome = outcome;
+    EXPECT_EQ(ComesBack(r), back) << static_cast<int>(outcome);
+  }
 }

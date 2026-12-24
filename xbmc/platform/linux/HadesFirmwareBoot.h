@@ -63,6 +63,18 @@ bool PrepareOtherSystem(const OtherSystem& system);
  * this system already, when the next start was chosen already in this start (Windows or another system), when the
  * firmware does not say which entry this start came from, or on a start by BIOS. Says in kodi.log where the restart
  * goes. It never stops the restart.
+ *
+ * asksAtStart: "Ask which system when Hades starts" is on. A restart that comes back to this system leaves a note then,
+ * and the start that finds it does not ask (AskAtThisStart). None is left on the way to another system.
  */
-void KeepThisStartForReboot();
+void KeepThisStartForReboot(bool asksAtStart = false);
+
+/*!
+ * \brief Whether Kodi, now that its interface is up, asks which system to use ("Ask which system when Hades starts").
+ *
+ * True at most once in each start of the PC, and never after a restart that was asked from this system. A PC that wakes
+ * up from suspend does not start Kodi, so it does not ask either. The note of KeepThisStartForReboot is used up here,
+ * whether the setting is on or not. Says what it decided in kodi.log.
+ */
+bool AskAtThisStart(bool on);
 } // namespace KODI::PLATFORM::LINUX::HADESBOOT

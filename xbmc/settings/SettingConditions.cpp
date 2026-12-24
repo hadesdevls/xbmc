@@ -30,6 +30,10 @@
 #include "windowing/MonitorChoice.h"
 #include "windowing/WinSystem.h"
 
+#if defined(TARGET_LINUX)
+#include "platform/linux/HadesFirmwareBoot.h"
+#endif
+
 namespace
 {
 bool AddonHasSettings(const std::string& condition,
@@ -289,6 +293,19 @@ bool SupportsDVHdmi14bChoice(const std::string& /*condition*/,
 {
   const auto* winSystem = CServiceBroker::GetWinSystem();
   return winSystem && winSystem->SupportsDVHdmi14bChoice();
+}
+
+// Hades: Windows or another system that the next start of this PC can be set to
+bool HasOtherSystem(const std::string& /*condition*/,
+                    const std::string& /*value*/,
+                    const SettingConstPtr& /*setting*/)
+{
+#if defined(TARGET_LINUX)
+  return KODI::PLATFORM::LINUX::HADESBOOT::CanRebootToWindows() ||
+         !KODI::PLATFORM::LINUX::HADESBOOT::OtherSystems().empty();
+#else
+  return false;
+#endif
 }
 
 // Hades: the Expert level of the settings, where the settings for a display with Dolby Vision or HDR
@@ -726,6 +743,7 @@ void CSettingConditions::Initialize()
   m_complexConditions.try_emplace("supportsdvmenus", SupportsDVMenusChoice);
   m_complexConditions.try_emplace("supportsdv", SupportsDVDisplay);
   m_complexConditions.try_emplace("hadesexpertlevel", IsSettingLevelExpert);
+  m_complexConditions.try_emplace("hadeshasothersystem", HasOtherSystem);
   m_complexConditions.try_emplace("ismasteruser", IsMasterUser);
   m_complexConditions.try_emplace("hassubtitlesfontextensions", HasSubtitlesFontExtensions);
   m_complexConditions.try_emplace("profilecanwritedatabase", ProfileCanWriteDatabase);

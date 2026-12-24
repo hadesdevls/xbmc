@@ -31931,6 +31931,24 @@ msgctxt "#66235"
 msgid "Spline, shadows kept"
 msgstr ""
 
+#. Hades: the setting that has Hades ask at its start which system of the PC to use (Windows, SteamOS or another), in its own menus
+#: system/settings/linux.xml
+msgctxt "#66260"
+msgid "Ask which system when Hades starts"
+msgstr ""
+
+#. Hades: the help of the setting above. Hades is LibreELEC Hades, the system that has started
+#: system/settings/linux.xml
+msgctxt "#66261"
+msgid "Hades starts first and asks on its own screen which system of this PC you want. Works with every controller that works in Hades. If nobody chooses, Hades stays. It does not ask after a restart from Hades. For PCs with Windows or another system."
+msgstr ""
+
+#. Hades: the heading of the list of the systems of the PC, while its countdown runs. {0} is the number of seconds, and s its unit
+#: xbmc/interfaces/builtins/SystemBuiltins.cpp
+msgctxt "#66262"
+msgid "Which system? Hades stays in {0} s"
+msgstr ""
+
 #. Hades: the name of the function: a phone, tablet or computer controls the TV with its browser
 #: system/settings/settings.xml
 msgctxt "#66300"

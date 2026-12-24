@@ -10,6 +10,7 @@
 
 #include "utils/log.h"
 
+#include <atomic>
 #include <chrono>
 #include <cstdio>
 #include <fstream>
@@ -17,6 +18,7 @@
 #include <mutex>
 #include <string>
 
+#include <fcntl.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -26,6 +28,10 @@ namespace
 {
 constexpr const char* STATE_FILE = "/run/hades-bootnext";
 constexpr const char* HELPER = "/usr/lib/libreelec/hades-bootnext";
+// (there from the first time that Kodi starts until the PC is turned off or restarted: /run is in memory)
+constexpr const char* STARTED_FILE = "/run/hades-kodi-started";
+// (left by a restart that comes back to this system, and used up by the start after it)
+constexpr const char* RESTARTED_FILE = "/storage/.cache/hades-restarted";
 // (fixed commands: nothing in them comes from outside)
 constexpr const char* SET_WINDOWS = "/bin/sh /usr/lib/libreelec/hades-bootnext windows 2>&1";
 constexpr const char* KEEP_THIS_START =
@@ -36,6 +42,7 @@ bool g_read{false};
 BootState g_state; // (not changed any more once it is read)
 bool g_saidMissing{false};
 std::chrono::steady_clock::time_point g_lastTry{};
+std::atomic<bool> g_leaving{false}; // (the next start was prepared for another system)
 
 // What the firmware said at the start of the system; nothing offered while it is not known. With g_lock held.
 const BootState& State()
@@ -124,6 +131,8 @@ bool SetWindowsForNextStart()
     CLog::Log(LOGWARNING,
               "Hades boot: 'Restart into Windows' not done ({}); the PC is not restarted",
               result.error);
+  if (result.done)
+    g_leaving = true;
   return result.done;
 }
 
@@ -156,10 +165,12 @@ bool PrepareOtherSystem(const OtherSystem& system)
               "Hades boot: the next start of this system asks at the PC whether it may start "
               "Boot{} \"{}\", and goes on to it with a yes",
               system.number, system.name);
+  if (result.done)
+    g_leaving = true;
   return result.done;
 }
 
-void KeepThisStartForReboot()
+void KeepThisStartForReboot(bool asksAtStart)
 {
   if (access(HELPER, R_OK) != 0)
   {
@@ -172,5 +183,29 @@ void KeepThisStartForReboot()
   const KeepResult result = ParseKeepResult(output, status == -2 ? 127 : status);
   CLog::Log(result.outcome == KeepResult::Outcome::FAILED ? LOGWARNING : LOGINFO, "Hades boot: {}",
             Describe(result));
+  // (a system that a person has to allow first is a restart that comes back to this one too, and then goes on)
+  if (asksAtStart && ComesBack(result) && !g_leaving)
+  {
+    const int fd = open(RESTARTED_FILE, O_WRONLY | O_CREAT | O_CLOEXEC | O_NOFOLLOW, 0600);
+    if (fd < 0)
+      CLog::Log(LOGINFO, "Hades boot: no note of this restart could be left: the next start asks");
+    else
+      close(fd);
+  }
+}
+
+bool AskAtThisStart(bool on)
+{
+  // (a file that cannot be made counts as there: the question is left out rather than asked at every start of Kodi)
+  const int fd = open(STARTED_FILE, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0600);
+  if (fd >= 0)
+    close(fd);
+  const bool restarted = unlink(RESTARTED_FILE) == 0;
+  std::lock_guard<std::mutex> lock(g_lock);
+  // (the firmware is looked at only where the answer counts)
+  const StartQuestion question = AskAtStart(on, fd >= 0, restarted, on ? State() : g_state);
+  if (question != StartQuestion::OFF)
+    CLog::Log(LOGINFO, "Hades boot: {}", Describe(question));
+  return question == StartQuestion::ASK;
 }
 } // namespace KODI::PLATFORM::LINUX::HADESBOOT

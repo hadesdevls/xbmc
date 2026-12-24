@@ -17522,3 +17522,15 @@ msgstr "SDR > HDR10, మరింత ప్రకాశవంతం"
 msgctxt "#66235"
 msgid "Spline, shadows kept"
 msgstr "Spline, నీడలు నిలిపి"
+
+msgctxt "#66260"
+msgid "Ask which system when Hades starts"
+msgstr "Hades ప్రారంభమైనప్పుడు ఏ సిస్టమ్ అని అడుగు"
+
+msgctxt "#66261"
+msgid "Hades starts first and asks on its own screen which system of this PC you want. Works with every controller that works in Hades. If nobody chooses, Hades stays. It does not ask after a restart from Hades. For PCs with Windows or another system."
+msgstr "ముందుగా Hades ప్రారంభమై, ఈ PC లోని ఏ సిస్టమ్ కావాలో తన తెరపైనే అడుగుతుంది. Hades లో పనిచేసే ప్రతి కంట్రోలర్‌తో పనిచేస్తుంది. ఎవరూ ఎంచుకోకపోతే Hades కొనసాగుతుంది. Hades నుండి పునఃప్రారంభించిన తర్వాత అడగదు. Windows లేదా వేరే సిస్టమ్ ఉన్న PCల కోసం."
+
+msgctxt "#66262"
+msgid "Which system? Hades stays in {0} s"
+msgstr "ఏ సిస్టమ్? {0} సెకన్లలో Hades కొనసాగుతుంది"
