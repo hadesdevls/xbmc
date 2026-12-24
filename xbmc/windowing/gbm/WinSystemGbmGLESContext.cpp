@@ -5196,7 +5196,14 @@ void CWinSystemGbmGLESContext::DVBridgeFrameShown(bool shown, double pts)
   m_dvShownTime = {};
   m_dvLastShownPts = DVD_NOPTS_VALUE;
   m_dvWorked = false;
-  DisableNativeDVOutput("Dolby Vision frames could not be shown for two seconds");
+  // (Hades: with the code of the bridge's reason, where it has one: a base layer in BT.1886 whose
+  // picture could not be composed as ETSI GS CCM 001 clause 5.5 says)
+  const char* code = m_dvBridge ? m_dvBridge->RefusalCode() : nullptr;
+  DisableNativeDVOutput(code ? "Dolby Vision frames could not be shown for two seconds: their base "
+                               "layer is SDR (BT.1886), and their pictures could not be composed as "
+                               "ETSI GS CCM 001 clause 5.5 says (the libplacebo lines above say why)"
+                             : "Dolby Vision frames could not be shown for two seconds",
+                        code);
   // Restore the ordinary output now; the renderer is reconfigured with the next picture.
   if (m_dvState.Captured())
     EndDVBridge();

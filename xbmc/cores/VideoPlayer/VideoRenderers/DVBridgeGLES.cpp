@@ -563,6 +563,9 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
   if (!m_renderer || !metadata.Data())
     return Fail("renderer-or-metadata-missing");
   TakeStaleGLErrors("a picture is prepared");
+  // Hades: a base layer in BT.1886 (profile 8.2): composed as ETSI GS CCM 001 clause 5.5 says, or
+  // not drawn (libplacebo says why)
+  dvbridge_render_set_base_sdr(m_renderer, base.baseSdr);
   // Hades: a gap of more than 1.5 frames between presented frames refreshes the scene (a frame that
   // was not shown may have started one)
   dvbridge_render_set_frame_period(m_renderer, base.duration);
@@ -719,9 +722,12 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
       // Hades: in the log without debugging, to tell a stream whose picture comes out wrong
       // from one that plays right
       CLog::Log(LOGINFO,
-                "DVBridge: the first picture of this stream: base {}x{} (layout {}), {}, content "
+                "DVBridge: the first picture of this stream: base {}x{} (layout {}{}), {}, content "
                 "mapping {}; {}; {} bytes of metadata; drawn at {},{} {}x{} by the {} render, sent {}",
                 base.width, base.height, static_cast<int>(base.layout),
+                base.baseSdr ? "; SDR in BT.1886, composed at 14 bits and converted to SMPTE ST 2084 "
+                               "as ETSI GS CCM 001 clause 5.5 says"
+                             : "",
                 fel       ? "with the residual of its enhancement layer"
                 : omitted ? "without the residual of its enhancement layer, which is missing"
                 : !enhancement && m_layerNotDecoded
@@ -756,6 +762,11 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
     return Fail("metadata-validation-or-reconstruction");
   }
   return m_prepared;
+}
+
+const char* CDVBridgeGLES::RefusalCode() const
+{
+  return m_renderer && dvbridge_render_base_sdr_refused(m_renderer) ? "sdrbase" : nullptr;
 }
 
 void CDVBridgeGLES::LogRefusal(const char* why)
@@ -955,6 +966,8 @@ void CDVBridgeGLES::Warm(const Layer& base,
   if (!m_renderer || !metadata.Data())
     return;
   TakeStaleGLErrors("the ways of drawing are made ready");
+  // (Hades: drawn as the frames will be: a base layer in BT.1886 with clause 5.5)
+  dvbridge_render_set_base_sdr(m_renderer, base.baseSdr);
   dvbridge_gl_frame bl{}, el{};
   if (!dvbridge_gl_frame_import(&bl, m_gl->gpu, base.layout, base.width, base.height, base.planes,
                                 base.chroma))
@@ -1382,6 +1395,9 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
   // Kodi goes on drawing its frame after this (the GUI over the video).
   const CKeptGLState kept;
   TakeStaleGLErrors("a picture is reconstructed");
+  // Hades: a base layer in BT.1886 (profile 8.2): reconstructed as ETSI GS CCM 001 clause 5.5 says,
+  // or not at all (after 48 such pictures the video goes the way Kodi plays it, from its base layer)
+  dvbridge_render_set_base_sdr(m_renderer, base.baseSdr);
   dvbridge_gl_frame bl{}, el{};
   if (!dvbridge_gl_frame_import(&bl, m_gl->gpu, base.layout, base.width, base.height, base.planes,
                                 base.chroma))
