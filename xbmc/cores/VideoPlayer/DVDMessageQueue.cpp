@@ -222,6 +222,18 @@ MsgQueueReturnCode CDVDMessageQueue::Get(std::shared_ptr<CDVDMsg>& pMsg,
   return (MsgQueueReturnCode)ret;
 }
 
+CEvent& CDVDMessageQueue::PrepareMessageWait()
+{
+  std::unique_lock lock(m_section);
+  // Put() sets the event with each message and Abort() with the abort, but Get() clears it only
+  // when it waits: after a message that was taken at once (a timeout of 0) it is still set
+  if (m_bInitialized && !m_bAbortRequest && m_messages.empty() && m_prioMessages.empty())
+    m_hEvent.Reset();
+  else
+    m_hEvent.Set();
+  return m_hEvent;
+}
+
 void CDVDMessageQueue::UpdateTimeFront()
 {
   if (!m_messages.empty())
