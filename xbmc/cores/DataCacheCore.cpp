@@ -52,6 +52,7 @@ bool CDataCacheCore::ResetForPlayer(const IPlayer* player)
   {
     std::unique_lock lock(m_stateSection);
     m_stateInfo = {};
+    m_timeInfo = {};
     m_playerStateChanged = false;
   }
   {
@@ -67,7 +68,6 @@ bool CDataCacheCore::ResetForPlayer(const IPlayer* player)
     std::unique_lock lock(m_contentSection);
     m_contentInfo.Reset();
   }
-  m_timeInfo = {};
   return true;
 }
 
