@@ -66,11 +66,46 @@ bool CGUIDialogPlayerProcessInfo::OnAction(const CAction &action)
     // Vision pages, which Estuary has) goes on to Hades' own dialog with the second press, for a video
     const auto& components = CServiceBroker::GetAppComponents();
     const auto player = components.GetComponent<CApplicationPlayer>();
-    if (!m_showsHades && player && player->IsPlayingVideo())
+    if (!m_showsHades && !m_afterHades && player && player->IsPlayingVideo())
       CServiceBroker::GetGUI()->GetWindowManager().ActivateWindow(WINDOW_DIALOG_HADES_PLAYER_INFO);
     return true;
   }
   return CGUIDialog::OnAction(action);
+}
+
+void CGUIDialogPlayerProcessInfo::Open_Internal(bool bProcessRenderLoop,
+                                                const std::string& param,
+                                                const std::atomic<bool>* abandoned)
+{
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+  // (what the skin shows is known once its window is loaded; where the one of Hades cannot be, this
+  // one opens as ever)
+  if (!m_afterHades && settings &&
+      settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESPLAYERINFOFIRST) && player &&
+      player->IsPlayingVideo() && Initialize() && !m_showsHades)
+  {
+    auto& windows = CServiceBroker::GetGUI()->GetWindowManager();
+    if (auto* hades = windows.GetWindow<CGUIDialog>(WINDOW_DIALOG_HADES_PLAYER_INFO);
+        hades && hades->Initialize())
+    {
+      hades->Open(bProcessRenderLoop, param, abandoned);
+      return;
+    }
+    CLog::Log(LOGWARNING, "Hades: the pages of its player information could not be loaded in this "
+                          "skin: the skin's own opens");
+  }
+  CGUIDialog::Open_Internal(bProcessRenderLoop, param, abandoned);
+}
+
+void CGUIDialogPlayerProcessInfo::OpenAfterHades()
+{
+  if (!Initialize() || m_showsHades)
+    return;
+  m_afterHades = true;
+  Open();
+  m_afterHades = false;
 }
 
 int CGUIDialogPlayerProcessInfo::WindowOfHades()

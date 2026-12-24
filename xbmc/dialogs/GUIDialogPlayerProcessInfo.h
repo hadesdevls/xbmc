@@ -26,6 +26,9 @@ public:
   //! Hades: the window that shows the pages of Hades: this one where the skin has them in it, else
   //! CGUIDialogHadesPlayerInfo
   static int WindowOfHades();
+  //! Hades: this one, also where videoscreen.hadesplayerinfofirst puts the pages of Hades before
+  //! it: the second press of the player information, over them
+  void OpenAfterHades();
 
   //! Hades: request System.CPUTemperature and System.GPUTemperature where used after resolving
   //! includes, so that they are read in the background while the dialog loads
@@ -42,6 +45,11 @@ public:
 
 protected:
   bool Load(TiXmlElement* root) override;
+  //! Hades: the pages of Hades in its place, where the skin does not have them in it and
+  //! videoscreen.hadesplayerinfofirst asks for them first, for a video
+  void Open_Internal(bool bProcessRenderLoop,
+                     const std::string& param = "",
+                     const std::atomic<bool>* abandoned = nullptr) override;
   //! Hades: at most four times a second while nothing is asked of it and nothing of it moves
   //! (CPlayerInfoRefresh)
   bool ProcessDue(unsigned int currentTime) override;
@@ -53,4 +61,6 @@ private:
   bool m_moves = false;
   //! Hades: the skin's dialog shows the player information of Hades (CGUIDialogHadesPlayerInfo)
   bool m_showsHades = false;
+  //! Hades: opened by OpenAfterHades(): the next press closes it
+  bool m_afterHades = false;
 };

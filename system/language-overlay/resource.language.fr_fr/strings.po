@@ -1151,6 +1151,14 @@ msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "Enregistré dans {0:s}"
 
+msgctxt "#66138"
+msgid "Show the player information of Hades first"
+msgstr "Afficher d'abord les informations de lecture de Hades"
+
+msgctxt "#66139"
+msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
+msgstr "Dans un habillage qui ne les a pas, la touche O ouvre les informations de lecture de Hades, et un second appui celles de l'habillage. Si l'option est désactivée, c'est l'inverse."
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Enregistré. Ce qui ne change pas tout de suite s'applique dès la prochaine vidéo"

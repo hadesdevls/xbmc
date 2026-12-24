@@ -3555,6 +3555,14 @@ msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "Hemen gorde da: {0:s}"
 
+msgctxt "#66138"
+msgid "Show the player information of Hades first"
+msgstr "Erakutsi lehenik Hadesen erreprodukzio-informazioa"
+
+msgctxt "#66139"
+msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
+msgstr "Halakorik ez duen azal batean, O teklak Hadesen erreprodukzio-informazioa irekitzen du, eta bigarren sakatzeak azalarena. Itzalita dagoenean, alderantziz da."
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Gordeta. Berehala aldatzen ez dena hurrengo bideotik aurrera aplikatzen da"

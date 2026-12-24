@@ -186,6 +186,19 @@
         <default>false</default>
         <control type="toggle" />
       </setting>
+      <!-- Hades: ... and in a skin without the pages of Hades, those first and the skin's own with
+           the second press (CGUIDialogPlayerProcessInfo::Open_Internal()) -->
+      <setting id="videoscreen.hadesplayerinfofirst" type="boolean" label="66138" help="66139">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>2</level>
+        <default>false</default>
+        <control type="toggle" />
+      </setting>
       <!-- Hades: the line of the player information that stays over a video
            (CGUIDialogHadesMiniInfo): off, or its corner -->
       <setting id="videoscreen.hadesminiline" type="integer" label="66128" help="66129">

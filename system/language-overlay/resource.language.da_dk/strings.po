@@ -1931,6 +1931,14 @@ msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "Gemt i {0:s}"
 
+msgctxt "#66138"
+msgid "Show the player information of Hades first"
+msgstr "Vis Hades' afspillerinformation først"
+
+msgctxt "#66139"
+msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
+msgstr "I et skin, der ikke har den, åbner tasten O Hades' afspillerinformation, og et tryk mere åbner skinnets egen. Når dette er slået fra, er det omvendt."
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Gemt. Det, der ikke ændres med det samme, gælder fra næste video"

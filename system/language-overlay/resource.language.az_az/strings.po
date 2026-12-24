@@ -17047,6 +17047,14 @@ msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "Saxlanıldı: {0:s}"
 
+msgctxt "#66138"
+msgid "Show the player information of Hades first"
+msgstr "Əvvəlcə Hades oynatma məlumatını göstər"
+
+msgctxt "#66139"
+msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
+msgstr "Bu olmayan üzlükdə O düyməsi Hades oynatma məlumatını, ikinci basış isə üzlüyünkünü açır. Sönülü olanda tərsinə olur."
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Saxlanıldı. Dərhal dəyişməyənlər növbəti videodan tətbiq olunur"

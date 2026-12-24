@@ -351,6 +351,14 @@ msgctxt "#66136"
 msgid "Saved in {0:s}"
 msgstr "Salvo em {0:s}"
 
+msgctxt "#66138"
+msgid "Show the player information of Hades first"
+msgstr "Mostrar primeiro as informações de reprodução do Hades"
+
+msgctxt "#66139"
+msgid "In a skin that does not have it, the key O opens the player information of Hades, and a second press opens that of the skin. When this is off, it is the other way round."
+msgstr "Em um skin que não as tem, a tecla O abre as informações de reprodução do Hades, e um segundo toque abre as do skin. Se estiver desativado, é o contrário."
+
 msgctxt "#66142"
 msgid "Saved. What does not change at once applies from the next video"
 msgstr "Salvo. O que não mudar na hora vale a partir do próximo vídeo"

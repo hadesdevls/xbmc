@@ -582,6 +582,10 @@ public:
   // Hades: the line of the player information that stays over a video: 0 off, else its corner
   // (utils/MiniInfo.h)
   static constexpr auto SETTING_VIDEOSCREEN_HADESMINILINE = "videoscreen.hadesminiline";
+  // Hades: in a skin without the pages of Hades, they open first, and the skin's own with the
+  // second press (CGUIDialogPlayerProcessInfo::Open_Internal())
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPLAYERINFOFIRST =
+      "videoscreen.hadesplayerinfofirst";
   static constexpr auto SETTING_VIDEOSCREEN_HADESPLAYBACKMODE = "videoscreen.hadesplaybackmode";
   //! Hades: native Dolby Vision is sent without the trims of its metadata (levels 2 and 8, and
   //! 10, the targets of level 8), for displays that map it better without them (some

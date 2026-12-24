@@ -18,6 +18,8 @@
 #include "guilib/WindowIDs.h"
 #include "input/actions/Action.h"
 #include "input/actions/ActionIDs.h"
+#include "settings/Settings.h"
+#include "settings/SettingsComponent.h"
 #include "utils/FileUtils.h"
 #include "utils/StringUtils.h"
 #include "utils/Variant.h"
@@ -42,6 +44,13 @@ bool CGUIDialogHadesPlayerInfo::OnAction(const CAction& action)
   if (action.GetID() == ACTION_PLAYER_PROCESS_INFO)
   {
     Close();
+    // (where these pages came first, the skin's own are the second press)
+    const auto component = CServiceBroker::GetSettingsComponent();
+    const auto settings = component ? component->GetSettings() : nullptr;
+    auto* own = CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogPlayerProcessInfo>(
+        WINDOW_DIALOG_PLAYER_PROCESS_INFO);
+    if (own && settings && settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESPLAYERINFOFIRST))
+      own->OpenAfterHades();
     return true;
   }
   return CGUIDialog::OnAction(action);
