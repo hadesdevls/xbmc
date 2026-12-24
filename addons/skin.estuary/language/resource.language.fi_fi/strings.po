@@ -371,8 +371,8 @@ msgid "Channel options"
 msgstr "Kanavavalinnat"
 
 msgctxt "#31098"
-msgid "Select your Kodi user profile[CR]to login and continue"
-msgstr "Jatka kirjatumalla[CR]Kodi-käyttäjäprofiilillesi"
+msgid "Select your user profile[CR]to login and continue"
+msgstr "Jatka kirjatumalla[CR]Hades-käyttäjäprofiilillesi"
 
 #. viewtype name
 msgctxt "#31099"
@@ -462,7 +462,7 @@ msgid "Enter add-on browser"
 msgstr "Avaa lisäosaselain"
 
 msgctxt "#31119"
-msgid "You do not have any add-ons installed yet. Visit our add-on browser to browse through our collection and improve your Kodi experience."
+msgid "You do not have any add-ons installed yet. Visit our add-on browser to browse through our collection and improve your experience."
 msgstr "Lisäosia ei ole vielä asennettu. Lisäosaselaimella voit tutkia Kodin virallista lisäosavalikoimaa ja parantaa käyttökokemustasi."
 
 msgctxt "#31120"
