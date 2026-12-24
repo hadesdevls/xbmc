@@ -378,11 +378,14 @@ public:
    * \brief Hades: the 3D LUT of the display (DisplayLut.h, videoscreen.hadeslut3d*) for a picture that goes out as
    *        output (render thread): the LUT of its kind chosen for the display in use, read from its file (once, and
    *        again where the file or its range changes) and checked against what the picture goes out as; nullptr
-   *        where none is to be applied, and the reason kept for the player information and kodi.log (LutDrawn())
-   * \param sdrOutput the gamut of an SDR output (the container of HDR mapped to SDR; BT.709 for any other SDR)
+   *        where none is to be applied, and the reason kept for the player information and kodi.log (LutDrawn()).
+   *        Asked by the bridges, by Kodi's own renderer (CLinuxRendererGLES) for what it draws into the window, and by
+   *        the renderers of the DRM PRIME decoder, which apply none (Output::PRIME)
+   * \param sdrOutput the gamut of an SDR output (the container of HDR mapped to SDR, or of Kodi's SDR in BT.2020;
+   *        BT.709 for any other SDR)
    */
   const dvbridge_lut* LutFor(DISPLAY_LUT::Output output, DISPLAY_LUT::Gamut sdrOutput = DISPLAY_LUT::GAMUT_BT709);
-  //! Hades: ... after the picture is drawn (drawn: a picture went out): whether the bridge applied the LUT, and whether
+  //! Hades: ... after the picture is drawn (drawn: a picture went out): whether the renderer applied the LUT, and whether
   //! it failed on this GPU; said in kodi.log, and on the screen where a LUT that is chosen cannot be applied (a file
   //! that cannot be read, a LUT made for another kind of picture, a GPU that cannot draw it), once each
   void LutDrawn(bool drawn, bool applied, bool failed);
@@ -943,8 +946,9 @@ private:
   std::string m_upscaleTold;
   // Hades: the 3D LUT of the display (LutFor()): each kind's LUT as read (its file, the range it was read with, the
   // LUT, or why it could not be read); the decision for the picture drawn last (none since the output of this video
-  // was set up: Kodi's own renderer draws it, SetVideoOutput()); what was said of it in kodi.log, and the notices
-  // shown (once for each file and reason)
+  // was set up, SetVideoOutput(), until its renderer draws a picture: a bridge, Kodi's own renderer, or the DRM PRIME
+  // decoder's, which says that it does not apply it); what was said of it in kodi.log, and the notices shown (once for
+  // each file and reason)
   struct LutFree
   {
     void operator()(dvbridge_lut* lut) const;
@@ -959,7 +963,7 @@ private:
   LoadedLut m_luts[2];
   struct LutDecision
   {
-    bool made = false; //!< a bridge decided, for a picture of this video
+    bool made = false; //!< a renderer decided, for a picture of this video
     std::string path;
     std::string key; //!< the display (DisplayLutKey())
     DISPLAY_LUT::Output output = DISPLAY_LUT::Output::NONE;
@@ -971,12 +975,18 @@ private:
   LutDecision m_lutNow;
   std::string m_lutTold;
   std::set<std::string> m_lutNoticed;
+  //! the user was asked to turn the DRM PRIME decoder off for the LUT, in this run of Kodi (LutAskPrime())
+  std::atomic<bool> m_lutPrimeAsked{false};
   //! the file of a kind read into l (render thread)
   void LoadLut(LoadedLut& l, const std::string& path, int range);
   //! what kodi.log and the screen are told of the decision of now, where it changed
   void LutSay(const LutDecision& d);
-  //! the line of the player information (hades.video.lut); signal: hades.out.signal, for a video that no bridge drew
-  std::string LutLine(const std::string& signal);
+  //! the question whether to turn the DRM PRIME decoder off, whose videos no pass of Kodi's video shaders draws (the
+  //! application thread, posted by LutSay(); "No" leaves it on)
+  void LutAskPrime();
+  //! the line of the player information (hades.video.lut): what the renderer of the video decided (nothing before it
+  //! drew its first picture)
+  std::string LutLine();
   //! what the conversion bridge draws now goes out as (m_dvConvertMapping), and the gamut of an SDR output of it
   DISPLAY_LUT::Output ConversionLutOutput() const;
   DISPLAY_LUT::Gamut ConversionSdrGamut() const;
