@@ -4,7 +4,8 @@ set(SOURCES Channel.cpp
             Phones.cpp
             Service.cpp)
 
-set(HEADERS Channel.h
+set(HEADERS Actions.h
+            Channel.h
             HadesWeb.h
             InputLevel.h
             Noise.h

@@ -247,6 +247,8 @@ struct Front
   bool systemAsks{false};
   //! A text is asked for
   bool keyboard{false};
+  //! A question for who is at the TV and nobody else is open
+  bool tvAsks{false};
 };
 
 //! Whether an order may be carried out with what the TV has in front: asked where it is carried out, on the application
@@ -258,6 +260,8 @@ inline Result Check(Level level, Op op, const Front& front)
     return Result::LEVEL;
   if (rule->needs == Needs::NOTHING)
     return Result::DONE;
+  if (front.tvAsks)
+    return Result::QUESTION;
   Result result = front.systemAsks && level < SETTINGS_AND_ADDONS ? Result::WINDOW : Result::DONE;
   for (const InFront& window : front.windows)
   {

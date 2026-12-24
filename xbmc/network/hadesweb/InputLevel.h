@@ -52,6 +52,17 @@ public:
   };
   static bool SystemAsks() { return m_asks > 0; }
 
+  //! A question that a phone asked for and that only who is at the TV answers, for as long as it lives
+  class CTvAsks
+  {
+  public:
+    CTvAsks() { ++m_tvAsks; }
+    ~CTvAsks() { --m_tvAsks; }
+    CTvAsks(const CTvAsks&) = delete;
+    CTvAsks& operator=(const CTvAsks&) = delete;
+  };
+  static bool TvAsks() { return m_tvAsks > 0; }
+
   //! A window that an add-on made: whether that add-on came with the system
   static void Made(int window, bool ofSystem)
   {
@@ -72,6 +83,7 @@ private:
   inline static std::atomic<int> m_next{NOT_A_PHONE};
   inline static std::atomic<int> m_last{NOT_A_PHONE};
   inline static std::atomic<int> m_asks{0};
+  inline static std::atomic<int> m_tvAsks{0};
   inline static std::mutex m_mutex;
   inline static std::vector<int> m_windows;
 };

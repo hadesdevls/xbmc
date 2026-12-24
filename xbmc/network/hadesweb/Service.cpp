@@ -15,6 +15,7 @@
 #include <utility>
 
 #include <poll.h>
+#include <pthread.h>
 #include <sys/eventfd.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
@@ -230,6 +231,7 @@ void CService::NextLook(int64_t now)
 
 void CService::Process()
 {
+  pthread_setname_np(pthread_self(), "HadesWeb");
   bool listened = false;
   while (!m_stop)
   {

@@ -517,7 +517,8 @@ void CHadesWeb::Look()
 
 void CHadesWeb::Done(uint64_t ticket, Result result, Bytes&& image)
 {
-  m_service.Run([ticket, result, image = std::move(image)](CChannel& channel, int64_t) { channel.Done(ticket, result, image); });
+  m_service.Run([ticket, result, image = std::move(image)](CChannel& channel, int64_t) mutable
+                { channel.Done(ticket, result, std::move(image)); });
 }
 
 // ---------------------------------------------------------------------------------------------- orders

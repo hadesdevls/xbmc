@@ -8,6 +8,8 @@
 
 #include "Phones.h"
 
+#include "Actions.h"
+
 #include <algorithm>
 #include <charconv>
 #include <span>
@@ -17,39 +19,7 @@ namespace HADESWEB
 namespace
 {
 constexpr std::string_view FIRST_LINE = "hades-web 1";
-constexpr size_t NAME_LETTERS = 24;
 constexpr int64_t SAVE_USE_EVERY = 60 * 60;
-
-std::string Hex(View data)
-{
-  constexpr std::string_view digits = "0123456789abcdef";
-  std::string out;
-  for (const uint8_t b : data)
-  {
-    out += digits[b >> 4];
-    out += digits[b & 15];
-  }
-  return out;
-}
-
-bool Unhex(std::string_view text, std::span<uint8_t> out)
-{
-  if (text.size() != out.size() * 2)
-    return false;
-  for (size_t i = 0; i < out.size(); ++i)
-  {
-    int value = 0;
-    for (const char c : text.substr(i * 2, 2))
-    {
-      const int digit = c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : -1;
-      if (digit < 0)
-        return false;
-      value = value * 16 + digit;
-    }
-    out[i] = static_cast<uint8_t>(value);
-  }
-  return true;
-}
 
 template<typename T>
 bool Number(std::string_view text, T& out)
@@ -94,6 +64,37 @@ bool Shows(uint32_t c)
 }
 } // namespace
 
+std::string Hex(View data)
+{
+  constexpr std::string_view digits = "0123456789abcdef";
+  std::string out;
+  for (const uint8_t b : data)
+  {
+    out += digits[b >> 4];
+    out += digits[b & 15];
+  }
+  return out;
+}
+
+bool Unhex(std::string_view text, std::span<uint8_t> out)
+{
+  if (text.size() != out.size() * 2)
+    return false;
+  for (size_t i = 0; i < out.size(); ++i)
+  {
+    int value = 0;
+    for (const char c : text.substr(i * 2, 2))
+    {
+      const int digit = c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : -1;
+      if (digit < 0)
+        return false;
+      value = value * 16 + digit;
+    }
+    out[i] = static_cast<uint8_t>(value);
+  }
+  return true;
+}
+
 PhoneId IdOf(const Key& pub)
 {
   Key hash{};
@@ -103,13 +104,13 @@ PhoneId IdOf(const Key& pub)
   return id;
 }
 
-std::string CleanName(std::string_view name)
+std::string CleanName(std::string_view name, size_t most)
 {
   std::string out;
   size_t letters = 0;
   if (!IsUtf8(name))
     return out;
-  while (!name.empty() && letters < NAME_LETTERS)
+  while (!name.empty() && letters < most)
   {
     const auto [c, size] = Letter(name);
     const bool space = c == ' ' || c == 0xA0 || c == 0x3000 || (c >= 0x2000 && c <= 0x200A);
@@ -155,6 +156,21 @@ bool CPhones::Read(std::string_view text)
   while (!text.empty())
   {
     line = Take(text, '\n');
+    if (line.starts_with("action "))
+    {
+      ActionKey key;
+      Take(line, ' ');
+      key.id = Take(line, ' ');
+      const bool secret = Unhex(Take(line, ' '), key.secret);
+      std::string_view may = Take(line, ' ');
+      const bool cut = may.ends_with(',');
+      while (!may.empty())
+        key.may.emplace_back(Take(may, ','));
+      key.name = line;
+      if (!secret || cut || !read.AddKey(key))
+        return no();
+      continue;
+    }
     Phone phone;
     int level = 0;
     if (Take(line, ' ') != "phone" || !Unhex(Take(line, ' '), phone.pub) || !Number(Take(line, ' '), level) ||
@@ -162,6 +178,7 @@ bool CPhones::Read(std::string_view text)
         read.m_phones.size() == MOST)
       return no();
     phone.level = *AsLevel(level);
+    phone.saved = phone.used;
     phone.id = IdOf(phone.pub);
     phone.name = CleanName(line);
     if (phone.name != line || read.Find(phone.id))
@@ -179,7 +196,37 @@ std::string CPhones::Text() const
   for (const Phone& phone : m_phones)
     out += "phone " + Hex(phone.pub) + " " + std::to_string(static_cast<int>(phone.level)) + " " +
            std::to_string(phone.since) + " " + std::to_string(phone.used) + " " + phone.name + "\n";
+  for (const ActionKey& key : m_keys)
+  {
+    out += "action " + key.id + " " + Hex(key.secret) + " ";
+    for (size_t i = 0; i < key.may.size(); ++i)
+      out += (i ? "," : "") + key.may[i];
+    out += " " + key.name + "\n";
+  }
   return out;
+}
+
+const ActionKey* CPhones::FindKey(std::string_view id) const
+{
+  const auto key = std::ranges::find(m_keys, id, &ActionKey::id);
+  return key == m_keys.end() ? nullptr : &*key;
+}
+
+bool CPhones::AddKey(const ActionKey& key)
+{
+  const bool good = key.id.size() == 8 && std::ranges::all_of(key.id, [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'); });
+  if (!good || m_keys.size() >= MOST_KEYS || FindKey(key.id) || key.name.empty() || CleanName(key.name) != key.name ||
+      key.may.empty() || key.may.size() > MOST_ACTIONS ||
+      !std::ranges::all_of(key.may, [&key](const std::string& name)
+                           { return FindAction(name) && std::ranges::count(key.may, name) == 1; }))
+    return false;
+  m_keys.push_back(key);
+  return true;
+}
+
+bool CPhones::RemoveKey(std::string_view id)
+{
+  return std::erase_if(m_keys, [id](const ActionKey& key) { return key.id == id; }) > 0;
 }
 
 bool CPhones::MakeKey()
@@ -199,6 +246,19 @@ Phone* CPhones::Get(const PhoneId& id)
   return const_cast<Phone*>(Find(id));
 }
 
+std::string CPhones::OwnName(const std::string& name, const PhoneId& id) const
+{
+  std::string own = name;
+  for (size_t n = 2; n < MOST + 2; ++n)
+  {
+    if (std::ranges::none_of(m_phones, [&](const Phone& p) { return p.name == own && p.id != id; }))
+      break;
+    const std::string number = " " + std::to_string(n);
+    own = CleanName(name, LETTERS - number.size()) + number;
+  }
+  return own;
+}
+
 bool CPhones::Add(const Key& pub, std::string_view name, Level level, int64_t now)
 {
   const int64_t when = now >= CLOCK_IS_SET ? now : 0;
@@ -211,10 +271,10 @@ bool CPhones::Add(const Key& pub, std::string_view name, Level level, int64_t no
     phone->pub = pub;
     phone->id = IdOf(pub);
   }
-  phone->name = CleanName(name);
+  phone->name = OwnName(CleanName(name), phone->id);
   phone->level = level;
   phone->since = when;
-  phone->used = when;
+  phone->used = phone->saved = when;
   return true;
 }
 
@@ -241,7 +301,7 @@ bool CPhones::SetName(const PhoneId& id, std::string_view name)
   const std::string clean = CleanName(name);
   if (!phone || clean.empty())
     return false;
-  phone->name = clean;
+  phone->name = OwnName(clean, id);
   return true;
 }
 
@@ -257,9 +317,10 @@ bool CPhones::Used(const PhoneId& id, int64_t now)
     phone->since = now;
     save = true;
   }
-  if (phone->used > now || now - phone->used >= SAVE_USE_EVERY)
+  phone->used = now;
+  if (phone->saved > now || now - phone->saved >= SAVE_USE_EVERY)
   {
-    phone->used = now;
+    phone->saved = now;
     save = true;
   }
   return save;

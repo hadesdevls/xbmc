@@ -13,6 +13,7 @@
 #include <array>
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -26,6 +27,15 @@ using PhoneId = std::array<uint8_t, 16>;
 inline constexpr int64_t GUEST_LASTS = 24 * 60 * 60; //!< from when it was let in: until the next day
 inline constexpr int64_t UNUSED_LASTS = 90 * 24 * 60 * 60; //!< the others, from when it was last used
 
+//! A key for home automation (Actions.h): of a program in the house, not of a phone
+struct ActionKey
+{
+  std::string id; //!< eight letters and digits
+  Key secret{};
+  std::string name;
+  std::vector<std::string> may; //!< the names of its actions
+};
+
 //! A clock that says a time before this one was not set yet: nothing ends by it, and nothing is noted
 inline constexpr int64_t CLOCK_IS_SET = 1767225600; // 2026-01-01
 
@@ -36,14 +46,19 @@ struct Phone
   Level level{Level::GUEST};
   int64_t since{0}; //!< when it was let in, in seconds since 1970; 0: not known
   int64_t used{0}; //!< when it was last used
+  int64_t saved{0}; //!< ... of that, what the file knows: it is not written each time
   std::string name;
 };
 
 PhoneId IdOf(const Key& pub);
 
+std::string Hex(View data);
+bool Unhex(std::string_view text, std::span<uint8_t> out);
+
 //! A name that a phone gives itself, as the TV can show it: one short line, with nothing that Kodi's labels or the
 //! writing from right to left would take for more than letters
-std::string CleanName(std::string_view name);
+constexpr size_t LETTERS = 24;
+std::string CleanName(std::string_view name, size_t most = LETTERS);
 
 /*!
  * \brief Whether what a phone is allowed has ended
@@ -80,12 +95,23 @@ public:
   //! \return it changed enough to be saved: once an hour, not at each order
   bool Used(const PhoneId& id, int64_t now);
 
+  static constexpr size_t MOST_KEYS = 8;
+  static constexpr size_t MOST_ACTIONS = 24;
+  const std::vector<ActionKey>& Keys() const { return m_keys; }
+  const ActionKey* FindKey(std::string_view id) const;
+  //! \return false: there are too many, or it is not one
+  bool AddKey(const ActionKey& key);
+  bool RemoveKey(std::string_view id);
+
 private:
   Phone* Get(const PhoneId& id);
+  //! That name, with a number after it if another phone has it already: two phones of the same make are told apart
+  std::string OwnName(const std::string& name, const PhoneId& id) const;
 
   bool m_hasKey{false};
   KeyPair m_own;
   std::vector<Phone> m_phones;
+  std::vector<ActionKey> m_keys;
 };
 
 } // namespace HADESWEB

@@ -8,6 +8,8 @@
 
 #include "Channel.h"
 
+#include "Actions.h"
+
 #include <algorithm>
 #include <utility>
 
@@ -18,7 +20,7 @@ namespace
 constexpr std::string_view PROLOGUE = "hades-web 1";
 
 // with the porter
-constexpr uint8_t CALL = 1, STREAM = 2, GONE = 3;
+constexpr uint8_t CALL = 1, STREAM = 2, GONE = 3, LINE = 4;
 constexpr uint8_t REPLY = 1, PART = 2, END = 3;
 // from a phone
 constexpr uint8_t HELLO = 1, CODE = 2, NUMBER = 3, NAME = 4, ORDER = 5, LISTEN = 6;
@@ -37,6 +39,9 @@ constexpr size_t MOST_MEETINGS = 4;
 constexpr int MOST_WAITING = 4;
 constexpr double HANDSHAKES_A_SECOND = 5.0;
 constexpr double HANDSHAKES_AT_ONCE = 20.0;
+// of a line of a key for home automation: how far its time may be from Kodi's, and how many are remembered meanwhile
+constexpr int64_t LINE_SECONDS = 60;
+constexpr size_t MOST_LINES = 512;
 
 template<typename T>
 void Put(Bytes& out, T value)
@@ -132,6 +137,8 @@ void CChannel::FromPorter(View packet, int64_t now)
     Call(exchange, box, now);
   else if (packet[0] == STREAM)
     Stream(exchange, box, now);
+  else if (packet[0] == LINE)
+    Act(exchange, box, now);
   else if (packet[0] == GONE)
   {
     for (const auto& session : m_sessions)
@@ -168,6 +175,7 @@ void CChannel::End()
   m_sessions.clear();
   m_waiting.clear();
   m_sections.clear();
+  m_lines.clear();
 }
 
 void CChannel::Call(uint32_t exchange, View box, int64_t now)
@@ -386,53 +394,152 @@ void CChannel::Ordered(uint32_t exchange, View box, int64_t now)
   if (session->stranger)
     return Compare(*session, exchange, *message, now);
 
-  const auto result = [&](Result r)
-  {
-    Answer(*session, exchange,
-           AsView("j{\"re\":" + std::to_string(n) + ",\"result\":\"" + ResultName(r) + "\"}"));
-  };
+  const auto result = [&](Result r) { AnswerWith(*session, exchange, n, r); };
   if (message->size() == 1 && (*message)[0] == LEAVE)
   {
     result(Result::DONE);
     return DropPhone(PhoneId(session->phone), "left");
   }
-  const auto order = ParseOrder(*message);
+  auto order = ParseOrder(*message);
   if (!order)
     return Refuse(exchange, Refusal::FORM);
   const Phone* phone = m_phones.Find(session->phone);
   if (!phone || !May(phone->level, order->op))
     return result(Result::LEVEL);
+  if (order->op == Op::MORE)
+    return session->rest.empty() ? result(Result::NOTHING) : AnswerWithRest(*session, exchange, n);
+  if (order->op == Op::UPLOAD)
+  {
+    // (one file at a time, from its beginning: the first piece leaves the one before)
+    const auto at = static_cast<size_t>(order->number);
+    if (at == 0)
+      session->upload.clear();
+    if (at != session->upload.size() || at + order->file.size() > MOST_UPLOAD)
+      return result(Result::NOT_THAT);
+    session->upload.insert(session->upload.end(), order->file.begin(), order->file.end());
+    return result(Result::DONE);
+  }
   if (session->waiting >= MOST_WAITING)
     return result(Result::BUSY);
+  if (FindRule(static_cast<uint8_t>(order->op))->takes)
+    order->file = std::exchange(session->upload, {});
+  order->level = phone->level;
+  order->from = phone->id;
+  order->by = phone->name;
   ++session->waiting;
   const uint64_t ticket = ++m_ticket;
   m_waiting[ticket] = {session->sid, exchange, n};
   m_host.Carry(ticket, phone->level, *order);
 }
 
-void CChannel::Done(uint64_t ticket, Result result, View image)
+void CChannel::AnswerWith(Session& session, uint32_t exchange, uint64_t n, Result result)
+{
+  Answer(session, exchange, AsView("j{\"re\":" + std::to_string(n) + ",\"result\":\"" + ResultName(result) + "\"}"));
+}
+
+//! The next piece of what this phone asked for
+void CChannel::AnswerWithRest(Session& session, uint32_t exchange, uint64_t n)
+{
+  const size_t size = std::min(session.rest.size() - session.restAt, MOST_PACKET - 64);
+  const bool more = session.restAt + size < session.rest.size();
+  Bytes plain{'d'};
+  Put(plain, n);
+  plain.push_back(more ? 1 : 0);
+  const auto from = session.rest.begin() + static_cast<std::ptrdiff_t>(session.restAt);
+  plain.insert(plain.end(), from, from + static_cast<std::ptrdiff_t>(size));
+  session.restAt += size;
+  if (!more)
+  {
+    session.rest = Bytes();
+    session.restAt = 0;
+  }
+  Answer(session, exchange, plain);
+}
+
+void CChannel::Done(uint64_t ticket, Result result, Bytes&& given, What what)
 {
   const auto waiting = m_waiting.find(ticket);
   if (waiting == m_waiting.end())
     return;
   const Waiting order = waiting->second;
   m_waiting.erase(waiting);
+  if (order.line)
+    return AnswerLine(order.exchange, result);
   Session* session = Find(order.sid);
   if (!session)
     return Refuse(order.exchange, Refusal::SESSION);
   --session->waiting;
-  if (result == Result::DONE && !image.empty() && image.size() <= MOST_PACKET - 64)
+  if (result == Result::DONE && what == What::DATA && given.size() <= MOST_DATA)
+  {
+    session->rest = std::move(given);
+    session->restAt = 0;
+    return AnswerWithRest(*session, order.exchange, order.n);
+  }
+  if (result == Result::DONE && !given.empty() && given.size() <= MOST_PACKET - 64)
   {
     Bytes plain{'i'};
     Put(plain, order.n);
-    plain.insert(plain.end(), image.begin(), image.end());
+    plain.insert(plain.end(), given.begin(), given.end());
     return Answer(*session, order.exchange, plain);
   }
-  Answer(*session, order.exchange,
-         AsView("j{\"re\":" + std::to_string(order.n) + ",\"result\":\"" + ResultName(result) + "\"}"));
+  AnswerWith(*session, order.exchange, order.n, result);
 }
 
 // ---------------------------------------------------------------------------------------------- what the phones are told
+
+// ---------------------------------------------------------------------------------------------- home automation
+
+void CChannel::AnswerLine(uint32_t exchange, Result result)
+{
+  Send(REPLY, exchange, AsView(std::string(ResultName(result)) + "\n"));
+}
+
+void CChannel::Act(uint32_t exchange, View box, int64_t now)
+{
+  const auto line = ParseLine({reinterpret_cast<const char*>(box.data()), box.size()});
+  const ActionKey* key = line ? m_phones.FindKey(line->key) : nullptr;
+  Key mac{}, theirs{};
+  // (one answer for all that is not of a key: it says nothing to who tries)
+  const auto no = [&] { return Send(REPLY, exchange, AsView("no\n")); };
+  if (!key || !Unhex(line->mac, theirs) || !CRYPTO::HmacSha256(key->secret, {AsView(line->of)}, mac) ||
+      !CRYPTO::Same(mac, theirs))
+    return no();
+  const int64_t time = m_host.Time();
+  if (time < CLOCK_IS_SET || line->time < time - LINE_SECONDS || line->time > time + LINE_SECONDS)
+    return Send(REPLY, exchange, AsView("clock\n"));
+  std::erase_if(m_lines, [now](const auto& one) { return one.second <= now; });
+  if (m_lines.contains(std::string(line->mac)))
+    return Send(REPLY, exchange, AsView("again\n"));
+  if (m_lines.size() >= MOST_LINES)
+    return AnswerLine(exchange, Result::BUSY);
+  m_lines[std::string(line->mac)] = now + 2 * LINE_SECONDS * 1000 + 1000;
+  const auto action = FindAction(line->action);
+  if (!action || std::ranges::find(key->may, line->action) == key->may.end())
+    return AnswerLine(exchange, Result::LEVEL);
+  Order order;
+  order.op = action->op;
+  order.number = action->number;
+  // (a moment was chosen, with what is in it, by who made the key)
+  order.level = action->op == Op::MOMENT ? Level::PICTURE : Level::REMOTE;
+  order.by = key->name;
+  const uint64_t ticket = ++m_ticket;
+  m_waiting[ticket] = {{}, exchange, 0, true};
+  m_host.Carry(ticket, order.level, order);
+}
+
+bool CChannel::AddKey(const ActionKey& key)
+{
+  if (!m_phones.AddKey(key))
+    return false;
+  m_host.PhonesChanged();
+  return true;
+}
+
+void CChannel::RemoveKey(const std::string& id)
+{
+  if (m_phones.RemoveKey(id))
+    m_host.PhonesChanged();
+}
 
 void CChannel::Stream(uint32_t exchange, View box, int64_t now)
 {

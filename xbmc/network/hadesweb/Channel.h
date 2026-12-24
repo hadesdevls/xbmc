@@ -42,7 +42,7 @@
  *   2 CODE    first message of Noise XXpsk0                      answer 18: sid, second message
  *   3 NUMBER  first message of Noise XX                          answer 18: sid, second message
  *   4 NAME    sid, third message, with the name of the phone     answer 21 (below): 'c' and a commitment (32)
- *   5 ORDER   sid, n (8), sealed                                 answer 21: n (8), sealed
+ *   5 ORDER   sid, n (8), sealed                                 answer 21: n (8), sealed (below)
  *   6 LISTEN  sid, n (8), sealed, empty (a STREAM)               parts: length (4), n (8), sealed
  *   any of them, where it is not taken: 31 and why (Refusal), which nobody signs: the phone only tells it
  *
@@ -50,6 +50,12 @@
  * its additional data. The n of a phone only goes up; those of Kodi start at 0 in LISTEN and at 2^56 in the answers, one
  * by one. What a phone seals is its length (2) and itself, filled up with zeros to a multiple of 64: a key and a letter
  * look the same from outside.
+ *
+ * What Kodi seals for an order is 'j' and what came of it, in JSON; or 'i', the n of the order (8) and a picture; or
+ * 'd', the n of the order (8), whether there is more (1) and data. What does not go in one packet is asked for with
+ * MORE. A file of the phone comes before the order that takes it, in pieces (UPLOAD).
+ *
+ * Besides, a line of who has a key for home automation (Actions.h), and a line back: "done", or why not.
  */
 namespace HADESWEB
 {
@@ -133,11 +139,19 @@ public:
   void Flush(int64_t now);
   bool Listened() const;
 
-  void Done(uint64_t ticket, Result result, View image = {});
+  enum class What
+  {
+    PICTURE,
+    DATA, //!< of any size up to MOST_DATA
+  };
+  static constexpr size_t MOST_DATA = 4 * 1024 * 1024;
+  void Done(uint64_t ticket, Result result, Bytes&& given = {}, What what = What::PICTURE);
 
   void Remove(const PhoneId& id);
   void SetLevel(const PhoneId& id, Level level);
   void SetName(const PhoneId& id, std::string_view name);
+  bool AddKey(const ActionKey& key);
+  void RemoveKey(const std::string& id);
 
 private:
   static constexpr uint32_t NO_EXCHANGE = 0;
@@ -156,6 +170,9 @@ private:
     int waiting{0}; //!< orders that are being carried out
     std::map<std::string, uint64_t, std::less<>> told; //!< the revision of each section
     std::string me;
+    Bytes rest; //!< of an answer that did not go in one packet, from restAt on
+    size_t restAt{0};
+    Bytes upload; //!< a file that came in pieces, for the order that takes it
     // of a phone that asks to be let in
     bool stranger{false};
     Key ownNonce{};
@@ -188,6 +205,7 @@ private:
     SessionId sid{};
     uint32_t exchange{0};
     uint64_t n{0};
+    bool line{false}; //!< of a key for home automation, that has no session
   };
 
   void Call(uint32_t exchange, View box, int64_t now);
@@ -197,11 +215,15 @@ private:
   void Name(uint32_t exchange, View box, int64_t now);
   void Ordered(uint32_t exchange, View box, int64_t now);
   void Compare(Session& session, uint32_t exchange, View message, int64_t now);
+  void Act(uint32_t exchange, View line, int64_t now);
+  void AnswerLine(uint32_t exchange, Result result);
 
   void Send(uint8_t kind, uint32_t exchange, View data);
   void Refuse(uint32_t exchange, Refusal why);
   bool Seal(Session& session, uint8_t type, uint8_t way, View plain, Bytes& box);
   void Answer(Session& session, uint32_t exchange, View plain);
+  void AnswerWith(Session& session, uint32_t exchange, uint64_t n, Result result);
+  void AnswerWithRest(Session& session, uint32_t exchange, uint64_t n);
   void Say(Session& session, std::string json, int64_t now);
   void Update(Session& session, int64_t now);
   Session* Opened(View box, uint8_t type, Bytes& plain, int64_t now);
@@ -219,6 +241,7 @@ private:
   std::optional<Window> m_window;
   std::map<std::string, Section, std::less<>> m_sections;
   std::map<uint64_t, Waiting> m_waiting;
+  std::map<std::string, int64_t> m_lines; //!< the last ones, by their mac: until when they could come again
   uint64_t m_revision{0};
   uint64_t m_ticket{0};
   uint64_t m_serial{0};

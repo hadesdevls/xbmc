@@ -18,7 +18,8 @@
 #include <string_view>
 
 //! Hades: what a phone may ask of Kodi, and which phone may ask it. This list is all there is: an order is one byte
-//! of it with a number or a text, never a path, an address or the name of a function.
+//! of it with a number, a text, or one of the names that Kodi itself told; never a path, an address or the name of a
+//! function. What a name may be, for the settings, is a list of its own (SettingsList.h).
 namespace HADESWEB
 {
 
@@ -65,6 +66,92 @@ enum class Op : uint8_t
   TYPED = 48, //!< what the text that the TV asks for is so far
   TEXT_DONE = 49, //!< ... and it is whole
   COVER = 64, //!< the picture of what plays
+  MORE = 65, //!< the rest of an answer that was too long for one packet (CChannel keeps it)
+  UPLOAD = 66, //!< a piece of a file, for the order that takes it (CChannel keeps it)
+
+  // the settings of the picture, the sound and the subtitles (SettingsList.h)
+  SETTINGS = 80, //!< those of a category, with their texts and values
+  SETTING_TO = 81, //!< id, value
+  SETTING_NORMAL = 82, //!< as it comes: one
+  SETTINGS_NORMAL = 83, //!< ... all those of a category
+  SETTING_KEEP = 84, //!< what the TV asks after one that can leave the screen black: 1 it looks well, 0 it does not
+  CHANGE_STEP = 85, //!< -1 undoes what was changed last from here, 1 does it again
+  SETTINGS_FIND = 86, //!< all of them, in a few words each, to look for one
+  PICTURE_SAFE = 87, //!< the screen went black: all that may do that, as it comes
+
+  // the film
+  AUDIO_TRACK = 96,
+  SUBTITLE_TRACK = 97, //!< -1: none
+  AUDIO_DELAY = 98, //!< ms
+  SUBTITLE_DELAY = 99, //!< ms
+  SUBTITLE_SEARCH = 100, //!< with the add-ons that are for it
+  SUBTITLE_TAKE = 101, //!< one of those found
+  SUBTITLE_ADD = 102, //!< a file of the phone: its kind, its name; it takes what was uploaded
+  SLEEP = 103, //!< in minutes; 0 not any longer; -1 when the chapter ends; -2 when the film ends
+  REST = 104, //!< 1 suspend, 2 power off
+  RESTART = 105, //!< 1 the same, 2 Windows
+
+  // what there is to watch, by the numbers that Kodi gives to what it told
+  ROWS = 112,
+  ART = 113,
+  CARD = 114,
+  PLAY = 115, //!< from where it was left
+  PLAY_ANEW = 116,
+  NEXT = 117, //!< after what plays; of a guest, only a proposal
+  QUEUE_OUT = 118,
+  QUEUE_PLAY = 119,
+  PROPOSAL = 120, //!< the proposal n: yes with n, no with -n
+  FIND = 121,
+  FIND_THERE = 122, //!< in the add-ons, on the TV
+  CARD_ART = 123, //!< the wide picture of one
+
+  // the picture
+  METERS = 128, //!< what the analyser measured: which graphs, in the last four bits, and the one that the page has
+  LOOK = 129, //!< the picture itself, small: the last bit, without what is being tried; and the one that it has
+  TRY = 130, //!< a value of the picture, only for this film and until it is saved: id, value
+  TRY_SAVE = 131, //!< where to, and the name of a new profile
+  TRY_DROP = 132,
+  TRY_SIDE = 133, //!< two tries beside each other: 0, 1
+  PROFILE = 134, //!< for this film: which one; -1 by the rules, -2 none
+  ORIGINAL = 135, //!< while it is held: 1, again every few seconds; 0
+  PATTERN = 136, //!< a test picture; 0 none
+  PROFILES = 137, //!< the profiles, their rules and what they can set
+  PROFILES_OUT = 138, //!< ... as a file
+  PROFILES_IN = 139, //!< a file of them: it takes what was uploaded
+  RULE_MOVE = 140, //!< the profile n one place up; -n down
+  RULE_OUT = 141,
+  SIGNAL = 142, //!< what the screen says, what Hades sends and how the link is
+  PAST = 143, //!< the light of the film so far
+  PROFILE_PUT = 150, //!< a profile whole: which one, or "0" for a new one, and what it is
+
+  // the sound
+  EQUALIZER = 144,
+  EQUALIZER_ON = 145,
+  EQUALIZER_IN = 146, //!< a file of filters: it takes what was uploaded
+  EQUALIZER_UNDO = 147,
+  SPEAKER = 148, //!< a voice in that speaker
+  EQUALIZER_OWN = 149, //!< "own": one for this output alone, or "general"; and the output that the page showed
+
+  // the PC
+  PC = 160,
+  LOG = 161, //!< 0 what went wrong, 1 all
+  REPORT = 162, //!< made, without what is private
+  REPORT_PART = 163,
+  PHONES = 164,
+  PHONE_LEVEL = 165,
+  PHONE_OUT = 166,
+  UPDATE = 167, //!< 0 looks for one, 1 installs it: with a yes at the TV
+
+  // several values at once
+  MOMENTS = 176,
+  MOMENT = 177,
+  MOMENT_SAVE = 178, //!< its name; it takes what was uploaded
+  MOMENT_OUT = 179,
+
+  // the keys for home automation (Actions.h)
+  KEYS = 184,
+  KEY_ADD = 185, //!< its name and what it may do: with a yes at the TV
+  KEY_OUT = 186,
 };
 
 enum class Arg : uint8_t
@@ -72,6 +159,8 @@ enum class Arg : uint8_t
   NONE,
   NUMBER, //!< 4 bytes, little endian, signed
   WORDS, //!< UTF-8 to the end of the message
+  NAMED, //!< the length of a name (1), the name, and UTF-8 to the end of the message
+  PIECE, //!< where in the file it goes (4 bytes, little endian), and bytes to the end of the message
 };
 
 //! What has to be in front on the TV
@@ -91,10 +180,15 @@ struct Rule
   Needs needs;
   int32_t least{0};
   int32_t most{0};
+  bool takes{false}; //!< what was uploaded before goes with it
 };
 
 inline constexpr size_t MOST_TEXT = 2048;
+inline constexpr size_t MOST_NAME_OF = 80; //!< bytes of a name (Arg::NAMED)
+inline constexpr size_t MOST_PIECE = 32 * 1024;
+inline constexpr size_t MOST_UPLOAD = 2 * 1024 * 1024;
 inline constexpr int32_t DAY = 24 * 60 * 60;
+inline constexpr int32_t MOST_DELAY = 60 * 1000; //!< ms, of the sound and of the subtitles
 
 inline constexpr std::array RULES{
     Rule{Op::UP, Level::REMOTE, Arg::NONE, Needs::PLACE},
@@ -117,6 +211,84 @@ inline constexpr std::array RULES{
     Rule{Op::TYPED, Level::REMOTE, Arg::WORDS, Needs::KEYBOARD},
     Rule{Op::TEXT_DONE, Level::REMOTE, Arg::WORDS, Needs::KEYBOARD},
     Rule{Op::COVER, Level::GUEST, Arg::NONE, Needs::NOTHING},
+    Rule{Op::MORE, Level::GUEST, Arg::NONE, Needs::NOTHING},
+    Rule{Op::UPLOAD, Level::PICTURE, Arg::PIECE, Needs::NOTHING},
+
+    Rule{Op::SETTINGS, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
+    Rule{Op::SETTING_TO, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
+    Rule{Op::SETTING_NORMAL, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
+    Rule{Op::SETTINGS_NORMAL, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
+    Rule{Op::SETTING_KEEP, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 0, 1},
+    Rule{Op::CHANGE_STEP, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, -1, 1},
+    Rule{Op::SETTINGS_FIND, Level::PICTURE, Arg::NONE, Needs::NOTHING},
+    Rule{Op::PICTURE_SAFE, Level::PICTURE, Arg::NONE, Needs::NOTHING},
+
+    Rule{Op::AUDIO_TRACK, Level::REMOTE, Arg::NUMBER, Needs::NOTHING, 0, 255},
+    Rule{Op::SUBTITLE_TRACK, Level::REMOTE, Arg::NUMBER, Needs::NOTHING, -1, 255},
+    Rule{Op::AUDIO_DELAY, Level::REMOTE, Arg::NUMBER, Needs::NOTHING, -MOST_DELAY, MOST_DELAY},
+    Rule{Op::SUBTITLE_DELAY, Level::REMOTE, Arg::NUMBER, Needs::NOTHING, -MOST_DELAY, MOST_DELAY},
+    Rule{Op::SUBTITLE_SEARCH, Level::REMOTE, Arg::NONE, Needs::NOTHING},
+    Rule{Op::SUBTITLE_TAKE, Level::REMOTE, Arg::NUMBER, Needs::NOTHING, 0, 199},
+    Rule{Op::SUBTITLE_ADD, Level::PICTURE, Arg::NAMED, Needs::NOTHING, 0, 0, true},
+    Rule{Op::SLEEP, Level::REMOTE, Arg::NUMBER, Needs::NOTHING, -2, 600},
+    Rule{Op::REST, Level::REMOTE, Arg::NUMBER, Needs::NOTHING, 1, 2},
+    Rule{Op::RESTART, Level::ADMINISTER, Arg::NUMBER, Needs::NOTHING, 1, 2},
+
+    Rule{Op::ROWS, Level::GUEST, Arg::NONE, Needs::NOTHING},
+    Rule{Op::ART, Level::GUEST, Arg::NUMBER, Needs::NOTHING, 1, INT32_MAX},
+    Rule{Op::CARD, Level::GUEST, Arg::NUMBER, Needs::NOTHING, 1, INT32_MAX},
+    Rule{Op::PLAY, Level::REMOTE, Arg::NUMBER, Needs::NOTHING, 1, INT32_MAX},
+    Rule{Op::PLAY_ANEW, Level::REMOTE, Arg::NUMBER, Needs::NOTHING, 1, INT32_MAX},
+    Rule{Op::NEXT, Level::GUEST, Arg::NUMBER, Needs::NOTHING, 1, INT32_MAX},
+    Rule{Op::QUEUE_OUT, Level::REMOTE, Arg::NUMBER, Needs::NOTHING, 1, INT32_MAX},
+    Rule{Op::QUEUE_PLAY, Level::REMOTE, Arg::NUMBER, Needs::NOTHING, 1, INT32_MAX},
+    Rule{Op::PROPOSAL, Level::REMOTE, Arg::NUMBER, Needs::NOTHING, -INT32_MAX, INT32_MAX},
+    Rule{Op::FIND, Level::GUEST, Arg::WORDS, Needs::NOTHING},
+    Rule{Op::FIND_THERE, Level::REMOTE, Arg::WORDS, Needs::PLACE},
+    Rule{Op::CARD_ART, Level::GUEST, Arg::NUMBER, Needs::NOTHING, 1, INT32_MAX},
+
+    Rule{Op::METERS, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 0, INT32_MAX},
+    Rule{Op::LOOK, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 0, INT32_MAX},
+    Rule{Op::TRY, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
+    Rule{Op::TRY_SAVE, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
+    Rule{Op::TRY_DROP, Level::PICTURE, Arg::NONE, Needs::NOTHING},
+    Rule{Op::TRY_SIDE, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 0, 1},
+    Rule{Op::PROFILE, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, -2, 15},
+    Rule{Op::ORIGINAL, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 0, 1},
+    Rule{Op::PATTERN, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 0, 4},
+    Rule{Op::PROFILES, Level::PICTURE, Arg::NONE, Needs::NOTHING},
+    Rule{Op::PROFILES_OUT, Level::PICTURE, Arg::NONE, Needs::NOTHING},
+    Rule{Op::PROFILES_IN, Level::PICTURE, Arg::NONE, Needs::NOTHING, 0, 0, true},
+    Rule{Op::RULE_MOVE, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, -16, 16},
+    Rule{Op::RULE_OUT, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 1, 16},
+    Rule{Op::SIGNAL, Level::PICTURE, Arg::NONE, Needs::NOTHING},
+    Rule{Op::PAST, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 0, INT32_MAX},
+    Rule{Op::PROFILE_PUT, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
+
+    Rule{Op::EQUALIZER, Level::PICTURE, Arg::NONE, Needs::NOTHING},
+    Rule{Op::EQUALIZER_ON, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 0, 1},
+    Rule{Op::EQUALIZER_IN, Level::PICTURE, Arg::NAMED, Needs::NOTHING, 0, 0, true},
+    Rule{Op::EQUALIZER_UNDO, Level::PICTURE, Arg::NONE, Needs::NOTHING},
+    Rule{Op::EQUALIZER_OWN, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
+    Rule{Op::SPEAKER, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 0, 15},
+
+    Rule{Op::PC, Level::ADMINISTER, Arg::NONE, Needs::NOTHING},
+    Rule{Op::LOG, Level::ADMINISTER, Arg::NUMBER, Needs::NOTHING, 0, 1},
+    Rule{Op::REPORT, Level::ADMINISTER, Arg::NONE, Needs::NOTHING},
+    Rule{Op::REPORT_PART, Level::ADMINISTER, Arg::NUMBER, Needs::NOTHING, 0, 4096},
+    Rule{Op::PHONES, Level::ADMINISTER, Arg::NONE, Needs::NOTHING},
+    Rule{Op::PHONE_LEVEL, Level::ADMINISTER, Arg::NAMED, Needs::NOTHING},
+    Rule{Op::PHONE_OUT, Level::ADMINISTER, Arg::NAMED, Needs::NOTHING},
+    Rule{Op::UPDATE, Level::ADMINISTER, Arg::NUMBER, Needs::NOTHING, 0, 1},
+
+    Rule{Op::MOMENTS, Level::PICTURE, Arg::NONE, Needs::NOTHING},
+    Rule{Op::MOMENT, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 1, INT32_MAX},
+    Rule{Op::MOMENT_SAVE, Level::PICTURE, Arg::NAMED, Needs::NOTHING, 0, 0, true},
+    Rule{Op::MOMENT_OUT, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 1, INT32_MAX},
+
+    Rule{Op::KEYS, Level::ADMINISTER, Arg::NONE, Needs::NOTHING},
+    Rule{Op::KEY_ADD, Level::ADMINISTER, Arg::WORDS, Needs::NOTHING},
+    Rule{Op::KEY_OUT, Level::ADMINISTER, Arg::NAMED, Needs::NOTHING},
 };
 
 inline const Rule* FindRule(uint8_t op)
@@ -157,7 +329,34 @@ struct Order
   Op op{Op::UP};
   int32_t number{0};
   std::string text;
+  std::string name; //!< Arg::NAMED
+  Bytes file; //!< a piece (Arg::PIECE), or what was uploaded, where the order takes it (Rule::takes)
+  // whose it is, that CChannel fills in
+  Level level{Level::GUEST};
+  std::array<uint8_t, 16> from{};
+  std::string by; //!< the name of the phone
 };
+
+//! The names that Kodi gives to its settings and what else a phone may name: nothing else is one
+inline bool IsName(std::string_view name)
+{
+  return !name.empty() && name.size() <= MOST_NAME_OF &&
+         std::ranges::all_of(name, [](char c)
+                             { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.' || c == '-' || c == '_'; });
+}
+
+//! One line of text that a phone wrote: UTF-8, and nothing that a keyboard does not type
+inline bool IsLine(std::string_view text)
+{
+  return text.size() <= MOST_TEXT && IsUtf8(text) &&
+         std::ranges::none_of(text, [](char c) { return static_cast<uint8_t>(c) < 0x20 || c == 0x7F; });
+}
+
+inline int32_t Number(View four)
+{
+  return static_cast<int32_t>(static_cast<uint32_t>(four[0]) | static_cast<uint32_t>(four[1]) << 8 |
+                              static_cast<uint32_t>(four[2]) << 16 | static_cast<uint32_t>(four[3]) << 24);
+}
 
 //! The order in an opened message; none: it has not exactly the form of one of RULES
 inline std::optional<Order> ParseOrder(View message)
@@ -165,7 +364,7 @@ inline std::optional<Order> ParseOrder(View message)
   const Rule* rule = message.empty() ? nullptr : FindRule(message[0]);
   if (!rule)
     return std::nullopt;
-  const View rest = message.subspan(1);
+  View rest = message.subspan(1);
   Order order;
   order.op = rule->op;
   switch (rule->arg)
@@ -177,22 +376,44 @@ inline std::optional<Order> ParseOrder(View message)
     case Arg::NUMBER:
       if (rest.size() != 4)
         return std::nullopt;
-      order.number = static_cast<int32_t>(static_cast<uint32_t>(rest[0]) | static_cast<uint32_t>(rest[1]) << 8 |
-                                          static_cast<uint32_t>(rest[2]) << 16 | static_cast<uint32_t>(rest[3]) << 24);
+      order.number = Number(rest);
       if (order.number < rule->least || order.number > rule->most)
         return std::nullopt;
       break;
+    case Arg::NAMED:
+      if (rest.empty() || rest.size() < 1u + rest[0])
+        return std::nullopt;
+      order.name.assign(rest.begin() + 1, rest.begin() + 1 + rest[0]);
+      if (!IsName(order.name))
+        return std::nullopt;
+      rest = rest.subspan(1u + rest[0]);
+      [[fallthrough]];
     case Arg::WORDS:
-      if (rest.size() > MOST_TEXT)
-        return std::nullopt;
       order.text.assign(rest.begin(), rest.end());
-      // (one line of it: nothing that a keyboard does not type)
-      if (!IsUtf8(order.text) ||
-          std::ranges::any_of(order.text, [](char c) { return static_cast<uint8_t>(c) < 0x20 || c == 0x7F; }))
+      if (!IsLine(order.text))
         return std::nullopt;
+      break;
+    case Arg::PIECE:
+      if (rest.size() <= 4 || rest.size() > 4 + MOST_PIECE)
+        return std::nullopt;
+      order.number = Number(rest);
+      if (order.number < 0 || order.number >= static_cast<int32_t>(MOST_UPLOAD))
+        return std::nullopt;
+      order.file.assign(rest.begin() + 4, rest.end());
       break;
   }
   return order;
+}
+
+//! What only asks how things are: a page that is left open does not keep the TV awake
+inline bool OnlyLooks(Op op)
+{
+  constexpr std::array LOOKS{Op::COVER,  Op::MORE,   Op::SETTINGS,     Op::SETTINGS_FIND, Op::ROWS, Op::ART,
+                             Op::CARD,   Op::FIND,   Op::CARD_ART,     Op::METERS,        Op::LOOK, Op::PROFILES,
+                             Op::SIGNAL, Op::PAST,   Op::PROFILES_OUT, Op::EQUALIZER,     Op::PC,   Op::LOG,
+                             Op::REPORT, Op::PHONES, Op::REPORT_PART,  Op::MOMENTS,
+                             Op::KEYS};
+  return std::ranges::find(LOOKS, op) != LOOKS.end();
 }
 
 inline bool May(Level level, Op op)
@@ -210,6 +431,7 @@ enum class Result : uint8_t
   QUESTION, //!< the TV asks something that only who is at it may answer
   NOTHING, //!< there is nothing to do it to: nothing plays, no text is asked for
   BUSY, //!< too many at once
+  NOT_THAT, //!< it is not one of what may be named, or not a value that it takes
 };
 
 inline const char* ResultName(Result result)
@@ -226,6 +448,8 @@ inline const char* ResultName(Result result)
       return "question";
     case Result::NOTHING:
       return "nothing";
+    case Result::NOT_THAT:
+      return "not";
     case Result::BUSY:
       break;
   }
