@@ -9,6 +9,7 @@ set(SOURCES TestAEBackCentre.cpp
             TestAudioPresentationAC3.cpp
             TestGpuClockHold.cpp
             TestPassthroughPause.cpp
+            TestPcmPause.cpp
             TestTrueHDTimes.cpp)
 
 core_add_test_library(audioengine_utils_test)

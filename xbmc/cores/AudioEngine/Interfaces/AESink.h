@@ -79,6 +79,20 @@ public:
    */
   virtual void Flush() {}
 
+  /*!
+   * @brief Hades: whether TakeBack() can take back what the sink was given and has not played
+   * (a pause of PCM that keeps its sound, PcmPause.h). Called by the sink thread.
+   */
+  virtual bool CanTakeBack() { return false; }
+
+  /*!
+   * @brief Hades: takes back the newest frames that the sink was given and has not played: they do
+   * not play, and the device goes on with what it holds before them. Called by the sink thread.
+   * @param frames at most this many
+   * @return the frames taken back, the newest ones (0: none)
+   */
+  virtual unsigned int TakeBack(unsigned int frames) { return 0; }
+
   /*
     Indicates if sink can handle volume control.
   */
