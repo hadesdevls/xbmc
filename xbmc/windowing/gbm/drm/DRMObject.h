@@ -59,6 +59,9 @@ public:
   //! read at start or committed by Kodi since): for a property that the driver sets itself.
   //! The value that is kept is left as it is.
   std::optional<uint64_t> ReadPropertyValue(std::string_view name) const;
+  //! Hades: the bytes of a blob property as the kernel has it now (a read-only blob that the driver
+  //! sets itself); empty where there is none
+  std::vector<uint8_t> ReadPropertyBlob(std::string_view name) const;
   //! Hades: the names of the bits of a value of a bitmask property, as the driver names them,
   //! in the order of the bits; bits without a name are left out
   std::vector<std::string> GetPropertyBitmaskNames(std::string_view name, uint64_t value) const;

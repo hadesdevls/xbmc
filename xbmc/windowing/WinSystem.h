@@ -188,6 +188,9 @@ public:
   //! \brief Hades: the output is a DisplayPort connector that can carry Dolby Vision through the
   //! converter of its board (DVBRIDGE_DV_CONVERTER): the setting for it is shown.
   virtual bool SupportsDVConverterChoice() const { return false; }
+  //! \brief Hades: the test of Dolby Vision through the converter behind the output (a setting
+  //! action, on the thread of the GUI): nothing where the window system has no such output.
+  virtual void TestDVConverter() {}
   //! \brief Hades: the connector of the output names, in HADES_BOOT_OPTION, the kernel option
   //! of the boot menus that the setting \p setting changes (windowing/gbm/drm/BootOption.h): the
   //! setting is shown.

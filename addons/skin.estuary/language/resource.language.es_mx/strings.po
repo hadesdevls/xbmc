@@ -3734,6 +3734,84 @@ msgctxt "#52904"
 msgid "Off"
 msgstr "Desactivado"
 
+#: system/settings/settings.xml
+#. Setting label: the test of Dolby Vision through a display converter, and the heading of its dialogs (core #60700)
+msgctxt "#57700"
+msgid "Test Dolby Vision through this converter"
+msgstr "Probar Dolby Vision a través de este conversor"
+
+#: system/settings/settings.xml
+#. Setting help: the test of Dolby Vision through a display converter (core #60701)
+msgctxt "#57701"
+msgid "Plays a Dolby Vision test pattern through the DisplayPort to HDMI converter behind this output, and asks whether it shows. Only a Yes counts: Dolby Vision is then used through this converter with this display while \"Dolby Vision through a display converter\" is on Automatic. If the screen stays black or the colours are wrong, do nothing: after 15 seconds everything goes back by itself. The answer is kept for this converter and this display: another firmware of the converter, or another display, is tested again."
+msgstr "Reproduce un patrón de prueba de Dolby Vision a través del conversor de DisplayPort a HDMI que hay detrás de esta salida y pregunta si se ve. Solo cuenta un Sí: entonces se usa Dolby Vision a través de este conversor con esta pantalla mientras «Dolby Vision a través de un conversor de pantalla» esté en Automático. Si la pantalla se queda en negro o los colores no están bien, no hagas nada: a los 15 segundos todo vuelve solo. La respuesta se guarda para este conversor y esta pantalla: con otro firmware del conversor, o con otra pantalla, se prueba de nuevo."
+
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+#. The test of a display converter, what it does ({0}: who the converter is) (core #60702)
+msgctxt "#57702"
+msgid "A Dolby Vision test pattern will play through this converter:[CR]{0}[CR][CR]If you see the pattern with its colours right, choose Yes when asked. If the screen stays black or the colours are wrong, do nothing: after 15 seconds everything goes back by itself."
+msgstr "Se va a reproducir un patrón de prueba de Dolby Vision a través de este conversor:[CR]{0}[CR][CR]Si ves el patrón con los colores bien, elige Sí cuando se te pregunte. Si la pantalla se queda en negro o los colores no están bien, no hagas nada: a los 15 segundos todo vuelve solo."
+
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+#. The test of a display converter, the button that starts it (core #60703)
+msgctxt "#57703"
+msgid "Start"
+msgstr "Empezar"
+
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+#. The test of a display converter, while it waits for Dolby Vision (core #60704)
+msgctxt "#57704"
+msgid "Waiting for Dolby Vision through the converter. If the screen goes black, wait: the picture comes back by itself."
+msgstr "Esperando Dolby Vision a través del conversor. Si la pantalla se queda en negro, espera: la imagen vuelve sola."
+
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+#. The test of a display converter, the question (it goes away by itself after 15 seconds) (core #60705)
+msgctxt "#57705"
+msgid "Do you see the test pattern, with its colours right?[CR]Yes keeps Dolby Vision on for this converter with this display. Without an answer, everything goes back in 15 seconds."
+msgstr "¿Ves el patrón de prueba con los colores bien?[CR]Sí mantiene Dolby Vision con este conversor y esta pantalla. Sin respuesta, todo vuelve a los 15 segundos."
+
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+#. The test of a display converter, confirmed (core #60706)
+msgctxt "#57706"
+msgid "Dolby Vision works through this converter: it is used with this display"
+msgstr "Dolby Vision funciona a través de este conversor: se usa con esta pantalla"
+
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+#. The test of a display converter, not confirmed (core #60707)
+msgctxt "#57707"
+msgid "Dolby Vision is not used through this converter with this display"
+msgstr "Dolby Vision no se usa a través de este conversor con esta pantalla"
+
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+#. The test of a display converter, no converter behind the output (core #60708)
+msgctxt "#57708"
+msgid "No DisplayPort to HDMI converter that the driver takes is behind this output now."
+msgstr "Ahora no hay detrás de esta salida ningún conversor de DisplayPort a HDMI que el controlador admita."
+
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+#. The test of a display converter, no EDID (core #60709)
+msgctxt "#57709"
+msgid "The EDID of the display could not be read, so nothing would say which display the test was for. Turn the display on and try again."
+msgstr "No se pudo leer el EDID de la pantalla, así que nada diría para qué pantalla fue la prueba. Enciende la pantalla y vuelve a intentarlo."
+
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+#. The test of a display converter, no Dolby Vision Standard in the EDID (core #60710)
+msgctxt "#57710"
+msgid "The display does not declare Dolby Vision Standard, as its EDID reaches the graphics through this converter."
+msgstr "La pantalla no declara Dolby Vision Standard, tal como su EDID llega a la gráfica a través de este conversor."
+
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+#. The test of a display converter, a video plays (core #60711)
+msgctxt "#57711"
+msgid "A video is playing. Stop it and try again."
+msgstr "Se está reproduciendo un video. Detenlo y vuelve a intentarlo."
+
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+#. The test of a display converter, no Dolby Vision went out ({0}: the reason code of the player information) (core #60712)
+msgctxt "#57712"
+msgid "Dolby Vision did not go out through this converter (the reason that the player information gives: {0}). Nothing was kept; the log says more."
+msgstr "Dolby Vision no salió a través de este conversor (el motivo que da la información del reproductor: {0}). No se guardó nada; el registro dice más."
+
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information (converteroff)
 msgctxt "#52905"

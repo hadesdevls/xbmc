@@ -221,6 +221,21 @@ std::optional<uint64_t> CDRMObject::ReadPropertyValue(std::string_view name) con
   return {};
 }
 
+std::vector<uint8_t> CDRMObject::ReadPropertyBlob(std::string_view name) const
+{
+  const std::optional<uint64_t> blobId = ReadPropertyValue(name);
+  if (!blobId || *blobId == 0 || *blobId > UINT32_MAX)
+    return {};
+  std::vector<uint8_t> bytes;
+  if (drmModePropertyBlobPtr blob = drmModeGetPropertyBlob(m_fd, static_cast<uint32_t>(*blobId)))
+  {
+    const auto* data = static_cast<const uint8_t*>(blob->data);
+    bytes.assign(data, data + blob->length);
+    drmModeFreePropertyBlob(blob);
+  }
+  return bytes;
+}
+
 bool CDRMObject::RefreshPropertyValues()
 {
   if (!m_id || !m_props)

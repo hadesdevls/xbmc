@@ -796,7 +796,8 @@ void CSettings::InitializeISettingCallbacks()
        CSettings::SETTING_VIDEOSCREEN_3DLUT, CSettings::SETTING_VIDEOSCREEN_DISPLAYPROFILE,
        CSettings::SETTING_VIDEOSCREEN_BLANKDISPLAYS, CSettings::SETTING_VIDEOSCREEN_WHITELIST,
        CSettings::SETTING_VIDEOSCREEN_10BITSURFACES, CSettings::SETTING_VIDEOSCREEN_HADESRESET,
-       CSettings::SETTING_VIDEOSCREEN_HADESPATTERNS});
+       CSettings::SETTING_VIDEOSCREEN_HADESPATTERNS,
+       CSettings::SETTING_VIDEOSCREEN_HADESDVCONVERTERTEST});
   // Hades: the picture profiles: their text is read before it is kept, and their editor opens
   // (settings/HadesProfilesKodi.h)
   GetSettingsManager()->RegisterCallback(
