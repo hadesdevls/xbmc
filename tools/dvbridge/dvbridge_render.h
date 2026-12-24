@@ -462,6 +462,18 @@ void dvbridge_render_set_window(struct dvbridge_renderer *renderer, pl_tex windo
 #define DVBRIDGE_RENDER_DRAWN 1
 void dvbridge_render_set_drawn(struct dvbridge_renderer *renderer, unsigned gui, int width,
                                int height);
+/* Hades: Kodi's GUI read in place by the packer of the source transport (dvbridge_source_gui_in_place()),
+ * for the next frame that is composed with a GUI of dvbridge_render_set_drawn(), as that call: peak, the
+ * GUI white of Kodi's composite in units of 10000 cd/m2 (0: not asked). It takes that frame out of the
+ * GUI cache. dvbridge_render_gui_in_place(): the prepared frame takes it, and the caller does not
+ * composite its GUI over the picture of dvbridge_render_texture() (dvbridge_render_complete() draws the
+ * picture whole and gives the composite back: false after that); its level 5 block is then made with
+ * every edge that has bars (DVBRIDGE_COVER_MEASURE cannot measure it). can: the packer has the program,
+ * and no frame packed so failed. */
+#define DVBRIDGE_RENDER_GUI_IN_PLACE 1
+void dvbridge_render_set_gui_in_place(struct dvbridge_renderer *renderer, float peak);
+bool dvbridge_render_gui_in_place(const struct dvbridge_renderer *renderer);
+bool dvbridge_render_can_gui_in_place(const struct dvbridge_renderer *renderer);
 /* Hades: the GUI cache of the source transport (dvbridge_source_gui_cache(): the bytes of the
  * tiles where the GUI is opaque and did not change are copied from the frame before that packed
  * them, not converted again; the same bytes). Off until asked for; it takes the frames whose

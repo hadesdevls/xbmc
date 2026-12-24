@@ -1200,13 +1200,17 @@ bool CWinSystemGbmGLESContext::SetGuiCompositing(int colorTransfer)
     if (!m_compositeShader)
     {
       std::string defines;
+      m_compositeLimited = false;
       m_compositeShaderLimited = UseLimitedColor();
       if (m_compositeShaderLimited
 #ifdef HAVE_DVBRIDGE
           && !m_dvState.Captured()
 #endif
           )
+      {
         defines += "#define KODI_LIMITED_RANGE 1\n";
+        m_compositeLimited = true;
+      }
       m_compositeShader = std::make_unique<CGuiCompositeShaderGLES>(defines);
       ++m_compositeRevision;
       if (!m_compositeShader->CompileAndLink())
@@ -1435,6 +1439,24 @@ void CWinSystemGbmGLESContext::CompositeGui()
       // a persistent failure ends in the ordinary output instead of a frozen picture.
       m_dvFrame = false;
       DVBridgeFrameShown(false, m_dvFramePts);
+      return;
+    }
+    // Hades: the packer composites the GUI itself, from this texture (RenderDVBridge(),
+    // SetDrawnOver()): nothing is drawn into the picture, and the frame has something drawn over it
+    if (m_dvBridge->GuiInPlace())
+    {
+      m_dvDrawnOver = true;
+      m_dvStats.guiInPlace++;
+      if (!m_dvGuiInPlaceSaid)
+      {
+        m_dvGuiInPlaceSaid = true;
+        CLog::Log(LOGINFO,
+                  "DVBridge: the GUI over the picture is composited by the packer of the transport, "
+                  "from the GUI texture, with the arithmetic of the GUI composite: not into the "
+                  "3840x2160 picture in 32-bit floats that it was composited into and the packer "
+                  "read again (frames presented a frame ahead, in YCbCr; the same bytes wherever the "
+                  "GUI covers nothing; video/dvguiinplace)");
+      }
       return;
     }
     glGetIntegerv(GL_FRAMEBUFFER_BINDING, &previousFramebuffer);
@@ -4116,9 +4138,22 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   const auto drawnSettings = CServiceBroker::GetSettingsComponent();
   const bool drawnTiles =
       !drawnSettings || drawnSettings->GetAdvancedSettings()->m_videoDVDrawnTiles;
+  // Hades: and the packer composites the GUI itself, from its texture, with the arithmetic of the
+  // composite, for a frame presented a frame ahead (whose level 5 block takes every edge with bars:
+  // nothing of the picture with the GUI over it is measured), where the composite converts into PQ
+  // in full range: then the picture of 3840x2160 32-bit floats that the GUI was composited into, the
+  // composite's read and write of it and the packer's read are not made (the same bytes wherever the
+  // GUI covers nothing). Weak GPUs are those that present a frame ahead. advancedsettings.xml:
+  // <video><dvguiinplace>false</dvguiinplace></video>
+  float guiInPlace = 0.0f;
+  if (!overlayFree && !captured && drawnTiles && m_guiFbo.IsValid() && m_compositeShader &&
+      m_compositeShader->IsPQ() && !m_compositeLimited &&
+      (!drawnSettings || drawnSettings->GetAdvancedSettings()->m_videoDVGuiInPlace) &&
+      DVAheadWanted() && m_modeAnnounce.Pending() != CHeldModeAnnouncement::Step::BEFORE_NEXT)
+    guiInPlace = m_compositeShader->GetPQPeak();
   if (!overlayFree && !captured && drawnTiles && m_guiFbo.IsValid())
     m_dvBridge->SetDrawnOver(m_guiFbo.Texture(), m_guiFboWidth, m_guiFboHeight,
-                             m_compositeShader ? m_compositeRevision : 0);
+                             m_compositeShader ? m_compositeRevision : 0, guiInPlace);
   else
     m_dvBridge->SetDrawnOver(0, 0, 0);
   DVGpuTimerMark(true);
@@ -6819,6 +6854,11 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
         "between flips and those against the player's clock (from asking for each to its first "
         "frame: the longest {:.0f} ms)",
         m_dvStats.seeks, m_dvStats.seekMaxMs);
+  // Hades: the frames whose GUI the packer composited itself (video/dvguiinplace)
+  if (m_dvStats.guiInPlace)
+    ioctls += StringUtils::Format("; {} frames with GUI elements composited by the packer, from "
+                                  "the GUI texture (video/dvguiinplace)",
+                                  m_dvStats.guiInPlace);
   m_dvLag.Reset();
   // Hades: the GPU time of each pass, where advancedsettings.xml asks for it (dvpasstimes)
   std::vector<dvbridge_pass_time> passes;

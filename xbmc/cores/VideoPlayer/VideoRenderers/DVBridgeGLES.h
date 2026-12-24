@@ -270,7 +270,17 @@ public:
   //! texture's texels: its program and tables); a GUI drawn with the same key whose texels did not
   //! change keeps its packed bytes where it is opaque (the GUI cache: dvbridge_render_use_gui_cache()).
   //! 0: not known.
-  void SetDrawnOver(unsigned int guiTexture, int width, int height, uint64_t composite = 0);
+  //! Hades: inPlacePeak, the GUI white of that composite in units of 10000 cd/m2 where the packer is to
+  //! composite the GUI itself from the texture, with the arithmetic of Kodi's composite into PQ
+  //! (dvbridge_render_set_gui_in_place()); 0: the caller composites it (CompositeGui()), as before.
+  void SetDrawnOver(unsigned int guiTexture,
+                    int width,
+                    int height,
+                    uint64_t composite = 0,
+                    float inPlacePeak = 0.0f);
+  //! Hades: the packer composites the GUI over the prepared frame itself (SetDrawnOver()): nothing is
+  //! to be drawn into the PQ picture for it. False once the picture is made whole (CompletePicture()).
+  bool GuiInPlace() const;
   //! Hades: the picture of the prepared frame whole, for what else is drawn into it (PQ subtitles,
   //! a capture that reads it); false where that could not be done
   bool CompletePicture();
