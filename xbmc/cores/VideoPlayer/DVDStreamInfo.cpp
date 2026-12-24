@@ -52,6 +52,9 @@ void CDVDStreamInfo::Clear()
   fpsrate  = 0;
   interlaced = false;
   softTelecine = false;
+  filmCadence = KODI::FIELDCADENCE::Cadence::UNKNOWN;
+  codedFpsRate = 0;
+  codedFpsScale = 0;
   progressive = false;
   progressiveReason = {};
   height   = 0;
@@ -116,6 +119,7 @@ bool CDVDStreamInfo::Equal(const CDVDStreamInfo& right, int compare)
   || fpsrate != right.fpsrate
   || interlaced != right.interlaced
   || softTelecine != right.softTelecine
+  || filmCadence != right.filmCadence
   || height != right.height
   || width != right.width
   || stills != right.stills
@@ -240,6 +244,9 @@ void CDVDStreamInfo::Assign(const CDVDStreamInfo& right, bool withextradata)
   fpsrate  = right.fpsrate;
   interlaced = right.interlaced;
   softTelecine = right.softTelecine;
+  filmCadence = right.filmCadence;
+  codedFpsRate = right.codedFpsRate;
+  codedFpsScale = right.codedFpsScale;
   progressive = right.progressive;
   progressiveReason = right.progressiveReason;
   height   = right.height;
@@ -325,8 +332,19 @@ void CDVDStreamInfo::Assign(const CDemuxStream& right, bool withextradata)
     fpsrate   = stream->iFpsRate;
     interlaced = stream->interlaced;
     softTelecine = stream->softTelecine;
+    filmCadence = stream->filmCadence;
+    codedFpsRate = stream->codedFpsRate;
+    codedFpsScale = stream->codedFpsScale;
     // from the demuxer's extradata even when it is not copied: the value describes the stream
-    if (interlaced)
+    // (Hades: a film put back together from its fields, decoded before playback, is shown in
+    // whole pictures at its own rate for the whole stream: FieldCadence.h)
+    if (filmCadence != KODI::FIELDCADENCE::Cadence::UNKNOWN)
+    {
+      progressive = true;
+      progressiveReason = "a film whose pictures are put back together from its fields, as places "
+                          "of it decoded before playback showed";
+    }
+    else if (interlaced)
     {
       progressive = false;
       progressiveReason = "the container marks it as interlaced";
