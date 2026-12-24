@@ -5641,6 +5641,18 @@ msgid "Plays a video in a mode of the display of its own size, at the refresh ra
 msgstr "以其自身尺寸的显示设备模式播放视频，刷新率为“调整显示刷新率”为其选择的值：1920x1080 的影片，在菜单为 3840x2160 的电视上以 1920x1080 输出，由电视进行缩放。关闭（默认）：视频以 Kodi 选择的尺寸输出，通常是菜单的尺寸，由显卡进行缩放；LibreELEC Hades 的放大器（播放器信息的视频页面）和 Kodi 的缩放方法只在显卡缩放的情况下才改变画面。如果显示设备在该刷新率下没有视频尺寸的模式，视频就像此设置关闭时一样播放。当菜单需要 HDMI 2.1 最快的链路（FRL：NVIDIA 显卡上 120 Hz 的 3840x2160）时，低于 296 MHz 的视频模式（23.976 至 60 Hz 的 1920x1080）会通过较旧的 TMDS 链路传输，这是 NVIDIA 驱动程序的选择；回到菜单时会先关闭输出，如果画面没有恢复，菜单会以 60 Hz 的 3840x2160 显示，直到下一个视频。原生 Dolby Vision（发送到带 Dolby Vision 的电视）始终以 3840x2160 输出：LibreELEC Hades 只以该尺寸生成其 Dolby Vision 信号，所以显卡会放大 1080p 的 Dolby Vision 视频。使用白名单（系统 > 显示 > 白名单列表）时，由白名单选择模式及其尺寸，此设置不起作用。如果“以自身帧率配合 VRR 播放视频”也开启，尺寸优先：视频一次更改模式，切换到显示设备 VRR 范围内刷新率最高的、其尺寸对应的模式（LG C5 上为 120 Hz 的 1920x1080），并在其中以自身帧率配合 VRR 播放；如果显示设备有该尺寸的模式但没有带 VRR 的，则像没有 VRR 时一样切换到精确的帧率。需要“调整显示刷新率”。kodi.log 会说明为每个视频选择了什么。"
 
 #: system/settings/settings.xml
+#. Hades: label of "videoscreen.hadesamdhdr10plusvrr" (core #62147)
+msgctxt "#54147"
+msgid "HDR10+ / VRR (AMD HDMI)"
+msgstr "HDR10+ / VRR (AMD HDMI)"
+
+#: system/settings/settings.xml
+#. Hades: help of "videoscreen.hadesamdhdr10plusvrr" (core #62148)
+msgctxt "#54148"
+msgid "Allow VRR for HDR10+ videos over AMD HDMI. Turn this off if the picture flickers or the display loses HDR10+."
+msgstr "允许通过 AMD 的 HDMI 输出为 HDR10+ 视频启用 VRR。如果画面闪烁或显示设备不再接收 HDR10+，请关闭此选项。"
+
+#: system/settings/settings.xml
 #. Setting label: SDR videos of BT.2020 sent as they are (core #62120)
 msgctxt "#54120"
 msgid "Keep the wide colours of SDR videos (BT.2020)"

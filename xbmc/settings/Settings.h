@@ -691,6 +691,7 @@ public:
   //! VRR_VIDEO::Mode): 0 off, the default; 1 where the display has no mode at the video's rate;
   //! 2 always
   static constexpr auto SETTING_VIDEOSCREEN_HADESVRRVIDEOMODE = "videoscreen.hadesvrrvideomode";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESAMDHDR10PLUSVRR = "videoscreen.hadesamdhdr10plusvrr";
   //! Hades: the boolean that it took over (on was "always"), kept hidden for earlier builds
   static constexpr auto SETTING_VIDEOSCREEN_HADESVRRVIDEO = "videoscreen.hadesvrrvideo";
   //! Hades: network control of a home-cinema projector (network/ProjectorControl.h)

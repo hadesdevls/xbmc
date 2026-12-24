@@ -5641,6 +5641,18 @@ msgid "Plays a video in a mode of the display of its own size, at the refresh ra
 msgstr "Lit une vidéo dans un mode de l'écran de sa propre taille, à la fréquence de rafraîchissement que « Ajuster la fréquence d’actualisation de l’affichage » choisit pour elle : un film de 1920x1080 sort en 1920x1080 sur un téléviseur dont les menus sont en 3840x2160, et le téléviseur le met à l'échelle. Désactivé (par défaut) : la vidéo sort à la taille que Kodi choisit, habituellement celle des menus, et la carte graphique la met à l'échelle; les upscalers de LibreELEC Hades (page Vidéo des informations du lecteur) et la méthode de mise à l'échelle de Kodi ne changent l'image que là où la carte graphique la met à l'échelle. Là où l'écran n'a pas de mode de la taille de la vidéo à cette fréquence de rafraîchissement, la vidéo est lue comme si ce réglage était désactivé. Là où les menus ont besoin du lien le plus rapide du HDMI 2.1 (FRL : 3840x2160 à 120 Hz sur les cartes NVIDIA), un mode vidéo de moins de 296 MHz (1920x1080 de 23,976 à 60 Hz) passe par l'ancien lien TMDS, comme le pilote de NVIDIA le choisit; le retour aux menus éteint d'abord la sortie, et là où l'image ne revient pas, les menus passent en 3840x2160 à 60 Hz jusqu'à la prochaine vidéo. Le Dolby Vision natif (envoyé à un téléviseur qui a le Dolby Vision) sort toujours en 3840x2160 : LibreELEC Hades ne produit son signal Dolby Vision qu'à cette taille, de sorte que la carte graphique agrandit une vidéo Dolby Vision en 1080p. Avec une liste blanche (Système > Affichage > Liste blanche), c'est la liste blanche qui choisit les modes et leurs tailles, et ce réglage ne fait rien. Si « Vidéo à sa propre fréquence avec VRR » est aussi activé, la taille l'emporte : la vidéo passe en un seul changement de mode au mode de sa taille ayant la fréquence de rafraîchissement la plus élevée de la plage VRR de l'écran (1920x1080 à 120 Hz sur un LG C5), à sa propre fréquence avec VRR; là où l'écran a des modes de cette taille mais aucun avec VRR, le changement de mode se fait vers la fréquence exacte, comme sans VRR. Nécessite « Ajuster la fréquence d’actualisation de l’affichage ». kodi.log indique ce qui a été choisi pour chaque vidéo."
 
 #: system/settings/settings.xml
+#. Hades: label of "videoscreen.hadesamdhdr10plusvrr" (core #62147)
+msgctxt "#54147"
+msgid "HDR10+ / VRR (AMD HDMI)"
+msgstr "HDR10+ / VRR (AMD HDMI)"
+
+#: system/settings/settings.xml
+#. Hades: help of "videoscreen.hadesamdhdr10plusvrr" (core #62148)
+msgctxt "#54148"
+msgid "Allow VRR for HDR10+ videos over AMD HDMI. Turn this off if the picture flickers or the display loses HDR10+."
+msgstr "Autoriser le VRR pour les vidéos HDR10+ sur la sortie HDMI d’AMD. Désactivez cette option si l’image scintille ou si le téléviseur perd le signal HDR10+."
+
+#: system/settings/settings.xml
 #. Setting label: SDR videos of BT.2020 sent as they are (core #62120)
 msgctxt "#54120"
 msgid "Keep the wide colours of SDR videos (BT.2020)"

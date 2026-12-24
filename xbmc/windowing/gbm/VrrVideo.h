@@ -68,7 +68,8 @@ namespace KODI::WINDOWING::GBM::VRR_VIDEO
  * with their VRR settings as they were then, 120 and 359.999 Hz, the rates of the modes). The player
  * information says the rate of the flips too, measured by their out-fences (CFlipRate, ShownRefresh()).
  *
- * HDR10+ only where the driver sends its InfoFrame in a slot that the VRR packet does not take
+ * On AMD direct HDMI, HDR10+ titles also need the user's permission and a matching display.
+ * On NVIDIA, HDR10+ only where the driver sends its InfoFrame in a slot that the VRR packet does not take
  * (NV_HDR10PLUS_WITH_VRR of nvidia-drm, nvidia-open-kernel-modules-9082: Ada and Blackwell; on
  * Turing and Ampere the EMP of HDMI VRR takes the one slot of HDR10+). A Dolby Vision video that does
  * not go out as Dolby Vision (the display has none, or the user chose another output) goes out as
@@ -116,6 +117,28 @@ constexpr bool TakesBeforeKodi(Mode mode)
 {
   return mode == Mode::ALWAYS;
 }
+
+struct RefreshRange
+{
+  int minHz;
+  int maxHz;
+};
+
+// Keep the rate decision and the search for another resolution on the same
+// range. On native HDMI amdgpu falls back to the HDMI Forum block if the
+// FreeSync span is at most 10 Hz. Do not invent an unreported upper bound.
+constexpr RefreshRange PlaybackRange(bool nvidia,
+                                     bool amdHdmi,
+                                     RefreshRange freeSync,
+                                     RefreshRange forum)
+{
+  if (nvidia || freeSync.minHz <= 0)
+    return forum;
+  if (amdHdmi && freeSync.maxHz - freeSync.minHz <= 10 && forum.minHz > 0)
+    return forum;
+  return freeSync;
+}
+
 //! nvidia-drm: the time of a flip, in ns of CLOCK_MONOTONIC_RAW (nvidia-open-kernel-modules-9076)
 constexpr const char* FLIP_TIME_RAW_NS = "NV_FLIP_TIME_RAW_NS";
 //! nvidia-drm: Media VRR for the mode set of the head, where the GPU has it (same patch)
@@ -123,6 +146,26 @@ constexpr const char* VRR_MEDIA = "NV_VRR_MEDIA";
 //! nvidia-drm, read-only, of the connector: 1 where HDR10+ goes out over HDMI in a slot that the
 //! EMP of HDMI VRR does not take (nvidia-open-kernel-modules-9082)
 constexpr const char* HDR10PLUS_WITH_VRR = "NV_HDR10PLUS_WITH_VRR";
+
+//! Read-only, on the HDMI connector. Separate slots, not a statement about the receiver.
+constexpr const char* AMD_HDR10PLUS_VRR = "AMD_HDR10PLUS_VRR";
+
+constexpr bool AmdPacketSlots(std::string_view driver,
+                              std::string_view connector,
+                              std::optional<uint64_t> slots,
+                              bool vsif,
+                              bool vrr)
+{
+  return driver == "amdgpu" && connector == "HDMI-A" && slots == 1 && vsif && vrr;
+}
+
+// An explicit choice for an HDR10+ title. Do not change how Dolby Vision
+// titles are handled, even when they might be converted to HDR10+.
+constexpr bool AmdHdr10PlusVrr(WholeMultipleVideo video, bool allowed, bool slots, bool receiver)
+{
+  return video == WholeMultipleVideo::HDR10PLUS && allowed && slots && receiver;
+}
+
 //! nvidia-drm: the rate of Media VRR that the flips ask for (Hz << 1, bit 0 for 1.001)
 constexpr const char* MEDIA_TARGET = "NV_VRR_MEDIA_TARGET";
 //! nvidia-drm, read-only: whether the last flip of the head went out with VRR active in NVKMS (bit 0),
@@ -308,7 +351,7 @@ struct Query
   bool hdmiVrrOffInMode = false;
   bool flipTime = false; //!< the CRTC has NV_FLIP_TIME_RAW_NS
   bool media = false; //!< the CRTC has NV_VRR_MEDIA_TARGET, and NV_VRR_MEDIA is 1 in its mode
-  //! the connector's NV_HDR10PLUS_WITH_VRR is 1: HDR10+ goes out next to the VRR packet
+  //! The driver has separate slots, and policy allows the combination on this link.
   bool hdr10PlusWithVrr = false;
   //! a Dolby Vision video that does not go out natively may go out as HLG: its stream or its base
   //! layer is HLG (DVBRIDGE::StreamOutputMayBeHlg())
@@ -379,8 +422,8 @@ inline Verdict Decide(const Query& q)
     v.why = "the video is Dolby Vision whose stream or base layer is HLG, which it may go out as: "
             "only SDR, HDR10 and HDR10+ go at their own rate";
   else if (q.video == WholeMultipleVideo::HDR10PLUS && !q.hdr10PlusWithVrr)
-    v.why = "the video is HDR10+, and the driver has no slot for its InfoFrame next to the VRR "
-            "packet (NV_HDR10PLUS_WITH_VRR is not 1: Turing and Ampere, or another driver)";
+    v.why = q.nvidia ? "HDR10+ and VRR need separate slots (NV_HDR10PLUS_WITH_VRR is not 1)"
+                      : "HDR10+ and VRR need an enabled, compatible HDMI link";
   else if (q.video == WholeMultipleVideo::HLG)
     v.why = "the video is HLG: only SDR, HDR10 and HDR10+ (where the driver says so) go at "
             "their own rate";

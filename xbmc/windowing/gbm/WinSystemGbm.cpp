@@ -5948,6 +5948,9 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
                 fps);
     return false;
   }
+  bool amdSlots = false;
+  bool amdReceiver = false;
+  bool amdAllowed = false;
   q.fps = fps;
   q.progressive = progressive;
   q.is3D = is3D;
@@ -5973,17 +5976,23 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
 #endif
   if (const auto info = DisplayInfo())
   {
-    // (amdgpu takes the VRR of an HDMI display from AMD's FreeSync block alone, NVKMS from the HDMI
-    // Forum block)
-    if (!q.nvidia && info->FreeSyncMin() > 0)
+    const auto range = VRR_VIDEO::PlaybackRange(
+        q.nvidia, drm && drm->DriverName() == "amdgpu" && connector &&
+                      connector->GetType() == "HDMI-A",
+        {info->FreeSyncMin(), info->FreeSyncMax()}, {info->HdmiVrrMin(), info->HdmiVrrMax()});
+    q.vrrMin = range.minHz;
+    q.vrrMax = range.maxHz;
+    if (!q.nvidia && video == WholeMultipleVideo::HDR10PLUS && connector && crtc)
     {
-      q.vrrMin = info->FreeSyncMin();
-      q.vrrMax = info->FreeSyncMax();
-    }
-    else
-    {
-      q.vrrMin = info->HdmiVrrMin();
-      q.vrrMax = info->HdmiVrrMax();
+      amdSlots = AmdPacketSlots(
+          drm->DriverName(), connector->GetType(), connector->GetPropertyValue(AMD_HDR10PLUS_VRR),
+          connector->SupportsProperty(CHDR10PlusOutput::PROPERTY), q.vrrCapable);
+      const auto component = CServiceBroker::GetSettingsComponent();
+      const auto settings = component ? component->GetSettings() : nullptr;
+      const auto key = CSettings::SETTING_VIDEOSCREEN_HADESAMDHDR10PLUSVRR;
+      amdAllowed = settings && settings->GetSetting(key) && settings->GetBool(key);
+      amdReceiver = info->SupportsHDR10Plus();
+      q.hdr10PlusWithVrr = AmdHdr10PlusVrr(video, amdAllowed, amdSlots, amdReceiver);
     }
   }
   RESOLUTION menus = RES_DESKTOP;
@@ -6100,7 +6109,13 @@ bool CWinSystemGbm::TakeVideoAtOwnRate(float fps,
               "out as HDR10, HDR10+ or SDR, which the driver sends next to the VRR packet ({} 1); "
               "native Dolby Vision would change the mode as always",
               HDR10PLUS_WITH_VRR);
-  if (tell && v.use && video == WholeMultipleVideo::HDR10PLUS)
+  if (tell && video == WholeMultipleVideo::HDR10PLUS && drm &&
+      drm->DriverName() == "amdgpu" && connector)
+    CLog::Log(LOGINFO,
+              "VRR video: {} HDR10+ with VRR, {} and direct HDMI {}, display {}, setting {}, "
+              "requested {}",
+              connector->GetName(), AMD_HDR10PLUS_VRR, amdSlots, amdReceiver, amdAllowed, v.use);
+  if (tell && v.use && video == WholeMultipleVideo::HDR10PLUS && q.nvidia)
     CLog::Log(
         LOGINFO,
         "VRR video: HDR10+ goes out next to the VRR packet ({} 1): the kernel log says each "
@@ -6174,23 +6189,18 @@ KODI::WINDOWING::VIDEO_SIZE::VrrLink CWinSystemGbm::VideoModeLink() const
   CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
   if (!connector)
     return link;
-  // (the VRR range as TakeVideoAtOwnRate() takes it: amdgpu from AMD's FreeSync block, NVKMS from
-  // the HDMI Forum block, with NVKMS's own rules for a mode with VRR)
+  // Use the same limits as TakeVideoAtOwnRate(), including the HDMI fallback.
   const bool nvidia =
       connector->SupportsProperty(CHdmiVrrOff::PROPERTY) ||
       (drm->GetCrtc() && drm->GetCrtc()->SupportsProperty(VRR_VIDEO::FLIP_TIME_RAW_NS));
   if (const auto info = DisplayInfo())
   {
-    if (!nvidia && info->FreeSyncMin() > 0)
-    {
-      link.vrrMin = info->FreeSyncMin();
-      link.vrrMax = info->FreeSyncMax();
-    }
-    else
-    {
-      link.vrrMin = info->HdmiVrrMin();
-      link.vrrMax = info->HdmiVrrMax();
-    }
+    const auto range = VRR_VIDEO::PlaybackRange(
+        nvidia, drm && drm->DriverName() == "amdgpu" && connector &&
+                      connector->GetType() == "HDMI-A",
+        {info->FreeSyncMin(), info->FreeSyncMax()}, {info->HdmiVrrMin(), info->HdmiVrrMax()});
+    link.vrrMin = range.minHz;
+    link.vrrMax = range.maxHz;
   }
   if (nvidia)
   {
@@ -6874,6 +6884,14 @@ bool CWinSystemGbm::HdmiVrrAllowedBySetting() const
   { return settings && settings->GetSetting(id) && settings->GetBool(id); };
   return CHdmiVrrOff::Allowed(on(CSettings::SETTING_VIDEOSCREEN_HADESHDMIVRR),
                               VrrVideoInModeSets());
+}
+
+bool CWinSystemGbm::SupportsAmdHdr10PlusVrr() const
+{
+  if (!m_amdHdr10PlusSlots)
+    return false;
+  const auto info = DisplayInfo();
+  return info && info->SupportsHDR10Plus();
 }
 
 KODI::WINDOWING::GBM::VRR_VIDEO::Mode CWinSystemGbm::VrrVideoMode() const
@@ -8367,6 +8385,10 @@ void CWinSystemGbm::ReadOutputFormat(CDRMConnector& connector)
   // Hades: the output offers VRR (vrr_capable 1): "Video at its own rate with VRR" is shown
   // (VrrVideo.h)
   m_vrrVideoChoice = connector.GetPropertyValue("vrr_capable") == 1u;
+  m_amdHdr10PlusSlots = VRR_VIDEO::AmdPacketSlots(
+      m_DRM->DriverName(), connector.GetType(),
+      connector.GetPropertyValue(VRR_VIDEO::AMD_HDR10PLUS_VRR),
+      connector.SupportsProperty(CHDR10PlusOutput::PROPERTY), m_vrrVideoChoice);
   if (connector.SupportsProperty("vrr_capable"))
     CLog::Log(LOGINFO, "VRR video: {} {} variable refresh (vrr_capable {})", connector.GetName(),
               m_vrrVideoChoice ? "offers" : "does not offer",

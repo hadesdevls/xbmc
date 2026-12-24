@@ -5641,6 +5641,18 @@ msgid "Plays a video in a mode of the display of its own size, at the refresh ra
 msgstr "Spielt ein Video in einem Modus des Displays mit seiner eigenen Größe ab, mit der Bildwiederholrate, die „Bildwiederholrate anpassen“ dafür wählt: Ein Film mit 1920x1080 wird mit 1920x1080 an einen Fernseher ausgegeben, dessen Menüs bei 3840x2160 liegen, und der Fernseher skaliert ihn. Aus (Standard): Das Video wird in der Größe ausgegeben, die Kodi wählt, meist die der Menüs, und die Grafikkarte skaliert es; die Upscaler von LibreELEC Hades (Seite Video der Player-Informationen) und die Skalierungsmethode von Kodi verändern das Bild nur dort, wo die Grafikkarte skaliert. Wo das Display bei dieser Bildwiederholrate keinen Modus mit der Größe des Videos hat, wird das Video wie bei ausgeschalteter Einstellung abgespielt. Wo die Menüs die schnellste Verbindung von HDMI 2.1 brauchen (FRL: 3840x2160 bei 120 Hz an NVIDIA-Grafik), läuft ein Videomodus unter 296 MHz (1920x1080 bei 23,976 bis 60 Hz) über die ältere TMDS-Verbindung, wie sie der NVIDIA-Treiber wählt; der Rückweg zu den Menüs schaltet zuerst den Ausgang aus, und wo das Bild nicht zurückkommt, gehen die Menüs bis zum nächsten Video auf 3840x2160 bei 60 Hz. Natives Dolby Vision (an einen Fernseher mit Dolby Vision gesendet) wird immer mit 3840x2160 ausgegeben: LibreELEC Hades erzeugt sein Dolby Vision-Signal nur in dieser Größe, daher vergrößert die Grafikkarte ein 1080p-Dolby Vision-Video. Bei einer Whitelist (System > Display > Erlaubte Auflösungen) wählt die Whitelist die Modi und ihre Größen, und diese Einstellung bewirkt nichts. Ist zugleich „Video mit eigener Rate mit VRR“ eingeschaltet, gewinnt die Größe: Das Video geht in einem Moduswechsel auf den Modus seiner Größe mit der höchsten Wiederholrate im VRR-Bereich des Displays (1920x1080 bei 120 Hz an einem LG C5), mit seiner eigenen Rate mit VRR darin; wo das Display Modi dieser Größe hat und keinen mit VRR, erfolgt der Moduswechsel auf die exakte Rate, wie ohne VRR. Braucht „Bildwiederholrate anpassen“. kodi.log sagt, was für jedes Video gewählt wurde."
 
 #: system/settings/settings.xml
+#. Hades: label of "videoscreen.hadesamdhdr10plusvrr" (core #62147)
+msgctxt "#54147"
+msgid "HDR10+ / VRR (AMD HDMI)"
+msgstr "HDR10+ / VRR (AMD HDMI)"
+
+#: system/settings/settings.xml
+#. Hades: help of "videoscreen.hadesamdhdr10plusvrr" (core #62148)
+msgctxt "#54148"
+msgid "Allow VRR for HDR10+ videos over AMD HDMI. Turn this off if the picture flickers or the display loses HDR10+."
+msgstr "VRR für HDR10+-Videos über den HDMI-Ausgang von AMD zulassen. Bei Bildflackern oder Ausfall von HDR10+ diese Option ausschalten."
+
+#: system/settings/settings.xml
 #. Setting label: SDR videos of BT.2020 sent as they are (core #62120)
 msgctxt "#54120"
 msgid "Keep the wide colours of SDR videos (BT.2020)"

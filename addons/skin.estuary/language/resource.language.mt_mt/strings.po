@@ -5652,6 +5652,18 @@ msgid "Plays a video in a mode of the display of its own size, at the refresh ra
 msgstr "Idoqq vidjo f'modalità tal-iskrin tad-daqs tiegħu stess, bir-rata ta' tiġdid li \"Irranga r-rata li biha tinbidel l-istampa fuq l-iSkrin (framerate)\" jagħżel għalih: film ta' 1920x1080 joħroġ f'1920x1080 fuq TV li l-menus tiegħu huma f'3840x2160, u t-TV ikabbru. Mitfi (id-default): il-vidjo joħroġ bid-daqs li jagħżel Kodi, normalment dak tal-menus, u l-kard grafika tikkabbru; l-upscalers ta' LibreELEC Hades (il-paġna Vidjo tal-informazzjoni tal-player) u l-metodu tat-tkabbir ta' Kodi jibdlu l-immaġni biss fejn il-kard grafika tikkabbar. Fejn l-iskrin m'għandu l-ebda modalità tad-daqs tal-vidjo b'dik ir-rata ta' tiġdid, il-vidjo jdoqq bħal b'dan l-issettjar mitfi. Fejn il-menus jeħtieġu l-aktar konnessjoni mgħaġġla tal-HDMI 2.1 (FRL: 3840x2160 f'120 Hz fuq grafika NVIDIA), modalità tal-vidjo ta' inqas minn 296 MHz (1920x1080 f'23.976 sa 60 Hz) tgħaddi fuq il-konnessjoni TMDS eqdem, kif jagħżlha d-driver ta' NVIDIA; it-triq lura għall-menus tintefa l-output l-ewwel, u fejn l-immaġni ma terġax lura l-menus imorru f'3840x2160 f'60 Hz sal-vidjo li jmiss. Dolby Vision nattiv (mibgħut lil TV li għandu Dolby Vision) dejjem joħroġ f'3840x2160: LibreELEC Hades jagħmel is-sinjal Dolby Vision tiegħu b'dak id-daqs biss, għalhekk il-kard grafika tkabbar vidjo Dolby Vision ta' 1080p. B'whitelist (Sistema > Skrin > Lista bjanka) il-whitelist tagħżel il-modalitajiet u d-daqsijiet tagħhom, u dan l-issettjar ma jagħmel xejn. B'\"Vidjo bir-rata tiegħu stess b'VRR\" mixgħul ukoll, id-daqs jirbaħ: il-vidjo imur f'bidla waħda tal-modalità għall-modalità tad-daqs tiegħu bl-ogħla rata ta' tiġdid fil-firxa VRR tal-iskrin (1920x1080 f'120 Hz fuq LG C5), bir-rata tiegħu stess bil-VRR fiha; fejn l-iskrin ikollu modalitajiet ta' dak id-daqs u l-ebda waħda bil-VRR, il-bidla tal-modalità hija għar-rata eżatta, bħal mingħajr VRR. Jeħtieġ \"Irranga r-rata li biha tinbidel l-istampa fuq l-iSkrin (framerate)\". Il-kodi.log jgħid x'intgħażel għal kull vidjo."
 
 #: system/settings/settings.xml
+#. Hades: label of "videoscreen.hadesamdhdr10plusvrr" (core #62147)
+msgctxt "#54147"
+msgid "HDR10+ / VRR (AMD HDMI)"
+msgstr "HDR10+ / VRR (AMD HDMI)"
+
+#: system/settings/settings.xml
+#. Hades: help of "videoscreen.hadesamdhdr10plusvrr" (core #62148)
+msgctxt "#54148"
+msgid "Allow VRR for HDR10+ videos over AMD HDMI. Turn this off if the picture flickers or the display loses HDR10+."
+msgstr "Ħalli VRR għal vidjows HDR10+ permezz tal-ħruġ HDMI ta’ AMD. Itfi din l-għażla jekk l-istampa tteptep jew jintilef HDR10+."
+
+#: system/settings/settings.xml
 #. Setting label: SDR videos of BT.2020 sent as they are (core #62120)
 msgctxt "#54120"
 msgid "Keep the wide colours of SDR videos (BT.2020)"

@@ -5641,6 +5641,18 @@ msgid "Plays a video in a mode of the display of its own size, at the refresh ra
 msgstr "מנגן סרטון במצב של התצוגה בגודל שלו, בקצב הרענון ש'התאמת קצב רענון תצוגה' בוחר לו: סרט של 1920x1080 יוצא ב-1920x1080 לטלוויזיה שהתפריטים שלה ב-3840x2160, והטלוויזיה מגדילה אותו. כבוי (ברירת המחדל): הסרטון יוצא בגודל ש-Kodi בוחר, בדרך כלל זה של התפריטים, וכרטיס המסך מגדיל אותו; המגדילים של LibreELEC Hades (דף הווידאו במידע הנגן) ושיטת ההגדלה של Kodi משנים את התמונה רק היכן שכרטיס המסך מגדיל. כשלתצוגה אין מצב בגודל של הסרטון בקצב הרענון הזה, הסרטון מתנגן כאילו ההגדרה כבויה. כשהתפריטים צריכים את הקישור המהיר ביותר של HDMI 2.1 (FRL: 3840x2160 ב-120 Hz בכרטיסי NVIDIA), מצב וידאו של פחות מ-296 MHz (1920x1080 ב-23.976 עד 60 Hz) עובר בקישור TMDS הישן יותר, כפי שמנהל ההתקן של NVIDIA בוחר; החזרה לתפריטים מכבה קודם את הפלט, וכשהתמונה לא חוזרת התפריטים עוברים ל-3840x2160 ב-60 Hz עד הסרטון הבא. Dolby Vision מקורי (שנשלח לטלוויזיה שיש לה Dolby Vision) יוצא תמיד ב-3840x2160: LibreELEC Hades יוצר את אות ה-Dolby Vision שלו רק בגודל הזה, ולכן כרטיס המסך מגדיל סרטון Dolby Vision של 1080p. עם רשימה מותרת (מערכת > תצוגה > רשימה לבנה) הרשימה בוחרת את המצבים ואת הגדלים שלהם, וההגדרה הזו לא עושה דבר. כש'וידאו בקצב שלו עם VRR' פועל גם הוא, הגודל גובר: הסרטון עובר בשינוי מצב אחד למצב בגודל שלו עם קצב הרענון הגבוה ביותר בטווח ה-VRR של התצוגה (1920x1080 ב-120 Hz ב-LG C5), בקצב שלו עם VRR בתוכו; כשלתצוגה יש מצבים בגודל הזה ואף אחד מהם בלי VRR, שינוי המצב הוא לקצב המדויק, כמו בלי VRR. נדרש 'התאמת קצב רענון תצוגה'. kodi.log אומר מה נבחר לכל סרטון."
 
 #: system/settings/settings.xml
+#. Hades: label of "videoscreen.hadesamdhdr10plusvrr" (core #62147)
+msgctxt "#54147"
+msgid "HDR10+ / VRR (AMD HDMI)"
+msgstr "HDR10+ / VRR (AMD HDMI)"
+
+#: system/settings/settings.xml
+#. Hades: help of "videoscreen.hadesamdhdr10plusvrr" (core #62148)
+msgctxt "#54148"
+msgid "Allow VRR for HDR10+ videos over AMD HDMI. Turn this off if the picture flickers or the display loses HDR10+."
+msgstr "ניתן להשתמש ב־VRR בסרטוני HDR10+ דרך יציאת HDMI של AMD. אם התמונה מהבהבת או ש־HDR10+ נעלם, יש לכבות את האפשרות."
+
+#: system/settings/settings.xml
 #. Setting label: SDR videos of BT.2020 sent as they are (core #62120)
 msgctxt "#54120"
 msgid "Keep the wide colours of SDR videos (BT.2020)"

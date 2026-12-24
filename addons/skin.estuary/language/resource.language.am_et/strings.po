@@ -5647,6 +5647,18 @@ msgid "Plays a video in a mode of the display of its own size, at the refresh ra
 msgstr "ቪዲዮን በራሱ መጠን በማሳያው ዘዴ ያጫውታል፣ \"የ ማሳያ ማነቃቂያ መጠን ማስተካከያ\" ለእሱ በሚመርጠው የማነቃቂያ መጠን፦ ምናሌው በ3840x2160 ባለ ቲቪ ላይ የ1920x1080 ፊልም በ1920x1080 ይወጣል፣ ቲቪውም ያሰፋዋል። ጠፍቷል (ነባሪው)፦ ቪዲዮው Kodi በሚመርጠው መጠን፣ አብዛኛውን ጊዜ የዝርዝሮቹ፣ ይወጣል፣ የግራፊክስ ካርዱም ያሰፋዋል፤ የ LibreELEC Hades ማሳደጊያዎች (የማጫወቻው መረጃ የቪዲዮ ገጽ) እና የ Kodi የማስፋት ዘዴ ምስሉን የሚለውጡት የግራፊክስ ካርዱ ባሰፋበት ብቻ ነው። ማሳያው በዚያ ማነቃቂያ መጠን የቪዲዮው መጠን ዘዴ በሌለበት፣ ቪዲዮው ይህ ማሰናጃ እንደጠፋ ይጫወታል። ዝርዝሮቹ የ HDMI 2.1 ፈጣኑን ግንኙነት (FRL፦ በ NVIDIA ግራፊክስ 3840x2160 በ120 Hz) በሚፈልጉበት፣ ከ296 MHz በታች የሆነ የቪዲዮ ዘዴ (1920x1080 ከ23.976 እስከ 60 Hz) የ NVIDIA ድራይቨር እንደሚመርጠው በቆየው TMDS ግንኙነት ይሄዳል፤ ወደ ዝርዝሮቹ መመለሻው መንገድ መጀመሪያ ውጤቱን ያጠፋል፣ ምስሉም በማይመለስበት ዝርዝሮቹ እስከሚቀጥለው ቪዲዮ ወደ 3840x2160 በ60 Hz ይሄዳሉ። ቀጥተኛ Dolby Vision (Dolby Vision ላለው ቲቪ የሚላክ) ሁልጊዜ በ3840x2160 ይወጣል፦ LibreELEC Hades የ Dolby Vision ምልክቱን በዚያ መጠን ብቻ ይሠራል፣ ስለዚህ የግራፊክስ ካርዱ የ1080p Dolby Vision ቪዲዮን ያሰፋል። በነጭ ዝርዝር (ስርአት > ማሳያ > የ ተፈቀዱ ዝርዝር) ነጭ ዝርዝሩ ዘዴዎቹንና መጠኖቻቸውን ይመርጣል፣ ይህ ማሰናጃ ምንም አያደርግም። \"ቪዲዮ በራሱ መጠን ከ VRR ጋር\" ደግሞ በርቶ ሳለ መጠኑ ያሸንፋል፦ ቪዲዮው በአንድ የዘዴ ለውጥ በማሳያው VRR ክልል ውስጥ ከፍተኛው የማነቃቂያ መጠን ወዳለው የመጠኑ ዘዴ ይሄዳል (በ LG C5 1920x1080 በ120 Hz)፣ በራሱ መጠን ከ VRR ጋር፤ ማሳያው የዚያ መጠን ዘዴዎች ኖሮት ከ VRR ጋር ባልሆኑበት፣ የዘዴ ለውጡ ያለ VRR እንደሚሆነው ወደ ትክክለኛው መጠን ነው። \"የ ማሳያ ማነቃቂያ መጠን ማስተካከያ\" ያስፈልገዋል። kodi.log ለእያንዳንዱ ቪዲዮ የተመረጠውን ይናገራል።"
 
 #: system/settings/settings.xml
+#. Hades: label of "videoscreen.hadesamdhdr10plusvrr" (core #62147)
+msgctxt "#54147"
+msgid "HDR10+ / VRR (AMD HDMI)"
+msgstr "HDR10+ / VRR (AMD HDMI)"
+
+#: system/settings/settings.xml
+#. Hades: help of "videoscreen.hadesamdhdr10plusvrr" (core #62148)
+msgctxt "#54148"
+msgid "Allow VRR for HDR10+ videos over AMD HDMI. Turn this off if the picture flickers or the display loses HDR10+."
+msgstr "በ AMD HDMI ለ HDR10+ ቪዲዮዎች VRR ይፍቀዱ። ምስሉ ከተብለጨለጨ ወይም HDR10+ ከጠፋ ያጥፉት።"
+
+#: system/settings/settings.xml
 #. Setting label: SDR videos of BT.2020 sent as they are (core #62120)
 msgctxt "#54120"
 msgid "Keep the wide colours of SDR videos (BT.2020)"

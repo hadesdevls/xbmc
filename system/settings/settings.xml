@@ -3517,6 +3517,21 @@
           </dependencies>
           <control type="spinner" format="string" />
         </setting>
+        <setting id="videoscreen.hadesamdhdr10plusvrr" type="boolean" label="62147" help="62148">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>3</level>
+          <default>false</default>
+          <dependencies>
+            <dependency type="visible" on="property" name="supportsamdhdr10plusvrr"/>
+            <dependency type="enable" setting="videoscreen.hadesvrrvideomode" operator="!is">0</dependency>
+          </dependencies>
+          <control type="toggle" />
+        </setting>
         <!-- Hades: taken over by videoscreen.hadesvrrvideomode (on: "always"); kept, hidden, as earlier
              builds read it -->
         <setting id="videoscreen.hadesvrrvideo" type="boolean">

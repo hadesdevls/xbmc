@@ -5641,6 +5641,18 @@ msgid "Plays a video in a mode of the display of its own size, at the refresh ra
 msgstr "\"화면 새로 고침 빈도 조정\"이 비디오에 고른 주사율로, 비디오를 자기 크기의 디스플레이 모드에서 재생합니다. 메뉴가 3840x2160인 TV에서 1920x1080 영화는 1920x1080으로 나가고 TV가 확대합니다. 끔(기본값): 비디오가 Kodi가 고르는 크기, 보통 메뉴의 크기로 나가고 그래픽 카드가 확대합니다. LibreELEC Hades의 업스케일러(플레이어 정보의 비디오 페이지)와 Kodi의 스케일링 방식은 그래픽 카드가 확대하는 곳에서만 화면을 바꿉니다. 디스플레이에 그 주사율에서 비디오 크기의 모드가 없으면 이 설정이 꺼진 것처럼 재생됩니다. 메뉴에 HDMI 2.1의 가장 빠른 연결(FRL: NVIDIA 그래픽의 3840x2160 120 Hz)이 필요한 경우, 296 MHz 미만의 비디오 모드(23.976~60 Hz의 1920x1080)는 NVIDIA 드라이버가 선택하는 대로 구형 TMDS 연결을 사용합니다. 메뉴로 돌아갈 때는 먼저 출력을 끄며, 화면이 돌아오지 않으면 다음 비디오까지 메뉴가 3840x2160 60 Hz로 갑니다. 기본 Dolby Vision(Dolby Vision이 있는 TV로 전송)은 항상 3840x2160으로 나갑니다. LibreELEC Hades는 Dolby Vision 신호를 그 크기로만 만들므로 1080p Dolby Vision 비디오는 그래픽 카드가 확대합니다. 화이트리스트(시스템 > 디스플레이 > 화이트리스트)가 있으면 화이트리스트가 모드와 크기를 정하며 이 설정은 아무 효과가 없습니다. \"VRR로 비디오 고유 속도\"도 켜져 있으면 크기가 우선합니다. 비디오는 한 번의 모드 변경으로 디스플레이 VRR 범위에서 가장 높은 주사율의 해당 크기 모드(LG C5의 1920x1080 120 Hz)로 가며 그 안에서 VRR로 고유 속도로 재생됩니다. 디스플레이에 그 크기의 모드는 있지만 VRR이 있는 모드가 없으면 VRR이 없을 때처럼 정확한 주사율로 모드가 바뀝니다. \"화면 새로 고침 빈도 조정\"이 필요합니다. 각 비디오에 대해 무엇이 선택되었는지는 kodi.log에 있습니다."
 
 #: system/settings/settings.xml
+#. Hades: label of "videoscreen.hadesamdhdr10plusvrr" (core #62147)
+msgctxt "#54147"
+msgid "HDR10+ / VRR (AMD HDMI)"
+msgstr "HDR10+ / VRR (AMD HDMI)"
+
+#: system/settings/settings.xml
+#. Hades: help of "videoscreen.hadesamdhdr10plusvrr" (core #62148)
+msgctxt "#54148"
+msgid "Allow VRR for HDR10+ videos over AMD HDMI. Turn this off if the picture flickers or the display loses HDR10+."
+msgstr "AMD HDMI 출력에서 HDR10+ 동영상에 VRR을 허용합니다. 화면이 깜박이거나 HDR10+가 해제되면 이 옵션을 끄세요."
+
+#: system/settings/settings.xml
 #. Setting label: SDR videos of BT.2020 sent as they are (core #62120)
 msgctxt "#54120"
 msgid "Keep the wide colours of SDR videos (BT.2020)"

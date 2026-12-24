@@ -5641,6 +5641,18 @@ msgid "Plays a video in a mode of the display of its own size, at the refresh ra
 msgstr "Reproduce un vídeo nun modo da pantalla do seu propio tamaño, á frecuencia de actualización que \"Axustar a taxa de refresco da pantalla\" escolle para el: unha película de 1920x1080 sae a 1920x1080 nunha TV cuxos menús están a 3840x2160, e a TV escálaa. Desactivado (o predeterminado): o vídeo sae ao tamaño que Kodi escolle, normalmente o dos menús, e a tarxeta gráfica escálao; os upscalers de LibreELEC Hades (a páxina Vídeo da información do reprodutor) e o método de escalado de Kodi só cambian a imaxe onde a tarxeta gráfica a escala. Onde a pantalla non ten modo do tamaño do vídeo a esa frecuencia de actualización, o vídeo reprodúcese como con este axuste desactivado. Onde os menús precisan a ligazón máis rápida de HDMI 2.1 (FRL: 3840x2160 a 120 Hz en tarxetas gráficas NVIDIA), un modo de vídeo de menos de 296 MHz (1920x1080 a 23,976 ata 60 Hz) vai pola ligazón TMDS máis antiga, como a escolle o controlador de NVIDIA; o regreso aos menús apaga primeiro a saída, e onde a imaxe non volve os menús pasan a 3840x2160 a 60 Hz ata o vídeo seguinte. O Dolby Vision nativo (enviado a unha TV que ten Dolby Vision) sae sempre a 3840x2160: LibreELEC Hades fai o seu sinal Dolby Vision só a ese tamaño, así que a tarxeta gráfica amplía un vídeo Dolby Vision de 1080p. Cunha lista branca (Sistema > Pantalla > Lista de permitidos) a lista branca escolle os modos e os seus tamaños, e este axuste non fai nada. Con \"Vídeo á súa propia frecuencia con VRR\" activado tamén, gaña o tamaño: o vídeo vai nun só cambio de modo ao modo do seu tamaño coa frecuencia de actualización máis alta do rango de VRR da pantalla (1920x1080 a 120 Hz nunha LG C5), á súa propia frecuencia con VRR dentro; onde a pantalla ten modos desse tamaño e ningún con VRR, o cambio de modo é á frecuencia exacta, como sen VRR. Precisa \"Axustar a taxa de refresco da pantalla\". kodi.log di o que se escolleu para cada vídeo."
 
 #: system/settings/settings.xml
+#. Hades: label of "videoscreen.hadesamdhdr10plusvrr" (core #62147)
+msgctxt "#54147"
+msgid "HDR10+ / VRR (AMD HDMI)"
+msgstr "HDR10+ / VRR (AMD HDMI)"
+
+#: system/settings/settings.xml
+#. Hades: help of "videoscreen.hadesamdhdr10plusvrr" (core #62148)
+msgctxt "#54148"
+msgid "Allow VRR for HDR10+ videos over AMD HDMI. Turn this off if the picture flickers or the display loses HDR10+."
+msgstr "Permite usar VRR con vídeos HDR10+ por HDMI de AMD. Desactiva esta opción se a imaxe escintila ou se perde HDR10+."
+
+#: system/settings/settings.xml
 #. Setting label: SDR videos of BT.2020 sent as they are (core #62120)
 msgctxt "#54120"
 msgid "Keep the wide colours of SDR videos (BT.2020)"

@@ -344,6 +344,7 @@ constexpr std::string_view HADES_RESET[] = {
     // System > Display
     "videoscreen.hadeshdmivrr",
     "videoscreen.hadesvrrvideomode",
+    "videoscreen.hadesamdhdr10plusvrr",
     "videoscreen.hadescontenttype",
     "videoscreen.hadeswholemultiple",
     "videoscreen.hadestry48hz",

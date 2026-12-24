@@ -16,42 +16,69 @@ namespace KODI::UTILS
 {
 
 /*!
- * \brief Hades: the EDID has AMD's vendor-specific data block, with which a display declares
- *        FreeSync over HDMI: for the player information (what the TV declares)
- *
- * A CTA-861 data block of tag 3 (vendor-specific) whose payload starts with AMD's IEEE OUI 00-00-1A,
- * least significant byte first (1A 00 00), as the kernel finds it (drm_edid.c: AMD_IEEE_OUI and
- * cea_db_is_vendor()), in a CTA extension block with a right checksum, as far as its data blocks
- * can be followed. Only that the block is there is read: AMD does not publish its fields, and the
- * kernel reads those of version 3 only, which say nothing of refresh rates (amd_vsdb_v3_payload).
- * A display turns it on and off with a setting of its own (FreeSync on an LG TV), and its EDID
- * changes with it.
+ * The information page reports the presence of AMD's CTA vendor block.
+ * Only a complete block with FreeSync enabled supplies playback limits.
+ * As in DRM, the last complete block wins. Do not use the compatibility
+ * maximum on version 3 monitors, where it can stop at 240 Hz.
  */
-inline bool EdidDeclaresFreeSync(const std::vector<uint8_t>& edid)
+struct FreeSyncInfo
 {
-  const std::size_t size = edid.size();
-  if (size < 256 || size % 128)
-    return false;
-  for (std::size_t block = 1; block < size / 128; ++block)
+  bool declared{false};
+  int minHz{0};
+  int maxHz{0};
+};
+
+inline FreeSyncInfo ReadFreeSync(const std::vector<uint8_t>& edid)
+{
+  FreeSyncInfo info;
+  if (edid.size() % 128)
+    return info;
+
+  // Include extensions beyond the base block's count (HDMI Forum EEODB).
+  for (std::size_t offset = 128; offset < edid.size(); offset += 128)
   {
-    const uint8_t* b = edid.data() + block * 128;
+    const uint8_t* block = edid.data() + offset;
+    const unsigned int end = block[2];
+    if (block[0] != 2 || block[1] < 3 || end < 4 || end > 127)
+      continue;
     unsigned int sum = 0;
     for (unsigned int i = 0; i < 128; ++i)
-      sum += b[i];
-    if ((sum & 0xff) != 0 || b[0] != 0x02 || b[1] < 3)
+      sum += block[i];
+    if (sum & 0xff)
       continue;
-    const unsigned int end = b[2];
-    if (end < 4 || end > 127)
-      continue;
-    for (unsigned int pos = 4; pos < end && pos + (b[pos] & 31u) + 1 <= end;
-         pos += (b[pos] & 31u) + 1)
+
+    for (unsigned int pos = 4; pos < end;)
     {
-      if ((b[pos] >> 5) == 3 && (b[pos] & 31u) >= 3 && b[pos + 1] == 0x1a && b[pos + 2] == 0x00 &&
-          b[pos + 3] == 0x00)
-        return true;
+      const uint8_t tag = block[pos++];
+      const unsigned int size = tag & 31u;
+      if (size > end - pos)
+        break;
+      const uint8_t* data = block + pos;
+      pos += size;
+      if ((tag >> 5) != 3 || size < 3 || data[0] != 0x1a || data[1] || data[2])
+        continue;
+
+      info.declared = true;
+      // drm_edid.c accepts 8..21 bytes, with the v3 layout also used
+      // for later versions. Only the longest form has bits 10 and 11.
+      if (size < 8 || size > 21 || !data[3])
+        continue;
+      const unsigned int version = data[3];
+      if ((version == 2 && size < 13) || (version >= 3 && size < 15))
+        continue;
+
+      int maximum = data[6];
+      if (version >= 3)
+      {
+        maximum = data[13] + ((data[14] & 3) << 8);
+        if (size == 21)
+          maximum += (data[20] & 3) << 10;
+      }
+      const bool enabled = (data[4] & 1) && data[5] && maximum > data[5];
+      info.minHz = enabled ? data[5] : 0;
+      info.maxHz = enabled ? maximum : 0;
     }
   }
-  return false;
+  return info;
 }
-
 } // namespace KODI::UTILS

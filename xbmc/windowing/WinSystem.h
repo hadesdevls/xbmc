@@ -140,6 +140,7 @@ public:
   //! \brief Hades: "Video at its own rate with VRR" (windowing/gbm/VrrVideo.h): the output offers
   //! VRR (vrr_capable is 1): the setting for it is shown.
   virtual bool SupportsVrrVideoChoice() const { return false; }
+  virtual bool SupportsAmdHdr10PlusVrr() const { return false; }
   //! \brief Hades: whether a video goes at its own rate with VRR in the mode of the menus, which
   //! gui is then set to: Kodi's choice of a mode ends there (CResolutionUtils::ChooseBestResolution()).
   //! Asked before Kodi's choice (automatic false: the setting at "Always") and after it, with gui

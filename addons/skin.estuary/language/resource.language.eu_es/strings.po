@@ -5641,6 +5641,18 @@ msgid "Plays a video in a mode of the display of its own size, at the refresh ra
 msgstr "Bideo bat pantailaren bere tamainako modu batean erreproduzitzen du, ‘Doitu pantailaren freskatze-maiztasuna’-k berarentzat aukeratzen duen freskatze-maiztasunean: 1920x1080-ko film bat 1920x1080-n irteten da menuak 3840x2160-n dituen telebista batean, eta telebistak eskalatzen du. Desaktibatuta (lehenetsia): bideoa Kodik aukeratzen duen tamainan irteten da, normalean menuena, eta txartel grafikoak eskalatzen du; LibreELEC Hades-en upscaler-ek (erreproduzitzailearen informazioko Bideoa orria) eta Kodiren eskalatze-metodoak irudia aldatzen dute txartel grafikoak eskalatzen duen tokian bakarrik. Pantailak freskatze-maiztasun horretan bideoaren tamainako modurik ez duen tokian, bideoa ezarpen hau desaktibatuta bezala erreproduzitzen da. Menuek HDMI 2.1-en esteka azkarrena behar duten tokian (FRL: 3840x2160 120 Hz-tan NVIDIA grafikoetan), 296 MHz baino gutxiagoko bideo-modu bat (1920x1080 23,976tik 60 Hz-ra) TMDS esteka zaharragotik doa, NVIDIA-ren kontrolatzaileak hautatzen duen bezala; menuetara itzultzean irteera lehenik itzaltzen da, eta irudia itzultzen ez den tokian menuak 3840x2160-ra 60 Hz-tan pasatzen dira hurrengo bideora arte. Dolby Vision natiboa (Dolby Vision duen telebista batera bidalia) beti 3840x2160-n irteten da: LibreELEC Hades-ek bere Dolby Vision seinalea tamaina horretan bakarrik egiten du, beraz txartel grafikoak 1080p Dolby Vision bideo bat handitzen du. Zerrenda zuri batekin (Sistema > Pantaila > Zerrenda zuria) zerrenda zuriak aukeratzen ditu moduak eta beren tamainak, eta ezarpen honek ez du ezer egiten. ‘Bideoa bere maiztasunean VRR-rekin’ ere aktibatuta dagoenean, tamainak irabazten du: bideoa modu-aldaketa batean doa bere tamainako moduara, pantailaren VRR barruti horretako freskatze-maiztasun altuenarekin (1920x1080 120 Hz-tan LG C5 batean), bere maiztasunean VRR-rekin; pantailak tamaina horretako moduak dituen eta VRR-dun bat ere ez duen tokian, modu-aldaketa maiztasun zehatzera da, VRR gabe bezala. ‘Doitu pantailaren freskatze-maiztasuna’ behar du. kodi.log-ek bideo bakoitzerako zer aukeratu den esaten du."
 
 #: system/settings/settings.xml
+#. Hades: label of "videoscreen.hadesamdhdr10plusvrr" (core #62147)
+msgctxt "#54147"
+msgid "HDR10+ / VRR (AMD HDMI)"
+msgstr "HDR10+ / VRR (AMD HDMI)"
+
+#: system/settings/settings.xml
+#. Hades: help of "videoscreen.hadesamdhdr10plusvrr" (core #62148)
+msgctxt "#54148"
+msgid "Allow VRR for HDR10+ videos over AMD HDMI. Turn this off if the picture flickers or the display loses HDR10+."
+msgstr "Baimendu VRR erabiltzea HDR10+ bideoetan AMDren HDMI irteeraren bidez. Desaktibatu aukera hau irudiak dir-dir egiten badu edo HDR10+ desagertzen bada."
+
+#: system/settings/settings.xml
 #. Setting label: SDR videos of BT.2020 sent as they are (core #62120)
 msgctxt "#54120"
 msgid "Keep the wide colours of SDR videos (BT.2020)"

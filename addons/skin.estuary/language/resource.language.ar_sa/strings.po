@@ -5653,6 +5653,18 @@ msgid "Plays a video in a mode of the display of its own size, at the refresh ra
 msgstr "يشغّل الفيديو في وضع للشاشة بحجمه الخاص، وبمعدل التحديث الذي يختاره له 'تعديل معدل تحديث الشاشة': فيلم 1920x1080 يخرج بدقة 1920x1080 على تلفزيون قوائمه بدقة 3840x2160، ويكبّره التلفزيون. متوقف (الافتراضي): يخرج الفيديو بالحجم الذي يختاره Kodi، وهو عادةً حجم القوائم، وتكبّره بطاقة الرسوميات؛ ومكبّرات الصورة في LibreELEC Hades (صفحة الفيديو في معلومات المشغل) وطريقة التحجيم في Kodi لا تغيّر الصورة إلا حيث تكبّرها بطاقة الرسوميات. وحيث لا يكون في الشاشة وضع بحجم الفيديو عند معدل التحديث ذاك، يُشغَّل الفيديو كما لو أن هذا الإعداد متوقف. وحيث تحتاج القوائم إلى أسرع وصلة في HDMI 2.1 (FRL: 3840x2160 عند 120 Hz في رسوميات NVIDIA)، فإن وضع فيديو أقل من 296 MHz (1920x1080 عند 23.976 إلى 60 Hz) يمر عبر وصلة TMDS الأقدم، كما يختارها برنامج تشغيل NVIDIA؛ والعودة إلى القوائم توقف الخرج أولًا، وحيث لا تعود الصورة تنتقل القوائم إلى 3840x2160 عند 60 Hz حتى الفيديو التالي. أما Dolby Vision الأصلي (المرسل إلى تلفزيون يدعم Dolby Vision) فيخرج دائمًا بدقة 3840x2160: يصنع LibreELEC Hades إشارة Dolby Vision بذلك الحجم فقط، فتكبّر بطاقة الرسوميات فيديو Dolby Vision بدقة 1080p. مع قائمة بيضاء (النظام > العرض > القائمة البيضاء) تختار القائمة البيضاء الأوضاع وأحجامها، ولا يفعل هذا الإعداد شيئًا. ومع تشغيل 'الفيديو بمعدله الخاص مع VRR' أيضًا، يغلب الحجم: ينتقل الفيديو بتغيير وضع واحد إلى وضع حجمه ذي أعلى معدل تحديث ضمن نطاق VRR للشاشة (1920x1080 عند 120 Hz على LG C5)، بمعدله الخاص مع VRR فيه؛ وحيث للشاشة أوضاع بذلك الحجم وليس فيها وضع مع VRR، يكون تغيير الوضع إلى المعدل الدقيق، كما بدون VRR. يحتاج إلى 'تعديل معدل تحديث الشاشة'. يذكر kodi.log ما اختير لكل فيديو."
 
 #: system/settings/settings.xml
+#. Hades: label of "videoscreen.hadesamdhdr10plusvrr" (core #62147)
+msgctxt "#54147"
+msgid "HDR10+ / VRR (AMD HDMI)"
+msgstr "HDR10+ / VRR (AMD HDMI)"
+
+#: system/settings/settings.xml
+#. Hades: help of "videoscreen.hadesamdhdr10plusvrr" (core #62148)
+msgctxt "#54148"
+msgid "Allow VRR for HDR10+ videos over AMD HDMI. Turn this off if the picture flickers or the display loses HDR10+."
+msgstr "السماح باستخدام VRR مع فيديوهات HDR10+ عبر HDMI من AMD. أوقف هذا الخيار إذا ومضت الصورة أو اختفى HDR10+."
+
+#: system/settings/settings.xml
 #. Setting label: SDR videos of BT.2020 sent as they are (core #62120)
 msgctxt "#54120"
 msgid "Keep the wide colours of SDR videos (BT.2020)"

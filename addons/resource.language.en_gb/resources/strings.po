@@ -28873,6 +28873,18 @@ msgctxt "#62146"
 msgid "Plays a video in a mode of the display of its own size, at the refresh rate that \"Adjust display refresh rate\" chooses for it: a film of 1920x1080 goes out at 1920x1080 on a TV whose menus are at 3840x2160, and the TV scales it. Off (the default): the video goes out at the size Kodi chooses, usually that of the menus, and the graphics card scales it; the upscalers of LibreELEC Hades (the Video page of the player information) and Kodi's scaling method only change the picture where the graphics card scales it. Where the display has no mode of the video's size at that refresh rate, the video plays as with this setting off. Where the menus need the fastest link of HDMI 2.1 (FRL: 3840x2160 at 120 Hz on NVIDIA graphics), a video mode of less than 296 MHz (1920x1080 at 23.976 to 60 Hz) goes over the older TMDS link, as NVIDIA's driver chooses it; the way back to the menus turns the output off first, and where the picture does not come back the menus go to 3840x2160 at 60 Hz until the next video. Native Dolby Vision (sent to a TV that has Dolby Vision) always goes out at 3840x2160: LibreELEC Hades makes its Dolby Vision signal at that size only, so the graphics card enlarges a 1080p Dolby Vision video. With a whitelist (System > Display > Whitelist) the whitelist chooses the modes and their sizes, and this setting does nothing. With \"Video at its own rate with VRR\" on as well, the size wins: the video goes in one change of mode to the mode of its size with the highest refresh rate in the display's VRR range (1920x1080 at 120 Hz on an LG C5), at its own rate with VRR in it; where the display has modes of that size and none with VRR, the change of mode is to the exact rate, as without VRR. Needs \"Adjust display refresh rate\". kodi.log says what was chosen for each video."
 msgstr ""
 
+#: system/settings/settings.xml
+#. Hades: label of "videoscreen.hadesamdhdr10plusvrr" (translated in Estuary (#54147))
+msgctxt "#62147"
+msgid "HDR10+ / VRR (AMD HDMI)"
+msgstr ""
+
+#: system/settings/settings.xml
+#. Hades: help of "videoscreen.hadesamdhdr10plusvrr" (translated in Estuary (#54148))
+msgctxt "#62148"
+msgid "Allow VRR for HDR10+ videos over AMD HDMI. Turn this off if the picture flickers or the display loses HDR10+."
+msgstr ""
+
 #. Hades: label of setting "audiooutput.hadespconaudio"; translated in Estuary (#52978)
 #: system/settings/settings.xml
 msgctxt "#62160"

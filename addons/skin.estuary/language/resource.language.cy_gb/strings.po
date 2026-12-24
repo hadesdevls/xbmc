@@ -5653,6 +5653,18 @@ msgid "Plays a video in a mode of the display of its own size, at the refresh ra
 msgstr "Yn chwarae fideo mewn modd o'r dangosydd o'i faint ei hun, ar yr amlder ail-lwytho y mae \"Addasu amlder ail-lwytho'r dangosydd\" yn ei ddewis ar ei gyfer: mae ffilm 1920x1080 yn mynd allan ar 1920x1080 ar deledu y mae ei ddewislenni ar 3840x2160, ac mae'r teledu yn ei graddio. Wedi'i ddiffodd (y rhagosodiad): mae'r fideo'n mynd allan ar y maint y mae Kodi yn ei ddewis, maint y dewislenni fel arfer, ac mae'r cerdyn graffeg yn ei raddio; dim ond lle mae'r cerdyn graffeg yn graddio y mae uwchraddwyr LibreELEC Hades (tudalen Fideo gwybodaeth y chwaraewr) a dull graddio Kodi yn newid y llun. Lle nad oes gan y dangosydd fodd o faint y fideo ar yr amlder ail-lwytho hwnnw, mae'r fideo'n chwarae fel gyda'r gosodiad hwn wedi'i ddiffodd. Lle mae'r dewislenni angen cyswllt cyflymaf HDMI 2.1 (FRL: 3840x2160 ar 120 Hz ar graffeg NVIDIA), mae modd fideo o lai na 296 MHz (1920x1080 ar 23.976 i 60 Hz) yn mynd dros y cyswllt TMDS hŷn, fel y mae gyrrwr NVIDIA yn ei ddewis; mae'r ffordd yn ôl i'r dewislenni yn diffodd yr allbwn yn gyntaf, a lle nad yw'r llun yn dod yn ôl mae'r dewislenni'n mynd i 3840x2160 ar 60 Hz tan y fideo nesaf. Mae Dolby Vision brodorol (a anfonir i deledu sydd â Dolby Vision) bob amser yn mynd allan ar 3840x2160: mae LibreELEC Hades yn gwneud ei signal Dolby Vision ar y maint hwnnw yn unig, felly mae'r cerdyn graffeg yn helaethu fideo Dolby Vision 1080p. Gyda rhestr wen (System > Dangosydd > Rhestr Wen) mae'r rhestr wen yn dewis y moddau a'u meintiau, ac nid yw'r gosodiad hwn yn gwneud dim. Gyda \"Fideo ar ei gyfradd ei hun gyda VRR\" ymlaen hefyd, y maint sy'n ennill: mae'r fideo'n mynd mewn un newid modd i'r modd o'i faint gyda'r amlder ail-lwytho uchaf yn ystod VRR y dangosydd (1920x1080 ar 120 Hz ar LG C5), ar ei gyfradd ei hun gyda VRR ynddo; lle mae gan y dangosydd foddau o'r maint hwnnw a dim un â VRR, mae'r newid modd i'r union gyfradd, fel heb VRR. Mae angen \"Addasu amlder ail-lwytho'r dangosydd\". Mae kodi.log yn dweud beth a ddewiswyd ar gyfer pob fideo."
 
 #: system/settings/settings.xml
+#. Hades: label of "videoscreen.hadesamdhdr10plusvrr" (core #62147)
+msgctxt "#54147"
+msgid "HDR10+ / VRR (AMD HDMI)"
+msgstr "HDR10+ / VRR (AMD HDMI)"
+
+#: system/settings/settings.xml
+#. Hades: help of "videoscreen.hadesamdhdr10plusvrr" (core #62148)
+msgctxt "#54148"
+msgid "Allow VRR for HDR10+ videos over AMD HDMI. Turn this off if the picture flickers or the display loses HDR10+."
+msgstr "Caniatáu VRR ar gyfer fideos HDR10+ dros HDMI AMD. Diffoddwch yr opsiwn hwn os yw’r llun yn crynu neu os yw HDR10+ yn diflannu."
+
+#: system/settings/settings.xml
 #. Setting label: SDR videos of BT.2020 sent as they are (core #62120)
 msgctxt "#54120"
 msgid "Keep the wide colours of SDR videos (BT.2020)"

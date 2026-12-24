@@ -341,6 +341,7 @@ public:
   bool SupportsPassiveDeepChoice() const override { return m_linkAmdgpuDualMode; }
   bool SupportsHdmiVrrChoice() const override { return m_hdmiVrrChoice; }
   bool SupportsVrrVideoChoice() const override { return m_vrrVideoChoice; }
+  bool SupportsAmdHdr10PlusVrr() const override;
   bool SupportsContentTypeChoice() const override { return m_contentTypeChoice; }
   bool TakeVideoAtOwnRate(float fps,
                           bool is3D,
@@ -736,6 +737,7 @@ protected:
   bool m_vrrCheckDone = false; //!< the first second judged
   //! since when no video is on its way to the screen (PaceVrrVideo(): ends a refusal)
   std::optional<std::chrono::steady_clock::time_point> m_vrrNoVideoSince;
+  std::atomic<bool> m_amdHdr10PlusSlots{false};
   bool m_vrrVideoChoice = false; //!< the output offers VRR: the setting is shown
   bool m_vrrActive = false;
   VrrWanted m_vrrNow;

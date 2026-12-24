@@ -5653,6 +5653,18 @@ msgid "Plays a video in a mode of the display of its own size, at the refresh ra
 msgstr "Ka purei i tētahi ataata i tētahi aratau o te whakaatu o tōna ake rahi, i te tere whakahōu e kōwhiri ai \"Whakatikatika i te tere whakahou whakaaturanga\" mōna: ka puta tētahi kiriata 1920x1080 i te 1920x1080 i runga i tētahi TV kei te 3840x2160 ōna tahua, ā, mā te TV e tauine. Weto (te taunoa): ka puta te ataata i te rahi e kōwhiri ai a Kodi, te nuinga ko tērā o ngā tahua, ā, mā te kāri whakaahua e tauine; ko ngā kaiwhakanui a LibreELEC Hades (te whārangi Ataata o te mōhiohio kaipurei) me te tikanga tauine a Kodi ka whakarerekē anake i te pikitia ki hea e tauine ai te kāri whakaahua. Ki hea kāore he aratau o te rahi o te ataata i taua tere whakahōu a te whakaatu, ka purei te ataata pērā i te kore o tēnei tautuhinga. Ki hea e hiahia ana ngā tahua i te hononga tere rawa o te HDMI 2.1 (FRL: 3840x2160 i te 120 Hz i runga i te whakaahua NVIDIA), ka haere tētahi aratau ataata iti iho i te 296 MHz (1920x1080 i te 23.976 ki te 60 Hz) mā te hononga TMDS tawhito, pērā i tā te kaitaraiwa a NVIDIA e kōwhiri ai; ka whakaweto te ara hoki ki ngā tahua i te huaputa tuatahi, ā, ki hea kāore e hoki mai te pikitia ka haere ngā tahua ki te 3840x2160 i te 60 Hz tae noa ki te ataata e whai ake nei. Ka puta tonu te Dolby Vision taketake (e tukuna ana ki tētahi TV whai Dolby Vision) i te 3840x2160: ka hanga a LibreELEC Hades i tōna tohu Dolby Vision i taua rahi anake, nō reira ka whakarahi te kāri whakaahua i tētahi ataata Dolby Vision 1080p. Me tētahi rārangi whakaaetanga (Pūnaha > Whakaatu > Rārangi whakaaetanga) mā te rārangi whakaaetanga e kōwhiri ngā aratau me ō rātou rahi, ā, kāore tēnei tautuhinga e mahi i tētahi mea. Me \"Ataata i tōna ake tere me te VRR\" kua kā hoki, mā te rahi e toa: ka haere te ataata i te panoni aratau kotahi ki te aratau o tōna rahi me te tere whakahōu teitei rawa i te awhe VRR o te whakaatu (1920x1080 i te 120 Hz i runga i tētahi LG C5), i tōna ake tere me te VRR i roto; ki hea he aratau o taua rahi tā te whakaatu, ā, kāore he aratau whai VRR, ko te panoni aratau ki te tere tika, pērā i te kore o te VRR. Me \"Whakatikatika i te tere whakahou whakaaturanga\". Ka kī a kodi.log he aha i kōwhiri mō ia ataata."
 
 #: system/settings/settings.xml
+#. Hades: label of "videoscreen.hadesamdhdr10plusvrr" (core #62147)
+msgctxt "#54147"
+msgid "HDR10+ / VRR (AMD HDMI)"
+msgstr "HDR10+ / VRR (AMD HDMI)"
+
+#: system/settings/settings.xml
+#. Hades: help of "videoscreen.hadesamdhdr10plusvrr" (core #62148)
+msgctxt "#54148"
+msgid "Allow VRR for HDR10+ videos over AMD HDMI. Turn this off if the picture flickers or the display loses HDR10+."
+msgstr "Whakaaetia te VRR mō ngā ataata HDR10+ mā te HDMI o AMD. Whakawetohia tēnei kōwhiringa ki te kimo te atahanga, ki te ngaro rānei te HDR10+."
+
+#: system/settings/settings.xml
 #. Setting label: SDR videos of BT.2020 sent as they are (core #62120)
 msgctxt "#54120"
 msgid "Keep the wide colours of SDR videos (BT.2020)"

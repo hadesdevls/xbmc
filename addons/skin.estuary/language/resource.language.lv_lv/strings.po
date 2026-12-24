@@ -5645,6 +5645,18 @@ msgid "Plays a video in a mode of the display of its own size, at the refresh ra
 msgstr "Atskaņo video ekrāna režīmā ar savu izmēru, ar pārzīmēšanas biežumu, ko tam izvēlas \"Pielāgot ekrāna pārzīmēšanas biežumu\": 1920x1080 filma tiek izvadīta ar 1920x1080 televizoram, kura izvēlnes ir 3840x2160, un televizors to mērogo. Izslēgts (noklusējums): video tiek izvadīts ar izmēru, ko izvēlas Kodi, parasti izvēlņu izmēru, un grafikas karte to mērogo; LibreELEC Hades palielinātāji (atskaņotāja informācijas lapa Video) un Kodi mērogošanas metode maina attēlu tikai tur, kur to mērogo grafikas karte. Ja ekrānam ar šo biežumu nav režīma ar video izmēru, video tiek atskaņots kā ar šo iestatījumu izslēgtu. Ja izvēlnēm vajag ātrāko HDMI 2.1 saiti (FRL: 3840x2160 ar 120 Hz NVIDIA grafikai), video režīms zem 296 MHz (1920x1080 ar 23,976 līdz 60 Hz) iet pa vecāko TMDS saiti, kā to izvēlas NVIDIA draiveris; ceļš atpakaļ uz izvēlnēm vispirms izslēdz izvadi, un, ja attēls neatgriežas, izvēlnes līdz nākamajam video pāriet uz 3840x2160 ar 60 Hz. Dabiskais Dolby Vision (sūtīts televizoram, kuram ir Dolby Vision) vienmēr tiek izvadīts ar 3840x2160: LibreELEC Hades savu Dolby Vision signālu veido tikai šādā izmērā, tāpēc grafikas karte palielina 1080p Dolby Vision video. Ar baltu sarakstu (Sistēma > Attēls > Baltais saraksts) režīmus un to izmērus izvēlas baltais saraksts, un šis iestatījums neko nedara. Ja ieslēgts arī \"Video ar savu biežumu ar VRR\", uzvar izmērs: video vienā režīma maiņā pāriet uz sava izmēra režīmu ar augstāko pārzīmēšanas biežumu ekrāna VRR diapazonā (1920x1080 ar 120 Hz uz LG C5), ar savu biežumu ar VRR tajā; ja ekrānam ir šāda izmēra režīmi un nevienā nav VRR, režīma maiņa ir uz precīzo biežumu, kā bez VRR. Nepieciešams \"Pielāgot ekrāna pārzīmēšanas biežumu\". kodi.log norāda, kas katram video tika izvēlēts."
 
 #: system/settings/settings.xml
+#. Hades: label of "videoscreen.hadesamdhdr10plusvrr" (core #62147)
+msgctxt "#54147"
+msgid "HDR10+ / VRR (AMD HDMI)"
+msgstr "HDR10+ / VRR (AMD HDMI)"
+
+#: system/settings/settings.xml
+#. Hades: help of "videoscreen.hadesamdhdr10plusvrr" (core #62148)
+msgctxt "#54148"
+msgid "Allow VRR for HDR10+ videos over AMD HDMI. Turn this off if the picture flickers or the display loses HDR10+."
+msgstr "Atļaut VRR HDR10+ video, izmantojot AMD HDMI izeju. Ja attēls mirgo vai pazūd HDR10+, izslēdziet šo opciju."
+
+#: system/settings/settings.xml
 #. Setting label: SDR videos of BT.2020 sent as they are (core #62120)
 msgctxt "#54120"
 msgid "Keep the wide colours of SDR videos (BT.2020)"

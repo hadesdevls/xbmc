@@ -193,7 +193,7 @@ public:
   //! Hades: what the display declares in its HDMI Forum block, for the player information
   const HdmiForumSink& GetHdmiForumSink() const { return m_hdmiForum; }
   //! Hades: the display declares FreeSync over HDMI: AMD's vendor-specific data block is in the
-  //! EDID (EdidDeclaresFreeSync()), for the player information
+  //! EDID (ReadFreeSync()), for the player information
   bool DeclaresFreeSync() const { return m_freeSync; }
   //! Hades: what decides whether NVIDIA's driver names a 4K mode by an HDMI VIC and puts its CTA VIC in the
   //! AVI InfoFrame with HDR10+ (KODI::UTILS::NvkmsAviCtaVicWithHdr10Plus()), read from the raw EDID

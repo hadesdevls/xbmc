@@ -22,43 +22,6 @@ extern "C"
 {
 #include <libdisplay-info/cta.h>
 #include <libdisplay-info/edid.h>
-
-  namespace
-  {
-  /*!
- * \brief Hades: the range of AMD's FreeSync block in the CTA extensions of an EDID: a vendor-specific
- *        data block with OUI 00-00-1A whose feature byte says FreeSync, its minimum and maximum
- *        refresh rate in Hz in the bytes after it, as amdgpu reads it for an HDMI display
- *        (parse_hdmi_amd_vsdb()); 0 and 0 without one
- */
-  void FreeSyncRange(const std::vector<uint8_t>& edid, int& min, int& max)
-  {
-    min = max = 0;
-    for (size_t ext = 128; ext + 128 <= edid.size(); ext += 128)
-    {
-      const uint8_t* b = edid.data() + ext;
-      if (b[0] != 0x02)
-        continue;
-      const size_t end = std::min<size_t>(b[2], 127);
-      for (size_t i = 4; i < end;)
-      {
-        const unsigned int tag = b[i] >> 5;
-        const size_t length = b[i] & 0x1f;
-        if (i + 1 + length > end)
-          break;
-        // tag 3, OUI 00-00-1A (little-endian), then version, features, minimum, maximum
-        if (tag == 3 && length >= 7 && b[i + 1] == 0x1a && b[i + 2] == 0x00 && b[i + 3] == 0x00 &&
-            (b[i + 5] & 0x01) && b[i + 6] > 0 && b[i + 7] > b[i + 6])
-        {
-          min = b[i + 6];
-          max = b[i + 7];
-          return;
-        }
-        i += 1 + length;
-      }
-    }
-  }
-  } // namespace
 #include <libdisplay-info/info.h>
 }
 
@@ -518,13 +481,14 @@ CDisplayInfo::CDisplayInfo(const std::vector<uint8_t>& edid)
   // Hades: the HDR10+ block of any application version, 0 too (HDR10PlusVersion())
   m_hdr10PlusVersion = Hdr10PlusBlockVersion(edid);
   // Hades: AMD's FreeSync block, read from the raw EDID (FreeSyncMin())
-  FreeSyncRange(edid, m_freeSyncMin, m_freeSyncMax);
+  const auto freeSync = ReadFreeSync(edid);
+  m_freeSync = freeSync.declared;
+  m_freeSyncMin = freeSync.minHz;
+  m_freeSyncMax = freeSync.maxHz;
   // Hades: and what NVIDIA's driver names 4K modes by (GetHdmiVicSink())
   m_hdmiVicSink = HdmiVicSinkOf(edid);
   // Hades: and where the EDID comes from, with the sound formats it declares (GetHdmiPath())
   m_hdmiPath = EdidHdmiPathOf(edid);
-  // Hades: and FreeSync over HDMI, by AMD's block (DeclaresFreeSync())
-  m_freeSync = EdidDeclaresFreeSync(edid);
 }
 
 CDisplayInfo::~CDisplayInfo() = default;
