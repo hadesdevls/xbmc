@@ -194,6 +194,12 @@ struct dvbridge_plain {
 #define DVBRIDGE_RENDER_PLAIN_SDR 1
     int sdr;
     int sdr_primaries;
+    /* Hades: the container that the SDR picture goes out in, as the display is told: DVBRIDGE_PLAIN_PRIM_BT709 (0,
+     * as before, bit for bit) or DVBRIDGE_PLAIN_PRIM_BT2020 (SDR of BT.2020 sent in BT.2020, videoscreen.hadessdrbt2020:
+     * its colours as they are, not taken into BT.709 for a display that is told BT.2020). Another value refuses the
+     * picture. */
+#define DVBRIDGE_RENDER_PLAIN_SDR_CONTAINER 1
+    int sdr_container;
 };
 enum {
     DVBRIDGE_PLAIN_HDR = 0,
