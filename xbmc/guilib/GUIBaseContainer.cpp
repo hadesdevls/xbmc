@@ -14,6 +14,7 @@
 #include "GUIListItemLayout.h"
 #include "GUIMessage.h"
 #include "ServiceBroker.h"
+#include "cores/AudioEngine/Interfaces/AE.h"
 #include "guilib/GUIListItem.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
 #include "guilib/listproviders/IListProvider.h"
@@ -43,6 +44,12 @@ using namespace KODI;
 #define HOLD_TIME_END   3000
 #define SCROLLING_GAP   200U
 #define SCROLLING_THRESHOLD 300U
+
+namespace
+{
+// Hades: how far ahead the click of a held key is asked for, at most (s)
+constexpr double HELD_SOUND_AHEAD = 0.5;
+} // namespace
 
 CGUIBaseContainer::RENDERITEM::RENDERITEM(float newPosX,
                                           float newPosY,
@@ -394,8 +401,8 @@ void CGUIBaseContainer::Render()
       }
     }
 
-    if (m_heldSound.Pending() && !m_renderItems.empty())
-      m_heldSound.Draw(SoundPosition(), m_scroller.GetValue(), m_layout->Size(m_orientation));
+    if (!m_renderItems.empty())
+      DrawHeldSound();
 
     CServiceBroker::GetWinSystem()->GetGfxContext().RestoreClipRegion();
   }
@@ -1367,6 +1374,20 @@ void CGUIBaseContainer::SetContainerMoving(int direction)
 {
   if (direction)
     CServiceBroker::GetGUI()->GetInfoManager().GetInfoProviders().GetGUIControlsInfoProvider().SetContainerMoving(GetID(), direction > 0, m_scroller.IsScrolling());
+}
+
+void CGUIBaseContainer::DrawHeldSound()
+{
+  if (!m_heldSound.Pending())
+    return;
+  // A sound is heard after what the audio engine has queued, some 200 ms: asked for as the row
+  // crosses, it came when the row was gone, and after the list had stopped. The row that will be
+  // there when it is heard is the one that it is asked for.
+  IAE* ae = CServiceBroker::GetActiveAE();
+  const double heard = ae ? std::clamp(ae->GetSoundDelay(), 0.0, HELD_SOUND_AHEAD) : 0.0;
+  m_heldSound.Draw(SoundPosition(),
+                   m_scroller.GetValueAhead(static_cast<unsigned int>(heard * 1000.0)),
+                   m_layout->Size(m_orientation));
 }
 
 void CGUIBaseContainer::UpdateScrollOffset(unsigned int currentTime)

@@ -328,6 +328,12 @@ public:
    */
   virtual bool GetCurrentSinkFormat(AEAudioFormat &SinkFormat) { return false; }
 
+  /*!
+   * \brief Hades: how long after it is asked for a GUI sound leaves for the device, in seconds: what
+   *        is queued before it. 0 where it is not known.
+   */
+  virtual double GetSoundDelay() { return 0.0; }
+
 private:
   friend class IAEStreamDeleter;
   friend class IAESoundDeleter;

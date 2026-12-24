@@ -777,6 +777,7 @@ CScroller& CScroller::operator=(const CScroller &right)
   m_scrollValue = right.m_scrollValue;
   m_delta = right.m_delta;
   m_startTime = right.m_startTime;
+  m_updateTime = right.m_updateTime;
   m_startPosition = right.m_startPosition;
   m_hasResumePoint = right.m_hasResumePoint;
   m_duration = right.m_duration;
@@ -797,7 +798,7 @@ void CScroller::ScrollTo(float endPos)
   m_startTime = 0;
 }
 
-float CScroller::Tween(float progress)
+float CScroller::Tween(float progress) const
 {
   if (m_pTweener)
   {
@@ -824,8 +825,19 @@ float CScroller::Tween(float progress)
     return progress;
 }
 
+float CScroller::GetValueAhead(unsigned int ahead) const
+{
+  if (m_delta == 0)
+    return m_scrollValue;
+  // (a scroll asked for since the last update begins with the next one)
+  const unsigned int gone = (m_startTime ? m_updateTime - m_startTime : 0) + ahead;
+  return m_startPosition +
+         (gone >= m_duration ? 1.0f : Tween(static_cast<float>(gone) / m_duration)) * m_delta;
+}
+
 bool CScroller::Update(unsigned int time)
 {
+  m_updateTime = time;
   if (!m_startTime)
     m_startTime = time;
   if (m_delta != 0)

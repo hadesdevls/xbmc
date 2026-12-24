@@ -203,6 +203,8 @@ protected:
   virtual void ScrollToOffset(int offset);
   void SetContainerMoving(int direction);
   void UpdateScrollOffset(unsigned int currentTime);
+  //! Hades: tells the click of a held key where the list is drawn (KODI::INPUT::HeldListSound)
+  void DrawHeldSound();
 
   CScroller m_scroller;
   KODI::INPUT::HeldListSound m_heldSound;

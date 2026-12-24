@@ -7851,6 +7851,17 @@ bool CActiveAE::GetCurrentSinkFormat(AEAudioFormat &SinkFormat)
   return true;
 }
 
+// Hades: a GUI sound is mixed into the next packet of the engine, behind what is queued
+// (MixSounds()): of the program that plays, or the silence that the device is kept open with
+double CActiveAE::GetSoundDelay()
+{
+  if (m_stats.IsSuspended())
+    return 0.0;
+  AEDelayStatus status;
+  m_stats.GetDelay(status);
+  return std::max(status.GetDelay(), 0.0);
+}
+
 void CActiveAE::OnLostDisplay()
 {
   Message *reply;

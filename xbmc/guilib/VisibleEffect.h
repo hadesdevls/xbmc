@@ -257,6 +257,11 @@ public:
     return m_delta != 0 ? m_startPosition + m_delta : m_scrollValue;
   }
   void SetValue(float scrollValue) { m_scrollValue = scrollValue; }
+  /*!
+   * \brief Hades: where the scroll in progress will be, as Update() would leave it, without moving it
+   * \param ahead ms after the time of the last Update()
+   */
+  float GetValueAhead(unsigned int ahead) const;
 
   bool IsScrolling() const { return m_delta != 0; }
   bool IsScrollingUp() const { return m_delta < 0; }
@@ -265,13 +270,14 @@ public:
   unsigned int GetDuration() const { return m_duration; }
 
 private:
-  float Tween(float progress);
+  float Tween(float progress) const;
 
   float        m_scrollValue;
   float        m_delta;                   //!< Brief distance that we have to travel during scroll
   float        m_startPosition;           //!< Brief starting position of scroll
   bool         m_hasResumePoint;          //!< Brief check if we should tween from middle of the tween
   unsigned int m_startTime;               //!< Brief starting time of scroll
+  unsigned int m_updateTime{0}; //!< Hades: the time of the last Update()
 
   unsigned int m_duration;                //!< Brief duration of scroll
   std::shared_ptr<Tweener> m_pTweener;
