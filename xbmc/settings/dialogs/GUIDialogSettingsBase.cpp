@@ -610,6 +610,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // the test patterns (System > Display, or Picture calibration)
   if (labelId >= 63800 && labelId <= 63802)
     return CGUIUtils::GetHadesString(labelId, 55800 + (labelId - 63800));
+  // subtitles inside the picture (Player > Subtitles)
+  if (labelId == 63830 || labelId == 63831)
+    return CGUIUtils::GetHadesString(labelId, 55830 + (labelId - 63830));
   // the categories Dolby Vision, HDR, Projector and Picture calibration (System): labels, help
   if ((labelId >= 63700 && labelId <= 63707) || (labelId >= 63710 && labelId <= 63712))
     return CGUIUtils::GetHadesString(labelId, 55700 + (labelId - 63700));

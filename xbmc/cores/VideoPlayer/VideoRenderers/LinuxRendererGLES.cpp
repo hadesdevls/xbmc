@@ -698,8 +698,13 @@ void CLinuxRendererGLES::SubtitleBarsTick(int index)
     m_barsSettingRead = now;
     const auto component = CServiceBroker::GetSettingsComponent();
     const auto settings = component ? component->GetSettings() : nullptr;
-    const bool on = settings && settings->GetBool(CSettings::SETTING_SUBTITLES_HADESINBARS);
+    // (Hades: or inside the picture, just above the bar: the bar is found the same way)
+    const bool inBars = settings && settings->GetBool(CSettings::SETTING_SUBTITLES_HADESINBARS);
+    const bool inPicture =
+        !inBars && settings && settings->GetBool(CSettings::SETTING_SUBTITLES_HADESINPICTURE);
+    const bool on = inBars || inPicture;
     m_subtitleBarsOn = on;
+    m_subtitlesInPicture = inPicture;
     // (Hades: the bars are measured for the lens memory of a projector too, network/ProjectorFeed.h;
     // the subtitles go into them only with their setting)
     const bool measured = on || PROJECTOR::BarsWanted();

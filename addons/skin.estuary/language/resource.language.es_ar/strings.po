@@ -5485,6 +5485,18 @@ msgid "For films wider than the screen, such as 2.39:1 on a 16:9 TV: subtitles g
 msgstr "Para películas más anchas que la pantalla, como 2,39:1 en una tele 16:9: los subtítulos van a la barra negra bajo la imagen, para que nunca la tapen. Hades encuentra la barra solo: con los datos Dolby Vision de un video que los tiene, y si no midiendo la imagen (en una escena clara, unos segundos después de empezar la película; las escenas oscuras y los fundidos nunca mueven los subtítulos, y cuando una escena IMAX ocupa más de la pantalla vuelven arriba al instante). En la barra tienen que caber dos líneas con tu tamaño de subtítulos: con un tamaño de 38 o menos caben en la barra de una película 2,39:1 en una pantalla 16:9, con 34 o menos en la de una 2,35:1; si no, los subtítulos se quedan donde están. Van allí los subtítulos de texto y los de imagen (PGS de Blu-ray); los que colocás tú (Posición en pantalla: Manual) o arriba, los ASS con estilo propio y los videos 3D se quedan como están. Desactivado por defecto."
 
 #: system/settings/settings.xml
+#. Hades: label of setting "subtitles.hadesinpicture" (core #63830)
+msgctxt "#55830"
+msgid "Subtitles inside the picture"
+msgstr "Subtítulos dentro de la imagen"
+
+#: system/settings/settings.xml
+#. Hades: help of setting "subtitles.hadesinpicture" (core #63831)
+msgctxt "#55831"
+msgid "For films wider than the screen, such as 2.39:1 on a 16:9 TV: subtitles go inside the picture, just above the black bar under it, picture subtitles (Blu-ray PGS) too. What it is for: with Dolby Vision, a TV that lifts the shadows wherever something is drawn over the picture keeps the black bars black, because nothing is drawn over them. The cost: subtitles cover the bottom of the picture. Hades finds the bar itself, as for Subtitles in the black bars. Subtitles that you place yourself (Position on screen: Manual) or at the top, styled ASS subtitles, 3D videos and disc menus are left as they are. Not together with Subtitles in the black bars. Off by default."
+msgstr "Para películas más anchas que la pantalla, como 2,39:1 en una tele 16:9: los subtítulos van dentro de la imagen, justo encima de la barra negra de abajo, también los de imagen (PGS de Blu-ray). Para qué sirve: con Dolby Vision, una tele que aclara las sombras allí donde se dibuja algo sobre la imagen mantiene negras las barras, porque no se dibuja nada sobre ellas. Lo que cuesta: los subtítulos tapan la parte de abajo de la imagen. Hades encuentra la barra solo, como en Subtítulos en las barras negras. Los que colocás tú (Posición en pantalla: Manual) o arriba, los ASS con estilo propio, los videos 3D y los menús de disco se quedan como están. No va junto con Subtítulos en las barras negras. Desactivado por defecto."
+
+#: system/settings/settings.xml
 #. Hades: label of setting "subtitles.hadesstereodepth" (core #62390)
 msgctxt "#54390"
 msgid "Depth of subtitles and menus over 3D video"

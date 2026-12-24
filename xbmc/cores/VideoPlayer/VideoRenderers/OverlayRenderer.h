@@ -232,14 +232,16 @@ namespace OVERLAY {
      */
     void SetBitmapsKeptInView(bool keep) { m_bitmapsInView = keep; }
     //! Hades: subtitles in the black bars (SubtitleBars.h): the setting, the bar under the picture,
-    //! and whether a menu of the disc is shown (nothing moves then)
-    void SetSubtitleBars(bool on, const KODI::SUBTITLES::BARS::Bar& bar, bool menu)
+    //! and whether a menu of the disc is shown (nothing moves then); inPicture: they go inside the
+    //! picture, just above the bar (subtitles.hadesinpicture), not into it
+    void SetSubtitleBars(bool on, const KODI::SUBTITLES::BARS::Bar& bar, bool menu, bool inPicture)
     {
       if (!(bar == m_bars))
         m_barsTallest = 0.0f;
       m_barsOn = on;
       m_bars = bar;
       m_barsMenu = menu;
+      m_barsInPicture = inPicture;
     }
     void SetVideoRect(CRect &source, CRect &dest, CRect &view);
     void SetStereoMode(const std::string &stereomode);
@@ -409,6 +411,7 @@ namespace OVERLAY {
     // what kodi.log said last (a line where it changes)
     bool m_barsOn{false};
     bool m_barsMenu{false};
+    bool m_barsInPicture{false};
     KODI::SUBTITLES::BARS::Bar m_bars;
     mutable float m_barsTallest{0.0f};
     mutable struct
@@ -424,7 +427,7 @@ namespace OVERLAY {
     bool BarsApply() const;
     //! Hades: ... the room under the picture for a block of need pixels, said in kodi.log where it
     //! changes (kind: what is placed)
-    KODI::SUBTITLES::BARS::Place BarsPlace(float need, const char* kind) const;
+    KODI::SUBTITLES::BARS::Place BarsPlace(float need, const char* kind, float margin = 0.0f) const;
     //! Hades: ... where the bottom of the box of text subtitles that Kodi styles goes (the line
     //! position of libass), or nothing where they stay where Kodi puts them
     std::optional<double> BarsTextPosition(const CDVDOverlayLibass& overlay,

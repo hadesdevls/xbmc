@@ -53,6 +53,13 @@
  * Not moved: subtitles placed by the user (Position on screen: Manual), at the top, styled ASS
  * subtitles that keep their own places, a 3D video (each eye has its own place and depth), a menu of a
  * disc. Nothing here uses Kodi: a host test runs it.
+ *
+ * Hades: the other way, subtitles inside the picture (subtitles.hadesinpicture, off by default, issue #40):
+ * the same bar, and the subtitles go just above it (PlaceAbove()), where Kodi's "Bottom of video" puts them
+ * for a video whose picture has no bars inside it: the bottom of the active picture less the vertical
+ * margin of the subtitles. With native Dolby Vision nothing is then drawn over the bars, which the level 5
+ * block sent keeps out of the active area: a TV that lifts the shadows inside that area keeps them black.
+ * The same subtitles are left as they are.
  */
 namespace KODI::SUBTITLES::BARS
 {
@@ -308,6 +315,9 @@ struct Rect
 struct Place
 {
   bool inBar = false; //!< they go into the room under the picture
+  //! Hades: they go inside the picture, just above the room under it (PlaceAbove()): blockBottom is the
+  //! bottom of the block then
+  bool above = false;
   float pictureBottom = 0; //!< the bottom of the active picture on the screen
   float room = 0; //!< the room under it, to the bottom of the screen
   float blockBottom = 0; //!< the bottom of the block of two lines of text, where inBar
@@ -316,6 +326,7 @@ struct Place
 
 constexpr const char* WHY_NO_ROOM = "the picture reaches the bottom of the screen";
 constexpr const char* WHY_TOO_SMALL = "the room under the picture is too small for two lines";
+constexpr const char* WHY_PICTURE_TOO_SMALL = "the picture is too small for them above the bar";
 
 /*!
  * \brief Where the bottom of a block of text goes in the room under the picture
@@ -326,10 +337,9 @@ constexpr const char* WHY_TOO_SMALL = "the room under the picture is too small f
  * \param need the height of two lines of text with their borders
  * \param gap the least room between the picture and the text, and between the text and the bottom
  */
-inline Place PlaceIn(
-    const Rect& source, const Rect& dest, const Rect& view, const Bar& bar, float need, float gap)
+//! the bottom of the active picture on the screen (PlaceIn())
+inline float PictureBottom(const Rect& source, const Rect& dest, const Rect& view, const Bar& bar)
 {
-  Place p;
   const float height = static_cast<float>(bar.height > 0 ? bar.height : 0);
   float bottom = dest.y2;
   if (bar.rows > 0 && height > 0 && source.Height() > 0)
@@ -337,7 +347,14 @@ inline Place PlaceIn(
     const float row = height - static_cast<float>(bar.rows);
     bottom = dest.y1 + (row - source.y1) * dest.Height() / source.Height();
   }
-  bottom = std::clamp(bottom, view.y1, std::max(view.y1, view.y2));
+  return std::clamp(bottom, view.y1, std::max(view.y1, view.y2));
+}
+
+inline Place PlaceIn(
+    const Rect& source, const Rect& dest, const Rect& view, const Bar& bar, float need, float gap)
+{
+  Place p;
+  const float bottom = PictureBottom(source, dest, view, bar);
   p.pictureBottom = bottom;
   p.room = view.y2 - bottom;
   if (p.room <= 0)
@@ -356,6 +373,45 @@ inline Place PlaceIn(
 }
 
 /*!
+ * \brief Hades: subtitles inside the picture (subtitles.hadesinpicture): the bottom of a block of text, or of a
+ *        group of lines of a picture subtitle, just above the bar under the picture, as Kodi's "Bottom of
+ *        video" places it for a picture without bars inside it
+ * \param need the height of the block (two lines of text with their borders, or the group)
+ * \param margin the room between the bottom of the picture and the block: the vertical margin of the
+ *        subtitles, at least gap (so that nothing drawn reaches into the bar)
+ * \return above, with blockBottom, where there is a bar or room under the picture and the block fits above
+ *         it; otherwise not moved: the picture reaches the bottom of the screen (Kodi's place is in it), or
+ *         the block does not fit in the picture
+ */
+inline Place PlaceAbove(const Rect& source,
+                        const Rect& dest,
+                        const Rect& view,
+                        const Bar& bar,
+                        float need,
+                        float margin,
+                        float gap)
+{
+  Place p;
+  p.pictureBottom = PictureBottom(source, dest, view, bar);
+  p.room = view.y2 - p.pictureBottom;
+  if (p.room <= 0)
+  {
+    p.why = WHY_NO_ROOM;
+    return p;
+  }
+  const float bottom = p.pictureBottom - std::max(margin, gap);
+  const float top = std::max(view.y1, std::min(dest.y1, dest.y2));
+  if (bottom - need < top)
+  {
+    p.why = WHY_PICTURE_TOO_SMALL;
+    return p;
+  }
+  p.above = true;
+  p.blockBottom = bottom;
+  return p;
+}
+
+/*!
  * \brief Where a group of lines of a picture subtitle goes in the room of a place: its bottom where
  *        the bottom of two lines of text goes, the room for two lines being that of the tallest group
  *        seen (tallest), so that one line and two lines sit on the same line; nowhere (a negative
@@ -367,6 +423,19 @@ inline float GroupBottom(const Place& place, float groupHeight, float tallest, f
     return -1.0f;
   const float block = std::clamp(std::max(tallest, groupHeight), 0.0f, place.room - 2 * gap);
   return place.pictureBottom + (place.room + block) / 2;
+}
+
+/*!
+ * \brief Hades: where a group of lines of a picture subtitle goes inside the picture (PlaceAbove() made for
+ *        its height): its bottom at the bottom of the block, where it reaches below it (into the bar);
+ *        nowhere (a negative value) where it is above it already, as the disc put it, or the place is not
+ *        above
+ */
+inline float GroupBottomAbove(const Place& place, float groupBottom)
+{
+  if (!place.above || groupBottom <= place.blockBottom)
+    return -1.0f;
+  return place.blockBottom;
 }
 
 } // namespace KODI::SUBTITLES::BARS
