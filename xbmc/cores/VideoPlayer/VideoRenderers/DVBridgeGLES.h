@@ -654,6 +654,8 @@ public:
   bool Upscaled() const { return m_renderer && dvbridge_render_upscaled(m_renderer); }
   const dvbridge_picture_info* DrawnPictureInfo() const
   {
+    if (!m_convertCopied || m_convertRequest != m_convertPath)
+      return nullptr;
     return dvbridge_render_picture_info(m_renderer);
   }
   //! Hades: libplacebo could not draw them on this GPU (the picture was drawn without them)
@@ -694,6 +696,14 @@ public:
                       const dvbridge_gl_rect* area = nullptr,
                       int shiftX = 0,
                       int shiftY = 0);
+  //! The renderer dropped its buffers. Keep GPU resources, never their old contents.
+  void DiscardConvertedPicture()
+  {
+    m_convertSerial = 0;
+    m_convertDrawn = false;
+    m_convertDrawnNow = false;
+    m_convertCopied = false;
+  }
   //! What was reconstructed with this bridge, for the log
   void LogConversion() const;
   //! Hades: the framebuffer that CopyConversion() copies the pictures that follow to, and the range
@@ -942,6 +952,22 @@ private:
   dvbridge_view m_convertView{}; //!< of the last picture that was reconstructed
   int m_convertWidth = 0;
   int m_convertHeight = 0;
+  // A mapped base layer and a reconstruction can have the very same serial and view.
+  // Keep what is being requested separate from what the last complete texture contains.
+  enum class ConversionPath : uint8_t
+  {
+    REBUILT,
+    MAPPED,
+    UPSCALED_PQ,
+    UPSCALED_HLG,
+    UPSCALED_SDR_709,
+    UPSCALED_SDR_2020
+  };
+  void RequestConversion(unsigned int video, ConversionPath path);
+  unsigned int m_convertVideo = 0;
+  ConversionPath m_convertRequest = ConversionPath::REBUILT;
+  ConversionPath m_convertPath = ConversionPath::REBUILT;
+  bool m_convertCopied = false; //!< safe to repeat if a later picture cannot be drawn
   //! The last picture that came to be reconstructed: its serial (0: none), where it was to go,
   //! and whether it was reconstructed
   unsigned int m_convertSerial = 0;

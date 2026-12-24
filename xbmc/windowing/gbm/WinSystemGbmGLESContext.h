@@ -424,6 +424,7 @@ public:
    * \param plain the colour of the picture (dvbridge_render_plain())
    * \return 1: this picture; 0: it could not be mapped, and the one before it is in its place;
    *         -1: nothing was drawn (the caller draws it its own way)
+   *         -2: nothing was to be drawn into the window (DVBRIDGE::CONVERSION_NOT_ASKED)
    */
   int RenderPlainMapping(const CDVBridgeGLES::Layer& layer,
                          const dvbridge_plain& plain,
@@ -469,6 +470,7 @@ public:
    *        RenderPlainMapping(), with no mapping
    * \return 1: this picture; 0: it could not be drawn, and the one before it is in its place;
    *         -1: nothing was drawn (the caller draws it its own way)
+   *         -2: nothing was to be drawn into the window (DVBRIDGE::CONVERSION_NOT_ASKED)
    */
   int RenderUpscaled(const CDVBridgeGLES::Layer& layer,
                      const dvbridge_plain& plain,
@@ -480,6 +482,8 @@ public:
   void DisableUpscaler(const char* reason, bool tellOnScreen = false);
   //! Hades: ... not in this video (any thread)
   bool UpscalerUsable() const { return !m_upscaleDisabled.load(std::memory_order_relaxed); }
+  //! The renderer discarded its picture and packet together. Render thread only.
+  void DiscardConvertedPicture();
   //! The renderer fell back to Kodi for the current picture.
   void ClearConversionInfo() { m_conversionCopied = false; }
   //! White (cd/m2) and display gamma of the current SDR conversion, if any. Render thread only.

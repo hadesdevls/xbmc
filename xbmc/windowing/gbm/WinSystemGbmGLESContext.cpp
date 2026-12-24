@@ -6047,6 +6047,14 @@ void CWinSystemGbmGLESContext::DisablePlainMapping(const char* reason)
                                  : "Kodi's own tone mapping (Hable) draws it");
 }
 
+void CWinSystemGbmGLESContext::DiscardConvertedPicture()
+{
+  m_conversionCopied = false;
+  m_dvPlusCopied.reset();
+  if (m_dvConvertBridge)
+    m_dvConvertBridge->DiscardConvertedPicture();
+}
+
 void CWinSystemGbmGLESContext::EndDVConversion()
 {
   // Hades: the fidelity step-down of the conversion: what was found stays, the windows and the flips begin again
@@ -7010,12 +7018,12 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
   int shiftY = 0;
   if (m_stereoRole == KODI::UTILS::STEREO3D::Role::NONE &&
       !PlainPictureEye(from, to, shiftX, shiftY))
-    return -1;
+    return DVBRIDGE::CONVERSION_NOT_ASKED;
   const DVBRIDGE::ConversionPlace place =
       DVBRIDGE::PlaceConversion(from.x1, from.y1, from.x2, from.y2, to.x1, to.y1, to.x2, to.y2,
                                 layer.width, layer.height, m_nWidth, m_nHeight);
   if (!place.valid)
-    return -1;
+    return DVBRIDGE::CONVERSION_NOT_ASKED;
   dvbridge_view view{};
   view.src_x0 = place.srcX0;
   view.src_y0 = place.srcY0;
@@ -7029,7 +7037,7 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
   glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &target);
   // (the window: OutputFramebuffer(), as RenderDVConversion())
   if (target != static_cast<GLint>(KODI::RENDERING::OutputFramebuffer()))
-    return -1;
+    return DVBRIDGE::CONVERSION_NOT_ASKED;
   // Hades: the planes of this picture (mapped), measured by the video analyser while it is
   // open (its input: HadesScopesInput.h), before its passes are timed; nothing of them changes
   if (HADES_SCOPES::IsActive() && layer.stereo == 0 &&
@@ -7395,12 +7403,12 @@ int CWinSystemGbmGLESContext::RenderUpscaled(const CDVBridgeGLES::Layer& layer,
   int shiftX = 0;
   int shiftY = 0;
   if (!PlainPictureEye(from, to, shiftX, shiftY))
-    return -1;
+    return DVBRIDGE::CONVERSION_NOT_ASKED;
   const DVBRIDGE::ConversionPlace place =
       DVBRIDGE::PlaceConversion(from.x1, from.y1, from.x2, from.y2, to.x1, to.y1, to.x2, to.y2,
                                 layer.width, layer.height, m_nWidth, m_nHeight);
   if (!place.valid)
-    return -1;
+    return DVBRIDGE::CONVERSION_NOT_ASKED;
   dvbridge_view view{};
   view.src_x0 = place.srcX0;
   view.src_y0 = place.srcY0;
@@ -7414,7 +7422,7 @@ int CWinSystemGbmGLESContext::RenderUpscaled(const CDVBridgeGLES::Layer& layer,
   glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &target);
   // (the window: OutputFramebuffer(), as RenderDVConversion())
   if (target != static_cast<GLint>(KODI::RENDERING::OutputFramebuffer()))
-    return -1;
+    return DVBRIDGE::CONVERSION_NOT_ASKED;
   // Hades: the planes of this picture (upscaled), measured by the video analyser while it is
   // open (its input: HadesScopesInput.h), before its passes are timed; nothing of them changes
   if (HADES_SCOPES::IsActive() && layer.stereo == 0 &&

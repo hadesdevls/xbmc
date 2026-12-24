@@ -335,6 +335,7 @@ int CRendererVAAPIGLES::RenderPlainMapping(int idx)
   if (!PlanesOf(m_vaapiFourcc, m_sourceWidth, m_sourceHeight, buffer.doviChroma,
                 buffer.fields[FIELD_FULL], layer))
     return -1;
+  layer.video = buffer.doviVideo;
   // (Hades: a picture of a 3D video, drawn a view at a time)
   layer.stereo = StereoPacking();
   // Hades: ... and its HDR10+ metadata, which guide the mapping where it has them (not for HDR over
@@ -385,6 +386,7 @@ int CRendererVAAPIGLES::RenderUpscaled(int idx)
   if (!PlanesOf(m_vaapiFourcc, m_sourceWidth, m_sourceHeight, buffer.doviChroma,
                 buffer.fields[FIELD_FULL], layer))
     return -1;
+  layer.video = buffer.doviVideo;
   dvbridge_plain plain{};
   UpscaleColourOf(idx, plain);
   return window->RenderUpscaled(layer, plain, m_sourceRect, m_destRect, buffer.doviSerial);

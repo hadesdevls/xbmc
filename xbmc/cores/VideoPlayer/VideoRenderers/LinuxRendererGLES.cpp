@@ -307,6 +307,16 @@ bool CLinuxRendererGLES::ValidateRenderTarget()
   return false;
 }
 
+#ifdef HAVE_DVBRIDGE
+void CLinuxRendererGLES::DiscardConvertedPicture()
+{
+  m_scaledFrame.reset();
+  if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+          CServiceBroker::GetWinSystem()))
+    window->DiscardConvertedPicture();
+}
+#endif
+
 bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsigned int orientation)
 {
   // Hades: the rate, for the upscaler of videos above 30 frames per second (UpscaleMethod())
@@ -326,7 +336,8 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   // Hades: the line of the log on the HDR10+ tone curve, once a video (TellHdr10Plus())
   m_hdr10PlusTold = false;
   m_hdr10PlusUnqueued = 0;
-  m_scaledFrame.reset();
+  m_conversionVideo = 0;
+  DiscardConvertedPicture();
 #endif
 
   // CPU-upload renderer: HWACCEL pix_fmts (e.g. AV_PIX_FMT_DRM_PRIME) have no host planes.
@@ -679,8 +690,7 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   // the decoder keeps them, SceneAhead.h)
   m_sceneMapped = plain && dvWindow->SceneMappingWanted() &&
                   picture.color_transfer == AVCOL_TRC_SMPTE2084 && !picture.hdr10PlusDynamic;
-  m_plainFailures = 0;
-  m_plainFailedSerial = 0;
+  m_plainGiveUp.Reset();
   // Hades: drawn as it is with the upscaler: an SDR picture, or an HDR one whose HDR goes out as HDR
   // (one that Kodi tone maps with its own shaders keeps Kodi's way). The window system is told the
   // upscaler of this video, which the pictures that the bridge maps take as well; none (OFF) where
@@ -700,9 +710,10 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     const int method = UpscaleMethod(picture, &from);
     dvWindow->TakeUpscaler(m_upscaled || mappedUp ? method : KODI::UPSCALER::OFF, method, from,
                            picture, m_upscaled, mappedUp, upscaleWhy, convert);
-    m_upscaleFailures = 0;
-    m_upscaleFailedSerial = 0;
+    m_upscaleGiveUp.Reset();
   }
+  if (convert || plain || m_upscaled)
+    m_conversionVideo = picture.doviVideo ? picture.doviVideo : DVBRIDGE::VideoNumber();
   m_dvConvert = convert;
   m_dvConvertSdr = convert && sdr;
   m_dvLibplaceboKnee = LibplaceboKneeWanted();
@@ -1435,6 +1446,7 @@ int CLinuxRendererGLES::RenderPlainMapping(int idx)
   layer.width = m_sourceWidth;
   layer.height = m_sourceHeight;
   layer.chroma = buffer.doviChroma;
+  layer.video = buffer.doviVideo;
   // (Hades: a picture of a 3D video, drawn a view at a time)
   layer.stereo = StereoPacking();
   // ... and its colour: its transfer, range and HDR10 metadata (0 where not known)
@@ -1849,6 +1861,7 @@ int CLinuxRendererGLES::RenderUpscaled(int idx)
   layer.width = m_sourceWidth;
   layer.height = m_sourceHeight;
   layer.chroma = buffer.doviChroma;
+  layer.video = buffer.doviVideo;
   dvbridge_plain plain{};
   UpscaleColourOf(idx, plain);
   return window->RenderUpscaled(layer, plain, m_sourceRect, m_destRect, buffer.doviSerial);
@@ -2364,7 +2377,7 @@ bool CLinuxRendererGLES::Flush(bool saveBuffers)
 
     m_iYUVRenderBuffer = 0;
 #ifdef HAVE_DVBRIDGE
-    m_scaledFrame.reset();
+    DiscardConvertedPicture();
 #endif
 
     // Only invalidate the render target when we actually tore the buffers
@@ -2517,6 +2530,20 @@ void CLinuxRendererGLES::RenderUpdate(int index, int index2, bool clear, unsigne
 {
   if (!m_bConfigured || index < 0 || index >= NUM_BUFFERS)
     return;
+#ifdef HAVE_DVBRIDGE
+  // Starting the next movie does not retire the queued pictures of this one.
+  // Once that movie has reached the renderer, a late picture of an older movie
+  // must not replace it, even on the path that falls back to Kodi's shaders.
+  if (m_conversionVideo && m_buffers[index].doviVideo != m_conversionVideo)
+  {
+    const unsigned int video = m_buffers[index].doviVideo ? m_buffers[index].doviVideo
+                                                         : DVBRIDGE::VideoNumber();
+    if (video && video - m_conversionVideo > ~0u / 2)
+      return;
+    if (video)
+      m_conversionVideo = video;
+  }
+#endif
   m_iYUVRenderBuffer = index;
 
 #ifdef HAVE_DVBRIDGE
@@ -3437,22 +3464,11 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
     // Hades: mapped to SDR by the bridge. A picture that cannot be mapped shows the last one that
     // was, or where there is none Kodi's own tone mapping of it below (Hable); after two seconds
     // of film of those, this video plays as Kodi plays it (ConfigChanged()). One drawn again
-    // (paused) counts once.
-    constexpr unsigned int FAILURES = 48;
+    // (paused) counts once. A view outside the window or a capture says nothing about the GPU.
     const int drawn = m_currentField == FIELD_FULL ? RenderPlainMapping(index) : -1;
-    const unsigned int serial = m_buffers[index].doviSerial;
-    if (drawn == 1)
-    {
-      m_plainFailures = 0;
-      m_plainFailedSerial = 0;
-    }
-    else if (serial != m_plainFailedSerial)
-    {
-      m_plainFailedSerial = serial;
-      if (++m_plainFailures == FAILURES)
-        DVBRIDGE::PlainMappingFailed(DVBRIDGE::RendererFailureReason(
-            m_currentField != FIELD_FULL, "its pictures could not be mapped"));
-    }
+    if (m_plainGiveUp.Drawn(drawn, m_buffers[index].doviSerial))
+      DVBRIDGE::PlainMappingFailed(DVBRIDGE::RendererFailureReason(
+          m_currentField != FIELD_FULL, "its pictures could not be mapped"));
     if (drawn >= 0)
     {
       AfterRenderHook(index);
@@ -3464,26 +3480,15 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
     // Hades: drawn as it is with the upscaler, by the bridge. A picture that cannot be shows the last
     // one that was, or where there is none Kodi's own way below; after two seconds of film of those,
     // this video goes on in Kodi's way (DVBRIDGE::UpscalerFailed(), ConfigChanged()). One drawn again
-    // (paused) counts once.
-    constexpr unsigned int FAILURES = 48;
+    // (paused) counts once. A view outside the window or a capture says nothing about the GPU.
     const int drawn = m_currentField == FIELD_FULL ? RenderUpscaled(index) : -1;
-    const unsigned int serial = m_buffers[index].doviSerial;
-    if (drawn == 1)
-    {
-      if (m_passthroughHDR)
-        m_scaledFrame = m_buffers[index].hdrFrame;
-      m_upscaleFailures = 0;
-      m_upscaleFailedSerial = 0;
-    }
-    else if (serial != m_upscaleFailedSerial)
-    {
-      m_upscaleFailedSerial = serial;
-      if (++m_upscaleFailures == FAILURES)
-        if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
-                CServiceBroker::GetWinSystem()))
-          window->DisableUpscaler(DVBRIDGE::RendererFailureReason(
-              m_currentField != FIELD_FULL, "its pictures could not be drawn with it"));
-    }
+    if (drawn == 1 && m_passthroughHDR)
+      m_scaledFrame = m_buffers[index].hdrFrame;
+    if (m_upscaleGiveUp.Drawn(drawn, m_buffers[index].doviSerial))
+      if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+              CServiceBroker::GetWinSystem()))
+        window->DisableUpscaler(DVBRIDGE::RendererFailureReason(
+            m_currentField != FIELD_FULL, "its pictures could not be drawn with it"));
     if (drawn >= 0)
     {
       if (drawn == 0)

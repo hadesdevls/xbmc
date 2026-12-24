@@ -2921,6 +2921,19 @@ bool CDVBridgeGLES::InitializeConversion(bool allowSoftware)
   return true;
 }
 
+void CDVBridgeGLES::RequestConversion(unsigned int video, ConversionPath path)
+{
+  // The bridge can survive a change of movies. A late picture keeps its own video.
+  const unsigned int number = video ? video : ContentMappingVideo();
+  if (number != m_convertVideo)
+  {
+    m_convertVideo = number;
+    m_convertSerial = 0;
+    m_convertCopied = false;
+  }
+  m_convertRequest = path;
+}
+
 bool CDVBridgeGLES::PrepareConversion(const Layer& base,
                                       const AVFrame* enhancement,
                                       const CDVMetadataBuffer& metadata,
@@ -2933,17 +2946,23 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
 {
   // The same picture for the same place again: the texture holds it. One that could not be
   // reconstructed is tried again (what failed may have passed), and counts once.
+  RequestConversion(base.video, ConversionPath::REBUILT);
   const bool again = serial != 0 && serial == m_convertSerial && width == m_convertAskedWidth &&
                      height == m_convertAskedHeight && SameView(view, m_convertAsked);
   m_convertDrawnNow = false;
-  if (again && m_convertDrawn)
+  if (again && m_convertDrawn && m_convertPath == m_convertRequest)
     return true;
+  // The base layer is still available. Without metadata there is no
+  // reconstruction to retry or time on every refresh of a paused picture.
+  if (again && m_convertDrawn && !metadata.Data())
+    return false;
   SamplePasses();
   m_convertSerial = serial;
   m_convertAsked = view;
   m_convertAskedWidth = width;
   m_convertAskedHeight = height;
-  m_convertDrawn = false;
+  // A failed import leaves the other path's picture intact for this serial.
+  m_convertDrawn = again && m_convertDrawn;
   if (!m_conversion || !m_renderer || !metadata.Data())
   {
     m_convertFailed += again ? 0 : 1;
@@ -3074,6 +3093,7 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
   dvbridge_gl_frame_release(&bl);
   if (!drawn)
   {
+    m_convertDrawn = false;
     // Hades: why, for the log (its metadata, or the rest)
     const char* refused = dvbridge_render_refused(m_renderer);
     LogWhy(NOT_CONVERTED, refused ? refused : dvbridge_render_not_drawn(m_renderer));
@@ -3084,6 +3104,8 @@ bool CDVBridgeGLES::PrepareConversion(const Layer& base,
   }
   if (m_failures.Count())
     m_failures.Reset();
+  m_convertPath = m_convertRequest;
+  m_convertCopied = false;
   m_convertDrawn = true;
   m_convertDrawnNow = !dvbridge_render_reused(m_renderer);
   return true;
@@ -3097,17 +3119,28 @@ bool CDVBridgeGLES::PreparePlain(const Layer& base,
                                  unsigned int serial)
 {
   // The same picture for the same place again: the texture holds it (as PrepareConversion())
+  ConversionPath path = ConversionPath::MAPPED;
+  if (!m_convertMapping.enabled)
+  {
+    if (plain.sdr == DVBRIDGE_PLAIN_HDR)
+      path = plain.hlg ? ConversionPath::UPSCALED_HLG : ConversionPath::UPSCALED_PQ;
+    else
+      path = plain.sdr_container == DVBRIDGE_PLAIN_PRIM_BT2020 ? ConversionPath::UPSCALED_SDR_2020
+                                                                : ConversionPath::UPSCALED_SDR_709;
+  }
+  RequestConversion(base.video, path);
   const bool again = serial != 0 && serial == m_convertSerial && width == m_convertAskedWidth &&
                      height == m_convertAskedHeight && SameView(view, m_convertAsked);
   m_convertDrawnNow = false;
-  if (again && m_convertDrawn)
+  if (again && m_convertDrawn && m_convertPath == m_convertRequest)
     return true;
   SamplePasses();
   m_convertSerial = serial;
   m_convertAsked = view;
   m_convertAskedWidth = width;
   m_convertAskedHeight = height;
-  m_convertDrawn = false;
+  // A failed import leaves the other path's picture intact for this serial.
+  m_convertDrawn = again && m_convertDrawn;
   if (!m_conversion || !m_renderer)
   {
     m_plainFailed += again ? 0 : 1;
@@ -3134,6 +3167,7 @@ bool CDVBridgeGLES::PreparePlain(const Layer& base,
   dvbridge_gl_frame_release(&bl);
   if (!drawn)
   {
+    m_convertDrawn = false;
     LogWhy(NOT_MAPPED, dvbridge_render_not_drawn(m_renderer));
     m_plainFailed += again ? 0 : 1;
     dvbridge_renderer_recover(m_renderer);
@@ -3157,6 +3191,8 @@ bool CDVBridgeGLES::PreparePlain(const Layer& base,
               plain.max_fall, view.dst_width, view.dst_height, width, height);
   if (m_failures.Count())
     m_failures.Reset();
+  m_convertPath = m_convertRequest;
+  m_convertCopied = false;
   m_convertDrawn = true;
   m_convertDrawnNow = !dvbridge_render_reused(m_renderer);
   return true;
@@ -3323,6 +3359,10 @@ bool CDVBridgeGLES::CopyConversion(unsigned int framebuffer,
   // The picture just reconstructed, or the one before it when this one was not: the engine keeps
   // the last whole one, at its place (Hades: also when the draw of this one failed halfway; none
   // only where the GPU did not give the engine a second picture to draw into).
+  // A substitute must belong to this path and movie. A texture whose first copy
+  // failed has no matching packet in the player and cannot stand in for a later one.
+  if (m_convertPath != m_convertRequest || (!m_convertDrawn && !m_convertCopied))
+    return false;
   const pl_tex picture = m_renderer ? dvbridge_render_hdr10_last(m_renderer) : nullptr;
   if (!picture || !m_copier || width != m_convertWidth || height != m_convertHeight)
     return false;
@@ -3336,6 +3376,7 @@ bool CDVBridgeGLES::CopyConversion(unsigned int framebuffer,
                                           area ? area : &moved, shiftX, shiftY, true, limited))
     return false;
   // the picture is in the frame that goes out next
+  m_convertCopied = true;
   CDVPlaybackInfo::presented.store(m_convertInfo);
   return true;
 }
@@ -3402,6 +3443,11 @@ void CDVBridgeGLES::SetConversionMapping(const dvbridge_hdr10_mapping& mapping)
   const bool same = m_convertMappingSet && dvbridge_hdr10_mapping_same(&mapping, &m_convertMapping);
   if (same || !m_renderer)
     return;
+  // A prior picture is still useful after a brightness adjustment, but its
+  // pixels cannot be repeated in a different transfer or color container.
+  if (mapping.enabled != m_convertMapping.enabled || mapping.target != m_convertMapping.target ||
+      mapping.gamut != m_convertMapping.gamut)
+    m_convertCopied = false;
   m_convertMappingSet = true;
   m_convertMapping = mapping;
   m_convertSdrRefused = false;

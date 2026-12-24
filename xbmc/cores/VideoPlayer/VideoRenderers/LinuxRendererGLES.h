@@ -263,6 +263,9 @@ protected:
   enum class HDRDraw { CURRENT, REBUILT, SCALE_REPEAT };
   HDRDraw m_hdrDraw = HDRDraw::CURRENT;
   std::optional<KODI::WINDOWING::HDRFrame> m_scaledFrame;
+  //! The conversion selected by this renderer. Zero on all other paths.
+  unsigned int m_conversionVideo = 0;
+  void DiscardConvertedPicture();
   //! The picture that the renderer was configured with had Dolby Vision metadata, which
   //! describes the HDR10 output
   std::atomic<bool> m_dvConvertDescribed{false};
@@ -323,8 +326,7 @@ protected:
   bool m_dvLowLatency = false;
   unsigned int m_hdr10PlusUnqueued = 0; //!< frames whose HDR10+ InfoFrame was not queued (TellHdr10Plus())
   //! pictures in a row that could not be mapped, and the last of them
-  unsigned int m_plainFailures = 0;
-  unsigned int m_plainFailedSerial = 0;
+  DVBRIDGE::ConversionGiveUpCount m_plainGiveUp;
 
   // Hades: the upscalers (videoplayer.hadesupscaler*, UpscalerChoice.h, dvbridge_upscale.h). Off by
   // default: then none of this draws anything, and every picture is drawn as before.
@@ -390,8 +392,7 @@ protected:
   KODI::UPSCALER::Settings m_upscaleSettingsAsked;
   VideoPicture m_upscalePicture;
   //! pictures in a row that could not be drawn so, and the last of them
-  unsigned int m_upscaleFailures = 0;
-  unsigned int m_upscaleFailedSerial = 0;
+  DVBRIDGE::ConversionGiveUpCount m_upscaleGiveUp;
   // Hades: the 3D LUT of the display (windowing/gbm/DisplayLut.h, VideoShaders/Lut3dGLES.h) for the pictures that this
   // renderer draws itself into the window, as the last step of their colour in the shader that writes them there
   //! Before a picture is drawn (and before the shaders are made): the LUT that the window system gives for what it
