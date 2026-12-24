@@ -14,6 +14,7 @@
 #include "utils/log.h"
 
 #include <algorithm>
+#include <cstring>
 #include <mutex>
 
 using namespace ActiveAE;
@@ -494,20 +495,20 @@ void CActiveAEStream::Drain(bool wait)
   {
     if (m_streamPort->ReceiveInMessage(&msg))
     {
-      if (msg->signal == CActiveAEDataProtocol::STREAMBUFFER)
+      const int signal = msg->signal;
+      if (signal == CActiveAEDataProtocol::STREAMBUFFER)
       {
         MsgStreamSample msgData;
         msgData.stream = this;
-        msgData.buffer = *((CSampleBuffer**)msg->data);
+        std::memcpy(&msgData.buffer, msg->data, sizeof(msgData.buffer));
         msg->Reply(CActiveAEDataProtocol::STREAMSAMPLE, &msgData, sizeof(MsgStreamSample));
         DecFreeBuffers();
-        continue;
       }
-      else if (msg->signal == CActiveAEDataProtocol::STREAMDRAINED)
-      {
-        msg->Release();
+      // Reply queues a separate message. Return the incoming one too.
+      msg->Release();
+      if (signal == CActiveAEDataProtocol::STREAMDRAINED)
         return;
-      }
+      continue;
     }
     else if (!wait)
       return;
