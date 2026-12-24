@@ -5053,3 +5053,27 @@ msgstr "Apagado: DV cambia de modo"
 msgctxt "#54309"
 msgid "Off, as set in System > Display"
 msgstr "Apagado en Sistema > Pantalla"
+
+#: system/settings/linux.xml
+#. Hades: label of setting "videoscreen.colorrange" (core #36922)
+msgctxt "#54922"
+msgid "Colour range"
+msgstr "Rango de color"
+
+#: system/settings/linux.xml
+#. Hades: value of setting "videoscreen.colorrange": full range (core #36923)
+msgctxt "#54923"
+msgid "Full (0-255)"
+msgstr "Completo (0-255)"
+
+#: system/settings/linux.xml
+#. Hades: value of setting "videoscreen.colorrange": limited range (core #36924)
+msgctxt "#54924"
+msgid "Limited (16-235)"
+msgstr "Limitado (16-235)"
+
+#: system/settings/linux.xml
+#. Hades: help of setting "videoscreen.colorrange", for what Hades does with it (core #36925)
+msgctxt "#54925"
+msgid "The range of the picture sent to the display. Auto (the default): as the graphics driver chooses; a range that Kodi asked for before is given back to it. Full (0-255): the whole range, and the display is told so where it can be told; for a PC monitor, or a TV set to its full range or PC mode. Limited (16-235): for a regular HDMI TV; the graphics driver makes it where it can, so that the picture is compressed only once, and Kodi makes it itself where the driver cannot. Native Dolby Vision always goes out in full range, whatever this says. Applies at once in the menus; while a video plays, when it ends."
+msgstr "El rango de la imagen que se envía a la pantalla. Automático (por defecto): el que elige el controlador gráfico; un rango que Kodi pidió antes se le devuelve. Completo (0-255): el rango entero, y se le dice a la pantalla donde se le puede decir; para un monitor de PC, o una tele en su modo de rango completo o de PC. Limitado (16-235): para una tele HDMI normal; lo hace el controlador gráfico donde puede, para que la imagen se comprima una sola vez, y Kodi lo hace él mismo donde el controlador no puede. Dolby Vision nativo sale siempre en rango completo, diga lo que diga esto. Se aplica al momento en los menús; mientras se reproduce un video, cuando termina."
