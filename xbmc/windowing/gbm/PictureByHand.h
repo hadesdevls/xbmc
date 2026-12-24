@@ -347,13 +347,14 @@ enum class State
   NOT_USABLE, //!< what is set cannot be used (its detail says why)
   LOADING,
   GPU_FAILED, //!< this GPU could not draw it
+  TOO_SLOW, //!< it draws it, and does not keep up with the video
 };
 
 //! The names that the page and kodi.log use
 inline const char* StateId(State state)
 {
   static constexpr const char* ids[] = {"centre", "applied", "novideo", "tv", "prime", "asitis", "inhdr",
-                                        "notmeasured", "metadata", "bad", "loading", "gpu"};
+                                        "notmeasured", "metadata", "bad", "loading", "gpu", "slow"};
   return ids[static_cast<int>(state)];
 }
 
@@ -366,7 +367,7 @@ inline const char* PartId(Part part)
 //! The words of a state (strings.po)
 inline int StateWord(State state)
 {
-  static constexpr int words[] = {66820, 66821, 66830, 66822, 66823, 66824, 66730, 66825, 66826, 66827, 66828, 66829};
+  static constexpr int words[] = {66820, 66821, 66830, 66822, 66823, 66824, 66730, 66825, 66826, 66827, 66828, 66829, 66849};
   return words[static_cast<int>(state)];
 }
 
@@ -394,6 +395,7 @@ struct Facts
   std::array<One, PARTS> parts{};
   bool steps = false; //!< the last picture had the steps that go on it (the fine adjustment, the files and the colour)
   bool failed = false; //!< ... or this GPU could not draw them
+  bool colourOut = false; //!< ... or not keep up with the colour, which was taken back (KODI::PICTURE_EXTRAS::CMeter)
   bool hdr10 = false; //!< an HDR10 picture: its light is that of its static metadata, or is measured
   bool measured = false; //!< ... its scenes are measured
 };
@@ -425,6 +427,7 @@ inline State StateOf(Part part, const Facts& facts)
       [[fallthrough]];
     case Part::COLOUR:
       return one.bad          ? State::NOT_USABLE
+             : part == Part::COLOUR && facts.colourOut ? State::TOO_SLOW
              : one.loading    ? State::LOADING
              : facts.failed   ? State::GPU_FAILED
              : !facts.steps   ? State::LOADING

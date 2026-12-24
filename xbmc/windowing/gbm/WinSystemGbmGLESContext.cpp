@@ -5563,16 +5563,22 @@ void CWinSystemGbmGLESContext::PictureExtrasStart()
                                               : KODI::PICTURE_EXTRAS::CMeter::Measure::NONE);
   m_bridgeExtrasSerial = 0;
   m_pictureTold = {};
+  if (m_handColourOut.exchange(false))
+    m_handChanges.fetch_add(1, std::memory_order_relaxed);
 }
 
 bool CWinSystemGbmGLESContext::BridgeExtras(bool bands,
                                              bool lowered,
-                                             KODI::PICTURE_EXTRAS::Primaries primaries)
+                                             KODI::PICTURE_EXTRAS::Primaries primaries,
+                                             bool colour)
 {
   using KODI::PICTURE_EXTRAS::Extra;
   const float strength =
       lowered || m_bridgeExtras.Out(Extra::SHARPNESS) ? 0.0f : m_bridgeSharpness;
-  m_bridgeExtras.Has(bands && !m_bridgeExtras.Out(Extra::BANDS), strength > 0.0f);
+  // (3.0: the colour that the user gave the film goes last, after the upscaler too)
+  m_bridgeExtras.Has(bands && !m_bridgeExtras.Out(Extra::BANDS), strength > 0.0f,
+                     colour && HandColour() && !m_bridgeExtras.Out(Extra::COLOUR) &&
+                         m_upscaleMethod.load(std::memory_order_relaxed) == 0);
   m_dvConvertBridge->SetSharpness(strength, KODI::PICTURE_EXTRAS::Luma(primaries));
   // (the edges of the chroma go with the first of them that is taken back: they cost the least)
   m_dvConvertBridge->SetChromaEdges(m_bridgeChromaEdges && !m_bridgeExtras.Out(Extra::BANDS) &&
@@ -5593,9 +5599,18 @@ void CWinSystemGbmGLESContext::BridgeExtraTaken(KODI::PICTURE_EXTRAS::Extra extr
                                                  const std::string& why)
 {
   CLog::Log(LOGINFO, "Picture: the graphics do not keep up: {} for the rest of this video ({})",
-            extra == KODI::PICTURE_EXTRAS::Extra::BANDS ? "its bands are not smoothed"
-                                                        : "it is not sharpened",
+            extra == KODI::PICTURE_EXTRAS::Extra::BANDS       ? "its bands are not smoothed"
+            : extra == KODI::PICTURE_EXTRAS::Extra::SHARPNESS ? "it is not sharpened"
+                                                              : "it goes without the colour set by hand",
             why);
+  if (extra == KODI::PICTURE_EXTRAS::Extra::COLOUR)
+    HandColourTooSlow();
+}
+
+void CWinSystemGbmGLESContext::HandColourTooSlow()
+{
+  m_handColourOut = true;
+  m_handChanges.fetch_add(1, std::memory_order_relaxed);
 }
 
 bool CWinSystemGbmGLESContext::SdrLinkDropsTo8()
@@ -7249,8 +7264,8 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
   if (KODI::UTILS::STEREO3D::TimerBegins(m_stereoRole))
     ProfileMappingsReread();
   m_dvConvertBridge->SetConversionMapping(m_dvConvertMapping);
-  // Hades: sharpened as it is copied, where that is asked for (PictureSharpness())
-  const bool sharpened = BridgeExtras(false, false, ConversionPrimaries());
+  // Hades: sharpened as it is copied, where that is asked for (PictureSharpness()); and the colour set by hand (3.0)
+  const bool extras = BridgeExtras(false, false, ConversionPrimaries(), true);
   m_dvConvertBridge->SetConversionTarget(KODI::RENDERING::OutputFramebuffer(), UseLimitedColor(),
                                          GetOutputCodeBits());
   // Hades: adapted to the display (an HDR10 target): what it costs, in the line of every 10 s
@@ -7272,10 +7287,10 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
   // HDR10 adaptation and the upscaler draw the same picture. Share one timer
   // so a slow upscaler can be turned off without turning off the mapping.
   // (Hades: and the sharpening, which goes before the upscaler: m_bridgeExtras)
-  if (adapted || upscaling || sharpened)
+  if (adapted || upscaling || extras)
   {
     Hdr10AdaptTimerCollect();
-    Hdr10AdaptTimerMark(true, adapted, upscaling, sharpened && BridgeExtrasNew(serial));
+    Hdr10AdaptTimerMark(true, adapted, upscaling, extras && BridgeExtrasNew(serial));
   }
   else
     ConversionTimesDisjoint();
@@ -7292,7 +7307,7 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
       (mapped || m_stereoRole == KODI::UTILS::STEREO3D::Role::NONE) &&
       m_dvConvertBridge->CopyConversion(KODI::RENDERING::OutputFramebuffer(), m_nWidth,
                                         m_nHeight, UseLimitedColor(), &area, shiftX, shiftY);
-  if (adapted || upscaling || sharpened)
+  if (adapted || upscaling || extras)
     Hdr10AdaptTimerMark(false);
   // Timestamp the completed picture once for the pass, HDR10 and scaler reports.
   const auto now = std::chrono::steady_clock::now();
@@ -7668,7 +7683,8 @@ int CWinSystemGbmGLESContext::RenderUpscaled(const CDVBridgeGLES::Layer& layer,
                                    plain.sdr == DVBRIDGE_PLAIN_HDR ||
                                            plain.sdr_container == DVBRIDGE_PLAIN_PRIM_BT2020
                                        ? KODI::PICTURE_EXTRAS::Primaries::BT2020
-                                       : KODI::PICTURE_EXTRAS::Primaries::BT709);
+                                       : KODI::PICTURE_EXTRAS::Primaries::BT709,
+                                   true);
   m_dvConvertBridge->SetConversionTarget(into, limited, sdrAsHdr10 ? 10 : GetOutputCodeBits());
   if (!BridgeUpscaler())
     return -1;
@@ -7967,7 +7983,7 @@ const dvbridge_lut_chain* CWinSystemGbmGLESContext::LutFor(DISPLAY_LUT::Output o
     hand.why[static_cast<size_t>(part)] = HandWhy(part, hand, video);
   if (!take.lut)
     dvbridge_fine_centre(&fine);
-  if (!take.lut && output != Output::SDR_IN_HDR)
+  if ((!take.lut && output != Output::SDR_IN_HDR) || m_handColourOut)
     colour = {};
   if (!dvbridge_fine_neutral(&fine) || !dvbridge_colour_neutral(&colour) || m_handSteps.Fine() || m_handSteps.Colour())
   {
@@ -8043,6 +8059,7 @@ BY_HAND::Facts CWinSystemGbmGLESContext::HandFacts(const LutDecision& file,
   of(Part::SPEED).set = speeds.rise > 0.0f || speeds.fall > 0.0f;
   of(Part::PEAK).set = FilmPeak(video) > 0.0f;
   of(Part::COLOUR).set = hand.colour;
+  facts.colourOut = m_handColourOut;
   facts.hdr10 = m_handHdr10 == video && video != 0;
   facts.measured = m_handMeasured == video && video != 0;
   return facts;

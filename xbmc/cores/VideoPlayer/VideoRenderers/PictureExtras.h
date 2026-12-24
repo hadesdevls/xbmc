@@ -229,6 +229,7 @@ enum class Extra
 {
   BANDS,
   SHARPNESS,
+  COLOUR, //!< (3.0) the colour that the user gives the film (its saturation and its hue: dvbridge_colour.h)
 };
 
 /*!
@@ -237,8 +238,8 @@ enum class Extra
  * Measured as the filter of the chroma is (KODI::CHROMA::CStepDown: the GPU time of whole pictures or, without a
  * timer, the refreshes that they miss; the same windows and the same marks). While a picture has any of them its
  * time says nothing about the chroma or the upscaler alone, so these go first, one at a time and measured again after each: the bands,
- * which nobody asked for by hand, then the sharpness. What is drawn as the video has it never pays for them. A thing taken back
- * stays so until the video ends.
+ * which nobody asked for by hand, then the sharpness, and last the colour that the user gave the film. What is drawn as the
+ * video has it never pays for them. A thing taken back stays so until the video ends.
  */
 class CMeter
 {
@@ -249,11 +250,14 @@ public:
   void Start(Measure measure)
   {
     m_measure = measure;
-    m_bandsOut = m_sharpnessOut = false;
+    m_bandsOut = m_sharpnessOut = m_colourOut = false;
     Again();
   }
 
-  bool Out(Extra extra) const { return extra == Extra::BANDS ? m_bandsOut : m_sharpnessOut; }
+  bool Out(Extra extra) const
+  {
+    return extra == Extra::BANDS ? m_bandsOut : extra == Extra::SHARPNESS ? m_sharpnessOut : m_colourOut;
+  }
   bool Timing() const { return m_steps.Timing(); }
   bool CountingRefreshes() const { return m_steps.CountingRefreshes(); }
   //! Counts what is measured since what is measured changed: a result of another generation is of something else
@@ -261,15 +265,16 @@ public:
   const KODI::CHROMA::CStepDown::Window& Last() const { return m_steps.Last(); }
 
   //! What the pictures have now: measured from the start where it changed
-  void Has(bool bands, bool sharpness)
+  void Has(bool bands, bool sharpness, bool colour = false)
   {
-    if (bands == m_bands && sharpness == m_sharpness)
+    if (bands == m_bands && sharpness == m_sharpness && colour == m_colour)
       return;
     m_bands = bands;
     m_sharpness = sharpness;
+    m_colour = colour;
     Again();
   }
-  bool Any() const { return m_bands || m_sharpness; }
+  bool Any() const { return m_bands || m_sharpness || m_colour; }
 
   //! A picture timed. \return what was taken back with it
   std::optional<Extra> Timed(double ms, double periodMs)
@@ -286,9 +291,9 @@ public:
   {
     if (!Any())
       return std::nullopt;
-    const Extra extra = m_bands ? Extra::BANDS : Extra::SHARPNESS;
-    (extra == Extra::BANDS ? m_bandsOut : m_sharpnessOut) = true;
-    (extra == Extra::BANDS ? m_bands : m_sharpness) = false;
+    const Extra extra = m_bands ? Extra::BANDS : m_sharpness ? Extra::SHARPNESS : Extra::COLOUR;
+    (extra == Extra::BANDS ? m_bandsOut : extra == Extra::SHARPNESS ? m_sharpnessOut : m_colourOut) = true;
+    (extra == Extra::BANDS ? m_bands : extra == Extra::SHARPNESS ? m_sharpness : m_colour) = false;
     m_last = m_steps.Last();
     Again();
     return extra;
@@ -309,8 +314,10 @@ private:
   unsigned int m_generation = 0;
   bool m_bands = false;
   bool m_sharpness = false;
+  bool m_colour = false;
   bool m_bandsOut = false;
   bool m_sharpnessOut = false;
+  bool m_colourOut = false;
 };
 
 } // namespace KODI::PICTURE_EXTRAS

@@ -524,6 +524,10 @@ public:
   void PictureExtrasTold(const KODI::PICTURE_EXTRAS::Told& told) { m_pictureTold = told; }
   //! Hades: ... the renderer is configured: what was taken back is tried again
   void PictureExtrasStart();
+  //! Hades (3.0): whether the picture has the colour that the user gave the film (LutFor()), and that this GPU does not
+  //! keep up with it: the picture goes without it for the rest of the video (render thread)
+  bool HandColour() const { return m_handChain.part[DVBRIDGE_LUT_PART_COLOUR] != nullptr; }
+  void HandColourTooSlow();
   //! Hades: ... whether it was taken back, where the graphics did not keep up with the pictures of the bridge
   bool PictureExtraOut(KODI::PICTURE_EXTRAS::Extra extra) const { return m_bridgeExtras.Out(extra); }
   //! Hades: ... whether an SDR picture leaves an Intel pipe at 8 bits, which drops what the window has between them
@@ -1385,7 +1389,9 @@ private:
   unsigned int m_bridgeExtrasSerial = 0; //!< the last picture timed with them
   //! Sets the sharpness of the bridge's copies for the picture in hand (before SetConversionTarget()). \param lowered the
   //! fidelity of the picture was lowered to keep up: it is not sharpened. \return the picture has something besides
-  bool BridgeExtras(bool bands, bool lowered, KODI::PICTURE_EXTRAS::Primaries primaries);
+  //! \param colour the colour that the user gave the film counts among them (3.0): not for Dolby Vision rebuilt, whose
+  //! fidelity steps down with it, as for any other picture of it (CDVConvertStep)
+  bool BridgeExtras(bool bands, bool lowered, KODI::PICTURE_EXTRAS::Primaries primaries, bool colour = false);
   //! ... whether this picture is a new one, to be timed with them
   bool BridgeExtrasNew(unsigned int serial);
   void BridgeExtraTaken(KODI::PICTURE_EXTRAS::Extra extra, const std::string& why);
@@ -1467,6 +1473,7 @@ private:
   unsigned int m_handVideo = 0;
   dvbridge_hdr10_mapping m_handMapping{};
   std::atomic<unsigned int> m_handChanges{1}; //!< PictureByHandChanged()
+  std::atomic<bool> m_handColourOut{false}; //!< HandColourTooSlow(), until the renderer is configured again
   unsigned int m_handHdr10 = 0; //!< the video whose light is that of HDR10's static metadata (FilmPeakInto())
   unsigned int m_handMeasured = 0; //!< ... and the one whose scenes are measured (SceneOf())
   std::atomic<int64_t> m_lutHalfUntil{0}; //!< ShowLutHalf(): the steady clock's

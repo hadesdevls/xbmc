@@ -2301,7 +2301,8 @@ void CLinuxRendererGLES::ExtrasTake(int index, bool field)
   const bool failed = m_extrasGl && m_extrasGl->SharpenFailed();
   m_sharpness = strength;
   const bool sharp = ours && strength > 0.0f && !failed && !m_extras.Out(PE::Extra::SHARPNESS);
-  m_extras.Has(bands && ours, sharp);
+  // (3.0: and the colour that the user gave the film, the last to go)
+  m_extras.Has(bands && ours, sharp, ours && window && window->HandColour() && !m_extras.Out(PE::Extra::COLOUR));
 
   // the shaders made again where it changes what they write: their dither goes where the picture is sharpened, whose
   // copy puts it, and comes where the bands of one are smoothed into the 8 bits of the window
@@ -2474,9 +2475,13 @@ bool CLinuxRendererGLES::SharpEnd()
 void CLinuxRendererGLES::ExtraTaken(KODI::PICTURE_EXTRAS::Extra extra, const std::string& measured) const
 {
   CLog::Log(LOGINFO, "Picture: the graphics do not keep up: {} for the rest of this video ({})",
-            extra == KODI::PICTURE_EXTRAS::Extra::BANDS ? "its bands are not smoothed"
-                                                        : "it is not sharpened",
+            extra == KODI::PICTURE_EXTRAS::Extra::BANDS       ? "its bands are not smoothed"
+            : extra == KODI::PICTURE_EXTRAS::Extra::SHARPNESS ? "it is not sharpened"
+                                                              : "it goes without the colour set by hand",
             measured);
+  if (extra == KODI::PICTURE_EXTRAS::Extra::COLOUR)
+    if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
+      window->HandColourTooSlow();
 }
 
 double CLinuxRendererGLES::StretchNow()
