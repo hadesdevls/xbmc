@@ -1910,6 +1910,8 @@ void CActiveAE::Configure(AEAudioFormat *desiredFmt)
     initSink = true;
     m_stats.Reset(m_sinkFormat.m_sampleRate, m_mode == MODE_PCM);
     m_sink.m_controlPort.SendOutMessage(CSinkControlProtocol::VOLUME, &m_volume, sizeof(float));
+    for (CActiveAEStream* stream : m_streams)
+      SyncWithNewOutput(stream);
 
     if (m_sinkRequestFormat.m_dataFormat != AE_FMT_RAW)
     {
@@ -2219,6 +2221,28 @@ void CActiveAE::Configure(AEAudioFormat *desiredFmt)
   // (Hades: every caller of Configure() goes to AE_TOP_ERROR on m_extError)
   ResamplerFailed();
   ConfigureEqualizer();
+}
+
+// Hades: the output is opened again, and what was measured with the one before says nothing of this
+// one: what that one held of the sound is gone, the picture went on while it was closed, and this
+// one has a delay of its own. A stream that was in sync stayed so until its next average, of
+// readings from both, a second later: the sound was heard out of place until then, and was put back
+// with a cut, or not at all under the threshold. One whose start was being measured took the
+// readings from before for its error at once, as the time to average them had passed. The sync
+// starts again. Where the stream was in sync the picture has shown what its sound went with, and it
+// does not go back for it: PCM is placed by its time too, as after a pause that found it run dry.
+void CActiveAE::SyncWithNewOutput(CActiveAEStream* stream)
+{
+  if (!stream->m_pClock || stream->m_syncState == CAESyncInfo::AESyncState::SYNC_OFF ||
+      stream->m_syncState == CAESyncInfo::AESyncState::SYNC_START)
+    return;
+  stream->m_placeResume |= stream->m_syncState == CAESyncInfo::AESyncState::SYNC_INSYNC;
+  stream->m_syncState = CAESyncInfo::AESyncState::SYNC_START;
+  stream->m_syncError.Flush();
+  stream->m_rawAdjusting = false;
+  stream->m_rawResumeCheck = false;
+  CLog::Log(LOGINFO, "ActiveAE - the output was opened again: the sync of its {} stream starts anew",
+            m_mode == MODE_RAW ? "passthrough" : "PCM");
 }
 
 // Hades: the filters that the user chose, made for the rate and the speakers of the output that has

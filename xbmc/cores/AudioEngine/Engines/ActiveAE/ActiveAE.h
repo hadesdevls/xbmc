@@ -532,6 +532,8 @@ protected:
   //! Hades: resumes a stream paused by HoldRawStream(): its kept packets go first, and its sync
   //! goes on where it was; false when it was not held, or when its sync starts again (SYNC_START)
   bool ResumeRawStream(CActiveAEStream* stream);
+  //! Hades: the output was opened again: the sync of a stream starts anew with it
+  void SyncWithNewOutput(CActiveAEStream* stream);
   //! Hades: lets the packets kept by HoldRawStream() go, saying why
   void DropRawHold(CActiveAEStream* stream, const char* why);
   //! Hades: the sink gives back the packets it has not written (HOLD), in order, and says what the
