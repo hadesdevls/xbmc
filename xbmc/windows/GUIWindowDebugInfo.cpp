@@ -58,6 +58,7 @@ bool CGUIWindowDebugInfo::OnMessage(CGUIMessage &message)
   {
     delete m_layout;
     m_layout = nullptr;
+    m_sample.Reset();
   }
   else if (message.GetMessage() == GUI_MSG_REFRESH_TIMER)
     MarkDirtyRegion();
@@ -68,8 +69,6 @@ bool CGUIWindowDebugInfo::OnMessage(CGUIMessage &message)
 void CGUIWindowDebugInfo::Process(unsigned int currentTime, CDirtyRegionList &dirtyregions)
 {
   CServiceBroker::GetWinSystem()->GetGfxContext().SetRenderingResolution(CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo(), false);
-
-  CServiceBroker::GetCPUInfo()->GetUsedPercentage(); // must call it to recalculate pct values
 
   static int yShift = 20;
   static int xShift = 40;
@@ -94,8 +93,17 @@ void CGUIWindowDebugInfo::Process(unsigned int currentTime, CDirtyRegionList &di
   if (!m_layout)
     return;
 
-  std::string info;
-  if (LOG_LEVEL_DEBUG_FREEMEM <= CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_logLevel)
+  // Hades: the figures of the system are taken at most twice a second, at once when the window
+  // shows and when the log level changes what it shows; in between, the text of the last ones
+  // (CDebugInfoSample)
+  const bool system = LOG_LEVEL_DEBUG_FREEMEM <=
+                      CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_logLevel;
+  const bool sample = m_sample.Due(currentTime, system);
+  if (sample)
+    CServiceBroker::GetCPUInfo()->GetUsedPercentage(); // must call it to recalculate pct values
+
+  std::string info = sample ? std::string() : m_systemInfo;
+  if (sample && system)
   {
     KODI::MEMORY::MemoryStatus stat;
     KODI::MEMORY::GetMemoryStatus(&stat);
@@ -134,6 +142,8 @@ void CGUIWindowDebugInfo::Process(unsigned int currentTime, CDirtyRegionList &di
                                strCores, ucAppName, dCPU, profiling);
 #endif
   }
+  if (sample)
+    m_systemInfo = info;
 
   // render the skin debug info
   auto skin = CServiceBroker::GetGUI()->GetSkinInfo();
