@@ -371,6 +371,13 @@ drm_fb* CDRMUtils::DrmFbGetFromBo(struct gbm_bo* bo)
     flags |= DRM_MODE_FB_MODIFIERS;
     CLog::LogF(LOGDEBUG, "Using modifier: {}", DRMHELPERS::ModifierToString(modifiers[0]));
   }
+#if defined(HAS_GBM_MODIFIERS)
+  // Hades: DRM_FORMAT_MOD_LINEAR is 0, so the framebuffer of such a buffer is made without
+  // saying how its lines lie. nvidia-drm takes a frame-packed frame only from a framebuffer
+  // that says that they lie one after another (FramePackedBufferUsable() has asked the buffer).
+  else if (modifiers[0] == DRM_FORMAT_MOD_LINEAR && FramePackedByOffsets())
+    flags |= DRM_MODE_FB_MODIFIERS;
+#endif
 
   int ret = drmModeAddFB2WithModifiers(m_fd, width, height, fb->format, handles, strides, offsets,
                                        modifiers, &fb->fb_id, flags);
@@ -1426,6 +1433,81 @@ bool CDRMUtils::GetOutputModeFlags(uint32_t& flags) const
   flags = crtc->mode.flags;
   drmModeFreeCrtc(crtc);
   return valid;
+}
+
+bool CDRMUtils::FramePackedByOffsets() const
+{
+  // (the mode first: no other mode asks the driver for its name)
+  return m_mode && STEREO::LayoutOf(m_mode->flags) == STEREO::Layout::FRAME_PACKING &&
+         DriverOf(m_fd) == "nvidia-drm";
+}
+
+bool CDRMUtils::FramePackedBufferDemands(uint32_t format, int& width) const
+{
+  if (!FramePackedByOffsets())
+    return false;
+
+  uint32_t bytesPerPixel = 0;
+  switch (format)
+  {
+    case DRM_FORMAT_ARGB8888:
+    case DRM_FORMAT_XRGB8888:
+    case DRM_FORMAT_ARGB2101010:
+    case DRM_FORMAT_XRGB2101010:
+    case DRM_FORMAT_ABGR2101010:
+    case DRM_FORMAT_XBGR2101010:
+      bytesPerPixel = 4;
+      break;
+    case DRM_FORMAT_ABGR16161616F:
+      bytesPerPixel = 8;
+      break;
+    default:
+      // not a format whose pitch is known here: the width of the mode, and the buffer that
+      // is made is asked (FramePackedBufferUsable())
+      break;
+  }
+
+  const int needed = STEREO::FramePackedBufferWidth(StereoModeOf(*m_mode), bytesPerPixel,
+                                                    STEREO::NVKMS_SURFACE_OFFSET_ALIGNMENT);
+  if (needed > width)
+    width = needed;
+  return true;
+}
+
+bool CDRMUtils::FramePackedBufferUsable(struct gbm_bo* bo, std::string& wrong) const
+{
+  if (!FramePackedByOffsets())
+    return true;
+
+  if (!bo)
+  {
+    wrong = "there is no buffer";
+    return false;
+  }
+
+#if defined(HAS_GBM_MODIFIERS)
+  const uint64_t modifier = gbm_bo_get_modifier(bo);
+  const uint32_t pitch = gbm_bo_get_stride_for_plane(bo, 0);
+  if (gbm_bo_get_plane_count(bo) != 1)
+    wrong = "it has more than one plane";
+  else if (modifier != DRM_FORMAT_MOD_LINEAR)
+    wrong = StringUtils::Format("its lines do not lie one after another (it was made with the "
+                                "modifier {}, not DRM_FORMAT_MOD_LINEAR)",
+                                DRMHELPERS::ModifierToString(modifier));
+  else if (!STEREO::SecondEyeAligned(pitch, StereoModeOf(*m_mode),
+                                     STEREO::NVKMS_SURFACE_OFFSET_ALIGNMENT))
+    wrong = StringUtils::Format("with its pitch of {} bytes the second eye begins at byte {}, "
+                                "which is no multiple of {}",
+                                pitch, static_cast<uint64_t>(pitch) * m_mode->vtotal,
+                                STEREO::NVKMS_SURFACE_OFFSET_ALIGNMENT);
+  else if (gbm_bo_get_width(bo) < m_mode->hdisplay || gbm_bo_get_height(bo) < ScanoutHeight())
+    wrong = StringUtils::Format("it is {}x{}, smaller than the frame of {}x{}",
+                                gbm_bo_get_width(bo), gbm_bo_get_height(bo), m_mode->hdisplay,
+                                ScanoutHeight());
+#else
+  wrong = "how its lines lie cannot be asked (GBM without modifiers)";
+#endif
+  return wrong.empty();
 }
 
 uint32_t CDRMUtils::ScanoutHeight() const

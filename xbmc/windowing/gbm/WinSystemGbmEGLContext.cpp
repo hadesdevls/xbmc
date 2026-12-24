@@ -209,7 +209,17 @@ bool CWinSystemGbmEGLContext::CreateNewWindow(const std::string& name,
     }
   }
 
-  if (!m_GBM->GetDevice().CreateSurface(res.iWidth, res.iHeight, format, modifiers->data(),
+  // Hades: where the mode is frame packed and the driver makes the two eyes out of the lines
+  // of the one buffer (nvidia-drm), the buffer has to be one whose lines lie one after
+  // another, and wide enough that the second eye begins where the driver takes a surface
+  // (CDRMUtils::FramePackedBufferDemands()). What is drawn and shown stays the width of the
+  // window. In every other case the width is that of the window, and the modifiers the ones
+  // found above.
+  int surfaceWidth = res.iWidth;
+  if (m_DRM->FramePackedBufferDemands(format, surfaceWidth))
+    modifiers = &fallbackModifiers;
+
+  if (!m_GBM->GetDevice().CreateSurface(surfaceWidth, res.iHeight, format, modifiers->data(),
                                         modifiers->size()))
   {
     CLog::Log(LOGERROR, "CWinSystemGbmEGLContext::{} - failed to initialize GBM", __FUNCTION__);
@@ -241,6 +251,17 @@ bool CWinSystemGbmEGLContext::CreateNewWindow(const std::string& name,
   if (!bo)
   {
     CLog::Log(LOGERROR, "CWinSystemGbmEGLContext::{} - failed to lock front buffer", __FUNCTION__);
+    return false;
+  }
+
+  // Hades: ... and the buffer that was made has to be such a one: a surface is also made when
+  // what was asked of it cannot be had. Known here, before any mode is set with it.
+  if (std::string wrong; !m_DRM->FramePackedBufferUsable(bo, wrong))
+  {
+    CLog::Log(LOGINFO,
+              "CWinSystemGbmEGLContext::{} - the driver cannot be given a frame-packed frame "
+              "in this buffer: {}",
+              __FUNCTION__, wrong);
     return false;
   }
 
@@ -403,7 +424,12 @@ bool CWinSystemGbmEGLContext::CreateOutputSurface(uint32_t format, struct gbm_bo
     }
   }
 
-  if (!m_GBM->GetDevice().CreateSurface(m_nWidth, m_nHeight, format, modifiers->data(),
+  // Hades: as in CreateNewWindow(), for a frame-packed mode of nvidia-drm
+  int surfaceWidth = m_nWidth;
+  if (m_DRM->FramePackedBufferDemands(format, surfaceWidth))
+    modifiers = &fallbackModifiers;
+
+  if (!m_GBM->GetDevice().CreateSurface(surfaceWidth, m_nHeight, format, modifiers->data(),
                                         modifiers->size()))
   {
     CLog::LogF(LOGERROR, "failed to create GBM surface");
@@ -428,6 +454,12 @@ bool CWinSystemGbmEGLContext::CreateOutputSurface(uint32_t format, struct gbm_bo
   }
 
   bo = m_GBM->GetDevice().GetSurface().LockFrontBuffer().Get();
+  if (std::string wrong; !m_DRM->FramePackedBufferUsable(bo, wrong))
+  {
+    CLog::LogF(LOGINFO, "the driver cannot be given a frame-packed frame in this buffer: {}",
+               wrong);
+    return false;
+  }
   return true;
 }
 
