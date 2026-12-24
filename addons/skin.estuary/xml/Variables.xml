@@ -1402,6 +1402,7 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),choice)">$ADDON[skin.estuary 52732]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),rate)">$ADDON[skin.estuary 52733]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),hdr)">$ADDON[skin.estuary 52734]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),hdrgmp)">$ADDON[skin.estuary 64550]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),sync)">$ADDON[skin.estuary 52735]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),passthrough)">$ADDON[skin.estuary 52738]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.sum.todo),codec)">$ADDON[skin.estuary 52739]</value>

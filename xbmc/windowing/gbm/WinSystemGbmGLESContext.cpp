@@ -14404,8 +14404,10 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
 #endif
       // What the display is told of the picture: native Dolby Vision, or the EOTF of the HDR
       // static metadata InfoFrame that the driver has, with its mastering display and light
-      // levels; no such metadata: SDR. Only where the connector has that property: elsewhere
-      // it is not known.
+      // levels; no such metadata: SDR. Hades: a connector without that property cannot send that
+      // InfoFrame at all (the HDMI port of Intel graphics of display version 9 without
+      // i915.hdmi_hdr_gmp, virtio-gpu): SDR as well, as the projector is told below
+      // (PROJECTOR::FeedSignal())
       if (native)
         info["hades.out.signal"] = "dv";
       if (const auto hdr = value("HDR_OUTPUT_METADATA"))
@@ -14456,6 +14458,8 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
           }
         }
       }
+      else if (!native)
+        info["hades.out.signal"] = "sdr";
       // Hades: HDR10+ (SetHDR10Plus()). The video is HDR10+ while its frames carry its metadata
       // (VideoPlayer.HdrType is the stream's, from the demuxer, which says HDR10); the display is
       // sent it while the kernel keeps a payload of it with PQ signalled, and the page shows that
@@ -14792,6 +14796,8 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
     input.dvReason = dv("hades.dv.reason");
     input.signal = info["hades.out.signal"];
     input.hdrNotSent = HdrNotSentCode();
+    // (Hades: where the connector has no HDR property and names the kernel option that gives it one)
+    input.hdrGmpOffered = OffersBootOption(CSettings::SETTING_VIDEOSCREEN_HADESHDRGMP);
     // (Hades: an HDR video sent as SDR because the user chose so: HdrAsSdr())
     input.hdrAsSdr = HdrAsSdrApplied();
     input.failed = std::atoi(dv("hades.dv.notshown").c_str());
