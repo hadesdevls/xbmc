@@ -50,6 +50,8 @@ public:
   //! Hades: the name of the mode in use as it goes to the display (LabelOfOutput()): the notification,
   //! the list of the setting and JSON-RPC name it the same way
   std::string GetLabelOfModeInUse() const;
+  //! Hades: side by side in use goes out with each eye whole (LabelOfOutput() names it so)
+  bool WholeEyesShown() const { return m_wholeEyesShown; }
 
   void SetStereoMode(const RenderStereoMode mode);
 
