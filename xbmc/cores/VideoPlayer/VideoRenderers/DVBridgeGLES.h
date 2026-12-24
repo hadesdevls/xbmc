@@ -447,6 +447,11 @@ public:
   //! the picture. False (and Low-Latency off) for a mapping the renderer does not take.
   bool SetLowLatency(const dvbridge_hdr10_mapping* mapping);
   bool LowLatency() const { return m_lowLatencyOn; }
+  //! Hades: ... on, with this mapping (dvbridge_hdr10_mapping_same())
+  bool LowLatencyMappingIs(const dvbridge_hdr10_mapping& mapping) const
+  {
+    return m_lowLatencyOn && dvbridge_hdr10_mapping_same(&m_lowLatency, &mapping);
+  }
   //! Hades: HDR over the tunnel (dvbridge_render_set_tunnel()): the pictures of PrepareTunnel() are
   //! drawn as
   //! they are into the picture of the transport that the GUI is drawn over, and packed with no
