@@ -59,13 +59,17 @@ Error ErrorOf(std::vector<double> away)
 }
 
 //! Whether what comes after is better than what was before by more than the readings can be wrong,
-//! and no colour pays it
-bool IsBetter(const Error& after, const Error& before)
+//! and no colour pays it: none is further than it was by more than a share of what it was, if a share is given
+bool IsBetter(const Error& after, const Error& before, double share = 0.0)
 {
   return after.mean < before.mean - std::max(0.15, 0.05 * before.mean) &&
-         after.most < before.most + 0.3 &&
-         after.worst < before.worst + 1.0;
+         after.most < before.most + std::max(0.3, share * before.most) &&
+         after.worst < before.worst + std::max(1.0, share * before.worst);
 }
+
+//! ... that share, for the greys alone: where a display has colours of its own, its strong ones are far off with them and
+//! without them, and a little of that is nothing next to greys, skins and skies that are right
+constexpr double GREYS_MAY_COST = 0.3;
 
 //! Colours of things (red, green and blue of a BT.709 video): skins, leaves, skies, fruit, cloth.
 //! None is one that a correction is made with
@@ -1095,7 +1099,8 @@ void CCalibration::Prove(bool look)
     m_result.after2000 = ErrorOf(known[2]);
     m_result.greysAfter = ErrorOf(grey[2]);
   }
-  else if (IsBetter(m_result.afterGreys, m_result.before))
+  else if (IsBetter(m_result.greysAfter, m_result.greysBefore) &&
+           IsBetter(m_result.afterGreys, m_result.before, GREYS_MAY_COST))
   {
     m_result.greys = true;
     m_result.after = m_result.afterGreys;
