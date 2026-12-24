@@ -372,12 +372,14 @@ bool CDVDAudioCodecPassthrough::TakeParsedUnit()
     m_format.m_streamInfo.m_frameSize = m_dataSize;
   m_format.m_sampleRate = m_parser.GetSampleRate();
   m_format.m_frameSize = 1;
-  CAEChannelInfo layout;
-  for (unsigned int i = 0; i < m_parser.GetChannels(); i++)
+  // Every passthrough channel is raw. Only the count can change.
+  const auto channels = m_parser.GetChannels();
+  if (m_format.m_channelLayout.Count() != channels)
   {
-    layout += AE_CH_RAW;
+    m_format.m_channelLayout.Reset();
+    for (unsigned int i = 0; i < channels; ++i)
+      m_format.m_channelLayout += AE_CH_RAW;
   }
-  m_format.m_channelLayout = layout;
 
   if (m_format.m_streamInfo.m_type == CAEStreamInfo::STREAM_TYPE_EAC3 &&
       m_eac3Burst.NeedsAssembly(m_format.m_streamInfo.m_repeat))
