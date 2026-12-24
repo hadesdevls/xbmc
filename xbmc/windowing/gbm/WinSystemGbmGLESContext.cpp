@@ -549,13 +549,16 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
 #ifdef HAVE_DVBRIDGE
   // Hades: the frame that the render manager chose for this pass, if it chose one (CPresentLag)
   m_lagFrameNs = TakeChosenFrame();
-  // (Hades: ... and when its sound is played)
+  // (Hades: ... and when its sound is played, and when by Kodi's display latency alone)
   m_lagFrameSoundNs = m_lagFrameNs > 0 ? m_lagChosenSoundNs.load() : 0;
+  m_lagFrameModelNs = m_lagFrameNs > 0 ? m_lagChosenModelNs.load() : 0;
+  // (Hades: what was measured of them, judged now and then: CMeasuredLatency)
+  MeasuredJudge(false);
   // Hades: ... and whether it is the first after a seek (VideoSeekShown()): the time of its flip is
   // not taken against the player's clock, which has just started again
   m_passSeekNs = std::exchange(m_seekShownNs, 0);
   if (m_passSeekNs > 0)
-    m_lagFrameNs = m_lagFrameSoundNs = 0;
+    m_lagFrameNs = m_lagFrameSoundNs = m_lagFrameModelNs = 0;
   // Hades: a video has ended and none has begun: what it made for the conversion of its pictures
   // (Dolby Vision sent as HDR10 or HDR10+, HDR10 adapted or mapped to the display: libplacebo's
   // objects and their tables of colour, the measurements of HDR10+, the timers) and the profile of
@@ -737,7 +740,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         // (a frame presented the way that waits comes after the flip of any frame ahead before it
         // was told, or known lost: nothing ahead is left to tell)
         if (presented && !presentedAhead)
-          m_dvLagAheadNs = m_dvAvAheadNs = 0;
+          m_dvLagAheadNs = m_dvAvAheadNs = m_dvModelAheadNs = 0;
         // (not a frame whose commit carried more than the picture, a modeset: it says nothing of
         // the frames after it)
         if (presented && m_lagFrameNs > 0)
@@ -746,12 +749,14 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
           {
             m_dvLagAheadNs = m_lagFrameNs;
             m_dvAvAheadNs = m_lagFrameSoundNs;
+            m_dvModelAheadNs = m_lagFrameModelNs;
           }
           else if (plainFrame)
           {
             const int64_t flippedNs = SteadyNowNs();
             m_dvLag.Add(CPresentLag::Way::WAITING, m_lagFrameNs, flippedNs);
             m_dvAv.Add(CPresentLag::Way::WAITING, m_lagFrameSoundNs, flippedNs);
+            MeasuredAdd(CMeasuredLatency::Way::WAITING, m_lagFrameModelNs, flippedNs);
           }
         }
         if (presented)
@@ -1134,6 +1139,7 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
             {
               m_videoLag.Add(CPresentLag::Way::ORDINARY, m_videoLagPendingNs, flippedNs);
               m_videoAv.Add(CPresentLag::Way::ORDINARY, m_videoAvPendingNs, flippedNs);
+              MeasuredAdd(CMeasuredLatency::Way::ORDINARY, m_videoModelPendingNs, flippedNs);
             }
             // (Hades: the vblank it came at anchors the grid of the next ones; a time that cannot
             // be read takes the anchor away)
@@ -1174,19 +1180,21 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
 #ifdef HAVE_DVBRIDGE
     // Hades: the frame of this commit, whose flip comes before the next commit (async), or came
     // with this one, which waited for it (CPresentLag); a line a minute while a video plays
-    m_videoLagPendingNs = m_videoAvPendingNs = 0;
+    m_videoLagPendingNs = m_videoAvPendingNs = m_videoModelPendingNs = 0;
     if (m_lagFrameNs > 0)
     {
       if (async)
       {
         m_videoLagPendingNs = m_lagFrameNs;
         m_videoAvPendingNs = m_lagFrameSoundNs;
+        m_videoModelPendingNs = m_lagFrameModelNs;
       }
       else
       {
         const int64_t flippedNs = SteadyNowNs();
         m_videoLag.Add(CPresentLag::Way::ORDINARY, m_lagFrameNs, flippedNs);
         m_videoAv.Add(CPresentLag::Way::ORDINARY, m_lagFrameSoundNs, flippedNs);
+        MeasuredAdd(CMeasuredLatency::Way::ORDINARY, m_lagFrameModelNs, flippedNs);
       }
     }
     VideoLagReport();
@@ -5458,7 +5466,7 @@ void CWinSystemGbmGLESContext::DVNativeOutputEnds(bool restored)
   DVAheadForgetFlip();
   m_dvAheadShown = false;
   m_dvAheadLatencyMs = 0.0f;
-  m_dvLagAheadNs = m_dvAvAheadNs = 0; // (Hades: CPresentLag)
+  m_dvLagAheadNs = m_dvAvAheadNs = m_dvModelAheadNs = 0; // (Hades: CPresentLag)
   m_dvAheadModeRead = false;
   m_dvAheadGui = -1;
   m_dvStepRead = false;
@@ -9096,8 +9104,9 @@ void CWinSystemGbmGLESContext::DVAheadFlipped(int64_t ns)
   {
     m_dvLag.Add(CPresentLag::Way::AHEAD, m_dvLagAheadNs, ns);
     m_dvAv.Add(CPresentLag::Way::AHEAD, m_dvAvAheadNs, ns);
+    MeasuredAdd(CMeasuredLatency::Way::AHEAD, m_dvModelAheadNs, ns);
   }
-  m_dvLagAheadNs = m_dvAvAheadNs = 0;
+  m_dvLagAheadNs = m_dvAvAheadNs = m_dvModelAheadNs = 0;
   // The time between the flips of two frames in a row, as the kernel tells them: what says
   // whether a refresh was missed while frames are presented a frame ahead, where the time that
   // a presentation takes says little.
@@ -9188,6 +9197,256 @@ void CWinSystemGbmGLESContext::DVAheadFailed(const char* what, bool forGood)
             !last     ? ""
             : forGood ? ", and so are all frames until Kodi is started again"
                       : ", and so are the frames after it in this video");
+}
+
+CMeasuredLatency::Way CWinSystemGbmGLESContext::MeasuredWay() const
+{
+  // (as GetFrameLatencyAdjustment(): set when native output starts, and when its way changes)
+  if (!m_dvSignalling)
+    return CMeasuredLatency::Way::ORDINARY;
+  return m_dvAheadShown ? CMeasuredLatency::Way::AHEAD : CMeasuredLatency::Way::WAITING;
+}
+
+std::string CWinSystemGbmGLESContext::MeasuredName(CMeasuredLatency::Way way)
+{
+  if (!m_latencyKeyRead)
+  {
+    m_latencyKeyRead = true;
+    // What tells the GPU and its driver (the GL strings: with Mesa they carry its version and the
+    // kernel's) and the build, as for the way of drawing a Dolby Vision frame (DVPathRecall()):
+    // what a new driver does is measured again.
+    const auto text = [](GLenum name)
+    {
+      const GLubyte* value = glGetString(name);
+      return std::string(value ? reinterpret_cast<const char*>(value) : "");
+    };
+    const std::string renderer = text(GL_RENDERER);
+    if (!renderer.empty())
+      m_latencyKey = DVPathKey(renderer + '\n' + text(GL_VERSION) + '\n' +
+                               CSysInfo::GetOsPrettyNameWithVersion());
+  }
+  const auto* mode = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
+  if (!m_latencyKey || !mode || !mode->clock || !mode->htotal || !mode->vtotal)
+    return {};
+  auto& c = m_latencyCache;
+  if (c.way != static_cast<int>(way) || c.clock != mode->clock || c.htotal != mode->htotal ||
+      c.vtotal != mode->vtotal || c.hdisplay != mode->hdisplay || c.vdisplay != mode->vdisplay ||
+      c.flags != mode->flags)
+  {
+    c = {mode->clock,    mode->htotal, mode->vtotal,          mode->hdisplay,
+         mode->vdisplay, mode->flags,  static_cast<int>(way), {}};
+    const auto milliHz = static_cast<unsigned int>(
+        std::llround(static_cast<double>(mode->clock) * 1e6 /
+                     (static_cast<double>(mode->htotal) * static_cast<double>(mode->vtotal))));
+    c.name = CLatencyMemory::Name(m_latencyKey, mode->hdisplay, mode->vdisplay, milliHz,
+                                  (mode->flags & DRM_MODE_FLAG_INTERLACE) != 0, way);
+  }
+  return c.name;
+}
+
+std::string CWinSystemGbmGLESContext::MeasuredWhere(CMeasuredLatency::Way way) const
+{
+  const auto* mode = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
+  const char* const how =
+      way == CMeasuredLatency::Way::WAITING ? "native Dolby Vision presented the way that waits"
+      : way == CMeasuredLatency::Way::AHEAD ? "native Dolby Vision presented a frame ahead"
+                                            : "the ordinary output";
+  if (!mode || !mode->clock || !mode->htotal || !mode->vtotal)
+    return how;
+  return StringUtils::Format(
+      "{}x{}{} at {:.3f} Hz, {}", mode->hdisplay, mode->vdisplay,
+      (mode->flags & DRM_MODE_FLAG_INTERLACE) != 0 ? "i" : "",
+      static_cast<double>(mode->clock) * 1000.0 /
+          (static_cast<double>(mode->htotal) * static_cast<double>(mode->vtotal)),
+      how);
+}
+
+const std::string& CWinSystemGbmGLESContext::LatencyMemory()
+{
+  if (!m_latencyMemoryRead)
+  {
+    m_latencyMemoryRead = true;
+    const auto component = CServiceBroker::GetSettingsComponent();
+    const auto settings = component ? component->GetSettings() : nullptr;
+    if (settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESLATENCY))
+      m_latencyMemory = settings->GetString(CSettings::SETTING_VIDEOSCREEN_HADESLATENCY);
+  }
+  return m_latencyMemory;
+}
+
+double CWinSystemGbmGLESContext::MeasuredLatencyMs(bool clockSync)
+{
+  const auto way = MeasuredWay();
+  if (!clockSync)
+  {
+    // (a frame rate whose multiple is not the refresh rate: Kodi chooses each frame for the
+    // refresh nearest its time, without the clock sync, and nothing is measured)
+    const std::string name = MeasuredName(way) + " unsynced";
+    if (name != m_latencyAppliedName)
+    {
+      m_latencyAppliedName = name;
+      m_latencyApplied = 0;
+      CLog::Log(LOGINFO,
+                "Video: Kodi's display latency of {:.1f} ms is taken as it is at {}: the refresh "
+                "rate is no whole multiple of the frame rate, so the render manager's clock sync "
+                "is off, and nothing is measured or corrected",
+                LagLatencyMs(), MeasuredWhere(way));
+    }
+    return 0.0;
+  }
+  const double period = DVRefreshPeriodMs();
+  const std::string name = MeasuredName(way);
+  int periods = 0;
+  const bool known =
+      !name.empty() && period > 0.0 && CLatencyMemory::Get(LatencyMemory(), name, periods);
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
+  const bool on = !advanced || advanced->m_videoMeasuredLatency;
+  const int applied = known && on ? periods : 0;
+  // (told when it changes: with each video, a mode, a way of presenting, or a seek that takes a
+  // new measurement)
+  if (!name.empty() && (name != m_latencyAppliedName || applied != m_latencyApplied))
+  {
+    m_latencyAppliedName = name;
+    m_latencyApplied = applied;
+    const double latency = LagLatencyMs();
+    if (applied != 0)
+      CLog::Log(
+          LOGINFO,
+          "Video: frames are chosen {} refresh period{} ({:.1f} ms) {} than Kodi's display "
+          "latency of {:.1f} ms says, at {}: as measured with this GPU, driver and build, so "
+          "that the picture goes out with its sound (<measuredlatency>false</measuredlatency> "
+          "under <video> in advancedsettings.xml leaves Kodi's latency as it is)",
+          std::abs(applied), std::abs(applied) == 1 ? "" : "s", std::abs(applied) * period,
+          applied > 0 ? "later" : "sooner", latency, MeasuredWhere(way));
+    else if (known && periods != 0)
+      CLog::Log(LOGINFO,
+                "Video: Kodi's display latency of {:.1f} ms is taken as it is at {}, although with "
+                "this GPU, driver and build the frames were measured to be chosen {} refresh "
+                "period{} {}: <measuredlatency> is off in advancedsettings.xml",
+                latency, MeasuredWhere(way), std::abs(periods), std::abs(periods) == 1 ? "" : "s",
+                periods > 0 ? "later" : "sooner");
+    else
+      CLog::Log(LOGINFO, "Video: Kodi's display latency of {:.1f} ms is taken as it is at {}: {}",
+                latency, MeasuredWhere(way),
+                known ? "it was measured right with this GPU, driver and build"
+                      : "nothing is measured with this GPU, driver and build yet (the frames of "
+                        "this video are)");
+  }
+  return applied * period;
+}
+
+void CWinSystemGbmGLESContext::MeasuredAdd(CMeasuredLatency::Way way,
+                                           int64_t modelNs,
+                                           int64_t flipNs)
+{
+  if (modelNs <= 0 || flipNs <= 0)
+    return;
+  // (what was measured for another mode, resolution or GPU is another count)
+  const std::string name = MeasuredName(way);
+  auto& last = m_measuredName[static_cast<size_t>(way)];
+  if (name != last)
+  {
+    m_measured.Reset(way);
+    m_measuredJudged[static_cast<size_t>(way)] = 0;
+    m_measuredUnclear[static_cast<size_t>(way)] = nullptr;
+    last = name;
+  }
+  if (!name.empty())
+    m_measured.Add(way, static_cast<double>(flipNs - modelNs) / 1e6, DVRefreshPeriodMs());
+}
+
+void CWinSystemGbmGLESContext::MeasuredJudge(bool now)
+{
+  const auto at = std::chrono::steady_clock::now();
+  if (!now && at - m_measuredJudgedAt < std::chrono::seconds(2))
+    return;
+  m_measuredJudgedAt = at;
+  for (size_t i = 0; i < static_cast<size_t>(CMeasuredLatency::Way::COUNT); ++i)
+  {
+    const auto way = static_cast<CMeasuredLatency::Way>(i);
+    if (m_measured.Added(way) == m_measuredJudged[i] || m_measuredName[i].empty())
+      continue;
+    m_measuredJudged[i] = m_measured.Added(way);
+    const CMeasuredLatency::Verdict v = m_measured.Judge(way);
+    if (!v.clear)
+    {
+      if (v.frames >= CMeasuredLatency::SAMPLES)
+        m_measuredUnclear[i] = v.why;
+      continue;
+    }
+    m_measuredUnclear[i] = nullptr;
+    const std::string& name = m_measuredName[i];
+    m_latencyPending[name] = v.periods;
+    if (!m_latencyTold.insert(name).second)
+      continue;
+    int before = 0;
+    const bool known = CLatencyMemory::Get(LatencyMemory(), name, before);
+    std::string then;
+    if (v.periods == 0)
+      then = "Kodi's latency is right";
+    else if (known && before == v.periods)
+      then = StringUtils::Format("the frames are chosen {} refresh period{} {} than it says, as "
+                                 "they are",
+                                 std::abs(v.periods), std::abs(v.periods) == 1 ? "" : "s",
+                                 v.periods > 0 ? "later" : "sooner");
+    else
+      then = StringUtils::Format("the frames are chosen {} refresh period{} {} than it says from "
+                                 "the next video or seek on, and so with this GPU, driver and "
+                                 "build from then on",
+                                 std::abs(v.periods), std::abs(v.periods) == 1 ? "" : "s",
+                                 v.periods > 0 ? "later" : "sooner");
+    // (the latency that Kodi takes for that way: GetFrameLatencyAdjustment() as it is for it)
+    const double latency =
+        static_cast<double>(GetGfxContext().GetDisplayLatency()) -
+        DVFrameLatencyAdjustmentMs(way != CMeasuredLatency::Way::ORDINARY,
+                                   way == CMeasuredLatency::Way::AHEAD, DVRefreshPeriodMs());
+    CLog::Log(
+        LOGINFO,
+        "Video: measured over {} frames at {}: by Kodi's display latency alone ({:.1f} ms) "
+        "the picture would go out {:.1f} ms {} its sound ({:+.2f} refresh periods; the middle "
+        "half of the frames within {:.1f} ms): {}",
+        v.frames, MeasuredWhere(way), latency, std::fabs(v.meanMs),
+        v.meanMs < 0 ? "before" : "after", v.meanMs / v.periodMs, v.spreadMs, then);
+  }
+}
+
+void CWinSystemGbmGLESContext::VideoLatencyCommit(bool newVideo)
+{
+  MeasuredJudge(true);
+  std::string memory = LatencyMemory();
+  for (const auto& [name, periods] : m_latencyPending)
+  {
+    int before = 0;
+    if (!CLatencyMemory::Get(memory, name, before) || before != periods)
+      memory = CLatencyMemory::Put(memory, name, periods);
+  }
+  m_latencyPending.clear();
+  if (memory != m_latencyMemory)
+  {
+    m_latencyMemory = memory;
+    // written with the other settings when Kodi stops
+    const auto component = CServiceBroker::GetSettingsComponent();
+    const auto settings = component ? component->GetSettings() : nullptr;
+    if (settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESLATENCY))
+      settings->SetString(CSettings::SETTING_VIDEOSCREEN_HADESLATENCY, memory);
+  }
+  if (!newVideo)
+    return;
+  for (size_t i = 0; i < static_cast<size_t>(CMeasuredLatency::Way::COUNT); ++i)
+  {
+    if (m_measuredUnclear[i] && m_latencyTold.count(m_measuredName[i]) == 0)
+      CLog::Log(LOGINFO,
+                "Video: the frames of the video before did not tell clearly when they reached the "
+                "screen against Kodi's display latency ({}, {} frames): nothing was kept of them",
+                m_measuredUnclear[i], m_measured.Count(static_cast<CMeasuredLatency::Way>(i)));
+    m_measuredUnclear[i] = nullptr;
+  }
+  m_measured.Reset();
+  m_measuredJudged = {};
+  m_measuredName = {};
+  m_latencyTold.clear();
+  m_latencyAppliedName.clear();
 }
 
 double CWinSystemGbmGLESContext::LagLatencyMs()

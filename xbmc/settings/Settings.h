@@ -506,6 +506,10 @@ public:
   //! Not shown: which way of drawing a Dolby Vision frame is the faster one, as found with each
   //! GPU, driver and build (see CDVPathMemory). Emptied, it is found again.
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVPATH = "videoscreen.hadesdvpath";
+  //! Not shown: how many refresh periods later than Kodi's display latency says the frames are
+  //! chosen, as measured with each GPU, driver and build, display mode and way of presenting (see
+  //! CLatencyMemory). Emptied, it is measured again.
+  static constexpr auto SETTING_VIDEOSCREEN_HADESLATENCY = "videoscreen.hadeslatency";
   //! Not shown: the boolean that videoscreen.hadesdvstepmode took over, kept for earlier builds
   //! (on for every mode but "never")
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVSTEPDOWN = "videoscreen.hadesdvstepdown";
