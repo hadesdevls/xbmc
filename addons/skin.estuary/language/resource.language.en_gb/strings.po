@@ -8773,3 +8773,8 @@ msgstr ""
 msgctxt "#64581"
 msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
 msgstr ""
+
+#. Hades: range and step for a brightness setting
+msgctxt "#64582"
+msgid "Enter a value from {0} to {1} in steps of {2}."
+msgstr ""

@@ -8524,3 +8524,8 @@ msgstr "Curva tonal"
 msgctxt "#64581"
 msgid "Do the menu colors look right? Keep SDR menus in BT.2020? Without a Yes, the menus return to BT.709 in {0} seconds."
 msgstr "¿Se ven bien los colores del menú? ¿Mantener los menús SDR en BT.2020? Si no eliges Sí, los menús volverán a BT.709 en {0} segundos."
+
+#. Hades: range and step for a brightness setting
+msgctxt "#64582"
+msgid "Enter a value from {0} to {1} in steps of {2}."
+msgstr "Escribe un valor entre {0} y {1} en incrementos de {2}."
