@@ -6893,7 +6893,7 @@
       </setting>
       </group>
     </category>
-    <category id="picturecalibration" label="63706" help="63707">
+    <category id="picturecalibration" label="63706" help="67280">
       <!-- Hades (3.0): the guide that measures the display with a colour meter and makes what the rest of this page has
            (windowing/gbm/measure): an action, which has no value. -->
       <group id="0">

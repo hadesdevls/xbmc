@@ -3803,3 +3803,7 @@ msgstr "Hades baja una parte de la luz."
 msgctxt "#67251"
 msgid "Hades raises some of the light."
 msgstr "Hades sube una parte de la luz."
+
+msgctxt "#67280"
+msgid "Measure your display with a colour meter, correct it with a 3D LUT or by hand, see test patterns, adjust films to your taste, and tell Hades the shape of your screen."
+msgstr "Mide tu pantalla con un medidor de color, corrígela con una 3D LUT o a mano, mira patrones de prueba, ajusta las películas a tu gusto y dile a Hades qué forma tiene tu pantalla."
