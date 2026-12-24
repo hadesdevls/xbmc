@@ -29,6 +29,7 @@
 #include "jobs/JobManager.h"
 #include "music/MusicFileItemClassify.h"
 #include "network/NetworkFileItemClassify.h"
+#include "pictures/MotionPhoto.h"
 #include "profiles/ProfileManager.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/MediaSettings.h"
@@ -437,6 +438,11 @@ void CApplicationPlayerCallback::OnPlayerCloseFile(const CFileItem& file,
 
   // Make sure we don't reset existing bookmark etc. on eg. player start failure
   if (bookmark.timeInSeconds == 0.0)
+    return;
+
+  // Hades: the clip of a moving photo and the still of a photo of HDR, which the slideshow plays, are
+  // no videos of the library: most are files of a moment, whose rows would stay in it for ever
+  if (file.GetProperty(KODI::PICTURE::PART_OF_PHOTO).asBoolean(false))
     return;
 
   bool partlyTimedStack{false};

@@ -1984,6 +1984,13 @@ OutputChoice ListedOutputChoice();
 //! output chosen for it before, if any (DVOutputMemory.h), is the choice for it again, until its
 //! video stream says whether it still holds (KeptChoiceHolds(), in VideoStreamOpened())
 void FileOpened(const std::string& path, const std::shared_ptr<const std::string>& directory);
+
+/*!
+ * \brief Hades: the file that opens goes out as SDR (OutputChoice::SDR), whatever was kept for it: the clip of a
+ *        moving photo (pictures/MotionPhoto.h). Called after FileOpened(); it is not kept for the file, and it is
+ *        checked as a choice kept is, when the video stream opens: an SDR clip plays as any other.
+ */
+void PlayFileAsSdr();
 //! Hades: the choice for the video that plays is kept for its file (AUTOMATIC forgets it): the
 //! video settings of the player, once the choice is taken
 void KeepOutputChoice();

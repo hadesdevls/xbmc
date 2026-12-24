@@ -1390,6 +1390,7 @@ bool CGUIWindowSlideShow::PlayVideo()
     }
     play = CFileItem(still, false);
     play.SetLabel(item->GetLabel());
+    play.SetProperty(PICTURE::PART_OF_PHOTO, true);
   }
   // The clip plays inside the slideshow, so it mustn't switch the display mode like a film
   const bool startWindowed = CMediaSettings::GetInstance().DoesMediaStartWindowed();
@@ -1423,7 +1424,11 @@ bool CGUIWindowSlideShow::PlayMotion()
   // The clip is part of the photo, so it mustn't switch the display mode like a film
   const bool startWindowed = CMediaSettings::GetInstance().DoesMediaStartWindowed();
   CMediaSettings::GetInstance().SetMediaStartWindowed(true);
-  const bool ret = g_application.PlayFile(CFileItem(clip, false), "");
+  // Hades: ... nor leave a trace in the library, nor take the display to HDR and back
+  CFileItem play(clip, false);
+  play.SetProperty(PICTURE::PART_OF_PHOTO, true);
+  play.SetProperty(PICTURE::PLAY_AS_SDR, true);
+  const bool ret = g_application.PlayFile(play, "");
   CMediaSettings::GetInstance().SetMediaStartWindowed(startWindowed);
   if (!ret)
     EndMotion();

@@ -14,6 +14,12 @@ class CFileItemList;
 
 namespace KODI::PICTURE
 {
+//! Hades: the property of an item that the slideshow plays for a photo: its clip, or the still made of a photo of HDR
+//! (HdrPicture.h). It is no video of the user's: nothing of its playback is kept in the library.
+inline constexpr const char* PART_OF_PHOTO = "partofphoto";
+//! Hades: ... and of the clip, which plays where an SDR photo is: it goes out as SDR, as the photo does
+inline constexpr const char* PLAY_AS_SDR = "playassdr";
+
 /*!
  * \brief Hide the clip of each Live Photo (a .mov named like a picture next to it, which Apple's
  * maker note marks as a Live Photo) and store its path in the picture's "motionclip" property.

@@ -4288,6 +4288,12 @@ void DVBRIDGE::FileOpened(const std::string& path,
             DVChoiceName(GetOutputChoice()));
 }
 
+void DVBRIDGE::PlayFileAsSdr()
+{
+  g_dvOutputChoice = static_cast<int>(OutputChoice::SDR);
+  g_dvChoiceKept = true;
+}
+
 void DVBRIDGE::KeepOutputChoice()
 {
   std::unique_lock lock(g_dvMemoryLock);

@@ -68,6 +68,7 @@
 #include "jobs/JobQueue.h"
 #include "messaging/ApplicationMessenger.h"
 #include "pictures/HdrPicture.h"
+#include "pictures/MotionPhoto.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
 #include "settings/AdvancedSettings.h"
@@ -2247,6 +2248,9 @@ void CVideoPlayer::Prepare()
                             m_item.GetPath(), m_item.GetDynPath(),
                             m_item.GetProperty("original_listitem_url").asString());
   KODI::SETTINGS::PROFILES::FileOpened(keptBy, directory, pictureFolder);
+  // Hades: the clip of a moving photo goes out as SDR, as the photo that it plays in place of
+  if (m_item.GetProperty(KODI::PICTURE::PLAY_AS_SDR).asBoolean(false))
+    DVBRIDGE::PlayFileAsSdr();
   m_dvNewFile = true;
   // Hades: and whether it is animation, by its genres or by the folder of animation of the settings
   // (2.0), for the upscaler of animation (videoplayer.hadesupscaleranime, UpscalerChoice.h)
