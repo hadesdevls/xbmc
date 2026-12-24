@@ -261,6 +261,16 @@ public:
     m_step = Step::BEFORE_NEXT;
     m_alone = false;
   }
+  //! Hades: a commit that is a full modeset without being a change of mode is about to be made:
+  //! the first frame of native Dolby Vision output, or the restoration of the ordinary output
+  //! after it (every backend makes a modeset for the transport). It is told like a held change,
+  //! unless one is told with it already. Before, only those that carried a held change were: the
+  //! audio engine went on writing to the HDMI output through the others (on i915, a stop of 3 s).
+  void Modeset()
+  {
+    if (m_step == Step::NONE)
+      Held();
+  }
   //! Another change of mode is made, which tells of itself: this one is not told
   void Dropped()
   {

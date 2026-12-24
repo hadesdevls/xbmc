@@ -462,6 +462,11 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         flip.ahead = ahead;
         const auto atomic = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
         plainFrame = m_dvState.TransportLive() && atomic && !atomic->HasPendingRequest();
+        // Hades: the frame that sets up the transport is a full modeset with every backend: told
+        // as a change of mode (CHeldModeAnnouncement::Modeset()). It is not presented a frame
+        // ahead (DVAheadWanted() waits for the transport).
+        if (!m_dvState.TransportLive())
+          m_modeAnnounce.Modeset();
         AnnounceHeldModeChange(true);
         presented = FlipDVBridgePage(m_dvState, false, &flip);
         presentedAhead = presented && flip.ahead;
@@ -2353,7 +2358,7 @@ bool CWinSystemGbmGLESContext::DestroyWindow()
   // made while the window is still there: Kodi can stop (quit, restart, power off) without a
   // change of mode, and its window goes before its window system, whose end restores too late.
   if (m_dvState.Captured())
-    EndDVBridge();
+    EndDVBridge(false);
   // Hades: nothing waits for a window that goes (the next commit is of another one)
   if (m_modeHold.Cancel())
     TellModeHoldEnd();
@@ -2361,7 +2366,7 @@ bool CWinSystemGbmGLESContext::DestroyWindow()
   return CWinSystemGbmEGLContext::DestroyWindow();
 }
 
-bool CWinSystemGbmGLESContext::EndDVBridge()
+bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset)
 {
   // (Any restoration ends the wait of EndDVBridgeAfterVideo(). One that ends it puts back, after the
   // output state of before the video, what Kodi has asked for since: the renderer that went cleared
@@ -2402,6 +2407,11 @@ bool CWinSystemGbmGLESContext::EndDVBridge()
     glClearColor(0, 0, 0, 1);
     glClear(GL_COLOR_BUFFER_BIT);
     glFinish();
+    // Hades: leaving the transport is a full modeset with every backend: told as a change of mode
+    // (CHeldModeAnnouncement::Modeset()), unless the change of mode that it goes with tells of
+    // itself, it is made again after a refusal, or the window goes
+    if (tellModeset && m_dvState.TransportLive() && !m_dvRestoreWithMode && !m_dvRestoreFailures)
+      m_modeAnnounce.Modeset();
     if (!m_eglContext.TrySwapBuffers() || !FlipDVBridgePage(m_dvState, true))
     {
       // Retried once a second while the display refuses it (switched off): logged sparingly.
@@ -3835,7 +3845,7 @@ void CWinSystemGbmGLESContext::DVBridgeFrameShown(bool shown, double pts)
 
 bool CWinSystemGbmGLESContext::DestroyWindowSystem()
 {
-  if (!EndDVBridge())
+  if (!EndDVBridge(false))
     return false;
   m_dvBridge.reset();
   EndDVConversion();
