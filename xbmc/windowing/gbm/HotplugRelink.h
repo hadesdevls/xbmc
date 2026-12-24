@@ -227,6 +227,8 @@ struct ScdcRead
 {
   Sink sink = Sink::UNKNOWN;
   std::string said;
+  std::optional<uint8_t> config; //!< TMDS_Config, where it was read
+  std::optional<uint8_t> flags; //!< Status_Flags_0, where it was read (HDR_MORE_BITS::LockOf())
 };
 
 enum class Verdict
