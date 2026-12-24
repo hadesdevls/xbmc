@@ -9,6 +9,7 @@ set(SOURCES DNSNameCache.cpp
             ProjectorControl.cpp
             ProjectorFeed.cpp
             ProjectorLink.cpp
+            ProjectorPanel.cpp
             SocketOptions.cpp
             Socket.cpp
             TCPServer.cpp
@@ -29,6 +30,7 @@ set(HEADERS DNSNameCache.h
             ProjectorControl.h
             ProjectorFeed.h
             ProjectorLink.h
+            ProjectorPanel.h
             ProjectorPolicy.h
             SocketOptions.h
             Socket.h
