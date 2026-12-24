@@ -795,6 +795,20 @@ void CPeripheralCecAdapter::SetMenuLanguage(const char* strLanguage)
 void CPeripheralCecAdapter::OnTvStandby(void)
 {
   int iActionOnTvStandby = GetSettingInt("standby_pc_on_tv_standby");
+  // Hades: what the TV's standby makes Kodi do, and the setting that says so, in kodi.log: a PC
+  // that went down (or stayed on) as the TV went off could not be told from a report
+  CLog::Log(LOGINFO,
+            "CEC: the TV sent Standby (opcode 0x{:02x}); \"When the TV is switched off\" "
+            "(standby_pc_on_tv_standby) is {}: {}",
+            static_cast<int>(CEC_OPCODE_STANDBY), iActionOnTvStandby,
+            iActionOnTvStandby == LOCALISED_ID_POWEROFF    ? "power off"
+            : iActionOnTvStandby == LOCALISED_ID_SUSPEND   ? "suspend"
+            : iActionOnTvStandby == LOCALISED_ID_HIBERNATE ? "hibernate"
+            : iActionOnTvStandby == LOCALISED_ID_QUIT      ? "quit Kodi"
+            : iActionOnTvStandby == LOCALISED_ID_PAUSE     ? "pause what plays"
+            : iActionOnTvStandby == LOCALISED_ID_STOP      ? "stop what plays"
+            : iActionOnTvStandby == LOCALISED_ID_IGNORE    ? "nothing (Ignore)"
+                                                           : "nothing (a value it does not know)");
   switch (iActionOnTvStandby)
   {
     case LOCALISED_ID_POWEROFF:
@@ -852,6 +866,17 @@ void CPeripheralCecAdapter::CecCommand(void* cbParam, const cec_command* command
         {
           adapter->OnTvStandby();
         }
+        // Hades: ... and where a Standby is left alone, why
+        else if (command->initiator == CECDEVICE_TV)
+          CLog::Log(LOGINFO,
+                    "CEC: the TV sent Standby (opcode 0x{:02x}): nothing done, Kodi put the TV in "
+                    "standby itself less than {} s ago",
+                    static_cast<int>(CEC_OPCODE_STANDBY), SCREENSAVER_TIMEOUT);
+        else
+          CLog::Log(LOGINFO,
+                    "CEC: device {:x} sent Standby (opcode 0x{:02x}): nothing done, Kodi acts only "
+                    "on the TV's",
+                    static_cast<int>(command->initiator), static_cast<int>(CEC_OPCODE_STANDBY));
         break;
       case CEC_OPCODE_SET_MENU_LANGUAGE:
         if (adapter->m_bUseTVMenuLanguage == 1 && command->initiator == CECDEVICE_TV &&
