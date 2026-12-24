@@ -77,7 +77,7 @@ bool LoadXMLData(const std::string& filepath, CXBMCTinyXML& xmlDoc)
   }
   return true;
 }
-//! Hades: the fonts of its windows, as Estuary defines them (addons/skin.estuary/xml/Font.xml)
+//! Hades: the fonts of its windows, for a skin that does not define them (addons/skin.hades/xml/Font.xml does)
 struct HadesFont
 {
   std::string_view name;
@@ -90,11 +90,12 @@ struct HadesFont
 };
 constexpr const char* HADES_LETTER = "special://xbmc/addons/skin.hades/fonts/Jost-VariableFont_wght.ttf";
 constexpr std::array HADES_FONTS{
-    HadesFont{"HadesPanel", 26, FONT_STYLE_NORMAL},
-    HadesFont{"HadesPanelValue", 27, FONT_STYLE_NORMAL},
-    HadesFont{"HadesPanelHead", 26, FONT_STYLE_BOLD},
-    HadesFont{"HadesPanelSmall", 20, FONT_STYLE_BOLD},
-    HadesFont{"HadesHeading", 35, FONT_STYLE_BOLD},
+    // the player information (system/hades/DialogHadesPlayerInfo.xml), as the skin LibreELEC Hades writes it
+    HadesFont{"HadesPanel", 25, FONT_STYLE_NORMAL, 400, 0.9f},
+    HadesFont{"HadesPanelValue", 25, FONT_STYLE_NORMAL, 400, 0.9f},
+    HadesFont{"HadesPanelHead", 26, FONT_STYLE_NORMAL, 500, 0.9f},
+    HadesFont{"HadesPanelSmall", 22, FONT_STYLE_NORMAL, 500, 0.9f},
+    HadesFont{"HadesHeading", 36, FONT_STYLE_NORMAL, 500},
     // the video analyser (system/hades/scopes/DialogHadesScopes.xml)
     HadesFont{"HadesScopeTitle", 31, FONT_STYLE_NORMAL, 500},
     HadesFont{"HadesScopeBig", 54, FONT_STYLE_NORMAL, 500},

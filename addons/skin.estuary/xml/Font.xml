@@ -155,37 +155,6 @@
 			<filename>NotoMono-Regular.ttf</filename>
 			<size>26</size>
 		</font>
-		<!-- Hades: the letters of the player information (key O, DialogPlayerProcessInfo.xml) -->
-		<font>
-			<name>HadesPanel</name>
-			<filename>NotoSans-Regular.ttf</filename>
-			<size>26</size>
-			<style>lighten</style>
-		</font>
-		<font>
-			<name>HadesPanelValue</name>
-			<filename>NotoSans-Regular.ttf</filename>
-			<size>27</size>
-			<style>lighten</style>
-		</font>
-		<font>
-			<name>HadesPanelHead</name>
-			<filename>NotoSans-Regular.ttf</filename>
-			<size>26</size>
-			<style>bold</style>
-		</font>
-		<font>
-			<name>HadesPanelSmall</name>
-			<filename>NotoSans-Regular.ttf</filename>
-			<size>20</size>
-			<style>bold</style>
-		</font>
-		<font>
-			<name>HadesHeading</name>
-			<filename>NotoSans-Regular.ttf</filename>
-			<size>35</size>
-			<style>bold</style>
-		</font>
 	</fontset>
 	<fontset id="Arial" idloc="31053">
 		<!-- Arial Font better for non English -->
@@ -331,33 +300,6 @@
 			<name>Mono26</name>
 			<filename>arial.ttf</filename>
 			<size>26</size>
-		</font>
-		<!-- Hades: the letters of the player information (key O, DialogPlayerProcessInfo.xml) -->
-		<font>
-			<name>HadesPanel</name>
-			<filename>arial.ttf</filename>
-			<size>26</size>
-		</font>
-		<font>
-			<name>HadesPanelValue</name>
-			<filename>arial.ttf</filename>
-			<size>27</size>
-		</font>
-		<font>
-			<name>HadesPanelHead</name>
-			<filename>arial.ttf</filename>
-			<size>26</size>
-			<style>bold</style>
-		</font>
-		<font>
-			<name>HadesPanelSmall</name>
-			<filename>arial.ttf</filename>
-			<size>20</size>
-		</font>
-		<font>
-			<name>HadesHeading</name>
-			<filename>arial.ttf</filename>
-			<size>35</size>
 		</font>
 	</fontset>
 </fonts>
