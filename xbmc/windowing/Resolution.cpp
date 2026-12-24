@@ -269,9 +269,10 @@ RESOLUTION CResolutionUtils::ChooseBestResolution(float fps,
   // a transport mode (3840x2160 at 23.976 to 60 Hz), also for a stream of another resolution:
   // only the size changes, to the transport mode with the refresh rate chosen above, among the
   // modes the whitelist allows. The cadence is never changed.
-  if (nativeDV && !is3D)
-    FindDVTransportResolution(
-        CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo(res).fRefreshRate, true, res);
+  if (nativeDV && !is3D &&
+      FindDVTransportResolution(
+          CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo(res).fRefreshRate, true, res))
+    TakeDVTiming(res);
 #endif
 
   // Hades: "Video at its own rate with VRR" at "Where the display has no mode at the video's rate":
@@ -425,6 +426,37 @@ bool CResolutionUtils::FindDVTransportResolution(float refresh, bool useWhitelis
   return false;
 }
 
+void CResolutionUtils::TakeDVTiming(RESOLUTION& resolution)
+{
+  auto* winSystem = CServiceBroker::GetWinSystem();
+  auto& gfx = winSystem->GetGfxContext();
+  const RESOLUTION_INFO now = gfx.GetResInfo(resolution);
+  if (winSystem->TakesDVTiming(now))
+    return;
+  // (not the whitelist: it names a mode by its size and refresh rate, which are the same)
+  std::vector<RESOLUTION> modes;
+  gfx.GetAllowedResolutions(modes);
+  for (const RESOLUTION r : modes)
+  {
+    const RESOLUTION_INFO info = gfx.GetResInfo(r);
+    if (info.iScreenWidth == now.iScreenWidth && info.iScreenHeight == now.iScreenHeight &&
+        MathUtils::FloatEquals(info.fRefreshRate, now.fRefreshRate, 0.01f) &&
+        IsDVTransportResolution(r) && winSystem->TakesDVTiming(info))
+    {
+      CLog::Log(LOGINFO,
+                "[DV] {} ({}) in place of {} ({}): the driver takes native Dolby Vision only in a "
+                "CTA timing, and that one is not",
+                info.strMode, r, now.strMode, resolution);
+      resolution = r;
+      return;
+    }
+  }
+  CLog::Log(LOGINFO,
+            "[DV] {} has no CTA timing, and the display lists none of its size and refresh rate: the "
+            "driver may refuse native Dolby Vision in it",
+            now.strMode);
+}
+
 RESOLUTION CResolutionUtils::ChooseDVResolutionWithoutAdjustment(bool nativeDV)
 {
   auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
@@ -433,7 +465,8 @@ RESOLUTION CResolutionUtils::ChooseDVResolutionWithoutAdjustment(bool nativeDV)
   if (nativeDV)
   {
     RESOLUTION res = current;
-    FindDVTransportResolution(refresh, false, res);
+    if (FindDVTransportResolution(refresh, false, res))
+      TakeDVTiming(res);
     return res;
   }
   // The GUI mode, as CGraphicContext::SetFullScreenVideo() restores it when playback stops. Kodi

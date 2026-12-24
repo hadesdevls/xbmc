@@ -34,6 +34,7 @@ if(ENABLE_DVBRIDGE)
   list(APPEND HEADERS DVBridgeRefused.h
                       DVDualMode.h
                       OutputHandover.h
+                      CtaTiming.h
                       DVHdmi14b.h
                       LibdrmKms.h
                       OutputState.h

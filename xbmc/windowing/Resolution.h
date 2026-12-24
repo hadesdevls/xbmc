@@ -158,6 +158,10 @@ public:
   //! when useWhitelist is false). Returns whether resolution is (now) a transport mode. Hades:
   //! one of 1920x1080 only where none of 3840x2160 is there.
   static bool FindDVTransportResolution(float refresh, bool useWhitelist, RESOLUTION& resolution);
+  //! Hades: a transport mode in whose timing the driver refuses native output (CtaTiming.h) is
+  //! replaced by the mode of the same size and refresh rate that it takes, where the display lists
+  //! one; otherwise it stays.
+  static void TakeDVTiming(RESOLUTION& resolution);
   //! The mode for a new stream when the refresh-rate adjustment is off: the current one, the
   //! transport mode with its refresh rate for native Dolby Vision, and the GUI mode again for
   //! another stream after one that got such a mode.

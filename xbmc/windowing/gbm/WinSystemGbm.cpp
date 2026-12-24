@@ -29,6 +29,7 @@
 #include "dialogs/GUIDialogTextViewer.h"
 #include "dialogs/GUIDialogYesNo.h"
 #include "dialogs/HadesPanelActions.h"
+#include "drm/CtaTiming.h"
 #include "drm/DRMAtomic.h"
 #include "drm/DRMDisplayWatch.h"
 #include "drm/DRMMonitorConfirm.h"
@@ -10191,6 +10192,16 @@ bool CWinSystemGbm::SupportsDVMenusChoice() const
 #else
   return false;
 #endif
+}
+
+bool CWinSystemGbm::TakesDVTiming(const RESOLUTION_INFO& res) const
+{
+  // (nvidia-drm takes a mode without a CTA VIC, and says VIC 0 in the AVI InfoFrame)
+  CDRMConnector* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
+  const int index = res.strId.empty() ? -1 : std::atoi(res.strId.c_str());
+  return !connector || !connector->SupportsProperty("DVBRIDGE_DV_STANDARD_LAB") || index < 0 ||
+         index >= connector->GetModesCount() ||
+         CTA_TIMING::HasTunnelVic(*connector->GetModeForIndex(index));
 }
 
 bool CWinSystemGbm::SupportsDVDisplay() const

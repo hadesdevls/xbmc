@@ -240,6 +240,9 @@ public:
   //! that are about what is sent to such a display are shown; a display that does not have it
   //! never sees them.
   virtual bool SupportsDVDisplay() const { return false; }
+  //! \brief Hades: the driver of the output takes native Dolby Vision in the timing of this mode
+  //! (one of the size and refresh rate of its transport); true where it does not ask for one.
+  virtual bool TakesDVTiming(const RESOLUTION_INFO& res) const { return true; }
   /*!
    * \brief Whether the picture that is presented is somewhere else than in the window framebuffer
    *

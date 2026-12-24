@@ -437,6 +437,7 @@ public:
   //! Hades: the display declares Dolby Vision (its display information, as the Dolby Vision
   //! decisions read it)
   bool SupportsDVDisplay() const override;
+  bool TakesDVTiming(const RESOLUTION_INFO& res) const override;
 
   // holding the returned reference defers video plane teardown until it is released
   std::shared_ptr<CVideoLayerBridge> GetVideoLayerBridge() const { return m_videoLayerBridge; }
