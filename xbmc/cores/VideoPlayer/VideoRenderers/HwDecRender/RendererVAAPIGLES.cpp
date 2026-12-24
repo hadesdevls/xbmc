@@ -281,6 +281,52 @@ bool CRendererVAAPIGLES::CanConvertDV(const VideoPicture& picture) const
   }
 }
 
+int CRendererVAAPIGLES::RenderPlainMapping(int idx)
+{
+  // its planes, as RenderDVConversion() takes them
+  if (!m_isVAAPIBuffer || m_textureTarget != GL_TEXTURE_2D || m_renderOrientation != 0)
+    return -1;
+  auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
+      CServiceBroker::GetWinSystem());
+  if (!window)
+    return -1;
+  const auto& buffer = m_buffers[idx];
+  CDVBridgeGLES::Layer layer{};
+  switch (m_vaapiFourcc)
+  {
+    case VA_FOURCC_NV12: layer.layout = DVBRIDGE_NV12; break;
+    case VA_FOURCC_P010: layer.layout = DVBRIDGE_P010; break;
+    case VA_FOURCC_P012: layer.layout = DVBRIDGE_P012; break;
+    case VA_FOURCC_P016: layer.layout = DVBRIDGE_P016; break;
+    default: return -1;
+  }
+  layer.width = m_sourceWidth;
+  layer.height = m_sourceHeight;
+  layer.chroma = buffer.doviChroma;
+  for (int p = 0; p < 2; ++p)
+  {
+    const auto& plane = buffer.fields[FIELD_FULL][p];
+    layer.planes[p] = {plane.id, static_cast<int>(plane.texwidth),
+                      static_cast<int>(plane.texheight)};
+  }
+  // ... and its colour: its transfer, range and HDR10 metadata (0 where not known)
+  dvbridge_plain plain{};
+  plain.hlg = buffer.m_srcColTransfer == AVCOL_TRC_ARIB_STD_B67;
+  plain.full_range = buffer.m_srcFullRange;
+  if (buffer.hasDisplayMetadata && buffer.displayMetadata.has_luminance &&
+      buffer.displayMetadata.max_luminance.den && buffer.displayMetadata.min_luminance.den)
+  {
+    plain.max_luma = static_cast<float>(av_q2d(buffer.displayMetadata.max_luminance));
+    plain.min_luma = static_cast<float>(av_q2d(buffer.displayMetadata.min_luminance));
+  }
+  if (buffer.hasLightMetadata)
+  {
+    plain.max_cll = static_cast<float>(buffer.lightMetadata.MaxCLL);
+    plain.max_fall = static_cast<float>(buffer.lightMetadata.MaxFALL);
+  }
+  return window->RenderPlainMapping(layer, plain, m_sourceRect, m_destRect, buffer.doviSerial);
+}
+
 int CRendererVAAPIGLES::RenderDVConversion(int idx)
 {
   if (!m_isVAAPIBuffer || m_textureTarget != GL_TEXTURE_2D || m_renderOrientation != 0)
