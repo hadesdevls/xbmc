@@ -2469,6 +2469,47 @@ bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer
     return width == 3840 && height == 2160 && source_pack(r, rgb, framebuffer, flip);
 }
 
+bool dvbridge_render_graphics(struct dvbridge_renderer *r, const void *metadata, size_t bytes, double pts)
+{
+    if (!r)
+        return false;
+    /* as render() begins: nothing of the frame before is left */
+    r->ready = false;
+    r->refused = NULL;
+    r->early_mask = false;
+    r->residual_omitted = false;
+    r->residual_drawn = false;
+    r->packed = false;
+    r->gui_drawn = 0;
+    dvbridge_candidate_destroy(r->pending);
+    r->pending = NULL;
+    dvbridge_source_forget(r->source_packer);
+    r->source = false;
+    r->scaled_source = false;
+    r->source_why = NULL;
+    r->composed = DVBRIDGE_COMPOSED_NONE;
+    r->base_refused = DVBRIDGE_BASE_PQ;
+    if (!r->rgb || r->low_latency || !metadata || !bytes || !isfinite(pts))
+        return false;
+    const struct dvbridge_geometry whole = {.source_width = 3840, .source_height = 2160,
+                                            .width = 3840, .height = 2160};
+    r->geometry = whole;
+    r->pending = dvbridge_prepare_why(r->serializer ? r->serializer : r->context, metadata, bytes, pts,
+                                      whole, false, false, &r->refused);
+    if (!r->pending)
+        return false;
+    dvbridge_gl_drain_errors();
+    struct dvbridge_gl_state state;
+    save_gl_state(&state);
+    /* (alpha 2: nothing drawn over the pixel, as render() clears it: PICTURE_ALPHA) */
+    pl_tex_clear(r->gpu, r->rgb, (float[4]){0, 0, 0, 2});
+    restore_gl_state(&state);
+    /* (the GUI is drawn into it next: a picture after it clears it again, dvbridge_render_texture_drawn()) */
+    r->rgb_clean = false;
+    r->ready = true;
+    return true;
+}
+
 bool dvbridge_render_set_low_latency(struct dvbridge_renderer *r,
                                      const struct dvbridge_hdr10_mapping *mapping)
 {
