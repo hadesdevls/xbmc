@@ -240,6 +240,18 @@ CWebSocketFrame::~CWebSocketFrame()
   }
 }
 
+void CWebSocketFrame::Keep()
+{
+  if (!m_valid || m_free)
+    return;
+  char* own = new char[m_lengthFrame];
+  std::memcpy(own, m_data, m_lengthFrame);
+  if (m_applicationData)
+    m_applicationData = own + (m_applicationData - m_data);
+  m_data = own;
+  m_free = true;
+}
+
 void CWebSocketFrame::reset()
 {
   m_free = false;
@@ -367,6 +379,8 @@ const CWebSocketMessage* CWebSocket::Handle(const char* &buffer, size_t &length,
         m_message->AddFrame(frame);
         if (!m_message->IsComplete())
         {
+          // The caller's buffer is used again before the rest of the message comes
+          frame->Keep();
           if (length > 0)
             continue;
           else

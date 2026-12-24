@@ -65,6 +65,9 @@ public:
   virtual const char* GetFrameData() const { return m_data; }
   virtual const char* GetApplicationData() const { return m_applicationData; }
 
+  //! From now on it has a copy of its own of the data that it was read from
+  void Keep();
+
 protected:
   bool m_free;
   const char *m_data;
