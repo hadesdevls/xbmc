@@ -22,6 +22,8 @@
 #include "cores/DataCacheCore.h"
 #include "cores/VideoPlayer/Interface/DemuxPacket.h"
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
+#include "guilib/GUIComponent.h"
+#include "guilib/StereoscopicsManager.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/HadesProfilesKodi.h"
 #include "settings/Settings.h"
@@ -1379,6 +1381,9 @@ CVideoPlayerVideo::EOutputState CVideoPlayerVideo::OutputPicture(const VideoPict
           pPicture->iWidth, pPicture->iHeight, rate, m_filmCadence,
           decodedInterlaced || m_hints.interlaced || (pPicture->iFlags & DVP_FLAG_INTERLACED),
           m_hints.progressive || m_hints.softTelecine);
+      // (whether it is shown in 3D may only be settled later, and can change: CStereoscopicsManager::TellShownIn3D())
+      facts.SetViews(KODI::UTILS::STEREO3D::IsStereo(pPicture->stereoMode),
+                     CServiceBroker::GetGUI()->GetStereoscopicsManager().StartsIn3D());
       KODI::SETTINGS::PROFILES::DecideFor(video, facts);
     }
   }
@@ -1386,6 +1391,8 @@ CVideoPlayerVideo::EOutputState CVideoPlayerVideo::OutputPicture(const VideoPict
   if (stereoChanged)
   {
     m_processInfo.SetVideoStereoMode(pPicture->stereoMode);
+    // (Hades: before the GUI is told, which sets the mode of 3D for it)
+    KODI::SETTINGS::PROFILES::SetTwoViews(KODI::UTILS::STEREO3D::IsStereo(pPicture->stereoMode));
     // signal about changes in video parameters
     m_messageParent.Put(std::make_shared<CDVDMsg>(CDVDMsg::PLAYER_AVCHANGE));
   }

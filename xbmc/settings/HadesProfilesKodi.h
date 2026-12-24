@@ -73,6 +73,14 @@ std::vector<Chosen> ChoicesInUse(int& current, uint64_t& generation, std::option
  */
 void DecideFor(unsigned int video, const Facts& facts);
 
+/*!
+ * \brief Whether the video that plays is one of two views changed (the video thread: its 3D layout was chosen by hand),
+ *        or whether 3D is shown (the GUI thread, as the mode of the interface changes). Where a profile has that for a
+ *        condition, the video that plays is decided again and its picture taken again
+ */
+void SetTwoViews(bool twoViews);
+void SetShownIn3D(bool shown);
+
 //! The decision of a video, or nullptr where none was made for it (the last two videos are kept)
 std::shared_ptr<const Decision> DecisionOf(unsigned int video);
 

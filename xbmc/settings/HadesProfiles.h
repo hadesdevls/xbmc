@@ -43,6 +43,8 @@ namespace KODI::SETTINGS::PROFILES
 //! Use v1 unless a condition needs the first picture. Older readers reject the complete v2 list.
 constexpr std::string_view VERSION = "v1";
 constexpr std::string_view PICTURE_VERSION = "v2";
+//! ... and v3 where one needs to know whether the video is shown in 3D
+constexpr std::string_view STEREO_VERSION = "v3";
 //! At most this many profiles, settings in a profile, bytes of a name and bytes of the text
 constexpr size_t MAX_PROFILES = 16;
 constexpr size_t MAX_SETTINGS = 49; // (every one of Settings(), once)
@@ -321,6 +323,15 @@ enum class Scan
   INTERLACED,
 };
 
+//! Whether the glasses are on: a video of two views that is shown as such, or anything else (a 2D video, a 3D one
+//! shown in 2D). Unlike the rest of it, it can change while the video plays
+enum class Views
+{
+  UNSPECIFIED,
+  IN_2D,
+  IN_3D,
+};
+
 constexpr int MAX_PIXELS = 65535;
 constexpr std::array<int, 16> PLAYBACK_RATES{
     0, 23976, 24000, 25000, 29970, 30000, 47952, 48000,
@@ -332,6 +343,7 @@ struct VideoSpec
   unsigned int height = 0;
   int milliFps = 0;
   Scan scan = Scan::UNSPECIFIED;
+  Views views = Views::UNSPECIFIED;
 
   bool operator==(const VideoSpec&) const = default;
 
@@ -339,7 +351,8 @@ struct VideoSpec
   {
     return (!width || width == video.width) && (!height || height == video.height) &&
            (!milliFps || milliFps == video.milliFps) &&
-           (scan == Scan::UNSPECIFIED || scan == video.scan);
+           (scan == Scan::UNSPECIFIED || scan == video.scan) &&
+           (views == Views::UNSPECIFIED || views == video.views);
   }
 };
 
@@ -360,7 +373,7 @@ inline VideoSpec FirstPicture(unsigned int width,
                     : interlaced  ? Scan::INTERLACED
                     : progressive ? Scan::PROGRESSIVE
                                   : Scan::UNSPECIFIED;
-  return {width, height, rate, scan};
+  return {width, height, rate, scan, Views::UNSPECIFIED};
 }
 
 //! In fps, keeping 23.976 separate from 24 and 59.94 from 60.
@@ -387,6 +400,13 @@ struct Profile
 
   bool operator==(const Profile&) const = default;
 };
+
+//! Whether any of them is only for videos shown in 3D, or only for the others
+inline bool ViewsMatter(const std::vector<Profile>& profiles)
+{
+  return std::any_of(profiles.begin(), profiles.end(),
+                     [](const Profile& p) { return p.video.views != Views::UNSPECIFIED; });
+}
 
 namespace DETAIL
 {
@@ -596,6 +616,8 @@ inline bool ValidName(std::string_view name)
  *   width ':' height ':' milliFps ':' scan
  * Width and height are 1 to MAX_PIXELS decoded pixels. The rate is a positive value of
  * PLAYBACK_RATES, in thousandths of a frame per second. Scan is p or i. Each can be '*' (any).
+ * In v3 that part has one value more, ":" views: 2d, 3d or '*'. The text is always of the first version that can say
+ * what the profiles say.
  * - name: its bytes, those other than letters, digits, ' ', '.', '_' and '-' as %XX (upper case hex);
  *   1 to MAX_NAME bytes of UTF-8 without control characters, '[' or ']' (ValidName())
  * - format: a key of Formats()
@@ -623,7 +645,8 @@ inline std::optional<std::vector<Profile>> Parse(std::string_view text, std::str
   if (text.size() > MAX_TEXT)
     return fail("longer than " + std::to_string(MAX_TEXT) + " bytes");
   const std::vector<std::string_view> fields = Split(text, ';');
-  const bool picture = fields[0] == PICTURE_VERSION;
+  const bool stereo = fields[0] == STEREO_VERSION;
+  const bool picture = stereo || fields[0] == PICTURE_VERSION;
   if (!picture && fields[0] != VERSION)
     return fail("unknown version");
   if (fields.size() - 1 > MAX_PROFILES)
@@ -677,7 +700,7 @@ inline std::optional<std::vector<Profile>> Parse(std::string_view text, std::str
     if (picture)
     {
       const auto values = Split(parts[4], ':');
-      if (values.size() != 4)
+      if (values.size() != (stereo ? 5u : 4u))
         return fail(at + "its video conditions");
       const auto field = [](std::string_view item, int limit) -> std::optional<int>
       {
@@ -695,10 +718,16 @@ inline std::optional<std::vector<Profile>> Parse(std::string_view text, std::str
       const auto scan = values[3];
       if (scan != "*" && scan != "p" && scan != "i")
         return fail(at + "its scan type");
+      const auto views = stereo ? values[4] : std::string_view("*");
+      if (views != "*" && views != "2d" && views != "3d")
+        return fail(at + "whether it is shown in 3D");
       p.video = {static_cast<unsigned int>(*width), static_cast<unsigned int>(*height), *rate,
                  scan == "p" ? Scan::PROGRESSIVE
                  : scan == "i" ? Scan::INTERLACED
-                               : Scan::UNSPECIFIED};
+                               : Scan::UNSPECIFIED,
+                 views == "2d"   ? Views::IN_2D
+                 : views == "3d" ? Views::IN_3D
+                                 : Views::UNSPECIFIED};
     }
     const std::vector<std::string_view> sets = Split(parts.back(), '+');
     if (sets.size() > MAX_SETTINGS)
@@ -721,8 +750,13 @@ inline std::optional<std::vector<Profile>> Parse(std::string_view text, std::str
     }
     profiles.push_back(std::move(p));
   }
-  if (picture && std::none_of(profiles.begin(), profiles.end(),
-                              [](const Profile& p) { return p.video != VideoSpec{}; }))
+  if (stereo)
+  {
+    if (!ViewsMatter(profiles))
+      return fail("v3 without a 3D condition");
+  }
+  else if (picture && std::none_of(profiles.begin(), profiles.end(),
+                                   [](const Profile& p) { return p.video != VideoSpec{}; }))
     return fail("v2 without a video condition");
   return profiles;
 }
@@ -735,7 +769,8 @@ inline std::string Serialize(const std::vector<Profile>& profiles)
     return {};
   const bool picture = std::any_of(profiles.begin(), profiles.end(),
                                    [](const Profile& p) { return p.video != VideoSpec{}; });
-  std::string text(picture ? PICTURE_VERSION : VERSION);
+  const bool stereo = ViewsMatter(profiles);
+  std::string text(stereo ? STEREO_VERSION : picture ? PICTURE_VERSION : VERSION);
   for (const Profile& p : profiles)
   {
     text += ';' + Encode(p.name) + ',' + KeyOf(p.format).key + ',';
@@ -757,6 +792,8 @@ inline std::string Serialize(const std::vector<Profile>& profiles)
       text += p.video.scan == Scan::PROGRESSIVE ? 'p'
               : p.video.scan == Scan::INTERLACED ? 'i'
                                                 : '*';
+      if (stereo)
+        text += p.video.views == Views::IN_3D ? ":3d" : p.video.views == Views::IN_2D ? ":2d" : ":*";
       text += ',';
     }
     for (size_t i = 0; i < p.sets.size(); ++i)
@@ -778,6 +815,16 @@ struct Facts
   //! the display it plays on (any: not known)
   Display display;
   VideoSpec video;
+  bool twoViews = false; //!< a 3D video
+  bool stereo = false; //!< 3D is shown: each eye is given a picture of its own
+
+  //! Notes both, and what they come to for the conditions. \return whether that changed
+  bool SetViews(bool ofTwoViews, bool in3D)
+  {
+    twoViews = ofTwoViews;
+    stereo = in3D;
+    return std::exchange(video.views, twoViews && stereo ? Views::IN_3D : Views::IN_2D) != video.views;
+  }
 };
 
 //! A setting that the profile of a video sets, and the value it had
@@ -924,6 +971,8 @@ inline std::string ProfileReason(const Decision& d, const Word& word)
   }
   if (v.milliFps)
     text += " · " + RateText(v.milliFps) + " fps";
+  if (v.views != Views::UNSPECIFIED)
+    text += v.views == Views::IN_3D ? " · 3D" : " · 2D";
   if (!d.peak.any)
   {
     std::string bounds;
@@ -1005,7 +1054,10 @@ inline std::string VideoText(const VideoSpec& video, const std::string& missing)
          (video.milliFps ? RateText(video.milliFps) : missing) + " fps, " +
          (video.scan == Scan::PROGRESSIVE ? "progressive"
           : video.scan == Scan::INTERLACED ? "interlaced"
-                                           : missing);
+                                           : missing) +
+         (video.views == Views::IN_3D   ? ", shown in 3D"
+          : video.views == Views::IN_2D ? ", shown in 2D"
+                                        : "");
 }
 
 /*!

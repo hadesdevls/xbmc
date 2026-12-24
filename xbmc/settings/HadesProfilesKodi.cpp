@@ -302,6 +302,48 @@ void DecideFor(unsigned int video, const Facts& facts)
   DecideProfile(video, facts, std::nullopt);
 }
 
+//! What is known of the views of the video that plays changed: twoViews, stereo; none: as it was
+static void ViewsChanged(std::optional<bool> twoViews, std::optional<bool> stereo)
+{
+  unsigned int video = 0;
+  Facts facts;
+  uint64_t generation = 0;
+  {
+    std::unique_lock lock(g_lock);
+    if (!g_fileDecided || !g_kept[0].decision)
+      return;
+    Facts& known = g_kept[0].facts;
+    if (!known.SetViews(twoViews.value_or(known.twoViews), stereo.value_or(known.stereo)))
+      return;
+    video = g_kept[0].video;
+    facts = known;
+    generation = g_chosenGeneration;
+  }
+  const auto settings = SettingsNow();
+  if (!settings)
+    return;
+  const bool on = settings->GetSetting(SETTING_ON) && settings->GetBool(SETTING_ON);
+  const bool decided = on && ViewsMatter(Saved(*settings, nullptr));
+  if (!decided)
+    return;
+  CLog::Log(LOGINFO, "Picture profiles: the video is {} shown in 3D: it is decided again",
+            facts.video.views == Views::IN_3D ? "now" : "no longer");
+  DecideProfile(video, facts, generation);
+#ifdef HAVE_DVBRIDGE
+  DVBRIDGE::PictureProfileChanged();
+#endif
+}
+
+void SetTwoViews(bool twoViews)
+{
+  ViewsChanged(twoViews, std::nullopt);
+}
+
+void SetShownIn3D(bool shown)
+{
+  ViewsChanged(std::nullopt, shown);
+}
+
 void FileOpened(const std::string& path,
                 const std::shared_ptr<const std::string>& directory,
                 const std::string& folder)
@@ -742,6 +784,12 @@ std::string ScanName(Scan scan)
   return VideoLabel(scan == Scan::PROGRESSIVE ? 65835 : scan == Scan::INTERLACED ? 65836 : 65834);
 }
 
+//! ("3D" and "2D" are written the same in every language)
+std::string ViewsName(Views views)
+{
+  return views == Views::IN_3D ? "3D" : views == Views::IN_2D ? "2D" : VideoLabel(65834);
+}
+
 std::string Summary(const Profile& p)
 {
   const std::string sets = p.sets.size() == 1 ? Text(60652)
@@ -754,6 +802,8 @@ std::string Summary(const Profile& p)
     format += " " + RateText(p.video.milliFps) + " fps";
   if (p.video.scan != Scan::UNSPECIFIED)
     format += " " + ScanName(p.video.scan);
+  if (p.video.views != Views::UNSPECIFIED)
+    format += " " + ViewsName(p.video.views);
   return StringUtils::Format(Text(60650), p.name, format, PeakName(p.peak), DisplayName(p.display),
                              sets);
 }
@@ -999,6 +1049,17 @@ bool ChooseScan(Scan& scan)
   return true;
 }
 
+bool ChooseViews(Views& views)
+{
+  const int chosen =
+      Choose(VideoLabel(66989), {ViewsName(Views::UNSPECIFIED), ViewsName(Views::IN_2D), ViewsName(Views::IN_3D)},
+             static_cast<int>(views));
+  if (chosen < 0 || chosen > static_cast<int>(Views::IN_3D))
+    return false;
+  views = static_cast<Views>(chosen);
+  return true;
+}
+
 //! At most this many values of a number on a step are offered as a list (ChooseValue())
 constexpr int STEPPED_LIST = 32;
 
@@ -1127,6 +1188,7 @@ size_t EditProfile(const Editor& editor, std::vector<Profile>& profiles, size_t 
     items.push_back(VideoLabel(65832) + ": " +
                     (p.video.milliFps ? RateText(p.video.milliFps) : VideoLabel(65834)));
     items.push_back(VideoLabel(65833) + ": " + ScanName(p.video.scan));
+    items.push_back(VideoLabel(66989) + ": " + ViewsName(p.video.views));
     const int settingsAt = static_cast<int>(items.size());
     for (const Set& s : p.sets)
       items.push_back(SettingName(settings, s.setting) + ": " + ValueName(settings, s.setting, s.value));
@@ -1173,6 +1235,8 @@ size_t EditProfile(const Editor& editor, std::vector<Profile>& profiles, size_t 
       changed = ChooseRate(next.video.milliFps);
     else if (chosen == 7)
       changed = ChooseScan(next.video.scan);
+    else if (chosen == 8)
+      changed = ChooseViews(next.video.views);
     else if (chosen >= settingsAt && chosen < addAt)
     {
       const size_t at = static_cast<size_t>(chosen - settingsAt);
@@ -1867,6 +1931,8 @@ std::string NameOf(const VideoSpec& video)
     text += (text.empty() ? "" : " · ") + RateText(video.milliFps) + " fps";
   if (video.scan != Scan::UNSPECIFIED)
     text += (text.empty() ? "" : " · ") + ScanName(video.scan);
+  if (video.views != Views::UNSPECIFIED)
+    text += (text.empty() ? "" : " · ") + ViewsName(video.views);
   return text;
 }
 

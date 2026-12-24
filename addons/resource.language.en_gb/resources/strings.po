@@ -34860,6 +34860,11 @@ msgctxt "#66988"
 msgid "The ramp must be even and without colour, and each step below it must be told from the next one."
 msgstr ""
 
+#. Hades: a condition of a picture profile: videos shown in 3D, or in 2D ("Shown in: 3D"; "2D" and "3D" are not translated)
+msgctxt "#66989"
+msgid "Shown in"
+msgstr ""
+
 #. Hades, the page for a phone: the heading of the question about the safe picture
 #: xbmc/network/hadesweb/WebScreen.cpp
 msgctxt "#67000"

@@ -36,6 +36,7 @@
 #include "resources/ResourcesComponent.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/DisplaySettings.h"
+#include "settings/HadesProfilesKodi.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "settings/lib/Setting.h"
@@ -755,6 +756,13 @@ void CStereoscopicsManager::AskPictureDepth()
             now, before);
 }
 
+bool CStereoscopicsManager::StartsIn3D() const
+{
+  return KODI::GUILIB::STEREO_OUTPUT::StartsIn3D(
+      GetStereoMode(), m_settings->GetInt(CSettings::SETTING_VIDEOPLAYER_STEREOSCOPICPLAYBACKMODE),
+      GetPreferredPlaybackMode(), m_settings->GetBool(CSettings::SETTING_VIDEOPLAYER_QUITSTEREOMODEONSTOP));
+}
+
 bool CStereoscopicsManager::EyesSwapped() const
 {
   return CServiceBroker::GetWinSystem()->GetGfxContext().EyesSwapped();
@@ -868,6 +876,7 @@ void CStereoscopicsManager::ApplyStereoMode(const RenderStereoMode mode, bool no
     CServiceBroker::GetWinSystem()->GetGfxContext().SetStereoMode(mode);
     CLog::Log(LOGDEBUG, "StereoscopicsManager: stereo mode changed to {}",
               ConvertGuiStereoModeToString(mode));
+    TellShownIn3D();
     {
       const auto& components = CServiceBroker::GetAppComponents();
       const auto appPlayer = components.GetComponent<CApplicationPlayer>();
@@ -1057,6 +1066,14 @@ void CStereoscopicsManager::OnStreamChange()
   default:
     break;
   }
+}
+
+void CStereoscopicsManager::TellShownIn3D() const
+{
+  // (not of a video that ends: 3D ends with it)
+  const auto appPlayer = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+  if (appPlayer && appPlayer->IsPlayingVideo())
+    KODI::SETTINGS::PROFILES::SetShownIn3D(KODI::GUILIB::STEREO_OUTPUT::TwoEyes(GetStereoMode()));
 }
 
 void CStereoscopicsManager::OnPlaybackStopped(void)

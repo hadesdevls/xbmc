@@ -2954,6 +2954,11 @@ msgctxt "#66988"
 msgid "The ramp must be even and without colour, and each step below it must be told from the next one."
 msgstr "La rampa debe ser uniforme y sin color, y cada escalón de debajo debe distinguirse del siguiente."
 
+#. Hades: a condition of a picture profile: videos shown in 3D, or in 2D ("Shown in: 3D"; "2D" and "3D" are not translated)
+msgctxt "#66989"
+msgid "Shown in"
+msgstr "Se ve en"
+
 msgctxt "#67000"
 msgid "Safe picture"
 msgstr "Imagen segura"

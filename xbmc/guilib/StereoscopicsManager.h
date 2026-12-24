@@ -93,6 +93,14 @@ public:
   //! Hades: whether they are swapped now
   bool EyesSwapped() const;
 
+  //! Hades: whether a 3D video that starts is going to be shown in 3D, as far as is known before
+  //! OnStreamChange() (STEREO_OUTPUT::StartsIn3D(); any thread)
+  bool StartsIn3D() const;
+
+  //! Hades: whether 3D is shown, told to what is made for the video that plays and depends on it (the picture
+  //! profiles for 3D): after the mode was set, and after OnStreamChange(), whatever it did
+  void TellShownIn3D() const;
+
 private:
   RenderStereoMode GetNextSupportedStereoMode(const RenderStereoMode currentMode,
                                               int step = 1) const;

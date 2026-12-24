@@ -614,6 +614,8 @@ void CApplicationPlayerCallback::OnAVChange()
   CLog::LogF(LOGDEBUG, "call");
 
   CServiceBroker::GetGUI()->GetStereoscopicsManager().OnStreamChange();
+  // (Hades)
+  CServiceBroker::GetGUI()->GetStereoscopicsManager().TellShownIn3D();
 
   CGUIMessage msg(GUI_MSG_PLAYBACK_AVCHANGE, 0, 0);
   CServiceBroker::GetGUI()->GetWindowManager().SendThreadMessage(msg);

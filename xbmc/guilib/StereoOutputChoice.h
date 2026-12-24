@@ -350,6 +350,22 @@ constexpr bool TwoEyes(RenderStereoMode mode)
 }
 
 /*!
+ * \brief (Hades) Whether a 3D video that starts is going to be shown in 3D, as far as is known before
+ * CStereoscopicsManager::OnStreamChange() sets the mode for it: what depends on it is ready with the first
+ * picture. Once the mode is set, what it is counts
+ * \param now the mode in use
+ * \param playback the setting videoplayer.stereoscopicplaybackmode: 0 asks, 1 the preferred mode, 2 in 2D,
+ *        and any other leaves the mode as it is
+ * \param leaves 3D ends with each video (videoplayer.quitstereomodeonstop)
+ */
+constexpr bool StartsIn3D(RenderStereoMode now, int playback, RenderStereoMode preferred, bool leaves)
+{
+  if ((now != RenderStereoMode::OFF && !leaves) || (playback != 1 && playback != 2))
+    return TwoEyes(now);
+  return playback == 1 && TwoEyes(preferred);
+}
+
+/*!
  * \brief (Hades) The eye whose place a view goes to: its own, or the other one's with the eyes swapped
  * (ACTION_STEREO_SWAP_EYES)
  *
