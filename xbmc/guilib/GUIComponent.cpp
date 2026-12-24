@@ -63,7 +63,7 @@ void CGUIComponent::Deinit()
   CServiceBroker::UnregisterGUI();
 
   // Now safe to release skin - all windows deinitialized
-  m_skinInfo.reset();
+  m_skinInfo.store(nullptr, std::memory_order_release);
 }
 
 CGUIWindowManager& CGUIComponent::GetWindowManager()
@@ -113,17 +113,17 @@ CGUIAudioManager &CGUIComponent::GetAudioManager()
 
 std::shared_ptr<ADDON::CSkinInfo> CGUIComponent::GetSkinInfo()
 {
-  return m_skinInfo;
+  return m_skinInfo.load(std::memory_order_acquire);
 }
 
 void CGUIComponent::SetSkinInfo(std::shared_ptr<ADDON::CSkinInfo> skin)
 {
-  m_skinInfo = std::move(skin);
+  m_skinInfo.store(std::move(skin), std::memory_order_release);
 }
 
 void CGUIComponent::UnloadSkin()
 {
-  m_skinInfo.reset();
+  m_skinInfo.store(nullptr, std::memory_order_release);
 }
 
 bool CGUIComponent::ConfirmDelete(const std::string& path)
