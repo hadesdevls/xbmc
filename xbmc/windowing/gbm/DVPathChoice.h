@@ -935,6 +935,21 @@ private:
   double m_since = 0; //!< when it was first drawn
 };
 
+/*!
+ * \brief Whether a frame with nothing over it goes out in the source transport, whose direct way
+ *        is a part of its composed one: it is drawn so without comparing the two
+ *
+ * \param wanted the transport that the settings ask for is that one
+ * \param lowLatency the frame is drawn in Low-Latency, which never goes out in it: its direct way
+ *        packs the mapped picture as it is drawn, as that of a picture converted to BT.2020, and
+ *        which of the two takes less depends on the graphics
+ * \param fits the picture is drawn at its own size, or scaled in its own representation
+ */
+constexpr bool DVSourceWay(bool wanted, bool lowLatency, bool fits)
+{
+  return wanted && !lowLatency && fits;
+}
+
 //! A number for a text (FNV-1a), to tell what is known of one GPU, driver and build from what
 //! is known of another
 inline uint64_t DVPathKey(const std::string& text)

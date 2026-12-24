@@ -10440,10 +10440,11 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   // of the ways that are compared (a picture that is not at its own size goes out converted).
   // (Hades: or one that the bridge scales up in the composer's representation, which goes out in
   // that transport too: dvbridge_source_scale())
-  const bool sourceWay = m_dvBridge->SourceTransportWanted() &&
-                         ((geometry.width == geometry.source_width &&
-                           geometry.height == geometry.source_height) ||
-                          m_dvBridge->SourceScales(geometry));
+  const bool sourceWay =
+      DVSourceWay(m_dvBridge->SourceTransportWanted(), m_dvBridge->LowLatency(),
+                  (geometry.width == geometry.source_width &&
+                   geometry.height == geometry.source_height) ||
+                      m_dvBridge->SourceScales(geometry));
   const bool direct = sourceWay ? m_dvEngine.path != CDVEngineSettings::Path::COMPOSED
                                 : m_dvPath.Now()[layered].Direct(foreseen);
   // (the two ways of drawing its load are being compared: its time says nothing of its level)
