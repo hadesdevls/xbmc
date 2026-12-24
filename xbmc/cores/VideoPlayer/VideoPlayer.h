@@ -526,6 +526,9 @@ protected:
   void CloseDemuxer();
   void OpenDefaultStreams(bool reset = true);
   void UpdateHasVideoAudio();
+  //! \brief Opens the audio stream again when the audio engine has a sink again (see
+  //! m_audioOutputFailed).
+  void RetryAudioOutput();
 
   void UpdatePlayState(double timeout);
   double GetCaughtUpClock();
@@ -695,6 +698,20 @@ protected:
 
   bool m_HasVideo;
   bool m_HasAudio;
+  //! The audio engine had no sink for the audio stream (PLAYER_AUDIO_OUTPUT_FAILED): the stream
+  //! is closed and the video plays alone. No audio stream is opened by itself until the next
+  //! file or until the user chooses one, except the one that was closed when an engine that
+  //! had no sink at all has one again (RetryAudioOutput(), a few times for each file).
+  bool m_audioOutputFailed{false};
+  bool m_audioOutputNotified{false}; //!< the user was told, once for each file or choice
+  // the stream that was closed
+  int m_audioFailedSource{0};
+  int64_t m_audioFailedDemuxerId{-1};
+  int m_audioFailedId{-1};
+  static constexpr unsigned int MAX_AUDIO_RETRIES = 3;
+  unsigned int m_audioRetries{0};
+  bool m_audioRetryArmed{false}; //!< the engine's sink is waited for
+  XbmcThreads::EndTime<> m_audioRetryTimer;
 
   bool m_updateStreamDetails{false};
 
