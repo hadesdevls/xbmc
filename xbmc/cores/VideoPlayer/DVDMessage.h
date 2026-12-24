@@ -16,6 +16,7 @@
 #include <memory>
 #include <string.h>
 #include <string>
+#include <utility>
 
 struct DemuxPacket;
 
@@ -221,6 +222,9 @@ public:
 
   //! Hades: when the seek was asked for, by the steady clock in ns (CSeekTrace)
   int64_t AskedNs() const { return m_askedNs; }
+  //! Hades: the ticket of a seek that its asker did not wait for (CSeekPending): it goes with the
+  //! message
+  void SetPending(std::shared_ptr<void> ticket) { m_pending = std::move(ticket); }
 
   double GetTime() { return m_mode.time; }
   bool GetRelative() { return m_mode.relative; }
@@ -235,6 +239,7 @@ private:
   int64_t m_askedNs = std::chrono::duration_cast<std::chrono::nanoseconds>(
                           std::chrono::steady_clock::now().time_since_epoch())
                           .count();
+  std::shared_ptr<void> m_pending;
 };
 
 class CDVDMsgPlayerSeekChapter : public CDVDMsg

@@ -3082,6 +3082,25 @@ void CVideoPlayer::CheckAutoSceneSkip()
   }
 }
 
+void CVideoPlayer::PutSeek(const CDVDMsgPlayerSeek::CMode& mode, double targetMs)
+{
+  auto message = std::make_shared<CDVDMsgPlayerSeek>(mode);
+  // Hades: the thread that draws the interface and the video does not wait: the wait, of up to
+  // 500 ms, kept both from being drawn for as long as the player took to seek the stream, which
+  // over a network takes longer. While the seek is on its way GetTime() reports its target, as it
+  // would once the seek is handled (CSeekPending), and the seek bar knows that a seek is on its
+  // way, as with a relative seek (SeekTimeRelative()).
+  if (CServiceBroker::GetAppMessenger()->IsProcessThread() && !IsCurrentThread())
+  {
+    message->SetPending(m_seekPending->Ticket(targetMs));
+    m_processInfo->SetStateSeeking(true);
+    m_messenger.Put(message);
+    return;
+  }
+  m_messenger.Put(message);
+  SynchronizeDemuxer();
+}
+
 void CVideoPlayer::SynchronizeDemuxer()
 {
   if(IsCurrentThread())
@@ -3121,6 +3140,7 @@ void CVideoPlayer::SendPlayerMessage(std::shared_ptr<CDVDMsg> pMsg, unsigned int
 void CVideoPlayer::OnExit()
 {
   CLog::Log(LOGINFO, "CVideoPlayer::OnExit()");
+  m_seekPending->Clear(); // (Hades)
 
   // set event to inform openfile something went wrong in case openfile is still waiting for this event
   SetCaching(CACHESTATE_DONE);
@@ -3253,6 +3273,7 @@ void CVideoPlayer::HandleMessages()
 
       m_item = msg.GetItem();
       m_playerOptions = msg.GetOptions();
+      m_seekPending->Clear(); // (Hades)
 
       m_processInfo->SetPlayTimes(0,0,0,0);
 
@@ -4069,8 +4090,7 @@ void CVideoPlayer::ExecuteTimeSeek(int64_t target, Direction direction, bool acc
   mode.restore = true;
   mode.trickplay = false;
   mode.sync = true;
-  m_messenger.Put(std::make_shared<CDVDMsgPlayerSeek>(mode));
-  SynchronizeDemuxer();
+  PutSeek(mode, static_cast<double>(std::max<int64_t>(target, 0))); // (Hades)
   if (target < 0)
     target = 0;
   m_callback.OnPlayBackSeek(target, target - time);
@@ -4468,8 +4488,7 @@ void CVideoPlayer::SeekTime(int64_t iTime)
   mode.trickplay = false;
   mode.sync = true;
 
-  m_messenger.Put(std::make_shared<CDVDMsgPlayerSeek>(mode));
-  SynchronizeDemuxer();
+  PutSeek(mode, static_cast<double>(iTime)); // (Hades)
   m_callback.OnPlayBackSeek(iTime, seekOffset);
   m_processInfo->SeekFinished(seekOffset);
 }
@@ -4508,7 +4527,10 @@ bool CVideoPlayer::SeekTimeRelative(int64_t iTime)
 int64_t CVideoPlayer::GetTime() const
 {
   std::unique_lock lock(m_StateSection);
-  return llrint(m_State.time);
+  // Hades: the target of a seek on its way (CSeekPending), but to the player itself
+  if (IsCurrentThread())
+    return llrint(m_State.time);
+  return llrint(m_seekPending->Time(m_State.time));
 }
 
 void CVideoPlayer::SetSpeed(float speed)
