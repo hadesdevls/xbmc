@@ -16,6 +16,7 @@
 #include "utils/log.h"
 
 #include <array>
+#include <atomic>
 #include <memory>
 #include <mutex>
 
@@ -31,14 +32,13 @@ public:
   CDriverMonitor() = default;
   virtual ~CDriverMonitor();
   bool Start(bool allowPipeWireCompatServer);
-  bool IsInitialized();
-
-  CCriticalSection m_sec;
 
 protected:
   pa_context* m_pContext = nullptr;
   pa_threaded_mainloop* m_pMainLoop = nullptr;
-  bool m_isInit = false;
+  // The loop joins before this member is destroyed. A notification never
+  // needs to call into a monitor whose destructor has already started.
+  std::atomic<bool> m_subscribed{false};
 };
 
 //-----------------------------------------------------------------------------
@@ -254,34 +254,30 @@ static void SinkCallback(pa_context* c,
                          uint32_t idx,
                          void* userdata)
 {
-  CDriverMonitor* p = static_cast<CDriverMonitor*>(userdata);
-  if (!p)
+  const auto* subscribed = static_cast<const std::atomic<bool>*>(userdata);
+  if (!subscribed || !subscribed->load())
     return;
 
-  std::unique_lock lock(p->m_sec);
-  if (p->IsInitialized())
+  if ((t & PA_SUBSCRIPTION_EVENT_FACILITY_MASK) == PA_SUBSCRIPTION_EVENT_SINK)
   {
-    if ((t & PA_SUBSCRIPTION_EVENT_FACILITY_MASK) == PA_SUBSCRIPTION_EVENT_SINK)
+    if ((t & PA_SUBSCRIPTION_EVENT_TYPE_MASK) == PA_SUBSCRIPTION_EVENT_NEW)
     {
-      if ((t & PA_SUBSCRIPTION_EVENT_TYPE_MASK) == PA_SUBSCRIPTION_EVENT_NEW)
-      {
-        CLog::Log(LOGDEBUG, "Sink appeared");
-        CServiceBroker::GetActiveAE()->DeviceCountChange("PULSE");
-      }
-      else if ((t & PA_SUBSCRIPTION_EVENT_TYPE_MASK) == PA_SUBSCRIPTION_EVENT_REMOVE)
-      {
-        CLog::Log(LOGDEBUG, "Sink removed");
-        CServiceBroker::GetActiveAE()->DeviceCountChange("PULSE");
-      }
-      else if ((t & PA_SUBSCRIPTION_EVENT_TYPE_MASK) == PA_SUBSCRIPTION_EVENT_CHANGE)
-      {
-        CLog::Log(LOGDEBUG, "Sink changed");
-      }
+      CLog::Log(LOGDEBUG, "Sink appeared");
+      CServiceBroker::GetActiveAE()->DeviceCountChange("PULSE");
     }
-    else
+    else if ((t & PA_SUBSCRIPTION_EVENT_TYPE_MASK) == PA_SUBSCRIPTION_EVENT_REMOVE)
     {
-      CLog::Log(LOGDEBUG, "Not subscribed to Event: {}", static_cast<int>(t));
+      CLog::Log(LOGDEBUG, "Sink removed");
+      CServiceBroker::GetActiveAE()->DeviceCountChange("PULSE");
     }
+    else if ((t & PA_SUBSCRIPTION_EVENT_TYPE_MASK) == PA_SUBSCRIPTION_EVENT_CHANGE)
+    {
+      CLog::Log(LOGDEBUG, "Sink changed");
+    }
+  }
+  else
+  {
+    CLog::Log(LOGDEBUG, "Not subscribed to Event: {}", static_cast<int>(t));
   }
 }
 
@@ -652,7 +648,7 @@ static bool SetupContext(const char* host,
 
 CDriverMonitor::~CDriverMonitor()
 {
-  m_isInit = false;
+  m_subscribed = false;
 
   if (m_pMainLoop)
     pa_threaded_mainloop_stop(m_pMainLoop);
@@ -669,11 +665,6 @@ CDriverMonitor::~CDriverMonitor()
     pa_threaded_mainloop_free(m_pMainLoop);
     m_pMainLoop = nullptr;
   }
-}
-
-bool CDriverMonitor::IsInitialized()
-{
-  return m_isInit;
 }
 
 bool CDriverMonitor::Start(bool allowPipeWireCompatServer)
@@ -710,13 +701,10 @@ bool CDriverMonitor::Start(bool allowPipeWireCompatServer)
   }
 #endif
 
-  m_isInit = true;
-
-  std::unique_lock lock(m_sec);
-  // Register Callback for Sink changes
-  pa_context_set_subscribe_callback(m_pContext, SinkCallback, this);
+  m_subscribed = true;
+  pa_context_set_subscribe_callback(m_pContext, SinkCallback, &m_subscribed);
   const pa_subscription_mask_t mask = pa_subscription_mask_t(PA_SUBSCRIPTION_MASK_SINK);
-  pa_operation* op = pa_context_subscribe(m_pContext, mask, nullptr, this);
+  pa_operation* op = pa_context_subscribe(m_pContext, mask, nullptr, nullptr);
   if (op != nullptr)
     pa_operation_unref(op);
 
