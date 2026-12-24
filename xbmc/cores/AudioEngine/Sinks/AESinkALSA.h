@@ -12,6 +12,7 @@
 #include "cores/AudioEngine/Utils/AEDeviceInfo.h"
 #include "threads/CriticalSection.h"
 
+#include <chrono>
 #include <stdint.h>
 
 #include <alsa/asoundlib.h>
@@ -63,6 +64,13 @@ private:
   unsigned int m_bufferSize = 0;
   double m_formatSampleRateMul = 0.0;
   bool m_passthrough = false;
+  //! Hades: underruns that the device played past, and failures to tell the delay, since the last
+  //! line about them (GetDelay(); at most one line a second)
+  unsigned int m_delayEvents = 0;
+  double m_delayPastMs = 0;
+  int m_delayError = 0;
+  std::chrono::steady_clock::time_point m_delayToldAt{};
+  void TellDelayEvents(bool force);
   std::string m_device;
   snd_pcm_t *m_pcm;
   int m_timeout = 0;
