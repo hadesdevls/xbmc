@@ -13,6 +13,8 @@
 #include "threads/Thread.h"
 
 #include <chrono>
+#include <condition_variable>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -28,20 +30,28 @@ public:
 
   InvokerState GetState() const override;
 
-  const std::string& GetScript() const { return m_script; }
   std::shared_ptr<ILanguageInvoker> GetInvoker() const { return m_invoker; }
-  void SetReserved(bool reserved);
-  bool IsReserved() const
-  {
-    std::unique_lock<std::mutex> lck(m_mutex);
-    return m_reserved;
-  }
-  bool Reuseable(const std::string& script) const
-  {
-    std::unique_lock<std::mutex> lck(m_mutex);
-    return !m_bStop && !m_released && !m_releasePending && !m_restart && !m_reserved &&
-           m_reusable && GetState() == InvokerStateScriptDone && m_script == script;
-  };
+
+  /*!
+   * \brief Take the thread to run the script again, if it waits for that.
+   * Nothing else may take it until Execute() or Unreserve() is called.
+   * \return true if it was taken.
+   */
+  bool Reserve(const std::string& script);
+
+  /*! \brief Give back a thread that was taken and not run. */
+  void Unreserve();
+
+  /*! \brief Whether the thread waits to run its script again, rather than running it. */
+  bool IsIdle() const;
+
+  /*! \brief Whether the thread waits to run the script again, and Reserve() would take it. */
+  bool WaitsFor(const std::string& script) const;
+
+  /*! \brief Whether the thread runs its script, and will then wait to run it again. */
+  bool IsBusy() const;
+
+  /*! \brief End the thread once it has run its script. */
   virtual void Release();
 
   /*!
@@ -64,6 +74,8 @@ protected:
   void OnException() override;
 
 private:
+  bool waitsFor(const std::string& script) const; // with m_mutex held
+
   std::shared_ptr<ILanguageInvoker> m_invoker;
   CScriptInvocationManager *m_invocationManager;
   std::string m_script;
@@ -71,11 +83,12 @@ private:
 
   CCriticalSection m_stopSection;
 
+  // What follows is changed with m_mutex held, which is never held while the script runs
   mutable std::mutex m_mutex;
   std::condition_variable m_condition;
+  bool m_started = false; //!< Create() was called
   bool m_restart = false;
-  bool m_released = false;
-  bool m_releasePending = false;
-  bool m_reserved = false;
   bool m_reusable = false;
+  bool m_idle = false; //!< waits to run the script again
+  bool m_reserved = false; //!< taken by Reserve()
 };
