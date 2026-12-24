@@ -18,6 +18,7 @@ set(HEADERS ActiveAreaZoom.h
             OverlayRenderer.h
             OverlayColour.h
             OverlayWholeScale.h
+            OverlayShape.h
             OverlayVisibleSet.h
             OverlayRendererUtil.h
             RenderFactory.h
