@@ -3781,8 +3781,8 @@ msgstr "HDR10 adaptado escena a escena (medido)"
 #: system/settings/settings.xml
 #. Hades: help of setting "videoscreen.hadeshdr10scenes" (core #62075)
 msgctxt "#54075"
-msgid "For experts, for projectors and displays without HDR. Where Hades maps an HDR10 video itself (to SDR, or with \"HDR10 and HDR10+ adapted to the display\"), it maps it by the brightness of the whole film, which the studio wrote once. With this on, Hades measures each scene as it plays and maps it by the brightest light of that scene, never above the film's: a dark scene is no longer squeezed as much as the brightest one of the film, so more of it stays as it was mastered. Within a scene the mapping changes only on the picture where a brighter light comes in, so no light loses its detail. This changes the picture. HDR10+ videos keep their own scene data. Off by default. Applies from the next video."
-msgstr "Para expertos, para proyectores y pantallas sin HDR. Donde Hades adapta él mismo un video HDR10 (a SDR, o con \"HDR10 y HDR10+ adaptados a la pantalla\"), lo hace con el brillo de la película entera, que el estudio escribió una sola vez. Con esto activado, Hades mide cada escena mientras se reproduce y la adapta con la luz más brillante de esa escena, nunca por encima de la de la película: una escena oscura ya no se comprime tanto como la más brillante de la película, así que más de ella queda como se masterizó. Dentro de una escena la adaptación solo cambia en la imagen en la que entra una luz más brillante, para que ninguna luz pierda su detalle. Esto cambia la imagen. Los videos HDR10+ conservan sus propios datos de escena. Desactivado por defecto. Se aplica desde el siguiente video."
+msgid "For experts, for projectors and displays without HDR. Where Hades maps an HDR10 video itself (to SDR, or with \"HDR10 and HDR10+ adapted to the display\"), it measures each scene as it plays and maps it by the brightest light of that scene, never above the film's: a dark scene is not squeezed as much as the brightest one of the film, so more of it stays as it was mastered. Within a scene the mapping changes only on the picture where a brighter light comes in, so no light loses its detail. Off: every scene is mapped by the brightness of the whole film, which the studio wrote once. HDR10+ videos keep their own scene data. On by default. Applies from the next video."
+msgstr "Para expertos, para proyectores y pantallas sin HDR. Donde Hades adapta él mismo un video HDR10 (a SDR, o con \"HDR10 y HDR10+ adaptados a la pantalla\"), mide cada escena mientras se reproduce y la adapta con la luz más brillante de esa escena, nunca por encima de la de la película: una escena oscura no se comprime tanto como la más brillante de la película, así que más de ella queda como se masterizó. Dentro de una escena la adaptación solo cambia en la imagen en la que entra una luz más brillante, para que ninguna luz pierda su detalle. Desactivado: cada escena se adapta con el brillo de la película entera, que el estudio escribió una sola vez. Los videos HDR10+ conservan sus propios datos de escena. Activado por defecto. Se aplica desde el siguiente video."
 
 #: system/settings/settings.xml
 #. Hades: value of the upscaler settings: AiUpscale Fast 2x Photo (core #62082)
@@ -5453,8 +5453,8 @@ msgstr "adaptado a tu tele"
 #: xbmc/settings/PictureDefaults.h
 #. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadeshdr10scenes on
 msgctxt "#54441"
-msgid "mapped scene by scene"
-msgstr "mapeado por escenas"
+msgid "not scene by scene"
+msgstr "no mapeado por escenas"
 
 #: xbmc/settings/PictureDefaults.h
 #. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadeshdr10limiton on (the peak told to the display limited)
