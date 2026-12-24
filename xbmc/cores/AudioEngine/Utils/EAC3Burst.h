@@ -126,6 +126,15 @@ public:
     m_tooLarge = false;
   }
 
+  //! The first six-block frame after shorter ones still has to close the old set.
+  bool NeedsAssembly(unsigned int perBurst) const { return perBurst != 1 || m_perBurst > 1; }
+
+  //! Even if the next frame belongs to this set, it cannot complete the burst.
+  bool NeedsAnotherFrame(unsigned int perBurst) const
+  {
+    return perBurst > 1 && (perBurst != m_perBurst || m_frames + 1 < perBurst);
+  }
+
   const uint8_t* Data() const { return m_data.data(); }
   unsigned int Size() const { return static_cast<unsigned int>(m_data.size()); }
   //! \brief The time of the first frame of the burst, if any of its frames had one

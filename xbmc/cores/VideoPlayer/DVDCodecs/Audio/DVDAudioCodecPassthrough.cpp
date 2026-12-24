@@ -116,6 +116,8 @@ bool CDVDAudioCodecPassthrough::Open(CDVDStreamInfo &hints, CDVDCodecOptions &op
   if (m_packetTimes)
     m_packetTimes->clear();
   m_trueHDPts = DVD_NOPTS_VALUE;
+  m_extendingEAC3 = false;
+  m_shortUnitSize = 0;
   m_eac3Burst.Reset();
   return true;
 }
@@ -123,6 +125,8 @@ bool CDVDAudioCodecPassthrough::Open(CDVDStreamInfo &hints, CDVDCodecOptions &op
 void CDVDAudioCodecPassthrough::Dispose()
 {
   DialnormSummary();
+  m_extendingEAC3 = false;
+  m_shortUnitSize = 0;
 
   if (m_buffer)
   {
@@ -151,6 +155,8 @@ void CDVDAudioCodecPassthrough::EndOfStream()
     m_dtsEnded = true;
   else if (m_packerMAT)
     m_matEnded = true;
+  else if (m_shortUnitSize || m_extendingEAC3)
+    Reset(); // This incomplete burst cannot produce any output.
   else if (m_packetTimes)
     m_parser.SetNextAC3(CAEStreamParser::NextAC3::INDEPENDENT);
 }
@@ -163,6 +169,47 @@ bool CDVDAudioCodecPassthrough::AddData(const DemuxPacket &packet)
     return false;
   if (m_packerMAT && (m_packerMAT->HasOutput() || (packet.pData && m_matEnded)))
     return false;
+
+  if (m_packetTimes && !m_isDTS)
+  {
+    if (packet.m_inputDropped)
+    {
+      if (m_dataSize || m_backlogSize)
+        return false;
+      return FinishEAC3Source();
+    }
+    if (packet.pData && packet.iSize > 0)
+    {
+      const PacketSource source{packet.demuxerId, packet.iStreamId, packet.iGroupId};
+      if (source != m_eac3Source) [[unlikely]]
+      {
+        if (m_parsedBytes && !FinishEAC3Source())
+          return false;
+        m_eac3Source = source;
+      }
+    }
+  }
+
+  if (m_shortUnitSize) [[unlikely]]
+  {
+    if (!packet.pData || packet.iSize <= 0)
+      return true;
+
+    // Leave the complete short unit in the output buffer until the next
+    // header is known. Only a possible continuation needs another copy.
+    const auto size = m_shortUnitSize;
+    m_shortUnitSize = 0;
+    const auto next = CAEStreamParser::NextAC3Header(packet.pData, packet.iSize);
+    if ((next != CAEStreamParser::NextAC3::DEPENDENT && next != CAEStreamParser::NextAC3::PARTIAL) ||
+        !m_parser.ExtendEAC3(m_buffer, size))
+    {
+      m_dataSize = size;
+      if (!TakeParsedUnit() || m_dataSize)
+        return false;
+    }
+    else
+      m_extendingEAC3 = true;
+  }
 
   if (m_backlogSize)
   {
@@ -258,6 +305,49 @@ bool CDVDAudioCodecPassthrough::AddData(const DemuxPacket &packet)
   if (!m_dataSize)
     return true;
 
+  m_extendingEAC3 = false;
+  // At an empty queue another dependent can still arrive. Keep the
+  // original bytes and timestamp together for dialnorm, but never wait
+  // for more input if this unit could complete the six-block burst.
+  if (m_parser.CanExtendEAC3() && !m_backlogSize &&
+      m_eac3Burst.NeedsAnotherFrame(m_parser.GetEAC3BlocksDiv())) [[unlikely]]
+  {
+    m_shortUnitSize = m_dataSize;
+    m_dataSize = 0;
+    return true;
+  }
+
+  return TakeParsedUnit();
+}
+
+bool CDVDAudioCodecPassthrough::FinishEAC3Source()
+{
+  // The new lookahead cannot describe the end of the previous stream.
+  // A final independent frame may complete a burst. Offer it before
+  // accepting the new packet and keep the new hint for its retry.
+  const auto following = m_parser.FollowingAC3();
+  m_parser.SetNextAC3(CAEStreamParser::NextAC3::INDEPENDENT);
+  while (m_parser.GetBufferSize() >= 8)
+  {
+    const auto before = m_parser.GetBufferSize();
+    m_dataSize = m_bufferSize;
+    m_parser.AddData(nullptr, 0, &m_buffer, &m_dataSize);
+    m_bufferSize = std::max(m_bufferSize, m_dataSize);
+    if (m_dataSize && (!TakeParsedUnit() || m_dataSize))
+    {
+      m_parser.SetNextAC3(following);
+      return false;
+    }
+    if (m_parser.GetBufferSize() >= before)
+      break;
+  }
+  Reset();
+  m_parser.SetNextAC3(following);
+  return true;
+}
+
+bool CDVDAudioCodecPassthrough::TakeParsedUnit()
+{
   if (m_packetTimes)
   {
     const auto& info = m_parser.GetStreamInfo();
@@ -289,7 +379,8 @@ bool CDVDAudioCodecPassthrough::AddData(const DemuxPacket &packet)
   }
   m_format.m_channelLayout = layout;
 
-  if (m_format.m_streamInfo.m_type == CAEStreamInfo::STREAM_TYPE_EAC3)
+  if (m_format.m_streamInfo.m_type == CAEStreamInfo::STREAM_TYPE_EAC3 &&
+      m_eac3Burst.NeedsAssembly(m_format.m_streamInfo.m_repeat))
     JoinEAC3();
 
   if (m_format.m_streamInfo.m_type == CAEStreamInfo::STREAM_TYPE_TRUEHD)
@@ -594,6 +685,8 @@ void CDVDAudioCodecPassthrough::Reset()
   m_trueHDPts = DVD_NOPTS_VALUE;
   if (m_packerMAT)
     m_packerMAT->Reset();
+  m_shortUnitSize = 0;
+  m_extendingEAC3 = false;
   m_eac3Burst.Reset();
 }
 

@@ -108,6 +108,16 @@ void CAEStreamParser::Reset()
   m_hasSync = false;
 }
 
+bool CAEStreamParser::ExtendEAC3(const uint8_t* unit, unsigned int size)
+{
+  if (!CanExtendEAC3() || !unit || !size || size != m_info.m_frameSize ||
+      size > sizeof(m_buffer))
+    return false;
+  memcpy(m_buffer, unit, size);
+  m_bufferSize = size;
+  return true;
+}
+
 void CAEStreamParser::FinishDTS(bool knownCore)
 {
   // A core cut off from an HD extension must never switch an HD output.

@@ -725,6 +725,14 @@ void CVideoPlayerAudio::Process()
       DemuxPacket* pPacket = std::static_pointer_cast<CDVDMsgDemuxerPacket>(pMsg)->GetPacket();
       bool bPacketDrop = std::static_pointer_cast<CDVDMsgDemuxerPacket>(pMsg)->GetPacketDrop();
 
+      const bool skipAudio =
+          !m_processInfo.IsTempoAllowed(static_cast<float>(m_speed) / DVD_PLAYSPEED_NORMAL) &&
+          m_syncState == IDVDStreamPlayer::SYNC_INSYNC;
+      // A discarded input packet breaks an E-AC-3 access unit. A pause
+      // without a discarded packet leaves the unit intact.
+      if (eac3 && (bPacketDrop || skipAudio))
+        m_pAudioCodec->Reset();
+
       if (bPacketDrop)
       {
         if (m_syncState != IDVDStreamPlayer::SYNC_STARTING)
@@ -738,11 +746,8 @@ void CVideoPlayerAudio::Process()
         continue;
       }
 
-      if (!m_processInfo.IsTempoAllowed(static_cast<float>(m_speed) / DVD_PLAYSPEED_NORMAL) &&
-          m_syncState == IDVDStreamPlayer::SYNC_INSYNC)
-      {
+      if (skipAudio)
         continue;
-      }
 
       // Hades: a frame that is not all out yet goes out before its codec takes another packet: the
       // frame is the codec's until then (the passthrough codec parses a packet into the buffer that

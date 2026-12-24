@@ -54,6 +54,9 @@ private:
   void SetTrueHDPts(int64_t unit, double secondsBefore, double frameSeconds);
   //! Hades: an E-AC-3 frame of fewer than six blocks goes on in a burst of six (EAC3Burst.h)
   void JoinEAC3();
+  bool TakeParsedUnit();
+  //! Finish complete bursts before accepting a packet from another source.
+  bool FinishEAC3Source();
   void Dialnorm();
   void DialnormSummary();
   void PublishDialnormSent(std::optional<int> sent);
@@ -69,6 +72,16 @@ private:
   bool m_isDTS{false};
   bool m_knownDTSCore{false};
   bool m_dtsEnded{false};
+  struct PacketSource
+  {
+    int64_t demuxer;
+    int stream;
+    int group;
+    bool operator==(const PacketSource&) const = default;
+  };
+  PacketSource m_eac3Source{};
+  bool m_extendingEAC3{false}; //!< Part of a late dependent is now in the parser
+  unsigned int m_shortUnitSize{0}; //!< Held in m_buffer until its last dependent is known
   uint8_t* m_buffer = nullptr;
   unsigned int m_bufferSize = 0;
   unsigned int m_dataSize = 0;

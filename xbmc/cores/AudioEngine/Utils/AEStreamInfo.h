@@ -85,6 +85,16 @@ public:
   };
   static NextAC3 NextAC3Header(const uint8_t* data, unsigned int size);
   void SetNextAC3(NextAC3 next) { m_following = next; }
+  NextAC3 FollowingAC3() const { return m_following; }
+  //! The last E-AC-3 unit ended right at a packet boundary with no following header.
+  bool CanExtendEAC3() const
+  {
+    return m_nextAC3 == NextAC3::UNKNOWN && !m_bufferSize && m_hasSync &&
+           m_expectedType == CAEStreamInfo::STREAM_TYPE_EAC3 &&
+           m_info.m_type == CAEStreamInfo::STREAM_TYPE_EAC3;
+  }
+  //! Put that unit back before parsing a possible late dependent.
+  bool ExtendEAC3(const uint8_t* unit, unsigned int size);
 
   //! Accept an exact final core only after the caller has ended plain DTS.
   void FinishDTS(bool knownCore);
