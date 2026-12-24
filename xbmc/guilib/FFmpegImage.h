@@ -77,6 +77,10 @@ public:
 
   std::shared_ptr<Frame> ReadFrame();
 
+  //! Hades: the picture decoded by LoadImageFromMemory(), as the decoder gave it (a grid put together, its crop
+  //! and display matrix kept): the stills of HDR photos are made of it (pictures/HdrPicture.cpp)
+  const AVFrame* GetDecodedFrame() const { return m_pFrame; }
+
 private:
   static void FreeIOCtx(AVIOContext** ioctx);
   AVFrame* ExtractFrame();
