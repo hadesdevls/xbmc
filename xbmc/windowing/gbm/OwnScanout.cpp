@@ -9,6 +9,7 @@
 #include "OwnScanout.h"
 
 #include "drm/DRMFramebuffer.h"
+#include "drm/DRMStereo.h"
 #include "rendering/OutputFramebuffer.h"
 #include "utils/log.h"
 
@@ -26,6 +27,10 @@
 #include <xf86drmMode.h>
 
 #include "system_gl.h"
+
+#if defined(__SSE2__)
+#include <emmintrin.h>
+#endif
 
 #ifndef GL_BGRA_EXT
 #define GL_BGRA_EXT 0x80E1
@@ -84,6 +89,104 @@ void ProbeColour(int pixel, int bits)
     glClearColor(PROBE_CODES[pixel][0] / 1023.0f, PROBE_CODES[pixel][1] / 1023.0f,
                  PROBE_CODES[pixel][2] / 1023.0f, 1.0f);
 }
+
+// (Hades) A row of 4-byte pixels written into a buffer that may be memory of the card through a
+// write-combined mapping (a dumb buffer of nvidia-drm: drm_gem_mmap_obj(), its range reserved
+// write-combined by ioremap_wc() in nvidia-drm-gem-nvkms-memory.c): never read, written front to
+// back in whole 16-byte stores that bypass the caches (streaming stores), which the processor
+// combines into whole lines of 64 bytes for the bus. Red and blue exchanged where \p swap, four
+// pixels at a time. The same bytes as a pixel-by-pixel copy. The caller fences (StoresDone()).
+void WriteRow(uint8_t* to, const uint8_t* from, size_t bytes, bool swap)
+{
+  size_t i = 0;
+#if defined(__SSE2__)
+  if ((reinterpret_cast<uintptr_t>(to) & 15) == 0)
+  {
+    const __m128i greenAlpha = _mm_set1_epi32(static_cast<int>(0xff00ff00u));
+    const __m128i low = _mm_set1_epi32(0xff);
+    for (; i + 16 <= bytes; i += 16)
+    {
+      __m128i v = _mm_loadu_si128(reinterpret_cast<const __m128i*>(from + i));
+      if (swap)
+        // (the bytes R, G, B, A of a pixel are the 32 bits 0xAABBGGRR: B and R change places)
+        v = _mm_or_si128(_mm_and_si128(v, greenAlpha),
+                         _mm_or_si128(_mm_and_si128(_mm_srli_epi32(v, 16), low),
+                                      _mm_slli_epi32(_mm_and_si128(v, low), 16)));
+      _mm_stream_si128(reinterpret_cast<__m128i*>(to + i), v);
+    }
+  }
+#endif
+  if (!swap)
+  {
+    std::memcpy(to + i, from + i, bytes - i);
+    return;
+  }
+  for (; i + 4 <= bytes; i += 4)
+  {
+    const uint8_t pixel[4] = {from[i + 2], from[i + 1], from[i], from[i + 3]};
+    std::memcpy(to + i, pixel, 4);
+  }
+}
+
+// (Hades) What EGL says of buffers of DRM_FORMAT_MOD_LINEAR of a format
+// (EGL_EXT_image_dma_buf_import_modifiers): whether it draws into them or only samples them
+// ("external only"), for kodi.log where GL cannot draw into a dumb buffer; empty where it cannot
+// be asked
+std::string LinearSaid(EGLDisplay display, uint32_t format)
+{
+  if (!HasEGLExtension(display, "EGL_EXT_image_dma_buf_import_modifiers"))
+    return {};
+  const auto query = reinterpret_cast<PFNEGLQUERYDMABUFMODIFIERSEXTPROC>(
+      eglGetProcAddress("eglQueryDmaBufModifiersEXT"));
+  EGLint count = 0;
+  if (!query || !query(display, static_cast<EGLint>(format), 0, nullptr, nullptr, &count) ||
+      count <= 0)
+    return {};
+  std::vector<EGLuint64KHR> modifiers(static_cast<size_t>(count));
+  std::vector<EGLBoolean> externalOnly(static_cast<size_t>(count));
+  if (!query(display, static_cast<EGLint>(format), count, modifiers.data(), externalOnly.data(),
+             &count))
+    return {};
+  for (EGLint i = 0; i < count && i < static_cast<EGLint>(modifiers.size()); ++i)
+    if (modifiers[i] == DRM_FORMAT_MOD_LINEAR)
+      return externalOnly[i]
+                 ? "EGL lists DRM_FORMAT_MOD_LINEAR of " + FourCC(format) +
+                       " as external only: it samples such a buffer, and draws into "
+                       "none"
+                 : "EGL lists DRM_FORMAT_MOD_LINEAR of " + FourCC(format) + " as one it draws into";
+  return "EGL does not list DRM_FORMAT_MOD_LINEAR among the modifiers of " + FourCC(format);
+}
+
+// (Hades) The streaming stores of WriteRow() reach memory before what follows them
+void StoresDone()
+{
+#if defined(__SSE2__)
+  _mm_sfence();
+#endif
+}
+
+// (Hades) A dumb buffer made opaque black (as the probe of a buffer drawn into leaves it), in
+// streaming stores as WriteRow() writes
+void FillBlack(uint8_t* map, size_t size)
+{
+  size_t i = 0;
+#if defined(__SSE2__)
+  if ((reinterpret_cast<uintptr_t>(map) & 15) == 0)
+  {
+    const __m128i black = _mm_set1_epi32(static_cast<int>(0xff000000u));
+    for (; i + 16 <= size; i += 16)
+      _mm_stream_si128(reinterpret_cast<__m128i*>(map + i), black);
+  }
+#endif
+  const uint32_t black = 0xff000000u;
+  for (; i + 4 <= size; i += 4)
+    std::memcpy(map + i, &black, 4);
+  StoresDone();
+}
+
+// (Hades) The bands of lines that the copy of the processor reads back one by one (CopyOut()):
+// while the processor writes one, the GPU sends the next
+constexpr int COPY_BANDS = 8;
 
 // (Hades) The side of the small buffer of GBM that stands for a dumb one in Kodi's queue
 // (OwnScanout.h): it is never drawn into or shown
@@ -285,28 +388,15 @@ bool COwnScanout::CopyRowsFlipped(const uint8_t* rows,
   if (!bgra || !rows || !target || width <= 0 || height <= 0 || pitch < rowBytes)
     return false;
   const bool swap = *bgra != rowsBgra;
-  std::vector<uint8_t> row(swap ? rowBytes : 0);
   for (int r = 0; r < height; ++r)
   {
-    // (row 0 of what glReadPixels() gives is the bottom row of the picture)
+    // (row 0 of what glReadPixels() gives is the bottom row of the picture; the buffer may be
+    // memory of the card, written through a write-combined mapping: WriteRow())
     const uint8_t* from = rows + static_cast<size_t>(r) * rowBytes;
     uint8_t* to = target + static_cast<size_t>(height - 1 - r) * pitch;
-    if (!swap)
-    {
-      std::memcpy(to, from, rowBytes);
-      continue;
-    }
-    // (red and blue exchanged in a row of its own, then written whole: the buffer may be memory
-    // of the card, written through a write-combined mapping)
-    for (size_t i = 0; i < rowBytes; i += 4)
-    {
-      row[i] = from[i + 2];
-      row[i + 1] = from[i + 1];
-      row[i + 2] = from[i];
-      row[i + 3] = from[i + 3];
-    }
-    std::memcpy(to, row.data(), rowBytes);
+    WriteRow(to, from, rowBytes, swap);
   }
+  StoresDone();
   return true;
 }
 
@@ -466,6 +556,155 @@ void COwnScanout::FlipBlit(unsigned int source, unsigned int target, int width, 
   glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(read));
   if (scissor)
     glEnable(GL_SCISSOR_TEST);
+}
+
+void COwnScanout::EyesBlit(
+    unsigned int source, unsigned int target, int width, int frameHeight, const EyeRows& eyes)
+{
+  GLint draw = 0, read = 0;
+  glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw);
+  glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read);
+  const GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST);
+  glDisable(GL_SCISSOR_TEST);
+  glBindFramebuffer(GL_READ_FRAMEBUFFER, source);
+  glBindFramebuffer(GL_DRAW_FRAMEBUFFER, target);
+  // (GL's row 0 of the frame is its bottom line. The left eye, its top eye lines, from GL's rows
+  // frameHeight - eye to frameHeight - 1, into rows eye - 1 down to 0; the right eye, its bottom
+  // eye lines, from GL's rows 0 to eye - 1, into rows bufferRight + eye - 1 down to bufferRight.
+  // NEAREST and 1:1: each value is copied as it is)
+  glBlitFramebuffer(0, frameHeight - eyes.eye, width, frameHeight, 0, eyes.eye, width, 0,
+                    GL_COLOR_BUFFER_BIT, GL_NEAREST);
+  glBlitFramebuffer(0, 0, width, eyes.eye, 0, eyes.bufferRight + eyes.eye, width, eyes.bufferRight,
+                    GL_COLOR_BUFFER_BIT, GL_NEAREST);
+  glBindFramebuffer(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(draw));
+  glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(read));
+  if (scissor)
+    glEnable(GL_SCISSOR_TEST);
+}
+
+bool COwnScanout::EyesProbe(unsigned int frame,
+                            unsigned int target,
+                            int width,
+                            int frameHeight,
+                            const EyeRows& eyes,
+                            std::string& failed)
+{
+  if (eyes.eye <= 0 || eyes.frameRight < eyes.eye || eyes.frameRight + eyes.eye != frameHeight ||
+      eyes.bufferRight < eyes.eye || width < 4)
+  {
+    failed = "the lines of the eyes do not fit the frame";
+    return false;
+  }
+  GLint draw = 0, read = 0, box[4]{}, packAlignment = 4, packBuffer = 0;
+  GLfloat clear[4]{};
+  GLboolean mask[4]{};
+  glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw);
+  glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read);
+  const GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST);
+  glGetIntegerv(GL_SCISSOR_BOX, box);
+  glGetFloatv(GL_COLOR_CLEAR_VALUE, clear);
+  glGetBooleanv(GL_COLOR_WRITEMASK, mask);
+  glGetIntegerv(GL_PACK_ALIGNMENT, &packAlignment);
+  glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &packBuffer);
+  while (glGetError() != GL_NO_ERROR)
+  {
+  }
+  glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
+  glPixelStorei(GL_PACK_ALIGNMENT, 4);
+  glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+
+  // The first and the last line of each eye of the frame (GL's rows), and the row of the buffer
+  // where each has to come out
+  struct Line
+  {
+    int frameRow;
+    int bufferRow;
+    const char* name;
+  };
+  const Line lines[4] = {{frameHeight - 1, 0, "the first line of the left eye"},
+                         {frameHeight - eyes.eye, eyes.eye - 1, "the last line of the left eye"},
+                         {eyes.eye - 1, eyes.bufferRight, "the first line of the right eye"},
+                         {0, eyes.bufferRight + eyes.eye - 1, "the last line of the right eye"}};
+
+  // Black in both, then four pixels in each of those lines, of values that differ from line to
+  // line (a line that came out in the place of another is seen)
+  glDisable(GL_SCISSOR_TEST);
+  glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+  glBindFramebuffer(GL_FRAMEBUFFER, target);
+  glClear(GL_COLOR_BUFFER_BIT);
+  glBindFramebuffer(GL_FRAMEBUFFER, frame);
+  glClear(GL_COLOR_BUFFER_BIT);
+  glEnable(GL_SCISSOR_TEST);
+  for (int l = 0; l < 4; ++l)
+    for (int pixel = 0; pixel < 4; ++pixel)
+    {
+      glScissor(pixel, lines[l].frameRow, 1, 1);
+      ProbeColour((pixel + l) % 4, 8);
+      glClear(GL_COLOR_BUFFER_BIT);
+    }
+  glDisable(GL_SCISSOR_TEST);
+
+  EyesBlit(frame, target, width, frameHeight, eyes);
+  const GLenum blitError = glGetError();
+
+  bool same = true;
+  char text[240] = "";
+  if (blitError != GL_NO_ERROR)
+  {
+    snprintf(text, sizeof(text), "the GPU could not put the eyes into the buffer (GL error 0x%x)",
+             blitError);
+    failed = text;
+    same = false;
+  }
+  glBindFramebuffer(GL_READ_FRAMEBUFFER, target);
+  for (int l = 0; same && l < 6; ++l)
+  {
+    // (and two lines that stay black: the first one between the eyes, and the one before the
+    // right eye)
+    const int row = l < 4 ? lines[l].bufferRow : (l == 4 ? eyes.eye : eyes.bufferRight - 1);
+    uint8_t bytes[16]{};
+    glReadPixels(0, row, 4, 1, GL_RGBA, GL_UNSIGNED_BYTE, bytes);
+    if (glGetError() != GL_NO_ERROR)
+    {
+      failed = "the buffer cannot be read back as 8-bit values";
+      same = false;
+      break;
+    }
+    for (int pixel = 0; same && pixel < 4; ++pixel)
+      for (int c = 0; c < 3; ++c)
+      {
+        const unsigned int expected = l < 4 ? PROBE_BYTES[(pixel + l) % 4][c] : 0;
+        if (bytes[pixel * 4 + c] != expected)
+        {
+          snprintf(text, sizeof(text),
+                   "the GPU's eyes of a frame did not give the values written (%u for %u in row %d "
+                   "of the buffer, %s, pixel %d component %d)",
+                   bytes[pixel * 4 + c], expected, row,
+                   l < 4 ? lines[l].name : "a line between the eyes", pixel, c);
+          failed = text;
+          same = false;
+          break;
+        }
+      }
+  }
+
+  // Black, before anything is shown through it
+  glBindFramebuffer(GL_FRAMEBUFFER, target);
+  glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+  glClear(GL_COLOR_BUFFER_BIT);
+  glBindFramebuffer(GL_FRAMEBUFFER, frame);
+  glClear(GL_COLOR_BUFFER_BIT);
+
+  glBindFramebuffer(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(draw));
+  glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(read));
+  glBindBuffer(GL_PIXEL_PACK_BUFFER, static_cast<GLuint>(packBuffer));
+  glPixelStorei(GL_PACK_ALIGNMENT, packAlignment);
+  glColorMask(mask[0], mask[1], mask[2], mask[3]);
+  glClearColor(clear[0], clear[1], clear[2], clear[3]);
+  glScissor(box[0], box[1], box[2], box[3]);
+  if (scissor)
+    glEnable(GL_SCISSOR_TEST);
+  return same;
 }
 
 bool COwnScanout::FlipProbe(
@@ -783,7 +1022,8 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
                                                  bool linear,
                                                  std::string& failed,
                                                  Memory memory,
-                                                 int drmFd)
+                                                 int drmFd,
+                                                 const STEREO::Mode* framePacked)
 {
   if (!Supported(format))
   {
@@ -795,6 +1035,7 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
   own->m_display = display;
   own->m_width = width;
   own->m_height = height;
+  own->m_bufferHeight = height;
   own->m_format = format;
 
   own->m_memory = memory;
@@ -805,6 +1046,31 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
              FourCC(format) + ")";
     return nullptr;
   }
+
+  // (Hades: block-linear buffers of a frame-packed mode, taller than the frame by the block rows
+  // that the right eye begins on; only the block-linear modifiers of NVIDIA that the plane offers)
+  std::vector<uint64_t> blockLinear;
+  if (memory == Memory::GBM_EYES)
+  {
+    const auto rows = framePacked ? STEREO::ScanoutHeight(*framePacked) : 0;
+    if (!framePacked || !flipOnGpu || bits != 8 || rows != height ||
+        STEREO::BlockLinearBufferHeight(*framePacked) <= height)
+    {
+      failed = "block-linear buffers of a frame-packed mode are made only of 8 bits, for the "
+               "frame of the mode, flipped by the GPU";
+      return nullptr;
+    }
+    for (uint64_t modifier : modifiers)
+      if (STEREO::IsNvidiaBlockLinear(modifier))
+        blockLinear.push_back(modifier);
+    if (blockLinear.empty())
+    {
+      failed = "the plane takes no uncompressed block-linear modifier of NVIDIA";
+      return nullptr;
+    }
+    own->m_bufferHeight = STEREO::BlockLinearBufferHeight(*framePacked);
+  }
+  const int bufferHeight = own->m_bufferHeight;
 
   if (memory == Memory::DUMB)
   {
@@ -831,9 +1097,7 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
         return nullptr;
       }
       // (opaque black, as the probe of a buffer drawn into leaves it)
-      const uint32_t black = 0xff000000u;
-      for (size_t offset = 0; offset + 4 <= buffer.mapSize; offset += 4)
-        std::memcpy(buffer.map + offset, &black, 4);
+      FillBlack(buffer.map, buffer.mapSize);
       if (own->m_copy)
         continue;
       std::string drawFailed;
@@ -861,33 +1125,71 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
       {
         own->m_copy = true;
         own->m_copyReason = drawFailed;
+        // (Hades, 1.2.3: and what EGL says of such buffers, where it says it)
+        const std::string said = LinearSaid(display, format);
+        if (!said.empty())
+          own->m_copyReason += "; " + said;
       }
       continue;
     }
 #if defined(HAS_GBM_MODIFIERS)
-    if (!buffer.bo && !modifiers.empty())
-      buffer.bo = gbm_bo_create_with_modifiers2(device, width, height, format, modifiers.data(),
-                                                static_cast<unsigned int>(modifiers.size()),
+    // (Hades: the block-linear ones alone for Memory::GBM_EYES, and nothing else: a buffer made
+    // without them would be of a layout that the right eye cannot be found in)
+    const std::vector<uint64_t>& asked = memory == Memory::GBM_EYES ? blockLinear : modifiers;
+    if (!buffer.bo && !asked.empty())
+      buffer.bo = gbm_bo_create_with_modifiers2(device, width, bufferHeight, format, asked.data(),
+                                                static_cast<unsigned int>(asked.size()),
                                                 GBM_BO_USE_SCANOUT | GBM_BO_USE_RENDERING);
 #endif
     // (Hades: buffers whose lines have to lie one after another, a frame-packed mode of
     // nvidia-drm, say so where they are made without modifiers)
-    if (!buffer.bo)
+    if (!buffer.bo && memory != Memory::GBM_EYES)
       buffer.bo = gbm_bo_create(device, width, height, format,
                                 GBM_BO_USE_SCANOUT | GBM_BO_USE_RENDERING |
                                     (linear ? static_cast<uint32_t>(GBM_BO_USE_LINEAR) : 0u));
     if (!buffer.bo)
     {
-      failed = "GBM could not allocate a " + std::to_string(width) + "x" + std::to_string(height) +
-               " buffer of " + FourCC(format) + " for scanout and rendering (" +
-               std::strerror(errno) + ")";
+      failed = "GBM could not allocate a " + std::to_string(width) + "x" +
+               std::to_string(bufferHeight) + " buffer of " + FourCC(format) +
+               (memory == Memory::GBM_EYES ? " (block-linear)" : "") +
+               " for scanout and rendering (" + std::strerror(errno) + ")";
       return nullptr;
     }
+
+#if defined(HAS_GBM_MODIFIERS)
+    // (Hades: where the right eye begins in it, by its modifier and pitch; the same in each)
+    if (memory == Memory::GBM_EYES)
+    {
+      const uint64_t modifier = gbm_bo_get_modifier(buffer.bo);
+      const uint32_t pitch = gbm_bo_get_stride_for_plane(buffer.bo, 0);
+      const uint32_t right = STEREO::BlockLinearRightEyeRow(*framePacked, modifier, pitch,
+                                                            STEREO::NVKMS_SURFACE_OFFSET_ALIGNMENT);
+      const EyeRows eyes{framePacked->vdisplay, framePacked->vtotal, static_cast<int>(right)};
+      if (gbm_bo_get_plane_count(buffer.bo) != 1 || right == 0 ||
+          static_cast<int>(right) + eyes.eye > bufferHeight ||
+          (i > 0 && (eyes.bufferRight != own->m_eyes.bufferRight)))
+      {
+        char hex[24];
+        snprintf(hex, sizeof(hex), "%llx", static_cast<unsigned long long>(modifier));
+        failed = std::string("GBM made a buffer (modifier 0x") + hex + ", pitch " +
+                 std::to_string(pitch) + ", " + std::to_string(gbm_bo_get_plane_count(buffer.bo)) +
+                 " planes) that the right eye of the mode cannot begin a block row of";
+        return nullptr;
+      }
+      own->m_eyes = eyes;
+    }
+#else
+    if (memory == Memory::GBM_EYES)
+    {
+      failed = "the layout of a buffer cannot be asked (GBM without modifiers)";
+      return nullptr;
+    }
+#endif
 
     OwnDmaBuf dmabuf;
     dmabuf.fourcc = format;
     dmabuf.width = width;
-    dmabuf.height = height;
+    dmabuf.height = bufferHeight;
 #if defined(HAS_GBM_MODIFIERS)
     dmabuf.planes = gbm_bo_get_plane_count(buffer.bo);
     dmabuf.modifier = gbm_bo_get_modifier(buffer.bo);
@@ -998,7 +1300,18 @@ std::shared_ptr<COwnScanout> COwnScanout::Create(gbm_device* device,
       else
         return own;
     }
-    // (Hades: or the copy of the processor, where the frames go that way)
+    // (Hades: the eyes of a frame-packed frame put by the GPU into each block-linear buffer)
+    if (memory == Memory::GBM_EYES)
+    {
+      for (const Buffer& buffer : own->m_buffers)
+        if (!EyesProbe(fb, buffer.framebuffer, width, height, own->m_eyes, failed))
+          return nullptr;
+      return own;
+    }
+    // (Hades: or the copy of the processor, where the frames go that way: through pixel buffers,
+    // a band at a time, where GL gives them, checked with the rest)
+    if (own->m_copy)
+      own->MakePackBuffers();
     if (own->m_copy
             ? !own->CopyProbe(failed)
             : !FlipProbe(fb, own->m_buffers.front().framebuffer, width, height, bits, failed))
@@ -1031,13 +1344,184 @@ void COwnScanout::ReleaseTargets()
   }
 }
 
-bool COwnScanout::CopyOut(unsigned int index, std::string& failed)
+void COwnScanout::MakePackBuffers()
+{
+  ReleasePackBuffers();
+  if (m_width <= 0 || m_height < COPY_BANDS)
+    return;
+  GLint packBuffer = 0;
+  glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &packBuffer);
+  while (glGetError() != GL_NO_ERROR)
+  {
+  }
+  // (bands of about the same number of lines, from GL's row 0, the bottom line of the frame)
+  const size_t rowBytes = static_cast<size_t>(m_width) * 4;
+  for (int b = 0; b < COPY_BANDS; ++b)
+  {
+    const int first = m_height * b / COPY_BANDS;
+    const int end = m_height * (b + 1) / COPY_BANDS;
+    GLuint buffer = 0;
+    glGenBuffers(1, &buffer);
+    glBindBuffer(GL_PIXEL_PACK_BUFFER, buffer);
+    // (read by the processor once per frame: GL_STREAM_READ)
+    glBufferData(GL_PIXEL_PACK_BUFFER, static_cast<GLsizeiptr>(rowBytes * (end - first)), nullptr,
+                 GL_STREAM_READ);
+    m_packBuffers.push_back(buffer);
+    m_bands.emplace_back(first, end);
+  }
+  glBindBuffer(GL_PIXEL_PACK_BUFFER, static_cast<GLuint>(packBuffer));
+  if (glGetError() != GL_NO_ERROR)
+  {
+    CLog::Log(LOGINFO, "COwnScanout: GL gave no pixel buffers for the copy of the frames: the "
+                       "frames are read back at once");
+    ReleasePackBuffers();
+  }
+}
+
+void COwnScanout::ReleasePackBuffers()
+{
+  if (!m_packBuffers.empty())
+    glDeleteBuffers(static_cast<GLsizei>(m_packBuffers.size()), m_packBuffers.data());
+  m_packBuffers.clear();
+  m_bands.clear();
+}
+
+bool COwnScanout::CopyOutInBands(
+    uint8_t* target, uint32_t pitch, std::string& failed, double& readMs, double& writeMs)
+{
+  using clock = std::chrono::steady_clock;
+  const size_t rowBytes = static_cast<size_t>(m_width) * 4;
+  const GLenum format = m_readBgra ? GL_BGRA_EXT : GL_RGBA;
+  std::vector<GLsync> fences(m_packBuffers.size(), nullptr);
+  bool ok = true;
+  // Every band asked of the GPU first, each with a fence of its own...
+  for (size_t b = 0; b < m_packBuffers.size(); ++b)
+  {
+    glBindBuffer(GL_PIXEL_PACK_BUFFER, m_packBuffers[b]);
+    glReadPixels(0, m_bands[b].first, m_width, m_bands[b].second - m_bands[b].first, format,
+                 GL_UNSIGNED_BYTE, nullptr);
+    fences[b] = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+    if (glGetError() != GL_NO_ERROR || !fences[b])
+    {
+      failed = "a band of the frame could not be asked of the GPU";
+      ok = false;
+      break;
+    }
+  }
+  glFlush();
+  // ...then each one written by the processor as soon as it is there, while the GPU sends the next
+  for (size_t b = 0; ok && b < m_packBuffers.size(); ++b)
+  {
+    const auto waited = clock::now();
+    // (a second at most: a GPU that sends nothing in a second is not waited for any longer)
+    const GLenum status = glClientWaitSync(fences[b], GL_SYNC_FLUSH_COMMANDS_BIT, 1000000000ull);
+    glBindBuffer(GL_PIXEL_PACK_BUFFER, m_packBuffers[b]);
+    const int lines = m_bands[b].second - m_bands[b].first;
+    const auto* rows = static_cast<const uint8_t*>(
+        status == GL_ALREADY_SIGNALED || status == GL_CONDITION_SATISFIED
+            ? glMapBufferRange(GL_PIXEL_PACK_BUFFER, 0, static_cast<GLsizeiptr>(rowBytes * lines),
+                               GL_MAP_READ_BIT)
+            : nullptr);
+    const auto mapped = clock::now();
+    readMs += std::chrono::duration<double, std::milli>(mapped - waited).count();
+    if (!rows)
+    {
+      failed = status == GL_TIMEOUT_EXPIRED || status == GL_WAIT_FAILED
+                   ? "the GPU did not send a band of the frame within a second"
+                   : "a band of the frame could not be mapped";
+      ok = false;
+      break;
+    }
+    // (GL's rows first to end - 1 of the band are the lines height - end to height - first - 1 of
+    // the buffer, from its top line)
+    ok = CopyRowsFlipped(rows, m_width, lines, m_readBgra, m_format,
+                         target + static_cast<size_t>(m_height - m_bands[b].second) * pitch, pitch);
+    glUnmapBuffer(GL_PIXEL_PACK_BUFFER);
+    writeMs += std::chrono::duration<double, std::milli>(clock::now() - mapped).count();
+    if (!ok)
+      failed = "the frame does not fit the buffer";
+  }
+  for (GLsync fence : fences)
+    if (fence)
+      glDeleteSync(fence);
+  return ok;
+}
+
+bool COwnScanout::MeasureCopy(int frames, double& ms)
+{
+  ms = 0.0;
+  if (!m_copy || frames <= 0 || m_buffers.empty())
+    return false;
+  GLint draw = 0;
+  GLfloat clear[4]{};
+  glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw);
+  glGetFloatv(GL_COLOR_CLEAR_VALUE, clear);
+  const GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST);
+  glDisable(GL_SCISSOR_TEST);
+  glBindFramebuffer(GL_DRAW_FRAMEBUFFER, m_frameFramebuffer);
+  glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+  bool ok = true;
+  for (int i = 0; ok && i < frames; ++i)
+  {
+    // (a frame drawn, then read back and copied as Swap() does)
+    glClear(GL_COLOR_BUFFER_BIT);
+    const auto start = std::chrono::steady_clock::now();
+    std::string failed;
+    ok = CopyOut(0, failed);
+    ms +=
+        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+  }
+  glBindFramebuffer(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(draw));
+  glClearColor(clear[0], clear[1], clear[2], clear[3]);
+  if (scissor)
+    glEnable(GL_SCISSOR_TEST);
+  ms /= frames;
+  return ok;
+}
+
+bool COwnScanout::CopyOut(unsigned int index, std::string& failed, double* readMs, double* writeMs)
 {
   if (index >= m_buffers.size() || !m_buffers[index].map || !m_frameFramebuffer)
   {
     failed = "there is no buffer to copy the frame into";
     return false;
   }
+  // (Hades: through the pixel buffers, a band at a time; where a step of GL fails there, the
+  // frame is read back at once as before, and so are the frames after it)
+  if (!m_packBuffers.empty())
+  {
+    GLint read = 0, packBuffer = 0;
+    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read);
+    glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &packBuffer);
+    GLint packAlignment = 4;
+    glGetIntegerv(GL_PACK_ALIGNMENT, &packAlignment);
+    while (glGetError() != GL_NO_ERROR)
+    {
+    }
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, m_frameFramebuffer);
+    glPixelStorei(GL_PACK_ALIGNMENT, 4);
+    double readTime = 0.0, writeTime = 0.0;
+    std::string bandFailed;
+    const bool ok = CopyOutInBands(m_buffers[index].map, m_buffers[index].pitch, bandFailed,
+                                   readTime, writeTime);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(read));
+    glBindBuffer(GL_PIXEL_PACK_BUFFER, static_cast<GLuint>(packBuffer));
+    glPixelStorei(GL_PACK_ALIGNMENT, packAlignment);
+    if (ok)
+    {
+      if (readMs)
+        *readMs = readTime;
+      if (writeMs)
+        *writeMs = writeTime;
+      return true;
+    }
+    CLog::Log(LOGWARNING,
+              "COwnScanout: the copy of a frame through pixel buffers failed ({}): the frames are "
+              "read back at once from now on",
+              bandFailed);
+    ReleasePackBuffers();
+  }
+  const auto start = std::chrono::steady_clock::now();
   GLint read = 0, packAlignment = 4, packBuffer = 0;
   glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read);
   glGetIntegerv(GL_PACK_ALIGNMENT, &packAlignment);
@@ -1062,6 +1546,7 @@ bool COwnScanout::CopyOut(unsigned int index, std::string& failed)
     failed = text;
     return false;
   }
+  const auto readBack = std::chrono::steady_clock::now();
   const Buffer& buffer = m_buffers[index];
   if (!CopyRowsFlipped(m_rows.data(), m_width, m_height, m_readBgra, m_format, buffer.map,
                        buffer.pitch))
@@ -1069,6 +1554,12 @@ bool COwnScanout::CopyOut(unsigned int index, std::string& failed)
     failed = "the frame does not fit the buffer";
     return false;
   }
+  if (readMs)
+    *readMs = std::chrono::duration<double, std::milli>(readBack - start).count();
+  if (writeMs)
+    *writeMs =
+        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - readBack)
+            .count();
   return true;
 }
 
@@ -1117,9 +1608,7 @@ bool COwnScanout::CopyProbe(std::string& failed)
   glBindFramebuffer(GL_FRAMEBUFFER, m_frameFramebuffer);
   glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
   glClear(GL_COLOR_BUFFER_BIT);
-  const uint32_t black = 0xff000000u;
-  for (size_t offset = 0; offset + 4 <= buffer.mapSize; offset += 4)
-    std::memcpy(buffer.map + offset, &black, 4);
+  FillBlack(buffer.map, buffer.mapSize);
 
   glBindFramebuffer(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(draw));
   glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(read));
@@ -1203,6 +1692,7 @@ bool COwnScanout::DumbLayoutProbe(std::string& failed)
 
 COwnScanout::~COwnScanout()
 {
+  ReleasePackBuffers();
   const auto destroy =
       reinterpret_cast<PFNEGLDESTROYIMAGEKHRPROC>(eglGetProcAddress("eglDestroyImageKHR"));
   if (m_frameFramebuffer)
@@ -1267,25 +1757,42 @@ bool COwnScanout::Swap(bool finish)
   // that was chosen for it, which goes to the screen (a frame with no buffer chosen is not
   // flipped anywhere: below)
   // (Hades: or, where the GPU cannot draw into the buffers, read back and copied by the processor;
-  // what it costs is said once, after 240 frames)
+  // what it costs is said after 240 frames, and again every 2400 frames, of the frames since)
   if (m_copy && m_ring.BackIndex() >= 0)
   {
     const auto start = std::chrono::steady_clock::now();
     std::string failed;
-    if (!CopyOut(static_cast<unsigned int>(m_ring.BackIndex()), failed))
+    double readMs = 0.0, writeMs = 0.0;
+    if (!CopyOut(static_cast<unsigned int>(m_ring.BackIndex()), failed, &readMs, &writeMs))
       CLog::Log(LOGERROR, "COwnScanout: a frame could not be copied into its buffer: {}", failed);
     const double ms =
         std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
     m_copyMs += ms;
+    m_readMs += readMs;
+    m_writeMs += writeMs;
     m_copyMaxMs = std::max(m_copyMaxMs, ms);
-    if (++m_copies == 240)
+    ++m_copies;
+    const uint64_t told = m_copies <= 240 ? 240 : 2400;
+    if (m_copies == 240 || (m_copies > 240 && (m_copies - 240) % 2400 == 0))
+    {
       CLog::Log(LOGINFO,
                 "3D output: the frames of the frame-packed mode are read back and copied by the "
-                "processor into the buffer that goes to the screen: {:.2f} ms a frame on average, "
-                "{:.2f} ms at most, over 240 frames of {}x{} ({}, {})",
-                m_copyMs / 240.0, m_copyMaxMs, m_width, m_height, FourCC(m_format),
-                m_readBgra ? "read as BGRA" : "read as RGBA, red and blue exchanged");
+                "processor into the buffer that goes to the screen: {:.2f} ms a frame on average "
+                "({:.2f} ms waiting for the GPU to read it back, {:.2f} ms writing it), {:.2f} ms "
+                "at most, over {} frames of {}x{} ({}, {}, {})",
+                m_copyMs / told, m_readMs / told, m_writeMs / told, m_copyMaxMs, told, m_width,
+                m_height, FourCC(m_format),
+                m_readBgra ? "read as BGRA" : "read as RGBA, red and blue exchanged",
+                m_packBuffers.empty() ? "read back at once"
+                                      : "read back through pixel buffers in " +
+                                            std::to_string(m_packBuffers.size()) + " bands");
+      m_copyMs = m_readMs = m_writeMs = m_copyMaxMs = 0.0;
+    }
   }
+  // (Hades: block-linear buffers of a frame-packed mode: each eye where the buffer holds it)
+  else if (m_frameFramebuffer && m_ring.BackIndex() >= 0 && m_memory == Memory::GBM_EYES)
+    EyesBlit(m_frameFramebuffer, m_buffers[m_ring.BackIndex()].framebuffer, m_width, m_height,
+             m_eyes);
   else if (m_frameFramebuffer && m_ring.BackIndex() >= 0)
     FlipBlit(m_frameFramebuffer, m_buffers[m_ring.BackIndex()].framebuffer, m_width, m_height);
   if (finish)
