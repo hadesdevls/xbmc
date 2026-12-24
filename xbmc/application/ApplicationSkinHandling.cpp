@@ -637,6 +637,9 @@ void CApplicationSkinHandling::ReloadSkin(bool confirm)
         if (choice == HELPERS::DialogResponse::CHOICE_YES)
         {
           m_previewOrigin.reset();
+          // Only the settings window writes what it leaves. A skin that was kept
+          // after an add-on or JSON-RPC set it must outlive a power cut as well.
+          settings->Save();
           gui->GetWindowManager().ActivateWindow(WINDOW_STARTUP_ANIM);
         }
         else if (previous)
