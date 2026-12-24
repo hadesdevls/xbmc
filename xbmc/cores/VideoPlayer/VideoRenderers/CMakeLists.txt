@@ -29,6 +29,7 @@ set(HEADERS ActiveAreaZoom.h
             StartSkips.h
             SubtitleBars.h
             SubtitleKeptPosition.h
+            SubtitleLift.h
             PictureExtras.h
             VideoInGuiPass.h
             VsyncPhase.h

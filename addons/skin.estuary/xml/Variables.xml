@@ -1783,4 +1783,12 @@
 		<value condition="String.IsEqual(VideoPlayer.StereoscopicMode,mono)">$LOCALIZE[36509]</value>
 		<value>$INFO[VideoPlayer.StereoscopicMode]</value>
 	</variable>
+	<!-- Hades: where the controls of the player begin, of 1080, while they are over the video: its subtitles go above them (docs/skins.md) -->
+	<variable name="HadesSubtitlesAbove">
+		<value condition="!Window.IsActive(fullscreenvideo) | Window.IsVisible(playerprocessinfo) | Window.IsVisible(sliderdialog) | Window.IsVisible(pvrosdchannels) | Window.IsVisible(pvrchannelguide) | Window.IsVisible(pvrguideinfo) | Window.IsVisible(1110)">-</value>
+		<value condition="[Player.ShowInfo | Window.IsActive(fullscreeninfo)] + VideoPlayer.Content(LiveTV)">480</value>
+		<value condition="Player.ShowInfo | Window.IsActive(fullscreeninfo)">610</value>
+		<value condition="[Player.ShowTime | Window.IsVisible(videoosd)] + VideoPlayer.Content(LiveTV)">880</value>
+		<value condition="Player.ShowTime | Window.IsVisible(videoosd)">900</value>
+	</variable>
 </includes>

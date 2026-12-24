@@ -10,10 +10,12 @@
 #include "OverlayRenderer.h"
 
 #include "ActiveAreaZoom.h"
+#include "GUIInfoManager.h"
 #include "OverlayRendererUtil.h"
 #include "OverlayShape.h"
 #include "ServiceBroker.h"
 #include "StereoPictureDepth.h"
+#include "addons/Skin.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
 #include "cores/VideoPlayer/DVDCodecs/Overlay/DVDOverlay.h"
@@ -23,8 +25,11 @@
 #include "cores/VideoPlayer/DVDCodecs/Overlay/DVDOverlaySpu.h"
 #include "cores/VideoPlayer/DVDCodecs/Overlay/DVDOverlayStereoUtils.h"
 #include "cores/VideoPlayer/DVDSubtitles/DVDSubtitlesLibass.h"
+#include "dialogs/GUIDialogPlayerProcessInfo.h"
 #include "guilib/GUIComponent.h"
+#include "guilib/GUIWindow.h"
 #include "guilib/GUIWindowManager.h"
+#include "guilib/WindowIDs.h"
 #include "settings/DisplaySettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
@@ -390,6 +395,38 @@ void AnchorBitmapStacks(std::span<Group> groups,
     }
   }
 }
+/*!
+ * \brief Hades: where the skin says that its controls begin (SubtitleLift.h), on the thread of the interface
+ */
+std::optional<float> ControlsTop()
+{
+  CGUIComponent* gui = CServiceBroker::GetGUI();
+  if (!gui)
+    return std::nullopt;
+  CGUIInfoManager& info = gui->GetInfoManager();
+  // (asked by its name each time: a skin that is loaded again numbers its variables anew, each where it is first used)
+  int variable = info.TranslateSkinVariableString(SUBTITLES::LIFT::VARIABLE, INFO::DEFAULT_CONTEXT);
+  if (const auto skin = variable == 0 ? gui->GetSkinInfo() : nullptr)
+    variable = info.RegisterSkinVariableString(
+        skin->CreateSkinVariable(SUBTITLES::LIFT::VARIABLE, INFO::DEFAULT_CONTEXT));
+  if (variable == 0)
+    return std::nullopt;
+  const std::string said = info.GetLabel(variable, INFO::DEFAULT_CONTEXT);
+  if (said.empty())
+    return std::nullopt;
+  const CGUIWindow* home = gui->GetWindowManager().GetWindow(WINDOW_HOME);
+  return SUBTITLES::LIFT::TopOf(
+      said, home ? static_cast<int>(home->GetProperty("hades.osd.inset").asInteger()) : 0);
+}
+/*!
+ * \brief Hades: whether the pages of the player information are open, which cover the picture but for the line of the
+ *        time: a subtitle would be seen through it, in part
+ */
+bool PagesOverVideo()
+{
+  CGUIComponent* gui = CServiceBroker::GetGUI();
+  return gui && gui->GetWindowManager().IsWindowVisible(CGUIDialogPlayerProcessInfo::WindowOfHades());
+}
 } // unnamed namespace
 
 void OVERLAY::MarkDirty()
@@ -556,7 +593,10 @@ void CRenderer::Render(int idx, float depth)
   std::unique_lock lock(m_section);
 
   for (auto& item : ResolveRenderItems(idx, false))
-    item.overlay->Render(item.state);
+  {
+    if (!item.covered)
+      item.overlay->Render(item.state);
+  }
 
   ReleaseUnused();
 }
@@ -571,16 +611,18 @@ std::optional<CRect> CRenderer::RenderHDROverlays(int idx)
   std::unique_lock lock(m_section);
 
   // Hades: the rectangle of the quads drawn, whole (not their content insets), for the level 5 block of
-  // a native Dolby Vision frame presented a frame ahead (CWinSystemGbmGLESContext::DVCoverBox())
+  // a native Dolby Vision frame presented a frame ahead (CWinSystemGbmGLESContext::DVCoverBox()); a
+  // subtitle above the controls of the player with its own place, so that the bars do not follow them
   std::optional<CRect> drawn;
   for (auto& item : ResolveRenderItems(idx, true))
   {
-    item.overlay->Render(item.state);
+    if (!item.covered)
+      item.overlay->Render(item.state);
     const SRenderState& s = item.state;
     const bool centred = item.overlay->m_pos == COverlay::POSITION_RELATIVE;
     const CRect quad(centred ? s.x - s.width * 0.5f : s.x, centred ? s.y - s.height * 0.5f : s.y,
                      (centred ? s.x - s.width * 0.5f : s.x) + s.width,
-                     (centred ? s.y - s.height * 0.5f : s.y) + s.height);
+                     (centred ? s.y - s.height * 0.5f : s.y) + s.height + item.lifted);
     if (quad.IsEmpty())
       continue;
     if (drawn)
@@ -619,6 +661,9 @@ std::vector<CRenderer::SRenderItem> CRenderer::ResolveRenderItems(int idx, bool 
 
     auto& item = items.emplace_back();
     GetRenderState(o.get(), item.state);
+    item.covered = m_covered && (o->m_isBitmapSubtitle ||
+                                 e.overlay_dvd->IsOverlayType(DVDOVERLAY_TYPE_TEXT) ||
+                                 e.overlay_dvd->IsOverlayType(DVDOVERLAY_TYPE_SSA));
     item.overlay = std::move(o);
   }
 
@@ -626,6 +671,9 @@ std::vector<CRenderer::SRenderItem> CRenderer::ResolveRenderItems(int idx, bool 
   const bool bars = BarsApply();
   if (!items.empty() && (m_bitmapPosition || m_bitmapsInView || bars) && IsLineOfText())
     RepositionBitmapSubtitles(items, bars);
+
+  if (!m_lift.Idle())
+    LiftSubtitles(items);
 
   // Hades: where the subtitles are, for the depth measured around them (the place drawn for the
   // left eye, or for the one picture: the right eye's is the same, shifted by the depth)
@@ -642,6 +690,32 @@ std::vector<CRenderer::SRenderItem> CRenderer::ResolveRenderItems(int idx, bool 
   }
 
   return items;
+}
+
+void CRenderer::LiftSubtitles(std::vector<SRenderItem>& items) const
+{
+  // (the text has it in its picture: ConvertLibass())
+  std::vector<std::pair<float, float>> drawn;
+  for (const SRenderItem& item : items)
+  {
+    if (item.overlay->m_isBitmapSubtitle)
+    {
+      const CRect area = GetContentRect(*item.overlay, item.state);
+      drawn.emplace_back(area.y1, area.y2);
+    }
+  }
+  const SUBTITLES::LIFT::Move move = m_lift.Of(std::move(drawn), m_rv.y1, m_rv.y2);
+  if (move.up <= 0.0f)
+    return;
+  for (SRenderItem& item : items)
+  {
+    if (item.overlay->m_isBitmapSubtitle &&
+        GetContentRect(*item.overlay, item.state).y1 >= move.from)
+    {
+      item.state.y -= move.up;
+      item.lifted = move.up;
+    }
+  }
 }
 
 void CRenderer::GetRenderState(COverlay* o, SRenderState& state) const
@@ -1613,6 +1687,10 @@ void CRenderer::CreateSubtitlesStyle()
 
 void CRenderer::PrepareOverlays(int idx)
 {
+  // (Hades: asked before the lock, which the thread of the player takes too)
+  const std::optional<float> controls = m_positionIsPlayers ? ControlsTop() : std::nullopt;
+  const bool covered = m_positionIsPlayers && PagesOverVideo();
+
   std::unique_lock lock(m_section);
   if (idx < 0 || idx >= NUM_BUFFERS)
     return;
@@ -1621,7 +1699,10 @@ void CRenderer::PrepareOverlays(int idx)
   SubtitleResolution resolution;
   UpdateSubtitlePosition(resolution);
 
-  bool doMarkDirty = false;
+  // (Hades: the way of subtitles above the controls of the player goes on frame by frame)
+  bool doMarkDirty = m_lift.Follow(controls, KODI::SUBTITLES::LIFT::CLift::Clock::now());
+  if (std::exchange(m_covered, covered) != covered)
+    doMarkDirty = true;
   bool newSubtitle = false;
   const CDVDOverlay* pip = nullptr; // (Hades: the window of a disc: no subtitle)
   m_visible.Begin();
@@ -1632,6 +1713,7 @@ void CRenderer::PrepareOverlays(int idx)
     // pointer on its next ass_render_frame call.
     // (assDetectChange is consumed by ConvertLibass, not here.)
     e.renderedImages = nullptr;
+    e.lift = {};
 
     if (!e.overlay_dvd)
       continue;
@@ -1672,7 +1754,19 @@ void CRenderer::PrepareOverlays(int idx)
         ovAss.GetLibassHandler()->RenderImage(e.pts, rOpts, m_overlayStyle, &currentChange);
     if (e.renderedImages)
       m_visible.Text();
-    // Hades: where the text is drawn (TextDrawn()): libass's frame is the screen (GetRenderOptions())
+    // Hades: the lines of it that go above the controls of the player
+    if (!m_lift.Idle())
+    {
+      std::vector<std::pair<float, float>> drawn;
+      for (const ASS_Image* img = e.renderedImages; img; img = img->next)
+      {
+        if (img->w > 0 && img->h > 0)
+          drawn.emplace_back(static_cast<float>(img->dst_y), static_cast<float>(img->dst_y + img->h));
+      }
+      e.lift = m_lift.Of(std::move(drawn), 0.0f, rOpts.frameHeight);
+    }
+    // Hades: where the text is drawn (TextDrawn()): libass's frame is the screen (GetRenderOptions()).
+    // Its own place where it is above the controls, so that the bars of level 5 do not follow them
     for (const ASS_Image* img = e.renderedImages; img; img = img->next)
     {
       if (img->w <= 0 || img->h <= 0)
@@ -1734,13 +1828,28 @@ std::shared_ptr<COverlay> CRenderer::ConvertLibass(SElement& e)
     {
       std::map<unsigned int, std::shared_ptr<COverlay>>::iterator it =
           m_textureCache.find(o.m_textureid);
-      if (it != m_textureCache.end())
+      // (Hades: and with its lines where they go now)
+      if (it != m_textureCache.end() && it->second->m_lifted == e.lift)
         return it->second;
     }
   }
 
+  // Hades: the lines that the controls of the player would cover are drawn above them. The list is
+  // libass's, which compares it with its next one: it gets their own places back.
+  std::vector<ASS_Image*> lifted;
+  for (ASS_Image* img = e.lift.up > 0.0f ? e.renderedImages : nullptr; img; img = img->next)
+  {
+    if (static_cast<float>(img->dst_y) >= e.lift.from)
+      lifted.push_back(img);
+  }
+  for (ASS_Image* img : lifted)
+    img->dst_y -= static_cast<int>(e.lift.up);
   std::shared_ptr<COverlay> overlay =
       COverlay::Create(e.renderedImages, e.renderedFrameWidth, e.renderedFrameHeight);
+  for (ASS_Image* img : lifted)
+    img->dst_y += static_cast<int>(e.lift.up);
+  if (overlay)
+    overlay->m_lifted = e.lift;
 
   m_textureCache[m_textureid] = overlay;
   o.m_textureid = m_textureid;

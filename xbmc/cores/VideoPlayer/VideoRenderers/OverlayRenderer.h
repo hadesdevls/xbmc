@@ -13,6 +13,7 @@
 #include "OverlayVisibleSet.h"
 #include "SubtitleBars.h"
 #include "SubtitleKeptPosition.h"
+#include "SubtitleLift.h"
 #include "cores/VideoPlayer/DVDCodecs/Overlay/DVDOverlay.h"
 #include "cores/VideoPlayer/DVDSubtitles/SubtitlesStyle.h"
 #include "settings/SubtitlesSettings.h"
@@ -120,6 +121,8 @@ namespace OVERLAY {
     bool m_isDiscPip{false};
     unsigned int m_subtitleStream{0};
     SContentInset m_contentInset;
+    //! Hades: the part of a text that this picture has above the controls of the player
+    KODI::SUBTITLES::LIFT::Move m_lifted;
 
   protected:
     /*!
@@ -320,6 +323,8 @@ namespace OVERLAY {
       ASS_Image* renderedImages{nullptr};
       float renderedFrameWidth{0.0f};
       float renderedFrameHeight{0.0f};
+      //! Hades: what of that output goes above the controls of the player (SubtitleLift.h)
+      KODI::SUBTITLES::LIFT::Move lift;
     };
 
     /*! \brief One overlay resolved to the screen geometry it will be drawn with */
@@ -327,6 +332,8 @@ namespace OVERLAY {
     {
       std::shared_ptr<COverlay> overlay;
       SRenderState state;
+      float lifted{0.0f}; //!< Hades: how far up from its own place (LiftSubtitles())
+      bool covered{false}; //!< Hades: a subtitle under the player information: not drawn
     };
 
     /*! \brief Resolve an overlay's placement into screen pixels */
@@ -337,6 +344,9 @@ namespace OVERLAY {
 
     /*! \brief The rectangle covered by an overlay's visible pixels, in screen pixels */
     static CRect GetContentRect(const COverlay& o, const SRenderState& state);
+
+    //! \brief Hades: the bitmap subtitles that the controls of the player would cover, up above them (SubtitleLift.h)
+    void LiftSubtitles(std::vector<SRenderItem>& items) const;
 
     /*! \brief Record the height of a bitmap subtitle's content, in screen pixels */
     void NoteBitmapContentHeight(const COverlay& o, float height) const;
@@ -441,6 +451,10 @@ namespace OVERLAY {
     //! Hades: where the user moved subtitles, kept for the next videos and every display mode where
     //! subtitles.hadeskeepposition is on (SubtitleKeptPosition.h)
     KODI::SUBTITLES::KEPT_POSITION::CKeeper m_keptPosition;
+    //! Hades: the way up above the controls of the player, followed by PrepareOverlays()
+    KODI::SUBTITLES::LIFT::CLift m_lift;
+    //! Hades: the pages of the player information are over the picture
+    bool m_covered{false};
     //! Hades: the subtitle position of this renderer is the player's (ResetSubtitlePosition() gives
     //! it to the player, which gives it back). Not for a renderer of its own text, such as the
     //! player's debug information (CDebugRenderer): its position is not the subtitles'.
