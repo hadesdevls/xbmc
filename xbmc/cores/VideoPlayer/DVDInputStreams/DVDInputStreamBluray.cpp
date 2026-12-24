@@ -23,6 +23,7 @@
 #include "LangInfo.h"
 #include "ServiceBroker.h"
 #include "URL.h"
+#include "cores/AudioEngine/Interfaces/AESound.h"
 #include "cores/VideoPlayer/MultiviewChoice.h"
 #include "cores/VideoPlayer/MultiviewDisc.h"
 #include "filesystem/BlurayCallback.h"
@@ -67,6 +68,9 @@ namespace
 /*! libbluray skips an aligned unit (6144 bytes) it cannot read and reports each one. This many in
     a row, about 6 MB, is a disc that has gone rather than a damaged patch to play past */
 constexpr unsigned int MAX_CONSECUTIVE_READ_ERRORS{1000};
+
+//! Hades: the rate of the sounds that a disc has for its menus (BLURAY_SOUND_EFFECT)
+constexpr unsigned int MENU_SOUND_RATE{48000};
 
 #if defined(BD_HAVE_IMAGE_CACHE)
 /*! Hades: an image that libbluray reads itself (bd_open_stream(): an image that is opened directly)
@@ -602,6 +606,7 @@ bool CDVDInputStreamBluray::Open()
 void CDVDInputStreamBluray::Close()
 {
   FreeTitleInfo();
+  m_menuSounds.clear();
 
   if(m_bd)
   {
@@ -627,6 +632,27 @@ void CDVDInputStreamBluray::Close()
   // Released last, as the files opened from the volume are closed above
   m_udfMount.reset();
 #endif
+}
+
+IAESound* CDVDInputStreamBluray::GetMenuSound(unsigned int id)
+{
+  const auto known = m_menuSounds.find(id);
+  if (known != m_menuSounds.end())
+    return known->second.get();
+
+  IAE* const audio = CServiceBroker::GetActiveAE();
+  if (!m_bd || !audio)
+    return nullptr;
+
+  // One that cannot be had is kept as such: the disc is not asked for it again at each key (a disc
+  // without sounds has no file for them, and libbluray would look for it each time)
+  IAE::SoundPtr& sound = m_menuSounds[id];
+  BLURAY_SOUND_EFFECT effect{};
+  if (bd_get_sound_effect(m_bd, id, &effect) > 0 && effect.samples)
+    sound = audio->MakeContentSound(
+        std::span(effect.samples, static_cast<size_t>(effect.num_frames) * effect.num_channels),
+        effect.num_channels, MENU_SOUND_RATE);
+  return sound.get();
 }
 
 void CDVDInputStreamBluray::FreeTitleInfo()
@@ -1099,6 +1125,10 @@ void CDVDInputStreamBluray::ProcessEvent() {
                 "only while the plane shows something",
                 m_event.param != 0 ? "opened" : "closed");
     m_menu = (m_event.param != 0);
+    // Hades: the sounds of its buttons are read as the menu opens, not at the first key (a pop-up
+    // menu that a film brings with it opens when it is asked for)
+    if (m_menu)
+      GetMenuSound(0);
     if (!m_menu)
       m_isInMainMenu = false;
     else if (!m_popupMenu)
@@ -1120,16 +1150,13 @@ void CDVDInputStreamBluray::ProcessEvent() {
 
   case BD_EVENT_SOUND_EFFECT:
   {
-    BLURAY_SOUND_EFFECT effect;
-    if (bd_get_sound_effect(m_bd, m_event.param, &effect) <= 0)
-    {
-      CLog::Log(LOGDEBUG, "CDVDInputStreamBluray - BD_EVENT_SOUND_EFFECT {} not valid",
-                m_event.param);
-    }
-    else
-    {
-      CLog::Log(LOGDEBUG, "CDVDInputStreamBluray - BD_EVENT_SOUND_EFFECT {}", m_event.param);
-    }
+    // (Hades: the sound that the disc has for its button that was chosen or pressed)
+    IAESound* sound = GetMenuSound(m_event.param);
+    CLog::Log(LOGDEBUG, "CDVDInputStreamBluray - BD_EVENT_SOUND_EFFECT {}{}", m_event.param,
+              sound ? "" : " not valid");
+    if (sound)
+      sound->Play();
+    break;
   }
 
   case BD_EVENT_IG_STREAM:

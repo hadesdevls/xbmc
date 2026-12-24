@@ -13,6 +13,7 @@
 #include "BlurayStateSerializer.h"
 #include "BlurayTitleTime.h"
 #include "DVDInputStream.h"
+#include "cores/AudioEngine/Interfaces/AE.h"
 #include "cores/VideoPlayer/DVDDemuxers/BlurayOffsetMetadata.h"
 #include "filesystem/BlurayJava.h"
 #include "filesystem/bluray/PlaylistStructure.h"
@@ -488,6 +489,12 @@ protected:
   uint32_t m_angle = 0;
   bool m_menu = false;
   bool m_isInMainMenu = false;
+
+  //! Hades: the sound that the disc has for a button of its menus (BD_EVENT_SOUND_EFFECT), or
+  //! nullptr; read from the disc once
+  IAESound* GetMenuSound(unsigned int id);
+  //! ... and those already asked for, by their number; empty for one that the disc does not have
+  std::map<unsigned int, IAE::SoundPtr> m_menuSounds;
   //! The loaded menu is a pop-up menu. libbluray reports this only when it changes, also across
   //! playlists.
   bool m_popupMenu = false;

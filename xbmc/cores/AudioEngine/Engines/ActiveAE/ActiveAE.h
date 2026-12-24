@@ -27,7 +27,9 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <queue>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
@@ -364,6 +366,9 @@ public:
 
   /* returns a new sound object */
   IAE::SoundPtr MakeSound(const std::string& file) override;
+  IAE::SoundPtr MakeContentSound(std::span<const int16_t> samples,
+                                 unsigned int channels,
+                                 unsigned int sampleRate) override;
 
   void EnumerateOutputDevices(AEDeviceList &devices, bool passthrough) override;
   //! Hades: the output of the display that Kodi uses (INTERNAL::OutputOfTheDisplay()), for the
@@ -601,6 +606,10 @@ protected:
   //! positive, the sound ahead); none without a time
   std::optional<double> StartError(CActiveAEStream* stream);
 
+  //! Hades: puts a sound of what plays (IAE::MakeContentSound()) among those that sound, or not
+  void PlayContentSound(CActiveAESound* sound);
+  //! Hades: whether the sounds go out over silence: no stream has anything to mix them with
+  bool SoundsGoOutAlone();
   void ResampleSounds();
   bool ResampleSound(CActiveAESound *sound);
   void MixSounds(CSoundPacket &dstSample);
@@ -739,6 +748,10 @@ protected:
   {
     CActiveAESound *sound;
     int samples_played;
+    //! Hades: a sound of what plays (IAE::MakeContentSound()) that began to go out over silence
+    bool alone{false};
+    //! ... and the samples it has left while it is faded out, as another one took its place
+    std::optional<int> fading{};
   };
   std::list<SoundState> m_sounds_playing;
   std::vector<CActiveAESound*> m_sounds;
@@ -761,6 +774,8 @@ protected:
   // Hades: a GUI sound whose samples did not fit the packet they were to be mixed into was told of
   // in the log (MixSounds())
   bool m_soundMismatchTold{false};
+  // Hades: a sound of what plays was not played over passthrough, told once in the log
+  bool m_contentSoundRawTold{false};
 
   float m_targetBufferLevel{0.0f};
   float m_initialTargetBufferLevel{0.0f};

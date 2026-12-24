@@ -6961,7 +6961,7 @@
         </setting>
       </group>
       <group id="2" label="15108">
-        <setting id="audiooutput.guisoundmode" type="integer" label="34120" help="36373">
+        <setting id="audiooutput.guisoundmode" type="integer" label="34120" help="66480">
           <level>0</level>
           <default>1</default> <!-- AE_SOUND_IDLE -->
           <constraints>

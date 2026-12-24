@@ -59,6 +59,12 @@ constexpr float MIN_WATER_LEVEL_RESAMPLE = 0.1f; // min buffer time in resample 
 constexpr float BUFFER_LEVEL_INCREMENT = 0.0001f; // increment step for ramp-up
 constexpr double MAX_BUFFER_TIME = 0.1; // max time of a buffer in seconds;
 constexpr double MAX_LATE_START_MS = 500.0; // late start of audio left to the player's clock
+// Hades: the sounds of the menu of a disc (IAE::MakeContentSound()): the time one waits for the
+// stream it would be mixed with before it goes out by itself, the time after which it no longer
+// goes with what was pressed and is left out, and the longest one taken
+constexpr std::chrono::milliseconds CONTENT_SOUND_ALONE{80};
+constexpr std::chrono::milliseconds CONTENT_SOUND_LATE{500};
+constexpr unsigned int CONTENT_SOUND_MAX_S = 30;
 
 // Hades: the longest a passthrough stream waits for the sink to give back a pause of the silence
 // pool in the middle of a correction (SyncStream()): about the length of the pool
@@ -1410,7 +1416,9 @@ void CActiveAE::StateMachine(int signal, Protocol *port, Message *msg)
         case CActiveAEDataProtocol::PLAYSOUND:
           CActiveAESound *sound;
           sound = SoundFromMessage(*msg);
-          if (sound)
+          if (sound && sound->IsContent())
+            PlayContentSound(sound);
+          else if (sound)
           {
             if (m_settings.guisoundmode == AE_SOUND_OFF ||
                (m_settings.guisoundmode == AE_SOUND_IDLE && !m_streams.empty()))
@@ -2248,6 +2256,12 @@ void CActiveAE::Configure(AEAudioFormat *desiredFmt)
       {
         (*it)->SetConverted(false);
       }
+    }
+    // Hades: ... and those of what plays, which are also mixed while a stream runs
+    for (CActiveAESound* sound : m_sounds)
+    {
+      if (sound->IsContent())
+        sound->SetConverted(false);
     }
     m_sounds_playing.clear();
   }
@@ -4161,7 +4175,7 @@ bool CActiveAE::RunStages()
     if (m_mode != MODE_RAW)
     {
       CSampleBuffer *out = NULL;
-      if (!m_sounds_playing.empty() && m_streams.empty())
+      if (SoundsGoOutAlone())
       {
         if (m_silenceBuffers && !m_silenceBuffers->m_freeSamples.empty())
         {
@@ -5367,6 +5381,71 @@ CActiveAE::SyncResult CActiveAE::SyncStream(CActiveAEStream* stream)
   return sync;
 }
 
+void CActiveAE::PlayContentSound(CActiveAESound* sound)
+{
+  // (Never: no sound but that of the video itself)
+  if (m_settings.guisoundmode == AE_SOUND_OFF)
+    return;
+
+  // Passthrough goes out as the disc has it: there is no sound here to mix another one into.
+  // Decoding it for a click of a menu would open the output again, twice, with the silence that
+  // receivers make at each change. A player does the same with its mixing of the sounds of the disc
+  // turned off, which is how it gives the bitstream as it is.
+  if (m_mode == MODE_RAW)
+  {
+    if (!m_contentSoundRawTold)
+    {
+      m_contentSoundRawTold = true;
+      CLog::Log(LOGINFO, "ActiveAE - the sounds of the menu of the disc are not played: its audio "
+                         "goes out in passthrough, which nothing can be mixed into");
+    }
+    return;
+  }
+
+  // One at a time, the last: the one before goes in some milliseconds, not in a step
+  const int fade = static_cast<int>(m_internalFormat.m_sampleRate / 200);
+  std::erase_if(m_sounds_playing, [](const SoundState& state)
+                { return state.sound->IsContent() && state.samples_played == 0; });
+  for (SoundState& state : m_sounds_playing)
+  {
+    if (state.sound->IsContent() && !state.fading)
+      state.fading = fade;
+  }
+  m_sounds_playing.push_back({sound, 0});
+  m_extTimeout = 0ms;
+  m_state = AE_TOP_CONFIGURED_PLAY;
+}
+
+bool CActiveAE::SoundsGoOutAlone()
+{
+  if (m_sounds_playing.empty())
+    return false;
+  if (m_streams.empty())
+    return true;
+
+  // Hades: a sound of the menu of a disc does not wait for a stream that has nothing to give: the
+  // audio of a menu that ended while its picture stays, or a pause. Once it began without the
+  // stream, it goes on without it.
+  if (std::any_of(m_streams.begin(), m_streams.end(),
+                  [](const CActiveAEStream* stream)
+                  {
+                    return !stream->m_paused && stream->m_processingBuffers &&
+                           !stream->m_processingBuffers->m_outputSamples.empty();
+                  }))
+    return false;
+
+  bool alone = false;
+  for (SoundState& state : m_sounds_playing)
+  {
+    if (!state.sound->IsContent())
+      continue;
+    if (!state.alone && state.sound->SinceAsked() >= CONTENT_SOUND_ALONE)
+      state.alone = true;
+    alone = alone || state.alone;
+  }
+  return alone;
+}
+
 void CActiveAE::MixSounds(CSoundPacket &dstSample)
 {
   if (m_sounds_playing.empty())
@@ -5380,6 +5459,13 @@ void CActiveAE::MixSounds(CSoundPacket &dstSample)
   std::list<SoundState>::iterator it;
   for (it = m_sounds_playing.begin(); it != m_sounds_playing.end(); )
   {
+    // Hades: (kept waiting, by an output that was opening for example)
+    if (it->sound->IsContent() && it->samples_played == 0 &&
+        it->sound->SinceAsked() > CONTENT_SOUND_LATE)
+    {
+      it = m_sounds_playing.erase(it);
+      continue;
+    }
     if (!it->sound->IsConverted())
       ResampleSound(it->sound);
     // Hades: a sound is mixed into a packet of the format that it was converted for. Mixed into
@@ -5417,6 +5503,9 @@ void CActiveAE::MixSounds(CSoundPacket &dstSample)
     }
     int available_samples = it->sound->GetSound(false)->nb_samples - it->samples_played;
     int mix_samples = std::min(max_samples, available_samples);
+    // Hades: another sound of the disc took the place of this one (PlayContentSound())
+    if (it->fading)
+      mix_samples = std::min(mix_samples, *it->fading);
     int start = it->samples_played *
                 av_get_bytes_per_sample(it->sound->GetSound(false)->config.fmt) *
                 it->sound->GetSound(false)->config.channels /
@@ -5428,6 +5517,14 @@ void CActiveAE::MixSounds(CSoundPacket &dstSample)
       out = (float*)dstSample.data[j];
       sample_buffer = (float*)(it->sound->GetSound(false)->data[j]+start);
       int nb_floats = mix_samples * dstSample.config.channels / dstSample.planes;
+      if (it->fading)
+      {
+        const int values = dstSample.config.channels / dstSample.planes;
+        const float step = 200.0f / dstSample.config.sample_rate;
+        for (int k = 0; k < nb_floats; ++k)
+          out[k] += sample_buffer[k] * volume * std::min(1.0f, (*it->fading - k / values) * step);
+        continue;
+      }
 #if defined(HAVE_SSE) && defined(__SSE__)
       CAEUtil::SSEMulAddArray(out, sample_buffer, volume, nb_floats);
 #else
@@ -5437,9 +5534,12 @@ void CActiveAE::MixSounds(CSoundPacket &dstSample)
     }
 
     it->samples_played += mix_samples;
+    if (it->fading)
+      *it->fading -= mix_samples;
 
     // no more frames, so remove it from the list
-    if (it->samples_played >= it->sound->GetSound(false)->nb_samples)
+    if (it->samples_played >= it->sound->GetSound(false)->nb_samples ||
+        (it->fading && *it->fading <= 0))
     {
       it = m_sounds_playing.erase(it);
       continue;
@@ -7426,6 +7526,34 @@ IAE::SoundPtr CActiveAE::MakeSound(const std::string& file)
   return {sound.release(), IAESoundDeleter(*this)};
 }
 
+IAE::SoundPtr CActiveAE::MakeContentSound(std::span<const int16_t> samples,
+                                          unsigned int channels,
+                                          unsigned int sampleRate)
+{
+  if (channels < 1 || channels > 2 || sampleRate == 0 || samples.size() < channels ||
+      samples.size() / channels > CONTENT_SOUND_MAX_S * sampleRate)
+    return nullptr;
+
+  SampleConfig config{};
+  config.fmt = AV_SAMPLE_FMT_S16;
+  config.channels = static_cast<int>(channels);
+  config.sample_rate = static_cast<int>(sampleRate);
+  config.channel_layout = channels == 1 ? AV_CH_LAYOUT_MONO : AV_CH_LAYOUT_STEREO;
+  config.bits_per_sample = 16;
+
+  const int frames = static_cast<int>(samples.size() / channels);
+  auto sound = std::make_unique<CActiveAESound>("", this);
+  sound->SetContent();
+  // (StoreSound() copies them: it does not write to what it is given)
+  uint8_t* planes[1] = {reinterpret_cast<uint8_t*>(const_cast<int16_t*>(samples.data()))};
+  if (!sound->InitSound(true, config, frames) || !sound->StoreSound(true, planes, frames, 0))
+    return nullptr;
+
+  auto* registered = sound.get();
+  m_dataPort.SendOutMessage(CActiveAEDataProtocol::NEWSOUND, &registered, sizeof(registered));
+  return {sound.release(), IAESoundDeleter(*this)};
+}
+
 void CActiveAE::FreeSound(IAESound *sound)
 {
   auto* released = static_cast<CActiveAESound*>(sound);
@@ -7449,15 +7577,18 @@ void CActiveAE::StopSound(CActiveAESound *sound)
  */
 void CActiveAE::ResampleSounds()
 {
-  if ((m_settings.guisoundmode == AE_SOUND_OFF ||
-      (m_settings.guisoundmode == AE_SOUND_IDLE && !m_streams.empty())) &&
-      !m_aeGUISoundForce)
+  if (m_settings.guisoundmode == AE_SOUND_OFF && !m_aeGUISoundForce)
     return;
+
+  // Hades: while a stream runs and the sounds of the interface wait for it to end, only those of
+  // what plays (PlayContentSound())
+  const bool contentOnly =
+      m_settings.guisoundmode == AE_SOUND_IDLE && !m_streams.empty() && !m_aeGUISoundForce;
 
   std::vector<CActiveAESound*>::iterator it;
   for (it = m_sounds.begin(); it != m_sounds.end(); ++it)
   {
-    if (!(*it)->IsConverted())
+    if (!(*it)->IsConverted() && (!contentOnly || (*it)->IsContent()))
     {
       ResampleSound(*it);
       // only do one sound, then yield to main loop

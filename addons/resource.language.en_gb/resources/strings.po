@@ -32189,6 +32189,12 @@ msgctxt "#66341"
 msgid "That permission is only given with the remote control of the TV"
 msgstr ""
 
+#. Hades: help of the setting "Play GUI sounds" (34120). The names in quotes are the choices of that setting (34121 and 34123)
+#: system/settings/settings.xml
+msgctxt "#66480"
+msgid "Configure how interface sounds are handled, such as menu navigation and important notifications. The sounds that a Blu-ray disc has for its own menu are played with the disc, unless this is \"Never\" or the audio of the disc goes out in passthrough, which nothing can be mixed into."
+msgstr ""
+
 #. Hades: Notice after "Remove safely" (#13420) on a removable drive, when it could not be unmounted. The name of the drive is above.
 #: xbmc/storage/MediaManager.cpp
 msgctxt "#66630"

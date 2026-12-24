@@ -11,9 +11,11 @@
 #include "cores/AudioEngine/Utils/AEAudioFormat.h"
 
 #include <cassert>
+#include <cstdint>
 #include <list>
 #include <map>
 #include <memory>
+#include <span>
 #include <utility>
 #include <vector>
 
@@ -207,6 +209,25 @@ public:
   virtual SoundPtr MakeSound(const std::string& file) = 0;
 
   /*!
+   * \brief Hades: creates an IAESound that belongs to what plays, not to the interface: the sound
+   *        that a Blu-ray disc has for the buttons of its menu
+   *
+   * It is mixed with the sound of the disc also where the sounds of the interface are only played
+   * when nothing plays, and at its own level, under the volume of the program. It is not played
+   * where the sounds of the interface are turned off ("Never"), nor while a stream goes out in
+   * passthrough, which nothing can be mixed into: the output is neither changed nor opened again
+   * for it. The one asked for last is the one heard.
+   *
+   * \param samples 16 bit samples, interleaved, which are copied
+   * \param channels the channels in them, 1 or 2
+   * \param sampleRate their rate, in Hz
+   * \return a new IAESound, or nullptr where there is nothing to play
+   */
+  virtual SoundPtr MakeContentSound(std::span<const int16_t> samples,
+                                    unsigned int channels,
+                                    unsigned int sampleRate);
+
+  /*!
    * \brief Enumerate the supported audio output devices
    *
    * \param devices The device list to append supported devices to
@@ -361,3 +382,10 @@ public:
     m_iae->FreeSound(sound);
   }
 };
+
+inline IAE::SoundPtr IAE::MakeContentSound(std::span<const int16_t> samples,
+                                           unsigned int channels,
+                                           unsigned int sampleRate)
+{
+  return {};
+}

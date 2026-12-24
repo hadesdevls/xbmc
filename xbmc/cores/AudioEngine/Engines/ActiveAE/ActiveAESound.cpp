@@ -41,6 +41,7 @@ CActiveAESound::~CActiveAESound()
 
 void CActiveAESound::Play()
 {
+  m_asked = std::chrono::steady_clock::now();
   m_activeAE->PlaySound(this);
 
 }

@@ -11,6 +11,9 @@
 #include "cores/AudioEngine/Engines/ActiveAE/ActiveAEBuffer.h"
 #include "cores/AudioEngine/Interfaces/AESound.h"
 
+#include <atomic>
+#include <chrono>
+
 class DllAvUtil;
 
 namespace XFILE
@@ -51,6 +54,16 @@ public:
   int GetFileSize() { return m_fileSize; }
   bool IsSeekPossible() { return m_isSeekPossible; }
 
+  //! Hades: a sound of what plays, not of the interface (IAE::MakeContentSound())
+  void SetContent() { m_content = true; }
+  bool IsContent() const { return m_content; }
+  //! ... and how long ago it was last asked for (Play())
+  std::chrono::milliseconds SinceAsked() const
+  {
+    return std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now() - m_asked.load());
+  }
+
   static int Read(void *h, uint8_t* buf, int size);
   static int64_t Seek(void *h, int64_t pos, int whence);
 
@@ -67,5 +80,8 @@ protected:
   CSoundPacket *m_dst_sound;
 
   bool m_isConverted;
+
+  bool m_content{false};
+  std::atomic<std::chrono::steady_clock::time_point> m_asked{};
 };
 }
