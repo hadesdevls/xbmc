@@ -5097,9 +5097,12 @@ CDemuxStream* CDVDDemuxFFmpeg::AddStream(int streamIdx)
       }
       stream->dvdNavId = pStream->id;
 
+      // Hades: a stream is not a duplicate of itself. One that begins later than the film has no
+      // channels nor sampling rate until its first packet, and is added again with them: it was
+      // found here, and nothing more was read of it
       auto it = std::find_if(m_streams.begin(), m_streams.end(),
-        [&stream](const std::pair<int, CDemuxStream*>& v)
-        {return (v.second->dvdNavId == stream->dvdNavId) && (v.second->type == stream->type); });
+        [&stream, streamIdx](const std::pair<int, CDemuxStream*>& v)
+        {return v.first != streamIdx && (v.second->dvdNavId == stream->dvdNavId) && (v.second->type == stream->type); });
 
       if (it != m_streams.end())
       {
