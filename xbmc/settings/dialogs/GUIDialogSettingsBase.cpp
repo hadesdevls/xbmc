@@ -1085,6 +1085,10 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // their editor (Estuary: the core id less 8000)
   if ((labelId >= 60570 && labelId <= 60589) || (labelId >= 60636 && labelId <= 60699))
     return CGUIUtils::GetHadesString(labelId, labelId - 8000);
+  // Hades (2.0): fast name lookups for add-ons (System > Internet access): label and help (Estuary:
+  // the core id less 5350)
+  if (labelId >= 63150 && labelId <= 63151)
+    return CGUIUtils::GetHadesString(labelId, labelId - 5350);
   return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(labelId);
 }
 
