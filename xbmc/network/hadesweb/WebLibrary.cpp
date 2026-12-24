@@ -437,6 +437,14 @@ struct Proposal
 std::vector<Proposal> g_proposals;
 int g_lastProposal = 0;
 
+//! What played last of the list, and its place in it
+struct Played
+{
+  int at = -1;
+  std::string name;
+};
+Played g_played;
+
 //! The videos of who is signed in are behind the code of the TV, and nobody gave it there: nothing of them is told, as
 //! the Home of Hades does it. (Which sources are locked, the library of Kodi knows; playing one asks for the code)
 bool Locked()
@@ -450,11 +458,21 @@ KODI::PLAYLIST::CPlayList& Queue()
   return CServiceBroker::GetPlaylistPlayer().GetPlaylist(KODI::PLAYLIST::Id::TYPE_VIDEO);
 }
 
-//! Where what comes next begins, in the list of what plays
+/*!
+ * \brief Where what comes next begins, in the list of what plays. The player forgets its place in the list when it stops,
+ *        and the list stays: a film that was stopped is not what comes next
+ */
 int NextAt()
 {
   const auto& player = CServiceBroker::GetPlaylistPlayer();
-  return player.GetCurrentPlaylist() == KODI::PLAYLIST::Id::TYPE_VIDEO && Player()->IsPlaying() ? player.GetCurrentItemIdx() + 1 : 0;
+  auto& queue = Queue();
+  if (player.GetCurrentPlaylist() == KODI::PLAYLIST::Id::TYPE_VIDEO && Player()->IsPlaying())
+  {
+    const int at = player.GetCurrentItemIdx();
+    g_played = {at, at >= 0 && at < queue.size() ? NameOf(*queue[at]) : ""};
+  }
+  const bool there = g_played.at >= 0 && g_played.at < queue.size() && NameOf(*queue[g_played.at]) == g_played.name;
+  return there ? g_played.at + 1 : 0;
 }
 
 void Play(const Item& item, bool anew, const CAnswer& answer)
@@ -666,6 +684,7 @@ void StopLibrary()
   g_items.clear();
   g_numbers.clear();
   g_proposals.clear();
+  g_played = {};
 }
 
 } // namespace HADESWEB::PARTS
