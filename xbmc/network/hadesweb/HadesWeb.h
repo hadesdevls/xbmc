@@ -62,6 +62,10 @@ public:
   void Remove(const HADESWEB::PhoneId& id);
   void SetLevel(const HADESWEB::PhoneId& id, HADESWEB::Level level);
   void Rename(const HADESWEB::PhoneId& id, const std::string& name);
+  //! The keys for home automation (Actions.h)
+  std::vector<HADESWEB::ActionKey> Keys() const;
+  void AddKey(const HADESWEB::ActionKey& key);
+  void RemoveKey(const std::string& id);
 
   //! What a browser writes to get here, by number and by name; empty: there is no network
   static std::string Address();
@@ -74,6 +78,7 @@ public:
   static bool MaySetUp();
 
 private:
+  HADESWEB::CPhones Saved() const;
   CHadesWeb() = default;
 
   // HADESWEB::IApplication, on the thread of the service
@@ -96,9 +101,11 @@ private:
   void Perform(uint64_t ticket, HADESWEB::Level level, const HADESWEB::Order& order);
   HADESWEB::Result Volume(const HADESWEB::Order& order);
   HADESWEB::Result Write(const HADESWEB::Order& order);
-  void Cover(uint64_t ticket);
   void Gather();
-  void Done(uint64_t ticket, HADESWEB::Result result, HADESWEB::Bytes&& image = {});
+  void Done(uint64_t ticket,
+            HADESWEB::Result result,
+            HADESWEB::Bytes&& given = {},
+            HADESWEB::CChannel::What what = HADESWEB::CChannel::What::PICTURE);
 
   static bool Port(bool open);
 

@@ -11,14 +11,15 @@
 #include "FileItem.h"
 #include "GUIInfoManager.h"
 #include "InputLevel.h"
+#include "Parts.h"
 #include "ServiceBroker.h"
-#include "TextureCache.h"
 #include "Windows.h"
 #include "application/Application.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
 #include "application/ApplicationPowerHandling.h"
 #include "application/ApplicationVolumeHandling.h"
+#include "dialogs/GUIDialogBoxBase.h"
 #include "dialogs/GUIDialogKaiToast.h"
 #include "dialogs/GUIDialogKeyboardGeneric.h"
 #include "dialogs/GUIDialogNumeric.h"
@@ -26,7 +27,6 @@
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIKeyboardFactory.h"
 #include "guilib/GUIWindowManager.h"
-#include "guilib/Texture.h"
 #include "guilib/guiinfo/GUIInfoLabel.h"
 #include "input/InputManager.h"
 #include "input/actions/Action.h"
@@ -34,21 +34,16 @@
 #include "input/keyboard/Key.h"
 #include "input/keymaps/ButtonTranslator.h"
 #include "interfaces/AnnouncementManager.h"
-#include "jobs/JobManager.h"
 #include "messaging/ApplicationMessenger.h"
 #include "music/tags/MusicInfoTag.h"
 #include "network/Network.h"
 #include "peripherals/Peripherals.h"
 #include "peripherals/devices/PeripheralCecAdapter.h"
-#include "pictures/Picture.h"
 #include "platform/linux/DBusMessage.h"
 #include "platform/linux/DBusUtil.h"
 #include "pvr/channels/PVRChannel.h"
-#include "resources/LocalizeStrings.h"
-#include "resources/ResourcesComponent.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
-#include "utils/JSONVariantWriter.h"
 #include "utils/PlaybackSummary.h"
 #include "utils/StringUtils.h"
 #include "utils/Variant.h"
@@ -72,6 +67,9 @@
 using namespace HADESWEB;
 using namespace KODI::MESSAGING;
 using KODI::GUILIB::GUIINFO::CGUIInfoLabel;
+using HADESWEB::PARTS::Json;
+using HADESWEB::PARTS::OnApplication;
+using HADESWEB::PARTS::Text;
 
 namespace
 {
@@ -83,41 +81,6 @@ constexpr int PORT = 8420;
 constexpr int64_t TIME_MAY_DIFFER = 700;
 //! The chapters of what plays that the phones are told: with more, the pieces of the bar would be too thin to see
 constexpr int MOST_CHAPTERS = 64;
-
-std::string Text(uint32_t id)
-{
-  return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(id);
-}
-
-std::string Json(const CVariant& value)
-{
-  std::string out;
-  CJSONVariantWriter::Write(value, out, true);
-  return out;
-}
-
-//! Later, on the application thread; never waited for
-void OnApplication(std::function<void()> what)
-{
-  const auto messenger = CServiceBroker::GetAppMessenger();
-  if (!messenger)
-    return;
-  struct Call
-  {
-    ThreadMessageCallback message;
-    std::function<void()> what;
-  };
-  auto* call = new Call{{}, std::move(what)};
-  call->message.userptr = call;
-  // (freed if Kodi stops before it is run)
-  call->message.discard = [](void* data) { delete static_cast<Call*>(data); };
-  call->message.callback = [](void* data)
-  {
-    const std::unique_ptr<Call> owned(static_cast<Call*>(data));
-    owned->what();
-  };
-  messenger->PostMsg(TMSG_CALLBACK, -1, -1, &call->message);
-}
 
 //! Where the phones are kept: not in the profile, that a shared folder could show
 std::string Folder()
@@ -220,6 +183,17 @@ CAction OfKey(const std::string& key)
   return CServiceBroker::GetInputManager().GetAction(window, CKey(code, 0u));
 }
 
+//! What is in front on the TV: a question by its own heading, that says more than the name of its window
+std::string InWords(CGUIComponent& gui)
+{
+  auto& manager = gui.GetWindowManager();
+  if (auto* dialog = dynamic_cast<CGUIDialogBoxBase*>(manager.GetWindow(manager.GetTopmostModalDialog())))
+    if (const auto* heading = dialog->GetControl(1))
+      if (const std::string text = CGUIInfoLabel::GetLabel(heading->GetDescription(), INFO::DEFAULT_CONTEXT); !text.empty())
+        return text;
+  return CGUIInfoLabel::GetLabel("$INFO[System.CurrentWindow]", INFO::DEFAULT_CONTEXT);
+}
+
 const char* KeyOf(Op op)
 {
   switch (op)
@@ -307,6 +281,8 @@ void CHadesWeb::Stop()
   // (first the port: nobody comes to a door with nobody behind it)
   Port(false);
   m_service.Stop();
+  // (and nothing of what the phones had asked for stays: no notice, no timer, nothing measured)
+  PARTS::StopLibrary();
   const std::lock_guard lock(m_mutex);
   m_meeting.stage = Meeting::Stage::CLOSED;
   ++m_meeting.serial;
@@ -444,7 +420,7 @@ void CHadesWeb::CandidateGone()
   ++m_meeting.serial;
 }
 
-std::vector<Phone> CHadesWeb::Phones() const
+CPhones CHadesWeb::Saved() const
 {
   std::string text;
   {
@@ -453,7 +429,27 @@ std::vector<Phone> CHadesWeb::Phones() const
   }
   CPhones phones;
   phones.Read(Running() ? text : ReadPhones());
-  return phones.All();
+  return phones;
+}
+
+std::vector<Phone> CHadesWeb::Phones() const
+{
+  return Saved().All();
+}
+
+std::vector<HADESWEB::ActionKey> CHadesWeb::Keys() const
+{
+  return Saved().Keys();
+}
+
+void CHadesWeb::AddKey(const HADESWEB::ActionKey& key)
+{
+  m_service.Run([key](CChannel& channel, int64_t) { channel.AddKey(key); });
+}
+
+void CHadesWeb::RemoveKey(const std::string& id)
+{
+  m_service.Run([id](CChannel& channel, int64_t) { channel.RemoveKey(id); });
 }
 
 void CHadesWeb::Remove(const PhoneId& id)
@@ -515,10 +511,10 @@ void CHadesWeb::Look()
   OnApplication([this] { Gather(); });
 }
 
-void CHadesWeb::Done(uint64_t ticket, Result result, Bytes&& image)
+void CHadesWeb::Done(uint64_t ticket, Result result, Bytes&& given, CChannel::What what)
 {
-  m_service.Run([ticket, result, image = std::move(image)](CChannel& channel, int64_t) mutable
-                { channel.Done(ticket, result, std::move(image)); });
+  m_service.Run([ticket, result, what, given = std::move(given)](CChannel& channel, int64_t) mutable
+                { channel.Done(ticket, result, std::move(given), what); });
 }
 
 // ---------------------------------------------------------------------------------------------- orders
@@ -530,14 +526,30 @@ void CHadesWeb::Perform(uint64_t ticket, Level level, const Order& order)
   if (!gui || !player || !Running())
     return Done(ticket, Result::BUSY);
   const std::vector<InFront> front = InFrontNow();
-  const Result allowed = Check(level, order.op, {front, CInputLevel::SystemAsks(), AsksForText()});
+  const Result allowed = Check(level, order.op, {front, CInputLevel::SystemAsks(), AsksForText(), CInputLevel::TvAsks()});
   if (allowed != Result::DONE)
     return Done(ticket, allowed);
+  const PARTS::CAnswer answer([this, ticket](Result result, Bytes&& given, CChannel::What what)
+                              { Done(ticket, result, std::move(given), what); });
   if (order.op == Op::COVER)
-    return Cover(ticket);
+    return player->IsPlaying() ? PARTS::GivePicture(g_application.CurrentFileItem(), false, 480, answer) : answer(Result::NOTHING);
 
   const auto power = CServiceBroker::GetAppComponents().GetComponent<CApplicationPowerHandling>();
-  power->ResetSystemIdleTimer();
+  if (!OnlyLooks(order.op))
+  {
+    power->ResetSystemIdleTimer();
+    if (!KeyOf(order.op))
+    {
+      // (what the TV asks because of it is of this phone: an action of a remote control says so by itself)
+      CInputLevel::Next(level);
+      CInputLevel::Taken();
+    }
+  }
+  // (what is asked of a part is not a key of a remote control: nothing on the TV has to be awake for it)
+  const auto in = [op = static_cast<int>(order.op)](Op first, Op last)
+  { return op >= static_cast<int>(first) && op <= static_cast<int>(last); };
+  if (in(Op::ROWS, Op::CARD_ART))
+    return PARTS::Library(order, answer);
   const char* key = KeyOf(order.op);
   if (key || order.op == Op::HOME)
   {
@@ -559,11 +571,12 @@ void CHadesWeb::Perform(uint64_t ticket, Level level, const Order& order)
   {
     case Op::HOME:
       Done(ticket, Result::DONE);
-      CInputLevel::Next(level);
-      CInputLevel::Taken();
       gui->GetWindowManager().ActivateWindow(WINDOW_HOME);
       return;
     case Op::PLAY_PAUSE:
+      // (a key for home automation asks for one of the two: it is so already)
+      if (plays && order.number && (order.number == HADESWEB::ONLY_PAUSE) == player->IsPaused())
+        return Done(ticket, Result::DONE);
       return act(plays, CAction(ACTION_PLAYER_PLAYPAUSE));
     case Op::STOP:
       return act(plays, CAction(ACTION_STOP));
@@ -590,8 +603,6 @@ void CHadesWeb::Perform(uint64_t ticket, Level level, const Order& order)
                                                       : act(true, CAction(ACTION_MUTE));
     case Op::TYPED:
     case Op::TEXT_DONE:
-      CInputLevel::Next(level);
-      CInputLevel::Taken();
       return Done(ticket, Write(order));
     default:
       return act(key != nullptr, OfKey(key ? key : ""));
@@ -646,42 +657,6 @@ Result CHadesWeb::Write(const Order& order)
   return Result::DONE;
 }
 
-namespace
-{
-std::string CoverOf(const CFileItem& item)
-{
-  for (const char* kind : {"poster", "tvshow.poster", "season.poster", "album.thumb", "thumb", "icon"})
-    if (const std::string art = item.GetArt(kind); !art.empty() && !StringUtils::StartsWith(art, "Default"))
-      return art;
-  return "";
-}
-} // namespace
-
-void CHadesWeb::Cover(uint64_t ticket)
-{
-  const std::string art = Player()->IsPlaying() ? CoverOf(g_application.CurrentFileItem()) : "";
-  if (art.empty())
-    return Done(ticket, Result::NOTHING);
-  // (read and made small away from the application thread; the file is one that the TV shows too)
-  CServiceBroker::GetJobManager()->Submit(
-      [this, ticket, art]
-      {
-        const std::string cached = CServiceBroker::GetTextureCache()->CacheImage(art);
-        const auto texture = cached.empty() ? nullptr : CTexture::LoadFromFile(cached, 480, 720, CAspectRatio::KEEP);
-        for (const uint32_t width : {480u, 320u, 200u})
-        {
-          uint32_t w = width, h = width * 3 / 2;
-          uint8_t* data = nullptr;
-          size_t size = 0;
-          const bool made = texture && CPicture::ResizeTexture("cover.jpg", texture.get(), w, h, data, size);
-          const std::unique_ptr<uint8_t[]> owned(data);
-          if (made && size <= CChannel::MOST_PACKET - 256)
-            return Done(ticket, Result::DONE, Bytes(data, data + size));
-        }
-        Done(ticket, Result::NOTHING);
-      });
-}
-
 // ---------------------------------------------------------------------------------------------- what the phones are told
 
 void CHadesWeb::Gather()
@@ -725,7 +700,7 @@ void CHadesWeb::Gather()
       title = item.GetMusicInfoTag()->GetTitle();
       more = item.GetMusicInfoTag()->GetArtistString();
     }
-    now["title"] = title.empty() ? item.GetLabel() : title;
+    now["title"] = title.empty() ? PARTS::LabelOf(item) : title;
     now["more"] = more;
     now["kind"] = player->HasGame() ? "game" : player->HasVideo() ? "video" : "music";
     // The time is told once, with when it was and how fast it goes, and again only when it is not what comes of that
@@ -750,7 +725,7 @@ void CHadesWeb::Gather()
       now["chapters"] = chapters;
       now["chapter"] = player->GetChapter();
     }
-    if (const std::string cover = CoverOf(item); !cover.empty())
+    if (const std::string cover = PARTS::PictureName(item); !cover.empty())
       now["cover"] = StringUtils::Format("{:x}", std::hash<std::string>{}(cover));
   }
   sections.emplace_back("now", Level::GUEST, Json(now));
@@ -810,9 +785,9 @@ void CHadesWeb::Gather()
 
   // what has the focus, and what a phone needs to use it
   const std::vector<InFront> front = InFrontNow();
-  const HADESWEB::Front asks{front, CInputLevel::SystemAsks(), AsksForText()};
+  const HADESWEB::Front asks{front, CInputLevel::SystemAsks(), AsksForText(), CInputLevel::TvAsks()};
   CVariant focus(CVariant::VariantTypeObject);
-  focus["window"] = CGUIInfoLabel::GetLabel("$INFO[System.CurrentWindow]", INFO::DEFAULT_CONTEXT);
+  focus["window"] = InWords(*gui);
   focus["text"] = CGUIInfoLabel::GetLabel("$INFO[System.CurrentControl]", INFO::DEFAULT_CONTEXT);
   const int active = gui->GetWindowManager().GetActiveWindow() & WINDOW_ID_MASK;
   focus["full"] = gui->GetWindowManager().GetTopmostModalDialog() == WINDOW_INVALID && !player->IsInMenu() &&
@@ -854,6 +829,11 @@ void CHadesWeb::Gather()
   CVariant tv(CVariant::VariantTypeObject);
   tv["name"] = settings->GetSettings()->GetString(CSettings::SETTING_SERVICES_DEVICENAME);
   sections.emplace_back("tv", Level::GUEST, Json(tv));
+
+  // ... and what each part has to say
+  const PARTS::Tell tell = [&sections](const char* name, Level least, const CVariant& what)
+  { sections.emplace_back(name, least, Json(what)); };
+  PARTS::TellLibrary(tell);
 
   m_service.Looked(
       [sections = std::move(sections)](CChannel& channel, int64_t)

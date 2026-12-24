@@ -32042,7 +32042,7 @@ msgstr ""
 #. Hades: the permission Guest explained
 #: xbmc/dialogs/GUIDialogHadesPhone.cpp
 msgctxt "#66316"
-msgid "Only for today. Sees what is playing, pauses it and changes the volume."
+msgid "Only for today. Sees what is playing, pauses it, changes the volume and proposes a film."
 msgstr ""
 
 #. Hades: the permission Remote control explained
@@ -32181,6 +32181,18 @@ msgstr ""
 #: xbmc/dialogs/GUIDialogHadesPhone.cpp
 msgctxt "#66341"
 msgid "That permission is only given with the remote control of the TV"
+msgstr ""
+
+#. Hades: the title of a row of films and episodes that were left half way
+#: xbmc/network/hadesweb/WebLibrary.cpp
+msgctxt "#66348"
+msgid "Continue watching"
+msgstr ""
+
+#. Hades: a notice, over the title of a film: {0:s} is the name of a phone
+#: xbmc/network/hadesweb/WebLibrary.cpp
+msgctxt "#66349"
+msgid "{0:s} proposes"
 msgstr ""
 
 #. Hades: in the player information: why this profile of the picture is in use

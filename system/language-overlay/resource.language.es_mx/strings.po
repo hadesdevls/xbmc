@@ -1656,8 +1656,8 @@ msgid "Administer"
 msgstr "Administrar"
 
 msgctxt "#66316"
-msgid "Only for today. Sees what is playing, pauses it and changes the volume."
-msgstr "Solo por hoy. Ve lo que suena, lo pausa y cambia el volumen."
+msgid "Only for today. Sees what is playing, pauses it, changes the volume and proposes a film."
+msgstr "Solo por hoy. Ve lo que se reproduce, lo pausa, cambia el volumen y propone una película."
 
 msgctxt "#66317"
 msgid "Uses the whole TV: moves around it, plays, searches and writes. It does not get into the settings or set up add-ons."
@@ -1750,6 +1750,14 @@ msgstr "Este teléfono no puede instalar ni configurar complementos"
 msgctxt "#66341"
 msgid "That permission is only given with the remote control of the TV"
 msgstr "Ese permiso solo se da con el control remoto de la tele"
+
+msgctxt "#66348"
+msgid "Continue watching"
+msgstr "Seguir viendo"
+
+msgctxt "#66349"
+msgid "{0:s} proposes"
+msgstr "Lo propone {0:s}"
 
 msgctxt "#66350"
 msgid "Being tried from Hades in your browser"

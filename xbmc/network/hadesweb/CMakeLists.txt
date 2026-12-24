@@ -1,8 +1,10 @@
 set(SOURCES Channel.cpp
             HadesWeb.cpp
             Noise.cpp
+            Parts.cpp
             Phones.cpp
-            Service.cpp)
+            Service.cpp
+            WebLibrary.cpp)
 
 set(HEADERS Actions.h
             Channel.h
@@ -10,6 +12,7 @@ set(HEADERS Actions.h
             InputLevel.h
             Noise.h
             Orders.h
+            Parts.h
             Phones.h
             Service.h
             Windows.h)

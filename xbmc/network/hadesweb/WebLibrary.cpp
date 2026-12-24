@@ -1,0 +1,656 @@
+/*
+ *  Copyright (C) 2026 Hades
+ *  This file is part of LibreELEC Hades. It is not in Kodi as Team Kodi publishes it.
+ *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
+ */
+
+#include "FileItem.h"
+#include "FileItemList.h"
+#include "GUIPassword.h"
+#include "Parts.h"
+#include "PlayListPlayer.h"
+#include "ServiceBroker.h"
+#include "TextureCache.h"
+#include "application/Application.h"
+#include "application/ApplicationComponents.h"
+#include "application/ApplicationPlayer.h"
+#include "application/ApplicationPowerHandling.h"
+#include "dialogs/GUIDialogKaiToast.h"
+#include "favourites/FavouritesService.h"
+#include "favourites/FavouritesURL.h"
+#include "filesystem/Directory.h"
+#include "guilib/GUIBaseContainer.h"
+#include "guilib/GUIComponent.h"
+#include "guilib/GUIControlGroup.h"
+#include "guilib/GUITextLayout.h"
+#include "guilib/GUIWindowManager.h"
+#include "guilib/guiinfo/GUIInfoLabels.h"
+#include "guilib/Texture.h"
+#include "input/actions/Action.h"
+#include "input/actions/ActionIDs.h"
+#include "jobs/JobManager.h"
+#include "messaging/ApplicationMessenger.h"
+#include "pictures/Picture.h"
+#include "playlists/PlayList.h"
+#include "resources/LocalizeStrings.h"
+#include "utils/JSONVariantWriter.h"
+#include "utils/StringUtils.h"
+#include "utils/URIUtils.h"
+#include "utils/Variant.h"
+#include "video/VideoFileItemClassify.h"
+#include "video/VideoInfoTag.h"
+#include "video/VideoThumbLoader.h"
+#include "video/guilib/VideoGUIUtils.h"
+#include "windows/HomeSources.h"
+
+#include <algorithm>
+#include <map>
+#include <memory>
+#include <set>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+/*!
+ * What there is to watch, for a phone. No add-on is run because a phone looks: what is told is the library of Kodi, the
+ * favourites, and what the rows of Home already had on the TV, of add-ons too. Everything has a number that is given
+ * here, and only what was told has one: a phone never says a path.
+ */
+namespace HADESWEB::PARTS
+{
+namespace
+{
+constexpr int MOST_ROWS = 24;
+constexpr int MOST_IN_A_ROW = 40;
+constexpr size_t MOST_KNOWN = 6000;
+constexpr size_t MOST_PROPOSALS = 10;
+constexpr size_t MOST_OF_A_PHONE = 3;
+
+std::shared_ptr<CApplicationPlayer> Player()
+{
+  return CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+}
+
+// ---- the numbers
+
+using Item = std::shared_ptr<CFileItem>;
+std::unordered_map<std::string, int> g_numbers;
+std::map<int, Item> g_items;
+int g_last = 0;
+
+//! The same film is the same in every list: those of the library give it other paths
+std::string NameOf(const CFileItem& item)
+{
+  const auto* tag = item.HasVideoInfoTag() ? item.GetVideoInfoTag() : nullptr;
+  return tag && tag->m_iDbId > 0 && !tag->m_type.empty() ? StringUtils::Format("{}/{}", tag->m_type, tag->m_iDbId) : item.GetPath();
+}
+
+int Number(const Item& item)
+{
+  const std::string name = NameOf(*item);
+  if (const auto it = g_numbers.find(name); it != g_numbers.end())
+  {
+    g_items[it->second] = item;
+    return it->second;
+  }
+  // (the oldest are forgotten: whoever still has one is told that it is not there, and asks again)
+  while (g_items.size() >= MOST_KNOWN)
+  {
+    g_numbers.erase(NameOf(*g_items.begin()->second));
+    g_items.erase(g_items.begin());
+  }
+  g_items[++g_last] = item;
+  g_numbers[name] = g_last;
+  return g_last;
+}
+
+Item Of(int number)
+{
+  const auto it = g_items.find(number);
+  return it == g_items.end() ? nullptr : it->second;
+}
+
+// ---- what is said of one
+
+std::string Art(const CFileItem& item, bool wide)
+{
+  static const std::vector<std::string> TALL{"poster", "tvshow.poster", "season.poster", "album.thumb", "thumb", "icon"};
+  static const std::vector<std::string> WIDE{"landscape", "tvshow.landscape", "fanart", "tvshow.fanart", "thumb", "poster", "icon"};
+  // (that of an episode is of itself; the others would be the same for all those of its series)
+  static const std::vector<std::string> EPISODE{"thumb", "tvshow.landscape", "tvshow.fanart", "tvshow.poster", "icon"};
+  const bool episode = item.HasVideoInfoTag() && item.GetVideoInfoTag()->m_type == MediaTypeEpisode;
+  for (const auto& kind : !wide ? TALL : episode ? EPISODE : WIDE)
+    if (const std::string art = item.GetArt(kind); !art.empty() && !StringUtils::StartsWith(art, "Default"))
+      return art;
+  return "";
+}
+
+std::string Title(const CFileItem& item)
+{
+  if (const CVideoInfoTag* tag = item.HasVideoInfoTag() ? item.GetVideoInfoTag() : nullptr; tag && !tag->m_strTitle.empty())
+    return tag->m_strTitle;
+  return LabelOf(item);
+}
+
+//! What the library or an add-on tells of it, without the marks of the skins, and no longer than a phone reads
+std::string Story(std::string text)
+{
+  constexpr size_t MOST = 1500;
+  CGUITextLayout::Filter(text);
+  std::ranges::replace_if(text, [](unsigned char c) { return c < 0x20 || c == 0x7f; }, ' ');
+  if (text.size() > MOST)
+  {
+    text.resize(std::min(text.rfind(' ', MOST), MOST));
+    while (!text.empty() && (static_cast<unsigned char>(text.back()) & 0xC0) == 0x80)
+      text.pop_back(); // not in the middle of a letter
+    text += "\xE2\x80\xA6";
+  }
+  StringUtils::Trim(text);
+  return text;
+}
+
+CVariant Brief(const Item& item)
+{
+  CVariant out(CVariant::VariantTypeObject);
+  out["id"] = Number(item);
+  out["t"] = Title(*item);
+  if (item->IsFolder())
+    out["dir"] = true;
+  if (!PictureName(*item).empty())
+    out["art"] = true;
+  if (item->HasVideoInfoTag())
+  {
+    const CVideoInfoTag& tag = *item->GetVideoInfoTag();
+    if (!tag.m_strShowTitle.empty())
+    {
+      out["show"] = tag.m_strShowTitle;
+      if (tag.m_iSeason >= 0 && tag.m_iEpisode >= 0)
+        out["ep"] = StringUtils::Format("{}x{:02}", tag.m_iSeason, tag.m_iEpisode);
+    }
+    if (tag.HasYear())
+      out["y"] = tag.GetYear();
+    if (const auto resume = tag.GetResumePoint(); resume.IsPartWay() && resume.totalTimeInSeconds > 0)
+    {
+      out["at"] = static_cast<int>(resume.timeInSeconds);
+      out["of"] = static_cast<int>(resume.totalTimeInSeconds);
+    }
+    else if (tag.GetPlayCount() > 0)
+      out["seen"] = true;
+  }
+  return out;
+}
+
+CVariant Card(const Item& item)
+{
+  CVariant out = Brief(item);
+  if (item->HasVideoInfoTag())
+  {
+    const CVideoInfoTag& tag = *item->GetVideoInfoTag();
+    out["plot"] = Story(tag.m_strPlot.empty() ? tag.m_strPlotOutline : tag.m_strPlot);
+    out["min"] = static_cast<int>(tag.GetDuration() / 60);
+    CVariant genres(CVariant::VariantTypeArray);
+    for (size_t i = 0; i < std::min<size_t>(tag.m_genre.size(), 3); ++i)
+      genres.push_back(tag.m_genre[i]);
+    out["genres"] = std::move(genres);
+    if (const float rating = tag.GetRating().rating; rating > 0)
+      out["rating"] = static_cast<double>(rating);
+  }
+  return out;
+}
+
+// ---- the rows
+
+struct Row
+{
+  std::string name;
+  std::vector<Item> items;
+};
+//! Those of Home, as the TV had them last: a row that is not on the screen may be empty by now
+std::vector<Row> g_home;
+std::string g_homeProfile;
+
+void FromHome(const CGUIControlGroup& group, std::string& label, std::vector<Row>& rows)
+{
+  const std::string outer = label;
+  for (CGUIControl* child : group.Children())
+  {
+    if (child->GetControlType() == CGUIControl::GUICONTROL_LABEL)
+    {
+      if (const std::string text = child->GetDescription(); !text.empty())
+        label = text;
+    }
+    else if (const auto* inside = dynamic_cast<CGUIControlGroup*>(child))
+      FromHome(*inside, label, rows);
+    else if (const auto* list = dynamic_cast<CGUIBaseContainer*>(child); list && static_cast<int>(rows.size()) < MOST_ROWS)
+    {
+      Row row{KODI::HOME::PlainText(label), {}};
+      for (int i = 0; i < MOST_IN_A_ROW; ++i)
+      {
+        const auto item = std::dynamic_pointer_cast<CFileItem>(list->GetListItem(i, INFOFLAG_LISTITEM_ABSOLUTE));
+        if (!item)
+          break;
+        // (what is in the library is told from there; and of the others, only what can be watched or opened)
+        if (item->HasVideoInfoTag() && item->GetVideoInfoTag()->m_iDbId > 0)
+          break;
+        if (item->GetPath().empty() || item->IsParentFolder() || !URIUtils::IsPlugin(item->GetPath()) || Art(*item, false).empty())
+          continue;
+        row.items.push_back(item);
+      }
+      if (row.items.size() > 1 && !row.name.empty())
+        rows.push_back(std::move(row));
+    }
+  }
+  label = outer;
+}
+
+void LookAtHome()
+{
+  auto& manager = CServiceBroker::GetGUI()->GetWindowManager();
+  const std::string profile = std::to_string(KODI::HOME::ActiveProfile());
+  if (profile != g_homeProfile)
+  {
+    // (another person: nothing of what the one before had is told)
+    g_home.clear();
+    g_items.clear();
+    g_numbers.clear();
+    g_homeProfile = profile;
+  }
+  auto* home = manager.GetWindow(WINDOW_HOME);
+  if (manager.GetActiveWindow() != WINDOW_HOME || !home)
+    return;
+  std::vector<Row> rows;
+  std::string label;
+  FromHome(*home, label, rows);
+  for (Row& row : rows)
+  {
+    const auto it = std::ranges::find(g_home, row.name, &Row::name);
+    if (it != g_home.end())
+      it->items = std::move(row.items);
+    else if (static_cast<int>(g_home.size()) < MOST_ROWS)
+      g_home.push_back(std::move(row));
+  }
+}
+
+//! Of the library of Kodi, by the rules that its own lists use
+std::string Rules(const char* type, const char* field, const char* is, const std::string& value)
+{
+  CVariant rules(CVariant::VariantTypeObject), rule(CVariant::VariantTypeObject), values(CVariant::VariantTypeArray), all(CVariant::VariantTypeArray);
+  rule["field"] = field;
+  rule["operator"] = is;
+  if (!value.empty())
+    values.push_back(value);
+  rule["value"] = std::move(values);
+  all.push_back(std::move(rule));
+  rules["type"] = type;
+  rules["rules"]["and"] = std::move(all);
+  CVariant order(CVariant::VariantTypeObject);
+  order["method"] = "lastplayed";
+  order["direction"] = "descending";
+  if (std::string_view(field) == "inprogress")
+    rules["order"] = std::move(order);
+  return Json(rules);
+}
+
+std::string Listed(const char* path, const std::string& rules)
+{
+  CURL url(path);
+  url.SetOption("xsp", rules);
+  return url.Get();
+}
+
+std::vector<Item> List(const std::string& path)
+{
+  CFileItemList items;
+  std::vector<Item> out;
+  if (XFILE::CDirectory::GetDirectory(path, items, "", XFILE::DIR_FLAG_DEFAULTS))
+    for (int i = 0; i < items.Size() && static_cast<int>(out.size()) < MOST_IN_A_ROW; ++i)
+      if (!items[i]->IsParentFolder())
+        out.push_back(items[i]);
+  return out;
+}
+
+constexpr const char* MOVIES = "videodb://movies/titles/";
+constexpr const char* EPISODES = "videodb://tvshows/titles/-1/-1/";
+constexpr const char* SHOWS = "videodb://tvshows/titles/";
+
+//! A favourite that watches or opens something of video or music; the others do what a phone may not (a window of the
+//! settings, a program)
+bool MayUse(const CFavouritesURL& favourite)
+{
+  switch (favourite.GetAction())
+  {
+    case CFavouritesURL::Action::PLAY_MEDIA:
+      return true;
+    case CFavouritesURL::Action::ACTIVATE_WINDOW:
+    {
+      const int window = favourite.GetWindowID() & WINDOW_ID_MASK;
+      const std::string& target = favourite.GetTarget();
+      return (window == WINDOW_VIDEO_NAV || window == WINDOW_MUSIC_NAV) &&
+             !StringUtils::StartsWithNoCase(target, "addons:") && !StringUtils::StartsWithNoCase(target, "file") &&
+             !StringUtils::StartsWithNoCase(target, "special:") && !StringUtils::StartsWith(target, "/");
+    }
+    default:
+      return false;
+  }
+}
+
+std::vector<Item> Favourites()
+{
+  CFileItemList items;
+  CServiceBroker::GetFavouritesService().GetAll(items);
+  std::vector<Item> out;
+  for (int i = 0; i < items.Size() && static_cast<int>(out.size()) < MOST_IN_A_ROW; ++i)
+    if (MayUse(CFavouritesURL(items[i]->GetPath())))
+      out.push_back(items[i]);
+  return out;
+}
+
+void Rows(const CAnswer& answer)
+{
+  CServiceBroker::GetJobManager()->Submit(
+      [answer]
+      {
+        auto rows = std::make_shared<std::vector<Row>>();
+        Row going{Text(66348), List(Listed(MOVIES, Rules("movies", "inprogress", "true", "")))};
+        const auto episodes = List(Listed(EPISODES, Rules("episodes", "inprogress", "true", "")));
+        going.items.insert(going.items.end(), episodes.begin(), episodes.end());
+        std::ranges::stable_sort(going.items, [](const Item& a, const Item& b)
+                                 { return a->GetVideoInfoTag()->m_lastPlayed > b->GetVideoInfoTag()->m_lastPlayed; });
+        rows->push_back(std::move(going));
+        rows->push_back({Text(20386), List("videodb://recentlyaddedmovies/")});
+        rows->push_back({Text(20387), List("videodb://recentlyaddedepisodes/")});
+        OnApplication(
+            [rows, answer]
+            {
+              LookAtHome();
+              rows->insert(rows->begin() + 1, g_home.begin(), g_home.end());
+              rows->insert(rows->begin() + 1, {Text(1036), Favourites()});
+              CVariant out(CVariant::VariantTypeArray);
+              for (const Row& row : *rows)
+              {
+                if (row.items.empty())
+                  continue;
+                CVariant one(CVariant::VariantTypeObject), items(CVariant::VariantTypeArray);
+                for (const Item& item : row.items)
+                  items.push_back(Brief(item));
+                one["n"] = row.name;
+                one["items"] = std::move(items);
+                out.push_back(std::move(one));
+              }
+              answer(out);
+            });
+      },
+      CJob::PRIORITY_NORMAL);
+}
+
+void Look(const std::string& words, const CAnswer& answer)
+{
+  if (words.size() < 2)
+    return answer(CVariant(CVariant::VariantTypeArray));
+  CServiceBroker::GetJobManager()->Submit(
+      [answer, words]
+      {
+        auto found = std::make_shared<std::vector<Item>>();
+        std::set<std::string> have;
+        const auto add = [&](const std::string& path)
+        {
+          for (const Item& item : List(path))
+            if (have.insert(NameOf(*item)).second)
+              found->push_back(item);
+        };
+        add(Listed(MOVIES, Rules("movies", "title", "contains", words)));
+        add(Listed(SHOWS, Rules("tvshows", "title", "contains", words)));
+        add(Listed(EPISODES, Rules("episodes", "title", "contains", words)));
+        add(Listed(MOVIES, Rules("movies", "plot", "contains", words)));
+        OnApplication(
+            [found, answer, words]
+            {
+              LookAtHome();
+              for (const Row& row : g_home)
+                for (const Item& item : row.items)
+                  if (StringUtils::Contains(Title(*item), words))
+                    found->push_back(item);
+              CVariant out(CVariant::VariantTypeArray);
+              std::set<int> told;
+              for (const Item& item : *found)
+                if (CVariant one = Brief(item); told.insert(static_cast<int>(one["id"].asInteger())).second && told.size() <= 80)
+                  out.push_back(std::move(one));
+              answer(out);
+            });
+      },
+      CJob::PRIORITY_NORMAL);
+}
+
+// ---- watching it, now or next
+
+struct Proposal
+{
+  int number;
+  Item item;
+  PhoneId from;
+  std::string by;
+};
+std::vector<Proposal> g_proposals;
+int g_lastProposal = 0;
+
+KODI::PLAYLIST::CPlayList& Queue()
+{
+  return CServiceBroker::GetPlaylistPlayer().GetPlaylist(KODI::PLAYLIST::Id::TYPE_VIDEO);
+}
+
+//! Where what comes next begins, in the list of what plays
+int NextAt()
+{
+  const auto& player = CServiceBroker::GetPlaylistPlayer();
+  return player.GetCurrentPlaylist() == KODI::PLAYLIST::Id::TYPE_VIDEO && Player()->IsPlaying() ? player.GetCurrentItemIdx() + 1 : 0;
+}
+
+void Play(const Item& item, bool anew, const CAnswer& answer)
+{
+  const auto power = CServiceBroker::GetAppComponents().GetComponent<CApplicationPowerHandling>();
+  power->ResetSystemIdleTimer();
+  power->ResetScreenSaver();
+  power->WakeUpScreenSaverAndDPMS();
+  answer(Result::DONE);
+  if (item->IsFavourite())
+  {
+    const CFavouritesURL favourite(item->GetPath());
+    if (MayUse(favourite))
+      CServiceBroker::GetAppMessenger()->PostMsg(TMSG_EXECUTE_BUILT_IN, -1, -1, nullptr, favourite.GetExecString());
+    return;
+  }
+  if (item->IsFolder())
+    // (where the TV shows folders: whoever has the phone goes on from there with the arrows)
+    return CServiceBroker::GetGUI()->GetWindowManager().ActivateWindow(WINDOW_VIDEO_NAV, {item->GetPath(), "return"});
+  auto list = std::make_unique<CFileItemList>();
+  const Item one = std::make_shared<CFileItem>(*item);
+  one->SetStartOffset(anew ? 0 : STARTOFFSET_RESUME);
+  list->Add(one);
+  CServiceBroker::GetAppMessenger()->PostMsg(TMSG_MEDIA_PLAY, -1, -1, static_cast<void*>(list.release()));
+}
+
+Result Next(const Item& item)
+{
+  if (item->IsFolder() || item->IsFavourite())
+    return Result::NOT_THAT;
+  if (!Player()->IsPlaying())
+    return Result::NOTHING;
+  auto& queue = Queue();
+  for (int i = NextAt(); i < queue.size(); ++i)
+    if (NameOf(*queue[i]) == NameOf(*item))
+      return Result::DONE;
+  KODI::VIDEO::UTILS::QueueItem(std::make_shared<CFileItem>(*item), KODI::VIDEO::UTILS::QueuePosition::POSITION_END);
+  return Result::DONE;
+}
+
+Result Propose(const Order& order, const Item& item)
+{
+  if (item->IsFolder() || item->IsFavourite())
+    return Result::NOT_THAT;
+  if (std::ranges::any_of(g_proposals, [&](const Proposal& p) { return NameOf(*p.item) == NameOf(*item); }))
+    return Result::DONE;
+  if (g_proposals.size() >= MOST_PROPOSALS ||
+      std::ranges::count(g_proposals, order.from, &Proposal::from) >= static_cast<std::ptrdiff_t>(MOST_OF_A_PHONE))
+    return Result::BUSY;
+  g_proposals.push_back({++g_lastProposal, item, order.from, order.by});
+  CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Info, StringUtils::Format(Text(66349), order.by), Title(*item));
+  return Result::DONE;
+}
+
+int AtQueue(int number)
+{
+  const Item item = Of(number);
+  auto& queue = Queue();
+  for (int i = NextAt(); item && i < queue.size(); ++i)
+    if (NameOf(*queue[i]) == NameOf(*item))
+      return i;
+  return -1;
+}
+} // namespace
+
+std::string LabelOf(const CFileItem& item)
+{
+  std::string label = KODI::HOME::PlainText(item.GetLabel());
+  if (const std::string end = URIUtils::GetExtension(item.GetPath());
+      !item.IsFolder() && !end.empty() && label.size() > end.size() && StringUtils::EndsWithNoCase(label, end))
+    label.resize(label.size() - end.size());
+  return label;
+}
+
+std::string PictureName(const CFileItem& item)
+{
+  const std::string art = Art(item, false);
+  return art.empty() && item.HasVideoInfoTag() && item.GetVideoInfoTag()->m_iDbId > 0 ? NameOf(item) : art;
+}
+
+void GivePicture(const CFileItem& item, bool wide, uint32_t most, const CAnswer& answer)
+{
+  if (PictureName(item).empty())
+    return answer(Result::NOTHING);
+  CServiceBroker::GetJobManager()->Submit(
+      [one = std::make_shared<CFileItem>(item), wide, most, answer]
+      {
+        // (a list of the library comes without its pictures: whoever draws one looks for them)
+        if (Art(*one, wide).empty() && one->HasVideoInfoTag() && one->GetVideoInfoTag()->m_iDbId > 0)
+          CVideoThumbLoader().FillLibraryArt(*one);
+        const std::string art = Art(*one, wide);
+        const std::string cached = art.empty() ? "" : CServiceBroker::GetTextureCache()->CacheImage(art);
+        const auto texture = cached.empty() ? nullptr : CTexture::LoadFromFile(cached, most, most * 3 / 2, CAspectRatio::KEEP);
+        for (const uint32_t width : {most, most * 2 / 3, most * 2 / 5})
+        {
+          uint32_t w = width, h = width * 3 / 2;
+          uint8_t* data = nullptr;
+          size_t size = 0;
+          const bool made = texture && CPicture::ResizeTexture("cover.jpg", texture.get(), w, h, data, size);
+          const std::unique_ptr<uint8_t[]> owned(data);
+          if (made && size <= CChannel::MOST_PACKET - 256)
+            return answer.Picture(Bytes(data, data + size));
+        }
+        answer(Result::NOTHING);
+      },
+      CJob::PRIORITY_NORMAL);
+}
+
+void Library(const Order& order, const CAnswer& answer)
+{
+  switch (order.op)
+  {
+    case Op::ROWS:
+      return Rows(answer);
+    case Op::FIND:
+      return Look(order.text, answer);
+    case Op::FIND_THERE:
+    {
+      // (in the add-ons that the profile chose for the search of Hades, on the TV)
+      const int profile = KODI::HOME::ActiveProfile();
+      const auto config = profile < 0 ? std::nullopt : KODI::HOME::ReadConfig(profile);
+      auto sources = config ? KODI::HOME::SearchSources(*config) : std::vector<KODI::HOME::Source>();
+      answer(sources.empty() || order.text.empty() ? Result::NOTHING : Result::DONE);
+      if (!sources.empty() && !order.text.empty())
+        KODI::HOME::Search(profile, std::move(sources), order.text);
+      return;
+    }
+    case Op::PROPOSAL:
+    {
+      const auto it = std::ranges::find(g_proposals, std::abs(order.number), &Proposal::number);
+      if (it == g_proposals.end())
+        return answer(Result::NOTHING);
+      const Item item = it->item;
+      const Result result = order.number > 0 ? Next(item) : Result::DONE;
+      if (result == Result::DONE)
+        g_proposals.erase(it);
+      return answer(result);
+    }
+    default:
+      break;
+  }
+  const Item item = Of(order.number);
+  if (!item)
+    return answer(Result::NOTHING);
+  switch (order.op)
+  {
+    case Op::ART:
+      return GivePicture(*item, true, 480, answer);
+    case Op::CARD:
+      return answer(Card(item));
+    case Op::CARD_ART:
+      return GivePicture(*item, true, 720, answer);
+    case Op::PLAY:
+    case Op::PLAY_ANEW:
+      return Play(item, order.op == Op::PLAY_ANEW, answer);
+    case Op::NEXT:
+      return answer(order.level < Level::REMOTE ? Propose(order, item) : Next(item));
+    case Op::QUEUE_OUT:
+    {
+      const int at = AtQueue(order.number);
+      if (at >= 0)
+        CServiceBroker::GetPlaylistPlayer().Remove(KODI::PLAYLIST::Id::TYPE_VIDEO, at);
+      return answer(at >= 0 ? Result::DONE : Result::NOTHING);
+    }
+    case Op::QUEUE_PLAY:
+    {
+      const int at = AtQueue(order.number);
+      answer(at >= 0 ? Result::DONE : Result::NOTHING);
+      if (at >= 0)
+      {
+        auto& player = CServiceBroker::GetPlaylistPlayer();
+        player.SetCurrentPlaylist(KODI::PLAYLIST::Id::TYPE_VIDEO);
+        player.PlayItemIdx(at);
+      }
+      return;
+    }
+    default:
+      return;
+  }
+}
+
+void TellLibrary(const Tell& tell)
+{
+  LookAtHome();
+  CVariant next(CVariant::VariantTypeObject), items(CVariant::VariantTypeArray), asks(CVariant::VariantTypeArray);
+  auto& queue = Queue();
+  for (int i = NextAt(); i < queue.size() && static_cast<int>(items.size()) < MOST_IN_A_ROW; ++i)
+    items.push_back(Brief(queue[i]));
+  for (const Proposal& p : g_proposals)
+  {
+    CVariant one = Brief(p.item);
+    one["n"] = p.number;
+    one["by"] = p.by;
+    asks.push_back(std::move(one));
+  }
+  next["items"] = std::move(items);
+  next["asks"] = std::move(asks);
+  tell("next", Level::GUEST, next);
+}
+
+void StopLibrary()
+{
+  g_home.clear();
+  g_items.clear();
+  g_numbers.clear();
+  g_proposals.clear();
+}
+
+} // namespace HADESWEB::PARTS
