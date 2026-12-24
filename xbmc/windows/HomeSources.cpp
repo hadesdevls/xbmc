@@ -381,7 +381,7 @@ void OpenSearch(int profile, const Pins& saved)
   auto& manager = CServiceBroker::GetGUI()->GetWindowManager();
   if (profile == ActiveProfile() && manager.GetActiveWindow() == WINDOW_HOME)
     manager.ActivateWindow(WINDOW_VIDEO_NAV,
-                           std::vector<std::string>{available.front().url, "return"});
+                           std::vector<std::string>{available.front().url, "return", "search"});
 }
 } // namespace
 

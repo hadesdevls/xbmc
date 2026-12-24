@@ -721,8 +721,14 @@ bool CGUIMediaWindow::OnMessage(CGUIMessage& message)
       {
         // ensure our directory is valid
         dir = GetStartFolder(dir);
+        // A new search asks the plug-in again, even after leaving one of its
+        // results for Home. Ordinary shortcuts still resume the last folder.
+        const bool newSearch =
+            message.GetParam1() == WINDOW_HOME && GetID() == WINDOW_VIDEO_NAV &&
+            message.GetNumStringParams() == 3 && message.GetStringParam(2) == "search" &&
+            URIUtils::IsProtocol(dir, "plugin");
         bool resetHistory = false;
-        if (!returning || !SameNavigationPath(dir, m_startDirectory))
+        if (!returning || newSearch || !SameNavigationPath(dir, m_startDirectory))
         { // we're not returning to the same path, so set our directory to the requested path
           m_vecItems->SetPath(dir);
           resetHistory = true;
