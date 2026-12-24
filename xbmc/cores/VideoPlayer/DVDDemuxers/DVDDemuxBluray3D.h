@@ -10,6 +10,7 @@
 
 #include "DVDDemux.h"
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
+#include "cores/VideoPlayer/MultiviewChoice.h"
 #include "threads/CriticalSection.h"
 
 #include <atomic>
@@ -47,6 +48,9 @@ public:
    * \return true if the base view was opened
    */
   bool Open(const std::shared_ptr<CDVDInputStream>& input);
+
+  //! \brief Hades: whether Open() has read from the input (the base view was opened, or tried).
+  bool HasReadInput() const { return m_inputRead; }
 
   bool Reset() override;
   void Abort() override;
@@ -99,6 +103,16 @@ private:
 
   //! \brief Hades: one line in the log for a play item whose second view is not read.
   void LogNoSecondView(unsigned int clip, const char* why);
+
+  //! \brief Hades: a picture of the base view goes on without its second view.
+  DemuxPacket* WentAlone(DemuxPacket* base);
+
+  /*!
+   * \brief Hades: the access unit of the second view that belongs to a picture of the base
+   *        view is at hand. It is appended or, after pictures that went on alone, dropped
+   *        until an anchor picture (KODI::MULTIVIEW::Rejoin). Frees the dependent packet.
+   */
+  DemuxPacket* Append(DemuxPacket* base, DemuxPacket* dependent);
 
   //! \brief Work out the fixed difference between the two views' timestamps.
   void CalculatePtsOffset();
@@ -190,4 +204,26 @@ private:
   //! was reported for this clip
   unsigned int m_readsLeft{0};
   bool m_loggedReads{false};
+
+  //! Hades: whether the second view is appended, or waits for an anchor picture
+  KODI::MULTIVIEW::Rejoin m_rejoin;
+
+  //! Hades: times that the clip was placed again at the base view without the two meeting in
+  //! between, and that it is left alone for that (until a seek, a flush or another clip)
+  unsigned int m_placedWithoutPair{0};
+  bool m_placingGivenUp{false};
+
+  //! Hades: whether the clip of the second view ended at its end (and not on a read that
+  //! failed), and whether its ending was reported
+  bool m_dependentEndedAtEnd{false};
+  bool m_loggedEnded{false};
+
+  //! Hades: the play item that the second view was last asked for, the eye of its base view by
+  //! its playlist, and whether it was last found to name a second view (-1: not asked yet)
+  unsigned int m_playItem{0};
+  bool m_baseViewIsRightEye{false};
+  int m_secondViewNamed{-1};
+
+  //! Hades: see HasReadInput()
+  bool m_inputRead{false};
 };
