@@ -515,6 +515,10 @@ void CApplicationPlayerCallback::RequestVideoSettings(const CFileItem& fileItem)
   {
     CLog::Log(LOGDEBUG, "Loading settings for {}", CURL::GetRedacted(fileItem.GetPath()));
 
+    // Hades: the tone mapping method Off kept for files up to 1.0, once per profile
+    // (CMediaSettings::ToneMapOfFilesOnce())
+    CMediaSettings::GetInstance().ToneMapOfFilesOnce(dbs);
+
     // Load stored settings if they exist, otherwise use default
     CVideoSettings vs;
     if (!dbs.GetVideoSettings(fileItem, vs))
