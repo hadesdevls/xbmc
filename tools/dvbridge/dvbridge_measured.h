@@ -133,6 +133,9 @@ struct dvbridge_measured_l1 {
      * or one that was not measured in time. And whether a text was left out of it. Not in the metadata. */
     float own_dark;
     bool own_burnt;
+    /* Hades (3.0): the brightest of the picture taken alone as it was measured, PQ, without the floor that own_max_pq has;
+     * under 0: it was not measured in time. Not in the metadata: for who watches how the mapping follows the film. */
+    float own_light;
 };
 
 struct dvbridge_measured;

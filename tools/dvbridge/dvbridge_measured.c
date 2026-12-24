@@ -503,6 +503,7 @@ static bool step(struct dvbridge_measured *m, unsigned i)
     m->sent.own_max_pq = alone[1];
     m->sent.own_dark = p->content ? p->dark : -1.0f;
     m->sent.own_burnt = p->burnt[1] > p->burnt[0];
+    m->sent.own_light = p->max;
     /* what the scene is known to be: so far, and the pictures measured after this one that are of it */
     struct scene known = m->scene;
     const float *before = flash ? m->last_grid : p->grid;
@@ -585,6 +586,7 @@ bool dvbridge_measured_take(struct dvbridge_measured *m, double pts, struct dvbr
         l1->own_max_pq = 0;
         l1->own_dark = -1.0f;
         l1->own_burnt = false;
+        l1->own_light = -1.0f;
     }
     l1->refresh = m->sent.measured && (cut || m->late_cut);
     if (m->sent.measured)
