@@ -29,6 +29,7 @@
 #include <cstring>
 #include <new> // for std::bad_alloc
 #include <sstream>
+#include <utility>
 
 using namespace AE;
 using namespace ActiveAE;
@@ -611,9 +612,18 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
           const bool prime = m_extPlaceWait && m_state == S_TOP_CONFIGURED_IDLE && m_needIecPack &&
                              m_requestedFormat.m_dataFormat == AE_FMT_RAW &&
                              m_requestedFormat.m_streamInfo.m_type == CAEStreamInfo::STREAM_TYPE_TRUEHD;
+          const bool wasPaused = m_extPaused; // (Hades)
           SetStreaming(signal == CSinkControlProtocol::STREAMING && *reinterpret_cast<bool*>(msg->data),
                        signal == CSinkControlProtocol::STREAMPAUSED); // (Hades)
           SetSilenceTimer();
+          // Hades: a PCM stream that waited paused goes on, and its first packet is on its way: a few
+          // ms where it has a tempo, as its filter takes some sound in before it gives any. The
+          // player starts its clock counting on what the output has by now, so no more silence goes
+          // before that packet unless it is late: past half of what the output has left, as between
+          // two packets. A stopped output has one period to go first (CountPriming(), below).
+          const bool firstPacketDue =
+              wasPaused && m_extStreaming && m_requestedFormat.m_dataFormat != AE_FMT_RAW;
+          m_firstPacketDue = firstPacketDue && m_state == S_TOP_CONFIGURED_IDLE;
           if (prime && m_extStreaming && !m_extSilenceTimer.IsTimePast())
           {
             const auto delay = OutputSamples(&m_sampleOfSilence);
@@ -628,6 +638,14 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
               m_state = S_TOP_CONFIGURED_PLAY;
               m_extTimeout = std::chrono::milliseconds(delay / 2);
             }
+            return;
+          }
+          if (firstPacketDue && !m_firstPacketDue)
+          {
+            AEDelayStatus left;
+            m_sink->GetDelay(left);
+            m_state = S_TOP_CONFIGURED_PLAY;
+            m_extTimeout = std::chrono::milliseconds(static_cast<int>(left.GetDelay() * 1000 / 2));
             return;
           }
           if (!m_extSilenceTimer.IsTimePast())
@@ -670,6 +688,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
           CSampleBuffer *samples;
           unsigned int delay;
           samples = *((CSampleBuffer**)msg->data);
+          m_firstPacketDue = false; // (Hades)
           // Hades: a PCM stream is being paused with its sound kept (HOLDPCM comes next): nothing
           // more is written, and this goes back unwritten, in its order (PcmPause.h)
           if (m_holdWanted && m_requestedFormat.m_dataFormat != AE_FMT_RAW)
@@ -821,6 +840,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
     case S_TOP_CONFIGURED_SILENCE:
       if (port == nullptr) // timeout
       {
+        unsigned int silenceDelay;
         switch (signal)
         {
         case CSinkControlProtocol::TIMEOUT:
@@ -839,7 +859,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
             m_extTimeout = *wait;
             return;
           }
-          OutputSamples(&m_sampleOfSilence);
+          silenceDelay = OutputSamples(&m_sampleOfSilence);
           if (m_extError)
           {
             CloseSink(false);
@@ -848,6 +868,10 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
           else
             m_state = S_TOP_CONFIGURED_PLAY;
           m_extTimeout = 0ms;
+          // Hades: the period of silence of a stopped output has gone, and the first packet of the
+          // stream is on its way (STREAMING)
+          if (std::exchange(m_firstPacketDue, false) && !m_extError)
+            m_extTimeout = std::chrono::milliseconds(silenceDelay / 2);
           return;
         default:
           break;
