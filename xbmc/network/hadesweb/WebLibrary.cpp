@@ -292,6 +292,8 @@ std::string Rules(const char* type, const char* field, const char* is, const std
   order["direction"] = "descending";
   if (std::string_view(field) == "inprogress")
     rules["order"] = std::move(order);
+  // (no more than List() takes: two letters can be in the name of each episode of a large library, and a guest may look)
+  rules["limit"] = MOST_IN_A_ROW;
   return Json(rules);
 }
 
