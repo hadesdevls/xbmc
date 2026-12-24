@@ -1000,6 +1000,15 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
         m_pendingDetail.l6[1] = ext->l6.max_fall;
       }
     }
+    // Hades: the light of the scene once the trims of level 3 are in it
+    dvbridge_level1 scene{};
+    if (dvbridge_level1_effective(metadata.Data(), metadata.Size(), &scene) && scene.applied &&
+        std::ranges::any_of(scene.offset, [](int offset) { return offset != 0; }))
+    {
+      m_pendingDetail.l1Trimmed[0] = scene.min;
+      m_pendingDetail.l1Trimmed[1] = scene.avg;
+      m_pendingDetail.l1Trimmed[2] = scene.max;
+    }
     m_pendingDetail.cm4 = (m_pendingInfo & CDVPlaybackInfo::CM4) != 0;
     // Hades: what every one of its blocks says, for the page of the metadata
     m_pendingDetail.levelDetail.Read(parsed);

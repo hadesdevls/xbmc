@@ -305,6 +305,9 @@ public:
     //! ... by the automatic choice of a video without trims (DVBRIDGE_CM40_AUTO_NO_TRIMS)
     bool cm40AutoNoTrims = false;
     int l1[3] = {-1, -1, -1}; //!< L1 min, avg, max as 12-bit PQ codes; -1 when absent
+    //! Hades: ... with the offsets of its level 3 block added, as PQ from 0 to 1, where they change it
+    //! (dvbridge_level1_effective()); -1 where there are none, or nobody adds them
+    float l1Trimmed[3] = {-1.0f, -1.0f, -1.0f};
     int l2Trims = 0;
     int l5[4] = {-1, -1, -1, -1}; //!< L5 left, right, top, bottom offsets
     int l6[2] = {-1, -1}; //!< L6 MaxCLL, MaxFALL in cd/m2

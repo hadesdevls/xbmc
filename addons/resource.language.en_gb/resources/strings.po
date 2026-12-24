@@ -35197,6 +35197,12 @@ msgctxt "#67236"
 msgid "95, 99 and 99.9 % of the picture below:"
 msgstr ""
 
+#. Hades (3.0): the player information, the page of Dolby Vision: the least, the average and the most light of the scene once the offsets of its level 3 metadata are added ("0.0000 / 32 / 740 nits"); L1 and L3 are the names of the levels
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+msgctxt "#67237"
+msgid "Scene with L3 applied"
+msgstr ""
+
 #. Hades (3.0): the video analyser: the red of the picture, over its waveform
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 msgctxt "#67238"

@@ -15131,6 +15131,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       {"hades.dv.passes", ""},
       // Hades: for the overview page of the player information
       {"hades.dv.l1pq", ""},
+      {"hades.dv.l1trimmed", ""},
       {"hades.dv.source", ""},
       {"hades.dv.l2targets", ""},
       {"hades.dv.blocks", ""},
@@ -15268,6 +15269,12 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     if (d.l1[0] >= 0)
       info["hades.dv.l1"] = StringUtils::Format("{:.4f} / {:.0f} / {:.0f}", PQToNits(d.l1[0]),
                                                 PQToNits(d.l1[1]), PQToNits(d.l1[2]));
+    // (Hades: ... and what the trims of level 3 make of it, where they change it)
+    if (d.l1Trimmed[0] >= 0.0f)
+      info["hades.dv.l1trimmed"] = StringUtils::Format(
+          "{:.4f} / {:.0f} / {:.0f}", dvbridge_dv_pq_nits(static_cast<double>(d.l1Trimmed[0])),
+          dvbridge_dv_pq_nits(static_cast<double>(d.l1Trimmed[1])),
+          dvbridge_dv_pq_nits(static_cast<double>(d.l1Trimmed[2])));
     info["hades.dv.l2"] = std::to_string(d.l2Trims);
     if (d.l5[0] >= 0)
       info["hades.dv.l5"] =

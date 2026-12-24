@@ -4112,6 +4112,10 @@ msgctxt "#67236"
 msgid "95, 99 and 99.9 % of the picture below:"
 msgstr "El 95, el 99 y el 99,9 % de la imagen por debajo de:"
 
+msgctxt "#67237"
+msgid "Scene with L3 applied"
+msgstr "Escena con el L3"
+
 msgctxt "#67238"
 msgid "Red"
 msgstr "Rojo"

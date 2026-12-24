@@ -9232,6 +9232,66 @@
 					<control type="group">
 						<width>530</width>
 						<height>30</height>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.l1trimmed)) + String.IsEmpty(Window(Home).Property(hades.dv.origin))</visible>
+						<control type="label">
+							<left>0</left>
+							<top>0</top>
+							<width>250</width>
+							<height>30</height>
+							<aligny>center</aligny>
+							<font>HadesPanel</font>
+							<textcolor>FFA3A8B2</textcolor>
+							<label>$LOCALIZE[67237]</label>
+							<align>left</align>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scroll estuary="false">true</scroll>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="label">
+							<left>250</left>
+							<top>0</top>
+							<width>280</width>
+							<height>30</height>
+							<align>right</align>
+							<aligny>center</aligny>
+							<font>HadesPanel</font>
+							<textcolor>FFF7F6F2</textcolor>
+							<label>$INFO[Window(Home).Property(hades.dv.l1trimmed),, nits]</label>
+							<scroll estuary="false">true</scroll>
+							<visible>!String.IsEqual(Window(Home).Property(hades.f.dv.l1trimmed),1)</visible>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="label">
+							<left>250</left>
+							<top>0</top>
+							<width>280</width>
+							<height>30</height>
+							<align>right</align>
+							<aligny>center</aligny>
+							<font>HadesPanel</font>
+							<textcolor>FFFFDEB3</textcolor>
+							<label>$INFO[Window(Home).Property(hades.dv.l1trimmed),, nits]</label>
+							<scroll estuary="false">true</scroll>
+							<visible>String.IsEqual(Window(Home).Property(hades.f.dv.l1trimmed),1)</visible>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="image">
+							<left>0</left>
+							<bottom>0</bottom>
+							<width>530</width>
+							<height>1</height>
+							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
+							<aspectratio>stretch</aspectratio>
+						</control>
+					</control>
+					<control type="group">
+						<width>530</width>
+						<height>30</height>
 						<visible>!String.IsEmpty(Window(Home).Property(hades.dv.l10))</visible>
 						<control type="label">
 							<left>0</left>
