@@ -38,6 +38,9 @@ public:
   float m_u;
   float m_v;
   bool m_pma; /*< is alpha in texture premultiplied in the values */
+  //! Hades: the size of the picture in the texture, in its own pixels (OverlayWholeScale.h)
+  int m_pixelsWidth{0};
+  int m_pixelsHeight{0};
 };
 
 class COverlayGlyphGLES : public COverlay
