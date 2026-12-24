@@ -46,6 +46,7 @@
 #include <cstdlib>
 #include <string.h>
 #include <tuple>
+#include <utility>
 
 #include <xf86drm.h>
 
@@ -472,8 +473,10 @@ bool CWinSystemGbm::SetFullScreen(bool fullScreen, RESOLUTION_INFO& res, bool bl
   // (the output is being set up: the outputs are not looked at for a while, see VideoSeen())
   VideoSeen();
 
-  // Notify other subsystems that we will change resolution
-  OnLostDevice();
+  // Notify other subsystems that we will change resolution (Hades: unless that was done for this
+  // change already, before the output left native Dolby Vision with it)
+  if (!std::exchange(m_displayLostSent, false))
+    OnLostDevice();
 
   if (!m_DRM->SetMode(res))
   {
@@ -1442,6 +1445,15 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore, DVFlip
     return false;
   auto& surface = m_GBM->GetDevice().GetSurface();
   auto* bo = surface.LockTransactionalBuffer();
+  // The output state of the transport, or of before it; for a restoration that ends a wait after a
+  // video (m_dvRestoreRequeue), what Kodi has asked for since then goes after it, in the same commit.
+  const auto stage = [&](bool restoring)
+  {
+    const bool staged = state.Stage(*drm, restoring);
+    if (staged && restoring && m_dvRestoreRequeue)
+      RequeueOutputProperties();
+    return staged;
+  };
   bool valid = bo != nullptr;
   if (valid && !restore)
   {
@@ -1463,11 +1475,20 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore, DVFlip
   // meant to be off (DPMS): the in-place restore keeps it off, and turning it on later is a full
   // modeset anyway. The kernel backends already get a full modeset when their tunnel property
   // changes.
-  if (valid && restore && drm->IsActive() &&
+  // Not either where the restoration is committed with the mode that Kodi sets next
+  // (m_dvRestoreWithMode, see SetFullScreen() of the GLES context): turning the head on in the
+  // mode of the video and setting the next mode right after it are two changes of the HDMI link
+  // in a row. In the tests of 2026-10-14 (RTX 4080 SUPER, LG C5) going back that way to a GUI
+  // mode that needs HDMI FRL (2160p at 119.88 Hz, or at 60 Hz with 12 bits) took 2.5 to 3.8 s,
+  // against 1.3 s when an HDR10 video ended; twice NVKMS waited more than its 3 s for the
+  // display engine ("Lost display notification"), and from then on no flip came and the head
+  // could not be set again. With the next mode in the same commit the output changes once, as
+  // when an HDR10 video ends; that mode is another one, so the head is set from scratch anyway.
+  if (valid && restore && !m_dvRestoreWithMode && drm->IsActive() &&
       state.CapturedBackend() == CDVBridgeState::Backend::NVIDIA)
   {
     drm->SetActive(false);
-    const bool off = drm->FlipPageTransactional(state.Stage(*drm, true) ? bo : nullptr, true);
+    const bool off = drm->FlipPageTransactional(stage(true) ? bo : nullptr, true);
     drm->SetActive(true);
     if (off)
     {
@@ -1475,7 +1496,7 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore, DVFlip
       // retry of EndDVBridge() (once a second) repeats this: the in-place restore would be the
       // same commit.
       inPlace = false;
-      accepted = drm->FlipPageTransactional(state.Stage(*drm, true) ? bo : nullptr, true);
+      accepted = drm->FlipPageTransactional(stage(true) ? bo : nullptr, true);
       if (accepted)
         CLog::Log(LOGINFO, "DVBridge: output turned off and on again to leave native Dolby "
                            "Vision");
@@ -1491,7 +1512,7 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore, DVFlip
   if (!accepted && inPlace)
   {
     if (valid)
-      valid = state.Stage(*drm, restore);
+      valid = stage(restore);
     // Entering and leaving the transport change the output (depth, dither, InfoFrames) and need a
     // modeset; the transport frames in between change only the framebuffer. A modeset still
     // pending in Kodi (m_need_modeset) is allowed by FlipPageTransactional() itself.
@@ -1507,7 +1528,7 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore, DVFlip
       ahead = false;
       flip->refused = true;
       FinishDVBridgeRendering();
-      accepted = drm->FlipPageTransactional(state.Stage(*drm, restore) ? bo : nullptr, modeset);
+      accepted = drm->FlipPageTransactional(stage(restore) ? bo : nullptr, modeset);
     }
   }
   if (flip)
@@ -1521,6 +1542,47 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore, DVFlip
   else if (accepted)
     state.SetTransportLive();
   return accepted;
+}
+
+bool CWinSystemGbm::DVModeChangeJoins(const CDVBridgeState& state, const RESOLUTION_INFO& res) const
+{
+  auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  if (!drm || !drm->IsActive() || !state.Captured() ||
+      state.CapturedBackend() != CDVBridgeState::Backend::NVIDIA)
+    return false;
+  // The window and its buffer stay as they are: a mode of their size, and not a 3D output.
+  if (res.iWidth != m_nWidth || res.iHeight != m_nHeight ||
+      (res.dwFlags & (D3DPRESENTFLAG_MODE3DSBS | D3DPRESENTFLAG_MODE3DTB)) != 0)
+    return false;
+  const CDRMConnector* connector = drm->GetConnector();
+  const drmModeModeInfo* now = drm->GetSelectedMode();
+  const int index = std::atoi(res.strId.c_str());
+  if (!connector || !now || index < 0 || index >= connector->GetModesCount())
+    return false;
+  // Another mode: with the same one there is no change of mode to wait for, and the output is
+  // restored as one whose mode stays.
+  const drmModeModeInfo& next = *connector->GetModeForIndex(index);
+  return next.clock != now->clock || next.hdisplay != now->hdisplay ||
+         next.hsync_start != now->hsync_start || next.hsync_end != now->hsync_end ||
+         next.htotal != now->htotal || next.hskew != now->hskew ||
+         next.vdisplay != now->vdisplay || next.vsync_start != now->vsync_start ||
+         next.vsync_end != now->vsync_end || next.vtotal != now->vtotal ||
+         next.vscan != now->vscan || next.flags != now->flags;
+}
+
+bool CWinSystemGbm::DVEndWaitsForMode(const CDVBridgeState& state) const
+{
+  // As CGraphicContext::SetFullScreenVideo(): when a video stops, Kodi goes back to the resolution
+  // of the GUI, unless the refresh rate is adjusted when a video starts only.
+  const auto component = CServiceBroker::GetSettingsComponent();
+  const auto settings = component ? component->GetSettings() : nullptr;
+  if (!settings || settings->GetInt(CSettings::SETTING_VIDEOPLAYER_ADJUSTREFRESHRATE) ==
+                       ADJUST_REFRESHRATE_ON_START)
+    return false;
+  RESOLUTION target = RES_DESKTOP;
+  if (CDisplaySettings::GetInstance().GetCurrentResolution() > RES_DESKTOP)
+    target = CDisplaySettings::GetInstance().GetCurrentResolution();
+  return DVModeChangeJoins(state, CDisplaySettings::GetInstance().GetResolutionInfo(target));
 }
 #endif
 

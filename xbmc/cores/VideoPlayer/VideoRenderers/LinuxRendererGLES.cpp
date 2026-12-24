@@ -1241,7 +1241,7 @@ void CLinuxRendererGLES::UnInit()
   {
     auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
         CServiceBroker::GetWinSystem());
-    if (window && !window->EndDVBridge())
+    if (window && !window->EndDVBridgeAfterVideo())
     {
       // The window system retries the restoration once no renderer draws natively.
       CLog::Log(LOGERROR, "DVBridge: cannot restore output during renderer teardown");

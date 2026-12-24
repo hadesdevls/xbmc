@@ -76,7 +76,8 @@ public:
   bool BeginDVBridge();
   void SetDVBridgeOverlays(bool visible) { m_dvOverlays = visible; }
   bool DVBridgeCaptured() const { return m_dvState.Captured(); }
-  bool HasCaptureFramebuffer() const override { return m_dvState.Captured(); }
+  //! (not while the restoration waits for the change of mode after a video: no frame is there)
+  bool HasCaptureFramebuffer() const override { return m_dvState.Captured() && !m_dvEndDeferred; }
   unsigned int GetCaptureFramebuffer(int& width, int& height) override;
   //! Route the HDR overlays that Kodi draws right after the video into the Dolby Vision PQ
   //! picture. Returns false (nothing changed) when there is no such picture this frame.
@@ -86,6 +87,14 @@ public:
                        const CDVMetadataBuffer& metadata,
                        dvbridge_geometry geometry);
   bool EndDVBridge();
+  //! Hades: the end of native Dolby Vision output when its video stops (renderer teardown). On
+  //! nvidia-drm, where Kodi then sets another mode of the size of the window
+  //! (DVEndWaitsForMode()), the ordinary output waits for that change of mode, DV_END_WAIT at
+  //! most, with the last frame on the display, and comes back with it in one commit
+  //! (SetFullScreen()); otherwise EndDVBridge().
+  bool EndDVBridgeAfterVideo();
+  //! Hades: a restoration still to be made needs the window: made before it goes
+  bool DestroyWindow() override;
   //! Hades: a Dolby Vision picture that is not sent natively can be reconstructed and sent as
   //! HDR10 in this video: Kodi's own HDR output is on and takes HDR10 (by what Kodi read of the
   //! display when it started, as for any HDR10 video), as it was when the video started, and
@@ -207,6 +216,9 @@ private:
   std::chrono::steady_clock::time_point m_dvRestoreRetry; //!< last retry of a failed restore
   unsigned int m_dvRestoreFailures = 0; //!< failed restorations in a row (log rate)
   std::atomic<unsigned int> m_dvOutputRestores{0};
+  //! EndDVBridgeAfterVideo(): the restoration waits for the change of mode, until then
+  std::atomic<bool> m_dvEndDeferred{false};
+  std::chrono::steady_clock::time_point m_dvEndDeferredUntil{};
   bool m_dvFrame = false;
   double m_dvFramePts = DVD_NOPTS_VALUE; //!< picture prepared by RenderDVBridge()
   bool m_dvOverlays = true;

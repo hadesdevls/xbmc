@@ -74,6 +74,9 @@ protected:
   bool ChooseEGLConfig(EGLint renderableType, int bitDepth = 8);
   virtual bool CreateContext() = 0;
   virtual int VideoOutputBitDepth(const VideoPicture* picture) const;
+  //! Hades: SetVideoOutput() for this picture keeps the output surface as it is (the EGL config
+  //! that it picks has the native format of the one in use). The config in use stays.
+  bool VideoOutputKeepsSurface(const VideoPicture* picture);
   //! \brief A half-float output may be chosen for video of more than 8 bits (see the definition)
   bool FloatOutputUsable() const;
   //! \brief Replace the output surface by one of another format; the EGL context stays

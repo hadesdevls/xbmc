@@ -93,6 +93,9 @@ public:
   CDRMCrtc* GetCrtc() const { return m_crtc; }
   CDRMConnector* GetConnector() const { return m_connector; }
   const drmModeModeInfo* GetSelectedMode() const { return m_mode; }
+  //! Hades: select again a mode of the connector that GetSelectedMode() gave, of the size of the
+  //! one selected now (after a SetMode() whose change of mode did not happen)
+  void ReselectMode(const drmModeModeInfo* mode);
   std::vector<outputformat>& GetOutputFormats() { return m_output_formats; }
   bool FindGuiPlane(uint32_t format, uint64_t modifier);
   bool FindVideoPlane(uint32_t format, uint64_t modifier);
