@@ -157,6 +157,10 @@ bool dvbridge_dmabuf_import(struct dvbridge_dmabuf *out, const AVFrame *source)
             snprintf(last_error, sizeof(last_error), "egl-image plane=%d egl_error=0x%x", i, (unsigned)eglGetError());
             goto fail;
         }
+        /* Errors left by earlier, unrelated GL work are not ours: clear them (bounded), so that
+         * the check below sees only what this import raised. */
+        for (int e = 0; e < 16 && glGetError() != GL_NO_ERROR; ++e)
+            ;
         GLint previous;
         glGetIntegerv(GL_TEXTURE_BINDING_2D, &previous);
         glGenTextures(1, &candidate.planes[i].texture);
