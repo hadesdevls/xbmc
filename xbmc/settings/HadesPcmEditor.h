@@ -32,6 +32,23 @@ enum class Action
   GENERAL // It goes back to the general one.
 };
 
+// Where a list opens again: on the row that was chosen, which can have more rows before it
+// by now, or fewer. If that one has gone, on the first, which changes nothing by itself.
+template<class Rows, class Is>
+[[nodiscard]] int RowWhere(const Rows& rows, Is is)
+{
+  const auto row = std::find_if(rows.begin(), rows.end(), is);
+  return row == rows.end() ? 0 : static_cast<int>(row - rows.begin());
+}
+// Turn on and turn off are one row, to compare with one button.
+[[nodiscard]] inline int RowOf(const std::vector<Action>& rows, std::optional<Action> last)
+{
+  const auto turns = [](Action action)
+  { return action == Action::ENABLE || action == Action::DISABLE; };
+  return RowWhere(rows, [&](Action row)
+                  { return last && (row == *last || (turns(row) && turns(*last))); });
+}
+
 // From a menu to a change of what comes from a file: the equalizer and the room
 // correction. Every dialog can stay open while the user signs out, Kodi closes or
 // the sound goes to another output. Ask for the engine again after each one, let it

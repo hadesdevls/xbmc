@@ -32,7 +32,7 @@ struct Dialog
   static constexpr bool GENERAL = true;
 
   Session session;
-  int row{0};
+  std::optional<Action> last{};
 
   Control* Engine() const { return Of<Kind>(session); }
 
@@ -77,8 +77,10 @@ struct Dialog
           break;
       }
     }
-    row = Select(Title(state), rows, row);
-    return row < 0 ? std::nullopt : std::optional{actions[row]};
+    const int row = Select(Title(state), rows, SOUND::EDITOR::RowOf(actions, last));
+    if (row < 0)
+      return {};
+    return last = actions[row];
   }
 
   static std::string Pick(Action action, const Control::State& state)

@@ -80,7 +80,7 @@ struct Dialog
   static constexpr bool GENERAL = false;
 
   Session session;
-  int row{0};
+  std::optional<Action> last{};
   Look look{};
 
   Control* Engine() const { return Of<Kind>(session); }
@@ -126,13 +126,14 @@ struct Dialog
       }
     }
     rows.push_back({Label(66568)});
+    int row = SOUND::EDITOR::RowOf(actions, last);
     while (Engine())
     {
       row = Select(WithState(Name(state), state.choice.on), rows, row);
       if (row < 0)
         break;
       if (static_cast<size_t>(row) < actions.size())
-        return actions[row];
+        return last = actions[row];
       Say(Label(66568), Label(66569));
     }
     return {};

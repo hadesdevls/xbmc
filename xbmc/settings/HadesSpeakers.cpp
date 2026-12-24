@@ -322,7 +322,7 @@ struct Menu
 
   void Run()
   {
-    int at = 0;
+    std::string last;
     while (Refresh())
     {
       const auto set = Now();
@@ -371,9 +371,12 @@ struct Menu
         add(Row{Label(65843)}, [this] { Undo(); });
       if (state.choice.filters)
         add(Row{Label(66721)}, [this] { Done(Set({})); });
-      at = Select(WithState(Title(), state.choice.on), rows, at);
+      const int at = Select(
+          WithState(Title(), state.choice.on), rows,
+          SOUND::EDITOR::RowWhere(rows, [&last](const Row& row) { return row.label == last; }));
       if (at < 0)
         return;
+      last = rows[at].label;
       acts[at]();
     }
   }
