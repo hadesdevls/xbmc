@@ -11,11 +11,13 @@
 #include "ContextMenuManager.h"
 #include "FileItem.h"
 #include "ServiceBroker.h"
+#include "URL.h"
 #include "addons/AddonEvents.h"
 #include "addons/AddonManager.h"
 #include "addons/RepositoryUpdater.h"
 #include "favourites/FavouritesService.h"
 #include "filesystem/Directory.h"
+#include "filesystem/PluginDirectory.h"
 #include "interfaces/AnnouncementManager.h"
 #include "interfaces/IAnnouncer.h"
 #include "jobs/JobManager.h"
@@ -247,14 +249,16 @@ public:
                 SortDescription sort,
                 int limit,
                 CDirectoryProvider::BrowseMode browse,
-                int parentID)
+                int parentID,
+                std::shared_ptr<const std::atomic_bool> videoRow)
     : m_url(url),
       m_targetKey(target),
       m_target(target),
       m_sort(sort),
       m_limit(limit),
       m_browse(browse),
-      m_parentID(parentID)
+      m_parentID(parentID),
+      m_videoRow(std::move(videoRow))
   {
   }
   ~CDirectoryJob() override = default;
@@ -265,7 +269,9 @@ public:
     if (strcmp(job->GetType(), GetType()) == 0)
     {
       const auto* dirJob = dynamic_cast<const CDirectoryJob*>(job);
-      if (dirJob && dirJob->m_url == m_url && dirJob->m_targetKey == m_targetKey &&
+      // A repeated URL may now belong to another profile or another activation.
+      if (dirJob && dirJob->m_videoRow == m_videoRow && dirJob->m_url == m_url &&
+          dirJob->m_targetKey == m_targetKey &&
           dirJob->m_sort.sortBy == m_sort.sortBy && dirJob->m_sort.sortOrder == m_sort.sortOrder &&
           dirJob->m_sort.sortAttributes == m_sort.sortAttributes &&
           dirJob->m_sort.limitStart == m_sort.limitStart &&
@@ -279,7 +285,11 @@ public:
   bool DoWork() override
   {
     CFileItemList items;
-    if (CDirectory::GetDirectory(m_url, items, "", DIR_FLAG_DEFAULTS))
+    // A profile's row must never use the global directory cache.
+    const bool listed =
+        m_videoRow ? *m_videoRow && CPluginDirectory(m_videoRow).GetDirectory(CURL(m_url), items)
+                   : CDirectory::GetDirectory(m_url, items, "", DIR_FLAG_DEFAULTS);
+    if (listed && (!m_videoRow || *m_videoRow))
     {
       // sort the items if necessary
       if (m_sort.sortBy != SortBy::NONE)
@@ -294,8 +304,16 @@ public:
 
       for (int i = 0; i < limit; i++)
       {
+        if (m_videoRow && !*m_videoRow)
+          return false;
         auto item{std::make_shared<CGUIStaticItem>(*items[i])};
-        if (item->HasProperty("node.visible"))
+        if (m_videoRow)
+        {
+          item->ClearProperty("node.target");
+          item->ClearProperty("node.target_url");
+          item->ClearProperty("node.type");
+        }
+        else if (item->HasProperty("node.visible"))
           item->SetVisibleCondition(item->GetProperty("node.visible").asString(), m_parentID);
 
         GetThumbLoader(item)->LoadItem(item.get());
@@ -303,7 +321,7 @@ public:
         m_items.emplace_back(std::move(item));
       }
 
-      if (items.HasProperty("node.target"))
+      if (!m_videoRow && items.HasProperty("node.target"))
         m_target = items.GetProperty("node.target").asString();
 
       if ((m_browse == CDirectoryProvider::BrowseMode::ALWAYS && !items.IsEmpty()) ||
@@ -386,6 +404,7 @@ private:
   unsigned int m_limit{10};
   CDirectoryProvider::BrowseMode m_browse{CDirectoryProvider::BrowseMode::AUTO};
   int m_parentID;
+  const std::shared_ptr<const std::atomic_bool> m_videoRow;
   std::vector<CGUIStaticItemPtr> m_items;
   std::map<InfoTagType, std::shared_ptr<CThumbLoader>> m_thumbloaders;
 };
@@ -421,6 +440,11 @@ CDirectoryProvider::CDirectoryProvider(const TiXmlElement* element, int parentID
   }
 }
 
+CDirectoryProvider::CDirectoryProvider(std::string videoFolder, int parentID)
+  : IListProvider(parentID), m_videoFolder(std::move(videoFolder))
+{
+}
+
 CDirectoryProvider::CDirectoryProvider(const CDirectoryProvider& other)
   : CDirectoryProvider(other, std::unique_lock(other.m_section))
 {
@@ -436,7 +460,8 @@ CDirectoryProvider::CDirectoryProvider(const CDirectoryProvider& other,
     m_sortOrder(other.m_sortOrder),
     m_limit(other.m_limit),
     m_browse(other.m_browse),
-    m_currentUrl(other.m_currentUrl),
+    m_videoFolder(other.m_videoFolder),
+    m_currentUrl(m_videoFolder.empty() ? other.m_currentUrl : std::string{}),
     m_currentTargetLabel(other.m_currentTargetLabel),
     m_currentTarget(other.m_currentTarget),
     m_currentSort(other.m_currentSort),
@@ -466,10 +491,11 @@ void CDirectoryProvider::StartDirectoryJob()
   m_jobPending = false;
   m_lastJobStartedAt = std::chrono::system_clock::now();
 
-  CLog::Log(LOGDEBUG, "CDirectoryProvider[{}]: refreshing...", m_currentUrl);
+  if (!m_videoRow)
+    CLog::Log(LOGDEBUG, "CDirectoryProvider[{}]: refreshing...", m_currentUrl);
   m_jobID = CServiceBroker::GetJobManager()->AddJob(
       new CDirectoryJob(m_currentUrl, m_currentTargetLabel, m_currentSort, m_currentLimit,
-                        m_currentBrowse, GetParentId()),
+                        m_currentBrowse, GetParentId(), m_videoRow),
       this);
 }
 
@@ -480,17 +506,28 @@ bool CDirectoryProvider::Update(bool forceRefresh)
   bool fireJob = false;
 
   // update the URL & limit and fire off a new job if needed
-  fireJob |= UpdateURL();
-  fireJob |= UpdateSort();
-  fireJob |= UpdateLimit();
-  fireJob |= UpdateBrowse();
-  UpdateTarget();
+  if (m_videoFolder.empty())
+  {
+    fireJob |= UpdateURL();
+    fireJob |= UpdateSort();
+    fireJob |= UpdateLimit();
+    fireJob |= UpdateBrowse();
+    UpdateTarget();
+  }
 
   // destroyed without the lock
   std::vector<CGUIStaticItemPtr> oldItems;
   std::vector<CGUIStaticItemPtr> conditionalItems;
 
   std::unique_lock lock(m_section);
+  if (!m_videoFolder.empty() && !m_videoRow)
+  {
+    m_videoRow = std::make_shared<std::atomic_bool>(true);
+    m_currentUrl = m_videoFolder;
+    m_currentTargetLabel = "videos";
+    m_currentLimit = 15;
+    fireJob = true;
+  }
   fireJob &= !m_currentUrl.empty();
 
   if (m_hasNewItems)
@@ -571,6 +608,11 @@ void CDirectoryProvider::Reset()
   unsigned int jobID;
   {
     std::unique_lock lock(m_section);
+    if (m_videoRow)
+    {
+      *m_videoRow = false;
+      m_videoRow.reset();
+    }
     jobID = std::exchange(m_jobID, 0);
     m_jobPending = false;
     m_lastJobStartedAt = {};

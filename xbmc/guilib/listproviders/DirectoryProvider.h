@@ -14,6 +14,7 @@
 #include "threads/CriticalSection.h"
 #include "threads/Timer.h"
 
+#include <atomic>
 #include <chrono>
 #include <memory>
 #include <mutex>
@@ -76,6 +77,8 @@ public:
   };
 
   CDirectoryProvider(const TiXmlElement* element, int parentID);
+  //! Literal plug-in directory for a user-selected Home row, never a skin expression.
+  CDirectoryProvider(std::string videoFolder, int parentID);
   explicit CDirectoryProvider(const CDirectoryProvider& other);
   ~CDirectoryProvider() override;
 
@@ -131,6 +134,8 @@ private:
   KODI::GUILIB::GUIINFO::CGUIInfoLabel m_sortOrder;
   KODI::GUILIB::GUIINFO::CGUIInfoLabel m_limit;
   KODI::GUILIB::GUIINFO::CGUIInfoLabel m_browse;
+  const std::string m_videoFolder;
+  std::shared_ptr<std::atomic_bool> m_videoRow;
   std::string m_currentUrl;
   std::string m_currentTargetLabel; ///< \brief value of m_target
   std::string m_currentTarget; ///< \brief node.target property on the list as a whole

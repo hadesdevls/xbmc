@@ -27,6 +27,7 @@
 #include "video/VideoInfoTag.h"
 
 #include <mutex>
+#include <utility>
 
 using namespace XFILE;
 using namespace ADDON;
@@ -60,6 +61,12 @@ CPluginDirectory::CPluginDirectory()
 {
 }
 
+CPluginDirectory::CPluginDirectory(std::shared_ptr<const std::atomic_bool> videoRow)
+  : CPluginDirectory()
+{
+  m_videoRow = std::move(videoRow);
+}
+
 CPluginDirectory::~CPluginDirectory(void)
 {
 }
@@ -67,13 +74,24 @@ CPluginDirectory::~CPluginDirectory(void)
 bool CPluginDirectory::StartScript(const CURL& url, bool resume)
 {
   ADDON::AddonPtr addon;
-  // try the plugin type first, and if not found, try an unknown type
-  if (!CServiceBroker::GetAddonMgr().GetAddon(url.GetHostName(), addon, AddonType::PLUGIN,
-                                              OnlyEnabled::CHOICE_YES) &&
-      !CServiceBroker::GetAddonMgr().GetAddon(url.GetHostName(), addon, AddonType::UNKNOWN,
-                                              OnlyEnabled::CHOICE_YES) &&
-      !CAddonInstaller::GetInstance().InstallModal(url.GetHostName(), addon,
-                                                   InstallModalPrompt::CHOICE_YES))
+  if (m_videoRow)
+  {
+    // The plug-in may have disappeared since the user chose this row. Never
+    // resolve another extension point or start an installation in the background.
+    if (!*m_videoRow || !url.IsProtocol("plugin") ||
+        !CServiceBroker::GetAddonMgr().GetAddon(url.GetHostName(), addon, AddonType::PLUGIN,
+                                                OnlyEnabled::CHOICE_YES))
+      return false;
+    const auto* plugin = dynamic_cast<const CPluginSource*>(addon.get());
+    if (!plugin || !plugin->Provides(CPluginSource::Content::VIDEO))
+      return false;
+  }
+  else if (!CServiceBroker::GetAddonMgr().GetAddon(url.GetHostName(), addon, AddonType::PLUGIN,
+                                                   OnlyEnabled::CHOICE_YES) &&
+           !CServiceBroker::GetAddonMgr().GetAddon(url.GetHostName(), addon, AddonType::UNKNOWN,
+                                                   OnlyEnabled::CHOICE_YES) &&
+           !CAddonInstaller::GetInstance().InstallModal(url.GetHostName(), addon,
+                                                        InstallModalPrompt::CHOICE_YES))
   {
     CLog::Log(LOGERROR, "Unable to find plugin {}", url.GetHostName());
     return false;
@@ -90,7 +108,7 @@ bool CPluginDirectory::StartScript(const CURL& url, bool resume)
   m_success = false;
   m_totalItems = 0;
 
-  if (path.empty())
+  if (path.empty() || (m_videoRow && !*m_videoRow))
     return false;
 
   // run the script
@@ -171,21 +189,21 @@ bool CPluginDirectory::AddItem(int handle, const CFileItem *item, int totalItems
 {
   std::unique_lock lock(GetScriptsLock());
   CPluginDirectory* dir = GetScriptFromHandle(handle);
-  if (!dir)
+  if (!dir || (dir->m_videoRow && dir->IsCancelled()))
     return false;
 
   CFileItemPtr pItem(new CFileItem(*item));
   dir->m_listItems->Add(pItem);
   dir->m_totalItems = totalItems;
 
-  return !dir->m_cancelled;
+  return !dir->IsCancelled();
 }
 
 bool CPluginDirectory::AddItems(int handle, const CFileItemList *items, int totalItems)
 {
   std::unique_lock lock(GetScriptsLock());
   CPluginDirectory* dir = GetScriptFromHandle(handle);
-  if (!dir)
+  if (!dir || (dir->m_videoRow && dir->IsCancelled()))
     return false;
 
   CFileItemList pItemList;
@@ -193,7 +211,7 @@ bool CPluginDirectory::AddItems(int handle, const CFileItemList *items, int tota
   dir->m_listItems->Append(pItemList);
   dir->m_totalItems = totalItems;
 
-  return !dir->m_cancelled;
+  return !dir->IsCancelled();
 }
 
 void CPluginDirectory::EndOfDirectory(int handle, bool success, bool replaceListing, bool cacheToDisc)
