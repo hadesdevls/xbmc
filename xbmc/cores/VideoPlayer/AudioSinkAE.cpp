@@ -17,6 +17,7 @@
 #include "utils/XTimeUtils.h"
 #include "utils/log.h"
 
+#include <algorithm>
 #include <mutex>
 
 extern "C"
@@ -230,6 +231,8 @@ void CAudioSinkAE::Resume()
   std::unique_lock lock(m_critSection);
   if (m_pAudioStream)
     m_pAudioStream->Resume();
+  if (m_bPaused && m_playingPts != DVD_NOPTS_VALUE && m_pClock)
+    m_timeOfPts = m_pClock->GetAbsoluteClock();
   m_bPaused = false; // (Hades)
   CLog::Log(LOGDEBUG,"CDVDAudio::Resume - resume audio stream");
 }
@@ -326,21 +329,20 @@ double CAudioSinkAE::GetMaxDelay()
 
 double CAudioSinkAE::GetPlayingPts()
 {
-  if (m_playingPts == DVD_NOPTS_VALUE)
-    return 0.0;
+  std::unique_lock lock(m_critSection);
+  if (m_playingPts == DVD_NOPTS_VALUE || m_bPaused || !m_pAudioStream || !m_pClock)
+    return DVD_NOPTS_VALUE;
 
-  double now = m_pClock->GetAbsoluteClock();
-  double diff = now - m_timeOfPts;
-  double cache = GetCacheTime();
-  double played = 0.0;
-
-  if (diff < cache)
-    played = diff;
-  else
-    played = cache;
-
-  m_timeOfPts = now;
-  m_playingPts += played;
+  const double now = m_pClock->GetAbsoluteClock();
+  const double elapsed = now - m_timeOfPts;
+  if (elapsed > 0.0)
+  {
+    // The player clock is in DVD time units. The stream reports seconds.
+    const double cached = DVD_SEC_TO_TIME(m_pAudioStream->GetCacheTime());
+    if (cached > 0.0)
+      m_playingPts += std::min(elapsed, cached);
+    m_timeOfPts = now;
+  }
   return m_playingPts;
 }
 
