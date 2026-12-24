@@ -31351,7 +31351,7 @@ msgstr ""
 #: xbmc/windows/HomeSources.cpp
 #: xbmc/windows/GUIWindowHadesSearch.cpp
 msgctxt "#66017"
-msgid "This folder does not ask what to search. It only opens."
+msgid "This folder has no search box. It only opens."
 msgstr ""
 
 #. Hades: Shown when a folder that asks for text is chosen to be shown on Home. Keep Hades.
@@ -32054,7 +32054,7 @@ msgstr ""
 #. Hades: a notice: the permission Administer
 #: xbmc/dialogs/GUIDialogHadesPhone.cpp
 msgctxt "#66341"
-msgid "That permission is only given with the remote control of the TV"
+msgid "That permission can only be given on the TV, with its remote control"
 msgstr ""
 
 #. Hades: a question, with 66343 under it: the picture has just been changed from a phone
@@ -32334,7 +32334,7 @@ msgstr ""
 #. Hades, the projector: a value of something that a projector has (66358 to 66383)
 #: xbmc/network/ProjectorDialog.cpp
 msgctxt "#66388"
-msgid "Mid"
+msgid "Medium"
 msgstr ""
 
 #. Hades, the projector: a value of something that a projector has (66358 to 66383)
@@ -32442,7 +32442,7 @@ msgstr ""
 #. Hades, the projector: help of 66405
 #: system/settings/settings.xml
 msgctxt "#66406"
-msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of it goes with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
+msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of these settings go with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
 msgstr ""
 
 #. Hades, the projector: heading of the kinds of film, each with what of the projector goes with it
@@ -32490,7 +32490,7 @@ msgstr ""
 #. Hades, the projector: in the list of 66405; the signal comes after a colon
 #: xbmc/dialogs/GUIDialogHadesProjector.cpp
 msgctxt "#66414"
-msgid "It says that it receives"
+msgid "Signal it receives"
 msgstr ""
 
 #. Hades, the projector: a question as the PC is turned off or goes to sleep; without an answer the projector stays on
@@ -32514,13 +32514,13 @@ msgstr ""
 #. Hades, the projector: a notice; {0} is a number of hours, {1} the limit that the user wrote
 #: xbmc/network/ProjectorControl.cpp
 msgctxt "#66418"
-msgid "Its light has {0} hours, near the {1} that you wrote."
+msgid "Its light has {0} hours, close to the {1} that you entered."
 msgstr ""
 
 #. Hades, the projector: a notice; {0} is a number of hours, {1} the limit that the user wrote
 #: xbmc/network/ProjectorControl.cpp
 msgctxt "#66419"
-msgid "Its light has {0} hours: it has reached the {1} that you wrote."
+msgid "Its light has {0} hours: it has reached the {1} that you entered."
 msgstr ""
 
 #. Hades, the projector: label of videoscreen.hadesprojectorpoweron
@@ -32568,7 +32568,7 @@ msgstr ""
 #. Hades, the projector: help of 66426
 #: system/settings/settings.xml
 msgctxt "#66427"
-msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: write them here. It says so 100 hours before, and when it gets there."
+msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: enter them here. It tells you 100 hours before, and again when it gets there."
 msgstr ""
 
 #. Hades, the projector: its heading: {0} is the brand and {1} how it is ("on", "in standby")
@@ -33350,7 +33350,7 @@ msgstr ""
 
 #. Hades: help text of 66662
 msgctxt "#66663"
-msgid "For receivers and soundbars that get the film's sound untouched (passthrough). When on, that sound is decoded here while a commentary is on, so that you hear both, and it goes untouched again when the commentary ends. When off, it always goes untouched, and only the window of the commentary is shown."
+msgid "For receivers and sound bars that get the film's sound untouched (passthrough). When on, that sound is decoded here while a commentary is on, so that you hear both, and it goes untouched again when the commentary ends. When off, it always goes untouched, and only the window of the commentary is shown."
 msgstr ""
 
 #. Hades: heading of the notices about the commentary of a disc
@@ -33534,7 +33534,7 @@ msgstr ""
 #. Hades: speakers
 #: xbmc/settings/HadesSpeakers.cpp
 msgctxt "#66713"
-msgid "Center speaker"
+msgid "Centre speaker"
 msgstr ""
 
 #. Hades: speakers, a pair of them, beside the listener
@@ -33546,7 +33546,7 @@ msgstr ""
 #. Hades: speakers, a pair of them, behind the listener
 #: xbmc/settings/HadesSpeakers.cpp
 msgctxt "#66715"
-msgid "Back speakers"
+msgid "Rear speakers"
 msgstr ""
 
 #. Hades: speakers, volume of one
@@ -33600,7 +33600,7 @@ msgstr ""
 #. Hades: name of a speaker
 #: xbmc/settings/HadesPcmMenu.cpp
 msgctxt "#66724"
-msgid "Center"
+msgid "Centre"
 msgstr ""
 
 #. Hades: name of a speaker
@@ -33624,13 +33624,13 @@ msgstr ""
 #. Hades: name of a speaker
 #: xbmc/settings/HadesPcmMenu.cpp
 msgctxt "#66728"
-msgid "Back left"
+msgid "Rear left"
 msgstr ""
 
 #. Hades: name of a speaker
 #: xbmc/settings/HadesPcmMenu.cpp
 msgctxt "#66729"
-msgid "Back right"
+msgid "Rear right"
 msgstr ""
 
 #. Hades (3.0): why what the user set for the SDR of the display is not used
@@ -33685,7 +33685,7 @@ msgstr ""
 
 #. Hades (3.0): help of #66739
 msgctxt "#66740"
-msgid "For a display that was measured: the x and the y of its red, green, blue and white. Where Hades maps a film, no colour then goes past what your display can show. Left empty, the colours are those that its settings or the display itself say. It is kept for each display."
+msgid "For a display that was measured: the x and the y of its red, green, blue and white. Where Hades maps a film, no colour then goes past what your display can show. Left empty, Hades uses the colours that its settings or the display itself give. It is kept for each display."
 msgstr ""
 
 #. Hades (3.0): group of settings: what changes the film; a picture profile can hold it
@@ -34543,7 +34543,7 @@ msgstr ""
 #. Hades, the projector: help of 66414
 #: xbmc/dialogs/GUIDialogHadesProjector.cpp
 msgctxt "#66927"
-msgid "What reaches the projector, as it says it: a way to know whether something in between changes what Hades sends."
+msgid "The signal that reaches the projector, as the projector itself says: a way to know whether something in between changes what Hades sends."
 msgstr ""
 
 #. Hades, the projector: help of 66384
@@ -34684,7 +34684,7 @@ msgstr ""
 #. Hades: the test patterns of 3D: its description
 #: xbmc/settings/HadesPatterns3D.h
 msgctxt "#66970"
-msgid "The same cards as in the films with both eyes side by side in one picture: half the width for each eye."
+msgid "The same test pictures as in the films with both eyes side by side in one picture: half the width for each eye."
 msgstr ""
 
 #. Hades: the test patterns of 3D: the file with half the height for each eye
@@ -34884,13 +34884,13 @@ msgstr ""
 #. Hades, the page for a phone: the question once the TV is seen again. {0:s} is the name of the phone; its answers are 67007 and 67008
 #: xbmc/network/hadesweb/WebKey.cpp
 msgctxt "#67006"
-msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to leave it?"
+msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to keep it until then?"
 msgstr ""
 
 #. Hades, the page for a phone: answer to 67006: it goes on until it ends by itself
 #: xbmc/network/hadesweb/WebKey.cpp
 msgctxt "#67007"
-msgid "Leave it"
+msgid "Keep it"
 msgstr ""
 
 #. Hades, the page for a phone: answer to 67006: that phone does not get in any more
@@ -34974,7 +34974,7 @@ msgstr ""
 #. Hades, the calibration with a colour meter: a colour meter that asks for a code before it reads
 #: xbmc/windowing/gbm/measure/GuideWords.cpp
 msgctxt "#67049"
-msgid "They come with ArgyllCMS, a free program. Shall I bring them from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
+msgid "They come with ArgyllCMS, a free program. Download them now from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
 msgstr ""
 
 #. Hades, the calibration with a colour meter: the same
@@ -34986,7 +34986,7 @@ msgstr ""
 #. Hades, the calibration with a colour meter
 #: xbmc/windowing/gbm/measure/GuideWords.cpp
 msgctxt "#67051"
-msgid "Bringing the codes…"
+msgid "Downloading the codes…"
 msgstr ""
 
 #. Hades, the calibration with a colour meter
@@ -35524,7 +35524,7 @@ msgstr ""
 #. Hades, the calibration with a colour meter
 #: xbmc/windowing/gbm/measure/GuideWords.cpp
 msgctxt "#67181"
-msgid "The meter does not see the screen change. Look that its lens is against the square, with nothing in between."
+msgid "The meter does not see the screen change. Check that its lens is against the square, with nothing in between."
 msgstr ""
 
 #. Hades, the calibration with a colour meter
@@ -35596,13 +35596,13 @@ msgstr ""
 #. Hades, the calibration with a colour meter
 #: xbmc/windowing/gbm/measure/GuideWords.cpp
 msgctxt "#67193"
-msgid "It could not be written. The picture is still the one that there was. Look that there is free space, and try again."
+msgid "It could not be written. The picture is still the one that was there. Check that there is free space, and try again."
 msgstr ""
 
 #. Hades, the calibration with a colour meter
 #: xbmc/windowing/gbm/measure/GuideWords.cpp
 msgctxt "#67194"
-msgid "The file could not be brought. Look that there is internet and try again, or give it to Hades from its page in a browser."
+msgid "The file could not be downloaded. Check that there is internet and try again, or give it to Hades from its page in a browser."
 msgstr ""
 
 #. Hades, the calibration with a colour meter
@@ -35626,7 +35626,7 @@ msgstr ""
 #. Hades, the calibration with a colour meter
 #: xbmc/windowing/gbm/measure/GuideWords.cpp
 msgctxt "#67198"
-msgid "They are only on this computer, and can be brought again."
+msgid "They are only on this computer, and can be downloaded again."
 msgstr ""
 
 #. Hades, the calibration with a colour meter: under the name of a Spyder4 or a Spyder5
@@ -35644,7 +35644,7 @@ msgstr ""
 #. Hades (3.0): the video analyser: a view, a tab: the light across the picture (a waveform); one short word
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 msgctxt "#67201"
-msgid "Wave"
+msgid "Waveform"
 msgstr ""
 
 #. Hades (3.0): the video analyser: a view, a tab: the colours of the scene; one short word
@@ -35848,7 +35848,7 @@ msgstr ""
 #. Hades (3.0): the video analyser: on top of the light, where an HDR video goes out untouched and is brighter than what the TV declares. {0} is that light, as "800 nits"
 #: xbmc/dialogs/GUIDialogHadesScopes.cpp
 msgctxt "#67235"
-msgid "It goes out as in the film. What is above {0}, your TV adapts itself."
+msgid "It goes out as in the film. Your TV adapts by itself what is above {0}."
 msgstr ""
 
 #. Hades (3.0): the video analyser: before three lights, "120 / 340 / 900 nits": those that 95, 99 and 99.9 % of the picture are below
