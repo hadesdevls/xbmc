@@ -3548,7 +3548,26 @@ bool CActiveAE::RunStages()
       if ((*it)->m_processingBuffers->m_outputSamples.empty())
         continue;
 
-      CSampleBuffer *buf = (*it)->m_processingBuffers->m_outputSamples.front();
+      const auto& queued = (*it)->m_processingBuffers->m_outputSamples;
+      CSampleBuffer* buf = queued.front();
+      if (!buf->timestamp && isTrueHDPassthrough &&
+          (*it)->m_syncState == CAESyncInfo::SYNC_START)
+      {
+        // One MAT frame per buffer. Use only frames already queued for
+        // this start. Never wait for more input or borrow the old clock.
+        const double duration = (*it)->m_format.m_streamInfo.GetDuration();
+        double before = 0;
+        for (const auto* next : queued)
+        {
+          if (next->timestamp)
+          {
+            if (next->pkt_start_offset == 0 && duration > 0)
+              buf->timestamp = *next->timestamp - before;
+            break;
+          }
+          before += duration;
+        }
+      }
       if (buf->timestamp)
       {
         AEDelayStatus status;
@@ -4255,6 +4274,12 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
 
   if (stream->m_syncState == CAESyncInfo::AESyncState::SYNC_START)
   {
+    // No time in the queue yet. Pass this frame through and place the
+    // first timed one when it arrives, even on a stream with sparse PTS.
+    if (IsTrueHDPassthrough() &&
+        !stream->m_processingBuffers->m_outputSamples.front()->timestamp)
+      return nullptr;
+
     stream->m_syncState = CAESyncInfo::AESyncState::SYNC_MUTE;
     stream->m_syncError.Flush(100ms);
     stream->m_processingBuffers->SetRR(1.0, m_settings.atempoThreshold);

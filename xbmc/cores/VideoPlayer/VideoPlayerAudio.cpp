@@ -790,7 +790,8 @@ bool CVideoPlayerAudio::ProcessDecoderOutput(DVDAudioFrame &audioframe)
     if (audioframe.pts == DVD_NOPTS_VALUE)
     {
       audioframe.pts = m_audioClock;
-      audioframe.hasTimestamp = false;
+      // A running estimate is valid only after a time in this stream.
+      audioframe.hasTimestamp = m_hasAudioTimestamp;
     }
     else
     {

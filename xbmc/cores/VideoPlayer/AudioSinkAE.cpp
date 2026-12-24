@@ -139,13 +139,17 @@ unsigned int CAudioSinkAE::AddPackets(const DVDAudioFrame &audioframe)
       std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::duration<double>(
           m_pAudioStream->GetDelay() + audioframe.duration / DVD_TIME_BASE + SAFETY_MARGIN_SECS));
 
+  // The first TrueHD frame after a seek can precede the first timed unit.
+  // The player's counter then starts at zero, even hours into a film.
+  const bool timed = audioframe.hasTimestamp || !m_bPassthrough ||
+                     m_dataType != CAEStreamInfo::STREAM_TYPE_TRUEHD;
   unsigned int total = audioframe.nb_frames - audioframe.framesOut;
   unsigned int frames = total;
   unsigned int offset = audioframe.framesOut;
   do
   {
     IAEStream::ExtData ext;
-    if (offset == 0)
+    if (offset == 0 && timed)
     {
       ext.pts = audioframe.pts / DVD_TIME_BASE * 1000;
     }
@@ -182,7 +186,7 @@ unsigned int CAudioSinkAE::AddPackets(const DVDAudioFrame &audioframe)
     lock.lock();
   } while (!m_bAbort && !m_bClosing);
 
-  m_playingPts = audioframe.pts + audioframe.duration - GetDelay();
+  m_playingPts = timed ? audioframe.pts + audioframe.duration - GetDelay() : DVD_NOPTS_VALUE;
   m_timeOfPts = m_pClock->GetAbsoluteClock();
 
   return total - frames;

@@ -542,6 +542,16 @@ bool CActiveAEBufferPoolAtempo::ProcessBuffers()
       in = m_inputSamples.front();
       m_inputSamples.pop_front();
 
+      // A raw TrueHD buffer counts bytes, not samples. Only the player
+      // knows whether its clock is anchored since the last seek.
+      if (m_format.m_dataFormat == AE_FMT_RAW &&
+          m_format.m_streamInfo.m_type == CAEStreamInfo::STREAM_TYPE_TRUEHD)
+      {
+        m_outputSamples.push_back(in);
+        busy = true;
+        continue;
+      }
+
       // Update sample PTS and extrapolate missing timestamps for atempo processing
       if (in->timestamp)
       {
