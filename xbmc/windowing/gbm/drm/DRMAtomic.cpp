@@ -432,6 +432,26 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
       ret = drmModeAtomicCommit(m_fd, m_req->Get(), flags | DRM_MODE_ATOMIC_TEST_ONLY, nullptr);
     }
   }
+  // Hades: the properties of the user's choice that the request carries (the colour format, the
+  // depth of the link) that the driver refuses go out as they were: the request is tested again with
+  // what they were (a mode that the driver cannot carry as chosen is still a mode)
+  if (ret < 0 && !strict && !m_soft.empty())
+  {
+    const int error = errno;
+    std::vector<std::pair<std::string, uint64_t>> tried;
+    for (const auto& soft : m_soft)
+      if (m_req->Value(soft.object, soft.name.c_str()) == soft.value &&
+          m_req->AddProperty(soft.object, soft.name.c_str(), soft.instead))
+        tried.emplace_back(soft.name, soft.value);
+    if (!tried.empty())
+    {
+      CLog::LogF(LOGDEBUG, "test commit failed: ({}) - testing it again without the choices of the user",
+                 strerror(error));
+      ret = drmModeAtomicCommit(m_fd, m_req->Get(), flags | DRM_MODE_ATOMIC_TEST_ONLY, nullptr);
+      if (ret >= 0)
+        m_softRefused.insert(m_softRefused.end(), tried.begin(), tried.end());
+    }
+  }
   if (ret < 0)
   {
     if (strict)
@@ -901,6 +921,7 @@ void CDRMAtomic::FinishRequest(bool accepted)
   // Hades: the request that went out stays the one to fall back to, also when it was a fallback
   // itself (FinishAtomicRequest())
   FinishAtomicRequest(m_atomicRequestQueue, m_req, accepted);
+  m_soft.clear();
   ++m_requestGeneration;
 
   if (m_inFenceFd != -1)
@@ -1623,6 +1644,19 @@ bool CDRMAtomic::SetActive(bool active)
   m_modesetRetry.Asked(); // (Hades)
   m_active = active;
 
+  return true;
+}
+
+bool CDRMAtomic::AddSoftProperty(CDRMObject* object,
+                                 const char* name,
+                                 uint64_t value,
+                                 uint64_t instead)
+{
+  if (!AddProperty(object, name, value))
+    return false;
+  if (value == instead)
+    return true;
+  m_soft.push_back({object, name, value, instead});
   return true;
 }
 
