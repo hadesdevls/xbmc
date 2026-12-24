@@ -16,8 +16,11 @@
 #include "cores/AudioEngine/Utils/AEUtil.h"
 #include "cores/DataCacheCore.h"
 #include "cores/VideoPlayer/Interface/DemuxPacket.h"
+#include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
+#include "settings/lib/Setting.h"
+#include "settings/lib/SettingsManager.h"
 #include "utils/StringUtils.h"
 #include "utils/MathUtils.h"
 #include "utils/log.h"
@@ -133,6 +136,18 @@ CVideoPlayerAudio::CVideoPlayerAudio(CDVDClock* pClock,
   m_messageQueue.SetMaxTimeSize(messageQueueTimeSize);
 
   m_disconAdjustTimeMs = processInfo.GetMaxPassthroughOffSyncDuration();
+
+  // Hades: the settings that decide whether and how the stream passes through, and how it is
+  // decoded (OnSettingChanged())
+  CServiceBroker::GetSettingsComponent()->GetSettings()->GetSettingsManager()->RegisterCallback(
+      this, {CSettings::SETTING_AUDIOOUTPUT_PASSTHROUGH, CSettings::SETTING_AUDIOOUTPUT_CONFIG,
+             CSettings::SETTING_AUDIOOUTPUT_AC3PASSTHROUGH,
+             CSettings::SETTING_AUDIOOUTPUT_EAC3PASSTHROUGH,
+             CSettings::SETTING_AUDIOOUTPUT_DTSPASSTHROUGH,
+             CSettings::SETTING_AUDIOOUTPUT_DTSHDPASSTHROUGH,
+             CSettings::SETTING_AUDIOOUTPUT_TRUEHDPASSTHROUGH,
+             CSettings::SETTING_AUDIOOUTPUT_DTSHDCOREFALLBACK,
+             CSettings::SETTING_AUDIOOUTPUT_HADESDRC});
 }
 
 namespace
@@ -153,6 +168,9 @@ bool LIVEAUDIO::SyncToDisplayKeepsPassthroughNow()
 
 CVideoPlayerAudio::~CVideoPlayerAudio()
 {
+  CServiceBroker::GetSettingsComponent()->GetSettings()->GetSettingsManager()->UnregisterCallback(
+      this);
+
   StopThread();
 
   // close the stream, and don't wait for the audio to be finished
@@ -225,6 +243,16 @@ std::string PassthroughRefusal(AVCodecID codec, int profile)
          "on it says it takes)";
 }
 } // namespace
+
+void CVideoPlayerAudio::OnSettingChanged(const std::shared_ptr<const CSetting>& setting)
+{
+  if (!setting)
+    return;
+  if (setting->GetId() == CSettings::SETTING_AUDIOOUTPUT_HADESDRC)
+    m_decoderSettingChanged = true;
+  else
+    m_passthroughSettingChanged = true;
+}
 
 bool CVideoPlayerAudio::OpenStream(CDVDStreamInfo hints)
 {
@@ -735,6 +763,34 @@ bool CVideoPlayerAudio::ProcessDecoderOutput(DVDAudioFrame &audioframe)
       }
     }
 
+    // Hades: a setting of passthrough, or of the decoder, changed during playback: it applies now
+    // (the frame in hand is the last one of the codec that goes, as when the display is reset)
+    const bool passthroughSetting = m_passthroughSettingChanged.exchange(false);
+    // (a compression set in advancedsettings.xml takes priority: the setting then changes nothing)
+    const bool decoderSetting =
+        m_decoderSettingChanged.exchange(false) &&
+        CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_audioApplyDrc < 0.0f;
+    using LIVEAUDIO::SETTINGS::CodecCheck;
+    CodecCheck check;
+    if (LIVEAUDIO::SETTINGS::CheckFor(passthroughSetting, decoderSetting,
+                                      m_pAudioCodec->NeedPassthrough(),
+                                      m_streaminfo.codec == AV_CODEC_ID_AC3 ||
+                                          m_streaminfo.codec == AV_CODEC_ID_EAC3,
+                                      &check))
+    {
+      const std::string before = m_pAudioCodec->GetName();
+      const bool switched = SwitchCodecIfNeeded(check);
+      CLog::Log(LOGINFO, "CVideoPlayerAudio: an audio setting changed during playback ({}): {}",
+                check == CodecCheck::DECODER ? "of the decoder" : "of passthrough",
+                !switched ? std::string("the stream plays as it did")
+                          : "it applies now: " + before + " -> " + m_pAudioCodec->GetName());
+      if (switched)
+      {
+        audioframe.nb_frames = 0;
+        return false;
+      }
+    }
+
     // demuxer reads metatags that influence channel layout
     if (m_streaminfo.codec == AV_CODEC_ID_FLAC && m_streaminfo.channellayout)
       audioframe.format.m_channelLayout = CAEUtil::GetAEChannelLayout(m_streaminfo.channellayout);
@@ -1022,7 +1078,7 @@ bool CVideoPlayerAudio::AcceptsData() const
   return !full;
 }
 
-bool CVideoPlayerAudio::SwitchCodecIfNeeded()
+bool CVideoPlayerAudio::SwitchCodecIfNeeded(LIVEAUDIO::SETTINGS::CodecCheck check)
 {
   if (m_displayReset)
     CLog::Log(LOGINFO, "CVideoPlayerAudio: display reset occurred, checking for passthrough");
@@ -1043,11 +1099,12 @@ bool CVideoPlayerAudio::SwitchCodecIfNeeded()
   std::unique_ptr<CDVDAudioCodec> codec = CDVDFactoryCodec::CreateAudioCodec(
       m_streaminfo, m_processInfo, allowpassthrough, m_processInfo.AllowDTSHDDecode(), streamType);
 
-  if (!codec || codec->NeedPassthrough() == m_pAudioCodec->NeedPassthrough())
-  {
-    // passthrough state has not changed
+  // passthrough state has not changed (Hades: for a setting, nor which passthrough: the whole of
+  // DTS-HD or its core; for a setting of the decoder, a decoder is wanted again in any case)
+  if (!codec || !LIVEAUDIO::SETTINGS::Replace(check, codec->NeedPassthrough(),
+                                              m_pAudioCodec->NeedPassthrough(), codec->GetName(),
+                                              m_pAudioCodec->GetName()))
     return false;
-  }
 
   m_pAudioCodec = std::move(codec);
   m_hasAudioTimestamp = false;

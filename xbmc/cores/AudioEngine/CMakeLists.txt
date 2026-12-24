@@ -52,6 +52,7 @@ set(HEADERS AEResampleFactory.h
             Utils/AEStreamInfo.h
             Utils/AEUtil.h
             Utils/AudioPresentation.h
+            Utils/AudioSettingsLive.h
             Utils/DialnormOverride.h
             Utils/PackerMAT.h)
 
