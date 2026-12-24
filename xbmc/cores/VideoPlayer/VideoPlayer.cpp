@@ -5950,6 +5950,11 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
   if (hint.flags & AV_DISPOSITION_ATTACHED_PIC)
     return false;
 
+  // Hades: a 3D video of two views that plays one view because it is Dolby Vision whose base layer
+  // is no picture by itself says so in the player information (KODI::MULTIVIEW::KeptToOneView());
+  // the decoder says it where the processor does not keep up with both views
+  CServiceBroker::GetDataCacheCore().SetVideoSecondView(hint.multiviewKeptToOne ? "dvipt" : "");
+
   CLog::Log(LOGINFO, "CVideoPlayer::OpenVideoStream - {}: {}",
             hint.progressive ? "progressive" : "not known to be progressive",
             hint.progressiveReason);
