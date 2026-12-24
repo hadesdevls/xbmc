@@ -68,8 +68,9 @@ public:
   //! (Prepare()): what a check of it before it is drawn takes it to be drawn as
   bool TriesDirect(const dvbridge_geometry& geometry) const
   {
-    return m_directUsable && m_scanout && !geometry.x && !geometry.y && geometry.width == 3840 &&
-           geometry.height == 2160;
+    // (Hades: as Prepare() decides it: a picture that fills the raster, or, with the source
+    // transport, one drawn at its own size anywhere on it)
+    return m_directUsable && m_scanout && dvbridge_render_direct_fits(m_renderer, geometry);
   }
   //! The prepared frame was drawn with the residual of its enhancement layer
   bool PreparedResidual() const { return m_pendingDetail.fel; }
@@ -133,6 +134,11 @@ public:
     //! ... and its level 5 block: the active area on the 3840x2160 raster (left, right, top,
     //! bottom), from the RPU's L5 or, when it has none, made from the picture's place
     int sentL5[4] = {-1, -1, -1, -1};
+    //! Hades: how the frame was sent: 0 as certified source devices send it (the composer's picture
+    //! in the colour representation of its RPU), 1 converted to BT.2020 as the setting asks, 2
+    //! converted although the other is asked for (a picture it does not cover); -1 not known
+    int transport = -1;
+    int signalColorSpace = -1; //!< of the RPU: 0 YCbCr, 2 ICtCp (CCM 001 table 6)
   };
   const PresentedDetail& GetPresentedDetail() const { return m_presentedDetail; }
   //! Presented frames whose L1 differed from the previous presented frame, since the last call.
@@ -143,6 +149,12 @@ public:
   //! area outside the place of the video is cleared again before the next picture; it is not
   //! otherwise (dvbridge_render_texture_drawn()).
   void PQTextureDrawn();
+  //! Hades: how the Dolby Vision signal is sent from the next frame on: as certified source devices
+  //! send it (true), or converted to BT.2020 (dvbridge_render_use_source_transport())
+  void UseSourceTransport(bool use);
+  bool SourceTransportWanted() const { return m_sourceWanted; }
+  //! The prepared frame goes out as certified source devices send it
+  bool SourceTransport() const { return m_prepared && m_pendingDetail.transport == 0; }
 
   // Hades: the check of the bytes of native output (<video><dvverify>, dvbridge_verify.h)
   //! What the check needs is made (about 200 MB of GPU memory); false when it cannot be
@@ -288,6 +300,8 @@ private:
   unsigned int m_l1Changes = 0;
   unsigned m_pendingInfo = 0;
   unsigned int m_framebuffer = 0;
+  bool m_sourceWanted = false; //!< see UseSourceTransport()
+  const char* m_sourceWhyLogged = nullptr; //!< why a frame went out converted, last logged
   bool m_conversion = false; //!< set up by InitializeConversion()
   dvbridge_gl_copier* m_copier = nullptr;
   dvbridge_view m_convertView{}; //!< of the last picture that was reconstructed

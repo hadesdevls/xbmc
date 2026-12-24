@@ -938,6 +938,15 @@
 					<width>885</width>
 					<height>44</height>
 					<aligny>bottom</aligny>
+					<label>[COLOR button_focus]$LOCALIZE[32000]:[/COLOR] $VAR[HadesDVTransportVar]</label>
+					<font>font14</font>
+					<shadowcolor>black</shadowcolor>
+					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.transport))</visible>
+				</control>
+				<control type="label">
+					<width>885</width>
+					<height>44</height>
+					<aligny>bottom</aligny>
 					<label>[COLOR button_focus]$LOCALIZE[31667]:[/COLOR] $VAR[HadesDVDisplayVar]</label>
 					<font>font14</font>
 					<shadowcolor>black</shadowcolor>

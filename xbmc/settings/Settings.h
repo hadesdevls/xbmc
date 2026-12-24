@@ -444,6 +444,9 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVSTEPMODE = "videoscreen.hadesdvstepmode";
   //! ... the composition (0: as ETSI GS CCM 001 composes; 1: libplacebo's own reshaping) ...
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVCOMPOSER = "videoscreen.hadesdvcomposer";
+  //! ... how the signal is sent (0: as certified source devices send it, ETSI GS CCM 001 clause 6;
+  //! 1: reconstructed and converted to BT.2020) ...
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVTRANSPORT = "videoscreen.hadesdvtransport";
   //! ... and whether a picture on the screen is kept there instead of being drawn again
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVKEEPREPEATS = "videoscreen.hadesdvkeeprepeats";
   //! Not shown: the fidelity step-down levels found for the picture formats with each GPU, driver

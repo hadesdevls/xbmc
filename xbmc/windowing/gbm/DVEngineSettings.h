@@ -68,6 +68,12 @@ struct CDVEngineSettings
     SPECIFICATION = 0, //!< as the composer of ETSI GS CCM 001 composes it
     LIBPLACEBO = 1, //!< libplacebo's own reshaping
   };
+  //! videoscreen.hadesdvtransport: how the signal is sent (ETSI GS CCM 001 V1.1.1, clause 6)
+  enum class Transport
+  {
+    CERTIFIED = 0, //!< as certified source devices send it: the composer's picture as it is
+    BT2020 = 1, //!< reconstructed in RGB and converted to BT.2020 YCbCr
+  };
 
   static constexpr int STEP_LEVELS = 4; //!< CDVStepDown::LEVELS, DVBRIDGE_STEP_LEVELS
 
@@ -78,6 +84,7 @@ struct CDVEngineSettings
     int ahead = 0;
     int step = 0;
     int composer = 0;
+    int transport = 0;
     bool keepRepeats = true;
   };
   //! What advancedsettings.xml says (its defaults: nothing)
@@ -96,6 +103,8 @@ struct CDVEngineSettings
   //! without a level set: whether Kodi lowers the fidelity where the GPU cannot keep up
   bool stepAutomatic = true;
   bool ccmComposer = true;
+  //! the pictures that the source transport covers go out so (else all converted)
+  bool sourceTransport = true;
   bool keepRepeats = true;
   // what advancedsettings.xml decided, for the log
   bool aheadByAdvanced = false;
@@ -130,6 +139,7 @@ struct CDVEngineSettings
       s.stepForced = read.step - static_cast<int>(Step::LEVEL_1) + 1;
     s.ccmComposer = read.composer != static_cast<int>(Composer::LIBPLACEBO) && advanced.ccmComposer;
     s.composerByAdvanced = !advanced.ccmComposer;
+    s.sourceTransport = read.transport != static_cast<int>(Transport::BT2020);
     s.keepRepeats = read.keepRepeats && advanced.keepRepeats;
     s.keepRepeatsByAdvanced = !advanced.keepRepeats;
     return s;
@@ -143,8 +153,11 @@ struct CDVEngineSettings
   //! (With the way set it measures nothing: CDVPathChoice::SetMode().)
   bool PathKept() const { return stepForced < 0 && ccmComposer; }
   //! What CDVStepDown measures in this output is kept: not with the way of drawing set (its windows
-  //! are of a way that the automatic choice might not take) or with libplacebo's composition
-  bool StepKept() const { return path == Path::AUTOMATIC && ccmComposer; }
+  //! are of a way that the automatic choice might not take), with libplacebo's composition, or with
+  //! the pictures converted to BT.2020 (the work of a frame is another than that of the transport
+  //! that it finds levels for). What CDVPathChoice measures is of converted frames either way (a
+  //! frame that goes out as certified players send it is not one of the ways it compares).
+  bool StepKept() const { return path == Path::AUTOMATIC && ccmComposer && sourceTransport; }
 
   //! For the log
   std::string Describe() const
@@ -169,6 +182,8 @@ struct CDVEngineSettings
     text += ccmComposer ? "as ETSI GS CCM 001 composes" : "libplacebo's reshaping";
     if (composerByAdvanced)
       text += " (advancedsettings.xml: dvccmcomposer)";
+    text += "; transport ";
+    text += sourceTransport ? "as certified source devices send it" : "converted to BT.2020";
     text += "; repeated pictures ";
     text += keepRepeats ? "kept on the screen" : "drawn again";
     if (keepRepeatsByAdvanced)

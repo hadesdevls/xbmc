@@ -380,6 +380,10 @@ private:
     //! the frame had no GUI elements, and its picture did not stand still: its time is one
     //! that the choice of the way takes
     bool measured = false;
+    //! ... and was drawn one of the two ways that the choice compares (Hades: a frame that goes out
+    //! as certified source devices send it is always drawn directly: its time is one that the
+    //! fidelity step-down takes, not the choice of the way)
+    bool path = false;
     bool asked = false; //!< ... and was asked for drawn directly
     bool direct = false; //!< ... and was drawn directly
     bool comparing = false; //!< ... while the two ways of drawing its load were being compared
@@ -565,7 +569,8 @@ private:
   //! Whether the check is on for this native output (made, when it is, at its first frame)
   bool DVVerifyOn();
   //! The check of a refresh, before it is drawn: whether it is taken
-  bool DVVerifyTake(bool kept, bool clean, bool direct, bool residual, bool bars, double pts);
+  bool DVVerifyTake(
+      bool kept, bool clean, bool direct, bool residual, bool bars, double pts, bool source);
   //! The results that are back are logged (waiting for each up to timeoutMs)
   void DVVerifyCollect(unsigned int timeoutMs);
   //! A comparison was made of the check of this refresh
@@ -573,6 +578,7 @@ private:
   //! The end of the native output: the results, the summary, and what the check took given back
   void DVVerifyEnd();
   void DVGpuTimerTag(bool measured,
+                     bool path,
                      bool asked,
                      bool direct,
                      bool layered,
