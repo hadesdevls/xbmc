@@ -168,6 +168,9 @@ void CJSONVariantParserHandler::PushObject(CVariant variant)
 
   if (m_status == PARSE_STATUS::Object)
   {
+    // Hades: the last value of a name is the one that stays. CVariant gives no other value to a null, so what there was
+    // goes first: what is on m_parse has to be what has just begun
+    m_parse.back()->erase(m_key);
     (*m_parse.back())[m_key] = std::move(variant);
     m_parse.push_back(&((*m_parse.back())[m_key]));
   }
