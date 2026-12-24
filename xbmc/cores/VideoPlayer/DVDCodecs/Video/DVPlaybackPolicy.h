@@ -88,7 +88,10 @@ constexpr bool RpuRepeated(bool hevc, bool codedRpu)
  */
 constexpr bool CpuPicturesEligible(int profile, bool enhancementLayer, bool ownMetadata)
 {
-  return ownMetadata && !enhancementLayer && (profile == 5 || profile == 8 || profile == 10);
+  // (Hades: and 20, of which the base view plays where it is not two views: single-layer, its own
+  // RPU on every access unit as profile 5 has it)
+  return ownMetadata && !enhancementLayer &&
+         (profile == 5 || profile == 8 || profile == 10 || profile == 20);
 }
 
 // Hades: the size of a frame of the transport of native Dolby Vision, and of its mode: the window,
@@ -532,6 +535,23 @@ constexpr bool NativeAllowed(OutputChoice choice)
          choice == OutputChoice::DOLBY_VISION || choice == OutputChoice::HDR10PLUS;
 }
 
+/*!
+ * rief Hades: whether a Dolby Vision stream of this profile may go out natively
+ *
+ * Not profile 20, Dolby Vision in MV-HEVC (the 3D films made for the Vision Pro, Apple's only
+ * Dolby Vision for stereo video). Its base view with its RPU could go to a display in Dolby Vision
+ * as profile 5 does (Dolby defines its base layer of compatibility 0 as that of profile 5), but no
+ * display was seen taking it so, and one that does not take its RPU shows wrong colours or
+ * nothing. It is rebuilt by the bridge and sent as HDR10, or mapped to SDR, as profile 5 is on a
+ * display without Dolby Vision (BaseLayerIsNoPicture()); with an HLG base layer (compatibility 4)
+ * it plays as HLG. (Its two views, a 3D picture, never go out in Dolby Vision: no display takes
+ * Dolby Vision in 3D over HDMI, and a stereoscopic video is never eligible: Eligible().)
+ */
+constexpr bool NativeProfile(int profile)
+{
+  return profile != 20;
+}
+
 //! Hades: a choice that reconstructs every Dolby Vision stream for output as HDR10, and never sends
 //! it natively: HDR10 (as kept for a file before 1.0 RC7), REBUILT_HDR10 and REBUILT_HDR10PLUS,
 //! which differ only in what goes out with the rebuilt picture (RebuiltHdr10PlusOf())
@@ -707,10 +727,17 @@ constexpr ConversionSetting ConversionSettingOf(bool convert, bool alsoEnhanceme
  * compatible with nothing (bl_signal_compatibility_id 0; by the profile, no such stream was at
  * hand). The base layer of every other stream is a picture by itself, the version made for
  * displays without Dolby Vision.
+ *
+ * Hades: and profile 20 (MV-HEVC) with compatibility 0, which Dolby's table of profiles defines as
+ * profile 5: "None, Dolby Vision proprietary 10 bit", BT.2020 with "PQ with reshaping" and the
+ * matrix IPT-PQ-C2 of SMPTE ST 2128 (Dolby Vision bitstream profiles, Online Delivery Kit). Before,
+ * its base view was shown as it is, as PQ in BT.2020: green and purple, as users of other players
+ * report of such files. (Its compatibility 4 is HLG, a picture by itself.)
  */
 constexpr bool BaseLayerIsNoPicture(int profile, int compatibility)
 {
-  return profile == 5 || (profile == 10 && compatibility == 0);
+  return profile == 5 || (profile == 10 && compatibility == 0) ||
+         (profile == 20 && compatibility == 0);
 }
 
 /*!
