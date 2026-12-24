@@ -58,6 +58,9 @@ struct Entry
  * The counters of the player count from its start, and it loses pictures by design at a start, a
  * seek, a pause, a change of mode and while it waits for data. Those are no fault of anything, so
  * what is lost then, and for SETTLE_S after it, is not an event; what steady playback loses is.
+ * At the start the display also changes its mode, and the queues fill: START_S of playback. What is
+ * lost in those moments while the video plays is counted apart (Early()), so that a page can say
+ * that it was then. What a seek itself leaves out was never to be shown, and is not counted.
  * Pictures lost close together are one event. The first output that settles is where the video
  * began, and only another one after it is a change.
  */
@@ -65,6 +68,7 @@ class CLedger
 {
 public:
   static constexpr double SETTLE_S = 5.0;
+  static constexpr double START_S = 15.0;
   static constexpr double GAP_S = 3.0; //!< the interface was not drawn: settle again
   static constexpr double TOGETHER_S = 10.0;
   static constexpr size_t MAX_ENTRIES = 100;
@@ -100,7 +104,9 @@ public:
     {
       m_playedS += gap;
       const int lost = s.dropped - last.dropped + s.skipped - last.skipped;
-      if (lost > 0 && wasSettled)
+      if (lost > 0 && (!wasSettled || m_playedS < START_S))
+        m_early += lost;
+      else if (lost > 0)
       {
         m_lost += lost;
         if (!m_entries.empty() && m_entries.back().what == What::LOST &&
@@ -133,7 +139,11 @@ public:
   }
 
   const std::vector<Entry>& Entries() const { return m_entries; }
+  //! pictures lost with the video under way
   int Lost() const { return m_lost; }
+  //! ... and, apart from those, at the start or just after a seek or a pause
+  int Early() const { return m_early; }
+  int LostInAll() const { return m_lost + m_early; }
   int OutOfData() const { return m_outOfData; }
   //! seconds played at normal speed
   double Played() const { return m_playedS; }
@@ -152,6 +162,7 @@ private:
   double m_playedS = 0.0;
   double m_lostAt = 0.0;
   int m_lost = 0;
+  int m_early = 0;
   int m_outOfData = 0;
   std::string m_output;
   std::string m_newOutput;

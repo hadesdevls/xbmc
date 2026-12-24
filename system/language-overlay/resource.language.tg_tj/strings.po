@@ -13378,3 +13378,11 @@ msgstr "садо {0:s} s барвақттар"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Нури филми Dolby Vision-ро дар саҳифаи Dolby Vision-и маълумоти плеер (тугмаи O) мекашад: равшантарин кадр ва нури миёнаи ҳар лаҳза, аз метаданнони ҳар кадр. Филми диски ин дастгоҳ пурра кашида мешавад: он як бор дар пасзамина, бо афзалияти пасттарин ва бо суръати маҳдуд хонда мешавад, ва натиҷа барои дафъаи оянда нигоҳ дошта мешавад. Филми аз шабакаатон ё аз интернет ҳангоми пахш кашида мешавад, ва барои он чизи дигар хонда намешавад."
+
+msgctxt "#67439"
+msgid "{0:d} in {1:s}"
+msgstr "{0:d} дар {1:s}"
+
+msgctxt "#67440"
+msgid "At the start or after a jump: {0:d}"
+msgstr "Дар оғоз ё пас аз гузариш: {0:d}"

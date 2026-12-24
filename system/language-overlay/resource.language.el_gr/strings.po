@@ -9246,3 +9246,11 @@ msgstr "ήχος {0:s} s νωρίτερα"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Σχεδιάζει το φως μιας ταινίας Dolby Vision στη σελίδα Dolby Vision των πληροφοριών αναπαραγωγής (πλήκτρο O): το φωτεινότερο καρέ και το μέσο φως κάθε στιγμής, από τα μεταδεδομένα κάθε καρέ. Μια ταινία σε δίσκο αυτής της συσκευής σχεδιάζεται ολόκληρη: διαβάζεται μία φορά στο παρασκήνιο, με τη χαμηλότερη προτεραιότητα και με περιορισμένο ρυθμό, και το αποτέλεσμα κρατιέται για την επόμενη φορά. Μια ταινία από το δίκτυό σας ή από το διαδίκτυο σχεδιάζεται καθώς παίζει, και δεν διαβάζεται τίποτα παραπάνω γι' αυτήν."
+
+msgctxt "#67439"
+msgid "{0:d} in {1:s}"
+msgstr "{0:d} σε {1:s}"
+
+msgctxt "#67440"
+msgid "At the start or after a jump: {0:d}"
+msgstr "Στην αρχή ή μετά από άλμα: {0:d}"

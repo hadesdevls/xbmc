@@ -4918,3 +4918,11 @@ msgstr "sunet cu {0:s} s mai devreme"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Desenează lumina unui film Dolby Vision în pagina Dolby Vision din informațiile despre player (tasta O): cel mai luminos cadru și lumina medie din fiecare moment, din metadatele fiecărui cadru. Un film de pe un disc al acestui dispozitiv este desenat întreg: se citește o dată în fundal, la prioritatea cea mai mică și cu o viteză limitată, iar rezultatul este păstrat pentru data viitoare. Unul din rețea sau de pe internet este desenat pe măsură ce se redă și nu se citește nimic în plus pentru el."
+
+msgctxt "#67439"
+msgid "{0:d} in {1:s}"
+msgstr "{0:d} în {1:s}"
+
+msgctxt "#67440"
+msgid "At the start or after a jump: {0:d}"
+msgstr "La început sau după un salt: {0:d}"

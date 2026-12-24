@@ -19150,3 +19150,11 @@ msgstr "дуу {0:s} с эрт"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Тоглуулагчийн мэдээллийн Dolby Vision хуудсан дээр (O товч) Dolby Vision киноны гэрлийг зурна: бүх кадрын мета өгөгдлөөс мөч бүрийн хамгийн тод кадр, дундаж гэрэл. Энэ төхөөрөмжийн диск дээрх киног бүхэлд нь зурна: нэг удаа арын дэвсгэрт, хамгийн бага ач холбогдолтой, хязгаарлагдмал хурдаар уншиж, үр дүнг дараагийн удаад хадгална. Сүлжээ эсвэл интернэтийнхийг тоглохын хэрээр зурах бөгөөд үүний тулд нэмж юу ч уншихгүй."
+
+msgctxt "#67439"
+msgid "{0:d} in {1:s}"
+msgstr "{1:s}-д {0:d}"
+
+msgctxt "#67440"
+msgid "At the start or after a jump: {0:d}"
+msgstr "Эхэнд эсвэл үсрэлтийн дараа: {0:d}"

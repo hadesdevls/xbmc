@@ -36086,3 +36086,15 @@ msgstr ""
 msgctxt "#67409"
 msgid "Pictures lost"
 msgstr ""
+
+#. Hades: the player information, pictures lost: {0:d} how many, {1:s} the time played, as "8 min"
+#: xbmc/utils/PlaybackWatch.cpp
+msgctxt "#67439"
+msgid "{0:d} in {1:s}"
+msgstr ""
+
+#. Hades: the player information, pictures lost: {0:d} how many of them were just after the start or a jump
+#: xbmc/utils/PlaybackWatch.cpp
+msgctxt "#67440"
+msgid "At the start or after a jump: {0:d}"
+msgstr ""

@@ -11842,3 +11842,11 @@ msgstr "звук {0:s} s порано"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Ја црта светлината на Dolby Vision филм на Dolby Vision страницата од информациите за плеерот (тастерот O): најсветлиот кадар и просечната светлина на секој момент, од метаподатоците на секој кадар. Филм на диск на овој уред се црта цел: еднаш се чита во позадина, со најнизок приоритет и со ограничена брзина, а резултатот се чува за следниот пат. Филм од вашата мрежа или од интернет се црта додека се репродуцира и ништо повеќе не се чита за него."
+
+msgctxt "#67439"
+msgid "{0:d} in {1:s}"
+msgstr "{0:d} за {1:s}"
+
+msgctxt "#67440"
+msgid "At the start or after a jump: {0:d}"
+msgstr "На почетокот или по скок: {0:d}"

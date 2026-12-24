@@ -4566,3 +4566,11 @@ msgstr "소리 {0:s}초 빠르게"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "플레이어 정보(O 키)의 Dolby Vision 페이지에 Dolby Vision 영화의 밝기를 그립니다: 매 프레임의 메타데이터에서 각 시점의 가장 밝은 프레임과 평균 밝기입니다. 이 기기의 디스크에 있는 영화는 전체를 그립니다. 백그라운드에서 가장 낮은 우선순위와 제한된 속도로 한 번 읽고, 결과는 다음번을 위해 저장합니다. 네트워크나 인터넷의 영화는 재생하면서 그리며, 이를 위해 따로 읽지 않습니다."
+
+msgctxt "#67439"
+msgid "{0:d} in {1:s}"
+msgstr "{1:s} 동안 {0:d}"
+
+msgctxt "#67440"
+msgid "At the start or after a jump: {0:d}"
+msgstr "시작할 때 또는 건너뛴 뒤: {0:d}"

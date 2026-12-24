@@ -20742,3 +20742,11 @@ msgstr "శబ్దం {0:s} సె ముందుగా"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "ప్లేయర్ సమాచారం (O కీ) Dolby Vision పేజీలో Dolby Vision సినిమా కాంతిని గీస్తుంది: ప్రతి ఫ్రేమ్ మెటాడేటా నుండి, ప్రతి క్షణం అత్యంత ప్రకాశవంతమైన ఫ్రేమ్, సగటు వెలుగు. ఈ పరికరంలోని డిస్క్‌లో ఉన్న సినిమా పూర్తిగా గీయబడుతుంది: అది అత్యల్ప ప్రాధాన్యతతో, పరిమిత రేటులో నేపథ్యంలో ఒకసారి చదవబడుతుంది, ఫలితం తర్వాతిసారికి ఉంచబడుతుంది. మీ నెట్‌వర్క్ లేదా ఇంటర్నెట్ నుండి వచ్చేది ప్లే అవుతుండగానే గీయబడుతుంది, దానికోసం అదనంగా ఏమీ చదవబడదు."
+
+msgctxt "#67439"
+msgid "{0:d} in {1:s}"
+msgstr "{1:s}లో {0:d}"
+
+msgctxt "#67440"
+msgid "At the start or after a jump: {0:d}"
+msgstr "మొదట్లో లేదా దూకిన తర్వాత: {0:d}"

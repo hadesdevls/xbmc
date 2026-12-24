@@ -6834,3 +6834,11 @@ msgstr "bunyi {0:s} s lebih awal"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Melukis cahaya filem Dolby Vision pada halaman Dolby Vision maklumat pemain (kekunci O): bingkai paling cerah dan cahaya purata setiap saat, daripada metadata setiap bingkai. Filem pada cakera peranti ini dilukis seluruhnya: ia dibaca sekali di latar belakang, pada keutamaan paling rendah dan kadar yang terhad, dan hasilnya disimpan untuk kali seterusnya. Yang daripada rangkaian anda atau internet dilukis semasa dimainkan, dan tiada apa-apa lagi dibaca untuknya."
+
+msgctxt "#67439"
+msgid "{0:d} in {1:s}"
+msgstr "{0:d} dalam {1:s}"
+
+msgctxt "#67440"
+msgid "At the start or after a jump: {0:d}"
+msgstr "Di permulaan atau selepas lompatan: {0:d}"

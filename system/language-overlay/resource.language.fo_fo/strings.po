@@ -15562,3 +15562,11 @@ msgstr "ljóð {0:s} s fyrr"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Teknar ljósið í einum Dolby Vision-filmi á Dolby Vision-síðuni í upplýsingini um avspælingina (knøtturin O): ljósasta rammin og miðal ljósið í hvørjari løtu, frá metadátunum í hvørjari rammu. Ein filmur á einum diski í hesi eind verður teknaður heilur: hann verður lisin eina ferð í bakgrundini, við lægstu raðfesting og avmarkaðari ferð, og úrslitið verður goymt til næstu ferð. Ein frá netinum hjá tær ella frá internetinum verður teknaður, meðan hann verður spældur, og einki meira verður lisið til tað."
+
+msgctxt "#67439"
+msgid "{0:d} in {1:s}"
+msgstr "{0:d} í {1:s}"
+
+msgctxt "#67440"
+msgid "At the start or after a jump: {0:d}"
+msgstr "Í byrjanini ella eftir eitt lop: {0:d}"

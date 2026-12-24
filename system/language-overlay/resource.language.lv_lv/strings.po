@@ -8210,3 +8210,11 @@ msgstr "skaņa {0:s} s agrāk"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Atskaņotāja informācijas (taustiņš O) Dolby Vision lapā uzzīmē Dolby Vision filmas gaismu: katra brīža spilgtāko kadru un vidējo gaismu no katra kadra metadatiem. Filma šīs ierīces diskā tiek uzzīmēta visa: to vienreiz nolasa fonā ar zemāko prioritāti un ierobežotā ātrumā, un rezultātu patur nākamajai reizei. Filma no jūsu tīkla vai interneta tiek zīmēta atskaņošanas gaitā, un tās dēļ nekas vairāk netiek nolasīts."
+
+msgctxt "#67439"
+msgid "{0:d} in {1:s}"
+msgstr "{0:d} {1:s} laikā"
+
+msgctxt "#67440"
+msgid "At the start or after a jump: {0:d}"
+msgstr "Sākumā vai pēc pārlēciena: {0:d}"

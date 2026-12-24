@@ -216,7 +216,13 @@ std::string Report(const CGUIWindow& home)
       return StringUtils::SecondsToTimeString(std::lround(watch.Ledger().Played()),
                                               TIME_FORMAT_H_MM_SS);
     if (key == "lost")
-      return std::to_string(watch.Ledger().Lost());
+    {
+      const auto& ledger = watch.Ledger();
+      return std::to_string(ledger.LostInAll()) +
+             (ledger.Early() > 0
+                  ? StringUtils::Format(" ({} at the start or after a jump)", ledger.Early())
+                  : "");
+    }
     if (key == "outofdata")
       return std::to_string(watch.Ledger().OutOfData());
     return {};

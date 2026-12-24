@@ -13598,3 +13598,11 @@ msgstr "oro {0:s} hēkona i mua"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Ka tā i te rama o tētahi kiriata Dolby Vision i te whārangi Dolby Vision o te mōhiohio kaipurei (kī O): te anga kanapa rawa me te rama toharite o ia wā, mai i te raraunga whakamārama o ia anga. Ko tētahi kiriata kei runga i tētahi kōpae o tēnei pūrere ka tāia katoatia: ka pānuitia kotahi i muri, i te whakaarotau iti rawa me te tere kua whakawhāitihia, ā, ka puritia te hua mō tērā wā. Ko tētahi mai i tō whatunga, i te ipurangi rānei, ka tāia i a ia e purei ana, ā, kāore he atu mea e pānuitia mōna."
+
+msgctxt "#67439"
+msgid "{0:d} in {1:s}"
+msgstr "{0:d} i roto i te {1:s}"
+
+msgctxt "#67440"
+msgid "At the start or after a jump: {0:d}"
+msgstr "I te tīmatanga, i muri rānei i te peke: {0:d}"

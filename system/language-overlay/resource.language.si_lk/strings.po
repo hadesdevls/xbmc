@@ -17370,3 +17370,11 @@ msgstr "ශබ්දය තත්පර {0:s} ක් කලින්"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "වාදක තොරතුරු (O යතුර) හි Dolby Vision පිටුවේ Dolby Vision චිත්‍රපටයක ආලෝකය අඳියි: සෑම රාමුවකම පාර-දත්තවලින්, එක් එක් මොහොතේ දීප්තිමත්ම රාමුව සහ සාමාන්‍ය ආලෝකය. මෙම උපාංගයේ තැටියක ඇති චිත්‍රපටයක් සම්පූර්ණයෙන් අඳිනු ලැබේ: එය පසුබිමේ, අවම ප්‍රමුඛතාවයෙන් සහ සීමිත වේගයකින් එක් වරක් කියවනු ලබන අතර, ප්‍රතිඵලය ඊළඟ වර සඳහා රඳවා ගනී. ඔබේ ජාලයෙන් හෝ අන්තර්ජාලයෙන් එන එකක් වාදනය වන විට අඳිනු ලබන අතර, ඒ සඳහා වැඩිපුර කිසිවක් නොකියවේ."
+
+msgctxt "#67439"
+msgid "{0:d} in {1:s}"
+msgstr "{1:s} තුළ {0:d}"
+
+msgctxt "#67440"
+msgid "At the start or after a jump: {0:d}"
+msgstr "ආරම්භයේ හෝ පැනීමකින් පසු: {0:d}"

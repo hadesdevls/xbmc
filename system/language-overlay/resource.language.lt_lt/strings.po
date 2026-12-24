@@ -5798,3 +5798,11 @@ msgstr "garsas {0:s} sek. anksčiau"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Grotuvo informacijos (mygtukas O) Dolby Vision puslapyje nupiešia Dolby Vision filmo šviesą: ryškiausią kadrą ir vidutinę kiekvienos akimirkos šviesą pagal kiekvieno kadro metaduomenis. Filmas šio įrenginio diske nupiešiamas visas: jis vieną kartą nuskaitomas fone, žemiausiu prioritetu ir ribota sparta, o rezultatas išsaugomas kitam kartui. Filmas iš jūsų tinklo ar interneto piešiamas grojant, ir jam niekas papildomai nenuskaitoma."
+
+msgctxt "#67439"
+msgid "{0:d} in {1:s}"
+msgstr "{0:d} per {1:s}"
+
+msgctxt "#67440"
+msgid "At the start or after a jump: {0:d}"
+msgstr "Pradžioje arba po šuolio: {0:d}"

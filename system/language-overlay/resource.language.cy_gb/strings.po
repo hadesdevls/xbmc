@@ -10942,3 +10942,11 @@ msgstr "sain {0:s} eil yn gynharach"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Yn lluniadu golau ffilm Dolby Vision ar dudalen Dolby Vision gwybodaeth y chwaraewr (yr allwedd O): ffrâm ddisgleiriaf a golau cyfartalog pob eiliad, o fetadata pob ffrâm. Lluniadir ffilm ar ddisg y ddyfais hon yn gyfan: caiff ei darllen unwaith yn y cefndir, ar y flaenoriaeth isaf ac ar gyfradd gyfyngedig, a chedwir y canlyniad ar gyfer y tro nesaf. Lluniadir un o'ch rhwydwaith neu o'r rhyngrwyd wrth iddo chwarae, ac ni ddarllenir dim mwy ar ei gyfer."
+
+msgctxt "#67439"
+msgid "{0:d} in {1:s}"
+msgstr "{0:d} mewn {1:s}"
+
+msgctxt "#67440"
+msgid "At the start or after a jump: {0:d}"
+msgstr "Ar y dechrau neu ar ôl naid: {0:d}"

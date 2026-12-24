@@ -19198,3 +19198,11 @@ msgstr "आवाज़ {0:s} से॰ पहले"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "प्लेयर की जानकारी (कुंजी O) के Dolby Vision पेज पर Dolby Vision फ़िल्म की रोशनी दिखाता है: हर क्षण का सबसे चमकदार फ़्रेम और औसत रोशनी, हर फ़्रेम के मेटाडेटा से। इस डिवाइस की डिस्क पर रखी फ़िल्म पूरी बनाई जाती है: उसे पृष्ठभूमि में एक बार, सबसे कम प्राथमिकता पर और सीमित दर से पढ़ा जाता है, और नतीजा अगली बार के लिए रखा जाता है। आपके नेटवर्क या इंटरनेट की फ़िल्म चलते-चलते बनाई जाती है, और उसके लिए कुछ अतिरिक्त नहीं पढ़ा जाता।"
+
+msgctxt "#67439"
+msgid "{0:d} in {1:s}"
+msgstr "{1:s} में {0:d}"
+
+msgctxt "#67440"
+msgid "At the start or after a jump: {0:d}"
+msgstr "शुरू में या छलाँग के बाद: {0:d}"

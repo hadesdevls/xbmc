@@ -10882,3 +10882,11 @@ msgstr "ħoss {0:s} s aktar kmieni"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Jiddisinja d-dawl ta' film Dolby Vision fuq il-paġna Dolby Vision tal-informazzjoni tal-player (ċavetta O): l-aktar frejm qawwi u d-dawl medju ta' kull mument, mill-metadata ta' kull frejm. Film fuq diska ta' dan l-apparat jiġi ddisinjat sħiħ: jinqara darba fl-isfond, bl-inqas prijorità u b'rata limitata, u r-riżultat jinżamm għall-ħabta li jmiss. Wieħed min-netwerk tiegħek jew mill-internet jiġi ddisinjat waqt li jdoqq, u ma jinqara xejn aktar għalih."
+
+msgctxt "#67439"
+msgid "{0:d} in {1:s}"
+msgstr "{0:d} f’{1:s}"
+
+msgctxt "#67440"
+msgid "At the start or after a jump: {0:d}"
+msgstr "Fil-bidu jew wara qabża: {0:d}"

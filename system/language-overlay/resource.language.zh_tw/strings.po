@@ -4290,3 +4290,11 @@ msgstr "聲音提前 {0:s} 秒"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "在播放器資訊（O 鍵）的 Dolby Vision 頁面上，依每一影格的中繼資料繪製 Dolby Vision 影片的亮度：每個時刻的最亮影格和平均亮度。本裝置磁碟上的影片會完整繪製：以最低優先順序和有限速率在背景讀取一次，結果保留供下次使用。來自網路或網際網路的影片則邊播放邊繪製，不會為此多讀任何資料。"
+
+msgctxt "#67439"
+msgid "{0:d} in {1:s}"
+msgstr "{1:s}內 {0:d}"
+
+msgctxt "#67440"
+msgid "At the start or after a jump: {0:d}"
+msgstr "開始時或跳轉後：{0:d}"

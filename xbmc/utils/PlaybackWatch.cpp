@@ -142,7 +142,7 @@ void CPlaybackWatch::Declare(Properties& info)
        {"hades.conn.from", "hades.conn.code", "hades.conn.state", "hades.conn.arriving",
         "hades.conn.arrivingbar", "hades.conn.takes", "hades.conn.takesbar", "hades.conn.fastest",
         "hades.conn.ahead", "hades.conn.least", "hades.conn.out", "hades.conn.emptyin",
-        "hades.conn.note", "hades.ev.lost", "hades.ev.lostcount"})
+        "hades.conn.note", "hades.ev.lost", "hades.ev.lostcount", "hades.ev.lostearly"})
     info[key] = "";
   for (const Row& row : ROWS)
   {
@@ -221,8 +221,16 @@ void CPlaybackWatch::Publish(Properties& info) const
   else if (m_ledger.Played() > 0.0)
     info["hades.conn.out"] = Text(13170);
 
-  info["hades.ev.lost"] = StringUtils::Format(Text(66121), m_ledger.Lost());
+  // (how many, and in how long: one in two hours is not one in ten seconds; and how many of them
+  // were at the start or after a jump, which are no fault of anything)
+  const int played = static_cast<int>(m_ledger.Played());
+  info["hades.ev.lost"] =
+      StringUtils::Format(Text(67439), m_ledger.LostInAll(),
+                          played < 60 ? StringUtils::Format(Text(14045), played)
+                                      : StringUtils::Format(Text(14044), played / 60));
   info["hades.ev.lostcount"] = std::to_string(m_ledger.Lost());
+  if (m_ledger.Early() > 0)
+    info["hades.ev.lostearly"] = StringUtils::Format(Text(67440), m_ledger.Early());
   // (the last one first)
   auto entry = entries.rbegin();
   for (const Row& row : ROWS)

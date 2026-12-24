@@ -6762,3 +6762,11 @@ msgstr "son {0:s} s antes"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Debuxa a luz dunha película Dolby Vision na páxina Dolby Vision da información do reprodutor (tecla O): o fotograma máis brillante e a luz media de cada momento, a partir dos metadatos de cada fotograma. Unha película nun disco deste equipo debúxase enteira: lese unha vez en segundo plano, coa prioridade máis baixa e a un ritmo limitado, e o resultado gárdase para a próxima vez. Unha da túa rede ou de internet debúxase mentres se reproduce, e non se le nada máis para ela."
+
+msgctxt "#67439"
+msgid "{0:d} in {1:s}"
+msgstr "{0:d} en {1:s}"
+
+msgctxt "#67440"
+msgid "At the start or after a jump: {0:d}"
+msgstr "Ao comezar ou tras un salto: {0:d}"

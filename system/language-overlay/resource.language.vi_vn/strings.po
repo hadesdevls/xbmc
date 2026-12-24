@@ -8454,3 +8454,11 @@ msgstr "âm thanh sớm {0:s} giây"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "Vẽ ánh sáng của phim Dolby Vision trên trang Dolby Vision của thông tin trình phát (phím O): khung hình sáng nhất và độ sáng trung bình ở mỗi thời điểm, từ siêu dữ liệu của từng khung. Phim trên ổ đĩa của thiết bị này được vẽ trọn vẹn: nó được đọc một lần ở chế độ nền, với ưu tiên thấp nhất và tốc độ giới hạn, và kết quả được giữ cho lần sau. Phim từ mạng của bạn hoặc từ internet được vẽ trong khi phát, và không đọc thêm gì cho việc đó."
+
+msgctxt "#67439"
+msgid "{0:d} in {1:s}"
+msgstr "{0:d} trong {1:s}"
+
+msgctxt "#67440"
+msgid "At the start or after a jump: {0:d}"
+msgstr "Lúc bắt đầu hoặc sau khi tua: {0:d}"

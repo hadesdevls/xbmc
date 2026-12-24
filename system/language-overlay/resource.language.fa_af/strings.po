@@ -21234,3 +21234,11 @@ msgstr "صدا {0:s} ثانیه زودتر"
 msgctxt "#67423"
 msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
 msgstr "نور فیلم Dolby Vision را در صفحه Dolby Vision معلومات پخش‌کننده (کلید O) رسم می‌کند: روشن‌ترین فریم و اوسط نور هر لحظه، از فراداده هر فریم. فیلمی روی دیسک این دستگاه کامل رسم می‌شود: یک بار در پس‌زمینه، با پایین‌ترین اولویت و با سرعت محدود خوانده می‌شود و نتیجه برای دفعه بعد نگه داشته می‌شود. فیلمی از شبکه شما یا از اینترنت همزمان با پخش رسم می‌شود و چیز بیشتری برای آن خوانده نمی‌شود."
+
+msgctxt "#67439"
+msgid "{0:d} in {1:s}"
+msgstr "{0:d} در {1:s}"
+
+msgctxt "#67440"
+msgid "At the start or after a jump: {0:d}"
+msgstr "در آغاز یا پس از پرش: {0:d}"

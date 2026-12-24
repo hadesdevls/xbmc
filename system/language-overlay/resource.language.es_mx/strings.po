@@ -4779,3 +4779,11 @@ msgstr "Techo"
 msgctxt "#67409"
 msgid "Pictures lost"
 msgstr "Imágenes perdidas"
+
+msgctxt "#67439"
+msgid "{0:d} in {1:s}"
+msgstr "{0:d} en {1:s}"
+
+msgctxt "#67440"
+msgid "At the start or after a jump: {0:d}"
+msgstr "Al empezar o después de un salto: {0:d}"
