@@ -131,14 +131,19 @@ struct PlannerParams
  * PlannerParams::afterCut measures of the new shot were made.
  *
  * Interface: as it opens over the video, it gets the depth in front of the nearest thing of the
- * whole picture in the last PlannerParams::hold seconds (never behind the subtitles), and keeps it
- * while it is open; it comes forward only to stay in front of the subtitles.
+ * whole picture in the last PlannerParams::hold seconds, and never behind the subtitles shown then,
+ * and keeps it, unchanged, while it is open: neither the picture, nor the subtitles that come
+ * while it is open (each with its own depth, or a disc's offsets that change from frame to frame),
+ * nor a seek or a flush of the player (Reset()) move it. (Hades, 1.3.1: it came forward to every
+ * subtitle nearer than itself, and a seek with it open put it back at the plane of the screen; a 3D
+ * tester saw the player's information "jump around in depth".)
  */
 class CPlanner
 {
 public:
   explicit CPlanner(const PlannerParams& params = {}) : m_params(params) {}
 
+  //! Forgets what was measured. Hades: the depth of an interface that is open stays (Gui())
   void Reset();
 
   /*!
@@ -202,6 +207,7 @@ private:
   uint64_t m_seenSeq{0};
 
   float m_gui{0.0f};
+  bool m_guiOpen{false}; //!< the interface was drawn over the video at the last Gui()
 };
 
 } // namespace STEREODEPTH
