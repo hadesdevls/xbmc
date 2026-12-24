@@ -115,8 +115,11 @@ protected:
                            [this, &key]
                            {
                              m_created++;
-                             return std::make_shared<CNfsContext>(key, "server", "/export",
-                                                                  nullptr);
+                             auto context = std::make_shared<CNfsContext>(key, "server", "/export",
+                                                                          nullptr);
+                             if (m_mounts)
+                               context->SetMounted();
+                             return context;
                            });
   }
 
@@ -143,8 +146,23 @@ protected:
 
   CNfsContextPool m_pool;
   std::atomic<unsigned int> m_created{0};
+  bool m_mounts{true}; // Hades: the server mounts the export at once on every context
 };
 } // namespace
+
+// Hades: a server that takes one connection must not be asked for a second one by the readers that
+// wait for the first to be mounted
+TEST_F(TestNfsContextPool, NoOtherContextIsMadeUntilOneIsMounted)
+{
+  m_mounts = false;
+  const auto leases = CheckoutConcurrently(MAX_CONTEXTS);
+  EXPECT_EQ(1u, CountUsers(leases).size());
+  EXPECT_EQ(1u, m_created);
+
+  (*leases.front()).SetMounted();
+  const CNfsContextLease another = Checkout();
+  EXPECT_EQ(2u, m_created);
+}
 
 TEST_F(TestNfsContextPool, ReusesContextWithoutUsers)
 {

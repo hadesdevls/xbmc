@@ -65,6 +65,10 @@ constexpr auto KEEP_ALIVE_TIMEOUT = 45s; // half of lease_time
 // close fast unused contexts when no active connections, and an export's extra contexts
 constexpr auto IDLE_TIMEOUT = 30s;
 constexpr int KEEP_ALIVE_READ_TIMEOUT_MS = 1000;
+// Hades: an export's extra connection is mounted within this, or done without
+constexpr int EXTRA_MOUNT_TIMEOUT_MS = 2000;
+// Hades: how long a server that took no more connections is asked for no more
+constexpr auto SERVER_LIMIT_TIMEOUT = 1h;
 
 constexpr auto SETTING_NFS_VERSION = "nfs.version";
 constexpr int DEFAULT_NFS_VERSION = 3; // libnfs's, when none is set
@@ -434,10 +438,21 @@ CNfsContextLease CNfsContextPool::Checkout(const std::string& key,
       ++it;
   }
 
+  // Hades: the server took no more than these
+  if (const auto limit = m_limits.find(key); limit != m_limits.end())
+  {
+    if (now < limit->second.until)
+      maxContexts = std::min(maxContexts, limit->second.contexts);
+    else
+      m_limits.erase(limit);
+  }
+
   std::shared_ptr<CNfsContext> context;
   const auto leastUsed = std::ranges::min_element(contexts, {}, [](const auto& candidate)
                                                   { return candidate->m_users; });
-  if (leastUsed != contexts.end() && ((*leastUsed)->m_users == 0 || contexts.size() >= maxContexts))
+  // Hades: and another one is made only once the server has mounted one
+  if (leastUsed != contexts.end() && ((*leastUsed)->m_users == 0 ||
+                                      contexts.size() >= maxContexts || !HasMounted(contexts)))
   {
     context = *leastUsed;
   }
@@ -450,6 +465,7 @@ CNfsContextLease CNfsContextPool::Checkout(const std::string& key,
         m_contexts.erase(key);
       return {};
     }
+    context->m_extra = !contexts.empty();
     contexts.push_back(context);
   }
 
@@ -504,11 +520,31 @@ void CNfsContextPool::Retire(const CNfsContext& context)
     m_contexts.erase(entry);
 }
 
+bool CNfsContextPool::HasMounted(const std::vector<std::shared_ptr<CNfsContext>>& contexts)
+{
+  return std::ranges::any_of(contexts, [](const auto& context)
+                             { return context->m_mountState == CNfsContext::MountState::MOUNTED; });
+}
+
+bool CNfsContextPool::StopAtPresent(const std::string& key)
+{
+  std::unique_lock lock(m_lock);
+
+  const auto entry = m_contexts.find(key);
+  if (entry == m_contexts.end() || !HasMounted(entry->second))
+    return false;
+
+  m_limits[key] = {static_cast<unsigned int>(entry->second.size()),
+                   std::chrono::steady_clock::now() + SERVER_LIMIT_TIMEOUT};
+  return true;
+}
+
 void CNfsContextPool::RetireAll()
 {
   decltype(m_contexts) contexts; // destroyed after m_lock
   std::unique_lock lock(m_lock);
   contexts.swap(m_contexts);
+  m_limits.clear();
 
   for (auto& entry : contexts)
   {
@@ -630,31 +666,41 @@ CNfsContextLease CNfsConnection::GetContext(const CURL& url, std::string& relati
       settingsComponent ? settingsComponent->GetAdvancedSettings() : nullptr;
   const unsigned int maxContexts = advancedSettings ? advancedSettings->m_nfsMaxConnections : 1;
 
-  CNfsContextLease context = m_pool.Checkout(
-      key, maxContexts,
-      [&]() -> std::shared_ptr<CNfsContext>
-      {
-        CLog::Log(LOGDEBUG, "NFS: Creating a new context for {}.", key);
-        struct nfs_context* pNfsContext = InitNfsContext();
-        if (!pNfsContext)
-        {
-          CLog::Log(LOGERROR, "NFS: Error initcontext in GetContext.");
-          return {};
-        }
-        return std::make_shared<CNfsContext>(key, resolvedHostName, exportPath, pNfsContext);
-      });
-  if (!context)
-    return {};
+  const CNfsContextPool::Factory create = [&]() -> std::shared_ptr<CNfsContext>
+  {
+    CLog::Log(LOGDEBUG, "NFS: Creating a new context for {}.", key);
+    struct nfs_context* pNfsContext = InitNfsContext();
+    if (!pNfsContext)
+    {
+      CLog::Log(LOGERROR, "NFS: Error initcontext in GetContext.");
+      return {};
+    }
+    return std::make_shared<CNfsContext>(key, resolvedHostName, exportPath, pNfsContext);
+  };
 
-  // Whoever locks a new context first mounts it, later callers wait here for the result.
-  std::unique_lock lock(*context);
-  if (context->m_mountState == CNfsContext::MountState::NONE)
-    mount(*context, url.GetHostName());
+  // Hades: a server may take a few connections only, or a single one: where it has one of ours and
+  // doesn't mount another, the ones it has are shared, as when there was one for each export.
+  // Each pass that fails leaves the pool with a context less.
+  while (true)
+  {
+    CNfsContextLease context = m_pool.Checkout(key, maxContexts, create);
+    if (!context)
+      return {};
 
-  if (context->m_mountState != CNfsContext::MountState::MOUNTED)
-    return {};
+    {
+      // Whoever locks a new context first mounts it, later callers wait here for the result.
+      std::unique_lock lock(*context);
+      if (context->m_mountState == CNfsContext::MountState::NONE)
+        mount(*context, url.GetHostName());
 
-  return context;
+      if (context->m_mountState == CNfsContext::MountState::MOUNTED)
+        return context;
+    }
+
+    if (!m_pool.StopAtPresent(key))
+      return {};
+    CLog::Log(LOGINFO, "NFS: {} takes no more connections, the open ones are shared", key);
+  }
 }
 
 // called with the context lock held
@@ -663,15 +709,25 @@ void CNfsConnection::mount(CNfsContext& context, const std::string& hostName)
   struct nfs_context* pNfsContext = context.GetNfsContext();
   context.m_nfsVersion = setOptions(pNfsContext);
 
+  // Hades: an export's extra context can be done without, so its mount doesn't wait long for a
+  // server that answers the others
+  const int timeout = nfs_get_timeout(pNfsContext);
+  if (context.m_extra)
+    nfs_set_timeout(pNfsContext, timeout > 0 ? std::min(timeout, EXTRA_MOUNT_TIMEOUT_MS)
+                                             : EXTRA_MOUNT_TIMEOUT_MS);
+
   //we connect to the directory of the path. This will be the "root" path of this connection then.
   //So all fileoperations are relative to this mountpoint...
   const int nfsRet =
       nfs_mount(pNfsContext, context.m_resolvedHostName.c_str(), context.m_exportPath.c_str());
 
+  if (context.m_extra)
+    nfs_set_timeout(pNfsContext, timeout);
+
   if (nfsRet != 0)
   {
-    CLog::Log(LOGERROR, "NFS: Failed to mount nfs share: {} ({})", context.m_exportPath,
-              nfs_get_error(pNfsContext));
+    CLog::Log(context.m_extra ? LOGWARNING : LOGERROR, "NFS: Failed to mount nfs share: {} ({})",
+              context.m_exportPath, nfs_get_error(pNfsContext));
     context.m_mountState = CNfsContext::MountState::FAILED;
     RetireContext(context);
     return;
@@ -720,7 +776,7 @@ void CNfsConnection::mount(CNfsContext& context, const std::string& hostName)
 
   context.m_readChunkSize = readChunkSize;
   context.m_writeChunkSize = writeChunkSize;
-  context.m_mountState = CNfsContext::MountState::MOUNTED;
+  context.SetMounted();
 }
 
 void CNfsConnection::RetireContext(const CNfsContext& context)

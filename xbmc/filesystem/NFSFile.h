@@ -50,6 +50,9 @@ public:
   uint64_t GetMaxWriteChunkSize() const { return m_writeChunkSize; }
   int GetNfsVersion() const { return m_nfsVersion; }
 
+  // Hades: the server has mounted the export on it, so another context may be made beside it
+  void SetMounted() { m_mountState = MountState::MOUNTED; }
+
   // The keep alive list may only be changed while holding the context lock.
   //adds the filehandle to the keep alive list or resets
   //the timeout for this filehandle if already in list
@@ -80,7 +83,7 @@ private:
   struct nfs_context* const m_pNfsContext;
 
   // written while mounting, under the context lock
-  MountState m_mountState = MountState::NONE;
+  std::atomic<MountState> m_mountState{MountState::NONE}; // Hades: the pool reads it
   uint64_t m_readChunkSize = 0;
   uint64_t m_writeChunkSize = 0;
   int m_nfsVersion = 3;
@@ -88,6 +91,8 @@ private:
   // guarded by the pool's lock
   unsigned int m_users = 0;
   bool m_retired = false;
+  // Hades: made where the server had mounted another; set before the context is handed out
+  bool m_extra = false;
 
   mutable CCriticalSection m_stateLock; // guards the two members below, never held across I/O
   std::chrono::time_point<std::chrono::steady_clock> m_lastUsed;
@@ -128,6 +133,7 @@ public:
   // Takes a use of a context for key: one without users, else a new one from create(), called
   // under the pool lock, while key has fewer than maxContexts, else the one with fewest users.
   // Expired contexts are replaced.
+  // Hades: an extra one is made only where one is mounted and the server takes more.
   CNfsContextLease Checkout(const std::string& key,
                             unsigned int maxContexts,
                             const Factory& create);
@@ -135,6 +141,10 @@ public:
   // Stops handing context out. It is dropped once its last user releases it.
   void Retire(const CNfsContext& context);
   void RetireAll();
+
+  // Hades: the server didn't mount one more context for key: Checkout() goes on with those it has.
+  // false if it has none mounted.
+  bool StopAtPresent(const std::string& key);
 
   // Removes the contexts without users that have expired, or every one without users if all.
   // An export's first context expires after CONTEXT_TIMEOUT, its others after IDLE_TIMEOUT.
@@ -149,11 +159,19 @@ public:
 private:
   friend class CNfsContextLease;
   void Release(CNfsContext& context);
+  static bool HasMounted(const std::vector<std::shared_ptr<CNfsContext>>& contexts);
+
+  struct Limit
+  {
+    unsigned int contexts;
+    TimePoint until;
+  };
 
   mutable CCriticalSection m_lock;
   // host + export -> contexts, oldest first
   std::map<std::string, std::vector<std::shared_ptr<CNfsContext>>> m_contexts;
   std::vector<std::shared_ptr<CNfsContext>> m_retired; // until their last user leaves
+  std::map<std::string, Limit> m_limits; // Hades: of the servers that took no more contexts
 };
 
 class CNfsConnection
