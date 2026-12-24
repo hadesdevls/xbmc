@@ -1273,6 +1273,8 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   const bool direct = m_dvPath[layered].Direct(foreseen);
   m_dvFrame = m_dvBridge->PrepareHardware(layer, enhancement, metadata, geometry,
                                           overlayFree && direct);
+  if (m_dvFrame && overlayFree)
+    m_dvPlainDirect = m_dvBridge->Direct() ? 1 : 0;
   // The load it turned out to be of: the same frame, with or without its residual.
   uint64_t load = 0;
   if (m_dvFrame && foreseen != 0)
@@ -1436,6 +1438,7 @@ bool CWinSystemGbmGLESContext::EndDVBridge()
   m_dvAheadLatencyMs = 0.0f;
   m_dvAheadModeRead = false;
   m_dvStepRead = false;
+  m_dvPlainDirect = -1;
   if (m_dvAhead.Ended())
     CLog::Log(LOGWARNING,
               "DVBridge: frames could not be presented a frame ahead in several videos in a row: "
@@ -1524,7 +1527,8 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       {"hades.dv.layers", ""}, {"hades.dv.cm", ""}, {"hades.dv.l1", ""}, {"hades.dv.l2", ""},
       {"hades.dv.l5", ""}, {"hades.dv.l6", ""}, {"hades.dv.mode", ""}, {"hades.dv.shown", ""},
       {"hades.dv.notshown", ""}, {"hades.dv.gap", ""}, {"hades.dv.l1changes", ""},
-      {"hades.dv.fel", ""}};
+      {"hades.dv.fel", ""}, {"hades.dv.gpu", ""}, {"hades.dv.headroom", ""},
+      {"hades.dv.path", ""}, {"hades.dv.ahead", ""}, {"hades.dv.step", ""}};
   if (native && m_dvBridge && m_dvBridge->GetPresentedDetail().valid)
   {
     const auto& d = m_dvBridge->GetPresentedDetail();
@@ -1561,6 +1565,27 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       // FEL presentations of the last 10 s with the residual reconstructed, of all FEL ones
       if (const unsigned int all = m_dvLastWindow.fel + m_dvLastWindow.felWithoutLayer)
         info["hades.dv.fel"] = StringUtils::Format("{} / {}", m_dvLastWindow.fel, all);
+      // The average GPU time of a frame in the last 10 s (of all of them: those with GUI
+      // elements, this information among them, too), and what it leaves of a refresh period
+      if (m_dvLastWindow.gpuMs >= 0)
+      {
+        info["hades.dv.gpu"] = StringUtils::Format("{:.1f}", m_dvLastWindow.gpuMs);
+        if (m_dvLastWindow.periodMs > 0)
+        {
+          const double headroom = m_dvLastWindow.periodMs - m_dvLastWindow.gpuMs;
+          info["hades.dv.headroom"] =
+              StringUtils::Format("{:.1f}", std::abs(headroom) < 0.05 ? 0.0 : headroom);
+        }
+      }
+    }
+    if (native)
+    {
+      // How the frames are drawn: the way of the last one without GUI elements, whether they
+      // are presented a frame ahead, and their fidelity step-down level
+      if (m_dvPlainDirect >= 0)
+        info["hades.dv.path"] = m_dvPlainDirect ? "direct" : "composed";
+      info["hades.dv.ahead"] = m_dvAheadShown ? "yes" : "no";
+      info["hades.dv.step"] = std::to_string(m_dvStepLevel);
     }
   }
   for (const auto& [key, value] : info)
@@ -2047,6 +2072,9 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
   m_dvLastWindow.l1Changes = m_dvBridge ? m_dvBridge->TakeL1Changes() : 0;
   m_dvLastWindow.fel = m_dvStats.fel;
   m_dvLastWindow.felWithoutLayer = m_dvStats.felWithoutLayer;
+  m_dvLastWindow.gpuMs =
+      m_dvStats.gpuFrames ? m_dvStats.gpuSumMs / m_dvStats.gpuFrames : -1.0;
+  m_dvLastWindow.periodMs = DVRefreshPeriodMs();
   // Keep measuring the gap across the period boundary.
   const auto lastShown = m_dvStats.lastShown;
   const bool hasLastShown = m_dvStats.hasLastShown;

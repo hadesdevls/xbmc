@@ -810,6 +810,14 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.layers),MEL)">BL + EL (MEL)</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.layers),BL)">BL</value>
 	</variable>
+	<variable name="HadesDVPathVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.path),direct)">$LOCALIZE[31743]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.path),composed)">$LOCALIZE[31744]</value>
+	</variable>
+	<variable name="HadesDVAheadVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.ahead),yes)">$LOCALIZE[107]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.dv.ahead),no)">$LOCALIZE[106]</value>
+	</variable>
 	<variable name="HadesDVDisplayVar">
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.display),standard)">$LOCALIZE[31668]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.display),legacy)">$LOCALIZE[31683]</value>

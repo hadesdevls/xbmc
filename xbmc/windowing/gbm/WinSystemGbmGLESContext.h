@@ -339,6 +339,10 @@ private:
   int m_dvStepForced = -1; //!< the settings, read for ...
   bool m_dvStepRead = false; //!< ... this native output
   bool m_dvStepLogged = false; //!< a forced level was told in the log
+  //! How the last frame without GUI elements of this native output was drawn: directly (1),
+  //! composed (0), none yet (-1). For the player information, which is a GUI element itself:
+  //! the frames with GUI elements are always composed
+  int m_dvPlainDirect = -1;
   void DVGpuTimerTag(
       bool measured, bool asked, bool direct, bool layered, uint64_t load, bool playing);
   //! A frame was drawn whose GPU time is not known (see CDVPathChoice::Untimed())
@@ -378,6 +382,8 @@ private:
     unsigned int l1Changes = 0;
     unsigned int fel = 0;
     unsigned int felWithoutLayer = 0;
+    double gpuMs = -1; //!< average GPU time of a frame (-1: none was timed)
+    double periodMs = 0; //!< the refresh period then
   } m_dvLastWindow;
   //! Publish what native Dolby Vision output is doing as hades.dv.* properties of the Home
   //! window (read by the player information dialog), at most twice a second unless forced.
