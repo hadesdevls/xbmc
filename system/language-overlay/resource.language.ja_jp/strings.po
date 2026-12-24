@@ -1,0 +1,2528 @@
+# The translations of Kodi's core strings that LibreELEC Hades brings for this language, used only where the language
+# add-on has none made from the English of this build (system/language-overlay/README.txt)
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ja_jp\n"
+
+msgctxt "#295"
+msgid "Low latency mode"
+msgstr "低遅延モード"
+
+msgctxt "#433"
+msgid "Would you really like to remove '{0:s}' from the library?"
+msgstr "'{0:s}' をライブラリから本当に削除しますか？"
+
+msgctxt "#462"
+msgid "Subtitle stream"
+msgstr "字幕ストリーム"
+
+msgctxt "#641"
+msgid "Preamp for files with ReplayGain information"
+msgstr "ReplayGain 情報があるファイルのプリアンプ"
+
+msgctxt "#642"
+msgid "Preamp for files without ReplayGain information"
+msgstr "ReplayGain 情報がないファイルのプリアンプ"
+
+msgctxt "#667"
+msgid "Enable Dolby Digital transcoding"
+msgstr "Dolby Digital トランスコーディングを有効にする"
+
+msgctxt "#688"
+msgid "Set the border size."
+msgstr "縁取りのサイズを設定します。"
+
+msgctxt "#689"
+msgid "Set the border colour."
+msgstr "縁取りの色を設定します。"
+
+msgctxt "#690"
+msgid "Set the blur."
+msgstr "ぼかしを設定します。"
+
+msgctxt "#691"
+msgid "Set the shadow colour."
+msgstr "影の色を設定します。"
+
+msgctxt "#692"
+msgid "Set the shadow opacity."
+msgstr "影の不透明度を設定します。"
+
+msgctxt "#693"
+msgid "Set the shadow size."
+msgstr "影のサイズを設定します。"
+
+msgctxt "#853"
+msgid "Any channel from client \"{0:s}\""
+msgstr "クライアント \"{0:s}\" の任意のチャンネル"
+
+msgctxt "#854"
+msgid "Any channel from any client"
+msgstr "任意のクライアントの任意のチャンネル"
+
+msgctxt "#855"
+msgid "Recently added channels"
+msgstr "最近追加されたチャンネル"
+
+msgctxt "#856"
+msgid "Client"
+msgstr "クライアント"
+
+msgctxt "#857"
+msgid "System"
+msgstr "システム"
+
+msgctxt "#858"
+msgid "User"
+msgstr "ユーザー"
+
+msgctxt "#859"
+msgid "{0:s} [All channels]"
+msgstr "{0:s} [すべてのチャンネル]"
+
+msgctxt "#860"
+msgid "Delete after watching"
+msgstr "視聴後に削除"
+
+msgctxt "#861"
+msgid "Configure whether recordings should be deleted after watching."
+msgstr "視聴後に録画を削除するかどうかを設定します。"
+
+msgctxt "#862"
+msgid "No"
+msgstr "いいえ"
+
+msgctxt "#863"
+msgid "Ask"
+msgstr "確認"
+
+msgctxt "#864"
+msgid "Yes"
+msgstr "はい"
+
+msgctxt "#865"
+msgid "Do you want to delete this recording?"
+msgstr "この録画を削除しますか？"
+
+msgctxt "#866"
+msgid "Recording deleted: '{0:s}'"
+msgstr "録画を削除しました: '{0:s}'"
+
+msgctxt "#1020"
+msgid "Enter path..."
+msgstr "パスを入力..."
+
+msgctxt "#1451"
+msgid "Restart playback after waking up"
+msgstr "スリープ解除後に再生を再開"
+
+msgctxt "#2204"
+msgid "Select this option if you want to passthrough DTS-HD formats as DTS, otherwise, DTS-HD formats will be played via PCM"
+msgstr "DTS-HD 形式を DTS としてパススルーする場合はこのオプションを選択します。選択しない場合、DTS-HD 形式は PCM で再生されます"
+
+msgctxt "#10009"
+msgid "Confirm add-on configuration removal"
+msgstr "アドオン設定の削除の確認"
+
+msgctxt "#10010"
+msgid "Select add-on configuration to remove"
+msgstr "削除するアドオン設定を選択"
+
+msgctxt "#10012"
+msgid "Add-on configurations and settings"
+msgstr "アドオン設定"
+
+msgctxt "#10013"
+msgid "Edit add-on settings"
+msgstr "アドオン設定を編集"
+
+msgctxt "#10014"
+msgid "Add add-on configuration"
+msgstr "アドオン設定を追加"
+
+msgctxt "#10015"
+msgid "Remove add-on configuration"
+msgstr "アドオン設定を削除"
+
+msgctxt "#10017"
+msgid "Add-on configuration"
+msgstr "アドオン設定"
+
+msgctxt "#10019"
+msgid "Do you want to remove the add-on configuration \"{0:s}\"?"
+msgstr "アドオン設定 \"{0:s}\" を削除しますか？"
+
+msgctxt "#10020"
+msgid "Edit \"{0:s}\" [{1:s}]"
+msgstr "\"{0:s}\" [{1:s}] を編集"
+
+msgctxt "#10823"
+msgid "Video Filter"
+msgstr "ビデオフィルター"
+
+msgctxt "#10824"
+msgid "Stretch Mode"
+msgstr "ストレッチモード"
+
+msgctxt "#10826"
+msgid "Advanced Settings"
+msgstr "詳細設定"
+
+msgctxt "#10827"
+msgid "Video Rotation"
+msgstr "ビデオの回転"
+
+msgctxt "#10828"
+msgid "Port Setup"
+msgstr "ポート設定"
+
+msgctxt "#10829"
+msgid "Select Savestate"
+msgstr "セーブステートを選択"
+
+msgctxt "#10830"
+msgid "Select Savestate"
+msgstr "セーブステートを選択"
+
+msgctxt "#10831"
+msgid "Players"
+msgstr "プレーヤー"
+
+msgctxt "#12023"
+msgid "Resume from"
+msgstr "再開位置"
+
+msgctxt "#12396"
+msgid "Thank you!"
+msgstr "ありがとうございます!"
+
+msgctxt "#12397"
+msgid "Kodi is brought to you with love from the Kodi Foundation, a 501(c)(3) nonprofit organization. Thank you for using our software!"
+msgstr "Kodi は 501(c)(3) 非営利団体である Kodi Foundation の愛をこめてお届けしています。ご利用ありがとうございます!"
+
+msgctxt "#12398"
+msgid "kodi.tv/donate"
+msgstr "kodi.tv/donate"
+
+msgctxt "#13019"
+msgid "Mounted optical disc"
+msgstr "マウント済みの光ディスク"
+
+msgctxt "#13202"
+msgid "Reload profile '{0:s}'?"
+msgstr "プロファイル '{0:s}' を再読み込みしますか？"
+
+msgctxt "#13298"
+msgid "Disconnected"
+msgstr "切断"
+
+msgctxt "#13362"
+msgid "Continue watching"
+msgstr "続きを視聴"
+
+msgctxt "#13363"
+msgid "Refresh all content"
+msgstr "すべてのコンテンツをリフレッシュ"
+
+msgctxt "#13364"
+msgid "Stop refreshing"
+msgstr "リフレッシュを停止"
+
+msgctxt "#13392"
+msgid "Stream selection"
+msgstr "ストリームの選択"
+
+msgctxt "#13417"
+msgid "Allow use DXVA Video Super Resolution"
+msgstr "DXVA ビデオ超解像の使用を許可"
+
+msgctxt "#13418"
+msgid "Use high precision processing"
+msgstr "高精度処理を使用"
+
+msgctxt "#13424"
+msgid "Choose playlist"
+msgstr "プレイリストを選択"
+
+msgctxt "#13436"
+msgid "Adjust display HDR mode"
+msgstr "ディスプレイの HDR モードを調整"
+
+msgctxt "#13458"
+msgid "Use Decoder filter"
+msgstr "デコーダーフィルターを使用"
+
+msgctxt "#13459"
+msgid "Enable/Disable the filter that blocks certain Android software decoders. This filter is configurable via the [userdata]/decoderfilter.xml file."
+msgstr "特定の Android ソフトウェアデコーダーをブロックするフィルターを有効/無効にします。このフィルターは [userdata]/decoderfilter.xml ファイルで設定できます。"
+
+msgctxt "#13470"
+msgid "Use AVC VAAPI"
+msgstr "AVC VAAPI を使用"
+
+msgctxt "#13471"
+msgid "Enable this option to use hardware acceleration for the AVC codec. If disabled the CPU will be used instead."
+msgstr "AVC コーデックでハードウェアアクセラレーションを使用するには、このオプションを有効にします。無効にすると、代わりに CPU が使用されます。"
+
+msgctxt "#13472"
+msgid "HQ upscaler intermediate format"
+msgstr "HQ アップスケーラーの中間フォーマット"
+
+msgctxt "#13473"
+msgid "Sets the precision of the intermediate scaling buffer used in the GPU rendering path. 16 bit precision likely demands more performance. If the hardware is unable to support the selected format, Kodi will fall back to the next best format."
+msgstr "GPU レンダリングパスで使用する中間スケーリングバッファの精度を設定します。16 ビット精度はより高い性能を必要とする可能性があります。ハードウェアが選択したフォーマットをサポートしていない場合、Kodi は次善のフォーマットにフォールバックします。"
+
+msgctxt "#13474"
+msgid "8 bit per channel"
+msgstr "チャンネルあたり 8 ビット"
+
+msgctxt "#13475"
+msgid "10 bit per channel"
+msgstr "チャンネルあたり 10 ビット"
+
+msgctxt "#13476"
+msgid "16 bit per channel"
+msgstr "チャンネルあたり 16 ビット"
+
+msgctxt "#13477"
+msgid "2 bit"
+msgstr "2 ビット"
+
+msgctxt "#13478"
+msgid "3 bit"
+msgstr "3 ビット"
+
+msgctxt "#13479"
+msgid "4 bit"
+msgstr "4 ビット"
+
+msgctxt "#13480"
+msgid "5 bit"
+msgstr "5 ビット"
+
+msgctxt "#13481"
+msgid "6 bit"
+msgstr "6 ビット"
+
+msgctxt "#13482"
+msgid "7 bit"
+msgstr "7 ビット"
+
+msgctxt "#13483"
+msgid "8 bit"
+msgstr "8 ビット"
+
+msgctxt "#13518"
+msgid "When the speed change exceeds this threshold, a pitch-correction filter will be applied. This avoids the \"chipmunk voices\" that normally result from speeding up a video"
+msgstr "速度変化がこのしきい値を超えると、ピッチ補正フィルターが適用されます。これにより、ビデオを高速再生したときに通常発生する「チップマンクボイス」を避けられます"
+
+msgctxt "#13558"
+msgid "Maximum smooth fast-forward speed"
+msgstr "スムース早送りの最大速度"
+
+msgctxt "#13559"
+msgid "{0:d}x"
+msgstr "{0:d}x"
+
+msgctxt "#14085"
+msgid "Video disc insert action"
+msgstr "ビデオディスク挿入時の動作"
+
+msgctxt "#14187"
+msgid "Advanced"
+msgstr "アドバンスド"
+
+msgctxt "#14188"
+msgid "Player audio/video queues"
+msgstr "プレーヤーのオーディオ/ビデオキュー"
+
+msgctxt "#14280"
+msgid "Maintenance"
+msgstr "メンテナンス"
+
+msgctxt "#14281"
+msgid "Clean image cache"
+msgstr "画像キャッシュを整理"
+
+msgctxt "#14282"
+msgid "Immediately remove unused images from the cache - images not associated with an item in the media library nor viewed recently. Kodi does this over time in the background."
+msgstr "未使用の画像(メディアライブラリの項目に関連付けられておらず、最近表示されていない画像)をキャッシュから直ちに削除します。Kodi はバックグラウンドで時間をかけてこれを行います。"
+
+msgctxt "#15217"
+msgid "Action"
+msgstr "アクション"
+
+msgctxt "#15218"
+msgid "Play media"
+msgstr "メディアを再生"
+
+msgctxt "#15219"
+msgid "Show picture"
+msgstr "画像を表示"
+
+msgctxt "#15220"
+msgid "Show content in \"{}\""
+msgstr "\"{}\" 内のコンテンツを表示"
+
+msgctxt "#15221"
+msgid "Execute script"
+msgstr "スクリプトを実行"
+
+msgctxt "#15222"
+msgid "Execute Android app"
+msgstr "Android アプリを実行"
+
+msgctxt "#15223"
+msgid "Execute add-on"
+msgstr "アドオンを実行"
+
+msgctxt "#15312"
+msgid "Achievements"
+msgstr "実績"
+
+msgctxt "#15313"
+msgid "Login to RetroAchievements"
+msgstr "RetroAchievements にログイン"
+
+msgctxt "#15315"
+msgid "Save progress to a new save file"
+msgstr "新しいセーブファイルに進行状況を保存"
+
+msgctxt "#15316"
+msgid "Autosave"
+msgstr "オートセーブ"
+
+msgctxt "#16298"
+msgid "Built-in"
+msgstr "内蔵"
+
+msgctxt "#16315"
+msgid "Lanczos3 - Fast"
+msgstr "Lanczos3 - 高速"
+
+msgctxt "#16323"
+msgid "Spline36 - Fast"
+msgstr "Spline36 - 高速"
+
+msgctxt "#19035"
+msgid "{0:s} can't be played."
+msgstr "{0:s} は再生できません。"
+
+msgctxt "#19036"
+msgid "This recording can't be played."
+msgstr "この録画は再生できません。"
+
+msgctxt "#19041"
+msgid "Refresh channel logos"
+msgstr "チャンネルロゴをリフレッシュ"
+
+msgctxt "#19042"
+msgid "Channel Groups"
+msgstr "チャンネルグループ"
+
+msgctxt "#19044"
+msgid "Please check your configuration."
+msgstr "設定を確認してください。"
+
+msgctxt "#19045"
+msgid "No PVR clients have been started yet. Wait for the PVR clients to start up."
+msgstr "PVR クライアントがまだ起動していません。PVR クライアントが起動するまでお待ちください。"
+
+msgctxt "#19072"
+msgid "In order to add/update a timer the end date and time must be greater than the start date and time."
+msgstr "タイマーを追加/更新するには、終了日時を開始日時より後にする必要があります。"
+
+msgctxt "#19109"
+msgid "Could not save the timer."
+msgstr "タイマーを保存できませんでした。"
+
+msgctxt "#19110"
+msgid "Could not delete the timer."
+msgstr "タイマーを削除できませんでした。"
+
+msgctxt "#19111"
+msgid "PVR backend error."
+msgstr "PVR バックエンドエラー。"
+
+msgctxt "#19164"
+msgid "Could not start recording."
+msgstr "録画を開始できませんでした。"
+
+msgctxt "#19170"
+msgid "Could not stop recording."
+msgstr "録画を停止できませんでした。"
+
+msgctxt "#19186"
+msgid "All selected data will be cleared. Some information cannot be restored from the clients afterwards. Proceed anyway?"
+msgstr "選択したすべてのデータが消去されます。一部の情報は、後でクライアントから復元できません。それでも続行しますか？"
+
+msgctxt "#19187"
+msgid "Clearing data."
+msgstr "データを消去しています。"
+
+msgctxt "#19188"
+msgid "All guide data will be cleared. Are you sure?"
+msgstr "すべてのガイドデータが消去されます。よろしいですか？"
+
+msgctxt "#19193"
+msgid "The channel scan can't be started."
+msgstr "チャンネルスキャンを開始できません。"
+
+msgctxt "#19196"
+msgid "PVR client specific actions"
+msgstr "PVR クライアント固有のアクション"
+
+msgctxt "#19239"
+msgid "Creating PVR clients"
+msgstr "PVR クライアントを作成しています"
+
+msgctxt "#19263"
+msgid "Could not update the timer."
+msgstr "タイマーを更新できませんでした。"
+
+msgctxt "#19272"
+msgid "To use PVR you need to install, enable and configure a PVR add-on. Please visit http://kodi.wiki/view/PVR to learn more."
+msgstr "PVR を使用するには、PVR アドオンをインストールして有効にし、設定する必要があります。詳細は http://kodi.wiki/view/PVR をご覧ください。"
+
+msgctxt "#19280"
+msgid "Client specific settings"
+msgstr "クライアント固有の設定"
+
+msgctxt "#19305"
+msgid "Deleted missed PVR reminder for '{0:s}' on channel '{1:s}' at '{2:s}'"
+msgstr "チャンネル '{1:s}' の '{0:s}' ({2:s}) の見逃した PVR リマインダーを削除しました"
+
+msgctxt "#19306"
+msgid "Deleted missed PVR reminder for channel '{0:s}' at '{1:s}'"
+msgstr "チャンネル '{0:s}' ({1:s}) の見逃した PVR リマインダーを削除しました"
+
+msgctxt "#19307"
+msgid "Reminder for [B]{0:s}[/B] on channel [B]{1:s}[/B] at [B]{2:s}[/B]."
+msgstr "チャンネル [B]{1:s}[/B] の [B]{0:s}[/B] ([B]{2:s}[/B]) のリマインダーです。"
+
+msgctxt "#19308"
+msgid "Reminder for channel [B]{0:s}[/B] at [B]{1:s}[/B]."
+msgstr "チャンネル [B]{0:s}[/B] ([B]{1:s}[/B]) のリマインダーです。"
+
+msgctxt "#19310"
+msgid "Scheduled recording for auto-closed PVR reminder for '{0:s}' on channel '{1:s}' at '{2:s}'"
+msgstr "チャンネル '{1:s}' の '{0:s}' ({2:s}) の自動終了した PVR リマインダーで録画を予約しました"
+
+msgctxt "#19311"
+msgid "Scheduled recording for auto-closed PVR reminder for channel '{0:s}' at '{1:s}'"
+msgstr "チャンネル '{0:s}' ({1:s}) の自動終了した PVR リマインダーで録画を予約しました"
+
+msgctxt "#19314"
+msgid "Schedule recording when auto-closing the reminder popup"
+msgstr "リマインダーのポップアップの自動終了時に録画を予約"
+
+msgctxt "#19316"
+msgid "Start group channel numbers from 1"
+msgstr "グループのチャンネル番号を 1 から開始"
+
+msgctxt "#19329"
+msgid "Allow backend channel numbers with more than one PVR add-on"
+msgstr "複数の PVR アドオンでバックエンドのチャンネル番号を許可"
+
+msgctxt "#19330"
+msgid "Switch to channel when auto-closing the reminder popup"
+msgstr "リマインダーのポップアップの自動終了時にチャンネルを切り替え"
+
+msgctxt "#19331"
+msgid "(Auto-close of this reminder will switch to channel...)"
+msgstr "(このリマインダーが自動終了すると、チャンネルが切り替わります...)"
+
+msgctxt "#19332"
+msgid "Switched to channel for auto-closed PVR reminder for '{0:s}' on channel '{1:s}' at '{2:s}'"
+msgstr "チャンネル '{1:s}' の '{0:s}' ({2:s}) の自動終了した PVR リマインダーでチャンネルを切り替えました"
+
+msgctxt "#19333"
+msgid "Switched to channel for auto-closed PVR reminder for channel '{0:s}' at '{1:s}'"
+msgstr "チャンネル '{0:s}' ({1:s}) の自動終了した PVR リマインダーでチャンネルを切り替えました"
+
+msgctxt "#19334"
+msgid "Providers"
+msgstr "プロバイダー"
+
+msgctxt "#19335"
+msgid "New search..."
+msgstr "新規検索..."
+
+msgctxt "#19336"
+msgid "Edit search..."
+msgstr "検索を編集..."
+
+msgctxt "#19337"
+msgid "Saved searches"
+msgstr "保存した検索"
+
+msgctxt "#19338"
+msgid "Delete this saved search?"
+msgstr "この保存した検索を削除しますか？"
+
+msgctxt "#19339"
+msgid "Ignore finished broadcasts"
+msgstr "終了した放送を無視"
+
+msgctxt "#19340"
+msgid "Ignore future broadcasts"
+msgstr "今後の放送を無視"
+
+msgctxt "#19341"
+msgid "Save the current search?"
+msgstr "現在の検索を保存しますか？"
+
+msgctxt "#19342"
+msgid "[not saved]"
+msgstr "[未保存]"
+
+msgctxt "#19343"
+msgid "[saved]"
+msgstr "[保存済み]"
+
+msgctxt "#19344"
+msgid "Do you want to set a reminder for the selected programme or to switch to the current programme?"
+msgstr "選択した番組のリマインダーを設定しますか？それとも現在の番組に切り替えますか？"
+
+msgctxt "#19345"
+msgid "PVR client add-ons"
+msgstr "PVR クライアントアドオン"
+
+msgctxt "#19346"
+msgid "Display and manage available PVR client add-ons."
+msgstr "利用可能な PVR クライアントアドオンを表示・管理します。"
+
+msgctxt "#19347"
+msgid "None of the active PVR clients provide client-specific settings."
+msgstr "有効な PVR クライアントのいずれにもクライアント固有の設定はありません。"
+
+msgctxt "#19349"
+msgid "User preference"
+msgstr "ユーザー設定"
+
+msgctxt "#19350"
+msgid "Use channel group order from backend(s)"
+msgstr "バックエンドのチャンネルグループの順序を使用"
+
+msgctxt "#19351"
+msgid "Catchup / Video On Demand"
+msgstr "キャッチアップ / ビデオオンデマンド"
+
+msgctxt "#19352"
+msgid "Play next programme automatically"
+msgstr "次の番組を自動的に再生"
+
+msgctxt "#19353"
+msgid "Play programmes from here"
+msgstr "ここから番組を再生"
+
+msgctxt "#19354"
+msgid "Play only this programme"
+msgstr "この番組のみ再生"
+
+msgctxt "#19355"
+msgid "Duplicate"
+msgstr "複製"
+
+msgctxt "#19356"
+msgid "Copy of '{0:s}'"
+msgstr "'{0:s}' のコピー"
+
+msgctxt "#19357"
+msgid "Delete recording"
+msgstr "録画を削除"
+
+msgctxt "#19584"
+msgid "Jazz"
+msgstr "ジャズ"
+
+msgctxt "#19690"
+msgid "PVR has scheduled a reminder for '{0:s}' on channel '{1:s}' in {2:s}."
+msgstr "PVR は、チャンネル '{1:s}' の '{0:s}' のリマインダーを {2:s} 後に予約しています。"
+
+msgctxt "#20326"
+msgid "Do you want reset the calibration to their defaults for \"{0:s}\" resolution?"
+msgstr "\"{0:s}\" 解像度のキャリブレーションをデフォルトにリセットしますか？"
+
+msgctxt "#20327"
+msgid "Current value: {}"
+msgstr "現在の値: {}"
+
+msgctxt "#20472"
+msgid "Show all performers for music videos"
+msgstr "ミュージックビデオのすべての出演者を表示"
+
+msgctxt "#20474"
+msgid "HDR type"
+msgstr "HDR タイプ"
+
+msgctxt "#20475"
+msgid "Has multiple versions"
+msgstr "複数のバージョンあり"
+
+msgctxt "#20476"
+msgid "Has video extras"
+msgstr "ビデオの特典映像あり"
+
+msgctxt "#20477"
+msgid "Do you want to create the new profile in a custom directory?"
+msgstr "新しいプロファイルをカスタムディレクトリに作成しますか？"
+
+msgctxt "#20478"
+msgid "DV profile"
+msgstr "DV プロファイル"
+
+msgctxt "#20479"
+msgid "Watched Mode"
+msgstr "視聴済みモード"
+
+msgctxt "#21344"
+msgid "Enable to use embedded tags in mp4 or mkv files for library metadata. Will prevent scrapers from operating correctly."
+msgstr "ライブラリのメタデータに mp4 または mkv ファイルの埋め込みタグを使用する場合に有効にします。スクレイパーが正しく動作しなくなります。"
+
+msgctxt "#21346"
+msgid "Extension: \"{0:s}\""
+msgstr "拡張子: \"{0:s}\""
+
+msgctxt "#21347"
+msgid "MIME type: \"{0:s}\""
+msgstr "MIME タイプ: \"{0:s}\""
+
+msgctxt "#21348"
+msgid "Special {0:d} - {1:s}"
+msgstr "スペシャル {0:d} - {1:s}"
+
+msgctxt "#21349"
+msgid "Episode {0:d} - {1:s}"
+msgstr "エピソード {0:d} - {1:s}"
+
+msgctxt "#21350"
+msgid "Special"
+msgstr "スペシャル"
+
+msgctxt "#21368"
+msgid "Override subtitles fonts"
+msgstr "字幕フォントを上書き"
+
+msgctxt "#21398"
+msgid "between"
+msgstr "範囲"
+
+msgctxt "#21460"
+msgid "Position on screen"
+msgstr "画面上の位置"
+
+msgctxt "#21463"
+msgid "Bottom of screen"
+msgstr "画面の下部"
+
+msgctxt "#21465"
+msgid "Top of screen"
+msgstr "画面の上部"
+
+msgctxt "#21484"
+msgid "Show support"
+msgstr "対応を表示"
+
+msgctxt "#21485"
+msgid "Supported file extensions and media types"
+msgstr "対応するファイル拡張子とメディアタイプ"
+
+msgctxt "#21486"
+msgid "Episode {0:d}"
+msgstr "エピソード {0:d}"
+
+msgctxt "#21487"
+msgid "Episodes {0:d}-{1:d}"
+msgstr "エピソード {0:d}-{1:d}"
+
+msgctxt "#21488"
+msgid "Season {0:d} Episode {1:d}"
+msgstr "シーズン {0:d} エピソード {1:d}"
+
+msgctxt "#21489"
+msgid "Season {0:d} Episodes {1:d}-{2:d}"
+msgstr "シーズン {0:d} エピソード {1:d}-{2:d}"
+
+msgctxt "#21490"
+msgid "Specials"
+msgstr "スペシャル"
+
+msgctxt "#22076"
+msgid "Default play action"
+msgstr "デフォルトの再生アクション"
+
+msgctxt "#22077"
+msgid "Ask if resumable"
+msgstr "再開可能なら確認"
+
+msgctxt "#24154"
+msgid "Consider Siri remote in idle state after N seconds"
+msgstr "N 秒後に Siri リモコンをアイドル状態とみなす"
+
+msgctxt "#24155"
+msgid "Time to wait before considering the Siri remote in idle state"
+msgstr "Siri リモコンをアイドル状態とみなすまでの待機時間"
+
+msgctxt "#24160"
+msgid "Ignore first tap/swipe/pan of the Siri remote after a period of inactivity"
+msgstr "しばらく操作がなかった後の Siri リモコンの最初のタップ/スワイプ/パンを無視"
+
+msgctxt "#24161"
+msgid "This prevents you from accidental tap/swipe/pan action when you grab the remote in your hand"
+msgstr "リモコンを手に取ったときに、誤ってタップ/スワイプ/パン操作をしてしまうのを防ぎます"
+
+msgctxt "#24163"
+msgid "The higher the value, the more sensitive the pan gesture"
+msgstr "値が大きいほど、パンジェスチャーの感度が高くなります"
+
+msgctxt "#24186"
+msgid "Connecting to database - please wait"
+msgstr "データベースに接続中 - お待ちください"
+
+msgctxt "#24187"
+msgid "Failed to initialise databases - exiting in {} seconds."
+msgstr "データベースの初期化に失敗しました - {} 秒後に終了します。"
+
+msgctxt "#25016"
+msgid "No valid movie playlist has been found."
+msgstr "有効なムービープレイリストが見つかりませんでした。"
+
+msgctxt "#25017"
+msgid "No valid episode playlist has been found."
+msgstr "有効なエピソードプレイリストが見つかりませんでした。"
+
+msgctxt "#25018"
+msgid "Automatic menu selection"
+msgstr "自動メニュー選択"
+
+msgctxt "#25019"
+msgid "Kb/s"
+msgstr "Kb/s"
+
+msgctxt "#25020"
+msgid "Mb/s"
+msgstr "Mb/s"
+
+msgctxt "#25021"
+msgid "used by {0:s}"
+msgstr "{0:s} が使用"
+
+msgctxt "#25022"
+msgid "used by movie"
+msgstr "ムービーが使用"
+
+msgctxt "#25023"
+msgid "used by extra"
+msgstr "特典映像が使用"
+
+msgctxt "#29995"
+msgid "{0:s} (Disc {1:s})"
+msgstr "{0:s} (ディスク {1:s})"
+
+msgctxt "#33104"
+msgid "You have previously enabled the web interface without setting up a password. The web server has been disabled until you either explicitly allow this or set up authentication. Please review your settings."
+msgstr "以前にパスワードを設定せずにウェブインターフェースを有効にしました。明示的に許可するか認証を設定するまで、ウェブサーバーは無効になっています。設定を確認してください。"
+
+msgctxt "#34008"
+msgid "When you need to enter some text, Kodi virtual keyboard will show up instead of the built-in tvOS keyboard"
+msgstr "テキストを入力する必要がある場合、tvOS 内蔵のキーボードの代わりに Kodi の仮想キーボードが表示されます"
+
+msgctxt "#34009"
+msgid "Siri remote pan gesture horizontal sensitivity"
+msgstr "Siri リモコンのパンジェスチャーの水平感度"
+
+msgctxt "#34010"
+msgid "Siri remote pan gesture vertical sensitivity"
+msgstr "Siri リモコンのパンジェスチャーの垂直感度"
+
+msgctxt "#34114"
+msgid "Include LFE when downmixing"
+msgstr "ダウンミックス時に LFE を含める"
+
+msgctxt "#34115"
+msgid "If enabled, this setting will include lfe channel into the mixing when there is no dedicated LFE output channel available. This only makes sense for full range speakers."
+msgstr "有効にすると、専用の LFE 出力チャンネルがない場合に LFE チャンネルをミックスに含めます。これはフルレンジのスピーカーでのみ意味があります。"
+
+msgctxt "#34116"
+msgid "Off"
+msgstr "オフ"
+
+msgctxt "#34117"
+msgid "50%"
+msgstr "50%"
+
+msgctxt "#34118"
+msgid "100%"
+msgstr "100%"
+
+msgctxt "#35110"
+msgid "Ports"
+msgstr "ポート"
+
+msgctxt "#35111"
+msgid "Port Setup"
+msgstr "ポート設定"
+
+msgctxt "#35112"
+msgid "Port {0:s}"
+msgstr "ポート {0:s}"
+
+msgctxt "#35113"
+msgid "Select a Controller"
+msgstr "コントローラーを選択"
+
+msgctxt "#35114"
+msgid "Failed to change controller"
+msgstr "コントローラーの変更に失敗しました"
+
+msgctxt "#35172"
+msgid "Players"
+msgstr "プレーヤー"
+
+msgctxt "#35173"
+msgid "No controllers connected"
+msgstr "接続されているコントローラーがありません"
+
+msgctxt "#35202"
+msgid "Run the game in step with the display when their rates are close, and resample its sound to match. This avoids repeated frames and lowers input lag."
+msgstr "ゲームのレートがディスプレイに近い場合、ディスプレイに合わせてゲームを実行し、サウンドをリサンプリングして合わせます。フレームの繰り返しを避け、入力遅延を低減します。"
+
+msgctxt "#35203"
+msgid "Enable rewind (if supported)"
+msgstr "巻き戻しを有効にする (対応している場合)"
+
+msgctxt "#35217"
+msgid "The savestate can only be loaded with \"{0:s}\". Erase savestate and continue?"
+msgstr "このセーブステートは \"{0:s}\" でのみ読み込めます。セーブステートを消去して続行しますか？"
+
+msgctxt "#35218"
+msgid "Erase savestate"
+msgstr "セーブステートを消去"
+
+msgctxt "#35237"
+msgid "Square pixels"
+msgstr "正方形ピクセル"
+
+msgctxt "#35238"
+msgid "Integer"
+msgstr "整数"
+
+msgctxt "#35239"
+msgid "Integer (square pixels)"
+msgstr "整数 (正方形ピクセル)"
+
+msgctxt "#35240"
+msgid "The emulator \"{0:s}\" couldn't find {1:s}."
+msgstr "エミュレーター \"{0:s}\" で {1:s} が見つかりませんでした。"
+
+msgctxt "#35241"
+msgid "The emulator \"{0:s}\" couldn't find files it needs, such as BIOS files."
+msgstr "エミュレーター \"{0:s}\" で BIOS ファイルなど必要なファイルが見つかりませんでした。"
+
+msgctxt "#35242"
+msgid "Maximum speed change"
+msgstr "最大速度変化"
+
+msgctxt "#35243"
+msgid "How far a game's own rate may be from the display's and still run in step with it. Its speed and sound change by up to this much."
+msgstr "ゲーム自身のレートがディスプレイのレートからどれだけ離れていても、同期して実行できるかを設定します。速度とサウンドは最大でこの分だけ変化します。"
+
+msgctxt "#35249"
+msgid "Save / Load"
+msgstr "セーブ / ロード"
+
+msgctxt "#35253"
+msgid "Enable autosave (if supported)"
+msgstr "オートセーブを有効にする (対応している場合)"
+
+msgctxt "#35260"
+msgid "Select savestate"
+msgstr "セーブステートを選択"
+
+msgctxt "#35262"
+msgid "Enter your RetroAchievements account username"
+msgstr "RetroAchievements アカウントのユーザー名を入力してください"
+
+msgctxt "#35263"
+msgid "Enter your RetroAchievements account password"
+msgstr "RetroAchievements アカウントのパスワードを入力してください"
+
+msgctxt "#35264"
+msgid "RetroAchievements"
+msgstr "RetroAchievements"
+
+msgctxt "#35265"
+msgid "Incorrect User/Password!"
+msgstr "ユーザー名かパスワードが違います!"
+
+msgctxt "#35266"
+msgid "Failed to contact server"
+msgstr "サーバーに接続できませんでした"
+
+msgctxt "#35267"
+msgid "Invalid response from server"
+msgstr "サーバーからの応答が無効です"
+
+msgctxt "#35268"
+msgid "Logged in"
+msgstr "ログイン済み"
+
+msgctxt "#35269"
+msgid "Toggle this setting to log in or out of RetroAchievements."
+msgstr "RetroAchievements へのログインとログアウトを切り替えます。"
+
+msgctxt "#35270"
+msgid "Your account is not verified. Please check your email to complete your sign up."
+msgstr "アカウントが確認されていません。メールを確認して登録を完了してください。"
+
+msgctxt "#35272"
+msgid "Disc menu"
+msgstr "ディスクメニュー"
+
+msgctxt "#35273"
+msgid "Disc selection"
+msgstr "ディスクの選択"
+
+msgctxt "#35274"
+msgid "No disc"
+msgstr "ディスク無し"
+
+msgctxt "#35275"
+msgid "Eject"
+msgstr "取り出し"
+
+msgctxt "#35276"
+msgid "Insert"
+msgstr "挿入"
+
+msgctxt "#35277"
+msgid "Resume game"
+msgstr "ゲームを再開"
+
+msgctxt "#35278"
+msgid "The disc can't be ejected right now."
+msgstr "現在ディスクを取り出せません。"
+
+msgctxt "#35279"
+msgid "The disc can't be inserted right now."
+msgstr "現在ディスクを挿入できません。"
+
+msgctxt "#35280"
+msgid "Select disc"
+msgstr "ディスクを選択"
+
+msgctxt "#35281"
+msgid "Achievement Unlocked"
+msgstr "実績解除"
+
+msgctxt "#35282"
+msgid "Game mastered"
+msgstr "ゲームマスター"
+
+msgctxt "#35283"
+msgid "Game completed"
+msgstr "ゲームコンプリート"
+
+msgctxt "#35284"
+msgid "{0:d} of {1:d} achievements unlocked"
+msgstr "{1:d} 個中 {0:d} 個の実績を解除"
+
+msgctxt "#35285"
+msgid "Log in to RetroAchievements in Settings to use this feature."
+msgstr "この機能を使用するには、設定で RetroAchievements にログインしてください。"
+
+msgctxt "#35286"
+msgid "This game doesn't support RetroAchievements"
+msgstr "このゲームは RetroAchievements に対応していません"
+
+msgctxt "#35287"
+msgid "Achievements"
+msgstr "実績"
+
+msgctxt "#35288"
+msgid "{0:d}% complete"
+msgstr "{0:d}% 達成"
+
+msgctxt "#35289"
+msgid "Unlocked {0:s}"
+msgstr "{0:s} に解除"
+
+msgctxt "#35290"
+msgid "Common"
+msgstr "コモン"
+
+msgctxt "#35291"
+msgid "Uncommon"
+msgstr "アンコモン"
+
+msgctxt "#35292"
+msgid "Rare"
+msgstr "レア"
+
+msgctxt "#35293"
+msgid "Ultra rare"
+msgstr "ウルトラレア"
+
+msgctxt "#35294"
+msgid "{0:d} pts"
+msgstr "{0:d} pts"
+
+msgctxt "#35295"
+msgid "Logged in as {0:s}"
+msgstr "{0:s} としてログイン済み"
+
+msgctxt "#35296"
+msgid "Unlocks will be submitted when the connection returns."
+msgstr "接続が回復すると、解除した実績が送信されます。"
+
+msgctxt "#35297"
+msgid "Pending unlocks have been submitted."
+msgstr "保留中だった解除が送信されました。"
+
+msgctxt "#35298"
+msgid "This savestate is compressed and can't be loaded by this version of Kodi."
+msgstr "このセーブステートは圧縮されており、このバージョンの Kodi では読み込めません。"
+
+msgctxt "#35299"
+msgid "Still looking this game up..."
+msgstr "このゲームをまだ検索中です..."
+
+msgctxt "#35300"
+msgid "Kodi couldn't initialize {0:s} rendering for this game. This display supports {1:s}."
+msgstr "Kodi はこのゲームの {0:s} レンダリングを初期化できませんでした。このディスプレイは {1:s} に対応しています。"
+
+msgctxt "#35301"
+msgid "Kodi couldn't initialize {0:s} rendering for this game on this display."
+msgstr "Kodi はこのディスプレイでこのゲームの {0:s} レンダリングを初期化できませんでした。"
+
+msgctxt "#35302"
+msgid "Earn achievements worth double points. Rewind, loading save states, slow motion and cheats are unavailable while this is on, and turning it on restarts the game."
+msgstr "2 倍のポイントがもらえる実績を獲得できます。有効な間は、巻き戻し、セーブステートの読み込み、スローモーション、チートは使用できず、有効にするとゲームが再起動します。"
+
+msgctxt "#35303"
+msgid "Encore mode"
+msgstr "アンコールモード"
+
+msgctxt "#35304"
+msgid "Allow achievements you have already earned to be triggered again."
+msgstr "すでに獲得した実績を再び解除できるようにします。"
+
+msgctxt "#35305"
+msgid "{0:s} is not available"
+msgstr "{0:s} は利用できません"
+
+msgctxt "#35306"
+msgid "Hardcore mode turned off. Achievements will be earned in casual mode."
+msgstr "ハードコアモードをオフにしました。実績はカジュアルモードで獲得されます。"
+
+msgctxt "#35307"
+msgid "Subset completed"
+msgstr "サブセットをコンプリート"
+
+msgctxt "#35308"
+msgid "Loading save states"
+msgstr "セーブステートの読み込み"
+
+msgctxt "#35309"
+msgid "Rewind"
+msgstr "巻き戻し"
+
+msgctxt "#35310"
+msgid "Manual"
+msgstr "マニュアル"
+
+msgctxt "#35320"
+msgid "Cheats"
+msgstr "チート"
+
+msgctxt "#35321"
+msgid "Cheats folder"
+msgstr "チートフォルダ"
+
+msgctxt "#35322"
+msgid "Set a custom folder containing libretro cheats, or install cheats in the Add-on Manager."
+msgstr "libretro チートを含むカスタムフォルダを設定するか、アドオンマネージャーでチートをインストールします。"
+
+msgctxt "#35323"
+msgid "No cheats found for this game"
+msgstr "このゲームのチートが見つかりません"
+
+msgctxt "#35324"
+msgid "Cheat pack..."
+msgstr "チートパック..."
+
+msgctxt "#35325"
+msgid "Multiple cheat packs match this game. Choose one to load its cheats."
+msgstr "このゲームに一致するチートパックが複数あります。1 つ選んでチートを読み込んでください。"
+
+msgctxt "#35326"
+msgid "1 cheat enabled"
+msgstr "チート 1 個が有効"
+
+msgctxt "#35327"
+msgid "{0:d} cheats enabled"
+msgstr "チート {0:d} 個が有効"
+
+msgctxt "#35328"
+msgid "0 cheats available"
+msgstr "利用可能なチート 0 個"
+
+msgctxt "#35331"
+msgid "Leaderboards"
+msgstr "リーダーボード"
+
+msgctxt "#35332"
+msgid "Leaderboards are read-only until this emulator is approved for hardcore mode"
+msgstr "このエミュレーターがハードコアモードで承認されるまで、リーダーボードは読み取り専用です"
+
+msgctxt "#35333"
+msgid "Sign in to RetroAchievements to see leaderboards"
+msgstr "リーダーボードを表示するには RetroAchievements にサインインしてください"
+
+msgctxt "#35334"
+msgid "This game has no leaderboards"
+msgstr "このゲームにはリーダーボードがありません"
+
+msgctxt "#35335"
+msgid "Fastest time"
+msgstr "最速タイム"
+
+msgctxt "#35336"
+msgid "Longest time"
+msgstr "最長タイム"
+
+msgctxt "#35337"
+msgid "Lowest score"
+msgstr "最低スコア"
+
+msgctxt "#35338"
+msgid "Highest score"
+msgstr "最高スコア"
+
+msgctxt "#35339"
+msgid "{0:d} entries"
+msgstr "{0:d} 件"
+
+msgctxt "#35340"
+msgid "Your rank: {0:d}"
+msgstr "あなたの順位: {0:d}"
+
+msgctxt "#35341"
+msgid "Not ranked"
+msgstr "ランク外"
+
+msgctxt "#35342"
+msgid "Loading standings..."
+msgstr "順位を読み込み中..."
+
+msgctxt "#35343"
+msgid "The standings could not be loaded"
+msgstr "順位を読み込めませんでした"
+
+msgctxt "#35344"
+msgid "Rank"
+msgstr "順位"
+
+msgctxt "#35345"
+msgid "Score"
+msgstr "スコア"
+
+msgctxt "#35346"
+msgid "Yesterday"
+msgstr "昨日"
+
+msgctxt "#35347"
+msgid "{0:d} days ago"
+msgstr "{0:d} 日前"
+
+msgctxt "#35348"
+msgid "{0:d} months ago"
+msgstr "{0:d} か月前"
+
+msgctxt "#35349"
+msgid "{0:d} years ago"
+msgstr "{0:d} 年前"
+
+msgctxt "#35350"
+msgid "Your best"
+msgstr "あなたのベスト"
+
+msgctxt "#35352"
+msgid "Last month"
+msgstr "先月"
+
+msgctxt "#35353"
+msgid "Last year"
+msgstr "昨年"
+
+msgctxt "#35354"
+msgid "Leaderboard attempt started"
+msgstr "リーダーボードの挑戦を開始しました"
+
+msgctxt "#35355"
+msgid "Leaderboard attempt failed"
+msgstr "リーダーボードの挑戦に失敗しました"
+
+msgctxt "#35356"
+msgid "Leaderboard attempt submitted"
+msgstr "リーダーボードの挑戦を送信しました"
+
+msgctxt "#35357"
+msgid "Your rank: {0:d} of {1:d}"
+msgstr "あなたの順位: {1:d} 件中 {0:d} 位"
+
+msgctxt "#35358"
+msgid "Your best is still {0:s}"
+msgstr "あなたのベストは引き続き {0:s} です"
+
+msgctxt "#35364"
+msgid "Challenge indicator"
+msgstr "チャレンジインジケーター"
+
+msgctxt "#35365"
+msgid "Indicator"
+msgstr "インジケーター"
+
+msgctxt "#35366"
+msgid "Show a challenge indicator in the corner of the screen while an achievement attempt is active."
+msgstr "実績への挑戦中、画面の隅にチャレンジインジケーターを表示します。"
+
+msgctxt "#35367"
+msgid "Scan to create a free RetroAchievements account"
+msgstr "スキャンして無料の RetroAchievements アカウントを作成"
+
+msgctxt "#35368"
+msgid "Earn achievements, track your progress and compare with other players."
+msgstr "実績を獲得し、進行状況を確認し、他のプレイヤーと比較しましょう。"
+
+msgctxt "#35369"
+msgid "Nobody has submitted an entry to this leaderboard yet"
+msgstr "このリーダーボードにはまだ誰も記録を送信していません"
+
+msgctxt "#35370"
+msgid "The leaderboards could not be loaded"
+msgstr "リーダーボードを読み込めませんでした"
+
+msgctxt "#35371"
+msgid "Create a free account"
+msgstr "無料アカウントを作成"
+
+msgctxt "#35372"
+msgid "{0} entry"
+msgstr "{0} 件"
+
+msgctxt "#35373"
+msgid "{0} entries"
+msgstr "{0} 件"
+
+msgctxt "#35374"
+msgid "Your entry"
+msgstr "あなたの記録"
+
+msgctxt "#35375"
+msgid "Submitted"
+msgstr "送信"
+
+msgctxt "#35376"
+msgid "Not submitted"
+msgstr "未送信"
+
+msgctxt "#35377"
+msgid "You:"
+msgstr "あなた:"
+
+msgctxt "#35510"
+msgid "Default emulator"
+msgstr "デフォルトのエミュレーター"
+
+msgctxt "#35511"
+msgid "Current"
+msgstr "現在"
+
+msgctxt "#35700"
+msgid "Hardcore mode"
+msgstr "ハードコアモード"
+
+msgctxt "#35701"
+msgid "Slow motion"
+msgstr "スローモーション"
+
+msgctxt "#35702"
+msgid "Starting a hardcore session restarts the game. Any unsaved progress will be lost."
+msgstr "ハードコアセッションを開始するとゲームが再起動します。保存していない進行状況は失われます。"
+
+msgctxt "#35703"
+msgid "Hardcore mode: {0:d} of {1:d} achievements unlocked"
+msgstr "ハードコアモード: {1:d} 個中 {0:d} 個の実績を解除"
+
+msgctxt "#35710"
+msgid "Missable"
+msgstr "取り逃し注意"
+
+msgctxt "#35711"
+msgid "Achievement set"
+msgstr "実績セット"
+
+msgctxt "#35712"
+msgid "Beaten"
+msgstr "クリア済み"
+
+msgctxt "#35713"
+msgid "{0:d} of {1:d} to beat"
+msgstr "クリアまで {0:d}/{1:d}"
+
+msgctxt "#35714"
+msgid "Turned off"
+msgstr "オフ"
+
+msgctxt "#35715"
+msgid "Main Set"
+msgstr "メインセット"
+
+msgctxt "#35718"
+msgid "Attempt active"
+msgstr "挑戦中"
+
+msgctxt "#35719"
+msgid "Applies the next time you load the game."
+msgstr "次回ゲームを読み込むときに適用されます。"
+
+msgctxt "#36013"
+msgid "CEC client device mode"
+msgstr "CEC クライアントデバイスモード"
+
+msgctxt "#36051"
+msgid "Recording Device"
+msgstr "録画デバイス"
+
+msgctxt "#36052"
+msgid "Playback Device"
+msgstr "再生デバイス"
+
+msgctxt "#36053"
+msgid "Tuner Device"
+msgstr "チューナーデバイス"
+
+msgctxt "#36054"
+msgid "Remote button double press timeout (ms) (0 = off)"
+msgstr "リモコンボタンのダブルプレスのタイムアウト (ms) (0 = オフ)"
+
+msgctxt "#36055"
+msgid "Always"
+msgstr "常時"
+
+msgctxt "#36056"
+msgid "Unless media is playing"
+msgstr "メディア再生中を除く"
+
+msgctxt "#36057"
+msgid "Send volume commands over CEC"
+msgstr "CEC で音量コマンドを送信"
+
+msgctxt "#36058"
+msgid "Automatic"
+msgstr "自動"
+
+msgctxt "#36096"
+msgid "Use system HDR/SDR brightness balance"
+msgstr "システムの HDR/SDR 輝度バランスを使用"
+
+msgctxt "#36097"
+msgid "GUI peak luminance in HDR PQ mode"
+msgstr "HDR PQ モードでの GUI のピーク輝度"
+
+msgctxt "#36098"
+msgid "Use 10 bit for SDR"
+msgstr "SDR に 10 ビットを使用"
+
+msgctxt "#36177"
+msgid "Toggle between [Choose], [Play] (default), [Show information] and [Queue item].[CR][Choose] will open a context menu to select an item, e.g. show information.[CR][Play] will play videos as defined by the setting 'Default play action'.[CR][Show information] will open the video's information dialog.[CR][Queue item] will append the video to the video playlist."
+msgstr "[選択]、[再生] (デフォルト)、[情報を表示する]、[キュー アイテム] を切り替えます。[CR][選択] はコンテキストメニューを開き、情報の表示などの項目を選べます。[CR][再生] は 'デフォルトの再生アクション' の設定に従ってビデオを再生します。[CR][情報を表示する] はビデオの情報ダイアログを開きます。[CR][キュー アイテム] はビデオをビデオプレイリストの末尾に追加します。"
+
+msgctxt "#36185"
+msgid "Set the font type to be used for subtitles."
+msgstr "字幕に使用するフォントの種類を設定します。"
+
+msgctxt "#36190"
+msgid "Override subtitles fonts in subtitle formats such as ASS / SSA."
+msgstr "ASS / SSA などの字幕形式のフォントを上書きします。"
+
+msgctxt "#36192"
+msgid "Location of subtitles on the screen. [Bottom of video] / [Top of video] When possible the subtitles will be positioned within the video area (depends on video encoding). Please note that some forced positions in the subtitles cannot be changed."
+msgstr "画面上の字幕の位置です。[ビデオの下側に重ねる] / [ビデオの上側に重ねる] 可能な場合、字幕はビデオ領域内に配置されます (ビデオのエンコードによります)。字幕内の一部の強制位置は変更できません。"
+
+msgctxt "#36204"
+msgid "Toggle between [Ask if resumable] (default), [Resume] and [Play from beginning].[CR][Ask if resumable] will ask whether to play from beginning or to resume (if a resume point is present).[CR][Resume] will automatically resume playback from the last position that you were viewing them. If no resume point is set, playback will automatically start from the beginning.[CR][Play from beginning] will automatically start playback from beginning, ignoring any existing resume positions."
+msgstr "[再開可能なら確認] (デフォルト)、[再開]、[最初から再生] を切り替えます。[CR][再開可能なら確認] は、再開ポイントがある場合に最初から再生するか再開するかを確認します。[CR][再開] は、最後に視聴していた位置から自動的に再生を再開します。再開ポイントが設定されていない場合は、最初から再生を開始します。[CR][最初から再生] は、既存の再開位置を無視して最初から再生を開始します。"
+
+msgctxt "#36205"
+msgid "Sort the channels by channel number from the backend, but use local numbering for channels."
+msgstr "チャンネルをバックエンドのチャンネル番号順に並べ替えますが、チャンネルにはローカルの番号を使用します。"
+
+msgctxt "#36209"
+msgid "Clear the databases for PVR data like channels, groups, reminders and guide. Please note that not all data can be restored from the backend afterwards."
+msgstr "チャンネル、グループ、リマインダー、ガイドなどの PVR データのデータベースをクリアします。すべてのデータが後でバックエンドから復元できるわけではないことにご注意ください。"
+
+msgctxt "#36211"
+msgid "This category contains the settings for PVR channels and channel groups."
+msgstr "このカテゴリーには、PVR チャンネルとチャンネルグループの設定があります。"
+
+msgctxt "#36230"
+msgid "Set the subtitle background opacity."
+msgstr "字幕の背景の不透明度を設定します。"
+
+msgctxt "#36252"
+msgid "This option will bring you to any specific settings for your PVR backend, if supported by the PVR add-on and backend."
+msgstr "PVR アドオンとバックエンドが対応している場合、このオプションで PVR バックエンド固有の設定に移動します。"
+
+msgctxt "#36268"
+msgid "Preamplification level to use for files with encoded ReplayGain information."
+msgstr "ReplayGain 情報がエンコードされているファイルに使用するプリアンプのレベルです。"
+
+msgctxt "#36269"
+msgid "Preamplification level to use for files without encoded ReplayGain information."
+msgstr "ReplayGain 情報がエンコードされていないファイルに使用するプリアンプのレベルです。"
+
+msgctxt "#36274"
+msgid "When browsing music files in file view read the tags of those not in the music library as you go. This can make large directories slow to display, especially over a network."
+msgstr "ファイルビューでミュージックファイルを閲覧するとき、ミュージックライブラリにないファイルのタグを順次読み込みます。大きなディレクトリでは、特にネットワーク経由の場合、表示が遅くなることがあります。"
+
+msgctxt "#36295"
+msgid "Set the subtitle opacity."
+msgstr "字幕の不透明度を設定します。"
+
+msgctxt "#36298"
+msgid "If enabled, a recording for the programme to remind will be scheduled when auto-closing the reminder popup, if supported by the PVR add-on and backend."
+msgstr "有効にすると、リマインダーのポップアップが自動終了したときに、リマインド対象の番組の録画が予約されます (PVR アドオンとバックエンドが対応している場合)。"
+
+msgctxt "#36299"
+msgid "Allow the HDR mode of the display to be changed to best match the media. When disabled, Kodi applies tonemapping if needed (and if supported on your hardware) to adapt the media to the current HDR mode of the display."
+msgstr "メディアに最適なものになるよう、ディスプレイの HDR モードを変更できるようにします。無効にすると、必要に応じて (ハードウェアが対応している場合)、Kodi がトーンマッピングを適用し、メディアをディスプレイの現在の HDR モードに合わせます。"
+
+msgctxt "#36300"
+msgid "Select the folder where movie set information (images) are saved locally."
+msgstr "ムービーセットの情報 (画像) をローカルに保存するフォルダーを選択します。"
+
+msgctxt "#36301"
+msgid "No 'Movie set information folder' is configured to store movie set images so they will not be exported. Do you want to proceed?"
+msgstr "ムービーセットの画像を保存する 'ムービー セットの情報フォルダー' が設定されていないため、エクスポートされません。続行しますか？"
+
+msgctxt "#36306"
+msgid "If not using backend channel numbers then start all groups channel numbers from 1."
+msgstr "バックエンドのチャンネル番号を使用しない場合、すべてのグループのチャンネル番号を 1 から開始します。"
+
+msgctxt "#36308"
+msgid "When enabled, shows all performers in the artist list for music videos, not just the main artist"
+msgstr "有効にすると、ミュージックビデオのアーティスト一覧で、メインアーティストだけでなくすべての出演者を表示します"
+
+msgctxt "#36356"
+msgid "This category contains the settings for how the NFS client is handled."
+msgstr "このカテゴリーには、NFS クライアントの処理方法の設定があります。"
+
+msgctxt "#36358"
+msgid "Allow using channel numbering from multiple backends. Note that the All channels group can contain multiple of the same channel number if using this option. This means that jump to channel number may not work correctly for the All channels group."
+msgstr "複数のバックエンドのチャンネル番号を使用できるようにします。このオプションを使用すると、すべてのチャンネルグループに同じチャンネル番号が複数含まれる場合があります。そのため、すべてのチャンネルグループではチャンネル番号へのジャンプが正しく動作しない場合があります。"
+
+msgctxt "#36416"
+msgid "Restarts playback of the last played file when woken up."
+msgstr "スリープ解除時に、最後に再生したファイルの再生を再開します。"
+
+msgctxt "#36418"
+msgid "Reduces audio processing latency. Improves playback start, unpause and seek (the audio returns sooner).\nYou can disable this setting if you experience audio issues."
+msgstr "オーディオ処理の遅延を減らします。再生開始、一時停止解除、シークが改善されます (オーディオがより早く戻ります)。\nオーディオに問題が発生する場合は、この設定を無効にできます。"
+
+msgctxt "#36429"
+msgid "Select this if the audio out connection only supports multichannel audio as Dolby Digital 5.1 (AC-3), such as a S/PDIF connection. When E-AC3 passthrough is also enabled, Dolby Digital Plus (E-AC3) is used for higher quality. If your system supports PCM multichannel audio via HDMI, leave this disabled."
+msgstr "オーディオ出力接続が、S/PDIF 接続のように、マルチチャンネルオーディオを Dolby Digital 5.1 (AC-3) としてのみサポートする場合に選択します。E-AC3 パススルーも有効な場合は、より高品質な Dolby Digital Plus (E-AC3) が使用されます。システムが HDMI 経由の PCM マルチチャンネルオーディオをサポートしている場合は、無効のままにしてください。"
+
+msgctxt "#36434"
+msgid "If enabled, switch to the channel with the programme to remind when auto-closing the reminder popup."
+msgstr "有効にすると、リマインダーのポップアップが自動終了したときに、リマインド対象の番組があるチャンネルに切り替わります。"
+
+msgctxt "#36435"
+msgid "Sort channel groups by the order supplied by the backend(s). If enabled, groups cannot be reordered in the Group manager"
+msgstr "チャンネルグループをバックエンドが提供する順序で並べ替えます。有効にすると、グループマネージャーでグループを並べ替えることはできません"
+
+msgctxt "#36436"
+msgid "Select hardware keyboard layout."
+msgstr "ハードウェアキーボードのレイアウトを選択します。"
+
+msgctxt "#36439"
+msgid "Enable automatic playback of the next programme when playing past programmes (catchup) or for Video On Demand (VOD) channels. Please note that catchup and VOD only work if supported by the channel provider."
+msgstr "過去の番組の再生 (キャッチアップ) 時、またはビデオオンデマンド (VOD) チャンネルで、次の番組の自動再生を有効にします。キャッチアップと VOD は、チャンネルプロバイダーが対応している場合にのみ動作します。"
+
+msgctxt "#36440"
+msgid "Action to take when a video disc is inserted."
+msgstr "ビデオディスクを挿入したときの動作です。"
+
+msgctxt "#36441"
+msgid "Action to take when an audio CD is inserted."
+msgstr "オーディオ CD を挿入したときの動作です。"
+
+msgctxt "#36443"
+msgid "Whitelisted modes give the user the control to choose which display modes are allowed or not allowed to be used"
+msgstr "ホワイトリストモードでは、使用を許可するディスプレイモードと許可しないディスプレイモードを選択できます"
+
+msgctxt "#36446"
+msgid "Sorted"
+msgstr "ソート済み"
+
+msgctxt "#36447"
+msgid "Video file stream display order"
+msgstr "ビデオファイルのストリーム表示順"
+
+msgctxt "#36448"
+msgid "Video files only: display order in the stream selection dialogs. [Media] stream order in the media, [Sorted] sorted using the stream attributes[CR]"
+msgstr "ビデオファイルのみ: ストリーム選択ダイアログの表示順です。[メディア] メディア内のストリーム順、[ソート済み] ストリームの属性によるソート[CR]"
+
+msgctxt "#36547"
+msgid "Sets the peak luminance level for GUI elements while the display is in HDR PQ mode. This affects all OSD, subtitles and graphics that are SDR in origin."
+msgstr "ディスプレイが HDR PQ モードのときの GUI 要素のピーク輝度レベルを設定します。元が SDR のすべての OSD、字幕、グラフィックに影響します。"
+
+msgctxt "#36578"
+msgid "Improves video quality by using 10-bit video surfaces for Standard Dynamic Range (SDR) video.[CR][Auto detect] Enables 10 bit for SDR only if the connected display supports HDR.[CR][Always] Enables 10 bit for SDR even if the connected display doesn't support HDR.[CR][Never] Do not use 10 bit for SDR.[CR]HDR passthrough mode always uses 10-bit regardless of this setting."
+msgstr "標準ダイナミックレンジ (SDR) ビデオに 10 ビットのビデオサーフェスを使用して、ビデオ品質を向上させます。[CR][自動検出] 接続されているディスプレイが HDR に対応している場合のみ、SDR に 10 ビットを有効にします。[CR][常時] ディスプレイが HDR に対応していない場合でも、SDR に 10 ビットを有効にします。[CR][使用しない] SDR に 10 ビットを使用しません。[CR]HDR パススルーモードでは、この設定にかかわらず常に 10 ビットを使用します。"
+
+msgctxt "#36599"
+msgid "Video dithering output precision in bits. Auto enables dithering only when beneficial (limited- / full-range mismatch, bit depth reduction, downscaling, or HDR tone mapping) and uses 8- or 10-bit depth based on what the display supports. Lower settings are available for testing purposes only."
+msgstr "ビデオのディザリング出力精度(ビット)です。自動は、有益な場合(リミテッド/フルレンジの不一致、ビット深度の低減、ダウンスケーリング、HDR トーンマッピング)にのみディザリングを有効にし、ディスプレイが対応している内容に基づいて 8 ビットまたは 10 ビットの深度を使用します。低い設定はテスト目的でのみ提供されています。"
+
+msgctxt "#36629"
+msgid "Set the minimum SMB protocol version to negotiate when making connections. Forcing SMBv2 may be required to prevent SMBv1 use on some systems. Only SMBv2.1 and SMBv3 support Large MTU (chunk size > 64 KB)."
+msgstr "接続時にネゴシエートする SMB プロトコルの最小バージョンを設定します。一部のシステムで SMBv1 の使用を防ぐには、SMBv2 の強制が必要な場合があります。Large MTU (チャンクサイズ 64 KB 超) をサポートするのは SMBv2.1 と SMBv3 のみです。"
+
+msgctxt "#36632"
+msgid "Anyone who has access to the web interface will be able to completely control this application and, therefore, this device, so it should never be exposed on the Internet. A password should be set below. Proceed?"
+msgstr "ウェブインターフェースにアクセスできる人は誰でも、このアプリケーション、ひいてはこのデバイスを完全に制御できるため、インターネットに公開しないでください。以下でパスワードを設定する必要があります。続行しますか？"
+
+msgctxt "#36633"
+msgid "These services offer neither authentication nor encryption. Anyone who can connect to them will be able to completely control this application and, therefore, this device, so they should never be exposed to the Internet. Proceed?"
+msgstr "これらのサービスには認証も暗号化もありません。接続できる人は誰でも、このアプリケーション、ひいてはこのデバイスを完全に制御できるため、インターネットに公開しないでください。続行しますか？"
+
+msgctxt "#36637"
+msgid "SMBv2 and Large MTU"
+msgstr "SMBv2 と Large MTU"
+
+msgctxt "#36638"
+msgid "Remove all orphaned add-ons"
+msgstr "孤立したアドオンをすべて削除"
+
+msgctxt "#36639"
+msgid "Remove all modules and support libraries that have been automatically installed and are in an orphaned state."
+msgstr "自動的にインストールされ、孤立した状態になっているモジュールとサポートライブラリをすべて削除します。"
+
+msgctxt "#36640"
+msgid "Orphaned add-ons"
+msgstr "孤立したアドオン"
+
+msgctxt "#36641"
+msgid "The following orphaned add-ons were removed from your system: {0:s}."
+msgstr "次の孤立したアドオンがシステムから削除されました: {0:s}。"
+
+msgctxt "#36642"
+msgid "No orphaned add-ons to remove."
+msgstr "削除する孤立したアドオンはありません。"
+
+msgctxt "#37033"
+msgid "This category contains the settings for subtitles"
+msgstr "このカテゴリーには、字幕の設定があります"
+
+msgctxt "#37047"
+msgid "WS-Discovery"
+msgstr "WS-Discovery"
+
+msgctxt "#37048"
+msgid "Enable WS-Discovery Service"
+msgstr "WS-Discovery サービスを有効にする"
+
+msgctxt "#37049"
+msgid "Enable service to search for SMB services using the WS-Discovery protocol"
+msgstr "WS-Discovery プロトコルを使用して SMB サービスを検索するサービスを有効にします"
+
+msgctxt "#37050"
+msgid "Verbose logging for the [B]WS-Discovery[/B] component"
+msgstr "[B]WS-Discovery[/B] コンポーネントの詳細ロギング"
+
+msgctxt "#37051"
+msgid "NFS Protocol Version"
+msgstr "NFS プロトコルバージョン"
+
+msgctxt "#37052"
+msgid "NFS protocol version to use when establishing NFS connections"
+msgstr "NFS 接続の確立時に使用する NFS プロトコルのバージョン"
+
+msgctxt "#37053"
+msgid "Chunk Size"
+msgstr "チャンクサイズ"
+
+msgctxt "#37054"
+msgid "NFS Chunk Size"
+msgstr "NFS チャンクサイズ"
+
+msgctxt "#37055"
+msgid "Data chunk size used on NFS connections"
+msgstr "NFS 接続で使用するデータのチャンクサイズ"
+
+msgctxt "#37056"
+msgid "SMB Chunk Size"
+msgstr "SMB チャンクサイズ"
+
+msgctxt "#37057"
+msgid "Data chunk size used on SMB connections"
+msgstr "SMB 接続で使用するデータのチャンクサイズ"
+
+msgctxt "#37101"
+msgid "Caching"
+msgstr "キャッシュ"
+
+msgctxt "#37102"
+msgid "This category contains settings that configure caching of local and network files, and internet streams."
+msgstr "このカテゴリーには、ローカルファイル、ネットワークファイル、インターネットストリームのキャッシュを設定する項目があります。"
+
+msgctxt "#37103"
+msgid "Buffer Mode"
+msgstr "バッファモード"
+
+msgctxt "#37104"
+msgid "Configure the media content to buffer."
+msgstr "バッファするメディアコンテンツを設定します。"
+
+msgctxt "#37105"
+msgid "Memory Size"
+msgstr "メモリサイズ"
+
+msgctxt "#37106"
+msgid "The size of the memory buffer in Mbytes. Setting zero (0) forces buffering to disk, which is not recommend on flash storage devices (eMMC, SD cards, SSD)."
+msgstr "メモリバッファのサイズ (MB) です。0 にするとディスクへのバッファリングを強制しますが、フラッシュストレージデバイス (eMMC、SD カード、SSD) では推奨されません。"
+
+msgctxt "#37107"
+msgid "Read Factor"
+msgstr "読み込み係数"
+
+msgctxt "#37108"
+msgid "Determines cache fill rate in terms of avg. bitrate of stream x Read Factor. Increasing this multiple, cache fills faster. Large multiples may cause CPU spikes on some devices, saturate the connection and worsen performance.[CR][Adaptive] Uses dynamically calculated Read Factor based on cache level."
+msgstr "キャッシュの充填速度を、ストリームの平均ビットレート × 読み込み係数として決めます。この倍率を上げると、キャッシュがより速く満たされます。倍率が大きいと、一部のデバイスで CPU 負荷が急上昇したり、接続が飽和して性能が低下したりすることがあります。[CR][アダプティブ] キャッシュレベルに基づいて動的に計算した読み込み係数を使用します。"
+
+msgctxt "#37109"
+msgid "The data chunk size to use when a filesystem or protocol does not force the value, e.g. NFS will override this with its own value."
+msgstr "ファイルシステムやプロトコルが値を強制しない場合に使用するデータのチャンクサイズです。たとえば NFS は、独自の値でこれを上書きします。"
+
+msgctxt "#37110"
+msgid "No buffer"
+msgstr "バッファなし"
+
+msgctxt "#37111"
+msgid "Only buffer true internet streams: HTTP, HTTPS, etc."
+msgstr "真のインターネットストリーム (HTTP、HTTPS など) のみバッファします。"
+
+msgctxt "#37112"
+msgid "Buffer all internet filesystems, including: FTP, WebDAV, etc."
+msgstr "FTP、WebDAV などを含むすべてのインターネットファイルシステムをバッファします。"
+
+msgctxt "#37113"
+msgid "Buffer all network filesystems, including: SMB, NFS, etc."
+msgstr "SMB、NFS などを含むすべてのネットワークファイルシステムをバッファします。"
+
+msgctxt "#37114"
+msgid "Buffer all filesystems, including local files"
+msgstr "ローカルファイルを含むすべてのファイルシステムをバッファします"
+
+msgctxt "#37115"
+msgid "Caches entire file on disk storage"
+msgstr "ファイル全体をディスクストレージにキャッシュします"
+
+msgctxt "#37116"
+msgid "Adaptive"
+msgstr "アダプティブ"
+
+msgctxt "#37117"
+msgid "Cutoff of the analog fast-forward mode that shows every picture. Some hardware may not be able to keep up with the higher demand of the higher speeds."
+msgstr "すべての画像を表示するアナログ早送りモードの上限です。一部のハードウェアでは、高速時の高い負荷に対応できない場合があります。"
+
+msgctxt "#37120"
+msgid "{0:d} Byte"
+msgstr "{0:d} バイト"
+
+msgctxt "#37121"
+msgid "{0:d} KB"
+msgstr "{0:d} KB"
+
+msgctxt "#37122"
+msgid "{0:d} MB"
+msgstr "{0:d} MB"
+
+msgctxt "#37123"
+msgid "{0:d} GB"
+msgstr "{0:d} GB"
+
+msgctxt "#37128"
+msgid "{0:d} second"
+msgstr "{0:d} 秒"
+
+msgctxt "#37129"
+msgid "{0:d} seconds"
+msgstr "{0:d} 秒"
+
+msgctxt "#37130"
+msgid "Audio/video queue time"
+msgstr "オーディオ/ビデオキュー時間"
+
+msgctxt "#37131"
+msgid "Duration in seconds of audio/video queues. The duration determines the amount of data stored in memory."
+msgstr "オーディオ/ビデオキューの長さ (秒) です。この長さによって、メモリに保存されるデータ量が決まります。"
+
+msgctxt "#37132"
+msgid "Video queue maximum size"
+msgstr "ビデオキューの最大サイズ"
+
+msgctxt "#37133"
+msgid "Limits the maximum memory usage for the video queue. The amount of memory used depends on the video bitrate and the length of the queue. If the memory limit is reached, the queue time is reduced as necessary."
+msgstr "ビデオキューの最大メモリ使用量を制限します。使用されるメモリ量は、ビデオのビットレートとキューの長さによって決まります。メモリ制限に達した場合は、必要に応じてキュー時間が短縮されます。"
+
+msgctxt "#38082"
+msgid "Added to end of playlist"
+msgstr "プレイリストの末尾に追加しました"
+
+msgctxt "#38083"
+msgid "Added to playlist to play next"
+msgstr "次に再生するプレイリストに追加しました"
+
+msgctxt "#38106"
+msgid "This category contains the settings for audio / subtitles language and accessibility"
+msgstr "このカテゴリーには、オーディオ/字幕の言語とアクセシビリティの設定があります"
+
+msgctxt "#38113"
+msgid "This category contains the advanced settings for video playback"
+msgstr "このカテゴリーには、ビデオ再生のアドバンスド設定があります"
+
+msgctxt "#39004"
+msgid "This category provides access to the windows for source management and library management facilities"
+msgstr "このカテゴリーでは、ソース管理とライブラリ管理機能のウィンドウにアクセスできます"
+
+msgctxt "#39028"
+msgid "Add-on: {0:s}[CR]Origin: {1:s}[CR]Version: {2:s}[CR]- will be uninstalled and replaced. Would you like to proceed?"
+msgstr "アドオン: {0:s}[CR]提供元: {1:s}[CR]バージョン: {2:s}[CR]- はアンインストールされ、置き換えられます。続行しますか？"
+
+msgctxt "#39029"
+msgid "Manually installed"
+msgstr "手動でインストール済み"
+
+msgctxt "#39124"
+msgid "Verbose logging for the [B]Add-ons[/B] component"
+msgstr "[B]アドオン[/B]コンポーネントの詳細ロギング"
+
+msgctxt "#39126"
+msgid "Verbose logging for the [B]Bluray[/B] component"
+msgstr "[B]Bluray[/B] コンポーネントの詳細ロギング"
+
+msgctxt "#39128"
+msgid "All image files located alongside the media files are picked up as artwork during library scan, with the file name as the art type."
+msgstr "メディアファイルと同じ場所にあるすべての画像ファイルが、ライブラリのスキャン時にアートワークとして取り込まれます。ファイル名がアートタイプになります。"
+
+msgctxt "#39130"
+msgid "Use the first of each art type of the remote artwork in scraper results to fill any missing art not populated with local art."
+msgstr "ローカルアートで埋まっていない不足分を補うため、スクレイパーの結果にあるリモートアートの各アートタイプの最初のものを使用します。"
+
+msgctxt "#39132"
+msgid "Limit the artist artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "ローカルで取得した、またはスクレイパーのリモートアート結果から適用するアーティストのアートワークを、ホワイトリストのアートタイプのみに制限します"
+
+msgctxt "#39134"
+msgid "Limit the album artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "ローカルで取得した、またはスクレイパーのリモートアート結果から適用するアルバムのアートワークを、ホワイトリストのアートタイプのみに制限します"
+
+msgctxt "#39136"
+msgid "The names of files that contain primary artwork (thumbnails), generally square and used both full and in reduced size to visually identify a folder, artist, album or song"
+msgstr "主要なアートワーク (サムネイル) を含むファイルの名前です。通常は正方形で、フォルダー、アーティスト、アルバム、曲を視覚的に識別するために、フルサイズと縮小サイズの両方で使われます"
+
+msgctxt "#39138"
+msgid "The amount of artwork automatically selected - [Maximum] all local images and remote art; [Basic] save space on limited devices or when using a simple skin; [Custom] configured by user for detailed control; [None] no art"
+msgstr "自動的に選択されるアートワークの量です。[最大] すべてのローカル画像とリモートアート、[ベーシック] 限られたデバイスやシンプルなスキンを使うときに容量を節約、[カスタム] ユーザーが詳細に設定、[なし] アートなし"
+
+msgctxt "#39144"
+msgid "Limit the movie and movie set artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "ローカルで取得した、またはスクレイパーのリモートアート結果から適用するムービーとムービーセットのアートワークを、ホワイトリストのアートタイプのみに制限します"
+
+msgctxt "#39148"
+msgid "Limit the episode artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "ローカルで取得した、またはスクレイパーのリモートアート結果から適用するエピソードのアートワークを、ホワイトリストのアートタイプのみに制限します"
+
+msgctxt "#39150"
+msgid "Limit the music video artwork fetched locally or applied from scraper remote art results to just those art types in the whitelist"
+msgstr "ローカルで取得した、またはスクレイパーのリモートアート結果から適用するミュージックビデオのアートワークを、ホワイトリストのアートタイプのみに制限します"
+
+msgctxt "#39154"
+msgid "Override subtitles styles"
+msgstr "字幕のスタイルを上書き"
+
+msgctxt "#39155"
+msgid "Some subtitle formats such as SSA / ASS / WebVTT can include metadata like font style, colors, size, alignments, positions, etc. you can override the styles with your customizations (please note that side effects may occur in some cases)."
+msgstr "SSA / ASS / WebVTT などの一部の字幕形式には、フォントスタイル、色、サイズ、配置、位置などのメタデータを含められます。これらのスタイルをカスタマイズ内容で上書きできます (場合によっては副作用が生じることがあります)。"
+
+msgctxt "#39156"
+msgid "Positions"
+msgstr "位置"
+
+msgctxt "#39158"
+msgid "Styles and positions"
+msgstr "スタイルと位置"
+
+msgctxt "#39159"
+msgid "Border size"
+msgstr "縁取りのサイズ"
+
+msgctxt "#39160"
+msgid "Border colour"
+msgstr "縁取りの色"
+
+msgctxt "#39161"
+msgid "Text alignment"
+msgstr "テキストの配置"
+
+msgctxt "#39163"
+msgid "Center"
+msgstr "中央"
+
+msgctxt "#39165"
+msgid "Background type"
+msgstr "背景タイプ"
+
+msgctxt "#39166"
+msgid "Shadow"
+msgstr "影"
+
+msgctxt "#39167"
+msgid "Box"
+msgstr "ボックス"
+
+msgctxt "#39168"
+msgid "Square box"
+msgstr "正方形ボックス"
+
+msgctxt "#39169"
+msgid "Type of background to apply to subtitles."
+msgstr "字幕に適用する背景の種類です。"
+
+msgctxt "#39170"
+msgid "Shadow size"
+msgstr "影のサイズ"
+
+msgctxt "#39171"
+msgid "Shadow colour"
+msgstr "影の色"
+
+msgctxt "#39172"
+msgid "Shadow opacity"
+msgstr "影の不透明度"
+
+msgctxt "#39173"
+msgid "Blur"
+msgstr "ぼかし"
+
+msgctxt "#39174"
+msgid "Display supported HDR types"
+msgstr "対応する HDR タイプを表示"
+
+msgctxt "#39175"
+msgid "Building font cache in progress - please wait"
+msgstr "フォントキャッシュを作成中です - お待ちください"
+
+msgctxt "#39176"
+msgid "Relative volume for gui sounds"
+msgstr "GUI の音の相対音量"
+
+msgctxt "#39177"
+msgid "Speech to text"
+msgstr "音声からテキストへ"
+
+msgctxt "#39178"
+msgid "Speech recognition service not available"
+msgstr "音声認識サービスは利用できません"
+
+msgctxt "#39179"
+msgid "Listening..."
+msgstr "聞き取り中..."
+
+msgctxt "#39180"
+msgid "No recognition result matched"
+msgstr "一致する認識結果がありませんでした"
+
+msgctxt "#39181"
+msgid "Speech recognition error"
+msgstr "音声認識エラー"
+
+msgctxt "#39182"
+msgid "Vertical margin"
+msgstr "垂直マージン"
+
+msgctxt "#39183"
+msgid "Allows you to add a margin in top and bottom aligned text. Changing this setting will affect also subtitle position set with the Video calibration."
+msgstr "上揃えと下揃えのテキストにマージンを追加できます。この設定を変更すると、画面補正で設定した字幕の位置にも影響します。"
+
+msgctxt "#39184"
+msgid "Current value: {0:d} (with vertical margin: {1:d})"
+msgstr "現在の値: {0:d} (垂直マージン込み: {1:d})"
+
+msgctxt "#39185"
+msgid "Insufficient permissions for speech recognition"
+msgstr "音声認識の権限が不足しています"
+
+msgctxt "#39186"
+msgid "Styles for text based subtitles"
+msgstr "テキストベースの字幕のスタイル"
+
+msgctxt "#39187"
+msgid "Closed caption subtitles"
+msgstr "クローズドキャプション字幕"
+
+msgctxt "#39188"
+msgid "No background"
+msgstr "背景なし"
+
+msgctxt "#39189"
+msgid "Available only with manual subtitle position"
+msgstr "字幕の位置を手動にした場合のみ利用できます"
+
+msgctxt "#39190"
+msgid "[ON] The brightness of the GUI in HDR mode follows the system's setting. This affects all OSD, subtitles and graphics that are SDR in origin.[CR][OFF] Set the max brightness manually."
+msgstr "[オン] HDR モードでの GUI の明るさはシステムの設定に従います。元が SDR のすべての OSD、字幕、グラフィックに影響します。[CR][オフ] 最大の明るさを手動で設定します。"
+
+msgctxt "#39191"
+msgid "HDR"
+msgstr "HDR"
+
+msgctxt "#39192"
+msgid "Disable screensaver when playing audio"
+msgstr "オーディオ再生中はスクリーンセーバーを無効にする"
+
+msgctxt "#39193"
+msgid "If music is being played, the screensaver will never be activated"
+msgstr "音楽の再生中は、スクリーンセーバーが起動しません"
+
+msgctxt "#39194"
+msgid "Enables advanced DXVA upscaler using NVIDIA \"RTX Video Super Resolution\" or \"Intel Video Super Resolution\".[CR]Used when the video source is 2560x1440 or less and the source resolution is lower than the display resolution.[CR]Only available on specific hardware: NVIDIA RTX and Intel Arc."
+msgstr "NVIDIA \"RTX Video Super Resolution\" または \"Intel Video Super Resolution\" を使用する高度な DXVA アップスケーラーを有効にします。[CR]ビデオソースが 2560x1440 以下で、ソースの解像度がディスプレイの解像度より低い場合に使用されます。[CR]特定のハードウェア (NVIDIA RTX と Intel Arc) でのみ利用できます。"
+
+msgctxt "#39195"
+msgid "Enable this option for the best picture quality. Disabling reduces the load on resource-limited systems."
+msgstr "最高の画質を得るには、このオプションを有効にします。無効にすると、リソースが限られたシステムの負荷が軽減されます。"
+
+msgctxt "#39196"
+msgid "Dolby Vision compatibility mode"
+msgstr "Dolby Vision 互換モード"
+
+msgctxt "#39197"
+msgid "If enabled, Dolby Vision profile 7 will be converted to profile 8.1, which is more commonly supported by devices. Enable if your device supports Dolby Vision, but has issues with some videos."
+msgstr "有効にすると、Dolby Vision プロファイル 7 が、より多くのデバイスで対応しているプロファイル 8.1 に変換されます。デバイスが Dolby Vision に対応しているものの、一部のビデオで問題がある場合に有効にします。"
+
+msgctxt "#39198"
+msgid "Allowed HDR dynamic metadata formats"
+msgstr "許可する HDR ダイナミックメタデータ形式"
+
+msgctxt "#39199"
+msgid "Alters the video bitstream to remove dynamic HDR metadata. Select the HDR formats your device and display supports."
+msgstr "ビデオビットストリームを変更して、HDR ダイナミックメタデータを削除します。お使いのデバイスとディスプレイが対応している HDR 形式を選択してください。"
+
+msgctxt "#39200"
+msgid "Dolby Vision"
+msgstr "Dolby Vision"
+
+msgctxt "#39201"
+msgid "HDR10+"
+msgstr "HDR10+"
+
+msgctxt "#39202"
+msgid "Line spacing"
+msgstr "行間"
+
+msgctxt "#39203"
+msgid "Adjust the space between lines of text. Setting a value too low may cause boxes to overlap when the \"Background type\" setting is used."
+msgstr "テキストの行間を調整します。値を低くしすぎると、\"背景タイプ\" の設定を使用している場合にボックスが重なることがあります。"
+
+msgctxt "#39204"
+msgid "Set CC subtitles only for the hearing impaired"
+msgstr "CC 字幕を聴覚障害者向けのみに設定"
+
+msgctxt "#39205"
+msgid "By enabling it, CC subtitles will be labeled for the hearing impaired; this will affect the automatic selection of subtitles, which unless otherwise specified will not be displayed by default."
+msgstr "有効にすると、CC 字幕が聴覚障害者向けとして表示されます。これは字幕の自動選択に影響し、特に指定がない限り、デフォルトでは表示されなくなります。"
+
+msgctxt "#39206"
+msgid "CC"
+msgstr "CC"
+
+msgctxt "#39207"
+msgid "Use Starfish decoder"
+msgstr "Starfish デコーダーを使用"
+
+msgctxt "#39208"
+msgid "Starfish is the hardware video decoder for LG's webOS. Disable it for troubleshooting or testing."
+msgstr "Starfish は LG の webOS のハードウェアビデオデコーダーです。トラブルシューティングやテストの際は無効にしてください。"
+
+msgctxt "#39209"
+msgid "Dolby Vision: Override level 5 metadata to zero"
+msgstr "Dolby Vision: レベル 5 メタデータをゼロに上書き"
+
+msgctxt "#39210"
+msgid "If enabled, Dolby Vision files will have level 5 (active area) metadata overridden to zero offsets. Enable if your display has issues with incorrectly cropped image in Dolby Vision playback."
+msgstr "有効にすると、Dolby Vision ファイルのレベル 5 (アクティブ領域) メタデータがオフセットゼロに上書きされます。Dolby Vision の再生で画像が正しくトリミングされない問題がディスプレイにある場合に有効にしてください。"
+
+msgctxt "#39211"
+msgid "Don't show subtitles matching the audio language"
+msgstr "オーディオ言語と一致する字幕を表示しない"
+
+msgctxt "#39212"
+msgid "Do not turn on subtitles that are in the same language as the audio being played. Forced subtitles in that language are turned on instead, where the video has them."
+msgstr "再生中のオーディオと同じ言語の字幕をオンにしません。ビデオにその言語の強制字幕がある場合は、代わりにそれをオンにします。"
+
+msgctxt "#39213"
+msgid "Language details to display"
+msgstr "表示する言語の詳細"
+
+msgctxt "#39214"
+msgid "Which audio stream the language, codec and channel count shown against an item describe.[CR][Player][Default] The language that will normally be played.[CR][Media default] The default language for the media. If not set, then the best audio stream is shown.[CR][Best] The best audio stream as determined by codec quality and channel count."
+msgstr "項目に表示される言語、コーデック、チャンネル数が、どのオーディオストリームについてのものかを設定します。[CR][プレーヤー][デフォルト] 通常再生される言語です。[CR][メディアデフォルト] メディアのデフォルトの言語です。設定されていない場合は、最良のオーディオストリームが表示されます。[CR][最良] コーデックの品質とチャンネル数で判断した最良のオーディオストリームです。"
+
+msgctxt "#39215"
+msgid "Player"
+msgstr "プレーヤー"
+
+msgctxt "#39216"
+msgid "Media default"
+msgstr "メディアデフォルト"
+
+msgctxt "#39217"
+msgid "Best"
+msgstr "最良"
+
+msgctxt "#39218"
+msgid "Use Dolby Vision extensions"
+msgstr "Dolby Vision エクステンションを使用"
+
+msgctxt "#39219"
+msgid "Use the system Dolby Vision extensions to correctly display Dolby Vision profile 5, 7 (excludes FEL reconstruction), 8 and 10 video."
+msgstr "システムの Dolby Vision エクステンションを使用して、Dolby Vision プロファイル 5、7 (FEL の再構築を除く)、8、10 のビデオを正しく表示します。"
+
+msgctxt "#39900"
+msgid "{0} and {1}"
+msgstr "{0}と{1}"
+
+msgctxt "#39901"
+msgid "{0}, {1}"
+msgstr "{0}、{1}"
+
+msgctxt "#39902"
+msgid "{0}, {1}"
+msgstr "{0}、{1}"
+
+msgctxt "#39903"
+msgid "{0}, and {1}"
+msgstr "{0}、{1}"
+
+msgctxt "#39910"
+msgid "{0} or {1}"
+msgstr "{0}または{1}"
+
+msgctxt "#39911"
+msgid "{0}, or {1}"
+msgstr "{0}、または{1}"
+
+msgctxt "#40001"
+msgid "Manage versions"
+msgstr "バージョンを管理"
+
+msgctxt "#40002"
+msgid "Add as version to..."
+msgstr "バージョンとして追加先..."
+
+msgctxt "#40004"
+msgid "Choose type"
+msgstr "タイプを選択"
+
+msgctxt "#40005"
+msgid "Operation not supported"
+msgstr "サポートされていない操作です"
+
+msgctxt "#40006"
+msgid "The selected movie has multiple versions, preventing its conversion into a version of another movie. Remove the versions from the movie, rescan the libray and convert them individually."
+msgstr "選択したムービーには複数のバージョンがあるため、別のムービーのバージョンに変換できません。ムービーからバージョンを削除し、ライブラリを再スキャンして、個別に変換してください。"
+
+msgctxt "#40007"
+msgid "The \"{0:s}\" version already exists!"
+msgstr "\"{0:s}\" バージョンはすでに存在します!"
+
+msgctxt "#40008"
+msgid "Different movie version found"
+msgstr "別のムービーバージョンが見つかりました"
+
+msgctxt "#40009"
+msgid "Found a different version of the movie \"{0:s}\": {1:s}. Would you like to convert it into an additional version of the original?"
+msgstr "ムービー \"{0:s}\" の別のバージョンが見つかりました: {1:s}。元のムービーの追加バージョンに変換しますか？"
+
+msgctxt "#40010"
+msgid "video version"
+msgstr "ビデオバージョン"
+
+msgctxt "#40011"
+msgid "video versions"
+msgstr "ビデオバージョン"
+
+msgctxt "#40012"
+msgid "Video version"
+msgstr "ビデオバージョン"
+
+msgctxt "#40013"
+msgid "Video versions"
+msgstr "ビデオバージョン"
+
+msgctxt "#40014"
+msgid "Add version"
+msgstr "バージョンを追加"
+
+msgctxt "#40015"
+msgid "Add extra"
+msgstr "特典映像を追加"
+
+msgctxt "#40016"
+msgid "The selected video already is the \"{0:s}\" version of the movie."
+msgstr "選択したビデオは、すでにこのムービーの \"{0:s}\" バージョンです。"
+
+msgctxt "#40017"
+msgid "The selected video is the \"{0:s}\" version of the movie \"{1:s}\". Would you like to move the version to this movie?"
+msgstr "選択したビデオは、ムービー \"{1:s}\" の \"{0:s}\" バージョンです。このバージョンをこのムービーに移動しますか？"
+
+msgctxt "#40018"
+msgid "Remove video version"
+msgstr "ビデオバージョンを削除"
+
+msgctxt "#40019"
+msgid "The default version of a movie cannot be removed. Set a different default version and try again."
+msgstr "ムービーのデフォルトバージョンは削除できません。別のデフォルトバージョンを設定して、もう一度お試しください。"
+
+msgctxt "#40020"
+msgid "Are you sure to remove version \"{0:s}\" from the library?"
+msgstr "ライブラリからバージョン \"{0:s}\" を削除してもよろしいですか？"
+
+msgctxt "#40021"
+msgid "Would you really like to remove '{0:s}' and all its versions from the library?"
+msgstr "'{0:s}' とそのすべてのバージョンをライブラリから本当に削除しますか？"
+
+msgctxt "#40022"
+msgid "Manage {0:s}"
+msgstr "{0:s} を管理"
+
+msgctxt "#40023"
+msgid "Set as default"
+msgstr "デフォルトに設定"
+
+msgctxt "#40024"
+msgid "Versions Manager: {0:s}"
+msgstr "バージョンマネージャー: {0:s}"
+
+msgctxt "#40025"
+msgid "Extras Manager: {0:s}"
+msgstr "特典映像マネージャー: {0:s}"
+
+msgctxt "#40026"
+msgid "The selected video already is the \"{0:s}\" extra of the movie."
+msgstr "選択したビデオは、すでにこのムービーの \"{0:s}\" 特典映像です。"
+
+msgctxt "#40027"
+msgid "The selected video is the \"{0:s}\" extra of the movie \"{1:s}\". Would you like to move the extra to this movie?"
+msgstr "選択したビデオは、ムービー \"{1:s}\" の \"{0:s}\" 特典映像です。この特典映像をこのムービーに移動しますか？"
+
+msgctxt "#40029"
+msgid "Browse library"
+msgstr "ライブラリを参照"
+
+msgctxt "#40030"
+msgid "Select movie to add as a version"
+msgstr "バージョンとして追加するムービーを選択"
+
+msgctxt "#40031"
+msgid "No other movies found in the library."
+msgstr "ライブラリに他のムービーが見つかりません。"
+
+msgctxt "#40032"
+msgid "No similar movies were found in the library."
+msgstr "ライブラリに似たムービーが見つかりませんでした。"
+
+msgctxt "#40033"
+msgid "Add another version from this disc?"
+msgstr "このディスクから別のバージョンを追加しますか？"
+
+msgctxt "#40034"
+msgid "The default version of a movie with multiple versions cannot be added as an extra to another movie. Please move or remove the other versions first."
+msgstr "複数のバージョンがあるムービーのデフォルトバージョンは、別のムービーの特典映像として追加できません。先に他のバージョンを移動または削除してください。"
+
+msgctxt "#40035"
+msgid "You are about to convert a movie extra into a movie version. Are you sure?"
+msgstr "ムービーの特典映像をムービーバージョンに変換しようとしています。よろしいですか？"
+
+msgctxt "#40036"
+msgid "You are about to convert a movie version into a movie extra. Are you sure?"
+msgstr "ムービーバージョンをムービーの特典映像に変換しようとしています。よろしいですか？"
+
+msgctxt "#40037"
+msgid "The movie to be added has multiple versions.[CR]The type of the default version will be selected in the next dialog. The other versions will keep their current type.[CR]Do you want to continue?"
+msgstr "追加するムービーには複数のバージョンがあります。[CR]デフォルトバージョンのタイプは、次のダイアログで選択します。他のバージョンは現在のタイプのままです。[CR]続行しますか？"
+
+msgctxt "#40038"
+msgid "The default version of a movie with multiple versions cannot be added to another movie. Please move or remove the other versions first."
+msgstr "複数のバージョンがあるムービーのデフォルトバージョンは、別のムービーに追加できません。先に他のバージョンを移動または削除してください。"
+
+msgctxt "#40039"
+msgid "Remove video extra"
+msgstr "ビデオの特典映像を削除"
+
+msgctxt "#40040"
+msgid "Are you sure to remove the extra \"{0:s}\"?"
+msgstr "特典映像 \"{0:s}\" を削除してもよろしいですか？"
+
+msgctxt "#40041"
+msgid "Assign playlist to current movie version?"
+msgstr "プレイリストを現在のムービーバージョンに割り当てますか？"
+
+msgctxt "#40042"
+msgid "Found a different version of the movie \"{0:s}\" in playlist {1:s} of {2:s} - length {3:s}. Would you like to convert it into an additional version of the original?"
+msgstr "{2:s} のプレイリスト {1:s} で、ムービー \"{0:s}\" の別のバージョンが見つかりました (長さ {3:s})。元のムービーの追加バージョンに変換しますか？"
+
+msgctxt "#40043"
+msgid "Ungroup video version"
+msgstr "ビデオバージョンのグループ化を解除"
+
+msgctxt "#40044"
+msgid "The default version of a movie cannot be ungrouped. Set a different default version and try again."
+msgstr "ムービーのデフォルトバージョンはグループ化を解除できません。別のデフォルトバージョンを設定して、もう一度お試しください。"
+
+msgctxt "#40045"
+msgid "Are you sure to ungroup version \"{0:s}\"?[CR]It will be turned into a library movie entry."
+msgstr "バージョン \"{0:s}\" のグループ化を解除してもよろしいですか？[CR]ライブラリのムービー項目になります。"
+
+msgctxt "#40046"
+msgid "Ungroup"
+msgstr "グループ化を解除"
+
+msgctxt "#40047"
+msgid "This playlist already belongs to another version of this movie."
+msgstr "このプレイリストは、すでにこのムービーの別のバージョンに属しています。"
+
+msgctxt "#40048"
+msgid "The selected playlist is already assigned to another episode. Reassign it?"
+msgstr "選択したプレイリストは、すでに別のエピソードに割り当てられています。割り当て直しますか？"
+
+msgctxt "#40049"
+msgid "The selected playlist is already assigned to another movie version. Reassign it?"
+msgstr "選択したプレイリストは、すでに別のムービーバージョンに割り当てられています。割り当て直しますか？"
+
+msgctxt "#40050"
+msgid "The selected playlist is shared by several episodes. Use it for this item as well?"
+msgstr "選択したプレイリストは、複数のエピソードで共有されています。この項目にも使用しますか？"
+
+msgctxt "#40051"
+msgid "This playlist is still in use by another movie version and could not be reassigned."
+msgstr "このプレイリストは別のムービーバージョンでまだ使用中のため、割り当て直せませんでした。"
+
+msgctxt "#40202"
+msgid "Ignore different video versions on scan"
+msgstr "スキャン時に別のビデオバージョンを無視"
+
+msgctxt "#40203"
+msgid "Select the scanner action for different versions of a video.[CR][Off] Add versions of a video to the library as separate entries.[CR][Ask] Prompt if different versions should be added separately or grouped with the original.[CR][Auto] Automatically create and group the additional versions with the original."
+msgstr "ビデオの別のバージョンに対するスキャナーの動作を選択します。[CR][オフ] ビデオのバージョンを別々の項目としてライブラリに追加します。[CR][確認] 別のバージョンを別々に追加するか、元のものとグループ化するかを確認します。[CR][自動] 追加バージョンを自動的に作成し、元のものとグループ化します。"
+
+msgctxt "#40204"
+msgid "Ignore video extras on scan"
+msgstr "スキャン時にビデオの特典映像を無視"
+
+msgctxt "#40205"
+msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
+msgstr "\"extras\" フォルダー内のビデオ特典映像に対するスキャナーの動作を選択します。[CR][有効] ビデオ特典映像を通常のビデオと同様にスキャンします。[CR][無効化] ビデオ特典映像を、関連するビデオのライブラリに追加します。"
+
+msgctxt "#40209"
+msgid "Assets"
+msgstr "アセット"
+
+msgctxt "#40211"
+msgid "Extras"
+msgstr "特典映像"
+
+msgctxt "#40212"
+msgid "Synchronize volume level to remote UPnP players"
+msgstr "リモート UPnP プレーヤーに音量レベルを同期"
+
+msgctxt "#40213"
+msgid "If selected the remote player volume level will be synchronized with the volume of this application.[CR]Warning: Global system volume level may be different than the application volume level - they are controlled independently.[CR]This may lead the remote player to be set to 100% volume level if the application has 100% volume level but the overall system volume level is smaller."
+msgstr "選択すると、リモートプレーヤーの音量レベルがこのアプリケーションの音量と同期されます。[CR]警告: システム全体の音量レベルとアプリケーションの音量レベルは異なる場合があり、それぞれ独立して制御されます。[CR]アプリケーションの音量レベルが 100% でシステム全体の音量レベルがそれより小さい場合、リモートプレーヤーが音量 100% に設定されることがあります。"
+
+msgctxt "#40215"
+msgid "Choose version type"
+msgstr "バージョンタイプを選択"
+
+msgctxt "#40216"
+msgid "New type..."
+msgstr "新しいタイプ..."
+
+msgctxt "#40217"
+msgid "New version type"
+msgstr "新しいバージョンタイプ"
+
+msgctxt "#40218"
+msgid "Choose extra name"
+msgstr "特典映像の名前を選択"
+
+msgctxt "#40219"
+msgid "New name..."
+msgstr "新しい名前..."
+
+msgctxt "#40220"
+msgid "New extra name"
+msgstr "新しい特典映像の名前"
+
+msgctxt "#40222"
+msgid "Group the different versions of videos"
+msgstr "ビデオの別のバージョンをグループ化"
+
+msgctxt "#40223"
+msgid "Make the most recent version the default version"
+msgstr "最新のバージョンをデフォルトバージョンにする"
+
+msgctxt "#40224"
+msgid "Make the most recently scanned version of a movie the movie's default version.[CR]Helps identify new movie versions as recently added and locate them when the \"Unwatched\" filter of the library is turned on."
+msgstr "ムービーの最後にスキャンしたバージョンを、そのムービーのデフォルトバージョンにします。[CR]新しいムービーバージョンを最近追加されたものとして識別し、ライブラリの \"未視聴\" フィルターがオンのときに見つけやすくします。"
+
+msgctxt "#40225"
+msgid "Retrieve art"
+msgstr "アートを取得"
+
+msgctxt "#40226"
+msgid "Determines whether art is retrieved synchronously during scrape or in the background afterwards.[CR][During scrape] Art is retrieved synchronously during scrape. This significantly extends time taken to scrape.[CR][After scrape][Default] Art is retrieved in the background after scrape. Actor thumbnails may take a while to appear."
+msgstr "アートを、スクレイプ中に同期的に取得するか、その後バックグラウンドで取得するかを設定します。[CR][スクレイプ中] アートをスクレイプ中に同期的に取得します。スクレイプにかかる時間が大幅に長くなります。[CR][スクレイプ後][デフォルト] アートをスクレイプ後にバックグラウンドで取得します。俳優のサムネイルが表示されるまで時間がかかることがあります。"
+
+msgctxt "#40227"
+msgid "During scrape"
+msgstr "スクレイプ中"
+
+msgctxt "#40228"
+msgid "After scrape"
+msgstr "スクレイプ後"
+
+msgctxt "#40229"
+msgid "Flatten movie versions"
+msgstr "ムービーバージョンをフラット化"
+
+msgctxt "#40230"
+msgid "Turn on to show individual versions in the movies view, turn off to group them"
+msgstr "オンにするとムービー表示で各バージョンを個別に表示し、オフにするとグループ化します"
+
+msgctxt "#40400"
+msgid "Standard Edition"
+msgstr "スタンダード版"
+
+msgctxt "#40401"
+msgid "Extended Edition"
+msgstr "拡張版"
+
+msgctxt "#40402"
+msgid "Unrated Version"
+msgstr "無修正版"
+
+msgctxt "#40403"
+msgid "Uncut Version"
+msgstr "ノーカット版"
+
+msgctxt "#40404"
+msgid "Remastered Version"
+msgstr "リマスター版"
+
+msgctxt "#40406"
+msgid "Theatrical Cut"
+msgstr "劇場公開版"
+
+msgctxt "#40407"
+msgid "Director's Cut"
+msgstr "ディレクターズカット"
+
+msgctxt "#40408"
+msgid "Special Edition"
+msgstr "スペシャルエディション"
+
+msgctxt "#40409"
+msgid "Limited Edition"
+msgstr "限定版"
+
+msgctxt "#40410"
+msgid "Complete Edition"
+msgstr "コンプリート版"
+
+msgctxt "#40411"
+msgid "The Final Cut"
+msgstr "ファイナルカット"
+
+msgctxt "#40412"
+msgid "Super Duper Cut"
+msgstr "スーパーデューパーカット"
+
+msgctxt "#40413"
+msgid "Collector's Edition"
+msgstr "コレクターズエディション"
+
+msgctxt "#40414"
+msgid "Ultimate Collector's Edition"
+msgstr "アルティメット・コレクターズエディション"
+
+msgctxt "#40415"
+msgid "Criterion Collection Edition"
+msgstr "クライテリオン・コレクション版"
+
+msgctxt "#40416"
+msgid "Fan Edit"
+msgstr "ファン編集版"
+
+msgctxt "#40417"
+msgid "Black and White Edition"
+msgstr "モノクロ版"
+
+msgctxt "#40431"
+msgid "10th Anniversary Edition"
+msgstr "10周年記念版"
+
+msgctxt "#40432"
+msgid "20th Anniversary Edition"
+msgstr "20周年記念版"
+
+msgctxt "#40433"
+msgid "25th Anniversary Edition"
+msgstr "25周年記念版"
+
+msgctxt "#40434"
+msgid "30th Anniversary Edition"
+msgstr "30周年記念版"
+
+msgctxt "#40435"
+msgid "40th Anniversary Edition"
+msgstr "40周年記念版"
+
+msgctxt "#40436"
+msgid "50th Anniversary Edition"
+msgstr "50周年記念版"
+
+msgctxt "#40801"
+msgid "Confirm file deletion"
+msgstr "ファイル削除の確認"
+
+msgctxt "#40802"
+msgid "If enabled, a confirmation dialog will be displayed when files shall be deleted. If disabled, files will be deleted without user confirmation."
+msgstr "有効にすると、ファイルを削除する際に確認ダイアログが表示されます。無効にすると、ユーザーの確認なしにファイルが削除されます。"
+
+msgctxt "#40803"
+msgid "Monitor change may require restart."
+msgstr "モニターを変更すると、再起動が必要になる場合があります。"
+
+msgctxt "#40804"
+msgid "{0:.1f} dB"
+msgstr "{0:.1f} dB"
