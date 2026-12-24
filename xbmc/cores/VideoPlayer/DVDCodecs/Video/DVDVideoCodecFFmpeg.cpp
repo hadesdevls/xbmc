@@ -738,7 +738,7 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
 
     // otherwise no hardware decoder gives the second view: both are decoded by the processor,
     // with threads
-    // (Hades: 8 at most, KODI::MULTIVIEW::MULTIVIEW_THREADS)
+    // (Hades: 24 at most, KODI::MULTIVIEW::MULTIVIEW_THREADS)
     int num_threads = CServiceBroker::GetCPUInfo()->GetCPUCount() * 3 / 2;
     num_threads = std::max(1, std::min(num_threads, KODI::MULTIVIEW::MULTIVIEW_THREADS));
     m_pCodecContext->thread_count = m_multiviewNvdec ? 1 : num_threads;
