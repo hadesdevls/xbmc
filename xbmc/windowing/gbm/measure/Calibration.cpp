@@ -71,6 +71,12 @@ bool IsBetter(const Error& after, const Error& before, double share = 0.0)
 //! without them, and a little of that is nothing next to greys, skins and skies that are right
 constexpr double GREYS_MAY_COST = 0.3;
 
+//! With the display's own white, what is darker than this (cd/m2, over its black) is left as it is:
+//! a meter that counts takes 19 s for each of those, and the greys come out the same without them
+constexpr double OWN_LEAST = 0.1;
+//! ... and the white that is sought, from its own (0) to what its greys have on average (1)
+constexpr double OWN_CENTRE = 0.5;
+
 //! Colours of things (red, green and blue of a BT.709 video): skins, leaves, skies, fruit, cloth.
 //! None is one that a correction is made with
 constexpr std::array<std::array<int, 3>, 16> THINGS{{
@@ -496,6 +502,8 @@ void CCalibration::Prepare(bool all)
     throw Stop{Why::ODD, {}};
   m_mix = Columns(primary[0], primary[1], primary[2]);
   m_unmix = Inverse(m_mix);
+  if (m_wanted.ownWhite)
+    m_aim = {facts.red, facts.green, facts.blue, facts.whiteAt};
 
   if (all)
     ReadReference(true);
@@ -590,7 +598,7 @@ double CCalibration::MostWhite(const Vec& device, const Vec& xyz) const
   // there is
   const Vec& black = m_result.facts.black;
   const Vec light = m_unmix * (xyz - black);
-  const Vec perLight = m_unmix * FromXy(D65, 1.0);
+  const Vec perLight = m_unmix * FromXy(m_aim.white, 1.0);
   const Vec under = m_unmix * black;
   double white = 1.02 * m_result.facts.white;
   for (size_t c = 0; c < 3; ++c)
@@ -679,6 +687,43 @@ void CCalibration::TakeTable()
   m_bench.Take(m_result.correction);
 }
 
+void CCalibration::FindOwn(const std::vector<Patch>& patches, const std::vector<Raw>& read)
+{
+  // This meter cannot say how far a white is from the right one, and it may be the white that is
+  // off and not the greys: with all of them where the white is, they would go there too. Where their
+  // average is they are never further than they were, on average (a distance is convex), but there
+  // the white moves more, and the greys gain less. So, half way: of 4200 displays of a simulation,
+  // 23 in a thousand end further from D65 than they were by more than half of what is seen, and
+  // not 70, and the worst of them by 2.1 and not by 4.1. In PQ the light of a signal is absolute:
+  // it is the same with how much of it this meter sees
+  const Facts& facts = m_result.facts;
+  const double now = m_references.back().at;
+  Vec greys{};
+  double light = 0.0;
+  int coloured = 0, lit = 0;
+  for (size_t i = 0; i < read.size(); ++i)
+  {
+    const Vec has = Straight(read[i], now) - facts.black;
+    if (has[1] > 0.01 * facts.white)
+    {
+      greys = greys + has * (1.0 / has[1]);
+      ++coloured;
+    }
+    // (up to where a display starts to hold its light back, or a little more)
+    if (const double says = PqLight(patches[i].signal[1]);
+        m_wanted.transfer == Transfer::PQ && has[1] > 0.5 && says < 0.95 * facts.white)
+    {
+      light += std::log(has[1] / says);
+      ++lit;
+    }
+  }
+  if (coloured)
+    m_aim.white = XyOf(FromXy(facts.whiteAt, 1.0 - OWN_CENTRE) + greys * (OWN_CENTRE / coloured));
+  if (lit)
+    m_light = std::exp(OWN_CENTRE * light / lit);
+  m_result.aim = m_aim.white;
+}
+
 void CCalibration::MakeGreys()
 {
   const Facts& facts = m_result.facts;
@@ -690,7 +735,8 @@ void CCalibration::MakeGreys()
   std::vector<double> levels;
   for (const double level : LEVELS)
     if (const CTarget target = Target(facts.white);
-        target.Xyz(Grey(level * target.Top()))[1] - facts.black[1] > 6.0 * facts.noise.floor)
+        target.Xyz(Grey(level * target.Top()))[1] - facts.black[1] >
+        std::max(6.0 * facts.noise.floor, m_wanted.ownWhite ? OWN_LEAST : 0.0))
       levels.push_back(level);
   if (levels.size() < 8)
     throw Stop{Why::DANCES, {}};
@@ -709,6 +755,8 @@ void CCalibration::MakeGreys()
     if (read[i].xyz[1] < 0.9 * read[i - 1].xyz[1] - 5.0 * facts.noise.Of(read[i].xyz[1]))
       throw Stop{Why::ODD, {}};
   LearnResponse(patches, read);
+  if (m_wanted.ownWhite)
+    FindOwn(patches, read);
   m_result.white = MostWhite(Grey(m_deviceTop), Straight(read.back(), m_references.back().at));
   if (!(m_result.white > 0.3 * facts.white))
     throw Stop{Why::ODD, {}};
@@ -973,7 +1021,7 @@ Cube CCalibration::MakeCube(const CDisplayModel& model, const CTarget& target) c
 void CCalibration::Prove(bool look)
 {
   Facts& facts = m_result.facts;
-  const CTarget with = Target(m_result.white), without = Target(facts.white);
+  const CTarget with = Target(m_result.white);
   const Mat from709 = MatrixOf(BT709), to = Inverse(MatrixOf(m_wanted.gamut));
   std::vector<Vec> signals;
   for (const double grey : PROOF_GREYS)
@@ -1033,6 +1081,8 @@ void CCalibration::Prove(bool look)
     for (const size_t i : ReadDoubtful(plain, had, FromBeside(plain, had), 8.0))
       read[i * ways.size()] = had[i];
     LearnResponse(plain, had);
+    if (look && m_wanted.ownWhite)
+      FindOwn(plain, had);
     // and with each of the two corrections, by what is wanted
     for (size_t way = 0; way < ways.size(); ++way)
     {
@@ -1050,6 +1100,7 @@ void CCalibration::Prove(bool look)
     }
   }
   const double now = m_references.back().at;
+  const CTarget without = Target(facts.white);
   std::array<std::vector<double>, 3> away, grey, known;
   for (size_t i = 0; i < read.size(); ++i)
   {
@@ -1058,7 +1109,7 @@ void CCalibration::Prove(bool look)
     const Vec xyz = Straight(read[i], now), want = target.Xyz(signals[which]);
     const double one = DeltaItp(xyz, want);
     away[way].push_back(one);
-    known[way].push_back(Delta2000(xyz, want, FromXy(D65, target.White())));
+    known[way].push_back(Delta2000(xyz, want, FromXy(m_aim.white, target.White())));
     if (which < greys)
       grey[way].push_back(one);
   }
@@ -1115,6 +1166,10 @@ void CCalibration::Prove(bool look)
 Result CCalibration::Run(const Wanted& wanted, const std::function<void()>& steps)
 {
   m_wanted = wanted;
+  if (wanted.ownWhite)
+    m_wanted.colours = 0;
+  m_aim = wanted.gamut;
+  m_light = 1.0;
   m_result = Result{};
   m_references.clear();
   m_native.reset();
@@ -1195,8 +1250,12 @@ std::string CCalibration::Report(const Result& result, const Wanted& wanted,
   out += "LibreELEC Hades: calibration with a meter\n";
   put("Meter: %s", meter.c_str());
   put("Display: %s", display.c_str());
-  put("Wanted: %s; %d colours; a window of %.0f%%", transfers[static_cast<int>(wanted.transfer)],
-      wanted.colours, wanted.window * 100.0);
+  if (wanted.ownWhite)
+    put("Wanted: %s; the greys and their light, to its own white; a window of %.0f%%",
+        transfers[static_cast<int>(wanted.transfer)], wanted.window * 100.0);
+  else
+    put("Wanted: %s; %d colours; a window of %.0f%%", transfers[static_cast<int>(wanted.transfer)],
+        wanted.colours, wanted.window * 100.0);
   put("Ended: %s%s%s, after %.0f s and %zu readings", WhyId(result.why),
       result.error.empty() ? "" : ": ", result.error.c_str(), result.seconds, result.lines.size());
   out += "\nThe display as it is\n";
@@ -1204,6 +1263,8 @@ std::string CCalibration::Report(const Result& result, const Wanted& wanted,
       f.black[1]);
   put("  Red %.4f %.4f, green %.4f %.4f, blue %.4f %.4f", f.red.x, f.red.y, f.green.x, f.green.y,
       f.blue.x, f.blue.y);
+  if (wanted.ownWhite)
+    out += "  (as this meter sees them: it is not told of which display, and may be far off)\n";
   put("  It takes %.2f s to light up and %.2f s to go dark", f.rise, f.fade);
   put("  The readings dance by %.4f cd/m2 in the dark and %.2f%% in white", f.noise.floor,
       f.noise.share * 100.0);
@@ -1215,6 +1276,9 @@ std::string CCalibration::Report(const Result& result, const Wanted& wanted,
   {
     out += "\nColours that nothing was made with (BT.2124; 1 is about the least that is seen, side by "
            "side)\n";
+    if (wanted.ownWhite)
+      put("  (for a display with its own colours, and a white at x %.4f y %.4f)", result.aim.x,
+          result.aim.y);
     error("without a correction", result.before);
     // (measured, and nothing made)
     const bool looked = !(result.afterGreys.mean > 0.0);

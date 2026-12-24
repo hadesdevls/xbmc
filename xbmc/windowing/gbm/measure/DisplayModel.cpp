@@ -18,11 +18,16 @@
 namespace KODI::WINDOWING::GBM::MEASURE
 {
 
-CTarget::CTarget(Transfer transfer, const Gamut& gamut, double white, const Vec& black)
-  : m_transfer(transfer), m_rgb(MatrixOf(gamut)), m_white(white), m_black(black)
+CTarget::CTarget(
+    Transfer transfer, const Gamut& gamut, double white, const Vec& black, double light)
+  : m_transfer(transfer),
+    m_rgb(MatrixOf(gamut)),
+    m_white(white),
+    m_light(light),
+    m_black(black)
 {
   if (transfer == Transfer::PQ)
-    m_top = PqSignal(white);
+    m_top = PqSignal(white / light);
   if (transfer == Transfer::BT1886)
   {
     const double low = std::pow(std::clamp(black[1], 0.0, 0.5 * white), 1.0 / 2.4),
@@ -40,7 +45,7 @@ double CTarget::Share(double signal) const
     case Transfer::GAMMA_22:
       return std::pow(v, 2.2);
     case Transfer::PQ:
-      return std::min(PqLight(v) / m_white, 1.0);
+      return std::min(PqLight(v) * m_light / m_white, 1.0);
     case Transfer::BT1886:
       if (m_b > 0.0)
       {

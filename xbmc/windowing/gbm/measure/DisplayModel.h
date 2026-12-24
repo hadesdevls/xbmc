@@ -39,7 +39,9 @@ enum class Transfer
 class CTarget
 {
 public:
-  CTarget(Transfer transfer, const Gamut& gamut, double white, const Vec& black);
+  //! \param light in PQ, how much of the light that a signal says there is to be
+  CTarget(
+      Transfer transfer, const Gamut& gamut, double white, const Vec& black, double light = 1.0);
 
   Vec Xyz(const Vec& signal) const;
   //! The first signal of a grey that is as bright as its white (1 but in PQ)
@@ -53,6 +55,7 @@ private:
   Transfer m_transfer;
   Mat m_rgb;
   double m_white;
+  double m_light;
   Vec m_black;
   double m_top{1.0};
   double m_a{0.0}, m_b{0.0}; //!< BT.1886's

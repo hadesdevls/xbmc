@@ -32,6 +32,11 @@
  *                colours that nothing was made with, with and without the correction. What did not
  *                make them better is not in the result.
  *
+ * A meter that cannot say which colour a light is (Wanted::ownWhite) still sees the same light in
+ * the same way every time: it can say whether all of the greys are of one colour, and how bright
+ * each one is. With it the greys are put right to the white of the display itself, and nothing
+ * else is.
+ *
  * It draws nothing and opens nothing: it asks for all of it from a bench (IBench), which is the
  * player's screen and a meter, or a display that is not there (tools/regress of LibreELEC,
  * hades-meter). On a thread of its own: it waits.
@@ -123,6 +128,8 @@ struct Wanted
   int colours = 120; //!< readings for the 3D LUT; 0: the greys alone
   int side = 33; //!< of the 3D LUT
   double window = 0.1;
+  //! the greys alone, to the white that the display has; its colours stay as they are
+  bool ownWhite = false;
 };
 
 //! What the display has, as it is
@@ -164,6 +171,7 @@ struct Result
   Facts facts;
   //! with the correction, cd/m2: less, where its white had too much of a colour
   double white = 0.0;
+  Xy aim; //!< Wanted::ownWhite: the white that was sought, as the meter sees it
   bool greys = false; //!< the table is better than nothing, and is in correction
   bool cube = false; //!< ... and the 3D LUT better than the table alone
   Correction correction;
@@ -223,6 +231,7 @@ private:
 
   void Prepare(bool all);
   void MakeGreys();
+  void FindOwn(const std::vector<Patch>& patches, const std::vector<Raw>& read);
   void MakeColours();
   void Prove(bool look);
   Result Run(const Wanted& wanted, const std::function<void()>& steps);
@@ -253,7 +262,7 @@ private:
   Patch Of(const Vec& signal, With with) const { return {signal, with, m_wanted.window}; }
   CTarget Target(double white) const
   {
-    return {m_wanted.transfer, m_wanted.gamut, white, m_result.facts.black};
+    return {m_wanted.transfer, m_aim, white, m_result.facts.black, m_light};
   }
   Vec Even(const Vec& xyz) const;
   void LearnResponse(const std::vector<Patch>& patches, const std::vector<Raw>& read);
@@ -268,6 +277,8 @@ private:
 
   IBench& m_bench;
   Wanted m_wanted;
+  Gamut m_aim = BT709; //!< what it is to have: that of the signal, or its own, as the meter sees it
+  double m_light = 1.0; //!< and how much of the light that PQ says
   Result m_result;
   double m_start = 0.0;
   double m_deviceTop = 1.0; //!< the signal from which the display is no brighter
