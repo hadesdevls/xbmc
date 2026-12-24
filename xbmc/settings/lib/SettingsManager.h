@@ -193,6 +193,13 @@ public:
    \brief Returns whether the settings system has been loaded or not.
   */
   bool IsLoaded() const { return m_loaded; }
+  /*!
+   \brief Returns whether Load() or Unload() writes the values on the calling thread.
+
+   Those writes do not wait for a change of the same setting under way on another thread
+   (CSetting::LockForWrite()).
+   */
+  bool IsLoadingOnCurrentThread() const { return m_loadingThread == std::this_thread::get_id(); }
 
   /*!
    \brief Adds the given section, its categories, groups and settings.
@@ -656,11 +663,14 @@ private:
    value is never written (SetValue(), FromString(), Reset()) with m_critical or
    m_settingsCritical held: the settings are looked up or listed with it, and written after it is
    released. Settings definitions read by Initialize() are the exception: they are written before
-   the manager is used by other threads. */
+   the manager is used by other threads. Load() and Unload() do not take the writer locks at all
+   (m_loadingThread): a callback under way may be waiting for their thread. */
 
   // Taken by Load(), Unload(), Clear(), SetDefaults() and SetLoaded(), so that they run one at a
   // time while the values are written without the other locks of the manager
   mutable CCriticalSection m_loadCritical;
+  // The thread on which Load() or Unload() writes the values, written with m_loadCritical held
+  std::atomic<std::thread::id> m_loadingThread;
   mutable CSharedSection m_critical;
   mutable CSharedSection m_settingsCritical;
 
