@@ -625,6 +625,8 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
 #ifdef HAVE_DVBRIDGE
   // Hades: a frame of the menus in HDR10 is presented (the question to keep them waits for it: CDVMenusKeep)
   Hdr10MenusPresented(rendered);
+  if (m_sdrMenus && rendered && std::exchange(m_sdrMenusFirst, false))
+    m_sdrMenusCheck = true;
   // Hades: the frame that the render manager chose for this pass, if it chose one (CPresentLag)
   m_lagFrameNs = TakeChosenFrame();
   // (Hades: ... and when its sound is played, and when by Kodi's display latency alone)
@@ -3260,6 +3262,8 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
 {
 #ifdef HAVE_DVBRIDGE
   // Hades: the menus in Dolby Vision start, go on or end, before the GUI of this frame is drawn
+  if (m_sdrMenus)
+    SdrMenusCheck();
   DVMenusUpdate();
   // Hades: ... and then the menus in HDR10, which give way to them (CHdr10Menus)
   Hdr10MenusUpdate();
@@ -3273,6 +3277,13 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
   m_guiPassUncomposited = guiWillRender;
   if (!m_guiCompositing)
     return false;
+  const auto failed = [this]()
+  {
+#ifdef HAVE_DVBRIDGE
+    SdrMenusEnd(true);
+#endif
+    return false;
+  };
 
   // Hades: the range is a define of the composite shader (KODI_LIMITED_RANGE), set when the shader
   // is made: made again where who compresses the range changed since (the colour range, once the
@@ -3282,7 +3293,7 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
   {
     m_compositeShader.reset();
     if (!SetGuiCompositing(m_compositeTransfer))
-      return false;
+      return failed();
     if (!guiWillRender)
       if (CGUIComponent* gui = CServiceBroker::GetGUI())
         gui->GetWindowManager().MarkDirty();
@@ -3343,7 +3354,7 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
     if (!m_guiFbo.Initialize())
     {
       CLog::Log(LOGERROR, "CWinSystemGbmGLESContext: failed to initialize GUI FBO");
-      return false;
+      return failed();
     }
 
     if (!m_guiFbo.CreateAndBindToTexture(GL_TEXTURE_2D, width, height, GL_RGBA))
@@ -3351,7 +3362,7 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
       CLog::Log(LOGERROR, "CWinSystemGbmGLESContext: failed to create GUI FBO texture {}x{}", width,
                 height);
       m_guiFbo.Cleanup();
-      return false;
+      return failed();
     }
 
     if (attachDepth && !m_guiFbo.AttachDepthBuffer(width, height))
@@ -3360,7 +3371,7 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
                 "CWinSystemGbmGLESContext: failed to attach depth buffer to GUI FBO {}x{}", width,
                 height);
       m_guiFbo.Cleanup();
-      return false;
+      return failed();
     }
 
     m_guiFboWidth = width;
@@ -3430,7 +3441,7 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
     return true;
 
   if (!m_guiFbo.BeginRender())
-    return false;
+    return failed();
   // Hades: the GUI of this frame goes into the FBO from here (what an add-on draws: CaptureStateBlock())
   m_guiFboDrawing = true;
 
@@ -9176,6 +9187,7 @@ void CWinSystemGbmGLESContext::DVLearnBegin()
 
 bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
 {
+  SdrMenusEnd();
   CLog::Log(LOGDEBUG, "DVBridge: output transition picture={} dv_requested={} state_captured={}",
             picture != nullptr, DVBridgeRequested(picture), m_outputHandover.HoldsOutput());
   // Hades: the menus in HDR10 (CHdr10Menus): a video that goes out in HDR10 takes the output from them, and any
@@ -11594,6 +11606,7 @@ void CWinSystemGbmGLESContext::DVMenusEnd(const char* why, bool failed)
 
 void CWinSystemGbmGLESContext::DVMenusStop(const char* why)
 {
+  SdrMenusEnd();
   if (m_dvMenus)
     DVMenusEnd(why, false);
   // Hades: ... and the menus in HDR10, the same way (CHdr10Menus)
@@ -11602,6 +11615,7 @@ void CWinSystemGbmGLESContext::DVMenusStop(const char* why)
 
 void CWinSystemGbmGLESContext::Hdr10MenusLeave(const char* why)
 {
+  SdrMenusEnd();
   Hdr10MenusEnd(why, false);
 }
 
@@ -12115,6 +12129,205 @@ bool CWinSystemGbmGLESContext::Hdr10MenusDisplay()
   return IsHDRDisplay() && info && info->SupportsEOTF(KODI::UTILS::Eotf::PQ);
 }
 
+// The settings are sampled with the HDR10 menu policy, at most twice a second. Only the
+// optional wide menu needs checks while drawing. A video always sets up its own composite.
+// The connector can confirm its signaling. Only the viewer can confirm the colors.
+// Use the same delay, timeout and default answer as the other menu signals.
+void CWinSystemGbmGLESContext::SdrMenusKeepStep()
+{
+  if (m_sdrMenusShownAt == std::chrono::steady_clock::time_point{} || m_sdrMenusKeep.Asking())
+    return;
+  using namespace std::chrono;
+  const auto now = steady_clock::now();
+  const auto ms = duration_cast<milliseconds>(now.time_since_epoch()).count();
+  m_sdrMenusKeep.Observe(true, ms);
+  if (!m_sdrMenusKeep.Armed())
+    return;
+  const auto gui = CServiceBroker::GetGUI();
+  const auto dialog = gui ? gui->GetWindowManager().GetWindow<CGUIDialogYesNo>(WINDOW_DIALOG_YES_NO)
+                          : nullptr;
+  CDVMenusKeep::Input in;
+  in.setting = true;
+  in.live = true;
+  in.liveForMs = duration_cast<milliseconds>(now - m_sdrMenusShownAt).count();
+  in.nowMs = ms;
+  const auto messenger = CServiceBroker::GetAppMessenger();
+  in.canShow = messenger && gui && gui->GetSkinInfo() && dialog && !dialog->IsDialogRunning() &&
+               !gui->GetWindowManager().HasModalDialog(true) && !g_application.IsStopping();
+  const auto step = m_sdrMenusKeep.Next(in);
+  if (step == CDVMenusKeep::Step::REVERT_NOT_SHOWN || step == CDVMenusKeep::Step::DROP_LATE)
+    return SdrMenusRevert();
+  if (step != CDVMenusKeep::Step::ASK)
+    return;
+
+  // Never block the render pass. Reacquire the window system when the question can run.
+  using Call = KODI::MESSAGING::ThreadMessageCallback;
+  auto* call = new Call{};
+  call->userptr = call;
+  call->discard = [](void* data) { delete static_cast<Call*>(data); };
+  call->callback = [](void* data)
+  {
+    std::unique_ptr<Call> owned(static_cast<Call*>(data));
+    if (auto* gbm = dynamic_cast<CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
+      gbm->SdrMenusAskKeep();
+  };
+  messenger->PostMsg(TMSG_CALLBACK, -1, -1, call);
+}
+
+void CWinSystemGbmGLESContext::SdrMenusAskKeep()
+{
+  if (!m_sdrMenusKeep.Asking())
+    return;
+  const auto getDialog = []() -> CGUIDialogYesNo*
+  {
+    auto* gui = CServiceBroker::GetGUI();
+    return gui && gui->GetSkinInfo() ? gui->GetWindowManager().GetWindow<CGUIDialogYesNo>(WINDOW_DIALOG_YES_NO)
+                                     : nullptr;
+  };
+  auto* dialog = getDialog();
+  if (!m_sdrMenus || m_sdrMenusShownAt == std::chrono::steady_clock::time_point{} ||
+      !dialog || dialog->IsDialogRunning() || g_application.IsStopping() ||
+      CServiceBroker::GetGUI()->GetWindowManager().HasModalDialog(true))
+  {
+    const auto now = std::chrono::steady_clock::now().time_since_epoch();
+    m_sdrMenusKeep.NotAsked(std::chrono::duration_cast<std::chrono::milliseconds>(now).count());
+    return;
+  }
+  const auto first = m_sdrMenusShownAt;
+  const auto heading = CGUIUtils::GetHadesString(64564, 64564);
+  std::string text = CGUIUtils::GetHadesString(64581, 64581);
+  StringUtils::Replace(text, "{0}", std::to_string(CDVMenusKeep::ASK_SECONDS));
+  std::string lastHeading, lastText;
+  dialog->Reset();
+  const auto count = dialog->GetClosed(lastHeading, lastText);
+  bool closed = false;
+  const bool yes = CGUIDialogYesNo::ShowAndGetInput(CVariant{heading}, CVariant{text}, closed,
+                                                     CVariant{106}, CVariant{107},
+                                                     CDVMenusKeep::ASK_SECONDS * 1000);
+  if (g_application.IsStopping() || !m_sdrMenusKeep.Asking())
+    return;
+  const bool accepted = yes && !closed && m_sdrMenus && first == m_sdrMenusShownAt &&
+                        m_sdrMenusHotplugs == DVMenusHotplugs() && getDialog() == dialog &&
+                        !dialog->IsDialogRunning() && !dialog->IsAutoClosed() && !dialog->IsDeclined() &&
+                        dialog->GetClosed(lastHeading, lastText) == count + 1 &&
+                        lastHeading == heading && lastText == text;
+  if (m_sdrMenusKeep.Answered(accepted, BoolSetting(SettingsNow(), "videoscreen.hadessdrmenus", false)))
+    SdrMenusRevert();
+}
+
+void CWinSystemGbmGLESContext::SdrMenusRevert()
+{
+  SdrMenusEnd();
+  m_sdrMenusKeep.Observe(false, 0);
+  const auto settings = SettingsNow();
+  if (!settings || !settings->SetBool("videoscreen.hadessdrmenus", false) || !settings->Save())
+    CLog::Log(LOGWARNING, "SDR menus: could not save the return to BT.709");
+}
+
+void CWinSystemGbmGLESContext::SdrMenusTry(unsigned int hotplugs)
+{
+  if (!m_sdrMenus && (m_videoOutputUp || m_dvRendererNative || m_dvMenus || m_hdr10MenusVideoHdr))
+    return;
+  if (!BoolSetting(SettingsNow(), "videoscreen.hadessdrmenus", false))
+  {
+    m_sdrMenusKeep.Observe(false, 0);
+    m_sdrMenusKeep.Abandon();
+    m_sdrMenusFailed.reset();
+    SdrMenusEnd();
+    return;
+  }
+  if (DVMenusSetting())
+  {
+    SdrMenusEnd();
+    return;
+  }
+  if (m_sdrMenus)
+    return SdrMenusKeepStep();
+  if (m_sdrMenusFailed == hotplugs || m_hdr10Menus || m_displayAsleep || OutputMoveBlocked() ||
+      ModesLookDue() || DisplayDisconnected() || DVMenusPartialRedraws() ||
+      GetGfxContext().GetStereoMode() != RenderStereoMode::OFF)
+    return;
+  const auto now = std::chrono::steady_clock::now();
+  if (now - m_hdr10MenusHotplugAt < std::chrono::milliseconds(CHdr10Menus::SETTLE_MS) ||
+      (m_wokeAt != std::chrono::steady_clock::time_point{} && now - m_wokeAt < DV_MENUS_AFTER_WAKE))
+    return;
+  const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+  if (!player || player->IsPlayingVideo() || player->IsPlayingGame())
+    return;
+
+  // A test override for video must never force the UI into an unsupported signal.
+  namespace WIDE = KODI::UTILS::SDRWIDE;
+  auto facts = SdrWideFacts(true, static_cast<int>(WIDE::Container::BT2020));
+  facts.test = false;
+  const auto why = WIDE::Check(facts);
+  if (why != WIDE::Why::NONE)
+  {
+    m_sdrMenusFailed = hotplugs;
+    CLog::Log(LOGINFO, "SDR menus stay in BT.709: {}", WIDE::Text(why, true));
+    return;
+  }
+  if (!SetGuiCompositing(CGuiCompositeShaderGLES::SDR_BT2020))
+  {
+    m_sdrMenusFailed = hotplugs;
+    return;
+  }
+  m_sdrMenusHotplugs = hotplugs;
+  m_sdrMenusFirst = true;
+  m_sdrMenus = true;
+  VideoPicture signal{};
+  signal.color_space = AVCOL_SPC_BT2020_NCL;
+  signal.iWidth = m_nWidth;
+  signal.iHeight = m_nHeight;
+  CWinSystemGbm::SetColorimetry(&signal);
+  SetSdrSignal(true);
+  if (auto* gui = CServiceBroker::GetGUI())
+    gui->GetWindowManager().MarkDirty();
+}
+
+void CWinSystemGbmGLESContext::SdrMenusCheck()
+{
+  const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+  if (DVMenusHotplugs() != m_sdrMenusHotplugs || m_displayAsleep || DisplayDisconnected() ||
+      GetGfxContext().GetStereoMode() != RenderStereoMode::OFF || m_videoOutputUp ||
+      (player && (player->IsPlayingVideo() || player->IsPlayingGame())))
+  {
+    SdrMenusEnd();
+    return;
+  }
+  if (!m_guiCompositing || !m_compositeSdrWide)
+    return SdrMenusEnd(true);
+  // One read after the first rendered frame. Never sample DRM on the playback path.
+  if (std::exchange(m_sdrMenusCheck, false))
+  {
+    auto* port = m_DRM ? m_DRM->GetConnector() : nullptr;
+    const auto expected = port ? port->GetPropertyEnumValue("Colorspace", "BT2020_RGB")
+                               : std::nullopt;
+    if (!expected || port->ReadPropertyValue("Colorspace") != expected)
+      return SdrMenusEnd(true);
+    m_sdrMenusShownAt = std::chrono::steady_clock::now();
+    CLog::Log(LOGINFO, "SDR menus: converted BT.709 to BT.2020, connector reports BT2020_RGB");
+  }
+}
+
+void CWinSystemGbmGLESContext::SdrMenusEnd(bool failed)
+{
+  if (!std::exchange(m_sdrMenus, false))
+    return;
+  if (failed)
+  {
+    m_sdrMenusFailed = m_sdrMenusHotplugs;
+    CLog::Log(LOGWARNING, "SDR menus: cannot compose or signal BT.2020, restoring BT.709");
+  }
+  m_sdrMenusShownAt = {};
+  m_sdrMenusCheck = false;
+  if (m_compositeSdrWide)
+    SetGuiCompositing(0);
+  SetSdrSignal(false);
+  CWinSystemGbm::SetColorimetry(nullptr);
+  if (auto* gui = CServiceBroker::GetGUI())
+    gui->GetWindowManager().MarkDirty();
+}
+
 void CWinSystemGbmGLESContext::Hdr10MenusUpdate()
 {
   // (what the renderer of a video that ended asked of them and did not finish, its SetHDR() without a picture:
@@ -12160,8 +12373,10 @@ void CWinSystemGbmGLESContext::Hdr10MenusUpdate()
     if (m_hdr10MenusPolicy.Failures())
       m_hdr10MenusPolicy.Forgive();
     m_hdr10MenusPolicy.TellAgain();
+    SdrMenusTry(hotplugs);
     return;
   }
+  SdrMenusEnd();
   const auto nowMs = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
   const auto why = CHdr10Menus::Start(Hdr10MenusState(true), m_hdr10MenusPolicy.Waiting(nowMs));
   if (why == CHdr10Menus::Why::NONE)
@@ -12328,6 +12543,7 @@ void CWinSystemGbmGLESContext::Hdr10MenusPresented(bool rendered)
 
 bool CWinSystemGbmGLESContext::SetHDR(const VideoPicture* videoPicture)
 {
+  SdrMenusEnd();
   if (!videoPicture)
   {
     // Hades: the renderer of a video that went out in HDR10 ends, and gives the output back to the menus in
@@ -12391,6 +12607,7 @@ bool CWinSystemGbmGLESContext::SetHDR(const VideoPicture* videoPicture)
 
 void CWinSystemGbmGLESContext::SetColorimetry(const VideoPicture* videoPicture)
 {
+  SdrMenusEnd();
   if (!videoPicture)
   {
     // Hades: the menus in HDR10 took the output back at the end of a video (SetHDR()): their colorimetry, set
@@ -15785,6 +16002,7 @@ bool CWinSystemGbmGLESContext::DestroyWindowSystem()
 {
   // Hades: the menus in HDR10 end with the window system (CHdr10Menus)
   Hdr10MenusEnd("Kodi's window system ends", false);
+  SdrMenusEnd();
   if (!EndDVBridge(false))
     return false;
   // (Hades: the measurement's GL objects, with the context they were made in)

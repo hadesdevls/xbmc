@@ -5550,6 +5550,18 @@
         </constraints>
         <control type="spinner" format="string" />
       </setting>
+      <!-- Convert the SDR interface independently of the signal selected for videos. -->
+      <setting id="videoscreen.hadessdrmenus" type="boolean" label="64564" help="64565">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>false</default>
+        <control type="toggle" />
+      </setting>
         <!-- Hades: SDR videos of BT.2020 primaries sent in BT.2020 as they are, the GUI and the
              subtitles converted over them, where the display declares BT.2020 (KODI::UTILS::SDRWIDE):
              off by default, they are converted to BT.709 as Kodi does -->

@@ -1037,6 +1037,8 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // (2.0) the groups of System > HDR (SDR output, menus and subtitles in HDR, HDR10 and HDR10+ for your display), the
   // gamut of the SDR output of an SDR video, subtitles in films with black bars and their margin (Player >
   // Subtitles), and what the help of a setting of Hades says of its default (HadesHelp()): the same numbers in Estuary
+  if (labelId == 64564 || labelId == 64565)
+    return CGUIUtils::GetHadesString(labelId, labelId);
   if (labelId >= 64551 && labelId <= 64563)
     return CGUIUtils::GetHadesString(labelId, labelId);
   // Hades (2.0): keeping subtitles where the user moves them (Player > Subtitles): label, help (Estuary: 57900 and up)
