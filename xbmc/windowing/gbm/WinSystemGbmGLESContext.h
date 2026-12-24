@@ -509,6 +509,16 @@ private:
   //! composed (0), none yet (-1). For the player information, which is a GUI element itself:
   //! the frames with GUI elements are always composed
   int m_dvPlainDirect = -1;
+
+  //! Hades: the GPU programs of the ways this native output can draw its frames are made ready
+  //! with its first frame (video/dvwarmup; CDVBridgeGLES::Warm()): done, or not to be done
+  bool m_dvWarmed = false;
+  //! ... within this much time
+  static constexpr double DV_WARM_BUDGET_MS = 1000.0;
+  //! Work that is not the frame's own went to the GPU before the next frame that is drawn (the
+  //! warm-up): when that frame is presented says nothing of whether the frames keep up
+  //! (CDVStepDown is not told). Its GPU time is its own: that work comes before the timer begins.
+  bool m_dvExtraWork = false;
   void DVGpuTimerTag(bool measured,
                      bool asked,
                      bool direct,

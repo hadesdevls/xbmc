@@ -276,7 +276,10 @@ CDVBridgeGLES::~CDVBridgeGLES()
 void CDVBridgeGLES::UseShaderCache()
 {
   if (const pl_cache cache = OpenShaderCache())
+  {
     pl_gpu_set_cache(m_gl->gpu, cache);
+    m_shaderCache = cache;
+  }
 }
 
 void CDVBridgeGLES::SaveShaderCache()
@@ -722,6 +725,70 @@ void CDVBridgeGLES::PQTextureDrawn()
 {
   if (m_renderer)
     dvbridge_render_texture_drawn(m_renderer);
+}
+
+void CDVBridgeGLES::Warm(const Layer& base,
+                         const AVFrame* enhancement,
+                         const CDVMetadataBuffer& metadata,
+                         dvbridge_geometry geometry,
+                         unsigned int levels,
+                         bool allowPacked,
+                         double budgetMs)
+{
+  if (!m_renderer || !metadata.Data())
+    return;
+  TakeStaleGLErrors("the ways of drawing are made ready");
+  dvbridge_gl_frame bl{}, el{};
+  if (!dvbridge_gl_frame_import(&bl, m_gl->gpu, base.layout, base.width, base.height, base.planes,
+                                base.chroma))
+    return;
+  // the layer as the frame will import it (with the images kept of its surface)
+  if (enhancement && !m_layerCache)
+    m_layerCache = dvbridge_dmabuf_cache_create();
+  dvbridge_dmabuf imported{};
+  bool mapped = false;
+  bool layered = false;
+  double elPts = std::numeric_limits<double>::quiet_NaN();
+  if (enhancement)
+  {
+    mapped = dvbridge_dmabuf_import_cached(m_layerCache, &imported, enhancement);
+    layered = mapped && dvbridge_gl_frame_import(&el, m_gl->gpu, imported.layout, enhancement->width,
+                                                 enhancement->height, imported.planes,
+                                                 enhancement->chroma_location);
+    if (layered)
+    {
+      bl.frame.enhancement_layer = &el.frame;
+      elPts = static_cast<double>(enhancement->pts);
+    }
+  }
+  const bool whole = !geometry.x && !geometry.y && geometry.width == 3840 && geometry.height == 2160;
+  const int programs = m_shaderCache ? pl_cache_objects(m_shaderCache) : -1;
+  dvbridge_warm_report report{};
+  dvbridge_render_warm(m_renderer, &bl.frame, metadata.Data(), metadata.Size(), base.pts, elPts,
+                       geometry, levels, allowPacked && m_directUsable && whole ? m_scanout : nullptr,
+                       m_packer, 0, budgetMs, &report);
+  if (layered)
+    dvbridge_gl_frame_release(&el);
+  if (mapped)
+    dvbridge_dmabuf_release(&imported);
+  dvbridge_gl_frame_release(&bl);
+  TakeStaleGLErrors("the ways of drawing were made ready");
+  const std::string compiled =
+      programs >= 0
+          ? StringUtils::Format(", {} GPU programs compiled (the others were taken from the cache of "
+                                "earlier sessions, or made before)",
+                                pl_cache_objects(m_shaderCache) - programs)
+          : std::string();
+  CLog::Log(LOGINFO,
+            "DVBridge: {} of {} ways of drawing the frames of this stream made ready before its "
+            "first frame, in {:.0f} ms{}{}{}",
+            report.made, report.asked, report.ms, compiled,
+            report.left ? StringUtils::Format("; {} left for the frame that first needs them (the "
+                                              "{:.0f} ms were up)",
+                                              report.left, budgetMs)
+                        : std::string(),
+            report.failed ? StringUtils::Format("; {} could not be drawn", report.failed)
+                          : std::string());
 }
 
 unsigned int CDVBridgeGLES::GetPQTexture() const
