@@ -105,6 +105,8 @@ class BaseYUV2RGBGLSLShader : public CGLSLShaderProgram
     //! in BT.709) made as ITU-R BT.2087 case #1 asks: the same EOTF on both sides, on the signal in
     //! full range, and the limited range of the output applied after it (KODI_RANGE_AFTER_CONVERSION)
     bool m_conversionAlone{false};
+    //! Hades: ... its destination (KODI::UTILS::SDRWIDE::ConversionAloneGamma()); AVCOL_PRI_UNSPECIFIED: none
+    int m_dstPrimaries{AVCOL_PRI_UNSPECIFIED};
     GLint m_hRangeAfter{-1};
 
     //! Hades: the chroma (AddChromaDefines(), SetChroma())

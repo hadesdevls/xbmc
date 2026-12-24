@@ -18,6 +18,8 @@
 #include "utils/log.h"
 #include "windowing/WinSystem.h"
 
+#include "utils/SdrWide.h"
+
 #include <sstream>
 #include <string>
 
@@ -83,6 +85,9 @@ BaseYUV2RGBGLSLShader::BaseYUV2RGBGLSLShader(EShaderFormat format,
     {
       m_conversionAlone = true;
       m_defines += "#define KODI_RANGE_AFTER_CONVERSION\n";
+      // ... into BT.2020 or DCI-P3, the wide container of an SDR output, by BT.1886's EOTF (2.40), as the GUI
+      // over it (KODI::UTILS::SDRWIDE::ConversionAloneGamma())
+      m_dstPrimaries = dstPrimaries;
     }
   }
 
@@ -199,12 +204,14 @@ bool BaseYUV2RGBGLSLShader::OnEnabled()
   {
     Matrix3 primMat = m_convMatrix.GetPrimMat();
     glUniformMatrix3fv(m_hPrimMat, 1, GL_FALSE, primMat.ToRaw());
-    glUniform1f(m_hGammaSrc, m_convMatrix.GetGammaSrc());
     // Hades: the conversion alone with the same EOTF on both sides (ITU-R BT.2087 case #1: 2.40 for
     // BT.2020, which the display applies to the signal either way): grey stays grey. Kodi's 2.2 out
-    // of a BT.2020 source at 2.4 made a grey of 128 one of 122
-    glUniform1f(m_hGammaDstInv,
-                1 / (m_conversionAlone ? m_convMatrix.GetGammaSrc() : m_convMatrix.GetGammaDst()));
+    // of a BT.2020 source at 2.4 made a grey of 128 one of 122. Into a wide container of an SDR output,
+    // BT.1886's 2.40 on both sides, whatever the source (ConversionAloneGamma())
+    const float alone = static_cast<float>(KODI::UTILS::SDRWIDE::ConversionAloneGamma(
+        m_dstPrimaries, m_convMatrix.GetGammaSrc()));
+    glUniform1f(m_hGammaSrc, m_conversionAlone ? alone : m_convMatrix.GetGammaSrc());
+    glUniform1f(m_hGammaDstInv, 1 / (m_conversionAlone ? alone : m_convMatrix.GetGammaDst()));
     // ... and the range of the output after it, as CConvertMatrix::GetYuvMat() applies it
     if (m_hRangeAfter >= 0)
       glUniform2f(m_hRangeAfter, limitedAfter ? (940.0f - 64.0f) / 1023.0f : 1.0f,

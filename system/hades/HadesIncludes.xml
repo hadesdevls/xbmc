@@ -362,6 +362,8 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),pq)">$ADDON[skin.estuary 52786]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hlg)">$ADDON[skin.estuary 52788]</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),hdrgamma)">$ADDON[skin.estuary 52790]</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),sdr) + [String.IsEqual(Window(Home).Property(hades.out.colorspace),BT2020_RGB) | String.IsEqual(Window(Home).Property(hades.out.colorspace),BT2020_YCC)]">$ADDON[skin.estuary 52789] (BT.2020)</value>
+		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),sdr) + String.IsEqual(Window(Home).Property(hades.out.colorspace),DCI-P3_RGB_D65)">$ADDON[skin.estuary 52789] (P3-D65)</value>
 		<value condition="String.IsEqual(Window(Home).Property(hades.out.signal),sdr)">$ADDON[skin.estuary 52789]</value>
 		<value>$ADDON[skin.estuary 51853]</value>
 	</variable>
