@@ -11,6 +11,7 @@
 #include "FileItem.h"
 #include "ServiceBroker.h"
 #include "addons/Skin.h"
+#include "dialogs/GUIDialogOK.h"
 #include "dialogs/GUIDialogYesNo.h"
 #include "games/controllers/Controller.h"
 #include "games/controllers/ControllerLayout.h"
@@ -36,6 +37,9 @@ constexpr const int CONTROL_ID_PERIPHERAL_ICON = 100;
 
 // Setting that holds the controller profile of a peripheral
 constexpr std::string_view SETTING_APPEARANCE = "appearance";
+
+// Hades: the line of the note of the peripheral, shown first (CPeripheral::GetSettingsNote())
+constexpr const char* SETTING_HADES_NOTE = "hades.peripheral.note";
 } // namespace
 
 CGUIDialogPeripheralSettings::CGUIDialogPeripheralSettings()
@@ -123,6 +127,17 @@ void CGUIDialogPeripheralSettings::OnSettingChanged(const std::shared_ptr<const 
   // Refresh peripheral icon to show the selected appearance
   if (settingId == SETTING_APPEARANCE)
     UpdateIcon(CServiceBroker::GetGameControllerManager().GetController(setting->ToString()));
+}
+
+void CGUIDialogPeripheralSettings::OnSettingAction(const std::shared_ptr<const CSetting>& setting)
+{
+  // Hades: the note of the peripheral, in full
+  if (setting && setting->GetId() == SETTING_HADES_NOTE)
+  {
+    CGUIDialogOK::ShowAndGetInput(CVariant{GetLocalizedString(m_noteLabel)}, CVariant{m_noteText});
+    return;
+  }
+  CGUIDialogSettingsManualBase::OnSettingAction(setting);
 }
 
 void CGUIDialogPeripheralSettings::UpdateIcon(const GAME::ControllerPtr& controller)
@@ -251,6 +266,17 @@ void CGUIDialogPeripheralSettings::InitializeSettings()
   {
     CLog::Log(LOGERROR, "CGUIDialogPeripheralSettings: unable to setup settings");
     return;
+  }
+
+  // Hades: what the peripheral has to say here, first (a CEC adapter on another output than Kodi's
+  // picture: the TV's remote does not reach Kodi through it)
+  m_noteLabel = -1;
+  m_noteText.clear();
+  if (const auto note = peripheral->GetSettingsNote())
+  {
+    m_noteLabel = note->first;
+    m_noteText = note->second;
+    AddButton(group, SETTING_HADES_NOTE, m_noteLabel, SettingLevel::Basic);
   }
 
   std::vector<SettingPtr> settings = peripheral->GetSettings();
