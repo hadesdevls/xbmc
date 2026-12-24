@@ -2024,8 +2024,9 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
     m_guiSeen = false;
     if (!guiWillRender)
     {
-      // Hades: made after the pass was left out (a change of size between the decision and here): it
-      // holds nothing, and the next frame draws the GUI (never what the memory of the GPU had)
+      // Hades: made after the pass was left out (a change of size between the decision and
+      // here): it holds nothing, and the next frame draws the GUI (never what the memory of the
+      // GPU had)
       if (m_guiFbo.BeginRender())
       {
         glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
@@ -5393,11 +5394,14 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
                                      !captures->TakeActive(CaptureContent::VIDEO).empty());
   // Hades: a frame whose GUI pass was left out has the GUI of the frame before (m_guiFboClean says
   // if it was empty: it is set where the frame was composited, from the count of its elements)
-  const bool guiEmpty = m_guiWillRender ? GetGUIElementCount() == 0 : (m_guiReusing && m_guiFboClean);
-  const bool overlayFree = (m_guiWillRender || m_guiReusing) && guiEmpty && !m_dvOverlays && !captured;
+  const bool guiEmpty =
+      m_guiWillRender ? GetGUIElementCount() == 0 : (m_guiReusing && m_guiFboClean);
+  const bool overlayFree =
+      (m_guiWillRender || m_guiReusing) && guiEmpty && !m_dvOverlays && !captured;
   // Hades: GUI elements over the picture (not subtitles alone, nor a capture): the frames whose
   // pixels drawn over can be converted above level 0 (CDVGuiLevel)
-  const bool guiElements = m_guiWillRender ? GetGUIElementCount() > 0 : (m_guiReusing && !m_guiFboClean);
+  const bool guiElements =
+      m_guiWillRender ? GetGUIElementCount() > 0 : (m_guiReusing && !m_guiFboClean);
   if (!overlayFree)
     m_dvGuiReuse.Frame(CDVGuiReuse::Classify(captured, guiElements), m_guiReusing);
   const bool guiFrame = guiElements && !captured;
@@ -8619,9 +8623,8 @@ void CWinSystemGbmGLESContext::LogDVStats(const char* period)
                                   "the GUI texture (video/dvguiinplace)",
                                   m_dvStats.guiInPlace);
   // Hades: which frames had something over the picture, and why (CDVGuiReuse)
-  ioctls += m_dvGuiReuse.Line(CServiceBroker::GetGUI()
-                                  ? CServiceBroker::GetGUI()->GetWindowManager().GetActiveWindowOrDialog()
-                                  : -1);
+  auto* const gui = CServiceBroker::GetGUI();
+  ioctls += m_dvGuiReuse.Line(gui ? gui->GetWindowManager().GetActiveWindowOrDialog() : -1);
   m_dvLag.Reset();
   // Hades: the GPU time of each pass, where advancedsettings.xml asks for it (dvpasstimes)
   std::vector<dvbridge_pass_time> passes;
