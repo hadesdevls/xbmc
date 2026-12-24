@@ -257,6 +257,8 @@ protected:
   //! Hades: m_extStreaming, which ends a pause that keeps its packets (m_extHeldPause), and
   //! m_extPaused (STREAMPAUSED: not streaming, and paused)
   void SetStreaming(bool streaming, bool paused = false);
+  //! Hades: the stream is paused with its sound kept (HOLD, HOLDPCM)
+  void SetHeldPause();
   //! Hades: the pause that goes before the first packet after a resume (m_resumeGap)
   void OutputResumeGap();
   //! Hades: tells the engine, as the state changes, when the output stops and what the sink puts

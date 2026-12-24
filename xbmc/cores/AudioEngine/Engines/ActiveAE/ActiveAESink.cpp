@@ -440,7 +440,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
             return;
           }
           m_sink->GetDelay(held.device);
-          m_extHeldPause = true;
+          SetHeldPause();
           msg->Reply(CSinkControlProtocol::ACC, &held, sizeof(held));
           return;
         }
@@ -651,6 +651,10 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
           {
             m_state = S_TOP_CONFIGURED_SILENCE;
           }
+          // Hades: a pause that the sink had already stopped the output for (SetHeldPause()): it is
+          // closed when it would have been
+          else if (m_extPaused && m_state == S_TOP_CONFIGURED_IDLE)
+            return;
           m_extTimeout = 0ms;
           return;
         }
@@ -1860,6 +1864,20 @@ void CActiveAESink::SetStreaming(bool streaming, bool paused)
     m_extHeldPause = false;
 }
 
+// Hades: a stream is paused with its sound kept (HOLD, HOLDPCM). STREAMPAUSED comes right after, but
+// the sink may run in between: taken for a stream that streams, a device that is not kept alive was
+// filled with silence there, up to all it holds, and the sink then waited for that to play out
+// (Drain()) while the resume had come: the sound came back that much after the picture.
+void CActiveAESink::SetHeldPause()
+{
+  SetStreaming(false, true);
+  SetSilenceTimer();
+  m_extHeldPause = true;
+  // (no more of its silence either, where it was about to write some)
+  if (m_state == S_TOP_CONFIGURED_SILENCE && m_extSilenceTimer.IsTimePast())
+    m_state = S_TOP_CONFIGURED_PLAY;
+}
+
 std::optional<std::chrono::milliseconds> CActiveAESink::HeldSilenceWait()
 {
   // Hades: PCM on an output that could not give back what it held (PcmPause.h)
@@ -2035,7 +2053,7 @@ void CActiveAESink::HoldPcm(Message* msg)
   if (!frames.empty())
     memcpy(reply.data() + sizeof(held), frames.data(), frames.size());
 
-  m_extHeldPause = true;
+  SetHeldPause();
   // What the device kept (it could not give back, or not all: ALSA through a plugin that cannot
   // rewind) plays out with the picture stopped, and the silence of the pause is held under it, so
   // that at the resume the gap before the sound is never less than nothing. What the device keeps
