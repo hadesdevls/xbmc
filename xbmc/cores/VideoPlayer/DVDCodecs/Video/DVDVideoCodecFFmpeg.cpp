@@ -818,6 +818,7 @@ void CDVDVideoCodecFFmpeg::Dispose()
   m_dvDisplayMetadata.reset();
   m_dvLightMetadata.reset();
 #endif
+  m_hdr10PlusGap.Reset(); // Hades
   av_frame_free(&m_pFrame);
   av_frame_free(&m_pDecodedFrame);
   av_frame_free(&m_pFilterFrame);
@@ -1785,6 +1786,7 @@ void CDVDVideoCodecFFmpeg::Reset()
   m_dvPresentRpu = 0;
   m_dvLateInRow = 0;
 #endif
+  m_hdr10PlusGap.Flush(); // Hades
   m_started = false;
   m_startedInput = false;
   m_interlaced = false;
@@ -2131,6 +2133,7 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
   }
 
   pVideoPicture->hdr10PlusVsif.reset();
+  std::optional<KODI::UTILS::HDR10PLUS::Payload> hdr10Plus;
   if (pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_HDR10 ||
       pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION)
   {
@@ -2139,7 +2142,7 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
     {
       // Hades: the HDR10+ InfoFrame of this picture, from its own metadata
       if (sd->size >= sizeof(AVDynamicHDRPlus))
-        pVideoPicture->hdr10PlusVsif = KODI::UTILS::HDR10PLUS::MakeVsif(
+        hdr10Plus = KODI::UTILS::HDR10PLUS::MakeVsif(
             *reinterpret_cast<const AVDynamicHDRPlus*>(sd->data));
       if (pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_HDR10)
         pVideoPicture->hdrType = StreamHdrType::HDR_TYPE_HDR10PLUS;
@@ -2147,6 +2150,10 @@ bool CDVDVideoCodecFFmpeg::GetPictureCommon(VideoPicture* pVideoPicture)
         pVideoPicture->hdrTypeAlt = StreamHdrType::HDR_TYPE_HDR10PLUS;
     }
   }
+  // Hades: over fewer than 12 pictures in a row without it, the InfoFrame of the last one
+  pVideoPicture->hdr10PlusVsif = m_hdr10PlusGap.Picture(hdr10Plus);
+  if (!m_hdr10PlusGap.Message().empty())
+    CLog::Log(LOGINFO, "HDR10+: {}", m_hdr10PlusGap.Message());
 
   if (pVideoPicture->iRepeatPicture)
     pVideoPicture->dts = DVD_NOPTS_VALUE;

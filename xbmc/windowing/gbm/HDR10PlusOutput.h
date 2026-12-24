@@ -37,7 +37,9 @@ namespace GBM
  * HDR10+ is HDR10 and its metadata), the display declares HDR10+ (its HDR10+ vendor-specific
  * video data block, application version 1 or later) and the connector has HDR10PLUS_VSIF.
  * Otherwise, and for a frame without HDR10+ metadata, what was queued is taken away: the output
- * is plain HDR10, exactly as without this. The HDR InfoFrame is never touched here.
+ * is plain HDR10, exactly as without this. The decoder gives a picture without metadata of its
+ * own the InfoFrame of the last one that had it, over fewer than 12 in a row
+ * (KODI::UTILS::HDR10PLUS::CGap). The HDR InfoFrame is never touched here.
  *
  * A driver that does not take it: the commits that carried it fall back to the request before
  * (CDRMAtomic), so what the kernel keeps for HDR10PLUS_VSIF (the values that accepted commits

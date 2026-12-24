@@ -12,6 +12,7 @@
 #include "cores/VideoPlayer/DVDCodecs/Video/DRMPRIMEHandBack.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h"
 #include "cores/VideoPlayer/DVDStreamInfo.h"
+#include "utils/HDR10PlusVsif.h"
 
 #include <memory>
 
@@ -55,4 +56,6 @@ protected:
   std::shared_ptr<CVideoBufferPoolDMA> m_swVideoBufferPool;
   CDRMPRIMEHandBack m_handBack;
   bool m_handBackTold = false;
+  //! Hades: HDR10+ across pictures without metadata of their own
+  KODI::UTILS::HDR10PLUS::CGap m_hdr10PlusGap;
 };
