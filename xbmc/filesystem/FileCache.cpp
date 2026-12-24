@@ -154,8 +154,13 @@ bool CFileCache::Open(const CURL& url)
   if (!settings)
     return false;
 
-  const unsigned int cacheMemSize =
-      settings->GetInt(CSettings::SETTING_FILECACHE_MEMORYSIZE) * 1024 * 1024;
+  // In size_t: 2048 MB, one of the setting's choices, does not fit in an int. A value outside the
+  // choices, possible only in a hand-edited guisettings.xml, is bounded: a negative one counts as 0
+  // (the cache on disk), one above the largest choice as 2048 MB (it could not be allocated).
+  const size_t cacheMemSize =
+      static_cast<size_t>(
+          std::clamp(settings->GetInt(CSettings::SETTING_FILECACHE_MEMORYSIZE), 0, 2048)) *
+      1024 * 1024;
 
   m_source->IoControl(IOControl::SET_CACHE, this);
 
@@ -186,7 +191,8 @@ bool CFileCache::Open(const CURL& url)
     else
     {
       size_t cacheSize;
-      if (m_fileSize > 0 && m_fileSize < cacheMemSize && !(m_flags & READ_AUDIO_VIDEO))
+      if (m_fileSize > 0 && static_cast<uint64_t>(m_fileSize) < cacheMemSize &&
+          !(m_flags & READ_AUDIO_VIDEO))
       {
         // Cap cache size by filesize, but not for audio/video files as those may grow.
         // We don't need to take into account READ_MULTI_STREAM here as that's only used for audio/video
