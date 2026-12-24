@@ -2550,8 +2550,7 @@ bool CActiveAE::HoldRawStream(CActiveAEStream* stream)
     refused = "its sync is not measured yet";
   else if (static_cast<unsigned int>(stream->m_format.m_streamInfo.GetDuration()) == 0)
     refused = "its frames have no length";
-  else if (!PTPAUSE::FrozenFor(stream->m_rawClockRead, std::chrono::steady_clock::now(),
-                               stream->m_pClock->GetClock()))
+  else if (!stream->ClockFrozenFor(std::chrono::steady_clock::now(), stream->m_pClock->GetClock()))
     refused = "the engine has no recent reading of the video clock";
   const std::string type = CAEUtil::StreamTypeToStr(stream->m_format.m_streamInfo.m_type);
   if (refused)
@@ -2679,7 +2678,7 @@ bool CActiveAE::HoldRawStream(CActiveAEStream* stream)
   // that it held when the sink answered (it plays out)
   const auto now = std::chrono::steady_clock::now();
   const double clockMs = stream->m_pClock->GetClock();
-  const double frozenMs = PTPAUSE::FrozenFor(stream->m_rawClockRead, now, clockMs).value_or(0.0);
+  const double frozenMs = stream->ClockFrozenFor(now, clockMs).value_or(0.0);
   const double deviceMs = device.GetDelay() * 1000;
   hold.clockMs = clockMs;
   hold.heardMs = frozenMs + deviceMs;
@@ -2767,9 +2766,10 @@ bool CActiveAE::ResumeRawStream(CActiveAEStream* stream)
 
   // The picture moved this much before the engine heard of the resume: the sound that the device
   // played after it stopped is what it is ahead now. The sink puts a pause of what is left of it,
-  // less what the device holds then, before the first packet it writes (PTPAUSE::GapMs()).
+  // less what the device holds then, before the first packet it writes (PTPAUSE::GapMs()). What it
+  // moved is film, and the gap is time: a film at 1.5 times its speed moves 1.5 ms each ms.
   const double clockMs = stream->m_pClock->GetClock();
-  const double movedMs = clockMs - hold.clockMs;
+  const double movedMs = (clockMs - hold.clockMs) / stream->GetForwardClockSpeed();
   SinkResumeGap gap;
   gap.aheadMs = hold.heardMs - movedMs;
   gap.at = now;
@@ -2940,7 +2940,7 @@ bool CActiveAE::HoldPcmStream(CActiveAEStream* stream)
   const auto state = stream->m_syncState;
   const auto now = std::chrono::steady_clock::now();
   const double clockMs = stream->m_pClock->GetClock();
-  const std::optional<double> frozen = PTPAUSE::FrozenFor(stream->m_rawClockRead, now, clockMs);
+  const std::optional<double> frozen = stream->ClockFrozenFor(now, clockMs);
   const char* refused = nullptr;
   if (m_state != AE_TOP_CONFIGURED_PLAY && m_state != AE_TOP_CONFIGURED_IDLE)
     refused = "the output is not open";
@@ -3134,9 +3134,10 @@ bool CActiveAE::ResumePcmStream(CActiveAEStream* stream)
 
   // The picture moved this much before the engine heard of the resume: the sound that the device
   // played after it stopped is what it is ahead now. The sink puts what is left of it, less what
-  // the device holds, as silence before the first copy, to the frame (PcmPause.h).
+  // the device holds, as silence before the first copy, to the frame (PcmPause.h). What it moved is
+  // film, and the gap is time (as in ResumeRawStream()).
   const double clockMs = stream->m_pClock->GetClock();
-  const double movedMs = clockMs - hold.clockMs;
+  const double movedMs = (clockMs - hold.clockMs) / stream->GetForwardClockSpeed();
   SinkResumeGap gap;
   gap.aheadMs = hold.heardMs - movedMs;
   gap.at = now;
@@ -3849,7 +3850,8 @@ bool CActiveAE::RunStages()
         // Hades: when the video clock last ran, for a pause of passthrough (HoldRawStream()) and of
         // PCM (HoldPcmStream())
         if (m_mode == MODE_RAW || m_mode == MODE_PCM)
-          PTPAUSE::NoteClock((*it)->m_rawClockRead, std::chrono::steady_clock::now(), clock);
+          PTPAUSE::NoteClock((*it)->m_rawClockRead, std::chrono::steady_clock::now(), clock,
+                             (*it)->GetForwardClockSpeed());
 
         // underestimate error for TrueHD passthrough
         // oscillations should be less than frametime 40ms to avoid unnecessary a/v sync corrections

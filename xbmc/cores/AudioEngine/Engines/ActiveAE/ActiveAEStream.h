@@ -264,6 +264,10 @@ protected:
    * forward.
    */
   double GetForwardClockSpeed() const;
+  //! Hades: how long the video clock has stood still at now, when it read clockMs
+  //! (PassthroughPause.h, FrozenFor()), for a pause that keeps its sound
+  std::optional<double> ClockFrozenFor(std::chrono::steady_clock::time_point now,
+                                       double clockMs) const;
   //! Hades: how fast the clock is taken to run while the output of the stream plays: at its own
   //! speed for a stream that is resampled to it. The rest play as they are, passthrough and PCM that
   //! the player's clock follows, and are measured as they always were.

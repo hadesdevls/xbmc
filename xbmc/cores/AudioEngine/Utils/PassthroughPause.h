@@ -77,7 +77,12 @@ constexpr double CLOCK_READ_MAX_AGE_MS = 1000.0;
 //! still for that long, and measured from there, every reading after it read the same stand, until
 //! a pause took it for time with the picture stopped and brought the sound back that much late.
 //! Against the reading before it, the next reading of a clock that runs puts it right.
-inline void NoteClock(std::optional<ClockRead>& last, Clock::time_point at, double clockMs)
+//! \param speed what the clock runs at (CDVDClock::GetClockSpeed(): 1.5 with a tempo of 1.5, 1.04 for
+//! a film shown a little faster to match the display); it keeps it while it stands still
+inline void NoteClock(std::optional<ClockRead>& last,
+                      Clock::time_point at,
+                      double clockMs,
+                      double speed = 1.0)
 {
   if (last && clockMs == last->clockMs)
   {
@@ -89,7 +94,7 @@ inline void NoteClock(std::optional<ClockRead>& last, Clock::time_point at, doub
   {
     const Clock::time_point from = last->readAt.value_or(last->at);
     const double since = std::chrono::duration<double, std::milli>(at - from).count();
-    const double ran = clockMs - last->clockMs;
+    const double ran = (clockMs - last->clockMs) / speed;
     // (1 ms and 1 % of slack: the clock is adjusted a little to the display)
     if (ran + 1.0 + since * 0.01 < since)
     {
@@ -104,17 +109,19 @@ inline void NoteClock(std::optional<ClockRead>& last, Clock::time_point at, doub
 
 //! How long, in ms, the video clock has stood still at now, when it reads clockMs: the time since
 //! the last reading of it while it ran, less what it ran after that reading. nullopt when there is
-//! no such reading, when it is too old, or when the clock ran back or faster than time since.
+//! no such reading, when it is too old, or when the clock ran back or faster than its speed since.
+//! \param speed what the clock runs at (NoteClock())
 inline std::optional<double> FrozenFor(const std::optional<ClockRead>& last,
                                        Clock::time_point now,
-                                       double clockMs)
+                                       double clockMs,
+                                       double speed = 1.0)
 {
   if (!last)
     return std::nullopt;
   const double since = std::chrono::duration<double, std::milli>(now - last->at).count();
   if (since < 0.0 || since > CLOCK_READ_MAX_AGE_MS)
     return std::nullopt;
-  const double ran = clockMs - last->clockMs;
+  const double ran = (clockMs - last->clockMs) / speed;
   // (1 ms and 5 % of slack: the clock is adjusted a little to the display)
   if (ran < -1.0 || ran > since * 1.05 + 1.0)
     return std::nullopt;

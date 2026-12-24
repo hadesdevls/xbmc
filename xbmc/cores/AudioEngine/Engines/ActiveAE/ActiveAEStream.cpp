@@ -262,6 +262,17 @@ double CActiveAEStream::GetForwardClockSpeed() const
   return ForwardSpeed(m_pClock ? m_pClock->GetClockSpeed() : 1.0);
 }
 
+std::optional<double> CActiveAEStream::ClockFrozenFor(std::chrono::steady_clock::time_point now,
+                                                      double clockMs) const
+{
+  // A clock that stands still keeps the speed that it had (CDVDClock). One that runs on as the
+  // stream is paused is of a picture that goes on without its sound: fast forward, whose speed is
+  // not one that the sound was played at. Taken for one at 1, it says that nothing is known, and
+  // nothing is kept: what plays after a fast forward is not what played before it.
+  const bool runs = m_pClock && m_pClock->GetClock() != clockMs;
+  return AE::PTPAUSE::FrozenFor(m_rawClockRead, now, clockMs, runs ? 1.0 : GetForwardClockSpeed());
+}
+
 double CActiveAEStream::ForwardSpeed(double clockSpeed)
 {
   return clockSpeed > 0.0 ? clockSpeed : 1.0;

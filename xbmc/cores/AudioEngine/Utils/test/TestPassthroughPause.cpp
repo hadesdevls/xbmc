@@ -183,6 +183,30 @@ TEST(TestPassthroughPause, HowLongTheClockStood)
   EXPECT_FALSE(FrozenFor(last, At(150), 1100.0));
 }
 
+TEST(TestPassthroughPause, AClockAtAnotherSpeedRunsAtItsSpeed)
+{
+  // Read every 40 ms, a clock at 1.5 or 0.8 times real time is one that runs; it stops 10 ms after
+  // the reading at 120 ms, and at 160 ms it has stood still for 30 ms. Taken for one at 1, the fast
+  // one runs faster than time (nothing is known then, and a pause lets the sound go) and the slow
+  // one stood still a fifth of the time.
+  for (const double speed : {1.5, 0.8, 1.0427})
+  {
+    std::optional<ClockRead> last;
+    for (int t = 0; t <= 120; t += 40)
+    {
+      NoteClock(last, At(t), 1000.0 + t * speed, speed);
+      EXPECT_EQ(At(t), last->at) << "speed " << speed;
+      ASSERT_TRUE(FrozenFor(last, At(t + 20), 1000.0 + (t + 20) * speed, speed));
+      EXPECT_NEAR(0.0, *FrozenFor(last, At(t + 20), 1000.0 + (t + 20) * speed, speed), 1e-9);
+    }
+    const double stopped = 1000.0 + 130 * speed;
+    ASSERT_TRUE(FrozenFor(last, At(160), stopped, speed));
+    EXPECT_NEAR(30.0, *FrozenFor(last, At(160), stopped, speed), 1e-9) << "speed " << speed;
+    NoteClock(last, At(160), stopped, speed);
+    EXPECT_NEAR(30.0, *FrozenFor(last, At(160), stopped, speed), 1e-3) << "speed " << speed;
+  }
+}
+
 TEST(TestPassthroughPause, WhatAPacketGivenBackIsKeptAs)
 {
   EXPECT_EQ(Kept::SOUND, Classify(true, false, 61440, 0));
