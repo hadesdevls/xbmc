@@ -519,16 +519,20 @@ void Listed(const std::string& path, int items)
     return;
   }
 
+  // Only what the add-on did with the words teaches anything. They can also be lost on the way: to a
+  // password that it asked for first, or as it was run again for something else.
   std::string answer;
-  if (path == source.url && !opened->text->Asked())
+  if (path == source.url && opened->text->NeverAsked())
   {
     answer = Note::OPENS;
     Notify(source.label, Text(66017));
   }
-  else if (path == source.url && items > 0)
-    answer = Note::SAME;
-  else if (path != source.url && opened->text->Asked())
+  else if (!opened->text->Asked())
+    return;
+  else if (path != source.url)
     answer = LearnAnswer(source.url, source.parent, path, opened->words);
+  else if (items > 0)
+    answer = Note::SAME;
   if (answer.empty())
     return; // The next folder may tell.
   const auto search = std::exchange(opened, nullptr);

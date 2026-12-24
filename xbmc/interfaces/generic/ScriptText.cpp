@@ -93,6 +93,7 @@ void CScriptText::End()
   std::lock_guard guard(lock);
   if (std::ranges::none_of(running, [this](const auto& item) { return item.get() == this; }))
     return;
+  m_neverAsked = !m_used;
   // The script can go on after its folder is done, and ask then. Its id stays its own until the
   // add-on runs again.
   if (m_background && !m_followed)

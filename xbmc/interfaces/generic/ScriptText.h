@@ -87,6 +87,12 @@ public:
   //! \brief Whether the run asked, and this answered.
   bool Asked() const { return m_asked; }
 
+  /*!
+   \brief Whether the run is over and asked for nothing.
+   Not the opposite of Asked(): a run can be answered by the user, or lose its text before it asks.
+   */
+  bool NeverAsked() const { return m_neverAsked; }
+
 private:
   bool Expired() const { return Clock::now() >= m_end; }
   static void Drop(const CScriptText* text);
@@ -100,6 +106,7 @@ private:
   bool m_over{false}; //!< in the background: the script can still be running
   bool m_followed{false}; //!< in the background: the add-on started another run
   std::atomic_bool m_asked{false};
+  std::atomic_bool m_neverAsked{false};
 
   static std::atomic_int m_waiting;
 };
