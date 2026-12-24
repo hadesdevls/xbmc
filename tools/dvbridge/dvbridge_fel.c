@@ -312,10 +312,10 @@ struct dvbridge_fel {
     AVBufferRef *surfaces;
     unsigned surfaces_peak, surfaces_pool, surfaces_none_free, surfaces_uncounted;
     bool surface_failed;
-    /* Hades: a surface is synced as it is taken again (sync_reused(): nvidia-vaapi-driver), and the surfaces that still
-     * had the copy of their last picture pending then */
+    /* Time spent in reuse checks and errors reported by the driver (sync_reused()). */
     bool sync_reused;
     unsigned surfaces_synced;
+    struct dvbridge_fel_sync sync_errors;
     /* the most surfaces the layer may hold (SURFACES_MAX); the access units that waited for one to be given back,
      * and whether the first one queued waits now (pump()) */
     unsigned surface_limit, surface_waits;
@@ -477,9 +477,17 @@ static void sync_reused(struct dvbridge_fel *f, const AVCodecContext *ctx, const
         return;
     struct timespec a, b;
     clock_gettime(CLOCK_MONOTONIC, &a);
-    vaSyncSurface(va->display, (VASurfaceID)(uintptr_t)frame->data[3]);
+    const VAStatus status = vaSyncSurface(va->display, (VASurfaceID)(uintptr_t)frame->data[3]);
     clock_gettime(CLOCK_MONOTONIC, &b);
-    /* (a wait of more than a tenth of a millisecond: a copy was pending) */
+    /* A decode error may belong to the previous picture. Timing alone cannot tell what was pending. */
+    if (status != VA_STATUS_SUCCESS) {
+        if (status == VA_STATUS_ERROR_DECODING_ERROR)
+            ++f->sync_errors.decode_errors;
+        else {
+            ++f->sync_errors.other_errors;
+            f->sync_errors.last_other = status;
+        }
+    }
     if ((long long)(b.tv_sec - a.tv_sec) * 1000000000LL + (b.tv_nsec - a.tv_nsec) > 100000LL)
         ++f->surfaces_synced;
 }
@@ -553,6 +561,12 @@ void dvbridge_fel_surface_counts(const struct dvbridge_fel *f, struct dvbridge_f
     out->limit = f->surface_limit;
     out->waits = f->surface_waits;
     out->synced = f->surfaces_synced;
+}
+
+void dvbridge_fel_sync_counts(const struct dvbridge_fel *f, struct dvbridge_fel_sync *out)
+{
+    if (out)
+        *out = f ? f->sync_errors : (struct dvbridge_fel_sync){0};
 }
 
 /* Hades: whether the decoder of the layer has a fixed pool of SURFACES_MAX surfaces, by what its VAAPI driver says it

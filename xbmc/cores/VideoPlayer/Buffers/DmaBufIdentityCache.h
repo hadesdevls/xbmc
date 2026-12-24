@@ -36,6 +36,9 @@ public:
   //! \brief Register a nonzero handle for identity+salt.
   void Insert(const DmaBufIdentity& identity, uint32_t handle, uint64_t salt = 0);
 
+  //! \brief True if Reap could return a handle. Pins may still keep all of them alive.
+  bool NeedsReap() const { return !m_doomed.empty() || m_entries.size() > m_maxEntries; }
+
   //! \brief Handles to destroy now (doomed plus LRU overflow); protected handles are never returned.
   std::vector<uint32_t> Reap(std::span<const uint32_t> protectedHandles);
   std::vector<uint32_t> Reap(std::initializer_list<uint32_t> protectedHandles)

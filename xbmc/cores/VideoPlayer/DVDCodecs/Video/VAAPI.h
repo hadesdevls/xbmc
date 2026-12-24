@@ -316,6 +316,31 @@ public:
   };
 };
 
+// The decoder and the output thread each own their counters. A status
+// describes one call, not necessarily a different picture or a failed wait.
+struct SurfaceSyncErrors
+{
+  void Record(VAStatus status)
+  {
+    if (status == VA_STATUS_SUCCESS)
+      return;
+
+    if (status == VA_STATUS_ERROR_DECODING_ERROR)
+      ++decodeErrors;
+    else
+    {
+      ++otherErrors;
+      lastOther = status;
+    }
+  }
+
+  void Report(const char* stage);
+
+  unsigned int decodeErrors{0};
+  unsigned int otherErrors{0};
+  VAStatus lastOther{VA_STATUS_SUCCESS};
+};
+
 struct SDiMethods
 {
   EINTERLACEMETHOD diMethods[8];
@@ -383,6 +408,7 @@ protected:
   CPostproc *m_pp;
   std::list<std::shared_ptr<CPostproc>> m_discardedPostprocs;
   SDiMethods m_diMethods;
+  SurfaceSyncErrors m_outputSync;
 };
 
 //-----------------------------------------------------------------------------
@@ -612,9 +638,10 @@ protected:
   //! Hades: the surfaces and render pictures kept for HDR10 measured further ahead (SceneAhead.h;
   //! GetLookAheadReferences())
   unsigned m_sceneAheadMore = 0;
-  //! Hades: ... the surfaces handed out so, and those whose sync waited (Close())
+  //! Reuse calls, calls taking more than 0.1 ms and errors reported at Close().
   unsigned int m_reuseHanded = 0;
   unsigned int m_reuseWaited = 0;
+  SurfaceSyncErrors m_reuseSync;
   int m_getBufferError;
 
   COutput m_vaapiOutput;

@@ -12,8 +12,6 @@
 #include "utils/EGLUtils.h"
 #include "utils/log.h"
 
-#include "platform/posix/utils/FileHandle.h"
-
 #include <algorithm>
 #include <iterator>
 #include <optional>
@@ -152,11 +150,59 @@ void CVaapi2Texture::Init(InteropInfo& interop)
   m_hasPlaneModifiers = CEGLUtils::HasExtension(m_interop.eglDisplay, MODIFIERS_EXTENSION);
 }
 
+// A descriptor belongs to one export. Keep its objects alive until EGL
+// has taken its references, or close them before waiting on a cache hit.
+struct CVaapi2Texture::Export
+{
+  explicit Export(CVaapiRenderPicture* pic)
+  {
+    for (auto& object : surface.objects)
+      object.fd = -1;
+    status = vaExportSurfaceHandle(
+        pic->vadsp, pic->procPic.videoSurface, VA_SURFACE_ATTRIB_MEM_TYPE_DRM_PRIME_2,
+        VA_EXPORT_SURFACE_READ_ONLY | VA_EXPORT_SURFACE_SEPARATE_LAYERS, &surface);
+  }
+
+  Export(const Export&) = delete;
+  Export& operator=(const Export&) = delete;
+  ~Export()
+  {
+    if (status == VA_STATUS_SUCCESS)
+      Close();
+  }
+
+  void Close()
+  {
+    for (uint32_t i = 0; i < surface.num_objects && i < std::size(surface.objects); ++i)
+    {
+      const int fd = surface.objects[i].fd;
+      if (fd >= 0)
+        close(fd);
+    }
+    surface.num_objects = 0;
+  }
+
+  VADRMPRIMESurfaceDescriptor surface;
+  VAStatus status;
+};
+
 bool CVaapi2Texture::Import(CVaapiRenderPicture* pic)
 {
   if (m_imported)
     return true;
 
+  const Export exported(pic);
+  if (exported.status != VA_STATUS_SUCCESS)
+  {
+    CLog::Log(LOGWARNING, "CVaapi2Texture::Import: vaExportSurfaceHandle failed - Error: {} ({})",
+              vaErrorStr(exported.status), exported.status);
+    return false;
+  }
+  return ImportExported(pic, exported);
+}
+
+bool CVaapi2Texture::ImportExported(CVaapiRenderPicture* pic, const Export& exported)
+{
   auto failImport = [this]()
   {
     // also destroys images/textures a partly failed import created
@@ -164,28 +210,11 @@ bool CVaapi2Texture::Import(CVaapiRenderPicture* pic)
     return false;
   };
 
-  VAStatus status;
-
-  VADRMPRIMESurfaceDescriptor surface;
-
-  status = vaExportSurfaceHandle(pic->vadsp, pic->procPic.videoSurface,
-    VA_SURFACE_ATTRIB_MEM_TYPE_DRM_PRIME_2,
-    VA_EXPORT_SURFACE_READ_ONLY | VA_EXPORT_SURFACE_SEPARATE_LAYERS,
-    &surface);
-
-  if (status != VA_STATUS_SUCCESS)
-  {
-    CLog::Log(LOGWARNING, "CVaapi2Texture::Import: vaExportSurfaceHandle failed - Error: {} ({})",
-              vaErrorStr(status), status);
+  const auto& surface = exported.surface;
+  if (!surface.num_layers || !surface.num_objects || surface.num_objects > std::size(surface.objects))
     return failImport();
-  }
 
-  // EGL takes its own dma-buf reference at import; the fds need not outlive this function
-  std::array<KODI::UTILS::POSIX::CFileHandle, 4> drmFDs;
-  for (uint32_t object = 0; object < surface.num_objects && object < drmFDs.size(); object++)
-    drmFDs[object].attach(surface.objects[object].fd);
-
-  status = vaSyncSurface(pic->vadsp, pic->procPic.videoSurface);
+  const VAStatus status = vaSyncSurface(pic->vadsp, pic->procPic.videoSurface);
   if (status != VA_STATUS_SUCCESS)
   {
     CLog::Log(LOGERROR, "CVaapi2Texture::Import: vaSyncSurface - Error: {} ({})",
@@ -259,6 +288,7 @@ void CVaapi2Texture::Reset()
       m_interop.eglDestroyImageKHR(m_interop.eglDisplay, texture->eglImage);
       texture->eglImage = EGL_NO_IMAGE_KHR;
       glDeleteTextures(1, &texture->glTexture);
+      texture->glTexture = 0;
     }
   }
 
@@ -290,7 +320,8 @@ std::optional<DRMPRIME::DmaBufIdentity> IdentityFromVaDescriptor(
     const VADRMPRIMESurfaceDescriptor& surface, uint32_t width, uint32_t height)
 {
   if (surface.num_objects < 1 || surface.num_objects > AV_DRM_MAX_PLANES ||
-      surface.num_layers < 1 || surface.num_layers > AV_DRM_MAX_PLANES)
+      surface.num_objects > std::size(surface.objects) ||
+      surface.num_layers < 1 || surface.num_layers > 2)
     return std::nullopt;
 
   DRMPRIME::DmaBufIdentity identity;
@@ -309,6 +340,9 @@ std::optional<DRMPRIME::DmaBufIdentity> IdentityFromVaDescriptor(
   identity.nbPlanes = surface.num_layers;
   for (uint32_t i = 0; i < surface.num_layers; i++)
   {
+    // A hit must meet the same one-plane-per-layer contract as an import.
+    if (surface.layers[i].num_planes != 1 || surface.layers[i].object_index[0] >= surface.num_objects)
+      return std::nullopt;
     identity.objectIndex[i] = surface.layers[i].object_index[0];
     identity.offset[i] = surface.layers[i].offset[0];
     identity.pitch[i] = surface.layers[i].pitch[0];
@@ -327,29 +361,31 @@ void CVaapiTexturePool::Init(InteropInfo& interop)
 CVaapi2Texture* CVaapiTexturePool::Get(CVaapiRenderPicture* pic,
                                        std::span<CVaapiTexture* const> inUse)
 {
-  VADRMPRIMESurfaceDescriptor surface;
-  VAStatus status = vaExportSurfaceHandle(
-      pic->vadsp, pic->procPic.videoSurface, VA_SURFACE_ATTRIB_MEM_TYPE_DRM_PRIME_2,
-      VA_EXPORT_SURFACE_READ_ONLY | VA_EXPORT_SURFACE_SEPARATE_LAYERS, &surface);
-  if (status != VA_STATUS_SUCCESS)
+  CVaapi2Texture::Export exported(pic);
+  if (exported.status != VA_STATUS_SUCCESS)
   {
     CLog::Log(LOGWARNING, "CVaapiTexturePool::{}: vaExportSurfaceHandle failed - Error: {} ({})",
-              __FUNCTION__, vaErrorStr(status), status);
+              __FUNCTION__, vaErrorStr(exported.status), exported.status);
     return nullptr;
   }
 
-  // this export only identifies the memory; Import on a miss re-exports its own fds
+  const auto& surface = exported.surface;
   const auto identity = IdentityFromVaDescriptor(surface, pic->DVDPic.iWidth, pic->DVDPic.iHeight);
-  for (uint32_t i = 0; i < surface.num_objects; i++)
-    close(surface.objects[i].fd);
   if (!identity)
     return nullptr;
 
-  uint32_t handle = m_cache.Lookup(*identity);
+  // The VA fourcc describes the whole surface. EGL imports each layer with
+  // its own DRM fourcc, even when the objects and strides are unchanged.
+  const uint64_t formats = surface.layers[0].drm_format |
+                           (surface.num_layers == 2
+                                ? static_cast<uint64_t>(surface.layers[1].drm_format) << 32
+                                : 0);
+  uint32_t handle = m_cache.Lookup(*identity, formats);
   if (handle)
   {
-    // Import syncs only on a miss; a cached texture still needs this frame's decode done
-    status = vaSyncSurface(pic->vadsp, pic->procPic.videoSurface);
+    exported.Close();
+    // A cached texture still needs this frame's decode done.
+    const VAStatus status = vaSyncSurface(pic->vadsp, pic->procPic.videoSurface);
     if (status != VA_STATUS_SUCCESS)
     {
       CLog::Log(LOGERROR, "CVaapiTexturePool::{}: vaSyncSurface - Error: {} ({})", __FUNCTION__,
@@ -372,14 +408,21 @@ CVaapi2Texture* CVaapiTexturePool::Get(CVaapiRenderPicture* pic,
       m_entries[slot]->Init(m_interop);
     }
 
-    if (!m_entries[slot]->Import(pic))
+    // Import exactly the memory and layout used for the lookup.
+    if (!m_entries[slot]->ImportExported(pic, exported))
     {
       m_free.push_back(slot);
       return nullptr;
     }
+    exported.Close();
     handle = static_cast<uint32_t>(slot) + 1;
-    m_cache.Insert(*identity, handle);
+    m_cache.Insert(*identity, handle, formats);
   }
+
+  // Only build the pin list when something could actually be released.
+  // A hit can still retire a texture after its last pin went away.
+  if (!m_cache.NeedsReap())
+    return m_entries[handle - 1].get();
 
   // protect the returned texture and every texture in use. scan m_entries, not the
   // cache: a texture whose cache entry Lookup already doomed is gone from the cache

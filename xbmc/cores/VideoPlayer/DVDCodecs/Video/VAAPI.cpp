@@ -958,6 +958,16 @@ bool CDecoder::Reuse(AVCodecContext* avctx, const enum AVPixelFormat fmt)
   return true;
 }
 
+void SurfaceSyncErrors::Report(const char* stage)
+{
+  if (decodeErrors)
+    CLog::Log(LOGWARNING, "VAAPI: vaSyncSurface {} reported decode errors = {}", stage, decodeErrors);
+  if (otherErrors)
+    CLog::Log(LOGWARNING, "VAAPI: vaSyncSurface {} reported other errors = {}, last status = {}",
+              stage, otherErrors, lastOther);
+  *this = {};
+}
+
 void CDecoder::Close()
 {
   CLog::Log(LOGINFO, "VAAPI::{}", __FUNCTION__);
@@ -968,10 +978,10 @@ void CDecoder::Close()
   if (m_reuseLast && m_reuseHanded)
     CLog::Log(LOGINFO,
               "VAAPI: the surface given back last went out first (nvidia-vaapi-driver): {} of {} "
-              "surfaces handed out waited more than 0.1 ms in their sync before they were decoded "
-              "into (the copy of their last picture was still pending)",
+              "calls to vaSyncSurface before reuse took more than 0.1 ms",
               m_reuseWaited, m_reuseHanded);
   m_reuseHanded = m_reuseWaited = 0;
+  m_reuseSync.Report("before reuse");
 
   FiniVAAPIOutput();
 
@@ -1079,11 +1089,14 @@ int CDecoder::FFGetBuffer(AVCodecContext *avctx, AVFrame *pic, int flags)
   if (va->m_reuseLast)
   {
     const auto syncStart = std::chrono::steady_clock::now();
-    vaSyncSurface(va->m_vaapiConfig.dpy, surf);
-    // (a wait of more than a tenth of a millisecond: a copy was pending; told in Close())
+    const VAStatus status = vaSyncSurface(va->m_vaapiConfig.dpy, surf);
+    const auto elapsed = std::chrono::steady_clock::now() - syncStart;
+    // Elapsed time alone cannot identify a pending copy. A decode error
+    // may describe the previous picture, even after the wait completed.
     ++va->m_reuseHanded;
-    if (std::chrono::steady_clock::now() - syncStart > std::chrono::microseconds(100))
+    if (elapsed > std::chrono::microseconds(100))
       ++va->m_reuseWaited;
+    va->m_reuseSync.Record(status);
   }
 
   pic->data[1] = pic->data[2] = NULL;
@@ -1860,6 +1873,7 @@ void COutput::OnStartup()
 
 void COutput::OnExit()
 {
+  m_outputSync.Report("at output");
   CLog::Log(LOGINFO, "COutput::OnExit: Output Thread terminated");
 }
 
@@ -2482,7 +2496,7 @@ CVaapiRenderPicture* COutput::ProcessPicture(CVaapiProcessedPicture &pic)
 
   if (pic.source->UseVideoSurface())
   {
-    vaSyncSurface(m_config.dpy, pic.videoSurface);
+    m_outputSync.Record(vaSyncSurface(m_config.dpy, pic.videoSurface));
     pic.id = m_bufferPool->procPicId++;
     m_bufferPool->processedPicsAway.push_back(pic);
     retPic->procPic = pic;

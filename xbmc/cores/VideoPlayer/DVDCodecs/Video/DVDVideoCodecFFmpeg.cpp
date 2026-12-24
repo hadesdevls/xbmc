@@ -1367,20 +1367,28 @@ void CDVDVideoCodecFFmpeg::Dispose()
   // time the layer started again, and the line of the resynchronization says why)
   dvbridge_fel_surfaces surfaces{};
   dvbridge_fel_surface_counts(m_dvFel.get(), &surfaces);
-  if (surfaces.peak || surfaces.none_free)
+  if (surfaces.peak || surfaces.none_free || surfaces.uncounted)
     CLog::Log(LOGINFO,
-              "DV FEL: at most {} surfaces of the enhancement layer were held at once ({}{}, at most {}); {} "
+              "DV FEL: {} {} surfaces of the enhancement layer were held at once ({}{}, at most {}); {} "
               "enhancement access units waited for one to be given back, and {} pictures of the layer found none "
               "free{}{}",
-              surfaces.peak,
+              surfaces.uncounted ? "at least" : "at most", surfaces.peak,
               surfaces.pool ? "of the fixed pool of its decoder, " : "its decoder's pool grows as they are needed",
               surfaces.pool ? std::to_string(surfaces.pool) : std::string(), surfaces.limit, surfaces.waits,
               surfaces.none_free, surfaces.uncounted ? "; some pictures could not be counted" : "",
               surfaces.synced
-                  ? StringUtils::Format("; {} surfaces taken again still had the copy of their "
-                                        "last picture pending, and were waited for",
+                  ? StringUtils::Format("; {} calls to vaSyncSurface before reuse took more than 0.1 ms",
                                         surfaces.synced)
                   : std::string());
+  dvbridge_fel_sync syncErrors{};
+  dvbridge_fel_sync_counts(m_dvFel.get(), &syncErrors);
+  if (syncErrors.decode_errors)
+    CLog::Log(LOGWARNING, "DV FEL: vaSyncSurface before reuse reported decode errors = {}",
+              syncErrors.decode_errors);
+  if (syncErrors.other_errors)
+    CLog::Log(LOGWARNING,
+              "DV FEL: vaSyncSurface before reuse reported other errors = {}, last status = {}",
+              syncErrors.other_errors, syncErrors.last_other);
   m_dvNotDecoded = 0;
   m_dvNotDecodedLogged = false;
   m_dvDecodedAgain = 0;

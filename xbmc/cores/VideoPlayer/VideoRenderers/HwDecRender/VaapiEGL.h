@@ -70,6 +70,10 @@ public:
   static void TestInteropFormats(VADisplay vaDpy, EGLDisplay eglDisplay, CCapabilities& caps);
 
 private:
+  friend class CVaapiTexturePool;
+  struct Export;
+  bool ImportExported(CVaapiRenderPicture* pic, const Export& exported);
+
   static bool TestEsh(VADisplay vaDpy, EGLDisplay eglDisplay, std::uint32_t rtFormat, std::int32_t pixelFormat);
 
   struct MappedTexture

@@ -101,10 +101,16 @@ struct dvbridge_fel_surfaces {
     unsigned uncounted; /* pictures whose surface could not be counted (live and peak are low by as many) */
     unsigned limit;     /* the most the layer holds: an access unit waits while it holds as many */
     unsigned waits;     /* access units that waited for a surface to be given back */
-    unsigned synced;    /* Hades: surfaces taken again that still had the copy of their last picture pending, and
-                           were waited for (nvidia-vaapi-driver) */
+    unsigned synced;    /* calls to vaSyncSurface before reuse that took more than 0.1 ms */
 };
 void dvbridge_fel_surface_counts(const struct dvbridge_fel *fel, struct dvbridge_fel_surfaces *out);
+/* Status counts are separate from elapsed time. Preserve the layout of dvbridge_fel_surfaces. */
+struct dvbridge_fel_sync {
+    unsigned decode_errors;
+    unsigned other_errors;
+    int last_other;
+};
+void dvbridge_fel_sync_counts(const struct dvbridge_fel *fel, struct dvbridge_fel_sync *out);
 /* Enhancement packets discarded while waiting for a random-access point since the last reset. */
 unsigned dvbridge_fel_preroll_packets(const struct dvbridge_fel *fel);
 /* Enhancement pictures whose picture order differed from the base picture carrying them, and
