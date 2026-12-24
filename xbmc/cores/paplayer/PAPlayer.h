@@ -85,6 +85,7 @@ private:
 
     std::unique_ptr<CFileItem> m_fileItem;
     std::unique_ptr<CFileItem> m_nextFileItem;
+    bool m_decoderLost{false};
     CAudioDecoder m_decoder;             /* the stream decoder */
     int64_t m_startOffset;               /* the stream start offset */
     int64_t m_endOffset;                 /* the stream end offset */
@@ -161,7 +162,7 @@ private:
   std::atomic<int64_t> m_newForcedTotalTime{-1};
   std::unique_ptr<CProcessInfo> m_processInfo;
 
-  bool QueueNextFileEx(const CFileItem &file, bool fadeIn);
+  bool QueueNextFileEx(const CFileItem& file, bool fadeIn, bool reopenCue = false);
   void SoftStart(bool wait = false);
   void SoftStop(bool wait = false, bool close = true);
   void CloseAllStreams(bool fade = true);
