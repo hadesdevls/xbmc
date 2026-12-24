@@ -17050,3 +17050,23 @@ msgstr "తప్పనిసరిగా చూపే ఉపశీర్షి�
 msgctxt "#65803"
 msgid "Dolby Vision menus require 3840×2160."
 msgstr "Dolby Vision మెనూలకు 3840×2160 రిజల్యూషన్ అవసరం."
+
+msgctxt "#65804"
+msgid "Downsampling from 352.8 kHz"
+msgstr "352.8 kHz నుంచి శాంపిల్ రేటును తగ్గించు"
+
+msgctxt "#65805"
+msgid "Try 176.4 kHz first, then 88.2 kHz, if the output supports the same channel count and bit depth."
+msgstr "అవుట్‌పుట్ అదే ఛానళ్ల సంఖ్యకు, బిట్ డెప్త్‌కు మద్దతిస్తే మొదట 176.4 kHz, ఆ తర్వాత 88.2 kHz ప్రయత్నించండి."
+
+msgctxt "#65806"
+msgid "DSD64"
+msgstr "DSD64"
+
+msgctxt "#65807"
+msgid "PCM"
+msgstr "PCM"
+
+msgctxt "#65808"
+msgid "DSD64 + PCM"
+msgstr "DSD64 + PCM"

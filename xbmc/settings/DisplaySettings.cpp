@@ -468,6 +468,7 @@ constexpr std::string_view HADES_RESET[] = {
     // System > Audio
     "audiooutput.hadeslightforsound",
     "audiooutput.hadespcmlimit",
+    "audiooutput.hadespcmdivide",
     "audiooutput.hadesdrc",
     "audiooutput.hadescentrelevel",
     "audiooutput.hadesdownmixlevels",

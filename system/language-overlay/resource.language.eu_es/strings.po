@@ -3258,3 +3258,23 @@ msgstr "Behartutako azpitituluak ditu"
 msgctxt "#65803"
 msgid "Dolby Vision menus require 3840×2160."
 msgstr "Dolby Vision menuek 3840×2160 bereizmena behar dute."
+
+msgctxt "#65804"
+msgid "Downsampling from 352.8 kHz"
+msgstr "Jaitsi laginketa-maiztasuna 352,8 kHz-etik"
+
+msgctxt "#65805"
+msgid "Try 176.4 kHz first, then 88.2 kHz, if the output supports the same channel count and bit depth."
+msgstr "Irteerak kanal kopuru eta bit-sakonera berak onartzen baditu, saiatu lehenik 176,4 kHz-ekin eta gero 88,2 kHz-ekin."
+
+msgctxt "#65806"
+msgid "DSD64"
+msgstr "DSD64"
+
+msgctxt "#65807"
+msgid "PCM"
+msgstr "PCM"
+
+msgctxt "#65808"
+msgid "DSD64 + PCM"
+msgstr "DSD64 + PCM"

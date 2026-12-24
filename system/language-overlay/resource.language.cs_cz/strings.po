@@ -54,3 +54,23 @@ msgstr "Obsahuje vynucené titulky"
 msgctxt "#65803"
 msgid "Dolby Vision menus require 3840×2160."
 msgstr "Nabídky v Dolby Vision vyžadují rozlišení 3840×2160."
+
+msgctxt "#65804"
+msgid "Downsampling from 352.8 kHz"
+msgstr "Převzorkování z 352,8 kHz na nižší frekvenci"
+
+msgctxt "#65805"
+msgid "Try 176.4 kHz first, then 88.2 kHz, if the output supports the same channel count and bit depth."
+msgstr "Pokud výstup podporuje stejný počet kanálů a stejnou bitovou hloubku, zkusit nejprve 176,4 kHz a poté 88,2 kHz."
+
+msgctxt "#65806"
+msgid "DSD64"
+msgstr "DSD64"
+
+msgctxt "#65807"
+msgid "PCM"
+msgstr "PCM"
+
+msgctxt "#65808"
+msgid "DSD64 + PCM"
+msgstr "DSD64 + PCM"

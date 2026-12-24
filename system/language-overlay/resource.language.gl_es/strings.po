@@ -3070,3 +3070,23 @@ msgstr "Inclúe liñas forzadas"
 msgctxt "#65803"
 msgid "Dolby Vision menus require 3840×2160."
 msgstr "Os menús en Dolby Vision requiren unha resolución de 3840×2160."
+
+msgctxt "#65804"
+msgid "Downsampling from 352.8 kHz"
+msgstr "Reducir a frecuencia de mostraxe desde 352,8 kHz"
+
+msgctxt "#65805"
+msgid "Try 176.4 kHz first, then 88.2 kHz, if the output supports the same channel count and bit depth."
+msgstr "Proba primeiro 176,4 kHz e despois 88,2 kHz se a saída admite o mesmo número de canles e a mesma profundidade de bits."
+
+msgctxt "#65806"
+msgid "DSD64"
+msgstr "DSD64"
+
+msgctxt "#65807"
+msgid "PCM"
+msgstr "PCM"
+
+msgctxt "#65808"
+msgid "DSD64 + PCM"
+msgstr "DSD64 + PCM"

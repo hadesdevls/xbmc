@@ -874,3 +874,23 @@ msgstr "Садржи принудне титлове"
 msgctxt "#65803"
 msgid "Dolby Vision menus require 3840×2160."
 msgstr "За меније у формату Dolby Vision потребна је резолуција 3840×2160."
+
+msgctxt "#65804"
+msgid "Downsampling from 352.8 kHz"
+msgstr "Смањење учестаности узорковања са 352,8 kHz"
+
+msgctxt "#65805"
+msgid "Try 176.4 kHz first, then 88.2 kHz, if the output supports the same channel count and bit depth."
+msgstr "Прво пробај са 176,4 kHz, затим са 88,2 kHz ако излаз подржава исти број канала и исту дубину бита."
+
+msgctxt "#65806"
+msgid "DSD64"
+msgstr "DSD64"
+
+msgctxt "#65807"
+msgid "PCM"
+msgstr "PCM"
+
+msgctxt "#65808"
+msgid "DSD64 + PCM"
+msgstr "DSD64 + PCM"

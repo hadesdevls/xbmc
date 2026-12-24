@@ -15506,3 +15506,23 @@ msgstr "इसमें अनिवार्य उपशीर्षक भी
 msgctxt "#65803"
 msgid "Dolby Vision menus require 3840×2160."
 msgstr "Dolby Vision मेनू के लिए 3840×2160 का रिज़ॉल्यूशन ज़रूरी है।"
+
+msgctxt "#65804"
+msgid "Downsampling from 352.8 kHz"
+msgstr "352.8 kHz से सैंपल दर घटाएँ"
+
+msgctxt "#65805"
+msgid "Try 176.4 kHz first, then 88.2 kHz, if the output supports the same channel count and bit depth."
+msgstr "अगर आउटपुट उतने ही चैनल और वही बिट गहराई संभाल सकता है, तो पहले 176.4 kHz और फिर 88.2 kHz आज़माएँ।"
+
+msgctxt "#65806"
+msgid "DSD64"
+msgstr "DSD64"
+
+msgctxt "#65807"
+msgid "PCM"
+msgstr "PCM"
+
+msgctxt "#65808"
+msgid "DSD64 + PCM"
+msgstr "DSD64 + PCM"

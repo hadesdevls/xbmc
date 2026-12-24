@@ -14778,3 +14778,23 @@ msgstr "Majburiy subtitr satrlari bor"
 msgctxt "#65803"
 msgid "Dolby Vision menus require 3840×2160."
 msgstr "Dolby Vision menyulari uchun 3840×2160 oʻlcham talab qilinadi."
+
+msgctxt "#65804"
+msgid "Downsampling from 352.8 kHz"
+msgstr "Namuna olish chastotasini 352.8 kHz dan pasaytirish"
+
+msgctxt "#65805"
+msgid "Try 176.4 kHz first, then 88.2 kHz, if the output supports the same channel count and bit depth."
+msgstr "Chiqish bir xil kanallar soni va bit chuqurligini qo‘llab-quvvatlasa, avval 176.4 kHz, so‘ng 88.2 kHz ni sinab ko‘ring."
+
+msgctxt "#65806"
+msgid "DSD64"
+msgstr "DSD64"
+
+msgctxt "#65807"
+msgid "PCM"
+msgstr "PCM"
+
+msgctxt "#65808"
+msgid "DSD64 + PCM"
+msgstr "DSD64 + PCM"

@@ -13678,3 +13678,23 @@ msgstr "අනිවාර්යයෙන් පෙන්වන උපසිර�
 msgctxt "#65803"
 msgid "Dolby Vision menus require 3840×2160."
 msgstr "Dolby Vision මෙනු සඳහා 3840×2160 විභේදනයක් අවශ්‍යයි."
+
+msgctxt "#65804"
+msgid "Downsampling from 352.8 kHz"
+msgstr "නියැදි සංඛ්‍යාතය 352.8 kHz සිට අඩු කරන්න"
+
+msgctxt "#65805"
+msgid "Try 176.4 kHz first, then 88.2 kHz, if the output supports the same channel count and bit depth."
+msgstr "එකම නාලිකා ගණනට සහ බිට් ගැඹුරට ප්‍රතිදානය සහාය දක්වන්නේ නම්, පළමුව 176.4 kHz සහ ඉන්පසු 88.2 kHz උත්සාහ කරන්න."
+
+msgctxt "#65806"
+msgid "DSD64"
+msgstr "DSD64"
+
+msgctxt "#65807"
+msgid "PCM"
+msgstr "PCM"
+
+msgctxt "#65808"
+msgid "DSD64 + PCM"
+msgstr "DSD64 + PCM"

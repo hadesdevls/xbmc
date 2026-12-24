@@ -3283,27 +3283,39 @@ void CActiveAE::ApplySettingsToFormat(AEAudioFormat& format,
                 format.m_sampleRate);
     }
 
-    // Hades: at a rate that the display declares for LPCM (LimitRatesToDisplay())
-    const unsigned int rate = AE::PCM::PcmRateForDisplay(format.m_sampleRate, settings.pcmRates);
+    // Use one LPCM profile for the resolved layout. Mono is sent as stereo.
+    const unsigned int channels = std::max(2u, format.m_channelLayout.Count());
+    const auto pcm = settings.pcmProfiles.ForChannels(channels, settings.pcmOutput);
+    // Select a divisor only within the profile already chosen for the mix.
+    // Fixed, S/PDIF, missing profiles and unrecognized sources keep their policy.
+    unsigned int divided = 0;
+    if (format.m_sampleRate == 352800 && settings.pcmDivide > 0 && settings.pcmDivide <= 3 &&
+        (settings.config == AE_CONFIG_AUTO || settings.config == AE_CONFIG_MATCH) &&
+        (settings.pcmDivide & static_cast<int>(format.m_streamInfo.m_pcmSource)))
+      divided = pcm.DividedRate();
+    const unsigned int rate =
+        divided ? divided : AE::PCM::PcmRateForDisplay(format.m_sampleRate, pcm.rates);
     if (rate != format.m_sampleRate)
     {
-      const std::string told =
-          settings.device + '|' + std::to_string(format.m_sampleRate) + '|' + std::to_string(rate);
+      const std::string told = settings.device + '|' + std::to_string(format.m_sampleRate) +
+                               '|' + std::to_string(rate) + '|' + std::to_string(channels) +
+                               (pcm.in16Bits ? "|16" : "|wide") + (divided ? "|divide" : "");
       if (told != m_rateLimitTold)
       {
         m_rateLimitTold = told;
         CLog::Log(LOGINFO,
-                  "ActiveAE - the display of '{}' does not declare PCM at {} Hz: PCM goes out at "
-                  "{} Hz, the nearest rate that it declares (\"Limit PCM to what the display "
-                  "declares\")",
-                  settings.device, format.m_sampleRate, rate);
+                  "ActiveAE - requesting {} Hz instead of {} Hz on '{}' for {} PCM channels "
+                  "({} format, {} with the display limit on)",
+                  rate, format.m_sampleRate, settings.device, channels,
+                  pcm.in16Bits ? "16-bit" : "wide",
+                  divided ? "preferred integer divisor" : "nearest supported rate");
       }
       format.m_sampleRate = rate;
     }
 
-    // Hades: 16 bits for a display that takes PCM of fewer than 24 bits (LimitBitsToDisplay()):
-    // the sink is asked for them, and does not fall back to more (CAESinkALSA::InitializeHW())
-    if (settings.pcmIn16Bits)
+    // The ALSA sink respects a request for 16 bits even when another layout
+    // on this output also offers a wider format.
+    if (pcm.in16Bits)
       format.m_dataFormat = AE_FMT_S16NE;
 
     // sinks may not support mono
@@ -5204,9 +5216,8 @@ void CActiveAE::LoadSettings()
   m_settings.config = settings->GetInt(CSettings::SETTING_AUDIOOUTPUT_CONFIG);
   m_settings.channels = (m_sink.GetDeviceType(m_settings.device) == AE_DEVTYPE_IEC958) ? AE_CH_LAYOUT_2_0 : settings->GetInt(CSettings::SETTING_AUDIOOUTPUT_CHANNELS);
   LimitChannelsToDisplay();
-  LimitBitsToDisplay();
-  LimitRatesToDisplay();
   m_settings.samplerate = settings->GetInt(CSettings::SETTING_AUDIOOUTPUT_SAMPLERATE);
+  m_settings.pcmDivide = settings->GetInt(CSettings::SETTING_AUDIOOUTPUT_HADESPCMDIVIDE);
 
   m_settings.stereoupmix = IsSettingVisible(CSettings::SETTING_AUDIOOUTPUT_STEREOUPMIX) ? settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_STEREOUPMIX) : false;
   m_settings.normalizelevels = !settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_MAINTAINORIGINALVOLUME);
@@ -5599,9 +5610,15 @@ void CActiveAE::LimitChannelsToDisplay()
   // Hades: not for the output that "Multichannel PCM whatever the display declares" is on for
   // (ChannelsBeyondDisplay())
   const bool beyond = ChannelsBeyondDisplay();
+  // One snapshot for all limits, including while a mode change hides the ELD.
+  // The device alone can also offer the rates of compressed formats (#39).
   bool kept = false;
-  const unsigned int most =
-      fromDisplay && !beyond ? DisplayAudioOf(m_settings.device, &kept).pcm : 0;
+  const auto audio =
+      fromDisplay ? DisplayAudioOf(m_settings.device, &kept) : AE::PCM::DisplayAudio{};
+  m_settings.pcmOutput.rates = audio.pcmRates;
+  m_settings.pcmProfiles = audio.pcmProfiles;
+  LimitBitsToDisplay(audio.pcmBits, kept);
+  const unsigned int most = beyond ? 0 : audio.pcm;
   const int limited = AE::PCM::LimitLayout(m_settings.channels, most);
   // in the log when it changes
   const std::string told = limited != m_settings.channels
@@ -5737,21 +5754,14 @@ bool CActiveAE::ChannelsBeyondDisplay()
 // every display with audio takes. By the same audio data as the channels (DisplayAudioOf(): kept
 // through a change of display mode), and turned off by the same "Limit PCM to what the display
 // declares" (audiooutput.hadespcmlimit), for a display that takes more than it says.
-void CActiveAE::LimitBitsToDisplay()
+void CActiveAE::LimitBitsToDisplay(unsigned int bits, bool kept)
 {
-  const auto component = CServiceBroker::GetSettingsComponent();
-  const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
-  const auto settings = component ? component->GetSettings() : nullptr;
-  const bool fromDisplay =
-      (!advanced || advanced->m_audioPcmChannelsFromEld) &&
-      (!settings || settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_HADESPCMLIMIT));
-  bool kept = false;
-  const unsigned int bits = fromDisplay ? DisplayAudioOf(m_settings.device, &kept).pcmBits : 0;
-  m_settings.pcmIn16Bits = AE::PCM::PcmIn16Bits(bits);
+  m_settings.pcmOutput.in16Bits = AE::PCM::PcmIn16Bits(bits);
   // in the log when it changes
-  const std::string told = m_settings.pcmIn16Bits ? m_settings.device + '|' + std::to_string(bits) +
-                                                        (kept ? "|kept" : "")
-                                                  : std::string();
+  const std::string told =
+      m_settings.pcmOutput.in16Bits
+          ? m_settings.device + '|' + std::to_string(bits) + (kept ? "|kept" : "")
+          : std::string();
   if (told != m_bitsLimitTold)
   {
     m_bitsLimitTold = told;
@@ -5766,25 +5776,6 @@ void CActiveAE::LimitBitsToDisplay()
                        "change of display mode"
                      : "its audio data");
   }
-}
-
-// Hades: PCM goes out at a sample rate that the display declares for LPCM
-// (AE::PCM::PcmRateForDisplay(), applied in ApplySettingsToFormat()). The HDA HDMI codec offers a
-// PCM device the rates of every format that the display declares (a TrueHD descriptor at 96 and
-// 192 kHz), and, for passthrough, those of the link of E-AC-3, TrueHD and DTS-HD (192 kHz, issue
-// #39): a track at a rate that the display does not take in LPCM went out at it as PCM. By the same
-// audio data as the channels (DisplayAudioOf(): kept through a change of display mode), and turned
-// off by the same "Limit PCM to what the display declares" (audiooutput.hadespcmlimit), for a
-// display that takes more than it says. Passthrough is not affected.
-void CActiveAE::LimitRatesToDisplay()
-{
-  const auto component = CServiceBroker::GetSettingsComponent();
-  const auto advanced = component ? component->GetAdvancedSettings() : nullptr;
-  const auto settings = component ? component->GetSettings() : nullptr;
-  const bool fromDisplay =
-      (!advanced || advanced->m_audioPcmChannelsFromEld) &&
-      (!settings || settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_HADESPCMLIMIT));
-  m_settings.pcmRates = fromDisplay ? DisplayAudioOf(m_settings.device).pcmRates : 0;
 }
 
 AE::PCM::DisplayAudio CActiveAE::DisplayAudioOf(const std::string& device, bool* kept)
@@ -6279,6 +6270,13 @@ bool CActiveAE::IsSettingVisible(const std::string &settingId)
       return true;
     if (settings->GetInt(CSettings::SETTING_AUDIOOUTPUT_CONFIG) == AE_CONFIG_FIXED)
       return true;
+  }
+  else if (settingId == CSettings::SETTING_AUDIOOUTPUT_HADESPCMDIVIDE)
+  {
+    const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+    const auto type =
+        m_sink.GetDeviceType(settings->GetString(CSettings::SETTING_AUDIOOUTPUT_AUDIODEVICE));
+    return type == AE_DEVTYPE_HDMI || type == AE_DEVTYPE_DP;
   }
   else if (settingId == CSettings::SETTING_AUDIOOUTPUT_CHANNELS)
   {

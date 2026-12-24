@@ -1810,3 +1810,23 @@ msgstr "Змяшчае прымусовыя радкі субцітраў"
 msgctxt "#65803"
 msgid "Dolby Vision menus require 3840×2160."
 msgstr "Для меню ў Dolby Vision патрэбна раздзяляльнасць 3840×2160."
+
+msgctxt "#65804"
+msgid "Downsampling from 352.8 kHz"
+msgstr "Паніжэнне частаты дыскрэтызацыі з 352,8 кГц"
+
+msgctxt "#65805"
+msgid "Try 176.4 kHz first, then 88.2 kHz, if the output supports the same channel count and bit depth."
+msgstr "Спачатку паспрабаваць 176,4 кГц, затым 88,2 кГц, калі выхад падтрымлівае тую ж колькасць каналаў і бітнасць."
+
+msgctxt "#65806"
+msgid "DSD64"
+msgstr "DSD64"
+
+msgctxt "#65807"
+msgid "PCM"
+msgstr "PCM"
+
+msgctxt "#65808"
+msgid "DSD64 + PCM"
+msgstr "DSD64 + PCM"

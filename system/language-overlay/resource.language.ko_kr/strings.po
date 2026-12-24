@@ -874,3 +874,23 @@ msgstr "강제 표시 자막 포함"
 msgctxt "#65803"
 msgid "Dolby Vision menus require 3840×2160."
 msgstr "Dolby Vision 메뉴를 표시하려면 3840×2160 해상도가 필요합니다."
+
+msgctxt "#65804"
+msgid "Downsampling from 352.8 kHz"
+msgstr "352.8 kHz에서 다운샘플링"
+
+msgctxt "#65805"
+msgid "Try 176.4 kHz first, then 88.2 kHz, if the output supports the same channel count and bit depth."
+msgstr "출력 장치에서 같은 채널 수와 비트 깊이를 지원하면 176.4 kHz를 먼저 시도한 다음 88.2 kHz를 시도합니다."
+
+msgctxt "#65806"
+msgid "DSD64"
+msgstr "DSD64"
+
+msgctxt "#65807"
+msgid "PCM"
+msgstr "PCM"
+
+msgctxt "#65808"
+msgid "DSD64 + PCM"
+msgstr "DSD64 + PCM"

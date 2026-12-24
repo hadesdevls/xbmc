@@ -902,3 +902,23 @@ msgstr "Inniheldur þvingaða skjátexta"
 msgctxt "#65803"
 msgid "Dolby Vision menus require 3840×2160."
 msgstr "Valmyndir í Dolby Vision þurfa upplausnina 3840×2160."
+
+msgctxt "#65804"
+msgid "Downsampling from 352.8 kHz"
+msgstr "Lækka sýnatökutíðni úr 352,8 kHz"
+
+msgctxt "#65805"
+msgid "Try 176.4 kHz first, then 88.2 kHz, if the output supports the same channel count and bit depth."
+msgstr "Prófa fyrst 176,4 kHz og síðan 88,2 kHz ef úttakið styður sama fjölda rása og sömu bitadýpt."
+
+msgctxt "#65806"
+msgid "DSD64"
+msgstr "DSD64"
+
+msgctxt "#65807"
+msgid "PCM"
+msgstr "PCM"
+
+msgctxt "#65808"
+msgid "DSD64 + PCM"
+msgstr "DSD64 + PCM"

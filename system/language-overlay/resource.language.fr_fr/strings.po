@@ -854,3 +854,23 @@ msgstr "Contient des sous-titres forcés"
 msgctxt "#65803"
 msgid "Dolby Vision menus require 3840×2160."
 msgstr "Les menus en Dolby Vision nécessitent une résolution de 3840×2160."
+
+msgctxt "#65804"
+msgid "Downsampling from 352.8 kHz"
+msgstr "Réduire la fréquence d’échantillonnage de 352,8 kHz"
+
+msgctxt "#65805"
+msgid "Try 176.4 kHz first, then 88.2 kHz, if the output supports the same channel count and bit depth."
+msgstr "Essayer d’abord 176,4 kHz, puis 88,2 kHz si la sortie accepte le même nombre de canaux et la même profondeur de bits."
+
+msgctxt "#65806"
+msgid "DSD64"
+msgstr "DSD64"
+
+msgctxt "#65807"
+msgid "PCM"
+msgstr "PCM"
+
+msgctxt "#65808"
+msgid "DSD64 + PCM"
+msgstr "DSD64 + PCM"

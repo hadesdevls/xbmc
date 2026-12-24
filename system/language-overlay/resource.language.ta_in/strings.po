@@ -9594,3 +9594,23 @@ msgstr "கட்டாயமாகக் காட்டப்படும் �
 msgctxt "#65803"
 msgid "Dolby Vision menus require 3840×2160."
 msgstr "Dolby Vision மெனுக்களுக்கு 3840×2160 தெளிவுத்திறன் தேவை."
+
+msgctxt "#65804"
+msgid "Downsampling from 352.8 kHz"
+msgstr "352.8 kHz இலிருந்து மாதிரி வீதத்தைக் குறை"
+
+msgctxt "#65805"
+msgid "Try 176.4 kHz first, then 88.2 kHz, if the output supports the same channel count and bit depth."
+msgstr "அதே சேனல் எண்ணிக்கையையும் பிட் ஆழத்தையும் வெளியீடு ஆதரித்தால், முதலில் 176.4 kHz, பின்னர் 88.2 kHz முயற்சிக்கவும்."
+
+msgctxt "#65806"
+msgid "DSD64"
+msgstr "DSD64"
+
+msgctxt "#65807"
+msgid "PCM"
+msgstr "PCM"
+
+msgctxt "#65808"
+msgid "DSD64 + PCM"
+msgstr "DSD64 + PCM"

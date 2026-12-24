@@ -30799,3 +30799,33 @@ msgstr ""
 msgctxt "#65803"
 msgid "Dolby Vision menus require 3840×2160."
 msgstr ""
+
+#. Hades: integer downsampling of 352.8 kHz audio
+#: system/settings/settings.xml
+msgctxt "#65804"
+msgid "Downsampling from 352.8 kHz"
+msgstr ""
+
+#. Hades: integer downsampling of 352.8 kHz audio
+#: system/settings/settings.xml
+msgctxt "#65805"
+msgid "Try 176.4 kHz first, then 88.2 kHz, if the output supports the same channel count and bit depth."
+msgstr ""
+
+#. Hades: integer downsampling of 352.8 kHz audio
+#: system/settings/settings.xml
+msgctxt "#65806"
+msgid "DSD64"
+msgstr ""
+
+#. Hades: integer downsampling of 352.8 kHz audio
+#: system/settings/settings.xml
+msgctxt "#65807"
+msgid "PCM"
+msgstr ""
+
+#. Hades: integer downsampling of 352.8 kHz audio
+#: system/settings/settings.xml
+msgctxt "#65808"
+msgid "DSD64 + PCM"
+msgstr ""

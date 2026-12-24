@@ -140,6 +140,9 @@ bool CActiveAESink::GetDisplayAudio(const std::string& device,
         audio.eac3 = info.m_maxEac3Channels;
         audio.pcmBits = info.m_maxPcmBits;
         audio.pcmRates = info.m_maxPcmRates;
+        if (info.m_deviceType == AE_DEVTYPE_HDMI || info.m_deviceType == AE_DEVTYPE_DP)
+          audio.pcmProfiles = AE::PCM::PcmProfilesOfEld(info.m_eld.data(), info.m_eld.size(),
+                                                       info.m_sampleRates);
         displayThere = info.m_display == CAEDeviceInfo::Display::PRESENT;
         return true;
       }

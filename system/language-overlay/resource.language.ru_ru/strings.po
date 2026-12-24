@@ -54,3 +54,23 @@ msgstr "Содержит форсированные субтитры"
 msgctxt "#65803"
 msgid "Dolby Vision menus require 3840×2160."
 msgstr "Для меню в Dolby Vision требуется разрешение 3840×2160."
+
+msgctxt "#65804"
+msgid "Downsampling from 352.8 kHz"
+msgstr "Снижение частоты дискретизации с 352,8 кГц"
+
+msgctxt "#65805"
+msgid "Try 176.4 kHz first, then 88.2 kHz, if the output supports the same channel count and bit depth."
+msgstr "Сначала попробовать 176,4 кГц, затем 88,2 кГц, если выход поддерживает то же число каналов и ту же разрядность."
+
+msgctxt "#65806"
+msgid "DSD64"
+msgstr "DSD64"
+
+msgctxt "#65807"
+msgid "PCM"
+msgstr "PCM"
+
+msgctxt "#65808"
+msgid "DSD64 + PCM"
+msgstr "DSD64 + PCM"

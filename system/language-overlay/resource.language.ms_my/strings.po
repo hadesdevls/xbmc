@@ -3142,3 +3142,23 @@ msgstr "Mengandungi baris sari kata paksa"
 msgctxt "#65803"
 msgid "Dolby Vision menus require 3840×2160."
 msgstr "Menu Dolby Vision memerlukan resolusi 3840×2160."
+
+msgctxt "#65804"
+msgid "Downsampling from 352.8 kHz"
+msgstr "Kurangkan kadar sampel daripada 352.8 kHz"
+
+msgctxt "#65805"
+msgid "Try 176.4 kHz first, then 88.2 kHz, if the output supports the same channel count and bit depth."
+msgstr "Cuba 176.4 kHz dahulu, kemudian 88.2 kHz jika output menyokong bilangan saluran dan kedalaman bit yang sama."
+
+msgctxt "#65806"
+msgid "DSD64"
+msgstr "DSD64"
+
+msgctxt "#65807"
+msgid "PCM"
+msgstr "PCM"
+
+msgctxt "#65808"
+msgid "DSD64 + PCM"
+msgstr "DSD64 + PCM"

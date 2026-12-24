@@ -7250,3 +7250,23 @@ msgstr "Yn cynnwys isdeitlau gorfodol"
 msgctxt "#65803"
 msgid "Dolby Vision menus require 3840×2160."
 msgstr "Mae angen cydraniad o 3840×2160 ar ddewislenni Dolby Vision."
+
+msgctxt "#65804"
+msgid "Downsampling from 352.8 kHz"
+msgstr "Gostwng y gyfradd samplu o 352.8 kHz"
+
+msgctxt "#65805"
+msgid "Try 176.4 kHz first, then 88.2 kHz, if the output supports the same channel count and bit depth."
+msgstr "Rhowch gynnig ar 176.4 kHz yn gyntaf ac yna 88.2 kHz os yw'r allbwn yn cynnal yr un nifer o sianeli a'r un dyfnder didau."
+
+msgctxt "#65806"
+msgid "DSD64"
+msgstr "DSD64"
+
+msgctxt "#65807"
+msgid "PCM"
+msgstr "PCM"
+
+msgctxt "#65808"
+msgid "DSD64 + PCM"
+msgstr "DSD64 + PCM"

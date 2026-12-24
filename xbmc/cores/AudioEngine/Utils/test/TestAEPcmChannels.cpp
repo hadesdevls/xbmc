@@ -482,6 +482,79 @@ TEST(TestAEPcmChannels, PcmAtARateThatTheDisplayDeclares)
   EXPECT_EQ(0u, PcmRateForDisplay(0, hisense));
 }
 
+TEST(TestAEPcmChannels, ProfilesKeepTheThreeFieldsOfEachDescriptorTogether)
+{
+  // Vary every rate mask and each channel count. The other LPCM descriptor
+  // can provide the missing rate or depth, but only up to its own maximum.
+  constexpr unsigned int offered[]{32000, 44100, 48000, 96000, 176400, 192000, 384000};
+  constexpr unsigned int linkMask = 0x77; // no 88.2 kHz
+  constexpr PcmOutput fallback{0x7f, false};
+  for (unsigned int limit = 1; limit <= 8; ++limit)
+  {
+    for (unsigned int mask = 0; mask < 128; ++mask)
+    {
+      for (unsigned int sizes = 0; sizes < 8; ++sizes)
+      {
+        const auto tag = static_cast<uint8_t>(0x08 | (limit - 1));
+        const auto rates = static_cast<uint8_t>(mask);
+        const auto depth = static_cast<uint8_t>(sizes);
+        const auto first = Eld("AVR", {tag, rates, depth, 0x0f, 4, 1, 0x09, 0x78, 5, 0x57, 0x7f, 7});
+        const auto last = Eld("AVR", {0x57, 0x7f, 7, 0x09, 0x78, 5, 0x0f, 4, 1, tag, rates, depth});
+        const auto modes = PcmProfilesOfEld(first.data(), first.size(), offered);
+        ASSERT_TRUE(modes == PcmProfilesOfEld(last.data(), last.size(), offered));
+        for (unsigned int ch = 1; ch <= 8; ++ch)
+        {
+          const unsigned int wide =
+              ((ch <= 2 ? 0x78 : 0) | (ch <= limit && (sizes & 4) ? mask : 0)) & linkMask;
+          const unsigned int narrow =
+              ((ch <= 2 ? 0x7f : 4) | (ch <= limit && (sizes & 1) ? mask : 0)) & linkMask;
+          const auto choice = modes.ForChannels(ch, fallback);
+          ASSERT_EQ(wide == 0, choice.in16Bits);
+          ASSERT_EQ(wide ? wide : narrow, choice.rates);
+          ASSERT_EQ(narrow, modes.ForChannels(ch, {0, true}).rates);
+        }
+      }
+    }
+  }
+}
+
+TEST(TestAEPcmChannels, ProfilesKeepOnlyValidDeviceData)
+{
+  constexpr PcmOutput previous{0x17, false};
+  auto eld = Eld("TV", {0x0f, 0x04, 7, 0x09, 0x7f, 7});
+  const auto normal = PcmProfilesOfEld(eld.data(), eld.size(), {});
+  EXPECT_EQ(4u, normal.ForChannels(6, previous).rates);
+  EXPECT_EQ(0x7fu, normal.ForChannels(2, previous).rates);
+  EXPECT_EQ(previous.rates, normal.ForChannels(0, previous).rates);
+  EXPECT_EQ(previous.rates, normal.ForChannels(9, previous).rates);
+  EXPECT_TRUE(PcmProfilesOfEld(nullptr, 128, {}) == PcmProfiles{});
+  for (size_t n = 0; n < eld.size(); ++n)
+    EXPECT_TRUE(PcmProfilesOfEld(eld.data(), n, {}) == PcmProfiles{});
+  eld[2] = 5; // the control still holds both descriptors beyond the declared baseline
+  EXPECT_TRUE(PcmProfilesOfEld(eld.data(), eld.size(), {}) == PcmProfiles{});
+  const auto foreign = Eld("TV", {0x15, 0x7f, 7, 0x8f, 0x7f, 7, 0x09, 0x80, 7});
+  EXPECT_TRUE(PcmProfilesOfEld(foreign.data(), foreign.size(), {}) == PcmProfiles{});
+}
+
+TEST(TestAEPcmChannels, KeepProfilesUntilTheNextValidListing)
+{
+  DisplayAudio kept;
+  DisplayAudio now{8, 0, 0, 24, 0x7f};
+  const auto restricted = Eld("AVR", {0x0f, 0x07, 0x01, 0x09, 0x7f, 0x07});
+  now.pcmProfiles = PcmProfilesOfEld(restricted.data(), restricted.size(), {});
+  KeepWhileAway(now, true, kept);
+  const auto gap = KeepWhileAway({}, false, kept);
+  const auto mix = gap.pcmProfiles.ForChannels(6, {});
+  EXPECT_TRUE(mix.in16Bits);
+  EXPECT_EQ(0x07u, mix.rates);
+  const auto full = Eld("AVR", LG_8);
+  now.pcmProfiles = PcmProfilesOfEld(full.data(), full.size(), {});
+  EXPECT_FALSE(now == gap);
+  const auto back = KeepWhileAway(now, true, kept);
+  EXPECT_FALSE(back.pcmProfiles.ForChannels(6, {}).in16Bits);
+  EXPECT_EQ(0x7fu, back.pcmProfiles.ForChannels(6, {}).rates);
+}
+
 TEST(TestAEPcmChannels, TheRatesKeptWhileTheDisplayIsAway)
 {
   DisplayAudio kept;

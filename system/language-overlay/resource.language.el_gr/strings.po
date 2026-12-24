@@ -5554,3 +5554,23 @@ msgstr "Περιλαμβάνει αναγκαστικούς υπότιτλους
 msgctxt "#65803"
 msgid "Dolby Vision menus require 3840×2160."
 msgstr "Τα μενού σε Dolby Vision απαιτούν ανάλυση 3840×2160."
+
+msgctxt "#65804"
+msgid "Downsampling from 352.8 kHz"
+msgstr "Μείωση του ρυθμού δειγματοληψίας από 352.8 kHz"
+
+msgctxt "#65805"
+msgid "Try 176.4 kHz first, then 88.2 kHz, if the output supports the same channel count and bit depth."
+msgstr "Δοκιμάστε πρώτα 176.4 kHz και μετά 88.2 kHz, εφόσον η έξοδος υποστηρίζει τον ίδιο αριθμό καναλιών και το ίδιο βάθος bit."
+
+msgctxt "#65806"
+msgid "DSD64"
+msgstr "DSD64"
+
+msgctxt "#65807"
+msgid "PCM"
+msgstr "PCM"
+
+msgctxt "#65808"
+msgid "DSD64 + PCM"
+msgstr "DSD64 + PCM"

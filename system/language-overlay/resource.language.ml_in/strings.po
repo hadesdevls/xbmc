@@ -17766,3 +17766,23 @@ msgstr "നിർബന്ധമായി കാണിക്കുന്ന സ�
 msgctxt "#65803"
 msgid "Dolby Vision menus require 3840×2160."
 msgstr "Dolby Vision മെനുകൾക്ക് 3840×2160 റെസല്യൂഷൻ ആവശ്യമാണ്."
+
+msgctxt "#65804"
+msgid "Downsampling from 352.8 kHz"
+msgstr "352.8 kHz-ൽ നിന്ന് സാമ്പിൾ നിരക്ക് കുറയ്ക്കുക"
+
+msgctxt "#65805"
+msgid "Try 176.4 kHz first, then 88.2 kHz, if the output supports the same channel count and bit depth."
+msgstr "അതേ എണ്ണം ചാനലുകളും അതേ ബിറ്റ് ഡെപ്തും ഔട്ട്പുട്ട് പിന്തുണയ്ക്കുന്നുവെങ്കിൽ ആദ്യം 176.4 kHz, തുടർന്ന് 88.2 kHz പരീക്ഷിക്കുക."
+
+msgctxt "#65806"
+msgid "DSD64"
+msgstr "DSD64"
+
+msgctxt "#65807"
+msgid "PCM"
+msgstr "PCM"
+
+msgctxt "#65808"
+msgid "DSD64 + PCM"
+msgstr "DSD64 + PCM"

@@ -2106,3 +2106,23 @@ msgstr "Yra priverstinai rodomų subtitrų"
 msgctxt "#65803"
 msgid "Dolby Vision menus require 3840×2160."
 msgstr "Dolby Vision meniu reikia 3840×2160 raiškos."
+
+msgctxt "#65804"
+msgid "Downsampling from 352.8 kHz"
+msgstr "Diskretizavimo dažnio mažinimas nuo 352,8 kHz"
+
+msgctxt "#65805"
+msgid "Try 176.4 kHz first, then 88.2 kHz, if the output supports the same channel count and bit depth."
+msgstr "Pirmiausia bandyti 176,4 kHz, tada 88,2 kHz, jei išvestis palaiko tą patį kanalų skaičių ir bitų gylį."
+
+msgctxt "#65806"
+msgid "DSD64"
+msgstr "DSD64"
+
+msgctxt "#65807"
+msgid "PCM"
+msgstr "PCM"
+
+msgctxt "#65808"
+msgid "DSD64 + PCM"
+msgstr "DSD64 + PCM"

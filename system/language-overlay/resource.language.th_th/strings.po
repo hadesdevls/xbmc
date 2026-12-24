@@ -5186,3 +5186,23 @@ msgstr "มีบรรทัดคำบรรยายที่บังคั
 msgctxt "#65803"
 msgid "Dolby Vision menus require 3840×2160."
 msgstr "เมนู Dolby Vision ต้องใช้ความละเอียด 3840×2160"
+
+msgctxt "#65804"
+msgid "Downsampling from 352.8 kHz"
+msgstr "ลดอัตราการสุ่มตัวอย่างจาก 352.8 kHz"
+
+msgctxt "#65805"
+msgid "Try 176.4 kHz first, then 88.2 kHz, if the output supports the same channel count and bit depth."
+msgstr "ลองใช้ 176.4 kHz ก่อน แล้วจึงลอง 88.2 kHz หากเอาต์พุตรองรับจำนวนช่องสัญญาณและความลึกบิตเท่าเดิม"
+
+msgctxt "#65806"
+msgid "DSD64"
+msgstr "DSD64"
+
+msgctxt "#65807"
+msgid "PCM"
+msgstr "PCM"
+
+msgctxt "#65808"
+msgid "DSD64 + PCM"
+msgstr "DSD64 + PCM"

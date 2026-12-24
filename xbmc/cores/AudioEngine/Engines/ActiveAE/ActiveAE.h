@@ -81,12 +81,10 @@ struct AudioSettings
   //! Hades: what decoded multichannel sound is encoded to for a display of stereo PCM
   //! (CActiveAE::DolbyForDisplay()); STREAM_TYPE_NULL, none
   CAEStreamInfo::DataType dolbyForDisplay{CAEStreamInfo::STREAM_TYPE_NULL};
-  //! Hades: PCM goes out in 16 bits: the display of the device takes PCM of fewer than 24 bits
-  //! (CActiveAE::LimitBitsToDisplay())
-  bool pcmIn16Bits{false};
-  //! Hades: the sample rates of LPCM that the display of the device declares, as the bits of
-  //! AE::PCM::SAD_RATES (CActiveAE::LimitRatesToDisplay()); 0, PCM is not limited to them
-  unsigned int pcmRates{0};
+  //! The aggregate limits also cover devices without individual LPCM descriptors.
+  AE::PCM::PcmOutput pcmOutput{};
+  AE::PCM::PcmProfiles pcmProfiles{};
+  int pcmDivide{0};
 };
 
 class CActiveAEControlProtocol : public Protocol
@@ -451,18 +449,12 @@ protected:
                             bool* familyListedOut = nullptr,
                             INTERNAL::DisplayInUseChoice* choiceOut = nullptr) const;
   void ValidateOutputDevices(bool saveChanges);
-  //! Hades: m_settings.channels limited to the channels of PCM that the display of the device takes
-  //! (see the definition)
+  //! Limit the layout and keep the matching LPCM formats from the same listing.
   void LimitChannelsToDisplay();
   //! Hades: whether "Multichannel PCM whatever the display declares" applies to the audio output in
   //! use (see the definition)
   bool ChannelsBeyondDisplay();
-  //! Hades: m_settings.pcmIn16Bits, by the bits of PCM that the display of the device takes (see the
-  //! definition)
-  void LimitBitsToDisplay();
-  //! Hades: m_settings.pcmRates, by the sample rates of LPCM that the display of the device takes
-  //! (see the definition)
-  void LimitRatesToDisplay();
+  void LimitBitsToDisplay(unsigned int bits, bool kept);
   //! Hades: the audio data of the display of an output (AE::PCM::KeepWhileAway()): those of the
   //! last listing of the outputs, or, while its display is away (a change of display mode), the
   //! last ones read from it in this run

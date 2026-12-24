@@ -1230,3 +1230,23 @@ msgstr "Vsebuje vsiljene podnapise"
 msgctxt "#65803"
 msgid "Dolby Vision menus require 3840×2160."
 msgstr "Meniji v Dolby Vision zahtevajo ločljivost 3840×2160."
+
+msgctxt "#65804"
+msgid "Downsampling from 352.8 kHz"
+msgstr "Znižanje frekvence vzorčenja s 352,8 kHz"
+
+msgctxt "#65805"
+msgid "Try 176.4 kHz first, then 88.2 kHz, if the output supports the same channel count and bit depth."
+msgstr "Najprej poskusi s 176,4 kHz in nato z 88,2 kHz, če izhod podpira enako število kanalov in enako bitno globino."
+
+msgctxt "#65806"
+msgid "DSD64"
+msgstr "DSD64"
+
+msgctxt "#65807"
+msgid "PCM"
+msgstr "PCM"
+
+msgctxt "#65808"
+msgid "DSD64 + PCM"
+msgstr "DSD64 + PCM"

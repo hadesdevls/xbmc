@@ -54,3 +54,23 @@ msgstr "Kényszerített feliratsorokat is tartalmaz"
 msgctxt "#65803"
 msgid "Dolby Vision menus require 3840×2160."
 msgstr "A Dolby Vision menükhöz 3840×2160 képpontos felbontás szükséges."
+
+msgctxt "#65804"
+msgid "Downsampling from 352.8 kHz"
+msgstr "Mintavételi frekvencia csökkentése 352,8 kHz-ről"
+
+msgctxt "#65805"
+msgid "Try 176.4 kHz first, then 88.2 kHz, if the output supports the same channel count and bit depth."
+msgstr "Először 176,4 kHz, majd 88,2 kHz kipróbálása, ha a kimenet támogatja ugyanazt a csatornaszámot és bitmélységet."
+
+msgctxt "#65806"
+msgid "DSD64"
+msgstr "DSD64"
+
+msgctxt "#65807"
+msgid "PCM"
+msgstr "PCM"
+
+msgctxt "#65808"
+msgid "DSD64 + PCM"
+msgstr "DSD64 + PCM"

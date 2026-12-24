@@ -598,3 +598,23 @@ msgstr "包含強制顯示的字幕"
 msgctxt "#65803"
 msgid "Dolby Vision menus require 3840×2160."
 msgstr "Dolby Vision 選單需要 3840×2160 解析度。"
+
+msgctxt "#65804"
+msgid "Downsampling from 352.8 kHz"
+msgstr "從 352.8 kHz 降低取樣率"
+
+msgctxt "#65805"
+msgid "Try 176.4 kHz first, then 88.2 kHz, if the output supports the same channel count and bit depth."
+msgstr "若輸出裝置支援相同的聲道數和位元深度，先試用 176.4 kHz，再試用 88.2 kHz。"
+
+msgctxt "#65806"
+msgid "DSD64"
+msgstr "DSD64"
+
+msgctxt "#65807"
+msgid "PCM"
+msgstr "PCM"
+
+msgctxt "#65808"
+msgid "DSD64 + PCM"
+msgstr "DSD64 + PCM"

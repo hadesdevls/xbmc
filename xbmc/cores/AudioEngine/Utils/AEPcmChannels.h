@@ -10,6 +10,8 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <iterator>
+#include <span>
 
 /*!
  * Hades: how many channels of linear PCM a display takes, by its audio data (the ELD that the
@@ -257,6 +259,103 @@ constexpr int LimitLayout(int layout, unsigned int maxChannels)
   return 0;
 }
 
+//! Rates available to the mixer for one channel count, in the bit order of SAD_RATES.
+struct PcmOutput
+{
+  unsigned int rates{0};
+  bool in16Bits{false};
+  bool fromProfile{false};
+
+  //! A global rate mask alone cannot tell which layouts and depths qualify.
+  constexpr unsigned int DividedRate() const
+  {
+    if (!fromProfile)
+      return 0;
+    static_assert(SAD_RATES[5] == 176400 && SAD_RATES[3] == 88200);
+    if (rates & (1u << 5))
+      return 176400;
+    if (rates & (1u << 3))
+      return 88200;
+    return 0;
+  }
+};
+
+//! Each bit must come from a single LPCM descriptor that covers the channel count
+//! and the sample size together. A stereo descriptor can never extend a 5.1 one.
+struct PcmProfiles
+{
+  uint8_t wide[8]{};
+  uint8_t narrow[8]{};
+
+  constexpr bool operator==(const PcmProfiles&) const = default;
+
+  constexpr PcmOutput ForChannels(unsigned int channels, PcmOutput fallback) const
+  {
+    if (channels >= 1 && channels <= 8)
+    {
+      const auto index = channels - 1;
+      // Preserve the precision of the mix where the display takes it. For a
+      // layout offered in 16 bits only, ask ALSA for that format explicitly.
+      if (!fallback.in16Bits && wide[index])
+        return {wide[index], false, true};
+      if (narrow[index])
+        return {narrow[index], true, true};
+    }
+    // Missing audio data, a disabled limit or an explicit channel override.
+    return fallback;
+  }
+};
+
+constexpr PcmProfiles PcmProfilesOfEld(const uint8_t* eld,
+                                      size_t length,
+                                      std::span<const unsigned int> deviceRates)
+{
+  size_t count = 0;
+  const uint8_t* sads = SadsOfEld(eld, length, count);
+  if (!sads || !count)
+    return {};
+  // The control can include zero padding after the baseline block.
+  const size_t end = static_cast<size_t>(sads - eld) + 3 * count;
+  if (4u + 4u * eld[2] < end)
+    return {};
+
+  unsigned int offered = 0;
+  for (const auto rate : deviceRates)
+    for (size_t i = 0; i < std::size(SAD_RATES); ++i)
+      if (rate == SAD_RATES[i])
+        offered |= 1u << i;
+  if (deviceRates.empty())
+    offered = 0x7f;
+
+  PcmProfiles profiles;
+  bool hasPcm = false;
+  for (size_t i = 0; i < count; ++i)
+  {
+    const auto* sad = sads + 3 * i;
+    if ((sad[0] >> 3) != FORMAT_LPCM)
+      continue;
+    const unsigned int channels = (sad[0] & 7u) + 1;
+    const unsigned int rates = sad[1] & offered;
+    if (!rates || !(sad[2] & 5))
+      continue;
+    hasPcm = true;
+    for (unsigned int ch = 0; ch < channels; ++ch)
+    {
+      if (sad[2] & 4)
+        profiles.wide[ch] |= rates;
+      if (sad[2] & 1)
+        profiles.narrow[ch] |= rates;
+    }
+  }
+  if (!hasPcm)
+    return {};
+  // Basic audio guarantees 16-bit stereo only. The other layouts have to be
+  // listed by a descriptor, even at 48 kHz.
+  profiles.narrow[0] |= BASIC_AUDIO_RATES & offered;
+  profiles.narrow[1] |= BASIC_AUDIO_RATES & offered;
+  return profiles;
+}
+
 //! What the engine takes from the audio data of the display of an output
 struct DisplayAudio
 {
@@ -270,6 +369,8 @@ struct DisplayAudio
   unsigned int pcmBits{0};
   //! the sample rates of linear PCM (PcmRatesOfSads()); 0, not known
   unsigned int pcmRates{0};
+  //! The sink intersects the ELD with its own rates when it supplies these profiles.
+  PcmProfiles pcmProfiles{};
 
   constexpr bool operator==(const DisplayAudio&) const = default;
 };

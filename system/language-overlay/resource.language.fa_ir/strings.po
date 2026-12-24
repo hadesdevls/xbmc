@@ -7114,3 +7114,23 @@ msgstr "شامل سطرهای اجباری زیرنویس"
 msgctxt "#65803"
 msgid "Dolby Vision menus require 3840×2160."
 msgstr "منوهای Dolby Vision به وضوح 3840×2160 نیاز دارند."
+
+msgctxt "#65804"
+msgid "Downsampling from 352.8 kHz"
+msgstr "کاهش نرخ نمونه‌برداری از 352.8 کیلوهرتز"
+
+msgctxt "#65805"
+msgid "Try 176.4 kHz first, then 88.2 kHz, if the output supports the same channel count and bit depth."
+msgstr "اگر خروجی از همان تعداد کانال و عمق بیت پشتیبانی می‌کند، ابتدا 176.4 کیلوهرتز و سپس 88.2 کیلوهرتز را امتحان کن."
+
+msgctxt "#65806"
+msgid "DSD64"
+msgstr "DSD64"
+
+msgctxt "#65807"
+msgid "PCM"
+msgstr "PCM"
+
+msgctxt "#65808"
+msgid "DSD64 + PCM"
+msgstr "DSD64 + PCM"

@@ -13534,3 +13534,23 @@ msgstr "မဖြစ်မနေ ပြသသော စာတန်းထို�
 msgctxt "#65803"
 msgid "Dolby Vision menus require 3840×2160."
 msgstr "Dolby Vision မီနူးများအတွက် ရုပ်ထွက်ကြည်လင်ပြတ်သားမှု 3840×2160 လိုအပ်သည်။"
+
+msgctxt "#65804"
+msgid "Downsampling from 352.8 kHz"
+msgstr "နမူနာယူနှုန်းကို 352.8 kHz မှ လျှော့ချမည်"
+
+msgctxt "#65805"
+msgid "Try 176.4 kHz first, then 88.2 kHz, if the output supports the same channel count and bit depth."
+msgstr "အထွက်က မူလ ချန်နယ်အရေအတွက်နှင့် ဘစ်အနက်ကို ပံ့ပိုးလျှင် 176.4 kHz ကို ဦးစွာ စမ်းပြီးနောက် 88.2 kHz ကို စမ်းပါ။"
+
+msgctxt "#65806"
+msgid "DSD64"
+msgstr "DSD64"
+
+msgctxt "#65807"
+msgid "PCM"
+msgstr "PCM"
+
+msgctxt "#65808"
+msgid "DSD64 + PCM"
+msgstr "DSD64 + PCM"
