@@ -4160,3 +4160,15 @@ msgstr ""
 msgctxt "#32818"
 msgid "Processor (software)"
 msgstr ""
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, heading: the processor, graphics card and memory
+msgctxt "#32819"
+msgid "Resources"
+msgstr ""
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, heading: the cache and the queues of the player
+msgctxt "#32820"
+msgid "Cache and queues"
+msgstr ""
