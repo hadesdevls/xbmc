@@ -14,6 +14,7 @@
 
 #include "DVBridgeLayers.h"
 #include "DVBridgeShaders.h"
+#include "DVMmrTableChoice.h"
 #include "DVShaderCacheKey.h"
 #include "ServiceBroker.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h"
@@ -2427,21 +2428,38 @@ void CDVBridgeGLES::UseGamutSetting()
                                                             : DVBRIDGE_GAMUT_TABLE_STANDARD);
 }
 
-// Hades: the composer maps the chroma by MMR with a table for each of its three samples, where
-// advancedsettings.xml asks for it (<video><dvmmrtable>true</dvmmrtable></video>,
-// dvbridge_render_use_mmr_table()): the same pictures, bit for bit, to measure on a GPU whether it is
-// faster. With dvpasstimes the composer's chroma pass is timed apart ("DV composer: chroma (CCM 001
-// 5.4, MMR table)"); with dvverify the frames are checked against the composer that computes every
-// term (the reference of the check never takes the table). Off by default.
+// Hades: the composer maps the chroma by MMR with a table for each of its three samples
+// (dvbridge_render_use_mmr_table()): the same pictures, bit for bit. As advancedsettings.xml says
+// (<video><dvmmrtable>true</dvmmrtable></video>, or false), else where the compiler of this GPU's
+// driver makes the table's program the lighter one (DVMmrTableChoice.h: radeonsi, and iris from
+// Gen9 on); elsewhere every term is computed, as before. With dvpasstimes the composer's chroma pass
+// is timed apart ("DV composer: chroma (CCM 001 5.4, MMR table)"); with dvverify the frames are
+// checked against the composer that computes every term (the reference of the check never takes the
+// table).
 void CDVBridgeGLES::UseMmrTableSetting()
 {
   const auto settings = CServiceBroker::GetSettingsComponent();
-  if (!m_renderer || !settings || !settings->GetAdvancedSettings()->m_videoDVMmrTable)
+  if (!m_renderer || !settings)
     return;
-  dvbridge_render_use_mmr_table(m_renderer, true);
+  const auto& advanced = settings->GetAdvancedSettings();
+  namespace TABLE = KODI::DVBRIDGE::MMR_TABLE;
+  const TABLE::Why why = TABLE::Choose(advanced->m_videoDVMmrTableAsked, advanced->m_videoDVMmrTable,
+                                      GLText(GL_VENDOR), GLText(GL_RENDERER));
+  dvbridge_render_use_mmr_table(m_renderer, TABLE::Used(why));
+  if (why == TABLE::Why::NOT_MEASURED)
+    return;
+  if (why == TABLE::Why::ASKED_OFF)
+  {
+    CLog::Log(LOGINFO, "DVBridge: the composer computes every term of the MMR of the chroma, as "
+                       "advancedsettings.xml asks (dvmmrtable)");
+    return;
+  }
   CLog::Log(LOGINFO,
-            "DVBridge: the composer maps the chroma by MMR with a table for each of its samples, as "
-            "advancedsettings.xml asks (dvmmrtable): the same pictures{}",
+            "DVBridge: the composer maps the chroma by MMR with a table for each of its samples, {}: "
+            "the same pictures{}",
+            why == TABLE::Why::ASKED_ON
+                ? "as advancedsettings.xml asks (dvmmrtable)"
+                : "the lighter program with this GPU's driver (dvmmrtable false turns it off)",
             dvbridge_render_mmr_table(m_renderer)
                 ? "; with dvpasstimes its chroma pass is timed apart (\"MMR table\")"
                 : ", but this libplacebo has no such table: every term is computed");

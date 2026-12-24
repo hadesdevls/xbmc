@@ -761,8 +761,9 @@ private:
   void UseComposerSetting();
   //! The gamut mapping table of the renderer, as UseGamutTable() asked
   void UseGamutSetting();
-  //! Hades: the MMR of the composer with a table per axis, where advancedsettings.xml asks for it
-  //! (dvmmrtable; with a renderer that has just been made)
+  //! Hades: the MMR of the composer with a table per axis, as advancedsettings.xml asks (dvmmrtable),
+  //! else where it is the lighter program on this GPU (DVMmrTableChoice.h); with a renderer that has
+  //! just been made
   void UseMmrTableSetting();
   //! Hades: the default content mapping v4.0 part for RPUs without one, where advancedsettings.xml asks
   //! for it (dvcm40default; with a renderer of native output that has just been made)
