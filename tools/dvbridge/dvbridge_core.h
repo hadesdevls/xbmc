@@ -72,6 +72,16 @@ void dvbridge_set_trims(struct dvbridge_context *context, bool send);
  * (dvbridge_dv::cm40_default in dvbridge_metadata.h); false until said otherwise. Set and kept as
  * dvbridge_set_trims(). */
 void dvbridge_set_cm40_default(struct dvbridge_context *context, bool add);
+/* Hades: the content mapping v4.0 setting (videoscreen.hadesdvcm40): as the RPU has it; the default v4.0 part
+ * added to RPUs without one (cm40_default); added automatically, decided once a stream, where the RPU has none and
+ * its mastering display is brighter than the display, whose peak is display_peak_pq (a 12-bit PQ level from its
+ * Dolby VSVDB; 0 not known: never added); or the content mapping v2.9 part only, as for a display of display
+ * management 2 or 3, whatever the display reads (for a display that needs it). Kept as cm40_default is. */
+#define DVBRIDGE_CM40_AS_GIVEN 0
+#define DVBRIDGE_CM40_ADD 1
+#define DVBRIDGE_CM40_AUTO 2
+#define DVBRIDGE_CM40_V29_ONLY 3
+void dvbridge_set_cm40(struct dvbridge_context *context, int mode, unsigned display_peak_pq);
 
 /* No state advances until presentation succeeds and commit is called. */
 struct dvbridge_candidate *dvbridge_prepare(
@@ -136,6 +146,10 @@ struct dvbridge_reading {
      * then left out until the stream ends; cm40_why says why (a fixed text), cm40_level and
      * cm40_length of which block (its level, and its length in the RPU). */
     unsigned cm40_dropped;
+    /* Hades: DVBRIDGE_CM40_AUTO decided to add the default v4.0 part in this stream, and the mastering
+     * peak it was decided on (source_max_pq, 12-bit PQ) */
+    bool cm40_auto;
+    unsigned cm40_auto_source;
     const char *cm40_why;
     unsigned cm40_level, cm40_length;
     /* Hades: blocks of the default v4.0 part added to this frame (dvbridge_set_cm40_default()) */

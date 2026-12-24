@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cmath>
 #include <iterator>
 #include <string_view>
 #include "DVBridgeShaders.h"
@@ -746,10 +747,20 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
     dvbridge_reading reading{};
     if (dvbridge_candidate_reading(dvbridge_render_candidate(m_renderer), &reading))
     {
+      // (Hades: or for any display, as the setting of the content mapping v4.0 asks)
       if (reading.cm40_left_out)
-        m_pendingDetail.cm29For = m_displayManagement;
+      {
+        if (m_cm40Applied == DVBRIDGE_CM40_V29_ONLY && m_displayManagement != 2 &&
+            m_displayManagement != 3)
+          m_pendingDetail.cm29Set = true;
+        else
+          m_pendingDetail.cm29For = m_displayManagement;
+      }
       // ... and where the v4.0 part cannot be carried in this stream
       m_pendingDetail.cm40Dropped = reading.cm40_dropped != 0;
+      // Hades: the default v4.0 part added (videoscreen.hadesdvcm40), and whether automatically
+      m_pendingDetail.cm40Added = reading.cm40_added != 0;
+      m_pendingDetail.cm40Auto = reading.cm40_auto;
     }
     if (!m_reportedFrame)
     {
@@ -772,7 +783,16 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
                     ? "with an enhancement layer that carries no residual and is not decoded"
                 : layered ? "with an enhancement layer that carries no residual"
                           : "no enhancement layer",
-                !(m_pendingInfo & CDVPlaybackInfo::CM4) ? std::string("v2.9")
+                !(m_pendingInfo & CDVPlaybackInfo::CM4)
+                    ? (m_pendingDetail.cm40Added
+                           ? std::string(m_pendingDetail.cm40Auto
+                                             ? "v2.9, sent with the default v4.0 part added (the "
+                                               "automatic choice: mastered brighter than the display)"
+                                             : "v2.9, sent with the default v4.0 part added (the "
+                                               "setting)")
+                           : std::string("v2.9"))
+                : m_pendingDetail.cm29Set
+                    ? std::string("v4.0, sent as v2.9 as the setting asks (videoscreen.hadesdvcm40)")
                 : m_pendingDetail.cm29For
                     ? StringUtils::Format("v4.0, sent as v2.9 for display management {}",
                                           m_pendingDetail.cm29For)
@@ -1556,17 +1576,55 @@ void CDVBridgeGLES::UseMmrTableSetting()
 // trims, no level 10), where advancedsettings.xml asks for it (<video><dvcm40default>true</dvcm40default>
 // </video>, dvbridge_render_add_cm40_default()). A test of what a display of display management 4 does
 // with it, to be judged on the display; not a conversion of the v2.9 trims. Off by default.
+// Hades: and as the setting of the content mapping v4.0 asks (videoscreen.hadesdvcm40,
+// UseContentMapping()): as in the video (the default), that default part added, the same decided
+// once a stream where the master is brighter than the display, or the v2.9 part only.
+void CDVBridgeGLES::UseContentMapping(int mode, unsigned int displayPeakPq)
+{
+  m_cm40Mode = mode >= DVBRIDGE_CM40_AS_GIVEN && mode <= DVBRIDGE_CM40_V29_ONLY ? mode : 0;
+  m_cm40PeakPq = displayPeakPq;
+  UseCm40DefaultSetting();
+}
+
 void CDVBridgeGLES::UseCm40DefaultSetting()
 {
-  const auto settings = CServiceBroker::GetSettingsComponent();
-  if (!m_renderer || !settings || !settings->GetAdvancedSettings()->m_videoDVCm40Default)
+  if (!m_renderer)
     return;
-  dvbridge_render_add_cm40_default(m_renderer, true);
-  CLog::Log(LOGINFO,
-            "DVBridge: RPUs without a content mapping v4.0 part are sent with dovi_tool's default one "
-            "(levels 3 with no offsets, 9 DCI-P3 D65, 11 cinema and 254 of CM v4.0.2; no level 8 "
-            "trims), as advancedsettings.xml asks (dvcm40default): a test for a display of display "
-            "management 4, not a conversion of the v2.9 trims");
+  const auto settings = CServiceBroker::GetSettingsComponent();
+  const bool expert = settings && settings->GetAdvancedSettings()->m_videoDVCm40Default;
+  const int mode = expert ? DVBRIDGE_CM40_ADD : m_cm40Mode;
+  dvbridge_render_set_cm40(m_renderer, mode, m_cm40PeakPq);
+  if (mode == m_cm40Applied)
+    return;
+  m_cm40Applied = mode;
+  if (mode == DVBRIDGE_CM40_ADD)
+    CLog::Log(LOGINFO,
+              "DVBridge: RPUs without a content mapping v4.0 part are sent with dovi_tool's default "
+              "one (levels 3 with no offsets, 9 DCI-P3 D65, 11 cinema and 254 of CM v4.0.2; no level "
+              "8 trims), as {} asks: for a display of display management 4, not a conversion of the "
+              "v2.9 trims",
+              expert ? "advancedsettings.xml (dvcm40default)" : "the setting (videoscreen.hadesdvcm40)");
+  else if (mode == DVBRIDGE_CM40_AUTO)
+    CLog::Log(LOGINFO,
+              "DVBridge: content mapping v4.0, automatic (videoscreen.hadesdvcm40): dovi_tool's default "
+              "v4.0 part is added to a stream whose first RPU has none and whose mastering display is "
+              "brighter than the display ({}), decided once a stream",
+              m_cm40PeakPq ? StringUtils::Format("its peak {:.0f} cd/m2 from its Dolby Vision block",
+                                                 PQToNitsLevel(m_cm40PeakPq))
+                           : std::string("whose peak is not known: never added"));
+  else if (mode == DVBRIDGE_CM40_V29_ONLY)
+    CLog::Log(LOGINFO,
+              "DVBridge: frames carry the content mapping v2.9 part of their metadata only, as the "
+              "setting asks (videoscreen.hadesdvcm40): the v4.0 part is left out for any display");
+}
+
+// (a 12-bit PQ level in cd/m2, SMPTE ST 2084)
+double CDVBridgeGLES::PQToNitsLevel(unsigned int level)
+{
+  const double m1 = 2610.0 / 16384, m2 = 2523.0 / 4096 * 128, c1 = 3424.0 / 4096,
+               c2 = 2413.0 / 4096 * 32, c3 = 2392.0 / 4096 * 32;
+  const double e = std::pow(std::min(level, 4095u) / 4095.0, 1 / m2);
+  return 10000 * std::pow(std::max(e - c1, 0.0) / (c2 - c3 * e), 1 / m1);
 }
 
 void CDVBridgeGLES::UseGamutTable(bool fine)
