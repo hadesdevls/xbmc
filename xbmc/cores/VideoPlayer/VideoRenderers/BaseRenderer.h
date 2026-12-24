@@ -195,6 +195,9 @@ public:
   bool BarsMeasured() const { return m_barsMeasured; }
   //! True while the first active picture bounds are being checked for clipping.
   virtual bool CheckingBars(float, float) const { return false; }
+  //! Hades (3.0): the peak of the display that the film was mastered on, as the picture that is drawn says it (cd/m2;
+  //! 0: it does not)
+  virtual double MasteringPeak() const { return 0.0; }
   const KODI::SUBTITLES::BARS::Bar& SubtitleBars() const { return m_subtitleBars.Now(); }
   //! Hades: ... and the bar above the picture (its rows at the top), for subtitles inside the picture
   const KODI::SUBTITLES::BARS::Bar& SubtitleBarsTop() const { return m_subtitleBarsTop.Now(); }

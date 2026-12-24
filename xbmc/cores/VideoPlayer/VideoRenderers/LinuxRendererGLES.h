@@ -113,6 +113,7 @@ public:
                                   {0, m_sourceRect.y1, 0, m_sourceRect.y2},
                                   {0, m_destRect.y1, 0, m_destRect.y2}, {0, first, 0, end});
   }
+  double MasteringPeak() const override;
   void ReleaseBuffer(int idx) override;
   void RenderUpdate(int index, int index2, bool clear, unsigned int flags, unsigned int alpha) override;
   void Update() override;

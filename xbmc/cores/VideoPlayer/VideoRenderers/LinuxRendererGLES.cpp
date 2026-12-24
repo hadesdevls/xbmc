@@ -3039,6 +3039,16 @@ void CLinuxRendererGLES::DrawBlackBars()
   renderSystem->DisableGUIShader();
 }
 
+double CLinuxRendererGLES::MasteringPeak() const
+{
+  if (m_iYUVRenderBuffer < 0 || m_iYUVRenderBuffer >= NUM_BUFFERS)
+    return 0.0;
+  const CPictureBuffer& buffer = m_buffers[m_iYUVRenderBuffer];
+  return buffer.hasDisplayMetadata && buffer.displayMetadata.has_luminance && buffer.displayMetadata.max_luminance.den
+             ? av_q2d(buffer.displayMetadata.max_luminance)
+             : 0.0;
+}
+
 void CLinuxRendererGLES::RenderUpdate(int index, int index2, bool clear, unsigned int flags, unsigned int alpha)
 {
   if (!m_bConfigured || index < 0 || index >= NUM_BUFFERS)
