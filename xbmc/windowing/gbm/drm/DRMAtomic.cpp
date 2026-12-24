@@ -8,6 +8,8 @@
 
 #include "DRMAtomic.h"
 
+#include "windowing/gbm/RgbRange.h"
+
 #include "DRMRequestQueue.h"
 #include "DVBridgeRefused.h"
 #include "windowing/gbm/HDR10PlusOutput.h"
@@ -161,6 +163,20 @@ bool CDRMAtomic::DrmAtomicCommit(int fb_id, int flags, bool rendered, bool video
     DisableOtherDevices();
     if (DisableOtherOutputs(flags))
       tells = false;
+  }
+
+  // Hades: a commit that changes "Broadcast RGB" allows a mode set (CRgbRange::ChangesRange()).
+  // Kodi asks for a change of it only in a commit that allows one already (CRgbRange::Stage():
+  // its own mode set, or one that is pending; the transport of native Dolby Vision and its
+  // restoration, which set it on i915 and amdgpu, are mode sets): this is the guard for any other
+  // request that carries it, which the driver would refuse without it.
+  if (!(flags & DRM_MODE_ATOMIC_ALLOW_MODESET) && m_connector &&
+      CRgbRange::ChangesRange(RequestValue(m_connector, CRgbRange::PROPERTY),
+                              m_connector->GetPropertyValue(CRgbRange::PROPERTY)))
+  {
+    flags |= DRM_MODE_ATOMIC_ALLOW_MODESET;
+    CLog::LogF(LOGINFO, "the commit changes {} on {}: it allows a mode set", CRgbRange::PROPERTY,
+               m_connector->GetName());
   }
 
   if (m_old_crtc != nullptr)
