@@ -172,7 +172,8 @@ protected:
   //! Native output starts or ends with this picture: the renderer is configured again.
   bool DVBridgeConfigChanged(const VideoPicture& picture) const;
   std::atomic<bool> m_dvRequested{false};
-  //! Hades: native output is HDR over the tunnel (YCbCr 4:2:2 at 12 bits in the RGB 8 bpc transport),
+  //! Hades: native output is HDR over the tunnel (YCbCr 4:2:2 at 12 bits in the RGB 8 bpc
+  //! transport),
   //! not Dolby Vision: the pictures are drawn as they are (RenderHdr10Tunnel()), with no metadata
   std::atomic<bool> m_hdr10Tunnel{false};
   //! Hades: draw an HDR picture as it is into the tunnel: 1 drawn, -1 not

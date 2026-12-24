@@ -186,12 +186,15 @@ public:
   //! Hades: \param code the reason code of the player information when the driver said nothing of
   //! a refusal (NativeDVOutputReason()), as "capture"; "failed" without one
   void DisableNativeDVOutput(const char* reason, const char* code = nullptr);
-  //! Hades: HDR over the tunnel failed on this display: it is not tried again until the display changes
-  //! (the failure of Dolby Vision is a different one: a tunnel that fails must not cost Dolby Vision its
+  //! Hades: HDR over the tunnel failed on this display: it is not tried again until the display
+  //! changes
+  //! (the failure of Dolby Vision is a different one: a tunnel that fails must not cost Dolby
+  //! Vision its
   //! retries). Told in the log with what the driver said of it.
   void DisableHdr10Tunnel(const char* reason, const char* code = nullptr);
   bool Hdr10TunnelDisabled() const { return m_hdr10TunnelDisabled.load(); }
-  //! Hades: the output that native output has captured is the one of HDR over the tunnel: what fails
+  //! Hades: the output that native output has captured is the one of HDR over the tunnel: what
+  //! fails
   //! then is that, and DisableNativeDVOutput() turns it off instead of Dolby Vision
   virtual bool Hdr10TunnelOwnsOutput() const { return false; }
   bool NativeDVOutputDisabled() const { return m_dvDisabled.load(); }
@@ -388,15 +391,18 @@ protected:
   //! SetHDR10Plus() for the commit of the mode of the video, staged in each commit with a mode set
   //! (StageHdmiVrrOff()), and what came of it said after the commit (HdmiVrrOffCommitted())
   //! Hades: the colour format and the depth of the link that the user chose (OutputFormat.h): the
-  //! output has "color format" / Kodi sets "max bpc" by the choice; staged in each commit with a mode
+  //! output has "color format" / Kodi sets "max bpc" by the choice; staged in each commit with a
+  //! mode
   //! set (StageOutputFormat(), QueueLinkDepth()), and what came of it said after the commit
-  //! (OutputFormatCommitted()). The keys name a mode and a value: a choice that the driver refused for
+  //! (OutputFormatCommitted()). The keys name a mode and a value: a choice that the driver refused
+  //! for
   //! a mode is not asked again for it.
   bool m_outputFormatChoice = false;
   //! Hades: the connector has DVBRIDGE_HDR10_TUNNEL_LAB (ReadOutputFormat())
   bool m_hdr10TunnelProperty = false;
   std::atomic<bool> m_hdr10TunnelDisabled{false};
-  std::string m_formatProperty; //!< "color format" (Linux 7.3) or NV_CONNECTOR_COLOR_FORMAT (NVIDIA 620)
+  std::string
+      m_formatProperty; //!< "color format" (Linux 7.3) or NV_CONNECTOR_COLOR_FORMAT (NVIDIA 620)
   bool m_formatNvidia = false;
   std::string m_formatNoValueTold; //!< the choice that has no value on this driver, told once
   bool m_maxBitsChoice = false;
@@ -615,7 +621,8 @@ protected:
   //! Hades: the peak that the display gives in its EDID (its HDR static metadata block), cd/m2; 0
   //! where it gives none (any thread)
   double DisplayHdrPeak() const;
-  //! Hades: what the display says in its EDID of YCbCr 4:2:2 and of HDR static metadata with the EOTF of
+  //! Hades: what the display says in its EDID of YCbCr 4:2:2 and of HDR static metadata with the
+  //! EOTF of
   //! the picture (HLG, else PQ); both false where it says nothing (any thread)
   void DisplayTunnelFacts(bool hlg, bool& ycbcr422, bool& hdr) const;
   //! Hades: the HDMI 1.4b signalling is turned on in the settings (videoscreen.hadesdvhdmi14b),

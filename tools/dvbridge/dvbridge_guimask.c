@@ -15,8 +15,10 @@
 
 #define TILE 16
 
-/* 4 x 4 texels of what it reads for a fragment, the greatest of them: of the alpha of the GUI texture
- * (from_alpha) to a quarter of its size, and of the red of that to the tiles. A texel beyond the texture
+/* 4 x 4 texels of what it reads for a fragment, the greatest of them: of the alpha of the GUI
+   texture
+ * (from_alpha) to a quarter of its size, and of the red of that to the tiles. A texel beyond the
+ * texture
  * is the last one of its row or column. (As pass 6 of the source packer does it.) */
 static const char VERTEX[] =
     "#version 300 es\n"
@@ -104,7 +106,8 @@ struct dvbridge_guimask *dvbridge_guimask_create(void)
         m->size = glGetUniformLocation(m->program, "gui_size");
         m->alpha = glGetUniformLocation(m->program, "from_alpha");
         glGenVertexArrays(1, &m->vao);
-        /* (nearest, no mipmaps, clamped: texelFetch of a texture whose own filter wants mipmaps reads
+        /* (nearest, no mipmaps, clamped: texelFetch of a texture whose own filter wants mipmaps
+           reads
          * nothing) */
         glGenSamplers(1, &m->sampler);
         glSamplerParameteri(m->sampler, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
@@ -255,7 +258,8 @@ int dvbridge_guimask_poll(struct dvbridge_guimask *m, uint8_t *tiles, unsigned *
                                         GL_MAP_READ_BIT);
     bool ok = d != NULL && tiles != NULL;
     if (ok) {
-        /* the tiles with something drawn, and the eight around each (what a bilinear sample can take) */
+        /* the tiles with something drawn, and the eight around each (what a bilinear sample can
+           take) */
         const int cols = m->cols, rws = m->rows;
         memset(tiles, 0, (size_t)cols * rws);
         for (int y = 0; y < rws; ++y)

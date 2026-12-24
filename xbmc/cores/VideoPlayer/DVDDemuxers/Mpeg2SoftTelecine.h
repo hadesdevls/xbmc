@@ -127,7 +127,8 @@ inline size_t ParsePictures(const uint8_t* data,
  * pictures that is being read, and when the group ends puts them in display order (temporal
  * reference) at the end of a window of the last pictures. A window of 24 pictures (six cycles of
  * the cadence) is "film" when
- * - every picture is a progressive frame (progressive_frame, which a field picture and an MPEG-1 picture
+ * - every picture is a progressive frame (progressive_frame, which a field picture and an MPEG-1
+ * picture
  *   never have) of a sequence that is not progressive (a sequence with progressive_sequence has no
  *   soft telecine: it repeats whole frames, or is 24p already);
  * - repeat_first_field is set on every second picture and on no other: it alternates without
@@ -155,7 +156,8 @@ public:
 
   static constexpr size_t WINDOW = 24; //!< pictures of a window
   static constexpr size_t KEEP = 48; //!< pictures kept
-  static constexpr size_t LEAVE_AFTER = 120; //!< pictures without a window that is film, to leave film
+  static constexpr size_t LEAVE_AFTER =
+      120; //!< pictures without a window that is film, to leave film
 
   /*!
    * \brief Add a picture
@@ -220,7 +222,8 @@ private:
   {
     if (m_group.empty())
       return;
-    std::stable_sort(m_group.begin(), m_group.end(), [](const PictureFlags& a, const PictureFlags& b)
+    std::stable_sort(m_group.begin(), m_group.end(),
+                     [](const PictureFlags& a, const PictureFlags& b)
                      { return a.temporalReference < b.temporalReference; });
     for (const PictureFlags& p : m_group)
     {

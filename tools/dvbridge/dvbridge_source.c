@@ -1823,8 +1823,10 @@ struct dvbridge_source_packer {
     struct texture gui_prev, blocks_quarter, blocks, ctiles, state[2], opaque_quarter, cache, again,
         differ;
     GLuint tiles_texture;
-    /* Hades: the read-back of the tile mask (dvbridge_source_tiles_request()): the framebuffer that the
-     * tiles are attached to for it, the buffer it is read into, the fence of that read, the serial of
+    /* Hades: the read-back of the tile mask (dvbridge_source_tiles_request()): the framebuffer that
+       the
+     * tiles are attached to for it, the buffer it is read into, the fence of that read, the serial
+     * of
      * the request that waits */
     GLuint tr_framebuffer, tr_buffer;
     GLsync tr_fence;

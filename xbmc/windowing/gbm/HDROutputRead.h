@@ -50,7 +50,8 @@ public:
     HDR_GAMMA, //!< traditional gamma, HDR luminance range
     PQ, //!< SMPTE ST 2084
     HLG, //!< ARIB STD-B67
-    UNREADABLE, //!< a blob that is not what the kernel makes, or one that could not be read: not known
+    //! a blob that is not what the kernel makes, or one that could not be read: not known
+    UNREADABLE,
   };
 
   static constexpr size_t BLOB_SIZE = 32; //!< sizeof(struct hdr_output_metadata)
@@ -107,7 +108,8 @@ public:
    * \param nativeDV native Dolby Vision has the output: it goes in the vendor InfoFrame, and the
    *        HDR static metadata InfoFrame is not what says it
    * \param plus HDR10+ metadata go with the PQ
-   * \return `dolbyvision`, `hdr10plus`, `hdr10` (PQ with static metadata), `hlg`, `sdr`; empty where
+   * \return `dolbyvision`, `hdr10plus`, `hdr10` (PQ with static metadata), `hlg`, `sdr`; empty
+   * where
    *         the driver does not say (no property, a blob that cannot be read) or says an HDR
    *         range with traditional gamma, which has no name among these
    */

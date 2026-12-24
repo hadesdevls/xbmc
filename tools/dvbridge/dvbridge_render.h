@@ -73,12 +73,17 @@ struct dvbridge_render_notes {
     bool level3_added, level3_refused;
     struct dvbridge_level1 level3, level3_not_used;
     /* Hades: the trim pass (level 2) of the metadata of a picture mapped to the display
-     * (dvbridge_hdr10_mapping::trims, dvbridge_trims.h), once each in a stream, of the first picture that has it:
-     * trim_used, a pass was drawn (trim: its block); trim_identity, a block of the display's target was found
-     * and every code of it is neutral, nothing to draw; trim_none, the metadata have level 2 blocks and none is
-     * for the display's peak (trim_peak, cd/m2; trim.targets, trim.blocks: the targets there are). */
+     * (dvbridge_hdr10_mapping::trims, dvbridge_trims.h), once each in a stream, of the first
+     * picture that has it:
+     * trim_used, a pass was drawn (trim: its block); trim_identity, a block of the display's target
+     * was found
+     * and every code of it is neutral, nothing to draw; trim_none, the metadata have level 2 blocks
+     * and none is
+     * for the display's peak (trim_peak, cd/m2; trim.targets, trim.blocks: the targets there are).
+     *  */
     bool trim_used, trim_identity, trim_none;
-    /* ... and trim_failed: a pass could not be drawn on this GPU; the pictures of the rest of the stream are mapped
+    /* ... and trim_failed: a pass could not be drawn on this GPU; the pictures of the rest of the
+       stream are mapped
      * without it (they were not lost) */
     bool trim_failed;
     struct dvbridge_trim trim;
@@ -220,15 +225,23 @@ bool dvbridge_render_gamut_table(const struct dvbridge_renderer *renderer,
 bool dvbridge_render_set_low_latency(struct dvbridge_renderer *renderer,
                                      const struct dvbridge_hdr10_mapping *mapping);
 bool dvbridge_render_low_latency(const struct dvbridge_renderer *renderer);
-/* Hades: HDR over the tunnel (DVBRIDGE_HDR10_TUNNEL_LAB): an HDR10, HLG or HDR10+ picture (or a Dolby Vision
- * one reconstructed as HDR10) that is sent as YCbCr 4:2:2 at 12 bits packed in the RGB 8 bpc transport, as it is:
- * with the tunnel set, dvbridge_render_plain() and dvbridge_render_hdr10() draw their picture into the 3840x2160
- * picture of the transport (dvbridge_render_texture(), what the GUI is drawn over), BT.2020 with the transfer of
- * the stream, in [0, 1], black outside the place of the picture; the output is the raster, so another size is
- * refused (false, nothing drawn). dvbridge_render_pack() then packs it with no metadata (the picture alone: the
+/* Hades: HDR over the tunnel (DVBRIDGE_HDR10_TUNNEL_LAB): an HDR10, HLG or HDR10+ picture (or a
+   Dolby Vision
+ * one reconstructed as HDR10) that is sent as YCbCr 4:2:2 at 12 bits packed in the RGB 8 bpc
+ * transport, as it is:
+ * with the tunnel set, dvbridge_render_plain() and dvbridge_render_hdr10() draw their picture into
+ * the 3840x2160
+ * picture of the transport (dvbridge_render_texture(), what the GUI is drawn over), BT.2020 with
+ * the transfer of
+ * the stream, in [0, 1], black outside the place of the picture; the output is the raster, so
+ * another size is
+ * refused (false, nothing drawn). dvbridge_render_pack() then packs it with no metadata (the
+ * picture alone: the
  * layout and the arithmetic of the converted transport, dvbridge_gl_pack_no_metadata()) and
- * dvbridge_render_commit() has nothing to send. False where the renderer has no picture of the transport (the one
- * of dvbridge_renderer_create_hdr10()) or Low-Latency is on. Off by default. dvbridge_render_tunnel(): the last
+ * dvbridge_render_commit() has nothing to send. False where the renderer has no picture of the
+ * transport (the one
+ * of dvbridge_renderer_create_hdr10()) or Low-Latency is on. Off by default.
+ * dvbridge_render_tunnel(): the last
  * picture drawn was such a frame, and is ready to pack. */
 #define DVBRIDGE_RENDER_TUNNEL 1
 bool dvbridge_render_set_tunnel(struct dvbridge_renderer *renderer, bool tunnel);
@@ -365,11 +378,14 @@ int dvbridge_render_composed(const struct dvbridge_renderer *renderer);
  *    as a base layer in ST 2084 where the RPU declares its HDR picture in ST 2084 at hdr_bit_depth, as
  *    the clause sends one: the reshaping of the RPU then takes the HLG signal to that picture
  *    (libplacebo-9975);
- *  - DVBRIDGE_BASE_HLG_TO_PQ: HLG in BT.2020 as an ordinary HLG video is (no Dolby Vision metadata of
+ *  - DVBRIDGE_BASE_HLG_TO_PQ: HLG in BT.2020 as an ordinary HLG video is (no Dolby Vision metadata
+ *  of
  *    its own: HLG sent as Dolby Vision, videoscreen.hadeshlgasdv), whose RPU is that of profile 8.1
  *    (the identity mapping: the metadata describe a picture in ST 2084). Not composed: libplacebo
- *    draws it to BT.2020 in ST 2084, through the HLG system of BT.2100 (the inverse OETF and the OOTF)
- *    for a display of DVBRIDGE_HLG_NOMINAL_PEAK cd/m2 and no more, with no tone mapping, and it goes
+ *    draws it to BT.2020 in ST 2084, through the HLG system of BT.2100 (the inverse OETF and the
+ *    OOTF)
+ *    for a display of DVBRIDGE_HLG_NOMINAL_PEAK cd/m2 and no more, with no tone mapping, and it
+ *    goes
  *    out in the converted transport (never the source transport, whose composer would take the HLG
  *    signal for one in ST 2084).
  * Where libplacebo does not compose such a picture so (the setting of libplacebo's reshaping for a
@@ -382,14 +398,21 @@ enum dvbridge_base_transfer {
     DVBRIDGE_BASE_HLG = 2,
     DVBRIDGE_BASE_HLG_TO_PQ = 3,
 };
-/* Hades: the nominal peak luminance of the display that an HLG picture is drawn for when it is sent as Dolby
- * Vision (DVBRIDGE_BASE_HLG_TO_PQ), in cd/m2; in Low-Latency, where the player maps the picture to the display,
- * the peak of the display instead (the picture is then shown as BT.2100 says on that display). 1000 is the
+/* Hades: the nominal peak luminance of the display that an HLG picture is drawn for when it is sent
+   as Dolby
+ * Vision (DVBRIDGE_BASE_HLG_TO_PQ), in cd/m2; in Low-Latency, where the player maps the picture to
+ * the display,
+ * the peak of the display instead (the picture is then shown as BT.2100 says on that display). 1000
+ * is the
  * nominal peak of the reference HLG display of
- * Recommendation ITU-R BT.2100 (table 5, "nominal peak luminance of the display 1000 cd/m2"), where the system
- * gamma of the OOTF is 1.2, and the display of Report ITU-R BT.2408 that puts reference white (HLG signal 0.75) at
- * 203 cd/m2: the same white as HDR10 video's graphic white. It is the peak at which the BT.2100 gamma needs no
- * extension, the same as libplacebo uses for HLG without any other (PL_COLOR_HLG_PEAK). The picture is made as
+ * Recommendation ITU-R BT.2100 (table 5, "nominal peak luminance of the display 1000 cd/m2"), where
+ * the system
+ * gamma of the OOTF is 1.2, and the display of Report ITU-R BT.2408 that puts reference white (HLG
+ * signal 0.75) at
+ * 203 cd/m2: the same white as HDR10 video's graphic white. It is the peak at which the BT.2100
+ * gamma needs no
+ * extension, the same as libplacebo uses for HLG without any other (PL_COLOR_HLG_PEAK). The picture
+ * is made as
  * that display shows it, and the real display maps it from there by its Dolby Vision metadata. */
 #define DVBRIDGE_HLG_NOMINAL_PEAK 1000.0f
 void dvbridge_render_set_base_transfer(struct dvbridge_renderer *renderer, int transfer);
@@ -559,8 +582,10 @@ void dvbridge_render_set_drawn(struct dvbridge_renderer *renderer, unsigned gui,
 void dvbridge_render_set_gui_in_place(struct dvbridge_renderer *renderer, float peak);
 bool dvbridge_render_gui_in_place(const struct dvbridge_renderer *renderer);
 bool dvbridge_render_can_gui_in_place(const struct dvbridge_renderer *renderer);
-/* Hades: the tile mask of what is drawn over the prepared frame (dvbridge_source_tiles_request(), _poll()):
- * only for a frame prepared in the source transport with its GUI told (dvbridge_render_set_drawn()) */
+/* Hades: the tile mask of what is drawn over the prepared frame (dvbridge_source_tiles_request(),
+   _poll()):
+ * only for a frame prepared in the source transport with its GUI told (dvbridge_render_set_drawn())
+ *  */
 bool dvbridge_render_tiles_request(struct dvbridge_renderer *renderer, unsigned serial);
 int dvbridge_render_tiles_poll(struct dvbridge_renderer *renderer, uint8_t *mask, unsigned *serial);
 /* Hades: the GUI cache of the source transport (dvbridge_source_gui_cache(): the bytes of the

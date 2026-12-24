@@ -26,10 +26,14 @@ static const char VERTEX[] = "#version 300 es\n"
 /* The block (2x2 pixels) of block column c and block row r: the means of its R'G'B' (BT.2020, from 10-bit limited
  * range YCbCr, each pixel's components clamped to [0, 1] before the mean, as l1stats.py and framestats.c), max and
  * min of them. P010: the 10 bits are the top of 16. The chroma sample of a 4:2:0 block is the block's own. */
-/* Hades: an HLG picture sent as Dolby Vision (dvbridge_measure_submit_ex()) is measured as the picture that goes
- * out: the HLG signal of a pixel taken to ST 2084 as libplacebo does it for a display of 1000 cd/m2 whose black
- * is below PL_COLOR_HDR_BLACK (pl_shader_linearize() for HLG: the inverse OETF of BT.2100 / ARIB STD-B67 and
- * the OOTF, the system gamma 1.2 at that peak; pl_shader_delinearize() for PQ). A signal that is not HLG is
+/* Hades: an HLG picture sent as Dolby Vision (dvbridge_measure_submit_ex()) is measured as the
+   picture that goes
+ * out: the HLG signal of a pixel taken to ST 2084 as libplacebo does it for a display of 1000 cd/m2
+ * whose black
+ * is below PL_COLOR_HDR_BLACK (pl_shader_linearize() for HLG: the inverse OETF of BT.2100 / ARIB
+ * STD-B67 and
+ * the OOTF, the system gamma 1.2 at that peak; pl_shader_delinearize() for PQ). A signal that is
+ * not HLG is
  * used as it is. */
 #define HLG_TO_PQ                                                                                              \
     "float hlg_e(float s) {\n"                                                                                \

@@ -751,16 +751,20 @@ void CDVDInputStreamBluray::ProcessEvent() {
       {
         m_audioStreamPending = false;
         int audioPid = AudioPidOf(m_audioStreamNumber);
-        CLog::Log(LOGINFO, "CDVDInputStreamBluray - audio stream {} given now: {}", m_audioStreamNumber,
-                  audioPid >= 0 ? StringUtils::Format("PID 0x{:x}", audioPid) : std::string("none in this play item"));
+        CLog::Log(LOGINFO, "CDVDInputStreamBluray - audio stream {} given now: {}",
+                  m_audioStreamNumber,
+                  audioPid >= 0 ? StringUtils::Format("PID 0x{:x}", audioPid)
+                                : std::string("none in this play item"));
         m_player->OnDiscNavResult(static_cast<void*>(&audioPid), BD_EVENT_AUDIO_STREAM);
       }
       if (m_pgStreamPending)
       {
         m_pgStreamPending = false;
         int pgPid = PgPidOf(m_pgStreamNumber);
-        CLog::Log(LOGINFO, "CDVDInputStreamBluray - subtitle stream {} given now: {}", m_pgStreamNumber,
-                  pgPid >= 0 ? StringUtils::Format("PID 0x{:x}", pgPid) : std::string("none in this play item"));
+        CLog::Log(LOGINFO, "CDVDInputStreamBluray - subtitle stream {} given now: {}",
+                  m_pgStreamNumber,
+                  pgPid >= 0 ? StringUtils::Format("PID 0x{:x}", pgPid)
+                             : std::string("none in this play item"));
         m_player->OnDiscNavResult(static_cast<void*>(&pgPid), BD_EVENT_PG_TEXTST_STREAM);
       }
       // Hades: a playlist played directly goes on its own timeline (BlurayTitleTime.h). Each
@@ -798,11 +802,12 @@ void CDVDInputStreamBluray::ProcessEvent() {
     m_audioStreamNumber = m_event.param;
     pid = AudioPidOf(m_event.param);
     m_audioStreamPending = pid < 0 && m_event.param >= 1 && !(m_titleInfo && m_clip);
-    CLog::Log(LOGINFO,
-              "CDVDInputStreamBluray - audio stream {} chosen: {}", m_event.param,
+    CLog::Log(LOGINFO, "CDVDInputStreamBluray - audio stream {} chosen: {}", m_event.param,
               pid >= 0 ? StringUtils::Format("PID 0x{:x} of the play item", pid)
-              : m_audioStreamPending ? std::string("no play item yet, it is given again when there is one")
-                                     : StringUtils::Format("the play item has {} audio streams, none", m_clip ? m_clip->audio_stream_count : 0));
+              : m_audioStreamPending
+                  ? std::string("no play item yet, it is given again when there is one")
+                  : StringUtils::Format("the play item has {} audio streams, none",
+                                        m_clip ? m_clip->audio_stream_count : 0));
     m_player->OnDiscNavResult(static_cast<void*>(&pid), BD_EVENT_AUDIO_STREAM);
     break;
 
@@ -817,11 +822,12 @@ void CDVDInputStreamBluray::ProcessEvent() {
     m_pgStreamNumber = m_event.param;
     pid = PgPidOf(m_event.param);
     m_pgStreamPending = pid < 0 && m_event.param >= 1 && !(m_titleInfo && m_clip);
-    CLog::Log(LOGINFO,
-              "CDVDInputStreamBluray - subtitle stream {} chosen: {}", m_event.param,
+    CLog::Log(LOGINFO, "CDVDInputStreamBluray - subtitle stream {} chosen: {}", m_event.param,
               pid >= 0 ? StringUtils::Format("PID 0x{:x} of the play item", pid)
-              : m_pgStreamPending ? std::string("no play item yet, it is given again when there is one")
-                                  : StringUtils::Format("the play item has {} subtitle streams, none", m_clip ? m_clip->pg_stream_count : 0));
+              : m_pgStreamPending
+                  ? std::string("no play item yet, it is given again when there is one")
+                  : StringUtils::Format("the play item has {} subtitle streams, none",
+                                        m_clip ? m_clip->pg_stream_count : 0));
     m_player->OnDiscNavResult(static_cast<void*>(&pid), BD_EVENT_PG_TEXTST_STREAM);
     break;
 

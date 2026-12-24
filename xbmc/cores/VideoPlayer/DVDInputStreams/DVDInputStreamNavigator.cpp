@@ -331,7 +331,8 @@ bool CDVDInputStreamNavigator::Open()
   // (not a disc in a drive: a second reader would move the head of the drive against the player's)
   if (URIUtils::IsDVD(path) || StringUtils::StartsWith(path, "/dev/"))
   {
-    CLog::Log(LOGDEBUG, "CDVDInputStreamNavigator: the titles of a disc in a drive are not read ahead");
+    CLog::Log(LOGDEBUG,
+              "CDVDInputStreamNavigator: the titles of a disc in a drive are not read ahead");
   }
   else
   {

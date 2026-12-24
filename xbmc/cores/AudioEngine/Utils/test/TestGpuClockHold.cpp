@@ -17,10 +17,9 @@
 #include <thread>
 #include <vector>
 
+#include <gtest/gtest.h>
 #include <sys/stat.h>
 #include <unistd.h>
-
-#include <gtest/gtest.h>
 
 using namespace AE::GPUHOLD;
 
@@ -101,9 +100,12 @@ public:
   {
     ASSERT_EQ(0, symlink(target.c_str(), (root + path).c_str()));
   }
-  //! A card of a laptop: 0000:01:00.0 (display, nvidia) and 0000:01:00.1 (audio), the audio one as card1 / "NVidia"
-  void Laptop(const std::string& vendor = "0x10de", const std::string& driver = "nvidia",
-              const std::string& audioClass = "0x040300", const std::string& audioAddr = "0000:01:00.1")
+  //! A card of a laptop: 0000:01:00.0 (display, nvidia) and 0000:01:00.1 (audio), the audio one as
+  //! card1 / "NVidia"
+  void Laptop(const std::string& vendor = "0x10de",
+              const std::string& driver = "nvidia",
+              const std::string& audioClass = "0x040300",
+              const std::string& audioAddr = "0000:01:00.1")
   {
     const std::string slot = "/sys/devices/pci0000:00/0000:00:01.0/";
     Dir(slot + "0000:01:00.0");
@@ -113,11 +115,13 @@ public:
     Touch(root + slot + audioAddr + "/vendor", vendor);
     Touch(root + slot + audioAddr + "/class", audioClass);
     Dir("/sys/bus/pci/drivers/" + driver);
-    Link("../../../../bus/pci/drivers/" + driver, "/sys/devices/pci0000:00/0000:00:01.0/0000:01:00.0/driver");
+    Link("../../../../bus/pci/drivers/" + driver,
+         "/sys/devices/pci0000:00/0000:00:01.0/0000:01:00.0/driver");
     Dir("/sys/class/sound/card1");
     Link("../../../devices/pci0000:00/0000:00:01.0/" + audioAddr, "/sys/class/sound/card1/device");
     Dir("/sys/bus/pci/devices");
-    Link("../../../devices/pci0000:00/0000:00:01.0/0000:01:00.0", "/sys/bus/pci/devices/0000:01:00.0");
+    Link("../../../devices/pci0000:00/0000:00:01.0/0000:01:00.0",
+         "/sys/bus/pci/devices/0000:01:00.0");
     Dir("/proc/asound");
     Link("card1", "/proc/asound/NVidia");
   }
@@ -132,7 +136,10 @@ TEST(TestGpuClockHold, OnlyAllFourAsk)
   for (int missing = 0; missing < 4; ++missing)
   {
     Request r = all;
-    (missing == 0 ? r.setting : missing == 1 ? r.passthrough : missing == 2 ? r.hdFormat : r.nvidiaGpu) = false;
+    (missing == 0   ? r.setting
+     : missing == 1 ? r.passthrough
+     : missing == 2 ? r.hdFormat
+                    : r.nvidiaGpu) = false;
     EXPECT_FALSE(Wants(r)) << "without " << missing;
   }
   EXPECT_FALSE(Wants(Request{}));
@@ -199,7 +206,8 @@ TEST(TestGpuClockHold, TheSoundOfTheCardOfAnNvidiaGpu)
 {
   CTree tree;
   tree.Laptop();
-  const auto gpu = NvidiaGpuOfAudio(tree.root, "ALSA:hdmi:CARD=NVidia,DEV=0,AES0=0x06,AES1=0x82,AES2=0x00,AES3=0x09");
+  const auto gpu = NvidiaGpuOfAudio(
+      tree.root, "ALSA:hdmi:CARD=NVidia,DEV=0,AES0=0x06,AES1=0x82,AES2=0x00,AES3=0x09");
   ASSERT_TRUE(gpu.has_value());
   EXPECT_EQ("0000:01:00.0", *gpu);
   EXPECT_TRUE(NvidiaGpuOfAudio(tree.root, "hdmi:CARD=NVidia,DEV=3").has_value());
@@ -251,7 +259,8 @@ TEST(TestGpuClockHold, AsyncHoldsAndLetsGoWithoutWaiting)
   clocks.lockDelayMs = 300; // a driver that takes its time
   std::atomic<int> says{0};
   {
-    CAsyncHold hold([&clocks](const std::string&) { return std::unique_ptr<IClocks>(new CRefClocks(clocks)); },
+    CAsyncHold hold([&clocks](const std::string&)
+                    { return std::unique_ptr<IClocks>(new CRefClocks(clocks)); },
                     [&says](const std::string&) { ++says; });
     const auto start = std::chrono::steady_clock::now();
     hold.Set("0000:01:00.0", true);
