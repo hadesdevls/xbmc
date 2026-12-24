@@ -26,6 +26,9 @@ precision highp sampler2D;
 
 uniform sampler2D img;
 uniform vec2 stepxy;
+// The first pass can fill only the corner of this texture. Extend the
+// last sample of that picture, not the edge of the allocation.
+uniform vec2 m_padding;
 varying vec2 cord;
 uniform float m_alpha;
 uniform sampler2D kernelTex;
@@ -68,10 +71,11 @@ void main()
   vec2 xystart = (-1.5 - f) * stepxy + pos;
   vec4 xpos = vec4(xystart.x, xystart.x + stepxy.x, xystart.x + stepxy.x * 2.0, xystart.x + stepxy.x * 3.0);
 
-  rgb.rgb = line(xystart.y, xpos, linetaps) * columntaps.r +
-            line(xystart.y + stepxy.y, xpos, linetaps) * columntaps.g +
-            line(xystart.y + stepxy.y * 2.0, xpos, linetaps) * columntaps.b +
-            line(xystart.y + stepxy.y * 3.0, xpos, linetaps) * columntaps.a;
+  xpos = min(xpos, 1.0 - m_padding.x);
+  rgb.rgb = line(min(xystart.y, 1.0 - m_padding.y), xpos, linetaps) * columntaps.r +
+            line(min(xystart.y + stepxy.y, 1.0 - m_padding.y), xpos, linetaps) * columntaps.g +
+            line(min(xystart.y + stepxy.y * 2.0, 1.0 - m_padding.y), xpos, linetaps) * columntaps.b +
+            line(min(xystart.y + stepxy.y * 3.0, 1.0 - m_padding.y), xpos, linetaps) * columntaps.a;
 
   rgb.a = m_alpha;
 

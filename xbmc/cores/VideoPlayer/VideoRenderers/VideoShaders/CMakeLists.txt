@@ -39,7 +39,8 @@ if(TARGET ${APP_NAME_LC}::OpenGLES AND ("android" IN_LIST CORE_PLATFORM_NAME_LC 
   list(APPEND SOURCES Lut3dGLES.cpp
                       VideoFilterShaderGLES.cpp
                       YUV2RGBShaderGLES.cpp)
-  list(APPEND HEADERS Lut3dGLES.h
+  list(APPEND HEADERS FilterExtent.h
+                      Lut3dGLES.h
                       VideoFilterShaderGLES.h
                       YUV2RGBShaderGLES.h)
 endif()

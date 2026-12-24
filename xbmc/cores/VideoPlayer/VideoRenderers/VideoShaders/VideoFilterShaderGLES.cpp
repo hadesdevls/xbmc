@@ -10,6 +10,7 @@
 #include "VideoFilterShaderGLES.h"
 
 #include "ConvolutionKernels.h"
+#include "FilterExtent.h"
 #include "ServiceBroker.h"
 #include "rendering/GLExtensions.h"
 #include "rendering/gles/RenderSystemGLES.h"
@@ -145,6 +146,7 @@ void ConvolutionFilterShader::OnCompiledAndLinked()
   m_hSourceTex = glGetUniformLocation(ProgramHandle(), "img");
   m_hStepXY    = glGetUniformLocation(ProgramHandle(), "stepxy");
   m_hKernTex   = glGetUniformLocation(ProgramHandle(), "kernelTex");
+  m_hPadding   = glGetUniformLocation(ProgramHandle(), "m_padding");
 
   if (m_dither)
   {
@@ -229,6 +231,8 @@ bool ConvolutionFilterShader::OnEnabled()
   glUniform1i(m_hSourceTex, m_sourceTexUnit);
   glUniform1i(m_hKernTex, 2);
   glUniform2f(m_hStepXY, m_stepX, m_stepY);
+  glUniform2f(m_hPadding, CFilterExtent::Padding(m_drawnWidth, m_width, m_stepX),
+              CFilterExtent::Padding(m_drawnHeight, m_height, m_stepY));
   VerifyGLState();
 
   if (m_dither && m_ditherTex)

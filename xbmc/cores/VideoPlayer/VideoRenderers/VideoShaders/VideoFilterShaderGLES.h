@@ -35,6 +35,11 @@ public:
     m_height = h;
     m_stepY = h > 0 ? 1.0f / h : 0;
   }
+  void SetDrawnSize(float w, float h)
+  {
+    m_drawnWidth = w;
+    m_drawnHeight = h;
+  }
   virtual bool GetTextureFilter(GLint& filter) { return false; }
   virtual GLint GetVertexLoc() { return m_hVertex; }
   virtual GLint GetcoordLoc() { return m_hcoord; }
@@ -53,6 +58,8 @@ protected:
   int m_height;
   float m_stepX;
   float m_stepY;
+  float m_drawnWidth = 0;
+  float m_drawnHeight = 0;
   GLint m_sourceTexUnit = 0;
 
   // shader attribute handles
@@ -99,6 +106,7 @@ protected:
 
     // shader handles to kernel textures
     GLint m_hKernTex = -1;
+    GLint m_hPadding = -1;
 
     ESCALINGMETHOD m_method;
     bool m_floattex; //if float textures are supported

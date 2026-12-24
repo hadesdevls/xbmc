@@ -11,6 +11,7 @@
 #include "FieldShader.h"
 #include "RenderFactory.h"
 #include "ServiceBroker.h"
+#include "VideoShaders/FilterExtent.h"
 #include "VideoShaders/VideoFilterShaderGLES.h"
 #include "VideoShaders/YUV2RGBShaderGLES.h"
 #include "VideoShaders/dither.h"
@@ -3954,8 +3955,10 @@ void CLinuxRendererGLES::RenderToFBO(int index, int field)
   // Set vertex coordinates
   vert[0][0] = vert[3][0] = 0.0f;
   vert[0][1] = vert[1][1] = 0.0f;
-  vert[1][0] = vert[2][0] = m_fbo.width;
-  vert[2][1] = vert[3][1] = m_fbo.height;
+  const Shaders::GLES::CFilterExtent width(m_fbo.width);
+  const Shaders::GLES::CFilterExtent height(m_fbo.height);
+  vert[1][0] = vert[2][0] = width.Span();
+  vert[2][1] = vert[3][1] = height.Span();
   vert[0][2] = vert[1][2] = vert[2][2] = vert[3][2] = 0.0f;
 
   // Setup texture coordinates
@@ -3963,8 +3966,9 @@ void CLinuxRendererGLES::RenderToFBO(int index, int field)
   {
     tex[i][0][0] = tex[i][3][0] = planes[i].rect.x1;
     tex[i][0][1] = tex[i][1][1] = planes[i].rect.y1;
-    tex[i][1][0] = tex[i][2][0] = planes[i].rect.x2;
-    tex[i][2][1] = tex[i][3][1] = planes[i].rect.y2;
+    const auto& rect = planes[i].rect;
+    tex[i][1][0] = tex[i][2][0] = width.End(rect.x1, rect.x2);
+    tex[i][2][1] = tex[i][3][1] = height.End(rect.y1, rect.y2);
   }
 
   glDrawElements(GL_TRIANGLE_STRIP, 4, GL_UNSIGNED_BYTE, idx);
@@ -4014,6 +4018,7 @@ void CLinuxRendererGLES::RenderFromFBO()
     m_pVideoFilterShader->SetSourceTexture(0);
     m_pVideoFilterShader->SetWidth(m_sourceWidth);
     m_pVideoFilterShader->SetHeight(m_sourceHeight);
+    m_pVideoFilterShader->SetDrawnSize(m_fbo.width, m_fbo.height);
     m_pVideoFilterShader->SetAlpha(1.0f);
     m_pVideoFilterShader->SetMatrices(glMatrixProject.Get(), glMatrixModview.Get());
     m_pVideoFilterShader->Enable();
