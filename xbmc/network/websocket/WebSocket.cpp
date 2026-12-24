@@ -30,6 +30,12 @@
 
 #define LENGTH_MIN    0x2
 
+namespace
+{
+//! Hades: of a message in several frames, until the last one comes
+constexpr uint64_t MOST_MESSAGE = 4 * 1024 * 1024;
+} // namespace
+
 CWebSocketFrame::CWebSocketFrame(const char* data, uint64_t length)
 {
   reset();
@@ -381,6 +387,17 @@ const CWebSocketMessage* CWebSocket::Handle(const char* &buffer, size_t &length,
         {
           // The caller's buffer is used again before the rest of the message comes
           frame->Keep();
+          // Hades: ... and that may never come
+          m_messageBytes += frame->GetFrameLength() + sizeof(CWebSocketFrame);
+          if (m_messageBytes > MOST_MESSAGE)
+          {
+            CLog::Log(LOGWARNING, "WebSocket: a message of more than {} bytes: closed", MOST_MESSAGE);
+            delete m_message;
+            m_message = NULL;
+            m_messageBytes = 0;
+            m_state = WebSocketStateClosed;
+            return NULL;
+          }
           if (length > 0)
             continue;
           else
@@ -389,6 +406,7 @@ const CWebSocketMessage* CWebSocket::Handle(const char* &buffer, size_t &length,
 
         CWebSocketMessage *msg = m_message;
         m_message = NULL;
+        m_messageBytes = 0;
         return msg;
       }
 

@@ -78,6 +78,9 @@ constexpr size_t maxRequestBufferLength = 4 * 1024 * 1024;
 // Output queued for a peer that has stopped reading, beyond which it is dropped
 constexpr size_t maxQueuedOutput = 16 * 1024 * 1024;
 
+// Hades: remote controls, home automation and the web interface at once. Each may have a request that is not whole.
+constexpr size_t maxConnections = 64;
+
 // Hades: the head of the request for a WebSocket, with what a browser puts in it
 constexpr size_t maxHead = 16 * 1024;
 
@@ -410,12 +413,21 @@ void CTCPServer::Process()
             newconnection->m_socket = INVALID_SOCKET;
           }
 #endif
+          else if (m_connections.size() >= maxConnections && !MakeRoom())
+          {
+            // (said once until there is room again: whoever asks may ask again at once)
+            if (!std::exchange(m_full, true))
+              CLog::Log(LOGERROR, "JSONRPC Server: Refused a connection, there are {} already", maxConnections);
+            closesocket(newconnection->m_socket);
+            newconnection->m_socket = INVALID_SOCKET;
+          }
           else
           {
             CLog::Log(LOGINFO, "JSONRPC Server: New connection added");
             if (!SetNonBlocking(newconnection->m_socket))
               CLog::Log(LOGWARNING, "JSONRPC Server: Could not make the connection non-blocking");
             SuppressSigPipe(newconnection->m_socket);
+            m_full = false;
             m_connections.push_back(std::move(newconnection));
           }
         }
@@ -424,6 +436,16 @@ void CTCPServer::Process()
   }
 
   Deinitialize();
+}
+
+bool CTCPServer::MakeRoom()
+{
+  const auto silent = std::ranges::find_if(m_connections, [](const auto& client) { return !client->m_opened; });
+  if (silent == m_connections.end())
+    return false;
+  (*silent)->Disconnect();
+  m_connections.erase(silent);
+  return true;
 }
 
 void CTCPServer::Open(std::shared_ptr<CTCPClient>& client, const char* buffer, int length)

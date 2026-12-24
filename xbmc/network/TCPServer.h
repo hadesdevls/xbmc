@@ -66,6 +66,9 @@ namespace JSONRPC
     //! Hades: what a connection is for, by the first that comes of it: JSON, a WebSocket, or neither, and then it ends
     void Open(std::shared_ptr<CTCPClient>& client, const char* buffer, int length);
 
+    //! Hades: ends the oldest connection that has asked for nothing yet, if there is one
+    bool MakeRoom();
+
     class CTCPClient : public IClient
     {
     public:
@@ -254,6 +257,7 @@ namespace JSONRPC
     // Until when the listening sockets are left out of the select, after accept() found no
     // descriptor or memory for a connection. The server thread's alone.
     std::chrono::steady_clock::time_point m_acceptResume{};
+    bool m_full{false}; //!< Hades: a connection was refused, as there were too many
 
     static std::shared_ptr<CTCPServer> ServerInstance;
   };
