@@ -664,8 +664,30 @@ std::shared_ptr<const Decision> DecisionOf(unsigned int video)
   return nullptr;
 }
 
+namespace
+{
+thread_local const Profile* t_asIf = nullptr;
+}
+
+CAsIf::CAsIf(const Profile& profile)
+{
+  t_asIf = &profile;
+}
+
+CAsIf::~CAsIf()
+{
+  t_asIf = nullptr;
+}
+
 std::optional<int> Override(const char* setting, unsigned int video)
 {
+  if (t_asIf && video != SETTINGS_SAVED)
+  {
+    const auto it = std::ranges::find(t_asIf->sets, setting, &Set::setting);
+    const auto settings = SettingsNow();
+    return it != t_asIf->sets.end() && settings && ValidFor(*settings, it->setting, it->value) ? std::optional(it->value)
+                                                                                              : std::nullopt;
+  }
   std::unique_lock lock(g_lock);
   if (video == SETTINGS_SAVED)
     return g_trial.Shows() ? ValueFor(*g_trial.Base(), setting) : std::nullopt;

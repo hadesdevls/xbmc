@@ -98,6 +98,19 @@ constexpr unsigned int SETTINGS_SAVED = std::numeric_limits<unsigned int>::max()
 std::optional<int> Override(const char* setting, unsigned int video);
 
 /*!
+ * \brief While it lives, Override() answers this thread as if the videos had that profile: what a mapping would be with
+ *        it, for who compares them, and nothing of the picture changes
+ */
+class CAsIf
+{
+public:
+  explicit CAsIf(const Profile& profile);
+  ~CAsIf();
+  CAsIf(const CAsIf&) = delete;
+  CAsIf& operator=(const CAsIf&) = delete;
+};
+
+/*!
  * \brief A setting as PictureDefaults.h reads it, with the value that the profile of the video gives it
  *        in place of its own (whether that value is the setting's default counts too)
  */

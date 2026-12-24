@@ -8189,6 +8189,49 @@ std::array<CWinSystemGbmGLESContext::HandTold, BY_HAND::PARTS> CWinSystemGbmGLES
   return told;
 }
 
+std::optional<CWinSystemGbmGLESContext::HandCurves> CWinSystemGbmGLESContext::HandLines(
+    const std::vector<float>& film, float ofPeak, const std::vector<KODI::SETTINGS::PROFILES::Profile>& profiles) const
+{
+  using KODI::SETTINGS::PROFILES::COMPARE::Route;
+  const Route route = PictureProfileRoute();
+  const bool lowLatency = route == Route::DV_LOW_LATENCY;
+  if (!lowLatency && route != Route::HDR_AS_SDR && route != Route::HDR10_ADAPTED && route != Route::DV_AS_SDR &&
+      route != Route::DV_AS_HDR10)
+    return {};
+  const auto* bridge = lowLatency ? m_dvBridge.get() : m_dvConvertBridge.get();
+  const dvbridge_hdr10_mapping& inUse = lowLatency ? m_dvLowLatencyMapping : m_dvConvertMapping;
+  const MakeMapping& make = lowLatency ? m_dvLowLatencyMake : m_dvConvertMake;
+  if (!bridge || !make || !inUse.enabled)
+    return {};
+  // (what was changed is in the picture from the next one: here, now)
+  const auto made = [&, video = DVBRIDGE::VideoNumber()]
+  {
+    dvbridge_hdr10_mapping mapping = KODI::WINDOWING::GBM::MappingWithProfile(inUse, make(false, nullptr));
+    // (and with the black of the film, as the picture has it: WithFilmBlack())
+    if (video == m_filmBlackVideo && m_filmBlack.black > 0.0f && BY_HAND::RaisedBlack(video))
+      mapping.shape.film_black = m_filmBlack.black;
+    return mapping;
+  };
+  const dvbridge_hdr10_mapping now = made();
+  dvbridge_hdr10_mapping automatic = now;
+  automatic.shape = {};
+  HandCurves curves;
+  curves.shape = now.shape;
+  if (!bridge->Curve(&now, 0.0f, film, curves.now, &curves.of) || !bridge->Curve(&automatic, 0.0f, film, curves.automatic))
+    return {};
+  if (ofPeak > 0.0f && !curves.of.hlg && !bridge->Curve(&now, ofPeak, film, curves.other))
+    curves.other.clear();
+  for (const auto& profile : profiles)
+  {
+    const KODI::SETTINGS::PROFILES::CAsIf asIf(profile);
+    const dvbridge_hdr10_mapping mapping = made();
+    auto& line = curves.profiles.emplace_back();
+    if (!bridge->Curve(&mapping, 0.0f, film, line))
+      line.clear();
+  }
+  return curves;
+}
+
 std::string CWinSystemGbmGLESContext::HandLine() const
 {
   using namespace BY_HAND;

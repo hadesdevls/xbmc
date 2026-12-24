@@ -75,6 +75,7 @@
 #include "drm/OutputHandover.h"
 #include "dvbridge_film_black.h"
 #include "dvbridge_scene_map.h"
+#include "settings/HadesProfiles.h"
 #include "utils/DVBridgeDiagnosticState.h"
 #include "utils/HadesPlayerInfo.h"
 #include "utils/PlaybackMode.h"
@@ -640,6 +641,22 @@ public:
   std::array<HandTold, BY_HAND::PARTS> HandNow() const;
   //! Hades: DVBRIDGE::PictureByHandRefused()
   std::optional<uint32_t> PictureByHandRefused() const;
+  /*!
+   * \brief Hades (3.0): the tone curve of the picture that plays, in numbers, for whoever sets it by hand: the light that
+   *        each grey of the film has on the display, cd/m2 (the thread that draws the pictures)
+   */
+  struct HandCurves
+  {
+    dvbridge_curve of{}; //!< the display, and the scene of that picture
+    dvbridge_shape shape{}; //!< what is in the first line: a page that moves a curve knows which one it has already
+    std::vector<float> now; //!< with what is set, and with what is tried
+    std::vector<float> automatic; //!< without the shape and the curve by hand
+    std::vector<float> other; //!< as in a film of another peak
+    std::vector<std::vector<float>> profiles; //!< with what each of them sets of the mapping; empty: it cannot be worked out
+  };
+  //! \param film the greys; \param ofPeak 0, or the other peak; none: Hades maps no picture now
+  std::optional<HandCurves> HandLines(const std::vector<float>& film, float ofPeak,
+                                      const std::vector<KODI::SETTINGS::PROFILES::Profile>& profiles) const;
   //! Hades: HDR10 mapped by its own scene, measured (videoscreen.hadeshdr10scenes,
   //! dvbridge_scene_map.h), as the setting was when the video started (any thread)
   bool SceneMappingWanted() const { return m_sceneWanted.load(std::memory_order_relaxed); }

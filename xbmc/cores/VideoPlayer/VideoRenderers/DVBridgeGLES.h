@@ -684,6 +684,15 @@ public:
       return nullptr;
     return dvbridge_render_picture_info(m_renderer);
   }
+  //! Hades: the tone curve of the last picture that this bridge mapped to a display, in numbers, with the mapping that it
+  //! had or another one of the same display (dvbridge_render_curve())
+  bool Curve(const dvbridge_hdr10_mapping* mapping, float ofPeak, const std::vector<float>& film, std::vector<float>& shown,
+             dvbridge_curve* told = nullptr) const
+  {
+    shown.resize(film.size());
+    return m_renderer && dvbridge_render_curve(m_renderer, mapping, ofPeak, film.data(), shown.data(),
+                                               static_cast<int>(film.size()), told);
+  }
   //! Hades: libplacebo could not draw them on this GPU (the picture was drawn without them)
   bool UpscalerFailed() const { return m_renderer && dvbridge_render_upscaler_failed(m_renderer); }
   //! Hades: a picture of Dolby Vision drawn with them was not composed by the composer of ETSI GS
