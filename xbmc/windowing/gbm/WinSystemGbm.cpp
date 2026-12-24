@@ -4786,6 +4786,16 @@ bool CWinSystemGbm::SupportsDVMenusChoice() const
 #endif
 }
 
+bool CWinSystemGbm::SupportsDVDisplay() const
+{
+#ifdef HAVE_DVBRIDGE
+  const auto info = DVDisplayInfo();
+  return info && info->SupportsDolbyVision();
+#else
+  return false;
+#endif
+}
+
 bool CWinSystemGbm::SupportsDVHdmi14bChoice() const
 {
 #ifdef HAVE_DVBRIDGE
