@@ -1780,8 +1780,9 @@ public:
   SETTINGS::PROFILES::PREVIEW::CProfileOwner& ProfileComparisonOnTV();
 
 private:
-  //! Hades: ... that reading, on the render thread (BeginDVBridge())
-  void DVProfileReread();
+  //! Hades: ... that reading, on the render thread (BeginDVBridge()), and the one for a video that
+  //! takes over native output which was already held (nextVideo, SetVideoOutput())
+  void DVProfileReread(bool nextVideo = false);
   std::atomic<bool> m_dvProfileChanged{false};
   KODI::UTILS::PLAYERINFO::CProfileFrames m_dvProfileFrames;
   std::unique_ptr<SETTINGS::PROFILES::PREVIEW::CProfileOwner> m_profileOwner;

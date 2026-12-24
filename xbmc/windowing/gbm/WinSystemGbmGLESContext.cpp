@@ -4605,7 +4605,8 @@ std::string DVBrighterShapeText(int start, int held)
 
 // Hades: what of the engine of native output the picture profile of the video of now gives (the trims
 // sent, the black lifted, brighter than mastered in standard output): read when native output starts
-// (DVEngineRead()), and again when a profile is chosen by hand for the video (DVProfileReread())
+// (DVEngineRead()), and again when a profile is chosen by hand for the video or the next video takes the
+// output over (DVProfileReread())
 void DVProfileEngineRead(const std::shared_ptr<CSettings>& settings, CDVEngineSettings::Read& read)
 {
   const unsigned int video = DVBRIDGE::VideoNumber();
@@ -9253,13 +9254,14 @@ void CWinSystemGbmGLESContext::DVProfileChanged()
   m_dvProfileChanged = true;
 }
 
-void CWinSystemGbmGLESContext::DVProfileReread()
+void CWinSystemGbmGLESContext::DVProfileReread(bool nextVideo)
 {
   // What native output reads of the picture profile of the video when it starts (DVEngineRead() and
   // DVContentMappingRead()), read again: the trims sent, the black lifted and brighter than mastered, as
   // CDVEngineSettings resolves them, and the content mapping v4.0. The rest of the engine is not of a
   // profile. (The mapping of Low-Latency, which Hades makes, is set up with the video: its curve, trim
-  // pass and brighter than mastered follow the profile from the next video, and the log says so.)
+  // pass and brighter than mastered follow a profile chosen by hand from the next video, and the log says
+  // so.)
   CDVEngineSettings::Read read;
   // A paused picture of the same serial must be drawn again with the new settings.
   m_dvShown = {};
@@ -9280,14 +9282,15 @@ void CWinSystemGbmGLESContext::DVProfileReread()
   }
   DVContentMappingRead();
   CLog::Log(LOGINFO,
-            "DVBridge: a picture profile was chosen for this video: read again, the trims {}, the "
-            "black lifted by {} and brighter than mastered {}{}{}",
+            "DVBridge: {}, the trims {}, the black lifted by {} and brighter than mastered {}{}{}",
+            nextVideo ? "the picture settings read for the video that takes native output over"
+                      : "a picture profile was chosen for this video: read again",
             m_dvEngine.trims ? "sent" : "not sent", m_dvEngine.blackLift,
             m_dvEngine.brighter == 2   ? "on the highlights and mid-tones"
             : m_dvEngine.brighter == 1 ? "on the highlights"
                                        : "off",
             DVBrighterShapeText(m_dvEngine.brighterStart, m_dvEngine.brighterHeld),
-            m_outputHandover.HeldLowLatency()
+            m_outputHandover.HeldLowLatency() && !nextVideo
                 ? "; the mapping of Low-Latency (its curve, trim pass and brighter than mastered) "
                   "follows it from the next video"
                 : "");
@@ -9549,6 +9552,12 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
     const bool started = m_dvStartWaits.exchange(false);
     m_dvEndDeferred = false;
     m_dvHandOver = false;
+    // Hades: what this output read of a picture profile when it started is that of the video before,
+    // or of none where it started with the change of mode: the profile of a video is decided with its
+    // first picture (CVideoPlayerVideo::OutputPicture()), before its renderer is set up here. Read for
+    // this video, with any profile chosen by hand for it until now, as DVMenusHandToVideo() does.
+    m_dvProfileChanged = false;
+    DVProfileReread(true);
     // (the GUI is composed into the picture again: the renderer that went turned that off)
     // (Hades: and into PQ, never as the SDR of BT.2020 or DCI-P3 of another video)
     if (!m_guiCompositing || !m_compositeShader || m_compositeSdrWide)
