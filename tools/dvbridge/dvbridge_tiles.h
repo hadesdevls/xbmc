@@ -131,4 +131,38 @@ static inline bool dvbridge_tiles_scissor(const struct dvbridge_tile_rect *r, un
     out[3] = (int)(y1 - y0);
     return true;
 }
+/* Hades (pgs): the one rectangle that bounds the marked tiles of mask (cols x rows), for the
+ * composite of the GUI over HDR10 and HLG (CWinSystemGbmGLESContext::CompositeGui()): where
+ * dvbridge_tiles_merge() gives more rectangles than the composite takes (the words of the lines of a
+ * subtitle, a tile or more apart, in rows of tiles that its letters fill unevenly), the rectangle
+ * around them all draws the same bytes as the whole quad (the fragments of its unmarked tiles
+ * discard, as they do in the whole quad), over the band of the subtitle instead of the whole raster.
+ * Returns 1 (out set), 0 (no tile is marked), or -1 where the marked tiles are more than percent of
+ * all of them (not worth it). */
+static inline int dvbridge_tiles_bounds(const uint8_t *mask, unsigned cols, unsigned rows,
+                                        struct dvbridge_tile_rect *out, unsigned percent)
+{
+    if (!mask || !out || !cols || !rows)
+        return -1;
+    unsigned marked = 0, x0 = cols, y0 = rows, x1 = 0, y1 = 0;
+    for (unsigned y = 0; y < rows; ++y)
+        for (unsigned x = 0; x < cols; ++x) {
+            if (!mask[y * cols + x])
+                continue;
+            ++marked;
+            if (x < x0)
+                x0 = x;
+            if (x + 1 > x1)
+                x1 = x + 1;
+            if (y < y0)
+                y0 = y;
+            y1 = y + 1;
+        }
+    if (!marked)
+        return 0;
+    if ((unsigned long)marked * 100ul > (unsigned long)cols * rows * percent)
+        return -1;
+    out->x = x0, out->y = y0, out->w = x1 - x0, out->h = y1 - y0;
+    return 1;
+}
 #endif
