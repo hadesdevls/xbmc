@@ -273,6 +273,10 @@ std::optional<double> CActiveAEStream::ClockFrozenFor(std::chrono::steady_clock:
   // not one that the sound was played at. Taken for one at 1, it says that nothing is known, and
   // nothing is kept: what plays after a fast forward is not what played before it.
   const bool runs = m_pClock && m_pClock->GetClock() != clockMs;
+  // It is its speed that says so: a millisecond after a reading of it, what it has run since is
+  // within the slack that FrozenFor() leaves, at 4 times as well, and the sound was kept.
+  if (runs && fabs(m_pClock->GetClockSpeed() - 1.0) > 0.05)
+    return std::nullopt;
   return AE::PTPAUSE::FrozenFor(m_rawClockRead, now, clockMs, runs ? 1.0 : GetForwardClockSpeed());
 }
 
