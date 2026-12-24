@@ -291,6 +291,11 @@ void ConvertToSRGB(
   if (!sideData || sideData->size == 0 || sideData->size > MAX_ICC_PROFILE_SIZE)
     return;
 
+  // The profile of an HDR picture takes white from the peak of PQ or HLG, so its picture would come
+  // out nearly black. It keeps its values, as one without a profile
+  if (frame->color_trc == AVCOL_TRC_SMPTE2084 || frame->color_trc == AVCOL_TRC_ARIB_STD_B67)
+    return;
+
   const cmsContext context{ColorContext()};
   if (!context)
     return;
