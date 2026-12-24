@@ -3312,6 +3312,27 @@
         <default>40</default>
         <control type="slider" format="percentage" range="0,100" />
       </setting>
+      <setting id="videoscreen.hadesguiwhite" type="integer" label="39997" help="39998">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="visible" on="property" name="ishdrdisplay"/>
+        </dependencies>
+        <level>2</level>
+        <default>100</default>
+        <constraints>
+          <minimum>25</minimum>
+          <step>5</step>
+          <maximum>300</maximum>
+        </constraints>
+        <control type="spinner" format="string">
+          <formatlabel>14047</formatlabel>
+        </control>
+      </setting>
       </group>
       <group id="3" label="14126">
         <setting id="videoscreen.whitelist" type="list[string]" parent="videoscreen.screen" label="14126" help="36443">
