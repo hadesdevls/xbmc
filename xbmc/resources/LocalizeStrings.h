@@ -49,7 +49,9 @@ public:
                         const std::string& language,
                         const std::string& addonId);
   const std::string& Get(uint32_t code) const;
-  const std::string& GetAddonString(const std::string& addonId, uint32_t code) const;
+  // Hades: a copy: the strings of an add-on are read again when it is updated, while a script of it,
+  // or a window, can still use one of the old ones
+  std::string GetAddonString(const std::string& addonId, uint32_t code) const;
 
   /*! \brief Clear all strings for a specific addon
    *  \param addonId the addon ID whose strings should be cleared
