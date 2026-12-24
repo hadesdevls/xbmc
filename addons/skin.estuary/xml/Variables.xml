@@ -1410,4 +1410,15 @@
 		<value condition="String.IsEqual(Window(Home).Property(hades.dv.l9),custom)">$ADDON[skin.estuary 32811]</value>
 		<value>$INFO[Window(Home).Property(hades.dv.l9)]</value>
 	</variable>
+	<!-- Hades: the strip of the overview of the player information (design B): what Hades does with the picture (the
+	     output of Dolby Vision, for a Dolby Vision video; else how it is decoded) and how the frames go (the last
+	     10 s of Dolby Vision; else the frames dropped and skipped) -->
+	<variable name="HadesPathPictureVar">
+		<value condition="String.IsEqual(VideoPlayer.HdrType,dolbyvision)">$VAR[HadesOvDVOutVar]</value>
+		<value>$VAR[HadesOvDecodingVar]</value>
+	</variable>
+	<variable name="HadesPathHealthVar">
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.dv.shown))">$LOCALIZE[31671]: $INFO[Window(Home).Property(hades.dv.shown),, $LOCALIZE[31672]]$INFO[Window(Home).Property(hades.dv.notshown), &#183; , $LOCALIZE[31673]]</value>
+		<value condition="!String.IsEmpty(Window(Home).Property(hades.play.dropped))">$ADDON[skin.estuary 32750] $INFO[Window(Home).Property(hades.play.dropped)] &#183; $ADDON[skin.estuary 32751] $INFO[Window(Home).Property(hades.play.skipped)]</value>
+	</variable>
 </includes>
