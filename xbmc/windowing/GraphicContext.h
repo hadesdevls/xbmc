@@ -15,6 +15,9 @@
 #include "utils/Geometry.h" // for CRect/CPoint
 #include "utils/TransformMatrix.h" // for the members m_guiTransform etc.
 
+#include <atomic>
+#include <mutex>
+#include <optional>
 #include <stack>
 #include <string>
 #include <vector>
@@ -85,7 +88,11 @@ public:
   void ApplyModeChange(RESOLUTION res);
   void ApplyWindowResize(int newWidth, int newHeight);
   RESOLUTION GetVideoResolution() const;
+  //! \brief What is on the screen: the resolution in use or, while it has a 3D output
+  //! (CWinSystemBase::GetStereoOutputMode()), that output. In a split stereoscopic mode, the
+  //! part of one eye.
   const RESOLUTION_INFO GetResInfo() const;
+  //! \brief What the list of resolutions says of one of them, whatever its output is now
   const RESOLUTION_INFO GetResInfo(RESOLUTION res) const;
   void SetResInfo(RESOLUTION res, const RESOLUTION_INFO& info);
 
@@ -232,6 +239,26 @@ protected:
   void SetVideoResolutionInternal(RESOLUTION res, bool forceUpdate);
   void ApplyVideoResolution(RESOLUTION res);
   void UpdateInternalStateWithResolution(RESOLUTION res);
+  //! \param output what is on the screen (GetResInfo()) rather than what the list says
+  const RESOLUTION_INFO ResInfo(RESOLUTION res, bool output) const;
+
+  //! Hades: the 3D output of a resolution (CWinSystemBase::GetStereoOutputMode())
+  struct StereoOutput
+  {
+    RESOLUTION res{RES_INVALID}; //!< RES_INVALID: there is none
+    RenderStereoMode mode{RenderStereoMode::OFF}; //!< the way of drawing it is the output of
+    RESOLUTION_INFO info;
+    //! It is another frame than the one of the resolution (frame packed, or of another size):
+    //! what is calibrated in it is not stored for the resolution
+    bool foreign{false};
+  };
+  //! Asks the window system for the 3D output of a resolution that is being set, and keeps it
+  //! \return what was kept before, when there was or is one: for a change that fails
+  std::optional<StereoOutput> UpdateStereoOutput(RESOLUTION res);
+  void RestoreStereoOutput(const StereoOutput& output);
+  //! \param[in,out] info replaced by the 3D output of the resolution, when it has one
+  bool GetStereoOutputInfo(RESOLUTION res, RESOLUTION_INFO& info) const;
+  bool HasForeignStereoOutput(RESOLUTION res) const;
 
   int m_iScreenHeight = 576;
   int m_iScreenWidth = 720;
@@ -276,6 +303,10 @@ protected:
   RenderStereoView m_stereoView = RenderStereoView::OFF;
   RenderStereoMode m_stereoMode = RenderStereoMode::OFF;
   RenderStereoMode m_nextStereoMode = RenderStereoMode::OFF;
+  //! Written by the thread that sets resolutions; read by any, m_stereoOutput under its lock
+  std::atomic<bool> m_stereoOutputSet{false};
+  mutable std::mutex m_stereoOutputLock;
+  StereoOutput m_stereoOutput;
 
   bool m_isTransferPQ{false};
   RENDER_ORDER m_renderOrder{RENDER_ORDER_ALL_BACK_TO_FRONT};
