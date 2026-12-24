@@ -42,6 +42,12 @@
 #include "utils/StringUtils.h"
 
 using namespace XFILE;
+
+namespace
+{
+// Hades: how long the type of an address that a request gave is taken for it (GetMimeType())
+constexpr std::chrono::seconds MIME_TYPE_KEPT{10};
+} // namespace
 using namespace XCURL;
 
 using namespace std::chrono_literals;
@@ -2427,6 +2433,21 @@ bool CCurlFile::GetHttpHeader(const CURL &url, CHttpHeader &headers)
 
 bool CCurlFile::GetMimeType(const CURL &url, std::string &content, const std::string &useragent)
 {
+  // Hades: an address whose type a request gave a moment ago is not asked again: opening an
+  // internet stream asks it once to choose a player and once more when the player opens it, each
+  // a request the open waits for (CHttpSourceMemory)
+  if (url.IsProtocol("http") || url.IsProtocol("https"))
+  {
+    if (const auto known = CHttpSourceMemory::FindByOrigin(url.Get(), MIME_TYPE_KEPT);
+        known.has_value() && !known->mimeType.empty())
+    {
+      content = known->mimeType;
+      CLog::Log(LOGDEBUG, "CCurlFile::{} - <{}> -> {} (asked a moment ago)", __FUNCTION__,
+                url.GetRedacted(), content);
+      return true;
+    }
+  }
+
   CCurlFile file;
   if (!useragent.empty())
     file.SetUserAgent(useragent);
