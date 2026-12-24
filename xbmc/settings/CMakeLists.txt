@@ -47,6 +47,7 @@ set(HEADERS AdvancedSettings.h
             SkinSettings.h
             SettingsComponent.h
             SubtitlesSettings.h
+            SettingTakeOver.h
             ToneMapDefault.h
             VideoVersionsSettings.h)
 

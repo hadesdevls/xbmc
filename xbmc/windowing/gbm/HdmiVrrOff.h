@@ -36,9 +36,10 @@ namespace GBM
  *  - in every mode set it makes while "HDMI variable refresh rate (VRR)" (System > Display,
  *    videoscreen.hadeshdmivrr) is off, the default: Kodi has no use for VRR in the menus or for a
  *    video at the fixed refresh of its mode, and some TVs go to their game mode while it is on.
- *    On leaves it to the driver, as LibreELEC does, and so does a display where a video goes at
- *    its own rate with VRR ("Video with VRR where the display has no mode at its rate",
- *    videoscreen.hadesvrrvideo, on a display without modes at the rate of films: Allowed());
+ *    On leaves it to the driver, as LibreELEC does, and so does "Video at its own rate with VRR"
+ *    (videoscreen.hadesvrrvideomode, off by default) where it takes the display: every mode set
+ *    with "Always", those of a display without modes at the rate of films with "Where the display
+ *    has no mode at the video's rate" (Allowed(), VRR_VIDEO::VrrInModeSets());
  *  - in the mode set of an HDR10+ video (Wanted()): on Turing and Ampere the SOR of a head has one
  *    slot for an InfoFrame of a client next to the HDR one, the generic InfoFrame slot, where HDR10+
  *    goes (nvidia-open-kernel-modules-9020), and the EMP of HDMI VRR takes it. Ada sends HDR10+ in a
@@ -73,11 +74,11 @@ public:
   /*!
    * \brief Whether the mode sets that Kodi makes leave HDMI VRR to the driver: "HDMI variable
    *        refresh rate (VRR)" is on (off by default), or the display is one where a video goes at
-   *        its own rate with VRR (vrrVideoHere: "Video with VRR where the display has no mode at its
-   *        rate" is on, the display declares VRR and has no mode of the rate of films at any
-   *        resolution, VRR_VIDEO::AutoForDisplay()): there the menus keep VRR, as the driver gives
-   *        it (and as LibreELEC and Hades 1.0 left it). A display with such modes (a TV) keeps the
-   *        mode sets of HDMI VRR off.
+   *        its own rate with VRR (vrrVideoHere, VRR_VIDEO::VrrInModeSets(): "Video at its own rate
+   *        with VRR" is "Always", or it is "Where the display has no mode at the video's rate" and
+   *        the display declares VRR and has no mode of the rate of films at any resolution): there
+   *        the menus keep VRR, as the driver gives it (and as LibreELEC and Hades 1.0 left it). With
+   *        it off, the default, every mode set keeps HDMI VRR off.
    */
   static constexpr bool Allowed(bool hdmiVrrSetting, bool vrrVideoHere)
   {
