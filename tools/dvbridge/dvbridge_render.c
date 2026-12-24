@@ -812,6 +812,12 @@ static void trim_variables(struct trim_pass *t, struct pl_shader_var *v)
     v[7] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_from1"), .data = &t->v.from[3], .dynamic = true};
     v[8] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_from2"), .data = &t->v.from[6], .dynamic = true};
     v[9] = (struct pl_shader_var){.var = pl_var_vec2("dvbridge_trim_c"), .data = t->v.c, .dynamic = true};
+    v[10] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_lms0"), .data = &t->v.lms[0], .dynamic = true};
+    v[11] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_lms1"), .data = &t->v.lms[3], .dynamic = true};
+    v[12] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_lms2"), .data = &t->v.lms[6], .dynamic = true};
+    v[13] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_rgb0"), .data = &t->v.rgb[0], .dynamic = true};
+    v[14] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_rgb1"), .data = &t->v.rgb[3], .dynamic = true};
+    v[15] = (struct pl_shader_var){.var = pl_var_vec3("dvbridge_trim_rgb2"), .data = &t->v.rgb[6], .dynamic = true};
 }
 
 /* Hades: the test pattern of Low-Latency (dvbridge_render_set_ll_pattern()), in the converted
