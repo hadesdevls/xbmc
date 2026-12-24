@@ -220,6 +220,19 @@ bool dvbridge_render_gamut_table(const struct dvbridge_renderer *renderer,
 bool dvbridge_render_set_low_latency(struct dvbridge_renderer *renderer,
                                      const struct dvbridge_hdr10_mapping *mapping);
 bool dvbridge_render_low_latency(const struct dvbridge_renderer *renderer);
+/* Hades: HDR over the tunnel (DVBRIDGE_HDR10_TUNNEL_LAB): an HDR10, HLG or HDR10+ picture (or a Dolby Vision
+ * one reconstructed as HDR10) that is sent as YCbCr 4:2:2 at 12 bits packed in the RGB 8 bpc transport, as it is:
+ * with the tunnel set, dvbridge_render_plain() and dvbridge_render_hdr10() draw their picture into the 3840x2160
+ * picture of the transport (dvbridge_render_texture(), what the GUI is drawn over), BT.2020 with the transfer of
+ * the stream, in [0, 1], black outside the place of the picture; the output is the raster, so another size is
+ * refused (false, nothing drawn). dvbridge_render_pack() then packs it with no metadata (the picture alone: the
+ * layout and the arithmetic of the converted transport, dvbridge_gl_pack_no_metadata()) and
+ * dvbridge_render_commit() has nothing to send. False where the renderer has no picture of the transport (the one
+ * of dvbridge_renderer_create_hdr10()) or Low-Latency is on. Off by default. dvbridge_render_tunnel(): the last
+ * picture drawn was such a frame, and is ready to pack. */
+#define DVBRIDGE_RENDER_TUNNEL 1
+bool dvbridge_render_set_tunnel(struct dvbridge_renderer *renderer, bool tunnel);
+bool dvbridge_render_tunnel(const struct dvbridge_renderer *renderer);
 /* Hades: with Low-Latency on, a test pattern instead of the picture, for the first look at a display
  * (the tunnel's layout as the display reads its Low-Latency input): from the top, in quarters of the
  * raster, eight BT.709 bars at 100 cd/m2 (white, yellow, cyan, green, magenta, red, blue, black) in
