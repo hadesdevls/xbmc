@@ -4911,10 +4911,6 @@ msgctxt "#65848"
 msgid "The volume will be lowered by {0} dB to avoid distortion."
 msgstr "Âm lượng sẽ giảm {0} dB để tránh méo tiếng."
 
-msgctxt "#65849"
-msgid "The filters do not work with this audio output. Sound plays without them."
-msgstr "Các bộ lọc không hoạt động với đầu ra âm thanh này. Âm thanh phát mà không có chúng."
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Chờ màn hình này"

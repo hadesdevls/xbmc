@@ -29,8 +29,7 @@ const std::string FILTER = "Channel: R\nPreamp: -12 dB\nFilter: ON PK Fc 1500 Hz
 Processor Start(const std::string& text = FILTER)
 {
   const std::array speakers{AE_CH_FR, AE_CH_FL};
-  auto paths = Prepare(std::get<Profile>(Read(text)), 0, speakers, 48000);
-  return Processor(std::get<std::vector<Path>>(std::move(paths)), 48000);
+  return Processor(Prepare(std::get<Profile>(Read(text)), 0, speakers, 48000), 48000);
 }
 
 template<class Sound>

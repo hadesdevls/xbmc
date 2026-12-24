@@ -10603,10 +10603,6 @@ msgctxt "#65848"
 msgid "The volume will be lowered by {0} dB to avoid distortion."
 msgstr "Volumi do të ulet me {0} dB për të shmangur shtrembërimin."
 
-msgctxt "#65849"
-msgid "The filters do not work with this audio output. Sound plays without them."
-msgstr "Filtrat nuk funksionojnë me këtë dalje audio. Tingulli luhet pa to."
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Prit këtë ekran"

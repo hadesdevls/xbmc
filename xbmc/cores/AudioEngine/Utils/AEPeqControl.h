@@ -43,7 +43,6 @@ public:
     Choice choice;
     std::optional<Choice> previous; // What Undo() goes back to.
     std::optional<Output> output; // None without PCM, also during passthrough.
-    size_t unusable{0}; // The line of the filter that keeps the choice from this output.
   };
   State Get() const;
 
@@ -64,7 +63,7 @@ public:
   void Exchange(std::unique_ptr<Processor>& active, bool playing);
 
 private:
-  std::vector<Path> Paths();
+  std::vector<Path> Paths() const;
   void Offer();
   mutable std::mutex m_lock;
   State m_state;

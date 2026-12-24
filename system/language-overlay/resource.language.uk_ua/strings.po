@@ -203,10 +203,6 @@ msgctxt "#65848"
 msgid "The volume will be lowered by {0} dB to avoid distortion."
 msgstr "Гучність буде зменшено на {0} dB, щоб уникнути спотворень."
 
-msgctxt "#65849"
-msgid "The filters do not work with this audio output. Sound plays without them."
-msgstr "Фільтри не працюють із цим аудіовиходом. Звук відтворюється без них."
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Чекати цей екран"

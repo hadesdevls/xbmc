@@ -13683,10 +13683,6 @@ msgctxt "#65848"
 msgid "The volume will be lowered by {0} dB to avoid distortion."
 msgstr "အသံပုံပျက်ခြင်းကို ရှောင်ရှားရန် အသံအတိုးအကျယ်ကို {0} dB လျှော့ချပါမည်။"
 
-msgctxt "#65849"
-msgid "The filters do not work with this audio output. Sound plays without them."
-msgstr "ဖီလ်တာများသည် ဤအသံအထွက်နှင့် အလုပ်မလုပ်ပါ။ အသံကို ဖီလ်တာမပါဘဲ ဖွင့်ပါသည်။"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "ဤမျက်နှာပြင်ကို စောင့်ရန်"

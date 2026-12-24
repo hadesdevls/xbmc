@@ -161,7 +161,6 @@ struct Dialog
   }
 
   void Neutral() const { Message(Label(65817)); }
-  void Unusable() const { Message(Label(65849)); }
   void NotSaved() const { Message(Label(65819)); }
 
   // The disk can take a while to confirm.

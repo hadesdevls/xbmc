@@ -38,9 +38,6 @@ void Edit(Dialog& dialog)
   if (!control)
     return;
   const auto state = control->Get();
-  if (state.unusable)
-    dialog.Unusable();
-
   std::vector<Action> actions{Action::IMPORT};
   if (state.choice.filters)
   {
@@ -81,10 +78,7 @@ void Edit(Dialog& dialog)
   if (!control || !(*action == Action::UNDO ? control->Undo(state.session)
                                             : control->Set(state.session, std::move(next))))
     return;
-  const auto now = control->Get();
-  if (!dialog.Save(now.choice))
+  if (!dialog.Save(control->Get().choice))
     dialog.NotSaved();
-  if (now.unusable)
-    dialog.Unusable();
 }
 } // namespace AE::PEQ::EDITOR

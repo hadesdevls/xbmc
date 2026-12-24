@@ -15607,10 +15607,6 @@ msgctxt "#65848"
 msgid "The volume will be lowered by {0} dB to avoid distortion."
 msgstr "Гажуудлаас сэргийлж дууны түвшнийг {0} dB-ээр бууруулна."
 
-msgctxt "#65849"
-msgid "The filters do not work with this audio output. Sound plays without them."
-msgstr "Шүүлтүүрүүд энэ аудио гаралттай ажиллахгүй. Дуу шүүлтүүргүй тоглоно."
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Энэ дэлгэцийг хүлээх"

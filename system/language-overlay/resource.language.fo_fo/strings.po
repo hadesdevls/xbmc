@@ -12019,10 +12019,6 @@ msgctxt "#65848"
 msgid "The volume will be lowered by {0} dB to avoid distortion."
 msgstr "Ljóðstyrkin verður lækkað {0} dB fyri at sleppa undan avlagan."
 
-msgctxt "#65849"
-msgid "The filters do not work with this audio output. Sound plays without them."
-msgstr "Filturini virka ikki við hesum ljóðúttakinum. Ljóðið verður spælt uttan tey."
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Bíða eftir hesum skíggjanum"

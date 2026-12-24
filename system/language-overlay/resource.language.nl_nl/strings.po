@@ -1531,10 +1531,6 @@ msgctxt "#65848"
 msgid "The volume will be lowered by {0} dB to avoid distortion."
 msgstr "Het volume wordt met {0} dB verlaagd om vervorming te voorkomen."
 
-msgctxt "#65849"
-msgid "The filters do not work with this audio output. Sound plays without them."
-msgstr "De filters werken niet met deze audio-uitgang. Het geluid wordt zonder filters afgespeeld."
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Op dit scherm wachten"

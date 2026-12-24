@@ -7399,10 +7399,6 @@ msgctxt "#65848"
 msgid "The volume will be lowered by {0} dB to avoid distortion."
 msgstr "Bydd lefel y sain yn cael ei gostwng {0} dB i osgoi afluniad."
 
-msgctxt "#65849"
-msgid "The filters do not work with this audio output. Sound plays without them."
-msgstr "Nid yw’r hidlyddion yn gweithio gyda’r allbwn sain hwn. Mae’r sain yn chwarae hebddynt."
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Aros am y sgrin hon"

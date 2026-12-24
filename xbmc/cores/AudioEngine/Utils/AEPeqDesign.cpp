@@ -49,6 +49,24 @@ bool Stable(const Biquad& b)
          std::abs(b.a2) < 1. && 1.L + b.a1 + b.a2 > 0 && 1.L - b.a1 + b.a2 > 0;
 }
 
+Path Make(const Channel& channel, double loweredDb, unsigned int rate)
+{
+  Path path{std::pow(10., (channel.preDb - loweredDb) / 20.), {}};
+  for (const Band& band : channel.effects)
+  {
+    if (!band.on || band.db == 0)
+      continue;
+    const auto section = Section(band, rate);
+    if (band.frequency < rate / 2. && Stable(section))
+      path.sections.push_back(section);
+    // This rate carries no sound at that frequency. All that it carries is
+    // under a low shelf, and little of it is near any other filter.
+    else if (band.shape == Shape::LOW_SHELF)
+      path.gain *= std::pow(10., band.db / 20.);
+  }
+  return path;
+}
+
 double Level(const Path& path, double angle)
 {
   const std::complex<double> z(std::cos(angle), -std::sin(angle));
@@ -68,7 +86,7 @@ double Loudest(const Path& path, const Channel& channel, unsigned int rate)
     points.push_back(f);
   for (const Band& band : channel.effects)
   {
-    if (!band.on)
+    if (!band.on || band.frequency >= top)
       continue;
     points.push_back(band.frequency);
     const double width = 1 / (band.q * std::pow(10., std::abs(band.db) / 40));
@@ -106,30 +124,15 @@ double Loudest(const Path& path, const Channel& channel, unsigned int rate)
 }
 } // namespace
 
-std::variant<Failure, std::vector<Path>> Prepare(const Profile& profile,
-                                                 double loweredDb,
-                                                 std::span<const AEChannel> speakers,
-                                                 unsigned int sampleRate)
+std::vector<Path> Prepare(const Profile& profile,
+                          double loweredDb,
+                          std::span<const AEChannel> speakers,
+                          unsigned int sampleRate)
 {
   std::vector<Path> paths;
   paths.reserve(speakers.size());
   for (const auto speaker : speakers)
-  {
-    const auto& channel = profile.For(speaker);
-    Path path{std::pow(10., (channel.preDb - loweredDb) / 20.), {}};
-    for (const Band& band : channel.effects)
-    {
-      if (!band.on || band.db == 0)
-        continue;
-      if (band.frequency >= sampleRate / 2.)
-        return Failure{Code::FREQUENCY, band.line};
-      const auto section = Section(band, sampleRate);
-      if (!Stable(section))
-        return Failure{Code::FREQUENCY, band.line};
-      path.sections.push_back(section);
-    }
-    paths.push_back(std::move(path));
-  }
+    paths.push_back(Make(profile.For(speaker), loweredDb, sampleRate));
   return paths;
 }
 
@@ -157,11 +160,7 @@ double MissingDb(const Profile& profile)
     // Close to half the rate a filter has another curve at each rate.
     for (const unsigned int rate :
          {32000, 44100, 48000, 64000, 88200, 96000, 176400, 192000, 352800, 384000})
-    {
-      const auto made = Prepare(profile, 0, std::span(&channel.speaker, 1), rate);
-      if (const auto* paths = std::get_if<std::vector<Path>>(&made))
-        loudest = std::max(loudest, Loudest(paths->front(), channel, rate));
-    }
+      loudest = std::max(loudest, Loudest(Make(channel, 0, rate), channel, rate));
   }
   // Many programs round the preamp that they write to one decimal.
   const double missing = 20 * std::log10(std::max(loudest, 1.));

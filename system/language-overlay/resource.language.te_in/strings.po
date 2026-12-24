@@ -17199,10 +17199,6 @@ msgctxt "#65848"
 msgid "The volume will be lowered by {0} dB to avoid distortion."
 msgstr "ధ్వని వక్రీకరణను నివారించడానికి వాల్యూమ్ {0} dB తగ్గించబడుతుంది."
 
-msgctxt "#65849"
-msgid "The filters do not work with this audio output. Sound plays without them."
-msgstr "ఈ ఆడియో అవుట్‌పుట్‌తో ఫిల్టర్‌లు పని చేయవు. అవి లేకుండా ధ్వని ప్లే అవుతుంది."
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "ఈ డిస్‌ప్లే కోసం వేచి ఉండు"

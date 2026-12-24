@@ -16899,10 +16899,6 @@ msgctxt "#65848"
 msgid "The volume will be lowered by {0} dB to avoid distortion."
 msgstr "Təhrifin qarşısını almaq üçün səs səviyyəsi {0} dB azaldılacaq."
 
-msgctxt "#65849"
-msgid "The filters do not work with this audio output. Sound plays without them."
-msgstr "Filtrlər bu səs çıxışı ilə işləmir. Səs onlarsız oxudulur."
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Bu ekranı gözlə"

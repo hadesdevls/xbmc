@@ -125,17 +125,14 @@ TEST_F(TestAEPeqControl, NothingFromOneUserReachesTheNext)
   EXPECT_FALSE(control.Get().previous);
 }
 
-TEST_F(TestAEPeqControl, AnOutputThatCannotUseThemPlaysWithoutFilters)
+TEST_F(TestAEPeqControl, AFilterOutOfReachKeepsTheVolume)
 {
-  // Above half of 32 kHz there is no sound to filter.
+  // Half of 32 kHz has no sound at 18 kHz. The next song must not be 6 dB louder.
   ASSERT_TRUE(control.Set(Session(), On("Preamp: -6 dB\nFilter: ON PK Fc 18000 Hz Gain -3 dB Q 1")));
   control.Open(Output{32000, STEREO.speakers}, active);
-  EXPECT_EQ(2u, control.Get().unusable);
-  EXPECT_TRUE(control.Get().choice.on);
-  EXPECT_EQ(0.5f, Play());
+  EXPECT_EQ(Lowered(-6), Play());
   control.Open(STEREO, active);
-  EXPECT_EQ(0u, control.Get().unusable);
-  EXPECT_NE(0.5f, Play());
+  EXPECT_NE(Lowered(-6), Play());
 }
 
 TEST_F(TestAEPeqControl, AFinishedExchangeKeepsWhatPlays)

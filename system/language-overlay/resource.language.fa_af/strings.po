@@ -17691,10 +17691,6 @@ msgctxt "#65848"
 msgid "The volume will be lowered by {0} dB to avoid distortion."
 msgstr "برای جلوگیری از اعوجاج، بلندی صدا {0} dB کم می‌شود."
 
-msgctxt "#65849"
-msgid "The filters do not work with this audio output. Sound plays without them."
-msgstr "فیلترها با این خروجی صدا کار نمی‌کنند. صدا بدون آن‌ها پخش می‌شود."
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "انتظار برای این نمایشگر"

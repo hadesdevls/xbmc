@@ -44,11 +44,7 @@ Profile File(const std::string& text)
 
 std::vector<Path> Paths(const std::string& text, unsigned int rate = 48000, double loweredDb = 0)
 {
-  const auto made = Prepare(File(text), loweredDb, LAYOUT, rate);
-  if (const auto* paths = std::get_if<std::vector<Path>>(&made))
-    return *paths;
-  ADD_FAILURE() << text;
-  return std::vector<Path>(std::size(LAYOUT));
+  return Prepare(File(text), loweredDb, LAYOUT, rate);
 }
 
 TEST(TestAEPeqDesign, ImportsPerSpeakerOffsetsAndRepeatedPeaksInFileOrder)
@@ -104,26 +100,32 @@ TEST(TestAEPeqDesign, AShelfHasHalfItsGainAtItsFrequency)
     }
 }
 
-// The same file serves every rate. A filter above the highest frequency of an
-// output cannot be made there, and leaving it out would not be the same sound.
-TEST(TestAEPeqDesign, RefusesAFilterThatThisRateCannotCarry)
+// The same file serves every rate. Above half of it there is no sound that a
+// filter could change. The others, and the preamp, go on.
+TEST(TestAEPeqDesign, AFilterAboveWhatTheRateCarriesLeavesTheRest)
 {
-  const auto line = [](const std::string& text, std::span<const AEChannel> speakers, unsigned int rate)
+  const std::string rest = "Preamp: -9 dB\nFilter: ON PK Fc 1000 Hz Gain 3 dB Q 1\n";
+  const auto plain = Paths(rest, 32000).front();
+  const auto same = [&](const std::string& line, unsigned int rate)
   {
-    const auto made = Prepare(File(text), 0, speakers, rate);
-    const auto* failure = std::get_if<Failure>(&made);
-    return failure && failure->code == Code::FREQUENCY ? failure->line : 0;
+    const auto path = Paths(rest + line, rate).front();
+    return path.gain == plain.gain && path.sections.size() == 1;
   };
-  const std::string text = "Preamp: -20 dB\nFilter: OFF PK Fc 23000 Hz Gain 3 dB Q 1\n"
-                           "Channel: R\nFilter: ON PK Fc 22050 Hz Gain 3 dB Q 1";
-  EXPECT_EQ(0u, line(text, LAYOUT, 48000));
-  EXPECT_EQ(4u, line(text, LAYOUT, 44100));
-  // Above the rate itself, the formula would make a filter at another frequency.
-  EXPECT_EQ(1u, line("Filter: ON PK Fc 50000 Hz Gain -3 dB Q 1", LAYOUT, 48000));
-  // It does not matter for a speaker that the output does not have.
-  EXPECT_EQ(0u, line(text, std::span(LAYOUT).last(2), 44100));
-  // So close to half the rate that rounding would leave it unstable.
-  EXPECT_EQ(1u, line("Filter: ON PK Fc 23999.999999999996 Hz Gain 6 dB Q 20", LAYOUT, 48000));
+  for (const auto* type : {"PK", "HSC"})
+  {
+    const auto line = [&](const std::string& frequency)
+    { return "Filter: ON " + std::string(type) + " Fc " + frequency + " Hz Gain 6 dB Q 4"; };
+    EXPECT_TRUE(same(line("16000"), 32000)) << type;
+    EXPECT_FALSE(same(line("16000"), 44100)) << type;
+    // Above the rate itself, the formula would make a filter at another frequency.
+    EXPECT_TRUE(same(line("50000"), 48000)) << type;
+    // So close to half the rate that rounding would leave it unstable.
+    EXPECT_TRUE(same(line("23999.999999999996"), 48000)) << type;
+  }
+  // All the sound of this rate is on the side of a low shelf that it changes.
+  const auto shelf = Paths(rest + "Filter: ON LSC Fc 20000 Hz Gain 6 dB Q 0.7", 32000).front();
+  for (const double frequency : {20., 1000., 15000.})
+    EXPECT_NEAR(Gain(plain, frequency, 32000) + 6, Gain(shelf, frequency, 32000), 1.e-9);
 }
 
 TEST(TestAEPeqDesign, OnlyBuildsTheFiltersThatDoSomething)

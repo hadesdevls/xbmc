@@ -13827,10 +13827,6 @@ msgctxt "#65848"
 msgid "The volume will be lowered by {0} dB to avoid distortion."
 msgstr "විකෘති වීම වැළැක්වීමට ශබ්ද මට්ටම {0} dB කින් අඩු කෙරේ."
 
-msgctxt "#65849"
-msgid "The filters do not work with this audio output. Sound plays without them."
-msgstr "මෙම ශ්‍රව්‍ය ප්‍රතිදානය සමඟ පෙරහන් ක්‍රියා නොකරයි. ඒවා නොමැතිව ශබ්දය වාදනය වේ."
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "මෙම දර්ශකය එනතුරු රැඳෙන්න"

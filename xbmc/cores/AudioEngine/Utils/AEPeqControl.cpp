@@ -16,20 +16,13 @@ Control::State Control::Get() const
   return m_state;
 }
 
-std::vector<Path> Control::Paths()
+std::vector<Path> Control::Paths() const
 {
-  m_state.unusable = 0;
   const auto& [filters, on] = m_state.choice;
   if (!on || !filters || !m_state.output)
     return {};
-  auto made = Prepare(filters->profile, filters->loweredDb, m_state.output->speakers,
-                      m_state.output->sampleRate);
-  if (const auto* failure = std::get_if<Failure>(&made))
-  {
-    m_state.unusable = failure->line;
-    return {};
-  }
-  return std::get<std::vector<Path>>(std::move(made));
+  return Prepare(filters->profile, filters->loweredDb, m_state.output->speakers,
+                 m_state.output->sampleRate);
 }
 
 void Control::Offer()

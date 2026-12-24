@@ -5703,10 +5703,6 @@ msgctxt "#65848"
 msgid "The volume will be lowered by {0} dB to avoid distortion."
 msgstr "Η ένταση θα μειωθεί κατά {0} dB για να αποφευχθεί η παραμόρφωση."
 
-msgctxt "#65849"
-msgid "The filters do not work with this audio output. Sound plays without them."
-msgstr "Τα φίλτρα δεν λειτουργούν με αυτή την έξοδο ήχου. Ο ήχος αναπαράγεται χωρίς αυτά."
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Αναμονή για αυτήν την οθόνη"

@@ -1879,10 +1879,6 @@ msgctxt "#65848"
 msgid "The volume will be lowered by {0} dB to avoid distortion."
 msgstr "עוצמת השמע תונמך ב־{0} dB כדי למנוע עיוות."
 
-msgctxt "#65849"
-msgid "The filters do not work with this audio output. Sound plays without them."
-msgstr "המסננים אינם פועלים עם פלט השמע הזה. השמע מתנגן בלעדיהם."
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "המתנה לתצוגה זו"

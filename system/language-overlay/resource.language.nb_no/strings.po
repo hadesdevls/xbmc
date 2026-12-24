@@ -2859,10 +2859,6 @@ msgctxt "#65848"
 msgid "The volume will be lowered by {0} dB to avoid distortion."
 msgstr "Volumet senkes med {0} dB for å unngå forvrengning."
 
-msgctxt "#65849"
-msgid "The filters do not work with this audio output. Sound plays without them."
-msgstr "Filtrene virker ikke med denne lydutgangen. Lyden spilles av uten dem."
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Vent på denne skjermen"

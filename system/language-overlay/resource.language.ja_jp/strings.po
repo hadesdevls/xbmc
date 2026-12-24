@@ -2691,10 +2691,6 @@ msgctxt "#65848"
 msgid "The volume will be lowered by {0} dB to avoid distortion."
 msgstr "歪みを防ぐため、音量を {0} dB 下げます。"
 
-msgctxt "#65849"
-msgid "The filters do not work with this audio output. Sound plays without them."
-msgstr "この音声出力ではフィルターを使用できません。フィルターなしで再生されます。"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "このディスプレイを待つ"

@@ -9835,10 +9835,6 @@ msgctxt "#65848"
 msgid "The volume will be lowered by {0} dB to avoid distortion."
 msgstr "Барои пешгирӣ аз таҳриф баландии садо {0} dB кам карда мешавад."
 
-msgctxt "#65849"
-msgid "The filters do not work with this audio output. Sound plays without them."
-msgstr "Филтрҳо бо ин баромади садо кор намекунанд. Садо бе онҳо пахш мешавад."
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Интизори ин экран"

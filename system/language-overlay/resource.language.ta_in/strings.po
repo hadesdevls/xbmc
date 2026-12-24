@@ -9743,10 +9743,6 @@ msgctxt "#65848"
 msgid "The volume will be lowered by {0} dB to avoid distortion."
 msgstr "ஒலி சிதைவதைத் தவிர்க்க ஒலியளவு {0} dB குறைக்கப்படும்."
 
-msgctxt "#65849"
-msgid "The filters do not work with this audio output. Sound plays without them."
-msgstr "இந்த ஒலி வெளியீட்டுடன் வடிகட்டிகள் செயல்படாது. அவை இல்லாமல் ஒலி இயங்கும்."
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "இந்தத் திரைக்காகக் காத்திரு"

@@ -203,10 +203,6 @@ msgctxt "#65848"
 msgid "The volume will be lowered by {0} dB to avoid distortion."
 msgstr "O volume será reduzido em {0} dB para evitar distorção."
 
-msgctxt "#65849"
-msgid "The filters do not work with this audio output. Sound plays without them."
-msgstr "Os filtros não funcionam com esta saída de áudio. O som é reproduzido sem eles."
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Esperar esta tela"

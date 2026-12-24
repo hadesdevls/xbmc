@@ -1023,10 +1023,6 @@ msgctxt "#65848"
 msgid "The volume will be lowered by {0} dB to avoid distortion."
 msgstr "왜곡을 방지하기 위해 음량을 {0} dB 낮춥니다."
 
-msgctxt "#65849"
-msgid "The filters do not work with this audio output. Sound plays without them."
-msgstr "이 오디오 출력에서는 필터가 작동하지 않습니다. 소리는 필터 없이 재생됩니다."
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "이 디스플레이 기다리기"

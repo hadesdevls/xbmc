@@ -747,10 +747,6 @@ msgctxt "#65848"
 msgid "The volume will be lowered by {0} dB to avoid distortion."
 msgstr "音量會降低 {0} dB 以避免失真。"
 
-msgctxt "#65849"
-msgid "The filters do not work with this audio output. Sound plays without them."
-msgstr "濾波器不適用於此音訊輸出。聲音會在不使用濾波器的情況下播放。"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "等待此顯示器"

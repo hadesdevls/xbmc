@@ -28,12 +28,11 @@ struct Path
 };
 
 // The filters of each speaker of an output, in its order. The volume of all of
-// them is lowered by the same amount, which keeps their balance. The failure
-// is the line of a filter that this rate cannot carry.
-[[nodiscard]] std::variant<Failure, std::vector<Path>> Prepare(const Profile& profile,
-                                                               double loweredDb,
-                                                               std::span<const AEChannel> speakers,
-                                                               unsigned int sampleRate);
+// them is lowered by the same amount, which keeps their balance.
+[[nodiscard]] std::vector<Path> Prepare(const Profile& profile,
+                                        double loweredDb,
+                                        std::span<const AEChannel> speakers,
+                                        unsigned int sampleRate);
 
 // Whether any speaker sounds different.
 [[nodiscard]] bool ChangesSound(const Profile& profile);

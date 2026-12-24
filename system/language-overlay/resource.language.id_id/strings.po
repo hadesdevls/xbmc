@@ -1023,10 +1023,6 @@ msgctxt "#65848"
 msgid "The volume will be lowered by {0} dB to avoid distortion."
 msgstr "Volume akan diturunkan {0} dB untuk mencegah distorsi."
 
-msgctxt "#65849"
-msgid "The filters do not work with this audio output. Sound plays without them."
-msgstr "Filter tidak berfungsi dengan keluaran audio ini. Suara diputar tanpa filter."
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Tunggu layar ini"

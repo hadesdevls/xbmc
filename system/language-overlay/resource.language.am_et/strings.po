@@ -10891,10 +10891,6 @@ msgctxt "#65848"
 msgid "The volume will be lowered by {0} dB to avoid distortion."
 msgstr "መዛባትን ለማስወገድ ድምፁ በ{0} dB ይቀንሳል።"
 
-msgctxt "#65849"
-msgid "The filters do not work with this audio output. Sound plays without them."
-msgstr "ማጣሪያዎቹ ከዚህ የድምፅ ውፅዓት ጋር አይሠሩም። ድምፁ ያለ እነሱ ይጫወታል።"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "ይህን ማሳያ ጠብቅ"

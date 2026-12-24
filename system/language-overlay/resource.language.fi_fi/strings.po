@@ -319,10 +319,6 @@ msgctxt "#65848"
 msgid "The volume will be lowered by {0} dB to avoid distortion."
 msgstr "Äänenvoimakkuutta pienennetään {0} dB särön välttämiseksi."
 
-msgctxt "#65849"
-msgid "The filters do not work with this audio output. Sound plays without them."
-msgstr "Suodattimet eivät toimi tämän äänilähdön kanssa. Ääni toistetaan ilman niitä."
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Odota tätä näyttöä"

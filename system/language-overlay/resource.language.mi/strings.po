@@ -10055,10 +10055,6 @@ msgctxt "#65848"
 msgid "The volume will be lowered by {0} dB to avoid distortion."
 msgstr "Ka whakahekea te rōrahi mā te {0} dB kia kore ai te oro e rerekē."
 
-msgctxt "#65849"
-msgid "The filters do not work with this audio output. Sound plays without them."
-msgstr "Kāore ngā tātari e mahi me tēnei putanga oro. Ka tangi te oro me te kore tātari."
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Tatari ki tēnei mata"
