@@ -342,6 +342,10 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   {
     auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
         CServiceBroker::GetWinSystem());
+    // Hades: what the video says of itself, for the player information (SetHDR() is not given a
+    // picture for native Dolby Vision, but for HDR over the tunnel)
+    if (window)
+      window->NoteSourceColour(&picture);
     m_passthroughHDR = false;
     m_hdr10Tunnel = m_hdr10Tunnel && window && window->Hdr10TunnelWanted(picture);
     m_hdrFboActive = window && window->BeginDVBridge(m_hdr10Tunnel, picture.color_transfer);
@@ -420,9 +424,10 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
     m_passthroughHDR = CServiceBroker::GetWinSystem()->SetHDR(&picture);
   }
   // Hades: the player information tells what the video says of itself, which SetHDR() took from the
-  // picture made for the output (SDR of BT.709 for an HDR10 or HLG picture mapped to SDR, the peak
-  // told for one adapted to the display): it is told of the picture of the video
-  if (plain)
+  // picture made for the output (HDR10 or SDR of BT.709 for Dolby Vision reconstructed, SDR for an
+  // HDR10 or HLG picture mapped to SDR, the peak told for one adapted to the display): it is told of
+  // the picture of the video
+  if (convert || plain)
     dvWindow->NoteSourceColour(&picture);
   m_plainMap = plain;
   m_plainAdapt = plain && adapt;

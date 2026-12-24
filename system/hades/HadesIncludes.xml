@@ -336,6 +336,10 @@
 		<value condition="Window.IsActive(fullscreenvideo)">$MAP[HadesCodecMap, VideoPlayer.VideoCodec]</value>
 		<value>$MAP[HadesCodecMap, ListItem.VideoCodec]</value>
 	</variable>
+	<variable name="HadesVideoColorVar">
+		<value condition="String.IsEqual(Window(Home).Property(hades.video.colorkind),iptpqc2)">$ADDON[skin.estuary 32754]</value>
+		<value>$INFO[Window(Home).Property(hades.video.color)]</value>
+	</variable>
 	<variable name="HadesVideoHWDecoderVar">
 		<value condition="Player.Process(videohwdecoder)">HW</value>
 		<value>SW</value>
