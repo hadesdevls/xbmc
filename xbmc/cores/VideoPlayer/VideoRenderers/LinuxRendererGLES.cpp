@@ -3014,7 +3014,11 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
     // (ConfigChanged() then has the renderer configured for that). The same picture drawn again
     // (paused) is tried again, and counts once. (Hades: a frame with nothing to draw into the
     // window, DVBRIDGE::CONVERSION_NOT_ASKED, does not count: DVBRIDGE::ConversionGiveUpCount.)
-    const int drawn = m_currentField == FIELD_FULL ? RenderDVConversion(index) : -1;
+    // (Hades: a field of a picture whose base layer is no picture by itself is rebuilt whole:
+    // DVBRIDGE::ConversionDrawsWhole())
+    const bool whole = DVBRIDGE::ConversionDrawsWhole(m_currentField != FIELD_FULL,
+                                                      m_buffers[index].doviBaseIsPicture);
+    const int drawn = whole ? RenderDVConversion(index) : -1;
     // Hades: a frame of the window that shows no picture rebuilt for it goes out without the HDR10+
     // metadata decided for that picture (RenderUpdate()); not for a capture, drawn elsewhere
     if (drawn < 0 && m_dvPlusQueued)
@@ -3028,8 +3032,8 @@ bool CLinuxRendererGLES::Render(unsigned int flags, int index)
       }
     }
     if (m_dvConvertGiveUp.Drawn(drawn, m_buffers[index].doviSerial))
-      DVBRIDGE::ConversionFailed(DVBRIDGE::RendererFailureReason(
-          m_currentField != FIELD_FULL, "its pictures could not be reconstructed"));
+      DVBRIDGE::ConversionFailed(
+          DVBRIDGE::RendererFailureReason(!whole, "its pictures could not be reconstructed"));
     if (drawn >= 0 || !DVConversionShowsBase(index))
     {
       AfterRenderHook(index);
