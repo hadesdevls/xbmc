@@ -77,6 +77,8 @@
 #define WINDOW_DIALOG_HADES_MINI_INFO 10194
 //! Hades: letting a phone in to the page in its browser (CGUIDialogHadesPhone)
 #define WINDOW_DIALOG_HADES_PHONE 10200
+//! Hades: the projector's own controls (CGUIDialogHadesProjector)
+#define WINDOW_DIALOG_HADES_PROJECTOR 10201
 #define WINDOW_DIALOG_MUSIC_OSD           10120
 #define WINDOW_DIALOG_VIS_SETTINGS        10121
 #define WINDOW_DIALOG_VIS_PRESET_LIST     10122

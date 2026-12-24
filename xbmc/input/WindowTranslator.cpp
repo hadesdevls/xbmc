@@ -91,6 +91,7 @@ const CWindowTranslator::WindowMapByName CWindowTranslator::WindowMappingByName 
     {"playerprocessinfo", WINDOW_DIALOG_PLAYER_PROCESS_INFO},
     {"hadesplayerinfo", WINDOW_DIALOG_HADES_PLAYER_INFO},
     {"hadesscopes", WINDOW_DIALOG_HADES_SCOPES},
+    {"hadesprojector", WINDOW_DIALOG_HADES_PROJECTOR},
     {"hadessearch", WINDOW_HADES_SEARCH},
     {"seekbar", WINDOW_DIALOG_SEEK_BAR},
     {"musicosd", WINDOW_DIALOG_MUSIC_OSD},

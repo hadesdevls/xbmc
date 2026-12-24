@@ -32559,50 +32559,50 @@ msgctxt "#66406"
 msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of it goes with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
 msgstr ""
 
-#. Hades, the projector: in the list of 66405: opens the kinds of film, and what of the projector goes with each
-#: xbmc/network/ProjectorDialog.cpp
+#. Hades, the projector: heading of the kinds of film, each with what of the projector goes with it
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
 msgctxt "#66407"
-msgid "What goes with each kind of film"
+msgid "By kind of film"
 msgstr ""
 
 #. Hades, the projector: a choice: Hades does not change that for this kind of film
-#: xbmc/network/ProjectorDialog.cpp
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
 msgctxt "#66408"
 msgid "Leave it as it is"
 msgstr ""
 
 #. Hades, the projector: in the list of 66405
-#: xbmc/network/ProjectorDialog.cpp
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
 msgctxt "#66409"
 msgid "Lens memories"
 msgstr ""
 
-#. Hades, the projector: a question
-#: xbmc/network/ProjectorDialog.cpp
+#. Hades, the projector: a button, in place of 66411 where it is off
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
 msgctxt "#66410"
-msgid "Turn on the projector?"
+msgid "Turn on the projector"
 msgstr ""
 
 #. Hades, the projector: the heading of 66412
-#: xbmc/network/ProjectorDialog.cpp
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
 msgctxt "#66411"
 msgid "Turn off the projector"
 msgstr ""
 
 #. Hades, the projector: a question
-#: xbmc/network/ProjectorDialog.cpp
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
 msgctxt "#66412"
 msgid "Turn it off now? It cools down for a while, and can be turned on again once it has."
 msgstr ""
 
 #. Hades, the projector: while the projector is asked what it has
-#: xbmc/network/ProjectorDialog.cpp
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
 msgctxt "#66413"
 msgid "Asking the projector..."
 msgstr ""
 
 #. Hades, the projector: in the list of 66405; the signal comes after a colon
-#: xbmc/network/ProjectorDialog.cpp
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
 msgctxt "#66414"
 msgid "It says that it receives"
 msgstr ""
@@ -32683,6 +32683,138 @@ msgstr ""
 #: system/settings/settings.xml
 msgctxt "#66427"
 msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: write them here. It says so 100 hours before, and when it gets there."
+msgstr ""
+
+#. Hades, the projector: its heading: {0} is the brand and {1} how it is ("on", "in standby")
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66428"
+msgid "{0} projector: {1}"
+msgstr ""
+
+#. Hades, the projector: the value of something that the projector does not say
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66429"
+msgid "It does not say"
+msgstr ""
+
+#. Hades, the projector: a value ({0}) in a list that the projector did not take
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66430"
+msgid "{0} (not with this picture mode)"
+msgstr ""
+
+#. Hades, the projector: heading of the rows of its light
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66431"
+msgid "Light"
+msgstr ""
+
+#. Hades, the projector: heading of the rows of its picture
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66432"
+msgid "Picture"
+msgstr ""
+
+#. Hades, the projector: heading of the rows of its lens
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66433"
+msgid "Lens"
+msgstr ""
+
+#. Hades, the projector: heading of the rows of its power
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66434"
+msgid "On and off"
+msgstr ""
+
+#. Hades, the projector: switch: the lens memory of each shape of film, which are chosen in the settings
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66435"
+msgid "Change it with the shape of the film"
+msgstr ""
+
+#. Hades, the projector: help of 66435
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66436"
+msgid "Hades sets the lens memory that you chose for each shape in Settings > System > Projector."
+msgstr ""
+
+#. Hades, the projector: switch: the lens can be moved with the remote control
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66437"
+msgid "Move it by hand"
+msgstr ""
+
+#. Hades, the projector: help of 66437
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66438"
+msgid "Locked until you turn this on, so that nobody moves the lens by accident. It locks itself again two minutes after the last step."
+msgstr ""
+
+#. Hades, the projector: question before 66437, while a film plays
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66439"
+msgid "A film is playing, and the picture will move on the screen. Your lens memories stay as they are until you save them in the projector. Unlock the lens?"
+msgstr ""
+
+#. Hades, the projector: a row that moves the lens to one side or the other
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66440"
+msgid "Focus"
+msgstr ""
+
+#. Hades, the projector: what the two sides of 66440 do
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66441"
+msgid "Nearer or farther"
+msgstr ""
+
+#. Hades, the projector: a row that moves the lens to one side or the other
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66442"
+msgid "Size of the picture"
+msgstr ""
+
+#. Hades, the projector: what the two sides of 66442 do
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66443"
+msgid "Smaller or larger"
+msgstr ""
+
+#. Hades, the projector: a row that moves the lens to one side or the other
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66444"
+msgid "Vertical position"
+msgstr ""
+
+#. Hades, the projector: what the two sides of 66444 do
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66445"
+msgid "Down or up"
+msgstr ""
+
+#. Hades, the projector: a row that moves the lens to one side or the other
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66446"
+msgid "Horizontal position"
+msgstr ""
+
+#. Hades, the projector: what the two sides of 66446 do
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66447"
+msgid "Left or right"
+msgstr ""
+
+#. Hades, the projector: help of 66440, 66442, 66444 and 66446
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66448"
+msgid "Left and right move the lens one step at once. Hold the button and it goes on."
+msgstr ""
+
+#. Hades, the projector: help of each kind of film
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66449"
+msgid "Hades sets it by itself when a film of this kind begins. What says «Leave it as it is» stays as the projector has it."
 msgstr ""
 
 #. Hades: help of the setting "Play GUI sounds" (34120). The names in quotes are the choices of that setting (34121 and 34123)
@@ -33612,4 +33744,190 @@ msgstr ""
 #: xbmc/settings/HadesPcmMenu.cpp
 msgctxt "#66729"
 msgid "Back right"
+msgstr ""
+
+#. Hades, the projector: help of 66358
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66900"
+msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."
+msgstr ""
+
+#. Hades, the projector: help of 66359
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66901"
+msgid "How strong its light is. With more, its fan is louder and its lamp or laser wears out sooner."
+msgstr ""
+
+#. Hades, the projector: help of 66360
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66902"
+msgid "The same light, in small steps."
+msgstr ""
+
+#. Hades, the projector: help of 66361
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66903"
+msgid "It lowers its light by itself in dark scenes, for a deeper black, and raises it again in bright ones."
+msgstr ""
+
+#. Hades, the projector: help of 66362
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66904"
+msgid "It closes its aperture by itself in dark scenes, for a deeper black."
+msgstr ""
+
+#. Hades, the projector: help of 66363
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66905"
+msgid "The projector's own control for a deeper black."
+msgstr ""
+
+#. Hades, the projector: help of 66364
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66906"
+msgid "The projector's own control of the contrast of dark scenes."
+msgstr ""
+
+#. Hades, the projector: help of 66365
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66907"
+msgid "How the light goes from black to white. For SDR films in a dark room, 2.4 is the usual one."
+msgstr ""
+
+#. Hades, the projector: help of 66366
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66908"
+msgid "The curve that a gamma of your own begins from."
+msgstr ""
+
+#. Hades, the projector: help of 66367
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66909"
+msgid "The tint of white: a lower number is warmer. Films are made for 6500 K."
+msgstr ""
+
+#. Hades, the projector: help of 66368
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66910"
+msgid "The colours that the projector expects in the signal. With one that is not that of the film, they look dull or too strong."
+msgstr ""
+
+#. Hades, the projector: help of 66369
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66911"
+msgid "How bright HDR looks as a whole."
+msgstr ""
+
+#. Hades, the projector: help of 66370
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66912"
+msgid "Whether it fits HDR to its light once for the whole film, scene by scene or frame by frame."
+msgstr ""
+
+#. Hades, the projector: help of 66371
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66913"
+msgid "What kind of video the projector takes the signal for. On Automatic, the signal says it."
+msgstr ""
+
+#. Hades, the projector: help of 66372
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66914"
+msgid "It sets the brightness of HDR by itself, from what the film says of its own light."
+msgstr ""
+
+#. Hades, the projector: help of 66373
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66915"
+msgid "It fits HDR to your screen, whose size and gain are written in the projector's own menu."
+msgstr ""
+
+#. Hades, the projector: help of 66374
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66916"
+msgid "How bright HDR looks with the Theater Optimizer."
+msgstr ""
+
+#. Hades, the projector: help of 66375
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66917"
+msgid "It shows more pixels than its panels have, by moving each one very fast."
+msgstr ""
+
+#. Hades, the projector: help of 66376
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66918"
+msgid "How it treats fine detail and edges."
+msgstr ""
+
+#. Hades, the projector: help of 66377
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66919"
+msgid "It makes up frames between those of the film, for a smoother movement. Off, the film stays as it was shot."
+msgstr ""
+
+#. Hades, the projector: help of 66378
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66920"
+msgid "Less delay between what you press and what you see, for games. A film does not need it."
+msgstr ""
+
+#. Hades, the projector: help of 66379
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66921"
+msgid "The range from black to white that the projector expects. Automatic suits nearly every signal."
+msgstr ""
+
+#. Hades, the projector: help of 66380
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66922"
+msgid "It hides the edges of the picture."
+msgstr ""
+
+#. Hades, the projector: help of 66381
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66923"
+msgid "It stretches the picture for an anamorphic lens in front of the projector. Without one, leave it off."
+msgstr ""
+
+#. Hades, the projector: help of 66382
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66924"
+msgid "The lock of the lens that the projector itself has."
+msgstr ""
+
+#. Hades, the projector: help of 66383
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66925"
+msgid "It shows the projector's own pattern to focus by, instead of the film."
+msgstr ""
+
+#. Hades, the projector: help of 66409
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66926"
+msgid "The places of the lens that you saved in the projector. It takes some seconds to get to one."
+msgstr ""
+
+#. Hades, the projector: help of 66414
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66927"
+msgid "What reaches the projector, as it says it: a way to know whether something in between changes what Hades sends."
+msgstr ""
+
+#. Hades, the projector: help of 66384
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66928"
+msgid "How long its lamp or laser has been lit, as the projector counts it."
+msgstr ""
+
+#. Hades, the projector: help of 66410 and 66411
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66929"
+msgid "Once off, it cools down for a while before it can be turned on again."
+msgstr ""
+
+#. Hades, the projector: help of "Advanced" (10038), a switch
+#: xbmc/dialogs/GUIDialogHadesProjector.cpp
+msgctxt "#66930"
+msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
 msgstr ""

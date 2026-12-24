@@ -17,6 +17,7 @@ set(SOURCES GUIDialogBoxBase.cpp
             GUIDialogOK.cpp
             GUIDialogPlayerControls.cpp
             GUIDialogHadesPlayerInfo.cpp
+            GUIDialogHadesProjector.cpp
             GUIDialogPlayerProcessInfo.cpp
             GUIDialogProgress.cpp
             GUIDialogSeekBar.cpp
@@ -49,6 +50,7 @@ set(HEADERS GUIDialogBoxBase.h
             GUIDialogOK.h
             GUIDialogPlayerControls.h
             GUIDialogHadesPlayerInfo.h
+            GUIDialogHadesProjector.h
             GUIDialogPlayerProcessInfo.h
             PlayerInfoRefresh.h
             GUIDialogProgress.h

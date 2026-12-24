@@ -10,8 +10,8 @@
 
 /*!
  * \file
- * \brief Hades: the projector's own controls in the words of the interface, and at the TV: Settings > System >
- *        Projector > Projector controls. What a page of a phone shows is the same (network/hadesweb/WebProjector.cpp).
+ * \brief Hades: the projector's own controls in the words of the interface: at the TV (dialogs/GUIDialogHadesProjector.h)
+ *        and in the page of a phone (network/hadesweb/WebProjector.cpp).
  */
 
 #include "ProjectorPanel.h"
@@ -50,7 +50,7 @@ struct Received
 Received ReceivedOf(const CPanel::Told& told);
 std::string ReceivedText(const Received& received);
 
-//! At the TV, from the settings; on the application thread
+//! At the TV: Settings > System > Projector > Projector controls; on the application thread
 void ShowProjectorControls();
 
 } // namespace PROJECTOR

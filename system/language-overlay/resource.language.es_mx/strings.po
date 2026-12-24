@@ -2004,8 +2004,8 @@ msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light
 msgstr "Su luz, apertura, gamma, color, memorias de lente, las horas de la luz y la señal que dice que recibe, y qué va con cada tipo de película. Solo sale lo que tu proyector contesta. Esto cambia el propio proyector, no la imagen de Hades."
 
 msgctxt "#66407"
-msgid "What goes with each kind of film"
-msgstr "Lo que va con cada tipo de película"
+msgid "By kind of film"
+msgstr "Según la película"
 
 msgctxt "#66408"
 msgid "Leave it as it is"
@@ -2016,8 +2016,8 @@ msgid "Lens memories"
 msgstr "Memorias de lente"
 
 msgctxt "#66410"
-msgid "Turn on the projector?"
-msgstr "¿Encender el proyector?"
+msgid "Turn on the projector"
+msgstr "Encender el proyector"
 
 msgctxt "#66411"
 msgid "Turn off the projector"
@@ -2086,6 +2086,94 @@ msgstr "Límite de horas"
 msgctxt "#66427"
 msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: write them here. It says so 100 hours before, and when it gets there."
 msgstr "Las horas a las que quieres que te avise de que toca cambiar la lámpara, según el manual de tu proyector. Hades no las sabe: escríbelas aquí. Avisa 100 horas antes, y al llegar."
+
+msgctxt "#66428"
+msgid "{0} projector: {1}"
+msgstr "Proyector {0}: {1}"
+
+msgctxt "#66429"
+msgid "It does not say"
+msgstr "No lo dice"
+
+msgctxt "#66430"
+msgid "{0} (not with this picture mode)"
+msgstr "{0} (no con este modo de imagen)"
+
+msgctxt "#66431"
+msgid "Light"
+msgstr "Luz"
+
+msgctxt "#66432"
+msgid "Picture"
+msgstr "Imagen"
+
+msgctxt "#66433"
+msgid "Lens"
+msgstr "Lente"
+
+msgctxt "#66434"
+msgid "On and off"
+msgstr "Encender y apagar"
+
+msgctxt "#66435"
+msgid "Change it with the shape of the film"
+msgstr "Cambiarla según la forma de la película"
+
+msgctxt "#66436"
+msgid "Hades sets the lens memory that you chose for each shape in Settings > System > Projector."
+msgstr "Hades pone la memoria de lente que elegiste para cada forma en Ajustes > Sistema > Proyector."
+
+msgctxt "#66437"
+msgid "Move it by hand"
+msgstr "Moverla a mano"
+
+msgctxt "#66438"
+msgid "Locked until you turn this on, so that nobody moves the lens by accident. It locks itself again two minutes after the last step."
+msgstr "Bloqueada hasta que actives esto, para que nadie mueva la lente sin querer. Se vuelve a bloquear sola dos minutos después del último paso."
+
+msgctxt "#66439"
+msgid "A film is playing, and the picture will move on the screen. Your lens memories stay as they are until you save them in the projector. Unlock the lens?"
+msgstr "Hay una película puesta, y la imagen se moverá en la pantalla. Tus memorias de lente se quedan como están hasta que las guardes en el proyector. ¿Desbloquear la lente?"
+
+msgctxt "#66440"
+msgid "Focus"
+msgstr "Enfoque"
+
+msgctxt "#66441"
+msgid "Nearer or farther"
+msgstr "Más cerca o más lejos"
+
+msgctxt "#66442"
+msgid "Size of the picture"
+msgstr "Tamaño de la imagen"
+
+msgctxt "#66443"
+msgid "Smaller or larger"
+msgstr "Más pequeña o más grande"
+
+msgctxt "#66444"
+msgid "Vertical position"
+msgstr "Posición vertical"
+
+msgctxt "#66445"
+msgid "Down or up"
+msgstr "Abajo o arriba"
+
+msgctxt "#66446"
+msgid "Horizontal position"
+msgstr "Posición horizontal"
+
+msgctxt "#66447"
+msgid "Left or right"
+msgstr "Izquierda o derecha"
+
+msgctxt "#66448"
+msgid "Left and right move the lens one step at once. Hold the button and it goes on."
+msgstr "Izquierda y derecha mueven la lente un paso, al momento. Mantén presionado el botón y sigue."
+
+msgctxt "#66449"
+msgid "Hades sets it by itself when a film of this kind begins. What says «Leave it as it is» stays as the projector has it."
+msgstr "Hades lo pone solo al empezar una película de este tipo. Lo que dice «Dejarlo como esté» se queda como lo tenga el proyector."
 
 msgctxt "#66520"
 msgid "Smooth the bands of 8-bit SDR videos"
@@ -2682,3 +2770,127 @@ msgstr "Trasera izquierda"
 msgctxt "#66729"
 msgid "Back right"
 msgstr "Trasera derecha"
+
+msgctxt "#66900"
+msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."
+msgstr "Cada modo de imagen del proyector guarda su propia luz, gamma y colores: con otro, cambian también."
+
+msgctxt "#66901"
+msgid "How strong its light is. With more, its fan is louder and its lamp or laser wears out sooner."
+msgstr "La fuerza de su luz. Con más, su ventilador suena más y su lámpara o su láser se gasta antes."
+
+msgctxt "#66902"
+msgid "The same light, in small steps."
+msgstr "La misma luz, en pasos pequeños."
+
+msgctxt "#66903"
+msgid "It lowers its light by itself in dark scenes, for a deeper black, and raises it again in bright ones."
+msgstr "Baja su luz solo en las escenas oscuras, para un negro más profundo, y la vuelve a subir en las claras."
+
+msgctxt "#66904"
+msgid "It closes its aperture by itself in dark scenes, for a deeper black."
+msgstr "Cierra la apertura solo en las escenas oscuras, para un negro más profundo."
+
+msgctxt "#66905"
+msgid "The projector's own control for a deeper black."
+msgstr "El control del propio proyector para un negro más profundo."
+
+msgctxt "#66906"
+msgid "The projector's own control of the contrast of dark scenes."
+msgstr "El control del propio proyector para el contraste de las escenas oscuras."
+
+msgctxt "#66907"
+msgid "How the light goes from black to white. For SDR films in a dark room, 2.4 is the usual one."
+msgstr "Cómo sube la luz del negro al blanco. Para películas SDR en una sala a oscuras, lo habitual es 2.4."
+
+msgctxt "#66908"
+msgid "The curve that a gamma of your own begins from."
+msgstr "La curva de la que parte una gamma tuya."
+
+msgctxt "#66909"
+msgid "The tint of white: a lower number is warmer. Films are made for 6500 K."
+msgstr "El tono del blanco: un número más bajo es más cálido. Las películas se hacen para 6500 K."
+
+msgctxt "#66910"
+msgid "The colours that the projector expects in the signal. With one that is not that of the film, they look dull or too strong."
+msgstr "Los colores que el proyector espera en la señal. Con uno que no es el de la película, se ven apagados o demasiado fuertes."
+
+msgctxt "#66911"
+msgid "How bright HDR looks as a whole."
+msgstr "Lo luminoso que se ve el HDR en conjunto."
+
+msgctxt "#66912"
+msgid "Whether it fits HDR to its light once for the whole film, scene by scene or frame by frame."
+msgstr "Si ajusta el HDR a su luz una vez para toda la película, escena a escena o cuadro a cuadro."
+
+msgctxt "#66913"
+msgid "What kind of video the projector takes the signal for. On Automatic, the signal says it."
+msgstr "Por qué tipo de video toma el proyector la señal. En automático, lo dice la señal."
+
+msgctxt "#66914"
+msgid "It sets the brightness of HDR by itself, from what the film says of its own light."
+msgstr "Ajusta solo el brillo del HDR, con lo que la película dice de su propia luz."
+
+msgctxt "#66915"
+msgid "It fits HDR to your screen, whose size and gain are written in the projector's own menu."
+msgstr "Ajusta el HDR a tu pantalla, cuyo tamaño y ganancia se escriben en el menú del propio proyector."
+
+msgctxt "#66916"
+msgid "How bright HDR looks with the Theater Optimizer."
+msgstr "Lo luminoso que se ve el HDR con el Theater Optimizer."
+
+msgctxt "#66917"
+msgid "It shows more pixels than its panels have, by moving each one very fast."
+msgstr "Muestra más píxeles de los que tienen sus paneles, moviendo cada uno muy rápido."
+
+msgctxt "#66918"
+msgid "How it treats fine detail and edges."
+msgstr "Cómo trata el detalle fino y los bordes."
+
+msgctxt "#66919"
+msgid "It makes up frames between those of the film, for a smoother movement. Off, the film stays as it was shot."
+msgstr "Inventa cuadros entre los de la película, para un movimiento más suave. Desactivado, la película se queda como se filmó."
+
+msgctxt "#66920"
+msgid "Less delay between what you press and what you see, for games. A film does not need it."
+msgstr "Menos retraso entre lo que presionas y lo que ves, para juegos. Una película no lo necesita."
+
+msgctxt "#66921"
+msgid "The range from black to white that the projector expects. Automatic suits nearly every signal."
+msgstr "El rango del negro al blanco que el proyector espera. Automático vale para casi cualquier señal."
+
+msgctxt "#66922"
+msgid "It hides the edges of the picture."
+msgstr "Tapa los bordes de la imagen."
+
+msgctxt "#66923"
+msgid "It stretches the picture for an anamorphic lens in front of the projector. Without one, leave it off."
+msgstr "Estira la imagen para una lente anamórfica puesta delante del proyector. Sin ella, déjalo desactivado."
+
+msgctxt "#66924"
+msgid "The lock of the lens that the projector itself has."
+msgstr "El bloqueo de la lente que tiene el propio proyector."
+
+msgctxt "#66925"
+msgid "It shows the projector's own pattern to focus by, instead of the film."
+msgstr "Muestra el patrón del propio proyector para enfocar, en lugar de la película."
+
+msgctxt "#66926"
+msgid "The places of the lens that you saved in the projector. It takes some seconds to get to one."
+msgstr "Las posiciones de la lente que guardaste en el proyector. Tarda unos segundos en llegar a una."
+
+msgctxt "#66927"
+msgid "What reaches the projector, as it says it: a way to know whether something in between changes what Hades sends."
+msgstr "Lo que le llega al proyector, según él mismo: así se sabe si algo por el camino cambia lo que manda Hades."
+
+msgctxt "#66928"
+msgid "How long its lamp or laser has been lit, as the projector counts it."
+msgstr "El tiempo que lleva encendida su lámpara o su láser, según la cuenta del proyector."
+
+msgctxt "#66929"
+msgid "Once off, it cools down for a while before it can be turned on again."
+msgstr "Al apagarse, se enfría durante un rato antes de poder encenderse otra vez."
+
+msgctxt "#66930"
+msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
+msgstr "Lo que poca gente cambia: está desde el principio si tus ajustes están en el nivel Avanzado o Experto."

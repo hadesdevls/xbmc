@@ -16,7 +16,9 @@
 #include "dialogs/GUIDialogYesNo.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
+#include "messaging/ApplicationMessenger.h"
 #include "messaging/helpers/DialogOKHelper.h"
+#include "network/ProjectorControl.h"
 #include "profiles/ProfileManager.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
@@ -76,6 +78,8 @@
 #define SETTING_VIDEO_CALIBRATION         "video.calibration"
 // Hades: saves the frame of the video alone (CScreenShot::TakeVideoFrame())
 #define SETTING_VIDEO_HADES_SAVE_FRAME    "video.hadessaveframe"
+// Hades: opens the projector's own controls (CGUIDialogHadesProjector), where there is one
+#define SETTING_VIDEO_HADES_PROJECTOR     "video.hadesprojector"
 #define SETTING_VIDEO_STREAM              "video.stream"
 
 #ifdef HAVE_DVBRIDGE
@@ -265,6 +269,12 @@ void CGUIDialogVideoSettings::OnSettingAction(const std::shared_ptr<const CSetti
   const std::string &settingId = setting->GetId();
   if (settingId == SETTING_VIDEO_HADES_SAVE_FRAME)
     CScreenShot::TakeVideoFrame();
+  else if (settingId == SETTING_VIDEO_HADES_PROJECTOR)
+  {
+    // (in its place, over the same video, once this one is closed)
+    Close();
+    CServiceBroker::GetAppMessenger()->PostMsg(TMSG_GUI_ACTIVATE_WINDOW, WINDOW_DIALOG_HADES_PROJECTOR, 0);
+  }
 #ifdef HAVE_DVBRIDGE
   else if (settingId == SETTING_VIDEO_HADES_COMPARE_PROFILES)
   {
@@ -465,6 +475,8 @@ void CGUIDialogVideoSettings::InitializeSettings()
   AddDVOutput(groupVideoStream);
   AddPictureProfile(groupVideoStream);
 #endif
+  if (PROJECTOR::ChosenBrand() != PROJECTOR::Brand::NONE)
+    AddButton(groupVideoStream, SETTING_VIDEO_HADES_PROJECTOR, 66405, SettingLevel::Basic);
 
   if (appPlayer->Supports(RENDERFEATURE_STRETCH) || appPlayer->Supports(RENDERFEATURE_PIXEL_RATIO))
   {
