@@ -20,6 +20,7 @@
 #include "threads/SingleLock.h"
 #include "utils/CPUInfo.h"
 #include "utils/StringUtils.h"
+#include "utils/HDR10PlusVsif.h"
 #include "utils/SystemInfo.h"
 #include "utils/log.h"
 
@@ -651,12 +652,17 @@ void CDVDVideoCodecDRMPRIME::SetPictureParams(VideoPicture* pVideoPicture)
   pVideoPicture->hdrType = m_hints.hdrType;
   pVideoPicture->hdrTypeAlt = StreamHdrType::HDR_TYPE_NONE;
 
+  pVideoPicture->hdr10PlusVsif.reset();
   if (pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_HDR10 ||
       pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION)
   {
     AVFrameSideData* sd = av_frame_get_side_data(m_pFrame, AV_FRAME_DATA_DYNAMIC_HDR_PLUS);
     if (sd)
     {
+      // Hades: the HDR10+ InfoFrame of this picture, from its own metadata
+      if (sd->size >= sizeof(AVDynamicHDRPlus))
+        pVideoPicture->hdr10PlusVsif = KODI::UTILS::HDR10PLUS::MakeVsif(
+            *reinterpret_cast<const AVDynamicHDRPlus*>(sd->data));
       if (pVideoPicture->hdrType == StreamHdrType::HDR_TYPE_HDR10)
         pVideoPicture->hdrType = StreamHdrType::HDR_TYPE_HDR10PLUS;
       else
