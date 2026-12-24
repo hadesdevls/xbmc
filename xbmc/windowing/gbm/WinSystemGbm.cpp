@@ -42,6 +42,7 @@
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "drm/DVBridgeRefused.h"
 #include "drm/DVConverter.h"
+#include "drm/DVTrial.h"
 #include "drm/OutputHandover.h"
 #include "settings/HadesProfilesKodi.h"
 #endif
@@ -2428,8 +2429,8 @@ namespace
 {
 //! Hades: the tests of a converter that are kept (DV_CONVERTER::ReadKept()), with the profile
 constexpr const char* DV_CONVERTER_TESTS = "special://profile/hades-dv-converters.txt";
-//! ... and the test pattern that goes through the converter (the package hades-patterns)
-constexpr const char* DV_CONVERTER_PATTERN = "/usr/share/hades/patterns/hades-converter-dv81.mkv";
+//! ... and the test pattern of the trials of native output (the package hades-patterns)
+constexpr const char* DV_TRIAL_PATTERN = "/usr/share/hades/patterns/hades-converter-dv81.mkv";
 
 std::vector<DV_CONVERTER::Kept> ReadDVConverterTests()
 {
@@ -2467,6 +2468,13 @@ std::string DVConverterDisplayKey(const std::vector<uint8_t>& edid)
                                                       edid.data(), edid.size());
   StringUtils::ToLower(sha);
   return sha.substr(0, 16);
+}
+
+//! The converter of a link in a trial, for DV_CONVERTER::TestLink: none is one too, and the same link
+//! only while there is none
+std::string DVTrialConverterKey(const DV_CONVERTER::Identity& id)
+{
+  return id.valid ? id.key : "none";
 }
 
 //! A text of the test (its translation in Estuary is 3000 below)
@@ -2577,90 +2585,77 @@ std::pair<std::string, std::string> CWinSystemGbm::DVConverterSeen() const
   return {m_dvConverterText, m_dvConverterUseText};
 }
 
-void CWinSystemGbm::NoteDVConverterTrial(bool native, const std::string& reason)
+void CWinSystemGbm::NoteDVTrial(bool native, const std::string& reason)
 {
   std::unique_lock lock(m_dvConverterLock);
-  if (m_dvConverterTrialNative && !native)
+  if (m_dvTrialNative && !native)
     ++m_dvConverterChanges;
-  m_dvConverterTrialNative = native;
+  m_dvTrialNative = native;
   if (!native && !reason.empty())
-    m_dvConverterTrialReason = reason;
+    m_dvTrialReason = reason;
 }
 
-// Hades: the test of Dolby Vision through the converter behind the output
-// (videoscreen.hadesdvconvertertest, on the thread of the GUI). The Dolby Vision test pattern plays
-// with the policy taking any converter that the kernel takes (as On); once native output went out,
-// a question that goes away by itself after 15 seconds asks whether the pattern shows, and only a
-// Yes counts. The answer is kept by the identity of the converter and the EDID of the display
-// (DV_CONVERTER::Remember()), and Automatic follows it. A test that never got native output keeps
-// nothing and says why. While it waits, a progress dialog draws the frames: the video starts under
-// it, and a screen that stays black goes back by itself.
-void CWinSystemGbm::TestDVConverter()
+CWinSystemGbm::DVTrialOutput CWinSystemGbm::DVTrialOutputNow()
+{
+  DVTrialOutput now;
+  now.drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  now.link.hotplugs = DVMenusHotplugs();
+  CDRMConnector* connector = now.drm ? now.drm->GetConnector() : nullptr;
+  if (!connector)
+    return now;
+  // (as the kernel has it now)
+  CDetectedProperty::DisplayLooked();
+  RefreshDVConverter(*connector, false);
+  now.link.connector = connector->GetId();
+  std::unique_lock lock(m_dvConverterLock);
+  now.verdict = m_dvConverterVerdict;
+  now.converter = m_dvConverterId;
+  now.link.converter = DVTrialConverterKey(now.converter);
+  now.link.display = m_dvConverterDisplay;
+  now.link.changes = m_dvConverterChanges;
+  return now;
+}
+
+// Hades: a trial of a way of sending native Dolby Vision (DVTrial.h), on the thread of the GUI. The
+// Dolby Vision test pattern plays with that way allowed; once native output went out, a question
+// that goes away by itself after 15 seconds asks whether the pattern shows, and only a Yes counts.
+// While it waits, a progress dialog draws the frames: the video starts under it, and a screen that
+// stays black goes back by itself. What it allows is allowed in memory only, until it ends.
+DV_TRIAL::End CWinSystemGbm::RunDVTrial(DV_TRIAL::Way way,
+                                        const DVTrialOutput& output,
+                                        const DVTrialTexts& texts,
+                                        std::string& reason)
 {
   using namespace std::chrono_literals;
-  if (m_dvConverterTrial)
-    return;
-  const std::string heading = DVConverterString(60700);
-  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
-  CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
-  std::optional<uint64_t> verdict;
-  DV_CONVERTER::Identity id;
-  uint64_t generation = 0;
-  const unsigned int events = DVMenusHotplugs();
-  std::string display;
-  if (connector)
-  {
-    // (as the kernel has it now)
-    CDetectedProperty::DisplayLooked();
-    RefreshDVConverter(*connector, false);
-    std::unique_lock lock(m_dvConverterLock);
-    verdict = m_dvConverterVerdict;
-    id = m_dvConverterId;
-    display = m_dvConverterDisplay;
-    generation = m_dvConverterChanges;
-  }
-  const auto info = DVDisplayInfo();
+  using DV_TRIAL::End;
+  reason.clear();
+  const unsigned int events = output.link.hotplugs;
   const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
-  const std::string refused =
-      DV_CONVERTER::TestRefused(verdict, id, !display.empty(),
-                                info && info->SupportsStandardDolbyVision(),
-                                player && player->IsPlaying());
-  if (!refused.empty())
-  {
-    CLog::Log(LOGINFO, "DVBridge: the test of a converter does not start: {}", refused);
-    const uint32_t text = refused == "noconverter" ? 60708
-                          : refused == "nodisplay" ? 60709
-                          : refused == "nodv"      ? 60710
-                                                   : 60711;
-    KODI::MESSAGING::HELPERS::ShowOKDialogText(CVariant{heading},
-                                               CVariant{DVConverterString(text)});
-    return;
-  }
-  const DV_CONVERTER::TestLink link{connector->GetId(), events, generation, id.key, display};
   auto sameLink = [&]()
   {
     // The connector may have gone away during either dialog. Never dereference the old one.
-    auto* current = m_DRM == drm ? drm->GetConnector() : nullptr;
+    auto* current = m_DRM == output.drm && output.drm ? output.drm->GetConnector() : nullptr;
     if (!current || !current->IsConnected() || DisplayDisconnected() ||
-        current->ReadPropertyValue(DV_CONVERTER::PROPERTY) != verdict)
+        current->ReadPropertyValue(DV_CONVERTER::PROPERTY) != output.verdict)
       return false;
     const auto now = COutputHandover::ConverterIdentity(*current);
     const auto edid = DVConverterDisplayKey(current->GetEDID());
     std::unique_lock lock(m_dvConverterLock);
-    return now.valid && link.Matches(current->GetId(), DVMenusHotplugs(), m_dvConverterChanges,
-                                     now.key, edid);
+    return output.link.Matches(current->GetId(), DVMenusHotplugs(), m_dvConverterChanges,
+                               DVTrialConverterKey(now), edid);
   };
   auto chart = [&]()
   {
     const auto item = g_application.CurrentFileItemPtr();
-    return item && item->GetPath() == DV_CONVERTER_PATTERN;
+    return item && item->GetPath() == DV_TRIAL_PATTERN;
   };
   auto interrupted = [&]()
   {
-    CLog::Log(LOGINFO, "DVBridge: converter test interrupted: the output, video or question "
+    CLog::Log(LOGINFO, "DVBridge: trial interrupted: the output, video or question "
                        "changed, or no valid answer was received. Previous result unchanged");
-    CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Warning, heading,
+    CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Warning, texts.heading,
                                           DVConverterString(60713));
+    return End::INTERRUPTED;
   };
   const auto getDialog = []() -> CGUIDialogYesNo*
   {
@@ -2668,7 +2663,6 @@ void CWinSystemGbm::TestDVConverter()
     return current ? current->GetWindowManager().GetWindow<CGUIDialogYesNo>(WINDOW_DIALOG_YES_NO)
                    : nullptr;
   };
-  const std::string described = DV_CONVERTER::Describe(id);
   {
     auto* dialog = getDialog();
     if (!dialog || dialog->IsDialogRunning())
@@ -2676,55 +2670,54 @@ void CWinSystemGbm::TestDVConverter()
     dialog->Reset();
     std::string lastHeading, lastText;
     const auto count = dialog->GetClosed(lastHeading, lastText);
-    const std::string prompt = StringUtils::Format(DVConverterString(60702), described);
     bool closed = false;
-    if (!CGUIDialogYesNo::ShowAndGetInput(CVariant{heading}, CVariant{prompt}, closed,
+    if (!CGUIDialogYesNo::ShowAndGetInput(CVariant{texts.heading}, CVariant{texts.explain}, closed,
                                           CVariant{222}, CVariant{DVConverterString(60703)}, 0))
-      return;
+      return End::LEFT;
     if (closed || g_application.IsStopping())
-      return;
+      return End::LEFT;
     if (getDialog() != dialog || dialog->IsDialogRunning() ||
-        dialog->GetClosed(lastHeading, lastText) != count + 1 || lastHeading != heading ||
-        lastText != prompt || !sameLink() || !player || player->IsPlaying())
+        dialog->GetClosed(lastHeading, lastText) != count + 1 || lastHeading != texts.heading ||
+        lastText != texts.explain || !sameLink() || !player || player->IsPlaying())
       return interrupted();
   }
   auto* gui = CServiceBroker::GetGUI();
   auto* progress =
       gui ? gui->GetWindowManager().GetWindow<CGUIDialogProgress>(WINDOW_DIALOG_PROGRESS) : nullptr;
-  if (!progress || !XFILE::CFile::Exists(DV_CONVERTER_PATTERN))
+  if (!progress || !XFILE::CFile::Exists(DV_TRIAL_PATTERN))
   {
-    CLog::Log(LOGERROR, "DVBridge: the test of a converter: {}",
-              progress ? std::string(DV_CONVERTER_PATTERN) + " is not there"
+    CLog::Log(LOGERROR, "DVBridge: the trial of Dolby Vision {}: {}", texts.what,
+              progress ? std::string(DV_TRIAL_PATTERN) + " is not there"
                        : std::string("no progress dialog"));
-    CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Error, heading,
+    CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Error, texts.heading,
                                           CGUIUtils::GetHadesString(63809, 55809));
-    return;
+    return End::NO_PATTERN;
   }
 
   CLog::Log(LOGINFO,
-            "DVBridge: the test of Dolby Vision through the converter {} with this display "
-            "starts: its test pattern goes through it as with On",
-            described);
+            "DVBridge: the trial of Dolby Vision {} with this display starts: its test pattern "
+            "goes out that way, and nothing is kept unless the person says Yes",
+            texts.what);
   {
     std::unique_lock lock(m_dvConverterLock);
-    m_dvConverterTrialReason.clear();
+    m_dvTrialReason.clear();
   }
-  m_dvConverterTrialNative = false;
-  m_dvConverterTrial = true;
-  COutputHandover::SetConverterTrial(true);
-  CFileItem item(DV_CONVERTER_PATTERN, false);
-  item.SetLabel(heading);
+  m_dvTrialNative = false;
+  m_dvTrial = way;
+  COutputHandover::SetConverterTrial(way == DV_TRIAL::Way::CONVERTER);
+  CFileItem item(DV_TRIAL_PATTERN, false);
+  item.SetLabel(texts.heading);
   CServiceBroker::GetAppMessenger()->PostMsg(TMSG_MEDIA_PLAY, 0, 0,
                                              static_cast<void*>(new CFileItem(item)));
 
   // until native output went out, 20 seconds at most (the frames are drawn meanwhile)
-  progress->SetHeading(CVariant{heading});
-  progress->SetText(CVariant{DVConverterString(60704)});
+  progress->SetHeading(CVariant{texts.heading});
+  progress->SetText(CVariant{texts.waiting});
   progress->ShowProgressBar(false);
   progress->Open();
   bool canceled = false;
   const auto start = std::chrono::steady_clock::now();
-  while (!m_dvConverterTrialNative && !g_application.IsStopping() &&
+  while (!m_dvTrialNative && !g_application.IsStopping() &&
          std::chrono::steady_clock::now() - start < 20s)
   {
     // Let the player receive the queued chart before leaving on a hotplug.
@@ -2740,7 +2733,7 @@ void CWinSystemGbm::TestDVConverter()
   }
   progress->Close();
 
-  const bool native = m_dvConverterTrialNative;
+  const bool native = m_dvTrialNative;
   bool yes = false;
   bool dismissed = false;
   bool answered = false;
@@ -2752,15 +2745,14 @@ void CWinSystemGbm::TestDVConverter()
       dialog->Reset();
       std::string lastHeading, lastText;
       const auto count = dialog->GetClosed(lastHeading, lastText);
-      const std::string question = DVConverterString(60705);
       const auto asked = std::chrono::steady_clock::now();
-      yes = CGUIDialogYesNo::ShowAndGetInput(CVariant{heading}, CVariant{question},
+      yes = CGUIDialogYesNo::ShowAndGetInput(CVariant{texts.heading}, CVariant{texts.question},
                                               dismissed, CVariant{106}, CVariant{107}, 15000);
       const auto elapsed = std::chrono::steady_clock::now() - asked;
       if (!g_application.IsStopping() && getDialog() == dialog && !dialog->IsDialogRunning())
       {
         const bool ours = dialog->GetClosed(lastHeading, lastText) == count + 1 &&
-                          lastHeading == heading && lastText == question;
+                          lastHeading == texts.heading && lastText == texts.question;
         answered = !dismissed && DV_CONVERTER::TestAnswer(
             ours, std::chrono::duration_cast<std::chrono::milliseconds>(elapsed).count(), yes,
             dialog->IsDeclined(), dialog->IsAutoClosed());
@@ -2769,34 +2761,83 @@ void CWinSystemGbm::TestDVConverter()
   }
   // Check before stopping: the stop itself ends native output. Do not stop a replacement video.
   const bool valid = answered && chart() && player->IsPlayingVideo() && sameLink() &&
-                     m_dvConverterTrialNative;
+                     m_dvTrialNative;
   if (chart() && !g_application.IsStopping())
     CServiceBroker::GetAppMessenger()->SendMsg(TMSG_MEDIA_STOP);
   COutputHandover::SetConverterTrial(false);
-  m_dvConverterTrial = false;
-  std::string reason;
+  m_dvTrial = DV_TRIAL::Way::NONE;
   {
     std::unique_lock lock(m_dvConverterLock);
-    reason = m_dvConverterTrialReason;
+    reason = m_dvTrialReason;
   }
   if (g_application.IsStopping() || canceled || dismissed)
-    return;
+    return End::LEFT;
   if ((native && !valid) || DVMenusHotplugs() != events || (player->IsPlaying() && !chart()))
     return interrupted();
   if (!native)
   {
     CLog::Log(LOGINFO,
-              "DVBridge: the test of the converter {} ended without native output ({}): nothing "
+              "DVBridge: the trial of Dolby Vision {} ended without native output ({}): nothing "
               "is kept",
-              described,
+              texts.what,
               reason.empty() ? std::string("no reason was given")
                              : "the reason of the player information: " + reason);
+    return End::NO_NATIVE;
+  }
+  const bool works = DV_CONVERTER::TestConfirmed(native, yes, dismissed);
+  CLog::Log(LOGINFO, "DVBridge: the trial of Dolby Vision {} with this display: {}", texts.what,
+            works ? "Yes" : "No, or no answer in 15 seconds");
+  return works ? End::YES : End::NO;
+}
+
+// Hades: the test of Dolby Vision through the converter behind the output
+// (videoscreen.hadesdvconvertertest, on the thread of the GUI): its trial (RunDVTrial()), with the
+// policy taking any converter that the kernel takes (as On). The answer is kept by the identity of
+// the converter and the EDID of the display (DV_CONVERTER::Remember()), and Automatic follows it. A
+// test that never got native output keeps nothing and says why.
+void CWinSystemGbm::TestDVConverter()
+{
+  if (m_dvTrial != DV_TRIAL::Way::NONE)
+    return;
+  const std::string heading = DVConverterString(60700);
+  const DVTrialOutput output = DVTrialOutputNow();
+  const std::string display = output.link.display;
+  const DV_CONVERTER::Identity& id = output.converter;
+  const auto info = DVDisplayInfo();
+  const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+  const std::string refused =
+      DV_CONVERTER::TestRefused(output.verdict, id, !display.empty(),
+                                info && info->SupportsStandardDolbyVision(),
+                                player && player->IsPlaying());
+  if (!refused.empty())
+  {
+    CLog::Log(LOGINFO, "DVBridge: the test of a converter does not start: {}", refused);
+    const uint32_t text = refused == "noconverter" ? 60708
+                          : refused == "nodisplay" ? 60709
+                          : refused == "nodv"      ? 60710
+                                                   : 60711;
+    KODI::MESSAGING::HELPERS::ShowOKDialogText(CVariant{heading},
+                                               CVariant{DVConverterString(text)});
+    return;
+  }
+  const std::string described = DV_CONVERTER::Describe(id);
+  std::string reason;
+  const DV_TRIAL::End end = RunDVTrial(
+      DV_TRIAL::Way::CONVERTER, output,
+      {"through the converter " + described, heading,
+       StringUtils::Format(DVConverterString(60702), described), DVConverterString(60704),
+       DVConverterString(60705)},
+      reason);
+  if (end == DV_TRIAL::End::NO_NATIVE)
+  {
     KODI::MESSAGING::HELPERS::ShowOKDialogText(
         CVariant{heading},
         CVariant{StringUtils::Format(DVConverterString(60712), reason.empty() ? "-" : reason)});
     return;
   }
-  const bool works = DV_CONVERTER::TestConfirmed(native, yes, dismissed);
+  if (!DV_TRIAL::Answered(end))
+    return;
+  const bool works = end == DV_TRIAL::End::YES;
   bool written = false;
   {
     std::unique_lock lock(m_dvConverterLock);
@@ -2812,10 +2853,9 @@ void CWinSystemGbm::TestDVConverter()
     UpdateDVConverterTested();
   }
   CLog::Log(written ? LOGINFO : LOGWARNING,
-            "DVBridge: the test of the converter {} with this display: {} ({}); {}", described,
+            "DVBridge: the test of the converter {} with this display: {}; {}", described,
             works ? "confirmed, Automatic offers Dolby Vision through it to this display"
                   : "not confirmed, Automatic does not offer it",
-            yes ? "Yes" : "No, or no answer in 15 seconds",
             written ? std::string("kept in ") + DV_CONVERTER_TESTS
                     : std::string("it could not be written to ") + DV_CONVERTER_TESTS +
                           ", and holds until Kodi ends");
@@ -2861,7 +2901,7 @@ std::pair<std::string, std::string> CWinSystemGbm::DVConverterSeen() const
   return {};
 }
 
-void CWinSystemGbm::NoteDVConverterTrial(bool, const std::string&)
+void CWinSystemGbm::NoteDVTrial(bool, const std::string&)
 {
 }
 

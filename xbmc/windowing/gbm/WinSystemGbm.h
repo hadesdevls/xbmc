@@ -32,6 +32,7 @@
 #include "drm/DRMObject.h"
 #include "drm/DRMUtils.h"
 #include "drm/DVConverter.h"
+#include "drm/DVTrial.h"
 #include "drm/DRMWake.h"
 #include "drm/LinkStatus.h"
 #include "messaging/ApplicationMessenger.h"
@@ -1203,9 +1204,34 @@ protected:
   //! Hades: who the converter is, and what Automatic does with it, for skins (hades.tv.converter,
   //! hades.tv.converterdv); empty where no converter is behind the output
   std::pair<std::string, std::string> DVConverterSeen() const;
-  //! Hades: the test of a converter notes whether native output went out, and why not (from the
-  //! publication of the Dolby Vision page, on the thread that presents)
-  void NoteDVConverterTrial(bool native, const std::string& reason);
+  //! Hades: a trial of a way of sending native output (DVTrial.h): the output it is made on, as the
+  //! kernel has it when it starts
+  struct DVTrialOutput
+  {
+    std::shared_ptr<CDRMAtomic> drm;
+    std::optional<uint64_t> verdict; //!< DVBRIDGE_DV_CONVERTER
+    DV_CONVERTER::Identity converter;
+    DV_CONVERTER::TestLink link{};
+  };
+  DVTrialOutput DVTrialOutputNow();
+  //! ... what it says
+  struct DVTrialTexts
+  {
+    std::string what; //!< the way, for the log ("at 1920x1080")
+    std::string heading;
+    std::string explain; //!< what will happen, before it starts
+    std::string waiting; //!< while native output is set up
+    std::string question; //!< does the pattern show? (15 seconds)
+  };
+  //! ... and the trial itself, on the thread of the GUI; reason: why native output did not go out,
+  //! the code of the player information
+  DV_TRIAL::End RunDVTrial(DV_TRIAL::Way way,
+                           const DVTrialOutput& output,
+                           const DVTrialTexts& texts,
+                           std::string& reason);
+  //! Hades: a trial notes whether native output went out, and why not (from the publication of the
+  //! Dolby Vision page, on the thread that presents)
+  void NoteDVTrial(bool native, const std::string& reason);
   mutable std::mutex m_dvConverterLock;
   std::optional<uint64_t> m_dvConverterVerdict; //!< DVBRIDGE_DV_CONVERTER as last read
   DV_CONVERTER::Identity m_dvConverterId; //!< DVBRIDGE_DV_CONVERTER_ID as last read
@@ -1217,9 +1243,9 @@ protected:
   std::string m_dvConverterUseText; //!< hades.tv.converterdv
   std::string m_dvConverterSaid; //!< the state that the log said last
   uint64_t m_dvConverterChanges{0}; //!< output, converter, display or loss of native video, under the lock
-  std::atomic<bool> m_dvConverterTrial{false}; //!< the test runs
-  std::atomic<bool> m_dvConverterTrialNative{false}; //!< ... and native output went out
-  std::string m_dvConverterTrialReason; //!< ... or why not, last (under m_dvConverterLock)
+  std::atomic<DV_TRIAL::Way> m_dvTrial{DV_TRIAL::Way::NONE}; //!< the trial that runs
+  std::atomic<bool> m_dvTrialNative{false}; //!< ... and native output went out
+  std::string m_dvTrialReason; //!< ... or why not, last (under m_dvConverterLock)
   //! Hades: the settings of the kernel options of the boot menus (BootOptions.h)
   CBootOptions m_bootOptions;
   //! Hades: videoscreen.hadesdvconverter (DV_CONVERTER::Use), read as m_dvTurnedOff is: -1 not read

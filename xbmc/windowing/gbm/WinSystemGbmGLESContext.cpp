@@ -987,10 +987,10 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         DVAheadEnd(presented, flip);
         if (presented && !m_dvSignalling)
         {
-          // Only an accepted video frame starts the converter question. A menu is insufficient.
-          if (m_dvConverterTrial && m_dvPrepared.valid && !m_outputHandover.HeldHdr10Tunnel() &&
-              !m_dvMenus)
-            NoteDVConverterTrial(true, {});
+          // Only an accepted video frame starts the question of a trial. A menu is insufficient.
+          if (m_dvTrial.load() != DV_TRIAL::Way::NONE && m_dvPrepared.valid &&
+              !m_outputHandover.HeldHdr10Tunnel() && !m_dvMenus)
+            NoteDVTrial(true, {});
           m_dvSignalling = true;
           if (m_outputHandover.HeldHdr10Tunnel())
             CLog::Log(
@@ -9562,8 +9562,8 @@ void CWinSystemGbmGLESContext::DVNativeOutputEnds(bool restored)
   if (m_dvSignalling)
   {
     LogDVStats("until the end");
-    if (m_dvConverterTrial)
-      NoteDVConverterTrial(false, {});
+    if (m_dvTrial.load() != DV_TRIAL::Way::NONE)
+      NoteDVTrial(false, {});
     m_dvSignalling = false;
     if (restored)
       CLog::Log(LOGINFO, "DVBridge: native Dolby Vision output ended, normal output restored");
@@ -14217,9 +14217,10 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   // the reason, but where Dolby Vision is turned off in the settings (StreamIs3D())
   if (!native && reason != "settings" && DVBRIDGE::StreamIs3D() && g_dvStreamProfile != 0)
     reason = "stereo";
-  // Hades: the test of a converter (TestDVConverter()) waits for native output, and says why not
-  if (m_dvConverterTrial.load(std::memory_order_acquire) && !native && !reason.empty())
-    NoteDVConverterTrial(false, reason);
+  // Hades: a trial (RunDVTrial()) waits for native output, and says why not
+  if (m_dvTrial.load(std::memory_order_acquire) != DV_TRIAL::Way::NONE && !native &&
+      !reason.empty())
+    NoteDVTrial(false, reason);
   // Hades: Dolby Vision for the menus (CDVMenus): this video took the output from them (dv), it is an SDR video
   // that goes out with them (sdrdv: videoscreen.hadesdvsdrvideo; sdrhdr: expanded to HDR,
   // videoscreen.hadesdvsdrexpand), they were in Dolby Vision before it and it goes out in its own format (own), or

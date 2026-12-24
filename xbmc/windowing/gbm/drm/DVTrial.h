@@ -1,0 +1,137 @@
+/*
+ *  Copyright (C) 2026 Hades
+ *  This file is part of LibreELEC Hades. It is not in Kodi as Team Kodi publishes it.
+ *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
+ */
+
+#pragma once
+
+#include <algorithm>
+#include <cstddef>
+#include <string>
+#include <string_view>
+#include <vector>
+
+/*
+ * Hades (since 3.0): the trial of a way of sending native Dolby Vision that nobody can promise for
+ * the display in use (CWinSystemGbm::RunDVTrial()). The person starts it, the Dolby Vision test
+ * pattern goes out that way for a few seconds, and a question that goes away by itself asks whether
+ * it shows. What the trial allows is allowed in memory only, while it runs: a power cut, a Kodi that
+ * ends, a display that goes or nobody at the remote control leave everything as it was. Only a Yes
+ * is kept, for that display.
+ *
+ * Pure, so that a host test can ask it; the converter behind the output keeps its own answers, with
+ * who the converter is (DVConverter.h).
+ */
+namespace KODI::WINDOWING::GBM::DV_TRIAL
+{
+
+//! What is tried
+enum class Way
+{
+  NONE = 0,
+  CONVERTER, //!< through the DisplayPort to HDMI converter behind the output (DVConverter.h)
+  RASTER_1080, //!< at 1920x1080 (DVBRIDGE::Rasters, videoscreen.hadesdv1080)
+};
+
+//! How it ended
+enum class End
+{
+  LEFT, //!< the person left it, or Kodi ends: nothing is said
+  INTERRUPTED, //!< the output, the video or the question changed (said): nothing is known
+  NO_PATTERN, //!< the test pattern could not be played (said)
+  NO_NATIVE, //!< native output did not go out
+  NO, //!< it did, and the person said No, or nothing
+  YES, //!< it did, and the person said Yes
+};
+
+//! ... and the person was asked, so there is an answer
+constexpr bool Answered(End end)
+{
+  return end == End::NO || end == End::YES;
+}
+
+//! The name of a way in the file of the answers; empty for one that keeps none there
+constexpr std::string_view NameOf(Way way)
+{
+  return way == Way::RASTER_1080 ? "1080p" : std::string_view();
+}
+
+//! The answers kept, the latest last: "<way> <display>" of every Yes that stands
+using Kept = std::vector<std::string>;
+constexpr size_t KEPT_LIMIT = 64;
+
+//! ... the one of a way with a display (16 hexadecimal digits of the SHA-256 of its EDID); empty
+//! where nothing can be kept: no display known, or no way
+inline std::string EntryOf(Way way, std::string_view display)
+{
+  const std::string_view name = NameOf(way);
+  const bool known = display.size() == 16 &&
+                     std::all_of(display.begin(), display.end(), [](char c)
+                                 { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); });
+  return name.empty() || !known ? std::string()
+                                : std::string(name) + " " + std::string(display);
+}
+
+inline bool IsKept(const Kept& kept, Way way, std::string_view display)
+{
+  const std::string entry = EntryOf(way, display);
+  return !entry.empty() && std::find(kept.begin(), kept.end(), entry) != kept.end();
+}
+
+//! \p kept after the answer for a way with a display: a Yes is the latest, anything else takes it out
+inline Kept Answer(Kept kept, Way way, std::string_view display, bool yes)
+{
+  const std::string entry = EntryOf(way, display);
+  if (entry.empty())
+    return kept;
+  std::erase(kept, entry);
+  if (yes)
+    kept.push_back(entry);
+  if (kept.size() > KEPT_LIMIT)
+    kept.erase(kept.begin(), kept.end() - static_cast<std::ptrdiff_t>(KEPT_LIMIT));
+  return kept;
+}
+
+//! \p kept without any answer of a way (its setting was turned off)
+inline Kept Forget(Kept kept, Way way)
+{
+  const std::string start = std::string(NameOf(way)) + " ";
+  if (start.size() > 1)
+    std::erase_if(kept, [&start](const std::string& entry) { return entry.starts_with(start); });
+  return kept;
+}
+
+//! The file: an entry a line. A line of another form is left out (edited by hand, or cut short).
+inline Kept ReadKept(std::string_view text)
+{
+  Kept kept;
+  while (!text.empty())
+  {
+    const size_t end = text.find('\n');
+    const std::string_view line = text.substr(0, end);
+    // (a last line without its end is one that was cut short)
+    if (end == std::string_view::npos)
+      break;
+    text = text.substr(end + 1);
+    for (const Way way : {Way::RASTER_1080})
+    {
+      const size_t space = line.find(' ');
+      if (space != std::string_view::npos && EntryOf(way, line.substr(space + 1)) == line)
+        kept = Answer(std::move(kept), way, line.substr(space + 1), true);
+    }
+  }
+  return kept;
+}
+
+inline std::string WriteKept(const Kept& kept)
+{
+  std::string text;
+  for (const std::string& entry : kept)
+    text += entry + "\n";
+  return text;
+}
+
+} // namespace KODI::WINDOWING::GBM::DV_TRIAL
