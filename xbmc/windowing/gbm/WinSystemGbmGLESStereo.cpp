@@ -66,16 +66,9 @@ bool CWinSystemGbmGLESContext::StereoBridgeTakes(bool noPicture,
       viewWidth > DVBRIDGE::SOURCE_MAX_WIDTH || viewHeight > DVBRIDGE::SOURCE_MAX_HEIGHT ||
       !PartCopyAvailable())
     return false;
-  const S::Choice choice = Stereo3DChoice();
-  const auto component = CServiceBroker::GetSettingsComponent();
-  const auto settings = component ? component->GetSettings() : nullptr;
-  const int gamut =
-      settings && settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESSDRHDRGAMUT)
-          ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESSDRHDRGAMUT)
-          : 0;
-  return S::BridgeTakes(
-      noPicture, choice, S::Container(choice, gamut),
-      const_cast<CWinSystemGbmGLESContext*>(this)->GetGfxContext().GetStereoMode());
+  // (the choice for 3D video and the gamut of SDR decide what the picture goes out as, as in 2D, not who draws it)
+  return S::BridgeTakes(noPicture,
+                        const_cast<CWinSystemGbmGLESContext*>(this)->GetGfxContext().GetStereoMode());
 }
 
 bool CWinSystemGbmGLESContext::StereoPictureTaken(const VideoPicture& picture, bool noPicture) const
