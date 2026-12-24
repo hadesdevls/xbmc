@@ -1045,6 +1045,10 @@ struct dvbridge_lut *dvbridge_clf_parse(const void *bytes, size_t size, char *wh
         *last = lut;
         last = &lut->next;
         ++steps;
+        /* (a value of the file may be too large for the float that is drawn with: as in a table, it is refused) */
+        for (int i = 0; i < 4 * lut->value_count && !x.failed; ++i)
+            if (!isfinite(lut->values[i / 4][i % 4]))
+                fail(&x, "<%.*s> has a value out of all range", (int)node.name.length, node.name.at);
     }
     if (!x.failed && !steps)
         fail(&x, "a <ProcessList> without a step");
