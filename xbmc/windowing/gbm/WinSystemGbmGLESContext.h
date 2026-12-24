@@ -987,10 +987,12 @@ private:
   KODI::UTILS::PLAYERINFO::CChangeFlash m_infoFlash;
   std::string m_playerInfoDriver; //!< the name of the DRM driver, asked once
   std::string m_playerInfoDriverVersion; //!< its version (the NVIDIA driver's own), asked once
-  //! Hades: what the display declares (hades.tv.*), taken again only when the display information
-  //! is another one (DeclaredDisplay(): another display, or another EDID), not at each publication
-  std::shared_ptr<const KODI::UTILS::CDisplayInfo> m_playerInfoDisplay;
-  std::map<std::string, std::string> m_playerInfoDeclares;
+  //! Hades: what the display declares (hades.tv.*), published for every skin when Kodi starts,
+  //! after each hot-plug event and each new output (m_displayDeclaresGen), and when the display
+  //! information is another one (DeclaredDisplay(): another display, or another EDID); not at each
+  //! publication (PublishDisplayDeclares())
+  std::shared_ptr<const KODI::UTILS::CDisplayInfo> m_declaresPublishedDisplay;
+  unsigned int m_declaresPublishedGen{0};
   //! Hades: the use and the temperature of the GPU that draws, read by a thread of their own
   //! (GPUSENSORS::CSampler: made when the dialog is first shown; what it opens is let go when the
   //! dialog closes)
@@ -2133,6 +2135,9 @@ private:
   //! Publish what native Dolby Vision output is doing as hades.dv.* properties of the Home
   //! window (read by the player information dialog), at most twice a second unless forced.
   void PublishDVInfo(bool force);
+  //! Hades: what the display declares, for every skin (hades.tv.*), where it changed (with
+  //! PublishDVInfo())
+  void PublishDisplayDeclares();
   //! Hades: what the display is sent (hades.out.hdrtype: dolbyvision, hdr10plus, hdr10, hlg, sdr;
   //! empty where the driver does not say), from the blob of HDR_OUTPUT_METADATA that the driver
   //! holds (ReadOutputEotf()), not from what Kodi asked for
