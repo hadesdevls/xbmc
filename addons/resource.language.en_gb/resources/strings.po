@@ -27337,7 +27337,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. help of setting "videoscreen.hadesplaybackmode"; translated in Estuary (#32503)
 msgctxt "#41102"
-msgid "Shows a short notice a moment after a video starts, with the mode it plays in: for example 'Dolby Vision · FEL · 3840x2160 @ 23.976 Hz', or 'Dolby Vision → HDR10' where a Dolby Vision video is sent as HDR10. It is shown once per video. Off by default. The player information shows every detail."
+msgid "Shows a short notice a moment after a video starts, with the mode it plays in: for example 'Dolby Vision, FEL, 3840x2160 @ 23.976 Hz', or 'Dolby Vision to HDR10' where a Dolby Vision video is sent as HDR10. It is shown once per video. Off by default. The player information shows every detail."
 msgstr ""
 
 #: system/settings/settings.xml
