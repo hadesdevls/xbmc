@@ -79,7 +79,7 @@ bool CApplicationSkinHandling::LoadSkin(const std::string& skinID)
   // A legacy skin may supply its resolutions as directories. Read user settings
   // later, after UnloadSkin has saved them, even on a same-skin reload.
   skin->LoadResolutions();
-  if (!skin->HasSkinFile("Home.xml"))
+  if (!skin->PrepareHome())
   {
     CLog::Log(LOGERROR, "failed to load requested skin '{}'", skin->ID());
     return false;

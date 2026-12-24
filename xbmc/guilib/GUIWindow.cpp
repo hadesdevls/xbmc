@@ -175,6 +175,13 @@ bool CGUIWindow::Load(const std::string& strFileName, bool bContainsPath)
 
 bool CGUIWindow::LoadXML(const std::string &strPath, const std::string &strLowerPath)
 {
+  if (!m_windowXMLRootElement && GetID() == WINDOW_HOME)
+  {
+    auto skin = CServiceBroker::GetGUI()->GetSkinInfo();
+    if (skin)
+      m_windowXMLRootElement = skin->TakePreparedHome(strPath);
+  }
+
   // load window xml if we don't have it stored yet
   if (!m_windowXMLRootElement)
   {
@@ -189,7 +196,7 @@ bool CGUIWindow::LoadXML(const std::string &strPath, const std::string &strLower
     }
 
     // xml need a <window> root element
-    if (!StringUtils::EqualsNoCase(xmlDoc.RootElement()->Value(), "window"))
+    if (!xmlDoc.RootElement() || !StringUtils::EqualsNoCase(xmlDoc.RootElement()->Value(), "window"))
     {
       CLog::Log(LOGERROR, "XML file {} does not contain a <window> root element",
                 GetProperty("xmlfile").asString());

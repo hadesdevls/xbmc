@@ -15,6 +15,7 @@
 #include "addons/addoninfo/AddonType.h"
 #include "dialogs/GUIDialogKaiToast.h"
 #include "filesystem/Directory.h"
+#include "filesystem/File.h"
 #include "filesystem/SpecialProtocol.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIUtils.h"
@@ -33,6 +34,7 @@
 #include "utils/StringUtils.h"
 #include "utils/URIUtils.h"
 #include "utils/Variant.h"
+#include "utils/XBMCTinyXML.h"
 #include "utils/XMLUtils.h"
 #include "utils/log.h"
 #include "windowing/WinSystem.h"
@@ -162,6 +164,24 @@ bool CSkinSettingBool::SerializeSetting(TiXmlElement* element) const
   return true;
 }
 
+struct CSkinInfo::PreparedHome
+{
+  bool Read(const std::string& filename)
+  {
+    XFILE::CFile file;
+    if (file.LoadFile(filename, bytes) <= 0)
+      return false;
+    path = filename;
+    charset = file.GetProperty(XFILE::FileProperty::CONTENT_CHARSET);
+    return true;
+  }
+
+  std::string path;
+  std::string charset;
+  std::vector<uint8_t> bytes;
+  std::unique_ptr<TiXmlElement> root;
+};
+
 CSkinInfo::CSkinInfo(const AddonInfoPtr& addonInfo,
                      const RESOLUTION_INFO& resolution /* = RESOLUTION_INFO() */)
   : CAddon(addonInfo, AddonType::SKIN),
@@ -233,6 +253,62 @@ struct closestRes
   }
   RESOLUTION_INFO m_target;
 };
+
+bool CSkinInfo::PrepareHome()
+{
+  DiscardPreparedHome();
+  const std::string path = GetSkinPath("Home.xml");
+  if (path.empty())
+    return false;
+
+  // Follow CGUIWindow::LoadXML's name fallback order and Kodi's XML encoding
+  // detection. Resolve includes only once the candidate is the active skin.
+  std::string lower = path;
+  StringUtils::ToLower(lower);
+  for (const auto& filename : {path, lower, GetSkinPath("home.xml")})
+  {
+    auto home = std::make_unique<PreparedHome>();
+    if (!home->Read(filename))
+      continue;
+
+    CXBMCTinyXML xml(filename);
+    xml.Parse(std::string(home->bytes.begin(), home->bytes.end()), home->charset);
+    if (xml.Error())
+      continue;
+    const auto* root = xml.RootElement();
+    if (!root || !StringUtils::EqualsNoCase(root->Value(), "window"))
+      return false;
+
+    // Cache only the preferred file. A fallback might be superseded by a
+    // newly installed file before the user visits Home.
+    if (filename == path)
+    {
+      home->root.reset(static_cast<TiXmlElement*>(root->Clone()));
+      m_preparedHome = std::move(home);
+    }
+    return true;
+  }
+  return false;
+}
+
+void CSkinInfo::DiscardPreparedHome()
+{
+  m_preparedHome.reset();
+}
+
+std::unique_ptr<TiXmlElement> CSkinInfo::TakePreparedHome(const std::string& path)
+{
+  auto home = std::move(m_preparedHome);
+  if (!home || home->path != path)
+    return {};
+
+  // This may be the first visit to Home long after a skin switch. Compare
+  // the actual parser input even if the size and file timestamp still match.
+  PreparedHome current;
+  if (!current.Read(path) || current.bytes != home->bytes || current.charset != home->charset)
+    return {};
+  return std::move(home->root);
+}
 
 void CSkinInfo::LoadResolutions()
 {
@@ -476,6 +552,7 @@ void CSkinInfo::OnPostInstall(bool update, bool modal)
 
 void CSkinInfo::Unload()
 {
+  DiscardPreparedHome();
   m_skinTimerManager->Stop();
 }
 
