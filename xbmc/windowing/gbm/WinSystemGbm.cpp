@@ -32,8 +32,8 @@
 #include "OutputFormat.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "drm/DVBridgeRefused.h"
-#include "drm/DVBridgeState.h"
 #include "drm/DVConverter.h"
+#include "drm/OutputHandover.h"
 #endif
 #include "drm/DRMLegacy.h"
 #include "drm/NvidiaDualMode.h"
@@ -256,7 +256,7 @@ bool CWinSystemGbm::InitWindowSystem()
 
 #ifdef HAVE_DVBRIDGE
   if (auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM))
-    CDVBridgeState::ClearLeftover(*drm);
+    COutputHandover::RepairAfterCrash(*drm);
 #endif
   if (auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM))
     ClearForeignOutputState(*drm);
@@ -1077,7 +1077,7 @@ void CWinSystemGbm::PrepareStereoInfoFrame(const RESOLUTION_INFO& res)
     return;
 
   // What the driver had from here may be gone: native Dolby Vision output takes the place of
-  // the one that says "no 3D", and leaves the property empty (CDVBridgeState::Capture()).
+  // the one that says "no 3D", and leaves the property empty (COutputHandover::TakeOver()).
   if (m_stereoInfoFrame.IsValid() &&
       connector->GetPropertyValue("NV_HDMI_VSIF_METADATA").value_or(0) != m_stereoInfoFrame.Get())
   {
@@ -1445,7 +1445,7 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
   const char* code = ""; // short form of the reason, for the player information
   auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
   const auto* mode = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
-  auto backend = CDVBridgeState::Backend::NONE;
+  auto backend = COutputHandover::Driver::NONE;
   // (Hades: the code of the failure, where the driver said why it refused)
   std::string failedCode;
   // Hades: Dolby Vision Low-Latency, where the display offers no other and it is turned on; or the
@@ -1454,7 +1454,7 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
   const bool lowLatency = signal == DV_DISPLAY::Signal::LOW_LATENCY;
   const bool hdmi14b = signal == DV_DISPLAY::Signal::HDMI14B;
   // (Hades: the setting of the converter, latched with the others when a video starts, which
-  // CDVBridgeState::GetBackend() follows)
+  // COutputHandover::DriverOf() follows)
   DVConverterUse();
   // Hades: the state of native output first; a failure not for the report (NativeStateOf())
   const DVBRIDGE::NativeState state =
@@ -1494,8 +1494,7 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
     code = "output";
     reason = "no connected output";
   }
-  else if ((backend = CDVBridgeState::GetBackend(*connector)) ==
-               CDVBridgeState::Backend::NONE &&
+  else if ((backend = COutputHandover::DriverOf(*connector)) == COutputHandover::Driver::NONE &&
            connector->GetType() == "DP")
   {
     // Hades: a TV with Dolby Vision Standard on a connector that the driver calls DisplayPort is
@@ -1507,7 +1506,7 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
     // connector.
     // Hades: ... or the driver offers the tunnel through it (DVBRIDGE_DV_CONVERTER), and the
     // policy says why it does not: the setting is off, or the board is not on the list
-    const auto offer = CDVBridgeState::ConverterOffer(*connector);
+    const auto offer = COutputHandover::ConverterOffer(*connector);
     if (offer.applies)
     {
       code = offer.code;
@@ -1521,7 +1520,7 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
                "output needs one that it calls HDMI";
     }
   }
-  else if (backend == CDVBridgeState::Backend::NONE)
+  else if (backend == COutputHandover::Driver::NONE)
   {
     code = "output";
     reason = "the output driver has no Dolby Vision backend";
@@ -1541,14 +1540,14 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
       drmFreeVersion(version);
     }
   }
-  else if (lowLatency && !CDVBridgeState::SupportsLowLatency(*connector))
+  else if (lowLatency && !COutputHandover::SupportsLowLatency(*connector))
   {
     // Hades: a kernel or NVIDIA module without Low-Latency over the tunnel
     code = "lldriver";
     reason = "the output driver cannot send Dolby Vision Low-Latency (it has no "
              "DVBRIDGE_DV_LOW_LATENCY_LAB or NV_HDMI_DV_LOW_LATENCY)";
   }
-  else if (hdmi14b && !CDVBridgeState::SupportsHdmi14b(*connector))
+  else if (hdmi14b && !COutputHandover::SupportsHdmi14b(*connector))
   {
     // Hades: a kernel or NVIDIA module without the HDMI 1.4b signalling of the tunnel (fail closed:
     // no other signal instead)
@@ -1617,15 +1616,15 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
   const std::string status =
       reason ? std::string("unavailable: ") + reason
              : std::string("available with the ") +
-                   (backend == CDVBridgeState::Backend::NVIDIA ? "NVIDIA" : "kernel property") +
+                   (backend == COutputHandover::Driver::NVIDIA_DRM ? "NVIDIA" : "kernel property") +
                    " backend" +
                    // Hades: ... through the converter of the board (DV_CONVERTER::Way())
-                   (backend == CDVBridgeState::Backend::KERNEL
+                   (backend == COutputHandover::Driver::KMS_PROPERTIES
                         ? DV_CONVERTER::Way(DV_CONVERTER::UseOf(DVConverterUse()),
-                                            CDVBridgeState::ConverterVerdict(*connector))
+                                            COutputHandover::ConverterVerdict(*connector))
                         : std::string()) +
                    // Hades: the TMDS output of a dual-mode DP connector (NvidiaDualMode.h)
-                   (backend == CDVBridgeState::Backend::NVIDIA && connector->GetType() == "DP"
+                   (backend == COutputHandover::Driver::NVIDIA_DRM && connector->GetType() == "DP"
                         ? ", on a dual-mode DisplayPort connector that the graphics card drives "
                           "as HDMI (NV_DUAL_MODE_TMDS is 1)"
                         : "") +
@@ -1699,7 +1698,7 @@ bool CWinSystemGbm::DVTurnedOff() const
 // output is taken: the setting for it is shown where the connector has the property
 void CWinSystemGbm::ReadDVConverterOutput(CDRMConnector& connector)
 {
-  const auto verdict = CDVBridgeState::ConverterVerdict(connector);
+  const auto verdict = COutputHandover::ConverterVerdict(connector);
   m_dvConverterChoice = verdict.has_value();
   if (!verdict)
     return;
@@ -1733,7 +1732,7 @@ int CWinSystemGbm::DVConverterUse() const
     if (settings)
       m_dvConverterUse = use;
   }
-  CDVBridgeState::SetConverterUse(DV_CONVERTER::UseOf(use));
+  COutputHandover::SetConverterUse(DV_CONVERTER::UseOf(use));
   return use;
 }
 #else
@@ -2062,7 +2061,7 @@ void CWinSystemGbm::DVStreamWithoutNativeOutput()
   // did not work: the way of before is the one left)
   auto* connector = m_DRM ? m_DRM->GetConnector() : nullptr;
   const bool lowLatency =
-      !DVLowLatencyOn() && connector && CDVBridgeState::SupportsLowLatency(*connector);
+      !DVLowLatencyOn() && connector && COutputHandover::SupportsLowLatency(*connector);
   // (the notification says what to do, in one sentence and for the usual time; why, here and on the
   // Dolby Vision page of the player information)
   CLog::Log(LOGINFO,
@@ -2241,13 +2240,13 @@ const char* CWinSystemGbm::DVEndOfStreamUnfit() const
   return DVBRIDGE::EndOfStreamUnfit(out, DVBRIDGE::TRANSPORT_WIDTH, DVBRIDGE::TRANSPORT_HEIGHT);
 }
 
-bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state,
+bool CWinSystemGbm::FlipDVBridgePage(COutputHandover& state,
                                      bool restore,
                                      DVFlip* flip,
                                      bool withMode)
 {
   auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
-  if (!drm || !m_GBM || !state.Captured())
+  if (!drm || !m_GBM || !state.HoldsOutput())
     return false;
   // Hades: a change of mode that was held, and that the frame of native output that should have
   // made it did not (the driver refused it), goes out with the restoration: told with it
@@ -2260,7 +2259,7 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state,
   // video (m_dvRestoreRequeue), what Kodi has asked for since then goes after it, in the same commit.
   const auto stage = [&](bool restoring)
   {
-    const bool staged = state.Stage(*drm, restoring);
+    const bool staged = state.PutInRequest(*drm, restoring);
     if (staged && restoring && m_dvRestoreRequeue)
       RequeueOutputProperties();
     // Hades: ... and the depth of the link for what the ordinary output carries after it, or for
@@ -2309,10 +2308,10 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state,
   // (Hades: also after a new window, with the first frame of it, for a mode of another size:
   // CModeChangeHold::DVRestoreInNewWindow(). The decision: NVIDIA_DUAL_MODE::RestoreRestarts(),
   // which a test builds on the host.)
-  const bool fromScratch = withMode && state.CapturedLinkFromScratch() && ModeFromScratch();
+  const bool fromScratch = withMode && state.HeldLinkFromScratch() && ModeFromScratch();
   if (valid && restore &&
       NVIDIA_DUAL_MODE::RestoreRestarts(withMode, fromScratch, drm->IsActive(),
-                                        state.CapturedBackend() == CDVBridgeState::Backend::NVIDIA))
+                                        state.HeldDriver() == COutputHandover::Driver::NVIDIA_DRM))
   {
     drm->SetActive(false);
     const bool off = drm->FlipPageTransactional(stage(true) ? bo : nullptr, true);
@@ -2331,11 +2330,11 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state,
                                 "from scratch in it"
                               : "");
       else
-        CLog::Log(state.TakeRestartNotice() ? LOGWARNING : LOGDEBUG,
+        CLog::Log(state.TakeRefusalNotice() ? LOGWARNING : LOGDEBUG,
                   "DVBridge: turning the output on again after native Dolby Vision was refused");
     }
     else
-      CLog::Log(state.TakeRestartNotice() ? LOGWARNING : LOGDEBUG,
+      CLog::Log(state.TakeRefusalNotice() ? LOGWARNING : LOGDEBUG,
                 "DVBridge: turning the output off to leave native Dolby Vision was refused; "
                 "restoring the output in place");
   }
@@ -2352,8 +2351,7 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state,
   // changing the InfoFrames and the depth of a running link. Once per capture: if turning it off
   // or on is refused, the frames after it enter in place, as on an HDMI connector. The display
   // being meant to be off (DPMS) keeps the entry in place, which keeps it off.
-  if (valid && !restore && !state.TransportLive() && state.CapturedLinkFromScratch() &&
-      drm->IsActive())
+  if (valid && !restore && !state.TransportOn() && state.HeldLinkFromScratch() && drm->IsActive())
   {
     // (Hades: the mode on the output by what the kernel has, else by what Kodi's commits put there,
     // whatever modeset is pending since: NVIDIA_DUAL_MODE::EntersInMode())
@@ -2415,7 +2413,7 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state,
     // Entering and leaving the transport change the output (depth, dither, InfoFrames) and need a
     // modeset; the transport frames in between change only the framebuffer. A modeset still
     // pending in Kodi (m_need_modeset) is allowed by FlipPageTransactional() itself.
-    const bool modeset = restore || !state.TransportLive();
+    const bool modeset = restore || !state.TransportOn();
     ahead = flip && flip->fenced && flip->ahead && !restore;
     accepted = drm->FlipPageTransactional(valid ? bo : nullptr, modeset, &ahead);
     if (!accepted && valid && flip && flip->fenced)
@@ -2436,25 +2434,31 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state,
   if (accepted && restore)
   {
     surface.EndTransactionalMode();
-    state.Restored();
+    // Hades: the output is read back, and what is not as it was found is set again
+    // (COutputHandover::Finish()), which lets the capture go
+    state.HandBackTaken(*drm);
   }
   else if (accepted)
-    state.SetTransportLive();
+    state.MarkTransportOn();
+  else if (restore)
+    // Hades: the driver is asked about each change of what gives the output back, and what it
+    // would not take is left out of the next try
+    state.HandBackRefused(*drm);
   if (restore)
     HeldModeChangeCommitted(accepted, false);
   return accepted;
 }
 
-bool CWinSystemGbm::FlipDVBridgeAgain(CDVBridgeState& state)
+bool CWinSystemGbm::FlipDVBridgeAgain(COutputHandover& state)
 {
   auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
-  if (!drm || !m_GBM || !state.Captured() || !state.TransportLive() || drm->HasPendingRequest())
+  if (!drm || !m_GBM || !state.HoldsOutput() || !state.TransportOn() || drm->HasPendingRequest())
     return false;
   // The buffer that is the scanout stays one: nothing of the surface changes. The properties are
   // those of every transport frame, unchanged (Stage()), and nothing else: the kernel takes it as a
   // flip to the same buffer, and its commit returns with that flip, with every driver.
   gbm_bo* bo = m_GBM->GetDevice().GetSurface().ScanoutBuffer();
-  return bo && drm->FlipPageTransactional(state.Stage(*drm, false) ? bo : nullptr, false);
+  return bo && drm->FlipPageTransactional(state.PutInRequest(*drm, false) ? bo : nullptr, false);
 }
 
 bool CWinSystemGbm::OtherTiming(const RESOLUTION_INFO& res) const
@@ -2611,27 +2615,29 @@ void CWinSystemGbm::FlipModeFromScratch(const RESOLUTION_INFO& res)
   OutputLeftOff();
 }
 
-bool CWinSystemGbm::DVModeChangeJoins(const CDVBridgeState& state, const RESOLUTION_INFO& res) const
+bool CWinSystemGbm::DVModeChangeJoins(const COutputHandover& state,
+                                      const RESOLUTION_INFO& res) const
 {
   // Hades: with every backend. nvidia-drm turns the output off and on otherwise, in the mode of
   // the video, before the mode that Kodi sets next (two changes of the HDMI link in a row, which
   // lost a notification of its display engine in the tests of 2026-10-14); amdgpu and i915 make a
   // full modeset to end the transport, in the mode of the video, and another one for the next mode
   // (two changes of the display). In the commit of that mode, the display changes once.
-  if (!state.Captured())
+  if (!state.HoldsOutput())
     return false;
   // Hades: ... and a change of another window size where every change of mode goes out with the
   // head turned off and on, after its window is made (DVRestoreInNewWindow())
   return CModeChangeHold::DVRestoreGoesWithMode(DVRestoreChangeOf(state, res));
 }
 
-bool CWinSystemGbm::DVRestoreInNewWindow(const CDVBridgeState& state,
+bool CWinSystemGbm::DVRestoreInNewWindow(const COutputHandover& state,
                                          const RESOLUTION_INFO& res) const
 {
-  return state.Captured() && CModeChangeHold::DVRestoreInNewWindow(DVRestoreChangeOf(state, res));
+  return state.HoldsOutput() &&
+         CModeChangeHold::DVRestoreInNewWindow(DVRestoreChangeOf(state, res));
 }
 
-CModeChangeHold::Change CWinSystemGbm::DVRestoreChangeOf(const CDVBridgeState& state,
+CModeChangeHold::Change CWinSystemGbm::DVRestoreChangeOf(const COutputHandover& state,
                                                          const RESOLUTION_INFO& res) const
 {
   CModeChangeHold::Change change = ModeChangeOf(res);
@@ -2639,7 +2645,7 @@ CModeChangeHold::Change CWinSystemGbm::DVRestoreChangeOf(const CDVBridgeState& s
   change.captured = true;
   // (Hades: ... whose link starts from scratch only where it did for native output: what
   // FlipDVBridgePage() turns the head off and on for)
-  change.linkFromScratch = change.linkFromScratch && state.CapturedLinkFromScratch();
+  change.linkFromScratch = change.linkFromScratch && state.HeldLinkFromScratch();
   return change;
 }
 
@@ -2659,7 +2665,7 @@ bool CWinSystemGbm::ModeAfterVideo(RESOLUTION_INFO& res) const
   return true;
 }
 
-bool CWinSystemGbm::DVEndWaitsForMode(const CDVBridgeState& state) const
+bool CWinSystemGbm::DVEndWaitsForMode(const COutputHandover& state) const
 {
   RESOLUTION_INFO target;
   return ModeAfterVideo(target) && DVModeChangeJoins(state, target);
@@ -3744,7 +3750,7 @@ void CWinSystemGbm::AdoptOutput()
   }
   drm->ClearDVRefused();
   // ... and what a session before may have left on this connector, as at start
-  CDVBridgeState::ClearLeftover(*drm);
+  COutputHandover::RepairAfterCrash(*drm);
 #endif
   ClearForeignOutputState(*drm);
   SetStereoEdid(edid);

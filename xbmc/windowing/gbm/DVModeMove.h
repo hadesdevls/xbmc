@@ -28,7 +28,7 @@ namespace GBM
  * can carry the mode (a modeset allowed, its MODE_ID), in one commit.
  *
  * Moves(): a change of mode while native output has the output moves into it, without a
- * restoration: the output carries the transport (TransportLive()); the change is one that the
+ * restoration: the output carries the transport (TransportOn()); the change is one that the
  * restoration could be joined to (CModeChangeHold::DVRestoreJoins(): atomic, on, same window, not
  * 3D, another mode); the new mode is a mode of the transport at a rate that the display takes for
  * native output; and a video takes it: the renderer that draws natively now, or, while the end
