@@ -63,6 +63,9 @@ struct dvbridge_render_notes {
     /* Hades: frames of this stream have no level 1 block (reading: l1_none, l1_made; dvbridge_dv_inferred_l1() in
      * dvbridge_metadata.h) */
     bool l1_none;
+    /* Hades: the maximum of the level 1 block of Hades' own metadata of this stream went past the source display and
+     * was sent at the source display's (reading: l1_capped; dvbridge_set_own_metadata()) */
+    bool l1_capped;
     bool level_skipped; /* extension blocks of reserved levels left out (reading) */
     /* Hades: the content mapping v4.0 part of the metadata cannot be carried in this stream and is
      * left out from here on (reading: cm40_why, cm40_level, cm40_length) */
@@ -723,6 +726,9 @@ bool dvbridge_render_rows_computed(const struct dvbridge_renderer *renderer);
 /* Hades: whether the display is sent the trims of the metadata (dvbridge_set_trims()); true by
  * default */
 void dvbridge_render_send_trims(struct dvbridge_renderer *renderer, bool send);
+/* Hades: the metadata of the pictures drawn from now on are Hades' own (HDR10+ sent as Dolby Vision, HDR10 or HLG
+ * measured as Dolby Vision), not an RPU of the video (dvbridge_set_own_metadata()); set with every picture */
+void dvbridge_render_set_own_metadata(struct dvbridge_renderer *renderer, bool own);
 /* Hades: the form of the metadata sent (dvbridge_set_form(): the level 5 block, DVBRIDGE_L5_*, and DVBRIDGE_FORM_*);
  * DVBRIDGE_L5_PLACED and 0 by default */
 void dvbridge_render_set_form(struct dvbridge_renderer *renderer, int l5, unsigned form);

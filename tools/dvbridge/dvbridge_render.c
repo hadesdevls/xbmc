@@ -48,6 +48,7 @@ enum {
     NOTE_TRIM_OFF = 131072,
     NOTE_L5_NONE = 262144,
     NOTE_L1_NONE = 524288,
+    NOTE_L1_CAPPED = 1048576,
 };
 
 /* Hades: the bridge's own passes that are timed (dvbridge_render_time_passes()), each with a few
@@ -937,6 +938,7 @@ bool dvbridge_render_take_notes(struct dvbridge_renderer *r, struct dvbridge_ren
     notes->l5_ignored = r->fresh & NOTE_L5_IGNORED;
     notes->l5_none = r->fresh & NOTE_L5_NONE;
     notes->l1_none = r->fresh & NOTE_L1_NONE;
+    notes->l1_capped = r->fresh & NOTE_L1_CAPPED;
     notes->level_skipped = r->fresh & NOTE_LEVEL_SKIPPED;
     notes->bl_depth = r->fresh & NOTE_BL_DEPTH;
     notes->el_depth = r->fresh & NOTE_EL_DEPTH;
@@ -1207,6 +1209,8 @@ static void note_reading(struct dvbridge_renderer *r)
             fresh = note(r, NOTE_L5_NONE) || fresh;
         if (reading.l1_none)
             fresh = note(r, NOTE_L1_NONE) || fresh;
+        if (reading.l1_capped[0])
+            fresh = note(r, NOTE_L1_CAPPED) || fresh;
         if (reading.skipped)
             fresh = note(r, NOTE_LEVEL_SKIPPED) || fresh;
         if (reading.cm40_dropped)
@@ -4398,6 +4402,12 @@ void dvbridge_render_send_trims(struct dvbridge_renderer *r, bool send)
 {
     if (r)
         dvbridge_set_trims(r->context, send);
+}
+
+void dvbridge_render_set_own_metadata(struct dvbridge_renderer *r, bool own)
+{
+    if (r)
+        dvbridge_set_own_metadata(r->context, own);
 }
 
 void dvbridge_render_set_form(struct dvbridge_renderer *r, int l5, unsigned form)
