@@ -126,6 +126,13 @@ struct dvbridge_dv {
     unsigned cm40_auto_peak_pq;
     bool cm40_auto_decided, cm40_auto_on;
     unsigned cm40_auto_source;
+    /* Hades: cm40_auto_no_trims (DVBRIDGE_CM40_AUTO_NO_TRIMS), the other automatic choice: on where the first
+     * frame's RPU has no v4.0 part and no trims of the colourist (no level 2 block: ETSI GS CCM 001 V1.1.1 calls
+     * level 2 the "Trim Pass"), whatever the peaks. With either choice on, a later frame whose RPU brings what the
+     * choice was made without (its own v4.0 part; with this one, also a level 2 block) turns the addition off for the
+     * rest of the stream (cm40_auto_revoked): the video goes on as it is, and the display changes its mapping once,
+     * not back and forth. */
+    bool cm40_auto_no_trims, cm40_auto_revoked;
 };
 /* Hades: how long an edge of the active area sent stays taken out after the last frame that had
  * something drawn over the bars beyond it: 2 s of the video. The lines of subtitles in a bar, and an
@@ -334,13 +341,15 @@ static inline uint32_t dvbridge_dv_crc(const uint8_t *p, size_t n)
 static inline void dvbridge_dv_restart(struct dvbridge_dv *d)
 {
     const unsigned id = d->id;
-    const bool no_trims = d->no_trims, cm40_default = d->cm40_default, cm40_auto = d->cm40_auto;
+    const bool no_trims = d->no_trims, cm40_default = d->cm40_default, cm40_auto = d->cm40_auto,
+               cm40_auto_no_trims = d->cm40_auto_no_trims;
     const unsigned cm40_auto_peak_pq = d->cm40_auto_peak_pq;
     memset(d, 0, sizeof(*d));
     d->id = id;
     d->no_trims = no_trims;
     d->cm40_default = cm40_default;
     d->cm40_auto = cm40_auto;
+    d->cm40_auto_no_trims = cm40_auto_no_trims;
     d->cm40_auto_peak_pq = cm40_auto_peak_pq;
     d->restart = true;
 }
@@ -549,10 +558,12 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
     const AVDOVIDmData *ordered[AV_DOVI_MAX_EXT_BLOCKS];
     unsigned order[AV_DOVI_MAX_EXT_BLOCKS];
     bool rpu_v40 = false; /* (Hades: the RPU has a block of the v4.0 part, cm40_default) */
+    bool rpu_l2 = false;  /* (Hades: ... and one of level 2, the trims of v2.9: cm40_auto_no_trims) */
     for(int i=0;i<m->num_ext_blocks;i++) {
         const AVDOVIDmData *e=av_dovi_get_ext(m,i);
         unsigned rank=e->level;
         if(e->level==3 || (e->level>=8 && e->level<=11) || e->level==254){rank+=256;rpu_v40=true;}
+        if(e->level==2) rpu_l2=true;
         int j=i;
         while(j>0 && order[j-1]>rank) {ordered[j]=ordered[j-1];order[j]=order[j-1];j--;}
         ordered[j]=e;order[j]=rank;
@@ -686,7 +697,13 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
         /* (Hades: once a stream, with its first frame made) */
         d->cm40_auto_decided = true;
         d->cm40_auto_source = c->source_max_pq;
-        d->cm40_auto_on = !rpu_v40 && d->cm40_auto_peak_pq && c->source_max_pq > d->cm40_auto_peak_pq;
+        d->cm40_auto_on = !rpu_v40 && (d->cm40_auto_no_trims ? !rpu_l2
+                                                             : d->cm40_auto_peak_pq &&
+                                                                   c->source_max_pq > d->cm40_auto_peak_pq);
+    } else if (d->cm40_auto && d->cm40_auto_on && (rpu_v40 || (d->cm40_auto_no_trims && rpu_l2))) {
+        /* (Hades: what the choice was made without has come: off for the rest of the stream) */
+        d->cm40_auto_on = false;
+        d->cm40_auto_revoked = true;
     }
     if ((d->cm40_default || (d->cm40_auto && d->cm40_auto_on)) && !rpu_v40 && !d->cm29_only &&
         !d->cm40_dropped) {
