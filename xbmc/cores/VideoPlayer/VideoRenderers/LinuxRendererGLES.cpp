@@ -131,6 +131,15 @@ CLinuxRendererGLES::CLinuxRendererGLES()
   m_fullRange = !CServiceBroker::GetWinSystem()->UseLimitedColor();
 
   m_renderSystem = dynamic_cast<CRenderSystemGLES*>(CServiceBroker::GetRenderSystem());
+#if defined(GL_ES_VERSION_3_0)
+  if (m_renderSystem)
+  {
+    unsigned int major = 0;
+    unsigned int minor = 0;
+    m_renderSystem->GetRenderVersion(major, minor);
+    m_planarR8 = major >= 3;
+  }
+#endif
 
   std::tie(m_useDithering, m_ditherDepth) = CServiceBroker::GetWinSystem()->GetDitherSettings();
   if (m_useDithering)
@@ -3569,14 +3578,17 @@ bool CLinuxRendererGLES::UploadPlanarYUVTexture(int source)
   }
   else
   {
-    // 8-bit: GL_LUMINANCE for Y/U, GL_ALPHA for V
-    LoadPlane(buf.fields[FIELD_FULL][0], GL_LUMINANCE, im->width, im->height, im->stride[0],
-              im->bpp, im->plane[0]);
+    // 8-bit: GL_LUMINANCE for Y/U, GL_ALPHA for V; Hades: or three GL_R8 planes that read as those
+    // (CreatePlanarYUVTexture())
+    const GLenum lumaFormat = m_planarR8 ? GL_RED : GL_LUMINANCE;
+    const GLenum alphaFormat = m_planarR8 ? GL_RED : GL_ALPHA;
+    LoadPlane(buf.fields[FIELD_FULL][0], lumaFormat, im->width, im->height, im->stride[0], im->bpp,
+              im->plane[0]);
 
-    LoadPlane(buf.fields[FIELD_FULL][1], GL_LUMINANCE, im->width >> im->cshift_x,
+    LoadPlane(buf.fields[FIELD_FULL][1], lumaFormat, im->width >> im->cshift_x,
               im->height >> im->cshift_y, im->stride[1], im->bpp, im->plane[1]);
 
-    LoadPlane(buf.fields[FIELD_FULL][2], GL_ALPHA, im->width >> im->cshift_x,
+    LoadPlane(buf.fields[FIELD_FULL][2], alphaFormat, im->width >> im->cshift_x,
               im->height >> im->cshift_y, im->stride[2], im->bpp, im->plane[2]);
   }
 
@@ -3703,6 +3715,22 @@ bool CLinuxRendererGLES::CreatePlanarYUVTexture(int index)
 #else
         CLog::Log(LOGERROR, "GLES: GL_R16_EXT undefined; cannot render >8-bit YUV");
         return false;
+#endif
+      }
+      else if (m_planarR8)
+      {
+#if defined(GL_ES_VERSION_3_0)
+        // Hades: GL_R8 (the same bytes), read as the GL_LUMINANCE texture of Y and U was (L, L, L, 1) and
+        // as the GL_ALPHA one of V (its byte in alpha, where Kodi's shaders read it; the bridge's
+        // libplacebo reads red), so that every shader of Kodi samples and filters the same values as
+        // before; and a format that libplacebo can take, which GL_LUMINANCE and GL_ALPHA are not (the
+        // upscalers of the bridge: CanUpscale())
+        glTexImage2D(m_textureTarget, 0, GL_R8, plane.texwidth, plane.texheight, 0, GL_RED,
+                     GL_UNSIGNED_BYTE, nullptr);
+        glTexParameteri(m_textureTarget, GL_TEXTURE_SWIZZLE_R, GL_RED);
+        glTexParameteri(m_textureTarget, GL_TEXTURE_SWIZZLE_G, p == 2 ? GL_ZERO : GL_RED);
+        glTexParameteri(m_textureTarget, GL_TEXTURE_SWIZZLE_B, p == 2 ? GL_ZERO : GL_RED);
+        glTexParameteri(m_textureTarget, GL_TEXTURE_SWIZZLE_A, p == 2 ? GL_RED : GL_ONE);
 #endif
       }
       else
