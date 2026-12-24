@@ -76,6 +76,15 @@ enum class IOControl
   SET_RETRY = 16, /**< Enable/disable retry within the protocol handler (if supported) */
   READ_ABORT = 32, /**< const std::atomic<bool>*: a read that waits for data ends when it is true,
                         and so does every later one (nullptr: none). Set before the reads. */
+  READ_WAIT = 64, /**< const std::function<void(std::chrono::milliseconds)>*: while it is set, a read
+                       of a file of known length whose source stops sending before its end waits for
+                       the source (a reader that also gave READ_ABORT), instead of taking 10 s without
+                       data for the end of the file; the function is called on the reader's thread
+                       about every 100 ms of that wait, with how long it has lasted (nullptr: none).
+                       Set and cleared by the reader around its reads (CFileCache). */
+  SOURCE_FAILED = 128, /**< returns 1 when the source of the file was given up on before the end of
+                            the file (a read that found nothing more failed: it was no end of the
+                            file), 0 otherwise (CFileCache) */
 };
 
 enum class CURLOptionType

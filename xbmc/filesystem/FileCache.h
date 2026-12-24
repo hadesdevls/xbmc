@@ -15,6 +15,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <functional>
 #include <memory>
 
 class TestFileCache;
@@ -100,6 +101,13 @@ public:
     bool ReadAborted() const { return m_readAbort && *m_readAbort; }
     //! m_pCache->WaitForData(), ended early (aborted = true) when the reader aborts its reads
     int64_t WaitForCacheData(uint32_t minimum, std::chrono::milliseconds timeout, bool& aborted);
+    //! the reader waits out a source that stops sending before the end (IOControl::READ_WAIT)
+    bool ReaderWaitsOutStalls() const;
+    //! the wait of such a reader: until there is data, the input ends, or the reader aborts
+    int64_t WaitOutStall(bool& aborted);
+    //! the cache thread, when the source failed with nothing left in the cache: true when it is
+    //! reopened (after a pause), false when the cache gives up on it (m_sourceFailed, or its end)
+    bool ReopenStalledSource(ssize_t iRead);
 
     std::unique_ptr<CCacheStrategy> m_pCache;
     int m_seekPossible = 0;
@@ -127,6 +135,22 @@ public:
     std::chrono::milliseconds m_processWait{100ms};
     //! IOControl::READ_ABORT of the reader (a player sets it when it closes)
     const std::atomic<bool>* m_readAbort = nullptr;
+    //! IOControl::READ_WAIT of the reader, while it reads (the reader's thread only)
+    const std::function<void(std::chrono::milliseconds)>* m_readWait = nullptr;
+    //! a reader gave READ_WAIT: the cache thread does not give up on a source that stalls before
+    //! the end of the file after a few reopenings, only after SOURCE_SILENCE_LIMIT
+    std::atomic<bool> m_readerWaits{false};
+    //! the cache thread gave up on the source before the end of the file: a read that finds
+    //! nothing more fails (an error), it is not the end of the file
+    std::atomic<bool> m_sourceFailed{false};
+    //! the cache thread's: when the source last gave data, and the lines of a stall
+    std::chrono::steady_clock::time_point m_lastSourceData;
+    std::chrono::steady_clock::time_point m_lastStallLog;
+    //! A source that has sent nothing for this long is given up on, also when a reader waits: a
+    //! network that does not come back within that (a router that restarts, a Wi-Fi that connects
+    //! again, a service that stalls take seconds to a couple of minutes), or a link that has
+    //! expired, would otherwise keep a screen that waits, with no one watching, for ever.
+    std::chrono::milliseconds m_sourceSilenceLimit{std::chrono::minutes(5)};
   };
 
 }
