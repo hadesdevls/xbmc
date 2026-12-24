@@ -5285,6 +5285,7 @@ void CWinSystemGbm::StageHdmiVrrOff()
 {
   m_hdmiVrrOffStaged.reset();
   m_hdmiVrrOffBySetting = false;
+  m_hdmiVrrOffForSetting = false;
   auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
   if (!connector || !connector->SupportsProperty(CHdmiVrrOff::PROPERTY))
@@ -5292,8 +5293,31 @@ void CWinSystemGbm::StageHdmiVrrOff()
     m_hdmiVrrOffWanted = false;
     return;
   }
-  // (a change of it needs a mode set: without one there is nothing to stage, nor a setting to read)
-  if (!drm->ModesetPending())
+  // Hades: the two settings as they are now (off where they cannot be read): a change of them while
+  // the menus show goes out at once, in a mode set of its own (CHdmiVrrOff::ModesetForSetting());
+  // the first frame only takes note of them, as its mode set already had them
+  std::pair<bool, int> settingsNow{false, 0};
+  if (const auto component = CServiceBroker::GetSettingsComponent())
+    if (const auto settings = component->GetSettings())
+    {
+      if (settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESHDMIVRR))
+        settingsNow.first = settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESHDMIVRR);
+      if (settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESVRRVIDEOMODE))
+        settingsNow.second = settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESVRRVIDEOMODE);
+    }
+  if (!m_hdmiVrrSettingsSeen)
+    m_hdmiVrrSettingsSeen = settingsNow;
+  const bool settingsChanged = *m_hdmiVrrSettingsSeen != settingsNow;
+  const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+  const bool forSetting =
+      CHdmiVrrOff::ModesetForSetting(settingsChanged, drm->ModesetPending(), NativeDVOutputInUse(),
+                                     player && player->IsPlayingVideo());
+  // (a mode set takes the settings as they are now, whichever asks for it)
+  if (drm->ModesetPending() || forSetting)
+    m_hdmiVrrSettingsSeen = settingsNow;
+  // (a change of it needs a mode set: without one, and without a change of the settings that asks
+  // for one, there is nothing to stage)
+  if (!drm->ModesetPending() && !forSetting)
     return;
   // the setting holds for every mode set that Kodi makes; HDR10+ for the commit of its video's mode
   const auto why = CHdmiVrrOff::Reason(HdmiVrrAllowedBySetting(), m_hdmiVrrOffWanted);
@@ -5304,6 +5328,18 @@ void CWinSystemGbm::StageHdmiVrrOff()
   {
     m_hdmiVrrOffStaged = value;
     m_hdmiVrrOffBySetting = why == CHdmiVrrOff::Why::SETTING;
+    if (forSetting)
+    {
+      m_hdmiVrrOffForSetting = true;
+      drm->AllowModeset();
+      CLog::Log(
+          LOGINFO,
+          "HDMI VRR: the settings of VRR changed while the menus show (\"HDMI variable refresh "
+          "rate (VRR)\" {}, \"Video at its own rate with VRR\" {}): {} {} goes to {} with a "
+          "mode set of its own, so that the next video finds the mode it counts on",
+          settingsNow.first ? "on" : "off", settingsNow.second, CHdmiVrrOff::PROPERTY, *value,
+          connector->GetName());
+    }
   }
 }
 
@@ -5346,16 +5382,20 @@ void CWinSystemGbm::HdmiVrrOffCommitted()
               CHdmiVrrOff::PROPERTY, refresh,
               wanted ? "the commit fell back" : "the request changed meanwhile");
   else if (kernel == 0u)
-    CLog::Log(LOGINFO,
-              "HDMI VRR: allowed again with this mode set ({} 0): the driver turns it on where the "
-              "display declares it, from 50 Hz up{}",
-              CHdmiVrrOff::PROPERTY,
-              VrrVideoMode() == VRR_VIDEO::Mode::ALWAYS
-                  ? " (\"Video at its own rate with VRR\" is \"Always\")"
-              : AutoVrrDisplay() ? " (the display has no mode of 23.976 Hz or twice it at any "
-                                   "resolution: a video of a rate it has no mode of goes at its "
-                                   "own rate with VRR)"
-                                 : "");
+    CLog::Log(
+        LOGINFO,
+        "HDMI VRR: allowed again with this mode set{} ({} 0): the driver turns it on where the "
+        "display declares it, from 50 Hz up{}",
+        std::exchange(m_hdmiVrrOffForSetting, false) ? ", one of its own for the change of the "
+                                                       "setting"
+                                                     : "",
+        CHdmiVrrOff::PROPERTY,
+        VrrVideoMode() == VRR_VIDEO::Mode::ALWAYS
+            ? " (\"Video at its own rate with VRR\" is \"Always\")"
+        : AutoVrrDisplay() ? " (the display has no mode of 23.976 Hz or twice it at any "
+                             "resolution: a video of a rate it has no mode of goes at its "
+                             "own rate with VRR)"
+                           : "");
 }
 
 void CWinSystemGbm::ReadRgbRangeOutput()
@@ -5447,6 +5487,24 @@ void CWinSystemGbm::HandBackIntents(COutputHandover& state)
                                                   state.FoundValue(m_formatProperty.c_str()),
                                                   m_formatRefusedKey == key))
         intents.emplace_back(m_formatProperty, *value);
+    }
+    // HDMI VRR: what the settings ask of Kodi's mode sets now (CHdmiVrrOff::AtHandBack()), in place
+    // of what was found when the video started. Put back as found, the end of native output left
+    // HDMI VRR off where the settings had turned it on meanwhile, and the next frame's commit made
+    // a second change of mode to allow it (the LG C5 with "Always", 2026-11-19 10:04:06 and
+    // 10:04:07, two mode sets over FRL 273 ms apart, after which the TV stayed black). Now the
+    // mode set that ends native output is the one that the menus need.
+    if (const auto found = state.FoundValue(CHdmiVrrOff::PROPERTY))
+    {
+      const uint64_t want = CHdmiVrrOff::AtHandBack(HdmiVrrAllowedBySetting());
+      intents.emplace_back(CHdmiVrrOff::PROPERTY, want);
+      if (want != *found)
+        CLog::Log(
+            LOGINFO,
+            "DVBridge: the end of native output puts {} back as the settings of VRR ask for it "
+            "now ({}, it was {} when the video started): the change of mode that ends it is "
+            "the one that the menus need, and no other follows it",
+            CHdmiVrrOff::PROPERTY, want, *found);
     }
   }
   state.SetHandBackIntents(intents);

@@ -56,7 +56,11 @@ namespace GBM
  * (COutputHandover: the property is captured, set to 1 with the transport and put back with its
  * end): the EMP of HDMI VRR would go out beside the Dolby InfoFrame in every mode of 50 Hz and up
  * on a display that declares HDMI VRR. While native Dolby Vision has the output, nothing here
- * stages it (Stage(): nativeDV).
+ * stages it (Stage(): nativeDV); its end puts back what the settings ask for then (AtHandBack()).
+ *
+ * A change of the settings while the menus show goes out at once, in a mode set of its own
+ * (ModesetForSetting()), as a change of the resolution does: the menus then have the mode that the
+ * next video counts on.
  */
 class CHdmiVrrOff
 {
@@ -151,6 +155,37 @@ public:
     if (*kernel == want)
       return std::nullopt;
     return want;
+  }
+
+  /*!
+   * \brief Whether a change of the settings (Allowed()) goes out at once, in a mode set of its own
+   *        (StageHdmiVrrOff()): the settings changed since the menus last saw them, no mode set is
+   *        on its way, native Dolby Vision does not have the output and no video plays (the mode
+   *        set at the end of a video, or of the next one, takes it). Before (1.1g), a change waited
+   *        for the next mode set, and the menus kept the mode they had: with "Always" turned on,
+   *        their mode had HDMI VRR off, the next video changed the mode instead of going with VRR
+   *        (VRR_VIDEO::RefusedForModeSetOnly()), and native Dolby Vision gave back the value it
+   *        found, so that its end made two changes of mode in a row (the LG C5, 2026-11-19 10:04:06
+   *        and 10:04:07, after which the TV stayed black).
+   */
+  static constexpr bool ModesetForSetting(bool settingsChanged,
+                                          bool modesetPending,
+                                          bool nativeDV,
+                                          bool videoPlaying)
+  {
+    return settingsChanged && !modesetPending && !nativeDV && !videoPlaying;
+  }
+
+  /*!
+   * \brief The value that the end of native Dolby Vision puts back (COutputHandover: what it found
+   *        when it started, unless Kodi says otherwise, CWinSystemGbm::HandBackIntents()): what
+   *        the settings ask of Kodi's mode sets now (Reason() without HDR10+, which only the mode
+   *        set of an HDR10+ video asks for), so that the mode set that ends it is the one that the
+   *        menus need, and no other follows it
+   */
+  static constexpr uint64_t AtHandBack(bool settingAllowsVrr)
+  {
+    return Reason(settingAllowsVrr, false) != Why::NONE ? 1 : 0;
   }
 
   /*!
