@@ -226,7 +226,9 @@ public:
   //! Hades: the sink is writing this much (s) of its own sound (m_sinkOwnPending)
   void SinkWrites(double ownPending);
   //! The device delay and the gap yet to write. Measuring the gap does not start a stopped device.
-  void SinkGap(const AEDelayStatus& status, double ownPending);
+  //! Hades: lateBy: how much later (s) than reckoned what comes after the gap plays, where the device
+  //! did not give back enough of the silence that it held
+  void SinkGap(const AEDelayStatus& status, double ownPending, double lateBy = 0.0);
   //! A failed write stops the output. Retire only the engine samples that will not be retried.
   void SinkFailed(int samples);
   //! Hades: the output stopped (idle) or closed (suspended, not configured): the sink puts this
@@ -245,16 +247,28 @@ public:
   void AddSamples(int samples, const std::list<CActiveAEStream*>& streams, double shortBy = 0.0);
   void GetDelay(AEDelayStatus& status);
   //! Hades: GetDelay() for the start of a placed stream (CActiveAE::StartError()). From then until
-  //! the sink takes its next packet, the sink holds the silence of its own that it would put before
-  //! that packet (SinkSilenceMayStart()), which this delay has not got.
-  void GetDelayHoldingSilence(AEDelayStatus& status);
+  //! the sink takes the packet that was measured (SinkTakes()), the sink holds the silence of its
+  //! own that it would put before that packet (SinkSilenceMayStart()), which this delay has not got.
+  //! \return whether silence went out since the measure before this one, or it was held no more: what
+  //!         was measured then does not count
+  bool GetDelayHoldingSilence(AEDelayStatus& status);
   //! Hades: the packet measured with GetDelayHoldingSilence() does not go out now
   void ReleaseSilence();
   //! Hades: whether the sink may start a period of its own silence, this much (s), which is
   //! counted at once (as SinkWrites()); false, and nothing counted, while a placed start holds it
   bool SinkSilenceMayStart(double ownPending);
-  //! Hades: the sink takes a packet of the engine: a silence that a placed start held is free
-  void SinkTakes();
+  //! Hades: the device ran low before the measured packet came, and the sink starts a period of its
+  //! own silence, this much (s): the packet is late by it until the sink makes up for it
+  void SinkSilenceSlips(double ownPending);
+  //! Hades: an order stopped the write of the sink's own silence with this much (s) not written
+  void SinkSilenceStopped(double unwritten);
+  //! Hades: the sink takes a packet of the engine that lasts some time
+  //! \param sound false: a pause of passthrough, which goes before the packet that was measured
+  //! \return how late (s) it is by the silence that slipped in before it (SinkSilenceSlips());
+  //!         negative: what was left out for that was more than that much
+  double SinkTakes(bool sound);
+  //! Hades: the sink made up for this much (s) of what SinkTakes() said, the device now as status says
+  void SinkMadeUp(double seconds, const AEDelayStatus& status);
   void AddStream(unsigned int streamid);
   void RemoveStream(unsigned int streamid);
   void UpdateStream(CActiveAEStream *stream);
@@ -311,6 +325,12 @@ protected:
   //! Hades: GetDelayHoldingSilence(), with m_lock held
   void GetDelayLocked(AEDelayStatus& status);
   bool m_silenceHeld{false};
+  std::chrono::steady_clock::time_point m_silenceHeldAt{};
+  //! Hades: what the sink had not taken yet of what goes before the packet that was measured (samples)
+  int m_beforeMeasured{0};
+  //! Hades: SinkSilenceSlips(), less what the sink made up for (s): it is taken back from the device
+  //! or left out of the packets that are counted, and in no delay
+  double m_sinkSlipped{0.0};
   //! whether the engine is suspended (AE_TOP_CONFIGURED_SUSPEND: it reads no message of its streams
   //! until it is back). Hades: set and cleared by the engine as it suspends and as it is configured
   //! again, not by Reset(), see there

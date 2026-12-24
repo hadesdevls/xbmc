@@ -75,6 +75,10 @@ constexpr std::chrono::milliseconds RAW_SILENCE_WAIT_MAX{500};
 // to give back a pause (PlacePcmStart()), before its sync is averaged as Kodi has it
 constexpr std::chrono::milliseconds PCM_PLACE_WAIT_MAX{2000};
 
+// Hades: the longest the sink holds its silence for a packet that was measured, since the measure or
+// the last packet that it took for it (CEngineStats::GetDelayHoldingSilence())
+constexpr std::chrono::milliseconds SILENCE_HELD_MAX{1000};
+
 // Hades: in the error state, the longest wait for a lost display to be back (DISPLAYRESET) before
 // the sink is tried again all the same. The longest change of mode measured on Hades' hardware took
 // 6.2 s (NVIDIA, leaving native Dolby Vision for a mode on FRL).
@@ -290,10 +294,12 @@ void CEngineStats::Reset(unsigned int sampleRate, bool pcm, bool sinkAnswered)
     m_sinkDelay.SetDelay(0.0);
     m_sinkOwnPending = 0.0;
     m_silenceHeld = false;
+    m_sinkSlipped = 0.0;
   }
   m_sinkSampleRate = sampleRate;
   m_bufferedSamples = 0;
   m_rawShort.clear();
+  m_beforeMeasured = 0;
   // Hades: not m_suspended: a reset of the figures of the output is no end of a suspension. A flush
   // of the only stream resets them (FlushEngine()), and the player flushes its audio as it closes a
   // video: while the display was lost for the end of native Dolby Vision, the engine stayed
@@ -318,12 +324,15 @@ void CEngineStats::UpdateSinkDelay(const AEDelayStatus& status, int samples, dou
     RetireSamples(samples);
 }
 
-void CEngineStats::SinkGap(const AEDelayStatus& status, double ownPending)
+void CEngineStats::SinkGap(const AEDelayStatus& status, double ownPending, double lateBy)
 {
   std::unique_lock lock(m_lock);
   m_sinkDelay = status;
   m_sinkOwnPending = ownPending;
   m_sinkPrimes = 0.0;
+  // (Hades: the gap was reckoned to a time, whatever the device held by then: a silence that slipped
+  // in before a packet measured behind it is made up for, but for what the gap itself is late by)
+  m_sinkSlipped = m_silenceHeld ? lateBy : 0.0;
 }
 
 void CEngineStats::SinkFailed(int samples)
@@ -332,6 +341,7 @@ void CEngineStats::SinkFailed(int samples)
   m_sinkDelay.SetDelay(0);
   m_sinkOwnPending = 0.0;
   m_sinkPrimes = 0.0;
+  m_sinkSlipped = 0.0;
   m_sinkStopped = true;
   if (samples > m_bufferedSamples)
     CLog::Log(LOGERROR, "CEngineStats::SinkFailed - inconsistency in buffer time");
@@ -395,6 +405,7 @@ void CEngineStats::SinkFlushed()
   m_sinkDelay.SetDelay(0.0);
   m_sinkOwnPending = 0.0;
   m_silenceHeld = false; // (what was measured is gone)
+  m_sinkSlipped = 0.0;
   if (m_sinkStopped)
     return;
   m_sinkStopped = true;
@@ -437,6 +448,7 @@ void CEngineStats::RetireSamples(int samples)
 {
   // (m_lock held)
   m_bufferedSamples -= samples;
+  m_beforeMeasured = std::max(0, m_beforeMeasured - samples);
   if (!m_pcmOutput)
     m_rawShort.erase(m_rawShort.begin(),
                      m_rawShort.begin() + std::min<size_t>(samples, m_rawShort.size()));
@@ -469,39 +481,98 @@ void CEngineStats::GetDelay(AEDelayStatus& status)
 // going to the sink). The measure and the sink's choice to start a period are made under this lock:
 // a period that started before the measure is in it, and none starts after it until the sink takes
 // the next packet (SinkSilenceMayStart(), SinkTakes()) or the engine sends none (ReleaseSilence()).
-void CEngineStats::GetDelayHoldingSilence(AEDelayStatus& status)
+//
+// The sink cannot hold it for good: the device must not run dry. After a pause of the player for
+// lack of data it holds little (PassthroughPause.h, LowSilenceWaitMs()), and an engine switched out
+// for some ms between the measure and the packet was enough: the period went out, and nothing said
+// so. The start was told as in place, and was a period late from there on, 50 ms, which is what the
+// player lets pass: for the whole film (1 resume of 24 on the simulated device, on a loaded host;
+// 100 ms in some). Such a period is kept count of (SinkSilenceSlips()), and the sink makes up for it
+// as it takes the packet that was measured (SinkTakes()): it takes the silence back from the device,
+// and leaves out of the sound what the device has played of it. A packet that was on its way before
+// the measure is not that one, and ends nothing.
+bool CEngineStats::GetDelayHoldingSilence(AEDelayStatus& status)
 {
   std::unique_lock lock(m_lock);
+  const bool anew = !m_silenceHeld || m_sinkSlipped != 0.0;
+  // (what slipped in before counts as any other sound that the output has)
+  m_sinkSlipped = 0.0;
   GetDelayLocked(status);
   m_silenceHeld = true;
+  m_silenceHeldAt = std::chrono::steady_clock::now();
+  m_beforeMeasured = m_bufferedSamples;
+  return anew;
 }
 
 void CEngineStats::ReleaseSilence()
 {
   std::unique_lock lock(m_lock);
   m_silenceHeld = false;
+  m_sinkSlipped = 0.0;
 }
 
 bool CEngineStats::SinkSilenceMayStart(double ownPending)
 {
   std::unique_lock lock(m_lock);
-  if (m_silenceHeld)
+  // (a packet that has not come for as long as that is not the one that was measured any more)
+  if (m_silenceHeld && std::chrono::steady_clock::now() - m_silenceHeldAt > SILENCE_HELD_MAX)
+  {
+    m_silenceHeld = false;
+    m_sinkSlipped = 0.0;
+  }
+  // (what a stopped output puts first is in the measure: SinkStops())
+  if (m_silenceHeld && m_sinkPrimes <= 0.0)
     return false;
   m_sinkOwnPending = ownPending;
   m_sinkPrimes = 0.0; // (as SinkWrites())
   return true;
 }
 
-void CEngineStats::SinkTakes()
+void CEngineStats::SinkSilenceSlips(double ownPending)
 {
   std::unique_lock lock(m_lock);
-  m_silenceHeld = false;
+  m_sinkOwnPending = ownPending;
+  if (m_silenceHeld)
+    m_sinkSlipped += ownPending;
+}
+
+void CEngineStats::SinkSilenceStopped(double unwritten)
+{
+  std::unique_lock lock(m_lock);
+  m_sinkSlipped = std::max(0.0, m_sinkSlipped - unwritten);
+}
+
+double CEngineStats::SinkTakes(bool sound)
+{
+  std::unique_lock lock(m_lock);
+  if (m_silenceHeld)
+  {
+    m_silenceHeldAt = std::chrono::steady_clock::now();
+    if (m_beforeMeasured > 0)
+      return 0.0;
+    // (not by a packet that makes up for silence: little or nothing of it goes out, the device is
+    // about to run dry, and the silence that goes out before the next would be in no count)
+    if (sound && m_sinkSlipped == 0.0)
+      m_silenceHeld = false;
+  }
+  return m_sinkSlipped;
+}
+
+void CEngineStats::SinkMadeUp(double seconds, const AEDelayStatus& status)
+{
+  std::unique_lock lock(m_lock);
+  m_sinkDelay = status;
+  m_sinkSlipped -= seconds;
+  // (what is left of the reckoning)
+  if (fabs(m_sinkSlipped) < 1e-6)
+    m_sinkSlipped = 0.0;
 }
 
 void CEngineStats::GetDelayLocked(AEDelayStatus& status)
 {
   status = m_sinkDelay;
   status.delay += m_sinkOwnPending + m_sinkPrimes; // (Hades: SinkWrites(), SinkStops())
+  status.delay -= m_sinkSlipped; // (Hades: SinkSilenceSlips())
   if (m_pcmOutput)
     status.delay += static_cast<double>(m_bufferedSamples) / m_sinkSampleRate;
   else
@@ -521,6 +592,7 @@ void CEngineStats::AddStream(unsigned int streamid)
 
 void CEngineStats::RemoveStream(unsigned int streamid)
 {
+  ReleaseSilence(); // (Hades: a packet measured of a stream that ends does not come)
   for (auto it = m_streamStats.begin(); it != m_streamStats.end(); ++it)
   {
     if (it->m_streamId == streamid)
@@ -576,13 +648,8 @@ void CEngineStats::UpdateStream(CActiveAEStream *stream)
 void CEngineStats::GetDelay(AEDelayStatus& status, CActiveAEStream *stream)
 {
   std::unique_lock lock(m_lock);
-  status = m_sinkDelay;
-  status.delay += m_sinkOwnPending + m_sinkPrimes; // (Hades: SinkWrites(), SinkStops())
+  GetDelayLocked(status);
   status.delay += static_cast<double>(m_sinkLatency);
-  if (m_pcmOutput)
-    status.delay += static_cast<double>(m_bufferedSamples) / m_sinkSampleRate;
-  else
-    status.delay += RawBuffered();
 
   for (auto &str : m_streamStats)
   {
@@ -630,13 +697,7 @@ void CEngineStats::GetSyncInfo(CAESyncInfo& info, CActiveAEStream *stream)
 {
   std::unique_lock lock(m_lock);
   AEDelayStatus status;
-  status = m_sinkDelay;
-  status.delay += m_sinkOwnPending + m_sinkPrimes; // (Hades: SinkWrites(), SinkStops())
-  if (m_pcmOutput)
-    status.delay += static_cast<double>(m_bufferedSamples) / m_sinkSampleRate;
-  else
-    status.delay += RawBuffered();
-
+  GetDelayLocked(status);
   status.delay += static_cast<double>(m_sinkLatency);
 
   for (auto &str : m_streamStats)
@@ -4767,7 +4828,9 @@ std::optional<double> CActiveAE::StartError(CActiveAEStream* stream)
     const int64_t asked = CurrentHostCounter();
     // (no period of the sink's own silence goes before the packet after this measure)
     AEDelayStatus status;
-    m_stats.GetDelayHoldingSilence(status);
+    // (one that went out since the measure before this one is only in this one)
+    if (m_stats.GetDelayHoldingSilence(status))
+      error.reset();
     const int64_t before = CurrentHostCounter();
     const double clock = stream->m_pClock->GetClock();
     const int64_t after = CurrentHostCounter();

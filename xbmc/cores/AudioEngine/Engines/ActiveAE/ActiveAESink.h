@@ -292,10 +292,16 @@ protected:
   //! Hades: while a placed start waits for its packet, how long the period of the sink's own
   //! silence waits (CEngineStats::SinkSilenceMayStart()); nullopt: now, counted
   std::optional<std::chrono::milliseconds> PlacedStartWait();
+  //! Hades: where some of that silence had to go out before the packet that was measured, takes it
+  //! back from the device
+  //! \return what of this packet of the engine is left out for the rest of it, s
+  double MakeUpForSilence(const CSampleBuffer& samples);
   void SetSilenceTimer();
   bool NeedIECPacking();
 
-  unsigned int OutputSamples(CSampleBuffer* samples);
+  //! \param leaveOut Hades: what of the packet is not written, s, from its start: of PCM, frames; of
+  //!        passthrough, some of a pause, or the packet (MakeUpForSilence())
+  unsigned int OutputSamples(CSampleBuffer* samples, double leaveOut = 0.0);
   void SwapInit(CSampleBuffer* samples);
 
   void GenerateNoise();
