@@ -8303,30 +8303,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "Филтрите не работат со овој аудиоизлез. Звукот се репродуцира без нив."
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "Да се потврди овој профил на сликата?"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "Профилот {0:d} е само за овој филм. Зачуваните поставки нема да се променат."
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "Притиснете Enter на USB тастатура или OK на далечински управувач со USB приемник."
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "Спореди пак"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "Потврди"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "Заврши споредба"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Чекај го овој екран"

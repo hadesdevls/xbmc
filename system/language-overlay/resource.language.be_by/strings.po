@@ -1963,30 +1963,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "Фільтры не працуюць з гэтым аўдыявыхадам. Гук прайграецца без іх."
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "Пацвердзіць гэты профіль выявы?"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "Профіль {0:d} толькі для гэтага фільма. Захаваныя налады не зменяцца."
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "Націсніце Enter на USB-клавіятуры або OK на пульце з USB-прыёмнікам."
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "Параўнаць зноў"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "Пацвердзіць"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "Канец параўнання"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Чакаць гэты экран"

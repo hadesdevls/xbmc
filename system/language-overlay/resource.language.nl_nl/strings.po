@@ -1535,30 +1535,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "De filters werken niet met deze audio-uitgang. Het geluid wordt zonder filters afgespeeld."
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "Dit beeldprofiel bevestigen?"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "Profiel {0:d} geldt alleen voor deze film. Je opgeslagen instellingen blijven ongewijzigd."
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "Druk op Enter op een USB-toetsenbord of op OK op een afstandsbediening met USB-ontvanger."
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "Weer vergelijken"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "Bevestigen"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "Stop vergelijken"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Op dit scherm wachten"

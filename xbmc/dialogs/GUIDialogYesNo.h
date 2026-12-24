@@ -11,18 +11,6 @@
 #include "GUIDialogBoxBase.h"
 #include "utils/Variant.h"
 
-#include <atomic>
-#include <cstdint>
-#include <memory>
-#include <optional>
-#include <string>
-
-namespace KODI::SETTINGS::PROFILES::PREVIEW
-{
-class CProfileOwner;
-struct Confirmed;
-}
-
 namespace KODI
 {
   namespace MESSAGING
@@ -42,14 +30,6 @@ public:
   ~CGUIDialogYesNo(void) override;
   bool OnMessage(CGUIMessage& message) override;
   bool OnBack(int actionID) override;
-
-  //! Called locally on the TV thread for a proposal from ProfileComparisonOnTV().
-  //! Returns the original picker decision for review. Does not save it.
-  static std::optional<KODI::SETTINGS::PROFILES::PREVIEW::Confirmed> ShowPictureProfile(
-      KODI::SETTINGS::PROFILES::PREVIEW::CProfileOwner& owner,
-      uint64_t action);
-
-  void Render() override;
 
   void Reset();
 
@@ -180,7 +160,6 @@ public:
   DialogResult ShowAndGetInput(const KODI::MESSAGING::HELPERS::DialogYesNoMessage& options);
 
 protected:
-  void Process(unsigned int currentTime, CDirtyRegionList& dirtyregions) override;
   void OnInitWindow() override;
   int GetDefaultLabelID(int controlId) const override;
 
@@ -188,14 +167,4 @@ protected:
   bool m_bCustom;
   bool m_bDeclined{false}; //!< see IsDeclined()
   int m_defaultButtonId;
-
-private:
-  friend class CGUIWindowManager;
-  void CoverPicture(bool retiring);
-  void Open_Internal(bool bProcessRenderLoop,
-                     const std::string& param,
-                     const std::atomic<bool>* abandoned) override;
-  struct PictureQuestion;
-  bool PictureFocused();
-  std::unique_ptr<PictureQuestion> m_picture;
 };

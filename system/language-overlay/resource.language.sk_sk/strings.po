@@ -1035,30 +1035,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "Filtre s týmto zvukovým výstupom nefungujú. Zvuk sa prehráva bez nich."
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "Potvrdiť tento obrazový profil?"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "Profil {0:d} platí len pre tento film. Uložené nastavenia sa nezmenia."
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "Stlačte Enter na USB klávesnici alebo OK na ovládači s USB prijímačom."
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "Porovnať znova"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "Potvrdiť"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "Ukončiť porovnanie"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Čakať na túto obrazovku"

@@ -207,30 +207,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "A szűrők nem működnek ezzel a hangkimenettel. A hang nélkülük szól."
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "Megerősíti ezt a képprofilt?"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "A kiválasztott profil ({0:d}) csak erre a filmre érvényes. A mentett beállítások nem változnak."
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "Nyomja meg az Enter billentyűt egy USB-billentyűzeten vagy az OK gombot egy USB-vevős távirányítón."
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "Újra összehasonlít"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "Megerősítés"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "Befejezés"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Várakozás erre a kijelzőre"

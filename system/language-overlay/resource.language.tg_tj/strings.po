@@ -9839,30 +9839,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "Филтрҳо бо ин баромади садо кор намекунанд. Садо бе онҳо пахш мешавад."
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "Ин профили тасвирро тасдиқ мекунед?"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "Профили {0:d} танҳо барои ҳамин филм аст. Танзимоти захирашуда тағйир намеёбад."
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "Дар клавиатураи USB тугмаи Enter ё дар пулти дорои қабулкунаки USB тугмаи OK-ро пахш кунед."
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "Боз муқоиса кунед"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "Тасдиқ"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "Анҷоми муқоиса"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Интизори ин экран"

@@ -45,7 +45,6 @@ namespace KODI::UTILS::PLAYERINFO
 {
 class CReaders;
 struct ScopedRequest;
-struct PresentedProfile;
 }
 
 class COrigin
@@ -212,10 +211,7 @@ public:
   uint64_t PlayerInfoEpoch() const;
   uint64_t BeginPlayerInfo();
   uint64_t PausePlayerInfo();
-  uint64_t FinishPlayerInfo(uint64_t epoch,
-                            bool settled,
-                            const KODI::UTILS::PLAYERINFO::PresentedProfile* profile = nullptr);
-  KODI::UTILS::PLAYERINFO::PresentedProfile PresentedPlayerProfile(uint64_t revision);
+  void FinishPlayerInfo(uint64_t epoch, bool settled);
 
   /*! \brief Retrieve names of all properties of this window
    \return the property names

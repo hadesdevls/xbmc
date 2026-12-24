@@ -10607,30 +10607,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "Filtrat nuk funksionojnë me këtë dalje audio. Tingulli luhet pa to."
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "Të konfirmohet ky profil i figurës?"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "Profili {0:d} vlen vetëm për këtë film. Cilësimet e ruajtura nuk do të ndryshojnë."
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "Shtypni Enter në një tastierë USB ose OK në një telekomandë me marrës USB."
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "Krahaso sërish"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "Konfirmo"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "Mbyll krahasimin"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Prit këtë ekran"

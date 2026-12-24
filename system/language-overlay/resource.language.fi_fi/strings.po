@@ -323,30 +323,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "Suodattimet eivät toimi tämän äänilähdön kanssa. Ääni toistetaan ilman niitä."
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "Vahvistetaanko tämä kuvaprofiili?"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "Profiili {0:d} koskee vain tätä elokuvaa. Tallennetut asetukset eivät muutu."
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "Paina USB-näppäimistön Enter-näppäintä tai USB-vastaanottimella toimivan kaukosäätimen OK-painiketta."
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "Vertaa uudelleen"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "Vahvista"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "Lopeta vertailu"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Odota tätä näyttöä"

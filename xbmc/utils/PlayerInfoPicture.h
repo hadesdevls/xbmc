@@ -9,7 +9,6 @@
 #pragma once
 
 #include "settings/HadesProfiles.h"
-#include "utils/PlayerInfoFrame.h"
 
 #include <cmath>
 #include <string>
@@ -17,6 +16,18 @@
 
 namespace KODI::UTILS::PLAYERINFO
 {
+//! Capture the same decisions that produce the two labels on the Video page.
+//! The label numbers are independent of the viewer's language. Zero means
+//! no method, curve or confirmed transport for the picture.
+struct PictureProcessing
+{
+  int scaling{};
+  int method{};
+  int mapping{};
+  int curve{}; // 1 + dvbridge_hdr10_curve
+  int transport{}; // 1 for TV-led, 2 for low latency
+};
+
 //! One versioned property under the detail revision. Do not join separately
 //! refreshed display, video and profile properties in a second reader.
 //! Only fixed codes and numbers belong here. Never include profile names,

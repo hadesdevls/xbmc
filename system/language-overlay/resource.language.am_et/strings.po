@@ -10895,30 +10895,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "ማጣሪያዎቹ ከዚህ የድምፅ ውፅዓት ጋር አይሠሩም። ድምፁ ያለ እነሱ ይጫወታል።"
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "ይህን የምስል ፕሮፋይል ያረጋግጣሉ?"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "ፕሮፋይል {0:d} ለዚህ ፊልም ብቻ ነው። የተቀመጡ ቅንብሮችዎ አይቀየሩም።"
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "በUSB ቁልፍ ሰሌዳ ላይ Enter ወይም የUSB ተቀባይ ባለው የርቀት መቆጣጠሪያ ላይ OK ይጫኑ።"
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "እንደገና አወዳድር"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "አረጋግጥ"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "ማወዳደሩን ጨርስ"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "ይህን ማሳያ ጠብቅ"

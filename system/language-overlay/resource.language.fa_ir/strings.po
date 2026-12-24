@@ -7267,30 +7267,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "فیلترها با این خروجی صدا کار نمی‌کنند. صدا بدون آن‌ها پخش می‌شود."
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "این نمایهٔ تصویر تأیید شود؟"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "نمایهٔ {0:d} فقط برای این فیلم است. تنظیمات ذخیره‌شدهٔ شما تغییر نمی‌کند."
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "روی صفحه‌کلید USB کلید Enter یا روی کنترل دارای گیرندهٔ USB دکمهٔ OK را فشار دهید."
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "مقایسهٔ دوباره"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "تأیید"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "پایان مقایسه"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "انتظار برای این نمایشگر"

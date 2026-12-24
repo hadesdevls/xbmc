@@ -523,30 +523,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "Filtrid ei tööta selle heliväljundiga. Heli esitatakse ilma nendeta."
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "Kas kinnitada see pildiprofiil?"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "Profiil {0:d} kehtib ainult selle filmi puhul. Salvestatud sätted ei muutu."
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "Vajuta USB-klaviatuuril Enter või USB-vastuvõtjaga puldil OK."
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "Võrdle uuesti"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "Kinnita"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "Lõpeta võrdlus"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Oota seda ekraani"

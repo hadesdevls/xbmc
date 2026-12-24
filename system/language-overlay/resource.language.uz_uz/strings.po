@@ -14931,30 +14931,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "Filtrlar bu audio chiqishi bilan ishlamaydi. Ovoz ularsiz ijro etiladi."
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "Bu tasvir profili tasdiqlansinmi?"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "{0:d}-profil faqat shu film uchun. Saqlangan sozlamalar oʻzgarmaydi."
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "USB klaviaturada Enter yoki USB qabul qilgichli pultda OK tugmasini bosing."
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "Yana taqqoslash"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "Tasdiqlash"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "Yakunlash"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Bu ekranni kutish"

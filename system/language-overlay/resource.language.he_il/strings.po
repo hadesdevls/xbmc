@@ -1883,30 +1883,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "המסננים אינם פועלים עם פלט השמע הזה. השמע מתנגן בלעדיהם."
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "לאשר את פרופיל התמונה הזה?"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "פרופיל {0:d} מיועד לסרט הזה בלבד. ההגדרות השמורות לא ישתנו."
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "יש ללחוץ על Enter במקלדת USB או על OK בשלט עם מקלט USB."
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "השוואה חוזרת"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "אישור"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "סיום ההשוואה"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "המתנה לתצוגה זו"

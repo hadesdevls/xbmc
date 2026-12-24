@@ -14,7 +14,6 @@
 #include "LibInputTouch.h"
 #include "ServiceBroker.h"
 #include "interfaces/AnnouncementManager.h"
-#include "settings/HadesProfileKey.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
 
@@ -251,36 +250,6 @@ void CLibInputHandler::ProcessEvent(libinput_event *ev)
 {
   libinput_event_type type = libinput_event_get_type(ev);
   libinput_device *dev = libinput_event_get_device(ev);
-
-  // The original keyboard event is available only here. A Kodi action,
-  // repeat timer or virtual input device cannot answer the TV's question.
-  using LocalKey = KODI::SETTINGS::PROFILES::PREVIEW::CProfileKey;
-  if (type == LIBINPUT_EVENT_DEVICE_REMOVED)
-    LocalKey::Interrupt();
-  if (type == LIBINPUT_EVENT_KEYBOARD_KEY)
-  {
-    if (const auto interest = LocalKey::Watching())
-    {
-      auto* keyboard = libinput_event_get_keyboard_event(ev);
-      const auto key = libinput_event_keyboard_get_key(keyboard);
-      bool local = false;
-      if (key == KEY_ENTER || key == KEY_KPENTER || key == KEY_OK || key == KEY_SELECT)
-      {
-        // Inspect the kernel's parent chain, never the advertised name or IDs.
-        if (auto* node = libinput_device_get_udev_device(dev))
-        {
-          auto* usb = udev_device_get_parent_with_subsystem_devtype(node, "usb", "usb_device");
-          auto* host = usb ? udev_device_get_parent_with_subsystem_devtype(usb, "pci", nullptr) : nullptr;
-          const char* kind = host ? udev_device_get_sysattr_value(host, "class") : nullptr;
-          local = kind && strncmp(kind, "0x0c03", 6) == 0;
-          udev_device_unref(node);
-        }
-      }
-      LocalKey::Edge(interest, local ? dev : nullptr, key,
-                     libinput_event_keyboard_get_key_state(keyboard) == LIBINPUT_KEY_STATE_PRESSED,
-                     libinput_event_keyboard_get_time_usec(keyboard));
-    }
-  }
 
   switch (type)
   {

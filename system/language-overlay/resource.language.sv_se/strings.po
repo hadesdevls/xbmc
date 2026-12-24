@@ -215,30 +215,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "Filtren fungerar inte med den här ljudutgången. Ljudet spelas upp utan dem."
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "Bekräfta den här bildprofilen?"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "Profil {0:d} gäller bara den här filmen. Dina sparade inställningar ändras inte."
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "Tryck på Enter på ett USB-tangentbord eller OK på en fjärrkontroll med USB-mottagare."
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "Jämför igen"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "Bekräfta"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "Sluta jämföra"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Vänta på den här skärmen"

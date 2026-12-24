@@ -9747,30 +9747,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "இந்த ஒலி வெளியீட்டுடன் வடிகட்டிகள் செயல்படாது. அவை இல்லாமல் ஒலி இயங்கும்."
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "இந்தப் படச் சுயவிவரத்தை உறுதிப்படுத்தவா?"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "சுயவிவரம் {0:d} இந்தத் திரைப்படத்திற்கு மட்டுமே. சேமித்த அமைப்புகள் மாறாது."
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "USB விசைப்பலகையில் Enter அல்லது USB ஏற்பியுடன் கூடிய ரிமோட்டில் OK அழுத்தவும்."
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "மீண்டும் ஒப்பிடு"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "உறுதிப்படுத்து"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "ஒப்பீட்டை முடி"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "இந்தத் திரைக்காகக் காத்திரு"

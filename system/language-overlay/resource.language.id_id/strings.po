@@ -1027,30 +1027,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "Filter tidak berfungsi dengan keluaran audio ini. Suara diputar tanpa filter."
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "Konfirmasi profil gambar ini?"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "Profil {0:d} hanya untuk film ini. Pengaturan yang tersimpan tidak berubah."
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "Tekan Enter pada papan ketik USB atau OK pada remote dengan penerima USB."
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "Bandingkan lagi"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "Konfirmasi"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "Selesai"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Tunggu layar ini"

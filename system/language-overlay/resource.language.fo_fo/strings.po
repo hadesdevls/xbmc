@@ -12023,30 +12023,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "Filturini virka ikki við hesum ljóðúttakinum. Ljóðið verður spælt uttan tey."
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "Vátta henda myndaprofilin?"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "Profilur {0:d} er bara til henda filmin. Goymdu stillingarnar broytast ikki."
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "Trýst á Enter á einum USB-knappaborði ella OK á eini fjarstýring við USB-móttakara."
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "Samanber aftur"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "Vátta"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "Enda samanbering"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Bíða eftir hesum skíggjanum"

@@ -207,30 +207,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "滤波器不适用于此音频输出。声音将不经滤波器播放。"
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "确认此画面配置文件？"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "配置文件 {0:d} 仅用于这部影片。已保存的设置不会改变。"
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "按 USB 键盘上的 Enter 键，或按配有 USB 接收器的遥控器上的 OK 键。"
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "重新比较"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "确认"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "结束比较"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "等待此显示器"

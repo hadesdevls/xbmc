@@ -69,8 +69,6 @@
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
 #include "settings/AdvancedSettings.h"
-#include "settings/HadesProfileOwner.h"
-#include "settings/HadesProfilePreview.h"
 #include "settings/HadesProfilesKodi.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
@@ -1025,10 +1023,6 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
       m_dvBridge->Presented(presented);
     // Hades: what the next frames can keep on the screen instead of drawing it again
     m_dvShown = presented ? m_dvPrepared : DVPicture{};
-    if (m_dvProfileFrames.Tracking())
-      m_dvProfileFrames.Commit(m_dvShown.valid && !m_dvMenus && !m_outputHandover.HeldLowLatency() &&
-                                   !m_outputHandover.HeldHdr10Tunnel(),
-                               m_dvAheadPending);
     // ... and whether what the screen shows is what the check copied last
     m_dvVerifyShownCopied = presented && copied && m_dvPrepared.clean;
     m_dvVerifyShownDirect = shownDirect;
@@ -4176,8 +4170,6 @@ void DVBRIDGE::PictureProfileChanged()
 
 void DVBRIDGE::NewVideo()
 {
-  if (KODI::SETTINGS::PROFILES::PREVIEW::Active())
-    KODI::SETTINGS::PROFILES::PREVIEW::CheckOutput(0, 0, 0);
   // what the user chose for the video before is not for this one (Hades: a choice kept for the
   // file that opens is taken again by FileOpened())
   if (GetOutputChoice() != OutputChoice::AUTOMATIC)
@@ -4223,8 +4215,6 @@ void DVBRIDGE::NewVideo()
 
 void DVBRIDGE::SetOutputChoice(OutputChoice choice)
 {
-  if (KODI::SETTINGS::PROFILES::PREVIEW::Active())
-    KODI::SETTINGS::PROFILES::PREVIEW::CheckOutput(0, 0, 0);
   // (the user chose: what was kept for the file is replaced, KeepOutputChoice())
   g_dvChoiceKept = false;
   const int before = g_dvOutputChoice.exchange(static_cast<int>(choice));
@@ -9360,7 +9350,6 @@ void CWinSystemGbmGLESContext::DVProfileReread(bool nextVideo)
   CDVEngineSettings::Read read;
   // A paused picture of the same serial must be drawn again with the new settings.
   m_dvShown = {};
-  m_dvProfileFrames.Load(KODI::SETTINGS::PROFILES::PREVIEW::ForRender(DVBRIDGE::VideoNumber()));
   DVProfileEngineRead(SettingsNow(), read);
   const CDVEngineSettings resolved = CDVEngineSettings::Resolve(read, CDVEngineSettings::Advanced{});
   m_dvEngine.trims = resolved.trims;
@@ -9484,7 +9473,6 @@ void CWinSystemGbmGLESContext::DVNativeOutputEnds(bool restored)
 
 void CWinSystemGbmGLESContext::DVEngineRead()
 {
-  m_dvProfileFrames.Load(KODI::SETTINGS::PROFILES::PREVIEW::ForRender(DVBRIDGE::VideoNumber()));
   // The expert settings of native output (System > Display, "Dolby Vision engine"), with what
   // advancedsettings.xml says: <dvaheadalways>, <dvstepdown>, <dvkeeprepeats>, as before. (Hades: the
   // transport has no override there.)
@@ -10602,10 +10590,6 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     frame.tooSmall = upMethod != 0 && !upscaling;
     frame.upscaler = upscaling && m_dvBridge->Upscaled() ? upMethod : 0;
     m_dvPrepared = frame;
-    // Use the decoded picture's own video, never the one the player may already be opening.
-    if (m_dvProfileFrames.Tracking())
-      m_dvProfileFrames.Prepare(measuredPicture || hdr10Plus ? 0 : layer.video,
-                                m_displayDeclaresGen.load(std::memory_order_relaxed));
   }
   else
     m_dvShown = {};
@@ -13364,20 +13348,8 @@ void CWinSystemGbmGLESContext::PresentDVEndOfStream()
               why ? why : "not drawn");
 }
 
-KODI::SETTINGS::PROFILES::PREVIEW::CProfileOwner&
-CWinSystemGbmGLESContext::ProfileComparisonOnTV()
-{
-  if (!m_profileOwner)
-    m_profileOwner = std::make_unique<KODI::SETTINGS::PROFILES::PREVIEW::CProfileOwner>();
-  return *m_profileOwner;
-}
-
 bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset, bool withMode)
 {
-  if (m_profileOwner)
-    m_profileOwner->CancelOnTV();
-  if (KODI::SETTINGS::PROFILES::PREVIEW::Active())
-    KODI::SETTINGS::PROFILES::PREVIEW::CheckOutput(0, 0, 0);
   // Hades: whatever ends native output ends the menus in Dolby Vision (for a video, unless that hands it
   // over: m_dvMenusVideo, for the player information)
   if (std::exchange(m_dvMenus, false))
@@ -13835,29 +13807,10 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     }
   }
   m_dvPublishTime = now;
-  // No additional work per picture. Use the existing publication clock
-  // even when Home or its last reader has disappeared.
-  if (KODI::SETTINGS::PROFILES::PREVIEW::Active() || (m_profileOwner && m_profileOwner->Open()))
-  {
-    const bool live = m_dvSignalling && !m_dvMenus && !m_displayAsleep &&
-                      m_outputHandover.HoldsOutput() && !m_outputHandover.HeldHdr10Tunnel() &&
-                      !m_outputHandover.HeldLowLatency() &&
-                      m_playSummary.GetState() == KODI::UTILS::PLAYBACK_SUMMARY::State::READY;
-    const auto movie = live ? DVBRIDGE::VideoNumber() : 0;
-    const auto display = m_displayDeclaresGen.load();
-    const auto elapsedMs =
-        std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
-    if (KODI::SETTINGS::PROFILES::PREVIEW::Active())
-      KODI::SETTINGS::PROFILES::PREVIEW::CheckOutput(movie, display, elapsedMs);
-    if (m_profileOwner)
-      m_profileOwner->Check(movie, display, elapsedMs);
-  }
   auto* gui = CServiceBroker::GetGUI();
   CGUIWindow* home = gui ? gui->GetWindowManager().GetWindow(WINDOW_HOME) : nullptr;
   if (!home)
   {
-    if (m_profileOwner)
-      m_profileOwner->CancelOnTV();
     if (!force)
       PublishPlayerInfo();
     return;
@@ -14294,16 +14247,7 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     }
   }
   if (outputEpoch && *outputEpoch)
-  {
-    if (m_profileOwner)
-    {
-      if (force)
-        m_profileOwner->Interrupt();
-      else
-        m_profileOwner->StartPublication();
-    }
     home->FinishPlayerInfo(*outputEpoch, false);
-  }
   // Details use the source and output just published. Complete them before
   // the summary can withdraw a stopped or changing video. An out-of-band
   // update must still interrupt the sample without issuing fresh details.
@@ -15598,7 +15542,6 @@ bool CWinSystemGbmGLESContext::DVAheadFence()
 
 void CWinSystemGbmGLESContext::DVAheadFlipped(int64_t ns)
 {
-  m_dvProfileFrames.Flipped();
   // Hades: that frame was the first after a seek: the time since the flip before it is the seek's
   const bool afterSeek = std::exchange(m_dvAheadFlipSeek, false);
   // Hades: that frame reached the display in time (CDVPresentStall)
@@ -16095,10 +16038,7 @@ void CWinSystemGbmGLESContext::WaitDVBridgeFlip()
   if (!m_dvAheadPending)
     return;
   if (const int flip = m_DRM->TakeOutFenceFd(); flip >= 0 && WaitFence(flip, DV_FLIP_WAIT_MS))
-  {
-    m_dvProfileFrames.Flipped();
     m_dvAheadPending = false;
-  }
 }
 
 bool CWinSystemGbmGLESContext::WaitDVBridgeVBlank(bool absolute,
@@ -16578,8 +16518,6 @@ bool CWinSystemGbmGLESContext::DVPresentStalled(bool plain, double presentMs, bo
   const auto verdict = m_dvPresentStall.Presented(plain, presentMs, ahead);
   if (verdict == CDVPresentStall::Verdict::NONE)
     return false;
-  // A driver's timeout is not evidence that the flip happened.
-  m_dvProfileFrames.Commit(false, false);
   if (verdict == CDVPresentStall::Verdict::STALLED)
   {
     CLog::Log(LOGWARNING,
@@ -17091,7 +17029,6 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
 
 #ifdef HAVE_DVBRIDGE
   const unsigned int detailsVideo = publishing.values ? DVBRIDGE::VideoNumber() : 0;
-  KODI::UTILS::PLAYERINFO::PresentedProfile readerProfile;
 #endif
   // Keep the reader record outside the page map. A page alone or a summary
   // should not allocate or look up a key for it.
@@ -17951,18 +17888,6 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
         readerPicture = PictureDetails(
             hdrType, info["hades.video.hdr10plus"] == "yes", profile, compat, dv("hades.dv.layers"),
             videoWidth, videoHeight, videoFps, processing, input.signal, modeHz, decision.get());
-      // A selection can already be in the details while its first frame is still queued.
-      if (checking && publishing.values && decision && decision->on && hdrType == "dolbyvision" &&
-          input.signal == "dv" && processing.transport == 1 && m_dvShown.valid && m_dvSignalling &&
-          !m_displayAsleep && !m_dvMenus && !m_dvProfileChanged && video == detailsVideo)
-      {
-        const auto read = KODI::SETTINGS::PROFILES::PREVIEW::ForRender(video);
-        if (read.decision == decision)
-          readerProfile = m_dvProfileFrames.Sample(
-              read, m_displayDeclaresGen.load(),
-              std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count());
-        readerProfile.processing = processing;
-      }
 #endif
       info["hades.pic.profile"] = decision && decision->profile >= 0 ? decision->name : "";
       if (decision)
@@ -17984,10 +17909,6 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
   // nothing else
   // A complete set of details gets a revision. Publish none during the writes,
   // when the last reader has left or while the video is changing.
-#ifdef HAVE_DVBRIDGE
-  if (m_profileOwner)
-    m_profileOwner->StartPublication();
-#endif
   const uint64_t detailsEpoch = home->BeginPlayerInfo();
   if (detailsEpoch != m_detailsHomeEpoch)
   {
@@ -18026,11 +17947,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
       detailsVideo == DVBRIDGE::VideoNumber())
   {
     const bool settled = m_playSummary.GetState() == KODI::UTILS::PLAYBACK_SUMMARY::State::READY;
-    const auto published = home->FinishPlayerInfo(detailsEpoch, settled, &readerProfile);
-    if (m_profileOwner && m_profileOwner->Open())
-      m_profileOwner->Receive(
-          home->PresentedPlayerProfile(published),
-          std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count());
+    home->FinishPlayerInfo(detailsEpoch, settled);
   }
 #else
   if (publishing.values)

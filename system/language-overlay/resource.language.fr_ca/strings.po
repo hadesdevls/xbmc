@@ -3231,30 +3231,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "Les filtres ne fonctionnent pas avec cette sortie audio. Le son est lu sans eux."
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "Confirmer ce profil d’image?"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "Le profil {0:d} s’applique seulement à ce film. Vos réglages enregistrés restent inchangés."
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "Appuyez sur la touche Enter d’un clavier USB ou sur OK avec une télécommande à récepteur USB."
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "Comparer encore"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "Confirmer"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "Terminer"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Attendre cet écran"

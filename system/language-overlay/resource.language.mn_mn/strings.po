@@ -15611,30 +15611,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "Шүүлтүүрүүд энэ аудио гаралттай ажиллахгүй. Дуу шүүлтүүргүй тоглоно."
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "Энэ зургийн профайлыг баталгаажуулах уу?"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "{0:d} дугаар профайл зөвхөн энэ кинонд хамаарна. Хадгалсан тохиргоо өөрчлөгдөхгүй."
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "USB гар дээр Enter эсвэл USB хүлээн авагчтай удирдлага дээр OK дарна уу."
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "Дахин харьцуулах"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "Баталгаажуулах"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "Харьцуулж дуусах"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Энэ дэлгэцийг хүлээх"

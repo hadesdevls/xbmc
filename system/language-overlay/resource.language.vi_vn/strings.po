@@ -4915,30 +4915,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "Các bộ lọc không hoạt động với đầu ra âm thanh này. Âm thanh phát mà không có chúng."
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "Xác nhận hồ sơ hình ảnh này?"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "Hồ sơ {0:d} chỉ dành cho phim này. Các cài đặt đã lưu sẽ không thay đổi."
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "Nhấn Enter trên bàn phím USB hoặc OK trên điều khiển có đầu thu USB."
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "So sánh lại"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "Xác nhận"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "Kết thúc so sánh"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Chờ màn hình này"

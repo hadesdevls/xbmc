@@ -7343,30 +7343,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "Il-filtri ma jaħdmux ma’ dan il-ħruġ tal-awdjo. Il-ħoss jindaqq mingħajrhom."
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "Tikkonferma dan il-profil tal-istampa?"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "Il-profil {0:d} hu għal dan il-film biss. Is-settings issejvjati mhux se jinbidlu."
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "Agħfas Enter fuq tastiera USB jew OK fuq kontroll mill-bogħod b’riċevitur USB."
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "Erġa’ qabbel"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "Ikkonferma"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "Temm it-tqabbil"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Stenna din l-iskrin"

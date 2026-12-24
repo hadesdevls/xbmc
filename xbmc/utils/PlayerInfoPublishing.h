@@ -8,8 +8,6 @@
 
 #pragma once
 
-#include "utils/PlayerInfoFrame.h"
-
 #include <atomic>
 #include <chrono>
 #include <cstdint>
@@ -103,7 +101,6 @@ public:
   {
     Invalidate();
     m_request.reset();
-    m_profile = {};
     m_named.clear();
     m_sample = m_revision = 0;
     m_epoch.store(Next(), std::memory_order_release);
@@ -116,7 +113,6 @@ public:
   uint64_t Begin()
   {
     m_sample = m_revision = 0;
-    m_profile = {};
     return Epoch();
   }
 
@@ -132,35 +128,14 @@ public:
 
   //! A completed sample is useful even for audio and before a video
   //! settles. Only settled video details get a revision.
-  uint64_t Finish(uint64_t epoch, bool settled, const PresentedProfile* profile = nullptr)
+  void Finish(uint64_t epoch, bool settled)
   {
     if (epoch == Epoch())
     {
       m_sample = Next();
       if (settled)
         m_revision = m_sample;
-      m_profile = {};
-      if (settled && profile && profile->read.decision && !m_request.expired())
-      {
-        m_profile = *profile;
-        m_profile.reader = m_request;
-        m_profile.revision = m_revision;
-      }
-      return m_sample;
     }
-    return 0;
-  }
-
-  //! Exclude all publications preceding a local grant, including another reader's.
-  static uint64_t BeforeNextSample() { return Next(); }
-
-  //! A new reader cannot inherit a sample from its predecessor.
-  PresentedProfile Presented(uint64_t revision) const
-  {
-    if (!revision || revision != m_sample || revision != m_revision ||
-        revision != m_profile.revision || m_profile.reader.expired())
-      return {};
-    return m_profile;
   }
 
 private:
@@ -194,7 +169,6 @@ private:
   std::weak_ptr<const ScopedRequest> m_request;
   std::map<std::string, Time> m_named;
   std::atomic<uint64_t> m_epoch{Next()};
-  PresentedProfile m_profile;
   uint64_t m_revision{0};
   uint64_t m_sample{0};
 };

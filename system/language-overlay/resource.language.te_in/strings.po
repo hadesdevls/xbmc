@@ -17203,30 +17203,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "ఈ ఆడియో అవుట్‌పుట్‌తో ఫిల్టర్‌లు పని చేయవు. అవి లేకుండా ధ్వని ప్లే అవుతుంది."
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "ఈ చిత్ర ప్రొఫైల్‌ను నిర్ధారించాలా?"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "ప్రొఫైల్ {0:d} ఈ సినిమాకు మాత్రమే. సేవ్ చేసిన సెట్టింగ్‌లు మారవు."
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "USB కీబోర్డ్‌పై Enter లేదా USB రిసీవర్ ఉన్న రిమోట్‌పై OK నొక్కండి."
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "మళ్లీ పోల్చు"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "నిర్ధారించు"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "పోలిక ముగించు"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "ఈ డిస్‌ప్లే కోసం వేచి ఉండు"

@@ -291,7 +291,6 @@ void CGUIWindowManager::CreateWindows()
   Add(new CGUIWindowDebugInfo);
   Add(new CGUIWindowPointer);
   Add(new CGUIDialogYesNo);
-  Add(new CGUIDialogYesNo(WINDOW_DIALOG_HADES_PROFILE_CONFIRM));
   Add(new CGUIDialogProgress);
   Add(new CGUIDialogExtendedProgressBar);
   Add(new CGUIDialogKeyboardGeneric);
@@ -448,7 +447,6 @@ bool CGUIWindowManager::DestroyWindows()
     DestroyWindow(WINDOW_VIDEO_NAV);
     DestroyWindow(WINDOW_FILES);
     DestroyWindow(WINDOW_DIALOG_YES_NO);
-    DestroyWindow(WINDOW_DIALOG_HADES_PROFILE_CONFIRM);
     DestroyWindow(WINDOW_DIALOG_PROGRESS);
     DestroyWindow(WINDOW_DIALOG_NUMERIC);
     DestroyWindow(WINDOW_DIALOG_GAMEPAD);
@@ -780,24 +778,15 @@ void CGUIWindowManager::AddCustomWindow(CGUIWindow* pWindow)
 void CGUIWindowManager::RegisterDialog(CGUIWindow* dialog)
 {
   std::unique_lock lock(CServiceBroker::GetWinSystem()->GetGfxContext());
-  CGUIDialogYesNo* picture = nullptr;
+  // only add the window if it does not exists
   for (const auto& window : m_activeDialogs)
   {
-    const int id = window->GetID();
-    if (id == dialog->GetID())
+    if (window->GetID() == dialog->GetID())
       return;
-    if (id == WINDOW_DIALOG_HADES_PROFILE_CONFIRM)
-      picture = dynamic_cast<CGUIDialogYesNo*>(window.get());
   }
   auto it = m_mapWindows.find(dialog->GetID());
   if (it != m_mapWindows.end())
-  {
-    // A second modal may both open and close between frames. Input for
-    // that modal must not count toward the picture question underneath.
-    if (picture && dialog->IsModalDialog())
-      picture->CoverPicture(false);
     m_activeDialogs.emplace_back(it->second);
-  }
 }
 
 void CGUIWindowManager::Remove(int id)
@@ -1828,11 +1817,6 @@ void CGUIWindowManager::DeInitialize()
   {
     if (IsWindowActive(pWindow->GetID(), false))
     {
-      if (pWindow->GetID() == WINDOW_DIALOG_HADES_PROFILE_CONFIRM)
-      {
-        if (auto* question = dynamic_cast<CGUIDialogYesNo*>(pWindow.get()))
-          question->CoverPicture(true);
-      }
       pWindow->DisableAnimations();
       pWindow->Close(true);
     }

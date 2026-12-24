@@ -13687,30 +13687,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "ဖီလ်တာများသည် ဤအသံအထွက်နှင့် အလုပ်မလုပ်ပါ။ အသံကို ဖီလ်တာမပါဘဲ ဖွင့်ပါသည်။"
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "ဤရုပ်ပုံပရိုဖိုင်ကို အတည်ပြုမလား။"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "ပရိုဖိုင် {0:d} သည် ဤရုပ်ရှင်အတွက်သာ ဖြစ်သည်။ သိမ်းထားသော ဆက်တင်များ မပြောင်းပါ။"
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "USB ကီးဘုတ်တွင် Enter ကို သို့မဟုတ် USB လက်ခံကိရိယာပါသော အဝေးထိန်းတွင် OK ကို နှိပ်ပါ။"
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "ထပ်နှိုင်းယှဉ်ရန်"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "အတည်ပြုရန်"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "နှိုင်းယှဉ်မှုရပ်ရန်"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "ဤမျက်နှာပြင်ကို စောင့်ရန်"

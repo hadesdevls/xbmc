@@ -3411,30 +3411,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "Iragazkiek ez dute funtzionatzen audio-irteera honekin. Soinua haiek gabe erreproduzitzen da."
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "Irudi-profil hau berretsi nahi duzu?"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "{0:d}. profila film honetarako bakarrik da. Gordetako ezarpenak ez dira aldatuko."
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "Sakatu Enter USB teklatuan edo OK USB hargailua duen agintean."
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "Alderatu berriro"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "Berretsi"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "Amaitu alderaketa"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Itxaron pantaila honi"

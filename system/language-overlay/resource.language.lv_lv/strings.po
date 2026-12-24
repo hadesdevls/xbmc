@@ -4671,30 +4671,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "Filtri nedarbojas ar šo audio izvadi. Skaņa tiek atskaņota bez tiem."
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "Vai apstiprināt šo attēla profilu?"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "Profils {0:d} ir tikai šai filmai. Saglabātie iestatījumi nemainīsies."
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "Nospiediet Enter uz USB tastatūras vai OK uz pults ar USB uztvērēju."
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "Salīdzināt vēlreiz"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "Apstiprināt"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "Beigt salīdzināšanu"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Gaidīt šo ekrānu"

@@ -2695,30 +2695,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "この音声出力ではフィルターを使用できません。フィルターなしで再生されます。"
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "この画質プロファイルを確定しますか？"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "プロファイル {0:d} はこの映画だけが対象です。保存済みの設定は変わりません。"
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "USB キーボードの Enter キー、または USB レシーバー付きリモコンの OK ボタンを押してください。"
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "もう一度比較"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "確定"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "比較を終了"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "このディスプレイを待つ"

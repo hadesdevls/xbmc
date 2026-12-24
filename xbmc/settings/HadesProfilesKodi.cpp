@@ -10,9 +10,6 @@
 
 #include "ServiceBroker.h"
 #include "XBDateTime.h"
-#ifdef HAVE_DVBRIDGE
-#include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
-#endif
 #include "cores/VideoPlayer/FilmChoiceFile.h"
 #include "dialogs/GUIDialogFileBrowser.h"
 #include "dialogs/GUIDialogNumeric.h"
@@ -28,7 +25,6 @@
 #include "messaging/helpers/DialogOKHelper.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
-#include "settings/HadesProfilePreview.h"
 #include "settings/HadesProfilesFile.h"
 #include "settings/PictureDefaultsSetting.h"
 #include "settings/SettingControl.h"
@@ -44,7 +40,6 @@
 #include "utils/log.h"
 
 #include <algorithm>
-#include <atomic>
 #include <mutex>
 #include <string>
 #include <utility>
@@ -79,55 +74,6 @@ std::optional<Chosen> g_chosen;
 std::optional<Chosen> g_chosenFolder;
 uint64_t g_chosenGeneration = 0; //!< counts what is chosen by hand (DecideFor() takes the last)
 bool g_fileDecided = false; //!< a video of the file that plays was decided (g_kept[0] is of it)
-
-// A preview borrows only the first slot. Undo it before moving that slot
-// to the previous video. The chosen file, folder and menu revision stay put.
-using Comparison = PREVIEW::Comparison;
-struct Preview
-{
-  Comparison::Reading picture;
-  Comparison::Choice alternate;
-  Comparison comparison;
-
-  Preview(const Comparison::Reading& first, Comparison::Choice other, uint64_t now)
-    : picture(first), alternate(std::move(other)), comparison(first, alternate, now)
-  {
-    picture.signal = "dv"; // A view of caller-owned storage must not escape the call.
-  }
-};
-std::optional<Preview> g_preview; // protected by g_lock, like g_kept
-std::atomic<bool> g_comparing{false};
-std::atomic<uint64_t> g_rules{1};
-uint64_t g_decidedRules{};
-uint64_t g_decidedGeneration{};
-uint64_t g_frameSequence{}; // under g_lock, including a return to the same choice
-
-// Declare before acquiring either lock. Notify only after releasing both.
-struct Reread
-{
-  bool changed{};
-  ~Reread()
-  {
-#ifdef HAVE_DVBRIDGE
-    if (changed)
-      DVBRIDGE::PictureProfileChanged();
-#endif
-  }
-
-  void Withdraw()
-  {
-    if (!g_preview)
-      return;
-    if (g_kept[0].decision == g_preview->alternate)
-    {
-      g_kept[0].decision = g_preview->picture.current;
-      ++g_frameSequence;
-      changed = true;
-    }
-    g_preview.reset();
-    g_comparing = false;
-  }
-};
 
 std::string ChosenText(const std::optional<Chosen>& chosen)
 {
@@ -193,8 +139,6 @@ static void DecideProfile(unsigned int video,
                           const Facts& facts,
                           std::optional<uint64_t> expectedChoice)
 {
-  Reread update;
-  const uint64_t rules = PREVIEW::Rules();
   const auto directory = CSpecialProtocol::ProfileDirectory();
   const auto settings = SettingsNow();
   if (!settings)
@@ -249,13 +193,9 @@ static void DecideProfile(unsigned int video,
       g_kept[1] = {video, decision, facts};
     else
     {
-      update.Withdraw();
       if (!g_kept[0].decision || g_kept[0].video != video)
         g_kept[1] = std::move(g_kept[0]);
       g_kept[0] = {video, decision, facts};
-      ++g_frameSequence;
-      g_decidedRules = rules;
-      g_decidedGeneration = generation;
     }
     g_fileDecided = true;
     break;
@@ -285,7 +225,6 @@ void FileOpened(const std::string& path,
       folderKey = KODI::UTILITY::CDigest::Calculate(KODI::UTILITY::CDigest::Type::SHA256, folder);
   }
 
-  Reread update;
   std::optional<Chosen> chosen, folderChoice;
   {
     std::unique_lock memoryLock(g_memoryLock);
@@ -303,7 +242,6 @@ void FileOpened(const std::string& path,
     }
 
     std::unique_lock lock(g_lock);
-    update.Withdraw();
     g_fileKey = key;
     g_folderKey = std::move(folderKey);
     g_chosenFolder = std::move(folderChoice);
@@ -335,7 +273,6 @@ static Selections ChosenForFile(uint64_t& generation)
 
 bool ChooseForFile(const std::optional<Chosen>& chosen, uint64_t& generation, Scope scope)
 {
-  Reread update;
   const bool forFolder = scope == Scope::FOLDER;
   if (forFolder)
   {
@@ -357,7 +294,6 @@ bool ChooseForFile(const std::optional<Chosen>& chosen, uint64_t& generation, Sc
         return false;
       if (forFolder && (g_folderKey.empty() || !g_folderMemory.Ready()))
         return false;
-      update.Withdraw();
       key = forFolder ? g_folderKey : g_fileKey;
       (forFolder ? g_chosenFolder : g_chosen) = chosen;
       generation = ++g_chosenGeneration;
@@ -402,212 +338,6 @@ std::vector<Chosen> ChoicesInUse(int& current, uint64_t& generation, std::option
   return ManualChoices(Saved(*settings, nullptr), chosen.video, VariantOf, current, chosen.folder,
                        folderRow ? &*folderRow : nullptr);
 }
-
-namespace PREVIEW
-{
-uint64_t Rules()
-{
-  return g_rules.load();
-}
-
-bool Active()
-{
-  return g_comparing.load();
-}
-
-namespace
-{
-bool Current(const Comparison::Reading& picture)
-{
-  return g_fileDecided && g_decidedGeneration == g_chosenGeneration && g_fileDirectory &&
-         g_fileDirectory == CSpecialProtocol::ProfileDirectory() &&
-         picture.context.account == g_chosenGeneration && picture.context.movie == g_kept[0].video &&
-         picture.context.rules == g_decidedRules && g_decidedRules == Rules();
-}
-
-bool SameOwner(const Comparison::Reading& picture)
-{
-  return g_preview && picture.permission.lock() == g_preview->picture.permission.lock() &&
-         picture.reader.lock() == g_preview->picture.reader.lock();
-}
-
-bool Enabled()
-{
-  const auto settings = SettingsNow();
-  return settings && settings->GetSetting(SETTING_ON) && settings->GetBool(SETTING_ON);
-}
-} // namespace
-
-UTILS::PLAYERINFO::ProfileRead ForRender(unsigned int video)
-{
-  std::unique_lock lock(g_lock);
-  const auto& choice = g_kept[0].decision;
-  if (!video || !choice || !choice->on || !g_fileDecided || g_kept[0].video != video ||
-      !g_fileDirectory || g_fileDirectory != CSpecialProtocol::ProfileDirectory() ||
-      g_decidedGeneration != g_chosenGeneration || g_decidedRules != Rules())
-    return {};
-  return {choice, g_frameSequence, g_decidedGeneration, g_decidedRules, video};
-}
-
-std::optional<Comparison::View> Begin(const Comparison::Reading& picture, int slot, uint64_t now)
-{
-  Facts facts;
-  {
-    std::unique_lock lock(g_lock);
-    if (g_preview || !Current(picture) || !picture.current || picture.current != g_kept[0].decision ||
-        slot < 1 || static_cast<size_t>(slot) > picture.current->count)
-      return {};
-    facts = g_kept[0].facts;
-  }
-  // Never consult Kodi settings under the picture lock. The same edition of
-  // the rules and the exact original decision must survive this lookup.
-  const auto settings = SettingsNow();
-  if (!settings || !settings->GetSetting(SETTING_ON) || !settings->GetBool(SETTING_ON))
-    return {};
-  auto other = std::make_shared<const Decision>(Decide(
-      facts, Saved(*settings, nullptr), true,
-      [&settings](const std::string& id, int value) { return ValidFor(*settings, id, value); },
-      [&settings](const std::string& id) { return CurrentOf(*settings, id); }, slot - 1));
-  std::unique_lock lock(g_lock);
-  if (g_preview || !Current(picture) || picture.current != g_kept[0].decision)
-    return {};
-  auto& state = g_preview.emplace(picture, std::move(other), now);
-  const auto view = state.comparison.Read(picture, now);
-  if (!view)
-    g_preview.reset();
-  else
-    g_comparing = true;
-  return view;
-}
-
-std::optional<Comparison::View> Observe(const Comparison::Reading& picture, uint64_t now)
-{
-  const bool enabled = Enabled();
-  Reread update;
-  std::unique_lock lock(g_lock);
-  if (!SameOwner(picture))
-    return {};
-  if (!enabled || !Current(picture))
-  {
-    update.Withdraw();
-    return {};
-  }
-  auto& state = *g_preview;
-  const auto view = state.comparison.Read(picture, now);
-  if (!state.comparison.Active())
-    update.Withdraw();
-  else
-  {
-    state.picture = picture;
-    state.picture.signal = "dv";
-  }
-  return view;
-}
-
-static uint64_t Submit(const Comparison::Reading& picture,
-                       uint64_t now,
-                       uint64_t action,
-                       Comparison::Action what)
-{
-  const bool enabled = Enabled();
-  Reread update;
-  std::unique_lock lock(g_lock);
-  if (!SameOwner(picture))
-    return 0;
-  if (!enabled || !Current(picture))
-  {
-    update.Withdraw();
-    return 0;
-  }
-  auto& state = *g_preview;
-  const auto ticket = state.comparison.Request(picture, now, action, what);
-  if (!state.comparison.Active())
-    update.Withdraw();
-  else if (ticket && what != Comparison::Action::PROPOSE)
-  {
-    state.picture = picture;
-    state.picture.signal = "dv";
-    g_kept[0].decision = state.comparison.Resolve(picture, now);
-    ++g_frameSequence;
-    update.changed = true;
-  }
-  return ticket;
-}
-
-uint64_t Switch(const Comparison::Reading& picture, uint64_t now, uint64_t action, bool preview)
-{
-  return Submit(picture, now, action,
-                preview ? Comparison::Action::PREVIEW : Comparison::Action::RESTORE);
-}
-
-uint64_t Propose(const Comparison::Reading& picture, uint64_t now, uint64_t action)
-{
-  return Submit(picture, now, action, Comparison::Action::PROPOSE);
-}
-
-std::optional<Confirmed> AcceptOnTV(const Comparison::Reading& picture, uint64_t now, uint64_t action)
-{
-  // Read outside the lock. Current rejects an intervening edit of the rules.
-  const auto settings = SettingsNow();
-  const bool enabled = settings && settings->GetSetting(SETTING_ON) && settings->GetBool(SETTING_ON);
-  const auto profiles = enabled ? Saved(*settings, nullptr) : std::vector<Profile>{};
-  Reread update;
-  std::unique_lock lock(g_lock);
-  if (!SameOwner(picture))
-    return {};
-  Comparison::Choice result;
-  if (enabled && Current(picture))
-  {
-    result = g_preview->comparison.AcceptOnTV(picture, now, action);
-    if (g_preview->comparison.Active())
-      return {};
-  }
-  update.Withdraw();
-  lock.unlock();
-  if (!result || result->profile < 0 || static_cast<size_t>(result->profile) >= profiles.size())
-    return {};
-
-  // A name alone could select the first of two different rules. Reuse the
-  // movie picker, including its treatment of identical copies of one rule.
-  int current = -1;
-  for (const auto& selected : ManualChoices(profiles, {}, VariantOf, current))
-  {
-    const int index = ForcedOf(selected, profiles, nullptr, VariantOf);
-    if (index >= 0 && profiles[index] == profiles[result->profile])
-      return Confirmed{result, picture.context, selected};
-  }
-  return {};
-}
-
-bool Owns(const std::shared_ptr<const Comparison::Grant>& grant)
-{
-  std::unique_lock lock(g_lock);
-  return grant && g_preview && grant == g_preview->picture.permission.lock();
-}
-
-void Release(const std::shared_ptr<const Comparison::Grant>& grant)
-{
-  Reread update;
-  std::unique_lock lock(g_lock);
-  if (grant && g_preview && grant == g_preview->picture.permission.lock())
-    update.Withdraw();
-}
-
-void CheckOutput(unsigned int video, uint64_t display, uint64_t now)
-{
-  const bool enabled = video && Enabled();
-  Reread update;
-  std::unique_lock lock(g_lock);
-  if (!g_preview)
-    return;
-  auto& state = *g_preview;
-  const auto& picture = state.picture;
-  if (!enabled || !Current(picture) || video != picture.context.movie ||
-      display != picture.context.display ||
-      state.comparison.Resolve(picture, now) != g_kept[0].decision || !state.comparison.Active())
-    update.Withdraw();
-}
-} // namespace PREVIEW
 
 std::shared_ptr<const Decision> DecisionOf(unsigned int video)
 {
@@ -1575,16 +1305,6 @@ bool CProfilesSettings::OnSettingChanging(const std::shared_ptr<const CSetting>&
   CLog::Log(LOGWARNING, "Picture profiles: a text that is not read was refused ({}); the profiles "
                         "before are kept", why);
   return false;
-}
-
-void CProfilesSettings::OnSettingChanged(const std::shared_ptr<const CSetting>& setting)
-{
-  if (!setting)
-    return;
-  Reread update;
-  std::unique_lock lock(g_lock);
-  ++g_rules;
-  update.Withdraw();
 }
 
 void CProfilesSettings::OnSettingAction(const std::shared_ptr<const CSetting>& setting)

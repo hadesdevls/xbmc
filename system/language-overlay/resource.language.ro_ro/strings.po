@@ -1379,30 +1379,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "Filtrele nu funcționează cu această ieșire audio. Sunetul este redat fără ele."
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "Confirmați acest profil de imagine?"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "Profilul {0:d} este doar pentru acest film. Setările salvate nu se vor schimba."
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "Apăsați Enter pe o tastatură USB sau OK pe o telecomandă cu receptor USB."
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "Comparați din nou"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "Confirmați"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "Opriți comparația"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "Așteaptă acest ecran"

@@ -1027,30 +1027,6 @@ msgctxt "#65849"
 msgid "The filters do not work with this audio output. Sound plays without them."
 msgstr "이 오디오 출력에서는 필터가 작동하지 않습니다. 소리는 필터 없이 재생됩니다."
 
-msgctxt "#65850"
-msgid "Confirm this picture profile?"
-msgstr "이 화면 프로파일을 확정할까요?"
-
-msgctxt "#65851"
-msgid "Profile {0:d} is for this movie only. Your saved settings won’t change."
-msgstr "이 영화에만 적용할 프로파일입니다({0:d}번). 저장된 설정은 바뀌지 않습니다."
-
-msgctxt "#65852"
-msgid "Press Enter on a USB keyboard or OK on a remote with a USB receiver."
-msgstr "USB 키보드에서 Enter 키를 누르거나 USB 수신기가 있는 리모컨에서 OK 버튼을 누르세요."
-
-msgctxt "#65853"
-msgid "Compare again"
-msgstr "다시 비교"
-
-msgctxt "#65854"
-msgid "Confirm"
-msgstr "확정"
-
-msgctxt "#65855"
-msgid "End comparison"
-msgstr "비교 종료"
-
 msgctxt "#65900"
 msgid "Wait for this display"
 msgstr "이 디스플레이 기다리기"

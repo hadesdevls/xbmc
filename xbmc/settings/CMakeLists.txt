@@ -28,9 +28,6 @@ set(HEADERS AdvancedSettings.h
             DisplaySettings.h
             ResolutionListReplace.h
             GameSettings.h
-            HadesProfileKey.h
-            HadesProfileOwner.h
-            HadesProfilePreview.h
             HadesEqualizer.h
             HadesPcmEditor.h
             HadesProfiles.h
