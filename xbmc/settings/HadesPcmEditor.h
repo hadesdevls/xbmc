@@ -82,7 +82,9 @@ void Edit(Dialog& dialog, const Output& output)
   {
     if (const auto* candidate = std::get_if<Import::Candidate>(&*result))
     {
-      if (dialog.Review(output, candidate->Contents(), true))
+      if (!ChangesSound(candidate->Contents().profile))
+        dialog.Neutral();
+      else if (dialog.Review(output, candidate->Contents(), true))
       {
         changed = dialog.Current(output) != owner;
         if (!changed && owner->Confirm(output.account, ticket, *candidate))

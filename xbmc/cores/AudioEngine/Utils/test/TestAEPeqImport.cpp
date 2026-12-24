@@ -85,7 +85,7 @@ TEST(TestAEPeqImport, RejectedOrCancelledEditsKeepTheActiveProfileAndUndo)
   auto broken = Load(selection.Begin(), FIRST + "\nUnknown: 1");
   EXPECT_EQ(3u, std::get<Failure>(broken).line);
   auto loud = Load(selection.Begin(), "Filter: ON PK Fc 1000 Hz Gain 12 dB Q 1");
-  EXPECT_EQ(DesignError::Reason::INSUFFICIENT_HEADROOM, std::get<DesignError>(loud).reason);
+  EXPECT_DOUBLE_EQ(12, std::get<Import::Candidate>(loud).Contents().loweredDb);
   const auto edit = selection.Begin();
   auto candidate = Load(edit, "Preamp: -30 dB");
   EXPECT_TRUE(selection.Cancel(edit));
@@ -168,7 +168,7 @@ TEST(TestAEPeqImport, AWorkerCanOutliveTheDialogWithoutPublishingItsResult)
   }
   start.set_value();
   const auto result = future.get();
-  EXPECT_EQ(DesignError::Reason::CANCELLED, std::get<DesignError>(result).reason);
+  EXPECT_EQ(InputError::CANCELLED, std::get<InputError>(result));
 }
 
 #if defined(TARGET_LINUX)
@@ -270,8 +270,8 @@ TEST_F(TestAEPeqLocal, OnlyAFreshSelectionReadsAnEditedFile)
   EXPECT_EQ(3u, std::get<Failure>(malformed).line);
   ASSERT_TRUE(Write("Filter: ON PK Fc 1000 Hz Gain 12 dB Q 1"));
   const auto loud = load();
-  ASSERT_TRUE(std::holds_alternative<DesignError>(loud));
-  EXPECT_EQ(DesignError::Reason::INSUFFICIENT_HEADROOM, std::get<DesignError>(loud).reason);
+  ASSERT_TRUE(std::holds_alternative<Import::Candidate>(loud));
+  EXPECT_DOUBLE_EQ(12, std::get<Import::Candidate>(loud).Contents().loweredDb);
   ASSERT_TRUE(Write("Preamp: -20 dB"));
   const auto changed = load();
   ASSERT_TRUE(std::holds_alternative<Import::Candidate>(changed));
@@ -302,7 +302,7 @@ TEST_F(TestAEPeqLocal, DoesNotOpenRedirectedOrCancelledSelections)
   const auto cancelled = selection.Begin();
   ASSERT_TRUE(selection.Cancel(cancelled));
   const auto stopped = LoadLocal(*cancelled, path);
-  EXPECT_EQ(DesignError::Reason::CANCELLED, std::get<DesignError>(stopped).reason);
+  EXPECT_EQ(InputError::CANCELLED, std::get<InputError>(stopped));
   const auto leaf = path.substr(folder.size());
   const auto parent = folder.substr(folder.rfind('/'));
   const std::vector<std::string> rejected{

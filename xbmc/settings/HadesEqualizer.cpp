@@ -170,19 +170,14 @@ struct Dialog
 
   void Report(const Import::Result& result) const
   {
-    if (const auto* design = std::get_if<DesignError>(&result))
-    {
-      if (design->reason == DesignError::Reason::CANCELLED)
-        return;
-      if (design->reason == DesignError::Reason::INSUFFICIENT_HEADROOM)
-        return Message(Label(65848));
-      if (design->line)
-        return Message(StringUtils::Format(Label(65847), design->line));
-    }
+    if (const auto* error = std::get_if<InputError>(&result); error && *error == InputError::CANCELLED)
+      return;
     if (const auto* failure = std::get_if<Failure>(&result); failure && failure->line)
       return Message(StringUtils::Format(Label(65847), failure->line));
     Message(Label(65846));
   }
+
+  void Neutral() const { Message(Label(65817)); }
 
   bool Review(const Output& output, const Preview& preview, bool apply) const
   {
@@ -210,8 +205,14 @@ struct Dialog
         return false;
       }
       if (static_cast<size_t>(selected) == preview.profile.channels.size())
-        return apply && HELPERS::ShowYesNoDialogText(CVariant{Label(65844)}, CVariant{Label(65839)}) ==
+      {
+        const auto text = preview.loweredDb > 0
+                              ? StringUtils::Format(Label(65848),
+                                                    StringUtils::Format("{:.1f}", preview.loweredDb))
+                              : Label(65839);
+        return apply && HELPERS::ShowYesNoDialogText(CVariant{Label(65844)}, CVariant{text}) ==
                             HELPERS::DialogResponse::CHOICE_YES;
+      }
       const auto& channel = preview.profile.channels[selected];
       std::vector<std::string> bands;
       for (const auto& band : channel.effects)

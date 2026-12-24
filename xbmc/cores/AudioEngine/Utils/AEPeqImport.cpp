@@ -25,11 +25,6 @@ namespace AE::PEQ
 {
 namespace
 {
-DesignError Cancelled()
-{
-  return {DesignError::Reason::CANCELLED, AE_CH_NULL, 0};
-}
-
 using Text = std::variant<InputError, std::string>;
 
 Text ReadText(std::istream& input, uint64_t length)
@@ -159,7 +154,7 @@ Import::Candidate::Candidate(std::stop_token token, Preview view)
 std::optional<Import::Result> Import::Claim() const
 {
   if (m_cancel.stop_requested())
-    return Cancelled();
+    return InputError::CANCELLED;
   if (m_started.test_and_set(std::memory_order_relaxed))
     return InputError::ALREADY_READ;
   return std::nullopt;
@@ -184,7 +179,7 @@ Import::Result LoadLocal(const Import& request, const std::string& path)
   struct stat before{};
   const auto file = PinFile(path, stop, before);
   if (stop.stop_requested())
-    return Cancelled();
+    return InputError::CANCELLED;
   if (!file)
     return InputError::UNREADABLE;
   const auto length = static_cast<uint64_t>(before.st_size);
@@ -200,7 +195,7 @@ Import::Result LoadLocal(const Import& request, const std::string& path)
   };
   const auto text = read();
   if (stop.stop_requested())
-    return Cancelled();
+    return InputError::CANCELLED;
   if (const auto* error = std::get_if<InputError>(&text))
     return *error;
 
@@ -210,7 +205,7 @@ Import::Result LoadLocal(const Import& request, const std::string& path)
   struct stat after{};
   const auto selected = PinFile(path, stop, after);
   if (stop.stop_requested())
-    return Cancelled();
+    return InputError::CANCELLED;
   if (!same || !selected || !Unchanged(before, after))
     return InputError::UNREADABLE;
   return request.MakePreview(std::get<std::string>(text));
@@ -219,13 +214,23 @@ Import::Result LoadLocal(const Import& request, const std::string& path)
 
 Import::Result Import::MakePreview(std::string_view text) const
 {
-  const auto stop = m_cancel.get_token();
-  auto result = Prepare(text, m_output.layout, m_output.sampleRate, stop);
-  if (auto* failure = std::get_if<Failure>(&result))
+  const auto read = Read(text);
+  if (const auto* failure = std::get_if<Failure>(&read))
     return *failure;
-  if (auto* failure = std::get_if<DesignError>(&result))
+  const auto& file = std::get<Profile>(read);
+  Preview view{{}, MissingDb(file), {}};
+  auto paths = Prepare(file, view.loweredDb, m_output.layout, m_output.sampleRate);
+  if (const auto* failure = std::get_if<Failure>(&paths))
     return *failure;
-  return Candidate(stop, std::get<Preview>(std::move(result)));
+  view.paths = std::get<std::vector<Path>>(std::move(paths));
+  for (const auto speaker : m_output.layout)
+  {
+    view.profile.channels.push_back(file.For(speaker));
+    view.profile.channels.back().speaker = speaker;
+  }
+  if (m_cancel.stop_requested())
+    return InputError::CANCELLED;
+  return Candidate(m_cancel.get_token(), std::move(view));
 }
 
 void Selection::Bind(std::optional<Output> output)

@@ -11,7 +11,6 @@
 #include "AEPeqText.h"
 
 #include <span>
-#include <stop_token>
 
 namespace AE::PEQ
 {
@@ -25,36 +24,22 @@ struct Path
 {
   double gain{1};
   std::vector<Biquad> sections;
-  double peakBound{1}; // Sample peak estimate for an input bounded by unity.
   bool Neutral() const { return gain == 1 && sections.empty(); }
 };
 
-struct Preview
-{
-  Profile profile; // Only the speakers of the output, in their order.
-  std::vector<Path> paths;
-};
+// The filters of each speaker of an output, in its order. The volume of all of
+// them is lowered by the same amount, which keeps their balance. The failure
+// is the line of a filter that this rate cannot carry.
+[[nodiscard]] std::variant<Failure, std::vector<Path>> Prepare(const Profile& profile,
+                                                               double loweredDb,
+                                                               std::span<const AEChannel> speakers,
+                                                               unsigned int sampleRate);
 
-struct DesignError
-{
-  enum class Reason
-  {
-    CANCELLED,
-    UNSTABLE,
-    INSUFFICIENT_HEADROOM,
-    INDETERMINATE
-  };
-  Reason reason;
-  AEChannel speaker;
-  size_t line;
-};
+// Whether any speaker sounds different.
+[[nodiscard]] bool ChangesSound(const Profile& profile);
 
-using DesignResult = std::variant<Failure, DesignError, Preview>;
-
-// Prepare all speakers away from the audio thread. This never changes an active profile.
-// A caller must also confirm that the same user, device and layout are still current.
-[[nodiscard]] DesignResult Prepare(std::string_view text,
-                                   std::span<const AEChannel> layout,
-                                   unsigned int sampleRate,
-                                   std::stop_token stop = {});
+// How far the volume has to go down, in steps of 0.1 dB, so that the preamp
+// covers the highest point of the curve of every speaker. It holds for all the
+// rates at which an output can open. Not for the audio thread.
+[[nodiscard]] double MissingDb(const Profile& profile);
 } // namespace AE::PEQ

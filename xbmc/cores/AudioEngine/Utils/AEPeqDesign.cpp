@@ -8,6 +8,8 @@
 
 #include "AEPeqDesign.h"
 
+#include <algorithm>
+#include <cmath>
 #include <complex>
 #include <numbers>
 
@@ -15,9 +17,6 @@ namespace AE::PEQ
 {
 namespace
 {
-using Reason = DesignError::Reason;
-using Complex = std::complex<long double>;
-
 // From the Audio EQ Cookbook by Robert Bristow-Johnson. A shelf has half its
 // gain, in dB, at the frequency of the filter.
 Biquad Section(const Band& band, unsigned int rate)
@@ -50,170 +49,122 @@ bool Stable(const Biquad& b)
          std::abs(b.a2) < 1. && 1.L + b.a1 + b.a2 > 0 && 1.L - b.a1 + b.a2 > 0;
 }
 
-struct State
+double Level(const Path& path, double angle)
 {
-  long double x{}, y{};
+  const std::complex<double> z(std::cos(angle), -std::sin(angle));
+  double level = path.gain;
+  for (const auto& b : path.sections)
+    level *= std::abs((b.b0 + z * (b.b1 + z * b.b2)) / (1. + z * (b.a1 + z * b.a2)));
+  return level;
+}
 
-  long double Next(const Biquad& b, long double input)
-  {
-    const long double output = b.b0 * input + x;
-    x = b.b1 * input + y - b.a1 * output;
-    y = b.b2 * input - b.a2 * output;
-    return output;
-  }
-};
-
-// With zero input the remaining response is (x + y/z) / ((1 - p/z)(1 - q/z)).
-// Bound its absolute sum by the product of the two geometric series. When the
-// poles are distinct the partial fractions can give a much tighter estimate.
-struct Decay
+// The highest point of the curve. Between two filters it is broad. Next to one
+// it can be as narrow as that filter, so look closer there.
+double Loudest(const Path& path, const Channel& channel, unsigned int rate)
 {
-  Complex p, q;
-  long double left, right, gap, impulse;
-  State state;
-
-  long double Tail(const State& s) const
+  const double top = rate / 2.;
+  std::vector<double> points{0, top};
+  for (double f = 1; f < top; f *= std::exp2(1. / 48))
+    points.push_back(f);
+  for (const Band& band : channel.effects)
   {
-    const long double product = (std::abs(s.x) + std::abs(s.y)) / (left * right);
-    if (gap < 1.e-7L)
-      return product;
-    const long double separate =
-        (std::abs(s.x * p + s.y) / left + std::abs(s.x * q + s.y) / right) / gap;
-    return std::min(product, separate);
+    if (!band.on)
+      continue;
+    points.push_back(band.frequency);
+    const double width = 1 / (band.q * std::pow(10., std::abs(band.db) / 40));
+    for (double step = width / 8; step < 0.02; step *= std::numbers::sqrt2)
+      for (const double f : {band.frequency * (1 - step), band.frequency * (1 + step)})
+        if (f > 0 && f < top)
+          points.push_back(f);
   }
+  std::sort(points.begin(), points.end());
 
-  bool Init(const Biquad& b)
+  const double scale = 2 * std::numbers::pi / rate;
+  std::vector<double> levels;
+  levels.reserve(points.size());
+  for (const double f : points)
+    levels.push_back(Level(path, f * scale));
+  double best = *std::max_element(levels.begin(), levels.end());
+  const double close = best / 2;
+  for (size_t i = 1; i + 1 < points.size(); ++i)
   {
-    const long double half = -static_cast<long double>(b.a1) / 2;
-    const auto offset = std::sqrt(Complex{half * half - b.a2, 0});
-    p = half + offset;
-    q = half - offset;
-    left = 1 - std::abs(p);
-    right = 1 - std::abs(q);
-    gap = std::abs(p - q);
-    if (!(left > 0 && right > 0))
-      return false;
-    State unit;
-    const long double first = unit.Next(b, 1);
-    impulse = std::abs(first) + Tail(unit);
-    return std::isfinite(impulse);
-  }
-};
-
-using Estimate = std::variant<Reason, double>;
-
-Estimate Check(const Path& path, std::stop_token stop, size_t& budget)
-{
-  // A sinusoidal sweep alone cannot bound a transient. Sum the absolute
-  // impulse of the cascade, then propagate each stage's remaining state
-  // through its successors. Reserve a margin for arithmetic and rounding.
-  constexpr long double ceiling = 0.99999L;
-  if (path.Neutral())
-    return 1.;
-  if (path.sections.empty())
-  {
-    if (path.gain > ceiling)
-      return Reason::INSUFFICIENT_HEADROOM;
-    return path.gain;
-  }
-
-  const size_t count = path.sections.size();
-  std::vector<Decay> stages(count);
-  for (size_t i = 0; i < count; ++i)
-    if (!stages[i].Init(path.sections[i]))
-      return Reason::UNSTABLE;
-
-  long double sum = 0;
-  constexpr size_t batch = 128;
-  for (size_t n = 0; n < (1u << 20); n += batch)
-  {
-    if (stop.stop_requested())
-      return Reason::CANCELLED;
-    if (budget < count * batch)
-      return Reason::INDETERMINATE;
-    budget -= count * batch;
-    for (size_t j = 0; j < batch; ++j)
+    if (levels[i] < close || levels[i] < levels[i - 1] || levels[i] < levels[i + 1])
+      continue;
+    double low = points[i - 1];
+    double high = points[i + 1];
+    for (int n = 0; n < 60; ++n)
     {
-      long double value = n == 0 && j == 0 ? path.gain : 0.L;
-      for (size_t i = 0; i < count; ++i)
-        value = stages[i].state.Next(path.sections[i], value);
-      sum += std::abs(value);
+      const double a = low + (high - low) / 3;
+      const double b = high - (high - low) / 3;
+      const double x = Level(path, a * scale);
+      const double y = Level(path, b * scale);
+      best = std::max({best, x, y});
+      (x < y ? low : high) = x < y ? a : b;
     }
-    if (!std::isfinite(sum))
-      return Reason::INDETERMINATE;
-    if (sum > ceiling)
-      return Reason::INSUFFICIENT_HEADROOM;
-
-    long double tail = 0;
-    for (const auto& stage : stages)
-      tail = tail * stage.impulse + stage.Tail(stage.state);
-    if (std::isfinite(tail) && sum + tail <= ceiling)
-      return static_cast<double>(sum + tail);
   }
-  return Reason::INDETERMINATE;
+  return best;
 }
 } // namespace
 
-DesignResult Prepare(std::string_view text,
-                     std::span<const AEChannel> layout,
-                     unsigned int sampleRate,
-                     std::stop_token stop)
+std::variant<Failure, std::vector<Path>> Prepare(const Profile& profile,
+                                                 double loweredDb,
+                                                 std::span<const AEChannel> speakers,
+                                                 unsigned int sampleRate)
 {
-  if (stop.stop_requested())
-    return DesignError{Reason::CANCELLED, AE_CH_NULL, 0};
-  const auto read = Read(text);
-  if (auto* error = std::get_if<Failure>(&read))
-    return *error;
-
-  Preview result;
-  for (const auto speaker : layout)
+  std::vector<Path> paths;
+  paths.reserve(speakers.size());
+  for (const auto speaker : speakers)
   {
-    result.profile.channels.push_back(std::get<Profile>(read).For(speaker));
-    result.profile.channels.back().speaker = speaker;
-  }
-  result.paths.reserve(layout.size());
-  size_t budget = 1u << 25; // Total section evaluations across all speakers.
-  for (const auto& channel : result.profile.channels)
-  {
-    if (stop.stop_requested())
-      return DesignError{Reason::CANCELLED, AE_CH_NULL, 0};
-    Path path;
-    path.gain = std::pow(10., channel.preDb / 20.);
-    if (!(path.gain > 0) || !std::isfinite(path.gain))
-      return DesignError{Reason::INDETERMINATE, channel.speaker, channel.preampLine};
-    size_t first = channel.preampLine;
+    const auto& channel = profile.For(speaker);
+    Path path{std::pow(10., (channel.preDb - loweredDb) / 20.), {}};
     for (const Band& band : channel.effects)
     {
       if (!band.on || band.db == 0)
         continue;
-      if (band.frequency >= sampleRate * 0.5)
+      if (band.frequency >= sampleRate / 2.)
         return Failure{Code::FREQUENCY, band.line};
       const auto section = Section(band, sampleRate);
       if (!Stable(section))
-        return DesignError{Reason::UNSTABLE, channel.speaker, band.line};
-      if (!first)
-        first = band.line;
+        return Failure{Code::FREQUENCY, band.line};
       path.sections.push_back(section);
     }
-
-    // A shared setting often covers every speaker. Reuse only the estimate,
-    // never the filter history of another channel.
-    const auto same = std::find_if(result.paths.begin(), result.paths.end(), [&](const auto& old) {
-      return old.gain == path.gain && old.sections == path.sections;
-    });
-    if (same != result.paths.end())
-      path.peakBound = same->peakBound;
-    else
-    {
-      const auto checked = Check(path, stop, budget);
-      if (const auto* error = std::get_if<Reason>(&checked))
-        return DesignError{*error, channel.speaker, first};
-      path.peakBound = std::get<double>(checked);
-    }
-    result.paths.emplace_back(std::move(path));
+    paths.push_back(std::move(path));
   }
-  if (stop.stop_requested())
-    return DesignError{Reason::CANCELLED, AE_CH_NULL, 0};
-  return result;
+  return paths;
+}
+
+bool ChangesSound(const Profile& profile)
+{
+  return std::any_of(profile.channels.begin(), profile.channels.end(),
+                     [](const Channel& channel)
+                     {
+                       return channel.preDb != 0 ||
+                              std::any_of(channel.effects.begin(), channel.effects.end(),
+                                          [](const Band& band) { return band.on && band.db != 0; });
+                     });
+}
+
+double MissingDb(const Profile& profile)
+{
+  double loudest = 0;
+  for (size_t i = 0; i < profile.channels.size(); ++i)
+  {
+    const auto& channel = profile.channels[i];
+    const auto same = [&](const Channel& other)
+    { return other.preDb == channel.preDb && other.effects == channel.effects; };
+    if (std::any_of(profile.channels.begin(), profile.channels.begin() + i, same))
+      continue;
+    // Close to half the rate a filter has another curve at each rate.
+    for (const unsigned int rate :
+         {32000, 44100, 48000, 64000, 88200, 96000, 176400, 192000, 352800, 384000})
+    {
+      const auto made = Prepare(profile, 0, std::span(&channel.speaker, 1), rate);
+      if (const auto* paths = std::get_if<std::vector<Path>>(&made))
+        loudest = std::max(loudest, Loudest(paths->front(), channel, rate));
+    }
+  }
+  // Many programs round the preamp that they write to one decimal.
+  const double missing = 20 * std::log10(std::max(loudest, 1.));
+  return missing <= 0.05 ? 0 : std::ceil(missing * 10 - 1.e-5) / 10;
 }
 } // namespace AE::PEQ

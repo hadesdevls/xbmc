@@ -16,6 +16,7 @@
 #include <iosfwd>
 #include <memory>
 #include <optional>
+#include <stop_token>
 #include <string>
 #include <string_view>
 
@@ -38,7 +39,15 @@ enum class InputError
   SHORT_READ,
   EXTRA_DATA,
   UNREADABLE,
-  ALREADY_READ
+  ALREADY_READ,
+  CANCELLED
+};
+
+struct Preview
+{
+  Profile profile; // Only the speakers of the output, in their order.
+  double loweredDb; // What the volume goes down because the preamp of the file is not enough.
+  std::vector<Path> paths;
 };
 
 class Selection;
@@ -61,7 +70,7 @@ public:
     std::shared_ptr<const Preview> m_view;
   };
 
-  using Result = std::variant<InputError, Failure, DesignError, Candidate>;
+  using Result = std::variant<InputError, Failure, Candidate>;
   [[nodiscard]] Result Load(std::istream& input, uint64_t length) const;
   const Output& Destination() const { return m_output; }
 

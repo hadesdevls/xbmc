@@ -30872,6 +30872,12 @@ msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr ""
 
+#. Hades: PCM equalizer
+#: xbmc/settings/HadesEqualizer.cpp
+msgctxt "#65817"
+msgid "These filters do not change the sound."
+msgstr ""
+
 #. Hades: bitmap subtitle placement
 #: system/settings/settings.xml
 msgctxt "#65820"
@@ -31040,10 +31046,10 @@ msgctxt "#65847"
 msgid "Check the filter settings on line {0}."
 msgstr ""
 
-#. Hades: PCM equalizer
+#. Hades: PCM equalizer (the number is in dB, like 3.5)
 #: xbmc/settings/HadesEqualizer.cpp
 msgctxt "#65848"
-msgid "Lower the preamp gain to avoid clipping."
+msgid "The volume will be lowered by {0} dB to avoid distortion."
 msgstr ""
 
 #. Hades: PCM equalizer
