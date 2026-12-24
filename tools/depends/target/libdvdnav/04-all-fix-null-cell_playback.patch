@@ -1,0 +1,44 @@
+From 2ffc50b5c37a6ddc086829203fc44e95588198dd Mon Sep 17 00:00:00 2001
+From: Aaron Wood <aaron@resfury.com>
+Date: Sun, 7 Jun 2026 17:04:28 -0400
+Subject: [PATCH] Fix null pointer dereference of cell_playback in play_Cell
+ and play_Cell_post
+
+When parsing malformed or obfuscated DVDs where a PGC reports nr_of_cells > 0
+but has a NULL cell_playback table, accessing cell_playback triggers a segfault.
+
+This adds a NULL check before dereferencing cell_playback in both play_Cell
+and play_Cell_post. If the table is missing, it gracefully bails out via
+play_PGC_post(vm), avoiding a crash.
+---
+ src/vm/play.c | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/src/vm/play.c b/src/vm/play.c
+index c5da313f1723..0f1fe6744a32 100644
+--- a/src/vm/play.c
++++ b/src/vm/play.c
+@@ -211,6 +211,11 @@ link_t play_Cell(vm_t *vm) {
+     return play_PGC_post(vm);
+   }
+ 
++  if ((vm->state).pgc->cell_playback == NULL) {
++    /* Invalid PGC: cell_playback is missing */
++    return play_PGC_post(vm);
++  }
++
+   /* Multi angle/Interleaved */
+   switch((vm->state).pgc->cell_playback[(vm->state).cellN - 1].block_mode) {
+   case 0: /*  Normal */
+@@ -274,6 +279,11 @@ link_t play_Cell_post(vm_t *vm) {
+   Log3(vm, "play_Cell_post: (vm->state).cellN (%i)", (vm->state).cellN);
+ #endif
+ 
++  if ((vm->state).pgc->cell_playback == NULL) {
++    /* Invalid PGC: cell_playback is missing */
++    return play_PGC_post(vm);
++  }
++
+   cell = &(vm->state).pgc->cell_playback[(vm->state).cellN - 1];
+ 
+   /* Still time is already taken care of before we get called. */

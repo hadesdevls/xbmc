@@ -8,7 +8,22 @@ DEPS = ../../Makefile.include LIBDVDREAD-VERSION Makefile ../../download-files.i
                                   06-win-remove_config_h.patch \
                                   07-emscripten-bswap.patch \
                                   08-win-ssize_t.patch \
-                                  09-all-disableprobe.patch
+                                  09-all-disableprobe.patch \
+                                  10-all-dvd_reader-check-args-before-deref.patch \
+                                  11-all-nav_read-zero-init-pci.patch \
+                                  12-all-dvd_udf-document-UDFGetAVDP-returns.patch \
+                                  13-all-dvd_udf-UDFGetAVDP-returns-0-or-1.patch \
+                                  14-all-dvd_udf-fix-bogus-error-returns.patch \
+                                  15-all-dvd_udf-UDFFindFile-0-on-error.patch \
+                                  16-all-dvd_udf-DVDReadLBUDF-returns-ssize_t.patch \
+                                  17-all-dvd_udf-dont-hide-read-errors-in-UDFGetAVDP.patch \
+                                  18-all-ifo_read-PTT-no-unaligned-cast.patch \
+                                  19-all-ifo_read-PTT-no-read-past-end.patch \
+                                  20-all-dvd_reader-correct-size-path-buffer.patch \
+                                  21-all-dvd_reader-bound-directory-path.patch \
+                                  22-all-dvd_udf-backup-VDS-from-rvds.patch \
+                                  23-all-ifo_read-avoid-large-negative-info_length.patch \
+                                  24-all-ifo_read-error-if-vobu_admap-last_byte-too-small.patch
 
 MESON_BUILD_TYPE=release
 
@@ -46,6 +61,21 @@ all: .installed-$(PLATFORM)
 	cd $(PLATFORM); patch -p1 -i ../01-all-disableopendir.patch
 	cd $(PLATFORM); patch -p1 -i ../02-all-disablesymlink.patch
 	cd $(PLATFORM); patch -p1 -i ../09-all-disableprobe.patch
+	cd $(PLATFORM); patch -p1 -i ../10-all-dvd_reader-check-args-before-deref.patch
+	cd $(PLATFORM); patch -p1 -i ../11-all-nav_read-zero-init-pci.patch
+	cd $(PLATFORM); patch -p1 -i ../12-all-dvd_udf-document-UDFGetAVDP-returns.patch
+	cd $(PLATFORM); patch -p1 -i ../13-all-dvd_udf-UDFGetAVDP-returns-0-or-1.patch
+	cd $(PLATFORM); patch -p1 -i ../14-all-dvd_udf-fix-bogus-error-returns.patch
+	cd $(PLATFORM); patch -p1 -i ../15-all-dvd_udf-UDFFindFile-0-on-error.patch
+	cd $(PLATFORM); patch -p1 -i ../16-all-dvd_udf-DVDReadLBUDF-returns-ssize_t.patch
+	cd $(PLATFORM); patch -p1 -i ../17-all-dvd_udf-dont-hide-read-errors-in-UDFGetAVDP.patch
+	cd $(PLATFORM); patch -p1 -i ../18-all-ifo_read-PTT-no-unaligned-cast.patch
+	cd $(PLATFORM); patch -p1 -i ../19-all-ifo_read-PTT-no-read-past-end.patch
+	cd $(PLATFORM); patch -p1 -i ../20-all-dvd_reader-correct-size-path-buffer.patch
+	cd $(PLATFORM); patch -p1 -i ../21-all-dvd_reader-bound-directory-path.patch
+	cd $(PLATFORM); patch -p1 -i ../22-all-dvd_udf-backup-VDS-from-rvds.patch
+	cd $(PLATFORM); patch -p1 -i ../23-all-ifo_read-avoid-large-negative-info_length.patch
+	cd $(PLATFORM); patch -p1 -i ../24-all-ifo_read-error-if-vobu_admap-last_byte-too-small.patch
 ifeq ($(TARGET_PLATFORM),windows)
 	cd $(PLATFORM); patch -p1 -i ../03-win-add_defines.patch
 	cd $(PLATFORM); patch -p1 -i ../04-win-uwp_compat.patch

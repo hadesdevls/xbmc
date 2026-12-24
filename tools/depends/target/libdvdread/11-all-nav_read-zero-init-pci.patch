@@ -1,0 +1,27 @@
+From 534350c18c01dd1b85c7ec5e0f05db3d66351c7c Mon Sep 17 00:00:00 2001
+From: Jean-Baptiste Kempf <jb@kyber.tech>
+Date: Fri, 31 Jul 2026 18:00:36 +0000
+Subject: [PATCH] nav_read: zero-initialize the PCI structure before parsing
+
+navRead_PCI fills the structure field by field. Now that pci_t is no
+longer packed, it needs init.
+---
+ src/nav_read.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/src/nav_read.c b/src/nav_read.c
+index 5f487f26fefb..4d095d7044ea 100644
+--- a/src/nav_read.c
++++ b/src/nav_read.c
+@@ -72,6 +72,11 @@ void navRead_PCI(pci_t *pci, unsigned char *buffer) {
+   getbits_state_t state;
+   if (!getbits_init(&state, buffer)) abort(); /* Passed NULL pointers */
+ 
++  /* pci_t is no longer packed, so it now has padding bytes that the field by
++   * field parsing below never writes; clear them to keep the whole structure
++   * deterministic for callers that copy or hash it. */
++  memset(pci, 0, sizeof(*pci));
++
+   /* pci pci_gi */
+   pci->pci_gi.nv_pck_lbn = getbits(&state, 32 );
+   pci->pci_gi.vobu_cat = getbits(&state, 16 );

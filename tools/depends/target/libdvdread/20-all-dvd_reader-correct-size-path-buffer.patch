@@ -1,0 +1,26 @@
+From 788a5afdac99f8b0a14697904fa7943537a4f7f8 Mon Sep 17 00:00:00 2001
+From: Petri Hintukainen <phintuka@gmail.com>
+Date: Tue, 11 Aug 2026 22:49:14 +0300
+Subject: [PATCH] Use correct size path buffer
+
+All other places use PATH_MAX.
+---
+ src/dvd_reader.c | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/src/dvd_reader.c b/src/dvd_reader.c
+index 4f19feb6d4fa..c94449815a18 100644
+--- a/src/dvd_reader.c
++++ b/src/dvd_reader.c
+@@ -1075,8 +1075,9 @@ static uint8_t *cppm_get_mkb_or_backup( dvd_reader_t *ctx, int backup )
+     mkb_file= DVDOpenFileUDF( ctx, filename, 0 );
+   } else
+   {
+-    if( !findDVDFile( ctx, filename, filename ) ) return NULL;
+-    mkb_file= DVDOpenFilePath( ctx, filename );
++    char full_path[ PATH_MAX + 1 ];
++    if( !findDVDFile( ctx, filename, full_path ) ) return NULL;
++    mkb_file= DVDOpenFilePath( ctx, full_path );
+   }
+ 
+   if ( !mkb_file )
