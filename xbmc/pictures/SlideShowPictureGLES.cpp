@@ -12,7 +12,6 @@
 #include "guilib/Texture.h"
 #include "rendering/gles/RenderSystemGLES.h"
 #include "utils/GLUtils.h"
-#include "windowing/WinSystem.h"
 
 std::unique_ptr<CSlideShowPic> CSlideShowPic::CreateSlideShowPicture()
 {
@@ -64,18 +63,11 @@ void CSlideShowPicGLES::Render(float* x,
   glEnableVertexAttribArray(posLoc);
   glEnableVertexAttribArray(tex0Loc);
 
-  // Setup Colour values
+  // Setup Colour values. The shader of the GUI, or its composite, makes the limited range.
   col[0] = KODI::UTILS::GL::GetChannelFromARGB(KODI::UTILS::GL::ColorChannel::R, color);
   col[1] = KODI::UTILS::GL::GetChannelFromARGB(KODI::UTILS::GL::ColorChannel::G, color);
   col[2] = KODI::UTILS::GL::GetChannelFromARGB(KODI::UTILS::GL::ColorChannel::B, color);
   col[3] = KODI::UTILS::GL::GetChannelFromARGB(KODI::UTILS::GL::ColorChannel::A, color);
-
-  if (CServiceBroker::GetWinSystem()->UseLimitedColor())
-  {
-    col[0] = (235 - 16) * col[0] / 255 + 16;
-    col[1] = (235 - 16) * col[1] / 255 + 16;
-    col[2] = (235 - 16) * col[2] / 255 + 16;
-  }
 
   for (int i = 0; i < 4; i++)
   {
