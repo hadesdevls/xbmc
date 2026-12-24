@@ -46,6 +46,7 @@ public:
 };
 
 class CActiveAEBufferPool;
+struct PcmHistory;
 
 class CSampleBuffer
 {
@@ -56,7 +57,8 @@ public:
   // with the original and is returned to its pool with the last reference.
   void PairPcm(CSampleBuffer& alternative);
   void TransferPcm(CSampleBuffer& to);
-  CSoundPacket& ForPcmWrite(uint64_t opening) const;
+  CSoundPacket& ForPcmWrite(uint64_t opening,
+                            std::shared_ptr<PcmHistory>* remember = nullptr) const;
   bool HasPcmPair() const { return m_alternative != nullptr; }
   CSampleBuffer *Acquire();
   void Return();
@@ -89,7 +91,7 @@ public:
     return format.m_frames != 0 && HasPeriod(format);
   }
   virtual bool Create(unsigned int totaltime);
-  virtual bool AllowsPcm(uint64_t) const { return false; }
+  virtual bool AllowsPcm(uint64_t, std::shared_ptr<PcmHistory>* = nullptr) const { return false; }
   CSampleBuffer *GetFreeBuffer();
   void ReturnBuffer(CSampleBuffer *buffer);
   AEAudioFormat m_format;

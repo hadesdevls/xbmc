@@ -67,16 +67,18 @@ void CSampleBuffer::TransferPcm(CSampleBuffer& to)
   m_alternative = nullptr;
 }
 
-CSoundPacket& CSampleBuffer::ForPcmWrite(uint64_t opening) const
+CSoundPacket& CSampleBuffer::ForPcmWrite(uint64_t opening,
+                                           std::shared_ptr<PcmHistory>* remember) const
 {
-  if (m_alternative && opening && m_alternative->pool->AllowsPcm(opening))
+  if (m_alternative && opening)
   {
     auto& other = *m_alternative->pkt;
     if (pkt->nb_samples == other.nb_samples && pkt->planes == other.planes &&
         pkt->config.fmt == other.config.fmt && pkt->config.sample_rate == other.config.sample_rate &&
         pkt->config.channels == other.config.channels &&
         pkt->config.channel_layout == other.config.channel_layout &&
-        pkt->config.bits_per_sample == other.config.bits_per_sample)
+        pkt->config.bits_per_sample == other.config.bits_per_sample &&
+        m_alternative->pool->AllowsPcm(opening, remember))
       return other;
   }
   return *pkt;

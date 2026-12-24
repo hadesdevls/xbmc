@@ -79,6 +79,15 @@ struct SinkHeldPcm
   bool canTakeBack{false}; //!< whether it can give back (IAESink::TakeBack()); else it plays out
 };
 
+// A synchronous HOLDPCM request may time out. Keep the destination alive
+// until both ends have released it. No raw pointer to a pool crosses threads.
+struct SinkPcmReplay
+{
+  const std::shared_ptr<PcmHistory> history;
+  std::vector<uint8_t> bytes;
+};
+using SinkPcmRequest = CPayloadWrap<std::shared_ptr<SinkPcmReplay>>;
+
 //! One successful PCM opening. Neither device name proves the physical identity of a display
 //! or a sound card. Check that separately before binding a saved choice to this generation.
 class SinkPcmOpening
@@ -87,8 +96,10 @@ public:
   SinkPcmOpening(uint64_t id,
                  const std::string& listed,
                  const std::string& opened,
-                 const AEAudioFormat& format)
+                 const AEAudioFormat& format,
+                 unsigned int rewind = 0)
     : generation(id),
+      rewindFrames(rewind),
       sampleRate(format.m_sampleRate),
       channels(format.m_channelLayout),
       m_listed(listed),
@@ -102,6 +113,7 @@ public:
   }
 
   const uint64_t generation;
+  const unsigned int rewindFrames;
   const unsigned int sampleRate;
   const CAEChannelInfo channels;
 
@@ -360,6 +372,7 @@ protected:
   AE::PCMPAUSE::CWrittenTail m_written;
   bool m_canTakeBack{false};
   std::vector<uint8_t> m_unwrittenHead;
+  std::shared_ptr<PcmHistory> m_pcmHistory;
   std::optional<double> m_heldPcmMs;
   //! Hades: set by the engine (WantHold(), WakeForOrder())
   std::atomic<bool> m_holdWanted{false};

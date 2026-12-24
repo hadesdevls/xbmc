@@ -10,24 +10,51 @@
 
 #include "ActiveAEBuffer.h"
 #include "cores/AudioEngine/Utils/AEPeqProcessor.h"
+#include "cores/AudioEngine/Utils/PcmPause.h"
 
 #include <atomic>
 #include <mutex>
 
 namespace ActiveAE
 {
+// Only the sink accesses the tail. It contains device bytes, never filter state.
+// A replacement on the same device gets its own history and permission.
+struct PcmHistory
+{
+  const uint64_t opening;
+  const std::shared_ptr<std::atomic<bool>> active{std::make_shared<std::atomic<bool>>(true)};
+  AE::PCMPAUSE::CWrittenTail tail;
+  std::vector<uint8_t> interrupted;
+};
+
+// Copies kept for a resume share the permission, but have their own packets.
+// They cannot take packets away from the mixer while the player is paused.
+class CPcmCopyPool : public CActiveAEBufferPool
+{
+public:
+  CPcmCopyPool(const AEAudioFormat& device, std::shared_ptr<PcmHistory> history)
+    : CActiveAEBufferPool(device), m_history(std::move(history))
+  {
+  }
+  bool AllowsPcm(uint64_t opening, std::shared_ptr<PcmHistory>* remember = nullptr) const override;
+  const std::shared_ptr<PcmHistory>& History() const { return m_history; }
+
+protected:
+  const std::shared_ptr<PcmHistory> m_history;
+};
+
 // Prepared away from playback. Only the mixer owns the filter history. The
 // sink sees completed samples and a revocable permission for this opening.
-class CPcmMix final : public CActiveAEBufferPool
+class CPcmMix final : public CPcmCopyPool
 {
 public:
   static std::unique_ptr<CPcmMix> Prepare(const AE::PEQ::Selection& selection,
                                          const AEAudioFormat& input,
                                          const AEAudioFormat& device,
                                          AEQuality quality,
-                                         unsigned int durationMs);
+                                         unsigned int durationMs,
+                                         unsigned int rewindFrames = 0);
   ~CPcmMix() override;
-  bool AllowsPcm(uint64_t opening) const override;
   void Revoke() { m_active->store(false, std::memory_order_release); }
   void Discontinuity() { m_processor->Discontinuity(); }
   CSoundPacket* Render(const CSoundPacket& original,
@@ -46,7 +73,7 @@ private:
   std::unique_ptr<IAEResample> m_convert;
   std::unique_ptr<CSoundPacket> m_work;
   friend class CPcmControl;
-  const std::shared_ptr<std::atomic<bool>> m_active{std::make_shared<std::atomic<bool>>(true)};
+  const std::shared_ptr<std::atomic<bool>> m_active{m_history->active};
 };
 
 class CActiveAESink;

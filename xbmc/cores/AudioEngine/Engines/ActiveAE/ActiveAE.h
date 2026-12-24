@@ -539,6 +539,7 @@ protected:
   //! (HOLDPCM), in order; false when it did not
   bool SinkHoldPcm(SinkHeldPcm& held,
                    std::vector<uint8_t>& frames,
+                   std::vector<uint8_t>& processed,
                    std::deque<CSampleBuffer*>& unwritten);
   void ClearDiscardedBuffers();
   void SStopSound(CActiveAESound *sound);

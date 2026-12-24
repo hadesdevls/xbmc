@@ -118,6 +118,7 @@ public:
   }
 
   unsigned int Frames() const { return m_frames; }
+  unsigned int Capacity() const { return m_capacity; }
 
   //! the frames of the sink's own silence that are the newest
   unsigned int OwnAtEnd() const

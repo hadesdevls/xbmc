@@ -38,7 +38,9 @@ bool Fits(const CSoundPacket& packet, int frames, int planes, size_t bytes)
 CPcmMix::CPcmMix(std::unique_ptr<AE::PEQ::Processor> processor,
                  const AEAudioFormat& input,
                  const AEAudioFormat& device)
-  : CActiveAEBufferPool(device), m_input(input), m_processor(std::move(processor))
+  : CPcmCopyPool(device, std::make_shared<PcmHistory>(processor->Destination().opening)),
+    m_input(input),
+    m_processor(std::move(processor))
 {
 }
 
@@ -48,7 +50,8 @@ std::unique_ptr<CPcmMix> CPcmMix::Prepare(const AE::PEQ::Selection& selection,
                                          const AEAudioFormat& input,
                                          const AEAudioFormat& device,
                                          AEQuality quality,
-                                         unsigned int durationMs)
+                                         unsigned int durationMs,
+                                         unsigned int rewindFrames)
 {
   auto effect = AE::PEQ::Processor::Create(selection);
   if (!effect || (input.m_dataFormat != AE_FMT_FLOAT && input.m_dataFormat != AE_FMT_FLOATP) ||
@@ -86,6 +89,16 @@ std::unique_ptr<CPcmMix> CPcmMix::Prepare(const AE::PEQ::Selection& selection,
       return {};
   }
 
+  if (rewindFrames)
+  {
+    const auto& packet = *mix->m_allSamples.front()->pkt;
+    if (packet.planes != 1 || device.m_frameSize != outChannels * packet.bytes_per_sample ||
+        uint64_t{rewindFrames} * outChannels > 4 * 1024 * 1024)
+      return {};
+    mix->m_history->tail.Reset(device.m_frameSize, rewindFrames);
+    mix->m_history->interrupted.reserve(static_cast<size_t>(device.m_frames) * device.m_frameSize);
+  }
+
   SampleConfig src{};
   src.fmt = CAEUtil::GetAVSampleFormat(input.m_dataFormat);
   src.channel_layout = CAEUtil::GetAVChannelLayout(input.m_channelLayout);
@@ -110,9 +123,13 @@ std::unique_ptr<CPcmMix> CPcmMix::Prepare(const AE::PEQ::Selection& selection,
   return mix;
 }
 
-bool CPcmMix::AllowsPcm(uint64_t opening) const
+bool CPcmCopyPool::AllowsPcm(uint64_t opening, std::shared_ptr<PcmHistory>* remember) const
 {
-  return opening == Opening() && m_active->load(std::memory_order_acquire);
+  if (opening != m_history->opening || !m_history->active->load(std::memory_order_acquire))
+    return false;
+  if (remember && *remember != m_history)
+    *remember = m_history;
+  return true;
 }
 
 CSoundPacket* CPcmMix::Render(const CSoundPacket& original,
@@ -328,8 +345,11 @@ bool CPcmControl::Queue(const Selection& next)
   {
     try
     {
+      const auto opening = m_sink.PcmOpening();
+      if (!opening || opening->generation != m_output->opening)
+        return false;
       ready = CPcmMix::Prepare(next, m_bound->input, m_bound->device, m_bound->quality,
-                               m_bound->durationMs);
+                               m_bound->durationMs, opening->rewindFrames);
     }
     catch (const std::bad_alloc&)
     {

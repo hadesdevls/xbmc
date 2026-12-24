@@ -2876,13 +2876,19 @@ void CActiveAE::DropRawHold(CActiveAEStream* stream, const char* why)
 // Hades: a PCM stream of the video player paused with its sound kept (PcmPause.h)
 bool CActiveAE::SinkHoldPcm(SinkHeldPcm& held,
                             std::vector<uint8_t>& frames,
+                            std::vector<uint8_t>& processed,
                             std::deque<CSampleBuffer*>& unwritten)
 {
   Message* reply;
   bool ok = false;
   // (the sink stops waiting for room in the device, and writes nothing more of the engine's)
+  std::shared_ptr<SinkPcmReplay> replay;
+  if (m_pcmMix && m_pcmMix->AllowsPcm(m_pcmMix->Opening()))
+    replay = std::make_shared<SinkPcmReplay>(m_pcmMix->History());
   m_sink.WantHold();
-  if (m_sink.m_controlPort.SendOutMessageSync(CSinkControlProtocol::HOLDPCM, &reply, 2s))
+  if (m_sink.m_controlPort.SendOutMessageSync(
+          CSinkControlProtocol::HOLDPCM, &reply, 2s,
+          replay ? new SinkPcmRequest(replay) : nullptr))
   {
     ok = reply->signal == CSinkControlProtocol::ACC && reply->data;
     if (ok)
@@ -2890,6 +2896,8 @@ bool CActiveAE::SinkHoldPcm(SinkHeldPcm& held,
       memcpy(&held, reply->data, sizeof(held));
       const uint8_t* data = reply->data + sizeof(held);
       frames.assign(data, data + static_cast<size_t>(held.frames) * held.frameSize);
+      if (replay && replay->bytes.size() == frames.size())
+        processed = std::move(replay->bytes);
     }
     reply->Release();
   }
@@ -2979,7 +2987,8 @@ bool CActiveAE::HoldPcmStream(CActiveAEStream* stream)
   SinkHeldPcm held;
   std::vector<uint8_t> frames;
   std::deque<CSampleBuffer*> unwritten;
-  const bool sinkHeld = SinkHoldPcm(held, frames, unwritten);
+  std::vector<uint8_t> processed;
+  const bool sinkHeld = SinkHoldPcm(held, frames, processed, unwritten);
   const unsigned int frameSize = m_sinkFormat.m_frameSize;
   bool unknown = sinkHeld && held.frameSize != frameSize;
   const auto keep = [&](CSampleBuffer* buffer)
@@ -2992,8 +3001,18 @@ bool CActiveAE::HoldPcmStream(CActiveAEStream* stream)
           pkt.config.sample_rate != static_cast<int>(m_sinkFormat.m_sampleRate))
         unknown = true;
       else if (pkt.nb_samples > 0)
-        frames.insert(frames.end(), pkt.data[0],
-                      pkt.data[0] + static_cast<size_t>(pkt.nb_samples) * frameSize);
+      {
+        const size_t bytes = static_cast<size_t>(pkt.nb_samples) * frameSize;
+        if (m_pcmMix)
+        {
+          const auto& next = buffer->ForPcmWrite(m_pcmMix->Opening());
+          if (&next != &pkt && processed.empty())
+            processed = frames;
+          if (&next != &pkt || !processed.empty())
+            processed.insert(processed.end(), next.data[0], next.data[0] + bytes);
+        }
+        frames.insert(frames.end(), pkt.data[0], pkt.data[0] + bytes);
+      }
     }
     buffer->Return();
   };
@@ -3037,7 +3056,16 @@ bool CActiveAE::HoldPcmStream(CActiveAEStream* stream)
     const unsigned int per = m_sinkFormat.m_frames;
     const unsigned int count = (total + per - 1) / per;
     auto copies = std::make_unique<CActiveAEBufferPool>(m_sinkFormat);
-    copies->Create(count * (per * 1000 / m_sinkFormat.m_sampleRate));
+    const auto duration = count * (per * 1000 / m_sinkFormat.m_sampleRate);
+    copies->Create(duration);
+    std::unique_ptr<CPcmCopyPool> pairs;
+    if (m_pcmMix && processed.size() == frames.size() &&
+        m_pcmMix->AllowsPcm(m_pcmMix->Opening()))
+    {
+      pairs = std::make_unique<CPcmCopyPool>(m_sinkFormat, m_pcmMix->History());
+      if (!pairs->Create(duration) || pairs->m_freeSamples.size() < count)
+        pairs.reset();
+    }
     for (unsigned int done = 0; done < total;)
     {
       CSampleBuffer* copy = copies->GetFreeBuffer();
@@ -3046,10 +3074,20 @@ bool CActiveAE::HoldPcmStream(CActiveAEStream* stream)
              static_cast<size_t>(n) * frameSize);
       copy->pkt->nb_samples = static_cast<int>(n);
       copy->timestamp.reset();
+      if (pairs)
+      {
+        auto* pair = pairs->GetFreeBuffer();
+        memcpy(pair->pkt->data[0], processed.data() + static_cast<size_t>(done) * frameSize,
+               static_cast<size_t>(n) * frameSize);
+        pair->pkt->nb_samples = static_cast<int>(n);
+        copy->PairPcm(*pair);
+      }
       hold.packets.push_back(copy);
       done += n;
     }
     stream->m_rawCopyPools.push_back(std::move(copies));
+    if (pairs)
+      stream->m_rawCopyPools.push_back(std::move(pairs));
   }
   // (the pools of copies that all came back are let go)
   std::erase_if(stream->m_rawCopyPools, [](const auto& copies)
