@@ -8,6 +8,8 @@
 
 #include "HttpSourceMemory.h"
 
+#include "HttpAddress.h"
+
 #include <algorithm>
 #include <cctype>
 #include <deque>
@@ -45,7 +47,9 @@ void Bound(std::deque<T>& list, std::size_t max)
 std::string CHttpSourceMemory::Key(std::string_view url)
 {
   const std::size_t bar = url.find('|');
-  return std::string(bar == std::string_view::npos ? url : url.substr(0, bar));
+  // the address as CCurlFile asks for it and libcurl reports it (HttpAddress.h): one written with
+  // a space or a letter outside ASCII is the same address
+  return HTTP_ADDRESS::Encoded(bar == std::string_view::npos ? url : url.substr(0, bar));
 }
 
 std::string CHttpSourceMemory::ShortForLog(std::string_view url)
