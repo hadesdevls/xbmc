@@ -54,7 +54,7 @@ public:
   void SetVsyncAdjust(double adjustment);
   double GetVsyncAdjust();
   /*!
-   * rief Hades: how far ahead of this clock with its vsync adjustment the sound plays, as the
+   * \brief Hades: how far ahead of this clock with its vsync adjustment the sound plays, as the
    *        audio engine last measured it (CAudioSinkAE), in DVD time; known: false while there is
    *        no such measurement (no sound, a stream that starts, flushed or paused)
    *

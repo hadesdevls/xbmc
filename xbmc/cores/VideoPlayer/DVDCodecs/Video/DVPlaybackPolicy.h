@@ -539,7 +539,7 @@ constexpr bool NativeAllowed(OutputChoice choice)
 }
 
 /*!
- * rief Hades: whether a Dolby Vision stream of this profile may go out natively
+ * \brief Hades: whether a Dolby Vision stream of this profile may go out natively
  *
  * Not profile 20, Dolby Vision in MV-HEVC (the 3D films made for the Vision Pro, Apple's only
  * Dolby Vision for stereo video). Its base view with its RPU could go to a display in Dolby Vision
