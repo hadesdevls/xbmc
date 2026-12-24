@@ -87,6 +87,24 @@ inline bool IntegersHere(const std::string& glRenderer)
   return RadeonsiAco(glRenderer);
 }
 
+/*!
+ * \brief Whether the rows of 4:2:2 chroma of the source transport are made by the fragment pass and
+ * not by the compute one (dvbridge_render_use_fragment_rows(): the same bytes)
+ *
+ * What advancedsettings.xml says where it says something (video/dvcomputerows), else the fragments
+ * where the same compilers make them the lighter program: 224 instructions a texel of the rows on
+ * iris in place of about 360 (726 to 915 for two), with four times fewer cycles, and 210 operations
+ * in place of 289 with ACO. On the integrated GPU of a Ryzen 9 7950X3D 1.15 ms in place of 1.62 at
+ * 4K. On the others, the compute pass, as before.
+ */
+inline bool FragmentRows(bool asked,
+                         bool askedCompute,
+                         const std::string& glVendor,
+                         const std::string& glRenderer)
+{
+  return asked ? !askedCompute : RadeonsiAco(glRenderer) || Iris(glVendor, glRenderer);
+}
+
 //! The choice: what advancedsettings.xml says where it says something (asked), else the table
 //! where its program is the lighter one on this GPU (LighterHere())
 inline Why Choose(bool asked, bool askedOn, const std::string& glVendor, const std::string& glRenderer)

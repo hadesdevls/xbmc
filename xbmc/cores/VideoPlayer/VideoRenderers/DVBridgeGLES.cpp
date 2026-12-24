@@ -648,13 +648,23 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
   }
   // Hades: the rows of 4:2:2 chroma of the source transport by a compute shader that reads the rows
   // of 4:2:0 of a tile once, where the GL makes it (OpenGL ES 3.1; the same bytes, fewer texture
-  // fetches, the technique of YBLOD's pack). advancedsettings.xml can turn it off, to measure what it
-  // saves (the GPU time of "DV rows" with dvpasstimes): <video><dvcomputerows>false</dvcomputerows></video>
+  // fetches, the technique of YBLOD's pack), or by the fragment pass where that is the lighter one
+  // with this GPU's driver (DVMmrTableChoice.h: radeonsi and iris). advancedsettings.xml can ask for
+  // either, to measure them (the GPU time of "DV rows" with dvpasstimes):
+  // <video><dvcomputerows>false</dvcomputerows></video>, or true
   {
     const auto settings = CServiceBroker::GetSettingsComponent();
     const bool computeRows = !settings || settings->GetAdvancedSettings()->m_videoDVComputeRows;
     dvbridge_render_use_compute_rows(m_renderer, computeRows);
-    if (!computeRows)
+    const bool fragmentRows = KODI::DVBRIDGE::MMR_TABLE::FragmentRows(
+        settings && settings->GetAdvancedSettings()->m_videoDVComputeRowsAsked, computeRows,
+        GLText(GL_VENDOR), GLText(GL_RENDERER));
+    dvbridge_render_use_fragment_rows(m_renderer, fragmentRows);
+    if (fragmentRows && computeRows)
+      CLog::Log(LOGINFO,
+                "DVBridge: the rows of 4:2:2 chroma are made by the fragment pass, the lighter "
+                "one with this GPU's driver (dvcomputerows true asks for the compute pass)");
+    else if (!computeRows)
       CLog::Log(LOGINFO, "DVBridge: the rows of 4:2:2 chroma are made by the fragment pass, as "
                          "advancedsettings.xml asks (dvcomputerows)");
     else if (!dvbridge_render_compute_rows_usable(m_renderer))

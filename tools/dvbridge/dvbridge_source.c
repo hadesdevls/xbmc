@@ -2526,7 +2526,7 @@ struct dvbridge_source_packer {
             code_max, weights0, weights1, needed;
     } vc;
     GLint vc_size;
-    bool compute_rows, compute_failed, rows_computed;
+    bool compute_rows, fragment_rows, compute_failed, rows_computed;
 };
 
 static GLuint compile(GLenum type, const char *source)
@@ -3394,7 +3394,7 @@ bool dvbridge_source_rows(struct dvbridge_source_packer *p,
         return end(&state, false);
     /* Hades: by the compute form (2c) where it is asked for and was made; where it fails (a GL error),
      * the rows are made again by pass 2 at once, and 2c is not tried again on this GPU */
-    bool compute = p->compute_rows && p->rows_compute && !p->compute_failed;
+    bool compute = p->compute_rows && !p->fragment_rows && p->rows_compute && !p->compute_failed;
     const float chroma_read = params->htaps ? 1.0f : (float)(1 << params->bits);
     const int shift = DVBRIDGE_SOURCE_WEIGHT_BITS + (params->htaps ? DVBRIDGE_SOURCE_FRAC_BITS : 0);
     for (;;) {
@@ -3917,6 +3917,12 @@ void dvbridge_source_compute_rows(struct dvbridge_source_packer *p, bool use)
 {
     if (p)
         p->compute_rows = use;
+}
+
+void dvbridge_source_fragment_rows(struct dvbridge_source_packer *p, bool use)
+{
+    if (p)
+        p->fragment_rows = use;
 }
 
 bool dvbridge_source_compute_rows_usable(const struct dvbridge_source_packer *p)

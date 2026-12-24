@@ -5862,6 +5862,12 @@ void dvbridge_render_use_compute_rows(struct dvbridge_renderer *r, bool use)
         dvbridge_source_compute_rows(r->source_packer, use);
 }
 
+void dvbridge_render_use_fragment_rows(struct dvbridge_renderer *r, bool use)
+{
+    if (r)
+        dvbridge_source_fragment_rows(r->source_packer, use);
+}
+
 bool dvbridge_render_compute_rows_usable(const struct dvbridge_renderer *r)
 {
     return r && dvbridge_source_compute_rows_usable(r->source_packer);

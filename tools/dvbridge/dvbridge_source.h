@@ -430,6 +430,11 @@ bool dvbridge_source_can_ipt(const struct dvbridge_source_packer *packer);
 void dvbridge_source_compute_rows(struct dvbridge_source_packer *packer, bool use);
 bool dvbridge_source_compute_rows_usable(const struct dvbridge_source_packer *packer);
 bool dvbridge_source_rows_computed(const struct dvbridge_source_packer *packer);
+/* Hades: the rows made by the fragments of pass 2 also where the compute shader was asked for, which is
+ * then the conversion of the IPT tunnel alone (use): the lighter ones for the GPUs whose compilers were read
+ * (DVMmrTableChoice.h of Kodi), since the fragments inside the picture read 4 texels at once. The same bytes. */
+#define DVBRIDGE_SOURCE_FRAGMENT_ROWS 1
+void dvbridge_source_fragment_rows(struct dvbridge_source_packer *packer, bool use);
 /* Hades: use (above) asks for the compute form of dvbridge_source_to_ipt() as well: one pass where
  * each invocation takes the chain of each pixel of two pairs once (the even pixel gives its I and its
  * pair's P and T), where the fragment passes take that of the even pixel twice; the same functions

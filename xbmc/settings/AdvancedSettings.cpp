@@ -295,6 +295,7 @@ void CAdvancedSettings::Initialize()
   m_videoDVMmrTable = false;
   m_videoDVMmrTableAsked = false;
   m_videoDVComputeRows = true;
+  m_videoDVComputeRowsAsked = false;
   m_videoDVCm40Default = false;
   m_videoDVSceneRefreshAll = false;
   m_videoDVFromHdr10WhenNeeded = true;
@@ -846,7 +847,8 @@ void CAdvancedSettings::ParseSettingsFile(const std::string &file)
     XMLUtils::GetBoolean(pElement, "dvstartsignal", m_videoDVStartSignal);
     if (XMLUtils::GetBoolean(pElement, "dvmmrtable", m_videoDVMmrTable))
       m_videoDVMmrTableAsked = true;
-    XMLUtils::GetBoolean(pElement, "dvcomputerows", m_videoDVComputeRows);
+    if (XMLUtils::GetBoolean(pElement, "dvcomputerows", m_videoDVComputeRows))
+      m_videoDVComputeRowsAsked = true;
     XMLUtils::GetBoolean(pElement, "dvcm40default", m_videoDVCm40Default);
     XMLUtils::GetBoolean(pElement, "dvscenerefreshall", m_videoDVSceneRefreshAll);
     XMLUtils::GetBoolean(pElement, "dvfromhdr10whenneeded", m_videoDVFromHdr10WhenNeeded);
