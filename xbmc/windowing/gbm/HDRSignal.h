@@ -361,7 +361,11 @@ public:
    * end of the signalling: a driver that refuses both in one commit takes each alone), nor while
    * native Dolby Vision has the output (its end restores the output its own way), nor while the
    * output is meant to be off. A request of SetHDR() with a picture (a video that starts) stops it,
-   * as one that finds nothing to take away does. This class only decides.
+   * as one that finds nothing to take away does. Another request of the end while a refused one
+   * waits to be asked for again (the renderer of the video that goes, right after the refusal that
+   * a settle in its own SetHDR() found) is that end asked for once more: its refusals go on, and the
+   * log says how many it took when it goes out, or that it is given up, six commits of it in all.
+   * This class only decides.
    */
   class EndRetry
   {
@@ -381,7 +385,15 @@ public:
     {
       m_waiting = false;
       if (!picture && cleared)
-        m_retry.Asked();
+      {
+        // Hades: a refused end that waits to be asked for again is the one that this request
+        // carries: its refusals are kept (started again, the end that went out after them said
+        // nothing, as one taken at once), and nothing asks for it before this one is settled
+        if (m_retry.Pending())
+          m_waiting = true;
+        else
+          m_retry.Asked();
+      }
       else
         m_retry.Forget();
     }
