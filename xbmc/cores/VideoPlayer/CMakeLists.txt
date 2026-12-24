@@ -45,6 +45,7 @@ set(HEADERS AudioSinkAE.h
             PtsOffsetHistory.h
             TimelineMap.h
             TimelineScan.h
+            DiscPipCope.h
             DiscPipLevels.h
             DrainProgress.h
             FileBitRate.h

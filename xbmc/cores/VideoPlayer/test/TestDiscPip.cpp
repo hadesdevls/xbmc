@@ -7,6 +7,7 @@
  */
 
 #include "cores/VideoPlayer/DVDInputStreams/BlurayPipTail.h"
+#include "cores/VideoPlayer/DiscPipCope.h"
 #include "cores/VideoPlayer/DiscPipLevels.h"
 
 #include <algorithm>
@@ -754,4 +755,117 @@ TEST(TestBlurayPipTail, WhatIsNoStream)
   tail.Read(packet);
   CTail::Picture before;
   EXPECT_TRUE(tail.After(0x1B00, Bytes(184, 0x01), before).empty());
+}
+
+// ------------------------------------------------------------------------- a machine that is slow
+
+namespace
+{
+using Verdict = CCope::Verdict;
+
+//! Seconds of film with the window over it. dropped and skipped: how many are lost each second
+Verdict Play(CCope& cope,
+             double& now,
+             double seconds,
+             CCope::Film& film,
+             int dropped,
+             int skipped,
+             bool window = true)
+{
+  for (const double end{now + seconds}; now < end; now += 0.5)
+  {
+    film.dropped += dropped * (static_cast<int>(now * 2) % 2);
+    film.skipped += skipped * (static_cast<int>(now * 2) % 2);
+    for (int n = 0; window && n < 12; ++n)
+      cope.Picture(now + n / 24.0, false);
+    if (const Verdict verdict{cope.Look(now + 0.49, film)}; verdict != Verdict::COPES)
+      return verdict;
+  }
+  return Verdict::COPES;
+}
+
+constexpr CCope::Film FILM{.dropped = 500, .skipped = 80, .fps = 23.976, .displayFps = 23.976};
+} // namespace
+
+TEST(TestDiscPipCope, TheWindowIsLate)
+{
+  CCope cope;
+  double now{100};
+  // all of them late while it settles: not judged
+  for (; now < 105; now += 1 / 24.0)
+    cope.Picture(now, true);
+  EXPECT_EQ(cope.Look(now, FILM), Verdict::COPES);
+  // one of three late: it copes
+  for (int n = 0; n < 480; ++n, now += 1 / 24.0)
+  {
+    cope.Picture(now, n % 3 == 0);
+    ASSERT_EQ(cope.Look(now, FILM), Verdict::COPES);
+  }
+  // two of three
+  bool late{false};
+  double began{now};
+  for (int n = 0; n < 480 && !late; ++n, now += 1 / 24.0)
+  {
+    cope.Picture(now, n % 3 != 0);
+    late = cope.Look(now, FILM) == Verdict::WINDOW_LATE;
+  }
+  EXPECT_TRUE(late);
+  EXPECT_LT(now - began, 10.0);
+}
+
+TEST(TestDiscPipCope, TheFilmLosesPictures)
+{
+  for (const auto& [dropped, skipped] : {std::pair{6, 0}, {0, 6}, {3, 3}})
+  {
+    CCope cope;
+    CCope::Film film{FILM};
+    double now{0};
+    // not while it settles, nor one now and then
+    EXPECT_EQ(Play(cope, now, 5, film, 12 * dropped, 12 * skipped), Verdict::COPES);
+    EXPECT_EQ(Play(cope, now, 60, film, dropped / 3, skipped / 3), Verdict::COPES);
+    // a count that begins again has lost none
+    film.dropped = film.skipped = 0;
+    EXPECT_EQ(Play(cope, now, 20, film, 0, 0), Verdict::COPES);
+    const double before{now};
+    EXPECT_EQ(Play(cope, now, 20, film, dropped, skipped), Verdict::FILM_DROPS);
+    EXPECT_LT(now - before, 10.0);
+  }
+}
+
+TEST(TestDiscPipCope, WhatIsNotOfTheWindow)
+{
+  // there is no window yet, or not now
+  CCope cope;
+  CCope::Film film{FILM};
+  double now{0};
+  EXPECT_EQ(Play(cope, now, 30, film, 12, 12, false), Verdict::COPES);
+  EXPECT_EQ(Play(cope, now, 4, film, 12, 12), Verdict::COPES);
+  EXPECT_EQ(Play(cope, now, 30, film, 12, 12, false), Verdict::COPES);
+  EXPECT_EQ(Play(cope, now, 4, film, 12, 12), Verdict::COPES);
+  EXPECT_EQ(Play(cope, now, 10, film, 0, 0), Verdict::COPES);
+
+  // the interface is over the video
+  film.covered = true;
+  EXPECT_EQ(Play(cope, now, 30, film, 12, 12), Verdict::COPES);
+  film.covered = false;
+  EXPECT_EQ(Play(cope, now, 30, film, 12, 12), Verdict::FILM_DROPS);
+
+  // the film has more pictures than the display has refreshes: some are skipped always
+  cope.Begin();
+  film.fps = 59.94;
+  EXPECT_EQ(Play(cope, now, 30, film, 0, 36), Verdict::COPES);
+  EXPECT_EQ(Play(cope, now, 30, film, 12, 36), Verdict::FILM_DROPS);
+
+  const auto fits{[](double fps, bool interlaced, double display)
+                  {
+                    return CCope::EveryPictureFits(
+                        {.fps = fps, .interlaced = interlaced, .displayFps = display});
+                  }};
+  EXPECT_TRUE(fits(23.976, false, 23.976));
+  EXPECT_TRUE(fits(24.0, false, 23.976));
+  EXPECT_TRUE(fits(25.0, true, 50.0));
+  EXPECT_FALSE(fits(25.0, true, 25.0));
+  EXPECT_FALSE(fits(59.94, false, 50.0));
+  EXPECT_FALSE(fits(23.976 * 1.5, false, 23.976));
+  EXPECT_FALSE(fits(0.0, false, 60.0));
 }
