@@ -284,7 +284,7 @@ void CDRMAtomic::FinishRequest(bool accepted)
   m_propertyFailure = false;
 }
 
-bool CDRMAtomic::FlipPageTransactional(struct gbm_bo* bo)
+bool CDRMAtomic::FlipPageTransactional(struct gbm_bo* bo, bool modeset)
 {
   if (!bo)
   {
@@ -300,7 +300,9 @@ bool CDRMAtomic::FlipPageTransactional(struct gbm_bo* bo)
     FinishRequest(false);
     return false;
   }
-  const int flags = DRM_MODE_ATOMIC_ALLOW_MODESET;
+  // amdgpu before DCN 3.2 resets every plane of a commit that allows a modeset
+  // (should_reset_plane()), a full update that takes a second refresh period.
+  const int flags = modeset || m_need_modeset ? DRM_MODE_ATOMIC_ALLOW_MODESET : 0;
   const bool accepted = DrmAtomicCommit(fb, flags, true, false, true);
   if (accepted)
     m_need_modeset = false;

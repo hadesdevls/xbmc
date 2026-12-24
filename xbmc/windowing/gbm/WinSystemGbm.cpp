@@ -754,13 +754,19 @@ bool CWinSystemGbm::FlipDVBridgePage(CDVBridgeState& state, bool restore)
   }
   if (valid)
     valid = state.Stage(*drm, restore);
-  const bool accepted = drm->FlipPageTransactional(valid ? bo : nullptr);
+  // Entering and leaving the transport change the output (depth, dither, InfoFrames) and need a
+  // modeset; the transport frames in between change only the framebuffer. A modeset still
+  // pending in Kodi (m_need_modeset) is allowed by FlipPageTransactional() itself.
+  const bool modeset = restore || !state.TransportLive();
+  const bool accepted = drm->FlipPageTransactional(valid ? bo : nullptr, modeset);
   surface.CompleteTransactionalBuffer(accepted);
   if (accepted && restore)
   {
     surface.EndTransactionalMode();
     state.Restored();
   }
+  else if (accepted)
+    state.SetTransportLive();
   return accepted;
 }
 #endif
