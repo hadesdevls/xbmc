@@ -10,6 +10,7 @@
 
 #include "EdlEdit.h"
 #include "threads/CriticalSection.h"
+#include "utils/SourceOrigin.h"
 
 #include <atomic>
 #include <chrono>
@@ -76,6 +77,26 @@ public:
   //! FileBitRate()); 0 where it is not known. Cleared with the rest by Reset().
   void SetFileBitRate(int64_t bitRate);
   int64_t GetFileBitRate();
+  //! Hades: the source of the video that plays, as its player looked at it last: where it is, what
+  //! its cache took from it so far (XFILE::SCacheStatus), what is held ahead, and the times that
+  //! the playback stood because of it. For the player information (utils/PlaybackWatch.h), which
+  //! makes the rates and the events out of it. Cleared with the rest by Reset().
+  struct SSourceRead
+  {
+    KODI::UTILS::CONNECTION::Origin origin{KODI::UTILS::CONNECTION::Origin::UNKNOWN};
+    bool counted{false}; //!< the cache counts what it takes from its source (bytes, waitMs)
+    uint64_t bytes{0};
+    uint64_t waitMs{0};
+    int64_t forward{-1}; //!< bytes held ahead of the reader; -1: not known
+    int64_t left{-1}; //!< bytes of the file after those; -1: not known
+    int queueMs{0}; //!< held in the queues of the player
+    bool waiting{false}; //!< the player waits for data now
+    unsigned int looks{0}; //!< the times that the player looked: a seek that waits holds it too
+    unsigned int outOfData{0}; //!< the times that it ran out of data while it played
+    unsigned int resyncs{0}; //!< the times that it had to synchronise sound and picture again
+  };
+  void SetSourceRead(const SSourceRead& read);
+  SSourceRead GetSourceRead();
   void SetVideoQueueLevel(int level);
   int GetVideoQueueLevel();
   void SetVideoQueueDataLevel(int level);
@@ -299,6 +320,7 @@ protected:
     bool m_isInterlaced;
     int liveBitRate;
     int64_t fileBitRate; //!< Hades: SetFileBitRate()
+    SSourceRead sourceRead; //!< Hades: SetSourceRead()
     int queueLevel;
     int queueDataLevel;
   } m_playerVideoInfo;

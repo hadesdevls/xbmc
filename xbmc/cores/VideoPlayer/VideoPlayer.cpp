@@ -56,6 +56,7 @@
 #include "dialogs/GUIDialogKaiToast.h"
 #include "filesystem/HttpSourceMemory.h"
 #include "filesystem/SpecialProtocol.h"
+#include "filesystem/StackDirectory.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIUtils.h"
 #include "guilib/StereoscopicsManager.h"
@@ -98,6 +99,9 @@
 #include <array>
 #include <cassert>
 #include <chrono>
+#if defined(TARGET_LINUX)
+#include <sys/vfs.h>
+#endif
 #include <typeinfo>
 #include <iterator>
 #include <limits>
@@ -168,6 +172,52 @@ void LogLanguageVariety(const char* what,
             remembered >= 0 && remembered == stream.type_index
                 ? " (the stream chosen for this video before, which goes first)"
                 : "");
+}
+
+/*!
+ * \brief Hades: where the file that plays is read from, for the player information: from its
+ *        address alone (utils/SourceOrigin.h), and for a path, from the file system that it is on,
+ *        which may be a share that the system mounted
+ */
+KODI::UTILS::CONNECTION::Origin SourceOrigin(const CFileItem& item)
+{
+  using KODI::UTILS::CONNECTION::Origin;
+  std::string path = item.GetDynPath();
+  for (int depth = 0; depth < 8; ++depth)
+  {
+    if (URIUtils::IsStack(path))
+      path = XFILE::CStackDirectory::GetFirstStackedFile(path);
+    else if (URIUtils::IsSpecial(path))
+      path = CSpecialProtocol::TranslatePath(path);
+    else if (const CURL url(path); url.HasParentInHostname())
+      path = url.GetHostName();
+    else
+      break;
+  }
+  const CURL url(path);
+  Origin origin = KODI::UTILS::CONNECTION::OriginOf(url.GetProtocol(), url.GetHostName());
+#if defined(TARGET_LINUX)
+  if (origin == Origin::DEVICE && !path.empty() && path.front() == '/')
+  {
+    struct statfs fs = {};
+    if (statfs(path.c_str(), &fs) != 0)
+      return Origin::UNKNOWN;
+    switch (static_cast<unsigned int>(fs.f_type))
+    {
+      case 0x6969: // NFS
+      case 0xFF534D42: // CIFS
+      case 0xFE534D42: // SMB 2 and above
+        origin = Origin::HOME;
+        break;
+      case 0x65735546: // FUSE: a disk (NTFS, exFAT) or anything else (sshfs, a cloud)
+        origin = Origin::UNKNOWN;
+        break;
+      default:
+        break;
+    }
+  }
+#endif
+  return origin;
 }
 } // unnamed namespace
 
@@ -1271,6 +1321,7 @@ bool CVideoPlayer::OpenInputStream()
   m_renderManager.SetDiscMenuWithoutPicture(nullptr);
   // Hades: and what was measured of its source (SourceRate.h)
   m_buffering = BufferingState{};
+  m_sourceRead.origin = KODI::UTILS::CONNECTION::Origin::UNKNOWN;
 
   CLog::Log(LOGINFO, "Creating InputStream");
 
@@ -1289,6 +1340,7 @@ bool CVideoPlayer::OpenInputStream()
               CURL::GetRedacted(m_item.GetPath()));
     return false;
   }
+  m_sourceRead.origin = SourceOrigin(m_item); // (Hades)
 
   // find any available external subtitles for non dvd files
   if (!m_pInputStream->IsStreamType(DVDSTREAM_TYPE_DVD) &&
@@ -3461,6 +3513,7 @@ void CVideoPlayer::OnInputWait(std::chrono::milliseconds waited)
       m_processInfo->GetLevelVQ() <= 50)
   {
     SetCaching(CACHESTATE_FULL);
+    m_sourceRead.outOfData++; // (Hades)
     m_inputWait.paused = true;
     CLog::Log(LOGINFO,
               "VideoPlayer: the input waits for its source ({} ms so far) and the players ran "
@@ -3683,6 +3736,7 @@ void CVideoPlayer::HandlePlaySpeed()
             CLog::Log(LOGDEBUG, "Stream stalled, start buffering. Audio: {} - Video: {}",
                       m_VideoPlayerAudio->GetLevel(), m_processInfo->GetLevelVQ());
 
+            m_sourceRead.outOfData++; // (Hades)
             if (m_VideoPlayerAudio->AcceptsData() && m_VideoPlayerVideo->AcceptsData())
               SetCaching(CACHESTATE_FULL);
             else
@@ -3698,6 +3752,7 @@ void CVideoPlayer::HandlePlaySpeed()
           if (audioLevel <= 50 && videoLevel <= 50)
           {
             SetCaching(CACHESTATE_FULL);
+            m_sourceRead.outOfData++; // (Hades)
           }
           else if (m_CurrentAudio.id >= 0 && m_CurrentAudio.inited &&
                    m_CurrentAudio.syncState == IDVDStreamPlayer::SYNC_INSYNC &&
@@ -3713,6 +3768,7 @@ void CVideoPlayer::HandlePlaySpeed()
             mode.accurate = true;
             mode.sync = true;
             mode.audioResync = true;
+            m_sourceRead.resyncs++; // (Hades)
             m_messenger.Put(std::make_shared<CDVDMsgPlayerSeek>(mode));
           }
         }
@@ -9236,7 +9292,9 @@ void CVideoPlayer::UpdatePlayState(double timeout)
   }
 
   XFILE::SCacheStatus status;
-  if (m_pInputStream && m_pInputStream->GetCacheStatus(&status))
+  const bool cached = m_pInputStream && m_pInputStream->GetCacheStatus(&status);
+  PublishSourceRead(cached ? &status : nullptr, queueTime); // (Hades)
+  if (cached)
   {
     // Hades: how fast the cache reads while playing, for a search after a seek over the internet
     if (status.currate > 0 && m_caching == CACHESTATE_DONE)
@@ -9276,6 +9334,28 @@ void CVideoPlayer::UpdatePlayState(double timeout)
                                              std::chrono::steady_clock::now().time_since_epoch())
                                              .count());
   m_stateClock = GetCaughtUpClock();
+}
+
+void CVideoPlayer::PublishSourceRead(const XFILE::SCacheStatus* status, double queueMs)
+{
+  auto& read = m_sourceRead;
+  read.counted = status && status->sourceCounted;
+  read.bytes = read.counted ? status->sourceBytes : 0;
+  read.waitMs = read.counted ? status->sourceWaitMs : 0;
+  read.forward = read.left = -1;
+  if (status)
+  {
+    read.forward = static_cast<int64_t>(status->forward);
+    const int64_t length = m_pInputStream->GetLength();
+    // (a file that has ended is not asked where it is: a seek takes that it has ended away)
+    const int64_t position = m_pInputStream->IsEOF() ? length : m_pInputStream->Seek(0, SEEK_CUR);
+    if (length > 0 && position >= 0)
+      read.left = std::max<int64_t>(0, length - position - read.forward);
+  }
+  read.queueMs = static_cast<int>(queueMs);
+  read.waiting = m_caching != CACHESTATE_DONE;
+  read.looks++;
+  CServiceBroker::GetDataCacheCore().SetSourceRead(read);
 }
 
 double CVideoPlayer::GetCaughtUpClock()

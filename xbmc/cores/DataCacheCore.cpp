@@ -268,6 +268,20 @@ int64_t CDataCacheCore::GetFileBitRate()
   return m_playerVideoInfo.fileBitRate;
 }
 
+void CDataCacheCore::SetSourceRead(const SSourceRead& read)
+{
+  std::unique_lock lock(m_videoPlayerSection);
+
+  m_playerVideoInfo.sourceRead = read;
+}
+
+CDataCacheCore::SSourceRead CDataCacheCore::GetSourceRead()
+{
+  std::unique_lock lock(m_videoPlayerSection);
+
+  return m_playerVideoInfo.sourceRead;
+}
+
 void CDataCacheCore::SetVideoQueueLevel(int level)
 {
   std::unique_lock lock(m_videoPlayerSection);

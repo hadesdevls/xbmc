@@ -26,6 +26,7 @@
 #include "VideoPlayerRadioRDS.h"
 #include "VideoPlayerSubtitle.h"
 #include "VideoPlayerTeletext.h"
+#include "cores/DataCacheCore.h"
 #include "cores/IPlayer.h"
 #include "cores/MenuType.h"
 #include "cores/VideoPlayer/DVDDemuxers/BlurayOffsetMetadata.h"
@@ -1011,6 +1012,10 @@ protected:
   } m_buffering;
   //! Hades: on each pass of a buffering (ends: false), and as it ends (true)
   void WatchBuffering(bool ends);
+  //! Hades: what the player information says of the source (CDataCacheCore::SSourceRead), with each
+  //! state of the playback; status: that of the cache, nullptr where there is none
+  void PublishSourceRead(const XFILE::SCacheStatus* status, double queueMs);
+  CDataCacheCore::SSourceRead m_sourceRead;
 
   //! Hades: SupersedeHeldFile(). A read of a packet takes milliseconds; one that has lasted this
   //! long waits for its drive or its source.
