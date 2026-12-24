@@ -196,6 +196,12 @@
       <start>OSD</start>
       <select>OSD</select>
       <title>PlayerProcessInfo</title>
+      <!-- Hades: the red key opens (and closes) the player information. A TV remote over CEC reaches
+           the "title" key that opens it in Kodi only through "Setup menu", "Dot", "Return" (analogue)
+           and "Next favourite" (PeripheralCecAdapter.cpp), which the remote of a TV may not have; it
+           sends the colour keys (F2 is red). While a video plays the red key does nothing else (the
+           global map opens the TV channels), and it is what the Harmony map has (customcontroller.Harmony.xml) -->
+      <red>PlayerProcessInfo</red>
       <info>Info</info>
       <guide>ActivateWindow(TVGuide)</guide>
       <teletext>ActivateWindow(Teletext)</teletext>
@@ -231,6 +237,7 @@
   <FullscreenInfo>
     <remote>
       <title>PlayerProcessInfo</title>
+      <red>PlayerProcessInfo</red>
       <info>Back</info>
       <menu>OSD</menu>
       <contentsmenu>OSD</contentsmenu>
@@ -713,12 +720,14 @@
   <PlayerProcessInfo>
     <remote>
       <title>PlayerProcessInfo</title>
+      <red>PlayerProcessInfo</red>
     </remote>
   </PlayerProcessInfo>
   <!-- Hades: the player information of Hades (CGUIDialogHadesPlayerInfo) -->
   <hadesplayerinfo>
     <remote>
       <title>PlayerProcessInfo</title>
+      <red>PlayerProcessInfo</red>
     </remote>
   </hadesplayerinfo>
   <FullScreenLiveTV>
