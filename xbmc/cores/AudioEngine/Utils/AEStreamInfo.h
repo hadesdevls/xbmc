@@ -95,6 +95,7 @@ private:
   bool m_dtsHDMA = false; /* stream is dtsHD MA for this parser's lifetime */
   unsigned int m_dtsBlocks = 0;
   unsigned int m_fsize = 0;
+  bool m_moreDependentsTold = false; /* Hades: the log said that frames have several dependent ones */
   int m_substreams = 0;       /* used for TrueHD  */
   AVCRC m_crcTrueHD[1024];  /* TrueHD crc table */
 
@@ -104,6 +105,13 @@ private:
   bool AllowsDTS() const;
   bool AllowsTrueHD() const;
   bool TrySyncAC3(uint8_t *data, unsigned int size, bool resyncing, bool wantEAC3dependent);
+  /*!
+   * \brief Hades: the E-AC-3 dependent frames after the first one that TrySyncAC3() joined to its
+   *        frame (m_fsize: the frame and that one), joined to it too, as far as \p data has them
+   * \param data the frame, \p size bytes of it and of what follows
+   * \param mainSize the size of the frame without its dependent ones
+   */
+  void JoinMoreDependents(const uint8_t* data, unsigned int size, unsigned int mainSize);
   unsigned int SyncAC3(uint8_t *data, unsigned int size);
   unsigned int SyncDTS(uint8_t *data, unsigned int size);
   unsigned int SyncTrueHD(uint8_t *data, unsigned int size);
