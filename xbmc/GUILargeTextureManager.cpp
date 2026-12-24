@@ -13,6 +13,7 @@
 #include "commons/ilog.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/Texture.h"
+#include "imagefiles/ImageFileURL.h"
 #include "jobs/JobManager.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/SettingsComponent.h"
@@ -23,10 +24,13 @@
 #include "windowing/WinSystem.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cassert>
 #include <chrono>
 #include <exception>
+#include <memory>
 #include <mutex>
+#include <utility>
 
 namespace
 {
@@ -102,8 +106,23 @@ std::unique_ptr<CImageLoader> CImageLoader::FetchJob() const
   return job;
 }
 
+std::unique_ptr<CImageLoader> CImageLoader::VideoJob(const std::string& path,
+                                                     unsigned int targetWidth,
+                                                     unsigned int targetHeight,
+                                                     CAspectRatio::AspectRatio aspectRatio,
+                                                     std::shared_ptr<const std::atomic<bool>> wanted)
+{
+  auto job = std::make_unique<CImageLoader>(path, targetWidth, targetHeight, aspectRatio, true);
+  job->m_fetch = true;
+  job->m_wanted = std::move(wanted);
+  return job;
+}
+
 bool CImageLoader::DoWork()
 {
+  if (m_wanted && !*m_wanted)
+    return false;
+
   bool needsChecking = false;
   std::string loadPath;
 
@@ -113,11 +132,15 @@ bool CImageLoader::DoWork()
   if (texturePath.empty())
     return false;
 
+  // Hades: (an image out of a video goes through the cache always, as its video is decoded for it)
+  m_isVideo = IMAGE_FILES::CImageFileURL(texturePath).GetSpecialType() == "video";
+  const bool useCache = m_use_cache || m_isVideo;
+
   // Hades: (a fetch of an image whose copy in the cache did not load goes on to fetch it at once, as
   // this job did before it was split in two)
-  if (m_use_cache && !m_cachedFailed)
+  if (useCache && !m_cachedFailed)
     loadPath = CServiceBroker::GetTextureCache()->CheckCachedImage(texturePath, needsChecking);
-  else if (!m_use_cache)
+  else if (!useCache)
   {
     // Hades: a file that is neither cached nor local is fetched by a job of its own
     if (!m_fetch && URIUtils::IsRemote(texturePath))
@@ -155,7 +178,7 @@ bool CImageLoader::DoWork()
     CLog::Log(LOGERROR, "{} - Direct texture file loading failed for {}", __FUNCTION__, loadPath);
   }
 
-  if (!m_use_cache)
+  if (!useCache)
     return false; // We're done
 
   // Hades: not in our texture cache, or it failed to load from it: fetched by a job of its own, so
@@ -372,8 +395,12 @@ void CGUILargeTextureManager::ReleaseImage(const std::string& path,
         image->GetTargetHeight() == height && image->GetAspectRatio() == aspectRatio &&
         image->DecrRef(true))
     {
-      // cancel this job
-      CServiceBroker::GetJobManager()->CancelJob(id);
+      // cancel this job (Hades: but the one of a video, which cannot be stopped once it decodes: the next
+      // one waits until it ends, which a cancelled job does not tell)
+      if (const auto video = m_videoJobs.find(id); video != m_videoJobs.end())
+        *video->second = false;
+      else
+        CServiceBroker::GetJobManager()->CancelJob(id);
       m_queued.erase(it);
       return;
     }
@@ -409,10 +436,39 @@ void CGUILargeTextureManager::QueueImage(const std::string& path,
   m_queued.emplace_back(jobID, image);
 }
 
+void CGUILargeTextureManager::StartVideoJobs()
+{
+  // (the job manager is told of the playback: PauseJobs())
+  const auto jobs = CServiceBroker::GetJobManager();
+  const size_t most = jobs->ArePausableJobsPaused() ? 1 : CJobManager::GetMaxFetchWorkers();
+  while (m_videoJobs.size() < most)
+  {
+    const auto it =
+        std::ranges::find_if(m_queued, [](const auto& queued) { return queued.first == 0; });
+    if (it == m_queued.end())
+      return;
+    const CLargeTexture* image = it->second;
+    auto wanted = std::make_shared<std::atomic<bool>>(true);
+    const unsigned int id = jobs->AddJob(
+        CImageLoader::VideoJob(image->GetPath(), image->GetTargetWidth(), image->GetTargetHeight(),
+                               image->GetAspectRatio(), wanted)
+            .release(),
+        this, CJob::PRIORITY_FETCH);
+    if (!id)
+      return; // (the job manager has stopped)
+    it->first = id;
+    m_videoJobs.emplace(id, std::move(wanted));
+  }
+}
+
 void CGUILargeTextureManager::OnJobComplete(unsigned int jobID, bool success, CJob *job)
 {
-  // see if we still have this job id
   std::unique_lock lock(m_listSection);
+  // Hades: an image that was being taken out of its video, wanted still or not: the next one
+  if (m_videoJobs.erase(jobID))
+    StartVideoJobs();
+
+  // see if we still have this job id
   for (queueIterator it = m_queued.begin(); it != m_queued.end(); ++it)
   {
     if (it->first == jobID)
@@ -420,6 +476,12 @@ void CGUILargeTextureManager::OnJobComplete(unsigned int jobID, bool success, CJ
       CImageLoader *loader = static_cast<CImageLoader*>(job);
       // Hades: not cached: fetched by a job of its own, which stands for this one from now on (a
       // release cancels it). Only where the job manager has stopped is the image left empty.
+      if (loader->NeedsFetch() && loader->IsVideo())
+      {
+        it->first = 0;
+        StartVideoJobs();
+        return;
+      }
       if (loader->NeedsFetch())
       {
         const unsigned int fetchID = CServiceBroker::GetJobManager()->AddJob(

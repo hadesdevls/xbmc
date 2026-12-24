@@ -14,6 +14,8 @@
 #include "jobs/Job.h"
 #include "threads/CriticalSection.h"
 
+#include <atomic>
+#include <map>
 #include <memory>
 #include <string>
 #include <utility>
@@ -31,7 +33,10 @@ class CTexture;
  texture cache, or, without the cache, from a file that is not remote; where it would have to fetch
  it (from where it is, into the cache), it does not, and says so (NeedsFetch()). The second
  (FetchJob(), at CJob::PRIORITY_FETCH, which has an allowance of its own) fetches it. So a cached
- image never waits behind a fetch, and no more images are fetched at once than before.
+ image never waits behind a fetch, and no more images are fetched at once than before. An image that
+ is taken out of a video, which is decoded for it (VideoJob()), waits for the one before it while
+ something plays, after 78andyp's change for Kodi (xbmc/xbmc pull request 31601): the bookmarks window
+ opened over a film decoded that film up to four times at once.
 
  \sa CGUILargeTextureManager and CJob
  */
@@ -62,6 +67,23 @@ public:
    */
   std::unique_ptr<CImageLoader> FetchJob() const;
 
+  /*!
+   \brief Hades: whether the image that is to be fetched (NeedsFetch()) is taken out of a video
+   */
+  bool IsVideo() const { return m_isVideo; }
+
+  /*!
+   \brief Hades: the job that takes an image out of a video, to be given to the job manager at
+          CJob::PRIORITY_FETCH
+   \param wanted whether the image is still wanted: a decode that has not begun when it no longer is
+          ends at once
+   */
+  static std::unique_ptr<CImageLoader> VideoJob(const std::string& path,
+                                                unsigned int targetWidth,
+                                                unsigned int targetHeight,
+                                                CAspectRatio::AspectRatio aspectRatio,
+                                                std::shared_ptr<const std::atomic<bool>> wanted);
+
   bool          m_use_cache; ///< Whether or not to use any caching with this image
   std::string    m_path; ///< path of image to load
   std::unique_ptr<CTexture> m_texture; ///< Texture object to load the image into \sa CTexture.
@@ -78,6 +100,9 @@ private:
   std::string m_texturePath;
   //! Hades: this job would have had to fetch the image, and did not (NeedsFetch())
   bool m_needsFetch{false};
+  bool m_isVideo{false}; //!< Hades: IsVideo()
+  //! Hades: VideoJob(): whether the image is still wanted
+  std::shared_ptr<const std::atomic<bool>> m_wanted;
 };
 
 /*!
@@ -210,10 +235,19 @@ private:
                   CAspectRatio::AspectRatio aspectRatio,
                   bool useCache = true);
 
+  //! Hades: takes the next images out of their videos: one at a time while something plays, otherwise as many
+  //! as are fetched at once
+  void StartVideoJobs();
+
+  //! (by the id of the job that loads it; Hades: 0 while it waits for its turn to be taken out of a video)
   std::vector< std::pair<unsigned int, CLargeTexture *> > m_queued;
   std::vector<CLargeTexture *> m_allocated;
   typedef std::vector<CLargeTexture *>::iterator listIterator;
   typedef std::vector< std::pair<unsigned int, CLargeTexture *> >::iterator queueIterator;
+
+  //! Hades: the jobs that take an image out of a video now, until they end, and whether that image is
+  //! still wanted
+  std::map<unsigned int, std::shared_ptr<std::atomic<bool>>> m_videoJobs;
 
   CCriticalSection m_listSection;
 };
