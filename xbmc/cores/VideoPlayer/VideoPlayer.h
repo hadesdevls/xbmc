@@ -812,6 +812,9 @@ protected:
   std::atomic<double> m_offset_pts{0.0};
   //! Hades: the parts of the file between its jumps, and their offsets (KODI::VIDEOPLAYER::TIMELINE_MAP)
   KODI::VIDEOPLAYER::TIMELINE_MAP::CTimelineMap m_timeline;
+  //! Hades: the parts found by the demuxer are in m_timeline, or none will be (SeedTimeline())
+  bool m_timelineSeeded{false};
+  void SeedTimeline();
 
   CDVDMessageQueue m_messenger;
   std::unique_ptr<CJobQueue> m_outboundEvents;
