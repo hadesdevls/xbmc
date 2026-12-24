@@ -8,12 +8,14 @@
 
 #include "ProjectorControl.h"
 
+#include "ProjectorDialog.h"
 #include "ProjectorFeed.h"
 #include "ServiceBroker.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
 #include "dialogs/GUIDialogKaiToast.h"
 #include "dialogs/GUIDialogProgress.h"
+#include "filesystem/File.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIWindowManager.h"
 #include "guilib/WindowIDs.h"
@@ -33,7 +35,9 @@
 #include "utils/log.h"
 
 #include <algorithm>
+#include <charconv>
 #include <chrono>
+#include <cstdio>
 #include <mutex>
 
 using namespace std::chrono_literals;
@@ -161,6 +165,43 @@ struct Status
 };
 std::mutex g_statusLock;
 Status g_status;
+
+// Hades: the control, for what is asked of it from other threads; never held while the projector is talked to
+std::mutex g_controlLock;
+CProjectorControl* g_control = nullptr;
+
+//! ms of the steady clock, as CSession::EndBy() takes them
+int64_t SteadyMs()
+{
+  return std::chrono::duration_cast<std::chrono::milliseconds>(
+             std::chrono::steady_clock::now().time_since_epoch())
+      .count();
+}
+
+//! this start of the system; "" where the kernel does not say
+std::string BootId()
+{
+  std::string id;
+  if (std::FILE* file = std::fopen("/proc/sys/kernel/random/boot_id", "re"))
+  {
+    char text[64] = {};
+    if (std::fgets(text, sizeof(text), file))
+      id = Trimmed(text);
+    std::fclose(file);
+  }
+  return id;
+}
+
+constexpr const char* MEMORY_FILE = "special://masterprofile/hades-projector.txt";
+
+// Hades: by hand, a JVC takes the next command as soon as it has acknowledged the one before (3.8 of its documents), and
+// an Epson after its colon: no second between two steps of the lens
+constexpr Timeouts BY_HAND{3000, 5000, 10000, 60000, 150};
+//! ... and while the PC waits to go off
+constexpr Timeouts GOING{2000, 2000, 2000, 2000, 100};
+constexpr int GOING_MS = 6000;
+//! ... and the question whether to turn it off, at most, with what the PC waits for all of it
+constexpr int64_t HELD_MS = 40000;
 } // namespace
 
 CProjectorControl::CProjectorControl() : CThread("ProjectorControl")
@@ -170,15 +211,24 @@ CProjectorControl::CProjectorControl() : CThread("ProjectorControl")
         this, {CSettings::SETTING_VIDEOSCREEN_HADESPROJECTOR,
                CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORADDRESS,
                CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORTEST,
-               CSettings::SETTING_VIDEOSCREEN_HADESPROJECTOROSD});
+               CSettings::SETTING_VIDEOSCREEN_HADESPROJECTOROSD,
+               CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORCONTROLS,
+               CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORKINDS});
   Create();
+  std::lock_guard lock(g_controlLock);
+  g_control = this;
 }
 
 CProjectorControl::~CProjectorControl()
 {
+  {
+    std::lock_guard lock(g_controlLock);
+    g_control = nullptr;
+  }
   if (const auto settings = SettingsNow())
     settings->GetSettingsManager()->UnregisterCallback(this);
   m_bStop = true;
+  m_stopTalk = true;
   m_testStop = true;
   m_wake.Set();
   StopThread(true);
@@ -229,7 +279,25 @@ CProjectorControl::Config CProjectorControl::ReadConfig()
   s.widestAnamorphic = anamorphic(CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORANAMORPHICWIDEST);
   for (const Signal kind : KINDS)
     config.modes[static_cast<int>(kind)] = settings->GetInt(ModeSetting(kind));
+  // (Hades: what else goes with each kind, and the projector with the PC)
+  config.kindsText = settings->GetString(CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORKINDS);
+  if (!config.kindsText.empty())
+    config.kinds = ReadKinds(config.kindsText);
+  if (CanSwitch(config.brand))
+  {
+    config.powerOn = settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORPOWERON);
+    config.powerOff = settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORPOWEROFF);
+    config.hours = settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORHOURS);
+    config.hoursLimit = settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORHOURSLIMIT);
+  }
   return config;
+}
+
+bool CProjectorControl::Allowed(const Config& config)
+{
+  const Address address = ReadAddress(config.address);
+  return config.brand != Brand::NONE && address.valid &&
+         (address.home || config.address == config.confirmed);
 }
 
 void CProjectorControl::Process()
@@ -239,18 +307,39 @@ void CProjectorControl::Process()
     // Hades: while the control is off, nothing until a setting of the control or the test wakes it
     // (OnSettingChanged(), OnSettingAction()); while it is on, as often as the picture is followed (and
     // while the player controls are always kept in a band: whether a video plays)
-    if (const int ms = ControlWaitMs(!m_configRead || m_config.Active()); ms < 0)
+    // (Hades: and sooner while somebody looks at the projector, or asks something of it)
+    int ms = ControlWaitMs(!m_configRead || m_config.Active() || m_testAsked != 0);
+    if (const int panel = m_panel->WaitMs(Now()); ms > 0 && panel > 0)
+      ms = std::min(ms, panel);
+    if (ms < 0)
       m_wake.Wait();
     else
       m_wake.Wait(std::chrono::milliseconds(ms));
     if (m_bStop)
       break;
+    // (Hades: the PC goes, and waits for the projector to be told: before anything else)
+    if (const int message = m_goes.exchange(0))
+    {
+      m_stopTalk = false;
+      // (Kodi went between the two: it stops this too)
+      if (m_bStop)
+        break;
+      TurnOff(message);
+      continue;
+    }
+    if (m_askedFor && (m_answer != 0 || Now() >= m_askUntil))
+    {
+      Goes(m_askedFor);
+      continue;
+    }
     Tick();
   }
+  EndTalk();
 }
 
 std::unique_ptr<CSession> CProjectorControl::MakeSession(const Config& config,
-                                                         const std::atomic<bool>* stop)
+                                                         const std::atomic<bool>* stop,
+                                                         const Timeouts& timeouts)
 {
   const std::string prefix =
       StringUtils::Format("Projector: {} {}: ", BrandName(config.brand), config.address);
@@ -259,7 +348,7 @@ std::unique_ptr<CSession> CProjectorControl::MakeSession(const Config& config,
       [](const std::string& data)
       { return KODI::UTILITY::CDigest::Calculate(KODI::UTILITY::CDigest::Type::SHA256, data); },
       [prefix](const std::string& line) { CLog::Log(LOGINFO, "{}{}", prefix, line); },
-      stop ? stop : &m_bStop);
+      stop ? stop : &m_stopTalk, timeouts);
   session->PreferHashedPassword(m_hashed);
   return session;
 }
@@ -288,6 +377,13 @@ void CProjectorControl::Tick()
     m_off = false;
     m_lens.Reset();
     m_signal.Reset();
+    // (Hades: and what is known of it by who looks at it)
+    m_extras.clear();
+    m_refusedExtras.clear();
+    EndTalk();
+    m_panelRetryAt = 0.0;
+    m_allowed = Allowed(config);
+    m_panel->Reset(m_allowed ? config.brand : Brand::NONE);
     if (m_configRead || config.brand != Brand::NONE)
       CLog::Log(LOGINFO, "Projector: control {}{}{}",
                 config.brand == Brand::NONE ? "off" : BrandName(config.brand),
@@ -303,6 +399,17 @@ void CProjectorControl::Tick()
       m_modeSignal = m_signal.Taken();
       m_modeCode = config.modes[index];
     }
+    // (Hades: or something else that goes with it)
+    if (config.kindsText != m_config.kindsText)
+    {
+      m_refusedExtras.clear();
+      for (const auto& extra : config.kinds[index])
+      {
+        const Extras& before = m_config.kinds[index];
+        if (std::ranges::find(before, extra) == before.end())
+          m_extras.push_back(extra);
+      }
+    }
   }
   if (config.lens != m_config.lens || config.brand == Brand::NONE)
     m_lens.Reset();
@@ -314,10 +421,12 @@ void CProjectorControl::Tick()
   const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
   const bool playing = player && player->IsPlayingVideo();
 
-  const unsigned int testAsked = m_testAsked.exchange(0);
+  // (Hades: a JVC serves one connection at a time: the test waits a moment after another talk)
+  if (m_testAsked != 0)
+    EndTalk();
+  const unsigned int testAsked = Now() >= m_talkAfter ? m_testAsked.exchange(0) : 0;
   const Address address = ReadAddress(config.address);
-  const bool allowed = config.brand != Brand::NONE && address.valid &&
-                       (address.home || config.address == config.confirmed);
+  const bool allowed = Allowed(config);
   if (testAsked)
   {
     const std::string text = !allowed ? (config.brand == Brand::NONE || !address.valid
@@ -345,6 +454,22 @@ void CProjectorControl::Tick()
     Publish();
     return;
   }
+
+  // (Hades: with the PC, where the user wants it)
+  if (!m_memoryRead)
+    ReadMemory();
+  if (m_woke.exchange(false))
+  {
+    // (the connection of before did not outlive the sleep)
+    EndTalk();
+    m_panelRetryAt = 0.0;
+    m_failures = 0;
+    m_retryAt = 0.0;
+    if (config.powerOn)
+      m_turnOnUntil = Now() + TURN_ON_SECONDS;
+  }
+  if (config.powerOn && Now() < m_turnOnUntil && Now() >= m_turnOnAt && Now() >= m_talkAfter && !m_blocked)
+    TurnOn(config);
 
   const double now = Now();
   const Fed fed = Read();
@@ -374,17 +499,27 @@ void CProjectorControl::Tick()
   }
   // (Hades: the menus and SDR in a wide gamut are kinds of their own where the user gave them a mode;
   // a gamut not told in the last 2 s is BT.709's)
+  // (Hades: or something else of their own: ReadKinds())
+  const auto own = [&config](Signal kind)
+  {
+    return config.modes[static_cast<int>(kind)] != AS_SDR_VIDEO ||
+           !config.kinds[static_cast<size_t>(kind)].empty();
+  };
   const Signal kind = KindOf(fed.signalAge < 2.0 ? fed.signal : Signal::NONE, playing,
                              fed.gamutAge < 2.0 ? fed.gamut : 0,
-                             config.modes[static_cast<int>(Signal::MENUS)] != AS_SDR_VIDEO,
-                             config.modes[static_cast<int>(Signal::SDR_BT2020)] != AS_SDR_VIDEO,
-                             config.modes[static_cast<int>(Signal::SDR_P3)] != AS_SDR_VIDEO);
+                             own(Signal::MENUS), own(Signal::SDR_BT2020), own(Signal::SDR_P3));
   // (Hades: and the mode of the output: a change of it starts the wait again)
   const Signal taken = m_signal.Update(now, kind, fed.mode);
   if (taken != Signal::NONE)
   {
     m_modeSignal = taken;
     m_modeCode = config.modes[static_cast<int>(taken)];
+    // (Hades: a kind that has only something else of its own has the picture mode of SDR video)
+    if (m_modeCode == AS_SDR_VIDEO)
+      m_modeCode = config.modes[static_cast<int>(Signal::SDR)];
+    m_extras = config.kinds[static_cast<size_t>(taken)];
+    m_extrasLast = false;
+    m_panel->Changed();
     const char* name = m_modeCode >= 0 ? ModeNameOf(config.brand, m_modeCode) : nullptr;
     CLog::Log(LOGINFO, "Projector: the signal is {}: picture mode {}", SignalName(taken),
               name ? name : "left as it is");
@@ -398,10 +533,21 @@ void CProjectorControl::Tick()
   const bool modeDue = m_modeSignal != Signal::NONE && m_modeCode >= 0 &&
                        !(m_modeSignal == m_sentSignal && m_modeCode == m_sentCode);
   // (Hades: and not before the least time after the last talk, TalkGapSeconds())
-  if ((lensDue || anamorphicDue || modeDue) && !m_blocked && now >= m_retryAt && now >= m_talkAfter)
-    Send(config, playing, lensDue ? lens.memory : 0,
-         anamorphicDue ? lens.anamorphic : NO_ANAMORPHIC, modeDue ? m_modeSignal : Signal::NONE,
-         modeDue ? m_modeCode : -1);
+  if ((lensDue || anamorphicDue || modeDue || !m_extras.empty()) && !m_blocked && now >= m_retryAt)
+  {
+    // (Hades: what the film needs before what somebody looks at: a JVC serves one connection at a time)
+    EndTalk();
+    if (now >= m_talkAfter)
+      Send(config, playing, lensDue ? lens.memory : 0,
+           anamorphicDue ? lens.anamorphic : NO_ANAMORPHIC, modeDue ? m_modeSignal : Signal::NONE,
+           modeDue ? m_modeCode : -1);
+  }
+  else
+  {
+    Talk(config);
+    if (config.hours && !playing && !m_talk && !m_blocked && now >= m_talkAfter)
+      CountHours(config);
+  }
   // (Hades: the player controls inside the picture while the projector shows it as scope: what the
   // control wants of the lens, whether or not the projector has taken it yet)
   FollowOsd(config, playing, config.lens && ShowsScope(m_lens.Now()));
@@ -529,6 +675,7 @@ void CProjectorControl::Send(
     Failed(config, result, playing, "reading its power", settling);
     return;
   }
+  m_panel->Learn(power, m_model);
   if (power != Power::ON)
   {
     session->Close();
@@ -576,7 +723,10 @@ void CProjectorControl::Send(
       const std::string named = name ? name : "?";
       Notify(Fill(Text(62757), BrandName(config.brand), Fill(Word(54785, "mode {0}"), named)));
     }
+    m_panel->Changed();
   }
+  if (!m_extras.empty() && !m_extrasLast && !SendExtras(config, *session, playing, settling, clean))
+    return;
   if (memory > 0)
   {
     result = session->SetLensMemory(memory);
@@ -624,6 +774,8 @@ void CProjectorControl::Send(
                   Fill(Word(54795, "anamorphic {0}"), AnamorphicWord(anamorphic))));
     }
   }
+  if (!m_extras.empty() && !SendExtras(config, *session, playing, settling, clean))
+    return;
   session->Close();
   m_failures = 0;
   m_retryAt = 0.0;
@@ -693,6 +845,434 @@ void CProjectorControl::Failed(
     m_noticeGiven = true;
     Notify(notice);
   }
+}
+
+Result CProjectorControl::KnowModel(CSession& session)
+{
+  if (m_config.brand != Brand::JVC || !m_model.empty())
+    return {};
+  return session.GetModel(m_model);
+}
+
+bool CProjectorControl::SendExtras(
+    const Config& config, CSession& session, bool playing, bool settling, bool& clean)
+{
+  Result result = KnowModel(session);
+  if (result.Ok())
+    m_panel->Learn(Power::ON, m_model);
+  const uint16_t model = ModelOf(config.brand, m_model);
+  while (result.Ok() && !m_extras.empty())
+  {
+    const auto [item, value] = m_extras.front();
+    const Row* row = RowOf(item, model);
+    if (!row || !Takes(*row, model, value))
+    {
+      // (kept for another projector, or another model: not this one's)
+      CLog::Log(LOGINFO, "Projector: {}={}: the {} has no such thing: not sent", IdOf(item), value,
+                m_model.empty() ? BrandName(config.brand) : m_model);
+      m_extras.erase(m_extras.begin());
+      continue;
+    }
+    // (one that it did not take with this kind of film costs a wait of seconds each time, before the lens moves)
+    const std::tuple refusal{m_signal.Taken(), item, value};
+    if (m_refusedExtras.contains(refusal))
+    {
+      CLog::Log(LOGINFO, "Projector: {}={}: it did not take it before: not sent", IdOf(item), value);
+      m_extras.erase(m_extras.begin());
+      continue;
+    }
+    result = session.SetItem(*row, value);
+    CLog::Log(LOGINFO, "Projector: {}={} for {}: {}{}{}", IdOf(item), value, SignalName(m_signal.Taken()),
+              FailureName(result.failure), result.detail.empty() ? "" : ": ", result.detail);
+    if (!result.Ok())
+    {
+      if (!CommandRefused(result.failure, settling))
+      {
+        // (it may still be locking onto the signal, or not have that value: the lens does not wait for the next try)
+        m_extrasLast = true;
+        break;
+      }
+      clean = false;
+      m_problem = Failure::REJECTED;
+      m_refusedExtras.insert(refusal);
+      const Value* named = ValueOf(*row, model, value);
+      Notify(Fill(Text(62757), BrandName(config.brand),
+                  ItemText(item) + ": " + (named ? ValueText(*named) : value)));
+      result = {};
+    }
+    m_extras.erase(m_extras.begin());
+    // (a silence ends the talk, as what comes after it could be the answer to this: the rest in another one)
+    if (!session.IsOpen())
+      return false;
+  }
+  if (result.Ok())
+    return true;
+  session.Close();
+  Failed(config, result, playing, "selecting what goes with the kind of film", settling);
+  return false;
+}
+
+// ------------------------------------------------------------ Hades: the projector's own controls, by hand
+
+void CProjectorControl::EndTalk()
+{
+  if (!m_talk)
+    return;
+  m_talk->Close();
+  m_talk.reset();
+  m_talkAfter = Now() + TalkGapSeconds();
+}
+
+void CProjectorControl::Talk(const Config& config)
+{
+  const double now = Now();
+  if (!m_panel->Wants(now))
+  {
+    // (nobody looks any longer: the connection is for somebody else)
+    if (m_talk && m_panel->WaitMs(now) < 0)
+      EndTalk();
+    return;
+  }
+  if (m_blocked)
+  {
+    m_panel->Unreachable(m_problem, now);
+    return;
+  }
+  const bool first = !m_talk;
+  if (first)
+  {
+    if (now < m_talkAfter || now < m_panelRetryAt)
+      return;
+    m_talk = MakeSession(config, nullptr, BY_HAND);
+    const Result result = m_talk->Open();
+    if (!result.Ok())
+    {
+      EndTalk();
+      if (result.failure == Failure::STOPPED)
+        return;
+      m_panelRetryAt = Now() + PANEL_RETRY_SECONDS;
+      if (result.failure == Failure::PASSWORD_NEEDED || result.failure == Failure::PASSWORD_REFUSED)
+      {
+        // (nothing more is tried until the settings change, as with what the film needs)
+        m_blocked = true;
+        m_problem = result.failure;
+      }
+      CLog::Log(LOGINFO, "Projector: connecting, for who looks at it: {}{}{}", FailureName(result.failure),
+                result.detail.empty() ? "" : ": ", result.detail);
+      m_panel->Unreachable(result.failure, Now());
+      return;
+    }
+    m_hashed = m_talk->UsedHashedPassword();
+  }
+  const double until = now + PANEL_TURN_SECONDS;
+  const CPanel::Turned turned =
+      m_panel->Turn(*m_talk, first, [this] { return Now(); }, [this, until] { return m_stopTalk || Now() >= until; });
+  if (turned.power >= 0)
+  {
+    std::unique_lock lock(m_memoryLock);
+    m_memory.mine = turned.power == 1;
+    m_memory.restarts = false;
+    WriteMemory();
+    // (what the film needs is sent once it is on, not at the end of a long wait)
+    m_failures = 0;
+    m_retryAt = 0.0;
+  }
+  if (turned.result.Ok())
+  {
+    if (!m_talk->IsOpen())
+      EndTalk();
+    return;
+  }
+  // (a connection that was open for a while may just have ended: it is gone only if it does not answer to a new one)
+  EndTalk();
+  if (first && turned.result.failure != Failure::STOPPED)
+  {
+    m_panelRetryAt = Now() + PANEL_RETRY_SECONDS;
+    m_panel->Unreachable(turned.result.failure, Now());
+  }
+}
+
+CProjectorControl::Seen CProjectorControl::Look()
+{
+  Seen seen;
+  seen.allowed = m_allowed;
+  {
+    std::unique_lock lock(m_memoryLock);
+    seen.mine = m_memory.mine;
+  }
+  m_panel->Watch(Now());
+  seen.told = m_panel->Now(Now());
+  m_wake.Set();
+  return seen;
+}
+
+Outcome CProjectorControl::Request(const Ask& ask)
+{
+  const Outcome outcome = m_panel->Put(ask, Now());
+  if (outcome == Outcome::WAITS)
+    m_wake.Set();
+  return outcome;
+}
+
+void CProjectorControl::UnlockLens(bool unlocked)
+{
+  m_panel->Unlock(unlocked, Now());
+}
+
+// ------------------------------------------------------------------------ Hades: the projector with the PC
+
+void CProjectorControl::ReadMemory()
+{
+  std::unique_lock lock(m_memoryLock);
+  m_memoryRead = true;
+  m_hoursAt = Now() + 30.0;
+  Memory memory;
+  XFILE::CFile file;
+  std::vector<uint8_t> read;
+  if (XFILE::CFile::Exists(MEMORY_FILE) && file.LoadFile(CURL(MEMORY_FILE), read) > 0 && read.size() < 1000)
+  {
+    // ("1 <start> <mine> <restarts> <hours said> <limit> <stage>")
+    const std::vector<std::string> parts =
+        StringUtils::Split(Trimmed(std::string(read.begin(), read.end())), " ");
+    const auto number = [&parts](size_t at)
+    {
+      int value = 0;
+      std::from_chars(parts[at].data(), parts[at].data() + parts[at].size(), value);
+      return value;
+    };
+    if (parts.size() == 7 && parts[0] == "1")
+      memory = {parts[1], number(2) == 1, number(3) == 1, {number(4), number(5), number(6)}};
+  }
+  m_memory = memory;
+  const std::string boot = BootId();
+  if (boot.empty() || boot == m_memory.boot)
+    return;
+  // (the first time that Kodi runs since the PC was turned on. Who turned the projector on before is only known if the
+  // PC was restarted from here)
+  m_memory.mine = m_memory.mine && m_memory.restarts;
+  m_memory.restarts = false;
+  m_memory.boot = boot;
+  WriteMemory();
+  if (m_config.powerOn)
+    m_turnOnUntil = Now() + TURN_ON_SECONDS;
+}
+
+void CProjectorControl::WriteMemory()
+{
+  const HoursSaid& hours = m_memory.hours;
+  const std::string text = StringUtils::Format("1 {} {} {} {} {} {}\n", m_memory.boot.empty() ? "-" : m_memory.boot,
+                                               m_memory.mine ? 1 : 0, m_memory.restarts ? 1 : 0, hours.hundreds,
+                                               hours.limit, hours.stage);
+  const std::string temporary = std::string(MEMORY_FILE) + ".new";
+  XFILE::CFile file;
+  bool written = file.OpenForWrite(temporary, true) &&
+                 file.Write(text.data(), text.size()) == static_cast<ssize_t>(text.size());
+  file.Close();
+  written = written && XFILE::CFile::Rename(temporary, MEMORY_FILE);
+  if (!written)
+    CLog::Log(LOGWARNING, "Projector: {} could not be written", MEMORY_FILE);
+}
+
+void CProjectorControl::TurnOn(const Config& config)
+{
+  EndTalk();
+  const TalkEnd end(*this);
+  auto session = MakeSession(config, nullptr, GOING);
+  Result result = session->Open();
+  Power power = Power::UNKNOWN;
+  if (result.Ok())
+    result = session->GetPower(power);
+  if (result.Ok() && power == Power::STANDBY)
+  {
+    result = session->SetPower(true);
+    if (result.Ok())
+    {
+      std::unique_lock lock(m_memoryLock);
+      m_memory.mine = true;
+      WriteMemory();
+      // (what the film needs is sent once it is on, not at the end of a long wait)
+      m_failures = 0;
+      m_retryAt = 0.0;
+    }
+  }
+  session->Close();
+  if (result.failure == Failure::STOPPED)
+    return;
+  CLog::Log(LOGINFO, "Projector: with the PC: it is {}: {}{}{}", PowerName(power),
+            result.Ok() ? (power == Power::STANDBY ? "turned on" : "left as it is") : FailureName(result.failure),
+            result.detail.empty() ? "" : ": ", result.detail);
+  // (the network may not be up yet; one that cools down can be turned on once it has)
+  if (result.Ok() ? power == Power::COOLING
+                  : result.failure == Failure::UNREACHABLE || result.failure == Failure::NO_ANSWER ||
+                        result.failure == Failure::BUSY)
+    m_turnOnAt = Now() + (power == Power::COOLING ? 10.0 : 3.0);
+  else
+    m_turnOnUntil = 0.0;
+}
+
+bool CProjectorControl::HoldPower(int message)
+{
+  const auto settings = SettingsNow();
+  if (m_leaving == Leaving::TOLD || !settings || !m_allowed || !CanSwitch(BrandSet()) ||
+      !settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORPOWEROFF))
+  {
+    m_leaving = Leaving::NO;
+    return false;
+  }
+  if (m_leaving == Leaving::ASKED)
+  {
+    // (asked again meanwhile. The thread always comes to an end; if it did not, the PC is not held for ever)
+    if (SteadyMs() - m_leavingSince < HELD_MS)
+      return true;
+    m_leaving = Leaving::NO;
+    return false;
+  }
+  m_leaving = Leaving::ASKED;
+  m_leavingSince = SteadyMs();
+  m_answer = 0;
+  // (a talk that waits for a lens that moves, or for a projector that does not answer, ends now)
+  m_stopTalk = true;
+  m_goes = message;
+  m_wake.Set();
+  return true;
+}
+
+void CProjectorControl::TurnOff(int message)
+{
+  EndTalk();
+  // (a JVC lets the next one in a moment after the one before has gone)
+  while (Now() < m_talkAfter && !m_stopTalk)
+    m_wake.Wait(50ms);
+  const Config config = ReadConfig();
+  m_askedFor = 0;
+  if (config.powerOff && Allowed(config))
+  {
+    const TalkEnd end(*this);
+    auto session = MakeSession(config, nullptr, GOING);
+    session->EndBy(SteadyMs() + GOING_MS);
+    Result result = session->Open();
+    Power power = Power::UNKNOWN;
+    if (result.Ok())
+      result = session->GetPower(power);
+    bool mine;
+    {
+      std::unique_lock lock(m_memoryLock);
+      mine = m_memory.mine;
+    }
+    if (result.Ok() && power == Power::ON && (mine || m_answer == 1))
+    {
+      result = session->SetPower(false);
+      if (result.Ok())
+      {
+        std::unique_lock lock(m_memoryLock);
+        m_memory.mine = false;
+        WriteMemory();
+      }
+      CLog::Log(LOGINFO, "Projector: the PC goes: turned off: {}{}{}", FailureName(result.failure),
+                result.detail.empty() ? "" : ": ", result.detail);
+    }
+    else if (result.Ok() && power == Power::ON && m_answer == 0)
+    {
+      // (somebody else turned it on: they say so, or it stays on)
+      session->Close();
+      m_askedFor = message;
+      m_askUntil = Now() + ASK_SECONDS + 2.0;
+      static KODI::MESSAGING::ThreadMessageCallback question{
+          [](void*)
+          {
+            CProjectorControl* control;
+            {
+              std::lock_guard lock(g_controlLock);
+              control = g_control;
+            }
+            // (the control lives as long as this thread, the one of the interface, does not take it down)
+            if (control)
+              control->AskAtTheTv();
+          },
+          nullptr};
+      CServiceBroker::GetAppMessenger()->PostMsg(TMSG_CALLBACK, -1, -1, &question);
+      return;
+    }
+    else
+      CLog::Log(LOGINFO, "Projector: the PC goes: it is {}: left as it is{}{}", PowerName(power),
+                result.Ok() ? "" : ": ", result.Ok() ? "" : FailureName(result.failure));
+  }
+  m_leaving = Leaving::TOLD;
+  CServiceBroker::GetAppMessenger()->PostMsg(static_cast<uint32_t>(message));
+}
+
+void CProjectorControl::AskAtTheTv()
+{
+  const bool yes =
+      KODI::MESSAGING::HELPERS::ShowYesNoDialogText(CVariant{Text(62750)}, CVariant{Text(66415)}, CVariant{}, CVariant{},
+                                                    ASK_SECONDS * 1000) ==
+      KODI::MESSAGING::HELPERS::DialogResponse::CHOICE_YES;
+  m_answer = yes ? 1 : -1;
+  m_wake.Set();
+}
+
+void CProjectorControl::Goes(int message)
+{
+  m_askedFor = 0;
+  if (m_answer == 1)
+    return TurnOff(message);
+  CLog::Log(LOGINFO, "Projector: the PC goes: Hades did not turn it on, and nobody said to turn it off: it stays on");
+  m_leaving = Leaving::TOLD;
+  CServiceBroker::GetAppMessenger()->PostMsg(static_cast<uint32_t>(message));
+}
+
+void CProjectorControl::Woke()
+{
+  m_woke = true;
+  m_wake.Set();
+}
+
+void CProjectorControl::Restarts()
+{
+  std::unique_lock lock(m_memoryLock);
+  if (!m_memoryRead || !m_memory.mine)
+    return;
+  m_memory.restarts = true;
+  WriteMemory();
+}
+
+void CProjectorControl::CountHours(const Config& config)
+{
+  if (m_hoursAt < 0.0 || Now() < m_hoursAt)
+    return;
+  m_hoursAt = Now() + HOURS_EVERY_SECONDS;
+  const TalkEnd end(*this);
+  auto session = MakeSession(config, nullptr, GOING);
+  Result result = session->Open();
+  Power power = Power::UNKNOWN;
+  if (result.Ok())
+    result = session->GetPower(power);
+  std::string said;
+  if (result.Ok() && power == Power::ON)
+  {
+    result = KnowModel(*session);
+    if (result.Ok())
+      if (const Row* row = RowOf(Item::HOURS, ModelOf(config.brand, m_model)))
+        result = session->GetItem(*row, said, GOING.answerMs);
+  }
+  session->Close();
+  const std::optional<int> hours = NumberOf(config.brand, said);
+  if (!hours)
+  {
+    // (off, or busy: in a while)
+    m_hoursAt = Now() + 600.0;
+    return;
+  }
+  std::unique_lock lock(m_memoryLock);
+  const HoursNotice notice = HoursToSay(*hours, config.hoursLimit, m_memory.hours);
+  WriteMemory();
+  CLog::Log(LOGINFO, "Projector: its light has {} h", *hours);
+  if (notice == HoursNotice::NONE)
+    return;
+  const std::string text =
+      Fill(Text(notice == HoursNotice::EVERY ? 66417 : notice == HoursNotice::NEAR ? 66418 : 66419),
+           std::to_string(*hours), std::to_string(config.hoursLimit));
+  CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Info, Text(62750), text, 10000);
 }
 
 void CProjectorControl::Notify(const std::string& text)
@@ -791,6 +1371,8 @@ void CProjectorControl::OnSettingChanged(const std::shared_ptr<const CSetting>& 
 
 void CProjectorControl::OnSettingAction(const std::shared_ptr<const CSetting>& setting)
 {
+  if (setting && setting->GetId() == CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORCONTROLS)
+    return ShowProjectorControls();
   if (!setting || setting->GetId() != CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORTEST)
     return;
   // the test runs on the thread of the control, which is the only one that talks to the projector
@@ -1025,6 +1607,63 @@ std::string PlayerInfoText()
   for (size_t i = 0; i < parts.size(); i++)
     text += (i ? ", " : "") + parts[i];
   return text;
+}
+
+// ---------------------------------------------- Hades: the projector's own controls, from any thread
+
+Look LookAtIt()
+{
+  Look look;
+  std::lock_guard lock(g_controlLock);
+  if (!g_control)
+    return look;
+  CProjectorControl::Seen seen = g_control->Look();
+  look.brand = BrandSet();
+  look.allowed = seen.allowed;
+  look.mine = seen.mine;
+  look.told = std::move(seen.told);
+  // (chosen a moment ago: the thread has not seen it yet)
+  if (look.told.brand != look.brand)
+    look.told = {};
+  return look;
+}
+
+Brand ChosenBrand()
+{
+  return BrandSet();
+}
+
+Outcome Request(const Ask& ask)
+{
+  std::lock_guard lock(g_controlLock);
+  return g_control ? g_control->Request(ask) : Outcome::NOT_THAT;
+}
+
+void UnlockLens(bool unlocked)
+{
+  std::lock_guard lock(g_controlLock);
+  if (g_control)
+    g_control->UnlockLens(unlocked);
+}
+
+bool HoldPower(int message)
+{
+  std::lock_guard lock(g_controlLock);
+  return g_control && g_control->HoldPower(message);
+}
+
+void PcRestarts()
+{
+  std::lock_guard lock(g_controlLock);
+  if (g_control)
+    g_control->Restarts();
+}
+
+void PcWoke()
+{
+  std::lock_guard lock(g_controlLock);
+  if (g_control)
+    g_control->Woke();
 }
 
 } // namespace PROJECTOR

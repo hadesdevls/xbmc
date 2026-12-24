@@ -32277,6 +32277,426 @@ msgctxt "#66357"
 msgid "They can do nothing until you let them in again"
 msgstr ""
 
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66358"
+msgid "Picture mode"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66359"
+msgid "Light output"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66360"
+msgid "Laser power, by number"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66361"
+msgid "Dynamic light control"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66362"
+msgid "Automatic aperture"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66363"
+msgid "Deep Black"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66364"
+msgid "Clear Black"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66365"
+msgid "Gamma"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66366"
+msgid "Gamma correction"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66367"
+msgid "Colour temperature"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66368"
+msgid "Colour profile"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66369"
+msgid "HDR level"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66370"
+msgid "HDR processing"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66371"
+msgid "Type of content"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66372"
+msgid "Auto Tone Mapping"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66373"
+msgid "Theater Optimizer"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66374"
+msgid "Theater Optimizer, level"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66375"
+msgid "e-shift (more pixels)"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66376"
+msgid "Graphic Mode"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66377"
+msgid "Clear Motion Drive"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66378"
+msgid "Low latency"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66379"
+msgid "Input level"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66380"
+msgid "Mask the edges"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66381"
+msgid "Anamorphic mode"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66382"
+msgid "Lens lock"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66383"
+msgid "Lens test pattern"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66384"
+msgid "Hours of its light"
+msgstr ""
+
+#. Hades, the projector: what a projector has, in a list with its value after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66385"
+msgid "Position of the aperture"
+msgstr ""
+
+#. Hades, the projector: a value of something that a projector has (66358 to 66383)
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66386"
+msgid "On"
+msgstr ""
+
+#. Hades, the projector: a value of something that a projector has (66358 to 66383)
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66387"
+msgid "Low"
+msgstr ""
+
+#. Hades, the projector: a value of something that a projector has (66358 to 66383)
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66388"
+msgid "Mid"
+msgstr ""
+
+#. Hades, the projector: a value of something that a projector has (66358 to 66383)
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66389"
+msgid "High"
+msgstr ""
+
+#. Hades, the projector: a value of something that a projector has (66358 to 66383)
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66390"
+msgid "Normal"
+msgstr ""
+
+#. Hades, the projector: a value of something that a projector has (66358 to 66383)
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66391"
+msgid "Automatic"
+msgstr ""
+
+#. Hades, the projector: a value of something that a projector has (66358 to 66383)
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66392"
+msgid "Balanced"
+msgstr ""
+
+#. Hades, the projector: a value of something that a projector has (66358 to 66383)
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66393"
+msgid "Standard"
+msgstr ""
+
+#. Hades, the projector: a value of something that a projector has (66358 to 66383)
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66394"
+msgid "Fixed"
+msgstr ""
+
+#. Hades, the projector: a value of something that a projector has (66358 to 66383)
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66395"
+msgid "Frame by frame"
+msgstr ""
+
+#. Hades, the projector: a value of something that a projector has (66358 to 66383)
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66396"
+msgid "Scene by scene"
+msgstr ""
+
+#. Hades, the projector: a kind of picture, beside SDR, HDR10 and HLG: what goes with the menus of Kodi
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66397"
+msgid "Menus"
+msgstr ""
+
+#. Hades, the projector: what became of something asked of the projector
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66398"
+msgid "This projector does not have that."
+msgstr ""
+
+#. Hades, the projector: what became of something asked of the projector
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66399"
+msgid "The lens is locked here. Unlock it first."
+msgstr ""
+
+#. Hades, the projector: what became of something asked of the projector
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66400"
+msgid "The projector is off."
+msgstr ""
+
+#. Hades, the projector: what became of something asked of the projector
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66401"
+msgid "The projector is warming up or cooling down. It takes this once it is done."
+msgstr ""
+
+#. Hades, the projector: what became of something asked of the projector
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66402"
+msgid "The projector is still busy with what you asked before."
+msgstr ""
+
+#. Hades, the projector: what became of something asked of the projector
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66403"
+msgid "The projector did not take it. It may not be available with this picture mode, or somebody has its menu open."
+msgstr ""
+
+#. Hades, the projector: what became of something asked of the projector
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66404"
+msgid "The projector did not answer."
+msgstr ""
+
+#. Hades, the projector: label of the action videoscreen.hadesprojectorcontrols, and the heading of its list
+#: system/settings/settings.xml
+msgctxt "#66405"
+msgid "Projector controls"
+msgstr ""
+
+#. Hades, the projector: help of 66405
+#: system/settings/settings.xml
+msgctxt "#66406"
+msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of it goes with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
+msgstr ""
+
+#. Hades, the projector: in the list of 66405: opens the kinds of film, and what of the projector goes with each
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66407"
+msgid "What goes with each kind of film"
+msgstr ""
+
+#. Hades, the projector: a choice: Hades does not change that for this kind of film
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66408"
+msgid "Leave it as it is"
+msgstr ""
+
+#. Hades, the projector: in the list of 66405
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66409"
+msgid "Lens memories"
+msgstr ""
+
+#. Hades, the projector: a question
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66410"
+msgid "Turn on the projector?"
+msgstr ""
+
+#. Hades, the projector: the heading of 66412
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66411"
+msgid "Turn off the projector"
+msgstr ""
+
+#. Hades, the projector: a question
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66412"
+msgid "Turn it off now? It cools down for a while, and can be turned on again once it has."
+msgstr ""
+
+#. Hades, the projector: while the projector is asked what it has
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66413"
+msgid "Asking the projector..."
+msgstr ""
+
+#. Hades, the projector: in the list of 66405; the signal comes after a colon
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66414"
+msgid "It says that it receives"
+msgstr ""
+
+#. Hades, the projector: a question as the PC is turned off or goes to sleep; without an answer the projector stays on
+#: xbmc/network/ProjectorControl.cpp
+msgctxt "#66415"
+msgid "Turn off the projector too? Hades did not turn it on. It stays on if you say nothing."
+msgstr ""
+
+#. Hades, the projector: after the hours of the light, in the list of 66405: 1234 h
+#: xbmc/network/ProjectorDialog.cpp
+msgctxt "#66416"
+msgid "{0} h"
+msgstr ""
+
+#. Hades, the projector: a notice; {0} is a number of hours, {1} the limit that the user wrote
+#: xbmc/network/ProjectorControl.cpp
+msgctxt "#66417"
+msgid "Its light has {0} hours."
+msgstr ""
+
+#. Hades, the projector: a notice; {0} is a number of hours, {1} the limit that the user wrote
+#: xbmc/network/ProjectorControl.cpp
+msgctxt "#66418"
+msgid "Its light has {0} hours, near the {1} that you wrote."
+msgstr ""
+
+#. Hades, the projector: a notice; {0} is a number of hours, {1} the limit that the user wrote
+#: xbmc/network/ProjectorControl.cpp
+msgctxt "#66419"
+msgid "Its light has {0} hours: it has reached the {1} that you wrote."
+msgstr ""
+
+#. Hades, the projector: label of videoscreen.hadesprojectorpoweron
+#: system/settings/settings.xml
+msgctxt "#66420"
+msgid "Turn it on with the PC"
+msgstr ""
+
+#. Hades, the projector: help of 66420
+#: system/settings/settings.xml
+msgctxt "#66421"
+msgid "Turns on the projector when Hades starts, or wakes from sleep. One that is on already is left as it is. The projector must answer to the network in standby: many have a setting for it."
+msgstr ""
+
+#. Hades, the projector: label of videoscreen.hadesprojectorpoweroff
+#: system/settings/settings.xml
+msgctxt "#66422"
+msgid "Turn it off with the PC"
+msgstr ""
+
+#. Hades, the projector: help of 66422
+#: system/settings/settings.xml
+msgctxt "#66423"
+msgid "Turns off the projector when you turn off the PC from Hades, or put it to sleep; not when you restart it. If it was not Hades that turned the projector on, it asks at the TV first, and without an answer the projector stays on. The PC waits some seconds for it, and turns off anyway."
+msgstr ""
+
+#. Hades, the projector: label of videoscreen.hadesprojectorhours
+#: system/settings/settings.xml
+msgctxt "#66424"
+msgid "Notices of the hours of its light"
+msgstr ""
+
+#. Hades, the projector: help of 66424
+#: system/settings/settings.xml
+msgctxt "#66425"
+msgid "Asks the projector for the hours of its lamp or laser now and then, while no video plays, and says so every 500 hours, and near the limit below if you write one."
+msgstr ""
+
+#. Hades, the projector: label of videoscreen.hadesprojectorhourslimit
+#: system/settings/settings.xml
+msgctxt "#66426"
+msgid "Limit of hours"
+msgstr ""
+
+#. Hades, the projector: help of 66426
+#: system/settings/settings.xml
+msgctxt "#66427"
+msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: write them here. It says so 100 hours before, and when it gets there."
+msgstr ""
+
 #. Hades: help of the setting "Play GUI sounds" (34120). The names in quotes are the choices of that setting (34121 and 34123)
 #: system/settings/settings.xml
 msgctxt "#66480"

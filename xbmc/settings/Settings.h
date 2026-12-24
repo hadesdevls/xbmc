@@ -731,6 +731,19 @@ public:
       "videoscreen.hadesprojectorconfirmed";
   static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORTEST = "videoscreen.hadesprojectortest";
   static constexpr auto SETTING_VIDEOSCREEN_HADESRESET = "videoscreen.hadesreset";
+  // Hades: the projector's own controls, what else goes with each kind of film, and the projector with the PC
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORCONTROLS =
+      "videoscreen.hadesprojectorcontrols";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORKINDS =
+      "videoscreen.hadesprojectorkinds";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORPOWERON =
+      "videoscreen.hadesprojectorpoweron";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORPOWEROFF =
+      "videoscreen.hadesprojectorpoweroff";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORHOURS =
+      "videoscreen.hadesprojectorhours";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORHOURSLIMIT =
+      "videoscreen.hadesprojectorhourslimit";
   static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORLENS = "videoscreen.hadesprojectorlens";
   static constexpr auto SETTING_VIDEOSCREEN_HADESPROJECTORLENSNARROW =
       "videoscreen.hadesprojectorlensnarrow";

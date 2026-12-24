@@ -46,6 +46,7 @@
 #include "messaging/helpers/DialogOKHelper.h"
 #include "music/MusicFileItemClassify.h"
 #include "network/Network.h"
+#include "network/ProjectorControl.h"
 #include "pictures/SlideShowDelegator.h"
 #include "playlists/PlayList.h"
 #include "playlists/PlayListFileItemClassify.h"
@@ -243,6 +244,9 @@ void CApplicationMessageHandling::OnApplicationMessage(MESSAGING::ThreadMessage*
   switch (msg)
   {
     case TMSG_POWERDOWN:
+      // (Hades: the projector is told first, where the user wants it off with the PC: the message comes again)
+      if (PROJECTOR::HoldPower(TMSG_POWERDOWN))
+        break;
       if (m_app.SetExitCode(EXITCODE_POWERDOWN))
         CServiceBroker::GetPowerManager().Powerdown();
       break;
@@ -260,15 +264,20 @@ void CApplicationMessageHandling::OnApplicationMessage(MESSAGING::ThreadMessage*
       break;
 
     case TMSG_HIBERNATE:
+      if (PROJECTOR::HoldPower(TMSG_HIBERNATE))
+        break;
       CServiceBroker::GetPowerManager().Hibernate();
       break;
 
     case TMSG_SUSPEND:
+      if (PROJECTOR::HoldPower(TMSG_SUSPEND))
+        break;
       CServiceBroker::GetPowerManager().Suspend();
       break;
 
     case TMSG_RESTART:
     case TMSG_RESET:
+      PROJECTOR::PcRestarts();
       if (m_app.SetExitCode(EXITCODE_REBOOT))
         CServiceBroker::GetPowerManager().Reboot();
       break;

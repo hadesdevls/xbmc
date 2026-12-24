@@ -477,6 +477,12 @@ constexpr std::string_view HADES_RESET[] = {
     "videoscreen.hadesprojectormodedv",
     "videoscreen.hadesprojectormode3d",
     "videoscreen.hadesprojectorosd",
+    // ... what else goes with each kind of film, and the projector with the PC
+    "videoscreen.hadesprojectorkinds",
+    "videoscreen.hadesprojectorpoweron",
+    "videoscreen.hadesprojectorpoweroff",
+    "videoscreen.hadesprojectorhours",
+    "videoscreen.hadesprojectorhourslimit",
     // System > Picture calibration: the LUT is turned off, its files are kept (below)
     "videoscreen.hadeslut3d",
     "videoscreen.hadeslut3drange",
@@ -544,6 +550,7 @@ constexpr std::string_view HADES_RESET_KEPT[] = {
     // actions, which have no value
     "audiooutput.hadesequalizer",
     "videoscreen.hadesprojectortest",
+    "videoscreen.hadesprojectorcontrols",
     "videoscreen.hadesreset",
     // (the test patterns: an action too, it has no value)
     "videoscreen.hadespatterns",

@@ -971,6 +971,286 @@ msgctxt "#66357"
 msgid "They can do nothing until you let them in again"
 msgstr "No podrán hacer nada hasta que les dejes entrar otra vez"
 
+msgctxt "#66358"
+msgid "Picture mode"
+msgstr "Modo de imagen"
+
+msgctxt "#66359"
+msgid "Light output"
+msgstr "Potencia de la luz"
+
+msgctxt "#66360"
+msgid "Laser power, by number"
+msgstr "Potencia del láser, por número"
+
+msgctxt "#66361"
+msgid "Dynamic light control"
+msgstr "Control dinámico de la luz"
+
+msgctxt "#66362"
+msgid "Automatic aperture"
+msgstr "Apertura automática"
+
+msgctxt "#66363"
+msgid "Deep Black"
+msgstr "Negro profundo"
+
+msgctxt "#66364"
+msgid "Clear Black"
+msgstr "Clear Black"
+
+msgctxt "#66365"
+msgid "Gamma"
+msgstr "Gamma"
+
+msgctxt "#66366"
+msgid "Gamma correction"
+msgstr "Corrección de gamma"
+
+msgctxt "#66367"
+msgid "Colour temperature"
+msgstr "Temperatura de color"
+
+msgctxt "#66368"
+msgid "Colour profile"
+msgstr "Perfil de color"
+
+msgctxt "#66369"
+msgid "HDR level"
+msgstr "Nivel de HDR"
+
+msgctxt "#66370"
+msgid "HDR processing"
+msgstr "Procesado de HDR"
+
+msgctxt "#66371"
+msgid "Type of content"
+msgstr "Tipo de contenido"
+
+msgctxt "#66372"
+msgid "Auto Tone Mapping"
+msgstr "Auto Tone Mapping"
+
+msgctxt "#66373"
+msgid "Theater Optimizer"
+msgstr "Theater Optimizer"
+
+msgctxt "#66374"
+msgid "Theater Optimizer, level"
+msgstr "Theater Optimizer, nivel"
+
+msgctxt "#66375"
+msgid "e-shift (more pixels)"
+msgstr "e-shift (más píxeles)"
+
+msgctxt "#66376"
+msgid "Graphic Mode"
+msgstr "Modo gráfico"
+
+msgctxt "#66377"
+msgid "Clear Motion Drive"
+msgstr "Clear Motion Drive"
+
+msgctxt "#66378"
+msgid "Low latency"
+msgstr "Baja latencia"
+
+msgctxt "#66379"
+msgid "Input level"
+msgstr "Nivel de entrada"
+
+msgctxt "#66380"
+msgid "Mask the edges"
+msgstr "Tapar los bordes"
+
+msgctxt "#66381"
+msgid "Anamorphic mode"
+msgstr "Modo anamórfico"
+
+msgctxt "#66382"
+msgid "Lens lock"
+msgstr "Bloqueo de la lente"
+
+msgctxt "#66383"
+msgid "Lens test pattern"
+msgstr "Patrón para ajustar la lente"
+
+msgctxt "#66384"
+msgid "Hours of its light"
+msgstr "Horas de la luz"
+
+msgctxt "#66385"
+msgid "Position of the aperture"
+msgstr "Posición de la apertura"
+
+msgctxt "#66386"
+msgid "On"
+msgstr "Activado"
+
+msgctxt "#66387"
+msgid "Low"
+msgstr "Bajo"
+
+msgctxt "#66388"
+msgid "Mid"
+msgstr "Medio"
+
+msgctxt "#66389"
+msgid "High"
+msgstr "Alto"
+
+msgctxt "#66390"
+msgid "Normal"
+msgstr "Normal"
+
+msgctxt "#66391"
+msgid "Automatic"
+msgstr "Automático"
+
+msgctxt "#66392"
+msgid "Balanced"
+msgstr "Equilibrado"
+
+msgctxt "#66393"
+msgid "Standard"
+msgstr "Estándar"
+
+msgctxt "#66394"
+msgid "Fixed"
+msgstr "Fijo"
+
+msgctxt "#66395"
+msgid "Frame by frame"
+msgstr "Cuadro a cuadro"
+
+msgctxt "#66396"
+msgid "Scene by scene"
+msgstr "Escena a escena"
+
+msgctxt "#66397"
+msgid "Menus"
+msgstr "Menús"
+
+msgctxt "#66398"
+msgid "This projector does not have that."
+msgstr "Este proyector no tiene eso."
+
+msgctxt "#66399"
+msgid "The lens is locked here. Unlock it first."
+msgstr "La lente está bloqueada aquí. Desbloquéala primero."
+
+msgctxt "#66400"
+msgid "The projector is off."
+msgstr "El proyector está apagado."
+
+msgctxt "#66401"
+msgid "The projector is warming up or cooling down. It takes this once it is done."
+msgstr "El proyector se está calentando o enfriando. Podrás hacerlo cuando termine."
+
+msgctxt "#66402"
+msgid "The projector is still busy with what you asked before."
+msgstr "El proyector sigue con lo que le pediste antes."
+
+msgctxt "#66403"
+msgid "The projector did not take it. It may not be available with this picture mode, or somebody has its menu open."
+msgstr "El proyector no lo ha aceptado. Quizá no se puede con este modo de imagen, o alguien tiene abierto su menú."
+
+msgctxt "#66404"
+msgid "The projector did not answer."
+msgstr "El proyector no ha contestado."
+
+msgctxt "#66405"
+msgid "Projector controls"
+msgstr "Controles del proyector"
+
+msgctxt "#66406"
+msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of it goes with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
+msgstr "Su luz, apertura, gamma, color, memorias de lente, las horas de la luz y la señal que dice que recibe, y qué va con cada tipo de película. Solo sale lo que tu proyector contesta. Esto cambia el propio proyector, no la imagen de Hades."
+
+msgctxt "#66407"
+msgid "What goes with each kind of film"
+msgstr "Lo que va con cada tipo de película"
+
+msgctxt "#66408"
+msgid "Leave it as it is"
+msgstr "Dejarlo como esté"
+
+msgctxt "#66409"
+msgid "Lens memories"
+msgstr "Memorias de lente"
+
+msgctxt "#66410"
+msgid "Turn on the projector?"
+msgstr "¿Encender el proyector?"
+
+msgctxt "#66411"
+msgid "Turn off the projector"
+msgstr "Apagar el proyector"
+
+msgctxt "#66412"
+msgid "Turn it off now? It cools down for a while, and can be turned on again once it has."
+msgstr "¿Apagarlo ahora? Se enfría durante un rato, y después se puede volver a encender."
+
+msgctxt "#66413"
+msgid "Asking the projector..."
+msgstr "Preguntando al proyector..."
+
+msgctxt "#66414"
+msgid "It says that it receives"
+msgstr "Dice que recibe"
+
+msgctxt "#66415"
+msgid "Turn off the projector too? Hades did not turn it on. It stays on if you say nothing."
+msgstr "¿Apagar también el proyector? No lo ha encendido Hades. Si no dices nada, se queda encendido."
+
+msgctxt "#66416"
+msgid "{0} h"
+msgstr "{0} h"
+
+msgctxt "#66417"
+msgid "Its light has {0} hours."
+msgstr "Su luz lleva {0} horas."
+
+msgctxt "#66418"
+msgid "Its light has {0} hours, near the {1} that you wrote."
+msgstr "Su luz lleva {0} horas, cerca de las {1} que escribiste."
+
+msgctxt "#66419"
+msgid "Its light has {0} hours: it has reached the {1} that you wrote."
+msgstr "Su luz lleva {0} horas: ha llegado a las {1} que escribiste."
+
+msgctxt "#66420"
+msgid "Turn it on with the PC"
+msgstr "Encenderlo con el PC"
+
+msgctxt "#66421"
+msgid "Turns on the projector when Hades starts, or wakes from sleep. One that is on already is left as it is. The projector must answer to the network in standby: many have a setting for it."
+msgstr "Enciende el proyector cuando arranca Hades o despierta de la suspensión. Si ya está encendido, no lo toca. El proyector tiene que contestar por la red en espera: muchos tienen un ajuste para eso."
+
+msgctxt "#66422"
+msgid "Turn it off with the PC"
+msgstr "Apagarlo con el PC"
+
+msgctxt "#66423"
+msgid "Turns off the projector when you turn off the PC from Hades, or put it to sleep; not when you restart it. If it was not Hades that turned the projector on, it asks at the TV first, and without an answer the projector stays on. The PC waits some seconds for it, and turns off anyway."
+msgstr "Apaga el proyector cuando apagas el PC desde Hades o lo suspendes; no cuando lo reinicias. Si no fue Hades quien encendió el proyector, antes pregunta en la pantalla, y sin respuesta el proyector se queda encendido. El PC lo espera unos segundos, y se apaga de todas formas."
+
+msgctxt "#66424"
+msgid "Notices of the hours of its light"
+msgstr "Avisos de las horas de la luz"
+
+msgctxt "#66425"
+msgid "Asks the projector for the hours of its lamp or laser now and then, while no video plays, and says so every 500 hours, and near the limit below if you write one."
+msgstr "Pregunta al proyector de vez en cuando las horas de su lámpara o láser, mientras no se reproduce ningún vídeo, y avisa cada 500 horas, y cerca del límite de abajo si escribes uno."
+
+msgctxt "#66426"
+msgid "Limit of hours"
+msgstr "Límite de horas"
+
+msgctxt "#66427"
+msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: write them here. It says so 100 hours before, and when it gets there."
+msgstr "Las horas a las que quieres que te avise de que toca cambiar la lámpara, según el manual de tu proyector. Hades no las sabe: escríbelas aquí. Avisa 100 horas antes, y al llegar."
+
 msgctxt "#66520"
 msgid "Smooth the bands of 8-bit SDR videos"
 msgstr "Suavizar las bandas de los vídeos SDR de 8 bits"

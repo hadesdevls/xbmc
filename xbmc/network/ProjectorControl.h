@@ -49,9 +49,15 @@
  * that the projector refuses is not repeated: it is said once, and in kodi.log with its answer.
  * kodi.log has every byte sent and received (the password aside), and the player information a row
  * while it is on.
+ *
+ * Hades: and what else the projector has (ProjectorCommands.h): its light, its aperture, its gamma... by hand
+ * (ProjectorPanel.h: from the settings, or the browser of a phone), or with each kind of film; its power, with that of
+ * the PC, where the user wants it; and the hours of its light. All of it on the same thread, after what the film needs.
  */
 
+#include "ProjectorCommands.h"
 #include "ProjectorLink.h"
+#include "ProjectorPanel.h"
 #include "ProjectorPolicy.h"
 #include "settings/lib/ISettingCallback.h"
 #include "settings/lib/SettingDefinitions.h"
@@ -59,8 +65,12 @@
 #include "threads/Event.h"
 #include "threads/Thread.h"
 
+#include <atomic>
 #include <memory>
+#include <optional>
+#include <set>
 #include <string>
+#include <tuple>
 #include <vector>
 
 class CSetting;
@@ -101,6 +111,23 @@ public:
                                IntegerSettingOptions& list,
                                int& current);
 
+  // Hades: what the settings and the pages see of the projector, and ask of it (the functions at the end of this file)
+  struct Seen
+  {
+    bool allowed = false; //!< its address is one that something may be sent to
+    bool mine = false; //!< it is Hades that turned it on
+    CPanel::Told told;
+  };
+  Seen Look();
+  Outcome Request(const Ask& ask);
+  void UnlockLens(bool unlocked);
+  //! The PC goes off, or to sleep: true, the message comes again once the projector has been told
+  bool HoldPower(int message);
+  void Woke();
+  void Restarts();
+  //! Whether to turn off a projector that Hades did not turn on, asked at the TV
+  void AskAtTheTv();
+
   //! a lens memory is left alone for this long after one was selected
   static constexpr double LENS_QUIET_SECONDS = 10.0;
 
@@ -119,6 +146,13 @@ private:
     //! the picture mode of each kind of signal (Signal), -1: leave it (Hades: AS_SDR_VIDEO, the menus
     //! and SDR in a wide gamut: the mode of SDR video)
     int modes[SIGNAL_KINDS] = {-1, -1, -1, -1, -1, -1, AS_SDR_VIDEO, AS_SDR_VIDEO, AS_SDR_VIDEO};
+    //! Hades: what else goes with each kind of signal (ReadKinds())
+    std::string kindsText;
+    KindExtras kinds;
+    bool powerOn = false;
+    bool powerOff = false;
+    bool hours = false;
+    int hoursLimit = 0;
     //! Hades: the player controls inside a scope picture (OsdSafe)
     int osd = static_cast<int>(OsdSafe::SCOPE);
     //! the thread follows something: a projector, or the player controls always kept in a band
@@ -137,7 +171,26 @@ private:
   void Send(
       const Config& config, bool playing, int memory, int anamorphic, Signal signal, int mode);
   //! a talk with the projector, stopped by stop (the thread's stop where none is given)
-  std::unique_ptr<CSession> MakeSession(const Config& config, const std::atomic<bool>* stop = nullptr);
+  std::unique_ptr<CSession> MakeSession(const Config& config,
+                                        const std::atomic<bool>* stop = nullptr,
+                                        const Timeouts& timeouts = {});
+  //! Hades: whether something may be sent to that address
+  static bool Allowed(const Config& config);
+  //! Hades: what somebody who looks at the projector asks of it (ProjectorPanel.h), a few moments at a time
+  void Talk(const Config& config);
+  void EndTalk();
+  //! Hades: what else goes with the kind of signal, after its picture mode. \return false: the talk is over
+  bool SendExtras(const Config& config, CSession& session, bool playing, bool settling, bool& clean);
+  //! Hades: the model, where it is not known yet
+  Result KnowModel(CSession& session);
+  //! Hades: the projector with the PC: on when it starts or wakes, off when it goes
+  void TurnOn(const Config& config);
+  void TurnOff(int message);
+  void Goes(int message);
+  //! Hades: the hours of its light, now and then
+  void CountHours(const Config& config);
+  void ReadMemory();
+  void WriteMemory();
   //! a failure of a talk: its retry, its notice (once), its line in the player information; Hades:
   //! settling, the talk began while the output settled (QuietRetry())
   void Failed(const Config& config,
@@ -164,6 +217,8 @@ private:
   double Now() const;
 
   CEvent m_wake;
+  //! Hades: what stops a talk: Kodi goes, or the PC
+  std::atomic<bool> m_stopTalk{false};
   // (the thread's own state)
   Config m_config;
   bool m_configRead = false;
@@ -186,6 +241,49 @@ private:
   bool m_noticeGiven = false;
   bool m_hashed = false;
   std::string m_model;
+  // (Hades: what else goes with the kind of signal of now, that is still to be sent)
+  Extras m_extras;
+  bool m_extrasLast = false; //!< ... after the lens, not before it
+  //! what it did not take, with the kind of film: not tried again until the settings change
+  std::set<std::tuple<Signal, Item, std::string>> m_refusedExtras;
+  // (Hades: the talk of who looks at the projector: open while they do, as a JVC takes a second to let one in)
+  const std::unique_ptr<CPanel> m_panel = std::make_unique<CPanel>();
+  std::unique_ptr<CSession> m_talk;
+  double m_panelRetryAt = 0.0;
+  static constexpr double PANEL_RETRY_SECONDS = 4.0;
+  static constexpr double PANEL_TURN_SECONDS = 0.5;
+  // (Hades: the projector with the PC)
+  std::atomic<bool> m_allowed{false};
+  std::atomic<bool> m_woke{false};
+  std::atomic<int> m_goes{0}; //!< the message of the PC that goes, and is held
+  enum class Leaving : int
+  {
+    NO,
+    ASKED, //!< the projector is being told
+    TOLD, //!< the message comes again, and goes on
+  };
+  std::atomic<Leaving> m_leaving{Leaving::NO};
+  std::atomic<int64_t> m_leavingSince{0};
+  std::atomic<int> m_answer{0}; //!< what was said at the TV: 1 yes, -1 no
+  int m_askedFor = 0; //!< the message whose question is at the TV
+  double m_askUntil = 0.0;
+  static constexpr int ASK_SECONDS = 15;
+  static constexpr double TURN_ON_SECONDS = 180.0; //!< for how long it is tried: the network comes up meanwhile
+  double m_turnOnUntil = 0.0;
+  double m_turnOnAt = 0.0;
+  double m_hoursAt = -1.0;
+  static constexpr double HOURS_EVERY_SECONDS = 2 * 3600.0;
+  // (Hades: what is known of it from one start to the next, special://masterprofile/hades-projector.txt)
+  struct Memory
+  {
+    std::string boot; //!< the last start of the system that was seen
+    bool mine = false; //!< it is Hades that turned it on
+    bool restarts = false; //!< the PC was restarted, not turned off
+    HoursSaid hours;
+  };
+  CCriticalSection m_memoryLock;
+  Memory m_memory;
+  bool m_memoryRead = false;
   // (what the player information shows: PlayerInfoText())
   Failure m_problem = Failure::NONE;
   bool m_off = false;
@@ -213,5 +311,30 @@ private:
 
 //! The row of the player information: "" while the control is off
 std::string PlayerInfoText();
+
+// Hades: the projector's own controls (ProjectorPanel.h), from any thread; none of these waits for the projector
+
+//! What is known of it, and it is looked at from now on for a while; brand NONE: no projector is chosen
+struct Look
+{
+  Brand brand = Brand::NONE;
+  bool allowed = false; //!< its address is one that something may be sent to
+  bool mine = false; //!< it is Hades that turned it on
+  CPanel::Told told;
+};
+Look LookAtIt();
+//! Which one is chosen in the settings; nothing is asked of it
+Brand ChosenBrand();
+Outcome Request(const Ask& ask);
+void UnlockLens(bool unlocked);
+
+/*!
+ * \brief The PC goes off or to sleep (TMSG_POWERDOWN, TMSG_SUSPEND, TMSG_HIBERNATE), on the application thread
+ * \return true: the projector is told first, and the message comes again, in a few seconds at most
+ */
+bool HoldPower(int message);
+//! The PC is restarted: a projector that Hades turned on is still so afterwards
+void PcRestarts();
+void PcWoke();
 
 } // namespace PROJECTOR

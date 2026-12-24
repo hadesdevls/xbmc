@@ -27,6 +27,7 @@
 #include "interfaces/AnnouncementManager.h"
 #include "jobs/JobManager.h"
 #include "network/Network.h"
+#include "network/ProjectorControl.h"
 #include "pvr/PVRManager.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
@@ -257,6 +258,8 @@ void CPowerManager::OnWake()
   // (Hades: the network is back: the shares can be opened again)
   smb.OnWake();
 #endif
+  // Hades: the projector on with the PC, where the user wants it
+  PROJECTOR::PcWoke();
 
   // reset out timers
   auto& components = CServiceBroker::GetAppComponents();
