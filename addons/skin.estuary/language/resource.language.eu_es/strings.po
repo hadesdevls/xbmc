@@ -2354,7 +2354,7 @@ msgstr "RGB 8 biteko ezarpena"
 #. Depth of HDR output, after "10 bits, YCbCr 4:2:0": what the driver said the link carries
 msgctxt "#51986"
 msgid "as the driver says"
-msgstr "kontrolatzaileak dioen bezala"
+msgstr "kontrolatzailearen arabera"
 
 #: system/settings/settings.xml
 #. Hades, label of setting "videoscreen.hadesdvtransport" (group "Dolby Vision engine"), also on the Dolby Vision page of the player information; the core string #59894
@@ -3755,7 +3755,7 @@ msgstr "Dolby Vision pantaila-bihurgailu baten bidez"
 #. Setting help: Dolby Vision through the converter of the board (core #61301)
 msgctxt "#52901"
 msgid "Some boards have a DisplayPort to HDMI converter between the graphics port and the HDMI socket (for example many NUC7 and NUC8 models, and other mini PCs with Intel graphics), and USB-C adapters, hubs and USB-C to HDMI cables have one too (that is how a Chromebook reaches a TV). Linux treats such an output as a DisplayPort one. A converter turns what the graphics send into HDMI in its own way, and one that does not carry the Dolby Vision signal leaves the TV without Dolby Vision, or without a picture. Automatic offers Dolby Vision through it only where it was seen working, or where you saw it work in \"Test Dolby Vision through this converter\". On offers it through any converter that the driver takes: try it if your TV shows no Dolby Vision through the HDMI socket of your board or through your adapter or cable, and set it back if the picture goes or its colours are wrong. Off never uses it. It is not used on a native HDMI output. Applies from the next video."
-msgstr "Plaka batzuek DisplayPort-etik HDMI-ra bihurgailu bat dute portu grafikoaren eta HDMI entxufearen artean (adibidez, NUC7 eta NUC8 modelo askok, eta Intel grafikoak dituzten beste mini PC batzuek), eta HDMI entxufea duten USB-C egokitzaile eta hub-ek eta USB-C-tik HDMI-rako kableek ere bai (horrela iristen da Chromebook bat telebistara). Linuxek halako irteera bat DisplayPort gisa tratatzen du. Bihurgailu batek grafikoek bidaltzen dutena bere erara bihurtzen du HDMI-ra, eta Dolby Vision seinalea eramaten ez duen batek telebista Dolby Vision gabe uzten du, edo irudirik gabe. Automatikoak Dolby Vision haren bidez eskaintzen du ibiltzen ikusi den tokian bakarrik, edo ‘Probatu Dolby Vision bihurgailu honen bidez’ aukeran ibiltzen ikusi duzun tokian. Aktibatuta-k kontrolatzaileak onartzen duen edozein bihurgailuren bidez eskaintzen du: probatu zure telebistak Dolby Vision erakusten ez badu zure plakaren HDMI entxufearen bidez edo zure egokitzailearen edo kablearen bidez, eta itzuli atzera irudia joaten bada edo koloreak okerrak badira. Desaktibatuta-k ez du inoiz erabiltzen. HDMI irteera natibo batean ez da erabiltzen. Hurrengo bideotik aurrera aplikatzen da."
+msgstr "Plaka batzuek DisplayPort-etik HDMI-ra bihurgailu bat dute portu grafikoaren eta HDMI entxufearen artean (adibidez, NUC7 eta NUC8 modelo askok, eta Intel grafikoak dituzten beste mini PC batzuek), eta HDMI entxufea duten USB-C egokitzaile eta hub-ek eta USB-C-tik HDMI-rako kableek ere bai (horrela iristen da Chromebook bat telebistara). Linuxek halako irteera bat DisplayPort gisa tratatzen du. Bihurgailu batek grafikoek bidaltzen dutena bere erara bihurtzen du HDMI-ra, eta Dolby Vision seinalea eramaten ez duen batek telebista Dolby Vision gabe uzten du, edo irudirik gabe. Automatikoak Dolby Vision haren bidez eskaintzen du ibiltzen ikusi den tokian bakarrik, edo ‘Probatu Dolby Vision bihurgailu honen bidez’ aukeran ibiltzen ikusi duzun tokian. Aktibatuta-k kontrolatzaileak onartzen duen edozein bihurgailuren bidez eskaintzen du: probatu zure telebistak Dolby Vision erakusten ez badu zure plakaren HDMI entxufearen bidez edo zure egokitzailearen edo kablearen bidez, eta itzuli atzera irudia desagertzen bada edo koloreak okerrak badira. Desaktibatuta-k ez du inoiz erabiltzen. HDMI irteera natibo batean ez da erabiltzen. Hurrengo bideotik aurrera aplikatzen da."
 
 #: system/settings/settings.xml
 #. Setting value: Dolby Vision through the converter of the board (core #61302)
@@ -5045,7 +5045,7 @@ msgstr "Ezarri Dolby Vision pantaila-bihurgailu baten bidez Automatikoa-ra panta
 #. Hades, what to do (the converter of the board is not on the list of those seen working)
 msgctxt "#52749"
 msgid "To try it, set Dolby Vision through a display converter to On in the display settings, and back to Automatic if the picture goes."
-msgstr "Probatzeko, ezarri Dolby Vision pantaila-bihurgailu baten bidez Aktibatuta-ra pantaila-ezarpenetan, eta Automatikoa-ra irudia joaten bada."
+msgstr "Probatzeko, ezarri Dolby Vision pantaila-bihurgailu baten bidez Aktibatuta-ra pantaila-ezarpenetan, eta Automatikoa-ra irudia desagertzen bada."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, footer: pictures the player dropped
@@ -5330,6 +5330,12 @@ msgstr "pertsonalizatua"
 msgctxt "#52812"
 msgid "Speakers"
 msgstr "Bozgorailuak"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, note where there are none
+msgctxt "#52815"
+msgid "The levels are shown while Hades uses the Dolby Vision of the video."
+msgstr "Mailak Hades bideoaren Dolby Vision erabiltzen ari den bitartean erakusten dira."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value: the video is decoded by the graphics card, then its interface in brackets
@@ -7566,7 +7572,7 @@ msgstr "Objektuak (hargailua)"
 #. Hades, player information: legend: a speaker declared that gets nothing
 msgctxt "#54951"
 msgid "Declared only"
-msgstr "Adierazita soilik"
+msgstr "Soilik adierazita"
 
 #: system/settings/settings.xml
 #. Hades: value of setting "videoscreen.hades3doutput" (#62873): as Automatic, but a half 3D layout keeps the lines of a 2160p mode

@@ -2354,7 +2354,7 @@ msgstr "8 bites RGB beállítás"
 #. Depth of HDR output, after "10 bits, YCbCr 4:2:0": what the driver said the link carries
 msgctxt "#51986"
 msgid "as the driver says"
-msgstr "ahogy az illesztőprogram mondja"
+msgstr "az illesztőprogram szerint"
 
 #: system/settings/settings.xml
 #. Hades, label of setting "videoscreen.hadesdvtransport" (group "Dolby Vision engine"), also on the Dolby Vision page of the player information; the core string #59894
@@ -2490,7 +2490,7 @@ msgstr "HDR10+ videók lejátszása Dolby Visionként"
 #. Setting help: HDR10+ sent as Dolby Vision (core #60923)
 msgctxt "#52097"
 msgid "Sends HDR10+ videos as Dolby Vision to a TV that supports Dolby Vision, with metadata made from their own HDR10+ data, scene by scene (the peak and the average brightness of each scene). The picture is the same HDR10 picture. What does not carry over from HDR10+: the tone curve and the target display that the studio chose, its saturation weight and its windows; in Dolby Vision Low-Latency (game mode), where Hades adapts each picture to the TV itself, the studio's tone curve is applied. Off (the default): HDR10+ videos go out as HDR10+, or as HDR10 to a TV without HDR10+. Where the display has no HDR10+: only to a TV that supports Dolby Vision but not HDR10+, which would otherwise get plain HDR10. Always: also to a TV that supports both, if you prefer Dolby Vision. On such a TV the video's own HDR10+ is the more faithful picture, because the studio's tone curve, target display and windows do not carry over to Dolby Vision, so \"Where the display has no HDR10+\" is the recommended choice. Dolby Vision videos and HDR10 videos without HDR10+ are not affected. Takes effect from the next video."
-msgstr "A HDR10+ videókat Dolby Visionként küldi a Dolby Visiont támogató TV-nek, a saját HDR10+ adataikból jelenetenként készített metaadatokkal (minden jelenet csúcs- és átlagfényereje). A kép ugyanaz a HDR10 kép. Ami nem vihető át a HDR10+-ból: a stúdió által választott tónusgörbe és célkijelző, a telítettségi súlya és az ablakai; Dolby Vision Low-Latency módban (játék mód), ahol Hades maga igazít minden képet a TV-hez, a stúdió tónusgörbéjét alkalmazza. Ki (alapértelmezett): a HDR10+ videók HDR10+-ként mennek ki, vagy HDR10-ként a HDR10+ nélküli TV-nek. Ahol a kijelzőnek nincs HDR10+-ja: csak olyan TV-nek, amely támogatja a Dolby Visiont, de a HDR10+-t nem, és különben sima HDR10-et kapna. Mindig: olyan TV-nek is, amely mindkettőt támogatja, ha a Dolby Visiont szereted jobban. Egy ilyen TV-n a videó saját HDR10+ -ja a hűbb kép, mert a stúdió tónusgörbéje, célkijelzője és ablakai nem vihetők át a Dolby Visionbe, ezért a „Ahol a kijelzőn nincs HDR10+” az ajánlott választás. A Dolby Vision videókat és a HDR10+ nélküli HDR10 videókat ez nem érinti. A következő videótól lép életbe."
+msgstr "A HDR10+ videókat Dolby Visionként küldi a Dolby Visiont támogató TV-nek, a saját HDR10+ adataikból jelenetenként készített metaadatokkal (minden jelenet csúcs- és átlagfényereje). A kép ugyanaz a HDR10 kép. Ami nem vihető át a HDR10+-ból: a stúdió által választott tónusgörbe és célkijelző, a telítettségi súlya és az ablakai; Dolby Vision Low-Latency módban (játék mód), ahol Hades maga igazít minden képet a TV-hez, a stúdió tónusgörbéjét alkalmazza. Ki (alapértelmezett): a HDR10+ videók HDR10+-ként mennek ki, vagy HDR10-ként a HDR10+ nélküli TV-nek. Ahol a kijelzőnek nincs HDR10+-ja: csak olyan TV-nek, amely támogatja a Dolby Visiont, de a HDR10+-t nem, és különben sima HDR10-et kapna. Mindig: olyan TV-nek is, amely mindkettőt támogatja, ha a Dolby Visiont szereted jobban. Egy ilyen TV-n a videó saját HDR10+ -ja a hűbb kép, mert a stúdió tónusgörbéje, célkijelzője és ablakai nem vihetők át a Dolby Visionbe, ezért az „Ahol a kijelzőn nincs HDR10+” az ajánlott választás. A Dolby Vision videókat és a HDR10+ nélküli HDR10 videókat ez nem érinti. A következő videótól lép életbe."
 
 #: system/settings/settings.xml
 #. Setting label: HDR10 sent as Dolby Vision with metadata measured from the picture (core #60924)
@@ -5332,6 +5332,12 @@ msgid "Speakers"
 msgstr "Hangszórók"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, note where there are none
+msgctxt "#52815"
+msgid "The levels are shown while Hades uses the Dolby Vision of the video."
+msgstr "A szintek addig látszanak, amíg a Hades a videó Dolby Visionjét használja."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value: the video is decoded by the graphics card, then its interface in brackets
 msgctxt "#52817"
 msgid "Graphics card"
@@ -5478,7 +5484,7 @@ msgstr "HDMI változó képfrissítés (VRR)"
 #. Hades: help of setting "videoscreen.hadeshdmivrr" (core #62141)
 msgctxt "#54141"
 msgid "Kodi does not change the refresh rate from one frame to the next, except for \"Video at its own rate with VRR\", so otherwise it has no use for VRR (G-SYNC, FreeSync), and some TVs go to their game mode while VRR is on. NVIDIA graphics tell an HDMI TV that declares VRR that it is on, in the modes from 50 Hz up that its VRR range covers, unless Kodi asks them not to. Off (the default): Kodi asks the driver to leave VRR off in every change of mode, so the TV is told that it is off; the picture Kodi sends does not change. On: the driver decides. \"Video at its own rate with VRR\" leaves it to the driver in every change of mode while it is at Always, and at \"Where the display has no mode at the video's rate\" in the modes of the menus of a display that declares VRR and has no mode at the rate of films (23.976 Hz, or twice it) at any resolution, so that a video can play at its own rate there. Dolby Vision always goes out with VRR off. Applies at once: the mode of the menus is set again (the screen goes black for a moment); during a video, from the change of mode at its end."
-msgstr "A Kodi nem változtatja a képfrissítési frekvenciát képkockáról képkockára, kivéve a „Videó saját frekvencián VRR-rel” esetén, ezért egyébként nincs szüksége VRR-re (G-SYNC, FreeSync), és egyes TV-k játék módba váltanak, amíg a VRR be van kapcsolva. Az NVIDIA grafika jelzi a VRR-t támogató HDMI TV-nek, hogy az be van kapcsolva, azokban az 50 Hz-es vagy gyorsabb módokban, amelyeket a VRR-tartomány lefed, hacsak a Kodi nem kéri, hogy ne tegye. Ki (alapértelmezett): a Kodi minden módváltásnál kéri az illesztőprogramot, hogy hagyja kikapcsolva a VRR-t, így a TV azt kapja jelzésül, hogy ki van kapcsolva; a Kodi által küldött kép nem változik. Be: az illesztőprogram dönt. A „Videó saját frekvencián VRR-rel” minden módváltásnál az illesztőprogramra bízza, amíg Mindig értéken van, a „Ahol a kijelzőnek nincs módja a videó frekvenciáján” értéknél pedig a menük módjaiban olyan kijelzőn, amely VRR-t jelez, és amelynek semmilyen felbontáson nincs módja a filmek frekvenciáján (23,976 Hz vagy a kétszerese), hogy a videó ott a saját frekvenciáján játszódhasson le. A Dolby Vision mindig kikapcsolt VRR-rel megy ki. Azonnal érvényes: a menük módja újra beállítódik (a képernyő egy pillanatra elfeketedik); videó közben a videó végén lévő módváltásnál."
+msgstr "A Kodi nem változtatja a képfrissítési frekvenciát képkockáról képkockára, kivéve a „Videó saját frekvencián VRR-rel” esetén, ezért egyébként nincs szüksége VRR-re (G-SYNC, FreeSync), és egyes TV-k játék módba váltanak, amíg a VRR be van kapcsolva. Az NVIDIA grafika jelzi a VRR-t támogató HDMI TV-nek, hogy az be van kapcsolva, azokban az 50 Hz-es vagy gyorsabb módokban, amelyeket a VRR-tartomány lefed, hacsak a Kodi nem kéri, hogy ne tegye. Ki (alapértelmezett): a Kodi minden módváltásnál kéri az illesztőprogramot, hogy hagyja kikapcsolva a VRR-t, így a TV azt kapja jelzésül, hogy ki van kapcsolva; a Kodi által küldött kép nem változik. Be: az illesztőprogram dönt. A „Videó saját frekvencián VRR-rel” minden módváltásnál az illesztőprogramra bízza, amíg Mindig értéken van, az „Ahol a kijelzőnek nincs módja a videó frekvenciáján” értéknél pedig a menük módjaiban olyan kijelzőn, amely VRR-t jelez, és amelynek semmilyen felbontáson nincs módja a filmek frekvenciáján (23,976 Hz vagy a kétszerese), hogy a videó ott a saját frekvenciáján játszódhasson le. A Dolby Vision mindig kikapcsolt VRR-rel megy ki. Azonnal érvényes: a menük módja újra beállítódik (a képernyő egy pillanatra elfeketedik); videó közben a videó végén lévő módváltásnál."
 
 #: system/settings/settings.xml
 #. Hades: label of setting "videoscreen.hadesvrrvideomode" (core #62142)
@@ -7680,7 +7686,7 @@ msgstr "Dolby Visionként küldve, ahogy a „HDR10+ videók lejátszása Dolby 
 #. Hades, what to do about the sentence of #54969: the video's own HDR10+ is the more faithful picture on that display; the setting's value of #54968 sends it
 msgctxt "#54970"
 msgid "Its own HDR10+ is more faithful here: choose \"Where the display has no HDR10+\" in \"Play HDR10+ videos as Dolby Vision\"."
-msgstr "Itt a videó saját HDR10+-a a hűbb: a „HDR10+ videók lejátszása Dolby Visionként” beállításnál válaszd a „Ahol a kijelzőn nincs HDR10+” lehetőséget."
+msgstr "Itt a videó saját HDR10+-a a hűbb: a „HDR10+ videók lejátszása Dolby Visionként” beállításnál válaszd az „Ahol a kijelzőn nincs HDR10+” lehetőséget."
 
 #. Hades, label of the category "dolbyvision" (System) (core #63700)
 msgctxt "#55700"

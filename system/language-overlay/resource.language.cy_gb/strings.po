@@ -359,6 +359,18 @@ msgctxt "#13483"
 msgid "8 bit"
 msgstr "8 did"
 
+msgctxt "#13484"
+msgid "Choose playlist ..."
+msgstr "Dewis rhestr chwarae ..."
+
+msgctxt "#13485"
+msgid "and Save"
+msgstr "a Chadw"
+
+msgctxt "#13486"
+msgid "and Play"
+msgstr "a Chwarae"
+
 msgctxt "#13518"
 msgid "When the speed change exceeds this threshold, a pitch-correction filter will be applied. This avoids the \"chipmunk voices\" that normally result from speeding up a video"
 msgstr "Pan fydd y newid cyflymder yn fwy na'r trothwy hwn, bydd hidl cywiro traw yn cael ei gymhwyso. Mae hyn yn osgoi'r \"lleisiau gwiwer\" sydd fel arfer yn deillio o gyflymu fideo"
@@ -7031,6 +7043,34 @@ msgctxt "#40051"
 msgid "This playlist is still in use by another movie version and could not be reassigned."
 msgstr "Mae'r rhestr chwarae hon yn dal i gael ei defnyddio gan fersiwn ffilm arall ac ni ellid ei hailneilltuo."
 
+msgctxt "#40052"
+msgid "Assign a playlist to this extra?"
+msgstr "Neilltuo rhestr chwarae i'r ychwanegiad hwn?"
+
+msgctxt "#40053"
+msgid "Add an extra from this disc?"
+msgstr "Ychwanegu ychwanegiad o'r ddisg hon?"
+
+msgctxt "#40054"
+msgid "Choose a playlist from this disc?"
+msgstr "Dewis rhestr chwarae o'r ddisg hon?"
+
+msgctxt "#40055"
+msgid "This playlist already belongs to this movie."
+msgstr "Mae'r rhestr chwarae hon eisoes yn perthyn i'r ffilm hon."
+
+msgctxt "#40056"
+msgid "The selected playlist is already assigned to another extra. Reassign it?"
+msgstr "Mae'r rhestr chwarae a ddewiswyd eisoes wedi'i neilltuo i ychwanegiad arall. Ei hailneilltuo?"
+
+msgctxt "#40057"
+msgid "Manage extras"
+msgstr "Rheoli ychwanegiadau"
+
+msgctxt "#40058"
+msgid "Add another extra from this disc?"
+msgstr "Ychwanegu ychwanegiad arall o'r ddisg hon?"
+
 msgctxt "#40202"
 msgid "Ignore different video versions on scan"
 msgstr "Anwybyddu fersiynau fideo gwahanol wrth sganio"
@@ -7218,6 +7258,78 @@ msgstr "Argraffiad Pen-blwydd 40fed"
 msgctxt "#40436"
 msgid "50th Anniversary Edition"
 msgstr "Argraffiad Pen-blwydd 50fed"
+
+msgctxt "#40500"
+msgid "Deleted scenes"
+msgstr "Golygfeydd wedi'u dileu"
+
+msgctxt "#40501"
+msgid "Music videos"
+msgstr "Fideos cerddoriaeth"
+
+msgctxt "#40502"
+msgid "Sing-alongs"
+msgstr "Caneuon cyd-ganu"
+
+msgctxt "#40503"
+msgid "Trailers"
+msgstr "Rhaghysbysebion"
+
+msgctxt "#40504"
+msgid "Commercials"
+msgstr "Hysbysebion"
+
+msgctxt "#40505"
+msgid "Promos"
+msgstr "Hyrwyddiadau"
+
+msgctxt "#40506"
+msgid "Behind the scenes"
+msgstr "Y tu ôl i'r llenni"
+
+msgctxt "#40507"
+msgid "Cast"
+msgstr "Cast"
+
+msgctxt "#40508"
+msgid "Play all"
+msgstr "Chwarae'r cyfan"
+
+msgctxt "#40700"
+msgid "Deleted scene: {0:s}"
+msgstr "Golygfa wedi'i dileu: {0:s}"
+
+msgctxt "#40701"
+msgid "Music video: {0:s}"
+msgstr "Fideo cerddoriaeth: {0:s}"
+
+msgctxt "#40702"
+msgid "Sing-along: {0:s}"
+msgstr "Cân gyd-ganu: {0:s}"
+
+msgctxt "#40703"
+msgid "Trailer: {0:s}"
+msgstr "Rhaghysbyseb: {0:s}"
+
+msgctxt "#40704"
+msgid "Commercial: {0:s}"
+msgstr "Hysbyseb: {0:s}"
+
+msgctxt "#40705"
+msgid "Promo: {0:s}"
+msgstr "Hyrwyddiad: {0:s}"
+
+msgctxt "#40706"
+msgid "Behind the scenes: {0:s}"
+msgstr "Y tu ôl i'r llenni: {0:s}"
+
+msgctxt "#40707"
+msgid "Cast: {0:s}"
+msgstr "Cast: {0:s}"
+
+msgctxt "#40708"
+msgid "{0:s} (play all)"
+msgstr "{0:s} (chwarae'r cyfan)"
 
 msgctxt "#40801"
 msgid "Confirm file deletion"
@@ -7446,6 +7558,106 @@ msgstr "Mae'r ddau'n rhoi'r un llun gyda'r fideo hwn."
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Mae'r fideo fel yr oedd o'r blaen."
+
+msgctxt "#66000"
+msgid "Show on Home"
+msgstr "Dangos ar Cartref"
+
+msgctxt "#66001"
+msgid "Remove from Home"
+msgstr "Tynnu o Cartref"
+
+msgctxt "#66002"
+msgid "Use in Hades search"
+msgstr "Defnyddio yn chwiliad Hades"
+
+msgctxt "#66003"
+msgid "Stop using in Hades search"
+msgstr "Peidio â'i chwilio yn Hades"
+
+msgctxt "#66004"
+msgid "Use this folder"
+msgstr "Defnyddio'r ffolder hon"
+
+msgctxt "#66005"
+msgid "Show a folder of an add-on on Home"
+msgstr "Dangos ffolder o ychwanegyn ar Cartref"
+
+msgctxt "#66006"
+msgid "Use an add-on in Hades search"
+msgstr "Defnyddio ychwanegyn yn chwiliad Hades"
+
+msgctxt "#66007"
+msgid "Row of titles"
+msgstr "Rhes o deitlau"
+
+msgctxt "#66008"
+msgid "Shortcut"
+msgstr "Llwybr byr"
+
+msgctxt "#66009"
+msgid "The add-on is taking longer than usual"
+msgstr "Mae'r ychwanegyn yn cymryd mwy o amser nag arfer"
+
+msgctxt "#66010"
+msgid "The add-on did not answer"
+msgstr "Ni atebodd yr ychwanegyn"
+
+msgctxt "#66011"
+msgid "There is nothing here now"
+msgstr "Does dim byd yma nawr"
+
+msgctxt "#66012"
+msgid "Removed"
+msgstr "Wedi'i dynnu"
+
+msgctxt "#66013"
+msgid "Search in the add-on"
+msgstr "Chwilio yn yr ychwanegyn"
+
+msgctxt "#66014"
+msgid "See all"
+msgstr "Gweld y cyfan"
+
+msgctxt "#66015"
+msgid "Try again"
+msgstr "Rhoi cynnig arni eto"
+
+msgctxt "#66016"
+msgid "The first search opens in the add-on. The next ones show their results here."
+msgstr "Mae'r chwiliad cyntaf yn agor yn yr ychwanegyn. Mae'r rhai nesaf yn dangos eu canlyniadau yma."
+
+msgctxt "#66017"
+msgid "This folder has no search box. It only opens."
+msgstr "Does dim blwch chwilio yn y ffolder hon. Dim ond agor y mae."
+
+msgctxt "#66018"
+msgid "This folder asks what to search. Add it to Hades search instead."
+msgstr "Mae'r ffolder hon yn gofyn beth i chwilio amdano. Ychwanegwch hi at chwiliad Hades yn lle hynny."
+
+msgctxt "#66019"
+msgid "Choose the entry that asks what to search"
+msgstr "Dewiswch y cofnod sy'n gofyn beth i chwilio amdano"
+
+msgctxt "#66020"
+msgid "It could not be saved"
+msgstr "Methwyd ei gadw"
+
+msgctxt "#66021"
+msgid "Added to Home"
+msgstr "Ychwanegwyd at Cartref"
+
+msgctxt "#66022"
+msgid "Added to Hades search"
+msgstr "Ychwanegwyd at chwiliad Hades"
+
+msgctxt "#66050"
+msgid "Play the clip of moving photos"
+msgstr "Chwarae clip lluniau sy'n symud"
+
+msgctxt "#66051"
+msgid "Many phones save a clip of a few seconds with a photo (Live Photo, Motion Photo). When you look at your photos one by one, the clip plays once, with its sound. A slideshow shows the photo only. When disabled, the clip never plays, and the video of a Live Photo is listed beside its photo."
+msgstr "Mae llawer o ffonau'n cadw clip ychydig eiliadau gyda llun (Live Photo, Motion Photo). Pan edrychwch ar eich lluniau fesul un, mae'r clip yn chwarae unwaith, gyda'i sain. Mae sioe sleidiau'n dangos y llun yn unig. Pan fydd wedi'i analluogi, nid yw'r clip byth yn chwarae, a rhestrir fideo Live Photo wrth ymyl ei lun."
 
 msgctxt "#66100"
 msgid "This device"
@@ -7727,6 +7939,3006 @@ msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Pa system? Hades yn aros mewn {0} e"
 
+msgctxt "#66300"
+msgid "Hades in your browser"
+msgstr "Hades yn eich porwr"
+
+msgctxt "#66301"
+msgid "Controls this TV from a phone, a tablet or a computer with its browser, without installing anything. Nobody gets in until you let them in here. While it is on, this system answers on port 8420 of your home network; while it is off, nothing does. With the firewall set to Public, no phone can reach it."
+msgstr "Mae'n rheoli'r teledu hwn o ffôn, tabled neu gyfrifiadur gyda'i borwr, heb osod dim. Does neb yn cael mynediad nes i chi eu gadael i mewn yma. Tra bo ymlaen, mae'r system hon yn ateb ar borth 8420 eich rhwydwaith cartref; tra bo wedi'i ddiffodd, nid oes dim yn ateb. Gyda'r mur tân wedi'i osod i Cyhoeddus, ni all unrhyw ffôn ei gyrraedd."
+
+msgctxt "#66302"
+msgid "Let a phone in"
+msgstr "Gadael ffôn i mewn"
+
+msgctxt "#66303"
+msgid "Shows a code for the phone's camera, and then asks here what that phone may do. You can take the permission away at any time."
+msgstr "Mae'n dangos cod ar gyfer camera'r ffôn, ac yna'n gofyn yma beth gaiff y ffôn hwnnw ei wneud. Gallwch dynnu'r caniatâd yn ôl unrhyw bryd."
+
+msgctxt "#66304"
+msgid "Phones that can control this TV"
+msgstr "Ffonau sy'n gallu rheoli'r teledu hwn"
+
+msgctxt "#66305"
+msgid "What each phone may do, its name and when it was last used. One that you remove can do nothing from that moment."
+msgstr "Beth gaiff pob ffôn ei wneud, ei enw a phryd y'i defnyddiwyd ddiwethaf. Ni all un a dynnwch wneud dim o'r eiliad honno."
+
+msgctxt "#66306"
+msgid "Hades in your browser could not be turned on"
+msgstr "Methwyd troi Hades yn eich porwr ymlaen"
+
+msgctxt "#66307"
+msgid "The part of the system that answers phones did not start. Restart the system and try again; the log of Kodi says why."
+msgstr "Ni chychwynnodd y rhan o'r system sy'n ateb ffonau. Ailgychwynnwch y system a rhoi cynnig arni eto; mae log Kodi yn dweud pam."
+
+msgctxt "#66308"
+msgid "Point the camera of your phone at the code"
+msgstr "Pwyntiwch gamera eich ffôn at y cod"
+
+msgctxt "#66309"
+msgid "Or write this address in its browser:"
+msgstr "Neu ysgrifennwch y cyfeiriad hwn yn ei borwr:"
+
+msgctxt "#66310"
+msgid "Time left:"
+msgstr "Amser ar ôl:"
+
+msgctxt "#66311"
+msgid "This PC has no network. Connect it to the one of your phone first."
+msgstr "Does gan y PC hwn ddim rhwydwaith. Cysylltwch ef ag un eich ffôn yn gyntaf."
+
+msgctxt "#66312"
+msgid "Guest"
+msgstr "Gwestai"
+
+msgctxt "#66313"
+msgid "Remote control"
+msgstr "Rheolydd pell"
+
+msgctxt "#66314"
+msgid "Picture and sound"
+msgstr "Llun a sain"
+
+msgctxt "#66315"
+msgid "Administer"
+msgstr "Gweinyddu"
+
+msgctxt "#66316"
+msgid "Only for today. Sees what is playing, pauses it, changes the volume and proposes a film."
+msgstr "Ar gyfer heddiw yn unig. Mae'n gweld beth sy'n chwarae, yn ei seibio, yn newid lefel y sain ac yn cynnig ffilm."
+
+msgctxt "#66317"
+msgid "Uses the whole TV: moves around it, plays, searches and writes. It does not get into the settings or set up add-ons."
+msgstr "Mae'n defnyddio'r teledu cyfan: symud o'i gwmpas, chwarae, chwilio ac ysgrifennu. Nid yw'n mynd i'r gosodiadau nac yn gosod ychwanegion."
+
+msgctxt "#66318"
+msgid "The same as the remote control, and it also adjusts the picture and the sound."
+msgstr "Yr un fath â'r rheolydd pell, ac mae hefyd yn addasu'r llun a'r sain."
+
+msgctxt "#66319"
+msgid "All of it, and also the settings, the add-ons and the files. Only for your own phone."
+msgstr "Y cyfan, a hefyd y gosodiadau, yr ychwanegion a'r ffeiliau. Ar gyfer eich ffôn eich hun yn unig."
+
+msgctxt "#66320"
+msgid "{0:s} wants to control this TV"
+msgstr "Mae {0:s} eisiau rheoli'r teledu hwn"
+
+msgctxt "#66321"
+msgid "A phone"
+msgstr "Ffôn"
+
+msgctxt "#66322"
+msgid "The phone has to show this same number. If it does not, say no."
+msgstr "Rhaid i'r ffôn ddangos yr un rhif hwn. Os nad yw, dywedwch na."
+
+msgctxt "#66323"
+msgid "No, do not let it in"
+msgstr "Na, peidio â'i adael i mewn"
+
+msgctxt "#66324"
+msgid "{0:s} can now control this TV"
+msgstr "Gall {0:s} nawr reoli'r teledu hwn"
+
+msgctxt "#66325"
+msgid "To change what it may do, or to take it away: Settings > Services > Control > Phones that can control this TV"
+msgstr "I newid beth gaiff ei wneud, neu i'w dynnu i ffwrdd: Gosodiadau > Gwasanaethau > Rheolaeth > Ffonau sy'n gallu rheoli'r teledu hwn"
+
+msgctxt "#66326"
+msgid "No phone got in: the time ran out, or the phone went away"
+msgstr "Ni chafodd unrhyw ffôn fynd i mewn: daeth yr amser i ben, neu aeth y ffôn i ffwrdd"
+
+msgctxt "#66327"
+msgid "Another code"
+msgstr "Cod arall"
+
+msgctxt "#66328"
+msgid "This phone wrote the address instead of reading the code: compare the number well."
+msgstr "Ysgrifennodd y ffôn hwn y cyfeiriad yn hytrach na darllen y cod: cymharwch y rhif yn ofalus."
+
+msgctxt "#66329"
+msgid "No phone can control this TV yet"
+msgstr "Ni all unrhyw ffôn reoli'r teledu hwn eto"
+
+msgctxt "#66330"
+msgid "What it may do"
+msgstr "Beth gaiff ei wneud"
+
+msgctxt "#66332"
+msgid "Remove this phone"
+msgstr "Tynnu'r ffôn hwn"
+
+msgctxt "#66333"
+msgid "Remove all of them"
+msgstr "Tynnu pob un ohonynt"
+
+msgctxt "#66334"
+msgid "last used {0:s}"
+msgstr "defnyddiwyd ddiwethaf {0:s}"
+
+msgctxt "#66336"
+msgid "until {0:s}"
+msgstr "tan {0:s}"
+
+msgctxt "#66337"
+msgid "It can do nothing until you let it in again"
+msgstr "Ni all wneud dim nes i chi ei adael i mewn eto"
+
+msgctxt "#66338"
+msgid "None of them will be able to control this TV until you let them in again."
+msgstr "Ni fydd yr un ohonynt yn gallu rheoli'r teledu hwn nes i chi eu gadael i mewn eto."
+
+msgctxt "#66339"
+msgid "Nothing changes, and that phone cannot do anything."
+msgstr "Does dim yn newid, ac ni all y ffôn hwnnw wneud dim."
+
+msgctxt "#66340"
+msgid "This phone may not install or set up add-ons"
+msgstr "Ni chaiff y ffôn hwn osod na ffurfweddu ychwanegion"
+
+msgctxt "#66341"
+msgid "That permission can only be given on the TV, with its remote control"
+msgstr "Dim ond ar y teledu y gellir rhoi'r caniatâd hwnnw, gyda'i reolydd pell"
+
+msgctxt "#66342"
+msgid "Does the picture look right?"
+msgstr "A yw'r llun yn edrych yn iawn?"
+
+msgctxt "#66343"
+msgid "If nobody says so in 15 seconds, it goes back to how it was."
+msgstr "Os nad oes neb yn dweud hynny o fewn 15 eiliad, mae'n mynd yn ôl i fel yr oedd."
+
+msgctxt "#66344"
+msgid "It looks right"
+msgstr "Mae'n edrych yn iawn"
+
+msgctxt "#66345"
+msgid "Go back"
+msgstr "Mynd yn ôl"
+
+msgctxt "#66346"
+msgid "The PC goes to sleep in a minute. To keep watching, press any key of the remote control."
+msgstr "Mae'r PC yn mynd i gysgu ymhen munud. I ddal ati i wylio, pwyswch unrhyw allwedd ar y rheolydd pell."
+
+msgctxt "#66347"
+msgid "It stays on"
+msgstr "Mae'n aros ymlaen"
+
+msgctxt "#66348"
+msgid "Continue watching"
+msgstr "Parhau i wylio"
+
+msgctxt "#66349"
+msgid "{0:s} proposes"
+msgstr "Mae {0:s} yn cynnig"
+
+msgctxt "#66350"
+msgid "Being tried from Hades in your browser"
+msgstr "Yn cael ei brofi o Hades yn eich porwr"
+
+msgctxt "#66351"
+msgid "{1:s} asks that {0:s} may administer this TV: the settings, the add-ons and the files too. Do you allow it?"
+msgstr "Mae {1:s} yn gofyn i {0:s} gael gweinyddu'r teledu hwn: y gosodiadau, yr ychwanegion a'r ffeiliau hefyd. A ydych yn ei ganiatáu?"
+
+msgctxt "#66352"
+msgid "{0:s} asks to install LibreELEC Hades {1:s}. It is downloaded, and then the PC restarts. Install it now?"
+msgstr "Mae {0:s} yn gofyn am osod LibreELEC Hades {1:s}. Caiff ei lawrlwytho, ac yna mae'r PC yn ailgychwyn. Ei osod nawr?"
+
+msgctxt "#66353"
+msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
+msgstr "Mae {0:s} yn gofyn am allwedd ar gyfer awtomeiddio cartref, {1:s}. Gall pwy bynnag sy'n ei dal wneud yr ychydig bethau a ddewiswyd ar y ffôn hwnnw, a dim byd arall. A ydych yn ei ganiatáu?"
+
+msgctxt "#66354"
+msgid "{0:s} is on"
+msgstr "Mae {0:s} ymlaen"
+
+msgctxt "#66355"
+msgid "A key for home automation"
+msgstr "Allwedd ar gyfer awtomeiddio cartref"
+
+msgctxt "#66356"
+msgid "Remove {0:s}? What uses it will not be able to do anything on this TV."
+msgstr "Tynnu {0:s}? Ni fydd beth bynnag sy'n ei defnyddio yn gallu gwneud dim ar y teledu hwn."
+
+msgctxt "#66357"
+msgid "They can do nothing until you let them in again"
+msgstr "Ni allant wneud dim nes i chi eu gadael i mewn eto"
+
+msgctxt "#66358"
+msgid "Picture mode"
+msgstr "Modd llun"
+
+msgctxt "#66359"
+msgid "Light output"
+msgstr "Allbwn golau"
+
+msgctxt "#66360"
+msgid "Laser power, by number"
+msgstr "Pŵer laser, yn ôl rhif"
+
+msgctxt "#66361"
+msgid "Dynamic light control"
+msgstr "Rheolaeth golau deinamig"
+
+msgctxt "#66362"
+msgid "Automatic aperture"
+msgstr "Agorfa awtomatig"
+
+msgctxt "#66363"
+msgid "Deep Black"
+msgstr "Deep Black"
+
+msgctxt "#66364"
+msgid "Clear Black"
+msgstr "Clear Black"
+
+msgctxt "#66365"
+msgid "Gamma"
+msgstr "Gamma"
+
+msgctxt "#66366"
+msgid "Gamma correction"
+msgstr "Cywiro gamma"
+
+msgctxt "#66367"
+msgid "Colour temperature"
+msgstr "Tymheredd lliw"
+
+msgctxt "#66368"
+msgid "Colour profile"
+msgstr "Proffil lliw"
+
+msgctxt "#66369"
+msgid "HDR level"
+msgstr "Lefel HDR"
+
+msgctxt "#66370"
+msgid "HDR processing"
+msgstr "Prosesu HDR"
+
+msgctxt "#66371"
+msgid "Type of content"
+msgstr "Math o gynnwys"
+
+msgctxt "#66372"
+msgid "Auto Tone Mapping"
+msgstr "Auto Tone Mapping"
+
+msgctxt "#66373"
+msgid "Theater Optimizer"
+msgstr "Theater Optimizer"
+
+msgctxt "#66374"
+msgid "Theater Optimizer, level"
+msgstr "Theater Optimizer, lefel"
+
+msgctxt "#66375"
+msgid "e-shift (more pixels)"
+msgstr "e-shift (mwy o bicseli)"
+
+msgctxt "#66376"
+msgid "Graphic Mode"
+msgstr "Graphic Mode"
+
+msgctxt "#66377"
+msgid "Clear Motion Drive"
+msgstr "Clear Motion Drive"
+
+msgctxt "#66378"
+msgid "Low latency"
+msgstr "Hwyrni isel"
+
+msgctxt "#66379"
+msgid "Input level"
+msgstr "Lefel mewnbwn"
+
+msgctxt "#66380"
+msgid "Mask the edges"
+msgstr "Cuddio'r ymylon"
+
+msgctxt "#66381"
+msgid "Anamorphic mode"
+msgstr "Modd anamorffig"
+
+msgctxt "#66382"
+msgid "Lens lock"
+msgstr "Clo'r lens"
+
+msgctxt "#66383"
+msgid "Lens test pattern"
+msgstr "Patrwm prawf y lens"
+
+msgctxt "#66384"
+msgid "Hours of its light"
+msgstr "Oriau ei olau"
+
+msgctxt "#66385"
+msgid "Position of the aperture"
+msgstr "Safle'r agorfa"
+
+msgctxt "#66386"
+msgid "On"
+msgstr "Ymlaen"
+
+msgctxt "#66387"
+msgid "Low"
+msgstr "Isel"
+
+msgctxt "#66388"
+msgid "Medium"
+msgstr "Canolig"
+
+msgctxt "#66389"
+msgid "High"
+msgstr "Uchel"
+
+msgctxt "#66390"
+msgid "Normal"
+msgstr "Arferol"
+
+msgctxt "#66391"
+msgid "Automatic"
+msgstr "Awtomatig"
+
+msgctxt "#66392"
+msgid "Balanced"
+msgstr "Cytbwys"
+
+msgctxt "#66393"
+msgid "Standard"
+msgstr "Safonol"
+
+msgctxt "#66394"
+msgid "Fixed"
+msgstr "Sefydlog"
+
+msgctxt "#66395"
+msgid "Frame by frame"
+msgstr "Ffrâm wrth ffrâm"
+
+msgctxt "#66396"
+msgid "Scene by scene"
+msgstr "Golygfa wrth olygfa"
+
+msgctxt "#66397"
+msgid "Menus"
+msgstr "Dewislenni"
+
+msgctxt "#66398"
+msgid "This projector does not have that."
+msgstr "Does gan y taflunydd hwn mo hynny."
+
+msgctxt "#66399"
+msgid "The lens is locked here. Unlock it first."
+msgstr "Mae'r lens wedi'i gloi yma. Datglowch ef yn gyntaf."
+
+msgctxt "#66400"
+msgid "The projector is off."
+msgstr "Mae'r taflunydd wedi'i ddiffodd."
+
+msgctxt "#66401"
+msgid "The projector is warming up or cooling down. It takes this once it is done."
+msgstr "Mae'r taflunydd yn cynhesu neu'n oeri. Bydd yn derbyn hyn pan fydd wedi gorffen."
+
+msgctxt "#66402"
+msgid "The projector is still busy with what you asked before."
+msgstr "Mae'r taflunydd yn dal i fod yn brysur gyda'r hyn a ofynnwyd gennych o'r blaen."
+
+msgctxt "#66403"
+msgid "The projector did not take it. It may not be available with this picture mode, or somebody has its menu open."
+msgstr "Ni dderbyniodd y taflunydd hynny. Efallai nad yw ar gael gyda'r modd llun hwn, neu fod rhywun â'i ddewislen ar agor."
+
+msgctxt "#66404"
+msgid "The projector did not answer."
+msgstr "Ni atebodd y taflunydd."
+
+msgctxt "#66405"
+msgid "Projector controls"
+msgstr "Rheolyddion y taflunydd"
+
+msgctxt "#66406"
+msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of these settings go with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
+msgstr "Ei olau, ei agorfa, gamma, lliw, cofion y lens, oriau ei olau a'r signal y mae'n dweud ei fod yn ei dderbyn, a pha rai o'r gosodiadau hyn sy'n mynd gyda phob math o ffilm. Dim ond yr hyn y mae eich taflunydd yn ymateb iddo a ddangosir. Mae'r rhain yn newid y taflunydd ei hun, nid llun Hades."
+
+msgctxt "#66407"
+msgid "By kind of film"
+msgstr "Yn ôl math o ffilm"
+
+msgctxt "#66408"
+msgid "Leave it as it is"
+msgstr "Gadael fel y mae"
+
+msgctxt "#66409"
+msgid "Lens memories"
+msgstr "Cofion y lens"
+
+msgctxt "#66410"
+msgid "Turn on the projector"
+msgstr "Troi'r taflunydd ymlaen"
+
+msgctxt "#66411"
+msgid "Turn off the projector"
+msgstr "Diffodd y taflunydd"
+
+msgctxt "#66412"
+msgid "Turn it off now? It cools down for a while, and can be turned on again once it has."
+msgstr "Ei ddiffodd nawr? Mae'n oeri am ychydig, a gellir ei droi ymlaen eto wedi iddo wneud."
+
+msgctxt "#66413"
+msgid "Asking the projector..."
+msgstr "Yn holi'r taflunydd..."
+
+msgctxt "#66414"
+msgid "Signal it receives"
+msgstr "Y signal y mae'n ei dderbyn"
+
+msgctxt "#66415"
+msgid "Turn off the projector too? Hades did not turn it on. It stays on if you say nothing."
+msgstr "Diffodd y taflunydd hefyd? Nid Hades a'i trodd ymlaen. Mae'n aros ymlaen os na ddywedwch ddim."
+
+msgctxt "#66416"
+msgid "{0} h"
+msgstr "{0} awr"
+
+msgctxt "#66417"
+msgid "Its light has {0} hours."
+msgstr "Mae gan ei olau {0} awr."
+
+msgctxt "#66418"
+msgid "Its light has {0} hours, close to the {1} that you entered."
+msgstr "Mae gan ei olau {0} awr, yn agos at y {1} a nodwyd gennych."
+
+msgctxt "#66419"
+msgid "Its light has {0} hours: it has reached the {1} that you entered."
+msgstr "Mae gan ei olau {0} awr: mae wedi cyrraedd y {1} a nodwyd gennych."
+
+msgctxt "#66420"
+msgid "Turn it on with the PC"
+msgstr "Ei droi ymlaen gyda'r PC"
+
+msgctxt "#66421"
+msgid "Turns on the projector when Hades starts, or wakes from sleep. One that is on already is left as it is. The projector must answer to the network in standby: many have a setting for it."
+msgstr "Yn troi'r taflunydd ymlaen pan fydd Hades yn cychwyn, neu'n deffro o gwsg. Gadewir un sydd ymlaen eisoes fel y mae. Rhaid i'r taflunydd ateb y rhwydwaith wrth gefn: mae gan lawer osodiad ar ei gyfer."
+
+msgctxt "#66422"
+msgid "Turn it off with the PC"
+msgstr "Ei ddiffodd gyda'r PC"
+
+msgctxt "#66423"
+msgid "Turns off the projector when you turn off the PC from Hades, or put it to sleep; not when you restart it. If it was not Hades that turned the projector on, it asks at the TV first, and without an answer the projector stays on. The PC waits some seconds for it, and turns off anyway."
+msgstr "Yn diffodd y taflunydd pan fyddwch yn diffodd y PC o Hades, neu'n ei roi i gysgu; nid pan fyddwch yn ei ailgychwyn. Os nad Hades a drodd y taflunydd ymlaen, mae'n gofyn wrth y teledu yn gyntaf, ac heb ateb mae'r taflunydd yn aros ymlaen. Mae'r PC yn aros ychydig eiliadau amdano, ac yn diffodd beth bynnag."
+
+msgctxt "#66424"
+msgid "Notices of the hours of its light"
+msgstr "Hysbysiadau am oriau ei olau"
+
+msgctxt "#66425"
+msgid "Asks the projector for the hours of its lamp or laser now and then, while no video plays, and says so every 500 hours, and near the limit below if you write one."
+msgstr "Yn holi'r taflunydd o bryd i'w gilydd am oriau ei lamp neu ei laser, tra nad oes fideo'n chwarae, ac yn dweud hynny bob 500 awr, ac yn agos at y terfyn isod os nodwch un."
+
+msgctxt "#66426"
+msgid "Limit of hours"
+msgstr "Terfyn oriau"
+
+msgctxt "#66427"
+msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: enter them here. It tells you 100 hours before, and again when it gets there."
+msgstr "Yr oriau pryd rydych am gael gwybod ei bod hi'n amser cael lamp newydd, fel y dywed llawlyfr eich taflunydd. Nid yw Hades yn eu gwybod: nodwch hwy yma. Mae'n rhoi gwybod i chi 100 awr ymlaen llaw, ac eto pan fydd yn cyrraedd."
+
+msgctxt "#66428"
+msgid "{0} projector: {1}"
+msgstr "Taflunydd {0}: {1}"
+
+msgctxt "#66429"
+msgid "It does not say"
+msgstr "Nid yw'n dweud"
+
+msgctxt "#66430"
+msgid "{0} (not with this picture mode)"
+msgstr "{0} (nid gyda'r modd llun hwn)"
+
+msgctxt "#66431"
+msgid "Light"
+msgstr "Golau"
+
+msgctxt "#66432"
+msgid "Picture"
+msgstr "Llun"
+
+msgctxt "#66433"
+msgid "Lens"
+msgstr "Lens"
+
+msgctxt "#66434"
+msgid "On and off"
+msgstr "Ymlaen a diffodd"
+
+msgctxt "#66435"
+msgid "Change it with the shape of the film"
+msgstr "Ei newid gyda siâp y ffilm"
+
+msgctxt "#66436"
+msgid "Hades sets the lens memory that you chose for each shape in Settings > System > Projector."
+msgstr "Mae Hades yn gosod cof y lens a ddewiswyd gennych ar gyfer pob siâp yn Gosodiadau > System > Taflunydd."
+
+msgctxt "#66437"
+msgid "Move it by hand"
+msgstr "Ei symud â llaw"
+
+msgctxt "#66438"
+msgid "Locked until you turn this on, so that nobody moves the lens by accident. It locks itself again two minutes after the last step."
+msgstr "Wedi'i gloi nes i chi droi hwn ymlaen, fel nad oes neb yn symud y lens drwy ddamwain. Mae'n cloi ei hun eto ddwy funud ar ôl y cam olaf."
+
+msgctxt "#66439"
+msgid "A film is playing, and the picture will move on the screen. Your lens memories stay as they are until you save them in the projector. Unlock the lens?"
+msgstr "Mae ffilm yn chwarae, a bydd y llun yn symud ar y sgrin. Mae cofion eich lens yn aros fel y maent nes i chi eu cadw yn y taflunydd. Datgloi'r lens?"
+
+msgctxt "#66440"
+msgid "Focus"
+msgstr "Ffocws"
+
+msgctxt "#66441"
+msgid "Nearer or farther"
+msgstr "Yn nes neu'n bellach"
+
+msgctxt "#66442"
+msgid "Size of the picture"
+msgstr "Maint y llun"
+
+msgctxt "#66443"
+msgid "Smaller or larger"
+msgstr "Llai neu fwy"
+
+msgctxt "#66444"
+msgid "Vertical position"
+msgstr "Safle fertigol"
+
+msgctxt "#66445"
+msgid "Down or up"
+msgstr "I lawr neu i fyny"
+
+msgctxt "#66446"
+msgid "Horizontal position"
+msgstr "Safle llorweddol"
+
+msgctxt "#66447"
+msgid "Left or right"
+msgstr "Chwith neu dde"
+
+msgctxt "#66448"
+msgid "Left and right move the lens one step at once. Hold the button and it goes on."
+msgstr "Mae chwith a dde yn symud y lens un cam ar y tro. Daliwch y botwm ac mae'n parhau."
+
+msgctxt "#66449"
+msgid "Hades sets it by itself when a film of this kind begins. What says «Leave it as it is» stays as the projector has it."
+msgstr "Mae Hades yn ei osod ei hun pan fydd ffilm o'r math hwn yn dechrau. Mae'r hyn sy'n dweud «Gadael fel y mae» yn aros fel y mae gan y taflunydd."
+
+msgctxt "#66480"
+msgid "Configure how interface sounds are handled, such as menu navigation and important notifications. The sounds that a Blu-ray disc has for its own menu are played with the disc, unless this is \"Never\" or the audio of the disc goes out in passthrough, which nothing can be mixed into."
+msgstr "Ffurfweddwch sut mae seiniau'r rhyngwyneb yn cael eu trin, fel llywio dewislenni a hysbysiadau pwysig. Caiff y seiniau sydd gan ddisg Blu-ray ar gyfer ei dewislen ei hun eu chwarae gyda'r ddisg, oni bai mai \"Byth\" yw hyn neu fod sain y ddisg yn mynd allan drwy basio drwodd, na ellir cymysgu dim ynddo."
+
+msgctxt "#66481"
+msgid "Show on {0}"
+msgstr "Dangos ar {0}"
+
+msgctxt "#66482"
+msgid "Switch display"
+msgstr "Newid dangosydd"
+
+msgctxt "#66483"
+msgid "The picture is on {0} now. Do you see it well? Without an answer it goes back to {1} in {2} seconds."
+msgstr "Mae'r llun ar {0} nawr. A ydych yn ei weld yn iawn? Heb ateb mae'n mynd yn ôl i {1} ymhen {2} eiliad."
+
+msgctxt "#66484"
+msgid "No other display is connected to the graphics card in use."
+msgstr "Nid oes dangosydd arall wedi'i gysylltu â'r cerdyn graffeg a ddefnyddir."
+
+msgctxt "#66485"
+msgid "{0} did not take the picture. It stays on {1}."
+msgstr "Ni dderbyniodd {0} y llun. Mae'n aros ar {1}."
+
+msgctxt "#66486"
+msgid "Nobody answered on {0}, so the picture is back on {1}."
+msgstr "Atebodd neb ar {0}, felly mae'r llun yn ôl ar {1}."
+
+msgctxt "#66487"
+msgid "What is on the screen now stays on this display. A film can switch while it plays, once it has left the menu of its disc."
+msgstr "Mae'r hyn sydd ar y sgrin nawr yn aros ar y dangosydd hwn. Gall ffilm newid tra mae'n chwarae, wedi iddi adael dewislen ei disg."
+
+msgctxt "#66488"
+msgid "A video in 3D stays on its display. Turn 3D off first, then switch."
+msgstr "Mae fideo mewn 3D yn aros ar ei ddangosydd. Diffoddwch 3D yn gyntaf, yna newidiwch."
+
+msgctxt "#66520"
+msgid "Smooth the bands of 8-bit SDR videos"
+msgstr "Llyfnhau bandiau fideos SDR 8 did"
+
+msgctxt "#66521"
+msgid "Skies, fog and dark walls of SDR videos often show steps of colour: 8 bits have few values, and compression loses some more. Automatic: Hades finds the flat areas with steps and fills in the values between them, never more than half a step away from what the video carries, so detail and grain stay as they are. It works where the screen receives 10 bits, or 8 bits with dither, and it stops by itself if the graphics cannot keep up. HDR videos and native Dolby Vision are never touched."
+msgstr "Mae awyr, niwl a waliau tywyll fideos SDR yn aml yn dangos grisiau lliw: ychydig o werthoedd sydd gan 8 did, ac mae cywasgu'n colli rhagor. Awtomatig: mae Hades yn canfod yr ardaloedd gwastad sydd â grisiau ac yn llenwi'r gwerthoedd rhyngddynt, byth mwy na hanner cam i ffwrdd o'r hyn y mae'r fideo'n ei gludo, felly mae manylder a graen yn aros fel y maent. Mae'n gweithio lle mae'r sgrin yn derbyn 10 did, neu 8 did gyda dither, ac mae'n stopio ohono'i hun os na all y graffeg ddal i fyny. Ni chyffyrddir byth â fideos HDR a Dolby Vision brodorol."
+
+msgctxt "#66522"
+msgid "Cleaner colour edges"
+msgstr "Ymylon lliw glanach"
+
+msgctxt "#66523"
+msgid "Most videos store their colour at half the size of the picture, and enlarging it can leave a faint line of another colour along the edge of saturated objects and text. On: that line is taken out, and nothing else changes; fabrics, textures and thin coloured lines stay as sharp. Dolby Vision is not touched: its specification says how its colour is enlarged. Turn it off only to compare."
+msgstr "Mae'r rhan fwyaf o fideos yn storio eu lliw ar hanner maint y llun, a gall ei helaethu adael llinell wan o liw arall ar hyd ymyl gwrthrychau dirlawn a thestun. Ymlaen: tynnir y llinell honno allan, ac nid oes dim arall yn newid; mae ffabrigau, gweadau a llinellau lliw tenau'n aros yr un mor finiog. Ni chyffyrddir â Dolby Vision: mae ei fanyleb yn dweud sut y caiff ei liw ei helaethu. Diffoddwch ef i gymharu yn unig."
+
+msgctxt "#66524"
+msgid "Sharpness"
+msgstr "Miniogrwydd"
+
+msgctxt "#66525"
+msgid "Strengthens the fine detail once the picture has the size of the screen. 0 is the picture as the video has it; with a video of the same size as the screen, any other value moves away from the original. It puts no halos around edges, and it does nothing in native Dolby Vision. It stops by itself if the graphics cannot keep up."
+msgstr "Yn cryfhau'r manylder mân unwaith y bydd gan y llun faint y sgrin. 0 yw'r llun fel y mae gan y fideo; gyda fideo o'r un maint â'r sgrin, mae unrhyw werth arall yn symud i ffwrdd o'r gwreiddiol. Nid yw'n rhoi haloau o amgylch ymylon, ac nid yw'n gwneud dim yn Dolby Vision brodorol. Mae'n stopio ohono'i hun os na all y graffeg ddal i fyny."
+
+msgctxt "#66526"
+msgid "With a picture stretched to fill the screen, the middle keeps a more natural shape and the sides stretch more. Not for native Dolby Vision, nor for videos whose tones Hades maps to the display."
+msgstr "Gyda llun wedi'i ymestyn i lenwi'r sgrin, mae'r canol yn cadw siâp mwy naturiol ac mae'r ochrau'n ymestyn mwy. Nid ar gyfer Dolby Vision brodorol, nac ar gyfer fideos y mae Hades yn mapio eu tonau i'r dangosydd."
+
+msgctxt "#66527"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#66528"
+msgid "Bands"
+msgstr "Bandiau"
+
+msgctxt "#66529"
+msgid "Colour edges"
+msgstr "Ymylon lliw"
+
+msgctxt "#66530"
+msgid "Stretch"
+msgstr "Ymestyn"
+
+msgctxt "#66531"
+msgid "Smoothed"
+msgstr "Wedi'u llyfnhau"
+
+msgctxt "#66532"
+msgid "As they are: 8 bits, no dither"
+msgstr "Fel y maent: 8 did, heb dither"
+
+msgctxt "#66533"
+msgid "Off: slow graphics"
+msgstr "Wedi'i ddiffodd: graffeg araf"
+
+msgctxt "#66534"
+msgid "Not on this GPU"
+msgstr "Nid ar y GPU hwn"
+
+msgctxt "#66535"
+msgid "As they are: interlaced"
+msgstr "Fel y maent: rhyngblethedig"
+
+msgctxt "#66536"
+msgid "Cleaned"
+msgstr "Wedi'u glanhau"
+
+msgctxt "#66537"
+msgid "More at the sides"
+msgstr "Mwy wrth yr ochrau"
+
+msgctxt "#66538"
+msgid "Not in native Dolby Vision"
+msgstr "Nid yn Dolby Vision brodorol"
+
+msgctxt "#66539"
+msgid "Steps of colour in skies and dark walls. An 8-bit video has too few values for them; Hades fills in the ones between, never more than half a step away from the video."
+msgstr "Grisiau lliw mewn awyr a waliau tywyll. Ychydig o werthoedd sydd gan fideo 8 did ar eu cyfer; mae Hades yn llenwi'r rhai rhyngddynt, byth mwy na hanner cam i ffwrdd o'r fideo."
+
+msgctxt "#66540"
+msgid "Most videos carry their colour at half the size. Enlarging it can leave a faint line along strong edges; here it is taken out, and the detail stays."
+msgstr "Mae'r rhan fwyaf o fideos yn cludo eu lliw ar hanner y maint. Gall ei helaethu adael llinell wan ar hyd ymylon cryf; yma tynnir hi allan, ac mae'r manylder yn aros."
+
+msgctxt "#66541"
+msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
+msgstr "Faint y cryfheir y manylder mân ar ôl helaethu'r llun. 0 yw'r llun fel y mae gan y fideo."
+
+msgctxt "#66560"
+msgid "Room correction"
+msgstr "Cywiro'r ystafell"
+
+msgctxt "#66561"
+msgid "Makes up for what your room does to the sound, with a file made with a microphone."
+msgstr "Mae'n gwneud iawn am yr hyn y mae eich ystafell yn ei wneud i'r sain, gyda ffeil a wnaed â meicroffon."
+
+msgctxt "#66562"
+msgid "Load a correction from a file"
+msgstr "Llwytho cywiriad o ffeil"
+
+msgctxt "#66563"
+msgid "A WAV file from REW, or a text file for Convolver"
+msgstr "Ffeil WAV o REW, neu ffeil destun ar gyfer Convolver"
+
+msgctxt "#66564"
+msgid "Turn on room correction"
+msgstr "Troi cywiro'r ystafell ymlaen"
+
+msgctxt "#66565"
+msgid "Turn off room correction"
+msgstr "Diffodd cywiro'r ystafell"
+
+msgctxt "#66566"
+msgid "View the current correction"
+msgstr "Gweld y cywiriad cyfredol"
+
+msgctxt "#66567"
+msgid "Remove the correction"
+msgstr "Tynnu'r cywiriad"
+
+msgctxt "#66568"
+msgid "What do I need to make one?"
+msgstr "Beth sydd ei angen arnaf i wneud un?"
+
+msgctxt "#66569"
+msgid "A measurement microphone and REW, a free program for your computer. REW measures your room, makes the filters and exports them as a WAV file. Copy it to a USB drive and load it here. To go back, turn the correction off or remove it, and the sound is as before."
+msgstr "Meicroffon mesur a REW, rhaglen am ddim ar gyfer eich cyfrifiadur. Mae REW yn mesur eich ystafell, yn gwneud yr hidlyddion ac yn eu hallforio fel ffeil WAV. Copïwch hi i yriant USB a'i llwytho yma. I fynd yn ôl, diffoddwch y cywiriad neu ei dynnu, ac mae'r sain fel yr oedd o'r blaen."
+
+msgctxt "#66570"
+msgid "Use this correction"
+msgstr "Defnyddio'r cywiriad hwn"
+
+msgctxt "#66571"
+msgid "Everything plays {0} dB lower, so that nothing gets louder than before."
+msgstr "Mae popeth yn chwarae {0} dB yn is, fel nad oes dim yn mynd yn uwch nag o'r blaen."
+
+msgctxt "#66572"
+msgid "Filter of {0} points at {1} kHz"
+msgstr "Hidlydd o {0} pwynt ar {1} kHz"
+
+msgctxt "#66573"
+msgid "Plays as it is"
+msgstr "Yn chwarae fel y mae"
+
+msgctxt "#66574"
+msgid "Adds {0} ms of delay"
+msgstr "Yn ychwanegu {0} ms o oedi"
+
+msgctxt "#66575"
+msgid "Made for {0}"
+msgstr "Wedi'i wneud ar gyfer {0}"
+
+msgctxt "#66576"
+msgid "This file cannot be read. Choose one on a local drive, up to 64 MB."
+msgstr "Ni ellir darllen y ffeil hon. Dewiswch un ar yriant lleol, hyd at 64 MB."
+
+msgctxt "#66577"
+msgid "The filters are longer than {0} seconds. Export shorter ones."
+msgstr "Mae'r hidlyddion yn hirach na {0} eiliad. Allforiwch rai byrrach."
+
+msgctxt "#66578"
+msgid "This kind of WAV file cannot be used. Export it from REW as 32-bit float."
+msgstr "Ni ellir defnyddio'r math hwn o ffeil WAV. Allforiwch hi o REW fel 32-bit float."
+
+msgctxt "#66579"
+msgid "The file is incomplete or damaged. Export it again."
+msgstr "Mae'r ffeil yn anghyflawn neu wedi'i difrodi. Allforiwch hi eto."
+
+msgctxt "#66580"
+msgid "This file is silent: there is no filter in it."
+msgstr "Mae'r ffeil hon yn dawel: nid oes hidlydd ynddi."
+
+msgctxt "#66581"
+msgid "It is not clear which speaker each channel is for. Use a WAV file with 1, 2, 6 or 8 channels."
+msgstr "Nid yw'n glir ar gyfer pa seinydd y mae pob sianel. Defnyddiwch ffeil WAV gyda 1, 2, 6 neu 8 sianel."
+
+msgctxt "#66582"
+msgid "Check line {0} of the file."
+msgstr "Gwiriwch linell {0} y ffeil."
+
+msgctxt "#66583"
+msgid "The file {0}, named on line {1}, is missing or cannot be used. Keep it in the same folder."
+msgstr "Mae'r ffeil {0}, a enwir ar linell {1}, ar goll neu ni ellir ei defnyddio. Cadwch hi yn yr un ffolder."
+
+msgctxt "#66584"
+msgid "This file has no filter for the speakers of this output."
+msgstr "Nid oes gan y ffeil hon hidlydd ar gyfer seinyddion yr allbwn hwn."
+
+msgctxt "#66585"
+msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
+msgstr "Ar {0} kHz mae angen mwy nag y gall y PC hwn ei roi, felly mae'r sain yn chwarae hebddo. Rhowch gynnig ar hidlydd byrrach."
+
+msgctxt "#66586"
+msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
+msgstr "Mae wedi'i ddiffodd nawr, oherwydd na allai'r PC hwn ddal i fyny ag ef. Rhowch gynnig ar hidlydd byrrach."
+
+msgctxt "#66587"
+msgid "The sound stays in step with the picture"
+msgstr "Mae'r sain yn aros yn gyson â'r llun"
+
+msgctxt "#66588"
+msgid "Other sample rates are converted from these"
+msgstr "Trosir cyfraddau samplu eraill o'r rhain"
+
+msgctxt "#66589"
+msgid "With the sound of: {0}"
+msgstr "Gyda sain: {0}"
+
+msgctxt "#66590"
+msgid "Dolby Vision at 1080p"
+msgstr "Dolby Vision ar 1080p"
+
+msgctxt "#66591"
+msgid "For a display or a connection that has Dolby Vision but no 4K mode at the rate of the video: the video goes out as Dolby Vision at 1920x1080. Where there is a 4K mode, it is used, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Ar gyfer dangosydd neu gysylltiad sydd â Dolby Vision ond dim modd 4K ar gyfradd y fideo: mae'r fideo'n mynd allan fel Dolby Vision ar 1920x1080. Lle mae modd 4K, caiff ei ddefnyddio, fel bob amser. Pan drowch hwn ymlaen, mae patrwm prawf yn chwarae am ychydig eiliadau a gofynnir i chi a ydych yn ei weld yn iawn. Os yw'r sgrin yn aros yn dywyll, peidiwch â gwneud dim: mae popeth yn mynd yn ôl ohono'i hun ac mae hwn yn aros wedi'i ddiffodd. Cedwir eich Iawn ar gyfer y dangosydd hwn yn unig. Nid yw wedi'i brofi ar ddangosydd go iawn eto."
+
+msgctxt "#66592"
+msgid "A Dolby Vision test pattern will play at 1080p for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Bydd patrwm prawf Dolby Vision yn chwarae ar 1080p am ychydig eiliadau.[CR][CR]Os gwelwch ef gyda'i liwiau'n gywir, dewiswch Iawn pan ofynnir. Os yw'r sgrin yn aros yn dywyll neu fod y lliwiau'n edrych yn anghywir, peidiwch â gwneud dim: mae popeth yn mynd yn ôl ohono'i hun."
+
+msgctxt "#66593"
+msgid "Setting up Dolby Vision at 1080p. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Yn gosod Dolby Vision ar 1080p. Gall y sgrin dywyllu am eiliad: mae'r llun yn dod yn ôl ohono'i hun."
+
+msgctxt "#66594"
+msgid "Do you see the test pattern, with its colours right?[CR]Yes keeps Dolby Vision at 1080p on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "A welwch y patrwm prawf, gyda'i liwiau'n gywir?[CR]Mae Iawn yn cadw Dolby Vision ar 1080p ymlaen ar gyfer y dangosydd hwn. Heb ateb, mae popeth yn mynd yn ôl ymhen 15 eiliad."
+
+msgctxt "#66595"
+msgid "Dolby Vision at 1080p is on for this display"
+msgstr "Mae Dolby Vision ar 1080p ymlaen ar gyfer y dangosydd hwn"
+
+msgctxt "#66596"
+msgid "It stays off, and everything is as before"
+msgstr "Mae'n aros wedi'i ddiffodd, ac mae popeth fel yr oedd o'r blaen"
+
+msgctxt "#66597"
+msgid "This TV input is not offering standard Dolby Vision now, which is the kind that goes out at 1080p. On many TVs it comes back when the input leaves its game mode. Then turn this on again."
+msgstr "Nid yw'r mewnbwn teledu hwn yn cynnig Dolby Vision safonol nawr, sef y math sy'n mynd allan ar 1080p. Ar lawer o setiau teledu mae'n dod yn ôl pan fydd y mewnbwn yn gadael ei fodd gemau. Yna trowch hwn ymlaen eto."
+
+msgctxt "#66598"
+msgid "There is no 1080p mode to use now. If the whitelist (Settings > System > Display) has modes chosen, add the 1080p ones to it and turn this on again."
+msgstr "Nid oes modd 1080p i'w ddefnyddio nawr. Os oes moddau wedi'u dewis yn y rhestr wen (Gosodiadau > System > Dangosydd), ychwanegwch y rhai 1080p ati a throi hwn ymlaen eto."
+
+msgctxt "#66599"
+msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Nid aeth Dolby Vision ar 1080p allan y tro hwn (mae gwybodaeth y chwaraewr yn dweud: {0}). Mae popeth fel yr oedd o'r blaen, ac mae'r log yn dweud mwy."
+
+msgctxt "#66600"
+msgid "HDR10+ over DisplayPort"
+msgstr "HDR10+ dros DisplayPort"
+
+msgctxt "#66601"
+msgid "For a TV that takes HDR10+ and is connected through an adapter, a USB-C hub or the HDMI port of a mini PC: HDR10+ videos go out with their metadata for each scene. Without this they go out as HDR10, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Ar gyfer teledu sy'n derbyn HDR10+ ac sydd wedi'i gysylltu drwy addasydd, canolbwynt USB-C neu borth HDMI PC bach: mae fideos HDR10+ yn mynd allan gyda'u metadata ar gyfer pob golygfa. Heb hyn maent yn mynd allan fel HDR10, fel bob amser. Pan drowch hwn ymlaen, mae patrwm prawf yn chwarae am ychydig eiliadau a gofynnir i chi a ydych yn ei weld yn iawn. Os yw'r sgrin yn aros yn dywyll, peidiwch â gwneud dim: mae popeth yn mynd yn ôl ohono'i hun ac mae hwn yn aros wedi'i ddiffodd. Cedwir eich Iawn ar gyfer y dangosydd hwn yn unig. Nid yw wedi'i brofi ar ddangosydd go iawn eto."
+
+msgctxt "#66602"
+msgid "An HDR10+ test pattern will play for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Bydd patrwm prawf HDR10+ yn chwarae am ychydig eiliadau.[CR][CR]Os gwelwch ef gyda'i liwiau'n gywir, dewiswch Iawn pan ofynnir. Os yw'r sgrin yn aros yn dywyll neu fod y lliwiau'n edrych yn anghywir, peidiwch â gwneud dim: mae popeth yn mynd yn ôl ohono'i hun."
+
+msgctxt "#66603"
+msgid "Setting up HDR10+. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Yn gosod HDR10+. Gall y sgrin dywyllu am eiliad: mae'r llun yn dod yn ôl ohono'i hun."
+
+msgctxt "#66604"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say HDR10+.[CR]Yes keeps HDR10+ on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "A welwch y patrwm prawf, gyda'i liwiau'n gywir? Os yw eich teledu'n dangos y math o signal, dylai ddweud HDR10+.[CR]Mae Iawn yn cadw HDR10+ ymlaen ar gyfer y dangosydd hwn. Heb ateb, mae popeth yn mynd yn ôl ymhen 15 eiliad."
+
+msgctxt "#66605"
+msgid "HDR10+ is on for this display"
+msgstr "Mae HDR10+ ymlaen ar gyfer y dangosydd hwn"
+
+msgctxt "#66606"
+msgid "The test pattern went out as HDR10, without HDR10+, so there was nothing to judge. This stays off and your HDR videos look as before. Reason, for a report: {:s}"
+msgstr "Aeth y patrwm prawf allan fel HDR10, heb HDR10+, felly nid oedd dim i'w farnu. Mae hwn yn aros wedi'i ddiffodd ac mae eich fideos HDR yn edrych fel o'r blaen. Rheswm, ar gyfer adroddiad: {:s}"
+
+msgctxt "#66607"
+msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
+msgstr "Mae'r cysylltiad hwn yn anfon HDR10+ ohono'i hun, neu nid yw'r dangosydd yn dweud nawr ei fod yn ei dderbyn. Mae eich fideos HDR yn parhau fel y maent."
+
+msgctxt "#66608"
+msgid "Try Dolby Vision on this display"
+msgstr "Rhoi cynnig ar Dolby Vision ar y dangosydd hwn"
+
+msgctxt "#66609"
+msgid "Your display says that it has Dolby Vision, in a form that LibreELEC Hades does not know yet. This sends it the standard form, which it may well show. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only, and Dolby Vision videos then go out as Dolby Vision, up to 4K at 30 Hz. It has not been tried on a real display yet."
+msgstr "Mae eich dangosydd yn dweud bod ganddo Dolby Vision, mewn ffurf nad yw LibreELEC Hades yn ei hadnabod eto. Mae hyn yn anfon y ffurf safonol ato, y mae'n ddigon posibl y bydd yn ei dangos. Pan drowch hwn ymlaen, mae patrwm prawf yn chwarae am ychydig eiliadau a gofynnir i chi a ydych yn ei weld yn iawn. Os yw'r sgrin yn aros yn dywyll, peidiwch â gwneud dim: mae popeth yn mynd yn ôl ohono'i hun ac mae hwn yn aros wedi'i ddiffodd. Cedwir eich Iawn ar gyfer y dangosydd hwn yn unig, ac yna mae fideos Dolby Vision yn mynd allan fel Dolby Vision, hyd at 4K ar 30 Hz. Nid yw wedi'i brofi ar ddangosydd go iawn eto."
+
+msgctxt "#66610"
+msgid "A Dolby Vision test pattern will play on this display for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Bydd patrwm prawf Dolby Vision yn chwarae ar y dangosydd hwn am ychydig eiliadau.[CR][CR]Os gwelwch ef gyda'i liwiau'n gywir, dewiswch Iawn pan ofynnir. Os yw'r sgrin yn aros yn dywyll neu fod y lliwiau'n edrych yn anghywir, peidiwch â gwneud dim: mae popeth yn mynd yn ôl ohono'i hun."
+
+msgctxt "#66611"
+msgid "Setting up Dolby Vision. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Yn gosod Dolby Vision. Gall y sgrin dywyllu am eiliad: mae'r llun yn dod yn ôl ohono'i hun."
+
+msgctxt "#66612"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes keeps Dolby Vision on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "A welwch y patrwm prawf, gyda'i liwiau'n gywir? Os yw eich teledu'n dangos y math o signal, dylai ddweud Dolby Vision.[CR]Mae Iawn yn cadw Dolby Vision ymlaen ar gyfer y dangosydd hwn. Heb ateb, mae popeth yn mynd yn ôl ymhen 15 eiliad."
+
+msgctxt "#66613"
+msgid "Dolby Vision is on for this display"
+msgstr "Mae Dolby Vision ymlaen ar gyfer y dangosydd hwn"
+
+msgctxt "#66614"
+msgid "Dolby Vision did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Nid aeth Dolby Vision allan y tro hwn (mae gwybodaeth y chwaraewr yn dweud: {0}). Mae popeth fel yr oedd o'r blaen, ac mae'r log yn dweud mwy."
+
+msgctxt "#66615"
+msgid "There is nothing to try now: this display already gets the Dolby Vision that it says it takes, or native Dolby Vision output is off. Your videos go on as they are."
+msgstr "Does dim byd i roi cynnig arno nawr: mae'r dangosydd hwn eisoes yn cael y Dolby Vision y mae'n dweud ei fod yn ei dderbyn, neu mae allbwn Dolby Vision brodorol wedi'i ddiffodd. Mae eich fideos yn parhau fel y maent."
+
+msgctxt "#66616"
+msgid "It works. Do you want to save a short report, so that a later version of LibreELEC Hades can know displays like yours by itself?[CR][CR]It says the maker and the model of the display, what the display declares of Dolby Vision, your graphics driver and that you saw the pattern. It has no serial number and nothing about you. Nothing is sent: it is a file that you see next, and you decide whether to share it."
+msgstr "Mae'n gweithio. Hoffech chi gadw adroddiad byr, fel y gall fersiwn ddiweddarach o LibreELEC Hades adnabod dangosyddion fel eich un chi ohono'i hun?[CR][CR]Mae'n dweud gwneuthurwr a model y dangosydd, yr hyn y mae'r dangosydd yn ei ddatgan am Dolby Vision, gyrrwr eich graffeg a'ch bod wedi gweld y patrwm. Nid oes rhif cyfresol ynddo na dim amdanoch chi. Ni anfonir dim: ffeil ydyw y byddwch yn ei gweld nesaf, a chi sy'n penderfynu a ydych am ei rhannu."
+
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Mae'n dal i gael ei ddefnyddio ac ni chafodd ei dynnu"
+
+msgctxt "#66631"
+msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
+msgstr "Mae lle i {0:d} ffolder ar Cartref ac yn chwiliad Hades. Tynnwch un i ychwanegu un arall."
+
+msgctxt "#66634"
+msgid "HDR10, not HDR10+"
+msgstr "HDR10, nid HDR10+"
+
+msgctxt "#66635"
+msgid "This display has no HDR10+, so it gets the HDR10 picture that the film also carries."
+msgstr "Nid oes HDR10+ gan y dangosydd hwn, felly mae'n cael y llun HDR10 y mae'r ffilm hefyd yn ei gludo."
+
+msgctxt "#66636"
+msgid "This output of the PC does not send HDR10+, so the display gets the HDR10 picture that the film also carries."
+msgstr "Nid yw'r allbwn hwn o'r PC yn anfon HDR10+, felly mae'r dangosydd yn cael y llun HDR10 y mae'r ffilm hefyd yn ei gludo."
+
+msgctxt "#66637"
+msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
+msgstr "Mae HDR10+ wedi'i ddiffodd ar allbynnau DisplayPort, gan gynnwys yr un y tu ôl i borth HDMI llawer o PCau bach: mae'r dangosydd yn cael HDR10."
+
+msgctxt "#66638"
+msgid "NVIDIA graphics do not send HDR10+ with a 3D picture, so the display gets the HDR10 picture that the film also carries."
+msgstr "Nid yw graffeg NVIDIA yn anfon HDR10+ gyda llun 3D, felly mae'r dangosydd yn cael y llun HDR10 y mae'r ffilm hefyd yn ei gludo."
+
+msgctxt "#66639"
+msgid "This film has a later version of HDR10+ than this display, which gets the HDR10 picture that the film also carries."
+msgstr "Mae gan y ffilm hon fersiwn ddiweddarach o HDR10+ na'r dangosydd hwn, sy'n cael y llun HDR10 y mae'r ffilm hefyd yn ei gludo."
+
+msgctxt "#66640"
+msgid "This display takes Dolby Vision, which can carry the brightness data of each scene: \"Play HDR10+ videos as Dolby Vision\"."
+msgstr "Mae'r dangosydd hwn yn derbyn Dolby Vision, sy'n gallu cludo data disgleirdeb pob golygfa: \"Chwarae fideos HDR10+ fel Dolby Vision\"."
+
+msgctxt "#66641"
+msgid "You can try it: \"HDR10+ over DisplayPort\" in Settings > System > Display (Expert level)."
+msgstr "Gallwch roi cynnig arni: \"HDR10+ dros DisplayPort\" yn Gosodiadau > System > Dangosydd (lefel Arbenigwr)."
+
+msgctxt "#66650"
+msgid "Equalizer for {0}"
+msgstr "Cyfartalwr ar gyfer {0}"
+
+msgctxt "#66651"
+msgid "General equalizer"
+msgstr "Cyfartalwr cyffredinol"
+
+msgctxt "#66652"
+msgid "Use a separate equalizer for {0}"
+msgstr "Defnyddio cyfartalwr ar wahân ar gyfer {0}"
+
+msgctxt "#66653"
+msgid "Go back to the general equalizer"
+msgstr "Mynd yn ôl i'r cyfartalwr cyffredinol"
+
+msgctxt "#66654"
+msgid "{0} will use the general equalizer again. Its separate one will be deleted."
+msgstr "Bydd {0} yn defnyddio'r cyfartalwr cyffredinol eto. Caiff ei un ar wahân ei ddileu."
+
+msgctxt "#66655"
+msgid "Use these filters"
+msgstr "Defnyddio'r hidlyddion hyn"
+
+msgctxt "#66656"
+msgid "Import filters for {0}"
+msgstr "Mewnforio hidlyddion ar gyfer {0}"
+
+msgctxt "#66657"
+msgid "Filters: {0}   Preamp: {1} dB"
+msgstr "Hidlyddion: {0}   Preamp: {1} dB"
+
+msgctxt "#66658"
+msgid "The subwoofer channel plays 10 dB louder (the usual way)"
+msgstr "Mae sianel yr is-woofer yn chwarae 10 dB yn uwch (y ffordd arferol)"
+
+msgctxt "#66659"
+msgid "This output has no subwoofer, so every speaker keeps its bass."
+msgstr "Nid oes is-woofer gan yr allbwn hwn, felly mae pob seinydd yn cadw ei fas."
+
+msgctxt "#66660"
+msgid "Show picture-in-picture commentary"
+msgstr "Dangos sylwebaeth llun-mewn-llun"
+
+msgctxt "#66661"
+msgid "Some Blu-ray discs have a commentary with video: a small window over the film, with its own sound. You turn it on in the menu of the disc, or with the commentary button of the video controls. When off, the film plays without it. The change applies to the next disc that you play."
+msgstr "Mae gan rai disgiau Blu-ray sylwebaeth â fideo: ffenestr fach dros y ffilm, gyda'i sain ei hun. Rydych yn ei throi ymlaen yn newislen y ddisg, neu â botwm sylwebaeth y rheolyddion fideo. Pan fydd wedi'i ddiffodd, mae'r ffilm yn chwarae hebddi. Mae'r newid yn berthnasol i'r ddisg nesaf a chwaraewch."
+
+msgctxt "#66662"
+msgid "Decode the film's sound to hear the commentary"
+msgstr "Dadgodio sain y ffilm i glywed y sylwebaeth"
+
+msgctxt "#66663"
+msgid "For receivers and sound bars that get the film's sound untouched (passthrough). When on, that sound is decoded here while a commentary is on, so that you hear both, and it goes untouched again when the commentary ends. When off, it always goes untouched, and only the window of the commentary is shown."
+msgstr "Ar gyfer derbynyddion a bariau sain sy'n cael sain y ffilm heb ei chyffwrdd (pasio drwodd). Pan fydd ymlaen, caiff y sain honno ei dadgodio yma tra bo sylwebaeth ymlaen, fel eich bod yn clywed y ddau, ac mae'n mynd heb ei chyffwrdd eto pan ddaw'r sylwebaeth i ben. Pan fydd wedi'i ddiffodd, mae bob amser yn mynd heb ei chyffwrdd, a dim ond ffenestr y sylwebaeth a ddangosir."
+
+msgctxt "#66664"
+msgid "Commentary"
+msgstr "Sylwebaeth"
+
+msgctxt "#66665"
+msgid "To hear it: Settings > Player > Discs"
+msgstr "I'w chlywed: Gosodiadau > Chwaraewr > Disgiau"
+
+msgctxt "#66666"
+msgid "Commentary: no sound"
+msgstr "Sylwebaeth: dim sain"
+
+msgctxt "#66667"
+msgid "Picture-in-picture commentary"
+msgstr "Sylwebaeth llun-mewn-llun"
+
+msgctxt "#66668"
+msgid "{0:d} of {1:d}"
+msgstr "{0:d} o {1:d}"
+
+msgctxt "#66669"
+msgid "Window and sound"
+msgstr "Ffenestr a sain"
+
+msgctxt "#66670"
+msgid "Window"
+msgstr "Ffenestr"
+
+msgctxt "#66671"
+msgid "Sound"
+msgstr "Sain"
+
+msgctxt "#66672"
+msgid "Window, no sound (passthrough)"
+msgstr "Ffenestr, dim sain (pasio drwodd)"
+
+msgctxt "#66673"
+msgid "Sound only (to keep the film smooth)"
+msgstr "Sain yn unig (i gadw'r ffilm yn llyfn)"
+
+msgctxt "#66674"
+msgid "There is none at this point of the disc"
+msgstr "Does dim un ar y pwynt hwn o'r ddisg"
+
+msgctxt "#66675"
+msgid "Not allowed at this point of the disc"
+msgstr "Ni chaniateir ar y pwynt hwn o'r ddisg"
+
+msgctxt "#66676"
+msgid "Turn it on: Settings > Player > Discs"
+msgstr "Trowch ef ymlaen: Gosodiadau > Chwaraewr > Disgiau"
+
+msgctxt "#66677"
+msgid "It could not be read from the disc"
+msgstr "Methwyd ei darllen o'r ddisg"
+
+msgctxt "#66700"
+msgid "Equalizer, room and speakers"
+msgstr "Cyfartalwr, ystafell a seinyddion"
+
+msgctxt "#66701"
+msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
+msgstr "Tiwniwch y sain i'ch seinyddion a'ch ystafell: hidlyddion, cywiro'r ystafell, a maint, lefel a phellter pob seinydd. Mae'n gweithio ar y sain y mae'r PC hwn yn ei dadgodio. Mae sain pasio drwodd yn cyrraedd eich derbynnydd heb ei newid."
+
+msgctxt "#66702"
+msgid "Filters for each speaker, from a text file"
+msgstr "Hidlyddion ar gyfer pob seinydd, o ffeil destun"
+
+msgctxt "#66703"
+msgid "Speakers"
+msgstr "Seinyddion"
+
+msgctxt "#66704"
+msgid "Size, level and distance of each one, for when no receiver takes care of it"
+msgstr "Maint, lefel a phellter pob un, ar gyfer pan nad oes derbynnydd yn gofalu amdano"
+
+msgctxt "#66705"
+msgid "When does this work?"
+msgstr "Pryd mae hyn yn gweithio?"
+
+msgctxt "#66706"
+msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
+msgstr "Mae'n gweithio ar y sain y mae'r PC hwn yn ei dadgodio: cerddoriaeth, teledu, a ffilmiau hefyd pan fydd pasio drwodd wedi'i ddiffodd. Mae sain Dolby a DTS mewn pasio drwodd yn mynd i'ch derbynnydd fel y mae. I ddefnyddio hyn gyda phob ffilm, diffoddwch \"{0}\" yn y gosodiadau hyn. Yna mae Dolby Atmos a DTS:X yn chwarae fel sain amgylchynol, heb eu heffeithiau uchder."
+
+msgctxt "#66707"
+msgid "What plays now is in passthrough, so none of this changes it."
+msgstr "Mae'r hyn sy'n chwarae nawr mewn pasio drwodd, felly nid yw dim o hyn yn ei newid."
+
+msgctxt "#66708"
+msgid "Use these speaker settings"
+msgstr "Defnyddio'r gosodiadau seinydd hyn"
+
+msgctxt "#66709"
+msgid "The saved speaker settings cannot be read. Set them again."
+msgstr "Ni ellir darllen y gosodiadau seinydd a gadwyd. Gosodwch hwy eto."
+
+msgctxt "#66710"
+msgid "Large: it plays all of its bass"
+msgstr "Mawr: mae'n chwarae ei holl fas"
+
+msgctxt "#66711"
+msgid "Small: the subwoofer plays below {0} Hz"
+msgstr "Bach: mae'r is-woofer yn chwarae o dan {0} Hz"
+
+msgctxt "#66712"
+msgid "Front speakers"
+msgstr "Seinyddion blaen"
+
+msgctxt "#66713"
+msgid "Centre speaker"
+msgstr "Seinydd canol"
+
+msgctxt "#66714"
+msgid "Side speakers"
+msgstr "Seinyddion ochr"
+
+msgctxt "#66715"
+msgid "Rear speakers"
+msgstr "Seinyddion cefn"
+
+msgctxt "#66716"
+msgid "Level"
+msgstr "Lefel"
+
+msgctxt "#66717"
+msgid "Distance to your seat"
+msgstr "Pellter i'ch sedd"
+
+msgctxt "#66718"
+msgid "Test sound"
+msgstr "Sain prawf"
+
+msgctxt "#66719"
+msgid "Test every speaker, one after another"
+msgstr "Profi pob seinydd, un ar ôl y llall"
+
+msgctxt "#66720"
+msgid "Stop what is playing to hear the test sound."
+msgstr "Stopiwch beth sy'n chwarae i glywed y sain prawf."
+
+msgctxt "#66721"
+msgid "Set all speakers back to normal"
+msgstr "Gosod pob seinydd yn ôl i'r arferol"
+
+msgctxt "#66722"
+msgid "Front left"
+msgstr "Blaen chwith"
+
+msgctxt "#66723"
+msgid "Front right"
+msgstr "Blaen dde"
+
+msgctxt "#66724"
+msgid "Centre"
+msgstr "Canol"
+
+msgctxt "#66725"
+msgid "Subwoofer"
+msgstr "Is-woofer"
+
+msgctxt "#66726"
+msgid "Side left"
+msgstr "Ochr chwith"
+
+msgctxt "#66727"
+msgid "Side right"
+msgstr "Ochr dde"
+
+msgctxt "#66728"
+msgid "Rear left"
+msgstr "Cefn chwith"
+
+msgctxt "#66729"
+msgid "Rear right"
+msgstr "Cefn dde"
+
+msgctxt "#66730"
+msgid "The picture is SDR but goes out inside HDR: what is set for the SDR of your display is not used"
+msgstr "Mae'r llun yn SDR ond yn mynd allan y tu mewn i HDR: ni ddefnyddir yr hyn a osodwyd ar gyfer SDR eich dangosydd"
+
+msgctxt "#66731"
+msgid "Your display, by hand"
+msgstr "Eich dangosydd, â llaw"
+
+msgctxt "#66732"
+msgid "Fine adjustment for SDR"
+msgstr "Addasiad manwl ar gyfer SDR"
+
+msgctxt "#66733"
+msgid "Black, white, gamma, red, green, blue, temperature and tint, in finer steps than those of a TV, for the SDR that goes out: SDR films, and HDR ones on a display without HDR. It is kept for each display and is the same for every film. With all of it at 0 the picture is as Hades makes it."
+msgstr "Du, gwyn, gamma, coch, gwyrdd, glas, tymheredd ac arlliw, mewn camau mân nag sydd gan deledu, ar gyfer yr SDR sy'n mynd allan: ffilmiau SDR, a rhai HDR ar ddangosydd heb HDR. Fe'i cedwir ar gyfer pob dangosydd ac mae'r un fath ar gyfer pob ffilm. Gyda'r cyfan ar 0 mae'r llun fel y mae Hades yn ei wneud."
+
+msgctxt "#66734"
+msgid "Fine adjustment for HDR"
+msgstr "Addasiad manwl ar gyfer HDR"
+
+msgctxt "#66735"
+msgid "The same for the HDR that Hades maps to your display: a display has another mode for it, and what is right for one is not for the other. It is kept for each display. It does not act on Dolby Vision that goes out natively, nor on HDR that the TV adapts by itself: there the TV makes the picture."
+msgstr "Yr un fath ar gyfer yr HDR y mae Hades yn ei fapio i'ch dangosydd: mae gan ddangosydd fodd arall ar ei gyfer, ac nid yw'r hyn sy'n iawn ar gyfer un yn iawn ar gyfer y llall. Fe'i cedwir ar gyfer pob dangosydd. Nid yw'n gweithredu ar Dolby Vision sy'n mynd allan yn frodorol, nac ar HDR y mae'r teledu yn ei addasu ohono'i hun: yno y teledu sy'n gwneud y llun."
+
+msgctxt "#66736"
+msgid "Table of greys for SDR"
+msgstr "Tabl llwydion ar gyfer SDR"
+
+msgctxt "#66737"
+msgid "A file with a curve for red, another for green and another for blue, as a calibration program makes it with a meter: .cal, a one-dimensional .cube or a .clf. It goes after the 3D LUT, and both can be used at once. It is kept for each display."
+msgstr "Ffeil â chromlin ar gyfer coch, un arall ar gyfer gwyrdd ac un arall ar gyfer glas, fel y'i gwneir gan raglen galibro gyda mesurydd: .cal, .cube un dimensiwn neu .clf. Mae'n mynd ar ôl y 3D LUT, a gellir defnyddio'r ddau ar unwaith. Fe'i cedwir ar gyfer pob dangosydd."
+
+msgctxt "#66738"
+msgid "Table of greys for HDR"
+msgstr "Tabl llwydion ar gyfer HDR"
+
+msgctxt "#66739"
+msgid "The colours of your display, measured"
+msgstr "Lliwiau eich dangosydd, wedi'u mesur"
+
+msgctxt "#66740"
+msgid "For a display that was measured: the x and the y of its red, green, blue and white. Where Hades maps a film, no colour then goes past what your display can show. Left empty, Hades uses the colours that its settings or the display itself give. It is kept for each display."
+msgstr "Ar gyfer dangosydd a fesurwyd: x ac y ei goch, gwyrdd, glas a gwyn. Lle mae Hades yn mapio ffilm, nid oes lliw wedyn yn mynd y tu hwnt i'r hyn y gall eich dangosydd ei ddangos. Os gadewir yn wag, mae Hades yn defnyddio'r lliwiau y mae ei osodiadau neu'r dangosydd ei hun yn eu rhoi. Fe'i cedwir ar gyfer pob dangosydd."
+
+msgctxt "#66741"
+msgid "The film, to your taste"
+msgstr "Y ffilm, at eich dant"
+
+msgctxt "#66742"
+msgid "Where the highlights start to be compressed"
+msgstr "Lle mae'r uchafbwyntiau'n dechrau cael eu cywasgu"
+
+msgctxt "#66743"
+msgid "A film brighter than your display has to be compressed. Lower: earlier, with more detail left in the highlights and a dimmer picture. Higher: later, with the picture as bright as it was mastered up to further up, and less detail in the highlights. A scene that fits in your display is not touched."
+msgstr "Rhaid cywasgu ffilm sy'n fwy disglair na'ch dangosydd. Is: yn gynharach, gyda mwy o fanylder yn weddill yn yr uchafbwyntiau a llun pylach. Uwch: yn hwyrach, gyda'r llun mor llachar ag y'i meistrolwyd hyd yn uwch i fyny, a llai o fanylder yn yr uchafbwyntiau. Ni chyffyrddir â golygfa sy'n ffitio yn eich dangosydd."
+
+msgctxt "#66744"
+msgid "Highlights"
+msgstr "Uchafbwyntiau"
+
+msgctxt "#66745"
+msgid "The light just under the maximum. Lower: the highlights are further apart from each other, with more detail. Higher: they are brighter. The maximum does not move."
+msgstr "Y golau ychydig islaw'r uchafswm. Is: mae'r uchafbwyntiau'n bellach oddi wrth ei gilydd, gyda mwy o fanylder. Uwch: maent yn fwy disglair. Nid yw'r uchafswm yn symud."
+
+msgctxt "#66746"
+msgid "Midtones"
+msgstr "Tonau canol"
+
+msgctxt "#66747"
+msgid "The light of faces and rooms, darker or brighter. Black and the maximum do not move."
+msgstr "Golau wynebau ac ystafelloedd, yn dywyllach neu'n fwy disglair. Nid yw du a'r uchafswm yn symud."
+
+msgctxt "#66748"
+msgid "Shadows"
+msgstr "Cysgodion"
+
+msgctxt "#66749"
+msgid "What is almost black, more hidden or easier to see. Black itself stays black."
+msgstr "Yr hyn sydd bron yn ddu, yn fwy cudd neu'n haws ei weld. Mae du ei hun yn aros yn ddu."
+
+msgctxt "#66750"
+msgid "Colour of the highlights"
+msgstr "Lliw'r uchafbwyntiau"
+
+msgctxt "#66751"
+msgid "Lower: the brightest lights go to white, as film does. Higher: they keep more of their own colour. It acts only in the scenes that do not fit in your display."
+msgstr "Is: mae'r goleuadau mwyaf disglair yn mynd yn wyn, fel y mae ffilm yn ei wneud. Uwch: maent yn cadw mwy o'u lliw eu hunain. Dim ond yn y golygfeydd nad ydynt yn ffitio yn eich dangosydd y mae'n gweithredu."
+
+msgctxt "#66752"
+msgid "Time to follow a brighter scene"
+msgstr "Amser i ddilyn golygfa fwy disglair"
+
+msgctxt "#66753"
+msgid "Within a scene of HDR10 that is measured, how long the picture takes to settle when something brighter appears. At once is the most faithful; a cut to another scene is always followed at once."
+msgstr "O fewn golygfa HDR10 a fesurir, faint mae'r llun yn ei gymryd i sefydlogi pan fydd rhywbeth mwy disglair yn ymddangos. Ar unwaith yw'r mwyaf ffyddlon; dilynir toriad i olygfa arall ar unwaith bob amser."
+
+msgctxt "#66754"
+msgid "Time to follow a dimmer scene"
+msgstr "Amser i ddilyn golygfa bylach"
+
+msgctxt "#66755"
+msgid "How long it takes to open up again when that light goes away within the same scene. As Hades does it, it waits for the next scene, so that nothing is seen to move."
+msgstr "Faint mae'n ei gymryd i agor eto pan fydd y golau hwnnw'n mynd o fewn yr un olygfa. Fel y mae Hades yn ei wneud, mae'n aros am yr olygfa nesaf, fel na welir dim yn symud."
+
+msgctxt "#66756"
+msgid "Maximum light of the film"
+msgstr "Golau mwyaf y ffilm"
+
+msgctxt "#66757"
+msgid "For an HDR10 film whose data say less or more than it has. By default, what the film says, or what is measured in each scene. If less is typed than the film has, what passes it is lost."
+msgstr "Ar gyfer ffilm HDR10 y mae ei data yn dweud llai neu fwy nag sydd ynddi. Yn ddiofyn, yr hyn y mae'r ffilm yn ei ddweud, neu'r hyn a fesurir ym mhob golygfa. Os teipir llai nag sydd yn y ffilm, collir yr hyn sy'n mynd heibio iddo."
+
+msgctxt "#66758"
+msgid "Your curve"
+msgstr "Eich cromlin"
+
+msgctxt "#66759"
+msgid "One of the curves drawn on the Hades page of your phone or computer. Some correct the automatic curve of each scene and others replace it. Black, the maximum of your display and the order of the lights are always kept."
+msgstr "Un o'r cromliniau a luniwyd ar dudalen Hades eich ffôn neu gyfrifiadur. Mae rhai'n cywiro cromlin awtomatig pob golygfa ac eraill yn ei disodli. Cedwir du, uchafswm eich dangosydd a threfn y goleuadau bob amser."
+
+msgctxt "#66760"
+msgid "The automatic one"
+msgstr "Yr un awtomatig"
+
+msgctxt "#66761"
+msgid "What the film says"
+msgstr "Gair y ffilm"
+
+msgctxt "#66762"
+msgid "At once"
+msgstr "Ar unwaith"
+
+msgctxt "#66763"
+msgid "Not until the next scene"
+msgstr "Ddim tan yr olygfa nesaf"
+
+msgctxt "#66764"
+msgid "{0:.1f} s"
+msgstr "{0:.1f} eil"
+
+msgctxt "#66765"
+msgid "{0:+d} %"
+msgstr "{0:+d} %"
+
+msgctxt "#66766"
+msgid "{0:+d}°"
+msgstr "{0:+d}°"
+
+msgctxt "#66767"
+msgid "Saturation"
+msgstr "Dirlawnder"
+
+msgctxt "#66768"
+msgid "How strong the colours of the film are, greys and whites aside: those never change. At the lowest the film is in black and white. No colour goes past what your display can show."
+msgstr "Pa mor gryf yw lliwiau'r ffilm, heblaw llwydion a gwynion: nid yw'r rheini byth yn newid. Ar ei isaf mae'r ffilm mewn du a gwyn. Nid oes lliw'n mynd y tu hwnt i'r hyn y gall eich dangosydd ei ddangos."
+
+msgctxt "#66769"
+msgid "Hue"
+msgstr "Arlliw lliw"
+
+msgctxt "#66770"
+msgid "It turns all the colours at once: reds towards orange and greens towards blue, or the other way round. Greys and whites do not change."
+msgstr "Mae'n troi'r holl liwiau ar unwaith: cochion tuag at oren a gwyrddion tuag at las, neu'r ffordd arall. Nid yw llwydion a gwynion yn newid."
+
+msgctxt "#66771"
+msgid "Saturation of the reds"
+msgstr "Dirlawnder y cochion"
+
+msgctxt "#66772"
+msgid "Saturation of the yellows"
+msgstr "Dirlawnder y melynion"
+
+msgctxt "#66773"
+msgid "Saturation of the greens"
+msgstr "Dirlawnder y gwyrddion"
+
+msgctxt "#66774"
+msgid "Saturation of the cyans"
+msgstr "Dirlawnder y gwyrddlasau"
+
+msgctxt "#66775"
+msgid "Saturation of the blues"
+msgstr "Dirlawnder y gleision"
+
+msgctxt "#66776"
+msgid "Saturation of the magentas"
+msgstr "Dirlawnder y majentas"
+
+msgctxt "#66777"
+msgid "Only of that colour, with the ones beside it joined smoothly. Greys and whites do not change."
+msgstr "Dim ond y lliw hwnnw, gyda'r rhai wrth ei ymyl wedi'u huno'n llyfn. Nid yw llwydion a gwynion yn newid."
+
+msgctxt "#66778"
+msgid "Hue of the reds"
+msgstr "Arlliw y cochion"
+
+msgctxt "#66779"
+msgid "Hue of the yellows"
+msgstr "Arlliw y melynion"
+
+msgctxt "#66780"
+msgid "Hue of the greens"
+msgstr "Arlliw y gwyrddion"
+
+msgctxt "#66781"
+msgid "Hue of the cyans"
+msgstr "Arlliw y gwyrddlasau"
+
+msgctxt "#66782"
+msgid "Hue of the blues"
+msgstr "Arlliw y gleision"
+
+msgctxt "#66783"
+msgid "Hue of the magentas"
+msgstr "Arlliw y majentas"
+
+msgctxt "#66784"
+msgid "It takes that colour towards the ones beside it, and leaves the rest as they are."
+msgstr "Mae'n mynd â'r lliw hwnnw tuag at y rhai wrth ei ymyl, ac yn gadael y gweddill fel y maent."
+
+msgctxt "#66785"
+msgid "Black"
+msgstr "Du"
+
+msgctxt "#66786"
+msgid "White"
+msgstr "Gwyn"
+
+msgctxt "#66787"
+msgid "Gamma"
+msgstr "Gamma"
+
+msgctxt "#66788"
+msgid "Red, in the light"
+msgstr "Coch, yn y golau"
+
+msgctxt "#66789"
+msgid "Green, in the light"
+msgstr "Gwyrdd, yn y golau"
+
+msgctxt "#66790"
+msgid "Blue, in the light"
+msgstr "Glas, yn y golau"
+
+msgctxt "#66791"
+msgid "Red, in the dark"
+msgstr "Coch, yn y tywyll"
+
+msgctxt "#66792"
+msgid "Green, in the dark"
+msgstr "Gwyrdd, yn y tywyll"
+
+msgctxt "#66793"
+msgid "Blue, in the dark"
+msgstr "Glas, yn y tywyll"
+
+msgctxt "#66794"
+msgid "Temperature of the white"
+msgstr "Tymheredd y gwyn"
+
+msgctxt "#66795"
+msgid "Tint of the white"
+msgstr "Arlliw'r gwyn"
+
+msgctxt "#66796"
+msgid "It lifts or lowers what is almost black, for a display that hides the shadows or shows its black grey."
+msgstr "Mae'n codi neu'n gostwng yr hyn sydd bron yn ddu, ar gyfer dangosydd sy'n cuddio'r cysgodion neu'n dangos ei ddu yn llwyd."
+
+msgctxt "#66797"
+msgid "How much of the maximum light is taken away. There is no more than the maximum of your display to give."
+msgstr "Faint o'r golau mwyaf a dynnir i ffwrdd. Nid oes mwy nag uchafswm eich dangosydd i'w roi."
+
+msgctxt "#66798"
+msgid "Higher: darker midtones, as on a display with a higher gamma. Black and white do not move."
+msgstr "Uwch: tonau canol tywyllach, fel ar ddangosydd â gamma uwch. Nid yw du a gwyn yn symud."
+
+msgctxt "#66799"
+msgid "How much of this colour there is in the bright part of the picture. More of one is less of the other two: nothing goes past the maximum."
+msgstr "Faint o'r lliw hwn sydd yn rhan ddisglair y llun. Mae mwy o un yn llai o'r ddau arall: nid oes dim yn mynd y tu hwnt i'r uchafswm."
+
+msgctxt "#66800"
+msgid "How much of this colour there is next to black. It fades towards white, where it does nothing."
+msgstr "Faint o'r lliw hwn sydd wrth ymyl du. Mae'n pylu tuag at wyn, lle nad yw'n gwneud dim."
+
+msgctxt "#66801"
+msgid "Lower: a warmer white. Higher: a bluer one. The white of films is 6500 K."
+msgstr "Is: gwyn cynhesach. Uwch: un glasach. Gwyn ffilmiau yw 6500 K."
+
+msgctxt "#66802"
+msgid "The white, greener or more magenta."
+msgstr "Y gwyn, yn wyrddach neu'n fwy majenta."
+
+msgctxt "#66803"
+msgid "Back to normal"
+msgstr "Yn ôl i'r arferol"
+
+msgctxt "#66804"
+msgid "Everything in this window goes back to its centre."
+msgstr "Mae popeth yn y ffenestr hon yn mynd yn ôl i'w ganol."
+
+msgctxt "#66805"
+msgid "Compare: the left half without it"
+msgstr "Cymharu: yr hanner chwith hebddo"
+
+msgctxt "#66806"
+msgid "For 15 seconds, the left half of the film goes without the adjustments of your display. This window steps aside meanwhile: OK brings it back."
+msgstr "Am 15 eiliad, mae hanner chwith y ffilm yn mynd heb addasiadau eich dangosydd. Mae'r ffenestr hon yn camu o'r neilltu yn y cyfamser: mae OK yn dod â hi'n ôl."
+
+msgctxt "#66807"
+msgid "Red, x"
+msgstr "Coch, x"
+
+msgctxt "#66808"
+msgid "Red, y"
+msgstr "Coch, y"
+
+msgctxt "#66809"
+msgid "Green, x"
+msgstr "Gwyrdd, x"
+
+msgctxt "#66810"
+msgid "Green, y"
+msgstr "Gwyrdd, y"
+
+msgctxt "#66811"
+msgid "Blue, x"
+msgstr "Glas, x"
+
+msgctxt "#66812"
+msgid "Blue, y"
+msgstr "Glas, y"
+
+msgctxt "#66813"
+msgid "White, x"
+msgstr "Gwyn, x"
+
+msgctxt "#66814"
+msgid "White, y"
+msgstr "Gwyn, y"
+
+msgctxt "#66815"
+msgid "As a meter gives it. The white of films is 0.3127 and 0.3290."
+msgstr "Fel y mae mesurydd yn ei roi. Gwyn ffilmiau yw 0.3127 a 0.3290."
+
+msgctxt "#66816"
+msgid "They cannot be the colours of a display, and are not used"
+msgstr "Ni allant fod yn lliwiau dangosydd, ac ni ddefnyddir hwy"
+
+msgctxt "#66817"
+msgid "The film, by hand"
+msgstr "Y ffilm, â llaw"
+
+msgctxt "#66818"
+msgid "Your display, by hand"
+msgstr "Eich dangosydd, â llaw"
+
+msgctxt "#66819"
+msgid "The picture profile of this film sets it: it is changed in the profile."
+msgstr "Mae proffil llun y ffilm hon yn ei osod: caiff ei newid yn y proffil."
+
+msgctxt "#66820"
+msgid "Nothing is set"
+msgstr "Ni osodwyd dim"
+
+msgctxt "#66821"
+msgid "In use"
+msgstr "Ar waith"
+
+msgctxt "#66822"
+msgid "The TV makes this picture"
+msgstr "Y teledu sy'n gwneud y llun hwn"
+
+msgctxt "#66823"
+msgid "This video is drawn without shaders (DRM PRIME)"
+msgstr "Lluniadir y fideo hwn heb liwiwyr (DRM PRIME)"
+
+msgctxt "#66824"
+msgid "This picture is not mapped to the display"
+msgstr "Nid yw'r llun hwn yn cael ei fapio i'r dangosydd"
+
+msgctxt "#66825"
+msgid "The scenes of this film are not being measured"
+msgstr "Nid yw golygfeydd y ffilm hon yn cael eu mesur"
+
+msgctxt "#66826"
+msgid "This film says it scene by scene"
+msgstr "Mae'r ffilm hon yn ei ddweud fesul golygfa"
+
+msgctxt "#66827"
+msgid "It cannot be used"
+msgstr "Ni ellir ei ddefnyddio"
+
+msgctxt "#66828"
+msgid "It is being read"
+msgstr "Mae'n cael ei ddarllen"
+
+msgctxt "#66829"
+msgid "It could not be drawn, so the picture goes without it"
+msgstr "Ni ellid ei luniadu, felly mae'r llun yn mynd hebddo"
+
+msgctxt "#66830"
+msgid "No video is playing"
+msgstr "Nid oes fideo'n chwarae"
+
+msgctxt "#66831"
+msgid "The shape of your screen"
+msgstr "Siâp eich sgrin"
+
+msgctxt "#66832"
+msgid "Screen shape"
+msgstr "Siâp y sgrin"
+
+msgctxt "#66833"
+msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is, unless you turn on \"Make native Dolby Vision smaller\" (Expert level)."
+msgstr "Ar gyfer sgrin taflunydd sy'n lletach na 16:9, neu sgrin y mae ei hymylon wedi'u cuddio. Caiff y ffilm ei ffitio'n gyfan ynddi, mor fawr ag y gall fod a heb y bariau du y mae'n eu cludo, ac mae'r dewislenni, yr isdeitlau a'r lluniau'n mynd i mewn hefyd. Fe'i cedwir ar gyfer pob dangosydd. Mae Dolby Vision brodorol yn mynd i mewn hefyd lle na chollir dim o'r ffilm drwy hynny. Mae ffilm na all fynd i mewn ond wedi'i gwneud yn llai yn aros lle mae, oni bai eich bod yn troi \"Gwneud Dolby Vision brodorol yn llai\" ymlaen (lefel Arbenigwr)."
+
+msgctxt "#66834"
+msgid "The whole picture"
+msgstr "Y llun cyfan"
+
+msgctxt "#66836"
+msgid "Its place"
+msgstr "Ei le"
+
+msgctxt "#66837"
+msgid "In the middle"
+msgstr "Yn y canol"
+
+msgctxt "#66838"
+msgid "At the top"
+msgstr "Ar y brig"
+
+msgctxt "#66839"
+msgid "curve by hand"
+msgstr "cromlin â llaw"
+
+msgctxt "#66840"
+msgid "colour by hand"
+msgstr "lliw â llaw"
+
+msgctxt "#66841"
+msgid "scenes slowed by hand"
+msgstr "arafwyd y golygfeydd â llaw"
+
+msgctxt "#66842"
+msgid "film light typed"
+msgstr "golau'r ffilm wedi'i deipio"
+
+msgctxt "#66843"
+msgid "By hand"
+msgstr "Â llaw"
+
+msgctxt "#66844"
+msgid "fine adjustment"
+msgstr "addasiad manwl"
+
+msgctxt "#66845"
+msgid "greys"
+msgstr "llwydion"
+
+msgctxt "#66846"
+msgid "colours"
+msgstr "lliwiau"
+
+msgctxt "#66847"
+msgid "by hand"
+msgstr "â llaw"
+
+msgctxt "#66848"
+msgid "not applied: SDR sent as HDR"
+msgstr "heb ei gymhwyso: anfonwyd SDR fel HDR"
+
+msgctxt "#66849"
+msgid "Off for this video, so that it plays smoothly"
+msgstr "Wedi'i ddiffodd ar gyfer y fideo hwn, fel ei fod yn chwarae'n llyfn"
+
+msgctxt "#66850"
+msgid "At the bottom"
+msgstr "Ar y gwaelod"
+
+msgctxt "#66851"
+msgid "Where your screen is within the picture that the projector sends, when that picture is taller than the screen."
+msgstr "Lle mae eich sgrin o fewn y llun y mae'r taflunydd yn ei anfon, pan fydd y llun hwnnw'n dalach na'r sgrin."
+
+msgctxt "#66852"
+msgid "Hidden at the top"
+msgstr "Wedi'i guddio ar y brig"
+
+msgctxt "#66853"
+msgid "Hidden at the bottom"
+msgstr "Wedi'i guddio ar y gwaelod"
+
+msgctxt "#66854"
+msgid "Hidden at the left"
+msgstr "Wedi'i guddio ar y chwith"
+
+msgctxt "#66855"
+msgid "Hidden at the right"
+msgstr "Wedi'i guddio ar y dde"
+
+msgctxt "#66856"
+msgid "How much of the picture is not seen at this edge of your screen. Nothing is drawn there: the film becomes a little smaller and stays whole."
+msgstr "Faint o'r llun nas gwelir ar ymyl hwn eich sgrin. Ni lluniadir dim yno: mae'r ffilm yn mynd ychydig yn llai ac yn aros yn gyfan."
+
+msgctxt "#66858"
+msgid "Another shape"
+msgstr "Siâp arall"
+
+msgctxt "#66859"
+msgid "The width of your screen divided by its height, such as 2.37. From 1 to 4."
+msgstr "Lled eich sgrin wedi'i rannu â'i huchder, fel 2.37. O 1 i 4."
+
+msgctxt "#66860"
+msgid "Type a number from 1 to 4, such as 2.37"
+msgstr "Teipiwch rif o 1 i 4, fel 2.37"
+
+msgctxt "#66861"
+msgid "Adjust it over the picture"
+msgstr "Ei addasu dros y llun"
+
+msgctxt "#66862"
+msgid "The same values in a small window. With a film behind it, you see it move as you change them."
+msgstr "Yr un gwerthoedd mewn ffenestr fach. Gyda ffilm y tu ôl iddi, gwelwch hi'n symud wrth i chi eu newid."
+
+msgctxt "#66863"
+msgid "Native Dolby Vision: this film only goes in made smaller, so it stays where it is. The menus and subtitles go inside"
+msgstr "Dolby Vision brodorol: ni all y ffilm hon fynd i mewn ond wedi'i gwneud yn llai, felly mae'n aros lle mae. Mae'r dewislenni a'r isdeitlau'n mynd i mewn"
+
+msgctxt "#66864"
+msgid "Not used: native Dolby Vision would have to be made smaller"
+msgstr "Heb ei ddefnyddio: byddai rhaid gwneud Dolby Vision brodorol yn llai"
+
+msgctxt "#66865"
+msgid "No black bars seen yet"
+msgstr "Ni welwyd bariau du eto"
+
+msgctxt "#66866"
+msgid "The film is being watched to learn its black. Nothing changes yet"
+msgstr "Mae'r ffilm yn cael ei gwylio i ddysgu ei du. Nid oes dim yn newid eto"
+
+msgctxt "#66867"
+msgid "This film has a true black: there is nothing to take out"
+msgstr "Mae gan y ffilm hon ddu go iawn: nid oes dim i'w dynnu allan"
+
+msgctxt "#66868"
+msgid "Leave it as it is"
+msgstr "Gadael fel y mae"
+
+msgctxt "#66869"
+msgid "Learn its black and lower it"
+msgstr "Dysgu ei du a'i ostwng"
+
+msgctxt "#66870"
+msgid "A film whose black is grey"
+msgstr "Ffilm y mae ei du yn llwyd"
+
+msgctxt "#66871"
+msgid "For a film made with its black too light, where no scene is ever truly dark. Its black is learned over several minutes and many scenes, never from one scene, so a scene in fog stays as it is. It then changes at a cut, and it goes back at once if a darker picture appears. It works on the HDR10 films whose scenes are measured and on the Dolby Vision films that go out as HDR10 or SDR."
+msgstr "Ar gyfer ffilm a wnaed â'i du yn rhy olau, lle nad yw'r un olygfa byth yn wirioneddol dywyll. Dysgir ei du dros sawl munud a llawer o olygfeydd, byth o un olygfa, felly mae golygfa mewn niwl yn aros fel y mae. Yna mae'n newid wrth doriad, ac yn mynd yn ôl ar unwaith os bydd llun tywyllach yn ymddangos. Mae'n gweithio ar y ffilmiau HDR10 y mesurir eu golygfeydd ac ar y ffilmiau Dolby Vision sy'n mynd allan fel HDR10 neu SDR."
+
+msgctxt "#66872"
+msgid "HDR10 scenes: leave out burnt-in subtitles"
+msgstr "Golygfeydd HDR10: hepgor isdeitlau wedi'u llosgi i mewn"
+
+msgctxt "#66873"
+msgid "When a subtitle that is part of the picture is the brightest thing in a scene, the scene is mapped by the film and not by the letters, so the picture does not change when a line comes and goes. The black bars do not count for the light of the scene either. It changes nothing else."
+msgstr "Pan fydd isdeitl sy'n rhan o'r llun yn beth mwyaf disglair mewn golygfa, caiff yr olygfa ei mapio yn ôl y ffilm ac nid yn ôl y llythrennau, felly nid yw'r llun yn newid pan fydd llinell yn mynd a dod. Nid yw'r bariau du chwaith yn cyfrif tuag at olau'r olygfa. Nid yw'n newid dim arall."
+
+msgctxt "#66874"
+msgid "film black lowered"
+msgstr "gostyngwyd du'r ffilm"
+
+msgctxt "#66875"
+msgid "burnt-in subtitles counted"
+msgstr "cyfrifwyd isdeitlau wedi'u llosgi i mewn"
+
+msgctxt "#66876"
+msgid "Make native Dolby Vision smaller"
+msgstr "Gwneud Dolby Vision brodorol yn llai"
+
+msgctxt "#66877"
+msgid "For a film in native Dolby Vision that does not fit in your screen at its own size, such as one of 16:9 on a screen of 2.35:1. On, it is made smaller to go in whole, still in Dolby Vision. Some of its finest detail is lost, as it is when it goes out in HDR10. Off, it stays where it is, with every detail, and part of it falls outside your screen. A film that fits without losing anything goes in by itself."
+msgstr "Ar gyfer ffilm mewn Dolby Vision brodorol nad yw'n ffitio yn eich sgrin ar ei maint ei hun, fel un 16:9 ar sgrin 2.35:1. Ymlaen, caiff ei gwneud yn llai i fynd i mewn yn gyfan, yn dal mewn Dolby Vision. Collir rhywfaint o'i manylder manaf, fel y gwneir pan fydd yn mynd allan yn HDR10. Wedi'i ddiffodd, mae'n aros lle mae, gyda phob manylyn, ac mae rhan ohoni'n disgyn y tu allan i'ch sgrin. Mae ffilm sy'n ffitio heb golli dim yn mynd i mewn ohoni'i hun."
+
+msgctxt "#66878"
+msgid "Native Dolby Vision, made smaller to go in whole: some of its finest detail is lost"
+msgstr "Dolby Vision brodorol, wedi'i wneud yn llai i fynd i mewn yn gyfan: collir rhywfaint o'i fanylder manaf"
+
+msgctxt "#66879"
+msgid "Native Dolby Vision, back in its place: made smaller, it did not play smoothly"
+msgstr "Dolby Vision brodorol, yn ôl yn ei le: wedi'i wneud yn llai, ni chwaraeai'n llyfn"
+
+msgctxt "#66880"
+msgid "On: native Dolby Vision, moved into your screen at its own size"
+msgstr "Ymlaen: Dolby Vision brodorol, wedi'i symud i mewn i'ch sgrin ar ei faint ei hun"
+
+msgctxt "#66900"
+msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."
+msgstr "Mae pob modd llun y taflunydd yn cadw ei olau, ei gamma a'i liwiau ei hun: gydag un arall, mae'r rheini'n newid hefyd."
+
+msgctxt "#66901"
+msgid "How strong its light is. With more, its fan is louder and its lamp or laser wears out sooner."
+msgstr "Pa mor gryf yw ei olau. Gyda mwy, mae ei wyntyll yn uwch ei sŵn ac mae ei lamp neu ei laser yn treulio'n gynt."
+
+msgctxt "#66902"
+msgid "The same light, in small steps."
+msgstr "Yr un golau, mewn camau bach."
+
+msgctxt "#66903"
+msgid "It lowers its light by itself in dark scenes, for a deeper black, and raises it again in bright ones."
+msgstr "Mae'n gostwng ei olau ohono'i hun mewn golygfeydd tywyll, ar gyfer du dyfnach, ac yn ei godi eto mewn rhai disglair."
+
+msgctxt "#66904"
+msgid "It closes its aperture by itself in dark scenes, for a deeper black."
+msgstr "Mae'n cau ei agorfa ohono'i hun mewn golygfeydd tywyll, ar gyfer du dyfnach."
+
+msgctxt "#66905"
+msgid "The projector's own control for a deeper black."
+msgstr "Rheolydd y taflunydd ei hun ar gyfer du dyfnach."
+
+msgctxt "#66906"
+msgid "The projector's own control of the contrast of dark scenes."
+msgstr "Rheolydd y taflunydd ei hun ar gyferbyniad golygfeydd tywyll."
+
+msgctxt "#66907"
+msgid "How the light goes from black to white. For SDR films in a dark room, 2.4 is the usual one."
+msgstr "Sut mae'r golau'n mynd o ddu i wyn. Ar gyfer ffilmiau SDR mewn ystafell dywyll, 2.4 yw'r un arferol."
+
+msgctxt "#66908"
+msgid "The curve that a gamma of your own begins from."
+msgstr "Y gromlin y mae gamma o'ch eiddo eich hun yn dechrau ohoni."
+
+msgctxt "#66909"
+msgid "The tint of white: a lower number is warmer. Films are made for 6500 K."
+msgstr "Arlliw'r gwyn: mae rhif is yn gynhesach. Gwneir ffilmiau ar gyfer 6500 K."
+
+msgctxt "#66910"
+msgid "The colours that the projector expects in the signal. With one that is not that of the film, they look dull or too strong."
+msgstr "Y lliwiau y mae'r taflunydd yn eu disgwyl yn y signal. Gydag un nad yw'n un y ffilm, maent yn edrych yn bŵl neu'n rhy gryf."
+
+msgctxt "#66911"
+msgid "How bright HDR looks as a whole."
+msgstr "Pa mor ddisglair y mae HDR yn edrych yn gyffredinol."
+
+msgctxt "#66912"
+msgid "Whether it fits HDR to its light once for the whole film, scene by scene or frame by frame."
+msgstr "A yw'n ffitio HDR i'w olau unwaith ar gyfer y ffilm gyfan, golygfa wrth olygfa neu ffrâm wrth ffrâm."
+
+msgctxt "#66913"
+msgid "What kind of video the projector takes the signal for. On Automatic, the signal says it."
+msgstr "Pa fath o fideo y mae'r taflunydd yn cymryd y signal amdano. Ar Awtomatig, y signal sy'n ei ddweud."
+
+msgctxt "#66914"
+msgid "It sets the brightness of HDR by itself, from what the film says of its own light."
+msgstr "Mae'n gosod disgleirdeb HDR ohono'i hun, o'r hyn y mae'r ffilm yn ei ddweud am ei golau ei hun."
+
+msgctxt "#66915"
+msgid "It fits HDR to your screen, whose size and gain are written in the projector's own menu."
+msgstr "Mae'n ffitio HDR i'ch sgrin, y mae ei maint a'i gain wedi'u hysgrifennu yn newislen y taflunydd ei hun."
+
+msgctxt "#66916"
+msgid "How bright HDR looks with the Theater Optimizer."
+msgstr "Pa mor ddisglair y mae HDR yn edrych gyda'r Theater Optimizer."
+
+msgctxt "#66917"
+msgid "It shows more pixels than its panels have, by moving each one very fast."
+msgstr "Mae'n dangos mwy o bicseli nag sydd gan ei baneli, drwy symud pob un yn gyflym iawn."
+
+msgctxt "#66918"
+msgid "How it treats fine detail and edges."
+msgstr "Sut mae'n trin manylder mân ac ymylon."
+
+msgctxt "#66919"
+msgid "It makes up frames between those of the film, for a smoother movement. Off, the film stays as it was shot."
+msgstr "Mae'n creu fframiau rhwng rhai'r ffilm, ar gyfer symudiad llyfnach. Wedi'i ddiffodd, mae'r ffilm yn aros fel y'i saethwyd."
+
+msgctxt "#66920"
+msgid "Less delay between what you press and what you see, for games. A film does not need it."
+msgstr "Llai o oedi rhwng yr hyn a bwyswch a'r hyn a welwch, ar gyfer gemau. Nid oes ei angen ar ffilm."
+
+msgctxt "#66921"
+msgid "The range from black to white that the projector expects. Automatic suits nearly every signal."
+msgstr "Yr ystod o ddu i wyn y mae'r taflunydd yn ei disgwyl. Mae Awtomatig yn gweddu i bron pob signal."
+
+msgctxt "#66922"
+msgid "It hides the edges of the picture."
+msgstr "Mae'n cuddio ymylon y llun."
+
+msgctxt "#66923"
+msgid "It stretches the picture for an anamorphic lens in front of the projector. Without one, leave it off."
+msgstr "Mae'n ymestyn y llun ar gyfer lens anamorffig o flaen y taflunydd. Heb un, gadewch ef wedi'i ddiffodd."
+
+msgctxt "#66924"
+msgid "The lock of the lens that the projector itself has."
+msgstr "Y clo lens sydd gan y taflunydd ei hun."
+
+msgctxt "#66925"
+msgid "It shows the projector's own pattern to focus by, instead of the film."
+msgstr "Mae'n dangos patrwm y taflunydd ei hun i ffocysu wrtho, yn lle'r ffilm."
+
+msgctxt "#66926"
+msgid "The places of the lens that you saved in the projector. It takes some seconds to get to one."
+msgstr "Safleoedd y lens a gadwyd gennych yn y taflunydd. Mae'n cymryd rhai eiliadau i gyrraedd un."
+
+msgctxt "#66927"
+msgid "The signal that reaches the projector, as the projector itself says: a way to know whether something in between changes what Hades sends."
+msgstr "Y signal sy'n cyrraedd y taflunydd, fel y mae'r taflunydd ei hun yn ei ddweud: ffordd o wybod a oes rhywbeth rhyngddynt yn newid yr hyn y mae Hades yn ei anfon."
+
+msgctxt "#66928"
+msgid "How long its lamp or laser has been lit, as the projector counts it."
+msgstr "Am ba hyd y mae ei lamp neu ei laser wedi bod ynghyn, fel y mae'r taflunydd yn ei gyfrif."
+
+msgctxt "#66929"
+msgid "Once off, it cools down for a while before it can be turned on again."
+msgstr "Unwaith wedi'i ddiffodd, mae'n oeri am ychydig cyn y gellir ei droi ymlaen eto."
+
+msgctxt "#66930"
+msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
+msgstr "Yr hyn nad yw llawer o bobl yn ei newid: mae yno o'r dechrau lle mae eich gosodiadau ar lefel Uwch neu Arbenigwr."
+
+msgctxt "#66931"
+msgid "A curve that is not saved yet"
+msgstr "Cromlin nad yw wedi'i chadw eto"
+
+msgctxt "#66932"
+msgid "Curve {}"
+msgstr "Cromlin {}"
+
+msgctxt "#66933"
+msgid "Recent searches"
+msgstr "Chwiliadau diweddar"
+
+msgctxt "#66934"
+msgid "Clear recent searches"
+msgstr "Clirio chwiliadau diweddar"
+
+msgctxt "#66935"
+msgid "Searches in"
+msgstr "Yn chwilio yn"
+
+msgctxt "#66950"
+msgid "Raise the clock of the graphics card when a video falls behind"
+msgstr "Codi cloc y cerdyn graffeg pan fydd fideo'n syrthio ar ei hôl hi"
+
+msgctxt "#66951"
+msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
+msgstr "Ar gyfer graffeg AMD yn unig. Mae rhai ohonynt, yn enwedig y rhai sy'n rhan o'r prosesydd, yn aros ar gloc isel tra bo fideo beichus yn chwarae, a chollir lluniau. Pan fydd Hades yn mesur hynny, mae'n codi'r cloc ar gyfer y fideo hwnnw, yn gwirio ei fod yn helpu, ac yn ei ddadwneud os nad yw. Mae'r cloc yn mynd yn ôl i'r hyn ydoedd pan ddaw'r fideo i ben neu pan gaiff ei seibio. Yr un yw'r lluniau; mae'r PC yn defnyddio mwy o bŵer yn y cyfamser. Nid oes dim yn newid i fideo sy'n chwarae'n dda."
+
+msgctxt "#66952"
+msgid "The graphics card does not draw all the pictures of this 3D video in time. Both views are shown."
+msgstr "Nid yw'r cerdyn graffeg yn lluniadu holl luniau'r fideo 3D hwn mewn pryd. Dangosir y ddwy olwg."
+
+msgctxt "#66953"
+msgid "Copying the pictures of the two views of this 3D video takes longer than there is time for. Both views are shown."
+msgstr "Mae copïo lluniau dwy olwg y fideo 3D hwn yn cymryd mwy o amser nag sydd ar gael. Dangosir y ddwy olwg."
+
+msgctxt "#66954"
+msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
+msgstr "Dangosir y fideo 3D hwn gyda llai o luniau'r eiliad, ar bellteroedd cyfartal: nid yw'r cerdyn graffeg yn eu lluniadu i gyd mewn pryd."
+
+msgctxt "#66955"
+msgid "The video is shown in a 48 Hz mode that the display does not announce. Keep it only if the whole picture is steady and its colours are right, in the video and in this window: some displays show nothing, and others a picture broken into lines or with wrong colours. Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
+msgstr "Dangosir y fideo mewn modd 48 Hz nad yw'r dangosydd yn ei gyhoeddi. Cadwch ef dim ond os yw'r llun cyfan yn sefydlog a'i liwiau'n gywir, yn y fideo ac yn y ffenestr hon: mae rhai dangosyddion yn dangos dim, ac eraill lun wedi'i dorri'n llinellau neu â lliwiau anghywir. Heb ateb, mae Kodi yn mynd yn ôl i'w ddewis ei hun ymhen {0} eiliad. Cedwir yr ateb ar gyfer y dangosydd hwn."
+
+msgctxt "#66956"
+msgid "Kodi is back in its own choice. The next video of 48 fps tries another form of 48 Hz on this display."
+msgstr "Mae Kodi yn ôl yn ei ddewis ei hun. Bydd y fideo 48 fps nesaf yn rhoi cynnig ar ffurf arall ar 48 Hz ar y dangosydd hwn."
+
+msgctxt "#66957"
+msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of a mode of the display's own, for that video only. Two forms are tried, one after the other: the display's 60 Hz mode at four fifths of its speed, which needs the least of the cable and the display, only where the display's own description allows it; and, with the next such video, its 24 Hz mode at twice its speed. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. A 3D video gets it only where the display is switched to 3D with its remote: with Switch the display to 3D (HDMI) at Automatic, keep 2160p or Off, unless the display takes that 3D by itself. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 60 or 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back."
+msgstr "Wedi'i ddiffodd (y rhagosodiad): mae fideo o 47.952 neu 48 fps yn chwarae yn y modd y mae Kodi yn ei ddewis o blith y rhai y mae'r dangosydd yn eu cyhoeddi. Ymlaen: lle nad yw'r dangosydd yn cyhoeddi modd 48 Hz ar y maint hwnnw, mae fideo o'r fath yn cael un wedi'i wneud o fodd y dangosydd ei hun, ar gyfer y fideo hwnnw yn unig. Rhoddir cynnig ar ddwy ffurf, un ar ôl y llall: modd 60 Hz y dangosydd ar bedair rhan o bump o'i gyflymder, sy'n gofyn y lleiaf gan y cebl a'r dangosydd, dim ond lle mae disgrifiad y dangosydd ei hun yn ei ganiatáu; ac, gyda'r fideo nesaf o'r fath, ei fodd 24 Hz ar ddwywaith ei gyflymder. Y tro cyntaf ar ddangosydd, ar faint ac ar gyfer SDR neu HDR, mae Kodi yn gofyn a yw'r llun yn iawn, ac yn mynd yn ôl i'w ddewis ei hun ohono'i hun ar ôl 15 eiliad heb ateb; cedwir yr ateb ar gyfer y dangosydd hwnnw. Mae diffodd y gosodiad yn anghofio pob ateb: o'i droi ymlaen eto, mae'n gofyn eto. Dim ond lle caiff y dangosydd ei newid i 3D â'i reolydd pell y mae fideo 3D yn ei gael: gyda Newid y dangosydd i 3D (HDMI) ar Awtomatig, cadw 2160p neu Wedi'i ddiffodd, oni bai bod y dangosydd yn derbyn y 3D hwnnw ohono'i hun. Nid lle mae dewis Kodi eisoes yn dangos pob llun yr un nifer o weithiau, nac â gwrthwneud amlder ail-lwytho advancedsettings.xml, nac lle mae Fideo ar ei gyfradd ei hun gyda VRR yn chwarae'r fideo; gyda rhestr wen, dim ond lle mae ganddi'r modd 60 neu 24 Hz o'r maint hwnnw. Ni anfonir Dolby Vision brodorol ar 48 Hz (fel mewn unrhyw fodd 48 Hz). Perygl: mewn modd nad yw'n ei gyhoeddi, efallai na fydd y dangosydd yn dangos llun, neu'n dangos un anghywir: arhoswch 15 eiliad, neu bwyswch Yn ôl."
+
+msgctxt "#66958"
+msgid "Swap the eyes (until Kodi is closed)"
+msgstr "Cyfnewid y llygaid (nes caeir Kodi)"
+
+msgctxt "#66959"
+msgid "For glasses that show each eye the picture of the other one. Some active glasses (DLP-Link) do it at random each time they are turned on: depth looks wrong, and what is near seems far, in every film and in the menus too. Everything goes to the other eye: the film, the subtitles and the menus. It lasts until Kodi is closed and is not kept with the film. Also with Ctrl+Shift+E on a keyboard or the blue key of a remote held down, while the video is on the screen, and as the action StereoSwapEyes for any other key."
+msgstr "Ar gyfer sbectol sy'n dangos llun y llygad arall i bob llygad. Mae rhai sbectols gweithredol (DLP-Link) yn gwneud hynny ar hap bob tro y'u troir ymlaen: mae dyfnder yn edrych yn anghywir, a'r hyn sy'n agos yn ymddangos yn bell, ym mhob ffilm ac yn y dewislenni hefyd. Mae popeth yn mynd i'r llygad arall: y ffilm, yr isdeitlau a'r dewislenni. Mae'n parhau nes caeir Kodi ac ni chedwir ef gyda'r ffilm. Hefyd gyda Ctrl+Shift+E ar fysellfwrdd neu drwy ddal botwm glas rheolydd pell i lawr, tra bo'r fideo ar y sgrin, ac fel y gweithred StereoSwapEyes ar gyfer unrhyw allwedd arall."
+
+msgctxt "#66960"
+msgid "For a film whose own two pictures are the wrong way round: depth looks wrong in this film, and right in the menus and in others. Only the film changes, and it is kept with it. Where every film and the menus look wrong, the glasses are the cause: use \"Swap the eyes\"."
+msgstr "Ar gyfer ffilm y mae ei dau lun ei hun y ffordd anghywir: mae dyfnder yn edrych yn anghywir yn y ffilm hon, ac yn iawn yn y dewislenni ac mewn eraill. Dim ond y ffilm sy'n newid, ac fe'i cedwir gyda hi. Lle mae pob ffilm a'r dewislenni'n edrych yn anghywir, y sbectol yw'r achos: defnyddiwch \"Cyfnewid y llygaid\"."
+
+msgctxt "#66961"
+msgid "Eyes swapped, until Kodi is closed"
+msgstr "Cyfnewidiwyd y llygaid, nes caeir Kodi"
+
+msgctxt "#66962"
+msgid "Eyes no longer swapped"
+msgstr "Llygaid heb eu cyfnewid"
+
+msgctxt "#66963"
+msgid "Nothing is shown in 3D now: the eyes stay as they are"
+msgstr "Ni ddangosir dim mewn 3D nawr: mae'r llygaid yn aros fel y maent"
+
+msgctxt "#66964"
+msgid "Depth of the whole 3D picture"
+msgstr "Dyfnder y llun 3D cyfan"
+
+msgctxt "#66965"
+msgid "Moves the whole picture of 3D videos nearer or farther: each step moves the pictures of the two eyes apart by a thousandth of the width, half to each eye. 0 (the default) leaves the film as it was made. Above 0 everything comes towards you; below 0 everything moves back, behind the screen, which helps where things leave the screen too much or the edges of the screen cut them. Subtitles and menus go with it. It changes where everything stands, not how much depth there is between things. Where nothing of the film would be left for one of the eyes, a thin black strip is shown at both sides, a hundredth of the width at most: nothing is made up and the picture is not enlarged. On a large screen use small steps: your eyes must never have to turn outwards. It is seen as it changes in the 3D menu and the video settings of the player, and applies to every 3D video until it is changed."
+msgstr "Yn symud llun cyfan fideos 3D yn nes neu'n bellach: mae pob cam yn symud lluniau'r ddau lygad oddi wrth ei gilydd o un rhan o fil o'r lled, hanner i bob llygad. Mae 0 (y rhagosodiad) yn gadael y ffilm fel y'i gwnaed. Uwchlaw 0 mae popeth yn dod tuag atoch; o dan 0 mae popeth yn symud yn ôl, y tu ôl i'r sgrin, sy'n helpu lle mae pethau'n gadael y sgrin ormod neu lle mae ymylon y sgrin yn eu torri. Mae'r isdeitlau a'r dewislenni yn mynd gyda hyn. Mae'n newid lle mae popeth yn sefyll, nid faint o ddyfnder sydd rhwng pethau. Lle na fyddai dim o'r ffilm yn weddill i un o'r llygaid, dangosir stribyn du tenau ar y ddwy ochr, canfed o'r lled fan bellaf: ni chreir dim ac ni helaethir y llun. Ar sgrin fawr defnyddiwch gamau bach: ni ddylai eich llygaid byth orfod troi tuag allan. Fe'i gwelir wrth iddo newid yn y ddewislen 3D a gosodiadau fideo'r chwaraewr, ac mae'n berthnasol i bob fideo 3D nes ei newid."
+
+msgctxt "#66966"
+msgid "Nothing is shown in 3D now: there is no depth to change"
+msgstr "Ni ddangosir dim mewn 3D nawr: nid oes dyfnder i'w newid"
+
+msgctxt "#66967"
+msgid "3D: a whole picture for each eye"
+msgstr "3D: llun cyfan i bob llygad"
+
+msgctxt "#66968"
+msgid "Which eye sees what, how much leaks from one eye to the other, fine lines, depth, black, white and greys. 1920x1080 for each eye, as on a 3D Blu-ray."
+msgstr "Pa lygad sy'n gweld beth, faint sy'n gollwng o un llygad i'r llall, llinellau mân, dyfnder, du, gwyn a llwydion. 1920x1080 i bob llygad, fel ar Blu-ray 3D."
+
+msgctxt "#66969"
+msgid "3D: side by side, half"
+msgstr "3D: ochr yn ochr, hanner"
+
+msgctxt "#66970"
+msgid "The same test pictures as in the films with both eyes side by side in one picture: half the width for each eye."
+msgstr "Yr un lluniau prawf ag yn y ffilmiau â'r ddau lygad ochr yn ochr mewn un llun: hanner y lled i bob llygad."
+
+msgctxt "#66971"
+msgid "3D: top and bottom, half"
+msgstr "3D: uwchben ac islaw, hanner"
+
+msgctxt "#66972"
+msgid "The same cards as in the films with one eye above the other in one picture: half the height for each eye."
+msgstr "Yr un cardiau ag yn y ffilmiau ag un llygad uwchben y llall mewn un llun: hanner yr uchder i bob llygad."
+
+msgctxt "#66973"
+msgid "Which eye sees what"
+msgstr "Pa lygad sy'n gweld beth"
+
+msgctxt "#66974"
+msgid "Close your right eye: only an arrow to the left and an L must be left. Close the left one: only an arrow to the right and an R. If it is the other way round, the eyes are swapped: press Ctrl+Shift+E, or hold down the blue key of the remote."
+msgstr "Caewch eich llygad dde: dim ond saeth i'r chwith ac L ddylai aros. Caewch y chwith: dim ond saeth i'r dde ac R. Os yw'r ffordd arall, mae'r llygaid wedi'u cyfnewid: pwyswch Ctrl+Shift+E, neu daliwch fotwm glas y rheolydd pell i lawr."
+
+msgctxt "#66975"
+msgid "What leaks from one eye to the other"
+msgstr "Beth sy'n gollwng o un llygad i'r llall"
+
+msgctxt "#66976"
+msgid "Close one eye, then the other: the left eye must see pure red, and the right eye pure green. What each one sees of the other colour is light that leaks."
+msgstr "Caewch un llygad, yna'r llall: rhaid i'r llygad chwith weld coch pur, a'r llygad dde wyrdd pur. Mae'r hyn y mae pob un yn ei weld o'r lliw arall yn olau sy'n gollwng."
+
+msgctxt "#66977"
+msgid "How much leaks"
+msgstr "Faint sy'n gollwng"
+
+msgctxt "#66978"
+msgid "Close your left eye and look at the top; then the right one, and look at the bottom. The big rectangle beside the numbers must be black. If it is grey, the patch that looks like it says how many per cent of the light leaks."
+msgstr "Caewch eich llygad chwith ac edrych ar y brig; yna'r dde, ac edrych ar y gwaelod. Rhaid i'r petryal mawr wrth ymyl y rhifau fod yn ddu. Os yw'n llwyd, mae'r clwt sy'n edrych fel ef yn dweud faint y cant o'r golau sy'n gollwng."
+
+msgctxt "#66979"
+msgid "Detail of each eye"
+msgstr "Manylder pob llygad"
+
+msgctxt "#66980"
+msgid "Lines 1, 2 and 4 pixels thick: upright above, lying below. Where they look like the even grey on the right, that detail is lost: above, part of the width; below, part of the height."
+msgstr "Llinellau 1, 2 a 4 picsel o drwch: yn sefyll uchod, yn gorwedd isod. Lle maent yn edrych fel y llwyd gwastad ar y dde, collir y manylder hwnnw: uchod, rhan o'r lled; isod, rhan o'r uchder."
+
+msgctxt "#66981"
+msgid "Depth"
+msgstr "Dyfnder"
+
+msgctxt "#66982"
+msgid "The boxes must come closer from 1 to 5: 1 is the farthest, 3 is on the screen and 5 is the nearest. If they move away instead, the eyes are swapped."
+msgstr "Rhaid i'r blychau ddod yn nes o 1 i 5: 1 yw'r pellaf, mae 3 ar y sgrin a 5 yw'r agosaf. Os ydynt yn symud i ffwrdd yn lle hynny, mae'r llygaid wedi'u cyfnewid."
+
+msgctxt "#66983"
+msgid "Black in 3D"
+msgstr "Du mewn 3D"
+
+msgctxt "#66984"
+msgid "With the glasses on, the bars in the middle and on the right must just show; the one on the left must not."
+msgstr "Gyda'r sbectol ymlaen, rhaid i'r bariau yn y canol ac ar y dde ymddangos ychydig; ni ddylai'r un ar y chwith."
+
+msgctxt "#66985"
+msgid "White in 3D"
+msgstr "Gwyn mewn 3D"
+
+msgctxt "#66986"
+msgid "The six bars on the left, up to white, must be told apart from one another. If they are all alike, the picture has been made brighter than it can show."
+msgstr "Rhaid gallu gwahaniaethu rhwng y chwe bar ar y chwith, hyd at wyn, oddi wrth ei gilydd. Os ydynt i gyd yr un fath, gwnaed y llun yn fwy disglair nag y gall ei ddangos."
+
+msgctxt "#66987"
+msgid "Greys in 3D"
+msgstr "Llwydion mewn 3D"
+
+msgctxt "#66988"
+msgid "The ramp must be even and without colour, and each step below it must be told from the next one."
+msgstr "Rhaid i'r raddfa fod yn wastad ac yn ddiliw, a rhaid gallu gwahaniaethu rhwng pob cam oddi tani a'r nesaf."
+
+msgctxt "#66989"
+msgid "Shown in"
+msgstr "Dangosir yn"
+
+msgctxt "#66990"
+msgid "Brighter in 3D"
+msgstr "Mwy disglair mewn 3D"
+
+msgctxt "#66991"
+msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
+msgstr "Mae sbectol 3D yn tynnu mwy na hanner y golau. Mae hyn yn codi tonau canol yr hyn a ddangosir mewn 3D, i'r ddau lygad yn gyfartal. Mae du a'r gwyn mwyaf disglair yn aros lle maent, ac nid oes dim yn newid mewn 2D. Nid yw'n cael effaith ar Dolby Vision na HDR y mae eich dangosydd yn ei addasu ohono'i hun."
+
+msgctxt "#66992"
+msgid "This display takes 3D only up to {0}: it goes out there, and the display switches to 3D by itself. Each eye has {1}.[CR]At {2} each eye would have {3}. {4}"
+msgstr "Mae'r dangosydd hwn yn derbyn 3D hyd at {0} yn unig: mae'n mynd allan yno, ac mae'r dangosydd yn newid i 3D ohono'i hun. Mae gan bob llygad {1}.[CR]Ar {2} byddai gan bob llygad {3}. {4}"
+
+msgctxt "#66993"
+msgid "You then switch the display to 3D yourself, with its remote control, at the start and at the end of each film."
+msgstr "Yna byddwch yn newid y dangosydd i 3D eich hun, â'i reolydd pell, ar ddechrau ac ar ddiwedd pob ffilm."
+
+msgctxt "#66994"
+msgid "Hades then switches the projector to 3D over the network, and back at the end of the film."
+msgstr "Yna mae Hades yn newid y taflunydd i 3D dros y rhwydwaith, ac yn ôl ar ddiwedd y ffilm."
+
+msgctxt "#66995"
+msgid "Keep {0}"
+msgstr "Cadw {0}"
+
+msgctxt "#66996"
+msgid "Stay at {0}"
+msgstr "Aros ar {0}"
+
+msgctxt "#66997"
+msgid "Switch the projector to 3D"
+msgstr "Newid y taflunydd i 3D"
+
+msgctxt "#66998"
+msgid "Some 3D goes out without telling the projector, which then shows the two halves side by side: 3D at 2160p on a projector that takes 3D only up to 1080p, or at a 48 Hz it does not announce. With this on, Hades sets the projector's own 3D setting as such a film starts, and puts back what it had when it ends. Only on the JVC models that have this command; on the others nothing is sent."
+msgstr "Mae rhai 3D yn mynd allan heb ddweud wrth y taflunydd, sydd wedyn yn dangos y ddau hanner ochr yn ochr: 3D ar 2160p ar daflunydd sy'n derbyn 3D hyd at 1080p yn unig, neu ar 48 Hz nad yw'n ei gyhoeddi. Gyda hwn ymlaen, mae Hades yn gosod gosodiad 3D y taflunydd ei hun wrth i ffilm o'r fath ddechrau, ac yn rhoi yn ôl yr hyn oedd ganddo pan ddaw i ben. Dim ond ar y modelau JVC sydd â'r gorchymyn hwn; ar y lleill ni anfonir dim."
+
+msgctxt "#67000"
+msgid "Safe picture"
+msgstr "Llun diogel"
+
+msgctxt "#67001"
+msgid "A phone asked for the simplest picture there is, 1080p at 60 Hz without HDR. What you had before is kept. What do you want to do with it?"
+msgstr "Gofynnodd ffôn am y llun symlaf sydd, 1080p ar 60 Hz heb HDR. Cedwir yr hyn a oedd gennych o'r blaen. Beth hoffech chi ei wneud ag ef?"
+
+msgctxt "#67002"
+msgid "Back to mine"
+msgstr "Yn ôl i f'un i"
+
+msgctxt "#67003"
+msgid "Keep this one"
+msgstr "Cadw'r un hwn"
+
+msgctxt "#67004"
+msgid "Decide later"
+msgstr "Penderfynu yn nes ymlaen"
+
+msgctxt "#67005"
+msgid "Key for one phone"
+msgstr "Allwedd ar gyfer un ffôn"
+
+msgctxt "#67006"
+msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to keep it until then?"
+msgstr "Daeth y ffôn hwn i mewn gyda'r allwedd oedd yn y rhaniad cychwyn: {0:s}. Gall weld pam nad yw'r teledu'n dangos dim, cymryd yr adroddiad a gofyn am y llun diogel, a dim byd arall. Mae'n dod i ben ohono'i hun o fewn diwrnod. Hoffech chi ei gadw tan hynny?"
+
+msgctxt "#67007"
+msgid "Keep it"
+msgstr "Ei gadw"
+
+msgctxt "#67008"
+msgid "Take it away"
+msgstr "Ei dynnu i ffwrdd"
+
+msgctxt "#67009"
+msgid "It was in the boot partition. No phone has come in with it yet."
+msgstr "Roedd yn y rhaniad cychwyn. Nid oes ffôn wedi dod i mewn ag ef eto."
+
+msgctxt "#67010"
+msgid "Only for a TV that shows nothing"
+msgstr "Dim ond ar gyfer teledu nad yw'n dangos dim"
+
+msgctxt "#67011"
+msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
+msgstr "Tynnu'r allwedd hon? Ni fydd neb yn mynd i mewn â hi mwyach, ac nid oes dim arall yn newid."
+
+msgctxt "#67040"
+msgid "Calibrate with a colour meter"
+msgstr "Calibro â mesurydd lliw"
+
+msgctxt "#67041"
+msgid "A colour meter is a small USB device that looks at the screen and reads its light. With one plugged in, Hades shows some colours, reads what the display really gives and corrects the rest, step by step and in plain words. Nothing changes until you keep the result, and one button puts back what there was. Without a meter it says which ones work."
+msgstr "Dyfais USB fach yw mesurydd lliw sy'n edrych ar y sgrin ac yn darllen ei golau. Gydag un wedi'i blygio i mewn, mae Hades yn dangos rhai lliwiau, yn darllen yr hyn y mae'r dangosydd yn ei roi mewn gwirionedd ac yn cywiro'r gweddill, gam wrth gam ac mewn geiriau plaen. Nid oes dim yn newid nes i chi gadw'r canlyniad, ac mae un botwm yn rhoi'n ôl yr hyn oedd yno. Heb fesurydd mae'n dweud pa rai sy'n gweithio."
+
+msgctxt "#67042"
+msgid "The meter reads what this display really shows, and Hades corrects the rest. Nothing changes until you keep the result, and one button puts back what there was."
+msgstr "Mae'r mesurydd yn darllen yr hyn y mae'r dangosydd hwn yn ei ddangos mewn gwirionedd, ac mae Hades yn cywiro'r gweddill. Nid oes dim yn newid nes i chi gadw'r canlyniad, ac mae un botwm yn rhoi'n ôl yr hyn oedd yno."
+
+msgctxt "#67043"
+msgid "Meter: {0:s}"
+msgstr "Mesurydd: {0:s}"
+
+msgctxt "#67044"
+msgid "No colour meter is plugged in: a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on."
+msgstr "Nid oes mesurydd lliw wedi'i blygio i mewn: dyfais USB fach sy'n darllen golau sgrin. Mae'r rhain yn gweithio: {0:s}. Plygiwch un i mewn ac mae hyn yn parhau."
+
+msgctxt "#67045"
+msgid "It corrects SDR, and the HDR and Dolby Vision that Hades adapts to this display. Native Dolby Vision stays as it is: there the TV makes the picture."
+msgstr "Mae'n cywiro SDR, a'r HDR a'r Dolby Vision y mae Hades yn eu haddasu i'r dangosydd hwn. Mae Dolby Vision brodorol yn aros fel y mae: yno y teledu sy'n gwneud y llun."
+
+msgctxt "#67046"
+msgid "Put back what there was ({0:s})"
+msgstr "Rhoi'n ôl yr hyn oedd yno ({0:s})"
+
+msgctxt "#67047"
+msgid "Something is playing, and it has to stop while the display is measured. You can go on with it afterwards. Stop it?"
+msgstr "Mae rhywbeth yn chwarae, ac mae'n rhaid iddo stopio tra mesurir y dangosydd. Gallwch fynd ymlaen ag ef wedyn. Ei stopio?"
+
+msgctxt "#67048"
+msgid "This meter needs some codes"
+msgstr "Mae angen rhai codau ar y mesurydd hwn"
+
+msgctxt "#67049"
+msgid "They come with ArgyllCMS, a free program. Download them now from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
+msgstr "Maent yn dod gydag ArgyllCMS, rhaglen am ddim. Eu lawrlwytho nawr o Debian, sy'n ei chyhoeddi? Lawrlwythiad o 7 MB ydyw, dim ond yr un tro hwn, a dim ond y codau a gedwir."
+
+msgctxt "#67050"
+msgid "Without the internet, that same file can be given to Hades from its page in a browser."
+msgstr "Heb y rhyngrwyd, gellir rhoi'r un ffeil honno i Hades o'i dudalen mewn porwr."
+
+msgctxt "#67051"
+msgid "Downloading the codes…"
+msgstr "Yn lawrlwytho'r codau…"
+
+msgctxt "#67052"
+msgid "One moment…"
+msgstr "Un eiliad…"
+
+msgctxt "#67053"
+msgid "Cover the meter"
+msgstr "Gorchuddiwch y mesurydd"
+
+msgctxt "#67054"
+msgid "This meter reads its own dark first. Put its cap on, or lay it face down on a table, and go on."
+msgstr "Mae'r mesurydd hwn yn darllen ei dywyllwch ei hun yn gyntaf. Rhowch ei gap arno, neu rhowch ef â'i wyneb i lawr ar fwrdd, a pharhewch."
+
+msgctxt "#67055"
+msgid "Put the meter on the square"
+msgstr "Rhowch y mesurydd ar y sgwâr"
+
+msgctxt "#67056"
+msgid "Hang it over the top of the screen, with its lens flat against the grey square, and leave it still. With a projector, stand it facing the square. Turn the lights down."
+msgstr "Crogwch ef dros frig y sgrin, â'i lens yn wastad yn erbyn y sgwâr llwyd, a gadewch ef yn llonydd. Gyda thaflunydd, safwch ef yn wynebu'r sgwâr. Trowch y goleuadau i lawr."
+
+msgctxt "#67057"
+msgid "It reads {0:s} cd/m²"
+msgstr "Mae'n darllen {0:s} cd/m²"
+
+msgctxt "#67058"
+msgid "Its readings agree: you can go on."
+msgstr "Mae ei ddarlleniadau'n cytuno: gallwch barhau."
+
+msgctxt "#67059"
+msgid "Waiting for its readings to agree…"
+msgstr "Yn aros i'w ddarlleniadau gytuno…"
+
+msgctxt "#67060"
+msgid "Check the meter"
+msgstr "Gwirio'r mesurydd"
+
+msgctxt "#67061"
+msgid "Measuring. There are only colours on the screen now; any button makes a pause."
+msgstr "Yn mesur. Dim ond lliwiau sydd ar y sgrin nawr; mae unrhyw fotwm yn seibio."
+
+msgctxt "#67062"
+msgid "The meter reads this display well"
+msgstr "Mae'r mesurydd yn darllen y dangosydd hwn yn dda"
+
+msgctxt "#67063"
+msgid "Its readings repeat to within {0:s} %."
+msgstr "Mae ei ddarlleniadau'n ailadrodd o fewn {0:s} %."
+
+msgctxt "#67064"
+msgid "The room is dark enough."
+msgstr "Mae'r ystafell yn ddigon tywyll."
+
+msgctxt "#67065"
+msgid "Some light of the room, or of the display itself, is in its black ({0:s} cd/m²). With less light in the room the dark tones come out better."
+msgstr "Mae rhywfaint o olau'r ystafell, neu'r dangosydd ei hun, yn ei ddu ({0:s} cd/m²). Gyda llai o olau yn yr ystafell mae'r tonau tywyll yn dod allan yn well."
+
+msgctxt "#67066"
+msgid "What kind of display is it?"
+msgstr "Pa fath o ddangosydd ydyw?"
+
+msgctxt "#67067"
+msgid "Each kind makes its light in its own way, and the meter reads better when it knows. It is on the box, or on the page of the shop."
+msgstr "Mae pob math yn gwneud ei olau yn ei ffordd ei hun, ac mae'r mesurydd yn darllen yn well pan fydd yn gwybod. Mae ar y bocs, neu ar dudalen y siop."
+
+msgctxt "#67068"
+msgid "LED or LCD TV (the usual kind, neither QLED nor OLED)"
+msgstr "Teledu LED neu LCD (y math arferol, nid QLED nac OLED)"
+
+msgctxt "#67069"
+msgid "Wide-colour LED or LCD (its box says wide colour, or DCI-P3)"
+msgstr "LED neu LCD lliw eang (mae ei focs yn dweud lliw eang, neu DCI-P3)"
+
+msgctxt "#67070"
+msgid "QLED or quantum dots (QNED, ULED, NanoCell)"
+msgstr "QLED neu ddotiau cwantwm (QNED, ULED, NanoCell)"
+
+msgctxt "#67071"
+msgid "Wide-colour monitor (its box says GB-LED)"
+msgstr "Monitor lliw eang (mae ei focs yn dweud GB-LED)"
+
+msgctxt "#67072"
+msgid "Older LCD with a lamp (CCFL)"
+msgstr "LCD hŷn â lamp (CCFL)"
+
+msgctxt "#67073"
+msgid "Mini-LED (Neo QLED, QD-Mini LED)"
+msgstr "Mini-LED (Neo QLED, QD-Mini LED)"
+
+msgctxt "#67074"
+msgid "OLED (LG, Sony, Panasonic, Philips)"
+msgstr "OLED (LG, Sony, Panasonic, Philips)"
+
+msgctxt "#67075"
+msgid "QD-OLED (Samsung, Sony, and many monitors)"
+msgstr "QD-OLED (Samsung, Sony, a llawer o fonitorau)"
+
+msgctxt "#67076"
+msgid "Laser of three colours (projector or TV: RGB, Triple Laser)"
+msgstr "Laser tri lliw (taflunydd neu deledu: RGB, Triple Laser)"
+
+msgctxt "#67077"
+msgid "Laser and phosphor projector (the usual laser, a blue one)"
+msgstr "Taflunydd laser a ffosffor (y laser arferol, un glas)"
+
+msgctxt "#67078"
+msgid "Projector with a lamp or LEDs"
+msgstr "Taflunydd â lamp neu LEDs"
+
+msgctxt "#67079"
+msgid "I do not know"
+msgstr "Dydw i ddim yn gwybod"
+
+msgctxt "#67080"
+msgid "It goes on just the same. The colours may come out a little less exact."
+msgstr "Mae'n parhau yr un fath. Efallai y daw'r lliwiau allan ychydig yn llai manwl."
+
+msgctxt "#67081"
+msgid "Your own file"
+msgstr "Eich ffeil eich hun"
+
+msgctxt "#67082"
+msgid "What shall we measure?"
+msgstr "Beth a fesurwn?"
+
+msgctxt "#67083"
+msgid "Most of TV, and films in HD."
+msgstr "Y rhan fwyaf o'r teledu, a ffilmiau mewn HD."
+
+msgctxt "#67084"
+msgid "HDR10, HLG and Dolby Vision, where Hades adapts them to this display."
+msgstr "HDR10, HLG a Dolby Vision, lle mae Hades yn eu haddasu i'r dangosydd hwn."
+
+msgctxt "#67085"
+msgid "With your settings SDR goes out inside HDR, so it is corrected with HDR."
+msgstr "Gyda'ch gosodiadau chi mae SDR yn mynd allan y tu mewn i HDR, felly caiff ei gywiro gyda HDR."
+
+msgctxt "#67086"
+msgid "Now this display does not say that it takes HDR. On many TVs it is turned on in the settings of its HDMI input."
+msgstr "Nid yw'r dangosydd hwn yn dweud nawr ei fod yn derbyn HDR. Ar lawer o setiau teledu caiff ei droi ymlaen yng ngosodiadau ei fewnbwn HDMI."
+
+msgctxt "#67087"
+msgid "With this graphics card the picture goes out in a way that cannot be corrected."
+msgstr "Gyda'r cerdyn graffeg hwn mae'r llun yn mynd allan mewn ffordd na ellir ei chywiro."
+
+msgctxt "#67088"
+msgid "The TV's own picture mode"
+msgstr "Modd llun y teledu ei hun"
+
+msgctxt "#67089"
+msgid "Choose in the TV the picture mode that you watch films with, usually Cinema or Filmmaker, and turn off what changes the brightness by itself. The correction is made for that mode: if you change it, measure again."
+msgstr "Dewiswch yn y teledu y modd llun yr ydych yn gwylio ffilmiau ag ef, Cinema neu Filmmaker fel arfer, a diffoddwch yr hyn sy'n newid y disgleirdeb ohono'i hun. Gwneir y cywiriad ar gyfer y modd hwnnw: os newidiwch ef, mesurwch eto."
+
+msgctxt "#67090"
+msgid "How much?"
+msgstr "Faint?"
+
+msgctxt "#67091"
+msgid "About {0:s} min."
+msgstr "Tua {0:s} mun."
+
+msgctxt "#67092"
+msgid "Only measure"
+msgstr "Mesur yn unig"
+
+msgctxt "#67093"
+msgid "Writes down the real brightness, black and colours of your display. It corrects nothing."
+msgstr "Yn nodi disgleirdeb, du a lliwiau go iawn eich dangosydd. Nid yw'n cywiro dim."
+
+msgctxt "#67094"
+msgid "Measure and correct the greys"
+msgstr "Mesur a chywiro'r llwydion"
+
+msgctxt "#67095"
+msgid "Whites and greys lose their tint, and shadows and lights go where they should."
+msgstr "Mae gwynion a llwydion yn colli eu harlliw, ac mae cysgodion a goleuadau yn mynd lle y dylent."
+
+msgctxt "#67096"
+msgid "All of it"
+msgstr "Y cyfan"
+
+msgctxt "#67097"
+msgid "The greys, and the colours too."
+msgstr "Y llwydion, a'r lliwiau hefyd."
+
+msgctxt "#67098"
+msgid "Colours that are measured"
+msgstr "Lliwiau a fesurir"
+
+msgctxt "#67099"
+msgid "Size of the square"
+msgstr "Maint y sgwâr"
+
+msgctxt "#67100"
+msgid "Dolby Vision for 3D films shown in 2D"
+msgstr "Dolby Vision ar gyfer ffilmiau 3D a ddangosir mewn 2D"
+
+msgctxt "#67101"
+msgid "Some 3D films are made in Dolby Vision, those for the Vision Pro for example. When one of them plays in 2D, LibreELEC Hades sends it as HDR10, rebuilt with its Dolby Vision, or as HLG where the film is made over HLG. With this on, it goes out as Dolby Vision, as any other film does. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. In 3D nothing changes. It has not been tried on a real display yet."
+msgstr "Gwneir rhai ffilmiau 3D mewn Dolby Vision, y rhai ar gyfer y Vision Pro er enghraifft. Pan fydd un ohonynt yn chwarae mewn 2D, mae LibreELEC Hades yn ei anfon fel HDR10, wedi'i ailadeiladu â'i Dolby Vision, neu fel HLG lle mae'r ffilm wedi'i gwneud dros HLG. Gyda hwn ymlaen, mae'n mynd allan fel Dolby Vision, fel y gwna unrhyw ffilm arall. Pan drowch hwn ymlaen, mae patrwm prawf yn chwarae am ychydig eiliadau a gofynnir i chi a ydych yn ei weld yn iawn. Os yw'r sgrin yn aros yn dywyll, peidiwch â gwneud dim: mae popeth yn mynd yn ôl ohono'i hun ac mae hwn yn aros wedi'i ddiffodd. Cedwir eich Iawn ar gyfer y dangosydd hwn yn unig. Mewn 3D nid oes dim yn newid. Nid yw wedi'i brofi ar ddangosydd go iawn eto."
+
+msgctxt "#67102"
+msgid "A test pattern will play for a few seconds in Dolby Vision, coded as these films are.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Bydd patrwm prawf yn chwarae am ychydig eiliadau mewn Dolby Vision, wedi'i godio fel y mae'r ffilmiau hyn.[CR][CR]Os gwelwch ef gyda'i liwiau'n gywir, dewiswch Iawn pan ofynnir. Os yw'r sgrin yn aros yn dywyll neu fod y lliwiau'n edrych yn anghywir, peidiwch â gwneud dim: mae popeth yn mynd yn ôl ohono'i hun."
+
+msgctxt "#67103"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes sends 3D films shown in 2D as Dolby Vision to this display. Without an answer, everything goes back in 15 seconds."
+msgstr "A welwch y patrwm prawf, gyda'i liwiau'n gywir? Os yw eich teledu'n dangos y math o signal, dylai ddweud Dolby Vision.[CR]Mae Iawn yn anfon ffilmiau 3D a ddangosir mewn 2D fel Dolby Vision i'r dangosydd hwn. Heb ateb, mae popeth yn mynd yn ôl ymhen 15 eiliad."
+
+msgctxt "#67104"
+msgid "3D films shown in 2D go out as Dolby Vision to this display"
+msgstr "Mae ffilmiau 3D a ddangosir mewn 2D yn mynd allan fel Dolby Vision i'r dangosydd hwn"
+
+msgctxt "#67105"
+msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
+msgstr "Nid yw'r mewnbwn hwn o'r teledu yn cynnig Dolby Vision nawr, neu mae allbwn Dolby Vision brodorol wedi'i ddiffodd. Ar lawer o setiau teledu mae'n dod yn ôl pan fydd y mewnbwn yn gadael ei fodd gemau. Yna trowch hwn ymlaen eto. Tan hynny mae'r ffilmiau hyn yn mynd allan fel o'r blaen."
+
+msgctxt "#67106"
+msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
+msgstr "Mae'r data y mae'r fideo Dolby Vision hwn yn gwneud ei liwiau â hwy ar goll o'r rhan hon o'r ffeil. Mae'r lliwiau'n fras nes iddo ddod yn ôl."
+
+msgctxt "#67107"
+msgid "\"Dolby Vision for 3D films shown in 2D\" is off"
+msgstr "mae \"Dolby Vision ar gyfer ffilmiau 3D a ddangosir mewn 2D\" wedi'i ddiffodd"
+
+msgctxt "#67108"
+msgid "this part of the file has no Dolby Vision data"
+msgstr "nid oes data Dolby Vision gan y rhan hon o'r ffeil"
+
+msgctxt "#67150"
+msgid "Ready to measure"
+msgstr "Yn barod i fesur"
+
+msgctxt "#67151"
+msgid "There will be only colours on the screen. Leave the meter where it is and the room dark. Any button makes a pause, and nothing changes until you keep the result."
+msgstr "Dim ond lliwiau fydd ar y sgrin. Gadewch y mesurydd lle mae a'r ystafell yn dywyll. Mae unrhyw fotwm yn seibio, ac nid oes dim yn newid nes i chi gadw'r canlyniad."
+
+msgctxt "#67152"
+msgid "Pause"
+msgstr "Seibio"
+
+msgctxt "#67153"
+msgid "About {0:s} min left. Nothing has changed."
+msgstr "Tua {0:s} mun ar ôl. Nid oes dim wedi newid."
+
+msgctxt "#67154"
+msgid "Nothing has changed."
+msgstr "Nid oes dim wedi newid."
+
+msgctxt "#67155"
+msgid "Stop measuring"
+msgstr "Stopio mesur"
+
+msgctxt "#67156"
+msgid "Plug the meter in again"
+msgstr "Plygiwch y mesurydd i mewn eto"
+
+msgctxt "#67157"
+msgid "It goes on where it was: nothing of what was read is lost."
+msgstr "Mae'n parhau lle'r oedd: nid oes dim o'r hyn a ddarllenwyd wedi'i golli."
+
+msgctxt "#67158"
+msgid "This is another meter. Plug in the one that it began with."
+msgstr "Mesurydd arall yw hwn. Plygiwch i mewn yr un y dechreuwyd ag ef."
+
+msgctxt "#67159"
+msgid "It is better with the correction"
+msgstr "Mae'n well gyda'r cywiriad"
+
+msgctxt "#67160"
+msgid "This display was right already"
+msgstr "Roedd y dangosydd hwn yn iawn eisoes"
+
+msgctxt "#67161"
+msgid "No correction made it better, so there is none."
+msgstr "Ni wnaeth yr un cywiriad ef yn well, felly nid oes un."
+
+msgctxt "#67162"
+msgid "This is what your display gives"
+msgstr "Dyma'r hyn y mae eich dangosydd yn ei roi"
+
+msgctxt "#67163"
+msgid "Colours: how far off they are"
+msgstr "Lliwiau: pa mor bell oddi wrthi y maent"
+
+msgctxt "#67164"
+msgid "Greys: how far off they are"
+msgstr "Llwydion: pa mor bell oddi wrthi y maent"
+
+msgctxt "#67165"
+msgid "Around 1, the eye hardly sees the difference; the lower the better."
+msgstr "Tua 1, prin y gwêl y llygad y gwahaniaeth; gorau po isaf."
+
+msgctxt "#67166"
+msgid "Its brightest white"
+msgstr "Ei wyn mwyaf disglair"
+
+msgctxt "#67167"
+msgid "See it, half and half"
+msgstr "Ei weld, hanner a hanner"
+
+msgctxt "#67168"
+msgid "Leave it as it was"
+msgstr "Ei adael fel yr oedd"
+
+msgctxt "#67169"
+msgid "Save a report"
+msgstr "Cadw adroddiad"
+
+msgctxt "#67170"
+msgid "Saved as {0:s}, with the other files of calibration."
+msgstr "Cadwyd fel {0:s}, gyda'r ffeiliau calibro eraill."
+
+msgctxt "#67171"
+msgid "Let Hades adapt HDR to this display"
+msgstr "Gadael i Hades addasu HDR i'r dangosydd hwn"
+
+msgctxt "#67172"
+msgid "With what was measured. Turned off, the display does it in its own way."
+msgstr "Gyda'r hyn a fesurwyd. Wedi'i ddiffodd, mae'r dangosydd yn ei wneud yn ei ffordd ei hun."
+
+msgctxt "#67173"
+msgid "Left: as it was. Right: corrected."
+msgstr "Chwith: fel yr oedd. Dde: wedi'i gywiro."
+
+msgctxt "#67174"
+msgid "Another colour"
+msgstr "Lliw arall"
+
+msgctxt "#67175"
+msgid "Saved"
+msgstr "Wedi'i gadw"
+
+msgctxt "#67176"
+msgid "This display is corrected from now on, with the picture mode that it has. What you had set by hand for it waits, and comes back if you undo this."
+msgstr "Mae'r dangosydd hwn wedi'i gywiro o hyn allan, gyda'r modd llun sydd ganddo. Mae'r hyn a osodwyd â llaw gennych ar ei gyfer yn aros, ac yn dod yn ôl os dadwnewch hyn."
+
+msgctxt "#67177"
+msgid "What your display gives is written down in Your display, by hand."
+msgstr "Mae'r hyn y mae eich dangosydd yn ei roi wedi'i nodi yn Eich dangosydd, â llaw."
+
+msgctxt "#67178"
+msgid "As it was before"
+msgstr "Fel yr oedd o'r blaen"
+
+msgctxt "#67179"
+msgid "The picture is the one that there was before the calibration."
+msgstr "Y llun yw'r un a oedd yno cyn y calibro."
+
+msgctxt "#67180"
+msgid "It stopped here"
+msgstr "Stopiodd yma"
+
+msgctxt "#67181"
+msgid "The meter does not see the screen change. Check that its lens is against the square, with nothing in between."
+msgstr "Nid yw'r mesurydd yn gweld y sgrin yn newid. Gwiriwch fod ei lens yn erbyn y sgwâr, heb ddim yn y canol."
+
+msgctxt "#67182"
+msgid "The readings of one same colour do not repeat. Leave the meter still, and turn off in the TV what changes the brightness by itself."
+msgstr "Nid yw darlleniadau'r un lliw yn ailadrodd. Gadewch y mesurydd yn llonydd, a diffoddwch yn y teledu yr hyn sy'n newid y disgleirdeb ohono'i hun."
+
+msgctxt "#67183"
+msgid "There is light where the screen is black. Turn the lights down, and put the meter flat against the screen."
+msgstr "Mae golau lle mae'r sgrin yn ddu. Trowch y goleuadau i lawr, a rhowch y mesurydd yn wastad yn erbyn y sgrin."
+
+msgctxt "#67184"
+msgid "The light changed on the way: the meter moved, or the brightness of the display did. Put the meter back in its place and try again."
+msgstr "Newidiodd y golau ar y ffordd: symudodd y mesurydd, neu newidiodd disgleirdeb y dangosydd. Rhowch y mesurydd yn ôl yn ei le a rhowch gynnig arni eto."
+
+msgctxt "#67185"
+msgid "The display changes the picture by itself. Turn off in the TV its dynamic contrast and its colour enhancers, and try again."
+msgstr "Mae'r dangosydd yn newid y llun ohono'i hun. Diffoddwch yn y teledu ei gyferbyniad deinamig a'i fwyhawyr lliw, a rhowch gynnig arni eto."
+
+msgctxt "#67186"
+msgid "The colours could not be shown on the screen. Try again; if it is the same, start the computer again."
+msgstr "Ni ellid dangos y lliwiau ar y sgrin. Rhowch gynnig arni eto; os yr un yw'r canlyniad, cychwynnwch y cyfrifiadur eto."
+
+msgctxt "#67187"
+msgid "The meter does not answer. Unplug it, plug it in again and try once more, in another USB port if you can."
+msgstr "Nid yw'r mesurydd yn ateb. Datgysylltwch ef, plygiwch ef i mewn eto a rhowch gynnig arni unwaith eto, mewn porth USB arall os gallwch."
+
+msgctxt "#67188"
+msgid "Hades does not know the code that this meter asks for. Any other of the meters that it knows will do, and nothing of your display has changed."
+msgstr "Nid yw Hades yn gwybod y cod y mae'r mesurydd hwn yn gofyn amdano. Mae unrhyw un arall o'r mesuryddion y mae'n eu hadnabod yn gwneud y tro, ac nid oes dim o'ch dangosydd wedi newid."
+
+msgctxt "#67189"
+msgid "Some light still gets to the lens. Cover it whole and try again."
+msgstr "Mae rhywfaint o olau'n dal i gyrraedd y lens. Gorchuddiwch ef yn gyfan a rhowch gynnig arni eto."
+
+msgctxt "#67190"
+msgid "The white cover of the meter is over its lens. Turn it aside and try again."
+msgstr "Mae gorchudd gwyn y mesurydd dros ei lens. Trowch ef o'r neilltu a rhowch gynnig arni eto."
+
+msgctxt "#67191"
+msgid "There is more light than this meter can read. Lower the brightness of the display, or choose a smaller square in Advanced."
+msgstr "Mae mwy o olau nag y gall y mesurydd hwn ei ddarllen. Gostyngwch ddisgleirdeb y dangosydd, neu dewiswch sgwâr llai yn Uwch."
+
+msgctxt "#67192"
+msgid "That file does not go with this meter. Choose another one, or the kind of your display."
+msgstr "Nid yw'r ffeil honno'n mynd gyda'r mesurydd hwn. Dewiswch un arall, neu fath eich dangosydd."
+
+msgctxt "#67193"
+msgid "It could not be written. The picture is still the one that was there. Check that there is free space, and try again."
+msgstr "Ni ellid ei hysgrifennu. Y llun yw'r un a oedd yno o hyd. Gwiriwch fod lle rhydd, a rhowch gynnig arni eto."
+
+msgctxt "#67194"
+msgid "The file could not be downloaded. Check that there is internet and try again, or give it to Hades from its page in a browser."
+msgstr "Ni ellid lawrlwytho'r ffeil. Gwiriwch fod rhyngrwyd a rhowch gynnig arni eto, neu rhowch hi i Hades o'i dudalen mewn porwr."
+
+msgctxt "#67195"
+msgid "What came is not the file that it should be, so nothing of it was used. Try again later."
+msgstr "Nid y ffeil a ddylai fod yw'r hyn a ddaeth, felly ni ddefnyddiwyd dim ohoni. Rhowch gynnig arni eto yn nes ymlaen."
+
+msgctxt "#67196"
+msgid "Calibrate your display with it in {0:s}"
+msgstr "Calibrwch eich dangosydd ag ef yn {0:s}"
+
+msgctxt "#67197"
+msgid "Remove the codes of the meters"
+msgstr "Tynnu codau'r mesuryddion"
+
+msgctxt "#67198"
+msgid "They are only on this computer, and can be downloaded again."
+msgstr "Dim ond ar y cyfrifiadur hwn y maent, a gellir eu lawrlwytho eto."
+
+msgctxt "#67199"
+msgid "It takes longer than others, and its brightness is a little less exact."
+msgstr "Mae'n cymryd mwy o amser nag eraill, ac mae ei ddisgleirdeb ychydig yn llai manwl."
+
+msgctxt "#67200"
+msgid "Light"
+msgstr "Golau"
+
+msgctxt "#67201"
+msgid "Waveform"
+msgstr "Tonffurf"
+
+msgctxt "#67202"
+msgid "Colours"
+msgstr "Lliwiau"
+
+msgctxt "#67203"
+msgid "Film"
+msgstr "Ffilm"
+
+msgctxt "#67204"
+msgid "All"
+msgstr "Popeth"
+
+msgctxt "#67205"
+msgid "The light of this scene"
+msgstr "Golau'r olygfa hon"
+
+msgctxt "#67206"
+msgid "The light, by areas"
+msgstr "Y golau, fesul ardal"
+
+msgctxt "#67207"
+msgid "From left to right, as the picture. Higher is brighter."
+msgstr "O'r chwith i'r dde, fel y llun. Uwch yw mwy disglair."
+
+msgctxt "#67208"
+msgid "The colours of this scene"
+msgstr "Lliwiau'r olygfa hon"
+
+msgctxt "#67209"
+msgid "The light of the whole film"
+msgstr "Golau'r ffilm gyfan"
+
+msgctxt "#67210"
+msgid "In the film"
+msgstr "Yn y ffilm"
+
+msgctxt "#67211"
+msgid "On your screen"
+msgstr "Ar eich sgrin"
+
+msgctxt "#67212"
+msgid "Brightest"
+msgstr "Mwyaf disglair"
+
+msgctxt "#67213"
+msgid "Average"
+msgstr "Cyfartaledd"
+
+msgctxt "#67214"
+msgid "Your screen reaches here"
+msgstr "Mae eich sgrin yn cyrraedd yma"
+
+msgctxt "#67215"
+msgid "At the limit: {0} % of the picture"
+msgstr "Ar y terfyn: {0} % o'r llun"
+
+msgctxt "#67216"
+msgid "{0} % loses detail"
+msgstr "{0} % yn colli manylder"
+
+msgctxt "#67217"
+msgid "Hades lowers what is above {0}. The rest goes out as in the film."
+msgstr "Mae Hades yn gostwng yr hyn sydd uwchlaw {0}. Mae'r gweddill yn mynd allan fel yn y ffilm."
+
+msgctxt "#67218"
+msgid "It goes out as in the film."
+msgstr "Mae'n mynd allan fel yn y ffilm."
+
+msgctxt "#67219"
+msgid "Hades lowers all of the light."
+msgstr "Mae Hades yn gostwng yr holl olau."
+
+msgctxt "#67220"
+msgid "Hades raises all of the light."
+msgstr "Mae Hades yn codi'r holl olau."
+
+msgctxt "#67221"
+msgid "Hades raises what is below {0}. The rest goes out as in the film."
+msgstr "Mae Hades yn codi'r hyn sydd islaw {0}. Mae'r gweddill yn mynd allan fel yn y ffilm."
+
+msgctxt "#67222"
+msgid "Hades lowers what is below {0}. The rest goes out as in the film."
+msgstr "Mae Hades yn gostwng yr hyn sydd islaw {0}. Mae'r gweddill yn mynd allan fel yn y ffilm."
+
+msgctxt "#67223"
+msgid "Hades raises what is above {0}. The rest goes out as in the film."
+msgstr "Mae Hades yn codi'r hyn sydd uwchlaw {0}. Mae'r gweddill yn mynd allan fel yn y ffilm."
+
+msgctxt "#67224"
+msgid "Hades raises some of the light and lowers some."
+msgstr "Mae Hades yn codi rhywfaint o'r golau ac yn gostwng rhywfaint."
+
+msgctxt "#67225"
+msgid "Dolby Vision: your TV adapts the light. This is the film, as it is sent to it."
+msgstr "Dolby Vision: eich teledu sy'n addasu'r golau. Dyma'r ffilm, fel y'i hanfonir ato."
+
+msgctxt "#67226"
+msgid "This is the light that goes out. That of the film cannot be measured in this video."
+msgstr "Dyma'r golau sy'n mynd allan. Ni ellir mesur un y ffilm yn y fideo hwn."
+
+msgctxt "#67227"
+msgid "The whole film, as far as you have seen it"
+msgstr "Y ffilm gyfan, cyn belled ag yr ydych wedi'i gweld"
+
+msgctxt "#67228"
+msgid "not seen yet"
+msgstr "heb ei weld eto"
+
+msgctxt "#67229"
+msgid "Shadows {0} %  ·  Midtones {1} %  ·  Highlights {2} %"
+msgstr "Cysgodion {0} %  ·  Tonau canol {1} %  ·  Uchafbwyntiau {2} %"
+
+msgctxt "#67230"
+msgid "Shadows below {0}, highlights above {1}"
+msgstr "Cysgodion o dan {0}, uchafbwyntiau uwchlaw {1}"
+
+msgctxt "#67231"
+msgid "Each point is a colour of the picture. A screen can show those inside its triangle."
+msgstr "Lliw o'r llun yw pob pwynt. Gall sgrin ddangos y rhai y tu mewn i'w thriongl."
+
+msgctxt "#67232"
+msgid "Inside {0}: {1} %"
+msgstr "Y tu mewn i {0}: {1} %"
+
+msgctxt "#67233"
+msgid "Left, right: view  ·  Up, down: size  ·  OK: mark the limits  ·  Back: close"
+msgstr "Chwith, dde: golwg  ·  I fyny, i lawr: maint  ·  OK: marcio'r terfynau  ·  Yn ôl: cau"
+
+msgctxt "#67234"
+msgid "without the profile: {0}"
+msgstr "heb y proffil: {0}"
+
+msgctxt "#67235"
+msgid "It goes out as in the film. Your TV adapts by itself what is above {0}."
+msgstr "Mae'n mynd allan fel yn y ffilm. Mae eich teledu yn addasu ohono'i hun yr hyn sydd uwchlaw {0}."
+
+msgctxt "#67236"
+msgid "95, 99 and 99.9 % of the picture below:"
+msgstr "95, 99 a 99.9 % o'r llun islaw:"
+
+msgctxt "#67237"
+msgid "Scene with L3 applied"
+msgstr "Golygfa â L3 wedi'i gymhwyso"
+
+msgctxt "#67238"
+msgid "Red"
+msgstr "Coch"
+
+msgctxt "#67239"
+msgid "Green"
+msgstr "Gwyrdd"
+
+msgctxt "#67240"
+msgid "Blue"
+msgstr "Glas"
+
+msgctxt "#67241"
+msgid "Analyser: corner when small"
+msgstr "Dadansoddwr: cornel pan fo'n fach"
+
+msgctxt "#67242"
+msgid "Where the video analyser goes when it is small. The key \"down\" moves it to the next corner too."
+msgstr "Lle mae'r dadansoddwr fideo yn mynd pan fydd yn fach. Mae'r allwedd \"i lawr\" yn ei symud i'r gornel nesaf hefyd."
+
+msgctxt "#67243"
+msgid "Analyser: scale of the light"
+msgstr "Dadansoddwr: graddfa'r golau"
+
+msgctxt "#67244"
+msgid "How far the graphs of the video analyser go. As the scene: up to what the scene has, so that a dark one is seen large too; it grows at once and shrinks slowly. Always whole: up to 10,000 nits, to compare one scene with another. An SDR video always goes from 0 to 100 %."
+msgstr "Pa mor bell mae graffiau'r dadansoddwr fideo yn mynd. Fel yr olygfa: hyd at yr hyn sydd gan yr olygfa, fel y gwelir un dywyll yn fawr hefyd; mae'n tyfu ar unwaith ac yn crebachu'n araf. Bob amser yn gyfan: hyd at 10,000 nit, i gymharu un olygfa ag un arall. Mae fideo SDR bob amser yn mynd o 0 i 100 %."
+
+msgctxt "#67245"
+msgid "As the scene"
+msgstr "Fel yr olygfa"
+
+msgctxt "#67246"
+msgid "Always whole"
+msgstr "Bob amser yn gyfan"
+
+msgctxt "#67247"
+msgid "100 % of your screen"
+msgstr "100 % o'ch sgrin"
+
+msgctxt "#67248"
+msgid "Sent to your TV"
+msgstr "Wedi'i anfon i'ch teledu"
+
+msgctxt "#67249"
+msgid "Shows, over the video that plays, the light of the film and that of your screen: where each brightness goes, how it is spread over the picture, its colours and how the light of the whole film has been so far. Left and right change the view, up and down the size, OK marks where the picture is at a limit, and Back closes it. It is opened with Shift+V on a keyboard, with its button in the bar of the video in Estuary and LibreELEC Hades, or from the player information (key O), which offers it even with this off. It never changes the picture nor the Dolby Vision signal, and it stops by itself where it would cost frames. Closed, it does nothing."
+msgstr "Yn dangos, dros y fideo sy'n chwarae, olau'r ffilm a golau eich sgrin: lle mae pob disgleirdeb yn mynd, sut mae wedi'i wasgaru dros y llun, ei liwiau a sut mae golau'r ffilm gyfan wedi bod hyd yn hyn. Mae chwith a dde yn newid yr olwg, i fyny ac i lawr y maint, mae OK yn marcio lle mae'r llun wrth derfyn, ac mae Yn ôl yn ei gau. Caiff ei agor gyda Shift+V ar fysellfwrdd, gyda'i fotwm ym mar y fideo yn Estuary a LibreELEC Hades, neu o wybodaeth y chwaraewr (yr allwedd O), sy'n ei gynnig hyd yn oed pan fydd hwn wedi'i ddiffodd. Nid yw byth yn newid y llun na'r signal Dolby Vision, ac mae'n stopio ohono'i hun lle y byddai'n costio fframiau. Wedi'i gau, nid yw'n gwneud dim."
+
+msgctxt "#67250"
+msgid "Hades lowers some of the light."
+msgstr "Mae Hades yn gostwng rhywfaint o'r golau."
+
+msgctxt "#67251"
+msgid "Hades raises some of the light."
+msgstr "Mae Hades yn codi rhywfaint o'r golau."
+
+msgctxt "#67280"
+msgid "Measure your display with a colour meter, correct it with a 3D LUT or by hand, see test patterns, adjust films to your taste, and tell Hades the shape of your screen."
+msgstr "Mesurwch eich dangosydd â mesurydd lliw, cywirwch ef gyda 3D LUT neu â llaw, gweld patrymau prawf, addasu ffilmiau at eich dant, a dywedwch wrth Hades siâp eich sgrin."
+
+msgctxt "#67281"
+msgid "What this meter corrects"
+msgstr "Beth mae'r mesurydd hwn yn ei gywiro"
+
+msgctxt "#67282"
+msgid "It sees whether all the greys have the same tint, and how bright each one is: that is what it corrects. Which white and which colours your display has, it cannot say: the white hardly changes, and the colours stay as they are."
+msgstr "Mae'n gweld a oes gan yr holl lwydion yr un arlliw, a pha mor llachar yw pob un: dyna'r hyn y mae'n ei gywiro. Pa wyn a pha liwiau sydd gan eich dangosydd, ni all ddweud: prin y mae'r gwyn yn newid, ac mae'r lliwiau'n aros fel y maent."
+
+msgctxt "#67283"
+msgid "With a correction file (.ccmx) made for this meter and a display like yours, it corrects all of it. You can give it to Hades from its page in a browser."
+msgstr "Gyda ffeil gywiro (.ccmx) a wnaed ar gyfer y mesurydd hwn a dangosydd fel eich un chi, mae'n cywiro'r cyfan. Gallwch ei rhoi i Hades o'i dudalen mewn porwr."
+
+msgctxt "#67284"
+msgid "It corrects greys and brightness, and takes longer than others."
+msgstr "Mae'n cywiro llwydion a disgleirdeb, ac yn cymryd mwy o amser nag eraill."
+
+msgctxt "#67285"
+msgid "Writes down the brightness and the black of your display. It corrects nothing."
+msgstr "Yn nodi disgleirdeb a du eich dangosydd. Nid yw'n cywiro dim."
+
+msgctxt "#67286"
+msgid "The greys take the tint of your display's white, and shadows and lights go where they should."
+msgstr "Mae'r llwydion yn cymryd arlliw gwyn eich dangosydd, ac mae cysgodion a goleuadau'n mynd lle y dylent."
+
+msgctxt "#67287"
+msgid "Against your display's own white. Its colours are not corrected."
+msgstr "Yn erbyn gwyn eich dangosydd ei hun. Ni chywirir ei liwiau."
+
+msgctxt "#67288"
+msgid "That file does not go with this meter. Choose another one, or go on without it."
+msgstr "Nid yw'r ffeil honno'n mynd gyda'r mesurydd hwn. Dewiswch un arall, neu ewch ymlaen hebddi."
+
+msgctxt "#67289"
+msgid "You can go on: two minutes, first with a black screen."
+msgstr "Gallwch fynd ymlaen: dwy funud, gyda sgrin ddu yn gyntaf."
+
+msgctxt "#67401"
+msgid "Light of this scene"
+msgstr "Golau'r olygfa hon"
+
+msgctxt "#67403"
+msgid "Dropped / skipped, in all"
+msgstr "Gollyngwyd / neidiwyd, i gyd"
+
+msgctxt "#67404"
+msgid "See every value (L1 to L255, RPU)"
+msgstr "Gweld pob gwerth (L1 i L255, RPU)"
+
+msgctxt "#67407"
+msgid "Your sound"
+msgstr "Eich sain"
+
+msgctxt "#67408"
+msgid ", as far as it has played"
+msgstr ", cyn belled ag y mae wedi chwarae"
+
+msgctxt "#67409"
+msgid "Pictures lost"
+msgstr "Lluniau a gollwyd"
+
+msgctxt "#67410"
+msgid "Ceiling"
+msgstr "Nenfwd"
+
+msgctxt "#67411"
+msgid "equalizer"
+msgstr "cyfartalwr"
+
+msgctxt "#67412"
+msgid "room correction"
+msgstr "cywiro'r ystafell"
+
+msgctxt "#67413"
+msgid "speakers set by hand"
+msgstr "seinyddion wedi'u gosod â llaw"
+
+msgctxt "#67414"
+msgid "volume {0:s}"
+msgstr "lefel sain {0:s}"
+
+msgctxt "#67415"
+msgid "centre {0:s}"
+msgstr "canol {0:s}"
+
+msgctxt "#67416"
+msgid "centre not at the track's level"
+msgstr "canol nid ar lefel y trac"
+
+msgctxt "#67417"
+msgid "compression {0:s}"
+msgstr "cywasgu {0:s}"
+
+msgctxt "#67418"
+msgid "LFE added at {0:s}"
+msgstr "ychwanegwyd LFE ar {0:s}"
+
+msgctxt "#67419"
+msgid "stereo on every speaker"
+msgstr "stereo ar bob seinydd"
+
+msgctxt "#67420"
+msgid "dialogue at 0 dB"
+msgstr "deialog ar 0 dB"
+
+msgctxt "#67421"
+msgid "sound {0:s} s later"
+msgstr "sain {0:s} eil yn ddiweddarach"
+
+msgctxt "#67422"
+msgid "sound {0:s} s earlier"
+msgstr "sain {0:s} eil yn gynharach"
+
+msgctxt "#67423"
+msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
+msgstr "Yn lluniadu golau ffilm Dolby Vision ar dudalen Dolby Vision gwybodaeth y chwaraewr (yr allwedd O): ffrâm ddisgleiriaf a golau cyfartalog pob eiliad, o fetadata pob ffrâm. Lluniadir ffilm ar ddisg y ddyfais hon yn gyfan: caiff ei darllen unwaith yn y cefndir, ar y flaenoriaeth isaf ac ar gyfradd gyfyngedig, a chedwir y canlyniad ar gyfer y tro nesaf. Lluniadir un o'ch rhwydwaith neu o'r rhyngrwyd wrth iddo chwarae, ac ni ddarllenir dim mwy ar ei gyfer."

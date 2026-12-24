@@ -1275,6 +1275,18 @@ msgctxt "#13483"
 msgid "8 bit"
 msgstr "8 bits"
 
+msgctxt "#13484"
+msgid "Choose playlist ..."
+msgstr "Agħżel playlist ..."
+
+msgctxt "#13485"
+msgid "and Save"
+msgstr "u Żomm"
+
+msgctxt "#13486"
+msgid "and Play"
+msgstr "u Daqq"
+
 msgctxt "#13516"
 msgid "Add art type"
 msgstr "Zid tip ta' arti"
@@ -6971,6 +6983,34 @@ msgctxt "#40051"
 msgid "This playlist is still in use by another movie version and could not be reassigned."
 msgstr "Din il-playlist għadha tintuża minn verżjoni oħra ta' film u ma setgħetx tiġi assenjata mill-ġdid."
 
+msgctxt "#40052"
+msgid "Assign a playlist to this extra?"
+msgstr "Tassenja playlist lil dan l-extra?"
+
+msgctxt "#40053"
+msgid "Add an extra from this disc?"
+msgstr "Iżżid extra minn din id-diska?"
+
+msgctxt "#40054"
+msgid "Choose a playlist from this disc?"
+msgstr "Tagħżel playlist minn din id-diska?"
+
+msgctxt "#40055"
+msgid "This playlist already belongs to this movie."
+msgstr "Dan il-playlist diġà jappartjeni lil dan il-film."
+
+msgctxt "#40056"
+msgid "The selected playlist is already assigned to another extra. Reassign it?"
+msgstr "Il-playlist magħżul diġà huwa assenjat lil extra ieħor. Terġa' tassenjah?"
+
+msgctxt "#40057"
+msgid "Manage extras"
+msgstr "Immaniġġja l-extras"
+
+msgctxt "#40058"
+msgid "Add another extra from this disc?"
+msgstr "Iżżid extra ieħor minn din id-diska?"
+
 msgctxt "#40202"
 msgid "Ignore different video versions on scan"
 msgstr "Injora verżjonijiet differenti tal-vidjo fit-tfittxija"
@@ -7158,6 +7198,78 @@ msgstr "Verżjoni tal-40 Anniversarju"
 msgctxt "#40436"
 msgid "50th Anniversary Edition"
 msgstr "Verżjoni tal-50 Anniversarju"
+
+msgctxt "#40500"
+msgid "Deleted scenes"
+msgstr "Xeni mħassra"
+
+msgctxt "#40501"
+msgid "Music videos"
+msgstr "Vidjos mużikali"
+
+msgctxt "#40502"
+msgid "Sing-alongs"
+msgstr "Kanta magħna"
+
+msgctxt "#40503"
+msgid "Trailers"
+msgstr "Trailers"
+
+msgctxt "#40504"
+msgid "Commercials"
+msgstr "Reklami"
+
+msgctxt "#40505"
+msgid "Promos"
+msgstr "Promos"
+
+msgctxt "#40506"
+msgid "Behind the scenes"
+msgstr "Wara l-kwinti"
+
+msgctxt "#40507"
+msgid "Cast"
+msgstr "Atturi"
+
+msgctxt "#40508"
+msgid "Play all"
+msgstr "Daqq kollox"
+
+msgctxt "#40700"
+msgid "Deleted scene: {0:s}"
+msgstr "Xena mħassra: {0:s}"
+
+msgctxt "#40701"
+msgid "Music video: {0:s}"
+msgstr "Vidjo mużikali: {0:s}"
+
+msgctxt "#40702"
+msgid "Sing-along: {0:s}"
+msgstr "Kanta magħna: {0:s}"
+
+msgctxt "#40703"
+msgid "Trailer: {0:s}"
+msgstr "Trailer: {0:s}"
+
+msgctxt "#40704"
+msgid "Commercial: {0:s}"
+msgstr "Reklam: {0:s}"
+
+msgctxt "#40705"
+msgid "Promo: {0:s}"
+msgstr "Promo: {0:s}"
+
+msgctxt "#40706"
+msgid "Behind the scenes: {0:s}"
+msgstr "Wara l-kwinti: {0:s}"
+
+msgctxt "#40707"
+msgid "Cast: {0:s}"
+msgstr "Atturi: {0:s}"
+
+msgctxt "#40708"
+msgid "{0:s} (play all)"
+msgstr "{0:s} (daqq kollox)"
 
 msgctxt "#40801"
 msgid "Confirm file deletion"
@@ -7386,6 +7498,106 @@ msgstr "It-tnejn jagħtu l-istess stampa b'dan il-vidjo."
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Il-vidjo qiegħed kif kien qabel."
+
+msgctxt "#66000"
+msgid "Show on Home"
+msgstr "Uri fuq id-Dar"
+
+msgctxt "#66001"
+msgid "Remove from Home"
+msgstr "Neħħi mid-Dar"
+
+msgctxt "#66002"
+msgid "Use in Hades search"
+msgstr "Uża fit-tiftix ta' Hades"
+
+msgctxt "#66003"
+msgid "Stop using in Hades search"
+msgstr "Tużax aktar fit-tiftix ta' Hades"
+
+msgctxt "#66004"
+msgid "Use this folder"
+msgstr "Uża dan il-fowlder"
+
+msgctxt "#66005"
+msgid "Show a folder of an add-on on Home"
+msgstr "Uri fowlder ta' add-on fuq id-Dar"
+
+msgctxt "#66006"
+msgid "Use an add-on in Hades search"
+msgstr "Uża add-on fit-tiftix ta' Hades"
+
+msgctxt "#66007"
+msgid "Row of titles"
+msgstr "Ringiela ta' titli"
+
+msgctxt "#66008"
+msgid "Shortcut"
+msgstr "Shortcut"
+
+msgctxt "#66009"
+msgid "The add-on is taking longer than usual"
+msgstr "L-add-on qed jieħu aktar mis-soltu"
+
+msgctxt "#66010"
+msgid "The add-on did not answer"
+msgstr "L-add-on ma weġibx"
+
+msgctxt "#66011"
+msgid "There is nothing here now"
+msgstr "Bħalissa m'hemm xejn hawn"
+
+msgctxt "#66012"
+msgid "Removed"
+msgstr "Imneħħi"
+
+msgctxt "#66013"
+msgid "Search in the add-on"
+msgstr "Fittex fl-add-on"
+
+msgctxt "#66014"
+msgid "See all"
+msgstr "Ara kollox"
+
+msgctxt "#66015"
+msgid "Try again"
+msgstr "Erġa' pprova"
+
+msgctxt "#66016"
+msgid "The first search opens in the add-on. The next ones show their results here."
+msgstr "L-ewwel tiftixa tinfetaħ fl-add-on. Ta' wara juru r-riżultati tagħhom hawn."
+
+msgctxt "#66017"
+msgid "This folder has no search box. It only opens."
+msgstr "Dan il-fowlder m'għandux kaxxa tat-tiftix. Jinfetaħ biss."
+
+msgctxt "#66018"
+msgid "This folder asks what to search. Add it to Hades search instead."
+msgstr "Dan il-fowlder jistaqsi x'tixtieq tfittex. Żidu minflok mat-tiftix ta' Hades."
+
+msgctxt "#66019"
+msgid "Choose the entry that asks what to search"
+msgstr "Agħżel id-daħla li tistaqsi x'tixtieq tfittex"
+
+msgctxt "#66020"
+msgid "It could not be saved"
+msgstr "Ma setax jiġi ssejvjat"
+
+msgctxt "#66021"
+msgid "Added to Home"
+msgstr "Miżjud mad-Dar"
+
+msgctxt "#66022"
+msgid "Added to Hades search"
+msgstr "Miżjud mat-tiftix ta' Hades"
+
+msgctxt "#66050"
+msgid "Play the clip of moving photos"
+msgstr "Daqq il-klipp tar-ritratti li jiċċaqalqu"
+
+msgctxt "#66051"
+msgid "Many phones save a clip of a few seconds with a photo (Live Photo, Motion Photo). When you look at your photos one by one, the clip plays once, with its sound. A slideshow shows the photo only. When disabled, the clip never plays, and the video of a Live Photo is listed beside its photo."
+msgstr "Ħafna telefowns jaħżnu klipp ta' ftit sekondi ma' ritratt (Live Photo, Motion Photo). Meta tħares lejn ir-ritratti tiegħek wieħed wieħed, il-klipp jindaqq darba, bil-ħoss tiegħu. Slideshow juri r-ritratt biss. Meta huwa mitfi, il-klipp qatt ma jindaqq, u l-vidjo ta' Live Photo jidher fil-lista ħdejn ir-ritratt tiegħu."
 
 msgctxt "#66100"
 msgid "This device"
@@ -7667,6 +7879,3006 @@ msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Liema sistema? Hades jibqa' wara {0} s"
 
+msgctxt "#66300"
+msgid "Hades in your browser"
+msgstr "Hades fil-browser tiegħek"
+
+msgctxt "#66301"
+msgid "Controls this TV from a phone, a tablet or a computer with its browser, without installing anything. Nobody gets in until you let them in here. While it is on, this system answers on port 8420 of your home network; while it is off, nothing does. With the firewall set to Public, no phone can reach it."
+msgstr "Jikkontrolla dan it-TV minn telefon, tablet jew kompjuter bil-browser tiegħu, mingħajr ma tinstalla xejn. Ħadd ma jidħol sakemm ma tħallihx hawn. Waqt li huwa mixgħul, din is-sistema twieġeb fuq il-port 8420 tan-netwerk tad-dar tiegħek; waqt li huwa mitfi, ma jwieġeb xejn. Bil-firewall stabbilit fuq Pubbliku, l-ebda telefon ma jista' jilħqu."
+
+msgctxt "#66302"
+msgid "Let a phone in"
+msgstr "Ħalli telefon jidħol"
+
+msgctxt "#66303"
+msgid "Shows a code for the phone's camera, and then asks here what that phone may do. You can take the permission away at any time."
+msgstr "Juri kodiċi għall-kamera tat-telefon, imbagħad jistaqsi hawn x'jista' jagħmel dak it-telefon. Tista' tneħħi l-permess f'kull ħin."
+
+msgctxt "#66304"
+msgid "Phones that can control this TV"
+msgstr "Telefowns li jistgħu jikkontrollaw dan it-TV"
+
+msgctxt "#66305"
+msgid "What each phone may do, its name and when it was last used. One that you remove can do nothing from that moment."
+msgstr "Dak li jista' jagħmel kull telefon, ismu u meta ntuża l-aħħar. Wieħed li tneħħi ma jista' jagħmel xejn minn dak il-mument."
+
+msgctxt "#66306"
+msgid "Hades in your browser could not be turned on"
+msgstr "Hades fil-browser tiegħek ma setax jinxtegħel"
+
+msgctxt "#66307"
+msgid "The part of the system that answers phones did not start. Restart the system and try again; the log of Kodi says why."
+msgstr "Il-parti tas-sistema li twieġeb lit-telefowns ma bdietx. Erġa' ibda s-sistema u erġa' pprova; il-log ta' Kodi jgħid għaliex."
+
+msgctxt "#66308"
+msgid "Point the camera of your phone at the code"
+msgstr "Iffoka l-kamera tat-telefon fuq il-kodiċi"
+
+msgctxt "#66309"
+msgid "Or write this address in its browser:"
+msgstr "Jew ikteb dan l-indirizz fil-browser tiegħu:"
+
+msgctxt "#66310"
+msgid "Time left:"
+msgstr "Ħin li fadal:"
+
+msgctxt "#66311"
+msgid "This PC has no network. Connect it to the one of your phone first."
+msgstr "Dan il-PC m'għandux netwerk. L-ewwel qabbdu ma' dak tat-telefon tiegħek."
+
+msgctxt "#66312"
+msgid "Guest"
+msgstr "Mistieden"
+
+msgctxt "#66313"
+msgid "Remote control"
+msgstr "Remote control"
+
+msgctxt "#66314"
+msgid "Picture and sound"
+msgstr "Immaġni u ħoss"
+
+msgctxt "#66315"
+msgid "Administer"
+msgstr "Amministra"
+
+msgctxt "#66316"
+msgid "Only for today. Sees what is playing, pauses it, changes the volume and proposes a film."
+msgstr "Għal-lum biss. Jara x'qed jindaqq, iwaqqfu għal ftit, jibdel il-volum u jipproponi film."
+
+msgctxt "#66317"
+msgid "Uses the whole TV: moves around it, plays, searches and writes. It does not get into the settings or set up add-ons."
+msgstr "Juża t-TV kollu: jiċċaqlaq fih, idoqq, ifittex u jikteb. Ma jidħolx fis-settings u lanqas jistabbilixxi add-ons."
+
+msgctxt "#66318"
+msgid "The same as the remote control, and it also adjusts the picture and the sound."
+msgstr "L-istess bħar-remote control, u jaġġusta wkoll l-immaġni u l-ħoss."
+
+msgctxt "#66319"
+msgid "All of it, and also the settings, the add-ons and the files. Only for your own phone."
+msgstr "Kollu, u wkoll is-settings, l-add-ons u l-fajls. Għat-telefon tiegħek biss."
+
+msgctxt "#66320"
+msgid "{0:s} wants to control this TV"
+msgstr "{0:s} irid jikkontrolla dan it-TV"
+
+msgctxt "#66321"
+msgid "A phone"
+msgstr "Telefon"
+
+msgctxt "#66322"
+msgid "The phone has to show this same number. If it does not, say no."
+msgstr "It-telefon għandu juri dan l-istess numru. Jekk ma jurihx, għid le."
+
+msgctxt "#66323"
+msgid "No, do not let it in"
+msgstr "Le, tħallihx jidħol"
+
+msgctxt "#66324"
+msgid "{0:s} can now control this TV"
+msgstr "{0:s} issa jista' jikkontrolla dan it-TV"
+
+msgctxt "#66325"
+msgid "To change what it may do, or to take it away: Settings > Services > Control > Phones that can control this TV"
+msgstr "Biex tibdel x'jista' jagħmel, jew biex tneħħih: Settings > Servizzi > Kontroll > Telefowns li jistgħu jikkontrollaw dan it-TV"
+
+msgctxt "#66326"
+msgid "No phone got in: the time ran out, or the phone went away"
+msgstr "L-ebda telefon ma daħal: il-ħin skada, jew it-telefon telaq"
+
+msgctxt "#66327"
+msgid "Another code"
+msgstr "Kodiċi ieħor"
+
+msgctxt "#66328"
+msgid "This phone wrote the address instead of reading the code: compare the number well."
+msgstr "Dan it-telefon kiteb l-indirizz minflok qara l-kodiċi: qabbel in-numru sew."
+
+msgctxt "#66329"
+msgid "No phone can control this TV yet"
+msgstr "Għadu l-ebda telefon ma jista' jikkontrolla dan it-TV"
+
+msgctxt "#66330"
+msgid "What it may do"
+msgstr "X'jista' jagħmel"
+
+msgctxt "#66332"
+msgid "Remove this phone"
+msgstr "Neħħi dan it-telefon"
+
+msgctxt "#66333"
+msgid "Remove all of them"
+msgstr "Neħħihom kollha"
+
+msgctxt "#66334"
+msgid "last used {0:s}"
+msgstr "użat l-aħħar {0:s}"
+
+msgctxt "#66336"
+msgid "until {0:s}"
+msgstr "sa {0:s}"
+
+msgctxt "#66337"
+msgid "It can do nothing until you let it in again"
+msgstr "Ma jista' jagħmel xejn sakemm ma terġax tħallih jidħol"
+
+msgctxt "#66338"
+msgid "None of them will be able to control this TV until you let them in again."
+msgstr "Ħadd minnhom ma jkun jista' jikkontrolla dan it-TV sakemm ma terġax tħallihom jidħlu."
+
+msgctxt "#66339"
+msgid "Nothing changes, and that phone cannot do anything."
+msgstr "Ma jinbidel xejn, u dak it-telefon ma jista' jagħmel xejn."
+
+msgctxt "#66340"
+msgid "This phone may not install or set up add-ons"
+msgstr "Dan it-telefon ma jistax jinstalla jew jistabbilixxi add-ons"
+
+msgctxt "#66341"
+msgid "That permission can only be given on the TV, with its remote control"
+msgstr "Dak il-permess jista' jingħata biss fuq it-TV, bir-remote control tiegħu"
+
+msgctxt "#66342"
+msgid "Does the picture look right?"
+msgstr "L-immaġni tidher sewwa?"
+
+msgctxt "#66343"
+msgid "If nobody says so in 15 seconds, it goes back to how it was."
+msgstr "Jekk ħadd ma jgħid hekk fi żmien 15-il sekonda, terġa' lura kif kienet."
+
+msgctxt "#66344"
+msgid "It looks right"
+msgstr "Tidher sewwa"
+
+msgctxt "#66345"
+msgid "Go back"
+msgstr "Mur lura"
+
+msgctxt "#66346"
+msgid "The PC goes to sleep in a minute. To keep watching, press any key of the remote control."
+msgstr "Il-PC se jorqod fi żmien minuta. Biex tkompli tara, agħfas kwalunkwe tast tar-remote control."
+
+msgctxt "#66347"
+msgid "It stays on"
+msgstr "Jibqa' mixgħul"
+
+msgctxt "#66348"
+msgid "Continue watching"
+msgstr "Kompli ara"
+
+msgctxt "#66349"
+msgid "{0:s} proposes"
+msgstr "{0:s} jipproponi"
+
+msgctxt "#66350"
+msgid "Being tried from Hades in your browser"
+msgstr "Qed jiġi ppruvat minn Hades fil-browser tiegħek"
+
+msgctxt "#66351"
+msgid "{1:s} asks that {0:s} may administer this TV: the settings, the add-ons and the files too. Do you allow it?"
+msgstr "{1:s} qed jitlob li {0:s} jkun jista' jamministra dan it-TV: is-settings, l-add-ons u l-fajls ukoll. Tippermettih?"
+
+msgctxt "#66352"
+msgid "{0:s} asks to install LibreELEC Hades {1:s}. It is downloaded, and then the PC restarts. Install it now?"
+msgstr "{0:s} qed jitlob li jiġi installat LibreELEC Hades {1:s}. Jitniżżel, imbagħad il-PC jerġa' jibda. Tinstallah issa?"
+
+msgctxt "#66353"
+msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
+msgstr "{0:s} qed jitlob ċavetta għall-awtomazzjoni tad-dar, {1:s}. Min ikollha jista' jagħmel il-ftit affarijiet magħżula fuq dak it-telefon, u xejn aktar. Tippermettiha?"
+
+msgctxt "#66354"
+msgid "{0:s} is on"
+msgstr "{0:s} mixgħul"
+
+msgctxt "#66355"
+msgid "A key for home automation"
+msgstr "Ċavetta għall-awtomazzjoni tad-dar"
+
+msgctxt "#66356"
+msgid "Remove {0:s}? What uses it will not be able to do anything on this TV."
+msgstr "Tneħħi {0:s}? Dak li jużaha ma jkun jista' jagħmel xejn fuq dan it-TV."
+
+msgctxt "#66357"
+msgid "They can do nothing until you let them in again"
+msgstr "Ma jistgħu jagħmlu xejn sakemm ma terġax tħallihom jidħlu"
+
+msgctxt "#66358"
+msgid "Picture mode"
+msgstr "Modalità tal-immaġni"
+
+msgctxt "#66359"
+msgid "Light output"
+msgstr "Output tad-dawl"
+
+msgctxt "#66360"
+msgid "Laser power, by number"
+msgstr "Qawwa tal-lejżer, bin-numru"
+
+msgctxt "#66361"
+msgid "Dynamic light control"
+msgstr "Kontroll dinamiku tad-dawl"
+
+msgctxt "#66362"
+msgid "Automatic aperture"
+msgstr "Apertura awtomatika"
+
+msgctxt "#66363"
+msgid "Deep Black"
+msgstr "Deep Black"
+
+msgctxt "#66364"
+msgid "Clear Black"
+msgstr "Clear Black"
+
+msgctxt "#66365"
+msgid "Gamma"
+msgstr "Gamma"
+
+msgctxt "#66366"
+msgid "Gamma correction"
+msgstr "Korrezzjoni tal-gamma"
+
+msgctxt "#66367"
+msgid "Colour temperature"
+msgstr "Temperatura tal-kulur"
+
+msgctxt "#66368"
+msgid "Colour profile"
+msgstr "Profil tal-kulur"
+
+msgctxt "#66369"
+msgid "HDR level"
+msgstr "Livell HDR"
+
+msgctxt "#66370"
+msgid "HDR processing"
+msgstr "Pproċessar HDR"
+
+msgctxt "#66371"
+msgid "Type of content"
+msgstr "Tip ta' kontenut"
+
+msgctxt "#66372"
+msgid "Auto Tone Mapping"
+msgstr "Auto Tone Mapping"
+
+msgctxt "#66373"
+msgid "Theater Optimizer"
+msgstr "Theater Optimizer"
+
+msgctxt "#66374"
+msgid "Theater Optimizer, level"
+msgstr "Theater Optimizer, livell"
+
+msgctxt "#66375"
+msgid "e-shift (more pixels)"
+msgstr "e-shift (aktar pikseli)"
+
+msgctxt "#66376"
+msgid "Graphic Mode"
+msgstr "Graphic Mode"
+
+msgctxt "#66377"
+msgid "Clear Motion Drive"
+msgstr "Clear Motion Drive"
+
+msgctxt "#66378"
+msgid "Low latency"
+msgstr "Latenza baxxa"
+
+msgctxt "#66379"
+msgid "Input level"
+msgstr "Livell tal-input"
+
+msgctxt "#66380"
+msgid "Mask the edges"
+msgstr "Aħbi t-truf"
+
+msgctxt "#66381"
+msgid "Anamorphic mode"
+msgstr "Modalità anamorfika"
+
+msgctxt "#66382"
+msgid "Lens lock"
+msgstr "Lokk tal-lenti"
+
+msgctxt "#66383"
+msgid "Lens test pattern"
+msgstr "Mudell tat-test tal-lenti"
+
+msgctxt "#66384"
+msgid "Hours of its light"
+msgstr "Sigħat tad-dawl tiegħu"
+
+msgctxt "#66385"
+msgid "Position of the aperture"
+msgstr "Pożizzjoni tal-apertura"
+
+msgctxt "#66386"
+msgid "On"
+msgstr "Mixgħul"
+
+msgctxt "#66387"
+msgid "Low"
+msgstr "Baxx"
+
+msgctxt "#66388"
+msgid "Medium"
+msgstr "Medju"
+
+msgctxt "#66389"
+msgid "High"
+msgstr "Għoli"
+
+msgctxt "#66390"
+msgid "Normal"
+msgstr "Normali"
+
+msgctxt "#66391"
+msgid "Automatic"
+msgstr "Awtomatiku"
+
+msgctxt "#66392"
+msgid "Balanced"
+msgstr "Ibbilanċjat"
+
+msgctxt "#66393"
+msgid "Standard"
+msgstr "Standard"
+
+msgctxt "#66394"
+msgid "Fixed"
+msgstr "Fiss"
+
+msgctxt "#66395"
+msgid "Frame by frame"
+msgstr "Frejm b'frejm"
+
+msgctxt "#66396"
+msgid "Scene by scene"
+msgstr "Xena b'xena"
+
+msgctxt "#66397"
+msgid "Menus"
+msgstr "Menus"
+
+msgctxt "#66398"
+msgid "This projector does not have that."
+msgstr "Dan il-projector m'għandux dan."
+
+msgctxt "#66399"
+msgid "The lens is locked here. Unlock it first."
+msgstr "Il-lenti hija msakkra hawn. L-ewwel iftaħha."
+
+msgctxt "#66400"
+msgid "The projector is off."
+msgstr "Il-projector huwa mitfi."
+
+msgctxt "#66401"
+msgid "The projector is warming up or cooling down. It takes this once it is done."
+msgstr "Il-projector qed jisħon jew jibred. Jaċċetta dan meta jlesti."
+
+msgctxt "#66402"
+msgid "The projector is still busy with what you asked before."
+msgstr "Il-projector għadu okkupat b'dak li tlabt qabel."
+
+msgctxt "#66403"
+msgid "The projector did not take it. It may not be available with this picture mode, or somebody has its menu open."
+msgstr "Il-projector ma aċċettax dan. Jista' jkun li mhux disponibbli b'din il-modalità tal-immaġni, jew xi ħadd għandu l-menu tiegħu miftuħ."
+
+msgctxt "#66404"
+msgid "The projector did not answer."
+msgstr "Il-projector ma weġibx."
+
+msgctxt "#66405"
+msgid "Projector controls"
+msgstr "Kontrolli tal-projector"
+
+msgctxt "#66406"
+msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of these settings go with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
+msgstr "Id-dawl tiegħu, l-apertura, il-gamma, il-kulur, il-memorji tal-lenti, is-sigħat tad-dawl u s-sinjal li jgħid li qed jirċievi, u liema minn dawn is-settings imorru ma' kull tip ta' film. Jidher biss dak li l-projector tiegħek iwieġeb għalih. Dawn jibdlu l-projector innifsu, mhux l-immaġni ta' Hades."
+
+msgctxt "#66407"
+msgid "By kind of film"
+msgstr "Skont it-tip ta' film"
+
+msgctxt "#66408"
+msgid "Leave it as it is"
+msgstr "Ħalliha kif inhi"
+
+msgctxt "#66409"
+msgid "Lens memories"
+msgstr "Memorji tal-lenti"
+
+msgctxt "#66410"
+msgid "Turn on the projector"
+msgstr "Ixgħel il-projector"
+
+msgctxt "#66411"
+msgid "Turn off the projector"
+msgstr "Itfi l-projector"
+
+msgctxt "#66412"
+msgid "Turn it off now? It cools down for a while, and can be turned on again once it has."
+msgstr "Titfih issa? Jibred għal ftit, u jista' jerġa' jinxtegħel meta jlesti."
+
+msgctxt "#66413"
+msgid "Asking the projector..."
+msgstr "Qed nistaqsu lill-projector..."
+
+msgctxt "#66414"
+msgid "Signal it receives"
+msgstr "Sinjal li jirċievi"
+
+msgctxt "#66415"
+msgid "Turn off the projector too? Hades did not turn it on. It stays on if you say nothing."
+msgstr "Titfi l-projector ukoll? Hades ma xegħlux hu. Jekk ma tgħid xejn, jibqa' mixgħul."
+
+msgctxt "#66416"
+msgid "{0} h"
+msgstr "{0} siegħa"
+
+msgctxt "#66417"
+msgid "Its light has {0} hours."
+msgstr "Id-dawl tiegħu għandu {0} siegħa."
+
+msgctxt "#66418"
+msgid "Its light has {0} hours, close to the {1} that you entered."
+msgstr "Id-dawl tiegħu għandu {0} siegħa, qrib il-{1} li daħħalt."
+
+msgctxt "#66419"
+msgid "Its light has {0} hours: it has reached the {1} that you entered."
+msgstr "Id-dawl tiegħu għandu {0} siegħa: laħaq il-{1} li daħħalt."
+
+msgctxt "#66420"
+msgid "Turn it on with the PC"
+msgstr "Ixgħelu mal-PC"
+
+msgctxt "#66421"
+msgid "Turns on the projector when Hades starts, or wakes from sleep. One that is on already is left as it is. The projector must answer to the network in standby: many have a setting for it."
+msgstr "Jixgħel il-projector meta jibda Hades, jew jqum mill-irqad. Wieħed li diġà huwa mixgħul jitħalla kif inhu. Il-projector irid iwieġeb lin-netwerk fl-standby: ħafna għandhom issettjar għal dan."
+
+msgctxt "#66422"
+msgid "Turn it off with the PC"
+msgstr "Itfih mal-PC"
+
+msgctxt "#66423"
+msgid "Turns off the projector when you turn off the PC from Hades, or put it to sleep; not when you restart it. If it was not Hades that turned the projector on, it asks at the TV first, and without an answer the projector stays on. The PC waits some seconds for it, and turns off anyway."
+msgstr "Jitfi l-projector meta titfi l-PC minn Hades, jew tqiegħdu jorqod; mhux meta terġa' tibdih. Jekk ma kienx Hades li xegħel il-projector, l-ewwel jistaqsi fuq it-TV, u mingħajr tweġiba l-projector jibqa' mixgħul. Il-PC jistennieh ftit sekondi, u xorta jintefa."
+
+msgctxt "#66424"
+msgid "Notices of the hours of its light"
+msgstr "Avviżi tas-sigħat tad-dawl"
+
+msgctxt "#66425"
+msgid "Asks the projector for the hours of its lamp or laser now and then, while no video plays, and says so every 500 hours, and near the limit below if you write one."
+msgstr "Jistaqsi lill-projector dwar is-sigħat tal-lampa jew tal-lejżer tiegħu minn żmien għal żmien, waqt li ma jkun jindaqq l-ebda vidjo, u jgħidlek kull 500 siegħa, u qrib il-limitu t'hawn taħt jekk tikteb wieħed."
+
+msgctxt "#66426"
+msgid "Limit of hours"
+msgstr "Limitu ta' sigħat"
+
+msgctxt "#66427"
+msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: enter them here. It tells you 100 hours before, and again when it gets there."
+msgstr "Is-sigħat li fihom trid tiġi mgħarraf li wasal iż-żmien għal lampa ġdida, kif jgħid il-manwal tal-projector tiegħek. Hades ma jafhomx: daħħalhom hawn. Jgħidlek 100 siegħa qabel, u mill-ġdid meta jasal hemm."
+
+msgctxt "#66428"
+msgid "{0} projector: {1}"
+msgstr "Projector {0}: {1}"
+
+msgctxt "#66429"
+msgid "It does not say"
+msgstr "Ma jgħidx"
+
+msgctxt "#66430"
+msgid "{0} (not with this picture mode)"
+msgstr "{0} (mhux b'din il-modalità tal-immaġni)"
+
+msgctxt "#66431"
+msgid "Light"
+msgstr "Dawl"
+
+msgctxt "#66432"
+msgid "Picture"
+msgstr "Immaġni"
+
+msgctxt "#66433"
+msgid "Lens"
+msgstr "Lenti"
+
+msgctxt "#66434"
+msgid "On and off"
+msgstr "Ixgħel u itfi"
+
+msgctxt "#66435"
+msgid "Change it with the shape of the film"
+msgstr "Ibdilha mal-forma tal-film"
+
+msgctxt "#66436"
+msgid "Hades sets the lens memory that you chose for each shape in Settings > System > Projector."
+msgstr "Hades jistabbilixxi l-memorja tal-lenti li għażilt għal kull forma f'Settings > Sistema > Projector."
+
+msgctxt "#66437"
+msgid "Move it by hand"
+msgstr "Ċaqlaqha bl-idejn"
+
+msgctxt "#66438"
+msgid "Locked until you turn this on, so that nobody moves the lens by accident. It locks itself again two minutes after the last step."
+msgstr "Imsakkra sakemm tixgħel dan, biex ħadd ma jċaqlaq il-lenti bi żball. Terġa' tissakkar waħedha żewġ minuti wara l-aħħar pass."
+
+msgctxt "#66439"
+msgid "A film is playing, and the picture will move on the screen. Your lens memories stay as they are until you save them in the projector. Unlock the lens?"
+msgstr "Qed jindaqq film, u l-immaġni se tiċċaqlaq fuq l-iskrin. Il-memorji tal-lenti tiegħek jibqgħu kif inhuma sakemm issalvahom fil-projector. Tiftaħ il-lenti?"
+
+msgctxt "#66440"
+msgid "Focus"
+msgstr "Fokus"
+
+msgctxt "#66441"
+msgid "Nearer or farther"
+msgstr "Eqreb jew aktar 'il bogħod"
+
+msgctxt "#66442"
+msgid "Size of the picture"
+msgstr "Daqs tal-immaġni"
+
+msgctxt "#66443"
+msgid "Smaller or larger"
+msgstr "Iżgħar jew akbar"
+
+msgctxt "#66444"
+msgid "Vertical position"
+msgstr "Pożizzjoni vertikali"
+
+msgctxt "#66445"
+msgid "Down or up"
+msgstr "'Isfel jew 'il fuq"
+
+msgctxt "#66446"
+msgid "Horizontal position"
+msgstr "Pożizzjoni orizzontali"
+
+msgctxt "#66447"
+msgid "Left or right"
+msgstr "Xellug jew lemin"
+
+msgctxt "#66448"
+msgid "Left and right move the lens one step at once. Hold the button and it goes on."
+msgstr "Xellug u lemin iċaqalqu l-lenti pass wieħed mill-ewwel. Żomm il-buttuna u tibqa' miexja."
+
+msgctxt "#66449"
+msgid "Hades sets it by itself when a film of this kind begins. What says «Leave it as it is» stays as the projector has it."
+msgstr "Hades jistabbilixxih waħdu meta jibda film ta' dan it-tip. Dak li jgħid \"Ħalliha kif inhi\" jibqa' kif għandu l-projector."
+
+msgctxt "#66480"
+msgid "Configure how interface sounds are handled, such as menu navigation and important notifications. The sounds that a Blu-ray disc has for its own menu are played with the disc, unless this is \"Never\" or the audio of the disc goes out in passthrough, which nothing can be mixed into."
+msgstr "Ikkonfigura kif jiġu ttrattati l-ħsejjes tal-interface, bħan-navigazzjoni fil-menu u n-notifiki importanti. Il-ħsejjes li diska Blu-ray għandha għall-menu tagħha jindaqqu mad-diska, sakemm dan ma jkunx \"Qatt\" jew il-ħoss tad-diska joħroġ f'passthrough, li fih ma jista' jitħallat xejn."
+
+msgctxt "#66481"
+msgid "Show on {0}"
+msgstr "Uri fuq {0}"
+
+msgctxt "#66482"
+msgid "Switch display"
+msgstr "Aqleb l-iskrin"
+
+msgctxt "#66483"
+msgid "The picture is on {0} now. Do you see it well? Without an answer it goes back to {1} in {2} seconds."
+msgstr "L-immaġni issa tinsab fuq {0}. Qed taraha sewwa? Mingħajr tweġiba terġa' lura fuq {1} fi {2} sekondi."
+
+msgctxt "#66484"
+msgid "No other display is connected to the graphics card in use."
+msgstr "M'hemm l-ebda skrin ieħor imqabbad mal-kard grafika li qed tintuża."
+
+msgctxt "#66485"
+msgid "{0} did not take the picture. It stays on {1}."
+msgstr "{0} ma aċċettax l-immaġni. Tibqa' fuq {1}."
+
+msgctxt "#66486"
+msgid "Nobody answered on {0}, so the picture is back on {1}."
+msgstr "Ħadd ma weġeb fuq {0}, għalhekk l-immaġni reġgħet fuq {1}."
+
+msgctxt "#66487"
+msgid "What is on the screen now stays on this display. A film can switch while it plays, once it has left the menu of its disc."
+msgstr "Dak li hemm fuq l-iskrin issa jibqa' fuq dan l-iskrin. Film jista' jinqaleb waqt li jdoqq, ladarba jkun ħareġ mill-menu tad-diska tiegħu."
+
+msgctxt "#66488"
+msgid "A video in 3D stays on its display. Turn 3D off first, then switch."
+msgstr "Vidjo 3D jibqa' fuq l-iskrin tiegħu. L-ewwel itfi 3D, imbagħad aqleb."
+
+msgctxt "#66520"
+msgid "Smooth the bands of 8-bit SDR videos"
+msgstr "Illixxa l-faxex tal-vidjos SDR ta' 8 bits"
+
+msgctxt "#66521"
+msgid "Skies, fog and dark walls of SDR videos often show steps of colour: 8 bits have few values, and compression loses some more. Automatic: Hades finds the flat areas with steps and fills in the values between them, never more than half a step away from what the video carries, so detail and grain stay as they are. It works where the screen receives 10 bits, or 8 bits with dither, and it stops by itself if the graphics cannot keep up. HDR videos and native Dolby Vision are never touched."
+msgstr "Is-smewwiet, iċ-ċpar u l-ħitan skuri tal-vidjos SDR ħafna drabi juru tarġiet ta' kulur: 8 bits ftit valuri għandhom, u l-kompressjoni titlef xi wħud oħra. Awtomatiku: Hades isib iż-żoni ċatti b'tarġiet u jimla l-valuri ta' bejniethom, qatt aktar minn nofs pass 'il bogħod minn dak li jġorr il-vidjo, biex id-dettall u l-qamħ jibqgħu kif inhuma. Jaħdem fejn l-iskrin jirċievi 10 bits, jew 8 bits b'dither, u jieqaf waħdu jekk il-grafika ma tlaħħaqx. Il-vidjos HDR u d-Dolby Vision nattiv qatt ma jintmessu."
+
+msgctxt "#66522"
+msgid "Cleaner colour edges"
+msgstr "Truf tal-kulur aktar nodfa"
+
+msgctxt "#66523"
+msgid "Most videos store their colour at half the size of the picture, and enlarging it can leave a faint line of another colour along the edge of saturated objects and text. On: that line is taken out, and nothing else changes; fabrics, textures and thin coloured lines stay as sharp. Dolby Vision is not touched: its specification says how its colour is enlarged. Turn it off only to compare."
+msgstr "Il-biċċa l-kbira tal-vidjos jaħżnu l-kulur tagħhom f'nofs id-daqs tal-immaġni, u t-tkabbir tiegħu jista' jħalli linja ċatta ta' kulur ieħor tul it-tarf ta' oġġetti u test b'kulur qawwi. Mixgħul: dik il-linja titneħħa, u xejn aktar ma jinbidel; id-drappijiet, it-texturi u l-linji rqaq ikkuluriti jibqgħu li qatgħu daqs qabel. Id-Dolby Vision ma jintmessx: l-ispeċifikazzjoni tiegħu tgħid kif jitkabbar il-kulur tiegħu. Itfih biss biex tqabbel."
+
+msgctxt "#66524"
+msgid "Sharpness"
+msgstr "Qawwa tad-dettall"
+
+msgctxt "#66525"
+msgid "Strengthens the fine detail once the picture has the size of the screen. 0 is the picture as the video has it; with a video of the same size as the screen, any other value moves away from the original. It puts no halos around edges, and it does nothing in native Dolby Vision. It stops by itself if the graphics cannot keep up."
+msgstr "Isaħħaħ id-dettall fin ladarba l-immaġni jkollha d-daqs tal-iskrin. 0 hija l-immaġni kif għandha l-vidjo; b'vidjo tal-istess daqs tal-iskrin, kull valur ieħor jitbiegħed mill-oriġinal. Ma jqiegħed l-ebda ħalo madwar it-truf, u ma jagħmel xejn f'Dolby Vision nattiv. Jieqaf waħdu jekk il-grafika ma tlaħħaqx."
+
+msgctxt "#66526"
+msgid "With a picture stretched to fill the screen, the middle keeps a more natural shape and the sides stretch more. Not for native Dolby Vision, nor for videos whose tones Hades maps to the display."
+msgstr "B'immaġni mġebbda biex timla l-iskrin, il-parti tan-nofs iżżomm forma aktar naturali u l-ġnub jiġġebbdu aktar. Mhux għal Dolby Vision nattiv, u lanqas għal vidjos li t-toni tagħhom Hades jimmappja għall-iskrin."
+
+msgctxt "#66527"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#66528"
+msgid "Bands"
+msgstr "Faxex"
+
+msgctxt "#66529"
+msgid "Colour edges"
+msgstr "Truf tal-kulur"
+
+msgctxt "#66530"
+msgid "Stretch"
+msgstr "Ġbid"
+
+msgctxt "#66531"
+msgid "Smoothed"
+msgstr "Illixxati"
+
+msgctxt "#66532"
+msgid "As they are: 8 bits, no dither"
+msgstr "Kif inhuma: 8 bits, mingħajr dither"
+
+msgctxt "#66533"
+msgid "Off: slow graphics"
+msgstr "Mitfi: grafika bil-mod"
+
+msgctxt "#66534"
+msgid "Not on this GPU"
+msgstr "Mhux fuq din il-GPU"
+
+msgctxt "#66535"
+msgid "As they are: interlaced"
+msgstr "Kif inhuma: interlaċċat"
+
+msgctxt "#66536"
+msgid "Cleaned"
+msgstr "Imnaddfin"
+
+msgctxt "#66537"
+msgid "More at the sides"
+msgstr "Aktar fil-ġnub"
+
+msgctxt "#66538"
+msgid "Not in native Dolby Vision"
+msgstr "Mhux f'Dolby Vision nattiv"
+
+msgctxt "#66539"
+msgid "Steps of colour in skies and dark walls. An 8-bit video has too few values for them; Hades fills in the ones between, never more than half a step away from the video."
+msgstr "Tarġiet ta' kulur fis-smewwiet u l-ħitan skuri. Vidjo ta' 8 bits għandu ftit wisq valuri għalihom; Hades jimla dawk ta' bejniethom, qatt aktar minn nofs pass 'il bogħod mill-vidjo."
+
+msgctxt "#66540"
+msgid "Most videos carry their colour at half the size. Enlarging it can leave a faint line along strong edges; here it is taken out, and the detail stays."
+msgstr "Il-biċċa l-kbira tal-vidjos iġorru l-kulur tagħhom f'nofs id-daqs. It-tkabbir tiegħu jista' jħalli linja ċatta tul truf qawwija; hawn titneħħa, u d-dettall jibqa'."
+
+msgctxt "#66541"
+msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
+msgstr "Kemm jissaħħaħ id-dettall fin wara li titkabbar l-immaġni. 0 hija l-immaġni kif għandha l-vidjo."
+
+msgctxt "#66560"
+msgid "Room correction"
+msgstr "Korrezzjoni tal-kamra"
+
+msgctxt "#66561"
+msgid "Makes up for what your room does to the sound, with a file made with a microphone."
+msgstr "Tpatti għal dak li l-kamra tiegħek tagħmel lill-ħoss, b'fajl magħmul b'mikrofonu."
+
+msgctxt "#66562"
+msgid "Load a correction from a file"
+msgstr "Tella' korrezzjoni minn fajl"
+
+msgctxt "#66563"
+msgid "A WAV file from REW, or a text file for Convolver"
+msgstr "Fajl WAV minn REW, jew fajl ta' test għal Convolver"
+
+msgctxt "#66564"
+msgid "Turn on room correction"
+msgstr "Ixgħel il-korrezzjoni tal-kamra"
+
+msgctxt "#66565"
+msgid "Turn off room correction"
+msgstr "Itfi l-korrezzjoni tal-kamra"
+
+msgctxt "#66566"
+msgid "View the current correction"
+msgstr "Ara l-korrezzjoni attwali"
+
+msgctxt "#66567"
+msgid "Remove the correction"
+msgstr "Neħħi l-korrezzjoni"
+
+msgctxt "#66568"
+msgid "What do I need to make one?"
+msgstr "X'għandi bżonn biex nagħmel waħda?"
+
+msgctxt "#66569"
+msgid "A measurement microphone and REW, a free program for your computer. REW measures your room, makes the filters and exports them as a WAV file. Copy it to a USB drive and load it here. To go back, turn the correction off or remove it, and the sound is as before."
+msgstr "Mikrofonu tal-kejl u REW, programm b'xejn għall-kompjuter tiegħek. REW ikejjel il-kamra tiegħek, jagħmel il-filtri u jesportahom bħala fajl WAV. Ikkopjah fuq drive USB u tellgħu hawn. Biex tmur lura, itfi jew neħħi l-korrezzjoni, u l-ħoss ikun kif kien qabel."
+
+msgctxt "#66570"
+msgid "Use this correction"
+msgstr "Uża din il-korrezzjoni"
+
+msgctxt "#66571"
+msgid "Everything plays {0} dB lower, so that nothing gets louder than before."
+msgstr "Kollox jindaqq {0} dB aktar baxx, biex xejn ma jsir aktar qawwi minn qabel."
+
+msgctxt "#66572"
+msgid "Filter of {0} points at {1} kHz"
+msgstr "Filtru ta' {0} punt f'{1} kHz"
+
+msgctxt "#66573"
+msgid "Plays as it is"
+msgstr "Jindaqq kif inhu"
+
+msgctxt "#66574"
+msgid "Adds {0} ms of delay"
+msgstr "Iżid {0} ms ta' dewmien"
+
+msgctxt "#66575"
+msgid "Made for {0}"
+msgstr "Magħmul għal {0}"
+
+msgctxt "#66576"
+msgid "This file cannot be read. Choose one on a local drive, up to 64 MB."
+msgstr "Dan il-fajl ma jistax jinqara. Agħżel wieħed fuq drive lokali, sa 64 MB."
+
+msgctxt "#66577"
+msgid "The filters are longer than {0} seconds. Export shorter ones."
+msgstr "Il-filtri huma itwal minn {0} sekondi. Esporta oħrajn iqsar."
+
+msgctxt "#66578"
+msgid "This kind of WAV file cannot be used. Export it from REW as 32-bit float."
+msgstr "Dan it-tip ta' fajl WAV ma jistax jintuża. Esportah minn REW bħala 32-bit float."
+
+msgctxt "#66579"
+msgid "The file is incomplete or damaged. Export it again."
+msgstr "Il-fajl mhux komplut jew huwa bil-ħsara. Erġa' esportah."
+
+msgctxt "#66580"
+msgid "This file is silent: there is no filter in it."
+msgstr "Dan il-fajl huwa siekt: m'hemm l-ebda filtru fih."
+
+msgctxt "#66581"
+msgid "It is not clear which speaker each channel is for. Use a WAV file with 1, 2, 6 or 8 channels."
+msgstr "Mhux ċar liema speaker huwa għal kull kanal. Uża fajl WAV b'1, 2, 6 jew 8 kanali."
+
+msgctxt "#66582"
+msgid "Check line {0} of the file."
+msgstr "Iċċekkja l-linja {0} tal-fajl."
+
+msgctxt "#66583"
+msgid "The file {0}, named on line {1}, is missing or cannot be used. Keep it in the same folder."
+msgstr "Il-fajl {0}, imsemmi fil-linja {1}, huwa nieqes jew ma jistax jintuża. Żommu fl-istess fowlder."
+
+msgctxt "#66584"
+msgid "This file has no filter for the speakers of this output."
+msgstr "Dan il-fajl m'għandu l-ebda filtru għall-ispeakers ta' dan l-output."
+
+msgctxt "#66585"
+msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
+msgstr "F'{0} kHz jeħtieġ aktar milli dan il-PC jista' jagħti, għalhekk il-ħoss jindaqq mingħajru. Ipprova filtru iqsar."
+
+msgctxt "#66586"
+msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
+msgstr "Issa huwa mitfi, għax dan il-PC ma setax ilaħħaq miegħu. Ipprova filtru iqsar."
+
+msgctxt "#66587"
+msgid "The sound stays in step with the picture"
+msgstr "Il-ħoss jibqa' sinkronizzat mal-immaġni"
+
+msgctxt "#66588"
+msgid "Other sample rates are converted from these"
+msgstr "Rati ta' kampjunar oħra jiġu kkonvertiti minn dawn"
+
+msgctxt "#66589"
+msgid "With the sound of: {0}"
+msgstr "Bil-ħoss ta': {0}"
+
+msgctxt "#66590"
+msgid "Dolby Vision at 1080p"
+msgstr "Dolby Vision f'1080p"
+
+msgctxt "#66591"
+msgid "For a display or a connection that has Dolby Vision but no 4K mode at the rate of the video: the video goes out as Dolby Vision at 1920x1080. Where there is a 4K mode, it is used, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Għal skrin jew konnessjoni li għandhom Dolby Vision imma l-ebda modalità 4K bir-rata tal-vidjo: il-vidjo joħroġ bħala Dolby Vision f'1920x1080. Fejn hemm modalità 4K, tintuża, bħal dejjem. Meta tixgħel dan, mudell tat-test jindaqq għal ftit sekondi u tiġi mistoqsi jekk qed tarahx sewwa. Jekk l-iskrin jibqa' skur, tagħmel xejn: kollox jerġa' lura waħdu u dan jibqa' mitfi. L-Iva tiegħek tinżamm għal dan l-iskrin biss. Għadu ma ġiex ippruvat fuq skrin veru."
+
+msgctxt "#66592"
+msgid "A Dolby Vision test pattern will play at 1080p for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Mudell tat-test ta' Dolby Vision se jindaqq f'1080p għal ftit sekondi.[CR][CR]Jekk tarah bil-kuluri sew, agħżel Iva meta tiġi mistoqsi. Jekk l-iskrin jibqa' skur jew il-kuluri jidhru ħżiena, tagħmel xejn: kollox jerġa' lura waħdu."
+
+msgctxt "#66593"
+msgid "Setting up Dolby Vision at 1080p. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Qed jiġi ssettjat Dolby Vision f'1080p. L-iskrin jista' jiswed għal mument: l-immaġni terġa' lura waħedha."
+
+msgctxt "#66594"
+msgid "Do you see the test pattern, with its colours right?[CR]Yes keeps Dolby Vision at 1080p on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Qed tara l-mudell tat-test, bil-kuluri sew?[CR]Iva jżomm Dolby Vision f'1080p mixgħul għal dan l-iskrin. Mingħajr tweġiba, kollox jerġa' lura fi 15-il sekonda."
+
+msgctxt "#66595"
+msgid "Dolby Vision at 1080p is on for this display"
+msgstr "Dolby Vision f'1080p huwa mixgħul għal dan l-iskrin"
+
+msgctxt "#66596"
+msgid "It stays off, and everything is as before"
+msgstr "Jibqa' mitfi, u kollox kif kien qabel"
+
+msgctxt "#66597"
+msgid "This TV input is not offering standard Dolby Vision now, which is the kind that goes out at 1080p. On many TVs it comes back when the input leaves its game mode. Then turn this on again."
+msgstr "Dan l-input tat-TV bħalissa mhux qed joffri Dolby Vision standard, li huwa t-tip li joħroġ f'1080p. F'ħafna TVs jerġa' meta l-input joħroġ mill-modalità tal-logħob. Imbagħad erġa' ixgħel dan."
+
+msgctxt "#66598"
+msgid "There is no 1080p mode to use now. If the whitelist (Settings > System > Display) has modes chosen, add the 1080p ones to it and turn this on again."
+msgstr "Bħalissa m'hemm l-ebda modalità 1080p li tista' tintuża. Jekk il-lista bjanka (Settings > Sistema > Skrin) għandha modalitajiet magħżula, żid dawk ta' 1080p magħha u erġa' ixgħel dan."
+
+msgctxt "#66599"
+msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Dolby Vision f'1080p ma ħariġx din id-darba (l-informazzjoni tal-player tgħid: {0}). Kollox huwa bħal qabel, u l-log jgħid aktar."
+
+msgctxt "#66600"
+msgid "HDR10+ over DisplayPort"
+msgstr "HDR10+ fuq DisplayPort"
+
+msgctxt "#66601"
+msgid "For a TV that takes HDR10+ and is connected through an adapter, a USB-C hub or the HDMI port of a mini PC: HDR10+ videos go out with their metadata for each scene. Without this they go out as HDR10, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Għal TV li jaċċetta HDR10+ u huwa mqabbad permezz ta' adapter, hub USB-C jew il-port HDMI ta' mini PC: il-vidjos HDR10+ joħorġu bil-metadata tagħhom għal kull xena. Mingħajr dan joħorġu bħala HDR10, bħal dejjem. Meta tixgħel dan, mudell tat-test jindaqq għal ftit sekondi u tiġi mistoqsi jekk qed tarahx sewwa. Jekk l-iskrin jibqa' skur, tagħmel xejn: kollox jerġa' lura waħdu u dan jibqa' mitfi. L-Iva tiegħek tinżamm għal dan l-iskrin biss. Għadu ma ġiex ippruvat fuq skrin veru."
+
+msgctxt "#66602"
+msgid "An HDR10+ test pattern will play for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Mudell tat-test HDR10+ se jindaqq għal ftit sekondi.[CR][CR]Jekk tarah bil-kuluri sew, agħżel Iva meta tiġi mistoqsi. Jekk l-iskrin jibqa' skur jew il-kuluri jidhru ħżiena, tagħmel xejn: kollox jerġa' lura waħdu."
+
+msgctxt "#66603"
+msgid "Setting up HDR10+. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Qed jiġi ssettjat HDR10+. L-iskrin jista' jiswed għal mument: l-immaġni terġa' lura waħedha."
+
+msgctxt "#66604"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say HDR10+.[CR]Yes keeps HDR10+ on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Qed tara l-mudell tat-test, bil-kuluri sew? Jekk it-TV tiegħek juri t-tip ta' sinjal, għandu jgħid HDR10+.[CR]Iva jżomm HDR10+ mixgħul għal dan l-iskrin. Mingħajr tweġiba, kollox jerġa' lura fi 15-il sekonda."
+
+msgctxt "#66605"
+msgid "HDR10+ is on for this display"
+msgstr "HDR10+ huwa mixgħul għal dan l-iskrin"
+
+msgctxt "#66606"
+msgid "The test pattern went out as HDR10, without HDR10+, so there was nothing to judge. This stays off and your HDR videos look as before. Reason, for a report: {:s}"
+msgstr "Il-mudell tat-test ħareġ bħala HDR10, mingħajr HDR10+, għalhekk ma kien hemm xejn x'tiġġudika. Dan jibqa' mitfi u l-vidjos HDR tiegħek jidhru bħal qabel. Raġuni, għal rapport: {:s}"
+
+msgctxt "#66607"
+msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
+msgstr "Din il-konnessjoni tibgħat HDR10+ waħedha, jew l-iskrin bħalissa ma jgħidx li jaċċettah. Il-vidjos HDR tiegħek ikomplu kif inhuma."
+
+msgctxt "#66608"
+msgid "Try Dolby Vision on this display"
+msgstr "Ipprova Dolby Vision fuq dan l-iskrin"
+
+msgctxt "#66609"
+msgid "Your display says that it has Dolby Vision, in a form that LibreELEC Hades does not know yet. This sends it the standard form, which it may well show. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only, and Dolby Vision videos then go out as Dolby Vision, up to 4K at 30 Hz. It has not been tried on a real display yet."
+msgstr "L-iskrin tiegħek jgħid li għandu Dolby Vision, f'forma li LibreELEC Hades għadu ma jafhiex. Dan jibgħatlu l-forma standard, li jista' jkun li juriha tajjeb. Meta tixgħel dan, mudell tat-test jindaqq għal ftit sekondi u tiġi mistoqsi jekk qed tarahx sewwa. Jekk l-iskrin jibqa' skur, tagħmel xejn: kollox jerġa' lura waħdu u dan jibqa' mitfi. L-Iva tiegħek tinżamm għal dan l-iskrin biss, u mbagħad il-vidjos Dolby Vision joħorġu bħala Dolby Vision, sa 4K f'30 Hz. Għadu ma ġiex ippruvat fuq skrin veru."
+
+msgctxt "#66610"
+msgid "A Dolby Vision test pattern will play on this display for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Mudell tat-test ta' Dolby Vision se jindaqq fuq dan l-iskrin għal ftit sekondi.[CR][CR]Jekk tarah bil-kuluri sew, agħżel Iva meta tiġi mistoqsi. Jekk l-iskrin jibqa' skur jew il-kuluri jidhru ħżiena, tagħmel xejn: kollox jerġa' lura waħdu."
+
+msgctxt "#66611"
+msgid "Setting up Dolby Vision. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Qed jiġi ssettjat Dolby Vision. L-iskrin jista' jiswed għal mument: l-immaġni terġa' lura waħedha."
+
+msgctxt "#66612"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes keeps Dolby Vision on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Qed tara l-mudell tat-test, bil-kuluri sew? Jekk it-TV tiegħek juri t-tip ta' sinjal, għandu jgħid Dolby Vision.[CR]Iva jżomm Dolby Vision mixgħul għal dan l-iskrin. Mingħajr tweġiba, kollox jerġa' lura fi 15-il sekonda."
+
+msgctxt "#66613"
+msgid "Dolby Vision is on for this display"
+msgstr "Dolby Vision huwa mixgħul għal dan l-iskrin"
+
+msgctxt "#66614"
+msgid "Dolby Vision did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Dolby Vision ma ħariġx din id-darba (l-informazzjoni tal-player tgħid: {0}). Kollox huwa bħal qabel, u l-log jgħid aktar."
+
+msgctxt "#66615"
+msgid "There is nothing to try now: this display already gets the Dolby Vision that it says it takes, or native Dolby Vision output is off. Your videos go on as they are."
+msgstr "Bħalissa m'hemm xejn x'tipprova: dan l-iskrin diġà jirċievi d-Dolby Vision li jgħid li jaċċetta, jew l-output nattiv tad-Dolby Vision huwa mitfi. Il-vidjos tiegħek ikomplu kif inhuma."
+
+msgctxt "#66616"
+msgid "It works. Do you want to save a short report, so that a later version of LibreELEC Hades can know displays like yours by itself?[CR][CR]It says the maker and the model of the display, what the display declares of Dolby Vision, your graphics driver and that you saw the pattern. It has no serial number and nothing about you. Nothing is sent: it is a file that you see next, and you decide whether to share it."
+msgstr "Jaħdem. Tixtieq issalva rapport qasir, biex verżjoni aktar tard ta' LibreELEC Hades tkun taf bi skrins bħal tiegħek waħedha?[CR][CR]Jgħid il-manifattur u l-mudell tal-iskrin, dak li l-iskrin jiddikjara dwar Dolby Vision, id-driver grafiku tiegħek u li rajt il-mudell. M'għandux numru tas-serje u xejn dwarek. Xejn ma jintbagħat: huwa fajl li tara wara, u int tiddeċiedi jekk taqsmux."
+
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Għadu qed jintuża u ma tneħħiex"
+
+msgctxt "#66631"
+msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
+msgstr "Hemm lok għal {0:d} fowlders fuq id-Dar u fit-tiftix ta' Hades. Neħħi wieħed biex iżżid ieħor."
+
+msgctxt "#66634"
+msgid "HDR10, not HDR10+"
+msgstr "HDR10, mhux HDR10+"
+
+msgctxt "#66635"
+msgid "This display has no HDR10+, so it gets the HDR10 picture that the film also carries."
+msgstr "Dan l-iskrin m'għandux HDR10+, għalhekk jirċievi l-immaġni HDR10 li l-film iġorr ukoll."
+
+msgctxt "#66636"
+msgid "This output of the PC does not send HDR10+, so the display gets the HDR10 picture that the film also carries."
+msgstr "Dan l-output tal-PC ma jibgħatx HDR10+, għalhekk l-iskrin jirċievi l-immaġni HDR10 li l-film iġorr ukoll."
+
+msgctxt "#66637"
+msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
+msgstr "HDR10+ huwa mitfi fuq outputs DisplayPort, inkluż dak li jinsab wara l-port HDMI ta' ħafna mini PCs: l-iskrin jirċievi HDR10."
+
+msgctxt "#66638"
+msgid "NVIDIA graphics do not send HDR10+ with a 3D picture, so the display gets the HDR10 picture that the film also carries."
+msgstr "Il-grafika NVIDIA ma tibgħatx HDR10+ b'immaġni 3D, għalhekk l-iskrin jirċievi l-immaġni HDR10 li l-film iġorr ukoll."
+
+msgctxt "#66639"
+msgid "This film has a later version of HDR10+ than this display, which gets the HDR10 picture that the film also carries."
+msgstr "Dan il-film għandu verżjoni ta' HDR10+ aktar tard minn dan l-iskrin, li jirċievi l-immaġni HDR10 li l-film iġorr ukoll."
+
+msgctxt "#66640"
+msgid "This display takes Dolby Vision, which can carry the brightness data of each scene: \"Play HDR10+ videos as Dolby Vision\"."
+msgstr "Dan l-iskrin jaċċetta Dolby Vision, li jista' jġorr id-data tad-dija ta' kull xena: \"Daqq vidjos HDR10+ bħala Dolby Vision\"."
+
+msgctxt "#66641"
+msgid "You can try it: \"HDR10+ over DisplayPort\" in Settings > System > Display (Expert level)."
+msgstr "Tista' tipprovah: \"HDR10+ fuq DisplayPort\" f'Settings > Sistema > Skrin (livell Espert)."
+
+msgctxt "#66650"
+msgid "Equalizer for {0}"
+msgstr "Ekwalizzatur għal {0}"
+
+msgctxt "#66651"
+msgid "General equalizer"
+msgstr "Ekwalizzatur ġenerali"
+
+msgctxt "#66652"
+msgid "Use a separate equalizer for {0}"
+msgstr "Uża ekwalizzatur separat għal {0}"
+
+msgctxt "#66653"
+msgid "Go back to the general equalizer"
+msgstr "Mur lura għall-ekwalizzatur ġenerali"
+
+msgctxt "#66654"
+msgid "{0} will use the general equalizer again. Its separate one will be deleted."
+msgstr "{0} jerġa' juża l-ekwalizzatur ġenerali. Dak separat tiegħu jitħassar."
+
+msgctxt "#66655"
+msgid "Use these filters"
+msgstr "Uża dawn il-filtri"
+
+msgctxt "#66656"
+msgid "Import filters for {0}"
+msgstr "Importa filtri għal {0}"
+
+msgctxt "#66657"
+msgid "Filters: {0}   Preamp: {1} dB"
+msgstr "Filtri: {0}   Preamp: {1} dB"
+
+msgctxt "#66658"
+msgid "The subwoofer channel plays 10 dB louder (the usual way)"
+msgstr "Il-kanal tas-subwoofer jindaqq 10 dB aktar qawwi (il-mod tas-soltu)"
+
+msgctxt "#66659"
+msgid "This output has no subwoofer, so every speaker keeps its bass."
+msgstr "Dan l-output m'għandux subwoofer, għalhekk kull speaker iżomm il-bass tiegħu."
+
+msgctxt "#66660"
+msgid "Show picture-in-picture commentary"
+msgstr "Uri l-kummentarju f'immaġni żgħira"
+
+msgctxt "#66661"
+msgid "Some Blu-ray discs have a commentary with video: a small window over the film, with its own sound. You turn it on in the menu of the disc, or with the commentary button of the video controls. When off, the film plays without it. The change applies to the next disc that you play."
+msgstr "Xi diski Blu-ray għandhom kummentarju bil-vidjo: tieqa żgħira fuq il-film, bil-ħoss tagħha stess. Tixgħelha fil-menu tad-diska, jew bil-buttuna tal-kummentarju tal-kontrolli tal-vidjo. Meta huwa mitfi, il-film jindaqq mingħajru. Il-bidla tapplika għad-diska li jmiss li ddoqq."
+
+msgctxt "#66662"
+msgid "Decode the film's sound to hear the commentary"
+msgstr "Iddekodifika l-ħoss tal-film biex tisma' l-kummentarju"
+
+msgctxt "#66663"
+msgid "For receivers and sound bars that get the film's sound untouched (passthrough). When on, that sound is decoded here while a commentary is on, so that you hear both, and it goes untouched again when the commentary ends. When off, it always goes untouched, and only the window of the commentary is shown."
+msgstr "Għal receivers u sound bars li jirċievu l-ħoss tal-film mhux mimsus (passthrough). Meta huwa mixgħul, dak il-ħoss jiġi ddekodifikat hawn waqt li kummentarju jkun mixgħul, biex tisma' t-tnejn, u jerġa' jgħaddi mhux mimsus meta l-kummentarju jispiċċa. Meta huwa mitfi, dejjem jgħaddi mhux mimsus, u tidher biss it-tieqa tal-kummentarju."
+
+msgctxt "#66664"
+msgid "Commentary"
+msgstr "Kummentarju"
+
+msgctxt "#66665"
+msgid "To hear it: Settings > Player > Discs"
+msgstr "Biex tisimgħu: Settings > Player > Diski"
+
+msgctxt "#66666"
+msgid "Commentary: no sound"
+msgstr "Kummentarju: l-ebda ħoss"
+
+msgctxt "#66667"
+msgid "Picture-in-picture commentary"
+msgstr "Kummentarju f'immaġni żgħira"
+
+msgctxt "#66668"
+msgid "{0:d} of {1:d}"
+msgstr "{0:d} minn {1:d}"
+
+msgctxt "#66669"
+msgid "Window and sound"
+msgstr "Tieqa u ħoss"
+
+msgctxt "#66670"
+msgid "Window"
+msgstr "Tieqa"
+
+msgctxt "#66671"
+msgid "Sound"
+msgstr "Ħoss"
+
+msgctxt "#66672"
+msgid "Window, no sound (passthrough)"
+msgstr "Tieqa, bla ħoss (passthrough)"
+
+msgctxt "#66673"
+msgid "Sound only (to keep the film smooth)"
+msgstr "Ħoss biss (biex il-film jibqa' jimxi ħarir)"
+
+msgctxt "#66674"
+msgid "There is none at this point of the disc"
+msgstr "M'hemm xejn f'dan il-punt tad-diska"
+
+msgctxt "#66675"
+msgid "Not allowed at this point of the disc"
+msgstr "Mhux permess f'dan il-punt tad-diska"
+
+msgctxt "#66676"
+msgid "Turn it on: Settings > Player > Discs"
+msgstr "Ixgħelu: Settings > Player > Diski"
+
+msgctxt "#66677"
+msgid "It could not be read from the disc"
+msgstr "Ma setax jinqara mid-diska"
+
+msgctxt "#66700"
+msgid "Equalizer, room and speakers"
+msgstr "Ekwalizzatur, kamra u speakers"
+
+msgctxt "#66701"
+msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
+msgstr "Aġġusta l-ħoss għall-ispeakers u l-kamra tiegħek: filtri, korrezzjoni tal-kamra, u d-daqs, il-livell u d-distanza ta' kull speaker. Jaħdem fuq il-ħoss li dan il-PC jiddekodifika. Il-ħoss passthrough jasal għand ir-receiver tiegħek mingħajr bidla."
+
+msgctxt "#66702"
+msgid "Filters for each speaker, from a text file"
+msgstr "Filtri għal kull speaker, minn fajl tat-test"
+
+msgctxt "#66703"
+msgid "Speakers"
+msgstr "Speakers"
+
+msgctxt "#66704"
+msgid "Size, level and distance of each one, for when no receiver takes care of it"
+msgstr "Daqs, livell u distanza ta' kull wieħed, għal meta l-ebda receiver ma jieħu ħsieb"
+
+msgctxt "#66705"
+msgid "When does this work?"
+msgstr "Meta jaħdem dan?"
+
+msgctxt "#66706"
+msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
+msgstr "Jaħdem fuq il-ħoss li dan il-PC jiddekodifika: mużika, TV, u films ukoll meta passthrough ikun mitfi. Il-ħoss Dolby u DTS f'passthrough imur għand ir-receiver tiegħek kif inhu. Biex tuża dan ma' kull film, itfi \"{0}\" f'dawn is-settings. Dolby Atmos u DTS:X imbagħad jindaqqu bħala surround, mingħajr l-effetti tal-għoli tagħhom."
+
+msgctxt "#66707"
+msgid "What plays now is in passthrough, so none of this changes it."
+msgstr "Dak li qed jindaqq bħalissa huwa f'passthrough, għalhekk xejn minn dan ma jibdlu."
+
+msgctxt "#66708"
+msgid "Use these speaker settings"
+msgstr "Uża dawn is-settings tal-ispeakers"
+
+msgctxt "#66709"
+msgid "The saved speaker settings cannot be read. Set them again."
+msgstr "Is-settings tal-ispeakers salvati ma jistgħux jinqraw. Erġa' stabbilihom."
+
+msgctxt "#66710"
+msgid "Large: it plays all of its bass"
+msgstr "Kbir: idoqq il-bass kollu tiegħu"
+
+msgctxt "#66711"
+msgid "Small: the subwoofer plays below {0} Hz"
+msgstr "Żgħir: is-subwoofer idoqq taħt {0} Hz"
+
+msgctxt "#66712"
+msgid "Front speakers"
+msgstr "Speakers ta' quddiem"
+
+msgctxt "#66713"
+msgid "Centre speaker"
+msgstr "Speaker taċ-ċentru"
+
+msgctxt "#66714"
+msgid "Side speakers"
+msgstr "Speakers tal-ġnub"
+
+msgctxt "#66715"
+msgid "Rear speakers"
+msgstr "Speakers ta' wara"
+
+msgctxt "#66716"
+msgid "Level"
+msgstr "Livell"
+
+msgctxt "#66717"
+msgid "Distance to your seat"
+msgstr "Distanza sal-post fejn toqgħod"
+
+msgctxt "#66718"
+msgid "Test sound"
+msgstr "Ħoss tat-test"
+
+msgctxt "#66719"
+msgid "Test every speaker, one after another"
+msgstr "Ittestja kull speaker, wieħed wara l-ieħor"
+
+msgctxt "#66720"
+msgid "Stop what is playing to hear the test sound."
+msgstr "Waqqaf dak li qed jindaqq biex tisma' l-ħoss tat-test."
+
+msgctxt "#66721"
+msgid "Set all speakers back to normal"
+msgstr "Erġa' qiegħed l-ispeakers kollha għan-normal"
+
+msgctxt "#66722"
+msgid "Front left"
+msgstr "Quddiem xellug"
+
+msgctxt "#66723"
+msgid "Front right"
+msgstr "Quddiem lemin"
+
+msgctxt "#66724"
+msgid "Centre"
+msgstr "Ċentru"
+
+msgctxt "#66725"
+msgid "Subwoofer"
+msgstr "Subwoofer"
+
+msgctxt "#66726"
+msgid "Side left"
+msgstr "Ġenb xellug"
+
+msgctxt "#66727"
+msgid "Side right"
+msgstr "Ġenb lemin"
+
+msgctxt "#66728"
+msgid "Rear left"
+msgstr "Wara xellug"
+
+msgctxt "#66729"
+msgid "Rear right"
+msgstr "Wara lemin"
+
+msgctxt "#66730"
+msgid "The picture is SDR but goes out inside HDR: what is set for the SDR of your display is not used"
+msgstr "L-immaġni hija SDR imma toħroġ ġewwa HDR: dak li huwa stabbilit għall-SDR tal-iskrin tiegħek ma jintużax"
+
+msgctxt "#66731"
+msgid "Your display, by hand"
+msgstr "L-iskrin tiegħek, bl-idejn"
+
+msgctxt "#66732"
+msgid "Fine adjustment for SDR"
+msgstr "Aġġustament fin għal SDR"
+
+msgctxt "#66733"
+msgid "Black, white, gamma, red, green, blue, temperature and tint, in finer steps than those of a TV, for the SDR that goes out: SDR films, and HDR ones on a display without HDR. It is kept for each display and is the same for every film. With all of it at 0 the picture is as Hades makes it."
+msgstr "Iswed, abjad, gamma, aħmar, aħdar, blu, temperatura u sfumatura, f'passi ifjen minn dawk ta' TV, għall-SDR li joħroġ: films SDR, u dawk HDR fuq skrin mingħajr HDR. Jinżamm għal kull skrin u huwa l-istess għal kull film. B'kollox fuq 0, l-immaġni hija kif jagħmilha Hades."
+
+msgctxt "#66734"
+msgid "Fine adjustment for HDR"
+msgstr "Aġġustament fin għal HDR"
+
+msgctxt "#66735"
+msgid "The same for the HDR that Hades maps to your display: a display has another mode for it, and what is right for one is not for the other. It is kept for each display. It does not act on Dolby Vision that goes out natively, nor on HDR that the TV adapts by itself: there the TV makes the picture."
+msgstr "L-istess għall-HDR li Hades jimmappja għall-iskrin tiegħek: skrin għandu modalità oħra għalih, u dak li huwa tajjeb għal waħda mhux tajjeb għall-oħra. Jinżamm għal kull skrin. Ma jaġixxix fuq Dolby Vision li joħroġ b'mod nattiv, u lanqas fuq HDR li t-TV jadatta waħdu: hemm it-TV jagħmel l-immaġni."
+
+msgctxt "#66736"
+msgid "Table of greys for SDR"
+msgstr "Tabella tal-griżi għal SDR"
+
+msgctxt "#66737"
+msgid "A file with a curve for red, another for green and another for blue, as a calibration program makes it with a meter: .cal, a one-dimensional .cube or a .clf. It goes after the 3D LUT, and both can be used at once. It is kept for each display."
+msgstr "Fajl b'kurva għall-aħmar, oħra għall-aħdar u oħra għall-blu, kif jagħmlu programm ta' kalibrazzjoni b'meter: .cal, .cube ta' dimensjoni waħda jew .clf. Imur wara l-LUT 3D, u t-tnejn jistgħu jintużaw f'daqqa. Jinżamm għal kull skrin."
+
+msgctxt "#66738"
+msgid "Table of greys for HDR"
+msgstr "Tabella tal-griżi għal HDR"
+
+msgctxt "#66739"
+msgid "The colours of your display, measured"
+msgstr "Il-kuluri tal-iskrin tiegħek, imkejla"
+
+msgctxt "#66740"
+msgid "For a display that was measured: the x and the y of its red, green, blue and white. Where Hades maps a film, no colour then goes past what your display can show. Left empty, Hades uses the colours that its settings or the display itself give. It is kept for each display."
+msgstr "Għal skrin li ġie mkejjel: l-x u l-y tal-aħmar, l-aħdar, il-blu u l-abjad tiegħu. Fejn Hades jimmappja film, l-ebda kulur mhu se jaqbeż dak li l-iskrin tiegħek jista' juri. Jekk tħallih vojt, Hades juża l-kuluri li jagħtu s-settings tiegħu jew l-iskrin innifsu. Jinżamm għal kull skrin."
+
+msgctxt "#66741"
+msgid "The film, to your taste"
+msgstr "Il-film, għall-gosti tiegħek"
+
+msgctxt "#66742"
+msgid "Where the highlights start to be compressed"
+msgstr "Fejn il-partijiet qawwija jibdew jiġu kkompressati"
+
+msgctxt "#66743"
+msgid "A film brighter than your display has to be compressed. Lower: earlier, with more detail left in the highlights and a dimmer picture. Higher: later, with the picture as bright as it was mastered up to further up, and less detail in the highlights. A scene that fits in your display is not touched."
+msgstr "Film aktar qawwi mill-iskrin tiegħek irid jiġi kkompressat. Aktar baxx: aktar kmieni, b'aktar dettall fil-partijiet qawwija u immaġni aktar fjakka. Ogħla: aktar tard, bl-immaġni qawwija kif ġiet mastered sa aktar 'il fuq, u inqas dettall fil-partijiet qawwija. Xena li tidħol fl-iskrin tiegħek ma tintmessx."
+
+msgctxt "#66744"
+msgid "Highlights"
+msgstr "Partijiet qawwija"
+
+msgctxt "#66745"
+msgid "The light just under the maximum. Lower: the highlights are further apart from each other, with more detail. Higher: they are brighter. The maximum does not move."
+msgstr "Id-dawl eżatt taħt il-massimu. Aktar baxx: il-partijiet qawwija huma aktar 'il bogħod minn xulxin, b'aktar dettall. Ogħla: huma aktar qawwija. Il-massimu ma jiċċaqlaqx."
+
+msgctxt "#66746"
+msgid "Midtones"
+msgstr "Toni tan-nofs"
+
+msgctxt "#66747"
+msgid "The light of faces and rooms, darker or brighter. Black and the maximum do not move."
+msgstr "Id-dawl tal-uċuħ u l-kmamar, aktar skur jew aktar qawwi. L-iswed u l-massimu ma jiċċaqalqux."
+
+msgctxt "#66748"
+msgid "Shadows"
+msgstr "Dellijiet"
+
+msgctxt "#66749"
+msgid "What is almost black, more hidden or easier to see. Black itself stays black."
+msgstr "Dak li huwa kważi iswed, aktar moħbi jew aktar faċli tarah. L-iswed innifsu jibqa' iswed."
+
+msgctxt "#66750"
+msgid "Colour of the highlights"
+msgstr "Kulur tal-partijiet qawwija"
+
+msgctxt "#66751"
+msgid "Lower: the brightest lights go to white, as film does. Higher: they keep more of their own colour. It acts only in the scenes that do not fit in your display."
+msgstr "Aktar baxx: l-aktar dwal qawwija jmorru għall-abjad, kif jagħmel il-film tal-films. Ogħla: iżommu aktar mill-kulur tagħhom. Jaġixxi biss fix-xeni li ma jidħlux fl-iskrin tiegħek."
+
+msgctxt "#66752"
+msgid "Time to follow a brighter scene"
+msgstr "Ħin biex issegwi xena aktar qawwija"
+
+msgctxt "#66753"
+msgid "Within a scene of HDR10 that is measured, how long the picture takes to settle when something brighter appears. At once is the most faithful; a cut to another scene is always followed at once."
+msgstr "F'xena ta' HDR10 li titkejjel, kemm iddum l-immaġni biex toqgħod meta jidher xi ħaġa aktar qawwija. Minnufih huwa l-aktar fidil; qatgħa għal xena oħra dejjem tiġi segwita minnufih."
+
+msgctxt "#66754"
+msgid "Time to follow a dimmer scene"
+msgstr "Ħin biex issegwi xena aktar skura"
+
+msgctxt "#66755"
+msgid "How long it takes to open up again when that light goes away within the same scene. As Hades does it, it waits for the next scene, so that nothing is seen to move."
+msgstr "Kemm iddum biex terġa' tinfetaħ meta dak id-dawl jitlaq fl-istess xena. Kif jagħmilha Hades, jistenna x-xena li jmiss, biex ma jidher xejn jiċċaqlaq."
+
+msgctxt "#66756"
+msgid "Maximum light of the film"
+msgstr "Dawl massimu tal-film"
+
+msgctxt "#66757"
+msgid "For an HDR10 film whose data say less or more than it has. By default, what the film says, or what is measured in each scene. If less is typed than the film has, what passes it is lost."
+msgstr "Għal film HDR10 li d-data tiegħu tgħid inqas jew aktar milli għandu. B'default, dak li jgħid il-film, jew dak li jitkejjel f'kull xena. Jekk tikteb inqas milli għandu l-film, dak li jaqbżu jintilef."
+
+msgctxt "#66758"
+msgid "Your curve"
+msgstr "Il-kurva tiegħek"
+
+msgctxt "#66759"
+msgid "One of the curves drawn on the Hades page of your phone or computer. Some correct the automatic curve of each scene and others replace it. Black, the maximum of your display and the order of the lights are always kept."
+msgstr "Waħda mill-kurvi ddisinjati fuq il-paġna ta' Hades tat-telefon jew il-kompjuter tiegħek. Xi wħud jikkoreġu l-kurva awtomatika ta' kull xena u oħrajn jissostitwixxuha. L-iswed, il-massimu tal-iskrin tiegħek u l-ordni tad-dwal dejjem jinżammu."
+
+msgctxt "#66760"
+msgid "The automatic one"
+msgstr "Dik awtomatika"
+
+msgctxt "#66761"
+msgid "What the film says"
+msgstr "Dak li jgħid il-film"
+
+msgctxt "#66762"
+msgid "At once"
+msgstr "Minnufih"
+
+msgctxt "#66763"
+msgid "Not until the next scene"
+msgstr "Mhux qabel ix-xena li jmiss"
+
+msgctxt "#66764"
+msgid "{0:.1f} s"
+msgstr "{0:.1f} s"
+
+msgctxt "#66765"
+msgid "{0:+d} %"
+msgstr "{0:+d} %"
+
+msgctxt "#66766"
+msgid "{0:+d}°"
+msgstr "{0:+d}°"
+
+msgctxt "#66767"
+msgid "Saturation"
+msgstr "Saturazzjoni"
+
+msgctxt "#66768"
+msgid "How strong the colours of the film are, greys and whites aside: those never change. At the lowest the film is in black and white. No colour goes past what your display can show."
+msgstr "Kemm huma qawwija l-kuluri tal-film, apparti l-griżi u l-bojod: dawk qatt ma jinbidlu. Fl-aktar baxx il-film ikun iswed u abjad. L-ebda kulur ma jaqbeż dak li l-iskrin tiegħek jista' juri."
+
+msgctxt "#66769"
+msgid "Hue"
+msgstr "Sfumatura"
+
+msgctxt "#66770"
+msgid "It turns all the colours at once: reds towards orange and greens towards blue, or the other way round. Greys and whites do not change."
+msgstr "Iddawwar il-kuluri kollha f'daqqa: l-ħomor lejn l-oranġjo u l-ħodor lejn il-blu, jew bil-kontra. Il-griżi u l-bojod ma jinbidlux."
+
+msgctxt "#66771"
+msgid "Saturation of the reds"
+msgstr "Saturazzjoni tal-ħomor"
+
+msgctxt "#66772"
+msgid "Saturation of the yellows"
+msgstr "Saturazzjoni tas-sofor"
+
+msgctxt "#66773"
+msgid "Saturation of the greens"
+msgstr "Saturazzjoni tal-ħodor"
+
+msgctxt "#66774"
+msgid "Saturation of the cyans"
+msgstr "Saturazzjoni taċ-ċjan"
+
+msgctxt "#66775"
+msgid "Saturation of the blues"
+msgstr "Saturazzjoni tal-blu"
+
+msgctxt "#66776"
+msgid "Saturation of the magentas"
+msgstr "Saturazzjoni tal-maġenta"
+
+msgctxt "#66777"
+msgid "Only of that colour, with the ones beside it joined smoothly. Greys and whites do not change."
+msgstr "Ta' dak il-kulur biss, b'dawk ta' ħdejh imwaħħlin bla xkiel. Il-griżi u l-bojod ma jinbidlux."
+
+msgctxt "#66778"
+msgid "Hue of the reds"
+msgstr "Sfumatura tal-ħomor"
+
+msgctxt "#66779"
+msgid "Hue of the yellows"
+msgstr "Sfumatura tas-sofor"
+
+msgctxt "#66780"
+msgid "Hue of the greens"
+msgstr "Sfumatura tal-ħodor"
+
+msgctxt "#66781"
+msgid "Hue of the cyans"
+msgstr "Sfumatura taċ-ċjan"
+
+msgctxt "#66782"
+msgid "Hue of the blues"
+msgstr "Sfumatura tal-blu"
+
+msgctxt "#66783"
+msgid "Hue of the magentas"
+msgstr "Sfumatura tal-maġenta"
+
+msgctxt "#66784"
+msgid "It takes that colour towards the ones beside it, and leaves the rest as they are."
+msgstr "Tieħu dak il-kulur lejn dawk ta' ħdejh, u tħalli l-bqija kif inhuma."
+
+msgctxt "#66785"
+msgid "Black"
+msgstr "Iswed"
+
+msgctxt "#66786"
+msgid "White"
+msgstr "Abjad"
+
+msgctxt "#66787"
+msgid "Gamma"
+msgstr "Gamma"
+
+msgctxt "#66788"
+msgid "Red, in the light"
+msgstr "Aħmar, fid-dawl"
+
+msgctxt "#66789"
+msgid "Green, in the light"
+msgstr "Aħdar, fid-dawl"
+
+msgctxt "#66790"
+msgid "Blue, in the light"
+msgstr "Blu, fid-dawl"
+
+msgctxt "#66791"
+msgid "Red, in the dark"
+msgstr "Aħmar, fid-dlam"
+
+msgctxt "#66792"
+msgid "Green, in the dark"
+msgstr "Aħdar, fid-dlam"
+
+msgctxt "#66793"
+msgid "Blue, in the dark"
+msgstr "Blu, fid-dlam"
+
+msgctxt "#66794"
+msgid "Temperature of the white"
+msgstr "Temperatura tal-abjad"
+
+msgctxt "#66795"
+msgid "Tint of the white"
+msgstr "Sfumatura tal-abjad"
+
+msgctxt "#66796"
+msgid "It lifts or lowers what is almost black, for a display that hides the shadows or shows its black grey."
+msgstr "Tgħolli jew tniżżel dak li huwa kważi iswed, għal skrin li jaħbi d-dellijiet jew juri l-iswed tiegħu griż."
+
+msgctxt "#66797"
+msgid "How much of the maximum light is taken away. There is no more than the maximum of your display to give."
+msgstr "Kemm jitneħħa mid-dawl massimu. M'hemmx aktar mill-massimu tal-iskrin tiegħek x'tagħti."
+
+msgctxt "#66798"
+msgid "Higher: darker midtones, as on a display with a higher gamma. Black and white do not move."
+msgstr "Ogħla: toni tan-nofs aktar skuri, bħal fuq skrin b'gamma ogħla. L-iswed u l-abjad ma jiċċaqalqux."
+
+msgctxt "#66799"
+msgid "How much of this colour there is in the bright part of the picture. More of one is less of the other two: nothing goes past the maximum."
+msgstr "Kemm hemm minn dan il-kulur fil-parti qawwija tal-immaġni. Aktar minn wieħed ifisser inqas mit-tnejn l-oħra: xejn ma jaqbeż il-massimu."
+
+msgctxt "#66800"
+msgid "How much of this colour there is next to black. It fades towards white, where it does nothing."
+msgstr "Kemm hemm minn dan il-kulur ħdejn l-iswed. Jintilef lejn l-abjad, fejn ma jagħmel xejn."
+
+msgctxt "#66801"
+msgid "Lower: a warmer white. Higher: a bluer one. The white of films is 6500 K."
+msgstr "Aktar baxx: abjad aktar sħun. Ogħla: wieħed aktar kiesaħ. L-abjad tal-films huwa 6500 K."
+
+msgctxt "#66802"
+msgid "The white, greener or more magenta."
+msgstr "L-abjad, aktar aħdar jew aktar maġenta."
+
+msgctxt "#66803"
+msgid "Back to normal"
+msgstr "Lura għan-normal"
+
+msgctxt "#66804"
+msgid "Everything in this window goes back to its centre."
+msgstr "Kull ma hemm f'din it-tieqa jerġa' lura fiċ-ċentru tiegħu."
+
+msgctxt "#66805"
+msgid "Compare: the left half without it"
+msgstr "Qabbel: in-nofs tax-xellug mingħajru"
+
+msgctxt "#66806"
+msgid "For 15 seconds, the left half of the film goes without the adjustments of your display. This window steps aside meanwhile: OK brings it back."
+msgstr "Għal 15-il sekonda, in-nofs tax-xellug tal-film imur mingħajr l-aġġustamenti tal-iskrin tiegħek. Din it-tieqa titwarrab sadanittant: OK ġġibha lura."
+
+msgctxt "#66807"
+msgid "Red, x"
+msgstr "Aħmar, x"
+
+msgctxt "#66808"
+msgid "Red, y"
+msgstr "Aħmar, y"
+
+msgctxt "#66809"
+msgid "Green, x"
+msgstr "Aħdar, x"
+
+msgctxt "#66810"
+msgid "Green, y"
+msgstr "Aħdar, y"
+
+msgctxt "#66811"
+msgid "Blue, x"
+msgstr "Blu, x"
+
+msgctxt "#66812"
+msgid "Blue, y"
+msgstr "Blu, y"
+
+msgctxt "#66813"
+msgid "White, x"
+msgstr "Abjad, x"
+
+msgctxt "#66814"
+msgid "White, y"
+msgstr "Abjad, y"
+
+msgctxt "#66815"
+msgid "As a meter gives it. The white of films is 0.3127 and 0.3290."
+msgstr "Kif jagħtih meter. L-abjad tal-films huwa 0.3127 u 0.3290."
+
+msgctxt "#66816"
+msgid "They cannot be the colours of a display, and are not used"
+msgstr "Ma jistgħux ikunu l-kuluri ta' skrin, u ma jintużawx"
+
+msgctxt "#66817"
+msgid "The film, by hand"
+msgstr "Il-film, bl-idejn"
+
+msgctxt "#66818"
+msgid "Your display, by hand"
+msgstr "L-iskrin tiegħek, bl-idejn"
+
+msgctxt "#66819"
+msgid "The picture profile of this film sets it: it is changed in the profile."
+msgstr "Il-profil tal-immaġni ta' dan il-film jistabbilih: jinbidel fil-profil."
+
+msgctxt "#66820"
+msgid "Nothing is set"
+msgstr "Xejn mhu stabbilit"
+
+msgctxt "#66821"
+msgid "In use"
+msgstr "Qed jintuża"
+
+msgctxt "#66822"
+msgid "The TV makes this picture"
+msgstr "It-TV jagħmel din l-immaġni"
+
+msgctxt "#66823"
+msgid "This video is drawn without shaders (DRM PRIME)"
+msgstr "Dan il-vidjo huwa ddisinjat mingħajr shaders (DRM PRIME)"
+
+msgctxt "#66824"
+msgid "This picture is not mapped to the display"
+msgstr "Din l-immaġni mhix immappjata għall-iskrin"
+
+msgctxt "#66825"
+msgid "The scenes of this film are not being measured"
+msgstr "Ix-xeni ta' dan il-film mhux qed jitkejlu"
+
+msgctxt "#66826"
+msgid "This film says it scene by scene"
+msgstr "Dan il-film jgħidha xena b'xena"
+
+msgctxt "#66827"
+msgid "It cannot be used"
+msgstr "Ma jistax jintuża"
+
+msgctxt "#66828"
+msgid "It is being read"
+msgstr "Qed jinqara"
+
+msgctxt "#66829"
+msgid "It could not be drawn, so the picture goes without it"
+msgstr "Ma setax jiġi ddisinjat, għalhekk l-immaġni tmur mingħajru"
+
+msgctxt "#66830"
+msgid "No video is playing"
+msgstr "Mhux qed jindaqq vidjo"
+
+msgctxt "#66831"
+msgid "The shape of your screen"
+msgstr "Il-forma tal-iskrin tiegħek"
+
+msgctxt "#66832"
+msgid "Screen shape"
+msgstr "Forma tal-iskrin"
+
+msgctxt "#66833"
+msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is, unless you turn on \"Make native Dolby Vision smaller\" (Expert level)."
+msgstr "Għal skrin ta' projector usa' minn 16:9, jew skrin li t-truf tiegħu huma moħbija. Il-film jitqiegħed kollu fih, kbir kemm jista' jkun u mingħajr il-linji suwed li jġorr, u l-menus, is-sottotitli u r-ritratti jidħlu ġewwa wkoll. Jinżamm għal kull skrin. Dolby Vision nattiv jidħol ukoll fejn xejn mill-film ma jintilef bih. Film li jidħol biss billi jiċkien jibqa' fejn hu, sakemm ma tixgħelx \"Ċekken id-Dolby Vision nattiv\" (livell Espert)."
+
+msgctxt "#66834"
+msgid "The whole picture"
+msgstr "L-immaġni kollha"
+
+msgctxt "#66836"
+msgid "Its place"
+msgstr "Il-post tiegħu"
+
+msgctxt "#66837"
+msgid "In the middle"
+msgstr "Fin-nofs"
+
+msgctxt "#66838"
+msgid "At the top"
+msgstr "Fil-quċċata"
+
+msgctxt "#66839"
+msgid "curve by hand"
+msgstr "kurva bl-idejn"
+
+msgctxt "#66840"
+msgid "colour by hand"
+msgstr "kulur bl-idejn"
+
+msgctxt "#66841"
+msgid "scenes slowed by hand"
+msgstr "xeni mnaqqsa bl-idejn"
+
+msgctxt "#66842"
+msgid "film light typed"
+msgstr "dawl tal-film miktub"
+
+msgctxt "#66843"
+msgid "By hand"
+msgstr "Bl-idejn"
+
+msgctxt "#66844"
+msgid "fine adjustment"
+msgstr "aġġustament fin"
+
+msgctxt "#66845"
+msgid "greys"
+msgstr "griżi"
+
+msgctxt "#66846"
+msgid "colours"
+msgstr "kuluri"
+
+msgctxt "#66847"
+msgid "by hand"
+msgstr "bl-idejn"
+
+msgctxt "#66848"
+msgid "not applied: SDR sent as HDR"
+msgstr "mhux applikat: SDR mibgħut bħala HDR"
+
+msgctxt "#66849"
+msgid "Off for this video, so that it plays smoothly"
+msgstr "Mitfi għal dan il-vidjo, biex jindaqq ħarir"
+
+msgctxt "#66850"
+msgid "At the bottom"
+msgstr "Fil-qiegħ"
+
+msgctxt "#66851"
+msgid "Where your screen is within the picture that the projector sends, when that picture is taller than the screen."
+msgstr "Fejn jinsab l-iskrin tiegħek fl-immaġni li jibgħat il-projector, meta dik l-immaġni tkun itwal mill-iskrin."
+
+msgctxt "#66852"
+msgid "Hidden at the top"
+msgstr "Moħbi fuq"
+
+msgctxt "#66853"
+msgid "Hidden at the bottom"
+msgstr "Moħbi isfel"
+
+msgctxt "#66854"
+msgid "Hidden at the left"
+msgstr "Moħbi fuq ix-xellug"
+
+msgctxt "#66855"
+msgid "Hidden at the right"
+msgstr "Moħbi fuq il-lemin"
+
+msgctxt "#66856"
+msgid "How much of the picture is not seen at this edge of your screen. Nothing is drawn there: the film becomes a little smaller and stays whole."
+msgstr "Kemm mill-immaġni ma jidhirx f'dan it-tarf tal-iskrin tiegħek. Hemm ma jiġi ddisinjat xejn: il-film jiċkien ftit u jibqa' sħiħ."
+
+msgctxt "#66858"
+msgid "Another shape"
+msgstr "Forma oħra"
+
+msgctxt "#66859"
+msgid "The width of your screen divided by its height, such as 2.37. From 1 to 4."
+msgstr "Il-wisa' tal-iskrin tiegħek diviża bit-tul tiegħu, bħal 2.37. Minn 1 sa 4."
+
+msgctxt "#66860"
+msgid "Type a number from 1 to 4, such as 2.37"
+msgstr "Ikteb numru minn 1 sa 4, bħal 2.37"
+
+msgctxt "#66861"
+msgid "Adjust it over the picture"
+msgstr "Aġġustah fuq l-immaġni"
+
+msgctxt "#66862"
+msgid "The same values in a small window. With a film behind it, you see it move as you change them."
+msgstr "L-istess valuri f'tieqa żgħira. B'film warajha, tarah jiċċaqlaq waqt li tibdilhom."
+
+msgctxt "#66863"
+msgid "Native Dolby Vision: this film only goes in made smaller, so it stays where it is. The menus and subtitles go inside"
+msgstr "Dolby Vision nattiv: dan il-film jidħol biss billi jiċkien, għalhekk jibqa' fejn hu. Il-menus u s-sottotitli jidħlu ġewwa"
+
+msgctxt "#66864"
+msgid "Not used: native Dolby Vision would have to be made smaller"
+msgstr "Ma jintużax: Dolby Vision nattiv kien ikollu jiċkien"
+
+msgctxt "#66865"
+msgid "No black bars seen yet"
+msgstr "Għadhom ma dehrux linji suwed"
+
+msgctxt "#66866"
+msgid "The film is being watched to learn its black. Nothing changes yet"
+msgstr "Il-film qed jiġi osservat biex jitgħallem l-iswed tiegħu. Għadu ma jinbidel xejn"
+
+msgctxt "#66867"
+msgid "This film has a true black: there is nothing to take out"
+msgstr "Dan il-film għandu iswed veru: m'hemm xejn x'jitneħħa"
+
+msgctxt "#66868"
+msgid "Leave it as it is"
+msgstr "Ħalliha kif inhi"
+
+msgctxt "#66869"
+msgid "Learn its black and lower it"
+msgstr "Tgħallem l-iswed tiegħu u niżżlu"
+
+msgctxt "#66870"
+msgid "A film whose black is grey"
+msgstr "Film li l-iswed tiegħu huwa griż"
+
+msgctxt "#66871"
+msgid "For a film made with its black too light, where no scene is ever truly dark. Its black is learned over several minutes and many scenes, never from one scene, so a scene in fog stays as it is. It then changes at a cut, and it goes back at once if a darker picture appears. It works on the HDR10 films whose scenes are measured and on the Dolby Vision films that go out as HDR10 or SDR."
+msgstr "Għal film magħmul bl-iswed tiegħu ċar wisq, fejn ebda xena qatt ma tkun verament skura. L-iswed tiegħu jitgħallem fuq diversi minuti u ħafna xeni, qatt minn xena waħda, għalhekk xena fiċ-ċpar tibqa' kif inhi. Imbagħad jinbidel meta jkun hemm qatgħa, u jmur lura mill-ewwel jekk tidher immaġni aktar skura. Jaħdem fuq il-films HDR10 li x-xeni tagħhom jitkejlu u fuq il-films Dolby Vision li joħorġu bħala HDR10 jew SDR."
+
+msgctxt "#66872"
+msgid "HDR10 scenes: leave out burnt-in subtitles"
+msgstr "Xeni HDR10: ħalli barra s-sottotitli maħruqin fl-immaġni"
+
+msgctxt "#66873"
+msgid "When a subtitle that is part of the picture is the brightest thing in a scene, the scene is mapped by the film and not by the letters, so the picture does not change when a line comes and goes. The black bars do not count for the light of the scene either. It changes nothing else."
+msgstr "Meta sottotitlu li huwa parti mill-immaġni jkun l-aktar ħaġa qawwija f'xena, ix-xena tiġi mmappjata skont il-film u mhux skont l-ittri, biex l-immaġni ma tinbidilx meta linja tiġi u titlaq. Il-linji suwed lanqas ma jgħoddu għad-dawl tax-xena. Ma jibdel xejn aktar."
+
+msgctxt "#66874"
+msgid "film black lowered"
+msgstr "iswed tal-film imniżżel"
+
+msgctxt "#66875"
+msgid "burnt-in subtitles counted"
+msgstr "sottotitli maħruqin magħduda"
+
+msgctxt "#66876"
+msgid "Make native Dolby Vision smaller"
+msgstr "Ċekken id-Dolby Vision nattiv"
+
+msgctxt "#66877"
+msgid "For a film in native Dolby Vision that does not fit in your screen at its own size, such as one of 16:9 on a screen of 2.35:1. On, it is made smaller to go in whole, still in Dolby Vision. Some of its finest detail is lost, as it is when it goes out in HDR10. Off, it stays where it is, with every detail, and part of it falls outside your screen. A film that fits without losing anything goes in by itself."
+msgstr "Għal film f'Dolby Vision nattiv li ma jidħolx fl-iskrin tiegħek bid-daqs tiegħu stess, bħal wieħed ta' 16:9 fuq skrin ta' 2.35:1. Mixgħul, jiċkien biex jidħol kollu, xorta f'Dolby Vision. Xi ftit mill-aktar dettall fin tiegħu jintilef, kif jiġri meta joħroġ f'HDR10. Mitfi, jibqa' fejn hu, b'kull dettall, u parti minnu taqa' barra mill-iskrin tiegħek. Film li jidħol mingħajr ma jitlef xejn jidħol waħdu."
+
+msgctxt "#66878"
+msgid "Native Dolby Vision, made smaller to go in whole: some of its finest detail is lost"
+msgstr "Dolby Vision nattiv, imċekken biex jidħol kollu: xi ftit mill-aktar dettall fin jintilef"
+
+msgctxt "#66879"
+msgid "Native Dolby Vision, back in its place: made smaller, it did not play smoothly"
+msgstr "Dolby Vision nattiv, lura f'postu: imċekken, ma ndaqqx ħarir"
+
+msgctxt "#66880"
+msgid "On: native Dolby Vision, moved into your screen at its own size"
+msgstr "Mixgħul: Dolby Vision nattiv, imċaqlaq ġol-iskrin tiegħek bid-daqs tiegħu stess"
+
+msgctxt "#66900"
+msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."
+msgstr "Kull modalità tal-immaġni tal-projector iżżomm id-dawl, il-gamma u l-kuluri tagħha: b'oħra, jinbidlu dawk ukoll."
+
+msgctxt "#66901"
+msgid "How strong its light is. With more, its fan is louder and its lamp or laser wears out sooner."
+msgstr "Kemm hu qawwi d-dawl tiegħu. B'aktar, il-fann tiegħu jinstema' aktar u l-lampa jew il-lejżer tiegħu jitmermru aktar malajr."
+
+msgctxt "#66902"
+msgid "The same light, in small steps."
+msgstr "L-istess dawl, f'passi żgħar."
+
+msgctxt "#66903"
+msgid "It lowers its light by itself in dark scenes, for a deeper black, and raises it again in bright ones."
+msgstr "Inaqqas id-dawl tiegħu waħdu fix-xeni skuri, għal iswed aktar fond, u jerġa' jgħollih f'dawk qawwija."
+
+msgctxt "#66904"
+msgid "It closes its aperture by itself in dark scenes, for a deeper black."
+msgstr "Jagħlaq l-apertura tiegħu waħdu fix-xeni skuri, għal iswed aktar fond."
+
+msgctxt "#66905"
+msgid "The projector's own control for a deeper black."
+msgstr "Il-kontroll proprju tal-projector għal iswed aktar fond."
+
+msgctxt "#66906"
+msgid "The projector's own control of the contrast of dark scenes."
+msgstr "Il-kontroll proprju tal-projector tal-kuntrast tax-xeni skuri."
+
+msgctxt "#66907"
+msgid "How the light goes from black to white. For SDR films in a dark room, 2.4 is the usual one."
+msgstr "Kif id-dawl imur mill-iswed għall-abjad. Għal films SDR f'kamra skura, 2.4 hija tas-soltu."
+
+msgctxt "#66908"
+msgid "The curve that a gamma of your own begins from."
+msgstr "Il-kurva li minnha tibda gamma tiegħek stess."
+
+msgctxt "#66909"
+msgid "The tint of white: a lower number is warmer. Films are made for 6500 K."
+msgstr "L-isfumatura tal-abjad: numru aktar baxx huwa aktar sħun. Il-films huma magħmula għal 6500 K."
+
+msgctxt "#66910"
+msgid "The colours that the projector expects in the signal. With one that is not that of the film, they look dull or too strong."
+msgstr "Il-kuluri li l-projector jistenna fis-sinjal. B'wieħed li mhuwiex dak tal-film, jidhru mitfija jew qawwija wisq."
+
+msgctxt "#66911"
+msgid "How bright HDR looks as a whole."
+msgstr "Kemm jidher qawwi l-HDR b'mod ġenerali."
+
+msgctxt "#66912"
+msgid "Whether it fits HDR to its light once for the whole film, scene by scene or frame by frame."
+msgstr "Jekk jadattax l-HDR għad-dawl tiegħu darba għall-film kollu, xena b'xena jew frejm b'frejm."
+
+msgctxt "#66913"
+msgid "What kind of video the projector takes the signal for. On Automatic, the signal says it."
+msgstr "X'tip ta' vidjo l-projector jieħu li huwa s-sinjal. F'Awtomatiku, jgħidu s-sinjal."
+
+msgctxt "#66914"
+msgid "It sets the brightness of HDR by itself, from what the film says of its own light."
+msgstr "Jistabbilixxi d-dija tal-HDR waħdu, minn dak li jgħid il-film dwar id-dawl tiegħu stess."
+
+msgctxt "#66915"
+msgid "It fits HDR to your screen, whose size and gain are written in the projector's own menu."
+msgstr "Jadatta l-HDR għall-iskrin tiegħek, li d-daqs u l-gain tiegħu jinkitbu fil-menu tal-projector innifsu."
+
+msgctxt "#66916"
+msgid "How bright HDR looks with the Theater Optimizer."
+msgstr "Kemm jidher qawwi l-HDR bit-Theater Optimizer."
+
+msgctxt "#66917"
+msgid "It shows more pixels than its panels have, by moving each one very fast."
+msgstr "Juri aktar pikseli milli għandhom il-pannelli tiegħu, billi jċaqlaq kull wieħed malajr ħafna."
+
+msgctxt "#66918"
+msgid "How it treats fine detail and edges."
+msgstr "Kif jittratta d-dettall fin u t-truf."
+
+msgctxt "#66919"
+msgid "It makes up frames between those of the film, for a smoother movement. Off, the film stays as it was shot."
+msgstr "Joħloq frejms bejn dawk tal-film, għal moviment aktar ħarir. Mitfi, il-film jibqa' kif ġie ffilmjat."
+
+msgctxt "#66920"
+msgid "Less delay between what you press and what you see, for games. A film does not need it."
+msgstr "Inqas dewmien bejn dak li tagħfas u dak li tara, għal-logħob. Film ma għandux bżonnu."
+
+msgctxt "#66921"
+msgid "The range from black to white that the projector expects. Automatic suits nearly every signal."
+msgstr "Il-medda minn iswed għal abjad li jistenna l-projector. Awtomatiku jixraq kważi lil kull sinjal."
+
+msgctxt "#66922"
+msgid "It hides the edges of the picture."
+msgstr "Jaħbi t-truf tal-immaġni."
+
+msgctxt "#66923"
+msgid "It stretches the picture for an anamorphic lens in front of the projector. Without one, leave it off."
+msgstr "Iġebbed l-immaġni għal lenti anamorfika quddiem il-projector. Mingħajr waħda, ħallih mitfi."
+
+msgctxt "#66924"
+msgid "The lock of the lens that the projector itself has."
+msgstr "Il-lokk tal-lenti li għandu l-projector innifsu."
+
+msgctxt "#66925"
+msgid "It shows the projector's own pattern to focus by, instead of the film."
+msgstr "Juri l-mudell proprju tal-projector biex tiffokaw bih, minflok il-film."
+
+msgctxt "#66926"
+msgid "The places of the lens that you saved in the projector. It takes some seconds to get to one."
+msgstr "Il-postijiet tal-lenti li ssalvajt fil-projector. Jieħu ftit sekondi biex jasal f'wieħed."
+
+msgctxt "#66927"
+msgid "The signal that reaches the projector, as the projector itself says: a way to know whether something in between changes what Hades sends."
+msgstr "Is-sinjal li jasal għand il-projector, kif jgħid il-projector innifsu: mod biex tkun taf jekk xi ħaġa fin-nofs tibdilx dak li jibgħat Hades."
+
+msgctxt "#66928"
+msgid "How long its lamp or laser has been lit, as the projector counts it."
+msgstr "Kemm ilha mixgħula l-lampa jew il-lejżer tiegħu, kif jgħoddha l-projector."
+
+msgctxt "#66929"
+msgid "Once off, it cools down for a while before it can be turned on again."
+msgstr "Ladarba jintefa, jibred għal ftit qabel ma jkun jista' jerġa' jinxtegħel."
+
+msgctxt "#66930"
+msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
+msgstr "Dak li ftit nies jibdlu: jinsab hemm mill-bidu fejn is-settings tiegħek huma fil-livell Avvanzat jew Espert."
+
+msgctxt "#66931"
+msgid "A curve that is not saved yet"
+msgstr "Kurva li għadha mhix salvata"
+
+msgctxt "#66932"
+msgid "Curve {}"
+msgstr "Kurva {}"
+
+msgctxt "#66933"
+msgid "Recent searches"
+msgstr "Tiftix riċenti"
+
+msgctxt "#66934"
+msgid "Clear recent searches"
+msgstr "Ħassar it-tiftix riċenti"
+
+msgctxt "#66935"
+msgid "Searches in"
+msgstr "Ifittex f'"
+
+msgctxt "#66950"
+msgid "Raise the clock of the graphics card when a video falls behind"
+msgstr "Għolli l-arloġġ tal-kard grafika meta vidjo jibqa' lura"
+
+msgctxt "#66951"
+msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
+msgstr "Biss għall-grafika AMD. Xi wħud minnhom, l-aktar dawk li huma parti mill-proċessur, jibqgħu f'arloġġ baxx waqt li jdoqq vidjo tqil, u jintilfu immaġni. Meta Hades ikejjel dak, jgħolli l-arloġġ għal dak il-vidjo, jiċċekkja li jgħin, u jreġġgħu jekk ma jgħinx. L-arloġġ imur lura għal dak li kien meta l-vidjo jispiċċa jew jitwaqqaf għal ftit. L-immaġni huma l-istess; il-PC sadanittant juża aktar elettriku. Ma jinbidel xejn għal vidjo li jdoqq tajjeb."
+
+msgctxt "#66952"
+msgid "The graphics card does not draw all the pictures of this 3D video in time. Both views are shown."
+msgstr "Il-kard grafika ma tiddisinjax l-immaġni kollha ta' dan il-vidjo 3D fil-ħin. Jidhru ż-żewġ veduti."
+
+msgctxt "#66953"
+msgid "Copying the pictures of the two views of this 3D video takes longer than there is time for. Both views are shown."
+msgstr "L-ikkupjar tal-immaġni taż-żewġ veduti ta' dan il-vidjo 3D jieħu aktar fit-tul milli hemm ħin għalih. Jidhru ż-żewġ veduti."
+
+msgctxt "#66954"
+msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
+msgstr "Dan il-vidjo 3D jintwera b'inqas immaġni fis-sekonda, f'distanzi indaqs: il-kard grafika ma tiddisinjahomx kollha fil-ħin."
+
+msgctxt "#66955"
+msgid "The video is shown in a 48 Hz mode that the display does not announce. Keep it only if the whole picture is steady and its colours are right, in the video and in this window: some displays show nothing, and others a picture broken into lines or with wrong colours. Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
+msgstr "Il-vidjo jintwera f'modalità ta' 48 Hz li l-iskrin ma jħabbarx. Żommha biss jekk l-immaġni kollha tkun wieqfa u l-kuluri tagħha jkunu sew, fil-vidjo u f'din it-tieqa: xi skrins ma juru xejn, u oħrajn immaġni mkissra f'linji jew b'kuluri ħżiena. Mingħajr tweġiba, Kodi jmur lura għall-għażla tiegħu stess fi {0} sekondi. It-tweġiba tinżamm għal dan l-iskrin."
+
+msgctxt "#66956"
+msgid "Kodi is back in its own choice. The next video of 48 fps tries another form of 48 Hz on this display."
+msgstr "Kodi reġa' fl-għażla tiegħu stess. Il-vidjo ta' 48 fps li jmiss jipprova forma oħra ta' 48 Hz fuq dan l-iskrin."
+
+msgctxt "#66957"
+msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of a mode of the display's own, for that video only. Two forms are tried, one after the other: the display's 60 Hz mode at four fifths of its speed, which needs the least of the cable and the display, only where the display's own description allows it; and, with the next such video, its 24 Hz mode at twice its speed. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. A 3D video gets it only where the display is switched to 3D with its remote: with Switch the display to 3D (HDMI) at Automatic, keep 2160p or Off, unless the display takes that 3D by itself. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 60 or 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back."
+msgstr "Mitfi (id-default): vidjo ta' 47.952 jew 48 fps jdoqq fil-modalità li jagħżel Kodi fost dawk li jħabbar l-iskrin. Mixgħul: fejn l-iskrin ma jħabbar l-ebda modalità ta' 48 Hz f'dak id-daqs, vidjo bħal dan jieħu waħda magħmula minn modalità tal-iskrin stess, għal dak il-vidjo biss. Jiġu ppruvati żewġ forom, waħda wara l-oħra: il-modalità ta' 60 Hz tal-iskrin f'erba' minn ħamsa tal-veloċità tagħha, li titlob l-inqas mill-kejbil u mill-iskrin, biss fejn id-deskrizzjoni tal-iskrin stess tippermettiha; u, bil-vidjo bħal dan li jmiss, il-modalità ta' 24 Hz tiegħu fid-doppju tal-veloċità tagħha. L-ewwel darba fuq skrin, f'daqs u għal SDR jew HDR, Kodi jistaqsi jekk l-immaġni hijiex sew, u jmur lura għall-għażla tiegħu stess waħdu wara 15-il sekonda mingħajr tweġiba; it-tweġiba tinżamm għal dak l-iskrin. Jekk titfi l-issettjar, it-tweġibiet kollha jintnesew: jekk terġa' tixgħelu, jerġa' jistaqsi. Vidjo 3D jiksibha biss fejn l-iskrin jinqaleb għal 3D bir-remote tiegħu: b'Aqleb l-iskrin għal 3D (HDMI) fuq Awtomatiku, żomm 2160p jew Mitfi, sakemm l-iskrin ma jieħux dak it-3D waħdu. Mhux fejn l-għażla ta' Kodi diġà turi kull immaġni l-istess numru ta' drabi, lanqas b'override tar-rata ta' tiġdid ta' advancedsettings.xml, lanqas fejn Vidjo bir-rata tiegħu stess b'VRR idoqq il-vidjo; b'lista bjanka, biss fejn din fiha l-modalità ta' 60 jew 24 Hz ta' dak id-daqs. Dolby Vision nattiv ma jintbagħatx f'48 Hz (bħal f'kull modalità ta' 48 Hz). Riskju: f'modalità li ma jħabbarx, l-iskrin jista' ma juri l-ebda immaġni, jew waħda ħażina: stenna 15-il sekonda, jew agħfas Lura."
+
+msgctxt "#66958"
+msgid "Swap the eyes (until Kodi is closed)"
+msgstr "Ibdel l-għajnejn (sakemm jingħalaq Kodi)"
+
+msgctxt "#66959"
+msgid "For glasses that show each eye the picture of the other one. Some active glasses (DLP-Link) do it at random each time they are turned on: depth looks wrong, and what is near seems far, in every film and in the menus too. Everything goes to the other eye: the film, the subtitles and the menus. It lasts until Kodi is closed and is not kept with the film. Also with Ctrl+Shift+E on a keyboard or the blue key of a remote held down, while the video is on the screen, and as the action StereoSwapEyes for any other key."
+msgstr "Għal nuċċalijiet li juru lil kull għajn l-immaġni tal-oħra. Xi nuċċalijiet attivi (DLP-Link) jagħmluh b'mod każwali kull darba li jinxtegħlu: il-fond jidher ħażin, u dak li huwa qrib jidher 'il bogħod, f'kull film u fil-menus ukoll. Kollox imur għand l-għajn l-oħra: il-film, is-sottotitli u l-menus. Idum sakemm jingħalaq Kodi u ma jinżammx mal-film. Ukoll b'Ctrl+Shift+E fuq tastiera jew il-buttuna blu ta' remote miżmuma, waqt li l-vidjo jkun fuq l-iskrin, u bħala l-azzjoni StereoSwapEyes għal kull tast ieħor."
+
+msgctxt "#66960"
+msgid "For a film whose own two pictures are the wrong way round: depth looks wrong in this film, and right in the menus and in others. Only the film changes, and it is kept with it. Where every film and the menus look wrong, the glasses are the cause: use \"Swap the eyes\"."
+msgstr "Għal film li ż-żewġ immaġni tiegħu stess huma bil-kontra: il-fond jidher ħażin f'dan il-film, u tajjeb fil-menus u f'oħrajn. Jinbidel biss il-film, u jinżamm miegħu. Fejn kull film u l-menus jidhru ħżiena, il-kawża huma n-nuċċalijiet: uża \"Ibdel l-għajnejn\"."
+
+msgctxt "#66961"
+msgid "Eyes swapped, until Kodi is closed"
+msgstr "Għajnejn mibdula, sakemm jingħalaq Kodi"
+
+msgctxt "#66962"
+msgid "Eyes no longer swapped"
+msgstr "Għajnejn mhux mibdula aktar"
+
+msgctxt "#66963"
+msgid "Nothing is shown in 3D now: the eyes stay as they are"
+msgstr "Bħalissa ma jintwera xejn f'3D: l-għajnejn jibqgħu kif inhuma"
+
+msgctxt "#66964"
+msgid "Depth of the whole 3D picture"
+msgstr "Fond tal-immaġni 3D kollha"
+
+msgctxt "#66965"
+msgid "Moves the whole picture of 3D videos nearer or farther: each step moves the pictures of the two eyes apart by a thousandth of the width, half to each eye. 0 (the default) leaves the film as it was made. Above 0 everything comes towards you; below 0 everything moves back, behind the screen, which helps where things leave the screen too much or the edges of the screen cut them. Subtitles and menus go with it. It changes where everything stands, not how much depth there is between things. Where nothing of the film would be left for one of the eyes, a thin black strip is shown at both sides, a hundredth of the width at most: nothing is made up and the picture is not enlarged. On a large screen use small steps: your eyes must never have to turn outwards. It is seen as it changes in the 3D menu and the video settings of the player, and applies to every 3D video until it is changed."
+msgstr "Iċċaqlaq l-immaġni kollha tal-vidjos 3D eqreb jew aktar 'il bogħod: kull pass iċaqlaq l-immaġni taż-żewġ għajnejn 'il bogħod minn xulxin b'elf parti mill-wisa', nofs lil kull għajn. 0 (id-default) iħalli l-film kif ġie magħmul. 'Il fuq minn 0 kollox jiġi lejk; taħt 0 kollox imur lura, wara l-iskrin, u dan jgħin fejn l-affarijiet joħorġu wisq mill-iskrin jew it-truf tal-iskrin jaqtgħuhom. Is-sottotitli u l-menus imorru miegħu. Jibdel fejn jinsab kollox, mhux kemm hemm fond bejn l-affarijiet. Fejn xejn mill-film ma jkun jibqa' għal waħda mill-għajnejn, tidher strixxa sewda rqiqa fuq iż-żewġ ġnub, mitt parti mill-wisa' l-aktar: xejn ma jiġi ivvintat u l-immaġni ma titkabbarx. Fuq skrin kbir uża passi żgħar: għajnejk qatt ma għandhom iduru 'l barra. Jidher waqt li jinbidel fil-menu 3D u fis-settings tal-vidjo tal-player, u japplika għal kull vidjo 3D sakemm jinbidel."
+
+msgctxt "#66966"
+msgid "Nothing is shown in 3D now: there is no depth to change"
+msgstr "Bħalissa ma jintwera xejn f'3D: m'hemm l-ebda fond x'tibdel"
+
+msgctxt "#66967"
+msgid "3D: a whole picture for each eye"
+msgstr "3D: immaġni sħiħa għal kull għajn"
+
+msgctxt "#66968"
+msgid "Which eye sees what, how much leaks from one eye to the other, fine lines, depth, black, white and greys. 1920x1080 for each eye, as on a 3D Blu-ray."
+msgstr "Liema għajn tara x'hiex, kemm jgħaddi minn għajn għal oħra, linji rqaq, fond, iswed, abjad u griżi. 1920x1080 għal kull għajn, bħal fuq Blu-ray 3D."
+
+msgctxt "#66969"
+msgid "3D: side by side, half"
+msgstr "3D: maġenb xulxin, nofs"
+
+msgctxt "#66970"
+msgid "The same test pictures as in the films with both eyes side by side in one picture: half the width for each eye."
+msgstr "L-istess immaġni tat-test bħal fil-films biż-żewġ għajnejn maġenb xulxin f'immaġni waħda: nofs il-wisa' għal kull għajn."
+
+msgctxt "#66971"
+msgid "3D: top and bottom, half"
+msgstr "3D: fuq u taħt, nofs"
+
+msgctxt "#66972"
+msgid "The same cards as in the films with one eye above the other in one picture: half the height for each eye."
+msgstr "L-istess karti bħal fil-films b'għajn waħda fuq l-oħra f'immaġni waħda: nofs it-tul għal kull għajn."
+
+msgctxt "#66973"
+msgid "Which eye sees what"
+msgstr "Liema għajn tara x'hiex"
+
+msgctxt "#66974"
+msgid "Close your right eye: only an arrow to the left and an L must be left. Close the left one: only an arrow to the right and an R. If it is the other way round, the eyes are swapped: press Ctrl+Shift+E, or hold down the blue key of the remote."
+msgstr "Agħlaq għajnek tal-lemin: għandhom jibqgħu biss vleġġa lejn ix-xellug u L. Agħlaq tax-xellug: biss vleġġa lejn il-lemin u R. Jekk huwa bil-kontra, l-għajnejn huma mibdula: agħfas Ctrl+Shift+E, jew żomm il-buttuna blu tar-remote."
+
+msgctxt "#66975"
+msgid "What leaks from one eye to the other"
+msgstr "Dak li jgħaddi minn għajn għal oħra"
+
+msgctxt "#66976"
+msgid "Close one eye, then the other: the left eye must see pure red, and the right eye pure green. What each one sees of the other colour is light that leaks."
+msgstr "Agħlaq għajn, imbagħad l-oħra: l-għajn tax-xellug għandha tara aħmar pur, u l-għajn tal-lemin aħdar pur. Dak li kull waħda tara mill-kulur l-ieħor huwa dawl li jgħaddi."
+
+msgctxt "#66977"
+msgid "How much leaks"
+msgstr "Kemm jgħaddi"
+
+msgctxt "#66978"
+msgid "Close your left eye and look at the top; then the right one, and look at the bottom. The big rectangle beside the numbers must be black. If it is grey, the patch that looks like it says how many per cent of the light leaks."
+msgstr "Agħlaq għajnek tax-xellug u ħares lejn il-quċċata; imbagħad dik tal-lemin, u ħares lejn il-qiegħ. Ir-rettangolu l-kbir ħdejn in-numri għandu jkun iswed. Jekk huwa griż, il-biċċa li tixbhu tgħid liema perċentwal tad-dawl jgħaddi."
+
+msgctxt "#66979"
+msgid "Detail of each eye"
+msgstr "Dettall ta' kull għajn"
+
+msgctxt "#66980"
+msgid "Lines 1, 2 and 4 pixels thick: upright above, lying below. Where they look like the even grey on the right, that detail is lost: above, part of the width; below, part of the height."
+msgstr "Linji ta' 1, 2 u 4 pikseli ħoxnin: weqfin fuq, mimdudin isfel. Fejn jidhru bħall-griż uniformi fuq il-lemin, dak id-dettall huwa mitluf: fuq, parti mill-wisa'; isfel, parti mit-tul."
+
+msgctxt "#66981"
+msgid "Depth"
+msgstr "Fond"
+
+msgctxt "#66982"
+msgid "The boxes must come closer from 1 to 5: 1 is the farthest, 3 is on the screen and 5 is the nearest. If they move away instead, the eyes are swapped."
+msgstr "Il-kaxxi għandhom jersqu aktar qrib minn 1 sa 5: 1 hija l-aktar 'il bogħod, 3 fuq l-iskrin u 5 l-eqreb. Jekk minflok jitbiegħdu, l-għajnejn huma mibdula."
+
+msgctxt "#66983"
+msgid "Black in 3D"
+msgstr "Iswed f'3D"
+
+msgctxt "#66984"
+msgid "With the glasses on, the bars in the middle and on the right must just show; the one on the left must not."
+msgstr "Bin-nuċċali liebes, il-vireg fin-nofs u fuq il-lemin għandhom jidhru bil-kemm; dik fuq ix-xellug le."
+
+msgctxt "#66985"
+msgid "White in 3D"
+msgstr "Abjad f'3D"
+
+msgctxt "#66986"
+msgid "The six bars on the left, up to white, must be told apart from one another. If they are all alike, the picture has been made brighter than it can show."
+msgstr "Is-sitt vireg fuq ix-xellug, sal-abjad, għandhom jingħarfu waħda mill-oħra. Jekk huma kollha l-istess, l-immaġni saret aktar qawwija milli tista' turi."
+
+msgctxt "#66987"
+msgid "Greys in 3D"
+msgstr "Griżi f'3D"
+
+msgctxt "#66988"
+msgid "The ramp must be even and without colour, and each step below it must be told from the next one."
+msgstr "Ir-rampa għandha tkun uniformi u bla kulur, u kull tarġa taħtha għandha tingħaraf minn dik li tmiss."
+
+msgctxt "#66989"
+msgid "Shown in"
+msgstr "Muri f'"
+
+msgctxt "#66990"
+msgid "Brighter in 3D"
+msgstr "Aktar qawwi f'3D"
+
+msgctxt "#66991"
+msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
+msgstr "In-nuċċalijiet 3D jieħdu aktar minn nofs id-dawl. Dan jgħolli t-toni tan-nofs ta' dak li jintwera f'3D, għaż-żewġ għajnejn indaqs. L-iswed u l-abjad l-aktar qawwi jibqgħu fejn huma, u ma jinbidel xejn f'2D. M'għandux effett fuq Dolby Vision jew HDR li l-iskrin tiegħek jadatta waħdu."
+
+msgctxt "#66992"
+msgid "This display takes 3D only up to {0}: it goes out there, and the display switches to 3D by itself. Each eye has {1}.[CR]At {2} each eye would have {3}. {4}"
+msgstr "Dan l-iskrin jaċċetta 3D biss sa {0}: joħroġ hemm, u l-iskrin jaqleb għal 3D waħdu. Kull għajn għandha {1}.[CR]F'{2} kull għajn kien ikollha {3}. {4}"
+
+msgctxt "#66993"
+msgid "You then switch the display to 3D yourself, with its remote control, at the start and at the end of each film."
+msgstr "Imbagħad taqleb l-iskrin għal 3D int stess, bir-remote control tiegħu, fil-bidu u fit-tmiem ta' kull film."
+
+msgctxt "#66994"
+msgid "Hades then switches the projector to 3D over the network, and back at the end of the film."
+msgstr "Hades imbagħad jaqleb il-projector għal 3D fuq in-netwerk, u lura fit-tmiem tal-film."
+
+msgctxt "#66995"
+msgid "Keep {0}"
+msgstr "Żomm {0}"
+
+msgctxt "#66996"
+msgid "Stay at {0}"
+msgstr "Ibqa' f'{0}"
+
+msgctxt "#66997"
+msgid "Switch the projector to 3D"
+msgstr "Aqleb il-projector għal 3D"
+
+msgctxt "#66998"
+msgid "Some 3D goes out without telling the projector, which then shows the two halves side by side: 3D at 2160p on a projector that takes 3D only up to 1080p, or at a 48 Hz it does not announce. With this on, Hades sets the projector's own 3D setting as such a film starts, and puts back what it had when it ends. Only on the JVC models that have this command; on the others nothing is sent."
+msgstr "Xi 3D joħroġ mingħajr ma jgħid lill-projector, li mbagħad juri ż-żewġ nofsijiet maġenb xulxin: 3D f'2160p fuq projector li jaċċetta 3D biss sa 1080p, jew f'48 Hz li ma jħabbarx. B'dan mixgħul, Hades jistabbilixxi l-issettjar 3D proprju tal-projector meta film bħal dan jibda, u jerġa' jqiegħed dak li kellu meta jispiċċa. Biss fuq il-mudelli JVC li għandhom dan il-kmand; fuq l-oħrajn ma jintbagħat xejn."
+
+msgctxt "#67000"
+msgid "Safe picture"
+msgstr "Immaġni sikura"
+
+msgctxt "#67001"
+msgid "A phone asked for the simplest picture there is, 1080p at 60 Hz without HDR. What you had before is kept. What do you want to do with it?"
+msgstr "Telefon talab l-aktar immaġni sempliċi li hemm, 1080p f'60 Hz mingħajr HDR. Dak li kellek qabel huwa miżmum. X'tixtieq tagħmel bih?"
+
+msgctxt "#67002"
+msgid "Back to mine"
+msgstr "Lura għal tiegħi"
+
+msgctxt "#67003"
+msgid "Keep this one"
+msgstr "Żomm din"
+
+msgctxt "#67004"
+msgid "Decide later"
+msgstr "Iddeċiedi aktar tard"
+
+msgctxt "#67005"
+msgid "Key for one phone"
+msgstr "Ċavetta għal telefon wieħed"
+
+msgctxt "#67006"
+msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to keep it until then?"
+msgstr "Dan it-telefon daħal biċ-ċavetta li kienet fil-partizzjoni tal-bidu: {0:s}. Jista' jara għaliex it-TV ma juri xejn, jieħu r-rapport u jitlob l-immaġni sikura, u xejn aktar. Tispiċċa waħedha fi żmien ġurnata. Trid iżżommha sa dakinhar?"
+
+msgctxt "#67007"
+msgid "Keep it"
+msgstr "Żommha"
+
+msgctxt "#67008"
+msgid "Take it away"
+msgstr "Neħħiha"
+
+msgctxt "#67009"
+msgid "It was in the boot partition. No phone has come in with it yet."
+msgstr "Kienet fil-partizzjoni tal-bidu. Għadu ma daħal l-ebda telefon biha."
+
+msgctxt "#67010"
+msgid "Only for a TV that shows nothing"
+msgstr "Biss għal TV li ma juri xejn"
+
+msgctxt "#67011"
+msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
+msgstr "Tneħħi din iċ-ċavetta? Ħadd ma jidħol aktar biha, u xejn aktar ma jinbidel."
+
+msgctxt "#67040"
+msgid "Calibrate with a colour meter"
+msgstr "Ikkalibra b'meter tal-kulur"
+
+msgctxt "#67041"
+msgid "A colour meter is a small USB device that looks at the screen and reads its light. With one plugged in, Hades shows some colours, reads what the display really gives and corrects the rest, step by step and in plain words. Nothing changes until you keep the result, and one button puts back what there was. Without a meter it says which ones work."
+msgstr "Meter tal-kulur huwa apparat USB żgħir li jħares lejn l-iskrin u jaqra d-dawl tiegħu. B'wieħed imqabbad, Hades juri xi kuluri, jaqra dak li verament jagħti l-iskrin u jikkoreġi l-bqija, pass pass u bi kliem sempliċi. Ma jinbidel xejn sakemm ma żżommx ir-riżultat, u buttuna waħda terġa' tqiegħed dak li kien hemm. Mingħajr meter jgħid liema jaħdmu."
+
+msgctxt "#67042"
+msgid "The meter reads what this display really shows, and Hades corrects the rest. Nothing changes until you keep the result, and one button puts back what there was."
+msgstr "Il-meter jaqra dak li verament juri dan l-iskrin, u Hades jikkoreġi l-bqija. Ma jinbidel xejn sakemm ma żżommx ir-riżultat, u buttuna waħda terġa' tqiegħed dak li kien hemm."
+
+msgctxt "#67043"
+msgid "Meter: {0:s}"
+msgstr "Meter: {0:s}"
+
+msgctxt "#67044"
+msgid "No colour meter is plugged in: a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on."
+msgstr "M'hemm l-ebda meter tal-kulur imqabbad: apparat USB żgħir li jaqra d-dawl ta' skrin. Dawn jaħdmu: {0:s}. Qabbad wieħed u dan ikompli."
+
+msgctxt "#67045"
+msgid "It corrects SDR, and the HDR and Dolby Vision that Hades adapts to this display. Native Dolby Vision stays as it is: there the TV makes the picture."
+msgstr "Jikkoreġi SDR, u l-HDR u d-Dolby Vision li Hades jadatta għal dan l-iskrin. Dolby Vision nattiv jibqa' kif inhu: hemm it-TV jagħmel l-immaġni."
+
+msgctxt "#67046"
+msgid "Put back what there was ({0:s})"
+msgstr "Erġa' qiegħed dak li kien hemm ({0:s})"
+
+msgctxt "#67047"
+msgid "Something is playing, and it has to stop while the display is measured. You can go on with it afterwards. Stop it?"
+msgstr "Qed jindaqq xi ħaġa, u trid tieqaf waqt li jitkejjel l-iskrin. Tista' tkompliha wara. Twaqqafha?"
+
+msgctxt "#67048"
+msgid "This meter needs some codes"
+msgstr "Dan il-meter jeħtieġ xi kodiċijiet"
+
+msgctxt "#67049"
+msgid "They come with ArgyllCMS, a free program. Download them now from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
+msgstr "Jiġu ma' ArgyllCMS, programm b'xejn. Tniżżilhom issa minn Debian, li jippubblikah? Huwa download ta' 7 MB, darba biss, u jinżammu biss il-kodiċijiet."
+
+msgctxt "#67050"
+msgid "Without the internet, that same file can be given to Hades from its page in a browser."
+msgstr "Mingħajr internet, dak l-istess fajl jista' jingħata lil Hades mill-paġna tiegħu f'browser."
+
+msgctxt "#67051"
+msgid "Downloading the codes…"
+msgstr "Qed jitniżżlu l-kodiċijiet…"
+
+msgctxt "#67052"
+msgid "One moment…"
+msgstr "Mument…"
+
+msgctxt "#67053"
+msgid "Cover the meter"
+msgstr "Għatti l-meter"
+
+msgctxt "#67054"
+msgid "This meter reads its own dark first. Put its cap on, or lay it face down on a table, and go on."
+msgstr "Dan il-meter l-ewwel jaqra d-dlam tiegħu stess. Poġġi l-għatu tiegħu, jew qiegħdu wiċċu 'l isfel fuq mejda, u kompli."
+
+msgctxt "#67055"
+msgid "Put the meter on the square"
+msgstr "Qiegħed il-meter fuq il-kwadru"
+
+msgctxt "#67056"
+msgid "Hang it over the top of the screen, with its lens flat against the grey square, and leave it still. With a projector, stand it facing the square. Turn the lights down."
+msgstr "Dendlu minn fuq il-parti ta' fuq tal-iskrin, bil-lenti tiegħu ċatta mal-kwadru griż, u ħallih wieqaf. Bi projector, qiegħdu jħares lejn il-kwadru. Niżżel id-dwal."
+
+msgctxt "#67057"
+msgid "It reads {0:s} cd/m²"
+msgstr "Jaqra {0:s} cd/m²"
+
+msgctxt "#67058"
+msgid "Its readings agree: you can go on."
+msgstr "Il-qari tiegħu jaqbel: tista' tkompli."
+
+msgctxt "#67059"
+msgid "Waiting for its readings to agree…"
+msgstr "Qed nistennew li l-qari tiegħu jaqbel…"
+
+msgctxt "#67060"
+msgid "Check the meter"
+msgstr "Iċċekkja l-meter"
+
+msgctxt "#67061"
+msgid "Measuring. There are only colours on the screen now; any button makes a pause."
+msgstr "Qed jitkejjel. Fuq l-iskrin hemm biss kuluri issa; kull buttuna tagħmel pawża."
+
+msgctxt "#67062"
+msgid "The meter reads this display well"
+msgstr "Il-meter jaqra dan l-iskrin tajjeb"
+
+msgctxt "#67063"
+msgid "Its readings repeat to within {0:s} %."
+msgstr "Il-qari tiegħu jirrepeti sa {0:s} %."
+
+msgctxt "#67064"
+msgid "The room is dark enough."
+msgstr "Il-kamra hija skura biżżejjed."
+
+msgctxt "#67065"
+msgid "Some light of the room, or of the display itself, is in its black ({0:s} cd/m²). With less light in the room the dark tones come out better."
+msgstr "Xi dawl tal-kamra, jew tal-iskrin innifsu, qiegħed fl-iswed tiegħu ({0:s} cd/m²). B'inqas dawl fil-kamra t-toni skuri joħorġu aħjar."
+
+msgctxt "#67066"
+msgid "What kind of display is it?"
+msgstr "X'tip ta' skrin huwa?"
+
+msgctxt "#67067"
+msgid "Each kind makes its light in its own way, and the meter reads better when it knows. It is on the box, or on the page of the shop."
+msgstr "Kull tip jagħmel id-dawl tiegħu b'mod differenti, u l-meter jaqra aħjar meta jkun jaf. Jinsab fuq il-kaxxa, jew fuq il-paġna tal-ħanut."
+
+msgctxt "#67068"
+msgid "LED or LCD TV (the usual kind, neither QLED nor OLED)"
+msgstr "TV LED jew LCD (it-tip tas-soltu, la QLED u lanqas OLED)"
+
+msgctxt "#67069"
+msgid "Wide-colour LED or LCD (its box says wide colour, or DCI-P3)"
+msgstr "LED jew LCD b'kulur wiesa' (il-kaxxa tiegħu tgħid wide colour, jew DCI-P3)"
+
+msgctxt "#67070"
+msgid "QLED or quantum dots (QNED, ULED, NanoCell)"
+msgstr "QLED jew quantum dots (QNED, ULED, NanoCell)"
+
+msgctxt "#67071"
+msgid "Wide-colour monitor (its box says GB-LED)"
+msgstr "Monitor b'kulur wiesa' (il-kaxxa tiegħu tgħid GB-LED)"
+
+msgctxt "#67072"
+msgid "Older LCD with a lamp (CCFL)"
+msgstr "LCD eqdem b'lampa (CCFL)"
+
+msgctxt "#67073"
+msgid "Mini-LED (Neo QLED, QD-Mini LED)"
+msgstr "Mini-LED (Neo QLED, QD-Mini LED)"
+
+msgctxt "#67074"
+msgid "OLED (LG, Sony, Panasonic, Philips)"
+msgstr "OLED (LG, Sony, Panasonic, Philips)"
+
+msgctxt "#67075"
+msgid "QD-OLED (Samsung, Sony, and many monitors)"
+msgstr "QD-OLED (Samsung, Sony, u ħafna monitors)"
+
+msgctxt "#67076"
+msgid "Laser of three colours (projector or TV: RGB, Triple Laser)"
+msgstr "Lejżer ta' tliet kuluri (projector jew TV: RGB, Triple Laser)"
+
+msgctxt "#67077"
+msgid "Laser and phosphor projector (the usual laser, a blue one)"
+msgstr "Projector bil-lejżer u l-fosfru (il-lejżer tas-soltu, wieħed blu)"
+
+msgctxt "#67078"
+msgid "Projector with a lamp or LEDs"
+msgstr "Projector b'lampa jew LEDs"
+
+msgctxt "#67079"
+msgid "I do not know"
+msgstr "Ma nafx"
+
+msgctxt "#67080"
+msgid "It goes on just the same. The colours may come out a little less exact."
+msgstr "Ikompli xorta. Il-kuluri jistgħu joħorġu ftit inqas eżatti."
+
+msgctxt "#67081"
+msgid "Your own file"
+msgstr "Il-fajl tiegħek"
+
+msgctxt "#67082"
+msgid "What shall we measure?"
+msgstr "X'se nkejlu?"
+
+msgctxt "#67083"
+msgid "Most of TV, and films in HD."
+msgstr "Il-biċċa l-kbira tat-TV, u films f'HD."
+
+msgctxt "#67084"
+msgid "HDR10, HLG and Dolby Vision, where Hades adapts them to this display."
+msgstr "HDR10, HLG u Dolby Vision, fejn Hades jadattahom għal dan l-iskrin."
+
+msgctxt "#67085"
+msgid "With your settings SDR goes out inside HDR, so it is corrected with HDR."
+msgstr "Bis-settings tiegħek l-SDR joħroġ ġewwa l-HDR, għalhekk jiġi kkoreġut mal-HDR."
+
+msgctxt "#67086"
+msgid "Now this display does not say that it takes HDR. On many TVs it is turned on in the settings of its HDMI input."
+msgstr "Bħalissa dan l-iskrin ma jgħidx li jaċċetta HDR. F'ħafna TVs jinxtegħel fis-settings tal-input HDMI tiegħu."
+
+msgctxt "#67087"
+msgid "With this graphics card the picture goes out in a way that cannot be corrected."
+msgstr "B'din il-kard grafika l-immaġni toħroġ b'mod li ma jistax jiġi kkoreġut."
+
+msgctxt "#67088"
+msgid "The TV's own picture mode"
+msgstr "Il-modalità tal-immaġni tat-TV stess"
+
+msgctxt "#67089"
+msgid "Choose in the TV the picture mode that you watch films with, usually Cinema or Filmmaker, and turn off what changes the brightness by itself. The correction is made for that mode: if you change it, measure again."
+msgstr "Agħżel fit-TV il-modalità tal-immaġni li tara films biha, normalment Cinema jew Filmmaker, u itfi dak li jibdel id-dija waħdu. Il-korrezzjoni ssir għal dik il-modalità: jekk tibdilha, erġa' kejjel."
+
+msgctxt "#67090"
+msgid "How much?"
+msgstr "Kemm?"
+
+msgctxt "#67091"
+msgid "About {0:s} min."
+msgstr "Madwar {0:s} min."
+
+msgctxt "#67092"
+msgid "Only measure"
+msgstr "Kejjel biss"
+
+msgctxt "#67093"
+msgid "Writes down the real brightness, black and colours of your display. It corrects nothing."
+msgstr "Jikteb id-dija, l-iswed u l-kuluri veri tal-iskrin tiegħek. Ma jikkoreġi xejn."
+
+msgctxt "#67094"
+msgid "Measure and correct the greys"
+msgstr "Kejjel u kkoreġi l-griżi"
+
+msgctxt "#67095"
+msgid "Whites and greys lose their tint, and shadows and lights go where they should."
+msgstr "Il-bojod u l-griżi jitilfu l-isfumatura tagħhom, u d-dellijiet u d-dwal imorru fejn suppost."
+
+msgctxt "#67096"
+msgid "All of it"
+msgstr "Kollox"
+
+msgctxt "#67097"
+msgid "The greys, and the colours too."
+msgstr "Il-griżi, u l-kuluri wkoll."
+
+msgctxt "#67098"
+msgid "Colours that are measured"
+msgstr "Kuluri li jitkejlu"
+
+msgctxt "#67099"
+msgid "Size of the square"
+msgstr "Daqs tal-kwadru"
+
+msgctxt "#67100"
+msgid "Dolby Vision for 3D films shown in 2D"
+msgstr "Dolby Vision għal films 3D murija f'2D"
+
+msgctxt "#67101"
+msgid "Some 3D films are made in Dolby Vision, those for the Vision Pro for example. When one of them plays in 2D, LibreELEC Hades sends it as HDR10, rebuilt with its Dolby Vision, or as HLG where the film is made over HLG. With this on, it goes out as Dolby Vision, as any other film does. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. In 3D nothing changes. It has not been tried on a real display yet."
+msgstr "Xi films 3D huma magħmula f'Dolby Vision, dawk għall-Vision Pro per eżempju. Meta wieħed minnhom jindaqq f'2D, LibreELEC Hades jibagħtu bħala HDR10, mibni mill-ġdid bid-Dolby Vision tiegħu, jew bħala HLG fejn il-film huwa magħmul fuq HLG. B'dan mixgħul, joħroġ bħala Dolby Vision, bħal kull film ieħor. Meta tixgħel dan, mudell tat-test jindaqq għal ftit sekondi u tiġi mistoqsi jekk qed tarahx sewwa. Jekk l-iskrin jibqa' skur, tagħmel xejn: kollox jerġa' lura waħdu u dan jibqa' mitfi. L-Iva tiegħek tinżamm għal dan l-iskrin biss. F'3D ma jinbidel xejn. Għadu ma ġiex ippruvat fuq skrin veru."
+
+msgctxt "#67102"
+msgid "A test pattern will play for a few seconds in Dolby Vision, coded as these films are.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Mudell tat-test se jindaqq għal ftit sekondi f'Dolby Vision, ikkodifikat bħal dawn il-films.[CR][CR]Jekk tarah bil-kuluri sew, agħżel Iva meta tiġi mistoqsi. Jekk l-iskrin jibqa' skur jew il-kuluri jidhru ħżiena, tagħmel xejn: kollox jerġa' lura waħdu."
+
+msgctxt "#67103"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes sends 3D films shown in 2D as Dolby Vision to this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Qed tara l-mudell tat-test, bil-kuluri sew? Jekk it-TV tiegħek juri t-tip ta' sinjal, għandu jgħid Dolby Vision.[CR]Iva jibgħat films 3D murija f'2D bħala Dolby Vision lil dan l-iskrin. Mingħajr tweġiba, kollox jerġa' lura fi 15-il sekonda."
+
+msgctxt "#67104"
+msgid "3D films shown in 2D go out as Dolby Vision to this display"
+msgstr "Films 3D murija f'2D joħorġu bħala Dolby Vision lil dan l-iskrin"
+
+msgctxt "#67105"
+msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
+msgstr "Dan l-input tat-TV bħalissa mhux qed joffri Dolby Vision, jew l-output nattiv tad-Dolby Vision huwa mitfi. F'ħafna TVs jerġa' meta l-input joħroġ mill-modalità tal-logħob. Imbagħad erġa' ixgħel dan. Sa dakinhar dawn il-films joħorġu bħal qabel."
+
+msgctxt "#67106"
+msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
+msgstr "Id-data li dan il-vidjo Dolby Vision jagħmel il-kuluri tiegħu biha hija nieqsa minn din il-parti tal-fajl. Il-kuluri huma approssimattivi sakemm tiġi lura."
+
+msgctxt "#67107"
+msgid "\"Dolby Vision for 3D films shown in 2D\" is off"
+msgstr "\"Dolby Vision għal films 3D murija f'2D\" huwa mitfi"
+
+msgctxt "#67108"
+msgid "this part of the file has no Dolby Vision data"
+msgstr "din il-parti tal-fajl m'għandhiex data ta' Dolby Vision"
+
+msgctxt "#67150"
+msgid "Ready to measure"
+msgstr "Lest biex inkejlu"
+
+msgctxt "#67151"
+msgid "There will be only colours on the screen. Leave the meter where it is and the room dark. Any button makes a pause, and nothing changes until you keep the result."
+msgstr "Fuq l-iskrin se jkun hemm biss kuluri. Ħalli l-meter fejn hu u l-kamra skura. Kull buttuna tagħmel pawża, u ma jinbidel xejn sakemm ma żżommx ir-riżultat."
+
+msgctxt "#67152"
+msgid "Pause"
+msgstr "Pawża"
+
+msgctxt "#67153"
+msgid "About {0:s} min left. Nothing has changed."
+msgstr "Fadal madwar {0:s} min. Ma nbidel xejn."
+
+msgctxt "#67154"
+msgid "Nothing has changed."
+msgstr "Ma nbidel xejn."
+
+msgctxt "#67155"
+msgid "Stop measuring"
+msgstr "Waqqaf il-kejl"
+
+msgctxt "#67156"
+msgid "Plug the meter in again"
+msgstr "Erġa' qabbad il-meter"
+
+msgctxt "#67157"
+msgid "It goes on where it was: nothing of what was read is lost."
+msgstr "Ikompli minn fejn kien: xejn minn dak li nqara ma jintilef."
+
+msgctxt "#67158"
+msgid "This is another meter. Plug in the one that it began with."
+msgstr "Dan huwa meter ieħor. Qabbad dak li bih beda."
+
+msgctxt "#67159"
+msgid "It is better with the correction"
+msgstr "Aħjar bil-korrezzjoni"
+
+msgctxt "#67160"
+msgid "This display was right already"
+msgstr "Dan l-iskrin kien diġà tajjeb"
+
+msgctxt "#67161"
+msgid "No correction made it better, so there is none."
+msgstr "L-ebda korrezzjoni ma għamlitu aħjar, għalhekk m'hemm l-ebda waħda."
+
+msgctxt "#67162"
+msgid "This is what your display gives"
+msgstr "Dan huwa dak li jagħti l-iskrin tiegħek"
+
+msgctxt "#67163"
+msgid "Colours: how far off they are"
+msgstr "Kuluri: kemm huma 'l bogħod"
+
+msgctxt "#67164"
+msgid "Greys: how far off they are"
+msgstr "Griżi: kemm huma 'l bogħod"
+
+msgctxt "#67165"
+msgid "Around 1, the eye hardly sees the difference; the lower the better."
+msgstr "Madwar 1, l-għajn bilkemm tara d-differenza; aktar ma jkun baxx aħjar."
+
+msgctxt "#67166"
+msgid "Its brightest white"
+msgstr "L-aktar abjad qawwi tiegħu"
+
+msgctxt "#67167"
+msgid "See it, half and half"
+msgstr "Araha, nofs u nofs"
+
+msgctxt "#67168"
+msgid "Leave it as it was"
+msgstr "Ħallih kif kien"
+
+msgctxt "#67169"
+msgid "Save a report"
+msgstr "Salva rapport"
+
+msgctxt "#67170"
+msgid "Saved as {0:s}, with the other files of calibration."
+msgstr "Salvat bħala {0:s}, mal-fajls l-oħra tal-kalibrazzjoni."
+
+msgctxt "#67171"
+msgid "Let Hades adapt HDR to this display"
+msgstr "Ħalli lil Hades jadatta l-HDR għal dan l-iskrin"
+
+msgctxt "#67172"
+msgid "With what was measured. Turned off, the display does it in its own way."
+msgstr "B'dak li tkejjel. Mitfi, l-iskrin jagħmilha bil-mod tiegħu."
+
+msgctxt "#67173"
+msgid "Left: as it was. Right: corrected."
+msgstr "Xellug: kif kien. Lemin: ikkoreġut."
+
+msgctxt "#67174"
+msgid "Another colour"
+msgstr "Kulur ieħor"
+
+msgctxt "#67175"
+msgid "Saved"
+msgstr "Salvat"
+
+msgctxt "#67176"
+msgid "This display is corrected from now on, with the picture mode that it has. What you had set by hand for it waits, and comes back if you undo this."
+msgstr "Dan l-iskrin huwa kkoreġut minn issa 'l quddiem, bil-modalità tal-immaġni li għandu. Dak li kont stabbilixxejt bl-idejn għalih jistenna, u jerġa' jiġi lura jekk tħassar dan."
+
+msgctxt "#67177"
+msgid "What your display gives is written down in Your display, by hand."
+msgstr "Dak li jagħti l-iskrin tiegħek huwa miktub f'L-iskrin tiegħek, bl-idejn."
+
+msgctxt "#67178"
+msgid "As it was before"
+msgstr "Kif kien qabel"
+
+msgctxt "#67179"
+msgid "The picture is the one that there was before the calibration."
+msgstr "L-immaġni hija dik li kien hemm qabel il-kalibrazzjoni."
+
+msgctxt "#67180"
+msgid "It stopped here"
+msgstr "Waqaf hawn"
+
+msgctxt "#67181"
+msgid "The meter does not see the screen change. Check that its lens is against the square, with nothing in between."
+msgstr "Il-meter ma jarax l-iskrin jinbidel. Iċċekkja li l-lenti tiegħu hija mal-kwadru, b'xejn fin-nofs."
+
+msgctxt "#67182"
+msgid "The readings of one same colour do not repeat. Leave the meter still, and turn off in the TV what changes the brightness by itself."
+msgstr "Il-qari ta' l-istess kulur ma jirrepetix. Ħalli l-meter wieqaf, u itfi fit-TV dak li jibdel id-dija waħdu."
+
+msgctxt "#67183"
+msgid "There is light where the screen is black. Turn the lights down, and put the meter flat against the screen."
+msgstr "Hemm dawl fejn l-iskrin huwa iswed. Niżżel id-dwal, u qiegħed il-meter ċatt mal-iskrin."
+
+msgctxt "#67184"
+msgid "The light changed on the way: the meter moved, or the brightness of the display did. Put the meter back in its place and try again."
+msgstr "Id-dawl inbidel fit-triq: il-meter ċaqlaq, jew id-dija tal-iskrin inbidlet. Erġa' qiegħed il-meter f'postu u erġa' pprova."
+
+msgctxt "#67185"
+msgid "The display changes the picture by itself. Turn off in the TV its dynamic contrast and its colour enhancers, and try again."
+msgstr "L-iskrin jibdel l-immaġni waħdu. Itfi fit-TV il-kuntrast dinamiku u t-titjib tal-kulur tiegħu, u erġa' pprova."
+
+msgctxt "#67186"
+msgid "The colours could not be shown on the screen. Try again; if it is the same, start the computer again."
+msgstr "Il-kuluri ma setgħux jintwerew fuq l-iskrin. Erġa' pprova; jekk jibqa' l-istess, erġa' ibda l-kompjuter."
+
+msgctxt "#67187"
+msgid "The meter does not answer. Unplug it, plug it in again and try once more, in another USB port if you can."
+msgstr "Il-meter ma jweġibx. Aqlgħu, erġa' qabbdu u pprova darb'oħra, f'port USB ieħor jekk tista'."
+
+msgctxt "#67188"
+msgid "Hades does not know the code that this meter asks for. Any other of the meters that it knows will do, and nothing of your display has changed."
+msgstr "Hades ma jafx il-kodiċi li jitlob dan il-meter. Kwalunkwe wieħed ieħor mill-meters li jaf jgħodd, u xejn tal-iskrin tiegħek ma nbidel."
+
+msgctxt "#67189"
+msgid "Some light still gets to the lens. Cover it whole and try again."
+msgstr "Xi dawl għadu jasal sal-lenti. Għattiha kollha u erġa' pprova."
+
+msgctxt "#67190"
+msgid "The white cover of the meter is over its lens. Turn it aside and try again."
+msgstr "L-għatu abjad tal-meter qiegħed fuq il-lenti tiegħu. Dawru fil-ġenb u erġa' pprova."
+
+msgctxt "#67191"
+msgid "There is more light than this meter can read. Lower the brightness of the display, or choose a smaller square in Advanced."
+msgstr "Hemm aktar dawl milli dan il-meter jista' jaqra. Niżżel id-dija tal-iskrin, jew agħżel kwadru iżgħar f'Avvanzat."
+
+msgctxt "#67192"
+msgid "That file does not go with this meter. Choose another one, or the kind of your display."
+msgstr "Dak il-fajl ma jmurx ma' dan il-meter. Agħżel ieħor, jew it-tip tal-iskrin tiegħek."
+
+msgctxt "#67193"
+msgid "It could not be written. The picture is still the one that was there. Check that there is free space, and try again."
+msgstr "Ma setax jinkiteb. L-immaġni għadha dik li kien hemm. Iċċekkja li hemm spazju liberu, u erġa' pprova."
+
+msgctxt "#67194"
+msgid "The file could not be downloaded. Check that there is internet and try again, or give it to Hades from its page in a browser."
+msgstr "Il-fajl ma setax jitniżżel. Iċċekkja li hemm internet u erġa' pprova, jew agħtih lil Hades mill-paġna tiegħu f'browser."
+
+msgctxt "#67195"
+msgid "What came is not the file that it should be, so nothing of it was used. Try again later."
+msgstr "Dak li wasal mhuwiex il-fajl li suppost, għalhekk xejn minnu ma ntuża. Erġa' pprova aktar tard."
+
+msgctxt "#67196"
+msgid "Calibrate your display with it in {0:s}"
+msgstr "Ikkalibra l-iskrin tiegħek bih f'{0:s}"
+
+msgctxt "#67197"
+msgid "Remove the codes of the meters"
+msgstr "Neħħi l-kodiċijiet tal-meters"
+
+msgctxt "#67198"
+msgid "They are only on this computer, and can be downloaded again."
+msgstr "Jinsabu biss fuq dan il-kompjuter, u jistgħu jitniżżlu mill-ġdid."
+
+msgctxt "#67199"
+msgid "It takes longer than others, and its brightness is a little less exact."
+msgstr "Jieħu aktar fit-tul minn oħrajn, u d-dija tiegħu hija ftit inqas eżatta."
+
+msgctxt "#67200"
+msgid "Light"
+msgstr "Dawl"
+
+msgctxt "#67201"
+msgid "Waveform"
+msgstr "Waveform"
+
+msgctxt "#67202"
+msgid "Colours"
+msgstr "Kuluri"
+
+msgctxt "#67203"
+msgid "Film"
+msgstr "Film"
+
+msgctxt "#67204"
+msgid "All"
+msgstr "Kollox"
+
+msgctxt "#67205"
+msgid "The light of this scene"
+msgstr "Id-dawl ta' din ix-xena"
+
+msgctxt "#67206"
+msgid "The light, by areas"
+msgstr "Id-dawl, skont iż-żoni"
+
+msgctxt "#67207"
+msgid "From left to right, as the picture. Higher is brighter."
+msgstr "Mix-xellug għal-lemin, bħall-immaġni. Ogħla huwa aktar qawwi."
+
+msgctxt "#67208"
+msgid "The colours of this scene"
+msgstr "Il-kuluri ta' din ix-xena"
+
+msgctxt "#67209"
+msgid "The light of the whole film"
+msgstr "Id-dawl tal-film kollu"
+
+msgctxt "#67210"
+msgid "In the film"
+msgstr "Fil-film"
+
+msgctxt "#67211"
+msgid "On your screen"
+msgstr "Fuq l-iskrin tiegħek"
+
+msgctxt "#67212"
+msgid "Brightest"
+msgstr "L-aktar qawwi"
+
+msgctxt "#67213"
+msgid "Average"
+msgstr "Medja"
+
+msgctxt "#67214"
+msgid "Your screen reaches here"
+msgstr "L-iskrin tiegħek jasal s'hawn"
+
+msgctxt "#67215"
+msgid "At the limit: {0} % of the picture"
+msgstr "Fil-limitu: {0} % tal-immaġni"
+
+msgctxt "#67216"
+msgid "{0} % loses detail"
+msgstr "{0} % jitlef id-dettall"
+
+msgctxt "#67217"
+msgid "Hades lowers what is above {0}. The rest goes out as in the film."
+msgstr "Hades inaqqas dak li huwa 'l fuq minn {0}. Il-bqija toħroġ kif inhi fil-film."
+
+msgctxt "#67218"
+msgid "It goes out as in the film."
+msgstr "Joħroġ kif inhu fil-film."
+
+msgctxt "#67219"
+msgid "Hades lowers all of the light."
+msgstr "Hades inaqqas id-dawl kollu."
+
+msgctxt "#67220"
+msgid "Hades raises all of the light."
+msgstr "Hades jgħolli d-dawl kollu."
+
+msgctxt "#67221"
+msgid "Hades raises what is below {0}. The rest goes out as in the film."
+msgstr "Hades jgħolli dak li huwa taħt {0}. Il-bqija toħroġ kif inhi fil-film."
+
+msgctxt "#67222"
+msgid "Hades lowers what is below {0}. The rest goes out as in the film."
+msgstr "Hades inaqqas dak li huwa taħt {0}. Il-bqija toħroġ kif inhi fil-film."
+
+msgctxt "#67223"
+msgid "Hades raises what is above {0}. The rest goes out as in the film."
+msgstr "Hades jgħolli dak li huwa 'l fuq minn {0}. Il-bqija toħroġ kif inhi fil-film."
+
+msgctxt "#67224"
+msgid "Hades raises some of the light and lowers some."
+msgstr "Hades jgħolli parti mid-dawl u jnaqqas parti."
+
+msgctxt "#67225"
+msgid "Dolby Vision: your TV adapts the light. This is the film, as it is sent to it."
+msgstr "Dolby Vision: it-TV tiegħek jadatta d-dawl. Dan huwa l-film, kif jintbagħatlu."
+
+msgctxt "#67226"
+msgid "This is the light that goes out. That of the film cannot be measured in this video."
+msgstr "Dan huwa d-dawl li joħroġ. Dak tal-film ma jistax jitkejjel f'dan il-vidjo."
+
+msgctxt "#67227"
+msgid "The whole film, as far as you have seen it"
+msgstr "Il-film kollu, sa fejn rajtu"
+
+msgctxt "#67228"
+msgid "not seen yet"
+msgstr "għadu ma dehrx"
+
+msgctxt "#67229"
+msgid "Shadows {0} %  ·  Midtones {1} %  ·  Highlights {2} %"
+msgstr "Dellijiet {0} %  ·  Toni tan-nofs {1} %  ·  Partijiet qawwija {2} %"
+
+msgctxt "#67230"
+msgid "Shadows below {0}, highlights above {1}"
+msgstr "Dellijiet taħt {0}, partijiet qawwija 'l fuq minn {1}"
+
+msgctxt "#67231"
+msgid "Each point is a colour of the picture. A screen can show those inside its triangle."
+msgstr "Kull punt huwa kulur tal-immaġni. Skrin jista' juri dawk ġewwa t-trijanglu tiegħu."
+
+msgctxt "#67232"
+msgid "Inside {0}: {1} %"
+msgstr "Ġewwa {0}: {1} %"
+
+msgctxt "#67233"
+msgid "Left, right: view  ·  Up, down: size  ·  OK: mark the limits  ·  Back: close"
+msgstr "Xellug, lemin: veduta  ·  Fuq, isfel: daqs  ·  OK: immarka l-limiti  ·  Lura: agħlaq"
+
+msgctxt "#67234"
+msgid "without the profile: {0}"
+msgstr "mingħajr il-profil: {0}"
+
+msgctxt "#67235"
+msgid "It goes out as in the film. Your TV adapts by itself what is above {0}."
+msgstr "Joħroġ kif inhu fil-film. It-TV tiegħek jadatta waħdu dak li huwa 'l fuq minn {0}."
+
+msgctxt "#67236"
+msgid "95, 99 and 99.9 % of the picture below:"
+msgstr "95, 99 u 99.9 % tal-immaġni taħt:"
+
+msgctxt "#67237"
+msgid "Scene with L3 applied"
+msgstr "Xena b'L3 applikat"
+
+msgctxt "#67238"
+msgid "Red"
+msgstr "Aħmar"
+
+msgctxt "#67239"
+msgid "Green"
+msgstr "Aħdar"
+
+msgctxt "#67240"
+msgid "Blue"
+msgstr "Blu"
+
+msgctxt "#67241"
+msgid "Analyser: corner when small"
+msgstr "Analizzatur: rokna meta żgħir"
+
+msgctxt "#67242"
+msgid "Where the video analyser goes when it is small. The key \"down\" moves it to the next corner too."
+msgstr "Fejn imur l-analizzatur tal-vidjo meta jkun żgħir. Iċ-ċavetta \"isfel\" iċċaqalqu wkoll lejn ir-rokna li jmiss."
+
+msgctxt "#67243"
+msgid "Analyser: scale of the light"
+msgstr "Analizzatur: skala tad-dawl"
+
+msgctxt "#67244"
+msgid "How far the graphs of the video analyser go. As the scene: up to what the scene has, so that a dark one is seen large too; it grows at once and shrinks slowly. Always whole: up to 10,000 nits, to compare one scene with another. An SDR video always goes from 0 to 100 %."
+msgstr "Sa fejn jaslu l-graffs tal-analizzatur tal-vidjo. Bħax-xena: sa dak li għandha x-xena, sabiex waħda skura tidher kbira wkoll; tikber minnufih u tiċkien bil-mod. Dejjem sħiħa: sa 10,000 nits, biex tqabbel xena ma' oħra. Vidjo SDR dejjem imur minn 0 sa 100 %."
+
+msgctxt "#67245"
+msgid "As the scene"
+msgstr "Bħax-xena"
+
+msgctxt "#67246"
+msgid "Always whole"
+msgstr "Dejjem sħiħa"
+
+msgctxt "#67247"
+msgid "100 % of your screen"
+msgstr "100 % tal-iskrin tiegħek"
+
+msgctxt "#67248"
+msgid "Sent to your TV"
+msgstr "Mibgħut lit-TV tiegħek"
+
+msgctxt "#67249"
+msgid "Shows, over the video that plays, the light of the film and that of your screen: where each brightness goes, how it is spread over the picture, its colours and how the light of the whole film has been so far. Left and right change the view, up and down the size, OK marks where the picture is at a limit, and Back closes it. It is opened with Shift+V on a keyboard, with its button in the bar of the video in Estuary and LibreELEC Hades, or from the player information (key O), which offers it even with this off. It never changes the picture nor the Dolby Vision signal, and it stops by itself where it would cost frames. Closed, it does nothing."
+msgstr "Juri, fuq il-vidjo li jdoqq, id-dawl tal-film u dak tal-iskrin tiegħek: fejn tmur kull dija, kif hija mifruxa fuq l-immaġni, il-kuluri tagħha u kif kien id-dawl tal-film kollu s'issa. Xellug u lemin jibdlu l-veduta, fuq u isfel id-daqs, OK jimmarka fejn l-immaġni tinsab fil-limitu, u Lura jagħlqu. Jinfetaħ b'Shift+V fuq tastiera, bil-buttuna tiegħu fil-bar tal-vidjo f'Estuary u LibreELEC Hades, jew mill-informazzjoni tal-player (ċavetta O), li toffrih ukoll b'dan mitfi. Qatt ma jibdel l-immaġni jew is-sinjal Dolby Vision, u jieqaf waħdu fejn jiswa frejms. Magħluq, ma jagħmel xejn."
+
+msgctxt "#67250"
+msgid "Hades lowers some of the light."
+msgstr "Hades inaqqas parti mid-dawl."
+
+msgctxt "#67251"
+msgid "Hades raises some of the light."
+msgstr "Hades jgħolli parti mid-dawl."
+
+msgctxt "#67280"
+msgid "Measure your display with a colour meter, correct it with a 3D LUT or by hand, see test patterns, adjust films to your taste, and tell Hades the shape of your screen."
+msgstr "Kejjel l-iskrin tiegħek b'meter tal-kulur, ikkoreġih b'LUT 3D jew bl-idejn, ara mudelli tat-test, aġġusta l-films għall-gosti tiegħek, u għid lil Hades il-forma tal-iskrin tiegħek."
+
+msgctxt "#67281"
+msgid "What this meter corrects"
+msgstr "Dak li jikkoreġi dan il-meter"
+
+msgctxt "#67282"
+msgid "It sees whether all the greys have the same tint, and how bright each one is: that is what it corrects. Which white and which colours your display has, it cannot say: the white hardly changes, and the colours stay as they are."
+msgstr "Jara jekk il-griżi kollha għandhomx l-istess sfumatura, u kemm hu qawwi kull wieħed: dak huwa li jikkoreġi. Liema abjad u liema kuluri għandu l-iskrin tiegħek, ma jistax jgħid: l-abjad bilkemm jinbidel, u l-kuluri jibqgħu kif inhuma."
+
+msgctxt "#67283"
+msgid "With a correction file (.ccmx) made for this meter and a display like yours, it corrects all of it. You can give it to Hades from its page in a browser."
+msgstr "B'fajl ta' korrezzjoni (.ccmx) magħmul għal dan il-meter u skrin bħal tiegħek, jikkoreġi kollox. Tista' tagħtih lil Hades mill-paġna tiegħu f'browser."
+
+msgctxt "#67284"
+msgid "It corrects greys and brightness, and takes longer than others."
+msgstr "Jikkoreġi l-griżi u d-dija, u jieħu aktar fit-tul minn oħrajn."
+
+msgctxt "#67285"
+msgid "Writes down the brightness and the black of your display. It corrects nothing."
+msgstr "Jikteb id-dija u l-iswed tal-iskrin tiegħek. Ma jikkoreġi xejn."
+
+msgctxt "#67286"
+msgid "The greys take the tint of your display's white, and shadows and lights go where they should."
+msgstr "Il-griżi jieħdu l-isfumatura tal-abjad tal-iskrin tiegħek, u d-dellijiet u d-dwal imorru fejn suppost."
+
+msgctxt "#67287"
+msgid "Against your display's own white. Its colours are not corrected."
+msgstr "Kontra l-abjad proprju tal-iskrin tiegħek. Il-kuluri tiegħu ma jiġux ikkoreġuti."
+
+msgctxt "#67288"
+msgid "That file does not go with this meter. Choose another one, or go on without it."
+msgstr "Dak il-fajl ma jmurx ma' dan il-meter. Agħżel ieħor, jew kompli mingħajru."
+
+msgctxt "#67289"
+msgid "You can go on: two minutes, first with a black screen."
+msgstr "Tista' tkompli: żewġ minuti, l-ewwel bi skrin iswed."
+
+msgctxt "#67401"
+msgid "Light of this scene"
+msgstr "Dawl ta' din ix-xena"
+
+msgctxt "#67403"
+msgid "Dropped / skipped, in all"
+msgstr "Mitlufa / maqbuża, b'kollox"
+
+msgctxt "#67404"
+msgid "See every value (L1 to L255, RPU)"
+msgstr "Ara kull valur (L1 sa L255, RPU)"
+
+msgctxt "#67407"
+msgid "Your sound"
+msgstr "Il-ħoss tiegħek"
+
+msgctxt "#67408"
+msgid ", as far as it has played"
+msgstr ", sa fejn daqq"
+
+msgctxt "#67409"
+msgid "Pictures lost"
+msgstr "Immaġni mitlufa"
+
+msgctxt "#67410"
+msgid "Ceiling"
+msgstr "Saqaf"
+
+msgctxt "#67411"
+msgid "equalizer"
+msgstr "ekwalizzatur"
+
+msgctxt "#67412"
+msgid "room correction"
+msgstr "korrezzjoni tal-kamra"
+
+msgctxt "#67413"
+msgid "speakers set by hand"
+msgstr "speakers stabbiliti bl-idejn"
+
+msgctxt "#67414"
+msgid "volume {0:s}"
+msgstr "volum {0:s}"
+
+msgctxt "#67415"
+msgid "centre {0:s}"
+msgstr "ċentru {0:s}"
+
+msgctxt "#67416"
+msgid "centre not at the track's level"
+msgstr "ċentru mhux fil-livell tat-traċċa"
+
+msgctxt "#67417"
+msgid "compression {0:s}"
+msgstr "kompressjoni {0:s}"
+
+msgctxt "#67418"
+msgid "LFE added at {0:s}"
+msgstr "LFE miżjud f'{0:s}"
+
+msgctxt "#67419"
+msgid "stereo on every speaker"
+msgstr "stereo fuq kull speaker"
+
+msgctxt "#67420"
+msgid "dialogue at 0 dB"
+msgstr "djalogu f'0 dB"
+
+msgctxt "#67421"
+msgid "sound {0:s} s later"
+msgstr "ħoss {0:s} s aktar tard"
+
+msgctxt "#67422"
+msgid "sound {0:s} s earlier"
+msgstr "ħoss {0:s} s aktar kmieni"
+
+msgctxt "#67423"
+msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
+msgstr "Jiddisinja d-dawl ta' film Dolby Vision fuq il-paġna Dolby Vision tal-informazzjoni tal-player (ċavetta O): l-aktar frejm qawwi u d-dawl medju ta' kull mument, mill-metadata ta' kull frejm. Film fuq diska ta' dan l-apparat jiġi ddisinjat sħiħ: jinqara darba fl-isfond, bl-inqas prijorità u b'rata limitata, u r-riżultat jinżamm għall-ħabta li jmiss. Wieħed min-netwerk tiegħek jew mill-internet jiġi ddisinjat waqt li jdoqq, u ma jinqara xejn aktar għalih."

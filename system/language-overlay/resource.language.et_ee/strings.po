@@ -7,6 +7,18 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Language: et_ee\n"
 
+msgctxt "#13484"
+msgid "Choose playlist ..."
+msgstr "Vali esitusloend ..."
+
+msgctxt "#13485"
+msgid "and Save"
+msgstr "ja salvesta"
+
+msgctxt "#13486"
+msgid "and Play"
+msgstr "ja esita"
+
 msgctxt "#16298"
 msgid "Built-in"
 msgstr "Sisseehitatud"
@@ -351,9 +363,109 @@ msgctxt "#40046"
 msgid "Ungroup"
 msgstr "Tühista rühmitus"
 
+msgctxt "#40052"
+msgid "Assign a playlist to this extra?"
+msgstr "Kas määrata sellele lisamaterjalile esitusloend?"
+
+msgctxt "#40053"
+msgid "Add an extra from this disc?"
+msgstr "Kas lisada sellelt plaadilt lisamaterjal?"
+
+msgctxt "#40054"
+msgid "Choose a playlist from this disc?"
+msgstr "Kas valida esitusloend sellelt plaadilt?"
+
+msgctxt "#40055"
+msgid "This playlist already belongs to this movie."
+msgstr "See esitusloend kuulub juba selle filmi juurde."
+
+msgctxt "#40056"
+msgid "The selected playlist is already assigned to another extra. Reassign it?"
+msgstr "Valitud esitusloend on juba määratud teisele lisamaterjalile. Kas määrata ümber?"
+
+msgctxt "#40057"
+msgid "Manage extras"
+msgstr "Halda lisamaterjale"
+
+msgctxt "#40058"
+msgid "Add another extra from this disc?"
+msgstr "Kas lisada sellelt plaadilt veel üks lisamaterjal?"
+
 msgctxt "#40205"
 msgid "Select scanner action for video extras, in an \"extras\" folder or named by a Blu-ray disc.[CR][Enabled] Leave video extras out of the library, other than those a movie's nfo records.[CR][Disabled] Add video extras to library for associated video."
 msgstr "Vali skanneri tegevus videolisamaterjalide jaoks, mis on kaustas „extras” või mida nimetab Blu-ray plaat.[CR][Lubatud] Jäta videolisamaterjalid meediakogust välja, välja arvatud need, mis on filmi nfo-failis kirjas.[CR][Keelatud] Lisa videolisamaterjalid meediakogusse seotud video juurde."
+
+msgctxt "#40500"
+msgid "Deleted scenes"
+msgstr "Kustutatud stseenid"
+
+msgctxt "#40501"
+msgid "Music videos"
+msgstr "Muusikavideod"
+
+msgctxt "#40502"
+msgid "Sing-alongs"
+msgstr "Kaasalaulmised"
+
+msgctxt "#40503"
+msgid "Trailers"
+msgstr "Treilerid"
+
+msgctxt "#40504"
+msgid "Commercials"
+msgstr "Reklaamid"
+
+msgctxt "#40505"
+msgid "Promos"
+msgstr "Tutvustused"
+
+msgctxt "#40506"
+msgid "Behind the scenes"
+msgstr "Kulisside taga"
+
+msgctxt "#40507"
+msgid "Cast"
+msgstr "Osatäitjad"
+
+msgctxt "#40508"
+msgid "Play all"
+msgstr "Esita kõik"
+
+msgctxt "#40700"
+msgid "Deleted scene: {0:s}"
+msgstr "Kustutatud stseen: {0:s}"
+
+msgctxt "#40701"
+msgid "Music video: {0:s}"
+msgstr "Muusikavideo: {0:s}"
+
+msgctxt "#40702"
+msgid "Sing-along: {0:s}"
+msgstr "Kaasalaulmine: {0:s}"
+
+msgctxt "#40703"
+msgid "Trailer: {0:s}"
+msgstr "Treiler: {0:s}"
+
+msgctxt "#40704"
+msgid "Commercial: {0:s}"
+msgstr "Reklaam: {0:s}"
+
+msgctxt "#40705"
+msgid "Promo: {0:s}"
+msgstr "Tutvustus: {0:s}"
+
+msgctxt "#40706"
+msgid "Behind the scenes: {0:s}"
+msgstr "Kulisside taga: {0:s}"
+
+msgctxt "#40707"
+msgid "Cast: {0:s}"
+msgstr "Osatäitja: {0:s}"
+
+msgctxt "#40708"
+msgid "{0:s} (play all)"
+msgstr "{0:s} (esita kõik)"
 
 msgctxt "#65800"
 msgid "176.4"
@@ -566,6 +678,106 @@ msgstr "Mõlemad annavad selle videoga sama pildi."
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Video on nagu enne."
+
+msgctxt "#66000"
+msgid "Show on Home"
+msgstr "Näita avalehel"
+
+msgctxt "#66001"
+msgid "Remove from Home"
+msgstr "Eemalda avalehelt"
+
+msgctxt "#66002"
+msgid "Use in Hades search"
+msgstr "Kasuta Hadesi otsingus"
+
+msgctxt "#66003"
+msgid "Stop using in Hades search"
+msgstr "Lõpeta kasutamine Hadesi otsingus"
+
+msgctxt "#66004"
+msgid "Use this folder"
+msgstr "Kasuta seda kausta"
+
+msgctxt "#66005"
+msgid "Show a folder of an add-on on Home"
+msgstr "Näita lisamooduli kausta avalehel"
+
+msgctxt "#66006"
+msgid "Use an add-on in Hades search"
+msgstr "Kasuta lisamoodulit Hadesi otsingus"
+
+msgctxt "#66007"
+msgid "Row of titles"
+msgstr "Pealkirjade rida"
+
+msgctxt "#66008"
+msgid "Shortcut"
+msgstr "Otsetee"
+
+msgctxt "#66009"
+msgid "The add-on is taking longer than usual"
+msgstr "Lisamoodul võtab tavalisest kauem aega"
+
+msgctxt "#66010"
+msgid "The add-on did not answer"
+msgstr "Lisamoodul ei vastanud"
+
+msgctxt "#66011"
+msgid "There is nothing here now"
+msgstr "Siin pole praegu midagi"
+
+msgctxt "#66012"
+msgid "Removed"
+msgstr "Eemaldatud"
+
+msgctxt "#66013"
+msgid "Search in the add-on"
+msgstr "Otsi lisamoodulis"
+
+msgctxt "#66014"
+msgid "See all"
+msgstr "Vaata kõiki"
+
+msgctxt "#66015"
+msgid "Try again"
+msgstr "Proovi uuesti"
+
+msgctxt "#66016"
+msgid "The first search opens in the add-on. The next ones show their results here."
+msgstr "Esimene otsing avaneb lisamoodulis. Järgmised näitavad tulemusi siin."
+
+msgctxt "#66017"
+msgid "This folder has no search box. It only opens."
+msgstr "Sellel kaustal pole otsingukasti. See ainult avaneb."
+
+msgctxt "#66018"
+msgid "This folder asks what to search. Add it to Hades search instead."
+msgstr "See kaust küsib, mida otsida. Lisa see hoopis Hadesi otsingusse."
+
+msgctxt "#66019"
+msgid "Choose the entry that asks what to search"
+msgstr "Vali kirje, mis küsib, mida otsida"
+
+msgctxt "#66020"
+msgid "It could not be saved"
+msgstr "Seda ei saanud salvestada"
+
+msgctxt "#66021"
+msgid "Added to Home"
+msgstr "Lisatud avalehele"
+
+msgctxt "#66022"
+msgid "Added to Hades search"
+msgstr "Lisatud Hadesi otsingusse"
+
+msgctxt "#66050"
+msgid "Play the clip of moving photos"
+msgstr "Esita liikuvate fotode klipp"
+
+msgctxt "#66051"
+msgid "Many phones save a clip of a few seconds with a photo (Live Photo, Motion Photo). When you look at your photos one by one, the clip plays once, with its sound. A slideshow shows the photo only. When disabled, the clip never plays, and the video of a Live Photo is listed beside its photo."
+msgstr "Paljud telefonid salvestavad foto juurde mõne sekundi pikkuse klipi (Live Photo, Motion Photo). Kui vaatad fotosid ükshaaval, esitatakse klipp üks kord koos heliga. Slaidiseanss näitab ainult fotot. Kui see on välja lülitatud, klippi ei esitata kunagi ja Live Photo video on loendis foto kõrval."
 
 msgctxt "#66100"
 msgid "This device"
@@ -847,6 +1059,3006 @@ msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Milline süsteem? Hades jääb {0} s pärast"
 
+msgctxt "#66300"
+msgid "Hades in your browser"
+msgstr "Hades sinu brauseris"
+
+msgctxt "#66301"
+msgid "Controls this TV from a phone, a tablet or a computer with its browser, without installing anything. Nobody gets in until you let them in here. While it is on, this system answers on port 8420 of your home network; while it is off, nothing does. With the firewall set to Public, no phone can reach it."
+msgstr "Juhib seda telerit telefonist, tahvelarvutist või arvutist selle brauseri kaudu, midagi paigaldamata. Keegi ei pääse sisse enne, kui sa ta siin sisse lased. Kui see on sisse lülitatud, vastab see süsteem sinu koduvõrgu pordil 8420; kui see on välja lülitatud, ei vasta miski. Kui tulemüür on seatud Avalikuks, ei pääse ükski telefon selleni."
+
+msgctxt "#66302"
+msgid "Let a phone in"
+msgstr "Lase telefon sisse"
+
+msgctxt "#66303"
+msgid "Shows a code for the phone's camera, and then asks here what that phone may do. You can take the permission away at any time."
+msgstr "Näitab telefoni kaamerale koodi ja küsib seejärel siin, mida see telefon teha tohib. Loa saad igal ajal tagasi võtta."
+
+msgctxt "#66304"
+msgid "Phones that can control this TV"
+msgstr "Telefonid, mis saavad seda telerit juhtida"
+
+msgctxt "#66305"
+msgid "What each phone may do, its name and when it was last used. One that you remove can do nothing from that moment."
+msgstr "Mida iga telefon teha tohib, selle nimi ja millal seda viimati kasutati. Eemaldatud telefon ei saa alates sellest hetkest midagi teha."
+
+msgctxt "#66306"
+msgid "Hades in your browser could not be turned on"
+msgstr "Funktsiooni Hades sinu brauseris ei saanud sisse lülitada"
+
+msgctxt "#66307"
+msgid "The part of the system that answers phones did not start. Restart the system and try again; the log of Kodi says why."
+msgstr "Süsteemi osa, mis telefonidele vastab, ei käivitunud. Taaskäivita süsteem ja proovi uuesti; Kodi logi ütleb, miks."
+
+msgctxt "#66308"
+msgid "Point the camera of your phone at the code"
+msgstr "Suuna telefoni kaamera koodile"
+
+msgctxt "#66309"
+msgid "Or write this address in its browser:"
+msgstr "Või kirjuta see aadress selle brauserisse:"
+
+msgctxt "#66310"
+msgid "Time left:"
+msgstr "Aega jäänud:"
+
+msgctxt "#66311"
+msgid "This PC has no network. Connect it to the one of your phone first."
+msgstr "Sellel arvutil pole võrku. Ühenda see kõigepealt telefoni võrguga."
+
+msgctxt "#66312"
+msgid "Guest"
+msgstr "Külaline"
+
+msgctxt "#66313"
+msgid "Remote control"
+msgstr "Pult"
+
+msgctxt "#66314"
+msgid "Picture and sound"
+msgstr "Pilt ja heli"
+
+msgctxt "#66315"
+msgid "Administer"
+msgstr "Haldamine"
+
+msgctxt "#66316"
+msgid "Only for today. Sees what is playing, pauses it, changes the volume and proposes a film."
+msgstr "Ainult tänaseks. Näeb, mis mängib, paneb selle pausile, muudab helitugevust ja pakub filmi välja."
+
+msgctxt "#66317"
+msgid "Uses the whole TV: moves around it, plays, searches and writes. It does not get into the settings or set up add-ons."
+msgstr "Kasutab kogu telerit: liigub selles ringi, esitab, otsib ja kirjutab. Seadetesse ega lisamoodulite seadistamisse ei pääse."
+
+msgctxt "#66318"
+msgid "The same as the remote control, and it also adjusts the picture and the sound."
+msgstr "Sama mis pult, lisaks reguleerib pilti ja heli."
+
+msgctxt "#66319"
+msgid "All of it, and also the settings, the add-ons and the files. Only for your own phone."
+msgstr "Kõik, sealhulgas seaded, lisamoodulid ja failid. Ainult sinu enda telefonile."
+
+msgctxt "#66320"
+msgid "{0:s} wants to control this TV"
+msgstr "{0:s} soovib seda telerit juhtida"
+
+msgctxt "#66321"
+msgid "A phone"
+msgstr "Telefon"
+
+msgctxt "#66322"
+msgid "The phone has to show this same number. If it does not, say no."
+msgstr "Telefon peab näitama sedasama numbrit. Kui ei näita, vasta ei."
+
+msgctxt "#66323"
+msgid "No, do not let it in"
+msgstr "Ei, ära lase sisse"
+
+msgctxt "#66324"
+msgid "{0:s} can now control this TV"
+msgstr "{0:s} saab nüüd seda telerit juhtida"
+
+msgctxt "#66325"
+msgid "To change what it may do, or to take it away: Settings > Services > Control > Phones that can control this TV"
+msgstr "Muuta, mida see teha tohib, või luba ära võtta: Seaded > Teenused > Juhtimine > Telefonid, mis saavad seda telerit juhtida"
+
+msgctxt "#66326"
+msgid "No phone got in: the time ran out, or the phone went away"
+msgstr "Ükski telefon ei pääsenud sisse: aeg sai otsa või telefon lahkus"
+
+msgctxt "#66327"
+msgid "Another code"
+msgstr "Teine kood"
+
+msgctxt "#66328"
+msgid "This phone wrote the address instead of reading the code: compare the number well."
+msgstr "See telefon sisestas aadressi käsitsi, mitte ei lugenud koodi: võrdle numbrit hoolikalt."
+
+msgctxt "#66329"
+msgid "No phone can control this TV yet"
+msgstr "Ükski telefon ei saa veel seda telerit juhtida"
+
+msgctxt "#66330"
+msgid "What it may do"
+msgstr "Mida see teha tohib"
+
+msgctxt "#66332"
+msgid "Remove this phone"
+msgstr "Eemalda see telefon"
+
+msgctxt "#66333"
+msgid "Remove all of them"
+msgstr "Eemalda kõik"
+
+msgctxt "#66334"
+msgid "last used {0:s}"
+msgstr "viimati kasutatud {0:s}"
+
+msgctxt "#66336"
+msgid "until {0:s}"
+msgstr "kuni {0:s}"
+
+msgctxt "#66337"
+msgid "It can do nothing until you let it in again"
+msgstr "See ei saa midagi teha, kuni sa selle uuesti sisse lased"
+
+msgctxt "#66338"
+msgid "None of them will be able to control this TV until you let them in again."
+msgstr "Ükski neist ei saa seda telerit juhtida, kuni sa nad uuesti sisse lased."
+
+msgctxt "#66339"
+msgid "Nothing changes, and that phone cannot do anything."
+msgstr "Midagi ei muutu ja see telefon ei saa midagi teha."
+
+msgctxt "#66340"
+msgid "This phone may not install or set up add-ons"
+msgstr "See telefon ei tohi lisamooduleid paigaldada ega seadistada"
+
+msgctxt "#66341"
+msgid "That permission can only be given on the TV, with its remote control"
+msgstr "Selle loa saab anda ainult teleris, selle puldiga"
+
+msgctxt "#66342"
+msgid "Does the picture look right?"
+msgstr "Kas pilt näeb õige välja?"
+
+msgctxt "#66343"
+msgid "If nobody says so in 15 seconds, it goes back to how it was."
+msgstr "Kui keegi 15 sekundi jooksul seda ei kinnita, taastatakse endine."
+
+msgctxt "#66344"
+msgid "It looks right"
+msgstr "Näeb õige välja"
+
+msgctxt "#66345"
+msgid "Go back"
+msgstr "Mine tagasi"
+
+msgctxt "#66346"
+msgid "The PC goes to sleep in a minute. To keep watching, press any key of the remote control."
+msgstr "Arvuti läheb minuti pärast unerežiimi. Vaatamise jätkamiseks vajuta puldil mis tahes klahvi."
+
+msgctxt "#66347"
+msgid "It stays on"
+msgstr "See jääb tööle"
+
+msgctxt "#66348"
+msgid "Continue watching"
+msgstr "Jätka vaatamist"
+
+msgctxt "#66349"
+msgid "{0:s} proposes"
+msgstr "{0:s} pakub välja"
+
+msgctxt "#66350"
+msgid "Being tried from Hades in your browser"
+msgstr "Proovitakse funktsioonist Hades sinu brauseris"
+
+msgctxt "#66351"
+msgid "{1:s} asks that {0:s} may administer this TV: the settings, the add-ons and the files too. Do you allow it?"
+msgstr "{1:s} palub, et {0:s} saaks seda telerit hallata: ka seadeid, lisamooduleid ja faile. Kas lubad?"
+
+msgctxt "#66352"
+msgid "{0:s} asks to install LibreELEC Hades {1:s}. It is downloaded, and then the PC restarts. Install it now?"
+msgstr "{0:s} palub paigaldada LibreELEC Hades {1:s}. See laaditakse alla ja seejärel arvuti taaskäivitub. Kas paigaldada kohe?"
+
+msgctxt "#66353"
+msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
+msgstr "{0:s} küsib koduautomaatika võtit {1:s}. Kellel see on, saab teha sellel telefonil valitud mõned asjad ja mitte midagi muud. Kas lubad?"
+
+msgctxt "#66354"
+msgid "{0:s} is on"
+msgstr "{0:s} on sisse lülitatud"
+
+msgctxt "#66355"
+msgid "A key for home automation"
+msgstr "Koduautomaatika võti"
+
+msgctxt "#66356"
+msgid "Remove {0:s}? What uses it will not be able to do anything on this TV."
+msgstr "Kas eemaldada {0:s}? Sellel, mis seda kasutab, pole enam võimalik selles teleris midagi teha."
+
+msgctxt "#66357"
+msgid "They can do nothing until you let them in again"
+msgstr "Nad ei saa midagi teha, kuni sa nad uuesti sisse lased"
+
+msgctxt "#66358"
+msgid "Picture mode"
+msgstr "Pildirežiim"
+
+msgctxt "#66359"
+msgid "Light output"
+msgstr "Valgusvõimsus"
+
+msgctxt "#66360"
+msgid "Laser power, by number"
+msgstr "Laseri võimsus, numbrina"
+
+msgctxt "#66361"
+msgid "Dynamic light control"
+msgstr "Dünaamilise valguse juhtimine"
+
+msgctxt "#66362"
+msgid "Automatic aperture"
+msgstr "Automaatne ava"
+
+msgctxt "#66363"
+msgid "Deep Black"
+msgstr "Deep Black"
+
+msgctxt "#66364"
+msgid "Clear Black"
+msgstr "Clear Black"
+
+msgctxt "#66365"
+msgid "Gamma"
+msgstr "Gamma"
+
+msgctxt "#66366"
+msgid "Gamma correction"
+msgstr "Gamma korrigeerimine"
+
+msgctxt "#66367"
+msgid "Colour temperature"
+msgstr "Värvitemperatuur"
+
+msgctxt "#66368"
+msgid "Colour profile"
+msgstr "Värviprofiil"
+
+msgctxt "#66369"
+msgid "HDR level"
+msgstr "HDR-i tase"
+
+msgctxt "#66370"
+msgid "HDR processing"
+msgstr "HDR-i töötlus"
+
+msgctxt "#66371"
+msgid "Type of content"
+msgstr "Sisu tüüp"
+
+msgctxt "#66372"
+msgid "Auto Tone Mapping"
+msgstr "Auto Tone Mapping"
+
+msgctxt "#66373"
+msgid "Theater Optimizer"
+msgstr "Theater Optimizer"
+
+msgctxt "#66374"
+msgid "Theater Optimizer, level"
+msgstr "Theater Optimizer, tase"
+
+msgctxt "#66375"
+msgid "e-shift (more pixels)"
+msgstr "e-shift (rohkem piksleid)"
+
+msgctxt "#66376"
+msgid "Graphic Mode"
+msgstr "Graphic Mode"
+
+msgctxt "#66377"
+msgid "Clear Motion Drive"
+msgstr "Clear Motion Drive"
+
+msgctxt "#66378"
+msgid "Low latency"
+msgstr "Madal latentsus"
+
+msgctxt "#66379"
+msgid "Input level"
+msgstr "Sisendi tase"
+
+msgctxt "#66380"
+msgid "Mask the edges"
+msgstr "Servade maskimine"
+
+msgctxt "#66381"
+msgid "Anamorphic mode"
+msgstr "Anamorfne režiim"
+
+msgctxt "#66382"
+msgid "Lens lock"
+msgstr "Objektiivi lukk"
+
+msgctxt "#66383"
+msgid "Lens test pattern"
+msgstr "Objektiivi testmuster"
+
+msgctxt "#66384"
+msgid "Hours of its light"
+msgstr "Valgusallika töötunnid"
+
+msgctxt "#66385"
+msgid "Position of the aperture"
+msgstr "Ava asend"
+
+msgctxt "#66386"
+msgid "On"
+msgstr "Sees"
+
+msgctxt "#66387"
+msgid "Low"
+msgstr "Madal"
+
+msgctxt "#66388"
+msgid "Medium"
+msgstr "Keskmine"
+
+msgctxt "#66389"
+msgid "High"
+msgstr "Kõrge"
+
+msgctxt "#66390"
+msgid "Normal"
+msgstr "Tavaline"
+
+msgctxt "#66391"
+msgid "Automatic"
+msgstr "Automaatne"
+
+msgctxt "#66392"
+msgid "Balanced"
+msgstr "Tasakaalustatud"
+
+msgctxt "#66393"
+msgid "Standard"
+msgstr "Standardne"
+
+msgctxt "#66394"
+msgid "Fixed"
+msgstr "Fikseeritud"
+
+msgctxt "#66395"
+msgid "Frame by frame"
+msgstr "Kaaderhaaval"
+
+msgctxt "#66396"
+msgid "Scene by scene"
+msgstr "Stseenhaaval"
+
+msgctxt "#66397"
+msgid "Menus"
+msgstr "Menüüd"
+
+msgctxt "#66398"
+msgid "This projector does not have that."
+msgstr "Sellel projektoril seda pole."
+
+msgctxt "#66399"
+msgid "The lens is locked here. Unlock it first."
+msgstr "Objektiiv on siin lukus. Ava see kõigepealt."
+
+msgctxt "#66400"
+msgid "The projector is off."
+msgstr "Projektor on välja lülitatud."
+
+msgctxt "#66401"
+msgid "The projector is warming up or cooling down. It takes this once it is done."
+msgstr "Projektor soojeneb või jahtub. See võtab käsu vastu, kui on valmis."
+
+msgctxt "#66402"
+msgid "The projector is still busy with what you asked before."
+msgstr "Projektor on veel hõivatud sellega, mida sa enne palusid."
+
+msgctxt "#66403"
+msgid "The projector did not take it. It may not be available with this picture mode, or somebody has its menu open."
+msgstr "Projektor ei võtnud seda vastu. See ei pruugi selle pildirežiimiga saadaval olla või on kellelgi selle menüü avatud."
+
+msgctxt "#66404"
+msgid "The projector did not answer."
+msgstr "Projektor ei vastanud."
+
+msgctxt "#66405"
+msgid "Projector controls"
+msgstr "Projektori juhtimine"
+
+msgctxt "#66406"
+msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of these settings go with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
+msgstr "Selle valgus, ava, gamma, värv, objektiivi mälud, valgusallika töötunnid ja signaal, mida see enda väitel vastu võtab, ning millised neist seadetest käivad iga filmiliigi juurde. Näidatakse ainult seda, millele sinu projektor vastab. Need muudavad projektorit ennast, mitte Hadesi pilti."
+
+msgctxt "#66407"
+msgid "By kind of film"
+msgstr "Filmiliigi järgi"
+
+msgctxt "#66408"
+msgid "Leave it as it is"
+msgstr "Jäta nii, nagu on"
+
+msgctxt "#66409"
+msgid "Lens memories"
+msgstr "Objektiivi mälud"
+
+msgctxt "#66410"
+msgid "Turn on the projector"
+msgstr "Lülita projektor sisse"
+
+msgctxt "#66411"
+msgid "Turn off the projector"
+msgstr "Lülita projektor välja"
+
+msgctxt "#66412"
+msgid "Turn it off now? It cools down for a while, and can be turned on again once it has."
+msgstr "Kas lülitada see nüüd välja? See jahtub mõnda aega ja pärast seda saab selle uuesti sisse lülitada."
+
+msgctxt "#66413"
+msgid "Asking the projector..."
+msgstr "Projektorilt küsimine..."
+
+msgctxt "#66414"
+msgid "Signal it receives"
+msgstr "Vastuvõetav signaal"
+
+msgctxt "#66415"
+msgid "Turn off the projector too? Hades did not turn it on. It stays on if you say nothing."
+msgstr "Kas lülitada ka projektor välja? Hades seda sisse ei lülitanud. Kui sa midagi ei vasta, jääb see sisse."
+
+msgctxt "#66416"
+msgid "{0} h"
+msgstr "{0} h"
+
+msgctxt "#66417"
+msgid "Its light has {0} hours."
+msgstr "Selle valgusallikal on {0} töötundi."
+
+msgctxt "#66418"
+msgid "Its light has {0} hours, close to the {1} that you entered."
+msgstr "Selle valgusallikal on {0} töötundi, see läheneb sinu sisestatud {1} tunnile."
+
+msgctxt "#66419"
+msgid "Its light has {0} hours: it has reached the {1} that you entered."
+msgstr "Selle valgusallikal on {0} töötundi: see on jõudnud sinu sisestatud {1} tunnini."
+
+msgctxt "#66420"
+msgid "Turn it on with the PC"
+msgstr "Lülita sisse koos arvutiga"
+
+msgctxt "#66421"
+msgid "Turns on the projector when Hades starts, or wakes from sleep. One that is on already is left as it is. The projector must answer to the network in standby: many have a setting for it."
+msgstr "Lülitab projektori sisse, kui Hades käivitub või unerežiimist ärkab. Juba sisse lülitatud projektor jäetakse nii, nagu on. Projektor peab ooteolekus võrgus vastama: paljudel on selle jaoks seade."
+
+msgctxt "#66422"
+msgid "Turn it off with the PC"
+msgstr "Lülita välja koos arvutiga"
+
+msgctxt "#66423"
+msgid "Turns off the projector when you turn off the PC from Hades, or put it to sleep; not when you restart it. If it was not Hades that turned the projector on, it asks at the TV first, and without an answer the projector stays on. The PC waits some seconds for it, and turns off anyway."
+msgstr "Lülitab projektori välja, kui lülitad arvuti Hadesist välja või paned selle unerežiimi; taaskäivitamisel mitte. Kui projektorit ei lülitanud sisse Hades, küsib see kõigepealt teleris ja vastuseta jääb projektor sisse. Arvuti ootab seda mõne sekundi ja lülitub siis ikkagi välja."
+
+msgctxt "#66424"
+msgid "Notices of the hours of its light"
+msgstr "Valgusallika töötundide teated"
+
+msgctxt "#66425"
+msgid "Asks the projector for the hours of its lamp or laser now and then, while no video plays, and says so every 500 hours, and near the limit below if you write one."
+msgstr "Küsib projektorilt aeg-ajalt, kui ühtegi videot ei mängi, lambi või laseri töötunde ja teatab neist iga 500 tunni järel ning allpool kirjutatud piiri lähedal, kui selle sisestad."
+
+msgctxt "#66426"
+msgid "Limit of hours"
+msgstr "Töötundide piir"
+
+msgctxt "#66427"
+msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: enter them here. It tells you 100 hours before, and again when it gets there."
+msgstr "Töötunnid, mille juures soovid teadet, et on aeg uue lambi järele, nagu sinu projektori juhend ütleb. Hades neid ei tea: sisesta need siin. See teatab sulle 100 tundi varem ja uuesti, kui piir on käes."
+
+msgctxt "#66428"
+msgid "{0} projector: {1}"
+msgstr "Projektor {0}: {1}"
+
+msgctxt "#66429"
+msgid "It does not say"
+msgstr "See ei ütle"
+
+msgctxt "#66430"
+msgid "{0} (not with this picture mode)"
+msgstr "{0} (mitte selle pildirežiimiga)"
+
+msgctxt "#66431"
+msgid "Light"
+msgstr "Valgus"
+
+msgctxt "#66432"
+msgid "Picture"
+msgstr "Pilt"
+
+msgctxt "#66433"
+msgid "Lens"
+msgstr "Objektiiv"
+
+msgctxt "#66434"
+msgid "On and off"
+msgstr "Sisse ja välja"
+
+msgctxt "#66435"
+msgid "Change it with the shape of the film"
+msgstr "Muuda koos filmi kuvasuhtega"
+
+msgctxt "#66436"
+msgid "Hades sets the lens memory that you chose for each shape in Settings > System > Projector."
+msgstr "Hades seab objektiivi mälu, mille valisid iga kuju jaoks menüüs Seaded > Süsteem > Projektor."
+
+msgctxt "#66437"
+msgid "Move it by hand"
+msgstr "Liiguta käsitsi"
+
+msgctxt "#66438"
+msgid "Locked until you turn this on, so that nobody moves the lens by accident. It locks itself again two minutes after the last step."
+msgstr "Lukus, kuni selle sisse lülitad, et keegi objektiivi kogemata ei liigutaks. See lukustub uuesti kaks minutit pärast viimast sammu."
+
+msgctxt "#66439"
+msgid "A film is playing, and the picture will move on the screen. Your lens memories stay as they are until you save them in the projector. Unlock the lens?"
+msgstr "Film mängib ja pilt hakkab ekraanil liikuma. Sinu objektiivi mälud jäävad muutumatuks, kuni sa need projektoris salvestad. Kas avada objektiiv?"
+
+msgctxt "#66440"
+msgid "Focus"
+msgstr "Teravus"
+
+msgctxt "#66441"
+msgid "Nearer or farther"
+msgstr "Lähemale või kaugemale"
+
+msgctxt "#66442"
+msgid "Size of the picture"
+msgstr "Pildi suurus"
+
+msgctxt "#66443"
+msgid "Smaller or larger"
+msgstr "Väiksemaks või suuremaks"
+
+msgctxt "#66444"
+msgid "Vertical position"
+msgstr "Püstasend"
+
+msgctxt "#66445"
+msgid "Down or up"
+msgstr "Alla või üles"
+
+msgctxt "#66446"
+msgid "Horizontal position"
+msgstr "Rõhtasend"
+
+msgctxt "#66447"
+msgid "Left or right"
+msgstr "Vasakule või paremale"
+
+msgctxt "#66448"
+msgid "Left and right move the lens one step at once. Hold the button and it goes on."
+msgstr "Vasak ja parem liigutavad objektiivi korraga ühe sammu. Hoia nuppu all ja see liigub edasi."
+
+msgctxt "#66449"
+msgid "Hades sets it by itself when a film of this kind begins. What says «Leave it as it is» stays as the projector has it."
+msgstr "Hades seab selle ise, kui seda liiki film algab. See, mille juures on „Jäta nii, nagu on”, jääb nii, nagu projektoris on."
+
+msgctxt "#66480"
+msgid "Configure how interface sounds are handled, such as menu navigation and important notifications. The sounds that a Blu-ray disc has for its own menu are played with the disc, unless this is \"Never\" or the audio of the disc goes out in passthrough, which nothing can be mixed into."
+msgstr "Määra, kuidas käsitletakse liidese helisid, näiteks menüüdes liikumist ja olulisi teateid. Helid, mis Blu-ray plaadil on oma menüü jaoks, esitatakse koos plaadiga, välja arvatud juhul, kui siin on „Mitte kunagi” või plaadi heli läheb välja passthrough-režiimis, millesse ei saa midagi miksida."
+
+msgctxt "#66481"
+msgid "Show on {0}"
+msgstr "Näita ekraanil {0}"
+
+msgctxt "#66482"
+msgid "Switch display"
+msgstr "Vaheta ekraani"
+
+msgctxt "#66483"
+msgid "The picture is on {0} now. Do you see it well? Without an answer it goes back to {1} in {2} seconds."
+msgstr "Pilt on nüüd ekraanil {0}. Kas näed seda hästi? Vastuseta läheb see {2} sekundi pärast tagasi ekraanile {1}."
+
+msgctxt "#66484"
+msgid "No other display is connected to the graphics card in use."
+msgstr "Kasutatava graafikakaardiga pole ühendatud ühtegi teist ekraani."
+
+msgctxt "#66485"
+msgid "{0} did not take the picture. It stays on {1}."
+msgstr "{0} ei võtnud pilti vastu. See jääb ekraanile {1}."
+
+msgctxt "#66486"
+msgid "Nobody answered on {0}, so the picture is back on {1}."
+msgstr "Keegi ei vastanud ekraanil {0}, seega on pilt tagasi ekraanil {1}."
+
+msgctxt "#66487"
+msgid "What is on the screen now stays on this display. A film can switch while it plays, once it has left the menu of its disc."
+msgstr "See, mis praegu ekraanil on, jääb sellele ekraanile. Film saab ekraani vahetada esitamise ajal, kui on plaadi menüüst väljunud."
+
+msgctxt "#66488"
+msgid "A video in 3D stays on its display. Turn 3D off first, then switch."
+msgstr "3D-video jääb oma ekraanile. Lülita kõigepealt 3D välja ja vaheta siis."
+
+msgctxt "#66520"
+msgid "Smooth the bands of 8-bit SDR videos"
+msgstr "Silu 8-bitiste SDR-videote triibud"
+
+msgctxt "#66521"
+msgid "Skies, fog and dark walls of SDR videos often show steps of colour: 8 bits have few values, and compression loses some more. Automatic: Hades finds the flat areas with steps and fills in the values between them, never more than half a step away from what the video carries, so detail and grain stay as they are. It works where the screen receives 10 bits, or 8 bits with dither, and it stops by itself if the graphics cannot keep up. HDR videos and native Dolby Vision are never touched."
+msgstr "SDR-videote taevas, udu ja tumedad seinad näitavad sageli värviastmeid: 8 bitil on vähe väärtusi ja tihendamine kaotab neid veel. Automaatne: Hades leiab astmetega ühtlased alad ja täidab nendevahelised väärtused, mitte kunagi rohkem kui pool astet eemal sellest, mida video kannab, nii et detailid ja teralisus jäävad nagu on. See töötab seal, kus ekraan saab 10 bitti või 8 bitti ditheriga, ja peatub ise, kui graafika ei jõua järele. HDR-videoid ja natiivset Dolby Visionit ei puudutata kunagi."
+
+msgctxt "#66522"
+msgid "Cleaner colour edges"
+msgstr "Puhtamad värviservad"
+
+msgctxt "#66523"
+msgid "Most videos store their colour at half the size of the picture, and enlarging it can leave a faint line of another colour along the edge of saturated objects and text. On: that line is taken out, and nothing else changes; fabrics, textures and thin coloured lines stay as sharp. Dolby Vision is not touched: its specification says how its colour is enlarged. Turn it off only to compare."
+msgstr "Enamik videoid salvestab värvi poole pildi suuruses ja selle suurendamine võib jätta küllastunud esemete ja teksti servale õrna teist värvi joone. Sees: see joon eemaldatakse ja muu ei muutu; kangad, tekstuurid ja peenikesed värvilised jooned jäävad sama teravaks. Dolby Visionit ei puudutata: selle spetsifikatsioon ütleb, kuidas selle värvi suurendatakse. Lülita see välja ainult võrdlemiseks."
+
+msgctxt "#66524"
+msgid "Sharpness"
+msgstr "Teravus"
+
+msgctxt "#66525"
+msgid "Strengthens the fine detail once the picture has the size of the screen. 0 is the picture as the video has it; with a video of the same size as the screen, any other value moves away from the original. It puts no halos around edges, and it does nothing in native Dolby Vision. It stops by itself if the graphics cannot keep up."
+msgstr "Tugevdab peeneid detaile, kui pilt on ekraani suuruses. 0 on pilt sellisena, nagu video selle annab; ekraaniga sama suurusega video puhul viib iga muu väärtus originaalist eemale. See ei tekita servade ümber halosid ega tee midagi natiivses Dolby Visionis. See peatub ise, kui graafika ei jõua järele."
+
+msgctxt "#66526"
+msgid "With a picture stretched to fill the screen, the middle keeps a more natural shape and the sides stretch more. Not for native Dolby Vision, nor for videos whose tones Hades maps to the display."
+msgstr "Kui pilt venitatakse ekraani täitmiseks, säilitab keskosa loomulikuma kuju ja küljed venivad rohkem. Mitte natiivse Dolby Visioni ega videote jaoks, mille toonid Hades ekraanile sobitab."
+
+msgctxt "#66527"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#66528"
+msgid "Bands"
+msgstr "Triibud"
+
+msgctxt "#66529"
+msgid "Colour edges"
+msgstr "Värviservad"
+
+msgctxt "#66530"
+msgid "Stretch"
+msgstr "Venitus"
+
+msgctxt "#66531"
+msgid "Smoothed"
+msgstr "Silutud"
+
+msgctxt "#66532"
+msgid "As they are: 8 bits, no dither"
+msgstr "Nagu on: 8 bitti, ditherita"
+
+msgctxt "#66533"
+msgid "Off: slow graphics"
+msgstr "Väljas: aeglane graafika"
+
+msgctxt "#66534"
+msgid "Not on this GPU"
+msgstr "Sellel GPU-l mitte"
+
+msgctxt "#66535"
+msgid "As they are: interlaced"
+msgstr "Nagu on: ülerealaotus"
+
+msgctxt "#66536"
+msgid "Cleaned"
+msgstr "Puhastatud"
+
+msgctxt "#66537"
+msgid "More at the sides"
+msgstr "Külgedel rohkem"
+
+msgctxt "#66538"
+msgid "Not in native Dolby Vision"
+msgstr "Mitte natiivses Dolby Visionis"
+
+msgctxt "#66539"
+msgid "Steps of colour in skies and dark walls. An 8-bit video has too few values for them; Hades fills in the ones between, never more than half a step away from the video."
+msgstr "Värviastmed taevas ja tumedates seintes. 8-bitisel videol on nende jaoks liiga vähe väärtusi; Hades täidab vahepealsed, mitte kunagi rohkem kui pool astet videost eemal."
+
+msgctxt "#66540"
+msgid "Most videos carry their colour at half the size. Enlarging it can leave a faint line along strong edges; here it is taken out, and the detail stays."
+msgstr "Enamik videoid kannab värvi poole väiksemas suuruses. Selle suurendamine võib jätta tugevate servade äärde õrna joone; siin see eemaldatakse ja detailid jäävad alles."
+
+msgctxt "#66541"
+msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
+msgstr "Kui palju peeneid detaile pärast pildi suurendamist tugevdatakse. 0 on pilt sellisena, nagu video selle annab."
+
+msgctxt "#66560"
+msgid "Room correction"
+msgstr "Ruumikorrektsioon"
+
+msgctxt "#66561"
+msgid "Makes up for what your room does to the sound, with a file made with a microphone."
+msgstr "Tasakaalustab mikrofoniga tehtud faili abil selle, mida sinu ruum heliga teeb."
+
+msgctxt "#66562"
+msgid "Load a correction from a file"
+msgstr "Laadi korrektsioon failist"
+
+msgctxt "#66563"
+msgid "A WAV file from REW, or a text file for Convolver"
+msgstr "REW WAV-fail või Convolveri tekstifail"
+
+msgctxt "#66564"
+msgid "Turn on room correction"
+msgstr "Lülita ruumikorrektsioon sisse"
+
+msgctxt "#66565"
+msgid "Turn off room correction"
+msgstr "Lülita ruumikorrektsioon välja"
+
+msgctxt "#66566"
+msgid "View the current correction"
+msgstr "Vaata praegust korrektsiooni"
+
+msgctxt "#66567"
+msgid "Remove the correction"
+msgstr "Eemalda korrektsioon"
+
+msgctxt "#66568"
+msgid "What do I need to make one?"
+msgstr "Mida on selle tegemiseks vaja?"
+
+msgctxt "#66569"
+msgid "A measurement microphone and REW, a free program for your computer. REW measures your room, makes the filters and exports them as a WAV file. Copy it to a USB drive and load it here. To go back, turn the correction off or remove it, and the sound is as before."
+msgstr "Mõõtemikrofoni ja REW-d, tasuta arvutiprogrammi. REW mõõdab su ruumi, teeb filtrid ja ekspordib need WAV-failina. Kopeeri see USB-mäluseadmele ja laadi siin. Tagasi pöördumiseks lülita korrektsioon välja või eemalda see ja heli on nagu varem."
+
+msgctxt "#66570"
+msgid "Use this correction"
+msgstr "Kasuta seda korrektsiooni"
+
+msgctxt "#66571"
+msgid "Everything plays {0} dB lower, so that nothing gets louder than before."
+msgstr "Kõike esitatakse {0} dB vaiksemalt, et miski ei läheks varasemast valjemaks."
+
+msgctxt "#66572"
+msgid "Filter of {0} points at {1} kHz"
+msgstr "{0} punktiga filter sagedusel {1} kHz"
+
+msgctxt "#66573"
+msgid "Plays as it is"
+msgstr "Esitab nii, nagu on"
+
+msgctxt "#66574"
+msgid "Adds {0} ms of delay"
+msgstr "Lisab {0} ms viivitust"
+
+msgctxt "#66575"
+msgid "Made for {0}"
+msgstr "Tehtud sageduse jaoks: {0}"
+
+msgctxt "#66576"
+msgid "This file cannot be read. Choose one on a local drive, up to 64 MB."
+msgstr "Seda faili ei saa lugeda. Vali kohalikul kettal olev kuni 64 MB fail."
+
+msgctxt "#66577"
+msgid "The filters are longer than {0} seconds. Export shorter ones."
+msgstr "Filtrid on pikemad kui {0} sekundit. Ekspordi lühemad."
+
+msgctxt "#66578"
+msgid "This kind of WAV file cannot be used. Export it from REW as 32-bit float."
+msgstr "Seda tüüpi WAV-faili ei saa kasutada. Ekspordi see REW-st 32-bitise ujukomana."
+
+msgctxt "#66579"
+msgid "The file is incomplete or damaged. Export it again."
+msgstr "Fail on puudulik või kahjustatud. Ekspordi see uuesti."
+
+msgctxt "#66580"
+msgid "This file is silent: there is no filter in it."
+msgstr "See fail on vaikne: selles pole filtrit."
+
+msgctxt "#66581"
+msgid "It is not clear which speaker each channel is for. Use a WAV file with 1, 2, 6 or 8 channels."
+msgstr "Pole selge, millisele kõlarile iga kanal kuulub. Kasuta 1, 2, 6 või 8 kanaliga WAV-faili."
+
+msgctxt "#66582"
+msgid "Check line {0} of the file."
+msgstr "Kontrolli faili rida {0}."
+
+msgctxt "#66583"
+msgid "The file {0}, named on line {1}, is missing or cannot be used. Keep it in the same folder."
+msgstr "Fail {0}, mida nimetatakse real {1}, puudub või seda ei saa kasutada. Hoia seda samas kaustas."
+
+msgctxt "#66584"
+msgid "This file has no filter for the speakers of this output."
+msgstr "Selles failis pole filtrit selle väljundi kõlaritele."
+
+msgctxt "#66585"
+msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
+msgstr "Sagedusel {0} kHz vajab see rohkem, kui see arvuti anda suudab, seega mängib heli ilma selleta. Proovi lühemat filtrit."
+
+msgctxt "#66586"
+msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
+msgstr "See on nüüd välja lülitatud, sest see arvuti ei jõudnud järele. Proovi lühemat filtrit."
+
+msgctxt "#66587"
+msgid "The sound stays in step with the picture"
+msgstr "Heli püsib pildiga sünkroonis"
+
+msgctxt "#66588"
+msgid "Other sample rates are converted from these"
+msgstr "Teised diskreetimissagedused teisendatakse nendest"
+
+msgctxt "#66589"
+msgid "With the sound of: {0}"
+msgstr "Koos kõlarite heliga: {0}"
+
+msgctxt "#66590"
+msgid "Dolby Vision at 1080p"
+msgstr "Dolby Vision 1080p juures"
+
+msgctxt "#66591"
+msgid "For a display or a connection that has Dolby Vision but no 4K mode at the rate of the video: the video goes out as Dolby Vision at 1920x1080. Where there is a 4K mode, it is used, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Ekraanile või ühendusele, millel on Dolby Vision, kuid pole video kaadrisagedusel 4K-režiimi: video läheb välja Dolby Visionina 1920x1080 juures. Kui 4K-režiim on olemas, kasutatakse seda nagu alati. Kui selle sisse lülitad, esitatakse mõne sekundi jooksul testmuster ja sinult küsitakse, kas näed seda hästi. Kui ekraan jääb pimedaks, ära tee midagi: kõik läheb ise tagasi ja see jääb välja. Sinu „Jah” jäetakse meelde ainult selle ekraani jaoks. Seda pole veel päris ekraanil proovitud."
+
+msgctxt "#66592"
+msgid "A Dolby Vision test pattern will play at 1080p for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Mõne sekundi jooksul esitatakse 1080p juures Dolby Visioni testmuster.[CR][CR]Kui näed seda õigete värvidega, vali küsimisel Jah. Kui ekraan jääb pimedaks või värvid tunduvad valed, ära tee midagi: kõik läheb ise tagasi."
+
+msgctxt "#66593"
+msgid "Setting up Dolby Vision at 1080p. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Dolby Vision 1080p seadistamine. Ekraan võib hetkeks pimedaks minna: pilt tuleb ise tagasi."
+
+msgctxt "#66594"
+msgid "Do you see the test pattern, with its colours right?[CR]Yes keeps Dolby Vision at 1080p on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Kas näed testmustrit õigete värvidega?[CR]Jah hoiab selle ekraani jaoks Dolby Vision 1080p sisse lülitatud. Vastuseta läheb kõik 15 sekundi pärast tagasi."
+
+msgctxt "#66595"
+msgid "Dolby Vision at 1080p is on for this display"
+msgstr "Dolby Vision 1080p on selle ekraani jaoks sisse lülitatud"
+
+msgctxt "#66596"
+msgid "It stays off, and everything is as before"
+msgstr "See jääb välja ja kõik on nagu enne"
+
+msgctxt "#66597"
+msgid "This TV input is not offering standard Dolby Vision now, which is the kind that goes out at 1080p. On many TVs it comes back when the input leaves its game mode. Then turn this on again."
+msgstr "See teleri sisend ei paku praegu standardset Dolby Visionit, mis läheb välja 1080p juures. Paljudel teleritel tuleb see tagasi, kui sisend väljub mängurežiimist. Siis lülita see uuesti sisse."
+
+msgctxt "#66598"
+msgid "There is no 1080p mode to use now. If the whitelist (Settings > System > Display) has modes chosen, add the 1080p ones to it and turn this on again."
+msgstr "Praegu pole kasutatavat 1080p režiimi. Kui lubatud loendis (Seaded > Süsteem > Ekraan) on režiime valitud, lisa sinna 1080p režiimid ja lülita see uuesti sisse."
+
+msgctxt "#66599"
+msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Dolby Vision 1080p ei läinud seekord välja (pleieri info ütleb: {0}). Kõik on nagu enne ja logis on rohkem."
+
+msgctxt "#66600"
+msgid "HDR10+ over DisplayPort"
+msgstr "HDR10+ üle DisplayPorti"
+
+msgctxt "#66601"
+msgid "For a TV that takes HDR10+ and is connected through an adapter, a USB-C hub or the HDMI port of a mini PC: HDR10+ videos go out with their metadata for each scene. Without this they go out as HDR10, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Telerile, mis toetab HDR10+ ja on ühendatud adapteri, USB-C jaoturi või miniarvuti HDMI-pordi kaudu: HDR10+ videod lähevad välja koos iga stseeni metaandmetega. Ilma selleta lähevad need välja HDR10-na, nagu alati. Kui selle sisse lülitad, esitatakse mõne sekundi jooksul testmuster ja sinult küsitakse, kas näed seda hästi. Kui ekraan jääb pimedaks, ära tee midagi: kõik läheb ise tagasi ja see jääb välja. Sinu „Jah” jäetakse meelde ainult selle ekraani jaoks. Seda pole veel päris ekraanil proovitud."
+
+msgctxt "#66602"
+msgid "An HDR10+ test pattern will play for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Mõne sekundi jooksul esitatakse HDR10+ testmuster.[CR][CR]Kui näed seda õigete värvidega, vali küsimisel Jah. Kui ekraan jääb pimedaks või värvid tunduvad valed, ära tee midagi: kõik läheb ise tagasi."
+
+msgctxt "#66603"
+msgid "Setting up HDR10+. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "HDR10+ seadistamine. Ekraan võib hetkeks pimedaks minna: pilt tuleb ise tagasi."
+
+msgctxt "#66604"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say HDR10+.[CR]Yes keeps HDR10+ on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Kas näed testmustrit õigete värvidega? Kui sinu teler näitab signaali liiki, peaks seal olema HDR10+.[CR]Jah hoiab selle ekraani jaoks HDR10+ sisse lülitatud. Vastuseta läheb kõik 15 sekundi pärast tagasi."
+
+msgctxt "#66605"
+msgid "HDR10+ is on for this display"
+msgstr "HDR10+ on selle ekraani jaoks sisse lülitatud"
+
+msgctxt "#66606"
+msgid "The test pattern went out as HDR10, without HDR10+, so there was nothing to judge. This stays off and your HDR videos look as before. Reason, for a report: {:s}"
+msgstr "Testmuster läks välja HDR10-na, ilma HDR10+-ta, seega polnud midagi hinnata. See jääb välja ja sinu HDR-videod näevad välja nagu enne. Põhjus teatise jaoks: {:s}"
+
+msgctxt "#66607"
+msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
+msgstr "See ühendus saadab HDR10+ ise või ekraan ei ütle praegu, et seda vastu võtab. Sinu HDR-videod mängivad edasi nii, nagu need on."
+
+msgctxt "#66608"
+msgid "Try Dolby Vision on this display"
+msgstr "Proovi Dolby Visionit sellel ekraanil"
+
+msgctxt "#66609"
+msgid "Your display says that it has Dolby Vision, in a form that LibreELEC Hades does not know yet. This sends it the standard form, which it may well show. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only, and Dolby Vision videos then go out as Dolby Vision, up to 4K at 30 Hz. It has not been tried on a real display yet."
+msgstr "Sinu ekraan väidab, et tal on Dolby Vision, kujul, mida LibreELEC Hades veel ei tunne. See saadab sellele standardse kuju, mida see võib vabalt näidata. Kui selle sisse lülitad, esitatakse mõne sekundi jooksul testmuster ja sinult küsitakse, kas näed seda hästi. Kui ekraan jääb pimedaks, ära tee midagi: kõik läheb ise tagasi ja see jääb välja. Sinu „Jah” jäetakse meelde ainult selle ekraani jaoks ning Dolby Visioni videod lähevad siis välja Dolby Visionina, kuni 4K 30 Hz juures. Seda pole veel päris ekraanil proovitud."
+
+msgctxt "#66610"
+msgid "A Dolby Vision test pattern will play on this display for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Sellel ekraanil esitatakse mõne sekundi jooksul Dolby Visioni testmuster.[CR][CR]Kui näed seda õigete värvidega, vali küsimisel Jah. Kui ekraan jääb pimedaks või värvid tunduvad valed, ära tee midagi: kõik läheb ise tagasi."
+
+msgctxt "#66611"
+msgid "Setting up Dolby Vision. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Dolby Visioni seadistamine. Ekraan võib hetkeks pimedaks minna: pilt tuleb ise tagasi."
+
+msgctxt "#66612"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes keeps Dolby Vision on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Kas näed testmustrit õigete värvidega? Kui sinu teler näitab signaali liiki, peaks seal olema Dolby Vision.[CR]Jah hoiab selle ekraani jaoks Dolby Visioni sisse lülitatud. Vastuseta läheb kõik 15 sekundi pärast tagasi."
+
+msgctxt "#66613"
+msgid "Dolby Vision is on for this display"
+msgstr "Dolby Vision on selle ekraani jaoks sisse lülitatud"
+
+msgctxt "#66614"
+msgid "Dolby Vision did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Dolby Vision ei läinud seekord välja (pleieri info ütleb: {0}). Kõik on nagu enne ja logis on rohkem."
+
+msgctxt "#66615"
+msgid "There is nothing to try now: this display already gets the Dolby Vision that it says it takes, or native Dolby Vision output is off. Your videos go on as they are."
+msgstr "Praegu pole midagi proovida: see ekraan saab juba Dolby Visioni, mida ta väidab vastu võtvat, või natiivne Dolby Visioni väljund on välja lülitatud. Sinu videod mängivad edasi nii, nagu need on."
+
+msgctxt "#66616"
+msgid "It works. Do you want to save a short report, so that a later version of LibreELEC Hades can know displays like yours by itself?[CR][CR]It says the maker and the model of the display, what the display declares of Dolby Vision, your graphics driver and that you saw the pattern. It has no serial number and nothing about you. Nothing is sent: it is a file that you see next, and you decide whether to share it."
+msgstr "See töötab. Kas soovid salvestada lühikese aruande, et LibreELEC Hadesi hilisem versioon tunneks sinu omadega sarnaseid ekraane ise ära?[CR][CR]Selles on ekraani tootja ja mudel, mida ekraan Dolby Visioni kohta deklareerib, sinu graafikadraiver ja see, et sa mustrit nägid. Seal pole seerianumbrit ega midagi sinu kohta. Midagi ei saadeta: see on fail, mida näed järgmisena, ja sina otsustad, kas seda jagada."
+
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "See on veel kasutusel ja seda ei eemaldatud"
+
+msgctxt "#66631"
+msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
+msgstr "Avalehel ja Hadesi otsingus on ruumi {0:d} kaustale. Uue lisamiseks eemalda üks."
+
+msgctxt "#66634"
+msgid "HDR10, not HDR10+"
+msgstr "HDR10, mitte HDR10+"
+
+msgctxt "#66635"
+msgid "This display has no HDR10+, so it gets the HDR10 picture that the film also carries."
+msgstr "Sellel ekraanil pole HDR10+, seega saab see HDR10 pildi, mida film samuti kannab."
+
+msgctxt "#66636"
+msgid "This output of the PC does not send HDR10+, so the display gets the HDR10 picture that the film also carries."
+msgstr "See arvuti väljund ei saada HDR10+, seega saab ekraan HDR10 pildi, mida film samuti kannab."
+
+msgctxt "#66637"
+msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
+msgstr "HDR10+ on DisplayPort-väljunditel välja lülitatud, sealhulgas paljude miniarvutite HDMI-pordi taga oleval: ekraan saab HDR10."
+
+msgctxt "#66638"
+msgid "NVIDIA graphics do not send HDR10+ with a 3D picture, so the display gets the HDR10 picture that the film also carries."
+msgstr "NVIDIA graafika ei saada HDR10+ koos 3D-pildiga, seega saab ekraan HDR10 pildi, mida film samuti kannab."
+
+msgctxt "#66639"
+msgid "This film has a later version of HDR10+ than this display, which gets the HDR10 picture that the film also carries."
+msgstr "Sellel filmil on uuem HDR10+ versioon kui sellel ekraanil, mis saab HDR10 pildi, mida film samuti kannab."
+
+msgctxt "#66640"
+msgid "This display takes Dolby Vision, which can carry the brightness data of each scene: \"Play HDR10+ videos as Dolby Vision\"."
+msgstr "See ekraan toetab Dolby Visionit, mis suudab kanda iga stseeni heledusandmeid: „Esita HDR10+ videod Dolby Visionina”."
+
+msgctxt "#66641"
+msgid "You can try it: \"HDR10+ over DisplayPort\" in Settings > System > Display (Expert level)."
+msgstr "Saad seda proovida: „HDR10+ üle DisplayPorti” menüüs Seaded > Süsteem > Ekraan (tase Ekspert)."
+
+msgctxt "#66650"
+msgid "Equalizer for {0}"
+msgstr "Ekvalaiser: {0}"
+
+msgctxt "#66651"
+msgid "General equalizer"
+msgstr "Üldine ekvalaiser"
+
+msgctxt "#66652"
+msgid "Use a separate equalizer for {0}"
+msgstr "Kasuta eraldi ekvalaiserit: {0}"
+
+msgctxt "#66653"
+msgid "Go back to the general equalizer"
+msgstr "Tagasi üldise ekvalaiseri juurde"
+
+msgctxt "#66654"
+msgid "{0} will use the general equalizer again. Its separate one will be deleted."
+msgstr "{0} hakkab taas kasutama üldist ekvalaiserit. Selle eraldi ekvalaiser kustutatakse."
+
+msgctxt "#66655"
+msgid "Use these filters"
+msgstr "Kasuta neid filtreid"
+
+msgctxt "#66656"
+msgid "Import filters for {0}"
+msgstr "Impordi filtrid: {0}"
+
+msgctxt "#66657"
+msgid "Filters: {0}   Preamp: {1} dB"
+msgstr "Filtreid: {0}   Eelvõimendus: {1} dB"
+
+msgctxt "#66658"
+msgid "The subwoofer channel plays 10 dB louder (the usual way)"
+msgstr "Bassikanal mängib 10 dB valjemini (tavapärane viis)"
+
+msgctxt "#66659"
+msgid "This output has no subwoofer, so every speaker keeps its bass."
+msgstr "Sellel väljundil pole subwooferit, seega säilitab iga kõlar oma bassi."
+
+msgctxt "#66660"
+msgid "Show picture-in-picture commentary"
+msgstr "Näita pilt-pildis kommentaari"
+
+msgctxt "#66661"
+msgid "Some Blu-ray discs have a commentary with video: a small window over the film, with its own sound. You turn it on in the menu of the disc, or with the commentary button of the video controls. When off, the film plays without it. The change applies to the next disc that you play."
+msgstr "Mõnel Blu-ray plaadil on videoga kommentaar: väike aken filmi kohal, oma heliga. Selle lülitad sisse plaadi menüüs või video juhtnuppude kommentaarinupuga. Kui see on väljas, mängib film ilma selleta. Muudatus kehtib järgmisele plaadile, mida esitad."
+
+msgctxt "#66662"
+msgid "Decode the film's sound to hear the commentary"
+msgstr "Dekodeeri filmi heli, et kuulda kommentaari"
+
+msgctxt "#66663"
+msgid "For receivers and sound bars that get the film's sound untouched (passthrough). When on, that sound is decoded here while a commentary is on, so that you hear both, and it goes untouched again when the commentary ends. When off, it always goes untouched, and only the window of the commentary is shown."
+msgstr "Vastuvõtjatele ja helilaudadele, mis saavad filmi heli muutmata kujul (passthrough). Kui see on sees, dekodeeritakse see heli siin, kuni kommentaar mängib, nii et kuuled mõlemat, ja kui kommentaar lõpeb, läheb see jälle muutmata välja. Kui see on väljas, läheb see alati muutmata välja ja näidatakse ainult kommentaari akent."
+
+msgctxt "#66664"
+msgid "Commentary"
+msgstr "Kommentaar"
+
+msgctxt "#66665"
+msgid "To hear it: Settings > Player > Discs"
+msgstr "Selle kuulmiseks: Seaded > Pleier > Plaadid"
+
+msgctxt "#66666"
+msgid "Commentary: no sound"
+msgstr "Kommentaar: heli puudub"
+
+msgctxt "#66667"
+msgid "Picture-in-picture commentary"
+msgstr "Pilt-pildis kommentaar"
+
+msgctxt "#66668"
+msgid "{0:d} of {1:d}"
+msgstr "{0:d}/{1:d}"
+
+msgctxt "#66669"
+msgid "Window and sound"
+msgstr "Aken ja heli"
+
+msgctxt "#66670"
+msgid "Window"
+msgstr "Aken"
+
+msgctxt "#66671"
+msgid "Sound"
+msgstr "Heli"
+
+msgctxt "#66672"
+msgid "Window, no sound (passthrough)"
+msgstr "Aken, heli puudub (passthrough)"
+
+msgctxt "#66673"
+msgid "Sound only (to keep the film smooth)"
+msgstr "Ainult heli (et film püsiks sujuv)"
+
+msgctxt "#66674"
+msgid "There is none at this point of the disc"
+msgstr "Plaadi selles kohas pole ühtegi"
+
+msgctxt "#66675"
+msgid "Not allowed at this point of the disc"
+msgstr "Plaadi selles kohas pole lubatud"
+
+msgctxt "#66676"
+msgid "Turn it on: Settings > Player > Discs"
+msgstr "Lülita sisse: Seaded > Pleier > Plaadid"
+
+msgctxt "#66677"
+msgid "It could not be read from the disc"
+msgstr "Seda ei saanud plaadilt lugeda"
+
+msgctxt "#66700"
+msgid "Equalizer, room and speakers"
+msgstr "Ekvalaiser, ruum ja kõlarid"
+
+msgctxt "#66701"
+msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
+msgstr "Häälesta heli oma kõlarite ja ruumi järgi: filtrid, ruumikorrektsioon ning iga kõlari suurus, tase ja kaugus. See toimib helile, mida see arvuti dekodeerib. Passthrough-heli jõuab sinu vastuvõtjani muutmata."
+
+msgctxt "#66702"
+msgid "Filters for each speaker, from a text file"
+msgstr "Filtrid igale kõlarile tekstifailist"
+
+msgctxt "#66703"
+msgid "Speakers"
+msgstr "Kõlarid"
+
+msgctxt "#66704"
+msgid "Size, level and distance of each one, for when no receiver takes care of it"
+msgstr "Iga kõlari suurus, tase ja kaugus, kui ükski vastuvõtja sellega ei tegele"
+
+msgctxt "#66705"
+msgid "When does this work?"
+msgstr "Millal see töötab?"
+
+msgctxt "#66706"
+msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
+msgstr "See toimib helile, mida see arvuti dekodeerib: muusika, TV ja ka filmid, kui passthrough on väljas. Dolby ja DTS heli läheb passthrough-režiimis sinu vastuvõtjale nii, nagu on. Et kasutada seda iga filmiga, lülita nendes seadetes „{0}” välja. Dolby Atmos ja DTS:X mängivad siis ruumilise helina, ilma kõrgusefektideta."
+
+msgctxt "#66707"
+msgid "What plays now is in passthrough, so none of this changes it."
+msgstr "Praegu mängiv on passthrough-režiimis, seega miski sellest seda ei muuda."
+
+msgctxt "#66708"
+msgid "Use these speaker settings"
+msgstr "Kasuta neid kõlariseadeid"
+
+msgctxt "#66709"
+msgid "The saved speaker settings cannot be read. Set them again."
+msgstr "Salvestatud kõlariseadeid ei saa lugeda. Määra need uuesti."
+
+msgctxt "#66710"
+msgid "Large: it plays all of its bass"
+msgstr "Suur: mängib kogu oma bassi"
+
+msgctxt "#66711"
+msgid "Small: the subwoofer plays below {0} Hz"
+msgstr "Väike: subwoofer mängib alla {0} Hz"
+
+msgctxt "#66712"
+msgid "Front speakers"
+msgstr "Esikõlarid"
+
+msgctxt "#66713"
+msgid "Centre speaker"
+msgstr "Keskkõlar"
+
+msgctxt "#66714"
+msgid "Side speakers"
+msgstr "Külgkõlarid"
+
+msgctxt "#66715"
+msgid "Rear speakers"
+msgstr "Tagakõlarid"
+
+msgctxt "#66716"
+msgid "Level"
+msgstr "Tase"
+
+msgctxt "#66717"
+msgid "Distance to your seat"
+msgstr "Kaugus sinu istekohani"
+
+msgctxt "#66718"
+msgid "Test sound"
+msgstr "Testheli"
+
+msgctxt "#66719"
+msgid "Test every speaker, one after another"
+msgstr "Testi iga kõlarit ükshaaval"
+
+msgctxt "#66720"
+msgid "Stop what is playing to hear the test sound."
+msgstr "Testheli kuulamiseks peata see, mis mängib."
+
+msgctxt "#66721"
+msgid "Set all speakers back to normal"
+msgstr "Taasta kõigi kõlarite tavaseaded"
+
+msgctxt "#66722"
+msgid "Front left"
+msgstr "Esivasak"
+
+msgctxt "#66723"
+msgid "Front right"
+msgstr "Esiparem"
+
+msgctxt "#66724"
+msgid "Centre"
+msgstr "Keskmine"
+
+msgctxt "#66725"
+msgid "Subwoofer"
+msgstr "Subwoofer"
+
+msgctxt "#66726"
+msgid "Side left"
+msgstr "Külgvasak"
+
+msgctxt "#66727"
+msgid "Side right"
+msgstr "Külgparem"
+
+msgctxt "#66728"
+msgid "Rear left"
+msgstr "Tagavasak"
+
+msgctxt "#66729"
+msgid "Rear right"
+msgstr "Tagaparem"
+
+msgctxt "#66730"
+msgid "The picture is SDR but goes out inside HDR: what is set for the SDR of your display is not used"
+msgstr "Pilt on SDR, kuid läheb välja HDR-i sees: sinu ekraani SDR-i jaoks seatut ei kasutata"
+
+msgctxt "#66731"
+msgid "Your display, by hand"
+msgstr "Sinu ekraan, käsitsi"
+
+msgctxt "#66732"
+msgid "Fine adjustment for SDR"
+msgstr "SDR-i peenhäälestus"
+
+msgctxt "#66733"
+msgid "Black, white, gamma, red, green, blue, temperature and tint, in finer steps than those of a TV, for the SDR that goes out: SDR films, and HDR ones on a display without HDR. It is kept for each display and is the same for every film. With all of it at 0 the picture is as Hades makes it."
+msgstr "Must, valge, gamma, punane, roheline, sinine, temperatuur ja toon peenemate sammudega kui teleris, väljamineva SDR-i jaoks: SDR-filmid ja HDR-filmid ilma HDR-ita ekraanil. See jäetakse meelde iga ekraani kohta ja on iga filmi puhul sama. Kui kõik on 0, on pilt selline, nagu Hades selle teeb."
+
+msgctxt "#66734"
+msgid "Fine adjustment for HDR"
+msgstr "HDR-i peenhäälestus"
+
+msgctxt "#66735"
+msgid "The same for the HDR that Hades maps to your display: a display has another mode for it, and what is right for one is not for the other. It is kept for each display. It does not act on Dolby Vision that goes out natively, nor on HDR that the TV adapts by itself: there the TV makes the picture."
+msgstr "Sama HDR-i jaoks, mille Hades sinu ekraanile sobitab: ekraanil on selleks eraldi režiim ja ühele sobiv ei sobi teisele. See jäetakse meelde iga ekraani kohta. See ei mõjuta natiivselt väljuvat Dolby Visionit ega HDR-i, mille teler ise sobitab: seal teeb pildi teler."
+
+msgctxt "#66736"
+msgid "Table of greys for SDR"
+msgstr "SDR-i hallide tabel"
+
+msgctxt "#66737"
+msgid "A file with a curve for red, another for green and another for blue, as a calibration program makes it with a meter: .cal, a one-dimensional .cube or a .clf. It goes after the 3D LUT, and both can be used at once. It is kept for each display."
+msgstr "Fail, milles on punase, rohelise ja sinise kõver, nagu kalibreerimisprogramm selle mõõteriistaga teeb: .cal, ühemõõtmeline .cube või .clf. See rakendub pärast 3D LUT-i ja mõlemat saab korraga kasutada. See jäetakse meelde iga ekraani kohta."
+
+msgctxt "#66738"
+msgid "Table of greys for HDR"
+msgstr "HDR-i hallide tabel"
+
+msgctxt "#66739"
+msgid "The colours of your display, measured"
+msgstr "Sinu ekraani mõõdetud värvid"
+
+msgctxt "#66740"
+msgid "For a display that was measured: the x and the y of its red, green, blue and white. Where Hades maps a film, no colour then goes past what your display can show. Left empty, Hades uses the colours that its settings or the display itself give. It is kept for each display."
+msgstr "Mõõdetud ekraani jaoks: selle punase, rohelise, sinise ja valge x ja y. Kui Hades filmi sobitab, ei lähe ükski värv siis üle selle, mida sinu ekraan näidata suudab. Tühjaks jätmisel kasutab Hades värve, mille annavad tema seaded või ekraan ise. See jäetakse meelde iga ekraani kohta."
+
+msgctxt "#66741"
+msgid "The film, to your taste"
+msgstr "Film sinu maitse järgi"
+
+msgctxt "#66742"
+msgid "Where the highlights start to be compressed"
+msgstr "Kust algab heledate kohtade tihendamine"
+
+msgctxt "#66743"
+msgid "A film brighter than your display has to be compressed. Lower: earlier, with more detail left in the highlights and a dimmer picture. Higher: later, with the picture as bright as it was mastered up to further up, and less detail in the highlights. A scene that fits in your display is not touched."
+msgstr "Ekraanist heledamat filmi tuleb tihendada. Madalam: varem, heledatesse kohtadesse jääb rohkem detaile ja pilt on hämaram. Kõrgem: hiljem, pilt püsib masterdatud heleduses kõrgemale ja heledates kohtades on vähem detaile. Stseeni, mis mahub sinu ekraanile, ei puudutata."
+
+msgctxt "#66744"
+msgid "Highlights"
+msgstr "Valgusküllased kohad"
+
+msgctxt "#66745"
+msgid "The light just under the maximum. Lower: the highlights are further apart from each other, with more detail. Higher: they are brighter. The maximum does not move."
+msgstr "Valgus veidi alla maksimumi. Madalam: heledad kohad eristuvad üksteisest rohkem, detaile on rohkem. Kõrgem: need on heledamad. Maksimum ei liigu."
+
+msgctxt "#66746"
+msgid "Midtones"
+msgstr "Kesktoonid"
+
+msgctxt "#66747"
+msgid "The light of faces and rooms, darker or brighter. Black and the maximum do not move."
+msgstr "Nägude ja ruumide valgus, tumedam või heledam. Must ja maksimum ei liigu."
+
+msgctxt "#66748"
+msgid "Shadows"
+msgstr "Varjud"
+
+msgctxt "#66749"
+msgid "What is almost black, more hidden or easier to see. Black itself stays black."
+msgstr "Peaaegu must, rohkem peidetud või kergemini nähtav. Must ise jääb mustaks."
+
+msgctxt "#66750"
+msgid "Colour of the highlights"
+msgstr "Heledate kohtade värv"
+
+msgctxt "#66751"
+msgid "Lower: the brightest lights go to white, as film does. Higher: they keep more of their own colour. It acts only in the scenes that do not fit in your display."
+msgstr "Madalam: kõige heledamad valgused lähevad valgeks, nagu filmis. Kõrgem: need säilitavad rohkem oma värvi. See mõjub ainult stseenides, mis sinu ekraanile ei mahu."
+
+msgctxt "#66752"
+msgid "Time to follow a brighter scene"
+msgstr "Heledama stseeni järgimise aeg"
+
+msgctxt "#66753"
+msgid "Within a scene of HDR10 that is measured, how long the picture takes to settle when something brighter appears. At once is the most faithful; a cut to another scene is always followed at once."
+msgstr "Mõõdetava HDR10 stseeni sees: kui kaua kulub pildil kohanemiseks, kui ilmub midagi heledamat. Kohe on kõige truum; lõiget teise stseeni järgitakse alati kohe."
+
+msgctxt "#66754"
+msgid "Time to follow a dimmer scene"
+msgstr "Tumedama stseeni järgimise aeg"
+
+msgctxt "#66755"
+msgid "How long it takes to open up again when that light goes away within the same scene. As Hades does it, it waits for the next scene, so that nothing is seen to move."
+msgstr "Kui kaua kulub uuesti avanemiseks, kui see valgus samas stseenis kaob. Nii nagu Hades seda teeb, ootab see järgmist stseeni, et midagi ei näiks liikumas."
+
+msgctxt "#66756"
+msgid "Maximum light of the film"
+msgstr "Filmi maksimaalne valgus"
+
+msgctxt "#66757"
+msgid "For an HDR10 film whose data say less or more than it has. By default, what the film says, or what is measured in each scene. If less is typed than the film has, what passes it is lost."
+msgstr "HDR10 filmile, mille andmed ütlevad vähem või rohkem, kui selles tegelikult on. Vaikimisi see, mida film ütleb, või igas stseenis mõõdetud väärtus. Kui sisestatakse vähem, kui filmis on, läheb ülejäänu kaotsi."
+
+msgctxt "#66758"
+msgid "Your curve"
+msgstr "Sinu kõver"
+
+msgctxt "#66759"
+msgid "One of the curves drawn on the Hades page of your phone or computer. Some correct the automatic curve of each scene and others replace it. Black, the maximum of your display and the order of the lights are always kept."
+msgstr "Üks kõveratest, mis on joonistatud sinu telefoni või arvuti Hadesi lehel. Mõni korrigeerib iga stseeni automaatset kõverat ja teine asendab selle. Must, sinu ekraani maksimum ja valguste järjestus säilivad alati."
+
+msgctxt "#66760"
+msgid "The automatic one"
+msgstr "Automaatne"
+
+msgctxt "#66761"
+msgid "What the film says"
+msgstr "Mida film ütleb"
+
+msgctxt "#66762"
+msgid "At once"
+msgstr "Kohe"
+
+msgctxt "#66763"
+msgid "Not until the next scene"
+msgstr "Alles järgmisest stseenist"
+
+msgctxt "#66764"
+msgid "{0:.1f} s"
+msgstr "{0:.1f} s"
+
+msgctxt "#66765"
+msgid "{0:+d} %"
+msgstr "{0:+d} %"
+
+msgctxt "#66766"
+msgid "{0:+d}°"
+msgstr "{0:+d}°"
+
+msgctxt "#66767"
+msgid "Saturation"
+msgstr "Küllastus"
+
+msgctxt "#66768"
+msgid "How strong the colours of the film are, greys and whites aside: those never change. At the lowest the film is in black and white. No colour goes past what your display can show."
+msgstr "Kui tugevad on filmi värvid, halle ja valgeid arvestamata: need ei muutu kunagi. Madalaimal väärtusel on film mustvalge. Ükski värv ei lähe üle selle, mida sinu ekraan näidata suudab."
+
+msgctxt "#66769"
+msgid "Hue"
+msgstr "Värvitoon"
+
+msgctxt "#66770"
+msgid "It turns all the colours at once: reds towards orange and greens towards blue, or the other way round. Greys and whites do not change."
+msgstr "Pöörab kõiki värve korraga: punaseid oranži poole ja rohelisi sinise poole või vastupidi. Hallid ja valged ei muutu."
+
+msgctxt "#66771"
+msgid "Saturation of the reds"
+msgstr "Punaste küllastus"
+
+msgctxt "#66772"
+msgid "Saturation of the yellows"
+msgstr "Kollaste küllastus"
+
+msgctxt "#66773"
+msgid "Saturation of the greens"
+msgstr "Roheliste küllastus"
+
+msgctxt "#66774"
+msgid "Saturation of the cyans"
+msgstr "Tsüaanide küllastus"
+
+msgctxt "#66775"
+msgid "Saturation of the blues"
+msgstr "Siniste küllastus"
+
+msgctxt "#66776"
+msgid "Saturation of the magentas"
+msgstr "Magentade küllastus"
+
+msgctxt "#66777"
+msgid "Only of that colour, with the ones beside it joined smoothly. Greys and whites do not change."
+msgstr "Ainult selle värvi oma, kõrvalolevatega sujuvalt ühendatult. Hallid ja valged ei muutu."
+
+msgctxt "#66778"
+msgid "Hue of the reds"
+msgstr "Punaste värvitoon"
+
+msgctxt "#66779"
+msgid "Hue of the yellows"
+msgstr "Kollaste värvitoon"
+
+msgctxt "#66780"
+msgid "Hue of the greens"
+msgstr "Roheliste värvitoon"
+
+msgctxt "#66781"
+msgid "Hue of the cyans"
+msgstr "Tsüaanide värvitoon"
+
+msgctxt "#66782"
+msgid "Hue of the blues"
+msgstr "Siniste värvitoon"
+
+msgctxt "#66783"
+msgid "Hue of the magentas"
+msgstr "Magentade värvitoon"
+
+msgctxt "#66784"
+msgid "It takes that colour towards the ones beside it, and leaves the rest as they are."
+msgstr "Viib selle värvi kõrvalolevate poole ja jätab ülejäänud nagu on."
+
+msgctxt "#66785"
+msgid "Black"
+msgstr "Must"
+
+msgctxt "#66786"
+msgid "White"
+msgstr "Valge"
+
+msgctxt "#66787"
+msgid "Gamma"
+msgstr "Gamma"
+
+msgctxt "#66788"
+msgid "Red, in the light"
+msgstr "Punane heledas"
+
+msgctxt "#66789"
+msgid "Green, in the light"
+msgstr "Roheline heledas"
+
+msgctxt "#66790"
+msgid "Blue, in the light"
+msgstr "Sinine heledas"
+
+msgctxt "#66791"
+msgid "Red, in the dark"
+msgstr "Punane tumedas"
+
+msgctxt "#66792"
+msgid "Green, in the dark"
+msgstr "Roheline tumedas"
+
+msgctxt "#66793"
+msgid "Blue, in the dark"
+msgstr "Sinine tumedas"
+
+msgctxt "#66794"
+msgid "Temperature of the white"
+msgstr "Valge temperatuur"
+
+msgctxt "#66795"
+msgid "Tint of the white"
+msgstr "Valge toon"
+
+msgctxt "#66796"
+msgid "It lifts or lowers what is almost black, for a display that hides the shadows or shows its black grey."
+msgstr "Tõstab või langetab peaaegu musta ekraanile, mis peidab varje või näitab musta hallina."
+
+msgctxt "#66797"
+msgid "How much of the maximum light is taken away. There is no more than the maximum of your display to give."
+msgstr "Kui palju maksimaalsest valgusest ära võetakse. Sinu ekraani maksimumist rohkem anda pole."
+
+msgctxt "#66798"
+msgid "Higher: darker midtones, as on a display with a higher gamma. Black and white do not move."
+msgstr "Kõrgem: tumedamad kesktoonid, nagu suurema gammaga ekraanil. Must ja valge ei liigu."
+
+msgctxt "#66799"
+msgid "How much of this colour there is in the bright part of the picture. More of one is less of the other two: nothing goes past the maximum."
+msgstr "Kui palju on seda värvi pildi heledas osas. Ühe suurendamine vähendab kahte teist: miski ei lähe üle maksimumi."
+
+msgctxt "#66800"
+msgid "How much of this colour there is next to black. It fades towards white, where it does nothing."
+msgstr "Kui palju on seda värvi musta kõrval. Valge poole see hajub ja seal see midagi ei tee."
+
+msgctxt "#66801"
+msgid "Lower: a warmer white. Higher: a bluer one. The white of films is 6500 K."
+msgstr "Madalam: soojem valge. Kõrgem: sinakam. Filmide valge on 6500 K."
+
+msgctxt "#66802"
+msgid "The white, greener or more magenta."
+msgstr "Valge, rohekam või magentam."
+
+msgctxt "#66803"
+msgid "Back to normal"
+msgstr "Tagasi tavalisele"
+
+msgctxt "#66804"
+msgid "Everything in this window goes back to its centre."
+msgstr "Kõik selles aknas läheb tagasi keskele."
+
+msgctxt "#66805"
+msgid "Compare: the left half without it"
+msgstr "Võrdle: vasak pool ilma"
+
+msgctxt "#66806"
+msgid "For 15 seconds, the left half of the film goes without the adjustments of your display. This window steps aside meanwhile: OK brings it back."
+msgstr "15 sekundit on filmi vasak pool ilma sinu ekraani kohandusteta. See aken astub vahepeal kõrvale: OK toob selle tagasi."
+
+msgctxt "#66807"
+msgid "Red, x"
+msgstr "Punane, x"
+
+msgctxt "#66808"
+msgid "Red, y"
+msgstr "Punane, y"
+
+msgctxt "#66809"
+msgid "Green, x"
+msgstr "Roheline, x"
+
+msgctxt "#66810"
+msgid "Green, y"
+msgstr "Roheline, y"
+
+msgctxt "#66811"
+msgid "Blue, x"
+msgstr "Sinine, x"
+
+msgctxt "#66812"
+msgid "Blue, y"
+msgstr "Sinine, y"
+
+msgctxt "#66813"
+msgid "White, x"
+msgstr "Valge, x"
+
+msgctxt "#66814"
+msgid "White, y"
+msgstr "Valge, y"
+
+msgctxt "#66815"
+msgid "As a meter gives it. The white of films is 0.3127 and 0.3290."
+msgstr "Nii nagu mõõteriist selle annab. Filmide valge on 0,3127 ja 0,3290."
+
+msgctxt "#66816"
+msgid "They cannot be the colours of a display, and are not used"
+msgstr "Need ei saa olla ekraani värvid ja neid ei kasutata"
+
+msgctxt "#66817"
+msgid "The film, by hand"
+msgstr "Film käsitsi"
+
+msgctxt "#66818"
+msgid "Your display, by hand"
+msgstr "Sinu ekraan, käsitsi"
+
+msgctxt "#66819"
+msgid "The picture profile of this film sets it: it is changed in the profile."
+msgstr "Selle määrab selle filmi pildiprofiil: seda muudetakse profiilis."
+
+msgctxt "#66820"
+msgid "Nothing is set"
+msgstr "Midagi pole määratud"
+
+msgctxt "#66821"
+msgid "In use"
+msgstr "Kasutusel"
+
+msgctxt "#66822"
+msgid "The TV makes this picture"
+msgstr "Selle pildi teeb teler"
+
+msgctxt "#66823"
+msgid "This video is drawn without shaders (DRM PRIME)"
+msgstr "See video joonistatakse shaderiteta (DRM PRIME)"
+
+msgctxt "#66824"
+msgid "This picture is not mapped to the display"
+msgstr "Seda pilti ei sobitata ekraanile"
+
+msgctxt "#66825"
+msgid "The scenes of this film are not being measured"
+msgstr "Selle filmi stseene ei mõõdeta"
+
+msgctxt "#66826"
+msgid "This film says it scene by scene"
+msgstr "See film ütleb seda stseenhaaval"
+
+msgctxt "#66827"
+msgid "It cannot be used"
+msgstr "Seda ei saa kasutada"
+
+msgctxt "#66828"
+msgid "It is being read"
+msgstr "Seda loetakse"
+
+msgctxt "#66829"
+msgid "It could not be drawn, so the picture goes without it"
+msgstr "Seda ei saanud joonistada, seega jääb pilt ilma selleta"
+
+msgctxt "#66830"
+msgid "No video is playing"
+msgstr "Ühtegi videot ei mängi"
+
+msgctxt "#66831"
+msgid "The shape of your screen"
+msgstr "Sinu ekraani kuju"
+
+msgctxt "#66832"
+msgid "Screen shape"
+msgstr "Ekraani kuju"
+
+msgctxt "#66833"
+msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is, unless you turn on \"Make native Dolby Vision smaller\" (Expert level)."
+msgstr "16:9-st laiema projektoriekraani või peidetud servadega ekraani jaoks. Film sobitatakse sinna tervenisti, nii suurelt kui võimalik ja ilma mustade ribadeta, mida see kannab, ning menüüd, subtiitrid ja fotod lähevad samuti sisse. See jäetakse meelde iga ekraani kohta. Ka natiivne Dolby Vision läheb sisse seal, kus filmist midagi kaotsi ei lähe. Film, mis mahub ainult väiksemaks tehtuna, jääb oma kohale, kui sa ei lülita sisse „Tee natiivne Dolby Vision väiksemaks” (tase Ekspert)."
+
+msgctxt "#66834"
+msgid "The whole picture"
+msgstr "Kogu pilt"
+
+msgctxt "#66836"
+msgid "Its place"
+msgstr "Selle koht"
+
+msgctxt "#66837"
+msgid "In the middle"
+msgstr "Keskel"
+
+msgctxt "#66838"
+msgid "At the top"
+msgstr "Üleval"
+
+msgctxt "#66839"
+msgid "curve by hand"
+msgstr "kõver käsitsi"
+
+msgctxt "#66840"
+msgid "colour by hand"
+msgstr "värv käsitsi"
+
+msgctxt "#66841"
+msgid "scenes slowed by hand"
+msgstr "stseenid aeglustatud käsitsi"
+
+msgctxt "#66842"
+msgid "film light typed"
+msgstr "filmi valgus sisestatud"
+
+msgctxt "#66843"
+msgid "By hand"
+msgstr "Käsitsi"
+
+msgctxt "#66844"
+msgid "fine adjustment"
+msgstr "peenhäälestus"
+
+msgctxt "#66845"
+msgid "greys"
+msgstr "hallid"
+
+msgctxt "#66846"
+msgid "colours"
+msgstr "värvid"
+
+msgctxt "#66847"
+msgid "by hand"
+msgstr "käsitsi"
+
+msgctxt "#66848"
+msgid "not applied: SDR sent as HDR"
+msgstr "ei rakendata: SDR saadetud HDR-ina"
+
+msgctxt "#66849"
+msgid "Off for this video, so that it plays smoothly"
+msgstr "Selle video puhul väljas, et see mängiks sujuvalt"
+
+msgctxt "#66850"
+msgid "At the bottom"
+msgstr "All"
+
+msgctxt "#66851"
+msgid "Where your screen is within the picture that the projector sends, when that picture is taller than the screen."
+msgstr "Kus sinu ekraan projektori saadetava pildi sees asub, kui see pilt on ekraanist kõrgem."
+
+msgctxt "#66852"
+msgid "Hidden at the top"
+msgstr "Peidetud üleval"
+
+msgctxt "#66853"
+msgid "Hidden at the bottom"
+msgstr "Peidetud all"
+
+msgctxt "#66854"
+msgid "Hidden at the left"
+msgstr "Peidetud vasakul"
+
+msgctxt "#66855"
+msgid "Hidden at the right"
+msgstr "Peidetud paremal"
+
+msgctxt "#66856"
+msgid "How much of the picture is not seen at this edge of your screen. Nothing is drawn there: the film becomes a little smaller and stays whole."
+msgstr "Kui suurt osa pildist ekraani sellel serval ei näe. Sinna ei joonistata midagi: film läheb veidi väiksemaks ja jääb terveks."
+
+msgctxt "#66858"
+msgid "Another shape"
+msgstr "Teine kuju"
+
+msgctxt "#66859"
+msgid "The width of your screen divided by its height, such as 2.37. From 1 to 4."
+msgstr "Sinu ekraani laius jagatud kõrgusega, näiteks 2,37. Vahemikus 1 kuni 4."
+
+msgctxt "#66860"
+msgid "Type a number from 1 to 4, such as 2.37"
+msgstr "Sisesta arv 1 kuni 4, näiteks 2,37"
+
+msgctxt "#66861"
+msgid "Adjust it over the picture"
+msgstr "Kohanda pildi kohal"
+
+msgctxt "#66862"
+msgid "The same values in a small window. With a film behind it, you see it move as you change them."
+msgstr "Samad väärtused väikeses aknas. Kui selle taga on film, näed seda muutmise ajal liikumas."
+
+msgctxt "#66863"
+msgid "Native Dolby Vision: this film only goes in made smaller, so it stays where it is. The menus and subtitles go inside"
+msgstr "Natiivne Dolby Vision: see film mahub ainult väiksemaks tehtuna, seega jääb see oma kohale. Menüüd ja subtiitrid lähevad sisse"
+
+msgctxt "#66864"
+msgid "Not used: native Dolby Vision would have to be made smaller"
+msgstr "Ei kasutata: natiivne Dolby Vision tuleks väiksemaks teha"
+
+msgctxt "#66865"
+msgid "No black bars seen yet"
+msgstr "Musti ribasid pole veel nähtud"
+
+msgctxt "#66866"
+msgid "The film is being watched to learn its black. Nothing changes yet"
+msgstr "Filmi jälgitakse, et õppida selle musta. Midagi veel ei muutu"
+
+msgctxt "#66867"
+msgid "This film has a true black: there is nothing to take out"
+msgstr "Sellel filmil on tõeline must: pole midagi eemaldada"
+
+msgctxt "#66868"
+msgid "Leave it as it is"
+msgstr "Jäta nii, nagu on"
+
+msgctxt "#66869"
+msgid "Learn its black and lower it"
+msgstr "Õpi selle must ja langeta seda"
+
+msgctxt "#66870"
+msgid "A film whose black is grey"
+msgstr "Film, mille must on hall"
+
+msgctxt "#66871"
+msgid "For a film made with its black too light, where no scene is ever truly dark. Its black is learned over several minutes and many scenes, never from one scene, so a scene in fog stays as it is. It then changes at a cut, and it goes back at once if a darker picture appears. It works on the HDR10 films whose scenes are measured and on the Dolby Vision films that go out as HDR10 or SDR."
+msgstr "Filmile, mille must on tehtud liiga hele, nii et ükski stseen pole kunagi päris tume. Selle musta õpitakse mitme minuti ja paljude stseenide jooksul, mitte kunagi ühest stseenist, nii et udune stseen jääb nagu on. Seejärel muutub see lõike juures ja läheb kohe tagasi, kui ilmub tumedam pilt. See töötab HDR10 filmidel, mille stseene mõõdetakse, ja Dolby Vision filmidel, mis väljuvad HDR10 või SDR-ina."
+
+msgctxt "#66872"
+msgid "HDR10 scenes: leave out burnt-in subtitles"
+msgstr "HDR10 stseenid: jäta sissepõletatud subtiitrid välja"
+
+msgctxt "#66873"
+msgid "When a subtitle that is part of the picture is the brightest thing in a scene, the scene is mapped by the film and not by the letters, so the picture does not change when a line comes and goes. The black bars do not count for the light of the scene either. It changes nothing else."
+msgstr "Kui pildi osaks olev subtiiter on stseeni heledaim asi, sobitatakse stseen filmi, mitte tähtede järgi, nii et pilt ei muutu, kui rida tuleb ja läheb. Mustad ribad ei loe samuti stseeni valguse hulka. Muud see ei muuda."
+
+msgctxt "#66874"
+msgid "film black lowered"
+msgstr "filmi must langetatud"
+
+msgctxt "#66875"
+msgid "burnt-in subtitles counted"
+msgstr "sissepõletatud subtiitrid arvestatud"
+
+msgctxt "#66876"
+msgid "Make native Dolby Vision smaller"
+msgstr "Tee natiivne Dolby Vision väiksemaks"
+
+msgctxt "#66877"
+msgid "For a film in native Dolby Vision that does not fit in your screen at its own size, such as one of 16:9 on a screen of 2.35:1. On, it is made smaller to go in whole, still in Dolby Vision. Some of its finest detail is lost, as it is when it goes out in HDR10. Off, it stays where it is, with every detail, and part of it falls outside your screen. A film that fits without losing anything goes in by itself."
+msgstr "Natiivses Dolby Visionis filmile, mis oma suuruses sinu ekraanile ei mahu, näiteks 16:9 filmile 2,35:1 ekraanil. Sees: see tehakse väiksemaks, et mahtuda tervenisti, endiselt Dolby Visionis. Osa peenimaid detaile läheb kaotsi, nagu ka siis, kui see väljub HDR10-s. Väljas: see jääb oma kohale kõigi detailidega ja osa sellest jääb ekraanist välja. Film, mis mahub midagi kaotamata, läheb sisse ise."
+
+msgctxt "#66878"
+msgid "Native Dolby Vision, made smaller to go in whole: some of its finest detail is lost"
+msgstr "Natiivne Dolby Vision, tehtud väiksemaks, et mahtuda tervenisti: osa peenimaid detaile läheb kaotsi"
+
+msgctxt "#66879"
+msgid "Native Dolby Vision, back in its place: made smaller, it did not play smoothly"
+msgstr "Natiivne Dolby Vision, tagasi oma kohal: väiksemaks tehtuna ei mänginud see sujuvalt"
+
+msgctxt "#66880"
+msgid "On: native Dolby Vision, moved into your screen at its own size"
+msgstr "Sees: natiivne Dolby Vision, nihutatud sinu ekraanile oma suuruses"
+
+msgctxt "#66900"
+msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."
+msgstr "Projektori iga pildirežiim hoiab oma valgust, gammat ja värve: teisega muutuvad ka need."
+
+msgctxt "#66901"
+msgid "How strong its light is. With more, its fan is louder and its lamp or laser wears out sooner."
+msgstr "Kui tugev on selle valgus. Suurema puhul on ventilaator valjem ja lamp või laser kulub varem."
+
+msgctxt "#66902"
+msgid "The same light, in small steps."
+msgstr "Sama valgus, väikeste sammudega."
+
+msgctxt "#66903"
+msgid "It lowers its light by itself in dark scenes, for a deeper black, and raises it again in bright ones."
+msgstr "See vähendab tumedates stseenides ise oma valgust sügavama musta saamiseks ja tõstab seda heledates uuesti."
+
+msgctxt "#66904"
+msgid "It closes its aperture by itself in dark scenes, for a deeper black."
+msgstr "See sulgeb tumedates stseenides ise oma ava sügavama musta saamiseks."
+
+msgctxt "#66905"
+msgid "The projector's own control for a deeper black."
+msgstr "Projektori enda juhtimine sügavama musta jaoks."
+
+msgctxt "#66906"
+msgid "The projector's own control of the contrast of dark scenes."
+msgstr "Projektori enda juhtimine tumedate stseenide kontrasti jaoks."
+
+msgctxt "#66907"
+msgid "How the light goes from black to white. For SDR films in a dark room, 2.4 is the usual one."
+msgstr "Kuidas valgus liigub mustast valgeni. Tumedas ruumis SDR filmide jaoks on 2.4 tavaline."
+
+msgctxt "#66908"
+msgid "The curve that a gamma of your own begins from."
+msgstr "Kõver, millest sinu enda gamma algab."
+
+msgctxt "#66909"
+msgid "The tint of white: a lower number is warmer. Films are made for 6500 K."
+msgstr "Valge toon: väiksem number on soojem. Filmid on tehtud 6500 K jaoks."
+
+msgctxt "#66910"
+msgid "The colours that the projector expects in the signal. With one that is not that of the film, they look dull or too strong."
+msgstr "Värvid, mida projektor signaalis ootab. Kui see pole filmi oma, näevad need välja tuhmid või liiga tugevad."
+
+msgctxt "#66911"
+msgid "How bright HDR looks as a whole."
+msgstr "Kui hele HDR tervikuna paistab."
+
+msgctxt "#66912"
+msgid "Whether it fits HDR to its light once for the whole film, scene by scene or frame by frame."
+msgstr "Kas see sobitab HDR-i oma valgusele üks kord kogu filmi kohta, stseenhaaval või kaaderhaaval."
+
+msgctxt "#66913"
+msgid "What kind of video the projector takes the signal for. On Automatic, the signal says it."
+msgstr "Mis liiki videoks projektor signaali peab. Automaatse puhul ütleb seda signaal."
+
+msgctxt "#66914"
+msgid "It sets the brightness of HDR by itself, from what the film says of its own light."
+msgstr "See seab HDR-i heleduse ise, lähtudes sellest, mida film oma valguse kohta ütleb."
+
+msgctxt "#66915"
+msgid "It fits HDR to your screen, whose size and gain are written in the projector's own menu."
+msgstr "See sobitab HDR-i sinu ekraanile, mille suurus ja võimendus on kirjas projektori enda menüüs."
+
+msgctxt "#66916"
+msgid "How bright HDR looks with the Theater Optimizer."
+msgstr "Kui hele HDR Theater Optimizeriga paistab."
+
+msgctxt "#66917"
+msgid "It shows more pixels than its panels have, by moving each one very fast."
+msgstr "See näitab rohkem piksleid, kui selle paneelidel on, liigutades iga pikslit väga kiiresti."
+
+msgctxt "#66918"
+msgid "How it treats fine detail and edges."
+msgstr "Kuidas see kohtleb peeneid detaile ja servi."
+
+msgctxt "#66919"
+msgid "It makes up frames between those of the film, for a smoother movement. Off, the film stays as it was shot."
+msgstr "See lisab filmi kaadrite vahele kaadreid sujuvama liikumise jaoks. Väljas jääb film nii, nagu see filmiti."
+
+msgctxt "#66920"
+msgid "Less delay between what you press and what you see, for games. A film does not need it."
+msgstr "Väiksem viivitus selle vahel, mida vajutad, ja mida näed, mängude jaoks. Filmile pole seda vaja."
+
+msgctxt "#66921"
+msgid "The range from black to white that the projector expects. Automatic suits nearly every signal."
+msgstr "Mustast valgeni vahemik, mida projektor ootab. Automaatne sobib peaaegu igale signaalile."
+
+msgctxt "#66922"
+msgid "It hides the edges of the picture."
+msgstr "See peidab pildi servad."
+
+msgctxt "#66923"
+msgid "It stretches the picture for an anamorphic lens in front of the projector. Without one, leave it off."
+msgstr "See venitab pilti projektori ees oleva anamorfse objektiivi jaoks. Ilma selleta jäta see välja."
+
+msgctxt "#66924"
+msgid "The lock of the lens that the projector itself has."
+msgstr "Objektiivi lukk, mis on projektoril endal."
+
+msgctxt "#66925"
+msgid "It shows the projector's own pattern to focus by, instead of the film."
+msgstr "See näitab filmi asemel projektori enda mustrit teravustamiseks."
+
+msgctxt "#66926"
+msgid "The places of the lens that you saved in the projector. It takes some seconds to get to one."
+msgstr "Objektiivi asendid, mille salvestasid projektorisse. Ühte jõudmiseks kulub mõni sekund."
+
+msgctxt "#66927"
+msgid "The signal that reaches the projector, as the projector itself says: a way to know whether something in between changes what Hades sends."
+msgstr "Signaal, mis jõuab projektorini, nagu projektor ise ütleb: nii saab teada, kas miski vahepeal muudab seda, mida Hades saadab."
+
+msgctxt "#66928"
+msgid "How long its lamp or laser has been lit, as the projector counts it."
+msgstr "Kui kaua selle lamp või laser on põlenud, nagu projektor loeb."
+
+msgctxt "#66929"
+msgid "Once off, it cools down for a while before it can be turned on again."
+msgstr "Pärast väljalülitamist jahtub see mõnda aega, enne kui selle saab uuesti sisse lülitada."
+
+msgctxt "#66930"
+msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
+msgstr "Mida vähesed muudavad: see on kohe algusest olemas, kui sinu seaded on tasemel Edasijõudnute või Ekspert."
+
+msgctxt "#66931"
+msgid "A curve that is not saved yet"
+msgstr "Veel salvestamata kõver"
+
+msgctxt "#66932"
+msgid "Curve {}"
+msgstr "Kõver {}"
+
+msgctxt "#66933"
+msgid "Recent searches"
+msgstr "Hiljutised otsingud"
+
+msgctxt "#66934"
+msgid "Clear recent searches"
+msgstr "Tühjenda hiljutised otsingud"
+
+msgctxt "#66935"
+msgid "Searches in"
+msgstr "Otsib siit"
+
+msgctxt "#66950"
+msgid "Raise the clock of the graphics card when a video falls behind"
+msgstr "Tõsta graafikakaardi taktsagedust, kui video jääb maha"
+
+msgctxt "#66951"
+msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
+msgstr "Ainult AMD graafikale. Mõned neist, eeskätt protsessorisse sisseehitatud, jäävad nõudliku video mängimise ajal madalale taktsagedusele ja pildid lähevad kaotsi. Kui Hades seda mõõdab, tõstab ta selle video ajaks taktsagedust, kontrollib, et see aitab, ja võtab tagasi, kui ei aita. Taktsagedus taastub, kui video lõpeb või peatatakse. Pildid on samad; arvuti kasutab vahepeal rohkem voolu. Hästi mängiva video puhul ei muutu midagi."
+
+msgctxt "#66952"
+msgid "The graphics card does not draw all the pictures of this 3D video in time. Both views are shown."
+msgstr "Graafikakaart ei joonista selle 3D-video kõiki pilte õigel ajal. Näidatakse mõlemat vaadet."
+
+msgctxt "#66953"
+msgid "Copying the pictures of the two views of this 3D video takes longer than there is time for. Both views are shown."
+msgstr "Selle 3D-video kahe vaate piltide kopeerimine võtab rohkem aega, kui seda on. Näidatakse mõlemat vaadet."
+
+msgctxt "#66954"
+msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
+msgstr "Seda 3D-videot näidatakse vähemate piltidega sekundis, võrdsete vahedega: graafikakaart ei joonista neid kõiki õigel ajal."
+
+msgctxt "#66955"
+msgid "The video is shown in a 48 Hz mode that the display does not announce. Keep it only if the whole picture is steady and its colours are right, in the video and in this window: some displays show nothing, and others a picture broken into lines or with wrong colours. Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
+msgstr "Videot näidatakse 48 Hz režiimis, millest ekraan ei teata. Jäta see alles ainult siis, kui kogu pilt on rahulik ja värvid õiged nii videos kui ka selles aknas: mõni ekraan ei näita midagi, teine ridadeks katkenud või valede värvidega pilti. Vastuseta läheb Kodi {0} sekundi pärast tagasi oma valiku juurde. Vastus jäetakse meelde selle ekraani jaoks."
+
+msgctxt "#66956"
+msgid "Kodi is back in its own choice. The next video of 48 fps tries another form of 48 Hz on this display."
+msgstr "Kodi on tagasi oma valiku juures. Järgmine 48 fps video proovib sellel ekraanil teist 48 Hz vormi."
+
+msgctxt "#66957"
+msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of a mode of the display's own, for that video only. Two forms are tried, one after the other: the display's 60 Hz mode at four fifths of its speed, which needs the least of the cable and the display, only where the display's own description allows it; and, with the next such video, its 24 Hz mode at twice its speed. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. A 3D video gets it only where the display is switched to 3D with its remote: with Switch the display to 3D (HDMI) at Automatic, keep 2160p or Off, unless the display takes that 3D by itself. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 60 or 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back."
+msgstr "Väljas (vaikimisi): 47,952 või 48 fps video mängib režiimis, mille Kodi valib ekraani teatatud režiimide seast. Sees: kui ekraan ei teata selles suuruses 48 Hz režiimist, saab selline video ainult enda jaoks ekraani enda režiimist tehtud 48 Hz režiimi. Proovitakse kahte vormi üksteise järel: ekraani 60 Hz režiim neljal viiendikul kiirusest, mis nõuab kaablilt ja ekraanilt kõige vähem, ainult siis, kui ekraani enda kirjeldus seda lubab; ja järgmise sellise video puhul selle 24 Hz režiim kahekordse kiirusega. Esimesel korral ekraanil, antud suuruses ja SDR või HDR puhul küsib Kodi, kas pilt on õige, ja läheb 15 sekundi pärast vastuseta ise oma valiku juurde tagasi; vastus jäetakse selle ekraani jaoks meelde. Seade väljalülitamine unustab kõik vastused: uuesti sisselülitamisel küsib see uuesti. 3D-video saab selle ainult siis, kui ekraan lülitatakse 3D-le puldist: seadega Lülita ekraan 3D-le (HDMI) väärtusel Automaatne, hoia 2160p või Väljas, välja arvatud juhul, kui ekraan võtab selle 3D ise vastu. Mitte siis, kui Kodi valik näitab juba iga pilti sama arv kordi, ega advancedsettings.xml värskendussageduse alistamisega, ega kui funktsioon „Video omal sagedusel VRR-iga” mängib videot; lubatud loendi puhul ainult siis, kui selles on selle suuruse 60 või 24 Hz režiim. Natiivset Dolby Visionit 48 Hz juures ei saadeta (nagu üheski 48 Hz režiimis). Risk: režiimis, millest ekraan ei teata, võib see mitte midagi näidata või näidata vale pilti: oota 15 sekundit või vajuta Tagasi."
+
+msgctxt "#66958"
+msgid "Swap the eyes (until Kodi is closed)"
+msgstr "Vaheta silmad (kuni Kodi sulgemiseni)"
+
+msgctxt "#66959"
+msgid "For glasses that show each eye the picture of the other one. Some active glasses (DLP-Link) do it at random each time they are turned on: depth looks wrong, and what is near seems far, in every film and in the menus too. Everything goes to the other eye: the film, the subtitles and the menus. It lasts until Kodi is closed and is not kept with the film. Also with Ctrl+Shift+E on a keyboard or the blue key of a remote held down, while the video is on the screen, and as the action StereoSwapEyes for any other key."
+msgstr "Prillidele, mis näitavad kummalegi silmale teise silma pilti. Mõned aktiivsed prillid (DLP-Link) teevad seda juhuslikult iga sisselülitamisel: sügavus tundub vale ja lähedal olev paistab kaugel, igas filmis ja ka menüüdes. Kõik läheb teisele silmale: film, subtiitrid ja menüüd. See kestab Kodi sulgemiseni ega jää filmi juurde. Ka klaviatuuril Ctrl+Shift+E või puldi sinise nupu all hoidmisega, kui video on ekraanil, ning mis tahes muu klahvi jaoks tegevusena StereoSwapEyes."
+
+msgctxt "#66960"
+msgid "For a film whose own two pictures are the wrong way round: depth looks wrong in this film, and right in the menus and in others. Only the film changes, and it is kept with it. Where every film and the menus look wrong, the glasses are the cause: use \"Swap the eyes\"."
+msgstr "Filmile, mille enda kaks pilti on vahetuses: sügavus tundub selles filmis vale ja menüüdes ning teistes filmides õige. Muutub ainult film ja see jääb selle juurde. Kui kõik filmid ja menüüd näevad valed välja, on põhjuseks prillid: kasuta „Vaheta silmad (kuni Kodi sulgemiseni)”."
+
+msgctxt "#66961"
+msgid "Eyes swapped, until Kodi is closed"
+msgstr "Silmad vahetatud kuni Kodi sulgemiseni"
+
+msgctxt "#66962"
+msgid "Eyes no longer swapped"
+msgstr "Silmad pole enam vahetatud"
+
+msgctxt "#66963"
+msgid "Nothing is shown in 3D now: the eyes stay as they are"
+msgstr "Praegu ei näidata midagi 3D-s: silmad jäävad nagu on"
+
+msgctxt "#66964"
+msgid "Depth of the whole 3D picture"
+msgstr "Kogu 3D-pildi sügavus"
+
+msgctxt "#66965"
+msgid "Moves the whole picture of 3D videos nearer or farther: each step moves the pictures of the two eyes apart by a thousandth of the width, half to each eye. 0 (the default) leaves the film as it was made. Above 0 everything comes towards you; below 0 everything moves back, behind the screen, which helps where things leave the screen too much or the edges of the screen cut them. Subtitles and menus go with it. It changes where everything stands, not how much depth there is between things. Where nothing of the film would be left for one of the eyes, a thin black strip is shown at both sides, a hundredth of the width at most: nothing is made up and the picture is not enlarged. On a large screen use small steps: your eyes must never have to turn outwards. It is seen as it changes in the 3D menu and the video settings of the player, and applies to every 3D video until it is changed."
+msgstr "Liigutab kogu 3D-videote pilti lähemale või kaugemale: iga samm nihutab kahe silma pilte teineteisest tuhandiku laiusest, pool kummagi silma jaoks. 0 (vaikimisi) jätab filmi nii, nagu see tehti. Üle 0 tuleb kõik sinu poole; alla 0 läheb kõik tahapoole, ekraani taha, mis aitab, kui asjad tulevad ekraanist liiga välja või ekraani servad lõikavad neid. Subtiitrid ja menüüd liiguvad koos sellega. See muudab seda, kus kõik asub, mitte seda, kui palju on asjade vahel sügavust. Kui ühele silmale filmist midagi ei jääks, näidatakse mõlemal küljel õhukest musta riba, kõige rohkem sajandik laiusest: midagi ei mõelda juurde ja pilti ei suurendata. Suurel ekraanil kasuta väikeseid samme: silmad ei tohi kunagi pöörduda väljapoole. Muutust näed 3D-menüüs ja pleieri videoseadetes ning see kehtib igale 3D-videole, kuni seda muudetakse."
+
+msgctxt "#66966"
+msgid "Nothing is shown in 3D now: there is no depth to change"
+msgstr "Praegu ei näidata midagi 3D-s: pole sügavust, mida muuta"
+
+msgctxt "#66967"
+msgid "3D: a whole picture for each eye"
+msgstr "3D: kummalegi silmale terve pilt"
+
+msgctxt "#66968"
+msgid "Which eye sees what, how much leaks from one eye to the other, fine lines, depth, black, white and greys. 1920x1080 for each eye, as on a 3D Blu-ray."
+msgstr "Kumb silm mida näeb, kui palju lekib ühelt silmalt teisele, peened jooned, sügavus, must, valge ja hallid. 1920x1080 kummalegi silmale, nagu 3D Blu-ray plaadil."
+
+msgctxt "#66969"
+msgid "3D: side by side, half"
+msgstr "3D: kõrvuti, pool"
+
+msgctxt "#66970"
+msgid "The same test pictures as in the films with both eyes side by side in one picture: half the width for each eye."
+msgstr "Samad testpildid nagu filmides, kus mõlemad silmad on ühes pildis kõrvuti: kummalegi silmale pool laiust."
+
+msgctxt "#66971"
+msgid "3D: top and bottom, half"
+msgstr "3D: ülestikku, pool"
+
+msgctxt "#66972"
+msgid "The same cards as in the films with one eye above the other in one picture: half the height for each eye."
+msgstr "Samad kaardid nagu filmides, kus üks silm on ühes pildis teise kohal: kummalegi silmale pool kõrgust."
+
+msgctxt "#66973"
+msgid "Which eye sees what"
+msgstr "Kumb silm mida näeb"
+
+msgctxt "#66974"
+msgid "Close your right eye: only an arrow to the left and an L must be left. Close the left one: only an arrow to the right and an R. If it is the other way round, the eyes are swapped: press Ctrl+Shift+E, or hold down the blue key of the remote."
+msgstr "Sule parem silm: jääma peab ainult vasakule näitav nool ja L. Sule vasak: ainult paremale näitav nool ja R. Kui on vastupidi, on silmad vahetuses: vajuta Ctrl+Shift+E või hoia puldi sinist nuppu all."
+
+msgctxt "#66975"
+msgid "What leaks from one eye to the other"
+msgstr "Mis lekib ühelt silmalt teisele"
+
+msgctxt "#66976"
+msgid "Close one eye, then the other: the left eye must see pure red, and the right eye pure green. What each one sees of the other colour is light that leaks."
+msgstr "Sule üks silm, siis teine: vasak silm peab nägema puhast punast ja parem puhast rohelist. See, mida kumbki näeb teisest värvist, on lekkiv valgus."
+
+msgctxt "#66977"
+msgid "How much leaks"
+msgstr "Kui palju lekib"
+
+msgctxt "#66978"
+msgid "Close your left eye and look at the top; then the right one, and look at the bottom. The big rectangle beside the numbers must be black. If it is grey, the patch that looks like it says how many per cent of the light leaks."
+msgstr "Sule vasak silm ja vaata üles; siis parem ja vaata alla. Numbrite kõrval olev suur ristkülik peab olema must. Kui see on hall, ütleb sarnase väljanägemisega laik, mitu protsenti valgusest lekib."
+
+msgctxt "#66979"
+msgid "Detail of each eye"
+msgstr "Kummagi silma detailid"
+
+msgctxt "#66980"
+msgid "Lines 1, 2 and 4 pixels thick: upright above, lying below. Where they look like the even grey on the right, that detail is lost: above, part of the width; below, part of the height."
+msgstr "1, 2 ja 4 piksli paksused jooned: üleval püsti, all pikali. Seal, kus need näevad välja nagu parempoolne ühtlane hall, on detail kadunud: üleval osa laiusest, all osa kõrgusest."
+
+msgctxt "#66981"
+msgid "Depth"
+msgstr "Sügavus"
+
+msgctxt "#66982"
+msgid "The boxes must come closer from 1 to 5: 1 is the farthest, 3 is on the screen and 5 is the nearest. If they move away instead, the eyes are swapped."
+msgstr "Kastid peavad 1-st 5-ni lähenema: 1 on kaugeim, 3 on ekraanil ja 5 lähim. Kui need hoopis eemalduvad, on silmad vahetuses."
+
+msgctxt "#66983"
+msgid "Black in 3D"
+msgstr "Must 3D-s"
+
+msgctxt "#66984"
+msgid "With the glasses on, the bars in the middle and on the right must just show; the one on the left must not."
+msgstr "Prillidega peavad keskel ja paremal olevad ribad vaevu näha olema; vasakpoolne mitte."
+
+msgctxt "#66985"
+msgid "White in 3D"
+msgstr "Valge 3D-s"
+
+msgctxt "#66986"
+msgid "The six bars on the left, up to white, must be told apart from one another. If they are all alike, the picture has been made brighter than it can show."
+msgstr "Vasakul olevad kuus riba kuni valgeni peavad üksteisest eristuma. Kui need on kõik ühesugused, on pilt tehtud heledamaks, kui see näidata suudab."
+
+msgctxt "#66987"
+msgid "Greys in 3D"
+msgstr "Hallid 3D-s"
+
+msgctxt "#66988"
+msgid "The ramp must be even and without colour, and each step below it must be told from the next one."
+msgstr "Kaldtee peab olema ühtlane ja värvitu ning iga selle all olev aste peab järgmisest eristuma."
+
+msgctxt "#66989"
+msgid "Shown in"
+msgstr "Näidatakse"
+
+msgctxt "#66990"
+msgid "Brighter in 3D"
+msgstr "3D-s heledam"
+
+msgctxt "#66991"
+msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
+msgstr "3D-prillid neelavad üle poole valgusest. See tõstab 3D-s näidatava kesktoone, mõlema silma jaoks ühtemoodi. Must ja heledaim valge jäävad paigale ning 2D-s ei muutu midagi. See ei mõju Dolby Visionile ega HDR-ile, mille sinu ekraan ise sobitab."
+
+msgctxt "#66992"
+msgid "This display takes 3D only up to {0}: it goes out there, and the display switches to 3D by itself. Each eye has {1}.[CR]At {2} each eye would have {3}. {4}"
+msgstr "See ekraan võtab 3D-d vastu ainult kuni {0}: see väljub seal ja ekraan lülitub ise 3D-le. Kummalgi silmal on {1}.[CR]{2} juures oleks kummalgi silmal {3}. {4}"
+
+msgctxt "#66993"
+msgid "You then switch the display to 3D yourself, with its remote control, at the start and at the end of each film."
+msgstr "Sel juhul lülitad ekraani 3D-le ise, selle puldiga, iga filmi alguses ja lõpus."
+
+msgctxt "#66994"
+msgid "Hades then switches the projector to 3D over the network, and back at the end of the film."
+msgstr "Sel juhul lülitab Hades projektori 3D-le üle võrgu ja filmi lõpus tagasi."
+
+msgctxt "#66995"
+msgid "Keep {0}"
+msgstr "Jäta {0}"
+
+msgctxt "#66996"
+msgid "Stay at {0}"
+msgstr "Jää {0} juurde"
+
+msgctxt "#66997"
+msgid "Switch the projector to 3D"
+msgstr "Lülita projektor 3D-le"
+
+msgctxt "#66998"
+msgid "Some 3D goes out without telling the projector, which then shows the two halves side by side: 3D at 2160p on a projector that takes 3D only up to 1080p, or at a 48 Hz it does not announce. With this on, Hades sets the projector's own 3D setting as such a film starts, and puts back what it had when it ends. Only on the JVC models that have this command; on the others nothing is sent."
+msgstr "Mõni 3D väljub projektorile teatamata, ja see näitab siis kahte poolt kõrvuti: 3D 2160p juures projektoril, mis võtab 3D-d ainult kuni 1080p, või 48 Hz juures, millest see ei teata. Kui see on sees, seab Hades sellise filmi alguses projektori enda 3D-seade ja lõpus taastab endise. Ainult JVC mudelitel, millel on see käsk; teistele midagi ei saadeta."
+
+msgctxt "#67000"
+msgid "Safe picture"
+msgstr "Turvaline pilt"
+
+msgctxt "#67001"
+msgid "A phone asked for the simplest picture there is, 1080p at 60 Hz without HDR. What you had before is kept. What do you want to do with it?"
+msgstr "Telefon küsis kõige lihtsamat võimalikku pilti, 1080p 60 Hz juures ilma HDR-ita. Sinu varasem seadistus on alles. Mida tahad sellega teha?"
+
+msgctxt "#67002"
+msgid "Back to mine"
+msgstr "Tagasi minu omale"
+
+msgctxt "#67003"
+msgid "Keep this one"
+msgstr "Jäta see"
+
+msgctxt "#67004"
+msgid "Decide later"
+msgstr "Otsusta hiljem"
+
+msgctxt "#67005"
+msgid "Key for one phone"
+msgstr "Võti ühele telefonile"
+
+msgctxt "#67006"
+msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to keep it until then?"
+msgstr "See telefon tuli sisse võtmega, mis oli käivituspartitsioonil: {0:s}. See saab näha, miks teler midagi ei näita, võtta aruande ja küsida turvalist pilti, mitte midagi muud. See lõpeb ise ööpäeva jooksul. Kas soovid seda seni alles hoida?"
+
+msgctxt "#67007"
+msgid "Keep it"
+msgstr "Jäta alles"
+
+msgctxt "#67008"
+msgid "Take it away"
+msgstr "Võta ära"
+
+msgctxt "#67009"
+msgid "It was in the boot partition. No phone has come in with it yet."
+msgstr "See oli käivituspartitsioonil. Ükski telefon pole sellega veel sisse tulnud."
+
+msgctxt "#67010"
+msgid "Only for a TV that shows nothing"
+msgstr "Ainult telerile, mis midagi ei näita"
+
+msgctxt "#67011"
+msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
+msgstr "Kas eemaldada see võti? Sellega ei pääse enam keegi sisse ja muu ei muutu."
+
+msgctxt "#67040"
+msgid "Calibrate with a colour meter"
+msgstr "Kalibreeri värvimõõtjaga"
+
+msgctxt "#67041"
+msgid "A colour meter is a small USB device that looks at the screen and reads its light. With one plugged in, Hades shows some colours, reads what the display really gives and corrects the rest, step by step and in plain words. Nothing changes until you keep the result, and one button puts back what there was. Without a meter it says which ones work."
+msgstr "Värvimõõtja on väike USB-seade, mis vaatab ekraani ja loeb selle valgust. Kui üks on ühendatud, näitab Hades mõnda värvi, loeb, mida ekraan tegelikult annab, ja parandab ülejäänu, samm-sammult ja lihtsas keeles. Midagi ei muutu, kuni tulemuse alles jätad, ja üks nupp taastab endise. Ilma mõõtjata ütleb see, millised toimivad."
+
+msgctxt "#67042"
+msgid "The meter reads what this display really shows, and Hades corrects the rest. Nothing changes until you keep the result, and one button puts back what there was."
+msgstr "Mõõtja loeb, mida see ekraan tegelikult näitab, ja Hades parandab ülejäänu. Midagi ei muutu, kuni tulemuse alles jätad, ja üks nupp taastab endise."
+
+msgctxt "#67043"
+msgid "Meter: {0:s}"
+msgstr "Mõõtja: {0:s}"
+
+msgctxt "#67044"
+msgid "No colour meter is plugged in: a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on."
+msgstr "Ühtegi värvimõõtjat pole ühendatud: väikest USB-seadet, mis loeb ekraani valgust. Need toimivad: {0:s}. Ühenda üks ja see läheb edasi."
+
+msgctxt "#67045"
+msgid "It corrects SDR, and the HDR and Dolby Vision that Hades adapts to this display. Native Dolby Vision stays as it is: there the TV makes the picture."
+msgstr "See parandab SDR-i ning HDR-i ja Dolby Visionit, mida Hades sellele ekraanile sobitab. Natiivne Dolby Vision jääb nagu on: seal teeb pildi teler."
+
+msgctxt "#67046"
+msgid "Put back what there was ({0:s})"
+msgstr "Taasta endine ({0:s})"
+
+msgctxt "#67047"
+msgid "Something is playing, and it has to stop while the display is measured. You can go on with it afterwards. Stop it?"
+msgstr "Midagi mängib ja see tuleb ekraani mõõtmise ajaks peatada. Pärast saad seda jätkata. Kas peatada?"
+
+msgctxt "#67048"
+msgid "This meter needs some codes"
+msgstr "See mõõtja vajab koode"
+
+msgctxt "#67049"
+msgid "They come with ArgyllCMS, a free program. Download them now from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
+msgstr "Need tulevad koos vaba programmiga ArgyllCMS. Kas laadida need nüüd alla Debianist, mis seda avaldab? Allalaaditav maht on 7 MB, ainult see kord, ja alles jäetakse ainult koodid."
+
+msgctxt "#67050"
+msgid "Without the internet, that same file can be given to Hades from its page in a browser."
+msgstr "Ilma internetita saab sama faili Hadesile anda selle brauserilehelt."
+
+msgctxt "#67051"
+msgid "Downloading the codes…"
+msgstr "Koodide allalaadimine…"
+
+msgctxt "#67052"
+msgid "One moment…"
+msgstr "Üks hetk…"
+
+msgctxt "#67053"
+msgid "Cover the meter"
+msgstr "Kata mõõtja"
+
+msgctxt "#67054"
+msgid "This meter reads its own dark first. Put its cap on, or lay it face down on a table, and go on."
+msgstr "See mõõtja loeb kõigepealt enda pimedust. Pane sellele kork peale või aseta see näoga allapoole lauale ja jätka."
+
+msgctxt "#67055"
+msgid "Put the meter on the square"
+msgstr "Aseta mõõtja ruudule"
+
+msgctxt "#67056"
+msgid "Hang it over the top of the screen, with its lens flat against the grey square, and leave it still. With a projector, stand it facing the square. Turn the lights down."
+msgstr "Riputa see ekraani ülaserva kohale, objektiiv tihedalt halli ruudu vastas, ja jäta see paigale. Projektori puhul seisa see ruudu vastu suunatult. Keera valgust vaiksemaks."
+
+msgctxt "#67057"
+msgid "It reads {0:s} cd/m²"
+msgstr "See näitab {0:s} cd/m²"
+
+msgctxt "#67058"
+msgid "Its readings agree: you can go on."
+msgstr "Selle näidud klapivad: saad jätkata."
+
+msgctxt "#67059"
+msgid "Waiting for its readings to agree…"
+msgstr "Näitude klappimist oodatakse…"
+
+msgctxt "#67060"
+msgid "Check the meter"
+msgstr "Kontrolli mõõtjat"
+
+msgctxt "#67061"
+msgid "Measuring. There are only colours on the screen now; any button makes a pause."
+msgstr "Mõõdan. Ekraanil on nüüd ainult värvid; mis tahes nupp teeb pausi."
+
+msgctxt "#67062"
+msgid "The meter reads this display well"
+msgstr "Mõõtja loeb seda ekraani hästi"
+
+msgctxt "#67063"
+msgid "Its readings repeat to within {0:s} %."
+msgstr "Selle näidud korduvad täpsusega {0:s} %."
+
+msgctxt "#67064"
+msgid "The room is dark enough."
+msgstr "Ruum on piisavalt pime."
+
+msgctxt "#67065"
+msgid "Some light of the room, or of the display itself, is in its black ({0:s} cd/m²). With less light in the room the dark tones come out better."
+msgstr "Osa ruumi või ekraani enda valgusest on selle mustas ({0:s} cd/m²). Vähema valgusega ruumis tulevad tumedad toonid paremini välja."
+
+msgctxt "#67066"
+msgid "What kind of display is it?"
+msgstr "Mis liiki ekraan see on?"
+
+msgctxt "#67067"
+msgid "Each kind makes its light in its own way, and the meter reads better when it knows. It is on the box, or on the page of the shop."
+msgstr "Iga liik teeb valgust omal moel ja mõõtja loeb paremini, kui seda teab. See on kirjas karbil või poe lehel."
+
+msgctxt "#67068"
+msgid "LED or LCD TV (the usual kind, neither QLED nor OLED)"
+msgstr "LED- või LCD-teler (tavaline, ei QLED ega OLED)"
+
+msgctxt "#67069"
+msgid "Wide-colour LED or LCD (its box says wide colour, or DCI-P3)"
+msgstr "Laia värvigammaga LED või LCD (karbil on kirjas lai värvigamma või DCI-P3)"
+
+msgctxt "#67070"
+msgid "QLED or quantum dots (QNED, ULED, NanoCell)"
+msgstr "QLED või kvantpunktid (QNED, ULED, NanoCell)"
+
+msgctxt "#67071"
+msgid "Wide-colour monitor (its box says GB-LED)"
+msgstr "Laia värvigammaga monitor (karbil on GB-LED)"
+
+msgctxt "#67072"
+msgid "Older LCD with a lamp (CCFL)"
+msgstr "Vanem lambiga LCD (CCFL)"
+
+msgctxt "#67073"
+msgid "Mini-LED (Neo QLED, QD-Mini LED)"
+msgstr "Mini-LED (Neo QLED, QD-Mini LED)"
+
+msgctxt "#67074"
+msgid "OLED (LG, Sony, Panasonic, Philips)"
+msgstr "OLED (LG, Sony, Panasonic, Philips)"
+
+msgctxt "#67075"
+msgid "QD-OLED (Samsung, Sony, and many monitors)"
+msgstr "QD-OLED (Samsung, Sony ja paljud monitorid)"
+
+msgctxt "#67076"
+msgid "Laser of three colours (projector or TV: RGB, Triple Laser)"
+msgstr "Kolme värvi laser (projektor või teler: RGB, Triple Laser)"
+
+msgctxt "#67077"
+msgid "Laser and phosphor projector (the usual laser, a blue one)"
+msgstr "Laseriga ja fosforiga projektor (tavaline laser, sinine)"
+
+msgctxt "#67078"
+msgid "Projector with a lamp or LEDs"
+msgstr "Lambi või LED-idega projektor"
+
+msgctxt "#67079"
+msgid "I do not know"
+msgstr "Ma ei tea"
+
+msgctxt "#67080"
+msgid "It goes on just the same. The colours may come out a little less exact."
+msgstr "See läheb ikka edasi. Värvid võivad tulla veidi vähem täpsed."
+
+msgctxt "#67081"
+msgid "Your own file"
+msgstr "Sinu enda fail"
+
+msgctxt "#67082"
+msgid "What shall we measure?"
+msgstr "Mida mõõdame?"
+
+msgctxt "#67083"
+msgid "Most of TV, and films in HD."
+msgstr "Enamik telesaateid ja HD-filme."
+
+msgctxt "#67084"
+msgid "HDR10, HLG and Dolby Vision, where Hades adapts them to this display."
+msgstr "HDR10, HLG ja Dolby Vision, kus Hades need sellele ekraanile sobitab."
+
+msgctxt "#67085"
+msgid "With your settings SDR goes out inside HDR, so it is corrected with HDR."
+msgstr "Sinu seadetega väljub SDR HDR-i sees, seega parandatakse see koos HDR-iga."
+
+msgctxt "#67086"
+msgid "Now this display does not say that it takes HDR. On many TVs it is turned on in the settings of its HDMI input."
+msgstr "Praegu ei ütle see ekraan, et võtab HDR-i vastu. Paljudel teleritel lülitatakse see sisse HDMI-sisendi seadetes."
+
+msgctxt "#67087"
+msgid "With this graphics card the picture goes out in a way that cannot be corrected."
+msgstr "Selle graafikakaardiga väljub pilt viisil, mida ei saa parandada."
+
+msgctxt "#67088"
+msgid "The TV's own picture mode"
+msgstr "Teleri enda pildirežiim"
+
+msgctxt "#67089"
+msgid "Choose in the TV the picture mode that you watch films with, usually Cinema or Filmmaker, and turn off what changes the brightness by itself. The correction is made for that mode: if you change it, measure again."
+msgstr "Vali teleris pildirežiim, millega filme vaatad, tavaliselt Cinema või Filmmaker, ja lülita välja see, mis heledust ise muudab. Parandus tehakse selle režiimi jaoks: kui seda muudad, mõõda uuesti."
+
+msgctxt "#67090"
+msgid "How much?"
+msgstr "Kui palju?"
+
+msgctxt "#67091"
+msgid "About {0:s} min."
+msgstr "Umbes {0:s} min."
+
+msgctxt "#67092"
+msgid "Only measure"
+msgstr "Ainult mõõda"
+
+msgctxt "#67093"
+msgid "Writes down the real brightness, black and colours of your display. It corrects nothing."
+msgstr "Kirjutab üles sinu ekraani tegeliku heleduse, musta ja värvid. Midagi ei parandata."
+
+msgctxt "#67094"
+msgid "Measure and correct the greys"
+msgstr "Mõõda ja paranda hallid"
+
+msgctxt "#67095"
+msgid "Whites and greys lose their tint, and shadows and lights go where they should."
+msgstr "Valged ja hallid kaotavad toonivarjundi ning varjud ja valgused lähevad sinna, kus peaksid olema."
+
+msgctxt "#67096"
+msgid "All of it"
+msgstr "Kõik"
+
+msgctxt "#67097"
+msgid "The greys, and the colours too."
+msgstr "Hallid ja ka värvid."
+
+msgctxt "#67098"
+msgid "Colours that are measured"
+msgstr "Mõõdetavad värvid"
+
+msgctxt "#67099"
+msgid "Size of the square"
+msgstr "Ruudu suurus"
+
+msgctxt "#67100"
+msgid "Dolby Vision for 3D films shown in 2D"
+msgstr "Dolby Vision 2D-s näidatavatele 3D-filmidele"
+
+msgctxt "#67101"
+msgid "Some 3D films are made in Dolby Vision, those for the Vision Pro for example. When one of them plays in 2D, LibreELEC Hades sends it as HDR10, rebuilt with its Dolby Vision, or as HLG where the film is made over HLG. With this on, it goes out as Dolby Vision, as any other film does. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. In 3D nothing changes. It has not been tried on a real display yet."
+msgstr "Mõned 3D-filmid on tehtud Dolby Visionis, näiteks Vision Pro jaoks tehtud. Kui üks neist mängib 2D-s, saadab LibreELEC Hades selle HDR10-na, mis on Dolby Visioniga uuesti koostatud, või HLG-na, kui film on tehtud HLG peal. Kui see on sees, väljub see Dolby Visionina nagu iga teine film. Kui selle sisse lülitad, esitatakse mõne sekundi jooksul testmuster ja sinult küsitakse, kas näed seda hästi. Kui ekraan jääb pimedaks, ära tee midagi: kõik läheb ise tagasi ja see jääb välja. Sinu „Jah” jäetakse meelde ainult selle ekraani jaoks. 3D-s ei muutu midagi. Seda pole veel päris ekraanil proovitud."
+
+msgctxt "#67102"
+msgid "A test pattern will play for a few seconds in Dolby Vision, coded as these films are.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Mõne sekundi jooksul esitatakse Dolby Visionis testmuster, kodeeritud nagu need filmid.[CR][CR]Kui näed seda õigete värvidega, vali küsimisel Jah. Kui ekraan jääb pimedaks või värvid tunduvad valed, ära tee midagi: kõik läheb ise tagasi."
+
+msgctxt "#67103"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes sends 3D films shown in 2D as Dolby Vision to this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Kas näed testmustrit õigete värvidega? Kui sinu teler näitab signaali liiki, peaks seal olema Dolby Vision.[CR]Jah saadab 2D-s näidatavad 3D-filmid sellele ekraanile Dolby Visionina. Vastuseta läheb kõik 15 sekundi pärast tagasi."
+
+msgctxt "#67104"
+msgid "3D films shown in 2D go out as Dolby Vision to this display"
+msgstr "2D-s näidatavad 3D-filmid väljuvad sellele ekraanile Dolby Visionina"
+
+msgctxt "#67105"
+msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
+msgstr "See teleri sisend ei paku praegu Dolby Visionit või on natiivne Dolby Visioni väljund välja lülitatud. Paljudel teleritel tuleb see tagasi, kui sisend väljub mängurežiimist. Siis lülita see uuesti sisse. Seni väljuvad need filmid nagu enne."
+
+msgctxt "#67106"
+msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
+msgstr "Andmed, millest see Dolby Visioni video oma värvid koostab, puuduvad faili selles osas. Värvid on ligikaudsed, kuni need tagasi tulevad."
+
+msgctxt "#67107"
+msgid "\"Dolby Vision for 3D films shown in 2D\" is off"
+msgstr "„Dolby Vision 2D-s näidatavatele 3D-filmidele” on väljas"
+
+msgctxt "#67108"
+msgid "this part of the file has no Dolby Vision data"
+msgstr "faili selles osas puuduvad Dolby Visioni andmed"
+
+msgctxt "#67150"
+msgid "Ready to measure"
+msgstr "Valmis mõõtmiseks"
+
+msgctxt "#67151"
+msgid "There will be only colours on the screen. Leave the meter where it is and the room dark. Any button makes a pause, and nothing changes until you keep the result."
+msgstr "Ekraanil on ainult värvid. Jäta mõõtja paigale ja ruum pimedaks. Mis tahes nupp teeb pausi ja midagi ei muutu, kuni tulemuse alles jätad."
+
+msgctxt "#67152"
+msgid "Pause"
+msgstr "Paus"
+
+msgctxt "#67153"
+msgid "About {0:s} min left. Nothing has changed."
+msgstr "Jäänud umbes {0:s} min. Midagi pole muutunud."
+
+msgctxt "#67154"
+msgid "Nothing has changed."
+msgstr "Midagi pole muutunud."
+
+msgctxt "#67155"
+msgid "Stop measuring"
+msgstr "Lõpeta mõõtmine"
+
+msgctxt "#67156"
+msgid "Plug the meter in again"
+msgstr "Ühenda mõõtja uuesti"
+
+msgctxt "#67157"
+msgid "It goes on where it was: nothing of what was read is lost."
+msgstr "See jätkab sealt, kus oli: loetust ei lähe midagi kaotsi."
+
+msgctxt "#67158"
+msgid "This is another meter. Plug in the one that it began with."
+msgstr "See on teine mõõtja. Ühenda see, millega alustati."
+
+msgctxt "#67159"
+msgid "It is better with the correction"
+msgstr "Parandusega on parem"
+
+msgctxt "#67160"
+msgid "This display was right already"
+msgstr "See ekraan oli juba õige"
+
+msgctxt "#67161"
+msgid "No correction made it better, so there is none."
+msgstr "Ükski parandus ei teinud seda paremaks, seega pole ühtegi."
+
+msgctxt "#67162"
+msgid "This is what your display gives"
+msgstr "Seda annab sinu ekraan"
+
+msgctxt "#67163"
+msgid "Colours: how far off they are"
+msgstr "Värvid: kui palju need kõrvale kalduvad"
+
+msgctxt "#67164"
+msgid "Greys: how far off they are"
+msgstr "Hallid: kui palju need kõrvale kalduvad"
+
+msgctxt "#67165"
+msgid "Around 1, the eye hardly sees the difference; the lower the better."
+msgstr "Umbes 1 juures näeb silm vahet vaevu; mida väiksem, seda parem."
+
+msgctxt "#67166"
+msgid "Its brightest white"
+msgstr "Selle heledaim valge"
+
+msgctxt "#67167"
+msgid "See it, half and half"
+msgstr "Vaata, pooleks"
+
+msgctxt "#67168"
+msgid "Leave it as it was"
+msgstr "Jäta nagu oli"
+
+msgctxt "#67169"
+msgid "Save a report"
+msgstr "Salvesta aruanne"
+
+msgctxt "#67170"
+msgid "Saved as {0:s}, with the other files of calibration."
+msgstr "Salvestatud kui {0:s}, koos teiste kalibreerimisfailidega."
+
+msgctxt "#67171"
+msgid "Let Hades adapt HDR to this display"
+msgstr "Las Hades sobitab HDR-i sellele ekraanile"
+
+msgctxt "#67172"
+msgid "With what was measured. Turned off, the display does it in its own way."
+msgstr "Mõõdetu põhjal. Välja lülitatuna teeb seda ekraan omal moel."
+
+msgctxt "#67173"
+msgid "Left: as it was. Right: corrected."
+msgstr "Vasakul: nagu oli. Paremal: parandatud."
+
+msgctxt "#67174"
+msgid "Another colour"
+msgstr "Teine värv"
+
+msgctxt "#67175"
+msgid "Saved"
+msgstr "Salvestatud"
+
+msgctxt "#67176"
+msgid "This display is corrected from now on, with the picture mode that it has. What you had set by hand for it waits, and comes back if you undo this."
+msgstr "See ekraan on nüüdsest parandatud oma praeguse pildirežiimiga. See, mille olid sellele käsitsi seadnud, ootab ja tuleb tagasi, kui selle tagasi võtad."
+
+msgctxt "#67177"
+msgid "What your display gives is written down in Your display, by hand."
+msgstr "Mida sinu ekraan annab, on kirjas kohas „Sinu ekraan, käsitsi”."
+
+msgctxt "#67178"
+msgid "As it was before"
+msgstr "Nagu enne"
+
+msgctxt "#67179"
+msgid "The picture is the one that there was before the calibration."
+msgstr "Pilt on see, mis oli enne kalibreerimist."
+
+msgctxt "#67180"
+msgid "It stopped here"
+msgstr "See peatus siin"
+
+msgctxt "#67181"
+msgid "The meter does not see the screen change. Check that its lens is against the square, with nothing in between."
+msgstr "Mõõtja ei näe ekraani muutumist. Kontrolli, et selle objektiiv oleks ruudu vastas ja vahel poleks midagi."
+
+msgctxt "#67182"
+msgid "The readings of one same colour do not repeat. Leave the meter still, and turn off in the TV what changes the brightness by itself."
+msgstr "Sama värvi näidud ei kordu. Jäta mõõtja paigale ja lülita teleris välja see, mis heledust ise muudab."
+
+msgctxt "#67183"
+msgid "There is light where the screen is black. Turn the lights down, and put the meter flat against the screen."
+msgstr "Seal, kus ekraan on must, on valgust. Keera valgust vaiksemaks ja pane mõõtja tihedalt vastu ekraani."
+
+msgctxt "#67184"
+msgid "The light changed on the way: the meter moved, or the brightness of the display did. Put the meter back in its place and try again."
+msgstr "Valgus muutus vahepeal: mõõtja liikus või ekraani heledus muutus. Pane mõõtja oma kohale tagasi ja proovi uuesti."
+
+msgctxt "#67185"
+msgid "The display changes the picture by itself. Turn off in the TV its dynamic contrast and its colour enhancers, and try again."
+msgstr "Ekraan muudab pilti ise. Lülita teleris välja dünaamiline kontrast ja värvivõimendid ning proovi uuesti."
+
+msgctxt "#67186"
+msgid "The colours could not be shown on the screen. Try again; if it is the same, start the computer again."
+msgstr "Värve ei saanud ekraanil näidata. Proovi uuesti; kui sama kordub, taaskäivita arvuti."
+
+msgctxt "#67187"
+msgid "The meter does not answer. Unplug it, plug it in again and try once more, in another USB port if you can."
+msgstr "Mõõtja ei vasta. Eemalda see, ühenda uuesti ja proovi veel kord, võimaluse korral teises USB-pordis."
+
+msgctxt "#67188"
+msgid "Hades does not know the code that this meter asks for. Any other of the meters that it knows will do, and nothing of your display has changed."
+msgstr "Hades ei tunne koodi, mida see mõõtja küsib. Iga teine talle tuntud mõõtja sobib ja sinu ekraanil pole midagi muutunud."
+
+msgctxt "#67189"
+msgid "Some light still gets to the lens. Cover it whole and try again."
+msgstr "Objektiivini jõuab ikka veidi valgust. Kata see täielikult ja proovi uuesti."
+
+msgctxt "#67190"
+msgid "The white cover of the meter is over its lens. Turn it aside and try again."
+msgstr "Mõõtja valge kate on objektiivi ees. Keera see kõrvale ja proovi uuesti."
+
+msgctxt "#67191"
+msgid "There is more light than this meter can read. Lower the brightness of the display, or choose a smaller square in Advanced."
+msgstr "Valgust on rohkem, kui see mõõtja lugeda suudab. Vähenda ekraani heledust või vali edasijõudnute alt väiksem ruut."
+
+msgctxt "#67192"
+msgid "That file does not go with this meter. Choose another one, or the kind of your display."
+msgstr "See fail ei sobi selle mõõtjaga. Vali teine või oma ekraani liik."
+
+msgctxt "#67193"
+msgid "It could not be written. The picture is still the one that was there. Check that there is free space, and try again."
+msgstr "Seda ei saanud kirjutada. Pilt on endiselt see, mis oli. Kontrolli, et oleks vaba ruumi, ja proovi uuesti."
+
+msgctxt "#67194"
+msgid "The file could not be downloaded. Check that there is internet and try again, or give it to Hades from its page in a browser."
+msgstr "Faili ei saanud alla laadida. Kontrolli, et internet oleks olemas, ja proovi uuesti või anna see Hadesile selle brauserilehelt."
+
+msgctxt "#67195"
+msgid "What came is not the file that it should be, so nothing of it was used. Try again later."
+msgstr "Saabunud pole see fail, mis peaks olema, seega sellest midagi ei kasutatud. Proovi hiljem uuesti."
+
+msgctxt "#67196"
+msgid "Calibrate your display with it in {0:s}"
+msgstr "Kalibreeri sellega oma ekraan kohas {0:s}"
+
+msgctxt "#67197"
+msgid "Remove the codes of the meters"
+msgstr "Eemalda mõõtjate koodid"
+
+msgctxt "#67198"
+msgid "They are only on this computer, and can be downloaded again."
+msgstr "Need on ainult selles arvutis ja saab uuesti alla laadida."
+
+msgctxt "#67199"
+msgid "It takes longer than others, and its brightness is a little less exact."
+msgstr "See võtab teistest kauem aega ja selle heledus on veidi vähem täpne."
+
+msgctxt "#67200"
+msgid "Light"
+msgstr "Valgus"
+
+msgctxt "#67201"
+msgid "Waveform"
+msgstr "Lainekuju"
+
+msgctxt "#67202"
+msgid "Colours"
+msgstr "Värvid"
+
+msgctxt "#67203"
+msgid "Film"
+msgstr "Film"
+
+msgctxt "#67204"
+msgid "All"
+msgstr "Kõik"
+
+msgctxt "#67205"
+msgid "The light of this scene"
+msgstr "Selle stseeni valgus"
+
+msgctxt "#67206"
+msgid "The light, by areas"
+msgstr "Valgus alade kaupa"
+
+msgctxt "#67207"
+msgid "From left to right, as the picture. Higher is brighter."
+msgstr "Vasakult paremale nagu pildil. Kõrgemal on heledam."
+
+msgctxt "#67208"
+msgid "The colours of this scene"
+msgstr "Selle stseeni värvid"
+
+msgctxt "#67209"
+msgid "The light of the whole film"
+msgstr "Kogu filmi valgus"
+
+msgctxt "#67210"
+msgid "In the film"
+msgstr "Filmis"
+
+msgctxt "#67211"
+msgid "On your screen"
+msgstr "Sinu ekraanil"
+
+msgctxt "#67212"
+msgid "Brightest"
+msgstr "Heledaim"
+
+msgctxt "#67213"
+msgid "Average"
+msgstr "Keskmine"
+
+msgctxt "#67214"
+msgid "Your screen reaches here"
+msgstr "Sinu ekraan ulatub siiani"
+
+msgctxt "#67215"
+msgid "At the limit: {0} % of the picture"
+msgstr "Piiril: {0} % pildist"
+
+msgctxt "#67216"
+msgid "{0} % loses detail"
+msgstr "{0} % kaotab detaile"
+
+msgctxt "#67217"
+msgid "Hades lowers what is above {0}. The rest goes out as in the film."
+msgstr "Hades langetab seda, mis on üle {0}. Ülejäänu väljub nagu filmis."
+
+msgctxt "#67218"
+msgid "It goes out as in the film."
+msgstr "See väljub nagu filmis."
+
+msgctxt "#67219"
+msgid "Hades lowers all of the light."
+msgstr "Hades langetab kogu valgust."
+
+msgctxt "#67220"
+msgid "Hades raises all of the light."
+msgstr "Hades tõstab kogu valgust."
+
+msgctxt "#67221"
+msgid "Hades raises what is below {0}. The rest goes out as in the film."
+msgstr "Hades tõstab seda, mis on alla {0}. Ülejäänu väljub nagu filmis."
+
+msgctxt "#67222"
+msgid "Hades lowers what is below {0}. The rest goes out as in the film."
+msgstr "Hades langetab seda, mis on alla {0}. Ülejäänu väljub nagu filmis."
+
+msgctxt "#67223"
+msgid "Hades raises what is above {0}. The rest goes out as in the film."
+msgstr "Hades tõstab seda, mis on üle {0}. Ülejäänu väljub nagu filmis."
+
+msgctxt "#67224"
+msgid "Hades raises some of the light and lowers some."
+msgstr "Hades tõstab osa valgusest ja langetab osa."
+
+msgctxt "#67225"
+msgid "Dolby Vision: your TV adapts the light. This is the film, as it is sent to it."
+msgstr "Dolby Vision: sinu teler sobitab valgust. See on film nii, nagu see talle saadetakse."
+
+msgctxt "#67226"
+msgid "This is the light that goes out. That of the film cannot be measured in this video."
+msgstr "See on väljuv valgus. Filmi valgust selles videos mõõta ei saa."
+
+msgctxt "#67227"
+msgid "The whole film, as far as you have seen it"
+msgstr "Kogu film nii palju, kui oled seda näinud"
+
+msgctxt "#67228"
+msgid "not seen yet"
+msgstr "veel nägemata"
+
+msgctxt "#67229"
+msgid "Shadows {0} %  ·  Midtones {1} %  ·  Highlights {2} %"
+msgstr "Varjud {0} %  ·  Kesktoonid {1} %  ·  Valgusküllased kohad {2} %"
+
+msgctxt "#67230"
+msgid "Shadows below {0}, highlights above {1}"
+msgstr "Varjud alla {0}, valgusküllased kohad üle {1}"
+
+msgctxt "#67231"
+msgid "Each point is a colour of the picture. A screen can show those inside its triangle."
+msgstr "Iga punkt on pildi üks värv. Ekraan suudab näidata neid, mis on selle kolmnurga sees."
+
+msgctxt "#67232"
+msgid "Inside {0}: {1} %"
+msgstr "{0} sees: {1} %"
+
+msgctxt "#67233"
+msgid "Left, right: view  ·  Up, down: size  ·  OK: mark the limits  ·  Back: close"
+msgstr "Vasak, parem: vaade  ·  Üles, alla: suurus  ·  OK: märgi piirid  ·  Tagasi: sulge"
+
+msgctxt "#67234"
+msgid "without the profile: {0}"
+msgstr "ilma profiilita: {0}"
+
+msgctxt "#67235"
+msgid "It goes out as in the film. Your TV adapts by itself what is above {0}."
+msgstr "See väljub nagu filmis. Sinu teler sobitab ise selle, mis on üle {0}."
+
+msgctxt "#67236"
+msgid "95, 99 and 99.9 % of the picture below:"
+msgstr "95, 99 ja 99,9 % pildist on allpool:"
+
+msgctxt "#67237"
+msgid "Scene with L3 applied"
+msgstr "Stseen L3-ga"
+
+msgctxt "#67238"
+msgid "Red"
+msgstr "Punane"
+
+msgctxt "#67239"
+msgid "Green"
+msgstr "Roheline"
+
+msgctxt "#67240"
+msgid "Blue"
+msgstr "Sinine"
+
+msgctxt "#67241"
+msgid "Analyser: corner when small"
+msgstr "Analüsaator: nurk, kui väike"
+
+msgctxt "#67242"
+msgid "Where the video analyser goes when it is small. The key \"down\" moves it to the next corner too."
+msgstr "Kuhu videoanalüsaator läheb, kui see on väike. Ka klahv „alla” viib selle järgmisse nurka."
+
+msgctxt "#67243"
+msgid "Analyser: scale of the light"
+msgstr "Analüsaator: valguse skaala"
+
+msgctxt "#67244"
+msgid "How far the graphs of the video analyser go. As the scene: up to what the scene has, so that a dark one is seen large too; it grows at once and shrinks slowly. Always whole: up to 10,000 nits, to compare one scene with another. An SDR video always goes from 0 to 100 %."
+msgstr "Kui kaugele videoanalüsaatori graafikud ulatuvad. Nagu stseen: kuni selleni, mis stseenis on, et ka tume paistaks suurelt; see kasvab kohe ja kahaneb aeglaselt. Alati kogu: kuni 10 000 nitini, et võrrelda üht stseeni teisega. SDR-video läheb alati 0-st 100 %-ni."
+
+msgctxt "#67245"
+msgid "As the scene"
+msgstr "Nagu stseen"
+
+msgctxt "#67246"
+msgid "Always whole"
+msgstr "Alati kogu"
+
+msgctxt "#67247"
+msgid "100 % of your screen"
+msgstr "100 % sinu ekraanist"
+
+msgctxt "#67248"
+msgid "Sent to your TV"
+msgstr "Saadetud telerile"
+
+msgctxt "#67249"
+msgid "Shows, over the video that plays, the light of the film and that of your screen: where each brightness goes, how it is spread over the picture, its colours and how the light of the whole film has been so far. Left and right change the view, up and down the size, OK marks where the picture is at a limit, and Back closes it. It is opened with Shift+V on a keyboard, with its button in the bar of the video in Estuary and LibreELEC Hades, or from the player information (key O), which offers it even with this off. It never changes the picture nor the Dolby Vision signal, and it stops by itself where it would cost frames. Closed, it does nothing."
+msgstr "Näitab mängiva video kohal filmi valgust ja sinu ekraani valgust: kuhu iga heledus läheb, kuidas see pildil jaotub, selle värvid ja milline on seni olnud kogu filmi valgus. Vasak ja parem vahetavad vaadet, üles ja alla suurust, OK märgib, kus pilt on piiril, ja Tagasi sulgeb. Avaneb klaviatuuril Shift+V, Estuary ja LibreELEC Hadesi video ribal oleva nupuga või pleieri infost (klahv O), mis pakub seda ka siis, kui see on väljas. See ei muuda kunagi pilti ega Dolby Visioni signaali ja peatub ise, kui maksaks kaadreid. Suletuna ei tee see midagi."
+
+msgctxt "#67250"
+msgid "Hades lowers some of the light."
+msgstr "Hades langetab osa valgusest."
+
+msgctxt "#67251"
+msgid "Hades raises some of the light."
+msgstr "Hades tõstab osa valgusest."
+
+msgctxt "#67280"
+msgid "Measure your display with a colour meter, correct it with a 3D LUT or by hand, see test patterns, adjust films to your taste, and tell Hades the shape of your screen."
+msgstr "Mõõda oma ekraani värvimõõtjaga, paranda seda 3D LUT-iga või käsitsi, vaata testmustreid, kohanda filme oma maitse järgi ja ütle Hadesile oma ekraani kuju."
+
+msgctxt "#67281"
+msgid "What this meter corrects"
+msgstr "Mida see mõõtja parandab"
+
+msgctxt "#67282"
+msgid "It sees whether all the greys have the same tint, and how bright each one is: that is what it corrects. Which white and which colours your display has, it cannot say: the white hardly changes, and the colours stay as they are."
+msgstr "See näeb, kas kõigil hallidel on sama toon ja kui hele igaüks on: seda see parandabki. Milline on sinu ekraani valge ja millised on värvid, ei suuda see öelda: valge muutub vaevu ja värvid jäävad nagu on."
+
+msgctxt "#67283"
+msgid "With a correction file (.ccmx) made for this meter and a display like yours, it corrects all of it. You can give it to Hades from its page in a browser."
+msgstr "Selle mõõtja ja sinu omaga sarnase ekraani jaoks tehtud parandusfailiga (.ccmx) parandab see kõik. Selle saab Hadesile anda selle brauserilehelt."
+
+msgctxt "#67284"
+msgid "It corrects greys and brightness, and takes longer than others."
+msgstr "See parandab halle ja heledust ning võtab teistest kauem aega."
+
+msgctxt "#67285"
+msgid "Writes down the brightness and the black of your display. It corrects nothing."
+msgstr "Kirjutab üles sinu ekraani heleduse ja musta. Midagi ei parandata."
+
+msgctxt "#67286"
+msgid "The greys take the tint of your display's white, and shadows and lights go where they should."
+msgstr "Hallid saavad sinu ekraani valge tooni ning varjud ja valgused lähevad sinna, kus peaksid olema."
+
+msgctxt "#67287"
+msgid "Against your display's own white. Its colours are not corrected."
+msgstr "Sinu ekraani enda valge suhtes. Selle värve ei parandata."
+
+msgctxt "#67288"
+msgid "That file does not go with this meter. Choose another one, or go on without it."
+msgstr "See fail ei sobi selle mõõtjaga. Vali teine või jätka ilma selleta."
+
+msgctxt "#67289"
+msgid "You can go on: two minutes, first with a black screen."
+msgstr "Saad jätkata: kaks minutit, alguses musta ekraaniga."
+
+msgctxt "#67401"
+msgid "Light of this scene"
+msgstr "Selle stseeni valgus"
+
+msgctxt "#67403"
+msgid "Dropped / skipped, in all"
+msgstr "Vahele jäetud / vahelejäetud, kokku"
+
+msgctxt "#67404"
+msgid "See every value (L1 to L255, RPU)"
+msgstr "Vaata kõiki väärtusi (L1 kuni L255, RPU)"
+
+msgctxt "#67407"
+msgid "Your sound"
+msgstr "Sinu heli"
+
+msgctxt "#67408"
+msgid ", as far as it has played"
+msgstr ", nii palju kui on mängitud"
+
+msgctxt "#67409"
+msgid "Pictures lost"
+msgstr "Kaotatud pildid"
+
+msgctxt "#67410"
+msgid "Ceiling"
+msgstr "Lagi"
+
+msgctxt "#67411"
+msgid "equalizer"
+msgstr "ekvalaiser"
+
+msgctxt "#67412"
+msgid "room correction"
+msgstr "ruumikorrektsioon"
+
+msgctxt "#67413"
+msgid "speakers set by hand"
+msgstr "kõlarid seatud käsitsi"
+
+msgctxt "#67414"
+msgid "volume {0:s}"
+msgstr "helitugevus {0:s}"
+
+msgctxt "#67415"
+msgid "centre {0:s}"
+msgstr "keskmine {0:s}"
+
+msgctxt "#67416"
+msgid "centre not at the track's level"
+msgstr "keskkõlar mitte heliraja tasemel"
+
+msgctxt "#67417"
+msgid "compression {0:s}"
+msgstr "kompressioon {0:s}"
+
+msgctxt "#67418"
+msgid "LFE added at {0:s}"
+msgstr "LFE lisatud tasemel {0:s}"
+
+msgctxt "#67419"
+msgid "stereo on every speaker"
+msgstr "stereo igal kõlaril"
+
+msgctxt "#67420"
+msgid "dialogue at 0 dB"
+msgstr "dialoog 0 dB"
+
+msgctxt "#67421"
+msgid "sound {0:s} s later"
+msgstr "heli {0:s} s hiljem"
+
+msgctxt "#67422"
+msgid "sound {0:s} s earlier"
+msgstr "heli {0:s} s varem"
+
+msgctxt "#67423"
+msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
+msgstr "Joonistab Dolby Visioni filmi valguse pleieri info (klahv O) Dolby Visioni lehele: iga hetke heledaima kaadri ja keskmise valguse iga kaadri metaandmetest. Selle seadme kettal olev film joonistatakse tervenisti: seda loetakse taustal üks kord, kõige madalama prioriteediga ja piiratud kiirusega, ning tulemus hoitakse järgmiseks korraks. Sinu võrgust või internetist pärit film joonistatakse mängimise ajal ja selle jaoks midagi rohkem ei loeta."

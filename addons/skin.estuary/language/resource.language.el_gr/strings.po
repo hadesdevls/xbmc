@@ -2354,7 +2354,7 @@ msgstr "ρύθμιση RGB 8 bit"
 #. Depth of HDR output, after "10 bits, YCbCr 4:2:0": what the driver said the link carries
 msgctxt "#51986"
 msgid "as the driver says"
-msgstr "όπως λέει το πρόγραμμα οδήγησης"
+msgstr "κατά τον οδηγό"
 
 #: system/settings/settings.xml
 #. Hades, label of setting "videoscreen.hadesdvtransport" (group "Dolby Vision engine"), also on the Dolby Vision page of the player information; the core string #59894
@@ -3435,7 +3435,7 @@ msgstr "Αυτό το βίντεο HDR στέλνεται ως SDR, όπως ζ�
 #. Hades, what to do: the setting that sends an HDR video as SDR (#52590), and where it is
 msgctxt "#52597"
 msgid "To send it as HDR, set \"Play HDR videos as SDR\" to Never (Settings > System > HDR, Advanced level)."
-msgstr "Για να σταλεί ως HDR, ορίστε το «Αναπαραγωγή βίντεο HDR ως SDR» σε Ποτέ (Ρυθμίσεις > Σύστημα > HDR, επίπεδο Σύνθετο)."
+msgstr "Για να σταλεί ως HDR, ορίστε το «Αναπαραγωγή βίντεο HDR ως SDR» σε Ποτέ (Ρυθμίσεις > Σύστημα > HDR, επίπεδο Για Προχωρημένους)."
 
 #: system/settings/settings.xml
 #. setting label "videoscreen.hadesdvcm40manual" (core #61120)
@@ -4908,13 +4908,13 @@ msgstr "Ο συγχρονισμός αναπαραγωγής με την οθό�
 #. Hades, why the sound is decoded
 msgctxt "#52727"
 msgid "Passthrough is turned off in the audio settings"
-msgstr "Το passthrough είναι απενεργοποιημένο στις ρυθμίσεις ήχου"
+msgstr "Passthrough ανενεργό στις ρυθμίσεις ήχου"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, why the sound is decoded
 msgctxt "#52728"
 msgid "Passthrough of this format is turned off in the audio settings"
-msgstr "Το passthrough αυτής της μορφής είναι απενεργοποιημένο στις ρυθμίσεις ήχου"
+msgstr "Passthrough αυτής της μορφής ανενεργό στις ρυθμίσεις ήχου"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Hades, what to do (the display is on a connector that the driver calls DisplayPort)
@@ -5332,6 +5332,12 @@ msgid "Speakers"
 msgstr "Ηχεία"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, note where there are none
+msgctxt "#52815"
+msgid "The levels are shown while Hades uses the Dolby Vision of the video."
+msgstr "Τα επίπεδα εμφανίζονται όσο το Hades χρησιμοποιεί το Dolby Vision του βίντεο."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value: the video is decoded by the graphics card, then its interface in brackets
 msgctxt "#52817"
 msgid "Graphics card"
@@ -5652,7 +5658,7 @@ msgstr "με scrambling"
 #. Hades, system page of the player information: a value of the connection that the driver of the graphics card does not say
 msgctxt "#61899"
 msgid "not said by the driver"
-msgstr "δεν το λέει το πρόγραμμα οδήγησης"
+msgstr "δεν το λέει ο οδηγός"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, system page of the player information: the pixel format of the output (RGB, YCbCr 4:2:2...)
@@ -7518,7 +7524,7 @@ msgstr "δεν είναι γνωστό ακόμη"
 #. Hades, player information: ... it declares the format and speakers beyond the bed
 msgctxt "#54942"
 msgid "the receiver renders the objects there, heights included"
-msgstr "ο δέκτης αποδίδει εκεί τα αντικείμενα, συμπεριλαμβανομένων των ηχείων ύψους"
+msgstr "ο δέκτης αποδίδει εκεί τα αντικείμενα, και των ηχείων ύψους"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Hades, player information: ... it declares the format and no speaker beyond the bed
@@ -7548,7 +7554,7 @@ msgstr "Κανάλια που στέλνονται"
 #. Hades, player information: a channel that the downmix leaves out ("LFE left out")
 msgctxt "#54948"
 msgid "left out"
-msgstr "παραλείπεται"
+msgstr "εκτός"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Hades, player information: legend of the plan of the speakers: a speaker that gets sound

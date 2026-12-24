@@ -263,6 +263,18 @@ msgctxt "#13483"
 msgid "8 bit"
 msgstr "8 bit"
 
+msgctxt "#13484"
+msgid "Choose playlist ..."
+msgstr "Aukeratu zerrenda ..."
+
+msgctxt "#13485"
+msgid "and Save"
+msgstr "eta gorde"
+
+msgctxt "#13486"
+msgid "and Play"
+msgstr "eta erreproduzitu"
+
 msgctxt "#13518"
 msgid "When the speed change exceeds this threshold, a pitch-correction filter will be applied. This avoids the \"chipmunk voices\" that normally result from speeding up a video"
 msgstr "Abiadura-aldaketak muga hau gainditzen duenean, tonu-zuzenketako iragazki bat aplikatuko da. Honek bideoa azkartzean sortu ohi diren \"urtxintxa-ahotsak\" saihesten ditu"
@@ -3043,6 +3055,34 @@ msgctxt "#40051"
 msgid "This playlist is still in use by another movie version and could not be reassigned."
 msgstr "Erreprodukzio-zerrenda hau beste film-bertsio batek erabiltzen jarraitzen du eta ezin izan da berresleitu."
 
+msgctxt "#40052"
+msgid "Assign a playlist to this extra?"
+msgstr "Extra honi erreprodukzio-zerrenda bat esleitu?"
+
+msgctxt "#40053"
+msgid "Add an extra from this disc?"
+msgstr "Diskoko extra bat gehitu?"
+
+msgctxt "#40054"
+msgid "Choose a playlist from this disc?"
+msgstr "Disko honetako erreprodukzio-zerrenda bat aukeratu?"
+
+msgctxt "#40055"
+msgid "This playlist already belongs to this movie."
+msgstr "Erreprodukzio-zerrenda hau dagoeneko film honena da."
+
+msgctxt "#40056"
+msgid "The selected playlist is already assigned to another extra. Reassign it?"
+msgstr "Hautatutako erreprodukzio-zerrenda dagoeneko beste extra bati esleituta dago. Berriro esleitu?"
+
+msgctxt "#40057"
+msgid "Manage extras"
+msgstr "Kudeatu extrak"
+
+msgctxt "#40058"
+msgid "Add another extra from this disc?"
+msgstr "Disko honetako beste extra bat gehitu?"
+
 msgctxt "#40202"
 msgid "Ignore different video versions on scan"
 msgstr "Ez ikusi egin eskaneatzean bideoaren bertsio desberdinei"
@@ -3226,6 +3266,78 @@ msgstr "40. urteurreneko edizioa"
 msgctxt "#40436"
 msgid "50th Anniversary Edition"
 msgstr "50. urteurreneko edizioa"
+
+msgctxt "#40500"
+msgid "Deleted scenes"
+msgstr "Ezabatutako eszenak"
+
+msgctxt "#40501"
+msgid "Music videos"
+msgstr "Bideoklipak"
+
+msgctxt "#40502"
+msgid "Sing-alongs"
+msgstr "Karaoke-bertsioak"
+
+msgctxt "#40503"
+msgid "Trailers"
+msgstr "Trailerrak"
+
+msgctxt "#40504"
+msgid "Commercials"
+msgstr "Iragarkiak"
+
+msgctxt "#40505"
+msgid "Promos"
+msgstr "Sustapen-bideoak"
+
+msgctxt "#40506"
+msgid "Behind the scenes"
+msgstr "Kamera atzean"
+
+msgctxt "#40507"
+msgid "Cast"
+msgstr "Aktoreak"
+
+msgctxt "#40508"
+msgid "Play all"
+msgstr "Erreproduzitu dena"
+
+msgctxt "#40700"
+msgid "Deleted scene: {0:s}"
+msgstr "Ezabatutako eszena: {0:s}"
+
+msgctxt "#40701"
+msgid "Music video: {0:s}"
+msgstr "Bideoklipa: {0:s}"
+
+msgctxt "#40702"
+msgid "Sing-along: {0:s}"
+msgstr "Karaoke: {0:s}"
+
+msgctxt "#40703"
+msgid "Trailer: {0:s}"
+msgstr "Trailerra: {0:s}"
+
+msgctxt "#40704"
+msgid "Commercial: {0:s}"
+msgstr "Iragarkia: {0:s}"
+
+msgctxt "#40705"
+msgid "Promo: {0:s}"
+msgstr "Sustapen-bideoa: {0:s}"
+
+msgctxt "#40706"
+msgid "Behind the scenes: {0:s}"
+msgstr "Kamera atzean: {0:s}"
+
+msgctxt "#40707"
+msgid "Cast: {0:s}"
+msgstr "Aktorea: {0:s}"
+
+msgctxt "#40708"
+msgid "{0:s} (play all)"
+msgstr "{0:s} (erreproduzitu dena)"
 
 msgctxt "#40801"
 msgid "Confirm file deletion"
@@ -3454,6 +3566,106 @@ msgstr "Biek irudi bera ematen dute bideo honekin."
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Bideoa lehen bezala dago."
+
+msgctxt "#66000"
+msgid "Show on Home"
+msgstr "Erakutsi hasieran"
+
+msgctxt "#66001"
+msgid "Remove from Home"
+msgstr "Kendu hasieratik"
+
+msgctxt "#66002"
+msgid "Use in Hades search"
+msgstr "Erabili Hades bilaketan"
+
+msgctxt "#66003"
+msgid "Stop using in Hades search"
+msgstr "Utzi Hades bilaketan erabiltzeari"
+
+msgctxt "#66004"
+msgid "Use this folder"
+msgstr "Erabili karpeta hau"
+
+msgctxt "#66005"
+msgid "Show a folder of an add-on on Home"
+msgstr "Erakutsi gehigarri baten karpeta hasieran"
+
+msgctxt "#66006"
+msgid "Use an add-on in Hades search"
+msgstr "Erabili gehigarri bat Hades bilaketan"
+
+msgctxt "#66007"
+msgid "Row of titles"
+msgstr "Izenburu-errenkada"
+
+msgctxt "#66008"
+msgid "Shortcut"
+msgstr "Lasterbidea"
+
+msgctxt "#66009"
+msgid "The add-on is taking longer than usual"
+msgstr "Gehigarria ohi baino gehiago ari da luzatzen"
+
+msgctxt "#66010"
+msgid "The add-on did not answer"
+msgstr "Gehigarriak ez du erantzun"
+
+msgctxt "#66011"
+msgid "There is nothing here now"
+msgstr "Orain ez dago ezer hemen"
+
+msgctxt "#66012"
+msgid "Removed"
+msgstr "Kenduta"
+
+msgctxt "#66013"
+msgid "Search in the add-on"
+msgstr "Bilatu gehigarrian"
+
+msgctxt "#66014"
+msgid "See all"
+msgstr "Ikusi guztiak"
+
+msgctxt "#66015"
+msgid "Try again"
+msgstr "Saiatu berriro"
+
+msgctxt "#66016"
+msgid "The first search opens in the add-on. The next ones show their results here."
+msgstr "Lehen bilaketa gehigarrian irekitzen da. Hurrengoek hemen erakusten dituzte emaitzak."
+
+msgctxt "#66017"
+msgid "This folder has no search box. It only opens."
+msgstr "Karpeta honek ez du bilaketa-koadrorik. Ireki besterik ez da egiten."
+
+msgctxt "#66018"
+msgid "This folder asks what to search. Add it to Hades search instead."
+msgstr "Karpeta honek zer bilatu galdetzen du. Gehitu Hades bilaketara."
+
+msgctxt "#66019"
+msgid "Choose the entry that asks what to search"
+msgstr "Aukeratu zer bilatu galdetzen duen sarrera"
+
+msgctxt "#66020"
+msgid "It could not be saved"
+msgstr "Ezin izan da gorde"
+
+msgctxt "#66021"
+msgid "Added to Home"
+msgstr "Hasierara gehituta"
+
+msgctxt "#66022"
+msgid "Added to Hades search"
+msgstr "Hades bilaketara gehituta"
+
+msgctxt "#66050"
+msgid "Play the clip of moving photos"
+msgstr "Erreproduzitu argazki mugikorren klipa"
+
+msgctxt "#66051"
+msgid "Many phones save a clip of a few seconds with a photo (Live Photo, Motion Photo). When you look at your photos one by one, the clip plays once, with its sound. A slideshow shows the photo only. When disabled, the clip never plays, and the video of a Live Photo is listed beside its photo."
+msgstr "Telefono askok segundo gutxiko klip bat gordetzen dute argazki batekin (Live Photo, Motion Photo). Argazkiak banan-banan ikustean, klipa behin erreproduzitzen da, bere soinuarekin. Diapositiba-emanaldiak argazkia baino ez du erakusten. Desgaituta badago, klipa ez da inoiz erreproduzitzen, eta Live Photo baten bideoa argazkiaren ondoan agertzen da zerrendan."
 
 msgctxt "#66100"
 msgid "This device"
@@ -3735,6 +3947,3006 @@ msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Zein sistema? Hades geratuko da {0} s barru"
 
+msgctxt "#66300"
+msgid "Hades in your browser"
+msgstr "Hades zure nabigatzailean"
+
+msgctxt "#66301"
+msgid "Controls this TV from a phone, a tablet or a computer with its browser, without installing anything. Nobody gets in until you let them in here. While it is on, this system answers on port 8420 of your home network; while it is off, nothing does. With the firewall set to Public, no phone can reach it."
+msgstr "Telebista hau telefono, tableta edo ordenagailu batetik kontrolatzen du haren nabigatzailearekin, ezer instalatu gabe. Ez da inor sartzen hemen sartzen utzi arte. Aktibatuta dagoen bitartean, sistema honek zure etxeko sareko 8420 atakan erantzuten du; desaktibatuta dagoen bitartean, ezerk ez. Firewall-a Publikoa ezarrita badago, ezin du telefono batek ere iritsi."
+
+msgctxt "#66302"
+msgid "Let a phone in"
+msgstr "Utzi telefono bat sartzen"
+
+msgctxt "#66303"
+msgid "Shows a code for the phone's camera, and then asks here what that phone may do. You can take the permission away at any time."
+msgstr "Telefonoaren kamerarako kode bat erakusten du, eta ondoren hemen galdetzen du telefono horrek zer egin dezakeen. Baimena edozein unetan ken dezakezu."
+
+msgctxt "#66304"
+msgid "Phones that can control this TV"
+msgstr "Telebista hau kontrola dezaketen telefonoak"
+
+msgctxt "#66305"
+msgid "What each phone may do, its name and when it was last used. One that you remove can do nothing from that moment."
+msgstr "Telefono bakoitzak zer egin dezakeen, haren izena eta noiz erabili zen azkenekoz. Kentzen duzun batek ezin du ezer egin une horretatik aurrera."
+
+msgctxt "#66306"
+msgid "Hades in your browser could not be turned on"
+msgstr "Ezin izan da Hades zure nabigatzailean aktibatu"
+
+msgctxt "#66307"
+msgid "The part of the system that answers phones did not start. Restart the system and try again; the log of Kodi says why."
+msgstr "Telefonoei erantzuten dien sistemaren zatia ez da abiarazi. Berrabiarazi sistema eta saiatu berriro; Kodiren erregistroak esaten du zergatik."
+
+msgctxt "#66308"
+msgid "Point the camera of your phone at the code"
+msgstr "Zuzendu telefonoaren kamera kodera"
+
+msgctxt "#66309"
+msgid "Or write this address in its browser:"
+msgstr "Edo idatzi helbide hau haren nabigatzailean:"
+
+msgctxt "#66310"
+msgid "Time left:"
+msgstr "Geratzen den denbora:"
+
+msgctxt "#66311"
+msgid "This PC has no network. Connect it to the one of your phone first."
+msgstr "PC honek ez du sarerik. Konektatu lehenik zure telefonoaren sare berera."
+
+msgctxt "#66312"
+msgid "Guest"
+msgstr "Gonbidatua"
+
+msgctxt "#66313"
+msgid "Remote control"
+msgstr "Urruneko kontrola"
+
+msgctxt "#66314"
+msgid "Picture and sound"
+msgstr "Irudia eta soinua"
+
+msgctxt "#66315"
+msgid "Administer"
+msgstr "Administratu"
+
+msgctxt "#66316"
+msgid "Only for today. Sees what is playing, pauses it, changes the volume and proposes a film."
+msgstr "Gaur bakarrik. Erreproduzitzen ari dena ikusten du, pausatzen du, bolumena aldatzen du eta film bat proposatzen du."
+
+msgctxt "#66317"
+msgid "Uses the whole TV: moves around it, plays, searches and writes. It does not get into the settings or set up add-ons."
+msgstr "Telebista osoa erabiltzen du: bertan mugitzen da, erreproduzitzen du, bilatzen du eta idazten du. Ez da ezarpenetan sartzen, ez du gehigarririk konfiguratzen."
+
+msgctxt "#66318"
+msgid "The same as the remote control, and it also adjusts the picture and the sound."
+msgstr "Urruneko kontrolaren berdina, eta irudia eta soinua ere doitzen ditu."
+
+msgctxt "#66319"
+msgid "All of it, and also the settings, the add-ons and the files. Only for your own phone."
+msgstr "Dena, eta ezarpenak, gehigarriak eta fitxategiak ere bai. Zure telefonorako bakarrik."
+
+msgctxt "#66320"
+msgid "{0:s} wants to control this TV"
+msgstr "{0:s} gailuak telebista hau kontrolatu nahi du"
+
+msgctxt "#66321"
+msgid "A phone"
+msgstr "Telefono bat"
+
+msgctxt "#66322"
+msgid "The phone has to show this same number. If it does not, say no."
+msgstr "Telefonoak zenbaki bera erakutsi behar du. Ez badu erakusten, esan ezetz."
+
+msgctxt "#66323"
+msgid "No, do not let it in"
+msgstr "Ez, ez utzi sartzen"
+
+msgctxt "#66324"
+msgid "{0:s} can now control this TV"
+msgstr "{0:s} gailuak orain telebista hau kontrola dezake"
+
+msgctxt "#66325"
+msgid "To change what it may do, or to take it away: Settings > Services > Control > Phones that can control this TV"
+msgstr "Zer egin dezakeen aldatzeko edo kentzeko: Ezarpenak > Zerbitzuak > Kontrola > Telebista hau kontrola dezaketen telefonoak"
+
+msgctxt "#66326"
+msgid "No phone got in: the time ran out, or the phone went away"
+msgstr "Ez da telefonorik sartu: denbora amaitu da, edo telefonoa joan egin da"
+
+msgctxt "#66327"
+msgid "Another code"
+msgstr "Beste kode bat"
+
+msgctxt "#66328"
+msgid "This phone wrote the address instead of reading the code: compare the number well."
+msgstr "Telefono honek helbidea idatzi du kodea irakurri beharrean: konparatu ondo zenbakia."
+
+msgctxt "#66329"
+msgid "No phone can control this TV yet"
+msgstr "Oraindik ezin du telefono batek ere telebista kontrolatu"
+
+msgctxt "#66330"
+msgid "What it may do"
+msgstr "Zer egin dezakeen"
+
+msgctxt "#66332"
+msgid "Remove this phone"
+msgstr "Kendu telefono hau"
+
+msgctxt "#66333"
+msgid "Remove all of them"
+msgstr "Kendu guztiak"
+
+msgctxt "#66334"
+msgid "last used {0:s}"
+msgstr "azken erabilera: {0:s}"
+
+msgctxt "#66336"
+msgid "until {0:s}"
+msgstr "{0:s} arte"
+
+msgctxt "#66337"
+msgid "It can do nothing until you let it in again"
+msgstr "Ezin du ezer egin berriro sartzen utzi arte"
+
+msgctxt "#66338"
+msgid "None of them will be able to control this TV until you let them in again."
+msgstr "Haietako batek ere ezin izango du telebista hau kontrolatu berriro sartzen utzi arte."
+
+msgctxt "#66339"
+msgid "Nothing changes, and that phone cannot do anything."
+msgstr "Ez da ezer aldatzen, eta telefono horrek ezin du ezer egin."
+
+msgctxt "#66340"
+msgid "This phone may not install or set up add-ons"
+msgstr "Telefono honek ezin du gehigarririk instalatu edo konfiguratu"
+
+msgctxt "#66341"
+msgid "That permission can only be given on the TV, with its remote control"
+msgstr "Baimen hori telebistan bakarrik eman daiteke, haren urruneko kontrolarekin"
+
+msgctxt "#66342"
+msgid "Does the picture look right?"
+msgstr "Irudia ondo ikusten da?"
+
+msgctxt "#66343"
+msgid "If nobody says so in 15 seconds, it goes back to how it was."
+msgstr "Inork hala esaten ez badu 15 segundotan, lehen zegoen bezala geratzen da berriro."
+
+msgctxt "#66344"
+msgid "It looks right"
+msgstr "Ondo ikusten da"
+
+msgctxt "#66345"
+msgid "Go back"
+msgstr "Itzuli"
+
+msgctxt "#66346"
+msgid "The PC goes to sleep in a minute. To keep watching, press any key of the remote control."
+msgstr "PCa minutu barru lo-moduan jarriko da. Ikusten jarraitzeko, sakatu urruneko kontrolaren edozein tekla."
+
+msgctxt "#66347"
+msgid "It stays on"
+msgstr "Piztuta geratzen da"
+
+msgctxt "#66348"
+msgid "Continue watching"
+msgstr "Jarraitu ikusten"
+
+msgctxt "#66349"
+msgid "{0:s} proposes"
+msgstr "{0:s} gailuaren proposamena"
+
+msgctxt "#66350"
+msgid "Being tried from Hades in your browser"
+msgstr "Hades zure nabigatzailean bidez probatzen ari da"
+
+msgctxt "#66351"
+msgid "{1:s} asks that {0:s} may administer this TV: the settings, the add-ons and the files too. Do you allow it?"
+msgstr "{1:s} gailuak eskatzen du {0:s} gailuak telebista hau administratu ahal izatea: ezarpenak, gehigarriak eta fitxategiak ere bai. Onartzen duzu?"
+
+msgctxt "#66352"
+msgid "{0:s} asks to install LibreELEC Hades {1:s}. It is downloaded, and then the PC restarts. Install it now?"
+msgstr "{0:s} gailuak LibreELEC Hades {1:s} instalatzeko eskatzen du. Deskargatu egiten da, eta gero PCa berrabiarazten da. Orain instalatu?"
+
+msgctxt "#66353"
+msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
+msgstr "{0:s} gailuak etxeko automatizaziorako gako bat eskatzen du, {1:s}. Gako hori duenak telefono horretan aukeratutako gauza gutxi horiek egin ditzake, eta besterik ez. Onartzen duzu?"
+
+msgctxt "#66354"
+msgid "{0:s} is on"
+msgstr "{0:s} aktibatuta dago"
+
+msgctxt "#66355"
+msgid "A key for home automation"
+msgstr "Etxeko automatizaziorako gako bat"
+
+msgctxt "#66356"
+msgid "Remove {0:s}? What uses it will not be able to do anything on this TV."
+msgstr "{0:s} kendu? Hura erabiltzen duenak ezin izango du ezer egin telebista honetan."
+
+msgctxt "#66357"
+msgid "They can do nothing until you let them in again"
+msgstr "Ezin dute ezer egin berriro sartzen utzi arte"
+
+msgctxt "#66358"
+msgid "Picture mode"
+msgstr "Irudi-modua"
+
+msgctxt "#66359"
+msgid "Light output"
+msgstr "Argi-irteera"
+
+msgctxt "#66360"
+msgid "Laser power, by number"
+msgstr "Laser-potentzia, zenbakiz"
+
+msgctxt "#66361"
+msgid "Dynamic light control"
+msgstr "Argiaren kontrol dinamikoa"
+
+msgctxt "#66362"
+msgid "Automatic aperture"
+msgstr "Diafragma automatikoa"
+
+msgctxt "#66363"
+msgid "Deep Black"
+msgstr "Deep Black"
+
+msgctxt "#66364"
+msgid "Clear Black"
+msgstr "Clear Black"
+
+msgctxt "#66365"
+msgid "Gamma"
+msgstr "Gamma"
+
+msgctxt "#66366"
+msgid "Gamma correction"
+msgstr "Gamma-zuzenketa"
+
+msgctxt "#66367"
+msgid "Colour temperature"
+msgstr "Kolore-tenperatura"
+
+msgctxt "#66368"
+msgid "Colour profile"
+msgstr "Kolore-profila"
+
+msgctxt "#66369"
+msgid "HDR level"
+msgstr "HDR maila"
+
+msgctxt "#66370"
+msgid "HDR processing"
+msgstr "HDR prozesamendua"
+
+msgctxt "#66371"
+msgid "Type of content"
+msgstr "Eduki mota"
+
+msgctxt "#66372"
+msgid "Auto Tone Mapping"
+msgstr "Auto Tone Mapping"
+
+msgctxt "#66373"
+msgid "Theater Optimizer"
+msgstr "Theater Optimizer"
+
+msgctxt "#66374"
+msgid "Theater Optimizer, level"
+msgstr "Theater Optimizer, maila"
+
+msgctxt "#66375"
+msgid "e-shift (more pixels)"
+msgstr "e-shift (pixel gehiago)"
+
+msgctxt "#66376"
+msgid "Graphic Mode"
+msgstr "Graphic Mode"
+
+msgctxt "#66377"
+msgid "Clear Motion Drive"
+msgstr "Clear Motion Drive"
+
+msgctxt "#66378"
+msgid "Low latency"
+msgstr "Latentzia txikia"
+
+msgctxt "#66379"
+msgid "Input level"
+msgstr "Sarrera-maila"
+
+msgctxt "#66380"
+msgid "Mask the edges"
+msgstr "Maskaratu ertzak"
+
+msgctxt "#66381"
+msgid "Anamorphic mode"
+msgstr "Modu anamorfikoa"
+
+msgctxt "#66382"
+msgid "Lens lock"
+msgstr "Lentearen blokeoa"
+
+msgctxt "#66383"
+msgid "Lens test pattern"
+msgstr "Lentearen proba-eredua"
+
+msgctxt "#66384"
+msgid "Hours of its light"
+msgstr "Argiaren orduak"
+
+msgctxt "#66385"
+msgid "Position of the aperture"
+msgstr "Diafragmaren posizioa"
+
+msgctxt "#66386"
+msgid "On"
+msgstr "Aktibatuta"
+
+msgctxt "#66387"
+msgid "Low"
+msgstr "Baxua"
+
+msgctxt "#66388"
+msgid "Medium"
+msgstr "Ertaina"
+
+msgctxt "#66389"
+msgid "High"
+msgstr "Altua"
+
+msgctxt "#66390"
+msgid "Normal"
+msgstr "Normala"
+
+msgctxt "#66391"
+msgid "Automatic"
+msgstr "Automatikoa"
+
+msgctxt "#66392"
+msgid "Balanced"
+msgstr "Orekatua"
+
+msgctxt "#66393"
+msgid "Standard"
+msgstr "Estandarra"
+
+msgctxt "#66394"
+msgid "Fixed"
+msgstr "Finkoa"
+
+msgctxt "#66395"
+msgid "Frame by frame"
+msgstr "Fotogramaz fotograma"
+
+msgctxt "#66396"
+msgid "Scene by scene"
+msgstr "Eszenaz eszena"
+
+msgctxt "#66397"
+msgid "Menus"
+msgstr "Menuak"
+
+msgctxt "#66398"
+msgid "This projector does not have that."
+msgstr "Proiektagailu honek ez du hori."
+
+msgctxt "#66399"
+msgid "The lens is locked here. Unlock it first."
+msgstr "Lentea blokeatuta dago hemen. Desblokeatu lehenik."
+
+msgctxt "#66400"
+msgid "The projector is off."
+msgstr "Proiektagailua itzalita dago."
+
+msgctxt "#66401"
+msgid "The projector is warming up or cooling down. It takes this once it is done."
+msgstr "Proiektagailua berotzen edo hozten ari da. Amaitutakoan onartuko du hau."
+
+msgctxt "#66402"
+msgid "The projector is still busy with what you asked before."
+msgstr "Proiektagailua oraindik lanpetuta dago lehen eskatu zenionarekin."
+
+msgctxt "#66403"
+msgid "The projector did not take it. It may not be available with this picture mode, or somebody has its menu open."
+msgstr "Proiektagailuak ez du onartu. Baliteke irudi-modu honekin eskuragarri ez egotea, edo norbaitek haren menua irekita izatea."
+
+msgctxt "#66404"
+msgid "The projector did not answer."
+msgstr "Proiektagailuak ez du erantzun."
+
+msgctxt "#66405"
+msgid "Projector controls"
+msgstr "Proiektagailuaren kontrolak"
+
+msgctxt "#66406"
+msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of these settings go with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
+msgstr "Haren argia, diafragma, gamma, kolorea, lenteen memoriak, argiaren orduak eta jasotzen duela dioen seinalea, eta ezarpen horietatik zein doazen film mota bakoitzarekin. Zure proiektagailuak erantzuten diona bakarrik erakusten da. Hauek proiektagailua bera aldatzen dute, ez Hades-en irudia."
+
+msgctxt "#66407"
+msgid "By kind of film"
+msgstr "Film motaren arabera"
+
+msgctxt "#66408"
+msgid "Leave it as it is"
+msgstr "Utzi dagoen bezala"
+
+msgctxt "#66409"
+msgid "Lens memories"
+msgstr "Lenteen memoriak"
+
+msgctxt "#66410"
+msgid "Turn on the projector"
+msgstr "Piztu proiektagailua"
+
+msgctxt "#66411"
+msgid "Turn off the projector"
+msgstr "Itzali proiektagailua"
+
+msgctxt "#66412"
+msgid "Turn it off now? It cools down for a while, and can be turned on again once it has."
+msgstr "Orain itzali? Denbora batez hozten da, eta behin hoztuta berriro piztu daiteke."
+
+msgctxt "#66413"
+msgid "Asking the projector..."
+msgstr "Proiektagailuari galdetzen..."
+
+msgctxt "#66414"
+msgid "Signal it receives"
+msgstr "Jasotzen duen seinalea"
+
+msgctxt "#66415"
+msgid "Turn off the projector too? Hades did not turn it on. It stays on if you say nothing."
+msgstr "Proiektagailua ere itzali? Ez du Hades-ek piztu. Ezer esaten ez baduzu, piztuta geratzen da."
+
+msgctxt "#66416"
+msgid "{0} h"
+msgstr "{0} h"
+
+msgctxt "#66417"
+msgid "Its light has {0} hours."
+msgstr "Haren argiak {0} ordu ditu."
+
+msgctxt "#66418"
+msgid "Its light has {0} hours, close to the {1} that you entered."
+msgstr "Haren argiak {0} ordu ditu, sartu zenituen {1} ordutik gertu."
+
+msgctxt "#66419"
+msgid "Its light has {0} hours: it has reached the {1} that you entered."
+msgstr "Haren argiak {0} ordu ditu: sartu zenituen {1} ordutara iritsi da."
+
+msgctxt "#66420"
+msgid "Turn it on with the PC"
+msgstr "Piztu PCarekin batera"
+
+msgctxt "#66421"
+msgid "Turns on the projector when Hades starts, or wakes from sleep. One that is on already is left as it is. The projector must answer to the network in standby: many have a setting for it."
+msgstr "Proiektagailua pizten du Hades abiaraztean edo lo-modutik esnatzean. Dagoeneko piztuta dagoena dagoen bezala uzten du. Proiektagailuak sareari erantzun behar dio standby-an: askok ezarpen bat dute horretarako."
+
+msgctxt "#66422"
+msgid "Turn it off with the PC"
+msgstr "Itzali PCarekin batera"
+
+msgctxt "#66423"
+msgid "Turns off the projector when you turn off the PC from Hades, or put it to sleep; not when you restart it. If it was not Hades that turned the projector on, it asks at the TV first, and without an answer the projector stays on. The PC waits some seconds for it, and turns off anyway."
+msgstr "Proiektagailua itzaltzen du PCa Hades-etik itzaltzen edo lo-moduan jartzen duzunean; ez berrabiarazten duzunean. Proiektagailua Hades-ek piztu ez bazuen, lehenik telebistan galdetzen du, eta erantzunik gabe proiektagailua piztuta geratzen da. PCak segundo batzuk itxaroten dio, eta berdin itzaltzen da."
+
+msgctxt "#66424"
+msgid "Notices of the hours of its light"
+msgstr "Argiaren orduen jakinarazpenak"
+
+msgctxt "#66425"
+msgid "Asks the projector for the hours of its lamp or laser now and then, while no video plays, and says so every 500 hours, and near the limit below if you write one."
+msgstr "Noizean behin proiektagailuari lanpararen edo laserraren orduak galdetzen dizkio, bideorik erreproduzitzen ez den bitartean, eta 500 ordutik behin esaten du, baita beheko mugara hurbiltzean ere, bat idazten baduzu."
+
+msgctxt "#66426"
+msgid "Limit of hours"
+msgstr "Ordu-muga"
+
+msgctxt "#66427"
+msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: enter them here. It tells you 100 hours before, and again when it gets there."
+msgstr "Zenbat ordurekin jakinarazi nahi duzun lanpara berri bat jartzeko garaia dela, zure proiektagailuaren eskuliburuak dioen bezala. Hades-ek ez daki: sartu hemen. 100 ordu lehenago esaten dizu, eta berriro hara iristean."
+
+msgctxt "#66428"
+msgid "{0} projector: {1}"
+msgstr "{0} proiektagailua: {1}"
+
+msgctxt "#66429"
+msgid "It does not say"
+msgstr "Ez du esaten"
+
+msgctxt "#66430"
+msgid "{0} (not with this picture mode)"
+msgstr "{0} (ez irudi-modu honekin)"
+
+msgctxt "#66431"
+msgid "Light"
+msgstr "Argia"
+
+msgctxt "#66432"
+msgid "Picture"
+msgstr "Irudia"
+
+msgctxt "#66433"
+msgid "Lens"
+msgstr "Lentea"
+
+msgctxt "#66434"
+msgid "On and off"
+msgstr "Piztea eta itzaltzea"
+
+msgctxt "#66435"
+msgid "Change it with the shape of the film"
+msgstr "Aldatu filmaren formarekin"
+
+msgctxt "#66436"
+msgid "Hades sets the lens memory that you chose for each shape in Settings > System > Projector."
+msgstr "Hades-ek forma bakoitzerako aukeratu duzun lenteen memoria ezartzen du, Ezarpenak > Sistema > Proiektagailua atalean."
+
+msgctxt "#66437"
+msgid "Move it by hand"
+msgstr "Mugitu eskuz"
+
+msgctxt "#66438"
+msgid "Locked until you turn this on, so that nobody moves the lens by accident. It locks itself again two minutes after the last step."
+msgstr "Hau aktibatu arte blokeatuta, inork istripuz lentea mugi ez dezan. Azken urratsetik bi minutura berriro blokeatzen da."
+
+msgctxt "#66439"
+msgid "A film is playing, and the picture will move on the screen. Your lens memories stay as they are until you save them in the projector. Unlock the lens?"
+msgstr "Film bat erreproduzitzen ari da, eta irudia pantailan mugituko da. Zure lenteen memoriak dauden bezala geratzen dira proiektagailuan gordetzen dituzun arte. Lentea desblokeatu?"
+
+msgctxt "#66440"
+msgid "Focus"
+msgstr "Fokua"
+
+msgctxt "#66441"
+msgid "Nearer or farther"
+msgstr "Hurbilago edo urrunago"
+
+msgctxt "#66442"
+msgid "Size of the picture"
+msgstr "Irudiaren tamaina"
+
+msgctxt "#66443"
+msgid "Smaller or larger"
+msgstr "Txikiago edo handiago"
+
+msgctxt "#66444"
+msgid "Vertical position"
+msgstr "Posizio bertikala"
+
+msgctxt "#66445"
+msgid "Down or up"
+msgstr "Behera edo gora"
+
+msgctxt "#66446"
+msgid "Horizontal position"
+msgstr "Posizio horizontala"
+
+msgctxt "#66447"
+msgid "Left or right"
+msgstr "Ezkerrera edo eskuinera"
+
+msgctxt "#66448"
+msgid "Left and right move the lens one step at once. Hold the button and it goes on."
+msgstr "Ezkerrak eta eskuinak urrats bat mugitzen dute lentea aldi bakoitzean. Eutsi botoiari sakatuta, eta jarraituko du."
+
+msgctxt "#66449"
+msgid "Hades sets it by itself when a film of this kind begins. What says «Leave it as it is» stays as the projector has it."
+msgstr "Hades-ek bere kabuz ezartzen du mota honetako film bat hasten denean. «Utzi dagoen bezala» dioena proiektagailuak duen bezala geratzen da."
+
+msgctxt "#66480"
+msgid "Configure how interface sounds are handled, such as menu navigation and important notifications. The sounds that a Blu-ray disc has for its own menu are played with the disc, unless this is \"Never\" or the audio of the disc goes out in passthrough, which nothing can be mixed into."
+msgstr "Konfiguratu interfazeko soinuak nola kudeatzen diren, adibidez menuen nabigazioa eta jakinarazpen garrantzitsuak. Blu-ray disko batek bere menurako dituen soinuak diskoarekin erreproduzitzen dira, hau ‘Inoiz ez’ denean edo diskoaren audioa passthrough bidez ateratzen denean izan ezik, hartan ezin baita ezer nahastu."
+
+msgctxt "#66481"
+msgid "Show on {0}"
+msgstr "Erakutsi hemen: {0}"
+
+msgctxt "#66482"
+msgid "Switch display"
+msgstr "Aldatu pantaila"
+
+msgctxt "#66483"
+msgid "The picture is on {0} now. Do you see it well? Without an answer it goes back to {1} in {2} seconds."
+msgstr "Irudia {0} pantailan dago orain. Ondo ikusten duzu? Erantzunik gabe {1} pantailara itzuliko da {2} segundo barru."
+
+msgctxt "#66484"
+msgid "No other display is connected to the graphics card in use."
+msgstr "Ez dago beste pantailarik konektatuta erabiltzen ari den txartel grafikora."
+
+msgctxt "#66485"
+msgid "{0} did not take the picture. It stays on {1}."
+msgstr "{0} pantailak ez du irudia onartu. {1} pantailan geratzen da."
+
+msgctxt "#66486"
+msgid "Nobody answered on {0}, so the picture is back on {1}."
+msgstr "Inork ez du erantzun {0} pantailan, beraz irudia {1} pantailara itzuli da."
+
+msgctxt "#66487"
+msgid "What is on the screen now stays on this display. A film can switch while it plays, once it has left the menu of its disc."
+msgstr "Orain pantailan dagoena pantaila honetan geratzen da. Film bat erreproduzitzen ari dela alda daiteke, diskoaren menutik irtendakoan."
+
+msgctxt "#66488"
+msgid "A video in 3D stays on its display. Turn 3D off first, then switch."
+msgstr "3D-ko bideo bat bere pantailan geratzen da. Desaktibatu 3D lehenik, gero aldatu."
+
+msgctxt "#66520"
+msgid "Smooth the bands of 8-bit SDR videos"
+msgstr "Leundu 8 biteko SDR bideoen bandak"
+
+msgctxt "#66521"
+msgid "Skies, fog and dark walls of SDR videos often show steps of colour: 8 bits have few values, and compression loses some more. Automatic: Hades finds the flat areas with steps and fills in the values between them, never more than half a step away from what the video carries, so detail and grain stay as they are. It works where the screen receives 10 bits, or 8 bits with dither, and it stops by itself if the graphics cannot keep up. HDR videos and native Dolby Vision are never touched."
+msgstr "SDR bideoetako zeruek, lainoek eta horma ilunek kolore-mailak erakutsi ohi dituzte: 8 bitek balio gutxi dituzte, eta konpresioak gehiago galtzen ditu. Automatikoa: Hades-ek mailak dituzten eremu lauak aurkitzen ditu eta tarteko balioak betetzen ditu, bideoak daramanetik maila erdi bat baino gehiago urrundu gabe, xehetasuna eta alea bere horretan gera daitezen. Pantailak 10 bit jasotzen dituenean, edo 8 bit dither-arekin, funtzionatzen du, eta bere kabuz gelditzen da grafikoak eusten ez badio. HDR bideoak eta Dolby Vision natiboa ez dira inoiz ukitzen."
+
+msgctxt "#66522"
+msgid "Cleaner colour edges"
+msgstr "Kolore-ertz garbiagoak"
+
+msgctxt "#66523"
+msgid "Most videos store their colour at half the size of the picture, and enlarging it can leave a faint line of another colour along the edge of saturated objects and text. On: that line is taken out, and nothing else changes; fabrics, textures and thin coloured lines stay as sharp. Dolby Vision is not touched: its specification says how its colour is enlarged. Turn it off only to compare."
+msgstr "Bideo gehienek kolorea irudiaren tamaina erdian gordetzen dute, eta handitzeak beste kolore bateko marra fin bat utz dezake objektu eta testu saturatuen ertzean. Aktibatuta: marra hori kentzen da, eta beste ezer ez da aldatzen; oihalak, testurak eta koloretako marra finak zorrotz jarraitzen dute. Dolby Vision ez da ukitzen: haren zehaztapenak dio nola handitzen den kolorea. Konparatzeko bakarrik desaktibatu."
+
+msgctxt "#66524"
+msgid "Sharpness"
+msgstr "Zorroztasuna"
+
+msgctxt "#66525"
+msgid "Strengthens the fine detail once the picture has the size of the screen. 0 is the picture as the video has it; with a video of the same size as the screen, any other value moves away from the original. It puts no halos around edges, and it does nothing in native Dolby Vision. It stops by itself if the graphics cannot keep up."
+msgstr "Xehetasun finak indartzen ditu irudiak pantailaren tamaina duenean. 0 bideoak duen bezalako irudia da; pantailaren tamaina bereko bideo batekin, beste edozein balio jatorrizkotik urruntzen da. Ez du haloik jartzen ertzen inguruan, eta ez du ezer egiten Dolby Vision natiboan. Bere kabuz gelditzen da grafikoak eusten ez badio."
+
+msgctxt "#66526"
+msgid "With a picture stretched to fill the screen, the middle keeps a more natural shape and the sides stretch more. Not for native Dolby Vision, nor for videos whose tones Hades maps to the display."
+msgstr "Pantaila betetzeko luzatutako irudiarekin, erdiak forma naturalagoa gordetzen du eta alboak gehiago luzatzen dira. Ez da Dolby Vision natiboarentzat, ez Hades-ek pantailara tonuak egokitzen dizkien bideoentzat."
+
+msgctxt "#66527"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#66528"
+msgid "Bands"
+msgstr "Bandak"
+
+msgctxt "#66529"
+msgid "Colour edges"
+msgstr "Kolore-ertzak"
+
+msgctxt "#66530"
+msgid "Stretch"
+msgstr "Luzatzea"
+
+msgctxt "#66531"
+msgid "Smoothed"
+msgstr "Leunduta"
+
+msgctxt "#66532"
+msgid "As they are: 8 bits, no dither"
+msgstr "Dauden bezala: 8 bit, ditherrik gabe"
+
+msgctxt "#66533"
+msgid "Off: slow graphics"
+msgstr "Desaktibatuta: grafiko motelak"
+
+msgctxt "#66534"
+msgid "Not on this GPU"
+msgstr "Ez GPU honetan"
+
+msgctxt "#66535"
+msgid "As they are: interlaced"
+msgstr "Dauden bezala: lerroartekatua"
+
+msgctxt "#66536"
+msgid "Cleaned"
+msgstr "Garbituta"
+
+msgctxt "#66537"
+msgid "More at the sides"
+msgstr "Gehiago alboetan"
+
+msgctxt "#66538"
+msgid "Not in native Dolby Vision"
+msgstr "Ez Dolby Vision natiboan"
+
+msgctxt "#66539"
+msgid "Steps of colour in skies and dark walls. An 8-bit video has too few values for them; Hades fills in the ones between, never more than half a step away from the video."
+msgstr "Kolore-mailak zeruetan eta horma ilunetan. 8 biteko bideo batek balio gutxiegi ditu haientzat; Hades-ek tartekoak betetzen ditu, bideotik maila erdi bat baino gehiago urrundu gabe."
+
+msgctxt "#66540"
+msgid "Most videos carry their colour at half the size. Enlarging it can leave a faint line along strong edges; here it is taken out, and the detail stays."
+msgstr "Bideo gehienek kolorea tamaina erdian daramate. Handitzeak marra fin bat utz dezake ertz indartsuetan; hemen kendu egiten da, eta xehetasuna geratzen da."
+
+msgctxt "#66541"
+msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
+msgstr "Zenbat indartzen den xehetasun fina irudia handitu ondoren. 0 bideoak duen bezalako irudia da."
+
+msgctxt "#66560"
+msgid "Room correction"
+msgstr "Gelaren zuzenketa"
+
+msgctxt "#66561"
+msgid "Makes up for what your room does to the sound, with a file made with a microphone."
+msgstr "Gelak soinuari egiten diona konpentsatzen du, mikrofono batekin egindako fitxategi batekin."
+
+msgctxt "#66562"
+msgid "Load a correction from a file"
+msgstr "Kargatu zuzenketa bat fitxategi batetik"
+
+msgctxt "#66563"
+msgid "A WAV file from REW, or a text file for Convolver"
+msgstr "REW-ren WAV fitxategi bat, edo Convolver-entzako testu-fitxategi bat"
+
+msgctxt "#66564"
+msgid "Turn on room correction"
+msgstr "Aktibatu gelaren zuzenketa"
+
+msgctxt "#66565"
+msgid "Turn off room correction"
+msgstr "Desaktibatu gelaren zuzenketa"
+
+msgctxt "#66566"
+msgid "View the current correction"
+msgstr "Ikusi uneko zuzenketa"
+
+msgctxt "#66567"
+msgid "Remove the correction"
+msgstr "Kendu zuzenketa"
+
+msgctxt "#66568"
+msgid "What do I need to make one?"
+msgstr "Zer behar dut bat egiteko?"
+
+msgctxt "#66569"
+msgid "A measurement microphone and REW, a free program for your computer. REW measures your room, makes the filters and exports them as a WAV file. Copy it to a USB drive and load it here. To go back, turn the correction off or remove it, and the sound is as before."
+msgstr "Neurketa-mikrofono bat eta REW, zure ordenagailurako doako programa bat. REW-k zure gela neurtzen du, iragazkiak egiten ditu eta WAV fitxategi gisa esportatzen ditu. Kopiatu USB unitate batera eta kargatu hemen. Atzera egiteko, desaktibatu edo kendu zuzenketa, eta soinua lehen bezalakoa da."
+
+msgctxt "#66570"
+msgid "Use this correction"
+msgstr "Erabili zuzenketa hau"
+
+msgctxt "#66571"
+msgid "Everything plays {0} dB lower, so that nothing gets louder than before."
+msgstr "Dena {0} dB ahulago erreproduzitzen da, ezer ez dadin lehen baino ozenago entzun."
+
+msgctxt "#66572"
+msgid "Filter of {0} points at {1} kHz"
+msgstr "{0} puntuko iragazkia {1} kHz-tan"
+
+msgctxt "#66573"
+msgid "Plays as it is"
+msgstr "Dagoen bezala doa"
+
+msgctxt "#66574"
+msgid "Adds {0} ms of delay"
+msgstr "{0} ms-ko atzerapena gehitzen du"
+
+msgctxt "#66575"
+msgid "Made for {0}"
+msgstr "{0} maiztasunerako egina"
+
+msgctxt "#66576"
+msgid "This file cannot be read. Choose one on a local drive, up to 64 MB."
+msgstr "Fitxategi hau ezin da irakurri. Aukeratu unitate lokal bateko bat, gehienez 64 MB-koa."
+
+msgctxt "#66577"
+msgid "The filters are longer than {0} seconds. Export shorter ones."
+msgstr "Iragazkiak {0} segundo baino luzeagoak dira. Esportatu laburragoak."
+
+msgctxt "#66578"
+msgid "This kind of WAV file cannot be used. Export it from REW as 32-bit float."
+msgstr "WAV fitxategi mota hau ezin da erabili. Esportatu REW-tik 32 biteko float gisa."
+
+msgctxt "#66579"
+msgid "The file is incomplete or damaged. Export it again."
+msgstr "Fitxategia osatu gabe edo hondatuta dago. Esportatu berriro."
+
+msgctxt "#66580"
+msgid "This file is silent: there is no filter in it."
+msgstr "Fitxategi hau isila da: ez dago iragazkirik bertan."
+
+msgctxt "#66581"
+msgid "It is not clear which speaker each channel is for. Use a WAV file with 1, 2, 6 or 8 channels."
+msgstr "Ez dago argi kanal bakoitza zein bozgorailutarako den. Erabili 1, 2, 6 edo 8 kanaleko WAV fitxategi bat."
+
+msgctxt "#66582"
+msgid "Check line {0} of the file."
+msgstr "Egiaztatu fitxategiaren {0}. lerroa."
+
+msgctxt "#66583"
+msgid "The file {0}, named on line {1}, is missing or cannot be used. Keep it in the same folder."
+msgstr "{0} fitxategia, {1}. lerroan aipatua, falta da edo ezin da erabili. Gorde karpeta berean."
+
+msgctxt "#66584"
+msgid "This file has no filter for the speakers of this output."
+msgstr "Fitxategi honek ez du iragazkirik irteera honetako bozgorailuetarako."
+
+msgctxt "#66585"
+msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
+msgstr "{0} kHz-tan PC honek eman dezakeena baino gehiago behar du, beraz soinua hura gabe erreproduzitzen da. Saiatu iragazki laburrago batekin."
+
+msgctxt "#66586"
+msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
+msgstr "Orain desaktibatuta dago, PC honek ezin izan baitio eutsi. Saiatu iragazki laburrago batekin."
+
+msgctxt "#66587"
+msgid "The sound stays in step with the picture"
+msgstr "Soinua irudiarekin sinkronizatuta geratzen da"
+
+msgctxt "#66588"
+msgid "Other sample rates are converted from these"
+msgstr "Beste laginketa-maiztasunak hauetatik bihurtzen dira"
+
+msgctxt "#66589"
+msgid "With the sound of: {0}"
+msgstr "Honen soinuarekin: {0}"
+
+msgctxt "#66590"
+msgid "Dolby Vision at 1080p"
+msgstr "Dolby Vision 1080p-n"
+
+msgctxt "#66591"
+msgid "For a display or a connection that has Dolby Vision but no 4K mode at the rate of the video: the video goes out as Dolby Vision at 1920x1080. Where there is a 4K mode, it is used, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Dolby Vision duen baina bideoaren maiztasunean 4K modurik ez duen pantaila edo konexio baterako: bideoa Dolby Vision gisa ateratzen da 1920x1080-n. 4K modu bat dagoenean, hori erabiltzen da, beti bezala. Hau aktibatzean, proba-eredu bat erreproduzitzen da segundo batzuez eta ondo ikusten duzun galdetzen dizute. Pantaila ilun geratzen bada, ez egin ezer: dena berez itzultzen da eta hau desaktibatuta geratzen da. Zure baiezkoa pantaila honetarako bakarrik gordetzen da. Oraindik ez da benetako pantaila batean probatu."
+
+msgctxt "#66592"
+msgid "A Dolby Vision test pattern will play at 1080p for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Dolby Vision proba-eredu bat erreproduzituko da 1080p-n segundo batzuez.[CR][CR]Koloreak ondo ikusten badituzu, aukeratu Bai galdetzen dizutenean. Pantaila ilun geratzen bada edo koloreak gaizki badaude, ez egin ezer: dena berez itzultzen da."
+
+msgctxt "#66593"
+msgid "Setting up Dolby Vision at 1080p. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Dolby Vision 1080p-n prestatzen. Pantaila une batez ilun gera daiteke: irudia berez itzultzen da."
+
+msgctxt "#66594"
+msgid "Do you see the test pattern, with its colours right?[CR]Yes keeps Dolby Vision at 1080p on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Proba-eredua ikusten duzu, koloreak ondo dituela?[CR]Baiezkoak Dolby Vision 1080p-n aktibatuta uzten du pantaila honetarako. Erantzunik gabe, dena 15 segundo barru itzultzen da."
+
+msgctxt "#66595"
+msgid "Dolby Vision at 1080p is on for this display"
+msgstr "Dolby Vision 1080p-n aktibatuta dago pantaila honetarako"
+
+msgctxt "#66596"
+msgid "It stays off, and everything is as before"
+msgstr "Desaktibatuta geratzen da, eta dena lehen bezala dago"
+
+msgctxt "#66597"
+msgid "This TV input is not offering standard Dolby Vision now, which is the kind that goes out at 1080p. On many TVs it comes back when the input leaves its game mode. Then turn this on again."
+msgstr "Telebista-sarrera honek ez du orain Dolby Vision estandarra eskaintzen, hori baita 1080p-n ateratzen den mota. Telebista askotan itzuli egiten da sarrera joko-modutik irteten denean. Orduan aktibatu hau berriro."
+
+msgctxt "#66598"
+msgid "There is no 1080p mode to use now. If the whitelist (Settings > System > Display) has modes chosen, add the 1080p ones to it and turn this on again."
+msgstr "Ez dago orain erabiltzeko 1080p modurik. Zerrenda zuriak (Ezarpenak > Sistema > Pantaila) moduak aukeratuta baditu, gehitu 1080p-koak eta aktibatu hau berriro."
+
+msgctxt "#66599"
+msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Dolby Vision 1080p-n ez da atera oraingoan (erreproduzitzaile-informazioak dio: {0}). Dena lehen bezala dago, eta erregistroak gehiago esaten du."
+
+msgctxt "#66600"
+msgid "HDR10+ over DisplayPort"
+msgstr "HDR10+ DisplayPort bidez"
+
+msgctxt "#66601"
+msgid "For a TV that takes HDR10+ and is connected through an adapter, a USB-C hub or the HDMI port of a mini PC: HDR10+ videos go out with their metadata for each scene. Without this they go out as HDR10, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "HDR10+ onartzen duen eta egokigailu, USB-C hub edo mini PC baten HDMI ataka bidez konektatutako telebista baterako: HDR10+ bideoak eszena bakoitzeko metadatuekin ateratzen dira. Hau gabe HDR10 gisa ateratzen dira, beti bezala. Hau aktibatzean, proba-eredu bat erreproduzitzen da segundo batzuez eta ondo ikusten duzun galdetzen dizute. Pantaila ilun geratzen bada, ez egin ezer: dena berez itzultzen da eta hau desaktibatuta geratzen da. Zure baiezkoa pantaila honetarako bakarrik gordetzen da. Oraindik ez da benetako pantaila batean probatu."
+
+msgctxt "#66602"
+msgid "An HDR10+ test pattern will play for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "HDR10+ proba-eredu bat erreproduzituko da segundo batzuez.[CR][CR]Koloreak ondo ikusten badituzu, aukeratu Bai galdetzen dizutenean. Pantaila ilun geratzen bada edo koloreak gaizki badaude, ez egin ezer: dena berez itzultzen da."
+
+msgctxt "#66603"
+msgid "Setting up HDR10+. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "HDR10+ prestatzen. Pantaila une batez ilun gera daiteke: irudia berez itzultzen da."
+
+msgctxt "#66604"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say HDR10+.[CR]Yes keeps HDR10+ on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Proba-eredua ikusten duzu, koloreak ondo dituela? Zure telebistak seinale mota erakusten badu, HDR10+ esan beharko luke.[CR]Baiezkoak HDR10+ aktibatuta uzten du pantaila honetarako. Erantzunik gabe, dena 15 segundo barru itzultzen da."
+
+msgctxt "#66605"
+msgid "HDR10+ is on for this display"
+msgstr "HDR10+ aktibatuta dago pantaila honetarako"
+
+msgctxt "#66606"
+msgid "The test pattern went out as HDR10, without HDR10+, so there was nothing to judge. This stays off and your HDR videos look as before. Reason, for a report: {:s}"
+msgstr "Proba-eredua HDR10 gisa atera da, HDR10+ gabe, beraz ez zegoen zer epaitu. Hau desaktibatuta geratzen da eta zure HDR bideoak lehen bezala ikusten dira. Arrazoia, txosten baterako: {:s}"
+
+msgctxt "#66607"
+msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
+msgstr "Konexio honek berez bidaltzen du HDR10+, edo pantailak ez du orain onartzen duenik esaten. Zure HDR bideoek dauden bezala jarraitzen dute."
+
+msgctxt "#66608"
+msgid "Try Dolby Vision on this display"
+msgstr "Probatu Dolby Vision pantaila honetan"
+
+msgctxt "#66609"
+msgid "Your display says that it has Dolby Vision, in a form that LibreELEC Hades does not know yet. This sends it the standard form, which it may well show. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only, and Dolby Vision videos then go out as Dolby Vision, up to 4K at 30 Hz. It has not been tried on a real display yet."
+msgstr "Zure pantailak Dolby Vision duela dio, LibreELEC Hades-ek oraindik ezagutzen ez duen forma batean. Honek forma estandarra bidaltzen dio, eta baliteke ondo erakustea. Hau aktibatzean, proba-eredu bat erreproduzitzen da segundo batzuez eta ondo ikusten duzun galdetzen dizute. Pantaila ilun geratzen bada, ez egin ezer: dena berez itzultzen da eta hau desaktibatuta geratzen da. Zure baiezkoa pantaila honetarako bakarrik gordetzen da, eta orduan Dolby Vision bideoak Dolby Vision gisa ateratzen dira, gehienez 4K 30 Hz-tan. Oraindik ez da benetako pantaila batean probatu."
+
+msgctxt "#66610"
+msgid "A Dolby Vision test pattern will play on this display for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Dolby Vision proba-eredu bat erreproduzituko da pantaila honetan segundo batzuez.[CR][CR]Koloreak ondo ikusten badituzu, aukeratu Bai galdetzen dizutenean. Pantaila ilun geratzen bada edo koloreak gaizki badaude, ez egin ezer: dena berez itzultzen da."
+
+msgctxt "#66611"
+msgid "Setting up Dolby Vision. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Dolby Vision prestatzen. Pantaila une batez ilun gera daiteke: irudia berez itzultzen da."
+
+msgctxt "#66612"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes keeps Dolby Vision on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Proba-eredua ikusten duzu, koloreak ondo dituela? Zure telebistak seinale mota erakusten badu, Dolby Vision esan beharko luke.[CR]Baiezkoak Dolby Vision aktibatuta uzten du pantaila honetarako. Erantzunik gabe, dena 15 segundo barru itzultzen da."
+
+msgctxt "#66613"
+msgid "Dolby Vision is on for this display"
+msgstr "Dolby Vision aktibatuta dago pantaila honetarako"
+
+msgctxt "#66614"
+msgid "Dolby Vision did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Dolby Vision ez da atera oraingoan (erreproduzitzaile-informazioak dio: {0}). Dena lehen bezala dago, eta erregistroak gehiago esaten du."
+
+msgctxt "#66615"
+msgid "There is nothing to try now: this display already gets the Dolby Vision that it says it takes, or native Dolby Vision output is off. Your videos go on as they are."
+msgstr "Orain ez dago ezer probatzeko: pantaila honek dagoeneko jasotzen du onartzen duela dioen Dolby Vision-a, edo Dolby Vision irteera natiboa desaktibatuta dago. Zure bideoek dauden bezala jarraitzen dute."
+
+msgctxt "#66616"
+msgid "It works. Do you want to save a short report, so that a later version of LibreELEC Hades can know displays like yours by itself?[CR][CR]It says the maker and the model of the display, what the display declares of Dolby Vision, your graphics driver and that you saw the pattern. It has no serial number and nothing about you. Nothing is sent: it is a file that you see next, and you decide whether to share it."
+msgstr "Badabil. Txosten labur bat gorde nahi duzu, LibreELEC Hades-en geroagoko bertsio batek zure pantailaren antzekoak bere kabuz ezagut ditzan?[CR][CR]Pantailaren fabrikatzailea eta modeloa, pantailak Dolby Vision-i buruz deklaratzen duena, zure kontrolatzaile grafikoa eta eredua ikusi duzula esaten du. Ez du serie-zenbakirik, ez zuri buruzko ezer. Ez da ezer bidaltzen: hurrengo ikusiko duzun fitxategi bat da, eta zuk erabakitzen duzu partekatu ala ez."
+
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Oraindik erabiltzen ari da, eta ez da kendu"
+
+msgctxt "#66631"
+msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
+msgstr "{0:d} karpetarentzako lekua dago hasieran eta Hades bilaketan. Kendu bat beste bat gehitzeko."
+
+msgctxt "#66634"
+msgid "HDR10, not HDR10+"
+msgstr "HDR10, ez HDR10+"
+
+msgctxt "#66635"
+msgid "This display has no HDR10+, so it gets the HDR10 picture that the film also carries."
+msgstr "Pantaila honek ez du HDR10+, beraz filmak ere badaraman HDR10 irudia jasotzen du."
+
+msgctxt "#66636"
+msgid "This output of the PC does not send HDR10+, so the display gets the HDR10 picture that the film also carries."
+msgstr "PCaren irteera honek ez du HDR10+ bidaltzen, beraz pantailak filmak ere badaraman HDR10 irudia jasotzen du."
+
+msgctxt "#66637"
+msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
+msgstr "HDR10+ desaktibatuta dago DisplayPort irteeretan, mini PC askoren HDMI atakaren atzean dagoena barne: pantailak HDR10 jasotzen du."
+
+msgctxt "#66638"
+msgid "NVIDIA graphics do not send HDR10+ with a 3D picture, so the display gets the HDR10 picture that the film also carries."
+msgstr "NVIDIA grafikoek ez dute HDR10+ bidaltzen 3D irudi batekin, beraz pantailak filmak ere badaraman HDR10 irudia jasotzen du."
+
+msgctxt "#66639"
+msgid "This film has a later version of HDR10+ than this display, which gets the HDR10 picture that the film also carries."
+msgstr "Film honek pantaila honek baino HDR10+ bertsio berriagoa du, eta pantailak filmak ere badaraman HDR10 irudia jasotzen du."
+
+msgctxt "#66640"
+msgid "This display takes Dolby Vision, which can carry the brightness data of each scene: \"Play HDR10+ videos as Dolby Vision\"."
+msgstr "Pantaila honek Dolby Vision onartzen du, eszena bakoitzaren distira-datuak eraman ditzakeena: ‘Erreproduzitu HDR10+ bideoak Dolby Vision gisa’."
+
+msgctxt "#66641"
+msgid "You can try it: \"HDR10+ over DisplayPort\" in Settings > System > Display (Expert level)."
+msgstr "Proba dezakezu: ‘HDR10+ DisplayPort bidez’, Ezarpenak > Sistema > Pantaila atalean (Aditu maila)."
+
+msgctxt "#66650"
+msgid "Equalizer for {0}"
+msgstr "{0} irteeraren ekualizadorea"
+
+msgctxt "#66651"
+msgid "General equalizer"
+msgstr "Ekualizadore orokorra"
+
+msgctxt "#66652"
+msgid "Use a separate equalizer for {0}"
+msgstr "Erabili ekualizadore bereizi bat {0} irteerarako"
+
+msgctxt "#66653"
+msgid "Go back to the general equalizer"
+msgstr "Itzuli ekualizadore orokorrera"
+
+msgctxt "#66654"
+msgid "{0} will use the general equalizer again. Its separate one will be deleted."
+msgstr "{0} irteerak berriro erabiliko du ekualizadore orokorra. Bere ekualizadore bereizia ezabatu egingo da."
+
+msgctxt "#66655"
+msgid "Use these filters"
+msgstr "Erabili iragazki hauek"
+
+msgctxt "#66656"
+msgid "Import filters for {0}"
+msgstr "Inportatu iragazkiak {0} irteerarako"
+
+msgctxt "#66657"
+msgid "Filters: {0}   Preamp: {1} dB"
+msgstr "Iragazkiak: {0}   Aurreanplifikazioa: {1} dB"
+
+msgctxt "#66658"
+msgid "The subwoofer channel plays 10 dB louder (the usual way)"
+msgstr "Subwoofer kanalak 10 dB ozenago erreproduzitzen du (ohiko modua)"
+
+msgctxt "#66659"
+msgid "This output has no subwoofer, so every speaker keeps its bass."
+msgstr "Irteera honek ez du subwooferrik, beraz bozgorailu bakoitzak bere baxuak gordetzen ditu."
+
+msgctxt "#66660"
+msgid "Show picture-in-picture commentary"
+msgstr "Erakutsi irudia irudian iruzkina"
+
+msgctxt "#66661"
+msgid "Some Blu-ray discs have a commentary with video: a small window over the film, with its own sound. You turn it on in the menu of the disc, or with the commentary button of the video controls. When off, the film plays without it. The change applies to the next disc that you play."
+msgstr "Blu-ray disko batzuek bideodun iruzkina dute: leiho txiki bat filmaren gainean, bere soinuarekin. Diskoaren menuan aktibatzen da, edo bideo-kontroletako iruzkinaren botoiarekin. Desaktibatuta dagoenean, filma hura gabe erreproduzitzen da. Aldaketa erreproduzitzen duzun hurrengo diskoari aplikatzen zaio."
+
+msgctxt "#66662"
+msgid "Decode the film's sound to hear the commentary"
+msgstr "Deskodetu filmaren soinua iruzkina entzuteko"
+
+msgctxt "#66663"
+msgid "For receivers and sound bars that get the film's sound untouched (passthrough). When on, that sound is decoded here while a commentary is on, so that you hear both, and it goes untouched again when the commentary ends. When off, it always goes untouched, and only the window of the commentary is shown."
+msgstr "Filmaren soinua ukitu gabe (passthrough) jasotzen duten hargailu eta soinu-barretarako. Aktibatuta dagoenean, soinu hori hemen deskodetzen da iruzkin bat aktibatuta dagoen bitartean, biak entzun ditzazun, eta iruzkina amaitzean berriro ukitu gabe ateratzen da. Desaktibatuta dagoenean, beti ukitu gabe ateratzen da, eta iruzkinaren leihoa bakarrik erakusten da."
+
+msgctxt "#66664"
+msgid "Commentary"
+msgstr "Iruzkina"
+
+msgctxt "#66665"
+msgid "To hear it: Settings > Player > Discs"
+msgstr "Entzuteko: Ezarpenak > Erreproduzitzailea > Diskoak"
+
+msgctxt "#66666"
+msgid "Commentary: no sound"
+msgstr "Iruzkina: soinurik gabe"
+
+msgctxt "#66667"
+msgid "Picture-in-picture commentary"
+msgstr "Irudia irudian iruzkina"
+
+msgctxt "#66668"
+msgid "{0:d} of {1:d}"
+msgstr "{0:d}/{1:d}"
+
+msgctxt "#66669"
+msgid "Window and sound"
+msgstr "Leihoa eta soinua"
+
+msgctxt "#66670"
+msgid "Window"
+msgstr "Leihoa"
+
+msgctxt "#66671"
+msgid "Sound"
+msgstr "Soinua"
+
+msgctxt "#66672"
+msgid "Window, no sound (passthrough)"
+msgstr "Leihoa, soinurik gabe (passthrough)"
+
+msgctxt "#66673"
+msgid "Sound only (to keep the film smooth)"
+msgstr "Soinua bakarrik (filma arin joan dadin)"
+
+msgctxt "#66674"
+msgid "There is none at this point of the disc"
+msgstr "Ez dago bat ere diskoaren puntu honetan"
+
+msgctxt "#66675"
+msgid "Not allowed at this point of the disc"
+msgstr "Ez da onartzen diskoaren puntu honetan"
+
+msgctxt "#66676"
+msgid "Turn it on: Settings > Player > Discs"
+msgstr "Aktibatu: Ezarpenak > Erreproduzitzailea > Diskoak"
+
+msgctxt "#66677"
+msgid "It could not be read from the disc"
+msgstr "Ezin izan da diskotik irakurri"
+
+msgctxt "#66700"
+msgid "Equalizer, room and speakers"
+msgstr "Ekualizadorea, gela eta bozgorailuak"
+
+msgctxt "#66701"
+msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
+msgstr "Doitu soinua zure bozgorailuetara eta gelara: iragazkiak, gelaren zuzenketa eta bozgorailu bakoitzaren tamaina, maila eta distantzia. PC honek deskodetzen duen soinuan eragiten du. Passthrough audioa aldatu gabe iristen da zure hargailura."
+
+msgctxt "#66702"
+msgid "Filters for each speaker, from a text file"
+msgstr "Bozgorailu bakoitzarentzako iragazkiak, testu-fitxategi batetik"
+
+msgctxt "#66703"
+msgid "Speakers"
+msgstr "Bozgorailuak"
+
+msgctxt "#66704"
+msgid "Size, level and distance of each one, for when no receiver takes care of it"
+msgstr "Bakoitzaren tamaina, maila eta distantzia, hargailurik arduratzen ez denerako"
+
+msgctxt "#66705"
+msgid "When does this work?"
+msgstr "Noiz dabil hau?"
+
+msgctxt "#66706"
+msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
+msgstr "PC honek deskodetzen duen soinuan dabil: musika, telebista eta baita filmak ere passthrough desaktibatuta dagoenean. Passthrough-ko Dolby eta DTS soinua dagoen bezala iristen da zure hargailura. Film guztietan erabiltzeko, desaktibatu ‘{0}’ ezarpen hauetan. Dolby Atmos eta DTS:X surround soinu gisa erreproduzitzen dira orduan, altuera-efekturik gabe."
+
+msgctxt "#66707"
+msgid "What plays now is in passthrough, so none of this changes it."
+msgstr "Orain erreproduzitzen dena passthrough-n dago, beraz honetako ezerk ez du aldatzen."
+
+msgctxt "#66708"
+msgid "Use these speaker settings"
+msgstr "Erabili bozgorailu-ezarpen hauek"
+
+msgctxt "#66709"
+msgid "The saved speaker settings cannot be read. Set them again."
+msgstr "Gordetako bozgorailu-ezarpenak ezin dira irakurri. Ezarri berriro."
+
+msgctxt "#66710"
+msgid "Large: it plays all of its bass"
+msgstr "Handia: bere baxu guztiak erreproduzitzen ditu"
+
+msgctxt "#66711"
+msgid "Small: the subwoofer plays below {0} Hz"
+msgstr "Txikia: subwoofer-ak {0} Hz-tik behera erreproduzitzen du"
+
+msgctxt "#66712"
+msgid "Front speakers"
+msgstr "Aurreko bozgorailuak"
+
+msgctxt "#66713"
+msgid "Centre speaker"
+msgstr "Erdiko bozgorailua"
+
+msgctxt "#66714"
+msgid "Side speakers"
+msgstr "Alboko bozgorailuak"
+
+msgctxt "#66715"
+msgid "Rear speakers"
+msgstr "Atzeko bozgorailuak"
+
+msgctxt "#66716"
+msgid "Level"
+msgstr "Maila"
+
+msgctxt "#66717"
+msgid "Distance to your seat"
+msgstr "Zure eserlekurainoko distantzia"
+
+msgctxt "#66718"
+msgid "Test sound"
+msgstr "Proba-soinua"
+
+msgctxt "#66719"
+msgid "Test every speaker, one after another"
+msgstr "Probatu bozgorailu guztiak, bata bestearen atzetik"
+
+msgctxt "#66720"
+msgid "Stop what is playing to hear the test sound."
+msgstr "Gelditu erreproduzitzen ari dena proba-soinua entzuteko."
+
+msgctxt "#66721"
+msgid "Set all speakers back to normal"
+msgstr "Itzuli bozgorailu guztiak normalera"
+
+msgctxt "#66722"
+msgid "Front left"
+msgstr "Aurreko ezkerra"
+
+msgctxt "#66723"
+msgid "Front right"
+msgstr "Aurreko eskuina"
+
+msgctxt "#66724"
+msgid "Centre"
+msgstr "Erdikoa"
+
+msgctxt "#66725"
+msgid "Subwoofer"
+msgstr "Subwoofer-a"
+
+msgctxt "#66726"
+msgid "Side left"
+msgstr "Alboko ezkerra"
+
+msgctxt "#66727"
+msgid "Side right"
+msgstr "Alboko eskuina"
+
+msgctxt "#66728"
+msgid "Rear left"
+msgstr "Atzeko ezkerra"
+
+msgctxt "#66729"
+msgid "Rear right"
+msgstr "Atzeko eskuina"
+
+msgctxt "#66730"
+msgid "The picture is SDR but goes out inside HDR: what is set for the SDR of your display is not used"
+msgstr "Irudia SDR da baina HDR barruan ateratzen da: zure pantailaren SDRrako ezarritakoa ez da erabiltzen"
+
+msgctxt "#66731"
+msgid "Your display, by hand"
+msgstr "Zure pantaila, eskuz"
+
+msgctxt "#66732"
+msgid "Fine adjustment for SDR"
+msgstr "SDRren doikuntza fina"
+
+msgctxt "#66733"
+msgid "Black, white, gamma, red, green, blue, temperature and tint, in finer steps than those of a TV, for the SDR that goes out: SDR films, and HDR ones on a display without HDR. It is kept for each display and is the same for every film. With all of it at 0 the picture is as Hades makes it."
+msgstr "Beltza, zuria, gamma, gorria, berdea, urdina, tenperatura eta tindua, telebista batenak baino urrats finagoetan, ateratzen den SDRrako: SDR filmak, eta HDR filmak HDRrik gabeko pantaila batean. Pantaila bakoitzerako gordetzen da eta berdina da film guztietarako. Dena 0n dagoenean, irudia Hades-ek egiten duen bezalakoa da."
+
+msgctxt "#66734"
+msgid "Fine adjustment for HDR"
+msgstr "HDRren doikuntza fina"
+
+msgctxt "#66735"
+msgid "The same for the HDR that Hades maps to your display: a display has another mode for it, and what is right for one is not for the other. It is kept for each display. It does not act on Dolby Vision that goes out natively, nor on HDR that the TV adapts by itself: there the TV makes the picture."
+msgstr "Gauza bera Hades-ek zure pantailara egokitzen duen HDRrako: pantaila batek beste modu bat du horretarako, eta batean egokia dena ez da bestean. Pantaila bakoitzerako gordetzen da. Ez du eraginik natiboki ateratzen den Dolby Vision-ean, ezta telebistak berez egokitzen duen HDRn ere: hor telebistak egiten du irudia."
+
+msgctxt "#66736"
+msgid "Table of greys for SDR"
+msgstr "SDRrako grisen taula"
+
+msgctxt "#66737"
+msgid "A file with a curve for red, another for green and another for blue, as a calibration program makes it with a meter: .cal, a one-dimensional .cube or a .clf. It goes after the 3D LUT, and both can be used at once. It is kept for each display."
+msgstr "Gorrirako kurba bat, berderako beste bat eta urdinerako beste bat dituen fitxategia, kalibrazio-programa batek neurgailu batekin egiten duen bezala: .cal, dimentsio bakarreko .cube bat edo .clf bat. 3D LUTaren ondoren doa, eta biak batera erabil daitezke. Pantaila bakoitzerako gordetzen da."
+
+msgctxt "#66738"
+msgid "Table of greys for HDR"
+msgstr "HDRrako grisen taula"
+
+msgctxt "#66739"
+msgid "The colours of your display, measured"
+msgstr "Zure pantailaren koloreak, neurtuta"
+
+msgctxt "#66740"
+msgid "For a display that was measured: the x and the y of its red, green, blue and white. Where Hades maps a film, no colour then goes past what your display can show. Left empty, Hades uses the colours that its settings or the display itself give. It is kept for each display."
+msgstr "Neurtutako pantaila baterako: haren gorri, berde, urdin eta zuriaren x eta y. Hades-ek film bat egokitzen duen lekuan, orduan ez da kolorerik joango zure pantailak erakutsi dezakeenetik harago. Hutsik utzita, Hades-ek bere ezarpenek edo pantailak berak ematen dituzten koloreak erabiltzen ditu. Pantaila bakoitzerako gordetzen da."
+
+msgctxt "#66741"
+msgid "The film, to your taste"
+msgstr "Filma, zure gustura"
+
+msgctxt "#66742"
+msgid "Where the highlights start to be compressed"
+msgstr "Argiak konprimatzen hasten diren puntua"
+
+msgctxt "#66743"
+msgid "A film brighter than your display has to be compressed. Lower: earlier, with more detail left in the highlights and a dimmer picture. Higher: later, with the picture as bright as it was mastered up to further up, and less detail in the highlights. A scene that fits in your display is not touched."
+msgstr "Zure pantaila baino distiratsuagoa den film bat konprimatu egin behar da. Txikiagoa: lehenago, argietan xehetasun gehiago geratuta eta irudi ilunagoarekin. Handiagoa: geroago, irudia masterizatu zen bezain distiratsu gorago arte, eta argietan xehetasun gutxiago. Zure pantailan sartzen den eszena bat ez da ukitzen."
+
+msgctxt "#66744"
+msgid "Highlights"
+msgstr "Argiak"
+
+msgctxt "#66745"
+msgid "The light just under the maximum. Lower: the highlights are further apart from each other, with more detail. Higher: they are brighter. The maximum does not move."
+msgstr "Maximoaren azpiko argia. Txikiagoa: argiak elkarrengandik urrunago daude, xehetasun gehiagorekin. Handiagoa: distiratsuagoak dira. Maximoa ez da mugitzen."
+
+msgctxt "#66746"
+msgid "Midtones"
+msgstr "Erdiko tonuak"
+
+msgctxt "#66747"
+msgid "The light of faces and rooms, darker or brighter. Black and the maximum do not move."
+msgstr "Aurpegien eta gelen argia, ilunagoa edo argiagoa. Beltza eta maximoa ez dira mugitzen."
+
+msgctxt "#66748"
+msgid "Shadows"
+msgstr "Itzalak"
+
+msgctxt "#66749"
+msgid "What is almost black, more hidden or easier to see. Black itself stays black."
+msgstr "Ia beltza dena, ezkutatuago edo errazago ikusteko. Beltza bera beltz geratzen da."
+
+msgctxt "#66750"
+msgid "Colour of the highlights"
+msgstr "Argien kolorea"
+
+msgctxt "#66751"
+msgid "Lower: the brightest lights go to white, as film does. Higher: they keep more of their own colour. It acts only in the scenes that do not fit in your display."
+msgstr "Txikiagoa: argirik distiratsuenak zurira doaz, filmak egiten duen bezala. Handiagoa: beren kolore gehiago gordetzen dute. Zure pantailan sartzen ez diren eszenetan bakarrik eragiten du."
+
+msgctxt "#66752"
+msgid "Time to follow a brighter scene"
+msgstr "Eszena argiago bati jarraitzeko denbora"
+
+msgctxt "#66753"
+msgid "Within a scene of HDR10 that is measured, how long the picture takes to settle when something brighter appears. At once is the most faithful; a cut to another scene is always followed at once."
+msgstr "Neurtzen den HDR10 eszena baten barruan, zerbait distiratsuagoa agertzen denean irudiak egonkortzeko behar duen denbora. Berehala da fidelena; beste eszena baterako ebakiari beti berehala jarraitzen zaio."
+
+msgctxt "#66754"
+msgid "Time to follow a dimmer scene"
+msgstr "Eszena ilunago bati jarraitzeko denbora"
+
+msgctxt "#66755"
+msgid "How long it takes to open up again when that light goes away within the same scene. As Hades does it, it waits for the next scene, so that nothing is seen to move."
+msgstr "Argi hori eszena beraren barruan desagertzen denean, zenbat behar duen berriro irekitzeko. Hades-ek egiten duen moduan, hurrengo eszenaren zain geratzen da, ezer mugitzen ikus ez dadin."
+
+msgctxt "#66756"
+msgid "Maximum light of the film"
+msgstr "Filmaren argi maximoa"
+
+msgctxt "#66757"
+msgid "For an HDR10 film whose data say less or more than it has. By default, what the film says, or what is measured in each scene. If less is typed than the film has, what passes it is lost."
+msgstr "Datuek filmak duena baino gutxiago edo gehiago dioten HDR10 film baterako. Lehenespenez, filmak dioena, edo eszena bakoitzean neurtzen dena. Filmak duena baino gutxiago idazten bada, hortik gorakoa galtzen da."
+
+msgctxt "#66758"
+msgid "Your curve"
+msgstr "Zure kurba"
+
+msgctxt "#66759"
+msgid "One of the curves drawn on the Hades page of your phone or computer. Some correct the automatic curve of each scene and others replace it. Black, the maximum of your display and the order of the lights are always kept."
+msgstr "Zure telefono edo ordenagailuko Hades orrian marraztutako kurbetako bat. Batzuek eszena bakoitzaren kurba automatikoa zuzentzen dute eta beste batzuek ordezkatzen. Beltza, zure pantailaren maximoa eta argien ordena beti gordetzen dira."
+
+msgctxt "#66760"
+msgid "The automatic one"
+msgstr "Automatikoa"
+
+msgctxt "#66761"
+msgid "What the film says"
+msgstr "Filmak dioena"
+
+msgctxt "#66762"
+msgid "At once"
+msgstr "Berehala"
+
+msgctxt "#66763"
+msgid "Not until the next scene"
+msgstr "Ez hurrengo eszena arte"
+
+msgctxt "#66764"
+msgid "{0:.1f} s"
+msgstr "{0:.1f} s"
+
+msgctxt "#66765"
+msgid "{0:+d} %"
+msgstr "%{0:+d}"
+
+msgctxt "#66766"
+msgid "{0:+d}°"
+msgstr "{0:+d}°"
+
+msgctxt "#66767"
+msgid "Saturation"
+msgstr "Saturazioa"
+
+msgctxt "#66768"
+msgid "How strong the colours of the film are, greys and whites aside: those never change. At the lowest the film is in black and white. No colour goes past what your display can show."
+msgstr "Zenbaterainoko indarra duten filmaren koloreek, grisak eta zuriak kanpo: horiek ez dira inoiz aldatzen. Txikienean, filma zuri-beltzean dago. Ez da kolorerik joango zure pantailak erakutsi dezakeenetik harago."
+
+msgctxt "#66769"
+msgid "Hue"
+msgstr "Ñabardura"
+
+msgctxt "#66770"
+msgid "It turns all the colours at once: reds towards orange and greens towards blue, or the other way round. Greys and whites do not change."
+msgstr "Kolore guztiak batera biratzen ditu: gorriak laranjarantz eta berdeak urdinerantz, edo alderantziz. Grisak eta zuriak ez dira aldatzen."
+
+msgctxt "#66771"
+msgid "Saturation of the reds"
+msgstr "Gorrien saturazioa"
+
+msgctxt "#66772"
+msgid "Saturation of the yellows"
+msgstr "Horien saturazioa"
+
+msgctxt "#66773"
+msgid "Saturation of the greens"
+msgstr "Berdeen saturazioa"
+
+msgctxt "#66774"
+msgid "Saturation of the cyans"
+msgstr "Zianen saturazioa"
+
+msgctxt "#66775"
+msgid "Saturation of the blues"
+msgstr "Urdinen saturazioa"
+
+msgctxt "#66776"
+msgid "Saturation of the magentas"
+msgstr "Magenten saturazioa"
+
+msgctxt "#66777"
+msgid "Only of that colour, with the ones beside it joined smoothly. Greys and whites do not change."
+msgstr "Kolore horrena bakarrik, ondokoekin leunki lotuta. Grisak eta zuriak ez dira aldatzen."
+
+msgctxt "#66778"
+msgid "Hue of the reds"
+msgstr "Gorrien ñabardura"
+
+msgctxt "#66779"
+msgid "Hue of the yellows"
+msgstr "Horien ñabardura"
+
+msgctxt "#66780"
+msgid "Hue of the greens"
+msgstr "Berdeen ñabardura"
+
+msgctxt "#66781"
+msgid "Hue of the cyans"
+msgstr "Zianen ñabardura"
+
+msgctxt "#66782"
+msgid "Hue of the blues"
+msgstr "Urdinen ñabardura"
+
+msgctxt "#66783"
+msgid "Hue of the magentas"
+msgstr "Magenten ñabardura"
+
+msgctxt "#66784"
+msgid "It takes that colour towards the ones beside it, and leaves the rest as they are."
+msgstr "Kolore hori ondokoetarantz eramaten du, eta gainerakoak dauden bezala uzten ditu."
+
+msgctxt "#66785"
+msgid "Black"
+msgstr "Beltza"
+
+msgctxt "#66786"
+msgid "White"
+msgstr "Zuria"
+
+msgctxt "#66787"
+msgid "Gamma"
+msgstr "Gamma"
+
+msgctxt "#66788"
+msgid "Red, in the light"
+msgstr "Gorria, argitan"
+
+msgctxt "#66789"
+msgid "Green, in the light"
+msgstr "Berdea, argitan"
+
+msgctxt "#66790"
+msgid "Blue, in the light"
+msgstr "Urdina, argitan"
+
+msgctxt "#66791"
+msgid "Red, in the dark"
+msgstr "Gorria, ilunetan"
+
+msgctxt "#66792"
+msgid "Green, in the dark"
+msgstr "Berdea, ilunetan"
+
+msgctxt "#66793"
+msgid "Blue, in the dark"
+msgstr "Urdina, ilunetan"
+
+msgctxt "#66794"
+msgid "Temperature of the white"
+msgstr "Zuriaren tenperatura"
+
+msgctxt "#66795"
+msgid "Tint of the white"
+msgstr "Zuriaren tindua"
+
+msgctxt "#66796"
+msgid "It lifts or lowers what is almost black, for a display that hides the shadows or shows its black grey."
+msgstr "Ia beltza dena igo edo jaisten du, itzalak ezkutatzen dituen edo bere beltza gris erakusten duen pantaila baterako."
+
+msgctxt "#66797"
+msgid "How much of the maximum light is taken away. There is no more than the maximum of your display to give."
+msgstr "Argi maximotik zenbat kentzen den. Zure pantailaren maximoa baino ez dago emateko."
+
+msgctxt "#66798"
+msgid "Higher: darker midtones, as on a display with a higher gamma. Black and white do not move."
+msgstr "Handiagoa: erdiko tonu ilunagoak, gamma altuagoko pantaila batean bezala. Beltza eta zuria ez dira mugitzen."
+
+msgctxt "#66799"
+msgid "How much of this colour there is in the bright part of the picture. More of one is less of the other two: nothing goes past the maximum."
+msgstr "Kolore honen zenbat dagoen irudiaren zati distiratsuan. Bat gehiago izateak beste biak gutxiago izatea da: ezer ez doa maximotik harago."
+
+msgctxt "#66800"
+msgid "How much of this colour there is next to black. It fades towards white, where it does nothing."
+msgstr "Kolore honen zenbat dagoen beltzaren ondoan. Zurirantz desagertzen da, non ez duen ezer egiten."
+
+msgctxt "#66801"
+msgid "Lower: a warmer white. Higher: a bluer one. The white of films is 6500 K."
+msgstr "Txikiagoa: zuri beroagoa. Handiagoa: urdinagoa. Filmen zuria 6500 K da."
+
+msgctxt "#66802"
+msgid "The white, greener or more magenta."
+msgstr "Zuria, berdeago edo magentago."
+
+msgctxt "#66803"
+msgid "Back to normal"
+msgstr "Itzuli normalera"
+
+msgctxt "#66804"
+msgid "Everything in this window goes back to its centre."
+msgstr "Leiho honetako dena erdira itzultzen da."
+
+msgctxt "#66805"
+msgid "Compare: the left half without it"
+msgstr "Konparatu: ezkerreko erdia hura gabe"
+
+msgctxt "#66806"
+msgid "For 15 seconds, the left half of the film goes without the adjustments of your display. This window steps aside meanwhile: OK brings it back."
+msgstr "15 segundoz, filmaren ezkerreko erdia zure pantailaren doikuntzarik gabe ikusten da. Bitartean leiho hau alde batera geratzen da: OK sakatuz itzultzen da."
+
+msgctxt "#66807"
+msgid "Red, x"
+msgstr "Gorria, x"
+
+msgctxt "#66808"
+msgid "Red, y"
+msgstr "Gorria, y"
+
+msgctxt "#66809"
+msgid "Green, x"
+msgstr "Berdea, x"
+
+msgctxt "#66810"
+msgid "Green, y"
+msgstr "Berdea, y"
+
+msgctxt "#66811"
+msgid "Blue, x"
+msgstr "Urdina, x"
+
+msgctxt "#66812"
+msgid "Blue, y"
+msgstr "Urdina, y"
+
+msgctxt "#66813"
+msgid "White, x"
+msgstr "Zuria, x"
+
+msgctxt "#66814"
+msgid "White, y"
+msgstr "Zuria, y"
+
+msgctxt "#66815"
+msgid "As a meter gives it. The white of films is 0.3127 and 0.3290."
+msgstr "Neurgailu batek ematen duen bezala. Filmen zuria 0,3127 eta 0,3290 da."
+
+msgctxt "#66816"
+msgid "They cannot be the colours of a display, and are not used"
+msgstr "Ezin dira pantaila baten koloreak izan, eta ez dira erabiltzen"
+
+msgctxt "#66817"
+msgid "The film, by hand"
+msgstr "Filma, eskuz"
+
+msgctxt "#66818"
+msgid "Your display, by hand"
+msgstr "Zure pantaila, eskuz"
+
+msgctxt "#66819"
+msgid "The picture profile of this film sets it: it is changed in the profile."
+msgstr "Film honen irudi-profilak ezartzen du: profilean aldatzen da."
+
+msgctxt "#66820"
+msgid "Nothing is set"
+msgstr "Ez dago ezer ezarrita"
+
+msgctxt "#66821"
+msgid "In use"
+msgstr "Erabiltzen ari da"
+
+msgctxt "#66822"
+msgid "The TV makes this picture"
+msgstr "Telebistak egiten du irudi hau"
+
+msgctxt "#66823"
+msgid "This video is drawn without shaders (DRM PRIME)"
+msgstr "Bideo hau shaderrik gabe marrazten da (DRM PRIME)"
+
+msgctxt "#66824"
+msgid "This picture is not mapped to the display"
+msgstr "Irudi hau ez da pantailara egokitzen"
+
+msgctxt "#66825"
+msgid "The scenes of this film are not being measured"
+msgstr "Film honen eszenak ez dira neurtzen ari"
+
+msgctxt "#66826"
+msgid "This film says it scene by scene"
+msgstr "Film honek eszenaz eszena esaten du"
+
+msgctxt "#66827"
+msgid "It cannot be used"
+msgstr "Ezin da erabili"
+
+msgctxt "#66828"
+msgid "It is being read"
+msgstr "Irakurtzen ari da"
+
+msgctxt "#66829"
+msgid "It could not be drawn, so the picture goes without it"
+msgstr "Ezin izan da marraztu, beraz irudia hura gabe doa"
+
+msgctxt "#66830"
+msgid "No video is playing"
+msgstr "Ez dago bideorik martxan"
+
+msgctxt "#66831"
+msgid "The shape of your screen"
+msgstr "Zure pantailaren forma"
+
+msgctxt "#66832"
+msgid "Screen shape"
+msgstr "Pantailaren forma"
+
+msgctxt "#66833"
+msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is, unless you turn on \"Make native Dolby Vision smaller\" (Expert level)."
+msgstr "16:9 baino zabalagoa den proiektagailu-pantaila baterako, edo ertzak ezkutatuta dituen pantaila baterako. Filma osorik sartzen da bertan, ahalik eta handien eta daramatzan marra beltzik gabe, eta menuak, azpitituluak eta argazkiak ere barruan doaz. Pantaila bakoitzerako gordetzen da. Dolby Vision natiboa ere sartzen da filmetik ezer galtzen ez den lekuan. Txikituta bakarrik sartzen den film bat dagoen lekuan geratzen da, ‘Txikitu Dolby Vision natiboa’ aktibatzen ez baduzu (Aditu maila)."
+
+msgctxt "#66834"
+msgid "The whole picture"
+msgstr "Irudi osoa"
+
+msgctxt "#66836"
+msgid "Its place"
+msgstr "Bere lekua"
+
+msgctxt "#66837"
+msgid "In the middle"
+msgstr "Erdian"
+
+msgctxt "#66838"
+msgid "At the top"
+msgstr "Goian"
+
+msgctxt "#66839"
+msgid "curve by hand"
+msgstr "kurba eskuz"
+
+msgctxt "#66840"
+msgid "colour by hand"
+msgstr "kolorea eskuz"
+
+msgctxt "#66841"
+msgid "scenes slowed by hand"
+msgstr "eszenak eskuz motelduta"
+
+msgctxt "#66842"
+msgid "film light typed"
+msgstr "filmaren argia idatzita"
+
+msgctxt "#66843"
+msgid "By hand"
+msgstr "Eskuz"
+
+msgctxt "#66844"
+msgid "fine adjustment"
+msgstr "doikuntza fina"
+
+msgctxt "#66845"
+msgid "greys"
+msgstr "grisak"
+
+msgctxt "#66846"
+msgid "colours"
+msgstr "koloreak"
+
+msgctxt "#66847"
+msgid "by hand"
+msgstr "eskuz"
+
+msgctxt "#66848"
+msgid "not applied: SDR sent as HDR"
+msgstr "ez da aplikatu: SDR HDR gisa bidalita"
+
+msgctxt "#66849"
+msgid "Off for this video, so that it plays smoothly"
+msgstr "Desaktibatuta bideo honetarako, arin joan dadin"
+
+msgctxt "#66850"
+msgid "At the bottom"
+msgstr "Behean"
+
+msgctxt "#66851"
+msgid "Where your screen is within the picture that the projector sends, when that picture is taller than the screen."
+msgstr "Proiektagailuak bidaltzen duen irudian non dagoen zure pantaila, irudi hori pantaila baino altuagoa denean."
+
+msgctxt "#66852"
+msgid "Hidden at the top"
+msgstr "Ezkutatuta goian"
+
+msgctxt "#66853"
+msgid "Hidden at the bottom"
+msgstr "Ezkutatuta behean"
+
+msgctxt "#66854"
+msgid "Hidden at the left"
+msgstr "Ezkutatuta ezkerrean"
+
+msgctxt "#66855"
+msgid "Hidden at the right"
+msgstr "Ezkutatuta eskuinean"
+
+msgctxt "#66856"
+msgid "How much of the picture is not seen at this edge of your screen. Nothing is drawn there: the film becomes a little smaller and stays whole."
+msgstr "Irudiaren zenbat ez den ikusten zure pantailaren ertz honetan. Ez da ezer marrazten bertan: filma pixka bat txikiagoa bihurtzen da eta osorik geratzen da."
+
+msgctxt "#66858"
+msgid "Another shape"
+msgstr "Beste forma bat"
+
+msgctxt "#66859"
+msgid "The width of your screen divided by its height, such as 2.37. From 1 to 4."
+msgstr "Zure pantailaren zabalera altuerarekin zatituta, adibidez 2,37. 1etik 4ra."
+
+msgctxt "#66860"
+msgid "Type a number from 1 to 4, such as 2.37"
+msgstr "Idatzi 1 eta 4 arteko zenbaki bat, adibidez 2,37"
+
+msgctxt "#66861"
+msgid "Adjust it over the picture"
+msgstr "Doitu irudiaren gainean"
+
+msgctxt "#66862"
+msgid "The same values in a small window. With a film behind it, you see it move as you change them."
+msgstr "Balio berak leiho txiki batean. Atzean film bat dagoela, aldatzen dituzun heinean mugitzen ikusten duzu."
+
+msgctxt "#66863"
+msgid "Native Dolby Vision: this film only goes in made smaller, so it stays where it is. The menus and subtitles go inside"
+msgstr "Dolby Vision natiboa: film hau txikituta bakarrik sartzen da, beraz dagoen lekuan geratzen da. Menuak eta azpitituluak barruan doaz"
+
+msgctxt "#66864"
+msgid "Not used: native Dolby Vision would have to be made smaller"
+msgstr "Ez da erabiltzen: Dolby Vision natiboa txikitu egin beharko litzateke"
+
+msgctxt "#66865"
+msgid "No black bars seen yet"
+msgstr "Oraindik ez da marra beltzik ikusi"
+
+msgctxt "#66866"
+msgid "The film is being watched to learn its black. Nothing changes yet"
+msgstr "Filma begiratzen ari da bere beltza ikasteko. Oraindik ez da ezer aldatzen"
+
+msgctxt "#66867"
+msgid "This film has a true black: there is nothing to take out"
+msgstr "Film honek benetako beltza du: ez dago zer kendurik"
+
+msgctxt "#66868"
+msgid "Leave it as it is"
+msgstr "Utzi dagoen bezala"
+
+msgctxt "#66869"
+msgid "Learn its black and lower it"
+msgstr "Ikasi bere beltza eta jaitsi"
+
+msgctxt "#66870"
+msgid "A film whose black is grey"
+msgstr "Beltza gris duen film bat"
+
+msgctxt "#66871"
+msgid "For a film made with its black too light, where no scene is ever truly dark. Its black is learned over several minutes and many scenes, never from one scene, so a scene in fog stays as it is. It then changes at a cut, and it goes back at once if a darker picture appears. It works on the HDR10 films whose scenes are measured and on the Dolby Vision films that go out as HDR10 or SDR."
+msgstr "Beltza argiegi duen film baterako, non eszena bakar bat ere ez den inoiz benetan iluna. Bere beltza zenbait minututan eta eszena askotan ikasten da, inoiz ez eszena bakar batetik, beraz lainoko eszena bat bere horretan geratzen da. Ondoren ebaki batean aldatzen da, eta irudi ilunago bat agertzen bada berehala itzultzen da. Eszenak neurtzen diren HDR10 filmetan eta HDR10 edo SDR gisa ateratzen diren Dolby Vision filmetan funtzionatzen du."
+
+msgctxt "#66872"
+msgid "HDR10 scenes: leave out burnt-in subtitles"
+msgstr "HDR10 eszenak: utzi kanpoan irudian erretako azpitituluak"
+
+msgctxt "#66873"
+msgid "When a subtitle that is part of the picture is the brightest thing in a scene, the scene is mapped by the film and not by the letters, so the picture does not change when a line comes and goes. The black bars do not count for the light of the scene either. It changes nothing else."
+msgstr "Irudiaren parte den azpititulu bat eszena bateko gauzarik distiratsuena denean, eszena filmaren arabera egokitzen da eta ez letren arabera, beraz irudia ez da aldatzen lerro bat agertzen eta desagertzen denean. Marra beltzak ere ez dira zenbatzen eszenaren argirako. Ez du beste ezer aldatzen."
+
+msgctxt "#66874"
+msgid "film black lowered"
+msgstr "filmaren beltza jaitsita"
+
+msgctxt "#66875"
+msgid "burnt-in subtitles counted"
+msgstr "erretako azpitituluak zenbatuta"
+
+msgctxt "#66876"
+msgid "Make native Dolby Vision smaller"
+msgstr "Txikitu Dolby Vision natiboa"
+
+msgctxt "#66877"
+msgid "For a film in native Dolby Vision that does not fit in your screen at its own size, such as one of 16:9 on a screen of 2.35:1. On, it is made smaller to go in whole, still in Dolby Vision. Some of its finest detail is lost, as it is when it goes out in HDR10. Off, it stays where it is, with every detail, and part of it falls outside your screen. A film that fits without losing anything goes in by itself."
+msgstr "Zure pantailan bere tamainan sartzen ez den Dolby Vision natiboko film baterako, adibidez 16:9koa 2,35:1eko pantaila batean. Aktibatuta, txikitu egiten da osorik sar dadin, oraindik Dolby Vision-en. Bere xehetasun finenetako batzuk galtzen dira, HDR10-en ateratzen denean bezala. Desaktibatuta, dagoen lekuan geratzen da, xehetasun guztiekin, eta zati bat pantailatik kanpo geratzen da. Ezer galdu gabe sartzen den film bat bere kabuz sartzen da."
+
+msgctxt "#66878"
+msgid "Native Dolby Vision, made smaller to go in whole: some of its finest detail is lost"
+msgstr "Dolby Vision natiboa, txikituta osorik sartzeko: bere xehetasun finenetako batzuk galtzen dira"
+
+msgctxt "#66879"
+msgid "Native Dolby Vision, back in its place: made smaller, it did not play smoothly"
+msgstr "Dolby Vision natiboa, bere lekura itzulita: txikituta ez zen arin joan"
+
+msgctxt "#66880"
+msgid "On: native Dolby Vision, moved into your screen at its own size"
+msgstr "Aktibatuta: Dolby Vision natiboa, zure pantailara eramanda bere tamainan"
+
+msgctxt "#66900"
+msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."
+msgstr "Proiektagailuaren irudi-modu bakoitzak bere argia, gamma eta koloreak gordetzen ditu: beste batekin, horiek ere aldatzen dira."
+
+msgctxt "#66901"
+msgid "How strong its light is. With more, its fan is louder and its lamp or laser wears out sooner."
+msgstr "Argiak duen indarra. Gehiagorekin, haizagailua ozenagoa da eta lanpara edo laserra lehenago higatzen da."
+
+msgctxt "#66902"
+msgid "The same light, in small steps."
+msgstr "Argi bera, urrats txikietan."
+
+msgctxt "#66903"
+msgid "It lowers its light by itself in dark scenes, for a deeper black, and raises it again in bright ones."
+msgstr "Argia bere kabuz jaisten du eszena ilunetan, beltz sakonago baterako, eta berriro igotzen du argietan."
+
+msgctxt "#66904"
+msgid "It closes its aperture by itself in dark scenes, for a deeper black."
+msgstr "Diafragma bere kabuz ixten du eszena ilunetan, beltz sakonago baterako."
+
+msgctxt "#66905"
+msgid "The projector's own control for a deeper black."
+msgstr "Proiektagailuaren beraren kontrola beltz sakonago baterako."
+
+msgctxt "#66906"
+msgid "The projector's own control of the contrast of dark scenes."
+msgstr "Proiektagailuaren beraren kontrola eszena ilunen kontrasterako."
+
+msgctxt "#66907"
+msgid "How the light goes from black to white. For SDR films in a dark room, 2.4 is the usual one."
+msgstr "Nola doan argia beltzetik zurira. Gela ilun batean SDR filmetarako, 2,4 da ohikoa."
+
+msgctxt "#66908"
+msgid "The curve that a gamma of your own begins from."
+msgstr "Zure gamma propioa hasten den kurba."
+
+msgctxt "#66909"
+msgid "The tint of white: a lower number is warmer. Films are made for 6500 K."
+msgstr "Zuriaren tindua: zenbaki txikiagoa beroagoa da. Filmak 6500 K-rako egiten dira."
+
+msgctxt "#66910"
+msgid "The colours that the projector expects in the signal. With one that is not that of the film, they look dull or too strong."
+msgstr "Proiektagailuak seinalean espero dituen koloreak. Filmarena ez den batekin, apalak edo indartsuegiak ikusten dira."
+
+msgctxt "#66911"
+msgid "How bright HDR looks as a whole."
+msgstr "HDR oro har zenbat distiratsu ikusten den."
+
+msgctxt "#66912"
+msgid "Whether it fits HDR to its light once for the whole film, scene by scene or frame by frame."
+msgstr "HDR bere argira film osoarentzat behin, eszenaz eszena edo fotogramaz fotograma egokitzen duen."
+
+msgctxt "#66913"
+msgid "What kind of video the projector takes the signal for. On Automatic, the signal says it."
+msgstr "Proiektagailuak seinalea zein bideo motatzat hartzen duen. Automatikoan, seinaleak esaten du."
+
+msgctxt "#66914"
+msgid "It sets the brightness of HDR by itself, from what the film says of its own light."
+msgstr "HDRren distira bere kabuz ezartzen du, filmak bere argiaz esaten duenetik."
+
+msgctxt "#66915"
+msgid "It fits HDR to your screen, whose size and gain are written in the projector's own menu."
+msgstr "HDR zure pantailara egokitzen du; pantailaren tamaina eta irabazia proiektagailuaren menuan idazten dira."
+
+msgctxt "#66916"
+msgid "How bright HDR looks with the Theater Optimizer."
+msgstr "HDR zenbat distiratsu ikusten den Theater Optimizer-ekin."
+
+msgctxt "#66917"
+msgid "It shows more pixels than its panels have, by moving each one very fast."
+msgstr "Bere panelek baino pixel gehiago erakusten ditu, bakoitza oso azkar mugituz."
+
+msgctxt "#66918"
+msgid "How it treats fine detail and edges."
+msgstr "Xehetasun finak eta ertzak nola tratatzen dituen."
+
+msgctxt "#66919"
+msgid "It makes up frames between those of the film, for a smoother movement. Off, the film stays as it was shot."
+msgstr "Filmaren fotogramen artean fotogramak asmatzen ditu, mugimendu leunagoa izateko. Desaktibatuta, filma filmatu zen bezala geratzen da."
+
+msgctxt "#66920"
+msgid "Less delay between what you press and what you see, for games. A film does not need it."
+msgstr "Sakatzen duzunaren eta ikusten duzunaren artean atzerapen gutxiago, jokoetarako. Film batek ez du behar."
+
+msgctxt "#66921"
+msgid "The range from black to white that the projector expects. Automatic suits nearly every signal."
+msgstr "Proiektagailuak beltzetik zurira espero duen barrutia. Automatikoa ia seinale guztietarako egokia da."
+
+msgctxt "#66922"
+msgid "It hides the edges of the picture."
+msgstr "Irudiaren ertzak ezkutatzen ditu."
+
+msgctxt "#66923"
+msgid "It stretches the picture for an anamorphic lens in front of the projector. Without one, leave it off."
+msgstr "Irudia luzatzen du proiektagailuaren aurreko lente anamorfiko baterako. Halakorik gabe, utzi desaktibatuta."
+
+msgctxt "#66924"
+msgid "The lock of the lens that the projector itself has."
+msgstr "Proiektagailuak berak duen lentearen blokeoa."
+
+msgctxt "#66925"
+msgid "It shows the projector's own pattern to focus by, instead of the film."
+msgstr "Proiektagailuaren beraren eredua erakusten du fokatzeko, filmaren ordez."
+
+msgctxt "#66926"
+msgid "The places of the lens that you saved in the projector. It takes some seconds to get to one."
+msgstr "Proiektagailuan gorde dituzun lentearen posizioak. Segundo batzuk behar ditu batera iristeko."
+
+msgctxt "#66927"
+msgid "The signal that reaches the projector, as the projector itself says: a way to know whether something in between changes what Hades sends."
+msgstr "Proiektagailura iristen den seinalea, proiektagailuak berak esaten duen bezala: tartean zerbaitek Hades-ek bidaltzen duena aldatzen duen jakiteko modua."
+
+msgctxt "#66928"
+msgid "How long its lamp or laser has been lit, as the projector counts it."
+msgstr "Zenbat denboraz egon den piztuta lanpara edo laserra, proiektagailuak zenbatzen duen bezala."
+
+msgctxt "#66929"
+msgid "Once off, it cools down for a while before it can be turned on again."
+msgstr "Itzalita, denbora batez hozten da berriro piztu ahal izan aurretik."
+
+msgctxt "#66930"
+msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
+msgstr "Gutxik aldatzen dutena: hasieratik hor dago zure ezarpenak Aurreratua edo Aditua mailan daudenean."
+
+msgctxt "#66931"
+msgid "A curve that is not saved yet"
+msgstr "Oraindik gorde gabeko kurba bat"
+
+msgctxt "#66932"
+msgid "Curve {}"
+msgstr "Kurba {}"
+
+msgctxt "#66933"
+msgid "Recent searches"
+msgstr "Azken bilaketak"
+
+msgctxt "#66934"
+msgid "Clear recent searches"
+msgstr "Garbitu azken bilaketak"
+
+msgctxt "#66935"
+msgid "Searches in"
+msgstr "Bilatzen da hemen"
+
+msgctxt "#66950"
+msgid "Raise the clock of the graphics card when a video falls behind"
+msgstr "Igo txartel grafikoaren erlojua bideo bat atzean geratzen denean"
+
+msgctxt "#66951"
+msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
+msgstr "AMD grafikoetarako bakarrik. Batzuek, batez ere prozesadorearen parte direnek, erloju baxuan jarraitzen dute bideo zorrotz bat erreproduzitzen den bitartean, eta fotogramak galtzen dira. Hades-ek hori neurtzen duenean, bideo horretarako erlojua igotzen du, lagungarria den egiaztatzen du, eta desegin egiten du hala ez bada. Erlojua lehen zegoenera itzultzen da bideoa amaitzean edo pausatzean. Irudiak berdinak dira; PCak energia gehiago erabiltzen du bitartean. Ez da ezer aldatzen ondo doan bideo batentzat."
+
+msgctxt "#66952"
+msgid "The graphics card does not draw all the pictures of this 3D video in time. Both views are shown."
+msgstr "Txartel grafikoak ez ditu 3D bideo honen fotograma guztiak garaiz marrazten. Bi ikuspegiak erakusten dira."
+
+msgctxt "#66953"
+msgid "Copying the pictures of the two views of this 3D video takes longer than there is time for. Both views are shown."
+msgstr "3D bideo honen bi ikuspegien fotogramak kopiatzeak dagoen denbora baino gehiago behar du. Bi ikuspegiak erakusten dira."
+
+msgctxt "#66954"
+msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
+msgstr "3D bideo hau segundoko fotograma gutxiagorekin erakusten da, distantzia berdinetan: txartel grafikoak ez ditu guztiak garaiz marrazten."
+
+msgctxt "#66955"
+msgid "The video is shown in a 48 Hz mode that the display does not announce. Keep it only if the whole picture is steady and its colours are right, in the video and in this window: some displays show nothing, and others a picture broken into lines or with wrong colours. Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
+msgstr "Bideoa pantailak iragartzen ez duen 48 Hz-ko modu batean erakusten da. Mantendu irudi osoa egonkor badago eta koloreak ondo badaude, bai bideoan bai leiho honetan: pantaila batzuek ez dute ezer erakusten, eta beste batzuek marretan hautsitako edo kolore okerreko irudia. Erantzunik gabe, Kodi bere aukerara itzuliko da {0} segundo barru. Erantzuna pantaila honetarako gordetzen da."
+
+msgctxt "#66956"
+msgid "Kodi is back in its own choice. The next video of 48 fps tries another form of 48 Hz on this display."
+msgstr "Kodi bere aukeran dago berriro. Hurrengo 48 fps-ko bideoak 48 Hz-ren beste modu bat probatuko du pantaila honetan."
+
+msgctxt "#66957"
+msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of a mode of the display's own, for that video only. Two forms are tried, one after the other: the display's 60 Hz mode at four fifths of its speed, which needs the least of the cable and the display, only where the display's own description allows it; and, with the next such video, its 24 Hz mode at twice its speed. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. A 3D video gets it only where the display is switched to 3D with its remote: with Switch the display to 3D (HDMI) at Automatic, keep 2160p or Off, unless the display takes that 3D by itself. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 60 or 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back."
+msgstr "Desaktibatuta (lehenetsia): 47,952 edo 48 fps-ko bideo bat pantailak iragartzen dituen moduen artean Kodik aukeratzen duenean erreproduzitzen da. Aktibatuta: pantailak tamaina horretan 48 Hz-ko modurik iragartzen ez badu, halako bideo batek pantailaren beraren modu batetik egindako bat jasotzen du, bideo horretarako bakarrik. Bi modu probatzen dira, bata bestearen ondoren: pantailaren 60 Hz-ko modua bere abiaduraren lau bostenetan, kableari eta pantailari gutxien eskatzen diena, pantailaren beraren deskribapenak onartzen duen lekuan bakarrik; eta, hurrengo halako bideoarekin, bere 24 Hz-ko modua abiadura bikoitzean. Pantaila batean, tamaina batean eta SDR edo HDRrako lehen aldian, Kodik irudia zuzena den galdetzen du, eta bere aukerara itzultzen da bere kabuz 15 segundoren buruan erantzunik gabe; erantzuna pantaila horretarako gordetzen da. Ezarpena desaktibatzeak erantzun guztiak ahazten ditu: berriro aktibatuta, berriro galdetzen du. 3D bideo batek pantaila 3D-ra bere urruneko kontrolarekin aldatzen den lekuan bakarrik jasotzen du: Aldatu pantaila 3D-ra (HDMI) aukera Automatikoa, mantendu 2160p edo Desaktibatuta dagoela, pantailak 3D hori bere kabuz hartzen ez badu behintzat. Ez Kodiren aukerak dagoeneko irudi bakoitza kopuru berean erakusten badu, ez advancedsettings.xml fitxategiko freskatze-tasaren gainidazketarekin, ezta Bideoa bere maiztasunean VRR bidez erreproduzitzen den lekuan ere; zerrenda zuriarekin, tamaina horretako 60 edo 24 Hz-ko modua duen lekuan bakarrik. Dolby Vision natiboa ez da 48 Hz-tan bidaltzen (48 Hz-ko edozein modutan bezala). Arriskua: iragartzen ez duen modu batean, pantailak baliteke irudirik ez erakustea, edo oker bat: itxaron 15 segundo, edo sakatu Atzera."
+
+msgctxt "#66958"
+msgid "Swap the eyes (until Kodi is closed)"
+msgstr "Trukatu begiak (Kodi itxi arte)"
+
+msgctxt "#66959"
+msgid "For glasses that show each eye the picture of the other one. Some active glasses (DLP-Link) do it at random each time they are turned on: depth looks wrong, and what is near seems far, in every film and in the menus too. Everything goes to the other eye: the film, the subtitles and the menus. It lasts until Kodi is closed and is not kept with the film. Also with Ctrl+Shift+E on a keyboard or the blue key of a remote held down, while the video is on the screen, and as the action StereoSwapEyes for any other key."
+msgstr "Begi bakoitzari bestearen irudia erakusten dioten betaurrekoetarako. Betaurreko aktibo batzuek (DLP-Link) ausaz egiten dute hori pizten diren aldiro: sakontasuna gaizki ikusten da, eta hurbil dagoena urrun dirudi, film guztietan eta menuetan ere bai. Dena beste begira doa: filma, azpitituluak eta menuak. Kodi itxi arte irauten du eta ez da filmarekin gordetzen. Teklatuko Ctrl+Shift+E tekleekin edo urruneko kontrolaren botoi urdina sakatuta mantenduz ere bai, bideoa pantailan dagoen bitartean, eta StereoSwapEyes ekintza gisa beste edozein teklatarako."
+
+msgctxt "#66960"
+msgid "For a film whose own two pictures are the wrong way round: depth looks wrong in this film, and right in the menus and in others. Only the film changes, and it is kept with it. Where every film and the menus look wrong, the glasses are the cause: use \"Swap the eyes\"."
+msgstr "Bere bi irudiak alderantziz dituen film baterako: sakontasuna gaizki ikusten da film honetan, eta ondo menuetan eta besteetan. Filma bakarrik aldatzen da, eta harekin gordetzen da. Film guztiak eta menuak gaizki ikusten badira, betaurrekoak dira kausa: erabili ‘Trukatu begiak’."
+
+msgctxt "#66961"
+msgid "Eyes swapped, until Kodi is closed"
+msgstr "Begiak trukatuta, Kodi itxi arte"
+
+msgctxt "#66962"
+msgid "Eyes no longer swapped"
+msgstr "Begiak ez daude trukatuta jada"
+
+msgctxt "#66963"
+msgid "Nothing is shown in 3D now: the eyes stay as they are"
+msgstr "Orain ez da ezer 3D-n erakusten: begiak dauden bezala geratzen dira"
+
+msgctxt "#66964"
+msgid "Depth of the whole 3D picture"
+msgstr "3D irudi osoaren sakontasuna"
+
+msgctxt "#66965"
+msgid "Moves the whole picture of 3D videos nearer or farther: each step moves the pictures of the two eyes apart by a thousandth of the width, half to each eye. 0 (the default) leaves the film as it was made. Above 0 everything comes towards you; below 0 everything moves back, behind the screen, which helps where things leave the screen too much or the edges of the screen cut them. Subtitles and menus go with it. It changes where everything stands, not how much depth there is between things. Where nothing of the film would be left for one of the eyes, a thin black strip is shown at both sides, a hundredth of the width at most: nothing is made up and the picture is not enlarged. On a large screen use small steps: your eyes must never have to turn outwards. It is seen as it changes in the 3D menu and the video settings of the player, and applies to every 3D video until it is changed."
+msgstr "3D bideoen irudi osoa hurbilago edo urrunago eramaten du: urrats bakoitzak bi begien irudiak zabaleraren milaren bat banantzen ditu, erdia begi bakoitzari. 0 (lehenetsia) filma egin zen bezala uzten du. 0tik gora dena zuregana dator; 0tik behera dena atzera doa, pantailaren atzera, eta horrek laguntzen du gauzak pantailatik gehiegi irteten direnean edo pantailaren ertzek mozten dituztenean. Azpitituluak eta menuak ere harekin doaz. Gauza bakoitza non dagoen aldatzen du, ez gauzen arteko sakontasuna zenbat den. Filmean begi batentzat ezer geratuko ez litzatekeen lekuan, marra beltz fin bat erakusten da bi aldeetan, gehienez zabaleraren ehunen bat: ez da ezer asmatzen eta irudia ez da handitzen. Pantaila handi batean erabili urrats txikiak: zure begiek ez dute inoiz kanpora biratu behar. Aldatzen den heinean ikusten da erreproduzitzailearen 3D menuan eta bideo-ezarpenetan, eta 3D bideo guztiei aplikatzen zaie aldatu arte."
+
+msgctxt "#66966"
+msgid "Nothing is shown in 3D now: there is no depth to change"
+msgstr "Orain ez da ezer 3D-n erakusten: ez dago sakontasunik aldatzeko"
+
+msgctxt "#66967"
+msgid "3D: a whole picture for each eye"
+msgstr "3D: irudi oso bat begi bakoitzerako"
+
+msgctxt "#66968"
+msgid "Which eye sees what, how much leaks from one eye to the other, fine lines, depth, black, white and greys. 1920x1080 for each eye, as on a 3D Blu-ray."
+msgstr "Zein begik zer ikusten duen, zenbat ihes egiten duen begi batetik bestera, marra finak, sakontasuna, beltza, zuria eta grisak. 1920x1080 begi bakoitzerako, 3D Blu-ray batean bezala."
+
+msgctxt "#66969"
+msgid "3D: side by side, half"
+msgstr "3D: alboz albo, erdia"
+
+msgctxt "#66970"
+msgid "The same test pictures as in the films with both eyes side by side in one picture: half the width for each eye."
+msgstr "Filmetako proba-irudi berak, bi begiak alboz albo irudi bakarrean: zabaleraren erdia begi bakoitzerako."
+
+msgctxt "#66971"
+msgid "3D: top and bottom, half"
+msgstr "3D: gainean / azpian, erdia"
+
+msgctxt "#66972"
+msgid "The same cards as in the films with one eye above the other in one picture: half the height for each eye."
+msgstr "Filmetako txartel berak, begi bat bestearen gainean irudi bakarrean: altueraren erdia begi bakoitzerako."
+
+msgctxt "#66973"
+msgid "Which eye sees what"
+msgstr "Zein begik zer ikusten duen"
+
+msgctxt "#66974"
+msgid "Close your right eye: only an arrow to the left and an L must be left. Close the left one: only an arrow to the right and an R. If it is the other way round, the eyes are swapped: press Ctrl+Shift+E, or hold down the blue key of the remote."
+msgstr "Itxi eskuineko begia: ezkerrerako gezi bat eta L bat bakarrik geratu behar dira. Itxi ezkerrekoa: eskuinerako gezi bat eta R bat bakarrik. Alderantziz bada, begiak trukatuta daude: sakatu Ctrl+Shift+E, edo eutsi sakatuta urruneko kontrolaren botoi urdinari."
+
+msgctxt "#66975"
+msgid "What leaks from one eye to the other"
+msgstr "Begi batetik bestera ihes egiten duena"
+
+msgctxt "#66976"
+msgid "Close one eye, then the other: the left eye must see pure red, and the right eye pure green. What each one sees of the other colour is light that leaks."
+msgstr "Itxi begi bat, gero bestea: ezkerreko begiak gorri hutsa ikusi behar du, eta eskuinekoak berde hutsa. Bakoitzak beste koloretik ikusten duena ihes egiten duen argia da."
+
+msgctxt "#66977"
+msgid "How much leaks"
+msgstr "Zenbat ihes egiten duen"
+
+msgctxt "#66978"
+msgid "Close your left eye and look at the top; then the right one, and look at the bottom. The big rectangle beside the numbers must be black. If it is grey, the patch that looks like it says how many per cent of the light leaks."
+msgstr "Itxi ezkerreko begia eta begiratu goialdea; gero eskuinekoa, eta begiratu behealdea. Zenbakien ondoko laukizuzen handiak beltza izan behar du. Grisa bada, haren antza duen adabakiak esaten du argiaren zenbat ehunekok egiten duen ihes."
+
+msgctxt "#66979"
+msgid "Detail of each eye"
+msgstr "Begi bakoitzaren xehetasuna"
+
+msgctxt "#66980"
+msgid "Lines 1, 2 and 4 pixels thick: upright above, lying below. Where they look like the even grey on the right, that detail is lost: above, part of the width; below, part of the height."
+msgstr "1, 2 eta 4 pixeleko lodiera duten marrak: zutik goian, etzanda behean. Eskuineko gris uniformearen antza dutenean, xehetasun hori galdu da: goian, zabaleraren zati bat; behean, altueraren zati bat."
+
+msgctxt "#66981"
+msgid "Depth"
+msgstr "Sakontasuna"
+
+msgctxt "#66982"
+msgid "The boxes must come closer from 1 to 5: 1 is the farthest, 3 is on the screen and 5 is the nearest. If they move away instead, the eyes are swapped."
+msgstr "Koadroak hurbildu egin behar dira 1etik 5era: 1 da urrunena, 3 pantailan dago eta 5 hurbilena. Urruntzen badira, begiak trukatuta daude."
+
+msgctxt "#66983"
+msgid "Black in 3D"
+msgstr "Beltza 3D-n"
+
+msgctxt "#66984"
+msgid "With the glasses on, the bars in the middle and on the right must just show; the one on the left must not."
+msgstr "Betaurrekoak jantzita, erdiko eta eskuineko barrak ozta-ozta ikusi behar dira; ezkerrekoa ez."
+
+msgctxt "#66985"
+msgid "White in 3D"
+msgstr "Zuria 3D-n"
+
+msgctxt "#66986"
+msgid "The six bars on the left, up to white, must be told apart from one another. If they are all alike, the picture has been made brighter than it can show."
+msgstr "Ezkerreko sei barrak, zurira arte, elkarrengandik bereizi behar dira. Guztiak berdinak badira, irudia erakutsi daitekeena baino distiratsuago egin da."
+
+msgctxt "#66987"
+msgid "Greys in 3D"
+msgstr "Grisak 3D-n"
+
+msgctxt "#66988"
+msgid "The ramp must be even and without colour, and each step below it must be told from the next one."
+msgstr "Arrapalak uniformea eta kolorerik gabea izan behar du, eta haren azpiko urrats bakoitza hurrengotik bereizi behar da."
+
+msgctxt "#66989"
+msgid "Shown in"
+msgstr "Honela erakutsia"
+
+msgctxt "#66990"
+msgid "Brighter in 3D"
+msgstr "Distiratsuagoa 3D-n"
+
+msgctxt "#66991"
+msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
+msgstr "3D betaurrekoek argiaren erdia baino gehiago kentzen dute. Honek 3D-n erakusten denaren erdiko tonuak igotzen ditu, bi begietan berdin. Beltza eta zuririk distiratsuena dauden lekuan geratzen dira, eta ez da ezer aldatzen 2D-n. Ez du eraginik Dolby Vision-ean edo zure pantailak berez egokitzen duen HDRn."
+
+msgctxt "#66992"
+msgid "This display takes 3D only up to {0}: it goes out there, and the display switches to 3D by itself. Each eye has {1}.[CR]At {2} each eye would have {3}. {4}"
+msgstr "Pantaila honek 3D {0}-raino bakarrik onartzen du: hor ateratzen da, eta pantaila bere kabuz aldatzen da 3D-ra. Begi bakoitzak {1} du.[CR]{2}-n begi bakoitzak {3} izango luke. {4}"
+
+msgctxt "#66993"
+msgid "You then switch the display to 3D yourself, with its remote control, at the start and at the end of each film."
+msgstr "Orduan zuk aldatzen duzu pantaila 3D-ra, haren urruneko kontrolarekin, film bakoitzaren hasieran eta amaieran."
+
+msgctxt "#66994"
+msgid "Hades then switches the projector to 3D over the network, and back at the end of the film."
+msgstr "Orduan Hades-ek proiektagailua 3D-ra aldatzen du sarearen bidez, eta atzera filmaren amaieran."
+
+msgctxt "#66995"
+msgid "Keep {0}"
+msgstr "Mantendu {0}"
+
+msgctxt "#66996"
+msgid "Stay at {0}"
+msgstr "Geratu {0}-n"
+
+msgctxt "#66997"
+msgid "Switch the projector to 3D"
+msgstr "Aldatu proiektagailua 3D-ra"
+
+msgctxt "#66998"
+msgid "Some 3D goes out without telling the projector, which then shows the two halves side by side: 3D at 2160p on a projector that takes 3D only up to 1080p, or at a 48 Hz it does not announce. With this on, Hades sets the projector's own 3D setting as such a film starts, and puts back what it had when it ends. Only on the JVC models that have this command; on the others nothing is sent."
+msgstr "3D batzuk proiektagailuari esan gabe ateratzen dira, eta orduan bi erdiak alboz albo erakusten ditu: 3D 2160p-n 3D 1080p-raino bakarrik onartzen duen proiektagailu batean, edo iragartzen ez duen 48 Hz batean. Hau aktibatuta, Hades-ek proiektagailuaren 3D ezarpen propioa jartzen du halako film bat hastean, eta zuena itzultzen du amaitzean. Agindu hori duten JVC modeloetan bakarrik; besteetan ez da ezer bidaltzen."
+
+msgctxt "#67000"
+msgid "Safe picture"
+msgstr "Irudi segurua"
+
+msgctxt "#67001"
+msgid "A phone asked for the simplest picture there is, 1080p at 60 Hz without HDR. What you had before is kept. What do you want to do with it?"
+msgstr "Telefono batek dagoen irudirik sinpleena eskatu du, 1080p 60 Hz-tan HDRrik gabe. Lehen zenuena gordeta dago. Zer egin nahi duzu harekin?"
+
+msgctxt "#67002"
+msgid "Back to mine"
+msgstr "Itzuli nirera"
+
+msgctxt "#67003"
+msgid "Keep this one"
+msgstr "Mantendu hau"
+
+msgctxt "#67004"
+msgid "Decide later"
+msgstr "Erabaki geroago"
+
+msgctxt "#67005"
+msgid "Key for one phone"
+msgstr "Telefono bakar baterako gakoa"
+
+msgctxt "#67006"
+msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to keep it until then?"
+msgstr "Telefono hau abio-partizioan zegoen gakoarekin sartu da: {0:s}. Telebistak zergatik ez duen ezer erakusten ikus dezake, txostena hartu eta irudi segurua eskatu, eta besterik ez. Egun batean bere kabuz amaitzen da. Ordura arte mantendu nahi duzu?"
+
+msgctxt "#67007"
+msgid "Keep it"
+msgstr "Mantendu"
+
+msgctxt "#67008"
+msgid "Take it away"
+msgstr "Kendu"
+
+msgctxt "#67009"
+msgid "It was in the boot partition. No phone has come in with it yet."
+msgstr "Abio-partizioan zegoen. Oraindik ez da telefonorik sartu harekin."
+
+msgctxt "#67010"
+msgid "Only for a TV that shows nothing"
+msgstr "Ezer erakusten ez duen telebista baterako bakarrik"
+
+msgctxt "#67011"
+msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
+msgstr "Gako hau kendu? Ez da inor sartuko harekin, eta ez da beste ezer aldatzen."
+
+msgctxt "#67040"
+msgid "Calibrate with a colour meter"
+msgstr "Kalibratu kolore-neurgailu batekin"
+
+msgctxt "#67041"
+msgid "A colour meter is a small USB device that looks at the screen and reads its light. With one plugged in, Hades shows some colours, reads what the display really gives and corrects the rest, step by step and in plain words. Nothing changes until you keep the result, and one button puts back what there was. Without a meter it says which ones work."
+msgstr "Kolore-neurgailua pantailari begiratu eta haren argia irakurtzen duen USB gailu txiki bat da. Bat konektatuta, Hades-ek kolore batzuk erakusten ditu, pantailak benetan ematen duena irakurtzen du eta gainerakoa zuzentzen du, urratsez urrats eta hitz xumeetan. Ez da ezer aldatzen emaitza mantendu arte, eta botoi batek lehen zegoena itzultzen du. Neurgailurik gabe, zeinek funtzionatzen duten esaten du."
+
+msgctxt "#67042"
+msgid "The meter reads what this display really shows, and Hades corrects the rest. Nothing changes until you keep the result, and one button puts back what there was."
+msgstr "Neurgailuak pantaila honek benetan erakusten duena irakurtzen du, eta Hades-ek gainerakoa zuzentzen du. Ez da ezer aldatzen emaitza mantendu arte, eta botoi batek lehen zegoena itzultzen du."
+
+msgctxt "#67043"
+msgid "Meter: {0:s}"
+msgstr "Neurgailua: {0:s}"
+
+msgctxt "#67044"
+msgid "No colour meter is plugged in: a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on."
+msgstr "Ez dago kolore-neurgailurik konektatuta: pantaila baten argia irakurtzen duen USB gailu txiki bat da. Hauek funtzionatzen dute: {0:s}. Konektatu bat eta honek aurrera jarraituko du."
+
+msgctxt "#67045"
+msgid "It corrects SDR, and the HDR and Dolby Vision that Hades adapts to this display. Native Dolby Vision stays as it is: there the TV makes the picture."
+msgstr "SDR zuzentzen du, eta Hades-ek pantaila honetara egokitzen dituen HDR eta Dolby Vision. Dolby Vision natiboa dagoen bezala geratzen da: hor telebistak egiten du irudia."
+
+msgctxt "#67046"
+msgid "Put back what there was ({0:s})"
+msgstr "Itzuli lehen zegoena ({0:s})"
+
+msgctxt "#67047"
+msgid "Something is playing, and it has to stop while the display is measured. You can go on with it afterwards. Stop it?"
+msgstr "Zerbait erreproduzitzen ari da, eta gelditu egin behar da pantaila neurtzen den bitartean. Ondoren jarraitu ahal izango duzu harekin. Gelditu?"
+
+msgctxt "#67048"
+msgid "This meter needs some codes"
+msgstr "Neurgailu honek kode batzuk behar ditu"
+
+msgctxt "#67049"
+msgid "They come with ArgyllCMS, a free program. Download them now from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
+msgstr "ArgyllCMS programa librearekin datoz. Orain deskargatu Debian-etik, argitaratzen duena? 7 MB-ko deskarga da, oraingoan bakarrik, eta kodeak baino ez dira gordetzen."
+
+msgctxt "#67050"
+msgid "Without the internet, that same file can be given to Hades from its page in a browser."
+msgstr "Internetik gabe, fitxategi bera Hades-i eman dakioke haren orritik, nabigatzaile batean."
+
+msgctxt "#67051"
+msgid "Downloading the codes…"
+msgstr "Kodeak deskargatzen…"
+
+msgctxt "#67052"
+msgid "One moment…"
+msgstr "Une bat…"
+
+msgctxt "#67053"
+msgid "Cover the meter"
+msgstr "Estali neurgailua"
+
+msgctxt "#67054"
+msgid "This meter reads its own dark first. Put its cap on, or lay it face down on a table, and go on."
+msgstr "Neurgailu honek bere iluna irakurtzen du lehenik. Jarri tapa, edo utzi mahai baten gainean ahoz behera, eta jarraitu."
+
+msgctxt "#67055"
+msgid "Put the meter on the square"
+msgstr "Jarri neurgailua laukiaren gainean"
+
+msgctxt "#67056"
+msgid "Hang it over the top of the screen, with its lens flat against the grey square, and leave it still. With a projector, stand it facing the square. Turn the lights down."
+msgstr "Eskegi pantailaren goiko aldetik, lentea lauki grisaren kontra lau-lauan, eta utzi geldi. Proiektagailu batekin, jarri zutik laukiari begira. Jaitsi argiak."
+
+msgctxt "#67057"
+msgid "It reads {0:s} cd/m²"
+msgstr "{0:s} cd/m² irakurtzen du"
+
+msgctxt "#67058"
+msgid "Its readings agree: you can go on."
+msgstr "Bere irakurketak bat datoz: aurrera egin dezakezu."
+
+msgctxt "#67059"
+msgid "Waiting for its readings to agree…"
+msgstr "Bere irakurketak bat etorri arte zain…"
+
+msgctxt "#67060"
+msgid "Check the meter"
+msgstr "Egiaztatu neurgailua"
+
+msgctxt "#67061"
+msgid "Measuring. There are only colours on the screen now; any button makes a pause."
+msgstr "Neurtzen. Pantailan koloreak bakarrik daude orain; edozein botoik pausa egiten du."
+
+msgctxt "#67062"
+msgid "The meter reads this display well"
+msgstr "Neurgailuak ondo irakurtzen du pantaila hau"
+
+msgctxt "#67063"
+msgid "Its readings repeat to within {0:s} %."
+msgstr "Bere irakurketak %{0:s} barruan errepikatzen dira."
+
+msgctxt "#67064"
+msgid "The room is dark enough."
+msgstr "Gela nahiko ilun dago."
+
+msgctxt "#67065"
+msgid "Some light of the room, or of the display itself, is in its black ({0:s} cd/m²). With less light in the room the dark tones come out better."
+msgstr "Gelako edo pantailaren beraren argi pixka bat dago haren beltzean ({0:s} cd/m²). Gelan argi gutxiagorekin tonu ilunak hobeto ateratzen dira."
+
+msgctxt "#67066"
+msgid "What kind of display is it?"
+msgstr "Zer motatako pantaila da?"
+
+msgctxt "#67067"
+msgid "Each kind makes its light in its own way, and the meter reads better when it knows. It is on the box, or on the page of the shop."
+msgstr "Mota bakoitzak bere argia modu batean sortzen du, eta neurgailuak hobeto irakurtzen du hori dakienean. Kutxan dago, edo dendaren orrian."
+
+msgctxt "#67068"
+msgid "LED or LCD TV (the usual kind, neither QLED nor OLED)"
+msgstr "LED edo LCD telebista (ohikoa, ez QLED ez OLED)"
+
+msgctxt "#67069"
+msgid "Wide-colour LED or LCD (its box says wide colour, or DCI-P3)"
+msgstr "Kolore zabaleko LED edo LCD (kutxak kolore zabala edo DCI-P3 dio)"
+
+msgctxt "#67070"
+msgid "QLED or quantum dots (QNED, ULED, NanoCell)"
+msgstr "QLED edo puntu kuantikoak (QNED, ULED, NanoCell)"
+
+msgctxt "#67071"
+msgid "Wide-colour monitor (its box says GB-LED)"
+msgstr "Kolore zabaleko monitorea (kutxak GB-LED dio)"
+
+msgctxt "#67072"
+msgid "Older LCD with a lamp (CCFL)"
+msgstr "LCD zaharragoa lanpararekin (CCFL)"
+
+msgctxt "#67073"
+msgid "Mini-LED (Neo QLED, QD-Mini LED)"
+msgstr "Mini-LED (Neo QLED, QD-Mini LED)"
+
+msgctxt "#67074"
+msgid "OLED (LG, Sony, Panasonic, Philips)"
+msgstr "OLED (LG, Sony, Panasonic, Philips)"
+
+msgctxt "#67075"
+msgid "QD-OLED (Samsung, Sony, and many monitors)"
+msgstr "QD-OLED (Samsung, Sony eta monitore asko)"
+
+msgctxt "#67076"
+msgid "Laser of three colours (projector or TV: RGB, Triple Laser)"
+msgstr "Hiru koloreko laserra (proiektagailua edo telebista: RGB, Triple Laser)"
+
+msgctxt "#67077"
+msgid "Laser and phosphor projector (the usual laser, a blue one)"
+msgstr "Laser eta fosforo proiektagailua (ohiko laserra, urdina)"
+
+msgctxt "#67078"
+msgid "Projector with a lamp or LEDs"
+msgstr "Lanpara edo LED proiektagailua"
+
+msgctxt "#67079"
+msgid "I do not know"
+msgstr "Ez dakit"
+
+msgctxt "#67080"
+msgid "It goes on just the same. The colours may come out a little less exact."
+msgstr "Berdin jarraitzen du. Koloreak apur bat zehatzagoak ez izatea gerta daiteke."
+
+msgctxt "#67081"
+msgid "Your own file"
+msgstr "Zure fitxategia"
+
+msgctxt "#67082"
+msgid "What shall we measure?"
+msgstr "Zer neurtuko dugu?"
+
+msgctxt "#67083"
+msgid "Most of TV, and films in HD."
+msgstr "Telebista gehiena, eta HD filmak."
+
+msgctxt "#67084"
+msgid "HDR10, HLG and Dolby Vision, where Hades adapts them to this display."
+msgstr "HDR10, HLG eta Dolby Vision, Hades-ek pantaila honetara egokitzen dituen lekuan."
+
+msgctxt "#67085"
+msgid "With your settings SDR goes out inside HDR, so it is corrected with HDR."
+msgstr "Zure ezarpenekin SDR HDR barruan ateratzen da, beraz HDRrekin zuzentzen da."
+
+msgctxt "#67086"
+msgid "Now this display does not say that it takes HDR. On many TVs it is turned on in the settings of its HDMI input."
+msgstr "Orain pantaila honek ez du HDR onartzen duenik esaten. Telebista askotan HDMI sarreraren ezarpenetan aktibatzen da."
+
+msgctxt "#67087"
+msgid "With this graphics card the picture goes out in a way that cannot be corrected."
+msgstr "Txartel grafiko honekin irudia zuzendu ezin den moduan ateratzen da."
+
+msgctxt "#67088"
+msgid "The TV's own picture mode"
+msgstr "Telebistaren beraren irudi-modua"
+
+msgctxt "#67089"
+msgid "Choose in the TV the picture mode that you watch films with, usually Cinema or Filmmaker, and turn off what changes the brightness by itself. The correction is made for that mode: if you change it, measure again."
+msgstr "Aukeratu telebistan filmak ikusteko erabiltzen duzun irudi-modua, normalean Cinema edo Filmmaker, eta desaktibatu distira bere kabuz aldatzen duena. Zuzenketa modu horretarako egiten da: aldatzen baduzu, neurtu berriro."
+
+msgctxt "#67090"
+msgid "How much?"
+msgstr "Zenbat?"
+
+msgctxt "#67091"
+msgid "About {0:s} min."
+msgstr "{0:s} min inguru."
+
+msgctxt "#67092"
+msgid "Only measure"
+msgstr "Neurtu bakarrik"
+
+msgctxt "#67093"
+msgid "Writes down the real brightness, black and colours of your display. It corrects nothing."
+msgstr "Zure pantailaren benetako distira, beltza eta koloreak idazten ditu. Ez du ezer zuzentzen."
+
+msgctxt "#67094"
+msgid "Measure and correct the greys"
+msgstr "Neurtu eta zuzendu grisak"
+
+msgctxt "#67095"
+msgid "Whites and greys lose their tint, and shadows and lights go where they should."
+msgstr "Zuriek eta grisek tindua galtzen dute, eta itzalak eta argiak joan behar duten lekura doaz."
+
+msgctxt "#67096"
+msgid "All of it"
+msgstr "Dena"
+
+msgctxt "#67097"
+msgid "The greys, and the colours too."
+msgstr "Grisak, eta koloreak ere bai."
+
+msgctxt "#67098"
+msgid "Colours that are measured"
+msgstr "Neurtzen diren koloreak"
+
+msgctxt "#67099"
+msgid "Size of the square"
+msgstr "Laukiaren tamaina"
+
+msgctxt "#67100"
+msgid "Dolby Vision for 3D films shown in 2D"
+msgstr "Dolby Vision 2D-n erakusten diren 3D filmetarako"
+
+msgctxt "#67101"
+msgid "Some 3D films are made in Dolby Vision, those for the Vision Pro for example. When one of them plays in 2D, LibreELEC Hades sends it as HDR10, rebuilt with its Dolby Vision, or as HLG where the film is made over HLG. With this on, it goes out as Dolby Vision, as any other film does. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. In 3D nothing changes. It has not been tried on a real display yet."
+msgstr "3D film batzuk Dolby Vision-en eginda daude, Vision Pro-rako eginak adibidez. Haietako bat 2D-n erreproduzitzen denean, LibreELEC Hades-ek HDR10 gisa bidaltzen du, bere Dolby Vision-ekin berreraikita, edo HLG gisa filma HLGren gainean eginda dagoenean. Hau aktibatuta, Dolby Vision gisa ateratzen da, beste edozein film bezala. Hau aktibatzean, proba-eredu bat erreproduzitzen da segundo batzuez eta ondo ikusten duzun galdetzen dizute. Pantaila ilun geratzen bada, ez egin ezer: dena berez itzultzen da eta hau desaktibatuta geratzen da. Zure baiezkoa pantaila honetarako bakarrik gordetzen da. 3D-n ez da ezer aldatzen. Oraindik ez da benetako pantaila batean probatu."
+
+msgctxt "#67102"
+msgid "A test pattern will play for a few seconds in Dolby Vision, coded as these films are.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Proba-eredu bat erreproduzituko da segundo batzuez Dolby Vision-en, film hauek bezala kodetuta.[CR][CR]Koloreak ondo ikusten badituzu, aukeratu Bai galdetzen dizutenean. Pantaila ilun geratzen bada edo koloreak gaizki badaude, ez egin ezer: dena berez itzultzen da."
+
+msgctxt "#67103"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes sends 3D films shown in 2D as Dolby Vision to this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Proba-eredua ikusten duzu, koloreak ondo dituela? Zure telebistak seinale mota erakusten badu, Dolby Vision esan beharko luke.[CR]Baiezkoak 2D-n erakusten diren 3D filmak Dolby Vision gisa bidaltzen ditu pantaila honetara. Erantzunik gabe, dena 15 segundo barru itzultzen da."
+
+msgctxt "#67104"
+msgid "3D films shown in 2D go out as Dolby Vision to this display"
+msgstr "2D-n erakusten diren 3D filmak Dolby Vision gisa ateratzen dira pantaila honetara"
+
+msgctxt "#67105"
+msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
+msgstr "Telebistaren sarrera honek ez du orain Dolby Vision eskaintzen, edo Dolby Vision irteera natiboa desaktibatuta dago. Telebista askotan itzuli egiten da sarrera joko-modutik irteten denean. Orduan aktibatu hau berriro. Ordura arte film hauek lehen bezala ateratzen dira."
+
+msgctxt "#67106"
+msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
+msgstr "Dolby Vision bideo honek bere koloreak egiteko erabiltzen dituen datuak falta dira fitxategiaren zati honetan. Koloreak gutxi gorabeherakoak dira datuak itzuli arte."
+
+msgctxt "#67107"
+msgid "\"Dolby Vision for 3D films shown in 2D\" is off"
+msgstr "‘Dolby Vision 2D-n erakusten diren 3D filmetarako’ desaktibatuta dago"
+
+msgctxt "#67108"
+msgid "this part of the file has no Dolby Vision data"
+msgstr "fitxategiaren zati honek ez du Dolby Vision daturik"
+
+msgctxt "#67150"
+msgid "Ready to measure"
+msgstr "Neurtzeko prest"
+
+msgctxt "#67151"
+msgid "There will be only colours on the screen. Leave the meter where it is and the room dark. Any button makes a pause, and nothing changes until you keep the result."
+msgstr "Pantailan koloreak bakarrik egongo dira. Utzi neurgailua dagoen lekuan eta gela ilunpean. Edozein botoik pausa egiten du, eta ez da ezer aldatzen emaitza mantendu arte."
+
+msgctxt "#67152"
+msgid "Pause"
+msgstr "Pausa"
+
+msgctxt "#67153"
+msgid "About {0:s} min left. Nothing has changed."
+msgstr "{0:s} min inguru falta dira. Ez da ezer aldatu."
+
+msgctxt "#67154"
+msgid "Nothing has changed."
+msgstr "Ez da ezer aldatu."
+
+msgctxt "#67155"
+msgid "Stop measuring"
+msgstr "Gelditu neurtzea"
+
+msgctxt "#67156"
+msgid "Plug the meter in again"
+msgstr "Konektatu neurgailua berriro"
+
+msgctxt "#67157"
+msgid "It goes on where it was: nothing of what was read is lost."
+msgstr "Zegoen lekutik jarraitzen du: irakurritako ezer ez da galtzen."
+
+msgctxt "#67158"
+msgid "This is another meter. Plug in the one that it began with."
+msgstr "Beste neurgailu bat da hau. Konektatu hasieran erabilitakoa."
+
+msgctxt "#67159"
+msgid "It is better with the correction"
+msgstr "Hobea da zuzenketarekin"
+
+msgctxt "#67160"
+msgid "This display was right already"
+msgstr "Pantaila hau ondo zegoen lehendik ere"
+
+msgctxt "#67161"
+msgid "No correction made it better, so there is none."
+msgstr "Zuzenketa batek ere ez du hobetu, beraz ez dago bakar bat ere."
+
+msgctxt "#67162"
+msgid "This is what your display gives"
+msgstr "Hau da zure pantailak ematen duena"
+
+msgctxt "#67163"
+msgid "Colours: how far off they are"
+msgstr "Koloreak: zenbat desbideratzen diren"
+
+msgctxt "#67164"
+msgid "Greys: how far off they are"
+msgstr "Grisak: zenbat desbideratzen diren"
+
+msgctxt "#67165"
+msgid "Around 1, the eye hardly sees the difference; the lower the better."
+msgstr "1 inguruan, begiak ia ez du aldea ikusten; zenbat eta txikiagoa, orduan eta hobea."
+
+msgctxt "#67166"
+msgid "Its brightest white"
+msgstr "Bere zuririk distiratsuena"
+
+msgctxt "#67167"
+msgid "See it, half and half"
+msgstr "Ikusi erdi eta erdi"
+
+msgctxt "#67168"
+msgid "Leave it as it was"
+msgstr "Utzi zegoen bezala"
+
+msgctxt "#67169"
+msgid "Save a report"
+msgstr "Gorde txosten bat"
+
+msgctxt "#67170"
+msgid "Saved as {0:s}, with the other files of calibration."
+msgstr "{0:s} izenarekin gordeta, kalibrazioko gainerako fitxategiekin."
+
+msgctxt "#67171"
+msgid "Let Hades adapt HDR to this display"
+msgstr "Utzi Hades-i HDR pantaila honetara egokitzen"
+
+msgctxt "#67172"
+msgid "With what was measured. Turned off, the display does it in its own way."
+msgstr "Neurtutakoarekin. Desaktibatuta, pantailak bere modura egiten du."
+
+msgctxt "#67173"
+msgid "Left: as it was. Right: corrected."
+msgstr "Ezkerrean: zegoen bezala. Eskuinean: zuzenduta."
+
+msgctxt "#67174"
+msgid "Another colour"
+msgstr "Beste kolore bat"
+
+msgctxt "#67175"
+msgid "Saved"
+msgstr "Gordeta"
+
+msgctxt "#67176"
+msgid "This display is corrected from now on, with the picture mode that it has. What you had set by hand for it waits, and comes back if you undo this."
+msgstr "Pantaila hau hemendik aurrera zuzenduta dago, duen irudi-moduarekin. Harentzat eskuz ezarri zenuena zain geratzen da, eta itzuli egiten da hau desegiten baduzu."
+
+msgctxt "#67177"
+msgid "What your display gives is written down in Your display, by hand."
+msgstr "Zure pantailak ematen duena Zure pantaila, eskuz atalean idatzita dago."
+
+msgctxt "#67178"
+msgid "As it was before"
+msgstr "Lehen zegoen bezala"
+
+msgctxt "#67179"
+msgid "The picture is the one that there was before the calibration."
+msgstr "Irudia kalibrazioaren aurretik zegoena da."
+
+msgctxt "#67180"
+msgid "It stopped here"
+msgstr "Hemen gelditu da"
+
+msgctxt "#67181"
+msgid "The meter does not see the screen change. Check that its lens is against the square, with nothing in between."
+msgstr "Neurgailuak ez du pantaila aldatzen ikusten. Egiaztatu lentea laukiaren kontra dagoela, tartean ezer gabe."
+
+msgctxt "#67182"
+msgid "The readings of one same colour do not repeat. Leave the meter still, and turn off in the TV what changes the brightness by itself."
+msgstr "Kolore beraren irakurketak ez dira errepikatzen. Utzi neurgailua geldi, eta desaktibatu telebistan distira bere kabuz aldatzen duena."
+
+msgctxt "#67183"
+msgid "There is light where the screen is black. Turn the lights down, and put the meter flat against the screen."
+msgstr "Argia dago pantaila beltza den lekuan. Jaitsi argiak, eta jarri neurgailua pantailaren kontra lau-lauan."
+
+msgctxt "#67184"
+msgid "The light changed on the way: the meter moved, or the brightness of the display did. Put the meter back in its place and try again."
+msgstr "Argia aldatu egin da bidean: neurgailua mugitu da, edo pantailaren distira. Jarri neurgailua berriro bere lekuan eta saiatu berriro."
+
+msgctxt "#67185"
+msgid "The display changes the picture by itself. Turn off in the TV its dynamic contrast and its colour enhancers, and try again."
+msgstr "Pantailak irudia bere kabuz aldatzen du. Desaktibatu telebistan haren kontraste dinamikoa eta kolore-hobetzaileak, eta saiatu berriro."
+
+msgctxt "#67186"
+msgid "The colours could not be shown on the screen. Try again; if it is the same, start the computer again."
+msgstr "Ezin izan dira koloreak pantailan erakutsi. Saiatu berriro; berdin bada, berrabiarazi ordenagailua."
+
+msgctxt "#67187"
+msgid "The meter does not answer. Unplug it, plug it in again and try once more, in another USB port if you can."
+msgstr "Neurgailuak ez du erantzuten. Deskonektatu, konektatu berriro eta saiatu beste behin, ahal baduzu beste USB ataka batean."
+
+msgctxt "#67188"
+msgid "Hades does not know the code that this meter asks for. Any other of the meters that it knows will do, and nothing of your display has changed."
+msgstr "Hades-ek ez du ezagutzen neurgailu honek eskatzen duen kodea. Ezagutzen dituen beste edozein neurgailuk balio du, eta zure pantailan ez da ezer aldatu."
+
+msgctxt "#67189"
+msgid "Some light still gets to the lens. Cover it whole and try again."
+msgstr "Argi pixka bat iristen da oraindik lentera. Estali osorik eta saiatu berriro."
+
+msgctxt "#67190"
+msgid "The white cover of the meter is over its lens. Turn it aside and try again."
+msgstr "Neurgailuaren estalki zuria lentearen gainean dago. Biratu alde batera eta saiatu berriro."
+
+msgctxt "#67191"
+msgid "There is more light than this meter can read. Lower the brightness of the display, or choose a smaller square in Advanced."
+msgstr "Neurgailu honek irakur dezakeena baino argi gehiago dago. Jaitsi pantailaren distira, edo aukeratu lauki txikiago bat Aurreratua atalean."
+
+msgctxt "#67192"
+msgid "That file does not go with this meter. Choose another one, or the kind of your display."
+msgstr "Fitxategi hori ez dator bat neurgailu honekin. Aukeratu beste bat, edo zure pantaila mota."
+
+msgctxt "#67193"
+msgid "It could not be written. The picture is still the one that was there. Check that there is free space, and try again."
+msgstr "Ezin izan da idatzi. Irudia lehen zegoena da oraindik. Egiaztatu leku librea dagoela, eta saiatu berriro."
+
+msgctxt "#67194"
+msgid "The file could not be downloaded. Check that there is internet and try again, or give it to Hades from its page in a browser."
+msgstr "Ezin izan da fitxategia deskargatu. Egiaztatu internet dagoela eta saiatu berriro, edo eman Hades-i haren orritik, nabigatzaile batean."
+
+msgctxt "#67195"
+msgid "What came is not the file that it should be, so nothing of it was used. Try again later."
+msgstr "Iritsi dena ez da izan behar lukeen fitxategia, beraz ez da haren ezer erabili. Saiatu berriro geroago."
+
+msgctxt "#67196"
+msgid "Calibrate your display with it in {0:s}"
+msgstr "Kalibratu zure pantaila harekin {0:s} atalean"
+
+msgctxt "#67197"
+msgid "Remove the codes of the meters"
+msgstr "Kendu neurgailuen kodeak"
+
+msgctxt "#67198"
+msgid "They are only on this computer, and can be downloaded again."
+msgstr "Ordenagailu honetan bakarrik daude, eta berriro deskarga daitezke."
+
+msgctxt "#67199"
+msgid "It takes longer than others, and its brightness is a little less exact."
+msgstr "Besteek baino gehiago behar du, eta bere distira apur bat zehatzagoa ez da."
+
+msgctxt "#67200"
+msgid "Light"
+msgstr "Argia"
+
+msgctxt "#67201"
+msgid "Waveform"
+msgstr "Uhin-forma"
+
+msgctxt "#67202"
+msgid "Colours"
+msgstr "Koloreak"
+
+msgctxt "#67203"
+msgid "Film"
+msgstr "Filma"
+
+msgctxt "#67204"
+msgid "All"
+msgstr "Dena"
+
+msgctxt "#67205"
+msgid "The light of this scene"
+msgstr "Eszena honen argia"
+
+msgctxt "#67206"
+msgid "The light, by areas"
+msgstr "Argia, eremuka"
+
+msgctxt "#67207"
+msgid "From left to right, as the picture. Higher is brighter."
+msgstr "Ezkerretik eskuinera, irudia bezala. Gorago distiratsuagoa da."
+
+msgctxt "#67208"
+msgid "The colours of this scene"
+msgstr "Eszena honen koloreak"
+
+msgctxt "#67209"
+msgid "The light of the whole film"
+msgstr "Film osoaren argia"
+
+msgctxt "#67210"
+msgid "In the film"
+msgstr "Filmean"
+
+msgctxt "#67211"
+msgid "On your screen"
+msgstr "Zure pantailan"
+
+msgctxt "#67212"
+msgid "Brightest"
+msgstr "Distiratsuena"
+
+msgctxt "#67213"
+msgid "Average"
+msgstr "Batez bestekoa"
+
+msgctxt "#67214"
+msgid "Your screen reaches here"
+msgstr "Zure pantaila honaino iristen da"
+
+msgctxt "#67215"
+msgid "At the limit: {0} % of the picture"
+msgstr "Mugan: irudiaren %{0}"
+
+msgctxt "#67216"
+msgid "{0} % loses detail"
+msgstr "%{0}-k xehetasuna galtzen du"
+
+msgctxt "#67217"
+msgid "Hades lowers what is above {0}. The rest goes out as in the film."
+msgstr "Hades-ek {0} gainetik dagoena jaisten du. Gainerakoa filmean bezala ateratzen da."
+
+msgctxt "#67218"
+msgid "It goes out as in the film."
+msgstr "Filmean bezala ateratzen da."
+
+msgctxt "#67219"
+msgid "Hades lowers all of the light."
+msgstr "Hades-ek argi guztia jaisten du."
+
+msgctxt "#67220"
+msgid "Hades raises all of the light."
+msgstr "Hades-ek argi guztia igotzen du."
+
+msgctxt "#67221"
+msgid "Hades raises what is below {0}. The rest goes out as in the film."
+msgstr "Hades-ek {0} azpitik dagoena igotzen du. Gainerakoa filmean bezala ateratzen da."
+
+msgctxt "#67222"
+msgid "Hades lowers what is below {0}. The rest goes out as in the film."
+msgstr "Hades-ek {0} azpitik dagoena jaisten du. Gainerakoa filmean bezala ateratzen da."
+
+msgctxt "#67223"
+msgid "Hades raises what is above {0}. The rest goes out as in the film."
+msgstr "Hades-ek {0} gainetik dagoena igotzen du. Gainerakoa filmean bezala ateratzen da."
+
+msgctxt "#67224"
+msgid "Hades raises some of the light and lowers some."
+msgstr "Hades-ek argiaren zati bat igotzen du eta beste bat jaisten du."
+
+msgctxt "#67225"
+msgid "Dolby Vision: your TV adapts the light. This is the film, as it is sent to it."
+msgstr "Dolby Vision: zure telebistak egokitzen du argia. Hau filma da, hari bidaltzen zaion bezala."
+
+msgctxt "#67226"
+msgid "This is the light that goes out. That of the film cannot be measured in this video."
+msgstr "Hau ateratzen den argia da. Filmarena ezin da neurtu bideo honetan."
+
+msgctxt "#67227"
+msgid "The whole film, as far as you have seen it"
+msgstr "Film osoa, ikusi duzun tokiraino"
+
+msgctxt "#67228"
+msgid "not seen yet"
+msgstr "oraindik ikusi gabe"
+
+msgctxt "#67229"
+msgid "Shadows {0} %  ·  Midtones {1} %  ·  Highlights {2} %"
+msgstr "Itzalak %{0}  ·  Erdiko tonuak %{1}  ·  Argiak %{2}"
+
+msgctxt "#67230"
+msgid "Shadows below {0}, highlights above {1}"
+msgstr "Itzalak {0} azpitik, argiak {1} gainetik"
+
+msgctxt "#67231"
+msgid "Each point is a colour of the picture. A screen can show those inside its triangle."
+msgstr "Puntu bakoitza irudiaren kolore bat da. Pantaila batek bere triangeluaren barrukoak erakuts ditzake."
+
+msgctxt "#67232"
+msgid "Inside {0}: {1} %"
+msgstr "{0} barruan: %{1}"
+
+msgctxt "#67233"
+msgid "Left, right: view  ·  Up, down: size  ·  OK: mark the limits  ·  Back: close"
+msgstr "Ezkerra, eskuina: ikuspegia  ·  Gora, behera: tamaina  ·  OK: markatu mugak  ·  Atzera: itxi"
+
+msgctxt "#67234"
+msgid "without the profile: {0}"
+msgstr "profilik gabe: {0}"
+
+msgctxt "#67235"
+msgid "It goes out as in the film. Your TV adapts by itself what is above {0}."
+msgstr "Filmean bezala ateratzen da. Zure telebistak bere kabuz egokitzen du {0} gainetik dagoena."
+
+msgctxt "#67236"
+msgid "95, 99 and 99.9 % of the picture below:"
+msgstr "Irudiaren % 95, 99 eta 99,9 honen azpitik:"
+
+msgctxt "#67237"
+msgid "Scene with L3 applied"
+msgstr "Eszena, L3 aplikatuta"
+
+msgctxt "#67238"
+msgid "Red"
+msgstr "Gorria"
+
+msgctxt "#67239"
+msgid "Green"
+msgstr "Berdea"
+
+msgctxt "#67240"
+msgid "Blue"
+msgstr "Urdina"
+
+msgctxt "#67241"
+msgid "Analyser: corner when small"
+msgstr "Analizatzailea: izkina txikia denean"
+
+msgctxt "#67242"
+msgid "Where the video analyser goes when it is small. The key \"down\" moves it to the next corner too."
+msgstr "Nora doan bideo-analizatzailea txikia denean. ‘Behera’ teklak hurrengo izkinara ere eramaten du."
+
+msgctxt "#67243"
+msgid "Analyser: scale of the light"
+msgstr "Analizatzailea: argiaren eskala"
+
+msgctxt "#67244"
+msgid "How far the graphs of the video analyser go. As the scene: up to what the scene has, so that a dark one is seen large too; it grows at once and shrinks slowly. Always whole: up to 10,000 nits, to compare one scene with another. An SDR video always goes from 0 to 100 %."
+msgstr "Noraino iristen diren bideo-analizatzailearen grafikoak. Eszenaren arabera: eszenak duen tokiraino, ilun bat ere handi ikus dadin; berehala hazten da eta poliki txikitzen. Beti osoa: 10.000 nit-era arte, eszena bat bestearekin konparatzeko. SDR bideo bat beti 0 eta % 100 artean doa."
+
+msgctxt "#67245"
+msgid "As the scene"
+msgstr "Eszenaren arabera"
+
+msgctxt "#67246"
+msgid "Always whole"
+msgstr "Beti osoa"
+
+msgctxt "#67247"
+msgid "100 % of your screen"
+msgstr "Zure pantailaren % 100"
+
+msgctxt "#67248"
+msgid "Sent to your TV"
+msgstr "Zure telebistara bidalia"
+
+msgctxt "#67249"
+msgid "Shows, over the video that plays, the light of the film and that of your screen: where each brightness goes, how it is spread over the picture, its colours and how the light of the whole film has been so far. Left and right change the view, up and down the size, OK marks where the picture is at a limit, and Back closes it. It is opened with Shift+V on a keyboard, with its button in the bar of the video in Estuary and LibreELEC Hades, or from the player information (key O), which offers it even with this off. It never changes the picture nor the Dolby Vision signal, and it stops by itself where it would cost frames. Closed, it does nothing."
+msgstr "Erreproduzitzen den bideoaren gainean, filmaren argia eta zure pantailarena erakusten ditu: distira bakoitza nora doan, irudian nola banatzen den, haren koloreak eta film osoaren argia orain arte nolakoa izan den. Ezkerrak eta eskuinak ikuspegia aldatzen dute, gorak eta beherak tamaina, OK-k irudia mugan dagoen lekua markatzen du, eta Atzera-k ixten du. Teklatuko Shift+V-rekin irekitzen da, Estuary eta LibreELEC Hades azaletan bideo-barrako botoiarekin, edo erreproduzitzaile-informaziotik (O tekla), hau desaktibatuta egonda ere eskaintzen baitu. Ez du inoiz irudia ez Dolby Vision seinalea aldatzen, eta bere kabuz gelditzen da fotogramak kostatuko litzaizkiokeen lekuan. Itxita, ez du ezer egiten."
+
+msgctxt "#67250"
+msgid "Hades lowers some of the light."
+msgstr "Hades-ek argiaren zati bat jaisten du."
+
+msgctxt "#67251"
+msgid "Hades raises some of the light."
+msgstr "Hades-ek argiaren zati bat igotzen du."
+
+msgctxt "#67280"
+msgid "Measure your display with a colour meter, correct it with a 3D LUT or by hand, see test patterns, adjust films to your taste, and tell Hades the shape of your screen."
+msgstr "Neurtu zure pantaila kolore-neurgailu batekin, zuzendu 3D LUT batekin edo eskuz, ikusi proba-ereduak, egokitu filmak zure gustura, eta esan Hades-i zure pantailaren forma."
+
+msgctxt "#67281"
+msgid "What this meter corrects"
+msgstr "Neurgailu honek zuzentzen duena"
+
+msgctxt "#67282"
+msgid "It sees whether all the greys have the same tint, and how bright each one is: that is what it corrects. Which white and which colours your display has, it cannot say: the white hardly changes, and the colours stay as they are."
+msgstr "Gris guztiek tindu bera duten eta bakoitza zenbat distiratsua den ikusten du: hori da zuzentzen duena. Zure pantailak zein zuri eta zein kolore dituen ezin du esan: zuria ia ez da aldatzen, eta koloreak dauden bezala geratzen dira."
+
+msgctxt "#67283"
+msgid "With a correction file (.ccmx) made for this meter and a display like yours, it corrects all of it. You can give it to Hades from its page in a browser."
+msgstr "Neurgailu honetarako eta zurearen antzeko pantaila baterako egindako zuzenketa-fitxategi batekin (.ccmx), dena zuzentzen du. Hades-i eman diezaiokezu haren orritik, nabigatzaile batean."
+
+msgctxt "#67284"
+msgid "It corrects greys and brightness, and takes longer than others."
+msgstr "Grisak eta distira zuzentzen ditu, eta besteek baino gehiago behar du."
+
+msgctxt "#67285"
+msgid "Writes down the brightness and the black of your display. It corrects nothing."
+msgstr "Zure pantailaren distira eta beltza idazten ditu. Ez du ezer zuzentzen."
+
+msgctxt "#67286"
+msgid "The greys take the tint of your display's white, and shadows and lights go where they should."
+msgstr "Grisek zure pantailaren zuriaren tindua hartzen dute, eta itzalak eta argiak joan behar duten lekura doaz."
+
+msgctxt "#67287"
+msgid "Against your display's own white. Its colours are not corrected."
+msgstr "Zure pantailaren beraren zuriaren aurka. Bere koloreak ez dira zuzentzen."
+
+msgctxt "#67288"
+msgid "That file does not go with this meter. Choose another one, or go on without it."
+msgstr "Fitxategi hori ez dator bat neurgailu honekin. Aukeratu beste bat, edo jarraitu hura gabe."
+
+msgctxt "#67289"
+msgid "You can go on: two minutes, first with a black screen."
+msgstr "Aurrera egin dezakezu: bi minutu, lehenik pantaila beltzarekin."
+
+msgctxt "#67401"
+msgid "Light of this scene"
+msgstr "Eszena honen argia"
+
+msgctxt "#67403"
+msgid "Dropped / skipped, in all"
+msgstr "Botata / saltatuta, guztira"
+
+msgctxt "#67404"
+msgid "See every value (L1 to L255, RPU)"
+msgstr "Ikusi balio guztiak (L1-L255, RPU)"
+
+msgctxt "#67407"
+msgid "Your sound"
+msgstr "Zure soinua"
+
+msgctxt "#67408"
+msgid ", as far as it has played"
+msgstr ", erreproduzitu den tokiraino"
+
+msgctxt "#67409"
+msgid "Pictures lost"
+msgstr "Galdutako fotogramak"
+
+msgctxt "#67410"
+msgid "Ceiling"
+msgstr "Sabaia"
+
+msgctxt "#67411"
+msgid "equalizer"
+msgstr "ekualizadorea"
+
+msgctxt "#67412"
+msgid "room correction"
+msgstr "gelaren zuzenketa"
+
+msgctxt "#67413"
+msgid "speakers set by hand"
+msgstr "bozgorailuak eskuz ezarrita"
+
+msgctxt "#67414"
+msgid "volume {0:s}"
+msgstr "bolumena {0:s}"
+
+msgctxt "#67415"
+msgid "centre {0:s}"
+msgstr "erdikoa {0:s}"
+
+msgctxt "#67416"
+msgid "centre not at the track's level"
+msgstr "erdikoa ez pistaren mailan"
+
+msgctxt "#67417"
+msgid "compression {0:s}"
+msgstr "konpresioa {0:s}"
+
+msgctxt "#67418"
+msgid "LFE added at {0:s}"
+msgstr "LFE gehituta {0:s}"
+
+msgctxt "#67419"
+msgid "stereo on every speaker"
+msgstr "estereoa bozgorailu guztietan"
+
+msgctxt "#67420"
+msgid "dialogue at 0 dB"
+msgstr "elkarrizketak 0 dB-tan"
+
+msgctxt "#67421"
+msgid "sound {0:s} s later"
+msgstr "soinua {0:s} s geroago"
+
+msgctxt "#67422"
+msgid "sound {0:s} s earlier"
+msgstr "soinua {0:s} s lehenago"
+
+msgctxt "#67423"
+msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
+msgstr "Dolby Vision film baten argia marrazten du erreproduzitzaile-informazioaren Dolby Vision orrian (O tekla): une bakoitzeko fotograma distiratsuena eta batez besteko argia, fotograma bakoitzaren metadatuetatik. Gailu honetako disko batean dagoen film bat osorik marrazten da: behin irakurtzen da atzeko planoan, lehentasunik baxuenarekin eta abiadura mugatuan, eta emaitza hurrengorako gordetzen da. Sarekoa edo internetekoa erreproduzitzen den heinean marrazten da, eta ez da ezer gehiago irakurtzen harentzat."

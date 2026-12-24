@@ -315,6 +315,18 @@ msgctxt "#13483"
 msgid "8 bit"
 msgstr "8 bitai"
 
+msgctxt "#13484"
+msgid "Choose playlist ..."
+msgstr "Pasirinkti grojaraštį ..."
+
+msgctxt "#13485"
+msgid "and Save"
+msgstr "ir išsaugoti"
+
+msgctxt "#13486"
+msgid "and Play"
+msgstr "ir groti"
+
 msgctxt "#13518"
 msgid "When the speed change exceeds this threshold, a pitch-correction filter will be applied. This avoids the \"chipmunk voices\" that normally result from speeding up a video"
 msgstr "Kai greičio pokytis viršija šią ribą, bus taikomas aukščio korekcijos filtras. Taip išvengiama „burundukų balsų“, kurie paprastai atsiranda pagreitinus video"
@@ -1891,6 +1903,34 @@ msgctxt "#40051"
 msgid "This playlist is still in use by another movie version and could not be reassigned."
 msgstr "Šį grojaraštį vis dar naudoja kita filmo versija, todėl jo nepavyko priskirti iš naujo."
 
+msgctxt "#40052"
+msgid "Assign a playlist to this extra?"
+msgstr "Priskirti grojaraštį šiai papildomai medžiagai?"
+
+msgctxt "#40053"
+msgid "Add an extra from this disc?"
+msgstr "Pridėti papildomą medžiagą iš šio disko?"
+
+msgctxt "#40054"
+msgid "Choose a playlist from this disc?"
+msgstr "Pasirinkti grojaraštį iš šio disko?"
+
+msgctxt "#40055"
+msgid "This playlist already belongs to this movie."
+msgstr "Šis grojaraštis jau priklauso šiam filmui."
+
+msgctxt "#40056"
+msgid "The selected playlist is already assigned to another extra. Reassign it?"
+msgstr "Pasirinktas grojaraštis jau priskirtas kitai papildomai medžiagai. Priskirti iš naujo?"
+
+msgctxt "#40057"
+msgid "Manage extras"
+msgstr "Tvarkyti papildomą medžiagą"
+
+msgctxt "#40058"
+msgid "Add another extra from this disc?"
+msgstr "Pridėti dar vieną papildomą medžiagą iš šio disko?"
+
 msgctxt "#40202"
 msgid "Ignore different video versions on scan"
 msgstr "Skenuojant ignoruoti skirtingas video versijas"
@@ -2074,6 +2114,78 @@ msgstr "40-ųjų metinių leidimas"
 msgctxt "#40436"
 msgid "50th Anniversary Edition"
 msgstr "50-ųjų metinių leidimas"
+
+msgctxt "#40500"
+msgid "Deleted scenes"
+msgstr "Iškirptos scenos"
+
+msgctxt "#40501"
+msgid "Music videos"
+msgstr "Muzikiniai vaizdo klipai"
+
+msgctxt "#40502"
+msgid "Sing-alongs"
+msgstr "Dainavimo kartu versijos"
+
+msgctxt "#40503"
+msgid "Trailers"
+msgstr "Anonsai"
+
+msgctxt "#40504"
+msgid "Commercials"
+msgstr "Reklamos"
+
+msgctxt "#40505"
+msgid "Promos"
+msgstr "Reklaminiai siužetai"
+
+msgctxt "#40506"
+msgid "Behind the scenes"
+msgstr "Užkulisiai"
+
+msgctxt "#40507"
+msgid "Cast"
+msgstr "Aktoriai"
+
+msgctxt "#40508"
+msgid "Play all"
+msgstr "Groti viską"
+
+msgctxt "#40700"
+msgid "Deleted scene: {0:s}"
+msgstr "Iškirpta scena: {0:s}"
+
+msgctxt "#40701"
+msgid "Music video: {0:s}"
+msgstr "Muzikinis vaizdo klipas: {0:s}"
+
+msgctxt "#40702"
+msgid "Sing-along: {0:s}"
+msgstr "Dainavimas kartu: {0:s}"
+
+msgctxt "#40703"
+msgid "Trailer: {0:s}"
+msgstr "Anonsas: {0:s}"
+
+msgctxt "#40704"
+msgid "Commercial: {0:s}"
+msgstr "Reklama: {0:s}"
+
+msgctxt "#40705"
+msgid "Promo: {0:s}"
+msgstr "Reklaminis siužetas: {0:s}"
+
+msgctxt "#40706"
+msgid "Behind the scenes: {0:s}"
+msgstr "Užkulisiai: {0:s}"
+
+msgctxt "#40707"
+msgid "Cast: {0:s}"
+msgstr "Aktoriai: {0:s}"
+
+msgctxt "#40708"
+msgid "{0:s} (play all)"
+msgstr "{0:s} (groti viską)"
 
 msgctxt "#40801"
 msgid "Confirm file deletion"
@@ -2302,6 +2414,106 @@ msgstr "Abu su šiuo vaizdo įrašu duoda tą patį vaizdą."
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Vaizdo įrašas toks, koks buvo."
+
+msgctxt "#66000"
+msgid "Show on Home"
+msgstr "Rodyti pradžios ekrane"
+
+msgctxt "#66001"
+msgid "Remove from Home"
+msgstr "Pašalinti iš pradžios ekrano"
+
+msgctxt "#66002"
+msgid "Use in Hades search"
+msgstr "Naudoti Hades paieškoje"
+
+msgctxt "#66003"
+msgid "Stop using in Hades search"
+msgstr "Nebenaudoti Hades paieškoje"
+
+msgctxt "#66004"
+msgid "Use this folder"
+msgstr "Naudoti šį aplanką"
+
+msgctxt "#66005"
+msgid "Show a folder of an add-on on Home"
+msgstr "Rodyti priedo aplanką pradžios ekrane"
+
+msgctxt "#66006"
+msgid "Use an add-on in Hades search"
+msgstr "Naudoti priedą Hades paieškoje"
+
+msgctxt "#66007"
+msgid "Row of titles"
+msgstr "Pavadinimų eilutė"
+
+msgctxt "#66008"
+msgid "Shortcut"
+msgstr "Nuoroda"
+
+msgctxt "#66009"
+msgid "The add-on is taking longer than usual"
+msgstr "Priedas užtrunka ilgiau nei įprastai"
+
+msgctxt "#66010"
+msgid "The add-on did not answer"
+msgstr "Priedas neatsakė"
+
+msgctxt "#66011"
+msgid "There is nothing here now"
+msgstr "Šiuo metu čia nieko nėra"
+
+msgctxt "#66012"
+msgid "Removed"
+msgstr "Pašalinta"
+
+msgctxt "#66013"
+msgid "Search in the add-on"
+msgstr "Ieškoti priede"
+
+msgctxt "#66014"
+msgid "See all"
+msgstr "Rodyti viską"
+
+msgctxt "#66015"
+msgid "Try again"
+msgstr "Bandyti dar kartą"
+
+msgctxt "#66016"
+msgid "The first search opens in the add-on. The next ones show their results here."
+msgstr "Pirmoji paieška atsidaro priede. Kitų rezultatai bus rodomi čia."
+
+msgctxt "#66017"
+msgid "This folder has no search box. It only opens."
+msgstr "Šiame aplanke nėra paieškos laukelio. Jis tik atsidaro."
+
+msgctxt "#66018"
+msgid "This folder asks what to search. Add it to Hades search instead."
+msgstr "Šis aplankas klausia, ko ieškoti. Verčiau pridėkite jį į Hades paiešką."
+
+msgctxt "#66019"
+msgid "Choose the entry that asks what to search"
+msgstr "Pasirinkite įrašą, kuris klausia, ko ieškoti"
+
+msgctxt "#66020"
+msgid "It could not be saved"
+msgstr "Išsaugoti nepavyko"
+
+msgctxt "#66021"
+msgid "Added to Home"
+msgstr "Pridėta į pradžios ekraną"
+
+msgctxt "#66022"
+msgid "Added to Hades search"
+msgstr "Pridėta į Hades paiešką"
+
+msgctxt "#66050"
+msgid "Play the clip of moving photos"
+msgstr "Groti judančių nuotraukų klipą"
+
+msgctxt "#66051"
+msgid "Many phones save a clip of a few seconds with a photo (Live Photo, Motion Photo). When you look at your photos one by one, the clip plays once, with its sound. A slideshow shows the photo only. When disabled, the clip never plays, and the video of a Live Photo is listed beside its photo."
+msgstr "Daugelis telefonų su nuotrauka išsaugo kelių sekundžių klipą (Live Photo, Motion Photo). Kai peržiūrite nuotraukas po vieną, klipas su garsu pagrojamas vieną kartą. Skaidrių demonstracijoje rodoma tik nuotrauka. Išjungus klipas niekada negrojamas, o Live Photo vaizdo įrašas rodomas sąraše šalia jos nuotraukos."
 
 msgctxt "#66100"
 msgid "This device"
@@ -2583,6 +2795,3006 @@ msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Kuri sistema? Hades lieka po {0} s"
 
+msgctxt "#66300"
+msgid "Hades in your browser"
+msgstr "Hades jūsų naršyklėje"
+
+msgctxt "#66301"
+msgid "Controls this TV from a phone, a tablet or a computer with its browser, without installing anything. Nobody gets in until you let them in here. While it is on, this system answers on port 8420 of your home network; while it is off, nothing does. With the firewall set to Public, no phone can reach it."
+msgstr "Valdo šį televizorių iš telefono, planšetės ar kompiuterio naršyklės, nieko nediegiant. Niekas neprisijungia, kol jo čia neįleidžiate. Kai įjungta, ši sistema atsako jūsų namų tinklo 8420 prievade; kai išjungta, neatsako niekas. Kai ugniasienei nustatyta „Viešas“, joks telefonas jos nepasiekia."
+
+msgctxt "#66302"
+msgid "Let a phone in"
+msgstr "Įleisti telefoną"
+
+msgctxt "#66303"
+msgid "Shows a code for the phone's camera, and then asks here what that phone may do. You can take the permission away at any time."
+msgstr "Parodo kodą telefono kamerai, o tada čia paklausia, ką tas telefonas gali daryti. Leidimą galite bet kada atimti."
+
+msgctxt "#66304"
+msgid "Phones that can control this TV"
+msgstr "Telefonai, galintys valdyti šį televizorių"
+
+msgctxt "#66305"
+msgid "What each phone may do, its name and when it was last used. One that you remove can do nothing from that moment."
+msgstr "Ką kiekvienas telefonas gali daryti, jo pavadinimas ir kada jis paskutinį kartą naudotas. Pašalintas telefonas nuo tos akimirkos nieko nebegali."
+
+msgctxt "#66306"
+msgid "Hades in your browser could not be turned on"
+msgstr "Nepavyko įjungti „Hades jūsų naršyklėje“"
+
+msgctxt "#66307"
+msgid "The part of the system that answers phones did not start. Restart the system and try again; the log of Kodi says why."
+msgstr "Sistemos dalis, atsakanti telefonams, nepasileido. Paleiskite sistemą iš naujo ir bandykite dar kartą; priežastis įrašyta Kodi žurnale."
+
+msgctxt "#66308"
+msgid "Point the camera of your phone at the code"
+msgstr "Nukreipkite telefono kamerą į kodą"
+
+msgctxt "#66309"
+msgid "Or write this address in its browser:"
+msgstr "Arba įrašykite šį adresą jo naršyklėje:"
+
+msgctxt "#66310"
+msgid "Time left:"
+msgstr "Liko laiko:"
+
+msgctxt "#66311"
+msgid "This PC has no network. Connect it to the one of your phone first."
+msgstr "Šis kompiuteris neturi tinklo. Pirmiausia prijunkite jį prie to paties tinklo kaip telefonas."
+
+msgctxt "#66312"
+msgid "Guest"
+msgstr "Svečias"
+
+msgctxt "#66313"
+msgid "Remote control"
+msgstr "Nuotolinio valdymo pultas"
+
+msgctxt "#66314"
+msgid "Picture and sound"
+msgstr "Vaizdas ir garsas"
+
+msgctxt "#66315"
+msgid "Administer"
+msgstr "Administruoti"
+
+msgctxt "#66316"
+msgid "Only for today. Sees what is playing, pauses it, changes the volume and proposes a film."
+msgstr "Tik šiandienai. Mato, kas grojama, pristabdo, keičia garsumą ir pasiūlo filmą."
+
+msgctxt "#66317"
+msgid "Uses the whole TV: moves around it, plays, searches and writes. It does not get into the settings or set up add-ons."
+msgstr "Valdo visą televizorių: naršo po jį, groja, ieško ir rašo. Nepatenka į nustatymus ir nekonfigūruoja priedų."
+
+msgctxt "#66318"
+msgid "The same as the remote control, and it also adjusts the picture and the sound."
+msgstr "Tas pats kaip nuotolinio valdymo pultas, be to, reguliuoja vaizdą ir garsą."
+
+msgctxt "#66319"
+msgid "All of it, and also the settings, the add-ons and the files. Only for your own phone."
+msgstr "Viskas, taip pat nustatymai, priedai ir failai. Tik jūsų paties telefonui."
+
+msgctxt "#66320"
+msgid "{0:s} wants to control this TV"
+msgstr "{0:s} nori valdyti šį televizorių"
+
+msgctxt "#66321"
+msgid "A phone"
+msgstr "Telefonas"
+
+msgctxt "#66322"
+msgid "The phone has to show this same number. If it does not, say no."
+msgstr "Telefonas turi rodyti tą patį skaičių. Jei nerodo, atsakykite „ne“."
+
+msgctxt "#66323"
+msgid "No, do not let it in"
+msgstr "Ne, neįleisti"
+
+msgctxt "#66324"
+msgid "{0:s} can now control this TV"
+msgstr "{0:s} dabar gali valdyti šį televizorių"
+
+msgctxt "#66325"
+msgid "To change what it may do, or to take it away: Settings > Services > Control > Phones that can control this TV"
+msgstr "Norėdami pakeisti, ką jis gali daryti, arba atimti leidimą: Nustatymai > Paslaugos > Valdymas > Telefonai, galintys valdyti šį televizorių"
+
+msgctxt "#66326"
+msgid "No phone got in: the time ran out, or the phone went away"
+msgstr "Joks telefonas neprisijungė: baigėsi laikas arba telefonas atsijungė"
+
+msgctxt "#66327"
+msgid "Another code"
+msgstr "Kitas kodas"
+
+msgctxt "#66328"
+msgid "This phone wrote the address instead of reading the code: compare the number well."
+msgstr "Šiame telefone adresas įrašytas ranka, o ne nuskaitytas kodas: atidžiai palyginkite skaičių."
+
+msgctxt "#66329"
+msgid "No phone can control this TV yet"
+msgstr "Dar nė vienas telefonas nevaldo šio televizoriaus"
+
+msgctxt "#66330"
+msgid "What it may do"
+msgstr "Ką jis gali daryti"
+
+msgctxt "#66332"
+msgid "Remove this phone"
+msgstr "Pašalinti šį telefoną"
+
+msgctxt "#66333"
+msgid "Remove all of them"
+msgstr "Pašalinti visus"
+
+msgctxt "#66334"
+msgid "last used {0:s}"
+msgstr "paskutinį kartą naudota {0:s}"
+
+msgctxt "#66336"
+msgid "until {0:s}"
+msgstr "iki {0:s}"
+
+msgctxt "#66337"
+msgid "It can do nothing until you let it in again"
+msgstr "Jis nieko negalės daryti, kol vėl jo neįleisite"
+
+msgctxt "#66338"
+msgid "None of them will be able to control this TV until you let them in again."
+msgstr "Nė vienas iš jų negalės valdyti šio televizoriaus, kol vėl jų neįleisite."
+
+msgctxt "#66339"
+msgid "Nothing changes, and that phone cannot do anything."
+msgstr "Niekas nepasikeičia, ir tas telefonas nieko negali daryti."
+
+msgctxt "#66340"
+msgid "This phone may not install or set up add-ons"
+msgstr "Šis telefonas negali diegti ir konfigūruoti priedų"
+
+msgctxt "#66341"
+msgid "That permission can only be given on the TV, with its remote control"
+msgstr "Šį leidimą galima suteikti tik televizoriuje, jo nuotolinio valdymo pultu"
+
+msgctxt "#66342"
+msgid "Does the picture look right?"
+msgstr "Ar vaizdas atrodo gerai?"
+
+msgctxt "#66343"
+msgid "If nobody says so in 15 seconds, it goes back to how it was."
+msgstr "Jei per 15 sekundžių niekas to nepatvirtins, jis grįš į ankstesnį."
+
+msgctxt "#66344"
+msgid "It looks right"
+msgstr "Atrodo gerai"
+
+msgctxt "#66345"
+msgid "Go back"
+msgstr "Grąžinti"
+
+msgctxt "#66346"
+msgid "The PC goes to sleep in a minute. To keep watching, press any key of the remote control."
+msgstr "Kompiuteris po minutės užmigs. Norėdami žiūrėti toliau, paspauskite bet kurį nuotolinio valdymo pulto mygtuką."
+
+msgctxt "#66347"
+msgid "It stays on"
+msgstr "Lieka įjungtas"
+
+msgctxt "#66348"
+msgid "Continue watching"
+msgstr "Tęsti peržiūrą"
+
+msgctxt "#66349"
+msgid "{0:s} proposes"
+msgstr "{0:s} siūlo"
+
+msgctxt "#66350"
+msgid "Being tried from Hades in your browser"
+msgstr "Išbandoma iš „Hades jūsų naršyklėje“"
+
+msgctxt "#66351"
+msgid "{1:s} asks that {0:s} may administer this TV: the settings, the add-ons and the files too. Do you allow it?"
+msgstr "{1:s} prašo, kad {0:s} galėtų administruoti šį televizorių: taip pat nustatymus, priedus ir failus. Ar leidžiate?"
+
+msgctxt "#66352"
+msgid "{0:s} asks to install LibreELEC Hades {1:s}. It is downloaded, and then the PC restarts. Install it now?"
+msgstr "{0:s} prašo įdiegti LibreELEC Hades {1:s}. Ji atsisiunčiama, tada kompiuteris paleidžiamas iš naujo. Įdiegti dabar?"
+
+msgctxt "#66353"
+msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
+msgstr "{0:s} prašo rakto namų automatizavimui: {1:s}. Kas jį turi, gali atlikti tuos kelis tame telefone pasirinktus veiksmus ir nieko daugiau. Ar leidžiate?"
+
+msgctxt "#66354"
+msgid "{0:s} is on"
+msgstr "Įjungta: {0:s}"
+
+msgctxt "#66355"
+msgid "A key for home automation"
+msgstr "Namų automatizavimo raktas"
+
+msgctxt "#66356"
+msgid "Remove {0:s}? What uses it will not be able to do anything on this TV."
+msgstr "Pašalinti {0:s}? Tai, kas jį naudoja, šiame televizoriuje nieko nebegalės daryti."
+
+msgctxt "#66357"
+msgid "They can do nothing until you let them in again"
+msgstr "Jie nieko negalės daryti, kol vėl jų neįleisite"
+
+msgctxt "#66358"
+msgid "Picture mode"
+msgstr "Vaizdo režimas"
+
+msgctxt "#66359"
+msgid "Light output"
+msgstr "Šviesos srautas"
+
+msgctxt "#66360"
+msgid "Laser power, by number"
+msgstr "Lazerio galia, skaičiumi"
+
+msgctxt "#66361"
+msgid "Dynamic light control"
+msgstr "Dinaminis šviesos valdymas"
+
+msgctxt "#66362"
+msgid "Automatic aperture"
+msgstr "Automatinė diafragma"
+
+msgctxt "#66363"
+msgid "Deep Black"
+msgstr "Deep Black"
+
+msgctxt "#66364"
+msgid "Clear Black"
+msgstr "Clear Black"
+
+msgctxt "#66365"
+msgid "Gamma"
+msgstr "Gama"
+
+msgctxt "#66366"
+msgid "Gamma correction"
+msgstr "Gamos korekcija"
+
+msgctxt "#66367"
+msgid "Colour temperature"
+msgstr "Spalvų temperatūra"
+
+msgctxt "#66368"
+msgid "Colour profile"
+msgstr "Spalvų profilis"
+
+msgctxt "#66369"
+msgid "HDR level"
+msgstr "HDR lygis"
+
+msgctxt "#66370"
+msgid "HDR processing"
+msgstr "HDR apdorojimas"
+
+msgctxt "#66371"
+msgid "Type of content"
+msgstr "Turinio tipas"
+
+msgctxt "#66372"
+msgid "Auto Tone Mapping"
+msgstr "Auto Tone Mapping"
+
+msgctxt "#66373"
+msgid "Theater Optimizer"
+msgstr "Theater Optimizer"
+
+msgctxt "#66374"
+msgid "Theater Optimizer, level"
+msgstr "Theater Optimizer, lygis"
+
+msgctxt "#66375"
+msgid "e-shift (more pixels)"
+msgstr "e-shift (daugiau pikselių)"
+
+msgctxt "#66376"
+msgid "Graphic Mode"
+msgstr "Graphic Mode"
+
+msgctxt "#66377"
+msgid "Clear Motion Drive"
+msgstr "Clear Motion Drive"
+
+msgctxt "#66378"
+msgid "Low latency"
+msgstr "Maža delsa"
+
+msgctxt "#66379"
+msgid "Input level"
+msgstr "Įvesties lygis"
+
+msgctxt "#66380"
+msgid "Mask the edges"
+msgstr "Maskuoti kraštus"
+
+msgctxt "#66381"
+msgid "Anamorphic mode"
+msgstr "Anamorfinis režimas"
+
+msgctxt "#66382"
+msgid "Lens lock"
+msgstr "Objektyvo užraktas"
+
+msgctxt "#66383"
+msgid "Lens test pattern"
+msgstr "Objektyvo bandomasis vaizdas"
+
+msgctxt "#66384"
+msgid "Hours of its light"
+msgstr "Šviesos šaltinio darbo valandos"
+
+msgctxt "#66385"
+msgid "Position of the aperture"
+msgstr "Diafragmos padėtis"
+
+msgctxt "#66386"
+msgid "On"
+msgstr "Įjungta"
+
+msgctxt "#66387"
+msgid "Low"
+msgstr "Žemas"
+
+msgctxt "#66388"
+msgid "Medium"
+msgstr "Vidutinis"
+
+msgctxt "#66389"
+msgid "High"
+msgstr "Aukštas"
+
+msgctxt "#66390"
+msgid "Normal"
+msgstr "Įprastas"
+
+msgctxt "#66391"
+msgid "Automatic"
+msgstr "Automatinis"
+
+msgctxt "#66392"
+msgid "Balanced"
+msgstr "Subalansuotas"
+
+msgctxt "#66393"
+msgid "Standard"
+msgstr "Standartinis"
+
+msgctxt "#66394"
+msgid "Fixed"
+msgstr "Fiksuotas"
+
+msgctxt "#66395"
+msgid "Frame by frame"
+msgstr "Kadras po kadro"
+
+msgctxt "#66396"
+msgid "Scene by scene"
+msgstr "Scena po scenos"
+
+msgctxt "#66397"
+msgid "Menus"
+msgstr "Meniu"
+
+msgctxt "#66398"
+msgid "This projector does not have that."
+msgstr "Šis projektorius to neturi."
+
+msgctxt "#66399"
+msgid "The lens is locked here. Unlock it first."
+msgstr "Objektyvas čia užrakintas. Pirmiausia jį atrakinkite."
+
+msgctxt "#66400"
+msgid "The projector is off."
+msgstr "Projektorius išjungtas."
+
+msgctxt "#66401"
+msgid "The projector is warming up or cooling down. It takes this once it is done."
+msgstr "Projektorius kaista arba vėsta. Šį veiksmą jis priims, kai baigs."
+
+msgctxt "#66402"
+msgid "The projector is still busy with what you asked before."
+msgstr "Projektorius dar užsiėmęs tuo, ko prašėte anksčiau."
+
+msgctxt "#66403"
+msgid "The projector did not take it. It may not be available with this picture mode, or somebody has its menu open."
+msgstr "Projektorius to nepriėmė. Galbūt tai neprieinama šiame vaizdo režime arba kažkas atvėręs jo meniu."
+
+msgctxt "#66404"
+msgid "The projector did not answer."
+msgstr "Projektorius neatsakė."
+
+msgctxt "#66405"
+msgid "Projector controls"
+msgstr "Projektoriaus valdymas"
+
+msgctxt "#66406"
+msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of these settings go with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
+msgstr "Jo šviesa, diafragma, gama, spalva, objektyvo atmintys, šviesos šaltinio darbo valandos ir signalas, kurį, jo teigimu, gauna, taip pat kurie iš šių nustatymų taikomi kiekvienai filmų rūšiai. Rodoma tik tai, į ką jūsų projektorius atsako. Šie nustatymai keičia patį projektorių, o ne Hades vaizdą."
+
+msgctxt "#66407"
+msgid "By kind of film"
+msgstr "Pagal filmo rūšį"
+
+msgctxt "#66408"
+msgid "Leave it as it is"
+msgstr "Palikti kaip yra"
+
+msgctxt "#66409"
+msgid "Lens memories"
+msgstr "Objektyvo atmintys"
+
+msgctxt "#66410"
+msgid "Turn on the projector"
+msgstr "Įjungti projektorių"
+
+msgctxt "#66411"
+msgid "Turn off the projector"
+msgstr "Išjungti projektorių"
+
+msgctxt "#66412"
+msgid "Turn it off now? It cools down for a while, and can be turned on again once it has."
+msgstr "Išjungti dabar? Kurį laiką jis vės, o tada vėl galės būti įjungtas."
+
+msgctxt "#66413"
+msgid "Asking the projector..."
+msgstr "Klausiama projektoriaus..."
+
+msgctxt "#66414"
+msgid "Signal it receives"
+msgstr "Gaunamas signalas"
+
+msgctxt "#66415"
+msgid "Turn off the projector too? Hades did not turn it on. It stays on if you say nothing."
+msgstr "Išjungti ir projektorių? Hades jo neįjungė. Jei nieko neatsakysite, jis liks įjungtas."
+
+msgctxt "#66416"
+msgid "{0} h"
+msgstr "{0} val."
+
+msgctxt "#66417"
+msgid "Its light has {0} hours."
+msgstr "Šviesos šaltinio darbo valandos: {0}."
+
+msgctxt "#66418"
+msgid "Its light has {0} hours, close to the {1} that you entered."
+msgstr "Šviesos šaltinio darbo valandos: {0}, artėja jūsų įvesta {1} riba."
+
+msgctxt "#66419"
+msgid "Its light has {0} hours: it has reached the {1} that you entered."
+msgstr "Šviesos šaltinio darbo valandos: {0}, pasiekta jūsų įvesta {1} riba."
+
+msgctxt "#66420"
+msgid "Turn it on with the PC"
+msgstr "Įjungti kartu su kompiuteriu"
+
+msgctxt "#66421"
+msgid "Turns on the projector when Hades starts, or wakes from sleep. One that is on already is left as it is. The projector must answer to the network in standby: many have a setting for it."
+msgstr "Įjungia projektorių, kai Hades pasileidžia arba pabunda iš miego. Jau įjungtas paliekamas kaip yra. Projektorius budėjimo režimu turi atsakyti tinkle: daugelis turi tam nustatymą."
+
+msgctxt "#66422"
+msgid "Turn it off with the PC"
+msgstr "Išjungti kartu su kompiuteriu"
+
+msgctxt "#66423"
+msgid "Turns off the projector when you turn off the PC from Hades, or put it to sleep; not when you restart it. If it was not Hades that turned the projector on, it asks at the TV first, and without an answer the projector stays on. The PC waits some seconds for it, and turns off anyway."
+msgstr "Išjungia projektorių, kai iš Hades išjungiate kompiuterį arba jį užmigdote; ne tada, kai jį paleidžiate iš naujo. Jei projektorių įjungė ne Hades, pirmiausia paklausia televizoriuje, o neatsakius projektorius lieka įjungtas. Kompiuteris jo palaukia kelias sekundes ir vis tiek išsijungia."
+
+msgctxt "#66424"
+msgid "Notices of the hours of its light"
+msgstr "Pranešimai apie šviesos šaltinio darbo valandas"
+
+msgctxt "#66425"
+msgid "Asks the projector for the hours of its lamp or laser now and then, while no video plays, and says so every 500 hours, and near the limit below if you write one."
+msgstr "Retkarčiais, kai vaizdo įrašas negrojamas, paklausia projektoriaus lempos ar lazerio darbo valandų ir praneša apie tai kas 500 valandų, taip pat artėjant prie žemiau nurodytos ribos, jei ją įrašysite."
+
+msgctxt "#66426"
+msgid "Limit of hours"
+msgstr "Valandų riba"
+
+msgctxt "#66427"
+msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: enter them here. It tells you 100 hours before, and again when it gets there."
+msgstr "Valandos, po kurių norite sužinoti, kad laikas keisti lempą, kaip nurodyta jūsų projektoriaus instrukcijoje. Hades jų nežino: įveskite jas čia. Apie tai praneša likus 100 valandų ir dar kartą, kai jos pasiekiamos."
+
+msgctxt "#66428"
+msgid "{0} projector: {1}"
+msgstr "{0} projektorius: {1}"
+
+msgctxt "#66429"
+msgid "It does not say"
+msgstr "Jis to nenurodo"
+
+msgctxt "#66430"
+msgid "{0} (not with this picture mode)"
+msgstr "{0} (ne šiame vaizdo režime)"
+
+msgctxt "#66431"
+msgid "Light"
+msgstr "Šviesa"
+
+msgctxt "#66432"
+msgid "Picture"
+msgstr "Vaizdas"
+
+msgctxt "#66433"
+msgid "Lens"
+msgstr "Objektyvas"
+
+msgctxt "#66434"
+msgid "On and off"
+msgstr "Įjungimas ir išjungimas"
+
+msgctxt "#66435"
+msgid "Change it with the shape of the film"
+msgstr "Keisti pagal filmo formą"
+
+msgctxt "#66436"
+msgid "Hades sets the lens memory that you chose for each shape in Settings > System > Projector."
+msgstr "Hades nustato objektyvo atmintį, kurią kiekvienai formai pasirinkote skiltyje Nustatymai > Sistema > Projektorius."
+
+msgctxt "#66437"
+msgid "Move it by hand"
+msgstr "Judinti rankiniu būdu"
+
+msgctxt "#66438"
+msgid "Locked until you turn this on, so that nobody moves the lens by accident. It locks itself again two minutes after the last step."
+msgstr "Užrakinta, kol to neįjungsite, kad niekas netyčia nepajudintų objektyvo. Po dviejų minučių nuo paskutinio žingsnio vėl užsirakina pats."
+
+msgctxt "#66439"
+msgid "A film is playing, and the picture will move on the screen. Your lens memories stay as they are until you save them in the projector. Unlock the lens?"
+msgstr "Grojamas filmas, ir vaizdas ekrane judės. Objektyvo atmintys lieka tokios, kokios yra, kol jų neišsaugosite projektoriuje. Atrakinti objektyvą?"
+
+msgctxt "#66440"
+msgid "Focus"
+msgstr "Fokusavimas"
+
+msgctxt "#66441"
+msgid "Nearer or farther"
+msgstr "Arčiau arba toliau"
+
+msgctxt "#66442"
+msgid "Size of the picture"
+msgstr "Vaizdo dydis"
+
+msgctxt "#66443"
+msgid "Smaller or larger"
+msgstr "Mažesnis arba didesnis"
+
+msgctxt "#66444"
+msgid "Vertical position"
+msgstr "Vertikali padėtis"
+
+msgctxt "#66445"
+msgid "Down or up"
+msgstr "Žemyn arba aukštyn"
+
+msgctxt "#66446"
+msgid "Horizontal position"
+msgstr "Horizontali padėtis"
+
+msgctxt "#66447"
+msgid "Left or right"
+msgstr "Į kairę arba į dešinę"
+
+msgctxt "#66448"
+msgid "Left and right move the lens one step at once. Hold the button and it goes on."
+msgstr "Kairėn ir dešinėn pajudina objektyvą vienu žingsniu. Laikant mygtuką judėjimas tęsiasi."
+
+msgctxt "#66449"
+msgid "Hades sets it by itself when a film of this kind begins. What says «Leave it as it is» stays as the projector has it."
+msgstr "Hades nustato tai pats, kai prasideda tokios rūšies filmas. Kur nurodyta „Palikti kaip yra“, lieka taip, kaip yra projektoriuje."
+
+msgctxt "#66480"
+msgid "Configure how interface sounds are handled, such as menu navigation and important notifications. The sounds that a Blu-ray disc has for its own menu are played with the disc, unless this is \"Never\" or the audio of the disc goes out in passthrough, which nothing can be mixed into."
+msgstr "Sąsajos garsų, pavyzdžiui, naršymo meniu ir svarbių pranešimų, konfigūravimas. Garsai, kuriuos Blu-ray diskas turi savo meniu, grojami kartu su disku, nebent pasirinkta „Niekada“ arba disko garsas siunčiamas tiesioginiu perdavimu, į kurį nieko negalima įmaišyti."
+
+msgctxt "#66481"
+msgid "Show on {0}"
+msgstr "Rodyti {0}"
+
+msgctxt "#66482"
+msgid "Switch display"
+msgstr "Perjungti ekraną"
+
+msgctxt "#66483"
+msgid "The picture is on {0} now. Do you see it well? Without an answer it goes back to {1} in {2} seconds."
+msgstr "Vaizdas dabar rodomas {0}. Ar gerai jį matote? Neatsakius po {2} sek. jis grįš į {1}."
+
+msgctxt "#66484"
+msgid "No other display is connected to the graphics card in use."
+msgstr "Prie naudojamos vaizdo plokštės neprijungtas joks kitas ekranas."
+
+msgctxt "#66485"
+msgid "{0} did not take the picture. It stays on {1}."
+msgstr "{0} nepriėmė vaizdo. Jis lieka {1}."
+
+msgctxt "#66486"
+msgid "Nobody answered on {0}, so the picture is back on {1}."
+msgstr "Niekas neatsakė {0}, todėl vaizdas grąžintas į {1}."
+
+msgctxt "#66487"
+msgid "What is on the screen now stays on this display. A film can switch while it plays, once it has left the menu of its disc."
+msgstr "Tai, kas dabar ekrane, lieka šiame ekrane. Filmą galima perjungti jam grojant, kai jis jau nebe disko meniu."
+
+msgctxt "#66488"
+msgid "A video in 3D stays on its display. Turn 3D off first, then switch."
+msgstr "3D vaizdo įrašas lieka savo ekrane. Pirmiausia išjunkite 3D, tada perjunkite."
+
+msgctxt "#66520"
+msgid "Smooth the bands of 8-bit SDR videos"
+msgstr "Išlyginti 8 bitų SDR vaizdo įrašų juostas"
+
+msgctxt "#66521"
+msgid "Skies, fog and dark walls of SDR videos often show steps of colour: 8 bits have few values, and compression loses some more. Automatic: Hades finds the flat areas with steps and fills in the values between them, never more than half a step away from what the video carries, so detail and grain stay as they are. It works where the screen receives 10 bits, or 8 bits with dither, and it stops by itself if the graphics cannot keep up. HDR videos and native Dolby Vision are never touched."
+msgstr "SDR vaizdo įrašų dangus, rūkas ir tamsios sienos dažnai rodo spalvų laiptelius: 8 bitai turi nedaug reikšmių, o glaudinimas jų dar dalį praranda. „Automatinis“: Hades randa lygius plotus su laipteliais ir užpildo reikšmes tarp jų, niekada nenutoldamas daugiau nei pusę žingsnio nuo to, ką neša vaizdo įrašas, todėl detalės ir grūdėtumas lieka tokie patys. Veikia, kai ekranas gauna 10 bitų arba 8 bitus su dithering, ir pats sustoja, jei grafika nespėja. HDR vaizdo įrašai ir natyvus Dolby Vision niekada neliečiami."
+
+msgctxt "#66522"
+msgid "Cleaner colour edges"
+msgstr "Švaresni spalvų kraštai"
+
+msgctxt "#66523"
+msgid "Most videos store their colour at half the size of the picture, and enlarging it can leave a faint line of another colour along the edge of saturated objects and text. On: that line is taken out, and nothing else changes; fabrics, textures and thin coloured lines stay as sharp. Dolby Vision is not touched: its specification says how its colour is enlarged. Turn it off only to compare."
+msgstr "Daugumoje vaizdo įrašų spalva saugoma perpus mažesnio dydžio nei vaizdas, ir ją didinant išilgai sočių objektų ir teksto kraštų gali likti blyški kitos spalvos linija. Įjungta: ta linija pašalinama ir niekas kita nesikeičia; audiniai, tekstūros ir plonos spalvotos linijos lieka tokios pat ryškios. Dolby Vision neliečiamas: jo specifikacija nusako, kaip didinama jo spalva. Išjunkite tik norėdami palyginti."
+
+msgctxt "#66524"
+msgid "Sharpness"
+msgstr "Ryškumo didinimas"
+
+msgctxt "#66525"
+msgid "Strengthens the fine detail once the picture has the size of the screen. 0 is the picture as the video has it; with a video of the same size as the screen, any other value moves away from the original. It puts no halos around edges, and it does nothing in native Dolby Vision. It stops by itself if the graphics cannot keep up."
+msgstr "Sustiprina smulkias detales, kai vaizdas jau yra ekrano dydžio. 0 reiškia vaizdą tokį, koks jis yra vaizdo įraše; kai vaizdo įrašas yra ekrano dydžio, bet kokia kita reikšmė nutolsta nuo originalo. Nesukuria aureolių aplink kraštus ir nieko nedaro su natyviu Dolby Vision. Pats sustoja, jei grafika nespėja."
+
+msgctxt "#66526"
+msgid "With a picture stretched to fill the screen, the middle keeps a more natural shape and the sides stretch more. Not for native Dolby Vision, nor for videos whose tones Hades maps to the display."
+msgstr "Kai vaizdas ištempiamas, kad užpildytų ekraną, vidurys išlaiko natūralesnę formą, o šonai tempiami labiau. Netinka natyviam Dolby Vision ir vaizdo įrašams, kurių tonus Hades pritaiko ekranui."
+
+msgctxt "#66527"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#66528"
+msgid "Bands"
+msgstr "Juostos"
+
+msgctxt "#66529"
+msgid "Colour edges"
+msgstr "Spalvų kraštai"
+
+msgctxt "#66530"
+msgid "Stretch"
+msgstr "Ištempimas"
+
+msgctxt "#66531"
+msgid "Smoothed"
+msgstr "Išlygintos"
+
+msgctxt "#66532"
+msgid "As they are: 8 bits, no dither"
+msgstr "Kaip yra: 8 bitai, be dithering"
+
+msgctxt "#66533"
+msgid "Off: slow graphics"
+msgstr "Išjungta: lėta grafika"
+
+msgctxt "#66534"
+msgid "Not on this GPU"
+msgstr "Ne šioje GPU"
+
+msgctxt "#66535"
+msgid "As they are: interlaced"
+msgstr "Kaip yra: pakaitinis skleidimas"
+
+msgctxt "#66536"
+msgid "Cleaned"
+msgstr "Išvalyti"
+
+msgctxt "#66537"
+msgid "More at the sides"
+msgstr "Labiau šonuose"
+
+msgctxt "#66538"
+msgid "Not in native Dolby Vision"
+msgstr "Ne natyviam Dolby Vision"
+
+msgctxt "#66539"
+msgid "Steps of colour in skies and dark walls. An 8-bit video has too few values for them; Hades fills in the ones between, never more than half a step away from the video."
+msgstr "Spalvų laipteliai danguje ir tamsiose sienose. 8 bitų vaizdo įraše tam per mažai reikšmių; Hades užpildo tarpines, niekada nenutoldamas daugiau nei pusę žingsnio nuo vaizdo įrašo."
+
+msgctxt "#66540"
+msgid "Most videos carry their colour at half the size. Enlarging it can leave a faint line along strong edges; here it is taken out, and the detail stays."
+msgstr "Daugumoje vaizdo įrašų spalva saugoma perpus mažesnio dydžio. Ją didinant išilgai ryškių kraštų gali likti blyški linija; čia ji pašalinama, o detalės lieka."
+
+msgctxt "#66541"
+msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
+msgstr "Kiek sustiprinamos smulkios detalės, kai vaizdas jau padidintas. 0 reiškia vaizdą tokį, koks jis yra vaizdo įraše."
+
+msgctxt "#66560"
+msgid "Room correction"
+msgstr "Patalpos korekcija"
+
+msgctxt "#66561"
+msgid "Makes up for what your room does to the sound, with a file made with a microphone."
+msgstr "Kompensuoja tai, ką jūsų patalpa padaro garsui, naudodama failą, sukurtą su mikrofonu."
+
+msgctxt "#66562"
+msgid "Load a correction from a file"
+msgstr "Įkelti korekciją iš failo"
+
+msgctxt "#66563"
+msgid "A WAV file from REW, or a text file for Convolver"
+msgstr "WAV failas iš REW arba tekstinis failas programai Convolver"
+
+msgctxt "#66564"
+msgid "Turn on room correction"
+msgstr "Įjungti patalpos korekciją"
+
+msgctxt "#66565"
+msgid "Turn off room correction"
+msgstr "Išjungti patalpos korekciją"
+
+msgctxt "#66566"
+msgid "View the current correction"
+msgstr "Peržiūrėti dabartinę korekciją"
+
+msgctxt "#66567"
+msgid "Remove the correction"
+msgstr "Pašalinti korekciją"
+
+msgctxt "#66568"
+msgid "What do I need to make one?"
+msgstr "Ko reikia jai sukurti?"
+
+msgctxt "#66569"
+msgid "A measurement microphone and REW, a free program for your computer. REW measures your room, makes the filters and exports them as a WAV file. Copy it to a USB drive and load it here. To go back, turn the correction off or remove it, and the sound is as before."
+msgstr "Matavimo mikrofono ir REW, nemokamos programos jūsų kompiuteriui. REW išmatuoja jūsų patalpą, sukuria filtrus ir eksportuoja juos kaip WAV failą. Nukopijuokite jį į USB atmintuką ir įkelkite čia. Norėdami grįžti, išjunkite arba pašalinkite korekciją, ir garsas bus toks kaip anksčiau."
+
+msgctxt "#66570"
+msgid "Use this correction"
+msgstr "Naudoti šią korekciją"
+
+msgctxt "#66571"
+msgid "Everything plays {0} dB lower, so that nothing gets louder than before."
+msgstr "Viskas grojama {0} dB tyliau, kad niekas netaptų garsesnis nei anksčiau."
+
+msgctxt "#66572"
+msgid "Filter of {0} points at {1} kHz"
+msgstr "{0} taškų filtras, {1} kHz"
+
+msgctxt "#66573"
+msgid "Plays as it is"
+msgstr "Groja kaip yra"
+
+msgctxt "#66574"
+msgid "Adds {0} ms of delay"
+msgstr "Prideda {0} ms delsą"
+
+msgctxt "#66575"
+msgid "Made for {0}"
+msgstr "Sukurta {0}"
+
+msgctxt "#66576"
+msgid "This file cannot be read. Choose one on a local drive, up to 64 MB."
+msgstr "Šio failo nuskaityti nepavyksta. Pasirinkite failą vietiniame diske, ne didesnį kaip 64 MB."
+
+msgctxt "#66577"
+msgid "The filters are longer than {0} seconds. Export shorter ones."
+msgstr "Filtrai ilgesni nei {0} sek. Eksportuokite trumpesnius."
+
+msgctxt "#66578"
+msgid "This kind of WAV file cannot be used. Export it from REW as 32-bit float."
+msgstr "Tokio tipo WAV failo naudoti negalima. Eksportuokite jį iš REW kaip 32 bitų float."
+
+msgctxt "#66579"
+msgid "The file is incomplete or damaged. Export it again."
+msgstr "Failas nepilnas arba sugadintas. Eksportuokite jį dar kartą."
+
+msgctxt "#66580"
+msgid "This file is silent: there is no filter in it."
+msgstr "Šis failas tylus: jame nėra filtro."
+
+msgctxt "#66581"
+msgid "It is not clear which speaker each channel is for. Use a WAV file with 1, 2, 6 or 8 channels."
+msgstr "Neaišku, kuriam garsiakalbiui skirtas kiekvienas kanalas. Naudokite WAV failą su 1, 2, 6 arba 8 kanalais."
+
+msgctxt "#66582"
+msgid "Check line {0} of the file."
+msgstr "Patikrinkite failo {0} eilutę."
+
+msgctxt "#66583"
+msgid "The file {0}, named on line {1}, is missing or cannot be used. Keep it in the same folder."
+msgstr "Failas {0}, nurodytas {1} eilutėje, dingo arba jo negalima naudoti. Laikykite jį tame pačiame aplanke."
+
+msgctxt "#66584"
+msgid "This file has no filter for the speakers of this output."
+msgstr "Šiame faile nėra filtro šios išvesties garsiakalbiams."
+
+msgctxt "#66585"
+msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
+msgstr "Esant {0} kHz reikia daugiau, nei šis kompiuteris gali, todėl garsas grojamas be korekcijos. Pabandykite trumpesnį filtrą."
+
+msgctxt "#66586"
+msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
+msgstr "Dabar ji išjungta, nes šis kompiuteris nespėjo. Pabandykite trumpesnį filtrą."
+
+msgctxt "#66587"
+msgid "The sound stays in step with the picture"
+msgstr "Garsas lieka sinchronizuotas su vaizdu"
+
+msgctxt "#66588"
+msgid "Other sample rates are converted from these"
+msgstr "Kiti diskretizavimo dažniai konvertuojami iš šių"
+
+msgctxt "#66589"
+msgid "With the sound of: {0}"
+msgstr "Su šių garsiakalbių garsu: {0}"
+
+msgctxt "#66590"
+msgid "Dolby Vision at 1080p"
+msgstr "Dolby Vision 1080p raiška"
+
+msgctxt "#66591"
+msgid "For a display or a connection that has Dolby Vision but no 4K mode at the rate of the video: the video goes out as Dolby Vision at 1920x1080. Where there is a 4K mode, it is used, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Ekranui ar ryšiui, kuris turi Dolby Vision, bet neturi 4K režimo vaizdo įrašo dažniu: vaizdo įrašas siunčiamas kaip Dolby Vision 1920x1080 raiška. Kur 4K režimas yra, naudojamas jis, kaip visada. Įjungus kelias sekundes grojamas bandomasis vaizdas ir paklausiama, ar jį matote gerai. Jei ekranas lieka tamsus, nieko nedarykite: viskas grįžta savaime ir šis nustatymas lieka išjungtas. Jūsų „Taip“ išsaugomas tik šiam ekranui. Tikrame ekrane tai dar neišbandyta."
+
+msgctxt "#66592"
+msgid "A Dolby Vision test pattern will play at 1080p for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Kelias sekundes bus grojamas Dolby Vision bandomasis vaizdas 1080p raiška.[CR][CR]Jei matote jį teisingų spalvų, paklausti pasirinkite „Taip“. Jei ekranas lieka tamsus arba spalvos atrodo neteisingos, nieko nedarykite: viskas grįš savaime."
+
+msgctxt "#66593"
+msgid "Setting up Dolby Vision at 1080p. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Nustatomas Dolby Vision 1080p raiška. Ekranas gali trumpam aptemti: vaizdas grįžta savaime."
+
+msgctxt "#66594"
+msgid "Do you see the test pattern, with its colours right?[CR]Yes keeps Dolby Vision at 1080p on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Ar matote bandomąjį vaizdą teisingų spalvų?[CR]„Taip“ paliks Dolby Vision 1080p raiška įjungtą šiam ekranui. Neatsakius viskas grįš po 15 sekundžių."
+
+msgctxt "#66595"
+msgid "Dolby Vision at 1080p is on for this display"
+msgstr "Dolby Vision 1080p raiška šiam ekranui įjungtas"
+
+msgctxt "#66596"
+msgid "It stays off, and everything is as before"
+msgstr "Lieka išjungta, ir viskas kaip anksčiau"
+
+msgctxt "#66597"
+msgid "This TV input is not offering standard Dolby Vision now, which is the kind that goes out at 1080p. On many TVs it comes back when the input leaves its game mode. Then turn this on again."
+msgstr "Šis televizoriaus įėjimas dabar nesiūlo standartinio Dolby Vision, o būtent toks siunčiamas 1080p raiška. Daugelyje televizorių jis grįžta, kai įėjimas išjungiamas iš žaidimų režimo. Tada įjunkite tai dar kartą."
+
+msgctxt "#66598"
+msgid "There is no 1080p mode to use now. If the whitelist (Settings > System > Display) has modes chosen, add the 1080p ones to it and turn this on again."
+msgstr "Dabar nėra 1080p režimo, kurį būtų galima naudoti. Jei baltajame sąraše (Nustatymai > Sistema > Ekranas) pasirinkti režimai, pridėkite prie jų 1080p ir įjunkite tai dar kartą."
+
+msgctxt "#66599"
+msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Šį kartą Dolby Vision 1080p raiška nebuvo išsiųstas (grotuvo informacijoje nurodyta: {0}). Viskas kaip anksčiau, daugiau pasakyta žurnale."
+
+msgctxt "#66600"
+msgid "HDR10+ over DisplayPort"
+msgstr "HDR10+ per DisplayPort"
+
+msgctxt "#66601"
+msgid "For a TV that takes HDR10+ and is connected through an adapter, a USB-C hub or the HDMI port of a mini PC: HDR10+ videos go out with their metadata for each scene. Without this they go out as HDR10, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Televizoriui, kuris priima HDR10+ ir yra prijungtas per adapterį, USB-C šakotuvą ar mini kompiuterio HDMI prievadą: HDR10+ vaizdo įrašai siunčiami su kiekvienos scenos metaduomenimis. Be to jie siunčiami kaip HDR10, kaip visada. Įjungus kelias sekundes grojamas bandomasis vaizdas ir paklausiama, ar jį matote gerai. Jei ekranas lieka tamsus, nieko nedarykite: viskas grįžta savaime ir šis nustatymas lieka išjungtas. Jūsų „Taip“ išsaugomas tik šiam ekranui. Tikrame ekrane tai dar neišbandyta."
+
+msgctxt "#66602"
+msgid "An HDR10+ test pattern will play for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Kelias sekundes bus grojamas HDR10+ bandomasis vaizdas.[CR][CR]Jei matote jį teisingų spalvų, paklausti pasirinkite „Taip“. Jei ekranas lieka tamsus arba spalvos atrodo neteisingos, nieko nedarykite: viskas grįš savaime."
+
+msgctxt "#66603"
+msgid "Setting up HDR10+. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Nustatomas HDR10+. Ekranas gali trumpam aptemti: vaizdas grįžta savaime."
+
+msgctxt "#66604"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say HDR10+.[CR]Yes keeps HDR10+ on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Ar matote bandomąjį vaizdą teisingų spalvų? Jei jūsų televizorius rodo signalo tipą, turėtų būti nurodyta HDR10+.[CR]„Taip“ paliks HDR10+ įjungtą šiam ekranui. Neatsakius viskas grįš po 15 sekundžių."
+
+msgctxt "#66605"
+msgid "HDR10+ is on for this display"
+msgstr "HDR10+ šiam ekranui įjungtas"
+
+msgctxt "#66606"
+msgid "The test pattern went out as HDR10, without HDR10+, so there was nothing to judge. This stays off and your HDR videos look as before. Reason, for a report: {:s}"
+msgstr "Bandomasis vaizdas buvo išsiųstas kaip HDR10, be HDR10+, todėl nebuvo ko vertinti. Šis nustatymas lieka išjungtas, o jūsų HDR vaizdo įrašai atrodo kaip anksčiau. Priežastis pranešimui apie klaidą: {:s}"
+
+msgctxt "#66607"
+msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
+msgstr "Šis ryšys siunčia HDR10+ pats arba ekranas dabar nenurodo, kad jį priima. Jūsų HDR vaizdo įrašai rodomi kaip buvo."
+
+msgctxt "#66608"
+msgid "Try Dolby Vision on this display"
+msgstr "Išbandyti Dolby Vision šiame ekrane"
+
+msgctxt "#66609"
+msgid "Your display says that it has Dolby Vision, in a form that LibreELEC Hades does not know yet. This sends it the standard form, which it may well show. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only, and Dolby Vision videos then go out as Dolby Vision, up to 4K at 30 Hz. It has not been tried on a real display yet."
+msgstr "Jūsų ekranas nurodo turintis Dolby Vision forma, kurios LibreELEC Hades dar nepažįsta. Šis nustatymas siunčia jam standartinę formą, kurią jis gali puikiai parodyti. Įjungus kelias sekundes grojamas bandomasis vaizdas ir paklausiama, ar jį matote gerai. Jei ekranas lieka tamsus, nieko nedarykite: viskas grįžta savaime ir šis nustatymas lieka išjungtas. Jūsų „Taip“ išsaugomas tik šiam ekranui, ir Dolby Vision vaizdo įrašai tada siunčiami kaip Dolby Vision iki 4K 30 Hz dažniu. Tikrame ekrane tai dar neišbandyta."
+
+msgctxt "#66610"
+msgid "A Dolby Vision test pattern will play on this display for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Šiame ekrane kelias sekundes bus grojamas Dolby Vision bandomasis vaizdas.[CR][CR]Jei matote jį teisingų spalvų, paklausti pasirinkite „Taip“. Jei ekranas lieka tamsus arba spalvos atrodo neteisingos, nieko nedarykite: viskas grįš savaime."
+
+msgctxt "#66611"
+msgid "Setting up Dolby Vision. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Nustatomas Dolby Vision. Ekranas gali trumpam aptemti: vaizdas grįžta savaime."
+
+msgctxt "#66612"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes keeps Dolby Vision on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Ar matote bandomąjį vaizdą teisingų spalvų? Jei jūsų televizorius rodo signalo tipą, turėtų būti nurodyta Dolby Vision.[CR]„Taip“ paliks Dolby Vision įjungtą šiam ekranui. Neatsakius viskas grįš po 15 sekundžių."
+
+msgctxt "#66613"
+msgid "Dolby Vision is on for this display"
+msgstr "Dolby Vision šiam ekranui įjungtas"
+
+msgctxt "#66614"
+msgid "Dolby Vision did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Šį kartą Dolby Vision nebuvo išsiųstas (grotuvo informacijoje nurodyta: {0}). Viskas kaip anksčiau, daugiau pasakyta žurnale."
+
+msgctxt "#66615"
+msgid "There is nothing to try now: this display already gets the Dolby Vision that it says it takes, or native Dolby Vision output is off. Your videos go on as they are."
+msgstr "Dabar nėra ko išbandyti: šis ekranas jau gauna Dolby Vision, kurį nurodo priimantis, arba natyvi Dolby Vision išvestis išjungta. Jūsų vaizdo įrašai rodomi kaip buvo."
+
+msgctxt "#66616"
+msgid "It works. Do you want to save a short report, so that a later version of LibreELEC Hades can know displays like yours by itself?[CR][CR]It says the maker and the model of the display, what the display declares of Dolby Vision, your graphics driver and that you saw the pattern. It has no serial number and nothing about you. Nothing is sent: it is a file that you see next, and you decide whether to share it."
+msgstr "Veikia. Ar norite išsaugoti trumpą ataskaitą, kad vėlesnė LibreELEC Hades versija pati atpažintų tokius ekranus kaip jūsų?[CR][CR]Joje nurodomas ekrano gamintojas ir modelis, ką ekranas deklaruoja apie Dolby Vision, jūsų vaizdo tvarkyklė ir tai, kad matėte bandomąjį vaizdą. Joje nėra serijos numerio ir nieko apie jus. Niekas nesiunčiama: tai failas, kurį pamatysite toliau, ir jūs nuspręsite, ar juo dalytis."
+
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Vis dar naudojama ir nebuvo pašalinta"
+
+msgctxt "#66631"
+msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
+msgstr "Pradžios ekrane ir Hades paieškoje telpa {0:d} aplankai. Pašalinkite vieną, kad pridėtumėte kitą."
+
+msgctxt "#66634"
+msgid "HDR10, not HDR10+"
+msgstr "HDR10, ne HDR10+"
+
+msgctxt "#66635"
+msgid "This display has no HDR10+, so it gets the HDR10 picture that the film also carries."
+msgstr "Šis ekranas neturi HDR10+, todėl gauna HDR10 vaizdą, kurį filmas taip pat turi."
+
+msgctxt "#66636"
+msgid "This output of the PC does not send HDR10+, so the display gets the HDR10 picture that the film also carries."
+msgstr "Ši kompiuterio išvestis nesiunčia HDR10+, todėl ekranas gauna HDR10 vaizdą, kurį filmas taip pat turi."
+
+msgctxt "#66637"
+msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
+msgstr "HDR10+ DisplayPort išvestyse išjungtas, įskaitant tą, kuri slypi už daugelio mini kompiuterių HDMI prievado: ekranas gauna HDR10."
+
+msgctxt "#66638"
+msgid "NVIDIA graphics do not send HDR10+ with a 3D picture, so the display gets the HDR10 picture that the film also carries."
+msgstr "NVIDIA vaizdo plokštės nesiunčia HDR10+ su 3D vaizdu, todėl ekranas gauna HDR10 vaizdą, kurį filmas taip pat turi."
+
+msgctxt "#66639"
+msgid "This film has a later version of HDR10+ than this display, which gets the HDR10 picture that the film also carries."
+msgstr "Šio filmo HDR10+ versija vėlesnė nei šio ekrano, todėl ekranas gauna HDR10 vaizdą, kurį filmas taip pat turi."
+
+msgctxt "#66640"
+msgid "This display takes Dolby Vision, which can carry the brightness data of each scene: \"Play HDR10+ videos as Dolby Vision\"."
+msgstr "Šis ekranas priima Dolby Vision, kuris gali perduoti kiekvienos scenos ryškumo duomenis: „Groti HDR10+ vaizdo įrašus kaip Dolby Vision“."
+
+msgctxt "#66641"
+msgid "You can try it: \"HDR10+ over DisplayPort\" in Settings > System > Display (Expert level)."
+msgstr "Galite tai išbandyti: „HDR10+ per DisplayPort“ skiltyje Nustatymai > Sistema > Ekranas (Eksperto lygis)."
+
+msgctxt "#66650"
+msgid "Equalizer for {0}"
+msgstr "{0} ekvalaizeris"
+
+msgctxt "#66651"
+msgid "General equalizer"
+msgstr "Bendrasis ekvalaizeris"
+
+msgctxt "#66652"
+msgid "Use a separate equalizer for {0}"
+msgstr "Naudoti atskirą ekvalaizerį: {0}"
+
+msgctxt "#66653"
+msgid "Go back to the general equalizer"
+msgstr "Grįžti prie bendrojo ekvalaizerio"
+
+msgctxt "#66654"
+msgid "{0} will use the general equalizer again. Its separate one will be deleted."
+msgstr "{0} vėl naudos bendrąjį ekvalaizerį. Jo atskiras ekvalaizeris bus ištrintas."
+
+msgctxt "#66655"
+msgid "Use these filters"
+msgstr "Naudoti šiuos filtrus"
+
+msgctxt "#66656"
+msgid "Import filters for {0}"
+msgstr "Importuoti filtrus: {0}"
+
+msgctxt "#66657"
+msgid "Filters: {0}   Preamp: {1} dB"
+msgstr "Filtrai: {0}   Priešstiprinimas: {1} dB"
+
+msgctxt "#66658"
+msgid "The subwoofer channel plays 10 dB louder (the usual way)"
+msgstr "Žemųjų dažnių kanalas groja 10 dB garsiau (įprastai)"
+
+msgctxt "#66659"
+msgid "This output has no subwoofer, so every speaker keeps its bass."
+msgstr "Ši išvestis neturi žemadažnio garsiakalbio, todėl kiekvienas garsiakalbis išlaiko savo žemuosius dažnius."
+
+msgctxt "#66660"
+msgid "Show picture-in-picture commentary"
+msgstr "Rodyti vaizdo komentarą paveikslėlyje paveikslėlyje"
+
+msgctxt "#66661"
+msgid "Some Blu-ray discs have a commentary with video: a small window over the film, with its own sound. You turn it on in the menu of the disc, or with the commentary button of the video controls. When off, the film plays without it. The change applies to the next disc that you play."
+msgstr "Kai kuriuose Blu-ray diskuose yra komentaras su vaizdu: mažas langas virš filmo su savo garsu. Jį įjungiate disko meniu arba vaizdo valdiklių komentaro mygtuku. Išjungus filmas grojamas be jo. Pakeitimas taikomas kitam jūsų grojamam diskui."
+
+msgctxt "#66662"
+msgid "Decode the film's sound to hear the commentary"
+msgstr "Dekoduoti filmo garsą, kad girdėtųsi komentaras"
+
+msgctxt "#66663"
+msgid "For receivers and sound bars that get the film's sound untouched (passthrough). When on, that sound is decoded here while a commentary is on, so that you hear both, and it goes untouched again when the commentary ends. When off, it always goes untouched, and only the window of the commentary is shown."
+msgstr "Imtuvams ir garso juostoms, gaunantiems nepakeistą filmo garsą (tiesioginis perdavimas). Įjungus, kol komentaras įjungtas, tas garsas dekoduojamas čia, kad girdėtumėte abu, ir vėl siunčiamas nepakeistas, kai komentaras baigiasi. Išjungus jis visada siunčiamas nepakeistas, o rodomas tik komentaro langas."
+
+msgctxt "#66664"
+msgid "Commentary"
+msgstr "Komentaras"
+
+msgctxt "#66665"
+msgid "To hear it: Settings > Player > Discs"
+msgstr "Norėdami jį girdėti: Nustatymai > Grotuvas > Diskai"
+
+msgctxt "#66666"
+msgid "Commentary: no sound"
+msgstr "Komentaras: be garso"
+
+msgctxt "#66667"
+msgid "Picture-in-picture commentary"
+msgstr "Komentaras paveikslėlyje paveikslėlyje"
+
+msgctxt "#66668"
+msgid "{0:d} of {1:d}"
+msgstr "{0:d} iš {1:d}"
+
+msgctxt "#66669"
+msgid "Window and sound"
+msgstr "Langas ir garsas"
+
+msgctxt "#66670"
+msgid "Window"
+msgstr "Langas"
+
+msgctxt "#66671"
+msgid "Sound"
+msgstr "Garsas"
+
+msgctxt "#66672"
+msgid "Window, no sound (passthrough)"
+msgstr "Langas, be garso (tiesioginis perdavimas)"
+
+msgctxt "#66673"
+msgid "Sound only (to keep the film smooth)"
+msgstr "Tik garsas (kad filmas grotų sklandžiai)"
+
+msgctxt "#66674"
+msgid "There is none at this point of the disc"
+msgstr "Šioje disko vietoje jo nėra"
+
+msgctxt "#66675"
+msgid "Not allowed at this point of the disc"
+msgstr "Šioje disko vietoje neleidžiama"
+
+msgctxt "#66676"
+msgid "Turn it on: Settings > Player > Discs"
+msgstr "Įjunkite: Nustatymai > Grotuvas > Diskai"
+
+msgctxt "#66677"
+msgid "It could not be read from the disc"
+msgstr "Nepavyko nuskaityti iš disko"
+
+msgctxt "#66700"
+msgid "Equalizer, room and speakers"
+msgstr "Ekvalaizeris, patalpa ir garsiakalbiai"
+
+msgctxt "#66701"
+msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
+msgstr "Derinkite garsą prie savo garsiakalbių ir patalpos: filtrai, patalpos korekcija ir kiekvieno garsiakalbio dydis, lygis bei atstumas. Veikia su garsu, kurį dekoduoja šis kompiuteris. Tiesioginiu perdavimu siunčiamas garsas pasiekia jūsų imtuvą nepakeistas."
+
+msgctxt "#66702"
+msgid "Filters for each speaker, from a text file"
+msgstr "Kiekvieno garsiakalbio filtrai iš tekstinio failo"
+
+msgctxt "#66703"
+msgid "Speakers"
+msgstr "Garsiakalbiai"
+
+msgctxt "#66704"
+msgid "Size, level and distance of each one, for when no receiver takes care of it"
+msgstr "Kiekvieno dydis, lygis ir atstumas, kai tuo nepasirūpina imtuvas"
+
+msgctxt "#66705"
+msgid "When does this work?"
+msgstr "Kada tai veikia?"
+
+msgctxt "#66706"
+msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
+msgstr "Veikia su garsu, kurį dekoduoja šis kompiuteris: muzika, TV ir filmais, kai tiesioginis perdavimas išjungtas. Dolby ir DTS garsas tiesioginiu perdavimu pasiekia jūsų imtuvą toks, koks yra. Norėdami tai naudoti su visais filmais, šiuose nustatymuose išjunkite „{0}“. Dolby Atmos ir DTS:X tada grojami kaip erdvinis garsas, be aukščio efektų."
+
+msgctxt "#66707"
+msgid "What plays now is in passthrough, so none of this changes it."
+msgstr "Tai, kas dabar grojama, siunčiama tiesioginiu perdavimu, todėl niekas iš šių nustatymų to nekeičia."
+
+msgctxt "#66708"
+msgid "Use these speaker settings"
+msgstr "Naudoti šiuos garsiakalbių nustatymus"
+
+msgctxt "#66709"
+msgid "The saved speaker settings cannot be read. Set them again."
+msgstr "Išsaugotų garsiakalbių nustatymų nuskaityti nepavyksta. Nustatykite juos iš naujo."
+
+msgctxt "#66710"
+msgid "Large: it plays all of its bass"
+msgstr "Didelis: groja visus savo žemuosius dažnius"
+
+msgctxt "#66711"
+msgid "Small: the subwoofer plays below {0} Hz"
+msgstr "Mažas: žemiau {0} Hz groja žemadažnis"
+
+msgctxt "#66712"
+msgid "Front speakers"
+msgstr "Priekiniai garsiakalbiai"
+
+msgctxt "#66713"
+msgid "Centre speaker"
+msgstr "Centrinis garsiakalbis"
+
+msgctxt "#66714"
+msgid "Side speakers"
+msgstr "Šoniniai garsiakalbiai"
+
+msgctxt "#66715"
+msgid "Rear speakers"
+msgstr "Galiniai garsiakalbiai"
+
+msgctxt "#66716"
+msgid "Level"
+msgstr "Lygis"
+
+msgctxt "#66717"
+msgid "Distance to your seat"
+msgstr "Atstumas iki jūsų vietos"
+
+msgctxt "#66718"
+msgid "Test sound"
+msgstr "Bandomasis garsas"
+
+msgctxt "#66719"
+msgid "Test every speaker, one after another"
+msgstr "Patikrinti visus garsiakalbius vieną po kito"
+
+msgctxt "#66720"
+msgid "Stop what is playing to hear the test sound."
+msgstr "Sustabdykite tai, kas grojama, kad išgirstumėte bandomąjį garsą."
+
+msgctxt "#66721"
+msgid "Set all speakers back to normal"
+msgstr "Grąžinti visus garsiakalbius į įprastą būseną"
+
+msgctxt "#66722"
+msgid "Front left"
+msgstr "Priekinis kairysis"
+
+msgctxt "#66723"
+msgid "Front right"
+msgstr "Priekinis dešinysis"
+
+msgctxt "#66724"
+msgid "Centre"
+msgstr "Centrinis"
+
+msgctxt "#66725"
+msgid "Subwoofer"
+msgstr "Žemadažnis"
+
+msgctxt "#66726"
+msgid "Side left"
+msgstr "Šoninis kairysis"
+
+msgctxt "#66727"
+msgid "Side right"
+msgstr "Šoninis dešinysis"
+
+msgctxt "#66728"
+msgid "Rear left"
+msgstr "Galinis kairysis"
+
+msgctxt "#66729"
+msgid "Rear right"
+msgstr "Galinis dešinysis"
+
+msgctxt "#66730"
+msgid "The picture is SDR but goes out inside HDR: what is set for the SDR of your display is not used"
+msgstr "Vaizdas yra SDR, bet siunčiamas HDR viduje: jūsų ekrano SDR nustatymai nenaudojami"
+
+msgctxt "#66731"
+msgid "Your display, by hand"
+msgstr "Jūsų ekranas, rankiniu būdu"
+
+msgctxt "#66732"
+msgid "Fine adjustment for SDR"
+msgstr "Tikslusis SDR derinimas"
+
+msgctxt "#66733"
+msgid "Black, white, gamma, red, green, blue, temperature and tint, in finer steps than those of a TV, for the SDR that goes out: SDR films, and HDR ones on a display without HDR. It is kept for each display and is the same for every film. With all of it at 0 the picture is as Hades makes it."
+msgstr "Juoda, balta, gama, raudona, žalia, mėlyna, temperatūra ir atspalvis smulkesniais žingsniais nei televizoriaus, siunčiamam SDR: SDR filmams ir HDR filmams ekrane be HDR. Išsaugoma kiekvienam ekranui ir yra tokia pati visiems filmams. Kai viskas nustatyta į 0, vaizdas toks, kokį jį daro Hades."
+
+msgctxt "#66734"
+msgid "Fine adjustment for HDR"
+msgstr "Tikslusis HDR derinimas"
+
+msgctxt "#66735"
+msgid "The same for the HDR that Hades maps to your display: a display has another mode for it, and what is right for one is not for the other. It is kept for each display. It does not act on Dolby Vision that goes out natively, nor on HDR that the TV adapts by itself: there the TV makes the picture."
+msgstr "Tas pats HDR, kurį Hades pritaiko jūsų ekranui: ekranas jam turi kitą režimą, ir kas tinka vienam, netinka kitam. Išsaugoma kiekvienam ekranui. Neveikia natyviai siunčiamo Dolby Vision ir HDR, kurį pritaiko pats televizorius: ten vaizdą daro televizorius."
+
+msgctxt "#66736"
+msgid "Table of greys for SDR"
+msgstr "SDR pilkų atspalvių lentelė"
+
+msgctxt "#66737"
+msgid "A file with a curve for red, another for green and another for blue, as a calibration program makes it with a meter: .cal, a one-dimensional .cube or a .clf. It goes after the 3D LUT, and both can be used at once. It is kept for each display."
+msgstr "Failas su atskira raudonos, žalios ir mėlynos kreive, kokį sukuria kalibravimo programa su matuokliu: .cal, vienmatis .cube arba .clf. Taikomas po 3D LUT, ir abu galima naudoti kartu. Išsaugoma kiekvienam ekranui."
+
+msgctxt "#66738"
+msgid "Table of greys for HDR"
+msgstr "HDR pilkų atspalvių lentelė"
+
+msgctxt "#66739"
+msgid "The colours of your display, measured"
+msgstr "Jūsų ekrano spalvos, išmatuotos"
+
+msgctxt "#66740"
+msgid "For a display that was measured: the x and the y of its red, green, blue and white. Where Hades maps a film, no colour then goes past what your display can show. Left empty, Hades uses the colours that its settings or the display itself give. It is kept for each display."
+msgstr "Ekranui, kuris buvo išmatuotas: raudonos, žalios, mėlynos ir baltos x ir y. Kur Hades pritaiko filmą, jokia spalva tada neperžengia to, ką gali parodyti jūsų ekranas. Palikus tuščią, Hades naudoja spalvas, kurias duoda jo nustatymai arba pats ekranas. Išsaugoma kiekvienam ekranui."
+
+msgctxt "#66741"
+msgid "The film, to your taste"
+msgstr "Filmas pagal jūsų skonį"
+
+msgctxt "#66742"
+msgid "Where the highlights start to be compressed"
+msgstr "Nuo kur pradedami suspausti šviesūs plotai"
+
+msgctxt "#66743"
+msgid "A film brighter than your display has to be compressed. Lower: earlier, with more detail left in the highlights and a dimmer picture. Higher: later, with the picture as bright as it was mastered up to further up, and less detail in the highlights. A scene that fits in your display is not touched."
+msgstr "Filmas, šviesesnis už jūsų ekraną, turi būti suspaustas. Mažiau: anksčiau, šviesiuose plotuose lieka daugiau detalių, o vaizdas tamsesnis. Daugiau: vėliau, vaizdas iki aukštesnės ribos toks šviesus, kaip buvo sukurtas, o šviesiuose plotuose mažiau detalių. Scena, telpanti jūsų ekrane, neliečiama."
+
+msgctxt "#66744"
+msgid "Highlights"
+msgstr "Šviesūs plotai"
+
+msgctxt "#66745"
+msgid "The light just under the maximum. Lower: the highlights are further apart from each other, with more detail. Higher: they are brighter. The maximum does not move."
+msgstr "Šviesa tiesiai žemiau maksimumo. Mažiau: šviesūs plotai labiau atskirti vienas nuo kito, daugiau detalių. Daugiau: jie šviesesni. Maksimumas nesikeičia."
+
+msgctxt "#66746"
+msgid "Midtones"
+msgstr "Vidutiniai tonai"
+
+msgctxt "#66747"
+msgid "The light of faces and rooms, darker or brighter. Black and the maximum do not move."
+msgstr "Veidų ir kambarių šviesa, tamsesnė arba šviesesnė. Juoda ir maksimumas nesikeičia."
+
+msgctxt "#66748"
+msgid "Shadows"
+msgstr "Šešėliai"
+
+msgctxt "#66749"
+msgid "What is almost black, more hidden or easier to see. Black itself stays black."
+msgstr "Tai, kas beveik juoda, labiau paslėpta arba lengviau matoma. Pati juoda lieka juoda."
+
+msgctxt "#66750"
+msgid "Colour of the highlights"
+msgstr "Šviesių plotų spalva"
+
+msgctxt "#66751"
+msgid "Lower: the brightest lights go to white, as film does. Higher: they keep more of their own colour. It acts only in the scenes that do not fit in your display."
+msgstr "Mažiau: ryškiausios šviesos pereina į baltą, kaip juostiniame filme. Daugiau: jos išlaiko daugiau savo spalvos. Veikia tik scenose, netelpančiose jūsų ekrane."
+
+msgctxt "#66752"
+msgid "Time to follow a brighter scene"
+msgstr "Prisitaikymo prie šviesesnės scenos laikas"
+
+msgctxt "#66753"
+msgid "Within a scene of HDR10 that is measured, how long the picture takes to settle when something brighter appears. At once is the most faithful; a cut to another scene is always followed at once."
+msgstr "Matuojamoje HDR10 scenoje: per kiek laiko vaizdas nusistovi, kai atsiranda kas nors šviesesnio. „Iškart“ yra tiksliausia; perėjus į kitą sceną visada prisitaikoma iškart."
+
+msgctxt "#66754"
+msgid "Time to follow a dimmer scene"
+msgstr "Prisitaikymo prie tamsesnės scenos laikas"
+
+msgctxt "#66755"
+msgid "How long it takes to open up again when that light goes away within the same scene. As Hades does it, it waits for the next scene, so that nothing is seen to move."
+msgstr "Per kiek laiko vaizdas vėl atsiveria, kai toje pačioje scenoje ta šviesa dingsta. Kaip daro Hades, laukiama kitos scenos, kad nebūtų matyti jokio judėjimo."
+
+msgctxt "#66756"
+msgid "Maximum light of the film"
+msgstr "Didžiausias filmo ryškumas"
+
+msgctxt "#66757"
+msgid "For an HDR10 film whose data say less or more than it has. By default, what the film says, or what is measured in each scene. If less is typed than the film has, what passes it is lost."
+msgstr "HDR10 filmui, kurio duomenys nurodo mažiau arba daugiau, nei jis turi. Numatytai: tai, ką sako filmas, arba kas išmatuojama kiekvienoje scenoje. Įvedus mažiau, nei filmas turi, tai, kas viršija, prarandama."
+
+msgctxt "#66758"
+msgid "Your curve"
+msgstr "Jūsų kreivė"
+
+msgctxt "#66759"
+msgid "One of the curves drawn on the Hades page of your phone or computer. Some correct the automatic curve of each scene and others replace it. Black, the maximum of your display and the order of the lights are always kept."
+msgstr "Viena iš kreivių, nupieštų Hades puslapyje jūsų telefone ar kompiuteryje. Vienos pataiso automatinę kiekvienos scenos kreivę, kitos ją pakeičia. Juoda, jūsų ekrano maksimumas ir šviesų tvarka visada išlaikomi."
+
+msgctxt "#66760"
+msgid "The automatic one"
+msgstr "Automatinė"
+
+msgctxt "#66761"
+msgid "What the film says"
+msgstr "Ką sako filmas"
+
+msgctxt "#66762"
+msgid "At once"
+msgstr "Iškart"
+
+msgctxt "#66763"
+msgid "Not until the next scene"
+msgstr "Tik kitoje scenoje"
+
+msgctxt "#66764"
+msgid "{0:.1f} s"
+msgstr "{0:.1f} sek."
+
+msgctxt "#66765"
+msgid "{0:+d} %"
+msgstr "{0:+d} %"
+
+msgctxt "#66766"
+msgid "{0:+d}°"
+msgstr "{0:+d}°"
+
+msgctxt "#66767"
+msgid "Saturation"
+msgstr "Sodrumas"
+
+msgctxt "#66768"
+msgid "How strong the colours of the film are, greys and whites aside: those never change. At the lowest the film is in black and white. No colour goes past what your display can show."
+msgstr "Kiek stiprios filmo spalvos, neskaitant pilkų ir baltų: jos niekada nesikeičia. Žemiausia reikšme filmas tampa juodai baltas. Jokia spalva neperžengia to, ką gali parodyti jūsų ekranas."
+
+msgctxt "#66769"
+msgid "Hue"
+msgstr "Atspalvis"
+
+msgctxt "#66770"
+msgid "It turns all the colours at once: reds towards orange and greens towards blue, or the other way round. Greys and whites do not change."
+msgstr "Pasuka visas spalvas iš karto: raudonas link oranžinės, o žalias link mėlynos, arba atvirkščiai. Pilkos ir baltos nesikeičia."
+
+msgctxt "#66771"
+msgid "Saturation of the reds"
+msgstr "Raudonų spalvų sodrumas"
+
+msgctxt "#66772"
+msgid "Saturation of the yellows"
+msgstr "Geltonų spalvų sodrumas"
+
+msgctxt "#66773"
+msgid "Saturation of the greens"
+msgstr "Žalių spalvų sodrumas"
+
+msgctxt "#66774"
+msgid "Saturation of the cyans"
+msgstr "Žydrų spalvų sodrumas"
+
+msgctxt "#66775"
+msgid "Saturation of the blues"
+msgstr "Mėlynų spalvų sodrumas"
+
+msgctxt "#66776"
+msgid "Saturation of the magentas"
+msgstr "Purpurinių spalvų sodrumas"
+
+msgctxt "#66777"
+msgid "Only of that colour, with the ones beside it joined smoothly. Greys and whites do not change."
+msgstr "Tik tos spalvos, sklandžiai susiliejant su gretimomis. Pilkos ir baltos nesikeičia."
+
+msgctxt "#66778"
+msgid "Hue of the reds"
+msgstr "Raudonų spalvų atspalvis"
+
+msgctxt "#66779"
+msgid "Hue of the yellows"
+msgstr "Geltonų spalvų atspalvis"
+
+msgctxt "#66780"
+msgid "Hue of the greens"
+msgstr "Žalių spalvų atspalvis"
+
+msgctxt "#66781"
+msgid "Hue of the cyans"
+msgstr "Žydrų spalvų atspalvis"
+
+msgctxt "#66782"
+msgid "Hue of the blues"
+msgstr "Mėlynų spalvų atspalvis"
+
+msgctxt "#66783"
+msgid "Hue of the magentas"
+msgstr "Purpurinių spalvų atspalvis"
+
+msgctxt "#66784"
+msgid "It takes that colour towards the ones beside it, and leaves the rest as they are."
+msgstr "Paslenka tą spalvą link gretimų, o kitas palieka tokias, kokios yra."
+
+msgctxt "#66785"
+msgid "Black"
+msgstr "Juoda"
+
+msgctxt "#66786"
+msgid "White"
+msgstr "Balta"
+
+msgctxt "#66787"
+msgid "Gamma"
+msgstr "Gama"
+
+msgctxt "#66788"
+msgid "Red, in the light"
+msgstr "Raudona, šviesiose"
+
+msgctxt "#66789"
+msgid "Green, in the light"
+msgstr "Žalia, šviesiose"
+
+msgctxt "#66790"
+msgid "Blue, in the light"
+msgstr "Mėlyna, šviesiose"
+
+msgctxt "#66791"
+msgid "Red, in the dark"
+msgstr "Raudona, tamsiose"
+
+msgctxt "#66792"
+msgid "Green, in the dark"
+msgstr "Žalia, tamsiose"
+
+msgctxt "#66793"
+msgid "Blue, in the dark"
+msgstr "Mėlyna, tamsiose"
+
+msgctxt "#66794"
+msgid "Temperature of the white"
+msgstr "Baltos temperatūra"
+
+msgctxt "#66795"
+msgid "Tint of the white"
+msgstr "Baltos atspalvis"
+
+msgctxt "#66796"
+msgid "It lifts or lowers what is almost black, for a display that hides the shadows or shows its black grey."
+msgstr "Pakelia arba nuleidžia tai, kas beveik juoda, ekranui, kuris slepia šešėlius arba juodą rodo pilką."
+
+msgctxt "#66797"
+msgid "How much of the maximum light is taken away. There is no more than the maximum of your display to give."
+msgstr "Kiek atimama iš didžiausio ryškumo. Daugiau nei jūsų ekrano maksimumas duoti nėra ko."
+
+msgctxt "#66798"
+msgid "Higher: darker midtones, as on a display with a higher gamma. Black and white do not move."
+msgstr "Daugiau: tamsesni vidutiniai tonai, kaip ekrane su didesne gama. Juoda ir balta nesikeičia."
+
+msgctxt "#66799"
+msgid "How much of this colour there is in the bright part of the picture. More of one is less of the other two: nothing goes past the maximum."
+msgstr "Kiek šios spalvos yra šviesiojoje vaizdo dalyje. Daugiau vienos reiškia mažiau kitų dviejų: niekas neperžengia maksimumo."
+
+msgctxt "#66800"
+msgid "How much of this colour there is next to black. It fades towards white, where it does nothing."
+msgstr "Kiek šios spalvos yra šalia juodos. Baltos link ji blėsta, ir ten nieko nedaro."
+
+msgctxt "#66801"
+msgid "Lower: a warmer white. Higher: a bluer one. The white of films is 6500 K."
+msgstr "Mažiau: šiltesnė balta. Daugiau: melsvesnė. Filmų balta yra 6500 K."
+
+msgctxt "#66802"
+msgid "The white, greener or more magenta."
+msgstr "Balta, žalsvesnė arba purpuriškesnė."
+
+msgctxt "#66803"
+msgid "Back to normal"
+msgstr "Atstatyti įprastą"
+
+msgctxt "#66804"
+msgid "Everything in this window goes back to its centre."
+msgstr "Viskas šiame lange grįžta į vidurį."
+
+msgctxt "#66805"
+msgid "Compare: the left half without it"
+msgstr "Palyginti: kairė pusė be jo"
+
+msgctxt "#66806"
+msgid "For 15 seconds, the left half of the film goes without the adjustments of your display. This window steps aside meanwhile: OK brings it back."
+msgstr "15 sekundžių kairė filmo pusė rodoma be jūsų ekrano pataisymų. Šis langas tuo metu pasitraukia: „OK“ jį sugrąžina."
+
+msgctxt "#66807"
+msgid "Red, x"
+msgstr "Raudona, x"
+
+msgctxt "#66808"
+msgid "Red, y"
+msgstr "Raudona, y"
+
+msgctxt "#66809"
+msgid "Green, x"
+msgstr "Žalia, x"
+
+msgctxt "#66810"
+msgid "Green, y"
+msgstr "Žalia, y"
+
+msgctxt "#66811"
+msgid "Blue, x"
+msgstr "Mėlyna, x"
+
+msgctxt "#66812"
+msgid "Blue, y"
+msgstr "Mėlyna, y"
+
+msgctxt "#66813"
+msgid "White, x"
+msgstr "Balta, x"
+
+msgctxt "#66814"
+msgid "White, y"
+msgstr "Balta, y"
+
+msgctxt "#66815"
+msgid "As a meter gives it. The white of films is 0.3127 and 0.3290."
+msgstr "Kaip rodo matuoklis. Filmų balta yra 0.3127 ir 0.3290."
+
+msgctxt "#66816"
+msgid "They cannot be the colours of a display, and are not used"
+msgstr "Tai negali būti ekrano spalvos, todėl jos nenaudojamos"
+
+msgctxt "#66817"
+msgid "The film, by hand"
+msgstr "Filmas, rankiniu būdu"
+
+msgctxt "#66818"
+msgid "Your display, by hand"
+msgstr "Jūsų ekranas, rankiniu būdu"
+
+msgctxt "#66819"
+msgid "The picture profile of this film sets it: it is changed in the profile."
+msgstr "Tai nustato šio filmo vaizdo profilis: keičiama profilyje."
+
+msgctxt "#66820"
+msgid "Nothing is set"
+msgstr "Nieko nenustatyta"
+
+msgctxt "#66821"
+msgid "In use"
+msgstr "Naudojama"
+
+msgctxt "#66822"
+msgid "The TV makes this picture"
+msgstr "Šį vaizdą daro televizorius"
+
+msgctxt "#66823"
+msgid "This video is drawn without shaders (DRM PRIME)"
+msgstr "Šis vaizdo įrašas piešiamas be shader programų (DRM PRIME)"
+
+msgctxt "#66824"
+msgid "This picture is not mapped to the display"
+msgstr "Šis vaizdas nepritaikomas ekranui"
+
+msgctxt "#66825"
+msgid "The scenes of this film are not being measured"
+msgstr "Šio filmo scenos nematuojamos"
+
+msgctxt "#66826"
+msgid "This film says it scene by scene"
+msgstr "Šis filmas tai nurodo kiekvienai scenai"
+
+msgctxt "#66827"
+msgid "It cannot be used"
+msgstr "Jo naudoti negalima"
+
+msgctxt "#66828"
+msgid "It is being read"
+msgstr "Jis nuskaitomas"
+
+msgctxt "#66829"
+msgid "It could not be drawn, so the picture goes without it"
+msgstr "Jo nepavyko nupiešti, todėl vaizdas rodomas be jo"
+
+msgctxt "#66830"
+msgid "No video is playing"
+msgstr "Joks vaizdo įrašas negrojamas"
+
+msgctxt "#66831"
+msgid "The shape of your screen"
+msgstr "Jūsų ekrano forma"
+
+msgctxt "#66832"
+msgid "Screen shape"
+msgstr "Ekrano forma"
+
+msgctxt "#66833"
+msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is, unless you turn on \"Make native Dolby Vision smaller\" (Expert level)."
+msgstr "Projektoriaus ekranui, platesniam nei 16:9, arba ekranui, kurio kraštai paslėpti. Filmas į jį įtalpinamas visas, kiek įmanoma didesnis ir be savo juodų juostų, o meniu, subtitrai ir nuotraukos taip pat telpa viduje. Išsaugoma kiekvienam ekranui. Natyvus Dolby Vision taip pat įtalpinamas, kur dėl to nieko iš filmo neprarandama. Filmas, kurį įtalpinti galima tik sumažintą, lieka ten, kur yra, nebent įjungsite „Sumažinti natyvų Dolby Vision“ (Specialisto lygis)."
+
+msgctxt "#66834"
+msgid "The whole picture"
+msgstr "Visas vaizdas"
+
+msgctxt "#66836"
+msgid "Its place"
+msgstr "Jo vieta"
+
+msgctxt "#66837"
+msgid "In the middle"
+msgstr "Viduryje"
+
+msgctxt "#66838"
+msgid "At the top"
+msgstr "Viršuje"
+
+msgctxt "#66839"
+msgid "curve by hand"
+msgstr "kreivė rankiniu būdu"
+
+msgctxt "#66840"
+msgid "colour by hand"
+msgstr "spalva rankiniu būdu"
+
+msgctxt "#66841"
+msgid "scenes slowed by hand"
+msgstr "scenos sulėtintos rankiniu būdu"
+
+msgctxt "#66842"
+msgid "film light typed"
+msgstr "filmo šviesa įvesta"
+
+msgctxt "#66843"
+msgid "By hand"
+msgstr "Rankiniu būdu"
+
+msgctxt "#66844"
+msgid "fine adjustment"
+msgstr "tikslusis derinimas"
+
+msgctxt "#66845"
+msgid "greys"
+msgstr "pilkos"
+
+msgctxt "#66846"
+msgid "colours"
+msgstr "spalvos"
+
+msgctxt "#66847"
+msgid "by hand"
+msgstr "rankiniu būdu"
+
+msgctxt "#66848"
+msgid "not applied: SDR sent as HDR"
+msgstr "netaikoma: SDR siunčiamas kaip HDR"
+
+msgctxt "#66849"
+msgid "Off for this video, so that it plays smoothly"
+msgstr "Išjungta šiam vaizdo įrašui, kad jis grotų sklandžiai"
+
+msgctxt "#66850"
+msgid "At the bottom"
+msgstr "Apačioje"
+
+msgctxt "#66851"
+msgid "Where your screen is within the picture that the projector sends, when that picture is taller than the screen."
+msgstr "Kur jūsų ekranas yra projektoriaus siunčiamame vaizde, kai tas vaizdas aukštesnis už ekraną."
+
+msgctxt "#66852"
+msgid "Hidden at the top"
+msgstr "Paslėpta viršuje"
+
+msgctxt "#66853"
+msgid "Hidden at the bottom"
+msgstr "Paslėpta apačioje"
+
+msgctxt "#66854"
+msgid "Hidden at the left"
+msgstr "Paslėpta kairėje"
+
+msgctxt "#66855"
+msgid "Hidden at the right"
+msgstr "Paslėpta dešinėje"
+
+msgctxt "#66856"
+msgid "How much of the picture is not seen at this edge of your screen. Nothing is drawn there: the film becomes a little smaller and stays whole."
+msgstr "Kiek vaizdo nesimato šiame jūsų ekrano krašte. Ten nieko nepiešiama: filmas tampa šiek tiek mažesnis ir lieka visas."
+
+msgctxt "#66858"
+msgid "Another shape"
+msgstr "Kita forma"
+
+msgctxt "#66859"
+msgid "The width of your screen divided by its height, such as 2.37. From 1 to 4."
+msgstr "Jūsų ekrano plotis, padalytas iš aukščio, pavyzdžiui, 2.37. Nuo 1 iki 4."
+
+msgctxt "#66860"
+msgid "Type a number from 1 to 4, such as 2.37"
+msgstr "Įveskite skaičių nuo 1 iki 4, pavyzdžiui, 2.37"
+
+msgctxt "#66861"
+msgid "Adjust it over the picture"
+msgstr "Derinti virš vaizdo"
+
+msgctxt "#66862"
+msgid "The same values in a small window. With a film behind it, you see it move as you change them."
+msgstr "Tos pačios reikšmės mažame lange. Kai už jo groja filmas, matote, kaip jis juda keičiant reikšmes."
+
+msgctxt "#66863"
+msgid "Native Dolby Vision: this film only goes in made smaller, so it stays where it is. The menus and subtitles go inside"
+msgstr "Natyvus Dolby Vision: šį filmą įtalpinti galima tik sumažintą, todėl jis lieka ten, kur yra. Meniu ir subtitrai telpa viduje"
+
+msgctxt "#66864"
+msgid "Not used: native Dolby Vision would have to be made smaller"
+msgstr "Nenaudojama: natyvų Dolby Vision reikėtų sumažinti"
+
+msgctxt "#66865"
+msgid "No black bars seen yet"
+msgstr "Juodų juostų dar nepastebėta"
+
+msgctxt "#66866"
+msgid "The film is being watched to learn its black. Nothing changes yet"
+msgstr "Filmas stebimas, kad būtų sužinota jo juoda. Kol kas niekas nesikeičia"
+
+msgctxt "#66867"
+msgid "This film has a true black: there is nothing to take out"
+msgstr "Šio filmo juoda yra tikra: nėra ką pašalinti"
+
+msgctxt "#66868"
+msgid "Leave it as it is"
+msgstr "Palikti kaip yra"
+
+msgctxt "#66869"
+msgid "Learn its black and lower it"
+msgstr "Sužinoti jo juodą ir ją pažeminti"
+
+msgctxt "#66870"
+msgid "A film whose black is grey"
+msgstr "Filmas, kurio juoda yra pilka"
+
+msgctxt "#66871"
+msgid "For a film made with its black too light, where no scene is ever truly dark. Its black is learned over several minutes and many scenes, never from one scene, so a scene in fog stays as it is. It then changes at a cut, and it goes back at once if a darker picture appears. It works on the HDR10 films whose scenes are measured and on the Dolby Vision films that go out as HDR10 or SDR."
+msgstr "Filmui, sukurtam su per šviesia juoda, kuriame nė viena scena niekada nėra tikrai tamsi. Jo juoda sužinoma per kelias minutes ir daug scenų, niekada iš vienos, todėl scena rūke lieka tokia, kokia yra. Tada ji pakeičiama keičiantis kadrui ir iškart grąžinama, jei pasirodo tamsesnis vaizdas. Veikia su HDR10 filmais, kurių scenos matuojamos, ir Dolby Vision filmais, siunčiamais kaip HDR10 arba SDR."
+
+msgctxt "#66872"
+msgid "HDR10 scenes: leave out burnt-in subtitles"
+msgstr "HDR10 scenos: neskaičiuoti įdegintų subtitrų"
+
+msgctxt "#66873"
+msgid "When a subtitle that is part of the picture is the brightest thing in a scene, the scene is mapped by the film and not by the letters, so the picture does not change when a line comes and goes. The black bars do not count for the light of the scene either. It changes nothing else."
+msgstr "Kai į vaizdą įlieti subtitrai yra ryškiausias dalykas scenoje, scena pritaikoma pagal filmą, o ne pagal raides, todėl vaizdas nesikeičia, kai eilutė atsiranda ir dingsta. Juodos juostos taip pat neskaičiuojamos scenos šviesai. Daugiau niekas nesikeičia."
+
+msgctxt "#66874"
+msgid "film black lowered"
+msgstr "filmo juoda pažeminta"
+
+msgctxt "#66875"
+msgid "burnt-in subtitles counted"
+msgstr "įdeginti subtitrai skaičiuojami"
+
+msgctxt "#66876"
+msgid "Make native Dolby Vision smaller"
+msgstr "Sumažinti natyvų Dolby Vision"
+
+msgctxt "#66877"
+msgid "For a film in native Dolby Vision that does not fit in your screen at its own size, such as one of 16:9 on a screen of 2.35:1. On, it is made smaller to go in whole, still in Dolby Vision. Some of its finest detail is lost, as it is when it goes out in HDR10. Off, it stays where it is, with every detail, and part of it falls outside your screen. A film that fits without losing anything goes in by itself."
+msgstr "Natyvaus Dolby Vision filmui, kuris savo dydžiu netelpa jūsų ekrane, pavyzdžiui, 16:9 filmas 2.35:1 ekrane. Įjungta: jis sumažinamas, kad tilptų visas, ir lieka Dolby Vision. Dalis smulkiausių detalių prarandama, kaip ir siunčiant jį HDR10. Išjungta: jis lieka ten, kur yra, su visomis detalėmis, ir dalis jo atsiduria už ekrano ribų. Filmas, telpantis nieko neprarandant, įtalpinamas pats."
+
+msgctxt "#66878"
+msgid "Native Dolby Vision, made smaller to go in whole: some of its finest detail is lost"
+msgstr "Natyvus Dolby Vision, sumažintas, kad tilptų: dingsta dalis smulkmenų"
+
+msgctxt "#66879"
+msgid "Native Dolby Vision, back in its place: made smaller, it did not play smoothly"
+msgstr "Natyvus Dolby Vision, vėl savo vietoje: sumažintas negrojo sklandžiai"
+
+msgctxt "#66880"
+msgid "On: native Dolby Vision, moved into your screen at its own size"
+msgstr "Įjungta: natyvus Dolby Vision, perkeltas į jūsų ekraną savo dydžiu"
+
+msgctxt "#66900"
+msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."
+msgstr "Kiekvienas projektoriaus vaizdo režimas išlaiko savo šviesą, gamą ir spalvas: pasirinkus kitą, keičiasi ir jos."
+
+msgctxt "#66901"
+msgid "How strong its light is. With more, its fan is louder and its lamp or laser wears out sooner."
+msgstr "Kokio stiprumo jo šviesa. Kuo stipresnė, tuo garsiau ūžia ventiliatorius ir tuo greičiau susidėvi lempa ar lazeris."
+
+msgctxt "#66902"
+msgid "The same light, in small steps."
+msgstr "Ta pati šviesa, mažais žingsniais."
+
+msgctxt "#66903"
+msgid "It lowers its light by itself in dark scenes, for a deeper black, and raises it again in bright ones."
+msgstr "Tamsiose scenose pats sumažina šviesą, kad juoda būtų gilesnė, o šviesiose vėl padidina."
+
+msgctxt "#66904"
+msgid "It closes its aperture by itself in dark scenes, for a deeper black."
+msgstr "Tamsiose scenose pats priveria diafragmą, kad juoda būtų gilesnė."
+
+msgctxt "#66905"
+msgid "The projector's own control for a deeper black."
+msgstr "Paties projektoriaus valdiklis gilesnei juodai."
+
+msgctxt "#66906"
+msgid "The projector's own control of the contrast of dark scenes."
+msgstr "Paties projektoriaus tamsių scenų kontrasto valdiklis."
+
+msgctxt "#66907"
+msgid "How the light goes from black to white. For SDR films in a dark room, 2.4 is the usual one."
+msgstr "Kaip šviesa kinta nuo juodos iki baltos. SDR filmams tamsiame kambaryje įprasta reikšmė yra 2.4."
+
+msgctxt "#66908"
+msgid "The curve that a gamma of your own begins from."
+msgstr "Kreivė, nuo kurios pradedama jūsų pačių gama."
+
+msgctxt "#66909"
+msgid "The tint of white: a lower number is warmer. Films are made for 6500 K."
+msgstr "Baltos atspalvis: mažesnis skaičius šiltesnis. Filmai kuriami 6500 K."
+
+msgctxt "#66910"
+msgid "The colours that the projector expects in the signal. With one that is not that of the film, they look dull or too strong."
+msgstr "Spalvos, kurių projektorius tikisi signale. Pasirinkus ne tokias kaip filmo, jos atrodo blankios arba per stiprios."
+
+msgctxt "#66911"
+msgid "How bright HDR looks as a whole."
+msgstr "Kaip šviesiai apskritai atrodo HDR."
+
+msgctxt "#66912"
+msgid "Whether it fits HDR to its light once for the whole film, scene by scene or frame by frame."
+msgstr "Ar HDR prie savo šviesos pritaikoma vieną kartą visam filmui, kiekvienai scenai ar kiekvienam kadrui."
+
+msgctxt "#66913"
+msgid "What kind of video the projector takes the signal for. On Automatic, the signal says it."
+msgstr "Kokio tipo vaizdo įrašu projektorius laiko signalą. Pasirinkus „Automatinis“, tai nurodo signalas."
+
+msgctxt "#66914"
+msgid "It sets the brightness of HDR by itself, from what the film says of its own light."
+msgstr "Pats nustato HDR ryškumą pagal tai, ką filmas sako apie savo šviesą."
+
+msgctxt "#66915"
+msgid "It fits HDR to your screen, whose size and gain are written in the projector's own menu."
+msgstr "Pritaiko HDR jūsų ekranui, kurio dydis ir stiprinimas įrašomi paties projektoriaus meniu."
+
+msgctxt "#66916"
+msgid "How bright HDR looks with the Theater Optimizer."
+msgstr "Kaip šviesiai atrodo HDR su Theater Optimizer."
+
+msgctxt "#66917"
+msgid "It shows more pixels than its panels have, by moving each one very fast."
+msgstr "Rodo daugiau pikselių, nei turi jo matricos, labai greitai judindamas kiekvieną."
+
+msgctxt "#66918"
+msgid "How it treats fine detail and edges."
+msgstr "Kaip jis apdoroja smulkias detales ir kraštus."
+
+msgctxt "#66919"
+msgid "It makes up frames between those of the film, for a smoother movement. Off, the film stays as it was shot."
+msgstr "Sukuria papildomus kadrus tarp filmo kadrų, kad judesys būtų sklandesnis. Išjungus filmas lieka toks, koks nufilmuotas."
+
+msgctxt "#66920"
+msgid "Less delay between what you press and what you see, for games. A film does not need it."
+msgstr "Mažesnis vėlavimas tarp to, ką paspaudžiate, ir to, ką matote, žaidimams. Filmui to nereikia."
+
+msgctxt "#66921"
+msgid "The range from black to white that the projector expects. Automatic suits nearly every signal."
+msgstr "Projektoriaus tikimasi diapazonas nuo juodos iki baltos. „Automatinis“ tinka beveik kiekvienam signalui."
+
+msgctxt "#66922"
+msgid "It hides the edges of the picture."
+msgstr "Paslepia vaizdo kraštus."
+
+msgctxt "#66923"
+msgid "It stretches the picture for an anamorphic lens in front of the projector. Without one, leave it off."
+msgstr "Ištempia vaizdą anamorfiniam objektyvui priešais projektorių. Jei tokio nėra, palikite išjungtą."
+
+msgctxt "#66924"
+msgid "The lock of the lens that the projector itself has."
+msgstr "Paties projektoriaus objektyvo užraktas."
+
+msgctxt "#66925"
+msgid "It shows the projector's own pattern to focus by, instead of the film."
+msgstr "Vietoj filmo parodo paties projektoriaus vaizdą fokusavimui."
+
+msgctxt "#66926"
+msgid "The places of the lens that you saved in the projector. It takes some seconds to get to one."
+msgstr "Objektyvo padėtys, kurias išsaugojote projektoriuje. Kol jis pasiekia vieną, praeina kelios sekundės."
+
+msgctxt "#66927"
+msgid "The signal that reaches the projector, as the projector itself says: a way to know whether something in between changes what Hades sends."
+msgstr "Signalas, pasiekiantis projektorių, kaip nurodo pats projektorius: būdas sužinoti, ar kas nors tarp jų nepakeičia to, ką siunčia Hades."
+
+msgctxt "#66928"
+msgid "How long its lamp or laser has been lit, as the projector counts it."
+msgstr "Kiek laiko švietė jo lempa ar lazeris, kaip skaičiuoja projektorius."
+
+msgctxt "#66929"
+msgid "Once off, it cools down for a while before it can be turned on again."
+msgstr "Išjungtas jis kurį laiką vėsta, kol vėl gali būti įjungtas."
+
+msgctxt "#66930"
+msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
+msgstr "Tai, ką keičia nedaugelis: matoma iš pradžių, kai jūsų nustatymų lygis yra Papildomas arba Eksperto."
+
+msgctxt "#66931"
+msgid "A curve that is not saved yet"
+msgstr "Dar neišsaugota kreivė"
+
+msgctxt "#66932"
+msgid "Curve {}"
+msgstr "Kreivė {}"
+
+msgctxt "#66933"
+msgid "Recent searches"
+msgstr "Paskutinės paieškos"
+
+msgctxt "#66934"
+msgid "Clear recent searches"
+msgstr "Išvalyti paskutines paieškas"
+
+msgctxt "#66935"
+msgid "Searches in"
+msgstr "Ieško čia"
+
+msgctxt "#66950"
+msgid "Raise the clock of the graphics card when a video falls behind"
+msgstr "Padidinti vaizdo plokštės dažnį, kai vaizdo įrašas vėluoja"
+
+msgctxt "#66951"
+msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
+msgstr "Tik AMD vaizdo plokštėms. Kai kurios jų, ypač tos, kurios yra procesoriaus dalis, lieka žemu dažniu, kol groja reiklus vaizdo įrašas, ir prarandami vaizdai. Kai Hades tai išmatuoja, padidina dažnį tam vaizdo įrašui, patikrina, ar tai padeda, ir atšaukia, jei ne. Dažnis grįžta į buvusį, kai vaizdo įrašas baigiasi arba pristabdomas. Vaizdai tie patys; tuo metu kompiuteris naudoja daugiau energijos. Gerai grojančiam vaizdo įrašui niekas nesikeičia."
+
+msgctxt "#66952"
+msgid "The graphics card does not draw all the pictures of this 3D video in time. Both views are shown."
+msgstr "Vaizdo plokštė nespėja nupiešti visų šio 3D vaizdo įrašo vaizdų. Rodomi abu rodiniai."
+
+msgctxt "#66953"
+msgid "Copying the pictures of the two views of this 3D video takes longer than there is time for. Both views are shown."
+msgstr "Šio 3D vaizdo įrašo dviejų rodinių vaizdų kopijavimas trunka ilgiau, nei yra laiko. Rodomi abu rodiniai."
+
+msgctxt "#66954"
+msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
+msgstr "Šis 3D vaizdo įrašas rodomas su mažiau vaizdų per sekundę, vienodais tarpais: vaizdo plokštė nespėja nupiešti visų."
+
+msgctxt "#66955"
+msgid "The video is shown in a 48 Hz mode that the display does not announce. Keep it only if the whole picture is steady and its colours are right, in the video and in this window: some displays show nothing, and others a picture broken into lines or with wrong colours. Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
+msgstr "Vaizdo įrašas rodomas 48 Hz režimu, kurio ekranas neskelbia. Palikite jį tik tada, jei visas vaizdas stabilus ir jo spalvos teisingos tiek vaizdo įraše, tiek šiame lange: kai kurie ekranai nerodo nieko, o kiti rodo į eilutes suskaidytą arba neteisingų spalvų vaizdą. Neatsakius Kodi po {0} sek. grįš prie savo pasirinkimo. Atsakymas išsaugomas šiam ekranui."
+
+msgctxt "#66956"
+msgid "Kodi is back in its own choice. The next video of 48 fps tries another form of 48 Hz on this display."
+msgstr "Kodi grįžo prie savo pasirinkimo. Kitas 48 kadr./s vaizdo įrašas išbandys kitą 48 Hz formą šiame ekrane."
+
+msgctxt "#66957"
+msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of a mode of the display's own, for that video only. Two forms are tried, one after the other: the display's 60 Hz mode at four fifths of its speed, which needs the least of the cable and the display, only where the display's own description allows it; and, with the next such video, its 24 Hz mode at twice its speed. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. A 3D video gets it only where the display is switched to 3D with its remote: with Switch the display to 3D (HDMI) at Automatic, keep 2160p or Off, unless the display takes that 3D by itself. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 60 or 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back."
+msgstr "Išjungta (numatyta): 47,952 ar 48 kadr./s vaizdo įrašas grojamas režimu, kurį Kodi pasirenka iš ekrano skelbiamų. Įjungta: kur ekranas neskelbia jokio 48 Hz režimo tokio dydžio, toks vaizdo įrašas gauna režimą, sudarytą iš paties ekrano režimo, tik tam vaizdo įrašui. Viena po kitos išbandomos dvi formos: ekrano 60 Hz režimas keturiais penktadaliais greičio, kuriam reikia mažiausiai iš kabelio ir ekrano, tik kur paties ekrano aprašas tai leidžia; ir, su kitu tokiu vaizdo įrašu, jo 24 Hz režimas dvigubu greičiu. Pirmą kartą ekrane, tam tikram dydžiui ir SDR ar HDR, Kodi paklausia, ar vaizdas teisingas, ir neatsakius po 15 sekundžių pats grįžta prie savo pasirinkimo; atsakymas išsaugomas tam ekranui. Išjungus nustatymą pamirštami visi atsakymai: įjungus vėl klausiama iš naujo. 3D vaizdo įrašas jį gauna tik tada, kai ekranas į 3D perjungiamas jo pulteliu: kai „Perjungti ekraną į 3D (HDMI)“ yra Automatinis, išlaikyti 2160p arba Išjungta, nebent ekranas tą 3D priima pats. Netaikoma, kur Kodi pasirinkimas jau parodo kiekvieną vaizdą vienodą skaičių kartų, taip pat su advancedsettings.xml atnaujinimo dažnio perrašymu ar kur vaizdo įrašą groja „Vaizdo įrašas savo dažniu su VRR“; su baltuoju sąrašu tik tada, kai jame yra to dydžio 60 ar 24 Hz režimas. Natyvus Dolby Vision 48 Hz dažniu nesiunčiamas (kaip ir bet kuriame 48 Hz režime). Rizika: režime, kurio neskelbia, ekranas gali nerodyti vaizdo arba rodyti neteisingą: palaukite 15 sekundžių arba paspauskite „Atgal“."
+
+msgctxt "#66958"
+msgid "Swap the eyes (until Kodi is closed)"
+msgstr "Sukeisti akis (kol Kodi neuždarytas)"
+
+msgctxt "#66959"
+msgid "For glasses that show each eye the picture of the other one. Some active glasses (DLP-Link) do it at random each time they are turned on: depth looks wrong, and what is near seems far, in every film and in the menus too. Everything goes to the other eye: the film, the subtitles and the menus. It lasts until Kodi is closed and is not kept with the film. Also with Ctrl+Shift+E on a keyboard or the blue key of a remote held down, while the video is on the screen, and as the action StereoSwapEyes for any other key."
+msgstr "Akiniams, kurie kiekvienai akiai rodo kitos vaizdą. Kai kurie aktyvieji akiniai (DLP-Link) tai daro atsitiktinai kiekvieną kartą įjungus: gylis atrodo neteisingas, o kas arti, atrodo toli, kiekviename filme ir meniu taip pat. Viskas perduodama kitai akiai: filmas, subtitrai ir meniu. Trunka, kol uždaromas Kodi, ir su filmu neišsaugoma. Taip pat klaviatūros Ctrl+Shift+E arba nuspaudus mėlyną pultelio mygtuką, kol vaizdo įrašas ekrane, ir kaip veiksmas StereoSwapEyes bet kuriam kitam mygtukui."
+
+msgctxt "#66960"
+msgid "For a film whose own two pictures are the wrong way round: depth looks wrong in this film, and right in the menus and in others. Only the film changes, and it is kept with it. Where every film and the menus look wrong, the glasses are the cause: use \"Swap the eyes\"."
+msgstr "Filmui, kurio paties du vaizdai sukeisti: gylis atrodo neteisingas šiame filme, bet teisingas meniu ir kituose. Keičiasi tik filmas, ir tai išsaugoma su juo. Kai kiekvienas filmas ir meniu atrodo neteisingai, kalti akiniai: naudokite „Sukeisti akis“."
+
+msgctxt "#66961"
+msgid "Eyes swapped, until Kodi is closed"
+msgstr "Akys sukeistos, kol bus uždarytas Kodi"
+
+msgctxt "#66962"
+msgid "Eyes no longer swapped"
+msgstr "Akys nebesukeistos"
+
+msgctxt "#66963"
+msgid "Nothing is shown in 3D now: the eyes stay as they are"
+msgstr "Dabar niekas nerodoma 3D: akys lieka kaip yra"
+
+msgctxt "#66964"
+msgid "Depth of the whole 3D picture"
+msgstr "Viso 3D vaizdo gylis"
+
+msgctxt "#66965"
+msgid "Moves the whole picture of 3D videos nearer or farther: each step moves the pictures of the two eyes apart by a thousandth of the width, half to each eye. 0 (the default) leaves the film as it was made. Above 0 everything comes towards you; below 0 everything moves back, behind the screen, which helps where things leave the screen too much or the edges of the screen cut them. Subtitles and menus go with it. It changes where everything stands, not how much depth there is between things. Where nothing of the film would be left for one of the eyes, a thin black strip is shown at both sides, a hundredth of the width at most: nothing is made up and the picture is not enlarged. On a large screen use small steps: your eyes must never have to turn outwards. It is seen as it changes in the 3D menu and the video settings of the player, and applies to every 3D video until it is changed."
+msgstr "Perkelia visą 3D vaizdo įrašų vaizdą arčiau arba toliau: kiekvienas žingsnis atskiria dviejų akių vaizdus per tūkstantąją pločio dalį, po pusę kiekvienai akiai. 0 (numatyta) palieka filmą tokį, koks sukurtas. Daugiau nei 0 viskas artėja į jus; mažiau nei 0 viskas tolsta už ekrano, o tai padeda, kai daiktai per daug išlenda iš ekrano arba juos kerta ekrano kraštai. Subtitrai ir meniu juda kartu. Keičia tai, kur viskas stovi, o ne kiek gylio yra tarp daiktų. Kur vienai akiai nieko iš filmo neliktų, abiejuose šonuose rodoma siaura juoda juostelė, daugiausia šimtoji pločio dalis: niekas neišgalvojama ir vaizdas nedidinamas. Dideliame ekrane naudokite mažus žingsnius: jūsų akims niekada neturi reikėti krypti į išorę. Keičiantis matoma 3D meniu ir grotuvo vaizdo nustatymuose ir taikoma kiekvienam 3D vaizdo įrašui, kol bus pakeista."
+
+msgctxt "#66966"
+msgid "Nothing is shown in 3D now: there is no depth to change"
+msgstr "Dabar niekas nerodoma 3D: nėra gylio, kurį keisti"
+
+msgctxt "#66967"
+msgid "3D: a whole picture for each eye"
+msgstr "3D: visas vaizdas kiekvienai akiai"
+
+msgctxt "#66968"
+msgid "Which eye sees what, how much leaks from one eye to the other, fine lines, depth, black, white and greys. 1920x1080 for each eye, as on a 3D Blu-ray."
+msgstr "Kuri akis ką mato, kiek prasiskverbia iš vienos akies į kitą, smulkios linijos, gylis, juoda, balta ir pilkos. 1920x1080 kiekvienai akiai, kaip 3D Blu-ray."
+
+msgctxt "#66969"
+msgid "3D: side by side, half"
+msgstr "3D: vienas šalia kito, pusė"
+
+msgctxt "#66970"
+msgid "The same test pictures as in the films with both eyes side by side in one picture: half the width for each eye."
+msgstr "Tie patys bandomieji vaizdai kaip filmuose su abiem akimis greta viename vaizde: pusė pločio kiekvienai akiai."
+
+msgctxt "#66971"
+msgid "3D: top and bottom, half"
+msgstr "3D: virš / po, pusė"
+
+msgctxt "#66972"
+msgid "The same cards as in the films with one eye above the other in one picture: half the height for each eye."
+msgstr "Tos pačios kortelės kaip filmuose su viena akimi virš kitos viename vaizde: pusė aukščio kiekvienai akiai."
+
+msgctxt "#66973"
+msgid "Which eye sees what"
+msgstr "Kuri akis ką mato"
+
+msgctxt "#66974"
+msgid "Close your right eye: only an arrow to the left and an L must be left. Close the left one: only an arrow to the right and an R. If it is the other way round, the eyes are swapped: press Ctrl+Shift+E, or hold down the blue key of the remote."
+msgstr "Užmerkite dešinę akį: turi likti tik rodyklė į kairę ir L. Užmerkite kairę: tik rodyklė į dešinę ir R. Jei atvirkščiai, akys sukeistos: paspauskite Ctrl+Shift+E arba nuspaudę palaikykite mėlyną pultelio mygtuką."
+
+msgctxt "#66975"
+msgid "What leaks from one eye to the other"
+msgstr "Kas prasiskverbia iš vienos akies į kitą"
+
+msgctxt "#66976"
+msgid "Close one eye, then the other: the left eye must see pure red, and the right eye pure green. What each one sees of the other colour is light that leaks."
+msgstr "Užmerkite vieną akį, paskui kitą: kairė akis turi matyti gryną raudoną, dešinė gryną žalią. Tai, ką kiekviena mato iš kitos spalvos, yra prasiskverbianti šviesa."
+
+msgctxt "#66977"
+msgid "How much leaks"
+msgstr "Kiek prasiskverbia"
+
+msgctxt "#66978"
+msgid "Close your left eye and look at the top; then the right one, and look at the bottom. The big rectangle beside the numbers must be black. If it is grey, the patch that looks like it says how many per cent of the light leaks."
+msgstr "Užmerkite kairę akį ir žiūrėkite į viršų; paskui dešinę ir žiūrėkite į apačią. Didelis stačiakampis šalia skaičių turi būti juodas. Jei jis pilkas, į jį panašus langelis nurodo, kiek procentų šviesos prasiskverbia."
+
+msgctxt "#66979"
+msgid "Detail of each eye"
+msgstr "Kiekvienos akies detalės"
+
+msgctxt "#66980"
+msgid "Lines 1, 2 and 4 pixels thick: upright above, lying below. Where they look like the even grey on the right, that detail is lost: above, part of the width; below, part of the height."
+msgstr "1, 2 ir 4 pikselių storio linijos: viršuje stačios, apačioje gulsčios. Kur jos atrodo kaip lygi pilka dešinėje, ta detalė prarandama: viršuje dalis pločio, apačioje dalis aukščio."
+
+msgctxt "#66981"
+msgid "Depth"
+msgstr "Gylis"
+
+msgctxt "#66982"
+msgid "The boxes must come closer from 1 to 5: 1 is the farthest, 3 is on the screen and 5 is the nearest. If they move away instead, the eyes are swapped."
+msgstr "Dėžutės turi artėti nuo 1 iki 5: 1 toliausia, 3 ekrane, 5 arčiausia. Jei jos tolsta, akys sukeistos."
+
+msgctxt "#66983"
+msgid "Black in 3D"
+msgstr "Juoda 3D"
+
+msgctxt "#66984"
+msgid "With the glasses on, the bars in the middle and on the right must just show; the one on the left must not."
+msgstr "Su akiniais juostos viduryje ir dešinėje turi būti vos matomos; kairėje ne."
+
+msgctxt "#66985"
+msgid "White in 3D"
+msgstr "Balta 3D"
+
+msgctxt "#66986"
+msgid "The six bars on the left, up to white, must be told apart from one another. If they are all alike, the picture has been made brighter than it can show."
+msgstr "Šešios juostos kairėje, iki baltos, turi būti atskiriamos viena nuo kitos. Jei visos vienodos, vaizdas pašviesintas daugiau, nei gali parodyti."
+
+msgctxt "#66987"
+msgid "Greys in 3D"
+msgstr "Pilkos 3D"
+
+msgctxt "#66988"
+msgid "The ramp must be even and without colour, and each step below it must be told from the next one."
+msgstr "Perėjimas turi būti tolygus ir be spalvos, o kiekvienas laiptelis po juo atskiriamas nuo kito."
+
+msgctxt "#66989"
+msgid "Shown in"
+msgstr "Rodoma"
+
+msgctxt "#66990"
+msgid "Brighter in 3D"
+msgstr "Šviesiau 3D"
+
+msgctxt "#66991"
+msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
+msgstr "3D akiniai atima daugiau nei pusę šviesos. Tai pašviesina vidutinius tonus to, kas rodoma 3D, vienodai abiem akims. Juoda ir ryškiausia balta lieka kur buvusios, o 2D niekas nesikeičia. Neturi įtakos Dolby Vision ar HDR, kurį pritaiko pats jūsų ekranas."
+
+msgctxt "#66992"
+msgid "This display takes 3D only up to {0}: it goes out there, and the display switches to 3D by itself. Each eye has {1}.[CR]At {2} each eye would have {3}. {4}"
+msgstr "Šis ekranas priima 3D tik iki {0}: ten jis siunčiamas, ir ekranas pats persijungia į 3D. Kiekviena akis turi {1}.[CR]Esant {2} kiekviena akis turėtų {3}. {4}"
+
+msgctxt "#66993"
+msgid "You then switch the display to 3D yourself, with its remote control, at the start and at the end of each film."
+msgstr "Tada patys perjunkite ekraną į 3D jo pulteliu kiekvieno filmo pradžioje ir pabaigoje."
+
+msgctxt "#66994"
+msgid "Hades then switches the projector to 3D over the network, and back at the end of the film."
+msgstr "Tada Hades perjungia projektorių į 3D per tinklą ir filmo pabaigoje grąžina."
+
+msgctxt "#66995"
+msgid "Keep {0}"
+msgstr "Išlaikyti {0}"
+
+msgctxt "#66996"
+msgid "Stay at {0}"
+msgstr "Likti {0}"
+
+msgctxt "#66997"
+msgid "Switch the projector to 3D"
+msgstr "Perjungti projektorių į 3D"
+
+msgctxt "#66998"
+msgid "Some 3D goes out without telling the projector, which then shows the two halves side by side: 3D at 2160p on a projector that takes 3D only up to 1080p, or at a 48 Hz it does not announce. With this on, Hades sets the projector's own 3D setting as such a film starts, and puts back what it had when it ends. Only on the JVC models that have this command; on the others nothing is sent."
+msgstr "Kai kuris 3D siunčiamas nepranešant projektoriui, ir tada jis rodo abi puses greta: 3D 2160p raiška projektoriuje, priimančiame 3D tik iki 1080p, arba 48 Hz, kurio jis neskelbia. Įjungus, Hades pradedant tokį filmą nustato paties projektoriaus 3D nustatymą, o filmui pasibaigus grąžina buvusį. Tik JVC modeliuose, turinčiuose šią komandą; kitiems niekas nesiunčiama."
+
+msgctxt "#67000"
+msgid "Safe picture"
+msgstr "Saugus vaizdas"
+
+msgctxt "#67001"
+msgid "A phone asked for the simplest picture there is, 1080p at 60 Hz without HDR. What you had before is kept. What do you want to do with it?"
+msgstr "Telefonas paprašė paprasčiausio įmanomo vaizdo: 1080p, 60 Hz, be HDR. Tai, ką turėjote anksčiau, išsaugota. Ką norite su tuo daryti?"
+
+msgctxt "#67002"
+msgid "Back to mine"
+msgstr "Grįžti prie mano"
+
+msgctxt "#67003"
+msgid "Keep this one"
+msgstr "Palikti šį"
+
+msgctxt "#67004"
+msgid "Decide later"
+msgstr "Nuspręsti vėliau"
+
+msgctxt "#67005"
+msgid "Key for one phone"
+msgstr "Raktas vienam telefonui"
+
+msgctxt "#67006"
+msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to keep it until then?"
+msgstr "Šis telefonas prisijungė su raktu, buvusiu paleidimo skaidinyje: {0:s}. Jis gali matyti, kodėl televizorius nieko nerodo, paimti ataskaitą ir paprašyti saugaus vaizdo, ir nieko daugiau. Baigia galioti savaime per parą. Ar norite jį palikti iki tol?"
+
+msgctxt "#67007"
+msgid "Keep it"
+msgstr "Palikti"
+
+msgctxt "#67008"
+msgid "Take it away"
+msgstr "Atimti"
+
+msgctxt "#67009"
+msgid "It was in the boot partition. No phone has come in with it yet."
+msgstr "Jis buvo paleidimo skaidinyje. Su juo dar neprisijungė joks telefonas."
+
+msgctxt "#67010"
+msgid "Only for a TV that shows nothing"
+msgstr "Tik televizoriui, kuris nieko nerodo"
+
+msgctxt "#67011"
+msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
+msgstr "Pašalinti šį raktą? Su juo niekas nebeprisijungs, o daugiau niekas nesikeičia."
+
+msgctxt "#67040"
+msgid "Calibrate with a colour meter"
+msgstr "Kalibruoti su spalvų matuokliu"
+
+msgctxt "#67041"
+msgid "A colour meter is a small USB device that looks at the screen and reads its light. With one plugged in, Hades shows some colours, reads what the display really gives and corrects the rest, step by step and in plain words. Nothing changes until you keep the result, and one button puts back what there was. Without a meter it says which ones work."
+msgstr "Spalvų matuoklis yra mažas USB įrenginys, kuris žiūri į ekraną ir nuskaito jo šviesą. Jį prijungus, Hades parodo kelias spalvas, nuskaito, ką ekranas iš tikrųjų duoda, ir pataiso likusias, žingsnis po žingsnio ir paprastais žodžiais. Niekas nesikeičia, kol nepaliekate rezultato, o vienas mygtukas sugrąžina, kas buvo. Be matuoklio pasakoma, kurie veikia."
+
+msgctxt "#67042"
+msgid "The meter reads what this display really shows, and Hades corrects the rest. Nothing changes until you keep the result, and one button puts back what there was."
+msgstr "Matuoklis nuskaito, ką šis ekranas iš tikrųjų rodo, o Hades pataiso likusį. Niekas nesikeičia, kol nepaliekate rezultato, o vienas mygtukas sugrąžina, kas buvo."
+
+msgctxt "#67043"
+msgid "Meter: {0:s}"
+msgstr "Matuoklis: {0:s}"
+
+msgctxt "#67044"
+msgid "No colour meter is plugged in: a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on."
+msgstr "Neprijungtas joks spalvų matuoklis: mažas USB įrenginys, nuskaitantis ekrano šviesą. Veikia šie: {0:s}. Prijunkite vieną ir bus tęsiama."
+
+msgctxt "#67045"
+msgid "It corrects SDR, and the HDR and Dolby Vision that Hades adapts to this display. Native Dolby Vision stays as it is: there the TV makes the picture."
+msgstr "Pataiso SDR, taip pat HDR ir Dolby Vision, kuriuos Hades pritaiko šiam ekranui. Natyvus Dolby Vision lieka kaip yra: ten vaizdą daro televizorius."
+
+msgctxt "#67046"
+msgid "Put back what there was ({0:s})"
+msgstr "Sugrąžinti, kas buvo ({0:s})"
+
+msgctxt "#67047"
+msgid "Something is playing, and it has to stop while the display is measured. You can go on with it afterwards. Stop it?"
+msgstr "Kažkas grojama, ir tai reikia sustabdyti, kol matuojamas ekranas. Paskui galėsite tęsti. Sustabdyti?"
+
+msgctxt "#67048"
+msgid "This meter needs some codes"
+msgstr "Šiam matuokliui reikia kodų"
+
+msgctxt "#67049"
+msgid "They come with ArgyllCMS, a free program. Download them now from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
+msgstr "Jie pateikiami su nemokama programa ArgyllCMS. Atsisiųsti juos dabar iš ją skelbiančio Debian? Tai 7 MB atsiuntimas, tik šį kartą, ir išsaugomi tik kodai."
+
+msgctxt "#67050"
+msgid "Without the internet, that same file can be given to Hades from its page in a browser."
+msgstr "Be interneto tą patį failą galima perduoti Hades iš jo puslapio naršyklėje."
+
+msgctxt "#67051"
+msgid "Downloading the codes…"
+msgstr "Atsiunčiami kodai…"
+
+msgctxt "#67052"
+msgid "One moment…"
+msgstr "Akimirką…"
+
+msgctxt "#67053"
+msgid "Cover the meter"
+msgstr "Uždenkite matuoklį"
+
+msgctxt "#67054"
+msgid "This meter reads its own dark first. Put its cap on, or lay it face down on a table, and go on."
+msgstr "Šis matuoklis pirmiausia nuskaito savo tamsą. Uždėkite dangtelį arba padėkite jį ant stalo priekiu žemyn ir tęskite."
+
+msgctxt "#67055"
+msgid "Put the meter on the square"
+msgstr "Uždėkite matuoklį ant kvadrato"
+
+msgctxt "#67056"
+msgid "Hang it over the top of the screen, with its lens flat against the grey square, and leave it still. With a projector, stand it facing the square. Turn the lights down."
+msgstr "Pakabinkite jį per ekrano viršų taip, kad objektyvas priglustų prie pilko kvadrato, ir palikite nejudantį. Su projektoriumi pastatykite jį veidu į kvadratą. Pritemdykite šviesas."
+
+msgctxt "#67057"
+msgid "It reads {0:s} cd/m²"
+msgstr "Jis rodo {0:s} cd/m²"
+
+msgctxt "#67058"
+msgid "Its readings agree: you can go on."
+msgstr "Jo rodmenys sutampa: galite tęsti."
+
+msgctxt "#67059"
+msgid "Waiting for its readings to agree…"
+msgstr "Laukiama, kol rodmenys sutaps…"
+
+msgctxt "#67060"
+msgid "Check the meter"
+msgstr "Patikrinti matuoklį"
+
+msgctxt "#67061"
+msgid "Measuring. There are only colours on the screen now; any button makes a pause."
+msgstr "Matuojama. Ekrane dabar tik spalvos; bet kuris mygtukas pristabdo."
+
+msgctxt "#67062"
+msgid "The meter reads this display well"
+msgstr "Matuoklis šį ekraną nuskaito gerai"
+
+msgctxt "#67063"
+msgid "Its readings repeat to within {0:s} %."
+msgstr "Jo rodmenys kartojasi {0:s} % tikslumu."
+
+msgctxt "#67064"
+msgid "The room is dark enough."
+msgstr "Kambarys pakankamai tamsus."
+
+msgctxt "#67065"
+msgid "Some light of the room, or of the display itself, is in its black ({0:s} cd/m²). With less light in the room the dark tones come out better."
+msgstr "Jo juodoje yra šiek tiek kambario arba paties ekrano šviesos ({0:s} cd/m²). Esant mažiau šviesos kambaryje, tamsūs tonai išeina geriau."
+
+msgctxt "#67066"
+msgid "What kind of display is it?"
+msgstr "Kokio tipo tai ekranas?"
+
+msgctxt "#67067"
+msgid "Each kind makes its light in its own way, and the meter reads better when it knows. It is on the box, or on the page of the shop."
+msgstr "Kiekviena rūšis šviesą kuria savaip, ir matuoklis nuskaito geriau, kai tai žino. Tai nurodyta ant dėžutės arba parduotuvės puslapyje."
+
+msgctxt "#67068"
+msgid "LED or LCD TV (the usual kind, neither QLED nor OLED)"
+msgstr "LED arba LCD televizorius (įprastas, ne QLED ir ne OLED)"
+
+msgctxt "#67069"
+msgid "Wide-colour LED or LCD (its box says wide colour, or DCI-P3)"
+msgstr "Plačios spalvų gamos LED arba LCD (ant dėžutės rašoma wide colour arba DCI-P3)"
+
+msgctxt "#67070"
+msgid "QLED or quantum dots (QNED, ULED, NanoCell)"
+msgstr "QLED arba kvantiniai taškai (QNED, ULED, NanoCell)"
+
+msgctxt "#67071"
+msgid "Wide-colour monitor (its box says GB-LED)"
+msgstr "Plačios spalvų gamos monitorius (ant dėžutės rašoma GB-LED)"
+
+msgctxt "#67072"
+msgid "Older LCD with a lamp (CCFL)"
+msgstr "Senesnis LCD su lempa (CCFL)"
+
+msgctxt "#67073"
+msgid "Mini-LED (Neo QLED, QD-Mini LED)"
+msgstr "Mini-LED (Neo QLED, QD-Mini LED)"
+
+msgctxt "#67074"
+msgid "OLED (LG, Sony, Panasonic, Philips)"
+msgstr "OLED (LG, Sony, Panasonic, Philips)"
+
+msgctxt "#67075"
+msgid "QD-OLED (Samsung, Sony, and many monitors)"
+msgstr "QD-OLED (Samsung, Sony ir daug monitorių)"
+
+msgctxt "#67076"
+msgid "Laser of three colours (projector or TV: RGB, Triple Laser)"
+msgstr "Trijų spalvų lazeris (projektorius arba televizorius: RGB, Triple Laser)"
+
+msgctxt "#67077"
+msgid "Laser and phosphor projector (the usual laser, a blue one)"
+msgstr "Lazerio ir fosforo projektorius (įprastas lazeris, mėlynas)"
+
+msgctxt "#67078"
+msgid "Projector with a lamp or LEDs"
+msgstr "Projektorius su lempa arba LED"
+
+msgctxt "#67079"
+msgid "I do not know"
+msgstr "Nežinau"
+
+msgctxt "#67080"
+msgid "It goes on just the same. The colours may come out a little less exact."
+msgstr "Vis tiek tęsiama. Spalvos gali išeiti šiek tiek mažiau tikslios."
+
+msgctxt "#67081"
+msgid "Your own file"
+msgstr "Jūsų failas"
+
+msgctxt "#67082"
+msgid "What shall we measure?"
+msgstr "Ką matuosime?"
+
+msgctxt "#67083"
+msgid "Most of TV, and films in HD."
+msgstr "Didžiąją dalį televizijos ir HD filmus."
+
+msgctxt "#67084"
+msgid "HDR10, HLG and Dolby Vision, where Hades adapts them to this display."
+msgstr "HDR10, HLG ir Dolby Vision, kur Hades juos pritaiko šiam ekranui."
+
+msgctxt "#67085"
+msgid "With your settings SDR goes out inside HDR, so it is corrected with HDR."
+msgstr "Pagal jūsų nustatymus SDR siunčiamas HDR viduje, todėl pataisomas kartu su HDR."
+
+msgctxt "#67086"
+msgid "Now this display does not say that it takes HDR. On many TVs it is turned on in the settings of its HDMI input."
+msgstr "Šis ekranas dabar nenurodo, kad priima HDR. Daugelyje televizorių tai įjungiama jo HDMI įėjimo nustatymuose."
+
+msgctxt "#67087"
+msgid "With this graphics card the picture goes out in a way that cannot be corrected."
+msgstr "Su šia vaizdo plokšte vaizdas siunčiamas taip, kad jo pataisyti negalima."
+
+msgctxt "#67088"
+msgid "The TV's own picture mode"
+msgstr "Paties televizoriaus vaizdo režimas"
+
+msgctxt "#67089"
+msgid "Choose in the TV the picture mode that you watch films with, usually Cinema or Filmmaker, and turn off what changes the brightness by itself. The correction is made for that mode: if you change it, measure again."
+msgstr "Televizoriuje pasirinkite vaizdo režimą, kuriuo žiūrite filmus, paprastai Cinema arba Filmmaker, ir išjunkite tai, kas pats keičia ryškumą. Pataisymas daromas tam režimui: jį pakeitę, matuokite iš naujo."
+
+msgctxt "#67090"
+msgid "How much?"
+msgstr "Kiek?"
+
+msgctxt "#67091"
+msgid "About {0:s} min."
+msgstr "Apie {0:s} min."
+
+msgctxt "#67092"
+msgid "Only measure"
+msgstr "Tik matuoti"
+
+msgctxt "#67093"
+msgid "Writes down the real brightness, black and colours of your display. It corrects nothing."
+msgstr "Užrašo tikrą jūsų ekrano ryškumą, juodą ir spalvas. Nieko nepataiso."
+
+msgctxt "#67094"
+msgid "Measure and correct the greys"
+msgstr "Matuoti ir pataisyti pilkas"
+
+msgctxt "#67095"
+msgid "Whites and greys lose their tint, and shadows and lights go where they should."
+msgstr "Balta ir pilkos netenka atspalvio, o šešėliai ir šviesos atsiduria ten, kur turi."
+
+msgctxt "#67096"
+msgid "All of it"
+msgstr "Viską"
+
+msgctxt "#67097"
+msgid "The greys, and the colours too."
+msgstr "Pilkas ir spalvas taip pat."
+
+msgctxt "#67098"
+msgid "Colours that are measured"
+msgstr "Matuojamos spalvos"
+
+msgctxt "#67099"
+msgid "Size of the square"
+msgstr "Kvadrato dydis"
+
+msgctxt "#67100"
+msgid "Dolby Vision for 3D films shown in 2D"
+msgstr "Dolby Vision 3D filmams, rodomiems 2D"
+
+msgctxt "#67101"
+msgid "Some 3D films are made in Dolby Vision, those for the Vision Pro for example. When one of them plays in 2D, LibreELEC Hades sends it as HDR10, rebuilt with its Dolby Vision, or as HLG where the film is made over HLG. With this on, it goes out as Dolby Vision, as any other film does. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. In 3D nothing changes. It has not been tried on a real display yet."
+msgstr "Kai kurie 3D filmai sukurti Dolby Vision, pavyzdžiui, skirti Vision Pro. Kai vienas jų grojamas 2D, LibreELEC Hades siunčia jį kaip HDR10, atkurtą su jo Dolby Vision, arba kaip HLG, kai filmas sukurtas HLG pagrindu. Įjungus šį nustatymą, jis siunčiamas kaip Dolby Vision, kaip bet kuris kitas filmas. Įjungus kelias sekundes grojamas bandomasis vaizdas ir paklausiama, ar jį matote gerai. Jei ekranas lieka tamsus, nieko nedarykite: viskas grįžta savaime ir šis nustatymas lieka išjungtas. Jūsų „Taip“ išsaugomas tik šiam ekranui. 3D niekas nesikeičia. Tikrame ekrane tai dar neišbandyta."
+
+msgctxt "#67102"
+msgid "A test pattern will play for a few seconds in Dolby Vision, coded as these films are.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Kelias sekundes bus grojamas bandomasis vaizdas Dolby Vision, užkoduotas taip, kaip šie filmai.[CR][CR]Jei matote jį teisingų spalvų, paklausti pasirinkite „Taip“. Jei ekranas lieka tamsus arba spalvos atrodo neteisingos, nieko nedarykite: viskas grįš savaime."
+
+msgctxt "#67103"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes sends 3D films shown in 2D as Dolby Vision to this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Ar matote bandomąjį vaizdą teisingų spalvų? Jei jūsų televizorius rodo signalo tipą, turėtų būti nurodyta Dolby Vision.[CR]„Taip“ 3D filmus, rodomus 2D, siųs į šį ekraną kaip Dolby Vision. Neatsakius viskas grįš po 15 sekundžių."
+
+msgctxt "#67104"
+msgid "3D films shown in 2D go out as Dolby Vision to this display"
+msgstr "3D filmai, rodomi 2D, į šį ekraną siunčiami kaip Dolby Vision"
+
+msgctxt "#67105"
+msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
+msgstr "Šis televizoriaus įėjimas dabar nesiūlo Dolby Vision arba natyvi Dolby Vision išvestis išjungta. Daugelyje televizorių jis grįžta, kai įėjimas išjungiamas iš žaidimų režimo. Tada įjunkite tai dar kartą. Iki tol šie filmai siunčiami kaip anksčiau."
+
+msgctxt "#67106"
+msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
+msgstr "Šioje failo dalyje trūksta duomenų, pagal kuriuos šis Dolby Vision vaizdo įrašas kuria savo spalvas. Spalvos apytikslės, kol duomenys sugrįš."
+
+msgctxt "#67107"
+msgid "\"Dolby Vision for 3D films shown in 2D\" is off"
+msgstr "„Dolby Vision 3D filmams, rodomiems 2D“ išjungta"
+
+msgctxt "#67108"
+msgid "this part of the file has no Dolby Vision data"
+msgstr "šioje failo dalyje nėra Dolby Vision duomenų"
+
+msgctxt "#67150"
+msgid "Ready to measure"
+msgstr "Paruošta matuoti"
+
+msgctxt "#67151"
+msgid "There will be only colours on the screen. Leave the meter where it is and the room dark. Any button makes a pause, and nothing changes until you keep the result."
+msgstr "Ekrane bus tik spalvos. Palikite matuoklį vietoje, o kambarį tamsų. Bet kuris mygtukas pristabdo, ir niekas nesikeičia, kol nepaliekate rezultato."
+
+msgctxt "#67152"
+msgid "Pause"
+msgstr "Pauzė"
+
+msgctxt "#67153"
+msgid "About {0:s} min left. Nothing has changed."
+msgstr "Liko apie {0:s} min. Niekas nepasikeitė."
+
+msgctxt "#67154"
+msgid "Nothing has changed."
+msgstr "Niekas nepasikeitė."
+
+msgctxt "#67155"
+msgid "Stop measuring"
+msgstr "Nutraukti matavimą"
+
+msgctxt "#67156"
+msgid "Plug the meter in again"
+msgstr "Vėl prijunkite matuoklį"
+
+msgctxt "#67157"
+msgid "It goes on where it was: nothing of what was read is lost."
+msgstr "Tęsiama nuo tos pačios vietos: nieko, kas nuskaityta, neprarandama."
+
+msgctxt "#67158"
+msgid "This is another meter. Plug in the one that it began with."
+msgstr "Tai kitas matuoklis. Prijunkite tą, su kuriuo pradėta."
+
+msgctxt "#67159"
+msgid "It is better with the correction"
+msgstr "Su pataisymu geriau"
+
+msgctxt "#67160"
+msgid "This display was right already"
+msgstr "Šis ekranas jau buvo tvarkingas"
+
+msgctxt "#67161"
+msgid "No correction made it better, so there is none."
+msgstr "Joks pataisymas nepagerino, todėl jo nėra."
+
+msgctxt "#67162"
+msgid "This is what your display gives"
+msgstr "Štai ką duoda jūsų ekranas"
+
+msgctxt "#67163"
+msgid "Colours: how far off they are"
+msgstr "Spalvos: kiek jos nukrypsta"
+
+msgctxt "#67164"
+msgid "Greys: how far off they are"
+msgstr "Pilkos: kiek jos nukrypsta"
+
+msgctxt "#67165"
+msgid "Around 1, the eye hardly sees the difference; the lower the better."
+msgstr "Apie 1 akis skirtumo beveik nemato; kuo mažiau, tuo geriau."
+
+msgctxt "#67166"
+msgid "Its brightest white"
+msgstr "Ryškiausia jo balta"
+
+msgctxt "#67167"
+msgid "See it, half and half"
+msgstr "Pamatyti pusiau"
+
+msgctxt "#67168"
+msgid "Leave it as it was"
+msgstr "Palikti kaip buvo"
+
+msgctxt "#67169"
+msgid "Save a report"
+msgstr "Išsaugoti ataskaitą"
+
+msgctxt "#67170"
+msgid "Saved as {0:s}, with the other files of calibration."
+msgstr "Išsaugota kaip {0:s}, su kitais kalibravimo failais."
+
+msgctxt "#67171"
+msgid "Let Hades adapt HDR to this display"
+msgstr "Leisti Hades pritaikyti HDR šiam ekranui"
+
+msgctxt "#67172"
+msgid "With what was measured. Turned off, the display does it in its own way."
+msgstr "Pagal tai, kas išmatuota. Išjungus ekranas tai daro savaip."
+
+msgctxt "#67173"
+msgid "Left: as it was. Right: corrected."
+msgstr "Kairėje: kaip buvo. Dešinėje: pataisyta."
+
+msgctxt "#67174"
+msgid "Another colour"
+msgstr "Kita spalva"
+
+msgctxt "#67175"
+msgid "Saved"
+msgstr "Išsaugota"
+
+msgctxt "#67176"
+msgid "This display is corrected from now on, with the picture mode that it has. What you had set by hand for it waits, and comes back if you undo this."
+msgstr "Nuo šiol šis ekranas pataisomas su dabartiniu vaizdo režimu. Tai, ką jam buvote nustatę rankiniu būdu, laukia ir sugrįš, jei tai atšauksite."
+
+msgctxt "#67177"
+msgid "What your display gives is written down in Your display, by hand."
+msgstr "Tai, ką duoda jūsų ekranas, užrašyta skiltyje „Jūsų ekranas, rankiniu būdu“."
+
+msgctxt "#67178"
+msgid "As it was before"
+msgstr "Kaip buvo anksčiau"
+
+msgctxt "#67179"
+msgid "The picture is the one that there was before the calibration."
+msgstr "Vaizdas toks, koks buvo prieš kalibravimą."
+
+msgctxt "#67180"
+msgid "It stopped here"
+msgstr "Sustota čia"
+
+msgctxt "#67181"
+msgid "The meter does not see the screen change. Check that its lens is against the square, with nothing in between."
+msgstr "Matuoklis nemato, kad ekranas keistųsi. Patikrinkite, ar jo objektyvas priglaustas prie kvadrato ir tarp jų nieko nėra."
+
+msgctxt "#67182"
+msgid "The readings of one same colour do not repeat. Leave the meter still, and turn off in the TV what changes the brightness by itself."
+msgstr "Tos pačios spalvos rodmenys nesikartoja. Palikite matuoklį nejudantį ir televizoriuje išjunkite tai, kas pats keičia ryškumą."
+
+msgctxt "#67183"
+msgid "There is light where the screen is black. Turn the lights down, and put the meter flat against the screen."
+msgstr "Ten, kur ekranas juodas, yra šviesos. Pritemdykite šviesas ir priglauskite matuoklį prie ekrano."
+
+msgctxt "#67184"
+msgid "The light changed on the way: the meter moved, or the brightness of the display did. Put the meter back in its place and try again."
+msgstr "Matuojant šviesa pasikeitė: pajudėjo matuoklis arba pasikeitė ekrano ryškumas. Grąžinkite matuoklį į vietą ir bandykite dar kartą."
+
+msgctxt "#67185"
+msgid "The display changes the picture by itself. Turn off in the TV its dynamic contrast and its colour enhancers, and try again."
+msgstr "Ekranas pats keičia vaizdą. Televizoriuje išjunkite dinaminį kontrastą ir spalvų pagerinimus ir bandykite dar kartą."
+
+msgctxt "#67186"
+msgid "The colours could not be shown on the screen. Try again; if it is the same, start the computer again."
+msgstr "Spalvų nepavyko parodyti ekrane. Bandykite dar kartą; jei bus taip pat, paleiskite kompiuterį iš naujo."
+
+msgctxt "#67187"
+msgid "The meter does not answer. Unplug it, plug it in again and try once more, in another USB port if you can."
+msgstr "Matuoklis neatsako. Atjunkite jį, vėl prijunkite ir bandykite dar kartą, jei galite, kitame USB prievade."
+
+msgctxt "#67188"
+msgid "Hades does not know the code that this meter asks for. Any other of the meters that it knows will do, and nothing of your display has changed."
+msgstr "Hades nežino kodo, kurio prašo šis matuoklis. Tiks bet kuris kitas jam žinomas matuoklis, o jūsų ekrane niekas nepasikeitė."
+
+msgctxt "#67189"
+msgid "Some light still gets to the lens. Cover it whole and try again."
+msgstr "Į objektyvą vis dar patenka šiek tiek šviesos. Uždenkite jį visą ir bandykite dar kartą."
+
+msgctxt "#67190"
+msgid "The white cover of the meter is over its lens. Turn it aside and try again."
+msgstr "Baltas matuoklio dangtelis dengia objektyvą. Pasukite jį į šalį ir bandykite dar kartą."
+
+msgctxt "#67191"
+msgid "There is more light than this meter can read. Lower the brightness of the display, or choose a smaller square in Advanced."
+msgstr "Šviesos daugiau, nei šis matuoklis gali nuskaityti. Sumažinkite ekrano ryškumą arba skiltyje „Išplėstiniai“ pasirinkite mažesnį kvadratą."
+
+msgctxt "#67192"
+msgid "That file does not go with this meter. Choose another one, or the kind of your display."
+msgstr "Šis failas netinka šiam matuokliui. Pasirinkite kitą arba savo ekrano rūšį."
+
+msgctxt "#67193"
+msgid "It could not be written. The picture is still the one that was there. Check that there is free space, and try again."
+msgstr "Įrašyti nepavyko. Vaizdas lieka toks, koks buvo. Patikrinkite, ar yra laisvos vietos, ir bandykite dar kartą."
+
+msgctxt "#67194"
+msgid "The file could not be downloaded. Check that there is internet and try again, or give it to Hades from its page in a browser."
+msgstr "Failo atsisiųsti nepavyko. Patikrinkite, ar yra internetas, ir bandykite dar kartą arba perduokite jį Hades iš jo puslapio naršyklėje."
+
+msgctxt "#67195"
+msgid "What came is not the file that it should be, so nothing of it was used. Try again later."
+msgstr "Gautas ne tas failas, koks turėtų būti, todėl nieko iš jo nepanaudota. Bandykite vėliau."
+
+msgctxt "#67196"
+msgid "Calibrate your display with it in {0:s}"
+msgstr "Kalibruokite ekraną su juo: {0:s}"
+
+msgctxt "#67197"
+msgid "Remove the codes of the meters"
+msgstr "Pašalinti matuoklių kodus"
+
+msgctxt "#67198"
+msgid "They are only on this computer, and can be downloaded again."
+msgstr "Jie yra tik šiame kompiuteryje, ir juos galima atsisiųsti iš naujo."
+
+msgctxt "#67199"
+msgid "It takes longer than others, and its brightness is a little less exact."
+msgstr "Trunka ilgiau nei kiti, o jo ryškumas šiek tiek mažiau tikslus."
+
+msgctxt "#67200"
+msgid "Light"
+msgstr "Šviesa"
+
+msgctxt "#67201"
+msgid "Waveform"
+msgstr "Bangų forma"
+
+msgctxt "#67202"
+msgid "Colours"
+msgstr "Spalvos"
+
+msgctxt "#67203"
+msgid "Film"
+msgstr "Filmas"
+
+msgctxt "#67204"
+msgid "All"
+msgstr "Viskas"
+
+msgctxt "#67205"
+msgid "The light of this scene"
+msgstr "Šios scenos šviesa"
+
+msgctxt "#67206"
+msgid "The light, by areas"
+msgstr "Šviesa pagal sritis"
+
+msgctxt "#67207"
+msgid "From left to right, as the picture. Higher is brighter."
+msgstr "Iš kairės į dešinę, kaip vaizde. Aukščiau yra ryškiau."
+
+msgctxt "#67208"
+msgid "The colours of this scene"
+msgstr "Šios scenos spalvos"
+
+msgctxt "#67209"
+msgid "The light of the whole film"
+msgstr "Viso filmo šviesa"
+
+msgctxt "#67210"
+msgid "In the film"
+msgstr "Filme"
+
+msgctxt "#67211"
+msgid "On your screen"
+msgstr "Jūsų ekrane"
+
+msgctxt "#67212"
+msgid "Brightest"
+msgstr "Ryškiausia"
+
+msgctxt "#67213"
+msgid "Average"
+msgstr "Vidurkis"
+
+msgctxt "#67214"
+msgid "Your screen reaches here"
+msgstr "Jūsų ekranas siekia čia"
+
+msgctxt "#67215"
+msgid "At the limit: {0} % of the picture"
+msgstr "Ties riba: {0} % vaizdo"
+
+msgctxt "#67216"
+msgid "{0} % loses detail"
+msgstr "{0} % netenka detalių"
+
+msgctxt "#67217"
+msgid "Hades lowers what is above {0}. The rest goes out as in the film."
+msgstr "Hades pažemina tai, kas viršija {0}. Likusi dalis siunčiama kaip filme."
+
+msgctxt "#67218"
+msgid "It goes out as in the film."
+msgstr "Siunčiama kaip filme."
+
+msgctxt "#67219"
+msgid "Hades lowers all of the light."
+msgstr "Hades pažemina visą šviesą."
+
+msgctxt "#67220"
+msgid "Hades raises all of the light."
+msgstr "Hades pakelia visą šviesą."
+
+msgctxt "#67221"
+msgid "Hades raises what is below {0}. The rest goes out as in the film."
+msgstr "Hades pakelia tai, kas žemiau {0}. Likusi dalis siunčiama kaip filme."
+
+msgctxt "#67222"
+msgid "Hades lowers what is below {0}. The rest goes out as in the film."
+msgstr "Hades pažemina tai, kas žemiau {0}. Likusi dalis siunčiama kaip filme."
+
+msgctxt "#67223"
+msgid "Hades raises what is above {0}. The rest goes out as in the film."
+msgstr "Hades pakelia tai, kas viršija {0}. Likusi dalis siunčiama kaip filme."
+
+msgctxt "#67224"
+msgid "Hades raises some of the light and lowers some."
+msgstr "Hades dalį šviesos pakelia, o dalį pažemina."
+
+msgctxt "#67225"
+msgid "Dolby Vision: your TV adapts the light. This is the film, as it is sent to it."
+msgstr "Dolby Vision: šviesą pritaiko jūsų televizorius. Tai filmas, koks jam siunčiamas."
+
+msgctxt "#67226"
+msgid "This is the light that goes out. That of the film cannot be measured in this video."
+msgstr "Tai siunčiama šviesa. Filmo šviesos šiame vaizdo įraše išmatuoti negalima."
+
+msgctxt "#67227"
+msgid "The whole film, as far as you have seen it"
+msgstr "Visas filmas, kiek jau matėte"
+
+msgctxt "#67228"
+msgid "not seen yet"
+msgstr "dar nematyta"
+
+msgctxt "#67229"
+msgid "Shadows {0} %  ·  Midtones {1} %  ·  Highlights {2} %"
+msgstr "Šešėliai {0} %  ·  Vidutiniai tonai {1} %  ·  Šviesūs plotai {2} %"
+
+msgctxt "#67230"
+msgid "Shadows below {0}, highlights above {1}"
+msgstr "Šešėliai žemiau {0}, šviesūs plotai virš {1}"
+
+msgctxt "#67231"
+msgid "Each point is a colour of the picture. A screen can show those inside its triangle."
+msgstr "Kiekvienas taškas yra vaizdo spalva. Ekranas gali parodyti tas, kurios yra jo trikampyje."
+
+msgctxt "#67232"
+msgid "Inside {0}: {1} %"
+msgstr "{0} viduje: {1} %"
+
+msgctxt "#67233"
+msgid "Left, right: view  ·  Up, down: size  ·  OK: mark the limits  ·  Back: close"
+msgstr "Kairė, dešinė: rodinys  ·  Aukštyn, žemyn: dydis  ·  OK: pažymėti ribas  ·  Atgal: užverti"
+
+msgctxt "#67234"
+msgid "without the profile: {0}"
+msgstr "be profilio: {0}"
+
+msgctxt "#67235"
+msgid "It goes out as in the film. Your TV adapts by itself what is above {0}."
+msgstr "Siunčiama kaip filme. Tai, kas viršija {0}, jūsų televizorius pritaiko pats."
+
+msgctxt "#67236"
+msgid "95, 99 and 99.9 % of the picture below:"
+msgstr "95, 99 ir 99,9 % vaizdo yra žemiau:"
+
+msgctxt "#67237"
+msgid "Scene with L3 applied"
+msgstr "Scena su pritaikytu L3"
+
+msgctxt "#67238"
+msgid "Red"
+msgstr "Raudona"
+
+msgctxt "#67239"
+msgid "Green"
+msgstr "Žalia"
+
+msgctxt "#67240"
+msgid "Blue"
+msgstr "Mėlyna"
+
+msgctxt "#67241"
+msgid "Analyser: corner when small"
+msgstr "Analizatorius: kampas, kai mažas"
+
+msgctxt "#67242"
+msgid "Where the video analyser goes when it is small. The key \"down\" moves it to the next corner too."
+msgstr "Kur atsiduria mažas vaizdo analizatorius. Mygtukas „žemyn“ taip pat perkelia jį į kitą kampą."
+
+msgctxt "#67243"
+msgid "Analyser: scale of the light"
+msgstr "Analizatorius: šviesos skalė"
+
+msgctxt "#67244"
+msgid "How far the graphs of the video analyser go. As the scene: up to what the scene has, so that a dark one is seen large too; it grows at once and shrinks slowly. Always whole: up to 10,000 nits, to compare one scene with another. An SDR video always goes from 0 to 100 %."
+msgstr "Kiek siekia vaizdo analizatoriaus grafikai. „Pagal sceną“: iki to, ką turi scena, kad ir tamsi būtų matoma stambiai; skalė auga iškart, o mažėja lėtai. „Visada visa“: iki 10 000 nitų, kad būtų galima palyginti scenas. SDR vaizdo įraše visada nuo 0 iki 100 %."
+
+msgctxt "#67245"
+msgid "As the scene"
+msgstr "Pagal sceną"
+
+msgctxt "#67246"
+msgid "Always whole"
+msgstr "Visada visa"
+
+msgctxt "#67247"
+msgid "100 % of your screen"
+msgstr "100 % jūsų ekrano"
+
+msgctxt "#67248"
+msgid "Sent to your TV"
+msgstr "Siunčiama į televizorių"
+
+msgctxt "#67249"
+msgid "Shows, over the video that plays, the light of the film and that of your screen: where each brightness goes, how it is spread over the picture, its colours and how the light of the whole film has been so far. Left and right change the view, up and down the size, OK marks where the picture is at a limit, and Back closes it. It is opened with Shift+V on a keyboard, with its button in the bar of the video in Estuary and LibreELEC Hades, or from the player information (key O), which offers it even with this off. It never changes the picture nor the Dolby Vision signal, and it stops by itself where it would cost frames. Closed, it does nothing."
+msgstr "Virš grojamo vaizdo įrašo parodo filmo ir jūsų ekrano šviesą: kur patenka kiekvienas ryškumas, kaip jis pasiskirsto vaizde, jo spalvas ir kokia iki šiol buvo viso filmo šviesa. Kairė ir dešinė keičia rodinį, aukštyn ir žemyn dydį, „OK“ pažymi, kur vaizdas ties riba, o „Atgal“ užveria. Atidaromas klaviatūros Shift+V, savo mygtuku vaizdo juostoje Estuary ir LibreELEC Hades arba iš grotuvo informacijos (mygtukas O), kuri jį siūlo net tada, kai šis nustatymas išjungtas. Niekada nekeičia nei vaizdo, nei Dolby Vision signalo ir pats sustoja, kur dėl jo būtų prarandami kadrai. Uždarytas nieko nedaro."
+
+msgctxt "#67250"
+msgid "Hades lowers some of the light."
+msgstr "Hades dalį šviesos pažemina."
+
+msgctxt "#67251"
+msgid "Hades raises some of the light."
+msgstr "Hades dalį šviesos pakelia."
+
+msgctxt "#67280"
+msgid "Measure your display with a colour meter, correct it with a 3D LUT or by hand, see test patterns, adjust films to your taste, and tell Hades the shape of your screen."
+msgstr "Išmatuokite ekraną spalvų matuokliu, pataisykite jį su 3D LUT arba rankiniu būdu, peržiūrėkite bandomuosius vaizdus, pritaikykite filmus savo skoniui ir nurodykite Hades savo ekrano formą."
+
+msgctxt "#67281"
+msgid "What this meter corrects"
+msgstr "Ką pataiso šis matuoklis"
+
+msgctxt "#67282"
+msgid "It sees whether all the greys have the same tint, and how bright each one is: that is what it corrects. Which white and which colours your display has, it cannot say: the white hardly changes, and the colours stay as they are."
+msgstr "Jis mato, ar visos pilkos turi tą patį atspalvį ir kokio ryškumo kiekviena: būtent tai jis pataiso. Kokia balta ir kokios spalvos yra jūsų ekrane, jis pasakyti negali: balta beveik nesikeičia, o spalvos lieka kaip yra."
+
+msgctxt "#67283"
+msgid "With a correction file (.ccmx) made for this meter and a display like yours, it corrects all of it. You can give it to Hades from its page in a browser."
+msgstr "Su pataisos failu (.ccmx), sukurtu šiam matuokliui ir tokiam ekranui kaip jūsų, jis pataiso viską. Jį galite perduoti Hades iš jo puslapio naršyklėje."
+
+msgctxt "#67284"
+msgid "It corrects greys and brightness, and takes longer than others."
+msgstr "Pataiso pilkas ir ryškumą ir trunka ilgiau nei kiti."
+
+msgctxt "#67285"
+msgid "Writes down the brightness and the black of your display. It corrects nothing."
+msgstr "Užrašo jūsų ekrano ryškumą ir juodą. Nieko nepataiso."
+
+msgctxt "#67286"
+msgid "The greys take the tint of your display's white, and shadows and lights go where they should."
+msgstr "Pilkos įgauna jūsų ekrano baltos atspalvį, o šešėliai ir šviesos atsiduria ten, kur turi."
+
+msgctxt "#67287"
+msgid "Against your display's own white. Its colours are not corrected."
+msgstr "Pagal paties jūsų ekrano baltą. Jo spalvos nepataisomos."
+
+msgctxt "#67288"
+msgid "That file does not go with this meter. Choose another one, or go on without it."
+msgstr "Šis failas netinka šiam matuokliui. Pasirinkite kitą arba tęskite be jo."
+
+msgctxt "#67289"
+msgid "You can go on: two minutes, first with a black screen."
+msgstr "Galite tęsti: dvi minutės, pirmiausia su juodu ekranu."
+
+msgctxt "#67401"
+msgid "Light of this scene"
+msgstr "Šios scenos šviesa"
+
+msgctxt "#67403"
+msgid "Dropped / skipped, in all"
+msgstr "Numesta / praleista, iš viso"
+
+msgctxt "#67404"
+msgid "See every value (L1 to L255, RPU)"
+msgstr "Peržiūrėti visas reikšmes (nuo L1 iki L255, RPU)"
+
+msgctxt "#67407"
+msgid "Your sound"
+msgstr "Jūsų garsas"
+
+msgctxt "#67408"
+msgid ", as far as it has played"
+msgstr ", kiek jau sugrota"
+
+msgctxt "#67409"
+msgid "Pictures lost"
+msgstr "Prarasti vaizdai"
+
+msgctxt "#67410"
+msgid "Ceiling"
+msgstr "Lubos"
+
+msgctxt "#67411"
+msgid "equalizer"
+msgstr "ekvalaizeris"
+
+msgctxt "#67412"
+msgid "room correction"
+msgstr "patalpos korekcija"
+
+msgctxt "#67413"
+msgid "speakers set by hand"
+msgstr "garsiakalbiai rankiniu būdu"
+
+msgctxt "#67414"
+msgid "volume {0:s}"
+msgstr "garsumas {0:s}"
+
+msgctxt "#67415"
+msgid "centre {0:s}"
+msgstr "centrinis {0:s}"
+
+msgctxt "#67416"
+msgid "centre not at the track's level"
+msgstr "centrinis ne takelio lygiu"
+
+msgctxt "#67417"
+msgid "compression {0:s}"
+msgstr "glaudinimas {0:s}"
+
+msgctxt "#67418"
+msgid "LFE added at {0:s}"
+msgstr "LFE pridėtas {0:s}"
+
+msgctxt "#67419"
+msgid "stereo on every speaker"
+msgstr "stereo visuose garsiakalbiuose"
+
+msgctxt "#67420"
+msgid "dialogue at 0 dB"
+msgstr "dialogai 0 dB"
+
+msgctxt "#67421"
+msgid "sound {0:s} s later"
+msgstr "garsas {0:s} sek. vėliau"
+
+msgctxt "#67422"
+msgid "sound {0:s} s earlier"
+msgstr "garsas {0:s} sek. anksčiau"
+
+msgctxt "#67423"
+msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
+msgstr "Grotuvo informacijos (mygtukas O) Dolby Vision puslapyje nupiešia Dolby Vision filmo šviesą: ryškiausią kadrą ir vidutinę kiekvienos akimirkos šviesą pagal kiekvieno kadro metaduomenis. Filmas šio įrenginio diske nupiešiamas visas: jis vieną kartą nuskaitomas fone, žemiausiu prioritetu ir ribota sparta, o rezultatas išsaugomas kitam kartui. Filmas iš jūsų tinklo ar interneto piešiamas grojant, ir jam niekas papildomai nenuskaitoma."
