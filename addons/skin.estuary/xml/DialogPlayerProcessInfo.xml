@@ -1108,11 +1108,17 @@
 						<param name="width" value="530"/>
 						<param name="height" value="32"/>
 					</include>
+					<!-- Hades: ... and the average bitrate of the whole file after it (its size over its length: the video, the
+					     sound and the rest), where both are known (hades.video.avgbitrate): in this row, not one of its own,
+					     so that no row below it leaves the page where every row is shown (HDR10+ with its metadata) -->
 					<include content="HadesPanelRow">
 						<param name="name" value="$ADDON[skin.estuary 51812]"/>
-						<param name="value" value="$INFO[Window(Home).Property(hades.video.bitrate),, Mb/s]"/>
+						<param name="value" value="$INFO[Window(Home).Property(hades.video.bitrate),, Mb/s]$INFO[Window(Home).Property(hades.video.avgbitrate),$COMMA $ADDON[skin.estuary 55533] , Mb/s]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.bitrate))"/>
+						<param name="font" value="font10"/>
 						<param name="width" value="530"/>
+						<param name="namewidth" value="120"/>
+						<param name="valuewidth" value="410"/>
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRow">

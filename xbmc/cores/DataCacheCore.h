@@ -65,6 +65,10 @@ public:
   float GetVideoDAR();
   void SetVideoLiveBitRate(int bitRate);
   int GetVideoLiveBitRate();
+  //! Hades: the average bitrate of the whole file that plays, in bits a second (KODI::VIDEOPLAYER::
+  //! FileBitRate()); 0 where it is not known. Cleared with the rest by Reset().
+  void SetFileBitRate(int64_t bitRate);
+  int64_t GetFileBitRate();
   void SetVideoQueueLevel(int level);
   int GetVideoQueueLevel();
   void SetVideoQueueDataLevel(int level);
@@ -280,6 +284,7 @@ protected:
     float dar;
     bool m_isInterlaced;
     int liveBitRate;
+    int64_t fileBitRate; //!< Hades: SetFileBitRate()
     int queueLevel;
     int queueDataLevel;
   } m_playerVideoInfo;

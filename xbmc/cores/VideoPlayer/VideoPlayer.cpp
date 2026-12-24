@@ -23,6 +23,7 @@
 #include "DVDInputStreams/BlurayStillWait.h"
 #include "DVDInputStreams/DVDFactoryInputStream.h"
 #include "DVDInputStreams/DVDInputStream.h"
+#include "FileBitRate.h"
 #include "MatroskaEditionChoice.h"
 #include "network/NetworkFileItemClassify.h"
 #if defined(HAVE_LIBBLURAY)
@@ -1363,6 +1364,10 @@ bool CVideoPlayer::OpenDemuxStream()
   int64_t tim = m_pDemuxer->GetStreamLength();
   if (len > 0 && tim > 0)
     m_pInputStream->SetReadRate(static_cast<uint32_t>(len * 1000 / tim));
+  // Hades: ... and the average bitrate of the whole file, for the player information, where both are
+  // known (FileBitRate()); set with each demuxer, also to "not known"
+  CServiceBroker::GetDataCacheCore().SetFileBitRate(
+      KODI::VIDEOPLAYER::FileBitRate(len, tim, m_pInputStream->IsRealtime()));
 
   m_offset_pts = 0;
   m_timeline.Reset(); // (Hades)
