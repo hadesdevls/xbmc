@@ -18266,6 +18266,7 @@ msgctxt "#34118"
 msgid "100%"
 msgstr ""
 
+
 #empty strings from id 34114 to 34119
 #34119 reserved for future use
 
@@ -30246,6 +30247,7 @@ msgctxt "#63721"
 msgid "Draws the light of a whole Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. Only for a film on a disk of this device: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. Films from the network or from streaming add-ons are not read."
 msgstr ""
 
+
 # Hades: the test patterns (settings/DisplaySettings.cpp, ShowHadesPatterns())
 #: system/settings/settings.xml
 msgctxt "#63800"
@@ -31208,14 +31210,34 @@ msgctxt "#66012"
 msgid "Removed"
 msgstr ""
 
-#. Hades: Entry of a list, after an add-on did not answer.
+#. Hades: Button of an add-on in the search page. Opens the add-on, which searches for the same words.
+#: xbmc/windows/GUIWindowHadesSearch.cpp
+msgctxt "#66013"
+msgid "Search in the add-on"
+msgstr ""
+
+#. Hades: Button of an add-on in the search page. Opens the whole list of results.
+#: xbmc/windows/GUIWindowHadesSearch.cpp
+msgctxt "#66014"
+msgid "See all"
+msgstr ""
+
+#. Hades: Button, or entry of a list, after an add-on did not answer.
+#: xbmc/windows/GUIWindowHadesSearch.cpp
 #: xbmc/windows/HomeEditor.cpp
 msgctxt "#66015"
 msgid "Try again"
 msgstr ""
 
+#. Hades: Shown in the search page in place of the results of an add-on that was never searched.
+#: xbmc/windows/GUIWindowHadesSearch.cpp
+msgctxt "#66016"
+msgid "The first search opens in the add-on. The next ones show their results here."
+msgstr ""
+
 #. Hades: Notice when a folder that was chosen for the search only opens. Its name is above.
 #: xbmc/windows/HomeSources.cpp
+#: xbmc/windows/GUIWindowHadesSearch.cpp
 msgctxt "#66017"
 msgid "This folder does not ask what to search. It only opens."
 msgstr ""

@@ -89,7 +89,7 @@ bool GoesToVideo(int nextWindow);
 
 //! \brief Ask for the words of a search. False where there are none.
 bool AskWords(std::string& words);
-//! \brief Search in an add-on chosen for it. The words are asked for here, if it needs them.
+//! \brief Search in every add-on chosen for it. The words are asked for once, if any needs them.
 void Search(int profile);
 void Search(int profile, std::vector<Source> sources, std::string words = {});
 //! \brief Open a search in its add-on, which gets the words when it asks for them.

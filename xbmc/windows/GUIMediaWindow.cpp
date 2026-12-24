@@ -752,7 +752,8 @@ bool CGUIMediaWindow::OnMessage(CGUIMessage& message)
         // A new search asks the plug-in again, even after leaving one of its
         // results for Home. Ordinary shortcuts still resume the last folder.
         const bool newSearch =
-            message.GetParam1() == WINDOW_HOME && GetID() == WINDOW_VIDEO_NAV &&
+            (message.GetParam1() == WINDOW_HOME || message.GetParam1() == WINDOW_HADES_SEARCH) &&
+            GetID() == WINDOW_VIDEO_NAV &&
             message.GetNumStringParams() == 3 && message.GetStringParam(2) == "search" &&
             URIUtils::IsProtocol(dir, "plugin");
         bool resetHistory = false;

@@ -9,6 +9,7 @@
 #include "FileItemList.h"
 #include "GUIInfoManager.h"
 #include "GUIPassword.h"
+#include "GUIWindowHadesSearch.h"
 #include "GUIWindowHome.h"
 #include "MediaSource.h"
 #include "ServiceBroker.h"
@@ -437,8 +438,17 @@ void Search(int profile, std::vector<Source> sources, std::string words)
       return;
   }
 
+  // An add-on that was never searched shows its results in its own folder, the first time.
+  const bool one = sources.size() == 1;
+  if (!words.empty() && !(one && (sources[0].answer.empty() || opens(sources[0]))))
+  {
+    auto* page = manager.GetWindow<CGUIWindowHadesSearch>(WINDOW_HADES_SEARCH);
+    if (page && page->Show(profile, sources, words))
+      return;
+  }
+
   size_t choice = 0;
-  if (sources.size() > 1)
+  if (!one)
   {
     std::vector<std::string> labels;
     for (const auto& source : sources)

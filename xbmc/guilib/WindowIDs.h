@@ -69,6 +69,8 @@
 #define WINDOW_DIALOG_HADES_SCOPES 10198
 //! Hades: local confirmation of a picture comparison, separate from add-on questions
 #define WINDOW_DIALOG_HADES_PROFILE_CONFIRM 10197
+//! Hades: one search in several add-ons (CGUIWindowHadesSearch); an id that Kodi does not use
+#define WINDOW_HADES_SEARCH 10196
 #define WINDOW_DIALOG_MUSIC_OSD           10120
 #define WINDOW_DIALOG_VIS_SETTINGS        10121
 #define WINDOW_DIALOG_VIS_PRESET_LIST     10122

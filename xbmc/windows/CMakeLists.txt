@@ -1,6 +1,7 @@
 set(SOURCES GUIMediaWindow.cpp
             GUIWindowDebugInfo.cpp
             GUIWindowFileManager.cpp
+            GUIWindowHadesSearch.cpp
             GUIWindowHome.cpp
             GUIWindowLoginScreen.cpp
             GUIWindowPointer.cpp
@@ -15,6 +16,7 @@ set(SOURCES GUIMediaWindow.cpp
 set(HEADERS GUIMediaWindow.h
             GUIWindowDebugInfo.h
             GUIWindowFileManager.h
+            GUIWindowHadesSearch.h
             GUIWindowHome.h
             GUIWindowLoginScreen.h
             GUIWindowPointer.h
