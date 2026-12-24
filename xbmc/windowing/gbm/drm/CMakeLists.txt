@@ -22,6 +22,7 @@ set(HEADERS DRMAtomic.h
             DRMSoundOutputs.h
             DRMStereo.h
             DRMUtils.h
+            DetectedProperty.h
             OffScreenModeSetting.h)
 
 if(ENABLE_DVBRIDGE)
