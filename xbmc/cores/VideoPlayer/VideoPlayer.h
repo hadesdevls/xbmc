@@ -949,6 +949,7 @@ protected:
   void UpdateDiscPip();
   void EndDiscPip();
   bool GiveDiscPip(const CDemuxStream& stream, DemuxPacket* packet);
+  void NextDiscCommentary(); //!< ACTION_DISC_COMMENTARY
 
   std::shared_ptr<CDVDInputStream> m_pInputStream;
   std::unique_ptr<CDVDDemux> m_pDemuxer;

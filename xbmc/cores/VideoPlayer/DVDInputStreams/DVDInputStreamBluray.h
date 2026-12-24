@@ -138,6 +138,17 @@ public:
   //! Hades: a colour key (0 red, 1 green, 2 yellow, 3 blue) to the disc, if it takes them now
   //! (TakesColourKeys()); false if it was not given to it
   bool ColourKey(int colour);
+
+  enum class Commentary
+  {
+    CHANGED, //!< another one is on, or none is
+    REFUSED, //!< the disc does not let it be changed now
+    NONE, //!< there is none here
+    OFF, //!< the option is off (disc.secondaryvideo)
+  };
+  //! Hades: the next picture-in-picture commentary of the play item, or none after the last one,
+  //! as a menu of the disc would choose it
+  Commentary NextCommentary();
   bool MouseMove(const CPoint &point);
   bool MouseClick(const CPoint &point);
 

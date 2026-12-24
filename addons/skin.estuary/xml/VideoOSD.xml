@@ -198,6 +198,15 @@
 						<onclick>PlayerControl(HadesDVOutput)</onclick>
 						<visible>!String.IsEmpty(Player.Process(videodvoutputchoice))</visible>
 					</control>
+					<!-- Hades: the commentary that a Blu-ray shows in a window over the film: the next one that the
+					     disc has here, and after the last none (70058: no other control of Estuary has it) -->
+					<control type="radiobutton" id="70058">
+						<include content="OSDButton">
+							<param name="texture" value="osd/fullscreen/buttons/commentary.png"/>
+						</include>
+						<onclick>Action(DiscCommentary)</onclick>
+						<visible>!String.IsEmpty(Player.Process(disccommentary))</visible>
+					</control>
 					<!-- Hades: the video analyser (PlayerControl(HadesScopes)), where its expert setting is on.
 					     (70057: no other control of Estuary has it) -->
 					<control type="radiobutton" id="70057">

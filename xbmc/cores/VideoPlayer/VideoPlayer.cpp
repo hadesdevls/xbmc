@@ -3214,6 +3214,27 @@ void CVideoPlayer::EndDiscPip()
   CServiceBroker::GetDataCacheCore().SetDiscCommentary({});
 }
 
+void CVideoPlayer::NextDiscCommentary()
+{
+#if defined(HAVE_LIBBLURAY)
+  const auto bluray = std::dynamic_pointer_cast<CDVDInputStreamBluray>(m_pInputStream);
+  if (!bluray)
+    return;
+  using Answer = CDVDInputStreamBluray::Commentary;
+  const Answer answer{bluray->NextCommentary()};
+  if (answer == Answer::CHANGED)
+  {
+    UpdateDiscPip();
+    return;
+  }
+  const auto& strings{CServiceBroker::GetResourcesComponent().GetLocalizeStrings()};
+  CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Info, strings.Get(66664),
+                                        strings.Get(answer == Answer::OFF    ? 66676
+                                                    : answer == Answer::NONE ? 66674
+                                                                             : 66675));
+#endif
+}
+
 void CVideoPlayer::CheckStreamChanges(CCurrentStream& current, CDemuxStream* stream)
 {
   if (current.stream  != (void*)stream
@@ -8813,6 +8834,11 @@ bool CVideoPlayer::OnAction(const CAction &action)
       CServiceBroker::GetAnnouncementManager()->Announce(
           ANNOUNCEMENT::Player, "OnToggleSkipCommercials", CVariant{m_SkipCommercials});
       break;
+
+    case ACTION_DISC_COMMENTARY: // (Hades)
+      THREAD_ACTION(action);
+      NextDiscCommentary();
+      return true;
 
     case ACTION_PLAYER_DEBUG:
       m_renderManager.ToggleDebug();

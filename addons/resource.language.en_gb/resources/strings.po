@@ -32760,3 +32760,28 @@ msgstr ""
 msgctxt "#66666"
 msgid "Commentary: no sound"
 msgstr ""
+
+#. Hades: button of the video controls: help
+msgctxt "#66667"
+msgid "Picture-in-picture commentary"
+msgstr ""
+
+#. Hades: which commentary of a disc is on: {0:d} is its number, {1:d} how many there are
+msgctxt "#66668"
+msgid "{0:d} of {1:d}"
+msgstr ""
+
+#. Hades: notice: the button was pressed and there is no commentary
+msgctxt "#66674"
+msgid "There is none at this point of the disc"
+msgstr ""
+
+#. Hades: notice: the button was pressed and the disc forbids it
+msgctxt "#66675"
+msgid "Not allowed at this point of the disc"
+msgstr ""
+
+#. Hades: notice: the button was pressed and the setting 66660 is off
+msgctxt "#66676"
+msgid "Turn it on: Settings > Player > Discs"
+msgstr ""

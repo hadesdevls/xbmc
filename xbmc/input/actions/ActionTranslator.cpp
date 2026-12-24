@@ -222,6 +222,7 @@ constexpr auto ActionMappings = make_map<ActionName, ActionID>({
 
     // Hades: the picture on the next display (a TV and a projector on one PC)
     {"switchdisplay", ACTION_SWITCH_DISPLAY},
+    {"disccommentary", ACTION_DISC_COMMENTARY},
 
     // Tone mapping
     {"cycletonemapmethod", ACTION_CYCLE_TONEMAP_METHOD},

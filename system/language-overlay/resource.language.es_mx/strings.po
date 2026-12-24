@@ -2106,3 +2106,23 @@ msgstr "Para oírlo: Ajustes > Reproductor > Discos"
 msgctxt "#66666"
 msgid "Commentary: no sound"
 msgstr "Comentario sin sonido"
+
+msgctxt "#66667"
+msgid "Picture-in-picture commentary"
+msgstr "Comentario en recuadro"
+
+msgctxt "#66668"
+msgid "{0:d} of {1:d}"
+msgstr "{0:d} de {1:d}"
+
+msgctxt "#66674"
+msgid "There is none at this point of the disc"
+msgstr "No hay ninguno en este punto del disco"
+
+msgctxt "#66675"
+msgid "Not allowed at this point of the disc"
+msgstr "El disco no lo permite en este punto"
+
+msgctxt "#66676"
+msgid "Turn it on: Settings > Player > Discs"
+msgstr "Actívalo en Ajustes > Reproductor > Discos"

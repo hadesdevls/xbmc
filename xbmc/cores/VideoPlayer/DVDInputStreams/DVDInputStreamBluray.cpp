@@ -2538,6 +2538,45 @@ void CDVDInputStreamBluray::UpdatePip(const BD_EVENT& event)
   TellPip();
 }
 
+CDVDInputStreamBluray::Commentary CDVDInputStreamBluray::NextCommentary()
+{
+#if defined(BLURAY_GAIN_OVERALL)
+  if (!m_bd)
+    return Commentary::NONE;
+  if (!m_pipWanted)
+    return Commentary::OFF;
+
+  std::unique_lock lock(m_eventLock);
+  const std::vector<KODI::BLURAYPIP::Offer> offers{m_pip.OffersNow()};
+  if (offers.empty())
+    return Commentary::NONE;
+  const unsigned int next{(m_pip.ChosenNow() + 1) % (static_cast<unsigned int>(offers.size()) + 1)};
+  const bool on{next != 0};
+  const KODI::BLURAYPIP::Offer offer{
+      on ? offers[next - 1] : KODI::BLURAYPIP::Offer{m_pip.choice.video, m_pip.choice.audio}};
+  const bool video{on ? offer.video != 0 : m_pip.choice.videoOn};
+  const bool audio{on ? offer.audio != 0 : m_pip.choice.audioOn};
+
+  // (the register is written as a menu of the disc does, and comes back in the events)
+  int told{0};
+  if (video || m_pip.choice.videoOn)
+    told = bd_select_stream(m_bd, BLURAY_SECONDARY_VIDEO_STREAM, offer.video, on && video ? 1 : 0);
+  if (audio || m_pip.choice.audioOn)
+    told = std::max(told, bd_select_stream(m_bd, BLURAY_SECONDARY_AUDIO_STREAM, offer.audio,
+                                           on && audio ? 1 : 0));
+  CLog::Log(LOGINFO, "CDVDInputStreamBluray - the user asks for {} (of {}; video {}, audio {}): {}",
+            on ? StringUtils::Format("the commentary {}", next) : "no commentary", offers.size(),
+            offer.video, offer.audio,
+            told > 0 ? "the disc is told" : "the disc does not let it be changed now");
+  if (told <= 0)
+    return Commentary::REFUSED;
+  TakeUserInputEvents();
+  return Commentary::CHANGED;
+#else
+  return Commentary::NONE;
+#endif
+}
+
 void CDVDInputStreamBluray::UpdatePlaylistInformation()
 {
   // Hades: only for a disc whose second view is to be read. For any other disc nothing is
@@ -3017,7 +3056,7 @@ bool CDVDInputStreamBluray::ColourKey(int colour)
 
 void CDVDInputStreamBluray::TakeUserInputEvents()
 {
-  // Hades: this is the thread of the application, while the one that plays reads the disc and
+  // Hades: this can be the thread of the application, while the one that plays reads the disc and
   // takes its events too (m_event, ProcessEvent()). Under m_eventLock, one at a time. While that
   // one reads, or while an event that a read returned waits for NextStream() (a held one), what is
   // queued is left to it: it takes the queue in order, after that event. (Before, this drain took

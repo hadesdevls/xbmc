@@ -490,6 +490,9 @@ constexpr const int ACTION_DIALOG_SELECT_SUBTITLE = 272;
 //! (away from the numbers that Kodi gives next)
 constexpr const int ACTION_SWITCH_DISPLAY = 299;
 
+//! Hades: the next picture-in-picture commentary of the disc that plays, or none
+constexpr const int ACTION_DISC_COMMENTARY = 298;
+
 // Voice actions
 constexpr const int ACTION_VOICE_RECOGNIZE = 300;
 

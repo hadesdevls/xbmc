@@ -1331,6 +1331,16 @@ constexpr std::array<InfoMap, 11> player_times = {{
 ///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_videodvoutputchoice `Player.Process(videodvoutputchoice)`\endlink
 ///     <p>
 ///   }
+///   \table_row3{   <b>`Player.Process(disccommentary)`</b>,
+///                  \anchor Player_Process_disccommentary
+///                  _string_,
+///     @return Which picture-in-picture commentary of the Blu-ray that plays is on ("Off", "On", or
+///     "1 of 2"); empty where there is none, and while the setting that shows them is off. The action
+///     `disccommentary` turns the next one on, and after the last one none.
+///     <p><hr>
+///     @skinning_v22 **[New Infolabel]** (LibreELEC Hades) \link Player_Process_disccommentary `Player.Process(disccommentary)`\endlink
+///     <p>
+///   }
 ///   \table_row3{   <b>`Player.Process(video.hdr.type)`</b>,
 ///                  \anchor Player_Process_video_hdr_type
 ///                  _string_,
@@ -1457,7 +1467,7 @@ constexpr std::array<InfoMap, 11> player_times = {{
 ///
 /// -----------------------------------------------------------------------------
 // clang-format off
-constexpr std::array<InfoMap, 34> player_process = {{
+constexpr std::array<InfoMap, 35> player_process = {{
     {"videodecoder",        PLAYER_PROCESS_VIDEODECODER},
     {"deintmethod",         PLAYER_PROCESS_DEINTMETHOD},
     {"pixformat",           PLAYER_PROCESS_PIXELFORMAT},
@@ -1486,6 +1496,7 @@ constexpr std::array<InfoMap, 34> player_process = {{
     {"videodvreason",       PLAYER_PROCESS_VIDEO_DV_REASON},
     {"videodvlayers",       PLAYER_PROCESS_VIDEO_DV_LAYERS},
     {"videodvoutputchoice", PLAYER_PROCESS_VIDEO_DV_OUTPUT_CHOICE},
+    {"disccommentary",      PLAYER_PROCESS_DISC_COMMENTARY},
     {"audio.bed.channels",  PLAYER_PROCESS_AUDIO_BED_CHANNELS},
     {"audio.object.count",  PLAYER_PROCESS_AUDIO_OBJECT_COUNT},
     {"audio.dialnorm",      PLAYER_PROCESS_AUDIO_DIALNORM},
