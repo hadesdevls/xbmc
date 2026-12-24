@@ -226,10 +226,12 @@ bool CActiveAEBufferPoolResample::Create(
   if ((m_format.m_channelLayout.Count() < m_inputFormat.m_channelLayout.Count() && !normalize))
     m_normalize = false;
 
+  // Hades: and one that is asked for where nothing has to be converted: what it is for is the ratio
+  // (SetRR()), which has no effect without it
   if (m_inputFormat.m_channelLayout != m_format.m_channelLayout ||
       m_inputFormat.m_sampleRate != m_format.m_sampleRate ||
       m_inputFormat.m_dataFormat != m_format.m_dataFormat ||
-      m_inputFormat.m_frames != m_format.m_frames || m_changeResampler)
+      m_inputFormat.m_frames != m_format.m_frames || m_changeResampler || m_forceResampler)
   {
     ChangeResampler();
   }
