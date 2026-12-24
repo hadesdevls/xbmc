@@ -35,6 +35,7 @@
 #include "filesystem/CurlFile.h"
 #include "filesystem/Directory.h"
 #include "filesystem/File.h"
+#include "filesystem/HttpSourceMemory.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
@@ -3854,6 +3855,19 @@ void CDVDDemuxFFmpeg::ScanTimeline()
   }
 
   // an internet source: a thread with a file of its own, so that neither the opening nor the playback waits
+  // (Hades: not from a server that refused a second connection to a file, XFILE::CHttpSourceMemory:
+  // it refuses this one while the player reads, and its refusal is taken for an address that ran
+  // out, asked again of the resolver that sent to it. As when the file cannot be opened again.)
+  if (XFILE::CHttpSourceMemory::AllowsOneConnectionFor(m_pInput->GetFileName()))
+  {
+    CLog::Log(LOGDEBUG, "CDVDDemuxFFmpeg::ScanTimeline - not opened again: the server of the file "
+                        "allows one connection to it, which the player has");
+    TimelineScanOutcome outcome;
+    if (job.duration > 0 && job.duration != AV_NOPTS_VALUE)
+      outcome.span = static_cast<double>(job.duration) * DVD_TIME_BASE / AV_TIME_BASE;
+    ApplyTimelineScan(outcome, started, false);
+    return;
+  }
   job.limits.samples = 8;
   job.limits.maxReads = 40;
   m_timelineAbort = false;
