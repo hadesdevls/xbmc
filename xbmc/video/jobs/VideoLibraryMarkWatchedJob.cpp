@@ -29,7 +29,9 @@
 
 CVideoLibraryMarkWatchedJob::CVideoLibraryMarkWatchedJob(const std::shared_ptr<CFileItem>& item,
                                                          bool mark)
-  : m_item(item), m_mark(mark)
+  // a copy, as the item of a list goes on changing while the job is compared and run
+  : m_item(std::make_shared<CFileItem>(*item)),
+    m_mark(mark)
 { }
 
 CVideoLibraryMarkWatchedJob::~CVideoLibraryMarkWatchedJob() = default;

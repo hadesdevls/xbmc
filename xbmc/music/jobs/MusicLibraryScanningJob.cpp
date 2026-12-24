@@ -28,7 +28,9 @@ bool CMusicLibraryScanningJob::Cancel()
 
 bool CMusicLibraryScanningJob::Equals(const CJob* job) const
 {
-  if (strcmp(job->GetType(), GetType()) != 0)
+  // A cancelled scan keeps its queue slot until it ends, so the same scan asked for again queues
+  // behind it rather than being dropped as a duplicate
+  if (m_cancelled || strcmp(job->GetType(), GetType()) != 0)
     return false;
 
   const CMusicLibraryScanningJob* scanningJob = dynamic_cast<const CMusicLibraryScanningJob*>(job);
@@ -41,6 +43,7 @@ bool CMusicLibraryScanningJob::Equals(const CJob* job) const
 
 bool CMusicLibraryScanningJob::Work(CMusicDatabase &db)
 {
+  m_started = true;
   if (m_cancelled)
     return true;
 
