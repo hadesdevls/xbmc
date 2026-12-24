@@ -1748,7 +1748,11 @@ void CActiveAE::Configure(AEAudioFormat *desiredFmt)
         // create buffer pool
         (*it)->m_inputBuffers = std::make_unique<CActiveAEBufferPool>((*it)->m_format);
         (*it)->m_inputBuffers->Create(MAX_CACHE_LEVEL*1000);
-        (*it)->m_streamSpace = (*it)->m_format.m_frameSize * (*it)->m_format.m_frames;
+        {
+          // Hades: the player reads it (GetSpace()) on its own thread, under this lock
+          std::unique_lock lock((*it)->m_streamLock);
+          (*it)->m_streamSpace = (*it)->m_format.m_frameSize * (*it)->m_format.m_frames;
+        }
 
         // if input format does not follow ffmpeg channel mask, we may need to remap channels
         (*it)->InitRemapper();
