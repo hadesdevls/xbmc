@@ -1510,6 +1510,12 @@ int64_t CCurlFile::Seek(int64_t iFilePosition, int iWhence)
   if(m_state->Seek(nextPos))
     return nextPos;
 
+  // The size of the file stays known across the reconnection: Disconnect() forgets it, and a
+  // range request that the server answers with an error (HTTP 429 or 503 from a streaming
+  // service) would otherwise make the file look empty, and the cache report its end.
+  const int64_t knownSize =
+      std::max(m_state->m_fileSize, m_oldState ? m_oldState->m_fileSize : int64_t{0});
+
   if (m_multisession)
   {
     if (!m_oldState)
@@ -1534,10 +1540,14 @@ int64_t CCurlFile::Seek(int64_t iFilePosition, int iWhence)
         return nextPos;
 
       m_state->Disconnect();
+      m_state->m_fileSize = knownSize;
     }
   }
   else
+  {
     m_state->Disconnect();
+    m_state->m_fileSize = knownSize;
+  }
 
   // re-setup common curl options
   SetCommonOptions(m_state);
