@@ -29,13 +29,15 @@ namespace
 {
 // Where the sound of a speaker is in an output. With one pair of surrounds, some
 // systems call it the back and others the side: a correction that only has the other
-// pair means this one.
+// pair means this one. And before Windows had a name for the sides of 7.1, its files
+// called them left and right of the center.
 std::optional<size_t> Place(AEChannel speaker,
                             std::span<const AEChannel> output,
                             const Version& version)
 {
   static constexpr std::pair<AEChannel, AEChannel> SAME[]{
-      {AE_CH_BL, AE_CH_SL}, {AE_CH_BR, AE_CH_SR}, {AE_CH_SL, AE_CH_BL}, {AE_CH_SR, AE_CH_BR}};
+      {AE_CH_BL, AE_CH_SL}, {AE_CH_BR, AE_CH_SR},   {AE_CH_SL, AE_CH_BL},
+      {AE_CH_SR, AE_CH_BR}, {AE_CH_FLOC, AE_CH_SL}, {AE_CH_FROC, AE_CH_SR}};
   const auto find = [&](AEChannel wanted) -> std::optional<size_t>
   {
     const auto found = std::find(output.begin(), output.end(), wanted);
@@ -43,6 +45,9 @@ std::optional<size_t> Place(AEChannel speaker,
   };
   if (const auto own = find(speaker))
     return own;
+  // (with one pair of surrounds, that pair is for the back ones of such a file)
+  if ((speaker == AE_CH_FLOC || speaker == AE_CH_FROC) && !(find(AE_CH_BL) && find(AE_CH_SL)))
+    return {};
   for (const auto& [name, other] : SAME)
     if (name == speaker &&
         std::none_of(version.routes.begin(), version.routes.end(),

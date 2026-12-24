@@ -105,6 +105,35 @@ TEST(TestAERoomDesign, TheSurroundsWithEitherName)
   EXPECT_EQ(2U, plan->delay);
 }
 
+TEST(TestAERoomDesign, TheSidesOfAnOldFile)
+{
+  // A file of 7.1 with the mask FF: its last two channels are for the sides.
+  auto room =
+      One(48000, {Beat(9, 0), Beat(9, 1), Beat(9, 2)},
+          {{AE_CH_BL, AE_CH_BL, 0}, {AE_CH_FLOC, AE_CH_FLOC, 1}, {AE_CH_FROC, AE_CH_FROC, 2}});
+  using Places = std::vector<std::pair<size_t, size_t>>; // The speaker, and its filter.
+  const auto places = [&](const std::vector<AEChannel>& speakers)
+  {
+    Places places;
+    if (const auto heard = Listen(room, speakers, 48000))
+      for (size_t i = 0; i < speakers.size(); ++i)
+        for (const auto* route : heard->speakers[i])
+          places.emplace_back(i, route->filter);
+    return places;
+  };
+  EXPECT_EQ((Places{{4, 0}, {6, 1}, {7, 2}}), places(SEVEN));
+  // With one pair, it is for the back ones, whatever its name.
+  EXPECT_EQ((Places{{4, 0}}), places(FIVE));
+  EXPECT_EQ((Places{{4, 0}}), places(SIDE));
+  // An output that has them.
+  auto nine = SEVEN;
+  nine.insert(nine.end(), {AE_CH_FLOC, AE_CH_FROC});
+  EXPECT_EQ((Places{{4, 0}, {8, 1}, {9, 2}}), places(nine));
+  // A file that also has the sides means what it says.
+  room.versions[0].routes.push_back({AE_CH_SL, AE_CH_SL, 0});
+  EXPECT_EQ((Places{{4, 0}, {6, 0}, {7, 2}}), places(SEVEN));
+}
+
 TEST(TestAERoomDesign, SoundForASpeakerThatIsNotThere)
 {
   const auto room =
