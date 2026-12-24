@@ -392,8 +392,8 @@ CDVLayerMerge::Layers CDVLayerMerge::Find(AVFormatContext* context, unsigned int
   {
     refused.reason = container == Container::MP4
                          ? "no Dolby Vision group of libavformat (in MP4: the 'vdep' reference "
-                           "of an enhancement track with its Dolby Vision sample entry and "
-                           "record)"
+                           "of an enhancement track with its record, in a Dolby Vision sample "
+                           "entry, or in an HEVC one with a reference to one track only)"
                          : "no Dolby Vision group of libavformat (in a transport stream: the "
                            "Dolby Vision descriptor of the enhancement track, or the stream "
                            "numbers of a Blu-ray program)";
