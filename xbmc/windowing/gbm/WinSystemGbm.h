@@ -20,6 +20,7 @@
 
 #include "platform/linux/input/LibInputHandler.h"
 
+#include <atomic>
 #include <mutex>
 #include <string>
 #include <utility>
@@ -65,6 +66,9 @@ public:
 #ifdef HAVE_DVBRIDGE
   bool FlipDVBridgePage(CDVBridgeState& state, bool restore);
   bool SupportsNativeDVOutput() const;
+  //! Stop using native Dolby Vision output for the rest of this Kodi session.
+  void DisableNativeDVOutput(const char* reason);
+  bool NativeDVOutputDisabled() const { return m_dvDisabled.load(); }
 #endif
 
   bool CanDoWindowed() override { return false; }
@@ -117,6 +121,7 @@ protected:
 #ifdef HAVE_DVBRIDGE
   mutable std::mutex m_dvOutputStatusLock;
   mutable std::string m_dvOutputStatus;
+  std::atomic<bool> m_dvDisabled{false};
 #endif
   XbmcThreads::EndTime<> m_dispResetTimer;
   std::unique_ptr<CLibInputHandler> m_libinput;
