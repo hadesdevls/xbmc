@@ -655,6 +655,13 @@ bool dvbridge_render_ipt(const struct dvbridge_renderer *renderer);
 #define DVBRIDGE_RENDER_COMPUTE_ROWS 1
 void dvbridge_render_use_compute_rows(struct dvbridge_renderer *renderer, bool use);
 bool dvbridge_render_compute_rows_usable(const struct dvbridge_renderer *renderer);
+/* Hades: the request above takes the conversion of the IPT tunnel (dvbridge_render_use_ipt()) to one
+ * compute pass as well, where each pixel's chain is taken once and not the left pixel's of a pair
+ * twice (dvbridge_source_ipt_compute_usable(); OpenGL ES 3.1). usable: made on this GPU and not
+ * failed; computed: the last picture prepared in IPT was converted so. */
+#define DVBRIDGE_RENDER_COMPUTE_IPT 1
+bool dvbridge_render_compute_ipt_usable(const struct dvbridge_renderer *renderer);
+bool dvbridge_render_ipt_computed(const struct dvbridge_renderer *renderer);
 /* Hades: which forms of pass 4 of the source transport take the even pixel's codes of a pair drawn
  * over from the invocation next to it (dvbridge_source_quad(): bit 1, the GUI read in place; bit 0,
  * the composited picture, is never set); 0 without quad operations, and in the reference of a check

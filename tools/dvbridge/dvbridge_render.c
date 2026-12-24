@@ -3934,6 +3934,16 @@ bool dvbridge_render_compute_rows_usable(const struct dvbridge_renderer *r)
     return r && dvbridge_source_compute_rows_usable(r->source_packer);
 }
 
+bool dvbridge_render_compute_ipt_usable(const struct dvbridge_renderer *r)
+{
+    return r && dvbridge_source_ipt_compute_usable(r->source_packer);
+}
+
+bool dvbridge_render_ipt_computed(const struct dvbridge_renderer *r)
+{
+    return dvbridge_render_ipt(r) && dvbridge_source_ipt_computed(r->source_packer);
+}
+
 unsigned dvbridge_render_source_quad(const struct dvbridge_renderer *r)
 {
     return r ? dvbridge_source_quad(r->source_packer) : 0u;

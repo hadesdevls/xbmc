@@ -639,6 +639,19 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
                          "fetches each row of 4:2:0 once for 8 of them (the same bytes; dvcomputerows), "
                          "unless it fails on this GPU, which the log then says");
     }
+    // Hades: and the conversion of the IPT tunnel (where it is chosen) by one compute pass that
+    // takes each pixel once, where the fragment passes take the left pixel of a pair twice
+    if (computeRows && dvbridge_render_compute_ipt_usable(m_renderer))
+    {
+      m_computeIptSaid = true;
+      CLog::Log(LOGINFO, "DVBridge: the conversion of the IPT tunnel, where it is chosen, is made by a "
+                         "compute pass that converts each pixel once (dvcomputerows), unless it fails "
+                         "on this GPU, which the log then says");
+    }
+    else if (computeRows)
+      CLog::Log(LOGINFO, "DVBridge: the conversion of the IPT tunnel, where it is chosen, is made by "
+                         "its fragment passes: the compute pass could not be made on this GPU (it "
+                         "takes OpenGL ES 3.1)");
   }
   UseComposerSetting();
   UseGamutSetting();
@@ -1129,6 +1142,15 @@ void CDVBridgeGLES::LogNotes()
     CLog::Log(LOGWARNING, "DVBridge: the compute pass of the rows of 4:2:2 chroma failed on this GPU "
                           "(a GL error): the rows are made by the fragment pass from here on, the "
                           "frame that it failed on included (the same bytes; dvcomputerows)");
+  }
+  // Hades: and the compute pass of the IPT tunnel (the frame it failed on was converted again by
+  // the fragment passes)
+  if (m_computeIptSaid && m_renderer && !dvbridge_render_compute_ipt_usable(m_renderer))
+  {
+    m_computeIptSaid = false;
+    CLog::Log(LOGWARNING, "DVBridge: the compute pass of the IPT tunnel failed on this GPU (a GL "
+                          "error): its conversion is made by the fragment passes from here on, the "
+                          "frame that it failed on included (dvcomputerows)");
   }
   dvbridge_render_notes notes{};
   if (!m_renderer || !dvbridge_render_take_notes(m_renderer, &notes))
