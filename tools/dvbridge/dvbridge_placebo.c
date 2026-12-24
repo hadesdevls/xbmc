@@ -748,7 +748,8 @@ static int clip_blocks(const AVDOVIMetadata *m, float peak, const AVDOVIDmData *
     const unsigned want = dvbridge_trim_pq12(peak);
     const AVDOVIDmData *own = NULL, *below = NULL, *above = NULL;
     unsigned below_target = 0, above_target = 0;
-    bool unknown = false, below_twice = false, above_twice = false;
+    unsigned below_next = 0, above_next = 0;
+    bool unknown = false;
     for (int i = 0; i < m->num_ext_blocks; ++i) {
         const AVDOVIDmData *e = av_dovi_get_ext(m, i);
         if (e->level != 8)
@@ -763,19 +764,19 @@ static int clip_blocks(const AVDOVIMetadata *m, float peak, const AVDOVIDmData *
             if (!own)
                 own = e;
         } else if (target < want) {
-            if (!below || target > below_target + 1) {
+            if (!below || target > below_target) {
                 below = e;
+                below_next = below_target;
                 below_target = target;
-                below_twice = false;
-            } else if (target + 1 >= below_target) {
-                below_twice = true;
+            } else if (target > below_next) {
+                below_next = target;
             }
-        } else if (!above || target + 1 < above_target) {
+        } else if (!above || target < above_target) {
             above = e;
+            above_next = above_target;
             above_target = target;
-            above_twice = false;
-        } else if (target <= above_target + 1) {
-            above_twice = true;
+        } else if (!above_next || target < above_next) {
+            above_next = target;
         }
     }
     if (own) {
@@ -783,6 +784,10 @@ static int clip_blocks(const AVDOVIMetadata *m, float peak, const AVDOVIDmData *
         weight[0] = 1.0;
         return 1;
     }
+    /* The second nearest block on each side is enough to detect a tie to
+     * within one PQ code. Compare them only once the nearest is known. */
+    const bool below_twice = below_next && below_target - below_next <= 1;
+    const bool above_twice = above_next && above_next - above_target <= 1;
     if (unknown || below_twice || above_twice)
         return 0;
     const double s = av_dovi_get_color(m)->source_max_pq / 4095.0;
