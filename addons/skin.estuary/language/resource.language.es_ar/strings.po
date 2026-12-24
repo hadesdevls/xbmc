@@ -1965,14 +1965,14 @@ msgstr "redondeo simplificado bajo la interfaz"
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information: the base layer of the stream is SDR (BT.1886, profile 8.2), and its pictures could not be composed and converted to PQ as ETSI GS CCM 001 clause 5.5 says (kodi.log says why); the video goes on as Kodi plays it, from its SDR base layer
 msgctxt "#31874"
-msgid "the SDR base layer (BT.1886) could not be composed as ETSI GS CCM 001 says"
-msgstr "la capa base SDR (BT.1886) no se pudo componer como dice ETSI GS CCM 001"
+msgid "the SDR base layer could not be composed"
+msgstr "la capa base SDR no se pudo componer"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information: the base layer of the stream is in HLG (profile 8.4), and the RPU of its pictures does not declare its HDR picture in PQ (SMPTE ST 2084), which is the only one over an HLG base layer that the bridge composes (kodi.log says what it declares); the video plays as Kodi plays HLG, from its base layer
 msgctxt "#31875"
-msgid "the HLG base layer cannot be composed: its RPU declares no PQ picture"
-msgstr "la capa base HLG no se puede componer: su RPU no declara una imagen en PQ"
+msgid "HLG base layer: its RPU declares no PQ picture"
+msgstr "capa base HLG: su RPU no declara imagen en PQ"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information: the TV is on a DisplayPort output (an LSPCON on the board, or a DisplayPort or USB-C adapter), not a native HDMI one
@@ -2211,7 +2211,7 @@ msgstr "InfoFrame de fabricante de HDMI 1.4b"
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information: the graphics driver does not offer something that native output needs on this output (a property of the connector, or another plane is in use); the log says what
 msgctxt "#31930"
-msgid "the driver lacks something DV needs (see the log)"
+msgid "the driver lacks something DV needs (see log)"
 msgstr "al controlador le falta algo para DV (ver registro)"
 
 #: addons/skin.estuary/xml/Variables.xml
@@ -2980,7 +2980,7 @@ msgstr "8 bits: Dolby Vision lleva en ellos sus 12 bits"
 #. Reason on the Dolby Vision page of the player information: its own HDR10+ metadata were chosen over its Dolby Vision ("With Dolby Vision and HDR10+ in one video", or the output chosen for the video)
 msgctxt "#32426"
 msgid "its own HDR10+ was chosen over its Dolby Vision"
-msgstr "se eligió su propio HDR10+ en lugar de su Dolby Vision"
+msgstr "se eligió su HDR10+ en lugar de su Dolby Vision"
 
 #: system/settings/settings.xml
 #. Hades, label of setting "audiooutput.hadesdialnorm"; the core string #39760
@@ -3251,14 +3251,14 @@ msgstr "Desactivado"
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information (converteroff)
 msgctxt "#32905"
-msgid "the converter of the board is turned off in the settings"
-msgstr "el conversor de la placa está desactivado en los ajustes"
+msgid "the board's converter is turned off in the settings"
+msgstr "el conversor de la placa está desactivado"
 
 #: addons/skin.estuary/xml/Variables.xml
 #. Reason on the Dolby Vision page of the player information (converterunlisted)
 msgctxt "#32906"
-msgid "the converter of the board is not on the list of those seen working with Dolby Vision (set \"Dolby Vision through a display converter\" to On to try it)"
-msgstr "el conversor de la placa no está en la lista de los vistos funcionar con Dolby Vision (pon \"Dolby Vision a través de un conversor de pantalla\" en Activado para probarlo)"
+msgid "this board's converter is not known to work"
+msgstr "no se sabe si funciona el conversor de esta placa"
 
 #: system/settings/settings.xml
 #. Setting label: videoscreen.hadescolorformat (core #41310)
@@ -3660,7 +3660,7 @@ msgstr "Vuelve a poner «Dolby Vision a través de un conversor de pantalla» en
 #. Hades, what to do (the converter of the board is not on the list of those seen working)
 msgctxt "#32749"
 msgid "To try it, set Dolby Vision through a display converter to On in the display settings, and back to Automatic if the picture goes."
-msgstr "Para probarlo, pon «Dolby Vision a través de un conversor de pantalla» en Activado en los ajustes de pantalla, y vuelve a Automático si se va la imagen."
+msgstr "Para probarlo, activa «Dolby Vision a través de un conversor de pantalla» en los ajustes de pantalla, y vuelve a Automático si se va la imagen."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, footer: pictures the player dropped
