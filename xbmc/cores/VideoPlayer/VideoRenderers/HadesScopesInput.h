@@ -33,6 +33,16 @@ void TapInput(const CDVBridgeGLES::Layer& layer,
               double x1,
               double y1);
 
+/*!
+ * \brief The render thread, on native Dolby Vision output (and HDR10 sent through it), before a frame with
+ *        nothing over its picture is drawn: whether this frame measures (Cadence, asked once a frame), so
+ *        that its picture has to be there to read. Such a frame otherwise goes out packed as it is drawn, and
+ *        exists as the transport only (GetCaptureFramebuffer()). It is composed as one that a screenshot waits
+ *        for is: what is sent does not change with it. Nothing where the analyser is closed.
+ * \param afterInput TapInput() was asked before, for the same picture in this frame
+ */
+bool NeedsPicture(bool afterInput);
+
 //! What the pictures drawn aside are asked for (TapAside())
 struct AsideAsk
 {
@@ -45,7 +55,8 @@ struct AsideAsk
   Signal compareSignal; //!< (Compare::MEASURED) what that picture is in: full range
   bool compareSceneKept = false; //!< ... drawn with the profile's measurement of the scenes
   bool lowLatency = false; //!< the output is Dolby Vision Low-Latency, which Hades maps
-  bool afterInput = false; //!< TapInput() was asked before, for the same picture in this frame
+  //! TapInput() (or NeedsPicture()) was asked before, for the same picture in this frame
+  bool afterInput = false;
 };
 
 //! A picture drawn aside (CDVBridgeGLES::DrawAside())

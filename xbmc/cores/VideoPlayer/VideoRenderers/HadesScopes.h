@@ -719,7 +719,9 @@ public:
     m_density = std::min(m_density, m_maxDensity);
   }
 
-  Skip Frame(int64_t now, double periodUs, bool paused, bool busy, bool ready)
+  //! \param least the time between two passes while the film plays is not less than this (somebody who looks from
+  //!        afar needs fewer). Every frame is told whatever it is: one that is not is taken for a late one
+  Skip Frame(int64_t now, double periodUs, bool paused, bool busy, bool ready, int64_t least = 0)
   {
     m_frames++;
     // (in pause no frame of the video can come late: a GPU that has no time while it plays has it then)
@@ -755,7 +757,7 @@ public:
       return Count(Skip::NOT_READY, now);
     if (!paused && m_lateAt >= 0 && now - m_lateAt < COOL_US)
       return Count(Skip::LATE, now);
-    const int64_t interval = paused ? PAUSED_US : std::max(m_interval, BASE_US);
+    const int64_t interval = paused ? PAUSED_US : std::max({m_interval, BASE_US, least});
     if (m_lastPass >= 0 && now - m_lastPass < interval)
       return Count(Skip::WAIT, now);
     if (busy)

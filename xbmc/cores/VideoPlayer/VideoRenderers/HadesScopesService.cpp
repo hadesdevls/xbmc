@@ -655,10 +655,8 @@ bool Decide(Service& s)
     return false;
   const int64_t now = NowUs();
   // (only from afar: half as often as the dialog, whose time it is not)
-  if (s.drawer.m_for == AFAR && now - s.passAt < AFAR_EVERY_US)
-    return false;
-  const Cadence::Skip skip =
-      s.cadence.Frame(now, PeriodUs(), Paused(), s.engine->Busy(), s.engine->Ready());
+  const Cadence::Skip skip = s.cadence.Frame(now, PeriodUs(), Paused(), s.engine->Busy(), s.engine->Ready(),
+                                             s.drawer.m_for == AFAR ? AFAR_EVERY_US : 0);
   if (!s.engine->Initialised())
   {
     // (a program that did not link: Ready() let everything go)
@@ -1258,6 +1256,25 @@ void TapInput(const CDVBridgeGLES::Layer& layer,
   s.inputMeasured = true;
   s.inputSignal = signal;
   s.inputUs = static_cast<double>(NowUs() - start);
+}
+
+bool NeedsPicture(bool afterInput)
+{
+  if (!IsActive())
+    return false;
+  Service& s = Get();
+  if (!s.open || !s.engine || s.failed)
+    return false;
+  // (measured in the left eye, as TapOutput() measures it)
+  if (CServiceBroker::GetWinSystem()->GetGfxContext().GetStereoView() == RenderStereoView::RIGHT)
+    return false;
+  // a frame that measured and never came to its output: dropped (TapInput() of this frame asked first)
+  if (s.decided && !afterInput)
+  {
+    s.engine->Abandon();
+    EndFrame(s);
+  }
+  return Decide(s);
 }
 
 bool TapAside(const AsideAsk& ask,

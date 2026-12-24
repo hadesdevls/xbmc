@@ -10281,14 +10281,21 @@ int CWinSystemGbmGLESContext::RenderHdr10Tunnel(const CDVBridgeGLES::Layer& laye
     m_dvBridge->SetLuts(LutFor(DISPLAY_LUT::Output::HDR_DISPLAY_MAPS));
   // Hades (3.0): packed as it is drawn, the same bytes in a pass less, where nothing is over the picture
   // (CHdr10TunnelAtOnce)
-  const bool atOnce = m_hdr10TunnelAtOnce.Takes(serial, PictureAlone(FrameCaptured()), m_hdr10TunnelGuard.KeepsUp());
+  // (Hades: not in a frame that the video analyser reads: HADES_SCOPES::NeedsPicture())
+  const bool alone = PictureAlone(FrameCaptured());
+  const bool analysed = alone && HADES_SCOPES::IsActive() && layer.stereo == 0 &&
+                        m_stereoRole == KODI::UTILS::STEREO3D::Role::NONE &&
+                        HADES_SCOPES::NeedsPicture(true);
+  const bool atOnce =
+      m_hdr10TunnelAtOnce.Takes(serial, alone && !analysed, m_hdr10TunnelGuard.KeepsUp());
   m_dvFrame = m_dvBridge && m_dvBridge->PrepareTunnel(layer, plain, view, serial, atOnce);
   LutDrawn(m_dvFrame, false, false);
   // Hades: a picture drawn again that took what its frame before made (CDVBridgeGLES::Reused())
   // costs less than a picture: the guard of the tunnel does not take its time
   const bool reused = m_dvFrame && m_dvBridge->Reused();
-  DVGpuTimerTag(false, false, false, false, false, 0, !reused, false, 0, false, 0, false, false,
-                false);
+  // (nor that of one composed for the video analyser)
+  DVGpuTimerTag(false, false, false, false, false, 0, !reused && !analysed, false, 0, false, 0,
+                false, false, false);
   if (!m_dvFrame)
   {
     m_dvShown = {};
@@ -11416,8 +11423,16 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     DVMeasuredMetadata(layer, metadata);
   // A frame that a capture waits for (a screenshot, the thumbnail of a bookmark) is composed
   // like one with GUI elements, so that there is a picture to read (GetCaptureFramebuffer()).
-  const bool captured = FrameCaptured();
-  const bool overlayFree = PictureAlone(captured);
+  // Hades (3.0): and so is one with nothing over it that the video analyser reads for somebody who
+  // looks from a phone (a few of them a second at most): with the film full screen there was no
+  // picture for it, and nothing was measured until something was over the film. As a capture, it is
+  // not one of the frames whose time chooses the way or the level of the others.
+  const bool photographed = FrameCaptured();
+  const bool alone = PictureAlone(photographed);
+  const bool analyserAsked = alone && HADES_SCOPES::IsActive() && layer.stereo == 0;
+  const bool analysed = analyserAsked && HADES_SCOPES::NeedsPicture(false);
+  const bool captured = photographed || analysed;
+  const bool overlayFree = alone && !analysed;
   // Hades: GUI elements over the picture (not subtitles alone, nor a capture): the frames whose
   // pixels drawn over can be converted above level 0 (CDVGuiLevel)
   const bool guiElements =
@@ -11642,7 +11657,7 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     view.dst_width = geometry.width;
     view.dst_height = geometry.height;
     if (ScopesAside(*m_dvBridge, layer, layerWithoutResidual ? nullptr : enhancement, &metadata, nullptr,
-                    view, m_dvLowLatencyMapping, m_dvLowLatencyWithout, true, false))
+                    view, m_dvLowLatencyMapping, m_dvLowLatencyWithout, true, analyserAsked))
     {
       extraMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() -
                                                            asideStart)
