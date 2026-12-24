@@ -31,6 +31,9 @@ struct dvbridge_renderer {
     bool ready;
     bool packed, fragment_quad;
     bool residual_omitted; /* Hades: last prepared FEL picture drawn without its residual */
+    /* Hades: the last render drew the residual of the enhancement layer: the layer was paired
+     * with the picture and the mapping of its metadata reconstructs residuals (NLQ active) */
+    bool residual_drawn;
     /* Hades: the area outside the active picture was written before the reconstruction in the
      * last render (see skip_inactive_area()). That is left out while it is turned off
      * (dvbridge_render_allow_early_mask()), and by the packed render [1] or the other one [0]
@@ -412,6 +415,7 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     r->ready = false;
     r->early_mask = false;
     r->residual_omitted = false;
+    r->residual_drawn = false;
     r->packed = packed != NULL;
     dvbridge_candidate_destroy(r->pending);
     r->pending = NULL;
@@ -434,10 +438,11 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     struct dvbridge_color mapped;
     if (!map_layers(r, &mapped, source, metadata, bytes, &paired))
         return false;
+    r->residual_drawn = paired && mapped.dovi.nlq_active;
     /* The composition is settled: the residual is reconstructed, or deliberately omitted
      * while the decoder resynchronizes the enhancement layer (counted by the caller). */
     r->pending = dvbridge_prepare(r->context, metadata, bytes, pts, geometry,
-                                 (paired && mapped.dovi.nlq_active) || r->residual_omitted);
+                                 r->residual_drawn || r->residual_omitted);
     if (!r->pending)
         return false;
     struct dvbridge_reading reading;
@@ -665,6 +670,7 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     struct dvbridge_color mapped;
     if (!map_layers(r, &mapped, source, metadata, bytes, &paired))
         return false;
+    r->residual_drawn = paired && mapped.dovi.nlq_active;
     /* The format of the picture that the transport is packed from. A half-float one would be half
      * the memory, and it is not as good: stored in one by a software renderer, the picture came
      * out up to half a code of 1023 below this one (the values were cut off, not rounded). */
@@ -724,6 +730,7 @@ bool dvbridge_render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *s
         return false;
     r->hdr10_ready = false;
     r->residual_omitted = false;
+    r->residual_drawn = false;
     /* errors left by earlier, unrelated GL work are not ours, as in dvbridge_render_rgb() */
     for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
         ;
@@ -762,6 +769,11 @@ bool dvbridge_render_commit(struct dvbridge_renderer *r)
 bool dvbridge_render_residual_omitted(const struct dvbridge_renderer *r)
 {
     return r && r->residual_omitted;
+}
+
+bool dvbridge_render_residual_drawn(const struct dvbridge_renderer *r)
+{
+    return r && r->residual_drawn;
 }
 
 int dvbridge_render_early_mask(const struct dvbridge_renderer *r, bool packed)
