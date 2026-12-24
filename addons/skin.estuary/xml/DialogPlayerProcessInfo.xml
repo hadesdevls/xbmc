@@ -921,11 +921,20 @@
 				<visible>String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5555)</visible>
 				<!-- Hades: the output of this video, chosen here as in the video settings of the player
 				     (PlayerControl(HadesDVOutput)); only where there is more than one -->
+				<control type="label">
+					<width>885</width>
+					<height>50</height>
+					<aligny>bottom</aligny>
+					<label>[COLOR button_focus]$LOCALIZE[31762]:[/COLOR]</label>
+					<font>font14</font>
+					<shadowcolor>black</shadowcolor>
+					<visible>!String.IsEmpty(Player.Process(videodvoutputchoice))</visible>
+				</control>
 				<control type="button" id="5560">
 					<width>885</width>
 					<height>50</height>
 					<textoffsetx>15</textoffsetx>
-					<label>$LOCALIZE[31762]: $INFO[Player.Process(videodvoutputchoice)]</label>
+					<label>$INFO[Player.Process(videodvoutputchoice)]</label>
 					<font>font14</font>
 					<texturenofocus />
 					<onup>5550</onup>
