@@ -50,6 +50,7 @@
 #include "DVMenusKeep.h"
 #include "DVSdrSelection.h"
 #include "Hdr10Menus.h"
+#include "SdrAsHdr10.h"
 #include "DVModeMove.h"
 #include "DVPathChoice.h"
 #include "DVPlusClock.h"
@@ -221,6 +222,21 @@ public:
   //! the window and cleared once in each pass of the GUI: false where they do not carry it, and nothing bound
   bool BeginDVMenusSdrVideo();
   void EndDVMenusSdrVideo();
+  /*!
+   * Hades: an SDR video sent in HDR10 (videoscreen.hadessdrashdr10, off by default; CSdrAsHdr10): whether this
+   * picture is to be, decided once a video (any thread: the renderer asks it as it is configured, with the rate of
+   * the video, and for each picture, ConfigChanged()). Its renderer then sets the output up for the picture of
+   * SdrAsHdr10Picture(), as for an HDR10 video, and starts it (SdrAsHdr10Begin(), with the GUI composited into PQ):
+   * false where the output or the GPU does not take it, and it goes out in SDR (SdrAsHdr10Failed()). Its pictures are
+   * drawn between BeginSdrAsHdr10Video() and EndSdrAsHdr10Video(), as those of BeginDVMenusSdrVideo() are, and
+   * converted into the framebuffer bound before as they end.
+   */
+  bool SdrAsHdr10Wanted(const VideoPicture& picture, float fps);
+  void SdrAsHdr10Picture(const VideoPicture& picture, VideoPicture& output);
+  bool SdrAsHdr10Begin(const VideoPicture& picture, float fps);
+  void SdrAsHdr10Failed(const char* why);
+  bool BeginSdrAsHdr10Video();
+  void EndSdrAsHdr10Video();
   //! Hades: the picture asks for native Dolby Vision output and the output takes it, but a view
   //! setting of the user (zoom, stretch, shift) keeps it on the ordinary output: said in the
   //! player information. Set by the renderer on every pass, cleared first thing when it goes.
@@ -1701,6 +1717,40 @@ private:
   //! target, whose first row is the top of the picture (topFirst) or its last, as the window's
   bool BindSdrVideoFbo(const char* whose);
   void DrawSdrVideoInto(GLuint target, int width, int height, bool topFirst, const dvbridge_graphics_range* expand);
+  //! Hades: an SDR video sent in HDR10: what was decided for a video (any thread), whether one goes out so and how
+  //! its white is drawn (the thread that draws), and what its picture is, for the player information
+  struct SdrAsHdr10Choice
+  {
+    bool made = false;
+    unsigned int video = 0;
+    CSdrAsHdr10::Mode mode = CSdrAsHdr10::OFF;
+    CSdrAsHdr10::Why why = CSdrAsHdr10::Why::SETTING;
+    int start = 0;
+    int held = 0;
+    double peak = CSdrAsHdr10::PEAK_UNKNOWN;
+    bool peakKnown = false;
+    bool failed = false;
+  };
+  SdrAsHdr10Choice SdrAsHdr10Now(unsigned int video);
+  //! ... the curve and the white of its picture with the GUI's white at white (percent), for the metadata and for the
+  //! shader alike; false where that white is none
+  static bool SdrAsHdr10Range(const SdrAsHdr10Choice& choice,
+                              int white,
+                              dvbridge_graphics_range& range,
+                              const char** why);
+  void SdrAsHdr10Update();
+  std::mutex m_sdrAsHdr10Lock;
+  SdrAsHdr10Choice m_sdrAsHdr10Choice; //!< under m_sdrAsHdr10Lock
+  //! ... the rates of the videos that the link carried with 8 bits undithered, and the hot-plug events then
+  std::vector<int> m_sdrAsHdr10Link8;
+  unsigned int m_sdrAsHdr10Link8Hotplugs = 0;
+  bool m_sdrAsHdr10 = false;
+  SdrAsHdr10Choice m_sdrAsHdr10Taken;
+  std::unique_ptr<VideoPicture> m_sdrAsHdr10Source;
+  float m_sdrAsHdr10Fps = 0.0f;
+  int m_sdrAsHdr10White = 0;
+  bool m_sdrAsHdr10FailedTold = false;
+  std::atomic<const char*> m_sdrAsHdr10Shown{""};
   //! Hades: turning the setting on is kept only if the user says so (CDVMenusKeep): the first frame
   //! of the menus that reached the display, and the application thread's question
   //! (DVMenusAskKeep())

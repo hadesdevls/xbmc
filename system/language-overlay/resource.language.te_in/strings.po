@@ -17498,3 +17498,23 @@ msgstr "గ్రాఫిక్స్ కార్డు అందుకోల�
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "ఇప్పటికే వచ్చిన వీడియో: కనెక్షన్ ఇప్పుడు ఆగినా ఇంకా నడిచేది."
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "HDR10లో SDR వీడియోలు (అత్యంత నమ్మకమైనది కాదు)"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "నిపుణుల కోసం, ఇది అభిరుచికి సంబంధించినది: SDRలో తీసిన సినిమా SDRలో చూడటానికే తయారైంది, కాబట్టి ఇది అత్యంత నమ్మకమైనది కాదు. HDR10 ఉండి Dolby Vision లేని టీవీ కోసం: SDR వీడియో HDR10లో పంపబడుతుంది, టీవీ తన HDR చిత్ర మోడ్‌కు మారుతుంది. మాస్టర్ చేసినట్లు: అదే చిత్రం. మిగతా రెండింటితో, దాని మరింత ప్రకాశవంతమైన టోన్లు మీ టీవీ గరిష్ఠ ప్రకాశం వైపు పెంచబడతాయి (టీవీ దాన్ని తెలపకపోతే 1000 cd/m2). హైలైట్‌లు: అత్యంత ప్రకాశవంతమైన టోన్లు మాత్రమే. హైలైట్‌లు మరియు మధ్య టోన్లు: 10 cd/m2 నుండి ప్రతి టోన్, ఇది మొత్తం వీడియోను ప్రకాశవంతం చేస్తుంది. మెనూలు, ప్లేయర్ నియంత్రణలు మరియు వీడియోపై గీసిన ఉపశీర్షికలు పైకి తీసుకువెళ్లబడవు. డిఫాల్ట్‌గా ఆఫ్. తర్వాతి వీడియో నుండి అమలులోకి వస్తుంది."
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "మాస్టర్ చేసినట్లు"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ), SDR నుండి"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10, మరింత ప్రకాశవంతం"

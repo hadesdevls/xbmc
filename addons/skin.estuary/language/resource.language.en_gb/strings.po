@@ -4150,7 +4150,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Hades (2.0): Setting help of #63960 (core #63961)
 msgctxt "#57881"
-msgid "For experts. For the three settings that take a scene up towards your TV's peak: 'Brighter than mastered', 'Brighter than mastered, standard Dolby Vision' and 'SDR videos expanded to HDR'. A scene whose brightest part is at or below this level is left as it was mastered; brighter scenes are taken up more and more, and fully from four times this level. 100 cd/m2, the default and the lowest, is the curve as it has always been: from 100 to 400 cd/m2. Raise it to leave more scenes as they were mastered and to take the others up less; it never takes anything higher than the default does. Shown only while one of the three is on. Takes effect from the next video."
+msgid "For experts. For the three settings that take a scene up towards your TV's peak: 'Brighter than mastered', 'Brighter than mastered, standard Dolby Vision' and 'SDR videos expanded to HDR'. A scene whose brightest part is at or below this level is left as it was mastered; brighter scenes are taken up more and more, and fully from four times this level. 100 cd/m2, the default and the lowest, is the curve as it has always been: from 100 to 400 cd/m2. Raise it to leave more scenes as they were mastered and to take the others up less; it never takes anything higher than the default does. Shown only while one of the three is on. Also for 'SDR videos in HDR10', and shown while it is on. Takes effect from the next video."
 msgstr ""
 
 #: system/settings/settings.xml
@@ -4162,7 +4162,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Hades (2.0): Setting help of #63962 (core #63963)
 msgctxt "#57883"
-msgid "For experts. For the same three settings: how much of the rise towards your TV's peak a scene is given. 100 %, the default and the most, is the rise as it has always been; at 50 % every scene goes up half as far; at 0 % nothing is taken up. Black, the darkest tones and scenes brighter than your TV stay as they are, and nothing ever goes higher than at the default. Shown only while one of the three is on. Takes effect from the next video."
+msgid "For experts. For the same three settings: how much of the rise towards your TV's peak a scene is given. 100 %, the default and the most, is the rise as it has always been; at 50 % every scene goes up half as far; at 0 % nothing is taken up. Black, the darkest tones and scenes brighter than your TV stay as they are, and nothing ever goes higher than at the default. Shown only while one of the three is on. Also for 'SDR videos in HDR10', and shown while it is on. Takes effect from the next video."
 msgstr ""
 
 #: system/settings/settings.xml

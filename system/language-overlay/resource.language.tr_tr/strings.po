@@ -1778,3 +1778,23 @@ msgstr "Ekran kartı yetişemezse Hades görüntü kaybetmemek için bir süre d
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Gelmiş olan video: bağlantı şimdi dursa oynamaya devam edecek kısım."
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "HDR10 olarak SDR videolar (en aslına uygun değil)"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "Uzmanlar için ve bir zevk meselesi: SDR bir film SDR olarak izlenmek üzere yapılmıştır, bu yüzden bu en aslına uygun olan değildir. HDR10'u olan ve Dolby Vision'ı olmayan bir TV için: SDR video HDR10 olarak gönderilir ve TV kendi HDR görüntü moduna geçer. Ana kopyalandığı gibi: aynı görüntü. Diğer ikisinde, daha parlak tonları TV'nizin tepe parlaklığına doğru yükseltilir (TV bunu bildirmiyorsa 1000 cd/m2). Parlak bölgeler: yalnızca en parlak tonlar. Parlak bölgeler ve orta tonlar: 10 cd/m2'den itibaren her ton; bu, tüm videoyu daha parlak yapar. Menüler, oynatıcının denetimleri ve videonun üzerine çizilen altyazılar yükseltilmez. Varsayılan olarak kapalı. Bir sonraki videodan itibaren geçerli olur."
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "Ana kopyalandığı gibi"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ), SDR'den"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10, daha parlak"

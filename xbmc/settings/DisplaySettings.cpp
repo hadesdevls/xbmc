@@ -424,6 +424,7 @@ constexpr std::string_view HADES_RESET[] = {
     // System > HDR
     "videoscreen.hadeshdrassdr",
     "videoscreen.hadeshdr10menus",
+    "videoscreen.hadessdrashdr10",
     "videoscreen.hadesdvsdrtarget",
     "videoscreen.hadesdvsdrwhite",
     "videoscreen.hadesdvsdrgamma",

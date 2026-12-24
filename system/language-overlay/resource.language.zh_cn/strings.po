@@ -502,3 +502,23 @@ msgstr "如果显卡跟不上，Hades 会暂时用更简单的方式绘制，以
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "已到达的视频：如果连接现在停止，仍能继续播放的部分。"
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "以 HDR10 播放 SDR 视频（并非最忠实）"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "供专家使用，且属于个人喜好：SDR 影片本是为以 SDR 观看而制作的，因此这并非最忠实。适用于支持 HDR10 但不支持 Dolby Vision 的电视：SDR 视频以 HDR10 发送，电视会切换到其 HDR 图像模式。按母版原样：画面相同。选择另外两项时，较亮的色调会朝电视的峰值亮度提升（若电视未声明，则为 1000 cd/m²）。高光：仅提升最亮的色调。高光和中间调：提升从 10 cd/m² 起的每个色调，使整个视频更亮。叠加在视频上的菜单、播放器控件和字幕不会被提升。默认关闭。从下一个视频起生效。"
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "按母版原样"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ)，来自 SDR"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10，更亮"

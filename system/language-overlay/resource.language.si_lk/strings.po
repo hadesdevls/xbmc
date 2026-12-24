@@ -14126,3 +14126,23 @@ msgstr "ග්‍රැෆික් කාඩ්පතට හැකි නොව
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "දැනටමත් පැමිණි වීඩියෝව: සම්බන්ධතාවය දැන් නැවතුණත් තව ධාවනය වන කොටස."
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "HDR10 හි SDR වීඩියෝ (වඩාත්ම විශ්වාසනීය නොවේ)"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "ප්‍රවීණයන් සඳහා, සහ රුචිය පිළිබඳ කාරණයකි: SDR චිත්‍රපටයක් සාදා ඇත්තේ SDR හි නැරඹීමටයි, එබැවින් මෙය වඩාත්ම විශ්වාසනීය නොවේ. HDR10 ඇති නමුත් Dolby Vision නැති රූපවාහිනියක් සඳහා: SDR වීඩියෝවක් HDR10 හි යවනු ලබන අතර රූපවාහිනිය එහි HDR පින්තූර ප්‍රකාරයට මාරු වේ. මාස්ටර් කළ ලෙස: එම පින්තූරයම. අනෙක් දෙක සමඟ, එහි වඩා දීප්තිමත් වර්ණ ඔබේ රූපවාහිනියේ උපරිමය දෙසට ඉහළ නංවයි (එය උපරිමයක් නොදක්වන්නේ නම් 1000 cd/m2). ඉස්මතු කොටස්: දීප්තිමත්ම වර්ණ පමණි. ඉස්මතු කොටස් සහ මැදි වර්ණ: 10 cd/m2 සිට සෑම වර්ණයක්ම, එමගින් මුළු වීඩියෝවම දීප්තිමත් වේ. වීඩියෝව උඩ ඇඳෙන මෙනු, වාදකයේ පාලක සහ උපසිරැසි ඉහළ නොනංවයි. පෙරනිමියෙන් ක්‍රියා විරහිතයි. ඊළඟ වීඩියෝවේ සිට බලපායි."
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "මාස්ටර් කළ ලෙස"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ), SDR වෙතින්"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10, වඩා දීප්තිමත්"

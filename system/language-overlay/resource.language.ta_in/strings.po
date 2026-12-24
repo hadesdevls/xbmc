@@ -10042,3 +10042,23 @@ msgstr "வரைகலை அட்டை ஈடுகொடுக்காவ�
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "ஏற்கனவே வந்த காணொளி: இணைப்பு இப்போது நின்றாலும் தொடர்ந்து இயங்கும் பகுதி."
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "HDR10 இல் SDR காணொளிகள் (மிகத் துல்லியமானது அல்ல)"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "நிபுணர்களுக்கு, இது ரசனையைப் பொறுத்தது: SDR இல் உருவாக்கப்பட்ட திரைப்படம் SDR இல் பார்ப்பதற்காகவே உருவாக்கப்பட்டது, எனவே இது மிகத் துல்லியமானது அல்ல. HDR10 உள்ள, Dolby Vision இல்லாத தொலைக்காட்சிக்கு: SDR காணொளி HDR10 இல் அனுப்பப்படும், தொலைக்காட்சி தனது HDR பட முறைக்கு மாறும். மாஸ்டர் செய்தபடி: அதே படம். மற்ற இரண்டில், அதன் பிரகாசமான டோன்கள் உங்கள் தொலைக்காட்சியின் உச்சப் பிரகாசத்தை நோக்கி உயர்த்தப்படும் (அது எதையும் அறிவிக்காவிட்டால் 1000 cd/m2). ஹைலைட்கள்: மிகப் பிரகாசமான டோன்கள் மட்டும். ஹைலைட்கள் மற்றும் நடு டோன்கள்: 10 cd/m2 முதல் ஒவ்வொரு டோனும், இது முழுக் காணொளியையும் பிரகாசமாக்குகிறது. காணொளியின் மேல் வரையப்படும் மெனுக்கள், இயக்கியின் கட்டுப்பாடுகள் மற்றும் துணைத்தலைப்புகள் உயர்த்தப்படாது. இயல்பாக அணைவில். அடுத்த காணொளியிலிருந்து செயல்படும்."
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "மாஸ்டர் செய்தபடி"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ), SDR இலிருந்து"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10, அதிகப் பிரகாசம்"

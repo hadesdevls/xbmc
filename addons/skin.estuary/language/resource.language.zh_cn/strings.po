@@ -3952,8 +3952,8 @@ msgstr "比母版更亮：起始位置"
 #: system/settings/settings.xml
 #. Hades (2.0): Setting help of #63960 (core #63961)
 msgctxt "#57881"
-msgid "For experts. For the three settings that take a scene up towards your TV's peak: 'Brighter than mastered', 'Brighter than mastered, standard Dolby Vision' and 'SDR videos expanded to HDR'. A scene whose brightest part is at or below this level is left as it was mastered; brighter scenes are taken up more and more, and fully from four times this level. 100 cd/m2, the default and the lowest, is the curve as it has always been: from 100 to 400 cd/m2. Raise it to leave more scenes as they were mastered and to take the others up less; it never takes anything higher than the default does. Shown only while one of the three is on. Takes effect from the next video."
-msgstr "供专家使用。适用于将场景向电视峰值亮度提升的三项设置：“比母版更亮”、“比母版更亮，标准 Dolby Vision”和“SDR 视频扩展为 HDR”。最亮部分等于或低于此亮度的场景保持母版原样；更亮的场景会被越提越高，到此亮度的四倍时完全提升。100 cd/m2（默认值，也是最低值）就是一直以来的曲线：从 100 到 400 cd/m2。调高它可让更多场景保持母版原样，其余场景的提升也更少；它提升的结果绝不会比默认值更高。仅在这三项之一开启时显示。从下一个视频起生效。"
+msgid "For experts. For the three settings that take a scene up towards your TV's peak: 'Brighter than mastered', 'Brighter than mastered, standard Dolby Vision' and 'SDR videos expanded to HDR'. A scene whose brightest part is at or below this level is left as it was mastered; brighter scenes are taken up more and more, and fully from four times this level. 100 cd/m2, the default and the lowest, is the curve as it has always been: from 100 to 400 cd/m2. Raise it to leave more scenes as they were mastered and to take the others up less; it never takes anything higher than the default does. Shown only while one of the three is on. Also for 'SDR videos in HDR10', and shown while it is on. Takes effect from the next video."
+msgstr "供专家使用。适用于将场景向电视峰值亮度提升的三项设置：“比母版更亮”、“比母版更亮，标准 Dolby Vision”和“SDR 视频扩展为 HDR”。最亮部分等于或低于此亮度的场景保持母版原样；更亮的场景会被越提越高，到此亮度的四倍时完全提升。100 cd/m2（默认值，也是最低值）就是一直以来的曲线：从 100 到 400 cd/m2。调高它可让更多场景保持母版原样，其余场景的提升也更少；它提升的结果绝不会比默认值更高。仅在这三项之一开启时显示。也适用于“以 HDR10 播放 SDR 视频”，并在其开启时显示。从下一个视频起生效。"
 
 #: system/settings/settings.xml
 #. Hades (2.0): Setting label (core #63962)
@@ -3964,8 +3964,8 @@ msgstr "比母版更亮：提升多少"
 #: system/settings/settings.xml
 #. Hades (2.0): Setting help of #63962 (core #63963)
 msgctxt "#57883"
-msgid "For experts. For the same three settings: how much of the rise towards your TV's peak a scene is given. 100 %, the default and the most, is the rise as it has always been; at 50 % every scene goes up half as far; at 0 % nothing is taken up. Black, the darkest tones and scenes brighter than your TV stay as they are, and nothing ever goes higher than at the default. Shown only while one of the three is on. Takes effect from the next video."
-msgstr "供专家使用。适用于同样的三项设置：场景获得多少向电视峰值亮度的提升。100 %（默认值，也是最大值）就是一直以来的提升幅度；50 % 时每个场景只提升一半；0 % 时什么都不提升。黑色、最暗的色调以及比您的电视更亮的场景保持不变，而且任何内容都不会比默认值提升得更高。仅在这三项之一开启时显示。从下一个视频起生效。"
+msgid "For experts. For the same three settings: how much of the rise towards your TV's peak a scene is given. 100 %, the default and the most, is the rise as it has always been; at 50 % every scene goes up half as far; at 0 % nothing is taken up. Black, the darkest tones and scenes brighter than your TV stay as they are, and nothing ever goes higher than at the default. Shown only while one of the three is on. Also for 'SDR videos in HDR10', and shown while it is on. Takes effect from the next video."
+msgstr "供专家使用。适用于同样的三项设置：场景获得多少向电视峰值亮度的提升。100 %（默认值，也是最大值）就是一直以来的提升幅度；50 % 时每个场景只提升一半；0 % 时什么都不提升。黑色、最暗的色调以及比您的电视更亮的场景保持不变，而且任何内容都不会比默认值提升得更高。仅在这三项之一开启时显示。也适用于“以 HDR10 播放 SDR 视频”，并在其开启时显示。从下一个视频起生效。"
 
 #: system/settings/settings.xml
 #. Hades (2.0): value of the upscaler setting for animation: ACNet f8b8 (core #63964)

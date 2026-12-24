@@ -502,3 +502,23 @@ msgstr "Kommt die Grafikkarte nicht mit, zeichnet Hades eine Weile einfacher, um
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Schon angekommenes Video: was noch liefe, wenn die Verbindung jetzt stehen bliebe."
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "SDR-Videos in HDR10 (nicht die originalgetreueste Wiedergabe)"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "Für Fortgeschrittene und Geschmackssache: Ein Film in SDR wurde gemacht, um in SDR gesehen zu werden, deshalb ist dies nicht die originalgetreueste Wiedergabe. Für einen Fernseher mit HDR10 und ohne Dolby Vision: Ein SDR-Video wird in HDR10 gesendet, und der Fernseher wechselt in seinen HDR-Bildmodus. Wie gemastert: dasselbe Bild. Bei den beiden anderen werden seine helleren Töne in Richtung der Spitzenhelligkeit Ihres Fernsehers angehoben (1000 cd/m², wenn er keine angibt). Lichter: nur die hellsten Töne. Lichter und Mitteltöne: jeder Ton ab 10 cd/m², was das ganze Video heller macht. Die Menüs, die Bedienelemente des Players und die über das Video gezeichneten Untertitel werden nicht angehoben. Standardmäßig aus. Gilt ab dem nächsten Video."
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "Wie gemastert"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ), aus SDR"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10, heller"

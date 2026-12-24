@@ -1322,3 +1322,23 @@ msgstr "Jika kartu grafis tidak sanggup, Hades menggambar lebih sederhana sebent
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Video yang sudah tiba: yang masih akan diputar jika koneksi berhenti sekarang."
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "Video SDR dalam HDR10 (bukan yang paling setia)"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "Untuk ahli, dan soal selera: film SDR dibuat untuk ditonton dalam SDR, jadi ini bukan yang paling setia. Untuk TV dengan HDR10 dan tanpa Dolby Vision: video SDR dikirim dalam HDR10, dan TV beralih ke mode gambar HDR-nya. Seperti di-master: gambar yang sama. Dengan dua pilihan lainnya, nada yang lebih terang dinaikkan menuju puncak TV Anda (1000 cd/m2 jika TV tidak menyatakannya). Bagian terang: hanya nada paling terang. Bagian terang dan nada tengah: setiap nada dari 10 cd/m2, yang membuat seluruh video lebih terang. Menu, kontrol pemutar, dan takarir yang digambar di atas video tidak dinaikkan. Mati secara bawaan. Berlaku mulai video berikutnya."
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "Seperti di-master"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ), dari SDR"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10, lebih terang"

@@ -659,6 +659,10 @@ protected:
   //! GUI (Configure(), RenderUpdate(); read by ConfigChanged() on the thread of the video)
   bool m_fullRangeOrdinary = true;
   std::atomic<bool> m_sdrInMenus{false};
+  //! Hades: ... or that goes out in HDR10 (videoscreen.hadessdrashdr10), drawn the same way under the GUI, which is
+  //! composited over it as over an HDR video (m_hdrFboActive, with m_passthroughHDR false: no HDR of the picture's
+  //! own is passed through)
+  std::atomic<bool> m_sdrAsHdr10{false};
   AVColorPrimaries m_srcPrimaries;
   bool m_toneMap = false;
   ETONEMAPMETHOD m_toneMapMethod = VS_TONEMAPMETHOD_OFF;

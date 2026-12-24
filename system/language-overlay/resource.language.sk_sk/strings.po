@@ -1330,3 +1330,23 @@ msgstr "Keď grafická karta nestíha, Hades chvíľu kreslí jednoduchšie, aby
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Video, ktoré už prišlo: čo by sa ešte prehralo, keby sa pripojenie teraz zastavilo."
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "Videá SDR v HDR10 (nie najvernejšie)"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "Pre expertov a vec vkusu: film v SDR bol vytvorený na pozeranie v SDR, takže toto nie je najvernejšie. Pre televízor s HDR10 a bez Dolby Vision: video SDR sa posiela v HDR10 a televízor sa prepne do svojho režimu obrazu HDR. Ako zmasterované: rovnaký obraz. Pri zvyšných dvoch voľbách sa jeho jasnejšie tóny zdvíhajú k špičke vášho televízora (1000 cd/m2, ak žiadnu neudáva). Svetlá: len najjasnejšie tóny. Svetlá a stredné tóny: každý tón od 10 cd/m2, čím sa celé video zjasní. Ponuky, ovládacie prvky prehrávača a titulky nakreslené nad videom sa nezdvíhajú. Predvolene vypnuté. Prejaví sa od ďalšieho videa."
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "Ako zmasterované"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ), z SDR"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10, jasnejšie"

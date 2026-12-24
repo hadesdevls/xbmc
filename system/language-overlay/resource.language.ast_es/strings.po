@@ -14286,3 +14286,23 @@ msgstr "Si la tarxeta gráfica nun da abasto, Hades dibuxa más cenciello un cac
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Videu que yá llegó: lo que se siguiría viendo si la conexón parare agora."
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "Vídeos SDR en HDR10 (non lo más fiel)"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "Pa espertos, y ye cuestión de gustu: una película en SDR fíxose pa vese en SDR, asina qu'esto nun ye lo más fiel. Pa una TV con HDR10 y ensin Dolby Vision: un videu SDR unvíase en HDR10, y la TV cambia al so mou d'imaxe HDR. Como se masterizó: la mesma imaxe. Colos otros dos, los sos tonos más brillosos suben hacia'l picu de la to TV (1000 cd/m2 si nun declara nengún). Altes lluces: solo los tonos más brillosos. Altes lluces y tonos medios: tolos tonos dende 10 cd/m2, lo que fai más brilloso tol videu. Los menús, los controles del reproductor y los sotítulos dibuxaos sobre'l videu nun suben. Desactiváu por defeutu. Aplícase dende'l videu siguiente."
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "Como se masterizó"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ), dende SDR"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10, más brillosu"

@@ -158,6 +158,34 @@ private:
   KODI::WINDOWING::GBM::CWinSystemGbmGLESContext* m_window = nullptr;
   bool m_bound = false;
 };
+
+// Hades: an SDR picture that goes out in HDR10 (videoscreen.hadessdrashdr10) is drawn into the same framebuffer, and
+// converted into the one bound before as its pass ends (CWinSystemGbmGLESContext::EndSdrAsHdr10Video())
+class CSdrAsHdr10Target
+{
+public:
+  explicit CSdrAsHdr10Target(bool wanted)
+  {
+    if (!wanted)
+      return;
+    m_window =
+        dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
+    m_bound = m_window && m_window->BeginSdrAsHdr10Video();
+  }
+  ~CSdrAsHdr10Target()
+  {
+    if (m_bound)
+      m_window->EndSdrAsHdr10Video();
+  }
+  CSdrAsHdr10Target(const CSdrAsHdr10Target&) = delete;
+  CSdrAsHdr10Target& operator=(const CSdrAsHdr10Target&) = delete;
+
+  bool Bound() const { return m_bound; }
+
+private:
+  KODI::WINDOWING::GBM::CWinSystemGbmGLESContext* m_window = nullptr;
+  bool m_bound = false;
+};
 #endif
 } // namespace
 
@@ -507,6 +535,12 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
       DVBRIDGE::PlainMappingFailed("no mapping to the display could be made of it");
   }
   plain = plain || adapt;
+  // Hades: or an SDR picture that goes out in HDR10 (videoscreen.hadessdrashdr10), but where it goes out in Dolby
+  // Vision with the menus: the output is set up for HDR10, told what that picture is
+  bool sdrAsHdr10 = !convert && !plain && dvWindow && !m_sdrInMenus && !WantsDVBridge(picture) &&
+                    dvWindow->SdrAsHdr10Wanted(picture, fps);
+  if (sdrAsHdr10)
+    dvWindow->SdrAsHdr10Picture(picture, hdr10);
   // Hades: or a picture that the bridge draws as it is, with an upscaler (WantsUpscale()): the output
   // is set up for the picture itself, as Kodi sets it up (whether its HDR goes out as HDR is known
   // below, with SetHDR())
@@ -514,7 +548,7 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   const bool upscaleAsked = !convert && !plain && dvWindow && WantsUpscale(picture, &upscaleWhy);
   m_upscaleAsked = upscaleAsked;
   m_upscaleMethodAsked = UpscaleMethod(picture);
-  const VideoPicture& output = convert || plain ? hdr10 : picture;
+  const VideoPicture& output = convert || plain || sdrAsHdr10 ? hdr10 : picture;
 #else
   const VideoPicture& output = picture;
 #endif
@@ -629,6 +663,27 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
 
   m_passthroughHDR = CServiceBroker::GetWinSystem()->SetHDR(&output);
 #ifdef HAVE_DVBRIDGE
+  // Hades: ... an SDR picture in HDR10: only with the display told so and the GUI composited into PQ, exactly (the
+  // conversion of the picture is that of the GUI). Fail closed: anything else sends it in SDR, as without the setting
+  if (sdrAsHdr10 && !(m_passthroughHDR &&
+                      CServiceBroker::GetWinSystem()->SetGuiCompositing(AVCOL_TRC_SMPTE2084) &&
+                      dvWindow->SdrAsHdr10Begin(picture, fps)))
+  {
+    dvWindow->SdrAsHdr10Failed("the output did not take HDR10 for it, or this GPU does not convert it exactly");
+    sdrAsHdr10 = false;
+    CServiceBroker::GetWinSystem()->SetGuiCompositing(0);
+    if (!CServiceBroker::GetWinSystem()->SetVideoOutput(&picture))
+      CLog::Log(LOGWARNING, "LinuxRendererGLES::Configure: SetVideoOutput failed");
+    CServiceBroker::GetWinSystem()->SetColorimetry(&picture);
+    m_passthroughHDR = CServiceBroker::GetWinSystem()->SetHDR(&picture);
+  }
+  // (the renderer draws the SDR picture as ever, in full range: there is no HDR of its own to pass through)
+  m_sdrAsHdr10 = sdrAsHdr10;
+  if (sdrAsHdr10)
+  {
+    m_passthroughHDR = false;
+    m_fullRange = true;
+  }
   // Fail closed: a reconstructed picture does not go out without HDR signalling, nor one mapped to
   // SDR with it (SetHDR() takes PQ and HLG pictures only: an SDR one gives none). The video plays
   // as Kodi plays it, through the output of its own picture.
@@ -668,8 +723,8 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   // mapping off), and the display was told BT.2020 for it.
   {
     const VideoPicture& told = convert || plain ? hdr10 : picture;
-    if (!m_passthroughHDR && (told.color_space == AVCOL_SPC_BT2020_NCL ||
-                              told.color_space == AVCOL_SPC_BT2020_CL))
+    if (!m_passthroughHDR && !sdrAsHdr10 &&
+        (told.color_space == AVCOL_SPC_BT2020_NCL || told.color_space == AVCOL_SPC_BT2020_CL))
     {
       VideoPicture drawn{};
       drawn.color_space = KODI::UTILS::DrawnColorSpace(told.color_space, m_passthroughHDR);
@@ -682,7 +737,7 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   // picture made for the output (HDR10 or SDR of BT.709 for Dolby Vision reconstructed, SDR for an
   // HDR10 or HLG picture mapped to SDR, the peak told for one adapted to the display): it is told of
   // the picture of the video
-  if (convert || plain)
+  if (convert || plain || sdrAsHdr10)
     dvWindow->NoteSourceColour(&picture);
   m_plainMap = plain;
   m_plainAdapt = plain && adapt;
@@ -728,6 +783,9 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
 
   m_hdrFboActive =
       m_passthroughHDR && CServiceBroker::GetWinSystem()->SetGuiCompositing(transfer);
+#ifdef HAVE_DVBRIDGE
+  m_hdrFboActive = m_hdrFboActive || sdrAsHdr10; // (Hades: set up above)
+#endif
   if (m_passthroughHDR && !m_hdrFboActive)
     CLog::Log(LOGWARNING, "LinuxRendererGLES::Configure: HDR passthrough active but GUI "
                           "compositing not supported by windowing system");
@@ -1093,7 +1151,7 @@ bool CLinuxRendererGLES::DVBridgeConfigChanged(const VideoPicture& picture) cons
   // The conditions change only with the mode, the view settings or a failure (which disables
   // native output until a later video: nothing enables it again during a video), so this cannot
   // alternate from picture to picture.
-  const auto* window =
+  auto* window =
       dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem());
   // The output was restored after an earlier failure, over the output state that this renderer
   // had set (HDR signalling, GUI compositing, output depth): it is configured again.
@@ -1130,7 +1188,11 @@ bool CLinuxRendererGLES::DVBridgeConfigChanged(const VideoPicture& picture) cons
            ((m_plainMap || m_dvConvert) && WantsMappedUpscale(picture) != m_upscaleMappedAsked) ||
            // (Hades: and when an SDR picture starts or stops going out in Dolby Vision with the menus: they
            // start, end, or carry it; videoscreen.hadesdvsdrvideo)
-           (window && window->SdrInDVMenus(picture)) != m_sdrInMenus;
+           (window && window->SdrInDVMenus(picture)) != m_sdrInMenus ||
+           // (Hades: and when it is no longer to go out in HDR10, or is now that the menus in Dolby Vision do not
+           // carry it: videoscreen.hadessdrashdr10, decided once a video but for a failure)
+           (window && !m_sdrInMenus &&
+            window->SdrAsHdr10Wanted(picture, m_upscaleConfigFps.load(std::memory_order_relaxed))) != m_sdrAsHdr10;
   // Hades: and when the first picture comes for which the user chose another output for the
   // video (VideoPicture::doviNoNative: the video stream was opened again for it)
   // Hades: HDR over the tunnel ends when the verdict of its rule is no (a failure, the setting, the
@@ -1892,7 +1954,8 @@ void CLinuxRendererGLES::Lut3dTake()
   GLint target = 0;
   glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &target);
   // (the window: the framebuffer that stands for it, KODI::RENDERING::OutputFramebuffer())
-  if (!window || target != static_cast<GLint>(KODI::RENDERING::OutputFramebuffer()))
+  // (Hades: nor does an SDR picture that goes out in HDR10: the LUT for SDR is of the SDR of the display)
+  if (!window || m_sdrAsHdr10 || target != static_cast<GLint>(KODI::RENDERING::OutputFramebuffer()))
   {
     m_lut3d.SetSignal(!m_fullRange, false);
     return;
@@ -2701,6 +2764,15 @@ void CLinuxRendererGLES::RenderUpdateVideo(bool clear, unsigned int flags, unsig
 
   ManageRenderArea();
 
+#ifdef HAVE_DVBRIDGE
+  // Hades: an SDR picture that goes out in HDR10: into a framebuffer of its own, converted into this one as the pass
+  // ends. Where it cannot be, nothing of it is drawn: SDR taken for PQ would be far too bright. It goes out in SDR
+  // from its next picture (SdrAsHdr10Failed())
+  const CSdrAsHdr10Target sdrTarget(m_sdrAsHdr10);
+  if (m_sdrAsHdr10 && !sdrTarget.Bound())
+    return;
+#endif
+
   if (clear)
   {
     if (alpha == 255)
@@ -3314,6 +3386,7 @@ void CLinuxRendererGLES::UnInit()
   if (m_bConfigured)
   {
     m_hdrFboActive = false;
+    m_sdrAsHdr10 = false;
     m_sdrWide = false; // (Hades: its composite ends with the line below)
     CServiceBroker::GetWinSystem()->SetGuiCompositing(false);
     CServiceBroker::GetWinSystem()->SetHDR(nullptr);
@@ -5209,7 +5282,9 @@ void CLinuxRendererGLES::TellStereoVideo(const VideoPicture& picture, int transf
 // these shaders drew it whole (Render()), not rotated
 bool CLinuxRendererGLES::CanCaptureVideoOwnSize() const
 {
-  if (m_ownDrawn < 0 || m_ownDrawn != m_iYUVRenderBuffer || m_renderOrientation != 0)
+  // (Hades: nor an SDR picture that goes out in HDR10: a capture is tagged as the output is, PQ, and what this
+  // renderer draws again is the SDR picture before it is converted; it is read where it is shown)
+  if (m_ownDrawn < 0 || m_ownDrawn != m_iYUVRenderBuffer || m_renderOrientation != 0 || m_sdrAsHdr10)
     return false;
   return m_ownDrawnMultiPass ? m_fbo.fbo.IsValid() && m_fbo.width >= 1.0f && m_fbo.height >= 1.0f
                              : m_pYUVProgShader != nullptr;

@@ -38,6 +38,7 @@ if(TARGET ${APP_NAME_LC}::OpenGLES)
                       LinkBpc.h
                       AviUnderscan.h
                       Hdr10Menus.h
+                      SdrAsHdr10.h
                       EdidReturn.h
                       HdrMoreBits.h
                       DVEngineSettings.h

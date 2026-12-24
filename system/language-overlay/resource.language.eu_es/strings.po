@@ -3706,3 +3706,23 @@ msgstr "Txartel grafikoa iristen ez bada, Hadesek modu errazagoan marrazten du p
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Dagoeneko iritsi den bideoa: konexioa orain geldituko balitz ikusten jarraituko litzatekeena."
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "SDR bideoak HDR10ean (ez da fidelena)"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "Adituentzat, eta gustu kontua: SDRko film bat SDRn ikusteko egin zen, beraz hau ez da fidelena. HDR10 duen eta Dolby Vision ez duen telebista baterako: SDR bideoa HDR10ean bidaltzen da, eta telebista bere HDR irudi modura aldatzen da. Masterizatu bezala: irudi bera. Beste biekin, haren tonu distiratsuenak zure telebistaren gailurrerantz igotzen dira (1000 cd/m², bat ere adierazten ez badu). Argiak: tonu distiratsuenak bakarrik. Argiak eta tarteko tonuak: 10 cd/m²-tik aurrerako tonu guztiak, bideo osoa distiratsuago bihurtzen duena. Menuak, erreproduzitzailearen kontrolak eta bideoaren gainean marraztutako azpitituluak ez dira igotzen. Lehenespenez desaktibatuta. Hurrengo bideotik aurrera du eragina."
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "Masterizatu bezala"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ), SDRtik"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10, distiratsuagoa"

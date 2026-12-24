@@ -1346,3 +1346,23 @@ msgstr "Si la tarjeta gráfica no da abasto, Hades dibuja más sencillo un rato 
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Video que ya llegó: lo que se seguiría viendo si la conexión se parase ahora."
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "Videos SDR en HDR10 (no es lo más fiel)"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "Para expertos, y es cuestión de gusto: una película en SDR se hizo para verse en SDR, así que esto no es lo más fiel. Para una tele con HDR10 y sin Dolby Vision: un video SDR se envía en HDR10, y la tele cambia a su modo de imagen HDR. Como se masterizó: la misma imagen. Con las otras dos, sus tonos más brillantes suben hacia el pico de tu tele (1000 cd/m2 si no declara ninguno). Altas luces: solo los tonos más brillantes. Altas luces y tonos medios: todos los tonos desde 10 cd/m2, lo que hace más brillante todo el video. Los menús, los controles del reproductor y los subtítulos que se dibujan sobre el video no se suben. Viene desactivado. Se aplica a partir del siguiente video."
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "Como se masterizó"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ), desde SDR"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10, más brillante"

@@ -1350,3 +1350,23 @@ msgstr "Ef skjákortið hefur ekki undan teiknar Hades einfaldar um stund til a�
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Myndefni sem er þegar komið: það sem myndi enn spilast ef tengingin stöðvaðist núna."
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "SDR myndskeið í HDR10 (ekki það trúasta)"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "Fyrir sérfræðinga, og smekksatriði: mynd í SDR var gerð til að vera séð í SDR, svo þetta er ekki það trúasta. Fyrir sjónvarp með HDR10 og án Dolby Vision: SDR myndskeið er sent í HDR10 og sjónvarpið skiptir yfir í HDR myndstillingu sína. Eins og mótað: sama mynd. Með hinum tveimur er bjartari tónum þess lyft í átt að hámarksbirtu sjónvarpsins (1000 cd/m2 ef það gefur hana ekki upp). Hápunktar: aðeins björtustu tónarnir. Hápunktar og miðtónar: allir tónar frá 10 cd/m2, sem gerir allt myndskeiðið bjartara. Valmyndirnar, stjórntæki spilarans og skjátextarnir sem eru teiknaðir yfir myndskeiðið eru ekki lyft. Slökkt sjálfgefið. Tekur gildi frá næsta myndskeiði."
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "Eins og mótað"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ), úr SDR"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10, bjartara"

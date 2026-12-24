@@ -2062,3 +2062,23 @@ msgstr "إذا لم تواكب بطاقة الرسوم، يرسم Hades بشكل
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "فيديو وصل بالفعل: ما سيستمر تشغيله لو توقف الاتصال الآن."
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "فيديوهات SDR بصيغة HDR10 (ليس الأكثر أمانة)"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "للخبراء، وهي مسألة ذوق: الفيلم المُعدّ بصيغة SDR صُنع ليُشاهَد بصيغة SDR، لذا فهذا ليس الأكثر أمانة. لتلفاز يدعم HDR10 ولا يدعم Dolby Vision: يُرسل فيديو SDR بصيغة HDR10، وينتقل التلفاز إلى وضع صورة HDR الخاص به. كما صُنع: الصورة نفسها. مع الخيارين الآخرين، تُرفع درجاته الأسطع نحو ذروة تلفازك (1000 cd/m2 إن لم يعلن عن ذروة). الإضاءات العالية: أسطع الدرجات فقط. الإضاءات العالية والدرجات المتوسطة: كل درجة من 10 cd/m2، فيصبح الفيديو كله أسطع. لا تُرفع القوائم وعناصر تحكم المشغل والترجمات المرسومة فوق الفيديو. متوقف افتراضيًا. يسري من الفيديو التالي."
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "كما صُنع"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ)، من SDR"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10، أسطع"

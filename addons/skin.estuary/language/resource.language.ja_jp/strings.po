@@ -3952,8 +3952,8 @@ msgstr "マスタリングより明るく: 開始位置"
 #: system/settings/settings.xml
 #. Hades (2.0): Setting help of #63960 (core #63961)
 msgctxt "#57881"
-msgid "For experts. For the three settings that take a scene up towards your TV's peak: 'Brighter than mastered', 'Brighter than mastered, standard Dolby Vision' and 'SDR videos expanded to HDR'. A scene whose brightest part is at or below this level is left as it was mastered; brighter scenes are taken up more and more, and fully from four times this level. 100 cd/m2, the default and the lowest, is the curve as it has always been: from 100 to 400 cd/m2. Raise it to leave more scenes as they were mastered and to take the others up less; it never takes anything higher than the default does. Shown only while one of the three is on. Takes effect from the next video."
-msgstr "上級者向け。シーンをテレビのピークまで引き上げる3つの設定、「マスタリングより明るく」、「マスタリングより明るく、標準Dolby Vision」、「SDR映像をHDRに拡張」に適用されます。最も明るい部分がこのレベル以下のシーンは、マスタリングされたままになります。それより明るいシーンは次第に大きく引き上げられ、このレベルの4倍からは全面的に引き上げられます。初期値で最小の100 cd/m2は、従来どおりのカーブで、100から400 cd/m2までです。上げると、マスタリングされたままのシーンが増え、その他のシーンの引き上げが小さくなります。初期値より高くなることはありません。3つのうちいずれかがオンの間だけ表示されます。次の映像から有効になります。"
+msgid "For experts. For the three settings that take a scene up towards your TV's peak: 'Brighter than mastered', 'Brighter than mastered, standard Dolby Vision' and 'SDR videos expanded to HDR'. A scene whose brightest part is at or below this level is left as it was mastered; brighter scenes are taken up more and more, and fully from four times this level. 100 cd/m2, the default and the lowest, is the curve as it has always been: from 100 to 400 cd/m2. Raise it to leave more scenes as they were mastered and to take the others up less; it never takes anything higher than the default does. Shown only while one of the three is on. Also for 'SDR videos in HDR10', and shown while it is on. Takes effect from the next video."
+msgstr "上級者向け。シーンをテレビのピークまで引き上げる3つの設定、「マスタリングより明るく」、「マスタリングより明るく、標準Dolby Vision」、「SDR映像をHDRに拡張」に適用されます。最も明るい部分がこのレベル以下のシーンは、マスタリングされたままになります。それより明るいシーンは次第に大きく引き上げられ、このレベルの4倍からは全面的に引き上げられます。初期値で最小の100 cd/m2は、従来どおりのカーブで、100から400 cd/m2までです。上げると、マスタリングされたままのシーンが増え、その他のシーンの引き上げが小さくなります。初期値より高くなることはありません。3つのうちいずれかがオンの間だけ表示されます。「HDR10で送るSDR映像」にも適用され、それがオンの間も表示されます。次の映像から有効になります。"
 
 #: system/settings/settings.xml
 #. Hades (2.0): Setting label (core #63962)
@@ -3964,8 +3964,8 @@ msgstr "マスタリングより明るく: 上げる量"
 #: system/settings/settings.xml
 #. Hades (2.0): Setting help of #63962 (core #63963)
 msgctxt "#57883"
-msgid "For experts. For the same three settings: how much of the rise towards your TV's peak a scene is given. 100 %, the default and the most, is the rise as it has always been; at 50 % every scene goes up half as far; at 0 % nothing is taken up. Black, the darkest tones and scenes brighter than your TV stay as they are, and nothing ever goes higher than at the default. Shown only while one of the three is on. Takes effect from the next video."
-msgstr "上級者向け。同じ3つの設定で、シーンにテレビのピークへ向けて与える引き上げの量です。初期値で最大の100 %は、従来どおりの引き上げで、50 %ではすべてのシーンが半分だけ上がり、0 %では何も引き上げられません。黒、最も暗いトーン、テレビより明るいシーンはそのままで、初期値より高くなることはありません。3つのうちいずれかがオンの間だけ表示されます。次の映像から有効になります。"
+msgid "For experts. For the same three settings: how much of the rise towards your TV's peak a scene is given. 100 %, the default and the most, is the rise as it has always been; at 50 % every scene goes up half as far; at 0 % nothing is taken up. Black, the darkest tones and scenes brighter than your TV stay as they are, and nothing ever goes higher than at the default. Shown only while one of the three is on. Also for 'SDR videos in HDR10', and shown while it is on. Takes effect from the next video."
+msgstr "上級者向け。同じ3つの設定で、シーンにテレビのピークへ向けて与える引き上げの量です。初期値で最大の100 %は、従来どおりの引き上げで、50 %ではすべてのシーンが半分だけ上がり、0 %では何も引き上げられません。黒、最も暗いトーン、テレビより明るいシーンはそのままで、初期値より高くなることはありません。3つのうちいずれかがオンの間だけ表示されます。「HDR10で送るSDR映像」にも適用され、それがオンの間も表示されます。次の映像から有効になります。"
 
 #: system/settings/settings.xml
 #. Hades (2.0): value of the upscaler setting for animation: ACNet f8b8 (core #63964)

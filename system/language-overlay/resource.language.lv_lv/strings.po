@@ -4966,3 +4966,23 @@ msgstr "Ja videokarte netiek līdzi, Hades kādu brīdi zīmē vienkāršāk, la
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Jau saņemts video: kas vēl tiktu rādīts, ja savienojums tagad apstātos."
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "SDR video HDR10 formātā (ne visprecīzākais)"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "Ekspertiem, un tā ir gaumes lieta: SDR filma ir veidota skatīšanai SDR, tāpēc tas nav visprecīzākais. Televizoram ar HDR10 un bez Dolby Vision: SDR video tiek sūtīts HDR10 formātā, un televizors pārslēdzas savā HDR attēla režīmā. Kā meistarots: tas pats attēls. Ar pārējiem diviem tā gaišākie toņi tiek pacelti televizora maksimālā spilgtuma virzienā (1000 cd/m2, ja tas to nenorāda). Gaišie laukumi: tikai gaišākie toņi. Gaišie laukumi un vidustoņi: katrs tonis no 10 cd/m2, kas padara spilgtāku visu video. Izvēlnes, atskaņotāja vadīklas un virs video zīmētie subtitri netiek pacelti. Pēc noklusējuma izslēgts. Stājas spēkā no nākamā video."
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "Kā meistarots"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ), no SDR"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10, spilgtāk"

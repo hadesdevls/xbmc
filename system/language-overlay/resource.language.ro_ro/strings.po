@@ -1674,3 +1674,23 @@ msgstr "Dacă placa grafică nu ține pasul, Hades desenează mai simplu un timp
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Video deja sosit: ce s-ar mai reda dacă conexiunea s-ar opri acum."
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "Videoclipuri SDR în HDR10 (nu cele mai fidele)"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "Pentru experți, și o chestiune de gust: un film în SDR a fost făcut pentru a fi văzut în SDR, deci aceasta nu este varianta cea mai fidelă. Pentru un televizor cu HDR10 și fără Dolby Vision: un videoclip SDR este trimis în HDR10, iar televizorul trece la modul său de imagine HDR. Cum a fost masterizat: aceeași imagine. Cu celelalte două, tonurile sale mai luminoase sunt ridicate spre vârful televizorului (1000 cd/m2 dacă nu declară niciunul). Luminile puternice: doar cele mai luminoase tonuri. Luminile puternice și tonurile medii: fiecare ton de la 10 cd/m2, ceea ce face tot videoclipul mai luminos. Meniurile, comenzile playerului și subtitrările desenate peste videoclip nu sunt ridicate. Dezactivat implicit. Se aplică de la următorul videoclip."
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "Cum a fost masterizat"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ), din SDR"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10, mai luminos"

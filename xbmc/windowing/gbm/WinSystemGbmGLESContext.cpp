@@ -3435,6 +3435,9 @@ bool CWinSystemGbmGLESContext::BeginGuiComposite(bool guiWillRender)
   DVMenusUpdate();
   // Hades: ... and then the menus in HDR10, which give way to them (CHdr10Menus)
   Hdr10MenusUpdate();
+  // Hades: ... and an SDR video sent in HDR10 (CSdrAsHdr10)
+  if (m_sdrAsHdr10)
+    SdrAsHdr10Update();
 #endif
   m_guiBackDrawn = false; // (Hades: EndGuiComposite())
   m_guiFboDrawing = false; // (Hades: CaptureStateBlock())
@@ -7538,8 +7541,13 @@ int CWinSystemGbmGLESContext::RenderUpscaled(const CDVBridgeGLES::Layer& layer,
   GLint target = 0;
   glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &target);
   // (the window: OutputFramebuffer(), as RenderDVConversion())
-  if (target != static_cast<GLint>(KODI::RENDERING::OutputFramebuffer()))
+  // (Hades: or, for an SDR video that goes out in HDR10, the framebuffer that is converted into it: in full range at
+  // 10 bits, and with no 3D LUT, which is of the SDR of the display)
+  const bool sdrAsHdr10 = m_sdrAsHdr10 && m_dvMenusSdrBound;
+  if (target != static_cast<GLint>(KODI::RENDERING::OutputFramebuffer()) && !sdrAsHdr10)
     return DVBRIDGE::CONVERSION_NOT_ASKED;
+  const auto into = static_cast<GLuint>(target);
+  const bool limited = !sdrAsHdr10 && UseLimitedColor();
   // Hades: the planes of this picture (upscaled), measured by the video analyser while it is
   // open (its input: HadesScopesInput.h), before its passes are timed; nothing of them changes
   if (HADES_SCOPES::IsActive() && layer.stereo == 0 &&
@@ -7548,8 +7556,7 @@ int CWinSystemGbmGLESContext::RenderUpscaled(const CDVBridgeGLES::Layer& layer,
   if (!ConversionBridge(false))
     return -1;
   m_dvConvertBridge->SetConversionMapping(dvbridge_hdr10_mapping{});
-  m_dvConvertBridge->SetConversionTarget(KODI::RENDERING::OutputFramebuffer(), UseLimitedColor(),
-                                         GetOutputCodeBits());
+  m_dvConvertBridge->SetConversionTarget(into, limited, sdrAsHdr10 ? 10 : GetOutputCodeBits());
   if (!BridgeUpscaler())
     return -1;
   Hdr10AdaptTimerCollect();
@@ -7558,19 +7565,19 @@ int CWinSystemGbmGLESContext::RenderUpscaled(const CDVBridgeGLES::Layer& layer,
   // container it goes out in (BT.709, or BT.2020: dvbridge_plain::sdr_container); an HDR one goes out for the display
   // to map, and takes none
   m_dvConvertBridge->SetLut(
-      LutFor(plain.sdr != DVBRIDGE_PLAIN_HDR ? DISPLAY_LUT::Output::SDR_AS_IS
-                                             : DISPLAY_LUT::Output::HDR_DISPLAY_MAPS,
-             plain.sdr_container == DVBRIDGE_PLAIN_PRIM_BT2020 ? DISPLAY_LUT::GAMUT_BT2020
-                                                               : DISPLAY_LUT::GAMUT_BT709));
+      sdrAsHdr10
+          ? nullptr
+          : LutFor(plain.sdr != DVBRIDGE_PLAIN_HDR ? DISPLAY_LUT::Output::SDR_AS_IS
+                                                   : DISPLAY_LUT::Output::HDR_DISPLAY_MAPS,
+                   plain.sdr_container == DVBRIDGE_PLAIN_PRIM_BT2020 ? DISPLAY_LUT::GAMUT_BT2020
+                                                                     : DISPLAY_LUT::GAMUT_BT709));
   const bool drawn =
       m_dvConvertBridge->PreparePlain(layer, plain, view, m_nWidth, m_nHeight, serial);
   LutDrawn(drawn, m_dvConvertBridge->LutApplied(), m_dvConvertBridge->LutFailed());
   // ... or the picture before it, drawn whole, where this one could not be (none: Kodi draws it)
   const dvbridge_gl_rect area{place.dstX + shiftX, place.dstY + shiftY, place.dstWidth,
                               place.dstHeight};
-  const bool copied =
-      m_dvConvertBridge->CopyConversion(KODI::RENDERING::OutputFramebuffer(), m_nWidth,
-                                        m_nHeight, UseLimitedColor(), &area, shiftX, shiftY);
+  const bool copied = m_dvConvertBridge->CopyConversion(into, m_nWidth, m_nHeight, limited, &area, shiftX, shiftY);
   Hdr10AdaptTimerMark(false);
   ++(!copied ? m_upscaleStats.notMapped : drawn ? m_upscaleStats.mapped : m_upscaleStats.kept);
   // its shaders failed on this GPU: the bridge drew the picture without them; the renderer goes on in
@@ -9677,6 +9684,9 @@ bool CWinSystemGbmGLESContext::SetVideoOutput(const VideoPicture* picture)
   // other one ends them before its output is set up
   if (picture)
     Hdr10MenusVideoStarts(*picture);
+  // Hades: ... and an SDR video that went out in HDR10 (CSdrAsHdr10): its renderer ends, or sets up another output
+  m_sdrAsHdr10 = false;
+  m_sdrAsHdr10Shown = "";
   // Hades: whether the output of a video is set up (CDVStartSignal)
   m_videoOutputUp = picture != nullptr;
   // Hades: ... and that one is (its first seconds are no steady playback: CLostFrames)
@@ -11658,7 +11668,7 @@ void CWinSystemGbmGLESContext::DVMenusUpdate()
   // Hades: a pass of the GUI (the framebuffer of an SDR video that goes out with them is cleared once in each),
   // and that framebuffer given back once none goes out with them
   ++m_dvMenusSdrPass;
-  if (!m_dvMenusSdr && m_dvMenusSdrFbo.IsValid())
+  if (!m_dvMenusSdr && !m_sdrAsHdr10 && m_dvMenusSdrFbo.IsValid())
     DVMenusReleaseSdrFbo();
   DVMenusKeepStep();
   if (m_dvMenus)
@@ -13274,6 +13284,206 @@ void CWinSystemGbmGLESContext::SetColorimetry(const VideoPicture* videoPicture)
   else
     Hdr10MenusVideoStarts(*videoPicture);
   CWinSystemGbm::SetColorimetry(videoPicture);
+}
+
+// Hades: an SDR video sent in HDR10 (videoscreen.hadessdrashdr10; CSdrAsHdr10): its renderer draws it as it draws any
+// SDR picture, into a framebuffer of 10 bits (BindSdrVideoFbo()), and the composite shader makes it PQ in BT.2020, as
+// it makes the GUI over it, exactly or taken up on the curve of brighter than mastered; the output is that of an HDR10
+// video, with the static metadata of that picture
+CWinSystemGbmGLESContext::SdrAsHdr10Choice CWinSystemGbmGLESContext::SdrAsHdr10Now(unsigned int video)
+{
+  {
+    std::unique_lock lock(m_sdrAsHdr10Lock);
+    if (m_sdrAsHdr10Choice.made && m_sdrAsHdr10Choice.video == video)
+      return m_sdrAsHdr10Choice;
+  }
+  // (decided with nothing held, and published where no other thread did meanwhile)
+  SdrAsHdr10Choice now;
+  now.made = true;
+  now.video = video;
+  const auto settings = SettingsNow();
+  now.mode = CSdrAsHdr10::ModeOf(settings && settings->GetSetting(CSdrAsHdr10::SETTING)
+                                     ? settings->GetInt(CSdrAsHdr10::SETTING)
+                                     : 0);
+  if (now.mode != CSdrAsHdr10::OFF)
+  {
+    CSdrAsHdr10::State s;
+    s.mode = now.mode;
+    s.hdrOn = IsHDRDisplaySettingEnabled();
+    s.asSdr = Hdr10MenusAsSdrSetting();
+    s.stereo = GetGfxContext().GetStereoMode() != RenderStereoMode::OFF;
+    s.display = Hdr10MenusDisplay();
+    s.gles3 = m_renderableType == EGL_OPENGL_ES3_BIT;
+    now.why = CSdrAsHdr10::Check(s);
+    DVBrighterShape(settings, video, now.start, now.held);
+    // (the peak set for the mapping to the display where that is on, else the EDID's: Hdr10AdaptDecide())
+    const bool byHand = settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) &&
+                        settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10MAP) != 0 &&
+                        settings->GetSetting(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10PEAK);
+    const double declared = DisplayHdrPeak();
+    now.peak = CSdrAsHdr10::PeakOf(
+        byHand ? settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESDVHDR10PEAK) : 0.0, declared);
+    now.peakKnown = byHand || declared > 0.0;
+  }
+  std::unique_lock lock(m_sdrAsHdr10Lock);
+  if (!m_sdrAsHdr10Choice.made || m_sdrAsHdr10Choice.video != video)
+  {
+    m_sdrAsHdr10Choice = now;
+    if (now.mode != CSdrAsHdr10::OFF && now.why != CSdrAsHdr10::Why::NONE)
+      CLog::Log(LOGINFO, "HDR output: this SDR video goes out in SDR, not in HDR10 (videoscreen.hadessdrashdr10): {}",
+                CSdrAsHdr10::Text(now.why));
+  }
+  return m_sdrAsHdr10Choice;
+}
+
+bool CWinSystemGbmGLESContext::SdrAsHdr10Wanted(const VideoPicture& picture, float fps)
+{
+  if (!DVMenusSdrPicture(picture))
+    return false;
+  const SdrAsHdr10Choice choice = SdrAsHdr10Now(ProfileVideoOf(picture));
+  if (choice.mode == CSdrAsHdr10::OFF || choice.why != CSdrAsHdr10::Why::NONE || choice.failed)
+    return false;
+  // (not at a rate whose mode the link carried with 8 bits undithered: SdrAsHdr10Update())
+  std::unique_lock lock(m_sdrAsHdr10Lock);
+  return m_sdrAsHdr10Link8Hotplugs != DVMenusHotplugs() ||
+         std::find(m_sdrAsHdr10Link8.begin(), m_sdrAsHdr10Link8.end(),
+                   static_cast<int>(std::lround(fps * 1000.0f))) == m_sdrAsHdr10Link8.end();
+}
+
+bool CWinSystemGbmGLESContext::SdrAsHdr10Range(const SdrAsHdr10Choice& choice,
+                                               int white,
+                                               dvbridge_graphics_range& range,
+                                               const char** why)
+{
+  const int expansion = CSdrAsHdr10::ExpansionOf(choice.mode);
+  if (expansion == 0)
+    return dvbridge_graphics_range_of(2.03 * white, &range);
+  return dvbridge_graphics_range_expanded_shaped(2.03 * white, expansion == DVBRIDGE_BRIGHTER_MIDTONES, choice.start,
+                                                 choice.held, dvbridge_graphics_pq_code(choice.peak), &range, why);
+}
+
+void CWinSystemGbmGLESContext::SdrAsHdr10Picture(const VideoPicture& picture, VideoPicture& output)
+{
+  const int white = GuiWhiteForOutput();
+  dvbridge_graphics_range range{};
+  const bool made = SdrAsHdr10Range(SdrAsHdr10Now(ProfileVideoOf(picture)), white, range, nullptr);
+  output.SetParams(picture);
+  output.hdr10PlusVsif.reset();
+  output.color_range = 0;
+  Hdr10PictureOf(output,
+                 CSdrAsHdr10::MetadataOf(white, made && range.top ? UTILS::PqLevelToNits(range.top) : 0.0),
+                 picture.iWidth, picture.iHeight);
+}
+
+bool CWinSystemGbmGLESContext::SdrAsHdr10Begin(const VideoPicture& picture, float fps)
+{
+  if (!m_guiCompositing || !m_compositeShader || !m_compositeShader->IsPQ() || !m_compositeShader->CanExpand())
+    return false;
+  m_dvMenusSdrFboFailed = false;
+  m_sdrAsHdr10Taken = SdrAsHdr10Now(ProfileVideoOf(picture));
+  m_sdrAsHdr10Source = std::make_unique<VideoPicture>();
+  m_sdrAsHdr10Source->SetParams(picture);
+  m_sdrAsHdr10Fps = fps;
+  m_sdrAsHdr10White = GuiWhiteForOutput();
+  m_sdrAsHdr10FailedTold = false;
+  m_sdrAsHdr10 = true;
+  dvbridge_graphics_range range{};
+  const char* why = nullptr;
+  const bool made = SdrAsHdr10Range(m_sdrAsHdr10Taken, m_sdrAsHdr10White, range, &why);
+  const double top = made && range.top ? UTILS::PqLevelToNits(range.top) : 0.0;
+  const CHdr10Menus::Metadata m = CSdrAsHdr10::MetadataOf(m_sdrAsHdr10White, top);
+  const SdrAsHdr10Choice& c = m_sdrAsHdr10Taken;
+  std::string how = "as it was mastered";
+  if (top > 0.0)
+    how = StringUtils::Format(
+        "taken up on the curve of brighter than mastered ({}{}): its white goes to {:.1f} cd/m2 and its luma above "
+        "{:.1f} cd/m2 goes up, towards {} cd/m2 ({}); the GUI and the subtitles over it do not",
+        c.mode == CSdrAsHdr10::MIDTONES ? "highlights and mid-tones" : "highlights",
+        DVBrighterShapeText(c.start, c.held), top, UTILS::PqLevelToNits(range.knee), std::lround(c.peak),
+        c.peakKnown ? "the display's peak" : "the display declares no peak: that of most HDR10");
+  else if (c.mode != CSdrAsHdr10::EXACT)
+    how = StringUtils::Format("as it was mastered, not taken up: {}", why ? why : "its curve could not be made");
+  CLog::Log(LOGINFO,
+            "HDR output: this SDR video ({}x{}) goes out in HDR10 (videoscreen.hadessdrashdr10, a matter of taste: SDR "
+            "is what it was made for): drawn at 10 bits a component and made PQ in BT.2020 as the GUI is, its white "
+            "at the GUI's ({:.1f} cd/m2, tone curve {}), {}. The display is told a mastering display of BT.709 "
+            "primaries, {} cd/m2 at most, MaxCLL {} and MaxFALL {} cd/m2. The 3D LUT of the display for SDR is not "
+            "used for it",
+            picture.iWidth, picture.iHeight, 2.03 * m_sdrAsHdr10White,
+            CGuiCompositeShaderGLES::CurveName(m_compositeShader->GetGamma()), how, m.maxLuminance, m.maxCll,
+            m.maxFall);
+  return true;
+}
+
+void CWinSystemGbmGLESContext::SdrAsHdr10Failed(const char* why)
+{
+  if (std::exchange(m_sdrAsHdr10FailedTold, true) && m_sdrAsHdr10)
+    return;
+  CLog::Log(LOGWARNING, "HDR output: this SDR video goes out in SDR, not in HDR10 (videoscreen.hadessdrashdr10): {}", why);
+  // (its renderer is configured again with its next picture: SdrAsHdr10Wanted())
+  std::unique_lock lock(m_sdrAsHdr10Lock);
+  m_sdrAsHdr10Choice.failed = true;
+}
+
+void CWinSystemGbmGLESContext::SdrAsHdr10Update()
+{
+  // An Intel link that carries HDR at 8 bits drops the 2 lower ones of what is drawn here (LinkDither.h: Kodi's
+  // dither for it is of the shaders of HDR video, not of this conversion): bands that SDR at 8 bits does not have.
+  // Remembered with the rate of the video, whose mode has that link, until the display changes.
+  if (m_linkDither)
+  {
+    if (!m_sdrAsHdr10FailedTold)
+    {
+      std::unique_lock lock(m_sdrAsHdr10Lock);
+      if (const unsigned int hotplugs = DVMenusHotplugs(); m_sdrAsHdr10Link8Hotplugs != hotplugs)
+      {
+        m_sdrAsHdr10Link8.clear();
+        m_sdrAsHdr10Link8Hotplugs = hotplugs;
+      }
+      m_sdrAsHdr10Link8.push_back(static_cast<int>(std::lround(m_sdrAsHdr10Fps * 1000.0f)));
+    }
+    SdrAsHdr10Failed("in this mode the link carries HDR at 8 bits, where its gradients would show bands that they do "
+                     "not have in SDR");
+    return;
+  }
+  // the white of the GUI changed ("GUI and subtitle brightness in HDR"): the metadata follow it, as the tables of the
+  // composite and the curve do
+  const int white = GuiWhiteForOutput();
+  if (white == m_sdrAsHdr10White)
+    return;
+  m_sdrAsHdr10White = white;
+  VideoPicture output;
+  SdrAsHdr10Picture(*m_sdrAsHdr10Source, output);
+  const bool sent = CWinSystemGbm::SetHDR(&output);
+  NoteSourceColour(m_sdrAsHdr10Source.get());
+  if (!sent)
+    SdrAsHdr10Failed("the display could not be told the HDR10 metadata of the new white of the GUI");
+}
+
+bool CWinSystemGbmGLESContext::BeginSdrAsHdr10Video()
+{
+  if (!m_sdrAsHdr10)
+    return false;
+  if (m_compositeShader && BindSdrVideoFbo("that goes out in HDR10"))
+    return true;
+  SdrAsHdr10Failed("it could not be converted (no framebuffer of 10 bits, or no composite of the GUI)");
+  return false;
+}
+
+void CWinSystemGbmGLESContext::EndSdrAsHdr10Video()
+{
+  if (!std::exchange(m_dvMenusSdrBound, false))
+    return;
+  const auto target = static_cast<GLuint>(m_dvMenusSdrPrevious);
+  glBindFramebuffer(GL_FRAMEBUFFER, target);
+  dvbridge_graphics_range range{};
+  const bool up = m_compositeShader &&
+                  SdrAsHdr10Range(m_sdrAsHdr10Taken, m_compositeShader->GetReferenceWhite(), range, nullptr) &&
+                  range.top != 0;
+  DrawSdrVideoInto(target, m_nWidth, m_nHeight, false, up ? &range : nullptr);
+  m_sdrAsHdr10Shown = !up                                                ? "exact"
+                      : m_sdrAsHdr10Taken.mode == CSdrAsHdr10::MIDTONES ? "midtones"
+                                                                        : "highlights";
 }
 
 // Hades: turning "HDR10 for the menus" on is kept only if the user says so (CDVMenusKeep, with one signal), as
@@ -17315,6 +17525,9 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
       {"hades.out.stereo3dby", ""},
       {"hades.out.modeplain", ""},
       {"hades.out.signal", ""},
+      // Hades: an SDR video that goes out in HDR10 (CSdrAsHdr10): as it was mastered (exact), or its highlights
+      // (highlights), and its mid-tones too (midtones), taken up; empty for any other
+      {"hades.out.sdrashdr10", m_sdrAsHdr10Shown.load()},
       {"hades.out.colorspace", ""},
       {"hades.out.content", ""},
       {"hades.out.depthkind", ""},

@@ -13982,3 +13982,23 @@ msgstr "ဂရပ်ဖစ်ကတ် မမီလျှင် ပုံမျ�
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "ရောက်ပြီးသား ဗီဒီယို: ချိတ်ဆက်မှု ယခုရပ်လျှင်ပင် ဆက်ဖွင့်နိုင်မည့်အပိုင်း။"
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "HDR10 ဖြင့် SDR ဗီဒီယိုများ (အမှန်ကန်ဆုံး မဟုတ်)"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "ကျွမ်းကျင်သူများအတွက်ဖြစ်ပြီး အကြိုက်ကိစ္စဖြစ်သည်: SDR ရုပ်ရှင်ကို SDR ဖြင့်ကြည့်ရန် ပြုလုပ်ထားသောကြောင့် ဤအရာသည် အမှန်ကန်ဆုံး မဟုတ်ပါ။ HDR10 ရှိပြီး Dolby Vision မရှိသော TV အတွက်: SDR ဗီဒီယိုကို HDR10 ဖြင့်ပို့ပြီး TV သည် ၎င်း၏ HDR ရုပ်ပုံမုဒ်သို့ ပြောင်းသည်။ မာစတာ လုပ်ထားသည့်အတိုင်း: တူညီသောရုပ်ပုံ။ အခြားနှစ်ခုဖြင့် ၎င်း၏ ပိုလင်းသောအရောင်များကို သင့် TV ၏ အမြင့်ဆုံးအလင်းဆီသို့ မြှင့်သည် (TV က မဖော်ပြပါက 1000 cd/m2)။ အလင်းဆုံးအပိုင်းများ: အလင်းဆုံးအရောင်များသာ။ အလင်းဆုံးနှင့် အလယ်အလတ်အလင်း: 10 cd/m2 မှစ၍ အရောင်တိုင်း၊ ဗီဒီယိုတစ်ခုလုံး ပိုလင်းစေသည်။ ဗီဒီယိုပေါ်တွင်ဆွဲသော မီနူးများ၊ ဖွင့်စက်၏ထိန်းချုပ်မှုများနှင့် စာတန်းထိုးများကို မမြှင့်ပါ။ မူလအနေဖြင့် ပိတ်ထားသည်။ နောက်ဗီဒီယိုမှ စတင်အကျိုးသက်ရောက်သည်။"
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "မာစတာ လုပ်ထားသည့်အတိုင်း"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ), SDR မှ"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10, ပိုလင်း"

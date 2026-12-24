@@ -10354,3 +10354,23 @@ msgstr "Ki te kore te kāri whakairoiro e tere, ka māmā ake te tuhi a Hades m�
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Ataata kua tae kē mai: te mea ka purei tonu mēnā ka mutu te hononga ināianei."
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "Ngā ataata SDR i te HDR10 (ehara i te mea pono rawa)"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "Mō ngā tohunga, ā, he take reka ki te kanohi: i hangaia te kiriata SDR kia mātakihia i te SDR, nō reira ehara tēnei i te mea pono rawa. Mō te pouaka whakaata he HDR10 tōna engari kāore he Dolby Vision: ka tukuna te ataata SDR i te HDR10, ā, ka huri te pouaka whakaata ki tana aratau whakaahua HDR. Pērā i te matatau: he rite tonu te whakaahua. Mā ērā atu e rua, ka hāpaitia ōna tangi kanapa ake ki te tihi o tō pouaka whakaata (1000 cd/m2 mēnā kāore e whakaaturia). Ngā wāhi kanapa: ngā tangi kanapa rawa anake. Ngā wāhi kanapa me ngā tangi waenga: ia tangi mai i te 10 cd/m2, e kanapa ai te ataata katoa. Kāore ngā tahua, ngā mana a te kaipurei me ngā hauraro i tuhia i runga i te ataata e hāpaitia. Weto i te taunoa. Ka whai kaha mai i te ataata e whai ake nei."
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "Pērā i te matatau"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ), mai i te SDR"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10, kanapa ake"

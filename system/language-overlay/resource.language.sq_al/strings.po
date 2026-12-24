@@ -10902,3 +10902,23 @@ msgstr "Nëse karta grafike nuk ia del, Hades vizaton më thjesht për pak kohë
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Video që ka mbërritur tashmë: ajo që do të luhej ende nëse lidhja ndalonte tani."
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "Videot SDR në HDR10 (jo më besniku)"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "Për ekspertë, dhe çështje shijeje: një film në SDR është bërë për t'u parë në SDR, prandaj kjo nuk është mënyra më besnike. Për një TV me HDR10 dhe pa Dolby Vision: një video SDR dërgohet në HDR10, dhe TV-ja kalon në mënyrën e saj të figurës HDR. Siç u masterizua: e njëjta figurë. Me dy të tjerat, tonet e saj më të shkëlqyera ngrihen drejt kulmit të TV-së suaj (1000 cd/m2 nëse nuk deklaron asnjë). Pjesët e ndritura: vetëm tonet më të shkëlqyera. Pjesët e ndritura dhe tonet e mesme: çdo ton nga 10 cd/m2, që e bën gjithë videon më të shkëlqyer. Menutë, kontrollet e riprodhuesit dhe subtitrat e vizatuara mbi video nuk ngrihen. Çaktivizuar si parazgjedhje. Hyn në fuqi nga videoja e radhës."
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "Siç u masterizua"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ), nga SDR"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10, më e shkëlqyer"

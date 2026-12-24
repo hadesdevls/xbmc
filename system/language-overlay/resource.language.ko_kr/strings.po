@@ -1322,3 +1322,23 @@ msgstr "그래픽 카드가 따라가지 못하면 Hades는 화면을 잃지 않
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "이미 도착한 동영상: 지금 연결이 멈춰도 계속 재생될 부분."
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "HDR10으로 보내는 SDR 비디오 (가장 정밀하지는 않음)"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "전문가용이며 취향의 문제입니다. SDR 영화는 SDR로 보도록 만들어졌으므로 이 설정이 가장 정밀하지는 않습니다. HDR10은 지원하고 Dolby Vision은 지원하지 않는 TV용: SDR 비디오를 HDR10으로 보내고, TV는 HDR 화면 모드로 전환됩니다. 마스터링 그대로: 같은 화면입니다. 나머지 두 가지는 비디오의 더 밝은 톤을 TV의 최대 밝기 쪽으로 올립니다 (TV가 알려 주지 않으면 1000 cd/m2). 하이라이트: 가장 밝은 톤만 올립니다. 하이라이트와 중간 톤: 10 cd/m2부터의 모든 톤을 올려 비디오 전체가 밝아집니다. 비디오 위에 그려지는 메뉴, 플레이어 컨트롤, 자막은 올리지 않습니다. 기본값은 끔입니다. 다음 비디오부터 적용됩니다."
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "마스터링 그대로"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ), SDR에서"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10, 더 밝게"

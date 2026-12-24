@@ -502,3 +502,23 @@ msgstr "Se la scheda grafica non sta al passo, Hades disegna in modo più sempli
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Video già arrivato: ciò che si vedrebbe ancora se la connessione si fermasse ora."
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "Video SDR in HDR10 (non il più fedele)"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "Per esperti, ed è questione di gusti: un film in SDR è stato fatto per essere visto in SDR, quindi questo non è il più fedele. Per un TV con HDR10 e senza Dolby Vision: un video SDR viene inviato in HDR10, e il TV passa alla sua modalità immagine HDR. Come masterizzato: la stessa immagine. Con le altre due, i suoi toni più luminosi vengono portati su verso il picco del tuo TV (1000 cd/m2 se non ne dichiara uno). Alte luci: solo i toni più luminosi. Alte luci e mezzitoni: ogni tono da 10 cd/m2, il che rende più luminoso tutto il video. I menu, i controlli del lettore e i sottotitoli disegnati sopra il video non vengono portati su. Disattivato per impostazione predefinita. Ha effetto dal video successivo."
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "Come masterizzato"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ), da SDR"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10, più luminoso"

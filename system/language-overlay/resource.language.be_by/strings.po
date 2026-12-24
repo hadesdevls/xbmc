@@ -2258,3 +2258,23 @@ msgstr "Калі відэакарта не паспявае, Hades нейкі ч
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Ужо атрыманае відэа: што ішло б далей, калі б злучэнне зараз спынілася."
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "Відэа SDR у HDR10 (не найбольш дакладна)"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "Для спецыялістаў, і гэта справа густу: фільм у SDR зроблены для прагляду ў SDR, таму гэта не найбольш дакладна. Для тэлевізара з HDR10 і без Dolby Vision: відэа SDR адпраўляецца ў HDR10, і тэлевізар пераходзіць у свой рэжым выявы HDR. Як у майстэрынгу: тая ж выява. З двума іншымі варыянтамі яго больш яркія тоны падымаюцца да піка вашага тэлевізара (1000 cd/m2, калі ён яго не паведамляе). Светлыя ўчасткі: толькі найяркейшыя тоны. Светлыя ўчасткі і сярэднія тоны: кожны тон ад 10 cd/m2, што робіць яркейшым усё відэа. Меню, элементы кіравання прайгравальніка і субцітры, намаляваныя паверх відэа, не падымаюцца. Па змаўчанні выключана. Уступае ў сілу з наступнага відэа."
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "Як у майстэрынгу"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ), з SDR"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10, ярчэй"

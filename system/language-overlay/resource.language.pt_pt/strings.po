@@ -3490,3 +3490,23 @@ msgstr "Se a placa gráfica não acompanhar, o Hades desenha de forma mais simpl
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Vídeo que já chegou: o que ainda se veria se a ligação parasse agora."
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "Vídeos SDR em HDR10 (não o mais fiel)"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "Para especialistas, e é uma questão de gosto: um filme em SDR foi feito para ser visto em SDR, por isso isto não é o mais fiel. Para uma TV com HDR10 e sem Dolby Vision: um vídeo SDR é enviado em HDR10, e a TV muda para o seu modo de imagem HDR. Como masterizado: a mesma imagem. Com as outras duas, os seus tons mais brilhantes são elevados em direção ao pico da sua TV (1000 cd/m2 se não declarar nenhum). Altas luzes: apenas os tons mais brilhantes. Altas luzes e meios-tons: todos os tons a partir de 10 cd/m2, o que torna o vídeo todo mais brilhante. Os menus, os controlos do leitor e as legendas desenhados sobre o vídeo não são elevados. Desativado por predefinição. Aplica-se a partir do vídeo seguinte."
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "Como masterizado"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ), a partir de SDR"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10, mais brilhante"

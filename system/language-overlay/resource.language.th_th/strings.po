@@ -5634,3 +5634,23 @@ msgstr "หากการ์ดจอตามไม่ทัน Hades จะ�
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "วิดีโอที่มาถึงแล้ว: ส่วนที่ยังเล่นต่อได้หากการเชื่อมต่อหยุดตอนนี้"
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "วิดีโอ SDR ใน HDR10 (ไม่ซื่อตรงที่สุด)"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "สำหรับผู้เชี่ยวชาญ และเป็นเรื่องของรสนิยม: ภาพยนตร์ SDR ทำขึ้นเพื่อให้ดูใน SDR ดังนั้นแบบนี้จึงไม่ซื่อตรงที่สุด สำหรับทีวีที่มี HDR10 แต่ไม่มี Dolby Vision: วิดีโอ SDR จะถูกส่งเป็น HDR10 และทีวีจะสลับไปยังโหมดภาพ HDR ของมัน ตามที่มาสเตอร์: ภาพเดียวกัน อีกสองตัวเลือกจะยกโทนที่สว่างกว่าของวิดีโอขึ้นไปทางค่าสูงสุดของทีวี (1000 cd/m2 หากทีวีไม่ได้แจ้งไว้) ไฮไลต์: เฉพาะโทนที่สว่างที่สุด ไฮไลต์และโทนกลาง: ทุกโทนตั้งแต่ 10 cd/m2 ซึ่งทำให้ทั้งวิดีโอสว่างขึ้น เมนู ปุ่มควบคุมของเครื่องเล่น และคำบรรยายที่วาดทับวิดีโอจะไม่ถูกยก ปิดเป็นค่าเริ่มต้น มีผลตั้งแต่วิดีโอถัดไป"
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "ตามที่มาสเตอร์"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ), จาก SDR"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10, สว่างขึ้น"

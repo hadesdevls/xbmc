@@ -11190,3 +11190,23 @@ msgstr "የግራፊክስ ካርዱ ካልደረሰ፣ ምስሎች እንዳ�
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "አስቀድሞ የደረሰ ቪዲዮ፦ ግንኙነቱ አሁን ቢቆም እንኳ የሚጫወተው።"
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "SDR ቪዲዮዎች በHDR10 (በጣም ታማኝ አይደለም)"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "ለባለሞያዎች፣ እና የምርጫ ጉዳይ ነው፦ በSDR የተሠራ ፊልም በSDR እንዲታይ የተሠራ ስለሆነ ይህ በጣም ታማኝ አይደለም። HDR10 ላለው እና Dolby Vision ለሌለው ቴሌቪዥን፦ የSDR ቪዲዮ በHDR10 ይላካል፣ ቴሌቪዥኑም ወደ HDR የምስል ሁነታው ይቀየራል። እንደተሠራ፦ ያው ምስል። በሌሎቹ ሁለት ምርጫዎች፣ ይበልጥ ብሩህ ቃናዎቹ ወደ ቴሌቪዥንዎ ከፍተኛ ብሩህነት ይነሳሉ (ካልገለጸ 1000 cd/m2)። ድምቀቶች፦ እጅግ ብሩህ ቃናዎች ብቻ። ድምቀቶችና መካከለኛ ቃናዎች፦ ከ10 cd/m2 ጀምሮ ያለው እያንዳንዱ ቃና፣ ይህም ሙሉ ቪዲዮውን ብሩህ ያደርገዋል። በቪዲዮው ላይ የሚሳሉ ዝርዝሮች፣ የማጫወቻው መቆጣጠሪያዎችና ንዑስ አርእስቶች አይነሱም። በነባሪ ጠፍቷል። ከሚቀጥለው ቪዲዮ ጀምሮ ተፈጻሚ ይሆናል።"
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "እንደተሠራ"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ), ከSDR"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10, ይበልጥ ብሩህ"

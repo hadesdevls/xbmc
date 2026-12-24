@@ -2830,3 +2830,23 @@ msgstr "Si la targeta gràfica no dona l'abast, Hades dibuixa més senzill una e
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Vídeo que ja ha arribat: el que encara es veuria si la connexió s'aturés ara."
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "Vídeos SDR en HDR10 (no el més fidel)"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "Per a experts, i és qüestió de gust: una pel·lícula en SDR es va fer per veure's en SDR, així que això no és el més fidel. Per a un televisor amb HDR10 i sense Dolby Vision: un vídeo SDR s'envia en HDR10, i el televisor canvia al seu mode d'imatge HDR. Tal com es va masteritzar: la mateixa imatge. Amb les altres dues, els seus tons més brillants s'eleven cap al pic del vostre televisor (1000 cd/m2 si no en declara cap). Llums altes: només els tons més brillants. Llums altes i tons mitjans: tots els tons des de 10 cd/m2, cosa que fa més brillant tot el vídeo. Els menús, els controls del reproductor i els subtítols dibuixats sobre el vídeo no s'eleven. Desactivat per defecte. Té efecte a partir del vídeo següent."
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "Tal com es va masteritzar"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ), des de SDR"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10, més brillant"

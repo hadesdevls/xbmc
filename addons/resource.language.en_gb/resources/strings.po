@@ -30604,7 +30604,7 @@ msgstr ""
 #. Hades (2.0): help of setting "videoscreen.hadesdvbrighterstart"; translated in Estuary (#57881)
 #: system/settings/settings.xml
 msgctxt "#63961"
-msgid "For experts. For the three settings that take a scene up towards your TV's peak: 'Brighter than mastered', 'Brighter than mastered, standard Dolby Vision' and 'SDR videos expanded to HDR'. A scene whose brightest part is at or below this level is left as it was mastered; brighter scenes are taken up more and more, and fully from four times this level. 100 cd/m2, the default and the lowest, is the curve as it has always been: from 100 to 400 cd/m2. Raise it to leave more scenes as they were mastered and to take the others up less; it never takes anything higher than the default does. Shown only while one of the three is on. Takes effect from the next video."
+msgid "For experts. For the three settings that take a scene up towards your TV's peak: 'Brighter than mastered', 'Brighter than mastered, standard Dolby Vision' and 'SDR videos expanded to HDR'. A scene whose brightest part is at or below this level is left as it was mastered; brighter scenes are taken up more and more, and fully from four times this level. 100 cd/m2, the default and the lowest, is the curve as it has always been: from 100 to 400 cd/m2. Raise it to leave more scenes as they were mastered and to take the others up less; it never takes anything higher than the default does. Shown only while one of the three is on. Also for 'SDR videos in HDR10', and shown while it is on. Takes effect from the next video."
 msgstr ""
 
 #. Hades (2.0): label of setting "videoscreen.hadesdvbrighteramount"; translated in Estuary (#57882)
@@ -30616,7 +30616,7 @@ msgstr ""
 #. Hades (2.0): help of setting "videoscreen.hadesdvbrighteramount"; translated in Estuary (#57883)
 #: system/settings/settings.xml
 msgctxt "#63963"
-msgid "For experts. For the same three settings: how much of the rise towards your TV's peak a scene is given. 100 %, the default and the most, is the rise as it has always been; at 50 % every scene goes up half as far; at 0 % nothing is taken up. Black, the darkest tones and scenes brighter than your TV stay as they are, and nothing ever goes higher than at the default. Shown only while one of the three is on. Takes effect from the next video."
+msgid "For experts. For the same three settings: how much of the rise towards your TV's peak a scene is given. 100 %, the default and the most, is the rise as it has always been; at 50 % every scene goes up half as far; at 0 % nothing is taken up. Black, the darkest tones and scenes brighter than your TV stay as they are, and nothing ever goes higher than at the default. Shown only while one of the three is on. Also for 'SDR videos in HDR10', and shown while it is on. Takes effect from the next video."
 msgstr ""
 
 #. Hades (2.0): value of the upscaler setting for animation: ACNet f8b8; translated in Estuary (#57884)
@@ -31893,4 +31893,34 @@ msgstr ""
 #: addons/skin.estuary/xml/Variables.xml
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
+msgstr ""
+
+#. Hades: the label of videoscreen.hadessdrashdr10 (category HDR): an SDR video sent to the TV in HDR10; off by default
+#: system/settings/settings.xml
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr ""
+
+#. Hades: help of setting with label #66230. 'Highlights' and 'Highlights and mid-tones' are #64109 and #64110, 'As it was mastered' is #66232
+#: system/settings/settings.xml
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr ""
+
+#. Hades: an option of the setting with label #66230: the SDR video goes out in HDR10 with the light that SDR says, nothing taken up
+#: system/settings/settings.xml
+msgctxt "#66232"
+msgid "As mastered"
+msgstr ""
+
+#. Hades: the player information, the signal sent to the TV: an SDR video sent in HDR10, as it was mastered. Keep "HDR10 (PQ)" and "SDR"
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr ""
+
+#. Hades: the player information, the signal sent to the TV: an SDR video sent in HDR10 with its bright tones taken up. Keep "HDR10 (PQ)" and "SDR"
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
 msgstr ""

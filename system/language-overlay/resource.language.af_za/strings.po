@@ -1378,3 +1378,23 @@ msgstr "As die grafiese kaart nie kan byhou nie, teken Hades 'n ruk lank eenvoud
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Video wat reeds aangekom het: wat nog sou speel as die verbinding nou stop."
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "SDR-video's in HDR10 (nie die getrouste nie)"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "Vir kenners, en 'n kwessie van smaak: 'n film in SDR is gemaak om in SDR gesien te word, dus is dit nie die getrouste nie. Vir 'n TV met HDR10 en sonder Dolby Vision: 'n SDR-video word in HDR10 gestuur, en die TV skakel oor na sy HDR-beeldmodus. Soos gemeester: dieselfde beeld. Met die ander twee word sy helderder tone opgeneem na jou TV se piek (1000 cd/m2 as dit geen aandui nie). Hoogtepunte: net die helderste tone. Hoogtepunte en middeltone: elke toon vanaf 10 cd/m2, wat die hele video helderder maak. Die kieslyste, die speler se kontroles en die onderskrifte wat oor die video getrek word, word nie opwaarts geneem nie. By verstek af. Tree in werking vanaf die volgende video."
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "Soos gemeester"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ), vanaf SDR"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10, helderder"

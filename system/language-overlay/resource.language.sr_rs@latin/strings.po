@@ -1322,3 +1322,23 @@ msgstr "Ako grafička kartica ne stiže, Hades neko vreme crta jednostavnije da 
 msgctxt "#66169"
 msgid "Video that has already arrived: what would still play if the connection stopped now."
 msgstr "Video koji je već stigao: šta bi se još reprodukovalo da veza sada stane."
+
+msgctxt "#66230"
+msgid "SDR videos in HDR10 (not the most faithful)"
+msgstr "SDR videi u HDR10 (ne najvernije)"
+
+msgctxt "#66231"
+msgid "For experts, and a matter of taste: a film in SDR was made to be seen in SDR, so this is not the most faithful. For a TV with HDR10 and without Dolby Vision: an SDR video is sent in HDR10, and the TV switches to its HDR picture mode. As mastered: the same picture. With the other two, its brighter tones are taken up towards your TV's peak (1000 cd/m2 if it declares none). Highlights: only the brightest tones. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole video brighter. The menus, the player's controls and the subtitles drawn over the video are not taken up. Off by default. Takes effect from the next video."
+msgstr "Za stručnjake, i stvar ukusa: film u SDR-u napravljen je da se gleda u SDR-u, pa ovo nije najvernije. Za TV sa HDR10 i bez Dolby Vision-a: SDR video se šalje u HDR10, a TV prelazi u svoj HDR režim slike. Kako je masterovano: ista slika. Sa druga dva, njegovi svetliji tonovi podižu se ka vršnoj osvetljenosti vašeg TV-a (1000 cd/m² ako je ne navodi). Svetla mesta: samo najsvetliji tonovi. Svetla mesta i srednji tonovi: svaki ton od 10 cd/m², što ceo video čini svetlijim. Meniji, kontrole plejera i prevodi nacrtani preko videa ne podižu se. Podrazumevano isključeno. Primenjuje se od sledećeg videa."
+
+msgctxt "#66232"
+msgid "As mastered"
+msgstr "Kako je masterovano"
+
+msgctxt "#66233"
+msgid "HDR10 (PQ), from SDR"
+msgstr "HDR10 (PQ), iz SDR-a"
+
+msgctxt "#66234"
+msgid "SDR > HDR10, brighter"
+msgstr "SDR > HDR10, svetlije"
