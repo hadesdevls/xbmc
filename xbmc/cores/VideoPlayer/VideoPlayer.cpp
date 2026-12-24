@@ -7043,6 +7043,18 @@ int CVideoPlayer::OnDiscNavResult(void* pData, int iMessage)
     case BD_EVENT_PG_TEXTST:
     {
       bool enable = (*static_cast<int*>(pData) != 0);
+      // Hades: the disc says whether its own subtitles show (at every playlist start, and when its
+      // menu or application sets it). An external subtitle (a file, or one an add-on gave) is not
+      // the disc's: it stays as the user set it
+      const int source = STREAM_SOURCE_MASK(m_CurrentSubtitle.source);
+      if (source == STREAM_SOURCE_DEMUX_SUB || source == STREAM_SOURCE_TEXT)
+      {
+        CLog::Log(LOGINFO,
+                  "CVideoPlayer::OnDiscNavResult - the disc turns its subtitles {}: not applied to "
+                  "the external subtitle shown",
+                  enable ? "on" : "off");
+        break;
+      }
       m_VideoPlayerVideo->EnableSubtitle(enable);
     }
     break;
