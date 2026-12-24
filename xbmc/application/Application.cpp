@@ -47,6 +47,7 @@
 #include "application/ApplicationSkinHandling.h"
 #include "application/ApplicationStackHelper.h"
 #include "application/ApplicationVolumeHandling.h"
+#include "application/FrameMoveGuardLock.h"
 #include "application/GUIStallWatch.h"
 #include "cores/AudioEngine/Engines/ActiveAE/ActiveAE.h"
 #include "cores/FFmpeg.h"
@@ -97,6 +98,7 @@
 #include "interfaces/builtins/Builtins.h"
 #include "interfaces/generic/ScriptInvocationManager.h"
 #include "interfaces/json-rpc/JSONRPC.h"
+#include "interfaces/legacy/LanguageHook.h"
 #ifdef HAS_PYTHON
 #include "interfaces/python/XBPython.h"
 #endif
@@ -1617,6 +1619,28 @@ void CApplication::UnlockFrameMoveGuard()
   --m_WaitingExternalCalls;
   CServiceBroker::GetWinSystem()->GetGfxContext().unlock();
   m_frameMoveGuard.unlock();
+}
+
+void CFrameMoveGuardLock::Lock()
+{
+  if (CServiceBroker::GetAppMessenger()->IsProcessThread())
+    return;
+  // Hades: in the order of XBMCAddonUtils::GuiLock: the interpreter lock let go, then the guard
+  m_languageHook = XBMCAddon::LanguageHook::GetLanguageHook();
+  if (m_languageHook)
+    m_languageHook->DelayedCallOpen();
+  g_application.LockFrameMoveGuard();
+  m_held = true;
+}
+
+void CFrameMoveGuardLock::Unlock()
+{
+  // Hades: the guard let go before the interpreter lock is taken again
+  g_application.UnlockFrameMoveGuard();
+  m_held = false;
+  if (m_languageHook)
+    m_languageHook->DelayedCallClose();
+  m_languageHook = nullptr;
 }
 
 void CApplication::FrameMove(bool processEvents, bool processGUI)
