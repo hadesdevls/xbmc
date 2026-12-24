@@ -15942,3 +15942,7 @@ msgstr "Эхлээд Hades ачаалж, энэ компьютерийн аль 
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Аль систем? Hades {0} сек дараа үлдэнэ"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "Ашиглагдаж байгаа тул салгаагүй"

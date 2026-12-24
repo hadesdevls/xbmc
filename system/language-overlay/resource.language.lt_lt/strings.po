@@ -2590,3 +2590,7 @@ msgstr "Pirmiausia paleidžiamas Hades ir savo ekrane klausia, kurios šio kompi
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Kuri sistema? Hades lieka po {0} s"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "Vis dar naudojama ir nebuvo pašalinta"

@@ -1414,3 +1414,7 @@ msgstr "Hades begin eerste en vra op sy eie skerm watter stelsel van hierdie rek
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Watter stelsel? Hades bly oor {0} s"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "Dit is steeds in gebruik en is nie verwyder nie"

@@ -17234,3 +17234,7 @@ msgstr "Əvvəlcə Hades başlayır və öz ekranında bu kompüterin hansı sis
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Hansı sistem? Hades {0} san sonra davam edir"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "Hələ istifadə olunur və çıxarılmadı"

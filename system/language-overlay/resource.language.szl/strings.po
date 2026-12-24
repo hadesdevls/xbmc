@@ -5746,3 +5746,7 @@ msgstr "Nojprzōd sztartuje sie Hades i na swojim ekranie pyto, kery systym tego
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Kery systym? Hades ôstowo za {0} s"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "Dalij je używane i niy było wyjynte"

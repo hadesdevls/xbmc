@@ -12354,3 +12354,7 @@ msgstr "Hades byrjar fyrst og spyr á síni egnu skíggjamynd, hvørja skipan á
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Hvør skipan? Hades verður verandi um {0} s"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "Tað er enn í brúki og varð ikki tikið burtur"

@@ -3026,3 +3026,7 @@ msgstr "まず Hades が起動し、この PC のどのシステムを使うか�
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "どのシステムを使いますか？ {0} 秒後に Hades のまま続けます"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "まだ使用中のため、取り外されませんでした"

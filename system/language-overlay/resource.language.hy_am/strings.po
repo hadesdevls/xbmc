@@ -16674,3 +16674,7 @@ msgstr "Նախ մեկնարկում է Hades-ը և իր էկրանին հարց�
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Ո՞ր համակարգը։ Hades-ը կմնա {0} վ հետո"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "Դեռ օգտագործվում է և չի հեռացվել"

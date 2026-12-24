@@ -2214,3 +2214,7 @@ msgstr "Hades עולה ראשון ושואל במסך שלו באיזו מערכ
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "איזו מערכת? Hades נשאר בעוד {0} שנ'"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "עדיין בשימוש ולא הוסר"

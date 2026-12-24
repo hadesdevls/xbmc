@@ -1358,3 +1358,7 @@ msgstr "Hades се покреће први и на свом екрану пит�
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Који систем? Hades остаје за {0} с"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "Још се користи и није уклоњено"

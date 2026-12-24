@@ -18250,3 +18250,7 @@ msgstr "ആദ്യം Hades തുടങ്ങി, ഈ പിസിയില�
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "ഏത് സിസ്റ്റം? {0} സെ-ൽ Hades തുടരും"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "ഇത് ഇപ്പോഴും ഉപയോഗത്തിലാണ്, നീക്കം ചെയ്തില്ല"

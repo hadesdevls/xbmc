@@ -2294,3 +2294,7 @@ msgstr "Спачатку запускаецца Hades і на сваім экр�
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Якая сістэма? Hades застанецца праз {0} с"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "Яшчэ выкарыстоўваецца, таму не выдалена"

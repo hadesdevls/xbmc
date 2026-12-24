@@ -7734,3 +7734,7 @@ msgstr "Mae Hades yn cychwyn yn gyntaf ac yn gofyn ar ei sgrin ei hun pa system 
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Pa system? Hades yn aros mewn {0} e"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "Mae'n dal i gael ei ddefnyddio ac ni chafodd ei dynnu"

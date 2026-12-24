@@ -5246,3 +5246,7 @@ msgstr "Hades khởi động trước và hỏi trên màn hình của mình b�
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Hệ thống nào? Hades tiếp tục sau {0} giây"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "Vẫn đang được sử dụng nên chưa được tháo"

@@ -3626,3 +3626,7 @@ msgstr "Hades bermula dahulu dan bertanya pada skrinnya sendiri sistem mana dala
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Sistem mana? Hades kekal dalam {0} s"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "Masih digunakan dan tidak dikeluarkan"

@@ -854,3 +854,7 @@ msgstr "Kõigepealt käivitub Hades ja küsib oma ekraanil, millist selle arvuti
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Milline süsteem? Hades jääb {0} s pärast"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "See on veel kasutusel ja seda ei eemaldatud"

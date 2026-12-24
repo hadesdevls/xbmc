@@ -1714,3 +1714,7 @@ msgstr "Najprej se zažene Hades in na svojem zaslonu vpraša, kateri sistem teg
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Kateri sistem? Hades ostane čez {0} s"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "Še vedno je v uporabi in ni bilo odstranjeno"

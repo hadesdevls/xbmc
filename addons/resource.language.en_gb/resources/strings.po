@@ -32188,3 +32188,9 @@ msgstr ""
 msgctxt "#66341"
 msgid "That permission is only given with the remote control of the TV"
 msgstr ""
+
+#. Hades: Notice after "Remove safely" (#13420) on a removable drive, when it could not be unmounted. The name of the drive is above.
+#: xbmc/storage/MediaManager.cpp
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr ""

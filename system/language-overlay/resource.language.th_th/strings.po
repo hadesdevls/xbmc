@@ -5670,3 +5670,7 @@ msgstr "Hades เริ่มทำงานก่อนแล้วถามบ
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "ระบบใด? Hades จะทำงานต่อใน {0} วินาที"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "ยังถูกใช้งานอยู่และไม่ได้ถูกนำออก"

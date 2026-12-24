@@ -538,3 +538,7 @@ msgstr "Hades si avvia per primo e chiede sul proprio schermo quale sistema di q
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Quale sistema? Hades resta tra {0} s"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "È ancora in uso e non è stato rimosso"

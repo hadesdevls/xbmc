@@ -1440,8 +1440,19 @@ bool CMediaManager::Eject(const std::string& mountpath)
 #endif
   ResetDriveCaches(mountpath);
 
+  // Nothing else tells that the drive can be unplugged, or that it is still in use
+  std::string name{mountpath};
+  URIUtils::RemoveSlashAtEnd(name);
+  name = URIUtils::GetFileName(name);
+  const auto& strings{CServiceBroker::GetResourcesComponent().GetLocalizeStrings()};
   if (ejected)
+  {
     SendSourcesUpdate();
+    CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Info, strings.Get(13023), name,
+                                          TOAST_DISPLAY_TIME, false);
+  }
+  else
+    CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Warning, name, strings.Get(66630));
   return ejected;
 }
 

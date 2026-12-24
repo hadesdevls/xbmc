@@ -10390,3 +10390,7 @@ msgstr "Ka tīmata a Hades i te tuatahi, ka pātai i tōna ake mata ko tēhea p�
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Ko tēhea pūnaha? Ka noho a Hades i roto i te {0} hēk"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "Kei te whakamahia tonu, kāore i tangohia"

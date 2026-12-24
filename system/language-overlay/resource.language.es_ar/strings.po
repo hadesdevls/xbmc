@@ -6138,3 +6138,7 @@ msgstr "Este teléfono no puede instalar ni configurar complementos"
 msgctxt "#66341"
 msgid "That permission is only given with the remote control of the TV"
 msgstr "Ese permiso solo se da con el control remoto de la tele"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "Todavía está en uso y no se quitó"

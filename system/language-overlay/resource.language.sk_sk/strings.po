@@ -1366,3 +1366,7 @@ msgstr "Najprv sa spustí Hades a na svojej obrazovke sa opýta, ktorý systém 
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Ktorý systém? Hades zostane o {0} s"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "Stále sa používa a nebolo odobraté"

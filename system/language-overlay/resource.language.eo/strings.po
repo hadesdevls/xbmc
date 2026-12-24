@@ -5706,3 +5706,7 @@ msgstr "Hades ekas unue kaj demandas sur sia propra ekrano, kiun sistemon de ĉi
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Kiu sistemo? Hades restas post {0} s"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "Ĝi estas ankoraŭ uzata kaj ne estis forigita"

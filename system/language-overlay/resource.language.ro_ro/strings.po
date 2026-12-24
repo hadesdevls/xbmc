@@ -1710,3 +1710,7 @@ msgstr "Hades pornește primul și întreabă pe ecranul său ce sistem de pe ac
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Ce sistem? Hades rămâne în {0} s"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "Este încă în uz și nu a fost eliminat"

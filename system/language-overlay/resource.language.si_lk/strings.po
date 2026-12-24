@@ -14162,3 +14162,7 @@ msgstr "මුලින්ම Hades ආරම්භ වී මෙම පරි�
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "කුමන පද්ධතියද? තත්. {0} කින් Hades පවතී"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "එය තවම භාවිතයේ ඇති අතර ඉවත් කළේ නැත"

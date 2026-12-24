@@ -1082,3 +1082,7 @@ msgstr "Hades 先啟動，並在自己的畫面上詢問您要使用這台電腦
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "使用哪個系統？{0} 秒後繼續使用 Hades"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "仍在使用中，未移除"

@@ -2118,3 +2118,7 @@ msgstr "Hades starter først og spørger på sin egen skærm, hvilket system på
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Hvilket system? Hades bliver om {0} s"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "Det er stadig i brug og blev ikke fjernet"

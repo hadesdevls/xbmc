@@ -18026,3 +18026,7 @@ msgstr "اول Hades آغاز می‌شود و در صفحهٔ خودش می‌�
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "کدام سیستم؟ Hades تا {0} ثانیه دیگر می‌ماند"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "هنوز در حال استفاده است و جدا نشد"

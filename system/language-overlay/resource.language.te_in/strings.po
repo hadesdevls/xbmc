@@ -17534,3 +17534,7 @@ msgstr "ముందుగా Hades ప్రారంభమై, ఈ PC లో�
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "ఏ సిస్టమ్? {0} సెకన్లలో Hades కొనసాగుతుంది"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "ఇది ఇంకా వాడుకలో ఉంది, తొలగించబడలేదు"

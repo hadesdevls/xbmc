@@ -2926,3 +2926,7 @@ msgstr "Hades стартира първо и на своя екран пита �
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Коя система? Hades остава след {0} с"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "Все още се използва и не беше премахнато"

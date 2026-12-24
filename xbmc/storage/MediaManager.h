@@ -176,7 +176,7 @@ public:
   std::string GetDiscPath();
   void SetHasOpticalDrive(bool bstatus);
 
-  /*! \brief Unmount a drive so that it can be unplugged
+  /*! \brief Unmount a drive so that it can be unplugged, and tell the user how it went
    * Waits for what is still to be written to it, with the busy dialog. For the application thread.
    */
   bool Eject(const std::string& mountpath);

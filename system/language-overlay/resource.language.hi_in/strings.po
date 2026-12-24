@@ -15990,3 +15990,7 @@ msgstr "पहले Hades शुरू होता है और अपनी 
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "कौन-सा सिस्टम? Hades {0} से में बना रहेगा"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "यह अब भी उपयोग में है और हटाया नहीं गया"

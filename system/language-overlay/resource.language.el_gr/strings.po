@@ -6038,3 +6038,7 @@ msgstr "Το Hades ξεκινά πρώτο και ρωτά στη δική το�
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Ποιο σύστημα; Το Hades μένει σε {0} δ"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "Χρησιμοποιείται ακόμη και δεν αφαιρέθηκε"

@@ -10078,3 +10078,7 @@ msgstr "முதலில் Hades தொடங்கி, இந்த PC-ய�
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "எந்த அமைப்பு? {0} வி-இல் Hades தொடரும்"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "இது இன்னும் பயன்பாட்டில் உள்ளது, அகற்றப்படவில்லை"

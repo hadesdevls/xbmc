@@ -538,3 +538,7 @@ msgstr "Сначала запускается Hades и на своём экра�
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Какая система? Hades останется через {0} с"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "Устройство ещё используется и не было извлечено"

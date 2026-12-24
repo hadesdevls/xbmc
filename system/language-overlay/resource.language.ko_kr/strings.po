@@ -1358,3 +1358,7 @@ msgstr "Hades가 먼저 시작되고 이 PC의 어떤 시스템을 원하는지 
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "어떤 시스템? {0}초 후 Hades가 계속됩니다"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "아직 사용 중이어서 제거되지 않았습니다"

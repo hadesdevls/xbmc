@@ -14018,3 +14018,7 @@ msgstr "Hades က အရင်စတင်ပြီး ဤ PC ၏ မည်သ�
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "မည်သည့်စနစ်လဲ။ {0} စက္ကန့်အတွင်း Hades ဆက်ရှိနေမည်"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "အသုံးပြုနေဆဲဖြစ်၍ မဖယ်ရှားခဲ့ပါ"

@@ -14322,3 +14322,7 @@ msgstr "Hades anicia primero y entruga na so pantalla qué sistema d'esti PC qui
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "¿Qué sistema? Hades sigue en {0} s"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "Entá ta n'usu y nun se quitó"

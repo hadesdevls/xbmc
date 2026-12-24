@@ -10938,3 +10938,7 @@ msgstr "Hades niset i pari dhe pyet në ekranin e vet cilin sistem të këtij ko
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Cili sistem? Hades mbetet pas {0} s"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "Është ende në përdorim dhe nuk u hoq"

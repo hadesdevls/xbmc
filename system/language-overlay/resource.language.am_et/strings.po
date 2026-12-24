@@ -11226,3 +11226,7 @@ msgstr "Hades መጀመሪያ ይነሳና በራሱ ማያ ገጽ ላይ የዚ
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "የትኛው ሥርዓት? Hades በ{0} ሰ ውስጥ ይቀጥላል"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "አሁንም በጥቅም ላይ ስለሆነ አልተወገደም"

@@ -7674,3 +7674,7 @@ msgstr "Hades jibda l-ewwel u jistaqsi fuq l-iskrin tiegħu liema sistema ta' da
 msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Liema sistema? Hades jibqa' wara {0} s"
+
+msgctxt "#66630"
+msgid "It is still in use and was not removed"
+msgstr "Għadu qed jintuża u ma tneħħiex"
