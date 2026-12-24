@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "ChapterTarget.h"
 #include "DVDClock.h"
 #include "DVDMessageQueue.h"
 #include "Edl.h"
@@ -671,6 +672,11 @@ protected:
    */
   void AttachPlayedVideo(CFileItem& item) const;
   int GetPreviousChapter();
+  //! Hades: the chapter before, from the one asked for while a step to it is under way
+  //! (m_chapterTarget), else GetPreviousChapter()
+  int PreviousChapterOfStep();
+  //! Hades: the chapter that the last step to a chapter asked for, until the player is there
+  CChapterTarget m_chapterTarget;
   std::optional<std::chrono::milliseconds> GetChapterPosMs(int chapterIdx = -1) const;
   // Translate a 1-based visible chapter number (as seen by GetChapter()/GetChapterCount())
   // to the 1-based chapter index expected by the demuxer/inputstream. Falls back to
