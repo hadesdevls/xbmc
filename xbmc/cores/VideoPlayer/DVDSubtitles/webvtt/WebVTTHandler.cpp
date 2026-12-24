@@ -175,6 +175,19 @@ std::string ConvertStyleToCloseTags(int flagTags[],
   return tags;
 }
 
+//! Hades: far more than a screen can show, with its tags. Each tag and each character with a name of its own is looked for
+//! from where the last one was, to the end, on the thread that plays the film: the time grows with the square of the length
+void LimitText(std::string& text)
+{
+  constexpr size_t most = 64 * 1024;
+  if (text.size() <= most)
+    return;
+  size_t end = most;
+  while (end && (text[end] & 0xC0) == 0x80)
+    --end;
+  text.resize(end);
+}
+
 void TranslateEscapeChars(std::string& text)
 {
   if (text.find('&') != std::string::npos)
@@ -416,6 +429,7 @@ void CWebVTTHandler::DecodeLine(std::string line, std::vector<subtitleData>* sub
         if (!m_subtitleData.text.empty())
           m_subtitleData.text += "\n";
 
+        LimitText(line);
         TranslateEscapeChars(line);
 
         // We need to calculate the text position right here,
@@ -909,6 +923,8 @@ bool CWebVTTHandler::GetBaseStyle(webvttCssStyle& style)
 
 void CWebVTTHandler::ConvertSubtitle(std::string& text)
 {
+  LimitText(text);
+
   int pos = 0;
   int flagTags[FLAG_TAG_COUNT] = {0};
 

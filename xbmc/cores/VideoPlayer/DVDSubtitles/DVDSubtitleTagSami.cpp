@@ -56,6 +56,10 @@ std::string TranslateColorValue(std::string value)
   return "FFFFFF";
 }
 
+//! Hades: of a line, far more than a screen can show. Each tag of it is looked for from where the last one was, to its
+//! end, on the thread that plays the film: the time that it takes grows with the square of its length
+constexpr size_t MOST_OF_A_LINE = 4096;
+
 } // unnamed namespace
 
 CDVDSubtitleTagSami::~CDVDSubtitleTagSami()
@@ -82,6 +86,13 @@ bool CDVDSubtitleTagSami::Init()
 void CDVDSubtitleTagSami::ConvertLine(std::string& strUTF8, const char* langClassID)
 {
   StringUtils::Trim(strUTF8);
+  if (strUTF8.size() > MOST_OF_A_LINE)
+  {
+    size_t end = MOST_OF_A_LINE;
+    while (end && (strUTF8[end] & 0xC0) == 0x80)
+      --end;
+    strUTF8.resize(end);
+  }
 
   int pos = 0;
   int del_start = 0;
