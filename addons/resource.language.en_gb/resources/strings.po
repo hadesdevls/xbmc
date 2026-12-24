@@ -28720,7 +28720,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadeslut3dsdr"; translated in Estuary (#54804)
 #: system/settings/settings.xml
 msgctxt "#62804"
-msgid "The 3D LUT for SDR pictures on the display that Kodi shows on now: a .cube, a .3dl (Autodesk, Nuke) or a .3dlut (madVR) file, made for SDR in BT.709 or in the gamut of \"SDR LUT made for\". A file that says it is made for HDR is not applied. To take it away, select it and press the delete key, or turn the 3D LUT off."
+msgid "The 3D LUT for SDR pictures on the display that Kodi shows on now: a .cube, a .3dl (Autodesk, Nuke) or a .3dlut (madVR) file, made for SDR in BT.709 or in the gamut of \"SDR LUT made for\". A 1D LUT is taken too, for any gamut: a .cube of LUT_1D_SIZE or the .cal of ArgyllCMS and DisplayCAL (the curves of the video card). A file that says it is made for HDR is not applied. To take it away, select it and press the delete key, or turn the 3D LUT off."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadeslut3dhdr"; translated in Estuary (#54805)
@@ -28732,7 +28732,7 @@ msgstr ""
 #. Hades: help of setting "videoscreen.hadeslut3dhdr"; translated in Estuary (#54806)
 #: system/settings/settings.xml
 msgctxt "#62806"
-msgid "The 3D LUT for HDR pictures on the display that Kodi shows on now: a .cube, a .3dl or a .3dlut file made for HDR10 (PQ in BT.2020), with the display in the mode in which it does not map the picture itself (as with HGIG): the mode that the pictures adapted to it and Dolby Vision Low-Latency go out in. A file that says it is made for SDR is not applied. To take it away, select it and press the delete key, or turn the 3D LUT off."
+msgid "The 3D LUT for HDR pictures on the display that Kodi shows on now: a .cube, a .3dl or a .3dlut file made for HDR10 (PQ in BT.2020), with the display in the mode in which it does not map the picture itself (as with HGIG): the mode that the pictures adapted to it and Dolby Vision Low-Latency go out in. A 1D LUT (a .cube of LUT_1D_SIZE, a .cal) is taken too. A file that says it is made for SDR is not applied. To take it away, select it and press the delete key, or turn the 3D LUT off."
 msgstr ""
 
 #. Hades: label of setting "videoscreen.hadeslut3drange"; translated in Estuary (#54807)

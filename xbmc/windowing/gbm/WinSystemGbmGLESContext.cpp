@@ -5816,12 +5816,22 @@ std::shared_ptr<dvbridge_lut> CWinSystemGbmGLESContext::ReadLutFile(const std::s
 
 void CWinSystemGbmGLESContext::LutReadSay(const std::string& path, int range, const dvbridge_lut& lut, double ms)
 {
+  // (Hades: a 1D LUT alone, or one before the 3D table)
+  const std::string table =
+      lut.curve_only
+          ? StringUtils::Format("a 1D LUT of {} points a channel (the gamut of the output does not matter to it)",
+                                lut.curve_size)
+      : lut.curve_size
+          ? StringUtils::Format("{} points a side, after a 1D LUT (shaper) of {} points", lut.size, lut.curve_size)
+          : StringUtils::Format("{} points a side", lut.size);
   CLog::Log(LOGINFO,
-            "3D LUT: {} read in {:.0f} ms (off the render thread): {}, {} points a side{}{}, input {:.0f}-{:.0f}{}, "
+            "3D LUT: {} read in {:.0f} ms (off the render thread): {}, {}{}{}{}, input {:.0f}-{:.0f}{}, "
             "output {:.0f}-{:.0f}, made for {} in {}{}",
-            path, ms, dvbridge_lut_format_name(lut.format), lut.size,
+            path, ms, dvbridge_lut_format_name(lut.format), table,
             lut.title[0] ? StringUtils::Format(", '{}'", lut.title) : std::string(),
-            lut.shaper_two ? ", Nuke's shaper" : "", lut.in.lo, lut.in.hi,
+            lut.shaper_two ? ", Nuke's shaper" : "",
+            lut.tv_encoding ? ", made in the levels of video (its values are not encoded)" : "", lut.in.lo,
+            lut.in.hi,
             lut.range_declared ? " (as the file says)" : (range == 1 ? " (the setting: video levels)" : " (the setting: full)"),
             lut.out.lo, lut.out.hi, dvbridge_lut_signal_name(lut.signal), dvbridge_lut_gamut_name(lut.gamut),
             lut.signal == DVBRIDGE_LUT_SIGNAL_UNKNOWN ? " (the file does not say: the kind it is chosen for)" : "");
@@ -5907,7 +5917,7 @@ const dvbridge_lut* CWinSystemGbmGLESContext::LutFor(DISPLAY_LUT::Output output,
         LutReadSay(d.path, range, *got.table, got.ms);
       d.why = Fits(take.kind, got.table->signal, got.table->gamut,
                    GamutOfSetting(settings->GetInt(CSettings::SETTING_VIDEOSCREEN_HADESLUT3DSDRGAMUT)), sdrOutput,
-                   &d.detail);
+                   &d.detail, got.table->curve_only);
       if (d.why == Reason::NONE)
       {
         d.why = Reason::APPLIED;
