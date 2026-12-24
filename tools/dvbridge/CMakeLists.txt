@@ -16,7 +16,7 @@ add_library(dvbridge_core STATIC dvbridge_core.c dvbridge_placebo.c dvbridge_ren
                                 dvbridge_cache.c dvbridge_verify.c
                                 dvbridge_source.c dvbridge_probe.c dvbridge_hdr10plus.c
                                 dvbridge_measure.c dvbridge_measured.c
-                                dvbridge_dvplus.c)
+                                dvbridge_dvplus.c dvbridge_dvplus_gl.c)
 set_target_properties(dvbridge_core PROPERTIES POSITION_INDEPENDENT_CODE ON C_STANDARD 11)
 target_include_directories(dvbridge_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(dvbridge_core PUBLIC PkgConfig::DVPlacebo PkgConfig::DVAvutil
