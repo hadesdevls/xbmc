@@ -1354,7 +1354,8 @@ void CDVDVideoCodecFFmpeg::UseLayerDVMetadata(VideoPicture& base,
 // of its mastering display, gets the metadata made last as a repeated RPU, as FFmpeg's HEVC decoder
 // gives the last RPU to a picture without one: it counts as a picture without metadata
 // (CheckNativeDVPicture()), and a stretch of them goes to the ordinary output. Hades: that, where
-// advancedsettings.xml turns it off (m_dvHdr10PlusFill); by default such a picture is measured by
+// advancedsettings.xml turns it off (m_dvHdr10PlusFill) or the measurement cannot be had
+// (DVBRIDGE::Hdr10PlusFillFor()); by default such a picture is measured by
 // the window system (doviMeasured, doviHdr10Plus: CDVHdr10PlusFill), which writes into those
 // metadata (or, where none were made yet, those of its static metadata,
 // dvbridge_measured_placeholder()) the level 1 block of its scene, and it counts as a picture
@@ -1372,7 +1373,11 @@ void CDVDVideoCodecFFmpeg::MakeHdr10PlusMetadata(VideoPicture* picture)
       m_dvHdr10PlusScene, hdr10plus, picture->hasDisplayMetadata ? &picture->displayMetadata : nullptr,
       picture->hasLightMetadata ? &picture->lightMetadata : nullptr, &size, &repeated, &of);
   const bool own = (of & DVBRIDGE_HDR10PLUS_KIND) == DVBRIDGE_HDR10PLUS_OWN;
-  const bool fill = m_dvHdr10PlusFill && !own;
+  // Hades: not where the measurement cannot be had (asked for each picture: it is known only once
+  // the window system tried to set it up): then as before the filling
+  const bool fillOn =
+      DVBRIDGE::Hdr10PlusFillFor(m_dvHdr10PlusFill, DVBRIDGE::MeasurementUnavailable());
+  const bool fill = fillOn && !own;
   picture->doviMeasured = false;
   picture->doviHdr10Plus = 0;
   if (made && picture->doviMetadata.Assign(reinterpret_cast<const uint8_t*>(made), size))
@@ -1394,7 +1399,7 @@ void CDVDVideoCodecFFmpeg::MakeHdr10PlusMetadata(VideoPicture* picture)
     if (!m_dvMeasuredPlaceholder.empty())
       picture->doviMetadata.Assign(m_dvMeasuredPlaceholder.data(), m_dvMeasuredPlaceholder.size());
   }
-  if (m_dvHdr10PlusFill && picture->doviMetadata.Data())
+  if (fillOn && picture->doviMetadata.Data())
   {
     picture->doviHdr10Plus = of;
     picture->doviMeasured = fill;
