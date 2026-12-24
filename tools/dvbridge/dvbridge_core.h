@@ -349,7 +349,8 @@ struct dvbridge_reading {
  * bit, mapping to 100, 1000 and 1202 cd/m2; the min offset alone left it as without level 3; where a minimum of 62
  * stayed above 0 with an offset of -16, the offset moved the decoder's shadows). Until 2.0 the whole block was refused
  * there.
- * The minimum is not read by the mapping (dvbridge_display_mapping()): only whether the block is taken depends on it.
+ * The minimum is read by a mapping to SDR alone (by BT.2390: minimum_map() of dvbridge_placebo.c); for the others
+ * (dvbridge_display_mapping()) only whether the block is taken depends on it.
  * Only the mapping of a picture to a display reads this (dvbridge_level1_effective());
  * the metadata sent to a display are the RPU's, untouched. */
 struct dvbridge_level1 {
