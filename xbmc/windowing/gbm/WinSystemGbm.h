@@ -117,6 +117,10 @@ public:
   };
   //! \param withMode (Hades) a restoration goes out with the mode that is set for it, in the same
   //!        commit, instead of turning the output off and on in the mode of the video
+  //! Hades: what Kodi's settings say now of the colour range and the colour format, for the end of
+  //! native output (COutputHandover::SetHandBackIntents()): the user may have changed them while it
+  //! lasted, and the commit that ends it carries them, not what was found
+  void HandBackIntents(COutputHandover& state);
   bool FlipDVBridgePage(COutputHandover& state,
                         bool restore,
                         DVFlip* flip = nullptr,
@@ -435,6 +439,10 @@ protected:
   //! Hades: HDR as YCbCr 4:2:2 at 12 bits where RGB could not leave 8 bits (OutputFormat.h)
   void AddHdr422(CDRMAtomic& drm, CDRMConnector& connector);
   void StageOutputFormat();
+  //! Hades: the value of the colour format property for the user's choice (nothing: left to the
+  //! kernel, and the log said why, once); format is the choice
+  std::optional<uint64_t> ChosenOutputFormat(CDRMConnector& connector,
+                                             OUTPUT_FORMAT::Format& format);
   void OutputFormatCommitted();
   std::string OutputModeKey() const;
   bool m_hdmiVrrOffWanted = false;
