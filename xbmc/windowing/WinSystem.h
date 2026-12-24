@@ -254,6 +254,15 @@ public:
    */
   virtual RenderStereoMode GetStereoOutputArrangement(RenderStereoMode wanted) { return wanted; }
 
+  /*!
+   * \brief Hades: whether the display says that it takes stereoscopic 3D
+   *
+   * What it said when Kodi started on it, as with what it says of HDR. Asked, from any thread,
+   * by what decides when a video is opened whether the second view of a video of two views is
+   * decoded (KODI::MULTIVIEW::Allowed()).
+   */
+  virtual bool HasStereoDisplay() { return false; }
+
   // text input interface
   virtual std::string GetClipboardText(void);
 
