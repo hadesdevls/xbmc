@@ -2921,11 +2921,19 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     for (auto& step : m_dvStep.Now())
       step.Seeked();
     m_dvGuiLevel.Seeked();
+    m_dvGuiStep.Seeked();
   }
   // The fidelity step-down level of this frame, by its format and by the levels that change
   // anything for it: the way of drawing it is chosen, and its time measured, with it
-  m_dvStepLevel = DVStepLevel(layered, foreseen,
-                              m_dvBridge->StepLevels(CDVFrameLoad::WithResidual(foreseen)));
+  const unsigned int foreseenLadder = m_dvBridge->StepLevels(CDVFrameLoad::WithResidual(foreseen));
+  m_dvStepLevel = DVStepLevel(layered, foreseen, foreseenLadder);
+  // Hades: a frame with GUI elements over the picture is drawn at the level that the frames with
+  // GUI elements of its format were measured to need (CDVGuiStep), where Kodi chooses the
+  // fidelity: the level of the frames without them (m_dvStepBase) wherever they keep up, and
+  // always where nothing is over the picture
+  m_dvStepBase = m_dvStepLevel;
+  if (guiFrame && m_dvStepForced < 0 && m_dvStepAuto && foreseen != 0)
+    m_dvStepLevel = m_dvGuiStep.Level(foreseen, m_dvStepBase, foreseenLadder, DVRefreshPeriodMs());
   m_dvBridge->SetStepLevel(m_dvStepLevel);
   // Hades: the pixels drawn over the picture of a frame with GUI elements are converted at the
   // level that the frames with GUI elements of its format and step-down level were measured to
@@ -2934,7 +2942,7 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
   // of profile 5 in the source transport, with its programs and its target made, else the highest
   // below it.
   m_dvBridge->SetGuiLevel(guiFrame && m_dvStepForced < 0 && m_dvStepAuto && foreseen != 0
-                              ? m_dvGuiLevel.Level(foreseen, m_dvStepLevel, DVRefreshPeriodMs())
+                              ? m_dvGuiLevel.Level(foreseen, m_dvStepBase, DVRefreshPeriodMs())
                               : 0);
   // (as the setting gives it, or as measured for its load). Hades: a picture that goes out as
   // certified source devices send it is drawn directly whenever nothing is over it (unless the
@@ -3114,8 +3122,15 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     // of the level of the conversion under the GUI takes (CDVGuiLevel)
     const int guiTop = m_dvBridge->GuiTop();
     const bool guiMeasured = guiFrame && !still && guiTop > 0;
+    // Hades: ... and one whose ladder, as it was drawn, has a level below that of the frames without
+    // GUI elements of its format, of the step-down level of the frames with GUI elements
+    // (CDVGuiStep; not one that CDVGuiLevel measures: the two never share a frame)
+    const bool guiStepMeasured =
+        guiFrame && !still && !guiMeasured && CDVGuiStep::Applies(m_dvStepBase, ladder);
+    if (guiFrame && still)
+      m_dvGuiStep.Interrupted();
     DVGpuTimerTag(measured, pathMeasured, direct, m_dvBridge->Direct(), layered, load, !still,
-                  comparing, ladder, guiMeasured, guiTop, !guiElements && !still);
+                  comparing, ladder, guiMeasured, guiTop, !guiElements && !still, guiStepMeasured);
     // what its presentation is told with (DVStepPresented())
     m_dvStepFrame.valid = true;
     m_dvStepFrame.layered = layered;
@@ -3126,6 +3141,8 @@ bool CWinSystemGbmGLESContext::RenderDVBridge(const CDVBridgeGLES::Layer& layer,
     // presented says nothing of whether the frames keep up)
     m_dvStepFrame.measured = measured && !m_dvExtraWork && !m_dvVerifyPending;
     m_dvStepFrame.gui = guiMeasured && !m_dvExtraWork && !m_dvVerifyPending;
+    m_dvStepFrame.base = m_dvStepBase;
+    m_dvStepFrame.guiStep = guiStepMeasured && !m_dvExtraWork && !m_dvVerifyPending;
   }
   m_dvExtraWork = false;
   const double prepareMs = std::chrono::duration<double, std::milli>(
@@ -3766,11 +3783,13 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     if (native)
     {
       // How the frames are drawn: the way of the last one without GUI elements, whether they
-      // are presented a frame ahead, and their fidelity step-down level
+      // are presented a frame ahead, and their fidelity step-down level. Hades: that of the frames
+      // without GUI elements of the format of the last frame (as the way: this page is a GUI
+      // element, and CDVGuiStep may draw its frames at another one)
       if (m_dvPlainDirect >= 0)
         info["hades.dv.path"] = m_dvPlainDirect ? "direct" : "composed";
       info["hades.dv.ahead"] = m_dvAheadShown ? "yes" : "no";
-      info["hades.dv.step"] = std::to_string(m_dvStepLevel);
+      info["hades.dv.step"] = std::to_string(m_dvStepBase);
       // Hades: the last frame (with GUI elements: this page is one) was drawn with the simplified
       // rounding under the GUI (CDVGuiLevel, level 2)
       if (m_dvGuiDrawn == 2)
@@ -3914,7 +3933,11 @@ void CWinSystemGbmGLESContext::DVStepPresented(const DVStepFrame& frame,
     m_dvStep.Now()[frame.layered].Presented(frame.format, frame.level, late, pace, frame.ladder);
   // Hades: ... and for the level of the conversion under the GUI, a frame with GUI elements
   if (frame.valid && frame.gui && m_dvStepForced < 0 && m_dvStepAuto)
-    m_dvGuiLevel.Presented(frame.format, frame.level, frame.drawn, late, pace, DVRefreshPeriodMs());
+    m_dvGuiLevel.Presented(frame.format, frame.base, frame.drawn, late, pace, DVRefreshPeriodMs());
+  // Hades: ... and for the step-down level of the frames with GUI elements
+  if (frame.valid && frame.guiStep && m_dvStepForced < 0 && m_dvStepAuto)
+    m_dvGuiStep.Presented(frame.format, frame.base, frame.ladder, frame.level, late, pace,
+                          DVRefreshPeriodMs());
 }
 
 void CWinSystemGbmGLESContext::DVGpuTimerPaced(CDVStepDown::Pace pace)
@@ -3979,6 +4002,72 @@ void CWinSystemGbmGLESContext::DVGuiLevelReport(const CDVGuiLevel::Step& step,
               "fits with room to spare: as it was again{} ({}; {})",
               step.estimateMs, step.periodMs, step.averageMs,
               freed ? ", and the targets of the conversion are freed" : "", which, window);
+}
+
+void CWinSystemGbmGLESContext::DVGuiStepReport(const CDVGuiStep::Step& step, uint64_t format)
+{
+  using Why = CDVGuiStep::Why;
+  if (!step.changed && step.why != Why::NOTHING_KEEPS_UP)
+    return;
+  // which frames, and what the window that decided found
+  const std::string which = StringUtils::Format(
+      "{}/64 of the picture active{}, the frames without GUI elements at level {}",
+      CDVFrameLoad::Active64ths(format),
+      CDVFrameLoad::WithResidual(format) ? ", the residual of the enhancement layer drawn" : "",
+      step.base);
+  const std::string window =
+      step.pace == CDVStepDown::Pace::AHEAD
+          ? StringUtils::Format("{:.1f} ms on average against {:.1f} ms, presented a frame ahead, "
+                                "{} of {} refreshes missed",
+                                step.averageMs, step.budgetMs, step.lost, step.presented)
+          : StringUtils::Format("presented the way that waits, {} of {} frames over {:.1f} ms "
+                                "({:.1f} ms on average), {} of {} refreshes missed",
+                                step.over, step.frames, step.budgetMs, step.averageMs, step.lost,
+                                step.presented);
+  std::string known = "what the levels took:";
+  for (int level = step.base; level < CDVStepDown::LEVELS; ++level)
+  {
+    if (!CDVStepDown::In(step.ladder, level))
+      continue;
+    const double ms = step.knownMs[static_cast<size_t>(level)];
+    known += ms > 0 ? StringUtils::Format(" {}: {:.1f} ms", level, ms)
+                    : StringUtils::Format(" {}: not measured", level);
+  }
+  const bool ccm = m_dvBridge && m_dvBridge->CCMComposer();
+  switch (step.why)
+  {
+    case Why::BEHIND:
+      CLog::Log(LOGINFO,
+                "DVBridge: frames with GUI elements over the picture do not keep up at fidelity "
+                "step-down level {}: they are drawn at level {} ({}) while GUI elements are over "
+                "the picture, from now on ({}; {}; {})",
+                step.from, step.to, DVStepWhat(step.to, ccm), which, window, known);
+      break;
+    case Why::NO_GAIN:
+      CLog::Log(LOGINFO,
+                "DVBridge: frames with GUI elements over the picture do not keep up at any "
+                "fidelity step-down level, and none below level {} is measured to save time: they "
+                "are drawn at level {} ({}) from now on ({}; {}; {})",
+                step.to, step.to, DVStepWhat(step.to, ccm), which, window, known);
+      break;
+    case Why::NOTHING_KEEPS_UP:
+      CLog::Log(LOGINFO,
+                "DVBridge: frames with GUI elements over the picture do not keep up at any "
+                "fidelity step-down level: they stay at level {}, the fastest that was measured "
+                "({}; {}; {})",
+                step.to, which, window, known);
+      break;
+    case Why::FITS:
+      CLog::Log(LOGINFO,
+                "DVBridge: frames with GUI elements over the picture: level {} would take {:.1f} ms "
+                "now, which fits the {:.1f} ms of a refresh with room to spare: they are drawn at "
+                "level {} ({}) from now on, not {} ({}; {}; {})",
+                step.to, step.estimateMs, step.periodMs, step.to, DVStepWhat(step.to, ccm),
+                step.from, which, window, known);
+      break;
+    default:
+      break;
+  }
 }
 
 void CWinSystemGbmGLESContext::DVStepReport(const CDVStepDown::Step& step,
@@ -4093,12 +4182,15 @@ void CWinSystemGbmGLESContext::DVGpuTimerTag(bool measured,
                                              unsigned int ladder,
                                              bool gui,
                                              int top,
-                                             bool guiFree)
+                                             bool guiFree,
+                                             bool guiStep)
 {
   auto& timer = m_dvGpuTimers[m_dvGpuTimerIndex];
   if (timer.begun)
   {
     timer.gui = gui;
+    timer.base = m_dvStepBase;
+    timer.guiStep = guiStep;
     timer.top = top;
     timer.drawn = 0; // (told once it is packed)
     timer.paced = false; // (... and once it is presented)
@@ -4319,12 +4411,21 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
     if (m_dvStepForced < 0 && m_dvStepAuto)
     {
       if (timer.gui)
-        DVGuiLevelReport(m_dvGuiLevel.Measured(timer.load, timer.step, timer.drawn, timer.top, ms,
+        DVGuiLevelReport(m_dvGuiLevel.Measured(timer.load, timer.base, timer.drawn, timer.top, ms,
                                                DVRefreshPeriodMs(),
                                                timer.paced ? timer.pace : DVStepPace()),
-                         timer.load, timer.step);
+                         timer.load, timer.base);
       else if (timer.guiFree)
         m_dvGuiLevel.Plain();
+      // Hades: ... and the step-down level of the frames with GUI elements (CDVGuiStep), of the
+      // same frames presented the same ways
+      if (timer.guiStep)
+        DVGuiStepReport(m_dvGuiStep.Measured(timer.load, timer.base, timer.ladder, timer.step, ms,
+                                             DVRefreshPeriodMs(),
+                                             timer.paced ? timer.pace : DVStepPace()),
+                        timer.load);
+      else if (timer.guiFree)
+        m_dvGuiStep.Plain();
     }
     // what is being measured of the other kind of stream waits meanwhile
     m_dvPath.Now()[!timer.layered].Interrupted();
@@ -4394,6 +4495,7 @@ void CWinSystemGbmGLESContext::DVGpuTimerReset()
   for (auto& step : m_dvStep.Kept())
     step.Restart();
   m_dvGuiLevel.Restart();
+  m_dvGuiStep.Restart();
   m_dvGuiDrawn = 0;
   m_dvGpuTimerFrame = -1;
   for (auto& load : m_dvPathLoad)
