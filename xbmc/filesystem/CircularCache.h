@@ -39,7 +39,11 @@ public:
     CCacheStrategy *CreateNew() override;
     bool ShareMemory(unsigned int parts) override; // (Hades)
     int64_t GetForwardSize() override; // (Hades)
+    int64_t GetBackSize() override; // (Hades)
+    void SetHold(int64_t position) override; // (Hades)
 protected:
+  size_t Room() const; // (Hades)
+  int64_t m_hold = -1; // (Hades) SetHold()
   int64_t m_beg = 0; /**< index in file (not buffer) of beginning of valid data */
   int64_t m_end = 0; /**< index in file (not buffer) of end of valid data */
   int64_t m_cur = 0; /**< current reading index in file */

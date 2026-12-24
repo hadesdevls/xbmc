@@ -52,6 +52,7 @@ int CCircularCache::Open()
   m_beg = 0;
   m_end = 0;
   m_cur = 0;
+  m_hold = -1; // (Hades)
   return CACHE_RC_OK;
 }
 
@@ -73,12 +74,20 @@ size_t CCircularCache::GetMaxWriteSize(const size_t& iRequestSize)
 {
   std::unique_lock lock(m_sync);
 
+  // Never return more than limit and size requested by caller
+  return std::min(iRequestSize, Room());
+}
+
+// Hades: the room to write: what is neither ahead of the reader nor kept behind it (m_size_back of
+// it at least, or back to the hold of another reader: SetHold())
+size_t CCircularCache::Room() const
+{
   size_t back  = (size_t)(m_cur - m_beg); // Backbuffer size
   size_t front = (size_t)(m_end - m_cur); // Frontbuffer size
-  size_t limit = m_size - std::min(back, m_size_back) - front;
-
-  // Never return more than limit and size requested by caller
-  return std::min(iRequestSize, limit);
+  size_t kept = std::min(back, m_size_back);
+  if (m_hold >= m_beg && m_hold < m_cur - static_cast<int64_t>(kept))
+    kept = static_cast<size_t>(m_cur - m_hold);
+  return m_size - kept - front;
 }
 
 /**
@@ -106,10 +115,7 @@ int CCircularCache::WriteToCache(const char *buf, size_t len)
 
   // where are we in the buffer
   size_t pos   = m_end % m_size;
-  size_t back  = (size_t)(m_cur - m_beg);
-  size_t front = (size_t)(m_end - m_cur);
-
-  size_t limit = m_size - std::min(back, m_size_back) - front;
+  size_t limit = Room(); // (Hades)
   size_t wrap  = m_size - pos;
 
   // limit by max forward size
@@ -248,6 +254,7 @@ bool CCircularCache::Reset(int64_t pos)
   m_end = pos;
   m_beg = pos;
   m_cur = pos;
+  m_hold = -1; // (Hades)
 
   return true;
 }
@@ -291,6 +298,7 @@ bool CCircularCache::ShareMemory(unsigned int parts)
     Close();
   m_size = m_sizeMade / parts;
   m_size_back = m_backMade / parts;
+  m_hold = -1;
   if (open)
     return Open() == CACHE_RC_OK;
   m_beg = m_end = m_cur = 0;
@@ -302,3 +310,14 @@ int64_t CCircularCache::GetForwardSize()
   return static_cast<int64_t>(m_size - m_size_back);
 }
 
+int64_t CCircularCache::GetBackSize()
+{
+  return static_cast<int64_t>(m_size_back);
+}
+
+// Hades: the data from position on is kept while it is behind the reader (Room())
+void CCircularCache::SetHold(int64_t position)
+{
+  std::unique_lock lock(m_sync);
+  m_hold = position;
+}
