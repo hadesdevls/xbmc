@@ -233,6 +233,8 @@ public:
   //! \param serial tells this picture from every other one that comes here, never 0: Kodi
   //!        draws its frame at every refresh, also while it is paused, and a picture that is
   //!        asked for again at the same place is not reconstructed again
+  //! \param epoch Hades: the run of the stream the picture is of (VideoPicture::doviSourceEpoch,
+  //!        ConvertedEpoch())
   //! \return false when it could not be. The picture before it is still there when nothing of
   //!         this one was drawn (its metadata does not hold, a layer cannot be imported) and,
   //!         Hades, also when the draw itself failed halfway: the engine draws into a second
@@ -247,7 +249,13 @@ public:
                          int width,
                          int height,
                          unsigned int serial,
-                         bool layerNotDecoded = false);
+                         bool layerNotDecoded = false,
+                         uintptr_t epoch = 0);
+  //! Hades: the run of the stream of the last picture that was reconstructed (PrepareConversion())
+  uintptr_t ConvertedEpoch() const { return m_convertEpoch; }
+  //! Hades: nothing reconstructed is in the frame that goes out next (its base layer, or no
+  //! video), for the player information
+  static void ConversionNotShown();
   //! Copy the last picture that was reconstructed into a framebuffer of that size whose first
   //! row is the bottom one, at its place
   //! \param limited into the limited range, as Kodi's video goes when its output is set to it
@@ -341,6 +349,7 @@ private:
   int m_convertAskedWidth = 0;
   int m_convertAskedHeight = 0;
   bool m_convertDrawn = false;
+  uintptr_t m_convertEpoch = 0; //!< see ConvertedEpoch()
   unsigned int m_converted = 0; //!< pictures reconstructed for output as HDR10
   unsigned int m_convertedFel = 0; //!< ... with the residual of their enhancement layer
   unsigned int m_convertFailed = 0; //!< ... that could not be

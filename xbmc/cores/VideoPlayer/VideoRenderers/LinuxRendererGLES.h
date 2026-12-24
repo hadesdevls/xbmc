@@ -164,6 +164,12 @@ protected:
   //! The picture that the renderer was configured with had Dolby Vision metadata, which
   //! describes the HDR10 output
   std::atomic<bool> m_dvConvertDescribed{false};
+  //! Hades: the reconstruction is mapped to the display (TakeDVConversionMapping() when the
+  //! renderer was configured)
+  bool m_dvConvertMapped = false;
+  //! Hades: the picture in that buffer is shown from its base layer by Kodi's own way when
+  //! nothing reconstructed can be shown for it (DVBRIDGE::ConversionShowsBase())
+  bool DVConversionShowsBase(int idx) const;
   //! pictures in a row that could not be reconstructed, and the last of them (one that is drawn
   //! again, as while paused, counts once)
   unsigned int m_dvConvertFailures = 0;
@@ -246,6 +252,10 @@ protected:
     //! Hades: where the chroma samples of the picture are, for the Dolby Vision bridge, which
     //! reconstructs the picture from its planes (VideoPicture::chroma_position)
     AVChromaLocation doviChroma = AVCHROMA_LOC_UNSPECIFIED;
+    //! Hades: VideoPicture::doviSourceEpoch and VideoPicture::doviBaseIsPicture, for a picture
+    //! that cannot be reconstructed (DVConversionShowsBase(), DVBRIDGE::ConversionRepeats())
+    uintptr_t doviEpoch = 0;
+    bool doviBaseIsPicture{false};
 #endif
     double doviPts = DVD_NOPTS_VALUE;
     //! Hades: tells the picture in this buffer from every other one, also from one of the same

@@ -313,7 +313,8 @@ int CRendererVAAPIGLES::RenderDVConversion(int idx)
   }
   return window->RenderDVConversion(layer, timed ? buffer.doviEnhancement.get() : nullptr,
                                     buffer.doviMetadata, m_sourceRect, m_destRect,
-                                    buffer.doviSerial, timed && buffer.doviLayerNotDecoded);
+                                    buffer.doviSerial, timed && buffer.doviLayerNotDecoded,
+                                    buffer.doviEpoch, DVConversionShowsBase(idx));
 }
 
 void CRendererVAAPIGLES::ManageRenderArea()
