@@ -493,7 +493,8 @@ private:
   bool m_guiBackDrawn{false};
   //! Hades: a frame whose GUI was drawn was composited since the FBO was made (CDVGuiReuse::Facts)
   bool m_guiSeen{false};
-  //! Hades: RenderDVBridge() ran in this frame, and in the frame before it
+  //! Hades: RenderEx() drew the picture in this frame, and in the frame before it
+  //! (NoteVideoDrawnInRenderEx(); rotated by CompositeGui())
   bool m_guiVideoNow{false};
   bool m_guiVideoLast{false};
   //! Hades: the content of the GUI FBO changes with every frame whose GUI pass draws (it counts

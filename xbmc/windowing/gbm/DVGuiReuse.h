@@ -43,9 +43,9 @@ namespace GBM
  * changed), stereoscopic 3D (two passes), overlays on the picture that are drawn in the GUI pass
  * (subtitles, the debug information of the player: they are not left to the dirty regions alone),
  * a frame with the GUI that was not seen yet by the picture's pass (what it was over was not
- * known), a frame before without a Dolby Vision picture (graphics of a disc menu without a picture
- * are drawn by the GUI pass). A capture marks the window manager dirty itself
- * (CApplication::FrameMove()).
+ * known), a frame before without a picture of the video drawn by RenderEx() (graphics of a disc
+ * menu without a picture are drawn by the GUI pass). A capture marks the window manager dirty
+ * itself (CApplication::FrameMove()).
  */
 class CDVGuiReuse
 {
@@ -62,7 +62,7 @@ public:
     bool overlays = false; //!< subtitles or the debug information are over the picture
     bool seen = false; //!< a frame whose GUI was drawn went through the picture's pass since
     //!< the FBO was made, and its elements are known
-    bool video = false; //!< the picture's pass (RenderDVBridge()) ran in the frame before: a disc
+    bool video = false; //!< RenderEx() drew the picture in the frame before: a disc
     //!< menu without a picture, or a renderer that is not configured, draws its
     //!< graphics in the GUI pass, and changes them where nothing says so
   };
@@ -127,7 +127,7 @@ public:
       case Why::NOT_SEEN:
         return "no frame of the GUI has been seen by the picture's pass yet";
       case Why::NO_VIDEO:
-        return "the frame before had no Dolby Vision picture";
+        return "the frame before had no picture of the video drawn under the GUI";
     }
     return "?";
   }
