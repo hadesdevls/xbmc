@@ -346,12 +346,16 @@ protected:
   static bool PlaneShows(const SPlane& plane);
   //! Hades: whether an image draws anything (PlaneShows(), for one image)
   static bool ImageShows(const CDVDOverlayImage& image);
-  //! Hades: (player thread) the range of the disc's graphics (BlurayGraphicsRange.h) from the video
-  //! of the play item being played, else of the playlist's first one; kept as it was without either
+  //! Hades: (player thread) the range and the matrix of the disc's graphics
+  //! (BlurayGraphicsRange.h) from the video of the play item being played, else of the
+  //! playlist's first one; kept as they were without either
   void UpdateGraphicsRange();
   //! Hades: (player thread) the range of the disc's graphics is range, as from says; each change is
   //! told in the log
   void SetGraphicsRange(KODI::BLURAYGRAPHICS::Range range, const char* from);
+  //! Hades: (player thread) the matrix of the palettes of the disc's graphics in SDR is matrix,
+  //! as from says; each change is told in the log
+  void SetGraphicsMatrix(KODI::BLURAYGRAPHICS::Matrix matrix, const char* from);
 
   IVideoPlayer* m_player = nullptr;
   BLURAY* m_bd = nullptr;
@@ -389,6 +393,11 @@ protected:
   std::atomic<KODI::BLURAYGRAPHICS::Range> m_graphicsRange{KODI::BLURAYGRAPHICS::Range::SDR};
   //! Hades: (player thread) the range was set once since the disc was opened
   bool m_graphicsRangeSet = false;
+  //! Hades: the matrix of the palettes of the disc's graphics in SDR (BlurayGraphicsRange.h,
+  //! the one of the video they go over): set on the player thread, read by the overlay callbacks
+  std::atomic<KODI::BLURAYGRAPHICS::Matrix> m_graphicsMatrix{KODI::BLURAYGRAPHICS::Matrix::BT601};
+  //! Hades: (player thread) the matrix was set once since the disc was opened
+  bool m_graphicsMatrixSet = false;
   //! Hades: BD-J presentation timing is on for this disc (navigation mode)
   bool m_bdjTiming = false;
   //! Hades: the last held sequence number handed to the player
