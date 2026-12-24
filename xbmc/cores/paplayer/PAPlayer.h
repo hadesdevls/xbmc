@@ -79,6 +79,9 @@ protected:
 private:
   struct StreamInfo
   {
+    void SetPcmInterval(int64_t position);
+    int64_t m_pcmFramesLeft{-1}; // -1 for an unbounded stream or passthrough
+
     std::unique_ptr<CFileItem> m_fileItem;
     std::unique_ptr<CFileItem> m_nextFileItem;
     CAudioDecoder m_decoder;             /* the stream decoder */
@@ -130,7 +133,7 @@ private:
   std::atomic<bool> m_fadingToPause{false};
   bool m_isPlaying = false;
   bool m_isPaused = false;
-  bool m_isFinished = false; /* if there are no more songs in the queue */
+  std::atomic<bool> m_isFinished{false}; /* if there are no more songs in the queue */
   bool m_fullScreen;
   unsigned int m_defaultCrossfadeMS = 0; /* how long the default crossfade is in ms */
   unsigned int m_upcomingCrossfadeMS = 0; /* how long the upcoming crossfade is in ms */
