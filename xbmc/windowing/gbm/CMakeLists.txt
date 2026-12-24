@@ -3,6 +3,7 @@ add_subdirectory(measure)
 
 set(SOURCES OptionalsReg.cpp
             BootOptions.cpp
+            StereoLines.cpp
             WinSystemGbm.cpp
             WinSystemGbmDisplaySwitch.cpp
             VideoSyncGbm.cpp
@@ -19,6 +20,7 @@ set(HEADERS OptionalsReg.h
             GBMUtils.h
             WinSystemGbmEGLContext.h
             GBMDPMSSupport.h
+            StereoLines.h
             FramePackedOwn.h
             FramePackingCheck.h
             DisplayValues.h)

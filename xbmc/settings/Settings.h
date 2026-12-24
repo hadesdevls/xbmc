@@ -753,6 +753,8 @@ public:
   //! side, the display is given the mode that says so, or is told by the vendor InfoFrame
   //! (0: never, 1: where the display and the driver have it). See DRMStereo.h.
   static constexpr auto SETTING_VIDEOSCREEN_HADES3DOUTPUT = "videoscreen.hades3doutput";
+  //! Hades: the displays that stay at the lines that they take in 3D (windowing/gbm/StereoLines.h)
+  static constexpr auto SETTING_VIDEOSCREEN_HADES3DLINES = "videoscreen.hades3dlines";
   // Hades: side by side on a display that shows two pictures, AR glasses in 3D (CStereoscopicsManager)
   static constexpr auto SETTING_VIDEOSCREEN_HADESTWOPICTURES = "videoscreen.hadestwopictures";
   // Hades: how a 3D video goes out: Automatic, HDR, SDR in BT.2020, SDR in BT.709 (KODI::UTILS::STEREO3D)

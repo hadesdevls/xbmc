@@ -407,6 +407,7 @@ constexpr std::string_view HADES_RESET[] = {
     "videoscreen.hadesdisplaywait", // (that of the display that is connected)
     "videoscreen.hadestry48hz",
     "videoscreen.hades3doutput",
+    "videoscreen.hades3dlines", // (asked again)
     "videoscreen.hades3dcolour",
     "videoscreen.hadestwopictures",
     // System > Dolby Vision

@@ -4148,6 +4148,16 @@
           </constraints>
           <control type="spinner" format="string" />
         </setting>
+        <!-- Hades: the displays that stay at the lines that they take in 3D, as the user answered (never shown:
+             windowing/gbm/StereoLines.h) -->
+        <setting id="videoscreen.hades3dlines" type="string">
+          <requirement>HAVE_GBM</requirement>
+          <level>4</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+        </setting>
         <!-- Hades: how a 3D video goes out (KODI::UTILS::STEREO3D), for those who try what a 3D TV or projector takes:
              Automatic, the default, is what Hades sends without it -->
         <setting id="videoscreen.hades3dcolour" type="integer" label="62600" help="62601">

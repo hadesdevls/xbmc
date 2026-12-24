@@ -15,6 +15,7 @@
 #include "GBMDPMSSupport.h"
 #include "ModeListRefresh.h"
 #include "OptionalsReg.h"
+#include "StereoLines.h" // (Hades)
 #include "ServiceBroker.h"
 #include "VideoSyncGbm.h"
 #include "application/Application.h"
@@ -1548,6 +1549,10 @@ bool CWinSystemGbm::GetStereoOutputMode(RESOLUTION res,
           sideBySide ? timing.iScreenHeight : timing.iScreenHeight / 2, entry.strMode,
           sideBySide ? entry.iScreenWidth / 2 : entry.iScreenWidth,
           sideBySide ? entry.iScreenHeight : entry.iScreenHeight / 2));
+      // (... and asked, once, where it is not known: StereoLines.h)
+      STEREO_LINES::GoesOut({sideBySide, timing.iScreenWidth, timing.iScreenHeight, entry.iScreenWidth,
+                             entry.iScreenHeight},
+                            m_edidHash);
     }
   }
   if (std::fabs(timing.fRefreshRate - entry.fRefreshRate) >= 0.01f)

@@ -3813,6 +3813,31 @@ msgctxt "#66991"
 msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
 msgstr "Los lentes 3D quitan más de la mitad de la luz. Esto sube los medios tonos de lo que se ve en 3D, igual en los dos ojos. El negro y el blanco más brillante no se mueven, y en 2D no cambia nada. No actúa en el Dolby Vision ni en el HDR que tu pantalla adapta por su cuenta."
 
+#. Hades: xbmc/windowing/gbm/StereoLines.cpp: the question about a 3D film that goes out with fewer lines. {0} the lines it goes out with ("1080p"), {1} what each eye has there ("960x1080"), {2} the lines it could have ("2160p"), {3} what each eye would have, {4} #66993 or #66994
+msgctxt "#66992"
+msgid "This display takes 3D only up to {0}: it goes out there, and the display switches to 3D by itself. Each eye has {1}.[CR]At {2} each eye would have {3}. {4}"
+msgstr "Esta pantalla acepta el 3D solo hasta {0}: sale así, y la pantalla se pone en 3D sola. Cada ojo tiene {1}.[CR]A {2} cada ojo tendría {3}. {4}"
+
+#. Hades: xbmc/windowing/gbm/StereoLines.cpp: the question about a 3D film that goes out with fewer lines. Goes in #66992 as {4}
+msgctxt "#66993"
+msgid "You then switch the display to 3D yourself, with its remote control, at the start and at the end of each film."
+msgstr "Entonces a la pantalla la pones en 3D tú, con su control remoto, al empezar y al terminar cada película."
+
+#. Hades: xbmc/windowing/gbm/StereoLines.cpp: the question about a 3D film that goes out with fewer lines. Goes in #66992 as {4}
+msgctxt "#66994"
+msgid "Hades then switches the projector to 3D over the network, and back at the end of the film."
+msgstr "Entonces Hades pone el proyector en 3D por la red, y lo deja como estaba al terminar la película."
+
+#. Hades: xbmc/windowing/gbm/StereoLines.cpp: the question about a 3D film that goes out with fewer lines. Button. {0} "2160p"
+msgctxt "#66995"
+msgid "Keep {0}"
+msgstr "Mantener {0}"
+
+#. Hades: xbmc/windowing/gbm/StereoLines.cpp: the question about a 3D film that goes out with fewer lines. Button. {0} "1080p"
+msgctxt "#66996"
+msgid "Stay at {0}"
+msgstr "Seguir a {0}"
+
 #. Hades: system/settings/settings.xml: videoscreen.hadesprojectorstereo
 msgctxt "#66997"
 msgid "Switch the projector to 3D"
