@@ -46,6 +46,9 @@ public:
    that would leave a handle open on the image and, on Windows, stop the user deleting or renaming
    it. A single open is therefore no cheaper than before; to make a run of opens share one mount,
    hold a CUDFMount across them.
+   Hades: the volume of an image that is not on a local disk is kept mounted for a minute after its
+   last holder let go, with its image closed (no handle, no connection: it is opened again at the
+   next read), and the next holder of it within that minute takes it as it is.
    \param image path to the image
    \return the mounted volume, or nullptr if the image could not be mounted
    */
@@ -56,9 +59,15 @@ public:
 private:
   CUDFContext() = default;
   bool Mount(const std::string& image);
+  //! Hades: the last holder let go (the deleter of what Get() hands out)
+  static void Release(CUDFContext* context);
 
   CUDFBlockInput m_blockInput;
   udfread* m_udf{nullptr};
+  //! Hades: the image, and whether its volume is kept after its last holder (Release())
+  std::string m_image;
+  bool m_keepIdle{false};
+  unsigned int m_reuses{0};
 };
 
 /*!
