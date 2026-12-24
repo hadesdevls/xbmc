@@ -53,6 +53,11 @@
 
 #include <gbm.h>
 
+extern "C"
+{
+#include <libavutil/mastering_display_metadata.h>
+}
+
 class IDispResource;
 
 namespace KODI
@@ -284,6 +289,10 @@ public:
   KODI::UTILS::Colorimetry GetColorimetry() const override { return m_colorimetry; }
   KODI::UTILS::Eotf GetEotf() const override { return m_eotf; }
   bool SetHDR(const VideoPicture* videoPicture) override;
+  //! Hades: the HDR static metadata of the picture whose HDR signalling SetHDR() left on the
+  //! output: the picture it was given (the video's, or the one made for the output from it), as
+  //! its own (before what videoscreen.hadeshdr10limiton tells the display)
+  bool FillCaptureHdrMetadata(KODI::RENDERING::CAPTURE::CaptureResult& result) override;
   //! Hades: what the video says of itself (GetSourceColour()) is that of this picture. SetHDR()
   //! takes it from the picture it is given; a renderer that gives SetHDR() a picture made for the
   //! output (an HDR10 or HLG picture mapped to SDR, or adapted to the display) tells the picture of
@@ -1210,6 +1219,18 @@ private:
   SourceColour m_sourceColour;
   //! Hades: the state before a change of it that is not known to have gone out (SettleHDR())
   std::optional<CHDRSignal::Before<CDRMPropertyBlob>> m_hdrBefore;
+  //! Hades: FillCaptureHdrMetadata(): the HDR static metadata of the picture whose HDR signalling
+  //! SetHDR() left on the output (none: none is signalled)
+  struct OutputHdrMetadata
+  {
+    bool hasDisplay = false;
+    AVMasteringDisplayMetadata display{};
+    bool hasLight = false;
+    AVContentLightMetadata light{};
+  };
+  void NoteOutputHdrMetadata(const VideoPicture* picture, bool sent);
+  mutable std::mutex m_outputHdrLock;
+  std::optional<OutputHdrMetadata> m_outputHdr;
   //! Hades: ... and the end of the HDR signalling, followed until the kernel has it, and asked for
   //! again where the driver refused it (CHDRSignal::EndRetry, AskHDREndAgain())
   CHDRSignal::EndRetry m_hdrEndRetry;

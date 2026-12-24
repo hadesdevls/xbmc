@@ -8,6 +8,7 @@
 
 #include "CaptureMetadata.h"
 
+#include "rendering/capture/CaptureTypes.h"
 #include "windowing/WinSystem.h"
 
 extern "C"
@@ -63,6 +64,14 @@ ImageColorMetadata GetOutputColorMetadata(CWinSystemBase& winSystem)
   // Display output is limited-range whenever videoscreen.limitedrange is on.
   color.range = winSystem.UseLimitedColor() ? AVCOL_RANGE_MPEG : AVCOL_RANGE_JPEG;
   return color;
+}
+
+bool FillOutputHdrMetadata(CWinSystemBase& winSystem, CaptureResult& result)
+{
+  // (an HLG picture is relative to the display that shows it: no metadata gives its peak)
+  if (result.color.transfer != AVCOL_TRC_SMPTE2084)
+    return false;
+  return winSystem.FillCaptureHdrMetadata(result);
 }
 
 } // namespace CAPTURE

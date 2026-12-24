@@ -7,6 +7,7 @@
  */
 
 #include "rendering/capture/CaptureMetadata.h"
+#include "rendering/capture/CaptureTypes.h"
 #include "utils/DisplayInfo.h"
 #include "windowing/WinSystem.h"
 
@@ -44,6 +45,19 @@ public:
   bool UseLimitedColor() override { return false; }
   KODI::UTILS::Eotf GetEotf() const override { return m_eotf; }
   bool HasCaptureFramebuffer() const override { return m_captureFramebuffer; }
+  // Hades: the metadata of the picture on the output, where the test gives them
+  bool FillCaptureHdrMetadata(CaptureResult& result) override
+  {
+    if (!m_peak)
+      return false;
+    result.hasDisplayMetadata = true;
+    result.displayMetadata = {};
+    result.displayMetadata.has_luminance = 1;
+    result.displayMetadata.max_luminance = AVRational{m_peak, 1};
+    result.hasLightMetadata = false;
+    return true;
+  }
+  int m_peak = 0;
 
 private:
   const KODI::UTILS::Eotf m_eotf;
@@ -81,4 +95,32 @@ TEST(TestCaptureMetadata, CaptureFramebufferOfHlgIsHlg)
 {
   CTestWinSystem winSystem(KODI::UTILS::Eotf::HLG, true);
   EXPECT_EQ(GetOutputColorMetadata(winSystem).transfer, AVCOL_TRC_ARIB_STD_B67);
+}
+
+// Hades: the metadata of the picture on the output go into a PQ capture, where they are known
+TEST(TestCaptureMetadata, OutputHdrMetadataOfPq)
+{
+  CTestWinSystem winSystem(KODI::UTILS::Eotf::PQ);
+  CaptureResult result;
+  result.color = GetOutputColorMetadata(winSystem);
+  // not known: the capture is left as it is
+  EXPECT_FALSE(FillOutputHdrMetadata(winSystem, result));
+  EXPECT_FALSE(result.hasDisplayMetadata);
+  winSystem.m_peak = 600;
+  EXPECT_TRUE(FillOutputHdrMetadata(winSystem, result));
+  EXPECT_TRUE(result.hasDisplayMetadata);
+  EXPECT_EQ(result.displayMetadata.max_luminance.num, 600);
+}
+
+TEST(TestCaptureMetadata, NoOutputHdrMetadataOfHlgOrSdr)
+{
+  for (const auto eotf : {KODI::UTILS::Eotf::HLG, KODI::UTILS::Eotf::TRADITIONAL_SDR})
+  {
+    CTestWinSystem winSystem(eotf);
+    winSystem.m_peak = 600;
+    CaptureResult result;
+    result.color = GetOutputColorMetadata(winSystem);
+    EXPECT_FALSE(FillOutputHdrMetadata(winSystem, result));
+    EXPECT_FALSE(result.hasDisplayMetadata);
+  }
 }

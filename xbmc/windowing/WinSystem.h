@@ -63,6 +63,10 @@ class IRenderLoop;
 class CVideoReferenceClock;
 
 struct VideoPicture;
+namespace KODI::RENDERING::CAPTURE
+{
+struct CaptureResult;
+}
 
 class CWinSystemBase
 {
@@ -191,6 +195,17 @@ public:
    * GetEotf() says then.)
    */
   virtual bool HasCaptureFramebuffer() const { return false; }
+  /*!
+   * \brief Hades: the HDR static metadata of the picture on the output, for a capture of it that
+   * is mapped to SDR: the mastering display and the light levels of the picture that the output
+   * shows (the video's own, or those of the picture made for the output from it), written into
+   * the hasDisplayMetadata, displayMetadata, hasLightMetadata and lightMetadata of the result
+   * \return false, and the result left as it is, where they are not known
+   */
+  virtual bool FillCaptureHdrMetadata(KODI::RENDERING::CAPTURE::CaptureResult& result)
+  {
+    return false;
+  }
   /*!
    * \brief That framebuffer, as it is for the frame that is being drawn
    * \param[out] width its size
