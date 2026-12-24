@@ -130,6 +130,9 @@ public:
   std::string OutputOfTheDisplay(bool passthrough,
                                  const KODI::UTILS::DisplayIdentity& driven,
                                  INTERNAL::DisplayOutputFound& found) const;
+  //! Hades: the outputs of every driver as the last enumeration listed them, each as
+  //! ("driver:name", its info), for CActiveAE::PublishSoundOutputs()
+  std::vector<std::pair<std::string, CAEDeviceInfo>> ListedOutputs() const;
   void Start();
   void Dispose();
   AEDeviceType GetDeviceType(const std::string &device);

@@ -329,6 +329,9 @@ protected:
   //! output of the display that Kodi uses, put in the setting when there is one; logged when what
   //! is found changes
   void ChooseOutputsForTheDisplay();
+  //! Hades: says the outputs whose sound is used to the windowing system
+  //! (KODI::UTILS::CSoundOutputsInUse), which keeps on the graphics output that carries it
+  void PublishSoundOutputs();
   //! \brief The device to use for a configured one (CActiveAESink::FollowDisplay(), and
   //! INTERNAL::OutputForSetting() for one that is not there), logged when it changes.
   //! \param followedBefore the output that this setting was following, empty when none; set to
@@ -416,6 +419,15 @@ protected:
   //! The audio data of the display of each output, the last ones read from a display of it in this
   //! run (DisplayAudioOf()), by "driver:name"
   std::map<std::string, AE::PCM::DisplayAudio> m_keptDisplayAudio;
+  //! Hades: of each output that had a display in this run, by "driver:name", the last display it
+  //! had and where its sound card is (PublishSoundOutputs())
+  struct SoundSeen
+  {
+    KODI::UTILS::DisplayIdentity identity;
+    std::string card;
+    std::vector<std::string> suppliers;
+  };
+  std::map<std::string, SoundSeen> m_soundSeen;
   //! The channels of "Number of channels" before LimitChannelsToDisplay() (2.0 for S/PDIF)
   int m_channelsSetting{AE_CH_LAYOUT_2_0};
   //! What DolbyForDisplay() last logged, empty when it was not the case
