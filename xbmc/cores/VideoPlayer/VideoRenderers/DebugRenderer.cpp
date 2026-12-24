@@ -129,6 +129,9 @@ void CDebugRenderer::Flush()
 
 CDebugRenderer::CRenderer::CRenderer() : OVERLAY::CRenderer()
 {
+  // Hades: the debug information has its own place on the screen, not the subtitles' (see
+  // OVERLAY::CRenderer::m_positionIsPlayers)
+  m_positionIsPlayers = false;
 }
 
 void CDebugRenderer::CRenderer::Render(int idx, float depth)
