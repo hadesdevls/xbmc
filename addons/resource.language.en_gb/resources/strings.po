@@ -33747,6 +33747,566 @@ msgctxt "#66729"
 msgid "Back right"
 msgstr ""
 
+#. Hades (3.0): why what the user set for the SDR of the display is not used
+msgctxt "#66730"
+msgid "The picture is SDR but goes out inside HDR: what is set for the SDR of your display is not used"
+msgstr ""
+
+#. Hades (3.0): group of settings: what corrects the display, the same for every film
+msgctxt "#66731"
+msgid "Your display, by hand"
+msgstr ""
+
+#. Hades (3.0): setting that opens a window of sliders
+msgctxt "#66732"
+msgid "Fine adjustment for SDR"
+msgstr ""
+
+#. Hades (3.0): help of #66732
+msgctxt "#66733"
+msgid "Black, white, gamma, red, green, blue, temperature and tint, in finer steps than those of a TV, for the SDR that goes out: SDR films, and HDR ones on a display without HDR. It is kept for each display and is the same for every film. With all of it at 0 the picture is as Hades makes it."
+msgstr ""
+
+#. Hades (3.0): setting that opens a window of sliders
+msgctxt "#66734"
+msgid "Fine adjustment for HDR"
+msgstr ""
+
+#. Hades (3.0): help of #66734
+msgctxt "#66735"
+msgid "The same for the HDR that Hades maps to your display: a display has another mode for it, and what is right for one is not for the other. It is kept for each display. It does not act on Dolby Vision that goes out natively, nor on HDR that the TV adapts by itself: there the TV makes the picture."
+msgstr ""
+
+#. Hades (3.0): setting: a file
+msgctxt "#66736"
+msgid "Table of greys for SDR"
+msgstr ""
+
+#. Hades (3.0): help of #66736 and #66738
+msgctxt "#66737"
+msgid "A file with a curve for red, another for green and another for blue, as a calibration program makes it with a meter: .cal, a one-dimensional .cube or a .clf. It goes after the 3D LUT, and both can be used at once. It is kept for each display."
+msgstr ""
+
+#. Hades (3.0): setting: a file
+msgctxt "#66738"
+msgid "Table of greys for HDR"
+msgstr ""
+
+#. Hades (3.0): setting that opens a window with eight numbers
+msgctxt "#66739"
+msgid "The colours of your display, measured"
+msgstr ""
+
+#. Hades (3.0): help of #66739
+msgctxt "#66740"
+msgid "For a display that was measured: the x and the y of its red, green, blue and white. Where Hades maps a film, no colour then goes past what your display can show. Left empty, the colours are those that its settings or the display itself say. It is kept for each display."
+msgstr ""
+
+#. Hades (3.0): group of settings: what changes the film; a picture profile can hold it
+msgctxt "#66741"
+msgid "The film, to your taste"
+msgstr ""
+
+#. Hades (3.0): setting, from -100 to 100
+msgctxt "#66742"
+msgid "Where the highlights start to be compressed"
+msgstr ""
+
+#. Hades (3.0): help of #66742
+msgctxt "#66743"
+msgid "A film brighter than your display has to be compressed. Lower: earlier, with more detail left in the highlights and a dimmer picture. Higher: later, with the picture as bright as it was mastered up to further up, and less detail in the highlights. A scene that fits in your display is not touched."
+msgstr ""
+
+#. Hades (3.0): setting, from -100 to 100
+msgctxt "#66744"
+msgid "Highlights"
+msgstr ""
+
+#. Hades (3.0): help of #66744
+msgctxt "#66745"
+msgid "The light just under the maximum. Lower: the highlights are further apart from each other, with more detail. Higher: they are brighter. The maximum does not move."
+msgstr ""
+
+#. Hades (3.0): setting, from -100 to 100
+msgctxt "#66746"
+msgid "Midtones"
+msgstr ""
+
+#. Hades (3.0): help of #66746
+msgctxt "#66747"
+msgid "The light of faces and rooms, darker or brighter. Black and the maximum do not move."
+msgstr ""
+
+#. Hades (3.0): setting, from -100 to 100
+msgctxt "#66748"
+msgid "Shadows"
+msgstr ""
+
+#. Hades (3.0): help of #66748
+msgctxt "#66749"
+msgid "What is almost black, more hidden or easier to see. Black itself stays black."
+msgstr ""
+
+#. Hades (3.0): setting, from -100 to 100
+msgctxt "#66750"
+msgid "Colour of the highlights"
+msgstr ""
+
+#. Hades (3.0): help of #66750
+msgctxt "#66751"
+msgid "Lower: the brightest lights go to white, as film does. Higher: they keep more of their own colour. It acts only in the scenes that do not fit in your display."
+msgstr ""
+
+#. Hades (3.0): setting: seconds
+msgctxt "#66752"
+msgid "Time to follow a brighter scene"
+msgstr ""
+
+#. Hades (3.0): help of #66752
+msgctxt "#66753"
+msgid "Within a scene of HDR10 that is measured, how long the picture takes to settle when something brighter appears. At once is the most faithful; a cut to another scene is always followed at once."
+msgstr ""
+
+#. Hades (3.0): setting: seconds
+msgctxt "#66754"
+msgid "Time to follow a dimmer scene"
+msgstr ""
+
+#. Hades (3.0): help of #66754
+msgctxt "#66755"
+msgid "How long it takes to open up again when that light goes away within the same scene. As Hades does it, it waits for the next scene, so that nothing is seen to move."
+msgstr ""
+
+#. Hades (3.0): setting: cd/m2
+msgctxt "#66756"
+msgid "Maximum light of the film"
+msgstr ""
+
+#. Hades (3.0): help of #66756
+msgctxt "#66757"
+msgid "For an HDR10 film whose data say less or more than it has. By default, what the film says, or what is measured in each scene. If less is typed than the film has, what passes it is lost."
+msgstr ""
+
+#. Hades (3.0): setting: one of the curves that the user drew
+msgctxt "#66758"
+msgid "Your curve"
+msgstr ""
+
+#. Hades (3.0): help of #66758
+msgctxt "#66759"
+msgid "One of the curves drawn on the Hades page of your phone or computer. Some correct the automatic curve of each scene and others replace it. Black, the maximum of your display and the order of the lights are always kept."
+msgstr ""
+
+#. Hades (3.0): a value of #66758: no curve of the user's
+msgctxt "#66760"
+msgid "The automatic one"
+msgstr ""
+
+#. Hades (3.0): a value of #66756
+msgctxt "#66761"
+msgid "What the film says"
+msgstr ""
+
+#. Hades (3.0): a value of #66752
+msgctxt "#66762"
+msgid "At once"
+msgstr ""
+
+#. Hades (3.0): a value of #66754
+msgctxt "#66763"
+msgid "Not until the next scene"
+msgstr ""
+
+#. Hades (3.0): a time in seconds, such as 1.5 s
+msgctxt "#66764"
+msgid "{0:.1f} s"
+msgstr ""
+
+#. Hades (3.0): a share with its sign, such as +5 %
+msgctxt "#66765"
+msgid "{0:+d} %"
+msgstr ""
+
+#. Hades (3.0): degrees with their sign, such as +5°
+msgctxt "#66766"
+msgid "{0:+d}°"
+msgstr ""
+
+#. Hades (3.0): setting, from -100 (black and white) to 100
+msgctxt "#66767"
+msgid "Saturation"
+msgstr ""
+
+#. Hades (3.0): help of #66767
+msgctxt "#66768"
+msgid "How strong the colours of the film are, greys and whites aside: those never change. At the lowest the film is in black and white. No colour goes past what your display can show."
+msgstr ""
+
+#. Hades (3.0): setting: degrees
+msgctxt "#66769"
+msgid "Hue"
+msgstr ""
+
+#. Hades (3.0): help of #66769
+msgctxt "#66770"
+msgid "It turns all the colours at once: reds towards orange and greens towards blue, or the other way round. Greys and whites do not change."
+msgstr ""
+
+#. Hades (3.0): setting
+msgctxt "#66771"
+msgid "Saturation of the reds"
+msgstr ""
+
+#. Hades (3.0): setting
+msgctxt "#66772"
+msgid "Saturation of the yellows"
+msgstr ""
+
+#. Hades (3.0): setting
+msgctxt "#66773"
+msgid "Saturation of the greens"
+msgstr ""
+
+#. Hades (3.0): setting
+msgctxt "#66774"
+msgid "Saturation of the cyans"
+msgstr ""
+
+#. Hades (3.0): setting
+msgctxt "#66775"
+msgid "Saturation of the blues"
+msgstr ""
+
+#. Hades (3.0): setting
+msgctxt "#66776"
+msgid "Saturation of the magentas"
+msgstr ""
+
+#. Hades (3.0): help of #66771 to #66776
+msgctxt "#66777"
+msgid "Only of that colour, with the ones beside it joined smoothly. Greys and whites do not change."
+msgstr ""
+
+#. Hades (3.0): setting: degrees
+msgctxt "#66778"
+msgid "Hue of the reds"
+msgstr ""
+
+#. Hades (3.0): setting: degrees
+msgctxt "#66779"
+msgid "Hue of the yellows"
+msgstr ""
+
+#. Hades (3.0): setting: degrees
+msgctxt "#66780"
+msgid "Hue of the greens"
+msgstr ""
+
+#. Hades (3.0): setting: degrees
+msgctxt "#66781"
+msgid "Hue of the cyans"
+msgstr ""
+
+#. Hades (3.0): setting: degrees
+msgctxt "#66782"
+msgid "Hue of the blues"
+msgstr ""
+
+#. Hades (3.0): setting: degrees
+msgctxt "#66783"
+msgid "Hue of the magentas"
+msgstr ""
+
+#. Hades (3.0): help of #66778 to #66783
+msgctxt "#66784"
+msgid "It takes that colour towards the ones beside it, and leaves the rest as they are."
+msgstr ""
+
+#. Hades (3.0): a slider
+msgctxt "#66785"
+msgid "Black"
+msgstr ""
+
+#. Hades (3.0): a slider
+msgctxt "#66786"
+msgid "White"
+msgstr ""
+
+#. Hades (3.0): a slider
+msgctxt "#66787"
+msgid "Gamma"
+msgstr ""
+
+#. Hades (3.0): a slider: how much of red there is in what is bright
+msgctxt "#66788"
+msgid "Red, in the light"
+msgstr ""
+
+#. Hades (3.0): a slider
+msgctxt "#66789"
+msgid "Green, in the light"
+msgstr ""
+
+#. Hades (3.0): a slider
+msgctxt "#66790"
+msgid "Blue, in the light"
+msgstr ""
+
+#. Hades (3.0): a slider: how much of red there is in what is dark
+msgctxt "#66791"
+msgid "Red, in the dark"
+msgstr ""
+
+#. Hades (3.0): a slider
+msgctxt "#66792"
+msgid "Green, in the dark"
+msgstr ""
+
+#. Hades (3.0): a slider
+msgctxt "#66793"
+msgid "Blue, in the dark"
+msgstr ""
+
+#. Hades (3.0): a slider: kelvin
+msgctxt "#66794"
+msgid "Temperature of the white"
+msgstr ""
+
+#. Hades (3.0): a slider: from magenta to green
+msgctxt "#66795"
+msgid "Tint of the white"
+msgstr ""
+
+#. Hades (3.0): help of #66785
+msgctxt "#66796"
+msgid "It lifts or lowers what is almost black, for a display that hides the shadows or shows its black grey."
+msgstr ""
+
+#. Hades (3.0): help of #66786
+msgctxt "#66797"
+msgid "How much of the maximum light is taken away. There is no more than the maximum of your display to give."
+msgstr ""
+
+#. Hades (3.0): help of #66787
+msgctxt "#66798"
+msgid "Higher: darker midtones, as on a display with a higher gamma. Black and white do not move."
+msgstr ""
+
+#. Hades (3.0): help of #66788 to #66790
+msgctxt "#66799"
+msgid "How much of this colour there is in the bright part of the picture. More of one is less of the other two: nothing goes past the maximum."
+msgstr ""
+
+#. Hades (3.0): help of #66791 to #66793
+msgctxt "#66800"
+msgid "How much of this colour there is next to black. It fades towards white, where it does nothing."
+msgstr ""
+
+#. Hades (3.0): help of #66794
+msgctxt "#66801"
+msgid "Lower: a warmer white. Higher: a bluer one. The white of films is 6500 K."
+msgstr ""
+
+#. Hades (3.0): help of #66795
+msgctxt "#66802"
+msgid "The white, greener or more magenta."
+msgstr ""
+
+#. Hades (3.0): button of a window of sliders
+msgctxt "#66803"
+msgid "Back to normal"
+msgstr ""
+
+#. Hades (3.0): help of #66803
+msgctxt "#66804"
+msgid "Everything in this window goes back to its centre."
+msgstr ""
+
+#. Hades (3.0): button of a window of sliders
+msgctxt "#66805"
+msgid "Compare: the left half without it"
+msgstr ""
+
+#. Hades (3.0): help of #66805
+msgctxt "#66806"
+msgid "For 15 seconds, the left half of the film goes without the adjustments of your display. This window steps aside meanwhile: OK brings it back."
+msgstr ""
+
+#. Hades (3.0): a number that a meter gives (CIE 1931)
+msgctxt "#66807"
+msgid "Red, x"
+msgstr ""
+
+#. Hades (3.0): a number that a meter gives (CIE 1931)
+msgctxt "#66808"
+msgid "Red, y"
+msgstr ""
+
+#. Hades (3.0): a number that a meter gives (CIE 1931)
+msgctxt "#66809"
+msgid "Green, x"
+msgstr ""
+
+#. Hades (3.0): a number that a meter gives (CIE 1931)
+msgctxt "#66810"
+msgid "Green, y"
+msgstr ""
+
+#. Hades (3.0): a number that a meter gives (CIE 1931)
+msgctxt "#66811"
+msgid "Blue, x"
+msgstr ""
+
+#. Hades (3.0): a number that a meter gives (CIE 1931)
+msgctxt "#66812"
+msgid "Blue, y"
+msgstr ""
+
+#. Hades (3.0): a number that a meter gives (CIE 1931)
+msgctxt "#66813"
+msgid "White, x"
+msgstr ""
+
+#. Hades (3.0): a number that a meter gives (CIE 1931)
+msgctxt "#66814"
+msgid "White, y"
+msgstr ""
+
+#. Hades (3.0): help of #66807 to #66814
+msgctxt "#66815"
+msgid "As a meter gives it. The white of films is 0.3127 and 0.3290."
+msgstr ""
+
+#. Hades (3.0): notice: the numbers of #66807 to #66814 cannot be the colours of a display
+msgctxt "#66816"
+msgid "They cannot be the colours of a display, and are not used"
+msgstr ""
+
+#. Hades (3.0): button of the video settings of the player, and the heading of the window that it opens
+msgctxt "#66817"
+msgid "The film, by hand"
+msgstr ""
+
+#. Hades (3.0): button of the video settings of the player
+msgctxt "#66818"
+msgid "Your display, by hand"
+msgstr ""
+
+#. Hades (3.0): help of a slider that a picture profile holds
+msgctxt "#66819"
+msgid "The picture profile of this film sets it: it is changed in the profile."
+msgstr ""
+
+#. Hades (3.0): the state of a part of what is set by hand
+msgctxt "#66820"
+msgid "Nothing is set"
+msgstr ""
+
+#. Hades (3.0): the state of a part of what is set by hand
+msgctxt "#66821"
+msgid "In use"
+msgstr ""
+
+#. Hades (3.0): the state of a part of what is set by hand
+msgctxt "#66822"
+msgid "The TV makes this picture"
+msgstr ""
+
+#. Hades (3.0): the state of a part of what is set by hand
+msgctxt "#66823"
+msgid "This video is drawn without shaders (DRM PRIME)"
+msgstr ""
+
+#. Hades (3.0): the state of a part of what is set by hand
+msgctxt "#66824"
+msgid "This picture is not mapped to the display"
+msgstr ""
+
+#. Hades (3.0): the state of a part of what is set by hand
+msgctxt "#66825"
+msgid "The scenes of this film are not being measured"
+msgstr ""
+
+#. Hades (3.0): the state of a part of what is set by hand
+msgctxt "#66826"
+msgid "This film says it scene by scene"
+msgstr ""
+
+#. Hades (3.0): the state of a part of what is set by hand
+msgctxt "#66827"
+msgid "It cannot be used"
+msgstr ""
+
+#. Hades (3.0): the state of a part of what is set by hand
+msgctxt "#66828"
+msgid "It is being read"
+msgstr ""
+
+#. Hades (3.0): the state of a part of what is set by hand
+msgctxt "#66829"
+msgid "It could not be drawn, so the picture goes without it"
+msgstr ""
+
+#. Hades (3.0): the state of a part of what is set by hand
+msgctxt "#66830"
+msgid "No video is playing"
+msgstr ""
+
+#. Hades (3.0): the player information, one or two words: the curve is not the automatic one
+msgctxt "#66839"
+msgid "curve by hand"
+msgstr ""
+
+#. Hades (3.0): the player information, one or two words: the saturation or the hue were changed
+msgctxt "#66840"
+msgid "colour by hand"
+msgstr ""
+
+#. Hades (3.0): the player information, one or two words: how long a scene takes to settle was changed
+msgctxt "#66841"
+msgid "scenes slowed by hand"
+msgstr ""
+
+#. Hades (3.0): the player information, one or two words: the peak of the film was typed
+msgctxt "#66842"
+msgid "film light typed"
+msgstr ""
+
+#. Hades (3.0): the player information, a line's name: the parts that are set by hand and in use follow
+msgctxt "#66843"
+msgid "By hand"
+msgstr ""
+
+#. Hades (3.0): the player information, one or two words: the values of #66732 and #66734
+msgctxt "#66844"
+msgid "fine adjustment"
+msgstr ""
+
+#. Hades (3.0): the player information, one word: the files of #66736 and #66738
+msgctxt "#66845"
+msgid "greys"
+msgstr ""
+
+#. Hades (3.0): the player information, one word: the numbers of #66739
+msgctxt "#66846"
+msgid "colours"
+msgstr ""
+
+#. Hades (3.0): the player information, after the name of the file of a 3D LUT: the display is also adjusted by hand
+msgctxt "#66847"
+msgid "by hand"
+msgstr ""
+
+#. Hades (3.0): the player information, a few words: why what is set for the SDR of the display is not used
+msgctxt "#66848"
+msgid "not applied: SDR sent as HDR"
+msgstr ""
+
+#. Hades (3.0): why what the user set for the colour of the film is not used: it was taken back in the middle of the video
+msgctxt "#66849"
+msgid "Off for this video, so that it plays smoothly"
+msgstr ""
+
 #. Hades, the projector: help of 66358
 #: xbmc/dialogs/GUIDialogHadesProjector.cpp
 msgctxt "#66900"

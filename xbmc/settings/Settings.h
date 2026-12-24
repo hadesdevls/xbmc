@@ -504,6 +504,39 @@ public:
   static constexpr auto SETTING_VIDEOSCREEN_HADESLUT3DHDR = "videoscreen.hadeslut3dhdr";
   static constexpr auto SETTING_VIDEOSCREEN_HADESLUT3DRANGE = "videoscreen.hadeslut3drange";
   static constexpr auto SETTING_VIDEOSCREEN_HADESLUT3DSDRGAMUT = "videoscreen.hadeslut3dsdrgamut";
+  // Hades (3.0): the picture by hand (windowing/gbm/PictureByHand.h). Of the display, kept for each one: its fine
+  // adjustment, its greys (a file) and its own colours
+  static constexpr auto SETTING_VIDEOSCREEN_HADESFINESDR = "videoscreen.hadesfinesdr";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESFINEHDR = "videoscreen.hadesfinehdr";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESGREYSDR = "videoscreen.hadesgreysdr";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESGREYHDR = "videoscreen.hadesgreyhdr";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDISPLAYCOLOURS = "videoscreen.hadesdisplaycolours";
+  // ... and of the film, which a picture profile can give: the shape of the curve, the times of the scenes, the peak of
+  // the film, the curve drawn by hand (and the curves that were drawn), and the colour, all of it and by six colours
+  static constexpr auto SETTING_VIDEOSCREEN_HADESMAPSTART = "videoscreen.hadesmapstart";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESMAPSHOULDER = "videoscreen.hadesmapshoulder";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESMAPMIDTONES = "videoscreen.hadesmapmidtones";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESMAPSHADOWS = "videoscreen.hadesmapshadows";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESMAPCOLOUR = "videoscreen.hadesmapcolour";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESSCENERISE = "videoscreen.hadesscenerise";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESSCENEFALL = "videoscreen.hadesscenefall";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESFILMPEAK = "videoscreen.hadesfilmpeak";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESCURVE = "videoscreen.hadescurve";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESCURVES = "videoscreen.hadescurves";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESSATURATION = "videoscreen.hadessaturation";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESHUE = "videoscreen.hadeshue";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESSATRED = "videoscreen.hadessatred";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESSATYELLOW = "videoscreen.hadessatyellow";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESSATGREEN = "videoscreen.hadessatgreen";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESSATCYAN = "videoscreen.hadessatcyan";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESSATBLUE = "videoscreen.hadessatblue";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESSATMAGENTA = "videoscreen.hadessatmagenta";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESHUERED = "videoscreen.hadeshuered";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESHUEYELLOW = "videoscreen.hadeshueyellow";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESHUEGREEN = "videoscreen.hadeshuegreen";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESHUECYAN = "videoscreen.hadeshuecyan";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESHUEBLUE = "videoscreen.hadeshueblue";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESHUEMAGENTA = "videoscreen.hadeshuemagenta";
   //! Hades: the test patterns (an action: the package hades-patterns, /usr/share/hades/patterns)
   static constexpr auto SETTING_VIDEOSCREEN_HADESPATTERNS = "videoscreen.hadespatterns";
   //! Hades: HDR where RGB would be 8 bits: 0 in YCbCr 4:2:0 at 10 bits (the default), 1 in RGB

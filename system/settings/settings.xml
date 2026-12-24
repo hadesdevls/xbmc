@@ -6787,7 +6787,7 @@
         <constraints>
           <allowempty>true</allowempty>
           <writable>false</writable>
-          <masking>.cube|.3dl|.3dlut|.cal</masking>
+          <masking>.cube|.3dl|.3dlut|.cal|.clf</masking>
         </constraints>
         <control type="button" format="file">
           <heading>62803</heading>
@@ -6808,7 +6808,7 @@
         <constraints>
           <allowempty>true</allowempty>
           <writable>false</writable>
-          <masking>.cube|.3dl|.3dlut|.cal</masking>
+          <masking>.cube|.3dl|.3dlut|.cal|.clf</masking>
         </constraints>
         <control type="button" format="file">
           <heading>62805</heading>
@@ -6871,6 +6871,559 @@
         </requirement>
         <level>2</level>
         <control type="button" format="action" />
+      </setting>
+      </group>
+      <!-- Hades (3.0): the picture by hand (windowing/gbm/PictureByHand.h). What corrects the display, kept for each one
+           (special://profile/hades-display-values.txt) and the same for every film: black, white, gamma and white
+           point in finer steps than a TV's, a table of greys besides the 3D LUT, and the display's own colours as a
+           meter gives them. All of it empty by default: nothing is drawn for it. The fine adjustment is a text that a
+           window of sliders writes (CGUIDialogHadesPicture). -->
+      <group id="3" label="66731">
+      <setting id="videoscreen.hadesfinesdr" type="string" label="66732" help="66733">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>2</level>
+        <default></default>
+        <constraints>
+          <allowempty>true</allowempty>
+        </constraints>
+        <control type="button" format="action">
+          <hidevalue>true</hidevalue>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadesfinehdr" type="string" label="66734" help="66735">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>2</level>
+        <default></default>
+        <constraints>
+          <allowempty>true</allowempty>
+        </constraints>
+        <control type="button" format="action">
+          <hidevalue>true</hidevalue>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadesgreysdr" type="path" label="66736" help="66737">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default></default>
+        <constraints>
+          <allowempty>true</allowempty>
+          <writable>false</writable>
+          <masking>.cube|.cal|.clf</masking>
+        </constraints>
+        <control type="button" format="file">
+          <heading>66736</heading>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadesgreyhdr" type="path" label="66738" help="66737">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default></default>
+        <constraints>
+          <allowempty>true</allowempty>
+          <writable>false</writable>
+          <masking>.cube|.cal|.clf</masking>
+        </constraints>
+        <control type="button" format="file">
+          <heading>66738</heading>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadesdisplaycolours" type="string" label="66739" help="66740">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default></default>
+        <constraints>
+          <allowempty>true</allowempty>
+        </constraints>
+        <control type="button" format="action">
+          <hidevalue>true</hidevalue>
+        </control>
+      </setting>
+      </group>
+      <!-- Hades (3.0): ... and what changes the film, which a picture profile can hold (settings/HadesProfiles.h). 0 in all
+           of it is the picture as Hades makes it, byte for byte -->
+      <group id="4" label="66741">
+      <setting id="videoscreen.hadesmapmidtones" type="integer" label="66746" help="66747">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>2</level>
+        <default>0</default>
+        <constraints>
+          <minimum>-100</minimum>
+          <step>5</step>
+          <maximum>100</maximum>
+        </constraints>
+        <control type="slider" format="integer">
+          <popup>true</popup>
+          <heading>66746</heading>
+          <formatlabel>66765</formatlabel>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadesmapshadows" type="integer" label="66748" help="66749">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>2</level>
+        <default>0</default>
+        <constraints>
+          <minimum>-100</minimum>
+          <step>5</step>
+          <maximum>100</maximum>
+        </constraints>
+        <control type="slider" format="integer">
+          <popup>true</popup>
+          <heading>66748</heading>
+          <formatlabel>66765</formatlabel>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadesmapshoulder" type="integer" label="66744" help="66745">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>2</level>
+        <default>0</default>
+        <constraints>
+          <minimum>-100</minimum>
+          <step>5</step>
+          <maximum>100</maximum>
+        </constraints>
+        <control type="slider" format="integer">
+          <popup>true</popup>
+          <heading>66744</heading>
+          <formatlabel>66765</formatlabel>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadesmapstart" type="integer" label="66742" help="66743">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>2</level>
+        <default>0</default>
+        <constraints>
+          <minimum>-100</minimum>
+          <step>5</step>
+          <maximum>100</maximum>
+        </constraints>
+        <control type="slider" format="integer">
+          <popup>true</popup>
+          <heading>66742</heading>
+          <formatlabel>66765</formatlabel>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadesmapcolour" type="integer" label="66750" help="66751">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>2</level>
+        <default>0</default>
+        <constraints>
+          <minimum>-100</minimum>
+          <step>5</step>
+          <maximum>100</maximum>
+        </constraints>
+        <control type="slider" format="integer">
+          <popup>true</popup>
+          <heading>66750</heading>
+          <formatlabel>66765</formatlabel>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadescurve" type="integer" label="66758" help="66759">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>0</default>
+        <constraints>
+          <options>hadescurves</options>
+        </constraints>
+        <control type="list" format="string">
+          <heading>66758</heading>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadesscenerise" type="integer" label="66752" help="66753">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>0</default>
+        <constraints>
+          <options>hadesscenerises</options>
+        </constraints>
+        <control type="list" format="string">
+          <heading>66752</heading>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadesscenefall" type="integer" label="66754" help="66755">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>0</default>
+        <constraints>
+          <options>hadesscenefalls</options>
+        </constraints>
+        <control type="list" format="string">
+          <heading>66754</heading>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadesfilmpeak" type="integer" label="66756" help="66757">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>0</default>
+        <constraints>
+          <options>hadesfilmpeaks</options>
+        </constraints>
+        <control type="list" format="string">
+          <heading>66756</heading>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadessaturation" type="integer" label="66767" help="66768">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>2</level>
+        <default>0</default>
+        <constraints>
+          <minimum>-100</minimum>
+          <step>1</step>
+          <maximum>100</maximum>
+        </constraints>
+        <control type="slider" format="integer">
+          <popup>true</popup>
+          <heading>66767</heading>
+          <formatlabel>66765</formatlabel>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadeshue" type="integer" label="66769" help="66770">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>2</level>
+        <default>0</default>
+        <constraints>
+          <minimum>-30</minimum>
+          <step>1</step>
+          <maximum>30</maximum>
+        </constraints>
+        <control type="slider" format="integer">
+          <popup>true</popup>
+          <heading>66769</heading>
+          <formatlabel>66766</formatlabel>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadessatred" type="integer" label="66771" help="66777">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>0</default>
+        <constraints>
+          <minimum>-100</minimum>
+          <step>1</step>
+          <maximum>100</maximum>
+        </constraints>
+        <control type="slider" format="integer">
+          <popup>true</popup>
+          <heading>66771</heading>
+          <formatlabel>66765</formatlabel>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadessatyellow" type="integer" label="66772" help="66777">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>0</default>
+        <constraints>
+          <minimum>-100</minimum>
+          <step>1</step>
+          <maximum>100</maximum>
+        </constraints>
+        <control type="slider" format="integer">
+          <popup>true</popup>
+          <heading>66772</heading>
+          <formatlabel>66765</formatlabel>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadessatgreen" type="integer" label="66773" help="66777">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>0</default>
+        <constraints>
+          <minimum>-100</minimum>
+          <step>1</step>
+          <maximum>100</maximum>
+        </constraints>
+        <control type="slider" format="integer">
+          <popup>true</popup>
+          <heading>66773</heading>
+          <formatlabel>66765</formatlabel>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadessatcyan" type="integer" label="66774" help="66777">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>0</default>
+        <constraints>
+          <minimum>-100</minimum>
+          <step>1</step>
+          <maximum>100</maximum>
+        </constraints>
+        <control type="slider" format="integer">
+          <popup>true</popup>
+          <heading>66774</heading>
+          <formatlabel>66765</formatlabel>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadessatblue" type="integer" label="66775" help="66777">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>0</default>
+        <constraints>
+          <minimum>-100</minimum>
+          <step>1</step>
+          <maximum>100</maximum>
+        </constraints>
+        <control type="slider" format="integer">
+          <popup>true</popup>
+          <heading>66775</heading>
+          <formatlabel>66765</formatlabel>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadessatmagenta" type="integer" label="66776" help="66777">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>0</default>
+        <constraints>
+          <minimum>-100</minimum>
+          <step>1</step>
+          <maximum>100</maximum>
+        </constraints>
+        <control type="slider" format="integer">
+          <popup>true</popup>
+          <heading>66776</heading>
+          <formatlabel>66765</formatlabel>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadeshuered" type="integer" label="66778" help="66784">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>0</default>
+        <constraints>
+          <minimum>-30</minimum>
+          <step>1</step>
+          <maximum>30</maximum>
+        </constraints>
+        <control type="slider" format="integer">
+          <popup>true</popup>
+          <heading>66778</heading>
+          <formatlabel>66766</formatlabel>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadeshueyellow" type="integer" label="66779" help="66784">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>0</default>
+        <constraints>
+          <minimum>-30</minimum>
+          <step>1</step>
+          <maximum>30</maximum>
+        </constraints>
+        <control type="slider" format="integer">
+          <popup>true</popup>
+          <heading>66779</heading>
+          <formatlabel>66766</formatlabel>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadeshuegreen" type="integer" label="66780" help="66784">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>0</default>
+        <constraints>
+          <minimum>-30</minimum>
+          <step>1</step>
+          <maximum>30</maximum>
+        </constraints>
+        <control type="slider" format="integer">
+          <popup>true</popup>
+          <heading>66780</heading>
+          <formatlabel>66766</formatlabel>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadeshuecyan" type="integer" label="66781" help="66784">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>0</default>
+        <constraints>
+          <minimum>-30</minimum>
+          <step>1</step>
+          <maximum>30</maximum>
+        </constraints>
+        <control type="slider" format="integer">
+          <popup>true</popup>
+          <heading>66781</heading>
+          <formatlabel>66766</formatlabel>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadeshueblue" type="integer" label="66782" help="66784">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>0</default>
+        <constraints>
+          <minimum>-30</minimum>
+          <step>1</step>
+          <maximum>30</maximum>
+        </constraints>
+        <control type="slider" format="integer">
+          <popup>true</popup>
+          <heading>66782</heading>
+          <formatlabel>66766</formatlabel>
+        </control>
+      </setting>
+      <setting id="videoscreen.hadeshuemagenta" type="integer" label="66783" help="66784">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>3</level>
+        <default>0</default>
+        <constraints>
+          <minimum>-30</minimum>
+          <step>1</step>
+          <maximum>30</maximum>
+        </constraints>
+        <control type="slider" format="integer">
+          <popup>true</popup>
+          <heading>66783</heading>
+          <formatlabel>66766</formatlabel>
+        </control>
+      </setting>
+      <!-- (the curves that were drawn, as text: hidden, the page of Hades writes them) -->
+      <setting id="videoscreen.hadescurves" type="string">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>4</level>
+        <default></default>
+        <constraints>
+          <allowempty>true</allowempty>
+        </constraints>
       </setting>
       </group>
     </category>

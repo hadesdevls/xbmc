@@ -513,6 +513,33 @@ constexpr std::string_view HADES_RESET[] = {
     "services.hadesweb",
     // Media > Pictures
     "pictures.hadesmotionphotos",
+    // System > Picture calibration: the picture by hand (that of the display that is connected; the files are kept, below)
+    "videoscreen.hadesfinesdr",
+    "videoscreen.hadesfinehdr",
+    "videoscreen.hadesdisplaycolours",
+    "videoscreen.hadesmapmidtones",
+    "videoscreen.hadesmapshadows",
+    "videoscreen.hadesmapshoulder",
+    "videoscreen.hadesmapstart",
+    "videoscreen.hadesmapcolour",
+    "videoscreen.hadescurve",
+    "videoscreen.hadesscenerise",
+    "videoscreen.hadesscenefall",
+    "videoscreen.hadesfilmpeak",
+    "videoscreen.hadessaturation",
+    "videoscreen.hadeshue",
+    "videoscreen.hadessatred",
+    "videoscreen.hadessatyellow",
+    "videoscreen.hadessatgreen",
+    "videoscreen.hadessatcyan",
+    "videoscreen.hadessatblue",
+    "videoscreen.hadessatmagenta",
+    "videoscreen.hadeshuered",
+    "videoscreen.hadeshueyellow",
+    "videoscreen.hadeshuegreen",
+    "videoscreen.hadeshuecyan",
+    "videoscreen.hadeshueblue",
+    "videoscreen.hadeshuemagenta",
 };
 
 // The settings of Hades that the reset keeps, and why.
@@ -525,6 +552,10 @@ constexpr std::string_view HADES_RESET_KEPT[] = {
     // files of the user: the 3D LUTs
     "videoscreen.hadeslut3dsdr",
     "videoscreen.hadeslut3dhdr",
+    // ... the tables of greys of the displays, and the curves that the user drew (none in use after the reset, above)
+    "videoscreen.hadesgreysdr",
+    "videoscreen.hadesgreyhdr",
+    "videoscreen.hadescurves",
     // ... and the picture profiles (off after the reset, above)
     "videoscreen.hadesprofilestext",
     // a preference of language, as Kodi's own language settings that the reset does not touch

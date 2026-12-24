@@ -29,7 +29,8 @@ if(TARGET ${APP_NAME_LC}::OpenGLES)
   list(APPEND SOURCES WinSystemGbmGLESContext.cpp
                       WinSystemGbmGLESStereo.cpp
                       OwnScanout.cpp
-                      StereoRowInterleave.cpp)
+                      StereoRowInterleave.cpp
+                      PictureByHandKodi.cpp)
   list(APPEND HEADERS WinSystemGbmGLESContext.h
                       AddonDraw.h
                       OwnScanout.h
@@ -45,7 +46,9 @@ if(TARGET ${APP_NAME_LC}::OpenGLES)
                       HdrMoreBits.h
                       DVEngineSettings.h
                       DVPathChoice.h
-                      ProfileMapping.h)
+                      ProfileMapping.h
+                      PictureByHand.h
+                      PictureByHandKodi.h)
 endif()
 
 core_add_library(windowing_gbm)
