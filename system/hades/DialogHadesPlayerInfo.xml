@@ -2982,7 +2982,16 @@
 				<top>-220</top>
 				<height>374</height>
 				<texture border="40">special://xbmc/system/hades/dialogs-dialog-bg-nobo.png</texture>
-				<visible>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5555)</visible>
+				<visible>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5555) + String.IsEmpty(Window(Home).Property(hades.dv.passes))</visible>
+				<aspectratio>stretch</aspectratio>
+			</control>
+			<control type="image">
+				<left>0</left>
+				<width>100%</width>
+				<top>-220</top>
+				<height>418</height>
+				<texture border="40">special://xbmc/system/hades/dialogs-dialog-bg-nobo.png</texture>
+				<visible>String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5555) + !String.IsEmpty(Window(Home).Property(hades.dv.passes))</visible>
 				<aspectratio>stretch</aspectratio>
 			</control>
 			<control type="grouplist">
@@ -3257,6 +3266,21 @@
 					<font>font14</font>
 					<shadowcolor>FF000000</shadowcolor>
 					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.step))</visible>
+					<align>left</align>
+					<textcolor>FFF0F0F0</textcolor>
+					<disabledcolor>40FFFFFF</disabledcolor>
+					<selectedcolor>FFFFB70F</selectedcolor>
+					<scroll>false</scroll>
+					<scrollspeed>40</scrollspeed>
+				</control>
+				<control type="label">
+					<width>885</width>
+					<height>44</height>
+					<aligny>bottom</aligny>
+					<label>$INFO[Window(Home).Property(hades.dv.passes),[COLOR FF12A0C7]$ADDON[skin.estuary 31749]:[/COLOR] ]</label>
+					<font>font14</font>
+					<shadowcolor>FF000000</shadowcolor>
+					<visible>!String.IsEmpty(Window(Home).Property(hades.dv.passes))</visible>
 					<align>left</align>
 					<textcolor>FFF0F0F0</textcolor>
 					<disabledcolor>40FFFFFF</disabledcolor>
