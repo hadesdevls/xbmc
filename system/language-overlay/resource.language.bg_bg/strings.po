@@ -6198,3 +6198,7 @@ msgstr "{0:d} за {1:s}"
 msgctxt "#67440"
 msgid "At the start or after a jump: {0:d}"
 msgstr "В началото или след скок: {0:d}"
+
+msgctxt "#67441"
+msgid "It shows the light and the colours of the film over the video, and does not change the picture. It is off now. Turn it on?"
+msgstr "Показва светлината и цветовете на филма върху видеото, без да променя картината. Сега е изключен. Да се включи ли?"

@@ -3818,3 +3818,7 @@ msgstr "{0:d} på {1:s}"
 msgctxt "#67440"
 msgid "At the start or after a jump: {0:d}"
 msgstr "I början eller efter ett hopp: {0:d}"
+
+msgctxt "#67441"
+msgid "It shows the light and the colours of the film over the video, and does not change the picture. It is off now. Turn it on?"
+msgstr "Visar filmens ljus och färger ovanpå videon utan att ändra bilden. Den är av nu. Slå på den?"

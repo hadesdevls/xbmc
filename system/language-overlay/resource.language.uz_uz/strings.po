@@ -18534,3 +18534,7 @@ msgstr "{1:s} ichida {0:d}"
 msgctxt "#67440"
 msgid "At the start or after a jump: {0:d}"
 msgstr "Boshida yoki oʻtishdan keyin: {0:d}"
+
+msgctxt "#67441"
+msgid "It shows the light and the colours of the film over the video, and does not change the picture. It is off now. Turn it on?"
+msgstr "Filmning yorugʻligi va ranglarini video ustida koʻrsatadi, tasvirni oʻzgartirmaydi. Hozir oʻchirilgan. Yoqilsinmi?"

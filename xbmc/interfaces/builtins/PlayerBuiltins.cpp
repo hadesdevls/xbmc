@@ -321,7 +321,7 @@ static int PlayerControl(const std::vector<std::string>& params)
   else if (paramlow == "hadesshareplayback")
     CHadesPanelActions::Share();
   // Hades: the video analyser (videoplayer.hadesscopes, an expert setting, off by default): opened as it
-  // was last, or closed (dialogs/GUIDialogHadesScopes.h); nothing while the setting is off
+  // was last, or closed (dialogs/GUIDialogHadesScopes.h); while the setting is off, it asks to turn it on
   else if (paramlow == "hadesscopes")
   {
     CGUIDialogHadesScopes::Toggle();
@@ -344,7 +344,7 @@ static int PlayerControl(const std::vector<std::string>& params)
     CGUIDialogHadesScopes::Select(CGUIDialogHadesScopes::View::WAVE);
   else if (paramlow == "hadesscopesparade")
     CGUIDialogHadesScopes::Select(CGUIDialogHadesScopes::View::WAVE_APART);
-  // (its button of the player information: for this video, also with the setting off)
+  // (its button of the player information)
   else if (paramlow == "hadesscopespanel")
     CHadesPanelActions::Analyser();
   else if (paramlow == "hadesscopesclose")

@@ -13350,3 +13350,7 @@ msgstr "{1:s}-இல் {0:d}"
 msgctxt "#67440"
 msgid "At the start or after a jump: {0:d}"
 msgstr "தொடக்கத்தில் அல்லது தாவலுக்குப் பின்: {0:d}"
+
+msgctxt "#67441"
+msgid "It shows the light and the colours of the film over the video, and does not change the picture. It is off now. Turn it on?"
+msgstr "திரைப்படத்தின் ஒளியையும் நிறங்களையும் காணொளியின் மேல் காட்டும்; படத்தை மாற்றாது. இப்போது அணைந்துள்ளது. இயக்கவா?"

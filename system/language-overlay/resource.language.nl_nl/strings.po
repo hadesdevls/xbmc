@@ -5138,3 +5138,7 @@ msgstr "{0:d} in {1:s}"
 msgctxt "#67440"
 msgid "At the start or after a jump: {0:d}"
 msgstr "Aan het begin of na een sprong: {0:d}"
+
+msgctxt "#67441"
+msgid "It shows the light and the colours of the film over the video, and does not change the picture. It is off now. Turn it on?"
+msgstr "Toont het licht en de kleuren van de film over de video, zonder het beeld te veranderen. Het staat nu uit. Inschakelen?"

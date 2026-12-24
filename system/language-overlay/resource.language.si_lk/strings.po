@@ -17434,3 +17434,7 @@ msgstr "{1:s} තුළ {0:d}"
 msgctxt "#67440"
 msgid "At the start or after a jump: {0:d}"
 msgstr "ආරම්භයේ හෝ පැනීමකින් පසු: {0:d}"
+
+msgctxt "#67441"
+msgid "It shows the light and the colours of the film over the video, and does not change the picture. It is off now. Turn it on?"
+msgstr "චිත්‍රපටයේ ආලෝකය සහ වර්ණ වීඩියෝව මත පෙන්වයි, රූපය වෙනස් නොකරයි. දැන් එය අක්‍රියයි. සක්‍රිය කරන්නද?"

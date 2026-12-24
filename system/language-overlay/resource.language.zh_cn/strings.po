@@ -3810,3 +3810,7 @@ msgstr "{1:s}内 {0:d}"
 msgctxt "#67440"
 msgid "At the start or after a jump: {0:d}"
 msgstr "开始时或跳转后：{0:d}"
+
+msgctxt "#67441"
+msgid "It shows the light and the colours of the film over the video, and does not change the picture. It is off now. Turn it on?"
+msgstr "在视频上显示影片的亮度和颜色，不会改变画面。现在已关闭。要打开吗？"

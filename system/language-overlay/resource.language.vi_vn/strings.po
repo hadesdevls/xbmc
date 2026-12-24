@@ -8518,3 +8518,7 @@ msgstr "{0:d} trong {1:s}"
 msgctxt "#67440"
 msgid "At the start or after a jump: {0:d}"
 msgstr "Lúc bắt đầu hoặc sau khi tua: {0:d}"
+
+msgctxt "#67441"
+msgid "It shows the light and the colours of the film over the video, and does not change the picture. It is off now. Turn it on?"
+msgstr "Hiển thị ánh sáng và màu sắc của phim trên video, không làm thay đổi hình ảnh. Hiện đang tắt. Bật lên?"

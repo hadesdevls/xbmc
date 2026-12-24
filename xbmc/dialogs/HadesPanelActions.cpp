@@ -24,6 +24,7 @@
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIControl.h"
 #include "guilib/GUIMessage.h"
+#include "guilib/GUIUtils.h"
 #include "guilib/GUIWindowManager.h"
 #include "guilib/TextureFormats.h"
 #include "guilib/WindowIDs.h"
@@ -384,7 +385,25 @@ void CHadesPanelActions::Analyser()
   for (const int id : {WINDOW_DIALOG_PLAYER_PROCESS_INFO, WINDOW_DIALOG_HADES_PLAYER_INFO})
     if (CGUIDialog* information = windows.GetDialog(id); information && information->IsDialogRunning())
       information->Close();
-  CGUIDialogHadesScopes::Ask();
+  const auto settings = Settings();
+  const auto setting = settings ? settings->GetSetting(CGUIDialogHadesScopes::SETTING) : nullptr;
+  if (!setting || !CGUIDialogHadesScopes::OverVideo())
+    return;
+  if (!settings->GetBool(CGUIDialogHadesScopes::SETTING))
+  {
+    if (!CGUIDialogYesNo::ShowAndGetInput(CVariant{CGUIUtils::GetHadesString(60750, 60750)},
+                                          CVariant{67441}))
+      return;
+    // (a profile whose settings are locked, and that has not their code, has it this time)
+    if (!g_passwordManager.CheckSettingLevelLock(setting->GetLevel(), true))
+    {
+      CGUIDialogHadesScopes::Ask();
+      return;
+    }
+    settings->SetBool(CGUIDialogHadesScopes::SETTING, true);
+    settings->Save();
+  }
+  CGUIDialogHadesScopes::Select(CGUIDialogHadesScopes::View::KEEP);
 }
 
 void CHadesPanelActions::Share()

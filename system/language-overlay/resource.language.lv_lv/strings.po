@@ -8274,3 +8274,7 @@ msgstr "{0:d} {1:s} laikā"
 msgctxt "#67440"
 msgid "At the start or after a jump: {0:d}"
 msgstr "Sākumā vai pēc pārlēciena: {0:d}"
+
+msgctxt "#67441"
+msgid "It shows the light and the colours of the film over the video, and does not change the picture. It is off now. Turn it on?"
+msgstr "Rāda filmas gaismu un krāsas virs video, nemainot attēlu. Tagad tas ir izslēgts. Ieslēgt?"

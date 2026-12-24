@@ -11006,3 +11006,7 @@ msgstr "{0:d} mewn {1:s}"
 msgctxt "#67440"
 msgid "At the start or after a jump: {0:d}"
 msgstr "Ar y dechrau neu ar ôl naid: {0:d}"
+
+msgctxt "#67441"
+msgid "It shows the light and the colours of the film over the video, and does not change the picture. It is off now. Turn it on?"
+msgstr "Mae’n dangos golau a lliwiau’r ffilm dros y fideo, heb newid y darlun. Mae wedi’i ddiffodd nawr. Ei droi ymlaen?"

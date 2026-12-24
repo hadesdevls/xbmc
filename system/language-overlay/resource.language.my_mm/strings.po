@@ -17290,3 +17290,7 @@ msgstr "{1:s} အတွင်း {0:d}"
 msgctxt "#67440"
 msgid "At the start or after a jump: {0:d}"
 msgstr "အစတွင် သို့မဟုတ် ကျော်ပြီးနောက်- {0:d}"
+
+msgctxt "#67441"
+msgid "It shows the light and the colours of the film over the video, and does not change the picture. It is off now. Turn it on?"
+msgstr "ရုပ်ရှင်၏ အလင်းနှင့် အရောင်များကို ဗီဒီယိုပေါ်တွင် ပြပြီး ရုပ်ပုံကို မပြောင်းပါ။ ယခု ပိတ်ထားသည်။ ဖွင့်မလား။"

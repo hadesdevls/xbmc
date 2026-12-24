@@ -15626,3 +15626,7 @@ msgstr "{0:d} í {1:s}"
 msgctxt "#67440"
 msgid "At the start or after a jump: {0:d}"
 msgstr "Í byrjanini ella eftir eitt lop: {0:d}"
+
+msgctxt "#67441"
+msgid "It shows the light and the colours of the film over the video, and does not change the picture. It is off now. Turn it on?"
+msgstr "Vísir ljósið og litirnar í filminum omaná videoini uttan at broyta myndina. Tað er sløkt nú. Tendra?"

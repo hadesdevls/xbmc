@@ -9018,3 +9018,7 @@ msgstr "{0:d} w {1:s}"
 msgctxt "#67440"
 msgid "At the start or after a jump: {0:d}"
 msgstr "Na poczōntku abo po skoku: {0:d}"
+
+msgctxt "#67441"
+msgid "It shows the light and the colours of the film over the video, and does not change the picture. It is off now. Turn it on?"
+msgstr "Pokazuje światło i kolōry filmu na wideo i niy zmiyniŏ ôbrazu. Terŏz je zastawiōny. Załōnczyć?"

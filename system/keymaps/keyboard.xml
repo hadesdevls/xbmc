@@ -450,7 +450,7 @@
       <c>Playlist</c>
       <v>ActivateWindow(Teletext)</v>
       <v mod="ctrl">DialogSelectVideo</v>
-      <!-- Hades: the video analyser, where its expert setting is on (videoplayer.hadesscopes) -->
+      <!-- Hades: the video analyser; while its setting is off (videoplayer.hadesscopes) it asks to turn it on -->
       <v mod="shift">PlayerControl(HadesScopes)</v>
       <!-- Hades: 3D seen with the eyes the wrong way round (glasses that take one eye for the other as they are
            turned on): each eye is given the picture of the other one, until pressed again or Kodi ends -->

@@ -9310,3 +9310,7 @@ msgstr "{0:d} σε {1:s}"
 msgctxt "#67440"
 msgid "At the start or after a jump: {0:d}"
 msgstr "Στην αρχή ή μετά από άλμα: {0:d}"
+
+msgctxt "#67441"
+msgid "It shows the light and the colours of the film over the video, and does not change the picture. It is off now. Turn it on?"
+msgstr "Δείχνει το φως και τα χρώματα της ταινίας πάνω στο βίντεο, χωρίς να αλλάζει την εικόνα. Τώρα είναι ανενεργό. Ενεργοποίηση;"

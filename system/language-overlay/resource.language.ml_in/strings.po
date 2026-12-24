@@ -21522,3 +21522,7 @@ msgstr "{1:s}-ൽ {0:d}"
 msgctxt "#67440"
 msgid "At the start or after a jump: {0:d}"
 msgstr "തുടക്കത്തിലോ ചാട്ടത്തിന് ശേഷമോ: {0:d}"
+
+msgctxt "#67441"
+msgid "It shows the light and the colours of the film over the video, and does not change the picture. It is off now. Turn it on?"
+msgstr "സിനിമയുടെ വെളിച്ചവും നിറങ്ങളും വീഡിയോയ്ക്ക് മുകളിൽ കാണിക്കും, ചിത്രം മാറ്റില്ല. ഇപ്പോൾ ഓഫാണ്. ഓണാക്കണോ?"

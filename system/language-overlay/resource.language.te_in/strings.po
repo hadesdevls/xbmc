@@ -20806,3 +20806,7 @@ msgstr "{1:s}లో {0:d}"
 msgctxt "#67440"
 msgid "At the start or after a jump: {0:d}"
 msgstr "మొదట్లో లేదా దూకిన తర్వాత: {0:d}"
+
+msgctxt "#67441"
+msgid "It shows the light and the colours of the film over the video, and does not change the picture. It is off now. Turn it on?"
+msgstr "సినిమా కాంతిని, రంగులను వీడియోపై చూపిస్తుంది, చిత్రాన్ని మార్చదు. ఇప్పుడు ఆపి ఉంది. ఆన్ చేయాలా?"

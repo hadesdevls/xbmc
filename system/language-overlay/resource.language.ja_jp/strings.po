@@ -6298,3 +6298,7 @@ msgstr "{1:s}で{0:d}"
 msgctxt "#67440"
 msgid "At the start or after a jump: {0:d}"
 msgstr "開始時またはジャンプ後：{0:d}"
+
+msgctxt "#67441"
+msgid "It shows the light and the colours of the film over the video, and does not change the picture. It is off now. Turn it on?"
+msgstr "映画の明るさと色を動画の上に表示します。映像は変わりません。今はオフです。オンにしますか？"

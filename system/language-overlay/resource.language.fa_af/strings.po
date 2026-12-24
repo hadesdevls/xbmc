@@ -21298,3 +21298,7 @@ msgstr "{0:d} در {1:s}"
 msgctxt "#67440"
 msgid "At the start or after a jump: {0:d}"
 msgstr "در آغاز یا پس از پرش: {0:d}"
+
+msgctxt "#67441"
+msgid "It shows the light and the colours of the film over the video, and does not change the picture. It is off now. Turn it on?"
+msgstr "نور و رنگ‌های فلم را روی ویدیو نشان می‌دهد و تصویر را تغییر نمی‌دهد. اکنون خاموش است. روشن شود؟"

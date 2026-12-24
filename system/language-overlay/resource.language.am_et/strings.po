@@ -14498,3 +14498,7 @@ msgstr "በ{1:s} {0:d}"
 msgctxt "#67440"
 msgid "At the start or after a jump: {0:d}"
 msgstr "በመጀመሪያ ወይም ከዝላይ በኋላ፦ {0:d}"
+
+msgctxt "#67441"
+msgid "It shows the light and the colours of the film over the video, and does not change the picture. It is off now. Turn it on?"
+msgstr "የፊልሙን ብርሃንና ቀለሞች በቪዲዮው ላይ ያሳያል፤ ምስሉን አይቀይርም። አሁን ጠፍቷል። ይብራ?"

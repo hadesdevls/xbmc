@@ -10946,3 +10946,7 @@ msgstr "{0:d} f’{1:s}"
 msgctxt "#67440"
 msgid "At the start or after a jump: {0:d}"
 msgstr "Fil-bidu jew wara qabża: {0:d}"
+
+msgctxt "#67441"
+msgid "It shows the light and the colours of the film over the video, and does not change the picture. It is off now. Turn it on?"
+msgstr "Juri d-dawl u l-kuluri tal-film fuq il-vidjow, mingħajr ma jibdel l-istampa. Issa mitfi. Tixgħelu?"

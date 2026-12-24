@@ -17594,3 +17594,7 @@ msgstr "{0:d} en {1:s}"
 msgctxt "#67440"
 msgid "At the start or after a jump: {0:d}"
 msgstr "Al entamar o tres d'un saltu: {0:d}"
+
+msgctxt "#67441"
+msgid "It shows the light and the colours of the film over the video, and does not change the picture. It is off now. Turn it on?"
+msgstr "Amuesa la lluz y los colores de la película sobre'l videu, ensin camudar la imaxe. Agora ta apagáu. ¿Encendelu?"

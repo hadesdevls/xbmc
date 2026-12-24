@@ -36182,3 +36182,9 @@ msgstr ""
 msgctxt "#67440"
 msgid "At the start or after a jump: {0:d}"
 msgstr ""
+
+#. Hades: the question of the video analyser where its setting is off
+#: xbmc/dialogs/HadesPanelActions.cpp
+msgctxt "#67441"
+msgid "It shows the light and the colours of the film over the video, and does not change the picture. It is off now. Turn it on?"
+msgstr ""

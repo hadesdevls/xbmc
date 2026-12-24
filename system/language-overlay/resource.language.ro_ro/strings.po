@@ -4982,3 +4982,7 @@ msgstr "{0:d} în {1:s}"
 msgctxt "#67440"
 msgid "At the start or after a jump: {0:d}"
 msgstr "La început sau după un salt: {0:d}"
+
+msgctxt "#67441"
+msgid "It shows the light and the colours of the film over the video, and does not change the picture. It is off now. Turn it on?"
+msgstr "Arată lumina și culorile filmului peste video, fără să schimbe imaginea. Acum este oprit. Îl porniți?"

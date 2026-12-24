@@ -19214,3 +19214,7 @@ msgstr "{1:s}-д {0:d}"
 msgctxt "#67440"
 msgid "At the start or after a jump: {0:d}"
 msgstr "Эхэнд эсвэл үсрэлтийн дараа: {0:d}"
+
+msgctxt "#67441"
+msgid "It shows the light and the colours of the film over the video, and does not change the picture. It is off now. Turn it on?"
+msgstr "Киноны гэрэл, өнгийг видеон дээр харуулах ба дүрсийг өөрчлөхгүй. Одоо унтраалттай. Асаах уу?"

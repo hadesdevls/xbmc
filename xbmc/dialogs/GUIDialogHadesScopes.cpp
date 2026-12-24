@@ -13,6 +13,7 @@
 #include "addons/Skin.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
+#include "dialogs/HadesPanelActions.h"
 #include "filesystem/SpecialProtocol.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIControlGroup.h"
@@ -329,6 +330,11 @@ bool CGUIDialogHadesScopes::Allowed()
   const auto settings = Settings();
   if (!settings || !settings->GetSetting(SETTING) || (!m_asked && !settings->GetBool(SETTING)))
     return false;
+  return OverVideo();
+}
+
+bool CGUIDialogHadesScopes::OverVideo()
+{
   const auto player = Player();
   if (!player || !player->IsPlayingVideo())
     return false;
@@ -397,7 +403,7 @@ void CGUIDialogHadesScopes::Toggle()
   if (dialog->IsDialogRunning() && !dialog->m_closing)
     dialog->Close();
   else
-    Select(View::KEEP);
+    CHadesPanelActions::Analyser();
 }
 
 bool CGUIDialogHadesScopes::CanBeActivated() const
