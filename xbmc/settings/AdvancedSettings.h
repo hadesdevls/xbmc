@@ -185,6 +185,10 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! same way (paused, or a film at a higher refresh rate) is kept there instead
     //! (video/dvkeeprepeats). Off to have every refresh drawn, as before
     bool m_videoDVKeepRepeats;
+    //! Hades: ... and such a picture is committed again, its commit waiting for its flip, instead
+    //! of the vblanks pacing it (video/dvkeepbycommit; CDVRepeatKeep): a picture can be kept where
+    //! the driver has no vblank (nvidia-drm). Off, the default, until it is measured on a GPU
+    bool m_videoDVKeepByCommit;
     //! Hades: native Dolby Vision frames checked against the same picture drawn once more with
     //! every optimisation that must not change bytes turned off (video/dvverify; CDVVerify), for
     //! a test on a GPU: at most this many frames in each native output. 0, the default: none, and
