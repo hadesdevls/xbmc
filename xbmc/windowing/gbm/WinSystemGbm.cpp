@@ -2718,6 +2718,16 @@ void CWinSystemGbm::SettleHDR()
 {
   if (!m_hdrBefore)
     return;
+#ifdef HAVE_DVBRIDGE
+  // The commit of a held change of mode with the output of the video was refused, and the mode
+  // goes out alone first (HeldModeChangeCommitted(): MODE_ALONE). The kernel has the HDR state
+  // before the change then, but the change is not refused: OUTPUT_AFTER queues it again after the
+  // mode. Settled now, the state would go back to the one before, and that is what OUTPUT_AFTER
+  // queued again: the video went on without its HDR signalling while the log said it goes with
+  // the next commit. It is settled once the request that carries it again is finished.
+  if (m_modeAnnounce.Alone())
+    return;
+#endif
   const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
   if (!drm)
     return;
