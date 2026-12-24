@@ -1255,6 +1255,7 @@ private:
     std::chrono::steady_clock::time_point start{};
     unsigned int mapped = 0, kept = 0, notMapped = 0, timed = 0;
     double gpuSumMs = 0, gpuMaxMs = 0;
+    KODI::UPSCALER::SlowRun slow; //!< (the upscaler's: too slow before its 10 s are over)
   };
   Hdr10AdaptStats m_hdr10AdaptStats{};
   struct Hdr10AdaptTimer

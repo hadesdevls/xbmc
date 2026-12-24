@@ -5442,6 +5442,7 @@ void CWinSystemGbmGLESContext::Hdr10AdaptTimerCollect()
         timer.adapted = timer.upscaled = false;
   // Hades: ... and those of the passes of the bridge (libplacebo leaves this state to Kodi)
   ConversionTimesDisjoint();
+  const double period = DVRefreshPeriodMs();
   // The writer advances only after ending a query. The pending slots are
   // contiguous, so start at the oldest one and stop at the first gap.
   while (m_hdr10AdaptTimers[m_hdr10AdaptTimerRead].pending)
@@ -5461,8 +5462,9 @@ void CWinSystemGbmGLESContext::Hdr10AdaptTimerCollect()
     if (finish <= start)
       continue;
     const double ms = static_cast<double>(finish - start) / 1e6;
-    const auto record = [ms](Hdr10AdaptStats& stats)
+    const auto record = [ms, period](Hdr10AdaptStats& stats)
     {
+      stats.slow.Add(ms, period);
       ++stats.timed;
       stats.gpuSumMs += ms;
       stats.gpuMaxMs = std::max(stats.gpuMaxMs, ms);
@@ -7987,7 +7989,9 @@ void CWinSystemGbmGLESContext::UpscaleStatsLog(
   auto& s = m_upscaleStats;
   if (s.start == std::chrono::steady_clock::time_point{})
     s.start = now;
-  if (!end && now - s.start < std::chrono::seconds(10))
+  // (known already from its pictures in a row: KODI::UPSCALER::SlowRun)
+  const auto slow = s.slow;
+  if (!end && !slow.TooSlow() && now - s.start < std::chrono::seconds(10))
     return;
   const int method = m_upscaleMethod.load(std::memory_order_relaxed);
   const char* name = dvbridge_upscale_name(method);
@@ -8000,7 +8004,8 @@ void CWinSystemGbmGLESContext::UpscaleStatsLog(
         LOGINFO,
         "DVBridge: pictures drawn with the upscaler {}, {}: {} drawn, {} shown again in place "
         "of one that could not be, {} not drawn; GPU time {} (refresh period {:.1f} ms)",
-        name ? name : "(none)", end ? "at the end" : "last 10 s", s.mapped, s.kept, s.notMapped,
+        name ? name : "(none)", end ? "at the end" : slow.TooSlow() ? "so far" : "last 10 s", s.mapped,
+        s.kept, s.notMapped,
         s.timed ? StringUtils::Format("{:.1f} ms on average, {:.1f} at most, of {} timed",
                                       s.gpuSumMs / s.timed, s.gpuMaxMs, s.timed)
                 : "not timed (" + GpuTimerAbsence() + ")",
@@ -8010,7 +8015,13 @@ void CWinSystemGbmGLESContext::UpscaleStatsLog(
     // frame cost more than all others together and they kept up without it.
     // A second overload or a sustained one still stops the scaler here.
     const double limit = 0.85 * period;
-    if (method != 0 && period > 0 && s.timed >= 24 && s.gpuSumMs / s.timed >= limit)
+    if (method != 0 && slow.TooSlow())
+      DisableUpscaler(StringUtils::Format("{} pictures in a row took {:.1f} ms of GPU time on average, far "
+                                          "too much for a refresh of {:.1f} ms",
+                                          slow.pictures, slow.gpuMs / slow.pictures, period)
+                          .c_str(),
+                      true);
+    else if (method != 0 && period > 0 && s.timed >= 24 && s.gpuSumMs / s.timed >= limit)
     {
       const double rest = s.gpuSumMs - s.gpuMaxMs;
       confirm = !end && !m_upscaleConfirmOverload && s.gpuMaxMs > rest && rest < limit * (s.timed - 1);
@@ -8026,6 +8037,8 @@ void CWinSystemGbmGLESContext::UpscaleStatsLog(
   }
   s = {};
   s.start = now;
+  if (m_upscaleMethod.load(std::memory_order_relaxed) != 0)
+    s.slow = slow; // (pictures in a row go on)
   m_upscaleConfirmOverload = confirm;
 }
 
@@ -15396,6 +15409,7 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
       ++m_upscaleStats.timed;
       m_upscaleStats.gpuSumMs += ms;
       m_upscaleStats.gpuMaxMs = std::max(m_upscaleStats.gpuMaxMs, ms);
+      m_upscaleStats.slow.Add(ms, DVRefreshPeriodMs());
     }
     // Hades: the level of the conversion under the GUI (CDVGuiLevel), where Kodi chooses the
     // fidelity: the frames with GUI elements whose picture the bridge can draw above level 0 are

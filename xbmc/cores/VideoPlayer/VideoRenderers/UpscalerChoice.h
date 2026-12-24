@@ -227,6 +227,34 @@ constexpr const char* NOT_LARGE_ENOUGH =
     "its size in width and height for RAVU, 1.3 times for FSRCNNX and ArtCNN, 1.4 times for AiUpscale, 1.2 times "
     "for ACNet)";
 
+//! The pictures in a row that cost the GPU far more than a refresh with the upscaler: whether it cannot keep up is
+//! known from them, without the average of 10 s (CWinSystemGbmGLESContext::UpscaleStatsLog()), in which the video
+//! loses pictures. The evidence is time in which the GPU worked, not time that passed: a pause adds none, one long
+//! start is no run, and a GPU that was idle has raised its clocks well before the end of it. A picture below PERIODS
+//! begins again: what is not that clear is left to the average.
+struct SlowRun
+{
+  static constexpr double PERIODS = 1.5; //!< of a refresh, for a picture to count
+  static constexpr double GPU_MS = 2000.0;
+  static constexpr unsigned int PICTURES = 8;
+
+  unsigned int pictures = 0;
+  double gpuMs = 0.0;
+
+  //! A picture drawn with the upscaler took ms of the GPU, at that refresh period (0: not known)
+  void Add(double ms, double periodMs)
+  {
+    if (periodMs > 0.0 && ms >= PERIODS * periodMs)
+    {
+      ++pictures;
+      gpuMs += ms;
+    }
+    else
+      *this = {};
+  }
+  bool TooSlow() const { return pictures >= PICTURES && gpuMs >= GPU_MS; }
+};
+
 namespace DETAIL
 {
 inline std::string Lower(const std::string& text)
