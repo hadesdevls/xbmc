@@ -185,7 +185,8 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! Hades: the GUI over a picture of native Dolby Vision in YCbCr, in a frame presented a frame
     //! ahead, composited by the packer of the transport from the GUI texture, without the 3840x2160
     //! picture in 32-bit floats that it was composited into (video/dvguiinplace; the same bytes
-    //! wherever the GUI covers nothing). Off for a measurement of what that saves
+    //! wherever the GUI covers nothing). Hades: and in every frame of Low-Latency, by the packer of
+    //! the converted transport as it packs. Off for a measurement of what that saves
     bool m_videoDVGuiInPlace;
     //! Hades: native Dolby Vision output leaves the GUI pass out of the frames where no control is
     //! dirty and puts the GUI of the frame before over the picture (video/dvguireuse; the same

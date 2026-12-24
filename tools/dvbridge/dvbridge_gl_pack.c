@@ -22,10 +22,22 @@ void dvbridge_gl_drain_errors(void)
         ;
 }
 
+/* Hades: a program of the packer and the locations of its uniforms (gui, gui_peak, gui_gamma: the
+ * program with Kodi's GUI composited, DVBRIDGE_PACK_GUI; -1 in the other one) */
+struct pack_program {
+    GLuint program;
+    GLint input, words, count, flip, gui, peak, gamma;
+};
+
 struct dvbridge_gl_packer {
-    GLuint program, vao, sampler;
-    GLint input, words, count, flip;
+    struct pack_program main;
+    GLuint vao, sampler;
     bool quad;
+    /* Hades: the program that composites Kodi's GUI as it packs
+     * (dvbridge_gl_pack_no_metadata_gui()); gui_failed: a pack with it failed on this GPU (never
+     * used again) */
+    struct pack_program gui;
+    bool gui_failed;
 };
 
 /* first: lines in place of the first line of the source, its #version. quiet: a shader that does
@@ -103,17 +115,27 @@ bool dvbridge_gl_fragment_quad(void)
 }
 
 /* quad: both stages as ESSL 3.10 (the version that the subgroup extensions need in Mesa; shaders
- * of two ES versions do not link), and the fragment shader with DVBRIDGE_PACK_QUAD */
-static bool build_program(struct dvbridge_gl_packer *p, const char *vertex, const char *fragment,
-                          bool quad)
+ * of two ES versions do not link), and the fragment shader with DVBRIDGE_PACK_QUAD. Hades: gui:
+ * the fragment shader with DVBRIDGE_PACK_GUI as well (Kodi's GUI composited as it packs), and its
+ * uniforms. Quiet where it has a fallback (the form with quad operations, or the GUI's program). */
+static bool build_program(struct pack_program *p, const char *vertex, const char *fragment,
+                          bool quad, bool gui)
 {
     static const char version[] = "#version 310 es\n";
     static const char prelude[] = "#version 310 es\n"
                                   "#extension GL_KHR_shader_subgroup_basic : require\n"
                                   "#extension GL_KHR_shader_subgroup_quad : require\n"
                                   "#define DVBRIDGE_PACK_QUAD 1\n";
-    GLuint vs = compile(GL_VERTEX_SHADER, vertex, quad ? version : NULL, quad);
-    GLuint fs = compile(GL_FRAGMENT_SHADER, fragment, quad ? prelude : NULL, quad);
+    static const char gui_version[] = "#version 300 es\n"
+                                      "#define DVBRIDGE_PACK_GUI 1\n";
+    static const char gui_prelude[] = "#version 310 es\n"
+                                      "#extension GL_KHR_shader_subgroup_basic : require\n"
+                                      "#extension GL_KHR_shader_subgroup_quad : require\n"
+                                      "#define DVBRIDGE_PACK_QUAD 1\n"
+                                      "#define DVBRIDGE_PACK_GUI 1\n";
+    const char *first = gui ? (quad ? gui_prelude : gui_version) : (quad ? prelude : NULL);
+    GLuint vs = compile(GL_VERTEX_SHADER, vertex, quad ? version : NULL, quad || gui);
+    GLuint fs = compile(GL_FRAGMENT_SHADER, fragment, first, quad || gui);
     if (!vs || !fs) {
         glDeleteShader(vs);
         glDeleteShader(fs);
@@ -131,7 +153,11 @@ static bool build_program(struct dvbridge_gl_packer *p, const char *vertex, cons
     p->words = glGetUniformLocation(p->program, "metadata_words");
     p->count = glGetUniformLocation(p->program, "packet_count");
     p->flip = glGetUniformLocation(p->program, "flip_y");
-    if (!linked || p->input < 0 || p->words < 0 || p->count < 0 || p->flip < 0) {
+    p->gui = gui ? glGetUniformLocation(p->program, "gui") : -1;
+    p->peak = gui ? glGetUniformLocation(p->program, "gui_peak") : -1;
+    p->gamma = gui ? glGetUniformLocation(p->program, "gui_gamma") : -1;
+    if (!linked || p->input < 0 || p->words < 0 || p->count < 0 || p->flip < 0 ||
+        (gui && (p->gui < 0 || p->peak < 0 || p->gamma < 0))) {
         glDeleteProgram(p->program);
         p->program = 0;
         return false;
@@ -139,8 +165,9 @@ static bool build_program(struct dvbridge_gl_packer *p, const char *vertex, cons
     return true;
 }
 
+/* Hades: gui: the program that composites Kodi's GUI as well */
 static struct dvbridge_gl_packer *create_packer(const char *vertex, const char *fragment,
-                                                bool allow_quad)
+                                                bool allow_quad, bool gui)
 {
     struct dvbridge_gl_packer *p = calloc(1, sizeof(*p));
     if (!p)
@@ -149,23 +176,38 @@ static struct dvbridge_gl_packer *create_packer(const char *vertex, const char *
      * where it can (DVBRIDGE_PACK_QUAD), and fetches it otherwise: the same bytes. Where that
      * does not compile or link, the shaders are made as they are written. Either program, and
      * the vertex array and sampler it draws with (make_objects()), or no packer. */
-    p->quad = allow_quad && dvbridge_gl_fragment_quad() && build_program(p, vertex, fragment, true);
-    if ((!p->quad && !build_program(p, vertex, fragment, false)) ||
+    p->quad = allow_quad && dvbridge_gl_fragment_quad() &&
+              build_program(&p->main, vertex, fragment, true, false);
+    if ((!p->quad && !build_program(&p->main, vertex, fragment, false, false)) ||
         !make_objects(&p->vao, &p->sampler)) {
         dvbridge_gl_packer_destroy(p);
         return NULL;
     }
+    /* Hades: and the program that composites Kodi's GUI as it packs, only in the form with quad
+     * operations: there each pixel composites the GUI once and the odd pixel of a pair takes its
+     * even pixel's colour from the quad. Without them the odd pixel composites its even pixel's GUI
+     * again, and on the software bridge that form measured slower than the composite and the
+     * packing where a GUI stays still (a seek bar over a tenth of the raster: 24.1 against 17.5 ms;
+     * the player information over 40 %: 28.5 against 23.0 ms), the same bytes; every GPU in the
+     * logs of Hades' users packs with them. Where it is not made, the GUI is composited over the
+     * picture first, as before (dvbridge_gl_packer_gui()). Its errors are not left for
+     * libplacebo. */
+    if (gui && p->quad && !build_program(&p->gui, vertex, fragment, true, true))
+        p->gui.program = 0;
+    dvbridge_gl_drain_errors();
     return p;
 }
 
 struct dvbridge_gl_packer *dvbridge_gl_packer_create(const char *vertex, const char *fragment)
 {
-    return create_packer(vertex, fragment, true);
+    return create_packer(vertex, fragment, true, true);
 }
 
 struct dvbridge_gl_packer *dvbridge_gl_packer_create_plain(const char *vertex, const char *fragment)
 {
-    return create_packer(vertex, fragment, false);
+    /* (never with quad operations, so never the program that composites the GUI either: the
+     * packer of a check of the bytes never packs a frame with a GUI) */
+    return create_packer(vertex, fragment, false, false);
 }
 
 void dvbridge_gl_packer_destroy(struct dvbridge_gl_packer *p)
@@ -174,13 +216,19 @@ void dvbridge_gl_packer_destroy(struct dvbridge_gl_packer *p)
         return;
     glDeleteVertexArrays(1, &p->vao);
     glDeleteSamplers(1, &p->sampler);
-    glDeleteProgram(p->program);
+    glDeleteProgram(p->main.program);
+    glDeleteProgram(p->gui.program);
     free(p);
 }
 
 bool dvbridge_gl_packer_quad(const struct dvbridge_gl_packer *p)
 {
     return p && p->quad;
+}
+
+bool dvbridge_gl_packer_gui(const struct dvbridge_gl_packer *p)
+{
+    return p && p->gui.program && !p->gui_failed;
 }
 
 struct dvbridge_gl_copier {
@@ -475,7 +523,8 @@ restore:
 }
 
 static bool pack(struct dvbridge_gl_packer *p, unsigned texture, unsigned framebuffer, int width,
-                 int height, const uint32_t packets[512], unsigned count, bool flip);
+                 int height, const uint32_t packets[512], unsigned count, bool flip,
+                 const struct pack_program *program, unsigned gui, float peak, float gamma);
 
 bool dvbridge_gl_pack(struct dvbridge_gl_packer *p, unsigned texture, unsigned framebuffer,
                      int width, int height, const uint32_t packets[512], unsigned count, bool flip)
@@ -483,7 +532,8 @@ bool dvbridge_gl_pack(struct dvbridge_gl_packer *p, unsigned texture, unsigned f
     /* (16 packets of 32 words: dvbridge_packets()) */
     if (!p || !texture || !packets || !count || count > 16 || width != 3840 || height != 2160)
         return false;
-    return pack(p, texture, framebuffer, width, height, packets, count, flip);
+    return pack(p, texture, framebuffer, width, height, packets, count, flip, &p->main, 0, 0.0f,
+                0.0f);
 }
 
 bool dvbridge_gl_pack_no_metadata(struct dvbridge_gl_packer *p, unsigned texture,
@@ -492,11 +542,43 @@ bool dvbridge_gl_pack_no_metadata(struct dvbridge_gl_packer *p, unsigned texture
     static const uint32_t none[512];
     if (!p || !texture || width != 3840 || height != 2160)
         return false;
-    return pack(p, texture, framebuffer, width, height, none, 0, flip);
+    return pack(p, texture, framebuffer, width, height, none, 0, flip, &p->main, 0, 0.0f, 0.0f);
 }
 
+bool dvbridge_gl_pack_gui_curve(float peak, float gamma)
+{
+    /* (the GUI white within PQ, and a tone curve that Kodi's composite takes:
+     * CGuiCompositeShaderGLES::ValidGamma()) */
+    return isfinite(peak) && peak > 0.0f && peak <= 1.0f &&
+           (gamma == 0.0f || (gamma >= 1.0f && gamma <= 3.0f));
+}
+
+bool dvbridge_gl_pack_no_metadata_gui(struct dvbridge_gl_packer *p, unsigned texture, unsigned gui,
+                                      float peak, float gamma, unsigned framebuffer, int width,
+                                      int height, bool flip)
+{
+    static const uint32_t none[512];
+    if (!dvbridge_gl_packer_gui(p) || !texture || !gui || width != 3840 || height != 2160 ||
+        !dvbridge_gl_pack_gui_curve(peak, gamma))
+        return false;
+    const bool ok = pack(p, texture, framebuffer, width, height, none, 0, flip, &p->gui, gui, peak,
+                         gamma);
+    /* (a GPU that cannot draw it once is not asked again: the GUI is composited over the picture
+     * first, as before, from the next frame on) */
+    if (!ok) {
+        p->gui_failed = true;
+        fprintf(stderr, "DV transport: the packing that composites the GUI failed; the GUI is "
+                        "composited over the picture from the next frame on\n");
+    }
+    return ok;
+}
+
+/* Hades: program: the main one, or the one that composites Kodi's GUI from its texture gui (unit
+ * 1, with the texture's own filter, as Kodi's composite samples it: no sampler object), its white
+ * peak and its tone curve gamma */
 static bool pack(struct dvbridge_gl_packer *p, unsigned texture, unsigned framebuffer, int width,
-                 int height, const uint32_t packets[512], unsigned count, bool flip)
+                 int height, const uint32_t packets[512], unsigned count, bool flip,
+                 const struct pack_program *program, unsigned gui, float peak, float gamma)
 {
     /* Errors left by earlier, unrelated GL work are not ours: clear them (bounded), so that the
      * checks below see only what the pack raised. */
@@ -525,17 +607,26 @@ static bool pack(struct dvbridge_gl_packer *p, unsigned texture, unsigned frameb
         goto restore;
     glViewport(0, 0, width, height);
     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-    glUseProgram(p->program);
+    glUseProgram(program->program);
     glBindVertexArray(p->vao);
     // libplacebo-owned textures use sampler objects and need not have usable
     // default texture filtering (e.g. mipmaps may be absent). Own our exact
     // non-mipmapped sampler without mutating the borrowed texture's state.
     glBindSampler(0, p->sampler);
     glBindTexture(GL_TEXTURE_2D, texture);
-    glUniform1i(p->input, 0);
-    glUniform4uiv(p->words, 128, packets);
-    glUniform1ui(p->count, count);
-    glUniform1ui(p->flip, flip);
+    glUniform1i(program->input, 0);
+    glUniform4uiv(program->words, 128, packets);
+    glUniform1ui(program->count, count);
+    glUniform1ui(program->flip, flip);
+    if (program->gui >= 0) {
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, gui);
+        glBindSampler(1, 0);
+        glUniform1i(program->gui, 1);
+        glUniform1f(program->peak, peak);
+        glUniform1f(program->gamma, gamma);
+        glActiveTexture(GL_TEXTURE0);
+    }
     glDrawArrays(GL_TRIANGLES, 0, 3);
     ok = glGetError() == GL_NO_ERROR;
 restore:

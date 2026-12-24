@@ -41,6 +41,28 @@ bool dvbridge_gl_pack(struct dvbridge_gl_packer *packer, unsigned pq_texture,
 #define DVBRIDGE_GL_PACK_NO_METADATA 1
 bool dvbridge_gl_pack_no_metadata(struct dvbridge_gl_packer *packer, unsigned pq_texture,
                                   unsigned framebuffer, int width, int height, bool flip_y);
+/* Hades: the same, with Kodi's GUI composited over the picture as it is packed, instead of into the
+ * picture first (CWinSystemGbmGLESContext::CompositeGui()): the GUI texture gui (Kodi's GUI FBO, of
+ * the raster's size, its last row the top of the screen) sampled where the composite samples it,
+ * with the arithmetic of the composite where fragment shaders have highp (gles_gui_composite.frag,
+ * KODI_GUI_EXACT, PQ in full range) and the blend of its factors: peak, the GUI white in units of
+ * 10000 cd/m2 (its u_pqPeak); gamma, its tone curve (its u_guiGamma: a pure power of 1 to 3, or 0
+ * for the sRGB EOTF). Where the GUI covers nothing, the bytes of dvbridge_gl_pack_no_metadata();
+ * under it, those of the composite and then that packing (measured on the software bridge; a GPU
+ * may round its blend unit apart from the shader by a code here and there). The 3840x2160
+ * picture of 32-bit floats is then neither read and written by the composite nor cleared again
+ * where the GUI drew over its bars. false where the packer has no such program
+ * (dvbridge_gl_packer_gui(): made only in the form with quad operations,
+ * dvbridge_gl_packer_quad(); never by dvbridge_gl_packer_create_plain()), for a peak or a curve
+ * outside those, or where the pack failed: then the packer never packs so again, and the caller
+ * composites the GUI first, as before.
+ * dvbridge_gl_pack_gui_curve(): whether a peak and a curve are ones this packing takes. */
+#define DVBRIDGE_GL_PACK_NO_METADATA_GUI 1
+bool dvbridge_gl_pack_no_metadata_gui(struct dvbridge_gl_packer *packer, unsigned pq_texture,
+                                      unsigned gui, float peak, float gamma, unsigned framebuffer,
+                                      int width, int height, bool flip_y);
+bool dvbridge_gl_packer_gui(const struct dvbridge_gl_packer *packer);
+bool dvbridge_gl_pack_gui_curve(float peak, float gamma);
 /* Hades: copies a picture from a float texture (first row at the top) into a framebuffer of the
  * same size, sample for sample, for output as HDR10. A fixed-point framebuffer gets the nearest
  * of its levels of every value: the shader picks the level, since a framebuffer may also cut a
