@@ -205,6 +205,20 @@ inline CAEChannelInfo CAESinkALSA::GetChannelLayout(const AEAudioFormat& format,
 
       info = ALSAchmapToAEChannelMap(actualMap);
 
+      /* Hades: HDMI may give a map of two channels without names (while the display's ELD is being
+         refreshed, say): stereo would then have nowhere to go. The classic layout is used, and the
+         log says so (the case is from CroqueMr's build; seen in no log of Hades so far) */
+      if (channels == 2 && info.Count() == 2 && info[0] == AE_CH_UNKNOWN1 &&
+          info[1] == AE_CH_UNKNOWN1 && format.m_channelLayout.HasChannel(AE_CH_FL) &&
+          format.m_channelLayout.HasChannel(AE_CH_FR))
+      {
+        CLog::Log(LOGINFO,
+                  "CAESinkALSA::GetChannelLayout - ALSA gave 2 channels without names ({}): FL, FR "
+                  "are used",
+                  alsaMapStr);
+        info = GetChannelLayoutLegacy(format, 2, 2);
+      }
+
       /* "fake" a compatible map if it is more suitable for AE */
       if (!info.ContainsChannels(format.m_channelLayout))
       {
