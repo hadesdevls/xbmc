@@ -105,7 +105,14 @@ public:
       CGBMSurface(const CGBMSurface&) = delete;
       CGBMSurface& operator=(const CGBMSurface&) = delete;
       explicit CGBMSurface(gbm_surface* surface);
-      ~CGBMSurface() = default;
+      /*!
+       * \brief Hades: destroys the gbm_surface, after the EGL surface made of it (CreateSurface()
+       *        makes a new one only after the window's EGL surface is gone, and EGL destroys every
+       *        buffer of its gbm_surface with it, also those that Kodi holds locked). Those are
+       *        not given back to it then; buffers that stand for the window's (IOwnBuffers) are.
+       *        (Before, this object was never freed: the deleter only destroyed the gbm_surface.)
+       */
+      ~CGBMSurface();
 
       /**
        * @brief Get the underlying gbm_surface
@@ -136,6 +143,13 @@ public:
         gbm_bo* Get() const { return m_buffer; }
         //! Hades: one of the buffers that stand for the window's
         bool Own() const { return m_ownBuffer; }
+        //! Hades: a buffer of the window's gbm_surface that went with its EGL surface: not given
+        //! back to it (~CGBMSurface())
+        void Abandon()
+        {
+          if (!m_ownBuffer)
+            m_surface = nullptr;
+        }
 
       private:
         gbm_surface* m_surface{nullptr};
@@ -210,15 +224,8 @@ public:
   private:
     gbm_device* m_device{nullptr};
 
-    struct CGBMSurfaceDeleter
-    {
-      void operator()(CGBMSurface* p) const
-      {
-        if (p)
-          gbm_surface_destroy(p->Get());
-      }
-    };
-    std::unique_ptr<CGBMSurface, CGBMSurfaceDeleter> m_surface;
+    // (Hades: the surface destroys its gbm_surface itself, ~CGBMSurface())
+    std::unique_ptr<CGBMSurface> m_surface;
   };
 
   /**
