@@ -2264,7 +2264,9 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
   else if (const char* modeCode = DVBRIDGE::ModeReason(
                anyMode, RefreshRateFixed(), mode != nullptr, mode ? ModeRate(*mode) : 0.0,
                mode && IsDVTransportMode(*mode), mode && DVModeInterlacedOr3D(*mode),
-               OfferedDVTransportModes(*connector, mode ? ModeRate(*mode) : 0.0));
+               [connector, mode] {
+                 return OfferedDVTransportModes(*connector, mode ? ModeRate(*mode) : 0.0);
+               });
            *modeCode)
   {
     code = modeCode;
@@ -2366,7 +2368,8 @@ bool CWinSystemGbm::NativeDVOutputReachable() const
   return !(connector && mode &&
            DVBRIDGE::RefreshRateKeepsFromTransport(
                RefreshRateFixed(), ModeRate(*mode), IsDVTransportMode(*mode),
-               DVModeInterlacedOr3D(*mode), OfferedDVTransportModes(*connector, ModeRate(*mode))));
+               DVModeInterlacedOr3D(*mode),
+               [connector, mode] { return OfferedDVTransportModes(*connector, ModeRate(*mode)); }));
 }
 
 bool CWinSystemGbm::DVTurnedOff() const

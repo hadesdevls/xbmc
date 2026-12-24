@@ -325,13 +325,36 @@ constexpr NativeState NativeStateOf(bool turnedOff, bool disabled, bool edidUnre
  *        told to add-ons): only an output that offers no transport mode stands in the way then
  * \param refreshFixed the refresh rate is not adjusted to the video
  * \param haveMode, modeRate, modeIsTransport, modeInterlacedOr3D the mode that is set
- * \param offered what the modes of the output offer at the rate of that mode (TransportModesOf())
+ * \param offered a callable returning what the modes of the output offer at that rate
+ *        (TransportModesOf()), consulted only if the mode set does not carry native output
  *
  * Codes: nomode (no mode of the output carries native output), refresh (the refresh rate is fixed
  * at one that native output does not go to), noratemode (the mode is not a transport mode, and the
  * output has none at its refresh rate: Dolby Vision never takes another refresh rate than the one
  * the video gets), mode (the mode is not a transport mode).
  */
+template<class Offered>
+inline const char* ModeReason(bool anyMode,
+                              bool refreshFixed,
+                              bool haveMode,
+                              double modeRate,
+                              bool modeIsTransport,
+                              bool modeInterlacedOr3D,
+                              Offered offered)
+{
+  const bool transportNow = haveMode && modeIsTransport;
+  const TransportModes modes = transportNow ? TransportModes::AT_RATE : offered();
+  if (!transportNow && modes == TransportModes::NONE)
+    return "nomode";
+  if (anyMode)
+    return "";
+  if (haveMode && RefreshRateKeepsOrdinary(refreshFixed, modeRate, modeInterlacedOr3D))
+    return "refresh";
+  if (!transportNow)
+    return haveMode && modes == TransportModes::OTHER_RATES ? "noratemode" : "mode";
+  return "";
+}
+
 inline const char* ModeReason(bool anyMode,
                               bool refreshFixed,
                               bool haveMode,
@@ -340,16 +363,8 @@ inline const char* ModeReason(bool anyMode,
                               bool modeInterlacedOr3D,
                               TransportModes offered)
 {
-  const bool transportNow = haveMode && modeIsTransport;
-  if (!transportNow && offered == TransportModes::NONE)
-    return "nomode";
-  if (anyMode)
-    return "";
-  if (haveMode && RefreshRateKeepsOrdinary(refreshFixed, modeRate, modeInterlacedOr3D))
-    return "refresh";
-  if (!transportNow)
-    return haveMode && offered == TransportModes::OTHER_RATES ? "noratemode" : "mode";
-  return "";
+  return ModeReason(anyMode, refreshFixed, haveMode, modeRate, modeIsTransport,
+                    modeInterlacedOr3D, [offered] { return offered; });
 }
 
 /*!
@@ -362,18 +377,30 @@ inline const char* ModeReason(bool anyMode,
  *        anyMode): the Dolby Vision that add-ons are told of (NativeDVOutputReachable()). A mode
  *        that carries native output, and an interlaced or 3D one (left out as in
  *        RefreshRateKeepsOrdinary()), keep nothing.
- * \param offered what the modes of the output offer at the rate of the mode (TransportModesOf())
+ * \param offered a callable returning what the modes of the output offer at that rate
+ *        (TransportModesOf()), only if the other conditions do not decide
  */
+template<class Offered>
+inline bool RefreshRateKeepsFromTransport(bool refreshFixed,
+                                          double modeRate,
+                                          bool modeIsTransport,
+                                          bool modeInterlacedOr3D,
+                                          Offered offered)
+{
+  if (!refreshFixed || modeIsTransport || modeInterlacedOr3D)
+    return false;
+  return RefreshRateKeepsOrdinary(refreshFixed, modeRate, modeInterlacedOr3D) ||
+         offered() != TransportModes::AT_RATE;
+}
+
 inline bool RefreshRateKeepsFromTransport(bool refreshFixed,
                                           double modeRate,
                                           bool modeIsTransport,
                                           bool modeInterlacedOr3D,
                                           TransportModes offered)
 {
-  if (!refreshFixed || modeIsTransport || modeInterlacedOr3D)
-    return false;
-  return RefreshRateKeepsOrdinary(refreshFixed, modeRate, modeInterlacedOr3D) ||
-         offered != TransportModes::AT_RATE;
+  return RefreshRateKeepsFromTransport(refreshFixed, modeRate, modeIsTransport, modeInterlacedOr3D,
+                                      [offered] { return offered; });
 }
 
 // Above 30 Hz, the transport needs a display that takes Dolby Vision at 2160p60 (VICs 96 and 97):
