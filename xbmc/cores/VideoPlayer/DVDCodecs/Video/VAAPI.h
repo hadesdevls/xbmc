@@ -604,6 +604,10 @@ protected:
   CVideoSurfaces m_videoSurfaces;
   //! Hades: surfaces go out last given back first, each synced as it goes out (ConfigVAAPI())
   bool m_reuseLast = false;
+  //! Hades: the pool of an HEVC stream was sized from its level (CHevcDpb), and the DPB that it was
+  //! sized from
+  bool m_hevcReduced = false;
+  int m_hevcDpb = 0;
   //! Hades: ... the surfaces handed out so, and those whose sync waited (Close())
   unsigned int m_reuseHanded = 0;
   unsigned int m_reuseWaited = 0;
