@@ -9,6 +9,7 @@
 #include "DisplayInfo.h"
 
 #include "utils/EdidHdr10Plus.h"
+#include "utils/EdidYcbcr422.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
 
@@ -398,6 +399,8 @@ CDisplayInfo::CDisplayInfo(const std::vector<uint8_t>& edid)
   m_baseBlockCopy = EdidBaseBlockCopy(edid);
   m_edidShape = EdidShapeOf(edid);
   m_uhd420Only = ScanUhd420Only(edid);
+  // Hades: YCbCr 4:2:2 as the kernel reads it, for HDR over the tunnel (EdidYcbcr422.h)
+  m_ycbcr422 = EdidDeclaresYcbcr422(edid);
   // Hades: the HDR10+ block of any application version, 0 too (HDR10PlusVersion())
   m_hdr10PlusVersion = Hdr10PlusBlockVersion(edid);
   // Hades: and what NVIDIA's driver names 4K modes by (GetHdmiVicSink())
