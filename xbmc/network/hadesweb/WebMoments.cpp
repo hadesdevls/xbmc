@@ -47,6 +47,7 @@ namespace
 constexpr size_t MOST = 12;
 constexpr size_t MOST_VALUES = 40;
 constexpr size_t MOST_FILE = 256 * 1024;
+constexpr int MOST_NUMBER = 1000000000;
 
 struct Moment
 {
@@ -60,6 +61,7 @@ std::vector<Moment> g_moments;
 std::unique_ptr<CTimer> g_tick;
 int64_t g_looked = 0; //!< when the hours were last looked at, in seconds since 1970
 int g_last = 0; //!< the one that was put last
+int g_number = 0; //!< the last number that was given, whether that one is still there or not
 int g_changes = 0;
 
 //! One of a user of Kodi: that of the profile that is loaded
@@ -116,6 +118,7 @@ std::optional<Moment> FromJson(const CVariant& in)
 void Read()
 {
   g_moments.clear();
+  g_number = 0;
   ++g_changes;
   std::ifstream file(File(), std::ios::binary);
   if (!file)
@@ -128,9 +131,11 @@ void Read()
     return;
   }
   for (auto one = all["moments"].begin_array(); one != all["moments"].end_array() && g_moments.size() < MOST; ++one)
-    if (auto moment = FromJson(*one); moment && moment->id > 0 &&
+    if (auto moment = FromJson(*one); moment && moment->id > 0 && moment->id < MOST_NUMBER &&
                                       std::ranges::find(g_moments, moment->id, &Moment::id) == g_moments.end())
       g_moments.push_back(std::move(*moment));
+  if (const int64_t number = all["number"].asInteger(); number > 0 && number < MOST_NUMBER)
+    g_number = static_cast<int>(number);
 }
 
 void Save()
@@ -140,6 +145,7 @@ void Save()
   for (const Moment& moment : g_moments)
     moments.push_back(AsJson(moment));
   all["moments"] = std::move(moments);
+  all["number"] = g_number;
   // Two changes in a row are two jobs, that could be carried out at once or in the other order: one writes at a time,
   // and only the last
   static std::atomic<uint64_t> last{0};
@@ -236,9 +242,10 @@ Result Keep(const Order& order)
   {
     if (g_moments.size() >= MOST)
       return Result::BUSY;
-    moment->id = 1;
+    std::vector<int> numbers;
     for (const Moment& one : g_moments)
-      moment->id = std::max(moment->id, one.id + 1);
+      numbers.push_back(one.id);
+    moment->id = g_number = NewNumber(numbers, g_number);
     g_moments.push_back(std::move(*moment));
   }
   else

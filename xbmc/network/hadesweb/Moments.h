@@ -51,6 +51,14 @@ inline int64_t LastTime(int minute, int64_t now)
   return today <= now ? today : at(now, 1);
 }
 
+//! The number of a new one: of no other before it either, as a key for home automation goes by it
+inline int NewNumber(const std::vector<int>& there, int last)
+{
+  for (const int number : there)
+    last = std::max(last, number);
+  return last + 1;
+}
+
 /*!
  * \brief Which of them is due: the one whose hour came last, after `since` and not more than a quarter of an hour ago
  *
