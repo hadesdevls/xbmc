@@ -351,10 +351,15 @@ void BaseYUV2RGBGLSLShader::SetColParams(AVColorSpace colSpace, int bits, bool l
       colSpace = AVCOL_SPC_BT470BG;
   }
 
+  // P010/P012 and Y210/Y212/Y412 have padding at the bottom. S010/S012
+  // and the planar formats use the low bits. Y410 is native RGB10_A2.
+  using Packing = CConvertMatrix::Packing;
+  const bool high = textureBits == 8 && (m_format == SHADER_NV12_RRG ||
+                                         m_format == SHADER_Y210 || m_format == SHADER_Y412);
   m_convMatrix.SetSourceColorSpace(colSpace)
       .SetSourceBitDepth(bits)
       .SetSourceLimitedRange(limited)
-      .SetSourceTextureBitDepth(textureBits);
+      .SetSourceTextureBitDepth(textureBits, high ? Packing::HIGH_BITS : Packing::NORMALIZED);
 }
 
 void BaseYUV2RGBGLSLShader::SetDisplayMetadata(bool hasDisplayMetadata,

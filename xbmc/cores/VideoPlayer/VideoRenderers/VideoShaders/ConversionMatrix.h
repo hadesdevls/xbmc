@@ -164,12 +164,22 @@ public:
    */
   CConvertMatrix& SetSourceLimitedRange(bool limited);
 
+  // GLES specifies how the source codes are stored. NORMALIZED includes
+  // low bits rescaled by textureBits. HIGH_BITS uses a 16-bit UNORM channel.
+  // DEFAULT keeps the convention of existing callers.
+  enum class Packing
+  {
+    DEFAULT,
+    NORMALIZED,
+    HIGH_BITS,
+  };
+
   /**
    * @brief Set the source texture bit depth. This is need to normalize values
    *        when using > 8 bit texture formats in OpenGL/DirectX. For example
    *        GL_R16 is a 16 bit texture which needs to normalize the 10 bit format.
    */
-  CConvertMatrix& SetSourceTextureBitDepth(int textureBits);
+  CConvertMatrix& SetSourceTextureBitDepth(int textureBits, Packing packing = Packing::DEFAULT);
 
   /**
    * @brief Set the source color primaries.
@@ -237,6 +247,7 @@ private:
   bool m_limitedDst = false;
   int m_srcBits = 8;
   int m_srcTextureBits = 8;
+  Packing m_packing{Packing::DEFAULT};
   float m_contrast = 1.0;
   float m_black = 0.0;
 };

@@ -374,12 +374,13 @@ CConvertMatrix& CConvertMatrix::SetSourceLimitedRange(bool limited)
   return *this;
 }
 
-CConvertMatrix& CConvertMatrix::SetSourceTextureBitDepth(int textureBits)
+CConvertMatrix& CConvertMatrix::SetSourceTextureBitDepth(int textureBits, Packing packing)
 {
-  if (m_srcTextureBits != textureBits)
+  if (m_srcTextureBits != textureBits || m_packing != packing)
     m_mat.reset();
 
   m_srcTextureBits = textureBits;
+  m_packing = packing;
   return *this;
 }
 
@@ -518,12 +519,31 @@ const CGlMatrix& CConvertMatrix::GenMat()
   ConversionToRGB mConvRGB(convYCbCr.Kr, convYCbCr.Kb);
   CGlMatrix mat(mConvRGB);
 
-  CTranslate trans(0, -0.5, -0.5);
+  // In full range, neutral chroma is code 512 or 2048 (BT.2100, Table 9).
+  // In limited range the expansion below puts it at 0.5.
+  const bool deep = m_srcBits == 10 || m_srcBits == 12;
+  const bool highBits = deep && m_packing == Packing::HIGH_BITS;
+  const float center = !m_limitedSrc && deep && m_packing != Packing::DEFAULT
+                           ? static_cast<float>(1 << (m_srcBits - 1)) / ((1 << m_srcBits) - 1)
+                           : 0.5f;
+  CTranslate trans(0, -center, -center);
   mat *= trans;
 
   if (m_limitedSrc)
   {
-    if (m_srcBits >= 12)
+    if (highBits)
+    {
+      // Limited-range video in the high bits has the same endpoints at
+      // every depth, e.g. 940 << 6 and 3760 << 4 both give 60160.
+      constexpr float luma = 65535.0f / (219 * 256);
+      constexpr float chroma = 65535.0f / (224 * 256);
+      constexpr float black = (16 * 256) / 65535.0f;
+      CScale scale(luma, chroma, chroma);
+      CTranslate offset(-black, -black, -black);
+      mat *= scale;
+      mat *= offset;
+    }
+    else if (m_srcBits >= 12)
     {
       CScale scale(4095.0f / (3760 - 256), 4095.0f / (3840 - 256), 4095.0f / (3840 - 256));
       CTranslate trans(-256.0f / 4095.0f, -256.0f / 4095.0f, -256.0f / 4095.0f);
@@ -546,7 +566,13 @@ const CGlMatrix& CConvertMatrix::GenMat()
     }
   }
 
-  if (m_srcTextureBits > 8)
+  if (!m_limitedSrc && highBits)
+  {
+    // P010 stores 1023 as 65472. The texture sampler divides by 65535.
+    const float val = 65535.0f / (((1 << m_srcBits) - 1) << (16 - m_srcBits));
+    mat *= CScale(val, val, val);
+  }
+  else if (m_srcTextureBits > 8)
   {
     float val = 65535.0f / ((1 << m_srcTextureBits) - 1);
     CScale scale(val, val, val);
@@ -562,34 +588,25 @@ Matrix4 CConvertMatrix::GetYuvMat()
 {
   const CGlMatrix& mat = GenMat();
 
-  CScale contrast(m_contrast, m_contrast, m_contrast);
-  CTranslate black(m_black, m_black, m_black);
-
-  CGlMatrix ret = contrast;
-  ret *= black;
+  // Contrast, black and output range apply the same scale and offset to
+  // each row. Apply them while transposing for the shader.
+  float scale = m_contrast;
+  // Keep the positive zero of the matrix product at zero contrast.
+  float offset = m_contrast * m_black + 0.0f;
   if (m_limitedDst)
   {
-    float valScale = (940.0f - 64.0f) / 1023.0f;
-    float valTrans = 64.0f / 1023.0f;
-    CScale scale(valScale, valScale, valScale);
-    CTranslate trans(valTrans, valTrans, valTrans);
-    ret *= trans;
-    ret *= scale;
+    offset += m_contrast * (64.0f / 1023.0f);
+    scale *= (940.0f - 64.0f) / 1023.0f;
   }
 
-  ret *= mat;
-
   Matrix4 dst;
-
-  for (int i = 0; i < 4; ++i)
-    for (int j = 0; j < 4; ++j)
-      dst[i][j] = ret[j][i];
-
-  dst[0][3] = 0.0f;
-  dst[1][3] = 0.0f;
-  dst[2][3] = 0.0f;
+  for (int row = 0; row < 3; ++row)
+  {
+    for (int col = 0; col < 3; ++col)
+      dst[col][row] = scale * mat[row][col] + 0.0f;
+    dst[3][row] = scale * mat[row][3] + offset;
+  }
   dst[3][3] = 1.0f;
-
   return dst;
 }
 
