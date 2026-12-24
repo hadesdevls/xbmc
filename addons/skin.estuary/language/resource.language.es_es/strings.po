@@ -6766,7 +6766,7 @@ msgstr "Control de un proyector de cine en casa por la red: la memoria de lente 
 #. Hades, label of the category "picturecalibration" (System) (core #63706)
 msgctxt "#55706"
 msgid "Picture calibration"
-msgstr "Calibración de la imagen"
+msgstr "Calibración"
 
 #. Hades, help of the category "picturecalibration" (core #63707)
 msgctxt "#55707"
