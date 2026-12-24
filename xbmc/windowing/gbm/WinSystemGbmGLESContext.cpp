@@ -3197,7 +3197,9 @@ void CWinSystemGbmGLESContext::DVConversionNewVideo()
   m_hdr10Adapt.Reset();
   // Hades: the depth of the output is asked again in each video
   ResetOutputDepth();
-  // Hades: and Dolby Vision sent as HDR10+ starts again (render thread: DVConversionHDR10Plus())
+  // Hades: and Dolby Vision sent as HDR10+ starts again (render thread: DVConversionHDR10Plus()),
+  // as for the start of a video
+  m_dvPlusChoiceRestart = false;
   m_dvPlusRestart = true;
 }
 
@@ -3626,6 +3628,50 @@ void CWinSystemGbmGLESContext::DVPlusEnd()
   m_dvPlusProvisionalFrames = 0;
 }
 
+void CWinSystemGbmGLESContext::DVPlusMidVideo(bool wasSending, bool sends)
+{
+  if (wasSending == sends)
+    return;
+  if (!sends)
+  {
+    // (linux-9982 and nvidia-open-kernel-modules-9050: i915, xe and NVKMS keep the CTA VIC that
+    // HDR10+ put in the AVI InfoFrame until the next change of mode; amdgpu changes nothing else)
+    CLog::Log(LOGINFO,
+              "DVBridge: HDR10+ ends in the middle of the video (the output chosen for it): "
+              "the next frame goes out without the HDR10+ InfoFrame, as HDR10; the mode "
+              "and the HDR signalling stay as they are");
+    return;
+  }
+  std::string what;
+  switch (HDR10PlusStartMidVideo(what))
+  {
+    case CDVPlusModeStart::MidVideo::MODE_AGAIN:
+      CLog::Log(
+          LOGINFO,
+          "DVBridge: HDR10+ starts in the middle of the video (the output chosen for it): {} "
+          "takes HDR10+ only in a commit of the mode, so the next commit sets the mode again, "
+          "with the HDR signalling of the video and the first HDR10+ picture, as the start of "
+          "a video does; the display may take a moment, as at a change of mode. Where the "
+          "driver refuses it, the video goes on as HDR10, and the log says so",
+          what);
+      break;
+    case CDVPlusModeStart::MidVideo::AVI_CHANGES:
+      CLog::Log(LOGINFO,
+                "DVBridge: HDR10+ starts in the middle of the video (the output chosen for it): "
+                "nvidia-drm ({}) names this mode by its HDMI VIC, so the flip that starts HDR10+ "
+                "puts the CTA VIC of the same format in the AVI InfoFrame; the display may take a "
+                "moment at that change, the picture is the same",
+                what);
+      break;
+    case CDVPlusModeStart::MidVideo::FLIP:
+      CLog::Log(LOGINFO,
+                "DVBridge: HDR10+ starts in the middle of the video (the output chosen for it), "
+                "with a flip: the driver ({}) takes it without a change of mode",
+                what.empty() ? "no mode known" : what);
+      break;
+  }
+}
+
 int64_t CWinSystemGbmGLESContext::DVPlusPeriodNs() const
 {
   const auto* mode = m_DRM ? m_DRM->GetSelectedMode() : nullptr;
@@ -3704,10 +3750,13 @@ int64_t CWinSystemGbmGLESContext::DVPlusLastVBlankNs() const
 std::optional<std::array<uint8_t, 27>> CWinSystemGbmGLESContext::DVConversionHDR10Plus(
     double pts, const CDVMetadataBuffer& metadata)
 {
+  bool wasSending = false;
+  bool byChoice = false;
   if (m_dvPlusRestart.exchange(false))
   {
     // (Hades: what was sent is forgotten by DVPlusEnd(): the player information is told)
-    const bool wasSending = m_dvPlusSending;
+    wasSending = m_dvPlusSending;
+    byChoice = m_dvPlusChoiceRestart.exchange(false);
     DVPlusEnd();
     if (wasSending)
       PublishDVInfo(true);
@@ -3759,6 +3808,9 @@ std::optional<std::array<uint8_t, 27>> CWinSystemGbmGLESContext::DVConversionHDR
                       : "every percentile of maxRGB measured");
       }
     }
+    // Hades: in the middle of a video, HDR10+ that starts or ends by the choice of the user
+    if (byChoice)
+      DVPlusMidVideo(wasSending, m_dvPlusOn == 1);
   }
   if (m_dvPlusOn != 1 || pts == DVD_NOPTS_VALUE)
   {

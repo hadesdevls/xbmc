@@ -3940,6 +3940,37 @@ bool CWinSystemGbm::HDR10PlusWithModeNow() const
                                            drm->RequestValue(connector, "HDR_OUTPUT_METADATA"));
 }
 
+CDVPlusModeStart::MidVideo CWinSystemGbm::HDR10PlusStartMidVideo(std::string& what)
+{
+  auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  const auto* mode = drm ? drm->GetSelectedMode() : nullptr;
+  if (!drm || !drm->GetConnector() || !mode)
+    return CDVPlusModeStart::MidVideo::FLIP;
+  std::string driver;
+  if (drmVersionPtr version = drmGetVersion(drm->GetFileDescriptor()))
+  {
+    if (version->name)
+      driver = version->name;
+    drmFreeVersion(version);
+  }
+  const double refresh =
+      mode->htotal && mode->vtotal ? mode->clock * 1000.0 / (mode->htotal * mode->vtotal) : 0;
+  what =
+      StringUtils::Format("{} at {}x{} {:.3f} Hz", driver, mode->hdisplay, mode->vdisplay, refresh);
+  const CDVPlusModeStart::MidVideo how = CDVPlusModeStart::ForMidVideo(
+      CDVPlusModeStart::NeededFor(driver, mode->hdisplay, mode->vdisplay, refresh),
+      HDR10PlusChangesAviAfterMode());
+  if (how == CDVPlusModeStart::MidVideo::MODE_AGAIN)
+  {
+    m_hdr10Plus.NewVideo();
+    // (the HDR signalling, the colorimetry and the depth of the link as they are queued, and a mode
+    // set allowed: the commit that the next frame makes)
+    RequeueOutputProperties();
+    m_hdr10Plus.HeldModeReleased(true);
+  }
+  return how;
+}
+
 int CWinSystemGbm::HDR10PlusOutputVersion() const
 {
   CDRMConnector* connector = m_DRM ? m_DRM->GetConnector() : nullptr;

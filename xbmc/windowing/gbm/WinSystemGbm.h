@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "DVPlusModeStart.h"
 #include "HDR10PlusOutput.h"
 #include "HDRSignal.h"
 #include "LinkDepth.h"
@@ -332,6 +333,17 @@ protected:
   //! Hades: the request of this frame is the commit of the mode of the video, with its HDR
   //! signalling: an HDR10+ payload goes with it (CHDR10PlusOutput::WithMode())
   bool HDR10PlusWithModeNow() const;
+  /*!
+   * \brief Hades: HDR10+ starts in the middle of a video whose mode went out without it (the user
+   *        chose "Dolby Vision as HDR10+" for the video): how it can start on this output
+   *        (CDVPlusModeStart::ForMidVideo()), and where that is MODE_AGAIN, the next commit set up
+   *        for it: the mode again, with the HDR signalling of the video (RequeueOutputProperties())
+   *        and the first HDR10+ frame, as the start of a video does (CHDR10PlusOutput::WithMode());
+   *        a refusal of HDR10+ earlier in the video is forgotten for it
+   *        (CHDR10PlusOutput::NewVideo())
+   * \param what for the log: the driver, the mode and its rate
+   */
+  CDVPlusModeStart::MidVideo HDR10PlusStartMidVideo(std::string& what);
   //! Hades: nvidia-drm puts the CTA VIC of the mode on the screen in the AVI InfoFrame at the first
   //! HDR10+ frame, for this display (CDVPlusModeStart::NeededForNvidia())
   bool HDR10PlusChangesAviAfterMode() const;
