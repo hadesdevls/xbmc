@@ -297,6 +297,8 @@ struct dvbridge_renderer {
      * those that the transport does not read (dvbridge_render_reference()) */
     bool all_rows;
     struct dvbridge_geometry geometry; /* of the last picture prepared */
+    /* Hades (3.0): the raster of the output is 1920x1080 (dvbridge_render_set_raster()) */
+    bool raster_1080;
     /* Hades: the target that wraps the window (dvbridge_render_set_window()), or NULL */
     pl_tex window;
     /* Hades: what will be drawn over the next composed picture (dvbridge_render_set_drawn()), and
@@ -1433,6 +1435,10 @@ static const float *view_of(const struct dvbridge_geometry *g, float v[4])
     return dvbridge_geometry_whole(g) ? NULL : v;
 }
 
+/* Hades (3.0): the raster of the output (dvbridge_render_set_raster()) */
+static int raster_w(const struct dvbridge_renderer *r) { return r->raster_1080 ? 1920 : 3840; }
+static int raster_h(const struct dvbridge_renderer *r) { return r->raster_1080 ? 1080 : 2160; }
+
 /* Hades: whether a picture goes out in the source transport: it is asked for, the composer of
  * CCM 001 composes the picture (libplacebo may still decline it, see render()), the picture is
  * drawn at its own size or scaled up (Hades: in the composer's representation,
@@ -1445,8 +1451,10 @@ static bool source_possible(struct dvbridge_renderer *r, const struct pl_frame *
     if (!r->source_wanted)
         return false;
     float sx = 0.0f, sy = 0.0f, v[4];
+    if (r->raster_1080)
+        r->source_why = "the output is 1920x1080, which takes the converted transport alone";
     /* Hades: the composer of the source transport takes its picture to be in ST 2084 */
-    if (r->base_transfer == DVBRIDGE_BASE_HLG_TO_PQ)
+    else if (r->base_transfer == DVBRIDGE_BASE_HLG_TO_PQ)
         r->source_why = "the base layer is HLG, drawn converted to ST 2084 (HLG sent as Dolby Vision)";
     else if (!r->source_packer)
         r->source_why = "the packer of the transport could not be made on this GPU";
@@ -2339,7 +2347,9 @@ static void hlg_to_pq(struct pl_frame *image, struct pl_frame *target)
  * every edge with bars, as without it). Nothing is drawn into the picture for that GUI. */
 static bool gui_by_packer(const struct dvbridge_renderer *r)
 {
-    if (!r->drawn_gui)
+    /* (at 1920x1080 the GUI goes over the picture first: what it draws over the bars is measured from its texture on
+     * the raster of 3840x2160 only) */
+    if (!r->drawn_gui || r->raster_1080)
         return false;
     if (r->low_latency)
         return dvbridge_gl_pack_gui_curve(r->inplace_peak, r->inplace_gamma);
@@ -4672,7 +4682,8 @@ bool dvbridge_render_signal(struct dvbridge_renderer *r, const void *metadata, s
         return false;
     }
     dvbridge_renderer_recover(r);
-    const struct dvbridge_geometry whole = {3840, 2160, 0, 0, 3840, 2160, {0, 0, 0, 0}};
+    const int w = raster_w(r), h = raster_h(r);
+    const struct dvbridge_geometry whole = {w, h, 0, 0, w, h, {0, 0, 0, 0}};
     r->pending = dvbridge_prepare_why(r->serializer ? r->serializer : r->context, metadata, bytes,
                                       0.0, whole, false, false, why);
     r->tunnel_frame = false;
@@ -5170,7 +5181,7 @@ int dvbridge_render_warm(struct dvbridge_renderer *r, const struct pl_frame *sou
                          * target of the frames, which the first one writes whole. With what is
                          * over the bars measured, as with the GUI over the picture: the program of
                          * that measurement is made too (the packer's are the same either way) */
-                        packed_once = dvbridge_render_pack(r, packer, framebuffer, 3840, 2160, true,
+                        packed_once = dvbridge_render_pack(r, packer, framebuffer, raster_w(r), raster_h(r), true,
                                                            DVBRIDGE_COVER_MEASURE);
                     }
                 } else {
@@ -5208,7 +5219,7 @@ int dvbridge_render_warm(struct dvbridge_renderer *r, const struct pl_frame *sou
             r->step = kept.step;
             const bool ok =
                 dvbridge_render_rgb(r, source, metadata, bytes, pts, el_pts, geometry) &&
-                (!packer || dvbridge_render_pack(r, packer, framebuffer, 3840, 2160, true,
+                (!packer || dvbridge_render_pack(r, packer, framebuffer, raster_w(r), raster_h(r), true,
                                                  DVBRIDGE_COVER_MEASURE));
             r->gui_level = level;
             glFinish();
@@ -5233,6 +5244,25 @@ void dvbridge_render_use_source_transport(struct dvbridge_renderer *r, bool use)
 {
     if (r)
         r->source_wanted = use;
+}
+
+bool dvbridge_render_set_raster(struct dvbridge_renderer *r, int width, int height)
+{
+    if (!r || !dvbridge_set_raster(r->context, width, height))
+        return false;
+    const bool small = width == 1920;
+    if (r->raster_1080 != small) {
+        r->raster_1080 = small;
+        /* (nothing of a frame of the other raster is shown or taken again) */
+        dvbridge_renderer_recover(r);
+        r->rgb_clean = false;
+        reuse_forget(r);
+        if (small) {
+            r->low_latency = false;
+            r->tunnel = r->tunnel_frame = false;
+        }
+    }
+    return true;
 }
 
 void dvbridge_render_use_ipt(struct dvbridge_renderer *r, bool use)
@@ -5580,7 +5610,7 @@ void dvbridge_render_gui_targets(const struct dvbridge_renderer *r, unsigned nam
 
 bool dvbridge_render_direct_fits(const struct dvbridge_renderer *r, struct dvbridge_geometry g)
 {
-    if (!r)
+    if (!r || r->raster_1080)
         return false;
     /* (Hades: Low-Latency goes out in the layout of the converted transport: packed as it is drawn where the GPU has
      * the quad operations that this takes, a picture that fills the raster) */
@@ -5597,7 +5627,7 @@ bool dvbridge_render_direct_fits(const struct dvbridge_renderer *r, struct dvbri
 bool dvbridge_render_source_scales(const struct dvbridge_renderer *r, struct dvbridge_geometry g)
 {
     float v[4];
-    return r && r->source_wanted && r->source_packer && !r->legacy_composer && scaled(g) &&
+    return r && !r->raster_1080 && r->source_wanted && r->source_packer && !r->legacy_composer && scaled(g) &&
            dvbridge_source_can_scale(r->source_packer) &&
            dvbridge_source_scale_covers(g.source_width, g.source_height, view_of(&g, v), g.width,
                                         g.height, NULL);
@@ -5661,6 +5691,9 @@ bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer
     }
     /* (Hades: a frame of graphics alone in Low-Latency has no metadata, dvbridge_render_graphics()) */
     if (!r || !r->ready || r->packed || (!r->pending && !r->low_latency))
+        return false;
+    /* (Hades: the level 5 block of the frame is of its raster, which is the one it is packed for) */
+    if (width != raster_w(r) || height != raster_h(r))
         return false;
     const unsigned rgb = pl_opengl_unwrap(r->gpu, r->rgb, NULL, NULL, NULL);
     if (!rgb)
@@ -5746,7 +5779,7 @@ bool dvbridge_render_pack(struct dvbridge_renderer *r, struct dvbridge_gl_packer
         r->gui_drawn = packed && r->gui_converted ? 1 : 0;
         return packed;
     }
-    return width == 3840 && height == 2160 && source_pack(r, rgb, framebuffer, flip);
+    return !r->raster_1080 && source_pack(r, rgb, framebuffer, flip);
 }
 
 bool dvbridge_render_graphics(struct dvbridge_renderer *r, const void *metadata, size_t bytes, double pts)
@@ -5778,8 +5811,8 @@ bool dvbridge_render_graphics(struct dvbridge_renderer *r, const void *metadata,
      * Low-Latency is (dvbridge_render_pack()); metadata given for it are refused (fail closed) */
     if (!r->rgb || !isfinite(pts) || (r->low_latency ? metadata || bytes : !metadata || !bytes))
         return false;
-    const struct dvbridge_geometry whole = {.source_width = 3840, .source_height = 2160,
-                                            .width = 3840, .height = 2160};
+    const struct dvbridge_geometry whole = {.source_width = raster_w(r), .source_height = raster_h(r),
+                                            .width = raster_w(r), .height = raster_h(r)};
     r->geometry = whole;
     r->pending = r->low_latency ? NULL
                                 : dvbridge_prepare_why(r->serializer ? r->serializer : r->context, metadata,
@@ -5803,7 +5836,8 @@ bool dvbridge_render_set_low_latency(struct dvbridge_renderer *r,
 {
     if (!r)
         return false;
-    const bool valid = !mapping || (mapping->enabled && mapping->target == DVBRIDGE_HDR10_TARGET_HDR10 &&
+    const bool valid = !mapping || (!r->raster_1080 && mapping->enabled &&
+                                    mapping->target == DVBRIDGE_HDR10_TARGET_HDR10 &&
                                     dvbridge_hdr10_mapping_valid(mapping));
     r->low_latency = mapping && valid;
     r->ll_mapping = r->low_latency ? *mapping : (struct dvbridge_hdr10_mapping){0};
@@ -5828,7 +5862,7 @@ bool dvbridge_render_set_tunnel(struct dvbridge_renderer *r, bool tunnel)
         return false;
     /* only a renderer that has the picture of the transport, and never with Low-Latency, which maps
      * the picture of Dolby Vision to the display and is the other tunnel */
-    if (tunnel && (!r->rgb || r->low_latency))
+    if (tunnel && (!r->rgb || r->low_latency || r->raster_1080))
         return false;
     if (r->tunnel != tunnel) {
         r->tunnel = tunnel;

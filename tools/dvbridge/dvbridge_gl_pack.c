@@ -42,19 +42,29 @@ struct dvbridge_gl_packer {
     unsigned lift;
     /* Hades: the curve of more brightness of dvbridge_gl_pack() (dvbridge_gl_packer_brighter()) */
     unsigned bright[3];
+    /* Hades: the raster that it packs: 3840x2160, or 1920x1080 (dvbridge_gl_packer_create_1080()) */
+    int width, height;
 };
 
-/* first: lines in place of the first line of the source, its #version. quiet: a shader that does
- * not compile is not reported (one that is tried and has a fallback). */
-static GLuint compile(GLenum type, const char *source, const char *first, bool quiet)
+/* Hades: the raster of 1920x1080 (DVBRIDGE_RASTER_1080: pack_gles300.frag and EOS_FRAGMENT) */
+static const char RASTER_1080[] = "#define DVBRIDGE_RASTER_1080 1\n";
+
+/* first: lines in place of the first line of the source, its #version. define: lines after it, NULL for
+ * none. quiet: a shader that does not compile is not reported (one that is tried and has a fallback). */
+static GLuint compile(GLenum type, const char *source, const char *first, const char *define, bool quiet)
 {
     if (!source)
         return 0;
+    if (define && !first)
+        first = "#version 300 es\n";
     const char *line = strchr(source, '\n');
     if (first && (!line || strncmp(source, "#version", 8)))
         return 0;
     GLuint shader = glCreateShader(type);
-    if (first) {
+    if (define) {
+        const char *parts[3] = {first, define, line + 1};
+        glShaderSource(shader, 3, parts, NULL);
+    } else if (first) {
         const char *parts[2] = {first, line + 1};
         glShaderSource(shader, 2, parts, NULL);
     } else {
@@ -121,9 +131,10 @@ bool dvbridge_gl_fragment_quad(void)
 /* quad: both stages as ESSL 3.10 (the version that the subgroup extensions need in Mesa; shaders
  * of two ES versions do not link), and the fragment shader with DVBRIDGE_PACK_QUAD. Hades: gui:
  * the fragment shader with DVBRIDGE_PACK_GUI as well (Kodi's GUI composited as it packs), and its
- * uniforms. Quiet where it has a fallback (the form with quad operations, or the GUI's program). */
+ * uniforms. Quiet where it has a fallback (the form with quad operations, or the GUI's program).
+ * Hades: define: the fragment shader's lines for its raster (RASTER_1080), NULL for 3840x2160. */
 static bool build_program(struct pack_program *p, const char *vertex, const char *fragment,
-                          bool quad, bool gui)
+                          bool quad, bool gui, const char *define)
 {
     static const char version[] = "#version 310 es\n";
     static const char prelude[] = "#version 310 es\n"
@@ -138,8 +149,8 @@ static bool build_program(struct pack_program *p, const char *vertex, const char
                                       "#define DVBRIDGE_PACK_QUAD 1\n"
                                       "#define DVBRIDGE_PACK_GUI 1\n";
     const char *first = gui ? (quad ? gui_prelude : gui_version) : (quad ? prelude : NULL);
-    GLuint vs = compile(GL_VERTEX_SHADER, vertex, quad ? version : NULL, quad || gui);
-    GLuint fs = compile(GL_FRAGMENT_SHADER, fragment, first, quad || gui);
+    GLuint vs = compile(GL_VERTEX_SHADER, vertex, quad ? version : NULL, NULL, quad || gui);
+    GLuint fs = compile(GL_FRAGMENT_SHADER, fragment, first, define, quad || gui);
     if (!vs || !fs) {
         glDeleteShader(vs);
         glDeleteShader(fs);
@@ -171,20 +182,23 @@ static bool build_program(struct pack_program *p, const char *vertex, const char
     return true;
 }
 
-/* Hades: gui: the program that composites Kodi's GUI as well */
+/* Hades: gui: the program that composites Kodi's GUI as well; small: of 1920x1080 */
 static struct dvbridge_gl_packer *create_packer(const char *vertex, const char *fragment,
-                                                bool allow_quad, bool gui)
+                                                bool allow_quad, bool gui, bool small)
 {
     struct dvbridge_gl_packer *p = calloc(1, sizeof(*p));
     if (!p)
         return NULL;
+    const char *define = small ? RASTER_1080 : NULL;
+    p->width = small ? 1920 : 3840;
+    p->height = small ? 1080 : 2160;
     /* Hades: the fragment shader takes the even pixel of a pair from the invocation next to it
      * where it can (DVBRIDGE_PACK_QUAD), and fetches it otherwise: the same bytes. Where that
      * does not compile or link, the shaders are made as they are written. Either program, and
      * the vertex array and sampler it draws with (make_objects()), or no packer. */
     p->quad = allow_quad && dvbridge_gl_fragment_quad() &&
-              build_program(&p->main, vertex, fragment, true, false);
-    if ((!p->quad && !build_program(&p->main, vertex, fragment, false, false)) ||
+              build_program(&p->main, vertex, fragment, true, false, define);
+    if ((!p->quad && !build_program(&p->main, vertex, fragment, false, false, define)) ||
         !make_objects(&p->vao, &p->sampler)) {
         dvbridge_gl_packer_destroy(p);
         return NULL;
@@ -198,7 +212,7 @@ static struct dvbridge_gl_packer *create_packer(const char *vertex, const char *
      * logs of Hades' users packs with them. Where it is not made, the GUI is composited over the
      * picture first, as before (dvbridge_gl_packer_gui()). Its errors are not left for
      * libplacebo. */
-    if (gui && p->quad && !build_program(&p->gui, vertex, fragment, true, true))
+    if (gui && p->quad && !build_program(&p->gui, vertex, fragment, true, true, define))
         p->gui.program = 0;
     dvbridge_gl_drain_errors();
     return p;
@@ -206,14 +220,24 @@ static struct dvbridge_gl_packer *create_packer(const char *vertex, const char *
 
 struct dvbridge_gl_packer *dvbridge_gl_packer_create(const char *vertex, const char *fragment)
 {
-    return create_packer(vertex, fragment, true, true);
+    return create_packer(vertex, fragment, true, true, false);
+}
+
+struct dvbridge_gl_packer *dvbridge_gl_packer_create_1080(const char *vertex, const char *fragment)
+{
+    return create_packer(vertex, fragment, true, true, true);
+}
+
+static bool raster_of(const struct dvbridge_gl_packer *p, int width, int height)
+{
+    return p && width == p->width && height == p->height;
 }
 
 struct dvbridge_gl_packer *dvbridge_gl_packer_create_plain(const char *vertex, const char *fragment)
 {
     /* (never with quad operations, so never the program that composites the GUI either: the
      * packer of a check of the bytes never packs a frame with a GUI) */
-    return create_packer(vertex, fragment, false, false);
+    return create_packer(vertex, fragment, false, false, false);
 }
 
 void dvbridge_gl_packer_destroy(struct dvbridge_gl_packer *p)
@@ -385,8 +409,8 @@ void dvbridge_gl_copier_code_bits(struct dvbridge_gl_copier *c, int bits)
 
 struct dvbridge_gl_copier *dvbridge_gl_copier_create(void)
 {
-    GLuint vs = compile(GL_VERTEX_SHADER, COPY_VERTEX, NULL, false);
-    GLuint fs = compile(GL_FRAGMENT_SHADER, COPY_FRAGMENT, NULL, false);
+    GLuint vs = compile(GL_VERTEX_SHADER, COPY_VERTEX, NULL, NULL, false);
+    GLuint fs = compile(GL_FRAGMENT_SHADER, COPY_FRAGMENT, NULL, NULL, false);
     struct dvbridge_gl_copier *c = vs && fs ? calloc(1, sizeof(*c)) : NULL;
     if (!c) {
         glDeleteShader(vs);
@@ -692,7 +716,7 @@ bool dvbridge_gl_pack(struct dvbridge_gl_packer *p, unsigned texture, unsigned f
                      int width, int height, const uint32_t packets[512], unsigned count, bool flip)
 {
     /* (16 packets of 32 words: dvbridge_packets()) */
-    if (!p || !texture || !packets || !count || count > 16 || width != 3840 || height != 2160)
+    if (!raster_of(p, width, height) || !texture || !packets || !count || count > 16)
         return false;
     return pack(p, texture, framebuffer, width, height, packets, count, flip, &p->main, 0, 0.0f,
                 0.0f, p->lift, p->bright);
@@ -716,7 +740,7 @@ bool dvbridge_gl_pack_no_metadata(struct dvbridge_gl_packer *p, unsigned texture
                                   unsigned framebuffer, int width, int height, bool flip)
 {
     static const uint32_t none[512];
-    if (!p || !texture || width != 3840 || height != 2160)
+    if (!raster_of(p, width, height) || !texture)
         return false;
     return pack(p, texture, framebuffer, width, height, none, 0, flip, &p->main, 0, 0.0f, 0.0f, 0u, NULL);
 }
@@ -746,7 +770,7 @@ bool dvbridge_gl_pack_no_metadata_gui(struct dvbridge_gl_packer *p, unsigned tex
                                       int height, bool flip)
 {
     static const uint32_t none[512];
-    if (!dvbridge_gl_packer_gui(p) || !texture || !gui || width != 3840 || height != 2160 ||
+    if (!dvbridge_gl_packer_gui(p) || !texture || !gui || !raster_of(p, width, height) ||
         !dvbridge_gl_pack_gui_curve(peak, gamma))
         return false;
     return gui_packed(p, pack(p, texture, framebuffer, width, height, none, 0, flip, &p->gui, gui,
@@ -761,7 +785,7 @@ bool dvbridge_gl_pack_gui(struct dvbridge_gl_packer *p, unsigned texture, unsign
      * takes them, after the composite, as it takes them from a picture with the GUI composited into
      * it) */
     if (!dvbridge_gl_packer_gui(p) || !texture || !gui || !packets || !count || count > 16 ||
-        width != 3840 || height != 2160 || !dvbridge_gl_pack_gui_curve(peak, gamma))
+        !raster_of(p, width, height) || !dvbridge_gl_pack_gui_curve(peak, gamma))
         return false;
     return gui_packed(p, pack(p, texture, framebuffer, width, height, packets, count, flip, &p->gui,
                               gui, peak, gamma, p->lift, p->bright));
@@ -836,6 +860,16 @@ restore:
  * packets (ETSI GS CCM 001 V1.1.1, clause 6.4), as every form of the transport packs them */
 static const char EOS_FRAGMENT[] =
     "#version 300 es\n"
+    /* (Hades: the raster of 1920x1080, as in pack_gles300.frag) */
+    "#ifdef DVBRIDGE_RASTER_1080\n"
+    "#define RASTER_COLUMNS 1920\n"
+    "#define RASTER_W 1920u\n"
+    "#define RASTER_LAST_ROW 1079\n"
+    "#else\n"
+    "#define RASTER_COLUMNS 3840\n"
+    "#define RASTER_W 3840u\n"
+    "#define RASTER_LAST_ROW 2159\n"
+    "#endif\n"
     /* EOS: a frame of black that carries HDR DM metadata transmission packets */
     /* (ETSI GS CCM 001 V1.1.1, clause 6.4), sent as 12-bit YCbCr 4:2:2 through an */
     /* RGB888 framebuffer. The functions and the end of main() are the same text as */
@@ -916,7 +950,7 @@ static const char EOS_FRAGMENT[] =
     "    ivec2 fb = ivec2(gl_FragCoord.xy);\n"
     /* Raster position, row 0 at the top: with flip_y the framebuffer's rows */
     /* are the raster's upside down (framebuffer row r is raster row 2159 - r). */
-    "    ivec2 p = ivec2(fb.x, (flip_y != 0u) ? (2159 - fb.y) : fb.y);\n"
+    "    ivec2 p = ivec2(fb.x, (flip_y != 0u) ? (RASTER_LAST_ROW - fb.y) : fb.y);\n"
     /* Black: luma black.x; chroma Cb (black.y) on even columns, Cr (black.z) */
     /* on odd ones (clause 6.4.1: Cb for even pixels, Cr for odd pixels). */
     "    uint y = black.x;\n"
@@ -926,9 +960,9 @@ static const char EOS_FRAGMENT[] =
     /* Clause 6.4.1: raster-order index of the pixel, i = W*row + column with */
     /* W = 3840 (row 0 at the top). Only a pixel inside the picture's columns */
     /* and rows is indexed; every pixel of a 3840x2160 target is. */
-    "    if (p.x >= 0 && p.x < 3840 && p.y >= 0) {\n"
+    "    if (p.x >= 0 && p.x < RASTER_COLUMNS && p.y >= 0) {\n"
     "        highp uint ccm_row = uint(p.y);\n"
-    "        highp uint ccm_i = ccm_row * 3840u + uint(p.x);\n"
+    "        highp uint ccm_i = ccm_row * RASTER_W + uint(p.x);\n"
     "        c = ccm_embed_metadata(ccm_i, y, c);\n"
     "    }\n"
     "    color = ccm_rgb888(y, c);\n"
@@ -937,18 +971,22 @@ static const char EOS_FRAGMENT[] =
 struct dvbridge_gl_eos {
     GLuint program, vao;
     GLint words, count, flip, black;
+    int width, height; /* Hades: the raster that it draws */
 };
 
-struct dvbridge_gl_eos *dvbridge_gl_eos_create(void)
+/* Hades: small: of 1920x1080 */
+static struct dvbridge_gl_eos *create_eos(bool small)
 {
-    GLuint vs = compile(GL_VERTEX_SHADER, COPY_VERTEX, NULL, false);
-    GLuint fs = compile(GL_FRAGMENT_SHADER, EOS_FRAGMENT, NULL, false);
+    GLuint vs = compile(GL_VERTEX_SHADER, COPY_VERTEX, NULL, NULL, false);
+    GLuint fs = compile(GL_FRAGMENT_SHADER, EOS_FRAGMENT, NULL, small ? RASTER_1080 : NULL, false);
     struct dvbridge_gl_eos *e = vs && fs ? calloc(1, sizeof(*e)) : NULL;
     if (!e) {
         glDeleteShader(vs);
         glDeleteShader(fs);
         return NULL;
     }
+    e->width = small ? 1920 : 3840;
+    e->height = small ? 1080 : 2160;
     e->program = glCreateProgram();
     glAttachShader(e->program, vs);
     glAttachShader(e->program, fs);
@@ -969,6 +1007,16 @@ struct dvbridge_gl_eos *dvbridge_gl_eos_create(void)
     return e;
 }
 
+struct dvbridge_gl_eos *dvbridge_gl_eos_create(void)
+{
+    return create_eos(false);
+}
+
+struct dvbridge_gl_eos *dvbridge_gl_eos_create_1080(void)
+{
+    return create_eos(true);
+}
+
 void dvbridge_gl_eos_destroy(struct dvbridge_gl_eos *e)
 {
     if (!e)
@@ -982,7 +1030,7 @@ bool dvbridge_gl_eos_draw(struct dvbridge_gl_eos *e, unsigned framebuffer, int w
                           const uint32_t packets[512], unsigned count, const unsigned black[3],
                           bool flip)
 {
-    if (!e || !packets || !black || !count || count > 16 || width != 3840 || height != 2160)
+    if (!e || !packets || !black || !count || count > 16 || width != e->width || height != e->height)
         return false;
     for (int i = 0; i < 16 && glGetError() != GL_NO_ERROR; ++i)
         ;

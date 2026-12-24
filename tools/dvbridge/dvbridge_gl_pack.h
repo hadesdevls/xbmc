@@ -16,6 +16,11 @@
 #include <stdint.h>
 struct dvbridge_gl_packer;
 struct dvbridge_gl_packer *dvbridge_gl_packer_create(const char *vertex, const char *fragment);
+/* Hades (3.0): ... the packer of a raster of 1920x1080, for an output that has no 3840x2160: the same packing (ETSI GS
+ * CCM 001 V1.1.1 clause 6.4.1 numbers the pixels of a picture of any width). It takes that size of target and no
+ * other, and the picture is the first 1920 columns and 1080 rows of its texture. */
+#define DVBRIDGE_GL_PACKER_1080 1
+struct dvbridge_gl_packer *dvbridge_gl_packer_create_1080(const char *vertex, const char *fragment);
 void dvbridge_gl_packer_destroy(struct dvbridge_gl_packer *packer);
 /* Hades: the packer was made with DVBRIDGE_PACK_QUAD defined in its fragment shader (the two
  * shaders as ESSL 3.10, the fragment one with the extensions it needs, in place of their #version
@@ -32,7 +37,8 @@ struct dvbridge_gl_packer *dvbridge_gl_packer_create_plain(const char *vertex, c
  * of the source transport: dvbridge_source.h). GL errors of the query are taken. */
 #define DVBRIDGE_GL_FRAGMENT_QUAD 1
 bool dvbridge_gl_fragment_quad(void);
-/* Current GLES3 context; PQ texture and destination must both be 3840x2160.
+/* Current GLES3 context; PQ texture and destination must both be 3840x2160 (Hades: the destination 1920x1080 for
+ * the packer of dvbridge_gl_packer_create_1080()).
  * Destination must be linear RGB8/RGBA8, without multisampling.
  * packets: as dvbridge_packets() gives them, count of them (1 to 16). */
 bool dvbridge_gl_pack(struct dvbridge_gl_packer *packer, unsigned pq_texture,
@@ -345,6 +351,8 @@ void dvbridge_gl_state_restore(const struct dvbridge_gl_state *state);
 #define DVBRIDGE_GL_EOS 1
 struct dvbridge_gl_eos;
 struct dvbridge_gl_eos *dvbridge_gl_eos_create(void);
+/* Hades (3.0): ... of a raster of 1920x1080 */
+struct dvbridge_gl_eos *dvbridge_gl_eos_create_1080(void);
 void dvbridge_gl_eos_destroy(struct dvbridge_gl_eos *eos);
 bool dvbridge_gl_eos_draw(struct dvbridge_gl_eos *eos, unsigned framebuffer, int width, int height,
                           const uint32_t packets[512], unsigned count, const unsigned black[3],

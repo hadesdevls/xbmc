@@ -73,6 +73,11 @@ void dvbridge_set_frame_period(struct dvbridge_context *context, double period);
  * metadata only (levels 1, 2, 4 and 5; see dvbridge_dv::cm29_only in dvbridge_metadata.h); with 4
  * or later, or 0 (not known), all of it, as before. */
 void dvbridge_set_display_management(struct dvbridge_context *context, unsigned version);
+/* Hades (3.0): the raster that is sent, from the next frame on: 3840x2160 (the default) or 1920x1080, the top left part
+ * of it (every place, box and margin keeps the coordinates of the 3840x2160 one). The offsets of the level 5 block
+ * sent, and those of dvbridge_candidate_reading(), count from the edges of what is sent, and a picture placed outside
+ * it is refused. False, and nothing changed, for any other size. */
+bool dvbridge_set_raster(struct dvbridge_context *context, int width, int height);
 /* Hades: whether the display is sent the trims of the metadata (levels 2 and 8, and 10, the targets
  * of level 8); true until said otherwise. Set before the frames of a stream (a frame prepared before
  * it was made with what held then), and kept by dvbridge_reset(). */

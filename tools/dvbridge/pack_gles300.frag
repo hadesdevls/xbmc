@@ -23,9 +23,26 @@
 // picture first (picture_at()). The packer makes that program only in the
 // form with quad operations (dvbridge_gl_pack.c says why); the text compiles,
 // and gives the same bytes, in both.
+//
+// Hades: DVBRIDGE_RASTER_1080, defined after that line, makes the packer of a
+// raster of 1920x1080 (dvbridge_gl_packer_create_1080()): the picture is then
+// the first 1920 columns and 1080 rows of pq_input, and nothing else of it is
+// read. Clause 6.4.1 numbers the pixels of a picture of any size, i = W y + x.
 
 precision highp float;
 precision highp int;
+
+#ifdef DVBRIDGE_RASTER_1080
+#define RASTER_W 1920u
+#define RASTER_SIZE_X 1920.0
+#define RASTER_SIZE_Y 1080.0
+#define RASTER_LAST_ROW 1079
+#else
+#define RASTER_W 3840u
+#define RASTER_SIZE_X 3840.0
+#define RASTER_SIZE_Y 2160.0
+#define RASTER_LAST_ROW 2159
+#endif
 
 // The composed picture.
 uniform highp sampler2D pq_input;
@@ -38,7 +55,7 @@ uniform uvec4 metadata_words[128];
 // Number of packets in metadata_words (1 .. 16).
 uniform uint packet_count;
 
-// Non-zero: framebuffer row r is raster row 2159 - r.
+// Non-zero: framebuffer row r is raster row 2159 - r (1079 - r at 1920x1080).
 uniform uint flip_y;
 
 // Hades: the black lifted, in luma codes at black (0: not; Low-Latency: 0).
@@ -113,8 +130,8 @@ vec3 gui_pq(vec3 l)
 // samples level 0 with the same filter)
 vec4 gui_at(ivec2 p)
 {
-    return textureLod(gui, vec2((float(p.x) + 0.5) / 3840.0,
-                                1.0 - (float(p.y) + 0.5) / 2160.0), 0.0);
+    return textureLod(gui, vec2((float(p.x) + 0.5) / RASTER_SIZE_X,
+                                1.0 - (float(p.y) + 0.5) / RASTER_SIZE_Y), 0.0);
 }
 
 // the pixel by itself
@@ -214,7 +231,7 @@ void main()
     // in reverse order.
     ivec2 p = ivec2(gl_FragCoord.xy);
     if (flip_y != 0u)
-        p.y = 2159 - p.y;
+        p.y = RASTER_LAST_ROW - p.y;
 
     // Step 1: the colour of the pixel, clamped to [0, 1].
     vec3 rgb = clamp(picture_at(p), 0.0, 1.0);
@@ -308,7 +325,7 @@ void main()
     // 1024 and 2048 of the packet span.
     // 6.4.4: packet P starts at pixel P * 3072.
     // Pixels from 3072 * packet_count on carry no bit and keep their codes.
-    uint i = uint(p.y) * 3840u + uint(p.x);
+    uint i = uint(p.y) * RASTER_W + uint(p.x);
     if (i < 3072u * packet_count) {
         // k = i / 3072 is the packet (6.4.4); b, the bit within it, is the
         // same for its three copies (6.4.3).

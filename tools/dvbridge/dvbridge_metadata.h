@@ -105,6 +105,11 @@ struct dvbridge_dv {
     double view[4];
     bool fel_verified;                /* the caller drew the frame with its enhancement layer's residual */
     unsigned compatibility_omissions; /* kept for the caller; the serializer does not use it */
+    /* Hades (3.0): the columns and the rows of the 3840x2160 raster beyond the one that is sent, which is its top left
+     * part: 1920 and 1080 for an output of 1920x1080 (dvbridge_set_raster()), else 0. The margins of a frame reach
+     * over them; the offsets of a level 5 block count from the edges of what is sent (dvbridge_dv_sent()). Set for
+     * each frame from its context. */
+    unsigned beyond[2];
     /* Hades: where the payload holds the count of its extension blocks, which follow it (0: no
      * payload yet). Read back by dvbridge_sent_blocks(), for the player information. */
     unsigned blocks_at;
@@ -806,6 +811,13 @@ static inline bool dvbridge_dv_inferred_l1(struct dvbridge_dv *d, const AVDOVICo
     d->reading.l1_made = true;
     return true;
 }
+/* Hades (3.0): margins of the 3840x2160 raster (left, right, top, bottom) as those of the raster that is sent: ETSI GS
+ * CCM 001 V1.1.1 6.2.2 has the level 5 offsets count from the edges of the current picture */
+static inline void dvbridge_dv_sent(const struct dvbridge_dv *d, unsigned v[4])
+{
+    for (int i = 0; i < 2; i++)
+        v[2 * i + 1] -= v[2 * i + 1] < d->beyond[i] ? v[2 * i + 1] : d->beyond[i];
+}
 /* Hades: the level 5 block made for the raster, where the metadata have none: the place of the
  * picture (dvbridge_dv_margins() of no offsets), each edge drawn over beyond (taken) sent as 0.
  * Hades: where that place is the whole raster (the four margins 0), no block is made: the metadata
@@ -828,6 +840,7 @@ static inline bool dvbridge_dv_made_area(struct dvbridge_dv *d, unsigned taken, 
     if (!dvbridge_dv_margins(d, 0, 0, 0, 0, v))
         return false; /* (d->refused says why) */
     memcpy(d->margins, v, sizeof(d->margins));
+    dvbridge_dv_sent(d, v);
     if (!v[0] && !v[1] && !v[2] && !v[3]) {
         d->reading.l5_none = true;
         return true;
@@ -1371,6 +1384,7 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
                                 e->l5.bottom_offset, v))
                 return false; /* (d->refused says why) */
             memcpy(d->margins, v, sizeof(d->margins));
+            dvbridge_dv_sent(d, v);
             for (int j = 0; j < 4; j++)
                 if (taken >> j & 1) v[j] = 0; /* Hades: taken out to what is drawn over the bars */
             /* Hades: the form of the level 5 block (l5_form): none, or the RPU's as it is (the margins stay those
@@ -1379,7 +1393,8 @@ static inline bool dvbridge_dv_metadata(struct dvbridge_dv *d, const AVDOVIMetad
                 d->reading.l5_left_out = true;
                 continue;
             }
-            if (d->l5_form == DVBRIDGE_DV_L5_AS_GIVEN) {
+            /* (Hades: not at 1920x1080, where the offsets of a master of 3840x2160 would describe bars twice as deep) */
+            if (d->l5_form == DVBRIDGE_DV_L5_AS_GIVEN && !d->beyond[0]) {
                 v[0] = e->l5.left_offset;
                 v[1] = e->l5.right_offset;
                 v[2] = e->l5.top_offset;

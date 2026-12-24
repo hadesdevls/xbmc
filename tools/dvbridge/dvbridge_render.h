@@ -753,6 +753,12 @@ int dvbridge_render_warm(struct dvbridge_renderer *renderer, const struct pl_fra
  * the renderer): reconstructed and converted to BT.2020 YCbCr, as before. */
 #define DVBRIDGE_RENDER_SOURCE 1
 void dvbridge_render_use_source_transport(struct dvbridge_renderer *renderer, bool use);
+/* Hades (3.0): the raster of the output, from the next frame on: 3840x2160 (the default), or 1920x1080 for an output that
+ * has no 3840x2160 (dvbridge_set_raster()). At 1920x1080 a frame of standard Dolby Vision is composed whole, scaled
+ * into the top left 1920x1080 of the picture of the transport and packed from there by the packer of that raster
+ * (dvbridge_gl_packer_create_1080()): the converted transport alone. The source transport, a picture drawn into its
+ * target, Low-Latency and HDR over the tunnel are for 3840x2160. False, and nothing changed, for any other size. */
+bool dvbridge_render_set_raster(struct dvbridge_renderer *renderer, int width, int height);
 /* Hades: with the source transport, a picture (YCbCr of profiles 7 and 8, or IPT of profile 5 in the
  * matrices of its RPU) goes out in IPT-PQ-c2 with the matrices of a licensed core, as a licensed core
  * sends it (dvbridge_source_to_ipt(), dvbridge_ipt.h), below step-down level 3; false: as composed. Off by default. ipt: the last picture

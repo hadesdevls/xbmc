@@ -23,6 +23,8 @@ struct dvbridge_context {
     bool cm29_forced;
     /* Hades: dvbridge_set_own_metadata(); given to each frame's state when it is prepared, as cm29_only */
     bool own_metadata;
+    /* Hades (3.0): dvbridge_set_raster(), as dvbridge_dv::beyond; given to each frame's state as cm29_only */
+    unsigned beyond[2];
 };
 
 struct dvbridge_candidate {
@@ -65,6 +67,16 @@ void dvbridge_set_display_management(struct dvbridge_context *context, unsigned 
 {
     if (context)
         context->cm29_only = version == 2 || version == 3;
+}
+
+bool dvbridge_set_raster(struct dvbridge_context *context, int width, int height)
+{
+    const bool small = width == 1920 && height == 1080;
+    if (!context || (!small && (width != 3840 || height != 2160)))
+        return false;
+    context->beyond[0] = small ? 1920 : 0;
+    context->beyond[1] = small ? 1080 : 0;
+    return true;
 }
 
 void dvbridge_set_trims(struct dvbridge_context *context, bool send)
@@ -242,6 +254,10 @@ struct dvbridge_candidate *dvbridge_prepare_why(
         *why = "the picture is larger than 4096x2304, or its place is not on the 3840x2160 raster";
         return NULL;
     }
+    if (context->beyond[0] && (geometry.x + geometry.width > 1920 || geometry.y + geometry.height > 1080)) {
+        *why = "the place of the picture is not on the raster of 1920x1080 that is sent";
+        return NULL;
+    }
     const AVDOVIMetadata *m = metadata;
     if (!dvbridge_dv_readable(m, bytes)) {
         *why = "the metadata do not read as FFmpeg lays them out (their regions or blocks)";
@@ -258,6 +274,7 @@ struct dvbridge_candidate *dvbridge_prepare_why(
     candidate->state.fel_verified = fel_reconstructed;
     candidate->state.cm29_only = context->cm29_only || context->cm29_forced;
     candidate->state.own_metadata = context->own_metadata;
+    memcpy(candidate->state.beyond, context->beyond, sizeof(context->beyond));
     /* (the serializer refuses more than one level 5 block, and sets the margins from the one
      * there is, or from none: dvbridge_dv_margins()) */
     /* (Hades: and the part of the picture drawn, where the geometry says it) */
@@ -378,6 +395,9 @@ bool dvbridge_candidate_reading(const struct dvbridge_candidate *candidate,
     memcpy(reading->l5, r->l5, sizeof(reading->l5));
     memcpy(reading->as_given, r->as_given, sizeof(reading->as_given));
     memcpy(reading->margins, candidate->state.margins, sizeof(reading->margins));
+    /* (Hades: as those of the raster that is sent) */
+    dvbridge_dv_sent(&candidate->state, reading->as_given);
+    dvbridge_dv_sent(&candidate->state, reading->margins);
     reading->l5_ignored = r->l5_ignored;
     reading->l5_none = r->l5_none;
     reading->l1_none = r->l1_none;
