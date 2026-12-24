@@ -94,6 +94,7 @@
 #include "windowing/WinSystem.h"
 
 #include <algorithm>
+#include <array>
 #include <cassert>
 #include <chrono>
 #include <typeinfo>
@@ -536,13 +537,37 @@ public:
 
 void CSelectionStreams::Clear(StreamType type, StreamSource source)
 {
-  auto new_end = std::remove_if(m_Streams.begin(), m_Streams.end(),
-                                [type, source](const SelectionStream& stream)
-                                {
-                                  return (type == StreamType::NONE || stream.type == type) &&
-                                         (source == 0 || stream.source == source);
-                                });
-  m_Streams.erase(new_end, m_Streams.end());
+  if (type == StreamType::NONE && source == STREAM_SOURCE_NONE)
+  {
+    // Only a full clear ends the lifetime of the pending choices.
+    ++m_playback;
+    m_Streams.clear();
+    return;
+  }
+
+  // File subtitles and closed captions can follow the streams being replaced.
+  // Their per-type index must still be the position that Get() counts.
+  std::array<int, static_cast<size_t>(StreamType::AUDIO_ID3) + 1> removed{};
+  auto out = m_Streams.begin();
+  for (auto it = m_Streams.begin(); it != m_Streams.end(); ++it)
+  {
+    if ((type == StreamType::NONE || it->type == type) &&
+        (source == STREAM_SOURCE_NONE || it->source == source))
+    {
+      ++removed.at(static_cast<size_t>(it->type));
+      continue;
+    }
+
+    if (out != it)
+    {
+      it->type_index -= removed.at(static_cast<size_t>(it->type));
+      *out = std::move(*it);
+    }
+    ++out;
+  }
+  m_Streams.erase(out, m_Streams.end());
+  if (removed[static_cast<size_t>(StreamType::SUBTITLE)] != 0)
+    ++m_subtitleRevision;
 }
 
 SelectionStream& CSelectionStreams::Get(StreamType type, int index)
@@ -633,20 +658,56 @@ int CSelectionStreams::Source(StreamSource source, const std::string& filename)
   return index + 1;
 }
 
+int CSelectionStreams::SubtitlePosition(const CSelectionStreams& previous, int index) const
+{
+  if (index < 0)
+    return -1;
+
+  const auto& stream = previous.Get(StreamType::SUBTITLE, index);
+  return TypeIndexOf(StreamType::SUBTITLE, stream.source, stream.demuxerId, stream.id);
+}
+
+bool CSelectionStreams::MarkForcedPgs(const CCurrentStream& current)
+{
+  // The chosen stream can be different from the one being decoded. The list
+  // can also change order, so match the full identity of the decoded stream.
+  for (SelectionStream& stream : m_Streams)
+  {
+    if (stream.type == StreamType::SUBTITLE && stream.IsCurrent(current) &&
+        stream.codecId == AV_CODEC_ID_HDMV_PGS_SUBTITLE)
+    {
+      if (stream.hasForcedPgs)
+        return false;
+
+      stream.hasForcedPgs = true;
+      return true;
+    }
+  }
+  return false;
+}
+
 void CSelectionStreams::Update(SelectionStream& s)
 {
-  int index = TypeIndexOf(s.type, s.source, s.demuxerId, s.id);
-  if(index >= 0)
+  // Match by identity and count the position in the same pass. An update
+  // never needs a second lookup by an index from the previous list.
+  int index = 0;
+  for (SelectionStream& stream : m_Streams)
   {
-    SelectionStream& o = Get(s.type, index);
-    s.type_index = o.type_index;
-    o = s;
+    if (stream.type != s.type)
+      continue;
+
+    if (s.id >= 0 && stream.source == s.source && stream.demuxerId == s.demuxerId &&
+        stream.id == s.id)
+    {
+      s.type_index = index;
+      stream = s;
+      return;
+    }
+    ++index;
   }
-  else
-  {
-    s.type_index = CountType(s.type);
-    m_Streams.push_back(s);
-  }
+
+  s.type_index = index;
+  m_Streams.push_back(s);
 }
 
 void CSelectionStreams::Update(const std::shared_ptr<CDVDInputStream>& input,
@@ -3135,7 +3196,18 @@ void CVideoPlayer::ProcessSubData(CDemuxStream* pStream, DemuxPacket* pPacket)
   if (CheckSceneSkip(m_CurrentSubtitle))
     drop = true;
 
-  m_VideoPlayerSubtitle->SendMessage(std::make_shared<CDVDMsgDemuxerPacket>(pPacket, drop));
+  // Subtitle decoding is synchronous. Keep the packet alive through the
+  // decode and publish the observation only after the decoder lock is free.
+  if (CDVDMsgDemuxerPacket packet(pPacket, drop);
+      m_VideoPlayerSubtitle->ProcessPacket(packet) &&
+      m_SelectionStreams.MarkForcedPgs(m_CurrentSubtitle))
+  {
+    {
+      std::unique_lock lock(m_content.m_section);
+      m_content.m_selectionStreams.MarkForcedPgs(m_CurrentSubtitle);
+    }
+    CServiceBroker::GetDataCacheCore().SignalSubtitleInfoChange();
+  }
 
   if(m_pInputStream && m_pInputStream->IsStreamType(DVDSTREAM_TYPE_DVD))
     m_VideoPlayerSubtitle->UpdateOverlayInfo(std::static_pointer_cast<CDVDInputStreamNavigator>(m_pInputStream), LIBDVDNAV_BUTTON_NORMAL);
@@ -5247,10 +5319,23 @@ void CVideoPlayer::HandleMessages()
     else if (pMsg->IsType(CDVDMsg::PLAYER_SET_SUBTITLESTREAM))
     {
       auto pMsg2 = std::static_pointer_cast<CDVDMsgPlayerSetSubtitleStream>(pMsg);
+      if (pMsg2->m_playback != m_SelectionStreams.Playback())
+        continue;
+
+      // Keep a numeric request made before the list was available. Once a
+      // track was shown, only that track may satisfy the request.
+      int index = pMsg2->m_id;
+      if (pMsg2->m_source != STREAM_SOURCE_NONE)
+      {
+        index = m_SelectionStreams.TypeIndexOf(StreamType::SUBTITLE, pMsg2->m_source,
+                                               pMsg2->m_demuxerId, pMsg2->m_id);
+        if (index < 0)
+          continue;
+      }
       // Hades: the stream the user chooses is the one chosen, none stands in for it
       ForgetForcedStandIn();
 
-      SelectionStream& st = m_SelectionStreams.Get(StreamType::SUBTITLE, pMsg2->GetStreamId());
+      SelectionStream& st = m_SelectionStreams.Get(StreamType::SUBTITLE, index);
       if(st.source != STREAM_SOURCE_NONE)
       {
         if(st.source == STREAM_SOURCE_NAV && m_pInputStream && m_pInputStream->IsStreamType(DVDSTREAM_TYPE_DVD))
@@ -9463,6 +9548,37 @@ void CVideoPlayer::UpdateFileItemStreamDetails(CFileItem& item, UpdateStreamDeta
 void CVideoPlayer::UpdateContent()
 {
   std::unique_lock lock(m_content.m_section);
+  const auto& previous = m_content.m_selectionStreams;
+  if (previous.Playback() != m_SelectionStreams.Playback())
+  {
+    m_content.m_videoIndex = -1;
+    m_content.m_audioIndex = -1;
+    m_content.m_subtitleIndex = -1;
+  }
+  else if (previous.SubtitleRevision() != m_SelectionStreams.SubtitleRevision())
+  {
+    // The displayed selection may differ from the stream decoded in its
+    // place. Move it with the track, before publishing the new list.
+    m_content.m_subtitleIndex =
+        m_SelectionStreams.SubtitlePosition(previous, m_content.m_subtitleIndex);
+
+    // A saved position can exist before the corresponding track is opened.
+    // Keep that preference across changes of program or demuxer.
+    const int saved = m_processInfo->GetVideoSettings().m_SubtitleStream;
+    if (saved >= 0)
+    {
+      const int moved = m_SelectionStreams.SubtitlePosition(previous, saved);
+      if (moved != saved)
+      {
+        // A removed file has no successor at its old position. Embedded
+        // streams can instead belong to a new program with fresh ids.
+        const int source = STREAM_SOURCE_MASK(previous.Get(StreamType::SUBTITLE, saved).source);
+        if (moved >= 0 || source == STREAM_SOURCE_TEXT || source == STREAM_SOURCE_DEMUX_SUB)
+          m_processInfo->GetVideoSettingsLocked().MoveSubtitleStream(saved, moved);
+      }
+    }
+  }
+
   m_content.m_selectionStreams = m_SelectionStreams;
   m_content.m_programs = m_programs;
 }
@@ -9500,9 +9616,11 @@ void CVideoPlayer::UpdateContentState()
     m_content.m_audioIndex = m_SelectionStreams.TypeIndexOf(StreamType::AUDIO, STREAM_SOURCE_NAV,
                                                             -1, nav->GetActiveAudioStream());
 
-    // only update the subtitle index in libdvdnav if the subtitle is provided by the dvd itself,
-    // i.e. for external subtitles the index is always greater than the subtitlecount in dvdnav
-    if (m_content.m_subtitleIndex < nav->GetSubTitleStreamCount())
+    // An external subtitle can precede the DVD tracks after a title change.
+    // Let the navigator choose only when no external file is selected.
+    const int source = STREAM_SOURCE_MASK(m_CurrentSubtitle.source);
+    if (m_content.m_subtitleIndex < 0 ||
+        (source != STREAM_SOURCE_DEMUX_SUB && source != STREAM_SOURCE_TEXT))
     {
       m_content.m_subtitleIndex = m_SelectionStreams.TypeIndexOf(
           StreamType::SUBTITLE, STREAM_SOURCE_NAV, -1, nav->GetActiveSubtitleStream());
@@ -9671,14 +9789,24 @@ void CVideoPlayer::GetSubtitleStreamInfo(int index, SubtitleStreamInfo& info) co
   info.codecName = s.codec;
   info.codecDesc = s.codecDesc;
   info.flags = s.flags;
+  info.hasForcedPgs = s.hasForcedPgs;
   info.isExternal = STREAM_SOURCE_MASK(s.source) == STREAM_SOURCE_DEMUX_SUB ||
                     STREAM_SOURCE_MASK(s.source) == STREAM_SOURCE_TEXT;
 }
 
 void CVideoPlayer::SetSubtitle(int iStream)
 {
-  m_messenger.Put(std::make_shared<CDVDMsgPlayerSetSubtitleStream>(iStream));
-  m_processInfo->GetVideoSettingsLocked().SetSubtitleStream(iStream);
+  std::shared_ptr<CDVDMsgPlayerSetSubtitleStream> request;
+  {
+    std::unique_lock lock(m_content.m_section);
+    const auto& list = m_content.m_selectionStreams;
+    const auto& stream = list.Get(StreamType::SUBTITLE, iStream);
+    request = std::make_shared<CDVDMsgPlayerSetSubtitleStream>(
+        list.Playback(), stream.source, stream.demuxerId,
+        stream.source == STREAM_SOURCE_NONE ? iStream : stream.id);
+    m_processInfo->GetVideoSettingsLocked().SetSubtitleStream(iStream);
+  }
+  m_messenger.Put(request);
   NotifySubtitleUpdate(SubtitleChange::FLAG_STREAMINFO_CHANGE);
 }
 

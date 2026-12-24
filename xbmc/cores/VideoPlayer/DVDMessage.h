@@ -13,6 +13,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <cstdint>
 #include <memory>
 #include <string.h>
 #include <string>
@@ -181,12 +182,21 @@ private:
 class CDVDMsgPlayerSetSubtitleStream : public CDVDMsg
 {
 public:
-  explicit CDVDMsgPlayerSetSubtitleStream(int streamId) : CDVDMsg(PLAYER_SET_SUBTITLESTREAM) { m_streamId = streamId; }
-  ~CDVDMsgPlayerSetSubtitleStream() override = default;
+  // A list position alone can refer to another track by the time the player
+  // processes the request. A new file can even reuse all three stream ids.
+  CDVDMsgPlayerSetSubtitleStream(uint64_t playback, int source, int64_t demuxerId, int id)
+    : CDVDMsg(PLAYER_SET_SUBTITLESTREAM),
+      m_playback(playback),
+      m_source(source),
+      m_demuxerId(demuxerId),
+      m_id(id)
+  {
+  }
 
-  int GetStreamId() { return m_streamId; }
-private:
-  int m_streamId;
+  const uint64_t m_playback;
+  const int m_source;
+  const int64_t m_demuxerId;
+  const int m_id;
 };
 
 class CDVDMsgPlayerSetState : public CDVDMsg

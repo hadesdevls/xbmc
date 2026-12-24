@@ -894,3 +894,7 @@ msgstr "176,4"
 msgctxt "#65801"
 msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
 msgstr "Í fastri stillingu biður Kodi um þessa sýnatökutíðni fyrir PCM. Í öðrum stillingum er þetta efra mark fyrir S/PDIF. Rauntíðnin fer eftir tækinu."
+
+msgctxt "#65802"
+msgid "Includes forced lines"
+msgstr "Inniheldur þvingaða skjátexta"

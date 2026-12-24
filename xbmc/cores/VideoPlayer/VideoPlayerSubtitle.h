@@ -45,6 +45,8 @@ public:
 
   bool AcceptsData() const override;
   void SendMessage(std::shared_ptr<CDVDMsg> pMsg, int priority = 0) override;
+  //! Process the packet now. Return true if a forced PGS picture was decoded.
+  bool ProcessPacket(CDVDMsgDemuxerPacket& packet);
   void FlushMessages() override {}
   bool OpenStream(CDVDStreamInfo hints) override { return OpenStream(hints, hints.filename); }
   bool OpenStream(CDVDStreamInfo &hints, std::string& filename);
@@ -93,7 +95,7 @@ public:
   bool IsInited() const override { return true; }
   bool IsStalled() const override { return m_pOverlayContainer->GetSize() == 0; }
 private:
-  void DecodePacket(DemuxPacket* pPacket);
+  bool DecodePacket(DemuxPacket* pPacket);
 
   CDVDOverlayContainer* m_pOverlayContainer;
 

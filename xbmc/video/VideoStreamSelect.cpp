@@ -14,6 +14,8 @@
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
 #include "guilib/guiinfo/GUIInfoUtils.h"
+#include "resources/LocalizeStrings.h"
+#include "resources/ResourcesComponent.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "utils/URIUtils.h"
@@ -171,6 +173,19 @@ SubtitleStreamInfoExt::SubtitleStreamInfoExt(int id, const SubtitleStreamInfo& i
   isHearingImpaired = info.flags & StreamFlags::FLAG_HEARING_IMPAIRED;
   isVisualImpaired = info.flags & StreamFlags::FLAG_VISUAL_IMPAIRED;
   isOriginal = info.flags & StreamFlags::FLAG_ORIGINAL;
+
+  // Only the presentation copy gets the note. Keep the stream name in the
+  // library, JSON-RPC and the player's stream choices exactly as supplied.
+  if (hasForcedPgs && !isForced)
+  {
+    const auto& label = CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(65802);
+    if (!label.empty())
+    {
+      if (!name.empty())
+        name += ' ';
+      name += '[' + label + ']';
+    }
+  }
 }
 
 namespace

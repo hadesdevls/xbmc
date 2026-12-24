@@ -162,3 +162,7 @@ msgstr "176,4"
 msgctxt "#65801"
 msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
 msgstr "Kiinteässä tilassa Kodi pyytää tätä PCM-äänen näytteenottotaajuutta. Muissa tiloissa se on S/PDIF-lähdön yläraja. Todellinen taajuus riippuu laitteesta."
+
+msgctxt "#65802"
+msgid "Includes forced lines"
+msgstr "Sisältää pakotettuja tekstitysrivejä"

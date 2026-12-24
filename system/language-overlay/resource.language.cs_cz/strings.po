@@ -46,3 +46,7 @@ msgstr "176,4"
 msgctxt "#65801"
 msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
 msgstr "V pevném režimu Kodi požaduje tuto vzorkovací frekvenci PCM. V ostatních režimech jde o horní mez pro S/PDIF. Skutečná frekvence závisí na zařízení."
+
+msgctxt "#65802"
+msgid "Includes forced lines"
+msgstr "Obsahuje vynucené titulky"

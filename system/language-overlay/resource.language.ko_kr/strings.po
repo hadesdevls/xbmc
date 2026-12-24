@@ -866,3 +866,7 @@ msgstr "176.4"
 msgctxt "#65801"
 msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
 msgstr "고정 모드에서는 Kodi가 PCM에 이 샘플링 주파수를 요청합니다. 다른 모드에서는 이 값이 S/PDIF의 상한입니다. 실제 주파수는 기기에 따라 달라집니다."
+
+msgctxt "#65802"
+msgid "Includes forced lines"
+msgstr "강제 표시 자막 포함"

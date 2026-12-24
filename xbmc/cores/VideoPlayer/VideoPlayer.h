@@ -226,6 +226,7 @@ struct SelectionStream
   std::string codec;
   std::string codecDesc;
   AVCodecID codecId = AV_CODEC_ID_NONE;
+  bool hasForcedPgs{false}; // Observed on this stream, independent of FLAG_FORCED.
   int profile = AV_PROFILE_UNKNOWN;
   int channels = 0;
   int bitrate = 0;
@@ -260,7 +261,11 @@ public:
   bool Get(StreamType type, StreamFlags flag, SelectionStream& out);
   bool Contains(StreamType type, int source, int64_t demuxerId, int id) const;
   void Clear(StreamType type, StreamSource source);
+  uint64_t Playback() const { return m_playback; }
+  uint64_t SubtitleRevision() const { return m_subtitleRevision; }
+  int SubtitlePosition(const CSelectionStreams& previous, int index) const;
   int Source(StreamSource source, const std::string& filename);
+  bool MarkForcedPgs(const CCurrentStream& current);
   void Update(SelectionStream& s);
   void Update(const std::shared_ptr<CDVDInputStream>& input, CDVDDemux* demuxer);
   void Update(const std::shared_ptr<CDVDInputStream>& input,
@@ -279,6 +284,10 @@ public:
 
 protected:
   SelectionStream m_invalid;
+
+private:
+  uint64_t m_playback{0};
+  uint64_t m_subtitleRevision{0};
 };
 
 //------------------------------------------------------------------------------

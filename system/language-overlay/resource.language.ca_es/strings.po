@@ -2374,3 +2374,7 @@ msgstr "176,4"
 msgctxt "#65801"
 msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
 msgstr "En mode fix, el Kodi demana aquesta freqüència de mostreig per al PCM. En els altres modes és el límit superior per a S/PDIF. La freqüència real depèn del dispositiu."
+
+msgctxt "#65802"
+msgid "Includes forced lines"
+msgstr "Inclou línies forçades"

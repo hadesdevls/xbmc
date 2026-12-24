@@ -91,6 +91,13 @@ void CVideoSettingsLocked::SetSubtitleStream(int stream)
   m_videoSettings.m_SubtitleStream = stream;
 }
 
+void CVideoSettingsLocked::MoveSubtitleStream(int previous, int current)
+{
+  std::unique_lock lock(m_critSection);
+  if (m_videoSettings.m_SubtitleStream == previous)
+    m_videoSettings.m_SubtitleStream = current;
+}
+
 void CVideoSettingsLocked::SetSubtitleVisible(bool visible)
 {
   std::unique_lock lock(m_critSection);

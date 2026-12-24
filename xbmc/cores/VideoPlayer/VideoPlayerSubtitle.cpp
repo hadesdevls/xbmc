@@ -98,51 +98,57 @@ bool SearchableAfterSeek(const CDVDStreamInfo& hints)
 }
 } // namespace
 
-void CVideoPlayerSubtitle::SendMessage(std::shared_ptr<CDVDMsg> pMsg, int priority)
+bool CVideoPlayerSubtitle::ProcessPacket(CDVDMsgDemuxerPacket& packet)
 {
   std::unique_lock lock(m_section);
+  DemuxPacket* pPacket = packet.GetPacket();
 
+  if (m_pOverlayCodec)
+  {
+    if (m_seekMemoryOn)
+    {
+      // given back after the seek already: read again from the file, it is the same line
+      if (m_seekMemory.TakeRecalled(pPacket->pts, pPacket->dts, pPacket->duration,
+                                    pPacket->pData, static_cast<size_t>(pPacket->iSize)))
+        return false;
+    }
+    // found after the seek by a search and given already: read from the file, it is the same line
+    if (m_searchable && m_seen.SeenOrNote(pPacket->pts, pPacket->duration, pPacket->pData,
+                                          static_cast<size_t>(pPacket->iSize)))
+      return false;
+    if (m_seekMemoryOn)
+    {
+      m_seekMemory.Remember(pPacket->pts, pPacket->dts, pPacket->duration, pPacket->m_ptsOffset,
+                            pPacket->pData, static_cast<size_t>(pPacket->iSize));
+    }
+    return DecodePacket(pPacket);
+  }
+  else if (m_streaminfo.codec == AV_CODEC_ID_DVD_SUBTITLE)
+  {
+    std::shared_ptr<CDVDOverlaySpu> pSPUInfo =
+        m_dvdspus.AddData(pPacket->pData, pPacket->iSize, pPacket->pts);
+    if (pSPUInfo)
+    {
+      CLog::Log(LOGDEBUG, "CVideoPlayer::ProcessSubData: Got complete SPU packet");
+      // A forced SPU here is a menu button highlight, not a subtitle (FSTA_DSP)
+      pSPUInfo->SetBitmapSubtitle(!pSPUInfo->bForced);
+      pSPUInfo->SetSubtitleStream(m_subtitleStream);
+      m_pOverlayContainer->ProcessAndAddOverlayIfValid(pSPUInfo);
+    }
+  }
+  return false;
+}
+
+void CVideoPlayerSubtitle::SendMessage(std::shared_ptr<CDVDMsg> pMsg, int priority)
+{
   if (pMsg->IsType(CDVDMsg::DEMUXER_PACKET))
   {
-    auto pMsgDemuxerPacket = std::static_pointer_cast<CDVDMsgDemuxerPacket>(pMsg);
-    DemuxPacket* pPacket = pMsgDemuxerPacket->GetPacket();
-
-    if (m_pOverlayCodec)
-    {
-      if (m_seekMemoryOn)
-      {
-        // given back after the seek already: read again from the file, it is the same line
-        if (m_seekMemory.TakeRecalled(pPacket->pts, pPacket->dts, pPacket->duration,
-                                      pPacket->pData, static_cast<size_t>(pPacket->iSize)))
-          return;
-      }
-      // found after the seek by a search and given already: read from the file, it is the same line
-      if (m_searchable && m_seen.SeenOrNote(pPacket->pts, pPacket->duration, pPacket->pData,
-                                            static_cast<size_t>(pPacket->iSize)))
-        return;
-      if (m_seekMemoryOn)
-      {
-        m_seekMemory.Remember(pPacket->pts, pPacket->dts, pPacket->duration, pPacket->m_ptsOffset,
-                              pPacket->pData, static_cast<size_t>(pPacket->iSize));
-      }
-      DecodePacket(pPacket);
-    }
-    else if (m_streaminfo.codec == AV_CODEC_ID_DVD_SUBTITLE)
-    {
-      std::shared_ptr<CDVDOverlaySpu> pSPUInfo =
-          m_dvdspus.AddData(pPacket->pData, pPacket->iSize, pPacket->pts);
-      if (pSPUInfo)
-      {
-        CLog::Log(LOGDEBUG, "CVideoPlayer::ProcessSubData: Got complete SPU packet");
-        // A forced SPU here is a menu button highlight, not a subtitle (FSTA_DSP)
-        pSPUInfo->SetBitmapSubtitle(!pSPUInfo->bForced);
-        pSPUInfo->SetSubtitleStream(m_subtitleStream);
-        m_pOverlayContainer->ProcessAndAddOverlayIfValid(pSPUInfo);
-      }
-    }
-
+    ProcessPacket(static_cast<CDVDMsgDemuxerPacket&>(*pMsg));
+    return;
   }
-  else if( pMsg->IsType(CDVDMsg::SUBTITLE_CLUTCHANGE) )
+
+  std::unique_lock lock(m_section);
+  if (pMsg->IsType(CDVDMsg::SUBTITLE_CLUTCHANGE))
   {
     auto pData = std::static_pointer_cast<CDVDMsgSubtitleClutChange>(pMsg);
     for (int i = 0; i < 16; i++)
@@ -305,13 +311,24 @@ void CVideoPlayerSubtitle::Process(double pts, double offset, double titleShift)
   }
 }
 
-void CVideoPlayerSubtitle::DecodePacket(DemuxPacket* pPacket)
+bool CVideoPlayerSubtitle::DecodePacket(DemuxPacket* pPacket)
 {
   OverlayMessage result = m_pOverlayCodec->Decode(pPacket);
 
+  bool forcedPgs = false;
   if (result == OverlayMessage::OC_OVERLAY)
   {
-    if (std::shared_ptr<CDVDOverlay> overlay{m_pOverlayCodec->GetOverlay()}; overlay != nullptr)
+    // A single display set may include both ordinary and forced objects, in
+    // either order. Inspect the decoded pictures before they are grouped.
+    const auto nextOverlay = [&]()
+    {
+      auto picture = m_pOverlayCodec->GetOverlay();
+      if (picture && picture->bForced && picture->IsOverlayType(DVDOVERLAY_TYPE_IMAGE) &&
+          m_streaminfo.codec == AV_CODEC_ID_HDMV_PGS_SUBTITLE)
+        forcedPgs = true;
+      return picture;
+    };
+    if (auto overlay = nextOverlay())
     {
       overlay->SetSubtitleStream(m_subtitleStream);
       // Hades: a line of a subtitle file is kept on the file's time
@@ -320,7 +337,7 @@ void CVideoPlayerSubtitle::DecodePacket(DemuxPacket* pPacket)
         overlay->ToFileTime(pPacket->m_ptsOffset);
       const bool externalPgs = m_fromFile && m_streaminfo.codec == AV_CODEC_ID_HDMV_PGS_SUBTITLE;
       auto group{InitialiseNewOverlayGroup(overlay, externalPgs)};
-      while ((overlay = m_pOverlayCodec->GetOverlay()) != nullptr)
+      while ((overlay = nextOverlay()) != nullptr)
       {
         overlay->SetSubtitleStream(m_subtitleStream);
         if (m_fromFile)
@@ -336,6 +353,7 @@ void CVideoPlayerSubtitle::DecodePacket(DemuxPacket* pPacket)
       m_pOverlayContainer->ProcessAndAddOverlayIfValid(group);
     }
   }
+  return forcedPgs;
 }
 
 void CVideoPlayerSubtitle::RecallAfterSeek(double pts)

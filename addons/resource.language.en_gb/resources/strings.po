@@ -30786,3 +30786,9 @@ msgstr ""
 msgctxt "#65801"
 msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
 msgstr ""
+
+#. Hades: a PGS track with at least one decoded forced picture
+#: xbmc/video/VideoStreamSelect.cpp
+msgctxt "#65802"
+msgid "Includes forced lines"
+msgstr ""

@@ -15450,3 +15450,7 @@ msgstr "176.4"
 msgctxt "#65801"
 msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
 msgstr "Тогтмол горимд Kodi нь PCM-д энэ түүвэрлэлтийн давтамжийг хүснэ. Бусад горимд энэ нь S/PDIF-ийн дээд хязгаар болно. Бодит давтамж нь төхөөрөмжөөс хамаарна."
+
+msgctxt "#65802"
+msgid "Includes forced lines"
+msgstr "Заавал харуулах хадмал мөрүүдтэй"

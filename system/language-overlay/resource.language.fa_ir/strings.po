@@ -7106,3 +7106,7 @@ msgstr "176.4"
 msgctxt "#65801"
 msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
 msgstr "در حالت ثابت، Kodi این نرخ نمونه‌برداری را برای PCM درخواست می‌کند. در حالت‌های دیگر، این مقدار سقف نرخ برای S/PDIF است. نرخ واقعی به دستگاه بستگی دارد."
+
+msgctxt "#65802"
+msgid "Includes forced lines"
+msgstr "شامل سطرهای اجباری زیرنویس"

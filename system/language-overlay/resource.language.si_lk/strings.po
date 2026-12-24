@@ -13670,3 +13670,7 @@ msgstr "176.4"
 msgctxt "#65801"
 msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
 msgstr "ස්ථාවර මාදිලියේදී Kodi විසින් PCM සඳහා මෙම නියැදි අනුපාතය ඉල්ලා සිටී. අනෙක් මාදිලිවලදී මෙය S/PDIF සඳහා උපරිම අනුපාතයයි. සැබෑ අනුපාතය උපාංගය මත රඳා පවතී."
+
+msgctxt "#65802"
+msgid "Includes forced lines"
+msgstr "අනිවාර්යයෙන් පෙන්වන උපසිරැසි ඇතුළත් වේ"

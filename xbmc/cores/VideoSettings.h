@@ -278,6 +278,8 @@ public:
   void operator=(CVideoSettingsLocked const &x) = delete;
 
   void SetSubtitleStream(int stream);
+  //! Follow a reordered track only if the choice still matches.
+  void MoveSubtitleStream(int previous, int current);
   void SetSubtitleVisible(bool visible);
   void SetAudioStream(int stream);
   void SetVideoStream(int stream);

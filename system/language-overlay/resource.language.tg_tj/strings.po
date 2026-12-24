@@ -9678,3 +9678,7 @@ msgstr "176.4"
 msgctxt "#65801"
 msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
 msgstr "Дар реҷаи собит Kodi ин басомади намунагириро барои PCM дархост мекунад. Дар реҷаҳои дигар ин ҳадди болоии S/PDIF аст. Басомади воқеӣ аз дастгоҳ вобаста аст."
+
+msgctxt "#65802"
+msgid "Includes forced lines"
+msgstr "Зернависҳои ҳатмиро дар бар мегирад"

@@ -1322,3 +1322,7 @@ msgstr "176,4"
 msgctxt "#65801"
 msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
 msgstr "Sabit modda Kodi, PCM için bu örnekleme hızını talep eder. Diğer modlarda bu değer S/PDIF için üst sınırdır. Gerçek hız aygıta bağlıdır."
+
+msgctxt "#65802"
+msgid "Includes forced lines"
+msgstr "Zorunlu altyazı satırları içerir"

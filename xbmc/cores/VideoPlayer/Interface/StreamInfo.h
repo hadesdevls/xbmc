@@ -70,6 +70,7 @@ struct AudioStreamInfo : StreamInfo
 struct SubtitleStreamInfo : StreamInfo
 {
   bool isExternal{false};
+  bool hasForcedPgs{false}; //!< A forced picture was decoded during playback.
 };
 
 struct VideoStreamInfo : StreamInfo

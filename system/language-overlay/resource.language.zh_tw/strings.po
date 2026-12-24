@@ -590,3 +590,7 @@ msgstr "176.4"
 msgctxt "#65801"
 msgid "In Fixed mode, Kodi requests this PCM rate. In other modes, it sets the upper limit for S/PDIF. The actual rate depends on the device."
 msgstr "在固定模式下，Kodi 會為 PCM 要求此取樣率。在其他模式下，此值為 S/PDIF 的取樣率上限。實際取樣率取決於裝置。"
+
+msgctxt "#65802"
+msgid "Includes forced lines"
+msgstr "包含強制顯示的字幕"
