@@ -894,6 +894,7 @@ void COutputHandover::LetGo()
   for (auto& blob : m_hdmi14bVsif)
     blob.Reset();
   m_refusalNoticeDue = true;
+  m_hdrIntentNoticeDue = true;
   m_linkFromScratch = false;
   m_entryRestart = true;
   m_entryNotice = true;
