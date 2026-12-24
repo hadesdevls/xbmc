@@ -60,6 +60,7 @@ private:
   void Start(size_t index);
   void Press(size_t index);
   void FocusResults();
+  void KeepFocus();
   size_t FocusedRow() const;
   CGUIBaseContainer* List(size_t index);
 

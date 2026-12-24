@@ -276,6 +276,26 @@ void CGUIWindowHadesSearch::FocusResults()
   }
 }
 
+// What the skin shows of a row changes with its state, and what has the focus can go with it: the
+// button that asks again, for one. The focus stays in its row, or goes to the words.
+void CGUIWindowHadesSearch::KeepFocus()
+{
+  const CGUIControl* control = GetFocusedControl();
+  while (control && control->IsVisible())
+    control = control->GetParentControl();
+  if (!control)
+    return;
+
+  const int id = GetFocusedControlID();
+  const int row = static_cast<int>(FocusedRow());
+  for (const int next : {id, ID_BUTTON + row, ID_LIST + row, ID_WORDS})
+    if (GetFirstFocusableControl(next))
+    {
+      SET_CONTROL_FOCUS(next, 0);
+      return;
+    }
+}
+
 void CGUIWindowHadesSearch::FrameMove()
 {
   if (m_profile >= 0 && ActiveProfile() != m_profile)
@@ -283,6 +303,7 @@ void CGUIWindowHadesSearch::FrameMove()
   if (!m_results.empty())
   {
     Update();
+    KeepFocus();
     FocusResults();
   }
   CGUIWindow::FrameMove();
