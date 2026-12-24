@@ -259,12 +259,36 @@ private:
   void CheckStereoOutput();
   //! A kind of 3D output cannot be used: it is not chosen again while the eyes are drawn
   //! split. The first time, it is told and the resolution is set once more.
-  void RefuseStereoOutput(STEREO::Layout layout, const std::string& why);
+  //! \param refused the flag of that kind
+  //! \param what its name, for the log
+  void RefuseStereoOutput(std::atomic<bool>& refused, const char* what, const std::string& why);
+  /*!
+   * \brief Before the commit of a mode: the HDMI vendor InfoFrame of a half layout is given to
+   *        the driver with that commit, or taken from it
+   *
+   * nvidia-drm lists no mode for the half layouts and sends the vendor InfoFrame that it is
+   * given (NV_HDMI_VSIF_METADATA) in place of its own. Given only with a mode that has no 3D
+   * layout (of a frame-packed mode the driver tells the display itself, and what it is given
+   * here would go out instead), only while the eyes are drawn split, and never while native
+   * Dolby Vision output, which uses the same property, has the output.
+   */
+  void PrepareStereoInfoFrame(const RESOLUTION_INFO& res);
+  //! After that commit: whether the driver took it
+  void CheckStereoInfoFrame();
   //! Tells the log what the 3D output is, when that is something else than it was told last
   void TellStereoOutput(const std::string& status);
   //! (read by other threads: GetStereoOutputArrangement())
   std::atomic<bool> m_stereoRefusedFramePacking{false};
   std::atomic<bool> m_stereoRefusedHalfModes{false};
+  std::atomic<bool> m_stereoRefusedInfoFrame{false};
+  //! The vendor InfoFrame that the driver has from here, while it has one, and its layout
+  CDRMPropertyBlob m_stereoInfoFrame;
+  STEREO::Layout m_stereoInfoFrameLayout{STEREO::Layout::NONE};
+  //! What the commit that is being made gives the driver (none: it takes ours from it)
+  CDRMPropertyBlob m_stereoInfoFramePending;
+  STEREO::Layout m_stereoInfoFrameAsked{STEREO::Layout::NONE};
+  bool m_stereoInfoFrameQueued{false}; //!< the commit that is being made changes the property
+  int m_stereoInfoFrameTries{0}; //!< times in a row that ours stayed when it was taken away
   STEREO::Layout m_stereoLayout{STEREO::Layout::NONE}; //!< of the mode the output was last seen in
   int m_stereoLeaveTries{0}; //!< times in a row that a 3D mode stayed when a 2D one was set
   std::string m_stereoStatus; //!< see TellStereoOutput()
