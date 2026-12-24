@@ -19,8 +19,14 @@
  * immutable property HADES_BOOT_OPTION, whatever its value is now, and the setting is shown where
  * the connector of the output has it. Its value is the one of the boot menus, which keep it
  * ("internal-disks option NAME [on|off]" reads and writes it there): it applies from the next
- * start. What the running kernel has is in /sys/module. This file holds what decides, with nothing
- * of Kodi in it, so that it can be tested on the host.
+ * start. What the running kernel has is in /sys/module.
+ * Where nobody chose, the menus say "default", and the kernel does what it does with that display
+ * core by itself: the tunnel is on by itself on Polaris, where people have seen it work, and off on
+ * Vega M, Vega and Radeon VII. The kernel says which in the immutable property
+ * HADES_BOOT_OPTION_DEFAULT of the same connector (linux-9905), so nothing here knows a card by its
+ * name: the setting then shows that, and has it for its own default. What a person chooses is
+ * written as such ("on", "off"), also where it is what the card does by itself.
+ * This file holds what decides, with nothing of Kodi in it, so that it can be tested on the host.
  */
 
 #include <array>
@@ -35,6 +41,8 @@ namespace KODI::WINDOWING::GBM::BOOT_OPTION
 
 //! The property of the connector, and the program that reads and writes the boot menus
 inline constexpr const char* PROPERTY = "HADES_BOOT_OPTION";
+//! ... and what the kernel does with the option there where nobody chose, "off" or "on"
+inline constexpr const char* DEFAULT_PROPERTY = "HADES_BOOT_OPTION_DEFAULT";
 inline constexpr const char* PROGRAM = "/usr/lib/libreelec/internal-disks";
 
 struct Option
@@ -93,8 +101,9 @@ enum class State
 {
   ON,
   OFF,
+  DEFAULT, //!< nobody chose: as the card has it by itself (ByItself())
   MIXED, //!< on in some of the entries that start the system and not in others (a menu changed by hand)
-  OTHER, //!< a line with the word twice, or with another value than 0 or 1
+  OTHER, //!< a line with the word twice, or with a value that the option does not have
   UNAVAILABLE, //!< no boot menu, or one that this system does not make (exit status 10, 11)
   FAILED, //!< the program could not be run, or said something else
 };
@@ -107,6 +116,8 @@ inline const char* NameOf(State state)
       return "on";
     case State::OFF:
       return "off";
+    case State::DEFAULT:
+      return "default";
     case State::MIXED:
       return "mixed";
     case State::OTHER:
@@ -131,6 +142,8 @@ inline State StateOf(int exitStatus, std::string_view output)
     return State::ON;
   if (line == "off")
     return State::OFF;
+  if (line == "default")
+    return State::DEFAULT;
   if (line == "mixed")
     return State::MIXED;
   if (line == "other")
@@ -138,10 +151,18 @@ inline State StateOf(int exitStatus, std::string_view output)
   return State::FAILED;
 }
 
-//! What the setting shows for a state: on only where every entry starts the system with it
-inline bool ShownOn(State state)
+//! What the card does by itself, from the name of the value of DEFAULT_PROPERTY; off where the
+//! connector has no such property (the options of Intel, which are off by themselves)
+inline bool ByItself(std::string_view value)
 {
-  return state == State::ON;
+  return value == "on";
+}
+
+//! What the setting shows for a state: on only where every entry starts the system with it, or
+//! where nobody chose and the card has it on by itself
+inline bool ShownOn(State state, bool byItself)
+{
+  return state == State::ON || (state == State::DEFAULT && byItself);
 }
 
 //! The setting is offered where the connector names the option, and the menus can be told and

@@ -137,11 +137,16 @@ BO::State CBootOptions::Ask(const BO::Option& option, std::string& said)
   return BO::StateOf(status, output);
 }
 
-void CBootOptions::Show(const BO::Option& option, bool on)
+void CBootOptions::Show(const BO::Option& option, bool on, bool byItself)
 {
   const auto component = CServiceBroker::GetSettingsComponent();
   const auto settings = component ? component->GetSettings() : nullptr;
-  if (!settings || !settings->GetSetting(option.setting) || settings->GetBool(option.setting) == on)
+  const auto setting = settings ? settings->GetSetting(option.setting) : nullptr;
+  if (!setting || setting->GetType() != SettingType::Boolean)
+    return;
+  // (first the default: a setting that has its default follows it, without a word to anybody)
+  std::static_pointer_cast<CSettingBool>(setting)->SetDefault(byItself);
+  if (settings->GetBool(option.setting) == on)
     return;
   t_showing = true;
   settings->SetBool(option.setting, on);
@@ -205,14 +210,20 @@ void CBootOptions::Read(CDRMConnector& connector)
               named->setting);
     return;
   }
-  Show(*named, BO::ShownOn(state));
+  // ... and what the card does by itself, which counts where nobody chose
+  std::string byItself;
+  if (const auto value = connector.ReadPropertyValue(BO::DEFAULT_PROPERTY))
+    if (const auto enumName = connector.GetPropertyEnumName(BO::DEFAULT_PROPERTY, *value))
+      byItself = *enumName;
+  m_byItself = BO::ByItself(byItself);
+  Show(*named, BO::ShownOn(state, m_byItself), m_byItself);
   m_offered = named;
   CLog::Log(LOGINFO,
             "BootOption: {} names {} ({}): the setting \"{}\" is offered; the boot menus start the "
             "system with it "
-            "{}, and the running kernel has it {}",
+            "{}, the card has it {} by itself, and the running kernel has it {}",
             connector.GetName(), named->kernel, BO::PROPERTY, named->setting, BO::NameOf(state),
-            Running(*named));
+            m_byItself ? "on" : "off", Running(*named));
   if (state == BO::State::MIXED || state == BO::State::OTHER)
     CLog::Log(LOGWARNING,
               "BootOption: the entries of the boot menus do not all have {} the same way ({}): the "
@@ -258,7 +269,7 @@ void CBootOptions::OnSettingChanged(const std::shared_ptr<const CSetting>& setti
   const BO::State state = Ask(*option, said);
   CLog::Log(LOGINFO, "BootOption: the boot menus now have {} {} ({})", option->kernel,
             BO::NameOf(state), said);
-  Show(*option, BO::ShownOn(state));
+  Show(*option, BO::ShownOn(state, m_byItself), m_byItself);
 }
 
 int CBootOptions::Run(const std::vector<std::string>& arguments,

@@ -40,11 +40,15 @@ public:
   void Unregister();
 
   //! When the output is read: the option that its connector names, what the boot menus say of it
-  //! (the setting is set to that), and what the running kernel has; all of it in kodi.log
+  //! (the setting is set to that, and its default to what the card has by itself), and what the
+  //! running kernel has; all of it in kodi.log
   void Read(CDRMConnector& connector);
 
   //! The setting is offered on the output that Kodi uses
   bool Offers(std::string_view setting) const;
+
+  //! What the card of the output that Kodi uses does with the option where nobody chose
+  bool ByItself() const { return m_byItself; }
 
   void OnSettingChanged(const std::shared_ptr<const CSetting>& setting) override;
 
@@ -56,12 +60,14 @@ public:
                  std::string& errors);
 
 private:
-  //! The setting of the option shows on or off, without acting on it
-  void Show(const BOOT_OPTION::Option& option, bool on);
+  //! The setting of the option shows on or off, without acting on it; its default is what the card
+  //! does by itself, so that a reset of the settings goes back to that
+  void Show(const BOOT_OPTION::Option& option, bool on, bool byItself);
   //! What the boot menus say of the option now
   static BOOT_OPTION::State Ask(const BOOT_OPTION::Option& option, std::string& said);
 
   std::atomic<const BOOT_OPTION::Option*> m_offered{nullptr};
+  std::atomic<bool> m_byItself{false};
   bool m_registered{false};
 };
 
