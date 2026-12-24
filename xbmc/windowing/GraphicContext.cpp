@@ -368,7 +368,27 @@ void CGraphicContext::SetFullScreenVideo(bool bOnOff)
 
     if (allowResolutionChangeOnStop && !bTriggerUpdateRes)
     {
-      SetVideoResolution(targetResolutionOnStop, false);
+      // Hades: a 3D mode that the stereoscopics manager turns off once the playback stopped
+      // (videoplayer.quitstereomodeonstop: CStereoscopicsManager::OnPlaybackStopped()) is turned
+      // off with this change of resolution. The menus came back in the 3D output of their mode
+      // first (a 3D mode of the display at their rate, or the HDMI vendor InfoFrame of a 3D
+      // layout), and turning 3D off set the mode once more: two mode sets where one does, each a
+      // switch of the display into 3D and out of it, which a projector takes seconds to follow.
+      // The manager finds 3D off then, and sets nothing.
+      if (!appPlayer->IsPlayingVideo() && m_nextStereoMode != RenderStereoMode::OFF &&
+          CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(
+              CSettings::SETTING_VIDEOPLAYER_QUITSTEREOMODEONSTOP))
+      {
+        CLog::Log(LOGINFO, "3D: the playback stopped: the menus go back to their resolution with "
+                           "3D off, in one change of mode");
+        m_stereoMode = RenderStereoMode::OFF;
+        m_nextStereoMode = RenderStereoMode::OFF;
+        SetVideoResolution(targetResolutionOnStop, false);
+        CServiceBroker::GetGUI()->GetWindowManager().SendMessage(GUI_MSG_NOTIFY_ALL, 0, 0,
+                                                                 GUI_MSG_RENDERER_RESET);
+      }
+      else
+        SetVideoResolution(targetResolutionOnStop, false);
     }
   }
   else
