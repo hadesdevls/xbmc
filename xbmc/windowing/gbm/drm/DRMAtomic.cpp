@@ -842,6 +842,27 @@ bool CDRMAtomic::SupportsAtomicModesetting()
   return atomic;
 }
 
+std::optional<bool> CDRMAtomic::SelectedModeOnCrtc() const
+{
+  if (!m_crtc || !m_mode)
+    return std::nullopt;
+  const auto active = m_crtc->ReadPropertyValue("ACTIVE");
+  const auto blobId = m_crtc->ReadPropertyValue("MODE_ID");
+  if (!active || !blobId)
+    return std::nullopt;
+  if (*active == 0 || *blobId == 0)
+    return false;
+  drmModePropertyBlobPtr blob = drmModeGetPropertyBlob(m_fd, static_cast<uint32_t>(*blobId));
+  if (!blob)
+    return std::nullopt;
+  std::optional<bool> same;
+  if (blob->data && blob->length >= sizeof(drmModeModeInfo))
+    same = CCommittedMode<drmModeModeInfo>::SameTiming(
+        *static_cast<const drmModeModeInfo*>(blob->data), *m_mode);
+  drmModeFreePropertyBlob(blob);
+  return same;
+}
+
 bool CDRMAtomic::SetVideoMode(const RESOLUTION_INFO& res, struct gbm_bo* bo)
 {
   m_need_modeset = true;
