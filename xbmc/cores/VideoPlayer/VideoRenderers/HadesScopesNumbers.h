@@ -227,6 +227,26 @@ inline std::vector<uint8_t> WaveNumbers(const uint32_t* acc, int planes)
   return out;
 }
 
+//! What ClipNumbers() says of a cell
+enum class Clipped : uint8_t
+{
+  NO = 0,
+  HIGH = 1,
+  LOW = 2
+};
+//! Where the picture is at its limit (ForClipped()): two bits a cell, from the top left, the first ones the highest
+inline std::vector<uint8_t> ClipNumbers(const uint32_t* acc, const Params& p)
+{
+  std::vector<uint8_t> out(static_cast<size_t>(CLIP_COLUMNS) * CLIP_ROWS / 4);
+  ForClipped(acc, p,
+             [&out](int c, int r, bool high)
+             {
+               const auto at = static_cast<size_t>(r * CLIP_COLUMNS + c);
+               out[at / 4] |= static_cast<uint8_t>(static_cast<int>(high ? Clipped::HIGH : Clipped::LOW) << (6 - at % 4 * 2));
+             });
+  return out;
+}
+
 inline std::vector<uint8_t> ChartNumbers(const uint32_t* acc)
 {
   constexpr int by = CIE_BINS / NUMBER_CELLS;

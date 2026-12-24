@@ -1230,14 +1230,13 @@ inline void DrawHistory(Image& img,
 }
 
 /*!
- * \brief The clip marks, a pixel a cell (CLIP_COLUMNS x CLIP_ROWS), drawn stretched over the video:
- *        red where at least 2 % of a cell's samples are at the limit of the highlights, blue where
- *        as many are black; clear elsewhere
- * \return whether any cell is marked
+ * \brief The cells of the picture where something is at its limit: mark(column, row, whether it is that of the
+ *        highlights, or else black) for each one with at least 2 % of its samples there
+ * \return whether there is any
  */
-inline bool DrawClipMarks(Image& img, const uint32_t* acc, const Params& p)
+template<class Mark>
+bool ForClipped(const uint32_t* acc, const Params& p, Mark&& mark)
 {
-  img.Reset(CLIP_COLUMNS, CLIP_ROWS, 0);
   std::array<int, CLIP_ROWS> rows{};
   for (int y = p.clipFirst; y < p.clipEnd; ++y)
     rows[ClipRowOf(p, y)]++;
@@ -1251,19 +1250,25 @@ inline bool DrawClipMarks(Image& img, const uint32_t* acc, const Params& p)
     {
       const uint32_t high = acc[OFF_CLIP_HIGH + r * CLIP_COLUMNS + c];
       const uint32_t low = acc[OFF_CLIP_LOW + r * CLIP_COLUMNS + c];
-      if (high >= 0.02 * samples)
+      if (high >= 0.02 * samples || low >= 0.02 * samples)
       {
-        img.Put(c, r, 0x90FF2020);
-        any = true;
-      }
-      else if (low >= 0.02 * samples)
-      {
-        img.Put(c, r, 0x902060FF);
+        mark(c, r, high >= 0.02 * samples);
         any = true;
       }
     }
   }
   return any;
+}
+
+/*!
+ * \brief The clip marks, a pixel a cell (CLIP_COLUMNS x CLIP_ROWS), drawn stretched over the video:
+ *        red at the limit of the highlights, blue at black; clear elsewhere
+ * \return whether any cell is marked
+ */
+inline bool DrawClipMarks(Image& img, const uint32_t* acc, const Params& p)
+{
+  img.Reset(CLIP_COLUMNS, CLIP_ROWS, 0);
+  return ForClipped(acc, p, [&img](int c, int r, bool high) { img.Put(c, r, high ? 0x90FF2020 : 0x902060FF); });
 }
 
 /*!

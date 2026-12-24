@@ -161,7 +161,9 @@ public:
       unavailable.shown.why = why;
       unavailable.generation = m_afar.generation + 1;
       m_afar = std::move(unavailable);
-      m_picture = {m_picture.generation + 1, {}, {}};
+      AfarPicture none;
+      none.generation = m_afar.generation;
+      m_picture = std::move(none);
     }
     if (m_shown.state == state && m_shown.why == why)
       return;
@@ -378,14 +380,21 @@ private:
     afar.numbers.chart = ChartNumbers(out);
     for (int i = 0; i < m_history.Count(); ++i)
       afar.history.push_back(m_history.At(i));
+    std::vector<uint8_t> clipped;
+    if (!p.small[0].pixels.empty() && !s.clippingPending && (!s.displayMaps || s.lowLatency))
+      clipped = ClipNumbers(out, p.output);
+    const std::array rows{static_cast<float>(p.output.clipFirst) / static_cast<float>(std::max(p.output.height, 1)),
+                          static_cast<float>(p.output.clipEnd) / static_cast<float>(std::max(p.output.height, 1))};
     std::unique_lock lock(m_mutex);
     if (m_stop || epoch != m_epoch)
       return;
     afar.shown.late = m_late;
     afar.generation = m_afar.generation + 1;
     m_afar = std::move(afar);
-    if (!p.small[0].pixels.empty())
-      m_picture = {m_picture.generation + 1, p.small[0], p.small[1]};
+    if (p.small[0].pixels.empty())
+      return;
+    // (the number of its numbers: who stops at a picture stops at what was measured in it)
+    m_picture = {m_afar.generation, p.small[0], p.small[1], std::move(clipped), rows};
   }
 
   std::mutex m_mutex;

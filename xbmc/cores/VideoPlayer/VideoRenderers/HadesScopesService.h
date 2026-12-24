@@ -155,6 +155,11 @@ struct AfarPicture
   uint64_t generation = 0;
   SmallPicture now; //!< as it goes out
   SmallPicture before; //!< as the settings saved, or the video without what is tried, would have it; or empty
+  //! where `now` is at its limit (ClipNumbers()), of the same pass; empty where the display decides it (native Dolby
+  //! Vision), or while the black bars of the video are being looked for
+  std::vector<uint8_t> clipped;
+  //! ... and the rows of it that those cells are of, without the bars: the first and the end, 0 its top and 1 its foot
+  std::array<float, 2> rows{0.0f, 1.0f};
 };
 bool TakePicture(AfarPicture& picture, uint64_t generation);
 void SetMode(WaveMode mode);
