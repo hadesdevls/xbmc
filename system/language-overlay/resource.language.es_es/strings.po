@@ -907,6 +907,94 @@ msgctxt "#66341"
 msgid "That permission is only given with the remote control of the TV"
 msgstr "Ese permiso solo se da con el mando de la tele"
 
+msgctxt "#66520"
+msgid "Smooth the bands of 8-bit SDR videos"
+msgstr "Suavizar las bandas de los vídeos SDR de 8 bits"
+
+msgctxt "#66521"
+msgid "Skies, fog and dark walls of SDR videos often show steps of colour: 8 bits have few values, and compression loses some more. Automatic: Hades finds the flat areas with steps and fills in the values between them, never more than half a step away from what the video carries, so detail and grain stay as they are. It works where the screen receives 10 bits, or 8 bits with dither, and it stops by itself if the graphics cannot keep up. HDR videos and native Dolby Vision are never touched."
+msgstr "Los cielos, la niebla y las paredes oscuras de los vídeos SDR suelen mostrar escalones de color: 8 bits tienen pocos valores y la compresión pierde alguno más. Automático: Hades busca las zonas lisas con escalones y rellena los valores intermedios, sin alejarse nunca más de medio escalón de lo que lleva el vídeo, así que el detalle y el grano se quedan como están. Funciona cuando la pantalla recibe 10 bits, u 8 bits con tramado, y se retira solo si la tarjeta gráfica no da abasto. Los vídeos HDR y Dolby Vision nativo no se tocan nunca."
+
+msgctxt "#66522"
+msgid "Cleaner colour edges"
+msgstr "Bordes de color más limpios"
+
+msgctxt "#66523"
+msgid "Most videos store their colour at half the size of the picture, and enlarging it can leave a faint line of another colour along the edge of saturated objects and text. On: that line is taken out, and nothing else changes; fabrics, textures and thin coloured lines stay as sharp. Dolby Vision is not touched: its specification says how its colour is enlarged. Turn it off only to compare."
+msgstr "Casi todos los vídeos guardan el color a la mitad del tamaño de la imagen, y al ampliarlo puede quedar una línea tenue de otro color junto al borde de los objetos y textos de colores vivos. Activado: esa línea se quita, y nada más cambia; las telas, las texturas y las líneas finas de color siguen igual de nítidas. Dolby Vision no se toca: su especificación dice cómo se amplía su color. Desactívalo solo para comparar."
+
+msgctxt "#66524"
+msgid "Sharpness"
+msgstr "Nitidez"
+
+msgctxt "#66525"
+msgid "Strengthens the fine detail once the picture has the size of the screen. 0 is the picture as the video has it; with a video of the same size as the screen, any other value moves away from the original. It puts no halos around edges, and it does nothing in native Dolby Vision. It stops by itself if the graphics cannot keep up."
+msgstr "Refuerza el detalle fino cuando la imagen ya tiene el tamaño de la pantalla. 0 es la imagen tal como viene en el vídeo; si el vídeo tiene el mismo tamaño que la pantalla, cualquier otro valor se aleja del original. No pone halos en los bordes y no hace nada en Dolby Vision nativo. Se retira sola si la tarjeta gráfica no da abasto."
+
+msgctxt "#66526"
+msgid "With a picture stretched to fill the screen, the middle keeps a more natural shape and the sides stretch more. Not for native Dolby Vision, nor for videos whose tones Hades maps to the display."
+msgstr "Con una imagen estirada para llenar la pantalla, el centro conserva una forma más natural y los lados se estiran más. No sirve para Dolby Vision nativo ni para los vídeos cuyos tonos adapta Hades a la pantalla."
+
+msgctxt "#66527"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#66528"
+msgid "Bands"
+msgstr "Bandas"
+
+msgctxt "#66529"
+msgid "Colour edges"
+msgstr "Bordes de color"
+
+msgctxt "#66530"
+msgid "Stretch"
+msgstr "Estirado"
+
+msgctxt "#66531"
+msgid "Smoothed"
+msgstr "Suavizadas"
+
+msgctxt "#66532"
+msgid "As they are: 8 bits, no dither"
+msgstr "Sin tocar: 8 bits sin tramado"
+
+msgctxt "#66533"
+msgid "Off: slow graphics"
+msgstr "Retirado: gráfica lenta"
+
+msgctxt "#66534"
+msgid "Not on this GPU"
+msgstr "No en esta GPU"
+
+msgctxt "#66535"
+msgid "As they are: interlaced"
+msgstr "Sin tocar: entrelazado"
+
+msgctxt "#66536"
+msgid "Cleaned"
+msgstr "Limpios"
+
+msgctxt "#66537"
+msgid "More at the sides"
+msgstr "Más en los lados"
+
+msgctxt "#66538"
+msgid "Not in native Dolby Vision"
+msgstr "No en Dolby Vision nativo"
+
+msgctxt "#66539"
+msgid "Steps of colour in skies and dark walls. An 8-bit video has too few values for them; Hades fills in the ones between, never more than half a step away from the video."
+msgstr "Escalones de color en cielos y paredes oscuras. Un vídeo de 8 bits no tiene valores bastantes; Hades rellena los intermedios, a menos de medio escalón del vídeo."
+
+msgctxt "#66540"
+msgid "Most videos carry their colour at half the size. Enlarging it can leave a faint line along strong edges; here it is taken out, and the detail stays."
+msgstr "Casi todos los vídeos llevan el color a la mitad de tamaño. Al ampliarlo puede quedar una línea tenue junto a los bordes marcados; aquí se quita y el detalle se queda."
+
+msgctxt "#66541"
+msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
+msgstr "Cuánto se refuerza el detalle fino después de ampliar la imagen. 0 es la imagen tal como viene en el vídeo."
+
 msgctxt "#66590"
 msgid "Dolby Vision at 1080p"
 msgstr "Dolby Vision a 1080p"

@@ -28,6 +28,7 @@ set(HEADERS ActiveAreaZoom.h
             StartSkips.h
             SubtitleBars.h
             SubtitleKeptPosition.h
+            PictureExtras.h
             VideoInGuiPass.h
             VsyncPhase.h
             RenderInfo.h
@@ -82,8 +83,9 @@ if(ENABLE_DVBRIDGE)
   file(READ "${DVBRIDGE_SOURCE_DIR}/pack_gles300.vert" DVBRIDGE_VERTEX_SOURCE)
   file(READ "${DVBRIDGE_SOURCE_DIR}/pack_gles300.frag" DVBRIDGE_FRAGMENT_SOURCE)
   configure_file(DVBridgeShaders.h.in DVBridgeShaders.h @ONLY)
-  list(APPEND SOURCES DVBridgeGLES.cpp)
-  list(APPEND HEADERS DVBridgeGLES.h DVBridgeLayers.h DVBlackStep.h DVMmrTableChoice.h UpscalerChoice.h)
+  list(APPEND SOURCES DVBridgeGLES.cpp PictureExtrasGLES.cpp)
+  list(APPEND HEADERS DVBridgeGLES.h DVBridgeLayers.h DVBlackStep.h DVMmrTableChoice.h PictureExtrasGLES.h
+                      UpscalerChoice.h)
   # Hades: the video analyser (HadesScopesService.h), OpenGL ES 3.1 compute on the same platform
   list(APPEND SOURCES HadesScopesGL.cpp HadesScopesService.cpp)
   list(APPEND HEADERS HadesScopes.h HadesScopesBars.h HadesScopesGL.h HadesScopesInput.h HadesScopesService.h)

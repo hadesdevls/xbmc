@@ -32237,6 +32237,138 @@ msgctxt "#66488"
 msgid "A video in 3D stays on its display. Turn 3D off first, then switch."
 msgstr ""
 
+#. Hades: Setting (Player > Videos): the bands of 8-bit SDR videos: No or Automatic
+#: system/settings/settings.xml
+msgctxt "#66520"
+msgid "Smooth the bands of 8-bit SDR videos"
+msgstr ""
+
+#. Hades: Help of 66520
+#: system/settings/settings.xml
+msgctxt "#66521"
+msgid "Skies, fog and dark walls of SDR videos often show steps of colour: 8 bits have few values, and compression loses some more. Automatic: Hades finds the flat areas with steps and fills in the values between them, never more than half a step away from what the video carries, so detail and grain stay as they are. It works where the screen receives 10 bits, or 8 bits with dither, and it stops by itself if the graphics cannot keep up. HDR videos and native Dolby Vision are never touched."
+msgstr ""
+
+#. Hades: Setting (Player > Videos): the overshoot of the colour at an edge is taken out
+#: system/settings/settings.xml
+msgctxt "#66522"
+msgid "Cleaner colour edges"
+msgstr ""
+
+#. Hades: Help of 66522
+#: system/settings/settings.xml
+msgctxt "#66523"
+msgid "Most videos store their colour at half the size of the picture, and enlarging it can leave a faint line of another colour along the edge of saturated objects and text. On: that line is taken out, and nothing else changes; fabrics, textures and thin coloured lines stay as sharp. Dolby Vision is not touched: its specification says how its colour is enlarged. Turn it off only to compare."
+msgstr ""
+
+#. Hades: Video settings of a video (the button of the playback controls) and setting of a picture profile: how much the picture is sharpened, 0 to 1
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#66524"
+msgid "Sharpness"
+msgstr ""
+
+#. Hades: Help of 66524
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#66525"
+msgid "Strengthens the fine detail once the picture has the size of the screen. 0 is the picture as the video has it; with a video of the same size as the screen, any other value moves away from the original. It puts no halos around edges, and it does nothing in native Dolby Vision. It stops by itself if the graphics cannot keep up."
+msgstr ""
+
+#. Hades: Help of the toggle "Non-linear stretch" (#659) in the video settings of a video
+#: xbmc/video/dialogs/GUIDialogVideoSettings.cpp
+msgctxt "#66526"
+msgid "With a picture stretched to fill the screen, the middle keeps a more natural shape and the sides stretch more. Not for native Dolby Vision, nor for videos whose tones Hades maps to the display."
+msgstr ""
+
+#. Hades: Which videos a picture profile is for: those in SDR
+#: xbmc/settings/HadesProfilesKodi.cpp
+msgctxt "#66527"
+msgid "SDR"
+msgstr ""
+
+#. Hades: Player information (key O), Video page: the bands of an 8-bit SDR video
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+msgctxt "#66528"
+msgid "Bands"
+msgstr ""
+
+#. Hades: Player information (key O), Video page: the edges of the colour (66522)
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+msgctxt "#66529"
+msgid "Colour edges"
+msgstr ""
+
+#. Hades: Player information (key O), Video page: the shape of a picture stretched more at its sides
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+msgctxt "#66530"
+msgid "Stretch"
+msgstr ""
+
+#. Hades: Value of 66528: the bands are smoothed
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+msgctxt "#66531"
+msgid "Smoothed"
+msgstr ""
+
+#. Hades: Value of 66528: 8 bits reach the screen, and there is no dither to write the values in between
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+msgctxt "#66532"
+msgid "As they are: 8 bits, no dither"
+msgstr ""
+
+#. Hades: Value of 66528, 66529 and 66524: taken back, because the graphics did not keep up
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+msgctxt "#66533"
+msgid "Off: slow graphics"
+msgstr ""
+
+#. Hades: Value of 66528, 66529 and 66524: this GPU does not run it
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+msgctxt "#66534"
+msgid "Not on this GPU"
+msgstr ""
+
+#. Hades: Value of 66528: the fields of an interlaced video are left as they are
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+msgctxt "#66535"
+msgid "As they are: interlaced"
+msgstr ""
+
+#. Hades: Value of 66529: the edges of the colour are cleaned
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+msgctxt "#66536"
+msgid "Cleaned"
+msgstr ""
+
+#. Hades: Value of 66530: the picture is stretched more at its sides than in its middle
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+msgctxt "#66537"
+msgid "More at the sides"
+msgstr ""
+
+#. Hades: Value of 66524: the sharpness of this video is not applied, because it goes out as native Dolby Vision
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+msgctxt "#66538"
+msgid "Not in native Dolby Vision"
+msgstr ""
+
+#. Hades: Player information (key O): what 66528 means
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66539"
+msgid "Steps of colour in skies and dark walls. An 8-bit video has too few values for them; Hades fills in the ones between, never more than half a step away from the video."
+msgstr ""
+
+#. Hades: Player information (key O): what 66529 means
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66540"
+msgid "Most videos carry their colour at half the size. Enlarging it can leave a faint line along strong edges; here it is taken out, and the detail stays."
+msgstr ""
+
+#. Hades: Player information (key O): what 66524 means
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66541"
+msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
+msgstr ""
+
 #. Hades: label of setting "videoscreen.hadesdv1080", and the heading of its trial
 #: system/settings/settings.xml
 msgctxt "#66590"

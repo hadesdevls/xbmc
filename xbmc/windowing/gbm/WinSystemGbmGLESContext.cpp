@@ -5438,7 +5438,10 @@ dvbridge_hdr10_mapping CWinSystemGbmGLESContext::TakeHdr10AdaptMapping(const Vid
   return mapping;
 }
 
-void CWinSystemGbmGLESContext::Hdr10AdaptTimerMark(bool begin, bool adapted, bool upscaled)
+void CWinSystemGbmGLESContext::Hdr10AdaptTimerMark(bool begin,
+                                                    bool adapted,
+                                                    bool upscaled,
+                                                    bool extras)
 {
   if (!m_hdr10AdaptTimersMade)
   {
@@ -5481,6 +5484,7 @@ void CWinSystemGbmGLESContext::Hdr10AdaptTimerMark(bool begin, bool adapted, boo
     timer.begun = true;
     timer.adapted = adapted;
     timer.upscaled = upscaled;
+    timer.extras = extras ? m_bridgeExtras.Generation() : 0;
   }
   else if (timer.begun)
   {
@@ -5500,7 +5504,10 @@ void CWinSystemGbmGLESContext::Hdr10AdaptTimerCollect()
   if (GpuDisjointLost(m_hdr10AdaptDisjoint))
     for (auto& timer : m_hdr10AdaptTimers)
       if (timer.pending)
+      {
         timer.adapted = timer.upscaled = false;
+        timer.extras = 0;
+      }
   // Hades: ... and those of the passes of the bridge (libplacebo leaves this state to Kodi)
   ConversionTimesDisjoint();
   const double period = DVRefreshPeriodMs();
@@ -5515,7 +5522,7 @@ void CWinSystemGbmGLESContext::Hdr10AdaptTimerCollect()
       break;
     timer.pending = false;
     m_hdr10AdaptTimerRead = (m_hdr10AdaptTimerRead + 1) % m_hdr10AdaptTimers.size();
-    if (!timer.upscaled && !timer.adapted)
+    if (!timer.upscaled && !timer.adapted && !timer.extras)
       continue;
     GLuint64 start = 0, finish = 0;
     m_glGetQueryObjectui64vEXT(timer.begin, GL_QUERY_RESULT_EXT, &start);
@@ -5534,7 +5541,70 @@ void CWinSystemGbmGLESContext::Hdr10AdaptTimerCollect()
       record(m_upscaleStats);
     if (timer.adapted)
       record(m_hdr10AdaptStats);
+    // Hades: ... and to what the picture has besides, where that is still what is measured
+    if (timer.extras && timer.extras == m_bridgeExtras.Generation())
+      if (const auto extra = m_bridgeExtras.Timed(ms, period))
+      {
+        const auto& w = m_bridgeExtras.Decided();
+        BridgeExtraTaken(*extra,
+                         StringUtils::Format("{} of {} pictures took too much of a refresh of {:.1f} ms: {:.1f} ms of "
+                                             "GPU time on average, {:.1f} at most",
+                                             w.over, w.frames, w.periodMs, w.averageMs, w.maxMs));
+      }
   }
+}
+
+void CWinSystemGbmGLESContext::PictureExtrasStart()
+{
+  m_bridgeExtras.Start(GpuTimestampBits() > 0 ? KODI::PICTURE_EXTRAS::CMeter::Measure::GPU_TIME
+                                              : KODI::PICTURE_EXTRAS::CMeter::Measure::NONE);
+  m_bridgeExtrasSerial = 0;
+  m_pictureTold = {};
+}
+
+bool CWinSystemGbmGLESContext::BridgeExtras(bool bands,
+                                             bool lowered,
+                                             KODI::PICTURE_EXTRAS::Primaries primaries)
+{
+  using KODI::PICTURE_EXTRAS::Extra;
+  const float strength =
+      lowered || m_bridgeExtras.Out(Extra::SHARPNESS) ? 0.0f : m_bridgeSharpness;
+  m_bridgeExtras.Has(bands && !m_bridgeExtras.Out(Extra::BANDS), strength > 0.0f);
+  m_dvConvertBridge->SetSharpness(strength, KODI::PICTURE_EXTRAS::Luma(primaries));
+  // (the edges of the chroma go with the first of them that is taken back: they cost the least)
+  m_dvConvertBridge->SetChromaEdges(m_bridgeChromaEdges && !m_bridgeExtras.Out(Extra::BANDS) &&
+                                    !m_bridgeExtras.Out(Extra::SHARPNESS));
+  return m_bridgeExtras.Any();
+}
+
+bool CWinSystemGbmGLESContext::BridgeExtrasNew(unsigned int serial)
+{
+  // (one shown again costs its copy alone, and says nothing of what a picture takes)
+  if (serial != 0 && serial == m_bridgeExtrasSerial)
+    return false;
+  m_bridgeExtrasSerial = serial;
+  return true;
+}
+
+void CWinSystemGbmGLESContext::BridgeExtraTaken(KODI::PICTURE_EXTRAS::Extra extra,
+                                                 const std::string& why)
+{
+  CLog::Log(LOGINFO, "Picture: the graphics do not keep up: {} for the rest of this video ({})",
+            extra == KODI::PICTURE_EXTRAS::Extra::BANDS ? "its bands are not smoothed"
+                                                        : "it is not sharpened",
+            why);
+}
+
+bool CWinSystemGbmGLESContext::SdrLinkDropsTo8()
+{
+  const auto now = std::chrono::steady_clock::now();
+  if (now - m_sdrLinkAsked >= std::chrono::seconds(1))
+  {
+    m_sdrLinkAsked = now;
+    const std::string driver = m_DRM ? m_DRM->DriverName() : std::string();
+    m_sdrLink8 = (driver == "i915" || driver == "xe") && OutputBpcSaid(false) == 8;
+  }
+  return m_sdrLink8;
 }
 
 void CWinSystemGbmGLESContext::Hdr10AdaptStatsLog(
@@ -6824,6 +6894,10 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   if (KODI::UTILS::STEREO3D::TimerBegins(m_stereoRole))
     ProfileMappingsReread();
   m_dvConvertBridge->SetConversionMapping(m_dvConvertMapping);
+  // Hades: sharpened as it is copied, where that is asked for (not where the step-down lowered its fidelity by itself:
+  // the graphics have nothing left for it)
+  const bool sharpened = BridgeExtras(false, m_stereoLevel > 0 && m_convStep.Forced() < 0,
+                                      ConversionPrimaries());
   // Hades: kept in the form that the copy into the window needs (dvbridge_render_hdr10_store())
   m_dvConvertBridge->SetConversionTarget(KODI::RENDERING::OutputFramebuffer(), UseLimitedColor(),
                                          GetOutputCodeBits());
@@ -6835,10 +6909,12 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   // 85 % of a refresh or more), and the step-down begins again once it is off
   BridgeUpscaler();
   const bool upscaling = m_upscaleMethod.load(std::memory_order_relaxed) != 0;
-  if (m_convUpscaled && !upscaling)
+  // Hades: ... and so with the sharpening, where the GPU has a timer (m_bridgeExtras)
+  const bool apart = upscaling || (sharpened && GpuTimestampBits() > 0);
+  if (m_convUpscaled && !apart)
     m_convStep.Restart();
-  m_convUpscaled = upscaling;
-  if (upscaling && KODI::UTILS::STEREO3D::TimerBegins(m_stereoRole))
+  m_convUpscaled = apart;
+  if (apart && KODI::UTILS::STEREO3D::TimerBegins(m_stereoRole))
     Hdr10AdaptTimerCollect();
   // Hades: at the fidelity step-down level of its format, where the GPU cannot keep up (CDVConvertStep: the level 0,
   // the faithful picture, where it keeps up); the GPU times of the pictures before it taken first
@@ -6862,8 +6938,8 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   // upscaler, by its own timers)
   if (KODI::UTILS::STEREO3D::TimerBegins(m_stereoRole))
   {
-    if (upscaling)
-      Hdr10AdaptTimerMark(true);
+    if (apart)
+      Hdr10AdaptTimerMark(true, false, upscaling, sharpened && BridgeExtrasNew(serial));
     else
       ConvTimerMark(true);
   }
@@ -6898,11 +6974,14 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
   {
     if (KODI::UTILS::STEREO3D::TimerEnds(m_stereoRole))
     {
-      if (upscaling)
+      if (apart)
       {
         Hdr10AdaptTimerMark(false);
-        ++m_upscaleStats.notMapped;
-        UpscaleStatsLog(false);
+        if (upscaling)
+        {
+          ++m_upscaleStats.notMapped;
+          UpscaleStatsLog(false);
+        }
       }
       else
         ConvTimerMark(false);
@@ -6938,17 +7017,20 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
     }
     if (KODI::UTILS::STEREO3D::TimerEnds(m_stereoRole))
     {
-      if (upscaling)
+      if (apart)
       {
         Hdr10AdaptTimerMark(false);
-        ++(reconstructed ? m_upscaleStats.mapped : m_upscaleStats.kept);
-        UpscaleStatsLog(false);
+        if (upscaling)
+        {
+          ++(reconstructed ? m_upscaleStats.mapped : m_upscaleStats.kept);
+          UpscaleStatsLog(false);
+        }
       }
       else
         ConvTimerMark(false, frame);
     }
-    // (Hades: one drawn with the upscaler is none of the step-down's, above)
-    m_convStepDrawn = upscaling ? CDVConvertStep::Frame() : frame;
+    // (Hades: one drawn with the upscaler, or sharpened, is none of the step-down's, above)
+    m_convStepDrawn = apart ? CDVConvertStep::Frame() : frame;
   }
   // Hades: the video analyser, while it is open: this picture as composed, and as the settings saved map it
   // where the picture profile changed them (ScopesAside()), after the time of its own passes
@@ -7164,6 +7246,8 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
   if (KODI::UTILS::STEREO3D::TimerBegins(m_stereoRole))
     ProfileMappingsReread();
   m_dvConvertBridge->SetConversionMapping(m_dvConvertMapping);
+  // Hades: sharpened as it is copied, where that is asked for (PictureSharpness())
+  const bool sharpened = BridgeExtras(false, false, ConversionPrimaries());
   m_dvConvertBridge->SetConversionTarget(KODI::RENDERING::OutputFramebuffer(), UseLimitedColor(),
                                          GetOutputCodeBits());
   // Hades: adapted to the display (an HDR10 target): what it costs, in the line of every 10 s
@@ -7184,10 +7268,11 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
   const bool upscaling = m_upscaleMethod.load(std::memory_order_relaxed) != 0;
   // HDR10 adaptation and the upscaler draw the same picture. Share one timer
   // so a slow upscaler can be turned off without turning off the mapping.
-  if (adapted || upscaling)
+  // (Hades: and the sharpening, which goes before the upscaler: m_bridgeExtras)
+  if (adapted || upscaling || sharpened)
   {
     Hdr10AdaptTimerCollect();
-    Hdr10AdaptTimerMark(true, adapted, upscaling);
+    Hdr10AdaptTimerMark(true, adapted, upscaling, sharpened && BridgeExtrasNew(serial));
   }
   else
     ConversionTimesDisjoint();
@@ -7204,7 +7289,7 @@ int CWinSystemGbmGLESContext::RenderPlainMapping(const CDVBridgeGLES::Layer& lay
       (mapped || m_stereoRole == KODI::UTILS::STEREO3D::Role::NONE) &&
       m_dvConvertBridge->CopyConversion(KODI::RENDERING::OutputFramebuffer(), m_nWidth,
                                         m_nHeight, UseLimitedColor(), &area, shiftX, shiftY);
-  if (adapted || upscaling)
+  if (adapted || upscaling || sharpened)
     Hdr10AdaptTimerMark(false);
   // Timestamp the completed picture once for the pass, HDR10 and scaler reports.
   const auto now = std::chrono::steady_clock::now();
@@ -7527,7 +7612,8 @@ int CWinSystemGbmGLESContext::RenderUpscaled(const CDVBridgeGLES::Layer& layer,
                                              const dvbridge_plain& plain,
                                              const CRect& source,
                                              const CRect& dest,
-                                             unsigned int serial)
+                                             unsigned int serial,
+                                             const std::function<void(CDVBridgeGLES::Layer&)>& bands)
 {
   // As a picture mapped to SDR is drawn (RenderPlainMapping()): the part of the source that Kodi
   // shows, at the place Kodi gives it, into the window alone; drawn as it is (no mapping), with the
@@ -7574,11 +7660,20 @@ int CWinSystemGbmGLESContext::RenderUpscaled(const CDVBridgeGLES::Layer& layer,
   if (!ConversionBridge(false))
     return -1;
   m_dvConvertBridge->SetConversionMapping(dvbridge_hdr10_mapping{});
+  // Hades: what it has besides: the bands of an 8-bit one smoothed in its planes, and sharpened as it is copied
+  const bool extras = BridgeExtras(static_cast<bool>(bands), false,
+                                   plain.sdr == DVBRIDGE_PLAIN_HDR ||
+                                           plain.sdr_container == DVBRIDGE_PLAIN_PRIM_BT2020
+                                       ? KODI::PICTURE_EXTRAS::Primaries::BT2020
+                                       : KODI::PICTURE_EXTRAS::Primaries::BT709);
   m_dvConvertBridge->SetConversionTarget(into, limited, sdrAsHdr10 ? 10 : GetOutputCodeBits());
   if (!BridgeUpscaler())
     return -1;
   Hdr10AdaptTimerCollect();
-  Hdr10AdaptTimerMark(true);
+  Hdr10AdaptTimerMark(true, false, true, extras && BridgeExtrasNew(serial));
+  CDVBridgeGLES::Layer smoothed = layer;
+  if (bands && !m_bridgeExtras.Out(KODI::PICTURE_EXTRAS::Extra::BANDS))
+    bands(smoothed);
   // Hades: the 3D LUT of the display (DisplayLut.h): an SDR picture drawn as it is takes the LUT for SDR, of the
   // container it goes out in (BT.709, or BT.2020: dvbridge_plain::sdr_container); an HDR one goes out for the display
   // to map, and takes none
@@ -7590,7 +7685,7 @@ int CWinSystemGbmGLESContext::RenderUpscaled(const CDVBridgeGLES::Layer& layer,
                    plain.sdr_container == DVBRIDGE_PLAIN_PRIM_BT2020 ? DISPLAY_LUT::GAMUT_BT2020
                                                                      : DISPLAY_LUT::GAMUT_BT709));
   const bool drawn =
-      m_dvConvertBridge->PreparePlain(layer, plain, view, m_nWidth, m_nHeight, serial);
+      m_dvConvertBridge->PreparePlain(smoothed, plain, view, m_nWidth, m_nHeight, serial);
   LutDrawn(drawn, m_dvConvertBridge->LutApplied(), m_dvConvertBridge->LutFailed());
   // ... or the picture before it, drawn whole, where this one could not be (none: Kodi draws it)
   const dvbridge_gl_rect area{place.dstX + shiftX, place.dstY + shiftY, place.dstWidth,
@@ -7626,6 +7721,22 @@ DISPLAY_LUT::Output CWinSystemGbmGLESContext::ConversionLutOutput() const
     return DISPLAY_LUT::Output::HDR_DISPLAY_MAPS;
   return m_dvConvertMapping.target == DVBRIDGE_HDR10_TARGET_SDR ? DISPLAY_LUT::Output::SDR_MAPPED
                                                                 : DISPLAY_LUT::Output::HDR_MAPPED;
+}
+
+KODI::PICTURE_EXTRAS::Primaries CWinSystemGbmGLESContext::ConversionPrimaries() const
+{
+  using KODI::PICTURE_EXTRAS::Primaries;
+  if (!m_dvConvertMapping.enabled || m_dvConvertMapping.target != DVBRIDGE_HDR10_TARGET_SDR)
+    return Primaries::BT2020;
+  switch (ConversionSdrGamut())
+  {
+    case DISPLAY_LUT::GAMUT_BT2020:
+      return Primaries::BT2020;
+    case DISPLAY_LUT::GAMUT_P3_D65:
+      return Primaries::P3_D65;
+    default:
+      return Primaries::BT709;
+  }
 }
 
 DISPLAY_LUT::Gamut CWinSystemGbmGLESContext::ConversionSdrGamut() const
@@ -8070,6 +8181,7 @@ void CWinSystemGbmGLESContext::UpscaleStatsLog(
   const char* name = dvbridge_upscale_name(method);
   const double period = DVRefreshPeriodMs();
   bool confirm = false;
+  bool again = false;
   if (s.mapped || s.kept || s.notMapped)
   {
     // (its passes are in the line of the pictures of the conversion bridge: ConversionPassTimes())
@@ -8088,7 +8200,17 @@ void CWinSystemGbmGLESContext::UpscaleStatsLog(
     // frame cost more than all others together and they kept up without it.
     // A second overload or a sustained one still stops the scaler here.
     const double limit = 0.85 * period;
-    if (method != 0 && slow.TooSlow())
+    // Hades: what the pictures have besides goes before the upscaler, one thing at a time and measured again after it
+    if (method != 0 && m_bridgeExtras.Any() &&
+        (slow.TooSlow() || (period > 0 && s.timed >= 24 && s.gpuSumMs / s.timed >= limit)))
+    {
+      const std::string why = StringUtils::Format(
+          "with the upscaler, {:.1f} ms of GPU time on average for a refresh of {:.1f} ms",
+          s.gpuSumMs / std::max(s.timed, 1u), period);
+      BridgeExtraTaken(*m_bridgeExtras.Take(), why);
+      again = true;
+    }
+    else if (method != 0 && slow.TooSlow())
       DisableUpscaler(StringUtils::Format("{} pictures in a row took {:.1f} ms of GPU time on average, far "
                                           "too much for a refresh of {:.1f} ms",
                                           slow.pictures, slow.gpuMs / slow.pictures, period)
@@ -8110,7 +8232,7 @@ void CWinSystemGbmGLESContext::UpscaleStatsLog(
   }
   s = {};
   s.start = now;
-  if (m_upscaleMethod.load(std::memory_order_relaxed) != 0)
+  if (m_upscaleMethod.load(std::memory_order_relaxed) != 0 && !again)
     s.slow = slow; // (pictures in a row go on)
   m_upscaleConfirmOverload = confirm;
 }
@@ -17492,6 +17614,59 @@ unsigned int CWinSystemGbmGLESContext::OutputBpcSaid(bool again)
   return bpc;
 }
 
+//! Hades: the rows of the Video page of what the picture is given besides being drawn as it is: what it has, or why it
+//! has not what was asked for; none of what was not, or is not for this video
+static void PictureExtrasInfo(const KODI::PICTURE_EXTRAS::Told& told, std::map<std::string, std::string>& info)
+{
+  using KODI::PICTURE_EXTRAS::BandsWhy;
+  using KODI::PICTURE_EXTRAS::Shown;
+  const auto text = [](uint32_t id)
+  { return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(id); };
+  const auto state = [&text](Shown shown, const std::string& on) -> std::string
+  {
+    switch (shown)
+    {
+      case Shown::NONE:
+        return "";
+      case Shown::ON:
+        return on;
+      case Shown::SLOW:
+        return text(66533);
+      case Shown::FAILED:
+        return text(66534);
+      case Shown::NATIVE_DV:
+        return text(66538);
+    }
+    return "";
+  };
+  switch (told.bands)
+  {
+    case BandsWhy::USE:
+      info["hades.video.bands"] = text(66531);
+      break;
+    case BandsWhy::OUTPUT:
+      info["hades.video.bands"] = text(66532);
+      break;
+    case BandsWhy::SLOW:
+      info["hades.video.bands"] = text(66533);
+      break;
+    case BandsWhy::FAILED:
+      info["hades.video.bands"] = text(66534);
+      break;
+    case BandsWhy::FIELD:
+      info["hades.video.bands"] = text(66535);
+      break;
+    case BandsWhy::OFF:
+    case BandsWhy::HDR:
+    case BandsWhy::DEPTH:
+    case BandsWhy::PLANES:
+      break;
+  }
+  info["hades.video.edges"] = state(told.edges, text(66536));
+  info["hades.video.sharpness"] = state(told.sharpened, StringUtils::Format("{:.2f}", told.sharpness));
+  info["hades.video.stretch"] = told.stretched ? text(66537) : "";
+}
+
 void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<bool> visible)
 {
   auto* gui = CServiceBroker::GetGUI();
@@ -17662,6 +17837,10 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
       {"hades.video.zoom", ""},
       {"hades.video.projector", ""},
       {"hades.video.lut", ""},
+      {"hades.video.bands", ""},
+      {"hades.video.edges", ""},
+      {"hades.video.sharpness", ""},
+      {"hades.video.stretch", ""},
       {"hades.video.decoding", ""},
       {"hades.video.api", ""},
       // Hades: the settings that change the picture from the film (settings/PictureDefaults.h): their
@@ -18235,6 +18414,8 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
 #ifdef HAVE_DVBRIDGE
     // Hades: the 3D LUT of the display: its file where it is applied, or why it is not (DisplayLut.h)
     info["hades.video.lut"] = LutLine();
+    // Hades: what the picture is given besides being drawn as it is, or why not where it was asked for (PictureExtras.h)
+    PictureExtrasInfo(m_pictureTold, info);
 #endif
     // the sound: the speakers that its layout lights (the bed of an object-based stream says what
     // is lit, not the channels of its core) and its badge

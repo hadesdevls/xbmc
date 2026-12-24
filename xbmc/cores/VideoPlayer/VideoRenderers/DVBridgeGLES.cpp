@@ -2943,6 +2943,8 @@ bool CDVBridgeGLES::InitializeConversion(bool allowSoftware)
   // Hades: the 3D LUT of the display, where one is set (SetLut())
   if (m_renderer)
     dvbridge_render_set_lut(m_renderer, m_lut);
+  if (m_renderer)
+    dvbridge_render_set_chroma_edges(m_renderer, m_chromaEdges);
   UseGamutAheadSetting();
   UseComposerSetting();
   UseGamutSetting();
@@ -3341,6 +3343,23 @@ void CDVBridgeGLES::SetLut(const dvbridge_lut* lut)
   m_convertSerial = 0;
 }
 
+void CDVBridgeGLES::SetSharpness(float strength, const std::array<float, 3>& luma)
+{
+  m_sharpness = strength;
+  m_sharpnessLuma = luma;
+}
+
+void CDVBridgeGLES::SetChromaEdges(bool on)
+{
+  if (on == m_chromaEdges)
+    return;
+  m_chromaEdges = on;
+  if (m_renderer)
+    dvbridge_render_set_chroma_edges(m_renderer, on);
+  // a picture that is asked for again is drawn again, with it or without it
+  m_convertSerial = 0;
+}
+
 bool CDVBridgeGLES::SetUpscaler(int method, std::string& why)
 {
   why.clear();
@@ -3406,8 +3425,13 @@ bool CDVBridgeGLES::CopyConversion(unsigned int framebuffer,
   const dvbridge_gl_rect place{m_convertView.dst_x, m_convertView.dst_y, m_convertView.dst_width,
                                m_convertView.dst_height};
   const dvbridge_gl_rect moved{place.x + shiftX, place.y + shiftY, place.width, place.height};
-  if (!texture || !dvbridge_gl_copy_moved(m_copier, texture, framebuffer, width, height, &place,
-                                          area ? area : &moved, shiftX, shiftY, true, limited))
+  // Hades: sharpened, where it is asked for (SetSharpness()); of this copy alone
+  dvbridge_gl_copier_sharpen(m_copier, m_sharpness, m_sharpnessLuma.data());
+  const bool copied =
+      texture && dvbridge_gl_copy_moved(m_copier, texture, framebuffer, width, height, &place,
+                                        area ? area : &moved, shiftX, shiftY, true, limited);
+  dvbridge_gl_copier_sharpen(m_copier, 0.0f, nullptr);
+  if (!copied)
     return false;
   // the picture is in the frame that goes out next
   m_convertCopied = true;
@@ -3455,17 +3479,19 @@ void CDVBridgeGLES::SetConversionTarget(unsigned int framebuffer, bool limited, 
   if (!m_renderer)
     return;
   const int levels = dvbridge_gl_copy_levels(framebuffer);
-  const int codes = dvbridge_render_hdr10_store(m_renderer, levels, limited) ? 1 : 0;
+  // (Hades: as values where the copy sharpens them: rounded once, after it)
+  const int codes =
+      dvbridge_render_hdr10_store(m_renderer, m_sharpness > 0.0f ? 0 : levels, limited) ? 1 : 0;
   if (codes == m_convertCodes)
     return;
   CLog::Log(LOGINFO,
-            "DVBridge: pictures for output as HDR10 are kept {} (the window: {}, {} range)",
+            "DVBridge: pictures for output as HDR10 are kept {} (the window: {}, {} range{})",
             codes ? "as the codes of 10 bits it is written with, in a texture of 10 bits"
                   : "as floating-point values",
             levels > 0 ? std::to_string(levels + 1) + " levels"
             : levels == 0 ? std::string("floating point")
                           : std::string("not one a picture is copied to"),
-            limited ? "limited" : "full");
+            limited ? "limited" : "full", m_sharpness > 0.0f ? "; sharpened as they are copied" : "");
   m_convertCodes = codes;
   // a picture that is asked for again is drawn again, in this form
   m_convertSerial = 0;

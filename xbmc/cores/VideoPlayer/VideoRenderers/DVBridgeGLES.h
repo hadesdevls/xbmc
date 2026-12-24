@@ -657,6 +657,13 @@ public:
   bool LutApplied() const { return m_renderer && dvbridge_render_lut_applied(m_renderer); }
   //! Hades: ... a render with it failed on this GPU: the pictures are drawn without it until another one is set
   bool LutFailed() const { return m_renderer && dvbridge_render_lut_failed(m_renderer); }
+  //! Hades: how much the copies of CopyConversion() sharpen the picture (PictureExtras.h, dvbridge_gl_copier_sharpen()),
+  //! 0 to 1, with the weights of its luma; 0: not, the copies of before. The pictures are kept as values, not as the
+  //! codes of the window, while they are sharpened (SetConversionTarget(), called after this).
+  void SetSharpness(float strength, const std::array<float, 3>& luma);
+  //! Hades: whether the overshoot of the filter beside an edge of the chroma is taken out of the pictures of
+  //! PreparePlain() (dvbridge_render_set_chroma_edges()); never of one of Dolby Vision
+  void SetChromaEdges(bool on);
   //! Hades: the last picture of PreparePlain() (V11: or of native output) was drawn with the upscaler's shaders
   bool Upscaled() const { return m_renderer && dvbridge_render_upscaled(m_renderer); }
   const dvbridge_picture_info* DrawnPictureInfo() const
@@ -876,6 +883,11 @@ private:
   std::array<dvbridge_renderer*, 2> m_aside{};
   //! Hades: the 3D LUT of the display (SetLut()); the caller's
   const dvbridge_lut* m_lut = nullptr;
+  //! Hades: SetSharpness()
+  float m_sharpness = 0.0f;
+  std::array<float, 3> m_sharpnessLuma{};
+  //! Hades: SetChromaEdges()
+  bool m_chromaEdges = false;
   dvbridge_gl_packer* m_packer = nullptr;
   //! Hades: a pack that composites the GUI failed on this GPU (said once in the log)
   bool m_packerGuiFailedSaid = false;

@@ -134,6 +134,11 @@ public:
   static constexpr auto SETTING_VIDEOPLAYER_HADESUPSCALERFAST = "videoplayer.hadesupscalerfast";
   static constexpr auto SETTING_VIDEOPLAYER_HADESUPSCALERANIMEFOLDER =
       "videoplayer.hadesupscaleranimefolder";
+  //! Hades: what a picture is given besides being drawn as it is (VideoRenderers/PictureExtras.h): the bands of 8-bit
+  //! SDR smoothed, the sharpness that a picture profile gives, and the chroma drawn without halos at its edges
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDEBAND = "videoscreen.hadesdeband";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESSHARPNESS = "videoscreen.hadessharpness";
+  static constexpr auto SETTING_VIDEOSCREEN_HADESCHROMAEDGES = "videoscreen.hadeschromaedges";
   static constexpr auto SETTING_VIDEOPLAYER_USESUPERRESOLUTION = "videoplayer.usesuperresolution";
   static constexpr auto SETTING_VIDEOPLAYER_HIGHPRECISIONPROCESSING = "videoplayer.highprecision";
   static constexpr auto SETTING_VIDEOPLAYER_USEMEDIACODEC = "videoplayer.usemediacodec";

@@ -13,6 +13,8 @@
 #include <array>
 #include <atomic>
 #include <cstdint>
+#include <functional>
+#include <memory>
 #include <optional>
 #include <vector>
 
@@ -40,6 +42,9 @@ extern "C" {
 #include "SubtitleBarsGLES.h"
 
 #ifdef HAVE_DVBRIDGE
+#include "DVBridgeGLES.h"
+#include "PictureExtras.h"
+#include "PictureExtrasGLES.h"
 #include "UpscalerChoice.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "utils/DVBridgeDiagnosticState.h"
@@ -425,6 +430,63 @@ protected:
   void Lut3dShaderFailed(const char* which);
   //! Hades: the texture of Kodi's dither for the pictures of the LUT where videoscreen.dither is off (made once)
   bool LutDitherTexture();
+  // Hades: what a picture is given besides being drawn as it is (PictureExtras.h): the bands of an 8-bit SDR video
+  // smoothed in its planes before anything draws them, and its sharpness, put by the copy that writes it to the window.
+  // With neither, every picture is drawn as before, by the same shaders into the same framebuffer
+  //! Before a picture is drawn into the window (and before LinkDitherTake() and Lut3dTake()): what it has now, by the
+  //! settings, its picture profile and what the graphics kept up with, and the shaders made again where that changes
+  //! what they write
+  void ExtrasTake(int index, bool field);
+  //! How a 4:3 video fills the screen: its picture profile, else the setting. ExtrasTake() sets the view mode again
+  //! where that changes while it plays
+  int Stretch43() override;
+  int m_stretch43{ViewModeNormal}; //!< what the view mode was last set with
+  //! Whether the edges of the chroma of a video are to be cleaned: its picture profile, else the setting
+  bool ChromaEdgesAsked(unsigned int video) const;
+  //! The planes of the picture of this buffer with its bands smoothed (m_extrasGl), once a picture, for the pictures of
+  //! this Render(); false: as they are. With the picture uploaded
+  bool BandsDraw(int index);
+  //! ... those planes bound to the units 0 to 2 of the YUV shaders, read as the picture's own are
+  void BindSmoothed(int index) const;
+  //! ... for a picture that the bridge draws with the upscaler (CWinSystemGbmGLESContext::RenderUpscaled()): nothing
+  //! where it has none to smooth
+  std::function<void(CDVBridgeGLES::Layer&)> BandsForBridge(int index);
+  //! What is drawn next goes into a framebuffer of its own, for SharpEnd() to copy it sharpened into the one that is
+  //! bound; false: it is drawn straight there, as it is
+  bool SharpBegin(int index);
+  //! \return false where it could not be copied: the framebuffer that was bound is bound again, and the picture is to
+  //! be drawn into it as it is
+  bool SharpEnd();
+  //! The graphics did not keep up: what was taken back, for kodi.log. \param measured how it was found
+  void ExtraTaken(KODI::PICTURE_EXTRAS::Extra extra, const std::string& measured) const;
+  //! The stretch of the pictures that Kodi's shaders draw now, by the view mode (1: linear)
+  static double StretchNow();
+  //! Draws a quad as the strip {0, 1, 3, 2} of its corners does, read along the curve of m_stretch across the picture:
+  //! \param corners the four places, \param coords for each of the count textures its four coordinates
+  void DrawStretched(GLint vertexLoc,
+                     const GLfloat (*corners)[3],
+                     const GLint* coordLocs,
+                     const GLfloat (*coords)[4][2],
+                     int count) const;
+  std::unique_ptr<KODI::PICTURE_EXTRAS::CExtrasGLES> m_extrasGl; //!< made with the first picture that has any
+  KODI::PICTURE_EXTRAS::CMeter m_extras; //!< of the pictures that this renderer draws itself
+  int m_bandsIndex = -1; //!< the buffer drawn from the planes of BandsDraw() in this Render(); -1: none
+  bool m_bandsOn = false; //!< asked for the picture in hand
+  bool m_bandsDither = false; //!< ... and dithered by Kodi's shaders into the 8 bits of the window
+  std::optional<KODI::PICTURE_EXTRAS::BandsWhy> m_bandsWhy; //!< as last written to the log
+  float m_sharpness = 0.0f; //!< of the picture in hand, 0 to 1; 0: none
+  bool m_sharpTarget = false; //!< Kodi's shaders draw for SharpEnd(): without a dither, which the copy puts
+  bool m_sharpLink = false; //!< ... into the 8 bits of an Intel link (LinkDitherTake())
+  uint64_t m_extrasPicture = 0; //!< the last one drawn with any of them (CPictureBuffer::repeatSerial)
+  //! Told with the flip of a picture that has any (KodiPictureDrawn()): over the levels of the chroma
+  static constexpr int EXTRAS_TAG = 1000;
+  GLint m_windowRedBits = 8; //!< the bits of what SharpEnd() copies into
+  bool m_extrasIn = false; //!< the picture is being drawn for the output (DrawFrame()), not for a capture
+  std::string m_sharpTold; //!< as last written to the log
+  double m_stretch = 1.0; //!< of the picture that Render() draws (KODI::PICTURE_EXTRAS::StretchedAt()); 1: linear
+  bool m_stretchTold = false; //!< the upscaler left out for it, said in the log
+  bool m_userDithering = false; //!< videoscreen.dither (m_useDithering: whether the shaders do it now)
+
   Shaders::GLES::CLut3dGLES m_lut3d;
   //! the LUT of the window system whose table m_lut3d holds (compared, never read: the window system keeps it), and the
   //! signature of its file
@@ -466,15 +528,15 @@ protected:
   //! (NV12, NV12_RRG; the planar YV12 formats of 4:2:0 only: they also carry 4:2:2 and 4:4:4)
   bool Chroma420();
   //! The filter of the chroma of this video's progressive pictures (KODI where it is not 4:2:0)
-  KODI::CHROMA::Filter ChromaFilter();
+  KODI::CHROMA::Drawn ChromaFilter();
   //! Set the size of the chroma textures (in texels) and the siting of the video on a shader, and
   //! the filter that its way of taking the chroma reads them with (those bound to units 1 and 2)
   void SetChroma(Shaders::GLES::BaseYUV2RGBGLSLShader* shader, int width, int height) const;
   //! Say in the log, once a video and at each change, how its chroma is drawn
-  void TellChroma(KODI::CHROMA::Filter filter);
+  void TellChroma(KODI::CHROMA::Drawn drawn);
   //! The GPU time of the pictures drawn with a filter of more than one sample
   //! (GL_EXT_disjoint_timer_query): around their drawing, and what has come back, to the step-down
-  void ChromaTimerMark(bool begin);
+  void ChromaTimerMark(bool begin, unsigned int extras = 0);
   void ChromaTimerCollect();
   //! Hades: how the pictures of a video are measured for the step-down: their GPU time where the GPU has a usable
   //! timer, else the refreshes that their commits miss where the window system reads the flips, else not at all
@@ -486,6 +548,7 @@ protected:
   void ReleaseChromaTimers();
   KODI::CHROMA::CStepDown m_chroma;
   int m_chromaLocation{0}; //!< VideoPicture::chroma_position of the video
+  bool m_chromaEdgesFailed{false}; //!< this GPU does not take the shader that cleans its edges
   bool m_chromaTold{false}; //!< the log said how this video's chroma is drawn
   struct ChromaTimer
   {
@@ -494,6 +557,7 @@ protected:
     bool begun{false};
     bool pending{false};
     bool invalid{false};
+    unsigned int extras{0}; //!< it is of what the picture has besides (m_extras): the generation measured; 0: of the chroma
   };
   std::array<ChromaTimer, 4> m_chromaTimers{};
   unsigned int m_chromaTimerIndex{0};

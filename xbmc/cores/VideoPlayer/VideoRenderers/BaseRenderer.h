@@ -214,6 +214,8 @@ public:
   virtual DEBUG_INFO_VIDEO GetDebugInfo(int idx) { return {}; }
 
 protected:
+  //! Hades: how a 4:3 video fills the screen (videoplayer.stretch43), for SetViewMode()
+  virtual int Stretch43();
   void CalcDestRect(float offsetX,
                     float offsetY,
                     float width,

@@ -386,6 +386,56 @@
             <heading>60003</heading>
           </control>
         </setting>
+        <!-- Hades: what a picture is given besides being drawn as it is (VideoRenderers/PictureExtras.h). The sharpness
+             is the one of a picture profile, which the editor of the profiles offers: the one of a video is in its own
+             video settings, as Kodi keeps it. The chroma edges are on: with them the chroma is as sharp and as exact
+             everywhere, and its halos are not drawn -->
+        <setting id="videoscreen.hadesdeband" type="integer" label="66520" help="66521">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>2</level>
+          <default>1</default>
+          <constraints>
+            <options>
+              <option label="106">0</option> <!-- No -->
+              <option label="16316">1</option> <!-- Auto -->
+            </options>
+          </constraints>
+          <control type="spinner" format="string" />
+        </setting>
+        <setting id="videoscreen.hadeschromaedges" type="boolean" label="66522" help="66523">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>3</level>
+          <default>true</default>
+          <control type="toggle" />
+        </setting>
+        <setting id="videoscreen.hadessharpness" type="integer" label="66524" help="66525">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>4</level>
+          <default>0</default>
+          <constraints>
+            <minimum>0</minimum>
+            <step>10</step>
+            <maximum>100</maximum>
+          </constraints>
+          <control type="spinner" format="string">
+            <formatlabel>14047</formatlabel>
+          </control>
+        </setting>
         <setting id="videoplayer.hadesfilmfields" type="boolean" label="61190" help="61191">
           <level>2</level>
           <default>true</default>

@@ -389,7 +389,7 @@ int CRendererVAAPIGLES::RenderUpscaled(int idx)
   layer.video = buffer.doviVideo;
   dvbridge_plain plain{};
   UpscaleColourOf(idx, plain);
-  return window->RenderUpscaled(layer, plain, m_sourceRect, m_destRect, buffer.doviSerial);
+  return window->RenderUpscaled(layer, plain, m_sourceRect, m_destRect, buffer.doviSerial, BandsForBridge(idx));
 }
 
 int CRendererVAAPIGLES::RenderHdr10Tunnel(int idx)

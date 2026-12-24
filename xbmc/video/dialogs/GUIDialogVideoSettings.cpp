@@ -47,6 +47,7 @@
 #include "settings/PictureDefaultsSetting.h"
 #endif
 
+#include <algorithm>
 #include <utility>
 
 #define SETTING_VIDEO_VIEW_MODE           "video.viewmode"
@@ -493,10 +494,18 @@ void CGUIDialogVideoSettings::InitializeSettings()
     AddSlider(groupVideo, SETTING_VIDEO_VDPAU_NOISE, 16312, SettingLevel::Basic,
               videoSettings.m_NoiseReduction, "{:2.2f}", 0.0f, 0.01f, 1.0f, 16312, usePopup);
   if (appPlayer->Supports(RENDERFEATURE_SHARPNESS))
+#ifdef HAVE_DVBRIDGE
+    // Hades: from none (0) up: this renderer does not blur (PictureExtras.h). Its help says what it is not for
+    AddSlider(groupVideo, SETTING_VIDEO_VDPAU_SHARPNESS, 66524, SettingLevel::Basic,
+              std::max(videoSettings.m_Sharpness, 0.0f), "{:2.2f}", 0.0f, 0.02f, 1.0f, 66524, usePopup,
+              false, true, 66525);
+#else
     AddSlider(groupVideo, SETTING_VIDEO_VDPAU_SHARPNESS, 16313, SettingLevel::Basic,
               videoSettings.m_Sharpness, "{:2.2f}", -1.0f, 0.02f, 1.0f, 16313, usePopup);
+#endif
   if (appPlayer->Supports(RENDERFEATURE_NONLINSTRETCH))
-    AddToggle(groupVideo, SETTING_VIDEO_NONLIN_STRETCH, 659, SettingLevel::Basic, videoSettings.m_CustomNonLinStretch);
+    AddToggle(groupVideo, SETTING_VIDEO_NONLIN_STRETCH, 659, SettingLevel::Basic, videoSettings.m_CustomNonLinStretch,
+              false, true, 66526);
 
   // tone mapping
   if (appPlayer->Supports(RENDERFEATURE_TONEMAP))

@@ -66,6 +66,7 @@
 #include "PresentLag.h"
 #include "cores/VideoPlayer/Interface/TimingConstants.h"
 #include "cores/VideoPlayer/VideoRenderers/DVBridgeGLES.h"
+#include "cores/VideoPlayer/VideoRenderers/PictureExtras.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #include "cores/VideoPlayer/VideoRenderers/UpscalerChoice.h"
 #include "drm/DVBridgeLink.h"
@@ -499,11 +500,34 @@ public:
    *         -1: nothing was drawn (the caller draws it its own way)
    *         -2: nothing was to be drawn into the window (DVBRIDGE::CONVERSION_NOT_ASKED)
    */
+  //! \param bands puts in the layer the planes with the bands of an 8-bit picture smoothed, where it can
+  //!        (PictureExtras.h), once a picture; its GPU time counts with the picture's. Empty: the planes as they are
   int RenderUpscaled(const CDVBridgeGLES::Layer& layer,
                      const dvbridge_plain& plain,
                      const CRect& source,
                      const CRect& dest,
-                     unsigned int serial);
+                     unsigned int serial,
+                     const std::function<void(CDVBridgeGLES::Layer&)>& bands = {});
+  /*!
+   * \brief Hades: what the pictures that the conversion bridge draws are given besides (PictureExtras.h): their
+   *        sharpness, 0 to 1, and whether the edges of their chroma are cleaned (but for Dolby Vision, whose chroma its
+   *        specification scales up), asked for by the renderer with each of them, before it is drawn (render thread).
+   *        Never for native Dolby Vision nor for HDR over the tunnel, which this bridge does not draw.
+   */
+  void PictureSharpness(float strength, bool chromaEdges)
+  {
+    m_bridgeSharpness = strength;
+    m_bridgeChromaEdges = chromaEdges;
+  }
+  //! Hades: ... what the pictures of the video are drawn with now, for the player information
+  void PictureExtrasTold(const KODI::PICTURE_EXTRAS::Told& told) { m_pictureTold = told; }
+  //! Hades: ... the renderer is configured: what was taken back is tried again
+  void PictureExtrasStart();
+  //! Hades: ... whether it was taken back, where the graphics did not keep up with the pictures of the bridge
+  bool PictureExtraOut(KODI::PICTURE_EXTRAS::Extra extra) const { return m_bridgeExtras.Out(extra); }
+  //! Hades: ... whether an SDR picture leaves an Intel pipe at 8 bits, which drops what the window has between them
+  //! (LinkDither.h; asked once a second: render thread)
+  bool SdrLinkDropsTo8();
   //! Hades: the upscaler failed, or was too slow on this GPU: not used again in this video, said in
   //! the log (and on the screen, where it was too slow); any thread
   void DisableUpscaler(const char* reason, bool tellOnScreen = false);
@@ -1305,12 +1329,32 @@ private:
     bool begun = false, pending = false;
     // A query can belong to both reports. Its result may arrive after a settings change.
     bool adapted = false, upscaled = false;
+    // Hades: ... and to what the picture has besides (m_bridgeExtras): the generation measured, 0: none
+    unsigned int extras = 0;
   };
   std::array<Hdr10AdaptTimer, 4> m_hdr10AdaptTimers{};
   unsigned int m_hdr10AdaptTimerIndex = 0;
   unsigned int m_hdr10AdaptTimerRead = 0;
   bool m_hdr10AdaptTimersMade = false;
-  void Hdr10AdaptTimerMark(bool begin, bool adapted = false, bool upscaled = true);
+  void Hdr10AdaptTimerMark(bool begin,
+                           bool adapted = false,
+                           bool upscaled = true,
+                           bool extras = false);
+  // Hades: what the pictures of the conversion bridge have besides (PictureSharpness()), and what is taken back of it
+  // where the graphics do not keep up: before the upscaler, and before the fidelity of Dolby Vision rebuilt
+  float m_bridgeSharpness = 0.0f;
+  bool m_bridgeChromaEdges = false;
+  KODI::PICTURE_EXTRAS::Told m_pictureTold;
+  KODI::PICTURE_EXTRAS::CMeter m_bridgeExtras;
+  unsigned int m_bridgeExtrasSerial = 0; //!< the last picture timed with them
+  //! Sets the sharpness of the bridge's copies for the picture in hand (before SetConversionTarget()). \param lowered the
+  //! fidelity of the picture was lowered to keep up: it is not sharpened. \return the picture has something besides
+  bool BridgeExtras(bool bands, bool lowered, KODI::PICTURE_EXTRAS::Primaries primaries);
+  //! ... whether this picture is a new one, to be timed with them
+  bool BridgeExtrasNew(unsigned int serial);
+  void BridgeExtraTaken(KODI::PICTURE_EXTRAS::Extra extra, const std::string& why);
+  std::chrono::steady_clock::time_point m_sdrLinkAsked{};
+  bool m_sdrLink8 = false;
   void Hdr10AdaptTimerCollect();
   void Hdr10AdaptStatsLog(bool end,
                           std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now());
@@ -1377,6 +1421,8 @@ private:
   //! what the conversion bridge draws now goes out as (m_dvConvertMapping), and the gamut of an SDR output of it
   DISPLAY_LUT::Output ConversionLutOutput() const;
   DISPLAY_LUT::Gamut ConversionSdrGamut() const;
+  //! Hades: ... the primaries that those pictures are drawn in, for the weights of their luma (m_bridgeExtras)
+  KODI::PICTURE_EXTRAS::Primaries ConversionPrimaries() const;
   //! the words of a reason, in the language of the interface
   static std::string LutWords(DISPLAY_LUT::Reason why);
   Hdr10AdaptStats m_upscaleStats{};
