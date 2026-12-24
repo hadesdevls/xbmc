@@ -563,6 +563,8 @@ private:
   //! drawn on, made black before the frame is swapped (StereoGap.h); said once for each layout
   void ClearStereoGap();
   std::array<int, 6> m_stereoGapTold{};
+  //! Hades: low latency presentation (CWinSystemBase::SetLowLatencyPresentation()) as last said
+  bool m_lowLatencySaid{false};
   bool m_flipOutputOff{false};
   std::chrono::steady_clock::time_point m_flipOutputTry{};
   std::chrono::steady_clock::duration m_flipOutputWait{};
