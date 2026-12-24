@@ -166,6 +166,19 @@ const char* NameOf(COMPARE::Route route)
   }
 }
 
+//! How the film goes out, for the page. While Kodi goes to another place of it there is no picture to know it by: it is as
+//! it was
+const char* WayOut()
+{
+  static unsigned int of = 0;
+  static const char* way = "";
+  const unsigned int video = Video();
+  if (const char* now = NameOf(RouteNow()); *now || video != of)
+    way = now;
+  of = video;
+  return way;
+}
+
 // ---------------------------------------------------------------------------------- what is tried in this film
 
 std::array<std::vector<Set>, 2> g_sides; //!< two tries beside each other
@@ -1090,7 +1103,7 @@ void TellPicture(const Tell& tell)
     out["profile"] = decision->profile;
     out["name"] = decision->name;
     out["by"] = decision->forced ? (decision->byFolder ? "folder" : "hand") : "rule";
-    out["route"] = NameOf(RouteNow());
+    out["route"] = WayOut();
   }
   out["pattern"] = PatternNow();
   tell("pic", Level::PICTURE, out);
