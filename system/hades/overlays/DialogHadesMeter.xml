@@ -177,9 +177,9 @@
 			</control>
 			<control type="textbox">
 				<left>60</left>
-				<top>570</top>
+				<top>562</top>
 				<width>540</width>
-				<height>210</height>
+				<height>226</height>
 				<label>$INFO[Window.Property(note)]</label>
 				<font>font13</font>
 				<textcolor>FFB4B8C2</textcolor>
@@ -190,9 +190,9 @@
 			</control>
 			<control type="textbox">
 				<left>60</left>
-				<top>570</top>
+				<top>562</top>
 				<width>540</width>
-				<height>210</height>
+				<height>226</height>
 				<label>$INFO[Container(50).ListItem.Label2]</label>
 				<font>font13</font>
 				<textcolor>FFB4B8C2</textcolor>
@@ -357,9 +357,9 @@
 		</control>
 		<control type="group">
 			<left>40</left>
-			<top>160</top>
+			<top>152</top>
 			<width>576</width>
-			<height>760</height>
+			<height>776</height>
 			<visible>String.IsEqual(Window.Property(look),side)</visible>
 			<animation effect="fade" time="250">Visible</animation>
 			<animation type="WindowOpen">
@@ -369,7 +369,7 @@
 			<animation effect="fade" time="200">WindowClose</animation>
 			<control type="image">
 				<width>576</width>
-				<height>760</height>
+				<height>776</height>
 				<texture border="37" colordiffuse="FF15171C">special://xbmc/system/hades/shapes/r37.png</texture>
 			</control>
 			<control type="label">
@@ -399,7 +399,7 @@
 				<left>44</left>
 				<top>182</top>
 				<width>488</width>
-				<height>254</height>
+				<height>270</height>
 				<label>$INFO[Window.Property(text)]</label>
 				<font>font13</font>
 				<textcolor>FFF7F6F2</textcolor>
@@ -409,7 +409,7 @@
 			</control>
 			<control type="textbox">
 				<left>44</left>
-				<top>440</top>
+				<top>456</top>
 				<width>488</width>
 				<height>138</height>
 				<label>$INFO[Window.Property(note)]</label>
@@ -421,7 +421,7 @@
 			</control>
 			<control type="list" id="51">
 				<left>28</left>
-				<top>584</top>
+				<top>600</top>
 				<width>520</width>
 				<height>164</height>
 				<orientation>vertical</orientation>
