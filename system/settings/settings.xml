@@ -3390,6 +3390,20 @@
         <default>true</default>
         <control type="toggle" />
       </setting>
+      <setting id="videoscreen.hadesdvlowlatency" type="boolean" label="39870" help="39871">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <level>2</level>
+        <default>false</default>
+        <dependencies>
+          <dependency type="enable" setting="videoscreen.hadesdvnative" operator="is">true</dependency>
+        </dependencies>
+        <control type="toggle" />
+      </setting>
       <setting id="videoscreen.hadesdvashdr10" type="boolean" label="39989" help="39990">
         <requirement>
           <and>

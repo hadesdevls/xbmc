@@ -416,6 +416,9 @@ public:
   //! Hades: native Dolby Vision output at all (off: as on a display without it); from the next
   //! video
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVNATIVE = "videoscreen.hadesdvnative";
+  //! Hades: native output as Dolby Vision Low-Latency where the display offers no other (its game
+  //! mode), mapped to the display by Hades; from the next video
+  static constexpr auto SETTING_VIDEOSCREEN_HADESDVLOWLATENCY = "videoscreen.hadesdvlowlatency";
   //! Hades: Dolby Vision sent as HDR10 is mapped to the display (0: no, as mastered; 1: to the
   //! peak and gamut below), for displays that map HDR10 poorly (dvbridge_hdr10_mapping)
   static constexpr auto SETTING_VIDEOSCREEN_HADESDVHDR10MAP = "videoscreen.hadesdvhdr10map";

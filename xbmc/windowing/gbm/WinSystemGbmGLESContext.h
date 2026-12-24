@@ -181,6 +181,15 @@ public:
    *        mapping to an HDR10 display say
    */
   dvbridge_hdr10_mapping TakeDVConversionMapping(const VideoPicture& picture, bool sdr = false);
+  /*!
+   * \brief Hades: the mapping of Dolby Vision Low-Latency to the display (NativeDVLowLatency()), taken
+   * when a renderer that draws natively is configured: the BT.2390 curve guided by each scene's level 1
+   * metadata, to the peak and the primaries of the display's Dolby VSVDB (white D65), the colours of
+   * the source within the gamut of its mastering display where the picture's HDR10 metadata gives it.
+   * Off (enabled false) without a display whose block gives a target that can be used. Used by the
+   * native output that starts after it (BeginDVBridge()).
+   */
+  dvbridge_hdr10_mapping TakeDVLowLatencyMapping(const VideoPicture& picture);
   //! Outcome of one Dolby Vision frame; enough failures in a row fall back to the ordinary output.
   //! pts identifies the picture (DVD_NOPTS_VALUE if unknown): one drawn again counts once
   void DVBridgeFrameShown(bool shown, double pts);
@@ -289,6 +298,10 @@ private:
   //! and whether one was taken yet; render thread
   dvbridge_hdr10_mapping m_dvConvertMapping{};
   bool m_dvConvertMappingSet = false;
+  //! Hades: the mapping of Dolby Vision Low-Latency (TakeDVLowLatencyMapping()), and whether one was
+  //! taken yet; render thread
+  dvbridge_hdr10_mapping m_dvLowLatencyMapping{};
+  bool m_dvLowLatencyMappingSet = false;
   /*!
    * Hades: the depth at which HDR (PQ or HLG) leaves, and such a picture with it, as the driver
    * answers a question about the output in use (ProbeOutputDepth()): its HDR10 depth guard

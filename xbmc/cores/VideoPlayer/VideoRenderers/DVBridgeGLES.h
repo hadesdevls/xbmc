@@ -141,7 +141,8 @@ public:
     bool sentL5Drawn = false;
     //! Hades: how the frame was sent: 0 as certified source devices send it (the composer's picture
     //! in the colour representation of its RPU), 1 converted to BT.2020 as the setting asks, 2
-    //! converted although the other is asked for (a picture it does not cover); -1 not known
+    //! converted although the other is asked for (a picture it does not cover), 3 as Dolby Vision
+    //! Low-Latency (mapped to the display, no metadata: SetLowLatency()); -1 not known
     int transport = -1;
     int signalColorSpace = -1; //!< of the RPU: 0 YCbCr, 2 ICtCp (CCM 001 table 6)
   };
@@ -174,6 +175,12 @@ public:
   //! send it (true), or converted to BT.2020 (dvbridge_render_use_source_transport())
   void UseSourceTransport(bool use);
   bool SourceTransportWanted() const { return m_sourceWanted; }
+  //! Hades: Dolby Vision Low-Latency from the next frame on (dvbridge_render_set_low_latency()): the
+  //! pictures mapped to the display as mapping says, packed without metadata; nullptr: as before.
+  //! With <video><dvllpattern>true</dvllpattern> in advancedsettings.xml, a test pattern in place of
+  //! the picture. False (and Low-Latency off) for a mapping the renderer does not take.
+  bool SetLowLatency(const dvbridge_hdr10_mapping* mapping);
+  bool LowLatency() const { return m_lowLatencyOn; }
   //! The prepared frame goes out as certified source devices send it
   bool SourceTransport() const { return m_prepared && m_pendingDetail.transport == 0; }
 
@@ -353,6 +360,10 @@ private:
   unsigned m_pendingInfo = 0;
   unsigned int m_framebuffer = 0;
   bool m_sourceWanted = false; //!< see UseSourceTransport()
+  //! Hades: see SetLowLatency()
+  bool m_lowLatencyOn = false;
+  bool m_llPattern = false;
+  dvbridge_hdr10_mapping m_lowLatency{};
   const char* m_sourceWhyLogged = nullptr; //!< why a frame went out converted, last logged
   bool m_conversion = false; //!< set up by InitializeConversion()
   dvbridge_gl_copier* m_copier = nullptr;
