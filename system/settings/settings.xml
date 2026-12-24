@@ -6453,7 +6453,8 @@
         <constraints>
           <allowempty>true</allowempty>
         </constraints>
-        <control type="edit" format="string" />
+        <!-- (delayed: typed with a keyboard, it is looked at once it is whole, and not at each key) -->
+        <control type="edit" format="string" delayed="true" />
       </setting>
       <setting id="videoscreen.hadesprojectorpassword" type="string" parent="videoscreen.hadesprojector" label="62710" help="62711">
         <requirement>HAVE_GBM</requirement>
@@ -6465,7 +6466,7 @@
         <constraints>
           <allowempty>true</allowempty>
         </constraints>
-        <control type="edit" format="string">
+        <control type="edit" format="string" delayed="true">
           <hidden>true</hidden>
         </control>
       </setting>

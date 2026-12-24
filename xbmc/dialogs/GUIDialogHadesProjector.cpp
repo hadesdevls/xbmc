@@ -47,6 +47,8 @@ namespace
 constexpr auto EVERY = 200ms;
 //! How long a spinner waits for the next press before its value goes out
 constexpr auto DELAY = 400ms;
+//! ... and what is typed with a keyboard, as in the settings of Kodi: it is looked at once it is whole
+constexpr auto TYPING = 1500ms;
 //! With more values than these, a list: a spinner would send all those on its way
 constexpr size_t MOST_IN_A_SPINNER = 6;
 //! The value of what the projector has not said
@@ -58,6 +60,7 @@ constexpr const char* HAND = "projector.hand";
 constexpr const char* POWER = "projector.power";
 constexpr const char* RECEIVES = "projector.receives";
 constexpr const char* MORE = "projector.more";
+constexpr const char* SET_UP = "projector.setup.";
 constexpr const char* KIND = "projector.kind.";
 constexpr const char* KIND_MODE = "projector.goes.mode";
 constexpr const char* KIND_ITEM = "projector.goes.";
@@ -208,7 +211,12 @@ CGUIDialogHadesProjector::~CGUIDialogHadesProjector() = default;
 
 std::chrono::milliseconds CGUIDialogHadesProjector::GetDelayMs() const
 {
-  return DELAY;
+  const auto typed = [this](const BaseSettingControlPtr& control)
+  {
+    return control->GetID() == m_iSetting && control->GetSetting() &&
+           control->GetSetting()->GetControl()->GetType() == "edit";
+  };
+  return std::ranges::any_of(m_settingControls, typed) ? TYPING : DELAY;
 }
 
 // ---- the window
@@ -321,8 +329,20 @@ std::string CGUIDialogHadesProjector::Shape() const
 {
   const CPanel::Told& told = m_look.told;
   // (told.is: which of the models, which is what decides what there is)
-  return StringUtils::Format("{} {} {} {} {} {} {}", static_cast<int>(told.brand), told.is, static_cast<int>(told.power),
-                             told.lensSeconds > 0.0, m_more, static_cast<int>(m_kind), m_look.allowed);
+  return StringUtils::Format("{} {} {} {} {} {} {} {} {}", static_cast<int>(told.brand), told.is,
+                             static_cast<int>(told.power), told.lensSeconds > 0.0, m_more,
+                             static_cast<int>(m_kind), static_cast<int>(m_look.brand), IsSetUp(),
+                             IsLost());
+}
+
+bool CGUIDialogHadesProjector::IsSetUp() const
+{
+  return m_look.brand != Brand::NONE && m_look.allowed;
+}
+
+bool CGUIDialogHadesProjector::IsLost() const
+{
+  return IsSetUp() && m_look.told.power == Power::UNKNOWN && m_look.told.problem != Failure::NONE;
 }
 
 std::string CGUIDialogHadesProjector::Heading() const
@@ -330,7 +350,7 @@ std::string CGUIDialogHadesProjector::Heading() const
   const CPanel::Told& told = m_look.told;
   if (m_kind != Signal::NONE)
     return Text(66407) + ": " + KindText(m_kind);
-  if (m_look.brand == Brand::NONE || !m_look.allowed)
+  if (!IsSetUp())
     return Text(66405);
   if (told.power == Power::UNKNOWN && told.problem == Failure::NONE)
     return Text(66413);
@@ -414,8 +434,9 @@ void CGUIDialogHadesProjector::SetDescription(const CVariant& label)
   std::string help = label.isString()                              ? label.asString()
                      : label.isInteger() && label.asInteger() >= 0 ? GetLocalizedString(static_cast<uint32_t>(label.asInteger()))
                                                                    : "";
-  if (m_look.brand == Brand::NONE || !m_look.allowed)
-    help = CGUIUtils::GetHadesString(62761, 54761);
+  if (!IsSetUp())
+    help = "[B]" + CGUIUtils::GetHadesString(62761, 54761) + "[/B]" +
+           (help.empty() ? "" : "[CR]" + help);
   else if (const BaseSettingControlPtr control = GetSettingControl(m_iSetting); control && control->GetSetting())
     // (first, and in bold: the box of the help is small, as HadesHelp() has it)
     if (const auto note = m_notes.find(control->GetSetting()->GetId()); note != m_notes.end())
@@ -522,10 +543,15 @@ void CGUIDialogHadesProjector::InitializeSettings()
     CLog::LogF(LOGERROR, "unable to set up the controls of the projector");
     return;
   }
-  if (m_look.brand == Brand::NONE || !m_look.allowed)
-    return;
-  if (m_kind == Signal::NONE)
+  if (!IsSetUp())
+    AddSetUp(Part(category, 62700));
+  else if (m_kind == Signal::NONE)
+  {
     AddAll(category);
+    // (it may be another address, or another password)
+    if (IsLost())
+      AddSetUp(Part(category, 62700));
+  }
   else if (const Group group = AddGroup(category))
     AddKind(group);
   Follow();
@@ -813,6 +839,45 @@ void CGUIDialogHadesProjector::AddPower(const Group& group)
     Show(limit, Settings()->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORHOURS));
     limit->SetValue(Settings()->GetInt(LIMIT));
   };
+}
+
+void CGUIDialogHadesProjector::AddSetUp(const Group& group)
+{
+  constexpr auto BRAND = CSettings::SETTING_VIDEOSCREEN_HADESPROJECTOR;
+  const TranslatableIntegerSettingOptions brands{{62703, static_cast<int>(Brand::NONE)},
+                                                 {62704, static_cast<int>(Brand::JVC)},
+                                                 {62705, static_cast<int>(Brand::SONY_ADCP)},
+                                                 {62706, static_cast<int>(Brand::SONY_SDCP)},
+                                                 {62707, static_cast<int>(Brand::EPSON)}};
+  const auto brand = AddList(group, std::string(SET_UP) + "brand", 62701, SettingLevel::Basic,
+                             Settings()->GetInt(BRAND), brands, 62701, true, 62702);
+  Line& chosen = Add(brand);
+  chosen.may = [] { return Unlocked(); };
+  chosen.act = [brand]
+  {
+    Settings()->SetInt(BRAND, brand->GetValue());
+    Settings()->Save();
+  };
+  chosen.follow = [brand] { brand->SetValue(Settings()->GetInt(BRAND)); };
+  if (m_look.brand == Brand::NONE)
+    return;
+  const auto text = [this, &group](const char* id, const char* kept, int label, bool hidden)
+  {
+    const auto setting =
+        AddEdit(group, std::string(SET_UP) + id, label, SettingLevel::Basic,
+                Settings()->GetString(kept), true, hidden, label, true, true, label + 1);
+    Line& line = Add(setting);
+    line.may = [] { return Unlocked(); };
+    // (the control of the projector looks at an address before it is kept, and says why it is not)
+    line.act = [setting, kept]
+    {
+      if (Settings()->SetString(kept, setting->GetValue()))
+        Settings()->Save();
+    };
+    line.follow = [setting, kept] { setting->SetValue(Settings()->GetString(kept)); };
+  };
+  text("address", CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORADDRESS, 62708, false);
+  text("password", CSettings::SETTING_VIDEOSCREEN_HADESPROJECTORPASSWORD, 62710, true);
 }
 
 // ---- what goes with each kind of film

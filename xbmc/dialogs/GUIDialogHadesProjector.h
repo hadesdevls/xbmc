@@ -36,6 +36,7 @@ class ISetting;
  *  - It follows the projector while it is open, and keeps the row that has the focus.
  *  - What goes with a kind of film opens in the same place: Back returns to the rest.
  *  - Moving the lens while a film plays, and turning the projector off, are asked first.
+ *  - Without a projector, or with one that does not answer, which one it is and its address are here too.
  */
 class CGUIDialogHadesProjector : public CGUIDialogSettingsManualBase
 {
@@ -88,6 +89,8 @@ private:
   void AddItem(const Group& group, PROJECTOR::Item item);
   void AddLens(const Group& group);
   void AddPower(const Group& group);
+  //! Which projector it is, its address and its password: those of Settings > System > Projector
+  void AddSetUp(const Group& group);
   void AddKinds(const Group& group);
   void AddKind(const Group& group);
   void AddKindItem(const Group& group, PROJECTOR::Item item);
@@ -103,6 +106,9 @@ private:
                                       const std::function<Choices()>& choices);
   Choices ChoicesOf(PROJECTOR::Item item) const;
 
+  //! It is chosen and has an address; and it has not answered yet, though it was asked
+  bool IsSetUp() const;
+  bool IsLost() const;
   //! What it is made of: another one, and the rows are made again
   std::string Shape() const;
   std::string Heading() const;
