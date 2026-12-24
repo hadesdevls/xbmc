@@ -14,6 +14,9 @@ extern "C" {
 #include <cassert>
 #include <poll.h>
 #include "utils/log.h"
+#ifdef HAVE_DVBRIDGE
+#include "windowing/gbm/measure/Session.h"
+#endif
 
 #ifndef USB_CLASS_PER_INTERFACE
 #define USB_CLASS_PER_INTERFACE         0
@@ -198,13 +201,26 @@ void CPeripheralBusUSB::Process(void)
   CLog::Log(LOGDEBUG, "{} - initialised udev monitor", __FUNCTION__);
 
   udev_monitor_enable_receiving(m_udevMon);
+  // Hades: a colour meter is none of the peripherals: it is looked for in the same events, and the guide that
+  // calibrates the display is told (nothing is asked of any device)
+  const auto lookForMeters = []
+  {
+#ifdef HAVE_DVBRIDGE
+    KODI::WINDOWING::GBM::MEASURE::CSession::Get().LookAtUsb();
+#endif
+  };
+
   bool bUpdated(false);
   ScanForDevices();
+  lookForMeters();
   while (!m_bStop)
   {
     bUpdated = WaitForUpdate();
     if (bUpdated && !m_bStop)
+    {
       ScanForDevices();
+      lookForMeters();
+    }
   }
   udev_monitor_unref(m_udevMon);
   udev_unref(m_udev);

@@ -75,6 +75,7 @@ endif()
 if(ENABLE_DVBRIDGE)
   list(APPEND SOURCES GUIDialogHadesBadges.cpp
                       GUIDialogHadesCompare.cpp
+                      GUIDialogHadesMeter.cpp
                       GUIDialogHadesMiniInfo.cpp
                       GUIDialogHadesOverlay.cpp
                       GUIDialogHadesPhone.cpp
@@ -83,6 +84,7 @@ if(ENABLE_DVBRIDGE)
                       HadesPanelActions.cpp)
   list(APPEND HEADERS GUIDialogHadesBadges.h
                       GUIDialogHadesCompare.h
+                      GUIDialogHadesMeter.h
                       GUIDialogHadesMiniInfo.h
                       GUIDialogHadesOverlay.h
                       GUIDialogHadesPhone.h

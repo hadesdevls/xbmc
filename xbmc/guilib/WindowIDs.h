@@ -81,6 +81,8 @@
 #define WINDOW_DIALOG_HADES_PICTURE 10193
 //! Hades: the projector's own controls (CGUIDialogHadesProjector)
 #define WINDOW_DIALOG_HADES_PROJECTOR 10201
+//! Hades: the guide that calibrates the display with a colour meter (CGUIDialogHadesMeter)
+#define WINDOW_DIALOG_HADES_METER 10202
 #define WINDOW_DIALOG_MUSIC_OSD           10120
 #define WINDOW_DIALOG_VIS_SETTINGS        10121
 #define WINDOW_DIALOG_VIS_PRESET_LIST     10122

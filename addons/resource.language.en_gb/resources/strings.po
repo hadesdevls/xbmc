@@ -34944,7 +34944,7 @@ msgstr ""
 #. Hades, the calibration with a colour meter: the first screen of the guide, with no colour meter
 #: xbmc/windowing/gbm/measure/GuideWords.cpp
 msgctxt "#67044"
-msgid "No colour meter is plugged in. It is a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on by itself."
+msgid "No colour meter is plugged in: a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on."
 msgstr ""
 
 #. Hades, the calibration with a colour meter: the first screen of the guide

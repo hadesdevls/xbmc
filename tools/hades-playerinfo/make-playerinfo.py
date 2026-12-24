@@ -430,7 +430,8 @@ outputs["README.txt"] = (
     "Hades: Copyright (C) 2026 Hades, under the Creative Commons Attribution-ShareAlike 4.0 licence.\n"
     "\n"
     "Neither is the folder overlays: the windows that go over the video in every skin (CGUIDialogHadesOverlay,\n"
-    "CGUIDialogHadesMiniInfo), written for Hades under the same licence.\n")
+    "CGUIDialogHadesMiniInfo) and the guide that calibrates the display with a colour meter (CGUIDialogHadesMeter), written\n"
+    "for Hades under the same licence.\n")
 
 check = "--check" in sys.argv
 stale = []

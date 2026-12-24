@@ -3945,8 +3945,8 @@ msgid "Meter: {0:s}"
 msgstr "Medidor: {0:s}"
 
 msgctxt "#67044"
-msgid "No colour meter is plugged in. It is a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on by itself."
-msgstr "No hay ningún medidor de color conectado. Es un aparato pequeño, por USB, que lee la luz de una pantalla. Sirven estos: {0:s}. Conecta uno y esto sigue solo."
+msgid "No colour meter is plugged in: a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on."
+msgstr "No hay ningún medidor de color conectado: un aparato pequeño, por USB, que lee la luz de la pantalla. Sirven {0:s}. Conecta uno y esto sigue solo."
 
 msgctxt "#67045"
 msgid "It corrects SDR, and the HDR and Dolby Vision that Hades adapts to this display. Native Dolby Vision stays as it is: there the TV makes the picture."
@@ -3990,7 +3990,7 @@ msgstr "Este medidor lee primero su propia oscuridad. Ponle la tapa, o déjalo b
 
 msgctxt "#67055"
 msgid "Put the meter on the square"
-msgstr "Pon el medidor sobre el cuadrado"
+msgstr "Ponlo sobre el cuadrado"
 
 msgctxt "#67056"
 msgid "Hang it over the top of the screen, with its lens flat against the grey square, and leave it still. With a projector, stand it facing the square. Turn the lights down."

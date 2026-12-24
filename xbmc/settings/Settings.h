@@ -503,6 +503,7 @@ public:
   // Hades: the gamut of the SDR output of an SDR video (KODI::UTILS::SDRWIDE): BT.709 by default
   static constexpr auto SETTING_VIDEOSCREEN_HADESSDRGAMUT = "videoscreen.hadessdrgamut";
   // Hades: the 3D LUT of a display (windowing/gbm/DisplayLut.h)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESMETER = "videoscreen.hadesmeter";
   static constexpr auto SETTING_VIDEOSCREEN_HADESLUT3D = "videoscreen.hadeslut3d";
   static constexpr auto SETTING_VIDEOSCREEN_HADESLUT3DSDR = "videoscreen.hadeslut3dsdr";
   // Hades: the wait for a slow display after a change of mode (windowing/gbm/DisplayWait.h)

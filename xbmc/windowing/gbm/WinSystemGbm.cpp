@@ -92,6 +92,7 @@
 #include "windowing/gbm/HdmiVrrOff.h"
 #ifdef HAVE_DVBRIDGE
 #include "windowing/gbm/PictureByHand.h"
+#include "windowing/gbm/measure/Session.h"
 #endif
 #include "windowing/gbm/RgbRange.h"
 #include "windowing/gbm/drm/DRMCommittedMode.h"
@@ -6543,6 +6544,11 @@ void CWinSystemGbm::ShowDisplayValues(void* userptr)
     winSystem->WriteDisplayValues();
   winSystem->m_displayValuesShowing = false;
   winSystem->m_displayValuesShown = key;
+  lock.unlock();
+#ifdef HAVE_DVBRIDGE
+  // (now that the settings are those of this display)
+  MEASURE::CSession::Recover(key);
+#endif
 }
 
 namespace

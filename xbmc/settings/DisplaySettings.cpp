@@ -43,6 +43,9 @@
 #include "windowing/GraphicContext.h"
 #include "windowing/Mode48Trial.h"
 #include "windowing/WinSystem.h"
+#ifdef HAVE_DVBRIDGE
+#include "windowing/gbm/measure/Session.h"
+#endif
 
 #include <algorithm>
 #include <chrono>
@@ -644,6 +647,7 @@ constexpr std::string_view HADES_RESET_KEPT[] = {
     "audiooutput.hadesequalizer",
     "videoscreen.hadesprojectortest",
     "videoscreen.hadesprojectorcontrols",
+    "videoscreen.hadesmeter",
     "videoscreen.hadesreset",
     // (the test patterns: an action too, it has no value)
     "videoscreen.hadespatterns",
@@ -737,6 +741,12 @@ void CDisplaySettings::OnSettingAction(const std::shared_ptr<const CSetting>& se
   // Hades (3.0): the picture by hand: its window of sliders
   if (CGUIDialogHadesPicture::ShowOf(settingId))
     return;
+  // ... and the guide that measures the display with a colour meter
+  if (settingId == CSettings::SETTING_VIDEOSCREEN_HADESMETER)
+  {
+    KODI::WINDOWING::GBM::MEASURE::CSession::Get().Open();
+    return;
+  }
 #endif
   // Hades: the test of Dolby Vision through the converter behind the output (the window system has
   // the output: CWinSystemGbm::TestDVConverter())

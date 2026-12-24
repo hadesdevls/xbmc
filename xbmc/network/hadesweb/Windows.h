@@ -150,6 +150,7 @@ inline constexpr std::array WINDOWS{
     Window{WINDOW_DIALOG_HADES_COMPARE, Place::PICTURE},
     Window{WINDOW_DIALOG_HADES_PICTURE, Place::PICTURE},
     Window{WINDOW_DIALOG_HADES_PROJECTOR, Place::PICTURE},
+    Window{WINDOW_DIALOG_HADES_METER, Place::PICTURE},
     // the settings, the add-ons (their manager, not what they show), the files, and what restarts the PC
     Window{WINDOW_SETTINGS_MENU, Place::SETUP},
     Window{WINDOW_SETTINGS_SYSTEM, Place::SETUP},

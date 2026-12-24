@@ -6894,6 +6894,20 @@
       </group>
     </category>
     <category id="picturecalibration" label="63706" help="63707">
+      <!-- Hades (3.0): the guide that measures the display with a colour meter and makes what the rest of this page has
+           (windowing/gbm/measure): an action, which has no value. -->
+      <group id="0">
+        <setting id="videoscreen.hadesmeter" type="action" label="67040" help="67041">
+          <requirement>
+            <and>
+              <condition>HAVE_GBM</condition>
+              <condition>HAS_GLES</condition>
+            </and>
+          </requirement>
+          <level>1</level>
+          <control type="button" format="action" />
+        </setting>
+      </group>
       <!-- Hades: the 3D LUT of a display (windowing/gbm/DisplayLut.h, tools/dvbridge/dvbridge_lut.h): the last step of
            the colour of what Hades maps to the display (HDR and Dolby Vision mapped to SDR, HDR10 adapted to the
            display, Dolby Vision as HDR10 mapped to it, Dolby Vision Low-Latency) and of the SDR videos that the bridge

@@ -25,4 +25,5 @@ Hades skin show too. They are drawn by packages/mediacenter/kodi-theme-Hades/sha
 Hades: Copyright (C) 2026 Hades, under the Creative Commons Attribution-ShareAlike 4.0 licence.
 
 Neither is the folder overlays: the windows that go over the video in every skin (CGUIDialogHadesOverlay,
-CGUIDialogHadesMiniInfo), written for Hades under the same licence.
+CGUIDialogHadesMiniInfo) and the guide that calibrates the display with a colour meter (CGUIDialogHadesMeter), written
+for Hades under the same licence.

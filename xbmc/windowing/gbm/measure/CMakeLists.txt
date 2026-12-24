@@ -6,7 +6,8 @@ set(SOURCES Calibration.cpp
             Guide.cpp
             GuideWords.cpp
             Kept.cpp
-            MeterLink.cpp)
+            MeterLink.cpp
+            Plugged.cpp)
 
 set(HEADERS Calibration.h
             Codes.h
@@ -17,11 +18,14 @@ set(HEADERS Calibration.h
             Guide.h
             GuideWords.h
             Kept.h
-            MeterLink.h)
+            MeterLink.h
+            Plugged.h)
 
 if(ENABLE_DVBRIDGE)
-  list(APPEND SOURCES Picture.cpp)
-  list(APPEND HEADERS Picture.h)
+  list(APPEND SOURCES Picture.cpp
+                      Session.cpp)
+  list(APPEND HEADERS Picture.h
+                      Session.h)
 endif()
 
 core_add_library(windowing_gbm_measure)

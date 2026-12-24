@@ -60,6 +60,7 @@
 #include "dialogs/GUIDialogCache.h"
 #ifdef HAVE_DVBRIDGE
 #include "dialogs/GUIDialogHadesCompare.h"
+#include "windowing/gbm/measure/Session.h"
 #endif
 #include "dialogs/GUIDialogKaiToast.h"
 #include "events/EventLog.h"
@@ -2404,6 +2405,12 @@ bool CApplication::Stop(int exitCode)
 
   bool success = true;
   CStopSteps steps;
+
+#ifdef HAVE_DVBRIDGE
+  // Hades: a calibration that was on its way ends as if it had not begun, before the player and the settings do
+  steps.Step("colour meter");
+  KODI::WINDOWING::GBM::MEASURE::CSession::Get().Stop();
+#endif
 
   CLog::Log(LOGINFO, "Stopping player");
   steps.Step("player");
