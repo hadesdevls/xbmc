@@ -2,6 +2,7 @@ set(SOURCES TestActiveAreaZoom.cpp
             TestAudioFrameChannels.cpp
             TestBlurayDiscImage.cpp
             TestBlurayPip.cpp
+            TestDiscPip.cpp
             TestDVDSubtitlesLibass.cpp
             TestFieldShader.cpp
             TestFilmMemory.cpp

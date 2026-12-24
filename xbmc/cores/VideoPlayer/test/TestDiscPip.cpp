@@ -1,0 +1,612 @@
+/*
+ *  Copyright (C) 2026 Hades
+ *  This file is part of LibreELEC Hades. It is not in Kodi as Team Kodi publishes it.
+ *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
+ */
+
+#include "cores/VideoPlayer/DiscPipLevels.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <numbers>
+#include <span>
+#include <utility>
+#include <vector>
+
+#include <gtest/gtest.h>
+
+using namespace KODI::DISCPIP;
+
+namespace
+{
+using Bytes = std::vector<uint8_t>;
+
+class CWriter
+{
+public:
+  CWriter& Put(uint64_t value, unsigned int bits)
+  {
+    while (bits-- > 0)
+    {
+      if (m_bits++ % 8 == 0)
+        m_data.push_back(0);
+      m_data.back() |= static_cast<uint8_t>((value >> bits & 1) << (7 - (m_bits - 1) % 8));
+    }
+    return *this;
+  }
+  Bytes Data(size_t size = 64) const
+  {
+    Bytes data{m_data};
+    data.resize(std::max(size, data.size()));
+    return data;
+  }
+
+private:
+  Bytes m_data;
+  size_t m_bits{0};
+};
+
+//! E-AC-3 as far as what comes before mixmdate
+CWriter Eac3(unsigned int mode, bool lfe = false)
+{
+  CWriter w;
+  w.Put(0x0B77, 16).Put(0, 2).Put(0, 3).Put(383, 11).Put(0, 2).Put(3, 2);
+  w.Put(mode, 3).Put(lfe, 1).Put(16, 5).Put(27, 5).Put(1, 1).Put(0xAA, 8);
+  return w;
+}
+
+float Db(float db)
+{
+  return static_cast<float>(std::pow(10.0, static_cast<double>(db) / 20.0));
+}
+
+const std::vector<AEChannel> STEREO{AE_CH_FL, AE_CH_FR};
+const std::vector<AEChannel> FIVE_ONE{AE_CH_FL, AE_CH_FR, AE_CH_FC, AE_CH_LFE, AE_CH_SL, AE_CH_SR};
+const std::vector<AEChannel> FIVE_ONE_BACK{AE_CH_FL,  AE_CH_FR, AE_CH_FC,
+                                           AE_CH_LFE, AE_CH_BL, AE_CH_BR};
+const std::vector<AEChannel> SEVEN_ONE{AE_CH_FL, AE_CH_FR, AE_CH_FC, AE_CH_LFE,
+                                       AE_CH_BL, AE_CH_BR, AE_CH_SL, AE_CH_SR};
+
+std::vector<double> Tone(size_t frames, double level, size_t from = 0)
+{
+  std::vector<double> samples(frames);
+  for (size_t n = 0; n < frames; ++n)
+    samples[n] =
+        level * std::sin(2 * std::numbers::pi * 1000 * static_cast<double>(n + from) / 48000);
+  return samples;
+}
+
+double Peak(const std::vector<double>& samples)
+{
+  double peak{0};
+  for (const double sample : samples)
+    peak = std::max(peak, std::abs(sample));
+  return peak;
+}
+} // unnamed namespace
+
+// ------------------------------------------------------------------------------------- the levels
+
+TEST(TestDiscPipLevels, Eac3WithNothingOfTheMix)
+{
+  const auto levels{ReadEac3(Eac3(2).Put(0, 1).Data())};
+  ASSERT_TRUE(levels);
+  EXPECT_EQ(*levels, Levels{});
+  EXPECT_FALSE(ReadEac3(Bytes(64)));
+  EXPECT_FALSE(ReadEac3(Bytes{0x0B, 0x77}));
+  // AC-3, whose bsid is 8 (the stream of the film)
+  Bytes ac3{Eac3(2).Put(0, 1).Data()};
+  ac3[5] = 0x40;
+  EXPECT_FALSE(ReadEac3(ac3));
+}
+
+TEST(TestDiscPipLevels, Eac3ScalesOfBoth)
+{
+  // stereo: the commentary at -6 dB, the film at -12 dB
+  auto levels{
+      ReadEac3(Eac3(2).Put(1, 1).Put(1, 1).Put(45, 6).Put(1, 1).Put(39, 6).Put(0, 2).Data())};
+  ASSERT_TRUE(levels);
+  for (const std::vector<AEChannel>& film : {STEREO, FIVE_ONE, SEVEN_ONE})
+  {
+    const std::vector<Gains> gains{Route(*levels, film, 2)};
+    ASSERT_EQ(gains.size(), film.size());
+    for (size_t c = 0; c < film.size(); ++c)
+    {
+      EXPECT_NEAR(gains[c].film, Db(-12), 1e-5f);
+      EXPECT_NEAR(gains[c].commentary[0], film[c] == AE_CH_FL ? Db(-6) : 0.0f, 1e-5f);
+      EXPECT_NEAR(gains[c].commentary[1], film[c] == AE_CH_FR ? Db(-6) : 0.0f, 1e-5f);
+    }
+  }
+  // 5.1, with the levels of a downmix and of the LFE before them; 0 is silence, 63 is 12 dB
+  levels = ReadEac3(Eac3(7, true)
+                        .Put(1, 1)
+                        .Put(1, 2)
+                        .Put(9, 6)
+                        .Put(9, 6)
+                        .Put(1, 1)
+                        .Put(5, 5)
+                        .Put(1, 1)
+                        .Put(63, 6)
+                        .Put(1, 1)
+                        .Put(0, 6)
+                        .Put(0, 2)
+                        .Data());
+  ASSERT_TRUE(levels);
+  EXPECT_NEAR(levels->commentary, Db(12), 1e-4f);
+  EXPECT_EQ(Route(*levels, FIVE_ONE, 2)[0].film, 0.0f);
+}
+
+TEST(TestDiscPipLevels, Eac3OneForEachChannelOfTheFilm)
+{
+  // mono: the film at -2 dB, and of it: left -1 dB more, centre silent, LFE -28 dB more; the
+  // commentary 90 degrees to the right
+  CWriter w{Eac3(1)};
+  w.Put(1, 1).Put(0, 1).Put(1, 1).Put(49, 6).Put(3, 2).Put(2, 5);
+  // 32 bits: mixdata2e, premix (1+1+3), then the channels: L, C, R, Ls, Rs, LFE
+  w.Put(1, 1).Put(0, 5).Put(1, 1).Put(0, 4).Put(1, 1).Put(15, 4).Put(0, 1).Put(0, 1).Put(0, 1);
+  w.Put(1, 1).Put(14, 4).Put(0, 8);
+  w.Put(1, 1).Put(60, 8).Put(0, 6);
+  const auto levels{ReadEac3(w.Data())};
+  ASSERT_TRUE(levels);
+  const std::vector<Gains> gains{Route(*levels, FIVE_ONE, 1)};
+  EXPECT_NEAR(gains[0].film, Db(-3), 1e-5f);
+  EXPECT_NEAR(gains[1].film, Db(-2), 1e-5f);
+  EXPECT_EQ(gains[2].film, 0.0f);
+  EXPECT_NEAR(gains[3].film, Db(-30), 1e-5f);
+  EXPECT_NEAR(gains[4].film, Db(-2), 1e-5f);
+  EXPECT_EQ(levels->commentary, 1.0f);
+  EXPECT_EQ(levels->angle, 90.0f);
+}
+
+TEST(TestDiscPipLevels, WhatIsCut)
+{
+  const Bytes whole{
+      Eac3(2).Put(1, 1).Put(1, 1).Put(45, 6).Put(1, 1).Put(39, 6).Put(3, 2).Put(31, 5).Data()};
+  for (size_t n = 0; n < whole.size(); ++n)
+  {
+    // (with the address sanitizer: nothing is read out of the bytes)
+    const Bytes part(whole.begin(), whole.begin() + static_cast<std::ptrdiff_t>(n));
+    if (n < 9)
+    {
+      EXPECT_FALSE(ReadEac3(part));
+    }
+    ReadEac3(part);
+    ReadDts(part);
+  }
+}
+
+namespace
+{
+//! An extension substream of one asset, as far as what comes before bMixMetadataPresent
+CWriter Dts(unsigned int channels, const std::vector<uint32_t>& outputs, bool range = false)
+{
+  CWriter w;
+  w.Put(0x64582025, 32).Put(0, 8).Put(0, 2).Put(0, 1).Put(20, 8).Put(500, 16).Put(1, 1);
+  w.Put(0, 2).Put(0, 3).Put(0, 1).Put(0, 3).Put(0, 3).Put(0, 1);
+  w.Put(1, 1).Put(0, 2).Put(3, 2).Put(outputs.size() - 1, 2); // masks of 16 bits
+  for (const uint32_t mask : outputs)
+    w.Put(mask, 16);
+  w.Put(500, 16);
+  w.Put(9, 9).Put(0, 3).Put(0, 1).Put(1, 1).Put(0x656E67, 24).Put(0, 1).Put(23, 5).Put(13, 4);
+  w.Put(channels - 1, 8).Put(1, 1); // each channel a speaker
+  if (channels > 2)
+    w.Put(1, 1); // with a mix of two within
+  if (channels > 6)
+    w.Put(1, 1);
+  w.Put(1, 1).Put(0, 2).Put(channels == 1 ? 1 : channels == 2 ? 2 : 15, 4);
+  // a set of others for two speakers: the first of one of the channels, the second of none
+  w.Put(1, 3).Put(2, 4).Put(channels - 1, 5).Put(1, channels).Put(7, 5).Put(0, channels);
+  w.Put(range, 1);
+  if (range)
+    w.Put(127, 8);
+  w.Put(1, 1).Put(20, 5); // the level of the dialogue
+  if (range && channels > 2)
+    w.Put(127, 8);
+  return w;
+}
+
+constexpr uint32_t MASK_5_1{0x000F}; // C, L R, Ls Rs, LFE
+constexpr uint32_t MASK_7_1{0x004F}; // ... and Lsr Rsr
+} // namespace
+
+TEST(TestDiscPipLevels, DtsScales)
+{
+  // table D.11 by C.6: what the first and the last code of each of its three regions are
+  for (const auto& [code, db] : {std::pair{1, -60.0f},
+                                 {2, -58.0f},
+                                 {16, -30.0f},
+                                 {17, -29.0f},
+                                 {31, -15.0f},
+                                 {32, -14.5f},
+                                 {33, -14.0f},
+                                 {61, 0.0f},
+                                 {62, 0.0f},
+                                 {63, 0.0f}})
+    EXPECT_NEAR(DETAIL::MixScale(static_cast<uint32_t>(code)), Db(db), 1e-5f) << code;
+  EXPECT_EQ(DETAIL::MixScale(0), 0.0f);
+}
+
+TEST(TestDiscPipLevels, DtsLevelsOfAFilm)
+{
+  // one scale for the film of 5.1, and the commentary of two channels to its left and right
+  CWriter w{Dts(2, {MASK_5_1})};
+  w.Put(1, 1).Put(1, 1).Put(18, 6).Put(1, 2).Put(0, 3); // -6 dB once mixed
+  w.Put(0, 1).Put(37, 6); // the film at -12 dB
+  w.Put(0b000010, 6).Put(55, 6); // the left one to L at -3 dB
+  w.Put(0b000101, 6).Put(49, 6).Put(61, 6); // the right one to C at -6 dB and to R
+  const auto levels{ReadDts(w.Data())};
+  ASSERT_TRUE(levels);
+  std::vector<Gains> gains{Route(*levels, FIVE_ONE, 2)};
+  for (const Gains& gain : gains)
+    EXPECT_NEAR(gain.film, Db(-18), 1e-5f);
+  EXPECT_NEAR(gains[0].commentary[0], Db(-9), 1e-5f);
+  EXPECT_NEAR(gains[2].commentary[1], Db(-12), 1e-5f);
+  EXPECT_NEAR(gains[1].commentary[1], Db(-6), 1e-5f);
+  EXPECT_EQ(gains[1].commentary[0] + gains[2].commentary[0] + gains[0].commentary[1], 0.0f);
+  // two channels: what goes to the centre is in both, with the same power
+  gains = Route(*levels, STEREO, 2);
+  EXPECT_NEAR(gains[0].commentary[1], Db(-12) * std::numbers::sqrt2_v<float> / 2, 1e-5f);
+  EXPECT_NEAR(gains[1].commentary[1], Db(-6) + Db(-12) * std::numbers::sqrt2_v<float> / 2, 1e-5f);
+  // the sound has one channel and the numbers are for two: at the centre
+  EXPECT_EQ(Route(*levels, FIVE_ONE, 1)[2].commentary[0], Db(-6));
+}
+
+TEST(TestDiscPipLevels, DtsOrderOfTheSpeakers)
+{
+  // C, L, R, Ls, Rs, LFE, Lsr, Rsr, each with its own; and one channel, to Rsr
+  CWriter w{Dts(1, {MASK_7_1}, true)};
+  w.Put(1, 1).Put(0, 1).Put(30, 6).Put(3, 2).Put(127 - 24, 8); // -6 dB of the range, for both
+  w.Put(1, 1);
+  for (const int code : {61, 59, 57, 55, 53, 51, 49, 47})
+    w.Put(static_cast<uint64_t>(code), 6);
+  w.Put(0b10000000, 8).Put(61, 6);
+  const auto levels{ReadDts(w.Data())};
+  ASSERT_TRUE(levels);
+  const std::vector<Gains> gains{Route(*levels, SEVEN_ONE, 1)};
+  const std::vector<float> film{-1, -2, 0, -5, -6, -7, -3, -4}; // FL FR FC LFE BL BR SL SR
+  for (size_t c = 0; c < 8; ++c)
+  {
+    EXPECT_NEAR(gains[c].film, Db(film[c] - 6), 1e-5f) << c;
+    EXPECT_NEAR(gains[c].commentary[0], c == 5 ? Db(-6) : 0.0f, 1e-5f) << c;
+  }
+  // a film of 5.1 has them all at its sides
+  for (const std::vector<AEChannel>& channels : {FIVE_ONE, FIVE_ONE_BACK})
+  {
+    const std::vector<Gains> five{Route(*levels, channels, 1)};
+    EXPECT_NEAR(five[4].film, Db(-3 - 6), 1e-5f);
+    EXPECT_NEAR(five[5].film, Db(-4 - 6), 1e-5f);
+    EXPECT_NEAR(five[5].commentary[0], Db(-6), 1e-5f);
+  }
+}
+
+TEST(TestDiscPipLevels, DtsSetForTheFilm)
+{
+  // the film at -20 dB for 2.0, at -10 dB for 5.1 and at -5 dB for 7.1; the one channel at the
+  // centre, or in both of two
+  CWriter w{Dts(1, {0x0002, MASK_5_1, MASK_7_1})};
+  w.Put(1, 1).Put(0, 1).Put(30, 6).Put(2, 2).Put(7, 3).Put(0, 1);
+  w.Put(26, 6).Put(41, 6).Put(51, 6);
+  w.Put(0b11, 2).Put(55, 6).Put(55, 6).Put(1, 6).Put(61, 6).Put(1, 8).Put(61, 6);
+  const auto levels{ReadDts(w.Data())};
+  ASSERT_TRUE(levels);
+  ASSERT_EQ(levels->sets.size(), 3u);
+  EXPECT_NEAR(Route(*levels, STEREO, 1)[0].film, Db(-20), 1e-5f);
+  EXPECT_NEAR(Route(*levels, STEREO, 1)[1].commentary[0], Db(-3), 1e-5f);
+  EXPECT_NEAR(Route(*levels, FIVE_ONE, 1)[0].film, Db(-10), 1e-5f);
+  EXPECT_NEAR(Route(*levels, FIVE_ONE_BACK, 1)[5].film, Db(-10), 1e-5f);
+  EXPECT_NEAR(Route(*levels, SEVEN_ONE, 1)[0].film, Db(-5), 1e-5f);
+  EXPECT_NEAR(Route(*levels, SEVEN_ONE, 1)[2].commentary[0], 1.0f, 1e-5f);
+}
+
+TEST(TestDiscPipLevels, DtsOfMoreChannels)
+{
+  // six channels, which are heard as two: the film has its levels, and they go where two go
+  CWriter w{Dts(6, {MASK_5_1, MASK_7_1}, true)};
+  w.Put(1, 1).Put(0, 1).Put(30, 6).Put(2, 2).Put(7, 3).Put(1, 1);
+  for (int n = 0; n < 6 + 8; ++n)
+    w.Put(n < 6 ? 49 : 41, 6);
+  const Bytes data{w.Data(0)};
+  const auto levels{ReadDts(data)};
+  ASSERT_TRUE(levels);
+  std::vector<Gains> gains{Route(*levels, SEVEN_ONE, 2)};
+  EXPECT_NEAR(gains[0].film, Db(-10), 1e-5f);
+  EXPECT_EQ(gains[0].commentary[0], 1.0f);
+  EXPECT_EQ(gains[1].commentary[1], 1.0f);
+  EXPECT_EQ(gains[0].commentary[1] + gains[2].commentary[0], 0.0f);
+  EXPECT_NEAR(Route(*levels, FIVE_ONE, 2)[5].film, Db(-6), 1e-5f);
+  // cut within the last levels: none of it is taken
+  EXPECT_FALSE(ReadDts(std::span(data).first(data.size() - 2)));
+}
+
+TEST(TestDiscPipLevels, DtsShortForm)
+{
+  // each channel to its own speaker, with a scale for the film or for the commentary
+  for (const bool ofFilm : {true, false})
+  {
+    CWriter w{Dts(2, {MASK_5_1})};
+    w.Put(0, 1);
+    w.Put(2, 2).Put(400, 14).Put(1, 1).Put(1, 2); // DTS Express, of 401 bytes
+    w.Put(1, 1).Put(1, 1);
+    for (const int code : {41, 49, 51, 41, 41, 41})
+      w.Put(static_cast<uint64_t>(code), 6);
+    w.Put(ofFilm, 1);
+    const auto levels{ReadDts(w.Data())};
+    ASSERT_TRUE(levels);
+    const std::vector<Gains> gains{Route(*levels, FIVE_ONE, 2)};
+    EXPECT_NEAR(gains[0].film, ofFilm ? Db(-6) : 1.0f, 1e-5f);
+    EXPECT_NEAR(gains[2].film, ofFilm ? Db(-10) : 1.0f, 1e-5f);
+    EXPECT_NEAR(gains[0].commentary[0], ofFilm ? 1.0f : Db(-6), 1e-5f);
+    EXPECT_NEAR(gains[1].commentary[1], ofFilm ? 1.0f : Db(-5), 1e-5f);
+    EXPECT_EQ(gains[2].commentary[0], 0.0f);
+  }
+  // nothing of the mix: what was said before holds
+  CWriter w{Dts(2, {MASK_5_1})};
+  w.Put(0, 1).Put(2, 2).Put(400, 14).Put(0, 1).Put(0, 1);
+  EXPECT_FALSE(ReadDts(w.Data()));
+  // one channel, with numbers for a film of two alone: in both
+  CWriter one{Dts(1, {0x0002})};
+  one.Put(0, 1).Put(2, 2).Put(400, 14).Put(0, 1).Put(1, 1).Put(0, 1).Put(49, 6).Put(0, 1);
+  const auto levels{ReadDts(one.Data())};
+  ASSERT_TRUE(levels);
+  EXPECT_NEAR(Route(*levels, STEREO, 1)[1].commentary[0], Db(-3.0103f), 1e-5f);
+  EXPECT_NEAR(Route(*levels, FIVE_ONE, 1)[2].commentary[0], 1.0f, 1e-5f);
+}
+
+// --------------------------------------------------------------------- where a commentary is heard
+
+TEST(TestDiscPipRoute, OneChannelAroundTheListener)
+{
+  // tables E.2.13, E.2.14 and E.2.15 of ETSI TS 102 366, for each index of 1.5 degrees
+  const auto part{[](int from, int index, int size)
+                  {
+                    return std::numbers::pi_v<float> / 2 * static_cast<float>(index - from) /
+                           static_cast<float>(size);
+                  }};
+  for (int index = 0; index < 240; ++index)
+  {
+    Levels levels;
+    levels.angle = static_cast<float>(index) * 1.5f;
+    float left{0}, right{0};
+    if (index < 20 || index >= 220)
+    {
+      left = std::cos(part(index < 20 ? -20 : 220, index, 40));
+      right = std::sin(part(index < 20 ? -20 : 220, index, 40));
+    }
+    else if (index < 100)
+      right = 1;
+    else if (index < 140)
+    {
+      left = std::sin(part(100, index, 40));
+      right = std::cos(part(100, index, 40));
+    }
+    else
+      left = 1;
+    const std::vector<Gains> two{Route(levels, STEREO, 1)};
+    EXPECT_NEAR(two[0].commentary[0], left, 1e-5f) << index;
+    EXPECT_NEAR(two[1].commentary[0], right, 1e-5f) << index;
+
+    float centre{0}, leftBack{0}, rightBack{0};
+    left = right = 0;
+    if (index < 20)
+    {
+      centre = std::cos(part(0, index, 20));
+      right = std::sin(part(0, index, 20));
+    }
+    else if (index < 73)
+    {
+      right = std::cos(part(20, index, 53));
+      rightBack = std::sin(part(20, index, 53));
+    }
+    else if (index < 167)
+    {
+      rightBack = std::cos(part(73, index, 94));
+      leftBack = std::sin(part(73, index, 94));
+    }
+    else if (index < 220)
+    {
+      leftBack = std::cos(part(167, index, 53));
+      left = std::sin(part(167, index, 53));
+    }
+    else
+    {
+      left = std::cos(part(220, index, 20));
+      centre = std::sin(part(220, index, 20));
+    }
+    for (const std::vector<AEChannel>& film : {FIVE_ONE, FIVE_ONE_BACK})
+    {
+      const std::vector<Gains> six{Route(levels, film, 1)};
+      EXPECT_NEAR(six[0].commentary[0], left, 1e-5f) << index;
+      EXPECT_NEAR(six[1].commentary[0], right, 1e-5f) << index;
+      EXPECT_NEAR(six[2].commentary[0], centre, 1e-5f) << index;
+      EXPECT_EQ(six[3].commentary[0], 0.0f);
+      EXPECT_NEAR(six[4].commentary[0], leftBack, 1e-5f) << index;
+      EXPECT_NEAR(six[5].commentary[0], rightBack, 1e-5f) << index;
+    }
+  }
+}
+
+TEST(TestDiscPipRoute, FilmsOfOtherSpeakers)
+{
+  const Levels levels;
+  // one channel in one, two channels in one
+  EXPECT_EQ(Route(levels, std::vector{AE_CH_FC}, 1)[0].commentary[0], 1.0f);
+  const Gains both{Route(levels, std::vector{AE_CH_FC}, 2)[0]};
+  EXPECT_NEAR(both.commentary[0], Db(-3.0103f), 1e-5f);
+  EXPECT_NEAR(both.commentary[1], Db(-3.0103f), 1e-5f);
+  // 7.1: at the right surround of 5.1 it is in one speaker
+  Levels right;
+  right.angle = 109.5f;
+  EXPECT_NEAR(Route(right, SEVEN_ONE, 1)[7].commentary[0], 1.0f, 1e-6f);
+  // nothing that Kodi knows the place of
+  EXPECT_EQ(Route(levels, std::vector{AE_CH_UNKNOWN1}, 1)[0].commentary[0], 1.0f);
+  EXPECT_TRUE(Route(levels, std::vector<AEChannel>{}, 2).empty());
+}
+
+// -------------------------------------------------------------------------------------- the mixer
+
+namespace
+{
+constexpr size_t FRAME{1536};
+} // namespace
+
+TEST(TestDiscPipMixer, EachWhereItIs)
+{
+  CMixer mixer;
+  mixer.Jump();
+  const std::vector<Gains> gains{{0.5f, {0.5f, 0.0f}}, {0.5f, {0.0f, 0.5f}}, {0.25f, {0.1f, 0.1f}}};
+  std::vector<std::vector<double>> film(3, std::vector<double>(FRAME, 0.4));
+  std::vector<float> two(FRAME * 2);
+  for (size_t n = 0; n < FRAME; ++n)
+  {
+    two[2 * n] = 0.2f;
+    two[2 * n + 1] = -0.3f;
+  }
+  mixer.Run(film, gains, FRAME, two, 2, 48000);
+  for (const size_t n : {size_t{0}, FRAME - 1})
+  {
+    EXPECT_NEAR(film[0][n], 0.2 + 0.1, 1e-6);
+    EXPECT_NEAR(film[1][n], 0.2 - 0.15, 1e-6);
+    EXPECT_NEAR(film[2][n], 0.1 - 0.01, 1e-6);
+  }
+}
+
+TEST(TestDiscPipMixer, LevelsMoveLittleByLittle)
+{
+  CMixer mixer;
+  const std::vector<Gains> low(2, Gains{0.1f, {0.0f, 0.0f}});
+  const std::vector<float> silence(FRAME * 2);
+  EXPECT_TRUE(mixer.Idle());
+  double before{0.8};
+  double most{0};
+  size_t samples{0};
+  bool there{false};
+  for (int frame = 0; frame < 10; ++frame)
+  {
+    std::vector<std::vector<double>> film(2, std::vector<double>(FRAME, 0.8));
+    // the commentary begins, and ends after five of them
+    const bool on{frame < 5};
+    mixer.Run(film, on ? low : std::vector<Gains>(2), FRAME,
+              on ? std::span<const float>(silence) : std::span<const float>(), 2, 48000);
+    for (const double sample : film[0])
+    {
+      most = std::max(most, std::abs(sample - before));
+      before = sample;
+      there |= std::abs(sample - 0.08) < 1e-6;
+      samples += !there;
+    }
+  }
+  // the whole way of 1 in 50 ms: 2400 samples
+  EXPECT_NEAR(static_cast<double>(samples), 2160, 3);
+  EXPECT_LT(most, 0.8 / 2400 * 1.01);
+  EXPECT_NEAR(before, 0.8, 1e-12);
+  EXPECT_TRUE(mixer.Idle());
+}
+
+TEST(TestDiscPipMixer, ThePlaceMovesLittleByLittle)
+{
+  // from the centre to the right surround, and from one channel to two
+  CMixer mixer;
+  Levels levels;
+  const std::vector<float> voice(FRAME * 2, 0.5f);
+  std::vector<double> centre, right;
+  for (int frame = 0; frame < 6; ++frame)
+  {
+    levels.angle = frame < 3 ? 0.0f : 109.5f;
+    std::vector<std::vector<double>> film(6, std::vector<double>(FRAME));
+    mixer.Run(film, Route(levels, FIVE_ONE, 1), FRAME, std::span(voice).first(FRAME), 1, 48000);
+    centre.insert(centre.end(), film[2].begin(), film[2].end());
+    right.insert(right.end(), film[5].begin(), film[5].end());
+  }
+  // (one that begins does so at its level)
+  EXPECT_NEAR(centre.front(), 0.5, 1e-6);
+  EXPECT_NEAR(right.back(), 0.5, 1e-6);
+  EXPECT_NEAR(centre.back(), 0.0, 1e-6);
+  for (size_t n = 1; n < centre.size(); ++n)
+  {
+    ASSERT_LT(std::abs(centre[n] - centre[n - 1]), 0.5 / 2400 * 1.01) << n;
+    ASSERT_LT(std::abs(right[n] - right[n - 1]), 0.5 / 2400 * 1.01) << n;
+  }
+  EXPECT_FALSE(mixer.Silent());
+  std::vector<std::vector<double>> film(6, std::vector<double>(FRAME));
+  mixer.Run(film, Route(levels, FIVE_ONE, 2), FRAME, voice, 2, 48000);
+  EXPECT_NEAR(film[0][0], 0.5, 1e-6);
+  EXPECT_NEAR(film[5][0], 0.0, 1e-6);
+  // it goes away
+  for (int frame = 0; frame < 2; ++frame)
+  {
+    film.assign(6, std::vector<double>(FRAME));
+    mixer.Run(film, std::vector<Gains>(6), FRAME, voice, 2, 48000);
+  }
+  EXPECT_TRUE(mixer.Silent());
+  // the film has other channels: at once
+  film.assign(2, std::vector<double>(FRAME, 0.4));
+  mixer.Run(film, std::vector<Gains>(2, Gains{0.5f, {}}), FRAME, voice, 2, 48000);
+  EXPECT_NEAR(film[0][0], 0.2, 1e-6);
+}
+
+TEST(TestDiscPipMixer, NothingIsCut)
+{
+  CMixer mixer;
+  mixer.Jump();
+  double step{0};
+  double before{0};
+  double last{0};
+  for (size_t frame = 0; frame < 40; ++frame)
+  {
+    // a tone of 0.9 with one of 0.9 over it from the frame 5 to the 9
+    std::vector<std::vector<double>> film(1, Tone(FRAME, 0.9, frame * FRAME));
+    std::vector<float> loud(FRAME);
+    const bool on{frame >= 5 && frame < 10};
+    const std::vector<double> tone{Tone(FRAME, 0.9, frame * FRAME)};
+    std::ranges::transform(tone, loud.begin(),
+                           [&](double v) { return on ? static_cast<float>(v) : 0.0f; });
+    const std::vector<double> alone{film[0]};
+    mixer.Run(film, std::vector{Gains{1.0f, {1.0f, 0.0f}}}, FRAME, loud, 1, 48000);
+    EXPECT_LE(Peak(film[0]), 1.0 + 1e-6);
+    if (frame < 4)
+    {
+      EXPECT_EQ(film[0], alone);
+    }
+    for (const double sample : film[0])
+    {
+      step = std::max(step, std::abs(sample - before));
+      before = sample;
+    }
+    last = Peak(film[0]);
+  }
+  EXPECT_GT(mixer.Limited(), 0u);
+  // a sample is never further from the one before than those of the two tones together are
+  EXPECT_LT(step, 1.8 * 2 * std::numbers::pi * 1000 / 48000);
+  // ... and the film is back at its level
+  EXPECT_NEAR(last, 0.9, 1e-6);
+}
+
+TEST(TestDiscPipMixer, AFrameThatBeginsLoudHasNoStep)
+{
+  // it goes up from 4 samples before the frame, where nothing said that it would go beyond the
+  // scale
+  for (const size_t size : {FRAME, size_t{40}})
+  {
+    CMixer mixer;
+    std::vector<double> out;
+    for (size_t frame = 0; frame < 3; ++frame)
+    {
+      std::vector<std::vector<double>> film(1, std::vector<double>(size));
+      for (size_t n = 0; n < size; ++n)
+      {
+        if (const size_t at{frame * size + n}; at + 4 >= size)
+          film[0][n] =
+              1.8 * std::sin(2 * std::numbers::pi * static_cast<double>(at + 4 - size) / 48);
+      }
+      mixer.Run(film, std::vector<Gains>(1), size, {}, 1, 48000);
+      EXPECT_LE(Peak(film[0]), 1.0 + 1e-6);
+      out.insert(out.end(), film[0].begin(), film[0].end());
+    }
+    for (size_t n = size - 4; n < size + 8; ++n)
+      EXPECT_GE(out[n + 1], out[n] - 1e-6) << n;
+    EXPECT_GT(mixer.Limited(), 0u);
+  }
+}
