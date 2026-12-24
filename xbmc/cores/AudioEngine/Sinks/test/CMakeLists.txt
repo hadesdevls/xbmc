@@ -1,4 +1,5 @@
-set(SOURCES TestActiveAEDeviceChange.cpp
+set(SOURCES TestActiveAEBeyondEld.cpp
+            TestActiveAEDeviceChange.cpp
             TestActiveAEDeviceChangePace.cpp
             TestActiveAEErrorRetry.cpp
             TestActiveAEFollowDisplay.cpp
