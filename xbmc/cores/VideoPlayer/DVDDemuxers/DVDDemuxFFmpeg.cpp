@@ -242,6 +242,7 @@ CDVDDemuxFFmpeg::CDVDDemuxFFmpeg() : CDVDDemux()
 
 CDVDDemuxFFmpeg::~CDVDDemuxFFmpeg()
 {
+  StopTimelineScan(); // (Hades)
   Dispose();
   ff_flush_avutil_log_buffers();
 }
@@ -3442,104 +3443,98 @@ bool CDVDDemuxFFmpeg::SeekTimeWithin(double time, int64_t first, int64_t end, do
 
 namespace
 {
-// Hades: ScanTimeline() reads with a format context of its own, stopped at the end of its time
-struct TimelineScanInterrupt
+// Hades: what ScanTimeline() reads: the player's own input (a file of this machine or of the local network), or,
+// for an internet source, a file of its own that a thread reads while the player opens and plays the source; it
+// stops at the end of its time, or when the demuxer ends
+struct TimelineScanInput
 {
-  CDVDDemuxFFmpeg* demuxer;
+  CDVDDemuxFFmpeg* demuxer = nullptr; //!< the player's input (dvd_file_read(), dvd_file_seek())
+  XFILE::CFile* file = nullptr; //!< or a file of its own
+  const std::atomic<bool>* abort = nullptr;
   std::chrono::steady_clock::time_point deadline;
 };
 
 int timeline_scan_interrupt(void* opaque)
 {
-  const auto* scan = static_cast<const TimelineScanInterrupt*>(opaque);
-  return std::chrono::steady_clock::now() > scan->deadline || interrupt_cb(scan->demuxer) ? 1 : 0;
+  const auto* in = static_cast<const TimelineScanInput*>(opaque);
+  return std::chrono::steady_clock::now() > in->deadline || (in->abort && *in->abort) ||
+                 (in->demuxer && interrupt_cb(in->demuxer))
+             ? 1
+             : 0;
 }
-} // namespace
 
-// Hades: the jumps of the times of a transport or program stream, found when it is opened without reading all of it
-// (KODI::VIDEOPLAYER::TIMELINE_MAP::CTimelineScan). libavformat's duration of such a file is the time between its
-// first and last timestamps: where the times start again, the length of the last part; where they jump forward,
-// with the jump. The player showed that length, and a seek past it ended the playback (SeekTime(): beyond the
-// end, the input is closed); a part not met yet was not in the map of the player. Only for a file read through
-// its own input (not a disc, a live or growing source, an input stream add-on or PVR), seekable, of a known size,
-// whose duration libavformat took from its timestamps (MPEG-TS and MPEG-PS). It reads with a format context and a
-// buffer of its own on the same input, so that nothing of the player's context changes (a byte seek of that one
-// would flush its read state, and the first packets would lose the times libavformat gives them), and puts the
-// input back where the player's buffer ends. An internet source gets fewer positions.
-void CDVDDemuxFFmpeg::ScanTimeline()
+int timeline_scan_read(void* opaque, uint8_t* buf, int size)
+{
+  auto* in = static_cast<TimelineScanInput*>(opaque);
+  if (!in->file)
+    return dvd_file_read(in->demuxer, buf, size);
+  if (timeline_scan_interrupt(opaque))
+    return AVERROR_EXIT;
+  const ssize_t n = in->file->Read(buf, static_cast<size_t>(size));
+  return n > 0 ? static_cast<int>(n) : n == 0 ? AVERROR_EOF : AVERROR(EIO);
+}
+
+int64_t timeline_scan_seek(void* opaque, int64_t pos, int whence)
+{
+  auto* in = static_cast<TimelineScanInput*>(opaque);
+  if (!in->file)
+    return dvd_file_seek(in->demuxer, pos, whence);
+  if (timeline_scan_interrupt(opaque))
+    return AVERROR_EXIT;
+  if (whence == AVSEEK_SIZE)
+    return in->file->GetLength();
+  return in->file->Seek(pos, whence & ~AVSEEK_FORCE);
+}
+
+//! what a scan needs of the file, copied: a scan of its own thread outlives the player's context (the re-open of a
+//! transport stream)
+struct TimelineScanJob
+{
+  const AVInputFormat* format = nullptr;
+  int refId = -1;
+  AVMediaType refType = AVMEDIA_TYPE_UNKNOWN;
+  int64_t begin = 0;
+  int64_t size = 0;
+  KODI::VIDEOPLAYER::TIMELINE_MAP::ScanLimits limits;
+  int64_t duration = AV_NOPTS_VALUE; //!< libavformat's (AV_TIME_BASE)
+  int64_t startTime = AV_NOPTS_VALUE;
+};
+
+// Hades: the scan of a transport or program stream (KODI::VIDEOPLAYER::TIMELINE_MAP::CTimelineScan) with a format
+// context and a buffer of its own on \p in, and the time between its first and last timestamps
+CDVDDemuxFFmpeg::TimelineScanOutcome RunTimelineScan(const TimelineScanJob& job,
+                                                     TimelineScanInput& in)
 {
   using namespace KODI::VIDEOPLAYER::TIMELINE_MAP;
-  m_timelineJumps.clear();
-  m_timelineLength = -1;
-  m_timelineSpan.reset();
+  CDVDDemuxFFmpeg::TimelineScanOutcome outcome;
 
-  AVFormatContext* ctx = m_pFormatContext;
-  if (!ctx || !ctx->pb || ctx->pb != m_ioContext || !m_pInput ||
-      !m_pInput->IsStreamType(DVDSTREAM_TYPE_FILE) || m_pInput->IsRealtime() ||
-      m_pInput->GetIPosTime() || ctx->duration_estimation_method != AVFMT_DURATION_FROM_PTS ||
-      !(ctx->pb->seekable & AVIO_SEEKABLE_NORMAL))
-    return;
-  const int64_t begin = avio_tell(ctx->pb);
-  const int64_t size = avio_size(ctx->pb);
-  const int64_t resume = ctx->pb->pos; // where the input is for the player's buffer
-  if (begin < 0 || size <= begin || resume < 0)
-    return;
-
-  // the reference stream: the first video stream that is read, else the first audio stream
-  int ref = -1;
-  for (const AVMediaType type : {AVMEDIA_TYPE_VIDEO, AVMEDIA_TYPE_AUDIO})
-  {
-    for (unsigned int i = 0; ref < 0 && i < ctx->nb_streams; ++i)
-    {
-      const AVStream* st = ctx->streams[i];
-      if (st->codecpar->codec_type == type && st->discard < AVDISCARD_ALL &&
-          !(st->disposition & AV_DISPOSITION_ATTACHED_PIC))
-        ref = static_cast<int>(i);
-    }
-  }
-  if (ref < 0)
-    return;
-  const int refId = ctx->streams[ref]->id;
-  const AVMediaType refType = ctx->streams[ref]->codecpar->codec_type;
-
-  const bool internet = URIUtils::IsInternetStream(m_pInput->GetFileName());
-  ScanLimits limits;
-  if (internet)
-  {
-    limits.samples = 8;
-    limits.maxReads = 40;
-  }
-  const auto started = std::chrono::steady_clock::now();
-  TimelineScanInterrupt interrupt{this, started + (internet ? 3000ms : 1500ms)};
-  const auto expired = [&interrupt]() { return timeline_scan_interrupt(&interrupt) != 0; };
-
-  // a format context of its own, of the same format, on the same input from its start
+  // a format context of its own, of the same format, on the input from its start
   constexpr int SCAN_BUFFER_SIZE = 32768;
   auto* buffer = static_cast<uint8_t*>(av_malloc(SCAN_BUFFER_SIZE));
-  AVIOContext* io = buffer ? avio_alloc_context(buffer, SCAN_BUFFER_SIZE, 0, this, dvd_file_read,
-                                                nullptr, dvd_file_seek)
+  AVIOContext* io = buffer ? avio_alloc_context(buffer, SCAN_BUFFER_SIZE, 0, &in,
+                                                timeline_scan_read, nullptr, timeline_scan_seek)
                            : nullptr;
   AVFormatContext* scan = io ? avformat_alloc_context() : nullptr;
-  bool opened = false;
-  if (scan && m_pInput->Seek(0, SEEK_SET) == 0)
+  if (scan && timeline_scan_seek(&in, 0, SEEK_SET) == 0)
   {
     scan->pb = io;
     scan->flags |= AVFMT_FLAG_CUSTOM_IO;
-    scan->interrupt_callback = {timeline_scan_interrupt, &interrupt};
-    opened = avformat_open_input(&scan, "", ctx->iformat, nullptr) >= 0; // (frees it on a failure)
+    scan->interrupt_callback = {timeline_scan_interrupt, &in};
+    outcome.opened =
+        avformat_open_input(&scan, "", job.format, nullptr) >= 0; // (frees it on a failure)
   }
   else if (scan)
     avformat_free_context(scan);
-  if (!opened)
+  if (!outcome.opened)
     scan = nullptr;
 
-  AVPacket* pkt = opened ? av_packet_alloc() : nullptr;
+  AVPacket* pkt = outcome.opened ? av_packet_alloc() : nullptr;
   constexpr int64_t MAX_BYTES_TO_FIRST = 8 * 1024 * 1024;
   // the next packet read: 1 a packet of the reference stream with a time (in \p out), 0 another one, -1 the end
   // of the file, -2 an error or the end of the time
   const auto readOne = [&](Packet& out, int64_t& bytes) -> int
   {
-    if (!pkt || expired())
+    if (!pkt || timeline_scan_interrupt(&in))
       return -2;
     const int ret = av_read_frame(scan, pkt);
     if (ret == AVERROR_EOF)
@@ -3549,7 +3544,7 @@ void CDVDDemuxFFmpeg::ScanTimeline()
     bytes += pkt->size;
     const AVStream* st = scan->streams[pkt->stream_index];
     const int64_t t = pkt->dts != AV_NOPTS_VALUE ? pkt->dts : pkt->pts;
-    const bool timed = st->id == refId && st->codecpar->codec_type == refType &&
+    const bool timed = st->id == job.refId && st->codecpar->codec_type == job.refType &&
                        t != AV_NOPTS_VALUE && pkt->pos >= 0;
     // (the times of the file: TimelineJumps() gives them on the demuxer's time, whose origin a
     // transport stream only has after its first packets)
@@ -3563,7 +3558,7 @@ void CDVDDemuxFFmpeg::ScanTimeline()
   };
 
   Reader reader;
-  reader.expired = expired;
+  reader.expired = [&in]() { return timeline_scan_interrupt(&in) != 0; };
   reader.first = [&](int64_t pos) -> std::optional<Packet>
   {
     if (av_seek_frame(scan, -1, pos, AVSEEK_FLAG_BYTE) < 0)
@@ -3604,36 +3599,32 @@ void CDVDDemuxFFmpeg::ScanTimeline()
   };
 
   ScanResult result;
-  if (opened)
-    result = CTimelineScan(reader, limits).Scan(begin, size);
-  m_timelineJumps = result.jumps;
+  if (outcome.opened)
+    result = CTimelineScan(reader, job.limits).Scan(job.begin, job.size);
+  outcome.jumps = result.jumps;
+  outcome.reads = result.reads;
+  outcome.complete = result.complete;
   // from the first to the last timestamp; also where no jump was found, for those that playback finds
   // (TimelineLength())
-  if (ctx->duration > 0 && ctx->duration != AV_NOPTS_VALUE)
-    m_timelineSpan = static_cast<double>(ctx->duration) * DVD_TIME_BASE / AV_TIME_BASE;
-  else if (opened && ctx->start_time != AV_NOPTS_VALUE)
+  if (job.duration > 0 && job.duration != AV_NOPTS_VALUE)
+    outcome.span = static_cast<double>(job.duration) * DVD_TIME_BASE / AV_TIME_BASE;
+  else if (outcome.opened && job.startTime != AV_NOPTS_VALUE)
   {
     // libavformat found no duration (the last part has times before the first one): the end of the file
     double end = DVD_NOPTS_VALUE;
-    reader.walk(std::max(begin, size - 1024 * 1024), size,
+    reader.walk(std::max(job.begin, job.size - 1024 * 1024), job.size,
                 [&end](const Packet& p)
                 {
                   if (end == DVD_NOPTS_VALUE || p.dts + p.duration > end)
                     end = p.dts + p.duration;
                 });
     if (end != DVD_NOPTS_VALUE)
-      m_timelineSpan = end - static_cast<double>(ctx->start_time) * DVD_TIME_BASE / AV_TIME_BASE;
-  }
-  if (!m_timelineJumps.empty() && m_timelineSpan)
-  {
-    const double length = *m_timelineSpan - Gap(m_timelineJumps);
-    if (length > 0.0)
-      m_timelineLength = static_cast<int>(DVD_TIME_TO_MSEC(length));
+      outcome.span = end - static_cast<double>(job.startTime) * DVD_TIME_BASE / AV_TIME_BASE;
   }
 
   av_packet_free(&pkt);
   if (scan)
-    avformat_close_input(&scan); // (not the input: it is the player's)
+    avformat_close_input(&scan); // (not the input)
   if (io)
   {
     av_freep(&io->buffer);
@@ -3641,36 +3632,200 @@ void CDVDDemuxFFmpeg::ScanTimeline()
   }
   else
     av_free(buffer);
-  // the input where the player's buffer left it
-  if (m_pInput->Seek(resume, SEEK_SET) != resume)
-    CLog::Log(LOGERROR, "{} - the input could not go back to byte {}", __FUNCTION__, resume);
+  return outcome;
+}
+} // namespace
+
+// Hades: the jumps of the times of a transport or program stream, found when it is opened without reading all of it
+// (KODI::VIDEOPLAYER::TIMELINE_MAP::CTimelineScan). libavformat's duration of such a file is the time between its
+// first and last timestamps: where the times start again, the length of the last part; where they jump forward,
+// with the jump. The player showed that length, and a seek past it ended the playback (SeekTime(): beyond the
+// end, the input is closed); a part not met yet was not in the map of the player. Only for a file read through
+// its own input (not a disc, a live or growing source, an input stream add-on or PVR), seekable, of a known size,
+// whose duration libavformat took from its timestamps (MPEG-TS and MPEG-PS).
+// A file of this machine or of the local network is scanned here, before playback: with a format context and a
+// buffer of its own on the same input, so that nothing of the player's context changes (a byte seek of that one
+// would flush its read state, and the first packets would lose the times libavformat gives them), and the input is
+// put back where the player's buffer ends. An internet source is scanned by a thread on a file of its own, with
+// fewer positions: each position read is a new request to the server, whose round trips the opening would wait
+// for (up to 3 s with 200 ms between this machine and the server); the jumps it finds are taken by the player when
+// it ends (TimelineReady()).
+void CDVDDemuxFFmpeg::ScanTimeline()
+{
+  using namespace KODI::VIDEOPLAYER::TIMELINE_MAP;
+  StopTimelineScan();
+  {
+    std::unique_lock lock(m_timelineSection);
+    m_timelineJumps.clear();
+    m_timelineLength = -1;
+    m_timelineSpan.reset();
+  }
+
+  AVFormatContext* ctx = m_pFormatContext;
+  if (!ctx || !ctx->pb || ctx->pb != m_ioContext || !m_pInput ||
+      !m_pInput->IsStreamType(DVDSTREAM_TYPE_FILE) || m_pInput->IsRealtime() ||
+      m_pInput->GetIPosTime() || ctx->duration_estimation_method != AVFMT_DURATION_FROM_PTS ||
+      !(ctx->pb->seekable & AVIO_SEEKABLE_NORMAL))
+    return;
+  const int64_t begin = avio_tell(ctx->pb);
+  const int64_t size = avio_size(ctx->pb);
+  const int64_t resume = ctx->pb->pos; // where the input is for the player's buffer
+  if (begin < 0 || size <= begin || resume < 0)
+    return;
+
+  // the reference stream: the first video stream that is read, else the first audio stream
+  int ref = -1;
+  for (const AVMediaType type : {AVMEDIA_TYPE_VIDEO, AVMEDIA_TYPE_AUDIO})
+  {
+    for (unsigned int i = 0; ref < 0 && i < ctx->nb_streams; ++i)
+    {
+      const AVStream* st = ctx->streams[i];
+      if (st->codecpar->codec_type == type && st->discard < AVDISCARD_ALL &&
+          !(st->disposition & AV_DISPOSITION_ATTACHED_PIC))
+        ref = static_cast<int>(i);
+    }
+  }
+
+  if (ref < 0)
+    return;
+
+  TimelineScanJob job;
+  job.format = ctx->iformat;
+  job.refId = ctx->streams[ref]->id;
+  job.refType = ctx->streams[ref]->codecpar->codec_type;
+  job.begin = begin;
+  job.size = size;
+  job.duration = ctx->duration;
+  job.startTime = ctx->start_time;
+  const auto started = std::chrono::steady_clock::now();
+
+  if (!URIUtils::IsInternetStream(m_pInput->GetFileName()))
+  {
+    TimelineScanInput in;
+    in.demuxer = this;
+    in.deadline = started + 1500ms;
+    const TimelineScanOutcome outcome = RunTimelineScan(job, in);
+    // the input where the player's buffer left it
+    if (m_pInput->Seek(resume, SEEK_SET) != resume)
+      CLog::Log(LOGERROR, "{} - the input could not go back to byte {}", __FUNCTION__, resume);
+    ApplyTimelineScan(outcome, started, false);
+    return;
+  }
+
+  // an internet source: a thread with a file of its own, so that neither the opening nor the playback waits
+  job.limits.samples = 8;
+  job.limits.maxReads = 40;
+  m_timelineAbort = false;
+  m_timelinePending = true;
+  m_timelineDeadline = started + TIMELINE_SCAN_TIME_INTERNET;
+  m_timelineThread = std::thread(
+      [this, job, url = m_pInput->GetURL(), started]()
+      {
+        TimelineScanOutcome outcome;
+        XFILE::CFile file;
+        TimelineScanInput in;
+        in.file = &file;
+        in.abort = &m_timelineAbort;
+        in.deadline = started + TIMELINE_SCAN_TIME_INTERNET;
+        if (file.Open(url, XFILE::READ_TRUNCATED | XFILE::READ_NO_CACHE))
+        {
+          // (a read that waits for the network ends when the demuxer ends)
+          file.IoControl(XFILE::IOControl::READ_ABORT,
+                         const_cast<std::atomic<bool>*>(&m_timelineAbort));
+          if (!m_timelineAbort)
+            outcome = RunTimelineScan(job, in);
+          file.Close();
+        }
+        else
+          CLog::Log(LOGDEBUG,
+                    "CDVDDemuxFFmpeg::ScanTimeline - the source could not be opened again");
+        if (!outcome.span && job.duration > 0 && job.duration != AV_NOPTS_VALUE)
+          outcome.span = static_cast<double>(job.duration) * DVD_TIME_BASE / AV_TIME_BASE;
+        if (!m_timelineAbort)
+          ApplyTimelineScan(outcome, started, true);
+        m_timelinePending = false;
+      });
+}
+
+void CDVDDemuxFFmpeg::ApplyTimelineScan(const TimelineScanOutcome& outcome,
+                                        std::chrono::steady_clock::time_point started,
+                                        bool background)
+{
+  using namespace KODI::VIDEOPLAYER::TIMELINE_MAP;
+  int length = -1;
+  if (!outcome.jumps.empty() && outcome.span)
+  {
+    const double parts = *outcome.span - Gap(outcome.jumps);
+    if (parts > 0.0)
+      length = static_cast<int>(DVD_TIME_TO_MSEC(parts));
+  }
+  {
+    std::unique_lock lock(m_timelineSection);
+    m_timelineJumps = outcome.jumps;
+    m_timelineSpan = outcome.span;
+    m_timelineLength = length;
+  }
 
   const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(
                       std::chrono::steady_clock::now() - started)
                       .count();
-  if (m_timelineJumps.empty())
+  const char* where = background ? ", in the background" : "";
+  if (outcome.jumps.empty())
   {
-    CLog::Log(LOGDEBUG, "{} - no jump in the times of the file ({} reads, {} ms{})", __FUNCTION__,
-              result.reads, ms,
-              !opened ? ", not read" : (result.complete ? "" : ", cut short by its limits"));
+    CLog::Log(
+        LOGDEBUG,
+        "CDVDDemuxFFmpeg::ScanTimeline - no jump in the times of the file ({} reads, {} ms{}{})",
+        outcome.reads, ms, where,
+        !outcome.opened ? ", not read" : (outcome.complete ? "" : ", cut short by its limits"));
     return;
   }
-  CLog::Log(LOGINFO,
-            "{} - the times of the file jump {} time(s): its parts last {:.3f} s, libavformat says "
-            "{:.3f} s ({} reads, {} ms{})",
-            __FUNCTION__, m_timelineJumps.size(), m_timelineLength / 1000.0,
-            ctx->duration > 0 && ctx->duration != AV_NOPTS_VALUE
-                ? static_cast<double>(ctx->duration) / AV_TIME_BASE
-                : 0.0,
-            result.reads, ms, result.complete ? "" : ", cut short by its limits");
-  for (const Jump& j : m_timelineJumps)
-    CLog::Log(LOGDEBUG, "{} - at byte {}: from {:.3f} s to {:.3f} s of the file", __FUNCTION__,
+  CLog::Log(
+      LOGINFO,
+      "CDVDDemuxFFmpeg::ScanTimeline - the times of the file jump {} time(s): its parts last "
+      "{:.3f} s, the time between its first and last timestamps is {:.3f} s ({} reads, {} ms{}{})",
+      outcome.jumps.size(), length / 1000.0, outcome.span ? *outcome.span / DVD_TIME_BASE : 0.0,
+      outcome.reads, ms, where, outcome.complete ? "" : ", cut short by its limits");
+  for (const Jump& j : outcome.jumps)
+    CLog::Log(LOGDEBUG,
+              "CDVDDemuxFFmpeg::ScanTimeline - at byte {}: from {:.3f} s to {:.3f} s of the file",
               j.bytes, j.end / DVD_TIME_BASE, j.first / DVD_TIME_BASE);
+}
+
+// Hades: the scan of an internet source ends at once (its reads that wait for the network, too), and its
+// thread is joined
+void CDVDDemuxFFmpeg::StopTimelineScan()
+{
+  if (!m_timelineThread.joinable())
+    return;
+  m_timelineAbort = true;
+  m_timelineThread.join();
+  m_timelinePending = false;
+}
+
+void CDVDDemuxFFmpeg::WaitTimelineScan()
+{
+  if (!m_timelinePending)
+    return;
+  const auto waited = std::chrono::steady_clock::now();
+  while (m_timelinePending && std::chrono::steady_clock::now() < m_timelineDeadline + 500ms &&
+         !Aborted())
+    KODI::TIME::Sleep(10ms);
+  CLog::Log(LOGDEBUG, "{} - waited {} ms for the scan of the file{}", __FUNCTION__,
+            std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() -
+                                                                  waited)
+                .count(),
+            m_timelinePending ? ", which goes on" : "");
 }
 
 void CDVDDemuxFFmpeg::PrepareTimeline()
 {
-  if (m_timelineJumps.empty() || TimelineReady() || !m_pFormatContext)
+  WaitTimelineScan();
+  {
+    std::unique_lock lock(m_timelineSection);
+    if (m_timelineJumps.empty())
+      return;
+  }
+  if (TimelineReady() || !m_pFormatContext)
     return;
   XbmcThreads::EndTime<> timer(1000ms);
   while (!IsTransportStreamReady())
@@ -3696,7 +3851,12 @@ std::vector<KODI::VIDEOPLAYER::TIMELINE_MAP::Jump> CDVDDemuxFFmpeg::TimelineJump
   std::vector<KODI::VIDEOPLAYER::TIMELINE_MAP::Jump> jumps;
   if (!m_pFormatContext)
     return jumps;
-  for (const auto& j : m_timelineJumps)
+  std::vector<KODI::VIDEOPLAYER::TIMELINE_MAP::Jump> found;
+  {
+    std::unique_lock lock(m_timelineSection);
+    found = m_timelineJumps;
+  }
+  for (const auto& j : found)
     jumps.push_back({ConvertTimestamp(static_cast<int64_t>(j.end), DVD_TIME_BASE, 1),
                      ConvertTimestamp(static_cast<int64_t>(j.first), DVD_TIME_BASE, 1), j.bytes});
   return jumps;
@@ -3725,8 +3885,11 @@ int CDVDDemuxFFmpeg::GetStreamLength()
     return 0;
 
   // Hades: the length of the parts of a file whose times jump (ScanTimeline())
-  if (m_timelineLength > 0)
-    return m_timelineLength;
+  {
+    std::unique_lock lock(m_timelineSection);
+    if (m_timelineLength > 0)
+      return m_timelineLength;
+  }
 
   if (m_pFormatContext->duration < 0 ||
       m_pFormatContext->duration == AV_NOPTS_VALUE)
@@ -3741,10 +3904,12 @@ int CDVDDemuxFFmpeg::GetStreamLength()
 // first and the last timestamps less every jump, those of the scan and those of playback
 int CDVDDemuxFFmpeg::TimelineLength(double found)
 {
-  if (found == 0.0 || !m_timelineSpan || !m_pFormatContext)
-    return GetStreamLength();
-  const double length =
-      *m_timelineSpan - KODI::VIDEOPLAYER::TIMELINE_MAP::Gap(m_timelineJumps) - found;
+  double length = 0.0;
+  {
+    std::unique_lock lock(m_timelineSection);
+    if (found != 0.0 && m_timelineSpan && m_pFormatContext)
+      length = *m_timelineSpan - KODI::VIDEOPLAYER::TIMELINE_MAP::Gap(m_timelineJumps) - found;
+  }
   return length > 0.0 ? static_cast<int>(DVD_TIME_TO_MSEC(length)) : GetStreamLength();
 }
 

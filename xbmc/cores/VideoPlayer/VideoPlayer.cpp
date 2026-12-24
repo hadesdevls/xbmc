@@ -2220,7 +2220,7 @@ void CVideoPlayer::Prepare()
       {
         if (auto* ffmpeg = dynamic_cast<CDVDDemuxFFmpeg*>(m_pDemuxer.get()))
           ffmpeg->PrepareTimeline();
-        SeedTimeline();
+        SeedTimeline(true);
         if (m_timeline.HasJumps())
         {
           partOffset = m_timeline.At(DVD_MSEC_TO_TIME(demuxMs)).offset;
@@ -3804,31 +3804,54 @@ double CVideoPlayer::SeekIntoPart(double targetPlayer,
 }
 
 // Hades: the parts of the file found when the demuxer opened it (CDVDDemuxFFmpeg::ScanTimeline()), as
-// soon as the demuxer's time has its origin (a transport stream: after its first packets), so that a seek
-// can go to a part that playback has not met yet (KODI::VIDEOPLAYER::TIMELINE_MAP). A map that playback
-// has already filled stays.
-void CVideoPlayer::SeedTimeline()
+// soon as the demuxer's time has its origin (a transport stream: after its first packets) and the scan has
+// ended (an internet source is scanned in the background), so that a seek can go to a part that playback has
+// not met yet (KODI::VIDEOPLAYER::TIMELINE_MAP). Where playback has already put jumps in the map, those of
+// the scan go in with them (CTimelineMap::Merge()); \p seeking: a seek follows, which takes the offset of the
+// part it goes to from the map.
+void CVideoPlayer::SeedTimeline(bool seeking)
 {
+  using namespace KODI::VIDEOPLAYER::TIMELINE_MAP;
   if (m_timelineSeeded || !m_pDemuxer || !m_pInputStream)
     return;
   auto* ffmpeg = dynamic_cast<CDVDDemuxFFmpeg*>(m_pDemuxer.get());
   if (ffmpeg && !ffmpeg->TimelineReady())
     return;
-  m_timelineSeeded = true;
   if (!ffmpeg || m_pInputStream->GetIPosTime())
-    return;
-  const auto jumps = ffmpeg->TimelineJumps();
-  if (jumps.empty())
-    return;
-  if (m_timeline.HasJumps())
   {
-    // (the jumps that playback found can be those of the demuxer, which its length has already)
-    m_timelineFoundApart = false;
+    m_timelineSeeded = true;
     return;
   }
-  m_timeline.Seed(jumps);
-  CLog::Log(LOGDEBUG, "VideoPlayer: the file has {} parts, known before playback meets them",
-            m_timeline.Parts());
+  const auto jumps = ffmpeg->TimelineJumps();
+  if (jumps.empty())
+  {
+    m_timelineSeeded = true;
+    return;
+  }
+  if (!m_timeline.HasJumps())
+  {
+    m_timelineSeeded = true;
+    m_timeline.Seed(jumps);
+    CLog::Log(LOGDEBUG, "VideoPlayer: the file has {} parts, known before playback meets them",
+              m_timeline.Parts());
+    return;
+  }
+  switch (m_timeline.Merge(jumps, seeking ? -1 : LastPacketPosition()))
+  {
+    case MergeResult::MERGED:
+      m_timelineSeeded = true;
+      CLog::Log(LOGDEBUG,
+                "VideoPlayer: the file has {} parts, those that playback met and those of the scan",
+                m_timeline.Parts());
+      break;
+    case MergeResult::LATER:
+      break;
+    case MergeResult::NEVER:
+      // (the jumps that playback found can be those of the demuxer, which its length has already)
+      m_timelineSeeded = true;
+      m_timelineFoundApart = false;
+      break;
+  }
 }
 
 bool CVideoPlayer::CheckContinuity(CCurrentStream& current, DemuxPacket* pPacket)
@@ -3944,7 +3967,7 @@ int CVideoPlayer::DemuxStreamLength() const
 {
   if (!m_pDemuxer)
     return 0;
-  if (m_timelineFoundApart && m_pInputStream && !m_pInputStream->GetIPosTime())
+  if (m_timelineSeeded && m_timelineFoundApart && m_pInputStream && !m_pInputStream->GetIPosTime())
   {
     const double found = m_timeline.FoundGap();
     auto* ffmpeg = dynamic_cast<CDVDDemuxFFmpeg*>(m_pDemuxer.get());
@@ -4692,8 +4715,12 @@ void CVideoPlayer::HandleMessages()
 
       // Hades: the target is a time of the player; in a file with jumps, the demuxer has it at that
       // time plus the offset of the part that holds it, and the packets read from there take that
-      // offset (KODI::VIDEOPLAYER::TIMELINE_MAP). Without jumps the offset is 0: as before.
-      SeedTimeline();
+      // offset (KODI::VIDEOPLAYER::TIMELINE_MAP). Without jumps the offset is 0: as before. The scan of
+      // an internet source, in the background, is waited for while it runs (CDVDDemuxFFmpeg::ScanTimeline()).
+      if (auto* ffmpeg = dynamic_cast<CDVDDemuxFFmpeg*>(m_pDemuxer.get());
+          ffmpeg && m_pInputStream->GetIPosTime() == nullptr)
+        ffmpeg->WaitTimelineScan();
+      SeedTimeline(true);
       const double targetPlayer = DVD_MSEC_TO_TIME(time);
       double partOffset = m_offset_pts;
       const bool mapped = m_pInputStream->GetIPosTime() == nullptr && m_timeline.HasJumps();

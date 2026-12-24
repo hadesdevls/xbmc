@@ -12,6 +12,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <iterator>
 #include <limits>
 #include <optional>
@@ -65,6 +66,14 @@ struct Segment
 
 //! within this, a jump found again is the one found before (DVD time: 1 s)
 inline constexpr double SAME_JUMP = 1000000.0;
+
+//! Hades: what CTimelineMap::Merge() did
+enum class MergeResult
+{
+  MERGED, //!< the parts of the scan are in the map
+  LATER, //!< playback is past a jump of the scan that it has not met: at a seek, which takes its offset from the map
+  NEVER, //!< a part found by playback has no place in the file (its bytes are not known)
+};
 
 //! Hades: a jump found by the scan of the file (TimelineScan.h) is met in playback on the end of the stream
 //! that meets it, which can be later or earlier than that of the stream the scan read; within this, with the
@@ -141,6 +150,93 @@ public:
       if (from > m_segments.back().from)
         m_segments.push_back({from, offset, j.bytes, j.first - j.end, true});
     }
+  }
+
+  /*!
+   * \brief Hades: the parts found by the scan of the file when playback has already put jumps in the map (the scan
+   * of an internet source ends in the background, TimelineScan.h)
+   * \param jumps as Seed() takes them
+   * \param position the byte that playback reads, or -1 at a seek (the offset of the part it goes to comes from
+   * the map)
+   *
+   * A part found by playback whose jump has the same step of the demuxer's times as one of the scan (within the
+   * margins of Found()) is that jump, the nearest in the file: it is counted by the scan from now on (FoundGap()).
+   * The other jumps of the scan go in as Found() puts a new one: the parts after each one in the file move by its
+   * gap. Where one of them lies before \p position, playback is in a part whose offset lacks it (it went there by
+   * a seek before the map had it): not now (LATER), at the next seek.
+   */
+  template<typename Jumps>
+  MergeResult Merge(const Jumps& jumps, int64_t position)
+  {
+    for (const Segment& s : m_segments)
+    {
+      if (std::isfinite(s.from) && s.bytes < 0)
+        return MergeResult::NEVER;
+    }
+    // each part of playback: the jump of the scan with the same step, the nearest in the file
+    std::vector<int> partOf(jumps.size(), -1);
+    for (std::size_t i = 0; i < m_segments.size(); ++i)
+    {
+      const Segment& s = m_segments[i];
+      if (!std::isfinite(s.from) || s.seeded)
+        continue;
+      int nearest = -1;
+      for (std::size_t k = 0; k < jumps.size(); ++k)
+      {
+        const auto& j = jumps[k];
+        if (std::fabs(s.from + s.offset - j.first) >= SAME_JUMP_ANY_STREAM ||
+            std::fabs(s.gap - (j.first - j.end)) >= SAME_JUMP)
+          continue;
+        if (nearest < 0 ||
+            std::llabs(s.bytes - j.bytes) < std::llabs(s.bytes - jumps[nearest].bytes))
+          nearest = static_cast<int>(k);
+      }
+      if (nearest >= 0 && (partOf[nearest] < 0 || std::llabs(s.bytes - jumps[nearest].bytes) <
+                                                      std::llabs(m_segments[partOf[nearest]].bytes -
+                                                                 jumps[nearest].bytes)))
+        partOf[nearest] = static_cast<int>(i);
+    }
+    if (position >= 0)
+    {
+      for (std::size_t k = 0; k < jumps.size(); ++k)
+      {
+        if (partOf[k] < 0 && jumps[k].bytes <= position)
+          return MergeResult::LATER;
+      }
+    }
+    for (const int i : partOf)
+    {
+      if (i >= 0)
+        m_segments[i].seeded = true;
+    }
+    for (std::size_t k = 0; k < jumps.size(); ++k)
+    {
+      if (partOf[k] >= 0)
+        continue;
+      const auto& j = jumps[k];
+      const double gap = j.first - j.end;
+      // the part before it in the file
+      const Segment* before = &m_segments.front();
+      for (const Segment& s : m_segments)
+      {
+        if (s.bytes <= j.bytes && s.bytes >= before->bytes)
+          before = &s;
+      }
+      const double from = j.end - before->offset;
+      const double offset = before->offset + gap;
+      for (Segment& s : m_segments)
+      {
+        if (std::isfinite(s.from) && s.bytes > j.bytes)
+        {
+          s.from -= gap;
+          s.offset += gap;
+        }
+      }
+      m_segments.push_back({from, offset, j.bytes, gap, true});
+      std::stable_sort(m_segments.begin(), m_segments.end(),
+                       [](const Segment& x, const Segment& y) { return x.from < y.from; });
+    }
+    return MergeResult::MERGED;
   }
 
   //! the sum of the jumps that playback found and Seed() did not have (DVD time): the length of the parts is the
