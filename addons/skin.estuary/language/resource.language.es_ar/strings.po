@@ -7238,3 +7238,8 @@ msgstr "Margen hasta las barras negras"
 msgctxt "#64562"
 msgid "For Inside the picture, next to the bars, above: how far subtitles sit from the black bars, measured as Vertical margin measures it. A lower value brings them closer to the bars. Vertical margin, at the Expert level, still places subtitles in films without bars, so films with bars and films without them each keep their own margin. The first time this version starts, it takes the value of Vertical margin, so nothing moves until you change it."
 msgstr "Para Dentro de la imagen, junto a las barras, arriba: a qué distancia de las barras negras quedan los subtítulos, medida como la mide Margen vertical. Un valor más bajo los acerca a las barras. Margen vertical, en el nivel Experto, sigue colocando los subtítulos en las películas sin barras, así que las películas con barras y las que no las tienen conservan cada una su margen. La primera vez que arranca esta versión toma el valor de Margen vertical, así que nada se mueve hasta que lo cambies."
+
+#: xbmc/settings/dialogs/GUIDialogSettingsBase.cpp
+msgctxt "#64563"
+msgid "Changed from its default: %s"
+msgstr "Cambiado respecto a su valor predeterminado: %s"

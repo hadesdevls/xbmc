@@ -182,7 +182,7 @@ bool CGUIDialogSettingsBase::OnMessage(CGUIMessage& message)
         m_iSetting = m_focusedControlID;
         std::shared_ptr<CSetting> setting = GetSettingControl(m_focusedControlID)->GetSetting();
         if (setting)
-          description = setting->GetHelp();
+          description = HadesHelp(setting);
       }
 
       // set the description of the currently focused category/setting
@@ -570,6 +570,123 @@ void CGUIDialogSettingsBase::UpdateControlsOfSetting(const std::string& settingI
       }
     }
   }
+
+  // Hades: and the help of the setting that has the focus, which says whether it is at its default
+  const BaseSettingControlPtr focused = GetSettingControl(m_iSetting);
+  if (focused && focused->GetSetting() && focused->GetSetting()->GetId() == settingId &&
+      GetFocusedControlID() == m_iSetting)
+    SetDescription(HadesHelp(focused->GetSetting()));
+}
+
+CVariant CGUIDialogSettingsBase::HadesHelp(const std::shared_ptr<CSetting>& setting) const
+{
+  // (only the settings that Hades adds, whose ids all have ".hades"; a setting at its default says nothing more, as
+  // before)
+  if (setting->GetId().find(".hades") == std::string::npos || setting->IsDefault())
+    return CVariant{setting->GetHelp()};
+  const std::string value = HadesDefaultText(setting);
+  if (value.empty())
+    return CVariant{setting->GetHelp()};
+  std::string line = CGUIUtils::GetHadesString(64563, 64563);
+  StringUtils::Replace(line, "%s", value);
+  // (first, and in bold: the box of the help shows its first lines and scrolls to the others only after some
+  // seconds, and the help of most settings of Hades is longer than that box)
+  const std::string said = "[B]" + line + "[/B]";
+  const std::string help = setting->GetHelp() >= 0 ? GetLocalizedString(setting->GetHelp()) : "";
+  return CVariant{help.empty() ? said : said + "[CR]" + help};
+}
+
+std::string CGUIDialogSettingsBase::HadesDefaultText(const std::shared_ptr<CSetting>& setting) const
+{
+  const std::shared_ptr<const ISettingControl> control = setting->GetControl();
+  const std::string controlType = control ? control->GetType() : "";
+  switch (setting->GetType())
+  {
+    case SettingType::Boolean:
+      // (Kodi's "On" and "Off")
+      return GetLocalizedString(std::static_pointer_cast<const CSettingBool>(setting)->GetDefault() ? 16041
+                                                                                                    : 16039);
+
+    case SettingType::Integer:
+    {
+      const auto integer = std::static_pointer_cast<const CSettingInt>(setting);
+      const int value = integer->GetDefault();
+      if (controlType == "slider")
+        return CGUIControlSliderSetting::GetText(setting, CVariant{value}, CVariant{integer->GetMinimum()},
+                                                 CVariant{integer->GetStep()},
+                                                 CVariant{integer->GetMaximum()}, this);
+      switch (integer->GetOptionsType())
+      {
+        case SettingOptionsType::StaticTranslatable:
+          for (const auto& option : integer->GetTranslatableOptions())
+            if (option.value == value)
+              return GetLocalizedString(option.label);
+          return "";
+        case SettingOptionsType::Static:
+          for (const auto& option : integer->GetOptions())
+            if (option.value == value)
+              return option.label;
+          return "";
+        case SettingOptionsType::Dynamic:
+          // (as the control was filled: filling them again may change the value of the setting)
+          for (const auto& option : integer->GetDynamicOptions())
+            if (option.value == value)
+              return option.label;
+          return "";
+        default:
+          break;
+      }
+      // a spinner of numbers, as GetIntegerOptions() of the setting controls words each of them
+      const auto range = std::dynamic_pointer_cast<const CSettingControlFormattedRange>(control);
+      if (range && value == integer->GetMinimum() && range->GetMinimumLabel() > -1)
+        return GetLocalizedString(range->GetMinimumLabel());
+      if (range && range->GetFormatLabel() > -1)
+        return StringUtils::Format(GetLocalizedString(range->GetFormatLabel()), value);
+      if (range && !range->GetFormatString().empty())
+        return StringUtils::Format(range->GetFormatString(), value);
+      return std::to_string(value);
+    }
+
+    case SettingType::Number:
+    {
+      const auto number = std::static_pointer_cast<const CSettingNumber>(setting);
+      if (controlType == "slider")
+        return CGUIControlSliderSetting::GetText(setting, CVariant{number->GetDefault()},
+                                                 CVariant{number->GetMinimum()}, CVariant{number->GetStep()},
+                                                 CVariant{number->GetMaximum()}, this);
+      return StringUtils::Format("{:g}", number->GetDefault());
+    }
+
+    case SettingType::String:
+    {
+      const auto string = std::static_pointer_cast<const CSettingString>(setting);
+      const std::string& value = string->GetDefault();
+      switch (string->GetOptionsType())
+      {
+        case SettingOptionsType::StaticTranslatable:
+          for (const auto& option : string->GetTranslatableOptions())
+            if (option.second == value)
+              return GetLocalizedString(option.first);
+          return "";
+        case SettingOptionsType::Static:
+          for (const auto& option : string->GetOptions())
+            if (option.value == value)
+              return option.label;
+          return "";
+        case SettingOptionsType::Dynamic:
+          for (const auto& option : string->GetDynamicOptions())
+            if (option.value == value)
+              return option.label;
+          return "";
+        default:
+          // (an empty text says nothing)
+          return value;
+      }
+    }
+
+    default:
+      return "";
+  }
 }
 
 void CGUIDialogSettingsBase::PostSettingChange(const std::string& settingId, bool property) const
@@ -879,9 +996,9 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   // Hades: the gamut of the SDR output of HDR mapped to SDR (System > Display): label, help (Estuary: the core id
   // less 8000)
   // (2.0) the groups of System > HDR (SDR output, menus and subtitles in HDR, HDR10 and HDR10+ for your display), the
-  // gamut of the SDR output of an SDR video, and subtitles in films with black bars and their margin (Player >
-  // Subtitles): the same numbers in Estuary
-  if (labelId >= 64551 && labelId <= 64562)
+  // gamut of the SDR output of an SDR video, subtitles in films with black bars and their margin (Player >
+  // Subtitles), and what the help of a setting of Hades says of its default (HadesHelp()): the same numbers in Estuary
+  if (labelId >= 64551 && labelId <= 64563)
     return CGUIUtils::GetHadesString(labelId, labelId);
   if (labelId == 62470 || labelId == 62471)
     return CGUIUtils::GetHadesString(labelId, labelId - 8000);
