@@ -25,6 +25,7 @@
 #include <mutex>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string_view>
 #include <thread>
 #include <utility>
 
@@ -76,6 +77,38 @@ constexpr size_t maxRequestBufferLength = 4 * 1024 * 1024;
 
 // Output queued for a peer that has stopped reading, beyond which it is dropped
 constexpr size_t maxQueuedOutput = 16 * 1024 * 1024;
+
+// Hades: the head of the request for a WebSocket, with what a browser puts in it
+constexpr size_t maxHead = 16 * 1024;
+
+enum class Opening
+{
+  NOTHING_YET,
+  JSON,
+  HTTP,
+  OTHER,
+};
+
+/*!
+ * \brief Hades: what a connection begins with, and where that is.
+ *
+ * A browser can be made to send anything that is not JSON here: a request of HTTP with JSON in its body, or the first
+ * message of TLS, with what a page chose inside. So JSON is only what is JSON from the first letter on.
+ */
+Opening OpeningOf(std::string_view first, size_t& at)
+{
+  constexpr std::string_view BOM = "\xEF\xBB\xBF";
+  at = first.starts_with(BOM) ? BOM.size() : 0;
+  if (!at && BOM.starts_with(first))
+    return Opening::NOTHING_YET;
+  at = first.find_first_not_of(std::string_view(" \t\r\n\0", 5), at);
+  if (at == std::string_view::npos)
+    return Opening::NOTHING_YET;
+  const char c = first[at];
+  if (c == '{' || c == '[')
+    return Opening::JSON;
+  return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ? Opening::HTTP : Opening::OTHER;
+}
 
 // The server the calling thread runs requests for, if it is a request worker
 thread_local const CTCPServer* currentWorkerOf = nullptr;
@@ -308,27 +341,10 @@ void CTCPServer::Process()
           bool close = false;
           if (nread > 0)
           {
-            std::string response;
-            if (m_connections[i]->IsNew())
-            {
-              CWebSocket *websocket = CWebSocketManager::Handle(buffer, nread, response);
-
-              if (!response.empty())
-                m_connections[i]->Send(response.c_str(), response.size());
-
-              if (websocket != NULL)
-              {
-                // Replace the CTCPClient with a CWebSocketClient
-                auto upgraded = std::make_shared<CWebSocketClient>(websocket, *(m_connections[i]));
-                m_connections[i]->HandOver(*upgraded);
-                m_connections[i] = std::move(upgraded);
-              }
-            }
-
-            if (response.empty())
-            {
+            if (!m_connections[i]->m_opened)
+              Open(m_connections[i], buffer, nread);
+            else
               m_connections[i]->Enqueue(m_connections[i], this, buffer, nread);
-            }
           }
           else if (nread == 0)
           {
@@ -408,6 +424,52 @@ void CTCPServer::Process()
   }
 
   Deinitialize();
+}
+
+void CTCPServer::Open(std::shared_ptr<CTCPClient>& client, const char* buffer, int length)
+{
+  client->m_first.append(buffer, length);
+  size_t at = 0;
+  const Opening opening = OpeningOf(client->m_first, at);
+  if (opening == Opening::JSON)
+  {
+    const std::string first = std::exchange(client->m_first, {});
+    client->m_opened = true;
+    client->Enqueue(client, this, first.data(), static_cast<int>(first.size()));
+    return;
+  }
+
+  std::string response;
+  const size_t end = opening == Opening::HTTP ? client->m_first.find("\r\n\r\n", at) : std::string::npos;
+  if (end != std::string::npos)
+  {
+    const std::string first = std::exchange(client->m_first, {});
+    CWebSocket* websocket = CWebSocketManager::Handle(first.data() + at, end + 4 - at, response);
+    if (websocket && !response.empty())
+    {
+      client->Send(response.c_str(), response.size());
+      // Replace the CTCPClient with a CWebSocketClient
+      auto upgraded = std::make_shared<CWebSocketClient>(websocket, *client);
+      client->HandOver(*upgraded);
+      client = std::move(upgraded);
+      client->m_opened = true;
+      if (first.size() > end + 4)
+        client->Enqueue(client, this, first.data() + end + 4, static_cast<int>(first.size() - end - 4));
+      return;
+    }
+    delete websocket;
+  }
+  else if (opening != Opening::OTHER && client->m_first.size() <= maxHead)
+    return;
+
+  // Nothing of what comes after it is read, and the connection goes once this is written
+  CLog::Log(LOGINFO, "JSONRPC Server: closed a connection that is neither JSON nor a WebSocket");
+  if (response.empty() && opening == Opening::HTTP)
+    response = "HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n";
+  client->m_first.clear();
+  if (!response.empty())
+    client->Send(response.c_str(), response.size());
+  client->EndInput();
 }
 
 bool CTCPServer::PrepareDownload(const char *path, CVariant &details, std::string &protocol)

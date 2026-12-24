@@ -62,6 +62,10 @@ namespace JSONRPC
     bool InitializeTCP();
     void Deinitialize();
 
+    class CTCPClient;
+    //! Hades: what a connection is for, by the first that comes of it: JSON, a WebSocket, or neither, and then it ends
+    void Open(std::shared_ptr<CTCPClient>& client, const char* buffer, int length);
+
     class CTCPClient : public IClient
     {
     public:
@@ -143,6 +147,9 @@ namespace JSONRPC
       sockaddr_storage m_cliaddr;
       socklen_t m_addrlen;
       CCriticalSection m_critSection;
+      // Hades: the server thread's alone, CTCPServer::Open()
+      std::string m_first; //!< what came, until it is known what it is for
+      bool m_opened{false}; //!< it is known
 
     protected:
       void Copy(const CTCPClient& client);
