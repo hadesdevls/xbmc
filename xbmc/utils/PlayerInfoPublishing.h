@@ -28,6 +28,7 @@ constexpr const char* CHECK_RUNNING_PROPERTY = "hades.check.running";
 constexpr const char* DETAIL_API = "hades.info.api";
 constexpr const char* SCOPED_REQUEST = "hades.info.request";
 constexpr const char* DETAIL_REVISION = "hades.info.revision";
+constexpr const char* DETAIL_SAMPLE = "hades.info.sample";
 constexpr std::string_view DETAIL_PREFIX{"hades.info.request."};
 
 struct ScopedRequest
@@ -86,6 +87,8 @@ public:
 
   std::string Read(const std::string& key, Time now) const
   {
+    if (key == DETAIL_SAMPLE)
+      return m_sample ? std::to_string(m_sample) : "";
     if (key == DETAIL_REVISION)
       return m_revision ? std::to_string(m_revision) : "";
     if (!Valid(key))
@@ -99,7 +102,7 @@ public:
     Invalidate();
     m_request.reset();
     m_named.clear();
-    m_revision = 0;
+    m_sample = m_revision = 0;
     m_epoch.store(Next(), std::memory_order_release);
   }
 
@@ -109,14 +112,30 @@ public:
   //! fields. A cleared or replaced Home cannot finish an older publication.
   uint64_t Begin()
   {
-    m_revision = 0;
+    m_sample = m_revision = 0;
     return Epoch();
   }
 
-  void Finish(uint64_t epoch)
+  //! Output and Dolby Vision properties have their own clock. A change
+  //! interrupts a check sample, but leaves the detail revision alone.
+  uint64_t Pause()
+  {
+    if (!m_sample)
+      return 0;
+    m_sample = 0;
+    return Epoch();
+  }
+
+  //! A completed sample is useful even for audio and before a video
+  //! settles. Only settled video details get a revision.
+  void Finish(uint64_t epoch, bool settled)
   {
     if (epoch == Epoch())
-      m_revision = Next();
+    {
+      m_sample = Next();
+      if (settled)
+        m_revision = m_sample;
+    }
   }
 
 private:
@@ -151,6 +170,7 @@ private:
   std::map<std::string, Time> m_named;
   std::atomic<uint64_t> m_epoch{Next()};
   uint64_t m_revision{0};
+  uint64_t m_sample{0};
 };
 
 //! What of the player information is published at a frame: its values (the hades.out.*,

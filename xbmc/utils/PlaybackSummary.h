@@ -166,7 +166,7 @@ public:
   }
 
   State GetState() const { return m_state; }
-  bool ReadyFor(unsigned int video) const { return m_state == State::READY && video == m_video; }
+  bool CanSample(unsigned int video) const { return m_state == State::NONE || video == m_video; }
 
 private:
   State m_state{State::NONE};

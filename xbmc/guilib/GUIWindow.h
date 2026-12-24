@@ -208,7 +208,8 @@ public:
   bool PlayerInfoRequested(std::chrono::steady_clock::time_point now);
   uint64_t PlayerInfoEpoch() const;
   uint64_t BeginPlayerInfo();
-  void FinishPlayerInfo(uint64_t epoch);
+  uint64_t PausePlayerInfo();
+  void FinishPlayerInfo(uint64_t epoch, bool settled);
 
   /*! \brief Retrieve names of all properties of this window
    \return the property names

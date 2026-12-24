@@ -640,7 +640,7 @@ namespace XBMCAddon
       if (iWindowId == WINDOW_HOME)
       {
         if (!m_homeLifetime || !m_homeLifetime->valid || lowerKey == DETAIL_API ||
-            lowerKey == DETAIL_REVISION)
+            lowerKey == DETAIL_REVISION || lowerKey == DETAIL_SAMPLE)
           return;
         if (lowerKey == SCOPED_REQUEST)
         {
@@ -671,7 +671,8 @@ namespace XBMCAddon
           return "1";
         if (lowerKey == SCOPED_REQUEST)
           return m_playerInfoRequest && m_playerInfoRequest->valid ? "1" : "";
-        if (lowerKey == DETAIL_REVISION || lowerKey.starts_with(DETAIL_PREFIX))
+        if (lowerKey == DETAIL_REVISION || lowerKey == DETAIL_SAMPLE ||
+            lowerKey.starts_with(DETAIL_PREFIX))
           return ref(window)->GetPlayerInfoRequest(lowerKey);
       }
       std::string value = ref(window)->GetProperty(lowerKey).asString();

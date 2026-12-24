@@ -1260,11 +1260,17 @@ uint64_t CGUIWindow::BeginPlayerInfo()
   return m_playerInfoReaders ? m_playerInfoReaders->Begin() : 0;
 }
 
-void CGUIWindow::FinishPlayerInfo(uint64_t epoch)
+uint64_t CGUIWindow::PausePlayerInfo()
+{
+  std::unique_lock<CCriticalSection> lock(*this);
+  return m_playerInfoReaders ? m_playerInfoReaders->Pause() : 0;
+}
+
+void CGUIWindow::FinishPlayerInfo(uint64_t epoch, bool settled)
 {
   std::unique_lock<CCriticalSection> lock(*this);
   if (m_playerInfoReaders)
-    m_playerInfoReaders->Finish(epoch);
+    m_playerInfoReaders->Finish(epoch, settled);
 }
 
 std::vector<std::string> CGUIWindow::GetPropertyNames() const

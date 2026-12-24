@@ -13996,11 +13996,14 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
   // adapted to the display, the upscaler), from their last window (ConversionPassTimes())
   if (!native && m_dvConvertBridge && now - m_convPassesAt < std::chrono::seconds(12))
     info["hades.dv.passes"] = m_convPasses;
+  std::optional<uint64_t> outputEpoch;
   for (const auto& [key, value] : info)
   {
     auto& published = m_dvPublished[key];
     if (published != value)
     {
+      if (m_playerInfoShown && !outputEpoch)
+        outputEpoch = home->PausePlayerInfo();
       // (Hades: a value of the page that changes while it is open is lit for a moment)
       if (m_playerInfoPage && InfoFlashKey(key))
         m_infoFlash.Observe(key, published, value, now);
@@ -14008,6 +14011,8 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
       published = value;
     }
   }
+  if (outputEpoch && *outputEpoch)
+    home->FinishPlayerInfo(*outputEpoch, false);
   // Hades: the kind of signal, for the picture mode of a projector (network/ProjectorFeed.h); a
   // connector without HDR_OUTPUT_METADATA cannot send HDR: it sends SDR (an unreadable blob says
   // nothing)
@@ -17632,9 +17637,15 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary)
     }
   }
 #ifdef HAVE_DVBRIDGE
-  if (publishing.values && m_playSummary.ReadyFor(detailsVideo) &&
+  if (publishing.values && m_playSummary.CanSample(detailsVideo) &&
       detailsVideo == DVBRIDGE::VideoNumber())
-    home->FinishPlayerInfo(detailsEpoch);
+  {
+    const bool settled = m_playSummary.GetState() == KODI::UTILS::PLAYBACK_SUMMARY::State::READY;
+    home->FinishPlayerInfo(detailsEpoch, settled);
+  }
+#else
+  if (publishing.values)
+    home->FinishPlayerInfo(detailsEpoch, false);
 #endif
   // Hades: what changed is lit (hades.f.<key without "hades.">: 1) and put out again
   const auto flash = [home](const std::string& key, bool lit) {
