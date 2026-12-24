@@ -477,6 +477,18 @@ protected:
   void SetSubtitleVisibleInternal(bool bVisible);
   void ReopenSubtitleStream(const SelectionStream& stream);
   bool RereadSubtitleData();
+  /*!
+   * \brief Hades: whether the subtitle packets of every stream are kept as they are read
+   *        (CSubtitleTrackMemory): a file, not realtime, on the timeline of its demuxer
+   */
+  bool SubtitleTracksKept() const;
+  //! Hades: a packet the demuxer read, kept if it is one of a subtitle stream (m_subtitleTracks)
+  void KeepSubtitlePacket(const CDemuxStream* stream, const DemuxPacket* packet);
+  /*!
+   * \brief Hades: the subtitle stream just opened gets what it needs now from what was read
+   * \return false if the memory does not hold it (the stream is read again from the file)
+   */
+  bool GiveBackSubtitles();
 
   enum SubtitleChange
   {
@@ -763,6 +775,9 @@ protected:
   std::unique_ptr<CVideoPlayerSubtitle> m_VideoPlayerSubtitle;
   // Hades: the subtitle lines on screen after a seek, stored before where the demuxer reads again
   std::unique_ptr<CSubtitleSeekSearch> m_subtitleSearch = std::make_unique<CSubtitleSeekSearch>();
+  // Hades: the subtitle packets of every stream as read, for a switch of stream (on the player's
+  // thread only)
+  CSubtitleTrackMemory m_subtitleTracks;
   uint32_t m_cacheReadRate{0}; //!< bytes/s the cache read while playing (last known)
   std::unique_ptr<CDVDTeletextData> m_VideoPlayerTeletext;
   std::unique_ptr<CDVDRadioRDSData> m_VideoPlayerRadioRDS;
