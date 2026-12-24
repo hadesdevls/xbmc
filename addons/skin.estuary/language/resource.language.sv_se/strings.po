@@ -4824,13 +4824,13 @@ msgstr "rutor kom för sent för skärmen under de senaste 30 sekunderna av jäm
 #. Hades, sentence, after frames late, with the graphics busy, before the percent they are in use (frames_gpu)
 msgctxt "#52755"
 msgid "Frames come too late for the display: the graphics are busy, in use at"
-msgstr "Rutor kommer för sent för skärmen: grafiken är upptagen, används till"
+msgstr "Bildrutor kommer för sent för skärmen: grafiken är upptagen, används till"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, sentence, after frames lost while the stream buffered (frames_buffering)
 msgctxt "#52757"
 msgid "Frames were lost while the video was buffering: the network or the source cannot keep up."
-msgstr "Rutor förlorades medan videon buffrade: nätverket eller källan hänger inte med."
+msgstr "Bildrutor förlorades medan videon buffrade: nätverket eller källan hänger inte med."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, sentence: fidelity step-down
@@ -5330,6 +5330,12 @@ msgstr "anpassade"
 msgctxt "#52812"
 msgid "Speakers"
 msgstr "Högtalare"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, note where there are none
+msgctxt "#52815"
+msgid "The levels are shown while Hades uses the Dolby Vision of the video."
+msgstr "Nivåerna visas medan Hades använder videons Dolby Vision."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value: the video is decoded by the graphics card, then its interface in brackets

@@ -3447,7 +3447,7 @@ msgstr "Hetta HDR-videoið verður sent sum SDR, sum \"Spæl HDR-video sum SDR\"
 #. Hades, what to do: the setting that sends an HDR video as SDR (#52590), and where it is
 msgctxt "#52597"
 msgid "To send it as HDR, set \"Play HDR videos as SDR\" to Never (Settings > System > HDR, Advanced level)."
-msgstr "Fyri at senda tað sum HDR, set \"Spæl HDR-video sum SDR\" til Ongantíð (Stillingar > Skipan > HDR, Víðkað stig)."
+msgstr "Fyri at senda tað sum HDR, set \"Spæl HDR-video sum SDR\" til Ongantíð (Stillingar > Skipan > HDR, stigið Fremri)."
 
 #: system/settings/settings.xml
 #. setting label "videoscreen.hadesdvcm40manual" (core #61120)
@@ -4914,7 +4914,7 @@ msgstr "HDR er sløkt í skíggja-stillingunum"
 #. Hades, why the sound is decoded
 msgctxt "#52726"
 msgid "Sync playback to display is on"
-msgstr "Samstilla avspæling við skíggja er tendrað"
+msgstr "Samstilla avspæling við skerm er tendrað"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, why the sound is decoded
@@ -4956,7 +4956,7 @@ msgstr "Vel útgongdina fyri hetta video aftur við knappinum niðanfyri, ella �
 #. Hades, what to do
 msgctxt "#52733"
 msgid "Turn on Adjust display refresh rate in the player settings."
-msgstr "Tendra Tillaga dagføringartíðina á skíggjanum í avspælara-stillingunum."
+msgstr "Tendra Tillaga dagførsluhátt skermsins í avspælara-stillingunum."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, what to do
@@ -4968,7 +4968,7 @@ msgstr "Kanna HDR-stillingina á hesi sjónvarpsinngongd og skíggja-stillingarn
 #. Hades, what to do
 msgctxt "#52735"
 msgid "Turn off Sync playback to display to send the sound untouched."
-msgstr "Sløkk Samstilla avspæling við skíggja fyri at senda ljóðið óbroytt."
+msgstr "Sløkk Samstilla avspæling við skerm fyri at senda ljóðið óbroytt."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, what to do
@@ -4979,7 +4979,7 @@ msgstr "Sí Skipan-síðuna."
 #. Hades, what to do
 msgctxt "#52756"
 msgid "Adjust display refresh rate is on, but the display has no mode at the rate of this video (or the whitelist of the display settings leaves it out)."
-msgstr "Tillaga dagføringartíðina á skíggjanum er tendrað, men skíggin hevur ongan ham við tíðini á hesum video (ella whitelistin í skíggja-stillingunum letur hann úr)."
+msgstr "Tillaga dagførsluhátt skermsins er tendrað, men skíggin hevur ongan ham við tíðini á hesum video (ella whitelistin í skíggja-stillingunum letur hann úr)."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, after a number: 2 more notes
@@ -5342,6 +5342,12 @@ msgstr "serligt"
 msgctxt "#52812"
 msgid "Speakers"
 msgstr "Hátalarar"
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, note where there are none
+msgctxt "#52815"
+msgid "The levels are shown while Hades uses the Dolby Vision of the video."
+msgstr "Stigini verða víst, meðan Hades brúkar Dolby Vision hjá videoinum."
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value: the video is decoded by the graphics card, then its interface in brackets

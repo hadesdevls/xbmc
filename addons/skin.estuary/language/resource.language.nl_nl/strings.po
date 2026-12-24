@@ -2909,7 +2909,7 @@ msgstr "Laat Hades HDR10- en HDR10+-beelden zelf aanpassen aan de piekhelderheid
 #: /xml/DialogPlayerProcessInfo.xml
 msgctxt "#52282"
 msgid "Yes: brighter than the display"
-msgstr "Ja: helderder dan het beeldscherm"
+msgstr "Ja: helderder dan het scherm"
 
 #. Hades: the value of that row: adapted, as the setting says always
 #: /xml/DialogPlayerProcessInfo.xml
@@ -2921,7 +2921,7 @@ msgstr "Ja: altijd (de instelling)"
 #: /xml/DialogPlayerProcessInfo.xml
 msgctxt "#52284"
 msgid "No: not brighter than the display"
-msgstr "Nee: niet helderder dan het beeldscherm"
+msgstr "Nee: niet helderder dan het scherm"
 
 #. Hades: the value of that row: not adapted for another reason (no peak given, a renderer that cannot, a failure)
 #: /xml/DialogPlayerProcessInfo.xml
@@ -5332,6 +5332,12 @@ msgid "Speakers"
 msgstr "Luidsprekers"
 
 #: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, note where there are none
+msgctxt "#52815"
+msgid "The levels are shown while Hades uses the Dolby Vision of the video."
+msgstr "De niveaus worden getoond terwijl Hades de Dolby Vision van de video gebruikt."
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
 #. Hades, value: the video is decoded by the graphics card, then its interface in brackets
 msgctxt "#52817"
 msgid "Graphics card"
@@ -7566,7 +7572,7 @@ msgstr "Objecten (receiver)"
 #. Hades, player information: legend: a speaker declared that gets nothing
 msgctxt "#54951"
 msgid "Declared only"
-msgstr "Alleen opgegeven"
+msgstr "Alleen vermeld"
 
 #: system/settings/settings.xml
 #. Hades: value of setting "videoscreen.hades3doutput" (#62873): as Automatic, but a half 3D layout keeps the lines of a 2160p mode

@@ -223,6 +223,18 @@ msgctxt "#13483"
 msgid "8 bit"
 msgstr "8 bit"
 
+msgctxt "#13484"
+msgid "Choose playlist ..."
+msgstr "Vælg playliste ..."
+
+msgctxt "#13485"
+msgid "and Save"
+msgstr "og gem"
+
+msgctxt "#13486"
+msgid "and Play"
+msgstr "og afspil"
+
 msgctxt "#13518"
 msgid "When the speed change exceeds this threshold, a pitch-correction filter will be applied. This avoids the \"chipmunk voices\" that normally result from speeding up a video"
 msgstr "Når hastighedsændringen overstiger denne grænseværdi, anvendes et filter til tonehøjdekorrektion. Det undgår de \"chipmunk-stemmer\", der normalt opstår, når en video afspilles hurtigere"
@@ -1419,6 +1431,34 @@ msgctxt "#40051"
 msgid "This playlist is still in use by another movie version and could not be reassigned."
 msgstr "Denne playliste bruges stadig af en anden filmversion og kunne ikke tildeles igen."
 
+msgctxt "#40052"
+msgid "Assign a playlist to this extra?"
+msgstr "Tildel en playliste til dette bonusmateriale?"
+
+msgctxt "#40053"
+msgid "Add an extra from this disc?"
+msgstr "Tilføj et bonusmateriale fra denne disk?"
+
+msgctxt "#40054"
+msgid "Choose a playlist from this disc?"
+msgstr "Vælg en playliste fra denne disk?"
+
+msgctxt "#40055"
+msgid "This playlist already belongs to this movie."
+msgstr "Denne playliste hører allerede til denne film."
+
+msgctxt "#40056"
+msgid "The selected playlist is already assigned to another extra. Reassign it?"
+msgstr "Den valgte playliste er allerede tildelt et andet bonusmateriale. Tildel den på ny?"
+
+msgctxt "#40057"
+msgid "Manage extras"
+msgstr "Administrer bonusmateriale"
+
+msgctxt "#40058"
+msgid "Add another extra from this disc?"
+msgstr "Tilføj endnu et bonusmateriale fra denne disk?"
+
 msgctxt "#40202"
 msgid "Ignore different video versions on scan"
 msgstr "Ignorer forskellige videoversioner ved gennemsøgning"
@@ -1602,6 +1642,78 @@ msgstr "40-års jubilæumsudgave"
 msgctxt "#40436"
 msgid "50th Anniversary Edition"
 msgstr "50-års jubilæumsudgave"
+
+msgctxt "#40500"
+msgid "Deleted scenes"
+msgstr "Slettede scener"
+
+msgctxt "#40501"
+msgid "Music videos"
+msgstr "Musikvideoer"
+
+msgctxt "#40502"
+msgid "Sing-alongs"
+msgstr "Fællessange"
+
+msgctxt "#40503"
+msgid "Trailers"
+msgstr "Trailere"
+
+msgctxt "#40504"
+msgid "Commercials"
+msgstr "Reklamer"
+
+msgctxt "#40505"
+msgid "Promos"
+msgstr "Promoer"
+
+msgctxt "#40506"
+msgid "Behind the scenes"
+msgstr "Bag kulisserne"
+
+msgctxt "#40507"
+msgid "Cast"
+msgstr "Medvirkende"
+
+msgctxt "#40508"
+msgid "Play all"
+msgstr "Afspil alle"
+
+msgctxt "#40700"
+msgid "Deleted scene: {0:s}"
+msgstr "Slettet scene: {0:s}"
+
+msgctxt "#40701"
+msgid "Music video: {0:s}"
+msgstr "Musikvideo: {0:s}"
+
+msgctxt "#40702"
+msgid "Sing-along: {0:s}"
+msgstr "Fællessang: {0:s}"
+
+msgctxt "#40703"
+msgid "Trailer: {0:s}"
+msgstr "Trailer: {0:s}"
+
+msgctxt "#40704"
+msgid "Commercial: {0:s}"
+msgstr "Reklame: {0:s}"
+
+msgctxt "#40705"
+msgid "Promo: {0:s}"
+msgstr "Promo: {0:s}"
+
+msgctxt "#40706"
+msgid "Behind the scenes: {0:s}"
+msgstr "Bag kulisserne: {0:s}"
+
+msgctxt "#40707"
+msgid "Cast: {0:s}"
+msgstr "Medvirkende: {0:s}"
+
+msgctxt "#40708"
+msgid "{0:s} (play all)"
+msgstr "{0:s} (afspil alle)"
 
 msgctxt "#40801"
 msgid "Confirm file deletion"
@@ -1830,6 +1942,106 @@ msgstr "Begge giver det samme billede med denne video."
 msgctxt "#65938"
 msgid "The video is as it was before."
 msgstr "Videoen er som før."
+
+msgctxt "#66000"
+msgid "Show on Home"
+msgstr "Vis på Hjem"
+
+msgctxt "#66001"
+msgid "Remove from Home"
+msgstr "Fjern fra Hjem"
+
+msgctxt "#66002"
+msgid "Use in Hades search"
+msgstr "Brug i Hades-søgningen"
+
+msgctxt "#66003"
+msgid "Stop using in Hades search"
+msgstr "Stop med at bruge i Hades-søgningen"
+
+msgctxt "#66004"
+msgid "Use this folder"
+msgstr "Brug denne mappe"
+
+msgctxt "#66005"
+msgid "Show a folder of an add-on on Home"
+msgstr "Vis en mappe fra en add-on på Hjem"
+
+msgctxt "#66006"
+msgid "Use an add-on in Hades search"
+msgstr "Brug en add-on i Hades-søgningen"
+
+msgctxt "#66007"
+msgid "Row of titles"
+msgstr "Række med titler"
+
+msgctxt "#66008"
+msgid "Shortcut"
+msgstr "Genvej"
+
+msgctxt "#66009"
+msgid "The add-on is taking longer than usual"
+msgstr "Add-on'en tager længere tid end normalt"
+
+msgctxt "#66010"
+msgid "The add-on did not answer"
+msgstr "Add-on'en svarede ikke"
+
+msgctxt "#66011"
+msgid "There is nothing here now"
+msgstr "Der er ikke noget her lige nu"
+
+msgctxt "#66012"
+msgid "Removed"
+msgstr "Fjernet"
+
+msgctxt "#66013"
+msgid "Search in the add-on"
+msgstr "Søg i add-on'en"
+
+msgctxt "#66014"
+msgid "See all"
+msgstr "Se alle"
+
+msgctxt "#66015"
+msgid "Try again"
+msgstr "Prøv igen"
+
+msgctxt "#66016"
+msgid "The first search opens in the add-on. The next ones show their results here."
+msgstr "Den første søgning åbnes i add-on'en. De næste viser deres resultater her."
+
+msgctxt "#66017"
+msgid "This folder has no search box. It only opens."
+msgstr "Denne mappe har intet søgefelt. Den åbnes bare."
+
+msgctxt "#66018"
+msgid "This folder asks what to search. Add it to Hades search instead."
+msgstr "Denne mappe spørger, hvad der skal søges efter. Føj den til Hades-søgningen i stedet."
+
+msgctxt "#66019"
+msgid "Choose the entry that asks what to search"
+msgstr "Vælg det punkt, der spørger, hvad der skal søges efter"
+
+msgctxt "#66020"
+msgid "It could not be saved"
+msgstr "Det kunne ikke gemmes"
+
+msgctxt "#66021"
+msgid "Added to Home"
+msgstr "Føjet til Hjem"
+
+msgctxt "#66022"
+msgid "Added to Hades search"
+msgstr "Føjet til Hades-søgningen"
+
+msgctxt "#66050"
+msgid "Play the clip of moving photos"
+msgstr "Afspil klippet til levende fotos"
+
+msgctxt "#66051"
+msgid "Many phones save a clip of a few seconds with a photo (Live Photo, Motion Photo). When you look at your photos one by one, the clip plays once, with its sound. A slideshow shows the photo only. When disabled, the clip never plays, and the video of a Live Photo is listed beside its photo."
+msgstr "Mange telefoner gemmer et klip på nogle få sekunder sammen med et foto (Live Photo, Motion Photo). Når du ser dine fotos ét ad gangen, afspilles klippet én gang med lyd. Et diasshow viser kun fotoet. Når det er slået fra, afspilles klippet aldrig, og videoen til et Live Photo vises på listen ved siden af dets foto."
 
 msgctxt "#66100"
 msgid "This device"
@@ -2111,6 +2323,3006 @@ msgctxt "#66262"
 msgid "Which system? Hades stays in {0} s"
 msgstr "Hvilket system? Hades bliver om {0} s"
 
+msgctxt "#66300"
+msgid "Hades in your browser"
+msgstr "Hades i din browser"
+
+msgctxt "#66301"
+msgid "Controls this TV from a phone, a tablet or a computer with its browser, without installing anything. Nobody gets in until you let them in here. While it is on, this system answers on port 8420 of your home network; while it is off, nothing does. With the firewall set to Public, no phone can reach it."
+msgstr "Styrer dette TV fra en telefon, en tablet eller en computer med dens browser uden at installere noget. Ingen kommer ind, før du lukker dem ind her. Mens den er slået til, svarer dette system på port 8420 på dit hjemmenetværk; mens den er slået fra, svarer intet. Når firewallen er sat til Offentlig, kan ingen telefon nå den."
+
+msgctxt "#66302"
+msgid "Let a phone in"
+msgstr "Luk en telefon ind"
+
+msgctxt "#66303"
+msgid "Shows a code for the phone's camera, and then asks here what that phone may do. You can take the permission away at any time."
+msgstr "Viser en kode til telefonens kamera og spørger derefter her, hvad telefonen må. Du kan til enhver tid tage tilladelsen tilbage."
+
+msgctxt "#66304"
+msgid "Phones that can control this TV"
+msgstr "Telefoner, der kan styre dette TV"
+
+msgctxt "#66305"
+msgid "What each phone may do, its name and when it was last used. One that you remove can do nothing from that moment."
+msgstr "Hvad hver telefon må, dens navn, og hvornår den sidst blev brugt. En, du fjerner, kan ikke noget fra det øjeblik."
+
+msgctxt "#66306"
+msgid "Hades in your browser could not be turned on"
+msgstr "Hades i din browser kunne ikke slås til"
+
+msgctxt "#66307"
+msgid "The part of the system that answers phones did not start. Restart the system and try again; the log of Kodi says why."
+msgstr "Den del af systemet, der svarer telefoner, startede ikke. Genstart systemet, og prøv igen; Kodis log siger hvorfor."
+
+msgctxt "#66308"
+msgid "Point the camera of your phone at the code"
+msgstr "Ret telefonens kamera mod koden"
+
+msgctxt "#66309"
+msgid "Or write this address in its browser:"
+msgstr "Eller skriv denne adresse i dens browser:"
+
+msgctxt "#66310"
+msgid "Time left:"
+msgstr "Tid tilbage:"
+
+msgctxt "#66311"
+msgid "This PC has no network. Connect it to the one of your phone first."
+msgstr "Denne pc har intet netværk. Slut den først til din telefons netværk."
+
+msgctxt "#66312"
+msgid "Guest"
+msgstr "Gæst"
+
+msgctxt "#66313"
+msgid "Remote control"
+msgstr "Fjernbetjening"
+
+msgctxt "#66314"
+msgid "Picture and sound"
+msgstr "Billede og lyd"
+
+msgctxt "#66315"
+msgid "Administer"
+msgstr "Administrere"
+
+msgctxt "#66316"
+msgid "Only for today. Sees what is playing, pauses it, changes the volume and proposes a film."
+msgstr "Kun for i dag. Ser, hvad der afspilles, sætter det på pause, ændrer lydstyrken og foreslår en film."
+
+msgctxt "#66317"
+msgid "Uses the whole TV: moves around it, plays, searches and writes. It does not get into the settings or set up add-ons."
+msgstr "Bruger hele TV'et: navigerer rundt, afspiller, søger og skriver. Den kommer ikke ind i indstillingerne og kan ikke konfigurere add-ons."
+
+msgctxt "#66318"
+msgid "The same as the remote control, and it also adjusts the picture and the sound."
+msgstr "Det samme som fjernbetjeningen, og den justerer også billede og lyd."
+
+msgctxt "#66319"
+msgid "All of it, and also the settings, the add-ons and the files. Only for your own phone."
+msgstr "Det hele, og også indstillingerne, add-ons og filerne. Kun til din egen telefon."
+
+msgctxt "#66320"
+msgid "{0:s} wants to control this TV"
+msgstr "{0:s} vil styre dette TV"
+
+msgctxt "#66321"
+msgid "A phone"
+msgstr "En telefon"
+
+msgctxt "#66322"
+msgid "The phone has to show this same number. If it does not, say no."
+msgstr "Telefonen skal vise det samme tal. Hvis den ikke gør det, så sig nej."
+
+msgctxt "#66323"
+msgid "No, do not let it in"
+msgstr "Nej, luk den ikke ind"
+
+msgctxt "#66324"
+msgid "{0:s} can now control this TV"
+msgstr "{0:s} kan nu styre dette TV"
+
+msgctxt "#66325"
+msgid "To change what it may do, or to take it away: Settings > Services > Control > Phones that can control this TV"
+msgstr "For at ændre, hvad den må, eller tage det fra den: Indstillinger > Tjenester > Kontrol > Telefoner, der kan styre dette TV"
+
+msgctxt "#66326"
+msgid "No phone got in: the time ran out, or the phone went away"
+msgstr "Ingen telefon kom ind: tiden løb ud, eller telefonen forsvandt"
+
+msgctxt "#66327"
+msgid "Another code"
+msgstr "En ny kode"
+
+msgctxt "#66328"
+msgid "This phone wrote the address instead of reading the code: compare the number well."
+msgstr "Denne telefon skrev adressen i stedet for at læse koden: sammenlign tallet grundigt."
+
+msgctxt "#66329"
+msgid "No phone can control this TV yet"
+msgstr "Ingen telefon kan endnu styre dette TV"
+
+msgctxt "#66330"
+msgid "What it may do"
+msgstr "Hvad den må"
+
+msgctxt "#66332"
+msgid "Remove this phone"
+msgstr "Fjern denne telefon"
+
+msgctxt "#66333"
+msgid "Remove all of them"
+msgstr "Fjern dem alle"
+
+msgctxt "#66334"
+msgid "last used {0:s}"
+msgstr "sidst brugt {0:s}"
+
+msgctxt "#66336"
+msgid "until {0:s}"
+msgstr "indtil {0:s}"
+
+msgctxt "#66337"
+msgid "It can do nothing until you let it in again"
+msgstr "Den kan ikke noget, før du lukker den ind igen"
+
+msgctxt "#66338"
+msgid "None of them will be able to control this TV until you let them in again."
+msgstr "Ingen af dem vil kunne styre dette TV, før du lukker dem ind igen."
+
+msgctxt "#66339"
+msgid "Nothing changes, and that phone cannot do anything."
+msgstr "Intet ændres, og den telefon kan ikke gøre noget."
+
+msgctxt "#66340"
+msgid "This phone may not install or set up add-ons"
+msgstr "Denne telefon må ikke installere eller konfigurere add-ons"
+
+msgctxt "#66341"
+msgid "That permission can only be given on the TV, with its remote control"
+msgstr "Den tilladelse kan kun gives på TV'et med dets fjernbetjening"
+
+msgctxt "#66342"
+msgid "Does the picture look right?"
+msgstr "Ser billedet rigtigt ud?"
+
+msgctxt "#66343"
+msgid "If nobody says so in 15 seconds, it goes back to how it was."
+msgstr "Hvis ingen siger det inden for 15 sekunder, bliver det, som det var før."
+
+msgctxt "#66344"
+msgid "It looks right"
+msgstr "Det ser rigtigt ud"
+
+msgctxt "#66345"
+msgid "Go back"
+msgstr "Gå tilbage"
+
+msgctxt "#66346"
+msgid "The PC goes to sleep in a minute. To keep watching, press any key of the remote control."
+msgstr "Pc'en går i dvale om et minut. Tryk på en vilkårlig tast på fjernbetjeningen for at se videre."
+
+msgctxt "#66347"
+msgid "It stays on"
+msgstr "Den forbliver tændt"
+
+msgctxt "#66348"
+msgid "Continue watching"
+msgstr "Fortsæt med at se"
+
+msgctxt "#66349"
+msgid "{0:s} proposes"
+msgstr "{0:s} foreslår"
+
+msgctxt "#66350"
+msgid "Being tried from Hades in your browser"
+msgstr "Afprøves fra Hades i din browser"
+
+msgctxt "#66351"
+msgid "{1:s} asks that {0:s} may administer this TV: the settings, the add-ons and the files too. Do you allow it?"
+msgstr "{1:s} beder om, at {0:s} må administrere dette TV: også indstillingerne, add-ons og filerne. Vil du tillade det?"
+
+msgctxt "#66352"
+msgid "{0:s} asks to install LibreELEC Hades {1:s}. It is downloaded, and then the PC restarts. Install it now?"
+msgstr "{0:s} beder om at installere LibreELEC Hades {1:s}. Den hentes, og derefter genstarter pc'en. Vil du installere den nu?"
+
+msgctxt "#66353"
+msgid "{0:s} asks for a key for home automation, {1:s}. Whoever has it can do the few things chosen on that phone, and nothing else. Do you allow it?"
+msgstr "{0:s} beder om en nøgle til hjemmeautomatisering, {1:s}. Den, der har den, kan gøre de få ting, der er valgt på den telefon, og intet andet. Vil du tillade det?"
+
+msgctxt "#66354"
+msgid "{0:s} is on"
+msgstr "{0:s} er slået til"
+
+msgctxt "#66355"
+msgid "A key for home automation"
+msgstr "En nøgle til hjemmeautomatisering"
+
+msgctxt "#66356"
+msgid "Remove {0:s}? What uses it will not be able to do anything on this TV."
+msgstr "Fjern {0:s}? Det, der bruger den, vil ikke kunne gøre noget på dette TV."
+
+msgctxt "#66357"
+msgid "They can do nothing until you let them in again"
+msgstr "De kan ikke noget, før du lukker dem ind igen"
+
+msgctxt "#66358"
+msgid "Picture mode"
+msgstr "Billedtilstand"
+
+msgctxt "#66359"
+msgid "Light output"
+msgstr "Lysudbytte"
+
+msgctxt "#66360"
+msgid "Laser power, by number"
+msgstr "Lasereffekt, som tal"
+
+msgctxt "#66361"
+msgid "Dynamic light control"
+msgstr "Dynamisk lysstyring"
+
+msgctxt "#66362"
+msgid "Automatic aperture"
+msgstr "Automatisk blænde"
+
+msgctxt "#66363"
+msgid "Deep Black"
+msgstr "Deep Black"
+
+msgctxt "#66364"
+msgid "Clear Black"
+msgstr "Clear Black"
+
+msgctxt "#66365"
+msgid "Gamma"
+msgstr "Gamma"
+
+msgctxt "#66366"
+msgid "Gamma correction"
+msgstr "Gammakorrektion"
+
+msgctxt "#66367"
+msgid "Colour temperature"
+msgstr "Farvetemperatur"
+
+msgctxt "#66368"
+msgid "Colour profile"
+msgstr "Farveprofil"
+
+msgctxt "#66369"
+msgid "HDR level"
+msgstr "HDR-niveau"
+
+msgctxt "#66370"
+msgid "HDR processing"
+msgstr "HDR-behandling"
+
+msgctxt "#66371"
+msgid "Type of content"
+msgstr "Indholdstype"
+
+msgctxt "#66372"
+msgid "Auto Tone Mapping"
+msgstr "Auto Tone Mapping"
+
+msgctxt "#66373"
+msgid "Theater Optimizer"
+msgstr "Theater Optimizer"
+
+msgctxt "#66374"
+msgid "Theater Optimizer, level"
+msgstr "Theater Optimizer, niveau"
+
+msgctxt "#66375"
+msgid "e-shift (more pixels)"
+msgstr "e-shift (flere pixels)"
+
+msgctxt "#66376"
+msgid "Graphic Mode"
+msgstr "Graphic Mode"
+
+msgctxt "#66377"
+msgid "Clear Motion Drive"
+msgstr "Clear Motion Drive"
+
+msgctxt "#66378"
+msgid "Low latency"
+msgstr "Lav latenstid"
+
+msgctxt "#66379"
+msgid "Input level"
+msgstr "Indgangsniveau"
+
+msgctxt "#66380"
+msgid "Mask the edges"
+msgstr "Afmask kanterne"
+
+msgctxt "#66381"
+msgid "Anamorphic mode"
+msgstr "Anamorfisk tilstand"
+
+msgctxt "#66382"
+msgid "Lens lock"
+msgstr "Objektivlås"
+
+msgctxt "#66383"
+msgid "Lens test pattern"
+msgstr "Testmønster til objektivet"
+
+msgctxt "#66384"
+msgid "Hours of its light"
+msgstr "Lyskildens timer"
+
+msgctxt "#66385"
+msgid "Position of the aperture"
+msgstr "Blændens position"
+
+msgctxt "#66386"
+msgid "On"
+msgstr "Til"
+
+msgctxt "#66387"
+msgid "Low"
+msgstr "Lav"
+
+msgctxt "#66388"
+msgid "Medium"
+msgstr "Mellem"
+
+msgctxt "#66389"
+msgid "High"
+msgstr "Høj"
+
+msgctxt "#66390"
+msgid "Normal"
+msgstr "Normal"
+
+msgctxt "#66391"
+msgid "Automatic"
+msgstr "Automatisk"
+
+msgctxt "#66392"
+msgid "Balanced"
+msgstr "Afbalanceret"
+
+msgctxt "#66393"
+msgid "Standard"
+msgstr "Standard"
+
+msgctxt "#66394"
+msgid "Fixed"
+msgstr "Fast"
+
+msgctxt "#66395"
+msgid "Frame by frame"
+msgstr "Billede for billede"
+
+msgctxt "#66396"
+msgid "Scene by scene"
+msgstr "Scene for scene"
+
+msgctxt "#66397"
+msgid "Menus"
+msgstr "Menuer"
+
+msgctxt "#66398"
+msgid "This projector does not have that."
+msgstr "Denne projektor har ikke det."
+
+msgctxt "#66399"
+msgid "The lens is locked here. Unlock it first."
+msgstr "Objektivet er låst her. Lås det først op."
+
+msgctxt "#66400"
+msgid "The projector is off."
+msgstr "Projektoren er slukket."
+
+msgctxt "#66401"
+msgid "The projector is warming up or cooling down. It takes this once it is done."
+msgstr "Projektoren varmer op eller køler ned. Den tager imod dette, når den er færdig."
+
+msgctxt "#66402"
+msgid "The projector is still busy with what you asked before."
+msgstr "Projektoren er stadig optaget af det, du bad om før."
+
+msgctxt "#66403"
+msgid "The projector did not take it. It may not be available with this picture mode, or somebody has its menu open."
+msgstr "Projektoren tog ikke imod det. Det er måske ikke muligt i denne billedtilstand, eller nogen har dens menu åben."
+
+msgctxt "#66404"
+msgid "The projector did not answer."
+msgstr "Projektoren svarede ikke."
+
+msgctxt "#66405"
+msgid "Projector controls"
+msgstr "Projektorstyring"
+
+msgctxt "#66406"
+msgid "Its light, aperture, gamma, colour, lens memories, the hours of its light and the signal that it says it receives, and which of these settings go with each kind of film. Only what your projector answers to is shown. These change the projector itself, not the picture of Hades."
+msgstr "Lys, blænde, gamma, farve, objektivhukommelser, lyskildens timer og det signal, den siger, den modtager, samt hvilke af disse indstillinger der hører til hver slags film. Kun det, din projektor svarer på, vises. De ændrer selve projektoren, ikke billedet fra Hades."
+
+msgctxt "#66407"
+msgid "By kind of film"
+msgstr "Efter slags film"
+
+msgctxt "#66408"
+msgid "Leave it as it is"
+msgstr "Lad den stå, som den er"
+
+msgctxt "#66409"
+msgid "Lens memories"
+msgstr "Objektivhukommelser"
+
+msgctxt "#66410"
+msgid "Turn on the projector"
+msgstr "Tænd projektoren"
+
+msgctxt "#66411"
+msgid "Turn off the projector"
+msgstr "Sluk projektoren"
+
+msgctxt "#66412"
+msgid "Turn it off now? It cools down for a while, and can be turned on again once it has."
+msgstr "Sluk den nu? Den køler ned et stykke tid og kan tændes igen, når den er færdig."
+
+msgctxt "#66413"
+msgid "Asking the projector..."
+msgstr "Spørger projektoren..."
+
+msgctxt "#66414"
+msgid "Signal it receives"
+msgstr "Signal, den modtager"
+
+msgctxt "#66415"
+msgid "Turn off the projector too? Hades did not turn it on. It stays on if you say nothing."
+msgstr "Sluk også projektoren? Hades tændte den ikke. Den forbliver tændt, hvis du ikke svarer."
+
+msgctxt "#66416"
+msgid "{0} h"
+msgstr "{0} t"
+
+msgctxt "#66417"
+msgid "Its light has {0} hours."
+msgstr "Lyskilden har {0} timer."
+
+msgctxt "#66418"
+msgid "Its light has {0} hours, close to the {1} that you entered."
+msgstr "Lyskilden har {0} timer, tæt på de {1}, du har indtastet."
+
+msgctxt "#66419"
+msgid "Its light has {0} hours: it has reached the {1} that you entered."
+msgstr "Lyskilden har {0} timer: den har nået de {1}, du har indtastet."
+
+msgctxt "#66420"
+msgid "Turn it on with the PC"
+msgstr "Tænd den sammen med pc'en"
+
+msgctxt "#66421"
+msgid "Turns on the projector when Hades starts, or wakes from sleep. One that is on already is left as it is. The projector must answer to the network in standby: many have a setting for it."
+msgstr "Tænder projektoren, når Hades starter eller vågner fra dvale. Er den allerede tændt, lades den, som den er. Projektoren skal svare på netværket i standby: mange har en indstilling til det."
+
+msgctxt "#66422"
+msgid "Turn it off with the PC"
+msgstr "Sluk den sammen med pc'en"
+
+msgctxt "#66423"
+msgid "Turns off the projector when you turn off the PC from Hades, or put it to sleep; not when you restart it. If it was not Hades that turned the projector on, it asks at the TV first, and without an answer the projector stays on. The PC waits some seconds for it, and turns off anyway."
+msgstr "Slukker projektoren, når du slukker pc'en fra Hades eller sætter den i dvale; ikke, når du genstarter den. Var det ikke Hades, der tændte projektoren, spørges der først på TV'et, og uden svar forbliver projektoren tændt. Pc'en venter nogle sekunder på den og slukker alligevel."
+
+msgctxt "#66424"
+msgid "Notices of the hours of its light"
+msgstr "Beskeder om lyskildens timer"
+
+msgctxt "#66425"
+msgid "Asks the projector for the hours of its lamp or laser now and then, while no video plays, and says so every 500 hours, and near the limit below if you write one."
+msgstr "Spørger af og til projektoren om lampens eller laserens timer, mens der ikke afspilles video, og siger til for hver 500 timer og tæt på grænsen nedenfor, hvis du angiver en."
+
+msgctxt "#66426"
+msgid "Limit of hours"
+msgstr "Timegrænse"
+
+msgctxt "#66427"
+msgid "The hours at which you want to be told that it is time for a new lamp, as the manual of your projector says. Hades does not know them: enter them here. It tells you 100 hours before, and again when it gets there."
+msgstr "Det antal timer, hvor du vil have at vide, at det er tid til en ny lampe, sådan som din projektors manual angiver det. Hades kender det ikke: indtast det her. Du får besked 100 timer før og igen, når grænsen nås."
+
+msgctxt "#66428"
+msgid "{0} projector: {1}"
+msgstr "{0}-projektor: {1}"
+
+msgctxt "#66429"
+msgid "It does not say"
+msgstr "Det siger den ikke"
+
+msgctxt "#66430"
+msgid "{0} (not with this picture mode)"
+msgstr "{0} (ikke i denne billedtilstand)"
+
+msgctxt "#66431"
+msgid "Light"
+msgstr "Lys"
+
+msgctxt "#66432"
+msgid "Picture"
+msgstr "Billede"
+
+msgctxt "#66433"
+msgid "Lens"
+msgstr "Objektiv"
+
+msgctxt "#66434"
+msgid "On and off"
+msgstr "Tænd og sluk"
+
+msgctxt "#66435"
+msgid "Change it with the shape of the film"
+msgstr "Skift det efter filmens format"
+
+msgctxt "#66436"
+msgid "Hades sets the lens memory that you chose for each shape in Settings > System > Projector."
+msgstr "Hades indstiller den objektivhukommelse, du har valgt til hvert format i Indstillinger > System > Projektor."
+
+msgctxt "#66437"
+msgid "Move it by hand"
+msgstr "Flyt det manuelt"
+
+msgctxt "#66438"
+msgid "Locked until you turn this on, so that nobody moves the lens by accident. It locks itself again two minutes after the last step."
+msgstr "Låst, indtil du slår dette til, så ingen flytter objektivet ved et uheld. Det låser sig selv igen to minutter efter det sidste trin."
+
+msgctxt "#66439"
+msgid "A film is playing, and the picture will move on the screen. Your lens memories stay as they are until you save them in the projector. Unlock the lens?"
+msgstr "Der afspilles en film, og billedet vil flytte sig på lærredet. Dine objektivhukommelser forbliver, som de er, indtil du gemmer dem i projektoren. Lås objektivet op?"
+
+msgctxt "#66440"
+msgid "Focus"
+msgstr "Fokus"
+
+msgctxt "#66441"
+msgid "Nearer or farther"
+msgstr "Nærmere eller fjernere"
+
+msgctxt "#66442"
+msgid "Size of the picture"
+msgstr "Billedets størrelse"
+
+msgctxt "#66443"
+msgid "Smaller or larger"
+msgstr "Mindre eller større"
+
+msgctxt "#66444"
+msgid "Vertical position"
+msgstr "Lodret position"
+
+msgctxt "#66445"
+msgid "Down or up"
+msgstr "Ned eller op"
+
+msgctxt "#66446"
+msgid "Horizontal position"
+msgstr "Vandret position"
+
+msgctxt "#66447"
+msgid "Left or right"
+msgstr "Venstre eller højre"
+
+msgctxt "#66448"
+msgid "Left and right move the lens one step at once. Hold the button and it goes on."
+msgstr "Venstre og højre flytter objektivet ét trin ad gangen. Hold knappen nede, så fortsætter det."
+
+msgctxt "#66449"
+msgid "Hades sets it by itself when a film of this kind begins. What says «Leave it as it is» stays as the projector has it."
+msgstr "Hades indstiller det selv, når en film af denne slags begynder. Det, der siger ‘Lad den stå, som den er’, forbliver, som projektoren har det."
+
+msgctxt "#66480"
+msgid "Configure how interface sounds are handled, such as menu navigation and important notifications. The sounds that a Blu-ray disc has for its own menu are played with the disc, unless this is \"Never\" or the audio of the disc goes out in passthrough, which nothing can be mixed into."
+msgstr "Indstil, hvordan lyde i brugerfladen håndteres, såsom menunavigation og vigtige meddelelser. De lyde, en Blu-ray-disk har til sin egen menu, afspilles med disken, medmindre dette er ‘Aldrig’, eller diskens lyd sendes i passthrough, som intet kan mixes ind i."
+
+msgctxt "#66481"
+msgid "Show on {0}"
+msgstr "Vis på {0}"
+
+msgctxt "#66482"
+msgid "Switch display"
+msgstr "Skift skærm"
+
+msgctxt "#66483"
+msgid "The picture is on {0} now. Do you see it well? Without an answer it goes back to {1} in {2} seconds."
+msgstr "Billedet er nu på {0}. Kan du se det godt? Uden svar går det tilbage til {1} om {2} sekunder."
+
+msgctxt "#66484"
+msgid "No other display is connected to the graphics card in use."
+msgstr "Der er ingen anden skærm tilsluttet det grafikkort, der bruges."
+
+msgctxt "#66485"
+msgid "{0} did not take the picture. It stays on {1}."
+msgstr "{0} tog ikke imod billedet. Det bliver på {1}."
+
+msgctxt "#66486"
+msgid "Nobody answered on {0}, so the picture is back on {1}."
+msgstr "Ingen svarede på {0}, så billedet er tilbage på {1}."
+
+msgctxt "#66487"
+msgid "What is on the screen now stays on this display. A film can switch while it plays, once it has left the menu of its disc."
+msgstr "Det, der er på skærmen nu, bliver på denne skærm. En film kan skifte, mens den afspilles, når den har forladt diskens menu."
+
+msgctxt "#66488"
+msgid "A video in 3D stays on its display. Turn 3D off first, then switch."
+msgstr "En video i 3D bliver på sin skærm. Slå først 3D fra, og skift derefter."
+
+msgctxt "#66520"
+msgid "Smooth the bands of 8-bit SDR videos"
+msgstr "Udjævn striberne i 8-bit SDR-videoer"
+
+msgctxt "#66521"
+msgid "Skies, fog and dark walls of SDR videos often show steps of colour: 8 bits have few values, and compression loses some more. Automatic: Hades finds the flat areas with steps and fills in the values between them, never more than half a step away from what the video carries, so detail and grain stay as they are. It works where the screen receives 10 bits, or 8 bits with dither, and it stops by itself if the graphics cannot keep up. HDR videos and native Dolby Vision are never touched."
+msgstr "Himle, tåge og mørke vægge i SDR-videoer viser ofte farvetrin: 8 bit har få værdier, og komprimeringen mister endnu flere. Automatisk: Hades finder de flade områder med trin og udfylder værdierne imellem dem, aldrig mere end et halvt trin fra det, videoen indeholder, så detaljer og korn forbliver, som de er. Det virker, hvor skærmen modtager 10 bit eller 8 bit med dithering, og det stopper af sig selv, hvis grafikken ikke kan følge med. HDR-videoer og nativ Dolby Vision røres aldrig."
+
+msgctxt "#66522"
+msgid "Cleaner colour edges"
+msgstr "Renere farvekanter"
+
+msgctxt "#66523"
+msgid "Most videos store their colour at half the size of the picture, and enlarging it can leave a faint line of another colour along the edge of saturated objects and text. On: that line is taken out, and nothing else changes; fabrics, textures and thin coloured lines stay as sharp. Dolby Vision is not touched: its specification says how its colour is enlarged. Turn it off only to compare."
+msgstr "De fleste videoer gemmer farven i halv billedstørrelse, og når den forstørres, kan der blive en svag streg i en anden farve langs kanten af mættede genstande og tekst. Til: den streg fjernes, og intet andet ændres; stof, teksturer og tynde farvede linjer forbliver lige skarpe. Dolby Vision røres ikke: specifikationen fastlægger, hvordan farven forstørres. Slå det kun fra for at sammenligne."
+
+msgctxt "#66524"
+msgid "Sharpness"
+msgstr "Skarphed"
+
+msgctxt "#66525"
+msgid "Strengthens the fine detail once the picture has the size of the screen. 0 is the picture as the video has it; with a video of the same size as the screen, any other value moves away from the original. It puts no halos around edges, and it does nothing in native Dolby Vision. It stops by itself if the graphics cannot keep up."
+msgstr "Forstærker de fine detaljer, når billedet har fået skærmens størrelse. 0 er billedet, som videoen har det; med en video i samme størrelse som skærmen fjerner enhver anden værdi sig fra originalen. Den laver ingen glorier omkring kanter, og den gør intet i nativ Dolby Vision. Den stopper af sig selv, hvis grafikken ikke kan følge med."
+
+msgctxt "#66526"
+msgid "With a picture stretched to fill the screen, the middle keeps a more natural shape and the sides stretch more. Not for native Dolby Vision, nor for videos whose tones Hades maps to the display."
+msgstr "Når et billede strækkes, så det fylder skærmen, beholder midten en mere naturlig form, og siderne strækkes mere. Ikke til nativ Dolby Vision eller til videoer, hvis toner Hades tilpasser til skærmen."
+
+msgctxt "#66527"
+msgid "SDR"
+msgstr "SDR"
+
+msgctxt "#66528"
+msgid "Bands"
+msgstr "Striber"
+
+msgctxt "#66529"
+msgid "Colour edges"
+msgstr "Farvekanter"
+
+msgctxt "#66530"
+msgid "Stretch"
+msgstr "Stræk"
+
+msgctxt "#66531"
+msgid "Smoothed"
+msgstr "Udjævnet"
+
+msgctxt "#66532"
+msgid "As they are: 8 bits, no dither"
+msgstr "Som de er: 8 bit, ingen dithering"
+
+msgctxt "#66533"
+msgid "Off: slow graphics"
+msgstr "Fra: langsom grafik"
+
+msgctxt "#66534"
+msgid "Not on this GPU"
+msgstr "Ikke på denne GPU"
+
+msgctxt "#66535"
+msgid "As they are: interlaced"
+msgstr "Som de er: interlaced"
+
+msgctxt "#66536"
+msgid "Cleaned"
+msgstr "Renset"
+
+msgctxt "#66537"
+msgid "More at the sides"
+msgstr "Mere i siderne"
+
+msgctxt "#66538"
+msgid "Not in native Dolby Vision"
+msgstr "Ikke i nativ Dolby Vision"
+
+msgctxt "#66539"
+msgid "Steps of colour in skies and dark walls. An 8-bit video has too few values for them; Hades fills in the ones between, never more than half a step away from the video."
+msgstr "Farvetrin i himle og mørke vægge. En 8-bit video har for få værdier til dem; Hades udfylder dem imellem, aldrig mere end et halvt trin fra videoen."
+
+msgctxt "#66540"
+msgid "Most videos carry their colour at half the size. Enlarging it can leave a faint line along strong edges; here it is taken out, and the detail stays."
+msgstr "De fleste videoer har farven i halv størrelse. Når den forstørres, kan der blive en svag streg langs skarpe kanter; her fjernes den, og detaljerne bevares."
+
+msgctxt "#66541"
+msgid "How much the fine detail is strengthened after the picture is enlarged. 0 is the picture as the video has it."
+msgstr "Hvor meget de fine detaljer forstærkes, efter at billedet er forstørret. 0 er billedet, som videoen har det."
+
+msgctxt "#66560"
+msgid "Room correction"
+msgstr "Rumkorrektion"
+
+msgctxt "#66561"
+msgid "Makes up for what your room does to the sound, with a file made with a microphone."
+msgstr "Opvejer det, dit rum gør ved lyden, med en fil lavet med en mikrofon."
+
+msgctxt "#66562"
+msgid "Load a correction from a file"
+msgstr "Indlæs en korrektion fra en fil"
+
+msgctxt "#66563"
+msgid "A WAV file from REW, or a text file for Convolver"
+msgstr "En WAV-fil fra REW eller en tekstfil til Convolver"
+
+msgctxt "#66564"
+msgid "Turn on room correction"
+msgstr "Slå rumkorrektion til"
+
+msgctxt "#66565"
+msgid "Turn off room correction"
+msgstr "Slå rumkorrektion fra"
+
+msgctxt "#66566"
+msgid "View the current correction"
+msgstr "Vis den aktuelle korrektion"
+
+msgctxt "#66567"
+msgid "Remove the correction"
+msgstr "Fjern korrektionen"
+
+msgctxt "#66568"
+msgid "What do I need to make one?"
+msgstr "Hvad skal jeg bruge for at lave en?"
+
+msgctxt "#66569"
+msgid "A measurement microphone and REW, a free program for your computer. REW measures your room, makes the filters and exports them as a WAV file. Copy it to a USB drive and load it here. To go back, turn the correction off or remove it, and the sound is as before."
+msgstr "En målemikrofon og REW, et gratis program til din computer. REW måler dit rum, laver filtrene og eksporterer dem som en WAV-fil. Kopiér den til et USB-drev, og indlæs den her. Vil du tilbage, så slå korrektionen fra eller fjern den, og lyden er som før."
+
+msgctxt "#66570"
+msgid "Use this correction"
+msgstr "Brug denne korrektion"
+
+msgctxt "#66571"
+msgid "Everything plays {0} dB lower, so that nothing gets louder than before."
+msgstr "Alt afspilles {0} dB lavere, så intet bliver højere end før."
+
+msgctxt "#66572"
+msgid "Filter of {0} points at {1} kHz"
+msgstr "Filter på {0} punkter ved {1} kHz"
+
+msgctxt "#66573"
+msgid "Plays as it is"
+msgstr "Afspilles, som det er"
+
+msgctxt "#66574"
+msgid "Adds {0} ms of delay"
+msgstr "Tilføjer {0} ms forsinkelse"
+
+msgctxt "#66575"
+msgid "Made for {0}"
+msgstr "Lavet til {0}"
+
+msgctxt "#66576"
+msgid "This file cannot be read. Choose one on a local drive, up to 64 MB."
+msgstr "Denne fil kan ikke læses. Vælg en på et lokalt drev, højst 64 MB."
+
+msgctxt "#66577"
+msgid "The filters are longer than {0} seconds. Export shorter ones."
+msgstr "Filtrene er længere end {0} sekunder. Eksportér nogle kortere."
+
+msgctxt "#66578"
+msgid "This kind of WAV file cannot be used. Export it from REW as 32-bit float."
+msgstr "Denne slags WAV-fil kan ikke bruges. Eksportér den fra REW som 32-bit float."
+
+msgctxt "#66579"
+msgid "The file is incomplete or damaged. Export it again."
+msgstr "Filen er ufuldstændig eller beskadiget. Eksportér den igen."
+
+msgctxt "#66580"
+msgid "This file is silent: there is no filter in it."
+msgstr "Denne fil er tavs: der er intet filter i den."
+
+msgctxt "#66581"
+msgid "It is not clear which speaker each channel is for. Use a WAV file with 1, 2, 6 or 8 channels."
+msgstr "Det er ikke klart, hvilken højttaler hver kanal er til. Brug en WAV-fil med 1, 2, 6 eller 8 kanaler."
+
+msgctxt "#66582"
+msgid "Check line {0} of the file."
+msgstr "Kontrollér linje {0} i filen."
+
+msgctxt "#66583"
+msgid "The file {0}, named on line {1}, is missing or cannot be used. Keep it in the same folder."
+msgstr "Filen {0}, som nævnes på linje {1}, mangler eller kan ikke bruges. Behold den i samme mappe."
+
+msgctxt "#66584"
+msgid "This file has no filter for the speakers of this output."
+msgstr "Denne fil har intet filter til højttalerne på denne udgang."
+
+msgctxt "#66585"
+msgid "At {0} kHz it needs more than this PC can give, so the sound plays without it. Try a shorter filter."
+msgstr "Ved {0} kHz kræver den mere, end denne pc kan yde, så lyden afspilles uden den. Prøv et kortere filter."
+
+msgctxt "#66586"
+msgid "It is now off, because this PC could not keep up with it. Try a shorter filter."
+msgstr "Den er nu slået fra, fordi denne pc ikke kunne følge med. Prøv et kortere filter."
+
+msgctxt "#66587"
+msgid "The sound stays in step with the picture"
+msgstr "Lyden forbliver synkron med billedet"
+
+msgctxt "#66588"
+msgid "Other sample rates are converted from these"
+msgstr "Andre samplingfrekvenser konverteres fra disse"
+
+msgctxt "#66589"
+msgid "With the sound of: {0}"
+msgstr "Med lyden fra: {0}"
+
+msgctxt "#66590"
+msgid "Dolby Vision at 1080p"
+msgstr "Dolby Vision ved 1080p"
+
+msgctxt "#66591"
+msgid "For a display or a connection that has Dolby Vision but no 4K mode at the rate of the video: the video goes out as Dolby Vision at 1920x1080. Where there is a 4K mode, it is used, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Til en skærm eller en forbindelse, der har Dolby Vision, men ingen 4K-tilstand ved videoens frekvens: videoen sendes som Dolby Vision i 1920x1080. Hvor der findes en 4K-tilstand, bruges den som altid. Når du slår dette til, afspilles et testmønster i nogle få sekunder, og du bliver spurgt, om du ser det rigtigt. Forbliver skærmen mørk, så gør ingenting: alt går tilbage af sig selv, og dette forbliver slået fra. Dit ja gemmes kun for denne skærm. Det er endnu ikke prøvet på en rigtig skærm."
+
+msgctxt "#66592"
+msgid "A Dolby Vision test pattern will play at 1080p for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Et Dolby Vision-testmønster afspilles i 1080p i nogle få sekunder.[CR][CR]Ser du det med de rigtige farver, så vælg Ja, når du bliver spurgt. Forbliver skærmen mørk, eller ser farverne forkerte ud, så gør ingenting: alt går tilbage af sig selv."
+
+msgctxt "#66593"
+msgid "Setting up Dolby Vision at 1080p. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Opsætter Dolby Vision ved 1080p. Skærmen kan blive mørk et øjeblik: billedet kommer tilbage af sig selv."
+
+msgctxt "#66594"
+msgid "Do you see the test pattern, with its colours right?[CR]Yes keeps Dolby Vision at 1080p on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Ser du testmønsteret med de rigtige farver?[CR]Ja beholder Dolby Vision ved 1080p slået til for denne skærm. Uden svar går alt tilbage om 15 sekunder."
+
+msgctxt "#66595"
+msgid "Dolby Vision at 1080p is on for this display"
+msgstr "Dolby Vision ved 1080p er slået til for denne skærm"
+
+msgctxt "#66596"
+msgid "It stays off, and everything is as before"
+msgstr "Det forbliver slået fra, og alt er som før"
+
+msgctxt "#66597"
+msgid "This TV input is not offering standard Dolby Vision now, which is the kind that goes out at 1080p. On many TVs it comes back when the input leaves its game mode. Then turn this on again."
+msgstr "Denne TV-indgang tilbyder ikke standard Dolby Vision lige nu, som er den slags, der sendes ved 1080p. På mange TV kommer det tilbage, når indgangen forlader sin spiltilstand. Slå derefter dette til igen."
+
+msgctxt "#66598"
+msgid "There is no 1080p mode to use now. If the whitelist (Settings > System > Display) has modes chosen, add the 1080p ones to it and turn this on again."
+msgstr "Der er ingen 1080p-tilstand at bruge lige nu. Har hvidlisten (Indstillinger > System > Skærm) valgte tilstande, så føj 1080p-tilstandene til den, og slå dette til igen."
+
+msgctxt "#66599"
+msgid "Dolby Vision at 1080p did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Dolby Vision ved 1080p blev ikke sendt denne gang (afspilningsinformationen siger: {0}). Alt er som før, og loggen fortæller mere."
+
+msgctxt "#66600"
+msgid "HDR10+ over DisplayPort"
+msgstr "HDR10+ over DisplayPort"
+
+msgctxt "#66601"
+msgid "For a TV that takes HDR10+ and is connected through an adapter, a USB-C hub or the HDMI port of a mini PC: HDR10+ videos go out with their metadata for each scene. Without this they go out as HDR10, as always. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. It has not been tried on a real display yet."
+msgstr "Til et TV, der tager imod HDR10+ og er tilsluttet via en adapter, en USB-C-hub eller HDMI-porten på en mini-pc: HDR10+-videoer sendes med deres metadata for hver scene. Uden dette sendes de som HDR10 som altid. Når du slår dette til, afspilles et testmønster i nogle få sekunder, og du bliver spurgt, om du ser det rigtigt. Forbliver skærmen mørk, så gør ingenting: alt går tilbage af sig selv, og dette forbliver slået fra. Dit ja gemmes kun for denne skærm. Det er endnu ikke prøvet på en rigtig skærm."
+
+msgctxt "#66602"
+msgid "An HDR10+ test pattern will play for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Et HDR10+-testmønster afspilles i nogle få sekunder.[CR][CR]Ser du det med de rigtige farver, så vælg Ja, når du bliver spurgt. Forbliver skærmen mørk, eller ser farverne forkerte ud, så gør ingenting: alt går tilbage af sig selv."
+
+msgctxt "#66603"
+msgid "Setting up HDR10+. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Opsætter HDR10+. Skærmen kan blive mørk et øjeblik: billedet kommer tilbage af sig selv."
+
+msgctxt "#66604"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say HDR10+.[CR]Yes keeps HDR10+ on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Ser du testmønsteret med de rigtige farver? Hvis dit TV viser signaltypen, bør der stå HDR10+.[CR]Ja beholder HDR10+ slået til for denne skærm. Uden svar går alt tilbage om 15 sekunder."
+
+msgctxt "#66605"
+msgid "HDR10+ is on for this display"
+msgstr "HDR10+ er slået til for denne skærm"
+
+msgctxt "#66606"
+msgid "The test pattern went out as HDR10, without HDR10+, so there was nothing to judge. This stays off and your HDR videos look as before. Reason, for a report: {:s}"
+msgstr "Testmønsteret blev sendt som HDR10 uden HDR10+, så der var intet at bedømme. Dette forbliver slået fra, og dine HDR-videoer ser ud som før. Årsag, til en rapport: {:s}"
+
+msgctxt "#66607"
+msgid "This connection sends HDR10+ by itself, or the display does not say now that it takes it. Your HDR videos go on as they are."
+msgstr "Denne forbindelse sender selv HDR10+, eller skærmen siger ikke nu, at den tager imod det. Dine HDR-videoer fortsætter, som de er."
+
+msgctxt "#66608"
+msgid "Try Dolby Vision on this display"
+msgstr "Prøv Dolby Vision på denne skærm"
+
+msgctxt "#66609"
+msgid "Your display says that it has Dolby Vision, in a form that LibreELEC Hades does not know yet. This sends it the standard form, which it may well show. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only, and Dolby Vision videos then go out as Dolby Vision, up to 4K at 30 Hz. It has not been tried on a real display yet."
+msgstr "Din skærm siger, at den har Dolby Vision, i en form, som LibreELEC Hades ikke kender endnu. Dette sender den standardformen, som den meget vel kan vise. Når du slår dette til, afspilles et testmønster i nogle få sekunder, og du bliver spurgt, om du ser det rigtigt. Forbliver skærmen mørk, så gør ingenting: alt går tilbage af sig selv, og dette forbliver slået fra. Dit ja gemmes kun for denne skærm, og Dolby Vision-videoer sendes derefter som Dolby Vision, op til 4K ved 30 Hz. Det er endnu ikke prøvet på en rigtig skærm."
+
+msgctxt "#66610"
+msgid "A Dolby Vision test pattern will play on this display for a few seconds.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Et Dolby Vision-testmønster afspilles på denne skærm i nogle få sekunder.[CR][CR]Ser du det med de rigtige farver, så vælg Ja, når du bliver spurgt. Forbliver skærmen mørk, eller ser farverne forkerte ud, så gør ingenting: alt går tilbage af sig selv."
+
+msgctxt "#66611"
+msgid "Setting up Dolby Vision. The screen may go dark for a moment: the picture comes back by itself."
+msgstr "Opsætter Dolby Vision. Skærmen kan blive mørk et øjeblik: billedet kommer tilbage af sig selv."
+
+msgctxt "#66612"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes keeps Dolby Vision on for this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Ser du testmønsteret med de rigtige farver? Hvis dit TV viser signaltypen, bør der stå Dolby Vision.[CR]Ja beholder Dolby Vision slået til for denne skærm. Uden svar går alt tilbage om 15 sekunder."
+
+msgctxt "#66613"
+msgid "Dolby Vision is on for this display"
+msgstr "Dolby Vision er slået til for denne skærm"
+
+msgctxt "#66614"
+msgid "Dolby Vision did not go out this time (the player information says: {0}). Everything is as before, and the log says more."
+msgstr "Dolby Vision blev ikke sendt denne gang (afspilningsinformationen siger: {0}). Alt er som før, og loggen fortæller mere."
+
+msgctxt "#66615"
+msgid "There is nothing to try now: this display already gets the Dolby Vision that it says it takes, or native Dolby Vision output is off. Your videos go on as they are."
+msgstr "Der er intet at prøve lige nu: denne skærm får allerede den Dolby Vision, den siger, den tager imod, eller nativ Dolby Vision-udgang er slået fra. Dine videoer fortsætter, som de er."
+
+msgctxt "#66616"
+msgid "It works. Do you want to save a short report, so that a later version of LibreELEC Hades can know displays like yours by itself?[CR][CR]It says the maker and the model of the display, what the display declares of Dolby Vision, your graphics driver and that you saw the pattern. It has no serial number and nothing about you. Nothing is sent: it is a file that you see next, and you decide whether to share it."
+msgstr "Det virker. Vil du gemme en kort rapport, så en senere version af LibreELEC Hades selv kan kende skærme som din?[CR][CR]Den angiver skærmens producent og model, hvad skærmen erklærer om Dolby Vision, din grafikdriver, og at du så mønsteret. Den har intet serienummer og intet om dig. Intet sendes: det er en fil, du ser bagefter, og du bestemmer, om du vil dele den."
+
 msgctxt "#66630"
 msgid "It is still in use and was not removed"
 msgstr "Det er stadig i brug og blev ikke fjernet"
+
+msgctxt "#66631"
+msgid "There is room for {0:d} folders on Home and in Hades search. Remove one to add another."
+msgstr "Der er plads til {0:d} mapper på Hjem og i Hades-søgningen. Fjern en for at tilføje en anden."
+
+msgctxt "#66634"
+msgid "HDR10, not HDR10+"
+msgstr "HDR10, ikke HDR10+"
+
+msgctxt "#66635"
+msgid "This display has no HDR10+, so it gets the HDR10 picture that the film also carries."
+msgstr "Denne skærm har ikke HDR10+, så den får det HDR10-billede, filmen også indeholder."
+
+msgctxt "#66636"
+msgid "This output of the PC does not send HDR10+, so the display gets the HDR10 picture that the film also carries."
+msgstr "Denne udgang på pc'en sender ikke HDR10+, så skærmen får det HDR10-billede, filmen også indeholder."
+
+msgctxt "#66637"
+msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
+msgstr "HDR10+ er slået fra på DisplayPort-udgange, også den bag HDMI-porten på mange mini-pc'er: skærmen får HDR10."
+
+msgctxt "#66638"
+msgid "NVIDIA graphics do not send HDR10+ with a 3D picture, so the display gets the HDR10 picture that the film also carries."
+msgstr "NVIDIA-grafikkort sender ikke HDR10+ med et 3D-billede, så skærmen får det HDR10-billede, filmen også indeholder."
+
+msgctxt "#66639"
+msgid "This film has a later version of HDR10+ than this display, which gets the HDR10 picture that the film also carries."
+msgstr "Denne film har en nyere version af HDR10+ end denne skærm, som får det HDR10-billede, filmen også indeholder."
+
+msgctxt "#66640"
+msgid "This display takes Dolby Vision, which can carry the brightness data of each scene: \"Play HDR10+ videos as Dolby Vision\"."
+msgstr "Denne skærm tager imod Dolby Vision, som kan bære lysstyrkedata for hver scene: ‘Afspil HDR10+-videoer som Dolby Vision’."
+
+msgctxt "#66641"
+msgid "You can try it: \"HDR10+ over DisplayPort\" in Settings > System > Display (Expert level)."
+msgstr "Du kan prøve det: ‘HDR10+ over DisplayPort’ i Indstillinger > System > Skærm (ekspertniveau)."
+
+msgctxt "#66650"
+msgid "Equalizer for {0}"
+msgstr "Equalizer til {0}"
+
+msgctxt "#66651"
+msgid "General equalizer"
+msgstr "Generel equalizer"
+
+msgctxt "#66652"
+msgid "Use a separate equalizer for {0}"
+msgstr "Brug en separat equalizer til {0}"
+
+msgctxt "#66653"
+msgid "Go back to the general equalizer"
+msgstr "Gå tilbage til den generelle equalizer"
+
+msgctxt "#66654"
+msgid "{0} will use the general equalizer again. Its separate one will be deleted."
+msgstr "{0} bruger igen den generelle equalizer. Den separate slettes."
+
+msgctxt "#66655"
+msgid "Use these filters"
+msgstr "Brug disse filtre"
+
+msgctxt "#66656"
+msgid "Import filters for {0}"
+msgstr "Importér filtre til {0}"
+
+msgctxt "#66657"
+msgid "Filters: {0}   Preamp: {1} dB"
+msgstr "Filtre: {0}   Forforstærkning: {1} dB"
+
+msgctxt "#66658"
+msgid "The subwoofer channel plays 10 dB louder (the usual way)"
+msgstr "Subwooferkanalen afspilles 10 dB højere (den sædvanlige måde)"
+
+msgctxt "#66659"
+msgid "This output has no subwoofer, so every speaker keeps its bass."
+msgstr "Denne udgang har ingen subwoofer, så hver højttaler beholder sin bas."
+
+msgctxt "#66660"
+msgid "Show picture-in-picture commentary"
+msgstr "Vis kommentarspor i billede-i-billede"
+
+msgctxt "#66661"
+msgid "Some Blu-ray discs have a commentary with video: a small window over the film, with its own sound. You turn it on in the menu of the disc, or with the commentary button of the video controls. When off, the film plays without it. The change applies to the next disc that you play."
+msgstr "Nogle Blu-ray-diske har et kommentarspor med video: et lille vindue oven på filmen med sin egen lyd. Du slår det til i diskens menu eller med kommentarknappen i videokontrollerne. Når det er slået fra, afspilles filmen uden. Ændringen gælder fra den næste disk, du afspiller."
+
+msgctxt "#66662"
+msgid "Decode the film's sound to hear the commentary"
+msgstr "Afkod filmens lyd for at høre kommentaren"
+
+msgctxt "#66663"
+msgid "For receivers and sound bars that get the film's sound untouched (passthrough). When on, that sound is decoded here while a commentary is on, so that you hear both, and it goes untouched again when the commentary ends. When off, it always goes untouched, and only the window of the commentary is shown."
+msgstr "Til receivere og soundbars, der får filmens lyd urørt (passthrough). Når det er slået til, afkodes den lyd her, mens en kommentar er slået til, så du hører begge, og den sendes urørt igen, når kommentaren slutter. Når det er slået fra, sendes den altid urørt, og kun kommentarens vindue vises."
+
+msgctxt "#66664"
+msgid "Commentary"
+msgstr "Kommentar"
+
+msgctxt "#66665"
+msgid "To hear it: Settings > Player > Discs"
+msgstr "For at høre den: Indstillinger > Afspiller > Diske"
+
+msgctxt "#66666"
+msgid "Commentary: no sound"
+msgstr "Kommentar: ingen lyd"
+
+msgctxt "#66667"
+msgid "Picture-in-picture commentary"
+msgstr "Kommentar i billede-i-billede"
+
+msgctxt "#66668"
+msgid "{0:d} of {1:d}"
+msgstr "{0:d} af {1:d}"
+
+msgctxt "#66669"
+msgid "Window and sound"
+msgstr "Vindue og lyd"
+
+msgctxt "#66670"
+msgid "Window"
+msgstr "Vindue"
+
+msgctxt "#66671"
+msgid "Sound"
+msgstr "Lyd"
+
+msgctxt "#66672"
+msgid "Window, no sound (passthrough)"
+msgstr "Vindue, ingen lyd (passthrough)"
+
+msgctxt "#66673"
+msgid "Sound only (to keep the film smooth)"
+msgstr "Kun lyd (så filmen forbliver jævn)"
+
+msgctxt "#66674"
+msgid "There is none at this point of the disc"
+msgstr "Der er ingen på dette sted på disken"
+
+msgctxt "#66675"
+msgid "Not allowed at this point of the disc"
+msgstr "Ikke tilladt på dette sted på disken"
+
+msgctxt "#66676"
+msgid "Turn it on: Settings > Player > Discs"
+msgstr "Slå den til: Indstillinger > Afspiller > Diske"
+
+msgctxt "#66677"
+msgid "It could not be read from the disc"
+msgstr "Den kunne ikke læses fra disken"
+
+msgctxt "#66700"
+msgid "Equalizer, room and speakers"
+msgstr "Equalizer, rum og højttalere"
+
+msgctxt "#66701"
+msgid "Tune the sound to your speakers and your room: filters, room correction, and the size, level and distance of each speaker. It works on the sound that this PC decodes. Passthrough audio reaches your receiver unchanged."
+msgstr "Tilpas lyden til dine højttalere og dit rum: filtre, rumkorrektion samt størrelse, niveau og afstand for hver højttaler. Det virker på den lyd, som denne pc afkoder. Lyd i passthrough når uændret frem til din receiver."
+
+msgctxt "#66702"
+msgid "Filters for each speaker, from a text file"
+msgstr "Filtre til hver højttaler fra en tekstfil"
+
+msgctxt "#66703"
+msgid "Speakers"
+msgstr "Højttalere"
+
+msgctxt "#66704"
+msgid "Size, level and distance of each one, for when no receiver takes care of it"
+msgstr "Størrelse, niveau og afstand for hver enkelt, når ingen receiver tager sig af det"
+
+msgctxt "#66705"
+msgid "When does this work?"
+msgstr "Hvornår virker dette?"
+
+msgctxt "#66706"
+msgid "It works on the sound that this PC decodes: music, TV, and films too when passthrough is off. Dolby and DTS sound in passthrough goes to your receiver as it is. To use this with every film, turn off \"{0}\" in these settings. Dolby Atmos and DTS:X then play as surround sound, without their height effects."
+msgstr "Det virker på den lyd, som denne pc afkoder: musik, TV og også film, når passthrough er slået fra. Dolby- og DTS-lyd i passthrough sendes til din receiver, som den er. Vil du bruge dette med alle film, så slå ‘{0}’ fra i disse indstillinger. Dolby Atmos og DTS:X afspilles derefter som surroundlyd uden deres højdeeffekter."
+
+msgctxt "#66707"
+msgid "What plays now is in passthrough, so none of this changes it."
+msgstr "Det, der afspilles nu, er i passthrough, så intet af dette ændrer det."
+
+msgctxt "#66708"
+msgid "Use these speaker settings"
+msgstr "Brug disse højttalerindstillinger"
+
+msgctxt "#66709"
+msgid "The saved speaker settings cannot be read. Set them again."
+msgstr "De gemte højttalerindstillinger kan ikke læses. Indstil dem igen."
+
+msgctxt "#66710"
+msgid "Large: it plays all of its bass"
+msgstr "Stor: den afspiller hele sin bas"
+
+msgctxt "#66711"
+msgid "Small: the subwoofer plays below {0} Hz"
+msgstr "Lille: subwooferen spiller under {0} Hz"
+
+msgctxt "#66712"
+msgid "Front speakers"
+msgstr "Fronthøjttalere"
+
+msgctxt "#66713"
+msgid "Centre speaker"
+msgstr "Centerhøjttaler"
+
+msgctxt "#66714"
+msgid "Side speakers"
+msgstr "Sidehøjttalere"
+
+msgctxt "#66715"
+msgid "Rear speakers"
+msgstr "Baghøjttalere"
+
+msgctxt "#66716"
+msgid "Level"
+msgstr "Niveau"
+
+msgctxt "#66717"
+msgid "Distance to your seat"
+msgstr "Afstand til din plads"
+
+msgctxt "#66718"
+msgid "Test sound"
+msgstr "Testlyd"
+
+msgctxt "#66719"
+msgid "Test every speaker, one after another"
+msgstr "Test alle højttalere efter hinanden"
+
+msgctxt "#66720"
+msgid "Stop what is playing to hear the test sound."
+msgstr "Stop det, der afspilles, for at høre testlyden."
+
+msgctxt "#66721"
+msgid "Set all speakers back to normal"
+msgstr "Sæt alle højttalere tilbage til normal"
+
+msgctxt "#66722"
+msgid "Front left"
+msgstr "Forreste venstre"
+
+msgctxt "#66723"
+msgid "Front right"
+msgstr "Forreste højre"
+
+msgctxt "#66724"
+msgid "Centre"
+msgstr "Center"
+
+msgctxt "#66725"
+msgid "Subwoofer"
+msgstr "Subwoofer"
+
+msgctxt "#66726"
+msgid "Side left"
+msgstr "Side venstre"
+
+msgctxt "#66727"
+msgid "Side right"
+msgstr "Side højre"
+
+msgctxt "#66728"
+msgid "Rear left"
+msgstr "Bag venstre"
+
+msgctxt "#66729"
+msgid "Rear right"
+msgstr "Bag højre"
+
+msgctxt "#66730"
+msgid "The picture is SDR but goes out inside HDR: what is set for the SDR of your display is not used"
+msgstr "Billedet er SDR, men sendes inden i HDR: det, der er indstillet for skærmens SDR, bruges ikke"
+
+msgctxt "#66731"
+msgid "Your display, by hand"
+msgstr "Din skærm, manuelt"
+
+msgctxt "#66732"
+msgid "Fine adjustment for SDR"
+msgstr "Finjustering til SDR"
+
+msgctxt "#66733"
+msgid "Black, white, gamma, red, green, blue, temperature and tint, in finer steps than those of a TV, for the SDR that goes out: SDR films, and HDR ones on a display without HDR. It is kept for each display and is the same for every film. With all of it at 0 the picture is as Hades makes it."
+msgstr "Sort, hvid, gamma, rød, grøn, blå, temperatur og farvetone i finere trin end på et TV, for den SDR, der sendes ud: SDR-film og HDR-film på en skærm uden HDR. Det gemmes for hver skærm og er det samme for alle film. Med det hele på 0 er billedet, som Hades laver det."
+
+msgctxt "#66734"
+msgid "Fine adjustment for HDR"
+msgstr "Finjustering til HDR"
+
+msgctxt "#66735"
+msgid "The same for the HDR that Hades maps to your display: a display has another mode for it, and what is right for one is not for the other. It is kept for each display. It does not act on Dolby Vision that goes out natively, nor on HDR that the TV adapts by itself: there the TV makes the picture."
+msgstr "Det samme for den HDR, som Hades tilpasser til din skærm: en skærm har en anden tilstand til den, og det, der passer til den ene, passer ikke til den anden. Det gemmes for hver skærm. Det virker ikke på Dolby Vision, der sendes nativt, og heller ikke på HDR, som TV'et selv tilpasser: dér laver TV'et billedet."
+
+msgctxt "#66736"
+msgid "Table of greys for SDR"
+msgstr "Gråtonetabel til SDR"
+
+msgctxt "#66737"
+msgid "A file with a curve for red, another for green and another for blue, as a calibration program makes it with a meter: .cal, a one-dimensional .cube or a .clf. It goes after the 3D LUT, and both can be used at once. It is kept for each display."
+msgstr "En fil med en kurve for rød, en for grøn og en for blå, sådan som et kalibreringsprogram laver den med et måleinstrument: .cal, en endimensional .cube eller en .clf. Den anvendes efter 3D LUT'en, og begge kan bruges samtidig. Den gemmes for hver skærm."
+
+msgctxt "#66738"
+msgid "Table of greys for HDR"
+msgstr "Gråtonetabel til HDR"
+
+msgctxt "#66739"
+msgid "The colours of your display, measured"
+msgstr "Din skærms farver, målt"
+
+msgctxt "#66740"
+msgid "For a display that was measured: the x and the y of its red, green, blue and white. Where Hades maps a film, no colour then goes past what your display can show. Left empty, Hades uses the colours that its settings or the display itself give. It is kept for each display."
+msgstr "Til en skærm, der er blevet målt: x og y for dens rød, grøn, blå og hvid. Hvor Hades tilpasser en film, går ingen farve så ud over det, din skærm kan vise. Er felterne tomme, bruger Hades de farver, dens indstillinger eller skærmen selv angiver. Det gemmes for hver skærm."
+
+msgctxt "#66741"
+msgid "The film, to your taste"
+msgstr "Filmen efter din smag"
+
+msgctxt "#66742"
+msgid "Where the highlights start to be compressed"
+msgstr "Hvor højlysene begynder at blive komprimeret"
+
+msgctxt "#66743"
+msgid "A film brighter than your display has to be compressed. Lower: earlier, with more detail left in the highlights and a dimmer picture. Higher: later, with the picture as bright as it was mastered up to further up, and less detail in the highlights. A scene that fits in your display is not touched."
+msgstr "En film, der er lysere end din skærm, skal komprimeres. Lavere: tidligere, med flere detaljer tilbage i højlysene og et mørkere billede. Højere: senere, med billedet så lyst, som det blev masteret, længere op, og færre detaljer i højlysene. En scene, der kan være inden for din skærm, røres ikke."
+
+msgctxt "#66744"
+msgid "Highlights"
+msgstr "Højlys"
+
+msgctxt "#66745"
+msgid "The light just under the maximum. Lower: the highlights are further apart from each other, with more detail. Higher: they are brighter. The maximum does not move."
+msgstr "Lyset lige under maksimum. Lavere: højlysene ligger længere fra hinanden, med flere detaljer. Højere: de er lysere. Maksimum flytter sig ikke."
+
+msgctxt "#66746"
+msgid "Midtones"
+msgstr "Mellemtoner"
+
+msgctxt "#66747"
+msgid "The light of faces and rooms, darker or brighter. Black and the maximum do not move."
+msgstr "Lyset i ansigter og rum, mørkere eller lysere. Sort og maksimum flytter sig ikke."
+
+msgctxt "#66748"
+msgid "Shadows"
+msgstr "Skygger"
+
+msgctxt "#66749"
+msgid "What is almost black, more hidden or easier to see. Black itself stays black."
+msgstr "Det, der er næsten sort, mere skjult eller lettere at se. Selve sort forbliver sort."
+
+msgctxt "#66750"
+msgid "Colour of the highlights"
+msgstr "Højlysenes farve"
+
+msgctxt "#66751"
+msgid "Lower: the brightest lights go to white, as film does. Higher: they keep more of their own colour. It acts only in the scenes that do not fit in your display."
+msgstr "Lavere: de lyseste lys går mod hvidt, som på film. Højere: de beholder mere af deres egen farve. Det virker kun i de scener, der ikke kan være inden for din skærm."
+
+msgctxt "#66752"
+msgid "Time to follow a brighter scene"
+msgstr "Tid til at følge en lysere scene"
+
+msgctxt "#66753"
+msgid "Within a scene of HDR10 that is measured, how long the picture takes to settle when something brighter appears. At once is the most faithful; a cut to another scene is always followed at once."
+msgstr "Inden for en scene i HDR10, der måles: hvor længe billedet er om at falde til ro, når noget lysere dukker op. Straks er mest naturtro; et klip til en anden scene følges altid straks."
+
+msgctxt "#66754"
+msgid "Time to follow a dimmer scene"
+msgstr "Tid til at følge en mørkere scene"
+
+msgctxt "#66755"
+msgid "How long it takes to open up again when that light goes away within the same scene. As Hades does it, it waits for the next scene, so that nothing is seen to move."
+msgstr "Hvor længe det tager at åbne op igen, når det lys forsvinder inden for samme scene. Når Hades selv bestemmer, venter den til den næste scene, så man ikke ser noget flytte sig."
+
+msgctxt "#66756"
+msgid "Maximum light of the film"
+msgstr "Filmens maksimale lys"
+
+msgctxt "#66757"
+msgid "For an HDR10 film whose data say less or more than it has. By default, what the film says, or what is measured in each scene. If less is typed than the film has, what passes it is lost."
+msgstr "Til en HDR10-film, hvis data angiver mindre eller mere, end den har. Som standard gælder det, filmen angiver, eller det, der måles i hver scene. Indtastes der mindre, end filmen har, går det, der ligger over, tabt."
+
+msgctxt "#66758"
+msgid "Your curve"
+msgstr "Din kurve"
+
+msgctxt "#66759"
+msgid "One of the curves drawn on the Hades page of your phone or computer. Some correct the automatic curve of each scene and others replace it. Black, the maximum of your display and the order of the lights are always kept."
+msgstr "En af de kurver, du har tegnet på Hades-siden på din telefon eller computer. Nogle retter den automatiske kurve for hver scene, andre erstatter den. Sort, din skærms maksimum og lysenes rækkefølge bevares altid."
+
+msgctxt "#66760"
+msgid "The automatic one"
+msgstr "Den automatiske"
+
+msgctxt "#66761"
+msgid "What the film says"
+msgstr "Det, filmen angiver"
+
+msgctxt "#66762"
+msgid "At once"
+msgstr "Straks"
+
+msgctxt "#66763"
+msgid "Not until the next scene"
+msgstr "Først ved næste scene"
+
+msgctxt "#66764"
+msgid "{0:.1f} s"
+msgstr "{0:.1f} s"
+
+msgctxt "#66765"
+msgid "{0:+d} %"
+msgstr "{0:+d} %"
+
+msgctxt "#66766"
+msgid "{0:+d}°"
+msgstr "{0:+d}°"
+
+msgctxt "#66767"
+msgid "Saturation"
+msgstr "Farvemætning"
+
+msgctxt "#66768"
+msgid "How strong the colours of the film are, greys and whites aside: those never change. At the lowest the film is in black and white. No colour goes past what your display can show."
+msgstr "Hvor kraftige filmens farver er, bortset fra grå og hvide: de ændres aldrig. På det laveste er filmen i sort-hvid. Ingen farve går ud over det, din skærm kan vise."
+
+msgctxt "#66769"
+msgid "Hue"
+msgstr "Kulør"
+
+msgctxt "#66770"
+msgid "It turns all the colours at once: reds towards orange and greens towards blue, or the other way round. Greys and whites do not change."
+msgstr "Drejer alle farver på én gang: røde mod orange og grønne mod blå eller omvendt. Grå og hvide ændres ikke."
+
+msgctxt "#66771"
+msgid "Saturation of the reds"
+msgstr "Mætning af de røde"
+
+msgctxt "#66772"
+msgid "Saturation of the yellows"
+msgstr "Mætning af de gule"
+
+msgctxt "#66773"
+msgid "Saturation of the greens"
+msgstr "Mætning af de grønne"
+
+msgctxt "#66774"
+msgid "Saturation of the cyans"
+msgstr "Mætning af de cyan"
+
+msgctxt "#66775"
+msgid "Saturation of the blues"
+msgstr "Mætning af de blå"
+
+msgctxt "#66776"
+msgid "Saturation of the magentas"
+msgstr "Mætning af de magenta"
+
+msgctxt "#66777"
+msgid "Only of that colour, with the ones beside it joined smoothly. Greys and whites do not change."
+msgstr "Kun for den farve, med blød overgang til farverne ved siden af. Grå og hvide ændres ikke."
+
+msgctxt "#66778"
+msgid "Hue of the reds"
+msgstr "Kulør for de røde"
+
+msgctxt "#66779"
+msgid "Hue of the yellows"
+msgstr "Kulør for de gule"
+
+msgctxt "#66780"
+msgid "Hue of the greens"
+msgstr "Kulør for de grønne"
+
+msgctxt "#66781"
+msgid "Hue of the cyans"
+msgstr "Kulør for de cyan"
+
+msgctxt "#66782"
+msgid "Hue of the blues"
+msgstr "Kulør for de blå"
+
+msgctxt "#66783"
+msgid "Hue of the magentas"
+msgstr "Kulør for de magenta"
+
+msgctxt "#66784"
+msgid "It takes that colour towards the ones beside it, and leaves the rest as they are."
+msgstr "Trækker den farve mod farverne ved siden af og lader resten være, som de er."
+
+msgctxt "#66785"
+msgid "Black"
+msgstr "Sort"
+
+msgctxt "#66786"
+msgid "White"
+msgstr "Hvid"
+
+msgctxt "#66787"
+msgid "Gamma"
+msgstr "Gamma"
+
+msgctxt "#66788"
+msgid "Red, in the light"
+msgstr "Rød i det lyse"
+
+msgctxt "#66789"
+msgid "Green, in the light"
+msgstr "Grøn i det lyse"
+
+msgctxt "#66790"
+msgid "Blue, in the light"
+msgstr "Blå i det lyse"
+
+msgctxt "#66791"
+msgid "Red, in the dark"
+msgstr "Rød i det mørke"
+
+msgctxt "#66792"
+msgid "Green, in the dark"
+msgstr "Grøn i det mørke"
+
+msgctxt "#66793"
+msgid "Blue, in the dark"
+msgstr "Blå i det mørke"
+
+msgctxt "#66794"
+msgid "Temperature of the white"
+msgstr "Hvidpunktets temperatur"
+
+msgctxt "#66795"
+msgid "Tint of the white"
+msgstr "Hvidpunktets farvetone"
+
+msgctxt "#66796"
+msgid "It lifts or lowers what is almost black, for a display that hides the shadows or shows its black grey."
+msgstr "Løfter eller sænker det, der er næsten sort, til en skærm, der skjuler skyggerne eller viser sin sorte grå."
+
+msgctxt "#66797"
+msgid "How much of the maximum light is taken away. There is no more than the maximum of your display to give."
+msgstr "Hvor meget af det maksimale lys der tages væk. Der er ikke mere at give end din skærms maksimum."
+
+msgctxt "#66798"
+msgid "Higher: darker midtones, as on a display with a higher gamma. Black and white do not move."
+msgstr "Højere: mørkere mellemtoner, som på en skærm med højere gamma. Sort og hvid flytter sig ikke."
+
+msgctxt "#66799"
+msgid "How much of this colour there is in the bright part of the picture. More of one is less of the other two: nothing goes past the maximum."
+msgstr "Hvor meget af denne farve der er i den lyse del af billedet. Mere af den ene er mindre af de to andre: intet går ud over maksimum."
+
+msgctxt "#66800"
+msgid "How much of this colour there is next to black. It fades towards white, where it does nothing."
+msgstr "Hvor meget af denne farve der er lige over sort. Den aftager mod hvid, hvor den intet gør."
+
+msgctxt "#66801"
+msgid "Lower: a warmer white. Higher: a bluer one. The white of films is 6500 K."
+msgstr "Lavere: en varmere hvid. Højere: en mere blålig. Filmens hvid er 6500 K."
+
+msgctxt "#66802"
+msgid "The white, greener or more magenta."
+msgstr "Det hvide, mere grønt eller mere magenta."
+
+msgctxt "#66803"
+msgid "Back to normal"
+msgstr "Tilbage til normal"
+
+msgctxt "#66804"
+msgid "Everything in this window goes back to its centre."
+msgstr "Alt i dette vindue går tilbage til midten."
+
+msgctxt "#66805"
+msgid "Compare: the left half without it"
+msgstr "Sammenlign: venstre halvdel uden"
+
+msgctxt "#66806"
+msgid "For 15 seconds, the left half of the film goes without the adjustments of your display. This window steps aside meanwhile: OK brings it back."
+msgstr "I 15 sekunder vises venstre halvdel af filmen uden din skærms justeringer. Vinduet går imens til side: OK bringer det tilbage."
+
+msgctxt "#66807"
+msgid "Red, x"
+msgstr "Rød, x"
+
+msgctxt "#66808"
+msgid "Red, y"
+msgstr "Rød, y"
+
+msgctxt "#66809"
+msgid "Green, x"
+msgstr "Grøn, x"
+
+msgctxt "#66810"
+msgid "Green, y"
+msgstr "Grøn, y"
+
+msgctxt "#66811"
+msgid "Blue, x"
+msgstr "Blå, x"
+
+msgctxt "#66812"
+msgid "Blue, y"
+msgstr "Blå, y"
+
+msgctxt "#66813"
+msgid "White, x"
+msgstr "Hvid, x"
+
+msgctxt "#66814"
+msgid "White, y"
+msgstr "Hvid, y"
+
+msgctxt "#66815"
+msgid "As a meter gives it. The white of films is 0.3127 and 0.3290."
+msgstr "Som et måleinstrument angiver det. Filmens hvid er 0,3127 og 0,3290."
+
+msgctxt "#66816"
+msgid "They cannot be the colours of a display, and are not used"
+msgstr "Det kan ikke være en skærms farver, og de bruges ikke"
+
+msgctxt "#66817"
+msgid "The film, by hand"
+msgstr "Filmen, manuelt"
+
+msgctxt "#66818"
+msgid "Your display, by hand"
+msgstr "Din skærm, manuelt"
+
+msgctxt "#66819"
+msgid "The picture profile of this film sets it: it is changed in the profile."
+msgstr "Denne films billedprofil bestemmer det: det ændres i profilen."
+
+msgctxt "#66820"
+msgid "Nothing is set"
+msgstr "Intet er indstillet"
+
+msgctxt "#66821"
+msgid "In use"
+msgstr "I brug"
+
+msgctxt "#66822"
+msgid "The TV makes this picture"
+msgstr "TV'et laver dette billede"
+
+msgctxt "#66823"
+msgid "This video is drawn without shaders (DRM PRIME)"
+msgstr "Denne video tegnes uden shadere (DRM PRIME)"
+
+msgctxt "#66824"
+msgid "This picture is not mapped to the display"
+msgstr "Dette billede tilpasses ikke til skærmen"
+
+msgctxt "#66825"
+msgid "The scenes of this film are not being measured"
+msgstr "Denne films scener bliver ikke målt"
+
+msgctxt "#66826"
+msgid "This film says it scene by scene"
+msgstr "Denne film angiver det scene for scene"
+
+msgctxt "#66827"
+msgid "It cannot be used"
+msgstr "Det kan ikke bruges"
+
+msgctxt "#66828"
+msgid "It is being read"
+msgstr "Det bliver læst"
+
+msgctxt "#66829"
+msgid "It could not be drawn, so the picture goes without it"
+msgstr "Det kunne ikke tegnes, så billedet vises uden"
+
+msgctxt "#66830"
+msgid "No video is playing"
+msgstr "Der afspilles ingen video"
+
+msgctxt "#66831"
+msgid "The shape of your screen"
+msgstr "Dit lærreds form"
+
+msgctxt "#66832"
+msgid "Screen shape"
+msgstr "Skærmformat"
+
+msgctxt "#66833"
+msgid "For a projector screen wider than 16:9, or a screen whose edges are hidden. The film is fitted whole in it, as large as it can be and without the black bars it carries, and the menus, the subtitles and the photographs go inside too. It is kept for each display. Native Dolby Vision goes in too where nothing of the film is lost by it. A film that only goes in made smaller stays where it is, unless you turn on \"Make native Dolby Vision smaller\" (Expert level)."
+msgstr "Til et projektorlærred, der er bredere end 16:9, eller en skærm, hvis kanter er skjult. Filmen tilpasses, så den er hel inden for det, så stor som muligt og uden de sorte bjælker, den har med, og menuerne, underteksterne og fotografierne kommer også indenfor. Det gemmes for hver skærm. Nativ Dolby Vision kommer også indenfor, hvor intet af filmen går tabt ved det. En film, der kun kan være der ved at blive gjort mindre, bliver, hvor den er, medmindre du slår ‘Gør nativ Dolby Vision mindre’ til (ekspertniveau)."
+
+msgctxt "#66834"
+msgid "The whole picture"
+msgstr "Hele billedet"
+
+msgctxt "#66836"
+msgid "Its place"
+msgstr "Dets placering"
+
+msgctxt "#66837"
+msgid "In the middle"
+msgstr "I midten"
+
+msgctxt "#66838"
+msgid "At the top"
+msgstr "Øverst"
+
+msgctxt "#66839"
+msgid "curve by hand"
+msgstr "manuel kurve"
+
+msgctxt "#66840"
+msgid "colour by hand"
+msgstr "manuel farve"
+
+msgctxt "#66841"
+msgid "scenes slowed by hand"
+msgstr "manuelt langsommere scener"
+
+msgctxt "#66842"
+msgid "film light typed"
+msgstr "indtastet filmlys"
+
+msgctxt "#66843"
+msgid "By hand"
+msgstr "Manuelt"
+
+msgctxt "#66844"
+msgid "fine adjustment"
+msgstr "finjustering"
+
+msgctxt "#66845"
+msgid "greys"
+msgstr "gråtoner"
+
+msgctxt "#66846"
+msgid "colours"
+msgstr "farver"
+
+msgctxt "#66847"
+msgid "by hand"
+msgstr "manuelt"
+
+msgctxt "#66848"
+msgid "not applied: SDR sent as HDR"
+msgstr "bruges ikke: SDR sendt som HDR"
+
+msgctxt "#66849"
+msgid "Off for this video, so that it plays smoothly"
+msgstr "Slået fra for denne video, så den afspilles jævnt"
+
+msgctxt "#66850"
+msgid "At the bottom"
+msgstr "Nederst"
+
+msgctxt "#66851"
+msgid "Where your screen is within the picture that the projector sends, when that picture is taller than the screen."
+msgstr "Hvor dit lærred er inden for det billede, projektoren sender, når det billede er højere end lærredet."
+
+msgctxt "#66852"
+msgid "Hidden at the top"
+msgstr "Skjult foroven"
+
+msgctxt "#66853"
+msgid "Hidden at the bottom"
+msgstr "Skjult forneden"
+
+msgctxt "#66854"
+msgid "Hidden at the left"
+msgstr "Skjult til venstre"
+
+msgctxt "#66855"
+msgid "Hidden at the right"
+msgstr "Skjult til højre"
+
+msgctxt "#66856"
+msgid "How much of the picture is not seen at this edge of your screen. Nothing is drawn there: the film becomes a little smaller and stays whole."
+msgstr "Hvor meget af billedet der ikke ses ved denne kant af dit lærred. Der tegnes intet der: filmen bliver lidt mindre og forbliver hel."
+
+msgctxt "#66858"
+msgid "Another shape"
+msgstr "Et andet format"
+
+msgctxt "#66859"
+msgid "The width of your screen divided by its height, such as 2.37. From 1 to 4."
+msgstr "Lærredets bredde divideret med dets højde, f.eks. 2,37. Fra 1 til 4."
+
+msgctxt "#66860"
+msgid "Type a number from 1 to 4, such as 2.37"
+msgstr "Skriv et tal fra 1 til 4, f.eks. 2,37"
+
+msgctxt "#66861"
+msgid "Adjust it over the picture"
+msgstr "Justér det oven på billedet"
+
+msgctxt "#66862"
+msgid "The same values in a small window. With a film behind it, you see it move as you change them."
+msgstr "De samme værdier i et lille vindue. Med en film bagved ser du den flytte sig, mens du ændrer dem."
+
+msgctxt "#66863"
+msgid "Native Dolby Vision: this film only goes in made smaller, so it stays where it is. The menus and subtitles go inside"
+msgstr "Nativ Dolby Vision: denne film kan kun være der ved at blive gjort mindre, så den bliver, hvor den er. Menuerne og underteksterne kommer indenfor"
+
+msgctxt "#66864"
+msgid "Not used: native Dolby Vision would have to be made smaller"
+msgstr "Bruges ikke: nativ Dolby Vision skulle gøres mindre"
+
+msgctxt "#66865"
+msgid "No black bars seen yet"
+msgstr "Der er endnu ikke set sorte bjælker"
+
+msgctxt "#66866"
+msgid "The film is being watched to learn its black. Nothing changes yet"
+msgstr "Filmen iagttages for at lære dens sort. Intet ændres endnu"
+
+msgctxt "#66867"
+msgid "This film has a true black: there is nothing to take out"
+msgstr "Denne film har en ægte sort: der er intet at fjerne"
+
+msgctxt "#66868"
+msgid "Leave it as it is"
+msgstr "Lad den stå, som den er"
+
+msgctxt "#66869"
+msgid "Learn its black and lower it"
+msgstr "Lær dens sort, og sænk den"
+
+msgctxt "#66870"
+msgid "A film whose black is grey"
+msgstr "En film, hvis sort er grå"
+
+msgctxt "#66871"
+msgid "For a film made with its black too light, where no scene is ever truly dark. Its black is learned over several minutes and many scenes, never from one scene, so a scene in fog stays as it is. It then changes at a cut, and it goes back at once if a darker picture appears. It works on the HDR10 films whose scenes are measured and on the Dolby Vision films that go out as HDR10 or SDR."
+msgstr "Til en film, der er lavet med for lys sort, hvor ingen scene nogensinde er rigtig mørk. Dens sort læres over flere minutter og mange scener, aldrig fra én scene, så en scene i tåge forbliver, som den er. Derefter ændres den ved et klip, og den går straks tilbage, hvis der kommer et mørkere billede. Det virker på de HDR10-film, hvis scener måles, og på de Dolby Vision-film, der sendes som HDR10 eller SDR."
+
+msgctxt "#66872"
+msgid "HDR10 scenes: leave out burnt-in subtitles"
+msgstr "HDR10-scener: udelad indbrændte undertekster"
+
+msgctxt "#66873"
+msgid "When a subtitle that is part of the picture is the brightest thing in a scene, the scene is mapped by the film and not by the letters, so the picture does not change when a line comes and goes. The black bars do not count for the light of the scene either. It changes nothing else."
+msgstr "Når en undertekst, der er en del af billedet, er det lyseste i en scene, tilpasses scenen efter filmen og ikke efter bogstaverne, så billedet ikke ændrer sig, når en linje kommer og går. De sorte bjælker tæller heller ikke med i scenens lys. Det ændrer intet andet."
+
+msgctxt "#66874"
+msgid "film black lowered"
+msgstr "filmens sort sænket"
+
+msgctxt "#66875"
+msgid "burnt-in subtitles counted"
+msgstr "indbrændte undertekster medregnet"
+
+msgctxt "#66876"
+msgid "Make native Dolby Vision smaller"
+msgstr "Gør nativ Dolby Vision mindre"
+
+msgctxt "#66877"
+msgid "For a film in native Dolby Vision that does not fit in your screen at its own size, such as one of 16:9 on a screen of 2.35:1. On, it is made smaller to go in whole, still in Dolby Vision. Some of its finest detail is lost, as it is when it goes out in HDR10. Off, it stays where it is, with every detail, and part of it falls outside your screen. A film that fits without losing anything goes in by itself."
+msgstr "Til en film i nativ Dolby Vision, der ikke kan være på dit lærred i sin egen størrelse, f.eks. en i 16:9 på et lærred i 2.35:1. Til: den gøres mindre, så den kommer hel indenfor, stadig i Dolby Vision. Noget af dens fineste detalje går tabt, ligesom når den sendes i HDR10. Fra: den bliver, hvor den er, med alle detaljer, og en del af den falder uden for dit lærred. En film, der kan være der uden at miste noget, kommer indenfor af sig selv."
+
+msgctxt "#66878"
+msgid "Native Dolby Vision, made smaller to go in whole: some of its finest detail is lost"
+msgstr "Nativ Dolby Vision, gjort mindre, så den er hel indenfor: noget af den fineste detalje går tabt"
+
+msgctxt "#66879"
+msgid "Native Dolby Vision, back in its place: made smaller, it did not play smoothly"
+msgstr "Nativ Dolby Vision, tilbage på sin plads: gjort mindre afspillede den ikke jævnt"
+
+msgctxt "#66880"
+msgid "On: native Dolby Vision, moved into your screen at its own size"
+msgstr "Til: nativ Dolby Vision, flyttet ind på dit lærred i sin egen størrelse"
+
+msgctxt "#66900"
+msgid "Each picture mode of the projector keeps its own light, gamma and colours: with another one, those change too."
+msgstr "Hver billedtilstand på projektoren har sit eget lys, gamma og farver: med en anden ændres de også."
+
+msgctxt "#66901"
+msgid "How strong its light is. With more, its fan is louder and its lamp or laser wears out sooner."
+msgstr "Hvor kraftigt dens lys er. Med mere er blæseren højere, og lampen eller laseren slides hurtigere."
+
+msgctxt "#66902"
+msgid "The same light, in small steps."
+msgstr "Det samme lys, i små trin."
+
+msgctxt "#66903"
+msgid "It lowers its light by itself in dark scenes, for a deeper black, and raises it again in bright ones."
+msgstr "Den sænker selv sit lys i mørke scener for en dybere sort og hæver det igen i lyse."
+
+msgctxt "#66904"
+msgid "It closes its aperture by itself in dark scenes, for a deeper black."
+msgstr "Den lukker selv blænden i mørke scener for en dybere sort."
+
+msgctxt "#66905"
+msgid "The projector's own control for a deeper black."
+msgstr "Projektorens egen indstilling for en dybere sort."
+
+msgctxt "#66906"
+msgid "The projector's own control of the contrast of dark scenes."
+msgstr "Projektorens egen indstilling af kontrasten i mørke scener."
+
+msgctxt "#66907"
+msgid "How the light goes from black to white. For SDR films in a dark room, 2.4 is the usual one."
+msgstr "Hvordan lyset går fra sort til hvid. Til SDR-film i et mørkt rum er 2,4 det sædvanlige."
+
+msgctxt "#66908"
+msgid "The curve that a gamma of your own begins from."
+msgstr "Den kurve, din egen gamma tager udgangspunkt i."
+
+msgctxt "#66909"
+msgid "The tint of white: a lower number is warmer. Films are made for 6500 K."
+msgstr "Farvetonen i hvid: et lavere tal er varmere. Film er lavet til 6500 K."
+
+msgctxt "#66910"
+msgid "The colours that the projector expects in the signal. With one that is not that of the film, they look dull or too strong."
+msgstr "De farver, projektoren forventer i signalet. Med en, der ikke er filmens, ser de matte eller for kraftige ud."
+
+msgctxt "#66911"
+msgid "How bright HDR looks as a whole."
+msgstr "Hvor lyst HDR ser ud som helhed."
+
+msgctxt "#66912"
+msgid "Whether it fits HDR to its light once for the whole film, scene by scene or frame by frame."
+msgstr "Om den tilpasser HDR til sit lys én gang for hele filmen, scene for scene eller billede for billede."
+
+msgctxt "#66913"
+msgid "What kind of video the projector takes the signal for. On Automatic, the signal says it."
+msgstr "Hvilken slags video projektoren opfatter signalet som. På Automatisk angiver signalet det."
+
+msgctxt "#66914"
+msgid "It sets the brightness of HDR by itself, from what the film says of its own light."
+msgstr "Den indstiller selv HDR-lysstyrken ud fra det, filmen angiver om sit eget lys."
+
+msgctxt "#66915"
+msgid "It fits HDR to your screen, whose size and gain are written in the projector's own menu."
+msgstr "Den tilpasser HDR til dit lærred, hvis størrelse og gain er angivet i projektorens egen menu."
+
+msgctxt "#66916"
+msgid "How bright HDR looks with the Theater Optimizer."
+msgstr "Hvor lyst HDR ser ud med Theater Optimizer."
+
+msgctxt "#66917"
+msgid "It shows more pixels than its panels have, by moving each one very fast."
+msgstr "Den viser flere pixels, end dens paneler har, ved at flytte hver enkelt meget hurtigt."
+
+msgctxt "#66918"
+msgid "How it treats fine detail and edges."
+msgstr "Hvordan den behandler fine detaljer og kanter."
+
+msgctxt "#66919"
+msgid "It makes up frames between those of the film, for a smoother movement. Off, the film stays as it was shot."
+msgstr "Den danner billeder mellem filmens egne for en mere jævn bevægelse. Fra: filmen forbliver, som den blev optaget."
+
+msgctxt "#66920"
+msgid "Less delay between what you press and what you see, for games. A film does not need it."
+msgstr "Mindre forsinkelse mellem det, du trykker på, og det, du ser, til spil. En film har ikke brug for det."
+
+msgctxt "#66921"
+msgid "The range from black to white that the projector expects. Automatic suits nearly every signal."
+msgstr "Det område fra sort til hvid, projektoren forventer. Automatisk passer til næsten alle signaler."
+
+msgctxt "#66922"
+msgid "It hides the edges of the picture."
+msgstr "Den skjuler billedets kanter."
+
+msgctxt "#66923"
+msgid "It stretches the picture for an anamorphic lens in front of the projector. Without one, leave it off."
+msgstr "Den strækker billedet til et anamorfisk objektiv foran projektoren. Uden et sådant skal den være slået fra."
+
+msgctxt "#66924"
+msgid "The lock of the lens that the projector itself has."
+msgstr "Objektivlåsen, som projektoren selv har."
+
+msgctxt "#66925"
+msgid "It shows the projector's own pattern to focus by, instead of the film."
+msgstr "Den viser projektorens eget mønster til fokusering i stedet for filmen."
+
+msgctxt "#66926"
+msgid "The places of the lens that you saved in the projector. It takes some seconds to get to one."
+msgstr "De objektivpositioner, du har gemt i projektoren. Det tager nogle sekunder at komme til en."
+
+msgctxt "#66927"
+msgid "The signal that reaches the projector, as the projector itself says: a way to know whether something in between changes what Hades sends."
+msgstr "Det signal, der når projektoren, sådan som projektoren selv angiver det: en måde at finde ud af, om noget imellem ændrer det, Hades sender."
+
+msgctxt "#66928"
+msgid "How long its lamp or laser has been lit, as the projector counts it."
+msgstr "Hvor længe lampen eller laseren har været tændt, sådan som projektoren tæller det."
+
+msgctxt "#66929"
+msgid "Once off, it cools down for a while before it can be turned on again."
+msgstr "Når den er slukket, køler den ned et stykke tid, før den kan tændes igen."
+
+msgctxt "#66930"
+msgid "What few people change: it is there from the beginning where your settings are at the level Advanced or Expert."
+msgstr "Det, få ændrer: det er der fra begyndelsen, hvor dine indstillinger er på niveauet Avanceret eller Ekspert."
+
+msgctxt "#66931"
+msgid "A curve that is not saved yet"
+msgstr "En kurve, der ikke er gemt endnu"
+
+msgctxt "#66932"
+msgid "Curve {}"
+msgstr "Kurve {}"
+
+msgctxt "#66933"
+msgid "Recent searches"
+msgstr "Seneste søgninger"
+
+msgctxt "#66934"
+msgid "Clear recent searches"
+msgstr "Ryd seneste søgninger"
+
+msgctxt "#66935"
+msgid "Searches in"
+msgstr "Søger i"
+
+msgctxt "#66950"
+msgid "Raise the clock of the graphics card when a video falls behind"
+msgstr "Hæv grafikkortets clockfrekvens, når en video kommer bagud"
+
+msgctxt "#66951"
+msgid "Only for AMD graphics. Some of them, above all those that are part of the processor, stay at a low clock while a demanding video plays, and pictures are lost. When Hades measures that, it raises the clock for that video, checks that it helps, and undoes it if it does not. The clock goes back to what it was when the video ends or is paused. The pictures are the same; the PC uses more power meanwhile. Nothing changes for a video that plays well."
+msgstr "Kun til AMD-grafik. Nogle af dem, især dem, der er en del af processoren, bliver på en lav clockfrekvens, mens en krævende video afspilles, og billeder går tabt. Når Hades måler det, hæver den clockfrekvensen for den video, kontrollerer, at det hjælper, og fortryder det, hvis det ikke gør. Clockfrekvensen går tilbage til, hvad den var, når videoen slutter eller sættes på pause. Billederne er de samme; pc'en bruger mere strøm imens. Intet ændres for en video, der afspiller godt."
+
+msgctxt "#66952"
+msgid "The graphics card does not draw all the pictures of this 3D video in time. Both views are shown."
+msgstr "Grafikkortet tegner ikke alle billederne i denne 3D-video i tide. Begge visninger vises."
+
+msgctxt "#66953"
+msgid "Copying the pictures of the two views of this 3D video takes longer than there is time for. Both views are shown."
+msgstr "Det tager længere tid at kopiere billederne fra de to visninger i denne 3D-video, end der er tid til. Begge visninger vises."
+
+msgctxt "#66954"
+msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
+msgstr "Denne 3D-video vises med færre billeder i sekundet, med jævne mellemrum: grafikkortet tegner ikke dem alle i tide."
+
+msgctxt "#66955"
+msgid "The video is shown in a 48 Hz mode that the display does not announce. Keep it only if the whole picture is steady and its colours are right, in the video and in this window: some displays show nothing, and others a picture broken into lines or with wrong colours. Without an answer, Kodi goes back to its own choice in {0} seconds. The answer is kept for this display."
+msgstr "Videoen vises i en 48 Hz-tilstand, som skærmen ikke selv angiver. Behold den kun, hvis hele billedet er stabilt og farverne rigtige, både i videoen og i dette vindue: nogle skærme viser intet, og andre et billede, der er brudt op i linjer eller har forkerte farver. Uden svar går Kodi tilbage til sit eget valg om {0} sekunder. Svaret gemmes for denne skærm."
+
+msgctxt "#66956"
+msgid "Kodi is back in its own choice. The next video of 48 fps tries another form of 48 Hz on this display."
+msgstr "Kodi er tilbage ved sit eget valg. Den næste video på 48 fps prøver en anden form for 48 Hz på denne skærm."
+
+msgctxt "#66957"
+msgid "Off (the default): a video of 47.952 or 48 fps plays in the mode that Kodi chooses among those that the display announces. On: where the display announces no 48 Hz mode at that size, such a video gets one made of a mode of the display's own, for that video only. Two forms are tried, one after the other: the display's 60 Hz mode at four fifths of its speed, which needs the least of the cable and the display, only where the display's own description allows it; and, with the next such video, its 24 Hz mode at twice its speed. The first time on a display, at a size and for SDR or HDR, Kodi asks whether the picture is right, and goes back to its own choice by itself after 15 seconds without an answer; the answer is kept for that display. Turning the setting off forgets every answer: turned on again, it asks again. A 3D video gets it only where the display is switched to 3D with its remote: with Switch the display to 3D (HDMI) at Automatic, keep 2160p or Off, unless the display takes that 3D by itself. Not where Kodi's choice already shows each picture the same number of times, nor with a refresh rate override of advancedsettings.xml, nor where Video at its own rate with VRR plays the video; with a whitelist, only where it has the 60 or 24 Hz mode of that size. Native Dolby Vision is not sent at 48 Hz (as in any 48 Hz mode). Risk: in a mode that it does not announce, the display may show no picture, or a wrong one: wait 15 seconds, or press Back."
+msgstr "Fra (standard): en video på 47,952 eller 48 fps afspilles i den tilstand, Kodi vælger blandt dem, skærmen angiver. Til: hvor skærmen ikke angiver nogen 48 Hz-tilstand i den størrelse, får en sådan video en, der er lavet ud fra en af skærmens egne tilstande, kun til den video. To former prøves efter hinanden: skærmens 60 Hz-tilstand ved fire femtedele af dens hastighed, som kræver mindst af kablet og skærmen, kun hvor skærmens egen beskrivelse tillader det; og, ved den næste sådanne video, dens 24 Hz-tilstand ved den dobbelte hastighed. Første gang på en skærm, i en størrelse og for SDR eller HDR, spørger Kodi, om billedet er rigtigt, og går selv tilbage til sit eget valg efter 15 sekunder uden svar; svaret gemmes for den skærm. Slås indstillingen fra, glemmes alle svar: slås den til igen, spørger den på ny. En 3D-video får det kun, hvor skærmen skiftes til 3D med sin fjernbetjening: med Skift skærmen til 3D (HDMI) på Automatisk, behold 2160p eller Fra, medmindre skærmen selv tager imod den slags 3D. Ikke hvor Kodis valg allerede viser hvert billede lige mange gange, ikke med en tilsidesættelse af opdateringsfrekvensen i advancedsettings.xml, og ikke hvor Video i sin egen frekvens med VRR afspiller videoen; med en hvidliste kun, hvor den har 60 eller 24 Hz-tilstanden i den størrelse. Nativ Dolby Vision sendes ikke ved 48 Hz (som i enhver 48 Hz-tilstand). Risiko: i en tilstand, den ikke selv angiver, viser skærmen måske intet billede eller et forkert: vent 15 sekunder, eller tryk på Tilbage."
+
+msgctxt "#66958"
+msgid "Swap the eyes (until Kodi is closed)"
+msgstr "Byt øjnene om (indtil Kodi lukkes)"
+
+msgctxt "#66959"
+msgid "For glasses that show each eye the picture of the other one. Some active glasses (DLP-Link) do it at random each time they are turned on: depth looks wrong, and what is near seems far, in every film and in the menus too. Everything goes to the other eye: the film, the subtitles and the menus. It lasts until Kodi is closed and is not kept with the film. Also with Ctrl+Shift+E on a keyboard or the blue key of a remote held down, while the video is on the screen, and as the action StereoSwapEyes for any other key."
+msgstr "Til briller, der viser hvert øje det andets billede. Nogle aktive briller (DLP-Link) gør det tilfældigt, hver gang de tændes: dybden ser forkert ud, og det nære virker fjernt, i alle film og også i menuerne. Alt går til det andet øje: filmen, underteksterne og menuerne. Det varer, indtil Kodi lukkes, og gemmes ikke med filmen. Også med Ctrl+Shift+E på et tastatur eller ved at holde den blå tast på en fjernbetjening nede, mens videoen er på skærmen, og med handlingen StereoSwapEyes til enhver anden tast."
+
+msgctxt "#66960"
+msgid "For a film whose own two pictures are the wrong way round: depth looks wrong in this film, and right in the menus and in others. Only the film changes, and it is kept with it. Where every film and the menus look wrong, the glasses are the cause: use \"Swap the eyes\"."
+msgstr "Til en film, hvis egne to billeder er byttet om: dybden ser forkert ud i denne film og rigtig i menuerne og i andre. Kun filmen ændres, og det gemmes med den. Ser alle film og menuerne forkerte ud, er det brillerne: brug ‘Byt øjnene om’."
+
+msgctxt "#66961"
+msgid "Eyes swapped, until Kodi is closed"
+msgstr "Øjnene er byttet om, indtil Kodi lukkes"
+
+msgctxt "#66962"
+msgid "Eyes no longer swapped"
+msgstr "Øjnene er ikke længere byttet om"
+
+msgctxt "#66963"
+msgid "Nothing is shown in 3D now: the eyes stay as they are"
+msgstr "Intet vises i 3D nu: øjnene forbliver, som de er"
+
+msgctxt "#66964"
+msgid "Depth of the whole 3D picture"
+msgstr "Dybden i hele 3D-billedet"
+
+msgctxt "#66965"
+msgid "Moves the whole picture of 3D videos nearer or farther: each step moves the pictures of the two eyes apart by a thousandth of the width, half to each eye. 0 (the default) leaves the film as it was made. Above 0 everything comes towards you; below 0 everything moves back, behind the screen, which helps where things leave the screen too much or the edges of the screen cut them. Subtitles and menus go with it. It changes where everything stands, not how much depth there is between things. Where nothing of the film would be left for one of the eyes, a thin black strip is shown at both sides, a hundredth of the width at most: nothing is made up and the picture is not enlarged. On a large screen use small steps: your eyes must never have to turn outwards. It is seen as it changes in the 3D menu and the video settings of the player, and applies to every 3D video until it is changed."
+msgstr "Flytter hele billedet i 3D-videoer nærmere eller fjernere: hvert trin flytter de to øjnes billeder fra hinanden med en tusindedel af bredden, halvdelen til hvert øje. 0 (standard) lader filmen være, som den blev lavet. Over 0 kommer alt hen imod dig; under 0 flytter alt tilbage, bag skærmen, hvilket hjælper, hvor ting går for langt ud af skærmen, eller skærmens kanter skærer dem over. Undertekster og menuer følger med. Det ændrer, hvor alting står, ikke hvor megen dybde der er mellem tingene. Hvor der ikke ville være noget af filmen tilbage til det ene øje, vises en tynd sort stribe i begge sider, højst en hundrededel af bredden: intet bliver opfundet, og billedet forstørres ikke. Brug små trin på en stor skærm: dine øjne må aldrig skulle dreje udad. Man ser det ændre sig i 3D-menuen og i afspillerens videoindstillinger, og det gælder alle 3D-videoer, indtil det ændres."
+
+msgctxt "#66966"
+msgid "Nothing is shown in 3D now: there is no depth to change"
+msgstr "Intet vises i 3D nu: der er ingen dybde at ændre"
+
+msgctxt "#66967"
+msgid "3D: a whole picture for each eye"
+msgstr "3D: et helt billede til hvert øje"
+
+msgctxt "#66968"
+msgid "Which eye sees what, how much leaks from one eye to the other, fine lines, depth, black, white and greys. 1920x1080 for each eye, as on a 3D Blu-ray."
+msgstr "Hvilket øje der ser hvad, hvor meget der lækker fra det ene øje til det andet, fine streger, dybde, sort, hvid og grå. 1920x1080 til hvert øje, som på en 3D Blu-ray."
+
+msgctxt "#66969"
+msgid "3D: side by side, half"
+msgstr "3D: side om side, halv"
+
+msgctxt "#66970"
+msgid "The same test pictures as in the films with both eyes side by side in one picture: half the width for each eye."
+msgstr "De samme testbilleder som i filmene, med begge øjne side om side i ét billede: halv bredde til hvert øje."
+
+msgctxt "#66971"
+msgid "3D: top and bottom, half"
+msgstr "3D: over og under, halv"
+
+msgctxt "#66972"
+msgid "The same cards as in the films with one eye above the other in one picture: half the height for each eye."
+msgstr "De samme tavler som i filmene, med det ene øje over det andet i ét billede: halv højde til hvert øje."
+
+msgctxt "#66973"
+msgid "Which eye sees what"
+msgstr "Hvilket øje der ser hvad"
+
+msgctxt "#66974"
+msgid "Close your right eye: only an arrow to the left and an L must be left. Close the left one: only an arrow to the right and an R. If it is the other way round, the eyes are swapped: press Ctrl+Shift+E, or hold down the blue key of the remote."
+msgstr "Luk højre øje: der må kun være en pil mod venstre og et L tilbage. Luk det venstre: kun en pil mod højre og et R. Er det omvendt, er øjnene byttet om: tryk på Ctrl+Shift+E, eller hold den blå tast på fjernbetjeningen nede."
+
+msgctxt "#66975"
+msgid "What leaks from one eye to the other"
+msgstr "Hvad der lækker fra det ene øje til det andet"
+
+msgctxt "#66976"
+msgid "Close one eye, then the other: the left eye must see pure red, and the right eye pure green. What each one sees of the other colour is light that leaks."
+msgstr "Luk det ene øje og derefter det andet: venstre øje skal se ren rød og højre øje ren grøn. Det, hvert øje ser af den anden farve, er lys, der lækker."
+
+msgctxt "#66977"
+msgid "How much leaks"
+msgstr "Hvor meget der lækker"
+
+msgctxt "#66978"
+msgid "Close your left eye and look at the top; then the right one, and look at the bottom. The big rectangle beside the numbers must be black. If it is grey, the patch that looks like it says how many per cent of the light leaks."
+msgstr "Luk venstre øje, og se øverst; luk derefter det højre, og se nederst. Det store rektangel ved siden af tallene skal være sort. Er det gråt, viser det felt, der ligner det, hvor mange procent af lyset der lækker."
+
+msgctxt "#66979"
+msgid "Detail of each eye"
+msgstr "Detaljer i hvert øje"
+
+msgctxt "#66980"
+msgid "Lines 1, 2 and 4 pixels thick: upright above, lying below. Where they look like the even grey on the right, that detail is lost: above, part of the width; below, part of the height."
+msgstr "Streger på 1, 2 og 4 pixels bredde: lodrette foroven, vandrette forneden. Hvor de ligner den jævne grå til højre, er den detalje tabt: foroven en del af bredden; forneden en del af højden."
+
+msgctxt "#66981"
+msgid "Depth"
+msgstr "Dybde"
+
+msgctxt "#66982"
+msgid "The boxes must come closer from 1 to 5: 1 is the farthest, 3 is on the screen and 5 is the nearest. If they move away instead, the eyes are swapped."
+msgstr "Kasserne skal komme nærmere fra 1 til 5: 1 er længst væk, 3 er på skærmen, og 5 er nærmest. Flytter de sig væk i stedet, er øjnene byttet om."
+
+msgctxt "#66983"
+msgid "Black in 3D"
+msgstr "Sort i 3D"
+
+msgctxt "#66984"
+msgid "With the glasses on, the bars in the middle and on the right must just show; the one on the left must not."
+msgstr "Med brillerne på skal bjælkerne i midten og til højre netop kunne ses; den til venstre må ikke."
+
+msgctxt "#66985"
+msgid "White in 3D"
+msgstr "Hvid i 3D"
+
+msgctxt "#66986"
+msgid "The six bars on the left, up to white, must be told apart from one another. If they are all alike, the picture has been made brighter than it can show."
+msgstr "De seks bjælker til venstre, op til hvid, skal kunne skelnes fra hinanden. Ligner de alle hinanden, er billedet gjort lysere, end det kan vise."
+
+msgctxt "#66987"
+msgid "Greys in 3D"
+msgstr "Grå toner i 3D"
+
+msgctxt "#66988"
+msgid "The ramp must be even and without colour, and each step below it must be told from the next one."
+msgstr "Rampen skal være jævn og uden farve, og hvert trin under den skal kunne skelnes fra det næste."
+
+msgctxt "#66989"
+msgid "Shown in"
+msgstr "Vises i"
+
+msgctxt "#66990"
+msgid "Brighter in 3D"
+msgstr "Lysere i 3D"
+
+msgctxt "#66991"
+msgid "3D glasses take away more than half of the light. This raises the midtones of what is shown in 3D, for both eyes alike. Black and the brightest white stay where they are, and nothing changes in 2D. It has no effect on Dolby Vision or HDR that your display adapts by itself."
+msgstr "3D-briller tager mere end halvdelen af lyset. Dette hæver mellemtonerne i det, der vises i 3D, ens for begge øjne. Sort og den lyseste hvid bliver, hvor de er, og intet ændres i 2D. Det har ingen virkning på Dolby Vision eller HDR, som din skærm selv tilpasser."
+
+msgctxt "#66992"
+msgid "This display takes 3D only up to {0}: it goes out there, and the display switches to 3D by itself. Each eye has {1}.[CR]At {2} each eye would have {3}. {4}"
+msgstr "Denne skærm tager kun imod 3D op til {0}: det sendes dér, og skærmen skifter selv til 3D. Hvert øje har {1}.[CR]Ved {2} ville hvert øje have {3}. {4}"
+
+msgctxt "#66993"
+msgid "You then switch the display to 3D yourself, with its remote control, at the start and at the end of each film."
+msgstr "Du skifter så selv skærmen til 3D med dens fjernbetjening, i begyndelsen og i slutningen af hver film."
+
+msgctxt "#66994"
+msgid "Hades then switches the projector to 3D over the network, and back at the end of the film."
+msgstr "Hades skifter så projektoren til 3D over netværket og tilbage, når filmen er slut."
+
+msgctxt "#66995"
+msgid "Keep {0}"
+msgstr "Behold {0}"
+
+msgctxt "#66996"
+msgid "Stay at {0}"
+msgstr "Bliv på {0}"
+
+msgctxt "#66997"
+msgid "Switch the projector to 3D"
+msgstr "Skift projektoren til 3D"
+
+msgctxt "#66998"
+msgid "Some 3D goes out without telling the projector, which then shows the two halves side by side: 3D at 2160p on a projector that takes 3D only up to 1080p, or at a 48 Hz it does not announce. With this on, Hades sets the projector's own 3D setting as such a film starts, and puts back what it had when it ends. Only on the JVC models that have this command; on the others nothing is sent."
+msgstr "Noget 3D sendes uden at fortælle projektoren det, og den viser så de to halvdele side om side: 3D i 2160p på en projektor, der kun tager imod 3D op til 1080p, eller ved 48 Hz, som den ikke angiver. Når dette er slået til, indstiller Hades projektorens egen 3D-indstilling, når en sådan film starter, og sætter den tilbage til, hvad den var, når den slutter. Kun på de JVC-modeller, der har denne kommando; til de andre sendes intet."
+
+msgctxt "#67000"
+msgid "Safe picture"
+msgstr "Sikkert billede"
+
+msgctxt "#67001"
+msgid "A phone asked for the simplest picture there is, 1080p at 60 Hz without HDR. What you had before is kept. What do you want to do with it?"
+msgstr "En telefon har bedt om det enklest mulige billede, 1080p ved 60 Hz uden HDR. Det, du havde før, er gemt. Hvad vil du gøre med det?"
+
+msgctxt "#67002"
+msgid "Back to mine"
+msgstr "Tilbage til mit"
+
+msgctxt "#67003"
+msgid "Keep this one"
+msgstr "Behold dette"
+
+msgctxt "#67004"
+msgid "Decide later"
+msgstr "Beslut senere"
+
+msgctxt "#67005"
+msgid "Key for one phone"
+msgstr "Nøgle til én telefon"
+
+msgctxt "#67006"
+msgid "This phone came in with the key that was in the boot partition: {0:s}. It can see why the TV shows nothing, take the report and ask for the safe picture, and nothing else. It ends by itself within a day. Do you want to keep it until then?"
+msgstr "Denne telefon kom ind med den nøgle, der lå i opstartspartitionen: {0:s}. Den kan se, hvorfor TV'et ikke viser noget, tage rapporten og bede om det sikre billede, og intet andet. Den udløber af sig selv inden for et døgn. Vil du beholde den indtil da?"
+
+msgctxt "#67007"
+msgid "Keep it"
+msgstr "Behold den"
+
+msgctxt "#67008"
+msgid "Take it away"
+msgstr "Tag den væk"
+
+msgctxt "#67009"
+msgid "It was in the boot partition. No phone has come in with it yet."
+msgstr "Den lå i opstartspartitionen. Ingen telefon er kommet ind med den endnu."
+
+msgctxt "#67010"
+msgid "Only for a TV that shows nothing"
+msgstr "Kun til et TV, der ikke viser noget"
+
+msgctxt "#67011"
+msgid "Remove this key? Nobody gets in with it any more, and nothing else changes."
+msgstr "Fjern denne nøgle? Ingen kommer længere ind med den, og intet andet ændres."
+
+msgctxt "#67040"
+msgid "Calibrate with a colour meter"
+msgstr "Kalibrer med en farvemåler"
+
+msgctxt "#67041"
+msgid "A colour meter is a small USB device that looks at the screen and reads its light. With one plugged in, Hades shows some colours, reads what the display really gives and corrects the rest, step by step and in plain words. Nothing changes until you keep the result, and one button puts back what there was. Without a meter it says which ones work."
+msgstr "En farvemåler er en lille USB-enhed, der ser på skærmen og aflæser dens lys. Er der sat en i, viser Hades nogle farver, aflæser, hvad skærmen faktisk giver, og retter resten, trin for trin og med almindelige ord. Intet ændres, før du beholder resultatet, og med én knap kommer det tidligere tilbage. Uden en måler siger den, hvilke der virker."
+
+msgctxt "#67042"
+msgid "The meter reads what this display really shows, and Hades corrects the rest. Nothing changes until you keep the result, and one button puts back what there was."
+msgstr "Måleren aflæser, hvad denne skærm faktisk viser, og Hades retter resten. Intet ændres, før du beholder resultatet, og med én knap kommer det tidligere tilbage."
+
+msgctxt "#67043"
+msgid "Meter: {0:s}"
+msgstr "Måler: {0:s}"
+
+msgctxt "#67044"
+msgid "No colour meter is plugged in: a small USB device that reads the light of a screen. These work: {0:s}. Plug one in and this goes on."
+msgstr "Der er ikke sat en farvemåler i: en lille USB-enhed, der aflæser lyset fra en skærm. Disse virker: {0:s}. Sæt en i, så fortsætter dette."
+
+msgctxt "#67045"
+msgid "It corrects SDR, and the HDR and Dolby Vision that Hades adapts to this display. Native Dolby Vision stays as it is: there the TV makes the picture."
+msgstr "Det retter SDR samt den HDR og Dolby Vision, som Hades tilpasser til denne skærm. Nativ Dolby Vision forbliver, som det er: dér laver TV'et billedet."
+
+msgctxt "#67046"
+msgid "Put back what there was ({0:s})"
+msgstr "Sæt det tidligere tilbage ({0:s})"
+
+msgctxt "#67047"
+msgid "Something is playing, and it has to stop while the display is measured. You can go on with it afterwards. Stop it?"
+msgstr "Der afspilles noget, og det skal stoppes, mens skærmen måles. Du kan fortsætte med det bagefter. Stop det?"
+
+msgctxt "#67048"
+msgid "This meter needs some codes"
+msgstr "Denne måler skal bruge nogle koder"
+
+msgctxt "#67049"
+msgid "They come with ArgyllCMS, a free program. Download them now from Debian, which publishes it? It is a download of 7 MB, only this once, and only the codes are kept."
+msgstr "De følger med ArgyllCMS, et gratis program. Hent dem nu fra Debian, som udgiver det? Det er en download på 7 MB, kun denne ene gang, og kun koderne gemmes."
+
+msgctxt "#67050"
+msgid "Without the internet, that same file can be given to Hades from its page in a browser."
+msgstr "Uden internettet kan den samme fil gives til Hades fra dens side i en browser."
+
+msgctxt "#67051"
+msgid "Downloading the codes…"
+msgstr "Henter koderne…"
+
+msgctxt "#67052"
+msgid "One moment…"
+msgstr "Et øjeblik…"
+
+msgctxt "#67053"
+msgid "Cover the meter"
+msgstr "Dæk måleren til"
+
+msgctxt "#67054"
+msgid "This meter reads its own dark first. Put its cap on, or lay it face down on a table, and go on."
+msgstr "Denne måler aflæser først sit eget mørke. Sæt hætten på, eller læg den med forsiden nedad på et bord, og fortsæt."
+
+msgctxt "#67055"
+msgid "Put the meter on the square"
+msgstr "Sæt måleren på firkanten"
+
+msgctxt "#67056"
+msgid "Hang it over the top of the screen, with its lens flat against the grey square, and leave it still. With a projector, stand it facing the square. Turn the lights down."
+msgstr "Hæng den ned over skærmens overkant med linsen fladt mod den grå firkant, og lad den være i ro. Med en projektor skal den stå vendt mod firkanten. Dæmp lyset."
+
+msgctxt "#67057"
+msgid "It reads {0:s} cd/m²"
+msgstr "Den aflæser {0:s} cd/m²"
+
+msgctxt "#67058"
+msgid "Its readings agree: you can go on."
+msgstr "Aflæsningerne stemmer overens: du kan fortsætte."
+
+msgctxt "#67059"
+msgid "Waiting for its readings to agree…"
+msgstr "Venter på, at aflæsningerne stemmer overens…"
+
+msgctxt "#67060"
+msgid "Check the meter"
+msgstr "Kontrollér måleren"
+
+msgctxt "#67061"
+msgid "Measuring. There are only colours on the screen now; any button makes a pause."
+msgstr "Måler. Der er nu kun farver på skærmen; en vilkårlig knap sætter på pause."
+
+msgctxt "#67062"
+msgid "The meter reads this display well"
+msgstr "Måleren aflæser denne skærm godt"
+
+msgctxt "#67063"
+msgid "Its readings repeat to within {0:s} %."
+msgstr "Aflæsningerne gentager sig inden for {0:s} %."
+
+msgctxt "#67064"
+msgid "The room is dark enough."
+msgstr "Rummet er mørkt nok."
+
+msgctxt "#67065"
+msgid "Some light of the room, or of the display itself, is in its black ({0:s} cd/m²). With less light in the room the dark tones come out better."
+msgstr "Der er lys fra rummet eller fra skærmen selv i dens sort ({0:s} cd/m²). Med mindre lys i rummet bliver de mørke toner bedre."
+
+msgctxt "#67066"
+msgid "What kind of display is it?"
+msgstr "Hvilken slags skærm er det?"
+
+msgctxt "#67067"
+msgid "Each kind makes its light in its own way, and the meter reads better when it knows. It is on the box, or on the page of the shop."
+msgstr "Hver slags danner lyset på sin egen måde, og måleren aflæser bedre, når den ved det. Det står på kassen eller på butikkens side."
+
+msgctxt "#67068"
+msgid "LED or LCD TV (the usual kind, neither QLED nor OLED)"
+msgstr "LED- eller LCD-TV (den almindelige slags, hverken QLED eller OLED)"
+
+msgctxt "#67069"
+msgid "Wide-colour LED or LCD (its box says wide colour, or DCI-P3)"
+msgstr "LED eller LCD med bred farveskala (kassen siger wide colour eller DCI-P3)"
+
+msgctxt "#67070"
+msgid "QLED or quantum dots (QNED, ULED, NanoCell)"
+msgstr "QLED eller kvantepunkter (QNED, ULED, NanoCell)"
+
+msgctxt "#67071"
+msgid "Wide-colour monitor (its box says GB-LED)"
+msgstr "Monitor med bred farveskala (kassen siger GB-LED)"
+
+msgctxt "#67072"
+msgid "Older LCD with a lamp (CCFL)"
+msgstr "Ældre LCD med lysstofrør (CCFL)"
+
+msgctxt "#67073"
+msgid "Mini-LED (Neo QLED, QD-Mini LED)"
+msgstr "Mini-LED (Neo QLED, QD-Mini LED)"
+
+msgctxt "#67074"
+msgid "OLED (LG, Sony, Panasonic, Philips)"
+msgstr "OLED (LG, Sony, Panasonic, Philips)"
+
+msgctxt "#67075"
+msgid "QD-OLED (Samsung, Sony, and many monitors)"
+msgstr "QD-OLED (Samsung, Sony og mange monitorer)"
+
+msgctxt "#67076"
+msgid "Laser of three colours (projector or TV: RGB, Triple Laser)"
+msgstr "Laser i tre farver (projektor eller TV: RGB, Triple Laser)"
+
+msgctxt "#67077"
+msgid "Laser and phosphor projector (the usual laser, a blue one)"
+msgstr "Laser- og fosforprojektor (den almindelige laser, en blå)"
+
+msgctxt "#67078"
+msgid "Projector with a lamp or LEDs"
+msgstr "Projektor med lampe eller LED'er"
+
+msgctxt "#67079"
+msgid "I do not know"
+msgstr "Jeg ved det ikke"
+
+msgctxt "#67080"
+msgid "It goes on just the same. The colours may come out a little less exact."
+msgstr "Det fortsætter alligevel. Farverne bliver måske lidt mindre præcise."
+
+msgctxt "#67081"
+msgid "Your own file"
+msgstr "Din egen fil"
+
+msgctxt "#67082"
+msgid "What shall we measure?"
+msgstr "Hvad skal vi måle?"
+
+msgctxt "#67083"
+msgid "Most of TV, and films in HD."
+msgstr "Det meste TV og film i HD."
+
+msgctxt "#67084"
+msgid "HDR10, HLG and Dolby Vision, where Hades adapts them to this display."
+msgstr "HDR10, HLG og Dolby Vision, hvor Hades tilpasser dem til denne skærm."
+
+msgctxt "#67085"
+msgid "With your settings SDR goes out inside HDR, so it is corrected with HDR."
+msgstr "Med dine indstillinger sendes SDR inden i HDR, så det rettes sammen med HDR."
+
+msgctxt "#67086"
+msgid "Now this display does not say that it takes HDR. On many TVs it is turned on in the settings of its HDMI input."
+msgstr "Skærmen siger ikke lige nu, at den tager imod HDR. På mange TV slås det til i indstillingerne for HDMI-indgangen."
+
+msgctxt "#67087"
+msgid "With this graphics card the picture goes out in a way that cannot be corrected."
+msgstr "Med dette grafikkort sendes billedet på en måde, der ikke kan rettes."
+
+msgctxt "#67088"
+msgid "The TV's own picture mode"
+msgstr "TV'ets egen billedtilstand"
+
+msgctxt "#67089"
+msgid "Choose in the TV the picture mode that you watch films with, usually Cinema or Filmmaker, and turn off what changes the brightness by itself. The correction is made for that mode: if you change it, measure again."
+msgstr "Vælg på TV'et den billedtilstand, du ser film med, normalt Biograf eller Filmmaker, og slå det fra, der selv ændrer lysstyrken. Korrektionen laves til den tilstand: skifter du den, så mål igen."
+
+msgctxt "#67090"
+msgid "How much?"
+msgstr "Hvor meget?"
+
+msgctxt "#67091"
+msgid "About {0:s} min."
+msgstr "Cirka {0:s} min."
+
+msgctxt "#67092"
+msgid "Only measure"
+msgstr "Kun mål"
+
+msgctxt "#67093"
+msgid "Writes down the real brightness, black and colours of your display. It corrects nothing."
+msgstr "Noterer din skærms reelle lysstyrke, sort og farver. Det retter intet."
+
+msgctxt "#67094"
+msgid "Measure and correct the greys"
+msgstr "Mål og ret de grå toner"
+
+msgctxt "#67095"
+msgid "Whites and greys lose their tint, and shadows and lights go where they should."
+msgstr "Hvide og grå toner mister deres farveskær, og skygger og lys kommer, hvor de skal være."
+
+msgctxt "#67096"
+msgid "All of it"
+msgstr "Det hele"
+
+msgctxt "#67097"
+msgid "The greys, and the colours too."
+msgstr "De grå toner og også farverne."
+
+msgctxt "#67098"
+msgid "Colours that are measured"
+msgstr "Farver, der måles"
+
+msgctxt "#67099"
+msgid "Size of the square"
+msgstr "Firkantens størrelse"
+
+msgctxt "#67100"
+msgid "Dolby Vision for 3D films shown in 2D"
+msgstr "Dolby Vision til 3D-film vist i 2D"
+
+msgctxt "#67101"
+msgid "Some 3D films are made in Dolby Vision, those for the Vision Pro for example. When one of them plays in 2D, LibreELEC Hades sends it as HDR10, rebuilt with its Dolby Vision, or as HLG where the film is made over HLG. With this on, it goes out as Dolby Vision, as any other film does. When you turn this on, a test pattern plays for a few seconds and you are asked whether you see it well. If the screen stays dark, do nothing: everything goes back by itself and this stays off. Your Yes is kept for this display only. In 3D nothing changes. It has not been tried on a real display yet."
+msgstr "Nogle 3D-film er lavet i Dolby Vision, f.eks. dem til Vision Pro. Når en af dem afspilles i 2D, sender LibreELEC Hades den som HDR10, genopbygget med dens Dolby Vision, eller som HLG, hvor filmen er lavet oven på HLG. Når dette er slået til, sendes den som Dolby Vision ligesom enhver anden film. Når du slår det til, afspilles et testmønster i nogle få sekunder, og du bliver spurgt, om du ser det rigtigt. Forbliver skærmen mørk, så gør ingenting: alt går tilbage af sig selv, og dette forbliver slået fra. Dit ja gemmes kun for denne skærm. I 3D ændres intet. Det er endnu ikke prøvet på en rigtig skærm."
+
+msgctxt "#67102"
+msgid "A test pattern will play for a few seconds in Dolby Vision, coded as these films are.[CR][CR]If you see it with its colours right, choose Yes when asked. If the screen stays dark or the colours look wrong, do nothing: everything goes back by itself."
+msgstr "Et testmønster afspilles i nogle få sekunder i Dolby Vision, kodet som disse film.[CR][CR]Ser du det med de rigtige farver, så vælg Ja, når du bliver spurgt. Forbliver skærmen mørk, eller ser farverne forkerte ud, så gør ingenting: alt går tilbage af sig selv."
+
+msgctxt "#67103"
+msgid "Do you see the test pattern, with its colours right? If your TV shows the kind of signal, it should say Dolby Vision.[CR]Yes sends 3D films shown in 2D as Dolby Vision to this display. Without an answer, everything goes back in 15 seconds."
+msgstr "Ser du testmønsteret med de rigtige farver? Hvis dit TV viser signaltypen, bør der stå Dolby Vision.[CR]Ja sender 3D-film vist i 2D som Dolby Vision til denne skærm. Uden svar går alt tilbage om 15 sekunder."
+
+msgctxt "#67104"
+msgid "3D films shown in 2D go out as Dolby Vision to this display"
+msgstr "3D-film vist i 2D sendes som Dolby Vision til denne skærm"
+
+msgctxt "#67105"
+msgid "This input of the TV is not offering Dolby Vision now, or native Dolby Vision output is off. On many TVs it comes back when the input leaves its game mode. Then turn this on again. Until then these films go out as before."
+msgstr "Denne indgang på TV'et tilbyder ikke Dolby Vision lige nu, eller nativ Dolby Vision-udgang er slået fra. På mange TV kommer det tilbage, når indgangen forlader sin spiltilstand. Slå derefter dette til igen. Indtil da sendes disse film som før."
+
+msgctxt "#67106"
+msgid "The data that this Dolby Vision video makes its colours with is missing from this part of the file. The colours are approximate until it comes back."
+msgstr "De data, denne Dolby Vision-video danner sine farver med, mangler i denne del af filen. Farverne er omtrentlige, indtil de kommer tilbage."
+
+msgctxt "#67107"
+msgid "\"Dolby Vision for 3D films shown in 2D\" is off"
+msgstr "‘Dolby Vision til 3D-film vist i 2D’ er slået fra"
+
+msgctxt "#67108"
+msgid "this part of the file has no Dolby Vision data"
+msgstr "denne del af filen har ingen Dolby Vision-data"
+
+msgctxt "#67150"
+msgid "Ready to measure"
+msgstr "Klar til at måle"
+
+msgctxt "#67151"
+msgid "There will be only colours on the screen. Leave the meter where it is and the room dark. Any button makes a pause, and nothing changes until you keep the result."
+msgstr "Der vil kun være farver på skærmen. Lad måleren blive, hvor den er, og lad rummet være mørkt. En vilkårlig knap sætter på pause, og intet ændres, før du beholder resultatet."
+
+msgctxt "#67152"
+msgid "Pause"
+msgstr "Pause"
+
+msgctxt "#67153"
+msgid "About {0:s} min left. Nothing has changed."
+msgstr "Cirka {0:s} min. tilbage. Intet er ændret."
+
+msgctxt "#67154"
+msgid "Nothing has changed."
+msgstr "Intet er ændret."
+
+msgctxt "#67155"
+msgid "Stop measuring"
+msgstr "Stop målingen"
+
+msgctxt "#67156"
+msgid "Plug the meter in again"
+msgstr "Sæt måleren i igen"
+
+msgctxt "#67157"
+msgid "It goes on where it was: nothing of what was read is lost."
+msgstr "Den fortsætter, hvor den var: intet af det aflæste går tabt."
+
+msgctxt "#67158"
+msgid "This is another meter. Plug in the one that it began with."
+msgstr "Det er en anden måler. Sæt den i, den begyndte med."
+
+msgctxt "#67159"
+msgid "It is better with the correction"
+msgstr "Det er bedre med korrektionen"
+
+msgctxt "#67160"
+msgid "This display was right already"
+msgstr "Denne skærm var allerede rigtig"
+
+msgctxt "#67161"
+msgid "No correction made it better, so there is none."
+msgstr "Ingen korrektion gjorde den bedre, så der er ingen."
+
+msgctxt "#67162"
+msgid "This is what your display gives"
+msgstr "Det er det, din skærm giver"
+
+msgctxt "#67163"
+msgid "Colours: how far off they are"
+msgstr "Farver: hvor langt de er fra"
+
+msgctxt "#67164"
+msgid "Greys: how far off they are"
+msgstr "Grå toner: hvor langt de er fra"
+
+msgctxt "#67165"
+msgid "Around 1, the eye hardly sees the difference; the lower the better."
+msgstr "Omkring 1 kan øjet næsten ikke se forskellen; jo lavere, desto bedre."
+
+msgctxt "#67166"
+msgid "Its brightest white"
+msgstr "Dens lyseste hvid"
+
+msgctxt "#67167"
+msgid "See it, half and half"
+msgstr "Se det, halvt og halvt"
+
+msgctxt "#67168"
+msgid "Leave it as it was"
+msgstr "Lad det være, som det var"
+
+msgctxt "#67169"
+msgid "Save a report"
+msgstr "Gem en rapport"
+
+msgctxt "#67170"
+msgid "Saved as {0:s}, with the other files of calibration."
+msgstr "Gemt som {0:s} sammen med de andre kalibreringsfiler."
+
+msgctxt "#67171"
+msgid "Let Hades adapt HDR to this display"
+msgstr "Lad Hades tilpasse HDR til denne skærm"
+
+msgctxt "#67172"
+msgid "With what was measured. Turned off, the display does it in its own way."
+msgstr "Med det, der blev målt. Er det slået fra, gør skærmen det på sin egen måde."
+
+msgctxt "#67173"
+msgid "Left: as it was. Right: corrected."
+msgstr "Venstre: som det var. Højre: rettet."
+
+msgctxt "#67174"
+msgid "Another colour"
+msgstr "En anden farve"
+
+msgctxt "#67175"
+msgid "Saved"
+msgstr "Gemt"
+
+msgctxt "#67176"
+msgid "This display is corrected from now on, with the picture mode that it has. What you had set by hand for it waits, and comes back if you undo this."
+msgstr "Denne skærm rettes fra nu af, med den billedtilstand, den har. Det, du manuelt havde indstillet til den, venter og kommer tilbage, hvis du fortryder dette."
+
+msgctxt "#67177"
+msgid "What your display gives is written down in Your display, by hand."
+msgstr "Det, din skærm giver, er noteret i ‘Din skærm, manuelt’."
+
+msgctxt "#67178"
+msgid "As it was before"
+msgstr "Som det var før"
+
+msgctxt "#67179"
+msgid "The picture is the one that there was before the calibration."
+msgstr "Billedet er det, der var før kalibreringen."
+
+msgctxt "#67180"
+msgid "It stopped here"
+msgstr "Det stoppede her"
+
+msgctxt "#67181"
+msgid "The meter does not see the screen change. Check that its lens is against the square, with nothing in between."
+msgstr "Måleren ser ikke skærmen skifte. Kontrollér, at linsen ligger mod firkanten uden noget imellem."
+
+msgctxt "#67182"
+msgid "The readings of one same colour do not repeat. Leave the meter still, and turn off in the TV what changes the brightness by itself."
+msgstr "Aflæsningerne af en og samme farve gentager sig ikke. Lad måleren være i ro, og slå det fra på TV'et, der selv ændrer lysstyrken."
+
+msgctxt "#67183"
+msgid "There is light where the screen is black. Turn the lights down, and put the meter flat against the screen."
+msgstr "Der er lys, hvor skærmen er sort. Dæmp lyset, og sæt måleren fladt mod skærmen."
+
+msgctxt "#67184"
+msgid "The light changed on the way: the meter moved, or the brightness of the display did. Put the meter back in its place and try again."
+msgstr "Lyset ændrede sig undervejs: måleren flyttede sig, eller skærmens lysstyrke gjorde. Sæt måleren på plads igen, og prøv igen."
+
+msgctxt "#67185"
+msgid "The display changes the picture by itself. Turn off in the TV its dynamic contrast and its colour enhancers, and try again."
+msgstr "Skærmen ændrer selv billedet. Slå dens dynamiske kontrast og farveforstærkere fra på TV'et, og prøv igen."
+
+msgctxt "#67186"
+msgid "The colours could not be shown on the screen. Try again; if it is the same, start the computer again."
+msgstr "Farverne kunne ikke vises på skærmen. Prøv igen; sker det samme, så genstart computeren."
+
+msgctxt "#67187"
+msgid "The meter does not answer. Unplug it, plug it in again and try once more, in another USB port if you can."
+msgstr "Måleren svarer ikke. Tag den ud, sæt den i igen, og prøv en gang til, om muligt i en anden USB-port."
+
+msgctxt "#67188"
+msgid "Hades does not know the code that this meter asks for. Any other of the meters that it knows will do, and nothing of your display has changed."
+msgstr "Hades kender ikke den kode, denne måler beder om. Enhver anden af de målere, den kender, kan bruges, og intet ved din skærm er ændret."
+
+msgctxt "#67189"
+msgid "Some light still gets to the lens. Cover it whole and try again."
+msgstr "Der kommer stadig noget lys til linsen. Dæk den helt til, og prøv igen."
+
+msgctxt "#67190"
+msgid "The white cover of the meter is over its lens. Turn it aside and try again."
+msgstr "Målerens hvide dæksel sidder over linsen. Drej det til side, og prøv igen."
+
+msgctxt "#67191"
+msgid "There is more light than this meter can read. Lower the brightness of the display, or choose a smaller square in Advanced."
+msgstr "Der er mere lys, end denne måler kan aflæse. Sænk skærmens lysstyrke, eller vælg en mindre firkant under Avanceret."
+
+msgctxt "#67192"
+msgid "That file does not go with this meter. Choose another one, or the kind of your display."
+msgstr "Den fil passer ikke til denne måler. Vælg en anden eller din slags skærm."
+
+msgctxt "#67193"
+msgid "It could not be written. The picture is still the one that was there. Check that there is free space, and try again."
+msgstr "Det kunne ikke skrives. Billedet er stadig det, der var. Kontrollér, at der er ledig plads, og prøv igen."
+
+msgctxt "#67194"
+msgid "The file could not be downloaded. Check that there is internet and try again, or give it to Hades from its page in a browser."
+msgstr "Filen kunne ikke hentes. Kontrollér, at der er internet, og prøv igen, eller giv den til Hades fra dens side i en browser."
+
+msgctxt "#67195"
+msgid "What came is not the file that it should be, so nothing of it was used. Try again later."
+msgstr "Det, der kom, er ikke den fil, det skulle være, så intet af det blev brugt. Prøv igen senere."
+
+msgctxt "#67196"
+msgid "Calibrate your display with it in {0:s}"
+msgstr "Kalibrer din skærm med den i {0:s}"
+
+msgctxt "#67197"
+msgid "Remove the codes of the meters"
+msgstr "Fjern målernes koder"
+
+msgctxt "#67198"
+msgid "They are only on this computer, and can be downloaded again."
+msgstr "De findes kun på denne computer og kan hentes igen."
+
+msgctxt "#67199"
+msgid "It takes longer than others, and its brightness is a little less exact."
+msgstr "Den er længere tid end andre, og dens lysstyrke er lidt mindre præcis."
+
+msgctxt "#67200"
+msgid "Light"
+msgstr "Lys"
+
+msgctxt "#67201"
+msgid "Waveform"
+msgstr "Kurveform"
+
+msgctxt "#67202"
+msgid "Colours"
+msgstr "Farver"
+
+msgctxt "#67203"
+msgid "Film"
+msgstr "Film"
+
+msgctxt "#67204"
+msgid "All"
+msgstr "Alle"
+
+msgctxt "#67205"
+msgid "The light of this scene"
+msgstr "Lyset i denne scene"
+
+msgctxt "#67206"
+msgid "The light, by areas"
+msgstr "Lyset, efter områder"
+
+msgctxt "#67207"
+msgid "From left to right, as the picture. Higher is brighter."
+msgstr "Fra venstre mod højre, som billedet. Højere er lysere."
+
+msgctxt "#67208"
+msgid "The colours of this scene"
+msgstr "Farverne i denne scene"
+
+msgctxt "#67209"
+msgid "The light of the whole film"
+msgstr "Hele filmens lys"
+
+msgctxt "#67210"
+msgid "In the film"
+msgstr "I filmen"
+
+msgctxt "#67211"
+msgid "On your screen"
+msgstr "På din skærm"
+
+msgctxt "#67212"
+msgid "Brightest"
+msgstr "Lyseste"
+
+msgctxt "#67213"
+msgid "Average"
+msgstr "Gennemsnit"
+
+msgctxt "#67214"
+msgid "Your screen reaches here"
+msgstr "Så langt når din skærm"
+
+msgctxt "#67215"
+msgid "At the limit: {0} % of the picture"
+msgstr "Ved grænsen: {0} % af billedet"
+
+msgctxt "#67216"
+msgid "{0} % loses detail"
+msgstr "{0} % mister detaljer"
+
+msgctxt "#67217"
+msgid "Hades lowers what is above {0}. The rest goes out as in the film."
+msgstr "Hades sænker det, der er over {0}. Resten sendes som i filmen."
+
+msgctxt "#67218"
+msgid "It goes out as in the film."
+msgstr "Det sendes som i filmen."
+
+msgctxt "#67219"
+msgid "Hades lowers all of the light."
+msgstr "Hades sænker alt lyset."
+
+msgctxt "#67220"
+msgid "Hades raises all of the light."
+msgstr "Hades hæver alt lyset."
+
+msgctxt "#67221"
+msgid "Hades raises what is below {0}. The rest goes out as in the film."
+msgstr "Hades hæver det, der er under {0}. Resten sendes som i filmen."
+
+msgctxt "#67222"
+msgid "Hades lowers what is below {0}. The rest goes out as in the film."
+msgstr "Hades sænker det, der er under {0}. Resten sendes som i filmen."
+
+msgctxt "#67223"
+msgid "Hades raises what is above {0}. The rest goes out as in the film."
+msgstr "Hades hæver det, der er over {0}. Resten sendes som i filmen."
+
+msgctxt "#67224"
+msgid "Hades raises some of the light and lowers some."
+msgstr "Hades hæver noget af lyset og sænker noget."
+
+msgctxt "#67225"
+msgid "Dolby Vision: your TV adapts the light. This is the film, as it is sent to it."
+msgstr "Dolby Vision: dit TV tilpasser lyset. Dette er filmen, som den sendes til det."
+
+msgctxt "#67226"
+msgid "This is the light that goes out. That of the film cannot be measured in this video."
+msgstr "Dette er det lys, der sendes ud. Filmens kan ikke måles i denne video."
+
+msgctxt "#67227"
+msgid "The whole film, as far as you have seen it"
+msgstr "Hele filmen, så langt du har set den"
+
+msgctxt "#67228"
+msgid "not seen yet"
+msgstr "ikke set endnu"
+
+msgctxt "#67229"
+msgid "Shadows {0} %  ·  Midtones {1} %  ·  Highlights {2} %"
+msgstr "Skygger {0} %  ·  Mellemtoner {1} %  ·  Højlys {2} %"
+
+msgctxt "#67230"
+msgid "Shadows below {0}, highlights above {1}"
+msgstr "Skygger under {0}, højlys over {1}"
+
+msgctxt "#67231"
+msgid "Each point is a colour of the picture. A screen can show those inside its triangle."
+msgstr "Hvert punkt er en farve i billedet. En skærm kan vise dem, der er inden for dens trekant."
+
+msgctxt "#67232"
+msgid "Inside {0}: {1} %"
+msgstr "Inden for {0}: {1} %"
+
+msgctxt "#67233"
+msgid "Left, right: view  ·  Up, down: size  ·  OK: mark the limits  ·  Back: close"
+msgstr "Venstre, højre: visning  ·  Op, ned: størrelse  ·  OK: markér grænserne  ·  Tilbage: luk"
+
+msgctxt "#67234"
+msgid "without the profile: {0}"
+msgstr "uden profilen: {0}"
+
+msgctxt "#67235"
+msgid "It goes out as in the film. Your TV adapts by itself what is above {0}."
+msgstr "Det sendes som i filmen. Dit TV tilpasser selv det, der er over {0}."
+
+msgctxt "#67236"
+msgid "95, 99 and 99.9 % of the picture below:"
+msgstr "95, 99 og 99,9 % af billedet under:"
+
+msgctxt "#67237"
+msgid "Scene with L3 applied"
+msgstr "Scenen med L3 anvendt"
+
+msgctxt "#67238"
+msgid "Red"
+msgstr "Rød"
+
+msgctxt "#67239"
+msgid "Green"
+msgstr "Grøn"
+
+msgctxt "#67240"
+msgid "Blue"
+msgstr "Blå"
+
+msgctxt "#67241"
+msgid "Analyser: corner when small"
+msgstr "Analysator: hjørne, når den er lille"
+
+msgctxt "#67242"
+msgid "Where the video analyser goes when it is small. The key \"down\" moves it to the next corner too."
+msgstr "Hvor videoanalysatoren placeres, når den er lille. Tasten ‘ned’ flytter den også til næste hjørne."
+
+msgctxt "#67243"
+msgid "Analyser: scale of the light"
+msgstr "Analysator: lysets skala"
+
+msgctxt "#67244"
+msgid "How far the graphs of the video analyser go. As the scene: up to what the scene has, so that a dark one is seen large too; it grows at once and shrinks slowly. Always whole: up to 10,000 nits, to compare one scene with another. An SDR video always goes from 0 to 100 %."
+msgstr "Hvor langt videoanalysatorens grafer går. Som scenen: op til det, scenen har, så en mørk også ses stor; den vokser straks og krymper langsomt. Altid hele: op til 10.000 nits, til at sammenligne en scene med en anden. En SDR-video går altid fra 0 til 100 %."
+
+msgctxt "#67245"
+msgid "As the scene"
+msgstr "Som scenen"
+
+msgctxt "#67246"
+msgid "Always whole"
+msgstr "Altid hele"
+
+msgctxt "#67247"
+msgid "100 % of your screen"
+msgstr "100 % af din skærm"
+
+msgctxt "#67248"
+msgid "Sent to your TV"
+msgstr "Sendt til dit TV"
+
+msgctxt "#67249"
+msgid "Shows, over the video that plays, the light of the film and that of your screen: where each brightness goes, how it is spread over the picture, its colours and how the light of the whole film has been so far. Left and right change the view, up and down the size, OK marks where the picture is at a limit, and Back closes it. It is opened with Shift+V on a keyboard, with its button in the bar of the video in Estuary and LibreELEC Hades, or from the player information (key O), which offers it even with this off. It never changes the picture nor the Dolby Vision signal, and it stops by itself where it would cost frames. Closed, it does nothing."
+msgstr "Viser, oven på den video, der afspilles, filmens lys og din skærms: hvor hver lysstyrke havner, hvordan den er fordelt i billedet, dets farver og hvordan hele filmens lys har været indtil nu. Venstre og højre skifter visning, op og ned størrelsen, OK markerer, hvor billedet er ved en grænse, og Tilbage lukker den. Den åbnes med Shift+V på et tastatur, med dens knap i videoens bjælke i Estuary og LibreELEC Hades eller fra afspilningsinformationen (tasten O), som tilbyder den, selv når dette er slået fra. Den ændrer aldrig billedet eller Dolby Vision-signalet, og den stopper af sig selv, hvor den ville koste billeder. Lukket gør den intet."
+
+msgctxt "#67250"
+msgid "Hades lowers some of the light."
+msgstr "Hades sænker noget af lyset."
+
+msgctxt "#67251"
+msgid "Hades raises some of the light."
+msgstr "Hades hæver noget af lyset."
+
+msgctxt "#67280"
+msgid "Measure your display with a colour meter, correct it with a 3D LUT or by hand, see test patterns, adjust films to your taste, and tell Hades the shape of your screen."
+msgstr "Mål din skærm med en farvemåler, ret den med en 3D LUT eller manuelt, se testmønstre, tilpas film efter din smag, og fortæl Hades dit lærreds form."
+
+msgctxt "#67281"
+msgid "What this meter corrects"
+msgstr "Hvad denne måler retter"
+
+msgctxt "#67282"
+msgid "It sees whether all the greys have the same tint, and how bright each one is: that is what it corrects. Which white and which colours your display has, it cannot say: the white hardly changes, and the colours stay as they are."
+msgstr "Den ser, om alle de grå toner har samme farveskær, og hvor lys hver enkelt er: det er det, den retter. Hvilket hvidpunkt og hvilke farver din skærm har, kan den ikke sige: hvidpunktet ændres næsten ikke, og farverne forbliver, som de er."
+
+msgctxt "#67283"
+msgid "With a correction file (.ccmx) made for this meter and a display like yours, it corrects all of it. You can give it to Hades from its page in a browser."
+msgstr "Med en korrektionsfil (.ccmx) lavet til denne måler og en skærm som din retter den det hele. Du kan give den til Hades fra dens side i en browser."
+
+msgctxt "#67284"
+msgid "It corrects greys and brightness, and takes longer than others."
+msgstr "Den retter grå toner og lysstyrke og er længere tid end andre."
+
+msgctxt "#67285"
+msgid "Writes down the brightness and the black of your display. It corrects nothing."
+msgstr "Noterer din skærms lysstyrke og sort. Det retter intet."
+
+msgctxt "#67286"
+msgid "The greys take the tint of your display's white, and shadows and lights go where they should."
+msgstr "De grå toner får farveskæret fra din skærms hvid, og skygger og lys kommer, hvor de skal være."
+
+msgctxt "#67287"
+msgid "Against your display's own white. Its colours are not corrected."
+msgstr "Mod din skærms egen hvid. Dens farver rettes ikke."
+
+msgctxt "#67288"
+msgid "That file does not go with this meter. Choose another one, or go on without it."
+msgstr "Den fil passer ikke til denne måler. Vælg en anden, eller fortsæt uden."
+
+msgctxt "#67289"
+msgid "You can go on: two minutes, first with a black screen."
+msgstr "Du kan fortsætte: to minutter, først med en sort skærm."
+
+msgctxt "#67401"
+msgid "Light of this scene"
+msgstr "Lyset i denne scene"
+
+msgctxt "#67403"
+msgid "Dropped / skipped, in all"
+msgstr "Tabte / sprunget over, i alt"
+
+msgctxt "#67404"
+msgid "See every value (L1 to L255, RPU)"
+msgstr "Se alle værdier (L1 til L255, RPU)"
+
+msgctxt "#67407"
+msgid "Your sound"
+msgstr "Din lyd"
+
+msgctxt "#67408"
+msgid ", as far as it has played"
+msgstr ", så langt den er afspillet"
+
+msgctxt "#67409"
+msgid "Pictures lost"
+msgstr "Tabte billeder"
+
+msgctxt "#67410"
+msgid "Ceiling"
+msgstr "Loft"
+
+msgctxt "#67411"
+msgid "equalizer"
+msgstr "equalizer"
+
+msgctxt "#67412"
+msgid "room correction"
+msgstr "rumkorrektion"
+
+msgctxt "#67413"
+msgid "speakers set by hand"
+msgstr "manuelt indstillede højttalere"
+
+msgctxt "#67414"
+msgid "volume {0:s}"
+msgstr "lydstyrke {0:s}"
+
+msgctxt "#67415"
+msgid "centre {0:s}"
+msgstr "center {0:s}"
+
+msgctxt "#67416"
+msgid "centre not at the track's level"
+msgstr "center ikke på sporets niveau"
+
+msgctxt "#67417"
+msgid "compression {0:s}"
+msgstr "kompression {0:s}"
+
+msgctxt "#67418"
+msgid "LFE added at {0:s}"
+msgstr "LFE tilføjet ved {0:s}"
+
+msgctxt "#67419"
+msgid "stereo on every speaker"
+msgstr "stereo på alle højttalere"
+
+msgctxt "#67420"
+msgid "dialogue at 0 dB"
+msgstr "dialog ved 0 dB"
+
+msgctxt "#67421"
+msgid "sound {0:s} s later"
+msgstr "lyden {0:s} s senere"
+
+msgctxt "#67422"
+msgid "sound {0:s} s earlier"
+msgstr "lyden {0:s} s tidligere"
+
+msgctxt "#67423"
+msgid "Draws the light of a Dolby Vision film on the Dolby Vision page of the player information (key O): the brightest frame and the average light of each moment, from the metadata of every frame. A film on a disk of this device is drawn whole: it is read once in the background, at the lowest priority and at a bounded rate, and the result is kept for the next time. One from your network or from the internet is drawn as it plays, and nothing more is read for it."
+msgstr "Tegner lyset i en Dolby Vision-film på afspilningsinformationens Dolby Vision-side (tasten O): det lyseste billede og det gennemsnitlige lys for hvert øjeblik, ud fra metadata for hvert billede. En film på en disk i denne enhed tegnes i sin helhed: den læses én gang i baggrunden, med den laveste prioritet og i begrænset tempo, og resultatet gemmes til næste gang. En fra dit netværk eller fra internettet tegnes, mens den afspilles, og intet mere læses til det."
