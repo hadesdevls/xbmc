@@ -55,7 +55,8 @@ bool Shows(uint32_t c)
 {
   // controls; the brackets and the dollar of Kodi's labels; what is seen as nothing or turns the line round
   if (c < 0x20 || (c >= 0x7F && c < 0xA0) || c == '[' || c == ']' || c == '$' || c == 0xAD || c == 0x061C ||
-      c == 0xFEFF || c == 0x3164 || c == 0x115F || c == 0x1160)
+      c == 0xFEFF || c == 0x3164 || c == 0x115F || c == 0x1160 || c == 0xFFA0 || c == 0x2800 || c == 0x034F ||
+      c == 0x17B4 || c == 0x17B5 || (c >= 0x180B && c <= 0x180F) || (c >= 0xFE00 && c <= 0xFE0F))
     return false;
   if ((c >= 0x200B && c <= 0x200F) || (c >= 0x2028 && c <= 0x202E) || (c >= 0x2060 && c <= 0x206F) ||
       (c >= 0xFFF0 && c <= 0xFFFF) || (c >= 0xE000 && c <= 0xF8FF) || c >= 0xE0000)
