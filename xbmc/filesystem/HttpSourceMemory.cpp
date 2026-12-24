@@ -10,6 +10,7 @@
 
 #include "HttpAddress.h"
 #include "utils/Digest.h"
+#include "utils/LogAddress.h"
 
 #include <algorithm>
 #include <atomic>
@@ -81,10 +82,12 @@ std::string CHttpSourceMemory::ShortForLog(std::string_view url)
   std::string name;
   if (const std::size_t slash = path.rfind('/'); slash != std::string::npos)
     name = path.substr(slash + 1);
-  // the last part of the path names the file; what is between may be a token
-  std::string out = key.substr(0, hostStart) + host;
+  // The last part of the path names the file, or is the key of a link that is only that. What is
+  // between may be a token. The host may be a whole address: "udf://https%3a%2f%2f..."
+  std::string out = key.substr(0, hostStart) + KODI::UTILS::LOG_PRIVACY::HostForLog(host);
   if (!name.empty())
-    out += (path.find('/') != path.rfind('/') ? "/.../" : "/") + name;
+    out += (path.find('/') != path.rfind('/') ? "/.../" : "/") +
+           KODI::UTILS::LOG_PRIVACY::NameForLog(name);
   return out;
 }
 

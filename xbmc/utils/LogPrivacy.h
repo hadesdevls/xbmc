@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include "utils/LogAddress.h"
+
 #include <algorithm>
 #include <string>
 #include <string_view>
@@ -74,13 +76,11 @@ inline std::string_view ValueForLog(std::string_view header, std::string_view va
 }
 
 //! An address or a path as the log writes it: without its query and its fragment, where a token
-//! may be; "?..." says that it had one
+//! may be; "?..." says that it had one. Nor does it write a key in the path (LogAddress.h)
 inline std::string WithoutQuery(std::string_view uri)
 {
   const std::size_t at = uri.find_first_of("?#");
-  if (at == std::string_view::npos)
-    return std::string{uri};
-  return std::string{uri.substr(0, at)} + "?...";
+  return PathForLog(uri.substr(0, at)) + (at == std::string_view::npos ? "" : "?...");
 }
 
 /*!
