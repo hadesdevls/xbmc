@@ -117,6 +117,8 @@ public:
     ACC,
     //! Hades: a packet given back without having been written, at a pause that keeps them (HOLD)
     RETURNUNWRITTEN,
+    //! Hades: the output was closed, and did not open again for a packet
+    OPENFAILED,
   };
 };
 
