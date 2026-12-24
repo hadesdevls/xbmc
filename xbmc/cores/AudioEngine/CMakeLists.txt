@@ -16,6 +16,7 @@ set(SOURCES AEResampleFactory.cpp
             Utils/AEPackIEC61937.cpp
             Utils/AEPeqDesign.cpp
             Utils/AEPeqImport.cpp
+            Utils/AEPeqProcessor.cpp
             Utils/AEStreamInfo.cpp
             Utils/AEUtil.cpp
             Utils/PackerMAT.cpp)
@@ -58,6 +59,7 @@ set(HEADERS AEResampleFactory.h
             Utils/AEPcmChannels.h
             Utils/AEPeqDesign.h
             Utils/AEPeqImport.h
+            Utils/AEPeqProcessor.h
             Utils/AEPeqText.h
             Utils/AERingBuffer.h
             Utils/AEStreamData.h

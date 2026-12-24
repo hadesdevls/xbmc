@@ -95,6 +95,7 @@ public:
   View Current() const { return m_current; }
 
 private:
+  friend class Processor;
   void Cancel();
   std::optional<Output> m_output;
   std::shared_ptr<Import> m_pending;

@@ -5,6 +5,7 @@ set(SOURCES TestAEBackCentre.cpp
             TestAEPcmChannels.cpp
             TestAEPeqDesign.cpp
             TestAEPeqImport.cpp
+            TestAEPeqProcessor.cpp
             TestAEPeqText.cpp
             TestAESoftClamp.cpp
             TestAEStreamParser.cpp

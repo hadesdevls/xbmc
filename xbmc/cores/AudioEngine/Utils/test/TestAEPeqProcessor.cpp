@@ -1,0 +1,166 @@
+/*
+ *  Copyright (C) 2026 Hades
+ *  This file is part of LibreELEC Hades. It is not in Kodi as Team Kodi publishes it.
+ *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
+ */
+
+#include "cores/AudioEngine/Utils/AEPeqProcessor.h"
+
+#include <array>
+#include <bit>
+#include <limits>
+#include <sstream>
+
+#include <gtest/gtest.h>
+
+namespace
+{
+using namespace AE::PEQ;
+constexpr Limits LIMITS{6, 20, 0.1, 20, 18, -60, 0};
+const Output OUTPUT{0, 17, 48000, {AE_CH_FR, AE_CH_FL}};
+const std::string FILTER = "Channel: R\nPreamp: -12 dB\nFilter: ON PK Fc 1500 Hz Gain 3 dB Q 1";
+
+std::unique_ptr<Processor> Start(const std::string& text = FILTER)
+{
+  Selection selection;
+  selection.Bind(OUTPUT);
+  std::istringstream input(text);
+  const auto loaded = selection.Begin(LIMITS)->Load(input, text.size());
+  if (!selection.Confirm(std::get<Import::Candidate>(loaded)))
+    return {};
+  return Processor::Create(selection);
+}
+
+TEST(TestAEPeqProcessor, KeepsTheOriginalForAReopenedDeviceAndUnchangedSpeakers)
+{
+  Selection disabled;
+  EXPECT_FALSE(Processor::Create(disabled));
+  EXPECT_FALSE(Start("Preamp: 0 dB"));
+  auto effect = Start("Channel: R\nPreamp: -6 dB");
+  ASSERT_TRUE(effect);
+  std::array<float, 6> original{0.8f, -0.0f, -1.0f, 0.4f, 0.0f, -0.75f};
+  const auto before = original;
+  std::array<float, 7> scratch{};
+  scratch.back() = 19.0f;
+  const Plane planes[]{{original, scratch}};
+  const auto stamp = effect->Render(OUTPUT, planes, 3);
+  ASSERT_TRUE(stamp.Matches(0, 17));
+  EXPECT_FALSE(stamp.Matches(0, 18));
+  EXPECT_FALSE(stamp.Matches(3, 17));
+  EXPECT_FALSE(stamp.Matches(0, 0));
+  EXPECT_FALSE(Stamp().Matches(0, 17));
+  for (size_t i = 0; i < before.size(); ++i)
+  {
+    EXPECT_EQ(std::bit_cast<uint32_t>(before[i]), std::bit_cast<uint32_t>(original[i]));
+    if (i % 2 == 0)
+      EXPECT_NEAR(static_cast<double>(original[i]) * std::pow(10., -0.3), scratch[i], 1.e-7);
+    else
+      EXPECT_EQ(std::bit_cast<uint32_t>(original[i]), std::bit_cast<uint32_t>(scratch[i]));
+  }
+  EXPECT_EQ(19, scratch.back());
+}
+
+TEST(TestAEPeqProcessor, PlanarAndPackedBlocksMatchIndependentHistories)
+{
+  auto packed = Start();
+  auto planar = Start();
+  ASSERT_TRUE(packed && planar);
+  constexpr size_t count = 513;
+  std::array<float, 2 * count> joined{}, actual{};
+  std::array<float, count> right{}, left{}, pr{}, pl{};
+  for (size_t i = 0; i < count; ++i)
+  {
+    joined[2 * i] = right[i] = static_cast<float>(std::sin(0.12 * i));
+    joined[2 * i + 1] = left[i] = static_cast<float>(std::cos(0.3 * i));
+  }
+  const Plane both[]{{joined, actual}};
+  ASSERT_TRUE(packed->Render(OUTPUT, both, count).Matches(0, 17));
+  size_t from = 0;
+  for (size_t n : {1, 47, 128, 13, 324})
+  {
+    const Plane pair[]{{std::span(right).subspan(from, n), std::span(pr).subspan(from, n)},
+                       {std::span(left).subspan(from, n), std::span(pl).subspan(from, n)}};
+    ASSERT_TRUE(planar->Render(OUTPUT, pair, n).Matches(0, 17));
+    from += n;
+  }
+  ASSERT_EQ(count, from);
+  // Independent direct form I reference for the right speaker.
+  const long double a = std::pow(10.L, 3.L / 40);
+  const long double w = 2 * std::acos(-1.L) * 1500 / 48000;
+  const long double alpha = std::sin(w) / 2;
+  long double x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  for (size_t i = 0; i < count; ++i)
+  {
+    const long double x = right[i] * std::pow(10.L, -0.6L);
+    const long double y = ((1 + alpha * a) * x - 2 * std::cos(w) * (x1 - y1) +
+                           (1 - alpha * a) * x2 - (1 - alpha / a) * y2) /
+                          (1 + alpha / a);
+    x2 = x1;
+    x1 = x;
+    y2 = y1;
+    y1 = y;
+    EXPECT_NEAR(y, pr[i], 3.e-8);
+    EXPECT_EQ(pr[i], actual[2 * i]);
+    EXPECT_EQ(left[i], actual[2 * i + 1]);
+    EXPECT_EQ(left[i], pl[i]);
+  }
+}
+
+TEST(TestAEPeqProcessor, NeverTagsPartialOutputOrCarriesItIntoTheNextBlock)
+{
+  auto effect = Start();
+  ASSERT_TRUE(effect);
+  std::array<float, 4> src{1.f, 0.f, 0.f, 0.f}, dst{};
+  const Plane pair[]{{src, dst}};
+  const Plane overlap[]{{src, std::span(src).subspan(1)}};
+  const Plane shared[]{{std::span(src).first(2), dst}, {std::span(src).last(2), dst}};
+  const Plane crossed[]{{std::span(src).first(2), std::span(src).last(2)},
+                        {std::span(src).last(2), dst}};
+  EXPECT_FALSE(effect->Render(OUTPUT, {}, 1).Matches(0, 17));
+  EXPECT_FALSE(effect->Render(OUTPUT, overlap, 1).Matches(0, 17));
+  EXPECT_FALSE(effect->Render(OUTPUT, shared, 2).Matches(0, 17));
+  EXPECT_FALSE(effect->Render(OUTPUT, crossed, 2).Matches(0, 17));
+  EXPECT_FALSE(effect->Render(OUTPUT, pair, SIZE_MAX).Matches(0, 17));
+  EXPECT_FALSE(effect->Render(OUTPUT, pair, 3).Matches(0, 17));
+  EXPECT_EQ(1.f, src.front());
+  // This invalid input would fit after attenuation. It is still outside
+  // the domain used for the peak estimate and must reject the whole block.
+  src[0] = 1.1f;
+  EXPECT_FALSE(effect->Render(OUTPUT, pair, 2).Matches(0, 17));
+  for (float value : {1.1f, std::numeric_limits<float>::infinity(),
+                      std::numeric_limits<float>::quiet_NaN()})
+  {
+    src[0] = 1.f;
+    src[3] = value;
+    EXPECT_FALSE(effect->Render(OUTPUT, pair, 2).Matches(0, 17));
+    src.fill(0);
+    ASSERT_TRUE(effect->Render(OUTPUT, pair, 2).Matches(0, 17));
+    EXPECT_EQ(src, dst);
+  }
+  src[0] = 1.f;
+  ASSERT_TRUE(effect->Render(OUTPUT, pair, 2).Matches(0, 17));
+  effect->Discontinuity();
+  src.fill(0);
+  ASSERT_TRUE(effect->Render(OUTPUT, pair, 2).Matches(0, 17));
+  EXPECT_EQ(src, dst);
+}
+
+TEST(TestAEPeqProcessor, AStaleRendererCannotRestartItself)
+{
+  const std::array<float, 2> src{1.f, 0.f};
+  for (const auto& next : {Output{1, 17, 48000, OUTPUT.layout}, Output{0, 18, 48000, OUTPUT.layout},
+                           Output{0, 17, 44100, OUTPUT.layout},
+                           Output{0, 17, 48000, {AE_CH_FL, AE_CH_FR}}})
+  {
+    std::array<float, 2> dst{};
+    const Plane planes[]{{src, dst}};
+    auto effect = Start();
+    ASSERT_TRUE(effect);
+    ASSERT_TRUE(effect->Render(OUTPUT, planes, 1).Matches(0, 17));
+    EXPECT_FALSE(effect->Render(next, planes, 1).Matches(next.account, next.opening));
+    EXPECT_FALSE(effect->Render(OUTPUT, planes, 1).Matches(0, 17));
+  }
+}
+} // namespace
