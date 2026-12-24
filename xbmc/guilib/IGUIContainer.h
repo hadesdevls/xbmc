@@ -9,8 +9,11 @@
 #pragma once
 
 #include "GUIControl.h"
+#include "interfaces/info/InfoBool.h"
 
 #include <memory>
+#include <string>
+#include <utility>
 
 /*!
  \ingroup controls
@@ -22,6 +25,8 @@ class IGUIContainer : public CGUIControl
 protected:
   VIEW_TYPE m_type = VIEW_TYPE_NONE;
   std::string m_label;
+  INFO::InfoPtr m_defaultCondition;
+
 public:
   IGUIContainer(int parentID, int controlID, float posX, float posY, float width, float height)
     : CGUIControl(parentID, controlID, posX, posY, width, height)
@@ -37,6 +42,13 @@ public:
     m_type = type;
     m_label = label;
   }
+
+  /*!
+   * \brief Hades: when the skin wants this view while nobody has chosen one, <viewtype default="...">
+   * \param condition the condition of the skin, registered
+   */
+  void SetDefaultCondition(INFO::InfoPtr condition) { m_defaultCondition = std::move(condition); }
+  const INFO::InfoPtr& GetDefaultCondition() const { return m_defaultCondition; }
 
   virtual std::shared_ptr<CGUIListItem> GetListItem(int offset, unsigned int flag = 0) const = 0;
   virtual std::string GetLabel(int info) const                                 = 0;

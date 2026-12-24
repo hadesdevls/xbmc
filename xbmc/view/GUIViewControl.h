@@ -55,6 +55,8 @@ protected:
   void UpdateViewAsControl(const std::string &viewLabel);
   void UpdateViewVisibility();
   int GetView(VIEW_TYPE type, int id) const;
+  //! Hades: the first visible view that the skin wants for what is shown, -1 if it names none
+  int GetDefaultView() const;
 
   std::vector<CGUIControl*> m_allViews;
   std::vector<CGUIControl*> m_visibleViews;

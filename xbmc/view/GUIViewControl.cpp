@@ -69,8 +69,11 @@ void CGUIViewControl::SetCurrentView(int viewMode, bool bRefresh /* = false */)
   VIEW_TYPE type = (VIEW_TYPE)(viewMode >> 16);
   int id = viewMode & 0xffff;
 
+  // Hades: nobody has chosen a view (it would have its id): the one that the skin wants, if any
+  int newView = id == 0 ? GetDefaultView() : -1;
   // first find a view that matches this view, if possible...
-  int newView = GetView(type, id);
+  if (newView < 0)
+    newView = GetView(type, id);
   if (newView < 0) // no suitable view that matches both id and type, so try just type
     newView = GetView(type, 0);
   if (newView < 0 && type == VIEW_TYPE_BIG_ICON) // try icon view if they want big icon
@@ -306,6 +309,18 @@ int CGUIViewControl::GetView(VIEW_TYPE type, int id) const
   {
     IGUIContainer *view = static_cast<IGUIContainer*>(m_visibleViews[i]);
     if ((type == VIEW_TYPE_NONE || type == view->GetType()) && (!id || view->GetID() == id))
+      return i;
+  }
+  return -1;
+}
+
+int CGUIViewControl::GetDefaultView() const
+{
+  for (int i = 0; i < static_cast<int>(m_visibleViews.size()); ++i)
+  {
+    const auto& condition =
+        static_cast<const IGUIContainer*>(m_visibleViews[i])->GetDefaultCondition();
+    if (condition && condition->Get(m_parentWindow))
       return i;
   }
   return -1;

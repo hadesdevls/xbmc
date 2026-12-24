@@ -1217,6 +1217,7 @@ CGUIControl* CGUIControlFactory::Create(int parentID,
   // view type
   VIEW_TYPE viewType = VIEW_TYPE_NONE;
   std::string viewLabel;
+  std::string viewDefault;
 
   const auto& localizeStrings = CServiceBroker::GetResourcesComponent().GetLocalizeStrings();
 
@@ -1262,6 +1263,9 @@ CGUIControl* CGUIControlFactory::Create(int parentID,
     const char* label = itemElement->Attribute("label");
     if (label)
       viewLabel = GUIINFO::CGUIInfoLabel::GetLabel(FilterLabel(label), INFO::DEFAULT_CONTEXT);
+    // Hades: the content that the view is for while nobody has chosen one
+    if (const char* const wanted = itemElement->Attribute("default"))
+      viewDefault = wanted;
   }
 
   TiXmlElement* cam = pControlNode->FirstChildElement("camera");
@@ -1807,6 +1811,9 @@ CGUIControl* CGUIControlFactory::Create(int parentID,
     if (hasCamera)
       control->SetCamera(camera);
     control->SetStereoFactor(stereo);
+    if (!viewDefault.empty() && control->IsContainer())
+      static_cast<IGUIContainer*>(control)->SetDefaultCondition(
+          CServiceBroker::GetGUI()->GetInfoManager().Register(viewDefault, parentID));
   }
   return control;
 }
