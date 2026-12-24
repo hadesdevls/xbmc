@@ -644,9 +644,11 @@ bool dvbridge_trim_select(const void *metadata, size_t bytes, float peak, struct
             best = i;
             best_distance = distance;
             tie = false;
-        } else if (distance == best_distance) {
-            tie = true; /* two blocks of one target, or of the codes either side of it: no pass */
+        } else if (distance == best_distance && target != av_dovi_get_ext(m, best)->l2.target_max_pq) {
+            tie = true; /* two blocks of the codes either side of it: no pass */
         }
+        /* (two blocks of one target: the first in the order of the metadata, as a licensed decoder takes them,
+         * dvbridge_trims.h) */
     }
     /* Hades: where no level 2 block is for the display, a level 8 one (content mapping v4.0), its target from the
      * level 10 block of its index or from the predefined targets that are published (dvbridge_trims.h); the same
