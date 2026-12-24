@@ -2365,16 +2365,23 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode, bool report) const
   {
     code = "output";
     reason = "the output driver has no Dolby Vision backend";
-    // Hades: amdgpu offers the tunnel on its DCN display cores only; on DCE 11.2 to 12 (Polaris,
-    // Vega) it is not offered unless the kernel is told so (amdgpu.dvbridge_dce=1): the one
-    // display tried with it, on an RX 550, showed the Dolby Vision logo and black (the reason code
-    // stays "output", which the player information already names). (The driver as it was read when
-    // the device was opened: this is asked with each picture of a Dolby Vision video.)
+    // Hades: amdgpu offers the tunnel on its DCN display cores, and by itself on DCE 11.2 (Polaris:
+    // Radeon RX 400 and RX 500), where people have seen it work, unless a person turned it off; on
+    // DCE 11.22 and 12 (Vega M, Vega, Radeon VII) only with "Dolby Vision on this Radeon" on, as
+    // nobody has said yet how it goes there (BootOption.h; the reason code stays "output", which
+    // the player information already names). (The driver as it was read when the device was opened,
+    // and the option when the output was: this is asked with each picture of a Dolby Vision video.)
     if (m_DRM && m_DRM->DriverName() == "amdgpu")
-      reason = "the amdgpu driver offers no Dolby Vision tunnel on this graphics chip: on the "
-               "display cores of Polaris and Vega (DCE) it is not offered unless the kernel is "
-               "told so (amdgpu.dvbridge_dce=1), because it has not been seen to show a picture "
-               "there (the kernel log says so); Dolby Vision plays converted to HDR10";
+      reason = !m_bootOptions.Offers(CSettings::SETTING_VIDEOSCREEN_HADESDVDCE)
+                   ? "the amdgpu driver offers no Dolby Vision tunnel on this graphics chip (the "
+                     "kernel log says why); Dolby Vision plays converted to HDR10"
+               : m_bootOptions.ByItself()
+                   ? "\"Dolby Vision on this Radeon\" was turned off (amdgpu.dvbridge_dce); Dolby "
+                     "Vision plays converted to HDR10"
+                   : "Dolby Vision is off by itself on this Radeon (Vega M, Vega, Radeon VII), as "
+                     "nobody has said yet how it goes there: \"Dolby Vision on this Radeon\" turns "
+                     "it on from the next start (amdgpu.dvbridge_dce); Dolby Vision plays converted "
+                     "to HDR10";
   }
   // Hades: ... or the last check of the output found that this card changes the pixels of the
   // tunnel on this output (OutputCheckVerdict.h, RefusesNative(); the reason code stays "output", as
