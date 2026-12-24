@@ -1094,6 +1094,10 @@ int CDecoder::FFGetBuffer(AVCodecContext *avctx, AVFrame *pic, int flags)
   if (!buffer)
   {
     CLog::Log(LOGERROR, "VAAPI::{} - error creating buffer", __FUNCTION__);
+    // Hades: the surface was taken from the pool for this picture (GetFree()): it goes back, or
+    // the pool is one surface smaller for the rest of the stream
+    va->m_videoSurfaces.ClearReference(surf);
+    pic->data[0] = pic->data[3] = nullptr;
     return -1;
   }
   pic->buf[0] = buffer;
