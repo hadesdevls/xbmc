@@ -6796,6 +6796,9 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
     }
     // (Hades: nothing reconstructed in this frame, for the player information)
     m_dvConvertBridge->ConversionNotShown();
+    // A failed repeat keeps the texture available for another attempt.
+    // Stop reporting the last successful copy until one is shown again.
+    m_dvConvertShown = {};
     if (reconstructed)
       m_dvConvertWhy = "its copy into the window failed";
     else
@@ -13703,12 +13706,14 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
 
   // Every key is always set, empty when it does not apply, so that stale values are cleared.
   // (Hades: HDR over the tunnel is the HDR10 or HLG it carries, not Dolby Vision)
-  const bool native = KODI::WINDOWING::GBM::HDR10_TUNNEL::InfoNativeDolbyVision(
-      m_dvSignalling, m_outputHandover.HeldHdr10Tunnel());
-  // Hades: reconstructed and sent as HDR10, when a picture was drawn that way in the last second
-  // (or mapped to SDR, where the output takes no HDR10)
-  const bool converted = !native && m_dvConvertBridge &&
-                         now - m_dvConvertShown < std::chrono::seconds(1);
+  const bool tunnel = m_outputHandover.HeldHdr10Tunnel();
+  const bool native =
+      KODI::WINDOWING::GBM::HDR10_TUNNEL::InfoNativeDolbyVision(m_dvSignalling, tunnel);
+  // A recent copy can already be obsolete after a seek, a fallback or a new movie.
+  const bool converted = !native && !tunnel && m_dvConvertBridge &&
+                         m_dvConvertShown != std::chrono::steady_clock::time_point{} &&
+                         now - m_dvConvertShown < std::chrono::seconds(1) &&
+                         m_dvConvertBridge->CopiedDVPicture();
   const bool convertedSdr = converted && m_dvConvertMapping.target == DVBRIDGE_HDR10_TARGET_SDR;
   // Hades: nothing of the output stands in the way and the picture asks for native output: it
   // is a view setting that keeps it on the ordinary one

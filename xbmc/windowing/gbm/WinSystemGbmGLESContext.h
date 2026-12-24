@@ -485,7 +485,11 @@ public:
   //! The renderer discarded its picture and packet together. Render thread only.
   void DiscardConvertedPicture();
   //! The renderer fell back to Kodi for the current picture.
-  void ClearConversionInfo() { m_conversionCopied = false; }
+  void ClearConversionInfo()
+  {
+    m_conversionCopied = false;
+    m_dvConvertShown = {};
+  }
   //! White (cd/m2) and display gamma of the current SDR conversion, if any. Render thread only.
   std::optional<std::pair<float, float>> DrawnSdrTarget() const;
   //! Hades (V11): the upscaler of a video of native Dolby Vision (TakeUpscaler() with native) on the native

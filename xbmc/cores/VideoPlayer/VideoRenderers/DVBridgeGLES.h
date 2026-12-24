@@ -714,6 +714,13 @@ public:
   //! The mapping to the display of the pictures that follow (dvbridge_render_hdr10_mapping()),
   //! after InitializeConversion(). A picture that was drawn with another one is drawn again.
   void SetConversionMapping(const dvbridge_hdr10_mapping& mapping);
+  //! A mapped base layer can use the same bridge as a Dolby Vision reconstruction.
+  //! Only report the layers of a copied reconstruction from the current video.
+  bool CopiedDVPicture() const
+  {
+    return m_convertCopied && m_convertPath == ConversionPath::REBUILT &&
+           m_convertRequest == m_convertPath && m_convertVideo == ContentMappingVideo();
+  }
   //! The layers of the last picture that was reconstructed, as the player information names
   //! them (PresentedDetail): "FEL", "FELGAP", "MELSKIP" (a MEL layer that was not decoded),
   //! "MEL", "BL"; "" before the first one
