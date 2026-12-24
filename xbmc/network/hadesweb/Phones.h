@@ -36,6 +36,28 @@ struct ActionKey
   std::vector<std::string> may; //!< the names of its actions
 };
 
+/*!
+ * \brief To whom the secret of a key for home automation is told: to the phone that made it, for as long as it takes to
+ *        write it down in the program, and to nobody else. So a phone that is taken off the TV takes none along
+ */
+class CNewKeys
+{
+public:
+  static constexpr int64_t TOLD_FOR_MS = 10 * 60 * 1000;
+
+  void Made(std::string_view id, const PhoneId& by, int64_t now);
+  bool Tells(std::string_view id, const PhoneId& phone, int64_t now) const;
+
+private:
+  struct One
+  {
+    std::string id;
+    PhoneId by{};
+    int64_t at{0};
+  };
+  std::vector<One> m_made;
+};
+
 //! A clock that says a time before this one was not set yet: nothing ends by it, and nothing is noted
 inline constexpr int64_t CLOCK_IS_SET = 1767225600; // 2026-01-01
 

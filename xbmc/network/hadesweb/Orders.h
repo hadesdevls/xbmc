@@ -169,7 +169,7 @@ enum class Op : uint8_t
   MOMENT_OUT = 179,
 
   // the keys for home automation (Actions.h)
-  KEYS = 184,
+  KEYS = 184, //!< the secret of one only to the phone that has just made it (CNewKeys)
   KEY_ADD = 185, //!< its name and what it may do: with a yes at the TV
   KEY_OUT = 186,
 

@@ -485,7 +485,10 @@ CVariant NewVersion()
 
 // ---- the keys for home automation
 
-void Keys(const CAnswer& answer)
+//! (of the application alone, as all that is asked here)
+CNewKeys g_newKeys;
+
+void Keys(const Order& order, const CAnswer& answer)
 {
   CVariant out(CVariant::VariantTypeArray);
   for (const ActionKey& key : CHadesWeb::Get().Keys())
@@ -493,7 +496,8 @@ void Keys(const CAnswer& answer)
     CVariant one(CVariant::VariantTypeObject), may(CVariant::VariantTypeArray);
     one["id"] = key.id;
     one["name"] = key.name;
-    one["secret"] = Hex(key.secret);
+    if (g_newKeys.Tells(key.id, order.from, Clock()))
+      one["secret"] = Hex(key.secret);
     for (const std::string& name : key.may)
       may.push_back(name);
     one["may"] = std::move(may);
@@ -524,7 +528,10 @@ void AddKey(const Order& order, const CAnswer& answer)
   answer(Result::QUESTION);
   // (something new gets in: as with a phone, who is at the TV says yes)
   if (AskTheTv(StringUtils::Format(Text(66353), NameOf(order.by), key.name)))
+  {
+    g_newKeys.Made(key.id, order.from, Clock());
     CHadesWeb::Get().AddKey(key);
+  }
 }
 
 void Update(const Order& order, const CAnswer& answer)
@@ -570,7 +577,7 @@ void Pc(const Order& order, const CAnswer& answer)
     case Op::UPDATE:
       return Update(order, answer);
     case Op::KEYS:
-      return Keys(answer);
+      return Keys(order, answer);
     case Op::KEY_ADD:
       return AddKey(order, answer);
     case Op::KEY_OUT:

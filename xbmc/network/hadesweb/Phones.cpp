@@ -138,6 +138,18 @@ bool HasEnded(const Phone& phone, int64_t now, int64_t watching)
   return from >= CLOCK_IS_SET && when - from >= (guest ? GUEST_LASTS : UNUSED_LASTS);
 }
 
+void CNewKeys::Made(std::string_view id, const PhoneId& by, int64_t now)
+{
+  std::erase_if(m_made, [now](const One& one) { return now - one.at >= TOLD_FOR_MS; });
+  m_made.push_back({std::string(id), by, now});
+}
+
+bool CNewKeys::Tells(std::string_view id, const PhoneId& phone, int64_t now) const
+{
+  return std::ranges::any_of(m_made, [&](const One& one)
+                             { return one.id == id && one.by == phone && now - one.at < TOLD_FOR_MS; });
+}
+
 bool CPhones::Read(std::string_view text)
 {
   *this = CPhones();
