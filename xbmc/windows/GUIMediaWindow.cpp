@@ -181,6 +181,17 @@ struct CGUIMediaWindow::VideoShare
 
   void List(CGUIMediaWindow& window)
   {
+    if (!Current(window) || !Matches())
+      return;
+
+    // A slow folder has its listing on disc. Open it at once, as GetDirectory() does.
+    if (auto kept = std::make_unique<CFileItemList>(path);
+        kept->Load(window.GetID()) && kept->GetPath() == path)
+    {
+      items = std::move(kept);
+      return;
+    }
+
     using Result = XFILE::CVirtualDirectory::ListingResult;
     XFILE::CVirtualDirectory folder(window.m_rootDir);
     folder.ReleaseDirImpl();
@@ -199,7 +210,11 @@ struct CGUIMediaWindow::VideoShare
       if (result == Result::LISTED)
       {
         if (fresh->GetPath() == path)
+        {
+          if (elapsed > 1s && fresh->CacheToDiscIfSlow())
+            fresh->Save(window.GetID());
           items = std::move(fresh);
+        }
         return;
       }
 
@@ -404,7 +419,7 @@ bool CGUIMediaWindow::OnMessage(CGUIMessage& message)
     }
 
     if (share->items && share->Matches())
-      Refresh(true);
+      Refresh();
     else
     {
       m_videoShare.reset();
