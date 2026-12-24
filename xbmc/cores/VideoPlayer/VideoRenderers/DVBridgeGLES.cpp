@@ -922,6 +922,30 @@ void CDVBridgeGLES::Warm(const Layer& base,
                         : std::string(),
             report.failed ? StringUtils::Format("; {} could not be drawn", report.failed)
                           : std::string());
+  // Hades: what those renders left is cleared, so that the frames do not inherit it; it was
+  // cleared without a record (libplacebo logs its own errors when they happen, within the limit
+  // on its messages; the OpenGL errors were not logged at all)
+  if (report.placebo_errors || report.disabled_hooks || report.gl_errors)
+    CLog::Log(LOGWARNING,
+              "DVBridge: the ways of drawing made ready left {}{}{}, cleared before the first "
+              "frame{}",
+              report.placebo_errors
+                  ? StringUtils::Format("libplacebo errors 0x{:x} (enum pl_render_error)",
+                                        report.placebo_errors)
+                  : std::string(),
+              report.disabled_hooks ? StringUtils::Format("{}{} hook(s) turned off",
+                                                          report.placebo_errors ? ", " : "",
+                                                          report.disabled_hooks)
+                                    : std::string(),
+              report.gl_errors
+                  ? StringUtils::Format("{}{} OpenGL error(s), the first 0x{:04x}",
+                                        report.placebo_errors || report.disabled_hooks ? ", " : "",
+                                        report.gl_errors, report.gl_first)
+                  : std::string(),
+              (report.placebo_errors & PL_RENDER_ERR_DOVI_COMPOSER)
+                  ? "; among them the composer of ETSI GS CCM 001 failed (the frames try it again, "
+                    "and compose by libplacebo's reshaping where it fails)"
+                  : "");
 }
 
 unsigned int CDVBridgeGLES::GetPQTexture() const

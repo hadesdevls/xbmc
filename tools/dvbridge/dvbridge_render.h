@@ -214,6 +214,17 @@ struct dvbridge_warm_report {
     unsigned failed; /* ... that failed (libplacebo or the metadata refused them) */
     unsigned left;   /* ... not made: the time was up */
     double ms;       /* the time it took */
+    /* Hades: what the renders left, which is cleared so that the frames do not inherit it (it was
+     * cleared without a record): libplacebo's errors (a mask of enum pl_render_error; libplacebo
+     * logs each when it happens, PL_RENDER_ERR_DOVI_COMPOSER among them) and the hooks it turned
+     * off, and the OpenGL errors that they left (none of which was logged; a render that writes
+     * the transport directly takes those it raises as its failure, counted in failed) with the
+     * first of them */
+#define DVBRIDGE_WARM_REPORT_ERRORS 1
+    unsigned placebo_errors;
+    unsigned disabled_hooks;
+    unsigned gl_errors;
+    unsigned gl_first;
 };
 int dvbridge_render_warm(struct dvbridge_renderer *renderer, const struct pl_frame *source,
                          const void *metadata, size_t bytes, double pts, double el_pts,
