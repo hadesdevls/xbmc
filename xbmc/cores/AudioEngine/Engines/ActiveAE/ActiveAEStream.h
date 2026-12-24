@@ -285,6 +285,9 @@ protected:
   std::optional<std::chrono::steady_clock::time_point> m_rawSilenceWaitSince;
   unsigned int m_rawSilenceWaits{0};
   bool m_rawSilenceGaveUp{false};
+  //! Hades: the packets of a passthrough stream turned into pauses while its sync was measured
+  //! (CActiveAE::SyncStream(), SYNC_MUTE), said when the measure ends
+  unsigned int m_rawMuted{0};
   //! Hades: a passthrough stream paused with the sound that the output had not played kept for its
   //! resume (CActiveAE::HoldRawStream(), PassthroughPause.h)
   struct RawHold
