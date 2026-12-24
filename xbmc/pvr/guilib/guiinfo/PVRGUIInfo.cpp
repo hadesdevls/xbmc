@@ -1912,9 +1912,13 @@ bool CPVRGUIInfo::GetListItemAndPlayerBool(const CFileItem* item,
         }
         else
         {
-          bValue = !m_videoInfo.valid;
-          if (bValue && item->GetPVRChannelInfoTag()->IsRadio())
-            bValue = !m_audioInfo.valid;
+          ReadAVInfo(
+              [&](const AVStreamsInfo& av)
+              {
+                bValue = !av.video.valid;
+                if (bValue && item->GetPVRChannelInfoTag()->IsRadio())
+                  bValue = !av.audio.valid;
+              });
         }
         return true;
       }
