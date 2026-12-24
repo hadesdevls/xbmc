@@ -846,8 +846,10 @@ void CChannel::Drop(const SessionId& sid, const char* why)
   }
 }
 
-void CChannel::DropPhone(const PhoneId& id, const char* why)
+void CChannel::DropPhone(const PhoneId& which, const char* why)
 {
+  // (it may be that of one of the sessions that end here)
+  const PhoneId id = which;
   std::vector<SessionId> sessions;
   for (const auto& s : m_sessions)
     if (s->phone == id && !s->stranger)
