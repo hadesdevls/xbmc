@@ -1212,6 +1212,29 @@ void CDVDVideoCodecFFmpeg::KeepSlow(const CDVDStreamInfo& hints)
   g_slow = {hints.filename, hints.width, hints.height};
 }
 
+bool CDVDVideoCodecFFmpeg::HybridInsteadOf2DNow() const
+{
+  KODI::MULTIVIEW::HybridBase wouldBe = KODI::MULTIVIEW::HybridBaseForTwoViews(
+      m_hints.codec == AV_CODEC_ID_HEVC, (m_hints.codecOptions & CODEC_FORCE_SOFTWARE) != 0,
+      HevcHardwareAllowed(), m_multiviewHybridFailed, false, HybridSetting(), true, true);
+  if (!KODI::MULTIVIEW::HybridInsteadOf2D(m_multiviewHybrid, m_multiviewHybridTried, wouldBe))
+    return false;
+  // (only where the display's card has a VAAPI device, as Open() would ask it: an NVIDIA card whose
+  // NVDEC was refused for this stream has none, and opening the stream again for it would only
+  // measure the processor once more before 2D; the device is let go at once)
+  std::string node;
+  AVBufferRef* device = DisplayVaapiDevice(node);
+  if (!device)
+  {
+    CLog::Log(LOGINFO,
+              "CDVDVideoCodecFFmpeg: the graphics card's decoder for the base view is not asked: {}",
+              KODI::MULTIVIEW::HybridBaseWhyNot(KODI::MULTIVIEW::HybridBase::NO_DEVICE));
+    return false;
+  }
+  av_buffer_unref(&device);
+  return true;
+}
+
 CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::LeaveMultiview()
 {
   // Hades: where NVDEC gave the views and they could not be had (not for slowness: the processor
@@ -1221,12 +1244,7 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::LeaveMultiview()
   // Hades: the processor alone did not keep up: the graphics card's decoder for the base view,
   // where it can be had and was not tried for this stream, before the base view plays alone
   // (KODI::MULTIVIEW::HybridInsteadOf2D())
-  if (m_multiview->Slow() && !m_multiviewNvdec &&
-      KODI::MULTIVIEW::HybridInsteadOf2D(
-          m_multiviewHybrid, m_multiviewHybridTried,
-          KODI::MULTIVIEW::HybridBaseForTwoViews(
-              m_hints.codec == AV_CODEC_ID_HEVC, (m_hints.codecOptions & CODEC_FORCE_SOFTWARE) != 0,
-              HevcHardwareAllowed(), m_multiviewHybridFailed, false, HybridSetting(), true, true)))
+  if (m_multiview->Slow() && !m_multiviewNvdec && HybridInsteadOf2DNow())
   {
     CLog::Log(LOGINFO,
               "CDVDVideoCodecFFmpeg: {}: the stream is opened again with the graphics card's "
