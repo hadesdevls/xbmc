@@ -316,6 +316,29 @@ CVariant Now()
   return now;
 }
 
+//! (3.0) What became of each part of the picture by hand (PictureByHand.h): only of those that are set; {"fine": {"s":
+//! "applied"}, "colours": {"s": "bad", "d": why}}
+CVariant ByHand()
+{
+  using namespace KODI::WINDOWING::GBM;
+  CVariant all(CVariant::VariantTypeObject);
+  const auto* output = Screen();
+  if (!output)
+    return all;
+  const auto told = output->HandNow();
+  for (int part = 0; part < BY_HAND::PARTS; ++part)
+  {
+    if (told[part].state == BY_HAND::State::CENTRE)
+      continue;
+    CVariant one(CVariant::VariantTypeObject);
+    one["s"] = BY_HAND::StateId(told[part].state);
+    if (!told[part].detail.empty())
+      one["d"] = told[part].detail;
+    all[BY_HAND::PartId(static_cast<BY_HAND::Part>(part))] = std::move(one);
+  }
+  return all;
+}
+
 //! The one in use of each kind, as the settings have them: those of the display that Kodi shows on
 CVariant InUse(const std::shared_ptr<CSettings>& settings)
 {
@@ -545,6 +568,7 @@ void All(const CAnswer& answer)
   CVariant out = InUse(settings);
   out["on"] = settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESLUT3D);
   out["now"] = Now();
+  out["hand"] = ByHand();
   std::vector<std::string> used;
   if (auto* output = Screen())
   {
@@ -612,6 +636,7 @@ void TellCalibration(const Tell& tell)
   CVariant out = InUse(settings);
   out["on"] = settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESLUT3D);
   out["now"] = Now();
+  out["hand"] = ByHand();
   out["half"] = Screen()->LutHalf();
   out["n"] = g_changes.load();
   tell("lut", Level::PICTURE, out);

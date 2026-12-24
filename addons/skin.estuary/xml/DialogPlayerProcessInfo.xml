@@ -1453,6 +1453,20 @@
 						<param name="ruletop" value="-2"/>
 						<param name="valuemax" value="32"/>
 					</include>
+					<!-- Hades (3.0): the rest of what corrects the display, set by hand (windowing/gbm/PictureByHand.h): what of it is in use, or why nothing of it is (with a 3D LUT, its row says it) -->
+					<include content="HadesPanelRowWide">
+						<param name="name" value="$LOCALIZE[66843]"/>
+						<param name="value" value="$INFO[Window(Home).Property(hades.video.byhand)]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.byhand)) + String.IsEmpty(Window(Home).Property(hades.video.lut))"/>
+						<param name="font" value="HadesPanel"/>
+						<param name="width" value="530"/>
+						<param name="namewidth" value="90"/>
+						<param name="valuewidth" value="440"/>
+						<param name="rowheight" value="32"/>
+						<param name="valuetop" value="-1"/>
+						<param name="ruletop" value="-2"/>
+						<param name="valuemax" value="32"/>
+					</include>
 					<!-- Hades: the bands of an 8-bit SDR video, smoothed or why not (VideoRenderers/PictureExtras.h, read by the window system) -->
 					<include content="HadesPanelRow">
 						<param name="explained" value="true"/><param name="id" value="5631"/><param name="term" value="bands"/><param name="up" value="5557"/><param name="down" value="5632"/><param name="before" value="5722"/><param name="after" value="0"/>
