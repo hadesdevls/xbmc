@@ -2463,6 +2463,18 @@ msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
 
+msgctxt "#65817"
+msgid "These filters do not change the sound."
+msgstr "Тези филтри не променят звука."
+
+msgctxt "#65818"
+msgid "The saved filters cannot be read. Import them again."
+msgstr "Запазените филтри не могат да бъдат прочетени. Внесете ги отново."
+
+msgctxt "#65819"
+msgid "This change could not be saved and will be lost after a restart."
+msgstr "Тази промяна не можа да бъде запазена и ще се загуби след рестартиране."
+
 msgctxt "#65820"
 msgid "When to move bitmap subtitles"
 msgstr "Кога да се местят растерните субтитри"
@@ -2540,8 +2552,8 @@ msgid "PCM equalizer"
 msgstr "Еквалайзер за PCM"
 
 msgctxt "#65839"
-msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
-msgstr "Прегледайте филтрите за всеки високоговорител. Промените важат, докато аудиоизходът се затвори или излезете от профила си."
+msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
+msgstr "Прегледайте филтрите за всеки високоговорител. Те се запазват в профила ви. При директно предаване звукът остава непроменен."
 
 msgctxt "#65840"
 msgid "Import filters from a text file"
@@ -2564,8 +2576,8 @@ msgid "Apply these filters?"
 msgstr "Да се приложат ли тези филтри?"
 
 msgctxt "#65845"
-msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
-msgstr "За да използвате еквалайзера, пуснете звук във формат PCM. При директно предаване звукът остава непроменен."
+msgid "Turn on equalizer"
+msgstr "Включване на еквалайзера"
 
 msgctxt "#65846"
 msgid "Choose a local text file up to 64 KiB."
@@ -2576,12 +2588,12 @@ msgid "Check the filter settings on line {0}."
 msgstr "Проверете настройките на филтъра на ред {0}."
 
 msgctxt "#65848"
-msgid "Lower the preamp gain to avoid clipping."
-msgstr "Намалете усилването на предусилвателя, за да избегнете отрязването на върховете на сигнала."
+msgid "The volume will be lowered by {0} dB to avoid distortion."
+msgstr "Силата на звука ще бъде намалена с {0} dB, за да се избегне изкривяване."
 
 msgctxt "#65849"
-msgid "Audio output changed. Open the equalizer again."
-msgstr "Аудиоизходът се промени. Отворете еквалайзера отново."
+msgid "The filters do not work with this audio output. Sound plays without them."
+msgstr "Филтрите не работят с този аудиоизход. Звукът се възпроизвежда без тях."
 
 msgctxt "#65850"
 msgid "Confirm this picture profile?"

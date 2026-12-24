@@ -9615,6 +9615,18 @@ msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
 
+msgctxt "#65817"
+msgid "These filters do not change the sound."
+msgstr "இந்த வடிகட்டிகள் ஒலியை மாற்றாது."
+
+msgctxt "#65818"
+msgid "The saved filters cannot be read. Import them again."
+msgstr "சேமித்த வடிகட்டிகளைப் படிக்க முடியவில்லை. அவற்றை மீண்டும் இறக்குமதி செய்யுங்கள்."
+
+msgctxt "#65819"
+msgid "This change could not be saved and will be lost after a restart."
+msgstr "இந்த மாற்றத்தைச் சேமிக்க முடியவில்லை. மறுதொடக்கத்திற்குப் பிறகு இது இழக்கப்படும்."
+
 msgctxt "#65820"
 msgid "When to move bitmap subtitles"
 msgstr "பிட்மேப் வசனங்களை நகர்த்துவது"
@@ -9692,8 +9704,8 @@ msgid "PCM equalizer"
 msgstr "PCM ஒலிச் சமநிலைப்படுத்தி"
 
 msgctxt "#65839"
-msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
-msgstr "ஒவ்வொரு ஒலிபெருக்கிக்குமான வடிகட்டிகளைப் பாருங்கள். ஒலி வெளியீடு மூடப்படும் வரை அல்லது நீங்கள் கணக்கிலிருந்து வெளியேறும் வரை மாற்றங்கள் நீடிக்கும்."
+msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
+msgstr "ஒவ்வொரு ஒலிபெருக்கிக்குமான வடிகட்டிகளைப் பாருங்கள். அவை உங்கள் சுயவிவரத்தில் சேமிக்கப்படும். நேரடியாக அனுப்பப்படும் ஒலி மாறாது."
 
 msgctxt "#65840"
 msgid "Import filters from a text file"
@@ -9716,8 +9728,8 @@ msgid "Apply these filters?"
 msgstr "இந்த வடிகட்டிகளைப் பயன்படுத்தவா?"
 
 msgctxt "#65845"
-msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
-msgstr "ஒலிச் சமநிலைப்படுத்தியைப் பயன்படுத்த PCM ஒலியை இயக்கத் தொடங்குங்கள். நேரடியாக அனுப்பப்படும் ஒலி மாறாது."
+msgid "Turn on equalizer"
+msgstr "ஒலிச் சமநிலைப்படுத்தியை இயக்கு"
 
 msgctxt "#65846"
 msgid "Choose a local text file up to 64 KiB."
@@ -9728,12 +9740,12 @@ msgid "Check the filter settings on line {0}."
 msgstr "{0} ஆம் வரியில் உள்ள வடிகட்டி அமைப்புகளைச் சரிபாருங்கள்."
 
 msgctxt "#65848"
-msgid "Lower the preamp gain to avoid clipping."
-msgstr "ஒலி அலையின் உச்சங்கள் துண்டிக்கப்படுவதைத் தவிர்க்க முன்பெருக்கியின் பெருக்கத்தைக் குறையுங்கள்."
+msgid "The volume will be lowered by {0} dB to avoid distortion."
+msgstr "ஒலி சிதைவதைத் தவிர்க்க ஒலியளவு {0} dB குறைக்கப்படும்."
 
 msgctxt "#65849"
-msgid "Audio output changed. Open the equalizer again."
-msgstr "ஒலி வெளியீடு மாறியுள்ளது. ஒலிச் சமநிலைப்படுத்தியை மீண்டும் திறக்கவும்."
+msgid "The filters do not work with this audio output. Sound plays without them."
+msgstr "இந்த ஒலி வெளியீட்டுடன் வடிகட்டிகள் செயல்படாது. அவை இல்லாமல் ஒலி இயங்கும்."
 
 msgctxt "#65850"
 msgid "Confirm this picture profile?"

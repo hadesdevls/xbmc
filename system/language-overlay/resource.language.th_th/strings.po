@@ -5207,6 +5207,18 @@ msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
 
+msgctxt "#65817"
+msgid "These filters do not change the sound."
+msgstr "ฟิลเตอร์เหล่านี้ไม่เปลี่ยนเสียง"
+
+msgctxt "#65818"
+msgid "The saved filters cannot be read. Import them again."
+msgstr "อ่านฟิลเตอร์ที่บันทึกไว้ไม่ได้ โปรดนำเข้าอีกครั้ง"
+
+msgctxt "#65819"
+msgid "This change could not be saved and will be lost after a restart."
+msgstr "บันทึกการเปลี่ยนแปลงนี้ไม่ได้ และการเปลี่ยนแปลงจะหายไปหลังจากรีสตาร์ท"
+
 msgctxt "#65820"
 msgid "When to move bitmap subtitles"
 msgstr "เงื่อนไขการย้ายคำบรรยายแบบบิตแมป"
@@ -5284,8 +5296,8 @@ msgid "PCM equalizer"
 msgstr "อีควอไลเซอร์ PCM"
 
 msgctxt "#65839"
-msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
-msgstr "ตรวจสอบฟิลเตอร์ของลำโพงแต่ละตัว การเปลี่ยนแปลงจะมีผลจนกว่าจะปิดเอาต์พุตเสียงหรือคุณออกจากระบบ"
+msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
+msgstr "ตรวจสอบฟิลเตอร์ของลำโพงแต่ละตัว ระบบจะบันทึกไว้ในโปรไฟล์ของคุณ เสียงที่ส่งผ่านโดยตรงจะไม่เปลี่ยนแปลง"
 
 msgctxt "#65840"
 msgid "Import filters from a text file"
@@ -5308,8 +5320,8 @@ msgid "Apply these filters?"
 msgstr "ใช้ฟิลเตอร์เหล่านี้ไหม"
 
 msgctxt "#65845"
-msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
-msgstr "เริ่มเล่นเสียง PCM เพื่อใช้อีควอไลเซอร์ เสียงที่ส่งผ่านโดยตรงจะไม่เปลี่ยนแปลง"
+msgid "Turn on equalizer"
+msgstr "เปิดอีควอไลเซอร์"
 
 msgctxt "#65846"
 msgid "Choose a local text file up to 64 KiB."
@@ -5320,12 +5332,12 @@ msgid "Check the filter settings on line {0}."
 msgstr "ตรวจสอบการตั้งค่าฟิลเตอร์ในบรรทัดที่ {0}"
 
 msgctxt "#65848"
-msgid "Lower the preamp gain to avoid clipping."
-msgstr "ลดเกนของปรีแอมป์เพื่อป้องกันไม่ให้ยอดสัญญาณถูกตัด"
+msgid "The volume will be lowered by {0} dB to avoid distortion."
+msgstr "ระบบจะลดระดับเสียงลง {0} dB เพื่อป้องกันเสียงผิดเพี้ยน"
 
 msgctxt "#65849"
-msgid "Audio output changed. Open the equalizer again."
-msgstr "เอาต์พุตเสียงเปลี่ยนไปแล้ว โปรดเปิดอีควอไลเซอร์อีกครั้ง"
+msgid "The filters do not work with this audio output. Sound plays without them."
+msgstr "ฟิลเตอร์ใช้กับเอาต์พุตเสียงนี้ไม่ได้ เสียงจะเล่นโดยไม่ใช้ฟิลเตอร์"
 
 msgctxt "#65850"
 msgid "Confirm this picture profile?"

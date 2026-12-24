@@ -5575,6 +5575,18 @@ msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
 
+msgctxt "#65817"
+msgid "These filters do not change the sound."
+msgstr "Αυτά τα φίλτρα δεν αλλάζουν τον ήχο."
+
+msgctxt "#65818"
+msgid "The saved filters cannot be read. Import them again."
+msgstr "Δεν είναι δυνατή η ανάγνωση των αποθηκευμένων φίλτρων. Εισαγάγετέ τα ξανά."
+
+msgctxt "#65819"
+msgid "This change could not be saved and will be lost after a restart."
+msgstr "Αυτή η αλλαγή δεν ήταν δυνατό να αποθηκευτεί και θα χαθεί μετά από επανεκκίνηση."
+
 msgctxt "#65820"
 msgid "When to move bitmap subtitles"
 msgstr "Πότε να μετακινούνται οι υπότιτλοι bitmap"
@@ -5652,8 +5664,8 @@ msgid "PCM equalizer"
 msgstr "Ισοσταθμιστής PCM"
 
 msgctxt "#65839"
-msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
-msgstr "Δείτε τα φίλτρα κάθε ηχείου πριν τα εφαρμόσετε. Οι αλλαγές ισχύουν μέχρι να κλείσει η έξοδος ήχου ή να αποσυνδεθείτε."
+msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
+msgstr "Δείτε τα φίλτρα κάθε ηχείου πριν τα εφαρμόσετε. Αποθηκεύονται στο προφίλ σας. Ο ήχος που μεταδίδεται απευθείας παραμένει αμετάβλητος."
 
 msgctxt "#65840"
 msgid "Import filters from a text file"
@@ -5676,8 +5688,8 @@ msgid "Apply these filters?"
 msgstr "Να εφαρμοστούν αυτά τα φίλτρα;"
 
 msgctxt "#65845"
-msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
-msgstr "Ξεκινήστε την αναπαραγωγή ήχου PCM για να χρησιμοποιήσετε τον ισοσταθμιστή. Ο ήχος που μεταδίδεται απευθείας παραμένει αμετάβλητος."
+msgid "Turn on equalizer"
+msgstr "Ενεργοποίηση ισοσταθμιστή"
 
 msgctxt "#65846"
 msgid "Choose a local text file up to 64 KiB."
@@ -5688,12 +5700,12 @@ msgid "Check the filter settings on line {0}."
 msgstr "Ελέγξτε τις ρυθμίσεις του φίλτρου στη γραμμή {0}."
 
 msgctxt "#65848"
-msgid "Lower the preamp gain to avoid clipping."
-msgstr "Μειώστε την απολαβή του προενισχυτή για να αποφύγετε τον ψαλιδισμό του σήματος."
+msgid "The volume will be lowered by {0} dB to avoid distortion."
+msgstr "Η ένταση θα μειωθεί κατά {0} dB για να αποφευχθεί η παραμόρφωση."
 
 msgctxt "#65849"
-msgid "Audio output changed. Open the equalizer again."
-msgstr "Η έξοδος ήχου άλλαξε. Ανοίξτε ξανά τον ισοσταθμιστή."
+msgid "The filters do not work with this audio output. Sound plays without them."
+msgstr "Τα φίλτρα δεν λειτουργούν με αυτή την έξοδο ήχου. Ο ήχος αναπαράγεται χωρίς αυτά."
 
 msgctxt "#65850"
 msgid "Confirm this picture profile?"

@@ -13555,6 +13555,18 @@ msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
 
+msgctxt "#65817"
+msgid "These filters do not change the sound."
+msgstr "ဤဖီလ်တာများသည် အသံကို မပြောင်းလဲပါ။"
+
+msgctxt "#65818"
+msgid "The saved filters cannot be read. Import them again."
+msgstr "သိမ်းထားသော ဖီလ်တာများကို ဖတ်၍မရပါ။ ထပ်မံထည့်သွင်းပါ။"
+
+msgctxt "#65819"
+msgid "This change could not be saved and will be lost after a restart."
+msgstr "ဤပြောင်းလဲမှုကို မသိမ်းနိုင်ခဲ့ပါ။ ပြန်လည်စတင်ပြီးနောက် ပျောက်သွားပါမည်။"
+
 msgctxt "#65820"
 msgid "When to move bitmap subtitles"
 msgstr "ဘစ်မပ် စာတန်းထိုးများကို ရွှေ့မည့်အချိန်"
@@ -13632,8 +13644,8 @@ msgid "PCM equalizer"
 msgstr "PCM အသံညှိကိရိယာ"
 
 msgctxt "#65839"
-msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
-msgstr "စပီကာတစ်လုံးစီအတွက် ဖီလ်တာများကို ကြည့်ရှုပါ။ အသံအထွက်ကို ပိတ်သည်အထိ သို့မဟုတ် အကောင့်မှ ထွက်သည်အထိ အပြောင်းအလဲများ အကျုံးဝင်ပါမည်။"
+msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
+msgstr "စပီကာတစ်လုံးစီအတွက် ဖီလ်တာများကို ကြည့်ရှုပါ။ ၎င်းတို့ကို သင့်ပရိုဖိုင်တွင် သိမ်းဆည်းပါသည်။ တိုက်ရိုက်ပို့လွှတ်သည့် အသံမှာ ပြောင်းလဲမည်မဟုတ်ပါ။"
 
 msgctxt "#65840"
 msgid "Import filters from a text file"
@@ -13656,8 +13668,8 @@ msgid "Apply these filters?"
 msgstr "ဤဖီလ်တာများကို အသုံးပြုမလား။"
 
 msgctxt "#65845"
-msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
-msgstr "အသံညှိကိရိယာကို အသုံးပြုရန် PCM အသံကို စတင်ဖွင့်ပါ။ တိုက်ရိုက်ပို့လွှတ်သည့် အသံမှာ ပြောင်းလဲမည်မဟုတ်ပါ။"
+msgid "Turn on equalizer"
+msgstr "အသံညှိကိရိယာကို ဖွင့်ရန်"
 
 msgctxt "#65846"
 msgid "Choose a local text file up to 64 KiB."
@@ -13668,12 +13680,12 @@ msgid "Check the filter settings on line {0}."
 msgstr "စာကြောင်း {0} ရှိ ဖီလ်တာ ဆက်တင်များကို စစ်ဆေးပါ။"
 
 msgctxt "#65848"
-msgid "Lower the preamp gain to avoid clipping."
-msgstr "အသံလှိုင်းထိပ်များ ပြတ်မသွားစေရန် ပရီအမ်ပ်၏ အသံချဲ့နှုန်းကို လျှော့ပါ။"
+msgid "The volume will be lowered by {0} dB to avoid distortion."
+msgstr "အသံပုံပျက်ခြင်းကို ရှောင်ရှားရန် အသံအတိုးအကျယ်ကို {0} dB လျှော့ချပါမည်။"
 
 msgctxt "#65849"
-msgid "Audio output changed. Open the equalizer again."
-msgstr "အသံအထွက် ပြောင်းသွားပါပြီ။ အသံညှိကိရိယာကို ပြန်ဖွင့်ပါ။"
+msgid "The filters do not work with this audio output. Sound plays without them."
+msgstr "ဖီလ်တာများသည် ဤအသံအထွက်နှင့် အလုပ်မလုပ်ပါ။ အသံကို ဖီလ်တာမပါဘဲ ဖွင့်ပါသည်။"
 
 msgctxt "#65850"
 msgid "Confirm this picture profile?"

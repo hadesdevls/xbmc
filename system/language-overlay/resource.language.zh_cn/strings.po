@@ -75,6 +75,18 @@ msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
 
+msgctxt "#65817"
+msgid "These filters do not change the sound."
+msgstr "这些滤波器不会改变声音。"
+
+msgctxt "#65818"
+msgid "The saved filters cannot be read. Import them again."
+msgstr "无法读取已保存的滤波器。请重新导入。"
+
+msgctxt "#65819"
+msgid "This change could not be saved and will be lost after a restart."
+msgstr "无法保存此更改，重新启动后将丢失。"
+
 msgctxt "#65820"
 msgid "When to move bitmap subtitles"
 msgstr "何时移动位图字幕"
@@ -152,8 +164,8 @@ msgid "PCM equalizer"
 msgstr "PCM 均衡器"
 
 msgctxt "#65839"
-msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
-msgstr "查看每个扬声器的滤波器。更改在音频输出关闭或您退出登录前有效。"
+msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
+msgstr "查看每个扬声器的滤波器。它们保存在您的配置文件中。直通音频不受影响。"
 
 msgctxt "#65840"
 msgid "Import filters from a text file"
@@ -176,8 +188,8 @@ msgid "Apply these filters?"
 msgstr "应用这些滤波器吗？"
 
 msgctxt "#65845"
-msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
-msgstr "请先播放 PCM 音频，再使用均衡器。直通音频不受影响。"
+msgid "Turn on equalizer"
+msgstr "开启均衡器"
 
 msgctxt "#65846"
 msgid "Choose a local text file up to 64 KiB."
@@ -188,12 +200,12 @@ msgid "Check the filter settings on line {0}."
 msgstr "请检查第 {0} 行的滤波器设置。"
 
 msgctxt "#65848"
-msgid "Lower the preamp gain to avoid clipping."
-msgstr "请降低前置放大器的增益，避免削波。"
+msgid "The volume will be lowered by {0} dB to avoid distortion."
+msgstr "音量将降低 {0} dB 以避免失真。"
 
 msgctxt "#65849"
-msgid "Audio output changed. Open the equalizer again."
-msgstr "音频输出已更改。请重新打开均衡器。"
+msgid "The filters do not work with this audio output. Sound plays without them."
+msgstr "滤波器不适用于此音频输出。声音将不经滤波器播放。"
 
 msgctxt "#65850"
 msgid "Confirm this picture profile?"

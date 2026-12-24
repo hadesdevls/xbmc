@@ -895,6 +895,18 @@ msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
 
+msgctxt "#65817"
+msgid "These filters do not change the sound."
+msgstr "이 필터는 소리를 바꾸지 않습니다."
+
+msgctxt "#65818"
+msgid "The saved filters cannot be read. Import them again."
+msgstr "저장된 필터를 읽을 수 없습니다. 다시 가져오세요."
+
+msgctxt "#65819"
+msgid "This change could not be saved and will be lost after a restart."
+msgstr "이 변경 사항을 저장하지 못했습니다. 다시 시작하면 사라집니다."
+
 msgctxt "#65820"
 msgid "When to move bitmap subtitles"
 msgstr "비트맵 자막을 옮길 조건"
@@ -972,8 +984,8 @@ msgid "PCM equalizer"
 msgstr "PCM 이퀄라이저"
 
 msgctxt "#65839"
-msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
-msgstr "스피커별로 필터를 확인하세요. 오디오 출력이 종료되거나 로그아웃할 때까지 변경 사항이 유지됩니다."
+msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
+msgstr "스피커별로 필터를 확인하세요. 필터는 프로필에 저장됩니다. 패스스루 오디오는 변경되지 않습니다."
 
 msgctxt "#65840"
 msgid "Import filters from a text file"
@@ -996,8 +1008,8 @@ msgid "Apply these filters?"
 msgstr "이 필터를 적용할까요?"
 
 msgctxt "#65845"
-msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
-msgstr "이퀄라이저를 사용하려면 PCM 오디오를 재생하세요. 패스스루 오디오는 변경되지 않습니다."
+msgid "Turn on equalizer"
+msgstr "이퀄라이저 켜기"
 
 msgctxt "#65846"
 msgid "Choose a local text file up to 64 KiB."
@@ -1008,12 +1020,12 @@ msgid "Check the filter settings on line {0}."
 msgstr "{0}번째 줄의 필터 설정을 확인하세요."
 
 msgctxt "#65848"
-msgid "Lower the preamp gain to avoid clipping."
-msgstr "클리핑을 방지하려면 프리앰프 게인을 낮추세요."
+msgid "The volume will be lowered by {0} dB to avoid distortion."
+msgstr "왜곡을 방지하기 위해 음량을 {0} dB 낮춥니다."
 
 msgctxt "#65849"
-msgid "Audio output changed. Open the equalizer again."
-msgstr "오디오 출력이 변경되었습니다. 이퀄라이저를 다시 여세요."
+msgid "The filters do not work with this audio output. Sound plays without them."
+msgstr "이 오디오 출력에서는 필터가 작동하지 않습니다. 소리는 필터 없이 재생됩니다."
 
 msgctxt "#65850"
 msgid "Confirm this picture profile?"

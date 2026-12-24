@@ -1251,6 +1251,18 @@ msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
 
+msgctxt "#65817"
+msgid "These filters do not change the sound."
+msgstr "Ti filtri ne spremenijo zvoka."
+
+msgctxt "#65818"
+msgid "The saved filters cannot be read. Import them again."
+msgstr "Shranjenih filtrov ni mogoče prebrati. Uvozite jih znova."
+
+msgctxt "#65819"
+msgid "This change could not be saved and will be lost after a restart."
+msgstr "Te spremembe ni bilo mogoče shraniti in bo po ponovnem zagonu izgubljena."
+
 msgctxt "#65820"
 msgid "When to move bitmap subtitles"
 msgstr "Kdaj premakniti slikovne podnapise"
@@ -1328,8 +1340,8 @@ msgid "PCM equalizer"
 msgstr "Izenačevalnik PCM"
 
 msgctxt "#65839"
-msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
-msgstr "Preglejte filtre za vsak zvočnik posebej. Spremembe veljajo, dokler se zvočni izhod ne zapre ali se ne odjavite."
+msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
+msgstr "Preglejte filtre za vsak zvočnik posebej. Shranijo se v vaš profil. Zvok, ki se prenaša neposredno, ostane nespremenjen."
 
 msgctxt "#65840"
 msgid "Import filters from a text file"
@@ -1352,8 +1364,8 @@ msgid "Apply these filters?"
 msgstr "Želite uporabiti te filtre?"
 
 msgctxt "#65845"
-msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
-msgstr "Za uporabo izenačevalnika začnite predvajati zvok PCM. Zvok, ki se prenaša neposredno, ostane nespremenjen."
+msgid "Turn on equalizer"
+msgstr "Vklopi izenačevalnik"
 
 msgctxt "#65846"
 msgid "Choose a local text file up to 64 KiB."
@@ -1364,12 +1376,12 @@ msgid "Check the filter settings on line {0}."
 msgstr "Preverite nastavitve filtra v vrstici {0}."
 
 msgctxt "#65848"
-msgid "Lower the preamp gain to avoid clipping."
-msgstr "Zmanjšajte ojačenje predojačevalnika, da preprečite rezanje vrhov signala."
+msgid "The volume will be lowered by {0} dB to avoid distortion."
+msgstr "Glasnost bo znižana za {0} dB, da se prepreči popačenje."
 
 msgctxt "#65849"
-msgid "Audio output changed. Open the equalizer again."
-msgstr "Zvočni izhod se je spremenil. Znova odprite izenačevalnik."
+msgid "The filters do not work with this audio output. Sound plays without them."
+msgstr "Filtri ne delujejo s tem zvočnim izhodom. Zvok se predvaja brez njih."
 
 msgctxt "#65850"
 msgid "Confirm this picture profile?"

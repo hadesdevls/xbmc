@@ -3279,6 +3279,18 @@ msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
 
+msgctxt "#65817"
+msgid "These filters do not change the sound."
+msgstr "Iragazki hauek ez dute soinua aldatzen."
+
+msgctxt "#65818"
+msgid "The saved filters cannot be read. Import them again."
+msgstr "Ezin dira irakurri gordetako iragazkiak. Inportatu berriro."
+
+msgctxt "#65819"
+msgid "This change could not be saved and will be lost after a restart."
+msgstr "Ezin izan da aldaketa hau gorde, eta galdu egingo da berrabiaraztean."
+
 msgctxt "#65820"
 msgid "When to move bitmap subtitles"
 msgstr "Noiz mugitu bitmap azpitituluak"
@@ -3356,8 +3368,8 @@ msgid "PCM equalizer"
 msgstr "PCM ekualizadorea"
 
 msgctxt "#65839"
-msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
-msgstr "Begiratu bozgorailu bakoitzaren iragazkiak aplikatu aurretik. Aldaketak audio-irteera itxi arte edo saioa amaitu arte mantenduko dira."
+msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
+msgstr "Begiratu bozgorailu bakoitzaren iragazkiak aplikatu aurretik. Zure profilean gordetzen dira. Zuzenean bidaltzen den audioa ez da aldatzen."
 
 msgctxt "#65840"
 msgid "Import filters from a text file"
@@ -3380,8 +3392,8 @@ msgid "Apply these filters?"
 msgstr "Iragazki hauek aplikatu nahi dituzu?"
 
 msgctxt "#65845"
-msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
-msgstr "Ekualizadorea erabiltzeko, hasi PCM audioa erreproduzitzen. Zuzenean bidaltzen den audioa ez da aldatzen."
+msgid "Turn on equalizer"
+msgstr "Aktibatu ekualizadorea"
 
 msgctxt "#65846"
 msgid "Choose a local text file up to 64 KiB."
@@ -3392,12 +3404,12 @@ msgid "Check the filter settings on line {0}."
 msgstr "Egiaztatu iragazkiaren ezarpenak {0}. lerroan."
 
 msgctxt "#65848"
-msgid "Lower the preamp gain to avoid clipping."
-msgstr "Jaitsi aurreanplifikadorearen irabazia seinalearen gailurrak moztu ez daitezen."
+msgid "The volume will be lowered by {0} dB to avoid distortion."
+msgstr "Bolumena {0} dB jaitsiko da distortsioa saihesteko."
 
 msgctxt "#65849"
-msgid "Audio output changed. Open the equalizer again."
-msgstr "Audio-irteera aldatu da. Ireki berriro ekualizadorea."
+msgid "The filters do not work with this audio output. Sound plays without them."
+msgstr "Iragazkiek ez dute funtzionatzen audio-irteera honekin. Soinua haiek gabe erreproduzitzen da."
 
 msgctxt "#65850"
 msgid "Confirm this picture profile?"

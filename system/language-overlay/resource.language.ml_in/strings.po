@@ -17787,6 +17787,18 @@ msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
 
+msgctxt "#65817"
+msgid "These filters do not change the sound."
+msgstr "ഈ ഫിൽട്ടറുകൾ ശബ്ദത്തിൽ മാറ്റം വരുത്തുന്നില്ല."
+
+msgctxt "#65818"
+msgid "The saved filters cannot be read. Import them again."
+msgstr "സേവ് ചെയ്ത ഫിൽട്ടറുകൾ വായിക്കാനാകുന്നില്ല. അവ വീണ്ടും ഇംപോർട്ട് ചെയ്യുക."
+
+msgctxt "#65819"
+msgid "This change could not be saved and will be lost after a restart."
+msgstr "ഈ മാറ്റം സേവ് ചെയ്യാനായില്ല, റീസ്റ്റാർട്ടിന് ശേഷം ഇത് നഷ്ടമാകും."
+
 msgctxt "#65820"
 msgid "When to move bitmap subtitles"
 msgstr "ബിറ്റ്മാപ്പ് സബ്ടൈറ്റിൽ നീക്കുന്നത്"
@@ -17864,8 +17876,8 @@ msgid "PCM equalizer"
 msgstr "PCM ഇക്വലൈസർ"
 
 msgctxt "#65839"
-msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
-msgstr "ഓരോ സ്പീക്കറിനുമുള്ള ഫിൽട്ടറുകൾ പരിശോധിക്കുക. ഓഡിയോ ഔട്ട്‌പുട്ട് അടയ്ക്കുന്നതുവരെയോ നിങ്ങൾ സൈൻ ഔട്ട് ചെയ്യുന്നതുവരെയോ മാറ്റങ്ങൾ നിലനിൽക്കും."
+msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
+msgstr "ഓരോ സ്പീക്കറിനുമുള്ള ഫിൽട്ടറുകൾ പരിശോധിക്കുക. അവ നിങ്ങളുടെ പ്രൊഫൈലിൽ സേവ് ചെയ്യപ്പെടുന്നു. പാസ്‌ത്രൂ ഓഡിയോയ്ക്ക് മാറ്റമുണ്ടാകില്ല."
 
 msgctxt "#65840"
 msgid "Import filters from a text file"
@@ -17888,8 +17900,8 @@ msgid "Apply these filters?"
 msgstr "ഈ ഫിൽട്ടറുകൾ പ്രയോഗിക്കണോ?"
 
 msgctxt "#65845"
-msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
-msgstr "ഇക്വലൈസർ ഉപയോഗിക്കാൻ PCM ഓഡിയോ പ്ലേ ചെയ്യുക. പാസ്‌ത്രൂ ഓഡിയോയ്ക്ക് മാറ്റമുണ്ടാകില്ല."
+msgid "Turn on equalizer"
+msgstr "ഇക്വലൈസർ ഓണാക്കുക"
 
 msgctxt "#65846"
 msgid "Choose a local text file up to 64 KiB."
@@ -17900,12 +17912,12 @@ msgid "Check the filter settings on line {0}."
 msgstr "{0}-ാം വരിയിലെ ഫിൽട്ടർ ക്രമീകരണങ്ങൾ പരിശോധിക്കുക."
 
 msgctxt "#65848"
-msgid "Lower the preamp gain to avoid clipping."
-msgstr "ക്ലിപ്പിങ് ഒഴിവാക്കാൻ പ്രീആമ്പിന്റെ ഗെയിൻ കുറയ്ക്കുക."
+msgid "The volume will be lowered by {0} dB to avoid distortion."
+msgstr "ശബ്ദം വികലമാകുന്നത് ഒഴിവാക്കാൻ വോളിയം {0} dB കുറയ്ക്കും."
 
 msgctxt "#65849"
-msgid "Audio output changed. Open the equalizer again."
-msgstr "ഓഡിയോ ഔട്ട്‌പുട്ട് മാറി. ഇക്വലൈസർ വീണ്ടും തുറക്കുക."
+msgid "The filters do not work with this audio output. Sound plays without them."
+msgstr "ഈ ഓഡിയോ ഔട്ട്‌പുട്ടിൽ ഫിൽട്ടറുകൾ പ്രവർത്തിക്കില്ല. അവയില്ലാതെ ശബ്ദം പ്ലേ ചെയ്യും."
 
 msgctxt "#65850"
 msgid "Confirm this picture profile?"

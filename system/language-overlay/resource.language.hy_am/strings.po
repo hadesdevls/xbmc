@@ -16211,6 +16211,18 @@ msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
 
+msgctxt "#65817"
+msgid "These filters do not change the sound."
+msgstr "Այս զտիչները չեն փոխում ձայնը։"
+
+msgctxt "#65818"
+msgid "The saved filters cannot be read. Import them again."
+msgstr "Պահված զտիչները հնարավոր չէ կարդալ։ Նորից ներմուծեք դրանք։"
+
+msgctxt "#65819"
+msgid "This change could not be saved and will be lost after a restart."
+msgstr "Այս փոփոխությունը չհաջողվեց պահել, և այն կկորի վերագործարկումից հետո։"
+
 msgctxt "#65820"
 msgid "When to move bitmap subtitles"
 msgstr "Երբ տեղափոխել պատկերային ենթագրերը"
@@ -16288,8 +16300,8 @@ msgid "PCM equalizer"
 msgstr "PCM հավասարիչ"
 
 msgctxt "#65839"
-msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
-msgstr "Նախքան զտիչները կիրառելը դիտեք դրանք յուրաքանչյուր բարձրախոսի համար։ Փոփոխությունները գործում են մինչև ձայնային ելքը փակելը կամ հաշվից դուրս գալը։"
+msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
+msgstr "Նախքան զտիչները կիրառելը դիտեք դրանք յուրաքանչյուր բարձրախոսի համար։ Դրանք պահվում են ձեր պրոֆիլում։ Անմիջապես փոխանցվող ձայնը չի փոխվում։"
 
 msgctxt "#65840"
 msgid "Import filters from a text file"
@@ -16312,8 +16324,8 @@ msgid "Apply these filters?"
 msgstr "Կիրառե՞լ այս զտիչները։"
 
 msgctxt "#65845"
-msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
-msgstr "Հավասարիչն օգտագործելու համար սկսեք PCM ձայնի նվագարկումը։ Անմիջապես փոխանցվող ձայնը չի փոխվում։"
+msgid "Turn on equalizer"
+msgstr "Միացնել հավասարիչը"
 
 msgctxt "#65846"
 msgid "Choose a local text file up to 64 KiB."
@@ -16324,12 +16336,12 @@ msgid "Check the filter settings on line {0}."
 msgstr "Ստուգեք զտիչի կարգավորումները {0} տողում։"
 
 msgctxt "#65848"
-msgid "Lower the preamp gain to avoid clipping."
-msgstr "Նվազեցրեք նախաուժեղացուցիչի ուժեղացումը՝ ազդանշանի գագաթների կտրումից խուսափելու համար։"
+msgid "The volume will be lowered by {0} dB to avoid distortion."
+msgstr "Աղավաղումից խուսափելու համար ձայնը կիջեցվի {0} dB-ով։"
 
 msgctxt "#65849"
-msgid "Audio output changed. Open the equalizer again."
-msgstr "Ձայնային ելքը փոխվել է։ Կրկին բացեք հավասարիչը։"
+msgid "The filters do not work with this audio output. Sound plays without them."
+msgstr "Զտիչները չեն աշխատում այս ձայնային ելքի հետ։ Ձայնը նվագարկվում է առանց դրանց։"
 
 msgctxt "#65850"
 msgid "Confirm this picture profile?"

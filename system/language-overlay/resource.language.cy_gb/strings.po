@@ -7271,6 +7271,18 @@ msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
 
+msgctxt "#65817"
+msgid "These filters do not change the sound."
+msgstr "Nid yw’r hidlyddion hyn yn newid y sain."
+
+msgctxt "#65818"
+msgid "The saved filters cannot be read. Import them again."
+msgstr "Nid oes modd darllen yr hidlyddion a gadwyd. Mewnforiwch nhw eto."
+
+msgctxt "#65819"
+msgid "This change could not be saved and will be lost after a restart."
+msgstr "Nid oedd modd cadw’r newid hwn a bydd yn cael ei golli ar ôl ailgychwyn."
+
 msgctxt "#65820"
 msgid "When to move bitmap subtitles"
 msgstr "Pryd i symud isdeitlau bitmap"
@@ -7348,8 +7360,8 @@ msgid "PCM equalizer"
 msgstr "Cyfartalwr PCM"
 
 msgctxt "#65839"
-msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
-msgstr "Gwiriwch hidlyddion pob uchelseinydd cyn eu defnyddio. Bydd y newidiadau’n para nes i’r allbwn sain gau neu i chi allgofnodi."
+msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
+msgstr "Gwiriwch hidlyddion pob uchelseinydd cyn eu defnyddio. Maen nhw’n cael eu cadw yn eich proffil. Mae sain sy’n cael ei throsglwyddo’n uniongyrchol yn aros yr un fath."
 
 msgctxt "#65840"
 msgid "Import filters from a text file"
@@ -7372,8 +7384,8 @@ msgid "Apply these filters?"
 msgstr "Defnyddio’r hidlyddion hyn?"
 
 msgctxt "#65845"
-msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
-msgstr "Dechreuwch chwarae sain PCM i ddefnyddio’r cyfartalwr. Mae sain sy’n cael ei throsglwyddo’n uniongyrchol yn aros yr un fath."
+msgid "Turn on equalizer"
+msgstr "Troi’r cyfartalwr ymlaen"
 
 msgctxt "#65846"
 msgid "Choose a local text file up to 64 KiB."
@@ -7384,12 +7396,12 @@ msgid "Check the filter settings on line {0}."
 msgstr "Gwiriwch osodiadau’r hidlydd ar linell {0}."
 
 msgctxt "#65848"
-msgid "Lower the preamp gain to avoid clipping."
-msgstr "Gostyngwch y mwyhad yn y rhagfwyhadur i osgoi clipio’r signal."
+msgid "The volume will be lowered by {0} dB to avoid distortion."
+msgstr "Bydd lefel y sain yn cael ei gostwng {0} dB i osgoi afluniad."
 
 msgctxt "#65849"
-msgid "Audio output changed. Open the equalizer again."
-msgstr "Mae’r allbwn sain wedi newid. Agorwch y cyfartalwr eto."
+msgid "The filters do not work with this audio output. Sound plays without them."
+msgstr "Nid yw’r hidlyddion yn gweithio gyda’r allbwn sain hwn. Mae’r sain yn chwarae hebddynt."
 
 msgctxt "#65850"
 msgid "Confirm this picture profile?"

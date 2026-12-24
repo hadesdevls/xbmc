@@ -895,6 +895,18 @@ msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
 
+msgctxt "#65817"
+msgid "These filters do not change the sound."
+msgstr "Ови филтери не мењају звук."
+
+msgctxt "#65818"
+msgid "The saved filters cannot be read. Import them again."
+msgstr "Сачувани филтери не могу да се прочитају. Увезите их поново."
+
+msgctxt "#65819"
+msgid "This change could not be saved and will be lost after a restart."
+msgstr "Ова промена није могла да се сачува и изгубиће се после поновног покретања."
+
 msgctxt "#65820"
 msgid "When to move bitmap subtitles"
 msgstr "Када померати преводе у слици"
@@ -972,8 +984,8 @@ msgid "PCM equalizer"
 msgstr "PCM еквилајзер"
 
 msgctxt "#65839"
-msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
-msgstr "Прегледајте филтере за сваки звучник. Промене важе док се аудио-излаз не затвори или док се не одјавите."
+msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
+msgstr "Прегледајте филтере за сваки звучник. Чувају се у вашем профилу. Звук који се директно прослеђује остаје непромењен."
 
 msgctxt "#65840"
 msgid "Import filters from a text file"
@@ -996,8 +1008,8 @@ msgid "Apply these filters?"
 msgstr "Применити ове филтере?"
 
 msgctxt "#65845"
-msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
-msgstr "Да бисте користили еквилајзер, покрените репродукцију PCM звука. Звук који се директно прослеђује остаје непромењен."
+msgid "Turn on equalizer"
+msgstr "Укључи еквилајзер"
 
 msgctxt "#65846"
 msgid "Choose a local text file up to 64 KiB."
@@ -1008,12 +1020,12 @@ msgid "Check the filter settings on line {0}."
 msgstr "Проверите подешавања филтера у реду {0}."
 
 msgctxt "#65848"
-msgid "Lower the preamp gain to avoid clipping."
-msgstr "Смањите појачање претпојачала да бисте избегли одсецање врхова сигнала."
+msgid "The volume will be lowered by {0} dB to avoid distortion."
+msgstr "Јачина звука ће се смањити за {0} dB да би се избегло изобличење."
 
 msgctxt "#65849"
-msgid "Audio output changed. Open the equalizer again."
-msgstr "Аудио-излаз је промењен. Поново отворите еквилајзер."
+msgid "The filters do not work with this audio output. Sound plays without them."
+msgstr "Филтери не раде са овим аудио-излазом. Звук се репродукује без њих."
 
 msgctxt "#65850"
 msgid "Confirm this picture profile?"

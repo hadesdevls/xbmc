@@ -1403,6 +1403,18 @@ msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
 
+msgctxt "#65817"
+msgid "These filters do not change the sound."
+msgstr "Deze filters veranderen het geluid niet."
+
+msgctxt "#65818"
+msgid "The saved filters cannot be read. Import them again."
+msgstr "De opgeslagen filters kunnen niet worden gelezen. Importeer ze opnieuw."
+
+msgctxt "#65819"
+msgid "This change could not be saved and will be lost after a restart."
+msgstr "Deze wijziging kon niet worden opgeslagen en gaat na een herstart verloren."
+
 msgctxt "#65820"
 msgid "When to move bitmap subtitles"
 msgstr "Wanneer bitmap-ondertitels verplaatsen"
@@ -1480,8 +1492,8 @@ msgid "PCM equalizer"
 msgstr "PCM-equalizer"
 
 msgctxt "#65839"
-msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
-msgstr "Bekijk de filters per luidspreker. De wijzigingen blijven van kracht totdat de audio-uitgang wordt gesloten of je je afmeldt."
+msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
+msgstr "Bekijk de filters per luidspreker. Ze worden in je profiel opgeslagen. Audio die rechtstreeks wordt doorgegeven, blijft ongewijzigd."
 
 msgctxt "#65840"
 msgid "Import filters from a text file"
@@ -1504,8 +1516,8 @@ msgid "Apply these filters?"
 msgstr "Deze filters toepassen?"
 
 msgctxt "#65845"
-msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
-msgstr "Speel PCM-audio af om de equalizer te gebruiken. Audio die rechtstreeks wordt doorgegeven, blijft ongewijzigd."
+msgid "Turn on equalizer"
+msgstr "Equalizer inschakelen"
 
 msgctxt "#65846"
 msgid "Choose a local text file up to 64 KiB."
@@ -1516,12 +1528,12 @@ msgid "Check the filter settings on line {0}."
 msgstr "Controleer de filterinstellingen op regel {0}."
 
 msgctxt "#65848"
-msgid "Lower the preamp gain to avoid clipping."
-msgstr "Verlaag de voorversterking om clipping te voorkomen."
+msgid "The volume will be lowered by {0} dB to avoid distortion."
+msgstr "Het volume wordt met {0} dB verlaagd om vervorming te voorkomen."
 
 msgctxt "#65849"
-msgid "Audio output changed. Open the equalizer again."
-msgstr "De audio-uitgang is gewijzigd. Open de equalizer opnieuw."
+msgid "The filters do not work with this audio output. Sound plays without them."
+msgstr "De filters werken niet met deze audio-uitgang. Het geluid wordt zonder filters afgespeeld."
 
 msgctxt "#65850"
 msgid "Confirm this picture profile?"

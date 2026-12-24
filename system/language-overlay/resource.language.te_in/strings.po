@@ -17071,6 +17071,18 @@ msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
 
+msgctxt "#65817"
+msgid "These filters do not change the sound."
+msgstr "ఈ ఫిల్టర్‌లు ధ్వనిని మార్చవు."
+
+msgctxt "#65818"
+msgid "The saved filters cannot be read. Import them again."
+msgstr "సేవ్ చేసిన ఫిల్టర్‌లను చదవడం సాధ్యం కాలేదు. వాటిని మళ్లీ దిగుమతి చేయండి."
+
+msgctxt "#65819"
+msgid "This change could not be saved and will be lost after a restart."
+msgstr "ఈ మార్పును సేవ్ చేయడం సాధ్యం కాలేదు. పునఃప్రారంభించిన తర్వాత ఇది పోతుంది."
+
 msgctxt "#65820"
 msgid "When to move bitmap subtitles"
 msgstr "బిట్ మ్యాప్ ఉపశీర్షికలను ఎప్పుడు తరలించాలి"
@@ -17148,8 +17160,8 @@ msgid "PCM equalizer"
 msgstr "PCM ఈక్వలైజర్"
 
 msgctxt "#65839"
-msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
-msgstr "ఒక్కో స్పీకర్‌కు సంబంధించిన ఫిల్టర్‌లను చూడండి. ఆడియో అవుట్‌పుట్ మూసుకుపోయే వరకు లేదా మీరు సైన్ అవుట్ చేసే వరకు మార్పులు అమల్లో ఉంటాయి."
+msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
+msgstr "ఒక్కో స్పీకర్‌కు సంబంధించిన ఫిల్టర్‌లను చూడండి. అవి మీ ప్రొఫైల్‌లో సేవ్ అవుతాయి. నేరుగా పంపే ఆడియోలో మార్పు ఉండదు."
 
 msgctxt "#65840"
 msgid "Import filters from a text file"
@@ -17172,8 +17184,8 @@ msgid "Apply these filters?"
 msgstr "ఈ ఫిల్టర్‌లను వర్తింపజేయాలా?"
 
 msgctxt "#65845"
-msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
-msgstr "ఈక్వలైజర్‌ను ఉపయోగించడానికి PCM ఆడియోను ప్లే చేయండి. నేరుగా పంపే ఆడియోలో మార్పు ఉండదు."
+msgid "Turn on equalizer"
+msgstr "ఈక్వలైజర్‌ను ఆన్ చేయి"
 
 msgctxt "#65846"
 msgid "Choose a local text file up to 64 KiB."
@@ -17184,12 +17196,12 @@ msgid "Check the filter settings on line {0}."
 msgstr "{0}వ పంక్తిలోని ఫిల్టర్ సెట్టింగ్‌లను తనిఖీ చేయండి."
 
 msgctxt "#65848"
-msgid "Lower the preamp gain to avoid clipping."
-msgstr "క్లిప్పింగ్‌ను నివారించడానికి ప్రీయాంప్ గెయిన్‌ను తగ్గించండి."
+msgid "The volume will be lowered by {0} dB to avoid distortion."
+msgstr "ధ్వని వక్రీకరణను నివారించడానికి వాల్యూమ్ {0} dB తగ్గించబడుతుంది."
 
 msgctxt "#65849"
-msgid "Audio output changed. Open the equalizer again."
-msgstr "ఆడియో అవుట్‌పుట్ మారింది. ఈక్వలైజర్‌ను మళ్లీ తెరవండి."
+msgid "The filters do not work with this audio output. Sound plays without them."
+msgstr "ఈ ఆడియో అవుట్‌పుట్‌తో ఫిల్టర్‌లు పని చేయవు. అవి లేకుండా ధ్వని ప్లే అవుతుంది."
 
 msgctxt "#65850"
 msgid "Confirm this picture profile?"

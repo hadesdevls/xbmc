@@ -2563,6 +2563,18 @@ msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
 
+msgctxt "#65817"
+msgid "These filters do not change the sound."
+msgstr "これらのフィルターでは音は変わりません。"
+
+msgctxt "#65818"
+msgid "The saved filters cannot be read. Import them again."
+msgstr "保存されたフィルターを読み込めません。もう一度読み込んでください。"
+
+msgctxt "#65819"
+msgid "This change could not be saved and will be lost after a restart."
+msgstr "この変更を保存できませんでした。再起動すると失われます。"
+
 msgctxt "#65820"
 msgid "When to move bitmap subtitles"
 msgstr "ビットマップ字幕を移動する条件"
@@ -2640,8 +2652,8 @@ msgid "PCM equalizer"
 msgstr "PCM イコライザー"
 
 msgctxt "#65839"
-msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
-msgstr "適用前に、スピーカーごとのフィルターを確認できます。変更は音声出力が閉じられるか、サインアウトするまで有効です。"
+msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
+msgstr "適用前に、スピーカーごとのフィルターを確認できます。フィルターはプロファイルに保存されます。パススルー音声は変更されません。"
 
 msgctxt "#65840"
 msgid "Import filters from a text file"
@@ -2664,8 +2676,8 @@ msgid "Apply these filters?"
 msgstr "これらのフィルターを適用しますか？"
 
 msgctxt "#65845"
-msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
-msgstr "イコライザーを使うには、PCM 音声の再生を開始してください。パススルー音声は変更されません。"
+msgid "Turn on equalizer"
+msgstr "イコライザーをオンにする"
 
 msgctxt "#65846"
 msgid "Choose a local text file up to 64 KiB."
@@ -2676,12 +2688,12 @@ msgid "Check the filter settings on line {0}."
 msgstr "{0} 行目のフィルター設定を確認してください。"
 
 msgctxt "#65848"
-msgid "Lower the preamp gain to avoid clipping."
-msgstr "クリッピングを防ぐため、プリアンプのゲインを下げてください。"
+msgid "The volume will be lowered by {0} dB to avoid distortion."
+msgstr "歪みを防ぐため、音量を {0} dB 下げます。"
 
 msgctxt "#65849"
-msgid "Audio output changed. Open the equalizer again."
-msgstr "音声出力が変わりました。イコライザーを開き直してください。"
+msgid "The filters do not work with this audio output. Sound plays without them."
+msgstr "この音声出力ではフィルターを使用できません。フィルターなしで再生されます。"
 
 msgctxt "#65850"
 msgid "Confirm this picture profile?"

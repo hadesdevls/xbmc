@@ -2127,6 +2127,18 @@ msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
 
+msgctxt "#65817"
+msgid "These filters do not change the sound."
+msgstr "Šie filtrai nekeičia garso."
+
+msgctxt "#65818"
+msgid "The saved filters cannot be read. Import them again."
+msgstr "Nepavyksta perskaityti išsaugotų filtrų. Importuokite juos iš naujo."
+
+msgctxt "#65819"
+msgid "This change could not be saved and will be lost after a restart."
+msgstr "Šio pakeitimo nepavyko išsaugoti, todėl paleidus iš naujo jis dings."
+
 msgctxt "#65820"
 msgid "When to move bitmap subtitles"
 msgstr "Kada perkelti vaizdinius subtitrus"
@@ -2204,8 +2216,8 @@ msgid "PCM equalizer"
 msgstr "PCM ekvalaizeris"
 
 msgctxt "#65839"
-msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
-msgstr "Peržiūrėkite kiekvieno garsiakalbio filtrus. Pakeitimai galios, kol bus uždaryta garso išvestis arba atsijungsite."
+msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
+msgstr "Peržiūrėkite kiekvieno garsiakalbio filtrus. Jie išsaugomi jūsų profilyje. Tiesiogiai perduodamas garsas nekeičiamas."
 
 msgctxt "#65840"
 msgid "Import filters from a text file"
@@ -2228,8 +2240,8 @@ msgid "Apply these filters?"
 msgstr "Taikyti šiuos filtrus?"
 
 msgctxt "#65845"
-msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
-msgstr "Norėdami naudoti ekvalaizerį, pradėkite leisti PCM garsą. Tiesiogiai perduodamas garsas nekeičiamas."
+msgid "Turn on equalizer"
+msgstr "Įjungti ekvalaizerį"
 
 msgctxt "#65846"
 msgid "Choose a local text file up to 64 KiB."
@@ -2240,12 +2252,12 @@ msgid "Check the filter settings on line {0}."
 msgstr "Patikrinkite filtro nustatymus {0} eilutėje."
 
 msgctxt "#65848"
-msgid "Lower the preamp gain to avoid clipping."
-msgstr "Kad nebūtų nukirptos signalo viršūnės, sumažinkite pirminio stiprintuvo stiprinimą."
+msgid "The volume will be lowered by {0} dB to avoid distortion."
+msgstr "Kad garsas nebūtų iškraipytas, garsumas bus sumažintas {0} dB."
 
 msgctxt "#65849"
-msgid "Audio output changed. Open the equalizer again."
-msgstr "Pasikeitė garso išvestis. Dar kartą atverkite ekvalaizerį."
+msgid "The filters do not work with this audio output. Sound plays without them."
+msgstr "Filtrai neveikia su šia garso išvestimi. Garsas leidžiamas be jų."
 
 msgctxt "#65850"
 msgid "Confirm this picture profile?"

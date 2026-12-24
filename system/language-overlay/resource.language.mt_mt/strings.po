@@ -7211,6 +7211,18 @@ msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
 
+msgctxt "#65817"
+msgid "These filters do not change the sound."
+msgstr "Dawn il-filtri ma jibdlux il-ħoss."
+
+msgctxt "#65818"
+msgid "The saved filters cannot be read. Import them again."
+msgstr "Il-filtri ssejvjati ma jistgħux jinqraw. Erġa’ importahom."
+
+msgctxt "#65819"
+msgid "This change could not be saved and will be lost after a restart."
+msgstr "Din il-bidla ma setgħetx tiġi ssejvjata u se tintilef wara li terġa’ tixgħel."
+
 msgctxt "#65820"
 msgid "When to move bitmap subtitles"
 msgstr "Meta tmexxi s-sottotitli bitmap"
@@ -7288,8 +7300,8 @@ msgid "PCM equalizer"
 msgstr "Ekwalizzatur PCM"
 
 msgctxt "#65839"
-msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
-msgstr "Ara l-filtri għal kull lawdspiker. Il-bidliet jibqgħu fis-seħħ sakemm jingħalaq il-ħruġ tal-awdjo jew toħroġ mill-kont tiegħek."
+msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
+msgstr "Ara l-filtri għal kull lawdspiker. Jiġu ssejvjati fil-profil tiegħek. L-awdjo li jgħaddi direttament jibqa’ l-istess."
 
 msgctxt "#65840"
 msgid "Import filters from a text file"
@@ -7312,8 +7324,8 @@ msgid "Apply these filters?"
 msgstr "Tapplika dawn il-filtri?"
 
 msgctxt "#65845"
-msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
-msgstr "Ibda ddoqq awdjo PCM biex tuża l-ekwalizzatur. L-awdjo li jgħaddi direttament jibqa’ l-istess."
+msgid "Turn on equalizer"
+msgstr "Ixgħel l-ekwalizzatur"
 
 msgctxt "#65846"
 msgid "Choose a local text file up to 64 KiB."
@@ -7324,12 +7336,12 @@ msgid "Check the filter settings on line {0}."
 msgstr "Iċċekkja s-settings tal-filtru fil-linja {0}."
 
 msgctxt "#65848"
-msgid "Lower the preamp gain to avoid clipping."
-msgstr "Naqqas il-gwadann tal-preamplifikatur biex tevita l-qtugħ tal-qċaċet tas-sinjal."
+msgid "The volume will be lowered by {0} dB to avoid distortion."
+msgstr "Il-volum se jitnaqqas b’{0} dB biex tiġi evitata d-distorsjoni."
 
 msgctxt "#65849"
-msgid "Audio output changed. Open the equalizer again."
-msgstr "Il-ħruġ tal-awdjo nbidel. Erġa’ iftaħ l-ekwalizzatur."
+msgid "The filters do not work with this audio output. Sound plays without them."
+msgstr "Il-filtri ma jaħdmux ma’ dan il-ħruġ tal-awdjo. Il-ħoss jindaqq mingħajrhom."
 
 msgctxt "#65850"
 msgid "Confirm this picture profile?"

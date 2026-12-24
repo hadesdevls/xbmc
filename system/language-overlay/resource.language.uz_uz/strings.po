@@ -14799,6 +14799,18 @@ msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
 
+msgctxt "#65817"
+msgid "These filters do not change the sound."
+msgstr "Bu filtrlar ovozni oʻzgartirmaydi."
+
+msgctxt "#65818"
+msgid "The saved filters cannot be read. Import them again."
+msgstr "Saqlangan filtrlarni oʻqib boʻlmadi. Ularni qayta import qiling."
+
+msgctxt "#65819"
+msgid "This change could not be saved and will be lost after a restart."
+msgstr "Bu oʻzgarishni saqlab boʻlmadi, u qayta ishga tushirilgandan keyin yoʻqoladi."
+
 msgctxt "#65820"
 msgid "When to move bitmap subtitles"
 msgstr "Tasvirli subtitrlarni qachon ko'chirish"
@@ -14876,8 +14888,8 @@ msgid "PCM equalizer"
 msgstr "PCM ekvalayzeri"
 
 msgctxt "#65839"
-msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
-msgstr "Har bir karnay uchun filtrlarni koʻrib chiqing. Oʻzgarishlar audio chiqishi yopilguncha yoki hisobdan chiqquningizcha amal qiladi."
+msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
+msgstr "Har bir karnay uchun filtrlarni koʻrib chiqing. Ular profilingizda saqlanadi. Bevosita uzatiladigan ovoz oʻzgarmaydi."
 
 msgctxt "#65840"
 msgid "Import filters from a text file"
@@ -14900,8 +14912,8 @@ msgid "Apply these filters?"
 msgstr "Bu filtrlar qoʻllansinmi?"
 
 msgctxt "#65845"
-msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
-msgstr "Ekvalayzerdan foydalanish uchun PCM audioni ijro etishni boshlang. Bevosita uzatiladigan ovoz oʻzgarmaydi."
+msgid "Turn on equalizer"
+msgstr "Ekvalayzerni yoqish"
 
 msgctxt "#65846"
 msgid "Choose a local text file up to 64 KiB."
@@ -14912,12 +14924,12 @@ msgid "Check the filter settings on line {0}."
 msgstr "{0}-qatordagi filtr sozlamalarini tekshiring."
 
 msgctxt "#65848"
-msgid "Lower the preamp gain to avoid clipping."
-msgstr "Signal choʻqqilari kesilmasligi uchun dastlabki kuchaytirgichning kuchaytirish darajasini pasaytiring."
+msgid "The volume will be lowered by {0} dB to avoid distortion."
+msgstr "Buzilishning oldini olish uchun ovoz balandligi {0} dB pasaytiriladi."
 
 msgctxt "#65849"
-msgid "Audio output changed. Open the equalizer again."
-msgstr "Audio chiqishi oʻzgardi. Ekvalayzerni qayta oching."
+msgid "The filters do not work with this audio output. Sound plays without them."
+msgstr "Filtrlar bu audio chiqishi bilan ishlamaydi. Ovoz ularsiz ijro etiladi."
 
 msgctxt "#65850"
 msgid "Confirm this picture profile?"

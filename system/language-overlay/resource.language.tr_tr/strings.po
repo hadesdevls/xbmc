@@ -1351,6 +1351,18 @@ msgctxt "#65808"
 msgid "DSD64 + PCM"
 msgstr "DSD64 + PCM"
 
+msgctxt "#65817"
+msgid "These filters do not change the sound."
+msgstr "Bu filtreler sesi değiştirmez."
+
+msgctxt "#65818"
+msgid "The saved filters cannot be read. Import them again."
+msgstr "Kayıtlı filtreler okunamıyor. Yeniden içe aktarın."
+
+msgctxt "#65819"
+msgid "This change could not be saved and will be lost after a restart."
+msgstr "Bu değişiklik kaydedilemedi ve yeniden başlatınca kaybolacak."
+
 msgctxt "#65820"
 msgid "When to move bitmap subtitles"
 msgstr "Bitmap altyazıların ne zaman taşınacağı"
@@ -1428,8 +1440,8 @@ msgid "PCM equalizer"
 msgstr "PCM ekolayzeri"
 
 msgctxt "#65839"
-msgid "Review the filters for each speaker. Changes last until the audio output closes or you sign out."
-msgstr "Her hoparlörün filtrelerini gözden geçirin. Değişiklikler, ses çıkışı kapanana veya oturumu kapatana kadar geçerli kalır."
+msgid "Review the filters for each speaker. They are saved in your profile. Passthrough audio stays unchanged."
+msgstr "Her hoparlörün filtrelerini gözden geçirin. Filtreler profilinize kaydedilir. Doğrudan iletilen ses değişmez."
 
 msgctxt "#65840"
 msgid "Import filters from a text file"
@@ -1452,8 +1464,8 @@ msgid "Apply these filters?"
 msgstr "Bu filtreler uygulansın mı?"
 
 msgctxt "#65845"
-msgid "Start PCM playback to use the equalizer. Passthrough audio stays unchanged."
-msgstr "Ekolayzeri kullanmak için PCM ses çalmayı başlatın. Doğrudan iletilen ses değişmez."
+msgid "Turn on equalizer"
+msgstr "Ekolayzeri aç"
 
 msgctxt "#65846"
 msgid "Choose a local text file up to 64 KiB."
@@ -1464,12 +1476,12 @@ msgid "Check the filter settings on line {0}."
 msgstr "{0}. satırdaki filtre ayarlarını kontrol edin."
 
 msgctxt "#65848"
-msgid "Lower the preamp gain to avoid clipping."
-msgstr "Sinyalin kırpılmasını önlemek için ön yükseltecin kazancını azaltın."
+msgid "The volume will be lowered by {0} dB to avoid distortion."
+msgstr "Bozulmayı önlemek için ses düzeyi {0} dB düşürülecek."
 
 msgctxt "#65849"
-msgid "Audio output changed. Open the equalizer again."
-msgstr "Ses çıkışı değişti. Ekolayzeri yeniden açın."
+msgid "The filters do not work with this audio output. Sound plays without them."
+msgstr "Filtreler bu ses çıkışıyla çalışmaz. Ses, filtreler olmadan çalınır."
 
 msgctxt "#65850"
 msgid "Confirm this picture profile?"
