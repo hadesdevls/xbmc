@@ -54,6 +54,8 @@ TERMS = {
     # the work of the graphics card
     E % 51741: "headroom", E % 51740: "headroom", E % 52769: "headroom",
     E % 51851: "stepdown",
+    # what the picture is given besides being drawn as it is
+    "$LOCALIZE[66528]": "bands", "$LOCALIZE[66529]": "edges", "$LOCALIZE[66524]": "sharpness",
     # what is saved ahead of the picture
     E % 51864: "ahead", "$LOCALIZE[66110]": "ahead",
 }

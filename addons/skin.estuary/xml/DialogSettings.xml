@@ -96,6 +96,19 @@
 				<animation effect="fade" start="0" end="100" delay="300" time="320">WindowOpen</animation>
 				<animation effect="fade" start="100" end="0" time="150">WindowClose</animation>
 			</control>
+			<!-- Hades: the help of the setting that has the focus (CGUIDialogSettingsBase::SetDescription()), where it has one:
+			     the video, audio and subtitle settings of a video among others -->
+			<control type="textbox" id="6">
+				<description>description area</description>
+				<left>1228</left>
+				<top>384</top>
+				<width>266</width>
+				<height>462</height>
+				<font>font10</font>
+				<textcolor>button_focus</textcolor>
+				<autoscroll time="3000" delay="5000" repeat="5000">true</autoscroll>
+				<visible>!Control.IsVisible(100)</visible>
+			</control>
 			<control type="gamecontroller" id="100">
 				<top>550</top>
 				<right>20</right>

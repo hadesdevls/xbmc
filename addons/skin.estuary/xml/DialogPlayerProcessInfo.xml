@@ -1320,7 +1320,7 @@
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRow">
-						<param name="explained" value="true"/><param name="id" value="5628"/><param name="term" value="signalling"/><param name="up" value="5627"/><param name="down" value="5600"/><param name="before" value="5721"/><param name="after" value="5723"/>
+						<param name="explained" value="true"/><param name="id" value="5628"/><param name="term" value="signalling"/><param name="up" value="5627"/><param name="down" value="5629"/><param name="before" value="5721"/><param name="after" value="5723"/>
 						<param name="name" value="$ADDON[skin.estuary 52775]"/>
 						<param name="value" value="$VAR[HadesOvSignallingVar]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.out.signal),dv)"/>
@@ -1353,11 +1353,41 @@
 						<param name="ruletop" value="-2"/>
 						<param name="valuemax" value="73"/>
 					</include>
-					<!-- Hades: the zoom to the active area (videoplayer.hadesactiveareazoom), where the setting is on: what it does now, or why it does nothing (ACTIVEAREA::Shown, read by the window system) -->
+					<!-- Hades: what else the picture is given besides being drawn as it is, or why not where it was asked for (VideoRenderers/PictureExtras.h, read by the window system): each only for the videos that it is for -->
+					<include content="HadesPanelRow">
+						<param name="explained" value="true"/><param name="id" value="5629"/><param name="term" value="edges"/><param name="up" value="5628"/><param name="down" value="5630"/><param name="before" value="5721"/><param name="after" value="5723"/>
+						<param name="name" value="$LOCALIZE[66529]"/>
+						<param name="value" value="$INFO[Window(Home).Property(hades.video.edges)]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.edges))"/>
+						<param name="namewidth" value="180"/>
+						<param name="valuewidth" value="350"/>
+						<param name="width" value="530"/>
+						<param name="height" value="32"/>
+					</include>
+					<include content="HadesPanelRow">
+						<param name="explained" value="true"/><param name="id" value="5630"/><param name="term" value="sharpness"/><param name="up" value="5629"/><param name="down" value="5600"/><param name="before" value="5721"/><param name="after" value="5723"/>
+						<param name="name" value="$LOCALIZE[66524]"/>
+						<param name="value" value="$INFO[Window(Home).Property(hades.video.sharpness)]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.sharpness))"/>
+						<param name="namewidth" value="180"/>
+						<param name="valuewidth" value="350"/>
+						<param name="width" value="530"/>
+						<param name="height" value="32"/>
+					</include>
+					<include content="HadesPanelRow">
+						<param name="name" value="$LOCALIZE[66530]"/>
+						<param name="value" value="$INFO[Window(Home).Property(hades.video.stretch)]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.stretch))"/>
+						<param name="namewidth" value="180"/>
+						<param name="valuewidth" value="350"/>
+						<param name="width" value="530"/>
+						<param name="height" value="32"/>
+					</include>
+					<!-- Hades: the zoom to the active area (videoplayer.hadesactiveareazoom), where the setting is on: what it does now, or why it does nothing (ACTIVEAREA::Shown, read by the window system). Not beside the row of the stretch, a view mode that never has it -->
 					<include content="HadesPanelRowText">
 						<param name="name" value="$ADDON[skin.estuary 54280]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.video.zoom)]"/>
-						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.zoom))"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.zoom)) + String.IsEmpty(Window(Home).Property(hades.video.stretch))"/>
 						<param name="flash" value="video.zoom"/>
 						<param name="width" value="530"/>
 						<param name="namewidth" value="210"/>
@@ -1423,6 +1453,17 @@
 						<param name="ruletop" value="-2"/>
 						<param name="valuemax" value="32"/>
 					</include>
+					<!-- Hades: the bands of an 8-bit SDR video, smoothed or why not (VideoRenderers/PictureExtras.h, read by the window system) -->
+					<include content="HadesPanelRow">
+						<param name="explained" value="true"/><param name="id" value="5631"/><param name="term" value="bands"/><param name="up" value="5557"/><param name="down" value="5632"/><param name="before" value="5722"/><param name="after" value="0"/>
+						<param name="name" value="$LOCALIZE[66528]"/>
+						<param name="value" value="$INFO[Window(Home).Property(hades.video.bands)]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.bands))"/>
+						<param name="namewidth" value="180"/>
+						<param name="valuewidth" value="350"/>
+						<param name="width" value="530"/>
+						<param name="height" value="32"/>
+					</include>
 					<control type="group">
 						<width>530</width>
 						<visible>String.IsEmpty(Window(Home).Property(hades.video.sdrwhite)) | String.IsEmpty(Window(Home).Property(hades.video.sdrgamma)) | !String.IsEmpty(Window(Home).Property(hades.out.hdr10plus))</visible>
@@ -1455,7 +1496,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRowFlash">
-						<param name="explained" value="true"/><param name="id" value="5629"/><param name="term" value="mastering"/><param name="up" value="5557"/><param name="down" value="5630"/><param name="before" value="5722"/><param name="after" value="0"/>
+						<param name="explained" value="true"/><param name="id" value="5632"/><param name="term" value="mastering"/><param name="up" value="5631"/><param name="down" value="5633"/><param name="before" value="5722"/><param name="after" value="0"/>
 						<param name="name" value="$ADDON[skin.estuary 51833]"/>
 						<param name="valuewidth" value="235"/>
 						<param name="namewidth" value="295"/>
@@ -1475,7 +1516,7 @@
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowFlash">
-						<param name="explained" value="true"/><param name="id" value="5630"/><param name="term" value="light"/><param name="up" value="5629"/><param name="down" value="5631"/><param name="before" value="5722"/><param name="after" value="0"/>
+						<param name="explained" value="true"/><param name="id" value="5633"/><param name="term" value="light"/><param name="up" value="5632"/><param name="down" value="5634"/><param name="before" value="5722"/><param name="after" value="0"/>
 						<param name="name" value="MaxCLL / MaxFALL"/>
 						<param name="valuewidth" value="330"/>
 						<param name="namewidth" value="200"/>
@@ -1516,7 +1557,7 @@
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowWide">
-						<param name="explained" value="true"/><param name="id" value="5631"/><param name="term" value="mapped"/><param name="up" value="5630"/><param name="down" value="5600"/><param name="before" value="5722"/><param name="after" value="0"/>
+						<param name="explained" value="true"/><param name="id" value="5634"/><param name="term" value="mapped"/><param name="up" value="5633"/><param name="down" value="5600"/><param name="before" value="5722"/><param name="after" value="0"/>
 						<param name="name" value="$ADDON[skin.estuary 61889]"/>
 						<param name="value" value="$VAR[HadesOutAdaptVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.adapt))"/>
@@ -2140,7 +2181,7 @@
 						<param name="valuemax" value="73"/>
 					</include>
 					<include content="HadesPanelRow">
-						<param name="explained" value="true"/><param name="id" value="5632"/><param name="term" value="profile"/><param name="up" value="5555"/><param name="down" value="5633"/><param name="before" value="0"/><param name="after" value="5732"/>
+						<param name="explained" value="true"/><param name="id" value="5635"/><param name="term" value="profile"/><param name="up" value="5555"/><param name="down" value="5636"/><param name="before" value="0"/><param name="after" value="5732"/>
 						<param name="name" value="$ADDON[skin.estuary 51661]"/>
 						<param name="value" value="$INFO[VideoPlayer.HdrDetail,P]"/>
 						<param name="visible" value="String.IsEqual(VideoPlayer.HdrType,dolbyvision) + !String.IsEmpty(VideoPlayer.HdrDetail)"/>
@@ -2150,7 +2191,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRowFlash">
-						<param name="explained" value="true"/><param name="id" value="5633"/><param name="term" value="layers"/><param name="up" value="5632"/><param name="down" value="5634"/><param name="before" value="0"/><param name="after" value="5732"/>
+						<param name="explained" value="true"/><param name="id" value="5636"/><param name="term" value="layers"/><param name="up" value="5635"/><param name="down" value="5637"/><param name="before" value="0"/><param name="after" value="5732"/>
 						<param name="name" value="$ADDON[skin.estuary 51660]"/>
 						<param name="value" value="$VAR[HadesDVLayersShortVar]"/>
 						<param name="visible" value="[String.IsEqual(Window(Home).Property(hades.dv.state),native) | String.IsEqual(Window(Home).Property(hades.dv.state),hdr10) | String.IsEqual(Window(Home).Property(hades.dv.state),sdr)] + !String.IsEmpty(Window(Home).Property(hades.dv.layers))"/>
@@ -2161,7 +2202,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRow">
-						<param name="explained" value="true"/><param name="id" value="5634"/><param name="term" value="layers"/><param name="up" value="5633"/><param name="down" value="5635"/><param name="before" value="0"/><param name="after" value="5732"/>
+						<param name="explained" value="true"/><param name="id" value="5637"/><param name="term" value="layers"/><param name="up" value="5636"/><param name="down" value="5638"/><param name="before" value="0"/><param name="after" value="5732"/>
 						<param name="name" value="$ADDON[skin.estuary 51835]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.fel),, (10 s)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.fel))"/>
@@ -2171,7 +2212,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRow">
-						<param name="explained" value="true"/><param name="id" value="5635"/><param name="term" value="layers"/><param name="up" value="5634"/><param name="down" value="5636"/><param name="before" value="0"/><param name="after" value="5732"/>
+						<param name="explained" value="true"/><param name="id" value="5638"/><param name="term" value="layers"/><param name="up" value="5637"/><param name="down" value="5639"/><param name="before" value="0"/><param name="after" value="5732"/>
 						<param name="name" value="$ADDON[skin.estuary 61884]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.composebits)]$INFO[Window(Home).Property(hades.dv.composeout),$COMMA $ADDON[skin.estuary 61893] ,]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.composebits))"/>
@@ -2181,7 +2222,7 @@
 						<param name="height" value="30"/>
 					</include>
 					<include content="HadesPanelRowWide">
-						<param name="explained" value="true"/><param name="id" value="5636"/><param name="term" value="layers"/><param name="up" value="5635"/><param name="down" value="5637"/><param name="before" value="0"/><param name="after" value="5732"/>
+						<param name="explained" value="true"/><param name="id" value="5639"/><param name="term" value="layers"/><param name="up" value="5638"/><param name="down" value="5640"/><param name="before" value="0"/><param name="after" value="5732"/>
 						<param name="name" value="$ADDON[skin.estuary 61885]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.composemaps)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.composemaps))"/>
@@ -2227,7 +2268,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRow">
-						<param name="explained" value="true"/><param name="id" value="5637"/><param name="term" value="signalling"/><param name="up" value="5636"/><param name="down" value="5600"/><param name="before" value="0"/><param name="after" value="5732"/>
+						<param name="explained" value="true"/><param name="id" value="5640"/><param name="term" value="signalling"/><param name="up" value="5639"/><param name="down" value="5600"/><param name="before" value="0"/><param name="after" value="5732"/>
 						<param name="name" value="$ADDON[skin.estuary 51928]"/>
 						<param name="value" value="$ADDON[skin.estuary 51929]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.vsif),hdmi14b)"/>
@@ -2261,7 +2302,7 @@
 					<itemgap>0</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
 					<include content="HadesPanelRowFlash">
-						<param name="explained" value="true"/><param name="id" value="5638"/><param name="term" value="mastering"/><param name="up" value="5555"/><param name="down" value="5639"/><param name="before" value="5731"/><param name="after" value="5733"/>
+						<param name="explained" value="true"/><param name="id" value="5641"/><param name="term" value="mastering"/><param name="up" value="5555"/><param name="down" value="5642"/><param name="before" value="5731"/><param name="after" value="5733"/>
 						<param name="name" value="$ADDON[skin.estuary 51836]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.source),, nits]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.source))"/>
@@ -2272,7 +2313,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRowFlash">
-						<param name="explained" value="true"/><param name="id" value="5639"/><param name="term" value="l1"/><param name="up" value="5638"/><param name="down" value="5640"/><param name="before" value="5731"/><param name="after" value="5733"/>
+						<param name="explained" value="true"/><param name="id" value="5642"/><param name="term" value="l1"/><param name="up" value="5641"/><param name="down" value="5643"/><param name="before" value="5731"/><param name="after" value="5733"/>
 						<param name="name" value="$ADDON[skin.estuary 51662]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l1),, nits]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l1))"/>
@@ -2284,7 +2325,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRowFlash">
-						<param name="explained" value="true"/><param name="id" value="5640"/><param name="term" value="l1"/><param name="up" value="5639"/><param name="down" value="5641"/><param name="before" value="5731"/><param name="after" value="5733"/>
+						<param name="explained" value="true"/><param name="id" value="5643"/><param name="term" value="l1"/><param name="up" value="5642"/><param name="down" value="5644"/><param name="before" value="5731"/><param name="after" value="5733"/>
 						<param name="name" value="L1 PQ"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l1pq)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l1pq))"/>
@@ -2295,7 +2336,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRowFlash">
-						<param name="explained" value="true"/><param name="id" value="5641"/><param name="term" value="trims"/><param name="up" value="5640"/><param name="down" value="5642"/><param name="before" value="5731"/><param name="after" value="5733"/>
+						<param name="explained" value="true"/><param name="id" value="5644"/><param name="term" value="trims"/><param name="up" value="5643"/><param name="down" value="5645"/><param name="before" value="5731"/><param name="after" value="5733"/>
 						<param name="name" value="$ADDON[skin.estuary 51837]"/>
 						<param name="value" value="$VAR[HadesDVL2Var]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l2))"/>
@@ -2327,7 +2368,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRowFlash">
-						<param name="explained" value="true"/><param name="id" value="5642"/><param name="term" value="area"/><param name="up" value="5641"/><param name="down" value="5643"/><param name="before" value="5731"/><param name="after" value="5733"/>
+						<param name="explained" value="true"/><param name="id" value="5645"/><param name="term" value="area"/><param name="up" value="5644"/><param name="down" value="5646"/><param name="before" value="5731"/><param name="after" value="5733"/>
 						<param name="name" value="$ADDON[skin.estuary 51839]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l5)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l5))"/>
@@ -2338,7 +2379,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRowFlash">
-						<param name="explained" value="true"/><param name="id" value="5643"/><param name="term" value="area"/><param name="up" value="5642"/><param name="down" value="5644"/><param name="before" value="5731"/><param name="after" value="5733"/>
+						<param name="explained" value="true"/><param name="id" value="5646"/><param name="term" value="area"/><param name="up" value="5645"/><param name="down" value="5647"/><param name="before" value="5731"/><param name="after" value="5733"/>
 						<param name="name" value="$ADDON[skin.estuary 51840]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l5sent)]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.l5origin),rpu)"/>
@@ -2349,7 +2390,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRowFlash">
-						<param name="explained" value="true"/><param name="id" value="5644"/><param name="term" value="area"/><param name="up" value="5643"/><param name="down" value="5645"/><param name="before" value="5731"/><param name="after" value="5733"/>
+						<param name="explained" value="true"/><param name="id" value="5647"/><param name="term" value="area"/><param name="up" value="5646"/><param name="down" value="5648"/><param name="before" value="5731"/><param name="after" value="5733"/>
 						<param name="name" value="$ADDON[skin.estuary 51841]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l5sent)]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.l5origin),picture)"/>
@@ -2360,7 +2401,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRowFlash">
-						<param name="explained" value="true"/><param name="id" value="5645"/><param name="term" value="area"/><param name="up" value="5644"/><param name="down" value="5646"/><param name="before" value="5731"/><param name="after" value="5733"/>
+						<param name="explained" value="true"/><param name="id" value="5648"/><param name="term" value="area"/><param name="up" value="5647"/><param name="down" value="5649"/><param name="before" value="5731"/><param name="after" value="5733"/>
 						<param name="name" value="$ADDON[skin.estuary 52005]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l5sent)]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.l5origin),drawn)"/>
@@ -2372,7 +2413,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRowFlash">
-						<param name="explained" value="true"/><param name="id" value="5646"/><param name="term" value="light"/><param name="up" value="5645"/><param name="down" value="5647"/><param name="before" value="5731"/><param name="after" value="5733"/>
+						<param name="explained" value="true"/><param name="id" value="5649"/><param name="term" value="light"/><param name="up" value="5648"/><param name="down" value="5650"/><param name="before" value="5731"/><param name="after" value="5733"/>
 						<param name="name" value="$ADDON[skin.estuary 51663]"/>
 						<param name="value" value="$VAR[HadesDVL6Var]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l6))"/>
@@ -2383,7 +2424,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRowFlash">
-						<param name="explained" value="true"/><param name="id" value="5647"/><param name="term" value="trims"/><param name="up" value="5646"/><param name="down" value="5648"/><param name="before" value="5731"/><param name="after" value="5733"/>
+						<param name="explained" value="true"/><param name="id" value="5650"/><param name="term" value="trims"/><param name="up" value="5649"/><param name="down" value="5651"/><param name="before" value="5731"/><param name="after" value="5733"/>
 						<param name="name" value="$ADDON[skin.estuary 52805]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l8)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l8))"/>
@@ -2423,7 +2464,7 @@
 						<param name="height" value="30"/>
 					</include>
 					<include content="HadesPanelRow">
-						<param name="explained" value="true"/><param name="id" value="5648"/><param name="term" value="l1"/><param name="up" value="5647"/><param name="down" value="5600"/><param name="before" value="5731"/><param name="after" value="5733"/>
+						<param name="explained" value="true"/><param name="id" value="5651"/><param name="term" value="l1"/><param name="up" value="5650"/><param name="down" value="5600"/><param name="before" value="5731"/><param name="after" value="5733"/>
 						<param name="name" value="$ADDON[skin.estuary 51675]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.l1changes)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.l1changes))"/>
@@ -2487,7 +2528,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRowWide">
-						<param name="explained" value="true"/><param name="id" value="5649"/><param name="term" value="rpu"/><param name="up" value="5555"/><param name="down" value="5650"/><param name="before" value="5732"/><param name="after" value="0"/>
+						<param name="explained" value="true"/><param name="id" value="5652"/><param name="term" value="rpu"/><param name="up" value="5555"/><param name="down" value="5653"/><param name="before" value="5732"/><param name="after" value="0"/>
 						<param name="name" value="$ADDON[skin.estuary 51842]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.blocks)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.blocks))"/>
@@ -2501,7 +2542,7 @@
 						<param name="valuemax" value="73"/>
 					</include>
 					<include content="HadesPanelRowText">
-						<param name="explained" value="true"/><param name="id" value="5650"/><param name="term" value="rpu"/><param name="up" value="5649"/><param name="down" value="5651"/><param name="before" value="5732"/><param name="after" value="0"/>
+						<param name="explained" value="true"/><param name="id" value="5653"/><param name="term" value="rpu"/><param name="up" value="5652"/><param name="down" value="5654"/><param name="before" value="5732"/><param name="after" value="0"/>
 						<param name="name" value="$ADDON[skin.estuary 51843]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.dv.sent)]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.sent))"/>
@@ -2515,7 +2556,7 @@
 						<param name="valuemax" value="73"/>
 					</include>
 					<include content="HadesPanelRow">
-						<param name="explained" value="true"/><param name="id" value="5651"/><param name="term" value="rpu"/><param name="up" value="5650"/><param name="down" value="5652"/><param name="before" value="5732"/><param name="after" value="0"/>
+						<param name="explained" value="true"/><param name="id" value="5654"/><param name="term" value="rpu"/><param name="up" value="5653"/><param name="down" value="5655"/><param name="before" value="5732"/><param name="after" value="0"/>
 						<param name="name" value="$ADDON[skin.estuary 51844]"/>
 						<param name="value" value="$VAR[HadesDVNotSentVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.notsent))"/>
@@ -2526,7 +2567,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRowText">
-						<param name="explained" value="true"/><param name="id" value="5652"/><param name="term" value="rpu"/><param name="up" value="5651"/><param name="down" value="5653"/><param name="before" value="5732"/><param name="after" value="0"/>
+						<param name="explained" value="true"/><param name="id" value="5655"/><param name="term" value="rpu"/><param name="up" value="5654"/><param name="down" value="5656"/><param name="before" value="5732"/><param name="after" value="0"/>
 						<param name="name" value="$ADDON[skin.estuary 61891]"/>
 						<param name="value" value="$VAR[HadesDVCmSentVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.cmsent))"/>
@@ -2540,7 +2581,7 @@
 						<param name="valuemax" value="73"/>
 					</include>
 					<include content="HadesPanelRow">
-						<param name="explained" value="true"/><param name="id" value="5653"/><param name="term" value="trims"/><param name="up" value="5652"/><param name="down" value="5654"/><param name="before" value="5732"/><param name="after" value="0"/>
+						<param name="explained" value="true"/><param name="id" value="5656"/><param name="term" value="trims"/><param name="up" value="5655"/><param name="down" value="5657"/><param name="before" value="5732"/><param name="after" value="0"/>
 						<param name="name" value="$ADDON[skin.estuary 52090]"/>
 						<param name="value" value="$ADDON[skin.estuary 52091]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.trims),out) + String.IsEmpty(Window(Home).Property(hades.dv.brighter))"/>
@@ -2563,7 +2604,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRow">
-						<param name="explained" value="true"/><param name="id" value="5654"/><param name="term" value="rpu"/><param name="up" value="5653"/><param name="down" value="5655"/><param name="before" value="5732"/><param name="after" value="0"/>
+						<param name="explained" value="true"/><param name="id" value="5657"/><param name="term" value="rpu"/><param name="up" value="5656"/><param name="down" value="5658"/><param name="before" value="5732"/><param name="after" value="0"/>
 						<param name="name" value="RPU"/>
 						<param name="value" value="$ADDON[skin.estuary 52092]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.origin),hdr10plus)"/>
@@ -2574,7 +2615,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRow">
-						<param name="explained" value="true"/><param name="id" value="5655"/><param name="term" value="rpu"/><param name="up" value="5654"/><param name="down" value="5656"/><param name="before" value="5732"/><param name="after" value="0"/>
+						<param name="explained" value="true"/><param name="id" value="5658"/><param name="term" value="rpu"/><param name="up" value="5657"/><param name="down" value="5659"/><param name="before" value="5732"/><param name="after" value="0"/>
 						<param name="name" value="RPU"/>
 						<param name="value" value="$ADDON[skin.estuary 53130]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.origin),hdr10pluscurve)"/>
@@ -2585,7 +2626,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRow">
-						<param name="explained" value="true"/><param name="id" value="5656"/><param name="term" value="rpu"/><param name="up" value="5655"/><param name="down" value="5657"/><param name="before" value="5732"/><param name="after" value="0"/>
+						<param name="explained" value="true"/><param name="id" value="5659"/><param name="term" value="rpu"/><param name="up" value="5658"/><param name="down" value="5660"/><param name="before" value="5732"/><param name="after" value="0"/>
 						<param name="name" value="RPU"/>
 						<param name="value" value="$ADDON[skin.estuary 60354]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.origin),hdr10plusfits)"/>
@@ -2596,7 +2637,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRow">
-						<param name="explained" value="true"/><param name="id" value="5657"/><param name="term" value="rpu"/><param name="up" value="5656"/><param name="down" value="5658"/><param name="before" value="5732"/><param name="after" value="0"/>
+						<param name="explained" value="true"/><param name="id" value="5660"/><param name="term" value="rpu"/><param name="up" value="5659"/><param name="down" value="5661"/><param name="before" value="5732"/><param name="after" value="0"/>
 						<param name="name" value="RPU"/>
 						<param name="value" value="$ADDON[skin.estuary 52093]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.origin),measured)"/>
@@ -2607,7 +2648,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRow">
-						<param name="explained" value="true"/><param name="id" value="5658"/><param name="term" value="rpu"/><param name="up" value="5657"/><param name="down" value="5659"/><param name="before" value="5732"/><param name="after" value="0"/>
+						<param name="explained" value="true"/><param name="id" value="5661"/><param name="term" value="rpu"/><param name="up" value="5660"/><param name="down" value="5662"/><param name="before" value="5732"/><param name="after" value="0"/>
 						<param name="name" value="RPU"/>
 						<param name="value" value="$ADDON[skin.estuary 52273]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.origin),measuredauto)"/>
@@ -2618,7 +2659,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRow">
-						<param name="explained" value="true"/><param name="id" value="5659"/><param name="term" value="rpu"/><param name="up" value="5658"/><param name="down" value="5600"/><param name="before" value="5732"/><param name="after" value="0"/>
+						<param name="explained" value="true"/><param name="id" value="5662"/><param name="term" value="rpu"/><param name="up" value="5661"/><param name="down" value="5600"/><param name="before" value="5732"/><param name="after" value="0"/>
 						<param name="name" value="RPU"/>
 						<param name="value" value="$ADDON[skin.estuary 52632]"/>
 						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.origin),measuredhlg)"/>
@@ -2769,7 +2810,7 @@
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRow">
-						<param name="explained" value="true"/><param name="id" value="5660"/><param name="term" value="objects"/><param name="up" value="5558"/><param name="down" value="5661"/><param name="before" value="0"/><param name="after" value="5742"/>
+						<param name="explained" value="true"/><param name="id" value="5663"/><param name="term" value="objects"/><param name="up" value="5558"/><param name="down" value="5664"/><param name="before" value="0"/><param name="after" value="5742"/>
 						<param name="name" value="$ADDON[skin.estuary 52241]"/>
 						<param name="value" value="$VAR[HadesAudioObjectsVar]"/>
 						<param name="visible" value="!String.IsEmpty(Player.Process(audio.object.count))"/>
@@ -2779,7 +2820,7 @@
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRow">
-						<param name="explained" value="true"/><param name="id" value="5661"/><param name="term" value="dialogue"/><param name="up" value="5660"/><param name="down" value="5662"/><param name="before" value="0"/><param name="after" value="5742"/>
+						<param name="explained" value="true"/><param name="id" value="5664"/><param name="term" value="dialogue"/><param name="up" value="5663"/><param name="down" value="5665"/><param name="before" value="0"/><param name="after" value="5742"/>
 						<param name="name" value="$ADDON[skin.estuary 52244]"/>
 						<param name="value" value="$INFO[Player.Process(audiodialoguelevel)]$INFO[Player.Process(audiodialnormsent), ($ADDON[skin.estuary 52365] ,)]"/>
 						<param name="visible" value="!String.IsEmpty(Player.Process(audiodialoguelevel))"/>
@@ -2790,7 +2831,7 @@
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRow">
-						<param name="explained" value="true"/><param name="id" value="5662"/><param name="term" value="dialogue"/><param name="up" value="5661"/><param name="down" value="5600"/><param name="before" value="0"/><param name="after" value="5742"/>
+						<param name="explained" value="true"/><param name="id" value="5665"/><param name="term" value="dialogue"/><param name="up" value="5664"/><param name="down" value="5600"/><param name="before" value="0"/><param name="after" value="5742"/>
 						<param name="name" value="$ADDON[skin.estuary 52364]"/>
 						<param name="value" value="$INFO[Player.Process(audiodialnormgain)]$INFO[Player.Process(audiodialnormsent), ($ADDON[skin.estuary 52365] ,)]"/>
 						<param name="visible" value="!String.IsEmpty(Player.Process(audiodialnormgain))"/>
@@ -2884,7 +2925,7 @@
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowText">
-						<param name="explained" value="true"/><param name="id" value="5663"/><param name="term" value="sent"/><param name="up" value="5558"/><param name="down" value="5664"/><param name="before" value="5741"/><param name="after" value="0"/>
+						<param name="explained" value="true"/><param name="id" value="5666"/><param name="term" value="sent"/><param name="up" value="5558"/><param name="down" value="5667"/><param name="before" value="5741"/><param name="after" value="0"/>
 						<param name="name" value="$ADDON[skin.estuary 51816]"/>
 						<param name="value" value="$VAR[HadesAudioOutVar]"/>
 						<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec)"/>
@@ -2898,7 +2939,7 @@
 						<param name="valuemax" value="108"/>
 					</include>
 					<include content="HadesPanelRowWide">
-						<param name="explained" value="true"/><param name="id" value="5664"/><param name="term" value="sent"/><param name="up" value="5663"/><param name="down" value="5665"/><param name="before" value="5741"/><param name="after" value="0"/>
+						<param name="explained" value="true"/><param name="id" value="5667"/><param name="term" value="sent"/><param name="up" value="5666"/><param name="down" value="5668"/><param name="before" value="5741"/><param name="after" value="0"/>
 						<param name="name" value="$ADDON[skin.estuary 51817]"/>
 						<param name="value" value="$VAR[HadesAudioSignalVar]"/>
 						<param name="visible" value="!String.IsEmpty(VideoPlayer.AudioCodec) + !String.IsEmpty(Window(Home).Property(hades.audio.channels))"/>
@@ -2934,7 +2975,7 @@
 						<param name="valuemax" value="73"/>
 					</include>
 					<include content="HadesPanelRow">
-						<param name="explained" value="true"/><param name="id" value="5665"/><param name="term" value="dialogue"/><param name="up" value="5664"/><param name="down" value="5600"/><param name="before" value="5741"/><param name="after" value="0"/>
+						<param name="explained" value="true"/><param name="id" value="5668"/><param name="term" value="dialogue"/><param name="up" value="5667"/><param name="down" value="5600"/><param name="before" value="5741"/><param name="after" value="0"/>
 						<param name="name" value="$ADDON[skin.estuary 52364]"/>
 						<param name="valuewidth" value="245"/>
 						<param name="namewidth" value="285"/>
@@ -3297,7 +3338,7 @@
 						<param name="width" value="530"/>
 					</include>
 					<include content="HadesPanelRow">
-						<param name="explained" value="true"/><param name="id" value="5666"/><param name="term" value="headroom"/><param name="up" value="5559"/><param name="down" value="5667"/><param name="before" value="0"/><param name="after" value="5752"/>
+						<param name="explained" value="true"/><param name="id" value="5669"/><param name="term" value="headroom"/><param name="up" value="5559"/><param name="down" value="5670"/><param name="before" value="0"/><param name="after" value="5752"/>
 						<param name="namewidth" value="270"/>
 						<param name="valuewidth" value="260"/>
 						<param name="name" value="$ADDON[skin.estuary 51740]"/>
@@ -3307,7 +3348,7 @@
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRow">
-						<param name="explained" value="true"/><param name="id" value="5667"/><param name="term" value="headroom"/><param name="up" value="5666"/><param name="down" value="5668"/><param name="before" value="0"/><param name="after" value="5752"/>
+						<param name="explained" value="true"/><param name="id" value="5670"/><param name="term" value="headroom"/><param name="up" value="5669"/><param name="down" value="5671"/><param name="before" value="0"/><param name="after" value="5752"/>
 						<param name="namewidth" value="270"/>
 						<param name="valuewidth" value="260"/>
 						<param name="name" value="$ADDON[skin.estuary 51741]"/>
@@ -3348,7 +3389,7 @@
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowText">
-						<param name="explained" value="true"/><param name="id" value="5668"/><param name="term" value="stepdown"/><param name="up" value="5667"/><param name="down" value="5600"/><param name="before" value="0"/><param name="after" value="5752"/>
+						<param name="explained" value="true"/><param name="id" value="5671"/><param name="term" value="stepdown"/><param name="up" value="5670"/><param name="down" value="5600"/><param name="before" value="0"/><param name="after" value="5752"/>
 						<param name="name" value="$ADDON[skin.estuary 51851]"/>
 						<param name="value" value="$VAR[HadesInfoDVStepVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.step))"/>
@@ -3418,7 +3459,7 @@
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRowWide">
-						<param name="explained" value="true"/><param name="id" value="5669"/><param name="term" value="link"/><param name="up" value="5559"/><param name="down" value="5670"/><param name="before" value="5751"/><param name="after" value="5753"/>
+						<param name="explained" value="true"/><param name="id" value="5672"/><param name="term" value="link"/><param name="up" value="5559"/><param name="down" value="5673"/><param name="before" value="5751"/><param name="after" value="5753"/>
 						<param name="name" value="$ADDON[skin.estuary 61896]"/>
 						<param name="value" value="$VAR[HadesSysLinkVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.link))"/>
@@ -3431,7 +3472,7 @@
 						<param name="valuemax" value="73"/>
 					</include>
 					<include content="HadesPanelRowWide">
-						<param name="explained" value="true"/><param name="id" value="5670"/><param name="term" value="depth"/><param name="up" value="5669"/><param name="down" value="5671"/><param name="before" value="5751"/><param name="after" value="5753"/>
+						<param name="explained" value="true"/><param name="id" value="5673"/><param name="term" value="depth"/><param name="up" value="5672"/><param name="down" value="5674"/><param name="before" value="5751"/><param name="after" value="5753"/>
 						<param name="name" value="$ADDON[skin.estuary 61900]"/>
 						<param name="value" value="$VAR[HadesSysFormatVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.link))"/>
@@ -3444,7 +3485,7 @@
 						<param name="valuemax" value="73"/>
 					</include>
 					<include content="HadesPanelRowWide">
-						<param name="explained" value="true"/><param name="id" value="5671"/><param name="term" value="depth"/><param name="up" value="5670"/><param name="down" value="5672"/><param name="before" value="5751"/><param name="after" value="5753"/>
+						<param name="explained" value="true"/><param name="id" value="5674"/><param name="term" value="depth"/><param name="up" value="5673"/><param name="down" value="5675"/><param name="before" value="5751"/><param name="after" value="5753"/>
 						<param name="name" value="$ADDON[skin.estuary 51832]"/>
 						<param name="value" value="$VAR[HadesOutDepthVar]"/>
 						<param name="font" value="HadesPanel"/>
@@ -3457,7 +3498,7 @@
 						<param name="valuemax" value="73"/>
 					</include>
 					<include content="HadesPanelRowWide">
-						<param name="explained" value="true"/><param name="id" value="5672"/><param name="term" value="vrr"/><param name="up" value="5671"/><param name="down" value="5673"/><param name="before" value="5751"/><param name="after" value="5753"/>
+						<param name="explained" value="true"/><param name="id" value="5675"/><param name="term" value="vrr"/><param name="up" value="5674"/><param name="down" value="5676"/><param name="before" value="5751"/><param name="after" value="5753"/>
 						<param name="name" value="VRR"/>
 						<param name="value" value="$VAR[HadesSysVrrVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.out.vrr))"/>
@@ -3514,7 +3555,7 @@
 						<param name="height" value="32"/>
 					</include>
 					<include content="HadesPanelRow">
-						<param name="explained" value="true"/><param name="id" value="5673"/><param name="term" value="ahead"/><param name="up" value="5672"/><param name="down" value="5600"/><param name="before" value="5751"/><param name="after" value="5753"/>
+						<param name="explained" value="true"/><param name="id" value="5676"/><param name="term" value="ahead"/><param name="up" value="5675"/><param name="down" value="5600"/><param name="before" value="5751"/><param name="after" value="5753"/>
 						<param name="namewidth" value="350"/>
 						<param name="valuewidth" value="180"/>
 						<param name="name" value="$ADDON[skin.estuary 51864]"/>
@@ -3583,7 +3624,7 @@
 						<param name="valuemax" value="73"/>
 					</include>
 					<include content="HadesPanelRowWide">
-						<param name="explained" value="true"/><param name="id" value="5674"/><param name="term" value="vrr"/><param name="up" value="5559"/><param name="down" value="5675"/><param name="before" value="5752"/><param name="after" value="0"/>
+						<param name="explained" value="true"/><param name="id" value="5677"/><param name="term" value="vrr"/><param name="up" value="5559"/><param name="down" value="5678"/><param name="before" value="5752"/><param name="after" value="0"/>
 						<param name="name" value="$ADDON[skin.estuary 61911]"/>
 						<param name="value" value="$VAR[HadesTvVrrVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.tv.hdr))"/>
@@ -3596,7 +3637,7 @@
 						<param name="valuemax" value="73"/>
 					</include>
 					<include content="HadesPanelRowWide">
-						<param name="explained" value="true"/><param name="id" value="5675"/><param name="term" value="link"/><param name="up" value="5674"/><param name="down" value="5600"/><param name="before" value="5752"/><param name="after" value="0"/>
+						<param name="explained" value="true"/><param name="id" value="5678"/><param name="term" value="link"/><param name="up" value="5677"/><param name="down" value="5600"/><param name="before" value="5752"/><param name="after" value="0"/>
 						<param name="name" value="$ADDON[skin.estuary 61912]"/>
 						<param name="value" value="$VAR[HadesTvFrlVar]"/>
 						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.tv.hdr))"/>
@@ -4030,7 +4071,7 @@
 					<itemgap>0</itemgap>
 					<usecontrolcoords>true</usecontrolcoords>
 					<include content="HadesPanelRow">
-						<param name="explained" value="true"/><param name="id" value="5676"/><param name="term" value="ahead"/><param name="up" value="5554"/><param name="down" value="5600"/><param name="before" value="0"/><param name="after" value="0"/>
+						<param name="explained" value="true"/><param name="id" value="5679"/><param name="term" value="ahead"/><param name="up" value="5554"/><param name="down" value="5600"/><param name="before" value="0"/><param name="after" value="0"/>
 						<param name="name" value="$LOCALIZE[66110]"/>
 						<param name="value" value="$INFO[Window(Home).Property(hades.conn.ahead)]"/>
 						<param name="width" value="540"/>

@@ -4420,7 +4420,7 @@
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,signalling,Home)</onfocus>
 							<onup>5627</onup>
-							<ondown>5600</ondown>
+							<ondown>5629</ondown>
 							<onleft>5721</onleft>
 							<onright>5723</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -4518,13 +4518,186 @@
 						</control>
 						<align>left</align>
 					</control>
+					<control type="group">
+						<width>530</width>
+						<height>32</height>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.video.edges))</visible>
+						<control type="label">
+							<left>0</left>
+							<top>0</top>
+							<width>180</width>
+							<height>32</height>
+							<aligny>center</aligny>
+							<font>HadesPanel</font>
+							<textcolor>FFA3A8B2</textcolor>
+							<label>$LOCALIZE[66529]</label>
+							<align>left</align>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scroll estuary="false">true</scroll>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="label">
+							<left>180</left>
+							<top>0</top>
+							<width>350</width>
+							<height>32</height>
+							<align>right</align>
+							<aligny>center</aligny>
+							<font>HadesPanelValue</font>
+							<textcolor>FFF7F6F2</textcolor>
+							<label>$INFO[Window(Home).Property(hades.video.edges)]</label>
+							<scroll estuary="false">true</scroll>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="image">
+							<left>0</left>
+							<bottom>0</bottom>
+							<width>530</width>
+							<height>1</height>
+							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
+							<aspectratio>stretch</aspectratio>
+						</control>
+						<control type="button" id="5629">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>32</height>
+							<font>HadesPanel</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0B0B0D</focusedcolor>
+							<label>$LOCALIZE[66529]</label>
+							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,edges,Home)</onfocus>
+							<onup>5628</onup>
+							<ondown>5630</ondown>
+							<onleft>5721</onleft>
+							<onright>5723</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
+					</control>
+					<control type="group">
+						<width>530</width>
+						<height>32</height>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.video.sharpness))</visible>
+						<control type="label">
+							<left>0</left>
+							<top>0</top>
+							<width>180</width>
+							<height>32</height>
+							<aligny>center</aligny>
+							<font>HadesPanel</font>
+							<textcolor>FFA3A8B2</textcolor>
+							<label>$LOCALIZE[66524]</label>
+							<align>left</align>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scroll estuary="false">true</scroll>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="label">
+							<left>180</left>
+							<top>0</top>
+							<width>350</width>
+							<height>32</height>
+							<align>right</align>
+							<aligny>center</aligny>
+							<font>HadesPanelValue</font>
+							<textcolor>FFF7F6F2</textcolor>
+							<label>$INFO[Window(Home).Property(hades.video.sharpness)]</label>
+							<scroll estuary="false">true</scroll>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="image">
+							<left>0</left>
+							<bottom>0</bottom>
+							<width>530</width>
+							<height>1</height>
+							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
+							<aspectratio>stretch</aspectratio>
+						</control>
+						<control type="button" id="5630">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>32</height>
+							<font>HadesPanel</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0B0B0D</focusedcolor>
+							<label>$LOCALIZE[66524]</label>
+							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,sharpness,Home)</onfocus>
+							<onup>5629</onup>
+							<ondown>5600</ondown>
+							<onleft>5721</onleft>
+							<onright>5723</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
+					</control>
+					<control type="group">
+						<width>530</width>
+						<height>32</height>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.video.stretch))</visible>
+						<control type="label">
+							<left>0</left>
+							<top>0</top>
+							<width>180</width>
+							<height>32</height>
+							<aligny>center</aligny>
+							<font>HadesPanel</font>
+							<textcolor>FFA3A8B2</textcolor>
+							<label>$LOCALIZE[66530]</label>
+							<align>left</align>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scroll estuary="false">true</scroll>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="label">
+							<left>180</left>
+							<top>0</top>
+							<width>350</width>
+							<height>32</height>
+							<align>right</align>
+							<aligny>center</aligny>
+							<font>HadesPanelValue</font>
+							<textcolor>FFF7F6F2</textcolor>
+							<label>$INFO[Window(Home).Property(hades.video.stretch)]</label>
+							<scroll estuary="false">true</scroll>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="image">
+							<left>0</left>
+							<bottom>0</bottom>
+							<width>530</width>
+							<height>1</height>
+							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
+							<aspectratio>stretch</aspectratio>
+						</control>
+					</control>
 					<control type="grouplist">
 						<width>530</width>
 						<height min="32" max="400">auto</height>
 						<orientation>vertical</orientation>
 						<itemgap>0</itemgap>
 						<usecontrolcoords>true</usecontrolcoords>
-						<visible>!String.IsEmpty(Window(Home).Property(hades.video.zoom))</visible>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.video.zoom)) + String.IsEmpty(Window(Home).Property(hades.video.stretch))</visible>
 						<control type="group">
 							<left>0</left>
 							<top>0</top>
@@ -4798,6 +4971,71 @@
 					</control>
 					<control type="group">
 						<width>530</width>
+						<height>32</height>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.video.bands))</visible>
+						<control type="label">
+							<left>0</left>
+							<top>0</top>
+							<width>180</width>
+							<height>32</height>
+							<aligny>center</aligny>
+							<font>HadesPanel</font>
+							<textcolor>FFA3A8B2</textcolor>
+							<label>$LOCALIZE[66528]</label>
+							<align>left</align>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scroll estuary="false">true</scroll>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="label">
+							<left>180</left>
+							<top>0</top>
+							<width>350</width>
+							<height>32</height>
+							<align>right</align>
+							<aligny>center</aligny>
+							<font>HadesPanelValue</font>
+							<textcolor>FFF7F6F2</textcolor>
+							<label>$INFO[Window(Home).Property(hades.video.bands)]</label>
+							<scroll estuary="false">true</scroll>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="image">
+							<left>0</left>
+							<bottom>0</bottom>
+							<width>530</width>
+							<height>1</height>
+							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
+							<aspectratio>stretch</aspectratio>
+						</control>
+						<control type="button" id="5631">
+							<left>0</left>
+							<top>0</top>
+							<width min="60" max="400">auto</width>
+							<height>32</height>
+							<font>HadesPanel</font>
+							<textoffsetx>8</textoffsetx>
+							<align>left</align>
+							<aligny>center</aligny>
+							<textcolor>00FFFFFF</textcolor>
+							<focusedcolor>FF0B0B0D</focusedcolor>
+							<label>$LOCALIZE[66528]</label>
+							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
+							<texturenofocus />
+							<onfocus>SetProperty(HadesPanelTerm,bands,Home)</onfocus>
+							<onup>5557</onup>
+							<ondown>5632</ondown>
+							<onleft>5722</onleft>
+							<onright>0</onright>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<pulseonselect>no</pulseonselect>
+						</control>
+					</control>
+					<control type="group">
+						<width>530</width>
 						<visible>String.IsEmpty(Window(Home).Property(hades.video.sdrwhite)) | String.IsEmpty(Window(Home).Property(hades.video.sdrgamma)) | !String.IsEmpty(Window(Home).Property(hades.out.hdr10plus))</visible>
 						<height>16</height>
 					</control>
@@ -5002,7 +5240,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5629">
+						<control type="button" id="5632">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -5017,8 +5255,8 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,mastering,Home)</onfocus>
-							<onup>5557</onup>
-							<ondown>5630</ondown>
+							<onup>5631</onup>
+							<ondown>5633</ondown>
 							<onleft>5722</onleft>
 							<onright>0</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -5127,7 +5365,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5630">
+						<control type="button" id="5633">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -5142,8 +5380,8 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,light,Home)</onfocus>
-							<onup>5629</onup>
-							<ondown>5631</ondown>
+							<onup>5632</onup>
+							<ondown>5634</ondown>
 							<onleft>5722</onleft>
 							<onright>0</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -5357,7 +5595,7 @@
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
 							</control>
-							<control type="button" id="5631">
+							<control type="button" id="5634">
 								<left>0</left>
 								<top>0</top>
 								<width min="60" max="400">auto</width>
@@ -5372,7 +5610,7 @@
 								<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 								<texturenofocus />
 								<onfocus>SetProperty(HadesPanelTerm,mapped,Home)</onfocus>
-								<onup>5630</onup>
+								<onup>5633</onup>
 								<ondown>5600</ondown>
 								<onleft>5722</onleft>
 								<onright>0</onright>
@@ -7204,7 +7442,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5632">
+						<control type="button" id="5635">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -7220,7 +7458,7 @@
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,profile,Home)</onfocus>
 							<onup>5555</onup>
-							<ondown>5633</ondown>
+							<ondown>5636</ondown>
 							<onleft>0</onleft>
 							<onright>5732</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -7286,7 +7524,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5633">
+						<control type="button" id="5636">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -7301,8 +7539,8 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,layers,Home)</onfocus>
-							<onup>5632</onup>
-							<ondown>5634</ondown>
+							<onup>5635</onup>
+							<ondown>5637</ondown>
 							<onleft>0</onleft>
 							<onright>5732</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -7351,7 +7589,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5634">
+						<control type="button" id="5637">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -7366,8 +7604,8 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,layers,Home)</onfocus>
-							<onup>5633</onup>
-							<ondown>5635</ondown>
+							<onup>5636</onup>
+							<ondown>5638</ondown>
 							<onleft>0</onleft>
 							<onright>5732</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -7416,7 +7654,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5635">
+						<control type="button" id="5638">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -7431,8 +7669,8 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,layers,Home)</onfocus>
-							<onup>5634</onup>
-							<ondown>5636</ondown>
+							<onup>5637</onup>
+							<ondown>5639</ondown>
 							<onleft>0</onleft>
 							<onright>5732</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -7466,7 +7704,7 @@
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
 							</control>
-							<control type="button" id="5636">
+							<control type="button" id="5639">
 								<left>0</left>
 								<top>0</top>
 								<width min="60" max="400">auto</width>
@@ -7481,8 +7719,8 @@
 								<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 								<texturenofocus />
 								<onfocus>SetProperty(HadesPanelTerm,layers,Home)</onfocus>
-								<onup>5635</onup>
-								<ondown>5637</ondown>
+								<onup>5638</onup>
+								<ondown>5640</ondown>
 								<onleft>0</onleft>
 								<onright>5732</onright>
 								<disabledcolor>40FFFFFF</disabledcolor>
@@ -7685,7 +7923,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5637">
+						<control type="button" id="5640">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -7700,7 +7938,7 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,signalling,Home)</onfocus>
-							<onup>5636</onup>
+							<onup>5639</onup>
 							<ondown>5600</ondown>
 							<onleft>0</onleft>
 							<onright>5732</onright>
@@ -7828,7 +8066,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5638">
+						<control type="button" id="5641">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -7844,7 +8082,7 @@
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,mastering,Home)</onfocus>
 							<onup>5555</onup>
-							<ondown>5639</ondown>
+							<ondown>5642</ondown>
 							<onleft>5731</onleft>
 							<onright>5733</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -7910,7 +8148,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5639">
+						<control type="button" id="5642">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -7925,8 +8163,8 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,l1,Home)</onfocus>
-							<onup>5638</onup>
-							<ondown>5640</ondown>
+							<onup>5641</onup>
+							<ondown>5643</ondown>
 							<onleft>5731</onleft>
 							<onright>5733</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -7992,7 +8230,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5640">
+						<control type="button" id="5643">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -8007,8 +8245,8 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,l1,Home)</onfocus>
-							<onup>5639</onup>
-							<ondown>5641</ondown>
+							<onup>5642</onup>
+							<ondown>5644</ondown>
 							<onleft>5731</onleft>
 							<onright>5733</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -8074,7 +8312,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5641">
+						<control type="button" id="5644">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -8089,8 +8327,8 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,trims,Home)</onfocus>
-							<onup>5640</onup>
-							<ondown>5642</ondown>
+							<onup>5643</onup>
+							<ondown>5645</ondown>
 							<onleft>5731</onleft>
 							<onright>5733</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -8276,7 +8514,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5642">
+						<control type="button" id="5645">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -8291,8 +8529,8 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,area,Home)</onfocus>
-							<onup>5641</onup>
-							<ondown>5643</ondown>
+							<onup>5644</onup>
+							<ondown>5646</ondown>
 							<onleft>5731</onleft>
 							<onright>5733</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -8358,7 +8596,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5643">
+						<control type="button" id="5646">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -8373,8 +8611,8 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,area,Home)</onfocus>
-							<onup>5642</onup>
-							<ondown>5644</ondown>
+							<onup>5645</onup>
+							<ondown>5647</ondown>
 							<onleft>5731</onleft>
 							<onright>5733</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -8440,7 +8678,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5644">
+						<control type="button" id="5647">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -8455,8 +8693,8 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,area,Home)</onfocus>
-							<onup>5643</onup>
-							<ondown>5645</ondown>
+							<onup>5646</onup>
+							<ondown>5648</ondown>
 							<onleft>5731</onleft>
 							<onright>5733</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -8522,7 +8760,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5645">
+						<control type="button" id="5648">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -8537,8 +8775,8 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,area,Home)</onfocus>
-							<onup>5644</onup>
-							<ondown>5646</ondown>
+							<onup>5647</onup>
+							<ondown>5649</ondown>
 							<onleft>5731</onleft>
 							<onright>5733</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -8604,7 +8842,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5646">
+						<control type="button" id="5649">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -8619,8 +8857,8 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,light,Home)</onfocus>
-							<onup>5645</onup>
-							<ondown>5647</ondown>
+							<onup>5648</onup>
+							<ondown>5650</ondown>
 							<onleft>5731</onleft>
 							<onright>5733</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -8686,7 +8924,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5647">
+						<control type="button" id="5650">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -8701,8 +8939,8 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,trims,Home)</onfocus>
-							<onup>5646</onup>
-							<ondown>5648</ondown>
+							<onup>5649</onup>
+							<ondown>5651</ondown>
 							<onleft>5731</onleft>
 							<onright>5733</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -8897,7 +9135,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5648">
+						<control type="button" id="5651">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -8912,7 +9150,7 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,l1,Home)</onfocus>
-							<onup>5647</onup>
+							<onup>5650</onup>
 							<ondown>5600</ondown>
 							<onleft>5731</onleft>
 							<onright>5733</onright>
@@ -9200,7 +9438,7 @@
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
 							</control>
-							<control type="button" id="5649">
+							<control type="button" id="5652">
 								<left>0</left>
 								<top>0</top>
 								<width min="60" max="400">auto</width>
@@ -9216,7 +9454,7 @@
 								<texturenofocus />
 								<onfocus>SetProperty(HadesPanelTerm,rpu,Home)</onfocus>
 								<onup>5555</onup>
-								<ondown>5650</ondown>
+								<ondown>5653</ondown>
 								<onleft>5732</onleft>
 								<onright>0</onright>
 								<disabledcolor>40FFFFFF</disabledcolor>
@@ -9270,7 +9508,7 @@
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
 							</control>
-							<control type="button" id="5650">
+							<control type="button" id="5653">
 								<left>0</left>
 								<top>0</top>
 								<width min="60" max="400">auto</width>
@@ -9285,8 +9523,8 @@
 								<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 								<texturenofocus />
 								<onfocus>SetProperty(HadesPanelTerm,rpu,Home)</onfocus>
-								<onup>5649</onup>
-								<ondown>5651</ondown>
+								<onup>5652</onup>
+								<ondown>5654</ondown>
 								<onleft>5732</onleft>
 								<onright>0</onright>
 								<disabledcolor>40FFFFFF</disabledcolor>
@@ -9367,7 +9605,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5651">
+						<control type="button" id="5654">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -9382,8 +9620,8 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,rpu,Home)</onfocus>
-							<onup>5650</onup>
-							<ondown>5652</ondown>
+							<onup>5653</onup>
+							<ondown>5655</ondown>
 							<onleft>5732</onleft>
 							<onright>0</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -9417,7 +9655,7 @@
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
 							</control>
-							<control type="button" id="5652">
+							<control type="button" id="5655">
 								<left>0</left>
 								<top>0</top>
 								<width min="60" max="400">auto</width>
@@ -9432,8 +9670,8 @@
 								<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 								<texturenofocus />
 								<onfocus>SetProperty(HadesPanelTerm,rpu,Home)</onfocus>
-								<onup>5651</onup>
-								<ondown>5653</ondown>
+								<onup>5654</onup>
+								<ondown>5656</ondown>
 								<onleft>5732</onleft>
 								<onright>0</onright>
 								<disabledcolor>40FFFFFF</disabledcolor>
@@ -9514,7 +9752,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5653">
+						<control type="button" id="5656">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -9529,8 +9767,8 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,trims,Home)</onfocus>
-							<onup>5652</onup>
-							<ondown>5654</ondown>
+							<onup>5655</onup>
+							<ondown>5657</ondown>
 							<onleft>5732</onleft>
 							<onright>0</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -9622,7 +9860,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5654">
+						<control type="button" id="5657">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -9637,8 +9875,8 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,rpu,Home)</onfocus>
-							<onup>5653</onup>
-							<ondown>5655</ondown>
+							<onup>5656</onup>
+							<ondown>5658</ondown>
 							<onleft>5732</onleft>
 							<onright>0</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -9687,7 +9925,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5655">
+						<control type="button" id="5658">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -9702,8 +9940,8 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,rpu,Home)</onfocus>
-							<onup>5654</onup>
-							<ondown>5656</ondown>
+							<onup>5657</onup>
+							<ondown>5659</ondown>
 							<onleft>5732</onleft>
 							<onright>0</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -9752,7 +9990,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5656">
+						<control type="button" id="5659">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -9767,8 +10005,8 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,rpu,Home)</onfocus>
-							<onup>5655</onup>
-							<ondown>5657</ondown>
+							<onup>5658</onup>
+							<ondown>5660</ondown>
 							<onleft>5732</onleft>
 							<onright>0</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -9817,7 +10055,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5657">
+						<control type="button" id="5660">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -9832,8 +10070,8 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,rpu,Home)</onfocus>
-							<onup>5656</onup>
-							<ondown>5658</ondown>
+							<onup>5659</onup>
+							<ondown>5661</ondown>
 							<onleft>5732</onleft>
 							<onright>0</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -9882,7 +10120,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5658">
+						<control type="button" id="5661">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -9897,8 +10135,8 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,rpu,Home)</onfocus>
-							<onup>5657</onup>
-							<ondown>5659</ondown>
+							<onup>5660</onup>
+							<ondown>5662</ondown>
 							<onleft>5732</onleft>
 							<onright>0</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -9947,7 +10185,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5659">
+						<control type="button" id="5662">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -9962,7 +10200,7 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,rpu,Home)</onfocus>
-							<onup>5658</onup>
+							<onup>5661</onup>
 							<ondown>5600</ondown>
 							<onleft>5732</onleft>
 							<onright>0</onright>
@@ -10329,7 +10567,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5660">
+						<control type="button" id="5663">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -10345,7 +10583,7 @@
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,objects,Home)</onfocus>
 							<onup>5558</onup>
-							<ondown>5661</ondown>
+							<ondown>5664</ondown>
 							<onleft>0</onleft>
 							<onright>5742</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -10394,7 +10632,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5661">
+						<control type="button" id="5664">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -10409,8 +10647,8 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,dialogue,Home)</onfocus>
-							<onup>5660</onup>
-							<ondown>5662</ondown>
+							<onup>5663</onup>
+							<ondown>5665</ondown>
 							<onleft>0</onleft>
 							<onright>5742</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -10459,7 +10697,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5662">
+						<control type="button" id="5665">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -10474,7 +10712,7 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,dialogue,Home)</onfocus>
-							<onup>5661</onup>
+							<onup>5664</onup>
 							<ondown>5600</ondown>
 							<onleft>0</onleft>
 							<onright>5742</onright>
@@ -10868,7 +11106,7 @@
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
 							</control>
-							<control type="button" id="5663">
+							<control type="button" id="5666">
 								<left>0</left>
 								<top>0</top>
 								<width min="60" max="400">auto</width>
@@ -10884,7 +11122,7 @@
 								<texturenofocus />
 								<onfocus>SetProperty(HadesPanelTerm,sent,Home)</onfocus>
 								<onup>5558</onup>
-								<ondown>5664</ondown>
+								<ondown>5667</ondown>
 								<onleft>5741</onleft>
 								<onright>0</onright>
 								<disabledcolor>40FFFFFF</disabledcolor>
@@ -10950,7 +11188,7 @@
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
 							</control>
-							<control type="button" id="5664">
+							<control type="button" id="5667">
 								<left>0</left>
 								<top>0</top>
 								<width min="60" max="400">auto</width>
@@ -10965,8 +11203,8 @@
 								<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 								<texturenofocus />
 								<onfocus>SetProperty(HadesPanelTerm,sent,Home)</onfocus>
-								<onup>5663</onup>
-								<ondown>5665</ondown>
+								<onup>5666</onup>
+								<ondown>5668</ondown>
 								<onleft>5741</onleft>
 								<onright>0</onright>
 								<disabledcolor>40FFFFFF</disabledcolor>
@@ -11126,7 +11364,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5665">
+						<control type="button" id="5668">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -11141,7 +11379,7 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,dialogue,Home)</onfocus>
-							<onup>5664</onup>
+							<onup>5667</onup>
 							<ondown>5600</ondown>
 							<onleft>5741</onleft>
 							<onright>0</onright>
@@ -14175,7 +14413,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5666">
+						<control type="button" id="5669">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -14191,7 +14429,7 @@
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,headroom,Home)</onfocus>
 							<onup>5559</onup>
-							<ondown>5667</ondown>
+							<ondown>5670</ondown>
 							<onleft>0</onleft>
 							<onright>5752</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -14240,7 +14478,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5667">
+						<control type="button" id="5670">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -14255,8 +14493,8 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,headroom,Home)</onfocus>
-							<onup>5666</onup>
-							<ondown>5668</ondown>
+							<onup>5669</onup>
+							<ondown>5671</ondown>
 							<onleft>0</onleft>
 							<onright>5752</onright>
 							<disabledcolor>40FFFFFF</disabledcolor>
@@ -14436,7 +14674,7 @@
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
 							</control>
-							<control type="button" id="5668">
+							<control type="button" id="5671">
 								<left>0</left>
 								<top>0</top>
 								<width min="60" max="400">auto</width>
@@ -14451,7 +14689,7 @@
 								<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 								<texturenofocus />
 								<onfocus>SetProperty(HadesPanelTerm,stepdown,Home)</onfocus>
-								<onup>5667</onup>
+								<onup>5670</onup>
 								<ondown>5600</ondown>
 								<onleft>0</onleft>
 								<onright>5752</onright>
@@ -14741,7 +14979,7 @@
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
 							</control>
-							<control type="button" id="5669">
+							<control type="button" id="5672">
 								<left>0</left>
 								<top>0</top>
 								<width min="60" max="400">auto</width>
@@ -14757,7 +14995,7 @@
 								<texturenofocus />
 								<onfocus>SetProperty(HadesPanelTerm,link,Home)</onfocus>
 								<onup>5559</onup>
-								<ondown>5670</ondown>
+								<ondown>5673</ondown>
 								<onleft>5751</onleft>
 								<onright>5753</onright>
 								<disabledcolor>40FFFFFF</disabledcolor>
@@ -14811,7 +15049,7 @@
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
 							</control>
-							<control type="button" id="5670">
+							<control type="button" id="5673">
 								<left>0</left>
 								<top>0</top>
 								<width min="60" max="400">auto</width>
@@ -14826,8 +15064,8 @@
 								<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 								<texturenofocus />
 								<onfocus>SetProperty(HadesPanelTerm,depth,Home)</onfocus>
-								<onup>5669</onup>
-								<ondown>5671</ondown>
+								<onup>5672</onup>
+								<ondown>5674</ondown>
 								<onleft>5751</onleft>
 								<onright>5753</onright>
 								<disabledcolor>40FFFFFF</disabledcolor>
@@ -14881,7 +15119,7 @@
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
 							</control>
-							<control type="button" id="5671">
+							<control type="button" id="5674">
 								<left>0</left>
 								<top>0</top>
 								<width min="60" max="400">auto</width>
@@ -14896,8 +15134,8 @@
 								<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 								<texturenofocus />
 								<onfocus>SetProperty(HadesPanelTerm,depth,Home)</onfocus>
-								<onup>5670</onup>
-								<ondown>5672</ondown>
+								<onup>5673</onup>
+								<ondown>5675</ondown>
 								<onleft>5751</onleft>
 								<onright>5753</onright>
 								<disabledcolor>40FFFFFF</disabledcolor>
@@ -14951,7 +15189,7 @@
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
 							</control>
-							<control type="button" id="5672">
+							<control type="button" id="5675">
 								<left>0</left>
 								<top>0</top>
 								<width min="60" max="400">auto</width>
@@ -14966,8 +15204,8 @@
 								<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 								<texturenofocus />
 								<onfocus>SetProperty(HadesPanelTerm,vrr,Home)</onfocus>
-								<onup>5671</onup>
-								<ondown>5673</ondown>
+								<onup>5674</onup>
+								<ondown>5676</ondown>
 								<onleft>5751</onleft>
 								<onright>5753</onright>
 								<disabledcolor>40FFFFFF</disabledcolor>
@@ -15207,7 +15445,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5673">
+						<control type="button" id="5676">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
@@ -15222,7 +15460,7 @@
 							<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 							<texturenofocus />
 							<onfocus>SetProperty(HadesPanelTerm,ahead,Home)</onfocus>
-							<onup>5672</onup>
+							<onup>5675</onup>
 							<ondown>5600</ondown>
 							<onleft>5751</onleft>
 							<onright>5753</onright>
@@ -15480,7 +15718,7 @@
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
 							</control>
-							<control type="button" id="5674">
+							<control type="button" id="5677">
 								<left>0</left>
 								<top>0</top>
 								<width min="60" max="400">auto</width>
@@ -15496,7 +15734,7 @@
 								<texturenofocus />
 								<onfocus>SetProperty(HadesPanelTerm,vrr,Home)</onfocus>
 								<onup>5559</onup>
-								<ondown>5675</ondown>
+								<ondown>5678</ondown>
 								<onleft>5752</onleft>
 								<onright>0</onright>
 								<disabledcolor>40FFFFFF</disabledcolor>
@@ -15550,7 +15788,7 @@
 								<scroll estuary="false">true</scroll>
 								<scrollspeed>40</scrollspeed>
 							</control>
-							<control type="button" id="5675">
+							<control type="button" id="5678">
 								<left>0</left>
 								<top>0</top>
 								<width min="60" max="400">auto</width>
@@ -15565,7 +15803,7 @@
 								<texturefocus border="14" colordiffuse="FFF7F6F2">special://xbmc/system/hades/shapes/r14.png</texturefocus>
 								<texturenofocus />
 								<onfocus>SetProperty(HadesPanelTerm,link,Home)</onfocus>
-								<onup>5674</onup>
+								<onup>5677</onup>
 								<ondown>5600</ondown>
 								<onleft>5752</onleft>
 								<onright>0</onright>
@@ -16332,7 +16570,7 @@
 							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
 							<aspectratio>stretch</aspectratio>
 						</control>
-						<control type="button" id="5676">
+						<control type="button" id="5679">
 							<left>0</left>
 							<top>0</top>
 							<width min="60" max="400">auto</width>
