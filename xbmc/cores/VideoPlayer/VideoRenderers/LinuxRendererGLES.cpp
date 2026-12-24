@@ -407,6 +407,16 @@ bool CLinuxRendererGLES::Configure(const VideoPicture &picture, float fps, unsig
   // Hades: the chroma of this video, where it places its samples: from Lanczos 3 again (or the level
   // that advancedsettings.xml forces), said in the log once its shaders are made (LoadShaders())
   m_chromaLocation = picture.chroma_position;
+#ifdef HAVE_DVBRIDGE
+  // Hades: where the graphics do not keep up, a higher clock of the GPU goes before what the pictures have
+  if (auto* window =
+          dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(CServiceBroker::GetWinSystem()))
+  {
+    using From = KODI::WINDOWING::GBM::GPUPOWER::PaceReport::From;
+    m_chroma.AskBefore(window->ClockBefore(From::CHROMA));
+    m_extras.AskBefore(window->ClockBefore(From::EXTRAS));
+  }
+#endif
   m_chroma.Start(CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_videoChromaStep,
                  ChromaMeasure());
   m_chromaTold = false;

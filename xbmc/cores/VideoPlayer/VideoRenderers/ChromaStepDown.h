@@ -24,10 +24,13 @@
 // No GL here: the policy is a plain class, so that the host tests build it alone
 // (tools/regress/kodi-host, chroma).
 
+#include "ClockFirst.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <limits>
 #include <utility>
 
@@ -170,6 +173,11 @@ inline const char* LocationName(int location)
  * known (a decoder, the processor), so one window never decides alone. A GPU with a timer is measured by its GPU time
  * alone. Where neither can be read (no fence of the flips), nothing is
  * measured (NONE), and the log says so.
+ *
+ * Hades: a GPU of amdgpu can be late only because its clock is low. Who measures is told of each window
+ * (AskBefore()), and where a higher clock may do, the level that would go down stays and another window is
+ * measured, at most CLOCK_FIRST::HOLD_WINDOWS of them in a row. Nothing of that where nobody asks for it, nor on
+ * another GPU: the level goes down with the picture that it goes down with otherwise.
  */
 class CStepDown
 {
@@ -200,6 +208,11 @@ public:
     bool behind = false;
   };
 
+  //! Told of each window that ends, and whether the level would go down with it: what is waited for before it does
+  //! (kept from one video to the next)
+  using Ask = std::function<CLOCK_FIRST::Answer(const Window& window, bool down)>;
+  void AskBefore(Ask ask) { m_ask = std::move(ask); }
+
   //! A new video: from the most faithful level, or from the level that advancedsettings.xml forces
   //! (0 to 3; any other value: none), measured as measure says
   void Start(int forced = -1, Measure measure = Measure::GPU_TIME)
@@ -210,6 +223,7 @@ public:
     m_edgesOut = false;
     m_windows = 0;
     m_last = {};
+    m_hold.Reset();
     Restart();
   }
 
@@ -248,6 +262,8 @@ public:
     if (!Timing() || !(ms >= 0) || !(periodMs > 0) ||
         std::max(ms, periodMs) > std::numeric_limits<double>::max())
       return false;
+    if (m_hold.Asking() && periodMs == m_last.periodMs)
+      return Ended(true);
     if (m_skip > 0)
     {
       --m_skip;
@@ -299,14 +315,7 @@ public:
     ++m_windows;
     const bool down = cannot || (w.behind && m_behindBefore);
     m_behindBefore = w.behind;
-    if (!down)
-      return false;
-    Down();
-    Restart();
-    // Finish the original window before counting the next level's warm-up.
-    // A long burst at startup must not be charged to both levels.
-    m_skip += WINDOW - w.frames;
-    return true;
+    return Ended(down);
   }
 
   /*!
@@ -321,6 +330,8 @@ public:
       return false;
     if (!std::isfinite(periodMs))
       return false;
+    if (m_hold.Asking() && periodMs == m_last.periodMs)
+      return Ended(true);
     if (m_skip > 0)
     {
       --m_skip;
@@ -353,14 +364,30 @@ public:
     // (the cause of a missed refresh is not known without the GPU time: never one window alone)
     const bool down = w.behind && m_behindBefore;
     m_behindBefore = w.behind;
-    if (!down)
-      return false;
-    Down();
-    Restart();
-    return true;
+    return Ended(down);
   }
 
 private:
+  //! A window ended (m_last), and the level goes down with it or not, unless a higher clock goes first. \return it did
+  bool Ended(bool down)
+  {
+    const CLOCK_FIRST::Answer answer = m_ask ? m_ask(m_last, down) : CLOCK_FIRST::Answer::NO;
+    if (!down)
+    {
+      if (!m_last.behind)
+        m_hold.Reset();
+      return false;
+    }
+    if (m_hold.Answered(answer) != CLOCK_FIRST::CHold::Then::DOWN)
+      return false;
+    Down();
+    Restart();
+    // Finish the original window before counting the next level's warm-up.
+    // A long burst at startup must not be charged to both levels.
+    m_skip += WINDOW - m_last.frames;
+    return true;
+  }
+
   void Down()
   {
     if (Edges())
@@ -393,6 +420,8 @@ private:
   bool m_behindBefore = false;
   unsigned int m_windows = 0;
   Window m_last;
+  Ask m_ask;
+  CLOCK_FIRST::CHold m_hold;
 };
 
 /*!

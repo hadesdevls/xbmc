@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include "cores/VideoPlayer/VideoRenderers/ClockFirst.h"
+
 #include <array>
 #include <cstdint>
 
@@ -87,6 +89,31 @@ public:
   }
 
   bool Tripped() const { return m_tripped; }
+
+  /*!
+   * \brief Hades: it would give the tunnel up with this frame, and a higher clock of the GPU goes first where it may
+   * help (GPUPOWER::CClockRaise): the window begins again. \return it does, HOLD_WINDOWS times in a row at most
+   */
+  bool Hold(bool mayHelp)
+  {
+    if (!m_tripped)
+      return false;
+    if (m_hold.Answered(mayHelp ? CLOCK_FIRST::Answer::YES : CLOCK_FIRST::Answer::NO) !=
+        CLOCK_FIRST::CHold::Then::ANOTHER)
+      return false;
+    m_tripped = false;
+    m_next = m_count = m_late = 0;
+    m_sum = m_max = 0.0;
+    return true;
+  }
+  //! ... a whole window ended with this frame, and it kept up
+  bool Ended()
+  {
+    if (m_tripped || m_count < WINDOW || m_next % WINDOW != 0)
+      return false;
+    m_hold.Reset();
+    return true;
+  }
   const Numbers& Last() const { return m_numbers; }
 
 private:
@@ -126,6 +153,7 @@ private:
   std::array<double, WINDOW> m_ms{};
   std::array<bool, WINDOW> m_lateFlag{};
   Numbers m_numbers;
+  CLOCK_FIRST::CHold m_hold;
 };
 
 } // namespace KODI::WINDOWING::GBM::HDR10_TUNNEL

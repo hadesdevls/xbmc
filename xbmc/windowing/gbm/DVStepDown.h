@@ -114,6 +114,8 @@ class CDVStepDown
 public:
   static constexpr int LEVELS = 4; //!< DVBRIDGE_STEP_LEVELS
   static constexpr unsigned int WINDOW = 48; //!< measured frames of a window (two seconds of film)
+  //! Hades: the windows in a row that a format is held at most (CClockRaise tries for 12 s, twice)
+  static constexpr unsigned int HOLD_WINDOWS = 16;
 
   //! How the frames are presented: what a frame may take of the refresh period
   enum class Pace
@@ -541,8 +543,6 @@ private:
   //! when the level it went up to did not keep up, up to about an hour of film
   static constexpr unsigned int RELEASE_WAIT = 1440;
   static constexpr unsigned int RELEASE_MAX_WAIT = 64 * RELEASE_WAIT;
-  //! Hades: the windows in a row that a format is held at most (CClockRaise tries for 12 s, twice)
-  static constexpr unsigned int HOLD_WINDOWS = 16;
   //! the most that Known() writes for a time, in hundredths of a millisecond (a second)
   static constexpr uint64_t MAX_HUNDREDTHS = 100000;
 

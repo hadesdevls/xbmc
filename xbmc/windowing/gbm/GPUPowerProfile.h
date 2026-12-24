@@ -9,6 +9,7 @@
 #pragma once
 
 #include "GPUClockRaise.h"
+#include "cores/VideoPlayer/VideoRenderers/ClockFirst.h"
 
 #include <algorithm>
 #include <atomic>
@@ -954,8 +955,10 @@ public:
   };
 
   CGPUPowerProfile(Config config, dev_t node)
-    : m_config(std::move(config)), m_controller(m_config.files, m_config.options), m_node(node)
+    : m_config(std::move(config)), m_controller(m_config.files, m_config.options)
   {
+    // (which driver it is does not change: on another GPU nobody waits for anything, not for one picture)
+    m_other = !m_controller.Open(node);
     if (m_config.files.exists(m_config.options.record))
       Start(true);
   }
@@ -1025,6 +1028,37 @@ public:
   //! Whether a higher clock may still make the video keep up (CClockRaise::MayHelp()): its fidelity
   //! is not lowered meanwhile. Never where nothing can be raised
   bool MayHelp() const { return m_mayHelp.load(std::memory_order_relaxed); }
+
+  /*!
+   * \brief Pace(), from what lowers something of the picture: whether that waits, a higher clock going first
+   *
+   * NO at once on another GPU, with the setting off, for a window that lowers nothing, and where the clock is not low
+   * or raising it did not help. With no session yet (a video that Kodi draws) the clock is not known: the report
+   * begins one, and the answer is asked for again with the next picture, some milliseconds later.
+   */
+  CLOCK_FIRST::Answer Waits(const PaceReport& report)
+  {
+    using CLOCK_FIRST::Answer;
+    if (m_other.load(std::memory_order_relaxed))
+      return Answer::NO;
+    if (!report.lowers)
+    {
+      Pace(report);
+      return Answer::NO;
+    }
+    if (!m_inSession.load())
+    {
+      if (!m_config.wanted || !m_config.wanted().raise)
+        return Answer::NO;
+      Pace(report);
+      return Answer::ASKED;
+    }
+    if (!m_known.load())
+      return Answer::ASKED;
+    const bool may = MayHelp();
+    Pace(report);
+    return may ? Answer::YES : Answer::NO;
+  }
   //! Whether the clock is raised for the video that plays
   bool Raised() const { return m_raised.load(std::memory_order_relaxed); }
 
@@ -1219,7 +1253,6 @@ private:
   void Run()
   {
     pthread_setname_np(pthread_self(), "GPUPower");
-    bool opened = false;
     bool session = false;
     bool canRaise = false;
     Wanted wantedNow;
@@ -1258,21 +1291,6 @@ private:
       const auto now = std::chrono::steady_clock::now();
       if (begin && !session && !stop)
       {
-        if (!opened)
-        {
-          opened = true;
-          if (!m_controller.Open(m_node))
-          {
-            // not amdgpu: nothing is done for this GPU, and its frames are not looked at again
-            m_other = true;
-            m_inSession = false;
-            if (stop)
-              break;
-            continue;
-          }
-          std::unique_lock lock(m_clockLock);
-          m_clock.opened = true;
-        }
         session = true;
         // (a video whose end came as the frames of another began: the frames are what counts)
         end = false;
@@ -1290,6 +1308,7 @@ private:
           Log(m_controller.Raise(wanted, "this video goes on, and a higher clock helped it"));
         m_raised = m_raise.Kept() && m_controller.Set() != Kind::NONE;
         std::unique_lock lock(m_clockLock);
+        m_clock.opened = true;
         m_clock.Reset();
         m_clock.set = SetText();
       }
@@ -1340,6 +1359,7 @@ private:
         Act(m_raise.Tick(nowMs), wantedNow, highest);
       }
       m_mayHelp = !stop && !end && canRaise && m_raise.MayHelp();
+      m_known = true;
       const auto last = std::chrono::steady_clock::time_point(
           std::chrono::steady_clock::duration(m_last.load(std::memory_order_relaxed)));
       // Native output has a line of its own every 10 s, which takes the clock (TakeClockText(),
@@ -1366,6 +1386,7 @@ private:
         m_raise.Stopped();
         m_raised = false;
         m_mayHelp = false;
+        m_known = false;
         canRaise = false;
         session = false;
         m_inSession = false;
@@ -1393,7 +1414,6 @@ private:
 
   Config m_config;
   CController m_controller;
-  dev_t m_node;
   std::thread m_thread;
   std::mutex m_lock;
   std::condition_variable m_wake;
@@ -1409,6 +1429,7 @@ private:
   std::atomic<bool> m_other{false}; //!< not amdgpu, or no thread: nothing to do
   std::atomic<bool> m_own{false}; //!< the session is of a video that Kodi draws, not the bridge
   std::atomic<bool> m_mayHelp{false};
+  std::atomic<bool> m_known{false}; //!< m_mayHelp is of the session that goes on: its clock was read
   std::atomic<bool> m_raised{false};
   std::atomic<std::chrono::steady_clock::rep> m_last{0};
   std::atomic<int> m_drawing{0};

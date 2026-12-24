@@ -5501,6 +5501,18 @@ void CWinSystemGbmGLESContext::Hdr10AdaptTimerMark(bool begin,
   }
 }
 
+void CWinSystemGbmGLESContext::UpscaleTimed(double ms, double periodMs)
+{
+  m_upscaleStats.Add(ms, periodMs);
+  // Hades: ... and, by fewer of them, for a higher clock of the GPU that is being tried
+  if (!m_upscalePace.Add(ms, periodMs))
+    return;
+  const auto& p = m_upscalePace;
+  ClockFirst(GPUPOWER::PaceReport::From::UPSCALER, false, p.Average() >= KODI::UPSCALER::LIMIT * periodMs,
+             p.Late(), p.Average());
+  m_upscalePace.Next();
+}
+
 void CWinSystemGbmGLESContext::Hdr10AdaptTimerCollect()
 {
   if (!m_glGetQueryObjectuivEXT || !m_hdr10AdaptTimers[0].begin)
@@ -5536,17 +5548,10 @@ void CWinSystemGbmGLESContext::Hdr10AdaptTimerCollect()
     if (finish <= start)
       continue;
     const double ms = static_cast<double>(finish - start) / 1e6;
-    const auto record = [ms, period](Hdr10AdaptStats& stats)
-    {
-      stats.slow.Add(ms, period);
-      ++stats.timed;
-      stats.gpuSumMs += ms;
-      stats.gpuMaxMs = std::max(stats.gpuMaxMs, ms);
-    };
     if (timer.upscaled)
-      record(m_upscaleStats);
+      UpscaleTimed(ms, period);
     if (timer.adapted)
-      record(m_hdr10AdaptStats);
+      m_hdr10AdaptStats.Add(ms, period);
     // Hades: ... and to what the picture has besides, where that is still what is measured
     if (timer.extras && timer.extras == m_bridgeExtras.Generation())
       if (const auto extra = m_bridgeExtras.Timed(ms, period))
@@ -5562,6 +5567,7 @@ void CWinSystemGbmGLESContext::Hdr10AdaptTimerCollect()
 
 void CWinSystemGbmGLESContext::PictureExtrasStart()
 {
+  m_bridgeExtras.AskBefore(ClockBefore(GPUPOWER::PaceReport::From::EXTRAS));
   m_bridgeExtras.Start(GpuTimestampBits() > 0 ? KODI::PICTURE_EXTRAS::CMeter::Measure::GPU_TIME
                                               : KODI::PICTURE_EXTRAS::CMeter::Measure::NONE);
   m_bridgeExtrasSerial = 0;
@@ -7532,6 +7538,8 @@ void CWinSystemGbmGLESContext::TakeUpscaler(int method,
     m_upscaleStats = {};
     m_upscaleConfirmOverload = false;
     m_upscaleStats.start = std::chrono::steady_clock::now();
+    m_upscalePace = {};
+    m_upscaleHold.Reset();
     for (auto& timer : m_hdr10AdaptTimers)
       timer.upscaled = false;
     for (auto& timer : m_dvGpuTimers)
@@ -8507,6 +8515,30 @@ void CWinSystemGbmGLESContext::UpscaleStatsLog(
   const double period = DVRefreshPeriodMs();
   bool confirm = false;
   bool again = false;
+  // A single slow start followed by a pause can dominate a short set of
+  // timings. Keep every measurement. Check one more window only when one
+  // frame cost more than all others together and they kept up without it.
+  // A second overload or a sustained one still stops the scaler here.
+  const double limit = KODI::UPSCALER::LIMIT * period;
+  const bool over = period > 0 && s.timed >= 24 && s.gpuSumMs / s.timed >= limit;
+  const double rest = s.gpuSumMs - s.gpuMaxMs;
+  const bool oneFrame =
+      !end && !m_upscaleConfirmOverload && s.gpuMaxMs > rest && rest < limit * (s.timed - 1);
+  // Hades: a higher clock of the GPU first, where it may do: before the upscaler, and before what goes before it
+  bool waits = false;
+  if (!end && method != 0 && (slow.TooSlow() || (over && (m_bridgeExtras.Any() || !oneFrame))))
+  {
+    using Then = KODI::CLOCK_FIRST::CHold::Then;
+    const double average = slow.TooSlow() ? slow.gpuMs / slow.pictures : s.gpuSumMs / s.timed;
+    const Then then = m_upscaleHold.Answered(
+        ClockFirst(GPUPOWER::PaceReport::From::UPSCALER, true, true,
+                   slow.TooSlow() ? 1.0 : m_upscalePace.lateBefore, average));
+    if (then == Then::AGAIN)
+      return;
+    waits = then == Then::ANOTHER;
+  }
+  else if (!end && !over)
+    m_upscaleHold.Reset();
   if (s.mapped || s.kept || s.notMapped)
   {
     // (its passes are in the line of the pictures of the conversion bridge: ConversionPassTimes())
@@ -8520,14 +8552,14 @@ void CWinSystemGbmGLESContext::UpscaleStatsLog(
                                       s.gpuSumMs / s.timed, s.gpuMaxMs, s.timed)
                 : "not timed (" + GpuTimerAbsence() + ")",
         period);
-    // A single slow start followed by a pause can dominate a short set of
-    // timings. Keep every measurement. Check one more window only when one
-    // frame cost more than all others together and they kept up without it.
-    // A second overload or a sustained one still stops the scaler here.
-    const double limit = 0.85 * period;
+    if (waits)
+    {
+      CLog::Log(LOGINFO, "DVBridge: its pictures take too long, and the clock of the GPU is low: a higher one is "
+                         "tried before anything is taken from the picture");
+      again = true;
+    }
     // Hades: what the pictures have besides goes before the upscaler, one thing at a time and measured again after it
-    if (method != 0 && m_bridgeExtras.Any() &&
-        (slow.TooSlow() || (period > 0 && s.timed >= 24 && s.gpuSumMs / s.timed >= limit)))
+    else if (method != 0 && m_bridgeExtras.Any() && (slow.TooSlow() || over))
     {
       const std::string why = StringUtils::Format(
           "with the upscaler, {:.1f} ms of GPU time on average for a refresh of {:.1f} ms",
@@ -8541,10 +8573,9 @@ void CWinSystemGbmGLESContext::UpscaleStatsLog(
                                           slow.pictures, slow.gpuMs / slow.pictures, period)
                           .c_str(),
                       true);
-    else if (method != 0 && period > 0 && s.timed >= 24 && s.gpuSumMs / s.timed >= limit)
+    else if (method != 0 && over)
     {
-      const double rest = s.gpuSumMs - s.gpuMaxMs;
-      confirm = !end && !m_upscaleConfirmOverload && s.gpuMaxMs > rest && rest < limit * (s.timed - 1);
+      confirm = oneFrame;
       if (confirm)
         CLog::Log(LOGINFO, "DVBridge: one frame dominated the upscaler timings, checking the next window");
       else
@@ -9519,6 +9550,20 @@ void CWinSystemGbmGLESContext::Hdr10TunnelGuardFrame(double gpuMs, bool missed)
   const double period = DVRefreshPeriodMs();
   const bool trip =
       missed ? m_hdr10TunnelGuard.Missed(period) : m_hdr10TunnelGuard.Frame(gpuMs, period);
+  // Hades: a higher clock of the GPU first, where it may help
+  if (m_gpuPower && !m_hdr10TunnelSlowTold)
+  {
+    const bool holds = m_hdr10TunnelGuard.Hold(m_gpuPower->MayHelp());
+    if (holds || m_hdr10TunnelGuard.Ended())
+    {
+      const auto& w = m_hdr10TunnelGuard.Last();
+      ClockFirst(GPUPOWER::PaceReport::From::TUNNEL, holds, holds,
+                 static_cast<double>(w.late) / KODI::WINDOWING::GBM::HDR10_TUNNEL::CHdr10TunnelGuard::WINDOW,
+                 w.avgMs);
+    }
+    if (holds)
+      return;
+  }
   if (!trip || m_hdr10TunnelSlowTold)
     return;
   m_hdr10TunnelSlowTold = true;
@@ -16431,10 +16476,7 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
     // step-down and the levels under the GUI it is no measure (DVGpuTimerTag(): not measured, below)
     if (timer.upscaled)
     {
-      ++m_upscaleStats.timed;
-      m_upscaleStats.gpuSumMs += ms;
-      m_upscaleStats.gpuMaxMs = std::max(m_upscaleStats.gpuMaxMs, ms);
-      m_upscaleStats.slow.Add(ms, DVRefreshPeriodMs());
+      UpscaleTimed(ms, DVRefreshPeriodMs());
     }
     // Hades: the level of the conversion under the GUI (CDVGuiLevel), where Kodi chooses the
     // fidelity: the frames with GUI elements whose picture the bridge can draw above level 0 are
@@ -16442,20 +16484,28 @@ void CWinSystemGbmGLESContext::DVGpuTimerCollect()
     // plays leaves out the first ones that come after it
     if (m_dvStepForced < 0 && m_dvStepAuto)
     {
+      // (Hades: a higher clock of the GPU first, where it may help: GPUPOWER::CClockRaise)
+      const bool hold = m_gpuPower && m_gpuPower->MayHelp();
       if (timer.gui)
-        DVGuiLevelReport(m_dvGuiLevel.Measured(timer.load, timer.base, timer.drawn, timer.top, ms,
-                                               DVRefreshPeriodMs(),
-                                               timer.paced ? timer.pace : DVStepPace()),
-                         timer.load, timer.base, timer.converts);
+      {
+        const auto step = m_dvGuiLevel.Measured(timer.load, timer.base, timer.drawn, timer.top, ms,
+                                                DVRefreshPeriodMs(),
+                                                timer.paced ? timer.pace : DVStepPace(), hold);
+        GpuPowerGuiPace(GPUPOWER::PaceReport::From::GUI_LEVEL, step);
+        DVGuiLevelReport(step, timer.load, timer.base, timer.converts);
+      }
       else if (timer.guiFree)
         m_dvGuiLevel.Plain();
       // Hades: ... and the step-down level of the frames with GUI elements (CDVGuiStep), of the
       // same frames presented the same ways
       if (timer.guiStep)
-        DVGuiStepReport(m_dvGuiStep.Measured(timer.load, timer.base, timer.ladder, timer.step, ms,
-                                             DVRefreshPeriodMs(),
-                                             timer.paced ? timer.pace : DVStepPace()),
-                        timer.load);
+      {
+        const auto step = m_dvGuiStep.Measured(timer.load, timer.base, timer.ladder, timer.step, ms,
+                                               DVRefreshPeriodMs(),
+                                               timer.paced ? timer.pace : DVStepPace(), hold);
+        GpuPowerGuiPace(GPUPOWER::PaceReport::From::GUI, step);
+        DVGuiStepReport(step, timer.load);
+      }
       else if (timer.guiFree)
         m_dvGuiStep.Plain();
     }
@@ -16790,6 +16840,26 @@ void CWinSystemGbmGLESContext::VideoPicturesEnded()
   m_paceWindow.Restart();
   if (m_gpuPower)
     m_gpuPower->VideoEnded();
+}
+
+KODI::CLOCK_FIRST::Answer CWinSystemGbmGLESContext::ClockFirst(
+    GPUPOWER::PaceReport::From from, bool down, bool behind, double late, double gpuMs)
+{
+  if (!m_gpuPower)
+    return KODI::CLOCK_FIRST::Answer::NO;
+  GPUPOWER::PaceReport report;
+  report.from = from;
+  report.behind = behind;
+  report.lowers = down;
+  report.late = late;
+  report.gpuMs = gpuMs;
+  return m_gpuPower->Waits(report);
+}
+
+KODI::CHROMA::CStepDown::Ask CWinSystemGbmGLESContext::ClockBefore(GPUPOWER::PaceReport::From from)
+{
+  return [this, from](const KODI::CHROMA::CStepDown::Window& w, bool down)
+  { return ClockFirst(from, down, w.behind, static_cast<double>(w.lost + w.over) / w.frames, w.averageMs); };
 }
 
 void CWinSystemGbmGLESContext::GpuPowerPace(const CDVStepDown::Step& step)

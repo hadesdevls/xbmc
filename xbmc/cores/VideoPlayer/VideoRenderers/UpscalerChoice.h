@@ -276,6 +276,38 @@ struct SlowRun
   bool TooSlow() const { return pictures >= PICTURES && gpuMs >= GPU_MS; }
 };
 
+//! The most that a picture drawn with the upscaler may take on average of a refresh: over it, the upscaler goes
+constexpr double LIMIT = 0.85;
+
+//! Pictures drawn with the upscaler, by PICTURES of them (2 s of film): what a higher clock of the GPU is judged by
+//! where the upscaler waits for it (GPUPOWER::CClockRaise): its average of 10 s comes too late for a try of 12 s
+struct PaceRun
+{
+  static constexpr unsigned int PICTURES = 48;
+
+  unsigned int pictures = 0;
+  unsigned int over = 0;
+  double gpuMs = 0.0;
+  double lateBefore = 1.0; //!< the part of the last PICTURES that took more than LIMIT (none yet: all of them)
+
+  //! \return whether they are all there with this one (then Next())
+  bool Add(double ms, double periodMs)
+  {
+    ++pictures;
+    over += periodMs > 0.0 && ms > LIMIT * periodMs ? 1 : 0;
+    gpuMs += ms;
+    return pictures >= PICTURES;
+  }
+  double Average() const { return pictures ? gpuMs / pictures : 0.0; }
+  double Late() const { return pictures ? static_cast<double>(over) / pictures : 0.0; }
+  void Next()
+  {
+    const double late = Late();
+    *this = {};
+    lateBefore = late;
+  }
+};
+
 namespace DETAIL
 {
 inline std::string Lower(const std::string& text)

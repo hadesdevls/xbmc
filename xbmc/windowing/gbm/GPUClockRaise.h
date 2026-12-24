@@ -29,10 +29,18 @@ struct PaceReport
   {
     BRIDGE, //!< a window of the fidelity step-down (CDVStepDown): GPU times and missed refreshes
     RENDERER, //!< a second of the render queue (CPaceWindow): pictures skipped while others wait
+    // ... and a window of what else goes down where the graphics do not keep up (CGPUPowerProfile::Waits()). What one
+    // of them measures is never compared with what another did
+    EXTRAS, //!< bands, sharpness and the colour set by hand (PICTURE_EXTRAS::CMeter)
+    CHROMA, //!< the filter of the chroma (CHROMA::CStepDown)
+    UPSCALER,
+    GUI, //!< native Dolby Vision under menus (CDVGuiStep)
+    GUI_LEVEL, //!< ... and its conversion there (CDVGuiLevel)
+    TUNNEL, //!< HDR over the transport of Dolby Vision (CHdr10TunnelGuard)
   };
   From from{From::RENDERER};
   bool behind{false}; //!< the pictures did not keep up
-  bool lowers{false}; //!< BRIDGE: the fidelity would be lowered for it now
+  bool lowers{false}; //!< all but RENDERER: something of the picture would go down for it now
   bool lowered{false}; //!< BRIDGE: the pictures are drawn with the fidelity lowered already
   double late{0.0}; //!< the part of the pictures that were late or skipped
   double gpuMs{0.0}; //!< the GPU time of a picture; 0: not known
@@ -181,10 +189,10 @@ public:
   {
     if (m_state == State::WATCHING)
     {
-      const bool bridge = report.from == PaceReport::From::BRIDGE;
-      if (!bridge)
+      const bool renderer = report.from == PaceReport::From::RENDERER;
+      if (renderer)
         m_behind = report.behind ? m_behind + 1 : 0;
-      const bool wanted = bridge ? report.lowers || report.lowered : m_behind >= IN_A_ROW;
+      const bool wanted = renderer ? m_behind >= IN_A_ROW : report.lowers || report.lowered;
       if (!wanted || !m_low)
         return Action::NOTHING;
       m_state = State::TRYING;

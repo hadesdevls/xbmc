@@ -14,6 +14,7 @@
 #include <array>
 #include <cmath>
 #include <optional>
+#include <utility>
 
 /*!
  * \file
@@ -245,6 +246,9 @@ class CMeter
 {
 public:
   using Measure = KODI::CHROMA::CStepDown::Measure;
+
+  //! What is waited for before one of them goes (CStepDown::AskBefore())
+  void AskBefore(KODI::CHROMA::CStepDown::Ask ask) { m_steps.AskBefore(std::move(ask)); }
 
   //! A new video
   void Start(Measure measure)

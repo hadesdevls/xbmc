@@ -530,6 +530,16 @@ public:
   //! keep up with it: the picture goes without it for the rest of the video (render thread)
   bool HandColour() const { return m_handChain.part[DVBRIDGE_LUT_PART_COLOUR] != nullptr; }
   void HandColourTooSlow();
+  /*!
+   * \brief Hades: whether something of the picture that would go down, for the graphics do not keep up, waits: a
+   * higher clock of the GPU goes first where it may help (GPUPOWER::CGPUPowerProfile::Waits(): amdgpu alone)
+   * \param from what measured the pictures \param down it would go down now \param behind they did not keep up
+   * \param late the part of them that were late \param gpuMs the GPU time of each, 0: not known
+   */
+  KODI::CLOCK_FIRST::Answer ClockFirst(
+      GPUPOWER::PaceReport::From from, bool down, bool behind, double late, double gpuMs);
+  //! ... for what is measured by the windows of CHROMA::CStepDown (AskBefore())
+  KODI::CHROMA::CStepDown::Ask ClockBefore(GPUPOWER::PaceReport::From from);
   //! Hades: ... whether it was taken back, where the graphics did not keep up with the pictures of the bridge
   bool PictureExtraOut(KODI::PICTURE_EXTRAS::Extra extra) const { return m_bridgeExtras.Out(extra); }
   //! Hades: ... whether an SDR picture leaves an Intel pipe at 8 bits, which drops what the window has between them
@@ -1187,6 +1197,14 @@ private:
   GPUPOWER::CPaceWindow m_paceWindow;
   //! A window of the fidelity step-down, for the clock of the GPU
   void GpuPowerPace(const CDVStepDown::Step& step);
+  //! ... and of the levels under the GUI (CDVGuiStep, CDVGuiLevel)
+  template<typename Step>
+  void GpuPowerGuiPace(GPUPOWER::PaceReport::From from, const Step& step)
+  {
+    if (step.frames)
+      ClockFirst(from, step.held, step.behind,
+                 step.presented ? static_cast<double>(step.lost) / step.presented : 0.0, step.averageMs);
+  }
   std::unique_ptr<CDVBridgeGLES> m_dvBridge;
   //! Hades: HDR10 measured as Dolby Vision (DVMeasurePicture(), DVMeasuredMetadata()): the
   //! measurement on the GPU and the decisions made of it, the epoch that tells the measurements of
@@ -1376,6 +1394,13 @@ private:
     unsigned int mapped = 0, kept = 0, notMapped = 0, timed = 0;
     double gpuSumMs = 0, gpuMaxMs = 0;
     KODI::UPSCALER::SlowRun slow; //!< (the upscaler's: too slow before its 10 s are over)
+    void Add(double ms, double periodMs)
+    {
+      slow.Add(ms, periodMs);
+      ++timed;
+      gpuSumMs += ms;
+      gpuMaxMs = std::max(gpuMaxMs, ms);
+    }
   };
   Hdr10AdaptStats m_hdr10AdaptStats{};
   struct Hdr10AdaptTimer
@@ -1422,6 +1447,10 @@ private:
   std::atomic<int> m_upscaleMethod{0};
   std::atomic<bool> m_upscaleDisabled{false};
   bool m_upscaleConfirmOverload = false; //!< renderer only, one frame dominated the previous window
+  KODI::UPSCALER::PaceRun m_upscalePace; //!< what a higher clock is judged by (UpscaleTimed())
+  KODI::CLOCK_FIRST::CHold m_upscaleHold; //!< the upscaler waits for it (UpscaleStatsLog())
+  //! A picture drawn with the upscaler took that of the GPU
+  void UpscaleTimed(double ms, double periodMs);
   std::string m_upscaleTold;
   // Player information. Never infer what ran from the preferences button.
   bool m_conversionCopied{false};

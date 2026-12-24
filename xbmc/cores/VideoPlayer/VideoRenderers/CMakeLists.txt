@@ -13,6 +13,7 @@ set(SOURCES ActiveAreaZoom.cpp
 
 set(HEADERS ActiveAreaZoom.h
             BaseRenderer.h
+            ClockFirst.h
             ColorManager.h
             DebugInfo.h
             OverlayRenderer.h

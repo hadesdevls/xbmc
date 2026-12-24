@@ -111,6 +111,8 @@ public:
     unsigned int over = 0;
     unsigned int presented = 0;
     unsigned int lost = 0;
+    bool behind = false; //!< Hades: the frames of the window did not keep up
+    bool held = false; //!< Hades: ... and the level would have changed for it, but was told to wait
     double estimateMs = 0; //!< DOWN: what the level below would take now; NO_GAIN: what it took
   };
 
@@ -123,7 +125,8 @@ public:
 
   //! The GPU time of a frame with GUI elements whose picture the bridge can draw above level 0, up
   //! to top, drawn at the level drawn, while the video played, presented at that pace
-  Step Measured(uint64_t format, int step, int drawn, int top, double ms, double periodMs, Pace pace)
+  Step Measured(uint64_t format, int step, int drawn, int top, double ms, double periodMs, Pace pace,
+                bool hold = false)
   {
     if (format == 0 || !(ms > 0) || !std::isfinite(ms) || !(periodMs > 0) || !std::isfinite(periodMs))
       return Step();
@@ -157,7 +160,7 @@ public:
     w.over += ms > LOADED_WAITING * periodMs ? 1 : 0;
     if (++w.count < WINDOW)
       return Step();
-    return Decide(f, std::clamp(top, 0, LEVELS - 1));
+    return Decide(f, std::clamp(top, 0, LEVELS - 1), hold);
   }
 
   //! A frame with GUI elements whose picture the bridge can draw above level 0 was presented, at
@@ -253,6 +256,7 @@ private:
     unsigned int sinceLevel = 0; //!< measured frames at its level since it was reached
     std::array<unsigned int, LEVELS> wait{0, RELEASE_WAIT, RELEASE_WAIT};
     unsigned int behind = 0; //!< windows in a row that were behind
+    unsigned int held = 0; //!< Hades: ... of those, the ones that it was held for
     //! measured frames still to pass before each level may be raised to again (it saved nothing)
     std::array<unsigned int, LEVELS> blocked{};
     unsigned int skip = SKIP;
@@ -323,7 +327,7 @@ private:
     return step;
   }
 
-  Step Decide(Format& f, int top)
+  Step Decide(Format& f, int top, bool hold)
   {
     const Window w = f.window;
     f.window = Window();
@@ -382,12 +386,22 @@ private:
     }
     f.knownMs[level] = average;
 
+    step.behind = behind;
     if (behind)
     {
       // frame ahead comes first; one window could have been slow for another reason
       if (level >= top || w.pace == Pace::PENDING || f.blocked[level + 1] > 0 ||
           (!beyond && ++f.behind < 2))
         return step;
+      // Hades: a higher clock of the GPU first, as CDVStepDown
+      if (hold && f.held < CDVStepDown::HOLD_WINDOWS)
+      {
+        ++f.held;
+        f.behind = 1;
+        step.held = true;
+        return step;
+      }
+      f.held = 0;
       f.behind = 0;
       // it came down from the level above and does not keep up after all: that level waits
       // longer before it comes down again
@@ -398,6 +412,7 @@ private:
       return To(f, level + 1, Change::UP, step);
     }
     f.behind = 0;
+    f.held = 0;
     // it kept up for a minute of film after coming down: the wait of the level above is back to
     // its start
     if (known && f.downFrom == level + 1 && (f.downKept += w.count) >= RELEASE_WAIT)

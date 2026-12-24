@@ -95,6 +95,8 @@ public:
     unsigned int over = 0;
     unsigned int presented = 0;
     unsigned int lost = 0;
+    bool behind = false; //!< Hades: the frames of the window did not keep up
+    bool held = false; //!< Hades: ... and the level would have changed for it, but was told to wait
     double estimateMs = 0; //!< FITS: what the level above would take now
     std::array<double, LEVELS> knownMs{}; //!< what each level took (0: not known)
   };
@@ -123,7 +125,7 @@ public:
    *        drawn
    */
   Step Measured(uint64_t format, int base, unsigned int ladder, int drawn, double ms, double periodMs,
-                Pace pace)
+                Pace pace, bool hold = false)
   {
     if (format == 0 || !Applies(base, ladder) || !(ms > 0) || !std::isfinite(ms) ||
         !(periodMs > 0) || !std::isfinite(periodMs))
@@ -157,7 +159,7 @@ public:
     w.over += ms > LOADED_WAITING * periodMs ? 1 : 0;
     if (++w.count < WINDOW)
       return Step();
-    return Decide(f);
+    return Decide(f, hold);
   }
 
   //! A frame with GUI elements whose picture did not stand still was presented, at that pace, and
@@ -249,6 +251,7 @@ private:
     Window window;
     unsigned int skip = SKIP;
     unsigned int behind = 0; //!< windows in a row that were behind, at its level
+    unsigned int held = 0; //!< Hades: ... of those, the ones that it was held for
     //! no level keeps up, at the pace of then: it is at the fastest
     bool exhausted = false;
     Pace exhaustedPace = Pace::PENDING;
@@ -383,7 +386,7 @@ private:
   }
 
   //! A window of the format has ended (as CDVStepDown::Decide(), from the base down)
-  Step Decide(Format& f)
+  Step Decide(Format& f, bool hold)
   {
     const Window w = f.window;
     f.window = Window();
@@ -439,6 +442,7 @@ private:
     if (f.exhausted && w.pace != Pace::PENDING && f.exhaustedPace != w.pace)
       f.exhausted = false;
 
+    step.behind = behind;
     if (behind)
     {
       // frame ahead comes first; one window could have been slow for another reason
@@ -446,6 +450,15 @@ private:
         return step;
       if (!beyond && ++f.behind < 2)
         return step;
+      // Hades: a higher clock of the GPU first, as CDVStepDown
+      if (hold && f.held < CDVStepDown::HOLD_WINDOWS)
+      {
+        ++f.held;
+        f.behind = 1;
+        step.held = true;
+        return step;
+      }
+      f.held = 0;
       f.behind = 0;
       // a level it went up to that does not keep up after all: it waits longer before it goes up
       // again
@@ -474,6 +487,7 @@ private:
     }
 
     f.behind = 0;
+    f.held = 0;
     if (!known)
       return step;
     // it keeps up here
