@@ -166,6 +166,8 @@ struct Search
   bool none{false}; //!< there is no add-on for it
   std::vector<Found> found;
   int taking{-1};
+  int took{-1}; //!< the last one that was taken, and whether it is in the film now
+  bool good{false};
 };
 Search g_search;
 
@@ -177,7 +179,7 @@ void SearchSubtitles(const CAnswer& answer)
   // (each one asks every add-on again, and they ask the Internet: one at a time)
   if (g_search.waiting > 0 && g_search.film == film && Clock() - g_search.since < SEARCH_MS)
     return answer(Result::BUSY);
-  g_search = {g_search.serial + 1, Clock(), film, 0, false, {}, -1};
+  g_search = {.serial = g_search.serial + 1, .since = Clock(), .film = film, .found = {}};
   ADDON::VECADDONS services;
   CServiceBroker::GetAddonMgr().GetAddons(services, ADDON::AddonType::SUBTITLE_MODULE);
   g_search.none = services.empty();
@@ -209,8 +211,12 @@ void TakeSubtitle(int which, const CAnswer& answer)
       g_search.film != g_application.CurrentFileItem().GetPath())
     return answer(Result::NOTHING);
   g_search.taking = which;
+  g_search.took = -1;
+  // (it is asked of a site in the Internet, and that can take longer than a page waits for an answer: how it ended is said
+  // in what the phones are told, TellFilm())
+  answer(Result::DONE);
   CServiceBroker::GetJobManager()->Submit(
-      [item = g_search.found[which].item, answer, serial = g_search.serial, film = g_search.film]
+      [item = g_search.found[which].item, which, serial = g_search.serial, film = g_search.film]
       {
         CURL url(item->GetURL());
         if (url.GetOption("action").empty())
@@ -219,13 +225,16 @@ void TakeSubtitle(int which, const CAnswer& answer)
         XFILE::CDirectory::GetDirectory(url.Get(), *items, "", XFILE::DIR_FLAG_DEFAULTS);
         // (what plays is of the application: it may change while another thread reads what it is)
         OnApplication(
-            [serial, items, item, answer, film]
+            [serial, items, item, which, film]
             {
-              const auto done = [serial, answer](bool good)
+              const auto done = [serial, which](bool good)
               {
-                answer(good ? Result::DONE : Result::NOTHING);
-                if (g_search.serial == serial)
-                  g_search.taking = -1;
+                // (another one was taken meanwhile, or another search began)
+                if (g_search.serial != serial || g_search.taking != which)
+                  return;
+                g_search.taking = -1;
+                g_search.took = which;
+                g_search.good = good;
               };
               // (not for the next film, if this one ended meanwhile)
               if (items->IsEmpty() || film != g_application.CurrentFileItem().GetPath())
@@ -441,6 +450,11 @@ void TellFilm(const Tell& tell)
       subs["none"] = true;
     if (g_search.taking >= 0)
       subs["taking"] = g_search.taking;
+    if (g_search.took >= 0)
+    {
+      subs["took"] = g_search.took;
+      subs["good"] = g_search.good;
+    }
     CVariant found(CVariant::VariantTypeArray);
     for (const Found& one : g_search.found)
     {

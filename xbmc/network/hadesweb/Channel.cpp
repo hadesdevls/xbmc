@@ -404,8 +404,15 @@ void CChannel::Ordered(uint32_t exchange, View box, int64_t now)
   const Phone* phone = m_phones.Find(session->phone);
   if (!phone || !May(phone->level, order->op))
     return result(Result::LEVEL);
-  if (order->op == Op::MORE)
-    return session->rest.empty() ? result(Result::NOTHING) : AnswerWithRest(*session, exchange, n);
+  if (order->op == Op::MORE || order->op == Op::MORE_OF)
+  {
+    // (the first four bytes of the number are enough to tell the few that there are; without one, it is the last)
+    auto& rests = session->rests;
+    const auto rest = order->op == Op::MORE ? rests.end() - (rests.empty() ? 0 : 1)
+                                            : std::ranges::find_if(rests, [&order](const Rest& one)
+                                                                   { return static_cast<int32_t>(one.of & INT32_MAX) == order->number; });
+    return rest == rests.end() ? result(Result::NOTHING) : AnswerWithRest(*session, exchange, n, rest);
+  }
   if (order->op == Op::UPLOAD && !m_host.TakesFiles())
     return result(Result::NOTHING);
   if (order->op == Op::UPLOAD)
@@ -425,7 +432,11 @@ void CChannel::Ordered(uint32_t exchange, View box, int64_t now)
     session->upload.insert(session->upload.end(), order->piece.begin(), order->piece.end());
     return result(Result::DONE);
   }
-  if (session->waiting >= MOST_WAITING)
+  const bool live = order->op == Op::LIVE;
+  // (of those that wait for something new there is one: another one is of a page that shows something else now)
+  if (live && session->live)
+    Done(session->live, Result::NOTHING);
+  if (!live && session->waiting >= MOST_WAITING)
     return result(Result::BUSY);
   if (const uint32_t most = FindRule(static_cast<uint8_t>(order->op))->takes)
   {
@@ -436,8 +447,11 @@ void CChannel::Ordered(uint32_t exchange, View box, int64_t now)
   order->level = phone->level;
   order->from = phone->id;
   order->by = phone->name;
-  ++session->waiting;
   const uint64_t ticket = ++m_ticket;
+  if (live)
+    session->live = ticket;
+  else
+    ++session->waiting;
   m_waiting[ticket] = {session->sid, exchange, n};
   m_host.Carry(ticket, phone->level, *order);
 }
@@ -448,21 +462,20 @@ void CChannel::AnswerWith(Session& session, uint32_t exchange, uint64_t n, Resul
 }
 
 //! The next piece of what this phone asked for
-void CChannel::AnswerWithRest(Session& session, uint32_t exchange, uint64_t n)
+void CChannel::AnswerWithRest(Session& session, uint32_t exchange, uint64_t n, std::vector<Rest>::iterator rest)
 {
-  const size_t size = std::min(session.rest.size() - session.restAt, MOST_PACKET - 64);
-  const bool more = session.restAt + size < session.rest.size();
+  const size_t size = std::min(rest->data.size() - rest->at, MOST_PACKET - 64);
+  const bool more = rest->at + size < rest->data.size();
   Bytes plain{'d'};
+  plain.reserve(10 + size);
   Put(plain, n);
   plain.push_back(more ? 1 : 0);
-  const auto from = session.rest.begin() + static_cast<std::ptrdiff_t>(session.restAt);
+  const auto from = rest->data.begin() + static_cast<std::ptrdiff_t>(rest->at);
   plain.insert(plain.end(), from, from + static_cast<std::ptrdiff_t>(size));
-  session.restAt += size;
+  rest->at += size;
+  rest->since = m_now;
   if (!more)
-  {
-    session.rest = Bytes();
-    session.restAt = 0;
-  }
+    session.rests.erase(rest);
   Answer(session, exchange, plain);
 }
 
@@ -478,12 +491,17 @@ void CChannel::Done(uint64_t ticket, Result result, Bytes&& given, What what)
   Session* session = Find(order.sid);
   if (!session)
     return Refuse(order.exchange, Refusal::SESSION);
-  --session->waiting;
+  if (session->live == ticket)
+    session->live = 0;
+  else
+    --session->waiting;
   if (result == Result::DONE && what == What::DATA && given.size() <= MOST_DATA)
   {
-    session->rest = std::move(given);
-    session->restAt = 0;
-    return AnswerWithRest(*session, order.exchange, order.n);
+    // (one that a page did not ask for to its end, as it does when it is cut, leaves its place)
+    if (session->rests.size() >= MOST_RESTS)
+      session->rests.erase(session->rests.begin());
+    session->rests.push_back({order.n, std::move(given), 0, m_now});
+    return AnswerWithRest(*session, order.exchange, order.n, session->rests.end() - 1);
   }
   if (result == Result::DONE && !given.empty() && given.size() <= MOST_PACKET - 64)
   {
@@ -961,6 +979,7 @@ void CChannel::Tick(int64_t now)
     // (a file that did not go on, and that no order took)
     if (!s->upload.empty() && now - s->uploadAt >= UNUSED_MS)
       s->upload = Bytes();
+    std::erase_if(s->rests, [now](const Rest& rest) { return now - rest.since >= REST_MS; });
     if (now - s->said >= PULSE_MS)
       s->stranger ? Say(*s, "{}", now) : Update(*s, now);
   }

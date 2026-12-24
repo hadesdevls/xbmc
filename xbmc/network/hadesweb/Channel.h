@@ -113,6 +113,8 @@ public:
   static constexpr int64_t WINDOW_MS = 120 * 1000; //!< to let a phone in
   static constexpr int64_t HANDSHAKE_MS = 10 * 1000;
   static constexpr int64_t UNUSED_MS = 60 * 1000; //!< a session that nobody listens to
+  static constexpr int64_t REST_MS = 20 * 1000; //!< the rest of a long answer that nobody asks for
+  static constexpr size_t MOST_RESTS = 3; //!< long answers of a session on the way at once
   static constexpr int64_t PULSE_MS = 10 * 1000; //!< something is said to who listens at least this often
 
   CChannel(IHost& host, CPhones& phones) : m_host(host), m_phones(phones) {}
@@ -170,6 +172,13 @@ public:
 private:
   static constexpr uint32_t NO_EXCHANGE = 0;
 
+  struct Rest
+  {
+    uint64_t of{0}; //!< the n of the order
+    Bytes data;
+    size_t at{0}; //!< what was given already
+    int64_t since{0}; //!< ... and when
+  };
   struct Session
   {
     SessionId sid{};
@@ -182,10 +191,10 @@ private:
     uint32_t stream{NO_EXCHANGE};
     int64_t said{0};
     int waiting{0}; //!< orders that are being carried out
+    uint64_t live{0}; //!< ... but that of Op::LIVE, that waits for something new: its ticket
     std::map<std::string, uint64_t, std::less<>> told; //!< the revision of each section, twice, and one where it was more
     std::string me;
-    Bytes rest; //!< of an answer that did not go in one packet, from restAt on
-    size_t restAt{0};
+    std::vector<Rest> rests; //!< of the answers that did not go in one packet, the last one at the end
     Bytes upload; //!< a file that came in pieces, for the order that takes it
     int64_t uploadAt{0}; //!< ... when its last one did
     // of a phone that asks to be let in
@@ -240,7 +249,7 @@ private:
   bool Seal(Session& session, uint8_t type, uint8_t way, View plain, Bytes& box);
   void Answer(Session& session, uint32_t exchange, View plain);
   void AnswerWith(Session& session, uint32_t exchange, uint64_t n, Result result);
-  void AnswerWithRest(Session& session, uint32_t exchange, uint64_t n);
+  void AnswerWithRest(Session& session, uint32_t exchange, uint64_t n, std::vector<Rest>::iterator rest);
   void Say(Session& session, std::string json, int64_t now);
   void Update(Session& session, int64_t now);
   Session* Opened(View box, uint8_t type, Bytes& plain, int64_t now);

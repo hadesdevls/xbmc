@@ -23,6 +23,7 @@
 #include "favourites/FavouritesService.h"
 #include "favourites/FavouritesURL.h"
 #include "filesystem/Directory.h"
+#include "filesystem/File.h"
 #include "guilib/GUIBaseContainer.h"
 #include "guilib/GUIComponent.h"
 #include "guilib/GUIControlGroup.h"
@@ -53,6 +54,7 @@
 #include <algorithm>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <set>
 #include <string>
 #include <unordered_map>
@@ -111,6 +113,12 @@ int Number(const Item& item)
   return g_last;
 }
 
+//! What is being watched. It is told without a number: with one it would take the place of the same film in the lists
+Item Playing()
+{
+  return Player()->IsPlaying() ? std::make_shared<CFileItem>(g_application.CurrentFileItem()) : nullptr;
+}
+
 Item Of(int number)
 {
   const auto it = g_items.find(number);
@@ -156,6 +164,62 @@ Bytes Jpeg(CTexture& texture, uint32_t width)
   return made ? Bytes(data, data + size) : Bytes();
 }
 
+/*!
+ * \brief The file that Kodi keeps of a picture, on a thread that may wait for the disk
+ *
+ * One that it does not have yet comes from wherever it is, which can take as long as a server in the Internet wants: that is
+ * done apart, once for all who ask, and whoever asks is told to come back (Result::BUSY).
+ * \return the file; or none, and why
+ */
+std::mutex g_artLock;
+std::set<std::string> g_coming;
+std::map<std::string, int64_t> g_missing; //!< those that could not be had, and when that was
+constexpr int64_t MISSING_MS = 5 * 60 * 1000; //!< before another try
+constexpr size_t MOST_MISSING = 500;
+
+std::string Kept(const std::string& art, Result& why)
+{
+  why = Result::NOTHING;
+  if (art.empty())
+    return "";
+  const auto cache = CServiceBroker::GetTextureCache();
+  bool mayBeOld = false;
+  const std::string kept = cache->CheckCachedImage(art, mayBeOld);
+  if (!kept.empty() && XFILE::CFile::Exists(kept))
+  {
+    // (as Kodi does with its own: this one now, and if the file that it is of has changed, the new one the next time)
+    if (mayBeOld)
+      cache->BackgroundCacheImage(art);
+    return kept;
+  }
+  {
+    const std::lock_guard lock(g_artLock);
+    if (const auto it = g_missing.find(art); it != g_missing.end())
+    {
+      if (Clock() - it->second < MISSING_MS)
+        return "";
+      g_missing.erase(it);
+    }
+    why = Result::BUSY;
+    if (!g_coming.insert(art).second)
+      return "";
+  }
+  CServiceBroker::GetJobManager()->Submit(
+      [art, cache]
+      {
+        const bool good = !cache->CacheImage(art).empty();
+        const std::lock_guard lock(g_artLock);
+        g_coming.erase(art);
+        if (good)
+          return;
+        if (g_missing.size() >= MOST_MISSING)
+          g_missing.clear();
+        g_missing[art] = Clock();
+      },
+      CJob::PRIORITY_FETCH);
+  return "";
+}
+
 //! A large one goes in parts
 void Say(Bytes&& image, const CAnswer& answer)
 {
@@ -188,10 +252,9 @@ std::string Story(std::string text)
   return text;
 }
 
-CVariant Brief(const Item& item)
+CVariant About(const Item& item)
 {
   CVariant out(CVariant::VariantTypeObject);
-  out["id"] = Number(item);
   out["t"] = Title(*item);
   if (item->IsFolder())
     out["dir"] = true;
@@ -219,9 +282,16 @@ CVariant Brief(const Item& item)
   return out;
 }
 
-CVariant Card(const Item& item)
+CVariant Brief(const Item& item)
 {
-  CVariant out = Brief(item);
+  CVariant out = About(item);
+  out["id"] = Number(item);
+  return out;
+}
+
+CVariant Card(const Item& item, bool numbered)
+{
+  CVariant out = numbered ? Brief(item) : About(item);
   if (item->HasVideoInfoTag())
   {
     const CVideoInfoTag& tag = *item->GetVideoInfoTag();
@@ -636,10 +706,13 @@ void GivePicture(const CFileItem& item, bool wide, uint32_t most, const CAnswer&
         // (a list of the library comes without its pictures: whoever draws one looks for them)
         if (Art(*one, wide).empty() && one->HasVideoInfoTag() && one->GetVideoInfoTag()->m_iDbId > 0)
           CVideoThumbLoader().FillLibraryArt(*one);
-        const std::string art = Art(*one, wide);
-        const std::string cached = art.empty() ? "" : CServiceBroker::GetTextureCache()->CacheImage(art);
-        const auto texture = cached.empty() ? nullptr : CTexture::LoadFromFile(cached, most, most * 3 / 2, CAspectRatio::KEEP);
-        Say(texture ? Jpeg(*texture, most) : Bytes(), answer);
+        Result why = Result::NOTHING;
+        const std::string kept = Kept(Art(*one, wide), why);
+        if (kept.empty())
+          return answer(why);
+        const auto texture = CTexture::LoadFromFile(kept, most, most * 3 / 2, CAspectRatio::KEEP);
+        Bytes image = texture ? Jpeg(*texture, most) : Bytes();
+        image.empty() ? answer(Result::NOTHING) : Say(std::move(image), answer);
       },
       CJob::PRIORITY_NORMAL);
 }
@@ -723,7 +796,8 @@ void Library(const Order& order, const CAnswer& answer)
     default:
       break;
   }
-  const Item item = Of(order.number);
+  // (the rule of each order says which ones may be of what plays)
+  const Item item = order.number ? Of(order.number) : Playing();
   if (!item)
     return answer(Result::NOTHING);
   switch (order.op)
@@ -731,7 +805,7 @@ void Library(const Order& order, const CAnswer& answer)
     case Op::ART:
       return GivePicture(*item, true, 720, answer);
     case Op::CARD:
-      return answer(Card(item));
+      return answer(Card(item, order.number != 0));
     case Op::CARD_ART:
       return GivePicture(*item, true, 1080, answer);
     case Op::PLAY:

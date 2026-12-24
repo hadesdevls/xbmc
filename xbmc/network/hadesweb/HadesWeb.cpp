@@ -609,6 +609,11 @@ void CHadesWeb::Carry(uint64_t ticket, Level level, const Order& order)
     const bool clean = order.op == Op::START_CLEAN && order.number;
     return Done(ticket, HELPER::Do(clean ? HELPER::CLEAN : HELPER::RESTART_KODI) ? Result::DONE : Result::NOTHING);
   }
+  // (it waits for a picture, and it comes many times a second: neither is for the thread that draws the film. Who may ask
+  // for it was seen already, and no window counts for it: Check())
+  if (order.op == Op::LIVE)
+    return PARTS::Live(LiveAsk(order.number), PARTS::CAnswer([this, ticket](Result result, Bytes&& given, CChannel::What what)
+                                                             { Done(ticket, result, std::move(given), what); }));
   OnApplication([this, ticket, level, order] { Perform(ticket, level, order); });
 }
 
@@ -738,10 +743,17 @@ void CHadesWeb::Perform(uint64_t ticket, Level level, const Order& order)
       gui->GetWindowManager().ActivateWindow(WINDOW_HOME);
       return;
     case Op::PLAY_PAUSE:
-      // (a key for home automation asks for one of the two: it is so already)
-      if (plays && order.number && (order.number == HADESWEB::ONLY_PAUSE) == player->IsPaused())
+    case Op::PAUSE_TO:
+    {
+      if (!plays || (order.op == Op::PLAY_PAUSE && !order.number))
+        return act(plays, CAction(ACTION_PLAYER_PLAYPAUSE));
+      // A page, and a key for home automation, ask for one of the two: where it is so already there is nothing to do. What
+      // goes fast forward is not paused, nor playing: the one action for both would only bring it back to its speed
+      const bool pause = order.number == (order.op == Op::PAUSE_TO ? 1 : HADESWEB::ONLY_PAUSE), paused = player->IsPaused();
+      if (pause ? paused : !paused && player->GetPlaySpeed() == 1.0f)
         return Done(ticket, Result::DONE);
-      return act(plays, CAction(ACTION_PLAYER_PLAYPAUSE));
+      return act(true, CAction(pause ? ACTION_PAUSE : ACTION_PLAYER_PLAY));
+    }
     case Op::STOP:
       return act(plays, CAction(ACTION_STOP));
     case Op::CHAPTER:
@@ -865,6 +877,8 @@ void CHadesWeb::Gather()
       }
       else if (tag.HasYear())
         more = std::to_string(tag.GetYear());
+      if (!tag.m_strPlot.empty() || !tag.m_strPlotOutline.empty())
+        now["about"] = true;
     }
     else if (item.HasMusicInfoTag())
     {

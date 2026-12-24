@@ -188,9 +188,12 @@ void CService::Looked(std::function<void(CChannel&, int64_t)> what)
 
 void CService::Carry(uint64_t ticket, Level level, const Order& order)
 {
-  // (what an order changes is seen at once)
-  m_busyUntil = Now() + BUSY_FOR_MS;
-  m_lookAt = std::min(m_lookAt, Now() + LOOK_BUSY_MS / 2);
+  // (what an order changes is seen at once; what only looks changes nothing, and a page that is open looks all the time)
+  if (!OnlyLooks(order.op))
+  {
+    m_busyUntil = Now() + BUSY_FOR_MS;
+    m_lookAt = std::min(m_lookAt, Now() + LOOK_BUSY_MS / 2);
+  }
   m_app.Carry(ticket, level, order);
 }
 

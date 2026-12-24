@@ -278,12 +278,32 @@ void State(const CAnswer& answer)
 
 // ---------------------------------------------------------------------------------- the log and the report
 
-void Log(bool all, const CAnswer& answer)
+//! What tells one state of the log from another: 2 to 2^30 - 1 (1: a page that has none of it yet)
+int LogMark(const std::string& log)
+{
+  struct stat now{};
+  if (stat(log.c_str(), &now) != 0)
+    return 2;
+  const uint64_t mark = static_cast<uint64_t>(now.st_size) * 31 + static_cast<uint64_t>(now.st_ino);
+  return static_cast<int>(mark % ((1u << 30) - 2)) + 2;
+}
+
+/*!
+ * \brief The log. \p has 0: as it is now; else a page follows it, and has the one with that mark: Result::NOTHING while it is
+ *        the same, and then the mark of the new one, in a line of its own before it
+ *
+ * All of it goes through the filter each time, and not only what is new: the filter takes out names that it learns from
+ * what was said before.
+ */
+void Log(bool all, int has, const CAnswer& answer)
 {
   InBackground(
-      [all, answer]
+      [all, has, answer]
       {
         const std::string log = CSpecialProtocol::TranslatePath("special://logpath/kodi.log");
+        const int mark = has ? LogMark(log) : 0;
+        if (has && mark == has)
+          return answer(Result::NOTHING);
         // (Kodi's own folder: it has no quotes, and nothing else goes in the command)
         if (access(FILTER, R_OK) != 0 || log.find('\'') != std::string::npos)
           return answer(Result::NOTHING);
@@ -292,12 +312,14 @@ void Log(bool all, const CAnswer& answer)
                                   "'^[^ ]+ [^ ]+ T:[0-9]+ +(error|critical|fatal|warning) <' '" +
                                   log + "' | tail -n 600; }";
         std::string text;
-        const int status = Run((all ? kodi : wrong) + " 2>/dev/null | /bin/sh " + FILTER + " 2>/dev/null", text,
-                               CChannel::MOST_DATA);
+        // (what plays goes before who reads it as it is written)
+        const int status = Run((all ? kodi : wrong) + " 2>/dev/null | " + (has ? "nice -n 15 " : "") + "/bin/sh " + FILTER +
+                                   " 2>/dev/null",
+                               text, CChannel::MOST_DATA - 16);
         // (cut short: the filter failed, and what it left is not whole)
         if (status != 0)
           return answer(Result::NOTHING);
-        answer.Data(std::move(text));
+        answer.Data(has ? std::to_string(mark) + "\n" + text : std::move(text));
       });
 }
 
@@ -559,7 +581,7 @@ void Pc(const Order& order, const CAnswer& answer)
     case Op::PC:
       return State(answer);
     case Op::LOG:
-      return Log(order.number != 0, answer);
+      return Log(order.number & 1, order.number >> 1, answer);
     case Op::REPORT:
       return MakeReport(answer);
     case Op::REPORT_PART:

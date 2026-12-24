@@ -1,5 +1,6 @@
 set(SOURCES Channel.cpp
             HadesWeb.cpp
+            Live.cpp
             Noise.cpp
             Parts.cpp
             Phones.cpp
@@ -27,6 +28,7 @@ set(HEADERS Actions.h
             HadesWeb.h
             History.h
             InputLevel.h
+            Live.h
             Moments.h
             NextUp.h
             Noise.h

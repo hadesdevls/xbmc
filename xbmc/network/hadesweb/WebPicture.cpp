@@ -7,6 +7,7 @@
  */
 
 #include "FileItem.h"
+#include "Live.h"
 #include "Parts.h"
 #include "ServiceBroker.h"
 #include "application/Application.h"
@@ -40,12 +41,15 @@
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
 #endif
 #ifdef HAVE_GBM
+#include "utils/DisplayInfo.h"
 #include "windowing/gbm/WinSystemGbm.h"
 #endif
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cmath>
+#include <functional>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -686,12 +690,12 @@ CVariant Past(int from)
   return out;
 }
 
-std::string Coded(const std::vector<uint8_t>& bytes, size_t from = 0, size_t count = std::string::npos)
+std::string Coded(View bytes)
 {
-  from = std::min(from, bytes.size());
-  count = std::min(count, bytes.size() - from);
-  return Base64::Encode(reinterpret_cast<const char*>(bytes.data()) + from, static_cast<unsigned int>(count));
+  return Base64::Encode(reinterpret_cast<const char*>(bytes.data()), static_cast<unsigned int>(bytes.size()));
 }
+//! Where the bytes of a graph go: in what is told, as text (Meters()), or after it (CLive)
+using PutGraph = std::function<void(CVariant& in, const char* name, View bytes)>;
 
 CVariant Numbers(const HADES_SCOPES::Signal& signal, const HADES_SCOPES::Stats& s)
 {
@@ -719,32 +723,24 @@ CVariant Numbers(const HADES_SCOPES::Signal& signal, const HADES_SCOPES::Stats& 
   return out;
 }
 
-CVariant Meters(int which)
+//! The light of the last pictures costs the film nothing, so it goes on while the analyser rests; one that has none of
+//! them yet gets all that there are, and then only those since the time before
+void LastOnes(CVariant& out, bool all, const PutGraph& put)
+{
+  HADES_SCOPES::AskLastPictures();
+  double from = 0.0;
+  std::vector<uint8_t> last;
+  if (!HADES_SCOPES::TakeLastPictures(all ? HADES_SCOPES::CLastPictures::SECONDS : 1.5, from, last))
+    return;
+  out["last"]["s"] = from;
+  put(out["last"], "f", last);
+}
+
+//! What was measured, and the graphs that are wanted
+void Figures(CVariant& out, const HADES_SCOPES::Afar& afar, int which, const PutGraph& put)
 {
   using namespace HADES_SCOPES;
-  Afar afar;
-  CVariant out(CVariant::VariantTypeObject);
-  const auto has = static_cast<uint64_t>(which >> 8);
-  // (the light of the last pictures costs the film nothing, so it goes on while the analyser rests; one that has none of
-  // them yet gets all that there are, and then only those since the time before)
-  if (which & 16)
-  {
-    AskLastPictures();
-    double from = 0.0;
-    std::vector<uint8_t> last;
-    if (TakeLastPictures(has ? 1.5 : CLastPictures::SECONDS, from, last))
-    {
-      out["last"]["s"] = from;
-      out["last"]["f"] = Coded(last);
-    }
-  }
-  if (!TakeAfar(afar, has))
-  {
-    out["g"] = static_cast<int64_t>(has);
-    return out;
-  }
   const Shown& s = afar.shown;
-  out["g"] = static_cast<int64_t>(afar.generation & 0x7FFFFF);
   out["state"] = s.state == State::MEASURED     ? "on"
                  : s.state == State::NO_COMPUTE ? "nogl"
                  : s.state == State::OWN_PLANE  ? "plane"
@@ -756,7 +752,7 @@ CVariant Meters(int which)
   const auto& cache = CServiceBroker::GetDataCacheCore();
   out["lost"] = cache.GetVideoDropped() + cache.GetVideoSkipped();
   if (s.state != State::MEASURED)
-    return out;
+    return;
   out["out"] = Numbers(s.output, s.outStats);
   // (of the picture, what the film has detail in that goes out as one light: only where the film was measured)
   if (s.lostPercent >= 0.0)
@@ -804,9 +800,9 @@ CVariant Meters(int which)
   out["at"] = std::move(place);
   if (which & 1)
   {
-    out["hist"] = Coded(afar.numbers.histogram);
+    put(out, "hist", afar.numbers.histogram);
     if (!afar.numbers.histogramIn.empty())
-      out["histin"] = Coded(afar.numbers.histogramIn);
+      put(out, "histin", afar.numbers.histogramIn);
     CVariant curve(CVariant::VariantTypeArray);
     for (const auto& [in, to] : afar.numbers.curve)
     {
@@ -818,13 +814,32 @@ CVariant Meters(int which)
     if (!curve.empty())
       out["curve"] = std::move(curve);
   }
-  constexpr size_t PLANE = static_cast<size_t>(NUMBER_COLUMNS) * NUMBER_LEVELS / 2;
+  const View wave(afar.numbers.wave);
+  const size_t plane = std::min(wave.size(), static_cast<size_t>(NUMBER_COLUMNS) * NUMBER_LEVELS / 2);
   if (which & 8)
-    out["rgb"] = Coded(afar.numbers.wave, PLANE);
-  else if (which & 2)
-    out["wave"] = Coded(afar.numbers.wave, 0, PLANE);
+    put(out, "rgb", wave.subspan(plane));
+  if (which & 2)
+    put(out, "wave", wave.first(plane));
   if (which & 4)
-    out["chart"] = Coded(afar.numbers.chart);
+    put(out, "chart", afar.numbers.chart);
+}
+
+/*!
+ * \brief The same twice a second, and only when it is asked for: what the pages of 3.0 do, of which there may be one open while
+ *        Kodi starts with this (Op::METERS, and Op::LOOK below). A page of now asks for Op::LIVE
+ */
+CVariant Meters(int which)
+{
+  const PutGraph put = [](CVariant& in, const char* name, View bytes) { in[name] = Coded(bytes); };
+  CVariant out(CVariant::VariantTypeObject);
+  const auto has = static_cast<uint64_t>(which >> 8);
+  if (which & 16)
+    LastOnes(out, !has, put);
+  HADES_SCOPES::Afar afar;
+  const bool newer = HADES_SCOPES::TakeAfar(afar, has);
+  out["g"] = static_cast<int64_t>(newer ? afar.generation & 0x7FFFFF : has);
+  if (newer)
+    Figures(out, afar, which, put);
   return out;
 }
 
@@ -917,6 +932,48 @@ void Look(int which, const CAnswer& answer)
 
 // ---------------------------------------------------------------------------------- the signal
 
+#ifdef HAVE_GBM
+//! Each format of HDR, whether the display says that it takes it, and what there is to say of it: a code that the page has in
+//! words (f.dv.*, format.*), or none
+CVariant FormatsTaken(const KODI::UTILS::CDisplayInfo& display)
+{
+  CVariant out(CVariant::VariantTypeArray);
+  const auto add = [&out](const char* format, bool takes, const char* why = "")
+  {
+    CVariant one(CVariant::VariantTypeArray);
+    one.push_back(format);
+    one.push_back(takes);
+    one.push_back(why);
+    out.push_back(std::move(one));
+  };
+  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+  const bool standard = display.SupportsStandardDolbyVision(), low = display.SupportsLowLatencyDolbyVision();
+  const char* none = display.DolbyVisionBlockInvalid() ? "invalid"
+                     : display.SupportsDolbyVision()   ? ""
+                     : display.EdidMissingBlocks() || display.BaseBlockCopy() ? "edidpart"
+                                                                              : "nodv";
+  add("dv.std", standard,
+      standard                                  ? display.SupportsStandardDolbyVision2160p60() ? "" : "rate"
+      : display.SupportsLegacyDolbyVisionOnly() ? "legacy"
+                                                : none);
+  add("dv.ll", low,
+      !low                                                                        ? none
+      : !settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDVLOWLATENCY)      ? "off"
+      : standard && !settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDVLLALWAYS) ? "std"
+      : display.SupportsLowLatencyDolbyVision2160p60()                            ? ""
+                                                                                  : "rate");
+  if (display.SupportsHdmi14bDolbyVision())
+    add("dv.old", true,
+        !settings->GetBool(CSettings::SETTING_VIDEOSCREEN_HADESDVHDMI14B) ? "off"
+        : display.SupportsHdmi14bDolbyVision2160p60()                     ? ""
+                                                                          : "rate");
+  add("hdr10plus", display.SupportsHDR10Plus());
+  add("hdr10", display.SupportsHDRStaticMetadataType1() && display.SupportsEOTF(KODI::UTILS::Eotf::PQ));
+  add("hlg", display.SupportsHDRStaticMetadataType1() && display.SupportsEOTF(KODI::UTILS::Eotf::HLG));
+  return out;
+}
+#endif
+
 CVariant Signal()
 {
   using namespace KODI::UTILS::PLAYERINFO;
@@ -950,8 +1007,11 @@ CVariant Signal()
 #ifdef HAVE_GBM
   if (const auto* gbm = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbm*>(CServiceBroker::GetWinSystem()))
     if (const auto display = gbm->DeclaredDisplay())
+    {
       out["edid"] = StringUtils::ToHexadecimal(
           std::string_view(reinterpret_cast<const char*>(display->Edid().data()), display->Edid().size()));
+      out["formats"] = FormatsTaken(*display);
+    }
 #endif
   return out;
 }
@@ -1035,7 +1095,142 @@ bool Measure()
   Watch();
   return true;
 }
+
+// ---------------------------------------------------------------------------------- the analyser as it goes
+
+//! Half as wide and as high: a fourth of its size, for a line where the other one takes long
+HADES_SCOPES::SmallPicture Half(const HADES_SCOPES::SmallPicture& whole)
+{
+  HADES_SCOPES::SmallPicture out{whole.width / 2, whole.height / 2, {}};
+  out.pixels.resize(static_cast<size_t>(out.width) * out.height);
+  for (int y = 0; y < out.height; ++y)
+  {
+    const uint32_t* above = whole.pixels.data() + static_cast<size_t>(2 * y) * whole.width;
+    const uint32_t* below = above + whole.width;
+    uint32_t* to = out.pixels.data() + static_cast<size_t>(y) * out.width;
+    for (int x = 0; x < out.width; ++x, above += 2, below += 2)
+      for (int shift = 0; shift < 32; shift += 8)
+      {
+        const auto part = [shift](uint32_t p) { return p >> shift & 0xFF; };
+        to[x] |= (part(above[0]) + part(above[1]) + part(below[0]) + part(below[1]) + 2) / 4 << shift;
+      }
+  }
+  return out;
+}
+
+//! What the analyser of the player sees, for who follows it (Live.h): its thread, but for Off()
+class CAnalyser : public ILiveSource
+{
+public:
+  void Begin() override
+  {
+    m_afar = {};
+    m_picture = {};
+    m_images = {};
+    m_is = Plays::NOT_KNOWN;
+    m_on = true;
+  }
+  void Keep() override
+  {
+    // (whether a video plays, and the analyser itself, are of that thread; nobody waits for it)
+    OnApplication(
+        [this]
+        {
+          if (m_on)
+            m_is = Measure() ? Plays::VIDEO : Plays::NOTHING;
+        });
+  }
+  //! The application thread: what it asked of it and has not been done yet, is not
+  void Off() { m_on = false; }
+  void Want(int size) override { HADES_SCOPES::AskPicture(size == LiveAsk::HALF ? 0 : static_cast<size_t>(size)); }
+  Plays Is() override { return m_is; }
+  Now Take(bool picture) override
+  {
+    const uint64_t before = m_afar.generation;
+    HADES_SCOPES::TakeAfar(m_afar, before);
+    // (it was closed, and began again)
+    if (m_afar.generation < before)
+      m_picture = {};
+    if (picture && HADES_SCOPES::TakePicture(m_picture, m_picture.generation))
+    {
+      m_images = {};
+      // (there was another one between the two: the numbers are those of the picture)
+      if (m_picture.generation != m_afar.generation)
+        HADES_SCOPES::TakeAfar(m_afar, m_afar.generation);
+    }
+    return {m_afar.generation, m_picture.generation};
+  }
+  Told Tell(const LiveAsk& ask, bool newer, bool picture) override
+  {
+    Told told;
+    CVariant out(CVariant::VariantTypeObject);
+    if (ask.graphs & LiveAsk::LAST)
+      LastOnes(out, !ask.has,
+               [this, &told](CVariant&, const char*, View bytes)
+               {
+                 m_last.assign(bytes.begin(), bytes.end()); // (they are nobody's when it returns)
+                 told.parts.push_back({"last", m_last});
+               });
+    if (newer)
+    {
+      Figures(out, m_afar, ask.graphs, [&told](CVariant&, const char* name, View bytes) { told.parts.push_back({name, bytes}); });
+      if (picture && m_afar.shown.state == HADES_SCOPES::State::MEASURED)
+        AddPicture(out, ask, told);
+    }
+    told.said = Json(out);
+    return told;
+  }
+
+private:
+  const Bytes& Image(bool before, bool half)
+  {
+    Bytes& image = m_images[before][half];
+    if (const auto& small = before ? m_picture.before : m_picture.now; image.empty() && !small.pixels.empty())
+      image = half ? Jpeg(Half(small)) : Jpeg(small);
+    return image;
+  }
+  void AddPicture(CVariant& out, const LiveAsk& ask, Told& told)
+  {
+    const bool half = ask.size == LiveAsk::HALF;
+    const Bytes& image = Image(false, half);
+    if (image.empty())
+      return;
+    told.parts.push_back({"look", image});
+    if (ask.before)
+      if (const Bytes& was = Image(true, half); !was.empty())
+        told.parts.push_back({"was", was});
+    if (!ask.limits || m_picture.clipped.empty())
+      return;
+    // (where it is at its limit, and from which row to which, in parts of its height: ClipNumbers())
+    CVariant rows(CVariant::VariantTypeArray);
+    for (const float row : m_picture.rows)
+      rows.push_back(std::round(static_cast<double>(row) * 65535.0) / 65535.0);
+    out["rows"] = std::move(rows);
+    told.parts.push_back({"cells", m_picture.clipped});
+  }
+
+  std::atomic<Plays> m_is{Plays::NOT_KNOWN};
+  std::atomic<bool> m_on{false};
+  HADES_SCOPES::Afar m_afar;
+  HADES_SCOPES::AfarPicture m_picture;
+  std::array<std::array<Bytes, 2>, 2> m_images; //!< made of it: [before][half]
+  std::vector<uint8_t> m_last;
+};
+CAnalyser g_analyser;
+CLive g_live(g_analyser);
 } // namespace
+
+void Live(const LiveAsk& ask, const CAnswer& answer)
+{
+  g_live.Ask(ask,
+             [answer](Result result, Bytes&& given)
+             {
+               if (result == Result::DONE)
+                 answer.Data(std::string(given.begin(), given.end()));
+               else
+                 answer(result);
+             });
+}
 
 Result TryAgain(const std::string& id, const std::string& value)
 {
@@ -1159,6 +1354,8 @@ void StopPicture()
   if (g_held)
     TRIAL::Hold(false);
   EndTrial("Hades in the browser is off");
+  g_live.Stop(); // (before what it looks at)
+  g_analyser.Off();
   HADES_SCOPES::CloseAfar();
   if (g_watch)
     g_watch->Stop(true);

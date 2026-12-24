@@ -63,6 +63,7 @@ enum class Op : uint8_t
   SEEK_BY = 18, //!< seconds, signed
   SEEK_TO = 19, //!< the second
   CHAPTER = 20, //!< 1: the next one; -1: the one before
+  PAUSE_TO = 21, //!< 1 paused, 0 playing: what the button of the page said, which is as good twice as once
   VOLUME_BY = 32, //!< steps, signed
   VOLUME_TO = 33, //!< in hundredths
   MUTE = 34,
@@ -71,6 +72,7 @@ enum class Op : uint8_t
   COVER = 64, //!< the picture of what plays
   MORE = 65, //!< the rest of an answer that was too long for one packet (CChannel keeps it)
   UPLOAD = 66, //!< a piece of a file, for the order that takes it (CChannel keeps it)
+  MORE_OF = 67, //!< as MORE, of the order with that number: a page may have two long answers on the way
 
   // the settings of the picture, the sound and the subtitles (SettingsList.h)
   SETTINGS = 80, //!< those of a category, with their texts and values
@@ -143,7 +145,7 @@ enum class Op : uint8_t
 
   // the PC
   PC = 160,
-  LOG = 161, //!< 0 what went wrong, 1 all
+  LOG = 161, //!< 0 what went wrong, 1 all; and to follow it, 2 more for each of LogMark: that of what the page has
   REPORT = 162, //!< made, without what is private
   REPORT_PART = 163,
   PHONES = 164,
@@ -201,6 +203,9 @@ enum class Op : uint8_t
 
   // what there is to watch, after Op::CARD_ART
   QUEUE_MOVE = 215, //!< "title place after place": a title of what comes next goes after another one (NextUp.h)
+
+  // the analyser as it goes, after Op::LOOK
+  LIVE = 216, //!< what it has that is newer than what the page has, as soon as there is: LiveAsk
 };
 
 enum class Arg : uint8_t
@@ -259,6 +264,7 @@ inline constexpr std::array RULES{
     Rule{Op::SEEK_BY, Level::REMOTE, Arg::NUMBER, Needs::NOTHING, -DAY, DAY},
     Rule{Op::SEEK_TO, Level::REMOTE, Arg::NUMBER, Needs::NOTHING, 0, 7 * DAY},
     Rule{Op::CHAPTER, Level::REMOTE, Arg::NUMBER, Needs::NOTHING, -1, 1},
+    Rule{Op::PAUSE_TO, Level::GUEST, Arg::NUMBER, Needs::NOTHING, 0, 1},
     Rule{Op::VOLUME_BY, Level::GUEST, Arg::NUMBER, Needs::NOTHING, -20, 20},
     Rule{Op::VOLUME_TO, Level::GUEST, Arg::NUMBER, Needs::NOTHING, 0, 100},
     Rule{Op::MUTE, Level::GUEST, Arg::NONE, Needs::NOTHING},
@@ -266,6 +272,7 @@ inline constexpr std::array RULES{
     Rule{Op::TEXT_DONE, Level::REMOTE, Arg::WORDS, Needs::KEYBOARD},
     Rule{Op::COVER, Level::GUEST, Arg::NONE, Needs::NOTHING},
     Rule{Op::MORE, Level::GUEST, Arg::NONE, Needs::NOTHING},
+    Rule{Op::MORE_OF, Level::GUEST, Arg::NUMBER, Needs::NOTHING, 0, INT32_MAX},
     Rule{Op::UPLOAD, Level::PICTURE, Arg::PIECE, Needs::NOTHING},
 
     Rule{Op::SETTINGS, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
@@ -290,7 +297,7 @@ inline constexpr std::array RULES{
 
     Rule{Op::ROWS, Level::GUEST, Arg::NONE, Needs::NOTHING},
     Rule{Op::ART, Level::GUEST, Arg::NUMBER, Needs::NOTHING, 1, INT32_MAX},
-    Rule{Op::CARD, Level::GUEST, Arg::NUMBER, Needs::NOTHING, 1, INT32_MAX},
+    Rule{Op::CARD, Level::GUEST, Arg::NUMBER, Needs::NOTHING, 0, INT32_MAX}, // (0: what plays)
     Rule{Op::PLAY, Level::REMOTE, Arg::NUMBER, Needs::NOTHING, 1, INT32_MAX},
     Rule{Op::PLAY_ANEW, Level::REMOTE, Arg::NUMBER, Needs::NOTHING, 1, INT32_MAX},
     Rule{Op::NEXT, Level::GUEST, Arg::NUMBER, Needs::NOTHING, 1, INT32_MAX},
@@ -299,10 +306,11 @@ inline constexpr std::array RULES{
     Rule{Op::PROPOSAL, Level::REMOTE, Arg::NUMBER, Needs::NOTHING, -INT32_MAX, INT32_MAX},
     Rule{Op::FIND, Level::GUEST, Arg::WORDS, Needs::NOTHING},
     Rule{Op::FIND_THERE, Level::REMOTE, Arg::WORDS, Needs::PLACE},
-    Rule{Op::CARD_ART, Level::GUEST, Arg::NUMBER, Needs::NOTHING, 1, INT32_MAX},
+    Rule{Op::CARD_ART, Level::GUEST, Arg::NUMBER, Needs::NOTHING, 0, INT32_MAX}, // (0: what plays)
 
     Rule{Op::METERS, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 0, INT32_MAX},
     Rule{Op::LOOK, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 0, INT32_MAX},
+    Rule{Op::LIVE, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 0, INT32_MAX},
     Rule{Op::TRY, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
     Rule{Op::TRY_SAVE, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
     Rule{Op::TRY_DROP, Level::PICTURE, Arg::NONE, Needs::NOTHING},
@@ -333,7 +341,7 @@ inline constexpr std::array RULES{
     Rule{Op::SPEAKERS_DO, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
 
     Rule{Op::PC, Level::ADMINISTER, Arg::NONE, Needs::NOTHING},
-    Rule{Op::LOG, Level::ADMINISTER, Arg::NUMBER, Needs::NOTHING, 0, 1},
+    Rule{Op::LOG, Level::ADMINISTER, Arg::NUMBER, Needs::NOTHING, 0, INT32_MAX},
     Rule{Op::REPORT, Level::ADMINISTER, Arg::NONE, Needs::NOTHING},
     Rule{Op::REPORT_PART, Level::ADMINISTER, Arg::NUMBER, Needs::NOTHING, 0, 4096},
     Rule{Op::PHONES, Level::ADMINISTER, Arg::NONE, Needs::NOTHING},
@@ -515,6 +523,39 @@ inline std::optional<Order> ParseOrder(View message)
   return order;
 }
 
+//! What Op::LIVE asks for, in its number
+struct LiveAsk
+{
+  static constexpr int HISTOGRAM = 1, WAVE = 2, CHART = 4, COLOURS = 8, LAST = 16; //!< the graphs, as in Op::METERS
+  static constexpr uint32_t NUMBERS = (1u << 21) - 1; //!< those of what was measured, as a page has them: 1 to this
+  int graphs{0};
+  int size{0}; //!< of the picture: SMALL_WIDTHS, or HALF of the first one, for a line that is slow
+  static constexpr int HALF = 3;
+  bool before{false}; //!< that one too, without what is being tried
+  bool picture{false};
+  bool limits{false}; //!< and where it is at its limit
+  uint32_t has{0}; //!< the one that the page has; 0: none, or not all of this of it
+
+  explicit constexpr LiveAsk(int32_t number)
+    : graphs(number & 31),
+      size(number >> 5 & 3),
+      before(number & 1 << 7),
+      picture(number & 1 << 8),
+      limits(number & 1 << 9),
+      has(static_cast<uint32_t>(number) >> 10)
+  {
+  }
+  static constexpr uint32_t Told(uint64_t generation) { return generation ? static_cast<uint32_t>((generation - 1) % NUMBERS) + 1 : 0; }
+  /*!
+   * \brief The generation that the page has, when there is \p now; 0: none that can be told
+   */
+  constexpr uint64_t Has(uint64_t now) const
+  {
+    const uint64_t since = (Told(now) + uint64_t{NUMBERS} - has) % NUMBERS;
+    return has && since < now ? now - since : 0;
+  }
+};
+
 //! What only asks how things are, or says again that a page looks at them: one that is left open does not keep the TV
 //! awake
 inline bool OnlyLooks(Op op)
@@ -524,12 +565,13 @@ inline bool OnlyLooks(Op op)
                              Op::SIGNAL, Op::PAST,   Op::PROFILES_OUT, Op::EQUALIZER,     Op::PC,   Op::LOG,
                              Op::REPORT, Op::PHONES, Op::REPORT_PART,  Op::MOMENTS,
                              Op::KEYS,   Op::PROJECTOR, Op::CALIBRATION, Op::CALIBRATION_HALF, Op::SCREEN,
-                             Op::ROOM,   Op::HAND,   Op::HAND_LINES,   Op::METER,         Op::METER_REPORT};
+                             Op::ROOM,   Op::HAND,   Op::HAND_LINES,   Op::METER,         Op::METER_REPORT,
+                             Op::MORE_OF, Op::LIVE};
   return std::ranges::find(LOOKS, op) != LOOKS.end();
 }
 
 //! All that a phone that came with a key may ask for (Level::RESCUE). What the order may say is still that of RULES
-inline constexpr std::array BY_KEY{Op::SCREEN, Op::PICTURE_SAFE, Op::REPORT, Op::REPORT_PART, Op::MORE};
+inline constexpr std::array BY_KEY{Op::SCREEN, Op::PICTURE_SAFE, Op::REPORT, Op::REPORT_PART, Op::MORE, Op::MORE_OF};
 
 inline bool May(Level level, Op op)
 {

@@ -126,6 +126,9 @@ std::string CoverName(const CFileItem& item);
 void Picture(const Order& order, const CAnswer& answer);
 void TellPicture(const Tell& tell);
 void StopPicture();
+//! What the analyser sees, once there is something newer than what the page has; or that there is nothing new, soon. Any
+//! thread, and none of them waits
+void Live(const LiveAsk& ask, const CAnswer& answer);
 //! What was tried and undone, or the other way round
 Result TryAgain(const std::string& id, const std::string& value);
 //! Whether one of the two tries beside each other has that value, also the one that is not on now
