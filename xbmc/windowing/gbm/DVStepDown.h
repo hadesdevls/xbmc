@@ -104,7 +104,11 @@ namespace GBM
  * What is known stays from one video to the next, and Known() and Recall() keep it from one
  * session to the next for the same GPU, driver and build, as the ways of drawing are kept: the
  * frames of a format that a GPU cannot draw faithfully in time are drawn at the level found before
- * from the first one.
+ * from the first one. Hades (3.0): of what another driver or build found with that GPU only the
+ * level is taken, as the place to start from: what the levels took there says nothing of what they
+ * take here. The level above it is then measured once, as soon as the level in use fits with room
+ * to spare; without that, a GPU that went down with the shaders of one build stayed there with the
+ * lighter ones of the next, held by what the level above had taken for this one before.
  *
  * This class only decides. The window system draws each frame at the level of Draw(), tells it the
  * GPU times and the presentations, and logs what changes.
@@ -133,6 +137,9 @@ public:
     NO_GAIN, //!< no level keeps up, and this one is the fastest that was measured
     NOTHING_KEEPS_UP, //!< ... and it is the level in use already (the level does not change)
     FITS, //!< what the level above would take now fits with room to spare: a level up
+    //! Hades (3.0): the level in use, found by another driver or build, fits with room to spare, and
+    //! the level above has not been measured with these: a level up, to measure it
+    UNTRIED,
     //! the levels that change anything are others: the level found for that ladder (the faithful
     //! picture where none was)
     LADDER,
@@ -441,8 +448,10 @@ public:
    * For a new session, before its first frame: it takes the place of what this one knew. The
    * formats taken are drawn at their level from their first frame (if the renderer gives them the
    * same ladder), and count as formats that have been away and that last went down long ago.
+   * \param elsewhere Hades (3.0): another driver or build found it, whose times are not those of
+   *        this one: the levels are taken, and not what they took
    */
-  bool Recall(const std::string& text)
+  bool Recall(const std::string& text, bool elsewhere = false)
   {
     std::array<Format, FORMATS> formats{};
     size_t count = 0;
@@ -467,6 +476,8 @@ public:
             (!In(static_cast<unsigned int>(ladder), static_cast<int>(n)) && ms[n] != 0))
           return false;
       }
+      if (elsewhere)
+        ms.fill(0);
       // (Hades: a format can be there once for each ladder)
       for (size_t n = 0; n < count; ++n)
       {
@@ -853,14 +864,18 @@ private:
     const int above = Above(f.ladder, f.level);
     if (above < 0 || f.sinceDown < f.releaseWait)
       return step;
-    // Up: what the level above would take now, by what it took for what this one took
+    // Up: what the level above would take now, by what it took for what this one took. Hades (3.0):
+    // where that was never measured here (the level is another build's: Recall()), it is measured
+    // once this level itself leaves that room; if it does not keep up, the format comes back down
+    // with what the two take here
     const double estimate = Now(f)[static_cast<size_t>(above)];
-    if (estimate > 0 && estimate <= Release(w.pace) * w.periodMs)
+    const bool untried = !(estimate > 0);
+    if ((untried ? average : estimate) <= Release(w.pace) * w.periodMs)
     {
       step.estimateMs = estimate;
       f.exhausted = false;
       f.upToKeep = true;
-      return Change(f, above, Why::FITS, step);
+      return Change(f, above, untried ? Why::UNTRIED : Why::FITS, step);
     }
     return step;
   }

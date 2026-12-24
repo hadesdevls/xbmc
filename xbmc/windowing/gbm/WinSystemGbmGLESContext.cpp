@@ -16581,6 +16581,12 @@ void CWinSystemGbmGLESContext::DVStepReport(const CDVStepDown::Step& step,
                                 "refresh with room to spare ({})",
                                 step.to, step.estimateMs, step.periodMs, window);
       break;
+    case Why::UNTRIED:
+      why =
+          StringUtils::Format("level {} was found with another driver or build and leaves room to "
+                              "spare here, and level {} has not been measured with these ({})",
+                              step.from, step.to, window);
+      break;
     default:
       why = "the levels that change anything for these frames are others now (another "
             "transport or another renderer): they go on at what was found for those levels (the "
@@ -16754,9 +16760,11 @@ void CWinSystemGbmGLESContext::DVPathRecall()
   // same way in a setting of their own
   // (what this GPU, driver and build found; else what the last driver or build found with this GPU: the place to
   // start from, measured again as anything found is, CDVPathMemory::Prior())
-  const auto recall = [this](const std::string& all, std::array<std::string, 2>& texts)
+  bool elsewhere = false; // (the last one that was read: another driver or build found it)
+  const auto recall = [this, &elsewhere](const std::string& all, std::array<std::string, 2>& texts)
   {
-    if (CDVPathMemory::Get(all, m_dvPathKey, texts[0], texts[1]))
+    elsewhere = !CDVPathMemory::Get(all, m_dvPathKey, texts[0], texts[1]);
+    if (!elsewhere)
       return "an earlier session found with this GPU, driver and build";
     if (CDVPathMemory::Prior(all, m_dvPathGpu, texts[0], texts[1]))
       return "the last session of another driver or build found with this GPU";
@@ -16771,7 +16779,8 @@ void CWinSystemGbmGLESContext::DVPathRecall()
   {
     for (size_t layered = 0; layered < steps.size(); ++layered)
     {
-      if (m_dvStep.Kept()[layered].Recall(steps[layered]))
+      // (of another driver or build the levels, and not what they took there)
+      if (m_dvStep.Kept()[layered].Recall(steps[layered], elsewhere))
         CLog::Log(LOGINFO,
                   "DVBridge: frames {} an enhancement layer start at the fidelity step-down levels "
                   "that {} for their formats ({})",
