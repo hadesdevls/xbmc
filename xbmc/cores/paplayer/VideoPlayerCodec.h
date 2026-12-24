@@ -13,6 +13,7 @@
 #include "cores/VideoPlayer/DVDCodecs/Audio/DVDAudioCodec.h"
 #include "cores/VideoPlayer/DVDDemuxers/DVDDemux.h"
 #include "cores/VideoPlayer/DVDInputStreams/DVDInputStream.h"
+#include "utils/AudioCueCut.h"
 
 namespace ActiveAE
 {
@@ -29,6 +30,10 @@ public:
   //! Hades: given to the file stream Init() opens (CDVDInputStreamFile::SetReadAbort())
   void SetReadAbort(const std::atomic<bool>* abort) override { m_readAbort = abort; }
   bool Seek(int64_t iSeekTime) override;
+  void PrepareCue(KODI::UTILS::AUDIO_TIME::CueCut& cut,
+                  KODI::UTILS::AUDIO_TIME::CueIndices indices,
+                  int64_t position,
+                  unsigned int capacity);
   int ReadPCM(uint8_t* pBuffer, size_t size, size_t* actualsize) override;
   int ReadRaw(uint8_t **pBuffer, int *bufferSize) override;
   bool CanInit() override;
@@ -89,6 +94,9 @@ private:
   int m_nAudioStream{-1};
   size_t m_nDecodedLen{0};
   AVCodecID m_seekCodec{AV_CODEC_ID_NONE};
+  // The owning audio decoder outlives this codec. Only used until the
+  // first converted packet covering the requested sample, or a mismatch.
+  KODI::UTILS::AUDIO_TIME::CueCut* m_seekCue{nullptr};
 
   //! \brief Time the last Seek() was asked for, until a packet covering it has been read
   double m_skipToPts{DVD_NOPTS_VALUE};
@@ -98,6 +106,7 @@ private:
 
   bool m_bInited{false};
   bool m_bCanSeek{false};
+  bool m_checkCueOrigin{false};
 
   //! An end of input was passed to the codec. Read any remaining bursts once.
   bool m_rawEnded{false};
@@ -118,4 +127,3 @@ private:
 
   std::unique_ptr<CProcessInfo> m_processInfo;
 };
-

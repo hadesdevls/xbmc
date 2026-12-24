@@ -9,9 +9,11 @@
 #include "AudioDecoder.h"
 
 #include "CodecFactory.h"
+#include "CueDocument.h"
 #include "FileItem.h"
 #include "ICodec.h"
 #include "ServiceBroker.h"
+#include "VideoPlayerCodec.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationVolumeHandling.h"
 #include "music/tags/MusicInfoTag.h"
@@ -51,6 +53,7 @@ void CAudioDecoder::Destroy()
   std::unique_lock lock(m_critSection);
   m_status = STATUS_NO_FILE;
 
+  m_cue.Cancel();
   m_pcmBuffer.Destroy();
 
   if ( m_codec )
@@ -188,8 +191,25 @@ unsigned int CAudioDecoder::GetChannels()
   return GetFormat().m_channelLayout.Count();
 }
 
+void CAudioDecoder::PrepareCue(const CFileItem& file, int64_t position)
+{
+  const auto cue = CCueDocument::GetTrackIndices(file);
+  if (cue.start < 0 || m_streamIndex || !m_codec || m_codec->m_format.m_dataFormat == AE_FMT_RAW)
+    return;
+
+  auto* codec = dynamic_cast<VideoPlayerCodec*>(m_codec);
+  if (codec)
+    codec->PrepareCue(m_cue, cue, position, m_pcmBuffer.getSize());
+}
+
+void CAudioDecoder::ContinueCue(const CFileItem& file, int64_t& remaining)
+{
+  m_cue.Continue(CCueDocument::GetTrackIndices(file), file.GetEndOffset(), remaining);
+}
+
 int64_t CAudioDecoder::Seek(int64_t time)
 {
+  m_cue.Cancel();
   m_pcmBuffer.Clear();
   m_rawBufferSize = 0;
   if (!m_codec)
@@ -502,6 +522,7 @@ bool CAudioDecoder::SetStream(int index)
 
   m_codec->m_TotalTime = totalTime;
 
+  m_cue.Cancel();
   m_streamIndex = index;
 
   // Reset for new stream

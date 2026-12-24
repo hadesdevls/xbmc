@@ -9,6 +9,7 @@
 #pragma once
 
 #include "threads/CriticalSection.h"
+#include "utils/AudioCueCut.h"
 #include "utils/RingBuffer.h"
 
 #include <atomic>
@@ -56,6 +57,13 @@ public:
 
   int ReadSamples(int numsamples);
 
+  void PrepareCue(const CFileItem& file, int64_t position);
+  void ContinueCue(const CFileItem& file, int64_t& remaining);
+  bool ApplyCue(int64_t& remaining)
+  {
+    return !m_cue.Pending() || m_cue.Apply(m_pcmBuffer, remaining, m_status >= STATUS_ENDING);
+  }
+
   bool CanSeek();
   int64_t Seek(int64_t time);
   int64_t TotalTime();
@@ -84,6 +92,7 @@ public:
 private:
   // pcm buffer
   CRingBuffer m_pcmBuffer;
+  KODI::UTILS::AUDIO_TIME::CueCut m_cue;
 
   // A codec read and a wrapped read from the ring are never live at
   // the same time. PAPlayer can receive packed samples up to 64 bits.

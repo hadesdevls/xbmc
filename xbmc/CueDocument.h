@@ -9,6 +9,7 @@
 #pragma once
 
 #include "music/tags/ReplayGain.h"
+#include "utils/CueIndices.h"
 
 #include <string>
 #include <string_view>
@@ -30,6 +31,8 @@ class CCueDocument
     int iTrackNumber = 0;
     int iStartTime = 0;
     int iEndTime = 0;
+    int index = -1;
+    int file = -1;
     ReplayGain::Info replayGain;
   };
 
@@ -47,9 +50,13 @@ public:
   bool IsLoaded() const;
 
   bool LoadTracks(CFileItemList& scannedItems, const CFileItem& item);
+  //! Return the original CUE clock only for the recording and interval it described.
+  static KODI::UTILS::AUDIO_TIME::CueIndices GetTrackIndices(const CFileItem& file);
 
 private:
-  void AppendSongs(std::vector<CSong>& songs, const std::string* media) const;
+  void AppendSongs(std::vector<CSong>& songs,
+                   const std::string* media,
+                   std::vector<int>* ticks = nullptr) const;
   void Clear();
   bool Parse(CueReader& reader, const std::string& strFile = std::string());
 
@@ -69,7 +76,7 @@ private:
   Tracks m_tracks;
 
   std::string ExtractInfo(const std::string &line);
-  static int ExtractTimeFromIndex(std::string_view index);
+  static int ExtractTimeFromIndex(std::string_view index, int& tick);
   int ExtractNumericInfo(const std::string &info);
   bool ResolvePath(std::string &strPath, const std::string &strBase);
 };

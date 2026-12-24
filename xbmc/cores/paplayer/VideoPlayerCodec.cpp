@@ -209,6 +209,9 @@ bool VideoPlayerCodec::Init(const CFileItem &file, unsigned int filecache)
     }
   }
 
+  // Without a usable test seek, the demuxer may still be at the start
+  // after resetting. Let the first packet prove it, without another read.
+  m_checkCueOrigin = !m_bCanSeek;
   m_strFileName = file.GetDynPath();
   m_bInited = true;
 
@@ -238,6 +241,8 @@ bool VideoPlayerCodec::InitFormatFromStream(CDemuxStreamAudio* stream, bool allo
   // eat those packets. The caller seeks after us, which sets it again.
   m_skipToPts = DVD_NOPTS_VALUE;
   m_skipDecodedOutput = false;
+  m_checkCueOrigin = false;
+  m_seekCue = nullptr;
 
   // Decode up to 10 packets to let the codec describe its output.
   // The first frame decoded may not reflect true format (eg. a partial DTS frame decodes as the 48kHz
@@ -387,6 +392,8 @@ bool VideoPlayerCodec::Seek(int64_t iSeekTime)
   // skip mpeg audio frames at playback start
   bool seekback = true;
 
+  m_checkCueOrigin = false;
+  m_seekCue = nullptr;
   bool ret = m_pDemuxer->SeekTime((int)iSeekTime, seekback);
   m_pAudioCodec->Reset();
   m_rawEnded = false;
@@ -403,6 +410,24 @@ bool VideoPlayerCodec::Seek(int64_t iSeekTime)
   m_skipDecodedOutput = false;
 
   return ret;
+}
+
+void VideoPlayerCodec::PrepareCue(KODI::UTILS::AUDIO_TIME::CueCut& cut,
+                                  KODI::UTILS::AUDIO_TIME::CueIndices indices,
+                                  int64_t position,
+                                  unsigned int capacity)
+{
+  const bool opening = m_checkCueOrigin && position == 0 && m_skipToPts == DVD_NOPTS_VALUE;
+  m_checkCueOrigin = false;
+  m_seekCue = nullptr;
+  cut.Cancel();
+  if ((!opening && m_skipToPts != DVD_MSEC_TO_TIME(position)) ||
+      (m_seekCodec != AV_CODEC_ID_FLAC && m_seekCodec != AV_CODEC_ID_WAVPACK))
+    return;
+
+  if (cut.Begin(indices, position, m_format.m_sampleRate, (m_bitsPerSample / 8) * m_channels,
+                capacity))
+    m_seekCue = &cut;
 }
 
 bool VideoPlayerCodec::PacketIsBeforeSeek(const DemuxPacket& packet)
@@ -479,6 +504,8 @@ int VideoPlayerCodec::ReadPCM(uint8_t* pBuffer, size_t size, size_t* actualsize)
   if (m_nDecodedLen == 0)
   {
     size_t prefix = 0;
+    double start = DVD_NOPTS_VALUE;
+    double duration = 0;
     m_pAudioCodec->GetData(m_audioFrame);
 
     if (!m_audioFrame.nb_frames)
@@ -498,9 +525,8 @@ int VideoPlayerCodec::ReadPCM(uint8_t* pBuffer, size_t size, size_t* actualsize)
 
       const double target = m_skipToPts;
       m_skipDecodedOutput = PacketIsBeforeSeek(*pPacket);
-      double start = DVD_NOPTS_VALUE;
-      double duration = 0;
-      if (target != DVD_NOPTS_VALUE && !m_skipDecodedOutput && !pPacket->iSideDataElems)
+      const bool checkPacket = target != DVD_NOPTS_VALUE || m_seekCue;
+      if (checkPacket && !m_skipDecodedOutput && !pPacket->iSideDataElems)
       {
         const double pts = pPacket->pts != DVD_NOPTS_VALUE ? pPacket->pts : pPacket->dts;
         if (m_seekCodec == AV_CODEC_ID_FLAC ||
@@ -570,6 +596,10 @@ int VideoPlayerCodec::ReadPCM(uint8_t* pBuffer, size_t size, size_t* actualsize)
     }
     // Hades: the whole frame, by its own format, as samples of m_format
     m_converter.Convert(m_audioFrame, m_decoded, m_nDecodedLen);
+    if (m_seekCue && !m_seekCue->Inspect(start, duration, m_audioFrame.format.m_sampleRate,
+                                         m_audioFrame.nb_frames, m_decoded ? m_nDecodedLen : 0,
+                                         prefix))
+      m_seekCue = nullptr;
     if (prefix && m_decoded && m_nDecodedLen)
     {
       const size_t stride = static_cast<size_t>(m_bitsPerSample / 8) * m_channels;

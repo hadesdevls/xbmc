@@ -128,6 +128,8 @@ TEST(TestCueDocument, KeepTrackTitlesInAnEmbeddedCue)
   EXPECT_EQ(tracks[1]->GetPath(), item.GetPath());
   EXPECT_EQ(tracks[1]->GetStartOffset(), 10000);
   EXPECT_EQ(tracks[1]->GetMusicInfoTag()->GetAlbum(), "Live");
+  EXPECT_EQ(CCueDocument::GetTrackIndices(*tracks[0]).start, -1);
+  EXPECT_EQ(CCueDocument::GetTrackIndices(*tracks[1]).start, -1);
 }
 
 TEST(TestCueDocument, PreferFileTagsForASeparateTrack)
@@ -333,4 +335,76 @@ TEST(TestCueDocument, LoadingACachedItemClearsItsPendingCue)
   ASSERT_EQ(pos, 0);
   EXPECT_EQ(item.GetStartOffset(), 26);
   EXPECT_FALSE(item.HasCueDocument());
+}
+
+TEST(TestCueDocument, KeepNativeIndicesOnDirectTracksOnly)
+{
+  CCueDocument doc;
+  ASSERT_TRUE(doc.ParseTag(R"(FILE "disc.flac" WAVE
+  TRACK 01 AUDIO
+    INDEX 01 00:00:01
+  TRACK 02 AUDIO
+    INDEX 00 00:00:01
+    INDEX 01 00:00:02
+  TRACK 03 AUDIO
+    INDEX 01 00:00:04)"));
+
+  CFileItemList tracks;
+  ASSERT_TRUE(doc.LoadTracks(tracks, CFileItem("disc.flac", false)));
+  ASSERT_EQ(tracks.Size(), 3U);
+  using Cue = CCueDocument;
+  CFileItem copy(*tracks[1]);
+  EXPECT_EQ(Cue::GetTrackIndices(copy).start, 2);
+  EXPECT_EQ(Cue::GetTrackIndices(copy).end, 4);
+  EXPECT_EQ(Cue::GetTrackIndices(*tracks[2]).end, 0);
+  copy = *tracks[0];
+  EXPECT_EQ(Cue::GetTrackIndices(copy).start, 1);
+  EXPECT_EQ(Cue::GetTrackIndices(copy).end, 2);
+  EXPECT_EQ(copy.GetStartOffset(), 13);
+  EXPECT_EQ(copy.GetEndOffset(), 26);
+
+  copy.SetDynPath("other.flac");
+  EXPECT_EQ(Cue::GetTrackIndices(copy).start, -1);
+  copy = *tracks[0];
+  copy.SetEndOffset(27);
+  EXPECT_EQ(Cue::GetTrackIndices(copy).start, -1);
+  copy = *tracks[0];
+  copy.GetMusicInfoTag()->SetChapterMarks({ChapterDetails{}});
+  EXPECT_EQ(Cue::GetTrackIndices(copy).start, -1);
+  copy = *tracks[0];
+  copy.GetMusicInfoTag()->SetURL("other.flac");
+  copy.GetMusicInfoTag()->SetURL("disc.flac");
+  EXPECT_EQ(Cue::GetTrackIndices(copy).start, -1);
+
+  CSong chapter;
+  chapter.strFileName = "disc.flac";
+  chapter.iStartOffset = 13;
+  chapter.iEndOffset = 26;
+  copy = *tracks[0];
+  copy.SetFromSong(chapter);
+  EXPECT_EQ(Cue::GetTrackIndices(copy).start, -1);
+  chapter.idSong = 17;
+  CFileItem library(chapter);
+  library.SetDynPath("disc.flac");
+  EXPECT_EQ(Cue::GetTrackIndices(library).start, -1);
+  EXPECT_EQ(Cue::GetTrackIndices(*tracks[0]).start, 1);
+}
+
+TEST(TestCueDocument, RejectAmbiguousClocksWithoutDroppingTracks)
+{
+  const std::string first = "FILE \"a.flac\" WAVE\n TRACK 01 AUDIO\n INDEX 01 00:00:02\n";
+  for (const auto* extra : {" INDEX 01 00:00:03\n TRACK 02 AUDIO\n INDEX 01 00:00:05",
+                            " TRACK 02 AUDIO\n INDEX 01 00:00:02",
+                            " TRACK 02 AUDIO\n INDEX 01 00:00:01",
+                            " TRACK 02 AUDIO",
+                            " FILE \"a.flac\" WAVE\n TRACK 02 AUDIO\n INDEX 01 00:00:05"})
+  {
+    CCueDocument doc;
+    ASSERT_TRUE(doc.ParseTag(first + extra));
+    CFileItemList tracks;
+    ASSERT_TRUE(doc.LoadTracks(tracks, CFileItem("a.flac", false)));
+    ASSERT_EQ(tracks.Size(), 2U);
+    EXPECT_EQ(CCueDocument::GetTrackIndices(*tracks[0]).start, -1);
+    EXPECT_EQ(CCueDocument::GetTrackIndices(*tracks[1]).start, -1);
+  }
 }

@@ -91,6 +91,7 @@ set(HEADERS ActorProtocol.h
             Archive.h
             ArtUtils.h
             Artwork.h
+            AudioCueCut.h
             AudioPlaybackTime.h
             BackgroundReading.h
             Base64.h
@@ -107,6 +108,7 @@ set(HEADERS ActorProtocol.h
             ContentUtils.h
             Crc32.h
             CSSUtils.h
+            CueIndices.h
             DatabaseUtils.h
             Digest.h
             DiscsUtils.h

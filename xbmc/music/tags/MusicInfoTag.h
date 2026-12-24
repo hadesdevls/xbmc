@@ -13,6 +13,7 @@
 #include "music/Album.h"
 #include "music/AudioType.h"
 #include "music/Song.h"
+#include "utils/CueIndices.h"
 #include "utils/IArchivable.h"
 #include "utils/ISerializable.h"
 #include "utils/ISortable.h"
@@ -22,6 +23,7 @@
 #include <vector>
 
 class CArtist;
+class CCueDocument;
 class CVariant;
 
 namespace MUSIC_INFO
@@ -207,6 +209,10 @@ private:
    */
   std::string Trim(const std::string &value) const;
 
+  // In-memory copies keep the original INDEX 01 values. Database and
+  // archive offsets alone cannot distinguish a CUE track from a chapter.
+  friend class ::CCueDocument;
+  KODI::UTILS::AUDIO_TIME::CueIndices m_cueIndices;
   std::string m_strURL;
   std::string m_strTitle;
   std::vector<std::string> m_artist;

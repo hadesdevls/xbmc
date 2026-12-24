@@ -60,9 +60,11 @@
 #include <charconv>
 #include <cstdint>
 #include <cstdlib>
+#include <functional>
 #include <limits>
 #include <ranges>
 #include <set>
+#include <utility>
 
 using namespace XFILE;
 
@@ -176,21 +178,32 @@ void CCueDocument::GetSongs(std::vector<CSong>& songs)
   AppendSongs(songs, nullptr);
 }
 
-void CCueDocument::AppendSongs(std::vector<CSong>& songs, const std::string* media) const
+void CCueDocument::AppendSongs(std::vector<CSong>& songs,
+                               const std::string* media,
+                               std::vector<int>* ticks) const
 {
+  int source = -1;
   const auto separator =
       CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_musicItemSeparator;
 
   // Select by the resolved path before copying album data and building each song.
   auto selected = m_tracks | std::views::filter([media](const CCueTrack& track)
                                                { return !media || track.strFile == *media; });
-  std::ranges::transform(
-      selected, std::back_inserter(songs),
-      [&artist = m_strArtist, &album = m_strAlbum, &replayGain = m_albumReplayGain,
+  std::ranges::for_each(
+      selected,
+      [&songs, ticks, &source, &artist = m_strArtist, &album = m_strAlbum,
+       &replayGain = m_albumReplayGain,
        disc = m_iDiscNumber, year = StringUtils::Format("{:04}", m_iYear),
        artists = StringUtils::Split(m_strArtist, separator),
        genres = StringUtils::Split(m_strGenre, separator)](const auto& track)
       {
+        if (ticks)
+        {
+          // Resolving embedded sheets can map unrelated FILE entries to one recording.
+          if (ticks->empty())
+            source = track.file;
+          ticks->emplace_back(source == track.file ? track.index : -1);
+        }
         CSong aSong;
         //Pass artist to MusicInfoTag object by setting artist description string only.
         //Artist credits not used during loading from cue sheet.
@@ -226,7 +239,7 @@ void CCueDocument::AppendSongs(std::vector<CSong>& songs, const std::string* med
         if (track.replayGain.Valid())
           aSong.replayGain.Set(ReplayGain::TRACK, track.replayGain);
 
-        return aSong;
+        songs.emplace_back(std::move(aSong));
       });
 }
 
@@ -307,7 +320,8 @@ bool CCueDocument::Parse(CueReader& reader, const std::string& strFile)
         return false;
       }
 
-      const int time = ExtractTimeFromIndex(std::string_view{strLine}.substr(number + 2));
+      int tick;
+      const int time = ExtractTimeFromIndex(std::string_view{strLine}.substr(number + 2), tick);
       if (time < 0)
       {
         CLog::Log(LOGERROR, "Invalid INDEX 01 time in CUE file.");
@@ -318,7 +332,12 @@ bool CCueDocument::Parse(CueReader& reader, const std::string& strFile)
         m_tracks[totalTracks - 1].iEndTime = time;
 
       if (totalTracks >= 0) // start time of the next track
-        m_tracks[totalTracks].iStartTime = time;
+      {
+        auto& track = m_tracks[totalTracks];
+        track.iStartTime = time;
+        // A repeated INDEX 01 leaves the existing millisecond interpretation intact.
+        track.index = track.index == -1 ? tick : -2;
+      }
     }
     else if (StringUtils::StartsWithNoCase(strLine, "TITLE"))
     {
@@ -341,6 +360,7 @@ bool CCueDocument::Parse(CueReader& reader, const std::string& strFile)
       totalTracks++;
 
       CCueTrack track;
+      track.file = numberFiles;
       m_tracks.push_back(track);
       m_tracks[totalTracks].strFile = strCurrentFile;
       if (iTrackNumber > 0)
@@ -424,7 +444,7 @@ std::string CCueDocument::ExtractInfo(const std::string &line)
   return text;
 }
 
-int CCueDocument::ExtractTimeFromIndex(std::string_view index)
+int CCueDocument::ExtractTimeFromIndex(std::string_view index, int& tick)
 {
   // INDEX 01 must be separated from its MM:SS:FF time.
   const size_t start = index.find_first_not_of(" \t");
@@ -458,6 +478,7 @@ int CCueDocument::ExtractTimeFromIndex(std::string_view index)
   if (milliseconds > std::numeric_limits<int>::max())
     return -1;
 
+  tick = static_cast<int>(totalFrames);
   return static_cast<int>(milliseconds);
 }
 
@@ -501,10 +522,25 @@ bool CCueDocument::ResolvePath(std::string &strPath, const std::string &strBase)
   return true;
 }
 
+KODI::UTILS::AUDIO_TIME::CueIndices CCueDocument::GetTrackIndices(const CFileItem& file)
+{
+  const auto* tag = file.GetMusicInfoTag();
+  if (!tag || tag->m_cueIndices.start < 0 || tag->GetDatabaseId() >= 0 ||
+      !tag->GetChapterMarks().empty() || tag->GetURL().empty() ||
+      tag->GetURL() != file.GetPath() || tag->GetURL() != file.GetDynPath() ||
+      !file.HasProperty("item_start") ||
+      file.GetProperty("item_start").asInteger() != file.GetStartOffset() ||
+      !tag->m_cueIndices.Matches(file.GetStartOffset(), file.GetEndOffset()))
+    return {};
+
+  return tag->m_cueIndices;
+}
+
 bool CCueDocument::LoadTracks(CFileItemList& scannedItems, const CFileItem& item)
 {
   std::vector<CSong> tracks;
-  AppendSongs(tracks, &item.GetPath());
+  std::vector<int> ticks;
+  AppendSongs(tracks, &item.GetPath(), &ticks);
   if (tracks.empty())
     return false;
 
@@ -515,6 +551,10 @@ bool CCueDocument::LoadTracks(CFileItemList& scannedItems, const CFileItem& item
   const bool preferFileTags = loaded && IsOneFilePerTrack() && tracks.size() == 1 &&
                               !tag->GetAlbum().empty() && !tag->GetArtist().empty() &&
                               !tag->GetTitle().empty();
+  const bool indexed = ticks.size() == tracks.size() && ticks.front() >= 0 &&
+                       std::ranges::adjacent_find(ticks, std::greater_equal{}) == ticks.end() &&
+                       (!tag || tag->GetChapterMarks().empty());
+  size_t i = 0;
   for (auto& song : tracks)
   {
     if (loaded)
@@ -544,10 +584,19 @@ bool CCueDocument::LoadTracks(CFileItemList& scannedItems, const CFileItem& item
       song.iDuration = CUtil::ConvertMilliSecsToSecsIntRounded(
           CUtil::ConvertSecsToMilliSecs(tag->GetDuration()) - song.iStartOffset);
     }
-    if (preferFileTags)
-      scannedItems.Add(std::make_shared<CFileItem>(song, *tag));
-    else
-      scannedItems.Add(std::make_shared<CFileItem>(song));
+    auto track = preferFileTags ? std::make_shared<CFileItem>(song, *tag)
+                                : std::make_shared<CFileItem>(song);
+    auto& indices = track->GetMusicInfoTag()->m_cueIndices;
+    indices = {};
+    if (indexed)
+    {
+      const KODI::UTILS::AUDIO_TIME::CueIndices cue{ticks[i],
+                                                   i + 1 < ticks.size() ? ticks[i + 1] : 0};
+      if (cue.Matches(song.iStartOffset, song.iEndOffset))
+        indices = cue;
+    }
+    scannedItems.Add(track);
+    ++i;
   }
   return true;
 }

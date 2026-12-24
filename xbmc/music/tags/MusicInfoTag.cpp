@@ -334,6 +334,8 @@ const std::vector<ChapterDetails>& CMusicInfoTag::GetChapterMarks() const
 
 void CMusicInfoTag::SetURL(std::string_view strURL)
 {
+  if (m_strURL != strURL)
+    m_cueIndices = {};
   m_strURL = strURL;
 }
 
@@ -453,17 +455,20 @@ void CMusicInfoTag::SetYear(int year)
 
 void CMusicInfoTag::SetDatabaseId(int id, std::string_view type)
 {
+  m_cueIndices = {};
   m_iDbId = id;
   m_type = type;
 }
 
 void CMusicInfoTag::SetTrackNumber(int iTrack)
 {
+  m_cueIndices = {};
   m_iTrack = (m_iTrack & 0xffff0000) | (iTrack & 0xffff);
 }
 
 void CMusicInfoTag::SetDiscNumber(int iDiscNumber)
 {
+  m_cueIndices = {};
   m_iTrack = (m_iTrack & 0xffff) | (iDiscNumber << 16);
 }
 
@@ -520,6 +525,7 @@ void CMusicInfoTag::AddReleaseDate(const std::string& strDateYear, bool isMonth 
 
 void CMusicInfoTag::SetTrackAndDiscNumber(int iTrackAndDisc)
 {
+  m_cueIndices = {};
   m_iTrack = iTrackAndDisc;
 }
 
@@ -790,6 +796,7 @@ void CMusicInfoTag::SetSongVideoURL(std::string_view songVideoURL)
 
 void CMusicInfoTag::SetChapterMarks(const std::vector<ChapterDetails>& chapters)
 {
+  m_cueIndices = {};
   m_chapters = chapters;
 }
 
@@ -1138,6 +1145,7 @@ void CMusicInfoTag::Archive(CArchive& ar)
   }
   else
   {
+    m_cueIndices = {};
     ar >> m_strURL;
     ar >> m_strTitle;
     ar >> m_artist;
@@ -1208,6 +1216,7 @@ void CMusicInfoTag::Archive(CArchive& ar)
 
 void CMusicInfoTag::Clear()
 {
+  m_cueIndices = {};
   m_strURL.clear();
   m_artist.clear();
   m_strArtistSort.clear();

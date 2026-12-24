@@ -440,6 +440,8 @@ bool PAPlayer::QueueNextFileEx(const CFileItem& file, bool fadeIn, bool reopenCu
     }
   }
 
+  si->m_decoder.PrepareCue(*si->m_fileItem, initialTime);
+
   /* decode until there is data-available */
   si->m_decoder.Start();
   while (si->m_decoder.GetDataSize() == 0)
@@ -986,7 +988,8 @@ inline bool PAPlayer::ProcessStream(StreamInfo *si, double &freeBufferTime)
       SetSpeed(1);
     }
 
-    si->m_decoder.Seek(time);
+    if (si->m_decoder.Seek(time))
+      si->m_decoder.PrepareCue(*si->m_fileItem, time);
     si->SetPcmInterval(time);
     if (si->m_pausedSeek >= 0)
     {
@@ -1029,6 +1032,7 @@ inline bool PAPlayer::ProcessStream(StreamInfo *si, double &freeBufferTime)
         si->m_endOffset = 0;
       si->m_framesSent = 0;
       si->SetPcmInterval(si->m_startOffset);
+      si->m_decoder.ContinueCue(*si->m_nextFileItem, si->m_pcmFramesLeft);
 
       *si->m_fileItem = *si->m_nextFileItem;
       si->m_nextFileItem.reset();
@@ -1102,6 +1106,9 @@ bool PAPlayer::QueueData(StreamInfo *si)
     const unsigned int channels = si->m_audioFormat.m_channelLayout.Count();
     if (!channels || !si->m_bytesPerSample)
       return false;
+
+    if (!si->m_decoder.ApplyCue(si->m_pcmFramesLeft))
+      return true;
 
     const unsigned int samples =
         std::min(si->m_decoder.GetDataSize(), space / si->m_bytesPerSample);
@@ -1898,7 +1905,8 @@ void PAPlayer::ProcessAudioStreamChange(std::unique_lock<CCriticalSection>& lock
   si->m_bytesPerFrame = si->m_bytesPerSample * newFormat.m_channelLayout.Count();
 
   // Seek using the captured pre-switch playback time.
-  si->m_decoder.Seek(currentTime);
+  if (si->m_decoder.Seek(currentTime))
+    si->m_decoder.PrepareCue(*si->m_fileItem, currentTime);
 
   // Rebase the frame counter onto the new sample rate before priming the new sink. It counts
   // from the start of the track, not the start of the file.
