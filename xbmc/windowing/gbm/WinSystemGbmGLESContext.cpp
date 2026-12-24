@@ -11394,11 +11394,12 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo()
                   break;
               }
             }
-            // max in cd/m2, min in 0.0001 cd/m2; 0 is "not given" (CTA-861.3)
+            // max in cd/m2, min in 0.0001 cd/m2; 0 is "not given" (CTA-861.3). Said least / most, as the
+            // film's (hades.src.mastering) and the source display of Dolby Vision are
             if (frame.max_display_mastering_luminance)
               info["hades.out.mastering"] =
-                  StringUtils::Format("{} / {:.4f}", frame.max_display_mastering_luminance,
-                                      frame.min_display_mastering_luminance / 10000.0);
+                  StringUtils::Format("{:.4f} / {}", frame.min_display_mastering_luminance / 10000.0,
+                                      frame.max_display_mastering_luminance);
             info["hades.out.primaries"] = MasteringPrimaries(frame);
             info["hades.out.cll"] = KODI::UTILS::PLAYERINFO::LightLevelsText(
                 frame.max_cll, frame.max_fall, EstuaryWord(31834, "not given"));
