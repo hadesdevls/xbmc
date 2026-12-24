@@ -15,6 +15,9 @@
 #include "cores/VideoPlayer/DVDInputStreams/DVDInputStream.h"
 #include "utils/AudioCueCut.h"
 
+#include <optional>
+#include <utility>
+
 namespace ActiveAE
 {
   class IAEResample;
@@ -48,6 +51,8 @@ public:
 
   int GetStreamCount() const override;
   bool SetStream(int index) override;
+  //! Identify a stream across probes, which can replace or reorder the demuxer's stream objects.
+  std::optional<std::pair<int64_t, int>> GetStreamId(int index, bool requireSelected) const;
   void GetStreamInfo(int index, AudioStreamInfo& info) const override;
   bool GetDownmixLevels(double& centre, double& surround) const override;
 

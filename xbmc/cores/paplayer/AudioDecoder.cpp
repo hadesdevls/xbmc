@@ -16,6 +16,7 @@
 #include "VideoPlayerCodec.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationVolumeHandling.h"
+#include "cores/AudioEngine/Utils/AEUtil.h"
 #include "music/tags/MusicInfoTag.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
@@ -25,6 +26,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <limits>
 #include <mutex>
 
 using namespace KODI;
@@ -55,6 +57,9 @@ void CAudioDecoder::Destroy()
 
   m_cue.Cancel();
   m_pcmBuffer.Destroy();
+  m_rawBuffer = nullptr;
+  m_rawBufferSize = 0;
+  m_streamIndex = 0;
 
   if ( m_codec )
     delete m_codec;
@@ -98,13 +103,15 @@ bool CAudioDecoder::Create(const CFileItem& file,
     Destroy();
     return false;
   }
-  // select the requested stream before buffer sizing (assumes Init() starts on stream 0)
-  m_streamIndex = 0;
-  if (streamIndex > 0 && streamIndex < m_codec->GetStreamCount() && m_codec->SetStream(streamIndex))
-    m_streamIndex = streamIndex;
-
-  if (!CreatePcmBuffer())
+  // Init starts on the first audio stream, which also plays when the
+  // preferred one is missing or cannot be opened.
+  const bool selected =
+      streamIndex > 0 && streamIndex < m_codec->GetStreamCount() && SetStream(streamIndex);
+  if (!selected && (!m_codec || !CreatePcmBuffer()))
+  {
+    Destroy();
     return false;
+  }
 
   if (file.HasMusicInfoTag())
   {
@@ -146,22 +153,45 @@ bool CAudioDecoder::Create(const CFileItem& file,
 
 bool CAudioDecoder::CreatePcmBuffer()
 {
-  // Enough for two seconds of what is being decoded
-  constexpr unsigned int PCM_BUFFER_SECONDS = 2;
-
-  const unsigned int blockSize =
-      (m_codec->m_bitsPerSample >> 3) * m_codec->m_format.m_channelLayout.Count();
-  if (blockSize == 0)
+  const AEAudioFormat& format = m_codec->m_format;
+  const unsigned int channels = format.m_channelLayout.Count();
+  const unsigned int bits = CAEUtil::DataFormatToBits(format.m_dataFormat);
+  if (!format.m_sampleRate || !channels || channels > INPUT_SAMPLES || !bits ||
+      bits > sizeof(double) * 8 || bits % 8 || m_codec->m_bitsPerSample != static_cast<int>(bits))
   {
-    CLog::Log(LOGERROR, "CAudioDecoder: Codec provided invalid parameters ({}-bit, {} channels)",
-              m_codec->m_bitsPerSample, m_codec->m_format.m_channelLayout.Count());
+    CLog::Log(LOGERROR, "CAudioDecoder: Invalid audio format ({} Hz, {} channels, {} bits)",
+              format.m_sampleRate, channels, m_codec->m_bitsPerSample);
     return false;
   }
 
-  // CRingBuffer::Create() allocates without freeing what it is holding
-  m_pcmBuffer.Destroy();
-  m_pcmBuffer.Create(PCM_BUFFER_SECONDS * blockSize * m_codec->m_format.m_sampleRate);
+  // Raw packets belong to the codec and never enter the PCM queue.
+  if (format.m_dataFormat == AE_FMT_RAW)
+  {
+    m_pcmBuffer.Destroy();
+    return true;
+  }
 
+  // Keep two seconds of PCM. Ring offsets and the addition of one
+  // packet to an offset both have to fit in an unsigned int.
+  const uint64_t bytes = uint64_t{2} * format.m_sampleRate * channels * (bits / 8);
+  if (bytes > std::numeric_limits<unsigned int>::max() - sizeof(m_pcmPacket))
+  {
+    CLog::Log(LOGERROR, "CAudioDecoder: {} bytes for PCM do not fit in the queue", bytes);
+    return false;
+  }
+
+  if (m_pcmBuffer.getSize() == bytes)
+  {
+    m_pcmBuffer.Clear();
+    return true;
+  }
+
+  m_pcmBuffer.Destroy();
+  if (!m_pcmBuffer.Create(static_cast<unsigned int>(bytes)))
+  {
+    CLog::Log(LOGERROR, "CAudioDecoder: Could not allocate {} bytes for PCM", bytes);
+    return false;
+  }
   return true;
 }
 
@@ -509,33 +539,60 @@ bool CAudioDecoder::IsUsable() const
 bool CAudioDecoder::SetStream(int index)
 {
   std::unique_lock lock(m_critSection);
-  if (!m_codec)
+  // VideoPlayerCodec is the only codec with selectable streams.
+  auto* codec = dynamic_cast<VideoPlayerCodec*>(m_codec);
+  if (!codec)
     return false;
 
-  const int64_t totalTime = m_codec->m_TotalTime;
+  // Nothing has been touched yet, so what is playing can carry on
+  const auto previous = codec->GetStreamId(m_streamIndex, true);
+  const auto target = codec->GetStreamId(index, false);
+  if (!previous || !target)
+    return false;
 
-  if (!m_codec->SetStream(index))
+  const AEAudioFormat format = codec->m_format;
+  const int bits = codec->m_bitsPerSample;
+  const int codedBits = codec->m_bitsPerCodedSample;
+  const int64_t totalTime = codec->m_TotalTime;
+
+  // Probing can replace the codec, including any borrowed packet.
+  m_rawBuffer = nullptr;
+  m_rawBufferSize = 0;
+  const bool switched = codec->SetStream(index);
+  if (!switched || codec->GetStreamId(index, true) != target || !CreatePcmBuffer())
   {
-    m_codec->m_TotalTime = totalTime;
+    // A failed probe already tries to restore the old stream. If we
+    // rejected a successful probe, reopen it ourselves. PAPlayer will
+    // keep the old output and index only if we can still feed both.
+    const bool restored =
+        !switched || (m_status != STATUS_NO_FILE &&
+                      codec->GetStreamId(m_streamIndex, false) == previous &&
+                      codec->SetStream(m_streamIndex));
+    const auto& info = codec->m_format.m_streamInfo;
+    if (!restored || codec->GetStreamId(m_streamIndex, true) != previous ||
+        codec->m_bitsPerSample != bits || codec->m_bitsPerCodedSample != codedBits ||
+        codec->m_format != format || info.m_pcmSource != format.m_streamInfo.m_pcmSource ||
+        info.m_sampleRate != format.m_streamInfo.m_sampleRate ||
+        info.m_dtsSamples != format.m_streamInfo.m_dtsSamples ||
+        info.m_dtsPeriod != format.m_streamInfo.m_dtsPeriod ||
+        (switched && !CreatePcmBuffer()))
+      Destroy();
+    else
+      codec->m_TotalTime = totalTime;
     return false;
   }
 
-  m_codec->m_TotalTime = totalTime;
-
+  // Preserve the current cue duration on a live switch. At open the
+  // preferred stream supplies its own duration before tag overrides.
+  if (m_status != STATUS_NO_FILE)
+    codec->m_TotalTime = totalTime;
   m_cue.Cancel();
   m_streamIndex = index;
-
-  // Reset for new stream
   m_eof = false;
   if (m_status == STATUS_ENDING || m_status == STATUS_ENDED)
     m_status = STATUS_PLAYING;
 
-  m_rawBufferSize = 0;
-  if (!CreatePcmBuffer())
-    return false;
-
   UpdateStartThreshold();
-
   return true;
 }
 

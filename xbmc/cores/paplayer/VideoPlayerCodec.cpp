@@ -824,6 +824,22 @@ void VideoPlayerCodec::GetStreamInfo(int index, AudioStreamInfo& info) const
   info.flags = stream->flags;
 }
 
+std::optional<std::pair<int64_t, int>> VideoPlayerCodec::GetStreamId(int index,
+                                                                    bool requireSelected) const
+{
+  const auto streams = GetAudioStreams();
+  if (index < 0 || index >= static_cast<int>(streams.size()))
+    return std::nullopt;
+
+  // The packet reader selects by uniqueId alone. A duplicate would
+  // make it impossible to tell which stream we are decoding.
+  const auto* selected = streams[index];
+  if ((requireSelected && selected->uniqueId != m_nAudioStream) ||
+      std::ranges::count(streams, selected->uniqueId, &CDemuxStreamAudio::uniqueId) != 1)
+    return std::nullopt;
+  return std::pair{selected->demuxerId, selected->uniqueId};
+}
+
 bool VideoPlayerCodec::SetStream(int index)
 {
   const std::vector<CDemuxStreamAudio*> audioStreams = GetAudioStreams();
