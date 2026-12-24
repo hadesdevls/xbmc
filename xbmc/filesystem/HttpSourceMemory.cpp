@@ -22,6 +22,7 @@ std::deque<CHttpSourceMemory::Redirect> g_redirects; // newest last
 std::deque<CHttpSourceMemory::Redirect> g_direct; // reached as they are, newest last
 std::deque<std::string> g_discImages;
 std::deque<std::string> g_oneConnection;
+std::deque<std::pair<std::string, std::string>> g_credentials; // origin, address; newest last
 
 bool EqualsNoCase(std::string_view a, std::string_view b)
 {
@@ -214,6 +215,26 @@ bool CHttpSourceMemory::AllowsOneConnectionFor(const std::string& url)
   return !target.empty() && AllowsOneConnection(hostOf(target));
 }
 
+void CHttpSourceMemory::RememberCredentials(const std::string& origin, const std::string& url)
+{
+  if (origin.empty() || url.empty())
+    return;
+  std::lock_guard lock(g_lock);
+  std::erase_if(g_credentials, [&](const auto& kept) { return kept.first == origin; });
+  g_credentials.emplace_back(origin, url);
+  Bound(g_credentials, MAX_CREDENTIALS);
+}
+
+std::optional<std::string> CHttpSourceMemory::FindCredentials(const std::string& origin)
+{
+  std::lock_guard lock(g_lock);
+  const auto kept =
+      std::ranges::find_if(g_credentials, [&](const auto& c) { return c.first == origin; });
+  if (kept == g_credentials.end())
+    return std::nullopt;
+  return kept->second;
+}
+
 bool CHttpSourceMemory::IsDiscImageMimeType(std::string_view mimeType)
 {
   // (the type alone, without its parameters)
@@ -239,4 +260,5 @@ void CHttpSourceMemory::Clear()
   g_redirects.clear();
   g_discImages.clear();
   g_oneConnection.clear();
+  g_credentials.clear();
 }
