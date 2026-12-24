@@ -36,8 +36,13 @@ using ImportResult = std::variant<InputError, Failure, Filters>;
 [[nodiscard]] ImportResult Import(std::string text);
 
 #if defined(TARGET_LINUX)
-// Not for the audio or the GUI thread. The path is absolute, on a local disk,
-// without links. Only the text is kept.
+// All that a file holds. Not for the audio or the GUI thread. The path is absolute, on
+// a local disk, without links.
+[[nodiscard]] std::variant<InputError, std::string> ReadLocal(const std::string& path,
+                                                              size_t maxBytes,
+                                                              const std::atomic<bool>& stop);
+
+// The same for filters. Only the text is kept.
 [[nodiscard]] ImportResult LoadLocal(const std::string& path, const std::atomic<bool>& stop);
 #endif
 } // namespace AE::PEQ

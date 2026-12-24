@@ -14,6 +14,7 @@ set(SOURCES AEResampleFactory.cpp
             Utils/AEDeviceInfo.cpp
             Utils/AELimiter.cpp
             Utils/AEPackIEC61937.cpp
+            Utils/AEPcmFile.cpp
             Utils/AEPeqControl.cpp
             Utils/AEPeqDesign.cpp
             Utils/AEPeqImport.cpp
@@ -59,6 +60,9 @@ set(HEADERS AEResampleFactory.h
             Utils/AELimiter.h
             Utils/AEPackIEC61937.h
             Utils/AEPcmChannels.h
+            Utils/AEPcmControl.h
+            Utils/AEPcmFile.h
+            Utils/AEPcmStore.h
             Utils/AEPeqControl.h
             Utils/AEPeqDesign.h
             Utils/AEPeqImport.h

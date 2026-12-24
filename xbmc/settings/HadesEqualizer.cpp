@@ -84,7 +84,7 @@ int Select(const std::string& title, const std::vector<std::string>& items, int 
   return list->IsConfirmed() && index >= 0 && static_cast<size_t>(index) < items.size() ? index : -1;
 }
 
-Control* Equalizer()
+Control* Engaged()
 {
   auto* engine = dynamic_cast<ActiveAE::CActiveAE*>(CServiceBroker::GetActiveAE());
   return engine ? &engine->Equalizer() : nullptr;
@@ -110,7 +110,7 @@ struct Dialog
 {
   std::shared_ptr<const std::string> session;
 
-  Control* Engine() const { return session == Session() ? Equalizer() : nullptr; }
+  Control* Engine() const { return session == Session() ? Engaged() : nullptr; }
 
   std::optional<Action> Choose(const std::vector<Action>& actions, const Control::State& state) const
   {
@@ -306,7 +306,7 @@ Control* Usable()
 {
   const auto settings = CServiceBroker::GetSettingsComponent();
   const auto profiles = settings ? settings->GetProfileManager() : nullptr;
-  return Session() && profiles && profiles->GetReadyProfileId() >= 0 ? Equalizer() : nullptr;
+  return Session() && profiles && profiles->GetReadyProfileId() >= 0 ? Engaged() : nullptr;
 }
 } // namespace
 
@@ -399,7 +399,7 @@ void ShowEqualizer()
 void EnterProfile()
 {
 #if defined(TARGET_LINUX)
-  auto* control = Equalizer();
+  auto* control = Engaged();
   if (!control)
     return;
   const auto session = control->Get().session;
@@ -429,7 +429,7 @@ void EnterProfile()
 
 void LeaveProfile()
 {
-  if (auto* control = Equalizer())
+  if (auto* control = Engaged())
     control->Leave();
 }
 } // namespace AE::PEQ

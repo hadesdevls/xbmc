@@ -133,7 +133,9 @@ ImportResult Import(std::string text)
 }
 
 #if defined(TARGET_LINUX)
-ImportResult LoadLocal(const std::string& path, const std::atomic<bool>& stop)
+std::variant<InputError, std::string> ReadLocal(const std::string& path,
+                                                size_t maxBytes,
+                                                const std::atomic<bool>& stop)
 {
   struct stat before{};
   const auto file = PinFile(path, stop, before);
@@ -142,7 +144,7 @@ ImportResult LoadLocal(const std::string& path, const std::atomic<bool>& stop)
   if (!file)
     return InputError::UNREADABLE;
   const auto length = static_cast<size_t>(before.st_size);
-  if (length > MAX_BYTES)
+  if (length > maxBytes)
     return InputError::TOO_LARGE;
 
   // Only the kernel reference to this regular file can be opened for data.
@@ -159,7 +161,15 @@ ImportResult LoadLocal(const std::string& path, const std::atomic<bool>& stop)
     return InputError::CANCELLED;
   if (!same || !selected || !Unchanged(before, after))
     return InputError::UNREADABLE;
-  return Import(*std::move(text));
+  return *std::move(text);
+}
+
+ImportResult LoadLocal(const std::string& path, const std::atomic<bool>& stop)
+{
+  auto read = ReadLocal(path, MAX_BYTES, stop);
+  if (const auto* error = std::get_if<InputError>(&read))
+    return *error;
+  return Import(std::move(std::get<std::string>(read)));
 }
 #endif
 } // namespace AE::PEQ
