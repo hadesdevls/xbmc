@@ -72,6 +72,7 @@ void VideoPicture::Reset()
   doviRpuRepeated = false;
   doviMeasured = false;
   doviHdr10Plus = 0;
+  doviFromCpu = false;
   doviRpu.Reset();
 #endif
 

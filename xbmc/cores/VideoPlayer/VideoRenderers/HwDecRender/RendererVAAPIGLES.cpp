@@ -9,7 +9,6 @@
 #include "RendererVAAPIGLES.h"
 
 #ifdef HAVE_DVBRIDGE
-#include "DVViewGeometry.h"
 #endif
 
 #include "../RenderFactory.h"
@@ -204,47 +203,6 @@ bool CRendererVAAPIGLES::DVFrameRejected(const char* stage)
   return false;
 }
 
-bool CRendererVAAPIGLES::DVGeometry(dvbridge_geometry& geometry) const
-{
-  // Native output draws the whole picture, at its own aspect ratio, inside the 3840x2160
-  // raster. Hades: zoom (a cropped source), stretching, pixels that are not square or a shift out
-  // of the raster draw the part of the picture that Kodi shows where Kodi draws it, natively too
-  // (a view in the geometry: DVBRIDGE::ViewGeometry()); they kept the ordinary output.
-  if (m_sourceWidth == 0 || m_sourceHeight == 0 || m_sourceWidth > 3840 || m_sourceHeight > 2160)
-    return false;
-  const double aspect = static_cast<double>(m_sourceHeight) / m_sourceWidth;
-  if (m_sourceRect.x1 != 0 || m_sourceRect.y1 != 0 || m_sourceRect.Width() != m_sourceWidth ||
-      m_sourceRect.Height() != m_sourceHeight || m_destRect.x1 < -0.5f ||
-      m_destRect.y1 < -0.5f || m_destRect.x2 > 3840.5f || m_destRect.y2 > 2160.5f ||
-      std::abs(static_cast<double>(m_destRect.Width()) * aspect -
-               static_cast<double>(m_destRect.Height())) > 1.5)
-    return DVBRIDGE::ViewGeometry(static_cast<int>(m_sourceWidth),
-                                  static_cast<int>(m_sourceHeight), m_sourceRect.x1,
-                                  m_sourceRect.y1, m_sourceRect.x2, m_sourceRect.y2,
-                                  m_destRect.x1, m_destRect.y1, m_destRect.x2, m_destRect.y2,
-                                  geometry);
-  // The 4:2:2 transport needs an even horizontal position and width (for example a 3586-pixel
-  // wide picture pillarboxed at x = 127): move each side inwards to an even column, at most one
-  // pixel, and take the height from that width, centred where Kodi placed the picture.
-  const int left = std::clamp(2 * static_cast<int>(std::ceil(m_destRect.x1 / 2.0f - 0.01f)), 0, 3840);
-  const int right =
-      std::clamp(2 * static_cast<int>(std::floor(m_destRect.x2 / 2.0f + 0.01f)), 0, 3840);
-  const int width = right - left;
-  if (width <= 0)
-    return false;
-  const int height = std::min(2160, static_cast<int>(std::lround(width * aspect)));
-  if (height <= 0)
-    return false;
-  const int top = std::clamp(
-      static_cast<int>(std::lround(static_cast<double>(m_destRect.y1 + m_destRect.y2) / 2.0 -
-                                   height / 2.0)),
-      0, 2160 - height);
-  // (no view: the whole picture, as before)
-  geometry = {static_cast<int>(m_sourceWidth), static_cast<int>(m_sourceHeight), left, top, width,
-              height, {0.0f, 0.0f, 0.0f, 0.0f}};
-  return true;
-}
-
 bool CRendererVAAPIGLES::CanRenderDVBridge(const VideoPicture& picture) const
 {
   // Native decoder textures only. Postprocessed or rotated images need their own explicit
@@ -371,25 +329,6 @@ int CRendererVAAPIGLES::RenderDVConversion(int idx)
                                     buffer.doviMetadata, m_sourceRect, m_destRect,
                                     buffer.doviSerial, timed && buffer.doviLayerNotDecoded,
                                     buffer.doviEpoch, DVConversionShowsBase(idx));
-}
-
-void CRendererVAAPIGLES::ManageRenderArea()
-{
-  CLinuxRendererGLES::ManageRenderArea();
-  dvbridge_geometry geometry{};
-  m_dvGeometryUsable = DVGeometry(geometry);
-  // Hades: for the player information, when it is a view setting of the user (zoom, stretch,
-  // shift) that keeps a picture that asks for native Dolby Vision output on the ordinary
-  // output. Not when the geometry is not usable with the view as it comes (a stream whose
-  // pixels are not square), and not for a rotation, which may be the stream's own.
-  if (auto* window = dynamic_cast<KODI::WINDOWING::GBM::CWinSystemGbmGLESContext*>(
-          CServiceBroker::GetWinSystem()))
-  {
-    const CDisplaySettings& view = CDisplaySettings::GetInstance();
-    const bool changed = view.GetZoomAmount() != 1.0f || view.GetVerticalShift() != 0.0f ||
-                         view.GetPixelRatio() != 1.0f || view.IsNonLinearStretched();
-    window->SetDVBridgeViewKeepsOrdinary(m_dvAsked && !m_dvGeometryUsable && changed);
-  }
 }
 
 // Hades: a picture of HDR10 measured as Dolby Vision, queued for presentation: mapped and given to the
