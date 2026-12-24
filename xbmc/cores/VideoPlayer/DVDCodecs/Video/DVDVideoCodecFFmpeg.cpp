@@ -30,6 +30,7 @@
 #include "utils/HDR10PlusVsif.h"
 #include "utils/log.h"
 
+#include <chrono>
 #include <iterator>
 #include <memory>
 #include <mutex>
@@ -94,6 +95,10 @@ constexpr unsigned int DV_EL_LATE_RESYNC = 3;
 // random-access picture; starting it again throws that picture away when it has just come. So
 // only after four seconds of film.
 constexpr unsigned int DV_EL_LATE_RESYNC_TIMED = 96;
+// Hades: why the pictures that go out without their enhancement picture at the start of a stream
+// do (CDVDVideoCodecFFmpeg::LogWithoutLayer())
+constexpr const char* WITHOUT_LAYER_AT_START =
+    "the stream started, and the layer waited for a random-access picture it can start at";
 } // namespace
 #endif
 
@@ -712,6 +717,14 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
 
   m_dropCtrl.Reset(true);
   m_eof = false;
+  // Hades: an HEVC stream that goes on after its decoder was drained starts again at its last
+  // random-access point, without losing a picture (CDrainRestart); not a stream of still images
+  // (a packet given again is given as AddData() gives one: from FFmpeg 6 on, which has no
+  // reordered_opaque)
+  m_drainRestart.Configure(LIBAVCODEC_VERSION_MAJOR >= 60 &&
+                               m_pCodecContext->codec_id == AV_CODEC_ID_HEVC && !m_multiview &&
+                               !(hints.flags & StreamFlags::FLAG_STILL_IMAGES),
+                           m_pCodecContext->extradata, m_pCodecContext->extradata_size);
 #ifdef HAVE_DVBRIDGE
   if (NeedsDVEnhancement())
   {
@@ -730,6 +743,7 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
     }
     if (result >= 0)
       m_dvFel = {dvbridge_fel_create(parameters, AVRational{1, AV_TIME_BASE}), dvbridge_fel_destroy};
+    m_dvWithoutWhy = WITHOUT_LAYER_AT_START;
     avcodec_parameters_free(&parameters);
     // The video still plays: its base layer with the RPU, FEL pictures drawn without the residual
     // and counted.
@@ -815,6 +829,8 @@ void CDVDVideoCodecFFmpeg::Dispose()
   // The pictures that went out without their enhancement picture took the metadata of their own
   // enhancement access unit where the module knew it (Hades); the others kept the metadata carried
   // with their base picture, which in such a stream is the one of a neighbouring picture.
+  // Hades: (a run of pictures without the layer that the end of the video ends)
+  LogWithoutLayer("until the video ended");
   const unsigned int ownRpu = dvbridge_fel_own_rpus(m_dvFel.get());
   if (m_dvLayerRpu || ownRpu)
     CLog::Log(LOGINFO,
@@ -895,6 +911,8 @@ void CDVDVideoCodecFFmpeg::Dispose()
   m_dvFel.reset();
   m_dvFailed = false;
   m_dvWithoutLayer = 0;
+  m_dvWithoutLogs = 0;
+  m_dvWithoutWhy = WITHOUT_LAYER_AT_START;
   m_dvResyncs = 0;
   m_dvLayerEnded = false;
   m_dvOrderLogged = false;
@@ -1028,15 +1046,35 @@ bool CDVDVideoCodecFFmpeg::AddData(const DemuxPacket &packet)
   if (!packet.pData)
     return true;
 
+  // Hades: a packet that comes after the decoder was drained in the middle of the stream (the
+  // stream had run dry: CVideoPlayerVideo::Process()) waits until the decoder has given every
+  // picture it held, and the decoder then starts again at the last random-access point, with the
+  // packets since then given to it again, so that no picture is lost (CDrainRestart)
+  const int64_t nowMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+                            std::chrono::steady_clock::now().time_since_epoch())
+                            .count();
+  const CDrainRestart::Arrival arrival = m_drainRestart.Arrived(nowMs);
+  if (const std::string note = m_drainRestart.Note(); !note.empty())
+    CLog::Log(LOGINFO, "CDVDVideoCodecFFmpeg: {}", note);
+  if (arrival == CDrainRestart::Arrival::WAIT)
+    return false;
+  if (arrival == CDrainRestart::Arrival::RESTART)
+    RestartAfterDrain();
+
   if (m_eof)
   {
     Reset();
   }
 
-  if (packet.recoveryPoint)
-    m_started = true;
-
-  m_dts = packet.dts;
+  // Hades: the packets given again go first, one at a time as the decoder takes them; the packet
+  // that came comes again meanwhile
+  if (m_drainRestart.HasAgain())
+  {
+    CDrainRestart::Kept& again = m_drainRestart.Again();
+    if (!SendPacket(again.packet, again.info))
+      m_drainRestart.GivenAgain();
+    return false;
+  }
 
 #if LIBAVCODEC_VERSION_MAJOR < 60
   m_pCodecContext->reordered_opaque = pts_dtoi(packet.pts);
@@ -1061,17 +1099,27 @@ bool CDVDVideoCodecFFmpeg::AddData(const DemuxPacket &packet)
   avpkt->side_data = static_cast<AVPacketSideData*>(packet.pSideData);
   avpkt->side_data_elems = packet.iSideDataElems;
 
-  // FFmpeg doesn't export the AV1 RPU, so keep it for the frame with the same pts
-  if (m_exportDoviRpu && m_hints.codec == AV_CODEC_ID_AV1 && avpkt->pts != AV_NOPTS_VALUE)
-  {
-    std::vector<uint8_t> rpu = KODI::UTILS::DOLBYVISION::ExtractAv1Rpu(packet.pData, packet.iSize);
-    if (!rpu.empty())
-    {
-      m_av1DoviRpus[avpkt->pts] = std::move(rpu);
-      if (m_av1DoviRpus.size() > 64)
-        m_av1DoviRpus.erase(m_av1DoviRpus.begin());
-    }
-  }
+  const bool sendAgain = SendPacket(avpkt, {packet.dts, packet.m_ptsOffset, packet.recoveryPoint});
+
+  //! @todo: properly handle avpkt side_data. this works around our improper use of the side_data
+  // as we pass pointers to ffmpeg allocated memory for the side_data. we should really be allocating
+  // and storing our own AVPacket. This will require some extensive changes.
+  av_buffer_unref(&avpkt->buf);
+  av_free(avpkt);
+
+  // try again
+  return !sendAgain;
+}
+
+// Hades: what AddData() did with each packet, also with one that the decoder is given again after a
+// drain (CDrainRestart: a copy of the packet as it was given, with what came with it). Returns
+// whether the packet is to be sent again (the decoder did not take it).
+bool CDVDVideoCodecFFmpeg::SendPacket(AVPacket* avpkt, const CDrainRestart::Info& info)
+{
+  if (info.recoveryPoint)
+    m_started = true;
+
+  m_dts = info.dts;
 
 #ifdef HAVE_DVBRIDGE
   if (m_dvFel)
@@ -1084,21 +1132,33 @@ bool CDVDVideoCodecFFmpeg::AddData(const DemuxPacket &packet)
     // not paired: the decoder hands the count on to the picture of each packet
     // (AV_CODEC_FLAG_COPY_OPAQUE, doviSourceEpoch). A packet that is sent again comes here
     // again with the same times.
-    if (m_dvPtsOffsetKnown && packet.m_ptsOffset != m_dvPtsOffset)
+    if (m_dvPtsOffsetKnown && info.ptsOffset != m_dvPtsOffset)
     {
       ++m_dvEpoch;
       if (dvbridge_fel_timed(m_dvFel.get()))
         ResyncDVEnhancement("the player moved the times of the stream");
     }
-    m_dvPtsOffset = packet.m_ptsOffset;
+    m_dvPtsOffset = info.ptsOffset;
     m_dvPtsOffsetKnown = true;
     avpkt->opaque = reinterpret_cast<void*>(m_dvEpoch);
     // What the player has taken off the times, it has taken off the 0 that the demuxer makes
     // of every time before the start of a file, which is not the time of one picture.
-    dvbridge_fel_time_zero(m_dvFel.get(), static_cast<int64_t>(-packet.m_ptsOffset /
+    dvbridge_fel_time_zero(m_dvFel.get(), static_cast<int64_t>(-info.ptsOffset /
                                                                DVD_TIME_BASE * AV_TIME_BASE));
   }
 #endif
+  // FFmpeg doesn't export the AV1 RPU, so keep it for the frame with the same pts
+  if (m_exportDoviRpu && m_hints.codec == AV_CODEC_ID_AV1 && avpkt->pts != AV_NOPTS_VALUE)
+  {
+    std::vector<uint8_t> rpu = KODI::UTILS::DOLBYVISION::ExtractAv1Rpu(avpkt->data, avpkt->size);
+    if (!rpu.empty())
+    {
+      m_av1DoviRpus[avpkt->pts] = std::move(rpu);
+      if (m_av1DoviRpus.size() > 64)
+        m_av1DoviRpus.erase(m_av1DoviRpus.begin());
+    }
+  }
+
   int ret = avcodec_send_packet(m_pCodecContext, avpkt);
 
   // Whether Kodi sends this packet again (false below): on EAGAIN, and on a hardware decoder
@@ -1130,16 +1190,19 @@ bool CDVDVideoCodecFFmpeg::AddData(const DemuxPacket &packet)
     m_dvFailed = true;
 #endif
 
-  //! @todo: properly handle avpkt side_data. this works around our improper use of the side_data
-  // as we pass pointers to ffmpeg allocated memory for the side_data. we should really be allocating
-  // and storing our own AVPacket. This will require some extensive changes.
-  av_buffer_unref(&avpkt->buf);
-  av_free(avpkt);
+  // Hades: what the decoder took is kept from its last random-access point on, with the time that
+  // its picture comes out with (as GetPictureCommon() makes it of best_effort_timestamp, which is
+  // the packet's pts)
+  if (!ret)
+    m_drainRestart.Taken(*avpkt, info,
+                         avpkt->pts == AV_NOPTS_VALUE
+                             ? DVD_NOPTS_VALUE
+                             : static_cast<double>(avpkt->pts) * DVD_TIME_BASE / AV_TIME_BASE);
 
   // try again
   if (sendAgain)
   {
-    return false;
+    return true;
   }
 
   m_iLastKeyframe++;
@@ -1149,7 +1212,39 @@ bool CDVDVideoCodecFFmpeg::AddData(const DemuxPacket &packet)
 
   m_startedInput = true;
 
-  return true;
+  return false;
+}
+
+// Hades: the decoder was drained in the middle of the stream, has given every picture it held, and
+// the stream goes on: it starts again at the last random-access point, with the packets since then
+// (CDrainRestart). It is reset as after a seek to that point (with the enhancement layer of Dolby
+// Vision FEL, which starts again at the same packet), and the pictures that those packets make are
+// left out (GetPicture()): they went out before.
+void CDVDVideoCodecFFmpeg::RestartAfterDrain()
+{
+  std::deque<CDrainRestart::Kept> kept = m_drainRestart.TakeKept();
+  const double accessTime = m_drainRestart.AccessTime();
+  const size_t count = kept.size();
+  double lastGiven;
+  const bool given = m_drainRestart.LastGiven(lastGiven);
+  Reset();
+  m_drainRestart.GiveAgain(std::move(kept), given, lastGiven);
+  const unsigned restarts = m_drainRestart.Restarts();
+  if (restarts <= 10 || restarts % 100 == 0)
+    CLog::Log(LOGINFO,
+              "CDVDVideoCodecFFmpeg: the stream goes on after its decoder was drained (it had run "
+              "dry); the decoder starts again at its random-access point of {:.3f} s, with the {} "
+              "packets since then given again, whose pictures went out before and are left out "
+              "(and so are those presented before the last one that went out, which cannot go "
+              "out in their order any more), so that no other picture is lost{} (restart {} of "
+              "this stream)",
+              accessTime / DVD_TIME_BASE, count,
+#ifdef HAVE_DVBRIDGE
+              m_dvFel ? "; the Dolby Vision enhancement layer starts again with it" : "",
+#else
+              "",
+#endif
+              restarts);
 }
 
 #ifdef HAVE_DVBRIDGE
@@ -1165,9 +1260,38 @@ void CDVDVideoCodecFFmpeg::ResyncDVEnhancement(const char* reason)
   if (m_dvResyncs <= 5 || m_dvResyncs % 100 == 0)
     CLog::Log(LOGWARNING, "DV FEL: resynchronizing the enhancement layer ({}); resync {}",
               reason, m_dvResyncs);
+  // (Hades: what the pictures that go out without the layer from here on go out without it for;
+  // the reason is the module's, which its reset may take away)
+  LogWithoutLayer("until the layer was resynchronized");
+  m_dvWithoutWhy = std::string("the layer was resynchronized (") + reason +
+                   ") and waited for a random-access picture it can start at";
   dvbridge_fel_reset(m_dvFel.get());
   m_dvFailed = false;
   m_dvLateInRow = 0;
+}
+
+// Hades: the base pictures that went out without their enhancement picture since the layer last
+// paired one (each one is a picture without the FEL residual), from when, why (what was so when
+// the first of them went out), and what ended the run (until): one line, so that an ordinary log
+// says what a seek, a drain or a resynchronization cost. Before, only a run that ended with a
+// paired picture was said, and a reset (a seek) in between took the count away.
+void CDVDVideoCodecFFmpeg::LogWithoutLayer(const char* until)
+{
+  if (!m_dvWithoutLayer)
+    return;
+  if (++m_dvWithoutLogs <= 10 || m_dvWithoutLogs % 100 == 0)
+    CLog::Log(LOGINFO,
+              "DV FEL: {} base pictures went out without their enhancement picture, from {:.3f} s, "
+              "{}: {} ({} enhancement packets passed over while the layer waited for a picture to "
+              "start at){}",
+              m_dvWithoutLayer,
+              m_dvWithoutFrom == AV_NOPTS_VALUE
+                  ? 0.0
+                  : static_cast<double>(m_dvWithoutFrom) / AV_TIME_BASE,
+              until, m_dvWithoutRun, dvbridge_fel_preroll_packets(m_dvFel.get()),
+              m_dvWithoutLogs > 10 ? StringUtils::Format(" ({} such runs so far)", m_dvWithoutLogs)
+                                   : std::string());
+  m_dvWithoutLayer = 0;
 }
 
 void CDVDVideoCodecFFmpeg::UseLayerDVMetadata(VideoPicture& base,
@@ -1337,12 +1461,43 @@ void CDVDVideoCodecFFmpeg::CheckNativeDVPicture(VideoPicture* picture)
 
 CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPicture(VideoPicture* pVideoPicture)
 {
+  VCReturn result;
+  // Hades: a picture of a packet given again after a drain went out before: it is left out
+  // (CDrainRestart), and the next one is asked for
+  for (;;)
+  {
 #ifdef HAVE_DVBRIDGE
-  VCReturn result = GetPairedPicture(pVideoPicture);
+    result = GetPairedPicture(pVideoPicture);
+#else
+    result = GetBasePicture(pVideoPicture);
+#endif
+    if (result == VC_EOF)
+      m_drainRestart.Ended();
+    if (result != VC_PICTURE || pVideoPicture->pts == DVD_NOPTS_VALUE)
+      break;
+    if (!m_drainRestart.Drop(pVideoPicture->pts))
+    {
+      m_drainRestart.Given(pVideoPicture->pts);
+      break;
+    }
+#ifdef HAVE_DVBRIDGE
+    // (the counts of the enhancement layer are of the pictures that go out)
+    if (m_dvFel && !pVideoPicture->doviLayerNotDecoded)
+    {
+      if (pVideoPicture->doviEnhancement)
+        m_dvPaired -= m_dvPaired > 0;
+      else
+      {
+        m_dvUnpaired -= m_dvUnpaired > 0;
+        m_dvWithoutLayer -= m_dvWithoutLayer > 0;
+      }
+    }
+#endif
+    pVideoPicture->Reset();
+  }
+#ifdef HAVE_DVBRIDGE
   if (result == VC_PICTURE)
     CheckNativeDVPicture(pVideoPicture);
-#else
-  VCReturn result = GetBasePicture(pVideoPicture);
 #endif
   // Hades: a stream that was announced as one picture of two views, and whose base view alone
   // is decoded (the decoder of both views could not be had, or was given up): its pictures say
@@ -1432,7 +1587,7 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
         }
         ++m_dvNotDecoded;
         m_dvLateInRow = 0;
-        m_dvWithoutLayer = 0;
+        LogWithoutLayer("until the layer stopped being decoded (MEL)");
         UseLayerDVMetadata(*base, enhancement, false);
         av_frame_free(&enhancement);
         base->doviLayerNotDecoded = true;
@@ -1455,10 +1610,13 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
         layerMetadata = true;
         result = 2;
       }
+      // Hades: why a picture goes out without its enhancement picture, for the log (LogWithoutLayer())
+      bool late = false;
       if (result == 0 && baseEnded)
         result = 2;
       else if (result == 0 && m_dvPending.size() >= DV_EL_LATE_PENDING)
       {
+        late = true;
         // The enhancement picture of the oldest base picture is late or missing (a damaged or
         // absent enhancement access unit, pictures that do not pair). The base picture goes out
         // without it instead of holding decoder surfaces until the video stops; if that keeps
@@ -1495,7 +1653,20 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
         // next random-access point that the layer starts at): it goes out without the layer
         // instead of stopping the video. dvbridge draws it without the FEL residual, counted.
         constexpr unsigned int WITHOUT_LAYER_LOGGED = 240;
-        if (++m_dvWithoutLayer == WITHOUT_LAYER_LOGGED)
+        // Hades: from when, and why, this run of pictures without the layer (LogWithoutLayer())
+        if (++m_dvWithoutLayer == 1)
+        {
+          m_dvWithoutFrom = base->doviSourcePts;
+          m_dvWithoutRun =
+              !pairable ? std::string("the picture could not be paired by its time")
+              : late    ? std::string("its enhancement picture was late or missing")
+              : m_drainRestart.Draining()
+                  ? std::string("the decoders were drained (the stream had run dry), and its "
+                                "enhancement picture did not come out of the layer's decoder")
+              : m_dvLayerEnded ? std::string("the enhancement layer ended before the base layer")
+                               : m_dvWithoutWhy;
+        }
+        if (m_dvWithoutLayer == WITHOUT_LAYER_LOGGED)
         {
           // Hades: and what the layer met meanwhile, which says why it did not start
           dvbridge_fel_wait wait{};
@@ -1540,12 +1711,9 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
       }
       if (m_dvWithoutLayer)
       {
-        CLog::Log(LOGINFO,
-                  "DV FEL: paired with the enhancement layer again after {} base pictures "
-                  "without it ({} enhancement packets before the random-access point it started "
-                  "at)",
-                  m_dvWithoutLayer, dvbridge_fel_preroll_packets(m_dvFel.get()));
-        m_dvWithoutLayer = 0;
+        LogWithoutLayer("until the layer paired one again");
+        m_dvWithoutWhy = "its enhancement access unit was not decoded, or its picture did not come "
+                         "out of the layer's decoder";
       }
       int64_t firstMismatch = 0;
       if (!m_dvOrderLogged && dvbridge_fel_order_mismatches(m_dvFel.get(), &firstMismatch))
@@ -1599,7 +1767,9 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetPairedPicture(VideoPicture* pV
       if (!dvbridge_fel_device(m_dvFel.get(), frames->device_ref, result == VC_PICTURE))
         ResyncDVEnhancement(dvbridge_fel_reason(m_dvFel.get()));
     }
-    if (result == VC_EOF || (m_codecControlFlags & DVD_CODEC_CTRL_DRAIN))
+    // (Hades: once the base decoder has been sent its end, which it is when it is drained and has no
+    // picture ready, and not before: until then the base layer can go on, and so can the layer)
+    if (result == VC_EOF || m_drainRestart.Draining())
       if (!m_dvSoftware && !dvbridge_fel_drain(m_dvFel.get()))
         ResyncDVEnhancement(dvbridge_fel_reason(m_dvFel.get()));
     // At the end of the base layer every waiting picture goes out, so VC_EOF only follows once
@@ -1698,6 +1868,8 @@ CDVDVideoCodec::VCReturn CDVDVideoCodecFFmpeg::GetBasePicture(VideoPicture* pVid
   // process ffmpeg
   if (m_codecControlFlags & DVD_CODEC_CTRL_DRAIN)
   {
+    // Hades: the decoder is sent its end: it takes no packet until it is flushed (CDrainRestart)
+    m_drainRestart.Drained();
     AVPacket* avpkt = av_packet_alloc();
     if (!avpkt)
     {
@@ -1965,7 +2137,15 @@ bool CDVDVideoCodecFFmpeg::SetPictureParams(VideoPicture* pVideoPicture)
 
 void CDVDVideoCodecFFmpeg::Reset()
 {
+  // Hades: nothing kept for a restart after a drain is of use after a flush (RestartAfterDrain()
+  // takes what it gives again out before)
+  m_drainRestart.Reset();
 #ifdef HAVE_DVBRIDGE
+  // (Hades: base pictures that went out without the layer since it last paired, which the reset
+  // leaves where they are: said here, else nothing would say it)
+  LogWithoutLayer("until the decoders were reset (a seek, or a restart of the stream)");
+  m_dvWithoutWhy = "the decoders were reset (a seek, or a restart of the stream), and the layer "
+                   "waited for a random-access picture it can start at";
   m_dvPending.clear();
   dvbridge_fel_reset(m_dvFel.get());
   dvbridge_fel_base_flushed(m_dvFel.get());
