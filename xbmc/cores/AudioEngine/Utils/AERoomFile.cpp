@@ -300,13 +300,14 @@ std::variant<Problem, Recipe> ReadRecipe(std::string_view text)
       if (shares[side].empty())
         return wrong();
     }
+    // (counted before they are made: two long lines are thousands of millions of them)
+    if (shares[0].size() * shares[1].size() > MAX_ROUTES - routes)
+      return wrong();
     for (const auto& [in, taken] : shares[0])
       for (const auto& [out, given] : shares[1])
         part.routes.push_back(
             {from[in], to[out], 0, taken * given, delays[0][in] + delays[1][out]});
     routes += part.routes.size();
-    if (routes > MAX_ROUTES)
-      return wrong();
     recipe.parts.push_back(std::move(part));
   }
   if (recipe.parts.empty())

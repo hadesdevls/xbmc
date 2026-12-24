@@ -19,6 +19,9 @@
 #include <utility>
 
 #include <gtest/gtest.h>
+#if defined(TARGET_LINUX)
+#include <sys/resource.h>
+#endif
 
 namespace
 {
@@ -230,6 +233,24 @@ TEST(TestAERoomFile, TheSpeakersOfATextInHexadecimal)
   EXPECT_EQ(Speakers{}, outputs(6, "63"));
   EXPECT_EQ(Speakers{}, outputs(8, "1599"));
 }
+
+#if defined(TARGET_LINUX)
+TEST(TestAERoomFile, LongLinesOfATextAreRefusedBeforeTheyTakeMemory)
+{
+  std::string line;
+  for (int i = 0; i < 5000; ++i)
+    line += "0 ";
+  const auto most = []
+  {
+    rusage used{};
+    getrusage(RUSAGE_SELF, &used);
+    return used.ru_maxrss / 1024;
+  };
+  const auto before = most();
+  EXPECT_EQ(Code::LINE, CodeOf(ReadRecipe("48000 2 2 0\n0 0\n0 0\na.wav\n0\n" + line + "\n" + line + "\n")));
+  EXPECT_LT(most() - before, 100) << "MB";
+}
+#endif
 
 TEST(TestAERoomFile, LinesOfATextThatCannotBeUsed)
 {
