@@ -67,6 +67,7 @@
 #include <cstdint>
 #include <functional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace PROJECTOR
@@ -279,7 +280,19 @@ private:
   int64_t m_endByMs = 0; //!< Hades: EndBy()
 };
 
-//! bytes as they are said in the log: printable ASCII as it is, the rest as \xNN
+//! Hades: of what a projector says, no more than this many bytes are said
+constexpr size_t MOST_SAID = 96;
+//! bytes as they are said in the log: printable ASCII as it is, the rest as \xNN. (Hades: also what a text of Kodi takes
+//! for an order, "[B]", "$INFO[...]" or "{0}", as the reason of a failure is shown in one; and no more than MOST_SAID)
 std::string Printable(const std::string& bytes);
+
+constexpr size_t MOST_MODEL = 32;
+constexpr size_t MOST_NAME = 16;
+/*!
+ * \brief Hades: a name that a projector gives (its model, a lens memory), as it is kept, shown and written. Whoever
+ *        answers at that address chooses it: only printable ASCII, which is what the documents have, nothing that a
+ *        text of Kodi takes for an order, and no more than `most` letters.
+ */
+std::string NameSaid(std::string_view said, size_t most);
 
 } // namespace PROJECTOR

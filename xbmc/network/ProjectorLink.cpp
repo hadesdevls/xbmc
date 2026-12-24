@@ -359,14 +359,34 @@ Address ReadAddress(const std::string& text)
   return address;
 }
 
+namespace
+{
+//! what Kodi reads as something else than a letter in the texts that it shows: [B], $INFO[...], and {0} where one is filled
+constexpr std::string_view NOT_LETTERS = "[]{}$";
+} // namespace
+
+std::string NameSaid(std::string_view said, size_t most)
+{
+  std::string name;
+  for (const char c : said)
+    if (c >= 0x20 && c < 0x7F && c != '$')
+      name += c == '[' || c == '{' ? '(' : c == ']' || c == '}' ? ')' : c;
+  name.erase(0, std::min(name.find_first_not_of(' '), name.size()));
+  if (name.size() > most)
+    name.resize(most);
+  while (!name.empty() && name.back() == ' ')
+    name.pop_back();
+  return name;
+}
+
 std::string Printable(const std::string& bytes)
 {
   std::string text;
-  for (const unsigned char c : bytes)
+  for (const unsigned char c : std::string_view(bytes).substr(0, MOST_SAID))
   {
     if (c == '\\')
       text += "\\\\";
-    else if (c >= 0x20 && c < 0x7F)
+    else if (c >= 0x20 && c < 0x7F && NOT_LETTERS.find(static_cast<char>(c)) == std::string_view::npos)
       text += static_cast<char>(c);
     else if (c == '\n')
       text += "\\n";
@@ -379,6 +399,8 @@ std::string Printable(const std::string& bytes)
       text += hex;
     }
   }
+  if (bytes.size() > MOST_SAID)
+    text += "... (" + std::to_string(bytes.size()) + " bytes)";
   return text;
 }
 
@@ -839,7 +861,7 @@ Result CSession::AdcpCommand(const std::string& command, int timeoutMs, std::str
   Say("received: " + Printable(line));
   answer = trim(line);
   if (answer.compare(0, 4, "err_") == 0)
-    return {Failure::REJECTED, answer};
+    return {Failure::REJECTED, Printable(answer)};
   return {};
 }
 
@@ -1109,7 +1131,7 @@ Result CSession::GetModel(std::string& model)
     size_t at = value.compare(0, 6, "ILAFPJ") == 0 ? 6 : 0;
     while (at < value.size() && (value[at] == ' ' || value[at] == '-'))
       at++;
-    model = value.substr(at);
+    model = NameSaid(std::string_view(value).substr(at), MOST_MODEL);
     return {};
   }
   if (m_brand == Brand::SONY_ADCP)
@@ -1120,7 +1142,7 @@ Result CSession::GetModel(std::string& model)
       return result;
     if (answer.size() >= 2 && answer.front() == '"' && answer.back() == '"')
       answer = answer.substr(1, answer.size() - 2);
-    model = answer;
+    model = NameSaid(answer, MOST_MODEL);
     return {};
   }
   return {Failure::NOT_AVAILABLE, "the protocol has no reading of the model"};

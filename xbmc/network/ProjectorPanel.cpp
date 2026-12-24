@@ -24,29 +24,20 @@ constexpr size_t At(Item item)
   return static_cast<size_t>(item);
 }
 
-//! the ten letters of a name, without what fills them up: only what can be written on a screen
-std::string Name(const std::string& said)
-{
-  std::string name;
-  for (const char c : said)
-    if (c >= 0x20 && c < 0x7F)
-      name += c;
-  while (!name.empty() && name.back() == ' ')
-    name.pop_back();
-  return name;
-}
-
-//! what the projector said, as it is kept: "" where it is nothing that the row can be
+//! whether what the projector said is something that the row can be: whoever answers at that address chooses it
 bool Plausible(Brand brand, const Row& row, const std::string& said)
 {
   switch (row.form)
   {
     case Form::NUMBER:
-      return NumberOf(brand, said).has_value();
+      return NumberOf(brand, said).value_or(-1) >= 0;
     case Form::LIST:
-      return !said.empty() && said.size() <= 2;
+      // (the codes of all the documents: one or two letters or digits)
+      return !said.empty() && said.size() <= 2 &&
+             std::ranges::all_of(said, [](char c)
+                                 { return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'); });
     case Form::LETTERS:
-      return said.size() <= 16;
+      return said.size() <= MOST_NAME;
   }
   return false;
 }
@@ -499,7 +490,7 @@ Result CPanel::Read(CSession& session, Item item, double now)
     result = {Failure::PROTOCOL, Printable(said)};
   if (result.Ok())
   {
-    reading = {row->form == Form::LETTERS ? Name(said) : said, true};
+    reading = {row->form == Form::LETTERS ? NameSaid(said, MOST_NAME) : said, true};
     m_silences[At(item)] = 0;
     m_told.refused.erase({item, said});
   }
