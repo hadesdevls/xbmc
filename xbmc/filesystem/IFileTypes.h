@@ -74,6 +74,8 @@ enum class IOControl
   CACHE_SETRATE = 4, /**< unsigned int with speed limit for caching in bytes per second */
   SET_CACHE = 8, /**< CFileCache */
   SET_RETRY = 16, /**< Enable/disable retry within the protocol handler (if supported) */
+  READ_ABORT = 32, /**< const std::atomic<bool>*: a read that waits for data ends when it is true,
+                        and so does every later one (nullptr: none). Set before the reads. */
 };
 
 enum class CURLOptionType
