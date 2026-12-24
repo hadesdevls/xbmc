@@ -2448,10 +2448,15 @@ bool CWinSystemGbmGLESContext::DVPlusModeStart(const CDVBridgeGLES::Layer& layer
   const double refresh =
       mode && mode->htotal && mode->vtotal ? mode->clock * 1000.0 / (mode->htotal * mode->vtotal)
                                            : 0;
-  const bool needed =
+  const bool intel =
       mode && CDVPlusModeStart::NeededFor(driver, mode->hdisplay, mode->vdisplay, refresh);
-  if (CDVPlusModeStart::For(needed, true, false) != CDVPlusModeStart::Then::WAIT)
+  // (nvidia-drm where its driver would put the CTA VIC in the AVI InfoFrame at the first HDR10+ frame)
+  const bool nvidia = HDR10PlusChangesAviAfterMode();
+  if (CDVPlusModeStart::For(intel || nvidia, true, false) != CDVPlusModeStart::Then::WAIT)
     return false;
+  const char* why = intel ? "takes HDR10+ in the commit of the mode only"
+                          : "names the mode by its CTA VIC in the AVI InfoFrame where HDR10+ goes "
+                            "out, which would otherwise change it a few frames after the mode";
   const int version = HDR10PlusOutputVersion();
   std::optional<std::array<uint8_t, 27>> measured, provisional;
   const auto start = std::chrono::steady_clock::now();
@@ -2486,32 +2491,32 @@ bool CWinSystemGbmGLESContext::DVPlusModeStart(const CDVBridgeGLES::Layer& layer
   {
     case CDVPlusModeStart::Outcome::MEASURED:
       CLog::Log(LOGINFO,
-                "DVBridge: Dolby Vision sent as HDR10+: {} at {}x{} {:.3f} Hz takes HDR10+ in the "
-                "commit of the mode only, so the first picture waited for its own measurement "
-                "({:.1f} ms) and goes out with it in that commit",
-                driver, mode->hdisplay, mode->vdisplay, refresh, waitedMs);
+                "DVBridge: Dolby Vision sent as HDR10+: {} at {}x{} {:.3f} Hz {}, so the first "
+                "picture waited for its own measurement ({:.1f} ms) and goes out with it in the "
+                "commit of the mode",
+                driver, mode->hdisplay, mode->vdisplay, refresh, why, waitedMs);
       SetHDR10Plus(measured);
       break;
     case CDVPlusModeStart::Outcome::PROVISIONAL:
       CLog::Log(LOGINFO,
-                "DVBridge: Dolby Vision sent as HDR10+: {} at {}x{} {:.3f} Hz takes HDR10+ in the "
-                "commit of the mode only, and the first picture was not measured in {:.1f} ms: it "
-                "goes out in that commit with provisional metadata from the level 1 block of its "
-                "RPU (maxRGB average {:.1f}, 99.98 % {:.1f} cd/m2), until the first measurement "
-                "replaces them",
-                driver, mode->hdisplay, mode->vdisplay, refresh, waitedMs, stats.average / 10.0,
-                stats.percentiles[8] / 10.0);
+                "DVBridge: Dolby Vision sent as HDR10+: {} at {}x{} {:.3f} Hz {}, and the first "
+                "picture was not measured in {:.1f} ms: it goes out in the commit of the mode with "
+                "provisional metadata from the level 1 block of its RPU (maxRGB average {:.1f}, "
+                "99.98 % {:.1f} cd/m2), until the first measurement replaces them",
+                driver, mode->hdisplay, mode->vdisplay, refresh, why, waitedMs,
+                stats.average / 10.0, stats.percentiles[8] / 10.0);
       m_dvPlusProvisional = provisional;
       m_dvPlusProvisionalFrames = 0;
       SetHDR10Plus(provisional);
       break;
     case CDVPlusModeStart::Outcome::NONE:
       CLog::Log(LOGWARNING,
-                "DVBridge: Dolby Vision sent as HDR10+: {} at {}x{} {:.3f} Hz takes HDR10+ in the "
-                "commit of the mode only, and the first picture was neither measured in {:.1f} ms "
-                "nor has a level 1 block to make provisional metadata of: the commit of the mode "
-                "goes without HDR10+, and the driver will likely refuse it after it",
-                driver, mode->hdisplay, mode->vdisplay, refresh, waitedMs);
+                "DVBridge: Dolby Vision sent as HDR10+: {} at {}x{} {:.3f} Hz {}, and the first "
+                "picture was neither measured in {:.1f} ms nor has a level 1 block to make "
+                "provisional metadata of: the commit of the mode goes without HDR10+ ({})",
+                driver, mode->hdisplay, mode->vdisplay, refresh, why, waitedMs,
+                intel ? "the driver will likely refuse it after it"
+                      : "the AVI InfoFrame changes at the first HDR10+ frame after it");
       break;
   }
   return true;
