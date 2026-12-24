@@ -15502,3 +15502,7 @@ msgstr "स्थिर मोड में Kodi, PCM के लिए इस �
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "इसमें अनिवार्य उपशीर्षक भी हैं"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Dolby Vision मेनू के लिए 3840×2160 का रिज़ॉल्यूशन ज़रूरी है।"

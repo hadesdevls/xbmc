@@ -1726,3 +1726,7 @@ msgstr "במצב קבוע Kodi מבקש את קצב הדגימה הזה עבור
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "כולל שורות כתוביות כפויות"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "תפריטי Dolby Vision דורשים רזולוציה של 3840×2160."

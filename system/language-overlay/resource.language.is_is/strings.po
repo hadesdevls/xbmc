@@ -898,3 +898,7 @@ msgstr "Í fastri stillingu biður Kodi um þessa sýnatökutíðni fyrir PCM. �
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Inniheldur þvingaða skjátexta"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Valmyndir í Dolby Vision þurfa upplausnina 3840×2160."

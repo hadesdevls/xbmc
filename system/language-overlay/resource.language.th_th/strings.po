@@ -5182,3 +5182,7 @@ msgstr "ในโหมดคงที่ Kodi จะขอใช้อัตร
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "มีบรรทัดคำบรรยายที่บังคับแสดง"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "เมนู Dolby Vision ต้องใช้ความละเอียด 3840×2160"

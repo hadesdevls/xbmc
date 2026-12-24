@@ -10738,3 +10738,7 @@ msgstr "በቋሚ ሁነታ Kodi ይህን የPCM ናሙና ድግግሞሽ ይ�
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "የግድ የሚታዩ የግርጌ ጽሑፎችን ይዟል"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "የDolby Vision ምናሌዎች 3840×2160 ጥራት ይፈልጋሉ።"

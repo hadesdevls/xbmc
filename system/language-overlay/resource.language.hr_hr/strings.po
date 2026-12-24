@@ -870,3 +870,7 @@ msgstr "U fiksnom načinu rada Kodi traži ovu frekvenciju uzorkovanja za PCM. U
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Sadrži prisilne podnaslove"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Za izbornike u formatu Dolby Vision potrebna je razlučivost 3840×2160."

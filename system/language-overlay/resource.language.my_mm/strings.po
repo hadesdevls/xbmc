@@ -13530,3 +13530,7 @@ msgstr "ပုံသေမုဒ်တွင် Kodi က PCM အတွက် ဤ
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "မဖြစ်မနေ ပြသသော စာတန်းထိုးများ ပါဝင်သည်"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Dolby Vision မီနူးများအတွက် ရုပ်ထွက်ကြည်လင်ပြတ်သားမှု 3840×2160 လိုအပ်သည်။"

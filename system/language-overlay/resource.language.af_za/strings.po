@@ -926,3 +926,7 @@ msgstr "In vaste modus vra Kodi vir hierdie PCM-tempo. In ander modusse is dit d
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Sluit gedwonge onderskrifte in"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Dolby Vision-kieslyste vereis 3840×2160."

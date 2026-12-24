@@ -5218,3 +5218,7 @@ msgstr "En fiksa reĝimo Kodi petas ĉi tiun specimenigan frekvencon por PCM. En
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Enhavas devigajn subtekstojn"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Menuoj en Dolby Vision bezonas distingivon de 3840×2160."

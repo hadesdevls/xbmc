@@ -2706,3 +2706,7 @@ msgstr "I fast modus ber Kodi om denne samplingsfrekvensen for PCM. I andre modi
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Inneholder tvungne undertekster"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Menyer i Dolby Vision krever en oppløsning på 3840×2160."

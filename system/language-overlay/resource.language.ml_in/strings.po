@@ -17762,3 +17762,7 @@ msgstr "സ്ഥിര മോഡിൽ PCM ഓഡിയോയ്ക്ക് Ko
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "നിർബന്ധമായി കാണിക്കുന്ന സബ്ടൈറ്റിലുകൾ ഉൾപ്പെടുന്നു"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Dolby Vision മെനുകൾക്ക് 3840×2160 റെസല്യൂഷൻ ആവശ്യമാണ്."

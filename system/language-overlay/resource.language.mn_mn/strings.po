@@ -15454,3 +15454,7 @@ msgstr "Тогтмол горимд Kodi нь PCM-д энэ түүвэрлэлт
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Заавал харуулах хадмал мөрүүдтэй"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Dolby Vision цэсэнд 3840×2160 нягтрал шаардлагатай."

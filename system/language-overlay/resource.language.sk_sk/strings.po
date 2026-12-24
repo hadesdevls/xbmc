@@ -878,3 +878,7 @@ msgstr "V pevnom režime Kodi požaduje túto vzorkovaciu frekvenciu pre PCM. V 
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Obsahuje vynútené titulky"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Ponuky v Dolby Vision vyžadujú rozlíšenie 3840×2160."

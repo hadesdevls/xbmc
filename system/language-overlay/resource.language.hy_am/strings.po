@@ -16186,3 +16186,7 @@ msgstr "Ֆիքսված ռեժիմում Kodi-ն PCM-ի համար պահանջո
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Ներառում է պարտադիր ենթագրեր"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Dolby Vision ընտրացանկերի համար անհրաժեշտ է 3840×2160 կետայնություն։"

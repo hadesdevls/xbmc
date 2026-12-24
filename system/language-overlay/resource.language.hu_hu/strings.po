@@ -50,3 +50,7 @@ msgstr "Rögzített módban a Kodi ezt a mintavételi frekvenciát kéri a PCM-h
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Kényszerített feliratsorokat is tartalmaz"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "A Dolby Vision menükhöz 3840×2160 képpontos felbontás szükséges."

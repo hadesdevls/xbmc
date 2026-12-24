@@ -1326,3 +1326,7 @@ msgstr "Sabit modda Kodi, PCM için bu örnekleme hızını talep eder. Diğer m
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Zorunlu altyazı satırları içerir"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Dolby Vision menüleri için 3840×2160 çözünürlük gerekir."

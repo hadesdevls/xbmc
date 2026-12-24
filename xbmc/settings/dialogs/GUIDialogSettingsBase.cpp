@@ -936,8 +936,16 @@ std::string CGUIDialogSettingsBase::GetLocalizedString(uint32_t labelId) const
   if (labelId == 61852 || labelId == 61853)
     return CGUIUtils::GetHadesString(labelId, 52952 + (labelId - 61852));
   // Hades: Dolby Vision for the menus: label, help
-  if (labelId == 60990 || labelId == 60991)
-    return CGUIUtils::GetHadesString(labelId, 52190 + (labelId - 60990));
+  if (labelId == 60990)
+    return CGUIUtils::GetHadesString(60990, 52190);
+  if (labelId == 60991)
+  {
+    // Expert mode also shows the option at resolutions the menu transport cannot use.
+    const auto& strings = CServiceBroker::GetResourcesComponent().GetLocalizeStrings();
+    return "[B]" + strings.Get(65803) + "[/B][CR]" + strings.Get(13000) + " > " +
+           strings.Get(14220) + " > " + strings.Get(169) + "[CR]" +
+           CGUIUtils::GetHadesString(60991, 52191);
+  }
   // Hades: SDR videos in Dolby Vision with the menus (Expert), brighter than mastered in standard Dolby Vision
   // (Expert) and SDR videos expanded to HDR with the menus (Expert): label, help (the same numbers in Estuary)
   if (labelId == 60430 || labelId == 60431 || labelId == 60433 || labelId == 60434 || labelId == 60437 ||

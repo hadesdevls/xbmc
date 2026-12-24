@@ -1222,3 +1222,7 @@ msgstr "În modul fix, Kodi solicită această frecvență de eșantionare pentr
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Include subtitrări forțate"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Meniurile în Dolby Vision necesită o rezoluție de 3840×2160."

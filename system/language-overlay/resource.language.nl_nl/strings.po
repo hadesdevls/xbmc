@@ -1378,3 +1378,7 @@ msgstr "In de vaste modus vraagt Kodi deze bemonsteringsfrequentie aan voor PCM.
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Bevat geforceerde ondertitelregels"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Menu's in Dolby Vision vereisen een resolutie van 3840×2160."

@@ -16746,3 +16746,7 @@ msgstr "Sabit rejimdə Kodi PCM üçün bu diskretləşdirmə tezliyini tələb 
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Məcburi altyazı sətirləri var"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Dolby Vision menyuları üçün 3840×2160 təsvir ölçüsü tələb olunur."

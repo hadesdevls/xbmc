@@ -50,3 +50,7 @@ msgstr "W trybie stałym Kodi żąda tej częstotliwości próbkowania dla PCM. 
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Zawiera wymuszone napisy"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Menu w Dolby Vision wymaga rozdzielczości 3840×2160."

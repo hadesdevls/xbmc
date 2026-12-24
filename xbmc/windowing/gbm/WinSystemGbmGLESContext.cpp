@@ -11421,6 +11421,18 @@ void CWinSystemGbmGLESContext::DVMenusKeepStep()
         "asked to keep it, and it goes back to off unless they say yes");
     // (Hades: from no answer: kept in no signal, and not kept in none)
     DVMenusSetKept(0);
+
+    // Explain a dormant setting once, on the user's off-to-on change. A movie can
+    // switch to the transport size independently of the desktop resolution.
+    if (m_nWidth > 0 && m_nHeight > 0 &&
+        (m_nWidth != DVBRIDGE::TRANSPORT_WIDTH || m_nHeight != DVBRIDGE::TRANSPORT_HEIGHT) &&
+        CDVMenus::Start(DVMenusState(true), false) == CDVMenus::Why::WINDOW)
+    {
+      const auto& strings = CServiceBroker::GetResourcesComponent().GetLocalizeStrings();
+      CGUIDialogKaiToast::QueueNotification(CGUIDialogKaiToast::Info,
+                                           strings.Get(14220) + " > " + strings.Get(169),
+                                           strings.Get(65803), 8000, false);
+    }
   }
   // Hades: ... or the menus went out in a signal that has no answer (a display or a setting changed since
   // the setting was turned on): the question is asked for that signal

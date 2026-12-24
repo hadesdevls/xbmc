@@ -5550,3 +5550,7 @@ msgstr "Στη σταθερή λειτουργία, το Kodi ζητά αυτή 
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Περιλαμβάνει αναγκαστικούς υπότιτλους"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Τα μενού σε Dolby Vision απαιτούν ανάλυση 3840×2160."

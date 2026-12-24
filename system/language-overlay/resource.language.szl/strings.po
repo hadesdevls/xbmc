@@ -5258,3 +5258,7 @@ msgstr "We stałym trybie Kodi żōndo tyj czynstotliwości prōbkowanio dlŏ PC
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Zawiyro wymuszōne napisy"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Myni w Dolby Vision potrzebuje rozdzielczości 3840×2160."

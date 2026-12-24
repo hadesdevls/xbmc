@@ -166,3 +166,7 @@ msgstr "Kiinteässä tilassa Kodi pyytää tätä PCM-äänen näytteenottotaaju
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Sisältää pakotettuja tekstitysrivejä"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Dolby Vision -valikot vaativat tarkkuuden 3840×2160."

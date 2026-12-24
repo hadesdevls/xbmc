@@ -4758,3 +4758,7 @@ msgstr "Ở chế độ cố định, Kodi yêu cầu tần số lấy mẫu nà
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Có các dòng phụ đề bắt buộc"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Menu Dolby Vision yêu cầu độ phân giải 3840×2160."

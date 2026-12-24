@@ -13834,3 +13834,7 @@ msgstr "Nel mou fixu, Kodi solicita esta frecuencia de muestreo PCM. Nos demás 
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Inclúi llinies forzaes"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Los menús en Dolby Vision necesiten una resolución de 3840×2160."

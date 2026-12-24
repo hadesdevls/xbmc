@@ -2102,3 +2102,7 @@ msgstr "Fiksuotu režimu „Kodi“ prašo šio PCM diskretizavimo dažnio. Kita
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Yra priverstinai rodomų subtitrų"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Dolby Vision meniu reikia 3840×2160 raiškos."

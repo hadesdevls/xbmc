@@ -11866,3 +11866,7 @@ msgstr "Í føstum ham biður Kodi um henda sýnistøkutíttleikan fyri PCM. Í 
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Inniheldur kravdar undirtekstir"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Valmyndir í Dolby Vision krevja upploysnina 3840×2160."

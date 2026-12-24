@@ -366,3 +366,7 @@ msgstr "Fikseeritud režiimis taotleb Kodi PCM-i jaoks seda diskreetimissagedust
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Sisaldab sunnitud subtiitreid"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Dolby Visioni menüüd vajavad eraldusvõimet 3840×2160."

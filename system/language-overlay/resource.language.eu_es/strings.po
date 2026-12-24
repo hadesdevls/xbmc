@@ -3254,3 +3254,7 @@ msgstr "Modu finkoan, Kodik laginketa-maiztasun hau eskatzen du PCMrako. Beste m
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Behartutako azpitituluak ditu"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Dolby Vision menuek 3840×2160 bereizmena behar dute."

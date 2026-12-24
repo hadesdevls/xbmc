@@ -50,3 +50,7 @@ msgstr "Im Modus „Fest“ fordert Kodi diese Abtastrate für PCM an. In den an
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Enthält erzwungene Untertitel"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Menüs in Dolby Vision erfordern eine Auflösung von 3840×2160."

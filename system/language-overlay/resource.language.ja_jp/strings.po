@@ -2538,3 +2538,7 @@ msgstr "固定モードでは、Kodi は PCM にこのサンプリング周波�
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "強制表示される字幕を含みます"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Dolby Vision メニューには 3840×2160 の解像度が必要です。"

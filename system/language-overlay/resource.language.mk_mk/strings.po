@@ -8146,3 +8146,7 @@ msgstr "Во фиксен режим Kodi ја бара оваа фреквен�
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Содржи принудни преводи"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "За менијата во Dolby Vision е потребна резолуција од 3840×2160."

@@ -1610,3 +1610,7 @@ msgstr "في الوضع الثابت، يطلب Kodi معدل أخذ العين�
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "يتضمن أسطر ترجمة إجبارية"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "تتطلب قوائم Dolby Vision دقة 3840×2160."

@@ -4514,3 +4514,7 @@ msgstr "Fiksētajā režīmā Kodi pieprasa šo PCM iztveršanas frekvenci. Cito
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Ietver piespiedu subtitrus"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Dolby Vision izvēlnēm nepieciešama 3840×2160 izšķirtspēja."

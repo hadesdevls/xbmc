@@ -870,3 +870,7 @@ msgstr "Dalam mode tetap, Kodi meminta laju sampel ini untuk PCM. Dalam mode lai
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Mencakup baris takarir paksa"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Menu Dolby Vision memerlukan resolusi 3840×2160."

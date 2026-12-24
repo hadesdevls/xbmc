@@ -7186,3 +7186,7 @@ msgstr "Fil-modalità fissa, Kodi jitlob din ir-rata ta’ kampjunar għall-PCM.
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Jinkludi sottotitli sfurzati"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Il-menus b'Dolby Vision jeħtieġu riżoluzzjoni ta' 3840×2160."

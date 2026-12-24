@@ -9590,3 +9590,7 @@ msgstr "நிலையான பயன்முறையில் PCM ஒலி
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "கட்டாயமாகக் காட்டப்படும் வசன வரிகள் உள்ளன"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Dolby Vision மெனுக்களுக்கு 3840×2160 தெளிவுத்திறன் தேவை."

@@ -7110,3 +7110,7 @@ msgstr "در حالت ثابت، Kodi این نرخ نمونه‌برداری ر
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "شامل سطرهای اجباری زیرنویس"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "منوهای Dolby Vision به وضوح 3840×2160 نیاز دارند."

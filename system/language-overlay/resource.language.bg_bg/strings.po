@@ -2438,3 +2438,7 @@ msgstr "Във фиксиран режим Kodi заявява тази чест
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Съдържа принудителни субтитри"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Менютата в Dolby Vision изискват разделителна способност 3840×2160."

@@ -7246,3 +7246,7 @@ msgstr "Yn y modd sefydlog, mae Kodi yn gofyn am y gyfradd samplu hon ar gyfer P
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Yn cynnwys isdeitlau gorfodol"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Mae angen cydraniad o 3840×2160 ar ddewislenni Dolby Vision."

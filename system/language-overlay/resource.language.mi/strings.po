@@ -9902,3 +9902,7 @@ msgstr "I te aratau pūmau ka tono a Kodi i tēnei auau tīpako mō te PCM. I ē
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Kei roto ētahi kupu hauraro herea"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Me 3840×2160 te taumira mō ngā tahua Dolby Vision."

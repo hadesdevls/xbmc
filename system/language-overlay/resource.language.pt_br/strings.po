@@ -50,3 +50,7 @@ msgstr "No modo fixo, o Kodi solicita esta taxa de amostragem para PCM. Nos dema
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Inclui legendas forçadas"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Os menus em Dolby Vision exigem resolução de 3840×2160."

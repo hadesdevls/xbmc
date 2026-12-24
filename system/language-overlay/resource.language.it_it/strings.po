@@ -50,3 +50,7 @@ msgstr "In modalità fissa, Kodi richiede questa frequenza di campionamento per 
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Include sottotitoli forzati"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "I menu in Dolby Vision richiedono una risoluzione di 3840×2160."

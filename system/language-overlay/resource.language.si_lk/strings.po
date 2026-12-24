@@ -13674,3 +13674,7 @@ msgstr "ස්ථාවර මාදිලියේදී Kodi විසින�
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "අනිවාර්යයෙන් පෙන්වන උපසිරැසි ඇතුළත් වේ"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Dolby Vision මෙනු සඳහා 3840×2160 විභේදනයක් අවශ්‍යයි."

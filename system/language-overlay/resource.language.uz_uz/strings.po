@@ -14774,3 +14774,7 @@ msgstr "O‘zgarmas rejimda Kodi PCM uchun shu namunalash chastotasini so‘rayd
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Majburiy subtitr satrlari bor"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Dolby Vision menyulari uchun 3840×2160 oʻlcham talab qilinadi."

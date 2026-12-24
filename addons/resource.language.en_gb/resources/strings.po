@@ -30792,3 +30792,10 @@ msgstr ""
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr ""
+
+#. Hades: the menu output has a fixed resolution, even at the Expert level.
+#: xbmc/settings/dialogs/GUIDialogSettingsBase.cpp
+#: xbmc/windowing/gbm/WinSystemGbmGLESContext.cpp
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr ""

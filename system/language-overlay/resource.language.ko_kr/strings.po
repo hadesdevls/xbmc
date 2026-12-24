@@ -870,3 +870,7 @@ msgstr "고정 모드에서는 Kodi가 PCM에 이 샘플링 주파수를 요청�
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "강제 표시 자막 포함"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Dolby Vision 메뉴를 표시하려면 3840×2160 해상도가 필요합니다."

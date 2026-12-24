@@ -50,3 +50,7 @@ msgstr "在固定模式下，Kodi 会为 PCM 请求此采样率。在其他模�
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "包含强制显示的字幕"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Dolby Vision 菜单需要 3840×2160 分辨率。"

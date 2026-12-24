@@ -870,3 +870,7 @@ msgstr "U fiksnom režimu Kodi traži ovu učestalost uzorkovanja za PCM. U osta
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Sadrži prinudne titlove"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Za menije u formatu Dolby Vision potrebna je rezolucija 3840×2160."

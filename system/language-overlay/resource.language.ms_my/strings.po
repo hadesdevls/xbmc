@@ -3138,3 +3138,7 @@ msgstr "Dalam mod tetap, Kodi meminta kadar pensampelan ini untuk PCM. Dalam mod
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Mengandungi baris sari kata paksa"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Menu Dolby Vision memerlukan resolusi 3840×2160."

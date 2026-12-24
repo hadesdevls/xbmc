@@ -3074,3 +3074,7 @@ msgstr "En mode fixe, Kodi demande cette fréquence d’échantillonnage pour le
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Contient des sous-titres forcés"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Les menus en Dolby Vision nécessitent une résolution de 3840×2160."

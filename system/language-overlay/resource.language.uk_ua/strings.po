@@ -50,3 +50,7 @@ msgstr "У фіксованому режимі Kodi запитує цю част
 msgctxt "#65802"
 msgid "Includes forced lines"
 msgstr "Містить примусові субтитри"
+
+msgctxt "#65803"
+msgid "Dolby Vision menus require 3840×2160."
+msgstr "Для меню в Dolby Vision потрібна роздільна здатність 3840×2160."
