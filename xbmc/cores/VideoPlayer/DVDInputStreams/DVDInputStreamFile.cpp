@@ -8,11 +8,16 @@
 
 #include "DVDInputStreamFile.h"
 
+#include "URL.h"
 #include "filesystem/File.h"
 #include "filesystem/IFile.h"
 #include "utils/URIUtils.h"
 #include "utils/log.h"
 #include "video/VideoFileItemClassify.h"
+
+#if defined(TARGET_POSIX)
+#include "platform/posix/filesystem/PosixFile.h"
+#endif
 
 using namespace KODI;
 using namespace XFILE;
@@ -68,6 +73,19 @@ bool CDVDInputStreamFile::Open()
     return false;
   }
 
+#if defined(TARGET_POSIX)
+  // Hades: a read of a file on a drive of this machine that fails with an I/O error is tried
+  // again for a bounded time, as a drive that the kernel has reset answers again (issue #16);
+  // CFileStreamBuffer would take the error for the end of the file
+  if (auto* posix = dynamic_cast<CPosixFile*>(m_pFile->GetImplementation()))
+  {
+    CPosixFile::ReadRetry retry;
+    retry.abort = &m_aborted;
+    retry.name = CURL::GetRedacted(m_item.GetDynPath());
+    posix->SetReadRetry(std::move(retry));
+  }
+#endif
+
   if (m_pFile->GetImplementation() && (content.empty() || content == "application/octet-stream"))
     m_content = m_pFile->GetImplementation()->GetProperty(XFILE::FileProperty::CONTENT_TYPE);
 
@@ -87,6 +105,12 @@ void CDVDInputStreamFile::Close()
   CDVDInputStream::Close();
   m_pFile = NULL;
   m_eof = true;
+}
+
+void CDVDInputStreamFile::Abort()
+{
+  // another thread: only the flag, which the reads of m_pFile look at while they wait
+  m_aborted = true;
 }
 
 int CDVDInputStreamFile::Read(uint8_t* buf, int buf_size)
