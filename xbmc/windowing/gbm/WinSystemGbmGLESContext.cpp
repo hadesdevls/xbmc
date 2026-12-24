@@ -675,6 +675,11 @@ void CWinSystemGbmGLESContext::PresentRender(bool rendered, bool videoLayer)
         CEGLUtils::Log(LOGERROR, "eglSwapBuffers failed");
         throw std::runtime_error("eglSwapBuffers failed");
       }
+      // The commit of the frame alone has no in-fence (FlipPageAlone()): the kernel would wait
+      // only for a fence that the driver attaches to the buffer itself, which egl-gbm on NVIDIA
+      // may not. The GPU work of the frame, the swap included, is finished first, as it is for a
+      // frame of native Dolby Vision output that waits.
+      glFinish();
       if (FlipHeldGui())
       {
         SendDisplayReset();
