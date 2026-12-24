@@ -25721,7 +25721,19 @@ msgctxt "#39883"
 msgid "When the display declares PCM in 2 channels only, and Dolby Digital Plus or Dolby Digital in more, a multichannel track that Kodi decodes (DTS where the display does not take it, or any track whose passthrough is off) is encoded to Dolby Digital Plus 5.1, or to Dolby Digital 5.1 where the display does not declare Dolby Digital Plus, its passthrough is off or the output does not take its rate (192 kHz), and passed through: the sound stays surround. The encoding is lossy (768 kb/s; 640 kb/s for Dolby Digital), and 7.1 is mixed to 5.1. Off, or where neither can be sent: it is mixed down to stereo PCM. Needs passthrough and Dolby Digital passthrough on."
 msgstr ""
 
-#empty strings from id 39884 to 39889
+#. Notification: the Java runtime is Java 24 or later. {0}: its version, e.g. 25.0.4
+#: xbmc/filesystem/BlurayJava.cpp
+msgctxt "#39884"
+msgid "Blu-ray Java menus cannot run with Java {0}: from Java 24 on, Java has no security manager, and libbluray does not run the Java code of a disc without one. \"JRE for BD-J menus\" from the LibreELEC Add-ons repository (Java 8) can run them."
+msgstr ""
+
+#. Notification: Java and the jar were found, and the menus did not start. {0}: JAVA_HOME
+#: xbmc/filesystem/BlurayJava.cpp
+msgctxt "#39885"
+msgid "The Java menus of this Blu-ray could not start with the Java runtime that is installed ({0}). kodi.log says what libbluray reported."
+msgstr ""
+
+#empty strings from id 39886 to 39889
 
 #. Hades: label of setting "audiooutput.hadeslivepassthrough"; translated in Estuary (#31960)
 #: system/settings/settings.xml
