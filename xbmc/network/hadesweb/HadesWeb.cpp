@@ -526,12 +526,26 @@ void CHadesWeb::Done(uint64_t ticket, Result result, Bytes&& given, CChannel::Wh
 
 // ---------------------------------------------------------------------------------------------- orders
 
+/*!
+ * \brief The TV says that a phone was let in until somebody closes it. Nobody has to go back to the remote control for
+ *        that: whoever gives an order from a phone has seen it, and the order is for what is behind.
+ */
+void CHadesWeb::PutAwayNotice()
+{
+  if (Now().stage != Meeting::Stage::IN)
+    return;
+  if (auto* window = CServiceBroker::GetGUI()->GetWindowManager().GetWindow(WINDOW_DIALOG_HADES_PHONE))
+    window->Close(true);
+}
+
 void CHadesWeb::Perform(uint64_t ticket, Level level, const Order& order)
 {
   auto* gui = CServiceBroker::GetGUI();
   const auto player = Player();
   if (!gui || !player || !Running())
     return Done(ticket, Result::BUSY);
+  if (May(level, order.op) && !OnlyLooks(order.op))
+    PutAwayNotice();
   const std::vector<InFront> front = InFrontNow();
   const Result allowed = Check(level, order.op, {front, CInputLevel::SystemAsks(), AsksForText(), CInputLevel::TvAsks()});
   if (allowed != Result::DONE)

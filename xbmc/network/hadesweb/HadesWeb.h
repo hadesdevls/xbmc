@@ -98,6 +98,7 @@ private:
                 const CVariant& data) override;
 
   // on the application thread
+  void PutAwayNotice();
   void Perform(uint64_t ticket, HADESWEB::Level level, const HADESWEB::Order& order);
   HADESWEB::Result Volume(const HADESWEB::Order& order);
   HADESWEB::Result Write(const HADESWEB::Order& order);
