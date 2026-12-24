@@ -13,6 +13,7 @@
 #include "PlayListPlayer.h"
 #include "ServiceBroker.h"
 #include "TextureCache.h"
+#include "Util.h"
 #include "application/Application.h"
 #include "application/ApplicationComponents.h"
 #include "application/ApplicationPlayer.h"
@@ -542,7 +543,8 @@ int AtQueue(int number)
 
 std::string LabelOf(const CFileItem& item)
 {
-  std::string label = KODI::HOME::PlainText(item.GetLabel());
+  // (a film that a button of the skin or a favourite plays has none: the name of its file, as on the TV)
+  std::string label = KODI::HOME::PlainText(item.GetLabel().empty() ? CUtil::GetTitleFromPath(item.GetPath()) : item.GetLabel());
   if (const std::string end = URIUtils::GetExtension(item.GetPath());
       !item.IsFolder() && !end.empty() && label.size() > end.size() && StringUtils::EndsWithNoCase(label, end))
     label.resize(label.size() - end.size());
