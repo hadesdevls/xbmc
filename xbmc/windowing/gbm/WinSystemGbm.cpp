@@ -1828,9 +1828,27 @@ void CWinSystemGbm::AnnounceHeldModeChange(bool transport)
     m_dispResetTimer.Set(delay);
 }
 
-void CWinSystemGbm::HeldModeChangeCommitted(bool accepted, bool transport)
+void CWinSystemGbm::HeldModeChangeCommitted(bool accepted, bool transport, bool fellBack)
 {
-  m_modeAnnounce.After(accepted, transport);
+  // Hades: the commit of a held change of mode, with the output of the video, that went out as
+  // the request before it: each goes out alone, as before the hold (CHeldModeAnnouncement)
+  switch (m_modeAnnounce.After(accepted, transport, fellBack))
+  {
+    case CHeldModeAnnouncement::Then::MODE_ALONE:
+      CLog::Log(LOGWARNING, "The commit of the change of mode with the output of the video was "
+                            "refused: the change of mode goes out alone with the next commit, and "
+                            "the output of the video after it");
+      m_DRM->AllowModeset();
+      break;
+    case CHeldModeAnnouncement::Then::OUTPUT_AFTER:
+      CLog::Log(LOGINFO, "The change of mode {}; the output of the video goes out with the next "
+                         "commit",
+                accepted ? "went out alone" : "was refused alone too: the mode stays as it was");
+      RequeueOutputProperties();
+      break;
+    default:
+      break;
+  }
 }
 
 bool CWinSystemGbm::EndModeHoldForModeChange()
