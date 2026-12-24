@@ -197,6 +197,11 @@ class CAdvancedSettings : public ISettingCallback, public ISettingsHandler
     //! a test on a GPU: at most this many frames in each native output. 0, the default: none, and
     //! nothing of the check is made
     int m_videoDVVerify;
+    //! Hades: the GPU time of each pass of native Dolby Vision frames, in the 10-s line of the log and
+    //! on the Dolby Vision page of the player information (video/dvpasstimes;
+    //! dvbridge_render_time_passes()), to measure on a GPU what each part of a frame costs. Off, the
+    //! default: nothing of it is made (each pass would begin and end a timer query)
+    bool m_videoDVPassTimes;
     //! Hades: the GPU programs of the ways a native Dolby Vision session can draw its frames are
     //! made ready before its first frame (video/dvwarmup; dvbridge_render_warm()). Off to have each
     //! made when a frame first needs it, as before

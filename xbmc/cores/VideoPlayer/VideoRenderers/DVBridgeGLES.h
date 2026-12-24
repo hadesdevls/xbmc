@@ -8,6 +8,7 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <vector>
 
 extern "C"
 {
@@ -168,6 +169,13 @@ public:
   const PresentedDetail& GetPresentedDetail() const { return m_presentedDetail; }
   //! Presented frames whose L1 differed from the previous presented frame, since the last call.
   unsigned int TakeL1Changes();
+  //! Hades: the GPU time of each pass of the frames, where advancedsettings.xml asks for it
+  //! (<video><dvpasstimes>true</dvpasstimes></video>, read when the bridge is first initialized): the
+  //! passes since the last call, the most time first, up to max (dvbridge_render_take_pass_times());
+  //! empty where the passes are not timed
+  std::vector<dvbridge_pass_time> TakePassTimes(unsigned int max);
+  //! ... the times since the last call are not to be trusted (GL_GPU_DISJOINT_EXT): dropped
+  void PassTimesLost();
   //! Hades: how the level 5 block that the display is sent describes what was drawn over the
   //! picture of the composed way (dvbridge_render_pack())
   enum class Cover
@@ -399,6 +407,7 @@ private:
   unsigned m_pendingInfo = 0;
   unsigned int m_framebuffer = 0;
   bool m_sourceWanted = false; //!< see UseSourceTransport()
+  bool m_passTimes = false; //!< Hades: the passes are timed (TakePassTimes())
   //! Hades: see SetLowLatency()
   bool m_lowLatencyOn = false;
   bool m_llPattern = false;
