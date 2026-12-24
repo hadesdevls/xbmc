@@ -56,6 +56,19 @@ inline std::string_view Inverted(std::string_view mode)
 }
 
 /*!
+ * \brief Whether the one eye that is shown of a 3D film has to stay the one it is, whatever the setting
+ *        above says: the metadata that its picture is made with are those of that eye
+ *
+ * A Dolby Vision film whose two views are coded apart (MV-HEVC, profile 20) has an RPU for each, and the
+ * one of the base view is read. Both views side by side in one coded frame share theirs: either will do.
+ * \param coded how the stream is coded (CDVDStreamInfo::stereo_mode)
+ */
+inline bool EyeOfItsMetadata(std::string_view coded, bool dolbyVision, bool oneEye)
+{
+  return dolbyVision && oneEye && (coded == "block_lr" || coded == "block_rl");
+}
+
+/*!
  * \brief The display size of a picture of two views is the size of one eye: the renderer takes its
  *        aspect for the eye's (CBaseRenderer::ManageRenderArea()). That holds for a half frame of
  *        side by side or top and bottom, for a container that gives the size of one eye, and for

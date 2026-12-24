@@ -993,7 +993,11 @@ bool CVideoPlayerVideo::ProcessDecoderOutput(double &frametime, double &pts)
     }
 
     // Hades: the eyes of the film the other way round, whoever gave its layout (STEREO_EYE::Inverted())
-    if (m_processInfo.GetVideoSettings().m_StereoInvert)
+    if (m_processInfo.GetVideoSettings().m_StereoInvert &&
+        !KODI::STEREO_EYE::EyeOfItsMetadata(
+            m_hints.stereo_mode, m_picture.hdrType == StreamHdrType::HDR_TYPE_DOLBYVISION,
+            CServiceBroker::GetWinSystem()->GetGfxContext().GetStereoMode() ==
+                RenderStereoMode::MONO))
       m_picture.stereoMode = KODI::STEREO_EYE::Inverted(m_picture.stereoMode);
 
     // Hades: one eye of a full frame of side by side or top and bottom given the size of the whole

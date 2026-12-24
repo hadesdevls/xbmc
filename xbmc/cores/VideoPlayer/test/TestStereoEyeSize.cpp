@@ -62,3 +62,18 @@ TEST(TestStereoEyeSize, OtherPicturesStay)
   EXPECT_EQ((Size{0, 1080}), Eye("left_right", {0, 1080}));
   EXPECT_EQ((Size{3840, 0}), Eye("left_right", {3840, 0}));
 }
+
+//! One eye alone of a film whose views are coded apart, in Dolby Vision, is the one whose metadata are
+//! read: it is not turned; in 3D, without Dolby Vision, or with both views in one frame, it is
+TEST(TestStereoEyeSize, TheEyeOfItsMetadataStays)
+{
+  using KODI::STEREO_EYE::EyeOfItsMetadata;
+  for (const char* coded : {"block_lr", "block_rl"})
+  {
+    EXPECT_TRUE(EyeOfItsMetadata(coded, true, true)) << coded;
+    EXPECT_FALSE(EyeOfItsMetadata(coded, true, false)) << coded;
+    EXPECT_FALSE(EyeOfItsMetadata(coded, false, true)) << coded;
+  }
+  for (const char* coded : {"left_right", "right_left", "top_bottom", "bottom_top", "mono", ""})
+    EXPECT_FALSE(EyeOfItsMetadata(coded, true, true)) << coded;
+}
