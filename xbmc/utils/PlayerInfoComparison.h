@@ -189,6 +189,8 @@ public:
     return accepted;
   }
 
+  bool Active() const { return static_cast<bool>(m_other); }
+
   void End()
   {
     m_other.reset();

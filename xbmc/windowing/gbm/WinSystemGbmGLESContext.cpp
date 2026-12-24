@@ -68,6 +68,7 @@
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
 #include "settings/AdvancedSettings.h"
+#include "settings/HadesProfilePreview.h"
 #include "settings/HadesProfilesKodi.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
@@ -4103,6 +4104,8 @@ void DVBRIDGE::PictureProfileChanged()
 
 void DVBRIDGE::NewVideo()
 {
+  if (KODI::SETTINGS::PROFILES::PREVIEW::Active())
+    KODI::SETTINGS::PROFILES::PREVIEW::CheckOutput(0, 0, 0);
   // what the user chose for the video before is not for this one (Hades: a choice kept for the
   // file that opens is taken again by FileOpened())
   if (GetOutputChoice() != OutputChoice::AUTOMATIC)
@@ -4148,6 +4151,8 @@ void DVBRIDGE::NewVideo()
 
 void DVBRIDGE::SetOutputChoice(OutputChoice choice)
 {
+  if (KODI::SETTINGS::PROFILES::PREVIEW::Active())
+    KODI::SETTINGS::PROFILES::PREVIEW::CheckOutput(0, 0, 0);
   // (the user chose: what was kept for the file is replaced, KeepOutputChoice())
   g_dvChoiceKept = false;
   const int before = g_dvOutputChoice.exchange(static_cast<int>(choice));
@@ -13242,6 +13247,8 @@ void CWinSystemGbmGLESContext::PresentDVEndOfStream()
 
 bool CWinSystemGbmGLESContext::EndDVBridge(bool tellModeset, bool withMode)
 {
+  if (KODI::SETTINGS::PROFILES::PREVIEW::Active())
+    KODI::SETTINGS::PROFILES::PREVIEW::CheckOutput(0, 0, 0);
   // Hades: whatever ends native output ends the menus in Dolby Vision (for a video, unless that hands it
   // over: m_dvMenusVideo, for the player information)
   if (std::exchange(m_dvMenus, false))
@@ -13699,6 +13706,18 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     }
   }
   m_dvPublishTime = now;
+  // No additional work per picture. Use the existing publication clock
+  // even when Home or its last reader has disappeared.
+  if (KODI::SETTINGS::PROFILES::PREVIEW::Active())
+  {
+    const bool live = m_dvSignalling && !m_dvMenus && !m_displayAsleep &&
+                      m_outputHandover.HoldsOutput() && !m_outputHandover.HeldHdr10Tunnel() &&
+                      !m_outputHandover.HeldLowLatency() &&
+                      m_playSummary.GetState() == KODI::UTILS::PLAYBACK_SUMMARY::State::READY;
+    KODI::SETTINGS::PROFILES::PREVIEW::CheckOutput(
+        live ? DVBRIDGE::VideoNumber() : 0, m_displayDeclaresGen.load(),
+        std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count());
+  }
   auto* gui = CServiceBroker::GetGUI();
   CGUIWindow* home = gui ? gui->GetWindowManager().GetWindow(WINDOW_HOME) : nullptr;
   if (!home)

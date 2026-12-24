@@ -27,6 +27,7 @@ set(HEADERS AdvancedSettings.h
             DisplaySettings.h
             ResolutionListReplace.h
             GameSettings.h
+            HadesProfilePreview.h
             HadesProfiles.h
             HadesProfilesFile.h
             HadesProfilesKodi.h

@@ -804,6 +804,14 @@ void CSettings::InitializeISettingCallbacks()
   GetSettingsManager()->RegisterCallback(
       &KODI::SETTINGS::PROFILES::CProfilesSettings::GetInstance(),
       {KODI::SETTINGS::PROFILES::SETTING_EDIT, KODI::SETTINGS::PROFILES::SETTING_TEXT});
+  // A local change to a live picture control takes priority over a temporary comparison.
+  GetSettingsManager()->RegisterCallback(
+      &KODI::SETTINGS::PROFILES::CProfilesSettings::GetInstance(),
+      {KODI::SETTINGS::PROFILES::SETTING_ON, CSettings::SETTING_VIDEOSCREEN_HADESDVCM40,
+       CSettings::SETTING_VIDEOSCREEN_HADESDVNOTRIMS, CSettings::SETTING_VIDEOSCREEN_HADESDVBLACKLIFT,
+       CSettings::SETTING_VIDEOSCREEN_HADESDVBRIGHTER,
+       CSettings::SETTING_VIDEOSCREEN_HADESDVBRIGHTERSTART,
+       CSettings::SETTING_VIDEOSCREEN_HADESDVBRIGHTERAMOUNT});
 
   GetSettingsManager()->RegisterCallback(&g_charsetConverter, {CSettings::SETTING_SUBTITLES_CHARSET,
                                                                CSettings::SETTING_LOCALE_CHARSET});
