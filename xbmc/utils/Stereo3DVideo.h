@@ -202,6 +202,24 @@ constexpr bool SplitsEyes(RenderStereoMode mode)
 }
 
 /*!
+ * \brief Hades: whether a picture may go out natively (native Dolby Vision, or HDR over the tunnel
+ *        of HDR10Tunnel.h) in this 3D mode of the window
+ *
+ * Native output draws one picture into the whole frame that goes out, at the place Kodi gives it
+ * in the eye it draws. Where the window is split between the eyes (the GUI side by side or top and
+ * bottom, interlaced drawn top and bottom), a 2D video is drawn once in each eye (PlainEyePlace()),
+ * which native output cannot do: its picture would go into the left or top eye only, with nothing
+ * but the GUI in the other, and a display in a 3D mode takes no Dolby Vision. There, the picture
+ * goes Kodi's ordinary way or the bridge's own ways into the window, which draw it in each eye. A
+ * 3D video never goes out natively anyway (NativeDVEligible(), HDR10_TUNNEL::PictureTaken()). The
+ * modes that mix the eyes draw a 2D video whole, once, as without 3D: not refused here.
+ */
+constexpr bool NativeOutputTakes(RenderStereoMode mode)
+{
+  return !SplitsEyes(mode);
+}
+
+/*!
  * \brief Whether the bridge draws a 3D picture (whose layout is one it can cut: Packing)
  * \param noPicture its base layer is no picture by itself (Dolby Vision profile 5, and 20 with
  *        compatibility 0): shown as it is its colours are wrong, so the bridge draws it whatever

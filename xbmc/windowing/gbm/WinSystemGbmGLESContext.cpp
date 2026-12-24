@@ -8085,6 +8085,10 @@ bool CWinSystemGbmGLESContext::Hdr10TunnelWanted(const VideoPicture& picture)
       T::PictureTaken(pq, hlg, picture.color_primaries == AVCOL_PRI_BT2020,
                       picture.color_space == AVCOL_SPC_BT2020_NCL,
                       (picture.iFlags & DVP_FLAG_INTERLACED) != 0, !picture.stereoMode.empty());
+  // Hades: and never while the window is split between the eyes, as a 3D picture
+  // (KODI::UTILS::STEREO3D::NativeOutputTakes())
+  if (!KODI::UTILS::STEREO3D::NativeOutputTakes(GetGfxContext().GetStereoMode()))
+    in.pictureTaken = false;
   in.nativeDolbyVision = PictureEligible(&picture, false);
   if (mode)
   {
@@ -11255,6 +11259,9 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     reason = "hlgbase";
   if (!native && reason.empty() && m_dvViewKeepsOrdinary)
     reason = "view";
+  // Hades: ... or the window split between the eyes (KODI::UTILS::STEREO3D::NativeOutputTakes())
+  if (!native && reason.empty() && m_dvSplitKeepsOrdinary)
+    reason = "split";
   // Hades: a 3D video never goes out as native Dolby Vision, whatever the display takes: that is
   // the reason, but where Dolby Vision is turned off in the settings (StreamIs3D())
   if (!native && reason != "settings" && DVBRIDGE::StreamIs3D() && g_dvStreamProfile != 0)
