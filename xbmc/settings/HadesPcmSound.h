@@ -21,6 +21,14 @@ inline constexpr auto SETTING = "audiooutput.hadesequalizer";
 void ShowPcmSound();
 // What the setting shows beside its name: whether any of it is on.
 std::string PcmSoundState();
+// Which of them the sound goes through now, for the player information
+struct PcmSoundOn
+{
+  bool equalizer{false};
+  bool room{false};
+  bool speakers{false};
+};
+PcmSoundOn PcmSoundNow();
 
 // Once the profile of a user is loaded: what this one chose last time. It is
 // read once, and not again for each sound.

@@ -66,18 +66,20 @@
 #include "messaging/helpers/DialogHelper.h"
 #include "network/ProjectorControl.h"
 #include "network/ProjectorFeed.h"
-#include "rendering/OutputFramebuffer.h"
 #include "rendering/MatrixGL.h"
+#include "rendering/OutputFramebuffer.h"
 #include "rendering/gles/GuiCompositeClear.h"
 #include "rendering/gles/GuiCompositeShaderGLES.h"
 #include "rendering/gles/ScreenshotSurfaceGLES.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
 #include "settings/AdvancedSettings.h"
+#include "settings/HadesPcmSound.h"
 #include "settings/HadesProfileCompare.h"
 #include "settings/HadesProfilesKodi.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
+#include "settings/SoundChanges.h"
 #ifdef HAVE_DVBRIDGE
 #include "video/dialogs/GUIDialogVideoSettings.h"
 #endif
@@ -254,6 +256,59 @@ PlayingSound ReadPlayingSound(const CApplicationPlayer& player)
       return {};
   }
   return sound;
+}
+
+// Hades: what the user set that changes the sound that plays (settings/SoundChanges.h), in one line.
+// A bitstream is the stream as it is only where its passthrough "decoder" (pt-ac3...) carries it: sound
+// that Hades encodes again for the receiver was decoded before.
+std::string SoundChangedLine(const PlayingSound& sound, const CApplicationPlayer& player)
+{
+  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+  if (!sound.ready || !settings)
+    return {};
+  KODI::SETTINGS::SOUND::Now now;
+  const bool bitstream = sound.sink.m_streamInfo.m_type != CAEStreamInfo::STREAM_TYPE_NULL;
+  now.decoded =
+      !bitstream || (player.HasVideo() &&
+                     !CServiceBroker::GetDataCacheCore().GetAudioDecoderName().starts_with("pt-"));
+  now.dolbyDigital = sound.track.codecName == "ac3" || sound.track.codecName == "eac3";
+  // (of the codecs that Hades decodes, FFmpeg gives a level of the centre only for these two)
+  now.trackCentre = now.dolbyDigital;
+  for (std::string channel : StringUtils::Split(sound.channels, ","))
+  {
+    StringUtils::Trim(channel);
+    now.channels += channel.empty() ? 0 : 1;
+    now.front |= channel == "FL";
+    now.centre |= channel == "FC";
+    now.lfe |= channel == "LFE";
+  }
+  now.speakers = static_cast<int>(sound.sink.m_channelLayout.Count());
+  now.centreSpeaker = sound.sink.m_channelLayout.HasChannel(AE_CH_FC);
+  now.lfeSpeaker = sound.sink.m_channelLayout.HasChannel(AE_CH_LFE);
+  if (player.HasVideo())
+  {
+    const CVideoSettings video = player.GetVideoSettings();
+    now.amplification = video.m_VolumeAmplification;
+    now.videoCentre = video.m_CenterMixLevel;
+    now.delay = video.m_AudioDelay;
+  }
+  now.compression = settings->GetInt(CSettings::SETTING_AUDIOOUTPUT_HADESDRC);
+  now.centreLevel = settings->GetNumber(CSettings::SETTING_AUDIOOUTPUT_HADESCENTRELEVEL);
+  now.useTrackCentre = settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_HADESDOWNMIXLEVELS);
+  now.lfeLevel = settings->GetInt(CSettings::SETTING_AUDIOOUTPUT_MIXSUBLEVEL);
+  now.upmix = settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_STEREOUPMIX);
+  now.dialogueSent = CServiceBroker::GetDataCacheCore().GetAudioDialnormSent().has_value();
+  const AE::SOUND::PcmSoundOn on = AE::SOUND::PcmSoundNow();
+  now.equalizer = on.equalizer;
+  now.room = on.room;
+  now.tuned = on.speakers;
+  return KODI::SETTINGS::SOUND::Line(KODI::SETTINGS::SOUND::Changes(
+      now,
+      [](uint32_t id, const std::string& value)
+      {
+        return StringUtils::Format(
+            CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(id), value);
+      }));
 }
 
 // Hades: a word of the player information in the language of the interface: Estuary's string, as
@@ -18714,6 +18769,8 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
       {"hades.audio.sent", ""},
       {"hades.audio.fold", ""},
       {"hades.audio.folddrop", ""},
+      // Hades: what the user set that changes the sound (settings/SoundChanges.h), in one line
+      {"hades.audio.changed", ""},
       {"hades.out.connector", ""},
       {"hades.out.driver", ""},
       {"hades.out.mode", ""},
@@ -19471,6 +19528,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
     // renders, and what a downmix folds: SpeakerPlan.h)
     SpeakerPlanInfo(info, speakers.lit, channels, audio.codecName, sound.ready);
     info["hades.audio.spkfrom"] = speakers.fromCount ? "count" : "";
+    info["hades.audio.changed"] = SoundChangedLine(sound, *player);
     // ... and kodi.log says what the player said, once a video, where that named no speaker for 3 s
     // of the page open with a stream of sound playing
     if (publishing.values && Speakers(channels, bed).empty() && sound.ready)

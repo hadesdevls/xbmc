@@ -3807,3 +3807,51 @@ msgstr "Hades sube una parte de la luz."
 msgctxt "#67280"
 msgid "Measure your display with a colour meter, correct it with a 3D LUT or by hand, see test patterns, adjust films to your taste, and tell Hades the shape of your screen."
 msgstr "Mide tu pantalla con un medidor de color, corrígela con una 3D LUT o a mano, mira patrones de prueba, ajusta las películas a tu gusto y dile a Hades qué forma tiene tu pantalla."
+
+msgctxt "#67411"
+msgid "equalizer"
+msgstr "ecualizador"
+
+msgctxt "#67412"
+msgid "room correction"
+msgstr "corrección de la sala"
+
+msgctxt "#67413"
+msgid "speakers set by hand"
+msgstr "altavoces ajustados a mano"
+
+msgctxt "#67414"
+msgid "volume {0:s}"
+msgstr "volumen {0:s}"
+
+msgctxt "#67415"
+msgid "centre {0:s}"
+msgstr "centro {0:s}"
+
+msgctxt "#67416"
+msgid "centre not at the track's level"
+msgstr "centro sin el nivel de la pista"
+
+msgctxt "#67417"
+msgid "compression {0:s}"
+msgstr "compresión {0:s}"
+
+msgctxt "#67418"
+msgid "LFE added at {0:s}"
+msgstr "LFE añadido al {0:s}"
+
+msgctxt "#67419"
+msgid "stereo on every speaker"
+msgstr "estéreo en todos los altavoces"
+
+msgctxt "#67420"
+msgid "dialogue at 0 dB"
+msgstr "diálogo a 0 dB"
+
+msgctxt "#67421"
+msgid "sound {0:s} s later"
+msgstr "sonido {0:s} s después"
+
+msgctxt "#67422"
+msgid "sound {0:s} s earlier"
+msgstr "sonido {0:s} s antes"

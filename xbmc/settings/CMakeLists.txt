@@ -51,6 +51,7 @@ set(HEADERS AdvancedSettings.h
             MediaSettings.h
             MediaSourceSettings.h
             PictureDefaults.h
+            SoundChanges.h
             PictureDefaultsSetting.h
             PlayerSettings.h
             ServicesSettings.h

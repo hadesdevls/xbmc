@@ -103,14 +103,21 @@ void CPcmSoundSettings::OnSettingAction(const std::shared_ptr<const CSetting>& s
     ShowPcmSound();
 }
 
-std::string PcmSoundState()
+PcmSoundOn PcmSoundNow()
 {
   auto* engine = MENU::Engine();
-  return engine ? Label(engine->Equalizer().Get().choice.on || engine->Room().Get().choice.on ||
-                                engine->Speakers().Get().choice.on
-                            ? 16041
-                            : 351)
-                : std::string();
+  if (!engine)
+    return {};
+  return {engine->Equalizer().Get().choice.on, engine->Room().Get().choice.on,
+          engine->Speakers().Get().choice.on};
+}
+
+std::string PcmSoundState()
+{
+  if (!MENU::Engine())
+    return {};
+  const PcmSoundOn now = PcmSoundNow();
+  return Label(now.equalizer || now.room || now.speakers ? 16041 : 351);
 }
 
 void ShowPcmSound()
