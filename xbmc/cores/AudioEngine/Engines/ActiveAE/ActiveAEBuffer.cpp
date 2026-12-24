@@ -478,6 +478,10 @@ float CActiveAEBufferPoolResample::GetDelay()
 
 void CActiveAEBufferPoolResample::Flush()
 {
+  // An untimed PCM packet after a seek cannot continue the discarded timeline.
+  if (m_inputFormat.m_dataFormat != AE_FMT_RAW)
+    m_lastSamplePts.reset();
+
   if (m_procSample)
   {
     m_procSample->Return();
@@ -743,6 +747,10 @@ bool CActiveAEBufferPoolAtempo::ProcessBuffers()
 
 void CActiveAEBufferPoolAtempo::Flush()
 {
+  // This stage also extrapolates PCM timestamps when the filter is inactive.
+  if (m_format.m_dataFormat != AE_FMT_RAW)
+    m_lastSamplePts.reset();
+
   if (m_procSample)
   {
     m_procSample->Return();
