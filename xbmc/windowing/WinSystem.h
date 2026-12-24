@@ -187,7 +187,8 @@ public:
    * packed for the HDMI link, which is no picture to look at. The picture itself, the video and
    * the GUI over it, is then in a framebuffer of its own: floating-point components, full
    * range, BT.2020 primaries and the PQ transfer, of the size of the output, its first row the
-   * top one.
+   * top one. (Hades: HDR over the tunnel of an HLG video has it in HLG, the transfer that
+   * GetEotf() says then.)
    */
   virtual bool HasCaptureFramebuffer() const { return false; }
   /*!

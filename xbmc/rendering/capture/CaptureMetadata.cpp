@@ -33,10 +33,12 @@ ImageColorMetadata GetOutputColorMetadata(CWinSystemBase& winSystem)
   ImageColorMetadata color;
   // With native Dolby Vision output a capture is of the picture before it is packed for the
   // link (CWinSystemBase::HasCaptureFramebuffer()), not of what the display mode says.
+  // (Hades: HDR over the tunnel of an HLG video holds it in HLG there, as the output signals it)
   if (winSystem.HasCaptureFramebuffer())
   {
     color.primaries = AVCOL_PRI_BT2020;
-    color.transfer = AVCOL_TRC_SMPTE2084;
+    color.transfer =
+        winSystem.GetEotf() == Eotf::HLG ? AVCOL_TRC_ARIB_STD_B67 : AVCOL_TRC_SMPTE2084;
     color.range = AVCOL_RANGE_JPEG;
     return color;
   }
