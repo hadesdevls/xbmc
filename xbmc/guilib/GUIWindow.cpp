@@ -1137,6 +1137,10 @@ void CGUIWindow::RestoreControlStates()
   }
   int focusControl = (!m_defaultAlways && m_lastControlID) ? m_lastControlID : m_defaultControl;
   SET_CONTROL_FOCUS(focusControl, 0);
+  // What had the focus may be gone, as the button of the film once it has ended: without this, nothing
+  // of the window has it until a key is pressed.
+  if (focusControl != m_defaultControl && !GetFocusedControl() && !DeferDefaultFocus(focusControl))
+    SET_CONTROL_FOCUS(m_defaultControl, 0);
 }
 
 void CGUIWindow::ResetControlStates()
