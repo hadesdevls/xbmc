@@ -332,6 +332,8 @@ constexpr std::string_view HADES_RESET[] = {
     // Player > Subtitles
     "subtitles.hadesbars",
     "subtitles.hadesbarsmargin",
+    "subtitles.hadeskeepposition",
+    "subtitles.hadeskeptposition", // (where the user moved subtitles: back to where Kodi puts them)
     "subtitles.bitmapzoom",
     "subtitles.bitmapposition",
     "subtitles.hadesbitmapbrightness",

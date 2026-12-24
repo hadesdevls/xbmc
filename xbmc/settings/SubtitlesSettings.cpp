@@ -40,6 +40,7 @@ CSubtitlesSettings::CSubtitlesSettings(const std::shared_ptr<CSettings>& setting
        CSettings::SETTING_SUBTITLES_HADESBITMAPBRIGHTNESS,
        CSettings::SETTING_SUBTITLES_HADESBITMAPSATURATION,
        CSettings::SETTING_SUBTITLES_HADESBARSMARGIN,
+       CSettings::SETTING_SUBTITLES_HADESKEEPPOSITION,
        CSettings::SETTING_SUBTITLES_OVERRIDEFONTS,  CSettings::SETTING_SUBTITLES_OVERRIDESTYLES,
        CSettings::SETTING_SUBTITLES_LANGUAGES,      CSettings::SETTING_SUBTITLES_STORAGEMODE,
        CSettings::SETTING_SUBTITLES_CUSTOMPATH,     CSettings::SETTING_SUBTITLES_PAUSEONSEARCH,
@@ -64,6 +65,9 @@ void CSubtitlesSettings::OnSettingChanged(const std::shared_ptr<const CSetting>&
     SetChanged();
     NotifyObservers(ObservableMessagePositionChanged);
   }
+  // Hades (2.0): turning "Keep subtitles where you move them" on or off forgets the move kept
+  if (setting->GetId() == CSettings::SETTING_SUBTITLES_HADESKEEPPOSITION)
+    m_settings->SetInt(CSettings::SETTING_SUBTITLES_HADESKEPTPOSITION, 0);
 }
 
 Align CSubtitlesSettings::GetAlignment() const
@@ -187,6 +191,21 @@ int CSubtitlesSettings::GetBitmapZoomPerc() const
 bool CSubtitlesSettings::IsBitmapPositionEnabled() const
 {
   return m_settings->GetBool(CSettings::SETTING_SUBTITLES_BITMAPPOSITION);
+}
+
+bool CSubtitlesSettings::IsKeepPositionEnabled() const
+{
+  return m_settings->GetBool(CSettings::SETTING_SUBTITLES_HADESKEEPPOSITION);
+}
+
+int CSubtitlesSettings::GetKeptPosition() const
+{
+  return m_settings->GetInt(CSettings::SETTING_SUBTITLES_HADESKEPTPOSITION);
+}
+
+void CSubtitlesSettings::SetKeptPosition(int parts) const
+{
+  m_settings->SetInt(CSettings::SETTING_SUBTITLES_HADESKEPTPOSITION, parts);
 }
 
 float CSubtitlesSettings::GetBarsMarginPerc() const

@@ -195,6 +195,10 @@ public:
   //! Hades (2.0): how far from the bars subtitles inside the picture sit, in the units of the vertical
   //! margin (SubtitleBars.h, TextMarginOf(), PictureMarginOf())
   static constexpr auto SETTING_SUBTITLES_HADESBARSMARGIN = "subtitles.hadesbarsmargin";
+  //! Hades (2.0): a move of subtitles by the user kept for the next videos and every display mode
+  //! (VideoRenderers/SubtitleKeptPosition.h), and the move kept, in ten-thousandths of the height
+  static constexpr auto SETTING_SUBTITLES_HADESKEEPPOSITION = "subtitles.hadeskeepposition";
+  static constexpr auto SETTING_SUBTITLES_HADESKEPTPOSITION = "subtitles.hadeskeptposition";
   //! Hades: subtitles in the black bars under the picture, up to 1.3.2; taken over by
   //! SETTING_SUBTITLES_HADESBARS and kept, hidden, as earlier builds read it
   static constexpr auto SETTING_SUBTITLES_HADESINBARS = "subtitles.hadesinbars";
