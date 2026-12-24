@@ -11,8 +11,6 @@
 #include "PlayerInfoRefresh.h"
 #include "guilib/GUIDialog.h"
 
-#include <string_view>
-
 class CGUIDialogPlayerProcessInfo : public CGUIDialog
 {
 public:
@@ -25,10 +23,10 @@ public:
   //! DialogPlayerProcessInfo.xml otherwise; a change of the file loads it again
   void AllocResources(bool forceLoad = false) override;
 
-  //! Hades: the temperatures that the skin file \a xml of a dialog shows (System.CPUTemperature,
-  //! System.GPUTemperature) asked for once, so that they are read in the background while it loads
+  //! Hades: request System.CPUTemperature and System.GPUTemperature where used after resolving
+  //! includes, so that they are read in the background while the dialog loads
   //! (ahead, in the idle menus: CWindowPreload) and its first open over a video shows them at once
-  static void ReadTemperaturesAhead(std::string_view xml);
+  static void ReadTemperaturesAhead(const TiXmlElement& root);
 
   //! Hades: whether something of a group, shown, moves by itself (a text that scrolls, a fade label,
   //! a text box that scrolls its lines, a multi-image), so that the panel is processed in every frame
@@ -39,7 +37,7 @@ public:
   static bool Animates(const CGUIControlGroup& group);
 
 protected:
-  void OnWindowLoaded() override;
+  bool Load(TiXmlElement* root) override;
   //! Hades: at most four times a second while nothing is asked of it and nothing of it moves
   //! (CPlayerInfoRefresh)
   bool ProcessDue(unsigned int currentTime) override;

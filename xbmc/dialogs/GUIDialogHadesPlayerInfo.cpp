@@ -54,15 +54,12 @@ bool CGUIDialogHadesPlayerInfo::LoadXML(const std::string& strPath, const std::s
   return CGUIDialog::LoadXML(path, path);
 }
 
-void CGUIDialogHadesPlayerInfo::OnWindowLoaded()
+bool CGUIDialogHadesPlayerInfo::Load(TiXmlElement* root)
 {
-  CGUIDialog::OnWindowLoaded();
-  if (m_windowXMLRootElement)
-  {
-    TiXmlPrinter printer;
-    m_windowXMLRootElement->Accept(&printer);
-    CGUIDialogPlayerProcessInfo::ReadTemperaturesAhead(printer.CStr());
-  }
+  if (!CGUIDialog::Load(root))
+    return false;
+  CGUIDialogPlayerProcessInfo::ReadTemperaturesAhead(*root);
+  return true;
 }
 
 bool CGUIDialogHadesPlayerInfo::ProcessDue(unsigned int currentTime)

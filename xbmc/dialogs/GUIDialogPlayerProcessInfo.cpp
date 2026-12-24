@@ -32,6 +32,7 @@
 #include "utils/log.h"
 
 #include <array>
+#include <string_view>
 
 namespace
 {
@@ -101,32 +102,167 @@ void CGUIDialogPlayerProcessInfo::AllocResources(bool forceLoad /* = false */)
   CGUIDialog::AllocResources(forceLoad);
 }
 
-void CGUIDialogPlayerProcessInfo::OnWindowLoaded()
+namespace
 {
-  CGUIDialog::OnWindowLoaded();
-  // Hades: whether the skin's dialog shows the player information of Hades, which is read from the
-  // properties hades.* of the Home window (Estuary's, through Window(Home).Property(hades.…))
-  m_showsHades = false;
-  if (m_windowXMLRootElement)
+std::string_view ElementText(const TiXmlElement& control, const char* tag)
+{
+  const auto* element = control.FirstChildElement(tag);
+  const char* text = element ? element->GetText() : nullptr;
+  return text ? text : "";
+}
+
+bool AlwaysOff(const TiXmlElement& control, const char* tag)
+{
+  for (auto* v = control.FirstChildElement(tag); v; v = v->NextSiblingElement(tag))
   {
-    TiXmlPrinter printer;
-    m_windowXMLRootElement->Accept(&printer);
-    m_showsHades = std::string_view(printer.CStr()).find("Property(hades.") != std::string_view::npos;
-    ReadTemperaturesAhead(printer.CStr());
+    const char* text = v->GetText();
+    if (text && (StringUtils::EqualsNoCase(text, "false") || std::string_view{text} == "0"))
+      return true;
+  }
+  return false;
+}
+
+// Older copies of Estuary and of the standalone panel use different Home
+// properties. Look for both pages and the tabs that select them in one layout.
+// An isolated label, a comment or a hidden group cannot provide a page.
+struct PlayerInfoPage
+{
+  std::string_view condition;
+  std::string_view focus;
+  std::string_view content;
+  bool hasTab{false};
+  bool hasContent{false};
+
+  bool Available() const { return hasTab && hasContent; }
+};
+
+using PlayerInfoPages = std::array<PlayerInfoPage, 4>;
+
+void FindPlayerInfoPages(const TiXmlElement& parent, PlayerInfoPages& pages,
+                         PlayerInfoPage* page = nullptr)
+{
+  for (auto* c = parent.FirstChildElement("control"); c; c = c->NextSiblingElement("control"))
+  {
+    const char* type = c->Attribute("type");
+    if (!type)
+      continue;
+    const std::string_view kind{type};
+    if (kind == "group" || kind == "grouplist")
+    {
+      if (AlwaysOff(*c, "visible"))
+        continue;
+      const auto condition = ElementText(*c, "visible");
+      auto* childPage = page;
+      for (auto& p : pages)
+      {
+        if (condition == p.condition)
+          childPage = &p;
+      }
+      FindPlayerInfoPages(*c, pages, childPage);
+    }
+    else if (kind == "togglebutton" && !AlwaysOff(*c, "visible") && !AlwaysOff(*c, "enable"))
+    {
+      const auto focus = ElementText(*c, "onfocus");
+      for (auto& p : pages)
+        p.hasTab |= focus == p.focus;
+    }
+    else if (page && !page->hasContent && kind == "label" && !AlwaysOff(*c, "visible"))
+    {
+      if (ElementText(*c, "label").find(page->content) != std::string_view::npos ||
+          ElementText(*c, "visible").find(page->content) != std::string_view::npos)
+        page->hasContent = true;
+    }
   }
 }
 
-void CGUIDialogPlayerProcessInfo::ReadTemperaturesAhead(std::string_view xml)
+bool ShowsHadesPlayerInfo(const TiXmlElement& window)
+{
+  if (const char* mode = window.Attribute("hadesplayerinfo"))
+    return StringUtils::EqualsNoCase(mode, "full");
+
+  const auto* controls = window.FirstChildElement("controls");
+  if (!controls)
+    return false;
+
+  PlayerInfoPages pages{{
+      {"String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5556)",
+       "SetProperty(PlayerInfoDialogFocus,5556,Home)", "Window(Home).Property(hades.video.size)"},
+      {"String.IsEqual(Window(Home).Property(PlayerInfoDialogFocus),5555)",
+       "SetProperty(PlayerInfoDialogFocus,5555,Home)", "Window(Home).Property(hades.dv.lvhead)"},
+      {"String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5556)",
+       "SetProperty(HadesPlayerInfoPage,5556,Home)", "Window(Home).Property(hades.video.size)"},
+      {"String.IsEqual(Window(Home).Property(HadesPlayerInfoPage),5555)",
+       "SetProperty(HadesPlayerInfoPage,5555,Home)", "Window(Home).Property(hades.dv.lvhead)"},
+  }};
+  FindPlayerInfoPages(*controls, pages);
+  return (pages[0].Available() && pages[1].Available()) ||
+         (pages[2].Available() && pages[3].Available());
+}
+
+// Read the labels directly. Serializing and lowercasing a whole window used
+// several copies of its XML and missed labels supplied by includes.
+class TemperatureLabels final : public TiXmlVisitor
+{
+public:
+  bool VisitEnter(const TiXmlElement&, const TiXmlAttribute* attribute) override
+  {
+    for (; attribute && !(cpu && gpu); attribute = attribute->Next())
+      Check(attribute->ValueStr());
+    return !(cpu && gpu);
+  }
+
+  bool Visit(const TiXmlText& text) override
+  {
+    Check(text.ValueStr());
+    return !(cpu && gpu);
+  }
+
+  bool cpu{false};
+  bool gpu{false};
+
+private:
+  void Check(std::string_view value)
+  {
+    constexpr std::string_view CPU = "System.CPUTemperature";
+    constexpr std::string_view GPU = "System.GPUTemperature";
+    static_assert(CPU.size() == GPU.size());
+    while (value.size() >= CPU.size() && !(cpu && gpu))
+    {
+      const auto pos = value.find_first_of("Ss");
+      if (pos == std::string_view::npos)
+        break;
+      const auto label = value.substr(pos, CPU.size());
+      cpu |= StringUtils::EqualsNoCase(label, CPU);
+      gpu |= StringUtils::EqualsNoCase(label, GPU);
+      value.remove_prefix(pos + 1);
+    }
+  }
+};
+} // namespace
+
+bool CGUIDialogPlayerProcessInfo::Load(TiXmlElement* root)
+{
+  // Prepare() has resolved the skin's includes on this copy. The cached XML
+  // still has their names. Re-evaluate when an include condition changes.
+  m_showsHades = false;
+  if (!CGUIDialog::Load(root))
+    return false;
+  m_showsHades = ShowsHadesPlayerInfo(*root);
+  ReadTemperaturesAhead(*root);
+  return true;
+}
+
+void CGUIDialogPlayerProcessInfo::ReadTemperaturesAhead(const TiXmlElement& root)
 {
   auto* gui = CServiceBroker::GetGUI();
   if (!gui)
     return;
-  // (info labels are written in any case)
-  const std::string lower = StringUtils::ToLower(std::string(xml));
+  TemperatureLabels labels;
+  root.Accept(&labels);
   auto& infoManager = gui->GetInfoManager();
-  if (lower.find("system.cputemperature") != std::string::npos)
+  if (labels.cpu)
     infoManager.GetLabel(SYSTEM_CPU_TEMPERATURE, INFO::DEFAULT_CONTEXT);
-  if (lower.find("system.gputemperature") != std::string::npos)
+  if (labels.gpu)
     infoManager.GetLabel(SYSTEM_GPU_TEMPERATURE, INFO::DEFAULT_CONTEXT);
 }
 
