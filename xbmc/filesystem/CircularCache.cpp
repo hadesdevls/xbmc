@@ -22,7 +22,9 @@ CCircularCache::CCircularCache(size_t front, size_t back)
   : CCacheStrategy(),
     m_buf(NULL),
     m_size(front + back),
-    m_size_back(back)
+    m_size_back(back),
+    m_sizeMade(front + back),
+    m_backMade(back)
 #ifdef TARGET_WINDOWS
     ,
     m_handle(NULL)
@@ -274,6 +276,29 @@ bool CCircularCache::IsCachedPosition(int64_t iFilePosition)
 
 CCacheStrategy *CCircularCache::CreateNew()
 {
-  return new CCircularCache(m_size - m_size_back, m_size_back);
+  return new CCircularCache(m_sizeMade - m_backMade, m_backMade);
+}
+
+// Hades: what it holds is dropped; the old buffer is freed before the new one is made, so that the
+// memory of the zones of a CDoubleCache never adds up to more than the memory it was given
+bool CCircularCache::ShareMemory(unsigned int parts)
+{
+  if (parts == 0)
+    return false;
+  std::unique_lock lock(m_sync);
+  const bool open = m_buf != NULL;
+  if (open)
+    Close();
+  m_size = m_sizeMade / parts;
+  m_size_back = m_backMade / parts;
+  if (open)
+    return Open() == CACHE_RC_OK;
+  m_beg = m_end = m_cur = 0;
+  return true;
+}
+
+int64_t CCircularCache::GetForwardSize()
+{
+  return static_cast<int64_t>(m_size - m_size_back);
 }
 

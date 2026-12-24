@@ -10,9 +10,11 @@
 
 #include "threads/Event.h"
 
+#include <array>
 #include <atomic>
 #include <stdint.h>
 #include <string>
+#include <utility>
 
 namespace XFILE {
 
@@ -55,6 +57,17 @@ public:
   virtual bool IsCachedPosition(int64_t iFilePosition) = 0;
 
   virtual CCacheStrategy *CreateNew() = 0;
+
+  /*!
+   \brief Hades: hold 1/parts of the memory the cache was made with, dropping what it holds. An open
+          cache takes its new memory at once, freeing the old one first. CDoubleCache shares its
+          memory among more zones with it.
+   \return false where the cache is not in memory (it is left as it is)
+   */
+  virtual bool ShareMemory(unsigned int /* parts */) { return false; }
+
+  //! Hades: the room for data ahead of the reader, in bytes; 0 where it has no bound (on disk)
+  virtual int64_t GetForwardSize() { return 0; }
 
   CEvent m_space;
 protected:
@@ -101,7 +114,9 @@ protected:
 
 class CDoubleCache : public CCacheStrategy{
 public:
-  explicit CDoubleCache(CCacheStrategy *impl);
+  //! (Hades: minForward, the least room ahead of the reader that a zone keeps when the memory is
+  //! shared among more zones, Reset())
+  explicit CDoubleCache(CCacheStrategy* impl, int64_t minForward = 0);
   ~CDoubleCache() override;
 
   int Open() override;
@@ -124,10 +139,33 @@ public:
   bool IsCachedPosition(int64_t iFilePosition) override;
 
   CCacheStrategy *CreateNew() override;
+  int64_t GetForwardSize() override; // (Hades: of the zone in use)
 
 protected:
-  CCacheStrategy *m_pCache;
-  CCacheStrategy *m_pCacheOld;
+  // Hades: the zones of the cache, each a part of the file that the demuxer reads, in a cache of its
+  // own. Two at most, each with half of the memory, as Kodi had it; once the file is read in three
+  // places or more by turns, where two zones drop at each jump what is asked next, four, each with a
+  // quarter of the same memory (Reset()). A zone keeps its slot until Close(): the reader asks the
+  // zones while the cache thread changes the one in use (Seek(), IsCachedPosition()).
+  static constexpr size_t MAX_ZONES = 4;
+  CCacheStrategy* Zone(size_t slot) const { return m_zones[slot].load(); }
+  void Use(size_t index);
+  bool ShareAmongMoreZones();
+
+  std::array<std::atomic<CCacheStrategy*>, MAX_ZONES> m_zones{};
+  std::atomic<CCacheStrategy*> m_pCache; // the zone in use
+  // (the cache thread from here on) the slots by their last use, the zone in use first
+  std::array<size_t, MAX_ZONES> m_order{};
+  size_t m_count = 1;
+  size_t m_maxZones = 2;
+  bool m_shared = false; // the memory is shared among four zones
+  bool m_shareRefused = false; // the zones cannot share it (a cache on disk)
+  int64_t m_minForward = 0;
+  // the part of the file that each of the last zones given to another place held (start, end), the
+  // latest first; and how many misses in a row were in one of them
+  std::array<std::pair<int64_t, int64_t>, 3> m_dropped{
+      {{-1, -1}, {-1, -1}, {-1, -1}}};
+  int m_missesInDropped = 0;
 };
 
 }
