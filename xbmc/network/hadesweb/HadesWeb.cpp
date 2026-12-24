@@ -312,6 +312,7 @@ void CHadesWeb::Stop()
   PARTS::StopLibrary();
   PARTS::StopFilm();
   PARTS::StopSettings();
+  PARTS::StopScreen();
   const std::lock_guard lock(m_mutex);
   m_meeting.stage = Meeting::Stage::CLOSED;
   ++m_meeting.serial;
@@ -555,9 +556,15 @@ void CHadesWeb::Announce(ANNOUNCEMENT::AnnouncementFlag flag,
 {
   // (a permission does not end in the middle of a film: HADESWEB::HasEnded())
   if (message == "OnStop")
+  {
     m_watching = 0;
+    OnApplication(PARTS::FilmEnds);
+  }
   else if ((message == "OnPlay" || message == "OnResume") && !m_watching)
+  {
     m_watching = Time();
+    OnApplication(PARTS::FilmBegins);
+  }
 }
 
 void CHadesWeb::Log(const std::string& line)
@@ -632,8 +639,9 @@ void CHadesWeb::Perform(uint64_t ticket, Level level, const Order& order)
     case Op::SETTINGS_NORMAL:
     case Op::SETTING_KEEP:
     case Op::SETTINGS_FIND:
-    case Op::PICTURE_SAFE:
       return PARTS::Settings(order, answer);
+    case Op::PICTURE_SAFE:
+      return PARTS::Screen(order, answer);
     case Op::CHANGE_STEP:
       return PARTS::Step(order.number, answer);
     default:
@@ -653,6 +661,8 @@ void CHadesWeb::Perform(uint64_t ticket, Level level, const Order& order)
     return PARTS::Pc(order, answer);
   if (in(Op::KEYS, Op::KEY_OUT))
     return PARTS::Pc(order, answer);
+  if (in(Op::SCREEN, Op::SCREEN_SEEN))
+    return PARTS::Screen(order, answer);
   if (in(Op::PROJECTOR, Op::PROJECTOR_KIND))
     return PARTS::Projector(order, answer);
   if (in(Op::CALIBRATION, Op::CALIBRATION_OUT) || order.op == Op::CALIBRATION_HALF)
@@ -951,6 +961,7 @@ void CHadesWeb::Gather()
   PARTS::TellMoments(tell);
   PARTS::TellProjector(tell);
   PARTS::TellCalibration(tell);
+  PARTS::TellScreen(tell);
 
   m_service.Looked(
       [sections = std::move(sections)](CChannel& channel, int64_t)

@@ -94,6 +94,12 @@ CVariant ControlTold(const std::string& id);
 void StopSettings();
 //! What is asked at the TV about a setting that may leave the screen black: Op::SETTING_KEEP
 Result KeepSetting(bool keep);
+//! Asks that at the TV and on the phone, once what it is about was changed: no answer in fifteen seconds is a no. With no
+//! name it is about several of them, or, as "safe", about what there was before the safe picture
+bool LooksWell(const std::string& id, const std::string& name);
+bool OnTrial();
+//! They were changed by another part: the page reads them again, and they are saved
+void SettingsChanged();
 
 // ---- the film that plays: its tracks, its subtitles, and when it all goes to sleep (WebFilm.cpp)
 void Film(const Order& order, const CAnswer& answer);
@@ -127,6 +133,16 @@ Result ChooseProfile(const std::string& name);
 void Sound(const Order& order, const CAnswer& answer);
 void TellSound(const Tell& tell);
 void StopSound();
+
+// ---- a screen that shows nothing, and the safe picture (WebScreen.cpp)
+void Screen(const Order& order, const CAnswer& answer);
+void TellScreen(const Tell& tell);
+void StopScreen();
+//! Asks at the TV what is to be done with the safe picture, if it is there: with the page off too
+void AskSafe();
+//! ... and what plays began, or ended
+void FilmBegins();
+void FilmEnds();
 
 // ---- the PC: how it is, its log, its report, the phones and what is new (WebPc.cpp)
 void Pc(const Order& order, const CAnswer& answer);

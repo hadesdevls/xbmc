@@ -77,7 +77,7 @@ enum class Op : uint8_t
   SETTING_KEEP = 84, //!< what the TV asks after one that can leave the screen black: 1 it looks well, 0 it does not
   CHANGE_STEP = 85, //!< -1 undoes what was changed last from here, 1 does it again
   SETTINGS_FIND = 86, //!< all of them, in a few words each, to look for one
-  PICTURE_SAFE = 87, //!< the screen went black: all that may do that, as it comes
+  PICTURE_SAFE = 87, //!< a signal that every screen takes: 1 for now; 0 back to the one before; 2 it stays
 
   // the film
   AUDIO_TRACK = 96,
@@ -165,6 +165,13 @@ enum class Op : uint8_t
   KEYS = 184,
   KEY_ADD = 185, //!< its name and what it may do: with a yes at the TV
   KEY_OUT = 186,
+
+  // a screen with no picture
+  SCREEN = 187, //!< what there is to know of the screens, and what is sent to the one in use
+  SCREEN_LAST = 188, //!< the signal that somebody saw last
+  SCREEN_LINK = 189, //!< the output off and on again, as when the cable is taken out and put back
+  SCREEN_OTHER = 190, //!< the picture on the other screen that is connected
+  SCREEN_SEEN = 191, //!< whether the picture is seen: 1 yes, 0 no; it answers what the TV asks of that too
 };
 
 enum class Arg : uint8_t
@@ -236,7 +243,7 @@ inline constexpr std::array RULES{
     Rule{Op::SETTING_KEEP, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 0, 1},
     Rule{Op::CHANGE_STEP, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, -1, 1},
     Rule{Op::SETTINGS_FIND, Level::PICTURE, Arg::NONE, Needs::NOTHING},
-    Rule{Op::PICTURE_SAFE, Level::PICTURE, Arg::NONE, Needs::NOTHING},
+    Rule{Op::PICTURE_SAFE, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 0, 2},
 
     Rule{Op::AUDIO_TRACK, Level::REMOTE, Arg::NUMBER, Needs::NOTHING, 0, 255},
     Rule{Op::SUBTITLE_TRACK, Level::REMOTE, Arg::NUMBER, Needs::NOTHING, -1, 255},
@@ -315,6 +322,12 @@ inline constexpr std::array RULES{
     Rule{Op::KEYS, Level::ADMINISTER, Arg::NONE, Needs::NOTHING},
     Rule{Op::KEY_ADD, Level::ADMINISTER, Arg::WORDS, Needs::NOTHING},
     Rule{Op::KEY_OUT, Level::ADMINISTER, Arg::NAMED, Needs::NOTHING},
+
+    Rule{Op::SCREEN, Level::REMOTE, Arg::NONE, Needs::NOTHING},
+    Rule{Op::SCREEN_LAST, Level::PICTURE, Arg::NONE, Needs::NOTHING},
+    Rule{Op::SCREEN_LINK, Level::REMOTE, Arg::NONE, Needs::NOTHING},
+    Rule{Op::SCREEN_OTHER, Level::PICTURE, Arg::NONE, Needs::NOTHING},
+    Rule{Op::SCREEN_SEEN, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, 0, 1},
 };
 
 inline const Rule* FindRule(uint8_t op)
@@ -439,7 +452,7 @@ inline bool OnlyLooks(Op op)
                              Op::CARD,   Op::FIND,   Op::CARD_ART,     Op::METERS,        Op::LOOK, Op::PROFILES,
                              Op::SIGNAL, Op::PAST,   Op::PROFILES_OUT, Op::EQUALIZER,     Op::PC,   Op::LOG,
                              Op::REPORT, Op::PHONES, Op::REPORT_PART,  Op::MOMENTS,
-                             Op::KEYS,   Op::PROJECTOR, Op::CALIBRATION, Op::CALIBRATION_HALF};
+                             Op::KEYS,   Op::PROJECTOR, Op::CALIBRATION, Op::CALIBRATION_HALF, Op::SCREEN};
   return std::ranges::find(LOOKS, op) != LOOKS.end();
 }
 

@@ -7861,3 +7861,23 @@ msgstr "Copiar las imágenes de las dos vistas de este video 3D lleva más tiemp
 msgctxt "#66954"
 msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
 msgstr "Este video 3D se muestra con menos imágenes por segundo, a distancias iguales: la tarjeta gráfica no las dibuja todas a tiempo."
+
+msgctxt "#67000"
+msgid "Safe picture"
+msgstr "Imagen segura"
+
+msgctxt "#67001"
+msgid "A phone asked for the simplest picture there is, 1080p at 60 Hz without HDR. What you had before is kept. What do you want to do with it?"
+msgstr "Desde un teléfono se pidió la imagen más sencilla que hay, 1080p a 60 Hz sin HDR. Lo que tenías antes está guardado. ¿Qué querés hacer?"
+
+msgctxt "#67002"
+msgid "Back to mine"
+msgstr "Volver a la mía"
+
+msgctxt "#67003"
+msgid "Keep this one"
+msgstr "Dejar esta"
+
+msgctxt "#67004"
+msgid "Decide later"
+msgstr "Decidir más tarde"

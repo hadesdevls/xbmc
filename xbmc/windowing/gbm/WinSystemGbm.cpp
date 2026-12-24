@@ -4639,6 +4639,7 @@ void CWinSystemGbm::AnnounceModesetGivenUp()
   // Hades: the output keeps the mode it had (CModesetRetry). What waits for a change of mode (the
   // renderer, the audio of the display) is told of a loss and of the return of the display, as
   // SetFullScreen() tells of a change, so that it looks again at the mode that is on the output.
+  m_modesetRefusedAt = std::chrono::steady_clock::now();
   OnLostDevice();
   StartDisplayReset();
 }
@@ -6142,6 +6143,13 @@ void CWinSystemGbm::WriteDisplayModes()
               "Display modes: the mode of the menus of each display could not be "
               "written ({})",
               DISPLAY_MODES_FILE);
+}
+
+std::optional<std::chrono::steady_clock::time_point> CWinSystemGbm::ModesetRefusedAt() const
+{
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  const auto made = drm ? drm->LastModesetAt() : std::nullopt;
+  return m_modesetRefusedAt && made && *made > *m_modesetRefusedAt ? std::nullopt : m_modesetRefusedAt;
 }
 
 std::string CWinSystemGbm::ScreenModeFor(const std::string& setting)

@@ -372,6 +372,8 @@ public:
   int DoubledModeOutcome() const override;
   KODI::WINDOWING::VIDEO_SIZE::VrrLink VideoModeLink() const override;
   std::string ScreenModeFor(const std::string& setting) override;
+  //! Hades: when a change of mode was given up because the driver kept refusing it, while no other one was made since
+  std::optional<std::chrono::steady_clock::time_point> ModesetRefusedAt() const;
   void ScreenModeChosen(const std::string& mode) override;
   bool EndDisplayWait() override;
   //! Hades: the 3D LUT of a kind of the display in use (DisplayLut.h): the one noted for it, or, where the display is
@@ -1515,6 +1517,7 @@ private:
   bool m_goneReleased{false};
   unsigned int m_goneLooks{0};
   std::optional<std::chrono::steady_clock::time_point> m_goneLookAt;
+  std::optional<std::chrono::steady_clock::time_point> m_modesetRefusedAt; //!< Hades: ModesetRefusedAt()
   //! Hades: LookAtLinkStatus(): the commits made for the link, the connector they are for, its
   //! property and the values of Good and Bad (none: it has no such property, nothing is done)
   LINK_STATUS::CRetrain m_linkRetrain;

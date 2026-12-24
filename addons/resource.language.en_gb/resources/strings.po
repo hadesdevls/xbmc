@@ -34519,3 +34519,33 @@ msgstr ""
 msgctxt "#66954"
 msgid "This 3D video is shown with fewer pictures a second, at even distances: the graphics card does not draw them all in time."
 msgstr ""
+
+#. Hades, the page for a phone: the heading of the question about the safe picture
+#: xbmc/network/hadesweb/WebScreen.cpp
+msgctxt "#67000"
+msgid "Safe picture"
+msgstr ""
+
+#. Hades, the page for a phone: the question about the safe picture, when a phone put it and each time that Kodi starts with it; its answers are 67002, 67003 and 67004
+#: xbmc/network/hadesweb/WebScreen.cpp
+msgctxt "#67001"
+msgid "A phone asked for the simplest picture there is, 1080p at 60 Hz without HDR. What you had before is kept. What do you want to do with it?"
+msgstr ""
+
+#. Hades, the page for a phone: answer to 67001: the settings that there were before
+#: xbmc/network/hadesweb/WebScreen.cpp
+msgctxt "#67002"
+msgid "Back to mine"
+msgstr ""
+
+#. Hades, the page for a phone: answer to 67001: the safe picture stays
+#: xbmc/network/hadesweb/WebScreen.cpp
+msgctxt "#67003"
+msgid "Keep this one"
+msgstr ""
+
+#. Hades, the page for a phone: answer to 67001: it is asked again when Kodi starts
+#: xbmc/network/hadesweb/WebScreen.cpp
+msgctxt "#67004"
+msgid "Decide later"
+msgstr ""

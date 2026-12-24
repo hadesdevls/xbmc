@@ -11,12 +11,14 @@ set(SOURCES Channel.cpp
             WebPc.cpp
             WebPicture.cpp
             WebProjector.cpp
+            WebScreen.cpp
             WebSettings.cpp
             WebSound.cpp)
 
 set(HEADERS Actions.h
             CalibrationFiles.h
             Channel.h
+            Displays.h
             HadesWeb.h
             History.h
             InputLevel.h

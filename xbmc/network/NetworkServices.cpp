@@ -23,6 +23,7 @@
 #include "dialogs/GUIDialogHadesPhone.h"
 #include "guilib/WindowIDs.h"
 #include "network/hadesweb/HadesWeb.h"
+#include "network/hadesweb/Parts.h"
 #endif
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
@@ -578,7 +579,8 @@ void CNetworkServices::Start()
 {
   StartZeroconf();
 #ifdef HAVE_DVBRIDGE
-  // Hades: the page in a phone's browser
+  // Hades: the page in a phone's browser; the safe picture, that a phone may have asked for, asks whether it stays
+  HADESWEB::PARTS::AskSafe();
   if (!m_settings->GetBool(CSettings::SETTING_SERVICES_HADESWEB))
     CHadesWeb::Get().TurnOff();
   else if (!CHadesWeb::Get().Start())

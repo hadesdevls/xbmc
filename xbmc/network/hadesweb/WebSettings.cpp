@@ -23,6 +23,7 @@
 #include "resources/ResourcesComponent.h"
 #include "settings/DisplaySettings.h"
 #include "settings/HadesProfilesKodi.h"
+#include "settings/HadesSafeSignalKodi.h"
 #include "settings/SettingAddon.h"
 #include "settings/SettingControl.h"
 #include "settings/SettingPath.h"
@@ -509,11 +510,7 @@ void Do(const Puts& puts, bool remember)
   }
   if (asks)
   {
-    g_trial = {before.size() == 1 ? before[0].first->GetId() : "", before.size() == 1 ? Label(before[0].first->GetLabel()) : "",
-               Clock() + TRIAL_MS};
-    using namespace KODI::MESSAGING;
-    const bool keeps = HELPERS::ShowYesNoDialogText(CVariant{Text(66342)}, CVariant{Text(66343)}, CVariant{Text(66345)},
-                                                    CVariant{Text(66344)}, TRIAL_MS) == HELPERS::DialogResponse::CHOICE_YES;
+    const bool keeps = before.size() == 1 ? LooksWell(before[0].first->GetId(), Label(before[0].first->GetLabel())) : LooksWell("", "");
     CLog::Log(LOGINFO, "Hades in the browser: {} changed from a phone: {}", before.size() == 1 ? before[0].first->GetId() : "settings",
               keeps ? "it stays" : "nobody said that the picture looks well, so it goes back");
     for (const auto& [setting, was] : before)
@@ -523,43 +520,10 @@ void Do(const Puts& puts, bool remember)
         History().Did({batch, false, setting->GetId(), was, now}, Clock());
   }
   g_trial.reset();
-  ++g_watch.changes;
-  SaveSoon();
-}
-
-/*!
- * Everything that may leave the screen black as it comes, at once and with no question: nobody sees one. What plays
- * stops, because its picture is the one that is not seen. The output that Kodi uses stays: it is another screen, not
- * another picture.
- */
-void Safe(const CAnswer& answer)
-{
-  if (g_trial)
-    return answer(PARTS::KeepSetting(false)); // (what is on trial now goes back first: that may be all)
-  Puts puts;
-  for (const auto& [id, category] : Offered())
-    if ((MayGoBlack(id) && id != CSettings::SETTING_VIDEOSCREEN_MONITOR && id != CSettings::SETTING_VIDEOSCREEN_SCREEN) ||
-        TriedAtTheTv(id))
-      if (const auto setting = Find(id); setting && !setting->IsDefault())
-        puts.emplace_back(setting, DefaultOf(setting));
-  const auto player = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
-  const bool plays = player->IsPlayingVideo();
-  answer(puts.empty() && !plays ? Result::NOTHING : Result::DONE);
-  if (plays)
-    g_application.StopPlaying();
-  const CDisplaySettings::CConfirmedChange confirmed;
-  const int batch = History().Batch();
-  for (const auto& [setting, value] : puts)
-  {
-    const std::string was = setting->ToString();
-    setting->FromString(value);
-    if (const std::string now = setting->ToString(); now != was)
-      History().Did({batch, false, setting->GetId(), was, now}, Clock());
-  }
-  CLog::Log(LOGINFO, "Hades in the browser: a phone asked for a picture that surely is seen: {} settings are as they come",
-            puts.size());
-  ++g_watch.changes;
-  SaveSoon();
+  // (a yes says that the signal of now is seen)
+  if (asks && !before.empty() && before[0].first->ToString() != before[0].second)
+    KODI::SETTINGS::SAFE_SIGNAL::Seen();
+  SettingsChanged();
 }
 
 //! A category, a few settings at a time (InPieces()): the lists of some take long to make
@@ -700,17 +664,39 @@ CVariant ControlTold(const std::string& id)
   return out;
 }
 
+bool LooksWell(const std::string& id, const std::string& name)
+{
+  using namespace KODI::MESSAGING;
+  g_trial = {id, name, Clock() + TRIAL_MS};
+  const bool yes = HELPERS::ShowYesNoDialogText(CVariant{Text(66342)}, CVariant{Text(66343)}, CVariant{Text(66345)},
+                                                CVariant{Text(66344)}, TRIAL_MS) == HELPERS::DialogResponse::CHOICE_YES;
+  g_trial.reset();
+  return yes;
+}
+
+bool OnTrial()
+{
+  return g_trial.has_value();
+}
+
+void SettingsChanged()
+{
+  ++g_watch.changes;
+  SaveSoon();
+}
+
 Result KeepSetting(bool keep)
 {
   auto& manager = CServiceBroker::GetGUI()->GetWindowManager();
   auto* dialog = manager.IsWindowActive(WINDOW_DIALOG_YES_NO) ? manager.GetWindow<CGUIDialogYesNo>(WINDOW_DIALOG_YES_NO) : nullptr;
-  if (!g_trial || !dialog)
+  if (!dialog)
     return Result::NOTHING;
   // (of that question only: another one is answered at the TV)
   const std::string head =
       KODI::GUILIB::GUIINFO::CGUIInfoLabel::GetLabel("$INFO[Control.GetLabel(1)]", WINDOW_DIALOG_YES_NO);
-  if (head != Text(66342) && head != Text(13110))
-    return Result::QUESTION;
+  // (the one of a picture that went to another display is of the window system: WinSystemGbmDisplaySwitch.cpp)
+  if (head != Text(66482) && (!g_trial || (head != Text(66342) && head != Text(13110))))
+    return g_trial ? Result::QUESTION : Result::NOTHING;
   CGUIMessage message(GUI_MSG_CLICKED, keep ? CONTROL_YES_BUTTON : CONTROL_NO_BUTTON, dialog->GetID());
   dialog->OnMessage(message);
   return Result::DONE;
@@ -724,8 +710,6 @@ void Settings(const Order& order, const CAnswer& answer)
       return CategoryOf(order.name) ? Give(order.name, answer) : answer(Result::NOT_THAT);
     case Op::SETTINGS_FIND:
       return answer(All());
-    case Op::PICTURE_SAFE:
-      return Safe(answer);
     case Op::SETTING_KEEP:
       return answer(KeepSetting(order.number != 0));
     case Op::SETTING_TO:
