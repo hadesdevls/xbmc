@@ -381,10 +381,11 @@ void BaseYUV2RGBGLSLShader::SetColParams(AVColorSpace colSpace, int bits, bool l
       .SetSourceBitDepth(bits)
       .SetSourceLimitedRange(limited)
       .SetSourceTextureBitDepth(textureBits, high ? Packing::HIGH_BITS : Packing::NORMALIZED);
-  // Hades: (samples in the low bits of their texture fill a part of its range)
-  m_chromaCodes = textureBits > bits && !high
-                      ? 256.0f * static_cast<float>((1 << textureBits) - 1) / static_cast<float>((1 << bits) - 1)
-                      : 256.0f;
+  // Hades: samples of 10 or 12 bits in the low bits of 16 fill a part of the range of their texture
+  // (as CConvertMatrix scales them: a texture of more than 8 bits holds codes up to 2^bits - 1)
+  m_chromaCodes = 256.0f;
+  if (textureBits > 8)
+    m_chromaCodes *= 65535.0f / static_cast<float>((1 << textureBits) - 1);
 }
 
 void BaseYUV2RGBGLSLShader::SetDisplayMetadata(bool hasDisplayMetadata,
