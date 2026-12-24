@@ -50,6 +50,12 @@ extern "C"
     //! DVDInputStreams/BlurayPreroll.h)
     bool decodeOnly{false};
 
+    //! @brief Hades: FFmpeg's demuxer gives this packet as one that decoding can start at
+    //! (AV_PKT_FLAG_KEY), for FFmpeg's decoders: those of formats without a frame type of their
+    //! own take their key frames from it (Microsoft RLE, QuickTime Graphics, Bink and others), and
+    //! some decode a key packet differently (Flash Screen Video 2, ZeroCodec, PDV, APNG).
+    bool keyFrame{false};
+
     //! @brief Empty packet replacing input the demuxer read and dropped.
     bool m_inputDropped{false};
   };
