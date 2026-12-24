@@ -22,6 +22,7 @@
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
 #include "utils/Digest.h"
+#include "utils/SmallFile.h"
 #include "utils/StringUtils.h"
 #include "utils/Variant.h"
 #include "utils/log.h"
@@ -89,11 +90,7 @@ void ReadAnswers(State& s)
   if (s.read)
     return;
   s.read = true;
-  XFILE::CFile file;
-  std::vector<uint8_t> data;
-  if (XFILE::CFile::Exists(ANSWERS_FILE, false) && file.LoadFile(ANSWERS_FILE, data) >= 0 &&
-      data.size() < 64 * 1024)
-    s.answers.Parse(std::string(data.begin(), data.end()));
+  s.answers.Parse(KODI::UTILS::ReadSmallFile(ANSWERS_FILE, 64 * 1024));
 }
 
 // (under the lock of the state, so that two answers are written in the order they were given)

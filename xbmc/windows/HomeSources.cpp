@@ -45,6 +45,7 @@
 #include "settings/MediaSourceSettings.h"
 #include "settings/SettingsComponent.h"
 #include "utils/Digest.h"
+#include "utils/SmallFile.h"
 #include "utils/StringUtils.h"
 #include "utils/Variant.h"
 
@@ -79,12 +80,7 @@ int Setting(ADDON::CSkinInfo& skin, int profile)
 
 Notes ReadNotes()
 {
-  XFILE::CFile file;
-  std::vector<uint8_t> data;
-  if (!XFILE::CFile::Exists(NOTES_FILE) || file.LoadFile(NOTES_FILE, data) <= 0 ||
-      data.size() > MAX_NOTES_FILE)
-    return {};
-  return Notes::Parse({reinterpret_cast<const char*>(data.data()), data.size()});
+  return Notes::Parse(KODI::UTILS::ReadSmallFile(NOTES_FILE, MAX_NOTES_FILE));
 }
 
 // A reader finds the old file or the new one, never half of one.

@@ -74,6 +74,7 @@
 #include "utils/HadesPlayerInfo.h"
 #include "utils/LipSync.h"
 #include "utils/Map.h"
+#include "utils/SmallFile.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
 #include "windowing/GraphicContext.h"
@@ -5648,11 +5649,7 @@ std::string CWinSystemGbm::ScreenModeFor(const std::string& setting)
   if (!m_displayModesRead)
   {
     m_displayModesRead = true;
-    XFILE::CFile file;
-    std::vector<uint8_t> data;
-    if (XFILE::CFile::Exists(DISPLAY_MODES_FILE, false) &&
-        file.LoadFile(DISPLAY_MODES_FILE, data) >= 0 && data.size() < 64 * 1024)
-      m_displayModes.Parse(std::string(data.begin(), data.end()));
+    m_displayModes.Parse(KODI::UTILS::ReadSmallFile(DISPLAY_MODES_FILE, 64 * 1024));
   }
   // (Kodi on one display only, so far: the mode of the settings is that display's, as always)
   if (m_displayModes.Empty())
@@ -5685,11 +5682,7 @@ void CWinSystemGbm::ReadDisplayLuts()
   if (m_displayLutsRead)
     return;
   m_displayLutsRead = true;
-  XFILE::CFile file;
-  std::vector<uint8_t> data;
-  if (XFILE::CFile::Exists(DISPLAY_LUTS_FILE, false) && file.LoadFile(DISPLAY_LUTS_FILE, data) >= 0 &&
-      data.size() < 256 * 1024)
-    m_displayLuts.Parse(std::string(data.begin(), data.end()));
+  m_displayLuts.Parse(KODI::UTILS::ReadSmallFile(DISPLAY_LUTS_FILE, 256 * 1024));
 }
 
 void CWinSystemGbm::WriteDisplayLuts()
@@ -5807,11 +5800,7 @@ void CWinSystemGbm::ReadDisplayWaits()
 {
   if (std::exchange(m_displayWaitsRead, true))
     return;
-  XFILE::CFile file;
-  std::vector<uint8_t> data;
-  if (XFILE::CFile::Exists(DISPLAY_WAITS_FILE, false) &&
-      file.LoadFile(DISPLAY_WAITS_FILE, data) >= 0 && data.size() < 64 * 1024)
-    m_displayWaits.Parse(std::string(data.begin(), data.end()));
+  m_displayWaits.Parse(KODI::UTILS::ReadSmallFile(DISPLAY_WAITS_FILE, 64 * 1024));
 }
 
 void CWinSystemGbm::WriteDisplayWaits()

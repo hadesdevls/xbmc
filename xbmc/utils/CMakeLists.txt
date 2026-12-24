@@ -196,6 +196,7 @@ set(HEADERS ActorProtocol.h
             SdrWide.h
             Stereo3DVideo.h
             Set.h
+            SmallFile.h
             SortUtils.h
             SoundOutputs.h
             SpeakerPlan.h
