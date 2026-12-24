@@ -608,6 +608,8 @@ protected:
   //! sized from
   bool m_hevcReduced = false;
   int m_hevcDpb = 0;
+  //! Hades: ... and the references that it was given (Reuse())
+  int m_hevcReferences = 0;
   //! Hades: ... the surfaces handed out so, and those whose sync waited (Close())
   unsigned int m_reuseHanded = 0;
   unsigned int m_reuseWaited = 0;
