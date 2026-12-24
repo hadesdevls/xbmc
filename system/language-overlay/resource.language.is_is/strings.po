@@ -1,0 +1,888 @@
+# The translations of Kodi's core strings that LibreELEC Hades brings for this language, used only where the language
+# add-on has none made from the English of this build (system/language-overlay/README.txt)
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: is_is\n"
+
+msgctxt "#641"
+msgid "Preamp for files with ReplayGain information"
+msgstr "Formögnun fyrir skrár með ReplayGain upplýsingum"
+
+msgctxt "#642"
+msgid "Preamp for files without ReplayGain information"
+msgstr "Formögnun fyrir skrár án ReplayGain upplýsinga"
+
+msgctxt "#1451"
+msgid "Restart playback after waking up"
+msgstr "Endurræsa spilun eftir að kerfið vaknar"
+
+msgctxt "#13019"
+msgid "Mounted optical disc"
+msgstr "Tengdur sjóndiskur"
+
+msgctxt "#13363"
+msgid "Refresh all content"
+msgstr "Endurlesa allt efni"
+
+msgctxt "#13364"
+msgid "Stop refreshing"
+msgstr "Hætta endurlestri"
+
+msgctxt "#13473"
+msgid "Sets the precision of the intermediate scaling buffer used in the GPU rendering path. 16 bit precision likely demands more performance. If the hardware is unable to support the selected format, Kodi will fall back to the next best format."
+msgstr "Stillir nákvæmni millistigs-kvörðunarbuffans sem notaður er í GPU teiknileiðinni. 16 bita nákvæmni krefst líklega meiri afkastagetu. Ef vélbúnaðurinn styður ekki valið snið fellur Kodi aftur á næstbesta snið."
+
+msgctxt "#13477"
+msgid "2 bit"
+msgstr "2 bitar"
+
+msgctxt "#13478"
+msgid "3 bit"
+msgstr "3 bitar"
+
+msgctxt "#13479"
+msgid "4 bit"
+msgstr "4 bitar"
+
+msgctxt "#13480"
+msgid "5 bit"
+msgstr "5 bitar"
+
+msgctxt "#13481"
+msgid "6 bit"
+msgstr "6 bitar"
+
+msgctxt "#13482"
+msgid "7 bit"
+msgstr "7 bitar"
+
+msgctxt "#13483"
+msgid "8 bit"
+msgstr "8 bitar"
+
+msgctxt "#13558"
+msgid "Maximum smooth fast-forward speed"
+msgstr "Mesti mjúkur hraði í hraðspólun áfram"
+
+msgctxt "#13559"
+msgid "{0:d}x"
+msgstr "{0:d}x"
+
+msgctxt "#14085"
+msgid "Video disc insert action"
+msgstr "Aðgerð þegar mynddiski er settur í"
+
+msgctxt "#16298"
+msgid "Built-in"
+msgstr "Innbyggt"
+
+msgctxt "#16315"
+msgid "Lanczos3 - Fast"
+msgstr "Lanczos3 - Hratt"
+
+msgctxt "#16323"
+msgid "Spline36 - Fast"
+msgstr "Spline36 - Hratt"
+
+msgctxt "#19196"
+msgid "PVR client specific actions"
+msgstr "Aðgerðir sértækar fyrir PVR biðlara"
+
+msgctxt "#19280"
+msgid "Client specific settings"
+msgstr "Stillingar sértækar fyrir biðlara"
+
+msgctxt "#19347"
+msgid "None of the active PVR clients provide client-specific settings."
+msgstr "Enginn af virku PVR biðlurunum býður upp á biðlarasértækar stillingar."
+
+msgctxt "#20479"
+msgid "Watched Mode"
+msgstr "Áhorfsháttur"
+
+msgctxt "#21486"
+msgid "Episode {0:d}"
+msgstr "Þáttur {0:d}"
+
+msgctxt "#21487"
+msgid "Episodes {0:d}-{1:d}"
+msgstr "Þættir {0:d}-{1:d}"
+
+msgctxt "#21488"
+msgid "Season {0:d} Episode {1:d}"
+msgstr "Þáttaröð {0:d} Þáttur {1:d}"
+
+msgctxt "#21489"
+msgid "Season {0:d} Episodes {1:d}-{2:d}"
+msgstr "Þáttaröð {0:d} Þættir {1:d}-{2:d}"
+
+msgctxt "#21490"
+msgid "Specials"
+msgstr "Sérþættir"
+
+msgctxt "#25019"
+msgid "Kb/s"
+msgstr "Kb/s"
+
+msgctxt "#25020"
+msgid "Mb/s"
+msgstr "Mb/s"
+
+msgctxt "#25021"
+msgid "used by {0:s}"
+msgstr "notað af {0:s}"
+
+msgctxt "#25022"
+msgid "used by movie"
+msgstr "notað af kvikmynd"
+
+msgctxt "#25023"
+msgid "used by extra"
+msgstr "notað af aukaefni"
+
+msgctxt "#34008"
+msgid "When you need to enter some text, Kodi virtual keyboard will show up instead of the built-in tvOS keyboard"
+msgstr "Þegar þú þarft að slá inn texta birtist sýndarlyklaborð Kodi í stað innbyggða tvOS lyklaborðsins"
+
+msgctxt "#34115"
+msgid "If enabled, this setting will include lfe channel into the mixing when there is no dedicated LFE output channel available. This only makes sense for full range speakers."
+msgstr "Ef kveikt er á þessu er LFE rásin tekin með í blöndunina þegar engin sérstök LFE úttaksrás er tiltæk. Þetta á aðeins við um hátalara með fullu tíðnisviði."
+
+msgctxt "#35202"
+msgid "Run the game in step with the display when their rates are close, and resample its sound to match. This avoids repeated frames and lowers input lag."
+msgstr "Keyra leikinn í takt við skjáinn þegar tíðni þeirra er svipuð og endursýna hljóð hans til að passa. Þetta kemur í veg fyrir endurtekna ramma og dregur úr inntakstöf."
+
+msgctxt "#35217"
+msgid "The savestate can only be loaded with \"{0:s}\". Erase savestate and continue?"
+msgstr "Aðeins er hægt að hlaða vistunarstöðuna með \"{0:s}\". Eyða vistunarstöðu og halda áfram?"
+
+msgctxt "#35218"
+msgid "Erase savestate"
+msgstr "Eyða vistunarstöðu"
+
+msgctxt "#35237"
+msgid "Square pixels"
+msgstr "Ferningslaga punktar"
+
+msgctxt "#35239"
+msgid "Integer (square pixels)"
+msgstr "Heiltala (ferningslaga punktar)"
+
+msgctxt "#35240"
+msgid "The emulator \"{0:s}\" couldn't find {1:s}."
+msgstr "Hermirinn \"{0:s}\" fann ekki {1:s}."
+
+msgctxt "#35241"
+msgid "The emulator \"{0:s}\" couldn't find files it needs, such as BIOS files."
+msgstr "Hermirinn \"{0:s}\" fann ekki skrár sem hann þarfnast, svo sem BIOS skrár."
+
+msgctxt "#35242"
+msgid "Maximum speed change"
+msgstr "Mesta hraðabreyting"
+
+msgctxt "#35243"
+msgid "How far a game's own rate may be from the display's and still run in step with it. Its speed and sound change by up to this much."
+msgstr "Hversu mikið tíðni leiksins sjálfs má víkja frá tíðni skjásins og samt keyra í takt við hann. Hraði hans og hljóð breytast um allt að þetta mikið."
+
+msgctxt "#35281"
+msgid "Achievement Unlocked"
+msgstr "Afrek opnað"
+
+msgctxt "#35282"
+msgid "Game mastered"
+msgstr "Leikur fullkomnaður"
+
+msgctxt "#35283"
+msgid "Game completed"
+msgstr "Leik lokið"
+
+msgctxt "#35284"
+msgid "{0:d} of {1:d} achievements unlocked"
+msgstr "{0:d} af {1:d} afrekum opnuð"
+
+msgctxt "#35285"
+msgid "Log in to RetroAchievements in Settings to use this feature."
+msgstr "Skráðu þig inn á RetroAchievements í Stillingum til að nota þennan eiginleika."
+
+msgctxt "#35286"
+msgid "This game doesn't support RetroAchievements"
+msgstr "Þessi leikur styður ekki RetroAchievements"
+
+msgctxt "#35287"
+msgid "Achievements"
+msgstr "Afrek"
+
+msgctxt "#35288"
+msgid "{0:d}% complete"
+msgstr "{0:d}% lokið"
+
+msgctxt "#35289"
+msgid "Unlocked {0:s}"
+msgstr "Opnað {0:s}"
+
+msgctxt "#35290"
+msgid "Common"
+msgstr "Algengt"
+
+msgctxt "#35291"
+msgid "Uncommon"
+msgstr "Óalgengt"
+
+msgctxt "#35292"
+msgid "Rare"
+msgstr "Sjaldgæft"
+
+msgctxt "#35293"
+msgid "Ultra rare"
+msgstr "Afar sjaldgæft"
+
+msgctxt "#35294"
+msgid "{0:d} pts"
+msgstr "{0:d} stig"
+
+msgctxt "#35295"
+msgid "Logged in as {0:s}"
+msgstr "Skráð/ur inn sem {0:s}"
+
+msgctxt "#35296"
+msgid "Unlocks will be submitted when the connection returns."
+msgstr "Opnuð afrek verða send inn þegar tengingin kemst aftur á."
+
+msgctxt "#35297"
+msgid "Pending unlocks have been submitted."
+msgstr "Afrek í bið hafa verið send inn."
+
+msgctxt "#35298"
+msgid "This savestate is compressed and can't be loaded by this version of Kodi."
+msgstr "Þessi vistunarstaða er þjöppuð og þessi útgáfa af Kodi getur ekki hlaðið hana."
+
+msgctxt "#35299"
+msgid "Still looking this game up..."
+msgstr "Enn er verið að leita að þessum leik..."
+
+msgctxt "#35300"
+msgid "Kodi couldn't initialize {0:s} rendering for this game. This display supports {1:s}."
+msgstr "Kodi gat ekki frumstillt {0:s} teikningu fyrir þennan leik. Þessi skjár styður {1:s}."
+
+msgctxt "#35301"
+msgid "Kodi couldn't initialize {0:s} rendering for this game on this display."
+msgstr "Kodi gat ekki frumstillt {0:s} teikningu fyrir þennan leik á þessum skjá."
+
+msgctxt "#35302"
+msgid "Earn achievements worth double points. Rewind, loading save states, slow motion and cheats are unavailable while this is on, and turning it on restarts the game."
+msgstr "Aflaðu afreka sem gefa tvöfalt fleiri stig. Ekki er hægt að spóla til baka, hlaða vistunarstöður, nota hægspilun eða svindl á meðan kveikt er á þessu, og þegar kveikt er á því er leikurinn endurræstur."
+
+msgctxt "#35303"
+msgid "Encore mode"
+msgstr "Encore-hamur"
+
+msgctxt "#35304"
+msgid "Allow achievements you have already earned to be triggered again."
+msgstr "Leyfa að afrek sem þú hefur þegar aflað séu virkjuð aftur."
+
+msgctxt "#35305"
+msgid "{0:s} is not available"
+msgstr "{0:s} er ekki tiltækt"
+
+msgctxt "#35306"
+msgid "Hardcore mode turned off. Achievements will be earned in casual mode."
+msgstr "Slökkt á Hardcore-ham. Afrekum verður aflað í venjulegum ham."
+
+msgctxt "#35307"
+msgid "Subset completed"
+msgstr "Undirsetti lokið"
+
+msgctxt "#35308"
+msgid "Loading save states"
+msgstr "Hlaða vistunarstöður"
+
+msgctxt "#35309"
+msgid "Rewind"
+msgstr "Til baka"
+
+msgctxt "#35310"
+msgid "Manual"
+msgstr "Handbók"
+
+msgctxt "#35320"
+msgid "Cheats"
+msgstr "Svindl"
+
+msgctxt "#35321"
+msgid "Cheats folder"
+msgstr "Möppa fyrir svindl"
+
+msgctxt "#35322"
+msgid "Set a custom folder containing libretro cheats, or install cheats in the Add-on Manager."
+msgstr "Veldu sérsniðna möppu með libretro svindli eða settu upp svindl í viðbótastjóranum."
+
+msgctxt "#35323"
+msgid "No cheats found for this game"
+msgstr "Ekkert svindl fannst fyrir þennan leik"
+
+msgctxt "#35324"
+msgid "Cheat pack..."
+msgstr "Svindlpakki..."
+
+msgctxt "#35325"
+msgid "Multiple cheat packs match this game. Choose one to load its cheats."
+msgstr "Margir svindlpakkar passa við þennan leik. Veldu einn til að hlaða svindli hans."
+
+msgctxt "#35326"
+msgid "1 cheat enabled"
+msgstr "1 svindl virkt"
+
+msgctxt "#35327"
+msgid "{0:d} cheats enabled"
+msgstr "{0:d} svindl virk"
+
+msgctxt "#35328"
+msgid "0 cheats available"
+msgstr "0 svindl tiltæk"
+
+msgctxt "#35331"
+msgid "Leaderboards"
+msgstr "Stigatöflur"
+
+msgctxt "#35332"
+msgid "Leaderboards are read-only until this emulator is approved for hardcore mode"
+msgstr "Stigatöflur eru skrifvarðar þar til þessi hermir hefur verið samþykktur fyrir Hardcore-ham"
+
+msgctxt "#35333"
+msgid "Sign in to RetroAchievements to see leaderboards"
+msgstr "Skráðu þig inn á RetroAchievements til að sjá stigatöflur"
+
+msgctxt "#35334"
+msgid "This game has no leaderboards"
+msgstr "Þessi leikur hefur engar stigatöflur"
+
+msgctxt "#35335"
+msgid "Fastest time"
+msgstr "Stysti tími"
+
+msgctxt "#35336"
+msgid "Longest time"
+msgstr "Lengsti tími"
+
+msgctxt "#35337"
+msgid "Lowest score"
+msgstr "Lægsta stigatala"
+
+msgctxt "#35338"
+msgid "Highest score"
+msgstr "Hæsta stigatala"
+
+msgctxt "#35339"
+msgid "{0:d} entries"
+msgstr "{0:d} færslur"
+
+msgctxt "#35340"
+msgid "Your rank: {0:d}"
+msgstr "Sæti þitt: {0:d}"
+
+msgctxt "#35341"
+msgid "Not ranked"
+msgstr "Ekki í sæti"
+
+msgctxt "#35342"
+msgid "Loading standings..."
+msgstr "Hleð stöðu..."
+
+msgctxt "#35343"
+msgid "The standings could not be loaded"
+msgstr "Ekki var hægt að hlaða stöðuna"
+
+msgctxt "#35344"
+msgid "Rank"
+msgstr "Sæti"
+
+msgctxt "#35345"
+msgid "Score"
+msgstr "Stig"
+
+msgctxt "#35346"
+msgid "Yesterday"
+msgstr "Í gær"
+
+msgctxt "#35347"
+msgid "{0:d} days ago"
+msgstr "Fyrir {0:d} dögum"
+
+msgctxt "#35348"
+msgid "{0:d} months ago"
+msgstr "Fyrir {0:d} mánuðum"
+
+msgctxt "#35349"
+msgid "{0:d} years ago"
+msgstr "Fyrir {0:d} árum"
+
+msgctxt "#35350"
+msgid "Your best"
+msgstr "Besti árangur þinn"
+
+msgctxt "#35352"
+msgid "Last month"
+msgstr "Síðasti mánuður"
+
+msgctxt "#35353"
+msgid "Last year"
+msgstr "Síðasta ár"
+
+msgctxt "#35354"
+msgid "Leaderboard attempt started"
+msgstr "Tilraun á stigatöflu hafin"
+
+msgctxt "#35355"
+msgid "Leaderboard attempt failed"
+msgstr "Tilraun á stigatöflu mistókst"
+
+msgctxt "#35356"
+msgid "Leaderboard attempt submitted"
+msgstr "Tilraun á stigatöflu send inn"
+
+msgctxt "#35357"
+msgid "Your rank: {0:d} of {1:d}"
+msgstr "Sæti þitt: {0:d} af {1:d}"
+
+msgctxt "#35358"
+msgid "Your best is still {0:s}"
+msgstr "Besti árangur þinn er enn {0:s}"
+
+msgctxt "#35364"
+msgid "Challenge indicator"
+msgstr "Áskorunarvísir"
+
+msgctxt "#35365"
+msgid "Indicator"
+msgstr "Vísir"
+
+msgctxt "#35366"
+msgid "Show a challenge indicator in the corner of the screen while an achievement attempt is active."
+msgstr "Sýna áskorunarvísi í horni skjásins á meðan tilraun til afreks er virk."
+
+msgctxt "#35367"
+msgid "Scan to create a free RetroAchievements account"
+msgstr "Skannaðu til að stofna ókeypis RetroAchievements aðgang"
+
+msgctxt "#35368"
+msgid "Earn achievements, track your progress and compare with other players."
+msgstr "Aflaðu afreka, fylgstu með framvindu þinni og berðu þig saman við aðra spilara."
+
+msgctxt "#35369"
+msgid "Nobody has submitted an entry to this leaderboard yet"
+msgstr "Enginn hefur sent inn færslu á þessa stigatöflu ennþá"
+
+msgctxt "#35370"
+msgid "The leaderboards could not be loaded"
+msgstr "Ekki var hægt að hlaða stigatöflunum"
+
+msgctxt "#35371"
+msgid "Create a free account"
+msgstr "Stofna ókeypis aðgang"
+
+msgctxt "#35372"
+msgid "{0} entry"
+msgstr "{0} færsla"
+
+msgctxt "#35373"
+msgid "{0} entries"
+msgstr "{0} færslur"
+
+msgctxt "#35374"
+msgid "Your entry"
+msgstr "Færslan þín"
+
+msgctxt "#35375"
+msgid "Submitted"
+msgstr "Sent inn"
+
+msgctxt "#35376"
+msgid "Not submitted"
+msgstr "Ekki sent inn"
+
+msgctxt "#35377"
+msgid "You:"
+msgstr "Þú:"
+
+msgctxt "#35510"
+msgid "Default emulator"
+msgstr "Sjálfgefinn hermir"
+
+msgctxt "#35511"
+msgid "Current"
+msgstr "Núverandi"
+
+msgctxt "#35700"
+msgid "Hardcore mode"
+msgstr "Hardcore-hamur"
+
+msgctxt "#35701"
+msgid "Slow motion"
+msgstr "Hægspilun"
+
+msgctxt "#35702"
+msgid "Starting a hardcore session restarts the game. Any unsaved progress will be lost."
+msgstr "Þegar Hardcore-lota er hafin er leikurinn endurræstur. Öll óvistuð framvinda tapast."
+
+msgctxt "#35703"
+msgid "Hardcore mode: {0:d} of {1:d} achievements unlocked"
+msgstr "Hardcore-hamur: {0:d} af {1:d} afrekum opnuð"
+
+msgctxt "#35710"
+msgid "Missable"
+msgstr "Hægt að missa af"
+
+msgctxt "#35711"
+msgid "Achievement set"
+msgstr "Afrekasett"
+
+msgctxt "#35712"
+msgid "Beaten"
+msgstr "Sigrað"
+
+msgctxt "#35713"
+msgid "{0:d} of {1:d} to beat"
+msgstr "{0:d} af {1:d} til að sigra"
+
+msgctxt "#35714"
+msgid "Turned off"
+msgstr "Slökkt"
+
+msgctxt "#35715"
+msgid "Main Set"
+msgstr "Aðalsett"
+
+msgctxt "#35718"
+msgid "Attempt active"
+msgstr "Tilraun virk"
+
+msgctxt "#35719"
+msgid "Applies the next time you load the game."
+msgstr "Tekur gildi næst þegar þú hleður leiknum."
+
+msgctxt "#36054"
+msgid "Remote button double press timeout (ms) (0 = off)"
+msgstr "Tímamörk tvöfalds þrýstings á fjarstýringarhnapp (ms) (0 = slökkt)"
+
+msgctxt "#36055"
+msgid "Always"
+msgstr "Alltaf"
+
+msgctxt "#36056"
+msgid "Unless media is playing"
+msgstr "Nema þegar miðill er í spilun"
+
+msgctxt "#36057"
+msgid "Send volume commands over CEC"
+msgstr "Senda hljóðstyrksskipanir yfir CEC"
+
+msgctxt "#36058"
+msgid "Automatic"
+msgstr "Sjálfvirkt"
+
+msgctxt "#36177"
+msgid "Toggle between [Choose], [Play] (default), [Show information] and [Queue item].[CR][Choose] will open a context menu to select an item, e.g. show information.[CR][Play] will play videos as defined by the setting 'Default play action'.[CR][Show information] will open the video's information dialog.[CR][Queue item] will append the video to the video playlist."
+msgstr "Skiptu á milli [Veldu], [Spila] (sjálfgefið), [Birta upplýsingar] og [Setja atriði í biðröð].[CR][Veldu] opnar samhengisvalmynd til að velja aðgerð fyrir atriðið, t.d. að birta upplýsingar.[CR][Spila] spilar myndskeið eins og stillingin 'Sjálfgefin aðgerð við afspilun' segir til um.[CR][Birta upplýsingar] opnar upplýsingaglugga myndskeiðsins.[CR][Setja atriði í biðröð] bætir myndskeiðinu aftast á myndskeiðalistann."
+
+msgctxt "#36204"
+msgid "Toggle between [Ask if resumable] (default), [Resume] and [Play from beginning].[CR][Ask if resumable] will ask whether to play from beginning or to resume (if a resume point is present).[CR][Resume] will automatically resume playback from the last position that you were viewing them. If no resume point is set, playback will automatically start from the beginning.[CR][Play from beginning] will automatically start playback from beginning, ignoring any existing resume positions."
+msgstr "Skiptu á milli [Spyrja hvort hægt sé að halda áfram] (sjálfgefið), [Halda áfram] og [Spila frá byrjun].[CR][Spyrja hvort hægt sé að halda áfram] spyr hvort spila eigi frá byrjun eða halda áfram (ef endurræsingarpunktur er til staðar).[CR][Halda áfram] heldur spilun sjálfkrafa áfram frá síðustu stöðu sem þú varst í. Ef enginn endurræsingarpunktur er stilltur hefst spilun sjálfkrafa frá byrjun.[CR][Spila frá byrjun] hefur spilun sjálfkrafa frá byrjun og hunsar allar fyrirliggjandi stöður til að halda áfram frá."
+
+msgctxt "#36214"
+msgid "Preselect the playing channel in windows and dialogs containing channel lists. If enabled and there is a playing channel, the playing channel will be selected when opening a window or dialog containing a channel list. If disabled, the channel previously selected in a window or dialog will be selected when opening a window containing a channel list. "
+msgstr "Forvelja rásina sem er í spilun í gluggum og valgluggum sem innihalda rásalista. Ef kveikt er á þessu og rás er í spilun verður hún valin þegar gluggi með rásalista er opnaður. Ef slökkt er á þessu verður rásin sem áður var valin í glugganum valin þegar gluggi með rásalista er opnaður. "
+
+msgctxt "#36236"
+msgid "If set to a value greater than zero last watched time of channels will be stored the given amount of time after start of channel playback. Otherwise the last watched time will be stored immediately at start of channel playback."
+msgstr "Ef þetta er stillt á gildi sem er hærra en núll er síðasti áhorfstími rása vistaður eftir tilgreindan tíma frá því að spilun rásarinnar hófst. Annars er síðasti áhorfstími vistaður strax þegar spilun rásarinnar hefst."
+
+msgctxt "#36252"
+msgid "This option will bring you to any specific settings for your PVR backend, if supported by the PVR add-on and backend."
+msgstr "Þessi valkostur fer með þig í allar sértækar stillingar fyrir bakenda PVR, ef PVR viðbótin og bakendinn styðja þær."
+
+msgctxt "#36268"
+msgid "Preamplification level to use for files with encoded ReplayGain information."
+msgstr "Formögnunarstig fyrir skrár með kóðuðum ReplayGain upplýsingum."
+
+msgctxt "#36269"
+msgid "Preamplification level to use for files without encoded ReplayGain information."
+msgstr "Formögnunarstig fyrir skrár án kóðaðra ReplayGain upplýsinga."
+
+msgctxt "#36299"
+msgid "Allow the HDR mode of the display to be changed to best match the media. When disabled, Kodi applies tonemapping if needed (and if supported on your hardware) to adapt the media to the current HDR mode of the display."
+msgstr "Leyfa að HDR-ham skjásins sé breytt til að passa sem best við miðilinn. Þegar slökkt er á þessu beitir Kodi tónvörpun (tonemapping) ef þörf krefur (og ef vélbúnaðurinn styður það) til að laga miðilinn að núverandi HDR-ham skjásins."
+
+msgctxt "#36368"
+msgid "Select to allow passthrough audio for playback of compressed audio such as Dolby Digital (AC3), DTS, etc. The Client of the AudioEngine, for example Videoplayer, might decide to decode the audio stream under certain conditions. In Videoplayer case, passthrough won't be used for live streams and when you sync playback to display."
+msgstr "Veldu til að leyfa gegnumstreymi hljóðs við spilun á þjöppuðu hljóði eins og Dolby Digital (AC3), DTS o.fl. Biðlari hljóðvélarinnar, til dæmis Videoplayer, getur ákveðið að afkóða hljóðstreymið við vissar aðstæður. Í tilviki Videoplayer er gegnumstreymi ekki notað fyrir bein streymi eða þegar spilun er samstillt við skjá."
+
+msgctxt "#36416"
+msgid "Restarts playback of the last played file when woken up."
+msgstr "Endurræsir spilun síðustu skrár sem spiluð var þegar kerfið vaknar."
+
+msgctxt "#36418"
+msgid "Reduces audio processing latency. Improves playback start, unpause and seek (the audio returns sooner).\nYou can disable this setting if you experience audio issues."
+msgstr "Dregur úr töf í hljóðvinnslu. Bætir upphaf spilunar, áframhald úr bið og leit (hljóðið kemur fyrr til baka).\nÞú getur slökkt á þessari stillingu ef þú lendir í hljóðvandamálum."
+
+msgctxt "#36429"
+msgid "Select this if the audio out connection only supports multichannel audio as Dolby Digital 5.1 (AC-3), such as a S/PDIF connection. When E-AC3 passthrough is also enabled, Dolby Digital Plus (E-AC3) is used for higher quality. If your system supports PCM multichannel audio via HDMI, leave this disabled."
+msgstr "Veldu þetta ef hljóðúttakstengingin styður aðeins fjölrása hljóð sem Dolby Digital 5.1 (AC-3), til dæmis S/PDIF tengingu. Þegar gegnumstreymi E-AC3 er einnig virkt er Dolby Digital Plus (E-AC3) notað fyrir meiri gæði. Ef kerfið þitt styður PCM fjölrása hljóð um HDMI skaltu láta þetta vera óvirkt."
+
+msgctxt "#36435"
+msgid "Sort channel groups by the order supplied by the backend(s). If enabled, groups cannot be reordered in the Group manager"
+msgstr "Raða rásahópum í þeirri röð sem bakendinn (eða bakendarnir) gefur upp. Ef kveikt er á þessu er ekki hægt að endurraða hópum í hópastjóranum"
+
+msgctxt "#36439"
+msgid "Enable automatic playback of the next programme when playing past programmes (catchup) or for Video On Demand (VOD) channels. Please note that catchup and VOD only work if supported by the channel provider."
+msgstr "Virkja sjálfvirka spilun næsta þáttar þegar eldri dagskrárliðir eru spilaðir (catchup) eða fyrir Video On Demand (VOD) rásir. Athugaðu að catchup og VOD virka aðeins ef rásaveitan styður það."
+
+msgctxt "#36440"
+msgid "Action to take when a video disc is inserted."
+msgstr "Aðgerð sem framkvæma skal þegar mynddiski er settur í."
+
+msgctxt "#36441"
+msgid "Action to take when an audio CD is inserted."
+msgstr "Aðgerð sem framkvæma skal þegar hljómdiski er settur í."
+
+msgctxt "#36446"
+msgid "Sorted"
+msgstr "Raðað"
+
+msgctxt "#36447"
+msgid "Video file stream display order"
+msgstr "Birtingarröð streyma í myndskeiðaskrám"
+
+msgctxt "#36448"
+msgid "Video files only: display order in the stream selection dialogs. [Media] stream order in the media, [Sorted] sorted using the stream attributes[CR]"
+msgstr "Aðeins myndskeiðaskrár: birtingarröð í gluggum til að velja streymi. [Gagnamiðill] röð streyma eins og þau eru á miðlinum, [Raðað] raðað eftir eiginleikum streymanna[CR]"
+
+msgctxt "#36551"
+msgid "Defines the strength of the stereoscopic 3D effect in the GUI. This is done by controlling the depth of perception within the GUI, so the higher the value, the more elements will pop out of the screen. [Zero] Disables the stereoscopic 3D effect of the GUI.[CR]For a good visual experience, the value should be higher for small screens and lower for large screens. Note: this is not supported by all skins."
+msgstr "Ákvarðar styrk þrívíddaráhrifanna (stereoscopic 3D) í viðmótinu. Það er gert með því að stjórna dýptarskynjun í viðmótinu, þannig að því hærra sem gildið er, því fleiri þættir skjótast út úr skjánum. [Núll] Slekkur á þrívíddaráhrifum viðmótsins.[CR]Fyrir góða sjónræna upplifun ætti gildið að vera hærra fyrir lítinn skjá og lægra fyrir stóran skjá. Athugið: Þetta er ekki stutt af öllum skinnum."
+
+msgctxt "#36563"
+msgid "Use a precalculated 3D lookup table for video colour correction, or calculate the transformation for each video from a profile of your display. A precalculated 3D lookup table is preferred as it allows you to take advantage of the advanced features and high precision in ArgyllCMS. Display profile based correction is useful for testing different parameters, or emulating display settings that you don't have a 3D LUT prepared for."
+msgstr "Nota fyrirfram reiknaða 3D LUT töflu fyrir litaleiðréttingu myndskeiða, eða reikna umbreytinguna fyrir hvert myndskeið út frá sniði skjásins þíns. Fyrirfram reiknuð 3D LUT tafla er æskilegri þar sem hún gerir þér kleift að nýta háþróaða eiginleika og mikla nákvæmni ArgyllCMS. Leiðrétting byggð á skjásniði er gagnleg til að prófa mismunandi færibreytur eða líkja eftir skjástillingum sem þú hefur ekki útbúið 3D LUT fyrir."
+
+msgctxt "#36565"
+msgid "Select the 3DLUT file to be used by default. If you place multiple 3DLUT files in the same directory, then you can switch between them in the OSD menu during video playback. This allows for multiple display profiles to account for different viewing environments and source materials, for example gamma 2.2 for daytime viewing and 2.4 for nighttime."
+msgstr "Veldu 3DLUT skrána sem nota skal sjálfgefið. Ef þú setur margar 3DLUT skrár í sömu möppu geturðu skipt á milli þeirra í OSD valmyndinni meðan á myndskeiðaspilun stendur. Þetta gerir kleift að hafa mörg skjásnið fyrir mismunandi áhorfsaðstæður og frumefni, til dæmis litróf (gamma) 2,2 fyrir áhorf að degi til og 2,4 fyrir áhorf að nóttu."
+
+msgctxt "#36573"
+msgid "Select the gamma curve formula. Use BT.1886 for gamma curve that accounts for display black and white levels and avoids perceptual clipping. Use input offset for a similar curve with a manually specified effective gamma. Output offset allows for perceptual clipping, but can be used to compensate for incorrect mastering monitor settings that lead to too bright dark details. Absolute gamma does not account for display black at all and will clip the lowest levels to display black on any display with higher than zero black level."
+msgstr "Veldu formúlu litrófsferilsins (gamma). Notaðu BT.1886 fyrir litrófsferil sem tekur tillit til svart- og hvítstigs skjásins og kemur í veg fyrir skynræna klippingu. Notaðu inntaksfrávik fyrir svipaðan feril með handvirkt tilgreindu virku litrófi. Úttaksfrávik leyfir skynræna klippingu en má nota til að bæta upp fyrir rangar stillingar á frumskjá sem leiða til of bjartra dökkra smáatriða. Algilt litróf tekur alls ekki tillit til svarts á skjánum og klippir lægstu stig niður í svart skjásins á hverjum skjá sem hefur svartstig hærra en núll."
+
+msgctxt "#36578"
+msgid "Improves video quality by using 10-bit video surfaces for Standard Dynamic Range (SDR) video.[CR][Auto detect] Enables 10 bit for SDR only if the connected display supports HDR.[CR][Always] Enables 10 bit for SDR even if the connected display doesn't support HDR.[CR][Never] Do not use 10 bit for SDR.[CR]HDR passthrough mode always uses 10-bit regardless of this setting."
+msgstr "Bætir myndgæði með því að nota 10 bita myndfleti fyrir myndskeið með venjulegu birtusviði (SDR).[CR][Sjálfvirkt] Virkjar 10 bita fyrir SDR aðeins ef tengdi skjárinn styður HDR.[CR][Alltaf] Virkjar 10 bita fyrir SDR jafnvel þótt tengdi skjárinn styðji ekki HDR.[CR][Aldrei] Nota ekki 10 bita fyrir SDR.[CR]HDR gegnumstreymisháttur notar alltaf 10 bita óháð þessari stillingu."
+
+msgctxt "#36599"
+msgid "Video dithering output precision in bits. Auto enables dithering only when beneficial (limited- / full-range mismatch, bit depth reduction, downscaling, or HDR tone mapping) and uses 8- or 10-bit depth based on what the display supports. Lower settings are available for testing purposes only."
+msgstr "Úttaksnákvæmni punktadreifingar myndskeiða í bitum. Sjálfvirkt virkjar punktadreifingu aðeins þegar hún gagnast (misræmi á milli takmarkaðs og fulls sviðs, fækkun bitadýptar, smækkun eða HDR tónvörpun) og notar 8 eða 10 bita dýpt eftir því sem skjárinn styður. Lægri stillingar eru aðeins ætlaðar til prófana."
+
+msgctxt "#37108"
+msgid "Determines cache fill rate in terms of avg. bitrate of stream x Read Factor. Increasing this multiple, cache fills faster. Large multiples may cause CPU spikes on some devices, saturate the connection and worsen performance.[CR][Adaptive] Uses dynamically calculated Read Factor based on cache level."
+msgstr "Ákvarðar hve hratt biðminnið fyllist út frá meðalbitahraða streymisins x lesstuðli. Því hærri sem þessi margfaldari er, því hraðar fyllist biðminnið. Háir margfaldarar geta valdið álagstoppum á örgjörva í sumum tækjum, mettað tenginguna og rýrt afköst.[CR][Aðlaganlegt] Notar kvikt reiknaðan lesstuðul út frá fyllingarstigi biðminnis."
+
+msgctxt "#37117"
+msgid "Cutoff of the analog fast-forward mode that shows every picture. Some hardware may not be able to keep up with the higher demand of the higher speeds."
+msgstr "Mörk hliðræna hraðspólunarhamsins sem sýnir hverja mynd. Sumur vélbúnaður ræður hugsanlega ekki við auknar kröfur hærri hraða."
+
+msgctxt "#39190"
+msgid "[ON] The brightness of the GUI in HDR mode follows the system's setting. This affects all OSD, subtitles and graphics that are SDR in origin.[CR][OFF] Set the max brightness manually."
+msgstr "[Á] Birtustig viðmótsins í HDR-ham fylgir stillingu kerfisins. Þetta hefur áhrif á allt OSD, skjátexta og grafík sem er upprunalega SDR.[CR][Af] Stilltu hámarksbirtu handvirkt."
+
+msgctxt "#39194"
+msgid "Enables advanced DXVA upscaler using NVIDIA \"RTX Video Super Resolution\" or \"Intel Video Super Resolution\".[CR]Used when the video source is 2560x1440 or less and the source resolution is lower than the display resolution.[CR]Only available on specific hardware: NVIDIA RTX and Intel Arc."
+msgstr "Virkjar háþróaðan DXVA uppkvarðara með NVIDIA \"RTX Video Super Resolution\" eða \"Intel Video Super Resolution\".[CR]Notað þegar myndskeiðið er 2560x1440 eða minna og upplausn frumefnisins er lægri en upplausn skjásins.[CR]Aðeins tiltækt á tilteknum vélbúnaði: NVIDIA RTX og Intel Arc."
+
+msgctxt "#39197"
+msgid "If enabled, Dolby Vision profile 7 will be converted to profile 8.1, which is more commonly supported by devices. Enable if your device supports Dolby Vision, but has issues with some videos."
+msgstr "Ef kveikt er á þessu er Dolby Vision snið 7 umbreytt í snið 8.1, sem fleiri tæki styðja. Kveiktu á þessu ef tækið þitt styður Dolby Vision en á í vandræðum með sum myndskeið."
+
+msgctxt "#39199"
+msgid "Alters the video bitstream to remove dynamic HDR metadata. Select the HDR formats your device and display supports."
+msgstr "Breytir bitastraumi myndskeiðsins til að fjarlægja kvik HDR lýsigögn. Veldu þau HDR-snið sem tækið þitt og skjárinn styðja."
+
+msgctxt "#39210"
+msgid "If enabled, Dolby Vision files will have level 5 (active area) metadata overridden to zero offsets. Enable if your display has issues with incorrectly cropped image in Dolby Vision playback."
+msgstr "Ef kveikt er á þessu eru lýsigögn á stigi 5 (virkt svæði) í Dolby Vision skrám yfirskrifuð með núlljöfnun. Kveiktu á þessu ef skjárinn þinn á í vandræðum með ranglega klippta mynd í Dolby Vision spilun."
+
+msgctxt "#39211"
+msgid "Don't show subtitles matching the audio language"
+msgstr "Ekki sýna skjátexta sem passar við hljóðtungumálið"
+
+msgctxt "#39212"
+msgid "Do not turn on subtitles that are in the same language as the audio being played. Forced subtitles in that language are turned on instead, where the video has them."
+msgstr "Ekki kveikja á skjátexta á sama tungumáli og hljóðið sem er í spilun. Þess í stað er kveikt á þvinguðum skjátexta á því tungumáli, ef myndskeiðið hefur hann."
+
+msgctxt "#39213"
+msgid "Language details to display"
+msgstr "Tungumálsupplýsingar til að sýna"
+
+msgctxt "#39214"
+msgid "Which audio stream the language, codec and channel count shown against an item describe.[CR][Player][Default] The language that will normally be played.[CR][Media default] The default language for the media. If not set, then the best audio stream is shown.[CR][Best] The best audio stream as determined by codec quality and channel count."
+msgstr "Hvaða hljóðstreymi tungumálið, kóðinn og fjöldi rása sem sýnt er við atriði lýsir.[CR][Spilari][Sjálfgefið] Tungumálið sem venjulega verður spilað.[CR][Sjálfgefið á gagnamiðli] Sjálfgefið tungumál miðilsins. Ef það er ekki stillt er besta hljóðstreymið sýnt.[CR][Besta] Besta hljóðstreymið samkvæmt gæðum kóða og fjölda rása."
+
+msgctxt "#39215"
+msgid "Player"
+msgstr "Spilari"
+
+msgctxt "#39216"
+msgid "Media default"
+msgstr "Sjálfgefið á gagnamiðli"
+
+msgctxt "#39217"
+msgid "Best"
+msgstr "Besta"
+
+msgctxt "#39218"
+msgid "Use Dolby Vision extensions"
+msgstr "Nota Dolby Vision viðbætur"
+
+msgctxt "#39219"
+msgid "Use the system Dolby Vision extensions to correctly display Dolby Vision profile 5, 7 (excludes FEL reconstruction), 8 and 10 video."
+msgstr "Nota Dolby Vision viðbætur kerfisins til að birta rétt myndskeið með Dolby Vision sniði 5, 7 (án FEL endurbyggingar), 8 og 10."
+
+msgctxt "#39900"
+msgid "{0} and {1}"
+msgstr "{0} og {1}"
+
+msgctxt "#39901"
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+msgctxt "#39902"
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+msgctxt "#39903"
+msgid "{0}, and {1}"
+msgstr "{0} og {1}"
+
+msgctxt "#39910"
+msgid "{0} or {1}"
+msgstr "{0} eða {1}"
+
+msgctxt "#39911"
+msgid "{0}, or {1}"
+msgstr "{0} eða {1}"
+
+msgctxt "#40006"
+msgid "The selected movie has multiple versions, preventing its conversion into a version of another movie. Remove the versions from the movie, rescan the libray and convert them individually."
+msgstr "Valin kvikmynd hefur margar útgáfur, sem kemur í veg fyrir að hún sé umbreytt í útgáfu annarrar kvikmyndar. Fjarlægðu útgáfurnar úr kvikmyndinni, endurskannaðu safnið og umbreyttu þeim hverri fyrir sig."
+
+msgctxt "#40020"
+msgid "Are you sure to remove version \"{0:s}\" from the library?"
+msgstr "Ertu viss um að þú viljir fjarlægja útgáfuna \"{0:s}\" úr safninu?"
+
+msgctxt "#40034"
+msgid "The default version of a movie with multiple versions cannot be added as an extra to another movie. Please move or remove the other versions first."
+msgstr "Ekki er hægt að bæta sjálfgefinni útgáfu kvikmyndar með mörgum útgáfum við aðra kvikmynd sem aukaefni. Færðu eða fjarlægðu hinar útgáfurnar fyrst."
+
+msgctxt "#40037"
+msgid "The movie to be added has multiple versions.[CR]The type of the default version will be selected in the next dialog. The other versions will keep their current type.[CR]Do you want to continue?"
+msgstr "Kvikmyndin sem bæta á við hefur margar útgáfur.[CR]Gerð sjálfgefnu útgáfunnar verður valin í næsta glugga. Hinar útgáfurnar halda núverandi gerð sinni.[CR]Viltu halda áfram?"
+
+msgctxt "#40038"
+msgid "The default version of a movie with multiple versions cannot be added to another movie. Please move or remove the other versions first."
+msgstr "Ekki er hægt að bæta sjálfgefinni útgáfu kvikmyndar með mörgum útgáfum við aðra kvikmynd. Færðu eða fjarlægðu hinar útgáfurnar fyrst."
+
+msgctxt "#40042"
+msgid "Found a different version of the movie \"{0:s}\" in playlist {1:s} of {2:s} - length {3:s}. Would you like to convert it into an additional version of the original?"
+msgstr "Önnur útgáfa kvikmyndarinnar \"{0:s}\" fannst í spilunarlista {1:s} í {2:s} - lengd {3:s}. Viltu umbreyta henni í aukaútgáfu af upprunalegu myndinni?"
+
+msgctxt "#40043"
+msgid "Ungroup video version"
+msgstr "Aftengja útgáfu myndskeiðs"
+
+msgctxt "#40044"
+msgid "The default version of a movie cannot be ungrouped. Set a different default version and try again."
+msgstr "Ekki er hægt að aftengja sjálfgefna útgáfu kvikmyndar. Veldu aðra sjálfgefna útgáfu og reyndu aftur."
+
+msgctxt "#40045"
+msgid "Are you sure to ungroup version \"{0:s}\"?[CR]It will be turned into a library movie entry."
+msgstr "Ertu viss um að þú viljir aftengja útgáfuna \"{0:s}\"?[CR]Hún verður að sjálfstæðri kvikmyndafærslu í safninu."
+
+msgctxt "#40046"
+msgid "Ungroup"
+msgstr "Aftengja"
+
+msgctxt "#40047"
+msgid "This playlist already belongs to another version of this movie."
+msgstr "Þessi spilunarlisti tilheyrir nú þegar annarri útgáfu þessarar kvikmyndar."
+
+msgctxt "#40048"
+msgid "The selected playlist is already assigned to another episode. Reassign it?"
+msgstr "Valinn spilunarlisti er nú þegar tengdur öðrum þætti. Úthluta aftur?"
+
+msgctxt "#40049"
+msgid "The selected playlist is already assigned to another movie version. Reassign it?"
+msgstr "Valinn spilunarlisti er nú þegar tengdur annarri útgáfu kvikmyndar. Úthluta aftur?"
+
+msgctxt "#40050"
+msgid "The selected playlist is shared by several episodes. Use it for this item as well?"
+msgstr "Valinn spilunarlisti er sameiginlegur fyrir marga þætti. Nota hann líka fyrir þetta atriði?"
+
+msgctxt "#40051"
+msgid "This playlist is still in use by another movie version and could not be reassigned."
+msgstr "Þessi spilunarlisti er enn í notkun hjá annarri útgáfu kvikmyndar og var ekki hægt að úthluta honum aftur."
+
+msgctxt "#40203"
+msgid "Select the scanner action for different versions of a video.[CR][Off] Add versions of a video to the library as separate entries.[CR][Ask] Prompt if different versions should be added separately or grouped with the original.[CR][Auto] Automatically create and group the additional versions with the original."
+msgstr "Veldu skönnunaraðgerð fyrir mismunandi útgáfur myndskeiðs.[CR][Slökkt] Bæta útgáfum myndskeiðs við safnið sem aðskildum færslum.[CR][Spyrja] Spyrja hvort bæta eigi mismunandi útgáfum við sér eða flokka þær með upprunalegu útgáfunni.[CR][Sjálfvirkt] Búa sjálfkrafa til aukaútgáfurnar og flokka þær með upprunalegu útgáfunni."
+
+msgctxt "#40205"
+msgid "Select scanner action for video extras in \"extras\" folder.[CR][Enabled] Scan video extras like regular videos.[CR][Disabled] Add video extras to library for associated video."
+msgstr "Veldu skönnunaraðgerð fyrir aukaefni myndskeiða í möppunni \"extras\".[CR][Virkt] Skanna aukaefni myndskeiða eins og venjuleg myndskeið.[CR][Óvirkt] Bæta aukaefni myndskeiða við safnið fyrir tengda myndskeiðið."
+
+msgctxt "#40213"
+msgid "If selected the remote player volume level will be synchronized with the volume of this application.[CR]Warning: Global system volume level may be different than the application volume level - they are controlled independently.[CR]This may lead the remote player to be set to 100% volume level if the application has 100% volume level but the overall system volume level is smaller."
+msgstr "Ef þetta er valið verður hljóðstyrkur fjarspilarans samstilltur við hljóðstyrk þessa forrits.[CR]Viðvörun: Hljóðstyrkur kerfisins í heild getur verið annar en hljóðstyrkur forritsins - þeim er stjórnað óháð hvor öðrum.[CR]Þetta getur leitt til þess að fjarspilarinn sé stilltur á 100% hljóðstyrk ef forritið er á 100% hljóðstyrk en heildarhljóðstyrkur kerfisins er lægri."
+
+msgctxt "#40222"
+msgid "Group the different versions of videos"
+msgstr "Flokka mismunandi útgáfur myndskeiða"
+
+msgctxt "#40223"
+msgid "Make the most recent version the default version"
+msgstr "Gera nýjustu útgáfuna að sjálfgefinni útgáfu"
+
+msgctxt "#40224"
+msgid "Make the most recently scanned version of a movie the movie's default version.[CR]Helps identify new movie versions as recently added and locate them when the \"Unwatched\" filter of the library is turned on."
+msgstr "Gera þá útgáfu kvikmyndar sem síðast var skönnuð að sjálfgefinni útgáfu kvikmyndarinnar.[CR]Hjálpar til við að bera kennsl á nýjar útgáfur kvikmynda sem nýlega bættar við og finna þær þegar sían \"Ekki búið að horfa á\" er virk í safninu."
+
+msgctxt "#40225"
+msgid "Retrieve art"
+msgstr "Sækja myndefni"
+
+msgctxt "#40226"
+msgid "Determines whether art is retrieved synchronously during scrape or in the background afterwards.[CR][During scrape] Art is retrieved synchronously during scrape. This significantly extends time taken to scrape.[CR][After scrape][Default] Art is retrieved in the background after scrape. Actor thumbnails may take a while to appear."
+msgstr "Ákvarðar hvort myndefni er sótt samtímis við skröpun eða í bakgrunni á eftir.[CR][Við skröpun] Myndefni er sótt samtímis við skröpun. Þetta lengir skröpunartíma verulega.[CR][Eftir skröpun][Sjálfgefið] Myndefni er sótt í bakgrunni eftir skröpun. Það getur tekið smá tíma fyrir smámyndir leikara að birtast."
+
+msgctxt "#40227"
+msgid "During scrape"
+msgstr "Við skröpun"
+
+msgctxt "#40228"
+msgid "After scrape"
+msgstr "Eftir skröpun"
+
+msgctxt "#40229"
+msgid "Flatten movie versions"
+msgstr "Fletja út útgáfur kvikmynda"
+
+msgctxt "#40230"
+msgid "Turn on to show individual versions in the movies view, turn off to group them"
+msgstr "Kveiktu til að sýna einstakar útgáfur í kvikmyndayfirliti, slökktu til að flokka þær"
+
+msgctxt "#40803"
+msgid "Monitor change may require restart."
+msgstr "Breyting á skjá gæti krafist endurræsingar."
+
+msgctxt "#40804"
+msgid "{0:.1f} dB"
+msgstr "{0:.1f} dB"
