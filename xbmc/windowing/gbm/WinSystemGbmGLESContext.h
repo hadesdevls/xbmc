@@ -1564,6 +1564,10 @@ private:
   std::atomic<bool> m_dvSplitKeepsOrdinary{false}; //!< SetDVBridgeSplitKeepsOrdinary()
   std::chrono::steady_clock::time_point m_dvRestoreRetry; //!< last retry of a failed restore
   unsigned int m_dvRestoreFailures = 0; //!< failed restorations in a row (log rate)
+  //! Hades: native output left and entered again for a display that lost the link, and what the try
+  //! to leave it came to (restored, or refused by the driver)
+  HOTPLUG_RELINK::CNativeRelink m_dvNativeRelink;
+  void DVRelinkTried(bool restored);
   //! Hades: the frame that marks the end of the signal went (or was tried) before the restoration
   //! that is pending (PresentDVEndOfStream(), video/dveos)
   bool m_dvEndOfStreamSent = false;

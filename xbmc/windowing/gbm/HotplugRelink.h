@@ -59,8 +59,11 @@
  *   known to have lost the setup;
  * - for an event that follows one of these within AFTER_OWN_MS (the sink's own answer to it), nor
  *   twice within SPACING_MS: a display that keeps pulsing cannot keep the output going off;
- * - while native Dolby Vision is on (leaving it turns the output off and on, or sets the mode of
- *   the menus, either of which sets the link up again);
+ * - while native Dolby Vision is on, unless the display says twice, CONFIRM_MS apart, that it does
+ *   not read the link (LOST or NOT_LOCKED). A video paused at 2160p50 or 60 while the TV was turned
+ *   off and on stayed without a picture until it ended, whose restoration sets the link up. Such a
+ *   display has native output left and entered again (Verdict::RELINK_NATIVE, CNativeRelink). A
+ *   display that kept the link, or whose SCDC cannot be read, has nothing done to it;
  * - with video/hotplugrelink off in advancedsettings.xml.
  * Pure: a test builds it on the host (tools/regress/kodi-host/output/presfix/relink_test.cpp).
  *
@@ -88,6 +91,10 @@ constexpr int64_t SPACING_MS = 30000;
 constexpr int64_t SCRAMBLED_ABOVE_KHZ = 340000;
 //! ... and above this one TMDS cannot carry it: HDMI 2.1 sends it over FRL
 constexpr int64_t TMDS_MAX_KHZ = 600000;
+//! while native Dolby Vision is on, a display that does not read the link is read again after this
+constexpr int64_t CONFIRM_MS = 500;
+//! native Dolby Vision left for the link enters again this long after the ordinary output is back
+constexpr int64_t REENTER_MS = 2000;
 //! a probe of the outputs after an event (on a thread of its own: OffFrame) that took this long or
 //! longer, about a frame at 24 Hz (41.7 ms), is said at INFO where it took longer than any before;
 //! the others at DEBUG
@@ -314,7 +321,29 @@ struct ScdcRead
   std::string said;
   std::optional<uint8_t> config; //!< TMDS_Config, where it was read
   std::optional<uint8_t> flags; //!< Status_Flags_0, where it was read (HDR_MORE_BITS::LockOf())
+  bool confirmed = false; //!< a second read, CONFIRM_MS after the first, says SinkLost() too
 };
+
+/*!
+ * \brief The display's SCDC while native Dolby Vision is on: where it says that the display does not
+ *        read the link, read again CONFIRM_MS later, and that second read is the answer
+ *
+ * A display that is waking up can have the setup and no lock yet, and leaving native output costs
+ * some seconds of black: one read is not enough for it. read(): a ScdcRead; wait(ms).
+ */
+template<typename Read, typename Wait>
+ScdcRead ReadConfirmed(Read&& read, Wait&& wait)
+{
+  ScdcRead first = read();
+  if (!SinkLost(first.sink))
+    return first;
+  wait(CONFIRM_MS);
+  ScdcRead second = read();
+  second.confirmed = SinkLost(second.sink);
+  second.said = first.said + "; read again " + std::to_string(CONFIRM_MS) + " ms later: " +
+                second.said;
+  return second;
+}
 
 enum class Verdict
 {
@@ -330,8 +359,10 @@ enum class Verdict
   ECHO, //!< within AFTER_OWN_MS of the last time: the sink's answer to it
   OTHER_OUTPUT, //!< another output of the device changed and the one in use did not
   TOO_SOON, //!< within SPACING_MS of the last time
-  NATIVE_DV, //!< native Dolby Vision is on: its end sets the link up again
+  NATIVE_DV, //!< native Dolby Vision is on, and the display was not found twice without the link
+  NATIVE_ENDED, //!< native Dolby Vision was on when the display was read, and ended meanwhile
   RELINK, //!< the output is turned off and on again
+  RELINK_NATIVE, //!< native Dolby Vision is left and entered again
 };
 
 struct Facts
@@ -349,6 +380,8 @@ struct Facts
   bool otherOutputChanged = false; //!< another output of the device changed since the last look
   int64_t sinceRelinkMs = -1; //!< since the output was last turned off and on for this; -1: never
   bool nativeDV = false; //!< native Dolby Vision is on (not the menus in Dolby Vision)
+  bool readInNative = false; //!< native Dolby Vision was on when that read of the display began
+  bool lossConfirmed = false; //!< ScdcRead::confirmed of the read that sink comes from
 };
 
 //! Whether the link has something written to the display that a display switched off and on loses
@@ -394,17 +427,66 @@ inline Verdict Decide(const Facts& f)
   if (f.sinceRelinkMs >= 0 && f.sinceRelinkMs < SPACING_MS)
     return Verdict::TOO_SOON;
   if (f.nativeDV)
-    return Verdict::NATIVE_DV;
+    return SinkLost(f.sink) && f.lossConfirmed ? Verdict::RELINK_NATIVE : Verdict::NATIVE_DV;
+  // (what was read is of the link before the one that the end of native output set up)
+  if (f.readInNative)
+    return Verdict::NATIVE_ENDED;
   return Verdict::RELINK;
 }
 
 //! Whether the display's SCDC is read for this verdict: only where what it says can change it
 inline bool ScdcWanted(Verdict v)
 {
-  return v == Verdict::RELINK || v == Verdict::OTHER_OUTPUT;
+  return v == Verdict::RELINK || v == Verdict::OTHER_OUTPUT || v == Verdict::NATIVE_DV;
 }
 
-//! For the log: why nothing is done (nullptr for NOT_DUE, LATER and RELINK)
+/*!
+ * \brief Native Dolby Vision left and entered again for a display that lost the link
+ *
+ * Left as at the end of a video, which on nvidia-drm turns the head off and on with the ordinary
+ * signal (COutputHandover, NVIDIA_DUAL_MODE::RestoreRestarts()), and entered again as at the start
+ * of one. The head is not turned off and on with the transport left in place: on an HDMI connector
+ * no output has gone that way, and the transport must be exact to the bit after it. The two changes
+ * of the link are kept REENTER_MS apart, and the second waits until Kodi has told that the display
+ * is back: two in a row have hung the display engine of NVKMS.
+ *
+ * Never half way: while the driver refuses to give the output back, that is asked again (Leaves()),
+ * and no frame of native output is drawn meanwhile (Holds()). One that cannot enter again counts as
+ * any that cannot start, which ends in the ordinary output.
+ */
+class CNativeRelink
+{
+public:
+  //! The output was given back to the ordinary one (restored), or the driver refused that
+  void Tried(bool restored, int64_t nowMs)
+  {
+    m_state = restored ? State::WAITS : State::LEAVES;
+    m_restoredMs = nowMs;
+  }
+  //! The output is still to be given back
+  bool Leaves() const { return m_state == State::LEAVES; }
+  //! Frames of native output are not drawn now. displayLost: Kodi has not told yet that the display
+  //! is back after the last change of the output
+  bool Holds(int64_t nowMs, bool displayLost) const
+  {
+    return m_state == State::LEAVES ||
+           (m_state == State::WAITS && (displayLost || nowMs - m_restoredMs < REENTER_MS));
+  }
+  //! Native output began, or ended for another reason
+  void Ended() { m_state = State::NONE; }
+
+private:
+  enum class State
+  {
+    NONE,
+    LEAVES,
+    WAITS,
+  };
+  State m_state = State::NONE;
+  int64_t m_restoredMs = 0;
+};
+
+//! For the log: why nothing is done (nullptr for NOT_DUE, LATER, RELINK and RELINK_NATIVE)
 inline const char* Why(Verdict v)
 {
   switch (v)
@@ -433,7 +515,9 @@ inline const char* Why(Verdict v)
     case Verdict::TOO_SOON:
       return "the output was turned off and on for this less than 30 s ago";
     case Verdict::NATIVE_DV:
-      return "native Dolby Vision is on: leaving it sets the link up again";
+      return "native Dolby Vision is on, and the display did not say twice that it lost the link";
+    case Verdict::NATIVE_ENDED:
+      return "native Dolby Vision ended meanwhile, which set the link up again";
     default:
       return nullptr;
   }
@@ -443,7 +527,7 @@ inline const char* Why(Verdict v)
 inline bool TellsAtInfo(Verdict v)
 {
   return v == Verdict::SINK_KEPT || v == Verdict::ECHO || v == Verdict::OTHER_OUTPUT ||
-         v == Verdict::TOO_SOON || v == Verdict::NATIVE_DV;
+         v == Verdict::TOO_SOON || v == Verdict::NATIVE_DV || v == Verdict::NATIVE_ENDED;
 }
 
 /*!
