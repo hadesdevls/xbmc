@@ -143,12 +143,6 @@ void CGUIWindowVideoBase::UpdateVideoItem(CGUIMessage& message)
 {
   // IsSamePath reads tags and properties before UpdateItem writes them. An update
   // may also sort the entire list. Let the loader finish its current item first.
-  if (!m_videoUpdates && !m_thumbLoader.IsLoading())
-  {
-    CGUIMediaWindow::OnMessage(message);
-    return;
-  }
-
   const bool first = !m_videoUpdates;
   if (first)
   {
@@ -162,7 +156,8 @@ void CGUIWindowVideoBase::UpdateVideoItem(CGUIMessage& message)
 
   const auto source = std::static_pointer_cast<CFileItem>(message.GetItem());
   const bool reading = m_videoUpdates->hold.IsReading(source.get());
-  if (!reading && !IsActive() && !(message.GetParam2() & GUI_MSG_FLAG_FORCE_UPDATE))
+  if (message.GetParam1() == GUI_MSG_UPDATE_ITEM && !reading && !IsActive() &&
+      !(message.GetParam2() & GUI_MSG_FLAG_FORCE_UPDATE))
   {
     // An inactive window only needs to invalidate its cache.
     const auto id = m_videoUpdates->id;
@@ -207,7 +202,11 @@ void CGUIWindowVideoBase::ApplyVideoUpdates(CGUIMessage* first)
 
     try
     {
-      CGUIMediaWindow::OnMessage(*std::exchange(first, nullptr));
+      auto& message = *std::exchange(first, nullptr);
+      if (message.GetParam1() == GUI_MSG_REFRESH_THUMBS)
+        RefreshThumbs(std::static_pointer_cast<CFileItem>(message.GetItem()).get());
+      else
+        CGUIMediaWindow::OnMessage(message);
     }
     catch (...)
     {
@@ -368,9 +367,15 @@ bool CGUIWindowVideoBase::OnMessage(CGUIMessage& message)
     case GUI_MSG_NOTIFY_ALL:
       if (message.GetParam1() == GUI_MSG_WINDOW_RESET)
         DiscardVideoUpdates();
-      else if (message.GetParam1() == GUI_MSG_UPDATE_ITEM && message.GetItem())
+      else if ((message.GetParam1() == GUI_MSG_UPDATE_ITEM ||
+                message.GetParam1() == GUI_MSG_REFRESH_THUMBS) &&
+               message.GetItem() && (m_videoUpdates || m_thumbLoader.IsLoading()))
       {
         UpdateVideoItem(message);
+        // Only the list needs to wait. Refresh the controls right away, as
+        // with a refresh without an item.
+        if (message.GetParam1() == GUI_MSG_REFRESH_THUMBS)
+          return CGUIWindow::OnMessage(message);
         return true;
       }
       break;

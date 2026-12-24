@@ -156,6 +156,7 @@ protected:
   virtual bool OnPlayMedia(int iItem, const std::string &player = "");
   virtual bool OnPlayAndQueueMedia(const CFileItemPtr& item, const std::string& player = "");
   void UpdateFileList();
+  void RefreshThumbs(const CFileItem* item);
   virtual void OnDeleteItem(int iItem);
   void OnRenameItem(int iItem);
   bool WaitForNetwork() const;

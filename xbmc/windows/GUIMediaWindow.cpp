@@ -372,6 +372,17 @@ bool CGUIMediaWindow::OnBack(int actionID)
   return CGUIWindow::OnBack(actionID);
 }
 
+void CGUIMediaWindow::RefreshThumbs(const CFileItem* item)
+{
+  // An item sent along limits the refresh to the list items showing it.
+  for (int i = 0; i < m_vecItems->Size(); ++i)
+  {
+    const auto current = m_vecItems->Get(i);
+    if (!item || current->IsSamePath(item))
+      current->FreeMemory(true);
+  }
+}
+
 bool CGUIMediaWindow::OnMessage(CGUIMessage& message)
 {
   switch ( message.GetMessage() )
@@ -507,13 +518,7 @@ bool CGUIMediaWindow::OnMessage(CGUIMessage& message)
       }
       else if ( message.GetParam1() == GUI_MSG_REFRESH_THUMBS )
       {
-        // an item sent along limits the refresh to the list items showing it
-        const auto item{std::static_pointer_cast<CFileItem>(message.GetItem())};
-        for (int i = 0; i < m_vecItems->Size(); i++)
-        {
-          if (!item || m_vecItems->Get(i)->IsSamePath(item.get()))
-            m_vecItems->Get(i)->FreeMemory(true);
-        }
+        RefreshThumbs(std::static_pointer_cast<CFileItem>(message.GetItem()).get());
         break;  // the window will take care of any info images
       }
       else if (message.GetParam1() == GUI_MSG_REMOVED_MEDIA)
