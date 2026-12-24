@@ -104,6 +104,9 @@ struct SummaryInput
   //! the video went back to 2D), "dvipt" (Dolby Vision profile 20 whose base layer is no picture by
   //! itself: one view is rebuilt), or empty
   std::string secondView;
+  //! Hades: why an HDR10+ video was not sent as Dolby Vision (DVBRIDGE::Hdr10PlusAsDolbyVisionWhy()):
+  //! off, choice, nodv, hdr10plus, or empty (it was, or nothing was decided)
+  std::string hdr10PlusAsDv;
 };
 
 //! One thing worth saying about the playback
@@ -113,11 +116,12 @@ struct Note
   //! dv_not_native, hdr_to_sdr, hdr_not_sent, frames_failed, frames_dropped, frames_skipped,
   //! frames_gpu, frames_buffering, step_down, fel_resync,
   //! rate_mismatch, audio_decoded, unknown_output, hdr_as_sdr, second_view (Hades: its arg is
-  //! SummaryInput::secondView)
+  //! SummaryInput::secondView), hdr10plus_not_dv (Hades: its arg is SummaryInput::hdr10PlusAsDv)
   std::string code;
   std::string arg; //!< the reason, or the number, that the sentence has in it
   //! what to do about it: tv, mode, choice, rate, ratemode, hdr, sync, system, converteron,
-  //! convertertry, port, hdrassdr (Hades: the setting "Play HDR videos as SDR"); or empty
+  //! convertertry, port, hdrassdr (Hades: the setting "Play HDR videos as SDR"), dvthisvideo (Hades:
+  //! Dolby Vision chosen for the video); or empty
   std::string todo;
 };
 
@@ -164,6 +168,23 @@ inline std::string TodoForReason(const std::string& reason)
     return "mode";
   if (choice.count(reason))
     return "choice";
+  return "";
+}
+
+/*!
+ * \brief Hades: what to do about an HDR10+ video that "Play HDR10+ videos as Dolby Vision" did not send
+ *        as Dolby Vision: Dolby Vision chosen for the video, where the display takes HDR10+
+ *        (dvthisvideo); the choice of the video again (choice); for no native Dolby Vision, what the
+ *        reason of the output says (TodoForReason())
+ */
+inline std::string Hdr10PlusAsDvTodo(const std::string& why, const std::string& dvReason)
+{
+  if (why == "hdr10plus")
+    return "dvthisvideo";
+  if (why == "choice")
+    return "choice";
+  if (why == "nodv")
+    return TodoForReason(dvReason);
   return "";
 }
 
@@ -325,6 +346,13 @@ inline std::vector<Note> Notes(const SummaryInput& in)
   // Hades: an HDR video sent as SDR by the user's choice: not a fault, said with where it is chosen
   if (in.hdrAsSdr && !dv)
     note.push_back({Severity::NOTE, "hdr_as_sdr", "", "hdrassdr"});
+  // Hades: an HDR10+ video that "Play HDR10+ videos as Dolby Vision", on, did not send as Dolby Vision:
+  // why (nothing where the setting is off, which says it all; nothing is lost: it plays as HDR10+ or
+  // HDR10)
+  if (in.source == "hdr10plus" && in.dvState != "native" && in.signal != "dv" &&
+      !in.hdr10PlusAsDv.empty() && in.hdr10PlusAsDv != "off")
+    note.push_back({Severity::NOTE, "hdr10plus_not_dv", in.hdr10PlusAsDv,
+                    Hdr10PlusAsDvTodo(in.hdr10PlusAsDv, in.dvReason)});
   if (!in.audioWhy.empty())
     note.push_back({Severity::NOTE, "audio_decoded", in.audioWhy, AudioTodo(in.audioWhy)});
   // what the display is told could not be read (the connector has no such property): the page

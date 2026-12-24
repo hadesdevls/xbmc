@@ -6841,3 +6841,21 @@ msgstr ""
 msgctxt "#54957"
 msgid "Where the processor does not keep up"
 msgstr ""
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, the sentence: an HDR10+ video not sent as Dolby Vision (Play HDR10+ videos as Dolby Vision on), the display takes HDR10+
+msgctxt "#54958"
+msgid "Not sent as Dolby Vision: this display takes HDR10+ and gets the video's own HDR10+."
+msgstr ""
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, the sentence: an HDR10+ video not sent as Dolby Vision (Play HDR10+ videos as Dolby Vision on), another output chosen for it
+msgctxt "#54959"
+msgid "Not sent as Dolby Vision: another output was chosen for this video."
+msgstr ""
+
+#: addons/skin.estuary/xml/DialogPlayerProcessInfo.xml
+#. Hades, what to do: Dolby Vision chosen for the HDR10+ video that plays
+msgctxt "#54960"
+msgid "To send it as Dolby Vision, choose Dolby Vision with the button below, or in \"HDR output (this video)\" in the player settings."
+msgstr ""
