@@ -10,6 +10,18 @@
 
 #include <nlohmann/json.hpp>
 
+namespace
+{
+/*!
+ * \brief How many arrays and objects may be inside each other
+ *
+ * CVariant copies and frees what it holds by calling itself for each level, and so do the writer and nlohmann-json: a text
+ * of a few 10 KB with nothing but brackets can end the stack of a thread, and with it the application. The deepest JSON of
+ * Kodi itself has 11 levels (the methods of JSON-RPC); 256 of them take some 60 KB of stack to be written again.
+ */
+constexpr size_t MAX_DEPTH = 256;
+} // namespace
+
 class CJSONVariantParserHandler : public nlohmann::json::json_sax_t
 {
 public:
@@ -41,6 +53,7 @@ private:
     return true;
   }
 
+  bool Begin(CVariant::VariantType type);
   void PushObject(CVariant variant);
   void PopObject();
 
@@ -102,9 +115,7 @@ bool CJSONVariantParserHandler::binary(binary_t& b)
 
 bool CJSONVariantParserHandler::start_object(std::size_t elements)
 {
-  PushObject(CVariant::VariantTypeObject);
-
-  return true;
+  return Begin(CVariant::VariantTypeObject);
 }
 
 bool CJSONVariantParserHandler::key(std::string& str)
@@ -123,9 +134,7 @@ bool CJSONVariantParserHandler::end_object()
 
 bool CJSONVariantParserHandler::start_array(std::size_t elements)
 {
-  PushObject(CVariant::VariantTypeArray);
-
-  return true;
+  return Begin(CVariant::VariantTypeArray);
 }
 
 bool CJSONVariantParserHandler::end_array()
@@ -140,6 +149,17 @@ bool CJSONVariantParserHandler::parse_error(std::size_t position,
                                             const nlohmann::json::exception& ex)
 {
   return false;
+}
+
+bool CJSONVariantParserHandler::Begin(CVariant::VariantType type)
+{
+  // false ends the reading: nothing is given to who asked, as with a text that is not JSON
+  if (m_parse.size() >= MAX_DEPTH)
+    return false;
+
+  PushObject(type);
+
+  return true;
 }
 
 void CJSONVariantParserHandler::PushObject(CVariant variant)

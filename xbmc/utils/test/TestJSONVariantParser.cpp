@@ -155,6 +155,39 @@ TEST(TestJSONVariantParser, CanParseObject)
   ASSERT_STREQ("bar", variant["foo"]["sub-foo"].asString().c_str());
 }
 
+TEST(TestJSONVariantParser, RefusesTooManyLevels)
+{
+  const auto nested = [](size_t levels, const std::string& open, const std::string& close)
+  {
+    std::string text;
+    for (size_t i = 0; i < levels; ++i)
+      text += open;
+    text += "1";
+    for (size_t i = 0; i < levels; ++i)
+      text += close;
+    return text;
+  };
+
+  CVariant variant("before");
+  ASSERT_TRUE(CJSONVariantParser::Parse(nested(256, "[", "]"), variant));
+  ASSERT_TRUE(CJSONVariantParser::Parse(nested(256, "{\"a\":", "}"), variant));
+  ASSERT_TRUE(CJSONVariantParser::Parse(nested(128, "[{\"a\":", "}]"), variant));
+
+  variant = CVariant("before");
+  ASSERT_FALSE(CJSONVariantParser::Parse(nested(257, "[", "]"), variant));
+  ASSERT_FALSE(CJSONVariantParser::Parse(nested(257, "{\"a\":", "}"), variant));
+  ASSERT_FALSE(CJSONVariantParser::Parse(nested(1000000, "[", "]"), variant));
+  ASSERT_FALSE(CJSONVariantParser::Parse(std::string(1000000, '['), variant));
+  ASSERT_STREQ("before", variant.asString().c_str());
+
+  // side by side they are as many as they are, and in a text they are letters
+  std::string many = "[";
+  for (size_t i = 0; i < 1000; ++i)
+    many += "[],";
+  ASSERT_TRUE(CJSONVariantParser::Parse(many + "\"" + std::string(1000, '[') + "\"]", variant));
+  ASSERT_EQ(1001U, variant.size());
+}
+
 TEST(TestJSONVariantParser, CanParseArray)
 {
   CVariant variant;
