@@ -39,6 +39,15 @@ protected:
 
   static std::string FormatFlags(StreamFlags flags);
 
+#ifdef HAVE_DVBRIDGE
+  //! Hades: the output of the Dolby Vision video that plays, for that video only
+  void AddDVOutput(const std::shared_ptr<CSettingGroup>& group);
+  static void DVOutputFiller(const std::shared_ptr<const CSetting>& setting,
+                             std::vector<IntegerSettingOption>& list,
+                             int& current);
+  void ChooseDVOutput(int value);
+#endif
+
   // specialization of CGUIDialogSettingsBase
   bool AllowResettingSettings() const override { return false; }
   bool Save() override;
@@ -50,4 +59,5 @@ protected:
 private:
   int m_videoStream;
   bool m_viewModeChanged = false;
+  int m_dvOutput = 0; //!< Hades: the output chosen for the video (DVBRIDGE::OutputChoice)
 };
