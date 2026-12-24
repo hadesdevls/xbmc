@@ -276,21 +276,24 @@ bool IsPreferredDeviceAvailable(const AESinkDevice& configured, const AESinkDevi
 }
 } // unnamed namespace
 
-void CEngineStats::Reset(unsigned int sampleRate, bool pcm, bool sinkFlushed)
+void CEngineStats::Reset(unsigned int sampleRate, bool pcm, bool sinkAnswered)
 {
   std::unique_lock lock(m_lock);
-  // Hades: not the figures of the sink after a flush that it told first (SinkFlushed()): once it
-  // has answered, it may have started to write its own silence into the empty device, and this
-  // would leave that write out of the delay
-  if (!sinkFlushed)
+  // Hades: not the figures of the sink after a flush that it answered. Where it emptied the device,
+  // it told so first (SinkFlushed()), and may have started to write its own silence since, which
+  // this would leave out of the delay. Where it did not (the pause of a stream that keeps nothing),
+  // the device plays what it holds, up to 200 ms, and the sink tells it anew only when its next
+  // write ends: a stream that went on before that, as at a seek while paused, was measured against
+  // an empty device, and that much silence was put before its sound.
+  if (!sinkAnswered)
   {
     m_sinkDelay.SetDelay(0.0);
     m_sinkOwnPending = 0.0;
+    m_silenceHeld = false;
   }
   m_sinkSampleRate = sampleRate;
   m_bufferedSamples = 0;
   m_rawShort.clear();
-  m_silenceHeld = false;
   // Hades: not m_suspended: a reset of the figures of the output is no end of a suspension. A flush
   // of the only stream resets them (FlushEngine()), and the player flushes its audio as it closes a
   // video: while the display was lost for the end of native Dolby Vision, the engine stayed
@@ -391,6 +394,7 @@ void CEngineStats::SinkFlushed()
   std::unique_lock lock(m_lock);
   m_sinkDelay.SetDelay(0.0);
   m_sinkOwnPending = 0.0;
+  m_silenceHeld = false; // (what was measured is gone)
   if (m_sinkStopped)
     return;
   m_sinkStopped = true;
@@ -2680,7 +2684,7 @@ void CActiveAE::FlushEngine(bool discardOutput)
     m_extError = true;
   }
   // (Hades: the sink told the flush of the device first, CEngineStats::SinkFlushed())
-  m_stats.Reset(m_sinkFormat.m_sampleRate, m_mode == MODE_PCM, discardOutput && flushed);
+  m_stats.Reset(m_sinkFormat.m_sampleRate, m_mode == MODE_PCM, flushed);
 }
 
 bool CActiveAE::SinkHold(SinkHeldRaw& held, std::deque<CSampleBuffer*>& unwritten)

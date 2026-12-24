@@ -219,9 +219,9 @@ struct MsgStreamFFmpegInfo
 class CEngineStats
 {
 public:
-  //! Hades: sinkFlushed: after a flush in which the sink discarded what the device held and said so
-  //! first (SinkFlushed()); the figures of the sink are then its own, and kept
-  void Reset(unsigned int sampleRate, bool pcm, bool sinkFlushed = false);
+  //! Hades: sinkAnswered: after a flush that the sink answered. What the device holds is then as the
+  //! sink told it, nothing where it discarded that (SinkFlushed()), and is kept
+  void Reset(unsigned int sampleRate, bool pcm, bool sinkAnswered = false);
   void UpdateSinkDelay(const AEDelayStatus& status, int samples, double ownPending = 0.0);
   //! Hades: the sink is writing this much (s) of its own sound (m_sinkOwnPending)
   void SinkWrites(double ownPending);
