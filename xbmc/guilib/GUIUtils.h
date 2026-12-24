@@ -28,4 +28,15 @@ public:
    * For core strings, it retrieves them from the main localization map.
    */
   static std::string GetLocalizedString(uint32_t id);
+
+  /*!
+   * \brief Get a string of Hades: its English core string, or its translation in Estuary
+   * \param coreId The core string (English)
+   * \param estuaryId The Estuary string that carries the translations (31000-31999)
+   * \return The Estuary string when Estuary is the skin and has it, the core string otherwise
+   *
+   * Hades cannot add to Kodi's core translations (language add-ons downloaded from Kodi's
+   * repository), so they live in Estuary; another skin may give that number another meaning.
+   */
+  static std::string GetHadesString(uint32_t coreId, uint32_t estuaryId);
 };
