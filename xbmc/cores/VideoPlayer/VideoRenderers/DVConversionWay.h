@@ -9,6 +9,7 @@
 #pragma once
 
 #include <cmath>
+#include <cstdint>
 
 /*!
  * Hades: how a picture that the bridge makes for the window (Dolby Vision made HDR10 or SDR, HDR10 mapped to the
@@ -97,6 +98,39 @@ private:
   int m_keep = 1;
   int m_direct = 0;
   int m_failures = 0;
+};
+
+/*!
+ * \brief When native Dolby Vision lets go of the pictures that only its frames with a menu or subtitles over them use
+ *
+ * Each is 127 MB. The one that such a frame is drawn into is made when the video starts, so that the first menu opens
+ * without a jolt: made in the frame that needs it, the system would first clear that memory, which takes about as long
+ * as a refresh where the graphics share the memory of the computer. So it is let go only where that memory is running
+ * out, and what is left is worth more than an even start of a menu. The copy that a pause with a menu open leaves goes
+ * in any case: the next one is made in a pause, where nothing moves.
+ */
+class CMenuPictures
+{
+public:
+  //! Pictures in a row with nothing over them, some ten seconds, after which they are looked at, and each time after it
+  static constexpr int IDLE = 240;
+  //! The memory left in the computer under which it is running out: what Kodi's own caches of a 4K video may still take
+  static constexpr uint64_t SCARCE = 512ull << 20;
+
+  //! A frame with something over the picture
+  void Used() { m_idle = 0; }
+  //! A picture with nothing over it. \return whether to let go now
+  bool Idle()
+  {
+    if (++m_idle < IDLE)
+      return false;
+    m_idle = 0;
+    return true;
+  }
+  static bool Scarce(uint64_t available) { return available > 0 && available < SCARCE; }
+
+private:
+  int m_idle = 0;
 };
 } // namespace DVBRIDGE
 

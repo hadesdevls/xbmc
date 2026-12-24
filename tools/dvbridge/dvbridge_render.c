@@ -446,6 +446,7 @@ struct dvbridge_renderer {
     bool rgb_drawn;
     pl_tex rgb_kept;
     bool rgb_kept_valid;
+    bool transport; /* (it has rgb, or makes it again where that was let go: rgb_here()) */
     bool reused, reuse_off;
     bool reuse_ccm; /* (the converted render that left it composed as ETSI GS CCM 001 does) */
     /* Hades: a picture made larger after it is mapped, from step-down level 1 on (mapped_first()): the picture at its
@@ -1015,6 +1016,7 @@ static bool gamut_table_retry(struct dvbridge_renderer *r, bool fine, bool ok);
 static bool trim_retry(struct dvbridge_renderer *r, bool ok);
 static void trim_kept(struct dvbridge_renderer *r, bool ok);
 static bool lut_retry(struct dvbridge_renderer *r, bool ok);
+static void reuse_forget(struct dvbridge_renderer *r);
 static void lut_kept(struct dvbridge_renderer *r, bool ok);
 static void gamut_table_kept(struct dvbridge_renderer *r, bool ok);
 static double now_ms(void);
@@ -1037,6 +1039,40 @@ struct dvbridge_renderer *dvbridge_renderer_create_plain(pl_gpu gpu, pl_log log)
 struct dvbridge_renderer *dvbridge_renderer_create_hdr10(pl_gpu gpu, pl_log log)
 {
     return create_renderer(gpu, log, false, false);
+}
+
+/* Hades: the picture that the frames with something over them are drawn into, made again where it was let go
+ * (dvbridge_render_let_go()); false where the GPU has no memory for it */
+static bool rgb_here(struct dvbridge_renderer *r)
+{
+    if (!r->rgb && r->transport) {
+        pl_fmt fmt = pl_find_fmt(r->gpu, PL_FMT_FLOAT, 4, 32, 32, PL_FMT_CAP_RENDERABLE | PL_FMT_CAP_SAMPLEABLE);
+        if (fmt)
+            r->rgb = pl_tex_create(r->gpu, pl_tex_params(.w = 3840, .h = 2160, .format = fmt,
+                .sampleable = true, .renderable = true, .blit_dst = true, .blit_src = true));
+    }
+    return r->rgb != NULL;
+}
+
+size_t dvbridge_render_let_go(struct dvbridge_renderer *r, bool all)
+{
+    /* (the frame of now is in it) */
+    if (!r || (r->ready && !r->packed))
+        return 0;
+    size_t bytes = 0;
+    pl_tex *const spare[] = {&r->rgb_kept, all ? &r->rgb : NULL};
+    for (int i = 0; i < 2; ++i) {
+        if (!spare[i] || !*spare[i])
+            continue;
+        const struct pl_tex_params *p = &(*spare[i])->params;
+        bytes += (size_t)p->w * p->h * p->format->texel_size;
+        pl_tex_destroy(r->gpu, spare[i]);
+    }
+    if (bytes) {
+        r->rgb_kept_valid = r->rgb_clean = false;
+        reuse_forget(r);
+    }
+    return bytes;
 }
 
 static struct dvbridge_renderer *create_renderer(pl_gpu gpu, pl_log log, bool transport, bool plain)
@@ -1066,10 +1102,8 @@ static struct dvbridge_renderer *create_renderer(pl_gpu gpu, pl_log log, bool tr
     r->context = dvbridge_create();
     pl_fmt fmt = pl_find_fmt(gpu, PL_FMT_FLOAT, 4, 32, 32,
                              PL_FMT_CAP_RENDERABLE | PL_FMT_CAP_SAMPLEABLE);
-    if (fmt && transport)
-        r->rgb = pl_tex_create(gpu, pl_tex_params(.w = 3840, .h = 2160, .format = fmt,
-            .sampleable = true, .renderable = true, .blit_dst = true, .blit_src = true));
-    if (!r->renderer || !r->context || (transport ? !r->rgb : !fmt)) {
+    r->transport = transport;
+    if (!r->renderer || !r->context || !fmt || (transport && !rgb_here(r))) {
         dvbridge_renderer_destroy(r);
         return NULL;
     }
@@ -2439,6 +2473,10 @@ static bool render(struct dvbridge_renderer *r, const struct pl_frame *source,
     const int left = r->reuse_kind;
     r->reuse_kind = REUSE_NONE;
     r->reused = false;
+    if (!packed && !rgb_here(r)) {
+        r->not_drawn = "the GPU has no memory for the picture that is drawn over";
+        return false;
+    }
     if (!source || !isfinite(pts) || source->num_planes < 1 || source->num_planes > 4 || source->rotation ||
         source->crop.x0 != 0 || source->crop.y0 != 0 ||
         source->crop.x1 != geometry.source_width || source->crop.y1 != geometry.source_height) {
@@ -4484,7 +4522,7 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
     const bool tunnel = r->tunnel;
     /* Hades (3.0): ... or packed as it is drawn, into the output itself */
     const pl_tex at_once = tunnel ? r->tunnel_into : NULL;
-    if (tunnel && (!r->rgb || width != 3840 || height != 2160)) {
+    if (tunnel && (width != 3840 || height != 2160 || (!at_once && !rgb_here(r)))) {
         r->not_drawn = "HDR over the tunnel is drawn into the 3840x2160 picture of the transport, and the "
                        "output is not that";
         return false;
@@ -5565,7 +5603,7 @@ int dvbridge_render_warm(struct dvbridge_renderer *r, const struct pl_frame *sou
                          struct dvbridge_warm_report *report)
 {
     struct dvbridge_warm_report done = {0};
-    if (!r || !r->rgb || !source || !metadata) {
+    if (!r || !source || !metadata || !rgb_here(r)) {
         if (report)
             *report = done;
         return 0;
@@ -6273,7 +6311,7 @@ bool dvbridge_render_graphics(struct dvbridge_renderer *r, const void *metadata,
     r->base_refused = DVBRIDGE_BASE_PQ;
     /* Hades: with Low-Latency, no metadata: the frame is the picture alone, packed as a picture of
      * Low-Latency is (dvbridge_render_pack()); metadata given for it are refused (fail closed) */
-    if (!r->rgb || !isfinite(pts) || (r->low_latency ? metadata || bytes : !metadata || !bytes))
+    if (!isfinite(pts) || (r->low_latency ? metadata || bytes : !metadata || !bytes) || !rgb_here(r))
         return false;
     const struct dvbridge_geometry whole = {.source_width = raster_w(r), .source_height = raster_h(r),
                                             .width = raster_w(r), .height = raster_h(r)};
@@ -6326,7 +6364,7 @@ bool dvbridge_render_set_tunnel(struct dvbridge_renderer *r, bool tunnel)
         return false;
     /* only a renderer that has the picture of the transport, and never with Low-Latency, which maps
      * the picture of Dolby Vision to the display and is the other tunnel */
-    if (tunnel && (!r->rgb || r->low_latency || r->raster_1080))
+    if (tunnel && (!r->transport || r->low_latency || r->raster_1080))
         return false;
     if (r->tunnel != tunnel) {
         r->tunnel = tunnel;

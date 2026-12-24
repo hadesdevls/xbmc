@@ -376,6 +376,11 @@ bool dvbridge_render_direct_drawn(const struct dvbridge_renderer *renderer);
 /* Hades: the textures of the pictures for HDR10 output let go, where the last picture is not in one of them (it was
  * drawn directly): the next picture that needs one makes it again. The bytes that they took (0: none). */
 size_t dvbridge_render_hdr10_release(struct dvbridge_renderer *renderer);
+/* Hades: lets go of what only frames with something drawn over the picture use, 3840x2160 in 32-bit floats each (127
+ * MB): the copy that a pause with a menu open leaves, and with all, the picture that such frames are drawn into, which
+ * the next of them makes again; the bytes let go. Not while the frame of now is in them: 0. Making one again takes
+ * the GPU's driver time in the frame that needs it, most where it has to clear memory of the system for it. */
+size_t dvbridge_render_let_go(struct dvbridge_renderer *renderer, bool all);
 /* Hades: a renderer for dvbridge_render_hdr10() alone, without the 3840x2160 picture that the
  * transport is packed from (132 MB that such a renderer never uses). It keeps two pictures of the
  * size of the output instead, the one shown and the one being drawn (132 MB each at 3840x2160). */

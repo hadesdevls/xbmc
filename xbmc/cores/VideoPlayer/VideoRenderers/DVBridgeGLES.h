@@ -926,6 +926,7 @@ private:
   bool m_direct = false;
   bool m_directUsable = true;
   unsigned int m_directFailures = 0; //!< packed-path failures on frames the float path drew
+  DVBRIDGE::CMenuPictures m_menuPictures; //!< Hades: what only frames with something over the picture use
   //! the highest dvbridge_render_early_mask() seen, without and with packing, for the log
   int m_earlyMask[2] = {0, 0};
   bool m_prepared = false;

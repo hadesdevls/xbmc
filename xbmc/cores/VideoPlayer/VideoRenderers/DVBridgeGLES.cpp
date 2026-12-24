@@ -25,6 +25,7 @@
 #include "settings/SettingsComponent.h"
 #include "utils/StringUtils.h"
 #include "utils/HadesPlayerInfo.h"
+#include "utils/MemUtils.h"
 #include "utils/SystemInfo.h"
 #include "utils/log.h"
 
@@ -909,6 +910,18 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
   }
   else if (m_direct)
     m_directFailures = 0;
+  if (!m_direct)
+    m_menuPictures.Used();
+  else if (m_menuPictures.Idle())
+  {
+    KODI::MEMORY::MemoryStatus memory{};
+    KODI::MEMORY::GetMemoryStatus(&memory);
+    const bool scarce = DVBRIDGE::CMenuPictures::Scarce(memory.availPhys);
+    if (const size_t bytes = dvbridge_render_let_go(m_renderer, scarce))
+      CLog::Log(LOGINFO, "DVBridge: {} MB let go that only frames with a menu or subtitles use ({} MB of memory left{})",
+                bytes >> 20, memory.availPhys >> 20,
+                scarce ? ", which is little: the next such frame makes its picture again" : "");
+  }
   m_pendingInfo = 0;
   if (m_prepared)
   {
