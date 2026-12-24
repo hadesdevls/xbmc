@@ -306,6 +306,16 @@ static int PlayerControl(const std::vector<std::string>& params)
   {
     CGUIDialogHadesScopes::Cycle();
   }
+  else if (paramlow == "hadesscopesopen")
+    CGUIDialogHadesScopes::Select(CGUIDialogHadesScopes::View::KEEP);
+  else if (paramlow == "hadesscopesluma")
+    CGUIDialogHadesScopes::Select(CGUIDialogHadesScopes::View::LUMA);
+  else if (paramlow == "hadesscopesrgb")
+    CGUIDialogHadesScopes::Select(CGUIDialogHadesScopes::View::RGB);
+  else if (paramlow == "hadesscopesparade")
+    CGUIDialogHadesScopes::Select(CGUIDialogHadesScopes::View::PARADE);
+  else if (paramlow == "hadesscopesclose")
+    CGUIDialogHadesScopes::Dismiss();
 #endif
   else if (StringUtils::StartsWithNoCase(params[0], "partymode"))
   {

@@ -33,6 +33,10 @@
 #include "video/dialogs/GUIDialogSubtitleSettings.h"
 #include "windowing/WinSystem.h"
 
+#ifdef HAVE_DVBRIDGE
+#include "dialogs/GUIDialogHadesScopes.h"
+#endif
+
 #include <algorithm>
 #include <stdio.h>
 #if defined(TARGET_DARWIN)
@@ -82,6 +86,13 @@ bool CGUIWindowFullScreen::OnAction(const CAction &action)
 {
   auto& components = CServiceBroker::GetAppComponents();
   const auto appPlayer = components.GetComponent<CApplicationPlayer>();
+#ifdef HAVE_DVBRIDGE
+  // Fullscreen is also the default action of Escape and Backspace here.
+  if ((action.GetID() == ACTION_NAV_BACK || action.GetID() == ACTION_PREVIOUS_MENU ||
+       action.GetID() == ACTION_SHOW_GUI) &&
+      CGUIDialogHadesScopes::Dismiss(true))
+    return true;
+#endif
   switch (action.GetID())
   {
   case ACTION_SHOW_OSD:
