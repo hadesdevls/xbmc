@@ -3324,7 +3324,7 @@ msgstr ""
 #: system/settings/settings.xml
 #. Hades: help of setting "bluray.hadesbdlive" (core #59887)
 msgctxt "#52300"
-msgid "Some Blu-ray discs have extras that load from the Internet, such as trailers or updates (BD-Live). When this is on, the disc menus can reach the Internet, only at public IPv4 addresses and never this system or your home network. Off by default: the disc has no network at all. kodi.log lists each connection that was allowed or refused. What a disc downloads is kept for the next time it is played, up to 1 GB (Delete what BD-Live discs keep, below)."
+msgid "Some Blu-ray discs have extras that load from the Internet, such as trailers or updates (BD-Live). When this is on, the disc menus can reach the Internet, only at public IPv4 addresses, never this system or a home network with private addresses (almost all are). The public address of your router is a public address too. Off by default: the disc has no network at all. kodi.log lists each connection that was allowed or refused. What a disc downloads is kept for the next time it is played, up to 1 GB (Delete what BD-Live discs keep, below)."
 msgstr ""
 
 #: system/settings/settings.xml
