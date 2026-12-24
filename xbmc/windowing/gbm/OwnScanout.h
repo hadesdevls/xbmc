@@ -171,6 +171,10 @@ struct OwnDmaBuf
  * into a framebuffer object of the same format that stands for the window, and the GPU flips it
  * into the buffer that goes to the screen when the frame is swapped (flipOnGpu: one blit of the
  * picture, which copies each value as it is).
+ *
+ * The same, of 8 bits, for an HDMI 3D frame-packed mode of nvidia-drm where the driver refuses the
+ * window's buffer (FramePackedOwn.h): buffers of the format of the window, with their lines one
+ * after another (linear), flipped by the GPU (the plane of such a mode takes no rotation).
  */
 class COwnScanout : public IOwnBuffers
 {
@@ -187,6 +191,9 @@ public:
    * \param modifiers those the plane takes for the format (none: linear, or the driver's choice)
    * \param flipOnGpu the frames are drawn upright into a framebuffer object of their own and
    * flipped into the buffers by the GPU (Swap()), checked before use with the rest (FlipProbe())
+   * \param linear (Hades) the lines of each buffer have to lie one after another: where GBM makes
+   * them without modifiers it is told so (GBM_BO_USE_LINEAR); modifiers then holds
+   * DRM_FORMAT_MOD_LINEAR alone
    * \param[out] failed which step failed, in plain words
    * \return nullptr when a step failed; nothing is left of what was made
    */
@@ -197,11 +204,12 @@ public:
                                              uint32_t format,
                                              const std::vector<uint64_t>& modifiers,
                                              bool flipOnGpu,
+                                             bool linear,
                                              std::string& failed);
 
-  //! The format is one these buffers can be made of (10-bit or half-float RGB)
+  //! The format is one these buffers can be made of (8-bit, 10-bit or half-float RGB)
   static bool Supported(uint32_t format);
-  //! Bits of each component of the format (10, or 16 for half floats; 0 when not Supported())
+  //! Bits of each component of the format (8, 10, or 16 for half floats; 0 when not Supported())
   static int Bits(uint32_t format);
   static bool IsFloat(uint32_t format);
 
@@ -211,20 +219,21 @@ public:
   //! \brief A renderbuffer of the image and a framebuffer object with it; complete, or nothing
   static bool MakeTarget(EGLImageKHR image, unsigned int& renderbuffer, unsigned int& framebuffer,
                          std::string& failed);
-  //! \brief Four pixels of the framebuffer cleared to values that 8 bits cannot hold, read back:
-  //! the same values, or the step that failed. The framebuffer is then cleared to black. The GL
-  //! state that it touches is put back.
-  static bool Probe(unsigned int framebuffer, bool floating, std::string& failed);
+  //! \brief Four pixels of the framebuffer cleared to values that 8 bits cannot hold (of a
+  //! buffer of \p bits 10 or 16; of 8 bits, to 8-bit values), read back: the same values, or the
+  //! step that failed. The framebuffer is then cleared to black. The GL state that it touches is
+  //! put back.
+  static bool Probe(unsigned int framebuffer, int bits, std::string& failed);
   //! \brief The flip of the GPU: four pixels of the bottom row of \p frame, cleared to values that
-  //! 8 bits cannot hold, are blitted flipped into \p target (both width x height, of the same
-  //! format) and read back from its top row, where they have to be the same values, with the
-  //! bottom row of \p target still black (a copy that did not flip fails). \p target is then
-  //! cleared to black. The GL state that it touches is put back.
+  //! 8 bits cannot hold (8-bit values in buffers of \p bits 8), are blitted flipped into \p target
+  //! (both width x height, of the same format) and read back from its top row, where they have
+  //! to be the same values, with the bottom row of \p target still black (a copy that did not
+  //! flip fails). \p target is then cleared to black. The GL state that it touches is put back.
   static bool FlipProbe(unsigned int frame,
                         unsigned int target,
                         int width,
                         int height,
-                        bool floating,
+                        int bits,
                         std::string& failed);
   //! \brief The whole of \p source blitted, flipped from top to bottom, into \p target (the
   //! scissor test is off for it, and put back)
@@ -249,6 +258,12 @@ public:
 
   //! The first buffer, for the driver's test before anything is shown through these
   gbm_bo* FirstBuffer() const { return m_buffers.empty() ? nullptr : m_buffers.front().bo; }
+  //! (Hades) each of the buffers, for the driver's test of each before anything is shown through
+  //! them; nullptr past the last
+  gbm_bo* BufferAt(unsigned int index) const
+  {
+    return index < m_buffers.size() ? m_buffers[index].bo : nullptr;
+  }
   uint32_t Format() const { return m_format; }
   uint64_t Modifier() const { return m_modifier; }
   int OutputBits() const { return Bits(m_format); }
