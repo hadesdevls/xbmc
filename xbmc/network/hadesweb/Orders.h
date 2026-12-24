@@ -198,6 +198,9 @@ enum class Op : uint8_t
   HAND_CURVE = 212, //!< "draw" a curve in the film, "drag" it on; "keep.0", "keep.3", "name.3", "out.3"
   HAND_LINES = 213, //!< the tone curve of the picture of now: "peak of another film;profile;profile"
   TRY_MANY = 214, //!< "id=value;id=value...": several values at once, that are undone together
+
+  // what there is to watch, after Op::CARD_ART
+  QUEUE_MOVE = 215, //!< "title place after place": a title of what comes next goes after another one (NextUp.h)
 };
 
 enum class Arg : uint8_t
@@ -377,6 +380,8 @@ inline constexpr std::array RULES{
     Rule{Op::HAND_CURVE, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
     Rule{Op::HAND_LINES, Level::PICTURE, Arg::WORDS, Needs::NOTHING},
     Rule{Op::TRY_MANY, Level::PICTURE, Arg::WORDS, Needs::NOTHING},
+
+    Rule{Op::QUEUE_MOVE, Level::REMOTE, Arg::WORDS, Needs::NOTHING},
 };
 
 // A permission that is left out would be 0, which every phone has: each order says one, and once

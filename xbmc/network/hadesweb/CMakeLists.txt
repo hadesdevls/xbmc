@@ -28,6 +28,7 @@ set(HEADERS Actions.h
             History.h
             InputLevel.h
             Moments.h
+            NextUp.h
             Noise.h
             Orders.h
             Parts.h

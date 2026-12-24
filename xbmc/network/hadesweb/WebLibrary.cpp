@@ -9,6 +9,7 @@
 #include "FileItem.h"
 #include "FileItemList.h"
 #include "GUIPassword.h"
+#include "NextUp.h"
 #include "Parts.h"
 #include "PlayListPlayer.h"
 #include "ServiceBroker.h"
@@ -539,6 +540,41 @@ int AtQueue(int number)
       return i;
   return -1;
 }
+
+//! A title of what comes next goes after another one, or first. What is being watched is before them, and is not touched
+Result Move(const std::string& text)
+{
+  const auto move = ParseQueueMove(text);
+  if (!move)
+    return Result::NOT_THAT;
+  auto& queue = Queue();
+  const int first = NextAt();
+  // (one without a number was never told to a phone)
+  const auto number = [&queue](int i)
+  {
+    const auto it = g_numbers.find(NameOf(*queue[i]));
+    return it == g_numbers.end() ? 0 : it->second;
+  };
+  std::vector<int> next;
+  for (int i = first; i < queue.size(); ++i)
+    next.push_back(number(i));
+  const auto places = PlacesOf(*move, next, first ? number(first - 1) : 0);
+  if (!places)
+    return Result::NOTHING;
+  // One place after another, as the list on the TV does it, so that the others keep their order: to take it out and put
+  // it in again would shuffle a list that is shuffled. The windows are told once, with the last one
+  const int to = first + places->second;
+  for (int at = first + places->first; at != to;)
+  {
+    const int beside = at < to ? at + 1 : at - 1;
+    if (beside == to)
+      CServiceBroker::GetPlaylistPlayer().Swap(KODI::PLAYLIST::Id::TYPE_VIDEO, at, beside);
+    else
+      queue.Swap(at, beside);
+    at = beside;
+  }
+  return Result::DONE;
+}
 } // namespace
 
 std::string LabelOf(const CFileItem& item)
@@ -617,6 +653,8 @@ void Library(const Order& order, const CAnswer& answer)
         g_proposals.erase(it);
       return answer(result);
     }
+    case Op::QUEUE_MOVE:
+      return answer(Move(order.text));
     default:
       break;
   }

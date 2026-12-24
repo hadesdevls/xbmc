@@ -686,7 +686,7 @@ void CHadesWeb::Perform(uint64_t ticket, Level level, const Order& order)
   { return op >= static_cast<int>(first) && op <= static_cast<int>(last); };
   if (in(Op::AUDIO_TRACK, Op::RESTART))
     return PARTS::Film(order, answer);
-  if (in(Op::ROWS, Op::CARD_ART))
+  if (in(Op::ROWS, Op::CARD_ART) || order.op == Op::QUEUE_MOVE)
     return PARTS::Library(order, answer);
   if (in(Op::METERS, Op::PAST) || order.op == Op::PROFILE_PUT)
     return PARTS::Picture(order, answer);
