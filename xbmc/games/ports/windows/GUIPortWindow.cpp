@@ -24,6 +24,8 @@
 #include "input/actions/ActionIDs.h"
 #include "utils/StringUtils.h"
 
+#include <string>
+
 using namespace KODI;
 using namespace GAME;
 
@@ -129,8 +131,11 @@ void CGUIPortWindow::OnInitWindow()
 
   // Set the heading
   // "Port Setup - {game client name}"
+  // Any skin can open this window without a game, and there is no client to name then
   SET_CONTROL_LABEL(CONTROL_PORT_DIALOG_LABEL,
-                    StringUtils::Format("$LOCALIZE[35111] - {}", m_gameClient->Name()));
+                    m_gameClient
+                        ? StringUtils::Format("$LOCALIZE[35111] - {}", m_gameClient->Name())
+                        : std::string{"$LOCALIZE[35111]"});
 
   m_portList->Initialize(m_gameClient);
 
