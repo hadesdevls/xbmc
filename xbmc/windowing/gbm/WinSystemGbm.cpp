@@ -157,7 +157,22 @@ bool CWinSystemGbm::InitWindowSystem()
 
   m_DRM = std::make_shared<CDRMAtomic>();
 
-  if (!m_DRM->InitDrm())
+  bool started = m_DRM->InitDrm();
+  if (!started && CDRMUtils::ChosenAmongDevices())
+  {
+    // One of several graphics devices was chosen for its display (CDRMUtils::OpenDrm()) and
+    // cannot be started: the first device that has a display is taken, as it was before that
+    // choice existed. What that device cannot do either is found as it always was, below.
+    CLog::Log(LOGWARNING,
+              "CWinSystemGbm::{} - the graphics device chosen for its display cannot be started: "
+              "the first one that has a display is used",
+              __FUNCTION__);
+    CDRMUtils::UseFirstDevice();
+    m_DRM = std::make_shared<CDRMAtomic>();
+    started = m_DRM->InitDrm();
+  }
+
+  if (!started)
   {
     CLog::Log(LOGERROR, "CWinSystemGbm::{} - failed to initialize Atomic DRM", __FUNCTION__);
     m_DRM.reset();
@@ -218,6 +233,19 @@ bool CWinSystemGbm::InitWindowSystem()
 
   if (!m_GBM->CreateDevice(m_DRM->GetFileDescriptor()))
   {
+    if (CDRMUtils::ChosenAmongDevices())
+    {
+      // (as above, when it is drawing with that device that cannot be set up: once more from
+      // the start, with the first device that has a display)
+      CLog::Log(LOGWARNING,
+                "CWinSystemGbm::{} - the graphics device chosen for its display cannot draw: "
+                "the first one that has a display is used",
+                __FUNCTION__);
+      CDRMUtils::UseFirstDevice();
+      m_DRM.reset();
+      return InitWindowSystem();
+    }
+
     m_GBM.reset();
     m_DRM.reset();
     return false;
