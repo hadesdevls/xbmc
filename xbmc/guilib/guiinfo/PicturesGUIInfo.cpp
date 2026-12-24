@@ -15,6 +15,7 @@
 #include "guilib/GUIWindowManager.h"
 #include "guilib/guiinfo/GUIInfo.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
+#include "guilib/guiinfo/GUIInfoWindowsLock.h"
 #include "pictures/PictureInfoTag.h"
 #include "pictures/SlideShowDelegator.h"
 #include "utils/Map.h"
@@ -197,6 +198,8 @@ bool CPicturesGUIInfo::GetLabel(std::string& value,
             }
             case SLIDESHOW_INDEX:
             {
+              // Hades: on another thread, with the interface held (CGUIInfoWindowsLock)
+              const CGUIInfoWindowsLock windowsLock;
               const CSlideShowDelegator& slideshow{CServiceBroker::GetSlideShowDelegator()};
               if (slideshow.NumSlides() > 0)
               {
@@ -264,24 +267,32 @@ bool CPicturesGUIInfo::GetBool(bool& value,
     ///////////////////////////////////////////////////////////////////////////////////////////////
     case SLIDESHOW_ISPAUSED:
     {
+      // Hades: on another thread, with the interface held (CGUIInfoWindowsLock)
+      const CGUIInfoWindowsLock windowsLock;
       const CSlideShowDelegator& slideShow{CServiceBroker::GetSlideShowDelegator()};
       value = slideShow.IsPaused();
       return true;
     }
     case SLIDESHOW_ISRANDOM:
     {
+      // Hades: on another thread, with the interface held (CGUIInfoWindowsLock)
+      const CGUIInfoWindowsLock windowsLock;
       const CSlideShowDelegator& slideShow{CServiceBroker::GetSlideShowDelegator()};
       value = slideShow.IsShuffled();
       return true;
     }
     case SLIDESHOW_ISACTIVE:
     {
+      // Hades: on another thread, with the interface held (CGUIInfoWindowsLock)
+      const CGUIInfoWindowsLock windowsLock;
       const CSlideShowDelegator& slideShow{CServiceBroker::GetSlideShowDelegator()};
       value = slideShow.InSlideShow();
       return true;
     }
     case SLIDESHOW_ISVIDEO:
     {
+      // Hades: on another thread, with the interface held (CGUIInfoWindowsLock)
+      const CGUIInfoWindowsLock windowsLock;
       CSlideShowDelegator& slideShow{CServiceBroker::GetSlideShowDelegator()};
       value = slideShow.GetCurrentSlide() && VIDEO::IsVideo(*slideShow.GetCurrentSlide());
       return true;

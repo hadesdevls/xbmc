@@ -23,6 +23,7 @@
 #include "guilib/guiinfo/GUIInfo.h"
 #include "guilib/guiinfo/GUIInfoHelper.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
+#include "guilib/guiinfo/GUIInfoWindowsLock.h"
 #include "jobs/JobManager.h"
 #include "messaging/ApplicationMessenger.h"
 #include "powermanagement/PowerManager.h"
@@ -236,6 +237,8 @@ bool CSystemGUIInfo::GetLabel(std::string& value,
       return true;
     case SYSTEM_SCREEN_RESOLUTION:
     {
+      // Hades: on another thread, with the interface held (CGUIInfoWindowsLock)
+      const CGUIInfoWindowsLock windowsLock;
       const auto winSystem = CServiceBroker::GetWinSystem();
       if (winSystem)
       {
@@ -299,16 +302,28 @@ bool CSystemGUIInfo::GetLabel(std::string& value,
       return true;
     }
     case SYSTEM_SCREEN_MODE:
+    {
+      // Hades: on another thread, with the interface held (CGUIInfoWindowsLock)
+      const CGUIInfoWindowsLock windowsLock;
       value = CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo().strMode;
       return true;
+    }
     case SYSTEM_SCREEN_WIDTH:
+    {
+      // Hades: on another thread, with the interface held (CGUIInfoWindowsLock)
+      const CGUIInfoWindowsLock windowsLock;
       value = StringUtils::Format(
           "{}", CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo().iScreenWidth);
       return true;
+    }
     case SYSTEM_SCREEN_HEIGHT:
+    {
+      // Hades: on another thread, with the interface held (CGUIInfoWindowsLock)
+      const CGUIInfoWindowsLock windowsLock;
       value = StringUtils::Format(
           "{}", CServiceBroker::GetWinSystem()->GetGfxContext().GetResInfo().iScreenHeight);
       return true;
+    }
     case SYSTEM_FPS:
       value = StringUtils::Format("{:02.2f}", m_fps);
       return true;
@@ -398,12 +413,18 @@ bool CSystemGUIInfo::GetLabel(std::string& value,
       return true;
 #if defined(TARGET_LINUX)
     case SYSTEM_PLATFORM_WINDOWING:
+    {
+      // Hades: on another thread, with the interface held (CGUIInfoWindowsLock)
+      const CGUIInfoWindowsLock windowsLock;
       value = CServiceBroker::GetWinSystem()->GetName();
       StringUtils::ToCapitalize(value);
       return true;
+    }
 #endif
     case SYSTEM_SUPPORTED_HDR_TYPES:
     {
+      // Hades: on another thread, with the interface held (CGUIInfoWindowsLock)
+      const CGUIInfoWindowsLock windowsLock;
       if (CServiceBroker::GetWinSystem()->IsHDRDisplay())
       {
         // Assumes HDR10 minimum requirement for HDR
@@ -681,8 +702,12 @@ bool CSystemGUIInfo::GetBool(bool& value,
               g_passwordManager.bMasterUser;
       return true;
     case SYSTEM_ISFULLSCREEN:
+    {
+      // Hades: on another thread, with the interface held (CGUIInfoWindowsLock)
+      const CGUIInfoWindowsLock windowsLock;
       value = CServiceBroker::GetWinSystem()->IsFullScreen();
       return true;
+    }
     case SYSTEM_ISSTANDALONE:
       value = CServiceBroker::GetAppParams()->IsStandAlone();
       return true;
@@ -691,9 +716,13 @@ bool CSystemGUIInfo::GetBool(bool& value,
                    CSettings::SETTING_POWERMANAGEMENT_SHUTDOWNTIME) > 0);
       return true;
     case SYSTEM_LOGGEDON:
+    {
+      // Hades: on another thread, with the interface held (CGUIInfoWindowsLock)
+      const CGUIInfoWindowsLock windowsLock;
       value =
           !(CServiceBroker::GetGUI()->GetWindowManager().GetActiveWindow() == WINDOW_LOGIN_SCREEN);
       return true;
+    }
     case SYSTEM_SHOW_EXIT_BUTTON:
       value = CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_showExitButton;
       return true;
@@ -759,6 +788,8 @@ bool CSystemGUIInfo::GetBool(bool& value,
     {
       if (StringUtils::EqualsNoCase(info.GetData3(), "hidewatched"))
       {
+        // Hades: on another thread, with the interface held (CGUIInfoWindowsLock)
+        const CGUIInfoWindowsLock windowsLock;
         const CGUIMediaWindow* window{GUIINFO::GetMediaWindow(contextWindow)};
         if (window)
         {
