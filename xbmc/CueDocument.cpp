@@ -57,7 +57,10 @@
 #include "utils/log.h"
 
 #include <algorithm>
+#include <charconv>
+#include <cstdint>
 #include <cstdlib>
+#include <limits>
 #include <ranges>
 #include <set>
 
@@ -211,7 +214,7 @@ void CCueDocument::AppendSongs(std::vector<CSong>& songs, const std::string* med
         aSong.iStartOffset = track.iStartTime;
         aSong.iEndOffset = track.iEndTime;
         if (aSong.iEndOffset)
-          // Convert offset in frames (75 per second) to duration in whole seconds with rounding
+          // Round the millisecond interval to whole seconds for display.
           aSong.iDuration =
               CUtil::ConvertMilliSecsToSecsIntRounded(aSong.iEndOffset - aSong.iStartOffset);
         else
@@ -282,26 +285,33 @@ bool CCueDocument::Parse(CueReader& reader, const std::string& strFile)
   std::string strLine;
   std::string strCurrentFile = "";
   bool bCurrentFileChanged = false;
-  int time;
   int totalTracks = -1;
   int numberFiles = -1;
 
   // Run through the .CUE file and extract the tracks...
   while (reader.ReadLine(strLine))
   {
-    if (StringUtils::StartsWithNoCase(strLine, "INDEX 01"))
+    constexpr std::string_view keyword = "INDEX";
+    if (StringUtils::StartsWithNoCase(strLine, keyword))
     {
+      // Only INDEX 01 separates tracks. Skip pregaps and later subindexes.
+      const size_t number = strLine.find_first_not_of(" \t", keyword.size());
+      if (number == keyword.size() || number == std::string::npos ||
+          strLine.compare(number, 2, "01") != 0)
+        continue;
+
       if (bCurrentFileChanged)
       {
         CLog::Log(LOGERROR, "Track split over multiple files, unsupported.");
+        Clear();
         return false;
       }
 
-      // find the end of the number section
-      time = ExtractTimeFromIndex(strLine);
-      if (time == -1)
-      { // Error!
-        CLog::Log(LOGERROR, "Mangled Time in INDEX 0x tag in CUE file!");
+      const int time = ExtractTimeFromIndex(std::string_view{strLine}.substr(number + 2));
+      if (time < 0)
+      {
+        CLog::Log(LOGERROR, "Invalid INDEX 01 time in CUE file.");
+        Clear();
         return false;
       }
       if (totalTracks > 0 && m_tracks[totalTracks - 1].strFile == strCurrentFile) // Set the end time of the last track
@@ -414,35 +424,41 @@ std::string CCueDocument::ExtractInfo(const std::string &line)
   return text;
 }
 
-////////////////////////////////////////////////////////////////////////////////////
-// Function: ExtractTimeFromIndex()
-// Extracts the time information from the index string index, returning it as a value in
-// milliseconds.
-// Assumed format is:
-// MM:SS:FF where MM is minutes, SS seconds, and FF frames (75 frames in a second)
-////////////////////////////////////////////////////////////////////////////////////
-int CCueDocument::ExtractTimeFromIndex(const std::string &index)
+int CCueDocument::ExtractTimeFromIndex(std::string_view index)
 {
-  // Get rid of the index number and any whitespace
-  std::string numberTime = index.substr(5);
-  StringUtils::TrimLeft(numberTime);
-  while (!numberTime.empty())
-  {
-    if (!StringUtils::isasciidigit(numberTime[0]))
-      break;
-    numberTime.erase(0, 1);
-  }
-  StringUtils::TrimLeft(numberTime);
-  // split the resulting string
-  std::vector<std::string> time = StringUtils::Split(numberTime, ":");
-  if (time.size() != 3)
+  // INDEX 01 must be separated from its MM:SS:FF time.
+  const size_t start = index.find_first_not_of(" \t");
+  if (start == 0 || start == std::string_view::npos)
     return -1;
 
-  int mins = atoi(time[0].c_str());
-  int secs = atoi(time[1].c_str());
-  int frames = atoi(time[2].c_str());
+  const char* current = index.data() + start;
+  const char* const end = index.data() + index.size();
+  const auto readField = [&current, end](uint32_t& value)
+  {
+    const auto [next, error] = std::from_chars(current, end, value);
+    if (error != std::errc{} || next == end || *next != ':')
+      return false;
 
-  return CUtil::ConvertSecsToMilliSecs(mins*60 + secs) + frames * 1000 / 75;
+    current = next + 1;
+    return true;
+  };
+
+  uint32_t minutes{}, seconds{}, frames{};
+  if (!readField(minutes) || !readField(seconds) || seconds >= 60)
+    return -1;
+
+  constexpr uint32_t framesPerSecond = 75;
+  const auto [last, error] = std::from_chars(current, end, frames);
+  if (error != std::errc{} || last != end || frames >= framesPerSecond)
+    return -1;
+
+  // Count whole CUE frames first. Keep the existing truncation at the millisecond boundary.
+  const int64_t totalFrames = (int64_t{minutes} * 60 + seconds) * framesPerSecond + frames;
+  const int64_t milliseconds = totalFrames * 1000 / framesPerSecond;
+  if (milliseconds > std::numeric_limits<int>::max())
+    return -1;
+
+  return static_cast<int>(milliseconds);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////

@@ -11,6 +11,7 @@
 #include "music/tags/ReplayGain.h"
 
 #include <string>
+#include <string_view>
 #include <vector>
 
 class CFileItem;
@@ -68,7 +69,7 @@ private:
   Tracks m_tracks;
 
   std::string ExtractInfo(const std::string &line);
-  int ExtractTimeFromIndex(const std::string &index);
+  static int ExtractTimeFromIndex(std::string_view index);
   int ExtractNumericInfo(const std::string &info);
   bool ResolvePath(std::string &strPath, const std::string &strBase);
 };

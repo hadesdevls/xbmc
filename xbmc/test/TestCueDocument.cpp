@@ -9,10 +9,12 @@
 #include "CueDocument.h"
 #include "FileItem.h"
 #include "FileItemList.h"
+#include "music/Song.h"
 #include "music/tags/MusicInfoTag.h"
 
 #include <array>
 #include <string>
+#include <vector>
 
 #include <gtest/gtest.h>
 
@@ -158,4 +160,82 @@ TEST(TestCueDocument, ForgetFileLayoutWhenReusingDocument)
   ASSERT_TRUE(doc.ParseTag(separateFiles));
   EXPECT_FALSE(doc.ParseTag(""));
   EXPECT_FALSE(doc.IsOneFilePerTrack());
+}
+
+TEST(TestCueDocument, KeepIndexBoundariesInMilliseconds)
+{
+  CCueDocument doc;
+  ASSERT_TRUE(doc.ParseTag("FILE \"album.flac\" WAVE\r\n"
+                           "  TRACK 01 AUDIO\r\n"
+                           "    INDEX 01 00:00:00\r\n"
+                           "  TRACK 02 AUDIO\r\n"
+                           "    INDEX 00 00:00:00\r\n"
+                           "    index\t01  0:0:1\r\n"
+                           "    INDEX 02 00:00:02\r\n"
+                           "  TRACK 03 AUDIO\r\n"
+                           "    INDEX  01\t00:59:74  \r\n"
+                           "  TRACK 04 AUDIO\r\n"
+                           "    INDEX 01 01:00:00\r\n"
+                           "  TRACK 05 AUDIO\r\n"
+                           "    INDEX 01 35791:23:48"));
+
+  std::vector<CSong> songs;
+  doc.GetSongs(songs);
+  // 35791:23:48 is the last whole frame that fits in a signed 32-bit millisecond offset.
+  constexpr std::array boundaries{0, 13, 59986, 60000, 2147483640, 0};
+  ASSERT_EQ(songs.size(), boundaries.size() - 1);
+  for (size_t i = 0; i < songs.size(); ++i)
+  {
+    EXPECT_EQ(songs[i].iStartOffset, boundaries[i]);
+    EXPECT_EQ(songs[i].iEndOffset, boundaries[i + 1]);
+  }
+}
+
+TEST(TestCueDocument, RejectInvalidIndexWithoutLeavingPartialTracks)
+{
+  const std::string prefix = "FILE \"album.flac\" WAVE\n"
+                             "  TRACK 01 AUDIO\n"
+                             "    INDEX 01 00:00:00\n"
+                             "  TRACK 02 AUDIO\n"
+                             "    INDEX 01";
+  CCueDocument doc;
+  for (const auto* suffix : {"", "0 00:01:00", " 01:00", " :01:00", " 01::00", " 01:00:",
+                             " -1:00:00", " 00:-1:00", " 00:00:-1", " 1x:00:00", " 00:1x:00",
+                             " 00:00:1x", " 00:60:00", " 00:00:75", " 35791:23:49",
+                             " 4294967296:00:00", " 00:4294967296:00", " 00:00:4294967296"})
+  {
+    SCOPED_TRACE(suffix);
+    EXPECT_FALSE(doc.ParseTag(prefix + suffix));
+    EXPECT_FALSE(doc.IsLoaded());
+  }
+
+  ASSERT_TRUE(doc.ParseTag(prefix + " 00:00:02"));
+  std::vector<CSong> songs;
+  doc.GetSongs(songs);
+  ASSERT_EQ(songs.size(), 2U);
+  EXPECT_EQ(songs[0].iEndOffset, 26);
+  EXPECT_EQ(songs[1].iStartOffset, 26);
+}
+
+TEST(TestCueDocument, DoNotCloseATrackWithAnIndexFromAnotherFile)
+{
+  CCueDocument doc;
+  ASSERT_TRUE(doc.ParseTag(R"(FILE "a.flac" WAVE
+  TRACK 01 AUDIO
+    INDEX 01 00:01:00
+FILE "b.flac" WAVE
+  TRACK 02 AUDIO
+    INDEX 00 00:00:00
+    INDEX 01 00:00:01
+FILE "c.flac" WAVE
+  TRACK 03 AUDIO)"));
+
+  std::vector<CSong> songs;
+  doc.GetSongs(songs);
+  ASSERT_EQ(songs.size(), 3U);
+  EXPECT_EQ(songs[0].iStartOffset, 1000);
+  EXPECT_EQ(songs[1].iStartOffset, 13);
+  EXPECT_EQ(songs[2].iStartOffset, 0);
+  for (const auto& song : songs)
+    EXPECT_EQ(song.iEndOffset, 0);
 }
