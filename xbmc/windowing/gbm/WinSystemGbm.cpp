@@ -2302,6 +2302,25 @@ std::vector<std::string> CWinSystemGbm::GetConnectedOutputs()
   return outputs;
 }
 
+std::vector<CWinSystemBase::OutputOption> CWinSystemGbm::GetConnectedOutputOptions()
+{
+  std::vector<OutputOption> options;
+  options.push_back(
+      {OUTPUT_NAME_DEFAULT, CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(571)});
+  for (const DRMOutputOption& output : m_DRM->GetOfferedOutputs())
+    options.push_back({output.value, output.label});
+  return options;
+}
+
+std::string CWinSystemGbm::GetMissingOutputLabel(const std::string& output)
+{
+  // the output named in the settings, which is not among the connected outputs: its name, and
+  // that it is not connected
+  std::string label = CGUIUtils::GetHadesString(39852, 31723);
+  StringUtils::Replace(label, "{0}", output);
+  return label;
+}
+
 void CWinSystemGbm::MoveToScreen(unsigned int /*screenIdx*/)
 {
   // The output is chosen when Kodi starts (CDRMUtils::OpenDrm()): another one is used from the

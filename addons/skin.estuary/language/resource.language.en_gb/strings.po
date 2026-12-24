@@ -1419,6 +1419,12 @@ msgctxt "#31720"
 msgid "LibreELEC Hades is a modified build of LibreELEC and of the Kodi® media centre. It is not supplied by, endorsed by or a product of the XBMC Foundation, Team Kodi or Team LibreELEC, and they give no support for it: please ask for help where this build is published, not in their forums. Kodi is a registered trademark of the XBMC Foundation.[CR][CR]It is built entirely on their work. To support them: kodi.tv/donate and libreelec.tv"
 msgstr ""
 
+#: xbmc/windowing/gbm/WinSystemGbm.cpp
+#. Setting Monitor (System > Display): the label of the monitor that the setting names when it is not among the connected outputs; {0} is its name (core #39852)
+msgctxt "#31723"
+msgid "{0} (not connected)"
+msgstr ""
+
 #: /xml/DialogPlayerProcessInfo.xml
 #. Row label on the Dolby Vision page: the average GPU time of a native Dolby Vision frame in the last 10 seconds (of all frames drawn: those with the GUI on them, this page among it, too)
 msgctxt "#31740"

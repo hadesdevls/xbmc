@@ -223,6 +223,10 @@ public:
   std::shared_ptr<CDRMUtils> GetDrm() const { return m_DRM; }
 
   std::vector<std::string> GetConnectedOutputs() override;
+  //! Hades: each by the name that its display gives itself (CDRMUtils::GetOfferedOutputs()), and
+  //! Default in the language of the user
+  std::vector<OutputOption> GetConnectedOutputOptions() override;
+  std::string GetMissingOutputLabel(const std::string& output) override;
   void MoveToScreen(unsigned int screenIdx) override;
 
   // Hades: stereoscopic 3D over HDMI (see drm/DRMStereo.h)
