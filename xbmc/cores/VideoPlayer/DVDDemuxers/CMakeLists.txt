@@ -62,6 +62,7 @@ if(ENABLE_DVBRIDGE)
   list(APPEND HEADERS DVLayerMerge.h
                       DVHdr10Plus.h
                       DoviL1Graph.h
+                      DoviL1Seen.h
                       DoviRpuL1.h
                       StreamGroupStreams.h)
 endif()

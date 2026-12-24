@@ -45,8 +45,11 @@ struct L1Series
  * the background, at the lowest CPU and disk priority and at a bounded rate, that measures it and shows the
  * part measured as it goes. It stops when the file stops.
  *
+ * Hades: a film from anywhere else is drawn as it has played, from the metadata of the pictures shown
+ * (DoviL1Seen.h), while the player information is open: ShowSeen().
+ *
  * The interface reads it from properties of the home window: hades.l1graph (the image), hades.l1graph.progress
- * (0-100), hades.l1graph.peak and hades.l1graph.mean (nits, whole numbers), hades.l1graph.duration (seconds of
+ * (0-100; empty for one drawn as it has played), hades.l1graph.peak and hades.l1graph.mean (nits, whole numbers), hades.l1graph.duration (seconds of
  * film the graph spans).
  */
 class CL1Graph
@@ -57,6 +60,13 @@ public:
   //! The player stopped or ended; also done before another file starts. Waits for the reader to stop (it stops
   //! within one read of 1 MiB or 50 ms of its pacing)
   static void Stopped();
+
+  /*!
+   * \brief Hades: shows a film as it has played, on another thread; nothing where the whole of it is
+   * measured, where the setting is off or while the image before is still being made
+   * \param duration of the film in seconds; 0 where it is not known
+   */
+  static void ShowSeen(const L1Series& seen, double duration);
 
   //! A frame's level 1 PQ codes, \p seconds into the film, added to the series (for the reader and the tests)
   static void Add(L1Series& series, double seconds, uint16_t maxPq, uint16_t avgPq);

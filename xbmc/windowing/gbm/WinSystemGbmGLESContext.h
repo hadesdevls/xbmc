@@ -72,6 +72,7 @@
 #include "cores/VideoPlayer/VideoRenderers/HadesScopesFrames.h"
 #include "cores/VideoPlayer/VideoRenderers/PictureExtras.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackPolicy.h"
+#include "cores/VideoPlayer/DVDDemuxers/DoviL1Seen.h"
 #include "cores/VideoPlayer/VideoRenderers/UpscalerChoice.h"
 #include "drm/DVBridgeLink.h"
 #include "drm/OutputHandover.h"
@@ -2539,6 +2540,12 @@ private:
   CDVLearned<CDVStepDown> m_dvStep;
   //! Seeks, changes of stream and decoder resets (DVBridgeDiscarded()), and how many were seen
   std::atomic<unsigned int> m_dvStepSeeks{0};
+  // Hades: the light of the film as it has played, and the level 1 (min, max, avg) of the last picture
+  // of Dolby Vision that went out converted to HDR10 or SDR
+  KODI::DOVI::CL1Seen m_lightSeen;
+  std::chrono::steady_clock::time_point m_lightDrawn;
+  std::array<int, 3> m_convertLight{-1, -1, -1};
+  unsigned int m_convertLightSerial = 0;
   unsigned int m_dvStepSeeksSeen = 0;
   //! A frame, as CDVStepDown is told of its presentation
   struct DVStepFrame

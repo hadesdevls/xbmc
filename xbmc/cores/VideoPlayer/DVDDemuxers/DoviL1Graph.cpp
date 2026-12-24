@@ -15,6 +15,7 @@
 #include "Util.h"
 #include "filesystem/File.h"
 #include "filesystem/SpecialProtocol.h"
+#include "jobs/JobManager.h"
 #include "messaging/ApplicationMessenger.h"
 #include "pictures/Picture.h"
 #include "settings/Settings.h"
@@ -30,6 +31,7 @@
 #include <cmath>
 #include <mutex>
 #include <thread>
+#include <utility>
 
 #include <fcntl.h>
 #include <sys/resource.h>
@@ -61,6 +63,12 @@ std::thread g_reader;
 std::atomic<bool> g_abort{false};
 std::atomic<unsigned int> g_generation{
     0}; // each file started: what a reader still publishing is checked against
+// Hades: the film is measured whole, or was; else it is drawn as it has played
+std::atomic<bool> g_whole{false};
+std::atomic<bool> g_drawing{false}; // an image of it is being made
+std::mutex g_seenLock; // the name of the last one, which goes when the film stops
+std::string g_seenImage;
+int g_seenVersion{0};
 
 std::string CacheFolder()
 {
@@ -80,6 +88,15 @@ void ClearProperties()
                           "hades.l1graph.mean", "hades.l1graph.duration"})
     CServiceBroker::GetAppMessenger()->PostMsg(TMSG_EXECUTE_BUILT_IN, -1, -1, nullptr,
                                                std::string("ClearProperty(") + key + ",home)");
+}
+
+//! The figures of a series, for its rows
+void SetFigures(const L1Series& s, double duration)
+{
+  SetHomeProperty("hades.l1graph.peak", std::to_string(std::lround(PqToNits(s.peakPq))));
+  SetHomeProperty("hades.l1graph.mean",
+                  std::to_string(std::lround(PqToNits(static_cast<unsigned int>(s.meanAvgPq)))));
+  SetHomeProperty("hades.l1graph.duration", std::to_string(std::lround(duration)));
 }
 
 //! The image of the series written (a new name each time, so that the interface does not keep an older one
@@ -110,10 +127,7 @@ bool Publish(const std::string& key,
   if (g_generation != generation)
     return false;
   SetHomeProperty("hades.l1graph.progress", std::to_string(progress));
-  SetHomeProperty("hades.l1graph.peak", std::to_string(std::lround(PqToNits(s.peakPq))));
-  SetHomeProperty("hades.l1graph.mean",
-                  std::to_string(std::lround(PqToNits(static_cast<unsigned int>(s.meanAvgPq)))));
-  SetHomeProperty("hades.l1graph.duration", std::to_string(std::lround(duration)));
+  SetFigures(s, duration);
   SetHomeProperty("hades.l1graph", image);
   return true;
 }
@@ -204,7 +218,10 @@ void Read(std::string path, std::string key, std::string cacheFile, unsigned int
   Source src;
   src.fd = open(path.c_str(), O_RDONLY | O_CLOEXEC);
   if (src.fd < 0)
+  {
+    g_whole = false;
     return;
+  }
   struct stat st;
   if (fstat(src.fd, &st) != 0)
   {
@@ -319,6 +336,8 @@ void Read(std::string path, std::string key, std::string cacheFile, unsigned int
 
   if (notDolbyVision)
   {
+    // (one whose Dolby Vision is made here, from HDR10+ or measured, has light to draw all the same)
+    g_whole = false;
     CLog::Log(LOGDEBUG, "Brightness graph: {} has no Dolby Vision RPU in its first {} packets",
               CURL::GetRedacted(path), PACKETS_WITHOUT_RPU);
     return;
@@ -383,12 +402,14 @@ void CL1Graph::Started(const CFileItem& item)
     if (XFILE::CFile().LoadFile(cacheFile, data) > 0 &&
         Deserialize(std::string(data.begin(), data.end()), series))
     {
+      g_whole = true;
       Publish(key, generation, FINAL, -1, series, static_cast<double>(series.buckets.size()), 100);
       return;
     }
   }
   std::unique_lock lock(g_lock);
   g_abort = false;
+  g_whole = true;
   g_reader = std::thread(Read, local, key, cacheFile, generation);
 }
 
@@ -400,7 +421,46 @@ void CL1Graph::Stopped()
   if (g_reader.joinable())
     g_reader.join();
   g_abort = false;
+  g_whole = false;
+  {
+    std::unique_lock seen(g_seenLock);
+    if (!g_seenImage.empty())
+      XFILE::CFile::Delete(std::exchange(g_seenImage, {}));
+  }
   ClearProperties();
+}
+
+void CL1Graph::ShowSeen(const L1Series& seen, double duration)
+{
+  if (g_whole || g_drawing.exchange(true))
+    return;
+  const auto settings = CServiceBroker::GetSettingsComponent()->GetSettings();
+  if (!settings || !settings->GetBool(SETTING))
+  {
+    g_drawing = false;
+    return;
+  }
+  CServiceBroker::GetJobManager()->Submit(
+      [series = seen, duration, generation = g_generation.load()]() mutable
+      {
+        Finish(series);
+        const std::vector<uint8_t> px = Draw(series, duration, WIDTH, HEIGHT);
+        std::unique_lock lock(g_seenLock);
+        const std::string image =
+            StringUtils::Format("special://temp/hades-brightness-seen-{}.png", ++g_seenVersion);
+        // (the film may have stopped, or another begun, since this was asked)
+        if (g_generation == generation &&
+            CPicture::CreateThumbnailFromSurface(px.data(), WIDTH, HEIGHT, WIDTH * 4, image))
+        {
+          if (!g_seenImage.empty())
+            XFILE::CFile::Delete(g_seenImage);
+          g_seenImage = image;
+          SetFigures(series, duration);
+          SetHomeProperty("hades.l1graph", image);
+        }
+        lock.unlock();
+        g_drawing = false;
+      });
 }
 
 } // namespace KODI::DOVI

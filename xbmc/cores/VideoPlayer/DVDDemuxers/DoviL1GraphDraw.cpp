@@ -119,15 +119,16 @@ std::vector<uint8_t> CL1Graph::Draw(const L1Series& series, double duration, int
     }
     const int avgRow = row(static_cast<unsigned int>(sum / count));
     for (int y = avgRow; y < height; ++y)
-      put(x, y, 230, 150, 40, 210); // the mean light, filled (amber)
+      put(x, y, 142, 153, 173,
+          210); // the mean light, filled (the grey blue of the film's own light)
     const int top = row(maxPq);
-    // the brightest frame, a line joined to the column before (light blue)
+    // the brightest frame, a line joined to the column before (the warm white of Hades)
     const int a = lastTop < 0 ? top : std::min(top, lastTop);
     const int b = lastTop < 0 ? top : std::max(top, lastTop);
     for (int y = a; y <= b; ++y)
     {
-      put(x, y, 120, 200, 255, 255);
-      put(x, y + 1, 120, 200, 255, 255);
+      put(x, y, 255, 222, 179, 255);
+      put(x, y + 1, 255, 222, 179, 255);
     }
     lastTop = top;
   }

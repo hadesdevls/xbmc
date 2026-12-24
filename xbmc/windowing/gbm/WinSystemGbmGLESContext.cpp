@@ -37,6 +37,7 @@
 #include "cores/RetroPlayer/rendering/VideoRenderers/RPRendererOpenGLES.h"
 #include "cores/VideoPlayer/DVDCodecs/DVDFactoryCodec.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecDRMPRIME.h"
+#include "cores/VideoPlayer/DVDDemuxers/DoviL1Graph.h"
 #include "cores/VideoPlayer/Process/gbm/ProcessInfoGBM.h"
 #include "cores/VideoPlayer/VideoRenderers/HwDecRender/RendererDRMPRIME.h"
 #include "cores/VideoSettings.h"
@@ -7205,6 +7206,20 @@ int CWinSystemGbmGLESContext::RenderDVConversion(const CDVBridgeGLES::Layer& lay
                 m_dvConvertWithout, false, false);
   m_dvConvertShown = std::chrono::steady_clock::now();
   m_conversionCopied = true;
+  // Hades: the light of this picture, for the player information (once for a picture shown again)
+  if (reconstructed && (serial == 0 || serial != m_convertLightSerial))
+  {
+    m_convertLightSerial = serial;
+    dvbridge_level1 light{};
+    if (dvbridge_level1_effective(metadata.Data(), metadata.Size(), &light))
+    {
+      m_convertLight = {static_cast<int>(light.l1[0]), static_cast<int>(light.l1[1]),
+                        static_cast<int>(light.l1[2])};
+      m_lightSeen.Picture(m_convertLight[1], m_convertLight[2]);
+    }
+    else
+      m_convertLight = {-1, -1, -1};
+  }
   // Hades: a picture that the bridge drew, not one shown again (the same serial: the pause, each
   // refresh), for the power profile of the GPU (GPUPOWER)
   if (reconstructed && m_gpuPower && (serial == 0 || serial != m_gpuPowerSerial))
@@ -15373,6 +15388,14 @@ void CWinSystemGbmGLESContext::PublishDVInfo(bool force)
     if (depth == DVDepth::EIGHT)
       info["hades.dv.depthwhy"] = HDRShallowWhy();
   }
+  // Hades: a picture converted to HDR10 or SDR has the light of its scene too
+  if (converted && m_convertLight[0] >= 0)
+  {
+    const auto& l1 = m_convertLight; // (min, max, avg)
+    info["hades.dv.l1"] = StringUtils::Format("{:.4f} / {:.0f} / {:.0f}", PQToNits(l1[0]),
+                                              PQToNits(l1[2]), PQToNits(l1[1]));
+    info["hades.dv.l1pq"] = StringUtils::Format("{} / {} / {}", l1[0], l1[2], l1[1]);
+  }
   if (native && m_dvBridge && m_dvBridge->GetPresentedDetail().valid)
   {
     const auto& d = m_dvBridge->GetPresentedDetail();
@@ -15796,6 +15819,20 @@ void CWinSystemGbmGLESContext::WatchPlayback(const std::map<std::string, std::st
     facts.seeks = m_dvStepSeeks.load(std::memory_order_relaxed);
   }
   KODI::UTILS::CPlaybackWatch::Get().Look(facts, now);
+
+  // Hades: ... and the light of the film as it plays, drawn while the player information is open: at once
+  // when it opens, and then every few seconds (CL1Graph::ShowSeen())
+  const bool steady = facts.video != 0 && !player->IsPaused() && player->GetPlaySpeed() == 1.0f &&
+                      !CServiceBroker::GetDataCacheCore().IsSeeking();
+  m_lightSeen.Look(facts.video, facts.seeks, facts.video ? player->GetTime() / 1000.0 : 0.0,
+                   steady);
+  if (!m_playerInfoPage)
+    m_lightDrawn = {};
+  else if (now - m_lightDrawn >= std::chrono::seconds(5) && m_lightSeen.TakeNew())
+  {
+    m_lightDrawn = now;
+    KODI::DOVI::CL1Graph::ShowSeen(m_lightSeen.Series(), player->GetTotalTime() / 1000.0);
+  }
 }
 
 void CWinSystemGbmGLESContext::UpdateMiniInfo(unsigned int video,
@@ -18102,6 +18139,12 @@ void CWinSystemGbmGLESContext::DVBridgeFrameShown(bool shown, double pts, unsign
     m_tunnelLastFailed = 0;
     if (tunnelSerial || m_outputHandover.HeldHdr10Tunnel())
       return; // A working HDR tunnel says nothing about Dolby Vision retries.
+    // Hades: the light of this picture, for the graph of the player information
+    if (m_dvBridge && m_dvBridge->GetPresentedDetail().valid)
+    {
+      const auto& l1 = m_dvBridge->GetPresentedDetail().l1; // (min, avg, max)
+      m_lightSeen.Picture(l1[2], l1[1]);
+    }
     // A minute of playback shown natively (the time between distinct frames, at most 100 ms each,
     // so a pause does not count; a few frames that could not be shown do not start it again):
     // native output works, and a later failure waits only for the next video.
