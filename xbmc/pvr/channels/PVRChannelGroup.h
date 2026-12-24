@@ -58,7 +58,23 @@ public:
   static const int INVALID_GROUP_ID = -1;
 
   /*!
-   * @brief Create a new channel group instance.
+   * @brief Create a channel group of the given type. Groups are made with this, never with
+   * make_shared alone: a group gets the changes of the channel group settings once it is owned by
+   * a shared_ptr, which those changes hold while they call it.
+   * @param args The arguments of the constructor of the group type.
+   * @return The group.
+   */
+  template<typename T, typename... Args>
+  static std::shared_ptr<T> Create(Args&&... args)
+  {
+    auto group = std::make_shared<T>(std::forward<Args>(args)...);
+    const std::shared_ptr<CPVRChannelGroup> baseGroup = group;
+    baseGroup->GetSettings()->RegisterCallback(baseGroup);
+    return group;
+  }
+
+  /*!
+   * @brief Create a new channel group instance. Use Create().
    * @param path The channel group path.
    * @param allChannelsGroup The channel group containing all TV or radio channels.
    */

@@ -15,7 +15,17 @@
 #include "settings/Settings.h"
 #include "settings/lib/Setting.h"
 
+#include <algorithm>
+#include <mutex>
+
 using namespace PVR;
+
+std::shared_ptr<CPVRChannelGroupSettings> CPVRChannelGroupSettings::Create()
+{
+  auto groupSettings = std::make_shared<CPVRChannelGroupSettings>();
+  groupSettings->m_settings->RegisterCallback(groupSettings);
+  return groupSettings;
+}
 
 CPVRChannelGroupSettings::CPVRChannelGroupSettings()
   : m_settings(std::make_unique<CPVRSettings>(
@@ -27,8 +37,6 @@ CPVRChannelGroupSettings::CPVRChannelGroupSettings()
   UpdateUseBackendChannelOrder();
   UpdateUseBackendChannelNumbers();
   UpdateStartGroupChannelNumbersFromOne();
-
-  m_settings->RegisterCallback(this);
 }
 
 CPVRChannelGroupSettings::~CPVRChannelGroupSettings()
@@ -41,67 +49,90 @@ void CPVRChannelGroupSettings::OnSettingChanged(const std::shared_ptr<const CSet
   if (!setting)
     return;
 
+  void (IChannelGroupSettingsCallback::*changed)() = nullptr;
+
   const std::string& settingId = setting->GetId();
   if (settingId == CSettings::CSettings::SETTING_PVRMANAGER_BACKENDCHANNELORDER)
   {
     if (UseBackendChannelOrder() != UpdateUseBackendChannelOrder())
-    {
-      for (const auto& callback : m_callbacks)
-        callback->UseBackendChannelOrderChanged();
-    }
+      changed = &IChannelGroupSettingsCallback::UseBackendChannelOrderChanged;
   }
   else if (settingId == CSettings::SETTING_PVRMANAGER_USEBACKENDCHANNELNUMBERS ||
            settingId == CSettings::SETTING_PVRMANAGER_USEBACKENDCHANNELNUMBERSALWAYS)
   {
     if (UseBackendChannelNumbers() != UpdateUseBackendChannelNumbers())
-    {
-      for (const auto& callback : m_callbacks)
-        callback->UseBackendChannelNumbersChanged();
-    }
+      changed = &IChannelGroupSettingsCallback::UseBackendChannelNumbersChanged;
   }
   else if (settingId == CSettings::SETTING_PVRMANAGER_STARTGROUPCHANNELNUMBERSFROMONE)
   {
     if (StartGroupChannelNumbersFromOne() != UpdateStartGroupChannelNumbersFromOne())
+      changed = &IChannelGroupSettingsCallback::StartGroupChannelNumbersFromOneChanged;
+  }
+
+  if (!changed)
+    return;
+
+  // The channel groups are held until their calls end: a group that goes meanwhile, on another
+  // thread, is not destroyed under a call. Releasing them may destroy groups here; this instance
+  // is held by the call of m_settings that brought the change. Nothing of it is used after.
+  std::vector<std::shared_ptr<IChannelGroupSettingsCallback>> callbacks;
+  {
+    std::unique_lock lock(m_critSection);
+    for (const auto& [_, weakCallback] : m_callbacks)
     {
-      for (const auto& callback : m_callbacks)
-        callback->StartGroupChannelNumbersFromOneChanged();
+      if (auto callback = weakCallback.lock())
+        callbacks.emplace_back(std::move(callback));
     }
   }
+
+  for (const auto& callback : callbacks)
+    ((*callback).*changed)();
 }
 
-void CPVRChannelGroupSettings::RegisterCallback(IChannelGroupSettingsCallback* callback)
+void CPVRChannelGroupSettings::RegisterCallback(
+    const std::shared_ptr<IChannelGroupSettingsCallback>& callback)
 {
-  m_callbacks.insert(callback);
+  if (!callback)
+    return;
+
+  std::unique_lock lock(m_critSection);
+  if (std::ranges::none_of(m_callbacks, [&callback](const auto& entry)
+                           { return entry.first == callback.get(); }))
+    m_callbacks.emplace_back(callback.get(), callback);
 }
 
 void CPVRChannelGroupSettings::UnregisterCallback(IChannelGroupSettingsCallback* callback)
 {
-  m_callbacks.erase(callback);
+  std::unique_lock lock(m_critSection);
+  std::erase_if(m_callbacks, [callback](const auto& entry) { return entry.first == callback; });
 }
 
 bool CPVRChannelGroupSettings::UpdateUseBackendChannelOrder()
 {
-  m_bUseBackendChannelOrder =
+  const bool useBackendChannelOrder =
       m_settings->GetBoolValue(CSettings::SETTING_PVRMANAGER_BACKENDCHANNELORDER);
-  return m_bUseBackendChannelOrder;
+  m_bUseBackendChannelOrder = useBackendChannelOrder;
+  return useBackendChannelOrder;
 }
 
 bool CPVRChannelGroupSettings::UpdateUseBackendChannelNumbers()
 {
   const size_t enabledClientAmount =
       CServiceBroker::GetPVRManager().Clients()->EnabledClientAmount();
-  m_bUseBackendChannelNumbers =
+  const bool useBackendChannelNumbers =
       m_settings->GetBoolValue(CSettings::SETTING_PVRMANAGER_USEBACKENDCHANNELNUMBERS) &&
       (enabledClientAmount == 1 ||
        (m_settings->GetBoolValue(CSettings::SETTING_PVRMANAGER_USEBACKENDCHANNELNUMBERSALWAYS) &&
         enabledClientAmount > 1));
-  return m_bUseBackendChannelNumbers;
+  m_bUseBackendChannelNumbers = useBackendChannelNumbers;
+  return useBackendChannelNumbers;
 }
 
 bool CPVRChannelGroupSettings::UpdateStartGroupChannelNumbersFromOne()
 {
-  m_bStartGroupChannelNumbersFromOne =
+  const bool startGroupChannelNumbersFromOne =
       m_settings->GetBoolValue(CSettings::SETTING_PVRMANAGER_STARTGROUPCHANNELNUMBERSFROMONE) &&
       !UseBackendChannelNumbers();
-  return m_bStartGroupChannelNumbersFromOne;
+  m_bStartGroupChannelNumbersFromOne = startGroupChannelNumbersFromOne;
+  return startGroupChannelNumbersFromOne;
 }

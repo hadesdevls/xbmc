@@ -29,7 +29,15 @@ class CPVRChannelGroups : public ISettingCallback
 {
 public:
   /*!
-   * @brief Create a new group container.
+   * @brief Create a new group container. Containers are made with this, never with make_shared
+   * alone: a container gets the changes of its settings once it is owned by a shared_ptr.
+   * @param bRadio True if this is a container for radio channels, false if it is for tv channels.
+   * @return The container.
+   */
+  static std::shared_ptr<CPVRChannelGroups> Create(bool bRadio);
+
+  /*!
+   * @brief Create a new group container. Use Create().
    * @param bRadio True if this is a container for radio channels, false if it is for tv channels.
    */
   explicit CPVRChannelGroups(bool bRadio);

@@ -123,7 +123,7 @@ std::vector<std::shared_ptr<CPVRChannelGroup>> CPVRChannelGroupMergedByName::Cre
         CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(859), name)};
     const CPVRChannelsPath path{allChannelsGroup->IsRadio(), groupName, PVR_GROUP_CLIENT_ID_LOCAL};
     const std::shared_ptr<CPVRChannelGroup> mergedByNameGroup{
-        std::make_shared<CPVRChannelGroupMergedByName>(path, allChannelsGroup)};
+        CPVRChannelGroup::Create<CPVRChannelGroupMergedByName>(path, allChannelsGroup)};
     mergedByNameGroup->SetClientGroupName(name);
     addedGroups.emplace_back(mergedByNameGroup);
   }

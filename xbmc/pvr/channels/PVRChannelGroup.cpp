@@ -39,7 +39,8 @@ CPVRChannelGroup::CPVRChannelGroup(const CPVRChannelsPath& path,
   : m_allChannelsGroup(allChannelsGroup),
     m_path(path)
 {
-  GetSettings()->RegisterCallback(this);
+  // registered for the changes of the settings by Create(), once it is owned by a shared_ptr
+  GetSettings();
 }
 
 CPVRChannelGroup::~CPVRChannelGroup()
@@ -72,7 +73,7 @@ std::shared_ptr<CPVRChannelGroupSettings> CPVRChannelGroup::GetSettings() const
     }
     else
     {
-      m_settings = std::make_shared<CPVRChannelGroupSettings>();
+      m_settings = CPVRChannelGroupSettings::Create();
       m_settingsSingleton = m_settings;
     }
   }

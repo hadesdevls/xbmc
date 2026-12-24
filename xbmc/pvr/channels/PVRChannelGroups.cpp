@@ -38,13 +38,19 @@
 
 using namespace PVR;
 
+std::shared_ptr<CPVRChannelGroups> CPVRChannelGroups::Create(bool bRadio)
+{
+  auto groups = std::make_shared<CPVRChannelGroups>(bRadio);
+  groups->m_settings->RegisterCallback(groups);
+  return groups;
+}
+
 CPVRChannelGroups::CPVRChannelGroups(bool bRadio)
   : m_bRadio(bRadio),
     m_settings(std::make_unique<CPVRSettings>(
         SettingsContainer({CSettings::SETTING_PVRMANAGER_BACKENDCHANNELGROUPSORDER}))),
     m_channelGroupFactory(std::make_shared<CPVRChannelGroupFactory>())
 {
-  m_settings->RegisterCallback(this);
 }
 
 CPVRChannelGroups::~CPVRChannelGroups()
