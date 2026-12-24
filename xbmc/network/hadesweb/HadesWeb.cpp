@@ -652,7 +652,7 @@ void CHadesWeb::Perform(uint64_t ticket, Level level, const Order& order)
   const PARTS::CAnswer answer([this, ticket](Result result, Bytes&& given, CChannel::What what)
                               { Done(ticket, result, std::move(given), what); });
   if (order.op == Op::COVER)
-    return player->IsPlaying() ? PARTS::GivePicture(g_application.CurrentFileItem(), false, 480, answer) : answer(Result::NOTHING);
+    return player->IsPlaying() ? PARTS::GiveCover(g_application.CurrentFileItem(), answer) : answer(Result::NOTHING);
 
   const auto power = CServiceBroker::GetAppComponents().GetComponent<CApplicationPowerHandling>();
   if (!OnlyLooks(order.op))
@@ -896,8 +896,8 @@ void CHadesWeb::Gather()
       now["chapters"] = chapters;
       now["chapter"] = player->GetChapter();
     }
-    if (const std::string cover = PARTS::PictureName(item); !cover.empty())
-      now["cover"] = StringUtils::Format("{:x}", std::hash<std::string>{}(cover));
+    if (const std::string cover = PARTS::CoverName(item); !cover.empty())
+      now["cover"] = cover;
   }
   sections.emplace_back("now", Level::GUEST, JsonToTell(now));
 

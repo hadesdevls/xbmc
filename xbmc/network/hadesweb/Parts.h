@@ -114,8 +114,13 @@ void StopLibrary();
 std::string LabelOf(const CFileItem& item);
 //! What the picture of an item goes by, so that a phone knows when it is another; empty: it has none that is known
 std::string PictureName(const CFileItem& item);
-//! It, as a small JPEG, away from the application thread. \param wide the one that lies down, if there is
+//! It, as a JPEG so wide, away from the application thread. \param wide the one that lies down, if there is
 void GivePicture(const CFileItem& item, bool wide, uint32_t most, const CAnswer& answer);
+//! That of what plays, which a phone shows from side to side: from what Kodi keeps of it, at once, and from the original
+//! as soon as it is here
+void GiveCover(const CFileItem& item, const CAnswer& answer);
+//! PictureName(), and another name when GiveCover() has the original: whoever has the first one asks again
+std::string CoverName(const CFileItem& item);
 
 // ---- the picture: what is tried, the profiles, the analyser, the signal (WebPicture.cpp)
 void Picture(const Order& order, const CAnswer& answer);

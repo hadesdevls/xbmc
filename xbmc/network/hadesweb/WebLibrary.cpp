@@ -30,6 +30,7 @@
 #include "guilib/GUIWindowManager.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
 #include "guilib/Texture.h"
+#include "imagefiles/ImageFileURL.h"
 #include "input/actions/Action.h"
 #include "input/actions/ActionIDs.h"
 #include "jobs/JobManager.h"
@@ -129,6 +130,38 @@ std::string Art(const CFileItem& item, bool wide)
     if (const std::string art = item.GetArt(kind); !art.empty() && !StringUtils::StartsWith(art, "Default"))
       return art;
   return "";
+}
+
+// ---- their pictures
+
+// What Kodi keeps of a poster is 720 tall, and a phone shows it from side to side, up to 1200 dots
+constexpr uint32_t SMALL_COVER = 480;
+constexpr uint32_t COVER = 1080;
+
+//! The original of what plays, or empty until it is here
+struct Cover
+{
+  std::string of; //!< PictureName()
+  Bytes image;
+};
+Cover g_cover;
+
+Bytes Jpeg(CTexture& texture, uint32_t width)
+{
+  uint32_t w = width, h = width * 3 / 2;
+  uint8_t* data = nullptr;
+  size_t size = 0;
+  const bool made = CPicture::ResizeTexture("cover.jpg", &texture, w, h, data, size);
+  const std::unique_ptr<uint8_t[]> owned(data);
+  return made ? Bytes(data, data + size) : Bytes();
+}
+
+//! A large one goes in parts
+void Say(Bytes&& image, const CAnswer& answer)
+{
+  if (image.size() <= CChannel::MOST_PACKET - 256)
+    return answer.Picture(std::move(image));
+  answer.Data(std::string(image.begin(), image.end()));
 }
 
 std::string Title(const CFileItem& item)
@@ -606,19 +639,51 @@ void GivePicture(const CFileItem& item, bool wide, uint32_t most, const CAnswer&
         const std::string art = Art(*one, wide);
         const std::string cached = art.empty() ? "" : CServiceBroker::GetTextureCache()->CacheImage(art);
         const auto texture = cached.empty() ? nullptr : CTexture::LoadFromFile(cached, most, most * 3 / 2, CAspectRatio::KEEP);
-        for (const uint32_t width : {most, most * 2 / 3, most * 2 / 5})
-        {
-          uint32_t w = width, h = width * 3 / 2;
-          uint8_t* data = nullptr;
-          size_t size = 0;
-          const bool made = texture && CPicture::ResizeTexture("cover.jpg", texture.get(), w, h, data, size);
-          const std::unique_ptr<uint8_t[]> owned(data);
-          if (made && size <= CChannel::MOST_PACKET - 256)
-            return answer.Picture(Bytes(data, data + size));
-        }
-        answer(Result::NOTHING);
+        Say(texture ? Jpeg(*texture, most) : Bytes(), answer);
       },
       CJob::PRIORITY_NORMAL);
+}
+
+void GiveCover(const CFileItem& item, const CAnswer& answer)
+{
+  const std::string name = PictureName(item);
+  if (g_cover.of == name && !g_cover.image.empty())
+    return Say(Bytes(g_cover.image), answer);
+  GivePicture(item, false, SMALL_COVER, answer);
+  if (name.empty() || g_cover.of == name)
+    return;
+  g_cover = {name, {}};
+  // (it may come from the internet and take long: nobody waits for it)
+  CServiceBroker::GetJobManager()->Submit(
+      [one = std::make_shared<CFileItem>(item), name]
+      {
+        if (Art(*one, false).empty() && one->HasVideoInfoTag() && one->GetVideoInfoTag()->m_iDbId > 0)
+          CVideoThumbLoader().FillLibraryArt(*one);
+        const std::string art = Art(*one, false);
+        const IMAGE_FILES::CImageFileURL url(art);
+        // (one that Kodi makes, from the video itself, has no original)
+        if (art.empty() || url.IsSpecialImage())
+          return;
+        const auto texture = CTexture::LoadFromFile(url.GetTargetFile(), COVER, COVER * 3 / 2, CAspectRatio::KEEP);
+        if (!texture || texture->GetOrientation() || texture->GetWidth() <= SMALL_COVER)
+          return;
+        if (Bytes image = Jpeg(*texture, COVER); !image.empty() && image.size() <= CChannel::MOST_DATA)
+          OnApplication(
+              [name, image = std::move(image)]() mutable
+              {
+                if (g_cover.of == name)
+                  g_cover.image = std::move(image);
+              });
+      },
+      CJob::PRIORITY_LOW);
+}
+
+std::string CoverName(const CFileItem& item)
+{
+  const std::string name = PictureName(item);
+  if (name.empty())
+    return "";
+  return StringUtils::Format("{:x}{}", std::hash<std::string>{}(name), g_cover.of == name && !g_cover.image.empty() ? "+" : "");
 }
 
 void Library(const Order& order, const CAnswer& answer)
@@ -664,11 +729,11 @@ void Library(const Order& order, const CAnswer& answer)
   switch (order.op)
   {
     case Op::ART:
-      return GivePicture(*item, true, 480, answer);
+      return GivePicture(*item, true, 720, answer);
     case Op::CARD:
       return answer(Card(item));
     case Op::CARD_ART:
-      return GivePicture(*item, true, 720, answer);
+      return GivePicture(*item, true, 1080, answer);
     case Op::PLAY:
     case Op::PLAY_ANEW:
       return Play(item, order.op == Op::PLAY_ANEW, answer);
