@@ -1335,8 +1335,9 @@ bool RefreshRateFixed()
 const char* DVDisplayReasonText(std::string_view code)
 {
   if (code == "invalid")
-    return "the display's Dolby Vision block is in an EDID block that is not valid, or there are "
-           "several (see [display-info] above)";
+    return "the display's Dolby Vision block is not read: it is in an EDID block that is not "
+           "valid, or there are several different ones, or it is too short (see [display-info] "
+           "above and the line on the EDID below)";
   if (code == "legacy")
     return "the display advertises Dolby Vision only with the older signalling, the HDMI 1.4b "
            "vendor InfoFrame (a version 0 block, the 15-byte version 1 block, or the 12-byte one "
@@ -1517,6 +1518,16 @@ bool CWinSystemGbm::SupportsNativeDVOutput(bool anyMode) const
     {
       m_dvOutputStatus = status;
       CLog::Log(LOGINFO, "DVBridge: native Dolby Vision output {}", status);
+    }
+    // Hades: where the display is not taken for its EDID, the shape of that EDID, once for each
+    // (without debug logging: the next report of "the display does not advertise Dolby Vision
+    // Standard" says whether its block is missing, somewhere that is not read, or broken)
+    const std::string_view why = code;
+    if (info && (why == "display" || why == "invalid") && info->EdidShape() != m_dvEdidShapeLogged)
+    {
+      m_dvEdidShapeLogged = info->EdidShape();
+      CLog::Log(LOGINFO, "DVBridge: the display's EDID, as native output reads it: {}",
+                m_dvEdidShapeLogged);
     }
   }
   return reason == nullptr;
@@ -1862,7 +1873,19 @@ bool CWinSystemGbm::CheckDisplayChange(bool& another)
   const unsigned int hotplugs = m_displayWatch ? m_displayWatch->Hotplugs() : 0;
   const bool hotplug = hotplugs != m_lookHotplugs;
   m_lookHotplugs = hotplugs;
-  const CDisplayLook::Read how = CDisplayLook::HowToRead(m_dvDisplaySeen, m_dvDisabled, hotplug);
+  // Hades: an EDID with a copy of its block 0 was not read whole (CDisplayInfo::BaseBlockCopy()):
+  // the output is probed once more for it, with the first video that starts after it was read
+  // (where it is probed anyway, nothing more is asked of the display)
+  const bool baseCopy = info && info->BaseBlockCopy() && m_displayEdid != m_baseCopyProbedEdid;
+  if (baseCopy)
+    m_baseCopyProbedEdid = m_displayEdid;
+  const CDisplayLook::Read how =
+      CDisplayLook::HowToRead(m_dvDisplaySeen, m_dvDisabled, hotplug, baseCopy);
+  if (baseCopy)
+    CLog::Log(LOGINFO,
+              "DVBridge: the display's EDID has a copy of its block 0 at block {} (it was not read "
+              "whole): the output is probed again, once for that EDID",
+              info->BaseBlockCopy());
   const auto lookStart = std::chrono::steady_clock::now();
   drmModeConnector* probed =
       how == CDisplayLook::Read::PROBE
@@ -1912,6 +1935,9 @@ bool CWinSystemGbm::CheckDisplayChange(bool& another)
             std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - lookStart)
                 .count(),
             outcome.adopt ? "another EDID" : same ? "the same EDID" : "no EDID that can be read");
+  if (baseCopy && same)
+    CLog::Log(LOGINFO, "DVBridge: the EDID read again is the same one, with the copy of block 0: "
+                       "it is used as it is (the copy is no CTA block, and nothing of it is taken)");
   if (outcome.unread)
   {
     if (!m_dvEdidUnread.exchange(true))

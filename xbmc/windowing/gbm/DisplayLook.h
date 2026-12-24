@@ -55,9 +55,11 @@ public:
   //! \param dvSeen a display that offered Dolby Vision was seen in this session
   //! \param dvDisabled native output is disabled after a failure
   //! \param hotplug a hot-plug event of the device came since the last look
-  static Read HowToRead(bool dvSeen, bool dvDisabled, bool hotplug)
+  //! \param baseCopy (Hades) the EDID known has a copy of its block 0 and was not probed again for
+  //!        it (CDisplayInfo::BaseBlockCopy()): it was not read whole, and is probed once more
+  static Read HowToRead(bool dvSeen, bool dvDisabled, bool hotplug, bool baseCopy = false)
   {
-    return dvSeen || dvDisabled || hotplug ? Read::PROBE : Read::CURRENT;
+    return dvSeen || dvDisabled || hotplug || baseCopy ? Read::PROBE : Read::CURRENT;
   }
 
   //! What a look that found an EDID changes
