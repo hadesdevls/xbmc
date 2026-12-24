@@ -26,10 +26,12 @@ endif()
 if(TARGET ${APP_NAME_LC}::OpenGLES)
   list(APPEND SOURCES WinSystemGbmGLESContext.cpp
                       WinSystemGbmGLESStereo.cpp
-                      OwnScanout.cpp)
+                      OwnScanout.cpp
+                      StereoRowInterleave.cpp)
   list(APPEND HEADERS WinSystemGbmGLESContext.h
                       OwnScanout.h
                       StereoGap.h
+                      StereoRowInterleave.h
                       WholeBuffer.h
                       DeepColourLock.h
                       HdrMoreBits.h

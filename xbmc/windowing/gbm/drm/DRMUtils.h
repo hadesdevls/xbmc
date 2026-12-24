@@ -274,6 +274,9 @@ public:
   //! \brief Every mode of the output with its 3D layout, in the order of the connector: the
   //! index of a mode is the strId of its RESOLUTION_INFO. Empty without an output.
   std::vector<STEREO::Mode> GetStereoModes() const;
+  //! \brief Hades: the index of the display's preferred mode (DRM_MODE_TYPE_PREFERRED), of no 3D
+  //! layout; -1 where it names none (STEREO::OwnSizeMode())
+  int GetPreferredModeIndex() const;
   //! \brief What Kodi is told of the mode at an index of the connector, also of one that
   //! GetModes() leaves out
   //! \return whether there is such a mode

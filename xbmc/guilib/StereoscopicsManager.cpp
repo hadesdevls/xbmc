@@ -42,6 +42,7 @@
 #include "windowing/WinSystem.h"
 
 #include <stdlib.h>
+#include <utility>
 
 struct StereoModeMap
 {
@@ -71,6 +72,9 @@ static const struct StereoModeMap VideoModeToGuiModeMap[] = {
 static const struct StereoModeMap StringToGuiModeMap[] = {
     {"off", RenderStereoMode::OFF},
     {"split_vertical", RenderStereoMode::SPLIT_VERTICAL},
+    // Hades: side by side with each eye whole (StereoOutputChoice.h)
+    {"split_vertical_full", RenderStereoMode::SPLIT_VERTICAL_FULL},
+    {"side_by_side_full", RenderStereoMode::SPLIT_VERTICAL_FULL}, // alias
     {"side_by_side", RenderStereoMode::SPLIT_VERTICAL}, // alias
     {"sbs", RenderStereoMode::SPLIT_VERTICAL}, // alias
     {"split_horizontal", RenderStereoMode::SPLIT_HORIZONTAL},
@@ -133,6 +137,13 @@ void CStereoscopicsManager::SetStereoMode(const RenderStereoMode mode)
   if (mode == RenderStereoMode::AUTO)
     applyMode = GetStereoModeOfPlayingVideo();
 
+  // Hades: side by side with each eye whole is drawn side by side, and goes out in a mode twice as
+  // wide where the display has one (CWinSystem::SetStereoWholeEyes()); anything else asks for none
+  const bool wholeEyes = mode == RenderStereoMode::SPLIT_VERTICAL_FULL;
+  applyMode = KODI::GUILIB::STEREO_OUTPUT::DrawnFor(applyMode);
+  const bool wholeEyesChanged = std::exchange(m_wholeEyesAsked, wholeEyes) != wholeEyes;
+  m_wholeEyesShown = CServiceBroker::GetWinSystem()->SetStereoWholeEyes(wholeEyes);
+
   // Hades: a display takes frame packing, the layout that keeps every line of both eyes, only
   // with the eyes one above the other. Side by side of the automatic mode (the video's own) is
   // drawn one above the other where the window system says that this gives frame packing. The
@@ -153,9 +164,31 @@ void CStereoscopicsManager::SetStereoMode(const RenderStereoMode mode)
         CLog::Log(LOGINFO,
                   "StereoscopicsManager: side by side as chosen (not the automatic mode): it is "
                   "drawn and sent side by side, also where the display takes frame packing");
+      // (Hades: a change of the setting from here: OnSettingChanged())
+      m_settingFromHere = true;
       m_settings->SetInt(CSettings::SETTING_VIDEOSCREEN_STEREOSCOPICMODE,
                          static_cast<int>(applyMode));
+      m_settingFromHere = false;
     }
+  }
+  // Hades: side by side drawn as before, asked to go out with each eye whole or no longer: the same
+  // layout in another mode, for which the resolution is set once more (UpdateStereoOutput()), and
+  // said
+  else if (wholeEyesChanged && applyMode == currentMode &&
+           applyMode == RenderStereoMode::SPLIT_VERTICAL)
+  {
+    CLog::Log(LOGINFO, "StereoscopicsManager: side by side {}",
+              wholeEyes ? (m_wholeEyesShown ? "with each eye whole, in a mode twice as wide"
+                                            : "with each eye whole asked, but the display has no "
+                                              "mode twice as wide at this refresh rate")
+                        : "as half of the width each, no longer with each eye whole");
+    CServiceBroker::GetAppMessenger()->PostMsg(
+        TMSG_SETVIDEORESOLUTION,
+        static_cast<int>(CServiceBroker::GetWinSystem()->GetGfxContext().GetVideoResolution()), 1);
+    CGUIDialogKaiToast::QueueNotification(
+        CGUIDialogKaiToast::Info,
+        CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(36501),
+        LabelOfOutput(applyMode));
   }
 }
 
@@ -247,7 +280,21 @@ RenderStereoMode CStereoscopicsManager::GetStereoModeByUserChoice() const
       selectableModes.push_back(selectableMode);
       const std::string label = GetLabelForStereoMode(static_cast<RenderStereoMode>(i));
       pDlgSelect->Add(label);
-      if (mode == selectableMode)
+      // (Hades: side by side with each eye whole, where it was asked for, is the one selected)
+      if (mode == selectableMode &&
+          !(selectableMode == RenderStereoMode::SPLIT_VERTICAL && m_wholeEyesAsked))
+        pDlgSelect->SetSelected(label);
+    }
+
+    // Hades: side by side with each eye whole after side by side, where the window system has it
+    if (i == static_cast<int>(RenderStereoMode::SPLIT_VERTICAL) &&
+        CServiceBroker::GetWinSystem()->OffersStereoWholeEyes() &&
+        CServiceBroker::GetRenderSystem()->SupportsStereo(RenderStereoMode::SPLIT_VERTICAL))
+    {
+      selectableModes.push_back(RenderStereoMode::SPLIT_VERTICAL_FULL);
+      const std::string label = GetLabelForStereoMode(RenderStereoMode::SPLIT_VERTICAL_FULL);
+      pDlgSelect->Add(label);
+      if (mode == RenderStereoMode::SPLIT_VERTICAL && m_wholeEyesAsked)
         pDlgSelect->SetSelected(label);
     }
 
@@ -298,8 +345,16 @@ std::string CStereoscopicsManager::GetLabelForStereoMode(const RenderStereoMode 
       msgId = 36510;
       break;
     case RenderStereoMode::INTERLACED:
+      // Hades: for a passive 3D TV, where Hades interleaves the lines itself
+      // (CRenderSystemBase::DrawsInterlacedAsTopAndBottom())
+      if (CServiceBroker::GetRenderSystem() &&
+          CServiceBroker::GetRenderSystem()->DrawsInterlacedAsTopAndBottom())
+        return CGUIUtils::GetHadesString(63531, 55531);
       msgId = 36507;
       break;
+    case RenderStereoMode::SPLIT_VERTICAL_FULL:
+      // Hades: side by side with each eye whole (StereoOutputChoice.h)
+      return CGUIUtils::GetHadesString(63530, 55530);
     case RenderStereoMode::CHECKERBOARD:
       msgId = 36511;
       break;
@@ -413,6 +468,13 @@ void CStereoscopicsManager::OnSettingChanged(const std::shared_ptr<const CSettin
 
   if (settingId == CSettings::SETTING_VIDEOSCREEN_STEREOSCOPICMODE)
   {
+    // Hades: a mode set elsewhere than SetStereoMode() (the list of the current mode, JSON-RPC) asks
+    // for no output of side by side with each eye whole
+    if (!m_settingFromHere && m_wholeEyesAsked)
+    {
+      m_wholeEyesAsked = false;
+      m_wholeEyesShown = CServiceBroker::GetWinSystem()->SetStereoWholeEyes(false);
+    }
     RenderStereoMode mode = GetStereoMode();
     CLog::Log(LOGDEBUG, "StereoscopicsManager: stereo mode setting changed to {}",
               ConvertGuiStereoModeToString(mode));
@@ -551,16 +613,25 @@ void CStereoscopicsManager::ApplyStereoMode(const RenderStereoMode mode, bool no
       }
     }
 
-    // Hades: over/under drawn for frame packing is said as frame packing, what goes to the
-    // display (STEREO_OUTPUT::DrawnForFramePacking())
+    // Hades: over/under drawn for frame packing is said as frame packing, and side by side with each
+    // eye whole as such, what goes to the display (LabelOfOutput())
     if (notify)
       CGUIDialogKaiToast::QueueNotification(
           CGUIDialogKaiToast::Info,
           CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(36501),
-          mode == RenderStereoMode::SPLIT_HORIZONTAL && m_drawnForFramePacking
-              ? CGUIUtils::GetHadesString(62990, 54990)
-              : GetLabelForStereoMode(mode));
+          LabelOfOutput(mode));
   }
+}
+
+std::string CStereoscopicsManager::LabelOfOutput(RenderStereoMode mode) const
+{
+  // (STEREO_OUTPUT::DrawnForFramePacking())
+  if (mode == RenderStereoMode::SPLIT_HORIZONTAL && m_drawnForFramePacking)
+    return CGUIUtils::GetHadesString(62990, 54990);
+  // (CWinSystem::SetStereoWholeEyes(): asked, and possible for the resolution of the video)
+  if (mode == RenderStereoMode::SPLIT_VERTICAL && m_wholeEyesShown)
+    return GetLabelForStereoMode(RenderStereoMode::SPLIT_VERTICAL_FULL);
+  return GetLabelForStereoMode(mode);
 }
 
 std::string CStereoscopicsManager::GetVideoStereoMode() const
