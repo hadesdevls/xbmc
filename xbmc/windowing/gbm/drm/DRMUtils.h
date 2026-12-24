@@ -150,6 +150,10 @@ public:
   // means "video is over" states it here before revalidating the gui plane.
   void ReleaseVideoPlane() { m_video_plane = nullptr; }
   bool HasQuirk(int quirk) const { return m_drm_quirks & quirk; }
+  //! Hades: the name of the driver of the device ("amdgpu", "i915", "nvidia-drm"...), as it was read
+  //! when the device was opened; empty where it could not be read. For what is asked with each
+  //! picture, without a call to the kernel
+  const std::string& DriverName() const { return m_driverName; }
 
   //! \param now (Hades) the outputs of this device as they are now (OwnOutputs()), not as Kodi
   //!        read them last
@@ -457,6 +461,7 @@ private:
   const char* m_renderDevicePath{nullptr};
 
   int m_drm_quirks{0};
+  std::string m_driverName; //!< Hades: see DriverName()
   //! Hades: see SetStartChoice()
   static inline std::optional<std::string> s_startUse;
   static inline std::vector<std::string> s_startExclude;
