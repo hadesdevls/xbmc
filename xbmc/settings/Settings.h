@@ -413,6 +413,8 @@ public:
   //! Hades: the depth of the link for HDR10 and HLG: 0 automatic, 8 at most 8 bits
   //! (LinkDepthWanted(), windowing/gbm/LinkDepth.h)
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDRDEPTH = "videoscreen.hadeshdrdepth";
+  // Hades: HDR at more than 8 bits where the graphics send RGB at 8 bits at most (HdrMoreBits.h)
+  static constexpr auto SETTING_VIDEOSCREEN_HADESHDRMOREBITS = "videoscreen.hadeshdrmorebits";
   //! Hades: the luminance that the HDR10 InfoFrame tells the display, limited (CWinSystemGbm::SetHDR())
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDR10LIMITON = "videoscreen.hadeshdr10limiton";
   static constexpr auto SETTING_VIDEOSCREEN_HADESHDR10LIMIT = "videoscreen.hadeshdr10limit";

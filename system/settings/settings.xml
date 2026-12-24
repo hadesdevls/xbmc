@@ -3430,6 +3430,22 @@
         </constraints>
         <control type="spinner" format="string" />
       </setting>
+      <!-- Hades: HDR at more than 8 bits on NVIDIA graphics that send RGB at 8 bits at most over HDMI
+           (HdrMoreBits.h): off until it is confirmed on those cards -->
+      <setting id="videoscreen.hadeshdrmorebits" type="boolean" label="41011" help="41012">
+        <requirement>
+          <and>
+            <condition>HAVE_GBM</condition>
+            <condition>HAS_GLES</condition>
+          </and>
+        </requirement>
+        <dependencies>
+          <dependency type="visible" on="property" name="supportshdrmorebits"/>
+        </dependencies>
+        <level>3</level>
+        <default>false</default>
+        <control type="toggle" />
+      </setting>
       <!-- Hades: the luminance that the HDR10 InfoFrame tells the display, limited (a projector that maps less
            with smaller values): off by default; the picture is not changed -->
       <setting id="videoscreen.hadeshdr10limiton" type="boolean" label="40974" help="40975">
