@@ -2410,10 +2410,22 @@
 					<include content="HadesPanelRow">
 						<param name="name" value="$ADDON[skin.estuary 52090]"/>
 						<param name="value" value="$ADDON[skin.estuary 52091]"/>
-						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.trims),out)"/>
+						<param name="visible" value="String.IsEqual(Window(Home).Property(hades.dv.trims),out) + String.IsEmpty(Window(Home).Property(hades.dv.brighter))"/>
 						<param name="font" value="font10"/>
 						<param name="namewidth" value="150"/>
 						<param name="valuewidth" value="380"/>
+						<param name="height" value="30"/>
+						<param name="width" value="530"/>
+					</include>
+					<!-- Hades: brighter than mastered took the scene up (videoscreen.hadesdvbrighter): its row in place of the one
+					     of the trims, which it leaves out (the row of what is not sent names them) -->
+					<include content="HadesPanelRow">
+						<param name="name" value="$ADDON[skin.estuary 60436]"/>
+						<param name="value" value="$INFO[Window(Home).Property(hades.dv.brighter),, nits]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.dv.brighter))"/>
+						<param name="font" value="font10"/>
+						<param name="namewidth" value="300"/>
+						<param name="valuewidth" value="230"/>
 						<param name="height" value="30"/>
 						<param name="width" value="530"/>
 					</include>

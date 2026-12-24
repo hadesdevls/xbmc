@@ -765,6 +765,16 @@ void dvbridge_render_set_black_step(struct dvbridge_renderer *renderer, int step
  * From the next frame packed; 0, the default: the picture's codes, the same bytes as without it. */
 #define DVBRIDGE_RENDER_BLACK_LIFT 1
 void dvbridge_render_set_black_lift(struct dvbridge_renderer *renderer, int lift);
+/* Hades: more brightness in standard (TV-led) output, a choice that is not the most faithful
+ * (videoscreen.hadesdvbrighter, DVBRIDGE_BRIGHTER_* of dvbridge_core.h): a scene of a video whose brightest is below
+ * the display's peak (the one given to dvbridge_render_set_cm40()) and above 100 cd/m2 is taken up towards that peak,
+ * in its pixels in every transport of a frame with metadata (dvbridge_brighter_code() of dvbridge_gl_pack.h: the
+ * source transport, the converted one and the direct way) and in the level 1 block that the display is sent, the
+ * trims of the video left out while it is (dvbridge_set_brighter()); never in Low-Latency, whose picture is mapped to
+ * the display ("Brighter than mastered", dvbridge_hdr10_mapping::expand, takes that one up), nor in the frames of the
+ * menus. From the next frame prepared; DVBRIDGE_BRIGHTER_OFF, the default: the same bytes as without it. */
+#define DVBRIDGE_RENDER_BRIGHTER 1
+void dvbridge_render_set_brighter(struct dvbridge_renderer *renderer, int mode);
 /* Hades: whether a frame whose RPU has no content mapping v4.0 part is sent with dovi_tool's default one
  * (dvbridge_set_cm40_default()); false by default */
 void dvbridge_render_add_cm40_default(struct dvbridge_renderer *renderer, bool add);

@@ -2651,6 +2651,30 @@ msgid "Yes: SDR video in Dolby Vision too"
 msgstr "Sí: video SDR también en Dolby Vision"
 
 #: system/settings/settings.xml
+#. Setting label (core #60433)
+msgctxt "#60433"
+msgid "Brighter than mastered, standard Dolby Vision (not the most faithful)"
+msgstr "Más brillante que el máster, Dolby Vision estándar (no es lo más fiel)"
+
+#: system/settings/settings.xml
+#. Setting help of #60433 (core #60434)
+msgctxt "#60434"
+msgid "For experts, and not the most faithful: it changes the picture. With Dolby Vision that your TV maps itself (standard, not Low-Latency): a scene whose brightest part is below your TV's peak is taken up towards that peak in the picture that is sent, and the metadata tell your TV the scene's new brightest part, so that it shows the scene as it is sent. The same curve as 'Brighter than mastered': a scene whose brightest part is under 100 cd/m2, such as a night or a dark room, is left as it is; brighter scenes are taken up more and more, and from 400 cd/m2 all the way to the peak. Highlights: only the tones from halfway between the scene's average and its brightest part. Highlights and mid-tones: every tone from 10 cd/m2, which makes the whole scene brighter. While a scene is taken up, the trims that the colourist made for other displays are not sent, as they were made for the scene as mastered (the player information says so). It needs your TV's peak: the one that its Dolby Vision block declares, or the one you set by hand for the content mapping v4.0. A scene is never taken above the peak of the display it was mastered on. Black, the darkest tones and scenes brighter than your TV are sent as without it; what is drawn over a video, such as the player's controls, is taken up with it. For Low-Latency, use 'Brighter than mastered'. Off, the default: as mastered. Takes effect from the next video."
+msgstr "Para expertos, y no es lo más fiel: cambia la imagen. Con Dolby Vision que la tele mapea por su cuenta (estándar, no Low-Latency): una escena cuya parte más brillante queda por debajo del pico de tu tele se sube hacia ese pico en la imagen que se envía, y los metadatos le dicen a tu tele la nueva parte más brillante de la escena, para que la muestre tal como se envía. La misma curva que 'Más brillante que el máster': una escena cuya parte más brillante no llega a 100 cd/m2, como una noche o un cuarto oscuro, queda como está; las más brillantes se suben cada vez más, y desde 400 cd/m2 hasta el pico. Altas luces: solo los tonos desde la mitad entre la media de la escena y su parte más brillante. Altas luces y tonos medios: todos los tonos desde 10 cd/m2, lo que aclara toda la escena. Mientras una escena se sube, no se envían los trims que el colorista hizo para otras pantallas, porque se hicieron para la escena como se masterizó (lo dice la información del reproductor). Necesita el pico de tu tele: el que declara su bloque Dolby Vision, o el que pongas a mano para el mapeo de contenido v4.0. Una escena nunca se sube por encima del pico de la pantalla en la que se masterizó. El negro, los tonos más oscuros y las escenas más brillantes que tu tele se envían como sin esta opción; lo que se dibuja sobre un video, como los controles del reproductor, se sube con él. Para Low-Latency, usa 'Más brillante que el máster'. Apagado, lo predeterminado: como se masterizó. Se aplica desde el siguiente video."
+
+#: xbmc/settings/PictureDefaults.h
+#. Hades, overview page of the player information, the line of the settings that change the picture from the film: the words of videoscreen.hadesdvbrighter away from Off
+msgctxt "#60435"
+msgid "brighter in standard Dolby Vision"
+msgstr "más brillante en Dolby Vision estándar"
+
+#: /xml/DialogPlayerProcessInfo.xml
+#. Hades, row on the Dolby Vision page of the player information: the scene taken up by the setting #60433, its brightest as mastered and the level 1 maximum sent in its place, in cd/m2
+msgctxt "#60436"
+msgid "Brighter (scene / sent)"
+msgstr "Más brillo (escena / envío)"
+
+#: system/settings/settings.xml
 #. Hades: Title of the setting "subtitles.bitmapzoom" (core #59220)
 msgctxt "#52290"
 msgid "Bitmap subtitle zoom"

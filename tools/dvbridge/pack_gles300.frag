@@ -44,6 +44,11 @@ uniform uint flip_y;
 // A choice that is not the most faithful (dvbridge_gl_packer_black_lift()).
 uniform uint black_lift;
 
+// Hades: more brightness, the curve of a scene that it takes up as luma codes: its knee,
+// the scene's brightest and the code that goes to (0 0 0: none; Low-Latency: none). A
+// choice that is not the most faithful (dvbridge_gl_packer_brighter()).
+uniform uvec3 brighter;
+
 out vec4 color;
 
 // ITU-R BT.2020, non-constant luminance: Y = Kr R + Kg G + Kb B with
@@ -252,6 +257,20 @@ void main()
     // Step 3: its luma code, ITU-R BT.2100 narrow range at n = 12 bits:
     // D = Round((219 Y + 16) * 2^(n - 8)) = Round(3504 Y + 256).
     uint luma = uint(floor(256.0 + 3504.0 * y + .5));
+
+    // Hades: before step 3a, more brightness (brighter, none by default), before
+    // the black is lifted and before the metadata bit: the codes of
+    // dvbridge_brighter_code() (dvbridge_gl_pack.h), the curve of the scene.
+    if (brighter.z > brighter.y && brighter.y > brighter.x && luma > brighter.x) {
+        if (luma >= brighter.y) {
+            luma = max(luma, brighter.z);
+        } else {
+            uint d = brighter.y - brighter.x;
+            uint u = luma - brighter.x;
+            uint q = 16u * u * (brighter.z - brighter.y) / d;
+            luma += (q * u + 8u * d) / (16u * d);
+        }
+    }
 
     // Hades: Step 3a: the black lifted (black_lift, 0 by default), before the
     // metadata bit, whose scrambling takes this luma: raised by black_lift at

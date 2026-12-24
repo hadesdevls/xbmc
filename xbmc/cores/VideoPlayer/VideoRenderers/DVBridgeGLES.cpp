@@ -699,6 +699,8 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
   dvbridge_render_set_black_step(m_renderer, m_blackStep);
   // ... and the black lifted in the pixels (SetBlackLift())
   dvbridge_render_set_black_lift(m_renderer, m_blackLift);
+  // ... and brighter than mastered in standard output (SetBrighter())
+  dvbridge_render_set_brighter(m_renderer, m_brighter);
   pl_opengl_wrap_params output{};
   output.width = 3840;
   output.height = 2160;
@@ -1001,6 +1003,12 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
       }
       // ... and where the v4.0 part cannot be carried in this stream
       m_pendingDetail.cm40Dropped = reading.cm40_dropped != 0;
+      // Hades: the scene taken up by brighter than mastered in standard output (SetBrighter())
+      if (reading.bright[2] > reading.bright[1])
+      {
+        m_pendingDetail.brighter[0] = static_cast<int>(reading.bright[1]);
+        m_pendingDetail.brighter[1] = static_cast<int>(reading.bright[2]);
+      }
       // Hades: the default v4.0 part added (videoscreen.hadesdvcm40), and whether automatically
       m_pendingDetail.cm40Added = reading.cm40_added != 0;
       m_pendingDetail.cm40Auto = reading.cm40_auto;
@@ -1117,6 +1125,24 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
               reading.black_clamped ? StringUtils::Format(" ({} offsets held at the end of their range)",
                                                           reading.black_clamped)
                                     : std::string());
+        // Hades: brighter than mastered in standard output (videoscreen.hadesdvbrighter), once a video: the scene of
+        // this frame taken up, or why not
+        if (reading.brighter)
+          form += reading.bright[2] > reading.bright[1]
+                      ? StringUtils::Format(
+                            "; brighter than mastered (the setting, {}, not the most faithful): this scene's "
+                            "brightest, {:.0f} cd/m2, sent at {:.0f} cd/m2 in the pixels and in the level 1 block, "
+                            "from {:.0f} cd/m2 on; {} blocks of trims of the video left out while a scene is taken "
+                            "up{}",
+                            reading.brighter == DVBRIDGE_BRIGHTER_MIDTONES ? "highlights and mid-tones"
+                                                                           : "highlights",
+                            dvbridge_trim_pq_to_nits(reading.bright[1] / 4095.0),
+                            dvbridge_trim_pq_to_nits(reading.bright[2] / 4095.0),
+                            dvbridge_trim_pq_to_nits(reading.bright[0] / 4095.0), reading.bright_left_out,
+                            reading.bright_l3 ? ", and its level 3 block sent with no offsets (folded into level 1)"
+                                              : "")
+                      : StringUtils::Format("; brighter than mastered (the setting): this scene is not taken up, {}",
+                                            reading.bright_none ? reading.bright_none : "nothing to take up");
         CLog::Log(LOGINFO, "DVBridge: the display is sent the metadata blocks of levels {}{}",
                   levels.empty() ? std::string("(none)") : levels, form);
         // Hades: the black adjustment on, where it most likely cannot act on this video: why, once a
@@ -2238,6 +2264,12 @@ void CDVBridgeGLES::SetBlackLift(int codes)
 {
   m_blackLift = codes;
   dvbridge_render_set_black_lift(m_renderer, codes);
+}
+
+void CDVBridgeGLES::SetBrighter(int mode)
+{
+  m_brighter = mode;
+  dvbridge_render_set_brighter(m_renderer, mode);
 }
 
 unsigned int CDVBridgeGLES::TakeL1Changes()

@@ -314,6 +314,9 @@ public:
     //! Hades: ... a curve that mapped nothing: the display holds the scene, whose brightness goes out as mastered
     //! (dvbridge_render_hdr10plus_fits())
     bool hdr10PlusFits = false;
+    //! Hades: brighter than mastered took this frame's scene up (SetBrighter()): its brightest
+    //! and the level 1 maximum sent in its place, as 12-bit PQ codes; -1 -1 where it did not
+    int brighter[2] = {-1, -1};
     LevelDetail levelDetail; //!< Hades: what all its extension blocks say
   };
   const PresentedDetail& GetPresentedDetail() const { return m_presentedDetail; }
@@ -481,6 +484,10 @@ public:
   //! black, a choice that is not the most faithful (videoscreen.hadesdvblacklift,
   //! dvbridge_render_set_black_lift()); 0 by default, the picture's codes
   void SetBlackLift(int codes);
+  //! Hades: brighter than mastered in standard (TV-led) output, in the pixels and the level 1 block
+  //! sent, a choice that is not the most faithful (videoscreen.hadesdvbrighter,
+  //! dvbridge_render_set_brighter(): DVBRIDGE_BRIGHTER_*); off by default
+  void SetBrighter(int mode);
   //! The prepared frame goes out in the source transport
   bool SourceTransport() const { return m_prepared && m_pendingDetail.transport == 0; }
 
@@ -830,6 +837,7 @@ private:
   bool m_trimsWanted = true; //!< Hades: see SendTrims()
   int m_blackStep = 0; //!< Hades: see SetBlackStep()
   int m_blackLift = 0; //!< Hades: see SetBlackLift()
+  int m_brighter = 0; //!< Hades: see SetBrighter()
   int m_l5Form = 0; //!< Hades: see SetMetadataForm()
   unsigned int m_formWanted = 0;
   const char* m_sourceWhyLogged = nullptr; //!< why a frame went out converted, last logged
