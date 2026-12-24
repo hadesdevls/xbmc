@@ -11,6 +11,7 @@
 #include "ServiceBroker.h"
 #include "filesystem/File.h"
 #include "guilib/FFmpegImage.h"
+#include "pictures/HdrGainMap.h"
 #include "settings/DisplaySettings.h"
 #include "utils/StringUtils.h"
 #include "utils/URIUtils.h"
@@ -24,13 +25,16 @@
 #include <cmath>
 #include <cstring>
 #include <map>
+#include <memory>
 #include <mutex>
+#include <optional>
 #include <vector>
 
 extern "C"
 {
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
+#include <libavutil/frame.h>
 #include <libavutil/mem.h>
 }
 
@@ -40,11 +44,17 @@ namespace
 {
 constexpr const char* STILL_PREFIX = "special://temp/hades-hdr-picture-";
 constexpr size_t PROBE_BYTES = 2 * 1024 * 1024;
+// a JPEG's segments before its first scan (where its gain map is said) are read in steps, at most this much of it
+constexpr size_t JPEG_STEP_BYTES = 64 * 1024;
+constexpr size_t JPEG_PROBE_BYTES = 512 * 1024;
 constexpr size_t SEEN_LIMIT = 4096;
 
 std::mutex g_lock;
+// what the file itself says (for a JPEG: whether it has a gain map, whatever the display)
 std::map<std::string, HDRSTILL::Signal> g_seen;
 int g_next = 0;
+
+constexpr const char* MIME_JPEG = "image/jpeg";
 
 std::string MimeOf(const std::string& path)
 {
@@ -53,7 +63,43 @@ std::string MimeOf(const std::string& path)
     return "image/avif";
   if (ext == ".heic" || ext == ".heif")
     return "image/heic";
+  if (ext == ".jpg" || ext == ".jpeg")
+    return MIME_JPEG;
   return "";
+}
+
+// a gain map is shown in HDR where HDR10 goes out (the display takes it and HDR is on in the settings) and this Kodi
+// has libultrahdr; elsewhere the JPEG is its SDR picture, drawn by the slideshow, and its file is not read for this
+bool GainMapShown()
+{
+  CWinSystemBase* winSystem = CServiceBroker::GetWinSystem();
+  return HDRGAINMAP::HasDecoder() && winSystem && winSystem->IsHDRDisplaySettingEnabled() &&
+         winSystem->GetDisplayHDRCapabilities().SupportsHDR10();
+}
+
+// the segments of a JPEG's head, read in steps until they are all read (or JPEG_PROBE_BYTES)
+HDRGAINMAP::JpegFacts ReadJpegFacts(XFILE::CFile& file)
+{
+  std::vector<uint8_t> head;
+  HDRGAINMAP::JpegFacts facts;
+  while (head.size() < JPEG_PROBE_BYTES)
+  {
+    const size_t at = head.size();
+    head.resize(at + JPEG_STEP_BYTES);
+    size_t got = 0;
+    while (got < JPEG_STEP_BYTES)
+    {
+      const ssize_t n = file.Read(head.data() + at + got, JPEG_STEP_BYTES - got);
+      if (n <= 0)
+        break;
+      got += static_cast<size_t>(n);
+    }
+    head.resize(at + got);
+    facts = HDRGAINMAP::ScanJpeg(head.data(), head.size());
+    if (!facts.jpeg || facts.complete || got < JPEG_STEP_BYTES)
+      break;
+  }
+  return facts;
 }
 
 struct Memory
@@ -169,30 +215,48 @@ HDRSTILL::Signal SignalOfFile(const std::string& path)
   const std::string mime = MimeOf(path);
   if (mime.empty())
     return HDRSTILL::Signal::NONE;
+  const bool jpeg = mime == MIME_JPEG;
+  if (jpeg && !GainMapShown())
+    return HDRSTILL::Signal::NONE;
   {
     std::unique_lock lock(g_lock);
     if (const auto it = g_seen.find(path); it != g_seen.end())
       return it->second;
   }
-  std::vector<uint8_t> head(PROBE_BYTES);
+  HDRSTILL::Signal signal = HDRSTILL::Signal::NONE;
   XFILE::CFile file;
-  ssize_t got = 0;
-  if (file.Open(path))
+  if (jpeg)
   {
-    while (got < static_cast<ssize_t>(head.size()))
+    if (file.Open(path))
     {
-      const ssize_t n = file.Read(head.data() + got, head.size() - got);
-      if (n <= 0)
-        break;
-      got += n;
+      const HDRGAINMAP::JpegFacts facts = ReadJpegFacts(file);
+      file.Close();
+      signal = HDRGAINMAP::SignalOf(StringUtils::ToLower(URIUtils::GetExtension(path)), facts, true,
+                                    HDRGAINMAP::HasDecoder());
     }
-    file.Close();
   }
-  head.resize(std::max<ssize_t>(got, 0));
-  const HDRSTILL::Signal signal = head.empty() ? HDRSTILL::Signal::NONE : Probe(head, mime);
+  else
+  {
+    std::vector<uint8_t> head(PROBE_BYTES);
+    ssize_t got = 0;
+    if (file.Open(path))
+    {
+      while (got < static_cast<ssize_t>(head.size()))
+      {
+        const ssize_t n = file.Read(head.data() + got, head.size() - got);
+        if (n <= 0)
+          break;
+        got += n;
+      }
+      file.Close();
+    }
+    head.resize(std::max<ssize_t>(got, 0));
+    signal = head.empty() ? HDRSTILL::Signal::NONE : Probe(head, mime);
+  }
   if (signal != HDRSTILL::Signal::NONE)
-    CLog::Log(LOGINFO, "HDR picture: {} is a picture of {}: shown by the video player",
-              CURL::GetRedacted(path), HDRSTILL::SignalName(signal));
+    CLog::Log(LOGINFO, "HDR picture: {} is a picture of {}{}: shown by the video player",
+              CURL::GetRedacted(path), jpeg ? "SDR with a gain map, in " : "",
+              HDRSTILL::SignalName(signal));
   std::unique_lock lock(g_lock);
   if (g_seen.size() >= SEEN_LIMIT)
     g_seen.clear();
@@ -221,14 +285,39 @@ std::string MakeStillFile(const std::string& path, int64_t holdMs)
     CLog::Log(LOGERROR, "HDR picture: {} could not be read", CURL::GetRedacted(path));
     return "";
   }
-  CFFmpegImage image(MimeOf(path));
-  if (!image.LoadImageFromMemory(data.data(), static_cast<unsigned int>(data.size()), 0, 0) ||
-      !image.GetDecodedFrame())
+  const std::string mime = MimeOf(path);
+  const bool jpeg = mime == MIME_JPEG;
+  // a JPEG with a gain map: its HDR rendition (HdrGainMap.h); an AVIF or a HEIF: decoded as the slideshow does
+  std::unique_ptr<AVFrame, void (*)(AVFrame*)> rendition(nullptr,
+                                                         [](AVFrame* f) { av_frame_free(&f); });
+  std::optional<CFFmpegImage> image;
+  int orientation = 1;
+  const AVFrame* frame = nullptr;
+  if (jpeg)
   {
-    CLog::Log(LOGERROR, "HDR picture: {} could not be decoded", CURL::GetRedacted(path));
-    return "";
+    std::string why;
+    rendition.reset(HDRGAINMAP::DecodeToPq(data.data(), data.size(), why));
+    if (!rendition)
+    {
+      CLog::Log(LOGERROR, "HDR picture: {}: no HDR from its gain map: {}", CURL::GetRedacted(path),
+                why);
+      return "";
+    }
+    frame = rendition.get();
+    orientation = HDRGAINMAP::ScanJpeg(data.data(), data.size()).orientation;
   }
-  const AVFrame* frame = image.GetDecodedFrame();
+  else
+  {
+    image.emplace(mime);
+    if (!image->LoadImageFromMemory(data.data(), static_cast<unsigned int>(data.size()), 0, 0) ||
+        !image->GetDecodedFrame())
+    {
+      CLog::Log(LOGERROR, "HDR picture: {} could not be decoded", CURL::GetRedacted(path));
+      return "";
+    }
+    frame = image->GetDecodedFrame();
+    orientation = image->Orientation();
+  }
   HDRSTILL::Options options;
   const RESOLUTION_INFO desktop = CDisplaySettings::GetInstance().GetResolutionInfo(RES_DESKTOP);
   if (desktop.iWidth > 0 && desktop.iHeight > 0)
@@ -243,8 +332,7 @@ std::string MakeStillFile(const std::string& path, int64_t holdMs)
   options.fpsNum = std::max(1, static_cast<int>(std::lround((fps > 1.0f ? fps : 60.0f) * 1000.0f)));
   options.fpsDen = 1000;
   options.holdMs = holdMs;
-  options.orientation =
-      image.Orientation() >= 1 && image.Orientation() <= 8 ? image.Orientation() : 1;
+  options.orientation = orientation >= 1 && orientation <= 8 ? orientation : 1;
   std::vector<uint8_t> still;
   std::string why;
   int width = 0, height = 0;
@@ -269,11 +357,11 @@ std::string MakeStillFile(const std::string& path, int64_t holdMs)
   }
   writer.Close();
   CLog::Log(LOGINFO,
-            "HDR picture: {}: {} {}x{} (orientation {}) made {}x{} at {}/{} frames a second, shown "
-            "{} ms, in {} ms",
-            CURL::GetRedacted(path), HDRSTILL::SignalName(HDRSTILL::SignalOf(frame)), frame->width,
-            frame->height, options.orientation, width, height, options.fpsNum, options.fpsDen,
-            holdMs,
+            "HDR picture: {}: {}{} {}x{} (orientation {}) made {}x{} at {}/{} frames a second, "
+            "shown {} ms, in {} ms",
+            CURL::GetRedacted(path), jpeg ? "the gain map's rendition in " : "",
+            HDRSTILL::SignalName(HDRSTILL::SignalOf(frame)), frame->width, frame->height,
+            options.orientation, width, height, options.fpsNum, options.fpsDen, holdMs,
             std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() -
                                                                   start)
                 .count());
