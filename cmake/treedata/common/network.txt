@@ -1,2 +1,3 @@
 xbmc/network                           network
+xbmc/network/hadesweb                  network/hadesweb
 xbmc/network/websocket                 network/websocket
