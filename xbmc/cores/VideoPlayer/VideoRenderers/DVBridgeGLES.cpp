@@ -6,7 +6,10 @@
 #include <iterator>
 #include <string_view>
 #include "DVBridgeShaders.h"
+#include "ServiceBroker.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVPlaybackInfo.h"
+#include "settings/AdvancedSettings.h"
+#include "settings/SettingsComponent.h"
 #include "utils/log.h"
 #include <chrono>
 #include <string>
@@ -109,6 +112,15 @@ bool CDVBridgeGLES::Initialize(bool allowSoftware)
       !pl_opengl_has_ext(m_gl, "GL_OES_texture_float_linear"))
     return Fail("float-blend-or-float-linear-capability");
   m_renderer = dvbridge_renderer_create(m_gl->gpu, m_log);
+  // To measure on hardware what it saves, advancedsettings.xml can turn off the writing of the
+  // bars before the reconstruction: <video><dvearlymask>false</dvearlymask></video>
+  if (const auto settings = CServiceBroker::GetSettingsComponent();
+      settings && !settings->GetAdvancedSettings()->m_videoDVEarlyMask)
+  {
+    dvbridge_render_allow_early_mask(m_renderer, false);
+    CLog::Log(LOGINFO, "DVBridge: the area outside the active picture is written after the "
+                       "reconstruction, as advancedsettings.xml asks (dvearlymask)");
+  }
   pl_opengl_wrap_params output{};
   output.width = 3840;
   output.height = 2160;
@@ -187,6 +199,7 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
   {
     m_direct = dvbridge_render_packed(m_renderer, &bl.frame, metadata.Data(), metadata.Size(),
                                      base.pts, elPts, geometry, m_scanout, true);
+    LogEarlyMask(true);
     if (!m_direct)
     {
       packedFailed = true;
@@ -195,6 +208,8 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
   }
   m_prepared = m_direct || dvbridge_render_rgb(m_renderer, &bl.frame, metadata.Data(), metadata.Size(),
                                                base.pts, elPts, geometry);
+  if (!m_direct)
+    LogEarlyMask(false);
   // Give the packed path up only when it fails on frames that the full-precision path draws: a
   // frame that neither path accepts (its metadata) says nothing about the packed path.
   if (packedFailed && m_prepared && ++m_directFailures >= 3)
@@ -267,6 +282,26 @@ bool CDVBridgeGLES::Prepare(const Layer& base, const Layer* enhancement,
   if (!m_prepared)
     return Fail("metadata-validation-or-reconstruction");
   return m_prepared;
+}
+
+void CDVBridgeGLES::LogEarlyMask(bool packed)
+{
+  // Once each, for each kind of render: the bars of a letterboxed picture are written before the
+  // reconstruction, which then skips them; or no longer.
+  const int early = dvbridge_render_early_mask(m_renderer, packed);
+  int& logged = m_earlyMask[packed ? 1 : 0];
+  const char* kind = packed ? "packed" : "float-composition";
+  if (early == 1 && logged == 0)
+    CLog::Log(LOGINFO,
+              "DVBridge: {} render writes the area outside the active picture before the "
+              "reconstruction",
+              kind);
+  else if (early == 2 && logged != 2)
+    CLog::Log(LOGINFO,
+              "DVBridge: {} render no longer writes the area outside the active picture before "
+              "the reconstruction (two frames in a row failed with that and not without it)",
+              kind);
+  logged = std::max(logged, early);
 }
 
 unsigned int CDVBridgeGLES::GetPQTexture() const

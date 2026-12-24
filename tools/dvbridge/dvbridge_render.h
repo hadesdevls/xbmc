@@ -24,4 +24,13 @@ const struct dvbridge_candidate *dvbridge_render_candidate(const struct dvbridge
 bool dvbridge_render_commit(struct dvbridge_renderer *renderer);
 /* Hades: the last prepared picture is FEL drawn without its residual (no enhancement picture). */
 bool dvbridge_render_residual_omitted(const struct dvbridge_renderer *renderer);
+/* Hades: what the packed render, or the other one, does with the area outside the active
+ * picture. 0: written with the rest (the last render had none, was scaled or was of the other
+ * kind, or it is turned off). 1: written before the reconstruction in the last render. 2: no
+ * longer written before it by this renderer, because its renders failed with that and not
+ * without it. */
+int dvbridge_render_early_mask(const struct dvbridge_renderer *renderer, bool packed);
+/* Hades: whether the area outside the active picture may be written before the reconstruction
+ * (the default). Turned off to measure on hardware what it saves, and by the host test. */
+void dvbridge_render_allow_early_mask(struct dvbridge_renderer *renderer, bool allow);
 #endif
