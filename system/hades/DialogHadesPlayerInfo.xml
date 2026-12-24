@@ -4135,7 +4135,122 @@
 					</control>
 					<control type="group">
 						<width>530</width>
+						<visible>String.IsEmpty(Window(Home).Property(hades.video.sdrwhite)) | String.IsEmpty(Window(Home).Property(hades.video.sdrgamma)) | !String.IsEmpty(Window(Home).Property(hades.out.hdr10plus))</visible>
 						<height>16</height>
+					</control>
+					<control type="group">
+						<width>530</width>
+						<height>48</height>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.video.sdrwhite)) + !String.IsEmpty(Window(Home).Property(hades.video.sdrgamma)) + String.IsEmpty(Window(Home).Property(hades.out.hdr10plus))</visible>
+						<control type="label">
+							<left>0</left>
+							<top>0</top>
+							<width>530</width>
+							<height>36</height>
+							<aligny>center</aligny>
+							<font>font20_title</font>
+							<textcolor>FFA9B6CC</textcolor>
+							<label>[UPPERCASE]$ADDON[skin.estuary 64551][/UPPERCASE]</label>
+							<align>left</align>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scroll estuary="false">true</scroll>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="image">
+							<left>0</left>
+							<top>40</top>
+							<width>530</width>
+							<height>1</height>
+							<texture colordiffuse="FF2A2E37">special://xbmc/system/hades/colors-white.png</texture>
+							<aspectratio>stretch</aspectratio>
+						</control>
+					</control>
+					<control type="group">
+						<width>530</width>
+						<height>32</height>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.video.sdrwhite)) + !String.IsEmpty(Window(Home).Property(hades.video.sdrgamma)) + String.IsEmpty(Window(Home).Property(hades.out.hdr10plus))</visible>
+						<control type="label">
+							<left>0</left>
+							<top>0</top>
+							<width>250</width>
+							<height>32</height>
+							<aligny>center</aligny>
+							<font>font10</font>
+							<textcolor>FF8C93A1</textcolor>
+							<label>$LOCALIZE[742]</label>
+							<align>left</align>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scroll estuary="false">true</scroll>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="label">
+							<left>250</left>
+							<top>0</top>
+							<width>280</width>
+							<height>32</height>
+							<align>right</align>
+							<aligny>center</aligny>
+							<font>font12</font>
+							<textcolor>FFEEF1F6</textcolor>
+							<label>$INFO[Window(Home).Property(hades.video.sdrwhite),, cd/m²]</label>
+							<scroll estuary="false">true</scroll>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="image">
+							<left>0</left>
+							<bottom>0</bottom>
+							<width>530</width>
+							<height>1</height>
+							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
+							<aspectratio>stretch</aspectratio>
+						</control>
+					</control>
+					<control type="group">
+						<width>530</width>
+						<height>32</height>
+						<visible>!String.IsEmpty(Window(Home).Property(hades.video.sdrwhite)) + !String.IsEmpty(Window(Home).Property(hades.video.sdrgamma)) + String.IsEmpty(Window(Home).Property(hades.out.hdr10plus))</visible>
+						<control type="label">
+							<left>0</left>
+							<top>0</top>
+							<width>250</width>
+							<height>32</height>
+							<aligny>center</aligny>
+							<font>font10</font>
+							<textcolor>FF8C93A1</textcolor>
+							<label>$LOCALIZE[466]</label>
+							<align>left</align>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scroll estuary="false">true</scroll>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="label">
+							<left>250</left>
+							<top>0</top>
+							<width>280</width>
+							<height>32</height>
+							<align>right</align>
+							<aligny>center</aligny>
+							<font>font12</font>
+							<textcolor>FFEEF1F6</textcolor>
+							<label>$INFO[Window(Home).Property(hades.video.sdrgamma)]</label>
+							<scroll estuary="false">true</scroll>
+							<disabledcolor>40FFFFFF</disabledcolor>
+							<selectedcolor>FFFFB70F</selectedcolor>
+							<scrollspeed>40</scrollspeed>
+						</control>
+						<control type="image">
+							<left>0</left>
+							<bottom>0</bottom>
+							<width>530</width>
+							<height>1</height>
+							<texture colordiffuse="FF1E2128">special://xbmc/system/hades/colors-white.png</texture>
+							<aspectratio>stretch</aspectratio>
+						</control>
 					</control>
 					<control type="group">
 						<width>530</width>

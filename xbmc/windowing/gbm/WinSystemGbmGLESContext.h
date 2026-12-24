@@ -1253,7 +1253,7 @@ private:
   bool m_curveFromPlayer{false};
   bool m_upscaleRequested{false};
   bool m_upscaleSmall{false};
-  std::pair<std::string, std::string> VideoProcessing() const;
+  void VideoProcessing(std::map<std::string, std::string>& info) const;
   //! Hades (V11): the upscaler of the video is for native Dolby Vision (TakeUpscaler()), on the native bridge
   std::atomic<bool> m_upscaleNative{false};
   // Hades: the 3D LUT of the display (LutFor()): each kind's LUT read and converted off the render thread (CLutLoader:

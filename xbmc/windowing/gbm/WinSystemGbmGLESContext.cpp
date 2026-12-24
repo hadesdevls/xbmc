@@ -7050,7 +7050,7 @@ static_assert(KODI::UPSCALER::OFF == DVBRIDGE_UPSCALE_OFF &&
               "the settings, UpscalerChoice.h and dvbridge_upscale.h number the upscalers alike");
 
 // Read the last successful picture only while the panel is open. This never queries the GPU.
-std::pair<std::string, std::string> CWinSystemGbmGLESContext::VideoProcessing() const
+void CWinSystemGbmGLESContext::VideoProcessing(std::map<std::string, std::string>& info) const
 {
   const bool tunnel = m_outputHandover.HeldHdr10Tunnel();
   const bool native = m_dvSignalling && !tunnel && !m_dvMenus;
@@ -7140,7 +7140,15 @@ std::pair<std::string, std::string> CWinSystemGbmGLESContext::VideoProcessing() 
                                   : EstuaryWord(64580, "Tone curve");
     return label + "  " + name;
   };
-  return {scaling(), tone()};
+  info["hades.video.scaling"] = scaling();
+  info["hades.video.tonemap"] = tone();
+  // The settings can already be for a later video. A cached or repeated picture keeps
+  // its own target, even when HDR10+ supplies the tone curve.
+  if (picture && picture->mapped && picture->sdr_white > 0.0f && picture->sdr_gamma > 0.0f)
+  {
+    info["hades.video.sdrwhite"] = StringUtils::Format("{:.0f}", picture->sdr_white);
+    info["hades.video.sdrgamma"] = StringUtils::Format("{:.1f}", picture->sdr_gamma);
+  }
 }
 
 void CWinSystemGbmGLESContext::TakeUpscaler(int method,
@@ -16793,6 +16801,8 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary)
       {"hades.video.upscalerscope", ""},
       {"hades.video.scaling", ""},
       {"hades.video.tonemap", ""},
+      {"hades.video.sdrwhite", ""},
+      {"hades.video.sdrgamma", ""},
       {"hades.video.color", ""},
       {"hades.video.colorkind", ""},
       {"hades.video.matrix", ""},
@@ -17420,7 +17430,7 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary)
     info["hades.video.upscaler"] = CGUIDialogVideoSettings::UpscalerChoiceName();
     info["hades.video.upscalerscope"] = CGUIDialogVideoSettings::UpscalerScopeName();
     if (publishing.values)
-      std::tie(info["hades.video.scaling"], info["hades.video.tonemap"]) = VideoProcessing();
+      VideoProcessing(info);
 #endif
     // decoded to PCM where the settings are why (passthrough off, or off for this format): the sync
     // to the display is told where the sink is opened

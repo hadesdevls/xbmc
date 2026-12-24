@@ -253,6 +253,8 @@ struct dvbridge_picture_info {
     struct dvbridge_view view;
     int upscaler, curve;
     bool mapped, hdr, hdr10plus, fits;
+    /* SDR output target of this texture (white in cd/m2, display gamma). Both zero otherwise. */
+    float sdr_white, sdr_gamma;
 };
 const struct dvbridge_picture_info *dvbridge_render_picture_info(const struct dvbridge_renderer *renderer);
 /* Hades: a render with the upscaler's shaders failed on this GPU (libplacebo turned one of them off, or the render

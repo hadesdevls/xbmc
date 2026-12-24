@@ -1353,8 +1353,30 @@
 					</include>
 					<control type="group">
 						<width>530</width>
+						<visible>String.IsEmpty(Window(Home).Property(hades.video.sdrwhite)) | String.IsEmpty(Window(Home).Property(hades.video.sdrgamma)) | !String.IsEmpty(Window(Home).Property(hades.out.hdr10plus))</visible>
 						<height>16</height>
 					</control>
+					<!-- The SDR display the bridge mapped this picture to. The output column
+					     already reports the link. Keep these apart from the HDR metadata below. -->
+					<include content="HadesPanelHeading">
+						<param name="label" value="$ADDON[skin.estuary 64551]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.sdrwhite)) + !String.IsEmpty(Window(Home).Property(hades.video.sdrgamma)) + String.IsEmpty(Window(Home).Property(hades.out.hdr10plus))"/>
+						<param name="width" value="530"/>
+					</include>
+					<include content="HadesPanelRow">
+						<param name="name" value="$LOCALIZE[742]"/>
+						<param name="value" value="$INFO[Window(Home).Property(hades.video.sdrwhite),, cd/m²]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.sdrwhite)) + !String.IsEmpty(Window(Home).Property(hades.video.sdrgamma)) + String.IsEmpty(Window(Home).Property(hades.out.hdr10plus))"/>
+						<param name="width" value="530"/>
+						<param name="height" value="32"/>
+					</include>
+					<include content="HadesPanelRow">
+						<param name="name" value="$LOCALIZE[466]"/>
+						<param name="value" value="$INFO[Window(Home).Property(hades.video.sdrgamma)]"/>
+						<param name="visible" value="!String.IsEmpty(Window(Home).Property(hades.video.sdrwhite)) + !String.IsEmpty(Window(Home).Property(hades.video.sdrgamma)) + String.IsEmpty(Window(Home).Property(hades.out.hdr10plus))"/>
+						<param name="width" value="530"/>
+						<param name="height" value="32"/>
+					</include>
 					<include content="HadesPanelHeading">
 						<param name="kicker" value="$ADDON[skin.estuary 52744]"/>
 						<param name="label" value="$ADDON[skin.estuary 51803]"/>

@@ -4337,7 +4337,10 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
         }
     } else if (ok) {
         /* Keep the processing with the pixels, even across the two views of a 3D picture. */
-        if (kept < 0)
+        if (kept < 0) {
+            /* sdr describes the input. Only an active SDR mapping supplies a display target. */
+            const struct dvbridge_hdr10_mapping *m = &r->hdr10_mapping;
+            const bool to_sdr = m->enabled && m->target == DVBRIDGE_HDR10_TARGET_SDR;
             r->picture_info[into] = (struct dvbridge_picture_info){
                 .view = view,
                 .upscaler = r->upscaled && up ? up->method : 0,
@@ -4346,7 +4349,10 @@ static bool render_hdr10(struct dvbridge_renderer *r, const struct pl_frame *sou
                 .hdr = !sdr,
                 .hdr10plus = r->curve_given,
                 .fits = r->curve_fits,
+                .sdr_white = to_sdr ? m->peak : 0.0f,
+                .sdr_gamma = to_sdr ? (m->gamma != 0.0f ? m->gamma : m->gamma22 ? 2.2f : 2.4f) : 0.0f,
             };
+        }
         r->hdr10_shown = into;
         r->hdr10_whole = true;
         /* Hades: taken from the texture that held it, or kept with what it was drawn from */
