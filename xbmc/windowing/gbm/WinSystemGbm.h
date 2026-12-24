@@ -559,6 +559,9 @@ protected:
   //! carried HDR10+ metadata (of its own, or of the pictures before it: CGap)
   std::optional<std::array<uint8_t, 27>> HDR10PlusSent() const;
   bool HDR10PlusInVideo() const { return m_hdr10PlusInVideo; }
+  //! Hades: ... and why they do not go out (CHDR10PlusOutput::NotSentWhy()); empty where they do, or
+  //! the frames carry none
+  std::string HDR10PlusNotSentWhy() const;
   //! Hades: HDR10+ metadata are queued for the display (CHDR10PlusOutput::Active())
   bool HDR10PlusQueued() const { return m_hdr10Plus.Active(); }
 #ifdef HAVE_DVBRIDGE
@@ -1702,6 +1705,7 @@ private:
   std::size_t m_hdr10PlusNextBlob = 0;
   unsigned int m_hdr10PlusTold = 0; //!< HDR10PlusTold bits written in this video
   bool m_hdr10PlusInVideo = false; //!< Hades: HDR10PlusInVideo()
+  int m_hdr10PlusVersion = -1; //!< Hades: ... and the application version of those metadata
   //! Hades: HDR10+ starts again for a video (SetHDR()): what is queued is taken away
   void ResetHDR10Plus();
   //! ... a commit was made (FlipPage())

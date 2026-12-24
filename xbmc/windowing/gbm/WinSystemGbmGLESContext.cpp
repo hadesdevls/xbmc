@@ -18546,6 +18546,15 @@ void CWinSystemGbmGLESContext::PublishPlayerInfo(bool summary, std::optional<boo
     input.hdr10PlusAsDv = DVBRIDGE::Hdr10PlusAsDolbyVisionWhyNow();
     // ... and what sent it as Dolby Vision to a display that takes HDR10+ (1.2.3: "Always")
     input.hdr10PlusOver = DVBRIDGE::Hdr10PlusAsDolbyVisionOverNow();
+    // Hades: ... why it goes out as HDR10, and what would carry the data of its scenes all the same:
+    // Dolby Vision, where this display is sent it, or HDR10+ over DisplayPort, where it can be tried
+    if (input.source == "hdr10plus" && input.signal == "pq")
+      input.hdr10PlusNotSent = HDR10PlusNotSentWhy();
+    if (!input.hdr10PlusNotSent.empty())
+    {
+      input.dvReachable = NativeDVOutputReachable();
+      input.hdr10PlusDpOffered = SupportsHdr10PlusDpChoice();
+    }
 #ifdef HAVE_DVBRIDGE
     // Hades: less arrives from the source than the video takes, and not all of it is here
     input.sourceShort =

@@ -118,6 +118,11 @@ struct SummaryInput
   //! Hades: what sent an HDR10+ video as Dolby Vision to a display that takes HDR10+
   //! (DVBRIDGE::Hdr10PlusAsDolbyVisionOver()): always (the setting), choice (the video's own), or empty
   std::string hdr10PlusOver;
+  //! Hades: why the HDR10+ metadata of the video do not go out, and it goes out as HDR10
+  //! (CHDR10PlusOutput::NotSentWhy()): display, driver, displayport, layout, version, or empty
+  std::string hdr10PlusNotSent;
+  bool dvReachable = false; //!< Hades: with it: this display can be sent native Dolby Vision
+  bool hdr10PlusDpOffered = false; //!< Hades: ... and "HDR10+ over DisplayPort" can be tried
 };
 
 //! One thing worth saying about the playback
@@ -128,13 +133,16 @@ struct Note
   //! frames_gpu, frames_buffering, step_down, fel_resync,
   //! rate_mismatch, audio_decoded, unknown_output, hdr_as_sdr, second_view (Hades: its arg is
   //! SummaryInput::secondView), hdr10plus_not_dv (Hades: its arg is SummaryInput::hdr10PlusAsDv),
-  //! hdr10plus_as_dv (Hades: its arg is SummaryInput::hdr10PlusOver)
+  //! hdr10plus_as_dv (Hades: its arg is SummaryInput::hdr10PlusOver), hdr10plus_not_sent (Hades: its
+  //! arg is SummaryInput::hdr10PlusNotSent)
   std::string code;
   std::string arg; //!< the reason, or the number, that the sentence has in it
   //! what to do about it: tv, mode, choice, rate, ratemode, hdr, sync, system, converteron,
   //! convertertry, port, hdrassdr (Hades: the setting "Play HDR videos as SDR"), dvthisvideo (Hades:
   //! Dolby Vision chosen for the video), hdr10plusmode (Hades: the setting "Play HDR10+ videos as
-  //! Dolby Vision"), hdrgmp (Hades: the setting "HDR over HDMI on this Intel graphics"); or empty
+  //! Dolby Vision"), hdr10plusdv (Hades: the same setting, off, on a display that takes Dolby Vision),
+  //! hdr10plusdp (Hades: the setting "HDR10+ over DisplayPort"), hdrgmp (Hades: the setting "HDR over
+  //! HDMI on this Intel graphics"); or empty
   std::string todo;
 };
 
@@ -202,6 +210,21 @@ inline std::string Hdr10PlusAsDvTodo(const std::string& why, const std::string& 
 }
 
 /*!
+ * \brief Hades: what would carry the data of each scene of an HDR10+ video that goes out as HDR10: the
+ *        setting that sends it as Dolby Vision, where that is off and the display takes Dolby Vision;
+ *        or the one that sends HDR10+ over DisplayPort, where that is what keeps it and can be tried.
+ *        Nothing in 3D, which Dolby Vision does not go with, nor where nothing here would
+ */
+inline std::string Hdr10PlusNotSentTodo(const SummaryInput& in)
+{
+  if (in.hdr10PlusNotSent != "layout" && in.hdr10PlusAsDv == "off" && in.dvReachable)
+    return "hdr10plusdv";
+  if (in.hdr10PlusNotSent == "displayport" && in.hdr10PlusDpOffered)
+    return "hdr10plusdp";
+  return "";
+}
+
+/*!
  * \brief What to do about a reason that the sound is decoded where it could be passed through: the
  *        sync to the display (sync), passthrough turned off (passthrough) or turned off for this
  *        format (codec); nothing where the reason is not one that a setting changes
@@ -253,9 +276,9 @@ inline std::string PassthroughOffWhy(const std::string& codec,
 /*!
  * \brief The heading of the overview page: what the display is told, and, where it is not what
  *        the file is, that it is not
- * \return dv, dv_hdr10, dv_sdr, hdr10plus, hdr10, hlg, sdr, hdr_lost (an HDR file whose display is
- *         told it is not HDR), hdr_as_sdr (Hades: ... because the user chose so), or empty (not
- *         known)
+ * \return dv, dv_hdr10, dv_sdr, hdr10plus, hdr10plus_hdr10 (Hades: an HDR10+ file that goes out as
+ *         HDR10), hdr10, hlg, sdr, hdr_lost (an HDR file whose display is told it is not HDR),
+ *         hdr_as_sdr (Hades: ... because the user chose so), or empty (not known)
  */
 inline std::string HeadCode(const SummaryInput& in)
 {
@@ -272,7 +295,9 @@ inline std::string HeadCode(const SummaryInput& in)
   if (in.signal == "hdr10plus")
     return "hdr10plus";
   if (in.signal == "pq")
-    return in.source == "hdr10plus" ? "hdr10plus" : "hdr10";
+    return in.source != "hdr10plus"        ? "hdr10"
+           : in.hdr10PlusNotSent.empty() ? "hdr10plus"
+                                         : "hdr10plus_hdr10";
   if (in.signal == "hlg")
     return "hlg";
   // an HDR file and an output that says SDR: the display is not told (Hades: or not because the
@@ -370,6 +395,11 @@ inline std::vector<Note> Notes(const SummaryInput& in)
       !in.hdr10PlusAsDv.empty() && in.hdr10PlusAsDv != "off")
     note.push_back({Severity::NOTE, "hdr10plus_not_dv", in.hdr10PlusAsDv,
                     Hdr10PlusAsDvTodo(in.hdr10PlusAsDv, in.dvReason)});
+  // Hades: ... and one whose HDR10+ metadata do not reach the display: it is sent HDR10, and why
+  if (in.source == "hdr10plus" && in.dvState != "native" && in.signal == "pq" &&
+      !in.hdr10PlusNotSent.empty())
+    note.push_back(
+        {Severity::NOTE, "hdr10plus_not_sent", in.hdr10PlusNotSent, Hdr10PlusNotSentTodo(in)});
   // Hades: ... and one that "Play HDR10+ videos as Dolby Vision", Always, sent as Dolby Vision to a
   // display that takes HDR10+: the user's preference, not a fault, said with where it is chosen, as
   // the video's own HDR10+ is the more faithful picture there (Dolby Vision chosen for the video is

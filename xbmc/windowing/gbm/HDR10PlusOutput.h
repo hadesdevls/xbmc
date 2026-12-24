@@ -125,6 +125,36 @@ public:
     return receiverVersion >= 0 && PayloadVersion(payload) <= std::min(receiverVersion, 1);
   }
 
+  /*!
+   * \brief Hades: why the HDR10+ metadata of a video do not go out, for the player information, in the
+   *        order in which it matters to the person: "display" (it declares no HDR10+), "driver" (the
+   *        connector has no HDR10PLUS_VSIF, or its driver refused it), "displayport" (it is sent there
+   *        only on request, and that is off: OnRequest()), "layout" (not next to a 3D layout:
+   *        STEREO::RefusesVendorInfoFrames()), "version" (of a version that the display does not
+   *        take: VersionFits()); "" where nothing keeps them, also while the first is on its way
+   * \param property the connector has HDR10PLUS_VSIF
+   * \param sends ... and sends it (as Output::driver)
+   * \param version the application version of the metadata of the video
+   */
+  static constexpr const char* NotSentWhy(bool declares,
+                                          bool property,
+                                          bool refused,
+                                          bool sends,
+                                          bool layout,
+                                          int version,
+                                          int receiverVersion)
+  {
+    if (!declares)
+      return "display";
+    if (!property || refused)
+      return "driver";
+    if (!sends)
+      return "displayport";
+    if (layout)
+      return "layout";
+    return version > std::min(receiverVersion, 1) ? "version" : "";
+  }
+
   //! What to queue for a frame (payload: its HDR10+ metadata, nothing without)
   Step Next(const Output& output, const std::optional<Payload>& payload) const
   {

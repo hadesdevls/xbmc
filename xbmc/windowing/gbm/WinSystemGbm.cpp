@@ -8381,9 +8381,29 @@ std::optional<std::array<uint8_t, 27>> CWinSystemGbm::HDR10PlusSent() const
   return m_hdr10Plus.Sent(connector->GetPropertyValue(CHDR10PlusOutput::PROPERTY));
 }
 
+std::string CWinSystemGbm::HDR10PlusNotSentWhy() const
+{
+  const auto info = DisplayInfo();
+  const auto drm = std::dynamic_pointer_cast<CDRMAtomic>(m_DRM);
+  CDRMConnector* connector = drm ? drm->GetConnector() : nullptr;
+  if (!m_hdr10PlusInVideo || !info || !connector)
+    return "";
+  // (as SetHDR10Plus() decides it)
+  const drmModeModeInfo* selected = drm->GetSelectedMode();
+  const bool layout =
+      selected &&
+      STEREO::RefusesVendorInfoFrames(STEREO::LayoutOf(selected->flags) != STEREO::Layout::NONE,
+                                      connector->SupportsProperty("NV_HDMI_VSIF_METADATA"));
+  return CHDR10PlusOutput::NotSentWhy(
+      info->DeclaresHDR10Plus(), connector->SupportsProperty(CHDR10PlusOutput::PROPERTY),
+      m_hdr10Plus.Refused(), HDR10PlusSends(*connector), layout, m_hdr10PlusVersion,
+      info->HDR10PlusVersion());
+}
+
 void CWinSystemGbm::SetHDR10Plus(const std::optional<std::array<uint8_t, 27>>& ownPayload)
 {
   m_hdr10PlusInVideo = ownPayload.has_value(); // (Hades: for the player information)
+  m_hdr10PlusVersion = ownPayload ? CHDR10PlusOutput::PayloadVersion(*ownPayload) : -1;
   // No connector work without a packet, a pending clear or an expected packet
   // (the first commit of a mode may need a slot reserved for it).
   if (!ownPayload && !m_hdr10Plus.Active() && !m_hdr10Plus.NeedsClear() && !HDR10PlusExpected())

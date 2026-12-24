@@ -64,7 +64,7 @@ inline Remedy For(std::string_view code,
     return setting("videoscreen.hadeshdrgmp");
   if (todo == "hdrassdr")
     return setting("videoscreen.hadeshdrassdr");
-  if (todo == "hdr10plusmode")
+  if (todo == "hdr10plusmode" || todo == "hdr10plusdv")
     return setting("videoscreen.hadesdvfromhdr10plusmode");
   if (todo == "rate")
     return setting("videoplayer.adjustrefreshrate");

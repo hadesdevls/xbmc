@@ -32554,3 +32554,51 @@ msgstr ""
 msgctxt "#66633"
 msgid "There is nothing to copy: the peak brightness is already the same in all of them."
 msgstr ""
+
+#. Hades, player information (key O), heading: an HDR10+ video that goes out as HDR10 (66635 to 66639 say why)
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66634"
+msgid "HDR10, not HDR10+"
+msgstr ""
+
+#. Hades, player information (key O), why an HDR10+ video goes out as HDR10: the display does not declare HDR10+
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66635"
+msgid "This display has no HDR10+, so it gets the HDR10 picture that the film also carries."
+msgstr ""
+
+#. Hades, player information (key O), why an HDR10+ video goes out as HDR10: the graphics driver does not send HDR10+ on this output
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66636"
+msgid "This output of the PC does not send HDR10+, so the display gets the HDR10 picture that the film also carries."
+msgstr ""
+
+#. Hades, player information (key O), why an HDR10+ video goes out as HDR10: on Intel graphics it is sent over DisplayPort only when the person turns it on. Many mini PCs have a DisplayPort output behind their HDMI port
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66637"
+msgid "HDR10+ is off on DisplayPort outputs, the one behind the HDMI port of many mini PCs included: the display gets HDR10."
+msgstr ""
+
+#. Hades, player information (key O), why an HDR10+ video goes out as HDR10: it plays in 3D (frame packing) on NVIDIA graphics
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66638"
+msgid "NVIDIA graphics do not send HDR10+ with a 3D picture, so the display gets the HDR10 picture that the film also carries."
+msgstr ""
+
+#. Hades, player information (key O), why an HDR10+ video goes out as HDR10: the display declares an earlier version of HDR10+
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66639"
+msgid "This film has a later version of HDR10+ than this display, which gets the HDR10 picture that the film also carries."
+msgstr ""
+
+#. Hades, player information (key O), what to do about 66635 to 66637 and 66639, on a display that takes Dolby Vision. The words in quotes are the setting 60922
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66640"
+msgid "This display takes Dolby Vision, which can carry the brightness data of each scene: \"Play HDR10+ videos as Dolby Vision\"."
+msgstr ""
+
+#. Hades, player information (key O), what to do about 66637. The words in quotes are the setting 66600
+#: addons/skin.estuary/xml/Variables.xml
+msgctxt "#66641"
+msgid "You can try it: \"HDR10+ over DisplayPort\" in Settings > System > Display (Expert level)."
+msgstr ""
