@@ -308,6 +308,7 @@ void CHadesWeb::Stop()
   PARTS::StopMoments();
   PARTS::StopCalibration();
   PARTS::StopPc();
+  PARTS::StopRoom();
   PARTS::StopSpeakers();
   PARTS::StopPicture();
   PARTS::StopLibrary();
@@ -670,6 +671,8 @@ void CHadesWeb::Perform(uint64_t ticket, Level level, const Order& order)
     return PARTS::Picture(order, answer);
   if (order.op == Op::SPEAKER || order.op == Op::SPEAKERS_PUT || order.op == Op::SPEAKERS_DO)
     return PARTS::Speakers(order, answer);
+  if (in(Op::ROOM, Op::ROOM_DO))
+    return PARTS::Room(order, answer);
   if (in(Op::EQUALIZER, Op::EQUALIZER_OWN))
     return PARTS::Sound(order, answer);
   if (in(Op::PC, Op::UPDATE))
@@ -972,6 +975,7 @@ void CHadesWeb::Gather()
   PARTS::TellSettings(tell);
   PARTS::TellPicture(tell);
   PARTS::TellSound(tell);
+  PARTS::TellRoom(tell);
   PARTS::TellSpeakers(tell);
   PARTS::TellPc(tell);
   PARTS::TellMoments(tell);

@@ -132,7 +132,11 @@ enum class Op : uint8_t
   EQUALIZER_UNDO = 147,
   SPEAKER = 148, //!< a voice in that speaker; -1: silence
   EQUALIZER_OWN = 149, //!< "own": one for this output alone, or "general"; and the output that the page showed
-  SPEAKERS_PUT = 155, //!< one value of the speakers: which one; the value, whether it goes on (0, 1), and the output that the page showed
+  ROOM = 151, //!< the correction of the room that is in use: what it does to each speaker
+  ROOM_FILE = 152, //!< "first" or "next": a file to look at, its name; it takes what was uploaded
+  ROOM_LOOK = 153, //!< what the file with that name does, with the others that came
+  ROOM_DO = 154, //!< "use" what was looked at, "on", "off", "undo", "out"; and the output that the page showed
+  SPEAKERS_PUT = 155, //!< one value of the speakers: which one; the value, whether it goes on (0, 1), and that output
   SPEAKERS_DO = 156, //!< "on", "off", "undo", "normal"; and that output
 
   // the PC
@@ -213,7 +217,8 @@ inline constexpr size_t MOST_NAME_OF = 80; //!< bytes of a name (Arg::NAMED)
 inline constexpr size_t MOST_PIECE = 32 * 1024;
 inline constexpr uint32_t MOST_FILE = 2 * 1024 * 1024; //!< of the text of subtitles, profiles, filters...
 inline constexpr uint32_t MOST_LUT = 16 * 1024 * 1024; //!< ... of a calibration (a .cube of 65 points a side is of 7 to 11 MB)
-inline constexpr uint32_t MOST_UPLOAD = MOST_LUT; //!< ... of any file
+inline constexpr uint32_t MOST_ROOM = 64 * 1024 * 1024; //!< ... of the correction of a room (AERoomFile.h: MAX_BYTES)
+inline constexpr uint32_t MOST_UPLOAD = MOST_ROOM; //!< ... of any file
 inline constexpr int32_t DAY = 24 * 60 * 60;
 inline constexpr int32_t MOST_DELAY = 60 * 1000; //!< ms, of the sound and of the subtitles
 
@@ -298,6 +303,10 @@ inline constexpr std::array RULES{
     Rule{Op::EQUALIZER_UNDO, Level::PICTURE, Arg::NONE, Needs::NOTHING},
     Rule{Op::EQUALIZER_OWN, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
     Rule{Op::SPEAKER, Level::PICTURE, Arg::NUMBER, Needs::NOTHING, -1, 15},
+    Rule{Op::ROOM, Level::PICTURE, Arg::NONE, Needs::NOTHING},
+    Rule{Op::ROOM_FILE, Level::PICTURE, Arg::NAMED, Needs::NOTHING, 0, 0, MOST_ROOM},
+    Rule{Op::ROOM_LOOK, Level::PICTURE, Arg::WORDS, Needs::NOTHING},
+    Rule{Op::ROOM_DO, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
     Rule{Op::SPEAKERS_PUT, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
     Rule{Op::SPEAKERS_DO, Level::PICTURE, Arg::NAMED, Needs::NOTHING},
 
@@ -466,7 +475,8 @@ inline bool OnlyLooks(Op op)
                              Op::CARD,   Op::FIND,   Op::CARD_ART,     Op::METERS,        Op::LOOK, Op::PROFILES,
                              Op::SIGNAL, Op::PAST,   Op::PROFILES_OUT, Op::EQUALIZER,     Op::PC,   Op::LOG,
                              Op::REPORT, Op::PHONES, Op::REPORT_PART,  Op::MOMENTS,
-                             Op::KEYS,   Op::PROJECTOR, Op::CALIBRATION, Op::CALIBRATION_HALF, Op::SCREEN};
+                             Op::KEYS,   Op::PROJECTOR, Op::CALIBRATION, Op::CALIBRATION_HALF, Op::SCREEN,
+                             Op::ROOM};
   return std::ranges::find(LOOKS, op) != LOOKS.end();
 }
 

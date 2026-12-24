@@ -107,7 +107,7 @@ public:
   static constexpr size_t MOST_PACKET = 64 * 1024;
   static constexpr size_t MOST_SESSIONS = 12;
   static constexpr size_t MOST_OF_A_PHONE = 2;
-  static constexpr size_t MOST_KEPT = 24 * 1024 * 1024; //!< of the files that came in pieces, of all the sessions
+  static constexpr size_t MOST_KEPT = 80 * 1024 * 1024; //!< of the files that came in pieces, of all the sessions
   static constexpr int64_t WINDOW_MS = 120 * 1000; //!< to let a phone in
   static constexpr int64_t HANDSHAKE_MS = 10 * 1000;
   static constexpr int64_t UNUSED_MS = 60 * 1000; //!< a session that nobody listens to

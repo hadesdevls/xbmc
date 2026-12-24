@@ -11,6 +11,7 @@ set(SOURCES Channel.cpp
             WebPc.cpp
             WebPicture.cpp
             WebProjector.cpp
+            WebRoom.cpp
             WebScreen.cpp
             WebSettings.cpp
             WebSound.cpp
