@@ -30,10 +30,7 @@ using RepositoryPtr = std::shared_ptr<CRepository>;
 
 class CRepositoryUpdateJob;
 
-class CRepositoryUpdater : private ITimerCallback,
-                           private IJobCallback,
-                           public ISettingCallback,
-                           public CPowerState
+class CRepositoryUpdater : private IJobCallback, public ISettingCallback, public CPowerState
 {
 public:
   explicit CRepositoryUpdater(CAddonMgr& addonMgr);
@@ -90,14 +87,29 @@ private:
   CRepositoryUpdater& operator=(CRepositoryUpdater&&) = delete;
 
   void OnJobComplete(unsigned int jobID, bool success, CJob *job) override;
+  void OnJobAbort(unsigned int jobID, CJob* job) override;
 
-  void OnTimeout() override;
+  /*!
+   \brief Remove a job that ended from the jobs that are waited for.
+   Call with m_criticalSection held.
+   \return true if it was the last one
+   */
+  bool ForgetJob(const CJob* job);
+
+  /*!
+   \brief Called by the timer that was started as timer
+   */
+  void OnTimeout(unsigned int timer);
 
   CDateTime ClosestNextCheck() const;
 
   CCriticalSection m_criticalSection;
-  CTimer m_timer;
-  CEvent m_doneEvent{true};
+  //! Never started again, as it may be about to end: another one takes its place. The one that is
+  //! replaced is waited for without m_criticalSection, which its callback takes.
+  std::unique_ptr<CTimer> m_timer;
+  unsigned int m_timerId{0}; //!< of m_timer
+  bool m_closed{false};
+  CEvent m_doneEvent{true, true}; //!< set while there is no job
   std::vector<CRepositoryUpdateJob*> m_jobs;
   CAddonMgr& m_addonMgr;
 
