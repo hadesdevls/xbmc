@@ -844,6 +844,10 @@ bool CVideoPlayerVideo::ProcessDecoderOutput(double &frametime, double &pts)
       }
     }
 
+    // Hades: the layer of a Dolby Vision profile 7 stream, for the details that are kept of it
+    if (!m_picture.strDVELType.empty())
+      m_processInfo.NoteVideoDVELType(m_picture.strDVELType);
+
     if (m_softTelecine && m_speed == DVD_PLAYSPEED_NORMAL &&
         !(m_picture.iFlags & DVP_FLAG_INTERLACED))
     {
