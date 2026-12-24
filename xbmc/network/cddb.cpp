@@ -64,7 +64,7 @@ bool Xcddb::openSocket()
   hints.ai_protocol = IPPROTO_TCP;
   snprintf(service, sizeof(service), "%d", CDDB_PORT);
 
-  res = getaddrinfo(m_cddb_ip_address.c_str(), service, &hints, &result);
+  res = KODI::NETWORK::GetAddrInfo(m_cddb_ip_address.c_str(), service, &hints, &result);
   if(res)
   {
     std::string err;
