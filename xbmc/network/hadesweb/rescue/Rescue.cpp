@@ -331,8 +331,8 @@ std::string CRescue::KodiJson()
   const int64_t now = Now();
   const bool runs = TextOf(ROOT + "/sys/fs/cgroup/system.slice/kodi.service/cgroup.events").find("populated 1") != std::string::npos;
   const auto up = Uptime();
-  const auto started = NumberOf(ROOT + "/run/kodi-failed-notice.start");
-  const int64_t failed = NumberOf(ROOT + "/run/kodi-failed-notice.count").value_or(0);
+  const auto started = NumberOf(ROOT + "/run/kodi-failed-notice/start");
+  const int64_t failed = NumberOf(ROOT + "/run/kodi-failed-notice/count").value_or(0);
   const int64_t ran = up && started ? *up - *started : -1;
   if (runs)
     m_downSince = 0;

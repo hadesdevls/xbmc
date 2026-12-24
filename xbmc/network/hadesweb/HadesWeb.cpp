@@ -80,7 +80,7 @@ constexpr const char* PORTER = "hadesweb"; //!< its user (packages/mediacenter/h
 constexpr const char* UNIT = "hades-web.socket";
 constexpr const char* RESCUE = "hades-rescue.service"; //!< who answers while Kodi does not
 //! Kodi stopped soon after its start (kodi-failed-notice of LibreELEC Hades): ...
-constexpr const char* FAILED = "/run/kodi-failed-notice.count";
+constexpr const char* FAILED = "/run/kodi-failed-notice/count";
 //! ... then it is at the door only once it has gone on for this long, or somebody at the TV turns the page on or lets a
 //! phone in: a phone that asks what happens is not sent from one to the other at every start
 constexpr int64_t AFTER_FAILING_MS = 60 * 1000;
