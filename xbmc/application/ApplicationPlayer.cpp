@@ -1047,6 +1047,24 @@ void CApplicationPlayer::TriggerUpdateResolution()
     player->TriggerUpdateResolution();
 }
 
+bool CApplicationPlayer::LeaveDisplay()
+{
+  const std::shared_ptr<IPlayer> player = GetInternal();
+  return player && player->LeaveDisplay();
+}
+
+bool CApplicationPlayer::HasLeftDisplay()
+{
+  const std::shared_ptr<IPlayer> player = GetInternal();
+  return player && player->HasLeftDisplay();
+}
+
+void CApplicationPlayer::TakeDisplay()
+{
+  if (const std::shared_ptr<IPlayer> player = GetInternal())
+    player->TakeDisplay();
+}
+
 bool CApplicationPlayer::IsRenderingVideo() const
 {
   const std::shared_ptr<const IPlayer> player = GetInternal();

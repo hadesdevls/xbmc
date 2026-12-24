@@ -253,6 +253,16 @@ public:
   virtual void SetRenderViewMode(int mode, float zoom, float par, float shift, bool stretch) {}
   virtual float GetRenderAspectRatio() const { return 1.0; }
   virtual void TriggerUpdateResolution() {}
+  /*!
+   * \brief Hades: the picture goes to another display (CWinSystemBase::SwitchDisplay()): the player is
+   *  asked to close its picture and its sound, at the time it is at and with its file open.
+   * \return false where it cannot, or not now: it plays on
+   */
+  virtual bool LeaveDisplay() { return false; }
+  //! ... whether it did; its renderer goes with the first call after that (on the thread that draws)
+  virtual bool HasLeftDisplay() { return false; }
+  //! ... it opens them again, for the display that is there now; or plays on, where it did not yet
+  virtual void TakeDisplay() {}
   virtual bool IsRenderingVideo() const { return false; }
   /*!
    * \brief True if any subtitle/overlay is actually visible on the current

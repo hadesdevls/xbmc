@@ -59,6 +59,7 @@ public:
     PLAYER_FRAME_ADVANCE,
     PLAYER_DISPLAY_RESET,           // report display reset event
     PLAYER_AUDIO_OUTPUT_FAILED,     // no sink for the audio stream (CDVDMsgBool: accepted before)
+    PLAYER_LEAVE_DISPLAY,           // Hades: the picture goes to another display (LeaveDisplay())
 
     // demuxer related messages
     DEMUXER_PACKET,                 // data packet

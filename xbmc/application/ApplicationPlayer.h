@@ -77,6 +77,10 @@ public:
   bool GetRects(CRect& source, CRect& dest, CRect& view) const;
   unsigned int GetOrientation() const;
   void TriggerUpdateResolution();
+  // Hades: what plays goes to another display (IPlayer::LeaveDisplay())
+  bool LeaveDisplay();
+  bool HasLeftDisplay();
+  void TakeDisplay();
   bool IsRenderingVideo() const;
   bool IsRenderingGuiLayer() const;
   bool IsRenderingVideoLayer() const;

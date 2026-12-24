@@ -1161,6 +1161,7 @@ bool CVideoPlayer::OpenFile(const CFileItem& file, const CPlayerOptions &options
   m_supersede = false;
   m_preparing = false;
   m_packetReadSince = 0;
+  m_displayLeave = DisplayLeave::NO; // (Hades)
 
   m_processInfo->SetPlayTimes(0,0,0,0);
   m_bAbortRequest = false;
@@ -5521,6 +5522,13 @@ void CVideoPlayer::HandleMessages()
         }
       }
     }
+    // Hades: the picture goes to another display
+    else if (pMsg->IsType(CDVDMsg::PLAYER_LEAVE_DISPLAY))
+    {
+      WaitForDisplay();
+      if (m_bAbortRequest)
+        return;
+    }
     else if (pMsg->IsType(CDVDMsg::PLAYER_SET_SUBTITLESTREAM))
     {
       auto pMsg2 = std::static_pointer_cast<CDVDMsgPlayerSetSubtitleStream>(pMsg);
@@ -9589,6 +9597,100 @@ void CVideoPlayer::TriggerUpdateResolution()
 {
   std::string stereomode;
   m_renderManager.TriggerUpdateResolution(0, 0, 0, stereomode);
+}
+
+bool CVideoPlayer::LeaveDisplay()
+{
+  // Hades: only what opens again as it was: not the menu of a disc, whose picture comes once, nor
+  // the pictures of the test patterns and of a photo, which stay on the screen after their end
+  if (!m_HasVideo || m_bAbortRequest || IsInMenu() || m_discMenuOnly || m_hadesPatterns ||
+      m_hadesStills)
+    return false;
+  DisplayLeave none = DisplayLeave::NO;
+  if (!m_displayLeave.compare_exchange_strong(none, DisplayLeave::ASKED))
+    return false;
+  m_messenger.Put(std::make_shared<CDVDMsg>(CDVDMsg::PLAYER_LEAVE_DISPLAY), 1);
+  return true;
+}
+
+bool CVideoPlayer::HasLeftDisplay()
+{
+  // Hades: the state of a file that has just been opened: a renderer that is not configured
+  // (CloseFile(), OpenFile()). What the one before set up on the output goes with it.
+  DisplayLeave closed = DisplayLeave::CLOSED;
+  if (m_displayLeave.compare_exchange_strong(closed, DisplayLeave::LEFT))
+  {
+    m_renderManager.UnInit();
+    m_renderManager.PreInit();
+  }
+  return m_displayLeave == DisplayLeave::LEFT;
+}
+
+void CVideoPlayer::TakeDisplay()
+{
+  DisplayLeave state = DisplayLeave::ASKED;
+  if (m_displayLeave.compare_exchange_strong(state, DisplayLeave::NO))
+    return; // (the player thread never got to it: it plays on)
+  while (state == DisplayLeave::CLOSES || state == DisplayLeave::CLOSED ||
+         state == DisplayLeave::LEFT)
+  {
+    if (m_displayLeave.compare_exchange_strong(state, DisplayLeave::OPENS))
+      return;
+  }
+}
+
+void CVideoPlayer::WaitForDisplay()
+{
+  DisplayLeave state = DisplayLeave::ASKED;
+  if (!m_displayLeave.compare_exchange_strong(state, DisplayLeave::CLOSES))
+    return; // (given up meanwhile)
+
+  struct Stream
+  {
+    int64_t demuxerId;
+    int id;
+    int source;
+  };
+  const Stream video{m_CurrentVideo.demuxerId, m_CurrentVideo.id, m_CurrentVideo.source};
+  const Stream audio{m_CurrentAudio.demuxerId, m_CurrentAudio.id, m_CurrentAudio.source};
+  const int64_t time = GetUpdatedTime();
+  CLog::Log(LOGINFO,
+            "VideoPlayer: the picture goes to another display: the video and the sound close at {} "
+            "ms, the file stays open",
+            time);
+  CloseStream(m_CurrentVideo, false);
+  CloseStream(m_CurrentAudio, false);
+
+  state = DisplayLeave::CLOSES;
+  m_displayLeave.compare_exchange_strong(state, DisplayLeave::CLOSED);
+  while (m_displayLeave != DisplayLeave::OPENS && !m_bAbortRequest)
+    CThread::Sleep(20ms);
+  m_displayLeave = DisplayLeave::NO;
+  if (m_bAbortRequest)
+    return;
+
+  CLog::Log(LOGINFO, "VideoPlayer: the video and the sound open again, for the display that is "
+                     "there now");
+#ifdef HAVE_DVBRIDGE
+  // (what the demuxer makes Dolby Vision for a display that takes it, or gives back)
+  if (m_pDemuxer)
+    m_pDemuxer->DVOutputChoiceChanged();
+#endif
+  // As a file that starts opens them: how the video goes out, its mode and its sound are chosen for
+  // this display
+  if (video.id >= 0)
+    OpenStream(m_CurrentVideo, video.demuxerId, video.id, video.source);
+  if (audio.id >= 0)
+    OpenStream(m_CurrentAudio, audio.demuxerId, audio.id, audio.source);
+
+  // (before what was asked of the player meanwhile; a seek among it takes the place of this one)
+  CDVDMsgPlayerSeek::CMode mode;
+  mode.time = static_cast<double>(time);
+  mode.backward = true;
+  mode.accurate = true;
+  mode.trickplay = true;
+  mode.sync = true;
+  m_messenger.Put(std::make_shared<CDVDMsgPlayerSeek>(mode), 1);
 }
 
 bool CVideoPlayer::IsRenderingVideo() const

@@ -420,6 +420,9 @@ public:
   void GetRects(CRect& source, CRect& dest, CRect& view) const override;
   unsigned int GetOrientation() const override;
   void TriggerUpdateResolution() override;
+  bool LeaveDisplay() override; // (Hades)
+  bool HasLeftDisplay() override; // (Hades)
+  void TakeDisplay() override; // (Hades)
   bool IsRenderingVideo() const override;
   bool HasVisibleOverlay() const override;
   bool IsLiveStream() const override;
@@ -1058,6 +1061,21 @@ protected:
   XbmcThreads::EndTime<> m_audioRetryTimer;
 
   bool m_updateStreamDetails{false};
+
+  /*! Hades: the picture goes to another display (LeaveDisplay()): the player thread closes the video
+      and the sound and waits (WaitForDisplay()) until the thread that draws, which moves the output
+      meanwhile, says that they open again (TakeDisplay()) */
+  enum class DisplayLeave
+  {
+    NO,
+    ASKED, //!< the player thread has not got to it
+    CLOSES,
+    CLOSED,
+    LEFT, //!< ... and its renderer went too
+    OPENS, //!< they are to open again
+  };
+  std::atomic<DisplayLeave> m_displayLeave{DisplayLeave::NO};
+  void WaitForDisplay();
 
   std::atomic<bool> m_displayLost;
   //! Hades: held while the state of the display is changed and told to the stream players
